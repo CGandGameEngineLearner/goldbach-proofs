@@ -231,7 +231,11 @@ end ResearchPiLarge
 
 section
 open Complex Real
--- Functional-equation bridge from the Apache-2.0 desk module RhSchoenfeldPsi.
+-- Functional-equation bridge from the desk module RhSchoenfeldPsi, adapted from
+-- RHPrimeError/Converse.lean at c55887da. Original module notices:
+-- Copyright 2026 Andrew V. Sutherland; copyright (c) 2024 James Sundstrom,
+-- (c) 2025 Stefan Kebekus and (c) 2026 Matteo Cipollina. Apache License 2.0.
+-- The scaled smoothing estimates and prime-power conversion above are new.
 private theorem schoenfeldRH_of_halfPlane
     (h : ∀ s : ℂ, 1 / 2 < s.re → s ≠ 1 → riemannZeta s ≠ 0) : RiemannHypothesis := by
   intro s hzero htriv hs1
