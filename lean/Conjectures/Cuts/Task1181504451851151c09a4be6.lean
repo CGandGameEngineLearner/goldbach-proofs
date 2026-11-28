@@ -151,11 +151,12 @@ private theorem block_product_error (n H B : ℕ) (f : ℕ → ℕ → ℕ)
           dsimp only [a, b]
           ring
         _ ≤ (vonMangoldt a - w a) * Real.log (n:ℝ) +
-            Real.log (n:ℝ) * (vonMangoldt b - w b) :=
-          add_le_add
-            (mul_le_mul_of_nonneg_left (hbound b (Nat.sub_le _ _)) (sub_nonneg.mpr (hw a)))
-            (mul_le_mul_of_nonneg_right ((hw a).trans (hbound a (hf i hi j hj)))
-              (sub_nonneg.mpr (hw b)))
+            Real.log (n:ℝ) * (vonMangoldt b - w b) := by
+          have hleft := mul_le_mul_of_nonneg_left
+            (hbound b (Nat.sub_le _ _)) (sub_nonneg.mpr (hw a))
+          have hright := mul_le_mul_of_nonneg_right
+            ((hw a).trans (hbound a (hf i hi j hj))) (sub_nonneg.mpr (hw b))
+          linarith only [hleft, hright]
         _ = _ := by
           dsimp only [a, b]
           ring
@@ -163,8 +164,9 @@ private theorem block_product_error (n H B : ℕ) (f : ℕ → ℕ → ℕ)
         ((∑ i ∈ range H, ∑ j ∈ range B, (vonMangoldt (f i j) - w (f i j))) +
           (∑ i ∈ range H, ∑ j ∈ range B, (vonMangoldt (n - f i j) - w (n - f i j)))) := by
       simp only [mul_add, Finset.mul_sum, Finset.sum_add_distrib]
-    _ ≤ Real.log (n:ℝ) * (E + E) :=
-      mul_le_mul_of_nonneg_left (add_le_add (hsum_left.trans hsum) (hsum_right.trans hsum)) hlog
+    _ ≤ Real.log (n:ℝ) * (E + E) := by
+      apply mul_le_mul_of_nonneg_left _ hlog
+      linarith only [hsum_left.trans hsum, hsum_right.trans hsum]
     _ = _ := by ring
 
 theorem Conjectures.Cuts.Task1181504451851151c09a4be6 : (∃ (x1 : ℕ),   ∀ x2 ≥ x1,     have x4 : ℕ := (2 : ℕ) ^ x2;     have x5 : ℕ := (2 : ℕ) ^ (x2 - x2 / (4 : ℕ));     have x6 : ℕ := (2 : ℕ) ^ (x2 / (4 : ℕ) - (3 : ℕ));     have x7 : ℕ → ℕ → ℕ := fun (x7 x8 : ℕ) => x4 / (2 : ℕ) + x7 * x5 + x8;     have x8 : ℕ → ℝ := fun (x8 : ℕ) => if Nat.Prime x8 then Real.log ↑x8 else (0 : ℝ);     ∑ x9 ∈ Finset.range x6, ∑ x10 ∈ Finset.range x5, ArithmeticFunction.vonMangoldt (x7 x9 x10) * ArithmeticFunction.vonMangoldt (x4 - x7 x9 x10) - ∑ x9 ∈ Finset.range x6, ∑ x10 ∈ Finset.range x5, x8 (x7 x9 x10) * x8 (x4 - x7 x9 x10) ≤ ↑x4 / (1000 : ℝ)) := by
