@@ -498,5 +498,5 @@ theorem Conjectures.Cuts.Cut29f0c7d0d9dac9c3ed412cd8
   calc
     _ ≤ (first.card:ℝ) + ((second.card:ℝ) + (balanced.card:ℝ)) := by exact_mod_cast hc
     _ ≤ C₁*(M:ℝ)^ε*(A.card:ℝ)^3 + (C₂*(M:ℝ)^ε*(A.card:ℝ)^3 + C₃*(M:ℝ)^ε*(A.card:ℝ)^3) :=
-      add_le_add hb₁ (add_le_add hb₂ hb₃)
+      by exact add_le_add hb₁ (add_le_add hb₂ hb₃)
     _ = _ := by ring
