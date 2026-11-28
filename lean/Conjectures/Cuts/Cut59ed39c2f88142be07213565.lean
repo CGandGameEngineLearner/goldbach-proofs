@@ -15,40 +15,13 @@ Cut proposal for `L-goldbach-binary-shift-dyadic-band-mass`.
 --   ∑_e (R(2^k−2^e) − main(2^k−2^e)) is at most (1/8)|I|·2^k.
 
 The bridge theorem proves the frozen statement of the parent task from the two
-independent closed premises. -/
-
-namespace CutAuxBSD
-
-open Finset
-
-/-- Prime weight `log p` supported on primes. -/
-noncomputable def w (p : ℕ) : ℝ := if Nat.Prime p then Real.log (p : ℝ) else 0
-
-/-- Central weighted prime-pair mass of `m`. -/
-noncomputable def R (m : ℕ) : ℝ :=
-  ∑ p ∈ (Finset.range (m + 1)).filter (fun p => m ≤ 3 * p ∧ 3 * p ≤ 2 * m),
-    w p * w (m - p)
-
-/-- The shift band `I = [k/4+1, k/2]`. -/
-def I (k : ℕ) : Finset ℕ := Finset.Icc (k / 4 + 1) (k / 2)
-
-/-- Model main term at the prime 3: `singSeries(m,3) * m / 3`
-with `singSeries(m,3) = 2` for `3 ∣ m` and `3/2` otherwise. -/
-noncomputable def main (m : ℕ) : ℝ :=
-  (if 3 ∣ m then (4 : ℝ) * (m : ℝ) / 3 else (m : ℝ) / 2)
-
-/-- Signed error sum on the band. -/
-noncomputable def errSum (k : ℕ) : ℝ :=
-  ∑ e ∈ I k, (R (2 ^ k - 2 ^ e) - main (2 ^ k - 2 ^ e))
-
-/-- Negative part of the error sum. -/
-noncomputable def negErr (k : ℕ) : ℝ := max 0 (-(errSum k))
-
-end CutAuxBSD
+independent closed premises.  The platform's `reduce` gate accepts exactly one
+declaration in the file (matcher-generated helpers aside), so every definition used
+by the bridge is written inline instead of as a top-level `def`. -/
 
 namespace Conjectures.Cuts
 
-open Finset CutAuxBSD
+open Finset
 
 theorem Cut59ed39c2f88142be07213565
     (h₁ : ∀ᶠ k in Filter.atTop,
@@ -67,42 +40,50 @@ theorem Cut59ed39c2f88142be07213565
                else ((2 ^ k - 2 ^ e : ℕ) : ℝ) / 2)))) ≤
         (1 / 8 : ℝ) * ((Finset.Icc (k / 4 + 1) (k / 2)).card : ℝ) * (2 : ℝ) ^ k) :
     (let w := fun p : ℕ => if Nat.Prime p then Real.log (p : ℝ) else 0
-     let R := fun m : ℕ =>
-       ∑ p ∈ (Finset.range (m + 1)).filter (fun p => m ≤ 3 * p ∧ 3 * p ≤ 2 * m), w p * w (m - p)
+     let R := fun m : ℕ => ∑ p ∈ (Finset.range (m + 1)).filter (fun p => m ≤ 3 * p ∧ 3 * p ≤ 2 * m), w p * w (m - p)
      ∃ c : ℝ, 0 < c ∧ ∃ K : ℕ, ∀ k ≥ K,
        let I := Finset.Icc (k / 4 + 1) (k / 2)
        c * (I.card : ℝ) * ((2 : ℝ) ^ k) ≤ ∑ e ∈ I, R (2 ^ k - 2 ^ e)) := by
   classical
-  have h₁' : ∀ᶠ k in Filter.atTop,
-      (1 / 4 : ℝ) * ((I k).card : ℝ) * (2 : ℝ) ^ k
-        ≤ ∑ e ∈ I k, main (2 ^ k - 2 ^ e) := by
-    filter_upwards [h₁] with k hk
-    simpa [I, main] using hk
-  have h₂' : ∀ᶠ k in Filter.atTop,
-      negErr k ≤ (1 / 8 : ℝ) * ((I k).card : ℝ) * (2 : ℝ) ^ k := by
-    filter_upwards [h₂] with k hk
-    simpa [negErr, errSum, I, R, w, main] using hk
-  obtain ⟨K₁, hK₁⟩ := Filter.eventually_atTop.mp h₁'
-  obtain ⟨K₂, hK₂⟩ := Filter.eventually_atTop.mp h₂'
+  dsimp only
+  obtain ⟨K₁, hK₁⟩ := Filter.eventually_atTop.mp h₁
+  obtain ⟨K₂, hK₂⟩ := Filter.eventually_atTop.mp h₂
   refine ⟨1 / 8, by norm_num, max 8 (max K₁ K₂), ?_⟩
   intro k hk
-  have hk8 : 8 ≤ k := le_trans (le_max_left _ _) hk
   have hkK : max K₁ K₂ ≤ k := le_trans (le_max_right _ _) hk
   have hk₁ : K₁ ≤ k := le_trans (le_max_left _ _) hkK
   have hk₂ : K₂ ≤ k := le_trans (le_max_right _ _) hkK
-  have hmain := hK₁ k hk₁
-  have hbound := hK₂ k hk₂
-  have hneg : -(errSum k) ≤ (1 / 8 : ℝ) * ((I k).card : ℝ) * (2 : ℝ) ^ k :=
-    le_trans (le_max_right 0 (-(errSum k))) hbound
-  have hid : (∑ e ∈ I k, R (2 ^ k - 2 ^ e))
-      = (∑ e ∈ I k, main (2 ^ k - 2 ^ e)) + errSum k := by
-    unfold errSum
+  have hm := hK₁ k hk₁
+  have hb := hK₂ k hk₂
+  have hneg : -(∑ e ∈ Finset.Icc (k / 4 + 1) (k / 2),
+      ((∑ p ∈ (Finset.range ((2 ^ k - 2 ^ e) + 1)).filter
+              (fun p => (2 ^ k - 2 ^ e) ≤ 3 * p ∧ 3 * p ≤ 2 * (2 ^ k - 2 ^ e)),
+            (if Nat.Prime p then Real.log (p : ℝ) else 0)
+              * (if Nat.Prime ((2 ^ k - 2 ^ e) - p)
+                  then Real.log (((2 ^ k - 2 ^ e) - p : ℕ) : ℝ) else 0))
+        - (if 3 ∣ (2 ^ k - 2 ^ e) then (4 : ℝ) * ((2 ^ k - 2 ^ e : ℕ) : ℝ) / 3
+           else ((2 ^ k - 2 ^ e : ℕ) : ℝ) / 2)))
+      ≤ (1 / 8 : ℝ) * ((Finset.Icc (k / 4 + 1) (k / 2)).card : ℝ) * (2 : ℝ) ^ k :=
+    le_trans (le_max_right 0 _) hb
+  have hid : (∑ e ∈ Finset.Icc (k / 4 + 1) (k / 2),
+        (∑ p ∈ (Finset.range ((2 ^ k - 2 ^ e) + 1)).filter
+              (fun p => (2 ^ k - 2 ^ e) ≤ 3 * p ∧ 3 * p ≤ 2 * (2 ^ k - 2 ^ e)),
+            (if Nat.Prime p then Real.log (p : ℝ) else 0)
+              * (if Nat.Prime ((2 ^ k - 2 ^ e) - p)
+                  then Real.log (((2 ^ k - 2 ^ e) - p : ℕ) : ℝ) else 0)))
+      = (∑ e ∈ Finset.Icc (k / 4 + 1) (k / 2),
+            (if 3 ∣ (2 ^ k - 2 ^ e) then (4 : ℝ) * ((2 ^ k - 2 ^ e : ℕ) : ℝ) / 3
+             else ((2 ^ k - 2 ^ e : ℕ) : ℝ) / 2))
+        + ∑ e ∈ Finset.Icc (k / 4 + 1) (k / 2),
+          ((∑ p ∈ (Finset.range ((2 ^ k - 2 ^ e) + 1)).filter
+                (fun p => (2 ^ k - 2 ^ e) ≤ 3 * p ∧ 3 * p ≤ 2 * (2 ^ k - 2 ^ e)),
+              (if Nat.Prime p then Real.log (p : ℝ) else 0)
+                * (if Nat.Prime ((2 ^ k - 2 ^ e) - p)
+                    then Real.log (((2 ^ k - 2 ^ e) - p : ℕ) : ℝ) else 0))
+          - (if 3 ∣ (2 ^ k - 2 ^ e) then (4 : ℝ) * ((2 ^ k - 2 ^ e : ℕ) : ℝ) / 3
+             else ((2 ^ k - 2 ^ e : ℕ) : ℝ) / 2)) := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun e _ => by ring
-  have hgoal : (1 / 8 : ℝ) * ((I k).card : ℝ) * (2 : ℝ) ^ k
-      ≤ ∑ e ∈ I k, R (2 ^ k - 2 ^ e) := by
-    rw [hid]
-    linarith
-  simpa [I, R, w] using hgoal
+  linarith
 
 end Conjectures.Cuts
