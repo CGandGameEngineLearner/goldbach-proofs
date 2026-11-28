@@ -1,5 +1,4 @@
 import Mathlib
-import PEqualNP.Outside.L_goldbach_skirt_paired_annulus_kernel
 
 /-!
 Cut of L-goldbach-wide-remainder-outer-floor.
