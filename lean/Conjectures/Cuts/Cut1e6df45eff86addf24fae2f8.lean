@@ -102,8 +102,8 @@ theorem Conjectures.Cuts.Cut1e6df45eff86addf24fae2f8
       _ ≤ (ε/2)*((B X).card : ℝ) + (C*L^2)*((B X).card / L^4) := havg
       _ = (ε/2)*((B X).card : ℝ) + (C/L^2)*((B X).card : ℝ) := by
         field_simp
-      _ ≤ (ε/2)*((B X).card : ℝ) + (ε/2)*((B X).card : ℝ) :=
-        add_le_add le_rfl (mul_le_mul_of_nonneg_right hCsmall (Nat.cast_nonneg (B X).card))
+      _ ≤ (ε/2)*((B X).card : ℝ) + (ε/2)*((B X).card : ℝ) := by
+        exact add_le_add le_rfl (mul_le_mul_of_nonneg_right hCsmall (Nat.cast_nonneg (B X).card))
       _ = _ := by ring
   dsimp only
   intro a b c d ha hab hb hc hcd hd
