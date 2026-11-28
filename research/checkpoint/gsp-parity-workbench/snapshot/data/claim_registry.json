@@ -1,0 +1,579 @@
+{
+  "schema_version": "2.4.0",
+  "repository": "goldbach-parity-reduction",
+  "snapshot_date": "2026-11-28",
+  "scope": "Complete ResearchRegistry for GSP Rounds 0-8. The separate formalization_registry field records the curated Lean-facing subset.",
+  "epistemic_locks": {
+    "binary_goldbach_proved": false,
+    "round8_theorem2a_status": "AUDIT-PENDING",
+    "round8_theorem2b_status": "AUDIT-PENDING",
+    "v559_to_v565_status": "EXPLORATORY-CANDIDATE",
+    "round8_theorem2a_sharp_status": "AUDIT-PENDING"
+  },
+  "claims": [
+    {
+      "id": "GSP-GOAL-001",
+      "kind": "goal",
+      "round": "Program Goal",
+      "title": "Binary Goldbach pointwise positivity",
+      "evidence_level": "OPEN",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R8_sliver_audit_and_pure_bilinear_core.md",
+      "summary": "For every sufficiently large even N, establish G_{F_0}(N) > 0. Equivalent via Round 8 exact identity to lifting C_V(N) strictly above the negative parity floor -HL(N)."
+    },
+    {
+      "id": "GSP-H-002",
+      "kind": "result",
+      "round": "Round 0 (v2-v3)",
+      "title": "Variational positive spectral threshold and unconditional Bochner HS energy E1b",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R0_early_spectral_precursors_v2_to_v44.md",
+      "summary": "Sturm-Liouville ground state lambda_1(1/3) ~ 23.508308, kappa(1/3) ~ 0.0350534 >= kappa_trial = 2pi/(e^2(7pi^2/3+5/4)); exact Bochner HS identity E1b."
+    },
+    {
+      "id": "GSP-H-041",
+      "kind": "result",
+      "round": "Round 0 (v4.0-v4.2)",
+      "title": "Fourier-Hardy test-form bridge FH-1-FH-8, optimal spectral gap, and Fueter obstruction",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R0_early_spectral_precursors_v2_to_v44.md",
+      "summary": "W_k in C^1\\C^2 cubic Mellin decay; exact Parseval FH-3; corrected cos(pi t) enclosure A_1^[10]-A_1 < 5.975e-12; rank-1 quaternionic sign-blindness X_N(q) = det_2(I-tT)det_2(I+tT)."
+    },
+    {
+      "id": "GSP-H-044",
+      "kind": "result",
+      "round": "Round 0 (v4.4)",
+      "title": "Fixed central frequency-band isolation theorem",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R0_early_spectral_precursors_v2_to_v44.md",
+      "summary": "Under x = tau + log N, all central test vectors live in fixed band I = [log(3/2), log 3], while anti-R test vectors satisfy P_{N,I} v_f = P_{N,I} v_g = 0."
+    },
+    {
+      "id": "GSP-M-518",
+      "kind": "result",
+      "round": "Round 1 (v4.4-v5.18)",
+      "title": "Central explicit formula, short-divisor main term, and Gates A/B/C",
+      "evidence_level": "CONDITIONAL-ON-RH/GRH",
+      "assumptions": [
+        "RH",
+        "Dirichlet-GRH"
+      ],
+      "doc_ref": "docs/rounds/R1_to_R3_central_gram_and_typeI_v44_to_v530.md",
+      "summary": "Freezes central kernel F_0, short-divisor singular-series main term, and single-variable GRH/AP interface; rules out uncentered L^2 cancellation of full Lambda."
+    },
+    {
+      "id": "GSP-M-524",
+      "kind": "result",
+      "round": "Round 2 (v5.19-v5.24)",
+      "title": "N-local masked Gram invertibility and Ramanujan high-denominator average",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R1_to_R3_central_gram_and_typeI_v44_to_v530.md",
+      "summary": "Unit mask chi_N(s) = 1_{(s,N)=1} with (q,N)=1 gives uniformly invertible masked Gram; sum_{q>Q} mu(q)^2 |c_q(m)|/phi(q)^2 << X log(2Q)/Q; 18,441 finite checks."
+    },
+    {
+      "id": "GSP-M-530",
+      "kind": "result",
+      "round": "Round 3 (v5.25-v5.30)",
+      "title": "Hilbert Gram reduction and Type-I orthogonal-complement capture theorem",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R1_to_R3_central_gram_and_typeI_v44_to_v530.md",
+      "summary": "Montgomery-Vaughan Hilbert inequality cuts Farey Gram error from 2^{omega(N)}Q^4 to 2^{omega(N)}Q^2; ||(I-Pi)(chi_N U_I)||_2^2 << C_c^2 N Y L^2 Q^-2 at P = Q^2."
+    },
+    {
+      "id": "GSP-R-537",
+      "kind": "result",
+      "round": "Round 4 (v5.31-v5.37)",
+      "title": "Local gauge extension and non-multiplicative single-input countermodel",
+      "evidence_level": "NO-GO",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R4_local_gauge_and_one_input_barrier_v531_to_v537.md",
+      "summary": "Minimal-norm zero-mean extension singular values {1, sqrt(2)/p}; Borel-Cantelli non-multiplicative sequence passing polynomial single-input tests with C_a(8^j) >= 8^j/4000; 11,446 finite checks."
+    },
+    {
+      "id": "GSP-R-550",
+      "kind": "result",
+      "round": "Round 5 (v5.38-v5.50)",
+      "title": "Raw complete-beta reduction (BF/BP1-BP35), OB bridge, sharp PF c=4, and GST-v1.17 A/B",
+      "evidence_level": "CONDITIONAL-ON-RH/GRH",
+      "assumptions": [
+        "RH",
+        "Dirichlet-GRH",
+        "Bettin-Chandee"
+      ],
+      "doc_ref": "docs/rounds/R5_raw_deep_reduction_and_gst_v538_to_v550.md",
+      "summary": "Captures raw low edges and Am <= N^{39/38-delta} with c_0 = min(delta/512, zeta/64); attains sharp slow-arc constant c = 4 at N/(log L)^3; GST-v1.17 (4+eps) sieve dominance; 166-node DAG & 137,678 finite checks."
+    },
+    {
+      "id": "GSP-R-551",
+      "kind": "result",
+      "round": "Round 6A (v5.51)",
+      "title": "Reflected dispersion RD, singleton unit-fibre counterexamples, and short-fibre deletion",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R6a_reflected_dispersion_wright_and_chowla_v551_to_v558.md",
+      "summary": "Unconditional exponential saving on sqrt(N)<A<=N^{101/200}, N^{1/1000}<n<=N^{1/200} (RH power refinement); infinite 1-point nonzero unit fibres; |R_{<=N^{1/152}}| << N^{151/152+o(1)}."
+    },
+    {
+      "id": "GSP-C-551-SF",
+      "kind": "candidate",
+      "round": "Round 6A (2026-11-25)",
+      "title": "NEW-SF six-endpoint short-fibre exponent refinement (301/304 -> 149/152)",
+      "evidence_level": "AUDIT-PENDING",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R6a_reflected_dispersion_wright_and_chowla_v551_to_v558.md",
+      "summary": "Proposed improvement to 149/152 via 6-endpoint classification; pending prime-by-prime CRT verification against all four original unit conditions."
+    },
+    {
+      "id": "GSP-R-552",
+      "kind": "result",
+      "round": "Round 6A (v5.52)",
+      "title": "Wright I v2 four unbalanced rectangles W-R1-W-R4",
+      "evidence_level": "CONDITIONAL-ON-RH/GRH",
+      "assumptions": [
+        "Wright-I-v2",
+        "RH"
+      ],
+      "doc_ref": "docs/rounds/R6a_reflected_dispersion_wright_and_chowla_v551_to_v558.md",
+      "summary": "Removes four unbalanced rectangles satisfying 33h_0+36nu_0 > 17 and 33h_1+28nu_1 < 17 while retaining real beta_n(V) and unit masks."
+    },
+    {
+      "id": "GSP-T-553",
+      "kind": "theorem",
+      "round": "Round 6A (v5.53)",
+      "title": "Double divisor completion identities and W-Divisor",
+      "evidence_level": "EXACT-ALGEBRA",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R6a_reflected_dispersion_wright_and_chowla_v551_to_v558.md",
+      "summary": "(mu * beta_V)(t) = Lambda(t) for t > V and (mu * log)(r) = Lambda(r); minimal counterexample P_1={p_1,p_2}, rho=1/3 refutes termwise equivalence of window and ordinary channels."
+    },
+    {
+      "id": "GSP-R-554",
+      "kind": "result",
+      "round": "Round 6A (v5.54)",
+      "title": "Ordinary vs window-weighted parity channel separation",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R6a_reflected_dispersion_wright_and_chowla_v551_to_v558.md",
+      "summary": "Window cofactor Dirichlet series stays O(1) at s=1 whereas ordinary multiplier reciprocal mass diverges as log(N/P)."
+    },
+    {
+      "id": "GSP-R-555",
+      "kind": "result",
+      "round": "Round 6A (v5.55)",
+      "title": "O3 equivalence and four-point Chowla fibre energy",
+      "evidence_level": "EXACT-ALGEBRA",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R6a_reflected_dispersion_wright_and_chowla_v551_to_v558.md",
+      "summary": "Shows O3 single-sided budget is equivalent (up to o(N)) to the original fixed-target Goldbach margin and expands fibre energy into four-point Mobius correlations."
+    },
+    {
+      "id": "GSP-T-556",
+      "kind": "theorem",
+      "round": "Round 6A (v5.56)",
+      "title": "Fixed-determinant (-N Delta) fibre identity and N=41 cross-time counterexample",
+      "evidence_level": "EXACT-ALGEBRA",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R6a_reflected_dispersion_wright_and_chowla_v551_to_v558.md",
+      "summary": "m_{j1} h_{j2} - m_{j2} h_{j1} = N(j1 - j2) = -N Delta; N=41 central-support counterexample (m_3,h_3)=(10,7), (m_4,h_4)=(13,5) exhibits cross-time gcd(10,5)=5 > 1 despite same-time coprimality."
+    },
+    {
+      "id": "GSP-R-558",
+      "kind": "result",
+      "round": "Round 6A (v5.57-v5.58)",
+      "title": "Wright II balanced box WII-BAL-001 and weighted balanced wedge WII-BAL-WEDGE",
+      "evidence_level": "CONDITIONAL-ON-RH/GRH",
+      "assumptions": [
+        "Dirichlet-GRH",
+        "Wright-II"
+      ],
+      "doc_ref": "docs/rounds/R6a_reflected_dispersion_wright_and_chowla_v551_to_v558.md",
+      "summary": "Captures 0.509 <= b <= 0.514, tau+0.001-b < q < b-0.001 for both w=1 and w=W with main term N^{0.746+o(1)}; asymmetric beta_n vs log k blocks naive diagonal swap."
+    },
+    {
+      "id": "GSP-R6B-QTR",
+      "kind": "theorem",
+      "round": "Round 6B (2026-11-25)",
+      "title": "Multiscale squarefree core, 4x4 negative certificate, and sharp N^{1/4} threshold",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R6b_multiscale_squarefree_and_quarter_threshold.md",
+      "summary": "Explicit 4x4 certificate N=36939116832799768308 gives C_N(t) = -5 log t log s; for P^-(ts) > N^{1/4} and H >= 64, all four (3,3) cases yield W_N(t)/H^2 in {0} U [1/16, 1]."
+    },
+    {
+      "id": "GSP-C-565",
+      "kind": "candidate",
+      "round": "Round 7A (v5.59-v5.65)",
+      "title": "Exploratory Vaughan product lift DUAL-SW / DUAL-L / DUAL-R",
+      "evidence_level": "EXPLORATORY-CANDIDATE",
+      "assumptions": [
+        "Dirichlet-GRH",
+        "Wright-II"
+      ],
+      "doc_ref": "docs/rounds/R7_enlarged_sieve_henriot_and_triple_log_core.md",
+      "summary": "Algebraic lift q = md with exact Perron twist A^z q^z d^{-z}; geometric ceiling max(a,r) < 17/33; unified progression lemma unproved."
+    },
+    {
+      "id": "GSP-R7-EQ33",
+      "kind": "theorem",
+      "round": "Round 7B-C (2026-11-25)",
+      "title": "Full-valuation low-level physical-mask L^1 bound (3.3) and 1245.184x sieve enlargement (4.3)",
+      "evidence_level": "CONDITIONAL-ON-RH/GRH",
+      "assumptions": [
+        "RH",
+        "Dirichlet-GRH",
+        "Bettin-Chandee"
+      ],
+      "doc_ref": "docs/rounds/R7_enlarged_sieve_henriot_and_triple_log_core.md",
+      "summary": "Unrestricted 1 < q <= D_* = (2N)^{1/1000} (excluding I_{(1,1)}) satisfies L^1 bound N^{1-1/200} via 11/40 + (19/20)tau = 99/80 and 1/126 - 7/3000 = 353/63000 > 1/200; enlarges Z_B^{(6)} to Z_B^* by factor 155648/125 = 1245.184."
+    },
+    {
+      "id": "GSP-R7-HENRIOT",
+      "kind": "theorem",
+      "round": "Round 7D (2026-11-25)",
+      "title": "Henriot 2014 New Theorem 5 unconditional rough moments and standalone elementary bound",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [
+        "Henriot-2014-New-Thm-5"
+      ],
+      "doc_ref": "docs/rounds/R7_enlarged_sieve_henriot_and_triple_log_core.md",
+      "summary": "Yields V_{sf, Z_B^*} <<_B N ell^5 / ell_2^4 unconditionally; independent elementary Short-Divisor Lemma (K=140) yields N S_0^2 rho^{154} + N L^3 rho^{140} Z^{-4}."
+    },
+    {
+      "id": "GSP-R7-RANK",
+      "kind": "theorem",
+      "round": "Round 7E-F (2026-11-25)",
+      "title": "Triple-log rank compression K_E(N) and N=11166 finite Cauchy counterexample",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [
+        "Henriot-2014-New-Thm-5"
+      ],
+      "doc_ref": "docs/rounds/R7_enlarged_sieve_henriot_and_triple_log_core.md",
+      "summary": "Compresses total rank to K_E(N) = ceil((E+10)/log 2 * log ell) at cost O_{B,E}(N ell^{-E}) with tau(t)tau(s) <= 2 ell^{E+10}; N=11166 refutes generic algebraic Cauchy."
+    },
+    {
+      "id": "GSP-R8-L1A",
+      "kind": "theorem",
+      "round": "Round 8 (2026-11-26)",
+      "title": "Unconditional boundary smoothing Lemma 1(a) and 1D product Fourier decoupling",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [
+        "Henriot-2014-New-Thm-5",
+        "Shiu-1980"
+      ],
+      "doc_ref": "docs/rounds/R8_sliver_audit_and_pure_bilinear_core.md",
+      "summary": "Proves boundary smoothing error O_{B,E}(N ell^{-E}) with Delta = ell^{-(E+6)} via 2D Selberg + Shiu 1980; 1D decoupling eliminates 2D zero-frequency pollution with g_tilde(p) = 0 and L^1 norm O(ell_2)."
+    },
+    {
+      "id": "GSP-R8-ALG-001",
+      "kind": "theorem",
+      "round": "Round 8 (2026-11-27)",
+      "title": "Unconditional No-GRH algebraic expansion Lambda = U + V and BV main term A_U",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [
+        "Bombieri-Vinogradov"
+      ],
+      "doc_ref": "docs/rounds/R8_sliver_audit_and_pure_bilinear_core.md",
+      "summary": "Exact zero-error split G_F(N) = A_U(N) + C_V(N); for frozen theta = 7/16 < 1/2, unconditional BV + elementary Type-I gives A_U(N) = HL(N) + O_B(N L^{-B})."
+    },
+    {
+      "id": "GSP-R8-2A",
+      "kind": "candidate",
+      "round": "Round 8 (2026-11-26)",
+      "title": "Round 8 Theorem 2A: sub-half region min(m,h) <= N^{0.49}",
+      "evidence_level": "AUDIT-PENDING",
+      "assumptions": [
+        "RH",
+        "Dirichlet-GRH"
+      ],
+      "doc_ref": "docs/rounds/R8_sliver_audit_and_pure_bilinear_core.md",
+      "summary": "Conditional GRH large-sieve handoff claiming O(N^{1-0.005}); full source proof and Round 7 bridge remain pending audit."
+    },
+    {
+      "id": "GSP-R8-2B",
+      "kind": "candidate",
+      "round": "Round 8 (2026-11-26/27)",
+      "title": "Round 8 Theorem 2B: 1/76 sliver (9 open audit obligations; true polygon corner 497/950)",
+      "evidence_level": "AUDIT-PENDING",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R8_sliver_audit_and_pure_bilinear_core.md",
+      "summary": "Reconciles 0.955592 (581/608), 0.962171 (585/608), and 0.963 against true sliver polygon worst corner (497/950, 49/100) giving 7329/7600 ~ 0.964342; locked AUDIT-PENDING on all 9 obligations."
+    },
+    {
+      "id": "GSP-R8-CORE-001",
+      "kind": "open_problem",
+      "round": "Round 8 (Terminal)",
+      "title": "Pure untruncated bilinear parity core C_V(N)",
+      "evidence_level": "OPEN",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R8_sliver_audit_and_pure_bilinear_core.md",
+      "summary": "Sum V(t)V(s)F_0(t/N) = G_F(N) - HL(N) + O_B(N L^{-B}); sits directly on the Selberg binary parity negative floor -HL(N)."
+    },
+    {
+      "id": "GSP-R8-LOGIC-001",
+      "kind": "barrier",
+      "round": "Round 8 (Audit)",
+      "title": "Logical scope distinction: C_V(N) = o(N) vs pointwise positivity G_F(N) > 0",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R8_sliver_audit_and_pure_bilinear_core.md",
+      "summary": "C_V(N) = o(N) implies G_F(N) ~ HL(N) > 0, whereas G_F(N) > 0 only implies C_V(N) > -HL(N) + o(N)."
+    },
+    {
+      "id": "GSP-BAR-001",
+      "kind": "barrier",
+      "round": "Cross-version",
+      "title": "Selberg binary parity barrier",
+      "evidence_level": "NO-GO",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R8_sliver_audit_and_pure_bilinear_core.md",
+      "summary": "Low-level local divisibility statistics cannot distinguish primes from opposite-Omega parity models achieving C_{V_fake}(N) = -HL(N) + o(N)."
+    },
+    {
+      "id": "GSP-BAR-002",
+      "kind": "barrier",
+      "round": "Round 4 (v5.37)",
+      "title": "Single-input information boundary",
+      "evidence_level": "NO-GO",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R4_local_gauge_and_one_input_barrier_v531_to_v537.md",
+      "summary": "Polynomial-range single-input bounds do not logically determine joint reflected correlation without genuine multiplicativity."
+    },
+    {
+      "id": "GSP-BAR-003",
+      "kind": "barrier",
+      "round": "Round 6A (v5.55-v5.56)",
+      "title": "Macroscopic shift (-N Delta) and sparse-fibre obstruction",
+      "evidence_level": "NO-GO",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R6a_reflected_dispersion_wright_and_chowla_v551_to_v558.md",
+      "summary": "Determinant scales linearly with N and balanced fibres contain O(1) points; fixed-shift Chowla results do not transfer."
+    },
+    {
+      "id": "GSP-BAR-004",
+      "kind": "barrier",
+      "round": "Cross-version",
+      "title": "Signed Fourier square S_V(alpha)^2 vs Parseval energy |S_V(alpha)|^2",
+      "evidence_level": "NO-GO",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R7_enlarged_sieve_henriot_and_triple_log_core.md",
+      "summary": "Fixed-target bilinear correlation extracts a signed square Fourier coefficient, not nonnegative L^2 energy."
+    },
+    {
+      "id": "GSP-NG-01",
+      "kind": "no_go",
+      "round": "Round 5 (v5.49-v5.50)",
+      "title": "Fixed common-width major-arc denominator obstruction (c < 4 fails at N/(log L)^3)",
+      "evidence_level": "NO-GO",
+      "assumptions": [
+        "RH"
+      ],
+      "doc_ref": "docs/00_notation_conventions_and_evidence_ledger.md",
+      "summary": "Fixed Q = L^D misses positive primorial mass; c < 4 fails uniformly while c = 4 succeeds."
+    },
+    {
+      "id": "GSP-NG-02",
+      "kind": "no_go",
+      "round": "Cross-version",
+      "title": "Unpaid deletion of non-squarefree mass",
+      "evidence_level": "NO-GO",
+      "assumptions": [],
+      "doc_ref": "docs/00_notation_conventions_and_evidence_ledger.md",
+      "summary": "Restricting to squarefree integers requires an explicit uniform budget for omitted squareful terms."
+    },
+    {
+      "id": "GSP-NG-03",
+      "kind": "no_go",
+      "round": "Round 5 (v5.49)",
+      "title": "Cauchy-Schwarz on two marginal L^2 norms",
+      "evidence_level": "NO-GO",
+      "assumptions": [],
+      "doc_ref": "docs/00_notation_conventions_and_evidence_ledger.md",
+      "summary": "Complementary-arc marginal energy product stays asymptotic to c N log N and cannot yield o(N)."
+    },
+    {
+      "id": "GSP-NG-04",
+      "kind": "no_go",
+      "round": "Rounds 5-6B",
+      "title": "Assuming individual factor-count or Omega-parity slices are nonnegative",
+      "evidence_level": "NO-GO",
+      "assumptions": [],
+      "doc_ref": "docs/rounds/R6b_multiscale_squarefree_and_quarter_threshold.md",
+      "summary": "Discarding H leaves V <= -c N S(N) log N; 4x4 slice gives explicit negative weight -5 log t log s."
+    },
+    {
+      "id": "GSP-NG-05",
+      "kind": "no_go",
+      "round": "Round 5 (v5.46-v5.47)",
+      "title": "Taking absolute values after fixed truncation",
+      "evidence_level": "NO-GO",
+      "assumptions": [],
+      "doc_ref": "docs/00_notation_conventions_and_evidence_ledger.md",
+      "summary": "Both positive and negative sign masses simultaneously exceed cN on the same infinite target subsequence."
+    },
+    {
+      "id": "GSP-NG-06",
+      "kind": "no_go",
+      "round": "Rounds 2 & 5",
+      "title": "Finite endpoint jets do not ensure a positive limit",
+      "evidence_level": "NO-GO",
+      "assumptions": [],
+      "doc_ref": "docs/00_notation_conventions_and_evidence_ledger.md",
+      "summary": "Local derivatives at tau-endpoints lose constant terms and cannot certify uniform positivity."
+    },
+    {
+      "id": "GSP-NG-07",
+      "kind": "no_go",
+      "round": "Round 5 (GST-v1.16-v1.17)",
+      "title": "Fixed finite Taylor order does not control all scales",
+      "evidence_level": "NO-GO",
+      "assumptions": [],
+      "doc_ref": "docs/00_notation_conventions_and_evidence_ledger.md",
+      "summary": "Uniform positivity requires growing-order recovery k_N = O_B(log log N / log log log N) plus an independent anchor lower bound."
+    },
+    {
+      "id": "GSP-R8-MAIN-001",
+      "kind": "theorem",
+      "round": "Round 8 (2026-11-28)",
+      "title": "Complete unconditional main-term reduction to the pure bilinear core",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "external_theorem_inputs": [
+        "Bombieri–Vinogradov maximal-error form",
+        "Classical zero-free-region Möbius PNT for zeta"
+      ],
+      "audit_status": "INTERNAL-SECOND-READER-PASSED;EXTERNAL-PENDING",
+      "formalization_status": "NOT-FORMALIZED",
+      "doc_ref": "docs/rounds/R8_independent_closure_and_dispersion_repair.md",
+      "summary": "Full one- and two-variable Euler-product proof of A_U(N)=HL_F(N)+O_B(NL^{-B}), including the indispensable phi(N)/N progression density. Line-by-line internal second-reader verification passed in v2.4.0; external peer review pending."
+    },
+    {
+      "id": "GSP-R8-2A-SHARP",
+      "kind": "candidate",
+      "round": "Round 8 (2026-11-28)",
+      "title": "Sharp-cutoff full-support sub-half estimate",
+      "evidence_level": "AUDIT-PENDING",
+      "assumptions": [
+        "Dirichlet-GRH"
+      ],
+      "external_theorem_inputs": [
+        "He–Huang 2016 Lemma 3.2 / Titchmarsh Theorem 14.2",
+        "Montgomery–Vaughan primitive-character large sieve"
+      ],
+      "audit_status": "INTERNAL-SECOND-READER-PATCHED;EXTERNAL-PENDING",
+      "formalization_status": "NOT-FORMALIZED",
+      "doc_ref": "docs/rounds/R8_independent_closure_and_dispersion_repair.md",
+      "summary": "Candidate sharp-cutoff estimate S_sub^(2)(N) <<_epsilon N^(0.99+epsilon) on full coprime support (patched in v2.4.0 for principal-character holomorphy, p|q_1 Euler factor bound, sharp dyadic rounding, and |xi|>N negative-s tail). Does not prove the Round 7 restricted bridge."
+    },
+    {
+      "id": "GSP-R8-BND-ELEM",
+      "kind": "theorem",
+      "round": "Round 8 (2026-11-28)",
+      "title": "Elementary full-support narrow-boundary estimate",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "audit_status": "SECOND-READER-PENDING",
+      "formalization_status": "NOT-FORMALIZED",
+      "doc_ref": "docs/rounds/R8_independent_closure_and_dispersion_repair.md",
+      "summary": "Divisor-hyperbola and quadratic-fibre count give boundary error O_F(N Delta L^4 + N^(75/76)L^3) for the product boundary and analogous axis strips. This is sufficient for arbitrary logarithmic precision with Delta=L^(-K), but not for the original RH power-saving target."
+    },
+    {
+      "id": "GSP-R8-MU-TWIST",
+      "kind": "candidate",
+      "round": "Round 8 (2026-11-28)",
+      "title": "Moving-modulus twisted Möbius PNT",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "external_theorem_inputs": [
+        "Classical zero-free region for zeta"
+      ],
+      "audit_status": "SECOND-READER-PENDING",
+      "formalization_status": "NOT-FORMALIZED",
+      "doc_ref": "docs/rounds/R8_independent_closure_and_dispersion_repair.md",
+      "summary": "Unconditional estimate for sum_{(h,q0)=1} mu(h) h^(it) W(h/H) with polynomial q0 and polylogarithmic t, plus mu(h)phi(h)/h variant; supplies the unconditional linear main-term bound L = O_B(NL^{-B}) in v2.4.0 Prop. 9.1."
+    },
+    {
+      "id": "GSP-R8-DISP-CENTER",
+      "kind": "theorem",
+      "round": "Round 8 (2026-11-28)",
+      "title": "Exact 1/phi(b) conditional centering, unconditional linear main term, and gcd-coupled zero mode",
+      "evidence_level": "UNCONDITIONAL",
+      "assumptions": [],
+      "audit_status": "SECOND-READER-PENDING",
+      "formalization_status": "NOT-FORMALIZED",
+      "doc_ref": "docs/rounds/R8_Heath_Brown_TypeII_Coefficient_Recovery.md",
+      "summary": "On conditioned squarefree coprime support (a,b)=1, phi(a)/phi(ab)=1/phi(b) identically; linear main term L = O_B(NL^{-B}) + O_eps(N^{1621/1900+eps}) unconditionally (Prop. 9.1), g=1 zero mode vanishes identically, and g>1 strata contribute <= N^{1773/1900+eps}."
+    },
+    {
+      "id": "GSP-R8-CRT-RAM",
+      "kind": "result",
+      "round": "Round 8 (2026-11-28)",
+      "title": "Universal CRT inverse legality on conditioned support and Ramanujan-sum local identity",
+      "evidence_level": "EXACT-ALGEBRA",
+      "assumptions": [],
+      "audit_status": "SECOND-READER-PENDING",
+      "formalization_status": "NOT-FORMALIZED",
+      "doc_ref": "docs/rounds/R8_Heath_Brown_TypeII_Coefficient_Recovery.md",
+      "summary": "Prop. 8.1 proves (c,b_i')=1 and (b_2',a*b_1)=1 universally on conditioned squarefree support (eliminating the non-coprime branch); r-sum equals Ramanujan sum with average 2^omega(c)phi(c). Full nonzero-frequency triple-Poisson Weil summation remains OPEN."
+    },
+    {
+      "id": "GSP-R8-HB-MU-IDENTITY",
+      "kind": "lemma",
+      "round": "Round 8 (2026-11-28)",
+      "title": "Exact truncated Heath–Brown identity for the Möbius function (J=4)",
+      "evidence_level": "EXACT-ALGEBRA",
+      "assumptions": [],
+      "audit_status": "INTERNAL-ALGEBRA-CHECKED",
+      "formalization_status": "NOT-FORMALIZED",
+      "doc_ref": "docs/rounds/R8_Heath_Brown_TypeII_Coefficient_Recovery.md",
+      "summary": "For n<=z^4, mu(n)=sum_{j=1}^4 (-1)^(j-1) C(4,j)(mu_z^{*j}*1^{*(j-1)})(n); J=4 coefficients are 4,-6,4,-1 and slot counts 1,3,5,7 (j=1 vanishes identically on the sliver)."
+    },
+    {
+      "id": "GSP-R8-HB-TYPEII-COEFF",
+      "kind": "theorem",
+      "round": "Round 8 (2026-11-28)",
+      "title": "Explicit J=4 Heath–Brown Type-II conditioned coefficient construction on the true sliver",
+      "evidence_level": "EXACT-ALGEBRA",
+      "assumptions": [],
+      "audit_status": "SECOND-READER-PENDING",
+      "formalization_status": "NOT-FORMALIZED",
+      "doc_ref": "docs/rounds/R8_Heath_Brown_TypeII_Coefficient_Recovery.md",
+      "summary": "Explicit j=2,3,4 greedy dyadic slot partitions and outer squarefree conditioning mu^2(ab)=mu^2(a)mu^2(b)1_{(b,a)=1} yield explicit alpha_tilde(a), beta_tilde^(a)(b) bounded by tau_6, proving universal CRT inverse legality (Prop. 8.1) and preserving Type-I exponent 359/380 via Shiu (1980)."
+    }
+  ],
+  "formalization_registry": {
+    "count": 24,
+    "source": "lean/GoldbachParity/Statements.lean#formalizationRegistry",
+    "claim_ids": [
+      "GSP-H-002",
+      "GSP-H-041",
+      "GSP-H-044",
+      "GSP-M-524",
+      "GSP-M-530",
+      "GSP-R-537",
+      "GSP-R-550",
+      "GSP-R-551",
+      "GSP-C-551-SF",
+      "GSP-R-552",
+      "GSP-T-553",
+      "GSP-T-556",
+      "GSP-R-558",
+      "GSP-R6B-QTR",
+      "GSP-C-565",
+      "GSP-R7-EQ33",
+      "GSP-R7-HENRIOT",
+      "GSP-R7-RANK",
+      "GSP-R8-L1A",
+      "GSP-R8-ALG-001",
+      "GSP-R8-2A",
+      "GSP-R8-2B",
+      "GSP-R8-CORE-001",
+      "GSP-GOAL-001"
+    ],
+    "note": "Curated Lean-facing subset; not the complete ResearchRegistry in this file."
+  }
+}

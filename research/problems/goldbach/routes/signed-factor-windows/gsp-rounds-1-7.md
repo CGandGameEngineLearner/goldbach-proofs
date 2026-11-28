@@ -1,6 +1,6 @@
 # GSP Round 1–7 研究资料 / GSP Rounds 1–7 research references
 
-[Goldbach Parity Workbench v2.4.0](https://github.com/zrz233/goldbach-parity-reduction/blob/d3e833cab1463a7d6720042d38fb2b0b5cc116be/README.md#L138-L151) 由 Goldbach Spectral Program (GSP) Contributors 整理。以下条目是与本站路线的对照入口。论证范围和证据分级随各轮原文保留。[证据台账](https://github.com/zrz233/goldbach-parity-reduction/blob/d3e833cab1463a7d6720042d38fb2b0b5cc116be/data/claim_registry.json) · [Round 8 交接](split-3.md#gsp-round-8)
+[Goldbach Parity Workbench v2.4.0](https://github.com/zrz233/goldbach-parity-reduction/blob/d3e833cab1463a7d6720042d38fb2b0b5cc116be/README.md#L138-L151) 由 Goldbach Spectral Program (GSP) Contributors 整理。以下条目是与本站路线的对照入口。论证范围和证据分级随各轮原文保留。[完整研究快照 / Full research snapshot](../../../../checkpoint/gsp-parity-workbench/README.md) · [证据台账](https://github.com/zrz233/goldbach-parity-reduction/blob/d3e833cab1463a7d6720042d38fb2b0b5cc116be/data/claim_registry.json) · [Round 8 交接](split-3.md#gsp-round-8)
 
 The entries below pair sections of the archive with related tracks. They give starting points for comparing hypotheses, weights and cutoffs. The archive supplies the evidence labels. [Formalization handoff](https://github.com/zrz233/goldbach-parity-reduction/blob/d3e833cab1463a7d6720042d38fb2b0b5cc116be/FORMALIZATION_HANDOFF.md)
 

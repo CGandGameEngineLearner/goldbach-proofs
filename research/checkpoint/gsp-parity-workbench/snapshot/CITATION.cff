@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this research archive, parameter ledgers, or Lean 4 interface declarations, please cite it as below."
+title: "Goldbach Parity Workbench: Rounds 0-8 Outer-Stripping Reduction Notes and Interactive Dependency Atlas"
+type: software
+version: "2.4.0"
+date-released: "2026-11-28"
+license: "Apache-2.0"
+authors:
+  - name: "Goldbach Spectral Program (GSP) Contributors"
+abstract: >-
+  A standalone research archive and interactive dependency atlas documenting
+  Rounds 0-8 of the Goldbach Spectral Program (v2 through v5.65, Round 6B
+  multiscale squarefree core, Round 7 enlarged sieve and Henriot 2014 New
+  Theorem 5 weighted moments, and Round 8 boundary smoothing, independent
+  Theorem 0 / sharp-cutoff Theorem 2A notes, J=4 truncated Mobius Heath-Brown
+  Type-II coefficient conditioning, and 1/76 sliver audit). Includes lightweight
+  Lean 4 top-level interface declarations, JSON-schema-validated claim/DAG
+  ledgers, and pure-Python rational and finite-certificate checkers. Binary
+  Goldbach remains OPEN and Round 8 Theorem 2A/2B remain AUDIT-PENDING.
+keywords:
+  - Goldbach conjecture
+  - analytic number theory
+  - parity barrier
+  - bilinear sums
+  - Henriot theorem
+  - Linnik dispersion
+  - Heath-Brown identity
+  - Lean 4 interfaces

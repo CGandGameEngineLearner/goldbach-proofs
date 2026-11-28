@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zrz233/goldbach-parity-reduction/data/schemas/open_ledger.schema.json",
+  "title": "GSP Open Obligation Ledger",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "program",
+    "snapshot_date",
+    "goldbach_proved",
+    "all_real_typeII_proved",
+    "original_a1_positivity_proved",
+    "gst_finite_independent",
+    "provenance_finite_checks",
+    "open_and_audit_items"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "program": {
+      "type": "string"
+    },
+    "snapshot_date": {
+      "type": "string"
+    },
+    "goldbach_proved": {
+      "type": "boolean"
+    },
+    "all_real_typeII_proved": {
+      "type": "boolean"
+    },
+    "original_a1_positivity_proved": {
+      "type": "boolean"
+    },
+    "gst_finite_independent": {
+      "type": "boolean"
+    },
+    "provenance_finite_checks": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "open_and_audit_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "priority",
+          "status",
+          "title",
+          "required_result"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "required_result": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,12 @@
+name = "goldbach-parity-reduction"
+version = "2.4.0"
+defaultTargets = ["GoldbachParity"]
+
+# Lightweight standalone Lean 4 interface package.
+# Intentionally omits heavy external Mathlib dependencies so the top-level
+# proposition interfaces remain fast to inspect and adapt into downstream
+# Lean 4 formalization projects.
+
+[[lean_lib]]
+name = "GoldbachParity"
+srcDir = "lean"

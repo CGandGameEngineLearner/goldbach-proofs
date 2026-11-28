@@ -25,7 +25,7 @@ FW-9001 在这个整数区间精确求和，允许空区间和每个点不同的
 
 ## GSP Round 8
 
-[Round 1–7 双语索引 / Bilingual index](gsp-rounds-1-7.md)
+[Round 1–7 双语索引 / Bilingual index](gsp-rounds-1-7.md) · [完整研究快照 / Full research snapshot](../../../../checkpoint/gsp-parity-workbench/README.md)
 
 **来源 / Source.** [Goldbach Parity Workbench v2.4.0](https://github.com/zrz233/goldbach-parity-reduction/tree/d3e833cab1463a7d6720042d38fb2b0b5cc116be)，Goldbach Spectral Program (GSP) Contributors。[Heath–Brown 恒等式，§1](https://github.com/zrz233/goldbach-parity-reduction/blob/d3e833cab1463a7d6720042d38fb2b0b5cc116be/docs/rounds/R8_Heath_Brown_TypeII_Coefficient_Recovery.md#L23-L86) · [Type-II 系数与 CRT 支撑，§§7–8](https://github.com/zrz233/goldbach-parity-reduction/blob/d3e833cab1463a7d6720042d38fb2b0b5cc116be/docs/rounds/R8_Heath_Brown_TypeII_Coefficient_Recovery.md#L180-L262) · [开放义务，§10](https://github.com/zrz233/goldbach-parity-reduction/blob/d3e833cab1463a7d6720042d38fb2b0b5cc116be/docs/rounds/R8_Heath_Brown_TypeII_Coefficient_Recovery.md#L361-L374)
 
