@@ -74,7 +74,7 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
         with patch.object(
             github_identity,
             "verify_gist",
-            return_value={"id": uid, "login": handle, "gist_id": "a" * 32},
+            return_value=(uid, handle),
         ):
             status, verified = self.desk.auth_verify(
                 {
