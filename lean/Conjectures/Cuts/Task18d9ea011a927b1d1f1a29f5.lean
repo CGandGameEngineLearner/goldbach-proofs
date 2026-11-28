@@ -9,7 +9,5 @@ theorem Conjectures.Cuts.Task18d9ea011a927b1d1f1a29f5 : (∃ (x1 : ℝ), ∀ (x2
     exact_mod_cast h
   have hlog := Real.log_le_log (by positivity) hR
   rw [Real.log_pow, Real.log_pow] at hlog
-  have hcast : ((a + b : ℕ) : ℝ) = (a : ℝ) + (b : ℝ) := by push_cast; ring
-  rw [hcast] at hlog
-  push_cast at hlog
+  simp only [Nat.cast_ofNat] at hlog
   linarith
