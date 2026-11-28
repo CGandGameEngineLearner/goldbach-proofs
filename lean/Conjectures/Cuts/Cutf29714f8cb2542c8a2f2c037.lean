@@ -9,20 +9,6 @@ open Filter
 -- child 3 zh: 每个素分母各选一个互素分子。振幅大于 N^(3/4) 的分母个数，最终至多为 N^(19/60+δ)，对每个 δ>0 成立。
 -- child 3 en: For every choice of reduced numerators, the number of prime denominators in the prescribed band with amplitude above N^(3/4) is eventually at most N^(19/60+δ) for each δ>0.
 
-private theorem sum_sq_on_band {x u v : ℝ} (hx : 0 < x) (B : Finset ℕ) (F : ℕ → ℝ)
-    (hF : ∀ q, 0 ≤ F q) (hcard : (B.card : ℝ) ≤ x^u)
-    (hcap : ∀ q ∈ B, F q ≤ x^v) :
-    (∑ q ∈ B, (F q)^2) ≤ x^(u + 2*v) := by
-  calc
-    _ ≤ ∑ _ ∈ B, (x^v)^2 := by
-      apply Finset.sum_le_sum
-      intro q hq
-      exact pow_le_pow_left₀ (hF q) (hcap q hq) 2
-    _ = (B.card : ℝ) * (x^v)^2 := by simp
-    _ ≤ x^u * (x^v)^2 := mul_le_mul_of_nonneg_right hcard (sq_nonneg _)
-    _ = x^(u + 2*v) := by
-      rw [two_mul, Real.rpow_add hx, Real.rpow_add hx, sq]
-
 theorem Conjectures.Cuts.Cutf29714f8cb2542c8a2f2c037
     (hcap :
       let S := fun (N : ℕ) (x : ℝ) => ∑ m ∈ Finset.range N, ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * Complex.exp (((2*Real.pi*(m : ℝ)*x : ℝ) : ℂ)*Complex.I)
@@ -47,6 +33,19 @@ theorem Conjectures.Cuts.Cutf29714f8cb2542c8a2f2c037
           ((Q.filter (fun q => (N : ℝ)^(3/4 : ℝ) < F q)).card : ℝ) ≤ (N : ℝ)^(19/60 + δ)) :
     (let S := fun (N : ℕ) (x : ℝ) => ∑ m ∈ Finset.range N, ((ArithmeticFunction.vonMangoldt m : ℝ) : ℂ) * Complex.exp (((2*Real.pi*(m : ℝ)*x : ℝ) : ℂ)*Complex.I); ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → 2 ≤ N → ∀ a : ℕ → ℕ, (∀ q : ℕ, Nat.Prime q → a q < q ∧ Nat.Coprime (a q) q) → (∑ q ∈ (Finset.Icc 2 N.sqrt).filter (fun q => Nat.Prime q ∧ N ≤ 4*q^2), ‖S N ((a q : ℝ)/(q : ℝ))‖^2) ≤ (N : ℝ)^((23 : ℝ)/12+η)) := by
   classical
+  have sum_sq_on_band {x u v : ℝ} (hx : 0 < x) (B : Finset ℕ) (F : ℕ → ℝ)
+      (hF : ∀ q, 0 ≤ F q) (hcard : (B.card : ℝ) ≤ x^u)
+      (hcap : ∀ q ∈ B, F q ≤ x^v) :
+      (∑ q ∈ B, (F q)^2) ≤ x^(u + 2*v) := by
+    calc
+      _ ≤ ∑ _ ∈ B, (x^v)^2 := by
+        apply Finset.sum_le_sum
+        intro q hq
+        exact pow_le_pow_left₀ (hF q) (hcap q hq) 2
+      _ = (B.card : ℝ) * (x^v)^2 := by simp
+      _ ≤ x^u * (x^v)^2 := mul_le_mul_of_nonneg_right hcard (sq_nonneg _)
+      _ = x^(u + 2*v) := by
+        rw [two_mul, Real.rpow_add hx, Real.rpow_add hx, sq]
   intro S η hη
   let δ := η/4
   have hδ : 0 < δ := by dsimp [δ]; positivity
