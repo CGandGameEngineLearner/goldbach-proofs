@@ -135,7 +135,6 @@ open scoped Interval Topology Classical
 namespace InnerFloorResearch
 
 noncomputable section
-set_option maxHeartbeats 1500000
 
 open GoldbachFourthMoment (phase primeSum)
 open GoldbachGRHArcs (center centers mem_centers)
