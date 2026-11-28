@@ -1,7 +1,5 @@
 import Mathlib
 
-set_option maxHeartbeats 1600000
-
 /-!
 # Cut of `L-quadratic-primes-middle-prime-saving`
 
