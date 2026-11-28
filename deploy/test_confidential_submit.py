@@ -71,15 +71,18 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
     def issue_pass(self, handle, uid, now=2000):
         status, ch = self.desk.auth_challenge({"handle": handle}, "198.51.100.10", now)
         self.assertEqual(status, 200)
-        with patch.object(
-            github_identity,
-            "verify_gist",
-            return_value={"id": uid, "login": handle, "gist_id": "a" * 32},
-        ):
+        gist_id = "a" * 32
+        gist_response = {
+            "id": gist_id,
+            "owner": {"id": uid, "login": handle, "type": "User"},
+            "files": {ch["filename"]: {"truncated": False, "content": ch["proof_text"]}},
+        }
+        with patch.object(github_identity.urllib.request, "build_opener") as opener:
+            opener.return_value.open.return_value = io.BytesIO(json.dumps(gist_response).encode())
             status, verified = self.desk.auth_verify(
                 {
                     "handle": handle,
-                    "gist": "a" * 32,
+                    "gist": gist_id,
                     "challenge": ch["challenge"],
                     "expires_at": ch["expires_at"],
                 },
