@@ -13,7 +13,8 @@ theorem Conjectures.Cuts.Cut0d04abafa970c9aedb8360e3
         ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 M →
           let weight := fun x : Fin 3 → ↥A => ∑ i : Fin 3, P.eval ((x i : ℕ) : ℤ)
           let linear := fun x : Fin 3 → ↥A => ∑ i : Fin 3, (x i : ℕ)
-          (((Finset.univ : Finset ((Fin 3 → ↥A) × (Fin 3 → ↥A))).filter
+          let u : Finset ((Fin 3 → ↥A) × (Fin 3 → ↥A)) := Finset.univ
+          ((u.filter
             (fun z => weight z.1 = weight z.2 ∧ linear z.1 ≠ linear z.2)).card : ℝ) ≤
             C*(M:ℝ)^ε*(A.card:ℝ)^3))
     (h₂ : (by
@@ -23,7 +24,8 @@ theorem Conjectures.Cuts.Cut0d04abafa970c9aedb8360e3
           let weight := fun x : Fin 3 → ↥A => ∑ i : Fin 3, P.eval ((x i : ℕ) : ℤ)
           let linear := fun x : Fin 3 → ↥A => ∑ i : Fin 3, (x i : ℕ)
           let quadratic := fun x : Fin 3 → ↥A => ∑ i : Fin 3, (x i : ℕ)^2
-          (((Finset.univ : Finset ((Fin 3 → ↥A) × (Fin 3 → ↥A))).filter
+          let u : Finset ((Fin 3 → ↥A) × (Fin 3 → ↥A)) := Finset.univ
+          ((u.filter
             (fun z => weight z.1 = weight z.2 ∧ linear z.1 = linear z.2 ∧
               quadratic z.1 ≠ quadratic z.2)).card : ℝ) ≤ C*(M:ℝ)^ε*(A.card:ℝ)^3)) : (by
   classical
