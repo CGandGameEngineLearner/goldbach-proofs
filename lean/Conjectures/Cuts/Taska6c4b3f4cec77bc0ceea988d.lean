@@ -31,7 +31,8 @@ theorem Conjectures.Cuts.Taska6c4b3f4cec77bc0ceea988d : (have x1 : ℕ → ℕ :
         (pow_ne_zero 2 (by omega))
     have hsub := Nat.primeFactors_mono hdvd hne
     have h1 : (M * b ^ 2).primeFactors.prod id ≤ (a ^ 2 * M * b ^ 2).primeFactors.prod id :=
-      Nat.le_of_dvd (by positivity) (Finset.prod_dvd_prod_of_subset _ _ _ hsub)
+      Nat.le_of_dvd (Finset.prod_pos fun p hp => (Nat.prime_of_mem_primeFactors hp).pos)
+        (Finset.prod_dvd_prod_of_subset _ _ _ hsub)
     have e1 : M.primeFactors.prod id = M := Nat.prod_primeFactors_of_squarefree hsM
     have e2 : b.primeFactors.prod id = b := Nat.prod_primeFactors_of_squarefree hsb
     have h2 : (M * b ^ 2).primeFactors.prod id = M * b := by
