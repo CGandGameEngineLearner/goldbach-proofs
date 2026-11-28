@@ -781,42 +781,47 @@ private lemma dstar_sieveDensity16_nonneg (n : ℕ) (h30 : 30 ∣ n) :
   rw [← he]
   exact (by norm_num : (0 : ℝ) ≤ 11/16).trans (dstar_main16_ge n h30)
 
-/-- Restrict the shifted sequence to multiples of q and retain the cutoff-sixteen sieve. -/
-private noncomputable def dstarSmallBucketSieve (n q : ℕ) (h30 : 30 ∣ n) : BoundingSieve :=
-  let s := dstarBoundingSieve n 16 h30
+/-- Restrict the shifted sequence to multiples of q and retain the sieve with cutoff w. -/
+private noncomputable def dstarProgressionBucketSieve (n w q : ℕ) (h30 : 30 ∣ n) : BoundingSieve :=
+  let s := dstarBoundingSieve n w h30
   { s with
     support := s.support.filter (fun m => q ∣ m)
     totalMass := s.totalMass / (q.totient : ℝ) }
 
-private lemma dstar_small_bucket_siftedSum (n q : ℕ) (h30 : 30 ∣ n) :
-    (dstarSmallBucketSieve n q h30).siftedSum =
-      (((dstarSifted n 16).filter (fun p => q ∣ n - p)).card : ℝ) := by
+private lemma dstar_progression_bucket_siftedSum (n w q : ℕ) (h30 : 30 ∣ n) :
+    (dstarProgressionBucketSieve n w q h30).siftedSum =
+      (((dstarSifted n w).filter (fun p => q ∣ n - p)).card : ℝ) := by
   rw [dstar_sifted_eq_filter_coprime]
   change (∑ m ∈ ((dstarSieveBase n).image (fun p => n - p)).filter (fun m => q ∣ m),
-    if (dstarSieveProduct n 16).Coprime m then (1 : ℝ) else 0) = _
+    if (dstarSieveProduct n w).Coprime m then (1 : ℝ) else 0) = _
   rw [Finset.sum_filter]
   simp_rw [← ite_and]
   rw [Finset.sum_image (dstar_sub_injOn n), Finset.sum_boole]
   simp only [Finset.filter_filter, and_comm]
 
-private lemma dstar_small_bucket_rem (n q d : ℕ) (h30 : 30 ∣ n)
+private lemma dstar_progression_bucket_multSum (n w q d : ℕ) (h30 : 30 ∣ n)
     (hcop : q.Coprime d) :
-    (dstarSmallBucketSieve n q h30).rem d =
-      (dstarBoundingSieve n 16 h30).rem (q*d) := by
-  let s := dstarBoundingSieve n 16 h30
-  have hmult : (dstarSmallBucketSieve n q h30).multSum d = s.multSum (q*d) := by
-    change (∑ m ∈ s.support.filter (fun m => q ∣ m), if d ∣ m then s.weights m else 0) =
-      ∑ m ∈ s.support, if q*d ∣ m then s.weights m else 0
-    rw [Finset.sum_filter]
-    simp_rw [← ite_and]
-    apply Finset.sum_congr rfl
-    intro m _
-    have he : (q ∣ m ∧ d ∣ m) ↔ q*d ∣ m :=
-      ⟨fun h => hcop.mul_dvd_of_dvd_of_dvd h.1 h.2,
-        fun h => ⟨(dvd_mul_right q d).trans h, (dvd_mul_left d q).trans h⟩⟩
-    simp only [he]
+    (dstarProgressionBucketSieve n w q h30).multSum d =
+      (dstarBoundingSieve n w h30).multSum (q*d) := by
+  let s := dstarBoundingSieve n w h30
+  change (∑ m ∈ s.support.filter (fun m => q ∣ m), if d ∣ m then s.weights m else 0) =
+    ∑ m ∈ s.support, if q*d ∣ m then s.weights m else 0
+  rw [Finset.sum_filter]
+  simp_rw [← ite_and]
+  apply Finset.sum_congr rfl
+  intro m _
+  have he : (q ∣ m ∧ d ∣ m) ↔ q*d ∣ m :=
+    ⟨fun h => hcop.mul_dvd_of_dvd_of_dvd h.1 h.2,
+      fun h => ⟨(dvd_mul_right q d).trans h, (dvd_mul_left d q).trans h⟩⟩
+  simp only [he]
+
+private lemma dstar_progression_bucket_rem (n w q d : ℕ) (h30 : 30 ∣ n)
+    (hcop : q.Coprime d) :
+    (dstarProgressionBucketSieve n w q h30).rem d =
+      (dstarBoundingSieve n w h30).rem (q*d) := by
+  let s := dstarBoundingSieve n w h30
   unfold BoundingSieve.rem
-  rw [hmult]
+  rw [dstar_progression_bucket_multSum n w q d h30 hcop]
   change _ - (d.totient : ℝ)⁻¹ * (s.totalMass / (q.totient : ℝ)) =
     _ - ((q*d).totient : ℝ)⁻¹ * s.totalMass
   rw [Nat.totient_mul hcop, Nat.cast_mul, mul_inv, div_eq_mul_inv]
@@ -885,9 +890,9 @@ private lemma dstar_small_modulus_error (n q d : ℕ) (hn : 0 < n) (hhi : n < 2^
 private lemma dstar_small_bucket_errSum (n q : ℕ) (hn : 0 < n) (hhi : n < 2^65)
     (h30 : 30 ∣ n) (hAP : dstarBMORInputSmall (n - 2))
     (hq : q ∈ dstarSmallLossPrimes) (hqn : ¬q ∣ n) :
-    (dstarSmallBucketSieve n q h30).errSum dstarSmallUpperWeight ≤
+    (dstarProgressionBucketSieve n 16 q h30).errSum dstarSmallUpperWeight ≤
       (37/2400 : ℝ) * dstarLogScale (n - 2) + 512 := by
-  let s := dstarSmallBucketSieve n q h30
+  let s := dstarProgressionBucketSieve n 16 q h30
   let P := (dstarBoundingSieve n 16 h30).prodPrimes
   have hsub : P.divisors ⊆ dstarModuli16 := by
     rw [← dstar_divisors_1001]
@@ -906,8 +911,8 @@ private lemma dstar_small_bucket_errSum (n q : ℕ) (hn : 0 < n) (hhi : n < 2^65
         _ ≤ 1 * |s.rem d| := mul_le_mul_of_nonneg_right hw (abs_nonneg _)
         _ = |(dstarBoundingSieve n 16 h30).rem (q*d)| := by
           rw [one_mul]
-          change |(dstarSmallBucketSieve n q h30).rem d| = _
-          rw [dstar_small_bucket_rem n q d h30 hcop]
+          change |(dstarProgressionBucketSieve n 16 q h30).rem d| = _
+          rw [dstar_progression_bucket_rem n 16 q d h30 hcop]
         _ ≤ _ := dstar_small_modulus_error n q d hn hhi h30 hAP hq hqn hdvd
     _ ≤ ∑ d ∈ dstarModuli16, dstarSmallModulusBudget n d := by
       refine Finset.sum_le_sum_of_subset_of_nonneg hsub (fun d _ _ => ?_)
@@ -947,10 +952,10 @@ lemma dstar_buchstabCount_small_le (n q : ℕ) (hn : 0 < n) (hhi : n < 2^65)
       mul_nonneg (div_nonneg (by positivity) (by positivity)) (dstar_sieveDensity16_nonneg n h30)
     have hH : 0 ≤ dstarLogScale (n - 2) := by unfold dstarLogScale; positivity
     linarith
-  · let s := dstarSmallBucketSieve n q h30
+  · let s := dstarProgressionBucketSieve n 16 q h30
     have hcard : (dstarBuchstabCount n q : ℝ) ≤ s.siftedSum := by
-      change (dstarBuchstabCount n q : ℝ) ≤ (dstarSmallBucketSieve n q h30).siftedSum
-      rw [dstar_small_bucket_siftedSum]
+      change (dstarBuchstabCount n q : ℝ) ≤ (dstarProgressionBucketSieve n 16 q h30).siftedSum
+      rw [dstar_progression_bucket_siftedSum]
       unfold dstarBuchstabCount
       have hsub : dstarSifted n q ⊆ dstarSifted n 16 := by
         intro p hp
@@ -964,7 +969,7 @@ lemma dstar_buchstabCount_small_le (n q : ℕ) (hn : 0 < n) (hhi : n < 2^65)
     have herr := dstar_small_bucket_errSum n q hn hhi h30 hAP hq hqn
     refine hcard.trans (hu.trans ?_)
     change ((dstarSieveBase n).card : ℝ) / (q.totient : ℝ) * dstarSieveDensity16 n h30 +
-      (dstarSmallBucketSieve n q h30).errSum dstarSmallUpperWeight ≤ _
+      (dstarProgressionBucketSieve n 16 q h30).errSum dstarSmallUpperWeight ≤ _
     linarith
 
 /-- The summed bound for the six primes between sixteen and forty. -/
@@ -2133,16 +2138,16 @@ private lemma dstar_switched_nonexceptional_subset_wheel (n m a b : ℕ) (ha : 4
     exact (dstar_gt13_coprime_wheel hqPrime ((by decide : 13 < 41).trans_le (ha.trans hqa))).mul_right
       (dstar_gt13_coprime_wheel hp hpgt)⟩
 
-private lemma dstar_switched_exception_count_le (n a b : ℕ) (h30 : 30 ∣ n) :
+private lemma dstar_switched_exception_count_le_primesLE (n a b t : ℕ) :
     (∑ m ∈ dstarSwitchCofactors n a,
-      ((dstarSwitchedBucketOn (dstarLossPrimesIn a b) n m).filter (fun q => n - q*m ≤ 13)).card) ≤ 3 := by
+      ((dstarSwitchedBucketOn (dstarLossPrimesIn a b) n m).filter (fun q => n - q*m ≤ t)).card) ≤ (t.primesLE.filter (fun p => ¬p ∣ n)).card := by
   let M := dstarSwitchCofactors n a
   let B := fun m => (dstarSwitchedBucketOn (dstarLossPrimesIn a b) n m).filter
-    (fun q => n - q*m ≤ 13)
+    (fun q => n - q*m ≤ t)
   let f := fun s : Σ _ : ℕ, ℕ => n - s.2*s.1
-  let P : Finset ℕ := {7, 11, 13}
+  let P := t.primesLE.filter (fun p => ¬p ∣ n)
   have hdata (s : Σ _ : ℕ, ℕ) (hs : s ∈ M.sigma B) :
-      (f s).Prime ∧ ¬f s ∣ n ∧ f s ≤ 13 ∧ s.2 = (n - f s).minFac ∧
+      (f s).Prime ∧ ¬f s ∣ n ∧ f s ≤ t ∧ s.2 = (n - f s).minFac ∧
         s.2 * s.1 = n - f s := by
     obtain ⟨hm, hq⟩ := Finset.mem_sigma.mp hs
     obtain ⟨hq, hple⟩ := Finset.mem_filter.mp hq
@@ -2157,9 +2162,7 @@ private lemma dstar_switched_exception_count_le (n a b : ℕ) (h30 : 30 ∣ n) :
   have hmap : Set.MapsTo f (↑(M.sigma B) : Set (Σ _ : ℕ, ℕ)) (↑P : Set ℕ) := by
     intro s hs
     rcases hdata s hs with ⟨hp, hpn, hple, _, _⟩
-    have htab : ∀ p ∈ (Finset.range 14).filter Nat.Prime, p ∣ 30 ∨ p ∈ P := by decide
-    exact (htab (f s) (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hple), hp⟩)).resolve_left
-      (fun hd => hpn (hd.trans h30))
+    exact Finset.mem_filter.mpr ⟨Nat.mem_primesLE.mpr ⟨hple, hp⟩, hpn⟩
   have hinj : Set.InjOn f (↑(M.sigma B) : Set (Σ _ : ℕ, ℕ)) := by
     rintro ⟨m, q⟩ hs ⟨m', q'⟩ ht he
     obtain ⟨_, _, _, hq, hm⟩ := hdata ⟨m, q⟩ hs
@@ -2179,7 +2182,17 @@ private lemma dstar_switched_exception_count_le (n a b : ℕ) (h30 : 30 ∣ n) :
     _ ≤ P.card := Finset.card_le_card (fun v hv => by
       obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hv
       exact hmap hs)
-    _ = 3 := by decide
+
+private lemma dstar_switched_exception_count_le (n a b : ℕ) (h30 : 30 ∣ n) :
+    (∑ m ∈ dstarSwitchCofactors n a,
+      ((dstarSwitchedBucketOn (dstarLossPrimesIn a b) n m).filter (fun q => n - q*m ≤ 13)).card) ≤ 3 := by
+  refine (dstar_switched_exception_count_le_primesLE n a b 13).trans ?_
+  have hsub : ((13 : ℕ).primesLE.filter (fun p => ¬p ∣ n)) ⊆ ({7, 11, 13} : Finset ℕ) := by
+    intro p hp
+    obtain ⟨hp, hpn⟩ := Finset.mem_filter.mp hp
+    have htab : ∀ p ∈ (13 : ℕ).primesLE, p ∣ 30 ∨ p ∈ ({7, 11, 13} : Finset ℕ) := by decide
+    exact (htab p hp).resolve_left (fun h => hpn (h.trans h30))
+  exact (Finset.card_le_card hsub).trans (by decide)
 
 /-- A concrete joint-wheel upper bound. The small-prime exceptions are charged
 once across all cofactors and empty cofactors are excluded before summation. -/
@@ -2355,6 +2368,2019 @@ lemma dstar_prefix_1800_strict_margin_of_primorial_dvd
   linarith only [hpref, hscale, hH]
 
 -- END quantitative Buchstab loss
+
+-- BEGIN averaged Buchstab loss
+/-- Prime indices with potentially nonempty Buchstab groups. -/
+def dstarActiveLossPrimes (n a b : ℕ) : Finset ℕ :=
+  (dstarLossPrimesIn a b).filter (fun q => ¬q ∣ n)
+
+lemma dstar_loss_in_eq_sum_active (n a b : ℕ) :
+    dstarLossIn n a b = ∑ q ∈ dstarActiveLossPrimes n a b, dstarBuchstabCount n q := by
+  rw [dstarLossIn, dstarActiveLossPrimes, Finset.sum_filter]
+  refine Finset.sum_congr rfl (fun q hq => ?_)
+  by_cases hqn : q ∣ n
+  · rw [ite_eq_right (not_not.mpr hqn),
+      dstar_buchstabCount_eq_zero_of_dvd n q (Finset.mem_filter.mp hq).2 hqn]
+  · rw [ite_eq_left hqn]
+
+private lemma dstar_mem_active_loss_primes {n a b q : ℕ}
+    (hq : q ∈ dstarActiveLossPrimes n a b) : a ≤ q ∧ q < b ∧ q.Prime ∧ ¬q ∣ n := by
+  obtain ⟨hq', hqn⟩ := Finset.mem_filter.mp hq
+  obtain ⟨hI, hp⟩ := Finset.mem_filter.mp hq'
+  exact ⟨(Finset.mem_Ico.mp hI).1, (Finset.mem_Ico.mp hI).2, hp, hqn⟩
+
+private lemma dstar_buchstab_count_le_progression_sifted (n w q : ℕ) (hw : w ≤ q)
+    (h30 : 30 ∣ n) :
+    (dstarBuchstabCount n q : ℝ) ≤ (dstarProgressionBucketSieve n w q h30).siftedSum := by
+  rw [dstar_progression_bucket_siftedSum]
+  have hsub : dstarSifted n q ⊆ dstarSifted n w := by
+    intro p hp
+    rw [dstar_sifted_eq_filter_minFac] at hp ⊢
+    obtain ⟨hB, hq⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_filter.mpr ⟨hB, hw.trans hq⟩
+  exact_mod_cast (Finset.card_le_card (Finset.filter_subset_filter _ hsub))
+
+private lemma dstar_prime_lt_of_dvd_sieveProduct {n w r : ℕ} (hr : r.Prime)
+    (hd : r ∣ dstarSieveProduct n w) (h30 : 30 ∣ n) : r < w := by
+  have hpos : dstarSieveProduct n w ≠ 0 := (dstarBoundingSieve n w h30).prodPrimes_ne_zero
+  have hm : r ∈ (dstarSieveProduct n w).primeFactors := Nat.mem_primeFactors.mpr ⟨hr, hd, hpos⟩
+  rw [dstarSieveProduct, Nat.primeFactors_prod (fun p hp => (dstar_mem_sievePrimes.mp hp).1)] at hm
+  exact (dstar_mem_sievePrimes.mp hm).2.1
+
+private lemma dstar_coprime_of_dvd_presieve {n w q d : ℕ} (hq : q.Prime) (hw : w ≤ q)
+    (hd : d ∣ dstarSieveProduct n w) (h30 : 30 ∣ n) : q.Coprime d :=
+  hq.coprime_iff_not_dvd.mpr (fun h => (not_lt_of_ge hw) (dstar_prime_lt_of_dvd_sieveProduct hq
+    (h.trans hd) h30))
+
+/-- Discrepancy of one reduced progression in the shifted prime base. -/
+noncomputable def dstarAPRem (n r : ℕ) : ℝ :=
+  (((dstarSieveBase n).filter (fun p => p ≡ n [MOD r])).card : ℝ) -
+    ((dstarSieveBase n).card : ℝ) / (r.totient : ℝ)
+
+private lemma dstar_rem_eq_apRem (n w r : ℕ) (h30 : 30 ∣ n) :
+    (dstarBoundingSieve n w h30).rem r = dstarAPRem n r :=
+  dstar_boundingSieve_rem n w r h30
+
+/-- The retained sieve divisors for the three prefix ranges. -/
+private def dstarPresieveModuli (w : ℕ) : Finset ℕ :=
+  if w = 16 then dstarModuli16.erase 1001 else if w = 12 then {1, 7, 11, 77} else {1, 7}
+
+private noncomputable def dstarPresieveRatio (w : ℕ) : ℝ :=
+  if w = 16 then 496 / 495 else if w = 12 then 12 / 11 else 40 / 33
+
+/-- At cutoff 16, drop the triple term of the upper Bonferroni sum. -/
+private noncomputable def dstarPresieveWeight (w d : ℕ) : ℝ :=
+  dstarSmallUpperWeight d + if w = 16 ∧ d = 1001 then 1 else 0
+
+private lemma dstar_presieve_weight_upper (w : ℕ) :
+    BoundingSieve.IsUpperMoebius (dstarPresieveWeight w) := by
+  intro m
+  refine (dstar_small_upper_weight m).trans (Finset.sum_le_sum (fun d _ => ?_))
+  apply le_add_of_nonneg_right
+  split <;> norm_num
+
+private lemma dstar_moebius_1001 : ArithmeticFunction.moebius 1001 = -1 := by
+  have hp : (1001 : ℕ) = 7 * 11 * 13 := by decide
+  rw [hp, ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime (by decide),
+    ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime (by decide)]
+  rw [ArithmeticFunction.moebius_apply_prime (by decide : Nat.Prime 7),
+    ArithmeticFunction.moebius_apply_prime (by decide : Nat.Prime 11),
+    ArithmeticFunction.moebius_apply_prime (by decide : Nat.Prime 13)]
+  norm_num
+
+private lemma dstar_presieve_weight_abs_le (w d : ℕ) : |dstarPresieveWeight w d| ≤ 1 := by
+  unfold dstarPresieveWeight dstarSmallUpperWeight
+  split
+  · rename_i h
+    rw [h.2, dstar_moebius_1001]
+    norm_num
+  · rw [add_zero]
+    exact_mod_cast (ArithmeticFunction.abs_moebius_le_one (n := d))
+
+private lemma dstar_sievePrimes16_subset (n : ℕ) (h30 : 30 ∣ n) :
+    dstarSievePrimes n 16 ⊆ dstarPrimes16 := by
+  have he : ((Finset.Ico 2 16).filter Nat.Prime).filter (fun p => ¬p ∣ (30 : ℕ)) =
+      dstarPrimes16 := by decide
+  rw [← he]
+  intro p h
+  obtain ⟨hp, hp16, hpn⟩ := dstar_mem_sievePrimes.mp h
+  exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨hp.two_le, hp16⟩, hp⟩,
+    fun hd => hpn (hd.trans h30)⟩
+
+private lemma dstar_sievePrimes_eq_filter16 (n w : ℕ) (hw : w ≤ 16) :
+    dstarSievePrimes n w = (dstarSievePrimes n 16).filter (fun p => p < w) := by
+  ext p
+  simp only [Finset.mem_filter, dstar_mem_sievePrimes]
+  exact ⟨fun h => ⟨⟨h.1, h.2.1.trans_le hw, h.2.2⟩, h.2.1⟩,
+    fun h => ⟨h.1.1, h.2, h.1.2.2⟩⟩
+
+private lemma dstar_presieve_zero_of_not_mem (n w d : ℕ) (h30 : 30 ∣ n)
+    (hw : w = 8 ∨ w = 12 ∨ w = 16) (hd : d ∣ dstarSieveProduct n w)
+    (hmem : d ∉ dstarPresieveModuli w) : dstarPresieveWeight w d = 0 := by
+  have hw16 : w ≤ 16 := by omega
+  have hsub : dstarSievePrimes n w ⊆ dstarPrimes16.filter (fun p => p < w) := by
+    rw [dstar_sievePrimes_eq_filter16 n w hw16]
+    exact Finset.filter_subset_filter _ (dstar_sievePrimes16_subset n h30)
+  have hprod : dstarSieveProduct n w ∣ ∏ p ∈ dstarPrimes16.filter (fun p => p < w), p :=
+    Finset.prod_dvd_prod_of_subset _ _ id hsub
+  let P := ∏ p ∈ dstarPrimes16.filter (fun p => p < w), p
+  change dstarSieveProduct n w ∣ P at hprod
+  have hP : P ≠ 0 := by rcases hw with rfl | rfl | rfl <;> decide
+  have hdP : d ∈ P.divisors := Nat.mem_divisors.mpr ⟨hd.trans hprod, hP⟩
+  have he : P.divisors = if w = 16 then dstarModuli16 else dstarPresieveModuli w := by
+    rcases hw with rfl | rfl | rfl <;> decide +kernel
+  rw [he] at hdP
+  by_cases hv : w = 16
+  · subst w
+    rw [ite_eq_left (rfl : (16 : ℕ) = 16)] at hdP
+    have hd' : d = 1001 := by
+      by_contra hne
+      apply hmem
+      exact Finset.mem_erase.mpr ⟨hne, hdP⟩
+    subst d
+    norm_num [dstarPresieveWeight, dstarSmallUpperWeight, dstar_moebius_1001]
+  · rw [ite_eq_right hv] at hdP
+    exact (hmem hdP).elim
+
+private lemma dstar_presieve_density_eq (n w : ℕ) (h30 : 30 ∣ n) :
+    (dstarBoundingSieve n w h30).mainSum dstarSmallUpperWeight =
+      ∏ p ∈ dstarSievePrimes n w, (1 - (p.totient : ℝ)⁻¹) := by
+  let s := dstarBoundingSieve n w h30
+  have he : s.prodPrimes.primeFactors = dstarSievePrimes n w := by
+    change (dstarSieveProduct n w).primeFactors = _
+    exact Nat.primeFactors_prod (fun p hp => (dstar_mem_sievePrimes.mp hp).1)
+  rw [← he]
+  exact (s.nu_mult.prodPrimeFactors_one_sub s.nu s.prodPrimes_ne_zero).symm
+
+private lemma dstar_presieve_main_comparison (n w : ℕ) (h30 : 30 ∣ n)
+    (hw : w = 8 ∨ w = 12 ∨ w = 16) :
+    (dstarBoundingSieve n w h30).mainSum (dstarPresieveWeight w) ≤
+      dstarPresieveRatio w * dstarSieveDensity16 n h30 := by
+  let T := dstarSievePrimes n 16
+  have hT : T ∈ dstarPrimes16.powerset := Finset.mem_powerset.mpr (dstar_sievePrimes16_subset n h30)
+  have htab : ∀ S ∈ dstarPrimes16.powerset,
+      (∏ p ∈ S.filter (fun p => p < 8), (1 - (p.totient : ℚ)⁻¹)) ≤
+        (40/33 : ℚ) * ∏ p ∈ S, (1 - (p.totient : ℚ)⁻¹) ∧
+      (∏ p ∈ S.filter (fun p => p < 12), (1 - (p.totient : ℚ)⁻¹)) ≤
+        (12/11 : ℚ) * ∏ p ∈ S, (1 - (p.totient : ℚ)⁻¹) := by decide +kernel
+  have hdensity : dstarSieveDensity16 n h30 = ∏ p ∈ T, (1 - (p.totient : ℝ)⁻¹) :=
+    dstar_presieve_density_eq n 16 h30
+  have he (u : ℕ) (hu : u ≠ 16) : dstarPresieveWeight u = dstarSmallUpperWeight := by
+    funext d
+    simp [dstarPresieveWeight, hu]
+  rcases hw with rfl | rfl | rfl
+  · rw [he 8 (by decide), dstar_presieve_density_eq, dstar_sievePrimes_eq_filter16 n 8 (by decide),
+      hdensity]
+    have ht := Rat.cast_le (K := ℝ).mpr (htab T hT).1
+    push_cast at ht
+    exact ht
+  · rw [he 12 (by decide), dstar_presieve_density_eq, dstar_sievePrimes_eq_filter16 n 12 (by decide),
+      hdensity]
+    have ht := Rat.cast_le (K := ℝ).mpr (htab T hT).2
+    push_cast at ht
+    exact ht
+  · let s := dstarBoundingSieve n 16 h30
+    have hφ : (1001 : ℕ).totient = 720 := by decide +kernel
+    have hcorr : (∑ d ∈ s.prodPrimes.divisors, if d = 1001 then s.nu d else 0) ≤ (1/720 : ℝ) := by
+      rw [Finset.sum_ite_eq']
+      split
+      · change ((1001 : ℕ).totient : ℝ)⁻¹ ≤ 1/720
+        norm_num [hφ]
+      · norm_num
+    have hex : s.mainSum (dstarPresieveWeight 16) = dstarSieveDensity16 n h30 +
+        ∑ d ∈ s.prodPrimes.divisors, if d = 1001 then s.nu d else 0 := by
+      change (∑ d ∈ s.prodPrimes.divisors, dstarPresieveWeight 16 d * s.nu d) =
+        (∑ d ∈ s.prodPrimes.divisors, dstarSmallUpperWeight d * s.nu d) + _
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl (fun d _ => ?_)
+      by_cases heq : d = 1001 <;> simp [dstarPresieveWeight, heq, add_mul]
+    change s.mainSum (dstarPresieveWeight 16) ≤ (496/495 : ℝ) * dstarSieveDensity16 n h30
+    rw [hex]
+    linarith only [hcorr, dstar_sieveDensity16_ge n h30]
+
+private def dstarPresieveErrorUnits (q d : ℕ) : ℕ := if q*d ≤ 10000 then 53 else 275
+
+private lemma dstar_presieve_rem_bound (n w q d : ℕ) (hn : 0 < n) (hhi : n < 2^65)
+    (h30 : 30 ∣ n) (hAP : dstarBMORInputSmall (n - 2)) (hq : q.Prime) (hqlo : 41 ≤ q)
+    (hqn : ¬q ∣ n) (hw : w ≤ q) (hd : d ∣ dstarSieveProduct n w)
+    (hmod : q*d ≤ 37037) :
+    |(dstarProgressionBucketSieve n w q h30).rem d| ≤
+      ((dstarPresieveErrorUnits q d : ℝ) / 43725) * dstarLogScale (n - 2) + 64 := by
+  let H := dstarLogScale (n - 2)
+  have hH : 0 ≤ H := by unfold H dstarLogScale; positivity
+  have hcd := dstar_coprime_of_dvd_presieve hq hw hd h30
+  rw [dstar_progression_bucket_rem n w q d h30 hcd]
+  have hc : (q*d).Coprime n := Nat.coprime_mul_iff_left.mpr
+    ⟨hq.coprime_iff_not_dvd.mpr hqn, Nat.Coprime.coprime_dvd_left hd (dstar_coprime_sieve_product n w)⟩
+  have hdpos : 0 < d := Nat.pos_of_dvd_of_pos hd (Nat.pos_of_ne_zero (dstarBoundingSieve n w h30).prodPrimes_ne_zero)
+  have hlo : 3 ≤ q*d := (show 3 ≤ q by omega).trans (Nat.le_mul_of_pos_right q hdpos)
+  have hphiN : 40 ≤ (q*d).totient := by
+    rw [Nat.totient_mul hcd, Nat.totient_prime hq]
+    simpa only [mul_one] using Nat.mul_le_mul (show 40 ≤ q-1 by omega)
+      (Nat.totient_pos.mpr hdpos)
+  have hphi : (40 : ℝ) ≤ ((q*d).totient : ℝ) := by exact_mod_cast hphiN
+  have hphip : 0 < ((q*d).totient : ℝ) := by linarith
+  obtain ⟨center, htotal, hclass⟩ := hAP
+  have hgap := dstar_prime_count_gap_le_of_center _ _ _ _ _ _ hphip
+    (hclass (q*d) n hlo hmod hc) htotal
+  have he := div_le_div_of_nonneg_left (mul_nonneg (by norm_num : (0 : ℝ) ≤ 67/80000) hH)
+    (by norm_num : (0 : ℝ) < 40) hphi
+  refine dstar_rem_abs_le_add_excluded n w (q*d) hn hhi h30 (by linarith) (hgap.trans ?_)
+  change dstarBMORSmallCoeff (q*d) * H + ((67/80000 : ℝ) * H) / ((q*d).totient : ℝ) ≤
+    ((dstarPresieveErrorUnits q d : ℕ) : ℝ) / 43725 * H
+  by_cases h : q*d ≤ 10000
+  · rw [dstarBMORSmallCoeff, dstarPresieveErrorUnits, ite_eq_left h, ite_eq_left h]
+    norm_num only [Nat.cast_ofNat]
+    linarith only [he, hH]
+  · rw [dstarBMORSmallCoeff, dstarPresieveErrorUnits, ite_eq_right h, ite_eq_right h]
+    norm_num only [Nat.cast_ofNat]
+    linarith only [he, hH]
+
+private lemma dstar_buchstab_le_presieve (n w q : ℕ) (hn : 0 < n) (hhi : n < 2^65)
+    (h30 : 30 ∣ n) (hAP : dstarBMORInputSmall (n - 2))
+    (hw : w = 8 ∨ w = 12 ∨ w = 16) (hq : q.Prime) (hqlo : 41 ≤ q) (hqn : ¬q ∣ n)
+    (hmod : ∀ d ∈ dstarPresieveModuli w, q*d ≤ 37037) :
+    (dstarBuchstabCount n q : ℝ) ≤
+      dstarPresieveRatio w * (((dstarSieveBase n).card : ℝ) * dstarSieveDensity16 n h30) /
+        ((q-1 : ℕ) : ℝ) +
+      ∑ d ∈ dstarPresieveModuli w,
+        ((dstarPresieveErrorUnits q d : ℝ) / 43725 * dstarLogScale (n - 2) + 64) := by
+  let s := dstarProgressionBucketSieve n w q h30
+  let D := dstarPresieveModuli w
+  let H := dstarLogScale (n - 2)
+  let F := fun d => (dstarPresieveErrorUnits q d : ℝ) / 43725 * H + 64
+  have hH : 0 ≤ H := by unfold H dstarLogScale; positivity
+  have hwq : w ≤ q := by omega
+  have hbase := (dstar_buchstab_count_le_progression_sifted n w q hwq h30).trans
+      (s.siftedSum_le_mainSum_errSum_of_upperMoebius (dstarPresieveWeight w) (dstar_presieve_weight_upper w))
+  have hsplit : s.errSum (dstarPresieveWeight w) = ∑ d ∈ s.prodPrimes.divisors.filter (fun d => d ∈ D),
+      |dstarPresieveWeight w d| * |s.rem d| := by
+    rw [Finset.sum_filter, BoundingSieve.errSum]
+    refine Finset.sum_congr rfl (fun d hd => ?_)
+    by_cases hmem : d ∈ D
+    · rw [ite_eq_left hmem]
+    · rw [ite_eq_right hmem, dstar_presieve_zero_of_not_mem n w d h30 hw
+        (Nat.dvd_of_mem_divisors hd) hmem, abs_zero, zero_mul]
+  have he : s.errSum (dstarPresieveWeight w) ≤ ∑ d ∈ D, F d := by
+    rw [hsplit]
+    refine (Finset.sum_le_sum (fun d hd => ?_)).trans
+      (Finset.sum_le_sum_of_subset_of_nonneg (fun d hd => (Finset.mem_filter.mp hd).2)
+        (fun d _ _ => by dsimp only [F]; positivity))
+    obtain ⟨hdP, hdD⟩ := Finset.mem_filter.mp hd
+    calc
+      _ ≤ 1 * |s.rem d| := mul_le_mul_of_nonneg_right (dstar_presieve_weight_abs_le w d) (abs_nonneg _)
+      _ ≤ F d := by
+        rw [one_mul]
+        exact dstar_presieve_rem_bound n w q d hn hhi h30 hAP hq hqlo hqn hwq
+          (Nat.dvd_of_mem_divisors hdP) (hmod d hdD)
+  have hmain := dstar_presieve_main_comparison n w h30 hw
+  have hmass : 0 ≤ s.totalMass := by
+    change 0 ≤ ((dstarSieveBase n).card : ℝ) / (q.totient : ℝ)
+    positivity
+  have hprod := mul_le_mul_of_nonneg_left hmain hmass
+  have hc : s.totalMass * (dstarPresieveRatio w * dstarSieveDensity16 n h30) =
+      dstarPresieveRatio w * (((dstarSieveBase n).card : ℝ) * dstarSieveDensity16 n h30) /
+        ((q-1 : ℕ) : ℝ) := by
+    change ((dstarSieveBase n).card : ℝ) / (q.totient : ℝ) * _ = _
+    rw [Nat.totient_prime hq]
+    ring
+  rw [hc] at hprod
+  exact hbase.trans (add_le_add hprod he)
+
+private lemma dstar_presieved_loss_le_of_stats (n a b w count reciprocal units : ℕ)
+    (hn : 0 < n) (hhi : n < 2^65) (h30 : 30 ∣ n) (hAP : dstarBMORInputSmall (n - 2))
+    (ha : 41 ≤ a) (hw : w = 8 ∨ w = 12 ∨ w = 16)
+    (hmod : ∀ d ∈ dstarPresieveModuli w, b*d ≤ 37037)
+    (hstats : dstarLossPrimeStats a b = (count, reciprocal))
+    (hunits : (∑ q ∈ dstarTrialCandidates a b, ∑ d ∈ dstarPresieveModuli w,
+      dstarPresieveErrorUnits q d) = units) :
+    (dstarLossIn n a b : ℝ) ≤
+      (reciprocal : ℝ) / 1000000 * (dstarPresieveRatio w *
+        (((dstarSieveBase n).card : ℝ) * dstarSieveDensity16 n h30)) +
+      (units : ℝ) / 43725 * dstarLogScale (n - 2) +
+      64 * (dstarPresieveModuli w).card * count := by
+  let Q := dstarActiveLossPrimes n a b
+  let T := dstarTrialCandidates a b
+  let D := dstarPresieveModuli w
+  let H := dstarLogScale (n - 2)
+  let X := dstarPresieveRatio w * (((dstarSieveBase n).card : ℝ) * dstarSieveDensity16 n h30)
+  let f := fun q => (dstarScaledPrimeReciprocal q : ℝ) / 1000000 * X +
+    ∑ d ∈ D, ((dstarPresieveErrorUnits q d : ℝ) / 43725 * H + 64)
+  have hH : 0 ≤ H := by unfold H dstarLogScale; positivity
+  have hX : 0 ≤ X := by
+    have hV := dstar_sieveDensity16_nonneg n h30
+    dsimp only [X, dstarPresieveRatio]
+    split <;> positivity
+  have hc : T.card = count := congrArg Prod.fst hstats
+  have hr : (∑ q ∈ T, dstarScaledPrimeReciprocal q) = reciprocal := congrArg Prod.snd hstats
+  have hsub : Q ⊆ T := (Finset.filter_subset _ _).trans (dstar_loss_primes_subset_trial a b)
+  have hinner (q : ℕ) : (∑ d ∈ D, ((dstarPresieveErrorUnits q d : ℝ) / 43725 * H + 64)) =
+      ((∑ d ∈ D, dstarPresieveErrorUnits q d : ℕ) : ℝ) / 43725 * H +
+      (D.card : ℝ) * 64 := by
+    rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_div, ← Nat.cast_sum,
+      Finset.sum_const, nsmul_eq_mul]
+  calc
+    (dstarLossIn n a b : ℝ) = ∑ q ∈ Q, (dstarBuchstabCount n q : ℝ) := by
+      rw [dstar_loss_in_eq_sum_active, Nat.cast_sum]
+    _ ≤ ∑ q ∈ Q, f q := by
+      refine Finset.sum_le_sum (fun q hq => ?_)
+      obtain ⟨hqa, hqb, hqp, hqn⟩ := dstar_mem_active_loss_primes hq
+      have hqmod (d : ℕ) (hd : d ∈ D) : q*d ≤ 37037 := (Nat.mul_le_mul_right d hqb.le).trans (hmod d hd)
+      refine (dstar_buchstab_le_presieve n w q hn hhi h30 hAP hw hqp (ha.trans hqa) hqn hqmod).trans ?_
+      have h := mul_le_mul_of_nonneg_right (dstar_prime_reciprocal_le_scaled hqp) hX
+      have he : (1 : ℝ) / ((q-1 : ℕ) : ℝ) * X = X / ((q-1 : ℕ) : ℝ) := by
+        rw [div_eq_mul_inv, one_mul, mul_comm, ← div_eq_mul_inv]
+      rw [he] at h
+      exact add_le_add h le_rfl
+    _ ≤ ∑ q ∈ T, f q := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun q _ _ => by
+      dsimp only [f]
+      positivity)
+    _ = _ := by
+      dsimp only [f]
+      simp_rw [hinner, Finset.sum_add_distrib]
+      rw [← Finset.sum_mul, ← Finset.sum_div, ← Nat.cast_sum, hr,
+        ← Finset.sum_mul, ← Finset.sum_div, ← Nat.cast_sum, hunits]
+      rw [Finset.sum_const, nsmul_eq_mul, hc]
+      ring
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private lemma dstar_prefix_data_first :
+    dstarLossPrimeStats 41 185 = (30, 340495) ∧
+    (∑ q ∈ dstarTrialCandidates 41 185, ∑ d ∈ dstarPresieveModuli 16,
+      dstarPresieveErrorUnits q d) = 21564 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private lemma dstar_prefix_data_second :
+    dstarLossPrimeStats 185 481 = (50, 162695) ∧
+    (∑ q ∈ dstarTrialCandidates 185 481, ∑ d ∈ dstarPresieveModuli 12,
+      dstarPresieveErrorUnits q d) = 21700 := by decide +kernel
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 4000000 in
+private lemma dstar_prefix_data_third :
+    dstarLossPrimeStats 481 1200 = (104, 133387) ∧
+    (∑ q ∈ dstarTrialCandidates 481 1200, ∑ d ∈ dstarPresieveModuli 8,
+      dstarPresieveErrorUnits q d) = 11024 := by decide +kernel
+
+/-- A density-sensitive estimate from BMOR moduli at most 37037. -/
+lemma dstar_loss_41_1200_le_presieved (n : ℕ) (hn : 0 < n) (hhi : n < 2^65)
+    (h30 : 30 ∣ n) (hAP : dstarBMORInputSmall (n - 2)) :
+    (dstarLossIn n 41 1200 : ℝ) ≤ (681/1000 : ℝ) *
+      (((dstarSieveBase n).card : ℝ) * dstarSieveDensity16 n h30) +
+      (5/4 : ℝ) * dstarLogScale (n - 2) + 40000 := by
+  let Z := ((dstarSieveBase n).card : ℝ) * dstarSieveDensity16 n h30
+  let H := dstarLogScale (n - 2)
+  have h₁ := dstar_presieved_loss_le_of_stats n 41 185 16 30 340495 21564 hn hhi h30 hAP
+    (by decide) (by decide) (by decide +kernel) dstar_prefix_data_first.1 dstar_prefix_data_first.2
+  have h₂ := dstar_presieved_loss_le_of_stats n 185 481 12 50 162695 21700 hn hhi h30 hAP
+    (by decide) (by decide) (by decide +kernel) dstar_prefix_data_second.1 dstar_prefix_data_second.2
+  have h₃ := dstar_presieved_loss_le_of_stats n 481 1200 8 104 133387 11024 hn hhi h30 hAP
+    (by decide) (by decide) (by decide +kernel) dstar_prefix_data_third.1 dstar_prefix_data_third.2
+  have hc₁ : (dstarPresieveModuli 16).card = 7 := by decide
+  have hc₂ : (dstarPresieveModuli 12).card = 4 := by decide
+  have hc₃ : (dstarPresieveModuli 8).card = 2 := by decide
+  rw [hc₁] at h₁
+  rw [hc₂] at h₂
+  rw [hc₃] at h₃
+  change (dstarLossIn n 41 185 : ℝ) ≤ (340495/1000000 : ℝ)*((496/495 : ℝ)*Z) +
+    (21564/43725 : ℝ)*H + 64*7*30 at h₁
+  change (dstarLossIn n 185 481 : ℝ) ≤ (162695/1000000 : ℝ)*((12/11 : ℝ)*Z) +
+    (21700/43725 : ℝ)*H + 64*4*50 at h₂
+  change (dstarLossIn n 481 1200 : ℝ) ≤ (133387/1000000 : ℝ)*((40/33 : ℝ)*Z) +
+    (11024/43725 : ℝ)*H + 64*2*104 at h₃
+  have hH : 0 ≤ H := by unfold H dstarLogScale; positivity
+  have hZ : 0 ≤ Z := by dsimp only [Z]; exact mul_nonneg (by positivity) (dstar_sieveDensity16_nonneg n h30)
+  rw [dstar_loss_in_split n (a := 41) (c := 185) (b := 1200) (by decide) (by decide),
+    dstar_loss_in_split n (a := 185) (c := 481) (b := 1200) (by decide) (by decide), Nat.cast_add, Nat.cast_add]
+  change _ ≤ (681/1000 : ℝ) * Z + (5/4 : ℝ) * H + 40000
+  linarith only [h₁, h₂, h₃, hH, hZ]
+
+/-- A strict reserve through q < 1200, including the minimum-density branch. -/
+lemma dstar_prefix_1200_strict_margin
+    (n : ℕ) (hn : 0 < n) (hhi : n < 2^65) (h30 : 30 ∣ n) (hAP : dstarBMORInputSmall (n - 2))
+    (hscale : 40 * dstarLogScale (n - 2) + 10000000 ≤ ((dstarSieveBase n).card : ℝ)) :
+    dstarSmallLossBoundActive n h30 + (dstarLossIn n 41 1200 : ℝ) +
+        ((dstarSieveBase n).card : ℝ) / 200 <
+      ((dstarSieveBase n).card : ℝ) * dstarSieveDensity16 n h30 - dstarError16 n := by
+  have hpref := dstar_loss_41_1200_le_presieved n hn hhi h30 hAP
+  have hsmall := dstar_small_loss_bound_active_le n h30
+  have hX : (0 : ℝ) ≤ (dstarSieveBase n).card := by positivity
+  have hV := mul_le_mul_of_nonneg_left (dstar_sieveDensity16_ge n h30) hX
+  rw [dstarSmallLossBound] at hsmall
+  rw [dstarError16]
+  linarith only [hpref, hsmall, hscale, hV, hX]
+
+/-- Combine the new prefix estimate with a certified bound on the remaining loss. -/
+lemma dstar_target_nonempty_of_tail_1200
+    (n : ℕ) (hn : 0 < n) (hhi : n < 2^65) (h30 : 30 ∣ n) (hAP : dstarBMORInputSmall (n - 2))
+    (U : ℝ) (htail : (dstarLossIn n 1200 3000000 : ℝ) ≤ U)
+    (hmargin : U < (319/1000 : ℝ) * (((dstarSieveBase n).card : ℝ) * dstarSieveDensity16 n h30) -
+      dstarSmallLossBoundActive n h30 - (63/50 : ℝ) * dstarLogScale (n - 2) - 40448) :
+    ((A n 3000000).filter (fun p => 2 ≤ n - p)).Nonempty := by
+  refine dstar_target_nonempty_of_split_large_loss n 1200 (by decide) (by decide) hn hhi h30 hAP
+    _ U (dstar_loss_41_1200_le_presieved n hn hhi h30 hAP) htail ?_
+  rw [dstarError16]
+  linarith only [hmargin]
+
+/-- Pairs (q,d) whose product is within the progression modulus budget. -/
+def dstarAPTags (n a b D : ℕ) (w : ℕ → ℕ) : Finset (Σ _ : ℕ, ℕ) :=
+  (dstarActiveLossPrimes n a b).sigma (fun q =>
+    (dstarSieveProduct n (w q)).divisors.filter (fun d => q*d ≤ D))
+
+def dstarAPModulus (i : Σ _ : ℕ, ℕ) : ℕ := i.1 * i.2
+
+private lemma dstar_mem_apTags {n a b D : ℕ} {w : ℕ → ℕ} {i : Σ _ : ℕ, ℕ}
+    (hi : i ∈ dstarAPTags n a b D w) :
+    i.1 ∈ dstarActiveLossPrimes n a b ∧ i.2 ∣ dstarSieveProduct n (w i.1) ∧
+      0 < i.2 ∧ dstarAPModulus i ≤ D := by
+  obtain ⟨hq, hd⟩ := Finset.mem_sigma.mp hi
+  obtain ⟨hp, hb⟩ := Finset.mem_filter.mp hd
+  exact ⟨hq, Nat.dvd_of_mem_divisors hp, Nat.pos_of_mem_divisors hp, hb⟩
+
+/-- The prime index q is the largest prime divisor of its progression modulus.
+Thus each modulus is charged once, even when we sum over the full q range. -/
+lemma dstar_apModulus_injOn (n a b D : ℕ) (w : ℕ → ℕ) (h30 : 30 ∣ n)
+    (hw : ∀ q ∈ dstarActiveLossPrimes n a b, w q ≤ q) :
+    Set.InjOn dstarAPModulus (↑(dstarAPTags n a b D w) : Set (Σ _ : ℕ, ℕ)) := by
+  intro i hi j hj hij
+  obtain ⟨hiQ, hiP, _, _⟩ := dstar_mem_apTags hi
+  obtain ⟨hjQ, hjP, _, _⟩ := dstar_mem_apTags hj
+  have hip := (dstar_mem_active_loss_primes hiQ).2.2.1
+  have hjp := (dstar_mem_active_loss_primes hjQ).2.2.1
+  have hlt {q r d : ℕ} (hp : q.Prime) (hr : r.Prime) (hqr : q ≠ r) (hbound : w r ≤ r)
+      (hdP : d ∣ dstarSieveProduct n (w r)) (hdvd : q ∣ r*d) : q < r := by
+    rcases hp.dvd_mul.mp hdvd with hd | hd
+    · rcases (Nat.dvd_prime hr).mp hd with hb | hb
+      · exact (hp.ne_one hb).elim
+      · exact (hqr hb).elim
+    · exact (dstar_prime_lt_of_dvd_sieveProduct hp (hd.trans hdP) h30).trans_le hbound
+  have heq : i.1 = j.1 := by
+    by_contra hne
+    have hdivi : i.1 ∣ dstarAPModulus j := hij ▸ dvd_mul_right i.1 i.2
+    have hdivj : j.1 ∣ dstarAPModulus i := hij.symm ▸ dvd_mul_right j.1 j.2
+    exact (not_lt_of_ge (hlt hjp hip (fun h => hne h.symm) (hw _ hiQ) hiP hdivj).le)
+      (hlt hip hjp hne (hw _ hjQ) hjP hdivi)
+  rcases i with ⟨q, d⟩
+  rcases j with ⟨q', d'⟩
+  change q = q' at heq
+  subst q'
+  exact congrArg (fun e : ℕ => (⟨q, e⟩ : Σ _ : ℕ, ℕ)) (Nat.eq_of_mul_eq_mul_left hip.pos hij)
+
+private lemma dstar_apModuli_subset_reduced (n a b D : ℕ) (w : ℕ → ℕ) :
+    (dstarAPTags n a b D w).image dstarAPModulus ⊆
+      (Finset.Icc 1 D).filter (fun r => r.Coprime n) := by
+  intro r hr
+  obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hr
+  obtain ⟨hq, hdP, hdp, hD⟩ := dstar_mem_apTags hi
+  obtain ⟨_, _, hp, hqn⟩ := dstar_mem_active_loss_primes hq
+  refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.mul_pos hp.pos hdp, hD⟩, ?_⟩
+  exact Nat.coprime_mul_iff_left.mpr ⟨hp.coprime_iff_not_dvd.mpr hqn,
+    Nat.Coprime.coprime_dvd_left hdP (dstar_coprime_sieve_product n (w i.1))⟩
+
+/-- The main coefficient after expanding the upper sieve in p-progressions. -/
+noncomputable def dstarAPMain (n a b D : ℕ) (w : ℕ → ℕ) (weight : ℕ → ℕ → ℝ) : ℝ :=
+  ∑ i ∈ dstarAPTags n a b D w, weight i.1 i.2 / ((dstarAPModulus i).totient : ℝ)
+
+/-- Expand all the upper sieve terms before taking any absolute values. -/
+lemma dstar_loss_in_le_ap_main_signed_error (n a b D : ℕ) (h30 : 30 ∣ n)
+    (w : ℕ → ℕ) (weight : ℕ → ℕ → ℝ)
+    (hw : ∀ q ∈ dstarActiveLossPrimes n a b, w q ≤ q)
+    (hupper : ∀ q ∈ dstarActiveLossPrimes n a b, BoundingSieve.IsUpperMoebius (weight q))
+    (hlevel : ∀ q ∈ dstarActiveLossPrimes n a b, ∀ d, D < q*d → weight q d = 0) :
+    (dstarLossIn n a b : ℝ) ≤ ((dstarSieveBase n).card : ℝ) * dstarAPMain n a b D w weight +
+      ∑ i ∈ dstarAPTags n a b D w, weight i.1 i.2 * dstarAPRem n (dstarAPModulus i) := by
+  let X := ((dstarSieveBase n).card : ℝ)
+  let Q := dstarActiveLossPrimes n a b
+  let S := dstarAPTags n a b D w
+  let F := fun (q d : ℕ) => weight q d * (X / ((q*d).totient : ℝ) + dstarAPRem n (q*d))
+  have hqbound (q : ℕ) (hq : q ∈ Q) : (dstarBuchstabCount n q : ℝ) ≤
+      ∑ d ∈ (dstarSieveProduct n (w q)).divisors.filter (fun d => q*d ≤ D), F q d := by
+    let s := dstarProgressionBucketSieve n (w q) q h30
+    let P := s.prodPrimes.divisors
+    have hp := (dstar_mem_active_loss_primes hq).2.2.1
+    calc
+      _ ≤ s.siftedSum := dstar_buchstab_count_le_progression_sifted n (w q) q (hw q hq) h30
+      _ ≤ ∑ d ∈ P, weight q d * s.multSum d :=
+        s.siftedSum_le_sum_of_upperMoebius (weight q) (hupper q hq)
+      _ = ∑ d ∈ P, F q d := by
+        refine Finset.sum_congr rfl (fun d hd => ?_)
+        have hcop := dstar_coprime_of_dvd_presieve hp (hw q hq) (Nat.dvd_of_mem_divisors hd) h30
+        rw [dstar_progression_bucket_multSum n (w q) q d h30 hcop, BoundingSieve.multSum_eq_main_err,
+          dstar_rem_eq_apRem]
+        change weight q d * ((((q*d).totient : ℝ)⁻¹ * X) + dstarAPRem n (q*d)) = F q d
+        rw [mul_comm _ X, ← div_eq_mul_inv]
+      _ = _ := by
+        rw [Finset.sum_filter]
+        refine Finset.sum_congr rfl (fun d _ => ?_)
+        by_cases hv : q*d ≤ D
+        · rw [ite_eq_left hv]
+        · rw [ite_eq_right hv]
+          simp only [F, hlevel q hq d (lt_of_not_ge hv), zero_mul]
+  calc
+    (dstarLossIn n a b : ℝ) = ∑ q ∈ Q, (dstarBuchstabCount n q : ℝ) := by
+      rw [dstar_loss_in_eq_sum_active, Nat.cast_sum]
+    _ ≤ ∑ i ∈ S, F i.1 i.2 := by
+      rw [show S = Q.sigma (fun q => (dstarSieveProduct n (w q)).divisors.filter (fun d => q*d ≤ D)) from rfl,
+        Finset.sum_sigma]
+      exact Finset.sum_le_sum hqbound
+    _ = _ := by
+      unfold dstarAPMain
+      rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      dsimp only [F, dstarAPModulus]
+      ring
+
+/-- The ordinary prime-count error, centred at pi(x) / phi(r). -/
+noncomputable def dstarAPOrdinaryError (n r : ℕ) : ℝ :=
+  |(((n - 2).primesLE.filter (fun p => p ≡ n [MOD r])).card : ℝ) -
+    ((n - 2).primesLE.card : ℝ) / (r.totient : ℝ)|
+
+private lemma dstar_apRem_le_ordinary_add (n r : ℕ) (hn : 0 < n) (hhi : n < 2^65)
+    (h30 : 30 ∣ n) (hr : 0 < r) :
+    |dstarAPRem n r| ≤ dstarAPOrdinaryError n r + 64 := by
+  rw [← dstar_rem_eq_apRem n 16 r h30]
+  have hφ : (1 : ℝ) ≤ (r.totient : ℝ) := by exact_mod_cast (Nat.totient_pos.mpr hr)
+  exact dstar_rem_abs_le_add_excluded n 16 r hn hhi h30 hφ le_rfl
+
+/-- A BV input on ordinary prime-count errors pays for all retained moduli once. -/
+lemma dstar_loss_in_le_ap_average (n a b D : ℕ) (hn : 0 < n) (hhi : n < 2^65)
+    (h30 : 30 ∣ n) (w : ℕ → ℕ) (weight : ℕ → ℕ → ℝ) (B E : ℝ) (hB : 0 ≤ B)
+    (hw : ∀ q ∈ dstarActiveLossPrimes n a b, w q ≤ q)
+    (hupper : ∀ q ∈ dstarActiveLossPrimes n a b, BoundingSieve.IsUpperMoebius (weight q))
+    (hlevel : ∀ q ∈ dstarActiveLossPrimes n a b, ∀ d, D < q*d → weight q d = 0)
+    (hweight : ∀ i ∈ dstarAPTags n a b D w, |weight i.1 i.2| ≤ B)
+    (hBV : (∑ r ∈ (Finset.Icc 1 D).filter (fun r => r.Coprime n), dstarAPOrdinaryError n r) ≤ E) :
+    (dstarLossIn n a b : ℝ) ≤ ((dstarSieveBase n).card : ℝ) * dstarAPMain n a b D w weight +
+      B * (E + 64 * ((dstarAPTags n a b D w).card : ℝ)) := by
+  let S := dstarAPTags n a b D w
+  let M := S.image dstarAPModulus
+  have hinj := dstar_apModulus_injOn n a b D w h30 hw
+  have hsub := dstar_apModuli_subset_reduced n a b D w
+  have hsum : (∑ r ∈ M, (dstarAPOrdinaryError n r + 64)) ≤ E + 64 * (S.card : ℝ) := by
+    rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
+      show M.card = S.card from Finset.card_image_of_injOn hinj, mul_comm (S.card : ℝ)]
+    exact add_le_add
+      ((Finset.sum_le_sum_of_subset_of_nonneg hsub (fun r _ _ => abs_nonneg _)).trans hBV) le_rfl
+  refine (dstar_loss_in_le_ap_main_signed_error n a b D h30 w weight hw hupper hlevel).trans ?_
+  refine add_le_add le_rfl ?_
+  calc
+    (∑ i ∈ S, weight i.1 i.2 * dstarAPRem n (dstarAPModulus i)) ≤
+        ∑ i ∈ S, B * (dstarAPOrdinaryError n (dstarAPModulus i) + 64) := by
+      refine Finset.sum_le_sum (fun i hi => ?_)
+      have hr : 0 < dstarAPModulus i :=
+        (Finset.mem_Icc.mp (Finset.mem_filter.mp (hsub (Finset.mem_image_of_mem _ hi))).1).1
+      calc
+        _ ≤ |weight i.1 i.2 * dstarAPRem n (dstarAPModulus i)| := le_abs_self _
+        _ = |weight i.1 i.2| * |dstarAPRem n (dstarAPModulus i)| := abs_mul _ _
+        _ ≤ _ := mul_le_mul (hweight i hi) (dstar_apRem_le_ordinary_add n _ hn hhi h30 hr)
+          (abs_nonneg _) hB
+    _ = B * ∑ r ∈ M, (dstarAPOrdinaryError n r + 64) := by
+      rw [← Finset.mul_sum, Finset.sum_image hinj]
+    _ ≤ _ := mul_le_mul_of_nonneg_left hsum hB
+
+/-- Limit the length of an individual Selberg divisor to floor(sqrt(D/q)). -/
+noncomputable def dstarAPTruncatedWeight (D q : ℕ) (α : ℕ → ℝ) (d : ℕ) : ℝ :=
+  if d ≤ (D/q).sqrt then α d else 0
+
+/-- Products q*lcm(d,e) stay in the chosen BV modulus range. -/
+lemma dstar_ap_lambdaSquared_zero_of_level (D q d : ℕ) (α : ℕ → ℝ) (hD : D < q*d) :
+    BoundingSieve.lambdaSquared (dstarAPTruncatedWeight D q α) d = 0 := by
+  unfold BoundingSieve.lambdaSquared
+  refine Finset.sum_eq_zero (fun e heD => Finset.sum_eq_zero (fun f hfD => ?_))
+  by_cases hl : d = e.lcm f
+  · have hs : ¬(e ≤ (D/q).sqrt ∧ f ≤ (D/q).sqrt) := by
+      rintro ⟨he, hf⟩
+      apply (not_le_of_gt hD)
+      calc
+        q*d = q * e.lcm f := by rw [hl]
+        _ ≤ q * (e*f) := Nat.mul_le_mul_left _ (Nat.le_of_dvd
+          (Nat.mul_pos (Nat.pos_of_mem_divisors heD) (Nat.pos_of_mem_divisors hfD)) (Nat.lcm_dvd_mul e f))
+        _ ≤ q * ((D/q).sqrt * (D/q).sqrt) := Nat.mul_le_mul_left _ (Nat.mul_le_mul he hf)
+        _ ≤ q * (D/q) := Nat.mul_le_mul_left _ (by simpa only [pow_two] using Nat.sqrt_le (D/q))
+        _ ≤ D := by simpa [Nat.mul_comm] using Nat.div_mul_le_self D q
+    by_cases he : e ≤ (D/q).sqrt
+    · have hf : ¬f ≤ (D/q).sqrt := fun h => hs ⟨he, h⟩
+      simp [hl, dstarAPTruncatedWeight, he, hf]
+    · simp [hl, dstarAPTruncatedWeight, he]
+  · simp [hl]
+
+/-- Squared weights have a certified normalisation and modulus budget. -/
+lemma dstar_ap_truncated_weight_upper (D q : ℕ) (α : ℕ → ℝ) (hq : 0 < q) (hqD : q ≤ D)
+    (hα : α 1 = 1) : BoundingSieve.IsUpperMoebius
+      (BoundingSieve.lambdaSquared (dstarAPTruncatedWeight D q α)) := by
+  have hR : 1 ≤ (D/q).sqrt := Nat.le_sqrt.mpr (by
+    simpa only [one_mul] using (Nat.le_div_iff_mul_le hq).mpr (by simpa only [one_mul] using hqD : 1 * q ≤ D))
+  exact BoundingSieve.upperMoebius_lambdaSquared _ (by simp [dstarAPTruncatedWeight, hR, hα])
+
+private lemma dstar_selberg_moebius_moment (s : BoundingSieve) (α : ℕ → ℝ) (hα : α 1 = 1) :
+    (∑ l ∈ s.prodPrimes.divisors, dstarSmallUpperWeight l *
+      (∑ d ∈ s.prodPrimes.divisors, if l ∣ d then s.nu d * α d else 0)) = 1 := by
+  let P := s.prodPrimes.divisors
+  calc
+    _ = ∑ d ∈ P, (s.nu d * α d) * (∑ l ∈ P.filter (fun l => l ∣ d), dstarSmallUpperWeight l) := by
+      simp_rw [Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl (fun d _ => ?_)
+      rw [Finset.sum_filter]
+      refine Finset.sum_congr rfl (fun l _ => ?_)
+      by_cases h : l ∣ d <;> simp [h, mul_comm]
+    _ = ∑ d ∈ P, if d = 1 then s.nu d * α d else 0 := by
+      refine Finset.sum_congr rfl (fun d hd => ?_)
+      have hdiv : P.filter (fun l => l ∣ d) = d.divisors := by
+        ext l
+        constructor
+        · intro hl
+          exact Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hl).2, (Nat.pos_of_mem_divisors hd).ne'⟩
+        · intro hl
+          have hld := Nat.dvd_of_mem_divisors hl
+          exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr
+            ⟨hld.trans (Nat.dvd_of_mem_divisors hd), s.prodPrimes_ne_zero⟩, hld⟩
+      have hμ : (∑ l ∈ d.divisors, dstarSmallUpperWeight l) = if d = 1 then 1 else 0 := by
+        unfold dstarSmallUpperWeight
+        rw [← Int.cast_sum, ← ArithmeticFunction.coe_mul_zeta_apply,
+          ArithmeticFunction.moebius_mul_coe_zeta, ArithmeticFunction.one_apply]
+        split <;> norm_num
+      rw [hdiv, hμ]
+      split <;> simp
+    _ = 1 := by
+      rw [Finset.sum_ite_eq', ite_eq_left (Nat.one_mem_divisors.mpr s.prodPrimes_ne_zero)]
+      rw [s.nu_mult.map_one, hα, one_mul]
+
+/-- Cauchy-Schwarz gives the optimal main-term lower limit at a fixed divisor cutoff. -/
+lemma dstar_selberg_main_ge_inv_sum (s : BoundingSieve) (R : ℕ) (α : ℕ → ℝ)
+    (hα : α 1 = 1) (hcut : ∀ d, R < d → α d = 0) :
+    (∑ l ∈ s.prodPrimes.divisors.filter (fun l => l ≤ R), s.selbergTerms l)⁻¹ ≤
+      s.mainSum (BoundingSieve.lambdaSquared α) := by
+  let P := s.prodPrimes.divisors
+  let L := P.filter (fun l => l ≤ R)
+  let Y := fun l => ∑ d ∈ P, if l ∣ d then s.nu d * α d else 0
+  have hzero (l : ℕ) (hR : R < l) : Y l = 0 := by
+    refine Finset.sum_eq_zero (fun d hd => ?_)
+    by_cases h : l ∣ d
+    · rw [ite_eq_left h, hcut d (hR.trans_le (Nat.le_of_dvd (Nat.pos_of_mem_divisors hd) h)), mul_zero]
+    · rw [ite_eq_right h]
+  have hY : (∑ l ∈ L, dstarSmallUpperWeight l * Y l) = 1 := by
+    rw [show L = P.filter (fun l => l ≤ R) from rfl, Finset.sum_filter]
+    calc
+      _ = ∑ l ∈ P, dstarSmallUpperWeight l * Y l := by
+        refine Finset.sum_congr rfl (fun l _ => ?_)
+        by_cases h : l ≤ R
+        · rw [ite_eq_left h]
+        · rw [ite_eq_right h, hzero l (lt_of_not_ge h), mul_zero]
+      _ = 1 := dstar_selberg_moebius_moment s α hα
+  have hg (l : ℕ) (hl : l ∈ L) : 0 < s.selbergTerms l :=
+    s.selbergTerms_pos (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hl).1)
+  have hc := Finset.sq_sum_div_le_sum_sq_div L (fun l => dstarSmallUpperWeight l * Y l) hg
+  rw [hY, one_pow, one_div] at hc
+  calc
+    _ ≤ ∑ l ∈ L, (dstarSmallUpperWeight l * Y l)^2 / s.selbergTerms l := hc
+    _ ≤ ∑ l ∈ L, (Y l)^2 / s.selbergTerms l := by
+      refine Finset.sum_le_sum (fun l hl => div_le_div_of_nonneg_right ?_ (hg l hl).le)
+      have hμ : |dstarSmallUpperWeight l| ≤ (1 : ℝ) := by
+        change |(ArithmeticFunction.moebius l : ℝ)| ≤ 1
+        exact_mod_cast (ArithmeticFunction.abs_moebius_le_one (n := l))
+      rw [mul_pow]
+      simpa only [one_pow, one_mul] using mul_le_mul_of_nonneg_right
+        (sq_le_sq' (abs_le.mp hμ).1 (abs_le.mp hμ).2) (sq_nonneg (Y l))
+    _ ≤ ∑ l ∈ P, (Y l)^2 / s.selbergTerms l := by
+      refine Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun l hl _ => ?_)
+      exact div_nonneg (sq_nonneg _) (s.selbergTerms_pos (Nat.dvd_of_mem_divisors hl)).le
+    _ = _ := by
+      rw [BoundingSieve.mainSum_lambdaSquared_eq_sum_mul_sum_sq]
+      refine Finset.sum_congr rfl (fun l _ => ?_)
+      rw [div_eq_mul_inv, mul_comm]
+
+/-- The usual Selberg coefficients on the retained divisor range. -/
+noncomputable def dstarAPSelbergWeight (n w q D : ℕ) (h30 : 30 ∣ n) (d : ℕ) : ℝ :=
+  let s := dstarBoundingSieve n w h30
+  let L := s.prodPrimes.divisors.filter (fun r => r ≤ (D/q).sqrt)
+  let G := ∑ r ∈ L, s.selbergTerms r
+  dstarSmallUpperWeight d * (s.nu d)⁻¹ *
+    (∑ r ∈ L.filter (fun r => d ∣ r), s.selbergTerms r) / G
+
+lemma dstar_ap_selberg_weight_one (n w q D : ℕ) (h30 : 30 ∣ n)
+    (hq : 0 < q) (hqD : q ≤ D) : dstarAPSelbergWeight n w q D h30 1 = 1 := by
+  let s := dstarBoundingSieve n w h30
+  let L := s.prodPrimes.divisors.filter (fun r => r ≤ (D/q).sqrt)
+  have hR : 1 ≤ (D/q).sqrt := Nat.le_sqrt.mpr (by
+    simpa only [one_mul] using (Nat.le_div_iff_mul_le hq).mpr (by simpa only [one_mul] using hqD : 1*q ≤ D))
+  have hL : 1 ∈ L := Finset.mem_filter.mpr ⟨Nat.one_mem_divisors.mpr s.prodPrimes_ne_zero, hR⟩
+  have hG : 0 < (∑ r ∈ L, s.selbergTerms r) := by
+    refine Finset.sum_pos' (fun r hr => ?_) ⟨1, hL, s.selbergTerms_pos (one_dvd _)⟩
+    exact (s.selbergTerms_pos (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hr).1)).le
+  have hν : s.nu 1 = 1 := by
+    change (((1 : ℕ).totient : ℝ)⁻¹) = 1
+    norm_num
+  change dstarSmallUpperWeight 1 * (s.nu 1)⁻¹ *
+    (∑ r ∈ L.filter (fun r => 1 ∣ r), s.selbergTerms r) / (∑ r ∈ L, s.selbergTerms r) = 1
+  simp [dstarSmallUpperWeight, hν, hG.ne']
+
+/-- The expanded Λ² coefficients used in the packed progression sum. -/
+noncomputable def dstarAPSelbergLambda (n D : ℕ) (h30 : 30 ∣ n) (w : ℕ → ℕ) (q : ℕ) : ℕ → ℝ :=
+  BoundingSieve.lambdaSquared (dstarAPTruncatedWeight D q (dstarAPSelbergWeight n (w q) q D h30))
+
+/-- A concrete choice of weights with the analytic mean error left as an input. -/
+lemma dstar_loss_in_le_selberg_ap_average (n a b D : ℕ) (hn : 0 < n) (hhi : n < 2^65)
+    (h30 : 30 ∣ n) (w : ℕ → ℕ) (B E : ℝ) (hB : 0 ≤ B)
+    (hw : ∀ q ∈ dstarActiveLossPrimes n a b, w q ≤ q)
+    (hcap : b ≤ D+1)
+    (hweight : ∀ i ∈ dstarAPTags n a b D w, |dstarAPSelbergLambda n D h30 w i.1 i.2| ≤ B)
+    (hBV : (∑ r ∈ (Finset.Icc 1 D).filter (fun r => r.Coprime n), dstarAPOrdinaryError n r) ≤ E) :
+    (dstarLossIn n a b : ℝ) ≤ ((dstarSieveBase n).card : ℝ) *
+      dstarAPMain n a b D w (dstarAPSelbergLambda n D h30 w) +
+      B * (E + 64 * ((dstarAPTags n a b D w).card : ℝ)) := by
+  refine dstar_loss_in_le_ap_average n a b D hn hhi h30 w _ B E hB hw ?_ ?_ hweight hBV
+  · intro q hq
+    obtain ⟨_, hb, hp, _⟩ := dstar_mem_active_loss_primes hq
+    have hqD : q ≤ D := by omega
+    exact dstar_ap_truncated_weight_upper D q _ hp.pos hqD
+      (dstar_ap_selberg_weight_one n (w q) q D h30 hp.pos hqD)
+  · intro q _ d hd
+    exact dstar_ap_lambdaSquared_zero_of_level D q d _ hd
+
+lemma dstar_sieveDensity16_eq_min_of_coprime (n : ℕ) (h30 : 30 ∣ n)
+    (hcop : (1001 : ℕ).Coprime n) : dstarSieveDensity16 n h30 = (11/16 : ℝ) := by
+  have he : dstarSievePrimes n 16 = dstarPrimes16 := by
+    refine Finset.Subset.antisymm (dstar_sievePrimes16_subset n h30) ?_
+    intro q hq
+    have htab : ∀ p ∈ dstarPrimes16, p.Prime ∧ p < 16 ∧ p ∣ 1001 := by decide
+    obtain ⟨hp, hq16, hqdiv⟩ := htab q hq
+    exact dstar_mem_sievePrimes.mpr ⟨hp, hq16,
+      hp.coprime_iff_not_dvd.mp (Nat.Coprime.coprime_dvd_left hqdiv hcop)⟩
+  change (dstarBoundingSieve n 16 h30).mainSum dstarSmallUpperWeight = _
+  rw [dstar_presieve_density_eq, he]
+  have h7 : (7 : ℕ).totient = 6 := by decide
+  have h11 : (11 : ℕ).totient = 10 := by decide
+  have h13 : (13 : ℕ).totient = 12 := by decide
+  norm_num [dstarPrimes16, Finset.prod_insert, h7, h11, h13]
+
+/-- The fixed 0.693*X prefix estimate leaves a negative budget at minimum density. -/
+lemma dstar_no_tail_1800_margin_min_density (n : ℕ) (h30 : 30 ∣ n)
+    (hV : dstarSieveDensity16 n h30 = (11/16 : ℝ)) :
+    ¬ ∃ U : ℝ, (dstarLossIn n 1800 3000000 : ℝ) ≤ U ∧
+      U < ((dstarSieveBase n).card : ℝ) * (dstarSieveDensity16 n h30 - 693/1000) -
+        dstarSmallLossBoundActive n h30 - (33/100 : ℝ) * dstarLogScale (n - 2) - 493 := by
+  rintro ⟨U, hU, hm⟩
+  have hU₀ : 0 ≤ U := (by positivity : (0 : ℝ) ≤ (dstarLossIn n 1800 3000000 : ℕ)).trans hU
+  have hX₀ : (0 : ℝ) ≤ (dstarSieveBase n).card := by positivity
+  have hH : 0 ≤ dstarLogScale (n - 2) := by unfold dstarLogScale; positivity
+  have hsmall : 0 ≤ dstarSmallLossBoundActive n h30 := by
+    have hh := dstar_sieveDensity16_nonneg n h30
+    unfold dstarSmallLossBoundActive
+    exact Finset.sum_nonneg (fun q _ => by positivity)
+  rw [hV] at hm
+  linarith only [hU₀, hX₀, hsmall, hH, hm]
+
+private lemma dstar_example_min_density_exp_bound :
+    (4000000000000054080 : ℝ) < Real.exp (Real.exp (19/5)) := by
+  have h₁ : (2718/1000 : ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+  have h₂ : (27/25 : ℝ) ≤ Real.exp (2/25) := by
+    have h := Real.add_one_le_exp (2/25 : ℝ)
+    linarith only [h]
+  have h43 : (43 : ℝ) < Real.exp (19/5) := calc
+    _ < (2718/1000 : ℝ)^3 * (27/25 : ℝ)^10 := by norm_num
+    _ ≤ (Real.exp 1)^3 * (Real.exp (2/25))^10 :=
+      mul_le_mul (pow_le_pow_left₀ (by norm_num) h₁.le 3) (pow_le_pow_left₀ (by norm_num) h₂ 10)
+        (by positivity) (by positivity)
+    _ = _ := by
+      rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← Real.exp_add]
+      norm_num
+  calc
+    _ < (2718/1000 : ℝ)^43 := by norm_num
+    _ ≤ (Real.exp 1)^43 := pow_le_pow_left₀ (by norm_num) h₁.le 43
+    _ = Real.exp 43 := by rw [← Real.exp_nat_mul]; norm_num
+    _ < _ := Real.exp_lt_exp.mpr h43
+
+/-- A valid D* input on which the requested tail-1800 budget is impossible. -/
+lemma dstar_example_no_tail_1800_margin :
+    ∃ (n : ℕ) (h30 : 30 ∣ n), 4000000000000032780 ≤ n ∧
+      (n : ℝ) < Real.exp (Real.exp (19/5)) ∧ dstarSieveDensity16 n h30 = (11/16 : ℝ) ∧
+      ¬ ∃ U : ℝ, (dstarLossIn n 1800 3000000 : ℝ) ≤ U ∧
+        U < ((dstarSieveBase n).card : ℝ) * (dstarSieveDensity16 n h30 - 693/1000) -
+          dstarSmallLossBoundActive n h30 - (33/100 : ℝ) * dstarLogScale (n - 2) - 493 := by
+  let n : ℕ := 4000000000000054080
+  have h30 : 30 ∣ n := by decide
+  have hV := dstar_sieveDensity16_eq_min_of_coprime n h30 (by decide)
+  refine ⟨n, h30, by decide, ?_, hV, dstar_no_tail_1800_margin_min_density n h30 hV⟩
+  exact dstar_example_min_density_exp_bound
+-- END averaged Buchstab loss
+
+-- BEGIN optimized switched joint sieve
+
+/-- Raising the Buchstab cutoff only removes candidates. -/
+lemma dstar_sifted_antitone (n : ℕ) : Antitone (dstarSifted n) := by
+  intro w z hw p hp
+  rw [dstar_sifted_eq_filter_minFac] at hp ⊢
+  obtain ⟨hpB, hmin⟩ := Finset.mem_filter.mp hp
+  exact Finset.mem_filter.mpr ⟨hpB, hw.trans hmin⟩
+
+lemma dstar_sifted_17_eq_16 (n : ℕ) : dstarSifted n 17 = dstarSifted n 16 := by
+  have h := dstar_buchstab_card n 16 17 (by decide)
+  rw [show (Finset.Ico 16 17).filter Nat.Prime = ∅ by decide, Finset.sum_empty, add_zero] at h
+  exact Finset.eq_of_subset_of_card_le (dstar_sifted_antitone n (by decide : 16 ≤ 17)) h.ge
+
+lemma dstar_sifted_19_card_add_loss (n : ℕ) :
+    (dstarSifted n 19).card + dstarBuchstabCount n 17 = (dstarSifted n 16).card := by
+  have h := dstar_buchstab_card n 16 19 (by decide)
+  rw [show (Finset.Ico 16 19).filter Nat.Prime = {17} by decide, Finset.sum_singleton] at h
+  exact h.symm
+
+lemma dstar_joint_residues_card_mul (n m r s : ℕ) (hr : 0 < r) (hs : 0 < s) (hco : r.Coprime s) :
+    (dstarJointResidues n m (r*s)).card =
+      (dstarJointResidues n m r).card * (dstarJointResidues n m s).card := by
+  let C := dstarJointResidues n m (r*s)
+  let U := dstarJointResidues n m r
+  let V := dstarJointResidues n m s
+  let f := fun z : ℕ => (z % r, z % s)
+  let g := fun z : ℕ × ℕ => (Nat.chineseRemainder hco z.1 z.2).1 % (r*s)
+  have hprod : 0 < r*s := Nat.mul_pos hr hs
+  have hgr (z : ℕ × ℕ) : g z ≡ z.1 [MOD r] :=
+    (Nat.ModEq.of_dvd (dvd_mul_right r s) (Nat.mod_modEq _ _)).trans (Nat.chineseRemainder hco z.1 z.2).2.1
+  have hgs (z : ℕ × ℕ) : g z ≡ z.2 [MOD s] :=
+    (Nat.ModEq.of_dvd (dvd_mul_left s r) (Nat.mod_modEq _ _)).trans (Nat.chineseRemainder hco z.1 z.2).2.2
+  change C.card = U.card * V.card
+  rw [← Finset.card_product]
+  refine Finset.card_bij' (fun z _ => f z) (fun z _ => g z) ?_ ?_ ?_ ?_
+  · intro z hz
+    have hd := (Finset.mem_filter.mp hz).2
+    have hdiv : r*s ∣ (dstarJointPoly n m z).natAbs := Int.natCast_dvd.mp hd
+    have hdr : (r : ℤ) ∣ dstarJointPoly n m z := Int.natCast_dvd.mpr ((dvd_mul_right r s).trans hdiv)
+    have hds : (s : ℤ) ∣ dstarJointPoly n m z := Int.natCast_dvd.mpr ((dvd_mul_left s r).trans hdiv)
+    exact Finset.mem_product.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.mod_lt z hr),
+      (dstar_joint_dvd_iff_of_modEq n m r z (z%r) (Nat.mod_modEq _ _).symm).mp hdr⟩,
+      Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.mod_lt z hs),
+        (dstar_joint_dvd_iff_of_modEq n m s z (z%s) (Nat.mod_modEq _ _).symm).mp hds⟩⟩
+  · intro z hz
+    obtain ⟨hu, hv⟩ := Finset.mem_product.mp hz
+    refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.mod_lt _ hprod), Int.natCast_dvd.mpr ?_⟩
+    exact hco.mul_dvd_of_dvd_of_dvd
+      (Int.natCast_dvd.mp ((dstar_joint_dvd_iff_of_modEq n m r (g z) z.1 (hgr z)).mpr
+        (Finset.mem_filter.mp hu).2))
+      (Int.natCast_dvd.mp ((dstar_joint_dvd_iff_of_modEq n m s (g z) z.2 (hgs z)).mpr
+        (Finset.mem_filter.mp hv).2))
+  · intro z hz
+    have h1 := Nat.chineseRemainder_modEq_unique hco (Nat.mod_modEq z r).symm (Nat.mod_modEq z s).symm
+    have h2 : g (f z) ≡ z [MOD r*s] := (Nat.mod_modEq _ _).trans h1.symm
+    exact h2.eq_of_lt_of_lt (Nat.mod_lt _ hprod) (Finset.mem_range.mp (Finset.mem_filter.mp hz).1)
+  · intro z hz
+    obtain ⟨hu, hv⟩ := Finset.mem_product.mp hz
+    apply Prod.ext
+    · exact ((Nat.mod_modEq _ _).trans (hgr z)).eq_of_lt_of_lt (Nat.mod_lt _ hr)
+        (Finset.mem_range.mp (Finset.mem_filter.mp hu).1)
+    · exact ((Nat.mod_modEq _ _).trans (hgs z)).eq_of_lt_of_lt (Nat.mod_lt _ hs)
+        (Finset.mem_range.mp (Finset.mem_filter.mp hv).1)
+
+/-- For a prime modulus, the two linear forms have one shared root or two distinct roots. -/
+lemma dstar_joint_residues_prime_card (n m l : ℕ) (hl : l.Prime) (hcop : m.Coprime n) :
+    (dstarJointResidues n m l).card = if l ∣ n ∨ l ∣ m then 1 else 2 := by
+  let : Fact l.Prime := ⟨hl⟩
+  have hcast (x : ℕ) : (x : ZMod l) = 0 ↔ l ∣ x := by
+    simpa only [Int.cast_natCast, Int.natCast_dvd_natCast] using
+      (ZMod.intCast_zmod_eq_zero_iff_dvd (x : ℤ) l)
+  have hpoly (q : ℕ) : (l : ℤ) ∣ dstarJointPoly n m q ↔
+      (q : ZMod l) = 0 ∨ (n : ZMod l) - (m : ZMod l) * (q : ZMod l) = 0 := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    simp only [dstarJointPoly, Int.cast_mul, Int.cast_sub, Int.cast_natCast, mul_eq_zero]
+  have hval (x : ZMod l) (q : ℕ) (hq : q < l) : (q : ZMod l) = x ↔ q = x.val := by
+    constructor
+    · intro h
+      simpa only [ZMod.val_natCast, Nat.mod_eq_of_lt hq] using congrArg ZMod.val h
+    · rintro rfl
+      simp
+  by_cases hm : l ∣ m
+  · have hnd : ¬l ∣ n := fun hd => hl.not_dvd_one (by simpa only [hcop.gcd_eq_one] using Nat.dvd_gcd hm hd)
+    have hM : (m : ZMod l) = 0 := (hcast m).mpr hm
+    have hN : (n : ZMod l) ≠ 0 := fun h => hnd ((hcast n).mp h)
+    have he : dstarJointResidues n m l = {0} := by
+      ext q
+      simp only [dstarJointResidues, Finset.mem_filter, Finset.mem_range, Finset.mem_singleton,
+        hpoly, hM, zero_mul, sub_zero, hN, or_false]
+      constructor
+      · rintro ⟨hq, hz⟩
+        simpa only [ZMod.val_zero] using (hval 0 q hq).mp hz
+      · rintro rfl
+        exact ⟨hl.pos, by simp⟩
+    simp [he, hm]
+  · have hM : (m : ZMod l) ≠ 0 := fun h => hm ((hcast m).mp h)
+    let x : ZMod l := (n : ZMod l) / (m : ZMod l)
+    have hx (q : ℕ) : (n : ZMod l) - (m : ZMod l) * (q : ZMod l) = 0 ↔ (q : ZMod l) = x := by
+      constructor
+      · intro h
+        exact (eq_div_iff hM).mpr (by simpa only [mul_comm] using (sub_eq_zero.mp h).symm)
+      · intro h
+        exact sub_eq_zero.mpr (by simpa only [mul_comm] using ((eq_div_iff hM).mp h).symm)
+    have he : dstarJointResidues n m l = {0, x.val} := by
+      ext q
+      simp only [dstarJointResidues, Finset.mem_filter, Finset.mem_range, Finset.mem_insert, Finset.mem_singleton,
+        hpoly, hx]
+      constructor
+      · rintro ⟨hq, h | h⟩
+        · exact Or.inl (by simpa only [ZMod.val_zero] using (hval 0 q hq).mp h)
+        · exact Or.inr ((hval x q hq).mp h)
+      · rintro (rfl | rfl)
+        · exact ⟨hl.pos, Or.inl (by simp)⟩
+        · exact ⟨ZMod.val_lt x, Or.inr (by simp)⟩
+    by_cases hn : l ∣ n
+    · have hN : (n : ZMod l) = 0 := (hcast n).mpr hn
+      have hx0 : x = 0 := by simp [x, hN]
+      simp [he, hx0, hn]
+    · have hN : (n : ZMod l) ≠ 0 := fun h => hn ((hcast n).mp h)
+      have hx0 : x ≠ 0 := div_ne_zero hN hM
+      have hv0 : x.val ≠ 0 := fun h => hx0 (by simpa [h] using (ZMod.natCast_val (R := ZMod l) x).symm)
+      have h0v : 0 ∉ ({x.val} : Finset ℕ) := by simpa using Ne.symm hv0
+      rw [he, Finset.card_insert_of_notMem h0v, Finset.card_singleton]
+      simp [hn, hm]
+
+private lemma dstar_joint_residues_prod (n m : ℕ) (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) :
+    (dstarJointResidues n m (∏ p ∈ S, p)).card = ∏ p ∈ S, (dstarJointResidues n m p).card := by
+  induction S using Finset.induction_on with
+  | empty => simp [dstarJointResidues, Finset.range_one]
+  | @insert p S hp ih =>
+    have hp' := hS p (Finset.mem_insert_self p S)
+    have hT (q : ℕ) (hq : q ∈ S) := hS q (Finset.mem_insert_of_mem hq)
+    have hco : p.Coprime (∏ q ∈ S, q) := Nat.coprime_prod_right_iff.mpr (fun q hq =>
+      (Nat.coprime_primes hp' (hT q hq)).mpr (fun h => hp (h.symm ▸ hq)))
+    rw [Finset.prod_insert hp, Finset.prod_insert hp, dstar_joint_residues_card_mul n m _ _ hp'.pos
+      (Finset.prod_pos (fun q hq => (hT q hq).pos)) hco, ih hT]
+
+/-- Multiplicative density of simultaneous divisibility for the two linear forms. -/
+noncomputable def dstarJointNu (n m : ℕ) : ArithmeticFunction ℝ :=
+  ArithmeticFunction.prodPrimeFactors (fun l => ((dstarJointResidues n m l).card : ℝ) / (l : ℝ))
+
+lemma dstar_joint_nu_eq_root_density (n m d : ℕ) (hd : Squarefree d) :
+    dstarJointNu n m d = ((dstarJointResidues n m d).card : ℝ) / (d : ℝ) := by
+  rw [dstarJointNu, ArithmeticFunction.prodPrimeFactors_apply hd.ne_zero, Finset.prod_div_distrib,
+    ← Nat.cast_prod, ← Nat.cast_prod, ← dstar_joint_residues_prod n m d.primeFactors
+      (fun p hp => (Nat.mem_primeFactors.mp hp).1), Nat.prod_primeFactors_of_squarefree hd]
+
+/-- One `BoundingSieve` for the polynomial q(n-m*q).  The multiplicity weights
+keep repeated values of the polynomial in the interval. -/
+noncomputable def dstarJointBoundingSieve (n m P a b : ℕ) (hsq : Squarefree P)
+    (h2 : 2 ∣ n) (hcop : m.Coprime n) : BoundingSieve where
+  support := (Finset.Ico a b).image (fun q => (dstarJointPoly n m q).natAbs)
+  prodPrimes := P
+  prodPrimes_squarefree := hsq
+  weights := fun v => ((Finset.Ico a b).filter (fun q => (dstarJointPoly n m q).natAbs = v)).card
+  weights_nonneg := fun _ => by positivity
+  totalMass := (b : ℝ) - (a : ℝ)
+  nu := dstarJointNu n m
+  nu_mult := ArithmeticFunction.IsMultiplicative.prodPrimeFactors _
+  nu_pos_of_prime := by
+    intro l hl _
+    rw [dstar_joint_nu_eq_root_density n m l hl.prime.squarefree, dstar_joint_residues_prime_card n m l hl hcop]
+    have hPos : 0 < (l : ℝ) := by exact_mod_cast hl.pos
+    split <;> positivity
+  nu_lt_one_of_prime := by
+    intro l hl _
+    rw [dstar_joint_nu_eq_root_density n m l hl.prime.squarefree, dstar_joint_residues_prime_card n m l hl hcop]
+    have hPos : 0 < (l : ℝ) := by exact_mod_cast hl.pos
+    apply (div_lt_one hPos).mpr
+    by_cases h : l ∣ n ∨ l ∣ m
+    · rw [ite_eq_left h]
+      exact_mod_cast hl.one_lt
+    · rw [ite_eq_right h]
+      have hne : l ≠ 2 := fun he => h (Or.inl (he.symm ▸ h2))
+      exact_mod_cast (lt_of_le_of_ne hl.two_le (Ne.symm hne))
+
+private lemma dstar_sum_count_image (I : Finset ℕ) (f : ℕ → ℕ) (g : ℕ → Prop) [DecidablePred g] :
+    (∑ v ∈ I.image f, if g v then (((I.filter (fun q => f q = v)).card : ℝ)) else 0) =
+      ((I.filter (fun q => g (f q))).card : ℝ) := by
+  calc
+    _ = ∑ v ∈ I.image f, ∑ q ∈ I.filter (fun q => f q = v), if g (f q) then (1 : ℝ) else 0 := by
+      refine Finset.sum_congr rfl (fun v _ => ?_)
+      have hconst : (∑ q ∈ I.filter (fun q => f q = v), if g (f q) then (1 : ℝ) else 0) =
+          ∑ _q ∈ I.filter (fun q => f q = v), if g v then (1 : ℝ) else 0 := by
+        refine Finset.sum_congr rfl (fun q hq => ?_)
+        rw [(Finset.mem_filter.mp hq).2]
+      rw [hconst, Finset.sum_const, nsmul_eq_mul]
+      split <;> simp
+    _ = _ := by
+      rw [Finset.sum_fiberwise_of_maps_to (fun q hq => Finset.mem_image_of_mem f hq),
+        ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
+
+private lemma dstar_joint_sieve_multSum (n m P a b d : ℕ) (hsq : Squarefree P)
+    (h2 : 2 ∣ n) (hcop : m.Coprime n) :
+    (dstarJointBoundingSieve n m P a b hsq h2 hcop).multSum d =
+      (((Finset.Ico a b).filter (fun q => (d : ℤ) ∣ dstarJointPoly n m q)).card : ℝ) := by
+  unfold BoundingSieve.multSum dstarJointBoundingSieve
+  simpa only [Int.natCast_dvd] using (dstar_sum_count_image (Finset.Ico a b)
+    (fun q => (dstarJointPoly n m q).natAbs) (fun v => d ∣ v))
+
+lemma dstar_joint_sieve_siftedSum (n m P a b : ℕ) (hsq : Squarefree P) (h2 : 2 ∣ n) (hcop : m.Coprime n) :
+    (dstarJointBoundingSieve n m P a b hsq h2 hcop).siftedSum =
+      (((Finset.Ico a b).filter (fun q => P.Coprime (dstarJointPoly n m q).natAbs)).card : ℝ) :=
+  dstar_sum_count_image (Finset.Ico a b) (fun q => (dstarJointPoly n m q).natAbs) (fun v => P.Coprime v)
+
+/-- No rounding cost is charged for modulus 1 or for an empty interval. -/
+def dstarJointRounding (n m a b d : ℕ) : ℕ :=
+  if a = b ∨ d = 1 then 0 else (dstarJointResidues n m d).card
+
+lemma dstar_joint_sieve_rem_le_rounding (n m P a b d : ℕ) (hsq : Squarefree P) (h2 : 2 ∣ n)
+    (hcop : m.Coprime n) (hab : a ≤ b) (hd : d ∣ P) :
+    |(dstarJointBoundingSieve n m P a b hsq h2 hcop).rem d| ≤ (dstarJointRounding n m a b d : ℝ) := by
+  let s := dstarJointBoundingSieve n m P a b hsq h2 hcop
+  change |s.multSum d - s.nu d * (s.totalMass)| ≤ _
+  rw [show s.multSum d = (((Finset.Ico a b).filter (fun q => (d : ℤ) ∣ dstarJointPoly n m q)).card : ℝ) from
+    dstar_joint_sieve_multSum n m P a b d hsq h2 hcop]
+  by_cases he : a = b
+  · subst b
+    change |(((Finset.Ico a a).filter (fun q => (d : ℤ) ∣ dstarJointPoly n m q)).card : ℝ) -
+      s.nu d * ((a : ℝ) - (a : ℝ))| ≤ _
+    simp [dstarJointRounding]
+  · by_cases hd1 : d = 1
+    · subst d
+      rw [s.nu_mult.map_one]
+      change |(((Finset.Ico a b).filter (fun q => (1 : ℤ) ∣ dstarJointPoly n m q)).card : ℝ) -
+        1 * ((b : ℝ) - (a : ℝ))| ≤ _
+      simp [dstarJointRounding, Nat.card_Ico, Nat.cast_sub hab]
+    · have hsqD : Squarefree d := s.squarefree_of_dvd_prodPrimes hd
+      have hdpos : 0 < d := Nat.pos_of_ne_zero hsqD.ne_zero
+      change |(((Finset.Ico a b).filter (fun q => (d : ℤ) ∣ dstarJointPoly n m q)).card : ℝ) -
+        dstarJointNu n m d * ((b : ℝ) - (a : ℝ))| ≤ _
+      rw [dstar_joint_nu_eq_root_density n m d hsqD, dstarJointRounding, ite_eq_right (not_or.mpr ⟨he, hd1⟩)]
+      have hmul : ((dstarJointResidues n m d).card : ℝ) / (d : ℝ) * ((b : ℝ) - (a : ℝ)) =
+          ((dstarJointResidues n m d).card : ℝ) * (((b : ℝ) - (a : ℝ)) / (d : ℝ)) := by ring
+      rw [hmul]
+      exact dstar_joint_modulus_error n m a b d hab hdpos
+
+private lemma dstar_sum_moebius_between_divisors (k l : ℕ) (hk : Squarefree k) (hl : 0 < l) :
+    (∑ d ∈ k.divisors.filter (fun d => l ∣ d), dstarSmallUpperWeight d) =
+      if l = k then dstarSmallUpperWeight l else 0 := by
+  by_cases hlk : l ∣ k
+  · obtain ⟨c, hc⟩ := hlk
+    rw [hc] at hk ⊢
+    have hc0 : c ≠ 0 := fun h => hk.ne_zero (by simp [h])
+    have hchange : (∑ d ∈ (l*c).divisors.filter (fun d => l ∣ d), dstarSmallUpperWeight d) =
+        ∑ u ∈ c.divisors, dstarSmallUpperWeight (l*u) := by
+      symm
+      refine Finset.sum_bij (fun u _ => l*u) ?_ ?_ ?_ (fun _ _ => rfl)
+      · intro u hu
+        exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr
+          ⟨(Nat.mul_dvd_mul_iff_left hl).mpr (Nat.dvd_of_mem_divisors hu), hk.ne_zero⟩,
+            dvd_mul_right l u⟩
+      · intro u _ v _ he
+        exact Nat.eq_of_mul_eq_mul_left hl he
+      · intro d hd
+        obtain ⟨hd, hld⟩ := Finset.mem_filter.mp hd
+        obtain ⟨u, rfl⟩ := hld
+        exact ⟨u, Nat.mem_divisors.mpr
+          ⟨Nat.dvd_of_mul_dvd_mul_left hl (Nat.dvd_of_mem_divisors hd), hc0⟩, rfl⟩
+    rw [hchange]
+    have hprod : (∑ u ∈ c.divisors, dstarSmallUpperWeight (l*u)) =
+        dstarSmallUpperWeight l * ∑ u ∈ c.divisors, dstarSmallUpperWeight u := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun u hu => ?_)
+      have hu' : Squarefree (l*u) := hk.squarefree_of_dvd
+        ((Nat.mul_dvd_mul_iff_left hl).mpr (Nat.dvd_of_mem_divisors hu))
+      unfold dstarSmallUpperWeight
+      rw [ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime (Nat.coprime_of_squarefree_mul hu'),
+        Int.cast_mul]
+    have hμ : (∑ u ∈ c.divisors, dstarSmallUpperWeight u) = if c = 1 then 1 else 0 := by
+      unfold dstarSmallUpperWeight
+      rw [← Int.cast_sum, ← ArithmeticFunction.coe_mul_zeta_apply,
+        ArithmeticFunction.moebius_mul_coe_zeta, ArithmeticFunction.one_apply]
+      split <;> norm_num
+    rw [hprod, hμ]
+    by_cases h : c = 1
+    · simp [h]
+    · have hne : l ≠ l*c := fun e => h ((Nat.eq_of_mul_eq_mul_left hl
+        (by simpa only [Nat.mul_one] using e : l*1 = l*c)).symm)
+      simp [h, hne]
+  · have he : (k.divisors.filter (fun d => l ∣ d)) = ∅ := by
+      refine Finset.filter_eq_empty_iff.mpr (fun d hd hld => ?_)
+      exact hlk (hld.trans (Nat.dvd_of_mem_divisors hd))
+    have hne : l ≠ k := fun h => hlk (by simp [h])
+    rw [he, Finset.sum_empty, ite_eq_right hne]
+
+/-- The Selberg denominator for divisors at most R. -/
+noncomputable def dstarSelbergDenominator (s : BoundingSieve) (R : ℕ) : ℝ :=
+  ∑ l ∈ s.prodPrimes.divisors.filter (fun l => l ≤ R), s.selbergTerms l
+
+private lemma dstar_selberg_denominator_pos (s : BoundingSieve) (R : ℕ) (hR : 1 ≤ R) :
+    0 < dstarSelbergDenominator s R := by
+  unfold dstarSelbergDenominator
+  refine Finset.sum_pos' (fun d hd => (s.selbergTerms_pos
+    (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1)).le) ?_
+  exact ⟨1, Finset.mem_filter.mpr ⟨Nat.one_mem_divisors.mpr s.prodPrimes_ne_zero, hR⟩,
+    s.selbergTerms_pos (one_dvd _)⟩
+
+/-- Selberg's minimizing weights, with support restricted to the divisors at most R. -/
+noncomputable def dstarOptimalSelbergWeight (s : BoundingSieve) (R d : ℕ) : ℝ :=
+  dstarSmallUpperWeight d * (s.nu d)⁻¹ *
+    (∑ k ∈ s.prodPrimes.divisors.filter (fun k => k ≤ R ∧ d ∣ k), s.selbergTerms k) /
+    dstarSelbergDenominator s R
+
+lemma dstar_optimal_selberg_weight_one (s : BoundingSieve) (R : ℕ) (hR : 1 ≤ R) :
+    dstarOptimalSelbergWeight s R 1 = 1 := by
+  have he : (s.prodPrimes.divisors.filter (fun k => k ≤ R ∧ 1 ∣ k)) =
+      s.prodPrimes.divisors.filter (fun k => k ≤ R) := by simp
+  rw [dstarOptimalSelbergWeight, he]
+  change dstarSmallUpperWeight 1 * (s.nu 1)⁻¹ * dstarSelbergDenominator s R /
+    dstarSelbergDenominator s R = 1
+  simp [dstarSmallUpperWeight, s.nu_mult.map_one, (dstar_selberg_denominator_pos s R hR).ne']
+
+lemma dstar_optimal_selberg_weight_zero (s : BoundingSieve) (R d : ℕ) (hd : R < d) :
+    dstarOptimalSelbergWeight s R d = 0 := by
+  have h : s.prodPrimes.divisors.filter (fun k => k ≤ R ∧ d ∣ k) = ∅ := by
+    refine Finset.filter_eq_empty_iff.mpr (fun k hk hk' => ?_)
+    exact (not_le_of_gt hd) ((Nat.le_of_dvd (Nat.pos_of_mem_divisors hk) hk'.2).trans hk'.1)
+  simp [dstarOptimalSelbergWeight, h]
+
+private lemma dstar_optimal_selberg_moment (s : BoundingSieve) (R l : ℕ) (hl : l ∣ s.prodPrimes) :
+    (∑ d ∈ s.prodPrimes.divisors, if l ∣ d then s.nu d * dstarOptimalSelbergWeight s R d else 0) =
+      if l ≤ R then dstarSmallUpperWeight l * s.selbergTerms l / dstarSelbergDenominator s R else 0 := by
+  let P := s.prodPrimes.divisors
+  let L := P.filter (fun k => k ≤ R)
+  let G := dstarSelbergDenominator s R
+  let μ := dstarSmallUpperWeight
+  have hL (d : ℕ) : P.filter (fun k => k ≤ R ∧ d ∣ k) = L.filter (fun k => d ∣ k) := by
+    simp only [L, Finset.filter_filter]
+  have hlpos : 0 < l := Nat.pos_of_mem_divisors (Nat.mem_divisors.mpr ⟨hl, s.prodPrimes_ne_zero⟩)
+  calc
+    _ = (∑ d ∈ P, ∑ k ∈ L, if l ∣ d ∧ d ∣ k then μ d * s.selbergTerms k else 0) / G := by
+      rw [Finset.sum_div]
+      refine Finset.sum_congr rfl (fun d hd => ?_)
+      by_cases hld : l ∣ d
+      · simp only [hld, true_and, ite_eq_left, dstarOptimalSelbergWeight]
+        rw [hL, ← Finset.sum_filter, ← Finset.mul_sum]
+        change s.nu d * (μ d * (s.nu d)⁻¹ * (∑ k ∈ L.filter (fun k => d ∣ k), s.selbergTerms k) / G) = _
+        field_simp [s.nu_ne_zero (Nat.dvd_of_mem_divisors hd)]
+      · simp [hld]
+    _ = (∑ k ∈ L, (if l = k then μ l else 0) * s.selbergTerms k) / G := by
+      rw [Finset.sum_comm]
+      congr 1
+      refine Finset.sum_congr rfl (fun k hk => ?_)
+      have hk' := (Finset.mem_filter.mp hk).1
+      have hd : P.filter (fun d => l ∣ d ∧ d ∣ k) = k.divisors.filter (fun d => l ∣ d) := by
+        ext d
+        constructor
+        · intro h
+          obtain ⟨_, hl', hdk⟩ := Finset.mem_filter.mp h
+          exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨hdk, (Nat.pos_of_mem_divisors hk').ne'⟩, hl'⟩
+        · intro h
+          obtain ⟨hdK, hl'⟩ := Finset.mem_filter.mp h
+          have hdk := Nat.dvd_of_mem_divisors hdK
+          exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr
+            ⟨hdk.trans (Nat.dvd_of_mem_divisors hk'), s.prodPrimes_ne_zero⟩, hl', hdk⟩
+      rw [← Finset.sum_filter, hd, ← Finset.sum_mul, dstar_sum_moebius_between_divisors k l
+        (s.squarefree_of_mem_divisors_prodPrimes hk') hlpos]
+    _ = _ := by
+      have he : (∑ k ∈ L, (if l = k then μ l else 0) * s.selbergTerms k) =
+          if l ∈ L then μ l * s.selbergTerms l else 0 := by
+        simp_rw [ite_mul, zero_mul, eq_comm (a := l)]
+        rw [Finset.sum_ite_eq']
+      rw [he]
+      have hp : l ∈ P := Nat.mem_divisors.mpr ⟨hl, s.prodPrimes_ne_zero⟩
+      have hmem : l ∈ L ↔ l ≤ R := by
+        simp only [L, Finset.mem_filter, hp, true_and]
+      by_cases h : l ≤ R
+      · rw [ite_eq_left (hmem.mpr h), ite_eq_left h]
+      · rw [ite_eq_right (fun hh => h (hmem.mp hh)), ite_eq_right h, zero_div]
+
+/-- The optimized main term attains the lower limit 1/G at the chosen cutoff. -/
+lemma dstar_optimal_selberg_main (s : BoundingSieve) (R : ℕ) (hR : 1 ≤ R) :
+    s.mainSum (BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s R)) =
+      (dstarSelbergDenominator s R)⁻¹ := by
+  let G := dstarSelbergDenominator s R
+  have hG : G ≠ 0 := (dstar_selberg_denominator_pos s R hR).ne'
+  rw [BoundingSieve.mainSum_lambdaSquared_eq_sum_mul_sum_sq]
+  calc
+    _ = ∑ l ∈ s.prodPrimes.divisors, if l ≤ R then s.selbergTerms l / G^2 else 0 := by
+      refine Finset.sum_congr rfl (fun l hl => ?_)
+      rw [dstar_optimal_selberg_moment s R l (Nat.dvd_of_mem_divisors hl)]
+      by_cases h : l ≤ R
+      · simp only [ite_eq_left h, mul_pow, div_pow]
+        have hμ : (dstarSmallUpperWeight l)^2 = 1 := by
+          unfold dstarSmallUpperWeight
+          exact_mod_cast (ArithmeticFunction.moebius_sq_eq_one_of_squarefree
+            (s.squarefree_of_mem_divisors_prodPrimes hl))
+        rw [hμ, one_mul]
+        change (s.selbergTerms l)⁻¹ * (s.selbergTerms l ^ 2 / G ^ 2) = _
+        field_simp [(s.selbergTerms_pos (Nat.dvd_of_mem_divisors hl)).ne']
+      · simp [h]
+    _ = _ := by
+      rw [← Finset.sum_filter, ← Finset.sum_div]
+      change G / G^2 = G⁻¹
+      field_simp [hG]
+
+/-- The optimized group main term plus a remainder summed over moduli. -/
+noncomputable def dstarJointSelbergBound (n m P a b R : ℕ) (hsq : Squarefree P)
+    (h2 : 2 ∣ n) (hcop : m.Coprime n) : ℝ :=
+  let s := dstarJointBoundingSieve n m P a b hsq h2 hcop
+  let weight := BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s R)
+  ((b : ℝ) - (a : ℝ)) / dstarSelbergDenominator s R +
+    ∑ d ∈ P.divisors, |weight d| * (dstarJointRounding n m a b d : ℝ)
+
+lemma dstar_joint_sieve_card_le_optimal (n m P a b R : ℕ) (hsq : Squarefree P)
+    (h2 : 2 ∣ n) (hcop : m.Coprime n) (hab : a ≤ b) (hR : 1 ≤ R) :
+    (((Finset.Ico a b).filter (fun q => P.Coprime (dstarJointPoly n m q).natAbs)).card : ℝ) ≤
+      dstarJointSelbergBound n m P a b R hsq h2 hcop := by
+  let s := dstarJointBoundingSieve n m P a b hsq h2 hcop
+  let weight := BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s R)
+  have h := s.siftedSum_le_mainSum_errSum_of_upperMoebius weight
+    (BoundingSieve.upperMoebius_lambdaSquared _ (dstar_optimal_selberg_weight_one s R hR))
+  have hm : s.mainSum weight = (dstarSelbergDenominator s R)⁻¹ := dstar_optimal_selberg_main s R hR
+  rw [hm] at h
+  rw [← dstar_joint_sieve_siftedSum n m P a b hsq h2 hcop]
+  refine h.trans ?_
+  change ((b : ℝ) - (a : ℝ)) * (dstarSelbergDenominator s R)⁻¹ +
+      ∑ d ∈ P.divisors, |weight d| * |s.rem d| ≤
+    ((b : ℝ) - (a : ℝ)) / dstarSelbergDenominator s R +
+      ∑ d ∈ P.divisors, |weight d| * (dstarJointRounding n m a b d : ℝ)
+  rw [div_eq_mul_inv]
+  refine add_le_add le_rfl (Finset.sum_le_sum (fun d hd => ?_))
+  exact mul_le_mul_of_nonneg_left
+    (dstar_joint_sieve_rem_le_rounding n m P a b d hsq h2 hcop hab (Nat.dvd_of_mem_divisors hd))
+    (abs_nonneg _)
+
+private lemma dstar_switched_nonexceptional_subset_joint (n m a b t P : ℕ) (ht : t < a)
+    (hm : 0 < m) (hP : ∀ r : ℕ, r.Prime → r ∣ P → r ≤ t) :
+    ((dstarSwitchedBucketOn (dstarLossPrimesIn a b) n m).filter (fun q => t < n - q*m)) ⊆
+      (Finset.Ico a (dstarJointWheelEnd n m a b)).filter
+        (fun q => P.Coprime (dstarJointPoly n m q).natAbs) := by
+  intro q hq
+  obtain ⟨hq, hpgt⟩ := Finset.mem_filter.mp hq
+  obtain ⟨hqQ, hprod, hp, _, hfac⟩ := Finset.mem_filter.mp hq
+  obtain ⟨hi, hqp⟩ := Finset.mem_filter.mp hqQ
+  obtain ⟨hqa, hqb⟩ := Finset.mem_Ico.mp hi
+  have hR : q ≤ min (b - 1) ((n - 2) / m) := le_min (by omega)
+    ((Nat.le_div_iff_mul_le hm).mpr hprod)
+  have he : q < dstarJointWheelEnd n m a b := by
+    refine lt_of_lt_of_le (Nat.lt_succ_of_le ?_) (le_max_right _ _)
+    split
+    · exact hR
+    · rename_i hne
+      exact le_min hR (hfac.resolve_left hne)
+  have hpoly : (dstarJointPoly n m q).natAbs = q * (n - q*m) := by
+    have hh : q * m ≤ n := hprod.trans (Nat.sub_le _ _)
+    rw [← Int.natAbs_natCast (q * (n - q*m)), dstarJointPoly, Nat.cast_mul, Int.natCast_sub hh,
+      Nat.cast_mul, mul_comm (m : ℤ)]
+  have hprime_cop {r : ℕ} (hr : r.Prime) (hrt : t < r) : P.Coprime r :=
+    (hr.coprime_iff_not_dvd.mpr (fun h => (not_le_of_gt hrt) (hP r hr h))).symm
+  exact Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨hqa, he⟩, by
+    rw [hpoly]
+    exact (hprime_cop hqp (ht.trans_le hqa)).mul_right (hprime_cop hp hpgt)⟩
+
+/-- Upper bound the switched Buchstab loss by individually optimized joint
+sieves. Each small-prime exception is paid for once across the whole sum. -/
+lemma dstar_loss_in_le_optimized_joint_selberg (n a b t P : ℕ) (R : ℕ → ℕ)
+    (ha : 41 ≤ a) (ht : t < a) (h2 : 2 ∣ n) (hsq : Squarefree P)
+    (hP : ∀ r : ℕ, r.Prime → r ∣ P → r ≤ t)
+    (hR : ∀ m ∈ dstarSwitchCofactors n a, 1 ≤ R m) :
+    (dstarLossIn n a b : ℝ) ≤ ((t.primesLE.filter (fun p => ¬p ∣ n)).card : ℝ) +
+      ∑ m ∈ (dstarSwitchCofactors n a).attach,
+        dstarJointSelbergBound n m.val P a (dstarJointWheelEnd n m.val a b) (R m.val) hsq h2
+          ((Finset.mem_filter.mp m.property).2.1.symm) := by
+  let M := dstarSwitchCofactors n a
+  let J := fun m => dstarSwitchedBucketOn (dstarLossPrimesIn a b) n m
+  have hsplit (m : ℕ) : (J m).card =
+      ((J m).filter (fun q => n - q*m ≤ t)).card + ((J m).filter (fun q => t < n - q*m)).card := by
+    simpa only [not_le] using (Finset.card_filter_add_card_filter_not (s := J m)
+      (fun q => n - q*m ≤ t)).symm
+  rw [dstar_loss_in_eq_active_switch n a b ha, Nat.cast_sum]
+  simp_rw [show dstarSwitchedBucketOn (dstarLossPrimesIn a b) n = J from rfl, hsplit, Nat.cast_add]
+  rw [Finset.sum_add_distrib]
+  refine add_le_add ?_ ?_
+  · exact_mod_cast (dstar_switched_exception_count_le_primesLE n a b t)
+  · rw [← Finset.sum_attach M (fun m => (((J m).filter (fun q => t < n - q*m)).card : ℝ))]
+    refine Finset.sum_le_sum (fun m _ => ?_)
+    have hm : 0 < m.val := (Finset.mem_Icc.mp (Finset.mem_filter.mp m.property).1).1
+    have hc : m.val.Coprime n := (Finset.mem_filter.mp m.property).2.1.symm
+    have hsub := dstar_switched_nonexceptional_subset_joint n m.val a b t P ht hm hP
+    have hcard : (((J m.val).filter (fun q => t < n - q*m.val)).card : ℝ) ≤
+        (((Finset.Ico a (dstarJointWheelEnd n m.val a b)).filter
+          (fun q => P.Coprime (dstarJointPoly n m.val q).natAbs)).card : ℝ) := by
+      exact_mod_cast Finset.card_le_card hsub
+    exact hcard.trans (dstar_joint_sieve_card_le_optimal n m.val P a (dstarJointWheelEnd n m.val a b)
+      (R m.val) hsq h2 hc (le_max_left _ _) (hR m.val m.property))
+
+private lemma dstar_small_loss_bound_active_eq_full (n : ℕ) (h30 : 30 ∣ n)
+    (hcop : (247357937827 : ℕ).Coprime n) :
+    dstarSmallLossBoundActive n h30 = dstarSmallLossBound n h30 := by
+  have hD : ∀ q ∈ dstarSmallLossPrimes, q.Prime ∧ q ∣ (247357937827 : ℕ) := by
+    rw [dstar_small_primes_eq]
+    decide
+  have he : (dstarSmallLossPrimes.filter (fun q => ¬q ∣ n)) = dstarSmallLossPrimes := by
+    refine Finset.filter_eq_self.mpr (fun q hq => ?_)
+    have hd := hD q hq
+    exact hd.1.coprime_iff_not_dvd.mp (Nat.Coprime.coprime_dvd_left hd.2 hcop)
+  unfold dstarSmallLossBoundActive
+  rw [he, dstar_small_primes_eq]
+  have h17 : (17 : ℕ).totient = 16 := by decide
+  have h19 : (19 : ℕ).totient = 18 := by decide
+  have h23 : (23 : ℕ).totient = 22 := by decide
+  have h29 : (29 : ℕ).totient = 28 := by decide
+  have h31 : (31 : ℕ).totient = 30 := by decide
+  have h37 : (37 : ℕ).totient = 36 := by decide
+  norm_num [Finset.sum_insert, h17, h19, h23, h29, h31, h37, dstarSmallLossBound]
+  ring
+
+/-- An actual tail exceeding 4.2 percent of the base rules out the current
+prefix-1200 budget when all of the primes between seven and thirty-seven are active. -/
+lemma dstar_no_current_tail_margin_of_actual_loss (n : ℕ) (h30 : 30 ∣ n)
+    (hcop : (247357937827 : ℕ).Coprime n)
+    (hactual : (21/500 : ℝ) * ((dstarSieveBase n).card : ℝ) < (dstarLossIn n 1200 3000000 : ℝ)) :
+    ¬ ∃ U : ℝ, (dstarLossIn n 1200 3000000 : ℝ) ≤ U ∧
+      U < (319/1000 : ℝ) * (((dstarSieveBase n).card : ℝ) * dstarSieveDensity16 n h30) -
+        dstarSmallLossBoundActive n h30 - (63/50 : ℝ) * dstarLogScale (n - 2) - 40448 := by
+  rintro ⟨U, hU, hm⟩
+  have hV := dstar_sieveDensity16_eq_min_of_coprime n h30
+    (Nat.Coprime.coprime_dvd_left (by decide : (1001 : ℕ) ∣ 247357937827) hcop)
+  rw [dstar_small_loss_bound_active_eq_full n h30 hcop, dstarSmallLossBound, hV] at hm
+  have hX : (0 : ℝ) ≤ (dstarSieveBase n).card := by positivity
+  have hH : 0 ≤ dstarLogScale (n - 2) := by unfold dstarLogScale; positivity
+  linarith only [hm, hU, hactual, hX, hH]
+
+/-- The rational comparison needed by the finite semiprime averaging argument. -/
+lemma dstar_tail_semiprime_average_numeric :
+    let A : ℚ := 4000000000000033000
+    let B : ℚ := 25000000000000000000
+    let pMin : ℚ := 100000000000000000
+    let v : ℚ := 7201/147840
+    let δ : ℚ := 59719680/3212440751
+    let W : ℚ := 7420738134810
+    let C := v*(B-A)*(A+B-2*pMin)/(45*76) - (10/840)*(2*B)/(39^2)*(B/29)*(1+5/58)
+    0 < C ∧
+      (21/500) * ((17/(16*42)) * (δ*(B-A)*(A+B)/2 + 2*B*W)) <
+        C*(739/1000) - v*(B-A)*3000000^2/45 := by
+  norm_num
+
+-- END optimized switched joint sieve
+
+-- BEGIN Dstar optimized global loss
+
+/-- The joint Selberg bound for an interval of length `N` using the root
+densities of the squarefree wheel `P`. -/
+noncomputable def dstarJointSelbergCost (n P N R : ℕ) (hsq : Squarefree P) (h2 : 2 ∣ n) : ℝ :=
+  dstarJointSelbergBound n 1 P 0 N R hsq h2 (Nat.coprime_one_left n)
+
+set_option maxHeartbeats 1200000 in
+set_option maxRecDepth 2500 in
+private lemma dstar_joint_bound_eq_cost (n m P a b R : ℕ) (hsq : Squarefree P) (h2 : 2 ∣ n)
+    (hcop : m.Coprime n) (hPm : P.Coprime m) (hab : a ≤ b) :
+    dstarJointSelbergBound n m P a b R hsq h2 hcop =
+      dstarJointSelbergCost n P (b-a) R hsq h2 := by
+  let s := dstarJointBoundingSieve n m P a b hsq h2 hcop
+  let s₁ := dstarJointBoundingSieve n 1 P 0 (b-a) hsq h2 (Nat.coprime_one_left n)
+  have hρ (d : ℕ) (hd : d ∣ P) : (dstarJointResidues n m d).card = (dstarJointResidues n 1 d).card := by
+    have hsqD := hsq.squarefree_of_dvd hd
+    have he := Nat.prod_primeFactors_of_squarefree hsqD
+    calc
+      _ = ∏ l ∈ d.primeFactors, (dstarJointResidues n m l).card := by
+        rw [← dstar_joint_residues_prod n m d.primeFactors (fun _ hl => Nat.prime_of_mem_primeFactors hl), he]
+      _ = ∏ l ∈ d.primeFactors, (dstarJointResidues n 1 l).card := by
+        refine Finset.prod_congr rfl (fun l hl => ?_)
+        obtain ⟨hlp, hld, _⟩ := Nat.mem_primeFactors.mp hl
+        have hlm := hlp.coprime_iff_not_dvd.mp (Nat.Coprime.coprime_dvd_left (hld.trans hd) hPm)
+        rw [dstar_joint_residues_prime_card n m l hlp hcop,
+          dstar_joint_residues_prime_card n 1 l hlp (Nat.coprime_one_left n)]
+        simp only [hlm, hlp.not_dvd_one, or_false]
+      _ = _ := by
+        rw [← dstar_joint_residues_prod n 1 d.primeFactors (fun _ hl => Nat.prime_of_mem_primeFactors hl), he]
+  have hν (d : ℕ) (hd : d ∣ P) : s.nu d = s₁.nu d := by
+    change dstarJointNu n m d = dstarJointNu n 1 d
+    simp only [dstar_joint_nu_eq_root_density _ _ _ (hsq.squarefree_of_dvd hd), hρ d hd]
+  have hg (d : ℕ) (hd : d ∣ P) : s.selbergTerms d = s₁.selbergTerms d := by
+    rw [BoundingSieve.selbergTerms_apply, BoundingSieve.selbergTerms_apply, hν d hd]
+    congr 1
+    refine Finset.prod_congr rfl (fun l hl => ?_)
+    rw [hν l ((Nat.dvd_of_mem_primeFactors hl).trans hd)]
+  have hG : dstarSelbergDenominator s R = dstarSelbergDenominator s₁ R := by
+    unfold dstarSelbergDenominator
+    change (∑ d ∈ P.divisors.filter (fun d => d ≤ R), s.selbergTerms d) =
+      ∑ d ∈ P.divisors.filter (fun d => d ≤ R), s₁.selbergTerms d
+    exact Finset.sum_congr rfl (fun d hd => hg d (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1))
+  have hw (d : ℕ) (hd : d ∣ P) : dstarOptimalSelbergWeight s R d = dstarOptimalSelbergWeight s₁ R d := by
+    let D := P.divisors.filter (fun k => k ≤ R ∧ d ∣ k)
+    have hsum : (∑ k ∈ D, s.selbergTerms k) = ∑ k ∈ D, s₁.selbergTerms k :=
+      Finset.sum_congr rfl (fun k hk => hg k (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hk).1))
+    change dstarSmallUpperWeight d * (s.nu d)⁻¹ * (∑ k ∈ D, s.selbergTerms k) / dstarSelbergDenominator s R =
+      dstarSmallUpperWeight d * (s₁.nu d)⁻¹ * (∑ k ∈ D, s₁.selbergTerms k) / dstarSelbergDenominator s₁ R
+    rw [hν d hd, hG, hsum]
+  have hΛ (d : ℕ) (hd : d ∣ P) : BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s R) d =
+      BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s₁ R) d := by
+    unfold BoundingSieve.lambdaSquared
+    refine Finset.sum_congr rfl (fun u hu => Finset.sum_congr rfl (fun v hv => ?_))
+    rw [hw u ((Nat.dvd_of_mem_divisors hu).trans hd), hw v ((Nat.dvd_of_mem_divisors hv).trans hd)]
+  change ((b : ℝ) - a) / dstarSelbergDenominator s R +
+      ∑ d ∈ P.divisors, |BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s R) d| *
+        (dstarJointRounding n m a b d : ℝ) =
+    (((b-a : ℕ) : ℝ) - 0) / dstarSelbergDenominator s₁ R +
+      ∑ d ∈ P.divisors, |BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s₁ R) d| *
+        (dstarJointRounding n 1 0 (b-a) d : ℝ)
+  have herr : (∑ d ∈ P.divisors, |BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s R) d| *
+        (dstarJointRounding n m a b d : ℝ)) =
+      ∑ d ∈ P.divisors, |BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s₁ R) d| *
+        (dstarJointRounding n 1 0 (b-a) d : ℝ) := by
+    refine Finset.sum_congr rfl (fun d hd => ?_)
+    rw [hΛ d (Nat.dvd_of_mem_divisors hd)]
+    have hzero : 0 = b-a ↔ a = b := by omega
+    simp only [dstarJointRounding, hzero, hρ d (Nat.dvd_of_mem_divisors hd)]
+  rw [hG, herr, sub_zero, Nat.cast_sub hab]
+
+private lemma dstar_joint_cost_at_divisor (n P N R : ℕ) (hsq : Squarefree P) (h2 : 2 ∣ n)
+    (hR : 1 ≤ R) :
+    ∃ u ∈ P.divisors, dstarJointSelbergCost n P N R hsq h2 = dstarJointSelbergCost n P N u hsq h2 := by
+  let D := P.divisors.filter (fun d => d ≤ R)
+  have hD : D.Nonempty := ⟨1, Finset.mem_filter.mpr ⟨Nat.one_mem_divisors.mpr hsq.ne_zero, hR⟩⟩
+  let u := D.max' hD
+  have hu := Finset.mem_filter.mp (Finset.max'_mem D hD)
+  have hle (d : ℕ) (hd : d ∈ P.divisors) : d ≤ R ↔ d ≤ u :=
+    ⟨fun h => Finset.le_max' D d (Finset.mem_filter.mpr ⟨hd,h⟩), fun h => h.trans hu.2⟩
+  have he : P.divisors.filter (fun d => d ≤ R) = P.divisors.filter (fun d => d ≤ u) := by
+    refine Finset.filter_congr (fun d hd => hle d hd)
+  have hem (d : ℕ) : P.divisors.filter (fun k => k ≤ R ∧ d ∣ k) =
+      P.divisors.filter (fun k => k ≤ u ∧ d ∣ k) := by
+    refine Finset.filter_congr (fun k hk => and_congr_left' (hle k hk))
+  let s := dstarJointBoundingSieve n 1 P 0 N hsq h2 (Nat.coprime_one_left n)
+  have hG : dstarSelbergDenominator s R = dstarSelbergDenominator s u := by
+    unfold dstarSelbergDenominator
+    exact congrArg (fun S : Finset ℕ => ∑ d ∈ S, s.selbergTerms d) he
+  have hw : dstarOptimalSelbergWeight s R = dstarOptimalSelbergWeight s u := by
+    funext d
+    change dstarSmallUpperWeight d * (s.nu d)⁻¹ *
+        (∑ k ∈ P.divisors.filter (fun k => k ≤ R ∧ d ∣ k), s.selbergTerms k) / dstarSelbergDenominator s R =
+      dstarSmallUpperWeight d * (s.nu d)⁻¹ *
+        (∑ k ∈ P.divisors.filter (fun k => k ≤ u ∧ d ∣ k), s.selbergTerms k) / dstarSelbergDenominator s u
+    rw [hG, hem d]
+  refine ⟨u, hu.1, ?_⟩
+  change (N - (0 : ℝ)) / dstarSelbergDenominator s R +
+      ∑ d ∈ P.divisors, |BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s R) d| *
+        (dstarJointRounding n 1 0 N d : ℝ) =
+    (N - (0 : ℝ)) / dstarSelbergDenominator s u +
+      ∑ d ∈ P.divisors, |BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s u) d| *
+        (dstarJointRounding n 1 0 N d : ℝ)
+  rw [hG, hw]
+
+/-- Minimize the main term and the rounding allowance together. Every cutoff
+has the same cost as one of the positive divisors of the wheel. -/
+noncomputable def dstarJointSelbergEnvelope (n P N : ℕ) (hsq : Squarefree P) (h2 : 2 ∣ n) : ℝ :=
+  P.divisors.inf' ⟨1, Nat.one_mem_divisors.mpr hsq.ne_zero⟩
+    (fun R => dstarJointSelbergCost n P N R hsq h2)
+
+lemma dstar_joint_selberg_envelope_le (n P N R : ℕ) (hsq : Squarefree P) (h2 : 2 ∣ n)
+    (hR : 1 ≤ R) :
+    dstarJointSelbergEnvelope n P N hsq h2 ≤ dstarJointSelbergCost n P N R hsq h2 := by
+  obtain ⟨u, hu, he⟩ := dstar_joint_cost_at_divisor n P N R hsq h2 hR
+  rw [he]
+  exact Finset.inf'_le _ hu
+
+lemma dstar_joint_selberg_envelope_attained (n P N : ℕ) (hsq : Squarefree P) (h2 : 2 ∣ n) :
+    ∃ R ∈ P.divisors, dstarJointSelbergEnvelope n P N hsq h2 = dstarJointSelbergCost n P N R hsq h2 :=
+  Finset.exists_mem_eq_inf' _ _
+
+private lemma dstar_coprime_wheel_of_active (n a t P m : ℕ) (hm : m ∈ dstarSwitchCofactors n a)
+    (ht : t < a) (hP : ∀ r : ℕ, r.Prime → r ∣ P → r ≤ t) : P.Coprime m := by
+  obtain ⟨_, _, hfac⟩ := Finset.mem_filter.mp hm
+  rcases hfac with rfl | hfac
+  · exact Nat.coprime_one_right P
+  · by_contra h
+    have hg : P.gcd m ≠ 1 := h
+    let p := (P.gcd m).minFac
+    have hp : p.Prime := Nat.minFac_prime hg
+    have hd : p ∣ P.gcd m := Nat.minFac_dvd _
+    have hpd := hd.trans (Nat.gcd_dvd_left P m)
+    have hmd := hd.trans (Nat.gcd_dvd_right P m)
+    exact (not_le_of_gt (ht.trans_le (hfac.trans (Nat.minFac_le_of_dvd hp.two_le hmd)))) (hP p hp hpd)
+
+/-- The total switched upper bound with individually optimal cutoff levels. -/
+noncomputable def dstarOptimizedJointLoss (n a b t P : ℕ) (hsq : Squarefree P) (h2 : 2 ∣ n) : ℝ :=
+  ((t.primesLE.filter (fun p => ¬p ∣ n)).card : ℝ) +
+    ∑ m ∈ dstarSwitchCofactors n a,
+      dstarJointSelbergEnvelope n P (dstarJointWheelEnd n m a b - a) hsq h2
+
+lemma dstar_loss_in_le_joint_envelope (n a b t P : ℕ) (ha : 41 ≤ a) (ht : t < a)
+    (hsq : Squarefree P) (h2 : 2 ∣ n) (hP : ∀ r : ℕ, r.Prime → r ∣ P → r ≤ t) :
+    (dstarLossIn n a b : ℝ) ≤ dstarOptimizedJointLoss n a b t P hsq h2 := by
+  classical
+  choose R hR hbest using fun N : ℕ => dstar_joint_selberg_envelope_attained n P N hsq h2
+  let width := fun m => dstarJointWheelEnd n m a b - a
+  refine (dstar_loss_in_le_optimized_joint_selberg n a b t P (fun m => R (width m)) ha ht h2 hsq hP
+    (fun m _ => Nat.pos_of_mem_divisors (hR (width m)))).trans ?_
+  unfold dstarOptimizedJointLoss
+  rw [← Finset.sum_attach (dstarSwitchCofactors n a) (fun m => dstarJointSelbergEnvelope n P (width m) hsq h2)]
+  refine add_le_add le_rfl (Finset.sum_le_sum (fun m _ => ?_))
+  rw [dstar_joint_bound_eq_cost n m.val P a (dstarJointWheelEnd n m.val a b) (R (width m.val)) hsq h2
+    ((Finset.mem_filter.mp m.property).2.1.symm)
+    (dstar_coprime_wheel_of_active n a t P m.val m.property ht hP) (le_max_left _ _)]
+  exact (hbest (width m.val)).symm.le
+
+lemma dstar_joint_envelope_grouped_by_width (n a b t P : ℕ) (hsq : Squarefree P) (h2 : 2 ∣ n) :
+    let M := dstarSwitchCofactors n a
+    let width := fun m => dstarJointWheelEnd n m a b - a
+    dstarOptimizedJointLoss n a b t P hsq h2 =
+      ((t.primesLE.filter (fun p => ¬p ∣ n)).card : ℝ) +
+        ∑ N ∈ M.image width, ((M.filter (fun m => width m = N)).card : ℝ) *
+          dstarJointSelbergEnvelope n P N hsq h2 := by
+  let M := dstarSwitchCofactors n a
+  let width := fun m => dstarJointWheelEnd n m a b - a
+  change _ = _ + ∑ N ∈ M.image width, _
+  unfold dstarOptimizedJointLoss
+  congr 1
+  rw [← Finset.sum_fiberwise_of_maps_to (fun m hm => Finset.mem_image_of_mem width hm)]
+  refine Finset.sum_congr rfl (fun N _ => ?_)
+  calc
+    _ = ∑ m ∈ M.filter (fun m => width m = N), dstarJointSelbergEnvelope n P N hsq h2 :=
+      Finset.sum_congr rfl (fun m hm => by
+        change dstarJointSelbergEnvelope n P (width m) hsq h2 = _
+        rw [(Finset.mem_filter.mp hm).2])
+    _ = _ := by rw [Finset.sum_const, nsmul_eq_mul]
+
+private lemma dstar_sub_mul_natAbs (n q m : ℕ) (h : q*m ≤ n) :
+    (dstarJointPoly n q m).natAbs = m * (n - q*m) := by
+  rw [← Int.natAbs_natCast (m * (n - q*m)), dstarJointPoly, Nat.cast_mul,
+    Int.natCast_sub h, Nat.cast_mul]
+
+private lemma dstar_buchstab_large_p_le_cofactor_envelope (n q t P : ℕ)
+    (hqp : q.Prime) (hqn : ¬q ∣ n) (ht : t < q) (hsq : Squarefree P) (h2 : 2 ∣ n)
+    (hP : ∀ r : ℕ, r.Prime → r ∣ P → r ≤ t) :
+    (((dstarSifted n q).filter (fun p => q ∣ n-p ∧ t < p)).card : ℝ) ≤
+      dstarJointSelbergEnvelope n P ((n-2)/q) hsq h2 := by
+  let C := (dstarSifted n q).filter (fun p => q ∣ n-p ∧ t < p)
+  let J := (Finset.Ico 1 ((n-2)/q+1)).filter (fun m => P.Coprime (dstarJointPoly n q m).natAbs)
+  let f := fun p => (n-p)/q
+  have hdata (p : ℕ) (hp : p ∈ C) : q*f p = n-p ∧ p ≤ n ∧ p.Prime ∧ ¬p ∣ n ∧
+      2 ≤ n-p ∧ q ≤ (n-p).minFac ∧ t < p := by
+    obtain ⟨hp, hdiv, hpt⟩ := Finset.mem_filter.mp hp
+    rw [dstar_sifted_eq_filter_minFac] at hp
+    obtain ⟨hbase, hfac⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hpr, hpn⟩ := Finset.mem_filter.mp hbase
+    obtain ⟨hle, hpp⟩ := Nat.mem_primesLE.mp hpr
+    have htwo := hpp.two_le
+    exact ⟨Nat.mul_div_cancel' hdiv, hle.trans (Nat.sub_le _ _), hpp, hpn, by omega, hfac, hpt⟩
+  have hmap (p : ℕ) (hp : p ∈ C) : f p ∈ J := by
+    obtain ⟨he, hpn, hpp, hpnd, hp2, hfac, hpt⟩ := hdata p hp
+    have htwo := hpp.two_le
+    have hm : 0 < f p := by
+      apply Nat.pos_of_ne_zero
+      intro h
+      rw [h, mul_zero] at he
+      omega
+    have hprod : q * f p ≤ n-2 := by omega
+    have hmle : f p ≤ (n-2)/q := (Nat.le_div_iff_mul_le hqp.pos).mpr
+      (by simpa only [Nat.mul_comm (f p) q] using hprod)
+    have hp' : n - q*f p = p := by rw [he, Nat.sub_sub_self hpn]
+    have hcop : n.Coprime (f p) := dstar_cofactor_coprime (hprod.trans (Nat.sub_le _ _))
+      (hp'.symm ▸ hpp) (hp'.symm ▸ hpnd)
+    have hf : f p = 1 ∨ q ≤ (f p).minFac :=
+      (dstar_minFac_mul_iff hqp hm).mp (he.symm ▸ hfac)
+    have hactive : f p ∈ dstarSwitchCofactors n q :=
+      Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hm, hmle⟩, hcop, hf⟩
+    have hpm := dstar_coprime_wheel_of_active n q t P (f p) hactive ht hP
+    have hpc : P.Coprime p := (hpp.coprime_iff_not_dvd.mpr (fun h => (not_le_of_gt hpt) (hP p hpp h))).symm
+    exact Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨hm, Nat.lt_succ_of_le hmle⟩, by
+      rw [dstar_sub_mul_natAbs n q (f p) (hprod.trans (Nat.sub_le _ _)), hp']
+      exact hpm.mul_right hpc⟩
+  have hinj : Set.InjOn f (↑C : Set ℕ) := by
+    intro p hp p' hp' h
+    obtain ⟨he, hpn, _⟩ := hdata p hp
+    obtain ⟨he', hp'n, _⟩ := hdata p' hp'
+    rw [h, he'] at he
+    omega
+  have hcard : (C.card : ℝ) ≤ (J.card : ℝ) := by
+    exact_mod_cast (Finset.card_le_card_of_injOn f hmap hinj)
+  obtain ⟨R, hR, he⟩ := dstar_joint_selberg_envelope_attained n P ((n-2)/q) hsq h2
+  rw [he]
+  refine hcard.trans ?_
+  have hqP : P.Coprime q := (hqp.coprime_iff_not_dvd.mpr (fun h => (not_le_of_gt ht) (hP q hqp h))).symm
+  have hI : 1 ≤ (n-2)/q+1 := Nat.succ_le_succ (Nat.zero_le _)
+  have hnq' := hqp.coprime_iff_not_dvd.mpr hqn
+  have hb := dstar_joint_sieve_card_le_optimal n q P 1 ((n-2)/q+1) R hsq h2 hnq' hI
+    (Nat.pos_of_mem_divisors hR)
+  rw [dstar_joint_bound_eq_cost n q P 1 ((n-2)/q+1) R hsq h2 hnq' hqP hI, Nat.add_sub_cancel] at hb
+  exact hb
+
+private lemma dstar_buchstab_small_p_sum_le (n a b t : ℕ) :
+    (∑ q ∈ dstarActiveLossPrimes n a b,
+      ((dstarSifted n q).filter (fun p => q ∣ n-p ∧ p ≤ t)).card) ≤
+        (t.primesLE.filter (fun p => ¬p ∣ n)).card := by
+  let Q := dstarActiveLossPrimes n a b
+  let C := fun q => (dstarSifted n q).filter (fun p => q ∣ n-p ∧ p ≤ t)
+  let T := t.primesLE.filter (fun p => ¬p ∣ n)
+  have hdata (x : Σ _ : ℕ, ℕ) (hx : x ∈ Q.sigma C) : x.2 ∈ T ∧ x.1 = (n-x.2).minFac := by
+    obtain ⟨hq, hp⟩ := Finset.mem_sigma.mp hx
+    obtain ⟨_, _, hqp, _⟩ := dstar_mem_active_loss_primes hq
+    obtain ⟨hp, hdiv, hpt⟩ := Finset.mem_filter.mp hp
+    rw [dstar_sifted_eq_filter_minFac] at hp
+    obtain ⟨hbase, hfac⟩ := Finset.mem_filter.mp hp
+    obtain ⟨hpr, hpn⟩ := Finset.mem_filter.mp hbase
+    exact ⟨Finset.mem_filter.mpr ⟨Nat.mem_primesLE.mpr ⟨hpt, (Nat.mem_primesLE.mp hpr).2⟩, hpn⟩,
+      le_antisymm hfac (Nat.minFac_le_of_dvd hqp.two_le hdiv)⟩
+  rw [← Finset.card_sigma]
+  refine Finset.card_le_card_of_injOn (fun x : Σ _ : ℕ, ℕ => x.2)
+    (fun x hx => (hdata x hx).1) ?_
+  rintro ⟨q,p⟩ h ⟨q',p'⟩ h' he
+  change p = p' at he
+  subst p'
+  have eq : q = q' := (hdata ⟨q,p⟩ h).2.trans (hdata ⟨q',p⟩ h').2.symm
+  subst q'
+  rfl
+
+/-- Fix the least prime factor `q` and sieve the longer cofactor interval. -/
+noncomputable def dstarOptimizedCofactorLoss (n a b t P : ℕ) (hsq : Squarefree P) (h2 : 2 ∣ n) : ℝ :=
+  ((t.primesLE.filter (fun p => ¬p ∣ n)).card : ℝ) +
+    ∑ q ∈ dstarActiveLossPrimes n a b, dstarJointSelbergEnvelope n P ((n-2)/q) hsq h2
+
+lemma dstar_loss_in_le_cofactor_envelope (n a b t P : ℕ) (ht : t < a)
+    (hsq : Squarefree P) (h2 : 2 ∣ n) (hP : ∀ r : ℕ, r.Prime → r ∣ P → r ≤ t) :
+    (dstarLossIn n a b : ℝ) ≤ dstarOptimizedCofactorLoss n a b t P hsq h2 := by
+  let Q := dstarActiveLossPrimes n a b
+  let S := fun q => (dstarSifted n q).filter (fun p => q ∣ n-p)
+  have he (q : ℕ) : (dstarBuchstabCount n q : ℝ) =
+      (((dstarSifted n q).filter (fun p => q ∣ n-p ∧ p ≤ t)).card : ℝ) +
+        (((dstarSifted n q).filter (fun p => q ∣ n-p ∧ t < p)).card : ℝ) := by
+    have h := Finset.card_filter_add_card_filter_not (s := S q) (fun p => p ≤ t)
+    simp only [S, Finset.filter_filter, not_le] at h
+    exact_mod_cast h.symm
+  rw [dstar_loss_in_eq_sum_active, Nat.cast_sum]
+  simp_rw [he]
+  rw [Finset.sum_add_distrib]
+  refine add_le_add ?_ (Finset.sum_le_sum (fun q hq => ?_))
+  · exact_mod_cast dstar_buchstab_small_p_sum_le n a b t
+  · obtain ⟨hqa, _, hqp, hqn⟩ := dstar_mem_active_loss_primes hq
+    exact dstar_buchstab_large_p_le_cofactor_envelope n q t P hqp hqn (ht.trans_le hqa) hsq h2 hP
+
+/-- A wheel whose prime factors are all below the first possible least prime factor. -/
+structure DstarJointWheel (a : ℕ) where
+  cutoff : ℕ
+  modulus : ℕ
+  squarefree : Squarefree modulus
+  cutoff_lt : cutoff < a
+  prime_le : ∀ p : ℕ, p.Prime → p ∣ modulus → p ≤ cutoff
+
+/-- Take the better of the two orientations on one interval. -/
+noncomputable def dstarOptimizedLossIn (n a b : ℕ) (h2 : 2 ∣ n) (wheel : DstarJointWheel a) : ℝ :=
+  min (dstarOptimizedJointLoss n a b wheel.cutoff wheel.modulus wheel.squarefree h2)
+    (dstarOptimizedCofactorLoss n a b wheel.cutoff wheel.modulus wheel.squarefree h2)
+
+lemma dstar_loss_in_le_optimized (n a b : ℕ) (ha : 41 ≤ a) (h2 : 2 ∣ n) (wheel : DstarJointWheel a) :
+    (dstarLossIn n a b : ℝ) ≤ dstarOptimizedLossIn n a b h2 wheel :=
+  le_min (dstar_loss_in_le_joint_envelope n a b _ _ ha wheel.cutoff_lt wheel.squarefree h2 wheel.prime_le)
+    (dstar_loss_in_le_cofactor_envelope n a b _ _ wheel.cutoff_lt wheel.squarefree h2 wheel.prime_le)
+
+/-- All options are compared against one common margin. The prefix can also
+use the existing BMOR progression estimate. -/
+noncomputable def dstarLargeLossOptimized (n : ℕ) (h30 : 30 ∣ n)
+    (prefixWheel : DstarJointWheel 41) (tailWheel : DstarJointWheel 1200) : ℝ :=
+  let h2 : 2 ∣ n := (by decide : (2 : ℕ) ∣ 30).trans h30
+  let X := ((dstarSieveBase n).card : ℝ)
+  let prefixAP := (681/1000 : ℝ) * (X * dstarSieveDensity16 n h30) +
+    (5/4 : ℝ) * dstarLogScale (n-2) + 40000
+  min (dstarOptimizedLossIn n 41 3000000 h2 prefixWheel)
+    (min prefixAP (dstarOptimizedLossIn n 41 1200 h2 prefixWheel) +
+      dstarOptimizedLossIn n 1200 3000000 h2 tailWheel)
+
+lemma dstar_large_loss_le_optimized (n : ℕ) (hn : 0 < n) (hhi : n < 2^65) (h30 : 30 ∣ n)
+    (hAP : dstarBMORInputSmall (n-2)) (prefixWheel : DstarJointWheel 41) (tailWheel : DstarJointWheel 1200) :
+    (dstarLossLarge n : ℝ) ≤ dstarLargeLossOptimized n h30 prefixWheel tailWheel := by
+  have h2 : 2 ∣ n := (by decide : (2 : ℕ) ∣ 30).trans h30
+  rw [dstar_loss_large_eq_range]
+  apply le_min (dstar_loss_in_le_optimized n 41 3000000 le_rfl h2 prefixWheel)
+  rw [dstar_loss_in_split n (a := 41) (c := 1200) (b := 3000000) (by decide) (by decide), Nat.cast_add]
+  exact add_le_add (le_min (dstar_loss_41_1200_le_presieved n hn hhi h30 hAP)
+    (dstar_loss_in_le_optimized n 41 1200 le_rfl h2 prefixWheel))
+    (dstar_loss_in_le_optimized n 1200 3000000 (by decide) h2 tailWheel)
+
+set_option linter.constructorNameAsVariable false in
+lemma dstar_target_nonempty_of_large_loss_le_optimized (n : ℕ) (hn : 0 < n) (hhi : n < 2^65)
+    (h30 : 30 ∣ n) (hAP : dstarBMORInputSmall (n-2))
+    (prefixWheel : DstarJointWheel 41) (tailWheel : DstarJointWheel 1200)
+    (hmargin : dstarSmallLossBoundActive n h30 + dstarLargeLossOptimized n h30 prefixWheel tailWheel <
+      ((dstarSieveBase n).card : ℝ) * dstarSieveDensity16 n h30 - dstarError16 n) :
+    ((A n 3000000).filter (fun p => 2 ≤ n-p)).Nonempty := by
+  have hlarge := dstar_large_loss_le_optimized n hn hhi h30 hAP prefixWheel tailWheel
+  generalize dstarLargeLossOptimized n h30 prefixWheel tailWheel = U at hlarge hmargin
+  exact dstar_target_nonempty_of_large_loss_le_density n hn hhi h30 hAP U hlarge hmargin
+
+private lemma dstar_joint_sifted_le_signed (s : BoundingSieve) (R : ℕ) (hR : 1 ≤ R) :
+    let w := BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s R)
+    s.siftedSum ≤ s.totalMass / dstarSelbergDenominator s R +
+      ∑ d ∈ s.prodPrimes.divisors, w d * s.rem d := by
+  let w := BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s R)
+  change s.siftedSum ≤ _ + ∑ d ∈ s.prodPrimes.divisors, w d * s.rem d
+  have h := s.siftedSum_le_sum_of_upperMoebius w
+    (BoundingSieve.upperMoebius_lambdaSquared _ (dstar_optimal_selberg_weight_one s R hR))
+  simp_rw [BoundingSieve.multSum_eq_main_err, mul_add] at h
+  rw [Finset.sum_add_distrib] at h
+  rw [div_eq_mul_inv, ← dstar_optimal_selberg_main s R hR]
+  refine h.trans (le_of_eq ?_)
+  change (_ + _) = s.totalMass * (∑ d ∈ s.prodPrimes.divisors, w d * s.nu d) + _
+  rw [Finset.mul_sum]
+  refine congrArg (fun z : ℝ => z + _) (Finset.sum_congr rfl (fun d _ => ?_))
+  ring
+
+/-- Retain the signed remainder after switching, and sum it first over the cofactors
+at each modulus. This can be used with a separate estimate for the signed sum. -/
+lemma dstar_loss_in_le_joint_signed (n a b t P : ℕ) (R : ℕ → ℕ)
+    (ha : 41 ≤ a) (ht : t < a) (h2 : 2 ∣ n) (hsq : Squarefree P)
+    (hP : ∀ r : ℕ, r.Prime → r ∣ P → r ≤ t)
+    (hR : ∀ m ∈ dstarSwitchCofactors n a, 1 ≤ R m) :
+    let M := dstarSwitchCofactors n a
+    let s := fun m : ↥M => dstarJointBoundingSieve n m.val P a (dstarJointWheelEnd n m.val a b)
+      hsq h2 ((Finset.mem_filter.mp m.property).2.1.symm)
+    let w := fun (m : ↥M) => BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight (s m) (R m.val))
+    (dstarLossIn n a b : ℝ) ≤ ((t.primesLE.filter (fun p => ¬p ∣ n)).card : ℝ) +
+      ((∑ m ∈ M.attach, (s m).totalMass / dstarSelbergDenominator (s m) (R m.val)) +
+        ∑ d ∈ P.divisors, ∑ m ∈ M.attach, w m d * (s m).rem d) := by
+  let M := dstarSwitchCofactors n a
+  let J := fun m => dstarSwitchedBucketOn (dstarLossPrimesIn a b) n m
+  let s := fun m : ↥M => dstarJointBoundingSieve n m.val P a (dstarJointWheelEnd n m.val a b)
+    hsq h2 ((Finset.mem_filter.mp m.property).2.1.symm)
+  let w := fun (m : ↥M) => BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight (s m) (R m.val))
+  have hsplit (m : ℕ) : (J m).card =
+      ((J m).filter (fun q => n-q*m ≤ t)).card + ((J m).filter (fun q => t < n-q*m)).card := by
+    simpa only [not_le] using (Finset.card_filter_add_card_filter_not (s := J m) (fun q => n-q*m ≤ t)).symm
+  change _ ≤ _ + ((∑ m ∈ M.attach, (s m).totalMass / dstarSelbergDenominator (s m) (R m.val)) +
+    ∑ d ∈ P.divisors, ∑ m ∈ M.attach, w m d * (s m).rem d)
+  rw [dstar_loss_in_eq_active_switch n a b ha, Nat.cast_sum]
+  simp_rw [show dstarSwitchedBucketOn (dstarLossPrimesIn a b) n = J from rfl, hsplit, Nat.cast_add]
+  rw [Finset.sum_add_distrib]
+  refine add_le_add ?_ ?_
+  · exact_mod_cast dstar_switched_exception_count_le_primesLE n a b t
+  · rw [← Finset.sum_attach M (fun m => (((J m).filter (fun q => t < n-q*m)).card : ℝ)),
+      ← Finset.sum_comm (s := M.attach) (t := P.divisors), ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum (fun m _ => ?_)
+    have hm : 0 < m.val := (Finset.mem_Icc.mp (Finset.mem_filter.mp m.property).1).1
+    have hsub := dstar_switched_nonexceptional_subset_joint n m.val a b t P ht hm hP
+    have hcard : (((J m.val).filter (fun q => t < n-q*m.val)).card : ℝ) ≤ (s m).siftedSum := by
+      rw [show (s m).siftedSum = _ from dstar_joint_sieve_siftedSum n m.val P a
+        (dstarJointWheelEnd n m.val a b) hsq h2 ((Finset.mem_filter.mp m.property).2.1.symm)]
+      exact_mod_cast Finset.card_le_card hsub
+    exact hcard.trans (dstar_joint_sifted_le_signed (s m) (R m.val) (hR m.val m.property))
+
+/-- Lower bound for the joint residual density when the wheel primes are at most `t`. -/
+noncomputable def dstarJointDensityFloor (t : ℕ) : ℝ :=
+  ∏ p ∈ t.primesLE, (1 - (if p ∣ (30 : ℕ) then 1 else 2) / (p : ℝ))
+
+private lemma dstar_joint_density_floor_nonneg (t : ℕ) : 0 ≤ dstarJointDensityFloor t := by
+  refine Finset.prod_nonneg (fun p hp => sub_nonneg.mpr ?_)
+  have h := (Nat.mem_primesLE.mp hp).2.two_le
+  have h₂ : (2 : ℝ) ≤ p := by exact_mod_cast h
+  have hp' : (0 : ℝ) < p := by linarith only [h₂]
+  apply (div_le_one hp').mpr
+  split <;> linarith only [h₂]
+
+private lemma dstar_joint_cost_ge_density (n P N R t : ℕ) (hsq : Squarefree P) (h30 : 30 ∣ n)
+    (h2 : 2 ∣ n) (hR : 1 ≤ R) (hP : ∀ p : ℕ, p.Prime → p ∣ P → p ≤ t) :
+    (N : ℝ) * dstarJointDensityFloor t ≤ dstarJointSelbergCost n P N R hsq h2 := by
+  let s := dstarJointBoundingSieve n 1 P 0 N hsq h2 (Nat.coprime_one_left n)
+  let V := ∏ p ∈ P.primeFactors, (1 - s.nu p)
+  have hV : 0 < V := Finset.prod_pos (fun p hp =>
+    sub_pos.mpr (s.nu_lt_one_of_dvd_prodPrimes (Nat.dvd_of_mem_primeFactors hp)
+      (Nat.prime_of_mem_primeFactors hp).ne_one))
+  have hν := s.nu_ne_zero (dvd_refl P)
+  have hall : (∑ d ∈ P.divisors, s.selbergTerms d) = V⁻¹ := by
+    have h := s.sum_divisors_selbergTerms_eq_selbergTerms_mul_nu_inv (dvd_refl s.prodPrimes)
+    change (∑ d ∈ P.divisors, if d ∣ P then s.selbergTerms d else 0) = s.selbergTerms P * (s.nu P)⁻¹ at h
+    have hs : (∑ d ∈ P.divisors, if d ∣ P then s.selbergTerms d else 0) = ∑ d ∈ P.divisors, s.selbergTerms d :=
+      Finset.sum_congr rfl (fun d hd => ite_eq_left (Nat.dvd_of_mem_divisors hd))
+    rw [hs] at h
+    rw [h, BoundingSieve.selbergTerms_apply, Finset.prod_inv_distrib]
+    change s.nu P * V⁻¹ * (s.nu P)⁻¹ = V⁻¹
+    rw [mul_right_comm, mul_inv_cancel₀ hν, one_mul]
+  have hG : dstarSelbergDenominator s R ≤ V⁻¹ := by
+    rw [← hall]
+    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+      (fun d hd _ => (s.selbergTerms_pos (Nat.dvd_of_mem_divisors hd)).le)
+  have hmain : V ≤ (dstarSelbergDenominator s R)⁻¹ := by
+    have h := (inv_le_inv₀ (inv_pos.mpr hV) (dstar_selberg_denominator_pos s R hR)).mpr hG
+    simpa only [inv_inv] using h
+  let v := fun p : ℕ => (1 - (if p ∣ (30 : ℕ) then 1 else 2) / (p : ℝ))
+  have hsub : P.primeFactors ⊆ t.primesLE := by
+    intro p hp
+    obtain ⟨hp', hd, _⟩ := Nat.mem_primeFactors.mp hp
+    exact Nat.mem_primesLE.mpr ⟨hP p hp' hd, hp'⟩
+  have hv (p : ℕ) (hp : p ∈ t.primesLE) : 0 ≤ v p ∧ v p ≤ 1 := by
+    have h₂ : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.mem_primesLE.mp hp).2.two_le
+    have hp' : (0 : ℝ) < p := by linarith only [h₂]
+    dsimp only [v]
+    split <;> exact ⟨sub_nonneg.mpr ((div_le_one hp').mpr (by linarith only [h₂])),
+      sub_le_self _ (div_nonneg (by norm_num) hp'.le)⟩
+  have hfloor : dstarJointDensityFloor t ≤ V := calc
+    _ ≤ ∏ p ∈ P.primeFactors, v p := Finset.prod_le_prod_of_subset_of_le_one₀ hsub
+      (fun p hp => (hv p hp).1) (fun p hp _ => (hv p hp).2)
+    _ ≤ _ := by
+      refine Finset.prod_le_prod₀ (fun p hp => (hv p (hsub hp)).1) (fun p hp => ?_)
+      obtain ⟨hpp, _, _⟩ := Nat.mem_primeFactors.mp hp
+      change v p ≤ 1 - dstarJointNu n 1 p
+      rw [dstar_joint_nu_eq_root_density n 1 p hpp.squarefree,
+        dstar_joint_residues_prime_card n 1 p hpp (Nat.coprime_one_left n)]
+      simp only [hpp.not_dvd_one, or_false]
+      apply sub_le_sub_left
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      by_cases h : p ∣ (30 : ℕ)
+      · simp only [h, h.trans h30, ite_eq_left, Nat.cast_one, le_refl]
+      · simp only [h]
+        split <;> norm_num
+  have hval : (N : ℝ) * (dstarSelbergDenominator s R)⁻¹ ≤ dstarJointSelbergCost n P N R hsq h2 := by
+    change _ ≤ ((N : ℝ) - 0) / dstarSelbergDenominator s R +
+      ∑ d ∈ P.divisors, |BoundingSieve.lambdaSquared (dstarOptimalSelbergWeight s R) d| *
+        (dstarJointRounding n 1 0 N d : ℝ)
+    rw [sub_zero, div_eq_mul_inv]
+    exact le_add_of_nonneg_right (Finset.sum_nonneg (fun d _ => by positivity))
+  exact (mul_le_mul_of_nonneg_left (hfloor.trans hmain) (by positivity)).trans hval
+
+lemma dstar_joint_envelope_ge_density (n P N t : ℕ) (hsq : Squarefree P) (h30 : 30 ∣ n)
+    (h2 : 2 ∣ n) (hP : ∀ p : ℕ, p.Prime → p ∣ P → p ≤ t) :
+    (N : ℝ) * dstarJointDensityFloor t ≤ dstarJointSelbergEnvelope n P N hsq h2 :=
+  Finset.le_inf' _ _ (fun R hR => dstar_joint_cost_ge_density n P N R t hsq h30 h2
+    (Nat.pos_of_mem_divisors hR) hP)
+
+/-- Prime cofactors alone give a lower bound on the mass of the switched intervals. -/
+def dstarPrimeCofactorsIn (n q : ℕ) : Finset ℕ :=
+  (((n-2)/q).primesLE).filter (fun m => q ≤ m ∧ ¬m ∣ n)
+
+private lemma dstar_prime_cofactor_mem_switched (n a b q m : ℕ) (ha : 0 < a)
+    (hq : q ∈ Finset.Ico a b) (hm : m ∈ dstarPrimeCofactorsIn n q) :
+    m ∈ dstarSwitchCofactors n a ∧ q ∈ Finset.Ico a (dstarJointWheelEnd n m a b) := by
+  obtain ⟨haq, hqb⟩ := Finset.mem_Ico.mp hq
+  obtain ⟨hm', hqm, hnd⟩ := Finset.mem_filter.mp hm
+  obtain ⟨hmu, hmp⟩ := Nat.mem_primesLE.mp hm'
+  have hmq := (Nat.le_div_iff_mul_le (ha.trans_le haq)).mp hmu
+  have hma := (Nat.le_div_iff_mul_le ha).mpr ((Nat.mul_le_mul_left m haq).trans hmq)
+  have hfac : q ≤ m.minFac := by rw [hmp.minFac_eq]; exact hqm
+  have hqbound : q ≤ min (b-1) ((n-2)/m) :=
+    le_min (by omega) ((Nat.le_div_iff_mul_le hmp.pos).mpr (by simpa only [Nat.mul_comm q m] using hmq))
+  refine ⟨Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hmp.pos, hma⟩,
+    (hmp.coprime_iff_not_dvd.mpr hnd).symm, Or.inr (haq.trans hfac)⟩, Finset.mem_Ico.mpr ⟨haq, ?_⟩⟩
+  change q < max a ((if m = 1 then min (b-1) ((n-2)/m) else min (min (b-1) ((n-2)/m)) m.minFac) + 1)
+  rw [ite_eq_right hmp.ne_one]
+  exact (Nat.lt_succ_of_le (le_min hqbound hfac)).trans_le (le_max_right _ _)
+
+lemma dstar_switched_mass_ge_prime_cofactors (n a b : ℕ) (ha : 0 < a) :
+    (∑ q ∈ Finset.Ico a b, (dstarPrimeCofactorsIn n q).card) ≤
+      ∑ m ∈ dstarSwitchCofactors n a, (dstarJointWheelEnd n m a b - a) := by
+  let M := dstarSwitchCofactors n a
+  let I := Finset.Ico a b
+  let J := fun m => Finset.Ico a (dstarJointWheelEnd n m a b)
+  calc
+    _ ≤ ∑ q ∈ I, (M.filter (fun m => q ∈ J m)).card := by
+      refine Finset.sum_le_sum (fun q hq => Finset.card_le_card (fun m hm => ?_))
+      exact Finset.mem_filter.mpr (dstar_prime_cofactor_mem_switched n a b q m ha hq hm)
+    _ = ∑ m ∈ M, (I.filter (fun q => q ∈ J m)).card := by
+      simp only [Finset.card_eq_sum_ones, Finset.sum_filter]
+      exact Finset.sum_comm
+    _ ≤ _ := by
+      refine Finset.sum_le_sum (fun m _ => ?_)
+      rw [← Nat.card_Ico a (dstarJointWheelEnd n m a b)]
+      exact Finset.card_le_card (fun q hq => (Finset.mem_filter.mp hq).2)
+
+private lemma dstar_joint_loss_ge_density_of_prime_cofactors (n a b : ℕ) (ha : 0 < a) (t : ℕ)
+    (h30 : 30 ∣ n) (h2 : 2 ∣ n) (wheel : DstarJointWheel a) (ht : wheel.cutoff ≤ t) :
+    ((∑ q ∈ Finset.Ico a b, (dstarPrimeCofactorsIn n q).card : ℕ) : ℝ) * dstarJointDensityFloor t ≤
+      dstarOptimizedJointLoss n a b wheel.cutoff wheel.modulus wheel.squarefree h2 := by
+  have hm : (((∑ q ∈ Finset.Ico a b, (dstarPrimeCofactorsIn n q).card : ℕ) : ℝ)) ≤
+      ∑ m ∈ dstarSwitchCofactors n a, ((dstarJointWheelEnd n m a b - a : ℕ) : ℝ) := by
+    exact_mod_cast (dstar_switched_mass_ge_prime_cofactors n a b ha)
+  refine (mul_le_mul_of_nonneg_right hm (dstar_joint_density_floor_nonneg t)).trans ?_
+  rw [Finset.sum_mul]
+  refine le_add_of_nonneg_of_le (by positivity) (Finset.sum_le_sum (fun m _ => ?_))
+  exact dstar_joint_envelope_ge_density n wheel.modulus _ t wheel.squarefree h30 h2
+    (fun p hp hd => (wheel.prime_le p hp hd).trans ht)
+
+private lemma dstar_cofactor_loss_ge_density (n a b t : ℕ) (h30 : 30 ∣ n) (h2 : 2 ∣ n)
+    (wheel : DstarJointWheel a) (ht : wheel.cutoff ≤ t) :
+    ((∑ q ∈ dstarActiveLossPrimes n a b, (n-2)/q : ℕ) : ℝ) * dstarJointDensityFloor t ≤
+      dstarOptimizedCofactorLoss n a b wheel.cutoff wheel.modulus wheel.squarefree h2 := by
+  rw [Nat.cast_sum, Finset.sum_mul]
+  refine le_add_of_nonneg_of_le (by positivity) (Finset.sum_le_sum (fun q _ => ?_))
+  exact dstar_joint_envelope_ge_density n wheel.modulus _ t wheel.squarefree h30 h2
+    (fun p hp hd => (wheel.prime_le p hp hd).trans ht)
+
+private lemma dstar_joint_density_floor_ge_of_nat (t u v : ℕ) (hv : 0 < v)
+    (h : u * (∏ p ∈ t.primesLE, p) ≤ v * (∏ p ∈ t.primesLE, (p - if p ∣ (30 : ℕ) then 1 else 2))) :
+    (u : ℝ) / v ≤ dstarJointDensityFloor t := by
+  let ρ := fun p : ℕ => if p ∣ (30 : ℕ) then 1 else 2
+  have hV : dstarJointDensityFloor t = ((∏ p ∈ t.primesLE, (p - ρ p) : ℕ) : ℝ) /
+      ((∏ p ∈ t.primesLE, p : ℕ) : ℝ) := by
+    unfold dstarJointDensityFloor
+    rw [Nat.cast_prod, Nat.cast_prod, ← Finset.prod_div_distrib]
+    refine Finset.prod_congr rfl (fun p hp => ?_)
+    have hpp := (Nat.mem_primesLE.mp hp).2
+    have hp₂ := hpp.two_le
+    have hplen : ρ p ≤ p := by dsimp only [ρ]; split <;> omega
+    have hp0 : (p : ℝ) ≠ 0 := by exact_mod_cast hpp.ne_zero
+    have hρcast : (ρ p : ℝ) = if p ∣ (30 : ℕ) then 1 else 2 := by
+      dsimp only [ρ]; split <;> norm_num
+    rw [Nat.cast_sub hplen, hρcast, sub_div, div_self hp0]
+  have hpos : 0 < ((∏ p ∈ t.primesLE, p : ℕ) : ℝ) := by
+    exact_mod_cast Finset.prod_pos (fun p hp => (Nat.mem_primesLE.mp hp).2.pos)
+  have hv' : (0 : ℝ) < v := by exact_mod_cast hv
+  rw [hV]
+  apply (div_le_div_iff₀ hv' hpos).mpr
+  rw [mul_comm _ (v : ℝ)]
+  exact_mod_cast h
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 7000000 in
+private lemma dstar_joint_density_floor_numeric : (783/10000 : ℝ) ≤ dstarJointDensityFloor 40 ∧ (219/10000 : ℝ) ≤ dstarJointDensityFloor 1199 := by
+  exact ⟨dstar_joint_density_floor_ge_of_nat 40 783 10000 (by decide) (by decide +kernel),
+    dstar_joint_density_floor_ge_of_nat 1199 219 10000 (by decide) (by decide +kernel)⟩
+
+/-- Rational comparisons used after applying ordinary prime-counting bounds
+and integrating `u / (v * (u - log v))` over the two ranges. -/
+lemma dstar_joint_mass_numeric :
+    let D : ℚ := 1 + 1/42 + (315/100)/42^2 + (1285/100)/42^3 +
+      (713/10)/42^4 + (4632275/10000)/42^5 + 4585/42^6
+    let logLower := fun s : ℚ => s - s^2/2 + s^3/3 - s^4/4
+    let rounding : ℚ := (45*3000000*(3000000+64))/3999999999999999998
+    42/(42-D) ≤ 513/500 ∧
+      (373/100)*(513/500) < 45*logLower ((45-3714/1000)/(45-7090/1000)-1) - rounding ∧
+      (101/10)*(513/500) < 45*logLower ((45-7091/1000)/(45-14914/1000)-1) - rounding := by
+  norm_num
+
+/-- The four mass bounds only involve ordinary prime counts. They are independent of the sieve weights. -/
+def dstarJointMassInput (n : ℕ) : Prop :=
+  let X := ((dstarSieveBase n).card : ℝ)
+  (373/100 : ℝ) * X ≤ ((∑ q ∈ Finset.Ico 41 1200, (dstarPrimeCofactorsIn n q).card : ℕ) : ℝ) ∧
+  (101/10 : ℝ) * X ≤ ((∑ q ∈ Finset.Ico 1200 3000000, (dstarPrimeCofactorsIn n q).card : ℕ) : ℝ) ∧
+  (373/100 : ℝ) * X ≤ ((∑ q ∈ dstarActiveLossPrimes n 41 1200, (n-2)/q : ℕ) : ℝ) ∧
+  (101/10 : ℝ) * X ≤ ((∑ q ∈ dstarActiveLossPrimes n 1200 3000000, (n-2)/q : ℕ) : ℝ)
+
+private lemma dstar_optimized_loss_ge_of_mass (n a b t : ℕ) (ha : 0 < a) (h30 : 30 ∣ n) (h2 : 2 ∣ n)
+    (wheel : DstarJointWheel a) (ht : wheel.cutoff ≤ t) (M D : ℝ) (hM : 0 ≤ M) (hD : 0 ≤ D)
+    (hd : D ≤ dstarJointDensityFloor t)
+    (hs : M ≤ ((∑ q ∈ Finset.Ico a b, (dstarPrimeCofactorsIn n q).card : ℕ) : ℝ))
+    (hc : M ≤ ((∑ q ∈ dstarActiveLossPrimes n a b, (n-2)/q : ℕ) : ℝ)) :
+    M * D ≤ dstarOptimizedLossIn n a b h2 wheel := by
+  refine le_min ?_ ?_
+  · exact (mul_le_mul hs hd hD (hM.trans hs)).trans
+      (dstar_joint_loss_ge_density_of_prime_cofactors n a b ha t h30 h2 wheel ht)
+  · exact (mul_le_mul hc hd hD (hM.trans hc)).trans
+      (dstar_cofactor_loss_ge_density n a b t h30 h2 wheel ht)
+
+/-- The main terms alone already force this lower bound for the optimized upper bound. -/
+lemma dstar_large_loss_optimized_ge_of_mass (n : ℕ) (h30 : 30 ∣ n) (hmass : dstarJointMassInput n)
+    (prefixWheel : DstarJointWheel 41) (tailWheel : DstarJointWheel 1200) :
+    (513249/1000000 : ℝ) * ((dstarSieveBase n).card : ℝ) ≤
+      dstarLargeLossOptimized n h30 prefixWheel tailWheel := by
+  let X := ((dstarSieveBase n).card : ℝ)
+  let h2 : 2 ∣ n := (by decide : (2 : ℕ) ∣ 30).trans h30
+  have hX : 0 ≤ X := by positivity
+  obtain ⟨hs₁, hs₂, hc₁, hc₂⟩ := hmass
+  have h40 := dstar_joint_density_floor_numeric.1
+  have h1199 := dstar_joint_density_floor_numeric.2
+  have ht₁ : prefixWheel.cutoff ≤ 40 := Nat.le_of_lt_succ prefixWheel.cutoff_lt
+  have ht₂ : tailWheel.cutoff ≤ 1199 := Nat.le_of_lt_succ tailWheel.cutoff_lt
+  have hp := dstar_optimized_loss_ge_of_mass n 41 1200 40 (by decide) h30 h2 prefixWheel ht₁ ((373/100)*X) (783/10000)
+    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 373/100) hX) (by norm_num) h40 hs₁ hc₁
+  have ht := dstar_optimized_loss_ge_of_mass n 1200 3000000 1199 (by decide) h30 h2 tailWheel ht₂ ((101/10)*X) (219/10000)
+    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 101/10) hX) (by norm_num) h1199 hs₂ hc₂
+  have hI : Finset.Ico 41 1200 ∪ Finset.Ico 1200 3000000 = Finset.Ico (41 : ℕ) 3000000 := by
+    ext q; simp only [Finset.mem_union, Finset.mem_Ico]; omega
+  have hsall : (373/100 + 101/10 : ℝ) * X ≤
+      ((∑ q ∈ Finset.Ico 41 3000000, (dstarPrimeCofactorsIn n q).card : ℕ) : ℝ) := by
+    have hdis : Disjoint (Finset.Ico 41 1200) (Finset.Ico (1200 : ℕ) 3000000) := by
+      refine Finset.disjoint_left.mpr (fun q h₁ h₂ => ?_)
+      exact (not_le_of_gt (Finset.mem_Ico.mp h₁).2) (Finset.mem_Ico.mp h₂).1
+    rw [← hI, Finset.sum_union hdis, Nat.cast_add, add_mul]
+    exact add_le_add hs₁ hs₂
+  have hcall : (373/100 + 101/10 : ℝ) * X ≤
+      ((∑ q ∈ dstarActiveLossPrimes n 41 3000000, (n-2)/q : ℕ) : ℝ) := by
+    have hsub : dstarActiveLossPrimes n 41 1200 ∪ dstarActiveLossPrimes n 1200 3000000 =
+        dstarActiveLossPrimes n 41 3000000 := by
+      unfold dstarActiveLossPrimes dstarLossPrimesIn
+      rw [← Finset.filter_union, ← Finset.filter_union, hI]
+    have hdis : Disjoint (dstarActiveLossPrimes n 41 1200) (dstarActiveLossPrimes n 1200 3000000) := by
+      refine Finset.disjoint_left.mpr (fun q h₁ h₂ => ?_)
+      exact (not_le_of_gt (dstar_mem_active_loss_primes h₁).2.1) (dstar_mem_active_loss_primes h₂).1
+    rw [← hsub, Finset.sum_union hdis, Nat.cast_add, add_mul]
+    exact add_le_add hc₁ hc₂
+  have hall := dstar_optimized_loss_ge_of_mass n 41 3000000 40 (by decide) h30 h2 prefixWheel ht₁
+    ((373/100 + 101/10)*X) (783/10000)
+    (mul_nonneg (by norm_num : (0 : ℝ) ≤ 373/100 + 101/10) hX) (by norm_num) h40 hsall hcall
+  have hV := mul_le_mul_of_nonneg_left (dstar_sieveDensity16_ge n h30) hX
+  have hH : 0 ≤ dstarLogScale (n-2) := by unfold dstarLogScale; positivity
+  change _ ≤ min (dstarOptimizedLossIn n 41 3000000 h2 prefixWheel)
+    (min ((681/1000 : ℝ)*(X*dstarSieveDensity16 n h30) + (5/4 : ℝ)*dstarLogScale (n-2) + 40000)
+      (dstarOptimizedLossIn n 41 1200 h2 prefixWheel) + dstarOptimizedLossIn n 1200 3000000 h2 tailWheel)
+  refine le_min (by linarith only [hall, hX]) ?_
+  refine (add_le_add (le_min ?_ hp) ht).trans' ?_
+  · linarith only [hV, hH, hX]
+  · linarith only [hX]
+
+/-- On the branch with every prime from seven to thirty-seven active, the
+one- and two-interval bounds both exceed the remaining budget. -/
+lemma dstar_no_optimized_large_loss_margin (n : ℕ) (h30 : 30 ∣ n)
+    (hcop : (247357937827 : ℕ).Coprime n) (hmass : dstarJointMassInput n)
+    (prefixWheel : DstarJointWheel 41) (tailWheel : DstarJointWheel 1200) :
+    ((dstarSieveBase n).card : ℝ) * dstarSieveDensity16 n h30 - dstarError16 n ≤
+      dstarSmallLossBoundActive n h30 + dstarLargeLossOptimized n h30 prefixWheel tailWheel := by
+  let X := ((dstarSieveBase n).card : ℝ)
+  have hX : 0 ≤ X := by positivity
+  have hV := dstar_sieveDensity16_eq_min_of_coprime n h30
+    (Nat.Coprime.coprime_dvd_left (by decide : (1001 : ℕ) ∣ 247357937827) hcop)
+  have hH : 0 ≤ dstarLogScale (n-2) := by unfold dstarLogScale; positivity
+  have hupper : X * dstarSieveDensity16 n h30 - dstarError16 n - dstarSmallLossBoundActive n h30 ≤
+      (13669/26880 : ℝ) * X := by
+    rw [dstar_small_loss_bound_active_eq_full n h30 hcop, dstarSmallLossBound, hV, dstarError16]
+    linarith only [hH, hX]
+  have hbound := dstar_large_loss_optimized_ge_of_mass n h30 hmass prefixWheel tailWheel
+  linarith only [hupper, hbound, hX]
+
+-- END Dstar optimized global loss
 
 /-- The smallest upper cutoff compatible with `z < y` and `n ≤ z * y ^ 2`,
     for positive `n` and `z`. -/
