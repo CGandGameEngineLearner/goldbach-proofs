@@ -25,6 +25,8 @@ FW-9001 在这个整数区间精确求和，允许空区间和每个点不同的
 
 ## GSP Round 8
 
+[Round 1–7 双语索引 / Bilingual index](gsp-rounds-1-7.md)
+
 **来源 / Source.** [Goldbach Parity Workbench v2.4.0](https://github.com/zrz233/goldbach-parity-reduction/tree/d3e833cab1463a7d6720042d38fb2b0b5cc116be)，Goldbach Spectral Program (GSP) Contributors。[Heath–Brown 恒等式，§1](https://github.com/zrz233/goldbach-parity-reduction/blob/d3e833cab1463a7d6720042d38fb2b0b5cc116be/docs/rounds/R8_Heath_Brown_TypeII_Coefficient_Recovery.md#L23-L86) · [Type-II 系数与 CRT 支撑，§§7–8](https://github.com/zrz233/goldbach-parity-reduction/blob/d3e833cab1463a7d6720042d38fb2b0b5cc116be/docs/rounds/R8_Heath_Brown_TypeII_Coefficient_Recovery.md#L180-L262) · [开放义务，§10](https://github.com/zrz233/goldbach-parity-reduction/blob/d3e833cab1463a7d6720042d38fb2b0b5cc116be/docs/rounds/R8_Heath_Brown_TypeII_Coefficient_Recovery.md#L361-L374)
 
 **与本站任务的交点。** FW-8001 展开带乘积截断的 Vaughan 第三带权，FW-8005 将同一第三带的深弧系数写成全圆项减宽弧项。GSP 在另一套截断下用 $J=4$ 的 Möbius–Heath–Brown 展开构造 Type-II 系数，借助
