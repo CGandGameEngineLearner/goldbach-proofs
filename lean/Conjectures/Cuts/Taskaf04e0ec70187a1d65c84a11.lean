@@ -109,8 +109,9 @@ private lemma prime_powers (hRH : RiemannHypothesis) {x : ℝ} (hx : 10^10 ≤ x
   have hfifth : x ^ (5 : ℝ)⁻¹ ≤ x ^ (3 : ℝ)⁻¹ :=
     rpow_le_rpow_of_exponent_le hx1 (by norm_num)
   have h4 : log 4 + 4 ≤ 6 := by
-    rw [show (4:ℝ) = 2^2 by norm_num, log_pow]
-    linarith [Real.log_two_lt_d9]
+    rw [show (4:ℝ) = 2 ^ (2:ℕ) by norm_num, log_pow]
+    norm_num
+    linarith only [Real.log_two_lt_d9]
   have bound (z : ℝ) (hz : 0 ≤ z) : Chebyshev.psi z ≤ 6*z :=
     (Chebyshev.psi_le_const_mul_self hz).trans (mul_le_mul_of_nonneg_right h4 hz)
   have h := Chebyshev.psi_sub_theta_le_psi_add_psi_add_psi x
@@ -231,13 +232,15 @@ private lemma theta_tail (hRH : RiemannHypothesis) (x : ℝ) (hx : 10^10 ≤ x) 
   have hbudget := smoothing_budget hy
   have hsame : Chebyshev.theta x = Chebyshev.theta n := Chebyshev.theta_eq_theta_coe_floor x
   have h := log_threshold hy
-  have hlo : 0 ≤ log y^2 - log y := by nlinarith [mul_nonneg (show 0 ≤ log y by linarith)
-    (show 0 ≤ log y - 1 by linarith)]
+  have hlo : 0 ≤ log y^2 - log y := by
+    have hprod := mul_nonneg (show 0 ≤ log y by linarith) (show 0 ≤ log y - 1 by linarith)
+    nlinarith only [hprod]
   have hlog : 2*log y = log (n:ℝ) := by dsimp [y]; rw [log_sqrt (Nat.cast_nonneg n)]; ring
   have hxlog := Real.log_le_log (show 0 < (n:ℝ) by linarith) hnx
   have hsq : 4*(log y^2-log y) ≤ log x^2-2*log x := by
-    nlinarith only [mul_nonneg (show 0 ≤ log x - 2*log y by linarith)
-      (show 0 ≤ log x + 2*log y - 2 by linarith)]
+    have hd : 0 ≤ log x - 2*log y := by linarith
+    have hs : 0 ≤ log x + 2*log y - 2 := by linarith
+    nlinarith only [mul_nonneg hd hs]
   calc
     |Chebyshev.theta x - x| ≤ y*(log y^2-log y)/(2*π) := by
       rw [hsame, abs_le]
@@ -245,7 +248,9 @@ private lemma theta_tail (hRH : RiemannHypothesis) (x : ℝ) (hx : 10^10 ≤ x) 
       change Chebyshev.psi n - n ≤ 3*y + (y+2)*zeroBound y + 8 at hu
       change Chebyshev.psi n - Chebyshev.theta n ≤ 3*y/2 at hpp
       constructor <;> linarith [show 0 ≤ y by exact sqrt_nonneg _]
-    _ = y*(4*(log y^2-log y))/(8*π) := by field_simp <;> ring
+    _ = y*(4*(log y^2-log y))/(8*π) := by
+      field_simp
+      ring
     _ ≤ _ := by
       apply div_le_div_of_nonneg_right _ (by positivity)
       exact mul_le_mul (Real.sqrt_le_sqrt hnx) hsq (by positivity) (Real.sqrt_nonneg x)
