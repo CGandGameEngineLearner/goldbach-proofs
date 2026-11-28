@@ -347,6 +347,326 @@ lemma dstar_sifted_card_ge_of_lower_weights (n w : ℕ) (h30 : 30 ∣ n)
     (dstar_mainSum_sub_errSum_le_siftedSum s weight hlower)
 -- END Dstar lower sieve
 
+-- BEGIN Dstar explicit lower bound
+/-- Odd zero-based indices are even positions in a decreasing list of primes. -/
+def dstarRosserEvenPrefixes (D : ℕ) (ps : List ℕ) : Prop :=
+  ∀ i : Fin ps.length, i.val % 2 = 1 →
+    (ps.take i.val).prod * (ps.get i)^3 < D
+
+instance (D : ℕ) (ps : List ℕ) : Decidable (dstarRosserEvenPrefixes D ps) := by
+  unfold dstarRosserEvenPrefixes
+  infer_instance
+
+/-- Rosser lower weights with beta equal to two. -/
+noncomputable def dstarRosserLowerWeight (D d : ℕ) : ℝ :=
+  if d < D ∧ dstarRosserEvenPrefixes D (d.primeFactors.sort (· ≥ ·)) then
+    (ArithmeticFunction.moebius d : ℝ)
+  else 0
+
+private def dstarPrimes16 : Finset ℕ := {7, 11, 13}
+
+private def dstarModuli16 : Finset ℕ := {1, 7, 11, 13, 77, 91, 143, 1001}
+
+set_option maxRecDepth 4000 in
+set_option maxHeartbeats 1000000 in
+private lemma dstar_divisors_1001 : (1001 : ℕ).divisors = dstarModuli16 := by decide
+
+set_option maxRecDepth 4000 in
+set_option maxHeartbeats 1000000 in
+private lemma dstar_primeFactors_1001 : (1001 : ℕ).primeFactors = dstarPrimes16 := by
+  rw [Nat.primeFactors_eq_to_filter_divisors_prime, dstar_divisors_1001]
+  decide
+
+private lemma dstar_prodPrimes16_dvd (n : ℕ) (h30 : 30 ∣ n) :
+    (dstarBoundingSieve n 16 h30).prodPrimes ∣ 1001 := by
+  have hsmall : ((Finset.Ico 2 16).filter Nat.Prime).filter
+      (fun q => ¬q ∣ (30 : ℕ)) = dstarPrimes16 := by decide
+  have hsub : dstarSievePrimes n 16 ⊆ dstarPrimes16 := by
+    intro q hq
+    obtain ⟨hp, hq16, hnd⟩ := dstar_mem_sievePrimes.mp hq
+    rw [← hsmall]
+    exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+      ⟨Finset.mem_Ico.mpr ⟨hp.two_le, hq16⟩, hp⟩, fun hq30 => hnd (hq30.trans h30)⟩
+  change (∏ q ∈ dstarSievePrimes n 16, q) ∣ 1001
+  have hprod : (∏ q ∈ dstarPrimes16, q) = 1001 := by decide
+  rw [← hprod]
+  exact Finset.prod_dvd_prod_of_subset _ _ id hsub
+
+/-- At this cutoff every divisor of the sieve product passes the prefix tests. -/
+lemma dstar_rosser16_eq_moebius {d : ℕ} (hd : d ∣ 1001) :
+    dstarRosserLowerWeight (16^4) d = (ArithmeticFunction.moebius d : ℝ) := by
+  let ps := d.primeFactors.sort (· ≥ ·)
+  have hsub : d.primeFactors ⊆ dstarPrimes16 := by
+    rw [← dstar_primeFactors_1001]
+    exact Nat.primeFactors_mono hd (by decide)
+  have hlen : ps.length ≤ 3 := by
+    dsimp only [ps]
+    rw [Finset.length_sort]
+    exact (Finset.card_le_card hsub).trans (by decide)
+  have hbound : ∀ q ∈ ps, q ≤ 13 := by
+    intro q hq
+    have hmem : q ∈ d.primeFactors := by simpa [ps] using hq
+    have hsmall : ∀ p ∈ dstarPrimes16, p ≤ 13 := by decide
+    exact hsmall q (hsub hmem)
+  have htest : dstarRosserEvenPrefixes (16^4) ps := by
+    intro i hi
+    have hi_lt := i.isLt
+    have hi1 : i.val = 1 := by omega
+    have hpre : (ps.take i.val).prod ≤ 13 := by
+      rw [hi1]
+      have hprefix (qs : List ℕ) (hq : ∀ p ∈ qs, p ≤ 13) :
+          (qs.take 1).prod ≤ 13 := by
+        cases qs with
+        | nil => decide
+        | cons p qs => simpa using hq p (by simp)
+      exact hprefix ps hbound
+    have hp : ps.get i ≤ 13 := hbound _ (List.get_mem _ _)
+    exact (Nat.mul_le_mul hpre (Nat.pow_le_pow_left hp 3)).trans_lt (by decide)
+  have hdsmall : d < 16^4 := (Nat.le_of_dvd (by decide) hd).trans_lt (by decide)
+  have hg : d < 16^4 ∧ dstarRosserEvenPrefixes (16^4) (d.primeFactors.sort (· ≥ ·)) :=
+    ⟨hdsmall, htest⟩
+  rw [dstarRosserLowerWeight, ite_eq_left hg]
+
+
+
+lemma dstar_rosser16_pointwise (n : ℕ) (h30 : 30 ∣ n) :
+    ∀ m : ℕ, m ∣ (dstarBoundingSieve n 16 h30).prodPrimes →
+      (∑ d ∈ m.divisors, dstarRosserLowerWeight (16^4) d) ≤ if m = 1 then 1 else 0 := by
+  intro m hm
+  calc
+    _ = ∑ d ∈ m.divisors, (ArithmeticFunction.moebius d : ℝ) := by
+      exact Finset.sum_congr rfl (fun d hd => dstar_rosser16_eq_moebius
+        ((Nat.dvd_of_mem_divisors hd).trans (hm.trans (dstar_prodPrimes16_dvd n h30))))
+    _ = if m = 1 then 1 else 0 := by
+      have hz : (∑ d ∈ m.divisors, ArithmeticFunction.moebius d) =
+          if m = 1 then (1 : ℤ) else 0 := by
+        rw [← ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.moebius_mul_coe_zeta,
+          ArithmeticFunction.one_apply]
+      by_cases hm1 : m = 1
+      · simp [hm1]
+      · rw [ite_eq_right hm1]
+        exact_mod_cast (by simpa [hm1] using hz)
+    _ ≤ _ := le_rfl
+
+lemma dstar_main16_ge (n : ℕ) (h30 : 30 ∣ n) :
+    (11/16 : ℝ) ≤ (dstarBoundingSieve n 16 h30).mainSum
+      (dstarRosserLowerWeight (16^4)) := by
+  let s := dstarBoundingSieve n 16 h30
+  have hsub : s.prodPrimes.primeFactors ⊆ dstarPrimes16 := by
+    rw [← dstar_primeFactors_1001]
+    exact Nat.primeFactors_mono (dstar_prodPrimes16_dvd n h30) (by decide)
+  have hφ7 : (7 : ℕ).totient = 6 := by decide
+  have hφ11 : (11 : ℕ).totient = 10 := by decide
+  have hφ13 : (13 : ℕ).totient = 12 := by decide
+  change (11/16 : ℝ) ≤ s.mainSum (dstarRosserLowerWeight (16^4))
+  calc
+    (11/16 : ℝ) = ∏ q ∈ dstarPrimes16, (1 - s.nu q) := by
+      change _ = ∏ q ∈ dstarPrimes16, (1 - (q.totient : ℝ)⁻¹)
+      norm_num [dstarPrimes16, Finset.prod_insert, hφ7, hφ11, hφ13]
+    _ ≤ ∏ q ∈ s.prodPrimes.primeFactors, (1 - s.nu q) := by
+      refine Finset.prod_le_prod_of_subset_of_le_one₀ hsub ?_ ?_
+      · intro q hq
+        change 0 ≤ 1 - (q.totient : ℝ)⁻¹
+        have hnat : 1 ≤ q.totient := by
+          have : ∀ p ∈ dstarPrimes16, 1 ≤ p.totient := by decide
+          exact this q hq
+        have hreal : (1 : ℝ) ≤ (q.totient : ℝ) := by exact_mod_cast hnat
+        have hinv : (q.totient : ℝ)⁻¹ ≤ (1 : ℝ)⁻¹ :=
+          (inv_le_inv₀ (zero_lt_one.trans_le hreal) zero_lt_one).mpr hreal
+        simpa only [sub_nonneg, inv_one] using hinv
+      · intro q _ _
+        change 1 - (q.totient : ℝ)⁻¹ ≤ 1
+        exact sub_le_self _ (by positivity)
+    _ = s.mainSum (dstarRosserLowerWeight (16^4)) := by
+      rw [s.nu_mult.prodPrimeFactors_one_sub s.nu s.prodPrimes_ne_zero, BoundingSieve.mainSum]
+      exact Finset.sum_congr rfl (fun d hd =>
+        congrArg (fun r : ℝ => r * s.nu d)
+          (dstar_rosser16_eq_moebius ((Nat.dvd_of_mem_divisors hd).trans
+            (dstar_prodPrimes16_dvd n h30))).symm)
+
+private lemma dstar_coprime_sieve_product (n w : ℕ) :
+    (dstarSieveProduct n w).Coprime n := by
+  unfold dstarSieveProduct
+  refine Nat.coprime_prod_left_iff.mpr (fun q hq => ?_)
+  have hp := dstar_mem_sievePrimes.mp hq
+  exact hp.1.coprime_iff_not_dvd.mpr hp.2.2
+
+/-- The scale in the explicit prime-counting estimates. -/
+noncomputable def dstarLogScale (x : ℕ) : ℝ :=
+  (x : ℝ) / (Real.log (x : ℝ))^2
+
+/-- The two explicit Bennett–Martin–O'Bryant–Rechnitzer bounds used at cutoff sixteen.
+The common center is the logarithmic integral in their Theorem 1.3 and (1.15). -/
+def dstarBMORInput16 (x : ℕ) : Prop :=
+  ∃ center : ℝ,
+    |(x.primesLE.card : ℝ) - center| ≤ (67/80000 : ℝ) * dstarLogScale x ∧
+    ∀ d a : ℕ, d ∣ 1001 → d ≠ 1 → d.Coprime a →
+      |((x.primesLE.filter (fun p => p ≡ a [MOD d])).card : ℝ) -
+        center / (d.totient : ℝ)| ≤ dstarLogScale x / 840
+
+/-- An explicit upper bound for the total weighted remainder at cutoff sixteen. -/
+noncomputable def dstarError16 (n : ℕ) : ℝ :=
+  dstarLogScale (n - 2) / 100 + 448
+
+private lemma dstar_card_excluded_primes_le (n : ℕ) (hn : 0 < n)
+    (hhi : n < 2^65) :
+    ((n - 2).primesLE.filter (fun p => p ∣ n)).card ≤ 64 := by
+  have hprod : 2 ^ n.primeFactors.card ≤ n := calc
+    _ = ∏ p ∈ n.primeFactors, (2 : ℕ) := by simp
+    _ ≤ ∏ p ∈ n.primeFactors, p := by
+      exact Finset.prod_le_prod (fun p hp => (Nat.prime_of_mem_primeFactors hp).two_le)
+    _ ≤ n := Nat.le_of_dvd hn (Nat.prod_primeFactors_dvd n)
+  have hcard : n.primeFactors.card ≤ 64 := by
+    by_contra! hc
+    have hp : (2 : ℕ)^65 ≤ 2^n.primeFactors.card :=
+      Nat.pow_le_pow_right (by decide) (by omega)
+    exact (not_le_of_gt hhi) (hp.trans hprod)
+  refine (Finset.card_le_card (show (n - 2).primesLE.filter (fun p => p ∣ n) ⊆
+    n.primeFactors from ?_)).trans hcard
+  intro p hp
+  obtain ⟨hprime, hdiv⟩ := Finset.mem_filter.mp hp
+  exact Nat.mem_primeFactors.mpr ⟨(Nat.mem_primesLE.mp hprime).2, hdiv, hn.ne'⟩
+
+set_option maxRecDepth 4000 in
+set_option maxHeartbeats 1000000 in
+private lemma dstar_totient16_ge {d : ℕ} (hd : d ∣ 1001) (hd1 : d ≠ 1) :
+    6 ≤ d.totient := by
+  have hmem : d ∈ dstarModuli16 := by
+    rw [← dstar_divisors_1001]
+    exact Nat.mem_divisors.mpr ⟨hd, by decide⟩
+  have htable : ∀ e ∈ dstarModuli16, e ≠ 1 → 6 ≤ e.totient := by decide
+  exact htable d hmem hd1
+
+private lemma dstar_rem16_abs_le (n d : ℕ) (hn : 0 < n) (hhi : n < 2^65)
+    (h30 : 30 ∣ n) (hAP : dstarBMORInput16 (n - 2))
+    (hd : d ∣ (dstarBoundingSieve n 16 h30).prodPrimes) (hd1 : d ≠ 1) :
+    |(dstarBoundingSieve n 16 h30).rem d| ≤ dstarLogScale (n - 2) / 700 + 64 := by
+  let T := (n - 2).primesLE
+  let B := dstarSieveBase n
+  let C := T.filter (fun p => p ∣ n)
+  let Td := T.filter (fun p => p ≡ n [MOD d])
+  let Bd := B.filter (fun p => p ≡ n [MOD d])
+  let Cd := Td.filter (fun p => p ∣ n)
+  let phi : ℝ := d.totient
+  let H := dstarLogScale (n - 2)
+  have hH : 0 ≤ H := by unfold H dstarLogScale; positivity
+  have hd1001 := hd.trans (dstar_prodPrimes16_dvd n h30)
+  have hphi : (6 : ℝ) ≤ phi := by
+    change (6 : ℝ) ≤ (d.totient : ℝ)
+    exact_mod_cast (dstar_totient16_ge hd1001 hd1)
+  have hphiPos : 0 < phi := by linarith
+  have hcop : d.Coprime n := Nat.Coprime.coprime_dvd_left hd (dstar_coprime_sieve_product n 16)
+  obtain ⟨li, hTotal, hClass⟩ := hAP
+  have ht : |(T.card : ℝ) - li| ≤ (67/80000 : ℝ) * H := hTotal
+  have hdClass : |(Td.card : ℝ) - li / phi| ≤ H / 840 :=
+    hClass d n hd1001 hd1 hcop
+  have hcenter : |(li - (T.card : ℝ)) / phi| ≤ ((67/80000 : ℝ) * H) / 6 := by
+    rw [abs_div, abs_of_pos hphiPos, abs_sub_comm li]
+    exact (div_le_div_of_nonneg_right ht hphiPos.le).trans
+      (div_le_div_of_nonneg_left (mul_nonneg (by norm_num) hH) (by norm_num) hphi)
+  have hdist : |(Td.card : ℝ) - (T.card : ℝ) / phi| ≤ H / 700 := calc
+    _ = |((Td.card : ℝ) - li / phi) + (li - (T.card : ℝ)) / phi| := by
+      congr 1
+      ring
+    _ ≤ |(Td.card : ℝ) - li / phi| + |(li - (T.card : ℝ)) / phi| := abs_add_le _ _
+    _ ≤ H / 840 + ((67/80000 : ℝ) * H) / 6 := add_le_add hdClass hcenter
+    _ ≤ H / 700 := by linarith [hH]
+  have hpartition : (B.card : ℝ) + (C.card : ℝ) = (T.card : ℝ) := by
+    have h : B.card + C.card = T.card := by
+      rw [add_comm]
+      exact Finset.card_filter_add_card_filter_not (s := T) (fun p => p ∣ n)
+    exact_mod_cast h
+  have hfilter : Td.filter (fun p => ¬p ∣ n) = Bd :=
+    Finset.filter_comm (fun p => p ≡ n [MOD d]) (fun p => ¬p ∣ n) T
+  have hpartClass : (Bd.card : ℝ) + (Cd.card : ℝ) = (Td.card : ℝ) := by
+    have h : Bd.card + Cd.card = Td.card := by
+      rw [← hfilter, add_comm]
+      exact Finset.card_filter_add_card_filter_not (s := Td) (fun p => p ∣ n)
+    exact_mod_cast h
+  have hcorrection : |(C.card : ℝ) / phi - (Cd.card : ℝ)| ≤ C.card := by
+    have hC : (0 : ℝ) ≤ C.card := by positivity
+    have hCd : (Cd.card : ℝ) ≤ C.card := by
+      have hsub : Cd ⊆ C := by
+        intro p hp
+        rcases Finset.mem_filter.mp hp with ⟨hpTd, hdiv⟩
+        exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hpTd).1, hdiv⟩
+      exact_mod_cast Finset.card_le_card hsub
+    have hCd0 : (0 : ℝ) ≤ Cd.card := by positivity
+    have hRatio0 : 0 ≤ (C.card : ℝ) / phi := div_nonneg hC hphiPos.le
+    have hRatio : (C.card : ℝ) / phi ≤ C.card := div_le_self hC (by linarith)
+    exact abs_le.mpr ⟨by linarith, by linarith⟩
+  have hC64 : (C.card : ℝ) ≤ 64 := by
+    exact_mod_cast (dstar_card_excluded_primes_le n hn hhi)
+  have hrem : (dstarBoundingSieve n 16 h30).rem d =
+      ((Td.card : ℝ) - (T.card : ℝ) / phi) +
+      ((C.card : ℝ) / phi - (Cd.card : ℝ)) := by
+    rw [dstar_boundingSieve_rem]
+    change (Bd.card : ℝ) - (B.card : ℝ) / phi = _
+    rw [← hpartition, ← hpartClass]
+    ring
+  rw [hrem]
+  exact (abs_add_le _ _).trans (add_le_add hdist (hcorrection.trans hC64))
+
+lemma dstar_err16_le (n : ℕ) (hn : 0 < n) (hhi : n < 2^65)
+    (h30 : 30 ∣ n) (hAP : dstarBMORInput16 (n - 2)) :
+    (dstarBoundingSieve n 16 h30).errSum (dstarRosserLowerWeight (16^4)) ≤
+      dstarError16 n := by
+  let s := dstarBoundingSieve n 16 h30
+  let remTerm : ℕ → ℝ := fun d => |dstarRosserLowerWeight (16^4) d| * |s.rem d|
+  let H := dstarLogScale (n - 2)
+  have hH : 0 ≤ H := by unfold H dstarLogScale; positivity
+  have hone : 1 ∈ s.prodPrimes.divisors := Nat.one_mem_divisors.mpr s.prodPrimes_ne_zero
+  have hrem1 : s.rem 1 = 0 := by
+    change (dstarBoundingSieve n 16 h30).rem 1 = 0
+    rw [dstar_boundingSieve_rem]
+    simp [Nat.modEq_one]
+  have hterm1 : remTerm 1 = 0 := by
+    change |dstarRosserLowerWeight (16^4) 1| * |s.rem 1| = 0
+    rw [hrem1, abs_zero, mul_zero]
+  have hcard : (s.prodPrimes.divisors.erase 1).card ≤ 7 := by
+    have hsub : s.prodPrimes.divisors ⊆ dstarModuli16 := by
+      rw [← dstar_divisors_1001]
+      exact Nat.divisors_subset_of_dvd (by decide) (dstar_prodPrimes16_dvd n h30)
+    have he : s.prodPrimes.divisors.erase 1 ⊆ dstarModuli16.erase 1 := by
+      intro d hd
+      obtain ⟨hne, hm⟩ := Finset.mem_erase.mp hd
+      exact Finset.mem_erase.mpr ⟨hne, hsub hm⟩
+    exact (Finset.card_le_card he).trans (by decide)
+  have hpos : 0 ≤ H / 700 + 64 := by positivity
+  change (∑ d ∈ s.prodPrimes.divisors, remTerm d) ≤ H / 100 + 448
+  rw [← Finset.sum_erase_add _ remTerm hone, hterm1, add_zero]
+  calc
+    _ ≤ ∑ d ∈ s.prodPrimes.divisors.erase 1, (H / 700 + 64) := by
+      apply Finset.sum_le_sum
+      intro d hmem
+      obtain ⟨hd1, hdmem⟩ := Finset.mem_erase.mp hmem
+      have hd := Nat.dvd_of_mem_divisors hdmem
+      have hw : |dstarRosserLowerWeight (16^4) d| ≤ 1 := by
+        rw [dstar_rosser16_eq_moebius (hd.trans (dstar_prodPrimes16_dvd n h30))]
+        exact_mod_cast (ArithmeticFunction.abs_moebius_le_one (n := d))
+      calc
+        remTerm d ≤ 1 * |s.rem d| :=
+          mul_le_mul_of_nonneg_right hw (abs_nonneg _)
+        _ ≤ _ := by
+          rw [one_mul]
+          exact dstar_rem16_abs_le n d hn hhi h30 hAP hd hd1
+    _ = ((s.prodPrimes.divisors.erase 1).card : ℝ) * (H / 700 + 64) := by
+      rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ (7 : ℝ) * (H / 700 + 64) := by
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) hpos
+    _ = H / 100 + 448 := by ring
+
+/-- The explicit lower bound at cutoff sixteen, conditional on the two published
+prime-counting estimates in dstarBMORInput16. -/
+lemma dstar_sifted16_card_ge (n : ℕ) (hn : 0 < n) (hhi : n < 2^65)
+    (h30 : 30 ∣ n) (hAP : dstarBMORInput16 (n - 2)) :
+    ((dstarSieveBase n).card : ℝ) * (11/16) - dstarError16 n ≤
+      ((dstarSifted n 16).card : ℝ) := by
+  exact dstar_sifted_card_ge_of_lower_weights n 16 h30 (dstarRosserLowerWeight (16^4))
+    (dstar_rosser16_pointwise n h30) (dstar_main16_ge n h30)
+    (dstar_err16_le n hn hhi h30 hAP)
+-- END Dstar explicit lower bound
+
 /-- The smallest upper cutoff compatible with `z < y` and `n ≤ z * y ^ 2`,
     for positive `n` and `z`. -/
 def minSieveUpperCutoff (n z : ℕ) : ℕ :=
