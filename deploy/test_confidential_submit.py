@@ -413,6 +413,61 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
             self.assertIsNone(note)
             self.assertEqual(out_path.read_bytes(), b"KPRF\x01ok")
 
+    def test_upload_ticket_stays_compact_for_long_unicode_statement(self):
+        long_stmt = ("∀ n : ℕ, ∃ x : ℝ, x ∈ Set.Icc (0 : ℝ) (↑n) ∧ " * 120) + "True"
+        long_gap = {
+            "id": "L-goldbach-long-stmt",
+            "statement": long_stmt,
+            "module": "Conjectures.Goldbach.LongStmt",
+            "file": "lean/Conjectures/Goldbach/LongStmt.lean",
+            "imports": ["Conjectures.Goldbach.DepOne", "Conjectures.Goldbach.DepTwo"],
+            "plain_statement": {"zh": "长命题测试", "en": "Long statement test"},
+        }
+        long_desk = desk_mod.Desk(
+            self.state_dir / "long.sqlite3",
+            [long_gap],
+            SECRET,
+            openings={"L-goldbach-long-stmt": 1000},
+            upload_url="https://upload.example/submissions/upload",
+        )
+        now = 2000
+        status, ch = long_desk.auth_challenge({"handle": "alice"}, "198.51.100.10", now)
+        self.assertEqual(status, 200)
+        with patch.object(github_identity, "verify_gist", return_value=(10001, "alice")):
+            status, verified = long_desk.auth_verify(
+                {"handle": "alice", "gist": "a" * 32, "challenge": ch["challenge"], "expires_at": ch["expires_at"]},
+                "198.51.100.10",
+                now + 5,
+            )
+        self.assertEqual(status, 200)
+        auth_pass = verified["contributor_pass"]
+        status, claimed = long_desk.claim(
+            {"handle": "alice", "gap": "L-goldbach-long-stmt"},
+            "198.51.100.10",
+            now + 10,
+            auth=auth_pass,
+        )
+        self.assertEqual(status, 201)
+        status, sub = long_desk.update_lease(
+            "submit",
+            {
+                "source_sha256": "1" * 64,
+                "kproof_sha256": None,
+                "agent": {"model": "gpt-6.2-sol", "harness": "codex", "harness_version": "1.0"},
+            },
+            f"Bearer {claimed['lease']['token']}",
+            now + 20,
+            auth=auth_pass,
+        )
+        self.assertEqual(status, 200)
+        token = sub["upload_ticket"]
+        self.assertLess(len(token), 1024)
+        decoded = desk_mod.verify_upload_ticket(SECRET, token, now + 25)
+        self.assertIsNotNone(decoded)
+        self.assertNotIn("statement", decoded)
+        self.assertNotIn("imports", decoded)
+        self.assertEqual(decoded["statement_sha256"], hashlib.sha256(long_stmt.encode("utf-8")).hexdigest())
+
 
 if __name__ == "__main__":
     unittest.main()

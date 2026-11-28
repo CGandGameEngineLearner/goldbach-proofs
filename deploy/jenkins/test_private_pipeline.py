@@ -63,6 +63,22 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
         verified = receive_webhook.verify_upload_ticket(SECRET, signed, now)
         self.assertEqual(verified["submission_id"], "a" * 40)
 
+        # Compact tickets (without statement/imports) and legacy >4 KiB tickets up to 16 KiB both verify.
+        compact = make_upload_ticket(
+            SECRET, {k: v for k, v in ticket_data.items() if k not in {"statement", "imports"}},
+        )
+        self.assertLess(len(compact), 1024)
+        self.assertEqual(receive_webhook.verify_upload_ticket(SECRET, compact, now)["submission_id"], "a" * 40)
+
+        long_legacy = make_upload_ticket(SECRET, {**ticket_data, "statement": "∀ n : ℕ, " * 500})
+        self.assertGreater(len(long_legacy), 4096)
+        self.assertLessEqual(len(long_legacy), 16384)
+        self.assertEqual(receive_webhook.verify_upload_ticket(SECRET, long_legacy, now)["submission_id"], "a" * 40)
+
+        oversized = make_upload_ticket(SECRET, {**ticket_data, "statement": "x" * 16000})
+        self.assertGreater(len(oversized), 16384)
+        self.assertIsNone(receive_webhook.verify_upload_ticket(SECRET, oversized, now))
+
         compressed = receive_webhook.pack_submission_bundle(lean_bytes, kproof_bytes)
         with tempfile.TemporaryDirectory() as folder:
             dest = Path(folder)

@@ -1009,7 +1009,7 @@ def sign_upload_ticket(secret, payload):
 
 
 def verify_upload_ticket(secret, token, now):
-    if not isinstance(token, str) or "." not in token or len(token) > 4096:
+    if not isinstance(token, str) or "." not in token or len(token) > 16384:
         return None
     encoded, supplied_sig = token.rsplit(".", 1)
     if not re.fullmatch(r"[A-Za-z0-9_-]+", encoded) or not re.fullmatch(r"[a-f0-9]{64}", supplied_sig):
@@ -1867,6 +1867,9 @@ class Desk:
         gap_desc = gaps[lease["gap"]]
         if lease["target_module"]:
             gap_desc = reductions.target(gap_desc, lease["target_module"])
+        # Keep the signed header compact (< 1 KiB): downstream prepare_bundle verifies
+        # statement_sha256 against the trusted catalogue/Desk and never reads statement
+        # or imports from the ticket header (Issue #5258).
         return sign_upload_ticket(self.secret, {
             "v": 1,
             "problem": self.slug,
@@ -1874,9 +1877,7 @@ class Desk:
             "kind": lease["kind"],
             "module": lease["target_module"] or gap_desc.get("module"),
             "file": gap_desc.get("file"),
-            "statement": gap_desc["statement"],
             "statement_sha256": lease["statement_sha256"],
-            "imports": gap_desc.get("imports", []),
             "handle": lease["handle"],
             "github_uid": github_uid,
             "submission_id": submission_id,

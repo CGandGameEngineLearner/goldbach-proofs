@@ -44,7 +44,7 @@ class BundleError(ValueError):
 
 
 def verify_upload_ticket(secret, token, now):
-    if not secret or not isinstance(token, str) or "." not in token or len(token) > 4096:
+    if not secret or not isinstance(token, str) or "." not in token or len(token) > 16384:
         return None
     encoded, supplied_sig = token.rsplit(".", 1)
     if not re.fullmatch(r"[A-Za-z0-9_-]+", encoded) or not re.fullmatch(r"[a-f0-9]{64}", supplied_sig):
