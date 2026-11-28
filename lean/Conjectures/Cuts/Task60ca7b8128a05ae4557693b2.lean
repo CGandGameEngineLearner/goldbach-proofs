@@ -1,6 +1,11 @@
 import Mathlib
 import Conjectures.Goldbach.ReflectedMajorSharpFloor
 
+/-! For each modulus, the mean absolute Ramanujan coefficient is bounded by a
+summable function of the modulus. This controls the truncated major-arc model
+in mean, and the Euler product identifies its limit. Bessel's inequality gives
+the mean estimate on the complementary arcs. -/
+
 open Finset Filter MeasureTheory
 open scoped Topology
 
@@ -30,12 +35,13 @@ private theorem weighted_coefficient (q n : ℕ) :
           Nat.totient_prime hp, Nat.cast_sub hp.one_le, Nat.cast_one]
         have hpr : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
         by_cases h : p ∣ n
-        · rw [localCoefficient, if_pos h, abs_of_nonneg (by positivity), Nat.gcd_eq_left h]
+        · rw [localCoefficient, ite_eq_left h, abs_of_nonneg (by positivity), Nat.gcd_eq_left h]
           field_simp
           linarith
-        · rw [localCoefficient, if_neg h, abs_neg, abs_of_nonneg (by positivity),
+        · rw [localCoefficient, ite_eq_right h, abs_neg, abs_of_nonneg (by positivity),
             (hp.coprime_iff_not_dvd.mpr h).gcd_eq_one, Nat.cast_one]
           field_simp
+          rfl
       | succ k => simp [coefficient_higher_power hp]
   | coprime a b ha hb hab hA hB =>
     rw [coefficient_mul (by omega : 0 < a) (by omega : 0 < b) hab, norm_mul,
@@ -96,8 +102,14 @@ private theorem divisor_card (q : ℕ) :
     intro d hd
     obtain ⟨hdiv, hq⟩ := Nat.mem_divisors.mp hd
     obtain ⟨e, he⟩ := hdiv
-    have hdp : 0 < d := by by_contra! h; have hz : d = 0 := by omega; simp [hz] at he; exact hq he
-    have hep : 0 < e := by by_contra! h; have hz : e = 0 := by omega; simp [hz] at he; exact hq he
+    have hdp : 0 < d := by
+      by_contra! h
+      have hz : d = 0 := by omega
+      exact hq (by simpa [hz] using he)
+    have hep : 0 < e := by
+      by_contra! h
+      have hz : e = 0 := by omega
+      exact hq (by simpa [hz] using he)
     rcases Nat.le_sqrt_of_eq_mul he with hl | hr
     · exact mem_union_left _ (mem_Icc.mpr ⟨hdp, hl⟩)
     · exact mem_union_right _ (mem_image.mpr ⟨e, mem_Icc.mpr ⟨hep, hr⟩,
@@ -108,7 +120,7 @@ private theorem divisor_card (q : ℕ) :
     _ ≤ s.card + (s.image (fun d => q / d)).card := card_union_le _ _
     _ ≤ 2 * q.sqrt := by have h := card_image_le (s := s) (f := fun d => q / d); omega
 
-private theorem multiples_sum (X d : ℕ) (hd : 0 < d) :
+private theorem multiples_sum (X d : ℕ) (_hd : 0 < d) :
     (∑ n ∈ Icc 1 X, if d ∣ n then d else 0) ≤ X := by
   classical
   rw [← sum_filter]
@@ -121,7 +133,8 @@ private theorem multiples_sum (X d : ℕ) (hd : 0 < d) :
       dsimp at hab
       rw [hab, hb'] at ha'
       exact ha'.symm
-    rw [← card_image_of_injOn hinj, ← Nat.card_Icc (a := 1) (b := X / d)]
+    rw [← card_image_of_injOn hinj,
+      ← show (Icc 1 (X/d)).card = X/d by simp [Nat.card_Icc]]
     apply card_le_card
     intro r hr
     obtain ⟨n, hn, rfl⟩ := mem_image.mp hr
@@ -129,7 +142,9 @@ private theorem multiples_sum (X d : ℕ) (hd : 0 < d) :
     obtain ⟨hn, hnX⟩ := mem_Icc.mp hN
     have hh := Nat.div_mul_cancel hdN
     have hn' : 1 ≤ n / d := by
-      by_contra! h; have hz : n / d = 0 := by omega; rw [hz, zero_mul] at hh; omega
+      apply Nat.one_le_iff_ne_zero.mpr
+      intro hz
+      exact (Nat.ne_of_gt hn) (by simpa [hz] using hh.symm)
     exact mem_Icc.mpr ⟨hn', Nat.div_le_div_right hnX⟩
   simp only [sum_const, smul_eq_mul]
   exact (Nat.mul_le_mul_right d hcard).trans (Nat.div_mul_le_self X d)
@@ -142,7 +157,7 @@ private theorem gcd_sum (X q : ℕ) (hq : 0 < q) :
       apply sum_le_sum
       intro n _
       have hd : q.gcd n ∈ q.divisors := Nat.mem_divisors.mpr ⟨Nat.gcd_dvd_left _ _, hq.ne'⟩
-      simpa only [if_pos (Nat.gcd_dvd_right q n)] using
+      simpa only [ite_eq_left (Nat.gcd_dvd_right q n)] using
         (single_le_sum (fun d (_ : d ∈ q.divisors) => Nat.zero_le (if d ∣ n then d else 0)) hd)
     _ = ∑ d ∈ q.divisors, ∑ n ∈ Icc 1 X, if d ∣ n then d else 0 := sum_comm
     _ ≤ ∑ _d ∈ q.divisors, X :=
@@ -222,8 +237,8 @@ private theorem euler_product {n : ℕ} (hn : 0 < n) :
   convert h using 1
   ext p
   by_cases hp : p.Prime
-  · rw [localFactor, if_pos hp, Set.mulIndicator_of_mem hp, local_series n hp]
-  · rw [localFactor, if_neg hp, Set.mulIndicator_of_notMem hp]
+  · rw [localFactor, ite_eq_left hp, Set.mulIndicator_of_mem hp, local_series n hp]
+  · rw [localFactor, ite_eq_right hp, Set.mulIndicator_of_notMem hp]
 
 private def corrections (n : ℕ) : Finset ℕ := n.primeFactors.filter (2 < ·)
 private def correctionFactor (p : ℕ) : ℝ := ((p : ℝ) - 1) / ((p : ℝ) - 2)
@@ -236,21 +251,24 @@ private theorem localFactor_formula {n : ℕ} (hn : 0 < n) (he : Even n) (p : �
       (if p = 2 then 2 else 1) * SharpBaseLimit.factor p *
         (if p ∈ corrections n then correctionFactor p else 1) := by
   by_cases hp : p.Prime
-  · rw [localFactor, if_pos hp, realCoefficient, coefficient_prime hp, Complex.ofReal_re]
+  · rw [localFactor, ite_eq_left hp, realCoefficient, coefficient_prime hp, Complex.ofReal_re]
     by_cases hp2 : p = 2
     · subst p
       have hd := even_iff_two_dvd.mp he
       norm_num [localCoefficient, SharpBaseLimit.factor, corrections, hd]
-    have hpgt : 2 < p := lt_of_le_of_ne hp.two_le hp2.symm
+    have hpgt : 2 < p := lt_of_le_of_ne hp.two_le (Ne.symm hp2)
     have hpR : (2 : ℝ) < p := by exact_mod_cast hpgt
     have hs : p ∈ corrections n ↔ p ∣ n := by
       simp [corrections, hpgt, Nat.mem_primeFactors, hp, hn.ne']
-    rw [if_neg hp2, one_mul, SharpBaseLimit.factor, if_pos ⟨hp, hpgt⟩, localCoefficient]
+    rw [ite_eq_right hp2, one_mul, SharpBaseLimit.factor, ite_eq_left ⟨hp, hpgt⟩, localCoefficient]
     by_cases hd : p ∣ n
-    · rw [if_pos hd, if_pos (hs.mpr hd), correctionFactor]
-      field_simp
+    · rw [ite_eq_left hd, ite_eq_left (hs.mpr hd), correctionFactor]
+      have h₁ : (p : ℝ) - 1 ≠ 0 := by linarith
+      have h₂ : (p : ℝ) - 2 ≠ 0 := by linarith
+      field_simp [h₁, h₂]
       ring
-    · rw [if_neg hd, if_neg (fun hx => hd (hs.mp hx)), mul_one, sub_eq_add_neg]
+    · rw [ite_eq_right hd, ite_eq_right (fun hx => hd (hs.mp hx)), mul_one]
+      ring
   · have hp2 : p ≠ 2 := fun h => hp (h ▸ Nat.prime_two)
     have hs : p ∉ corrections n := fun h => hp (Nat.prime_of_mem_primeFactors (mem_filter.mp h).1)
     simp [localFactor, hp, hp2, SharpBaseLimit.factor, hs]
@@ -267,10 +285,13 @@ private theorem factor_product : Multipliable SharpBaseLimit.factor := by
     funext p
     rw [localFactor_formula hn he p]
     have hnone : p ∉ corrections 2 := by
-      rw [show corrections 2 = ∅ by decide]
-      simp
-    rw [if_neg hnone, mul_one]
-    by_cases hp : p = 2 <;> simp [hp] <;> ring
+      intro hp
+      obtain ⟨hm, hlt⟩ := mem_filter.mp hp
+      have hd := Nat.dvd_of_mem_primeFactors hm
+      have hp' := Nat.le_of_dvd (by decide : 0 < 2) hd
+      omega
+    rw [ite_eq_right hnone, mul_one]
+    by_cases hp : p = 2 <;> simp [hp]
   rw [hf] at h
   exact h.multipliable
 
@@ -280,9 +301,9 @@ private theorem realSeries_eq {n : ℕ} (hn : 0 < n) (he : Even n) :
     simpa only [eq_comm] using (hasProd_ite_eq (2 : ℕ) (2 : ℝ))
   have correction : HasProd (fun p => if p ∈ corrections n then correctionFactor p else 1)
       (∏ p ∈ corrections n, correctionFactor p) := by
-    have h := hasProd_prod_of_ne_finset_one (s := corrections n)
-      (f := fun p => if p ∈ corrections n then correctionFactor p else 1)
-      (fun p hp => if_neg hp)
+    have h := hasProd_prod_of_ne_finset_one (L := SummationFilter.unconditional ℕ)
+      (s := corrections n) (f := fun p : ℕ => if p ∈ corrections n then correctionFactor p else 1)
+      (fun p hp => ite_eq_right hp)
     simpa using h
   have prod := (two.mul factor_product.hasProd).mul correction
   change HasProd (fun p : ℕ => (if p = 2 then 2 else 1) * SharpBaseLimit.factor p *
@@ -324,7 +345,7 @@ private theorem singularSeries_lower {n : ℕ} (hn : 0 < n) (he : Even n) :
   rw [singularSeries_complex hn he] at h
   change Tendsto (fun M => (∑ q ∈ Icc 1 M, coefficient q n).re) atTop
     (𝓝 (singularSeries n)) at h
-  apply le_of_tendsto h
+  apply ge_of_tendsto h
   filter_upwards [eventually_ge_atTop (1 : ℕ)] with M hM
   let W (q : ℕ) : ℝ := if q ≤ M then 1 else 0
   have hnon (q : ℕ) : 0 ≤ W q := by dsimp [W]; split <;> norm_num
@@ -391,7 +412,7 @@ private theorem small_weighted_envelope {ε : ℝ} (hε : 0 < ε) :
       intro q hq
       have hqR := (mem_filter.mp hq).2
       apply mul_le_mul_of_nonneg_right _ (envelope_nonneg q)
-      rw [scale, if_pos (hqR.trans hRQ)]
+      rw [scale, ite_eq_left (hqR.trans hRQ)]
       gcongr
     _ = (2 * (R : ℝ)/Q) * (∑ q ∈ U, envelope q) := (mul_sum ..).symm
     _ ≤ (2 * (R : ℝ)/Q) * C := mul_le_mul_of_nonneg_left hU (by positivity)
@@ -457,20 +478,22 @@ private theorem kernelPiece_error {X Q n q : ℕ} (hX : 0 < X) (hQ : 0 < Q)
     have hX' : 2*Q ≤ X := by omega
     have hr : (2 : ℝ)*Q ≤ X := by exact_mod_cast hX'
     have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
-    nlinarith only [hr, mul_le_mul_of_nonneg_right hqR (Nat.cast_nonneg (R := ℝ) X)]
+    nlinarith only [hr, mul_le_mul_of_nonneg_right hqR (Nat.cast_nonneg (α := ℝ) X)]
   have H := GoldbachBa08Kernel.centered_truncation (twisted X n)
     (by unfold twisted GoldbachEstermannKernel.kernel GoldbachEstermannKernel.phase; fun_prop)
     hb hh (by
       intro t hlow hupp
-      rw [twisted, norm_mul, norm_pow, Complex.norm_exp_ofReal_mul_I, mul_one]
+      rw [twisted, norm_mul, norm_pow,
+        show ‖GoldbachEstermannKernel.phase (-(n:ℝ)*t)‖ = 1 from
+          Complex.norm_exp_ofReal_mul_I _, mul_one]
       exact (pow_le_pow_left₀ (norm_nonneg _) (kernel_reciprocal X (hb.trans_le hlow) hupp) 2).trans_eq
         (by rw [div_pow, one_pow]))
   rw [GoldbachEstermannKernel.full_coefficient X n hn] at H
   unfold scale
-  rw [if_pos hqQ]
+  rw [ite_eq_left hqQ]
   calc
     _ ≤ 2 / b := H
-    _ = _ := by dsimp [b, width]; field_simp <;> ring
+    _ = _ := by dsimp [b, width]; field_simp
 
 private def largeEven (X : ℕ) : Finset ℕ := (Icc 1 X).filter Even
 
@@ -603,10 +626,10 @@ private theorem full_integral {X n : ℕ} (hn : n ≤ X) :
     rw [intervalIntegral.integral_finsetSum (fun j _ => (hcont k j).intervalIntegrable _ _)]
     simp only [F, intervalIntegral.integral_const_mul, mode_integral]
     by_cases hk : k ≤ n
-    · rw [if_pos hk, sum_eq_single_of_mem (n-k) (show n-k ∈ I by apply mem_range.mpr; omega)]
+    · rw [ite_eq_left hk, sum_eq_single_of_mem (n-k) (show n-k ∈ I by apply mem_range.mpr; omega)]
       · simp [show (k : ℤ) + ↑(n-k) - ↑n = 0 by omega]
       · intro j _ hj; simp [show (k : ℤ) + ↑j - ↑n ≠ 0 by omega]
-    · rw [if_neg hk]
+    · rw [ite_eq_right hk]
       apply sum_eq_zero
       intro j _
       simp [show (k : ℤ) + ↑j - ↑n ≠ 0 by omega]
@@ -672,7 +695,7 @@ private theorem minor_sq {X : ℕ} (hX : 2 ≤ X) (hL : 0 < Real.log (X : ℝ))
       · exact pow_le_pow_left₀ (Real.log_natCast_nonneg _) (Real.log_le_log
           (by exact_mod_cast hp.pos)
           (by exact_mod_cast Nat.lt_succ_iff.mp (mem_range.mp hk))) 2
-      · simp
+      · simpa using sq_nonneg L
     _ = ((X : ℝ)+1)*L^2 := by simp
     _ ≤ _ := by
       apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
@@ -687,11 +710,13 @@ private theorem minor_sq {X : ℕ} (hX : 2 ≤ X) (hL : 0 < Real.log (X : ℝ))
       have hL' : L ≠ 0 := hL.ne'
       dsimp only [U]
       change ((X:ℝ)/L^2)^2*(2*(X:ℝ)*L^2) = (2*(X:ℝ))*((X:ℝ)/L)^2
-      field_simp <;> ring
+      field_simp
 
+set_option maxHeartbeats 450000 in
 private theorem minor_sum {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ X : ℕ in atTop, (∑ n ∈ largeEven X, ‖minor X (cutoff X) n‖) ≤ ε * (X : ℝ)^2 := by
   obtain ⟨N, hN⟩ := GoldbachEstermann.uniformMinorSum 2 (by norm_num)
+  simp only [Nat.ceil_ofNat] at hN
   have hlogs := (Real.tendsto_log_atTop.comp
     (tendsto_natCast_atTop_atTop (R := ℝ))).eventually_ge_atTop (4/ε)
   filter_upwards [eventually_ge_atTop N, eventually_ge_atTop (2:ℕ), hlogs] with X hXN hX hlog
@@ -700,13 +725,14 @@ private theorem minor_sum {ε : ℝ} (hε : 0 < ε) :
   have hpoint : ∀ t ∈ Set.Icc (0:ℝ) 1, t ∉ GoldbachBa08Approx.arcs X (cutoff X) (cutoff X) →
       ‖primeSum X t‖ ≤ (X : ℝ)/(Real.log (X : ℝ))^2 := by
     intro t ht hA
-    have hb := (hN X hXN t ht hA).2
-    rw [Real.rpow_neg hL.le, Real.rpow_two, ← div_eq_mul_inv] at hb
-    exact hb
+    have hb : ‖primeSum X t‖ ≤ (X : ℝ) * (Real.log (X : ℝ))^(-(2 : ℝ)) :=
+      (hN X hXN t ht hA).2
+    simpa only [Real.rpow_neg hL.le, Real.rpow_two, div_eq_mul_inv] using hb
   have hs := minor_sq hX hL hpoint
   let D := ε * (X : ℝ) / 2
   have hD : 0 < D := by dsimp [D]; positivity
   have hdiv : (X : ℝ)/Real.log (X : ℝ) ≤ D/2 := by
+    change 4/ε ≤ Real.log (X : ℝ) at hlog
     have hh := (div_le_iff₀ hε).mp hlog
     apply (div_le_iff₀ hL).mpr
     dsimp [D]
@@ -735,11 +761,21 @@ private theorem minor_sum {ε : ℝ} (hε : 0 < ε) :
           (by positivity))
     _ ≤ _ := by
       calc
-        _ = 3*(X:ℝ)*D/2 := by field_simp <;> ring
+        _ = 3*(X:ℝ)*D/2 := by field_simp; ring
         _ ≤ _ := by dsimp [D]; nlinarith only [mul_nonneg hε.le (sq_nonneg (X:ℝ))]
 
 private def deviation (n : ℕ) : ℝ := |reps n - ((n : ℝ)+1) * singularSeries n|
 
+private theorem triangle_model (J m M v : ℂ) (b : ℝ) (h : ‖J-M‖ ≤ b) :
+    ‖J + m - v‖ ≤ (‖m‖ + b) + ‖M-v‖ := by
+  have heq : J + m - v = (m + (J-M)) + (M-v) := by abel
+  calc
+    _ = ‖(m + (J-M)) + (M-v)‖ := congrArg norm heq
+    _ ≤ ‖m + (J-M)‖ + ‖M-v‖ := norm_add_le (m + (J-M)) (M-v)
+    _ ≤ (‖m‖ + ‖J-M‖) + ‖M-v‖ := add_le_add_left (norm_add_le m (J-M)) ‖M-v‖
+    _ ≤ _ := by exact add_le_add_left (add_le_add_right h ‖m‖) ‖M-v‖
+
+set_option maxHeartbeats 600000 in
 private theorem mean_deviation {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ X : ℕ in atTop, (∑ n ∈ largeEven X, deviation n) ≤ ε * (X : ℝ)^2 := by
   let δ := ε/3
@@ -753,12 +789,12 @@ private theorem mean_deviation {ε : ℝ} (hε : 0 < ε) :
   let A := GoldbachBa08Approx.arcs X Q Q
   have hA : MeasurableSet A := GoldbachEstermann.measurable_block_arcs _ _
   have hQpos : 0 < Q := hK.trans_le hQ
-  have hX' : (0 : ℝ) < X := by exact_mod_cast hX
   have hmodels := model_error_sum hX hQpos hgeom (htail Q hQ)
   have harc (n : ℕ) : ‖GoldbachBa08Approx.coefficient X n Q Q -
       GoldbachBa08Approx.scaledModel X n Q Q‖ ≤ δ * (X : ℝ) := by
-    refine (GoldbachBa08Approx.approx hQpos le_rfl hgeom).trans ?_
-    simpa only [pow_zero, one_mul] using (hmajor n).le
+    have hd : 2 * Q * Q < X := by simpa [Q, pow_two, Nat.mul_assoc] using hgeom
+    refine (GoldbachBa08Approx.approx hQpos le_rfl hd).trans ?_
+    simpa only [Q, cutoff, pow_zero, one_mul] using (hmajor n).le
   have hcard : (largeEven X).card ≤ X := by
     simpa [largeEven, Nat.card_Icc] using card_le_card (filter_subset Even (Icc 1 X))
   have err (n : ℕ) (hn : n ∈ largeEven X) :
@@ -778,10 +814,9 @@ private theorem mean_deviation {ε : ℝ} (hε : 0 < ε) :
     let M := GoldbachBa08Approx.scaledModel X n Q Q
     let J := GoldbachBa08Approx.coefficient X n Q Q
     let v := ((n : ℂ)+1)*(singularSeries n : ℂ)
-    have heq : J + minor X Q n - v = (minor X Q n + (J-M)) + (M-v) := by abel
-    rw [heq]
-    exact (norm_add_le _ _).trans (add_le_add_right
-      ((norm_add_le _ _).trans (add_le_add_left (harc n) _)) _)
+    let m := minor X Q n
+    change ‖J + m - v‖ ≤ (‖m‖ + δ * (X : ℝ)) + ‖M-v‖
+    exact triangle_model J m M v (δ * (X : ℝ)) (harc n)
   calc
     _ ≤ ∑ n ∈ largeEven X, ((‖minor X Q n‖ + δ * (X : ℝ)) +
         ‖GoldbachBa08Approx.scaledModel X n Q Q - ((n : ℂ)+1)*(singularSeries n : ℂ)‖) :=
@@ -795,6 +830,7 @@ private theorem mean_deviation {ε : ℝ} (hε : 0 < ε) :
         (mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity))) hmodels
     _ = _ := by unfold δ; ring
 
+set_option maxHeartbeats 1200000 in
 private theorem exceptional_count (ε : ℝ) (hε : 0 < ε) :
     ∃ T : ℕ, ∀ X ≥ T, ∀ B ⊆ Icc 4 X,
       (∀ n ∈ B, Even n ∧ ε * singularSeries n * (n : ℝ) <
@@ -808,8 +844,8 @@ private theorem exceptional_count (ε : ℝ) (hε : 0 < ε) :
   intro B hB hw
   classical
   have hXp : (0 : ℝ) < X := by exact_mod_cast hX
-  let A := B.filter (fun n => (n : ℝ) < ε * (X : ℝ)/2)
-  let C := B.filter (fun n => ¬ (n : ℝ) < ε * (X : ℝ)/2)
+  let A : Finset ℕ := B.filter (fun n : ℕ => (n : ℝ) < ε * (X : ℝ)/2)
+  let C : Finset ℕ := B.filter (fun n : ℕ => ¬ (n : ℝ) < ε * (X : ℝ)/2)
   have hA : (A.card : ℝ) ≤ ε * (X : ℝ)/2 := by
     let R := ⌊ε * (X : ℝ)/2⌋₊
     have hs : A ⊆ Icc 1 R := by
@@ -829,7 +865,6 @@ private theorem exceptional_count (ε : ℝ) (hε : 0 < ε) :
     have hnB := (mem_filter.mp hn).1
     have hnX := le_of_not_gt (mem_filter.mp hn).2
     have hn₁ : 0 < n := (by decide : 0 < 4).trans_le (mem_Icc.mp (hB hnB)).1
-    have hnR : (0 : ℝ) ≤ n := Nat.cast_nonneg _
     have hsing := singularSeries_lower hn₁ (hw n hnB).1
     have hs0 : 0 ≤ singularSeries n := by linarith
     have hN : 1 ≤ ε*(n : ℝ)/2 := by
