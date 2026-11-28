@@ -1755,7 +1755,7 @@ class Desk:
                     _RECOVER_FAILURES.append((now, ip_key))
             return error(exc.status, exc.code)
 
-        github_uid = identity["id"]
+        github_uid, _ = identity
         self.record_identity(github_uid, handle, now)
         ban = self.ban_status(github_uid, handle, now)
         if ban is not None:
