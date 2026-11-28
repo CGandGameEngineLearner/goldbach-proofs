@@ -264,7 +264,7 @@ private theorem divisorPower (K : ℕ) (hK : 0<K) :
       have h3 : (1:ℝ)≤2^e := one_le_pow₀ (by norm_num)
       exact hle.trans ((le_mul_of_one_le_left (by positivity) h2).trans (le_mul_of_one_le_right (by positivity) h3))
     · have hs := hE (e+1) (by omega)
-      simp only [Function.comp_apply,Real.norm_eq_abs,Nat.cast_add,Nat.cast_one,abs_of_nonneg (pow_nonneg (by positivity : 0≤(e:ℝ)+1) K),abs_of_nonneg (pow_nonneg (by norm_num : (0:ℝ)≤2) (e+1)),one_mul,pow_succ] at hs
+      simp only [Real.norm_eq_abs,Nat.cast_add,Nat.cast_one,abs_of_nonneg (pow_nonneg (by positivity : 0≤(e:ℝ)+1) K),one_mul,pow_succ] at hs
       rw [abs_of_nonneg (by positivity)] at hs
       have hK1 : (2:ℝ)≤2^K := by simpa using (pow_le_pow_right₀ (by norm_num : (1:ℝ)≤2) hK)
       have hE1 : (1:ℝ)≤((E:ℝ)+1)^K := one_le_pow₀ (by linarith [Nat.cast_nonneg (α:=ℝ) E])
@@ -313,7 +313,7 @@ theorem divisor_bound {δ : ℝ} (hδ : 0 < δ) :
     linarith
   have hK_le : (1 : ℝ) / (K : ℝ) ≤ δ := by
     have hKR : (0 : ℝ) < K := by exact_mod_cast hKpos
-    have h1 : 1 < δ * (K : ℝ) := (div_lt_iff₀ hδ).mp hK
+    have h1 : 1 < (K : ℝ) * δ := (div_lt_iff₀ hδ).mp hK
     exact (div_le_iff₀ hKR).mpr (by linarith)
   obtain ⟨C, hC1, hpow⟩ := divisorPower K hKpos
   let p : ℝ := 1 / (K : ℝ)
@@ -560,12 +560,7 @@ private theorem two_complement_pair (i₁ i₂ : Fin 4) (hi : i₁ ≠ i₂) :
       (∀ k : Fin 4, k = i₁ ∨ k = i₂ ∨ k = i₃ ∨ k = i₄) := by
   fin_cases i₁ <;> fin_cases i₂ <;> first
     | exact absurd rfl hi
-    | exact ⟨0, 1, by decide, fun k => by fin_cases k <;> decide⟩
-    | exact ⟨0, 2, by decide, fun k => by fin_cases k <;> decide⟩
-    | exact ⟨0, 3, by decide, fun k => by fin_cases k <;> decide⟩
-    | exact ⟨1, 2, by decide, fun k => by fin_cases k <;> decide⟩
-    | exact ⟨1, 3, by decide, fun k => by fin_cases k <;> decide⟩
-    | exact ⟨2, 3, by decide, fun k => by fin_cases k <;> decide⟩
+    | decide
 
 private theorem four_disj_of_cover (a₁ a₂ a₃ a₄ : Fin 4)
     (hcov : ∀ k : Fin 4, k = a₁ ∨ k = a₂ ∨ k = a₃ ∨ k = a₄) :
@@ -578,22 +573,26 @@ private theorem four_disj_of_cover (a₁ a₂ a₃ a₄ : Fin 4)
     (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro h; subst h
-    have he : ({a₁, a₂, a₁, a₄} : Finset (Fin 4)) = {a₁, a₂, a₄} := by ext k; simp; tauto
+    have he : ({a₁, a₂, a₁, a₄} : Finset (Fin 4)) = {a₁, a₂, a₄} := by
+      ext k; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
     have h4 : ({a₁, a₂, a₄} : Finset (Fin 4)).card = 4 := he ▸ hcard
     have h3 := hle3 a₁ a₂ a₄
     omega
   · intro h; subst h
-    have he : ({a₁, a₂, a₃, a₁} : Finset (Fin 4)) = {a₁, a₂, a₃} := by ext k; simp; tauto
+    have he : ({a₁, a₂, a₃, a₁} : Finset (Fin 4)) = {a₁, a₂, a₃} := by
+      ext k; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
     have h4 : ({a₁, a₂, a₃} : Finset (Fin 4)).card = 4 := he ▸ hcard
     have h3 := hle3 a₁ a₂ a₃
     omega
   · intro h; subst h
-    have he : ({a₁, a₂, a₂, a₄} : Finset (Fin 4)) = {a₁, a₂, a₄} := by ext k; simp; tauto
+    have he : ({a₁, a₂, a₂, a₄} : Finset (Fin 4)) = {a₁, a₂, a₄} := by
+      ext k; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
     have h4 : ({a₁, a₂, a₄} : Finset (Fin 4)).card = 4 := he ▸ hcard
     have h3 := hle3 a₁ a₂ a₄
     omega
   · intro h; subst h
-    have he : ({a₁, a₂, a₃, a₂} : Finset (Fin 4)) = {a₁, a₂, a₃} := by ext k; simp; tauto
+    have he : ({a₁, a₂, a₃, a₂} : Finset (Fin 4)) = {a₁, a₂, a₃} := by
+      ext k; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
     have h4 : ({a₁, a₂, a₃} : Finset (Fin 4)).card = 4 := he ▸ hcard
     have h3 := hle3 a₁ a₂ a₃
     omega
@@ -630,7 +629,7 @@ theorem prove_local_poly2 : (∀ (x1 : Polynomial ℤ),   (4 : ℕ) ≤ x1.natDe
           obtain ⟨hc, hd⟩ := Finset.mem_product.mp hp2
           refine (hQ (toColl p)).mpr ?_
           simp only [Fin.sum_univ_two, toColl, Matrix.cons_val_zero, Matrix.cons_val_one,
-            mkSub, dif_pos ha, dif_pos hb, dif_pos hc, dif_pos hd]
+            mkSub, ha, hb, hc, hd, dite_true]
           exact heq
         · intro p₁ hp₁ p₂ hp₂ heq
           obtain ⟨hp1₁, hp2₁⟩ := Finset.mem_product.mp (Finset.mem_filter.mp hp₁).1
@@ -644,8 +643,7 @@ theorem prove_local_poly2 : (∀ (x1 : Polynomial ℤ),   (4 : ℕ) ≤ x1.natDe
           have e21 := congrArg (fun q : (Fin 2 → ↥A) × (Fin 2 → ↥A) => (q.2 0 : ℕ)) heq
           have e22 := congrArg (fun q : (Fin 2 → ↥A) × (Fin 2 → ↥A) => (q.2 1 : ℕ)) heq
           simp only [toColl, Matrix.cons_val_zero, Matrix.cons_val_one, mkSub,
-            dif_pos ha₁, dif_pos ha₂, dif_pos hb₁, dif_pos hb₂,
-            dif_pos hc₁, dif_pos hc₂, dif_pos hd₁, dif_pos hd₂] at e11 e12 e21 e22
+            ha₁, ha₂, hb₁, hb₂, hc₁, hc₂, hd₁, hd₂, dite_true] at e11 e12 e21 e22
           exact Prod.ext (Prod.ext e11 e12) (Prod.ext e21 e22)
       refine le_trans (Nat.cast_le.mpr (hcard_le _ ?_)) hb2
       intro q
@@ -742,7 +740,8 @@ theorem prove_local_poly2 : (∀ (x1 : Polynomial ℤ),   (4 : ℕ) ≤ x1.natDe
           · exact congrArg (fun p => p.2.2.1) heq
           · exact congrArg (fun p => p.2.2.2) heq
     have hPos_card : Pos.card ≤ 256 := by
-      have h1 := Finset.card_le_card (Finset.filter_subset _
+      have h1 := Finset.card_le_card (Finset.filter_subset
+        (fun c : (Fin 4 × Fin 4) × (Fin 4 × Fin 4) => c.1.1 ≠ c.1.2 ∧ c.2.1 ≠ c.2.2)
         (Finset.univ : Finset ((Fin 4 × Fin 4) × (Fin 4 × Fin 4))))
       simp only [Finset.card_univ, Fintype.card_prod, Fintype.card_fin] at h1
       norm_num at h1
@@ -751,7 +750,7 @@ theorem prove_local_poly2 : (∀ (x1 : Polynomial ℤ),   (4 : ℕ) ≤ x1.natDe
       G.card ≤ (Pos.biUnion slice).card := Finset.card_le_card hcover
       _ ≤ ∑ c ∈ Pos, (slice c).card := Finset.card_biUnion_le
       _ ≤ ∑ _c ∈ Pos, Pairℕ.card * Pairℕ.card := Finset.sum_le_sum hslice_le
-      _ = Pos.card * (Pairℕ.card * Pairℕ.card) := by simp [nsmul_eq_mul]
+      _ = Pos.card * (Pairℕ.card * Pairℕ.card) := by simp
       _ ≤ 256 * (Pairℕ.card * Pairℕ.card) := Nat.mul_le_mul_right _ hPos_card
   refine le_trans (Nat.cast_le.mpr (hbound_G _ ?_)) ?_
   · intro z hz
