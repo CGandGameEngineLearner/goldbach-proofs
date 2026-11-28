@@ -119,8 +119,8 @@ lemma smoothing_scalar {y B : ℝ} (hy : 100000 ≤ y) (hB : 50 ≤ B) (hB' : B 
     rw [Real.log_div (show y ≠ 0 by linarith) (show 3*π ≠ 0 by positivity)] at hh
     linarith [scaled_log_lower]
   have hzMain := pow_le_pow_left₀ hlogB hlogBY 2
-  have hz : Z ≤ (log y-2.21)^2/(2*π)+9/20 :=
-    add_le_add (div_le_div_of_nonneg_right hzMain (show (0:ℝ) ≤ 2*π by positivity)) le_rfl
+  have hz : Z ≤ (log y-2.21)^2/(2*π)+9/20 := by
+    exact add_le_add (div_le_div_of_nonneg_right hzMain (show (0:ℝ) ≤ 2*π by positivity)) le_rfl
   have hcoef : 3.001 + ((log y-2.21)^2/(2*π)+9/20) + 0.06 + 1.9 ≤
       ((2*log y)^2-2*(2*log y))/(8*π) := by
     field_simp
