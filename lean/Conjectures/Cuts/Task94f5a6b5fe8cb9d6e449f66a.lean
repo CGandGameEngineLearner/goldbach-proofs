@@ -19,8 +19,9 @@ private theorem cross_card {α : Type*} [DecidableEq α] (s : Finset α)
     apply filter_eq_self.mpr
     intro z hz
     exact hkeys (mem_image_of_mem _ (mem_product.mp (mem_filter.mp hz).1).1)
-  rw [← sum_card_fiberwise_eq_card_filter (cross s f g) keys (fun z => f z.1)] at hall
-  rw [← hall]
+  have hs := sum_card_fiberwise_eq_card_filter (cross s f g) keys (fun z => f z.1)
+  rw [hall] at hs
+  rw [← hs]
   apply sum_congr rfl
   intro k _
   have he : (cross s f g).filter (fun z => f z.1 = k) =
@@ -74,7 +75,8 @@ private theorem factor_card (A : Finset ℕ) (m : ℕ) (hm : 0 < m) :
     have hp0 : 0 < p.1 := by
       by_contra! hh
       have he : p.1 = 0 := by omega
-      simp [he, hm.ne'] at hp'
+      simp [he] at hp'
+      omega
     apply Prod.ext h
     exact Nat.eq_of_mul_eq_mul_left hp0 (by rw [hp', h, hq'])
 
@@ -92,8 +94,8 @@ private def pairEval (P : Polynomial ℤ) (p : ℕ × ℕ) : ℤ :=
 
 private theorem total_split (P : Polynomial ℤ) (A : Finset ℕ) (a : Fin 4 → ↥A) :
     total P A a = pairEval P (front a) + polynomialPair P A (tail a) := by
-  simp [total, pairEval, front, polynomialPair, tail, Fin.sum_univ_succ, Fin.sum_univ_two]
-  <;> ring
+  simp [total, pairEval, front, polynomialPair, tail, Fin.sum_univ_succ]
+  ring
 
 private theorem front_tail_injective {A : Finset ℕ} {a b : Fin 4 → ↥A}
     (hfront : front a = front b) (htail : tail a = tail b) : a = b := by
