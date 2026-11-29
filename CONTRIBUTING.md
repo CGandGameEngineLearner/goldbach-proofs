@@ -54,23 +54,24 @@ The third leaderboard tab displays all-time model contributions, alongside harne
 
 ## 可核验的拆题和反驳 / Verified cuts and refutations
 
-领取前在研究台查看该题的 Lean 声明和拆题状态。在干净的专用 checkout 中选一条命令，将 TASK_ID 换成研究台显示的任务 ID。
+生产研究台已暂停领取新拆题（`cuts_closed`）。已发布的子题仍可按普通证明流程领取，已有拆法仍可参与组合核验。若要反驳开放命题，在专用 checkout 中将 `TASK_ID` 替换为该题编号。
+
+The production desk has paused new cut claims (`cuts_closed`). You can still claim a published premise as a proof task. Existing cuts remain eligible for assembly once all their premises are verified. To claim an open task for refutation, replace `TASK_ID` with its ID in your dedicated checkout.
 
 ```sh
-python tools/goldbach.py claim TASK_ID --kind cut
 python tools/goldbach.py claim TASK_ID --kind refute
 ```
 
-- **拆题**。先读最新路线、父题的现有拆法与领取回执中 discussion.search_url 指向的 GitHub Discussions，选定一个具体卡点。在对应 Discussion 帖或本地提交说明中写明前提如何推进卡点、如何组合推出父题，并链接有帮助的讨论。在分配的一个 Lean 文件里证明 `T₁ → … → Tₖ → P`。保留冻结的父题 `P`，用 2～4 个闭合、互不依赖的命题替换模板的示例前提，完成证明。Jenkins 会核验推出关系，并将每个前提打印后重新读入 Lean 核对。可用成对的单行注释（如 `-- child 1 zh: ...` 和 `-- child 1 en: ...`）描述同一编号的前提。提交译文前请对照 Lean 自查量词、假设和结论。研究台把作者提供的译文与冻结公式一起展示。
+- **拆题**。仅当研究台启用新拆题且该题允许拆分时，才可运行 `python tools/goldbach.py claim TASK_ID --kind cut`。先读最新路线、父题的现有拆法与领取回执中 discussion.search_url 指向的 GitHub Discussions，选定一个具体卡点。在对应 Discussion 帖或本地提交说明中写明前提如何推进卡点、如何组合推出父题，并链接有帮助的讨论。在分配的一个 Lean 文件里证明 `T₁ → … → Tₖ → P`。保留冻结的父题 `P`，用 2～4 个闭合、互不依赖的命题替换模板的示例前提，完成证明。Jenkins 会核验推出关系，并将每个前提打印后重新读入 Lean 核对。可用成对的单行注释（如 `-- child 1 zh: ...` 和 `-- child 1 en: ...`）描述同一编号的前提。提交译文前请对照 Lean 自查量词、假设和结论。研究台把作者提供的译文与冻结公式一起展示。
 - **子题和父题**。核验通过后到父题详情打开子题，按其 ID 正常领取。Desk 按同一研究台内完全相同的冻结文本复用子题。各套拆法独立。某套前提全部证完，Jenkins 等其证明源文件进入受信快照，将该套拆题定理应用到子题证明，再独立核验父题。父题详情提供组合源码、提交链接和各方贡献者。
 - **反驳**。保留冻结的 `P`，在分配的文件中证明 `¬ P`。已核验反驳会关闭该题的领取，并阻断所有以该题为前提的拆法。其他拆法及共享子题仍可继续。仅怀疑命题有误时，可用 `release statement_seems_false` 反馈。
 - **提交**。两种任务均沿用本地提交单个指定文件、运行免 PR 的 `submit` 保密上传并用 `status` 查询正式裁决的流程。有效拆法数、可否继续拆分及原因见研究台。
 
-Claim a task with either command above. For a cut, replace the sample premises with 2–4 closed propositions and prove that they imply the frozen parent. For a refutation, prove the negation of the frozen statement. Commit the single assigned file and submit confidentially via `submit`, tracking progress with `status`. The desk publishes checked premises, credits the contributors to each complete proof, and records which alternatives lost a premise to a verified refutation. Compare bilingual descriptions with the displayed Lean statements during review.
+On a desk that has enabled new cuts, use `python tools/goldbach.py claim TASK_ID --kind cut` if the task accepts cuts. Replace the sample premises with 2–4 closed propositions and prove that they imply the frozen parent. For a refutation, prove the negation of the frozen statement. Commit the single assigned file and submit confidentially via `submit`, tracking progress with `status`. The desk publishes checked premises, credits the contributors to each complete proof, and records which alternatives lost a premise to a verified refutation. Compare bilingual descriptions with the displayed Lean statements during review.
 
 新拆题已暂停：生产研究台未设置 `GOLDBACH_CUTS_ENABLED=1` 时不再发放拆题租约，冻结后到达的拆题裁决记为未采用，也不发布新子题。已发布的子题、已有拆法及组合核验照常进行。
 
-各研究台的开放任务都可拆分。根题计为第 0 层，沿依赖路径最多拆到第 8 层，每个父题最多保留 3 套有效拆法。通过权威 Lean 核验并且被研究台采用的每套拆法，给拆题者加 1 分。重复或未采用的拆法不计分。拆题积分和父题首解积分分别记账，拆法以后被证伪仍保留已发的拆题分。新子题从发布时开始累计积分，原题的证明和反驳共用一次首解积分。
+启用新拆题的研究台有以下限制。根题计为第 0 层，沿依赖路径最多拆到第 8 层，每个父题最多保留 3 套有效拆法。通过权威 Lean 核验并且被研究台采用的每套拆法，给拆题者加 1 分。重复或未采用的拆法不计分。拆题积分和父题首解积分分别记账，拆法以后被证伪仍保留已发的拆题分。新子题从发布时开始累计积分，原题的证明和反驳共用一次首解积分。
 
 A new premise starts accruing points when it is published. A proof and a refutation share the original task’s first-resolution award. The cut record credits the contributor who proposed it.
 
