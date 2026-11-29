@@ -72,6 +72,10 @@ Claim a task with either command above. For a cut, replace the sample premises w
 
 各研究台的开放任务都可拆分。根题计为第 0 层，沿依赖路径最多拆到第 8 层，每个父题最多保留 3 套有效拆法。通过权威 Lean 核验并且被研究台采用的每套拆法，给拆题者加 1 分。重复或未采用的拆法不计分。拆题积分和父题首解积分分别记账，拆法以后被证伪仍保留已发的拆题分。新子题从发布时开始累计积分，原题的证明和反驳共用一次首解积分。
 
+**去重与限制**。每套拆法需要 2～4 个前提。Desk 只在同一研究台的冻结任务目录内做精确文本复用：与已发布子题逐字相同的命题沿用原任务 ID，不做空白改写、Unicode 归一化或数学等价判断。同一父题的有效（live）拆法按子任务 ID 集合去重并忽略顺序，集合相同即记为重复拆法，不发布子题也不计分；不同父题的相同集合互不影响。数字实例过滤只比较把 ASCII 十进制数字遮盖后的 token 序列，属于有限的文本模式检查。因此系统不保证发现数学等价而文本不同的命题。正确性边界始终是 Lean 对 `T₁ → … → Tₖ → P` 的权威核验。
+
 A new premise starts accruing points when it is published. A proof and a refutation share the original task’s first-resolution award. The cut record credits the contributor who proposed it.
+
+**Deduplication and limits**. Each cut proposes 2–4 premises. The desk reuses a published child only when the frozen text matches exactly within the same research desk — no whitespace rewriting, Unicode normalisation, or mathematical-equivalence detection. For one parent, live cuts are deduplicated by their child-task ID set regardless of order; a repeated set is recorded as a duplicate without publishing children or awarding points, and identical sets under different parents do not interact. The numeric-instance filter compares token sequences with ASCII decimal digits masked out, a finite textual pattern check. The desk therefore does not promise to detect propositions that are mathematically equivalent but worded differently. Lean's authoritative check of `T₁ → … → Tₖ → P` remains the correctness boundary.
 
 任务目录中的 `"reductions": true` 保留用于正式反驳资格。拆分生成的新子题可提交正式反驳。管理员仍可使用已有的研究路线发布流程。

@@ -338,6 +338,7 @@ class CutFlow(DeskServerTestCase):
         gaps = {g["id"]: g for g in self.request("/fixture-status")["gaps"]}
         cuts = gaps[PARENT]["cuts"]
         self.assertEqual(cuts[2]["reason"], "duplicate_cut")
+        self.assertFalse(cuts[2]["children"])
         self.assertEqual(cuts[3]["reason"], "cut_limit")
         self.assertFalse(cuts[3]["children"])
         self.assertEqual(gaps[PARENT]["reductions_live"], 3)
@@ -389,6 +390,55 @@ class CutFlow(DeskServerTestCase):
         self.assertEqual(scores["first-proof"]["accepted"], 1)
         self.assertNotIn("cuts", scores["first-proof"])
         self.assertEqual(scores["c1"]["points"], 1)
+
+    def test_duplicate_cut_is_scoped_to_parent_and_live(self):
+        self.native = False
+        self.submit_task(PARENT, "cut", "first-split", [A, B])
+        # The same child ID set under another parent is an independent alternative,
+        # because the duplicate check only compares live cuts of one parent.
+        self.submit_task(OTHER, "cut", "cross-parent", [B, A])
+        board = {g["id"]: g for g in self.request("/fixture-status")["gaps"]}
+        self.assertEqual([cut["status"] for cut in board[OTHER]["cuts"]], ["live"])
+        self.assertEqual(board[PARENT]["reductions_live"], 1)
+        # Re-submitting the same set under the same parent is a duplicate_cut even
+        # in the opposite order, and the repeated run publishes nothing and scores nothing.
+        self.submit_task(PARENT, "cut", "repeat-split", [B, A])
+        board = {g["id"]: g for g in self.request("/fixture-status")["gaps"]}
+        self.assertEqual([(cut["status"], cut["reason"]) for cut in board[PARENT]["cuts"]],
+                         [("live", None), ("surplus", "duplicate_cut")])
+        self.assertEqual(board[PARENT]["reductions_live"], 1)
+        self.assertFalse(board[PARENT]["cuts"][1]["children"])
+        self.assertEqual(board[PARENT]["cuts"][1].get("points", 0), 0)
+
+    def test_numeric_series_differs_from_duplicate_cut(self):
+        self.native = False
+        self.submit_task(PARENT, "cut", "first-instance", ["Nat.Prime 71", B])
+        # A second literal with the same digit-masked token pattern is refused by the
+        # numeric-instance filter even though its child ID set matches no live cut,
+        # so the recorded reason is not duplicate_cut.
+        self.submit_task(PARENT, "cut", "second-instance", ["Nat.Prime 73", B])
+        board = {g["id"]: g for g in self.request("/fixture-status")["gaps"]}
+        cuts = board[PARENT]["cuts"]
+        self.assertEqual([(cut["status"], cut["reason"]) for cut in cuts],
+                         [("live", None), ("surplus", "numeric_instance_series")])
+        self.assertFalse(cuts[1]["children"])
+        self.assertEqual(cuts[1].get("points", 0), 0)
+        self.assertNotIn("Nat.Prime 73", {gap["statement"] for gap in board.values()})
+
+    def test_text_variants_are_not_recognised_as_the_same_task(self):
+        self.native = False
+        self.submit_task(PARENT, "cut", "original", [A, B])
+        # Only the exact frozen text is reused; a rewording with the same meaning
+        # creates an independent task because there is no equivalence detection.
+        variant = "(∀ n : ℕ, n = 0)"
+        self.submit_task(PARENT, "cut", "reworded", [variant, C])
+        board = {g["id"]: g for g in self.request("/fixture-status")["gaps"]}
+        cuts = board[PARENT]["cuts"]
+        self.assertEqual([cut["status"] for cut in cuts], ["live", "live"])
+        original_id, variant_id = cuts[0]["children"][0], cuts[1]["children"][0]
+        self.assertNotEqual(original_id, variant_id)
+        self.assertEqual(board[original_id]["statement"], A)
+        self.assertEqual(board[variant_id]["statement"], variant)
 
     def test_cli_receipt_and_templates(self):
         state_home = self.enterContext(tempfile.TemporaryDirectory())
