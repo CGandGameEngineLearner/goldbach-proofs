@@ -84,8 +84,35 @@ directory is not needed at all.
 
 ## Status of the ranges
 
-* `[8e9, 1e10]`: generated (`cert_a.txt`, 1.91 GB), 0 corridor failures.
-* `[1e10, 1e12]`: generator ready (adaptive grid, ~9e7 rows / ~4 GB); runtime is
-  dominated by sieving to `1e12` (several hours on one core).
+* `[8e9, 1e10]`: generated (`cert_a.txt`, 33,720,000 rows, 1.91 GB), 0 corridor failures.
+* `[1e10, 1e12]`: generated (`cert_b.txt`, 92,702,822 rows, 5.71 GB) with the adaptive
+  grid; coverage keyed by `(q, a)` is contiguous with 0 gaps over all 3372 classes,
+  0 corridor failures, 6.4 h on one core.
 * `[1e12, 4e13]`: same machinery (the tail's first range, covered by the same
   Theorem 1.9).
+
+### Data availability
+
+The full tables (~7.6 GB) are published as release assets:
+
+<https://github.com/lyl7780/goldbach-proofs/releases/tag/window-cert-v1>
+
+| asset | range | rows | bytes |
+|---|---|---|---|
+| `cert_a.txt` | `[8e9, 1e10]`, step `2e5` | 33,720,000 | 2,049,899,957 |
+| `cert_b.part1..4.txt` | `[1e10, 1e12]`, adaptive grid | 92,702,822 | 6,135,325,740 |
+| `MANIFEST.txt` | sha256 + row counts per part | — | — |
+
+`cert_b.txt` is split into four parts (GitHub's per-asset limit); reassemble with
+
+```
+cat cert_b.part1.txt cert_b.part2.txt cert_b.part3.txt cert_b.part4.txt > cert_b.txt
+```
+
+and verify against `MANIFEST.txt`.
+
+Boundary consistency between the two halves: at `n = 10^10` the lower bound from
+`cert_b` never exceeds the upper bound from `cert_a` (0 violations over the
+compared classes, maximum gap 682.6 psi-units, consistent with the `+-1`-per-prime
+margins).
+
