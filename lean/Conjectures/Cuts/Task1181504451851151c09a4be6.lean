@@ -124,7 +124,7 @@ open Conjectures.Cuts.Task1181504451851151c09a4be6_aux
 
 theorem Conjectures.Cuts.Task1181504451851151c09a4be6 :
     ∃ (x1 : ℕ),   ∀ x2 ≥ x1,     have x4 : ℕ := (2 : ℕ) ^ x2;     have x5 : ℕ := (2 : ℕ) ^ (x2 - x2 / (4 : ℕ));     have x6 : ℕ := (2 : ℕ) ^ (x2 / (4 : ℕ) - (3 : ℕ));     have x7 : ℕ → ℕ → ℕ := fun (x7 x8 : ℕ) => x4 / (2 : ℕ) + x7 * x5 + x8;     have x8 : ℕ → ℝ := fun (x8 : ℕ) => if Nat.Prime x8 then Real.log ↑x8 else (0 : ℝ);     ∑ x9 ∈ Finset.range x6, ∑ x10 ∈ Finset.range x5, ArithmeticFunction.vonMangoldt (x7 x9 x10) * ArithmeticFunction.vonMangoldt (x4 - x7 x9 x10) - ∑ x9 ∈ Finset.range x6, ∑ x10 ∈ Finset.range x5, x8 (x7 x9 x10) * x8 (x4 - x7 x9 x10) ≤ ↑x4 / (1000 : ℝ) := by
-  obtain ⟨C0, hC0pos, hmain⟩ := PEqualNP.Outside.L_goldbach_proper_power_correction
+  obtain ⟨C0, hC0pos, hmain⟩ := Conjectures.Goldbach.ProperPowerCorrection
   have hlog2pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   refine ⟨Nat.ceil (2985984 * (1000 * C0 * (Real.log 2) ^ 3)) + 10000, ?_⟩
   intro x2 hx2
