@@ -23,7 +23,7 @@ from urllib.parse import parse_qs, urlsplit
 from desk import Desk, QUEUE_BATCH, model_catalog_payload
 import reductions
 from landau import BASELINE, exponent_record
-from presence import SitePresence
+from presence import SitePresence, host_load
 from zhihu_oauth import BASE as ZHIHU_PATH, ZhihuOAuth
 import sponsors
 
@@ -100,6 +100,35 @@ def gap_desk(gap):
 
 
 PRESENCE = SitePresence(DESKS.values())
+with DESK.transaction(write=True) as conn:
+    conn.execute("""CREATE TABLE IF NOT EXISTS ci_status (
+        id INTEGER PRIMARY KEY CHECK(id=1), sampled_at INTEGER NOT NULL, sample TEXT NOT NULL)""")
+
+
+def store_ci_status(sample):
+    counts = {"waiting", "running", "pending", "retrying", "cpus", "used_mib", "total_mib", "sampled_at"}
+    optional = {"jenkins_queue", "cpu_percent"}
+    if set(sample) != counts | optional | {"load_1m"}:
+        raise ValueError("Unexpected CI status fields")
+    for field in counts | optional:
+        value = sample[field]
+        if field in optional and value is None:
+            continue
+        if type(value) is not int or not 0 <= value < 2**53:
+            raise ValueError("Invalid CI count")
+    load = sample["load_1m"]
+    now = int(time.time())
+    if (type(load) not in (float, int) or not 0 <= load < 2**32
+            or (sample["cpu_percent"] or 0) > 100 or sample["cpus"] == 0
+            or sample["used_mib"] > sample["total_mib"] or sample["total_mib"] == 0
+            or sample["retrying"] > sample["pending"] or not now - 300 <= sample["sampled_at"] <= now + 30):
+        raise ValueError("Invalid CI sample")
+    with DESK.transaction(write=True) as conn:
+        conn.execute("""INSERT INTO ci_status VALUES (1, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET sampled_at=excluded.sampled_at, sample=excluded.sample
+            WHERE excluded.sampled_at > ci_status.sampled_at""", (sample["sampled_at"], json.dumps(sample)))
+
+
 PAGE_VIEWS_DB = DB.with_name("page-views.sqlite3")
 IP_KEY_PATH = DB.with_name("ip-count.key")
 if not IP_KEY_PATH.exists():
@@ -138,6 +167,21 @@ def refresh_presence_counts():
 
 
 Thread(target=refresh_presence_counts, name="presence-counts", daemon=True).start()
+
+WEB_HOST_LOAD = None
+
+
+def sample_web_host():
+    global WEB_HOST_LOAD
+    while True:
+        try:
+            WEB_HOST_LOAD = host_load()
+        except OSError:
+            pass  # Preserve the last sample and its original timestamp.
+        time.sleep(30)
+
+
+Thread(target=sample_web_host, name="web-host-load", daemon=True).start()
 
 
 ASSETS = {
@@ -1497,6 +1541,15 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path == "/api/presence":
             return self.reply_presence()
+        if url.path == "/api/ci-status":
+            try:
+                with DESK.transaction() as conn:
+                    row = conn.execute("SELECT sampled_at, sample FROM ci_status WHERE id=1").fetchone()
+            except sqlite3.Error:
+                self.log_error("CI status database unavailable")
+                row = None
+            return self.public_json({"ci": json.loads(row["sample"]) if row else None,
+                                     "web": WEB_HOST_LOAD, "as_of": int(time.time())})
         logo = re.fullmatch(r"/sponsors/logo/([1-9][0-9]{0,15})\.png", url.path)
         if logo:
             try:
@@ -1951,6 +2004,11 @@ class Handler(BaseHTTPRequestHandler):
                 status, result = 200, {"status": "stored"}
             elif path == "/api/desk/pending" and slug == "goldbach":
                 status, result = queue_pending(raw, self.headers)
+            elif path == "/api/desk/ci-status" and slug == "goldbach":
+                if not DESK.signed(self.headers.get("X-Goldbach-Signature", ""), raw):
+                    return self.reply(401, b'{}')
+                store_ci_status(body)
+                status, result = 200, {"status": "stored"}
             else:
                 if path in {
                     "/api/desk/authorize",

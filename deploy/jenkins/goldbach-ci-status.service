@@ -1,0 +1,14 @@
+[Unit]
+Description=Report aggregate CI queues and host load to the Goldbach website
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/goldbach-ci/production-release.env
+LoadCredential=desk-secret:/etc/goldbach-ci/desk-secret
+LoadCredential=jenkins-password:/etc/goldbach-ci/jenkins-staging/goldbach_admin_password
+ExecStart=/usr/bin/python3 -B /opt/goldbach-ci/controller/ci_status.py --database /var/lib/goldbach-ci-webhook/deliveries.db --first-formal-job ${GOLDBACH_CI_FIRST_FORMAL_JOB} --first-production-job ${GOLDBACH_CI_FIRST_PRODUCTION_JOB} --jenkins-credential %d/jenkins-password --report-url https://www.movan.tech/goldbach/api/desk/ci-status --secret-file %d/desk-secret
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

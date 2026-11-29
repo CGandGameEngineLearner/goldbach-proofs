@@ -170,6 +170,79 @@ async function fetchPublicJson(url) {
   return response.json();
 }
 
+function initServiceStatus() {
+  const panel = document.getElementById('service-status');
+  if (!panel) return;
+  const zh = lang === 'zh';
+  const template = panel.querySelector('#ci-host-metrics');
+  const hosts = [...panel.querySelectorAll('[data-host]')];
+  for (const host of hosts) host.append(template.content.cloneNode(true));
+  let visible = false;
+  let fetching = false;
+  let latest;
+  const missing = '—';
+
+  function render(data, failed) {
+    for (const cell of panel.querySelectorAll('[data-ci]')) {
+      const value = data?.ci?.[cell.dataset.ci];
+      cell.textContent = value == null ? missing : String(value);
+    }
+    for (const host of hosts) {
+      const key = host.dataset.host;
+      const sample = data?.[key];
+      const stale = failed || !sample || data.as_of - sample.sampled_at > 120;
+      let message = zh ? '暂无采样' : 'No sample yet';
+      if (sample) {
+        const stamp = new Date(sample.sampled_at * 1000).toLocaleString(zh ? 'zh-CN' : 'en-GB', {hour12: false});
+        const prefix = failed ? (zh ? '刷新失败，上次更新 ' : 'Refresh failed. Last update ')
+          : stale ? (zh ? '数据已过期 · ' : 'Stale · ') : (zh ? '更新于 ' : 'Updated ');
+        message = prefix + stamp;
+      } else if (failed) {
+        message = zh ? '暂时无法获取数据' : 'Data unavailable';
+      }
+      for (const label of panel.querySelectorAll('[data-fresh="' + key + '"]')) {
+        label.textContent = message;
+        label.classList.toggle('ci-stale', stale);
+      }
+      const memory = sample ? Math.round(100 * sample.used_mib / sample.total_mib) : null;
+      const cpu = sample?.cpu_percent;
+      for (const [metric, percent] of [['cpu', cpu], ['memory', memory]]) {
+        const meter = host.querySelector('[data-meter="' + metric + '"]');
+        meter.hidden = percent == null;
+        if (percent != null) meter.value = percent;
+        host.querySelector('[data-value="' + metric + '"]').textContent = percent == null ? missing : percent + '%';
+      }
+      host.querySelector('[data-value="load"]').textContent = sample
+        ? sample.load_1m.toFixed(2) + ' / ' + sample.cpus + (zh ? ' 个逻辑 CPU' : ' logical CPUs') : missing;
+    }
+  }
+
+  async function refresh() {
+    if (document.hidden || !visible || fetching) return;
+    fetching = true;
+    try {
+      latest = await fetchPublicJson((topic ? '../../' : '') + 'api/ci-status');
+      render(latest, false);
+    } catch {
+      render(latest, true);
+    } finally {
+      fetching = false;
+    }
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) refresh();
+    }).observe(panel);
+  } else {
+    visible = true;
+    refresh();
+  }
+  document.addEventListener('visibilitychange', refresh);
+  window.setInterval(refresh, 30000);
+}
+initServiceStatus();
+
 function loadDisclosure(target, request, render) {
   target.setAttribute('aria-busy', 'true');
   const loadingLabel = lang === 'zh' ? '正在加载详情…' : 'Loading details…';

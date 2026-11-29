@@ -28,6 +28,7 @@
         <a href="#community" data-spy-extra="records">动态与日志</a>
         <a href="#participation">如何加入</a>
         <a href="problems/?lang=zh">更多猜想</a>
+        <a href="#service-status">服务状态</a>
       </nav>
       <div class="masthead-actions">
         <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-nav">菜单</button>
@@ -386,6 +387,31 @@
       </div>
     </section>
     <!-- site dock -->
+    <section class="section ci-status" id="service-status" aria-labelledby="ci-status-title">
+      <div class="section-heading">
+        <h2 id="ci-status-title">服务仪表盘</h2>
+        <p data-fresh="ci" role="status">正在读取 CI 数据…</p>
+      </div>
+      <h3>投稿队列</h3>
+      <dl class="ci-queue">
+        <div><dt>待核验</dt><dd data-ci="waiting">—</dd><dd class="ci-detail">含等待派发的正式投稿</dd></div>
+        <div><dt>核验中</dt><dd data-ci="running">—</dd><dd class="ci-detail">正在运行的正式核验</dd></div>
+        <div><dt>待发布</dt><dd data-ci="pending">—</dd><dd class="ci-detail">其中重试 <strong data-ci="retrying">—</strong></dd></div>
+      </dl>
+      <p class="ci-jenkins">Jenkins 总排队 <strong data-ci="jenkins_queue">—</strong> · 含核验、网站检查等任务</p>
+      <div class="ci-hosts">
+        <article data-host="ci"><header><h3>CI 服务器</h3><span data-fresh="ci"></span></header></article>
+        <article data-host="web"><header><h3>网站服务器</h3><span data-fresh="web"></span></header></article>
+      </div>
+      <template id="ci-host-metrics">
+        <dl class="ci-resources">
+          <div><dt>CPU 使用率</dt><dd data-value="cpu">—</dd><dd class="ci-bar"><meter data-meter="cpu" min="0" max="100" aria-label="CPU 使用率" hidden></meter></dd></div>
+          <div><dt>内存使用率</dt><dd data-value="memory">—</dd><dd class="ci-bar"><meter data-meter="memory" min="0" max="100" aria-label="内存使用率" hidden></meter></dd></div>
+          <div><dt>系统负载（1 分钟）</dt><dd data-value="load">—</dd></div>
+        </dl>
+      </template>
+      <noscript>启用 JavaScript 查看实时数据。</noscript>
+    </section>
     <!-- sponsor wall -->
   </main>
   <dialog class="rankings-dialog stage-news" id="stage-news-dialog" aria-labelledby="stage-news-title">

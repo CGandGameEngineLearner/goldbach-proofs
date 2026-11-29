@@ -48,6 +48,20 @@ Nginx strips the /goldbach/ prefix on movan.tech and forwards to the HTTPS servi
 
 新拆题默认冻结。Desk 读取环境变量 `GOLDBACH_CUTS_ENABLED`，未设为 `1` 时：`claim --kind cut` 返回 `cuts_closed`，任务详情的 `takes_cuts` 为 false 且 `cut_reason` 为 `cuts_closed`，冻结后送达的拆题裁决记为 surplus，不发布子题也不发拆题分。已发布的子题、已有 live 拆法和组合核验不受影响。要重新开放，在 `goldbach-web.service` 的 drop-in 中设置 `GOLDBACH_CUTS_ENABLED=1`，执行 `systemctl daemon-reload` 后重启 `goldbach-web`。
 
+## 服务仪表盘
+
+中英文研究台顶部「更多猜想」右侧的「服务状态」链接打开 `#service-status`。投稿队列显示 CI 收到的正式任务中等待核验和有运行心跳的数量，以及通过核验、裁决送达后尚待发布的数量（包括退避重试）。Jenkins 总排队取自本机 `/queue/api/json`，涵盖其他类型的任务，与投稿队列有重叠。两台服务器分别采样 CPU、内存、1 分钟负载和逻辑 CPU 数。网站只返回汇总值和采样时间，采样超过两分钟会标记过期，访问页面不会触发 Jenkins 查询。
+
+网站按正常网站 PR 流程发布。网站更新后，SSH 到 CI 服务器 `root@114.55.113.128`，在已合并版本的仓库根目录执行以下命令，安装独立的只读采集器并启用每 30 秒一次的签名上报。
+
+```sh
+install -m 0644 deploy/presence.py deploy/jenkins/ci_status.py /opt/goldbach-ci/controller/ &&
+install -m 0644 deploy/jenkins/goldbach-ci-status.{service,timer} /etc/systemd/system/ &&
+systemctl daemon-reload && systemctl enable --now goldbach-ci-status.timer
+```
+
+打开 [主站服务状态](https://www.goldbach.tech/?lang=zh#service-status) 或 [子路径入口](https://www.movan.tech/goldbach/?lang=zh#service-status)，核对两台机器的采样时间。CI 首次上报前显示「暂无采样」。用 `journalctl -u goldbach-ci-status.service -n 20` 查看上报结果。关停采集用 `systemctl disable --now goldbach-ci-status.timer`。
+
 ## Jenkins 生产 CI
 
 Jenkins 运行在 `114.55.113.128`。GitHub App 经 HTTPS 投递签名事件。Lean 验证使用固定版 Lean 与 Mathlib，接受最多 2 MiB 的单个证明文件。沙箱禁网且不挂载凭据，当前最多并行 4 路，每个 Lean 沙箱最多使用 8 个逻辑 CPU 和 16 GiB 内存。首发关闭 GRH 验证。

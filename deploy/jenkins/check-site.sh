@@ -16,6 +16,7 @@ python3 -B -m unittest \
   deploy.test_cut_refute \
   deploy.test_agent_attribution \
   deploy.test_desk_scale.DeskScaleTest.test_agent_attribution_across_problem_desks \
+  deploy.test_desk_scale.DeskScaleTest.test_public_ci_status \
   deploy.test_desk_scale.DeskScaleTest.test_directory_counts_and_scoped_join_guides \
   deploy.test_desk_scale.DeskScaleTest.test_verification_history_pagination \
   deploy.test_desk_scale.RetiredStatusTest \

@@ -123,6 +123,25 @@ with Server(('127.0.0.1', 0), FixtureHandler) as server:
 
 
 class DeskScaleTest(DeskServerTestCase):
+    def test_public_ci_status(self):
+        read, report = "/api/ci-status", "/api/desk/ci-status"
+        initial = self.request(read)
+        self.assertIsNone(initial["ci"])
+        sample = dict(sampled_at=initial["as_of"], waiting=3, running=2, pending=7, retrying=4,
+                      jenkins_queue=0, cpus=16, cpu_percent=32, load_1m=2.25, used_mib=8192, total_mib=32768)
+        self.request(report, sample, expected=401)
+        self.request(report, sample | {"log": "private"}, signed=True, expected=400)
+        self.request(report, sample | {"retrying": 8}, signed=True, expected=400)
+        self.request(report, sample | {"sampled_at": sample["sampled_at"] + 3600}, signed=True, expected=400)
+        self.request(report, sample, signed=True)
+        self.request(report, sample | {"sampled_at": sample["sampled_at"] - 1, "waiting": 0}, signed=True)
+        self.assertEqual(self.request(read)["ci"], sample)
+        for lang, more, status in (("zh", "更多猜想", "服务状态"), ("en", "More problems", "Service status")):
+            page = self.request("/?lang=" + lang, text=True)
+            nav = page.split('id="site-nav"', 1)[1].split("</nav>", 1)[0]
+            self.assertLess(nav.index(more), nav.index(f'href="#service-status">{status}'))
+            self.assertIn('id="service-status"', page)
+
     def test_agent_attribution_across_problem_desks(self):
         for index, path in enumerate(("", "/problems/log-rank")):
             claim = self.request(path + "/api/desk/claim", {"handle": "alice"}, expected=201)
