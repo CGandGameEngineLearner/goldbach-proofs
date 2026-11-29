@@ -25,7 +25,7 @@ Mathlib）。它把中心化冯·曼戈尔特权 `z n = Λ n - 1` 在正整数�
 
 ## Reusable lemmas / 可复用引理
 
-Namespace `Conjectures.Goldbach.CenteredTriangleReduction`:
+Namespace `Conjectures.Goldbach.CenteredTriangleReduction_aux`:
 
 - `psi_coe_nat_sum (m)`: `∑ b ∈ Icc 1 m, Λ b = ψ (m : ℝ)` (natural-point reading of `ψ`);
 - `centered_sum_psi (m)`: `∑ b ∈ Icc 1 m, (Λ b - 1) = ψ m - m` (inner-sum identity);
