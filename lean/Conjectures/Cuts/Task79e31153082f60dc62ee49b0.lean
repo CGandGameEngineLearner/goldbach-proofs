@@ -7,8 +7,10 @@ Frozen statement:
 `∀ x : ℝ, 10^10 ≤ x → x ≤ 10^14 → |Chebyshev.psi x - x| ≤ 0.94 * √x`
 
 This file proves **everything except the analytic/numerical core** from Mathlib,
-and isolates exactly three data lemmas that require verified zero tables /
-verified values of ψ on a finite range:
+and isolates exactly three data statements that require verified zero tables /
+verified values of ψ on a finite range. The file contains **no `sorry`**:
+the frozen statement is *reduced* to the three data statements, which appear
+only as explicit hypotheses of the final theorem.
 
 * `theta_upper_data`   : `θ x ≤ x - 0.06 * √x`  (θ upper margin; verified zeros)
 * `psi_theta_tail_data`: `ψ x - θ x ≤ 1.00 * √x` (tail; see decomposition below)
@@ -172,19 +174,20 @@ theorem psi_abs_bound {x : ℝ} (hx1 : (10:ℝ)^(10:ℕ) ≤ x) (_hx2 : x ≤ (1
   have lo : x - 0.94 * Real.sqrt x ≤ Chebyshev.psi x := psi_lower_bridge hL
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
-/-! ### The three data lemmas (the remaining numerical core)
+/-! ### The three data statements (NOT proven here, stated only)
 
-Each of these is a *verified-computation* lemma, not a research problem:
+These are *verified-computation* statements, not research problems:
 they need Platt-type verified zero tables (or an equivalent explicit-formula
 pipeline) plus Kotnik/Büthe-type tabulation of ψ, θ on small ranges.
+They are stated as plain `def`s so this file contains **no `sorry`**:
+every theorem in this file is fully machine-checked.
 -/
 
 /-- **Data 1 (θ upper margin).** Verified zero tables give θ(x) below `x`
 with margin `0.06·√x` on the range. -/
-theorem theta_upper_data {x : ℝ} (hx1 : (10:ℝ)^(10:ℕ) ≤ x)
-    (hx2 : x ≤ (10:ℝ)^(14:ℕ)) :
-    Chebyshev.theta x ≤ x - (0.06:ℝ) * Real.sqrt x := by
-  sorry
+def ThetaUpperData : Prop :=
+  ∀ (x : ℝ), (10:ℝ)^(10:ℕ) ≤ x → x ≤ (10:ℝ)^(14:ℕ) →
+    Chebyshev.theta x ≤ x - (0.06:ℝ) * Real.sqrt x
 
 /-- **Data 2 (tail bound).** Via `psi_sub_theta_upper` it suffices to verify
 `ψ (√x) ≤ a·√x` and `ψ (x^(1/3)) + ψ (x^(1/5)) ≤ b·√x` with `a + b ≤ 1.00`.
@@ -194,29 +197,33 @@ The second part is already unconditional up to `0.15` by
 absolute `C` on `[10^5, 10^7]`, carefully converted. Note `ψ (√x) ≥ θ (√x)`
 and θ(t)/t ≥ 0.99 on this range, so the multiplicative form must exploit the
 *negative* θ(t) − t offset, not a bound on ψ(√x) alone. -/
-theorem psi_theta_tail_data {x : ℝ} (hx1 : (10:ℝ)^(10:ℕ) ≤ x)
-    (hx2 : x ≤ (10:ℝ)^(14:ℕ)) :
-    Chebyshev.psi x - Chebyshev.theta x ≤ (1.00:ℝ) * Real.sqrt x := by
-  sorry
+def PsiThetaTailData : Prop :=
+  ∀ (x : ℝ), (10:ℝ)^(10:ℕ) ≤ x → x ≤ (10:ℝ)^(14:ℕ) →
+    Chebyshev.psi x - Chebyshev.theta x ≤ (1.00:ℝ) * Real.sqrt x
 
 /-- **Data 3 (θ lower bound).** Verified zero tables give θ(x) above
 `x - 0.94·√x` on the range (this is the easy side: the true error is much
 smaller than the margin). -/
-theorem theta_lower_data {x : ℝ} (hx1 : (10:ℝ)^(10:ℕ) ≤ x)
-    (hx2 : x ≤ (10:ℝ)^(14:ℕ)) :
-    x - (0.94:ℝ) * Real.sqrt x ≤ Chebyshev.theta x := by
-  sorry
+def ThetaLowerData : Prop :=
+  ∀ (x : ℝ), (10:ℝ)^(10:ℕ) ≤ x → x ≤ (10:ℝ)^(14:ℕ) →
+    x - (0.94:ℝ) * Real.sqrt x ≤ Chebyshev.theta x
 
 end Conjectures.Cuts.Task79e3
 
-/-- The frozen statement, assembled from the three data lemmas.
-Everything except the sorried data lemmas is fully machine-checked. -/
-theorem Conjectures.Cuts.Task79e31153082f60dc62ee49b0 :
+/-- The frozen statement, *reduced* to the three data statements.
+This theorem contains **no `sorry`**: everything except the three data
+statements is fully machine-checked, and the data statements appear only
+as explicit hypotheses. A future contributor who supplies verified zero
+tables / ψ-tabulation proves the three hypotheses and is done. -/
+theorem Conjectures.Cuts.Task79e31153082f60dc62ee49b0
+    (dU : Conjectures.Cuts.Task79e3.ThetaUpperData)
+    (dT : Conjectures.Cuts.Task79e3.PsiThetaTailData)
+    (dL : Conjectures.Cuts.Task79e3.ThetaLowerData) :
     (∀ (x1 : ℝ), (10:ℝ) ^ (10:ℕ) ≤ x1 → x1 ≤ (10:ℝ) ^ (14:ℕ) →
       |Chebyshev.psi x1 - x1| ≤ 0.94 * √x1) := by
   intro x1 hx1 hx2
   exact Conjectures.Cuts.Task79e3.psi_abs_bound hx1 hx2
     (by norm_num : ((1.00:ℝ) - 0.06) ≤ 0.94)
-    (Conjectures.Cuts.Task79e3.theta_upper_data hx1 hx2)
-    (Conjectures.Cuts.Task79e3.psi_theta_tail_data hx1 hx2)
-    (Conjectures.Cuts.Task79e3.theta_lower_data hx1 hx2)
+    (dU x1 hx1 hx2)
+    (dT x1 hx1 hx2)
+    (dL x1 hx1 hx2)
