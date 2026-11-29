@@ -7830,6 +7830,652 @@ private theorem dstar_exp_upper_bound :
     _ ≤ (20111 / 10000 : ℝ) ^ 64 := pow_le_pow_left₀ (Real.exp_pos _).le houter.le 64
     _ < (27000000000000000000 : ℝ) := by norm_num
 
+-- BEGIN Dstar exact prime loss
+
+/-- Switched indices with the least-factor and interval conditions, before
+testing the primality of `n - q*m`. The first coordinate is the cofactor. -/
+def dstarPrimeLossIndices (n a b : ℕ) : Finset (Σ _ : ℕ, ℕ) :=
+  (dstarSwitchCofactors n a).sigma (fun m => (dstarLossPrimesIn a b).filter (fun q =>
+    q*m ≤ n-2 ∧ ¬(n-q*m) ∣ n ∧ (m = 1 ∨ q ≤ m.minFac)))
+
+private def dstarPrimeLossValue (n : ℕ) (j : Σ _ : ℕ, ℕ) : ℕ := n-j.2*j.1
+
+/-- The indicator vanishes at composite prime powers as well as at all
+other composite candidates. -/
+noncomputable def dstarPrimeIndicator (p : ℕ) : ℝ := if p.Prime then 1 else 0
+
+noncomputable def dstarPrimeLoss (n a b : ℕ) : ℝ :=
+  ∑ j ∈ dstarPrimeLossIndices n a b, dstarPrimeIndicator (dstarPrimeLossValue n j)
+
+lemma dstar_loss_in_eq_exact_prime_loss (n a b : ℕ) (ha : 41 ≤ a) :
+    (dstarLossIn n a b : ℝ) = dstarPrimeLoss n a b := by
+  rw [dstar_loss_in_eq_active_switch n a b ha, Nat.cast_sum, dstarPrimeLoss, dstarPrimeLossIndices]
+  rw [Finset.sum_sigma]
+  refine Finset.sum_congr rfl (fun m _ => ?_)
+  let J := (dstarLossPrimesIn a b).filter (fun q => q*m ≤ n-2 ∧ ¬(n-q*m) ∣ n ∧ (m = 1 ∨ q ≤ m.minFac))
+  have hB : dstarSwitchedBucketOn (dstarLossPrimesIn a b) n m = J.filter (fun q => (n-q*m).Prime) := by
+    ext q
+    simp only [J, dstarSwitchedBucketOn, Finset.mem_filter]
+    exact ⟨fun ⟨hq,hprod,hp,hnd,hfac⟩ => ⟨⟨hq,hprod,hnd,hfac⟩,hp⟩,
+      fun ⟨⟨hq,hprod,hnd,hfac⟩,hp⟩ => ⟨hq,hprod,hp,hnd,hfac⟩⟩
+  rw [hB]
+  change _ = ∑ q ∈ J, if (n-q*m).Prime then (1 : ℝ) else 0
+  rw [← Finset.sum_filter]
+  simp
+
+lemma dstar_prime_loss_add (n a c b : ℕ) (ha : 41 ≤ a) (hac : a ≤ c) (hcb : c ≤ b) :
+    dstarPrimeLoss n a b = dstarPrimeLoss n a c + dstarPrimeLoss n c b := by
+  rw [← dstar_loss_in_eq_exact_prime_loss n a b ha, ← dstar_loss_in_eq_exact_prime_loss n a c ha,
+    ← dstar_loss_in_eq_exact_prime_loss n c b (ha.trans hac), dstar_loss_in_split n hac hcb, Nat.cast_add]
+
+private lemma dstar_prime_loss_index_data (n a b : ℕ)
+    {j : Σ _ : ℕ, ℕ} (hj : j ∈ dstarPrimeLossIndices n a b) :
+    dstarPrimeLossValue n j ≤ n-2 ∧ j.2 = (n-dstarPrimeLossValue n j).minFac ∧
+      j.2*j.1 = n-dstarPrimeLossValue n j ∧ 0 < j.2 := by
+  obtain ⟨m,q⟩ := j
+  obtain ⟨hm, hq⟩ := Finset.mem_sigma.mp hj
+  obtain ⟨hq, hprod, _, hfac⟩ := Finset.mem_filter.mp hq
+  have hqp := (Finset.mem_filter.mp hq).2
+  have hm0 : 0 < m := (Finset.mem_Icc.mp (Finset.mem_filter.mp hm).1).1
+  have hqm : 2 ≤ q*m := hqp.two_le.trans (Nat.le_mul_of_pos_right _ hm0)
+  have he : n-(n-q*m) = q*m := Nat.sub_sub_self (hprod.trans (Nat.sub_le _ _))
+  change n-q*m ≤ n-2 ∧ q = (n-(n-q*m)).minFac ∧ q*m = n-(n-q*m) ∧ 0 < q
+  refine ⟨by omega, ?_, he.symm, hqp.pos⟩
+  rw [he]
+  exact le_antisymm ((dstar_minFac_mul_iff hqp hm0).mpr hfac)
+    (Nat.minFac_le_of_dvd hqp.two_le (dvd_mul_right q m))
+
+private lemma dstar_prime_loss_value_injective (n a b : ℕ) :
+    Set.InjOn (dstarPrimeLossValue n) (dstarPrimeLossIndices n a b : Set (Σ _ : ℕ, ℕ)) := by
+  rintro ⟨m,q⟩ hx ⟨m',q'⟩ hy hav
+  obtain ⟨_, hq, hm, hq0⟩ := dstar_prime_loss_index_data n a b hx
+  obtain ⟨_, hq', hm', _⟩ := dstar_prime_loss_index_data n a b hy
+  rw [hav, ← hq'] at hq
+  change q = q' at hq
+  subst q'
+  rw [hav, ← hm'] at hm
+  have he : m = m' := Nat.eq_of_mul_eq_mul_left hq0 hm
+  subst m'
+  rfl
+
+/-- Normalizing the von Mangoldt weight gives `1` at a prime and `1/k` at
+a prime power of exponent `k`. -/
+noncomputable def dstarNormalizedMangoldt (p : ℕ) : ℝ :=
+  ArithmeticFunction.vonMangoldt p / Real.log (p : ℝ)
+
+lemma dstar_normalized_mangoldt_prime_pow {p k : ℕ} (hp : p.Prime) (hk : 0 < k) :
+    dstarNormalizedMangoldt (p^k) = (k : ℝ)⁻¹ := by
+  have hlog : 0 < Real.log (p : ℝ) := Real.log_pos (by exact_mod_cast hp.one_lt)
+  have hkR : (k : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
+  rw [dstarNormalizedMangoldt, ArithmeticFunction.vonMangoldt_apply_pow hk.ne',
+    ArithmeticFunction.vonMangoldt_apply_prime hp, Nat.cast_pow, Real.log_pow]
+  field_simp [ne_of_gt hlog, hkR]
+
+private lemma dstar_normalized_mangoldt_bounds (p : ℕ) :
+    dstarPrimeIndicator p ≤ dstarNormalizedMangoldt p ∧
+      dstarNormalizedMangoldt p ≤ dstarPrimeIndicator p +
+        (if IsPrimePow p ∧ ¬p.Prime then (1/2 : ℝ) else 0) := by
+  by_cases hp : p.Prime
+  · have he : dstarNormalizedMangoldt p = 1 := by
+      simpa only [pow_one, Nat.cast_one, inv_one] using dstar_normalized_mangoldt_prime_pow hp Nat.one_pos
+    simp [dstarPrimeIndicator, hp, he]
+  · by_cases hpow : IsPrimePow p
+    · obtain ⟨r,k,hr,hk,he⟩ := (isPrimePow_nat_iff p).mp hpow
+      have hk2 : 2 ≤ k := by
+        by_contra! h
+        have hk1 : k = 1 := by omega
+        have he₁ := he
+        rw [hk1, pow_one] at he₁
+        exact hp (he₁ ▸ hr)
+      have hkR : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk2
+      have he' : dstarNormalizedMangoldt p = (k : ℝ)⁻¹ := he ▸ dstar_normalized_mangoldt_prime_pow hr hk
+      rw [he']
+      simp only [dstarPrimeIndicator, hp, hpow, not_false_eq_true, and_self, ite_true, ite_false, zero_add]
+      exact ⟨by positivity, by simpa only [one_div] using one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 2) hkR⟩
+    · have he : dstarNormalizedMangoldt p = 0 := by
+        unfold dstarNormalizedMangoldt
+        rw [ArithmeticFunction.vonMangoldt_eq_zero_iff.mpr hpow, zero_div]
+      simp [dstarPrimeIndicator, hp, hpow, he]
+
+private lemma dstar_composite_prime_powers_card (x : ℕ) (hx : x < 2^65) :
+    ((Finset.range (x+1)).filter (fun p => IsPrimePow p ∧ ¬p.Prime)).card ≤ 63 * x.sqrt := by
+  let D := (Finset.Icc 2 x.sqrt) ×ˢ (Finset.Icc 2 64)
+  let f := fun j : ℕ × ℕ => j.1^j.2
+  calc
+    _ ≤ (D.image f).card := by
+      refine Finset.card_le_card (fun p hp => ?_)
+      obtain ⟨hple, hpow, hnp⟩ := Finset.mem_filter.mp hp
+      obtain ⟨r,k,hr,hk,he⟩ := (isPrimePow_nat_iff p).mp hpow
+      have hple : r^k ≤ x := by rw [he]; exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hple)
+      have hk2 : 2 ≤ k := by
+        by_contra! h
+        have hk1 : k = 1 := by omega
+        rw [hk1, pow_one] at he
+        exact hnp (he ▸ hr)
+      have hk65 : k ≤ 64 := by
+        by_contra! h
+        have hbig : (2 : ℕ)^65 ≤ r^k :=
+          (Nat.pow_le_pow_right (by decide : 0 < 2) (by omega)).trans (Nat.pow_le_pow_left hr.two_le _)
+        exact (not_le_of_gt hx) (hbig.trans hple)
+      have hrsq := (Nat.pow_le_pow_right hr.pos hk2).trans hple
+      have hrle : r ≤ x.sqrt := Nat.le_sqrt.mpr (by simpa only [pow_two] using hrsq)
+      exact Finset.mem_image.mpr ⟨(r,k), Finset.mem_product.mpr
+        ⟨Finset.mem_Icc.mpr ⟨hr.two_le,hrle⟩, Finset.mem_Icc.mpr ⟨hk2,hk65⟩⟩, he⟩
+    _ ≤ D.card := Finset.card_image_le
+    _ ≤ _ := by
+      dsimp only [D]
+      rw [Finset.card_product, Nat.card_Icc, Nat.card_Icc, show (64+1-2 : ℕ) = 63 by decide, Nat.mul_comm]
+      omega
+
+noncomputable def dstarMangoldtLoss (n a b : ℕ) : ℝ :=
+  ∑ j ∈ dstarPrimeLossIndices n a b, dstarNormalizedMangoldt (dstarPrimeLossValue n j)
+
+/-- No matter how many `q,m` pairs occur, a prime power can enter at most
+once. This bounds the entire correction from normalizing von Mangoldt. -/
+lemma dstar_mangoldt_loss_error (n a b : ℕ) (ha : 41 ≤ a) (hn : n < 2^65) :
+    (dstarLossIn n a b : ℝ) ≤ dstarMangoldtLoss n a b ∧
+      dstarMangoldtLoss n a b ≤ (dstarLossIn n a b : ℝ) + 32 * (Nat.sqrt (n-2) : ℝ) := by
+  let J := dstarPrimeLossIndices n a b
+  let f := dstarPrimeLossValue n
+  let P := J.filter (fun j => IsPrimePow (f j) ∧ ¬(f j).Prime)
+  have hP : P.card ≤ 63*(n-2).sqrt := by
+    have hmap : Set.MapsTo f (P : Set (Σ _ : ℕ, ℕ))
+        ((Finset.range (n-2+1)).filter (fun p => IsPrimePow p ∧ ¬p.Prime) : Set ℕ) := by
+      intro j hj
+      have hd := Finset.mem_filter.mp hj
+      exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_iff.mpr
+        (dstar_prime_loss_index_data n a b hd.1).1), hd.2⟩
+    exact (Finset.card_le_card_of_injOn f hmap (fun j hj k hk => dstar_prime_loss_value_injective n a b
+      (Finset.mem_filter.mp hj).1 (Finset.mem_filter.mp hk).1)).trans
+      (dstar_composite_prime_powers_card _ ((Nat.sub_le _ _).trans_lt hn))
+  rw [dstar_loss_in_eq_exact_prime_loss n a b ha]
+  constructor
+  · exact Finset.sum_le_sum (fun j _ => (dstar_normalized_mangoldt_bounds (f j)).1)
+  · have hsum : (∑ j ∈ J, if IsPrimePow (f j) ∧ ¬(f j).Prime then (1/2 : ℝ) else 0) = (P.card : ℝ)/2 := by
+      rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+      change (P.card : ℝ)*((1:ℝ)/2) = (P.card:ℝ)/2
+      ring
+    have hcast : (P.card : ℝ) ≤ 63 * ((n-2).sqrt : ℝ) := by exact_mod_cast hP
+    calc
+      _ ≤ ∑ j ∈ J, (dstarPrimeIndicator (f j) +
+        if IsPrimePow (f j) ∧ ¬(f j).Prime then (1/2 : ℝ) else 0) :=
+          Finset.sum_le_sum (fun j _ => (dstar_normalized_mangoldt_bounds (f j)).2)
+      _ = dstarPrimeLoss n a b + (P.card : ℝ)/2 := by rw [Finset.sum_add_distrib, hsum]; rfl
+      _ ≤ _ := by linarith only [hcast, show 0 ≤ ((n-2).sqrt : ℝ) by positivity]
+
+/-- The correction for proper prime powers is at most one millionth of the base
+on the intended interval, using the ordinary prime-count lower bound. -/
+lemma dstar_mangoldt_loss_error_le_base (n a b : ℕ) (ha : 41 ≤ a)
+    (hn : 4000000000000000000 < n) (hhi : n < 2^65)
+    (hπ : ((n-2 : ℕ) : ℝ)/45 ≤ ((n-2).primesLE.card : ℝ)) :
+    dstarMangoldtLoss n a b ≤ dstarPrimeLoss n a b + ((dstarSieveBase n).card : ℝ)/1000000 := by
+  have hn0 : 0 < n := (by decide : 0 < (4000000000000000000 : ℕ)).trans hn
+  have hbase := dstar_prime_count_le_base_add n hn0 hhi
+  have hx : 3999999999999999999 ≤ n-2 := by omega
+  have hs : 1999999999 ≤ (n-2).sqrt := Nat.le_sqrt.mpr ((by decide :
+    (1999999999 : ℕ)*1999999999 ≤ 3999999999999999999).trans hx)
+  have hmul : 1999999999 * (n-2).sqrt ≤ n-2 :=
+    (Nat.mul_le_mul_right _ hs).trans (Nat.sqrt_le _)
+  have hmulR : (1999999999 : ℝ) * ((n-2).sqrt : ℝ) ≤ ((n-2 : ℕ) : ℝ) := by exact_mod_cast hmul
+  have hxR : (3999999999999999999 : ℝ) ≤ ((n-2 : ℕ) : ℝ) := by exact_mod_cast hx
+  have herr := (dstar_mangoldt_loss_error n a b ha hhi).2
+  rw [dstar_loss_in_eq_exact_prime_loss n a b ha] at herr
+  linarith only [hbase, hπ, hmulR, hxR, herr]
+
+
+/-- The budget comparison at minimum density. The hypotheses on `X` and the
+log scale follow from lower bounds for ordinary prime counting in the D* range. -/
+lemma dstar_large_budget_ge (n : ℕ) (h30 : 30 ∣ n) (hcop : (1001 : ℕ).Coprime n)
+    (hX : (10000000 : ℝ) ≤ (dstarSieveBase n).card)
+    (hH : dstarLogScale (n-2) ≤ ((dstarSieveBase n).card : ℝ)/41) :
+    (505/1000 : ℝ) * ((dstarSieveBase n).card : ℝ) ≤ dstarRemainingLargeBudget n h30 := by
+  have hsmall := dstar_small_loss_bound_active_le n h30
+  have hV := dstar_sieveDensity16_eq_min_of_coprime n h30 hcop
+  rw [dstarSmallLossBound, hV] at hsmall
+  unfold dstarRemainingLargeBudget dstarError16
+  rw [hV]
+  linarith only [hsmall, hX, hH]
+
+/-- A finite-average comparison for the true losses, with actual counting of
+the final sifted candidates. The input `T` can be any upper bound on the total base. -/
+lemma dstar_large_loss_average_lt (N : Finset ℕ) (T : ℝ) (z : ℕ) (hz : 41 ≤ z)
+    (hbase : (∑ n ∈ N, ((dstarSieveBase n).card : ℝ)) ≤ T)
+    (hupper : (∑ n ∈ N, ((dstarSifted n 41).card : ℝ)) ≤
+      (534/1000 : ℝ)*(∑ n ∈ N, ((dstarSieveBase n).card : ℝ)))
+    (hlower : (34/1000 : ℝ)*T < ∑ n ∈ N, ((dstarSifted n z).card : ℝ)) :
+    (∑ n ∈ N, dstarPrimeLoss n 41 z) < (1/2 : ℝ)*(∑ n ∈ N, ((dstarSieveBase n).card : ℝ)) := by
+  have hsum : (∑ n ∈ N, ((dstarSifted n 41).card : ℝ)) =
+      (∑ n ∈ N, ((dstarSifted n z).card : ℝ)) + ∑ n ∈ N, dstarPrimeLoss n 41 z := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl (fun n _ => ?_)
+    rw [← dstar_loss_in_eq_exact_prime_loss n 41 z le_rfl, ← Nat.cast_add]
+    exact_mod_cast (dstar_buchstab_card n 41 z hz)
+  linarith only [hsum, hbase, hupper, hlower]
+
+/-- Positive base mass for which the pointwise large-loss margin holds. -/
+lemma dstar_fixed_cutoff_positive_mass_of_prime_loss_average (N : Finset ℕ)
+    (h30 : ∀ n ∈ N, 30 ∣ n) (hcop : ∀ n ∈ N, (1001 : ℕ).Coprime n)
+    (hX : ∀ n ∈ N, (10000000 : ℝ) ≤ (dstarSieveBase n).card)
+    (hH : ∀ n ∈ N, dstarLogScale (n-2) ≤ ((dstarSieveBase n).card : ℝ)/41)
+    (hloss : (∑ n ∈ N, dstarPrimeLoss n 41 3000000) <
+      (1/2 : ℝ)*(∑ n ∈ N, ((dstarSieveBase n).card : ℝ))) :
+    (2/275 : ℝ)*(∑ n ∈ N, ((dstarSieveBase n).card : ℝ)) <
+      ∑ n ∈ N.attach.filter (fun n => dstarPrimeLoss n.val 41 3000000 <
+        dstarRemainingLargeBudget n.val (h30 n.val n.property)), ((dstarSieveBase n.val).card : ℝ) := by
+  let X := fun n : ↥N => ((dstarSieveBase n.val).card : ℝ)
+  let L := fun n : ↥N => dstarPrimeLoss n.val 41 3000000
+  let B := fun n : ↥N => dstarRemainingLargeBudget n.val (h30 n.val n.property)
+  have hlo : (505/1000 : ℝ)*(∑ n ∈ N.attach, X n) ≤ ∑ n ∈ N.attach, B n := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum (fun n _ => dstar_large_budget_ge n.val (h30 _ n.property)
+      (hcop _ n.property) (hX _ n.property) (hH _ n.property))
+  have htotal : (∑ n ∈ N.attach, L n) < (1/2 : ℝ)*(∑ n ∈ N.attach, X n) := by
+    dsimp only [L, X]
+    rw [Finset.sum_attach N (fun n => dstarPrimeLoss n 41 3000000),
+      Finset.sum_attach N (fun n => ((dstarSieveBase n).card : ℝ))]
+    exact hloss
+  have hupper (n : ↥N) : B n - L n ≤ if L n < B n then (11/16 : ℝ)*X n else 0 := by
+    by_cases h : L n < B n
+    · have hV := dstar_sieveDensity16_eq_min_of_coprime n.val (h30 _ n.property) (hcop _ n.property)
+      have h₁ : 0 ≤ dstarError16 n.val := by unfold dstarError16 dstarLogScale; positivity
+      have h₂ : 0 ≤ dstarSmallLossBoundActive n.val (h30 _ n.property) := by
+        unfold dstarSmallLossBoundActive
+        refine Finset.sum_nonneg (fun q _ => ?_)
+        rw [hV]
+        unfold dstarLogScale
+        positivity
+      have h₃ : 0 ≤ L n := by
+        change 0 ≤ dstarPrimeLoss n.val 41 3000000
+        rw [← dstar_loss_in_eq_exact_prime_loss _ _ _ le_rfl]
+        positivity
+      rw [ite_eq_left h]
+      dsimp only [B, X]
+      rw [dstarRemainingLargeBudget, hV]
+      linarith only [h₁, h₂, h₃]
+    · rw [ite_eq_right h]
+      exact sub_nonpos.mpr (not_lt.mp h)
+  have hsum := Finset.sum_le_sum (s := N.attach) (fun n _ => hupper n)
+  rw [Finset.sum_sub_distrib, ← Finset.sum_filter, ← Finset.mul_sum] at hsum
+  have hgoal : (2/275 : ℝ)*(∑ n ∈ N.attach, X n) <
+      ∑ n ∈ N.attach.filter (fun n => L n < B n), X n := by
+    linarith only [hsum, htotal, hlo]
+  dsimp only [X] at hgoal
+  rw [Finset.sum_attach N (fun n => ((dstarSieveBase n).card : ℝ))] at hgoal
+  exact hgoal
+
+/-- Exact rational comparisons for the CRT interval counts and the BMOR
+prime-pair count in the finite averaging interval. -/
+lemma dstar_prime_loss_average_numeric :
+    let A : ℚ := 4000000000000033000
+    let B : ℚ := 25000000000000000000
+    let P : ℚ := 12000000000000000000
+    let R : ℚ := 100000000000000000
+    let δ : ℚ := 720/30030
+    let T := (513/(500*42))*(δ*(B^2-A^2)/2 + 2*B*30030)
+    let Xmin := (δ*(B-A)-30030)*((A-2)/45-64)
+    let err := (7420738134810+30030)*(513/(500*42))*B + 101*B
+    let rmin := (13/160)*(B-P-R)/45 - 8*B/(840*39^2) - 1
+    0 < T ∧ 0 < Xmin ∧ 0 < rmin ∧
+      err < ((534/1000 : ℚ)-131725440/247110827)*Xmin ∧
+      (34/1000 : ℚ)*T < (P/45-37)*rmin := by
+  norm_num
+
+
+-- Use the numerical specifications only in arithmetic goals. Reducing these
+-- endpoints inside a cardinality can start computing the whole interval.
+irreducible_def dstarAverageStart : ℕ := 4000000000000033000
+irreducible_def dstarAverageEnd : ℕ := 25000000000000000000
+irreducible_def dstarAveragePrimeEnd : ℕ := 12000000000000000000
+irreducible_def dstarAverageSecondStart : ℕ := 100000000000000000
+
+/-- The progression family used for the finite prime-loss average. -/
+def dstarPrimeAverageDomain : Finset ℕ :=
+  (Finset.Ioc dstarAverageStart dstarAverageEnd).filter (fun n => 30 ∣ n ∧ (1001 : ℕ).Coprime n)
+
+def dstarAverageFirstPrimes : Finset ℕ := dstarAveragePrimeEnd.primesLE.filter (fun p => 37 < p)
+
+private def dstarPrimePairInterval (p : ℕ) : Finset ℕ :=
+  Finset.Ioc (max dstarAverageSecondStart (dstarAverageStart-p)) (dstarAverageEnd-p)
+
+/-- The prime progression count on the second summand, centered at `-p`. -/
+def dstarPrimePairProgression (p d : ℕ) : Finset ℕ :=
+  (dstarPrimePairInterval p).filter (fun r => r.Prime ∧ d ∣ p+r)
+
+private def dstarPrimePairColumn (p : ℕ) : Finset ℕ :=
+  (dstarPrimePairProgression p 30).filter (fun r => (1001 : ℕ).Coprime (p+r) ∧ p ≠ r)
+
+noncomputable def dstarPrimePairAPError : ℝ :=
+  2 * (dstarAverageEnd : ℝ) / (840*39^2)
+
+/-- BMOR estimates in the four translated progressions, with a common
+logarithmic-integral increment for each fixed first summand. -/
+def dstarPrimePairAPInput : Prop :=
+  ∀ p ∈ dstarAverageFirstPrimes, ∃ center : ℝ,
+    ((dstarAverageEnd : ℝ)-dstarAveragePrimeEnd-dstarAverageSecondStart)/45 ≤ center ∧
+    ∀ d ∈ ({30,210,330,390} : Finset ℕ),
+      |((dstarPrimePairProgression p d).card : ℝ)-center/(d.totient : ℝ)| ≤ dstarPrimePairAPError
+
+private lemma dstar_prime_pair_column_count (p : ℕ) :
+    (dstarPrimePairProgression p 30).card ≤ (dstarPrimePairColumn p).card +
+      (dstarPrimePairProgression p 210).card + (dstarPrimePairProgression p 330).card +
+      (dstarPrimePairProgression p 390).card + 1 := by
+  let G := dstarPrimePairColumn p
+  let B₇ := dstarPrimePairProgression p 210
+  let B₁₁ := dstarPrimePairProgression p 330
+  let B₁₃ := dstarPrimePairProgression p 390
+  let E : Finset ℕ := {p}
+  have hsub : dstarPrimePairProgression p 30 ⊆ ((((G ∪ B₇) ∪ B₁₁) ∪ B₁₃) ∪ E) := by
+    intro r hr
+    obtain ⟨hI,hprime,h30⟩ := Finset.mem_filter.mp hr
+    by_cases he : p = r
+    · exact Finset.mem_union_right _ (Finset.mem_singleton.mpr he.symm)
+    by_cases hc : (1001 : ℕ).Coprime (p+r)
+    · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hr,hc,he⟩))))
+    have hbad : (7 ∣ p+r) ∨ (11 ∣ p+r) ∨ (13 ∣ p+r) := by
+      by_contra! h
+      exact hc (by
+        rw [show (1001 : ℕ) = (7*11)*13 by decide, Nat.coprime_mul_iff_left, Nat.coprime_mul_iff_left]
+        exact ⟨⟨(Nat.Prime.coprime_iff_not_dvd (by decide : Nat.Prime 7)).mpr h.1,
+          (Nat.Prime.coprime_iff_not_dvd (by decide : Nat.Prime 11)).mpr h.2.1⟩,
+          (Nat.Prime.coprime_iff_not_dvd (by decide : Nat.Prime 13)).mpr h.2.2⟩)
+    rcases hbad with h₇ | h₁₁ | h₁₃
+    · have hD : 210 ∣ p+r := (by decide : (30 : ℕ).Coprime 7).mul_dvd_of_dvd_of_dvd h30 h₇
+      exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hI,hprime,hD⟩))))
+    · have hD : 330 ∣ p+r := (by decide : (30 : ℕ).Coprime 11).mul_dvd_of_dvd_of_dvd h30 h₁₁
+      exact Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hI,hprime,hD⟩)))
+    · have hD : 390 ∣ p+r := (by decide : (30 : ℕ).Coprime 13).mul_dvd_of_dvd_of_dvd h30 h₁₃
+      exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hI,hprime,hD⟩))
+  calc
+    _ ≤ ((((G ∪ B₇) ∪ B₁₁) ∪ B₁₃) ∪ E).card := Finset.card_le_card hsub
+    _ ≤ _ := by
+      have h₀ := Finset.card_union_le G B₇
+      have h₁ := Finset.card_union_le (G ∪ B₇) B₁₁
+      have h₂ := Finset.card_union_le ((G ∪ B₇) ∪ B₁₁) B₁₃
+      have h₃ := Finset.card_union_le (((G ∪ B₇) ∪ B₁₁) ∪ B₁₃) E
+      have hE : E.card = 1 := Finset.card_singleton p
+      linarith only [h₀,h₁,h₂,h₃,hE]
+
+noncomputable def dstarPrimePairColumnLower : ℝ :=
+  (13/160 : ℝ)*((dstarAverageEnd : ℝ)-dstarAveragePrimeEnd-dstarAverageSecondStart)/45 -
+    4*dstarPrimePairAPError - 1
+
+private lemma dstar_prime_pair_column_ge (p : ℕ) (hp : p ∈ dstarAverageFirstPrimes) (hAP : dstarPrimePairAPInput) :
+    dstarPrimePairColumnLower ≤ ((dstarPrimePairColumn p).card : ℝ) := by
+  obtain ⟨center, hcenter, h⟩ := hAP p hp
+  have h₀ := (abs_le.mp (h 30 (by decide))).1
+  have h₁ := (abs_le.mp (h 210 (by decide))).2
+  have h₂ := (abs_le.mp (h 330 (by decide))).2
+  have h₃ := (abs_le.mp (h 390 (by decide))).2
+  have hC : ((dstarPrimePairProgression p 30).card : ℝ) ≤ (dstarPrimePairColumn p).card +
+      (dstarPrimePairProgression p 210).card + (dstarPrimePairProgression p 330).card +
+      (dstarPrimePairProgression p 390).card + 1 := by exact_mod_cast dstar_prime_pair_column_count p
+  have hphi : (30 : ℕ).totient = 8 ∧ (210 : ℕ).totient = 48 ∧ (330 : ℕ).totient = 80 ∧
+      (390 : ℕ).totient = 96 := by decide +kernel
+  obtain ⟨h30,h210,h330,h390⟩ := hphi
+  rw [h30] at h₀
+  rw [h210] at h₁
+  rw [h330] at h₂
+  rw [h390] at h₃
+  unfold dstarPrimePairColumnLower
+  linarith only [hC,hcenter,h₀,h₁,h₂,h₃]
+
+private lemma dstar_prime_pair_sum_le_sifted (z : ℕ) (F N : Finset ℕ) (C : ℕ → Finset ℕ)
+    (hpairs : ∀ p ∈ F, ∀ r ∈ C p, p+r ∈ N ∧ p.Prime ∧ r.Prime ∧ z ≤ r ∧ p ≠ r) :
+    (∑ p ∈ F, (C p).card) ≤ ∑ n ∈ N, (dstarSifted n z).card := by
+  let f := fun j : Σ _ : ℕ, ℕ => (⟨j.1+j.2,j.1⟩ : Σ _ : ℕ, ℕ)
+  rw [← Finset.card_sigma, ← Finset.card_sigma]
+  refine Finset.card_le_card_of_injOn f ?_ ?_
+  · rintro ⟨p,r⟩ h
+    change (⟨p,r⟩ : Σ _ : ℕ, ℕ) ∈ F.sigma C at h
+    obtain ⟨hp,hr⟩ := Finset.mem_sigma.mp h
+    obtain ⟨hN, hpp, hprime, hzr, hne⟩ := hpairs p hp r hr
+    have hnp : ¬ p ∣ p+r := by
+      intro hd
+      have hdr : p ∣ r := Nat.add_sub_cancel_left p r ▸ Nat.dvd_sub hd (dvd_refl p)
+      exact hne ((Nat.prime_dvd_prime_iff_eq hpp hprime).mp hdr)
+    change f ⟨p,r⟩ ∈ N.sigma (fun n => dstarSifted n z)
+    refine Finset.mem_sigma.mpr ⟨hN, ?_⟩
+    change p ∈ dstarSifted (p+r) z
+    rw [dstar_sifted_eq_filter_minFac]
+    have hple : p ≤ p+r-2 := by have := hprime.two_le; omega
+    refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Nat.mem_primesLE.mpr ⟨hple,hpp⟩, hnp⟩, ?_⟩
+    rwa [Nat.add_sub_cancel_left, hprime.minFac_eq]
+  · rintro ⟨p,r⟩ _ ⟨p',r'⟩ _ he
+    have hp : p = p' := congrArg (fun j : Σ _ : ℕ, ℕ => j.2) he
+    have hn : p+r = p'+r' := congrArg Sigma.fst he
+    have hr : r = r' := Nat.add_left_cancel (by simpa only [hp] using hn)
+    exact Sigma.ext hp (heq_of_eq hr)
+
+private lemma dstar_prime_pair_columns_le_sifted_sum :
+    (∑ p ∈ dstarAverageFirstPrimes, (dstarPrimePairColumn p).card) ≤
+      ∑ n ∈ dstarPrimeAverageDomain, (dstarSifted n 3000000).card := by
+  refine dstar_prime_pair_sum_le_sifted 3000000 dstarAverageFirstPrimes dstarPrimeAverageDomain
+    dstarPrimePairColumn (fun p hp r hr => ?_)
+  obtain ⟨hpr,_⟩ := Finset.mem_filter.mp hp
+  obtain ⟨hple,hpp⟩ := Nat.mem_primesLE.mp hpr
+  obtain ⟨hr,hcop,hne⟩ := Finset.mem_filter.mp hr
+  obtain ⟨hr,hprime,h30⟩ := Finset.mem_filter.mp hr
+  obtain ⟨hlo,hhi⟩ := Finset.mem_Ioc.mp hr
+  have hmax : dstarAverageStart-p < r := (le_max_right _ _).trans_lt hlo
+  have hmin : dstarAverageSecondStart < r := (le_max_left _ _).trans_lt hlo
+  have hP : dstarAveragePrimeEnd ≤ dstarAverageEnd := by
+    norm_num [dstarAveragePrimeEnd_def,dstarAverageEnd_def]
+  have hI : p+r ∈ Finset.Ioc dstarAverageStart dstarAverageEnd :=
+    Finset.mem_Ioc.mpr ⟨by omega, by omega⟩
+  have hz : 3000000 ≤ dstarAverageSecondStart := by norm_num [dstarAverageSecondStart_def]
+  exact ⟨Finset.mem_filter.mpr ⟨hI,h30,hcop⟩, hpp, hprime, hz.trans hmin.le, hne⟩
+
+private lemma dstar_primesLE_card_le_filter_add (u k : ℕ) :
+    u.primesLE.card ≤ (u.primesLE.filter (fun p => k < p)).card + k := by
+  have hsplit := Finset.card_filter_add_card_filter_not (s := u.primesLE) (fun p => k < p)
+  rw [← hsplit]
+  apply Nat.add_le_add_left
+  calc
+    _ ≤ (Finset.Icc 1 k).card := by
+      refine Finset.card_le_card (fun p hp => ?_)
+      obtain ⟨hp,hlo⟩ := Finset.mem_filter.mp hp
+      exact Finset.mem_Icc.mpr ⟨(Nat.mem_primesLE.mp hp).2.pos,Nat.le_of_not_gt hlo⟩
+    _ = k := by rw [Nat.card_Icc, Nat.add_sub_cancel]
+
+private lemma dstar_columns_lower (F N : Finset ℕ) (C S : ℕ → Finset ℕ) (P R : ℝ)
+    (hP : P ≤ (F.card : ℝ)) (hR : 0 ≤ R)
+    (hcol : ∀ p ∈ F, R ≤ ((C p).card : ℝ))
+    (hsum : (∑ p ∈ F, (C p).card) ≤ ∑ n ∈ N, (S n).card) :
+    P*R ≤ ∑ n ∈ N, ((S n).card : ℝ) := by
+  calc
+    _ ≤ (F.card : ℝ)*R := mul_le_mul_of_nonneg_right hP hR
+    _ = ∑ _p ∈ F, R := by rw [Finset.sum_const,nsmul_eq_mul]
+    _ ≤ ∑ p ∈ F, ((C p).card : ℝ) := Finset.sum_le_sum hcol
+    _ ≤ _ := by exact_mod_cast hsum
+
+/-- A prime-pair contribution to the final sifted mass. The only distribution
+inputs are the ordinary prime-count lower bound and the four BMOR progressions. -/
+lemma dstar_prime_pair_average_lower
+    (hπ : (dstarAveragePrimeEnd : ℝ)/45 ≤ (dstarAveragePrimeEnd.primesLE.card : ℝ))
+    (hAP : dstarPrimePairAPInput) :
+    ((dstarAveragePrimeEnd : ℝ)/45-37)*dstarPrimePairColumnLower ≤
+      ∑ n ∈ dstarPrimeAverageDomain, ((dstarSifted n 3000000).card : ℝ) := by
+  have hcard : dstarAveragePrimeEnd.primesLE.card ≤ dstarAverageFirstPrimes.card + 37 :=
+    dstar_primesLE_card_le_filter_add dstarAveragePrimeEnd 37
+  have hcardR : (dstarAveragePrimeEnd.primesLE.card : ℝ) ≤ (dstarAverageFirstPrimes.card : ℝ)+37 := by
+    simpa only [Nat.cast_add, Nat.cast_ofNat] using (Nat.cast_le.mpr hcard :
+      (dstarAveragePrimeEnd.primesLE.card : ℝ) ≤ ((dstarAverageFirstPrimes.card + 37 : ℕ) : ℝ))
+  have hpos : 0 ≤ dstarPrimePairColumnLower := by
+    norm_num [dstarPrimePairColumnLower,dstarAverageEnd_def,dstarAveragePrimeEnd_def,
+      dstarAverageSecondStart_def,dstarPrimePairAPError]
+  have hmass : (dstarAveragePrimeEnd : ℝ)/45-37 ≤ (dstarAverageFirstPrimes.card : ℝ) :=
+    sub_le_iff_le_add.mpr (hπ.trans hcardR)
+  exact dstar_columns_lower dstarAverageFirstPrimes dstarPrimeAverageDomain
+    dstarPrimePairColumn (fun n => dstarSifted n 3000000)
+    ((dstarAveragePrimeEnd : ℝ)/45-37) dstarPrimePairColumnLower hmass hpos
+    (fun p hp => dstar_prime_pair_column_ge p hp hAP) dstar_prime_pair_columns_le_sifted_sum
+
+noncomputable def dstarPrimeAverageScale : ℝ :=
+  (513/(500*42) : ℝ)*((720/30030)*((dstarAverageEnd : ℝ)^2-(dstarAverageStart : ℝ)^2)/2 +
+    2*(dstarAverageEnd : ℝ)*30030)
+
+/-- The strict loss bound on the declared family, using the upper lattice
+counts for the base and the cutoff at 41 and the explicit prime-pair input. -/
+lemma dstar_true_prime_loss_average_lt
+    (hπ : (dstarAveragePrimeEnd : ℝ)/45 ≤ (dstarAveragePrimeEnd.primesLE.card : ℝ))
+    (hAP : dstarPrimePairAPInput)
+    (hbase : (∑ n ∈ dstarPrimeAverageDomain, ((dstarSieveBase n).card : ℝ)) ≤ dstarPrimeAverageScale)
+    (h41 : (∑ n ∈ dstarPrimeAverageDomain, ((dstarSifted n 41).card : ℝ)) ≤
+      (534/1000 : ℝ)*(∑ n ∈ dstarPrimeAverageDomain, ((dstarSieveBase n).card : ℝ))) :
+    (∑ n ∈ dstarPrimeAverageDomain, dstarPrimeLoss n 41 3000000) <
+      (1/2 : ℝ)*(∑ n ∈ dstarPrimeAverageDomain, ((dstarSieveBase n).card : ℝ)) ∧
+    (∑ n ∈ dstarPrimeAverageDomain, dstarPrimeLoss n 41 3000000) < (517/1000 : ℝ)*dstarPrimeAverageScale := by
+  have hpairs := dstar_prime_pair_average_lower hπ hAP
+  have hnum : (34/1000 : ℝ)*dstarPrimeAverageScale < ((dstarAveragePrimeEnd : ℝ)/45-37)*dstarPrimePairColumnLower := by
+    norm_num [dstarPrimeAverageScale,dstarPrimePairColumnLower,dstarPrimePairAPError,
+      dstarAverageStart_def,dstarAverageEnd_def,dstarAveragePrimeEnd_def,dstarAverageSecondStart_def]
+  have h := dstar_large_loss_average_lt dstarPrimeAverageDomain dstarPrimeAverageScale 3000000
+    (by decide) hbase h41 (hnum.trans_le hpairs)
+  have hT : 0 ≤ dstarPrimeAverageScale := by
+    norm_num [dstarPrimeAverageScale,dstarAverageStart_def,dstarAverageEnd_def]
+  exact ⟨h, h.trans_le ((mul_le_mul_of_nonneg_left hbase (by norm_num)).trans
+    (mul_le_mul_of_nonneg_right (by norm_num) hT))⟩
+
+private lemma dstar_nonempty_card_of_sum (N : Finset ℕ) (S : ℕ → Finset ℕ) (K : ℕ) (M : ℝ)
+    (hM : 0 ≤ M) (hsum : (K : ℝ)*M < ∑ n ∈ N, ((S n).card : ℝ))
+    (hcap : ∀ n ∈ N, ((S n).card : ℝ) ≤ M) :
+    K < (N.filter (fun n => (S n).Nonempty)).card := by
+  let G := N.filter (fun n => (S n).Nonempty)
+  have he : (∑ n ∈ G, ((S n).card : ℝ)) = ∑ n ∈ N, ((S n).card : ℝ) := by
+    refine Finset.sum_subset (Finset.filter_subset _ _) (fun n hn hnot => ?_)
+    have hne : ¬(S n).Nonempty := fun h => hnot (Finset.mem_filter.mpr ⟨hn,h⟩)
+    simp only [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty, Nat.cast_zero]
+  have hu : (∑ n ∈ G, ((S n).card : ℝ)) ≤ (G.card : ℝ)*M := by
+    rw [← nsmul_eq_mul, ← Finset.sum_const]
+    exact Finset.sum_le_sum (fun n hn => hcap n (Finset.filter_subset _ _ hn))
+  rw [← he] at hsum
+  exact_mod_cast (lt_of_mul_lt_mul_right (hsum.trans_le hu) hM)
+
+/-- Many distinct inputs have a survivor, from the same four-progression
+estimate. No positivity hypothesis for individual losses is needed. -/
+lemma dstar_prime_average_survivor_card_gt
+    (hπlo : (dstarAveragePrimeEnd : ℝ)/45 ≤ (dstarAveragePrimeEnd.primesLE.card : ℝ))
+    (hπhi : (dstarAverageEnd.primesLE.card : ℝ) ≤ (513/(500*42) : ℝ)*dstarAverageEnd)
+    (hAP : dstarPrimePairAPInput) :
+    10000000000000000 < (dstarPrimeAverageDomain.filter (fun n => (dstarSifted n 3000000).Nonempty)).card := by
+  let M : ℝ := (513/(500*42) : ℝ)*dstarAverageEnd
+  have hM : 0 ≤ M := by dsimp only [M]; positivity
+  have hnum : ((10000000000000000 : ℕ) : ℝ)*M <
+      ((dstarAveragePrimeEnd : ℝ)/45-37)*dstarPrimePairColumnLower := by
+    norm_num [M,dstarPrimePairColumnLower,dstarPrimePairAPError,dstarAverageEnd_def,
+      dstarAveragePrimeEnd_def,dstarAverageSecondStart_def]
+  refine dstar_nonempty_card_of_sum dstarPrimeAverageDomain (fun n => dstarSifted n 3000000)
+    10000000000000000 M hM (hnum.trans_le (dstar_prime_pair_average_lower hπlo hAP)) (fun n hn => ?_)
+  have hnB : n ≤ dstarAverageEnd := (Finset.mem_Ioc.mp (Finset.mem_filter.mp hn).1).2
+  have hsub : dstarSifted n 3000000 ⊆ dstarAverageEnd.primesLE := by
+    intro p hp
+    rw [dstar_sifted_eq_filter_minFac] at hp
+    obtain ⟨hple,hpp⟩ := Nat.mem_primesLE.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).1
+    exact Nat.mem_primesLE.mpr ⟨hple.trans ((Nat.sub_le _ _).trans hnB),hpp⟩
+  have hcard : ((dstarSifted n 3000000).card : ℝ) ≤ (dstarAverageEnd.primesLE.card : ℝ) :=
+    Nat.cast_le.mpr (Finset.card_le_card hsub)
+  exact hcard.trans hπhi
+
+
+/-- The exact large-loss margin at the same cutoff as the desired sieve set. -/
+lemma dstar_sifted_nonempty_of_prime_loss (n z : ℕ) (hz : 41 ≤ z)
+    (hn : 0 < n) (hhi : n < 2^65) (h30 : 30 ∣ n) (hAP : dstarBMORInputSmall (n-2))
+    (hmargin : dstarPrimeLoss n 41 z < dstarRemainingLargeBudget n h30) :
+    (dstarSifted n z).Nonempty := by
+  have hL := dstar_sifted16_card_ge_density n hn hhi h30 (dstar_bmor16_of_small hAP)
+  have hs := dstar_loss_small_le_active n hn hhi h30 hAP
+  have h₁ : (dstarSifted n 16).card = (dstarSifted n 40).card + dstarLossSmall n :=
+    dstar_buchstab_card n 16 40 (by decide)
+  have h₂ : (dstarSifted n 40).card = (dstarSifted n z).card + dstarLossIn n 41 z := by
+    have h : (dstarSifted n 40).card = (dstarSifted n z).card + dstarLossIn n 40 z :=
+      dstar_buchstab_card n 40 z ((by decide : 40 ≤ 41).trans hz)
+    rwa [dstarLossIn, dstar_loss_primes_40_eq_41] at h
+  have hsplit : ((dstarSifted n 16).card : ℝ) =
+      ((dstarSifted n z).card : ℝ) + (dstarLossSmall n : ℝ) + dstarPrimeLoss n 41 z := by
+    rw [← dstar_loss_in_eq_exact_prime_loss _ _ _ le_rfl, ← Nat.cast_add, ← Nat.cast_add]
+    exact_mod_cast (show (dstarSifted n 16).card = _ by omega)
+  unfold dstarRemainingLargeBudget at hmargin
+  have hpos : (0 : ℝ) < (dstarSifted n z).card := by linarith only [hL, hs, hsplit, hmargin]
+  exact Finset.card_pos.mp (by exact_mod_cast hpos)
+
+lemma dstar_sifted_nonempty_of_mangoldt_loss (n z : ℕ) (hz : 41 ≤ z)
+    (hn : 0 < n) (hhi : n < 2^65) (h30 : 30 ∣ n) (hAP : dstarBMORInputSmall (n-2))
+    (hmargin : dstarMangoldtLoss n 41 z < dstarRemainingLargeBudget n h30) :
+    (dstarSifted n z).Nonempty := by
+  apply dstar_sifted_nonempty_of_prime_loss n z hz hn hhi h30 hAP
+  rw [← dstar_loss_in_eq_exact_prime_loss _ _ _ le_rfl]
+  exact (dstar_mangoldt_loss_error _ _ _ le_rfl hhi).1.trans_lt hmargin
+
+private lemma dstar_even_cutoff_ge_41 (n : ℕ) (hn : 4000000000000000000 < n) :
+    41 ≤ dstarEvenCutoff n := by
+  by_contra! ht
+  have hgeom := (dstar_even_cutoff_spec n).2.2
+  have hle : dstarEvenCutoff n ≤ 40 := by omega
+  have H : n ≤ 40*(40+1)^2 := hgeom.trans (Nat.mul_le_mul hle (Nat.pow_le_pow_left (Nat.succ_le_succ hle) 2))
+  omega
+
+lemma dstar_adaptive_nonempty_of_mangoldt_loss (n : ℕ) (hn : 4000000000000000000 < n)
+    (hhi : n < 2^65) (h30 : 30 ∣ n) (hAP : dstarBMORInputSmall (n-2))
+    (hmargin : dstarMangoldtLoss n 41 (dstarEvenCutoff n) < dstarRemainingLargeBudget n h30) :
+    (dstarSifted n (dstarEvenCutoff n)).Nonempty := by
+  exact dstar_sifted_nonempty_of_mangoldt_loss n _ (dstar_even_cutoff_ge_41 n hn)
+    ((by decide : 0 < 4000000000000000000).trans hn) hhi h30 hAP hmargin
+
+/-- The exact pointwise criterion before estimating the starting population. -/
+lemma dstar_sifted_nonempty_iff_prime_loss_lt (n z : ℕ) (hz : 41 ≤ z) :
+    (dstarSifted n z).Nonempty ↔ dstarPrimeLoss n 41 z < ((dstarSifted n 41).card : ℝ) := by
+  rw [← dstar_loss_in_eq_exact_prime_loss n 41 z le_rfl, ← Finset.card_pos]
+  have h : (dstarSifted n 41).card = (dstarSifted n z).card + dstarLossIn n 41 z :=
+    dstar_buchstab_card n 41 z hz
+  rw [h, Nat.cast_add, lt_add_iff_pos_left]
+  exact_mod_cast (Iff.rfl : 0 < (dstarSifted n z).card ↔ 0 < (dstarSifted n z).card)
+
+lemma dstar_prime_average_adaptive_survivor_card_gt
+    (hπlo : (dstarAveragePrimeEnd : ℝ)/45 ≤ (dstarAveragePrimeEnd.primesLE.card : ℝ))
+    (hπhi : (dstarAverageEnd.primesLE.card : ℝ) ≤ (513/(500*42) : ℝ)*dstarAverageEnd)
+    (hAP : dstarPrimePairAPInput) :
+    10000000000000000 < (dstarPrimeAverageDomain.filter
+      (fun n => (dstarSifted n (dstarEvenCutoff n)).Nonempty)).card := by
+  refine (dstar_prime_average_survivor_card_gt hπlo hπhi hAP).trans_le (Finset.card_le_card ?_)
+  intro n hn
+  obtain ⟨hN, hS⟩ := Finset.mem_filter.mp hn
+  have hnB := (Finset.mem_Ioc.mp (Finset.mem_filter.mp hN).1).2
+  have hup : n < 27000000000000000000 := hnB.trans_lt (by norm_num [dstarAverageEnd_def])
+  have hsub := dstar_sifted_antitone n (dstar_even_cutoff_le_3000000 n hup)
+  exact Finset.mem_filter.mpr ⟨hN, hS.mono hsub⟩
+
+/-- The same average loss bound holds when each input uses its own cutoff. -/
+lemma dstar_true_adaptive_prime_loss_average_lt
+    (hπ : (dstarAveragePrimeEnd : ℝ)/45 ≤ (dstarAveragePrimeEnd.primesLE.card : ℝ))
+    (hAP : dstarPrimePairAPInput)
+    (hbase : (∑ n ∈ dstarPrimeAverageDomain, ((dstarSieveBase n).card : ℝ)) ≤ dstarPrimeAverageScale)
+    (h41 : (∑ n ∈ dstarPrimeAverageDomain, ((dstarSifted n 41).card : ℝ)) ≤
+      (534/1000 : ℝ)*(∑ n ∈ dstarPrimeAverageDomain, ((dstarSieveBase n).card : ℝ))) :
+    (∑ n ∈ dstarPrimeAverageDomain, dstarPrimeLoss n 41 (dstarEvenCutoff n)) <
+      (1/2 : ℝ)*(∑ n ∈ dstarPrimeAverageDomain, ((dstarSieveBase n).card : ℝ)) ∧
+    (∑ n ∈ dstarPrimeAverageDomain, dstarPrimeLoss n 41 (dstarEvenCutoff n)) <
+      (517/1000 : ℝ)*dstarPrimeAverageScale := by
+  have hle : (∑ n ∈ dstarPrimeAverageDomain, dstarPrimeLoss n 41 (dstarEvenCutoff n)) ≤
+      ∑ n ∈ dstarPrimeAverageDomain, dstarPrimeLoss n 41 3000000 := by
+    refine Finset.sum_le_sum (fun n hn => ?_)
+    obtain ⟨ha,hb⟩ := Finset.mem_Ioc.mp (Finset.mem_filter.mp hn).1
+    have hlo : 4000000000000000000 < n := (by norm_num [dstarAverageStart_def] :
+      4000000000000000000 ≤ dstarAverageStart).trans_lt ha
+    have hhi : n < 27000000000000000000 := hb.trans_lt (by norm_num [dstarAverageEnd_def])
+    have hz := dstar_even_cutoff_ge_41 n hlo
+    rw [dstar_prime_loss_add n 41 (dstarEvenCutoff n) 3000000 le_rfl hz
+      (dstar_even_cutoff_le_3000000 n hhi)]
+    apply le_add_of_nonneg_right
+    rw [← dstar_loss_in_eq_exact_prime_loss _ _ _ hz]
+    positivity
+  obtain ⟨hX,hT⟩ := dstar_true_prime_loss_average_lt hπ hAP hbase h41
+  exact ⟨hle.trans_lt hX, hle.trans_lt hT⟩
+
+-- END Dstar exact prime loss
+
 theorem finite_weighted_sieve_two_factor_dstar :
   ∀ n : ℕ, 4000000000000000000 < n → 30 ∣ n → (n:ℝ) < Real.exp (Real.exp (19/5)) →
   ∃ z y : ℕ, 2 < z ∧ z < y ∧ n ≤ y^3 ∧ n ≤ z * y^2 ∧
