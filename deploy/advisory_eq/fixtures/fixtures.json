@@ -1,0 +1,105 @@
+{
+  "schema": "advisory-eq/manifest@1",
+  "fixtures": [
+    {"case": "01", "expect_level": "exact",
+     "name": "byte-identical text (layer 0, no probe run)",
+     "note": "register() reuses the task via by_statement for these"},
+    {"case": "02", "expect_level": "defeq",
+     "name": "alpha-equivalent binder rename",
+     "note": "conservative layer 1 will NOT group these; the explicit pair gets probed"},
+    {"case": "03", "expect_level": "defeq",
+     "name": "definitional reduction (beta) only"},
+    {"case": "04", "expect_level": "iff-proved",
+     "name": "not defeq, but a kernel-checked iff proof exists",
+     "note": "the searcher closes both directions by unfolding the premise defs; artifact is replayable"},
+    {"case": "05", "expect_level": "unknown", "expect_reason": "probe-failed",
+     "name": "logically equivalent, searcher finds nothing",
+     "note": "false-negative honesty: no non-equivalence verdict may appear"},
+    {"case": "06", "expect_level": "unknown",
+     "name": "genuinely non-equivalent premises",
+     "note": "must never produce verified_equivalent"},
+    {"case": "07", "expect_level": "unknown", "expect_reason": "parse-failed",
+     "name": "unknown constant fails to elaborate"},
+    {"case": "08", "expect_level": "unknown", "expect_reason": "timeout",
+     "name": "subprocess timeout forced by a 1s budget",
+     "note": "timeouts are unknown, never non-equivalence"},
+    {"case": "09", "expect_level": "unknown",
+     "name": "quantifier order flipped (exists/forall)",
+     "note": "no normalizer may conflate the two; probes fail honestly"},
+    {"case": "10", "expect_level": "unknown",
+     "name": "conjunction is a strictly stronger claim",
+     "note": "one-directional implication must not yield iff-proved"},
+    {"case": "11", "expect_level": "defeq",
+     "name": "witness in conclusion only; verbatim embedding keeps binder scope",
+     "note": "also exercises the byte-identical group within one parent"}
+  ],
+  "parents": [
+    {"parent_task_id": "fixture-01",
+     "candidates": [
+       {"task_id": "fx01-a", "statement": "∀ n : ℕ, n - 0 = n"},
+       {"task_id": "fx01-b", "statement": "∀ n : ℕ, n - 0 = n"}
+     ]},
+    {"parent_task_id": "fixture-02",
+     "candidates": [
+       {"task_id": "fx02-a", "statement": "∀ n : ℕ, n + 0 = n"},
+       {"task_id": "fx02-b", "statement": "∀ m : ℕ, m + 0 = m"}
+     ],
+     "explicit_pairs": [["fx02-a", "fx02-b"]]},
+    {"parent_task_id": "fixture-03",
+     "candidates": [
+       {"task_id": "fx03-a", "statement": "∀ n : ℕ, (fun k => k * 1) n = n"},
+       {"task_id": "fx03-b", "statement": "∀ n : ℕ, n * 1 = n"}
+     ],
+     "explicit_pairs": [["fx03-a", "fx03-b"]]},
+    {"parent_task_id": "fixture-04",
+     "candidates": [
+       {"task_id": "fx04-a", "statement": "∀ n : ℕ, n + 1 = Nat.succ n ∧ n = n"},
+       {"task_id": "fx04-b", "statement": "∀ n : ℕ, n = n ∧ Nat.succ n = n + 1"}
+     ],
+     "explicit_pairs": [["fx04-a", "fx04-b"]]},
+    {"parent_task_id": "fixture-05",
+     "candidates": [
+       {"task_id": "fx05-a", "statement": "∀ p : ℕ → Prop, (∀ x, p x) → p 3"},
+       {"task_id": "fx05-b", "statement": "∀ p : ℕ → Prop, ¬ p 3 → ¬ ∀ x, p x"}
+     ],
+     "explicit_pairs": [["fx05-a", "fx05-b"]]},
+    {"parent_task_id": "fixture-06",
+     "candidates": [
+       {"task_id": "fx06-a", "statement": "∀ n : ℕ, n ≥ 0"},
+       {"task_id": "fx06-b", "statement": "∀ n : ℕ, n ≥ 1"}
+     ],
+     "explicit_pairs": [["fx06-a", "fx06-b"]]},
+    {"parent_task_id": "fixture-07",
+     "candidates": [
+       {"task_id": "fx07-a", "statement": "∀ n : ℕ, foo_bar_unknown_constant n = n"},
+       {"task_id": "fx07-b", "statement": "∀ n : ℕ, n = n"}
+     ],
+     "explicit_pairs": [["fx07-a", "fx07-b"]]},
+    {"parent_task_id": "fixture-08",
+     "probe": {"timeout_seconds": 1},
+     "candidates": [
+       {"task_id": "fx08-a", "statement": "∀ n : ℕ, n + 0 + 0 = n"},
+       {"task_id": "fx08-b", "statement": "∀ n : ℕ, n - 0 + 0 = n"}
+     ],
+     "explicit_pairs": [["fx08-a", "fx08-b"]]},
+    {"parent_task_id": "fixture-09",
+     "candidates": [
+       {"task_id": "fx09-a", "statement": "∃ x : ℕ, ∀ y : ℕ, y + 1 ≤ x"},
+       {"task_id": "fx09-b", "statement": "∀ y : ℕ, ∃ x : ℕ, y + 1 ≤ x"}
+     ],
+     "explicit_pairs": [["fx09-a", "fx09-b"]]},
+    {"parent_task_id": "fixture-10",
+     "candidates": [
+       {"task_id": "fx10-a", "statement": "(2 : ℕ) ≤ 4"},
+       {"task_id": "fx10-b", "statement": "(2 : ℕ) ≤ 4 ∧ (4 : ℕ) ≤ 2"}
+     ],
+     "explicit_pairs": [["fx10-a", "fx10-b"]]},
+    {"parent_task_id": "fixture-11",
+     "candidates": [
+       {"task_id": "fx11-a", "statement": "∃ x : ℝ, ∀ y : ℝ, y ≤ max x y"},
+       {"task_id": "fx11-b", "statement": "∃ x : ℝ, ∀ y : ℝ, y ≤ max x y"},
+       {"task_id": "fx11-c", "statement": "∃ a : ℝ, ∀ b : ℝ, b ≤ max a b"}
+     ],
+     "explicit_pairs": [["fx11-a", "fx11-c"]]}
+  ]
+}

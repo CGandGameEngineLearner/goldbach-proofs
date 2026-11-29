@@ -1,0 +1,215 @@
+"""Layer 2/3: generated Lean probe files, run and classified.
+
+Mechanics. For one pair of premises (S_i, S_j) the writer emits two files:
+
+  pair-<key>-defeq.lean                 layer 2
+    import <imports>
+    set_option maxHeartbeats <hb>
+    set_option maxRecDepth <rd>
+    def adv_left : Prop := S_i          (verbatim text, see below)
+    def adv_right : Prop := S_j
+    theorem adv_defeq : adv_left <-> adv_right := Iff.rfl
+
+  pair-<key>-iff.lean                   layer 3
+    same prelude, then
+    theorem adv_iff : adv_left <-> adv_right := by
+      constructor
+      . intro h; first | exact h | simp_all [adv_left, adv_right]
+      . intro h; first | exact h | simp_all [adv_left, adv_right]
+
+`Iff.rfl` elaborates exactly when the two elaborated expressions are
+definitionally equal (Lean.Meta.isDefEq semantics: same environment, same
+context, both statements elaborated as standalone Props), and because the
+resulting term is then kernel-checked it is a certified defeq witness, not
+merely a meta answer. The layer 3 script is the whole bounded searcher: any
+proof it finds is compiled to a term and kernel-checked by `lean` itself, so
+`iff-proved` always carries a replayable artifact.
+
+Statements are embedded verbatim, never rewritten: no normalization, no
+skolemization, no binder lifting, so quantifier scope, implicit arguments and
+hypothesis ranges stay exactly as submitted. The only embedding rule is
+safety: text that would change the file's meaning (comments, sorry, command
+characters, known code-execution attributes) is refused and reported as
+`unknown` with reason `unsafe-embedding` rather than executed or repaired.
+
+A probe file whose statement lines fail to elaborate yields `parse-failed`;
+that is an `unknown` subclass, not a non-equivalence verdict. There is no
+outcome anywhere in this module that reports statements as not equivalent:
+`not-defeq` and `probe-failed` are recorded as reasons, never as levels.
+"""
+
+import hashlib
+import re
+import subprocess
+import time
+
+from . import PROBE_VERSION
+
+DEFAULT_MAX_HEARTBEATS = 400000
+DEFAULT_MAX_REC_DEPTH = 512
+
+# Text that must never reach a probe file. `--`/`/-` start comments (they
+# would silently drop the rest of a line/block), `sorry` would let a probe
+# pass without a proof, and the rest are known code-execution / unsafe
+# attribute surfaces. Statements carrying any of these stay `unknown`.
+BANNED_SUBSTRINGS = (
+    "--", "/-", "sorry", "native_decide", "implemented_by",
+    "unsafe", "run_cmd", "run_tac", "macro_rules", "#eval", "#check",
+)
+
+# Lean prints diagnostics as `<file>:<line>:<col>: severity: ...` on stdout
+# (stderr stays empty on the platforms we target). The file may be an absolute
+# Windows path, so the match must tolerate `D:` before the location.
+_DIAG_LOC = re.compile(r"^.*?:(\d+):\d+: ", re.MULTILINE)
+
+
+class UnsafeEmbedding(ValueError):
+    """The statement text cannot be embedded verbatim in a probe file."""
+
+
+def pair_key(stmt_i, stmt_j):
+    """Stable, content-derived key for a pair; safe as a file-name stem."""
+    digest = hashlib.sha256(
+        (stmt_i + "\x00" + stmt_j).encode("utf-8")
+    ).hexdigest()[:20]
+    return f"pair-{digest}"
+
+
+def check_embeddable(statement):
+    for banned in BANNED_SUBSTRINGS:
+        if banned in statement:
+            raise UnsafeEmbedding(f"contains {banned!r}")
+    if "\r" in statement:
+        raise UnsafeEmbedding("contains CR")
+    if not statement.strip():
+        raise UnsafeEmbedding("blank")
+    return statement
+
+
+def _def_line(text):
+    return f"def adv_left : Prop := {text}"
+
+
+def _prelude(imports, max_heartbeats, max_rec_depth, tag):
+    """Returns (lines, physical_line_count). One element may span several
+    physical lines when a statement embeds newlines, so physical lines are
+    tracked separately from list length."""
+    lines = [f"-- advisory-eq {PROBE_VERSION} {tag} (generated; do not edit)"]
+    lines += [f"import {module}" for module in imports] or ["import Mathlib"]
+    lines += [
+        f"set_option maxHeartbeats {max_heartbeats}",
+        f"set_option maxRecDepth {max_rec_depth}",
+        "",
+    ]
+    return lines, len(lines)
+
+
+def _statement_blocks(lines, physical, statement_i, statement_j):
+    """Append the two verbatim premise defs. Returns (spans, physical)."""
+    spans = []
+    for name, text in (("adv_left", statement_i), ("adv_right", statement_j)):
+        start = physical + 1
+        lines.append(f"def {name} : Prop := {text}")
+        physical += text.count("\n") + 1
+        spans.append((start, physical))
+    return spans, physical
+
+
+def _defeq_probe(imports, statement_i, statement_j, max_heartbeats, max_rec_depth):
+    lines, physical = _prelude(imports, max_heartbeats, max_rec_depth, "layer-2 defeq probe")
+    spans, physical = _statement_blocks(lines, physical, statement_i, statement_j)
+    lines += ["", "theorem adv_defeq : adv_left ↔ adv_right := Iff.rfl"]
+    probe_line = physical + 2
+    return "\n".join(lines) + "\n", spans, probe_line
+
+
+def _iff_probe(imports, statement_i, statement_j, max_heartbeats, max_rec_depth):
+    lines, physical = _prelude(imports, max_heartbeats, max_rec_depth, "layer-3 iff probe")
+    spans, physical = _statement_blocks(lines, physical, statement_i, statement_j)
+    lines += [
+        "",
+        "theorem adv_iff : adv_left ↔ adv_right := by",
+        "  constructor",
+        "  · intro h",
+        "    first",
+        "    | exact h",
+        "    | simp_all [adv_left, adv_right]",
+        "  · intro h",
+        "    first",
+        "    | exact h",
+        "    | simp_all [adv_left, adv_right]",
+    ]
+    probe_line = physical + 2  # the `theorem adv_iff ...` line
+    return "\n".join(lines) + "\n", spans, probe_line
+
+
+def write_probes(directory, imports, statement_i, statement_j,
+                 max_heartbeats=DEFAULT_MAX_HEARTBEATS,
+                 max_rec_depth=DEFAULT_MAX_REC_DEPTH):
+    """Write both probe files for a pair. Returns a dict of file info."""
+    check_embeddable(statement_i)
+    check_embeddable(statement_j)
+    key = pair_key(statement_i, statement_j)
+    out = {"key": key, "imports": list(imports) or ["Mathlib"]}
+    for side, builder in (("defeq", _defeq_probe), ("iff", _iff_probe)):
+        text, spans, probe_line = builder(
+            imports, statement_i, statement_j, max_heartbeats, max_rec_depth)
+        path = directory / f"{key}-{side}.lean"
+        path.write_text(text, encoding="utf-8", newline="\n")
+        out[side] = {"path": path, "statement_spans": spans, "probe_line": probe_line}
+    return out
+
+
+def classify_output(output, spans, probe_line):
+    """Map lean diagnostics onto a reason for a failed probe.
+
+    Returns one of: `parse-failed` (an error at or before the statement lines:
+    bad premise text, unknown import), `probe-failed` (errors only in the
+    theorem/tactic part), `timeout` (deterministic timeout message).
+    """
+    if "deterministic timeout" in output:
+        return "timeout"
+    error_lines = {int(m.group(1)) for m in _DIAG_LOC.finditer(output)}
+    last_statement_line = max(end for _, end in spans)
+    if any(n <= last_statement_line for n in error_lines):
+        return "parse-failed"
+    return "probe-failed"
+
+
+# Historical name kept as an alias so callers reading the API surface stay honest
+# about what is inspected (stdout+stderr combined, see run_probe).
+classify_stderr = classify_output
+
+
+def run_probe(lean_cmd, probe_path, timeout_seconds, cwd=None):
+    """Run one probe file. Returns a result dict; never raises on lean failure."""
+    started = time.monotonic()
+    try:
+        proc = subprocess.run(
+            [*lean_cmd, str(probe_path)],
+            cwd=str(cwd) if cwd else None,
+            capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=timeout_seconds, check=False,
+        )
+        code = proc.returncode
+        # Lean writes diagnostics on stdout and keeps stderr for its own noise;
+        # classification looks at both.
+        output = (proc.stdout or "") + "\n" + (proc.stderr or "")
+    except subprocess.TimeoutExpired as exc:
+        partial = (exc.stdout or b"") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+        partial_text = partial.decode("utf-8", "replace") if isinstance(partial, bytes) else partial
+        return {"outcome": "timeout", "reason": "subprocess-timeout",
+                "exit_code": None, "output": partial_text[-2000:],
+                "duration_s": round(time.monotonic() - started, 2)}
+    duration = round(time.monotonic() - started, 2)
+    if code == 0:
+        if "declaration uses 'sorry'" in output:
+            return {"outcome": "sorry", "reason": "sorry-detected", "exit_code": 0,
+                    "output": output[-2000:], "duration_s": duration}
+        return {"outcome": "ok", "reason": None, "exit_code": 0,
+                "output": output[-2000:], "duration_s": duration}
+    if code < 0:  # killed by signal (external timeout/kill)
+        return {"outcome": "timeout", "reason": "signal-kill", "exit_code": code,
+                "output": output[-2000:], "duration_s": duration}
+    return {"outcome": "failed", "exit_code": code, "output": output[-2000:],
+            "duration_s": duration}
