@@ -1,8 +1,11 @@
 """Build one-file proof commits in a bare cache and fast-forward main once."""
 
 import base64
+import logging
 import os
+import re
 import subprocess
+import time
 from pathlib import Path
 
 from github_revision import REPO, SHA
@@ -24,19 +27,44 @@ class ProofGit:
         self.cache.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.git("init", "--bare", "--quiet")
 
-    def git(self, *args, data=None, env=None, remote=False, check=True):
+    def git(self, *args, data=None, env=None, remote=False, check=True, deadline=None):
         variables = self.env | (env or {})
         if remote and self.url.startswith("https://"):
             value = base64.b64encode(("x-access-token:" + self.app.installation_token()).encode()).decode()
             variables.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="http.https://github.com/.extraHeader",
                              GIT_CONFIG_VALUE_0="Authorization: Basic " + value)
-        return subprocess.run(["git", "-c", "core.hooksPath=" + os.devnull, "-c", "credential.helper=",
-                               "--literal-pathspecs", *args], cwd=self.cache, env=variables, input=data,
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120, check=check)
+        command = ["git", "-c", "core.hooksPath=" + os.devnull, "-c", "credential.helper=",
+                   "--literal-pathspecs", *args]
+        if deadline is not None:
+            # GNU timeout signals Git and its transport helpers together before we reuse the cache.
+            command = ["timeout", "--kill-after=2", str(deadline), *command]
+        return subprocess.run(command, cwd=self.cache, env=variables, input=data, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, timeout=deadline + 5 if deadline is not None else 120,
+                              check=check)
 
     def fetch(self):
-        self.git("fetch", "--quiet", "--no-tags", "--depth=1", self.url,
-                 "+refs/heads/main:refs/heads/upstream", remote=True)
+        first_deadline = 15 if (self.cache / "shallow").is_file() else 120
+        for attempt, deadline in enumerate((first_deadline, 120), start=1):
+            result = self.git("fetch", "--quiet", "--no-tags", "--depth=1", self.url,
+                              "+refs/heads/main:refs/heads/upstream", remote=True, check=False,
+                              deadline=deadline, env={"LC_ALL": "C"})
+            if result.returncode == 0:
+                if attempt == 2:
+                    logging.info("Git fetch of main recovered on retry")
+                break
+            if result.returncode == 124:
+                reason = f"timed out after {deadline}s"
+            elif re.search(rb"could not resolve host|failed to connect to|timed out|connection reset|"
+                           rb"early eof|tls connection was non-properly terminated|empty reply from server|"
+                           rb"curl (?:18|28|52|55|56|92)\b|returned error: (?:500|502|503|504)\b",
+                           result.stderr.lower()):
+                reason = "temporary network or HTTP error"
+            else:
+                result.check_returncode()
+            if attempt == 2:
+                raise OSError(f"Git fetch of main failed twice ({reason})")
+            logging.warning("Git fetch of main failed (%s); retrying in 1s", reason)
+            time.sleep(1)
         revision = self.git("rev-parse", "refs/heads/upstream").stdout.decode().strip()
         self.git("read-tree", revision)
         return revision

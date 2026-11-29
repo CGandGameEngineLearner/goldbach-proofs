@@ -35,6 +35,39 @@ class ProofGitTests(unittest.TestCase):
         return PrivateProof(f"lean/Conjectures/Proof{number}.lean", {}, hashlib.sha256(content).hexdigest(),
                             content, f"author{number}", f"{number}@example.org", f"Run {number}")
 
+    def test_warm_fetch_retries_timeout_then_uses_fetched_revision(self):
+        self.repo.fetch()
+        real_git = self.repo.git
+        deadlines = []
+
+        def git(*args, **kwargs):
+            if args[0] == "fetch":
+                deadlines.append(kwargs["deadline"])
+                if len(deadlines) == 1:
+                    return subprocess.CompletedProcess(args, 124, b"", b"")
+            return real_git(*args, **kwargs)
+
+        with patch.object(self.repo, "git", side_effect=git), patch("proof_git.time.sleep") as sleep:
+            self.assertEqual(self.repo.fetch(), self.start)
+        self.assertEqual(deadlines, [15, 120])
+        sleep.assert_called_once_with(1)
+
+    def test_cold_fetch_retries_transient_errors_once(self):
+        failure = subprocess.CompletedProcess(["git", "fetch"], 128, b"", b"fatal: Failed to connect to github.com")
+        with patch.object(self.repo, "git", return_value=failure) as git, patch("proof_git.time.sleep") as sleep:
+            with self.assertRaisesRegex(OSError, "failed twice"):
+                self.repo.fetch()
+        self.assertEqual([call.kwargs["deadline"] for call in git.call_args_list], [120, 120])
+        sleep.assert_called_once_with(1)
+
+    def test_fetch_does_not_retry_auth_error(self):
+        failure = subprocess.CompletedProcess(["git", "fetch"], 128, b"", b"fatal: The requested URL returned error: 403")
+        with patch.object(self.repo, "git", return_value=failure) as git, patch("proof_git.time.sleep") as sleep:
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.repo.fetch()
+        git.assert_called_once()
+        sleep.assert_not_called()
+
     def test_sixteen_authored_commits_one_push_and_exact_bytes(self):
         uploads = [(n, self.proof(n)) for n in range(16)]
         with patch.object(self.repo, "push", wraps=self.repo.push) as push:
