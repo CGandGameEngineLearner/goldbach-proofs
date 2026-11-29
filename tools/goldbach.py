@@ -976,27 +976,42 @@ def read_reviews(target, limit):
     print(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
 
 
-def matching_task(gap, expected, kind, problem):
+def task_mismatch(gap, expected, kind, problem):
     ident, statement, module = (gap.get(key, "") for key in ("id", "statement", "module"))
-    if not GAP_ID.fullmatch(ident) or not statement or not isinstance(module, str):
-        return False
+    if not isinstance(ident, str) or not GAP_ID.fullmatch(ident):
+        return "invalid task ID"
+    if not isinstance(statement, str) or not statement:
+        return "missing or invalid Lean statement"
+    if not isinstance(module, str):
+        return "invalid Lean module"
     if expected:
-        if any(gap.get(key) != expected.get(key) for key in ("statement", "imports")):
-            return False
+        if statement != expected.get("statement"):
+            return "Lean statement differs from the checkout"
+        if gap.get("imports") != expected.get("imports"):
+            return "Lean imports differ from the checkout"
         ordinary_module = expected["module"]
     else:
         key = hashlib.sha256((problem + "\n" + statement).encode()).hexdigest()[:24]
-        if ident != f"L-{problem}-cut-{key}" or not all(re.fullmatch(
+        if ident != f"L-{problem}-cut-{key}":
+            return "generated task ID does not match the Lean statement"
+        imports = gap.get("imports", [])
+        if not isinstance(imports, list) or not all(
+            isinstance(name, str) and re.fullmatch(
                 r"(?:ResearchSupport|Conjectures)(?:\.[A-Za-z][A-Za-z0-9_]*)+", name)
-                for name in gap.get("imports", [])):
-            return False
+            for name in imports
+        ):
+            return "generated task has invalid Lean imports"
         ordinary_module = "Conjectures.Cuts.Task" + key
     if kind == "prove":
-        if module != ordinary_module or (expected and gap.get("file") != expected.get("file")):
-            return False
+        if module != ordinary_module:
+            return "Lean module differs from the expected proof module"
+        if expected and gap.get("file") != expected.get("file"):
+            return "proof file differs from the checkout"
     elif not re.fullmatch(r"Conjectures\.Cuts\." + kind.title() + r"[0-9a-f]{24}", module):
-        return False
-    return gap.get("file") == "lean/" + module.replace(".", "/") + ".lean"
+        return "Lean module does not match the requested task kind"
+    if gap.get("file") != "lean/" + module.replace(".", "/") + ".lean":
+        return "proof file does not match the Lean module"
+    return None
 
 
 def write_template(gap, kind):
@@ -1088,14 +1103,22 @@ def claim(path, requested, problem, kind="prove", candidates=None):
         raise
     gap = response["gap"]
     lease = response["lease"]
-    expected = next((item for item in registry["gaps"] if item["id"] == gap["id"]), None)
-    if (response.get("kind", "prove") != kind or (requested and requested != gap["id"])
-            or (candidates and gap["id"] not in candidates)
-            or not matching_task(gap, expected, kind, problem)):
+    task_id = gap.get("id")
+    expected = next((item for item in registry["gaps"] if item["id"] == task_id), None)
+    if response.get("kind", "prove") != kind:
+        mismatch = "returned task kind differs from the request"
+    elif (requested and requested != task_id) or (candidates and task_id not in candidates):
+        mismatch = "returned task ID was not requested"
+    else:
+        mismatch = task_mismatch(gap, expected, kind, problem)
+    if mismatch:
         desk("release", {"reason": "superseded"}, lease["token"], problem=problem)
         forget_user_lease(lease["token"])
         pending_file.unlink(missing_ok=True)
-        raise SystemExit("The desk and this checkout disagree. Clone the current default branch and retry.")
+        raise SystemExit(
+            f"The desk and this checkout disagree ({mismatch}). "
+            "Clone the current default branch and retry."
+        )
 
     branch = f"goldbach/{gap['id']}/{secrets.token_hex(4)}"
     state = {
