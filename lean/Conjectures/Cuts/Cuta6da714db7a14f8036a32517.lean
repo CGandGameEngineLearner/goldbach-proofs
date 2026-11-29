@@ -5,19 +5,6 @@ import Mathlib
 -- child 2 zh: 在 X 大于 1000000 的倍长区间上，单个自然数移位后非素数项的冯·曼戈尔特权重乘以 log(2X) 之和一致地为 o(X)。
 -- child 2 en: On dyadic intervals with X > 1000000, the sum of von Mangoldt weights at nonprime shifted values multiplied by log(2X) is uniformly o(X).
 
-private lemma vonMangoldt_le_log_two_mul {m X : ℕ} (hm : m ≤ 2 * X) (hX : 1 ≤ X) :
-    ArithmeticFunction.vonMangoldt m ≤ Real.log (2 * (X : ℝ)) := by
-  have h2X_ge_one : (1 : ℝ) ≤ 2 * (X : ℝ) := by
-    have : (1 : ℝ) ≤ (X : ℝ) := by exact_mod_cast hX
-    linarith
-  by_cases hm0 : m = 0
-  · subst hm0
-    simp only [ArithmeticFunction.map_zero]
-    exact Real.log_nonneg h2X_ge_one
-  · have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hm0
-    have hm_le : (m : ℝ) ≤ 2 * (X : ℝ) := by exact_mod_cast hm
-    exact le_trans ArithmeticFunction.vonMangoldt_le_log (Real.log_le_log hm_pos hm_le)
-
 theorem Conjectures.Cuts.Cuta6da714db7a14f8036a32517
     (h_corr : ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, ∀ X ≥ Max.max N 3, 1000000 < X →
       ∀ a ∈ Finset.Icc 1 (Nat.log 2 X / 2 / 2),
@@ -29,6 +16,19 @@ theorem Conjectures.Cuts.Cuta6da714db7a14f8036a32517
         ArithmeticFunction.vonMangoldt (n - s) * Real.log (2 * (X : ℝ)) ≤ ε * (X : ℝ)) :
     (∃ (x1 : ℝ), (0 : ℝ) < x1 ∧ ∃ (x2 : ℕ), ∀ x3 ≥ Max.max x2 (3 : ℕ), (1000000 : ℕ) < x3 → ∀ x6 ∈ Finset.Icc (1 : ℕ) (Nat.log (2 : ℕ) x3 / (2 : ℕ) / (2 : ℕ)), ∀ x8 ∈ Finset.Icc (Nat.log (2 : ℕ) x3 / (2 : ℕ) / (2 : ℕ) + (1 : ℕ)) (Nat.log (2 : ℕ) x3 / (2 : ℕ)), x1 * ↑x3 / Real.log ↑x3 ^ (2 : ℕ) ≤ ↑{x10 ∈ Finset.Ico x3 ((2 : ℕ) * x3) | Nat.Prime (x10 - (2 : ℕ) ^ x6) ∧ Nat.Prime (x10 - (2 : ℕ) ^ x8)}.card) := by
   classical
+  have vonMangoldt_le_log_two_mul : ∀ {m X : ℕ}, m ≤ 2 * X → 1 ≤ X →
+      ArithmeticFunction.vonMangoldt m ≤ Real.log (2 * (X : ℝ)) := by
+    intro m X hm hX
+    have h2X_ge_one : (1 : ℝ) ≤ 2 * (X : ℝ) := by
+      have : (1 : ℝ) ≤ (X : ℝ) := by exact_mod_cast hX
+      linarith
+    by_cases hm0 : m = 0
+    · subst hm0
+      simp only [ArithmeticFunction.map_zero]
+      exact Real.log_nonneg h2X_ge_one
+    · have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hm0
+      have hm_le : (m : ℝ) ≤ 2 * (X : ℝ) := by exact_mod_cast hm
+      exact le_trans ArithmeticFunction.vonMangoldt_le_log (Real.log_le_log hm_pos hm_le)
   obtain ⟨c, hc, N₁, hC⟩ := h_corr
   obtain ⟨N₂, hP⟩ := h_pp (c / 4) (by positivity)
   refine ⟨c / 8, by positivity, max N₁ N₂, ?_⟩
