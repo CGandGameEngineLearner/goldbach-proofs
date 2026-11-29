@@ -34,8 +34,9 @@ back to the same term before its `CHILD` line is printed. Two screens on each ch
 `reduce-child`: no string or name literal, no text type such as `String`, `Char`, `Lean.Name`
 among its constants or their types, no constant of the meta namespaces `Lean`, `Std.Format`,
 `IO` under it, no metadata node, at most 2000 printed characters) and WASTE (class
-`reduce-waste`: the recorded statement is not a subterm of it, and `decide` of it, where an
-instance exists, does not evaluate to `false` within a small budget).
+`reduce-waste`: the recorded statement is not a subterm of it, `decide` of it, where an
+instance exists, does not evaluate to `false` within a small budget, and every leading child
+binder is referenced by the compiled proof body).
 
 On acceptance it also prints `MODULES` (every project module the theorem rests on) and `DEFS`
 (the modules of the definitions root), which the wrapper turns into hashes for the artifact.
@@ -239,6 +240,20 @@ def decidesFalse (env : Environment) (t : Expr) : IO Bool := do
   | .ok b => return b
   | .error _ => return false
 
+/-- Mark which of `k` leading proof binders are never referenced in `body`.
+Indices are de Bruijn indices relative to the body after those binders have been peeled. -/
+partial def unusedBinders (k : Nat) (body : Expr) : Array Bool :=
+  let rec go (depth : Nat) (e : Expr) (acc : Array Bool) : Array Bool :=
+    match e with
+    | .bvar i =>
+      if i ≥ depth && i - depth < k then acc.set! (i - depth) true else acc
+    | .lam _ t b _ | .forallE _ t b _ => go (depth + 1) b (go depth t acc)
+    | .letE _ t v b _ => go (depth + 1) b (go depth v (go depth t acc))
+    | .app f a => go depth a (go depth f acc)
+    | .mdata _ b | .proj _ _ b => go depth b acc
+    | _ => acc
+  (go 0 body (Array.replicate k false)).map (!·)
+
 /-- Everything `reduce` adds to `check`. On success, the children with the text each is
 printed as (which has been read back and checked by the kernel against the submitted child). -/
 unsafe def reduceShape (stmtEnv : Environment) (modExtras : Option (Array Name)) (libEnv : Kernel.Environment)
@@ -264,6 +279,16 @@ unsafe def reduceShape (stmtEnv : Environment) (modExtras : Option (Array Name))
   -- CONCLUSION: structurally equal to the recorded statement; defeq is not enough.
   unless rest == recorded do
     return ← fail "reduce-conclusion" s!"after its {k} children, {mod} concludes something that is not the recorded statement itself (structural equality; definitional equality is not enough)"
+  -- UNUSED: a child that the compiled proof body never references is a no-op premise.
+  let mut proofBody := thm.value
+  for _ in [0:k] do
+    let .lam _ _ b _ := proofBody
+      | return ← fail "reduce-shape" "the theorem value did not peel its child binders"
+    proofBody := b
+  let unused := unusedBinders k proofBody
+  for i in [0:k] do
+    if unused[i]! then
+      return ← fail "reduce-waste" s!"child {k - i} of {mod} is not used by the proof body; the cut can omit this premise"
   -- CHILDREN
   for i in [0:k] do
     let t := kids[i]!

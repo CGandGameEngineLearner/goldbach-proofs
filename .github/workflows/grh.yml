@@ -7,6 +7,7 @@ on:
       - 'lean/ResearchSupport/GRH.lean'
       - 'lean/ResearchSupport/GRHSource/**'
       - 'lean/CheckerSuite/GRHConsumer*'
+      - 'lean/CheckerSuite/UnusedPremise*'
       - 'lean/CheckLemma.lean'
       - 'lean/lake*'
       - 'lean/lean-toolchain'
@@ -34,3 +35,12 @@ jobs:
         run: |
           lake build checklemma +CheckerSuite.GRHConsumer
           lake env .lake/build/bin/checklemma CheckerSuite.GRHConsumer CheckerSuite/GRHConsumer.statement check
+      - name: Check unused-premise reduce lint
+        run: |
+          lake build checklemma +CheckerSuite.UnusedPremiseReject +CheckerSuite.UnusedPremiseAccept
+          if lake env .lake/build/bin/checklemma CheckerSuite.UnusedPremiseReject CheckerSuite/UnusedPremiseReject.statement reduce > unused-reject.out 2>&1; then
+            cat unused-reject.out
+            exit 1
+          fi
+          grep -q 'REJECTED (reduce-waste): child 2' unused-reject.out
+          lake env .lake/build/bin/checklemma CheckerSuite.UnusedPremiseAccept CheckerSuite/UnusedPremiseAccept.statement reduce
