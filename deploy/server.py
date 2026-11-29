@@ -490,6 +490,7 @@ def research_status(desk=DESK, *, compact=False, board=False, index=False):
                 gaps.append({**gap, "latest": result, "proved": proved, "points": points,
                              "resolved": key in resolved,
                              "route_id": TASK_ROUTE.get(gap.get("route_parent", key), "unclassified")})
+    annotate_research_evidence(gaps)
     accepted = sum(gap["proved"] for gap in gaps)
     desk_status = desk.public_status()
     rankings = desk_status["rankings"]
@@ -589,12 +590,43 @@ def accepts_gzip(value):
 
 TASK_DETAIL_FIELDS = (
     "id", "statement", "brief", "source", "file", "imports", "cuts", "cut_origin",
-    "takes_cuts", "cut_reason", "depth", "reductions_live", "refutation", "assembly",
+    "takes_cuts", "cut_reason", "depth", "reductions_live", "refutation", "assembly", "evidence",
 )
 BOARD_TASK_FIELDS = (
     "plain_statement", "route_id", "route_parent", "track", "program", "role", "depends_on",
-    "parallel", "challenge_only",
+    "parallel", "challenge_only", "research_category", "source_review_status", "affected_inputs",
 )
+
+
+def annotate_research_evidence(gaps):
+    """Propagate failed *inputs*, never infer a parent's negation from a failed cut."""
+    by_id = {gap["id"]: gap for gap in gaps}
+    for gap in gaps:
+        evidence = gap.get("evidence", {})
+        gap["research_category"] = ("generated_premise" if gap.get("cut_origin") else
+                                    evidence.get("category", "unreviewed"))
+        gap["source_review_status"] = evidence.get("review_status", "needs_theorem_review")
+    # This historical pair stores its exact negation as a separate prove task.
+    old = by_id.get("L-goldbach-frontier-deep-fourth-moment-conjecture")
+    opposite = by_id.get("L-goldbach-deep-fourth-moment-refutation")
+    if (old and opposite and opposite.get("proved")
+            and opposite["statement"] == f"¬ ({old['statement']})"
+            and old.get("refutation", {}).get("status") != "verified"):
+        old["refutation"] = {"status": "verified", "task": opposite["id"]}
+    failed = {key for key, gap in by_id.items() if gap.get("refutation", {}).get("status") == "verified"}
+    affected = {key: set() for key in by_id}
+    # Monotone fixed point handles transitive dependencies, including malformed cycles.
+    changed = True
+    while changed:
+        changed = False
+        for key, gap in by_id.items():
+            causes = set().union(*(affected.get(dep, set()) | ({dep} if dep in failed else set())
+                                  for dep in gap.get("depends_on", ())))
+            if not causes <= affected[key]:
+                affected[key].update(causes)
+                changed = True
+    for key, gap in by_id.items():
+        gap["affected_inputs"] = sorted(affected[key] - {key})
 
 
 def task_index(gap, *, delta):
@@ -820,8 +852,10 @@ def claimable(gap, assignments):
 def task_state(gap, assignments):
     if gap.get("refutation"):
         return "refuted" if gap["refutation"]["status"] == "verified" else "progress"
-    if gap["proved"] or gap["resolved"]:
+    if gap["proved"]:
         return "verified"
+    if gap["resolved"]:
+        return "resolved"
     if gap.get("claims_closed"):
         return "closed"
     if gap["id"] in assignments:
@@ -832,6 +866,7 @@ def task_state(gap, assignments):
 def board_overview(desk, data, lang=None, known_tracks=None):
     assignments = data["desk"]["assignments"]
     routes, programs, panels = {}, {}, {}
+    category_counts, route_warnings = {}, {}
     for gap in data["gaps"]:
         active = assignments.get(gap["id"])
         state = task_state(gap, assignments)
@@ -839,6 +874,11 @@ def board_overview(desk, data, lang=None, known_tracks=None):
         group = (program_key(gap) if desk is not DESK else gap.get("program") or "unclassified")
         metrics = route.setdefault(group, Counter())
         metrics.update((state, "total"))
+        if gap.get("refutation", {}).get("status") == "verified" or gap.get("affected_inputs"):
+            warning = route_warnings.setdefault(map_route(desk, gap), {"refuted": [], "affected": []})
+            warning["refuted" if state == "refuted" else "affected"].append(gap["id"])
+        category = category_counts.setdefault(gap.get("research_category", "unreviewed"), Counter())
+        category.update((state, "total"))
         if not any(gap.get(k) for k in ("proved", "resolved", "refutation")):
             metrics["open"] += 1
             if gap.get("role") == "target":
@@ -856,6 +896,9 @@ def board_overview(desk, data, lang=None, known_tracks=None):
         **{k: v for k, v in data.items() if k not in {"gaps", "desk"}},
         "desk": {k: v for k, v in data["desk"].items() if k != "assignments"},
         "route_counts": routes, "program_counts": programs, "panel_counts": panels,
+        "category_counts": category_counts, "route_warnings": route_warnings,
+        "research_progress": {"measured_by_task_counts": False,
+                              "endpoint_proved": any(g["id"] == ENDPOINT and g["proved"] for g in data["gaps"]) if desk is DESK else None},
         "available": sum(claimable(g, assignments) for g in data["gaps"]),
     }
     if lang:
@@ -898,6 +941,8 @@ def board_task(desk, data, gap):
 
 def task_page(desk, data, query):
     source = data["gaps"]
+    if query.get("category"):
+        source = [gap for gap in source if gap.get("research_category") == query["category"]]
     assignments = data["desk"]["assignments"]
     lang = query.get("lang", "en")
     route = query.get("route")
@@ -948,6 +993,8 @@ def task_page(desk, data, query):
                 return gap["id"] in assignments
             if state == "proved":
                 return gap["proved"]
+            if state == "source_review":
+                return gap.get("source_review_status") == "needs_theorem_review"
             if state == "target" and gap.get("role") != "target":
                 return False
             return not gap["proved"] and (not route or not (gap.get("resolved") or gap.get("refutation")))
@@ -1781,7 +1828,7 @@ class Handler(BaseHTTPRequestHandler):
                               cache="public, max-age=300")
         if path in {"/api/overview", "/api/task-page", "/api/catalogue-status"}:
             params = parse_qs(url.query, keep_blank_values=True)
-            allowed = {"route", "panel", "program", "state", "q", "lang", "page", "limit", "focus"} if path == "/api/task-page" else set()
+            allowed = {"route", "panel", "program", "state", "q", "lang", "page", "limit", "focus", "category"} if path == "/api/task-page" else set()
             if path == "/api/catalogue-status":
                 allowed = {"view", "known_manifest"}
             if path == "/api/overview":
@@ -1794,7 +1841,7 @@ class Handler(BaseHTTPRequestHandler):
                     not re.fullmatch(r"[0-9a-f]{64}", query["known_manifest"]))):
                 return self.reply(400, b'{"error":"invalid catalogue query"}')
             if (query.get("lang", "en") not in {"en", "zh"}
-                    or query.get("state", "all") not in {"all", "open", "target", "proved", "progress", "available", "chain"}
+                    or query.get("state", "all") not in {"all", "open", "target", "proved", "progress", "available", "chain", "source_review"}
                     or not re.fullmatch(r"[1-9][0-9]{0,5}", query.get("page", "1"))
                     or not re.fullmatch(r"[1-9][0-9]?", query.get("limit", "24"))
                     or int(query.get("limit", "24")) > 48):

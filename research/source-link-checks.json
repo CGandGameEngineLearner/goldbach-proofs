@@ -1,0 +1,1240 @@
+{
+  "https://arxiv.org/abs/0705.1652": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[0705.1652] Chen&#39;s double sieve, Goldbach&#39;s conjecture and the twin prime problem"
+  },
+  "https://arxiv.org/abs/1103.2879": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[1103.2879] Modular Hyperbolas"
+  },
+  "https://arxiv.org/abs/1205.5252": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[1205.5252] Minor arcs for Goldbach&#39;s problem"
+  },
+  "https://arxiv.org/abs/1206.6597": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[1206.6597] A Poincaré section for horocycle flow on the space of lattices"
+  },
+  "https://arxiv.org/abs/1305.2897": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[1305.2897] Major arcs for Goldbach&#39;s problem"
+  },
+  "https://arxiv.org/abs/1312.7748": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[1312.7748] The ternary Goldbach conjecture is true"
+  },
+  "https://arxiv.org/abs/1509.05422": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[1509.05422] The logarithmically averaged Chowla and Elliott conjectures for two-point correlations"
+  },
+  "https://arxiv.org/abs/1601.06902": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[1601.06902] The Average Number of Goldbach Representations"
+  },
+  "https://arxiv.org/abs/1602.01984": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[1602.01984] Lower bounds for the variance of sequences in arithmetic progressions: primes and divisor functions"
+  },
+  "https://arxiv.org/abs/1802.00085": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[1802.00085] Explicit bounds for primes in arithmetic progressions"
+  },
+  "https://arxiv.org/abs/1804.05561": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[1804.05561] A new explicit formula in the additive theory of primes with applications I. The explicit formula for the Goldbach and Generalized Twin Prime Problems"
+  },
+  "https://arxiv.org/abs/1804.09084": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[1804.09084] A new explicit formula in the additive theory of primes with applications II. The exceptional set in Goldbach&#39;s problem"
+  },
+  "https://arxiv.org/abs/2003.01925v4": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2003.01925v4] Explicit bound for the number of primes in arithmetic progressions assuming the Generalized Riemann Hypothesis"
+  },
+  "https://arxiv.org/abs/2005.03811": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2005.03811] On the connection between the Goldbach conjecture and the Elliott-Halberstam conjecture"
+  },
+  "https://arxiv.org/abs/2207.09452": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2207.09452] An explicit version of Chen&#39;s theorem and the linear sieve"
+  },
+  "https://arxiv.org/abs/2208.01229": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2208.01229] Some explicit results on the sum of a prime and an almost prime"
+  },
+  "https://arxiv.org/abs/2402.07921": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2402.07921] Digitally Restricted Sets and the Goldbach Conjecture: An Exceptional Set Result"
+  },
+  "https://arxiv.org/abs/2405.18576v2": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2405.18576v2] Density versions of the binary Goldbach problem"
+  },
+  "https://arxiv.org/abs/2405.20552v2": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2405.20552v2] New large value estimates for Dirichlet polynomials"
+  },
+  "https://arxiv.org/abs/2602.08807": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2602.08807] On Sidon sets with squares, cubes and quartics in short intervals"
+  },
+  "https://arxiv.org/abs/2607.27282": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2607.27282] The exceptional set of the Goldbach problem"
+  },
+  "https://arxiv.org/abs/2607.27282v2": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2607.27282v2] The exceptional set of the Goldbach problem"
+  },
+  "https://arxiv.org/abs/2608.14777": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2608.14777] Exponential sums over primes"
+  },
+  "https://arxiv.org/abs/2610.15559": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2610.15559] The Goldbach exceptional set: an exponent 7/12 and conditional refinement"
+  },
+  "https://arxiv.org/abs/2610.15559v1": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[2610.15559v1] The Goldbach exceptional set: an exponent 7/12 and conditional refinement"
+  },
+  "https://arxiv.org/abs/math/0701285": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[math/0701285] Representations of integers as sums of primes from a Beatty sequence"
+  },
+  "https://arxiv.org/html/1804.05561v1": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "A new explicit formula in the additive theory of primes with applications I. The explicit formula for the Goldbach and Generalized Twin Prime Problems"
+  },
+  "https://arxiv.org/html/1910.05187v2": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Numbers in Short Intervals"
+  },
+  "https://arxiv.org/html/2308.04458v8#S7": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "The number of primes in short intervals and numerical calculations for Harman’s sieve"
+  },
+  "https://arxiv.org/html/2405.18576v1": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Density versions of the binary Goldbach problem"
+  },
+  "https://arxiv.org/html/2508.16400v1": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "The exceptional set in Goldbach’s problem with two Chen primes"
+  },
+  "https://arxiv.org/html/2508.16400v1#S1": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "The exceptional set in Goldbach’s problem with two Chen primes"
+  },
+  "https://arxiv.org/html/2508.16400v2": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "The exceptional set in Goldbach’s problem with two Chen primes"
+  },
+  "https://arxiv.org/html/2512.23534v1#S5": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "On Goldbach numbers in short intervals"
+  },
+  "https://arxiv.org/html/2605.17825v2#S2.SS2": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "An update on the Linnik–Goldbach problem"
+  },
+  "https://arxiv.org/html/2605.17825v2#S3.SS1": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "An update on the Linnik–Goldbach problem"
+  },
+  "https://arxiv.org/html/2605.17825v2#S3.SS3": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "An update on the Linnik–Goldbach problem"
+  },
+  "https://arxiv.org/html/2605.17825v2#S4": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "An update on the Linnik–Goldbach problem"
+  },
+  "https://arxiv.org/html/2606.29559v1#S1": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "On the level of distribution of Goldbach primes and its applications"
+  },
+  "https://arxiv.org/html/2606.29559v1#S2": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "On the level of distribution of Goldbach primes and its applications"
+  },
+  "https://arxiv.org/html/2606.29559v1#S4.SS2": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "On the level of distribution of Goldbach primes and its applications"
+  },
+  "https://arxiv.org/html/2608.14777v1": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Exponential sums over primes"
+  },
+  "https://arxiv.org/html/2610.15559v1": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "The Goldbach exceptional set:an exponent of 7/12 and conditional refinements"
+  },
+  "https://arxiv.org/html/2610.15784v1#S1": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "6 powers of 2 in the Linnik–Goldbach problem"
+  },
+  "https://arxiv.org/html/2610.15784v1#S2": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "6 powers of 2 in the Linnik–Goldbach problem"
+  },
+  "https://arxiv.org/html/2610.26756v1#S1": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Fourth moments of prime exponential sums and exceptional sets for sums and differences of primes"
+  },
+  "https://arxiv.org/html/2610.26756v1#S8.L8": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Fourth moments of prime exponential sums and exceptional sets for sums and differences of primes"
+  },
+  "https://arxiv.org/html/2611.09386v1": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "The exceptional set of Goldbach numbers among polynomial values"
+  },
+  "https://arxiv.org/pdf/1804.09084#page=9": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  },
+  "https://arxiv.org/pdf/1910.05187v2": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  },
+  "https://arxiv.org/pdf/math/0201299": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  },
+  "https://dms.umontreal.ca/~koukoulo/documents/publications/shortaps.pdf#page=3": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  },
+  "https://doi.org/10.1007/BF02006964": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Wein | European Food Research and Technology | Springer Nature Link"
+  },
+  "https://doi.org/10.1007/s11139-018-0023-x": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Quadratic sums of Gaussian q-binomial coefficients and Fibonomial coefficients | The Ramanujan Journal | Springer Nature Link"
+  },
+  "https://doi.org/10.1007/s40993-026-00767-6": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "On Goldbach numbers in short intervals | Research in Number Theory | Springer Nature Link"
+  },
+  "https://doi.org/10.1016/j.jnt.2018.12.005": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Redirecting"
+  },
+  "https://doi.org/10.1090/S0002-9947-97-01652-8": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 403
+  },
+  "https://doi.org/10.1090/S0025-5718-1976-0457374-X": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 403
+  },
+  "https://doi.org/10.1090/S0025-5718-2013-02787-1": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 403
+  },
+  "https://doi.org/10.1090/S0025-5718-2014-02898-6": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 403
+  },
+  "https://doi.org/10.1090/coll/057": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 403
+  },
+  "https://doi.org/10.1093/qmath/haac008": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 403
+  },
+  "https://doi.org/10.1112/S0025579300004708": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 403
+  },
+  "https://doi.org/10.1112/plms/s2-44.4.307": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 403
+  },
+  "https://doi.org/10.1360/ya1973-16-2-157": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 404
+  },
+  "https://doi.org/10.2307/2371491": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Client Challenge"
+  },
+  "https://doi.org/10.5281/zenodo.24550608": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "A Lean-Verified Counterexample to a Deep-Minor-Arc Fourth-Moment Bound | Zenodo"
+  },
+  "https://doi.org/10.59277/mrar.2026.28.78.1.2.39": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  },
+  "https://github.com/34245621/goldbach-proofs/blob/0706d414e060cf6f76c83ce6059c9413936c81b5/lean/Conjectures/Goldbach/ThreeQuartersExceptionalDirichletWindows.lean": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 404
+  },
+  "https://github.com/34245621/goldbach-proofs/blob/1297b9a40400929ae31b459c1f95ccf4d9e7a098/lean/Conjectures/Goldbach/ZeroAdditiveTwistDyadic.lean": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 404
+  },
+  "https://github.com/34245621/goldbach-proofs/blob/278c494160c30a1c938e2c93aae48c2518d81f3c/lean/Conjectures/Goldbach/FareyComplementQuadrature.lean": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 404
+  },
+  "https://github.com/34245621/goldbach-proofs/blob/885b28b7645f447f590c5935ca5da0497a1b5171/lean/Conjectures/Goldbach/NormalizedShiftOptimalWindow.lean": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 404
+  },
+  "https://github.com/34245621/goldbach-proofs/blob/9307efdd28b54073bdac386f3bf9d9c7c091bda4/lean/Conjectures/Goldbach/LowSkirtFromShortProgressions.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/lean/Conjectures/Goldbach/LowSkirtFromShortProgressions.lean at 9307efdd28b54073bdac386f3bf9d9c7c091bda4 · 34245621/goldbach-proofs · GitHub"
+  },
+  "https://github.com/34245621/goldbach-proofs/blob/bc7f93508317f741840aef81674b6888efe41734/lean/Conjectures/Goldbach/DeepThreeQuartersExceptionalZeroCriterion.lean": {
+    "availability": "not_retrieved",
+    "error": "HTTPError",
+    "http_status": 404
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/2aac62d8a61bd26b55a61623305544ece35907ca/research/gaps.json#L7446": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/5054190a0d5a7cec50b1a4fbee80f19b0c5084cc/research/change-sets/dyadic-reflected-cells.json": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/2405.20552v2"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/54f3ab5/research/gaps.json": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/5c12780c17ea2303bdcca2226443828da679b137/research/gaps.json#L1845-L1864": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/5c12780c17ea2303bdcca2226443828da679b137/research/gaps.json#L1985-L2004": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/5c12780c17ea2303bdcca2226443828da679b137/research/gaps.json#L2165-L2184": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7c2aa7646fbad3c004c89d4c3a53c8f111afd065/research/gaps.json#L1965-L1984": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7c2aa7646fbad3c004c89d4c3a53c8f111afd065/research/gaps.json#L1985-L2004": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7c2aa7646fbad3c004c89d4c3a53c8f111afd065/research/gaps.json#L2025-L2044": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7f44a36351316045d58882f5e9cfe4eeeeb826e3/research/gaps.json#L1365-L1384": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7f44a36351316045d58882f5e9cfe4eeeeb826e3/research/gaps.json#L1545-L1624": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7f44a36351316045d58882f5e9cfe4eeeeb826e3/research/gaps.json#L1805-L1844": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7f44a36351316045d58882f5e9cfe4eeeeb826e3/research/gaps.json#L2165-L2184": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/873de591f4849fe55dcee83f7a6bf45370623a6d/research/checkpoint/deep-arc-second-moment.md": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/pdf/1602.01984#page=16"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/afb1c3cdad86ce7a6814e4a9c3429b38ac66f6c7/research/gaps.json": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cfde193e18afc4e0ffac53868d514142e908cd36/research/goldbach-skirts/LowSkirtGRHSingle.lean#L8704": {
+    "availability": "repository_text_read",
+    "candidate_references": []
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/de62db1e00c16ab20880e4628bbec6d4d0e25887/research/gaps.json#L1906": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/de62db1e00c16ab20880e4628bbec6d4d0e25887/research/gaps.json#L1986-L2003": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/de62db1e00c16ab20880e4628bbec6d4d0e25887/research/gaps.json#L2006": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ea88c9d2bb6822669ceb57b3137e879293f71a7a/research/gaps.json#L7346": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ebb95f6/research/gaps.json": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/f4f754c4709c0c1b2dbc67e4c8f74ce2475b8935/research/ROADMAP.md": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1",
+      "https://doi.org/10.4064/aa-27-1-353-370"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/RFC1-%E5%B0%8F%E5%81%B6%E6%95%B0%E4%B8%8A%E7%9A%84Goldbach.md": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/2207.09452",
+      "https://arxiv.org/html/2207.09452v6#Thmtheorem3",
+      "https://arxiv.org/html/2207.09452v6#Thmtheorem4",
+      "https://arxiv.org/html/2207.09452v6#Thmtheorem5",
+      "https://doi.org/10.1090/S0025-5718-2013-02787-1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/ROADMAP.md": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1802.00085",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2610.15559v1",
+      "https://doi.org/10.4064/aa-27-1-353-370"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/checkpoint/哥德巴赫任务拆分4.md": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1105.2389",
+      "https://arxiv.org/abs/1206.6597",
+      "https://arxiv.org/html/2207.09452v6#Thmtheorem3",
+      "https://doi.org/10.1007/978-0-387-09494-6",
+      "https://doi.org/10.1007/s00222-009-0225-3",
+      "https://doi.org/10.1090/S0025-5718-2013-02787-1",
+      "https://doi.org/10.1090/coll/057",
+      "https://doi.org/10.1515/crelle-2016-0072"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/gaps.json#:~:text=L-goldbach-grh-progression-error": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/0705.1652",
+      "https://arxiv.org/abs/1103.2879",
+      "https://arxiv.org/abs/1205.5252",
+      "https://arxiv.org/abs/1206.6597",
+      "https://arxiv.org/abs/1305.2897",
+      "https://arxiv.org/abs/1312.7748",
+      "https://arxiv.org/abs/1509.05422",
+      "https://arxiv.org/abs/1601.06902",
+      "https://arxiv.org/abs/1602.01984",
+      "https://arxiv.org/abs/1802.00085",
+      "https://arxiv.org/abs/1804.05561",
+      "https://arxiv.org/abs/1804.09084",
+      "https://arxiv.org/abs/2003.01925v4",
+      "https://arxiv.org/abs/2005.03811",
+      "https://arxiv.org/abs/2207.09452",
+      "https://arxiv.org/abs/2208.01229",
+      "https://arxiv.org/abs/2402.07921",
+      "https://arxiv.org/abs/2405.18576v2",
+      "https://arxiv.org/abs/2405.20552v2",
+      "https://arxiv.org/abs/2602.08807",
+      "https://arxiv.org/abs/2607.27282",
+      "https://arxiv.org/abs/2607.27282v2",
+      "https://arxiv.org/abs/2608.14777",
+      "https://arxiv.org/abs/2610.15559",
+      "https://arxiv.org/abs/2610.15559v1",
+      "https://arxiv.org/abs/math/0701285",
+      "https://arxiv.org/html/1804.05561v1",
+      "https://arxiv.org/html/1910.05187v2",
+      "https://arxiv.org/html/2308.04458v8#S7",
+      "https://arxiv.org/html/2405.18576v1",
+      "https://arxiv.org/html/2508.16400v1",
+      "https://arxiv.org/html/2508.16400v1#S1",
+      "https://arxiv.org/html/2508.16400v2",
+      "https://arxiv.org/html/2512.23534v1#S5",
+      "https://arxiv.org/html/2605.17825v2#S2.SS2",
+      "https://arxiv.org/html/2605.17825v2#S3.SS1",
+      "https://arxiv.org/html/2605.17825v2#S3.SS3",
+      "https://arxiv.org/html/2605.17825v2#S4",
+      "https://arxiv.org/html/2606.29559v1#S1",
+      "https://arxiv.org/html/2606.29559v1#S2"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/dyadic-reflection/README.md": {
+    "availability": "repository_text_read",
+    "candidate_references": []
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/farey-inverse-sieve/README.md": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1103.2879",
+      "https://arxiv.org/abs/1206.6597",
+      "https://doi.org/10.1090/coll/057"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/README.md#fixed-major-arcs": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1802.00085",
+      "https://arxiv.org/html/2207.09452v6#S10",
+      "https://doi.org/10.1090/S0025-5718-2013-02787-1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/README.md#prime-pair-certificates": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1802.00085",
+      "https://arxiv.org/html/2207.09452v6#S10",
+      "https://doi.org/10.1090/S0025-5718-2013-02787-1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/README.md#rough-remainder-wheel": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1802.00085",
+      "https://arxiv.org/html/2207.09452v6#S10",
+      "https://doi.org/10.1090/S0025-5718-2013-02787-1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/README.md#weighted-sieve-and-chen-counts": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1802.00085",
+      "https://arxiv.org/html/2207.09452v6#S10",
+      "https://doi.org/10.1090/S0025-5718-2013-02787-1"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/representations/beaumont-central-prediction-obstruction.md": {
+    "availability": "repository_text_read",
+    "candidate_references": []
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/representations/beaumont-geometric-tools.md": {
+    "availability": "repository_text_read",
+    "candidate_references": []
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/representations/dynamical-hitting.md": {
+    "availability": "repository_text_read",
+    "candidate_references": [
+      "https://arxiv.org/abs/1910.05187",
+      "https://arxiv.org/html/1212.4406",
+      "https://arxiv.org/html/2308.04458v8#S7"
+    ]
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/signed-factor-windows/split-3.md": {
+    "availability": "repository_text_read",
+    "candidate_references": []
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/3806": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "L-goldbach-wide-remainder-inner-floor: uniform zero-free strip dependency · CGandGameEngineLearner/goldbach-proofs · Discussion #3806 · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/3819": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "L-goldbach-farey-first-hit-late: late band is a 2D upper-bound sieve, not 1D · CGandGameEngineLearner/goldbach-proofs · Discussion #3819 · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/4314": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "L-goldbach-binary-shift-thirteen · CGandGameEngineLearner/goldbach-proofs · Discussion #4314 · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/138": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Prove L-goldbach-continuous-parseval by Clrs17 · Pull Request #138 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/1667": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Prove L-goldbach-bulk-density-one by muxkin · Pull Request #1667 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/178": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Prove L-goldbach-power-index-count by yidaoxiangan · Pull Request #178 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2325": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "十二条并行研究任务：哥德巴赫目标的稀疏二次幂移位 by CGandGameEngineLearner · Pull Request #2325 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2327": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "哥德巴赫次弧路线：65 项研究任务与固定版本 Lean 归约 by CGandGameEngineLearner · Pull Request #2327 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2484": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "细化现有 representations 路线：FR-7022 的两种证明方法 by CGandGameEngineLearner · Pull Request #2484 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2489": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/frontier-type2-dyadic-matrix] Prove L-goldbach-frontier-type2-b1-b4 by xuanyou-li · Pull Request #2489 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2495": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "哥德巴赫研究任务拆分 #2 by NanachiKyubey · Pull Request #2495 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2992": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/frontier-medium-arc-scales] Prove L-goldbach-frontier-skirt-polylog-moduli by wzhxzkk · Pull Request #2992 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/3120": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/minor-truncation] Prove L-goldbach-major-fixed-144 by SaladDay · Pull Request #3120 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/316": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Prove L-goldbach-arc-major-floor by DFQDZZ · Pull Request #316 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/3586": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/frontier-moment-antispike] Prove L-goldbach-deep-arc-second-moment-floor by guo-xiao-yan · Pull Request #3586 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4023": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/exceptions] Prove L-goldbach-sharp-singular-series-ratios by zxg0623 · Pull Request #4023 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4106": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/exceptions] Prove L-goldbach-near-extremal-reduced-conductor by WeiKun · Pull Request #4106 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4136": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/minor-truncation] Refute L-goldbach-cut-88d2c4149cf124887e827a31 by WaterKing201030 · Pull Request #4136 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4164": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/exceptions] Prove L-goldbach-near-extremal-partner-count by Qmhou · Pull Request #4164 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4198": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/exceptions] Prove L-goldbach-cut-ba08eb3c3998330911d98843 by lokinko · Pull Request #4198 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4211": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/frontier-type2-dyadic-matrix] Prove L-goldbach-cut-126814ce5d235509c8f080c5 by Qmhou · Pull Request #4211 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4220": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/exceptions] Prove L-goldbach-binary-shift-exception-union by zerofancy · Pull Request #4220 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4245": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/exceptions] Prove L-goldbach-primitive-partner-cubic-mass by 26day · Pull Request #4245 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4275": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/exceptions] Prove L-goldbach-reflected-major-sharp-floor by WaterKing201030 · Pull Request #4275 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4281": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/exceptions] Prove L-goldbach-polynomial-fourier-transference by 26day · Pull Request #4281 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4316": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "[goldbach/exceptions] Prove L-goldbach-partner-level-parseval by SaladDay · Pull Request #4316 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/495": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Prove L-goldbach-small-bulk-saving by zheng11-bit · Pull Request #495 · CGandGameEngineLearner/goldbach-proofs · GitHub"
+  },
+  "https://github.com/Elm-Forest/goldbach-proofs/blob/1d64198e889b56fcc2906f3ac4a30d99b7e7b577/preflight-proofs/L_goldbach_finite_sign_balance.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/preflight-proofs/L_goldbach_finite_sign_balance.lean at 1d64198e889b56fcc2906f3ac4a30d99b7e7b577 · Elm-Forest/goldbach-proofs · GitHub"
+  },
+  "https://github.com/Elm-Forest/goldbach-proofs/blob/30f7bf767c4e9cbdcd7f00b14f02838cd6b5d785/antispike-proof/L_goldbach_antispike_optimal_weight.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/antispike-proof/L_goldbach_antispike_optimal_weight.lean at 30f7bf767c4e9cbdcd7f00b14f02838cd6b5d785 · Elm-Forest/goldbach-proofs · GitHub"
+  },
+  "https://github.com/Elm-Forest/goldbach-proofs/blob/311e25dd0415f0c1b333727061b3f8af8951bfec/preflight-proofs/L_goldbach_reflection_grid_thinning.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/preflight-proofs/L_goldbach_reflection_grid_thinning.lean at 311e25dd0415f0c1b333727061b3f8af8951bfec · Elm-Forest/goldbach-proofs · GitHub"
+  },
+  "https://github.com/Elm-Forest/goldbach-proofs/blob/5ab45a6864de00cd55d5093c3f2bb5ed4f0fd858/rectangular-proofs/L_goldbach_rectangular_corner_budget.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/rectangular-proofs/L_goldbach_rectangular_corner_budget.lean at 5ab45a6864de00cd55d5093c3f2bb5ed4f0fd858 · Elm-Forest/goldbach-proofs · GitHub"
+  },
+  "https://github.com/Elm-Forest/goldbach-proofs/blob/5ab45a6864de00cd55d5093c3f2bb5ed4f0fd858/rectangular-proofs/L_goldbach_rectangular_divisor_budget.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/rectangular-proofs/L_goldbach_rectangular_divisor_budget.lean at 5ab45a6864de00cd55d5093c3f2bb5ed4f0fd858 · Elm-Forest/goldbach-proofs · GitHub"
+  },
+  "https://github.com/LonelyQuantum/goldbach-proofs/blob/33e6b738a34e4d7cd6ae5565f01fad9255475be0/research/diagnostics/ReflectedResidualExterior.md": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/research/diagnostics/ReflectedResidualExterior.md at 33e6b738a34e4d7cd6ae5565f01fad9255475be0 · LonelyQuantum/goldbach-proofs · GitHub"
+  },
+  "https://github.com/LonelyQuantum/goldbach-proofs/blob/36b0d52d9585d07feeb93da6ac3b8de09b36f018/research/diagnostics/CentralPrimeAlmostPrime.md": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/research/diagnostics/CentralPrimeAlmostPrime.md at 36b0d52d9585d07feeb93da6ac3b8de09b36f018 · LonelyQuantum/goldbach-proofs · GitHub"
+  },
+  "https://github.com/LonelyQuantum/goldbach-proofs/blob/d26a22c26ca26ecc093e2a06b10b179e335aba35/research/diagnostics/ReflectedFactorCenters.md": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/research/diagnostics/ReflectedFactorCenters.md at d26a22c26ca26ecc093e2a06b10b179e335aba35 · LonelyQuantum/goldbach-proofs · GitHub"
+  },
+  "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "buchstab-switching/1+1/OnePlusOne/Linnik/Reduction.lean at 00452dcaecaf65745301ae0013a5e173d2c97699 · Visio-Vanitas/buchstab-switching · GitHub"
+  },
+  "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/manuscript/linnik_goldbach_all_range.pdf": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "buchstab-switching/1+1/manuscript/linnik_goldbach_all_range.pdf at 00452dcaecaf65745301ae0013a5e173d2c97699 · Visio-Vanitas/buchstab-switching · GitHub"
+  },
+  "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/manuscript/linnik_goldbach_all_range.tex": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "buchstab-switching/1+1/manuscript/linnik_goldbach_all_range.tex at 00452dcaecaf65745301ae0013a5e173d2c97699 · Visio-Vanitas/buchstab-switching · GitHub"
+  },
+  "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/notes/LINNIK_GOLDBACH_SPEC.md": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "buchstab-switching/1+1/notes/LINNIK_GOLDBACH_SPEC.md at 00452dcaecaf65745301ae0013a5e173d2c97699 · Visio-Vanitas/buchstab-switching · GitHub"
+  },
+  "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/scripts/certify_linnik_r.py": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "buchstab-switching/1+1/scripts/certify_linnik_r.py at 00452dcaecaf65745301ae0013a5e173d2c97699 · Visio-Vanitas/buchstab-switching · GitHub"
+  },
+  "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/AddCircle.lean#L457-L475": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "mathlib4/Mathlib/Analysis/Fourier/AddCircle.lean at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 · leanprover-community/mathlib4 · GitHub"
+  },
+  "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ArithmeticFunction/Liouville.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "mathlib4/Mathlib/NumberTheory/ArithmeticFunction/Liouville.lean at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 · leanprover-community/mathlib4 · GitHub"
+  },
+  "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ArithmeticFunction/Moebius.lean#L256-L262": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "mathlib4/Mathlib/NumberTheory/ArithmeticFunction/Moebius.lean at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 · leanprover-community/mathlib4 · GitHub"
+  },
+  "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ArithmeticFunction/VonMangoldt.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "mathlib4/Mathlib/NumberTheory/ArithmeticFunction/VonMangoldt.lean at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 · leanprover-community/mathlib4 · GitHub"
+  },
+  "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Chebyshev.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "mathlib4/Mathlib/NumberTheory/Chebyshev.lean at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 · leanprover-community/mathlib4 · GitHub"
+  },
+  "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/DiophantineApproximation/Basic.lean#L144-L160": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "mathlib4/Mathlib/NumberTheory/DiophantineApproximation/Basic.lean at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 · leanprover-community/mathlib4 · GitHub"
+  },
+  "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/DirichletCharacter/Orthogonality.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "mathlib4/Mathlib/NumberTheory/DirichletCharacter/Orthogonality.lean at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 · leanprover-community/mathlib4 · GitHub"
+  },
+  "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/GaussSum.lean#L234-L240": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "mathlib4/Mathlib/NumberTheory/GaussSum.lean at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 · leanprover-community/mathlib4 · GitHub"
+  },
+  "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/Dirichlet.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "mathlib4/Mathlib/NumberTheory/LSeries/Dirichlet.lean at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 · leanprover-community/mathlib4 · GitHub"
+  },
+  "https://github.com/leanprover-community/riemann-hypothesis/blob/dc76b2788ef7ad0a6d2d4575ca3320a677c72cd9/src/Development/AutomorphicArithmetic/CharacterBoxes/ClaimStrip.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "riemann-hypothesis/src/Development/AutomorphicArithmetic/CharacterBoxes/ClaimStrip.lean at dc76b2788ef7ad0a6d2d4575ca3320a677c72cd9 · leanprover-community/riemann-hypothesis · GitHub"
+  },
+  "https://github.com/leanprover-community/riemann-hypothesis/blob/dc76b2788ef7ad0a6d2d4575ca3320a677c72cd9/src/Development/AutomorphicArithmetic/CharacterBoxes/MainConclusion.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "riemann-hypothesis/src/Development/AutomorphicArithmetic/CharacterBoxes/MainConclusion.lean at dc76b2788ef7ad0a6d2d4575ca3320a677c72cd9 · leanprover-community/riemann-hypothesis · GitHub"
+  },
+  "https://github.com/leanprover-community/riemann-hypothesis/blob/dc76b2788ef7ad0a6d2d4575ca3320a677c72cd9/src/Formalism/FormalDegreeBessel/StatementG.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "riemann-hypothesis/src/Formalism/FormalDegreeBessel/StatementG.lean at dc76b2788ef7ad0a6d2d4575ca3320a677c72cd9 · leanprover-community/riemann-hypothesis · GitHub"
+  },
+  "https://github.com/leanprover-community/riemann-hypothesis/blob/dc76b2788ef7ad0a6d2d4575ca3320a677c72cd9/src/Main.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "riemann-hypothesis/src/Main.lean at dc76b2788ef7ad0a6d2d4575ca3320a677c72cd9 · leanprover-community/riemann-hypothesis · GitHub"
+  },
+  "https://github.com/leanprover-community/riemann-hypothesis/blob/fcb6eac7534875d32d68030967e2deae6d686151/src/Development/AbelianVarietyTheory/Proofs/FoundationProofs/DirichletCharFiniteFourierTransformProperties.lean#L148": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "riemann-hypothesis/src/Development/AbelianVarietyTheory/Proofs/FoundationProofs/DirichletCharFiniteFourierTransformProperties.lean at fcb6eac7534875d32d68030967e2deae6d686151 · leanprover-community/riemann-hypothesis · GitHub"
+  },
+  "https://github.com/leanprover-community/riemann-hypothesis/blob/fcb6eac7534875d32d68030967e2deae6d686151/src/Development/AbelianVarietyTheory/Proofs/FoundationProofs/DirichletCharFiniteFourierTransformProperties.lean#L85": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "riemann-hypothesis/src/Development/AbelianVarietyTheory/Proofs/FoundationProofs/DirichletCharFiniteFourierTransformProperties.lean at fcb6eac7534875d32d68030967e2deae6d686151 · leanprover-community/riemann-hypothesis · GitHub"
+  },
+  "https://github.com/leanprover-community/riemann-hypothesis/blob/fcb6eac7534875d32d68030967e2deae6d686151/src/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/DirichletLZerosEqPrimitiveCharacterZeros.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "riemann-hypothesis/src/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/DirichletLZerosEqPrimitiveCharacterZeros.lean at fcb6eac7534875d32d68030967e2deae6d686151 · leanprover-community/riemann-hypothesis · GitHub"
+  },
+  "https://github.com/leanprover-community/riemann-hypothesis/blob/fcb6eac7534875d32d68030967e2deae6d686151/src/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/TruncatedExplicitFormula.lean#L607": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "riemann-hypothesis/src/Development/AbelianVarietyTheory/Proofs/GlobalInterpolation/TruncatedExplicitFormula.lean at fcb6eac7534875d32d68030967e2deae6d686151 · leanprover-community/riemann-hypothesis · GitHub"
+  },
+  "https://github.com/skayla2007/goldbach-proofs/blob/7b7ff55a7f9cde6321e7dacd3a956884b4768daf/lean/Conjectures/Goldbach/B13InnerLowFarDiagonalAndEdgesSaving.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/lean/Conjectures/Goldbach/B13InnerLowFarDiagonalAndEdgesSaving.lean at 7b7ff55a7f9cde6321e7dacd3a956884b4768daf · skayla2007/goldbach-proofs · GitHub"
+  },
+  "https://github.com/skayla2007/goldbach-proofs/blob/7b7ff55a7f9cde6321e7dacd3a956884b4768daf/lean/Conjectures/Goldbach/B13InnerLowFarShortLeftSaving.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/lean/Conjectures/Goldbach/B13InnerLowFarShortLeftSaving.lean at 7b7ff55a7f9cde6321e7dacd3a956884b4768daf · skayla2007/goldbach-proofs · GitHub"
+  },
+  "https://github.com/skayla2007/goldbach-proofs/blob/7b7ff55a7f9cde6321e7dacd3a956884b4768daf/lean/Conjectures/Goldbach/B13InnerLowNearAndEndpointSaving.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/lean/Conjectures/Goldbach/B13InnerLowNearAndEndpointSaving.lean at 7b7ff55a7f9cde6321e7dacd3a956884b4768daf · skayla2007/goldbach-proofs · GitHub"
+  },
+  "https://github.com/skayla2007/goldbach-proofs/blob/a108a333dc8f5003979b2db07adf1ffcb0677a0b/lean/Conjectures/Goldbach/B13BilateralVaughanReduction.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/lean/Conjectures/Goldbach/B13BilateralVaughanReduction.lean at a108a333dc8f5003979b2db07adf1ffcb0677a0b · skayla2007/goldbach-proofs · GitHub"
+  },
+  "https://github.com/skayla2007/goldbach-proofs/blob/a108a333dc8f5003979b2db07adf1ffcb0677a0b/lean/Conjectures/Goldbach/B13BoundedStepProductSaving.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/lean/Conjectures/Goldbach/B13BoundedStepProductSaving.lean at a108a333dc8f5003979b2db07adf1ffcb0677a0b · skayla2007/goldbach-proofs · GitHub"
+  },
+  "https://github.com/skayla2007/goldbach-proofs/blob/a108a333dc8f5003979b2db07adf1ffcb0677a0b/lean/Conjectures/Goldbach/B13FarInnerArithmeticCuts.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/lean/Conjectures/Goldbach/B13FarInnerArithmeticCuts.lean at a108a333dc8f5003979b2db07adf1ffcb0677a0b · skayla2007/goldbach-proofs · GitHub"
+  },
+  "https://github.com/skayla2007/goldbach-proofs/blob/a108a333dc8f5003979b2db07adf1ffcb0677a0b/lean/Conjectures/Goldbach/B13NondividingResidueReduction.lean": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "goldbach-proofs/lean/Conjectures/Goldbach/B13NondividingResidueReduction.lean at a108a333dc8f5003979b2db07adf1ffcb0677a0b · skayla2007/goldbach-proofs · GitHub"
+  },
+  "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Algebra/BigOperators/Ring/Finset.html#Finset.prod_one_add": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Mathlib.Algebra.BigOperators.Ring.Finset"
+  },
+  "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Data/Nat/Squarefree.html#Nat.squarefree_iff_prime_squarefree": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Mathlib.Data.Nat.Squarefree"
+  },
+  "https://math.mit.edu/~drew/grh/": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "RH Lean proof: verification files"
+  },
+  "https://personal.math.ubc.ca/~bennett/BeMaObRe-IJM-2018.pdf": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  },
+  "https://personal.science.psu.edu/rcv4/Vol2/Vol2.pdf": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  },
+  "https://projecteuclid.org/journals/illinois-journal-of-mathematics/volume-6/issue-1/Approximate-formulas-for-some-functions-of-prime-numbers/10.1215/ijm/1255631807.full": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  },
+  "https://runbolicarey.com/assets/downloads/On_Chen_s_theorem__Goldbach_s_conjecture_and_almost_prime_twins_III.pdf": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  },
+  "https://tugraz.elsevierpure.com/en/publications/on-romanovs-constant/": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "On Romanov's constant - Graz University of Technology"
+  },
+  "https://www.cambridge.org/core/journals/mathematika/article/abs/goldbach-problem-for-primes-that-are-sums-of-two-squares-plus-one/4A5250357B50082F9203DAE01A3CDAC3": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "THE GOLDBACH PROBLEM FOR PRIMES THAT ARE SUMS OF TWO SQUARES PLUS ONE | Mathematika | Cambridge Core"
+  },
+  "https://www.giovannicoppola.name/files/articoli/8_giovanni_coppola_number_theory_seminar_politecnico_torino_245.pdf": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  },
+  "https://www.goldbach.tech/?lemma=L-goldbach-arc-minor-saving#roadmap": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.goldbach.tech/?lemma=L-goldbach-binary-pointwise-positivity": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.goldbach.tech/?lemma=L-goldbach-bulk-signed-floor": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.goldbach.tech/?lemma=L-goldbach-bulk-signed-floor#roadmap": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.goldbach.tech/?lemma=L-goldbach-dyadic-central-prime-mass": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.goldbach.tech/?lemma=L-goldbach-dyadic-correlation-floor": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.goldbach.tech/?lemma=L-goldbach-finite-fixed-progression-unit-error": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.goldbach.tech/?lemma=L-goldbach-frontier-antispike-shift-transfer": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.goldbach.tech/?lemma=L-goldbach-frontier-sqrt-modulus-arc-band": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b1-b1#roadmap": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b3-b4": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.impan.pl/shop/en/publication/transaction/download/product/82175": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  },
+  "https://www.impan.pl/shop/en/publication/transaction/download/product/83028": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  },
+  "https://www.mathnet.ru/eng/sm5565": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "I.&nbsp;Vinogradow, &#x201C;Some theorems concerning the theory of primes&#x201D;, Rec. Math. [Mat. Sbornik] N.S., 2(44):2 (1937), 179&ndash;195"
+  },
+  "https://www.movan.tech/goldbach/?lang=en&lemma=L-goldbach-frontier-antispike-shift-transfer": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.movan.tech/goldbach/?lang=en&lemma=L-goldbach-packet-remaining-center-count": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.movan.tech/goldbach/?lemma=L-goldbach-frontier-antispike-shift-transfer": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.movan.tech/goldbach/?lemma=L-goldbach-frontier-type2-b2-b2": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": "Goldbach Research"
+  },
+  "https://www.numdam.org/article/AST_1975__24-25__281_0.pdf": {
+    "availability": "reachable",
+    "http_status": 200,
+    "title": ""
+  }
+}

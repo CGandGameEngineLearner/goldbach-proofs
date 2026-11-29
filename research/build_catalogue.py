@@ -124,6 +124,21 @@ def build(root):
         raise ValueError(f"Unclassified JSON: {sources - consumed}")
     if old_statements.keys() - seen:
         raise ValueError("A published task source was removed")
+    # Reviews describe evidence, never change the frozen proposition or its verdict.
+    review_path = root / "source-reviews.json"
+    if review_path.exists():
+        import hashlib
+        reviews = read(review_path)["tasks"]
+        for gap in gold["gaps"]:
+            review = reviews.get(gap["id"])
+            if review is None:
+                gap.pop("evidence", None)
+                continue
+            if review["statement_sha256"] != hashlib.sha256(gap["statement"].encode()).hexdigest():
+                raise ValueError(f"Stale source review: {gap['id']}")
+            if review["source"] != gap.get("source"):
+                raise ValueError(f"Source changed since review: {gap['id']}")
+            gap["evidence"] = review
     for key in ("file", "module"):
         paths = [g[key].casefold() for desk in desks.values() for g in desk["gaps"] if key in g]
         if len(paths) != len(set(paths)):

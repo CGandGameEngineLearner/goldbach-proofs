@@ -2775,3 +2775,20 @@ html:has(dialog[open]) .to-top { opacity: 0; pointer-events: none; }
 .stage-news-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; margin-top: 1.25rem; }
 .stage-news::backdrop { background: rgb(18 37 31 / 48%); }
 #stage-results-news { scroll-margin-top: 6rem; }
+.research-warning, .research-evidence {
+  margin: .8rem 0;
+  padding: .85rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  overflow-wrap: anywhere;
+}
+.research-warning { color: #f1b0a0; background: #3b2924; }
+.research-warning a, .research-evidence a { display: block; margin-top: .35rem; }
+.research-evidence p, .research-warning p { margin: .4rem 0; font-size: .85rem; }
+.state.resolved { color: #b9beb6; }
+#evidence-summary { margin: 1rem 0; }
+#evidence-summary span { display: inline-block; margin: .3rem .8rem .3rem 0; }
+#track-category { max-width: 100%; }
+
+.research-map-v4 .row .role { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; box-sizing: border-box; }
+.research-map-v4 .row .state { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

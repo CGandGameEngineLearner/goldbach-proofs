@@ -20,9 +20,11 @@ python3 -B -m unittest \
   deploy.test_desk_scale.DeskScaleTest.test_verification_history_pagination \
   deploy.test_desk_scale.RetiredStatusTest \
   deploy.test_task_listing \
+  deploy.test_research_evidence \
   deploy.test_rankings \
   deploy.test_landau \
   deploy.test_publish_catalogue \
-  research.test_catalogue
+  research.test_catalogue \
+  research.test_source_reviews
 
 PYTHONPATH=deploy/jenkins:. python3 -B -m unittest discover -s deploy/jenkins -p 'test_*.py'

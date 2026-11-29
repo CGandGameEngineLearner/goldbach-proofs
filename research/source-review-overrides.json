@@ -1,0 +1,1689 @@
+{
+  "L-goldbach-prime-weight-extraction": {
+    "statement_sha256": "44f533ab517cb546f5d4cfc910b4ae507a6092f97988d69874252760886620e8",
+    "category": "formal_tool",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "基础形式化工具。由有限和、素数对数权正性、傅里叶正交性或 RH 与三角不等式得到；引用论文提供背景，不代表本题是一项新解析估计。",
+      "en": "A foundational formalization tool using finite sums, positive prime-log weights, Fourier orthogonality, or RH and the triangle inequality. The cited source supplies context, not a new analytic estimate."
+    }
+  },
+  "L-goldbach-log-correlation-iff": {
+    "statement_sha256": "ecf71ffe0c6ca8895742acf1978c42917430ed103f2ec4c1d1740b5897f71629",
+    "category": "formal_tool",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "基础形式化工具。由有限和、素数对数权正性、傅里叶正交性或 RH 与三角不等式得到；引用论文提供背景，不代表本题是一项新解析估计。",
+      "en": "A foundational formalization tool using finite sums, positive prime-log weights, Fourier orthogonality, or RH and the triangle inequality. The cited source supplies context, not a new analytic estimate."
+    }
+  },
+  "L-goldbach-rh-zeta-zero-sum": {
+    "statement_sha256": "460a8764fd8b318414558a26445bcc017e38658e716e7636fb86c80968403686",
+    "category": "formal_tool",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "基础形式化工具。由有限和、素数对数权正性、傅里叶正交性或 RH 与三角不等式得到；引用论文提供背景，不代表本题是一项新解析估计。",
+      "en": "A foundational formalization tool using finite sums, positive prime-log weights, Fourier orthogonality, or RH and the triangle inequality. The cited source supplies context, not a new analytic estimate."
+    }
+  },
+  "L-goldbach-rh-short-interval-large": {
+    "statement_sha256": "6e7d5f2148c42a691115ced23f4757461bab7d3a00151ee28056c6694bf9f26a",
+    "category": "literature_result",
+    "review_status": "theorem_match",
+    "note": {
+      "zh": "已对照 Chirre–Hagen 的定理 1 与第 5 节：本题保留 RH，限制在大参数分支，保证窗口内存在两个奇素数之和，不保证指定偶数可表示。",
+      "en": "Compared with Chirre–Hagen, Theorem 1 and section 5: RH is retained and the task restricts to the large-parameter branch. This is interval existence, not pointwise Goldbach."
+    },
+    "references": [
+      {
+        "url": "https://arxiv.org/html/2512.23534v1#S5",
+        "locator": "Theorem 1; section 5, large-parameter branch",
+        "comparison": "The paper proves interval existence for all x≥2 under RH; the task asks only x≥1.1×10^18, with Goldbach numbers defined as sums of two odd primes."
+      }
+    ]
+  },
+  "L-goldbach-circle-coefficient": {
+    "statement_sha256": "c17384d2a5ad4cd7eba5c70ddabdbd4c38cbe10728b82d0581d61bad1c70f384",
+    "category": "formal_tool",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "基础形式化工具。由有限和、素数对数权正性、傅里叶正交性或 RH 与三角不等式得到；引用论文提供背景，不代表本题是一项新解析估计。",
+      "en": "A foundational formalization tool using finite sums, positive prime-log weights, Fourier orthogonality, or RH and the triangle inequality. The cited source supplies context, not a new analytic estimate."
+    }
+  },
+  "L-goldbach-grh-goldbach-exception-density": {
+    "statement_sha256": "080dd4cd5603dbc1658db32c459ab4d5870f11693fafffcb73d9e821bc366ec8",
+    "category": "literature_result",
+    "review_status": "theorem_match",
+    "note": {
+      "zh": "对照 Pintz–Althöfer 定理 3 在 θ=1/2 的特例，g(1/2)=1/2。本题保留 Dirichlet GRH；例外数上界不能推出没有例外。",
+      "en": "Compared with Pintz–Althöfer, Theorem 3 at θ=1/2, where g(1/2)=1/2. Dirichlet GRH remains a premise; the count bound does not eliminate every exception."
+    },
+    "references": [
+      {
+        "url": "https://arxiv.org/html/2610.15559v1",
+        "locator": "Theorem 3; section 4.5",
+        "comparison": "Substitute θ=1/2 into g(θ)=θ(5−4θ)/(2(2−θ)); this gives E(X)≪ε X^(1/2+ε), with a constant and threshold depending on ε."
+      }
+    ]
+  },
+  "L-goldbach-cert-2": {
+    "statement_sha256": "452964c9a03b346c5c30d560e0bc3a20e711075b5bb854a1746b356cb232c18a",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-3": {
+    "statement_sha256": "13bbb085eed94d3ec97e5d15713a09d74bf8b6d0a1b8b8ece7568d4233e77ee0",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-4": {
+    "statement_sha256": "26082569ebd28bf34a64065b731d9b95d51d53ea0680c26373983afa9a19f412",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-5": {
+    "statement_sha256": "2e6584140db1b5c414fa854cd6ce8f210cb5bef46e8a3bc8032f1aeeca10432a",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-6": {
+    "statement_sha256": "a3ec314bcc46d4e5772705f3c5b61a16d9c674a375ab3d248b5624b7c638c2ab",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-7": {
+    "statement_sha256": "9d8593c3db7c9a1c2e3a5c7b3dc87a623defc7e4f40d1b3e1505c266159886dc",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-8": {
+    "statement_sha256": "b57cce31075606b16dc3b2792cf464024eada9d768fb4fbca3bfbad88ea91ec2",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-9": {
+    "statement_sha256": "2636d3577c6c05ff06abf9f7699f785d5d78910ff13af0c51ba8f00ce91b208a",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-10": {
+    "statement_sha256": "a1cef6706a0950e2de2165c7cc651ff13a03414c3ee4843b81eb538aae482aa8",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-11": {
+    "statement_sha256": "ad9cad40b68b5cc3258bb5009c22ba3c820534dc00f873a386abc559a4e4c37f",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-12": {
+    "statement_sha256": "c233ec3c3c2dde3df8f2f7a6070e45ebfa918790368329f0e739212f978f50fb",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-13": {
+    "statement_sha256": "4600905a408059db73f25a1483d71070d86c70f993c2c667422f501bc9fd2f89",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-14": {
+    "statement_sha256": "8aabda02a5dc2eac25fdcce36f8066af4c869d3453b75da6d3efba9b16ae156c",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-15": {
+    "statement_sha256": "561a82c96da9bd6aa97db123544d6cc441305cce5e8185c00b23deb852205c22",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-16": {
+    "statement_sha256": "d219b375b33a5cd437c04c8281c79b327d959c716f62db0fe65416636c5a04e3",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-17": {
+    "statement_sha256": "e8987be7ad318cffe202e699f492d60fe843f62b6db00e10f946161779013371",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-18": {
+    "statement_sha256": "efd7554a4f466f68f7b66e0efddb13661dfa8a0575428a7dbf3d2a6987ef0771",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-19": {
+    "statement_sha256": "89137035016c3dcf5a452d35a4081894b36b6b97f37aa63c6bbfe27037290eab",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-20": {
+    "statement_sha256": "04fdb3e3737c06c5b0020d28227b72fb3434b1d9a96bcc81d7175cdd150b36da",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-21": {
+    "statement_sha256": "725d781dacdda9aa200031b9728261d0be0344841218af396e1ed014bff44eb1",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-22": {
+    "statement_sha256": "2120e5c4034071820186621a42d4cc61a25f24f2e82ba44f0af11e305859191e",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-23": {
+    "statement_sha256": "e6c9b6168174d23efea588c0b18acfbd269772ed7a4e05021df1b988c150c0a4",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-24": {
+    "statement_sha256": "3be0d7d3aa9817e9a68baadb7953a36096cf7a8c06d5c837c6b51153deb5cfb1",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-25": {
+    "statement_sha256": "993c41994b7e0f84f16c5d70de6aa8b1879664126908606ac486fa237386fc11",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-26": {
+    "statement_sha256": "621b56fa5fe49f24a652dd88f518df80ee4795ac39acff46f1acde0c6be9b5fb",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-27": {
+    "statement_sha256": "b6dcd5ea378afede8fb71eb73d2412910d534918b55128508274ee837adf5536",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-28": {
+    "statement_sha256": "ed26d364c5ee52157ece1e68d3e496112a7eec18460548cce40a8f44e9e8c42f",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-29": {
+    "statement_sha256": "592db55b2a50ede2acf108fc1ea51ede2edcbbca1c53c28320bdd67138870a25",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-30": {
+    "statement_sha256": "94a4f592fc650150c91bbf854845afdb8c9cf451a028dea6d06f0365f227f724",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-31": {
+    "statement_sha256": "7b07b78fd9dc2f822febcdaf1e13c3f712b56b827f7a09e483921dac4dcca6dc",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-32": {
+    "statement_sha256": "9aeee9c9db972f3451fabd738824a11797590f79cc332ab85ac75a079c5dfd43",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-33": {
+    "statement_sha256": "847c1fd79c5ee0db229e03c178849d7599056e01f66e16662679edf0bb900b30",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-34": {
+    "statement_sha256": "8fe25462f65acea9cf2f39e539069eb5c8eac7c44f367a5cd11d2ba0dd510025",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-35": {
+    "statement_sha256": "017fa2194047405ec18f1002239442d93d535de8e4a215e9c14f591bab3cbbf8",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-36": {
+    "statement_sha256": "02d8ed2acf975aab35680121311db037e39fa054150da8448ea4cb0208ce62b7",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-37": {
+    "statement_sha256": "96a762ef2e0303497106c40d5d58fbe711db97c783b3e2a039eaeeb924392bdf",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-38": {
+    "statement_sha256": "6bcf4b73b037a12a46133c1c82e035c22a30cf46ec9e937f075931db83145dd0",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-39": {
+    "statement_sha256": "55b93088b24d0e4bc92046bf5ebdfb535f0a6cb69c77bb0b2ba17c3c5dbfe1d5",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-40": {
+    "statement_sha256": "6e18e0c923aacce92386d6937436fc5e9e2c642c3da30a435f4f33f79a8b7ce1",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-41": {
+    "statement_sha256": "f47ae2a05faa23ded8d317760bc182d17b39f4d05aac83bd6d92021cc98515d4",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-42": {
+    "statement_sha256": "e471d7e5b8d13179bd438cb94023b84e0b4c9ba974d66ff472044c0e920298ca",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-43": {
+    "statement_sha256": "2343353a6e1e9a325b3045fda87cc307ac9f0fcca930a64c24d96b813238fb10",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-44": {
+    "statement_sha256": "23540345b2ecd36c55b527f8aa0a36b151a58a2258de609ce92172855b4dd1c9",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-45": {
+    "statement_sha256": "459c26c5f77022e5bb3c4cc70d7a4e842c0d8e51a7f745d13f7026769541a60e",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-46": {
+    "statement_sha256": "608083df1ac93a6b50b19aa8e19e3b3eedd1bd2e427c1688faf19a28400c51cf",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-47": {
+    "statement_sha256": "7bc5de5a7207e5fb67179b0d66f7184ee5207f4d508da7aaaef68d454dc2286b",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-48": {
+    "statement_sha256": "2cba7ecd859b035fc647185ef53bdc7df1d48afa52f07887307735e00ffcb420",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-49": {
+    "statement_sha256": "60dac5fc6bb11170b7fdbd1aca9261fe28965d79beaed18d6484e3ac27c2cc2f",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-50": {
+    "statement_sha256": "4af26e98a722264d5d7ae78498480ef70ff59199c56c6b46378a5dba50435e66",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-51": {
+    "statement_sha256": "07894988799cc2be7247ad302ad7d2216ce8027de0e1f67644f3bb702739a020",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-52": {
+    "statement_sha256": "cd3f366a7a420dbb5335e6c84f953558e28195115a7753a63500f80fbdd6d6be",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-53": {
+    "statement_sha256": "6f27469013a3a5decb922e2a9b523f70fe6857cfdd81417b9e37761c562b2f4b",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-54": {
+    "statement_sha256": "6e777e86a1f038246d36e7d290f7f622154893253b2d31314321ba6ee6cb2b6d",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-55": {
+    "statement_sha256": "3e092fa361a9f5fb8ef8be61555db2ba1c275b4f12de54f8669d4cb9a364c687",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-56": {
+    "statement_sha256": "a44dd39a8622cbde0a7a9033d557e80795422ee56304aaa71adef093e308b033",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-57": {
+    "statement_sha256": "e580a8aae18840e005e0cffb2e64bc3b2f6d887003362049a75fd63395304b2f",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-58": {
+    "statement_sha256": "88363fbe7563d2cf1ebd2a570bc7f7b11926768ef72b100e1c5b343aa62d4b67",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-59": {
+    "statement_sha256": "d227cff4c0de5024bf5a73d358ef854191209bf7b2350bd781e00b15f6a428d5",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-60": {
+    "statement_sha256": "b5684d4f9d50e16529d4f90ea055c0ee2c5a266adbe77312f5062d2093fbcae3",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-61": {
+    "statement_sha256": "a80f853feaf1cf930531e2c55a9e259db23f60977576512d45efc28dda453081",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-62": {
+    "statement_sha256": "b8ec1dd23767095decf6bd052e1ec59bd2f77531393ccc266136cb3f32554611",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-63": {
+    "statement_sha256": "1f347b6825c0d581ff1a1be29e750836aabc8e04c79f49d596283f02c79f82fd",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-64": {
+    "statement_sha256": "681e70edea6703680a8704e70b12c744430fd80a01235fb7d61b477109bb7121",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-65": {
+    "statement_sha256": "50f8dbb9ebeeb10cc62f08b85caeb2fae9972e9f1ee23b3270aa43ef5d017592",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-66": {
+    "statement_sha256": "c8c18e9a9a33bf1a330bc67a7123250b852710438d95b4a65d65c692dbe776da",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-67": {
+    "statement_sha256": "21648e87a276297e7493c14602434e3af8c69ab9e0808fabcfd8d3e4b32708dd",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-68": {
+    "statement_sha256": "eb74760e8dab0939bdff587a54f1cad980af6d541a1cc2e3a84d0c0c831c715c",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-69": {
+    "statement_sha256": "8a492e6722e04a2c9016b0b41cd66db5383c9b7c491f6cde29f4531ad8ff3c75",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-70": {
+    "statement_sha256": "33a8b3b7c99351f7b5dc441e449c6e8a29c6f822762fcfb8aefaa2453079b6bc",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-71": {
+    "statement_sha256": "17527454e3b9c10648079ecda7be90dbb9d5583c4abe03713516c02a316195e6",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-72": {
+    "statement_sha256": "63eab95bddecceadfa98196fe37c3a473953e8bb89ce5534085c734248b2f660",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-73": {
+    "statement_sha256": "c808fe03d220f867ff9d0992458f9cdbb95fb78ddc37d118ac46b11bdbef8cf4",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-74": {
+    "statement_sha256": "bd029133d7cdceeafc2ac6bf8dc404bb49a7d47c8dd2fee83826c0b09a386cda",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-75": {
+    "statement_sha256": "3c4accb6dde8f80b6657ea838b0150acc10973a48bb8c5e858de9cdb3de93208",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-76": {
+    "statement_sha256": "b0c9352adb50175a954c580311d80322fe4769efec4c9b49f08951ae13713f9d",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-77": {
+    "statement_sha256": "a2ce2b212ead6ae1b4f884784d7b60391d3394c12c61fd53081415e2a232cdb8",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-78": {
+    "statement_sha256": "8a692d99b14d9910ae101de0054789f5f1b1b5ca80b5f030c83965db16b90609",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-79": {
+    "statement_sha256": "3071b93552135081874a393adbd81b7bcd7eb085d4e410e5a63f3b5e56a286d6",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-80": {
+    "statement_sha256": "8bfef4dc06fd111cefe923f97affb0ceb96cf0ff80c28b5eef350aa0c4c24797",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-81": {
+    "statement_sha256": "3fc312af4ec978b647ce8cdfcd1f989fbc5227207db02cb53ce1aa25af913af4",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-82": {
+    "statement_sha256": "571992157cea68809e6da546a38e5cc83fc8a49d8d69d2226cb89ddd24a3872d",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-83": {
+    "statement_sha256": "2b4c6235156a13d339390c533d0f2a06406320708d5591a9f7e007d70a6d3f11",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-84": {
+    "statement_sha256": "cc84ff28ee2a11e56f4a2b9698bf6549da5fb3dd610e4a18381e66f314f2d606",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-85": {
+    "statement_sha256": "6223e6a84624dc08266092c331c3f096699016138e36240c573082b1c6d099ef",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-86": {
+    "statement_sha256": "3c831b8a0058801a9f8217637981143f89e4922c868b5cc6d8c18afb98d0810f",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-87": {
+    "statement_sha256": "19fc6fd2f4f765c1079d3a717501d30fd34fd96bd8f270fcb94128fa5f5cbacf",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-88": {
+    "statement_sha256": "bdad53af2ab94da7112f29f1511ffb3753aae4c8dab9197db013df8272fa9670",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-89": {
+    "statement_sha256": "94e6a627cf7aa003588940d3d61f6ec95416a570e3170c715ca320d5b29dd48b",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-90": {
+    "statement_sha256": "1cf31dadcbfcbf55601c6ec2d3e295950279069e558c8a44c260ba4cc6528044",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-91": {
+    "statement_sha256": "39035805a399bc70783c04d7dd3b7f978ada45ecc4115a94a00258b4157f8bd2",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-92": {
+    "statement_sha256": "6b98e246fef9c29d92d8620c45d160ed619375b2b005a967c71ce84d2f6435fb",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-93": {
+    "statement_sha256": "66dad2e7f52e2f5e877e1b347c322fdeeaffb4fbaaec5587f5f93469b1098f4c",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-94": {
+    "statement_sha256": "89a6089478fe2bf55a98b89c0acfb99d91f82265b7822864b083c74215996240",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-95": {
+    "statement_sha256": "d903d621bf6208864d346eb327267daa34dec7ecf198958aa00837be0835c629",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-96": {
+    "statement_sha256": "57424c445767bc9368af88cc44f9be463beeb777332d51a7d0dc8980929a42b2",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-97": {
+    "statement_sha256": "c523eb0e00f1f010f6d5bc8105858d5f2a84503ee657447399d43dfa39e5090b",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-98": {
+    "statement_sha256": "303e7cf6e542b243cadd6f9cf98aea669314b5b5c84a922338ceed3444615614",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-99": {
+    "statement_sha256": "4df26ae2a1a9801c8dc4e6cb49332dbc4c6741b8a7791b45517f1c96b63e76c2",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-100": {
+    "statement_sha256": "15e94f660d3012c703d4f25d6df1567e447234a556bb84de944cf3b9e910044a",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-101": {
+    "statement_sha256": "524cb7e94961f58734519efaa587eb43732b7c9910edf4c154cc9291448cc0ce",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-102": {
+    "statement_sha256": "8d2051ceeee8992a97914c650e3bcac65995bd816f73b641be158a75bbc3fe1f",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-103": {
+    "statement_sha256": "411e1c98755fa44c5914c9933da5a7a5f79b02dbe4cbf92f965d741f1c18d810",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-104": {
+    "statement_sha256": "c93f7fea6e35bda3829b34716a14a879db5d40fb3a7098e8cae168f584fc440f",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-105": {
+    "statement_sha256": "ca69e4b575638a2181da7759680b9df56a1073616b09541390e07cd1e9bbbb06",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-106": {
+    "statement_sha256": "0a091b20053921a882a2dbdeb7cdb7824fccabd5c8460f1cacbe9e8192545940",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-107": {
+    "statement_sha256": "898e5309e56e0cee6b6e0dd01899fedbc8a7ffd40b33b1ff30f1ba4a7ed6961a",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-108": {
+    "statement_sha256": "1fb4ebdb01397f4dd7cb17c39b6efef55566921fa4074578154b9b7b79af3472",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-109": {
+    "statement_sha256": "25aedb56ae4215ae6630500765576b4ad16df45256e875da3315d98fa643a39c",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-110": {
+    "statement_sha256": "33c05072a54cc3724c39e18de36fcb430c87c8034994ff44b317df8ec9bed12f",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-111": {
+    "statement_sha256": "eb8d1b92ffce0b87e6d5a14733cc49b46d06ac74ef6aa8b7e030f5f9edc13cc1",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-112": {
+    "statement_sha256": "60553b5a023c25b891e8802fae8ac4a0d72fcf05c91354204f0b4a2f69e58578",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-113": {
+    "statement_sha256": "54d1f6fc4834e7f4b462b47b2817833a0a07e3fef8932eb21b3486f9ad9bb7c4",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-114": {
+    "statement_sha256": "f837f698995aa5ffdd66ee5ed414e6a9b112b55e52ce1f573022509ef0749670",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-115": {
+    "statement_sha256": "0bc5b577d5790923a939a1fd26dab154ad615501a89814df9960e3e51fbb87f6",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-116": {
+    "statement_sha256": "209fddaa8099474cff5d7aa98f05a8d0f384b512c3b9acee25df52aa9976a1fc",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-117": {
+    "statement_sha256": "40265cbb0a0c7771704ba1b9010a4a65143541f2d3f5ab1eed3b79367aba9e26",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-118": {
+    "statement_sha256": "9784eeda4ffd59699f0195cd538337cd890f8cbd365c11917f762c200ba88209",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-119": {
+    "statement_sha256": "0cb337b6826e5410f550e50df57b819e6a049de43b0dd5c84a03d0d386f4556d",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-120": {
+    "statement_sha256": "1bf57a12b48fa4a6705d5ac512b724e97869e0299d896de2915670f80ca58a64",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-121": {
+    "statement_sha256": "961ca859e56608e2a870654f0d6fe61883ffe368586ac3b2c070cb4c293936c4",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-122": {
+    "statement_sha256": "4f09d86d625a201283606b2f4e751dde04f43ad43016899725d3b0149ffccaf0",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-123": {
+    "statement_sha256": "d5ffd6c8724aea3fff6271d1ac837a3bc970779327ef9ca4f0423bd7edaf2576",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-124": {
+    "statement_sha256": "159653d7d079ef61fbdf47c1b1249fbfc44156fb01044a968a20a614b6038f85",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-125": {
+    "statement_sha256": "feb2f6fa4ffc2c060ca1ee0630aebb169157309328c4e1e0837461d06891f17f",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-126": {
+    "statement_sha256": "7cd506cd64a558a6e08f75e57f55f465e35c95a941968570daf830979251b4bf",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-127": {
+    "statement_sha256": "658cbc355b9243aa6e271442b59506bbd86541590f307e51df775a5a7fcc7541",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-128": {
+    "statement_sha256": "416af66605ae7fdb4447e08feb59419a6df203e687e64242ce332000847ab390",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-129": {
+    "statement_sha256": "2c17dd2baf484c78d6f61a8560807b7222a334333d1b402edd47e4f0d5406919",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-130": {
+    "statement_sha256": "93f419285324322b305d5c0011d4377e0c292c8f7a660b552cc040c96dcd9a3d",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-131": {
+    "statement_sha256": "a51ec21b83975e8a9bd309311bb1180488de6ea2810bef66209afd4e05a6da67",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-132": {
+    "statement_sha256": "4ec2c0efc408225067daa70c104b10c3100900f66fe4e7df8bb52794a8c74360",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-133": {
+    "statement_sha256": "0bf7e912958355766d0d7c3aa76bb7d3aa278ded209b9db7cd529e534f88e8d3",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-134": {
+    "statement_sha256": "9076fd7692847a17afe296ac3c9af9c8f7edeef2b648c36acc19fe86f162f648",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-135": {
+    "statement_sha256": "c636431179fc51177e4676a9aa6fca1ec56cfa729e08496764a37e4e5b85baac",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-136": {
+    "statement_sha256": "bd26adbd818f84b53c88c9cd0dfcd9df0f32c38b53d7ae7ddebbf29a3fcf2d38",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-137": {
+    "statement_sha256": "2e079a8681f66ef7a3f5f606619194b600db37197366851e26e5ea77804ceac8",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-138": {
+    "statement_sha256": "efe0f367484ce1b92de864274f64da14dcb5baea1dc9ff706e079ea2402b2061",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-139": {
+    "statement_sha256": "3af1f5d3baae9c1432be5900c596b263371267a85cf2a2012fd1612cca1922e8",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-140": {
+    "statement_sha256": "22c24cdc8d3b3877a2b5114f526004d52760b2af610077618780e96bd00ebc94",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-141": {
+    "statement_sha256": "a8e653ac26b5856cc062969641af536b1228bbebd6525a25b4fcbc8fbfd31212",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-142": {
+    "statement_sha256": "30f2197d52295aa590b1db08a8112954dd7d3d210885b2a23de9c727980f49f5",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-143": {
+    "statement_sha256": "9b49792364e32bd1c49de94c2941a4baf042271d17b28e97e164469dcaa53996",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-144": {
+    "statement_sha256": "be4a4a962184fe1fa717d356f5938b771039a16304e0dfa2b9e2cc513ba3edb2",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-145": {
+    "statement_sha256": "7c6281645996a5287db783788dccb94b8624214ac9f6dfee7d09c283cffe00b8",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-146": {
+    "statement_sha256": "9b0bc47044229fbefe0820c6371334ec60f9b1a6cb0aea51441c0f34c5bc2c70",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-147": {
+    "statement_sha256": "4468d28dade4677a870f7a53e8a3ac5f255223ed4707bce73c74fb782430a48d",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-148": {
+    "statement_sha256": "20652f2f7bf15d3829bfe377f753302f8dbf31e0c4f06d9aac8042911d4bec99",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-149": {
+    "statement_sha256": "f5af09db02b43035ff2f18f617b3d7bba0816c089b96f139788db56bbd492333",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-150": {
+    "statement_sha256": "e3e0b80008a5177501bc12f8358df933c1b586ce92ab9c404cab8a950f1c29d0",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-151": {
+    "statement_sha256": "a96a65366caec1b9cfb810b4300359bd3b8f2e7f9c3fc52e0d1ea168bc19e30e",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-152": {
+    "statement_sha256": "9a1c9b34fcc2c9660145a86624138f212a6a0c32ba7468fd8e5a5d69c2a336f2",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-153": {
+    "statement_sha256": "eed853bd13253558c40409dc026507c891c572d0593ac1f92084b95225538f87",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-154": {
+    "statement_sha256": "5a6eed73bf8a5dc4514b38d6e3a395e644760292a5acb5f333c39a6c8e23d863",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-155": {
+    "statement_sha256": "d2f25885d47d8f9095c95b70dd3ce5f2f02cc4f06909e2cd833eb8e2828562b3",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-156": {
+    "statement_sha256": "280868991966e95ffaf32ed1e2c61d998041ba23195e76ef462ff91089022570",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-157": {
+    "statement_sha256": "02fbd4b698f92cd9df399079c640ef7f344a61b90702f93f52954c8b2f423dd5",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-158": {
+    "statement_sha256": "ff96dfe4aa9d4263c7f63347902b93178796b4b2323f8ad02c919b391da8ee82",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-159": {
+    "statement_sha256": "2ed7120fa09a9171cd89747b0ec27c2cc325223b26ec93f2ae59fca0c6d0e3f5",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-160": {
+    "statement_sha256": "da1b5616a866906a1a72aca4bcee7b33a96677e4fa6b3241bad2c15fcc71a1e2",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-161": {
+    "statement_sha256": "f263823ffe71de9e32fbd82ecea943f4828961cd666374a5df4f27a2081419bd",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-162": {
+    "statement_sha256": "bb5dc12bd2fcca99574955989b41ac83bd8662de593b558d108cc332ff129a5d",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-163": {
+    "statement_sha256": "ebaf43a0aeca0df911212055526e025ee24dbd5a7d9b7173baa6b2df562352da",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-164": {
+    "statement_sha256": "549a2fe23361a634db1f449f7c89fc256c2faeecb405d88f92571749823df8a5",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-165": {
+    "statement_sha256": "1f24be697b19903a98c109d854ea2c97119f1974625493a14b5cdfacba3e96d5",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-166": {
+    "statement_sha256": "45990bb90975285fccd90651404c5d96f2f2bb5f8f3aa627913dff2ae6dbd2e0",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-167": {
+    "statement_sha256": "96826fa04d50ef1a16ba8b4e853061fd80c236c9e963d61e369a9af3307733a0",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-168": {
+    "statement_sha256": "37cb5ee52ed32a7532b1e218785847cf6daad36ff24e405798069331b3d974d4",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-cert-169": {
+    "statement_sha256": "647c84269e924fa10ac7b252225c55a9b4e2c3bf1203f7147cf7bc4d8208ff35",
+    "category": "finite_verification",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "固定模数的 Ramanujan 系数核验，是通用公式的数值实例；不是该范围的哥德巴赫验证，也不作为独立研究突破。",
+      "en": "A fixed-modulus Ramanujan coefficient certificate, an instance of a general identity. It does not verify Goldbach over a range or count as an independent advance."
+    }
+  },
+  "L-goldbach-frontier-deep-fourth-moment-conjecture": {
+    "statement_sha256": "41dcb3eeed67239ec1493cf89db1dffea1df1fc0bd2453ca4bb75a641add1476",
+    "category": "project_conjecture",
+    "review_status": "unsupported_strengthening",
+    "note": {
+      "zh": "项目提出的加强猜想；引用论文没有给出本冻结声明。证伪与受影响方案以实时权威核验状态为准，不再将其作为文献已知输入。",
+      "en": "A project-proposed strengthening, not a theorem established by the cited paper. Consult live refutation and dependency warnings; this is not an established literature input."
+    }
+  },
+  "L-goldbach-exception-four-sevenths-negative-energy": {
+    "statement_sha256": "8446cd79ad35ca45b5e59065d3dc6d13dd6b053072d98a0eae3e6f655cb80be2",
+    "category": "project_conjecture",
+    "review_status": "unsupported_strengthening",
+    "note": {
+      "zh": "项目提出的加强猜想；引用论文没有给出本冻结声明。证伪与受影响方案以实时权威核验状态为准，不再将其作为文献已知输入。",
+      "en": "A project-proposed strengthening, not a theorem established by the cited paper. Consult live refutation and dependency warnings; this is not an established literature input."
+    }
+  },
+  "L-goldbach-farey-complement-quadrature": {
+    "statement_sha256": "036eee39696a9b95de09d73b147060e2ac3ae65af58606a88855f2bbba8a3deb",
+    "category": "unreviewed",
+    "review_status": "needs_theorem_review",
+    "references": [
+      {
+        "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/16a24cd2e0824bb11d7ccb2b6dd941be9ec04939/lean/Conjectures/Goldbach/FareyComplementQuadrature.lean",
+        "locator": "lean/Conjectures/Goldbach/FareyComplementQuadrature.lean",
+        "comparison": "Recovered a readable copy in the canonical repository at a fixed commit. This is a formal-source reference, not an independent literature theorem or a statement-equivalence certificate."
+      }
+    ],
+    "note": {
+      "zh": "原作者分支链接本次返回 404。已在主仓库固定提交找回同名 Lean 源码，补列可读替代入口；尚须逐项比对本题与源码定理的前提及结论，不据此认定文献结果。",
+      "en": "The contributor-fork URL returned 404. A same-named Lean file was recovered at a pinned canonical commit; the alternative is listed. Its assumptions and conclusion still require comparison with this task."
+    }
+  },
+  "L-goldbach-deep-three-quarters-exceptional-zero-criterion": {
+    "statement_sha256": "44a5019a63b59ec6f4164b4a2d039046c6fcb4f6a173d61f3101a86aec0186e0",
+    "category": "unreviewed",
+    "review_status": "needs_theorem_review",
+    "references": [
+      {
+        "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/16a24cd2e0824bb11d7ccb2b6dd941be9ec04939/lean/Conjectures/Goldbach/DeepThreeQuartersExceptionalZeroCriterion.lean",
+        "locator": "lean/Conjectures/Goldbach/DeepThreeQuartersExceptionalZeroCriterion.lean",
+        "comparison": "Recovered a readable copy in the canonical repository at a fixed commit. This is a formal-source reference, not an independent literature theorem or a statement-equivalence certificate."
+      }
+    ],
+    "note": {
+      "zh": "原作者分支链接本次返回 404。已在主仓库固定提交找回同名 Lean 源码，补列可读替代入口；尚须逐项比对本题与源码定理的前提及结论，不据此认定文献结果。",
+      "en": "The contributor-fork URL returned 404. A same-named Lean file was recovered at a pinned canonical commit; the alternative is listed. Its assumptions and conclusion still require comparison with this task."
+    }
+  },
+  "L-goldbach-normalized-shift-optimal-window": {
+    "statement_sha256": "eb6b55b4246aef4410865be2cdf9f6d358b60c7a7d0124f1708cc01848e289d8",
+    "category": "unreviewed",
+    "review_status": "needs_theorem_review",
+    "references": [
+      {
+        "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/16a24cd2e0824bb11d7ccb2b6dd941be9ec04939/lean/Conjectures/Goldbach/NormalizedShiftOptimalWindow.lean",
+        "locator": "lean/Conjectures/Goldbach/NormalizedShiftOptimalWindow.lean",
+        "comparison": "Recovered a readable copy in the canonical repository at a fixed commit. This is a formal-source reference, not an independent literature theorem or a statement-equivalence certificate."
+      }
+    ],
+    "note": {
+      "zh": "原作者分支链接本次返回 404。已在主仓库固定提交找回同名 Lean 源码，补列可读替代入口；尚须逐项比对本题与源码定理的前提及结论，不据此认定文献结果。",
+      "en": "The contributor-fork URL returned 404. A same-named Lean file was recovered at a pinned canonical commit; the alternative is listed. Its assumptions and conclusion still require comparison with this task."
+    }
+  },
+  "L-goldbach-three-quarters-exceptional-dirichlet-windows": {
+    "statement_sha256": "8917bc76cc4929a87e480a0fe407cdcbf2b2d1ded09009898506505a38787063",
+    "category": "unreviewed",
+    "review_status": "needs_theorem_review",
+    "references": [
+      {
+        "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/16a24cd2e0824bb11d7ccb2b6dd941be9ec04939/lean/Conjectures/Goldbach/ThreeQuartersExceptionalDirichletWindows.lean",
+        "locator": "lean/Conjectures/Goldbach/ThreeQuartersExceptionalDirichletWindows.lean",
+        "comparison": "Recovered a readable copy in the canonical repository at a fixed commit. This is a formal-source reference, not an independent literature theorem or a statement-equivalence certificate."
+      }
+    ],
+    "note": {
+      "zh": "原作者分支链接本次返回 404。已在主仓库固定提交找回同名 Lean 源码，补列可读替代入口；尚须逐项比对本题与源码定理的前提及结论，不据此认定文献结果。",
+      "en": "The contributor-fork URL returned 404. A same-named Lean file was recovered at a pinned canonical commit; the alternative is listed. Its assumptions and conclusion still require comparison with this task."
+    }
+  },
+  "L-goldbach-zero-additive-twist-dyadic": {
+    "statement_sha256": "33cc111542496db43063819093ebacfb369cebba05c894d679ee6bb2b2d3d32a",
+    "category": "unreviewed",
+    "review_status": "needs_theorem_review",
+    "references": [
+      {
+        "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/16a24cd2e0824bb11d7ccb2b6dd941be9ec04939/lean/Conjectures/Goldbach/ZeroAdditiveTwistDyadic.lean",
+        "locator": "lean/Conjectures/Goldbach/ZeroAdditiveTwistDyadic.lean",
+        "comparison": "Recovered a readable copy in the canonical repository at a fixed commit. This is a formal-source reference, not an independent literature theorem or a statement-equivalence certificate."
+      }
+    ],
+    "note": {
+      "zh": "原作者分支链接本次返回 404。已在主仓库固定提交找回同名 Lean 源码，补列可读替代入口；尚须逐项比对本题与源码定理的前提及结论，不据此认定文献结果。",
+      "en": "The contributor-fork URL returned 404. A same-named Lean file was recovered at a pinned canonical commit; the alternative is listed. Its assumptions and conclusion still require comparison with this task."
+    }
+  },
+  "L-goldbach-exception-four-sevenths-counting-bridge": {
+    "statement_sha256": "65bc38a55d217037a2afeb0fd62a938ad301fc8faa8a287d1a3662032b753250",
+    "category": "conditional_reduction",
+    "review_status": "scope_reviewed",
+    "note": {
+      "zh": "本题是带前提的计数桥梁：主弧线性下界和负能量预算共同推出例外数界。输入已证伪时，桥梁作为条件定理仍可正确，但不能兑现原无条件研究目标。",
+      "en": "A conditional counting bridge: a major-arc floor and a negative-energy budget imply an exception bound. A refuted input prevents the original unconditional application, without invalidating the conditional theorem."
+    }
+  }
+}
