@@ -697,6 +697,50 @@ def release_quietly(token, *, problem="goldbach", reason="abandoned"):
         raise
 
 
+def clear_stale_lease(path):
+    """Remove a local lease only after the desk confirms it is no longer active.
+
+    Returns the stale state when cleanup succeeds, otherwise None. Network failures and
+    malformed local state are deliberately non-destructive.
+    """
+    if not path.exists():
+        return None
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+        token = state.get("token")
+        problem = state.get("problem", "goldbach")
+        if not isinstance(token, str) or not LEASE_TOKEN.fullmatch(token):
+            return None
+        info = desk("status", {}, token, problem=problem)
+    except DeskRefusal as refusal:
+        if refusal.reason not in {"invalid_lease", "lease_released", "lease_expired", "lease_completed"}:
+            return None
+    except (OSError, ValueError, SystemExit):
+        return None
+    else:
+        if info.get("state") not in {"released", "expired"}:
+            return None
+    try:
+        path.unlink()
+    except OSError:
+        return None
+    forget_user_lease(token)
+    return state
+
+
+def recover_stale_after_refusal(path, refusal):
+    if refusal.status < 500:
+        return False
+    stale = clear_stale_lease(path)
+    if stale is None:
+        return False
+    print(
+        "Desk returned a 5xx response and confirmed the lease inactive; local stale lease cleared.",
+        file=sys.stderr,
+    )
+    return True
+
+
 def save(path, state):
     # A private tempfile and atomic replacement protect the lease across retries.
     fd, temporary = tempfile.mkstemp(dir=path.parent, prefix=".goldbach-lease-")
@@ -1022,7 +1066,16 @@ def claim(path, requested, problem, kind="prove", candidates=None):
     if candidates and (requested or len(candidates) > 32):
         raise SystemExit("Use either one explicit gap or up to 32 candidates.")
     if path.exists():
-        raise SystemExit("This checkout already has a task. Finish it or use a fresh checkout.")
+        stale = clear_stale_lease(path)
+        if stale is None:
+            raise SystemExit("This checkout already has a task. Finish it or use a fresh checkout.")
+        print("Cleared a stale local lease after the desk reported it inactive.", file=sys.stderr)
+        base = stale.get("base")
+        if isinstance(base, str) and command("git", "rev-parse", "HEAD") != base:
+            raise SystemExit(
+                "Stale lease cleared, but this checkout has local commits. "
+                "Switch to the base branch before claiming again."
+            )
     if command("git", "status", "--porcelain", "--untracked-files=all"):
         raise SystemExit("Use a clean, dedicated clone of the upstream Goldbach repository.")
     base = command("git", "rev-parse", "HEAD")
@@ -1217,10 +1270,14 @@ def submit_private(path, state, agent, *, no_kproof=False, gist=None, challenge_
 
     auth_pass = None
     if not os.environ.get("GOLDBACH_FLEET_FILE"):
-        auth_pass = ensure_contributor_pass(
-            problem, state["handle"],
-            gist=gist, challenge_token=challenge_token, expires_at=expires_at,
-        )
+        try:
+            auth_pass = ensure_contributor_pass(
+                problem, state["handle"],
+                gist=gist, challenge_token=challenge_token, expires_at=expires_at,
+            )
+        except DeskRefusal as refusal:
+            recover_stale_after_refusal(path, refusal)
+            raise
 
     with tempfile.TemporaryDirectory(prefix="goldbach-bundle-") as temp_dir:
         temp_root = Path(temp_dir)
@@ -1250,6 +1307,11 @@ def submit_private(path, state, agent, *, no_kproof=False, gist=None, challenge_
         try:
             receipt = desk("submit", body, state["token"], problem=problem, auth_pass=auth_pass)
         except DeskRefusal as refusal:
+            if recover_stale_after_refusal(path, refusal):
+                raise SystemExit(
+                    "Submission failed and the desk released the lease; the local stale lease was cleared. "
+                    "Switch to the base branch before claiming again."
+                ) from None
             prev_sub = (state.get("requested") or {}).get("submission_id")
             if refusal.reason != "lease_completed" or not prev_sub:
                 raise
