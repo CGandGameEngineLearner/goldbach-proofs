@@ -517,7 +517,11 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
     if not any(candidate.is_file() for candidate in mathlib_oleans):
         return False, "local Mathlib .olean cache not found (run `cd lean && lake exe cache get`)"
 
-    checklemma_bin = lean_dir / ".lake" / "build" / "bin" / "checklemma"
+    bin_dir = lean_dir / ".lake" / "build" / "bin"
+    checklemma_bin = next(
+        (bin_dir / name for name in ("checklemma", "checklemma.exe") if (bin_dir / name).is_file()),
+        bin_dir / "checklemma",
+    )
     checklemma_src = lean_dir / "CheckLemma.lean"
     if not checklemma_bin.is_file() or (
         checklemma_src.is_file() and checklemma_bin.stat().st_mtime < checklemma_src.stat().st_mtime
@@ -529,6 +533,14 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
         )
         if built.returncode != 0:
             return False, "local checklemma binary lacks KProof support or failed to build"
+
+    # checklemma resolves the project's definition roots (ResearchSupport.Defs); make sure
+    # the package targets are built locally, otherwise the check fails with an unknown module.
+    lean_lib = lean_dir / ".lake" / "build" / "lib" / "lean"
+    if ((lean_dir / "ResearchSupport.lean").is_file()
+            and not (lean_lib / "ResearchSupport.olean").is_file()):
+        subprocess.run(["lake", "build", "ResearchSupport"], cwd=lean_dir,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     module = gap["module"]
     print(f"Compiling {module} locally for Fast-Track kernel verification...", file=sys.stderr)
