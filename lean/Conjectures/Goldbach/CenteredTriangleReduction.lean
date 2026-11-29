@@ -13,7 +13,7 @@ bound for the triangle sum.
 open scoped BigOperators
 
 namespace Conjectures.Goldbach
-namespace CenteredTriangleReduction
+namespace CenteredTriangleReduction_aux
 
 open Finset
 
@@ -90,7 +90,7 @@ theorem triangle_bound {N : ℕ} {G : ℝ} (hG : 0 ≤ G)
     _ ≤ (Chebyshev.psi (N : ℝ) + (N : ℝ)) * G :=
           mul_le_mul_of_nonneg_right (centered_abs_sum_le N) hG
 
-end CenteredTriangleReduction
+end CenteredTriangleReduction_aux
 
 end Conjectures.Goldbach
 
@@ -104,4 +104,4 @@ theorem Conjectures.Goldbach.CenteredTriangleReduction {N : ℕ} {G : ℝ} (hG :
         (ArithmeticFunction.vonMangoldt a - (1 : ℝ)) *
           (ArithmeticFunction.vonMangoldt b - (1 : ℝ))| ≤
       (Chebyshev.psi (N : ℝ) + (N : ℝ)) * G :=
-  Conjectures.Goldbach.CenteredTriangleReduction.triangle_bound hG hE
+  Conjectures.Goldbach.CenteredTriangleReduction_aux.triangle_bound hG hE
