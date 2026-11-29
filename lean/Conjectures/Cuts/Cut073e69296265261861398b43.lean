@@ -5,7 +5,7 @@ import Mathlib
 -- child 2 zh: 同一下界，附加 0 ≤ x4 的冗余条件。
 -- child 2 en: Same lower bound, plus redundant 0 ≤ x4.
 
-theorem Conjectures.Cuts.Cutd938590b7c53c8bb642676c2
+theorem Conjectures.Cuts.Cut073e69296265261861398b43
     (h₁ : have x1 : ℕ → ℕ := fun (x1 : ℕ) => {x2 ∈ Finset.Icc (1 : ℕ) (Nat.log (2 : ℕ) x1) | Nat.Prime (x1 - (2 : ℕ) ^ x2)}.card; ∃ (x2 : ℕ), (0 : ℕ) < x2 ∧ ∃ (x3 : ℕ), ∀ (x4 x5 : ℕ), x3 ≤ x4 → x4 ≤ x5 ^ (2 : ℕ) → x5 ≤ x4 → Odd x4 → x5 ≤ x2 * {x10 ∈ Finset.Ico x4 (x4 + x5) | Odd x10 ∧ x1 x10 = (1 : ℕ)}.card ∧ 0 ≤ x5)
     (h₂ : have x1 : ℕ → ℕ := fun (x1 : ℕ) => {x2 ∈ Finset.Icc (1 : ℕ) (Nat.log (2 : ℕ) x1) | Nat.Prime (x1 - (2 : ℕ) ^ x2)}.card; ∃ (x2 : ℕ), (0 : ℕ) < x2 ∧ ∃ (x3 : ℕ), ∀ (x4 x5 : ℕ), x3 ≤ x4 → x4 ≤ x5 ^ (2 : ℕ) → x5 ≤ x4 → Odd x4 → x5 ≤ x2 * {x10 ∈ Finset.Ico x4 (x4 + x5) | Odd x10 ∧ x1 x10 = (1 : ℕ)}.card ∧ 0 ≤ x4) :
     (have x1 : ℕ → ℕ := fun (x1 : ℕ) => {x2 ∈ Finset.Icc (1 : ℕ) (Nat.log (2 : ℕ) x1) | Nat.Prime (x1 - (2 : ℕ) ^ x2)}.card; ∃ (x2 : ℕ), (0 : ℕ) < x2 ∧ ∃ (x3 : ℕ), ∀ (x4 x5 : ℕ), x3 ≤ x4 → x4 ≤ x5 ^ (2 : ℕ) → x5 ≤ x4 → Odd x4 → x5 ≤ x2 * {x10 ∈ Finset.Ico x4 (x4 + x5) | Odd x10 ∧ x1 x10 = (1 : ℕ)}.card) := by
