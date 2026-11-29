@@ -1,5 +1,5 @@
 import Mathlib
-import PEqualNP.Outside.L_goldbach_arc_major_floor
+import Conjectures.Goldbach.ArcMajorFloor
 
 namespace Conjectures.Cuts.Taska3f14920437f87408d6d310a_aux
 
