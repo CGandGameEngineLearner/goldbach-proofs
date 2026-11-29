@@ -48,6 +48,16 @@ Nginx strips the /goldbach/ prefix on movan.tech and forwards to the HTTPS servi
 
 新拆题默认冻结。Desk 读取环境变量 `GOLDBACH_CUTS_ENABLED`，未设为 `1` 时：`claim --kind cut` 返回 `cuts_closed`，任务详情的 `takes_cuts` 为 false 且 `cut_reason` 为 `cuts_closed`，冻结后送达的拆题裁决记为 surplus，不发布子题也不发拆题分。已发布的子题、已有 live 拆法和组合核验不受影响。要重新开放，在 `goldbach-web.service` 的 drop-in 中设置 `GOLDBACH_CUTS_ENABLED=1`，执行 `systemctl daemon-reload` 后重启 `goldbach-web`。
 
+## 拆题状态生命周期与去重策略
+
+登记（`reductions.register`）只处理 `kind=cut` 且裁决 `ACCEPTED` 的租约，按拒绝原因分流：`reason` 为 NULL 的登记进入 `live` 并写入 `cut_premises`（这套拆法持久化的前提集）；任何拒绝原因（`settled`、`cut_limit`、`cut_depth_limit`、`cut_inactive`、`cuts_closed`、`cyclic_cut`、`numeric_instance_series`、`duplicate_cut`、`premise_refuted`）都记为终态 surplus（登记时子题已被驳回则记 `refuted`/`premise_refuted`），不写前提、不发拆题分、不发布子题。
+
+live 之后的迁移只有三条，且都在同一写事务内完成：组装核验通过（`assembly-complete`）→ 该 run 变 `completed`，父题随即结算；父题解析组内任一成员被证明或驳回 → 其余 live 拆法变 `superseded`；某条子题被驳回 → 使用该子题的 live 拆法变 `refuted`。三条迁移都只改 state，不动 reason，也不删除前提。
+
+数据库不变式：`reason IS NULL` 当且仅当存在对应 `cut_premises` 行，且这些 run 必来自 `kind='cut'`、`verdict='ACCEPTED'` 的租约。所以"曾被采用的拆法"的持久身份恒为同一 parent + `reason IS NULL` + 存在 `cut_premises`（即 `AWARDED_CUTS` 的判定条件），与 state 无关——`completed`、`superseded` 和事后 `refuted` 都保留这套身份与已发放的拆题分（首发采纳即持久）。
+
+重复拆法去重（`duplicate_cut`）只与同 parent 的 live 拆法比较：同一 parent 加同一组子题（无序集合）才是同一套拆法，不同 parent 的相同子题集合互不影响，子题顺序不影响判定。把比较范围扩大到全部历史 adopted 拆法不会改变任何可采纳结果：live 之外的每个去向都伴随"父题已结算"或"某条子题已驳回"，而这两者本身就使重新登记不可采纳（`settled`/`premise_refuted` 优先且持久）。因此这里刻意保持现状，不改生产逻辑；`deploy/test_cut_lifecycle.py` 固化整个生命周期矩阵、上述不变式与原因优先级（`duplicate_cut` 只在命中同一 live 拆法时覆盖 `cut_limit` 等较泛的原因；父题结算后不存在 live 拆法，`settled` 不会被覆盖）。本地核对运行 `python -B -m unittest deploy.test_cut_lifecycle`。
+
 ## Jenkins 生产 CI
 
 Jenkins 运行在 `114.55.113.128`。GitHub App 经 HTTPS 投递签名事件。Lean 验证使用固定版 Lean 与 Mathlib，接受最多 2 MiB 的单个证明文件。沙箱禁网且不挂载凭据，当前最多并行 4 路，每个 Lean 沙箱最多使用 8 个逻辑 CPU 和 16 GiB 内存。首发关闭 GRH 验证。
