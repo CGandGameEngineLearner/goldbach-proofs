@@ -1,0 +1,9 @@
+<original-workspace>\work\z11\SieveSlice.lean:1329:15: warning: `Ideal.finite_setOfPred_absNorm_eq` has been deprecated: Use `Ring.HasFiniteQuotients.finite_absNorm_eq` instead
+
+Note: The updated constant is in a different namespace. Dot notation may need to be changed (e.g., from `x.finite_setOfPred_absNorm_eq` to `Ring.HasFiniteQuotients.finite_absNorm_eq x`).
+
+Hint: Replace the deprecated name:
+  I̵d̵e̵a̵l̵.̵f̵i̵n̵i̵t̵e̵_̵s̵e̵t̵O̵f̵P̵r̵e̵d̵_̵a̵b̵s̵N̵o̵r̵m̵_̵e̵q̵R̲i̲n̲g̲.̲H̲a̲s̲F̲i̲n̲i̲t̲e̲Q̲u̲o̲t̲i̲e̲n̲t̲s̲.̲f̲i̲n̲i̲t̲e̲_̲a̲b̲s̲N̲o̲r̲m̲_̲e̲q̲
+'OAI.CanonicalQuadraticSieve.highKernelNorm_le_squarePart_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
