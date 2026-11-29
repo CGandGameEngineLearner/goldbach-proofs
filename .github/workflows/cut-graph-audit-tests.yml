@@ -1,0 +1,51 @@
+# Unit tests for the private, read-only cut graph audit tool (deploy/audit_cut_graph.py).
+# No Lean toolchain and no network access are needed: the fixtures build desk-shaped
+# SQLite files in a temp directory and assert the database hash never changes.
+name: cut-graph-audit-tests
+
+on:
+  push:
+    paths:
+      - deploy/audit_cut_graph.py
+      - deploy/test_audit_cut_graph.py
+      - .github/workflows/cut-graph-audit-tests.yml
+  pull_request:
+    paths:
+      - deploy/audit_cut_graph.py
+      - deploy/test_audit_cut_graph.py
+      - .github/workflows/cut-graph-audit-tests.yml
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  unittest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run the audit tool unit tests
+        run: python -m unittest deploy.test_audit_cut_graph -v
+      - name: Read-only smoke check through the module CLI
+        run: |
+          python - <<'PY'
+          import hashlib, os, subprocess, sys, tempfile
+          from deploy.test_audit_cut_graph import Fixture
+          db = os.path.join(tempfile.mkdtemp(), "desk.sqlite3")
+          fix = Fixture(db)
+          fix.healthy()
+          fix.conn.commit(); fix.conn.close()
+          before = hashlib.sha256(open(db, "rb").read()).hexdigest()
+          done = subprocess.run([sys.executable, "-m", "deploy.audit_cut_graph", "--db", db])
+          after = hashlib.sha256(open(db, "rb").read()).hexdigest()
+          assert done.returncode == 0, done.returncode
+          assert before == after, "database file changed during the audit"
+          print("read-only smoke check ok: exit", done.returncode, "hash unchanged")
+          PY

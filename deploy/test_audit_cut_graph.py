@@ -1,0 +1,701 @@
+"""Fixtures and expectations for the read-only cut graph audit tool.
+
+Every fixture mirrors the production schema written by deploy/desk.py and
+deploy/reductions.py (lease column list copied from Desk.__init__; cut graph
+DDL imported from reductions.SCHEMA). The audit must leave the database file
+byte-for-byte identical, so several suites hash the file before and after.
+"""
+
+import hashlib
+import json
+import sqlite3
+import tempfile
+import time
+import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+
+from deploy.reductions import SCHEMA, digest
+from deploy import audit_cut_graph as tool
+
+ROOT = Path(__file__).resolve().parents[1]
+SLUG = "goldbach"
+HEAD_A = "b" * 40
+HANDLE = "audit-handle-marker"
+PR = 987654
+SECRET_MARKERS = ("tokhash-secret", "192.0.2.7", "diag-secret", HANDLE, str(PR), HEAD_A)
+
+LEASE_DDL = """
+CREATE TABLE IF NOT EXISTS goldbach_leases (
+    token_hash TEXT PRIMARY KEY,
+    gap TEXT NOT NULL,
+    statement_sha256 TEXT NOT NULL,
+    handle TEXT NOT NULL,
+    ip_key TEXT NOT NULL,
+    claimed_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    absolute_expires_at INTEGER NOT NULL,
+    pr INTEGER,
+    head TEXT,
+    submitted_at INTEGER,
+    run_id INTEGER UNIQUE,
+    checking_at INTEGER,
+    released_at INTEGER,
+    release_reason TEXT,
+    finished_at INTEGER,
+    verdict TEXT CHECK(verdict IN ('ACCEPTED', 'REJECTED')),
+    kind TEXT NOT NULL DEFAULT 'prove',
+    target_module TEXT,
+    last_polled_at INTEGER,
+    model TEXT NOT NULL DEFAULT 'unknown',
+    harness TEXT NOT NULL DEFAULT 'unknown',
+    harness_version TEXT NOT NULL DEFAULT 'unknown',
+    agent_reported INTEGER NOT NULL DEFAULT 0,
+    points INTEGER,
+    github_uid INTEGER,
+    source_sha256 TEXT,
+    kproof_sha256 TEXT,
+    kernel_verified_at INTEGER,
+    private_diagnostic TEXT,
+    published_sha TEXT
+);
+CREATE TABLE IF NOT EXISTS goldbach_task_openings (gap TEXT PRIMARY KEY, opened_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS verdicts (run_id INTEGER, attempt INTEGER, body BLOB, PRIMARY KEY (run_id, attempt));
+"""
+
+LEASE_INSERT = "INSERT INTO goldbach_leases VALUES (" + ",".join(["?"] * 31) + ")"
+
+
+def cut_id(statement):
+    return f"L-{SLUG}-cut-" + digest(SLUG + "\n" + statement)[:24]
+
+
+def descriptor(statement, run, position, *, route_parent="L-goldbach-root", depth=1):
+    return {"id": cut_id(statement), "statement": statement,
+            "imports": ["Conjectures.Fixtures"],
+            "plain_statement": {"zh": "fixture", "en": "fixture"},
+            "program": "foundation", "route_parent": route_parent, "reductions": True, "depth": depth,
+            "cut_origin": {"run": run, "pr": PR, "head": HEAD_A, "position": position,
+                           "contributor_wording": False}}
+
+
+class Fixture:
+    """Builds a desk-shaped SQLite file with the audited subset of production DDL."""
+
+    def __init__(self, path, wal=False):
+        self.conn = sqlite3.connect(path)
+        if wal:
+            self.conn.execute("PRAGMA journal_mode=WAL")
+        self.conn.executescript(LEASE_DDL)
+        self.conn.executescript(SCHEMA)
+
+    def close(self):
+        if self.conn is not None:
+            self.conn.commit()
+            self.conn.close()
+            self.conn = None
+
+    def task(self, statement, *, task_id=None, origin_run=None, origin_head=HEAD_A,
+             route_parent="L-goldbach-root"):
+        task_id = task_id or cut_id(statement)
+        data = descriptor(statement, origin_run, 0, route_parent=route_parent)
+        if origin_run is None:
+            data.pop("cut_origin")
+        else:
+            data["cut_origin"]["head"] = origin_head
+        self.conn.execute("INSERT INTO cut_tasks VALUES (?,?)", (task_id, json.dumps(data)))
+        return task_id
+
+    def sync_origins(self):
+        """Fill each descriptor's cut_origin run/position from the premise row that adopted it."""
+        for task_id, body in self.conn.execute("SELECT id, descriptor FROM cut_tasks").fetchall():
+            data = json.loads(body)
+            if "cut_origin" not in data:
+                continue
+            row = self.conn.execute(
+                "SELECT run, position FROM cut_premises WHERE child=? ORDER BY run, position LIMIT 1",
+                (task_id,)).fetchone()
+            if row:
+                data["cut_origin"]["run"], data["cut_origin"]["position"] = row
+                self.conn.execute("UPDATE cut_tasks SET descriptor=? WHERE id=?",
+                                  (json.dumps(data), task_id))
+
+    def lease(self, run, gap, *, kind="cut", verdict="ACCEPTED", head=HEAD_A, pr=PR, handle=HANDLE,
+              finished_at=None):
+        finished_at = 1000 + run if finished_at is None else finished_at
+        i = run
+        self.conn.execute(LEASE_INSERT, (
+            f"tokhash-secret-{i}", gap, digest(gap), handle, "192.0.2.7", 900 + i, 800 + i, 700 + i,
+            pr, head, 600 + i, run, 500 + i, None, None, finished_at, verdict, kind,
+            "Conjectures.Fixtures." + str(gap), 400 + i, "unknown", "unknown", "unknown", 0, 1,
+            12345 + i, None, None, None, "diag-secret", None))
+        return run
+
+    def reduction(self, run, parent, state="live", reason=None):
+        self.conn.execute("INSERT INTO reductions VALUES (?,?,?,?,?)",
+                          (run, parent, "Conjectures.Fixtures", state, reason))
+
+    def premise(self, run, position, child):
+        self.conn.execute("INSERT INTO cut_premises VALUES (?,?,?)", (run, position, child))
+
+    def opening(self, gap, opened_at=1000):
+        self.conn.execute("INSERT INTO goldbach_task_openings VALUES (?,?)", (gap, opened_at))
+
+    def verdict(self, run, lemma, *, kind="prove", module="Conjectures.Fixtures", source=None):
+        source = source or f"{lemma} source"
+        body = {"verdict": "ACCEPTED", "kind": kind, "lemma_id": lemma, "run_id": run,
+                "manifest": {"rests_on": [{"module": module, "sha256": digest(source)}]}}
+        self.conn.execute("INSERT INTO verdicts VALUES (?,?,?)", (run, 1, json.dumps(body).encode()))
+
+    def assembly(self, gap, run, statement, premises, *, plan_hash=None, source="assembly source",
+                 module=None, statement_sha=None, raw=None):
+        plan_hash = plan_hash or digest(f"plan {gap}")
+        module = module or tool.ASSEMBLY_MODULE + plan_hash[:24]
+        cert = {"run": run, "plan_hash": plan_hash, "source": source, "module": module,
+                "manifest": {"rests_on": [{"module": module, "sha256": digest(source)}]},
+                "statement_sha256": statement_sha or digest(statement),
+                "proof": {"premises": premises}}
+        self.conn.execute("INSERT INTO assembled_proofs VALUES (?,?,?)",
+                          (gap, run, raw if raw is not None else json.dumps(cert)))
+
+    def healthy(self):
+        """Root cut (live), grandchild cut (live), and a completed cut with a frozen assembly."""
+        plan = [("c1", 1), ("c2", 1), ("g1", 2), ("g2", 2), ("k1", 3), ("k2", 3)]
+        statements = {key: f"{key} statement" for key, _ in plan}
+        ids = {key: self.task(statements[key], origin_run=run) for key, run in plan}
+        for key in ids:
+            self.opening(ids[key])
+        self.lease(1, "L-goldbach-root")
+        self.reduction(1, "L-goldbach-root")
+        self.premise(1, 1, ids["c1"])
+        self.premise(1, 2, ids["c2"])
+        self.lease(2, ids["c1"])
+        self.reduction(2, ids["c1"])
+        self.premise(2, 1, ids["g1"])
+        self.premise(2, 2, ids["g2"])
+        self.lease(3, ids["c2"])
+        self.reduction(3, ids["c2"], state="completed")
+        self.premise(3, 1, ids["k1"])
+        self.premise(3, 2, ids["k2"])
+        self.verdict(101, ids["k1"], module="Conjectures.K1", source="k1 source")
+        self.verdict(102, ids["k2"], module="Conjectures.K2", source="k2 source")
+        self.verdict(3, ids["c2"], kind="cut")
+        self.assembly(ids["c2"], 3, statements["c2"], [
+            {"gap": ids["k1"], "run": 101, "module": "Conjectures.K1", "sha256": digest("k1 source")},
+            {"gap": ids["k2"], "run": 102, "module": "Conjectures.K2", "sha256": digest("k2 source")},
+        ])
+        self.sync_origins()
+        self.conn.commit()
+        return ids
+
+
+def run_tool(path, *extra):
+    stdout = StringIO()
+    with redirect_stdout(stdout):
+        code = tool.main(["--db", str(path), *extra])
+    return code, stdout.getvalue()
+
+
+def sha256_file(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+class AuditCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+
+    def tearDown(self):
+        if getattr(self, "_fix", None) is not None:
+            self._fix.close()
+        self.tmp.cleanup()
+
+    def fixture(self, name="desk.sqlite3", wal=False):
+        path = self.dir / name
+        fix = Fixture(path, wal=wal)
+        self._fix = fix
+        return path, fix
+
+    def run_json(self, path, *extra):
+        code, output = run_tool(path, "--json", *extra)
+        report = json.loads(output)
+        return code, {alert["rule"] for alert in report["alerts"]}, report, output
+
+    def assert_codes(self, path, *rules, expected=1, extra=()):
+        code, found, report, output = self.run_json(path, *extra)
+        self.assertEqual(code, expected, output)
+        for rule in rules:
+            self.assertIn(rule, found, output)
+        return report
+
+
+class HealthyGraph(AuditCase):
+    def test_clean_exit_with_by_design_info(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        code, found, report, output = self.run_json(path)
+        self.assertEqual(code, 0, output)
+        self.assertEqual(report["status"], "ok")
+        self.assertIn("unreachable_dynamic", found)  # completed run's leaves are inactive by design
+        self.assertTrue(all(a["severity"] == "info" for a in report["alerts"]))
+        self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 6})
+        self.assertEqual(report["counts"]["live_depth"], 2)
+        self.assertEqual(report["counts"]["static_root_parents"], 1)
+
+
+class ReadOnlyGuarantee(AuditCase):
+    def test_hash_invariant_plain_journal(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        before = sha256_file(path)
+        code, _ = run_tool(path)
+        self.assertEqual(code, 0)
+        self.assertEqual(before, sha256_file(path))
+        self.assertFalse(Path(str(path) + "-journal").exists())
+
+    def test_hash_invariant_wal(self):
+        path, fix = self.fixture(wal=True)
+        fix.healthy()
+        wal = Path(str(path) + "-wal")
+        self.assertTrue(wal.exists())
+        before_db, before_wal = sha256_file(path), sha256_file(wal)
+        code, _ = run_tool(path)
+        self.assertEqual(code, 0)
+        self.assertEqual(before_db, sha256_file(path))
+        self.assertEqual(before_wal, sha256_file(wal))
+
+    def test_output_refused_inside_repository(self):
+        with self.assertRaises(tool.SystemExitWith) as caught:
+            tool.main(["--db", str(self.dir / "x.db"), "--output", str(ROOT / "deploy" / "report.json")])
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_output_allows_tmp_and_writes_report(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        out = self.dir / "report.json"
+        code = tool.main(["--db", str(path), "--json", "--output", str(out)])
+        self.assertEqual(code, 0)
+        self.assertIn('"status": "ok"', out.read_text())
+
+
+class GraphStructure(AuditCase):
+    def test_missing_child(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        ghost = fix.task("ghost statement", origin_run=9)
+        fix.reduction(9, "L-goldbach-root")
+        fix.premise(9, 1, ghost)
+        fix.premise(9, 2, "L-goldbach-cut-" + digest(SLUG + "\nphantom")[:24])
+        fix.lease(9, "L-goldbach-root")
+        fix.sync_origins()
+        fix.conn.commit()
+        self.assert_codes(path, "premise_child_missing")
+
+    def test_orphan_premises_run(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        some_task = next(iter(fix.conn.execute("SELECT id FROM cut_tasks")))[0]
+        fix.premise(999, 1, some_task)
+        fix.conn.commit()
+        self.assert_codes(path, "orphan_premises_run")
+
+    def test_orphan_cut_task(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        fix.task("unreferenced statement", origin_run=77)
+        fix.lease(77, "L-goldbach-root")
+        fix.reduction(77, "L-goldbach-root", state="surplus", reason="duplicate_cut")
+        fix.conn.commit()
+        self.assert_codes(path, "task_unreferenced")
+
+    def test_positions_must_be_contiguous(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        a, b = fix.task("posA", origin_run=5), fix.task("posB", origin_run=5)
+        fix.lease(5, "L-goldbach-root")
+        fix.reduction(5, "L-goldbach-root")
+        fix.premise(5, 1, a)
+        fix.premise(5, 3, b)
+        fix.sync_origins()
+        fix.conn.commit()
+        self.assert_codes(path, "premise_positions")
+
+    def test_duplicate_child_set_live_is_error(self):
+        path, fix = self.fixture()
+        a, b = fix.task("dupA", origin_run=1), fix.task("dupB", origin_run=1)
+        for run in (1, 2):
+            fix.lease(run, "L-goldbach-root")
+            fix.reduction(run, "L-goldbach-root")
+            fix.premise(run, 1, a)
+            fix.premise(run, 2, b)
+        fix.opening(a)
+        fix.opening(b)
+        fix.sync_origins()
+        fix.conn.commit()
+        self.assert_codes(path, "duplicate_childset_live")
+
+    def test_duplicate_child_set_against_settled_is_warning(self):
+        path, fix = self.fixture()
+        a, b = fix.task("dupS1"), fix.task("dupS2")
+        fix.lease(1, "L-goldbach-root", finished_at=900)
+        fix.reduction(1, "L-goldbach-root", state="superseded")
+        fix.premise(1, 1, a)
+        fix.premise(1, 2, b)
+        fix.lease(2, "L-goldbach-root", finished_at=901)
+        fix.reduction(2, "L-goldbach-root")
+        fix.premise(2, 1, a)
+        fix.premise(2, 2, b)
+        fix.opening(a)
+        fix.opening(b)
+        fix.conn.commit()
+        self.assert_codes(path, "duplicate_childset_settled")
+
+    def test_live_cycle(self):
+        path, fix = self.fixture()
+        a, b = fix.task("cycA"), fix.task("cycB")
+        filler1, filler2 = fix.task("cycFiller1"), fix.task("cycFiller2")
+        fix.lease(1, a)
+        fix.reduction(1, a)
+        fix.premise(1, 1, b)
+        fix.premise(1, 2, filler1)
+        fix.lease(2, b)
+        fix.reduction(2, b)
+        fix.premise(2, 1, a)
+        fix.premise(2, 2, filler2)
+        for task in (a, b, filler1, filler2):
+            fix.opening(task)
+        fix.conn.commit()
+        self.assert_codes(path, "live_cycle")
+
+    def test_depth_exceeded(self):
+        path, fix = self.fixture()
+        parent = "L-goldbach-root"
+        for run in range(1, 10):
+            filler = fix.task(f"depth filler {run}", origin_run=run)
+            first = fix.task(f"depth node {run}", origin_run=run)
+            fix.lease(run, parent)
+            fix.reduction(run, parent)
+            fix.premise(run, 1, first)
+            fix.premise(run, 2, filler)
+            fix.opening(filler)
+            fix.opening(first)
+            parent = first
+        fix.sync_origins()
+        fix.conn.commit()
+        report = self.assert_codes(path, "depth_exceeded")
+        self.assertGreater(report["counts"]["live_depth"], 8)
+
+    def test_live_count_exceeded(self):
+        path, fix = self.fixture()
+        for run in range(1, 5):
+            a, b = fix.task(f"live{run}a", origin_run=run), fix.task(f"live{run}b", origin_run=run)
+            fix.lease(run, "L-goldbach-root")
+            fix.reduction(run, "L-goldbach-root")
+            fix.premise(run, 1, a)
+            fix.premise(run, 2, b)
+            fix.opening(a)
+            fix.opening(b)
+        fix.sync_origins()
+        fix.conn.commit()
+        self.assert_codes(path, "live_count_exceeded")
+
+    def test_parent_unknown_with_gaps(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        gaps = self.dir / "gaps.json"
+        gaps.write_text(json.dumps({"gaps": [{"id": "L-goldbach-root", "statement": "root"}]}))
+        fix.reduction(42, "L-goldbach-not-anywhere")
+        fix.conn.commit()
+        self.assert_codes(path, "parent_unknown", extra=("--gaps", str(gaps)))
+
+
+class StateConsistency(AuditCase):
+    def test_unknown_state_and_reason_pairs(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        a, b = fix.task("stA", origin_run=10), fix.task("stB", origin_run=10)
+        fix.lease(10, "L-goldbach-root")
+        fix.reduction(10, "L-goldbach-root", state="weird")
+        fix.premise(10, 1, a)
+        fix.premise(10, 2, b)
+        fix.lease(11, "L-goldbach-root")
+        fix.reduction(11, "L-goldbach-root", reason="duplicate_cut")  # live row carrying a reason
+        fix.premise(11, 1, a)
+        fix.premise(11, 2, b)
+        fix.lease(12, "L-goldbach-root")
+        fix.reduction(12, "L-goldbach-root", state="surplus")  # surplus without a reason
+        fix.sync_origins()
+        fix.conn.commit()
+        self.assert_codes(path, "unknown_state", "reason_state_mismatch")
+
+    def test_surplus_must_not_reference_children(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        a, b = fix.task("surpA"), fix.task("surpB")
+        fix.lease(13, "L-goldbach-root")
+        fix.reduction(13, "L-goldbach-root", state="surplus", reason="duplicate_cut")
+        fix.premise(13, 1, a)
+        fix.premise(13, 2, b)
+        fix.conn.commit()
+        self.assert_codes(path, "surplus_with_premises")
+
+    def test_completed_without_assembly(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        fix.lease(20, "L-goldbach-root")
+        fix.reduction(20, "L-goldbach-root", state="completed")
+        fix.conn.commit()
+        self.assert_codes(path, "completed_without_assembly")
+
+    def test_assembly_mismatch(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        fix.lease(21, "L-goldbach-root")
+        fix.reduction(21, "L-goldbach-root", state="completed")
+        fix.assembly("L-goldbach-other-gap", 21, "some statement", [])
+        fix.conn.commit()
+        self.assert_codes(path, "assembly_mismatch")
+
+    def test_corrupt_certificate(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        fix.lease(22, "L-goldbach-root")
+        fix.reduction(22, "L-goldbach-root", state="completed")
+        fix.assembly("L-goldbach-root", 22, "root statement", [], raw="{not json")
+        fix.conn.commit()
+        self.assert_codes(path, "assembly_certificate")
+
+    def test_assembly_module_rules(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        wrong = fix.task("asmW statement", origin_run=23)
+        fix.opening(wrong)
+        fix.lease(23, wrong)
+        fix.reduction(23, wrong, state="completed")
+        fix.assembly(wrong, 23, "asmW statement", [],
+                     module=tool.ASSEMBLY_MODULE + "0" * 24)  # module not derived from the plan hash
+        fix.sync_origins()
+        fix.conn.commit()
+        self.assert_codes(path, "assembly_certificate")
+
+    def test_statement_sha_binding(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        wrong = fix.task("shaW statement", origin_run=24)
+        fix.opening(wrong)
+        fix.lease(24, wrong)
+        fix.reduction(24, wrong, state="completed")
+        fix.assembly(wrong, 24, "a different statement", [])
+        fix.sync_origins()
+        fix.conn.commit()
+        self.assert_codes(path, "assembly_statement")
+
+    def test_assembly_premise_proof_checks(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        wrong = fix.task("preW statement", origin_run=25)
+        fix.opening(wrong)
+        fix.lease(25, wrong)
+        fix.reduction(25, wrong, state="completed")
+        fix.assembly(wrong, 25, "preW statement", [
+            {"gap": "L-goldbach-cut-" + digest(SLUG + "\nnope")[:24], "run": 999,
+             "module": "Conjectures.Nope", "sha256": digest("x")},
+        ])
+        fix.sync_origins()
+        fix.conn.commit()
+        self.assert_codes(path, "assembly_premise_gaps", "assembly_premise_proof")
+
+    def test_lease_links(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        a, b = fix.task("leaseA"), fix.task("leaseB")
+        fix.reduction(30, "L-goldbach-root")  # no lease at all
+        fix.premise(30, 1, a)
+        fix.premise(30, 2, b)
+        fix.lease(31, "L-goldbach-somewhere-else", kind="prove")  # wrong kind and gap
+        fix.reduction(31, "L-goldbach-root")
+        fix.premise(31, 1, a)
+        fix.premise(31, 2, b)
+        fix.conn.commit()
+        self.assert_codes(path, "lease_missing", "lease_kind_mismatch", "lease_gap_mismatch")
+
+    def test_refuted_child_must_leave_live(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        a, b = fix.task("refA"), fix.task("refB")
+        fix.lease(40, a, kind="refute")
+        fix.lease(41, "L-goldbach-root")
+        fix.reduction(41, "L-goldbach-root")
+        fix.premise(41, 1, a)
+        fix.premise(41, 2, b)
+        fix.opening(a)
+        fix.opening(b)
+        fix.conn.commit()
+        self.assert_codes(path, "refuted_child_live")
+
+
+class Identity(AuditCase):
+    def test_corrupt_descriptor_is_partial_not_fatal(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        fix.conn.execute("INSERT INTO cut_tasks VALUES (?,?)", (cut_id("broken"), "{oops"))
+        fix.conn.commit()
+        code, found, report, output = self.run_json(path)
+        self.assertEqual(code, 1)
+        self.assertIn("descriptor_json", found)
+        # the remaining graph is still audited: healthy tasks keep their provenance verdict
+        self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 6})
+
+    def test_id_digest_binding(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        forged = cut_id("forged statement")
+        fix.task("forged statement", task_id=forged[:-1] + ("0" if forged[-1] != "0" else "1"),
+                 origin_run=50)
+        fix.lease(50, "L-goldbach-root")
+        fix.reduction(50, "L-goldbach-root", state="surplus", reason="duplicate_cut")
+        fix.conn.commit()
+        self.assert_codes(path, "id_digest")
+
+    def test_duplicate_statement(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        # same statement text under a different id: writers reuse the existing id instead
+        twin = cut_id("c1 statement")
+        fix.task("c1 statement", task_id=twin[:-1] + ("0" if twin[-1] != "0" else "1"),
+                 route_parent="L-goldbach-other")
+        fix.conn.commit()
+        self.assert_codes(path, "duplicate_statement")
+
+
+class Provenance(AuditCase):
+    def test_default_output_never_leaks_provenance_or_auth_material(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        # Break head sync so the incomplete-provenance path executes in default mode.
+        c1 = cut_id("c1 statement")
+        data = json.loads(fix.conn.execute("SELECT descriptor FROM cut_tasks WHERE id=?", (c1,)).fetchone()[0])
+        data["cut_origin"]["head"] = "c" * 40
+        fix.conn.execute("UPDATE cut_tasks SET descriptor=? WHERE id=?", (json.dumps(data), c1))
+        fix.conn.commit()
+        code, output = run_tool(path, "--json")
+        self.assertEqual(code, 0, output)  # provenance issues surface as counts in default mode
+        for marker in SECRET_MARKERS + ("c" * 40,):
+            self.assertNotIn(marker, output, "default report leaked provenance/auth material")
+        code, found, report, _ = self.run_json(path)
+        self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 5})
+        self.assertTrue(report["provenance_hidden"])
+        for alert in report["alerts"]:
+            self.assertNotIn("head", alert)
+            self.assertNotIn("pr", alert)
+
+    def test_include_provenance_shows_head_but_never_auth(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        fix.conn.execute("UPDATE goldbach_leases SET head=? WHERE run_id=2", ("d" * 40,))
+        fix.conn.commit()
+        code, found, report, output = self.run_json(path, "--include-provenance")
+        self.assertEqual(code, 1, output)
+        self.assertIn("provenance_inconsistent", found)
+        self.assertIn(HEAD_A, output)  # the recorded head is shown once the flag is set
+        for marker in ("tokhash-secret", "192.0.2.7", "diag-secret"):
+            self.assertNotIn(marker, output, "auth material must never be read or emitted")
+
+    def test_provenance_position_mismatch_with_flag(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        g1 = cut_id("g1 statement")
+        data = json.loads(fix.conn.execute("SELECT descriptor FROM cut_tasks WHERE id=?", (g1,)).fetchone()[0])
+        data["cut_origin"]["position"] = 7
+        fix.conn.execute("UPDATE cut_tasks SET descriptor=? WHERE id=?", (json.dumps(data), g1))
+        fix.conn.commit()
+        code, found, _, _ = self.run_json(path, "--include-provenance")
+        self.assertEqual(code, 1)
+        self.assertIn("provenance_inconsistent", found)
+
+
+class FailClosed(AuditCase):
+    def test_missing_tables(self):
+        path = self.dir / "empty.sqlite3"
+        conn = sqlite3.connect(path)
+        conn.execute("CREATE TABLE other (x INTEGER)")
+        conn.commit()
+        conn.close()
+        with self.assertRaises(tool.SystemExitWith) as caught:
+            tool.main(["--db", str(path)])
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_missing_columns(self):
+        path = self.dir / "old.sqlite3"
+        conn = sqlite3.connect(path)
+        # drop the reductions.module column to simulate an unknown schema
+        conn.executescript(SCHEMA.replace("parent TEXT NOT NULL, module TEXT NOT NULL,",
+                                          "parent TEXT NOT NULL,"))
+        conn.commit()
+        conn.close()
+        with self.assertRaises(tool.SystemExitWith) as caught:
+            tool.main(["--db", str(path)])
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_not_a_database(self):
+        path = self.dir / "garbage.sqlite3"
+        path.write_bytes(b"this is not sqlite" * 100)
+        with self.assertRaises(tool.SystemExitWith) as caught:
+            tool.main(["--db", str(path)])
+        self.assertEqual(caught.exception.code, 2)
+
+    def test_missing_file(self):
+        with self.assertRaises(tool.SystemExitWith) as caught:
+            tool.main(["--db", str(self.dir / "nope.sqlite3")])
+        self.assertEqual(caught.exception.code, 2)
+
+
+class Scale(AuditCase):
+    def test_large_graph_within_limits(self):
+        path, fix = self.fixture("scale.sqlite3")
+        tasks, openings, reductions_rows, premises, leases = [], [], [], [], []
+        run = 0
+        for chain in range(20):  # 20 chains of 8 live cuts, each with 3 children
+            parent = f"L-goldbach-root-{chain}"
+            for level in range(8):
+                run += 1
+                children = [f"scale {chain}-{level}-{slot}" for slot in range(3)]
+                ids = [cut_id(statement) for statement in children]
+                for slot, (statement, task_id) in enumerate(zip(children, ids), 1):
+                    tasks.append((task_id, json.dumps(descriptor(statement, run, slot))))
+                    openings.append((task_id, 1000))
+                reductions_rows.append((run, parent, "Conjectures.Fixtures", "live", None))
+                leases.append((run, parent))
+                for slot, task_id in enumerate(ids, 1):
+                    premises.append((run, slot, task_id))
+                parent = ids[0]
+        fix.conn.executemany("INSERT INTO cut_tasks VALUES (?,?)", tasks)
+        fix.conn.executemany("INSERT INTO goldbach_task_openings VALUES (?,?)", openings)
+        fix.conn.executemany("INSERT INTO reductions VALUES (?,?,?,?,?)", reductions_rows)
+        fix.conn.executemany("INSERT INTO cut_premises VALUES (?,?,?)", premises)
+        fix.conn.executemany(LEASE_INSERT, [
+            (f"tokhash-secret-{i}", gap, digest(gap), HANDLE, "192.0.2.7", 0, 1, 2, PR, HEAD_A, 0,
+             i, 0, None, None, 1000 + i, "ACCEPTED", "cut", None, 0, "unknown", "unknown", "unknown",
+             0, 1, 1, None, None, None, "diag-secret", None) for i, gap in leases])
+        fix.conn.commit()
+
+        started = time.monotonic()
+        code, output = run_tool(path, "--json")
+        elapsed = time.monotonic() - started
+        self.assertEqual(code, 0, output)
+        self.assertLess(elapsed, 60.0, f"audit took {elapsed:.1f}s")
+        try:
+            import resource
+            peak_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+            self.assertLess(peak_mb, 512, f"audit peaked at {peak_mb:.0f} MiB")
+        except ImportError:
+            pass  # ru_maxrss is unavailable on Windows; wall time is the enforced bound here
+        _, _, report, _ = self.run_json(path)
+        self.assertEqual(report["counts"]["cut_tasks"], 480)
+        self.assertEqual(report["counts"]["live_depth"], 8)
+        self.assertEqual(report["provenance_complete"], {"tasks": 480, "complete": 480})
+
+
+if __name__ == "__main__":
+    unittest.main()
