@@ -1,5 +1,5 @@
 import Mathlib
-import PEqualNP.Outside.L_goldbach_frontier_skirt_polylog_moduli
+import Conjectures.Goldbach.FrontierSkirtPolylogModuli
 import Conjectures.Goldbach.WideSignedRemainderBridge
 
 -- 父目标 T n = (remainder n \ inner n) \ lowWideArcs n 按 inner 集合二分 /
