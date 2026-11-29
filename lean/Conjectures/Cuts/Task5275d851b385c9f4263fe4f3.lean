@@ -1,5 +1,5 @@
 import Mathlib
-import PEqualNP.Outside.L_goldbach_frontier_medcore_bv_band
+import Conjectures.Goldbach.FrontierMedcoreBvBand
 
 section
 /- Research auxiliary, not the registered theorem. The integral-cover proof adapts
