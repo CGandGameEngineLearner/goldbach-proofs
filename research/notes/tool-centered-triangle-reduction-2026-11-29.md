@@ -69,3 +69,24 @@ PASS, `#print axioms` = [propext, Classical.choice, Quot.sound], smoke PASS.
 Committing directly to `main` through the tool-module lane (per the goldbach-lean-tools skill).
 Not yet in the trusted `verified-imports.json` snapshot; inclusion is a platform-side action.
 Intended downstream consumer: the claimed open task `L-goldbach-centered-triangle-log-saving`.
+
+
+## Second module: CenteredTriangleRhBound / 第二个模块
+
+| Module | Main theorem | Community deps |
+| --- | --- | --- |
+| `Conjectures.Goldbach.CenteredTriangleRhBound` | `RiemannHypothesis ->` ‖S(N)‖ bound: `(psi(N) + N) * (sqrt(N) log^2 N / (8 pi) + 500)` | `CenteredTriangleReduction`, `RhSchoenfeldPsi` (2) |
+
+Namespace `Conjectures.Goldbach.CenteredTriangleRhBound_aux` exposes: `rh_halfplane`
+(`RiemannHypothesis` to the half-plane nonvanishing premise), `Lam_le_log`
+(`Lambda n <= log n`), `psi_small` (`|psi(x) - x| <= 500` for `0 <= x < 73.2`),
+`error_bound` (uniform shifted-point error bound under RH). Verified with the same four-step
+pipeline:
+
+```
+python .agents/skills/goldbach-lean-tools/scripts/verify_tool.py Conjectures.Goldbach.CenteredTriangleRhBound --smoke
+ALL CHECKS PASSED
+```
+
+The pair Reduction + RhBound certifies the `N^(3/2)`-scale side of the open target; the
+remaining gap to `C * N * log^2 N` is exactly the missing inter-band cancellation.
