@@ -2,6 +2,7 @@
 
 import http.client
 import json
+import os
 import re
 import secrets
 import urllib.error
@@ -43,6 +44,27 @@ def proof_text(challenge, handle, *, purpose="zhihu_link"):
     return template.format(handle=handle.lower(), challenge=challenge)
 
 
+def _github_token():
+    """Return a token for GitHub API reads, or an empty string to stay anonymous.
+
+    Anonymous GitHub API calls are capped at 60 requests per hour per IP. The
+    desk shares one egress IP between every contributor, so once that budget is
+    spent every first-time submission fails with github_unavailable (see issues
+    #5212 and #6050). A read-only token lifts the cap to 5000 requests per hour.
+    """
+    token = os.environ.get("GOLDBACH_GITHUB_TOKEN", "").strip()
+    if token:
+        return token
+    directory = os.environ.get("CREDENTIALS_DIRECTORY")
+    if not directory:
+        return ""
+    try:
+        with open(os.path.join(directory, "goldbach-github-token"), encoding="ascii") as stream:
+            return stream.read().strip()
+    except OSError:
+        return ""
+
+
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -55,10 +77,14 @@ def verify_gist(gist, challenge, handle, *, purpose="zhihu_link"):
     if not match:
         raise GithubProofError("invalid_gist", 400)
     gist_id = match[1].lower()
-    request = urllib.request.Request(f"https://api.github.com/gists/{gist_id}", headers={
+    headers = {
         "Accept": "application/vnd.github+json",
         "User-Agent": "Goldbach-Research-Identity",
-    })
+    }
+    token = _github_token()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(f"https://api.github.com/gists/{gist_id}", headers=headers)
     try:
         with urllib.request.build_opener(_NoRedirect()).open(request, timeout=6) as response:
             raw = response.read(MAX_BYTES + 1)

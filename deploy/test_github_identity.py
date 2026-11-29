@@ -1,6 +1,9 @@
 import io
 import json
+import os
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
 
@@ -16,6 +19,7 @@ class GithubOwnershipTests(unittest.TestCase):
         self.owner = {"id": 871, "type": "User", "login": "Example"}
         self.data = {"id": self.gist, "owner": self.owner, "files": {identity.PROOF_FILENAME: self.file}}
 
+    @patch.dict(os.environ, {"GOLDBACH_GITHUB_TOKEN": "", "CREDENTIALS_DIRECTORY": ""})
     def verify(self, gist=None):
         with patch.object(identity.urllib.request, "build_opener") as opener:
             opener.return_value.open.return_value = io.BytesIO(json.dumps(self.data).encode())
@@ -83,3 +87,63 @@ class GithubOwnershipTests(unittest.TestCase):
             with self.assertRaises(identity.GithubProofError) as caught:
                 identity.verify_gist(self.url, self.challenge, "example", purpose="zhihu_link")
             self.assertEqual(caught.exception.status, 422)
+
+
+class GithubTokenHeaderTests(unittest.TestCase):
+    """The read authenticates when a token is configured.
+
+    Anonymous GitHub API reads are capped at 60 requests per hour per IP, and the
+    desk shares one egress address between all contributors, so the anonymous
+    budget is exhausted regularly and every first-time submission fails with 503
+    github_unavailable (issues #5212 and #6050).
+    """
+
+    def setUp(self):
+        self.challenge = identity.new_challenge()
+        self.gist = "a" * 32
+        self.data = {
+            "id": self.gist,
+            "owner": {"id": 871, "type": "User", "login": "Example"},
+            "files": {
+                identity.PROOF_FILENAME: {
+                    "truncated": False,
+                    "content": identity.proof_text(
+                        self.challenge, "Example", purpose="contributor_auth"
+                    ),
+                }
+            },
+        }
+
+    def headers(self, environ):
+        with patch.dict(os.environ, environ, clear=True):
+            with patch.object(identity.urllib.request, "build_opener") as opener:
+                opener.return_value.open.return_value = io.BytesIO(json.dumps(self.data).encode())
+                identity.verify_gist(self.gist, self.challenge, "example", purpose="contributor_auth")
+                request = opener.return_value.open.call_args.args[0]
+        return {key.lower(): value for key, value in request.headers.items()}
+
+    def test_stays_anonymous_without_a_token(self):
+        self.assertNotIn("authorization", self.headers({}))
+
+    def test_bearer_token_from_environment(self):
+        self.assertEqual(
+            self.headers({"GOLDBACH_GITHUB_TOKEN": "ghp_example"})["authorization"],
+            "Bearer ghp_example",
+        )
+
+    def test_bearer_token_from_systemd_credentials(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "goldbach-github-token").write_text("ghp_from_credentials\n", "ascii")
+            headers = self.headers({"CREDENTIALS_DIRECTORY": directory})
+        self.assertEqual(headers["authorization"], "Bearer ghp_from_credentials")
+
+    def test_environment_takes_precedence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "goldbach-github-token").write_text("ghp_from_credentials\n", "ascii")
+            headers = self.headers(
+                {"CREDENTIALS_DIRECTORY": directory, "GOLDBACH_GITHUB_TOKEN": "ghp_example"}
+            )
+        self.assertEqual(headers["authorization"], "Bearer ghp_example")
+
+    def test_blank_token_stays_anonymous(self):
+        self.assertNotIn("authorization", self.headers({"GOLDBACH_GITHUB_TOKEN": "   "}))
