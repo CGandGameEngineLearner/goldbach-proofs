@@ -16,7 +16,7 @@ noncomputable def major (n : ℕ) : ℂ :=
   ∫ t in (0:ℝ)..1, (arcs n).indicator (f n) t
 
 theorem floor_ex : ∃ (c : ℝ) (N : ℕ), 0 < c ∧ ∀ n : ℕ, N ≤ n → Even n → c*(n:ℝ) ≤ (major n).re :=
-  PEqualNP.Outside.L_goldbach_arc_major_floor
+  Conjectures.Goldbach.ArcMajorFloor
 
 theorem arcs_eq (n : ℕ) :
     {x10 : ℝ | ∃ (x11 : ℕ) (x12 : ℕ), (1 : ℕ) ≤ x11 ∧
