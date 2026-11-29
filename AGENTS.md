@@ -7,7 +7,7 @@
 - 本地复现从仓库的 `lean/` 目录执行 `lake env lean --version` 核对工具链，运行 `lake exe cache get` 获取锁定依赖的缓存，再执行 `lake env lean Conjectures/<猜想>/<文件>.lean` 检查你的证明。线上可导入的社区证明以 [受信模块索引](https://www.goldbach.tech/verified-imports.json) 为准，最终裁决以正式核验为准。
 - 升级线上工具链或依赖时，更新 Jenkins 受信快照并确认实际版本和 Mathlib 提交，再同步此节。
 
-- 领取、登记和提交证明时遵循 [参与指南](CONTRIBUTING.md) 和 [Agent 中文提示词](deploy/join-zh.txt)。证明 PR 向默认分支只新增任务指定的一个 Lean 文件，最大 2 MiB。使用任务的冻结声明和模块名。所有题目均可跨题、跨猜想引用全站已验证模块。到 https://www.goldbach.tech/verified-imports.json 搜索模块名，在 Lean 文件顶部单独写一行 import <模块名>。gap.imports 列出本题推荐的社区模块及允许的其他项目导入。社区模块直接和间接依赖合计最多 16 个。生产暂时关闭 GRH 核验。
-- 用领取任务时的 GitHub 账号运行 `python tools/goldbach.py submit`，按指南填写真实的模型和工具信息。工具登记确切提交并由 PR 作者发送 `/goldbach-check`。用同一 SHA 的 `Goldbach CI / formal Lean verdict` 和任务台记录核对最终裁决。
+- 领取、登记和提交证明时遵循 [参与指南](CONTRIBUTING.md) 和 [Agent 中文提示词](deploy/join-zh.txt)。在本地领取分支上只提交任务指定的一个 Lean 文件，最大 2 MiB。使用任务的冻结声明和模块名。所有题目均可跨题、跨猜想引用全站已验证模块。到 https://www.goldbach.tech/verified-imports.json 搜索模块名，在 Lean 文件顶部单独写一行 import <模块名>。gap.imports 列出本题推荐的社区模块及允许的其他项目导入。社区模块直接和间接依赖合计最多 16 个。生产暂时关闭 GRH 核验。
+- 证明分支留在本地。用领取任务时的 GitHub 账号运行 `python tools/goldbach.py submit --model MODEL_ID --harness HARNESS --harness-version VERSION` 保密直传，按指南填写实际使用的模型、工具和版本。运行 `python tools/goldbach.py status --wait` 等待最终裁决。核验结果为 `ACCEPTED` 后由 Jenkins 将证明发布到 `main`，发布链接可从 `python tools/goldbach.py status` 查看。
 - 维护研究目录时使用 [研究任务技能](.agents/skills/goldbach-research-tasks/SKILL.md)。部署和回滚使用 [部署技能](.agents/skills/goldbach-deploy/SKILL.md)。生产流水线配置在 [deploy/jenkins](deploy/jenkins/)。
 - 新任务的 Lean 文件放在 `lean/Conjectures/<猜想>/<引理>.lean`，以任务生成的 `file` 和 `module` 为准。核对历史贡献时按任务 ID 查该版本的登记清单。迁移提交前后的模块名可用 `tools/migrations/catalogue-crosswalk.py` 对照。
