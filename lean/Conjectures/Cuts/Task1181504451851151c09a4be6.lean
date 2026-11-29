@@ -1,5 +1,5 @@
 import Mathlib
-import PEqualNP.Outside.L_goldbach_proper_power_correction
+import Conjectures.Goldbach.ProperPowerCorrection
 
 /-!
 # Cut `L-goldbach-cut-1181504451851151c09a4be6`
