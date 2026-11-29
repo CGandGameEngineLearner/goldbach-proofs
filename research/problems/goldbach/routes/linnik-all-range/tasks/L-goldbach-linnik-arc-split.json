@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-linnik-arc-split",
+  "statement": "(∀ (x1 : ℕ),   ((2 : ℕ) ^ (13 : ℕ) - (2 : ℕ)) * (2 : ℕ) ^ (61 : ℕ) + (4 : ℕ) * (10 : ℕ) ^ (18 : ℕ) < x1 →     Even x1 →       have x4 : ℕ → ℝ := fun (x4 : ℕ) => ArithmeticFunction.vonMangoldt x4 * Real.sin (Real.pi * ↑x4 / ↑x1) ^ (2 : ℕ);       have x5 : ℕ := Nat.log (2 : ℕ) ((101 : ℕ) * x1 / (800 : ℕ));       have x6 : ℕ → ℝ := fun (x6 : ℕ) => if x6 = (1 : ℕ) ∨ x6 = x5 then (1 / 3 : ℝ) else if x6 = (2 : ℕ) ∨ x6 + (1 : ℕ) = x5 then (2 / 3 : ℝ) else (1 : ℝ);       have x7 : ℝ → ℂ := fun (x7 : ℝ) => Complex.exp ((2 : ℂ) * ↑Real.pi * Complex.I * ↑x7);       have x8 : ℝ → ℂ := fun (x8 : ℝ) => ∑ x9 ∈ Finset.Icc (1 : ℕ) x1, ↑(x4 x9) * x7 (↑x9 * x8);       have x9 : ℝ → ℂ := fun (x9 : ℝ) => ∑ x10 : Fin x5, ↑(x6 (↑x10 + (1 : ℕ)) / ↑(x5 - (2 : ℕ))) * x7 (↑((2 : ℕ) ^ (↑x10 + (1 : ℕ))) * x9);       have x10 : ℕ → ℝ → ℝ := fun (x10 : ℕ) (x11 : ℝ) => (x8 x11 ^ (2 : ℕ) * x7 (-(↑x1 * x11)) * (x9 x11 ^ ((12 : ℕ) - x10) * ((x9 x11 - (1 / 5 : ℂ)) / (4 / 5 : ℂ)) ^ x10)).re;       have x11 : ℝ := (1 : ℝ) / ((8 : ℝ) * ↑x1);       ∀ (x12 : ℕ), (7 : ℕ) ≤ x12 → x12 ≤ (10 : ℕ) → ((∫ (x15 : ℝ) in x11..(1 / 2 : ℝ) - x11, x10 x12 x15) = (1 / 2 : ℝ) * ((∫ (x15 : ℝ) in (0 : ℝ)..(1 : ℝ), x10 x12 x15) - ∫ (x15 : ℝ) in -x11..x11, x10 x12 x15) - ∫ (x15 : ℝ) in (1 / 2 : ℝ) - x11..(1 / 2 : ℝ), x10 x12 x15) ∧ (∫ (x15 : ℝ) in x11..(1 / 2 : ℝ) - x11, (1 : ℂ)) = ((1 / 2 : ℝ) - 2 * x11 : ℂ))",
+  "plain_statement": {
+    "zh": "小弧切分层分解:记 F_d = ∫₀¹ I_d、C_d = ∫_{−h}^{h} I_d、A_d = ∫_{h}^{1/2−h} I_d、B_d = ∫_{1/2−h}^{1/2} I_d(其中 I_d 是冻结被积函数、h = 1/(8N)),则 A_d = (F_d − C_d)/2 − B_d;并且小弧上零频率的共振主项恰为 1/2 − 2h。这是 L-goldbach-cut-664839c77b64e058f4240501(小弧内容)所需的弧对象,全平台 2082 个 Cuts 与 1022 个 Goldbach 模块中此前没有任何模块出现该弧上的冻结被积函数。",
+    "en": "Minor-arc layer split: with F_d = ∫₀¹ I_d, C_d = ∫_{−h}^{h} I_d, A_d = ∫_{h}^{1/2−h} I_d and B_d = ∫_{1/2−h}^{1/2} I_d for the frozen integrand I_d and h = 1/(8N), one has A_d = (F_d − C_d)/2 − B_d, and the zero-frequency resonant main term on the minor arc is exactly 1/2 − 2h. This is the arc object required by L-goldbach-cut-664839c77b64e058f4240501 (minor-arc content); no module among the platform's 2082 Cuts and 1022 Goldbach files carries the frozen integrand on that arc."
+  },
+  "brief": {
+    "zh": "完全初等,是平台已证恒等式 Conjectures.Cuts.Task0ba47128762e23ec566ea1cd(F_d − C_d = 2(A_d + B_d))的移项。价值在于把 L-goldbach-cut-664839c77b64e058f4240501(小弧内容,228 分)的缺口量化:由 A_d = (F_d − C_d)/2 − B_d 可知,要让 A_d > −(N/34 + N/12000) 成立,需要全圆积分 F_d 有 N/13.4361 量级的下界,而平台目前只证到 N/500 —— 定量差距 37.2 倍;但 F_d/N 的实测值约 0.55,真实差距只有约 8 倍。故瓶颈是平台常数而非数学,本任务给出的是任何装配都必需的入口对象。",
+    "en": "Fully elementary: a rearrangement of the verified identity Conjectures.Cuts.Task0ba47128762e23ec566ea1cd (F_d − C_d = 2(A_d + B_d)). Its value is that it quantifies the gap in L-goldbach-cut-664839c77b64e058f4240501 (minor-arc content, 228 points): from A_d = (F_d − C_d)/2 − B_d, forcing A_d > −(N/34 + N/12000) needs a lower bound F_d ≥ N/13.4361, while the platform only proves F_d > N/500 — a factor 37.2 — yet the measured F_d/N is about 0.55, so the true gap is only about 8. The bottleneck is the platform's constant, not the mathematics; this task supplies the arc object that any assembly needs."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/OnePlusOne/Linnik/Reduction.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [
+    "Conjectures.Cuts.Task0ba47128762e23ec566ea1cd"
+  ]
+}
