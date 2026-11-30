@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import zhihu_oauth as oauth
+import github_identity
 
 
 class ZhihuProviderTests(unittest.TestCase):
@@ -76,7 +77,8 @@ class ZhihuLinkTests(unittest.TestCase):
     def setUp(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
         self.config = {"app_id": "1043", "app_key": "dummy-test-secret"}
-        self.app = oauth.ZhihuOAuth(Path(directory) / "identity.sqlite3", self.config)
+        self.directory = Path(directory)
+        self.app = oauth.ZhihuOAuth(self.directory / "identity.sqlite3", self.config)
         self.exchange = self.enterContext(patch.object(oauth, "exchange_profile", return_value={
             "subject": "123", "name": "测试昵称", "avatar_url": "", "profile_url": "",
         }))
@@ -88,7 +90,7 @@ class ZhihuLinkTests(unittest.TestCase):
             headers["Cookie"] = cookie
         if method == "POST":
             headers["Origin"] = self.origin if origin is None else origin
-        return self.app.handle(method, path, params or {}, headers)
+        return self.app.handle(method, path, params or {}, headers, network="fixture-network")
 
     def page(self, cookie=""):
         status, headers, body = self.request("GET", self.home, cookie=cookie)
@@ -156,6 +158,16 @@ class ZhihuLinkTests(unittest.TestCase):
         self.assertEqual(self.request("POST",desk+"/upload",upload,user,origin="https://invalid.example")[0],403)
         self.assertEqual(self.request("POST",desk+"/upload",upload,user)[0],303)
         self.assertIsNone(sponsors.public_logo(self.app.db,1))
+        status, preview_headers, preview = self.request("GET",desk+"/preview/1",{},user)
+        self.assertEqual(status,200)
+        self.assertTrue(preview.startswith(b"\x89PNG"))
+        self.assertEqual(preview_headers["Content-Type"],"image/png")
+        self.assertIn("private",preview_headers.get("Cache-Control",""))
+        etag = preview_headers["ETag"]
+        again = self.app.handle("GET",desk+"/preview/1",{},
+                                {"Host":"www.goldbach.tech","Cookie":user,"If-None-Match":etag})
+        self.assertEqual(again[0],304)
+        self.assertEqual(again[2],b"")
         self.assertNotIn("example.org", sponsors.wall(self.app.db,"zh",""))
         decision = {"csrf":csrf,"id":"1","decision":"approved"}
         self.assertEqual(self.request("POST",desk+"/review",decision,user)[0],403)
@@ -168,11 +180,13 @@ class ZhihuLinkTests(unittest.TestCase):
         self.assertIn('href="https://www.zhihu.com/people/example-author"',pending)
         self.assertIn("UID 123",pending)
         self.assertNotIn("提交人",self.request("GET",desk,{},user)[2].decode())
-        self.assertIn('href="https://ifdian.net/a/lifesize"',pending)
-        self.assertIn('src="/afdian-logo.png"',pending)
-        self.assertIn("爱发电赞助",pending)
+        self.assertIn('href="https://www.bilibili.com/video/BV1wW1QzmE9x/',pending)
+        self.assertNotIn("ifdian",pending)
+        self.assertIn("B站 UP 充电",pending)
         self.assertIn("可以请小站熬夜维护服务器的同学喝一杯瑞幸咖啡吗 谢谢喵！（赞助时请备注好参与单位名称，审核通过速度+10）",pending)
         self.assertNotIn("可选", pending)
+        self.assertIn('class="tip-button"', pending)
+        self.assertIn("前去给站长 UP 主充电", pending)
         self.assertLess(pending.index('class="tip"'),pending.index("提交审核"))
         self.assertIn('class="status pending"',pending)
         self.assertIn('value="approved"',pending)
@@ -300,3 +314,29 @@ class ZhihuLinkTests(unittest.TestCase):
         status, _, _ = self.request("POST", self.home + "/unlink", {"csrf": csrf}, cookie)
         self.assertEqual(status, 303)
         self.assertFalse(self.app.public_profiles())
+
+    def test_github_device_binding_confirms_public_consent_without_gist(self):
+        self.app.github_device = github_identity.GithubDeviceAuth(self.directory / "devices.sqlite", "Iv1test12345")
+        cookie, csrf = self.login()
+        status, _, page = self.request("GET", self.home, cookie=cookie)
+        self.assertEqual(status, 200)
+        self.assertIn(b"/github-start", page)
+        self.assertNotIn(b"Gist", page)
+
+        device = {"device_code": "a" * 40, "user_code": "ABCD-1234", "expires_in": 900, "interval": 5}
+        with (patch.object(github_identity, "github_json", side_effect=[
+                   device, {"access_token": "fixture-token"}, {"id": 77, "login": "Alice", "type": "User"},
+               ]) as github, patch.object(github_identity.time, "time", wraps=github_identity.time.time) as clock):
+            status, _, page = self.request("POST", self.home + "/github-start", {"csrf": csrf}, cookie)
+            self.assertEqual(status, 200)
+            self.assertIn(b"ABCD-1234", page)
+            ticket = re.search(rb'name="ticket" value="([^"]+)"', page)[1].decode()
+            bind = {"csrf": csrf, "ticket": ticket}
+            self.assertEqual(self.request("POST", self.home + "/github-bind", bind, cookie)[0], 400)
+            self.assertEqual(github.call_count, 1)
+            self.assertFalse(self.app.public_profiles())
+            clock.return_value = clock() + 9
+            bind["public"] = "yes"
+            self.assertEqual(self.request("POST", self.home + "/github-bind", bind, cookie)[0], 303)
+            self.assertIn("alice", self.app.public_profiles())
+            self.verify.assert_not_called()
