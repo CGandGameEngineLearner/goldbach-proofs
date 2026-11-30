@@ -5638,6 +5638,13 @@ theorem Conjectures.Goldbach.CubicTripleIdentity (P : Polynomial ℤ) (hP : P.na
       ((3 * P.coeff 3 * z.2 + P.coeff 2) + (3 * P.coeff 3 * z.1.1 + P.coeff 2)) = Kfib P s w :=
   Conjectures.Goldbach.SparsePolynomialSixthMomentAux.triple_fibre_key P hP A s w hz
 
+
+/-- The divisor function is `n^{o(1)}`: for every `ε > 0` there is `C > 0` with
+`τ(n) ≤ C n^ε` for all `n > 0`. -/
+theorem Conjectures.Goldbach.DivisorCountRpow {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n → (n.divisors.card : ℝ) ≤ C * (n : ℝ) ^ ε :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.divisors_card_le_rpow hε
+
 /-- The triple fibre with prescribed linear sum and `P`-sum for a cubic polynomial, in terms of the
 divisor count of `K = S³ − V`. -/
 theorem Conjectures.Goldbach.CubicTripleFibre (P : Polynomial ℤ) (hP : P.natDegree = 3)
