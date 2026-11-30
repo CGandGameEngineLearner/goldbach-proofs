@@ -126,6 +126,25 @@ theorem log_ratio_pos {a eps : ℝ} (ha₁ : 3 / 2 < a) (ha₂ : a < 2)
     linarith [htau.2.2.2]
   exact Real.log_pos hratio
 
+noncomputable def log_ratio (a eps : ℝ) : ℝ :=
+  Real.log ((1 - tau a eps) / tau a eps)
+
+/-- The logarithmic endpoint factor strictly increases with the error
+parameter whenever both endpoint parameters lie in `(0, 1)`. -/
+theorem log_ratio_strictMono_eps {a eps₁ eps₂ : ℝ} (heps : eps₁ < eps₂)
+    (h₁₀ : 0 < tau a eps₁) (h₁₁ : tau a eps₁ < 1)
+    (h₂₀ : 0 < tau a eps₂) :
+    log_ratio a eps₁ < log_ratio a eps₂ := by
+  have htau := tau_strictAnti_eps a heps
+  have hratio₁ : 0 < (1 - tau a eps₁) / tau a eps₁ :=
+    div_pos (by linarith) h₁₀
+  have hratio : (1 - tau a eps₁) / tau a eps₁ <
+      (1 - tau a eps₂) / tau a eps₂ := by
+    rw [div_lt_div_iff₀ h₁₀ h₂₀]
+    nlinarith
+  dsimp only [log_ratio]
+  exact Real.log_lt_log hratio₁ hratio
+
 end Conjectures.Goldbach.EndpointParameterMonotonicity_aux
 
 namespace Conjectures.Goldbach
@@ -145,6 +164,40 @@ theorem EndpointParameterCutoffStrict {a : ℝ}
     (1 / 3 : ℝ) * ((a - 1) / a) < (a - 1) / a - 2 / 9 := by
   have hbase := EndpointParameterMonotonicity_aux.base_bounds ha₁ ha₂
   nlinarith [hbase.1]
+
+/-- On the Pan-Ding range, the logarithmic factor `log((1-tau)/tau)`
+strictly increases with `eps`. -/
+theorem EndpointLogRatioMonotonicity {a eps₁ eps₂ : ℝ}
+    (ha₁ : 3 / 2 < a) (ha₂ : a < 2)
+    (heps₁₀ : 0 < eps₁) (heps₁ : eps₁ < (1 / 3 : ℝ) * ((a - 1) / a))
+    (heps₂₀ : 0 < eps₂) (heps₂ : eps₂ < (1 / 3 : ℝ) * ((a - 1) / a))
+    (heps₁₂ : eps₁ < eps₂) :
+    EndpointParameterMonotonicity_aux.log_ratio a eps₁ <
+      EndpointParameterMonotonicity_aux.log_ratio a eps₂ := by
+  have htau₁ := EndpointParameterMonotonicity_aux.panDing_tau_order
+    ha₁ ha₂ heps₁₀ heps₁
+  have htau₂ := EndpointParameterMonotonicity_aux.panDing_tau_order
+    ha₁ ha₂ heps₂₀ heps₂
+  exact EndpointParameterMonotonicity_aux.log_ratio_strictMono_eps heps₁₂
+    (by linarith [htau₁.2.2.1]) (by linarith [htau₁.2.2.2])
+    (by linarith [htau₂.2.2.1])
+
+/-- The product `eps * log((1-tau)/tau)` is strictly increasing on the
+Pan-Ding range. -/
+theorem EndpointErrorFactorStrictMono {a eps₁ eps₂ : ℝ}
+    (ha₁ : 3 / 2 < a) (ha₂ : a < 2)
+    (heps₁₀ : 0 < eps₁) (heps₁ : eps₁ < (1 / 3 : ℝ) * ((a - 1) / a))
+    (heps₂₀ : 0 < eps₂) (heps₂ : eps₂ < (1 / 3 : ℝ) * ((a - 1) / a))
+    (heps₁₂ : eps₁ < eps₂) :
+    eps₁ * EndpointParameterMonotonicity_aux.log_ratio a eps₁ <
+      eps₂ * EndpointParameterMonotonicity_aux.log_ratio a eps₂ := by
+  have heps₂pos : 0 < eps₂ := lt_trans heps₁₀ heps₁₂
+  have hlog := EndpointLogRatioMonotonicity ha₁ ha₂
+    heps₁₀ heps₁ heps₂₀ heps₂ heps₁₂
+  have hlog₁ : 0 < EndpointParameterMonotonicity_aux.log_ratio a eps₁ :=
+    EndpointParameterMonotonicity_aux.log_ratio_pos ha₁ ha₂ heps₁₀ heps₁
+  exact (mul_lt_mul_of_pos_right heps₁₂ hlog₁).trans
+    (mul_lt_mul_of_pos_left hlog heps₂pos)
 
 /-- On the Pan-Ding parameter range, increasing the error parameter strictly
 decreases `tau`, while both endpoint parameters remain in `(2 / 9, 1 / 2)`. -/

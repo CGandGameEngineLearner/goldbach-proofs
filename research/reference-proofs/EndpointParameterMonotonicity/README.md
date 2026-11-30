@@ -37,6 +37,9 @@ The Lean module proves:
    holds, together with `2/9 < τ < 1/2` and positivity of
    `log((1-τ)/τ)`.
 
+5. On the same range, both
+   `log((1-τ)/τ)` and `ε log((1-τ)/τ)` strictly increase with `ε`.
+
 The exact preimage in item 3 is strictly more informative than the sufficient
 `ε` bound. It also shows that the existing bound becomes exact only at the
 closed limiting parameter value `a = 3/2`.
@@ -63,4 +66,5 @@ lake env lean ../research/reference-proofs/EndpointParameterMonotonicity.lean
 The module imports only `Mathlib`, contains no `sorry`, and uses no project
 axioms or imported verified modules. The public theorem names are
 `Conjectures.Goldbach.EndpointParameterExactRange` and
-`Conjectures.Goldbach.EndpointParameterMonotonicity`.
+`Conjectures.Goldbach.EndpointParameterMonotonicity`; the logarithmic
+monotonicity and error-factor versions are also exposed as public theorems.
