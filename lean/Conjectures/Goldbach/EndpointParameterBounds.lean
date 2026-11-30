@@ -1,5 +1,26 @@
 import Mathlib
 
+/-!
+# Endpoint parameter bounds
+
+This module packages the elementary range calculation used by the Pan-Ding
+endpoint reduction. For
+
+`τ(a, ε) = (a - 1) / a - ε`
+
+with `3 / 2 < a < 2` and `0 < ε < (1 / 3) * ((a - 1) / a)`, it proves
+`2 / 9 < τ < 1 / 2`, positivity of `(1 - τ) / τ`, and positivity of
+`log ((1 - τ) / τ)`.
+
+The auxiliary namespace also exposes the general lower bound
+`(1 - c) * ((a - 1) / a) < τ` whenever
+`ε < c * ((a - 1) / a)`.
+
+The lower endpoint `2 / 9` is intentional: the Pan-Ding assumptions do not
+imply the stronger `1 / 3` lower bound used by the Chen task as a free
+parameter restriction.
+-/
+
 namespace Conjectures.Goldbach.EndpointParameterBounds_aux
 
 noncomputable def tau (a ε : ℝ) : ℝ :=
