@@ -174,7 +174,7 @@ def inactive_tasks(conn):
     """)}
 
 
-# Claim policy for the quadratic-primes cuts reviewed on 2026-11-30.
+# Claim policy for the quadratic-primes tasks reviewed on 2026-11-30.
 CUT_CLAIMS_CLOSED |= frozenset({
     "L-quadratic-primes-cut-00594f00523971543dfaa1dd",
     "L-quadratic-primes-cut-12d437bb2aa12239fcdfa140",
@@ -225,7 +225,17 @@ CUT_CLAIMS_CLOSED |= frozenset({
     "L-quadratic-primes-cut-f5be527ec2dc0cc119c9feae",
     "L-quadratic-primes-cut-fb6e7211f070f86872b87e08",
 })
+# A shortlist is a new allocation. These reviewed tasks require their exact ID.
 CUT_CLAIMS_EXPLICIT |= frozenset({
+    "L-quadratic-primes-dyadic-prime-divisor",
+    "L-quadratic-primes-levent-correlation-margin",
+    "L-quadratic-primes-levent-prime-values-recurrent-mass",
+    "L-quadratic-primes-lpf-endpoint",
+    "L-quadratic-primes-lpf-first-increment",
+    "L-quadratic-primes-lpf-next",
+    "L-quadratic-primes-mid-high-recurrent",
+    "L-quadratic-primes-mid-small-uniform",
+    "L-quadratic-primes-middle-prime-saving",
     "L-quadratic-primes-cut-0764ef2cc282b9761015a627",
     "L-quadratic-primes-cut-cf22b7506289949eaa677faf",
     "L-quadratic-primes-cut-d16fe370d3ecec17c8158d89",
