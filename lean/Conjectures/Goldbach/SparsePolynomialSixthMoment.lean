@@ -5071,6 +5071,79 @@ theorem two_param_cubic_general (P : Polynomial ℤ) (hP : P.natDegree = 3) {ε 
     nlinarith [hnd, hdeg]
   exact hfinal
 
+
+/-- Quadratic triple fibre: the triples with prescribed `Σx = s` and `Σx² = q` inject into the
+integer points of the conic `3X² + Y² = 6q − 2s²` (with `X = 2x + y − s`, `Y = 3y − s`). -/
+lemma quadratic_triple_fibre_conic (A : Finset ℤ) (s q : ℤ) :
+    ((((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        (z.1.1 + z.1.2 + z.2) = s ∧ (z.1.1 ^ 2 + z.1.2 ^ 2 + z.2 ^ 2) = q)).card) ≤
+      ((((Finset.Icc (-((6 * q - 2 * s ^ 2).natAbs : ℤ)) ((6 * q - 2 * s ^ 2).natAbs : ℤ)).product
+          (Finset.Icc (-((6 * q - 2 * s ^ 2).natAbs : ℤ)) ((6 * q - 2 * s ^ 2).natAbs : ℤ))).filter
+        (fun p : ℤ × ℤ => 3 * p.1 ^ 2 + p.2 ^ 2 = 6 * q - 2 * s ^ 2)).card) := by
+  classical
+  set n : ℤ := 6 * q - 2 * s ^ 2
+  set R : Finset (ℤ × ℤ) := (Finset.Icc (-(n.natAbs : ℤ)) (n.natAbs : ℤ)).product
+    (Finset.Icc (-(n.natAbs : ℤ)) (n.natAbs : ℤ))
+  refine Finset.card_le_card_of_injOn (s := ((A.product A).product A).filter
+      (fun z : (ℤ × ℤ) × ℤ => (z.1.1 + z.1.2 + z.2) = s ∧ (z.1.1 ^ 2 + z.1.2 ^ 2 + z.2 ^ 2) = q))
+    (t := R.filter (fun p : ℤ × ℤ => 3 * p.1 ^ 2 + p.2 ^ 2 = n))
+    (fun z => (2 * z.1.1 + z.1.2 - s, 3 * z.1.2 - s)) ?_ ?_
+  · intro z hz
+    have hz' := Finset.mem_filter.mp hz
+    have h1 : z.1.1 + z.1.2 + z.2 = s := hz'.2.1
+    have h2 : z.1.1 ^ 2 + z.1.2 ^ 2 + z.2 ^ 2 = q := hz'.2.2
+    have hz3 : z.2 = s - z.1.1 - z.1.2 := by linarith
+    have hid : 3 * (2 * z.1.1 + z.1.2 - s) ^ 2 + (3 * z.1.2 - s) ^ 2 = n := by
+      dsimp [n]
+      rw [hz3] at h2
+      linarith
+    have hY2 : (3 * z.1.2 - s) ^ 2 ≤ n := by linarith [sq_nonneg (2 * z.1.1 + z.1.2 - s)]
+    have hX2 : (2 * z.1.1 + z.1.2 - s) ^ 2 ≤ n := by linarith [sq_nonneg (3 * z.1.2 - s)]
+    have hn0 : 0 ≤ n := by linarith [sq_nonneg (3 * z.1.2 - s)]
+    have hn1 : 1 ≤ n ∨ n = 0 := by
+      rcases lt_or_eq_of_le hn0 with h | h
+      · left; omega
+      · right; exact h.symm
+    have hY : |3 * z.1.2 - s| ≤ n.natAbs := by
+      rcases hn1 with hn | hn
+      · have hnn : n.natAbs = n := by omega
+        rw [hnn]
+        have : |3 * z.1.2 - s| ^ 2 ≤ n := by rw [sq_abs]; exact hY2
+        nlinarith [abs_nonneg (3 * z.1.2 - s)]
+      · have : (3 * z.1.2 - s) ^ 2 = 0 := by linarith [sq_nonneg (3 * z.1.2 - s)]
+        have hzero : 3 * z.1.2 - s = 0 := by nlinarith
+        have hnn : n.natAbs = 0 := by omega
+        rw [hzero, hnn]
+        simp
+    have hX : |2 * z.1.1 + z.1.2 - s| ≤ n.natAbs := by
+      rcases hn1 with hn | hn
+      · have hnn : n.natAbs = n := by omega
+        rw [hnn]
+        have : |2 * z.1.1 + z.1.2 - s| ^ 2 ≤ n := by rw [sq_abs]; exact hX2
+        nlinarith [abs_nonneg (2 * z.1.1 + z.1.2 - s)]
+      · have : (2 * z.1.1 + z.1.2 - s) ^ 2 = 0 := by linarith [sq_nonneg (2 * z.1.1 + z.1.2 - s)]
+        have hzero : 2 * z.1.1 + z.1.2 - s = 0 := by nlinarith
+        have hnn : n.natAbs = 0 := by omega
+        rw [hzero, hnn]
+        simp
+    refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨?_, ?_⟩, hid⟩
+    · rw [Finset.mem_Icc]
+      have := abs_le.mp hX
+      omega
+    · rw [Finset.mem_Icc]
+      have := abs_le.mp hY
+      omega
+  · intro z1 hz1 z2 hz2 heq
+    have hz1' := Finset.mem_filter.mp hz1
+    have hz2' := Finset.mem_filter.mp hz2
+    have hY : 3 * z1.1.2 - s = 3 * z2.1.2 - s := by simpa using congrArg Prod.snd heq
+    have hX : 2 * z1.1.1 + z1.1.2 - s = 2 * z2.1.1 + z2.1.2 - s := by
+      simpa using congrArg Prod.fst heq
+    have hy : z1.1.2 = z2.1.2 := by linarith
+    have hx : z1.1.1 = z2.1.1 := by linarith
+    have h3 : z1.2 = z2.2 := by linarith [hz1'.2.1, hz2'.2.1]
+    exact Prod.ext (Prod.ext hx hy) h3
+
 end Conjectures.Goldbach.SparsePolynomialSixthMomentAux
 
 open Conjectures.Goldbach.SparsePolynomialSixthMomentAux
@@ -5208,6 +5281,17 @@ theorem Conjectures.Goldbach.SparseCubicTwoParamSixthMoment (P : Polynomial ℤ)
             (P.eval z.2.1.1 + P.eval z.2.1.2 + P.eval z.2.2))).card : ℝ) ≤
         C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 3 :=
   Conjectures.Goldbach.SparsePolynomialSixthMomentAux.two_param_cubic_general P hP hε
+
+
+/-- Quadratic triple fibre: the triples with prescribed `Σx = s` and `Σx² = q` inject into the
+integer points of the conic `3X² + Y² = 6q − 2s²`. -/
+theorem Conjectures.Goldbach.QuadraticTripleFibreConic (A : Finset ℤ) (s q : ℤ) :
+    ((((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        (z.1.1 + z.1.2 + z.2) = s ∧ (z.1.1 ^ 2 + z.1.2 ^ 2 + z.2 ^ 2) = q)).card) ≤
+      ((((Finset.Icc (-((6 * q - 2 * s ^ 2).natAbs : ℤ)) ((6 * q - 2 * s ^ 2).natAbs : ℤ)).product
+          (Finset.Icc (-((6 * q - 2 * s ^ 2).natAbs : ℤ)) ((6 * q - 2 * s ^ 2).natAbs : ℤ))).filter
+        (fun p : ℤ × ℤ => 3 * p.1 ^ 2 + p.2 ^ 2 = 6 * q - 2 * s ^ 2)).card) :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.quadratic_triple_fibre_conic A s q
 
 /-- The triple fibre with prescribed linear sum and `P`-sum for a cubic polynomial, in terms of the
 divisor count of `K = S³ − V`. -/
