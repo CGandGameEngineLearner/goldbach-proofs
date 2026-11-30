@@ -4024,3 +4024,80 @@ theorem Conjectures.Goldbach.SparsePolynomialSixthMoment (P : Polynomial ℤ) (h
     ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
       ∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 6 ≤ C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 :=
   Conjectures.Goldbach.SparsePolynomialSixthMomentAux.sparse_polynomial_sixth_moment P hP hε
+
+/-- The pair-difference fibre of a polynomial of degree at least two: the number of ordered pairs
+of `A` with a prescribed nonzero difference of `P`-values is at most `2 (deg P − 1) τ(|T|)`. -/
+theorem Conjectures.Goldbach.PolynomialPairDifferenceFibre (P : Polynomial ℤ) (hP : 2 ≤ P.natDegree)
+    (A : Finset ℤ) {T : ℤ} (hT : T ≠ 0) :
+    ((A.product A).filter (fun z : ℤ × ℤ => P.eval z.1 - P.eval z.2 = T)).card ≤
+      2 * (P.natDegree - 1) * (T.natAbs.divisors).card :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.rhoG_le_tau P hP A hT
+
+/-- The sparse fourth moment for polynomials of arbitrary degree at least two. -/
+theorem Conjectures.Goldbach.SparsePolynomialFourthMoment (P : Polynomial ℤ) (hP : 2 ≤ P.natDegree)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
+      ∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 4 ≤ C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by
+  obtain ⟨C₀, hC₀pos, hC₀⟩ := divisors_card_le_rpow (ε := ε / P.natDegree) (by positivity)
+  refine ⟨(P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
+    ((2 * Kgen P : ℝ)) ^ (ε / P.natDegree), by positivity, ?_⟩
+  intro M hM A hA
+  have hM1 : 1 ≤ M := by omega
+  have hM1r : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM1
+  have h := rfun_zero_bound_gen P hP hε hC₀ hM1 A hA
+  have hMε : 1 ≤ (M : ℝ) ^ ε := Real.one_le_rpow hM1r hε.le
+  have hK : ((2 * Kgen P * M ^ P.natDegree : ℕ) : ℝ) ^ (ε / P.natDegree) ≤
+      ((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε := by
+    have hcast : ((2 * Kgen P * M ^ P.natDegree : ℕ) : ℝ) =
+        (2 * (Kgen P : ℝ)) * (M : ℝ) ^ P.natDegree := by push_cast; ring
+    rw [hcast, Real.mul_rpow (by positivity) (by positivity),
+      ← Real.rpow_natCast (M : ℝ) P.natDegree]
+    rw [← Real.rpow_mul (by positivity : (0 : ℝ) ≤ (M : ℝ))]
+    have hexp : (P.natDegree : ℝ) * (ε / (P.natDegree : ℝ)) = ε := by
+      have hne : (P.natDegree : ℝ) ≠ 0 := by
+        have : 2 ≤ P.natDegree := hP
+        exact_mod_cast (by omega : P.natDegree ≠ 0)
+      field_simp
+    rw [hexp]
+  have hI : (∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 4) = (rfun P A 0 : ℝ) := by
+    have h1 := integral_eZ_mul_norm_pow_four P A 0
+    have h2 : (∫ α in (0 : ℝ)..1, eZ 0 α * ((‖∑ x ∈ A, ePZ P x α‖ ^ 4 : ℝ) : ℂ)) =
+        ((∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 4 : ℝ) : ℂ) := by
+      have hf : (fun α : ℝ => eZ 0 α * ((‖∑ x ∈ A, ePZ P x α‖ ^ 4 : ℝ) : ℂ)) =
+          (fun α : ℝ => ((‖∑ x ∈ A, ePZ P x α‖ ^ 4 : ℝ) : ℂ)) := by
+        ext α; rw [eZ_zero, one_mul]
+      rw [hf, ← intervalIntegral.integral_ofReal]
+    have h3 : ((rfun P A (-0) : ℕ) : ℂ) = ((rfun P A 0 : ℝ) : ℂ) := by simp
+    have h4 : ((∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 4 : ℝ) : ℂ) =
+        ((rfun P A 0 : ℝ) : ℂ) := by rw [← h2, h1, h3]
+    exact Complex.ofReal_inj.mp h4
+  rw [hI]
+  have hK2 : 2 * (P.natDegree : ℝ) * C₀ *
+      ((2 * Kgen P * M ^ P.natDegree : ℕ) : ℝ) ^ (ε / P.natDegree) ≤
+      2 * (P.natDegree : ℝ) * C₀ * (((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε) :=
+    mul_le_mul_of_nonneg_left hK (by positivity)
+  have hbound : (rfun P A 0 : ℝ) ≤
+      ((P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
+        (((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε)) * (A.card : ℝ) ^ 2 := by
+    have hpos : 0 ≤ (A.card : ℝ) ^ 2 := by positivity
+    have := mul_le_mul_of_nonneg_right (by linarith [hK2] : (P.natDegree : ℝ) ^ 2 +
+        2 * (P.natDegree : ℝ) * C₀ * ((2 * Kgen P * M ^ P.natDegree : ℕ) : ℝ) ^
+          (ε / P.natDegree) ≤ (P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
+        (((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε)) hpos
+    linarith
+  have hfinal : ((P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
+        (((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε)) * (A.card : ℝ) ^ 2 ≤
+      ((P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
+        ((2 * Kgen P : ℝ)) ^ (ε / P.natDegree)) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by
+    have hk : (P.natDegree : ℝ) ^ 2 * (A.card : ℝ) ^ 2 ≤
+        (P.natDegree : ℝ) ^ 2 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by nlinarith
+    calc ((P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
+          (((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε)) * (A.card : ℝ) ^ 2
+        = (P.natDegree : ℝ) ^ 2 * (A.card : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
+            ((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by ring
+      _ ≤ (P.natDegree : ℝ) ^ 2 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 +
+          2 * (P.natDegree : ℝ) * C₀ * ((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) *
+            (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by linarith
+      _ = ((P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
+            ((2 * Kgen P : ℝ)) ^ (ε / P.natDegree)) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by ring
+  linarith
