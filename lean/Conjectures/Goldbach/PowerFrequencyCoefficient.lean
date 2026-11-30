@@ -207,6 +207,75 @@ lemma coeff_gpow (om : ℕ → ℝ) (L p : ℕ) : ∀ K : ℤ,
     rw [hsum]
     rfl
 
+
+/-- The binomial kernel: `G(t)^(p-m)` times the `m`-th power of the affine
+transform `(G(t) - 1/5) / (4/5)`. -/
+def binKernel (om : ℕ → ℝ) (L p m : ℕ) (t : ℝ) : ℂ :=
+  GG om L t ^ (p - m) * ((GG om L t - 1 / 5) / (4 / 5)) ^ m
+
+/-- Fourier coefficient of the binomial kernel against `e(-K t)`. -/
+def coeffB (om : ℕ → ℝ) (L p m : ℕ) (K : ℤ) : ℂ :=
+  ∫ t in (0 : ℝ)..1, binKernel om L p m t * ee (-(K : ℝ) * t)
+
+/-- Pointwise binomial expansion of the kernel: the affine power expands into a
+finite combination of plain powers of the frequency sum. -/
+lemma binKernel_expand (om : ℕ → ℝ) (L p m : ℕ) (hm : m ≤ p) (t : ℝ) :
+    binKernel om L p m t
+      = (5 / 4 : ℂ) ^ m * ∑ r ∈ Finset.range (m + 1),
+          (m.choose r : ℂ) * (-(1 / 5 : ℂ)) ^ r * GG om L t ^ (p - r) := by
+  have hbin : (GG om L t - 1 / 5) ^ m
+      = ∑ r ∈ Finset.range (m + 1),
+          (-(1 / 5 : ℂ)) ^ r * GG om L t ^ (m - r) * m.choose r := by
+    have h := add_pow (-(1 / 5 : ℂ)) (GG om L t) m
+    rw [sub_eq_add_neg, add_comm (GG om L t)]
+    exact h
+  have hinv : ((4 / 5 : ℂ))⁻¹ = (5 / 4 : ℂ) := by ring
+  conv_lhs =>
+    rw [binKernel, div_pow, div_eq_mul_inv, ← inv_pow, hinv, hbin, Finset.sum_mul,
+      Finset.mul_sum]
+  conv_rhs =>
+    rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl (fun r hr => ?_)
+  rw [Finset.mem_range] at hr
+  have hpow : GG om L t ^ (p - m) * GG om L t ^ (m - r) = GG om L t ^ (p - r) := by
+    rw [← pow_add]
+    congr 1
+    omega
+  rw [← hpow]
+  ring
+
+/-- Coefficient extraction for the binomial kernel: expanding the affine power
+and integrating termwise expresses the Fourier coefficient through the recursion
+coefficients of the plain powers. -/
+theorem coeffB_eq (om : ℕ → ℝ) (L p m : ℕ) (hm : m ≤ p) (K : ℤ) :
+    coeffB om L p m K
+      = (5 / 4 : ℂ) ^ m * ∑ r ∈ Finset.range (m + 1),
+          (m.choose r : ℂ) * (-(1 / 5 : ℂ)) ^ r * gpow om L (p - r) K := by
+  have hreshape : ∀ t : ℝ,
+      binKernel om L p m t * ee (-(K : ℝ) * t)
+      = (5 / 4 : ℂ) ^ m * ∑ r ∈ Finset.range (m + 1),
+          ((m.choose r : ℂ) * (-(1 / 5 : ℂ)) ^ r)
+            * (GG om L t ^ (p - r) * ee (-(K : ℝ) * t)) := by
+    intro t
+    rw [binKernel_expand om L p m hm t, mul_assoc, Finset.sum_mul]
+    refine congr_arg (fun z : ℂ => (5 / 4 : ℂ) ^ m * z) ?_
+    refine Finset.sum_congr rfl (fun r _ => ?_)
+    ring
+  unfold coeffB
+  conv_lhs =>
+    arg 1
+    intro t
+    rw [hreshape t]
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_finsetSum]
+  swap
+  · intro r _
+    exact (continuous_const.mul
+        ((continuous_GGpow om L (p - r)).mul (continuous_ee_comp_linear _)))
+      |>.intervalIntegrable (μ := volume) 0 1
+  apply congr_arg (fun z : ℂ => (5 / 4 : ℂ) ^ m * z)
+  refine Finset.sum_congr rfl (fun r _ => ?_)
+  rw [intervalIntegral.integral_const_mul, coeff_gpow]
+
 end
 
 end Conjectures.Goldbach.PowerFrequencyCoefficient_aux
@@ -226,3 +295,17 @@ theorem Conjectures.Goldbach.PowerFrequencyCoefficient (om : ℕ → ℝ) (L p :
           * Conjectures.Goldbach.PowerFrequencyCoefficient_aux.ee (-(K : ℝ) * t)
       = Conjectures.Goldbach.PowerFrequencyCoefficient_aux.gpow om L p K :=
   Conjectures.Goldbach.PowerFrequencyCoefficient_aux.coeff_gpow om L p K
+
+/-- Coefficient extraction for a binomial kernel built from a binary frequency
+exponential sum: for any weight system, any exponents `m ≤ p` and any integer
+frequency, the Fourier coefficient of `G^(p-m) ((G - 1/5)/(4/5))^m` equals the
+finite binomial combination of the recursion coefficients of the plain powers.
+This is the algebraic core of twelve-power Linnik-type decompositions, with the
+outer exponent left free. -/
+theorem Conjectures.Goldbach.BinomialKernelCoefficient (om : ℕ → ℝ) (L p m : ℕ) (hm : m ≤ p)
+    (K : ℤ) :
+    Conjectures.Goldbach.PowerFrequencyCoefficient_aux.coeffB om L p m K
+      = (5 / 4 : ℂ) ^ m * ∑ r ∈ Finset.range (m + 1),
+          (m.choose r : ℂ) * (-(1 / 5 : ℂ)) ^ r
+            * Conjectures.Goldbach.PowerFrequencyCoefficient_aux.gpow om L (p - r) K :=
+  Conjectures.Goldbach.PowerFrequencyCoefficient_aux.coeffB_eq om L p m hm K
