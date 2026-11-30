@@ -3969,6 +3969,70 @@ lemma abs_moebius_inner_sum_le (s : Finset ℕ) (n d : ℕ) (hn : 0 < n) (hd : 0
             (fun i _ _ => by positivity)) ?_
         positivity
 
+
+/-- **Conditional model floor (divisor-split assembly).**  The `ΔJ`-weighted
+model sum equals `Σ_{d∣n} d·S_d` by `t1_divisor_swap_deltaJ`.  For every
+main-lobe divisor `d` (i.e. `Qn^{1/6}(n+1)/(dn) ≤ 1/(3π)`) the inner Mobius sum
+`S_d` is nonnegative (`moebius_inner_sum_nonneg_of_mainLobe`).  Assuming the
+rise-region divisors' total signed contribution is at least `-(ε/2)n`, the whole
+model sum is at least `-εn`.  This isolates the remaining deep input (the
+rise-region Mobius cancellation) as a single hypothesis. -/
+lemma model_sum_floor_of_rise_hypothesis (s : Finset ℕ) (n : ℕ) (ε : ℝ)
+    (hn : 2000000 ≤ n) (hε : 0 < ε)
+    (hq : ∀ q ∈ s, 0 < q) (hsq : ∀ q ∈ s, Squarefree q)
+    (hsQ : ∀ q ∈ s, q ≤ Q1f n)
+    (hsband : ∀ d ∈ Nat.divisors n,
+      (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi) →
+      d ≤ Q1f n → d ∈ s)
+    (hrise : ∑ d ∈ (Nat.divisors n).filter (fun d : ℕ =>
+          ¬((Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi))),
+        ((d:ℕ):ℝ) * ∑ q ∈ s.filter (fun q => d ∣ q),
+          ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+            * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+      ≥ -((ε/2)*(n:ℝ))) :
+    ∑ q ∈ s, (csum q n).re * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+      ≥ -(ε*(n:ℝ)) := by
+  classical
+  have hdpos : ∀ d ∈ Nat.divisors n, 0 < d := by
+    intro d hd
+    have h1 : d ∣ n := (Nat.mem_divisors.mp hd).1
+    exact Nat.pos_of_ne_zero fun hc => by
+      rw [hc] at h1
+      rcases h1 with ⟨k, hk⟩
+      simp at hk
+      omega
+  have hn0 : (0:ℝ) ≤ (n:ℝ) := by exact_mod_cast (Nat.zero_le n)
+  have hcmp : (ε/2)*(n:ℝ) ≤ ε*(n:ℝ) :=
+    mul_le_mul_of_nonneg_right (by linarith [hε]) hn0
+  rw [t1_divisor_swap_deltaJ s n (by omega) hq]
+  rw [← Finset.filter_union_filter_not_eq (s := Nat.divisors n) (p := fun d : ℕ =>
+      (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi)), Finset.sum_union]
+  · have hmain : 0 ≤ ∑ d ∈ (Nat.divisors n).filter (fun d : ℕ =>
+        (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi)),
+        ((d:ℕ):ℝ) * ∑ q ∈ s.filter (fun q => d ∣ q),
+          ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+            * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) :=
+      Finset.sum_nonneg fun d hd => by
+        have hdD : d ∈ Nat.divisors n := (Finset.mem_filter.mp hd).1
+        have hML : (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi) :=
+          (Finset.mem_filter.mp hd).2
+        have hd0 : 0 ≤ (d:ℝ) := by exact_mod_cast (hdpos d hdD).le
+        by_cases hQ : d ≤ Q1f n
+        · have hds : d ∈ s := hsband d hdD hML hQ
+          exact mul_nonneg hd0
+            (moebius_inner_sum_nonneg_of_mainLobe s n d hn (hdpos d hdD) hds hsq hML)
+        · have hempty : s.filter (fun q => d ∣ q) = ∅ := by
+            rw [Finset.eq_empty_iff_forall_notMem]
+            intro q hq'
+            have hdq : d ∣ q := (Finset.mem_filter.mp hq').2
+            have hqs : q ∈ s := (Finset.mem_filter.mp hq').1
+            exact absurd (le_trans (Nat.le_of_dvd (hq q hqs) hdq) (hsQ q hqs)) hQ
+          simp [hempty]
+    linarith [hmain, hrise, hcmp]
+  · exact Finset.disjoint_left.mpr fun a ha hb => by
+      simp only [Finset.mem_filter] at ha hb
+      exact absurd ha.2 hb.2
+
 lemma sixteen_pow_primeFactors_card_le (k : ℕ) (hk : 0 < k) :
     (16 : ℝ) ^ k.primeFactors.card ≤ 2 ^ 24 * (k : ℝ) := by
   have h6 : (Finset.range 16).filter Nat.Prime = {2, 3, 5, 7, 11, 13} := by decide
