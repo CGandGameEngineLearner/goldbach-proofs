@@ -4,8 +4,11 @@
 Audits cut_tasks, reductions, cut_premises, assembled_proofs and the lease rows
 they must agree with, entirely through a read-only SQLite connection
 (file:...?mode=ro plus PRAGMA query_only). The tool never migrates, repairs or
-writes anything, and it never reads auth material: token hashes, IP keys,
-private diagnostics and identity attributes are not part of any SELECT.
+writes anything, and it never reads auth material: token hashes, IP keys and
+private diagnostics are not part of any SELECT. Contributor handles, PR
+numbers and head SHAs are provenance fields: they *are* selected in every mode
+so cut_origin consistency can be checked, but only --include-provenance prints
+them.
 
 Default output is sanitized: task IDs, run IDs, state/reason, child IDs, depth
 and consistency alerts only. Contributor handles, PR numbers, head SHAs and raw
@@ -39,7 +42,9 @@ REQUIRED_TABLES = {
     "cut_premises": ("run", "position", "child"),
     "assembled_proofs": ("gap", "run", "certificate"),
     # Only these lease columns are ever selected; token_hash, ip_key, github_uid
-    # and private_diagnostic stay unread in every mode.
+    # and private_diagnostic stay unread in every mode. head/pr/handle are
+    # provenance: always read for cut_origin consistency, printed only with
+    # --include-provenance.
     "goldbach_leases": ("run_id", "gap", "kind", "verdict", "head", "pr", "published_sha", "handle", "finished_at"),
     "goldbach_task_openings": ("gap", "opened_at"),
 }
@@ -66,6 +71,7 @@ class Audit:
         self.verdicts = None
         self.provenance_total = 0
         self.provenance_complete = 0
+        self.provenance_unverified = 0
 
     def alert(self, rule, severity, detail=None, **ids):
         record = {"rule": rule, "severity": severity}
@@ -469,14 +475,37 @@ def verify_premise_proof(audit, premise, *, parent, run, verdict_proofs):
                     parent=parent, run=run, child=premise["gap"])
 
 
+def _route_anchor(audit, parent_id):
+    """The route_parent a child of `parent_id` must carry, per reductions.register.
+
+    register() stores ``parent.get("route_parent", parent["id"])`` on every new
+    child, so the anchor is the parent's own route_parent when it has one, and
+    the parent id otherwise. Returns (anchor, verified); verified is False when
+    the parent is neither a dynamic task nor a static entry known to this run
+    (no --gaps catalogue), which is "cannot verify", not "mismatch".
+    """
+    body = audit.descriptors.get(parent_id)
+    if isinstance(body, dict):
+        anchor = body.get("route_parent")
+        return (anchor if isinstance(anchor, str) and anchor else parent_id), True
+    if audit.static:
+        entry = audit.static.get(parent_id)
+        if isinstance(entry, dict):
+            anchor = entry.get("route_parent")
+            return (anchor if isinstance(anchor, str) and anchor else parent_id), True
+        return None, False
+    return None, False
+
+
 def audit_provenance(audit):
-    """cut_origin cross-checks. Default mode contributes only the complete/total pair."""
+    """cut_origin cross-checks. Default mode contributes only the count pairs."""
     for task_id, body in audit.descriptors.items():
         if not isinstance(body, dict):
             continue
         audit.provenance_total += 1
         origin = body.get("cut_origin")
         problems = []
+        route_unverified = False
         if not isinstance(origin, dict) or not {"run", "pr", "head", "position", "contributor_wording"} <= set(origin):
             problems.append("cut_origin missing or malformed")
         else:
@@ -494,9 +523,34 @@ def audit_provenance(audit):
                 if lease["pr"] != origin.get("pr"):
                     problems.append("pr disagrees with the lease")
             route = body.get("route_parent")
-            parent = audit.descriptors.get(route)
-            if isinstance(parent, dict) and route not in {parent.get("route_parent"), parent.get("id")}:
-                problems.append("route_parent disagrees with the origin parent")
+            if not isinstance(route, str) or not route:
+                problems.append("route_parent missing or malformed")
+            else:
+                # The relation to verify is the one register() wrote: the origin
+                # run's reduction parent contributes its own route_parent (or id)
+                # as the anchor, not necessarily itself (nested cuts inherit).
+                reduction = audit.runs.get(origin.get("run"))
+                if reduction is None:
+                    problems.append("origin run has no reduction")
+                else:
+                    anchor, anchor_known = _route_anchor(audit, reduction["parent"])
+                    if anchor_known and anchor != route:
+                        problems.append("route_parent disagrees with the route anchor of the origin reduction parent")
+                    elif not anchor_known:
+                        route_unverified = True
+                # The target itself must resolve in the audited scope.
+                if route in audit.descriptors:
+                    pass
+                elif GENERATED_ID.fullmatch(route):
+                    problems.append("route_parent names a dynamic task that does not exist")
+                elif audit.static and route in audit.static:
+                    pass
+                elif audit.static:
+                    problems.append("route_parent is absent from the static catalogue")
+                else:
+                    route_unverified = True
+        if route_unverified:
+            audit.provenance_unverified += 1
         complete = not problems
         audit.provenance_complete += complete
         if problems and audit.include_provenance:
@@ -505,6 +559,10 @@ def audit_provenance(audit):
                         run=fields.get("run"), pr=fields.get("pr"), head=fields.get("head"),
                         position=fields.get("position"),
                         contributor_wording=fields.get("contributor_wording"))
+    if audit.provenance_unverified:
+        audit.alert("provenance_unverified", "info",
+                    f"{audit.provenance_unverified} tasks have route_parent relations that need "
+                    "--gaps to verify (reported, never rewritten)")
     if audit.provenance_total and audit.provenance_complete < audit.provenance_total:
         audit.alert("provenance_shape", "warning" if audit.include_provenance else "info",
                     f"{audit.provenance_total - audit.provenance_complete} tasks have incomplete cut_origin "
@@ -521,7 +579,10 @@ def render_text(audit, db_name, counts):
              f"live graph: {counts['live_edges']} edges, depth {counts['live_depth']}, "
              f"{counts['inactive_tasks']} inactive tasks, {counts['static_root_parents']} static roots"]
     if audit.provenance_total:
-        lines.append(f"provenance_complete: {audit.provenance_complete}/{audit.provenance_total} tasks")
+        line = f"provenance_complete: {audit.provenance_complete}/{audit.provenance_total} tasks"
+        if audit.provenance_unverified:
+            line += f" (route_parent unverified for {audit.provenance_unverified}: pass --gaps)"
+        lines.append(line)
     errors, warnings = audit.errors, audit.warnings
     infos = len(audit.alerts) - errors - warnings
     if not audit.alerts:
@@ -546,6 +607,7 @@ def render_json(audit, db_name, counts):
         "status": "alerts" if audit.errors or audit.warnings else "ok",
         "counts": counts,
         "provenance_complete": {"tasks": audit.provenance_total, "complete": audit.provenance_complete},
+        "provenance_unverified": audit.provenance_unverified,
         "alerts": alerts,
         "alert_counts": {"errors": audit.errors, "warnings": audit.warnings,
                          "info": len(audit.alerts) - audit.errors - audit.warnings},
