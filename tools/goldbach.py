@@ -748,9 +748,13 @@ def catalogue_status(problem, cache_dir):
         except OSError:
             pass  # A read-only cache still permits a complete response.
     proved = set(data["proved"])
-    return {"catalogue_revision": data["catalogue_revision"], "desk": data["desk"],
-            "gaps": [{"id": ident, "generated": generated, "statement_sha256": digest, "proved": i in proved}
-                     for i, (ident, generated, digest) in enumerate(manifest)]}
+    gaps = [{"id": ident, "generated": generated, "statement_sha256": digest, "proved": i in proved}
+            for i, (ident, generated, digest) in enumerate(manifest)]
+    if "resolved_unproved" in data:
+        resolved = proved.union(data["resolved_unproved"])
+        for i, gap in enumerate(gaps):
+            gap["resolved"] = i in resolved
+    return {"catalogue_revision": data["catalogue_revision"], "desk": data["desk"], "gaps": gaps}
 
 
 def list_tasks(problem, limit):

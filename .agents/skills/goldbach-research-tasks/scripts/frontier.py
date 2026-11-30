@@ -42,10 +42,12 @@ def prepare(gaps, snapshot, parent=None, inputs=()):
     assigned = snapshot["desk"]["assignments"]
     if not isinstance(assigned, dict):
         raise ValueError("missing assignment map")
+    open_ids = {k for k, state in live.items()
+                if not state["proved"] and not state.get("resolved") and state.get("cut_reason") != "settled"}
     consumers = {k: [] for k in catalogue}
-    for k, gap in catalogue.items():
-        for dep in gap.get("depends_on", []):
-            if not live[k]["proved"] and dep in consumers:
+    for k in open_ids:
+        for dep in catalogue[k].get("depends_on", []):
+            if dep in consumers:
                 consumers[dep].append(k)
 
     def describe(k):
@@ -57,11 +59,11 @@ def prepare(gaps, snapshot, parent=None, inputs=()):
     if parent is None:
         if inputs:
             raise ValueError("--input requires --parent")
-        candidates = [describe(k) for k in catalogue if not live[k]["proved"]]
+        candidates = [describe(k) for k in open_ids]
         candidates.sort(key=lambda g: (g["assignment"] is not None, -len(g["open_consumers"]),
                                        g["role"] == "endpoint", g["id"]))
         return {"total": len(live), "open": len(candidates), "candidates": candidates}
-    if parent not in live or live[parent]["proved"]:
+    if parent not in open_ids:
         raise ValueError("parent must be an open proposition on this desk")
     if parent in inputs or len(set(inputs)) != len(inputs) or any(k not in live for k in inputs):
         raise ValueError("use distinct inputs from this desk and exclude the parent")

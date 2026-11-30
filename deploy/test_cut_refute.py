@@ -255,6 +255,26 @@ class CutFlow(DeskServerTestCase):
                 self.assertEqual(detail["proved"], first == "prove")
                 self.assertEqual(bool(detail.get("refutation")), first == "refute")
 
+    def test_catalogue_snapshots_distinguish_settlement_from_proof(self):
+        self.native = False
+        cache = self.folder / "client-cache"
+        path = "/api/catalogue-status"
+        with patch.object(cli, "SITE", f"https://127.0.0.1:{self.port}"), patch.dict(
+                os.environ, {"SSL_CERT_FILE": str(self.folder / "fullchain.pem")}):
+            before = cli.catalogue_status("goldbach", cache)
+            self.assertEqual(before, self.request(path))
+            self.submit_task(NEGATIVE, "prove", "legacy-refuter", "")
+            after = cli.catalogue_status("goldbach", cache)
+            self.assertEqual(after, self.request(path))
+
+        def states(snapshot):
+            return {g["id"]: (g["proved"], g.get("resolved")) for g in snapshot["gaps"]
+                    if g["id"] in (PARENT, NEGATIVE, OTHER)}
+
+        self.assertEqual(states(before), dict.fromkeys((PARENT, NEGATIVE, OTHER), (False, False)))
+        self.assertEqual(states(after), {PARENT: (False, True), NEGATIVE: (True, True),
+                                         OTHER: (False, False)})
+
     def test_catalogued_negative_proof_settles_original_and_blocks_dependent_cuts(self):
         self.native = False
         self.submit_task(PARENT, "cut", "split-original", [A, B])

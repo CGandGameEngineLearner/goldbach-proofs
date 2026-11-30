@@ -909,14 +909,16 @@ def catalogue_gzip(body):
 def catalogue_status(desk, data, query):
     progress = {"catalogue_revision": data["catalogue_revision"],
                 "desk": {"assignments": data["desk"]["assignments"]}}
-    gaps = [{"id": g["id"], "proved": g["proved"], "generated": g["id"] not in desk.gaps,
+    gaps = [{"id": g["id"], "proved": g["proved"], "resolved": g["resolved"], "generated": g["id"] not in desk.gaps,
              "statement_sha256": reductions.digest(g["statement"])} for g in data["gaps"]]
     if query.get("view") != "compact":
         return {**progress, "gaps": gaps}
     # Index positions are valid only for this exact ordered manifest, including generated cuts.
     manifest = [[g["id"], g["generated"], g["statement_sha256"]] for g in gaps]
     token = hashlib.sha256(json.dumps(manifest, separators=(",", ":")).encode()).hexdigest()
-    progress.update(manifest_sha256=token, proved=[i for i, gap in enumerate(gaps) if gap["proved"]])
+    # Proved gaps are already resolved. Only the remaining settlements need another index.
+    progress.update(manifest_sha256=token, proved=[i for i, gap in enumerate(gaps) if gap["proved"]],
+                    resolved_unproved=[i for i, gap in enumerate(gaps) if gap["resolved"] and not gap["proved"]])
     if query.get("known_manifest") != token:
         progress["manifest"] = manifest
     return progress
