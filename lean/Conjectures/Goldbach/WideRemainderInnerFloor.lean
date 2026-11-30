@@ -3272,5 +3272,294 @@ lemma sum_inv_totient_sq_tail (M N : ℕ) (hM : 0 < M) :
 
 
 
+/-! ### Integral Cauchy–Schwarz and the L² model-defect conversion
+
+The bridge from an `L²` model-defect hypothesis to the signed floor.  With `S = SG n`
+and a model `M` on a measurable band `B`, the pointwise identity `S² − M² = (S−M)(S+M)`
+gives `|JG n B − modelJG n M B| ≤ D + 2·√mD·√D`, where `D = ∫_B ‖S − M‖²` and
+`mD = ∫_B ‖M‖²`.  The model side `modelJG` collapses exactly to the Ramanujan-weighted
+kernel masses (pointwise Parseval), so the remaining analytic content sits in `D`. -/
+
+section L2Defect
+
+/-- Integral Cauchy–Schwarz for real functions on a measure space. -/
+lemma integral_cauchy_schwarz_real {α : Type*} [MeasurableSpace α]
+    {μ : MeasureTheory.Measure α} {f g : α → ℝ}
+    (hf2 : MeasureTheory.Integrable (fun x => f x ^ 2) μ)
+    (hg2 : MeasureTheory.Integrable (fun x => g x ^ 2) μ)
+    (hfg : MeasureTheory.Integrable (fun x => f x * g x) μ) :
+    (∫ x, f x * g x ∂μ) ^ 2 ≤ (∫ x, f x ^ 2 ∂μ) * (∫ x, g x ^ 2 ∂μ) := by
+  classical
+  have hA0 : 0 ≤ ∫ x, g x ^ 2 ∂μ := MeasureTheory.integral_nonneg fun x => sq_nonneg _
+  by_cases hA : ∫ x, g x ^ 2 ∂μ = 0
+  · have hgae : (fun x => g x) =ᶠ[MeasureTheory.ae μ] (fun _ => (0:ℝ)) := by
+      filter_upwards
+        [(MeasureTheory.integral_eq_zero_iff_of_nonneg (fun x => sq_nonneg _) hg2).mp hA]
+        with x hx
+      exact sq_eq_zero_iff.mp hx
+    have hfg0 : (fun x => f x * g x) =ᶠ[MeasureTheory.ae μ] (fun _ => (0:ℝ)) := by
+      filter_upwards [hgae] with x hx
+      rw [hx, mul_zero]
+    have hB0 : (∫ x, f x * g x ∂μ) = 0 := by
+      rw [MeasureTheory.integral_congr_ae hfg0]; simp
+    rw [hB0, hA, mul_zero]
+    simp
+  · have hApos : 0 < ∫ x, g x ^ 2 ∂μ := lt_of_le_of_ne hA0 (Ne.symm hA)
+    have hexp : ∫ x, (f x - (∫ y, f y * g y ∂μ) / (∫ y, g y ^ 2 ∂μ) * g x) ^ 2 ∂μ
+        = (∫ x, f x ^ 2 ∂μ)
+          - 2 * ((∫ y, f y * g y ∂μ) / (∫ y, g y ^ 2 ∂μ)) * (∫ x, f x * g x ∂μ)
+          + ((∫ y, f y * g y ∂μ) / (∫ y, g y ^ 2 ∂μ)) ^ 2 * (∫ x, g x ^ 2 ∂μ) := by
+      have hfun : (fun x => (f x - (∫ y, f y * g y ∂μ) / (∫ y, g y ^ 2 ∂μ) * g x) ^ 2)
+          = fun x => f x ^ 2
+              - 2 * ((∫ y, f y * g y ∂μ) / (∫ y, g y ^ 2 ∂μ)) * (f x * g x)
+              + ((∫ y, f y * g y ∂μ) / (∫ y, g y ^ 2 ∂μ)) ^ 2 * (g x ^ 2) := by
+        funext x; ring
+      rw [hfun]
+      have h1 : MeasureTheory.Integrable
+          (fun x => f x ^ 2 - 2 * ((∫ y, f y * g y ∂μ) / (∫ y, g y ^ 2 ∂μ)) * (f x * g x)) μ :=
+        hf2.sub (hfg.const_mul _)
+      have h2 : MeasureTheory.Integrable
+          (fun x => ((∫ y, f y * g y ∂μ) / (∫ y, g y ^ 2 ∂μ)) ^ 2 * (g x ^ 2)) μ :=
+        hg2.const_mul _
+      rw [MeasureTheory.integral_add h1 h2, MeasureTheory.integral_sub hf2 (hfg.const_mul _),
+        MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul]
+    have hsq : 0 ≤ ∫ x, (f x - (∫ y, f y * g y ∂μ) / (∫ y, g y ^ 2 ∂μ) * g x) ^ 2 ∂μ :=
+      MeasureTheory.integral_nonneg fun x => sq_nonneg _
+    have hmul := mul_le_mul_of_nonneg_right hsq hApos.le
+    rw [hexp] at hmul
+    have hexpand : ((∫ x, f x ^ 2 ∂μ)
+            - 2 * ((∫ y, f y * g y ∂μ) / (∫ y, g y ^ 2 ∂μ)) * (∫ x, f x * g x ∂μ)
+          + ((∫ y, f y * g y ∂μ) / (∫ y, g y ^ 2 ∂μ)) ^ 2 * (∫ x, g x ^ 2 ∂μ))
+        * (∫ x, g x ^ 2 ∂μ)
+        = (∫ x, f x ^ 2 ∂μ) * (∫ x, g x ^ 2 ∂μ) - (∫ x, f x * g x ∂μ) ^ 2 := by
+      field_simp
+      ring
+    rw [hexpand] at hmul
+    rw [mul_comm (∫ x, f x ^ 2 ∂μ) (∫ x, g x ^ 2 ∂μ)]
+    linarith [hmul, sq_nonneg (∫ x, f x * g x ∂μ)]
+
+/-- Integrability on the unit-interval-restricted measure for the indicator of a
+measurable set against a continuous real function. -/
+lemma integrable_restrict_indicator (g : ℝ → ℝ) (hg : Continuous g) {B : Set ℝ}
+    (hB : MeasurableSet B) :
+    MeasureTheory.Integrable (fun t => B.indicator g t)
+      (MeasureTheory.volume.restrict (Set.uIoc (0:ℝ) 1)) := by
+  have hIcc : MeasureTheory.IntegrableOn (fun t => B.indicator g t) (Set.Icc (0:ℝ) 1)
+      MeasureTheory.volume := by
+    have hpt : MeasureTheory.IntegrableOn g (Set.Icc (0:ℝ) 1) MeasureTheory.volume :=
+      hg.continuousOn.integrableOn_Icc
+    exact (show MeasureTheory.Integrable g
+        (MeasureTheory.volume.restrict (Set.Icc (0:ℝ) 1)) from hpt).indicator hB
+  have hIoc : MeasureTheory.IntegrableOn (fun t => B.indicator g t) (Set.Ioc (0:ℝ) 1)
+      MeasureTheory.volume :=
+    (integrableOn_Icc_iff_integrableOn_Ioc' (ha := by
+      simp [Real.volume_singleton])).mp hIcc
+  rwa [Set.uIoc_of_le (by norm_num : (0:ℝ) ≤ 1)]
+
+/-- Continuity of the Goldbach sum `SG n`. -/
+lemma continuous_SG (n : ℕ) : Continuous (SG n) := by
+  show Continuous (fun t : ℝ => ∑ k ∈ Finset.range (n + 1), (GW k : ℂ) * GE ((k:ℝ) * t))
+  exact continuous_finsetSum _ (fun k _ => continuous_summand_GE n k)
+
+/-- The signed model integral over a set: `Re ∫_A M(t)²·e(−nt) dt`. -/
+noncomputable def modelJG (n : ℕ) (M : ℝ → ℂ) (A : Set ℝ) : ℝ :=
+  (intervalIntegral (fun t => A.indicator (fun t => (M t) ^ 2 * GE (-(n:ℝ) * t)) t)
+    (0:ℝ) 1 MeasureTheory.volume).re
+
+/-- **L² defect conversion.**  For a measurable band `B` and a continuous model `M`,
+the signed integrals of the actual Goldbach integrand and of the model integrand
+differ by at most `D + 2·√mD·√D`, where `D = ∫_B ‖SG n − M‖²` and `mD = ∫_B ‖M‖²`.
+Any hypothesis bounding the `L²` model defect `D` therefore transfers to the signed
+floor. -/
+theorem JG_sub_modelJG_le (n : ℕ) {B : Set ℝ} (hB : MeasurableSet B)
+    (M : ℝ → ℂ) (hM : Continuous M) :
+    let D : ℝ := ∫ x in Set.uIoc (0:ℝ) 1,
+      (B.indicator (fun t => ‖SG n t - M t‖ ^ 2)) x ∂MeasureTheory.volume
+    let mD : ℝ := ∫ x in Set.uIoc (0:ℝ) 1,
+      (B.indicator (fun t => ‖M t‖ ^ 2)) x ∂MeasureTheory.volume
+    |JG n B - modelJG n M B| ≤ D + 2 * Real.sqrt mD * Real.sqrt D := by
+  show |JG n B - modelJG n M B| ≤
+      (∫ x in Set.uIoc (0:ℝ) 1, (B.indicator (fun t => ‖SG n t - M t‖ ^ 2)) x
+        ∂MeasureTheory.volume) +
+        2 * Real.sqrt
+            (∫ x in Set.uIoc (0:ℝ) 1, (B.indicator (fun t => ‖M t‖ ^ 2)) x
+              ∂MeasureTheory.volume) *
+          Real.sqrt
+            (∫ x in Set.uIoc (0:ℝ) 1, (B.indicator (fun t => ‖SG n t - M t‖ ^ 2)) x
+              ∂MeasureTheory.volume)
+  have hSGc : Continuous (SG n) := continuous_SG n
+  have hdMc : Continuous (fun t : ℝ => ‖SG n t - M t‖) := (hSGc.sub hM).norm
+  have hMc : Continuous (fun t : ℝ => ‖M t‖) := hM.norm
+  have hGe : ∀ t : ℝ, ‖GE (-(n:ℝ) * t)‖ = 1 := fun t => norm_GE _
+  set Ia : ℝ := ∫ x in Set.uIoc (0:ℝ) 1,
+    (B.indicator (fun t => ‖SG n t - M t‖ ^ 2)) x ∂MeasureTheory.volume with hIa
+  set Im : ℝ := ∫ x in Set.uIoc (0:ℝ) 1,
+    (B.indicator (fun t => ‖M t‖ ^ 2)) x ∂MeasureTheory.volume with hIm
+  set Iam : ℝ := ∫ x in Set.uIoc (0:ℝ) 1,
+    (B.indicator (fun t => ‖SG n t - M t‖ * ‖M t‖)) x ∂MeasureTheory.volume with hIam
+  -- integrability of the relevant indicator-integrands
+  have hF2int := integrable_restrict_indicator (fun t => ‖SG n t - M t‖ ^ 2) (hdMc.pow 2) hB
+  have hG2int := integrable_restrict_indicator (fun t => ‖M t‖ ^ 2) (hMc.pow 2) hB
+  have hFGint := integrable_restrict_indicator (fun t => ‖SG n t - M t‖ * ‖M t‖)
+    (hdMc.mul hMc) hB
+  have hL1int := integrable_restrict_indicator
+    (fun t => ‖SG n t - M t‖ * ‖SG n t + M t‖) (hdMc.mul (hSGc.add hM).norm) hB
+  have hL2int := integrable_restrict_indicator
+    (fun t => ‖SG n t - M t‖ * (‖SG n t - M t‖ + 2 * ‖M t‖))
+    (hdMc.mul (hdMc.add (hMc.const_mul (2:ℝ)))) hB
+  -- pointwise indicator identities
+  have hsqind : (fun t => (B.indicator (fun t => ‖SG n t - M t‖) t) ^ 2)
+      = fun t => B.indicator (fun t => ‖SG n t - M t‖ ^ 2) t := by
+    funext t; by_cases ht : t ∈ B <;> simp [ht]
+  have hsqind2 : (fun t => (B.indicator (fun t => ‖M t‖) t) ^ 2)
+      = fun t => B.indicator (fun t => ‖M t‖ ^ 2) t := by
+    funext t; by_cases ht : t ∈ B <;> simp [ht]
+  have hmulind : (fun t => (B.indicator (fun t => ‖SG n t - M t‖) t
+        * B.indicator (fun t => ‖M t‖) t))
+      = fun t => B.indicator (fun t => ‖SG n t - M t‖ * ‖M t‖) t := by
+    funext t; by_cases ht : t ∈ B <;> simp [ht]
+  -- Cauchy–Schwarz on the unit interval
+  have hcs := integral_cauchy_schwarz_real
+    (μ := MeasureTheory.volume.restrict (Set.uIoc (0:ℝ) 1))
+    (f := fun t => B.indicator (fun t => ‖SG n t - M t‖) t)
+    (g := fun t => B.indicator (fun t => ‖M t‖) t)
+    (by rw [hsqind]; exact hF2int) (by rw [hsqind2]; exact hG2int) (by rw [hmulind]; exact hFGint)
+  have hIam0 : 0 ≤ Iam := by
+    rw [hIam]
+    have hpos : 0 ≤ (B.indicator (fun t => ‖SG n t - M t‖ * ‖M t‖) : ℝ → ℝ) := by
+      intro x
+      by_cases hx : x ∈ B <;> simp [hx] <;> positivity
+    exact MeasureTheory.integral_nonneg hpos
+  have hIa0 : 0 ≤ Ia := by
+    rw [hIa]
+    have hpos : 0 ≤ (B.indicator (fun t => ‖SG n t - M t‖ ^ 2) : ℝ → ℝ) := by
+      intro x
+      by_cases hx : x ∈ B <;> simp [hx] <;> positivity
+    exact MeasureTheory.integral_nonneg hpos
+  have hIm0 : 0 ≤ Im := by
+    rw [hIm]
+    have hpos : 0 ≤ (B.indicator (fun t => ‖M t‖ ^ 2) : ℝ → ℝ) := by
+      intro x
+      by_cases hx : x ∈ B <;> simp [hx] <;> positivity
+    exact MeasureTheory.integral_nonneg hpos
+  have hIamle : Iam ≤ Real.sqrt Ia * Real.sqrt Im := by
+    have h1 := hcs
+    have hIacs : (∫ x, (B.indicator (fun t => ‖SG n t - M t‖) x) ^ 2
+        ∂(MeasureTheory.volume.restrict (Set.uIoc (0:ℝ) 1))) = Ia := by
+      show (∫ x in Set.uIoc (0:ℝ) 1, (B.indicator (fun t => ‖SG n t - M t‖) x) ^ 2
+        ∂MeasureTheory.volume) = Ia
+      rw [hIa]
+      exact MeasureTheory.integral_congr_ae (MeasureTheory.ae_of_all _ fun x => by
+        by_cases hx : x ∈ B <;> simp [hx])
+    have hImcs : (∫ x, (B.indicator (fun t => ‖M t‖) x) ^ 2
+        ∂(MeasureTheory.volume.restrict (Set.uIoc (0:ℝ) 1))) = Im := by
+      show (∫ x in Set.uIoc (0:ℝ) 1, (B.indicator (fun t => ‖M t‖) x) ^ 2
+        ∂MeasureTheory.volume) = Im
+      rw [hIm]
+      exact MeasureTheory.integral_congr_ae (MeasureTheory.ae_of_all _ fun x => by
+        by_cases hx : x ∈ B <;> simp [hx])
+    have hIamcs : (∫ x, (B.indicator (fun t => ‖SG n t - M t‖) x
+          * B.indicator (fun t => ‖M t‖) x)
+        ∂(MeasureTheory.volume.restrict (Set.uIoc (0:ℝ) 1))) = Iam := by
+      show (∫ x in Set.uIoc (0:ℝ) 1, (B.indicator (fun t => ‖SG n t - M t‖) x
+        * B.indicator (fun t => ‖M t‖) x) ∂MeasureTheory.volume) = Iam
+      rw [hIam]
+      exact MeasureTheory.integral_congr_ae (MeasureTheory.ae_of_all _ fun x => by
+        by_cases hx : x ∈ B <;> simp [hx])
+    rw [hIacs, hImcs, hIamcs] at h1
+    have h2 := Real.sqrt_le_sqrt h1
+    rw [Real.sqrt_sq_eq_abs, abs_of_nonneg hIam0, Real.sqrt_mul hIa0] at h2
+    exact h2
+  -- the integral identity chain
+  have hfg : fG n = fun t => (SG n t) ^ 2 * GE (-(n:ℝ) * t) := rfl
+  have hI1 : IntervalIntegrable (fun t => B.indicator (fG n) t) MeasureTheory.volume
+      (0:ℝ) 1 := intervalIntegrable_indicator_fG n hB
+  have hMcont : Continuous (fun t : ℝ => (M t) ^ 2 * GE (-(n:ℝ) * t)) :=
+    (hM.pow 2).mul (continuous_GE.comp (continuous_const.mul continuous_id))
+  have hI2 : IntervalIntegrable
+      (fun t => B.indicator (fun t => (M t) ^ 2 * GE (-(n:ℝ) * t)) t)
+      MeasureTheory.volume (0:ℝ) 1 := intervalIntegrable_indicator_continuous hMcont hB
+  have hsplit : (intervalIntegral (fun t => B.indicator (fG n) t) (0:ℝ) 1 MeasureTheory.volume
+        - intervalIntegral (fun t => B.indicator (fun t => (M t) ^ 2 * GE (-(n:ℝ) * t)) t)
+          (0:ℝ) 1 MeasureTheory.volume)
+      = intervalIntegral
+          (fun t => B.indicator
+            (fun t => (SG n t - M t) * ((SG n t + M t) * GE (-(n:ℝ) * t))) t)
+          (0:ℝ) 1 MeasureTheory.volume := by
+    rw [← intervalIntegral.integral_sub hI1 hI2]
+    apply intervalIntegral.integral_congr
+    intro t _
+    by_cases ht : t ∈ B
+    · simp only [ht, Set.indicator_of_mem, hfg]
+      ring
+    · simp [ht]
+  have hre : JG n B - modelJG n M B
+      = (intervalIntegral (fun t => B.indicator (fG n) t) (0:ℝ) 1 MeasureTheory.volume
+        - intervalIntegral (fun t => B.indicator (fun t => (M t) ^ 2 * GE (-(n:ℝ) * t)) t)
+          (0:ℝ) 1 MeasureTheory.volume).re := by
+    show (intervalIntegral (fun t => B.indicator (fG n) t) (0:ℝ) 1 MeasureTheory.volume).re
+      - (intervalIntegral (fun t => B.indicator (fun t => (M t) ^ 2 * GE (-(n:ℝ) * t)) t)
+        (0:ℝ) 1 MeasureTheory.volume).re
+      = _
+    rw [Complex.sub_re]
+  -- pointwise: the norm of the difference integrand is `a * ‖S + M‖`
+  have hcongr1 : ∫ x in Set.uIoc (0:ℝ) 1,
+        ‖B.indicator (fun t => (SG n t - M t) * ((SG n t + M t) * GE (-(n:ℝ) * t))) x‖
+      ∂MeasureTheory.volume
+      = ∫ x in Set.uIoc (0:ℝ) 1,
+        (B.indicator (fun t => ‖SG n t - M t‖ * ‖SG n t + M t‖) x) ∂MeasureTheory.volume := by
+    apply MeasureTheory.integral_congr_ae
+    exact MeasureTheory.ae_of_all _ fun x => by
+      by_cases hx : x ∈ B
+      · simp only [hx, Set.indicator_of_mem, norm_mul, hGe, mul_one]
+      · simp [hx]
+  have htri : ∀ t : ℝ, ‖SG n t + M t‖ ≤ ‖SG n t - M t‖ + 2 * ‖M t‖ := by
+    intro t
+    have h1 : SG n t + M t = (SG n t - M t) + (M t + M t) := by ring
+    rw [h1]
+    have h2 := norm_add_le (SG n t - M t) (M t + M t)
+    have h3 := norm_add_le (M t) (M t)
+    linarith
+  have hsplit3 : ∫ x in Set.uIoc (0:ℝ) 1,
+        (B.indicator (fun t => ‖SG n t - M t‖ * (‖SG n t - M t‖ + 2 * ‖M t‖)) x)
+      ∂MeasureTheory.volume = Ia + 2 * Iam := by
+    have hpt : (fun x => B.indicator
+          (fun t => ‖SG n t - M t‖ * (‖SG n t - M t‖ + 2 * ‖M t‖)) x)
+        = fun x => (B.indicator (fun t => ‖SG n t - M t‖ ^ 2) x
+          + 2 * B.indicator (fun t => ‖SG n t - M t‖ * ‖M t‖) x) := by
+      funext x
+      by_cases hx : x ∈ B <;> simp [hx] <;> ring
+    rw [hpt, MeasureTheory.integral_add hF2int (hFGint.const_mul (2:ℝ)),
+      MeasureTheory.integral_const_mul (2:ℝ), hIa, ← hIam]
+  calc |JG n B - modelJG n M B|
+      = |(intervalIntegral (fun t => B.indicator (fun t =>
+            (SG n t - M t) * ((SG n t + M t) * GE (-(n:ℝ) * t))) t)
+          (0:ℝ) 1 MeasureTheory.volume).re| := by rw [hre, hsplit]
+    _ ≤ ‖intervalIntegral (fun t => B.indicator (fun t =>
+            (SG n t - M t) * ((SG n t + M t) * GE (-(n:ℝ) * t))) t)
+          (0:ℝ) 1 MeasureTheory.volume‖ := Complex.abs_re_le_norm _
+    _ ≤ ∫ x in Set.uIoc (0:ℝ) 1,
+          ‖B.indicator (fun t => (SG n t - M t) * ((SG n t + M t) * GE (-(n:ℝ) * t))) x‖
+          ∂MeasureTheory.volume := intervalIntegral.norm_integral_le_integral_norm_uIoc
+    _ = ∫ x in Set.uIoc (0:ℝ) 1,
+          (B.indicator (fun t => ‖SG n t - M t‖ * ‖SG n t + M t‖) x)
+          ∂MeasureTheory.volume := hcongr1
+    _ ≤ ∫ x in Set.uIoc (0:ℝ) 1,
+          (B.indicator (fun t => ‖SG n t - M t‖ * (‖SG n t - M t‖ + 2 * ‖M t‖)) x)
+          ∂MeasureTheory.volume := by
+          refine MeasureTheory.setIntegral_mono_on hL1int hL2int
+            (measurableSet_uIoc : MeasurableSet (Set.uIoc (0:ℝ) 1)) ?_
+          intro x _
+          by_cases hx : x ∈ B
+          · simp only [hx, Set.indicator_of_mem]
+            exact mul_le_mul_of_nonneg_left (htri x) (norm_nonneg _)
+          · simp [hx]
+    _ = Ia + 2 * Iam := hsplit3
+    _ ≤ Ia + 2 * (Real.sqrt Ia * Real.sqrt Im) :=
+          add_le_add (le_refl Ia) (mul_le_mul_of_nonneg_left hIamle (by norm_num))
+    _ = Ia + 2 * Real.sqrt Im * Real.sqrt Ia := by ring
+
+end L2Defect
+
 theorem WideRemainderInnerFloor : let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0; let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t)); let Q := fun n : ℕ => (Nat.log 2 (n+2))^2; let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t); let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊; let H := fun n : ℕ => 256 * Q₁ n * Q n; let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}; let lowWideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}; let lowPart := fun n : ℕ => lowWideArcs n \ arcs n; let remainder := fun n : ℕ => (wideArcs n \ arcs n) \ lowPart n; let inner := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n : ℝ) * (n : ℝ)^(1/6 : ℝ) / ((q:ℝ)*(n:ℝ))}; let J := fun (n : ℕ) (A : Set ℝ) => (intervalIntegral (fun t => A.indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume).re; let floor := fun (A : ℕ → Set ℝ) => ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → -(e * (n:ℝ)) ≤ J n (A n); floor (fun n => remainder n ∩ inner n) := by
   sorry
