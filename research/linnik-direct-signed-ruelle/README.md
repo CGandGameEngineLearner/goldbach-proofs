@@ -2,6 +2,8 @@
 # Direct Signed-Polynomial Circle Method, Mod-3 Parity Twisting & 4-Branch Ruelle Transfer Operator Toolkit
 
 > **说明 / Note**: 本目录提供一个独立、可复现的研究工具包（含 3 份通过 Lean `v4.36.0` 静态守卫与零 `sorry` 核验的模块 + 1 份零浮点信任的纯标准库精确有理数/整数证书脚本），用于共享给社区进一步拆解与推进 `goldbach-proofs` 中的 Linnik–Goldbach 与二进制指数和相关开放课题。本提案**不改动** `research/gaps.json` 或 `lean/Conjectures/`。
+>
+> **V3+ 最新更新（`2026-12-01`）**：详见同目录 [**`ROADMAP_V3_SHORT_INTERVAL_AND_FRONTIERS.md`**](ROADMAP_V3_SHORT_INTERVAL_AND_FRONTIERS.md)（短区间 Fejér–Gallagher 尺度解耦桥、逐点 $L^2$ 优控、GRH 亚幂次 $K=6$ 翻盘路线、无条件坏零点湮灭与强哥德巴赫小弧 X 光边界）、[**`ROADMAP_GRH_UPDATE.md`**](ROADMAP_GRH_UPDATE.md)（实时 API 活题核验快照）以及 **`tools/`** 目录下的 3 份独立 Python 探索工具脚本。
 
 ---
 
