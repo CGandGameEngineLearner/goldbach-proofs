@@ -2183,6 +2183,796 @@ theorem hughes_wooley_cubic (P : Polynomial ℤ) (hP : P.natDegree = 3) {ε : �
         mul_le_mul_of_nonneg_left hmid (by positivity)
     _ ≤ 9 * K1 * (M : ℝ) ^ (1 + ε) * (A.card : ℝ) ^ 4 := hlast
 
+/-! ### Addendum (2026-11-30): the sixth moment `I₆ ≤ C M^ε |A|⁴` and the
+    eighth moment with the factor `|A + A - A - A|`. -/
+
+/-! ### The sixth moment on arbitrary support: `I₆ ≤ C M^ε |A|⁴`. -/
+
+/-- The count of ordered pairs of `A` with a prescribed nonzero difference of `P`-values. -/
+lemma card_pair_eval_diff_le (P : Polynomial ℤ) (hP : P.natDegree = 3) (A : Finset ℤ)
+    {T : ℤ} (hT : T ≠ 0) :
+    ((A.product A).filter (fun z : ℤ × ℤ => P.eval z.1 - P.eval z.2 = T)).card ≤
+      4 * (T.natAbs.divisors).card := by
+  classical
+  set S := (A.product A).filter (fun z : ℤ × ℤ => P.eval z.1 - P.eval z.2 = T)
+  set n := T.natAbs
+  have hn0 : n ≠ 0 := Int.natAbs_ne_zero.mpr hT
+  have ha3 : P.coeff 3 ≠ 0 := coeff_three_ne_zero P hP
+  -- the factorization `P(x) - P(y) = (x - y) * F(x,y)`
+  have hfac : ∀ x y : ℤ, P.eval x - P.eval y = (x - y) *
+      (P.coeff 3 * (x ^ 2 + x * y + y ^ 2) + P.coeff 2 * (x + y) + P.coeff 1) := by
+    intro x y
+    rw [eval_cubic P hP, eval_cubic P hP]
+    ring
+  -- Step 1: fiber over the difference `m = x - y`
+  have hmaps : ∀ z ∈ S, z.1 - z.2 ∈ Finset.Icc (-(n : ℤ)) (n : ℤ) := by
+    intro z hz
+    have hmem := Finset.mem_filter.mp hz
+    have hdvd : (z.1 - z.2) ∣ T := by
+      have h1 := hfac z.1 z.2
+      rw [hmem.2] at h1
+      exact ⟨P.coeff 3 * (z.1 ^ 2 + z.1 * z.2 + z.2 ^ 2) + P.coeff 2 * (z.1 + z.2) + P.coeff 1,
+        h1⟩
+    have hle : (z.1 - z.2).natAbs ≤ n := Nat.le_of_dvd (Int.natAbs_pos.mpr hT)
+      (Int.natAbs_dvd_natAbs.mpr hdvd)
+    have h2 : |(z.1 - z.2 : ℤ)| ≤ (n : ℤ) := by
+      have h3 : ((z.1 - z.2).natAbs : ℤ) ≤ (n : ℤ) := by exact_mod_cast hle
+      rwa [Int.natCast_natAbs] at h3
+    rw [Finset.mem_Icc]
+    have := abs_le.mp h2
+    omega
+  have h1 : S.card = ∑ m ∈ Finset.Icc (-(n : ℤ)) (n : ℤ),
+      (S.filter (fun z : ℤ × ℤ => z.1 - z.2 = m)).card := by
+    have hsum : (∑ z ∈ S, (1 : ℕ)) = ∑ m ∈ Finset.Icc (-(n : ℤ)) (n : ℤ),
+        ∑ z ∈ S.filter (fun z : ℤ × ℤ => z.1 - z.2 = m), (1 : ℕ) :=
+      (Finset.sum_fiberwise_of_maps_to hmaps (fun _ => (1 : ℕ))).symm
+    simp only [Finset.sum_const, nsmul_eq_mul, mul_one] at hsum
+    exact hsum
+  -- Step 2: each fiber has at most two elements
+  have h2 : ∀ m ∈ Finset.Icc (-(n : ℤ)) (n : ℤ),
+      (S.filter (fun z : ℤ × ℤ => z.1 - z.2 = m)).card ≤ 2 := by
+    intro m _
+    by_contra hgt
+    obtain ⟨z1, z2, z3, hz1, hz2, hz3, h12, h13, h23⟩ :=
+      Finset.two_lt_card_iff.mp (Nat.lt_of_not_le hgt)
+    have e1 := Finset.mem_filter.mp (Finset.mem_filter.mp hz1).1
+    have e2 := Finset.mem_filter.mp (Finset.mem_filter.mp hz2).1
+    have e3 := Finset.mem_filter.mp (Finset.mem_filter.mp hz3).1
+    have hm1 : z1.1 - z1.2 = m := (Finset.mem_filter.mp hz1).2
+    have hm2 : z2.1 - z2.2 = m := (Finset.mem_filter.mp hz2).2
+    have hm3 : z3.1 - z3.2 = m := (Finset.mem_filter.mp hz3).2
+    have hm0 : m ≠ 0 := by
+      intro h0
+      have hz : z1.1 = z1.2 := by linarith
+      have hzero : P.eval z1.1 - P.eval z1.2 = 0 := by rw [hz]; ring
+      exact absurd (by linarith [hzero, e1.2] : T = 0) hT
+    -- the quadratic `P(y+m) - P(y)`
+    have key : ∀ y : ℤ, P.eval (y + m) - P.eval y =
+        3 * P.coeff 3 * m * y ^ 2 + (3 * P.coeff 3 * m ^ 2 + 2 * P.coeff 2 * m) * y +
+          (P.coeff 3 * m ^ 3 + P.coeff 2 * m ^ 2 + P.coeff 1 * m) := by
+      intro y
+      rw [eval_cubic P hP, eval_cubic P hP]
+      ring
+    have hx1 : z1.1 = z1.2 + m := by linarith
+    have hx2 : z2.1 = z2.2 + m := by linarith
+    have hx3 : z3.1 = z3.2 + m := by linarith
+    have hv1 : P.eval (z1.2 + m) - P.eval z1.2 = T := by rw [← hx1]; exact e1.2
+    have hv2 : P.eval (z2.2 + m) - P.eval z2.2 = T := by rw [← hx2]; exact e2.2
+    have hv3 : P.eval (z3.2 + m) - P.eval z3.2 = T := by rw [← hx3]; exact e3.2
+    have hrel : ∀ y1 y2 : ℤ, P.eval (y1 + m) - P.eval y1 = T → P.eval (y2 + m) - P.eval y2 = T →
+        y1 ≠ y2 → 3 * P.coeff 3 * (y1 + y2 + m) + 2 * P.coeff 2 = 0 := by
+      intro y1 y2 hA1 hA2 hne
+      have hk1 := key y1
+      have hk2 := key y2
+      have hsub : 3 * P.coeff 3 * m * (y1 ^ 2 - y2 ^ 2) +
+          (3 * P.coeff 3 * m ^ 2 + 2 * P.coeff 2 * m) * (y1 - y2) = 0 := by linarith
+      have hfac2 : (y1 - y2) * (3 * P.coeff 3 * m * (y1 + y2) +
+          (3 * P.coeff 3 * m ^ 2 + 2 * P.coeff 2 * m)) = 0 := by linear_combination hsub
+      have h2' : 3 * P.coeff 3 * m * (y1 + y2) +
+          (3 * P.coeff 3 * m ^ 2 + 2 * P.coeff 2 * m) = 0 := by
+        rcases mul_eq_zero.mp hfac2 with h | h
+        · exact absurd (sub_eq_zero.mp h) hne
+        · exact h
+      have h3 : m * (3 * P.coeff 3 * (y1 + y2 + m) + 2 * P.coeff 2) = 0 := by linear_combination h2'
+      rcases mul_eq_zero.mp h3 with h | h
+      · exact absurd h hm0
+      · exact h
+    have hr12 := hrel z1.2 z2.2 hv1 hv2 (fun h => h12 (Prod.ext (by linarith) h))
+    have hr13 := hrel z1.2 z3.2 hv1 hv3 (fun h => h13 (Prod.ext (by linarith) h))
+    have hsum : 3 * P.coeff 3 * (z2.2 - z3.2) = 0 := by linarith
+    have hz23 : z2.2 = z3.2 := by
+      have h3a : 3 * P.coeff 3 ≠ 0 := mul_ne_zero (by norm_num) ha3
+      rcases mul_eq_zero.mp hsum with h | h
+      · exact absurd h h3a
+      · linarith
+    exact h23 (Prod.ext (by linarith) hz23)
+  -- Step 3: only the divisors of `T` contribute
+  have h3 : (∑ m ∈ Finset.Icc (-(n : ℤ)) (n : ℤ),
+      (S.filter (fun z : ℤ × ℤ => z.1 - z.2 = m)).card) ≤ 4 * n.divisors.card := by
+    set I := Finset.Icc (-(n : ℤ)) (n : ℤ)
+    have hsub : ∀ m ∈ I, m ∉ I.filter (fun m : ℤ => m ∣ T) →
+        (S.filter (fun z : ℤ × ℤ => z.1 - z.2 = m)).card = 0 := by
+      intro m hm hnot
+      rw [Finset.card_eq_zero]
+      ext z
+      constructor
+      · intro hz
+        have hmem := Finset.mem_filter.mp hz
+        have hmemS := Finset.mem_filter.mp hmem.1
+        have hdvd : (z.1 - z.2) ∣ T := by
+          have h1 := hfac z.1 z.2
+          rw [hmemS.2] at h1
+          exact ⟨P.coeff 3 * (z.1 ^ 2 + z.1 * z.2 + z.2 ^ 2) + P.coeff 2 * (z.1 + z.2) + P.coeff 1,
+            h1⟩
+        rw [hmem.2] at hdvd
+        exact False.elim (hnot (Finset.mem_filter.mpr ⟨hm, hdvd⟩))
+      · intro hz
+        simp at hz
+    have hs : (∑ m ∈ I, (S.filter (fun z : ℤ × ℤ => z.1 - z.2 = m)).card) =
+        ∑ m ∈ I.filter (fun m : ℤ => m ∣ T), (S.filter (fun z : ℤ × ℤ => z.1 - z.2 = m)).card :=
+      (Finset.sum_subset (Finset.filter_subset _ _) (fun m hm hnot => hsub m hm hnot)).symm
+    rw [hs]
+    calc (∑ m ∈ I.filter (fun m : ℤ => m ∣ T), (S.filter (fun z : ℤ × ℤ => z.1 - z.2 = m)).card)
+        ≤ ∑ m ∈ I.filter (fun m : ℤ => m ∣ T), 2 :=
+          Finset.sum_le_sum (fun m hm => h2 m (Finset.mem_filter.mp hm).1)
+      _ = ((I.filter (fun m : ℤ => m ∣ T)).card : ℕ) * 2 := by simp
+      _ ≤ ((Finset.Icc 0 1).product n.divisors).card * 2 := by
+          refine Nat.mul_le_mul_right 2 ?_
+          refine Finset.card_le_card_of_injOn (s := I.filter (fun m : ℤ => m ∣ T))
+            (t := (Finset.Icc 0 1).product n.divisors)
+            (fun m => (if 0 < m then (1 : ℕ) else 0, m.natAbs)) ?_ ?_
+          · intro m hm
+            have hm' := Finset.mem_filter.mp hm
+            refine Finset.mem_product.mpr ⟨?_, ?_⟩
+            · show (if 0 < m then (1 : ℕ) else 0) ∈ Finset.Icc 0 1
+              refine Finset.mem_Icc.mpr ⟨?_, ?_⟩ <;> (split_ifs <;> omega)
+            · have hd : m.natAbs ∣ n := Int.natAbs_dvd_natAbs.mpr hm'.2
+              exact Nat.mem_divisors.mpr ⟨hd, hn0⟩
+          · intro m1 hm1 m2 hm2 heq
+            have hsg : (if 0 < m1 then (1 : ℕ) else 0) = (if 0 < m2 then 1 else 0) :=
+              congrArg Prod.fst heq
+            have habs : m1.natAbs = m2.natAbs := congrArg Prod.snd heq
+            have hne1 : m1 ≠ 0 := by
+              intro h0
+              have hm1' := Finset.mem_filter.mp hm1
+              rw [h0] at hm1'
+              exact absurd (zero_dvd_iff.mp hm1'.2) hT
+            have hne2 : m2 ≠ 0 := by
+              intro h0
+              have hm2' := Finset.mem_filter.mp hm2
+              rw [h0] at hm2'
+              exact absurd (zero_dvd_iff.mp hm2'.2) hT
+            rcases lt_trichotomy m1 0 with h | h | h
+            · have ha0 : ¬ (0 < m1) := by omega
+              have hb' : ¬ (0 < m2) := by
+                intro hbb
+                have hsg' : (0 : ℕ) = 1 := by simpa [ha0, hbb] using hsg
+                exact absurd hsg' (by decide)
+              have hb2 : m2 < 0 := by omega
+              have h1 : m1 = -(m1.natAbs : ℤ) := by omega
+              have h2 : m2 = -(m2.natAbs : ℤ) := by omega
+              omega
+            · exact absurd h hne1
+            · have hb' : 0 < m2 := by
+                by_contra hbb
+                have hsg' : (1 : ℕ) = 0 := by simpa [h, hbb] using hsg
+                exact absurd hsg' (by decide)
+              have h1 : m1 = (m1.natAbs : ℤ) := by omega
+              have h2 : m2 = (m2.natAbs : ℤ) := by omega
+              omega
+      _ = 2 * n.divisors.card * 2 := by
+          have hc : ((Finset.Icc 0 1).product n.divisors).card =
+              (Finset.Icc 0 1).card * n.divisors.card := Finset.card_product _ _
+          rw [hc, Nat.card_Icc]
+      _ = 4 * n.divisors.card := by ring
+  linarith
+
+set_option maxHeartbeats 1600000 in
+theorem sparse_cubic_sixth_moment (P : Polynomial ℤ) (hP : P.natDegree = 3) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
+      ∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 6 ≤ C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 := by
+  obtain ⟨C₀, hC₀pos, hC₀⟩ := divisors_card_le_rpow (ε := ε / 6) (by linarith)
+  set KZc : ℝ := (KZ P : ℝ)
+  set K6 : ℝ := 9 + 10 * C₀ * (4 * KZc) ^ (ε / 6)
+  refine ⟨K6, by positivity, ?_⟩
+  intro M hM A hA
+  have hM1 : 1 ≤ M := by omega
+  have hM1r : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM1
+  set V : ℕ := 4 * KZ P * M ^ 3
+  set W : Finset ℤ := Finset.Icc (-(V : ℤ)) (V : ℤ)
+  set S : ℝ → ℂ := fun α => ∑ x ∈ A, ePZ P x α
+  classical
+  -- Step 1: the sixth moment as a sum over pairs
+  have hI : ((∫ α in (0 : ℝ)..1, ‖S α‖ ^ 6 : ℝ) : ℂ) =
+      ∑ w ∈ A.product A, ((rfun P A (-(P.eval w.1 - P.eval w.2)) : ℕ) : ℂ) := by
+    rw [← intervalIntegral.integral_ofReal]
+    have h6 : ∀ α : ℝ, ((‖S α‖ ^ 6 : ℝ) : ℂ) =
+        ∑ w ∈ A.product A, eZ (P.eval w.1 - P.eval w.2) α * ((‖S α‖ ^ 4 : ℝ) : ℂ) := by
+      intro α
+      have hp : ((‖S α‖ ^ 6 : ℝ) : ℂ) = ((‖S α‖ ^ 4 : ℝ) : ℂ) * ((‖S α‖ ^ 2 : ℝ) : ℂ) := by
+        push_cast; ring
+      rw [hp, norm_sq_sum]
+      have hsum : (∑ z ∈ A.product A, ePZ P z.1 α * (starRingEnd ℂ) (ePZ P z.2 α)) =
+          ∑ z ∈ A.product A, eZ (P.eval z.1 - P.eval z.2) α :=
+        Finset.sum_congr rfl (fun z _ => ePZ_mul_conj P z.1 z.2 α)
+      rw [hsum, Finset.mul_sum]
+      refine Finset.sum_congr rfl (fun w _ => by ring)
+    rw [intervalIntegral.integral_congr (fun α _ => h6 α)]
+    rw [intervalIntegral_finset_sum (A.product A)
+      (fun w α => eZ (P.eval w.1 - P.eval w.2) α * ((‖S α‖ ^ 4 : ℝ) : ℂ)) (by norm_num)]
+    · refine Finset.sum_congr rfl (fun w _ => ?_)
+      exact integral_eZ_mul_norm_pow_four P A (P.eval w.1 - P.eval w.2)
+    · intro w _
+      refine Continuous.intervalIntegrable (μ := volume) ?_ 0 1
+      exact (continuous_eZ _).mul
+        (Complex.continuous_ofReal.comp ((continuous_sum_ePZ P A).norm.pow 4))
+  have hIr : (∫ α in (0 : ℝ)..1, ‖S α‖ ^ 6) =
+      ∑ w ∈ A.product A, (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ) := by
+    have h1 : ((∫ α in (0 : ℝ)..1, ‖S α‖ ^ 6 : ℝ) : ℂ) =
+        ((∑ w ∈ A.product A, (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ) : ℝ) : ℂ) := by
+      rw [hI]; push_cast; rfl
+    exact Complex.ofReal_inj.mp h1
+  -- Step 2: split according to the value of the difference
+  have hsplit : (∑ w ∈ A.product A, (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ)) =
+      (∑ w ∈ (A.product A).filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = 0),
+        (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ)) +
+      (∑ w ∈ (A.product A).filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 ≠ 0),
+        (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ)) :=
+    (Finset.sum_filter_add_sum_filter_not (A.product A)
+      (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = 0)
+      (fun w => (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ))).symm
+  have hzero : (∑ w ∈ (A.product A).filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = 0),
+        (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ)) ≤ (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ) := by
+    have h1 : ∀ w ∈ (A.product A).filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = 0),
+        (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ) = (rfun P A 0 : ℝ) := by
+      intro w hw
+      have := (Finset.mem_filter.mp hw).2
+      rw [this, neg_zero]
+    rw [Finset.sum_congr rfl h1]
+    simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
+    have h2 : (((A.product A).filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = 0)).card : ℝ) ≤
+        (A.card : ℝ) ^ 2 := by
+      calc (((A.product A).filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = 0)).card : ℝ)
+          ≤ ((A.product A).card : ℝ) := by
+            exact_mod_cast Finset.card_le_card (Finset.filter_subset _ _)
+        _ = (A.card : ℝ) * (A.card : ℝ) := by exact_mod_cast (Finset.card_product A A)
+        _ = (A.card : ℝ) ^ 2 := by ring
+    exact mul_le_mul_of_nonneg_right h2 (Nat.cast_nonneg _)
+  have hnz : (∑ w ∈ (A.product A).filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 ≠ 0),
+        (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ)) ≤
+      4 * C₀ * (V : ℝ) ^ (ε / 6) * (A.card : ℝ) ^ 4 := by
+    set S1 := (A.product A).filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 ≠ 0)
+    have hmaps : ∀ w ∈ S1, P.eval w.1 - P.eval w.2 ∈ W := by
+      intro w hw
+      have hw' := Finset.mem_filter.mp hw
+      have hq := Finset.mem_product.mp hw'.1
+      have ha1 := Finset.mem_Icc.mp (hA hq.1)
+      have ha2 := Finset.mem_Icc.mp (hA hq.2)
+      have h1 := eval_sub_natAbs_le P hP hM1 ha1.1 ha1.2 ha2.1 ha2.2
+      have hle : (P.eval w.1 - P.eval w.2).natAbs ≤ V := by
+        calc (P.eval w.1 - P.eval w.2).natAbs ≤ 2 * KZ P * M ^ 3 := h1
+          _ ≤ 4 * KZ P * M ^ 3 := Nat.mul_le_mul_right (M ^ 3) (by omega)
+          _ = V := rfl
+      have h2 : |(P.eval w.1 - P.eval w.2 : ℤ)| ≤ (V : ℤ) := by
+        have h3 : ((P.eval w.1 - P.eval w.2).natAbs : ℤ) ≤ (V : ℤ) := by exact_mod_cast hle
+        rwa [Int.natCast_natAbs] at h3
+      rw [Finset.mem_Icc]
+      have := abs_le.mp h2
+      omega
+    have hfib : (∑ w ∈ S1, (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ)) =
+        ∑ t ∈ W, ∑ w ∈ S1.filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = t),
+          (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ) :=
+      (Finset.sum_fiberwise_of_maps_to hmaps
+        (fun w : ℤ × ℤ => (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ))).symm
+    rw [hfib]
+    have hterm : ∀ t ∈ W, (∑ w ∈ S1.filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = t),
+        (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ)) ≤
+        4 * C₀ * (V : ℝ) ^ (ε / 6) * (rfun P A (-t) : ℝ) := by
+      intro t ht
+      by_cases ht0 : t = 0
+      · have hemp : S1.filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = t) = ∅ := by
+          ext w
+          constructor
+          · intro hw
+            have hw' := Finset.mem_filter.mp hw
+            have hwS := Finset.mem_filter.mp hw'.1
+            rw [ht0] at hw'
+            exact False.elim (absurd hw'.2 hwS.2)
+          · intro hw
+            simp at hw
+        rw [hemp, Finset.sum_empty]
+        positivity
+      have hsum : (∑ w ∈ S1.filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = t),
+          (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ)) =
+          ((S1.filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = t)).card : ℝ) *
+            (rfun P A (-t) : ℝ) := by
+        have h1 : ∀ w ∈ S1.filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = t),
+            (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ) = (rfun P A (-t) : ℝ) := by
+          intro w hw
+          rw [(Finset.mem_filter.mp hw).2]
+        rw [Finset.sum_congr rfl h1]
+        simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
+      rw [hsum]
+      have hc : (S1.filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = t)).card ≤
+          4 * (t.natAbs.divisors).card := by
+        calc (S1.filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = t)).card
+            ≤ ((A.product A).filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = t)).card := by
+              refine Finset.card_le_card ?_
+              intro w hw
+              have hw' := Finset.mem_filter.mp hw
+              exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hw'.1).1, hw'.2⟩
+          _ ≤ 4 * (t.natAbs.divisors).card := card_pair_eval_diff_le P hP A ht0
+      have htau : ((t.natAbs.divisors.card : ℕ) : ℝ) ≤ C₀ * (V : ℝ) ^ (ε / 6) := by
+        have hn : 0 < t.natAbs := Int.natAbs_pos.mpr ht0
+        have h1 := hC₀ t.natAbs hn
+        have hnle : (t.natAbs : ℝ) ≤ (V : ℝ) := by
+          have hmem := Finset.mem_Icc.mp ht
+          have h2 : |(t : ℤ)| ≤ (V : ℤ) := abs_le.mpr ⟨by linarith [hmem.1], hmem.2⟩
+          have h3 : ((t.natAbs : ℕ) : ℤ) ≤ (V : ℤ) := by rwa [Int.natCast_natAbs]
+          exact_mod_cast h3
+        have h3 : (t.natAbs : ℝ) ^ (ε / 6) ≤ (V : ℝ) ^ (ε / 6) :=
+          Real.rpow_le_rpow (by positivity) hnle (by positivity)
+        have h4 : C₀ * (t.natAbs : ℝ) ^ (ε / 6) ≤ C₀ * (V : ℝ) ^ (ε / 6) :=
+          mul_le_mul_of_nonneg_left h3 hC₀pos.le
+        linarith
+      have hcardR : ((S1.filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = t)).card : ℝ) ≤
+          4 * C₀ * (V : ℝ) ^ (ε / 6) := by
+        have h4 : ((S1.filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = t)).card : ℝ) ≤
+            4 * ((t.natAbs.divisors.card : ℕ) : ℝ) := by exact_mod_cast hc
+        linarith
+      exact mul_le_mul_of_nonneg_right hcardR (Nat.cast_nonneg _)
+    calc (∑ t ∈ W, ∑ w ∈ S1.filter (fun w : ℤ × ℤ => P.eval w.1 - P.eval w.2 = t),
+          (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ))
+        ≤ ∑ t ∈ W, 4 * C₀ * (V : ℝ) ^ (ε / 6) * (rfun P A (-t) : ℝ) :=
+          Finset.sum_le_sum (fun t ht => hterm t ht)
+      _ = 4 * C₀ * (V : ℝ) ^ (ε / 6) * ∑ t ∈ W, (rfun P A (-t) : ℝ) := by
+          rw [← Finset.mul_sum]
+      _ ≤ 4 * C₀ * (V : ℝ) ^ (ε / 6) * (A.card : ℝ) ^ 4 := by
+          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+          have hneg : (∑ t ∈ W, (rfun P A (-t) : ℝ)) = ∑ t ∈ W, (rfun P A t : ℝ) := by
+            refine Finset.sum_bij (fun t _ => -t) ?_ ?_ ?_ ?_
+            · intro t ht; rw [Finset.mem_Icc] at ht ⊢; omega
+            · intro t₁ _ t₂ _ h; omega
+            · intro t ht; refine ⟨-t, ?_, by ring⟩
+              rw [Finset.mem_Icc] at ht ⊢; omega
+            · intro t _; simp
+          rw [hneg]
+          have hsumr : (∑ t ∈ W, (rfun P A t : ℝ)) = ((A.product A).card : ℝ) ^ 2 :=
+            sum_rfun_eq P A (V : ℤ) (fun z hz => by
+              have := pdiff_natAbs_le P hP hM1 A hA z hz
+              exact_mod_cast this)
+          have hZ4 : ((A.product A).card : ℝ) ^ 2 = (A.card : ℝ) ^ 4 := by
+            have hc : ((A.product A).card : ℝ) = (A.card : ℝ) * (A.card : ℝ) := by
+              exact_mod_cast (Finset.card_product A A)
+            rw [hc]; ring
+          rw [hsumr, hZ4]
+  -- Step 3: assemble
+  have hbound : (∑ w ∈ A.product A, (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ)) ≤
+      (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ) + 4 * C₀ * (V : ℝ) ^ (ε / 6) * (A.card : ℝ) ^ 4 := by
+    rw [hsplit]; linarith [hzero, hnz]
+  have hrfun0 : (rfun P A 0 : ℝ) ≤
+      (9 + 6 * C₀ * (V : ℝ) ^ (ε / 6)) * (A.card : ℝ) ^ 2 :=
+    rfun_zero_bound P hP hε hC₀ hM1 A hA
+  have hVcast : (V : ℝ) = (4 * KZc) * (M : ℝ) ^ 3 := by
+    dsimp [V, KZc]
+    push_cast
+    ring
+  have hV6 : (V : ℝ) ^ (ε / 6) = (4 * KZc) ^ (ε / 6) * (M : ℝ) ^ (ε / 2) := by
+    rw [hVcast, Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast]
+    rw [rpow_rpow_mul (M : ℝ) (by positivity)]
+    congr 1
+    ring
+  have hMhalf : (M : ℝ) ^ (ε / 2) ≤ (M : ℝ) ^ ε :=
+    Real.rpow_le_rpow_of_exponent_le hM1r (by linarith)
+  have hMε : 1 ≤ (M : ℝ) ^ ε := Real.one_le_rpow hM1r hε.le
+  have hfin : (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ) +
+      4 * C₀ * (V : ℝ) ^ (ε / 6) * (A.card : ℝ) ^ 4 ≤
+      K6 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 := by
+    have ha2 : (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ) ≤
+        (9 + 6 * C₀ * (V : ℝ) ^ (ε / 6)) * (A.card : ℝ) ^ 4 := by
+      calc (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ)
+          ≤ (A.card : ℝ) ^ 2 * ((9 + 6 * C₀ * (V : ℝ) ^ (ε / 6)) * (A.card : ℝ) ^ 2) :=
+            mul_le_mul_of_nonneg_left hrfun0 (by positivity)
+        _ = (9 + 6 * C₀ * (V : ℝ) ^ (ε / 6)) * (A.card : ℝ) ^ 4 := by ring
+    have ha4 : (V : ℝ) ^ (ε / 6) ≤ (4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε := by
+      rw [hV6]
+      exact mul_le_mul_of_nonneg_left hMhalf (by positivity)
+    have ha5 : 10 * C₀ * (V : ℝ) ^ (ε / 6) ≤
+        10 * C₀ * ((4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε) :=
+      mul_le_mul_of_nonneg_left ha4 (by positivity)
+    have ha6 : (9 + 10 * C₀ * (V : ℝ) ^ (ε / 6)) * (A.card : ℝ) ^ 4 ≤
+        (9 + 10 * C₀ * ((4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε)) * (A.card : ℝ) ^ 4 :=
+      mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    have ha7 : (9 + 10 * C₀ * ((4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε)) * (A.card : ℝ) ^ 4 ≤
+        K6 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 := by
+      have hb1 : 9 * (A.card : ℝ) ^ 4 ≤ 9 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 := by
+        have : 0 ≤ (A.card : ℝ) ^ 4 := by positivity
+        nlinarith
+      have hb2 : 10 * C₀ * ((4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε) * (A.card : ℝ) ^ 4 =
+          10 * C₀ * (4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 := by ring
+      have hb3 : K6 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 =
+          9 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 +
+            10 * C₀ * (4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 := by
+        dsimp [K6]; ring
+      linarith
+    linarith
+  calc ∫ α in (0 : ℝ)..1, ‖S α‖ ^ 6
+      = ∑ w ∈ A.product A, (rfun P A (-(P.eval w.1 - P.eval w.2)) : ℝ) := hIr
+    _ ≤ (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ) +
+        4 * C₀ * (V : ℝ) ^ (ε / 6) * (A.card : ℝ) ^ 4 := hbound
+    _ ≤ K6 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 := hfin
+
+/-- The slicing identity with the sum restricted to the values of `ldiff`. -/
+lemma sum_integral_Fc_image (P : Polynomial ℤ) (A : Finset ℤ) {M : ℕ}
+    (hA : A ⊆ Finset.Icc 1 (M : ℤ)) (α : ℝ) :
+    ((‖∑ x ∈ A, ePZ P x α‖ ^ 4 : ℝ) : ℂ) =
+      ∑ h ∈ ((A.product A).product (A.product A)).image ldiff,
+        ∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ) := by
+  rw [sum_integral_Fc P A hA α]
+  refine (Finset.sum_subset ?_ ?_).symm
+  · intro h hh
+    rw [Finset.mem_image] at hh
+    obtain ⟨z, hz, rfl⟩ := hh
+    exact ldiff_mem_Icc A hA z hz
+  · intro h hh hnot
+    rw [integral_Fc_pow_four P A α h]
+    refine Finset.sum_eq_zero (fun z hz => ?_)
+    have hne : ldiff z ≠ h := by
+      intro heq
+      exact hnot (Finset.mem_image.mpr ⟨z, hz, heq⟩)
+    simp [hne]
+
+-- The eighth moment with the factor `|A + A - A - A|` in place of `8 M + 1`.
+set_option maxHeartbeats 3200000 in
+theorem hughes_wooley_cubic_diffset (P : Polynomial ℤ) (hP : P.natDegree = 3) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
+      ∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 8 ≤
+        C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 *
+          ((((A.product A).product (A.product A)).image ldiff).card : ℝ) := by
+
+  obtain ⟨C₀, hC₀pos, hC₀⟩ := divisors_card_le_rpow (ε := ε / 6) (by linarith)
+  set KZc : ℝ := (KZ P : ℝ)
+  set K1 : ℝ := 3 * (9 + 6 * C₀ * (4 * KZc) ^ (ε / 6)) + 8 * C₀ ^ 2 * (4 * KZc) ^ (ε / 3)
+  have hK1 : 0 ≤ K1 := by positivity
+  refine ⟨K1, by positivity, ?_⟩
+  intro M hM A hA
+  have hM1 : 1 ≤ M := by omega
+  have hM1r : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM1
+  set V : ℕ := 4 * KZ P * M ^ 3
+  have hVnn : (0 : ℝ) ≤ (V : ℝ) := by positivity
+  set S : ℝ → ℂ := fun α => ∑ x ∈ A, ePZ P x α
+  set H : Finset ℤ := ((A.product A).product (A.product A)).image ldiff
+  set W : Finset ℤ := Finset.Icc (-(V : ℤ)) (V : ℤ)
+  -- Step 1: the slicing identity
+  have hI : ((∫ α in (0 : ℝ)..1, ‖S α‖ ^ 8 : ℝ) : ℂ) =
+      ∑ h ∈ H, ∫ α in (0 : ℝ)..1, ((‖S α‖ ^ 4 : ℝ) : ℂ) *
+        (∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)) := by
+    rw [← intervalIntegral.integral_ofReal]
+    have h8 : ∀ α : ℝ, ((‖S α‖ ^ 8 : ℝ) : ℂ) = ((‖S α‖ ^ 4 : ℝ) : ℂ) *
+        ∑ h ∈ H, ∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ) := by
+      intro α
+      have h1 : ((‖S α‖ ^ 8 : ℝ) : ℂ) = ((‖S α‖ ^ 4 : ℝ) : ℂ) * ((‖S α‖ ^ 4 : ℝ) : ℂ) := by
+        push_cast; ring
+      rw [h1, sum_integral_Fc_image P A hA α]
+    rw [intervalIntegral.integral_congr (fun α _ => h8 α)]
+    have hmul : ∀ α : ℝ, ((‖S α‖ ^ 4 : ℝ) : ℂ) *
+        (∑ h ∈ H, ∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)) =
+        ∑ h ∈ H, ((‖S α‖ ^ 4 : ℝ) : ℂ) *
+          (∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)) := by
+      intro α
+      exact Finset.mul_sum _ _ _
+    rw [intervalIntegral.integral_congr (fun α _ => hmul α)]
+    refine intervalIntegral_finset_sum H
+      (fun h α => ((‖S α‖ ^ 4 : ℝ) : ℂ) *
+        (∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)))
+      (by norm_num) ?_
+    intro h _
+    have hc1 : Continuous (fun α : ℝ => ((‖S α‖ ^ 4 : ℝ) : ℂ) *
+        (∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ))) := by
+      have hh : (fun α : ℝ => ∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)) =
+          fun α : ℝ => ∑ z ∈ (A.product A).product (A.product A),
+            (if ldiff z = h then
+              eZ ((P.eval z.1.1 - P.eval z.1.2) + (P.eval z.2.1 - P.eval z.2.2)) α else 0) := by
+        ext α
+        exact integral_Fc_pow_four P A α h
+      refine (Complex.continuous_ofReal.comp ((continuous_sum_ePZ P A).norm.pow 4)).mul ?_
+      rw [hh]
+      refine continuous_fsum ((A.product A).product (A.product A))
+        (fun z α => if ldiff z = h then
+          eZ ((P.eval z.1.1 - P.eval z.1.2) + (P.eval z.2.1 - P.eval z.2.2)) α else 0) (fun z _ => ?_)
+      by_cases hz : ldiff z = h
+      · simp only [hz, ↓reduceIte]
+        exact continuous_eZ _
+      · simp only [hz, ↓reduceIte]
+        exact continuous_const
+    exact Continuous.intervalIntegrable (μ := volume) hc1 0 1
+  -- Step 3: the `h = 0` slice is the linear-slice sum
+  have hc2eq : ∀ l : ℤ, ((((A.product A).product (A.product A)).filter
+      (fun z : (ℤ × ℤ) × (ℤ × ℤ) => ldiff z = 0)).filter
+      (fun z : (ℤ × ℤ) × (ℤ × ℤ) =>
+        (P.eval z.1.1 - P.eval z.1.2) + (P.eval z.2.1 - P.eval z.2.2) = l)).card = c2 P A l := by
+    intro l
+    unfold c2
+    congr 1
+    rw [Finset.filter_filter]
+    refine Finset.filter_congr (fun z _ => ?_)
+    constructor
+    · rintro ⟨h1, h2⟩; exact ⟨h2, h1⟩
+    · rintro ⟨h1, h2⟩; exact ⟨h2, h1⟩
+  have hmemW : ∀ z ∈ (A.product A).product (A.product A),
+      (P.eval z.1.1 - P.eval z.1.2) + (P.eval z.2.1 - P.eval z.2.2) ∈ W := by
+    intro z hz
+    have h5 := pdiff_natAbs_le P hP hM1 A hA z hz
+    have h6 : |(P.eval z.1.1 - P.eval z.1.2) + (P.eval z.2.1 - P.eval z.2.2)| ≤ (V : ℤ) := by
+      have h7 : (((P.eval z.1.1 - P.eval z.1.2) +
+          (P.eval z.2.1 - P.eval z.2.2)).natAbs : ℤ) ≤ (V : ℤ) := by exact_mod_cast h5
+      rwa [Int.natCast_natAbs] at h7
+    have := abs_le.mp h6
+    rw [Finset.mem_Icc]
+    omega
+  have hexp : ∀ α : ℝ, ((∫ β in (0 : ℝ)..1, ‖Fc P A α β‖ ^ 4 : ℝ) : ℂ) =
+      ∑ l ∈ W, (c2 P A l : ℂ) * eZ l α := by
+    intro α
+    rw [← intervalIntegral.integral_ofReal]
+    have h1 := integral_Fc_pow_four P A α 0
+    have h2 : (∫ β in (0 : ℝ)..1, ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)) =
+        ∫ β in (0 : ℝ)..1, eZ (-(0 : ℤ)) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ) := by
+      refine intervalIntegral.integral_congr (fun β _ => ?_)
+      rw [show (-(0 : ℤ)) = 0 by ring, eZ_zero]
+      ring
+    rw [h2, h1]
+    have h3 : (∑ z ∈ (A.product A).product (A.product A),
+        if ldiff z = 0 then
+          eZ ((P.eval z.1.1 - P.eval z.1.2) + (P.eval z.2.1 - P.eval z.2.2)) α else 0) =
+        ∑ z ∈ ((A.product A).product (A.product A)).filter
+            (fun z : (ℤ × ℤ) × (ℤ × ℤ) => ldiff z = 0),
+          eZ ((P.eval z.1.1 - P.eval z.1.2) + (P.eval z.2.1 - P.eval z.2.2)) α := by
+      rw [Finset.sum_filter]
+    rw [h3]
+    have h4 := sum_comp_eq_sum_fiber
+      (((A.product A).product (A.product A)).filter
+        (fun z : (ℤ × ℤ) × (ℤ × ℤ) => ldiff z = 0)) W
+      (fun z : (ℤ × ℤ) × (ℤ × ℤ) =>
+        (P.eval z.1.1 - P.eval z.1.2) + (P.eval z.2.1 - P.eval z.2.2))
+      (fun l => eZ l α) (fun z hz => hmemW z (Finset.mem_filter.mp hz).1)
+    rw [h4]
+    refine Finset.sum_congr rfl (fun l _ => ?_)
+    rw [hc2eq l]
+  -- Step 2: each slice is bounded by the `h = 0` slice
+  have hcont_inner : Continuous (fun α : ℝ => ∫ β in (0 : ℝ)..1, ‖Fc P A α β‖ ^ 4) := by
+    have h1 : Continuous (fun α : ℝ => ((∫ β in (0 : ℝ)..1, ‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)) := by
+      have h2 : (fun α : ℝ => ((∫ β in (0 : ℝ)..1, ‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)) =
+          fun α : ℝ => ∑ l ∈ W, (c2 P A l : ℂ) * eZ l α := by
+        ext α
+        exact hexp α
+      rw [h2]
+      exact continuous_fsum W (fun l α => (c2 P A l : ℂ) * eZ l α)
+        (fun l _ => continuous_const.mul (continuous_eZ l))
+    have h3 : (fun α : ℝ => (((∫ β in (0 : ℝ)..1, ‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)).re) =
+        fun α : ℝ => ∫ β in (0 : ℝ)..1, ‖Fc P A α β‖ ^ 4 := by
+      ext α
+      simp
+    rw [← h3]
+    exact Complex.continuous_re.comp h1
+  have hinner : ∀ (h : ℤ) (α : ℝ),
+      ‖∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)‖ ≤
+        ∫ β in (0 : ℝ)..1, ‖Fc P A α β‖ ^ 4 := by
+    intro h α
+    refine intervalIntegral.norm_integral_le_of_norm_le (by norm_num)
+      (Eventually.of_forall (fun β _ => ?_)) ?_
+    · have hb : ‖eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)‖ = ‖Fc P A α β‖ ^ 4 := by
+        rw [norm_mul, norm_eZ, one_mul]
+        have h5 : ‖((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)‖ = ‖‖Fc P A α β‖ ^ 4‖ := by
+          rw [Complex.norm_real, Real.norm_eq_abs]
+        rw [h5, Real.norm_of_nonneg (by positivity)]
+      exact le_of_eq hb
+    · exact Continuous.intervalIntegrable (μ := volume) ((continuous_Fc P A α).norm.pow 4) 0 1
+  have hterm : ∀ h ∈ H,
+      ‖∫ α in (0 : ℝ)..1, ((‖S α‖ ^ 4 : ℝ) : ℂ) *
+        (∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ))‖ ≤
+      ∫ α in (0 : ℝ)..1, ‖S α‖ ^ 4 * (∫ β in (0 : ℝ)..1, ‖Fc P A α β‖ ^ 4) := by
+    intro h _
+    refine intervalIntegral.norm_integral_le_of_norm_le (by norm_num)
+      (Eventually.of_forall (fun α _ => ?_)) ?_
+    · have h5 : ‖((‖S α‖ ^ 4 : ℝ) : ℂ)‖ = ‖S α‖ ^ 4 := by
+        rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+      rw [norm_mul, h5]
+      exact mul_le_mul_of_nonneg_left (hinner h α) (by positivity)
+    · exact Continuous.intervalIntegrable (μ := volume)
+        (((continuous_sum_ePZ P A).norm.pow 4).mul hcont_inner) 0 1
+  set J : ℝ := ∫ α in (0 : ℝ)..1, ‖S α‖ ^ 4 * (∫ β in (0 : ℝ)..1, ‖Fc P A α β‖ ^ 4)
+  have hsum : ‖∑ h ∈ H, ∫ α in (0 : ℝ)..1, ((‖S α‖ ^ 4 : ℝ) : ℂ) *
+      (∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ))‖ ≤ (H.card : ℝ) * J := by
+    calc ‖∑ h ∈ H, ∫ α in (0 : ℝ)..1, ((‖S α‖ ^ 4 : ℝ) : ℂ) *
+          (∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ))‖
+        ≤ ∑ h ∈ H, ‖∫ α in (0 : ℝ)..1, ((‖S α‖ ^ 4 : ℝ) : ℂ) *
+            (∫ β in (0 : ℝ)..1, eZ (-h) β * ((‖Fc P A α β‖ ^ 4 : ℝ) : ℂ))‖ :=
+          norm_sum_le H _
+      _ ≤ ∑ _h ∈ H, J := Finset.sum_le_sum (fun h hh => hterm h hh)
+      _ = (H.card : ℝ) * J := by rw [Finset.sum_const, nsmul_eq_mul]
+  have hmain : ∫ α in (0 : ℝ)..1, ‖S α‖ ^ 8 ≤ (H.card : ℝ) * J := by
+    have h1 : ‖((∫ α in (0 : ℝ)..1, ‖S α‖ ^ 8 : ℝ) : ℂ)‖ ≤ (H.card : ℝ) * J := by
+      rw [hI]; exact hsum
+    have h2 : ‖((∫ α in (0 : ℝ)..1, ‖S α‖ ^ 8 : ℝ) : ℂ)‖ = ∫ α in (0 : ℝ)..1, ‖S α‖ ^ 8 := by
+      have h3 : ‖((∫ α in (0 : ℝ)..1, ‖S α‖ ^ 8 : ℝ) : ℂ)‖ =
+          ‖(∫ α in (0 : ℝ)..1, ‖S α‖ ^ 8 : ℝ)‖ := by
+        rw [Complex.norm_real, Real.norm_eq_abs]
+      rw [h3, Real.norm_of_nonneg]
+      exact intervalIntegral.integral_nonneg (by norm_num) (fun α _ => by positivity)
+    linarith
+  have hJc : ((J : ℝ) : ℂ) = ∑ l ∈ W, (c2 P A l : ℂ) * (rfun P A (-l) : ℂ) := by
+    have h1 : ((∫ α in (0 : ℝ)..1, ‖S α‖ ^ 4 *
+        (∫ β in (0 : ℝ)..1, ‖Fc P A α β‖ ^ 4) : ℝ) : ℂ) =
+        ∫ α in (0 : ℝ)..1, ((‖S α‖ ^ 4 : ℝ) : ℂ) *
+          ((∫ β in (0 : ℝ)..1, ‖Fc P A α β‖ ^ 4 : ℝ) : ℂ) := by
+      rw [← intervalIntegral.integral_ofReal]
+      refine intervalIntegral.integral_congr (fun α _ => ?_)
+      push_cast
+      ring
+    dsimp [J]
+    rw [h1]
+    have h2 : (fun α : ℝ => ((‖S α‖ ^ 4 : ℝ) : ℂ) *
+        ((∫ β in (0 : ℝ)..1, ‖Fc P A α β‖ ^ 4 : ℝ) : ℂ)) =
+        fun α : ℝ => ∑ l ∈ W, ((‖S α‖ ^ 4 : ℝ) : ℂ) * ((c2 P A l : ℂ) * eZ l α) := by
+      ext α
+      rw [hexp α, Finset.mul_sum]
+    rw [h2]
+    rw [intervalIntegral_finset_sum W
+      (fun l α => ((‖S α‖ ^ 4 : ℝ) : ℂ) * ((c2 P A l : ℂ) * eZ l α)) (by norm_num)]
+    · refine Finset.sum_congr rfl (fun l _ => ?_)
+      have h3 : (∫ α in (0 : ℝ)..1, ((‖S α‖ ^ 4 : ℝ) : ℂ) * ((c2 P A l : ℂ) * eZ l α)) =
+          (c2 P A l : ℂ) * ∫ α in (0 : ℝ)..1, eZ l α * ((‖S α‖ ^ 4 : ℝ) : ℂ) := by
+        have h4 : (fun α : ℝ => ((‖S α‖ ^ 4 : ℝ) : ℂ) * ((c2 P A l : ℂ) * eZ l α)) =
+            fun α : ℝ => (c2 P A l : ℂ) * (eZ l α * ((‖S α‖ ^ 4 : ℝ) : ℂ)) := by
+          ext α; ring
+        rw [h4, intervalIntegral.integral_const_mul]
+      rw [h3, integral_eZ_mul_norm_pow_four P A l]
+    · intro l _
+      refine Continuous.intervalIntegrable (μ := volume) ?_ 0 1
+      exact (Complex.continuous_ofReal.comp ((continuous_sum_ePZ P A).norm.pow 4)).mul
+        (continuous_const.mul (continuous_eZ l))
+  have hJ : J = ∑ l ∈ W, (c2 P A l : ℝ) * (rfun P A (-l) : ℝ) := by
+    have h1 : ((J : ℝ) : ℂ) = ((∑ l ∈ W, (c2 P A l : ℝ) * (rfun P A (-l) : ℝ) : ℝ) : ℂ) := by
+      rw [hJc]
+      push_cast
+      rfl
+    exact Complex.ofReal_inj.mp h1
+  -- Step 4: bound the linear-slice sum
+  have hc2z : (c2 P A 0 : ℝ) ≤ 3 * (A.card : ℝ) ^ 2 := by
+    have := c2_zero_le P hP A
+    exact_mod_cast this
+  have hrfun0 : (rfun P A 0 : ℝ) ≤
+      (9 + 6 * C₀ * (V : ℝ) ^ (ε / 6)) * (A.card : ℝ) ^ 2 :=
+    rfun_zero_bound P hP hε hC₀ hM1 A hA
+  have hsplit : (∑ l ∈ W, (c2 P A l : ℝ) * (rfun P A (-l) : ℝ)) =
+      (∑ l ∈ W.filter (fun l => l = 0), (c2 P A l : ℝ) * (rfun P A (-l) : ℝ)) +
+      (∑ l ∈ W.filter (fun l => l ≠ 0), (c2 P A l : ℝ) * (rfun P A (-l) : ℝ)) :=
+    (Finset.sum_filter_add_sum_filter_not W (fun l => l = 0)
+      (fun l => (c2 P A l : ℝ) * (rfun P A (-l) : ℝ))).symm
+  have hbound : (∑ l ∈ W, (c2 P A l : ℝ) * (rfun P A (-l) : ℝ)) ≤
+      3 * (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ) +
+        8 * C₀ ^ 2 * (V : ℝ) ^ (ε / 3) * (A.card : ℝ) ^ 4 := by
+    rw [hsplit]
+    have h0 : W.filter (fun l : ℤ => l = 0) = {0} := by
+      ext l
+      simp only [Finset.mem_filter, Finset.mem_singleton]
+      constructor
+      · rintro ⟨_, rfl⟩; rfl
+      · intro h; subst h
+        refine ⟨?_, rfl⟩
+        have hVint : (0 : ℤ) ≤ (V : ℤ) := Nat.cast_nonneg V
+        have hW : W = Finset.Icc (-(V : ℤ)) (V : ℤ) := rfl
+        rw [hW, Finset.mem_Icc]
+        omega
+    have hfirst : (∑ l ∈ W.filter (fun l => l = 0), (c2 P A l : ℝ) * (rfun P A (-l) : ℝ)) ≤
+        3 * (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ) := by
+      rw [h0, Finset.sum_singleton]
+      simp only [neg_zero]
+      have h2 : 0 ≤ (rfun P A 0 : ℝ) := Nat.cast_nonneg _
+      nlinarith
+    have hneg : (∑ l ∈ W, (rfun P A (-l) : ℝ)) = ∑ l ∈ W, (rfun P A l : ℝ) := by
+      refine Finset.sum_bij (fun l _ => -l) ?_ ?_ ?_ ?_
+      · intro l hl; rw [Finset.mem_Icc] at hl ⊢; omega
+      · intro l₁ _ l₂ _ h; omega
+      · intro l hl; refine ⟨-l, ?_, by ring⟩
+        rw [Finset.mem_Icc] at hl ⊢; omega
+      · intro l _; simp
+    have hsumr : (∑ l ∈ W, (rfun P A l : ℝ)) = ((A.product A).card : ℝ) ^ 2 :=
+      sum_rfun_eq P A (V : ℤ) (fun z hz => by
+        have := pdiff_natAbs_le P hP hM1 A hA z hz
+        exact_mod_cast this)
+    have hZ4 : ((A.product A).card : ℝ) ^ 2 = (A.card : ℝ) ^ 4 := by
+      have hc : ((A.product A).card : ℝ) = (A.card : ℝ) * (A.card : ℝ) := by
+        exact_mod_cast (Finset.card_product A A)
+      rw [hc]; ring
+    have hsecond : (∑ l ∈ W.filter (fun l => l ≠ 0), (c2 P A l : ℝ) * (rfun P A (-l) : ℝ)) ≤
+        8 * C₀ ^ 2 * (V : ℝ) ^ (ε / 3) * (A.card : ℝ) ^ 4 := by
+      have h1 : (∑ l ∈ W.filter (fun l => l ≠ 0), (c2 P A l : ℝ) * (rfun P A (-l) : ℝ)) ≤
+          ∑ l ∈ W.filter (fun l => l ≠ 0),
+            8 * C₀ ^ 2 * (V : ℝ) ^ (ε / 3) * (rfun P A (-l) : ℝ) := by
+        refine Finset.sum_le_sum (fun l hl => ?_)
+        have hl' := Finset.mem_filter.mp hl
+        have h2 := c2_le_real P hP hε hC₀ hM1 A hA hl'.2
+        have h3 : 0 ≤ (rfun P A (-l) : ℝ) := Nat.cast_nonneg _
+        nlinarith
+      refine h1.trans ?_
+      rw [← Finset.mul_sum]
+      have h4 : (∑ l ∈ W.filter (fun l => l ≠ 0), (rfun P A (-l) : ℝ)) ≤
+          (A.card : ℝ) ^ 4 := by
+        calc (∑ l ∈ W.filter (fun l => l ≠ 0), (rfun P A (-l) : ℝ))
+            ≤ ∑ l ∈ W, (rfun P A (-l) : ℝ) :=
+              Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+                (fun l _ _ => Nat.cast_nonneg _)
+          _ = ∑ l ∈ W, (rfun P A l : ℝ) := hneg
+          _ = ((A.product A).card : ℝ) ^ 2 := hsumr
+          _ = (A.card : ℝ) ^ 4 := hZ4
+      have h5 : 0 ≤ 8 * C₀ ^ 2 * (V : ℝ) ^ (ε / 3) := by positivity
+      nlinarith
+    linarith
+  -- Step 5: assemble
+  have hVcast : (V : ℝ) = (4 * KZc) * (M : ℝ) ^ 3 := by
+    dsimp [V, KZc]
+    push_cast
+    ring
+  have hV6 : (V : ℝ) ^ (ε / 6) = (4 * KZc) ^ (ε / 6) * (M : ℝ) ^ (ε / 2) := by
+    rw [hVcast, Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast]
+    rw [rpow_rpow_mul (M : ℝ) (by positivity)]
+    congr 1
+    ring
+  have hV3 : (V : ℝ) ^ (ε / 3) = (4 * KZc) ^ (ε / 3) * (M : ℝ) ^ ε := by
+    rw [hVcast, Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast]
+    rw [rpow_rpow_mul (M : ℝ) (by positivity)]
+    congr 1
+    ring
+  have hMhalf : (M : ℝ) ^ (ε / 2) ≤ (M : ℝ) ^ ε :=
+    Real.rpow_le_rpow_of_exponent_le hM1r (by linarith)
+  have hZ : 0 ≤ (A.card : ℝ) ^ 4 := by positivity
+  have hMε : 1 ≤ (M : ℝ) ^ ε := Real.one_le_rpow hM1r hε.le
+  have hmid : 3 * (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ) +
+      8 * C₀ ^ 2 * (V : ℝ) ^ (ε / 3) * (A.card : ℝ) ^ 4 ≤
+      K1 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 := by
+    have ha2 : 3 * (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ) ≤
+        3 * (A.card : ℝ) ^ 2 * ((9 + 6 * C₀ * (V : ℝ) ^ (ε / 6)) * (A.card : ℝ) ^ 2) :=
+      mul_le_mul_of_nonneg_left hrfun0 (by positivity)
+    have ha4 : (V : ℝ) ^ (ε / 6) ≤ (4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε := by
+      rw [hV6]
+      exact mul_le_mul_of_nonneg_left hMhalf (by positivity)
+    have ha6 : 6 * C₀ * (V : ℝ) ^ (ε / 6) ≤ 6 * C₀ * ((4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε) :=
+      mul_le_mul_of_nonneg_left ha4 (by positivity)
+    have ha7 : 9 + 6 * C₀ * (V : ℝ) ^ (ε / 6) ≤
+        9 + 6 * C₀ * ((4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε) := by linarith [ha6]
+    have ha1 : 3 * (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ) ≤
+        3 * (9 + 6 * C₀ * ((4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε)) * (A.card : ℝ) ^ 4 := by
+      calc 3 * (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ)
+          ≤ 3 * (A.card : ℝ) ^ 2 * ((9 + 6 * C₀ * (V : ℝ) ^ (ε / 6)) * (A.card : ℝ) ^ 2) := ha2
+        _ ≤ 3 * (A.card : ℝ) ^ 2 * ((9 + 6 * C₀ * ((4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε)) *
+            (A.card : ℝ) ^ 2) := mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_right ha7 (by positivity)) (by positivity)
+        _ = 3 * (9 + 6 * C₀ * ((4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε)) * (A.card : ℝ) ^ 4 := by ring
+    have ha5 : 8 * C₀ ^ 2 * (V : ℝ) ^ (ε / 3) * (A.card : ℝ) ^ 4 =
+        8 * C₀ ^ 2 * (4 * KZc) ^ (ε / 3) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 := by
+      rw [hV3]; ring
+    have ha8 : 3 * (9 + 6 * C₀ * ((4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε)) * (A.card : ℝ) ^ 4 ≤
+        3 * (9 + 6 * C₀ * (4 * KZc) ^ (ε / 6)) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 := by
+      have hb1 : (9 : ℝ) ≤ 9 * (M : ℝ) ^ ε := by nlinarith
+      have hb2 : 9 + 6 * C₀ * ((4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε) ≤
+          (9 + 6 * C₀ * (4 * KZc) ^ (ε / 6)) * (M : ℝ) ^ ε := by
+        have hb3 : 6 * C₀ * ((4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε) =
+            6 * C₀ * (4 * KZc) ^ (ε / 6) * (M : ℝ) ^ ε := by ring
+        nlinarith
+      nlinarith
+    rw [ha5]
+    dsimp [K1]
+    linarith
+  calc ∫ α in (0 : ℝ)..1, ‖S α‖ ^ 8 ≤ (H.card : ℝ) * J := hmain
+    _ = (H.card : ℝ) * ∑ l ∈ W, (c2 P A l : ℝ) * (rfun P A (-l) : ℝ) := by rw [hJ]
+    _ ≤ (H.card : ℝ) * (3 * (A.card : ℝ) ^ 2 * (rfun P A 0 : ℝ) +
+        8 * C₀ ^ 2 * (V : ℝ) ^ (ε / 3) * (A.card : ℝ) ^ 4) :=
+        mul_le_mul_of_nonneg_left hbound (by positivity)
+    _ ≤ (H.card : ℝ) * (K1 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4) :=
+        mul_le_mul_of_nonneg_left hmid (by positivity)
+    _ = K1 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 * (H.card : ℝ) := by ring
+
 end Conjectures.Goldbach.HughesWooleyCubicEighthMomentAux
 
 open Conjectures.Goldbach.HughesWooleyCubicEighthMomentAux
@@ -2193,3 +2983,17 @@ theorem Conjectures.Goldbach.HughesWooleyCubicEighthMoment (P : Polynomial ℤ) 
       ∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 8 ≤
         C * (M : ℝ) ^ (1 + ε) * (A.card : ℝ) ^ 4:=
   Conjectures.Goldbach.HughesWooleyCubicEighthMomentAux.hughes_wooley_cubic P hP hε
+
+/-- SparseCubicSixthMoment -/
+theorem Conjectures.Goldbach.SparseCubicSixthMoment (P : Polynomial ℤ) (hP : P.natDegree = 3) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
+      ∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 6 ≤ C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4:=
+  Conjectures.Goldbach.HughesWooleyCubicEighthMomentAux.sparse_cubic_sixth_moment P hP hε
+
+/-- HughesWooleyCubicEighthMomentDiffset -/
+theorem Conjectures.Goldbach.HughesWooleyCubicEighthMomentDiffset (P : Polynomial ℤ) (hP : P.natDegree = 3) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
+      ∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 8 ≤
+        C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 *
+          ((((A.product A).product (A.product A)).image ldiff).card : ℝ):=
+  Conjectures.Goldbach.HughesWooleyCubicEighthMomentAux.hughes_wooley_cubic_diffset P hP hε
