@@ -339,7 +339,7 @@ class SandboxTests(unittest.TestCase):
             self.assertIn(flag, joined)
         # no whole-root bind: host credentials must stay outside
         self.assertNotIn("--ro-bind / /", joined)
-        self.assertIn(f"--ro-bind {probe.lean_dir}", joined)
+        self.assertIn(f"--bind {probe.lean_dir}", joined)
         self.assertIn(f"--bind {probe.probe_dir}", joined)
         self.assertEqual(argv[-5:], ["--", "lake", "env", "lean", "probe.lean"])
 

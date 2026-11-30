@@ -469,6 +469,8 @@ def run(argv=None):
                 if result and result.get("outcome"):
                     extra[label] = {"outcome": result["outcome"],
                                     "duration_s": result.get("duration_s")}
+                    if result["outcome"] not in ("ok", "skipped") and result.get("output"):
+                        extra[label]["output"] = result["output"][-1200:]
             if extra:
                 row["detail"] = {**row.get("detail", {}), **extra}
         report["pairs"].append(row)
