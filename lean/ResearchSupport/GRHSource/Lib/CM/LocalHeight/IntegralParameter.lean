@@ -43,20 +43,29 @@ lemma expSubst_sum {I t} {a : I → _} (h : ∀ i, (a i).constantCoeff = 0) : ex
   ∏ i ∈ t, @expSubst p _ σ (a i) :=
   t.cons_induction (by simp [subst_zero_eq_C_constantCoeff]) (by simp_all [expSubst_add])
 
-lemma norm_natCast_eq_inv_pow_padicValNat : n ≠ 0 → ‖(n : ℂ_[p])‖ = (↑p)⁻¹ ^ padicValNat p n :=
+lemma norm_natCast_eq_inv_pow_multiplicity : n ≠ 0 → ‖(n : ℂ_[p])‖ = (↑p)⁻¹ ^ multiplicity p n :=
     (by simpa [Padic.norm_eq_zpow_neg_valuation, ·] using PadicComplex.norm_extends' p n)
+
+lemma norm_natCast_eq_inv_pow_padicValNat : n ≠ 0 → ‖(n : ℂ_[p])‖ = (↑p)⁻¹ ^ padicValNat p n := by
+  rw [Nat.padicValNat_def]
+  exact norm_natCast_eq_inv_pow_multiplicity
 
 /-- For p prime and n < p^K, one has 0 ≤ n/(p−1) − v_p(n!) ≤ K, a consequence of Legendre's
 formula. -/
-lemma padicValNat_factorial_mem_Icc (hn : n < p ^ K) : ↑(padicValNat p n !) ∈
+lemma multiplicity_factorial_mem_Icc (hn : n < p ^ K) : ↑(multiplicity p n !) ∈
     Set.Icc ((n : ℝ) / (p - 1) - K) (n / (p - 1)) := have := hp.1.one_lt; by
   simp_all [div_le_iff₀', le_div_iff₀', ← cast_pred this.le, ← digits_length_le_iff]; norm_cast
-  grw [mul_add, sub_one_mul_padicValNat_factorial, List.sum_le_length_nsmul _ (p - 1), hn] <;>
+  grw [mul_add, hp.out.sub_one_mul_multiplicity_factorial, List.sum_le_length_nsmul _ (p - 1), hn] <;>
     grind [→ digits_lt_base]
 
+lemma padicValNat_factorial_mem_Icc (hn : n < p ^ K) : ↑(padicValNat p n !) ∈
+    Set.Icc ((n : ℝ) / (p - 1) - K) (n / (p - 1)) := by
+  rw [Nat.padicValNat_def]
+  exact multiplicity_factorial_mem_Icc hn
+
 lemma rpow_le_norm_factorial :
-  p ^ (-(n / (p - 1)) : ℝ) ≤ ‖(n ! : ℂ_[p])‖ := by grw [norm_natCast_eq_inv_pow_padicValNat,
-  ← (padicValNat_factorial_mem_Icc (n.lt_pow_self Fact.out)).2] <;> simp [NeZero.one_le]
+  p ^ (-(n / (p - 1)) : ℝ) ≤ ‖(n ! : ℂ_[p])‖ := by grw [norm_natCast_eq_inv_pow_multiplicity,
+  ← (multiplicity_factorial_mem_Icc (n.lt_pow_self Fact.out)).2] <;> simp [NeZero.one_le]
 
 @[simp] lemma subst_rescale_eq_subst_smul (h : HasSubst a) f : (rescale c f).subst a = f.subst (c •
   a) := by rw [rescale_eq_subst, subst_comp_subst_apply (.smul_X' c) h, subst_smul h, subst_X h]
@@ -75,8 +84,12 @@ lemma derivative_taylorVia [CharZero K] f : d⁄dX (taylorVia ι f) = taylorVia 
 attribute [local simp] CMLattice.derivative_taylorVia map_ofNat taylorVia sub_eq_add_neg
 
 lemma taylorAtZero_congr {f g} (h : ∀ z, z + C.t ∉ C.Λ → f z = g z) : taylorAtZero f =
-  taylorAtZero g := congr(.mk ($(Set.EqOn.iteratedDeriv_of_isOpen h
-  C.isClosed_lattice.1.preimage_of_continuous · (C.t_notMem ∘ by simp)) / _))
+  taylorAtZero g := by
+  let U : Set ℂ := {z | z + C.t ∉ C.Λ}
+  have hfg : Set.EqOn f g U := fun z hz ↦ h z hz
+  have hopen : IsOpen U := C.isClosed_lattice.1.preimage_of_continuous (by fun_prop)
+  have hzero : 0 ∈ U := by simpa [U] using C.t_notMem
+  exact congr(.mk ($(hfg.iteratedDeriv_of_isOpen hopen · hzero) / _))
 
 lemma taylorVia_curve_eq : taylorVia ι C.translatedWpDeriv ^ 2 + .C (ι C.a₁) * taylorVia ι
   C.translatedWp * taylorVia ι C.translatedWpDeriv = taylorVia ι C.translatedWp ^ 3 + taylorVia ι
@@ -293,7 +306,7 @@ lemma CMLattice.isSeriesGenerator_translatedWpDeriv : IsSeriesGenerator C.phiSer
 lemma CMLattice.taylorVia_translatedWp_mem_phiSeriesRing : taylorVia ιₚ C.translatedWp ∈
   C.phiSeriesRing := by apply (HenselianRing.is_henselian (I := .span {X}) _
   (@Cubic.monic_of_a_eq_one' _ 0 (1 - .C ⟨_, C.norm_a₁_le_one⟩ * X) (-X * X) _) 0 ..).imp fun _ h ↦
-  IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub h.1.map .. <;> simp_all [translatedWp,
+  IsLocalRing.eq_of_eval_eq_zero_of_not_isUnit_sub (Polynomial.IsRoot.map _ h.1) .. <;> simp_all [translatedWp,
   ← map.eq_def,
   Cubic.toPoly, Ideal.mem_span_singleton'] <;> grind [taylorVia_curve_eq, C, map_X, constantCoeff_X]
 

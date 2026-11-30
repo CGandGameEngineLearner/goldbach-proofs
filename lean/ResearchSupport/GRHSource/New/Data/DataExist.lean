@@ -89,18 +89,34 @@ lemma exists_data P {ε : ℝ} (e0 : 0 < ε / 6) (e1 : ε < 1 / 100) : ∀ᶠ x 
     grw [← (le_div_iff₀ W0).1 k1, lx, ← hL, s8, s8]; ring; rfl)
     (@two_pow_le_of_pow_eq_one (M + 1) (mod_cast by
     simp) _ s (orderOf_pos _) (this ▸ Units.ext_iff.1 (pow_orderOf_eq_one _)))) (pos _))
+  have hprimes (v : Fin (classNumber P.K + 1)) :
+      (p v : ℝ) ∈ Set.Icc ((exp (W ^ 6)) ^ 10) ((exp (W ^ 6)) ^ 11) := by
+    have hpos : 0 < (p v : ℝ) := Nat.cast_pos.mpr (hp v).pos
+    rw [← Real.exp_nat_mul (W ^ 6) 10, ← Real.exp_nat_mul (W ^ 6) 11]
+    constructor
+    · apply (Real.le_log_iff_exp_le hpos).mp
+      push_cast
+      nlinarith only [l v, (i1 v).1]
+    · apply (Real.log_le_iff_le_exp hpos).mp
+      push_cast
+      nlinarith only [u v, (i1 v).2, w2, W0.le]
+  have hwindow : ∀ U ∈ Set.Icc (100 * W ^ 6) (2 ^ s : ℝ),
+      ∃ q : ℕ, q.Prime ∧ q ≡ 1 [MOD P.Mω s ^ 2] ∧
+        log (q : ℝ) ∈ Set.Icc U (U + √(W ^ 6)) := by
+    intro U hU
+    have hpow : W ≤ W ^ 6 := by simpa only [pow_one] using Y 1 6 (by decide)
+    have hlo : W ≤ U := by linarith only [hpow, hU.1, W0.le]
+    obtain ⟨q, hq, hm, hl, hu⟩ := hg U hlo (hU.2.trans s5)
+    exact ⟨q, hq, hm, hl, hu.trans (by linarith only [le_sqrt_of_sq_le w2])⟩
   refine ⟨⟨_, W ^ 6, W, s, _, _, s8, T, p ∘ ![i, j], α, ?_, ?_, ?_, ⟨o, rfl, rfl⟩, ⟨e, rfl⟩,
     fun _ k ↦ (by cases t1 · ·; simp [*, P.placeClass_placeOfInt isCoprime_one_left.neg_left,
     Units.ext_iff, (ZMod.natCast_eq_zero_iff M _).2 k]), t, ?_, ?_, fun _ ↦ (hm _).symm.dvd',
     (Fin.strictMono_iff_lt_succ.2 fun i ↦ by
     rify; grw [← log_lt_log_iff, u, ← l] <;> simp [(hp _).pos]; bound).injective.comp
-    (by simpa), by
-    simp [pow_le_iff_le_log, le_pow_iff_log_le, (hp _).pos, exp_pos]; grind, ?_, ?_⟩, ?_⟩ <;>
+    (by simpa), (fun v ↦ hprimes (![i, j] v)), ?_, hwindow⟩, ?_⟩ <;>
     simp [m2.le, r2.le, ← absNorm_span_eq_mul_star, ← hα, nI, nJ, hp, hN]
   simp [W]; and_intros <;> nlinarith only [e0, e1, w2, lx, h3, hf, h5]
   iterate 2 simpa [pow_succ']
-  grw [← le_sqrt_of_sq_le w2]; intros
-  apply hg <;> grind
   use by bound, by simp [W, field]
   grw [← t2, towerDeg, pow_add, Nat.pow_log_le_add_one]; simp; grw [k2, s8, pow_succ,
     pow_right_comm]

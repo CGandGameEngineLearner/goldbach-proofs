@@ -34,8 +34,13 @@ noncomputable abbrev LatticeForm.thetaNorm (B : LatticeForm L) v f := iSup (B.si
 
 /-- The sizes of degree B: the functions `LatticeForm.sizeAt` of theta functions f for B and some
 multiplier χ satisfying `IsAmpleType`. -/
-inductive LatticeForm.sizes : Set (torsionPoints L → ℝ≥0) | of_mem_thetaSpace {χ f} :
-  IsAmpleType B χ → f ∈ B.thetaSpace χ → sizes (B.sizeAt v f)
+inductive LatticeForm.IsSize : (torsionPoints L → ℝ≥0) → Prop
+  | of_mem_thetaSpace {χ f} :
+    IsAmpleType B χ → f ∈ B.thetaSpace χ → IsSize (B.sizeAt v f)
+
+abbrev LatticeForm.sizes : Set (torsionPoints L → ℝ≥0) := {φ | B.IsSize v φ}
+
+alias LatticeForm.sizes.of_mem_thetaSpace := LatticeForm.IsSize.of_mem_thetaSpace
 
 /-- Good reduction of V/L at v: for all polarisations B, C and twisted theta functions f, g of these
 degrees, the sup norm of fg is the product of the norms. -/
