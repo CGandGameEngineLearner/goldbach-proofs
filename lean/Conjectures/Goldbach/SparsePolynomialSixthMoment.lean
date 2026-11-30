@@ -5144,6 +5144,226 @@ lemma quadratic_triple_fibre_conic (A : Finset ℤ) (s q : ℤ) :
     have h3 : z1.2 = z2.2 := by linarith [hz1'.2.1, hz2'.2.1]
     exact Prod.ext (Prod.ext hx hy) h3
 
+
+
+
+
+
+
+set_option maxHeartbeats 3200000 in
+theorem sparse_quadratic_two_param_sixth
+    (hrep : ∀ n : ℤ, (((Finset.Icc (-(n.natAbs : ℤ)) (n.natAbs : ℤ)).product
+        (Finset.Icc (-(n.natAbs : ℤ)) (n.natAbs : ℤ))).filter
+        (fun p : ℤ × ℤ => 3 * p.1 ^ 2 + p.2 ^ 2 = n)).card ≤ 2 * n.natAbs.divisors.card + 1)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
+      (((((A.product A).product A).product (((A.product A).product A))).filter
+        (fun z : ((ℤ × ℤ) × ℤ) × ((ℤ × ℤ) × ℤ) =>
+          (z.1.1.1 + z.1.1.2 + z.1.2) = (z.2.1.1 + z.2.1.2 + z.2.2) ∧
+          (z.1.1.1 ^ 2 + z.1.1.2 ^ 2 + z.1.2 ^ 2) = (z.2.1.1 ^ 2 + z.2.1.2 ^ 2 + z.2.2 ^ 2))).card : ℝ) ≤
+        C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 3 := by
+  obtain ⟨C₀, hC₀pos, hC₀⟩ := divisors_card_le_rpow (ε := ε / 2) (by linarith)
+  refine ⟨2 * C₀ * 36 ^ (ε / 2) + 1, ?_, ?_⟩
+  · have h1 : 0 < C₀ := hC₀pos
+    have h2 : 0 < (36 : ℝ) ^ (ε / 2) := by positivity
+    have h3 : 0 < 2 * C₀ * (36 : ℝ) ^ (ε / 2) := mul_pos (mul_pos (by norm_num) h1) h2
+    linarith
+  intro M hM A hA
+  have hM1 : 1 ≤ M := by omega
+  have hM1r : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM1
+  classical
+  set B := (A.product A).product A
+  set F := (B.product B).filter (fun z : ((ℤ × ℤ) × ℤ) × ((ℤ × ℤ) × ℤ) =>
+    (z.1.1.1 + z.1.1.2 + z.1.2) = (z.2.1.1 + z.2.1.2 + z.2.2) ∧
+    (z.1.1.1 ^ 2 + z.1.1.2 ^ 2 + z.1.2 ^ 2) = (z.2.1.1 ^ 2 + z.2.1.2 ^ 2 + z.2.2 ^ 2))
+  set f : ((ℤ × ℤ) × ℤ) × ((ℤ × ℤ) × ℤ) → ℤ × ℤ := fun z =>
+    (z.1.1.1 + z.1.1.2 + z.1.2, z.1.1.1 ^ 2 + z.1.1.2 ^ 2 + z.1.2 ^ 2)
+  set g : (ℤ × ℤ) × ℤ → ℤ × ℤ := fun t =>
+    (t.1.1 + t.1.2 + t.2, t.1.1 ^ 2 + t.1.2 ^ 2 + t.2 ^ 2)
+  set W : Finset (ℤ × ℤ) := (Finset.Icc 1 (3 * (M : ℤ))).product (Finset.Icc 1 (3 * (M : ℤ) ^ 2))
+  set T2 : ℤ → ℤ → ℕ := fun s q =>
+    (B.filter (fun t : (ℤ × ℤ) × ℤ => (t.1.1 + t.1.2 + t.2) = s ∧ (t.1.1 ^ 2 + t.1.2 ^ 2 + t.2 ^ 2) = q)).card
+  have hmapsB : ∀ t ∈ B, g t ∈ W := by
+    intro t ht
+    have hq := Finset.mem_product.mp ht
+    have hq1 := Finset.mem_product.mp hq.1
+    have ha1 := Finset.mem_Icc.mp (hA hq1.1)
+    have ha2 := Finset.mem_Icc.mp (hA hq1.2)
+    have ha3 := Finset.mem_Icc.mp (hA hq.2)
+    have hM1z : (1 : ℤ) ≤ (M : ℤ) := by exact_mod_cast hM1
+    refine Finset.mem_product.mpr ⟨?_, ?_⟩
+    · rw [Finset.mem_Icc]; constructor <;> linarith
+    · rw [Finset.mem_Icc]
+      have h1 : (1 : ℤ) ≤ t.1.1 ^ 2 + t.1.2 ^ 2 + t.2 ^ 2 := by nlinarith
+      have h2 : t.1.1 ^ 2 + t.1.2 ^ 2 + t.2 ^ 2 ≤ 3 * (M : ℤ) ^ 2 := by nlinarith
+      exact ⟨h1, h2⟩
+  have hmapsF : ∀ z ∈ F, f z ∈ W := by
+    intro z hz
+    have hz' := Finset.mem_filter.mp hz
+    have hq := Finset.mem_product.mp hz'.1
+    exact hmapsB z.1 hq.1
+  have hT2 : ∀ p ∈ W, (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)).card = T2 p.1 p.2 := by
+    intro p _
+    have hset : B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p) =
+        B.filter (fun t : (ℤ × ℤ) × ℤ => (t.1.1 + t.1.2 + t.2) = p.1 ∧
+          (t.1.1 ^ 2 + t.1.2 ^ 2 + t.2 ^ 2) = p.2) := by
+      ext t
+      simp only [Finset.mem_filter, g]
+      constructor
+      · rintro ⟨ht, hg⟩
+        exact ⟨ht, congrArg Prod.fst hg, congrArg Prod.snd hg⟩
+      · rintro ⟨ht, h1, h2⟩
+        exact ⟨ht, Prod.ext h1 h2⟩
+    rw [hset]
+    try rfl
+  have hfiber : ∀ p ∈ W, (F.filter (fun z => f z = p)).card = T2 p.1 p.2 * T2 p.1 p.2 := by
+    intro p hp
+    have heq : F.filter (fun z => f z = p) =
+        (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)).product
+          (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)) := by
+      ext z
+      constructor
+      · intro hz
+        have hz1 := Finset.mem_filter.mp hz
+        have hz2 := Finset.mem_filter.mp hz1.1
+        have hq := Finset.mem_product.mp hz2.1
+        have hg1 : g z.1 = p := by dsimp [f, g] at hz1 ⊢; exact hz1.2
+        have hg2 : g z.2 = p := by
+          have hlin : z.1.1.1 + z.1.1.2 + z.1.2 = z.2.1.1 + z.2.1.2 + z.2.2 := hz2.2.1
+          have hsq : z.1.1.1 ^ 2 + z.1.1.2 ^ 2 + z.1.2 ^ 2 = z.2.1.1 ^ 2 + z.2.1.2 ^ 2 + z.2.2 ^ 2 :=
+            hz2.2.2
+          have h1 : z.1.1.1 + z.1.1.2 + z.1.2 = p.1 := congrArg Prod.fst hg1
+          have h2 : z.1.1.1 ^ 2 + z.1.1.2 ^ 2 + z.1.2 ^ 2 = p.2 := congrArg Prod.snd hg1
+          exact Prod.ext (by linarith) (by linarith)
+        exact Finset.mem_product.mpr ⟨Finset.mem_filter.mpr ⟨hq.1, hg1⟩,
+          Finset.mem_filter.mpr ⟨hq.2, hg2⟩⟩
+      · intro hz
+        have hq := Finset.mem_product.mp hz
+        have h1 := Finset.mem_filter.mp hq.1
+        have h2 := Finset.mem_filter.mp hq.2
+        refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨h1.1, h2.1⟩, ?_⟩, ?_⟩
+        · have ha : g z.1 = p := h1.2
+          have hb : g z.2 = p := h2.2
+          exact ⟨by linarith [congrArg Prod.fst ha, congrArg Prod.fst hb],
+            by linarith [congrArg Prod.snd ha, congrArg Prod.snd hb]⟩
+        · dsimp [f]
+          have ha : g z.1 = p := h1.2
+          dsimp [g] at ha
+          exact ha
+    have hT := hT2 p hp
+    calc (F.filter (fun z => f z = p)).card
+        = ((B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)).product
+            (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p))).card := by rw [heq]
+      _ = (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)).card *
+            (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)).card := Finset.card_product _ _
+      _ = T2 p.1 p.2 * T2 p.1 p.2 := by rw [hT]
+  have hF : F.card = ∑ p ∈ W, T2 p.1 p.2 * T2 p.1 p.2 := by
+    have hsum := (Finset.sum_fiberwise_of_maps_to hmapsF (fun _ => (1 : ℕ))).symm
+    have hsum' : F.card = ∑ p ∈ W, (F.filter (fun z => f z = p)).card := by simpa using hsum
+    rw [hsum']
+    exact Finset.sum_congr rfl (fun p hp => hfiber p hp)
+  have hsumT : (∑ p ∈ W, T2 p.1 p.2) = B.card := by
+    have hsum := (Finset.sum_fiberwise_of_maps_to hmapsB (fun _ => (1 : ℕ))).symm
+    have hsum' : B.card = ∑ p ∈ W, (B.filter (fun t => g t = p)).card := by simpa using hsum
+    rw [hsum']
+    exact Finset.sum_congr rfl (fun p hp => hT2 p hp)
+  have hBcard : B.card = A.card ^ 3 := by
+    have h1 : (A.product A).card = A.card * A.card := Finset.card_product A A
+    have h2 : B.card = (A.product A).card * A.card := Finset.card_product _ _
+    rw [h2, h1]
+    try ring
+  have hbound : ∀ p ∈ W, (T2 p.1 p.2 : ℝ) ≤ (2 * C₀ * 36 ^ (ε / 2) + 1) * (M : ℝ) ^ ε := by
+    intro p hp
+    have hp' := Finset.mem_product.mp hp
+    have hs := Finset.mem_Icc.mp hp'.1
+    have hq := Finset.mem_Icc.mp hp'.2
+    have hM1z : (1 : ℤ) ≤ (M : ℤ) := by exact_mod_cast hM1
+    have hn : |(6 * p.2 - 2 * p.1 ^ 2)| ≤ 36 * (M : ℤ) ^ 2 := by
+      have h1 : |(6 * p.2 - 2 * p.1 ^ 2)| ≤ |6 * p.2| + |2 * p.1 ^ 2| := by
+        have := abs_sub_le (6 * p.2) (0 : ℤ) (2 * p.1 ^ 2)
+        simpa using this
+      have h2 : |6 * p.2| ≤ 6 * (3 * (M : ℤ) ^ 2) := by
+        have : |p.2| ≤ 3 * (M : ℤ) ^ 2 := abs_le.mpr ⟨by linarith [hq.1], hq.2⟩
+        have hnn : (0 : ℤ) ≤ 6 := by norm_num
+        have : |6 * p.2| = 6 * |p.2| := by rw [abs_mul, abs_of_nonneg hnn]
+        rw [this]
+        exact mul_le_mul_of_nonneg_left ‹|p.2| ≤ 3 * (M : ℤ) ^ 2› hnn
+      have h3 : |2 * p.1 ^ 2| ≤ 2 * (3 * (M : ℤ)) ^ 2 := by
+        have : |p.1| ≤ 3 * (M : ℤ) := abs_le.mpr ⟨by linarith [hs.1], hs.2⟩
+        have hnn : (0 : ℤ) ≤ 2 := by norm_num
+        have habs : |2 * p.1 ^ 2| = 2 * |p.1| ^ 2 := by
+          rw [abs_mul, abs_of_nonneg hnn, abs_pow]
+        rw [habs]
+        have : |p.1| ^ 2 ≤ (3 * (M : ℤ)) ^ 2 := by
+          have := abs_nonneg p.1
+          nlinarith
+        exact mul_le_mul_of_nonneg_left this hnn
+      linarith
+    have hconic := quadratic_triple_fibre_conic A p.1 p.2
+    have hrep' := hrep (6 * p.2 - 2 * p.1 ^ 2)
+    have hnat : ((6 * p.2 - 2 * p.1 ^ 2).natAbs : ℝ) ≤ 36 * (M : ℝ) ^ 2 := by
+      have : ((6 * p.2 - 2 * p.1 ^ 2).natAbs : ℤ) = |(6 * p.2 - 2 * p.1 ^ 2)| := Int.natCast_natAbs _
+      have h2 : ((6 * p.2 - 2 * p.1 ^ 2).natAbs : ℤ) ≤ 36 * (M : ℤ) ^ 2 := by rw [this]; exact hn
+      have h3 : ((6 * p.2 - 2 * p.1 ^ 2).natAbs : ℝ) ≤ ((36 * (M : ℤ) ^ 2 : ℤ) : ℝ) :=
+        Int.cast_le.mpr h2
+      have h4 : ((36 * (M : ℤ) ^ 2 : ℤ) : ℝ) = 36 * (M : ℝ) ^ 2 := by push_cast; ring
+      linarith
+    have htau : (((6 * p.2 - 2 * p.1 ^ 2).natAbs.divisors.card : ℕ) : ℝ) ≤
+        C₀ * (36 * (M : ℝ) ^ 2) ^ (ε / 2) := by
+      by_cases h0 : (6 * p.2 - 2 * p.1 ^ 2).natAbs = 0
+      · simp [h0]
+        have : (0 : ℝ) ≤ C₀ * (36 * (M : ℝ) ^ 2) ^ (ε / 2) := by positivity
+        linarith
+      · have hpos : 0 < (6 * p.2 - 2 * p.1 ^ 2).natAbs := Nat.pos_of_ne_zero h0
+        have h4 := hC₀ _ hpos
+        have h5 : ((6 * p.2 - 2 * p.1 ^ 2).natAbs : ℝ) ^ (ε / 2) ≤ (36 * (M : ℝ) ^ 2) ^ (ε / 2) :=
+          Real.rpow_le_rpow (by positivity) hnat (by positivity)
+        have hC₀nn : 0 ≤ C₀ := hC₀pos.le
+        nlinarith
+    have hsplit : (36 * (M : ℝ) ^ 2) ^ (ε / 2) = 36 ^ (ε / 2) * (M : ℝ) ^ ε := by
+      rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_natCast (M : ℝ) 2]
+      rw [← Real.rpow_mul (by positivity : (0 : ℝ) ≤ (M : ℝ))]
+      congr 1
+      push_cast
+      ring_nf
+      try ring
+    have hT2le : T2 p.1 p.2 ≤ 2 * (6 * p.2 - 2 * p.1 ^ 2).natAbs.divisors.card + 1 := by
+      have : T2 p.1 p.2 ≤ ((((Finset.Icc (-((6 * p.2 - 2 * p.1 ^ 2).natAbs : ℤ))
+          ((6 * p.2 - 2 * p.1 ^ 2).natAbs : ℤ)).product
+          (Finset.Icc (-((6 * p.2 - 2 * p.1 ^ 2).natAbs : ℤ))
+            ((6 * p.2 - 2 * p.1 ^ 2).natAbs : ℤ))).filter
+        (fun r : ℤ × ℤ => 3 * r.1 ^ 2 + r.2 ^ 2 = 6 * p.2 - 2 * p.1 ^ 2)).card) := hconic
+      exact this.trans hrep'
+    have hMε : 1 ≤ (M : ℝ) ^ ε := Real.one_le_rpow hM1r hε.le
+    have hT2r : (T2 p.1 p.2 : ℝ) ≤ 2 * C₀ * 36 ^ (ε / 2) * (M : ℝ) ^ ε + 1 := by
+      have htaur := htau
+      rw [hsplit] at htaur
+      have : (T2 p.1 p.2 : ℝ) ≤
+          2 * (((6 * p.2 - 2 * p.1 ^ 2).natAbs.divisors.card : ℕ) : ℝ) + 1 := by exact_mod_cast hT2le
+      linarith
+    nlinarith
+  have hfinal : (F.card : ℝ) ≤ (2 * C₀ * 36 ^ (ε / 2) + 1) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 3 := by
+    have h1 : (F.card : ℝ) = ∑ p ∈ W, (T2 p.1 p.2 : ℝ) * (T2 p.1 p.2 : ℝ) := by
+      rw [hF]
+      push_cast
+      try rfl
+    have h2 : (∑ p ∈ W, (T2 p.1 p.2 : ℝ) * (T2 p.1 p.2 : ℝ)) ≤
+        ∑ p ∈ W, (2 * C₀ * 36 ^ (ε / 2) + 1) * (M : ℝ) ^ ε * (T2 p.1 p.2 : ℝ) := by
+      refine Finset.sum_le_sum (fun p hp => ?_)
+      have hb := hbound p hp
+      have hnn : 0 ≤ (T2 p.1 p.2 : ℝ) := Nat.cast_nonneg _
+      nlinarith
+    refine h1.trans_le (h2.trans ?_)
+    rw [← Finset.mul_sum]
+    have h3 : (∑ p ∈ W, (T2 p.1 p.2 : ℝ)) = (A.card : ℝ) ^ 3 := by
+      have h4 : (∑ p ∈ W, (T2 p.1 p.2 : ℝ)) = (B.card : ℝ) := by exact_mod_cast hsumT
+      rw [h4, hBcard]
+      push_cast
+      ring
+    rw [h3]
+
+  exact hfinal
+
 end Conjectures.Goldbach.SparsePolynomialSixthMomentAux
 
 open Conjectures.Goldbach.SparsePolynomialSixthMomentAux
@@ -5292,6 +5512,22 @@ theorem Conjectures.Goldbach.QuadraticTripleFibreConic (A : Finset ℤ) (s q : �
           (Finset.Icc (-((6 * q - 2 * s ^ 2).natAbs : ℤ)) ((6 * q - 2 * s ^ 2).natAbs : ℤ))).filter
         (fun p : ℤ × ℤ => 3 * p.1 ^ 2 + p.2 ^ 2 = 6 * q - 2 * s ^ 2)).card) :=
   Conjectures.Goldbach.SparsePolynomialSixthMomentAux.quadratic_triple_fibre_conic A s q
+
+
+/-- Two-parameter sixth moment for the pure quadratic `x ↦ x²`, conditional on the classical bound
+`r(n) := #{(X,Y) ∈ ℤ² : 3X² + Y² = n} ≤ 2 τ(|n|) + 1`. -/
+theorem Conjectures.Goldbach.SparseQuadraticTwoParamSixthMoment
+    (hrep : ∀ n : ℤ, (((Finset.Icc (-(n.natAbs : ℤ)) (n.natAbs : ℤ)).product
+        (Finset.Icc (-(n.natAbs : ℤ)) (n.natAbs : ℤ))).filter
+        (fun p : ℤ × ℤ => 3 * p.1 ^ 2 + p.2 ^ 2 = n)).card ≤ 2 * n.natAbs.divisors.card + 1)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
+      (((((A.product A).product A).product (((A.product A).product A))).filter
+        (fun z : ((ℤ × ℤ) × ℤ) × ((ℤ × ℤ) × ℤ) =>
+          (z.1.1.1 + z.1.1.2 + z.1.2) = (z.2.1.1 + z.2.1.2 + z.2.2) ∧
+          (z.1.1.1 ^ 2 + z.1.1.2 ^ 2 + z.1.2 ^ 2) = (z.2.1.1 ^ 2 + z.2.1.2 ^ 2 + z.2.2 ^ 2))).card : ℝ) ≤
+        C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 3 :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.sparse_quadratic_two_param_sixth hrep hε
 
 /-- The triple fibre with prescribed linear sum and `P`-sum for a cubic polynomial, in terms of the
 divisor count of `K = S³ − V`. -/
