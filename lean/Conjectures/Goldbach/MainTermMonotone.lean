@@ -59,6 +59,30 @@ theorem divLog_antitone {c a b : ℝ} (hc : 0 ≤ c) (ha : 1 < a) (hab : a ≤ b
   have hla : 0 < Real.log a := Real.log_pos ha
   exact div_le_div_of_nonneg_left hc hla (Real.log_le_log (by linarith) hab)
 
+
+/-- Integer grid bridge for the Mertens main term: if a real point `x` sits
+inside an integer window `(A, B]` with `A >= 2`, then its ceiling stays inside
+the same window and the main term at `x` is bounded by the main term at the
+ceiling.  This is the transfer used whenever an explicit reciprocal prime sum
+bound is stated at integers but applied at real endpoints. -/
+theorem ceil_bridge {c : ℝ} (hc : 0 ≤ c) {A B : ℕ} {x : ℝ}
+    (hA : 1 < (A : ℝ)) (hx : (A : ℝ) < x) (hxB : x ≤ (B : ℝ)) :
+    A < ⌈x⌉₊ ∧ ⌈x⌉₊ ≤ B
+      ∧ mainTerm c x ≤ mainTerm c (⌈x⌉₊ : ℝ) := by
+  have hx1 : (1 : ℝ) < x := lt_trans hA hx
+  refine ⟨Nat.lt_ceil.mpr hx, Nat.ceil_le.mpr hxB, ?_⟩
+  exact mainTerm_mono hc hx1 (Nat.le_ceil x)
+
+/-- The grid bridge in the form used to move a lower bound stated at integers
+onto a real point: the reciprocal prime sum at the ceiling dominates the main
+term at the point whenever the sum dominates the main term at the ceiling. -/
+theorem sum_ge_mainTerm_of_ceiling {c : ℝ} (hc : 0 ≤ c) {A B : ℕ} {x : ℝ}
+    (S : ℕ → ℝ)
+    (hA : 1 < (A : ℝ)) (hx : (A : ℝ) < x) (hxB : x ≤ (B : ℝ))
+    (hS : mainTerm c (⌈x⌉₊ : ℝ) ≤ S ⌈x⌉₊) :
+    mainTerm c x ≤ S ⌈x⌉₊ :=
+  (ceil_bridge hc hA hx hxB).2.2.trans hS
+
 end Conjectures.Goldbach.MainTermMonotone_aux
 
 open Conjectures.Goldbach.MainTermMonotone_aux
