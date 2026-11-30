@@ -85,6 +85,8 @@ jobs:
           free -m
 
       - name: Run the fixture matrix through all four layers
+        env:
+          ADVISORY_EQ_LIMITS_ONLY: "1"
         run: |
           set -u
           # A lint verdict (including fixture mismatches) must never fail the

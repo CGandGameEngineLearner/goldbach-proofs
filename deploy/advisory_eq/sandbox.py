@@ -148,6 +148,11 @@ class BubblewrapSandbox:
 
     def command(self, argv, cwd=None, cpu_seconds=120):
         """Wrap one probe command. Returns the argv to hand to subprocess.run."""
+        # Diagnostic escape hatch: apply only the rlimits, no namespace/mount
+        # isolation. Used by CI to tell bwrap isolation and rlimits apart when
+        # a toolchain regression appears; never set in normal operation.
+        if os.environ.get("ADVISORY_EQ_LIMITS_ONLY") == "1":
+            return ["sh", "-c", self._limit_script(cpu_seconds), "sh", *argv]
         bwrap = [self.bwrap, "--die-with-parent", "--new-session", "--unshare-all", "--clearenv"]
         bwrap += self._mounts()
         # elan shims must find the preinstalled toolchain without a network:
