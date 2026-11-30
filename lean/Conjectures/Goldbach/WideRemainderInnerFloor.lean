@@ -3043,7 +3043,7 @@ lemma t1_divisor_swap_deltaJ (s : Finset ℕ) (n : ℕ) (hn : 0 < n) (hs : ∀ q
           Nat.dvd_trans h.1 (Nat.gcd_dvd_left q n)⟩
       · intro h
         exact ⟨Nat.dvd_gcd h.2 h.1.1, hg0⟩
-    rw [csum_re_divisor_real q n hq0, hdiv, Finset.mul_sum]
+    rw [csum_re_divisor_real q n hq0, hdiv, Finset.sum_mul]
     refine Finset.sum_congr rfl fun d _ => ?_
     ring
   have hswap : ∑ q ∈ s, ∑ d ∈ (Nat.divisors n).filter (fun d => d ∣ q),
@@ -3062,6 +3062,176 @@ lemma t1_divisor_swap_deltaJ (s : Finset ℕ) (n : ℕ) (hn : 0 < n) (hs : ∀ q
   rw [Finset.sum_congr rfl (fun q hq => key q hq), hswap]
   refine Finset.sum_congr rfl fun d _ => ?_
   rw [Finset.mul_sum]
+
+/-- Rise-regime triangle bound for the inner Möbius sum of the divisor swap:
+for squarefree `q = d * m` the factors are coprime, so `φ(q) = φ(d) * φ(m)`, and
+the decay bound `ΔJ(q) ≤ q*n/(2*Q)` turns `|S_d|` into the weighted sum
+`Σ m/φ(m)²` over the band.  The signed cancellation inside the `m`-sum (a
+quantitative-PNT input) is deliberately not used here; this is the elementary
+skeleton of the negative-part analysis. -/
+lemma abs_moebius_inner_sum_le (s : Finset ℕ) (n d : ℕ) (hn : 0 < n) (hd : 0 < d)
+    (hsq : ∀ q ∈ s, Squarefree q) (hsQ : ∀ q ∈ s, q ≤ Q1f n)
+    (hr : ∀ q ∈ s, (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)/((q:ℝ)*(n:ℝ)) ≤ 1/2) :
+    |∑ q ∈ s.filter (fun q => d ∣ q),
+        ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+          * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)|
+      ≤ ((d:ℕ):ℝ) * (n:ℝ) / (2 * (Qf n:ℝ) * ((Nat.totient d : ℕ) : ℝ) ^ 2)
+        * ∑ m ∈ (Finset.range (Q1f n + 1)).filter (fun m => 0 < m),
+            ((m:ℕ):ℝ) / ((Nat.totient m : ℕ) : ℝ) ^ 2 := by
+  classical
+  -- every q in the band is positive
+  have hFpos : ∀ q ∈ s.filter (fun q => d ∣ q), 0 < q := by
+    intro q hq
+    have hq' : q ∈ s := (Finset.mem_filter.mp hq).1
+    have h0 : q ≠ 0 := by
+      intro hc
+      have hs0 : Squarefree (0:ℕ) := hc ▸ hsq q hq'
+      have hu := hs0 (x := 2) (by norm_num : (2:ℕ) * 2 ∣ 0)
+      simp at hu
+    exact Nat.pos_of_ne_zero h0
+  -- |mu(q/d)| = 1 because q/d is squarefree
+  have hmu : ∀ q ∈ s.filter (fun q => d ∣ q),
+      |((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)| = 1 := by
+    intro q hq
+    have hq' : q ∈ s := (Finset.mem_filter.mp hq).1
+    have hgsq : Squarefree (q / d) :=
+      Squarefree.squarefree_of_dvd (Nat.div_dvd_of_dvd (Finset.mem_filter.mp hq).2) (hsq q hq')
+    have h := ArithmeticFunction.abs_moebius_eq_one_of_squarefree hgsq
+    exact_mod_cast h
+  -- triangle inequality reduces |S_d| to the positive weight
+  have htri : |∑ q ∈ s.filter (fun q => d ∣ q),
+        ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+          * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)|
+      ≤ ∑ q ∈ s.filter (fun q => d ∣ q), (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) := by
+    have hw0 : ∀ q ∈ s.filter (fun q => d ∣ q),
+        0 ≤ deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2 := fun q _ =>
+      div_nonneg (deltaJ_nonneg n q) (by positivity)
+    have hmu1 : ∀ q ∈ s.filter (fun q => d ∣ q),
+        -1 ≤ ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+          ∧ ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ) ≤ 1 := fun q hq =>
+      abs_le.mp (le_of_eq (hmu q hq))
+    have hB : ∑ q ∈ s.filter (fun q => d ∣ q),
+        ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+          * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+        ≤ ∑ q ∈ s.filter (fun q => d ∣ q), (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) :=
+      Finset.sum_le_sum fun q hq => by
+        have h := mul_le_mul_of_nonneg_right (hmu1 q hq).2 (hw0 q hq)
+        rwa [one_mul] at h
+    have hA : -∑ q ∈ s.filter (fun q => d ∣ q), (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+        ≤ ∑ q ∈ s.filter (fun q => d ∣ q),
+        ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+          * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) := by
+      have hA' : ∑ q ∈ s.filter (fun q => d ∣ q),
+          (-(deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2))
+          ≤ ∑ q ∈ s.filter (fun q => d ∣ q),
+          ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+            * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) :=
+        Finset.sum_le_sum fun q hq => by
+          rw [← neg_one_mul]
+          exact mul_le_mul_of_nonneg_right (hmu1 q hq).1 (hw0 q hq)
+      rwa [Finset.sum_neg_distrib] at hA'
+    exact abs_le.mpr ⟨hA, hB⟩
+  -- the image of q ↦ q/d is inside the band range
+  have hinj : Set.InjOn (fun q : ℕ => q / d)
+      (s.filter (fun q => d ∣ q) : Set ℕ) := by
+    intro q₁ h₁ q₂ h₂ heq
+    have heq' : q₁ / d = q₂ / d := heq
+    have hd₁ : d ∣ q₁ := (Finset.mem_filter.mp h₁).2
+    have hd₂ : d ∣ q₂ := (Finset.mem_filter.mp h₂).2
+    rw [← Nat.div_mul_cancel hd₁, ← Nat.div_mul_cancel hd₂, heq']
+  have himage : ∑ q ∈ s.filter (fun q => d ∣ q),
+      (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+      = ∑ m ∈ (s.filter (fun q => d ∣ q)).image (fun q => q / d),
+          (deltaJ n (d*m) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2) := by
+    rw [Finset.sum_image (f := fun m => deltaJ n (d*m) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2)
+        (g := fun q => q / d) hinj]
+    refine Finset.sum_congr rfl fun q hq => ?_
+    rw [mul_comm d (q / d), Nat.div_mul_cancel (Finset.mem_filter.mp hq).2]
+  -- per-m bound via the decay estimate and φ(d*m) = φ(d)*φ(m)
+  have hstep : ∀ m ∈ (s.filter (fun q => d ∣ q)).image (fun q => q / d),
+      (deltaJ n (d*m) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2)
+        ≤ ((d:ℕ):ℝ) * (n:ℝ) / (2 * (Qf n:ℝ) * ((Nat.totient d : ℕ) : ℝ) ^ 2)
+          * (((m:ℕ):ℝ) / ((Nat.totient m : ℕ) : ℝ) ^ 2) := by
+    intro m hm
+    obtain ⟨q, hq, hmd⟩ := Finset.mem_image.mp hm
+    have hq' : q ∈ s := (Finset.mem_filter.mp hq).1
+    have hdq : d ∣ q := (Finset.mem_filter.mp hq).2
+    have hq0 : 0 < q := hFpos q hq
+    have hqdm : d * m = q := by rw [← hmd, mul_comm d (q / d), Nat.div_mul_cancel hdq]
+    have hm0 : 0 < m := by
+      rw [← hmd]
+      exact Nat.div_pos (Nat.le_of_dvd hq0 hdq) hd
+    have hdM0 : 0 < d * m := hqdm ▸ hq0
+    have hcop : Nat.Coprime d m := by
+      have hs2 : Squarefree (d * m) := by rw [hqdm]; exact hsq q hq'
+      exact Nat.coprime_of_squarefree_mul hs2
+    have hphi : ((Nat.totient (d*m) : ℕ) : ℝ)
+        = ((Nat.totient d : ℕ) : ℝ) * ((Nat.totient m : ℕ) : ℝ) := by
+      rw [Nat.totient_mul hcop, Nat.cast_mul]
+    have hrq : (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)/(((d*m:ℕ):ℝ)*(n:ℝ)) ≤ 1/2 := by
+      rw [hqdm]; exact hr q hq'
+    have hdJ := deltaJ_le_decay n (d*m) hn (by rw [hqdm]; exact hq0) hrq
+    have hdpos : 0 < ((Nat.totient d : ℕ) : ℝ) :=
+      by exact_mod_cast Nat.totient_pos.mpr hd
+    have hmpos : 0 < ((Nat.totient m : ℕ) : ℝ) :=
+      by exact_mod_cast Nat.totient_pos.mpr hm0
+    have hQ0 : 0 < (Qf n:ℝ) := by
+      unfold Qf
+      rw [pow_two]
+      exact Nat.cast_pos.mpr (Nat.mul_pos (Nat.log_pos (by norm_num) (by omega))
+        (Nat.log_pos (by norm_num) (by omega)))
+    have h1 : (deltaJ n (d*m) : ℝ) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2
+        ≤ (((d*m:ℕ):ℝ) * (n:ℝ) / (2 * (Qf n:ℝ)))
+            / (((Nat.totient d : ℕ) : ℝ) * ((Nat.totient m : ℕ) : ℝ)) ^ 2 := by
+      rw [hphi]
+      exact div_le_div_of_nonneg_right hdJ (by positivity)
+    have halg : (((d*m:ℕ):ℝ) * (n:ℝ) / (2 * (Qf n:ℝ)))
+            / (((Nat.totient d : ℕ) : ℝ) * ((Nat.totient m : ℕ) : ℝ)) ^ 2
+        = ((d:ℕ):ℝ) * (n:ℝ) / (2 * (Qf n:ℝ) * ((Nat.totient d : ℕ) : ℝ) ^ 2)
+          * (((m:ℕ):ℝ) / ((Nat.totient m : ℕ) : ℝ) ^ 2) := by
+      rw [Nat.cast_mul]
+      field_simp
+    exact h1.trans halg.le
+  -- assemble: sum over the image, then extend to the full band range
+  have himgsub : (s.filter (fun q => d ∣ q)).image (fun q => q / d)
+      ⊆ (Finset.range (Q1f n + 1)).filter (fun m => 0 < m) := by
+    intro m hm
+    obtain ⟨q, hq, hmd⟩ := Finset.mem_image.mp hm
+    have hq' : q ∈ s := (Finset.mem_filter.mp hq).1
+    have hlt : m < Q1f n + 1 := by
+      have h1 : m ≤ q := by rw [← hmd]; exact Nat.div_le_self q d
+      have h2 : q ≤ Q1f n := hsQ q hq'
+      omega
+    refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hlt, ?_⟩
+    rw [← hmd]
+    exact Nat.div_pos (Nat.le_of_dvd (hFpos q hq) (Finset.mem_filter.mp hq).2) hd
+  calc |∑ q ∈ s.filter (fun q => d ∣ q),
+        ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+          * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)|
+      ≤ ∑ q ∈ s.filter (fun q => d ∣ q), (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) :=
+      htri
+    _ = ∑ m ∈ (s.filter (fun q => d ∣ q)).image (fun q => q / d),
+          (deltaJ n (d*m) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2) := himage
+    _ ≤ ((d:ℕ):ℝ) * (n:ℝ) / (2 * (Qf n:ℝ) * ((Nat.totient d : ℕ) : ℝ) ^ 2)
+          * ∑ m ∈ (s.filter (fun q => d ∣ q)).image (fun q => q / d),
+              (((m:ℕ):ℝ) / ((Nat.totient m : ℕ) : ℝ) ^ 2) := by
+        have hfold : ((d:ℕ):ℝ) * (n:ℝ) / (2 * (Qf n:ℝ) * ((Nat.totient d : ℕ) : ℝ) ^ 2)
+            * ∑ m ∈ (s.filter (fun q => d ∣ q)).image (fun q => q / d),
+                (((m:ℕ):ℝ) / ((Nat.totient m : ℕ) : ℝ) ^ 2)
+            = ∑ m ∈ (s.filter (fun q => d ∣ q)).image (fun q => q / d),
+                ((d:ℕ):ℝ) * (n:ℝ) / (2 * (Qf n:ℝ) * ((Nat.totient d : ℕ) : ℝ) ^ 2)
+                  * (((m:ℕ):ℝ) / ((Nat.totient m : ℕ) : ℝ) ^ 2) :=
+          Finset.mul_sum _ _ _
+        rw [hfold]
+        exact Finset.sum_le_sum fun m hm => hstep m hm
+    _ ≤ ((d:ℕ):ℝ) * (n:ℝ) / (2 * (Qf n:ℝ) * ((Nat.totient d : ℕ) : ℝ) ^ 2)
+          * ∑ m ∈ (Finset.range (Q1f n + 1)).filter (fun m => 0 < m),
+              (((m:ℕ):ℝ) / ((Nat.totient m : ℕ) : ℝ) ^ 2) := by
+        refine mul_le_mul_of_nonneg_left
+          (Finset.sum_le_sum_of_subset_of_nonneg himgsub
+            (fun i _ _ => by positivity)) ?_
+        positivity
+
 lemma sixteen_pow_primeFactors_card_le (k : ℕ) (hk : 0 < k) :
     (16 : ℝ) ^ k.primeFactors.card ≤ 2 ^ 24 * (k : ℝ) := by
   have h6 : (Finset.range 16).filter Nat.Prime = {2, 3, 5, 7, 11, 13} := by decide
