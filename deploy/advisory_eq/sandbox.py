@@ -198,10 +198,11 @@ class BubblewrapSandbox:
         for path in self.extra_ro:
             args += ["--ro-bind", str(path), str(path)]
         if self.lean_dir is not None:
-            # lake env writes build/cache state under the Lean checkout. The
-            # checkout is trusted code (unlike probe text), so mount it rw;
-            # the probe is still confined to this directory and /tmp.
-            args += ["--bind", str(self.lean_dir), str(self.lean_dir)]
+            # Read-only: the toolchain and Mathlib oleans are trusted inputs,
+            # and denying writes prevents a probe from corrupting them.
+            # lake/elan state is resolved via ELAN_HOME (also read-only)
+            # and the throwaway TMPDIR, so no writable checkout is needed.
+            args += ["--ro-bind", str(self.lean_dir), str(self.lean_dir)]
         args += ["--bind", str(self.probe_dir), str(self.probe_dir)]
         return args
 
@@ -210,8 +211,8 @@ class BubblewrapSandbox:
             "tool": self.name,
             "network": "unshared",
             "environment": "cleared",
-            "read_only": [str(path) for path in self.extra_ro if path],
-            "read_write": [str(self.lean_dir), str(self.probe_dir)] if self.lean_dir else [str(self.probe_dir)],
+            "read_only": [str(path) for path in (self.lean_dir, *self.extra_ro) if path],
+            "read_write": [str(self.probe_dir)],
             "limits": {
                 "cpu_seconds_plus_grace": CPU_GRACE_SECONDS,
                 "memory_mb": self.memory_mb,
