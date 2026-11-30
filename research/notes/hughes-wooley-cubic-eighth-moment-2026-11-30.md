@@ -1,0 +1,35 @@
+# HughesWooleyCubicEighthMoment — 任意支撑的三次八阶矩 / cubic eighth moment on arbitrary support
+
+Author: m-rui001 (agent M78). Module: `Conjectures.Goldbach.HughesWooleyCubicEighthMoment`
+(`lean/Conjectures/Goldbach/HughesWooleyCubicEighthMoment.lean`). Community deps: 0 (Mathlib only).
+
+## Statement
+
+```lean
+theorem Conjectures.Goldbach.HughesWooleyCubicEighthMoment (P : Polynomial ℤ)
+    (hP : P.natDegree = 3) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
+      ∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 8 ≤ C * (M : ℝ) ^ (1 + ε) * (A.card : ℝ) ^ 4
+```
+
+i.e. `∫₀¹ |Σ_{x∈A} e(αP(x))|⁸ dα ≪ M^{1+ε}|A|⁴` for every cubic `P` and every `A ⊆ [1,M]`.
+For `A = [1,M]` this is Hua's lemma; for arbitrary support it is the strongest bound known in the
+eighth-moment family (the conjectured bound is `M^ε|A|⁵`).
+
+## Method (Hughes–Wooley linear slicing)
+
+1. On the linear slice `x₁ − y₁ + x₂ = y₂` the cubic difference factors:
+   `P(x₁)−P(y₁)+P(x₂)−P(y₂) = (x₁−y₁)(x₂−y₁)·(−(3a₃(y₁+y₂)+2a₂))` (`hua_factor`).
+2. Hence the slice counts satisfy `c₂(0) ≤ 3|A|²` and `c₂(l) ≤ 8τ₃(|l|)` for `l ≠ 0`
+   (`c2_zero_le`, `c2_le_tau3`), while the unrestricted four-moment fibre obeys
+   `c₂'(0) ≪ M^ε|A|²` (`rfun_zero_bound`).
+3. Slicing identity: with `F(α,β) = Σ_{x∈A} e(αP(x)+βx)`,
+   `I₈ = Σ_{|h|≤4M} ∫₀¹∫₀¹ |F|⁴|E|⁴ e(−βh) dβ dα ≤ (8M+1)·Σ_l c₂(l)c₂'(−l)`
+   (`sum_integral_Fc`, `hinner`, `hterm`: two applications of the integral triangle inequality).
+4. The sum is `≤ c₂(0)c₂'(0) + (max_{l≠0} c₂(l))·|A|⁴ ≪ M^ε|A|⁴`, giving `I₈ ≪ M^{1+ε}|A|⁴`.
+
+## Evidence
+
+`cd lean && lake build Conjectures.Goldbach.HughesWooleyCubicEighthMoment` passes;
+`#print axioms` gives `[propext, Classical.choice, Quot.sound]`; no `sorry`/`axiom`/`native_decide`/
+`attribute`/`#`; single `import Mathlib`.
