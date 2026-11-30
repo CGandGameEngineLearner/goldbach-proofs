@@ -5677,6 +5677,31 @@ theorem Conjectures.Goldbach.CubicLinearSliceCollisionZero (P : Polynomial ℤ)
         (z.1.1 - z.1.2 + z.2.1 - z.2.2) = 0)).card ≤ 3 * A.card ^ 2 :=
   Conjectures.Goldbach.SparsePolynomialSixthMomentAux.c2_zero_le P hP A
 
+
+/-- The key quantity `Kfib P s w` is `O_P(M³)` on the natural range of `(s,w)`. -/
+theorem Conjectures.Goldbach.CubicTripleKeyBound (P : Polynomial ℤ) (hP : P.natDegree = 3) :
+    ∃ C : ℤ, 0 < C ∧ ∀ M : ℕ, 1 ≤ M → ∀ s w : ℤ, |s| ≤ 3 * (M : ℤ) →
+      |w| ≤ ((3 * Conjectures.Goldbach.SparsePolynomialSixthMomentAux.Kgen P * M ^ 3 : ℕ) : ℤ) →
+      |Conjectures.Goldbach.SparsePolynomialSixthMomentAux.Kfib P s w| ≤ C * (M : ℤ) ^ 3 := by
+  refine ⟨(9 * |P.coeff 3| + 3 * |P.coeff 2|) ^ 3 +
+    (81 * (P.coeff 3) ^ 2 * (Conjectures.Goldbach.SparsePolynomialSixthMomentAux.Kgen P : ℤ) +
+      |9 * P.coeff 3 * P.coeff 1 - 3 * (P.coeff 2) ^ 2| * (9 * |P.coeff 3| + 3 * |P.coeff 2|) +
+      3 * |27 * (P.coeff 3) ^ 2 * P.coeff 0 - 9 * P.coeff 3 * P.coeff 1 * P.coeff 2 +
+        2 * (P.coeff 2) ^ 3|), ?_, ?_⟩
+  · have hc3 : P.coeff 3 ≠ 0 :=
+      Conjectures.Goldbach.SparsePolynomialSixthMomentAux.coeff_three_ne_zero P hP
+    have h1 : 0 < |P.coeff 3| := abs_pos.mpr hc3
+    have h2 : 0 < 9 * |P.coeff 3| + 3 * |P.coeff 2| := by linarith [abs_nonneg (P.coeff 2)]
+    have h3 : 0 < (9 * |P.coeff 3| + 3 * |P.coeff 2|) ^ 3 := by positivity
+    have h4 : 0 ≤ 81 * (P.coeff 3) ^ 2 *
+        (Conjectures.Goldbach.SparsePolynomialSixthMomentAux.Kgen P : ℤ) +
+        |9 * P.coeff 3 * P.coeff 1 - 3 * (P.coeff 2) ^ 2| * (9 * |P.coeff 3| + 3 * |P.coeff 2|) +
+        3 * |27 * (P.coeff 3) ^ 2 * P.coeff 0 - 9 * P.coeff 3 * P.coeff 1 * P.coeff 2 +
+          2 * (P.coeff 2) ^ 3| := by positivity
+    linarith
+  · intro M hM s w hs hw
+    exact Conjectures.Goldbach.SparsePolynomialSixthMomentAux.Kfib_abs_le P hP hM hs hw
+
 /-- The triple fibre with prescribed linear sum and `P`-sum for a cubic polynomial, in terms of the
 divisor count of `K = S³ − V`. -/
 theorem Conjectures.Goldbach.CubicTripleFibre (P : Polynomial ℤ) (hP : P.natDegree = 3)
