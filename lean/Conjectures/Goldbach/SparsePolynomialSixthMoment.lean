@@ -5,21 +5,35 @@ Sparse polynomial moments and prescribed-sum fibres
 ====================================================
 
 Self-contained module (no imports besides `Mathlib`).  Root-level theorems, all of them
-depending only on `propext`, `Classical.choice` and `Quot.sound`:
+depending only on `propext`, `Classical.choice` and `Quot.sound`.
 
-* `Conjectures.Goldbach.SparsePolynomialSixthMoment` — for every `P` with `2 ≤ P.natDegree`,
-  `∫₀¹ |Σ_{x∈A} e(α P(x))|⁶ dα ≤ C M^ε |A|⁴` for `A ⊆ [1,M]`;
-* `Conjectures.Goldbach.SparsePolynomialFourthMoment` — same with `∫ |·|⁴ ≤ C M^ε |A|²`;
-* `Conjectures.Goldbach.PolynomialPairDifferenceFibre` — `#{x,y ∈ A : P(x) − P(y) = T} ≤
-  2 (P.natDegree − 1) τ(|T|)` for `T ≠ 0`, any degree;
-* `Conjectures.Goldbach.CubicTripleFibre` — for a cubic `P`, the triples with prescribed linear
-  sum `s` and prescribed `P`-sum `w` number at most `4 τ(|K|)²` when `K = Kfib P s w ≠ 0`;
-* `Conjectures.Goldbach.CubicTripleFibreDegenerate` — for `K = 0` the fibre has at most `3 |A|`
-  elements;
-* `Conjectures.Goldbach.CubicDegenerateTriples` — the triples with `K = 0` number at most
-  `3 |A|²`;
-* `Conjectures.Goldbach.SparseCubicTwoParamSixthMoment` — for a cubic `P`,
-  `#{(a,b) ∈ A³×A³ : Σa = Σb, ΣP(a) = ΣP(b)} ≤ C M^ε |A|³`.
+General tools
+* `DivisorCountRpow` — `τ(n) ≤ C n^ε` for every `ε > 0` and `n > 0`;
+* `CubicTripleIdentity` — with `yᵢ = 3c₃xᵢ + c₂`, a triple with `Σx = s` and `ΣP(x) = w` satisfies
+  `3(y₁+y₂)(y₂+y₃)(y₃+y₁) = Kfib P s w`;
+* `CubicLinearSliceFactor` — on the linear slice `ldiff z = 0` the cubic difference factors;
+* `CubicTripleKeyBound` — `|Kfib P s w| ≤ C(P) M³` on the natural range of `(s,w)`.
+
+Fibres
+* `PolynomialPairDifferenceFibre` — `#{x,y ∈ A : P(x) − P(y) = T} ≤ 2(k−1) τ(|T|)` for `T ≠ 0`;
+* `PolynomialPairDifferenceZeroFibre` — `#{x,y ∈ A : P(x) = P(y)} ≤ k |A|`;
+* `CubicTripleFibre` — for a cubic, the triples with prescribed linear sum `s` and prescribed
+  `P`-sum `w` number at most `4 τ(|K|)²` when `K = Kfib P s w ≠ 0`;
+* `CubicTripleFibreDegenerate` — for `K = 0` the fibre has at most `3 |A|` elements;
+* `CubicDegenerateTriples` — the triples with `K = 0` number at most `3 |A|²`;
+* `CubicLinearSliceCollision` — cubic collisions on the linear slice with `P`-difference `l ≠ 0`
+  number at most `8 τ₃(|l|)`;
+* `CubicLinearSliceCollisionZero` — at `l = 0` they number at most `3 |A|²`;
+* `QuadraticTripleFibreConic` — triples with `Σx = s`, `Σx² = q` inject into the integer points of
+  the conic `3X² + Y² = 6q − 2s²`.
+
+Moments
+* `SparsePolynomialFourthMoment` — `∫₀¹ |Σ_{x∈A} e(α P(x))|⁴ dα ≤ C M^ε |A|²`, any `deg P ≥ 2`;
+* `SparsePolynomialSixthMoment` — `∫₀¹ |Σ_{x∈A} e(α P(x))|⁶ dα ≤ C M^ε |A|⁴`, any `deg P ≥ 2`;
+* `SparseCubicTwoParamSixthMoment` — `#{(a,b) ∈ A³×A³ : Σa = Σb, ΣP(a) = ΣP(b)} ≤ C M^ε |A|³`
+  for a cubic;
+* `SparseQuadraticTwoParamSixthMoment` / `SparseGeneralQuadraticTwoParamSixthMoment` — the same
+  for the pure / a general quadratic, conditional on `r(n) := #{(X,Y) : 3X² + Y² = n} ≤ 2τ(|n|)+1`.
 
 Here `Kfib P s w = S³ − V` with `S = 3 c₃ s + 3 c₂` and
 `V = 27 c₃² w − (9 c₃ c₁ − 3 c₂²) S − 3 (27 c₃² c₀ − 9 c₃ c₁ c₂ + 2 c₂³)`, the quantity produced by
