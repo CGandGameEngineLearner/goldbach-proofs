@@ -18775,8 +18775,8 @@
       "imports": [
         "Conjectures.Goldbach.FinitePostBoundaryThrough524288"
       ],
-      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough786432",
       "file": "lean/Conjectures/Goldbach/FinitePostBoundaryThrough786432.lean",
+      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough786432",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19394,8 +19394,8 @@
         "Conjectures.Goldbach.Rfc11Top316SixRepairs",
         "Conjectures.Goldbach.Rfc11DescendingTail"
       ],
-      "module": "Conjectures.Goldbach.Rfc11Top316TailThrough32768",
       "file": "lean/Conjectures/Goldbach/Rfc11Top316TailThrough32768.lean",
+      "module": "Conjectures.Goldbach.Rfc11Top316TailThrough32768",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -20218,28 +20218,6 @@
       "route_source": "linnik-all-range"
     },
     {
-      "id": "L-goldbach-linnik-twelve-high-range-unconditional",
-      "statement": "∀ N : ℕ, (2 ^ 13 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 12 → ℕ, N = p + q + ∑ i : Fin 12, 2 ^ (a i + 1))",
-      "plain_statement": {
-        "zh": "每个偶数 N > (2¹³ − 2)·2⁶¹ + 4·10¹⁸ 都是两个素数加恰好 12 个二的正整数次幂之和，且不假设 GRH。",
-        "en": "Every even N > (2¹³ − 2)·2⁶¹ + 4·10¹⁸ is two primes plus exactly 12 positive powers of two, with no GRH hypothesis."
-      },
-      "brief": {
-        "zh": "L-goldbach-linnik-twelve-high-range-grh 的无条件版本：该条目的 GRH 前提可由 ResearchSupport.GRH 导出的 LFunction_ne_zero_of_half_lt_re（1/2 右侧无零点）一行填入，故登记本题以便在不假设 GRH 的形式下推进高段。可核验性现状见对应的路线 PR 正文。",
-        "en": "The unconditional form of L-goldbach-linnik-twelve-high-range-grh: its GRH hypothesis is discharged by LFunction_ne_zero_of_half_lt_re exported from ResearchSupport.GRH, so this target is registered to carry the high range without assuming GRH. Current verifiability is stated in the accompanying roadmap PR text."
-      },
-      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/notes/LINNIK_GOLDBACH_SPEC.md",
-      "program": "grh",
-      "role": "lemma",
-      "parallel": true,
-      "depends_on": [],
-      "imports": ["ResearchSupport.GRH"],
-      "file": "lean/Conjectures/Goldbach/LinnikTwelveHighRangeUnconditional.lean",
-      "module": "Conjectures.Goldbach.LinnikTwelveHighRangeUnconditional",
-      "track": "linnik-all-range",
-      "route_source": "linnik-all-range"
-    },
-    {
       "id": "L-goldbach-linnik-twelve-high-range-reduction",
       "statement": "(∀ N d : ℕ, (2 ^ 13 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → 7 ≤ d → d ≤ 10 → ¬ (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 12 → ℕ, N = p + q + ∑ i : Fin 12, 2 ^ (a i + 1)) → let L : ℕ := Nat.log 2 (101 * N / 800); let Le : ℝ := ((L - 2 : ℕ) : ℝ); let wf : ℕ → ℝ := fun m => if m = 1 ∨ m = L then 1 / 3 else if m = 2 ∨ m + 1 = L then 2 / 3 else 1; let th : ℕ → ℝ := fun n => if Nat.Prime n then Real.log (n : ℝ) else 0; let w : ℕ → ℝ := fun n => Real.sin (Real.pi * (n : ℝ) / (N : ℝ)) ^ 2; let cnt : ℕ → ℝ := fun M => ∑ n ∈ Finset.Ico 1 M, th n * th (M - n) * w n * w (M - n); let c : ℕ → ℝ := fun r => (Nat.choose d r : ℝ) * (-1 / 5 : ℝ) ^ r / (4 / 5 : ℝ) ^ d; let W : ℝ := ∑ r ∈ Finset.range (d + 1), c r * ∑ m : (Fin (12 - r) → Fin L), (∏ i, wf ((m i : ℕ) + 1) / Le) * (if ∑ i, 2 ^ ((m i : ℕ) + 1) < N then cnt (N - ∑ i, 2 ^ ((m i : ℕ) + 1)) else 0); let bad : ℕ → ℕ := fun j => ((Finset.univ : Finset (Fin j → Fin 4)).filter (fun f => ∑ i, 2 ^ (f i : ℕ) < 12)).card; let U : ℝ := ∑ r ∈ Finset.Icc 1 d, |c r| * (bad (12 - r) : ℝ) * (N : ℝ) * Real.log (N : ℝ) ^ 2 / Le ^ (12 - r); |W| ≤ U) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 13 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → ∃ d : ℕ, 7 ≤ d ∧ d ≤ 10 ∧ (let L : ℕ := Nat.log 2 (101 * N / 800); let Le : ℝ := ((L - 2 : ℕ) : ℝ); let wf : ℕ → ℝ := fun m => if m = 1 ∨ m = L then 1 / 3 else if m = 2 ∨ m + 1 = L then 2 / 3 else 1; let th : ℕ → ℝ := fun n => if Nat.Prime n then Real.log (n : ℝ) else 0; let w : ℕ → ℝ := fun n => Real.sin (Real.pi * (n : ℝ) / (N : ℝ)) ^ 2; let cnt : ℕ → ℝ := fun M => ∑ n ∈ Finset.Ico 1 M, th n * th (M - n) * w n * w (M - n); let c : ℕ → ℝ := fun r => (Nat.choose d r : ℝ) * (-1 / 5 : ℝ) ^ r / (4 / 5 : ℝ) ^ d; let W : ℝ := ∑ r ∈ Finset.range (d + 1), c r * ∑ m : (Fin (12 - r) → Fin L), (∏ i, wf ((m i : ℕ) + 1) / Le) * (if ∑ i, 2 ^ ((m i : ℕ) + 1) < N then cnt (N - ∑ i, 2 ^ ((m i : ℕ) + 1)) else 0); let bad : ℕ → ℕ := fun j => ((Finset.univ : Finset (Fin j → Fin 4)).filter (fun f => ∑ i, 2 ^ (f i : ℕ) < 12)).card; let U : ℝ := ∑ r ∈ Finset.Icc 1 d, |c r| * (bad (12 - r) : ℝ) * (N : ℝ) * Real.log (N : ℝ) ^ 2 / Le ^ (12 - r); U < W)) → ((∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ N : ℕ, (2 ^ 13 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 12 → ℕ, N = p + q + ∑ i : Fin 12, 2 ^ (a i + 1)))",
       "plain_statement": {
@@ -20258,6 +20236,30 @@
       "imports": [],
       "file": "lean/Conjectures/Goldbach/LinnikTwelveHighRangeReduction.lean",
       "module": "Conjectures.Goldbach.LinnikTwelveHighRangeReduction",
+      "track": "linnik-all-range",
+      "route_source": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-twelve-high-range-unconditional",
+      "statement": "∀ N : ℕ, (2 ^ 13 - 2) * 2 ^ 61 + 4 * 10 ^ 18 < N → Even N → (∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 12 → ℕ, N = p + q + ∑ i : Fin 12, 2 ^ (a i + 1))",
+      "plain_statement": {
+        "zh": "每个偶数 N > (2¹³ − 2)·2⁶¹ + 4·10¹⁸ 都是两个素数加恰好 12 个二的正整数次幂之和，且不假设 GRH。",
+        "en": "Every even N > (2¹³ − 2)·2⁶¹ + 4·10¹⁸ is two primes plus exactly 12 positive powers of two, with no GRH hypothesis."
+      },
+      "brief": {
+        "zh": "L-goldbach-linnik-twelve-high-range-grh 的无条件版本：该条目的 GRH 前提可由 ResearchSupport.GRH 导出的 LFunction_ne_zero_of_half_lt_re（1/2 右侧无零点）一行填入，故登记本题以便在不假设 GRH 的形式下推进高段。可核验性现状见对应的路线 PR 正文。",
+        "en": "The unconditional form of L-goldbach-linnik-twelve-high-range-grh: its GRH hypothesis is discharged by LFunction_ne_zero_of_half_lt_re exported from ResearchSupport.GRH, so this target is registered to carry the high range without assuming GRH. Current verifiability is stated in the accompanying roadmap PR text."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/00452dcaecaf65745301ae0013a5e173d2c97699/1%2B1/notes/LINNIK_GOLDBACH_SPEC.md",
+      "program": "grh",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [
+        "ResearchSupport.GRH"
+      ],
+      "file": "lean/Conjectures/Goldbach/LinnikTwelveHighRangeUnconditional.lean",
+      "module": "Conjectures.Goldbach.LinnikTwelveHighRangeUnconditional",
       "track": "linnik-all-range",
       "route_source": "linnik-all-range"
     },
@@ -25343,8 +25345,8 @@
         "Conjectures.Goldbach.SwitchingSieveEdgeIntegrals"
       ],
       "challenge_only": true,
-      "module": "Conjectures.Goldbach.RefinedChenCount17693",
       "file": "lean/Conjectures/Goldbach/RefinedChenCount17693.lean",
+      "module": "Conjectures.Goldbach.RefinedChenCount17693",
       "track": "weak-chen-bounds",
       "route_source": "weak-chen-bounds"
     },
