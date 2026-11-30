@@ -1,5 +1,32 @@
 import Mathlib
 
+/-!
+Sparse polynomial moments and prescribed-sum fibres
+====================================================
+
+Self-contained module (no imports besides `Mathlib`).  Root-level theorems, all of them
+depending only on `propext`, `Classical.choice` and `Quot.sound`:
+
+* `Conjectures.Goldbach.SparsePolynomialSixthMoment` — for every `P` with `2 ≤ P.natDegree`,
+  `∫₀¹ |Σ_{x∈A} e(α P(x))|⁶ dα ≤ C M^ε |A|⁴` for `A ⊆ [1,M]`;
+* `Conjectures.Goldbach.SparsePolynomialFourthMoment` — same with `∫ |·|⁴ ≤ C M^ε |A|²`;
+* `Conjectures.Goldbach.PolynomialPairDifferenceFibre` — `#{x,y ∈ A : P(x) − P(y) = T} ≤
+  2 (P.natDegree − 1) τ(|T|)` for `T ≠ 0`, any degree;
+* `Conjectures.Goldbach.CubicTripleFibre` — for a cubic `P`, the triples with prescribed linear
+  sum `s` and prescribed `P`-sum `w` number at most `4 τ(|K|)²` when `K = Kfib P s w ≠ 0`;
+* `Conjectures.Goldbach.CubicTripleFibreDegenerate` — for `K = 0` the fibre has at most `3 |A|`
+  elements;
+* `Conjectures.Goldbach.CubicDegenerateTriples` — the triples with `K = 0` number at most
+  `3 |A|²`;
+* `Conjectures.Goldbach.SparseCubicTwoParamSixthMoment` — for a cubic `P`,
+  `#{(a,b) ∈ A³×A³ : Σa = Σb, ΣP(a) = ΣP(b)} ≤ C M^ε |A|³`.
+
+Here `Kfib P s w = S³ − V` with `S = 3 c₃ s + 3 c₂` and
+`V = 27 c₃² w − (9 c₃ c₁ − 3 c₂²) S − 3 (27 c₃² c₀ − 9 c₃ c₁ c₂ + 2 c₂³)`, the quantity produced by
+the identity `27 c₃² P(x) = y³ + λ y + μ`, `y = 3 c₃ x + c₂`, together with
+`(y₁+y₂+y₃)³ − Σ yᵢ³ = 3 (y₁+y₂)(y₂+y₃)(y₃+y₁)`.
+-/
+
 namespace Conjectures.Goldbach.SparsePolynomialSixthMomentAux
 
 open Complex MeasureTheory Polynomial

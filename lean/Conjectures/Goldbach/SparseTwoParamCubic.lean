@@ -1,5 +1,22 @@
 import Mathlib
 
+/-!
+Two-parameter (linearly constrained) sparse moments for cubics
+=============================================================
+
+Self-contained module (no imports besides `Mathlib`).  Root-level theorems, all of them
+depending only on `propext`, `Classical.choice` and `Quot.sound`:
+
+* `Conjectures.Goldbach.SparseTwoParamCubic` — `#{Σa = Σb, Σa³ = Σb³} ≤ C M^ε |A|³` for
+  `A ⊆ [1,M]` (pairs of triples);
+* `Conjectures.Goldbach.SparseTwoParamCubicEighth` — `#{Σa = Σb, Σa³ = Σb³} ≤ C M^ε |A|⁵`
+  (pairs of quadruples);
+* `Conjectures.Goldbach.SparseGeneralCubicTwoParamEighth` — for a cubic `P` with `0 < c₃` and
+  `1 ≤ 3 c₃ + c₂`, `#{Σa = Σb, ΣP(a) = ΣP(b)} ≤ C M^ε |A|⁵`; obtained from the pure-cubic
+  statement through the affine change of variables `y = 3 c₃ x + c₂`, under which the linear
+  constraint is preserved and the `λ y` and `μ` terms cancel.
+-/
+
 namespace Conjectures.Goldbach.SparseTwoParamCubicAux
 
 open Finset
