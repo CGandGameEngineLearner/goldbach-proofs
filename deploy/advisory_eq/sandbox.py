@@ -112,6 +112,7 @@ class BubblewrapSandbox:
         self.lean_dir = Path(lean_dir).resolve() if lean_dir else None
         self.probe_dir = Path(probe_dir).resolve()
         self.extra_ro = [Path(path).resolve() for path in extra_ro if Path(path).exists()]
+        self.home = Path.home().resolve()
         self.memory_mb = int(memory_mb)
         self.max_processes = int(max_processes)
         self.file_size_mb = int(file_size_mb)
@@ -151,13 +152,15 @@ class BubblewrapSandbox:
         bwrap += self._mounts()
         # elan shims must find the preinstalled toolchain without a network:
         # ELAN_HOME points at ~/.elan, which is read-only mounted via extra_ro.
-        # Without this, an empty tmpfs HOME makes elan try to download a
-        # toolchain, which fails immediately because the network is unshared.
         elan_home = next((p for p in self.extra_ro if p.name == ".elan"), None)
         elan_env = ["--setenv", "ELAN_HOME", str(elan_home)] if elan_home else []
+        # lake/elan (and Lean's olean lookup) resolve their state from $HOME.
+        # An empty tmpfs HOME makes lake compute a different LEAN_PATH and
+        # fail to read Mathlib oleans; bind the host home read-only instead.
+        # Writable scratch stays on tmpfs via TMPDIR.
         bwrap += ["--proc", "/proc", "--dev", "/dev",
                   "--tmpfs", "/tmp", "--dir", "/tmp/advisory-home",
-                  "--setenv", "HOME", "/tmp/advisory-home",
+                  "--setenv", "HOME", str(self.home),
                   "--setenv", "TMPDIR", "/tmp/advisory-home",
                   *elan_env,
                   "--setenv", "PATH", os.environ.get("PATH", "/usr/bin:/bin")]
@@ -197,6 +200,8 @@ class BubblewrapSandbox:
                     args += ["--ro-bind", path, path]
         for path in self.extra_ro:
             args += ["--ro-bind", str(path), str(path)]
+        if self.home != Path("/"):
+            args += ["--ro-bind", str(self.home), str(self.home)]
         if self.lean_dir is not None:
             # Read-only: the toolchain and Mathlib oleans are trusted inputs,
             # and denying writes prevents a probe from corrupting them.
