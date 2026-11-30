@@ -5618,6 +5618,14 @@ theorem Conjectures.Goldbach.SparseGeneralQuadraticTwoParamSixthMoment (P : Poly
   Conjectures.Goldbach.SparsePolynomialSixthMomentAux.sparse_general_quadratic_two_param_sixth
     P hP hrep hε
 
+
+/-- The pair-difference fibre at `T = 0`: at most `deg P · |A|` pairs. -/
+theorem Conjectures.Goldbach.PolynomialPairDifferenceZeroFibre (P : Polynomial ℤ)
+    (hP : 0 < P.natDegree) (A : Finset ℤ) :
+    (((A.product A).filter (fun p : ℤ × ℤ => P.eval p.1 - P.eval p.2 = 0)).card) ≤
+      P.natDegree * A.card :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.rhoG_zero_le P hP A
+
 /-- The triple fibre with prescribed linear sum and `P`-sum for a cubic polynomial, in terms of the
 divisor count of `K = S³ − V`. -/
 theorem Conjectures.Goldbach.CubicTripleFibre (P : Polynomial ℤ) (hP : P.natDegree = 3)
