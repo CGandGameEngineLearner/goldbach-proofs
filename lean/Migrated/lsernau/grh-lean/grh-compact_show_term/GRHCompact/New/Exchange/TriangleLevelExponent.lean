@@ -116,9 +116,17 @@ lemma intAlgPart_eq_mul_L : ∃ A ≠ 0, ∀ ϑ, intAlgPart H ϑ =
   A * (p.ν * ϑ.toAutChar)⁻¹.L ({w | D.IsChosen w} ∪ ϑ.Q) p.z := by
   have h ϑ := (lValueData H ϑ).inner_trivialLift_self_eq_L H.1.symm H.2
   refine ⟨_, ?_,
-    fun ϑ ↦ by simp_all [trivialLift, norm_smul, div_eq_iff, mul_pow, range_chosen, levelPlaces,
-    ← ϑ.Q.prod_coe_sort, ← mul_assoc, -Fintype.card_pi]; dsimp +instances [levelPlaces, AuxPair.κ]⟩
-  simpa [ne_of_gt, -Fintype.card_pi, H] using (h .one).1
+    fun ϑ ↦ by simp_all [trivialLift, norm_smul, mul_pow, range_chosen, levelPlaces,
+    ← ϑ.Q.prod_coe_sort, ← mul_assoc, -Fintype.card_pi]; dsimp +instances [levelPlaces, AuxPair.κ]; have hP : (∏ i ∈ ϑ.Q.attach, ((i.1).q : ℂ)) ^ (2 * p.z - 1) ≠ 0 := pow_ne_zero _ (prod_ne_zero_iff.2 fun i _ ↦ Nat.cast_ne_zero.mpr (zero_lt_one.trans i.1.one_lt_q).ne'); refine (div_eq_iff hP).mpr (congrArg (· * _) rfl)⟩
+  have hp : ∀ (a : ℂ) (k l : ℕ), a ≠ 0 → (a ^ k) ^ l ≠ 0 := fun a k l ha ↦
+    pow_ne_zero l (pow_ne_zero k ha)
+  refine mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero ?_ ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_) ?_
+  all_goals first
+    | exact hp _ _ _ (Nat.cast_ne_zero.mpr (NeZero.ne _))
+    | exact hp _ _ _ (Nat.cast_ne_zero.mpr P.d_prime.ne_zero)
+    | exact hp _ _ _ (by simp)
+    | simp [ne_of_gt, -Fintype.card_pi] <;> done
+    | simpa [ne_of_gt, -Fintype.card_pi, H] using (h .one).1
 
 /-- For a pair p, a tame character ϑ of modulus Q and a sign s = ±1, the ratio `Data.Pair.ratio` of
 twisted to untwisted L-values at ϑ^s and Q is non-zero and real. -/
@@ -139,7 +147,8 @@ lemma ratio_eq_intAlgPart_div : p.ratio ϑ = intAlgPart H ϑ / intAlgPart H .one
 
 /-- For a pair (ν, z) with z ≥ 2 and every tame character ϑ, the form Ξ (`Data.Pair.trivialLift`)
 lifted from the definite U(1) to the definite U(2z) with the character νϑ is non-zero. -/
-@[simp] lemma trivialLift_ne_zero : trivialLift H ϑ ≠ 0 := by simpa using intAlgPart_ne_zero H ϑ
+@[simp] lemma trivialLift_ne_zero : trivialLift H ϑ ≠ 0 := fun e ↦
+  intAlgPart_ne_zero H ϑ (by simp [intAlgPart, e])
 
 end Data.Pair
 

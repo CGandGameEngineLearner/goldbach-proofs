@@ -134,7 +134,7 @@ lemma exists_stdExchange_top {t t'} {W : Space E a t} (D₁ :
       |>.2.1), x, gram_mul (_ * _), U.gram_invariant (J := J), g₁, eg.eq_of_nhds]
     simp [-val_map_apply]]
   by_cases o : σ y = 0; simp [τ, o]
-  simp +zetaDelta [𝔠.hasWeight.baseChange_apply_inf, ideleAbs_eq_prod_of_v_eq_one, ← conj_mul',
+  simp +zetaDelta [-Equiv.trans_refl, -Equiv.prodCongr_refl_refl, 𝔠.hasWeight.baseChange_apply_inf, ideleAbs_eq_prod_of_v_eq_one, ← conj_mul',
     ← hu o, rep_apply_apply, ← norm_prod, thetaIntegral,
     ← map_mul, pow_mul, hj, pow_add, ← thetaLarge_eq_apply_one_of_even_rank D₁ 𝔠 hn r₁ ‹_›, congrFun
     ‹_ = _›, prod_pow, comp_def, -norm_pow, thetaOnRealData_boxProd_eq_mul, _root_.zpow_mul,

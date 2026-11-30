@@ -105,10 +105,17 @@ lemma exchange_of_partners {E} [Field E] [CMType E] [WeilData E] {n m r p b} [Fi
     c * ∫ h, pairTheta U W γ γ (localDatum U W y Ψ 𝔠.readsAt) (h, g) ∂U.quotMeasure := by
   let f := flipCoords (E := E) (s := s) star_normNegOne_mul_self (t := u) rfl
   have : IsRapidDatum
-    (f.realMap y) := by simpa [IsRapidDatum, weightedNorm, enorm, fun x ↦ (eq_of_forall_ge_iff (by
-    simp [f, flipCoords, starCoordEquiv, ↓pi_nnnorm_le_iff, nnnorm]; tauto) : ‖f.realEquiv
-    x‖₊ = ‖x‖₊), ← (Heisenberg.IsVacuum.measurePreserving_equiv (realHeis 1) (realHeis 1)
-    f.vac_realEquiv).lintegral_comp_emb f.realEquiv.measurableEmbedding] using! hy
+    (f.realMap y) := by
+    have hsgn : ∀ σ : ℤˣ, ‖(σ : ℤ)‖₊ = 1 := fun σ ↦ by
+      rcases Int.units_eq_one_or σ with h | h <;> simp [h]
+    have hre : ∀ x, ‖f.realEquiv x‖ₑ = ‖x‖ₑ := fun x ↦ by
+      have h : ‖f.realEquiv x‖₊ = ‖x‖₊ := eq_of_forall_ge_iff (by
+        simp [f, flipCoords, starCoordEquiv, ↓pi_nnnorm_le_iff, hsgn]
+        exact fun c ↦ ⟨fun h a i j ↦ h a j i, fun h a i j ↦ h a j i⟩)
+      exact congrArg (fun c : NNReal ↦ (c : ENNReal)) h
+    simpa [IsRapidDatum, weightedNorm, Std.realMap, hre,
+      ← (Heisenberg.IsVacuum.measurePreserving_equiv (realHeis 1) (realHeis 1)
+      f.vac_realEquiv).lintegral_comp_emb f.realEquiv.measurableEmbedding] using! hy
   obtain ⟨_, w, a, e, -⟩ := exists_rapid_with_realSlice A.symm _ _ (u_smooth _) this
     (u_compact_support _) u_nonneg 0 ((u_support _).ge (by simp))
   obtain ⟨⟨x, u, rfl, H⟩, _, k⟩ := exists_stdExchange_top (removePlanes ..) (removePlanes _ X)
@@ -131,6 +138,11 @@ lemma exchange_of_partners {E} [Field E] [CMType E] [WeilData E] {n m r p b} [Fi
     congr!; dsimp; rw [← P.right_mul _ ⟨.scalar _ t, rfl⟩, mul_comm]; congr
     all_goals (try unfold f flipCoords starCoordEquiv); simp [vecToMat, funext_iff, mul_left_comm,
       star_idem, starRingEnd_apply, Set.conjClosure, ← ext_iff, field, t]
+    all_goals
+      intro x a b
+      simp only [← Set.star_preimage]
+      rw [show star ⁻¹' (star ⁻¹' (↑𝔠.S : Set (FinPlace E))) = ↑𝔠.S from
+        Set.ext fun w ↦ by simp [star_star]]
   convert congr((rankTwist 𝔠.ν⁻¹ n).1 g.det * $(sub_eq_zero.1
     ((R m P).2.symm.trans ((isPrimitiveMatrix_firstCols σ (one_mem _)).rec fun j ⟨s, i, e⟩ ↦
     (partner_mem_of_stdColDatum h.comp_mul_mem_ker (inf_le_left.trans h.le_schwartzBruhat) m P ((R
@@ -178,7 +190,7 @@ lemma exists_equalRankThetaRatio_value k (hk : card n = 2 * k + 2 * negCount s) 
       rw [IsVacuum.map_eq_integral]
       convert! (θ _ ∘L (pairWeil ..) _ ∘L (integrated _).flip _).integral_comp_comm i
       rw [map_smul, map_smul]
-      convert! congrArg _ (thetaOnRealData_boxProd_eq_mul ..)
+      convert! congrArg _ (thetaOnRealData_boxProd_eq_mul (W₁ := Y) ..)
       erw [← heisOp_tmul, tmul_vacElem]) ((thetaLarge_eq_apply_one_of_even_rank P _ ?q R _).trans
       (h₀ _ _ R))) (isRapidDatum_integral (by fun_prop) fun _ ↦ (eq_top_mono
       (lintegral_weightedNorm_smul_le fun y ↦ by grw [weightedNorm_smul, weightedNorm_realHeisOp_le,

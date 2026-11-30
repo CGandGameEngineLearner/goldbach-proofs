@@ -25,16 +25,19 @@ lemma stdLevelIndex_lastResLevel_eq : ∃ C, ∃ k : ℤ, ∀ ϑ :
   let := Prop.linearOrder
   have f n w : _ = Nat.card (GL (D.GridIndex false 0 n) _) :=
     K n (ResField ((D.levelPlaces ϑ).twistPlace w)) ▸ index_mul_card _
-  simp +instances [inf_top_eq, inf_bot_eq, ↓fun R [CommRing R] ↦ (ext fun _ ↦ forall₂_congr
+  have hQ : (∏ i, ((D.levelPlaces ϑ.toTameChar).twistPlace i).q : ℂ) ≠ 0 :=
+    prod_ne_zero_iff.2 fun i _ ↦ Nat.cast_ne_zero.mpr
+      (zero_lt_one.trans ((D.levelPlaces ϑ.toTameChar).twistPlace i).one_lt_q).ne'
+  simp +instances [hQ, inf_top_eq, inf_bot_eq, ↓fun R [CommRing R] ↦ (ext fun _ ↦ forall₂_congr
     (by simp! [lt_iff_le_and_ne]) : parabolic (R := R) (· ∉ Set.range (.inl : D.RowIndex ↪ D.Y 1)) =
     parabolic (blockNumber 1)), AuxPair.gramFactor, auxPair, AuxPair.rankDiff, triangleOrder,
     triangleModulus, lastResLevel, ← f 1, ← f D.m, auxLevel, index_rangeParabolic,
     card_levelModulus_resRing, LevelPlaces.card_GL_levelModulus, field, card_ResField,
     relIndex_levelOf, Nat.card_pi, index_pi_univ, div_pow,
-    prod_eq_zero_iff, zpow_sub₀, zpow_add₀, zpow_mul, prod_pow,
+    zpow_sub₀, zpow_add₀, zpow_mul, prod_pow,
     -Nat.card_eq_fintype_card, Bool.cond_false, -Bool.cond_eq_ite,
     @univ_eq_empty (D.levelPlaces .one).TwistIndex _ ⟨nofun⟩]
-  field_simp [prod_eq_zero_iff, NeZero.ne]; ring!
+  field_simp [hQ, NeZero.ne, Finset.prod_ne_zero_iff, Nat.cast_ne_zero, Subgroup.index_ne_zero_of_finite]; ring!
 
 /-- For forms x, y of level g on U(Y₀), ⟨ι_ϑx, ι_ϑy⟩ = [K₀ : J_m]·d·⟨ux, uy⟩, where J_m = the level
 of `Data.lastResLevel` ϑ, d the dimension of the weight on Y_m, u the chain of m weighted lifts
