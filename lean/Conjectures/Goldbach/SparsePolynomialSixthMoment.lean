@@ -5626,6 +5626,18 @@ theorem Conjectures.Goldbach.PolynomialPairDifferenceZeroFibre (P : Polynomial �
       P.natDegree * A.card :=
   Conjectures.Goldbach.SparsePolynomialSixthMomentAux.rhoG_zero_le P hP A
 
+
+/-- The key identity behind the cubic triple fibre: with `yᵢ = 3c₃xᵢ + c₂`, a triple with
+`Σx = s` and `ΣP(x) = w` satisfies `3(y₁+y₂)(y₂+y₃)(y₃+y₁) = Kfib P s w`. -/
+theorem Conjectures.Goldbach.CubicTripleIdentity (P : Polynomial ℤ) (hP : P.natDegree = 3)
+    (A : Finset ℤ) (s w : ℤ) {z : (ℤ × ℤ) × ℤ}
+    (hz : z ∈ ((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+      (z.1.1 + z.1.2 + z.2) = s ∧ (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) = w)) :
+    3 * ((3 * P.coeff 3 * z.1.1 + P.coeff 2) + (3 * P.coeff 3 * z.1.2 + P.coeff 2)) *
+      ((3 * P.coeff 3 * z.1.2 + P.coeff 2) + (3 * P.coeff 3 * z.2 + P.coeff 2)) *
+      ((3 * P.coeff 3 * z.2 + P.coeff 2) + (3 * P.coeff 3 * z.1.1 + P.coeff 2)) = Kfib P s w :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.triple_fibre_key P hP A s w hz
+
 /-- The triple fibre with prescribed linear sum and `P`-sum for a cubic polynomial, in terms of the
 divisor count of `K = S³ − V`. -/
 theorem Conjectures.Goldbach.CubicTripleFibre (P : Polynomial ℤ) (hP : P.natDegree = 3)
