@@ -13,8 +13,8 @@ What the sandbox does (Linux, bubblewrap):
   whitelisted mounts: the system trees, the elan toolchain, the Lean/Mathlib
   checkout (read-only) and the probe directory (read-write);
 * privilege drop to `nobody` when the caller is root;
-* POSIX resource limits on CPU time, address space, file size, open files,
-  core dumps and process count (applied by the `sh` wrapper, so no
+* POSIX resource limits on CPU time, file size, open files, core dumps and
+  process count (no virtual-address cap: Lean mmaps many Mathlib oleans) (applied by the `sh` wrapper, so no
   `preexec_fn` is needed and the limits are thread-safe).
 
 Availability policy (see run_check.resolve_probe_policy):
@@ -36,7 +36,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-DEFAULT_MEMORY_MB = 8192
 DEFAULT_MAX_PROCESSES = 2048
 DEFAULT_FILE_SIZE_MB = 64
 DEFAULT_OPEN_FILES = 4096
@@ -104,7 +103,6 @@ class BubblewrapSandbox:
     _available = None
 
     def __init__(self, lean_dir, probe_dir, extra_ro=(),
-                 memory_mb=DEFAULT_MEMORY_MB,
                  max_processes=DEFAULT_MAX_PROCESSES,
                  file_size_mb=DEFAULT_FILE_SIZE_MB,
                  open_files=DEFAULT_OPEN_FILES):
@@ -113,7 +111,6 @@ class BubblewrapSandbox:
         self.probe_dir = Path(probe_dir).resolve()
         self.extra_ro = [Path(path).resolve() for path in extra_ro if Path(path).exists()]
         self.home = Path.home().resolve()
-        self.memory_mb = int(memory_mb)
         self.max_processes = int(max_processes)
         self.file_size_mb = int(file_size_mb)
         self.open_files = int(open_files)
@@ -148,11 +145,6 @@ class BubblewrapSandbox:
 
     def command(self, argv, cwd=None, cpu_seconds=120):
         """Wrap one probe command. Returns the argv to hand to subprocess.run."""
-        # Diagnostic escape hatch: apply only the rlimits, no namespace/mount
-        # isolation. Used by CI to tell bwrap isolation and rlimits apart when
-        # a toolchain regression appears; never set in normal operation.
-        if os.environ.get("ADVISORY_EQ_LIMITS_ONLY") == "1":
-            return ["sh", "-c", self._limit_script(cpu_seconds), "sh", *argv]
         bwrap = [self.bwrap, "--die-with-parent", "--new-session", "--unshare-all", "--clearenv"]
         bwrap += self._mounts()
         # elan shims must find the preinstalled toolchain without a network:
@@ -180,12 +172,15 @@ class BubblewrapSandbox:
     def _limit_script(self, cpu_seconds):
         # `ulimit` is a shell builtin; failures are ignored so an unsupported
         # option on an unusual sh never turns into an infrastructure error.
-        memory_kb = self.memory_mb * 1024
+        # No `ulimit -v`: Lean mmaps a large number of Mathlib oleans and a
+        # virtual-address cap breaks elaboration even when physical memory is
+        # plentiful. CPU time, file size, fd count, core dumps and process
+        # count remain bounded; RSS pressure is bounded by the OS/cgroup.
         file_blocks = self.file_size_mb * 2048  # 512-byte blocks
-        return ("ulimit -t %d 2>/dev/null; ulimit -v %d 2>/dev/null; "
-                "ulimit -f %d 2>/dev/null; ulimit -n %d 2>/dev/null; "
+        return ("ulimit -t %d 2>/dev/null; ulimit -f %d 2>/dev/null; "
+                "ulimit -n %d 2>/dev/null; "
                 "ulimit -c 0 2>/dev/null; ulimit -u %d 2>/dev/null; exec \"$@\"") % (
-            int(cpu_seconds) + CPU_GRACE_SECONDS, memory_kb, file_blocks,
+            int(cpu_seconds) + CPU_GRACE_SECONDS, file_blocks,
             self.open_files, self.max_processes)
 
     def _mounts(self):
@@ -211,7 +206,6 @@ class BubblewrapSandbox:
             "read_write": [str(self.probe_dir)],
             "limits": {
                 "cpu_seconds_plus_grace": CPU_GRACE_SECONDS,
-                "memory_mb": self.memory_mb,
                 "file_size_mb": self.file_size_mb,
                 "open_files": self.open_files,
                 "max_processes": self.max_processes,

@@ -358,11 +358,13 @@ class SandboxTests(unittest.TestCase):
         joined = " ".join(self.make().command(["lean", "x.lean"]))
         self.assertNotIn("ELAN_HOME", joined)
 
-    def test_limits_cap_cpu_memory_files_and_processes(self):
+    def test_limits_cap_cpu_files_and_processes(self):
         probe = self.make()
         script = probe.command(["lean", "x.lean"], cpu_seconds=120)[2]
         self.assertIn("ulimit -t 150", script)  # cpu_seconds + grace
-        self.assertIn(f"ulimit -v {sandbox.DEFAULT_MEMORY_MB * 1024}", script)
+        # No virtual-memory cap: Lean mmaps many Mathlib oleans; a -v cap
+        # breaks elaboration. RSS is bounded by the OS, not by ulimit -v.
+        self.assertNotIn("ulimit -v", script)
         self.assertIn("ulimit -n", script)
         self.assertIn(f"ulimit -u {sandbox.DEFAULT_MAX_PROCESSES}", script)
         self.assertIn("ulimit -c 0", script)

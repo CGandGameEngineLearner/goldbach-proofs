@@ -60,7 +60,7 @@ sandbox is the boundary; every input check is defense in depth:
 |---|---|
 | input | single-line statements only; comment markers, `sorry`, `@[` attributes and Lean command keywords (`run_elab`, `run_meta`, `run_cmd`, `run_tac`, `elab`, `macro`, `syntax`, `set_option`, `attribute`, ...) refused as tokens; each premise wrapped in parentheses inside its `def` |
 | process | bubblewrap: `--unshare-all` (network, pid, ipc, uts, cgroup and user namespaces), cleared environment, throwaway `HOME`/`TMPDIR` on tmpfs, whitelisted mounts only (`/usr`, `/etc`, elan toolchain and the Lean checkout read-only, probe directory read-write), `nobody` uid when the caller is root |
-| resources | `ulimit` caps on CPU time, address space, file size, open files, core dumps and process count |
+| resources | `ulimit` caps on CPU time, file size, open files, core dumps and process count (no virtual-address cap: Lean mmaps many Mathlib oleans) |
 | audit | `resource_limits.sandbox` in the report records the mode and limits; every probe result records `sandbox: bubblewrap` or `none` |
 
 Policy: bubblewrap available → all probes sandboxed. Not available →
@@ -275,8 +275,8 @@ warning in the report. On Windows/macOS only layers 0/1 run by default.
 
 Limits: per-probe subprocess timeout (default 120 s, manifest-overridable to
 1–600 s), heartbeat/recursion caps baked into each probe file, `--max-pairs`
-(default 200), `--jobs` (capped at 8), plus the sandbox caps in §3 (8 GiB
-address space, 64 MiB file size, 4096 open files, 2048 processes, CPU time =
+(default 200), `--jobs` (capped at 8), plus the sandbox caps in §3 (64 MiB
+file size, 4096 open files, 2048 processes, CPU time =
 probe timeout + 30 s). Heavy elaboration never runs inside a request path —
 there is no request path; the tool is offline/CI only.
 
