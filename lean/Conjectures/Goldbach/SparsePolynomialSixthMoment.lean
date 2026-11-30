@@ -4080,17 +4080,32 @@ theorem Conjectures.Goldbach.SparsePolynomialFourthMoment (P : Polynomial ℤ) (
       ((P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
         (((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε)) * (A.card : ℝ) ^ 2 := by
     have hpos : 0 ≤ (A.card : ℝ) ^ 2 := by positivity
-    have := mul_le_mul_of_nonneg_right (by linarith [hK2] : (P.natDegree : ℝ) ^ 2 +
-        2 * (P.natDegree : ℝ) * C₀ * ((2 * Kgen P * M ^ P.natDegree : ℕ) : ℝ) ^
-          (ε / P.natDegree) ≤ (P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
-        (((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε)) hpos
-    linarith
+    have hstep : (P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
+        ((2 * Kgen P * M ^ P.natDegree : ℕ) : ℝ) ^ (ε / P.natDegree) ≤
+        (P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
+        (((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε) := by
+      calc (P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
+            ((2 * Kgen P * M ^ P.natDegree : ℕ) : ℝ) ^ (ε / P.natDegree)
+          = 2 * (P.natDegree : ℝ) * C₀ * ((2 * Kgen P * M ^ P.natDegree : ℕ) : ℝ) ^
+              (ε / P.natDegree) + (P.natDegree : ℝ) ^ 2 := by ring
+        _ ≤ 2 * (P.natDegree : ℝ) * C₀ * (((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) *
+              (M : ℝ) ^ ε) + (P.natDegree : ℝ) ^ 2 := add_le_add_left hK2 _
+        _ = (P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
+              (((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε) := by ring
+    have hmul := mul_le_mul_of_nonneg_right hstep hpos
+    exact h.trans hmul
   have hfinal : ((P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
         (((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε)) * (A.card : ℝ) ^ 2 ≤
       ((P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
         ((2 * Kgen P : ℝ)) ^ (ε / P.natDegree)) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by
     have hk : (P.natDegree : ℝ) ^ 2 * (A.card : ℝ) ^ 2 ≤
-        (P.natDegree : ℝ) ^ 2 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by nlinarith
+        (P.natDegree : ℝ) ^ 2 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by
+      have hpos : 0 ≤ (P.natDegree : ℝ) ^ 2 * (A.card : ℝ) ^ 2 := by positivity
+      calc (P.natDegree : ℝ) ^ 2 * (A.card : ℝ) ^ 2
+          = (P.natDegree : ℝ) ^ 2 * (A.card : ℝ) ^ 2 * 1 := by ring
+        _ ≤ (P.natDegree : ℝ) ^ 2 * (A.card : ℝ) ^ 2 * (M : ℝ) ^ ε :=
+            mul_le_mul_of_nonneg_left hMε hpos
+        _ = (P.natDegree : ℝ) ^ 2 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by ring
     calc ((P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
           (((2 * Kgen P : ℝ)) ^ (ε / P.natDegree) * (M : ℝ) ^ ε)) * (A.card : ℝ) ^ 2
         = (P.natDegree : ℝ) ^ 2 * (A.card : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
@@ -4100,4 +4115,4 @@ theorem Conjectures.Goldbach.SparsePolynomialFourthMoment (P : Polynomial ℤ) (
             (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by linarith
       _ = ((P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
             ((2 * Kgen P : ℝ)) ^ (ε / P.natDegree)) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by ring
-  linarith
+  exact hbound.trans hfinal
