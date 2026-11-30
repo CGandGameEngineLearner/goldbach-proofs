@@ -425,6 +425,7 @@ _GUARD_INVISIBLE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]"
 _GUARD_IMPORT_LINE = re.compile(r"^import ([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)*)[ \t]*$")
 _GUARD_IMPORT_WORD = re.compile(r"(?:^|[^A-Za-z0-9_])import(?:[^A-Za-z0-9_]|$)")
 _GUARD_THEOREM_LINE = re.compile(r"^\s*(?:@\[(?:local )?simp\] )?(?:(?:private|protected) )?theorem ")
+_GRH_MODULE_RE = re.compile(r"^(?:(?:Lib|New)(?:\.[A-Za-z][A-Za-z0-9_]*)+|Main|Statements)$")
 _COMMUNITY_MODULE = re.compile(r"^Conjectures\.[A-Z][A-Za-z0-9]*\.[A-Z][A-Za-z0-9]*$")
 BUNDLE_MAGIC = b"GBDL\x01"
 MAX_PROOF_BYTES = 2 * 1024 * 1024
@@ -465,10 +466,14 @@ def local_check_proof(lean_bytes, gap, repo_root):
             and mod != gap.get("module")
             and (repo_root / "lean" / Path(*mod.split("."))).with_suffix(".lean").is_file()
         )
-        if not (mod == "Mathlib" or mod.startswith("Mathlib.") or mod in allowed or community_ok):
+        if not (
+            mod == "Mathlib" or mod.startswith("Mathlib.") or _GRH_MODULE_RE.fullmatch(mod)
+            or mod in allowed or community_ok
+        ):
             raise SystemExit(
                 f"REFUSED: line {idx + 1}: import {mod} is not allowed "
-                "(only Mathlib, modules listed in gap.imports, and verified community modules on main)."
+                "(only Mathlib, GRH base modules, modules listed in gap.imports, "
+                "and verified community modules on main)."
             )
         idx += 1
 

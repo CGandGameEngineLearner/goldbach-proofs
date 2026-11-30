@@ -385,6 +385,20 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
             ROOT,
         )
 
+    def test_cli_local_guard_allows_grh_base_modules(self):
+        gap = SAMPLE_GAPS[0]
+        theorem = b"theorem Conjectures.Goldbach.PrivOne : True := by trivial\n"
+        cli.local_check_proof(
+            b"import Main\nimport Statements\nimport Lib.Speed\n"
+            b"import New.Determinant.AuxiliaryForms.GridPaths\n" + theorem,
+            gap,
+            ROOT,
+        )
+        for module in ("Lib", "New", "Challenge", "Main.Other", "Statements.Other"):
+            with self.subTest(module=module):
+                with self.assertRaisesRegex(SystemExit, "not allowed"):
+                    cli.local_check_proof(f"import {module}\n".encode("ascii") + theorem, gap, ROOT)
+
     def test_try_export_local_kproof_builds_definitions_with_cached_checker(self):
         with tempfile.TemporaryDirectory() as folder:
             repo_root = Path(folder)
