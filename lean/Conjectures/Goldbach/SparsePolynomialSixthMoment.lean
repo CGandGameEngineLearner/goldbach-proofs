@@ -4014,6 +4014,263 @@ theorem sparse_polynomial_sixth_moment (P : Polynomial ℤ) (hP : 2 ≤ P.natDeg
         ∑ T ∈ W.filter (fun T : ℤ => T ≠ 0), (rhoG P A T : ℝ) * (rfun P A (-T) : ℝ) := hsplit
     _ ≤ K6 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 := hfin
 
+/-! ### The triple fibre with prescribed linear and `P`-sums (general cubic). -/
+
+/-- The number of ordered triples of `A` with prescribed linear sum and `P`-sum. -/
+noncomputable def Tfib (P : Polynomial ℤ) (A : Finset ℤ) (s w : ℤ) : ℕ :=
+  (((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+    (z.1.1 + z.1.2 + z.2) = s ∧ (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) = w)).card
+
+/-- The integer `K = S³ − V` attached to `(s,w)`, where `S = 3c₃s + 3c₂` and
+`V = 27c₃²w − λS − 3μ` with `λ = 9c₃c₁ − c₂²`, `μ = 27c₃²c₀ − 9c₃c₁c₂`. -/
+noncomputable def Kfib (P : Polynomial ℤ) (s w : ℤ) : ℤ :=
+  (3 * P.coeff 3 * s + 3 * P.coeff 2) ^ 3 -
+    (27 * (P.coeff 3) ^ 2 * w - (9 * P.coeff 3 * P.coeff 1 - 3 * (P.coeff 2) ^ 2) *
+      (3 * P.coeff 3 * s + 3 * P.coeff 2) -
+      3 * (27 * (P.coeff 3) ^ 2 * P.coeff 0 - 9 * P.coeff 3 * P.coeff 1 * P.coeff 2 +
+        2 * (P.coeff 2) ^ 3))
+
+lemma eval_cubic_y (P : Polynomial ℤ) (hP : P.natDegree = 3) (x : ℤ) :
+    27 * (P.coeff 3) ^ 2 * P.eval x =
+      (3 * P.coeff 3 * x + P.coeff 2) ^ 3 +
+        (9 * P.coeff 3 * P.coeff 1 - 3 * (P.coeff 2) ^ 2) * (3 * P.coeff 3 * x + P.coeff 2) +
+        (27 * (P.coeff 3) ^ 2 * P.coeff 0 - 9 * P.coeff 3 * P.coeff 1 * P.coeff 2 +
+          2 * (P.coeff 2) ^ 3) := by
+  rw [eval_cubic P hP]
+  ring
+
+lemma triple_fibre_key (P : Polynomial ℤ) (hP : P.natDegree = 3) (A : Finset ℤ) (s w : ℤ)
+    {z : (ℤ × ℤ) × ℤ} (hz : z ∈ ((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+      (z.1.1 + z.1.2 + z.2) = s ∧ (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) = w)) :
+    3 * ((3 * P.coeff 3 * z.1.1 + P.coeff 2) + (3 * P.coeff 3 * z.1.2 + P.coeff 2)) *
+      ((3 * P.coeff 3 * z.1.2 + P.coeff 2) + (3 * P.coeff 3 * z.2 + P.coeff 2)) *
+      ((3 * P.coeff 3 * z.2 + P.coeff 2) + (3 * P.coeff 3 * z.1.1 + P.coeff 2)) =
+      Kfib P s w := by
+  have hz' := Finset.mem_filter.mp hz
+  set y1 := 3 * P.coeff 3 * z.1.1 + P.coeff 2
+  set y2 := 3 * P.coeff 3 * z.1.2 + P.coeff 2
+  set y3 := 3 * P.coeff 3 * z.2 + P.coeff 2
+  have hS : y1 + y2 + y3 = 3 * P.coeff 3 * s + 3 * P.coeff 2 := by
+    calc y1 + y2 + y3 = 3 * P.coeff 3 * (z.1.1 + z.1.2 + z.2) + 3 * P.coeff 2 := by
+          dsimp [y1, y2, y3]; ring
+      _ = 3 * P.coeff 3 * s + 3 * P.coeff 2 := by rw [hz'.2.1]
+  have hV : y1 ^ 3 + y2 ^ 3 + y3 ^ 3 =
+      27 * (P.coeff 3) ^ 2 * w - (9 * P.coeff 3 * P.coeff 1 - 3 * (P.coeff 2) ^ 2) *
+        (3 * P.coeff 3 * s + 3 * P.coeff 2) -
+      3 * (27 * (P.coeff 3) ^ 2 * P.coeff 0 - 9 * P.coeff 3 * P.coeff 1 * P.coeff 2 +
+        2 * (P.coeff 2) ^ 3) := by
+    have h1 := eval_cubic_y P hP z.1.1
+    have h2 := eval_cubic_y P hP z.1.2
+    have h3 := eval_cubic_y P hP z.2
+    have hsum : 27 * (P.coeff 3) ^ 2 * (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) =
+        (y1 ^ 3 + y2 ^ 3 + y3 ^ 3) + (9 * P.coeff 3 * P.coeff 1 - 3 * (P.coeff 2) ^ 2) *
+          (y1 + y2 + y3) +
+        3 * (27 * (P.coeff 3) ^ 2 * P.coeff 0 - 9 * P.coeff 3 * P.coeff 1 * P.coeff 2 +
+          2 * (P.coeff 2) ^ 3) := by
+      dsimp [y1, y2, y3]
+      linear_combination h1 + h2 + h3
+    rw [hz'.2.2, hS] at hsum
+    linarith
+  have hid : (y1 + y2 + y3) ^ 3 - (y1 ^ 3 + y2 ^ 3 + y3 ^ 3) =
+      3 * (y1 + y2) * (y2 + y3) * (y3 + y1) := by ring
+  rw [hS, hV] at hid
+  dsimp [Kfib]
+  linarith
+
+lemma cubic_triple_fibre_le (P : Polynomial ℤ) (hP : P.natDegree = 3) (A : Finset ℤ) (s w : ℤ)
+    (hK : Kfib P s w ≠ 0) :
+    Tfib P A s w ≤ 4 * ((Kfib P s w).natAbs.divisors).card ^ 2 := by
+  classical
+  set n := (Kfib P s w).natAbs
+  have hn0 : n ≠ 0 := Int.natAbs_ne_zero.mpr hK
+  set F := ((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+    (z.1.1 + z.1.2 + z.2) = s ∧ (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) = w)
+  have hT : Tfib P A s w = F.card := rfl
+  have hcard : F.card ≤ (((Finset.Icc 0 1).product (Finset.Icc 0 1)).product
+      (n.divisors.product n.divisors)).card := by
+    refine Finset.card_le_card_of_injOn (s := F)
+      (t := ((Finset.Icc 0 1).product (Finset.Icc 0 1)).product (n.divisors.product n.divisors))
+      (fun z => (((if 0 < (3 * P.coeff 3 * z.1.1 + P.coeff 2) + (3 * P.coeff 3 * z.1.2 + P.coeff 2)
+          then (1 : ℕ) else 0),
+        (if 0 < (3 * P.coeff 3 * z.1.2 + P.coeff 2) + (3 * P.coeff 3 * z.2 + P.coeff 2)
+          then (1 : ℕ) else 0)),
+        (((3 * P.coeff 3 * z.1.1 + P.coeff 2) + (3 * P.coeff 3 * z.1.2 + P.coeff 2)).natAbs,
+         ((3 * P.coeff 3 * z.1.2 + P.coeff 2) + (3 * P.coeff 3 * z.2 + P.coeff 2)).natAbs))) ?_ ?_
+    · intro z hz
+      set A1 := (3 * P.coeff 3 * z.1.1 + P.coeff 2) + (3 * P.coeff 3 * z.1.2 + P.coeff 2)
+      set A2 := (3 * P.coeff 3 * z.1.2 + P.coeff 2) + (3 * P.coeff 3 * z.2 + P.coeff 2)
+      set A3 := (3 * P.coeff 3 * z.2 + P.coeff 2) + (3 * P.coeff 3 * z.1.1 + P.coeff 2)
+      have hkey0 := triple_fibre_key P hP A s w hz
+      have hkey : 3 * A1 * A2 * A3 = Kfib P s w := by
+        dsimp [A1, A2, A3]; exact hkey0
+      have hA1 : A1 ≠ 0 := by
+        intro h0
+        rw [h0] at hkey
+        simp at hkey
+        exact hK hkey.symm
+      have hA2 : A2 ≠ 0 := by
+        intro h0
+        rw [h0] at hkey
+        simp at hkey
+        exact hK hkey.symm
+      have hd1 : A1 ∣ Kfib P s w := by
+        refine ⟨3 * A2 * A3, ?_⟩
+        linarith [hkey]
+      have hd2 : A2 ∣ Kfib P s w := by
+        refine ⟨3 * A1 * A3, ?_⟩
+        linarith [hkey]
+      refine Finset.mem_product.mpr ⟨?_, ?_⟩
+      · refine Finset.mem_product.mpr ⟨?_, ?_⟩
+        · show (if 0 < A1 then (1 : ℕ) else 0) ∈ Finset.Icc 0 1
+          refine Finset.mem_Icc.mpr ⟨?_, ?_⟩ <;> (split_ifs <;> omega)
+        · show (if 0 < A2 then (1 : ℕ) else 0) ∈ Finset.Icc 0 1
+          refine Finset.mem_Icc.mpr ⟨?_, ?_⟩ <;> (split_ifs <;> omega)
+      · refine Finset.mem_product.mpr ⟨?_, ?_⟩
+        · exact Nat.mem_divisors.mpr ⟨Int.natAbs_dvd_natAbs.mpr hd1, hn0⟩
+        · exact Nat.mem_divisors.mpr ⟨Int.natAbs_dvd_natAbs.mpr hd2, hn0⟩
+    · intro z1 hz1 z2 hz2 heq
+      set A1a := (3 * P.coeff 3 * z1.1.1 + P.coeff 2) + (3 * P.coeff 3 * z1.1.2 + P.coeff 2)
+      set A2a := (3 * P.coeff 3 * z1.1.2 + P.coeff 2) + (3 * P.coeff 3 * z1.2 + P.coeff 2)
+      set A3a := (3 * P.coeff 3 * z1.2 + P.coeff 2) + (3 * P.coeff 3 * z1.1.1 + P.coeff 2)
+      set A1b := (3 * P.coeff 3 * z2.1.1 + P.coeff 2) + (3 * P.coeff 3 * z2.1.2 + P.coeff 2)
+      set A2b := (3 * P.coeff 3 * z2.1.2 + P.coeff 2) + (3 * P.coeff 3 * z2.2 + P.coeff 2)
+      set A3b := (3 * P.coeff 3 * z2.2 + P.coeff 2) + (3 * P.coeff 3 * z2.1.1 + P.coeff 2)
+      have hkey10 := triple_fibre_key P hP A s w hz1
+      have hkey20 := triple_fibre_key P hP A s w hz2
+      have hkey1 : 3 * A1a * A2a * A3a = Kfib P s w := by
+        dsimp [A1a, A2a, A3a]; exact hkey10
+      have hkey2 : 3 * A1b * A2b * A3b = Kfib P s w := by
+        dsimp [A1b, A2b, A3b]; exact hkey20
+      have hsg1 : (if 0 < A1a then (1 : ℕ) else 0) = (if 0 < A1b then 1 else 0) :=
+        congrArg (fun t => t.1.1) heq
+      have hsg2 : (if 0 < A2a then (1 : ℕ) else 0) = (if 0 < A2b then 1 else 0) :=
+        congrArg (fun t => t.1.2) heq
+      have habs1 : A1a.natAbs = A1b.natAbs := congrArg (fun t => t.2.1) heq
+      have habs2 : A2a.natAbs = A2b.natAbs := congrArg (fun t => t.2.2) heq
+      have hne1a : A1a ≠ 0 := by
+        intro h0
+        rw [h0] at hkey1
+        simp at hkey1
+        exact hK hkey1.symm
+      have hne2a : A2a ≠ 0 := by
+        intro h0
+        rw [h0] at hkey1
+        simp at hkey1
+        exact hK hkey1.symm
+      have hne1b : A1b ≠ 0 := by
+        intro h0
+        rw [h0] at hkey2
+        simp at hkey2
+        exact hK hkey2.symm
+      have hne2b : A2b ≠ 0 := by
+        intro h0
+        rw [h0] at hkey2
+        simp at hkey2
+        exact hK hkey2.symm
+      have hA1 : A1a = A1b := by
+        rcases lt_trichotomy A1a 0 with h | h | h
+        · have ha0 : ¬ (0 < A1a) := by omega
+          have hb' : ¬ (0 < A1b) := by
+            intro hbb
+            have hsg' : (0 : ℕ) = 1 := by simpa [ha0, hbb] using hsg1
+            exact absurd hsg' (by decide)
+          have hb2 : A1b < 0 := by omega
+          have h1 : A1a = -(A1a.natAbs : ℤ) := by omega
+          have h2 : A1b = -(A1b.natAbs : ℤ) := by omega
+          omega
+        · exact absurd h hne1a
+        · have hb' : 0 < A1b := by
+            by_contra hbb
+            have hsg' : (1 : ℕ) = 0 := by simpa [h, hbb] using hsg1
+            exact absurd hsg' (by decide)
+          have h1 : A1a = (A1a.natAbs : ℤ) := by omega
+          have h2 : A1b = (A1b.natAbs : ℤ) := by omega
+          omega
+      have hA2 : A2a = A2b := by
+        rcases lt_trichotomy A2a 0 with h | h | h
+        · have ha0 : ¬ (0 < A2a) := by omega
+          have hb' : ¬ (0 < A2b) := by
+            intro hbb
+            have hsg' : (0 : ℕ) = 1 := by simpa [ha0, hbb] using hsg2
+            exact absurd hsg' (by decide)
+          have hb2 : A2b < 0 := by omega
+          have h1 : A2a = -(A2a.natAbs : ℤ) := by omega
+          have h2 : A2b = -(A2b.natAbs : ℤ) := by omega
+          omega
+        · exact absurd h hne2a
+        · have hb' : 0 < A2b := by
+            by_contra hbb
+            have hsg' : (1 : ℕ) = 0 := by simpa [h, hbb] using hsg2
+            exact absurd hsg' (by decide)
+          have h1 : A2a = (A2a.natAbs : ℤ) := by omega
+          have h2 : A2b = (A2b.natAbs : ℤ) := by omega
+          omega
+      have hA3 : A3a = A3b := by
+        have h1 : 3 * A1a * A2a * A3a = Kfib P s w := hkey1
+        have h2 : 3 * A1b * A2b * A3b = Kfib P s w := hkey2
+        have h2' : 3 * A1a * A2a * A3b = Kfib P s w := by rw [← hA1, ← hA2] at h2; exact h2
+        have h3 : 3 * A1a * A2a ≠ 0 := by
+          have hne : 3 * A1a * A2a * A3a ≠ 0 := by rw [h1]; exact hK
+          intro h0
+          rw [h0, zero_mul] at hne
+          exact hne rfl
+        have h4 : 3 * A1a * A2a * A3a = 3 * A1a * A2a * A3b := by linarith
+        exact mul_left_cancel₀ h3 h4
+      -- recover the `y`'s and then the coordinates
+      have hy1 : 3 * P.coeff 3 * z1.1.1 + P.coeff 2 = 3 * P.coeff 3 * z2.1.1 + P.coeff 2 := by
+        have h1 : 2 * (3 * P.coeff 3 * z1.1.1 + P.coeff 2) = A1a + A3a - A2a := by
+          dsimp [A1a, A2a, A3a]; ring
+        have h2 : 2 * (3 * P.coeff 3 * z2.1.1 + P.coeff 2) = A1b + A3b - A2b := by
+          dsimp [A1b, A2b, A3b]; ring
+        linarith
+      have hy2 : 3 * P.coeff 3 * z1.1.2 + P.coeff 2 = 3 * P.coeff 3 * z2.1.2 + P.coeff 2 := by
+        have h1 : 2 * (3 * P.coeff 3 * z1.1.2 + P.coeff 2) = A1a + A2a - A3a := by
+          dsimp [A1a, A2a, A3a]; ring
+        have h2 : 2 * (3 * P.coeff 3 * z2.1.2 + P.coeff 2) = A1b + A2b - A3b := by
+          dsimp [A1b, A2b, A3b]; ring
+        linarith
+      have hy3 : 3 * P.coeff 3 * z1.2 + P.coeff 2 = 3 * P.coeff 3 * z2.2 + P.coeff 2 := by
+        have h1 : 2 * (3 * P.coeff 3 * z1.2 + P.coeff 2) = A2a + A3a - A1a := by
+          dsimp [A1a, A2a, A3a]; ring
+        have h2 : 2 * (3 * P.coeff 3 * z2.2 + P.coeff 2) = A2b + A3b - A1b := by
+          dsimp [A1b, A2b, A3b]; ring
+        linarith
+      have hc3 : P.coeff 3 ≠ 0 := coeff_three_ne_zero P hP
+      have hx1 : z1.1.1 = z2.1.1 := by
+        have : 3 * P.coeff 3 * (z1.1.1 - z2.1.1) = 0 := by linarith
+        rcases mul_eq_zero.mp this with h | h
+        · exact absurd h (mul_ne_zero (by norm_num) hc3)
+        · linarith
+      have hx2 : z1.1.2 = z2.1.2 := by
+        have : 3 * P.coeff 3 * (z1.1.2 - z2.1.2) = 0 := by linarith
+        rcases mul_eq_zero.mp this with h | h
+        · exact absurd h (mul_ne_zero (by norm_num) hc3)
+        · linarith
+      have hx3 : z1.2 = z2.2 := by
+        have : 3 * P.coeff 3 * (z1.2 - z2.2) = 0 := by linarith
+        rcases mul_eq_zero.mp this with h | h
+        · exact absurd h (mul_ne_zero (by norm_num) hc3)
+        · linarith
+      exact Prod.ext (Prod.ext hx1 hx2) hx3
+  rw [hT]
+  have hcards : (((Finset.Icc 0 1).product (Finset.Icc 0 1)).product
+      (n.divisors.product n.divisors)).card = 4 * n.divisors.card ^ 2 := by
+    have h1 : (Finset.Icc 0 1).card = 2 := by rw [Nat.card_Icc]
+    have h2 : ((Finset.Icc 0 1).product (Finset.Icc 0 1)).card =
+        (Finset.Icc 0 1).card * (Finset.Icc 0 1).card := Finset.card_product _ _
+    have h3 : (n.divisors.product n.divisors).card = n.divisors.card * n.divisors.card :=
+      Finset.card_product _ _
+    have h4 : (((Finset.Icc 0 1).product (Finset.Icc 0 1)).product
+        (n.divisors.product n.divisors)).card =
+        ((Finset.Icc 0 1).product (Finset.Icc 0 1)).card * (n.divisors.product n.divisors).card :=
+      Finset.card_product _ _
+    rw [h4, h2, h3, h1]
+    ring
+  calc F.card ≤ (((Finset.Icc 0 1).product (Finset.Icc 0 1)).product
+        (n.divisors.product n.divisors)).card := hcard
+    _ = 4 * n.divisors.card ^ 2 := hcards
+
+
 end Conjectures.Goldbach.SparsePolynomialSixthMomentAux
 
 open Conjectures.Goldbach.SparsePolynomialSixthMomentAux
@@ -4024,6 +4281,11 @@ theorem Conjectures.Goldbach.SparsePolynomialSixthMoment (P : Polynomial ℤ) (h
     ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
       ∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 6 ≤ C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 :=
   Conjectures.Goldbach.SparsePolynomialSixthMomentAux.sparse_polynomial_sixth_moment P hP hε
+
+
+
+
+
 
 /-- The pair-difference fibre of a polynomial of degree at least two: the number of ordered pairs
 of `A` with a prescribed nonzero difference of `P`-values is at most `2 (deg P − 1) τ(|T|)`. -/
@@ -4116,3 +4378,12 @@ theorem Conjectures.Goldbach.SparsePolynomialFourthMoment (P : Polynomial ℤ) (
       _ = ((P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
             ((2 * Kgen P : ℝ)) ^ (ε / P.natDegree)) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by ring
   exact hbound.trans hfinal
+
+/-- The triple fibre with prescribed linear sum and `P`-sum for a cubic polynomial, in terms of the
+divisor count of `K = S³ − V`. -/
+theorem Conjectures.Goldbach.CubicTripleFibre (P : Polynomial ℤ) (hP : P.natDegree = 3)
+    (A : Finset ℤ) (s w : ℤ) (hK : Kfib P s w ≠ 0) :
+    ((((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        (z.1.1 + z.1.2 + z.2) = s ∧ (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) = w)).card) ≤
+      4 * ((Kfib P s w).natAbs.divisors).card ^ 2 :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.cubic_triple_fibre_le P hP A s w hK
