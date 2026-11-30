@@ -3561,5 +3561,125 @@ theorem JG_sub_modelJG_le (n : ℕ) {B : Set ℝ} (hB : MeasurableSet B)
 
 end L2Defect
 
+/-! ### The skirt model collapse
+
+The model integrand on the arc of a reduced fraction `a/q` is the kernel model with
+the constant weight `wq q = μ(q)/φ(q)`:  `(wq q · K_n(t − a/q))² · e(−nt)`.  Two exact
+identities drive the model side of the skirt floor:
+
+* `kernel_sq_mul_GE_norm`: `K_n(β)² · e(−nβ) = ‖K_n(β)‖²` — pointwise, **everywhere**
+  (no sine exception), via `K·e(−nβ) = conj K` (reindexing `k ↦ n−k`);
+* `window_integral`: `∫_{c−b}^{c+b} (z·K_n(t−c))² e(−nt) dt = z² e(−nc) · kernelMass n b`.
+
+Subtracting the core window from the inner window and summing over `a ⊥ q` produces
+exactly `wq q² · csum q n · ΔJ(q)` — the model term of the skirt floor. -/
+
+section SkirtModel
+open scoped ComplexConjugate
+
+/-- The model weight of a denominator: `μ(q)/φ(q)` as a complex scalar. -/
+noncomputable def wq (q : ℕ) : ℂ :=
+  ((ArithmeticFunction.moebius q : ℤ) : ℂ) / (Nat.totient q : ℂ)
+
+/-- Pointwise, everywhere: `K_n(β)² · e(−nβ) = ‖K_n(β)‖²`.  Unlike the sine form this
+needs no exception at integer `β`. -/
+lemma kernel_sq_mul_GE_norm (n : ℕ) (β : ℝ) :
+    GoldbachExplicitModeledMajor.kernel n β ^ 2 * GE (-(n:ℝ) * β)
+      = ((‖GoldbachExplicitModeledMajor.kernel n β‖ : ℝ) : ℂ) ^ 2 := by
+  have hK : GoldbachExplicitModeledMajor.kernel n β
+      = ∑ k ∈ Finset.range (n + 1), GE ((k:ℝ) * β) := rfl
+  have hrefl : ∑ k ∈ Finset.range (n + 1), GE ((k:ℝ) * β)
+      = ∑ k ∈ Finset.range (n + 1), GE (((n + 1 - 1 - k : ℕ) : ℝ) * β) :=
+    (Finset.sum_range_reflect (fun k : ℕ => GE ((k:ℝ) * β)) (n + 1)).symm
+  have hshift : GoldbachExplicitModeledMajor.kernel n β * GE (-(n:ℝ) * β)
+      = conj (GoldbachExplicitModeledMajor.kernel n β) := by
+    nth_rewrite 1 [hK]
+    rw [hrefl, Finset.sum_mul, hK]
+    have hbridge : conj (∑ k ∈ Finset.range (n + 1), GE ((k:ℝ) * β))
+        = (starRingEnd ℂ) (∑ k ∈ Finset.range (n + 1), GE ((k:ℝ) * β)) := rfl
+    rw [hbridge, map_sum (starRingEnd ℂ)]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    have hkn : k ≤ n := by have hk' := Finset.mem_range.mp hk; omega
+    have hsc : (starRingEnd ℂ) (GE ((k:ℝ) * β)) = conj (GE ((k:ℝ) * β)) := rfl
+    rw [hsc, GE_add, conj_GE]
+    congr 1
+    have h1 : ((n + 1 - 1 - k : ℕ) : ℝ) = (n:ℝ) - (k:ℝ) := by
+      rw [show (n + 1 - 1 - k : ℕ) = n - k from by omega, Nat.cast_sub hkn]
+    rw [h1]
+    ring
+  rw [pow_two, mul_assoc, hshift, Complex.mul_conj']
+
+/-- The window integral of the squared model against the frozen phase:
+`∫_{c−b}^{c+b} (z·K_n(t−c))² e(−nt) dt = z² e(−nc) · kernelMass n b`. -/
+lemma window_integral (n : ℕ) (c b : ℝ) (z : ℂ) :
+    (∫ t in (c - b)..(c + b),
+        (z * GoldbachExplicitModeledMajor.kernel n (t - c)) ^ 2 * GE (-(n:ℝ) * t))
+      = z ^ 2 * GE (-(n:ℝ) * c)
+        * ((GoldbachExplicitModeledMajor.kernelMass n b : ℝ) : ℂ) := by
+  have hkm : (∫ x in (-b)..b,
+        ((‖GoldbachExplicitModeledMajor.kernel n x‖ : ℝ) : ℂ) ^ 2)
+      = ((GoldbachExplicitModeledMajor.kernelMass n b : ℝ) : ℂ) := by
+    have h : ∀ x : ℝ, ((‖GoldbachExplicitModeledMajor.kernel n x‖ : ℝ) : ℂ) ^ 2
+        = Complex.ofReal ((‖GoldbachExplicitModeledMajor.kernel n x‖ : ℝ) ^ 2) := by
+      intro x; rw [← Complex.ofReal_pow]
+    rw [intervalIntegral.integral_congr (fun x _ => h x), intervalIntegral.integral_ofReal]
+    rfl
+  have hpoint : ∀ x : ℝ, (z * GoldbachExplicitModeledMajor.kernel n x) ^ 2
+        * GE (-(n:ℝ) * (x + c))
+      = z ^ 2 * GE (-(n:ℝ) * c) * ((‖GoldbachExplicitModeledMajor.kernel n x‖ : ℝ) : ℂ) ^ 2 := by
+    intro x
+    have hsplit : GE (-(n:ℝ) * (x + c)) = GE (-(n:ℝ) * x) * GE (-(n:ℝ) * c) := by
+      rw [GE_add]
+      congr 1
+      push_cast
+      ring
+    rw [mul_pow, hsplit, mul_assoc,
+      ← mul_assoc (GoldbachExplicitModeledMajor.kernel n x ^ 2) (GE (-(n:ℝ) * x))
+        (GE (-(n:ℝ) * c)), kernel_sq_mul_GE_norm]
+    ring
+  have hpg : ∀ x : ℝ, (z * GoldbachExplicitModeledMajor.kernel n (c + x - c)) ^ 2
+        * GE (-(n:ℝ) * (c + x))
+      = z ^ 2 * GE (-(n:ℝ) * c) * ((‖GoldbachExplicitModeledMajor.kernel n x‖ : ℝ) : ℂ) ^ 2 := by
+    intro x
+    rw [add_sub_cancel_left, add_comm c x, hpoint x]
+  have hcomp := intervalIntegral.integral_comp_add_left
+    (fun t => (z * GoldbachExplicitModeledMajor.kernel n (t - c)) ^ 2 * GE (-(n:ℝ) * t))
+    (a := -b) (b := b) c
+  rw [sub_eq_add_neg, ← hcomp, intervalIntegral.integral_congr (fun x _ => hpg x),
+    intervalIntegral.integral_const_mul, hkm]
+
+/-- Summing the annulus model integrals (inner window minus core window) over the
+reduced residues `a mod q` collapses to the Ramanujan-weighted kernel mass:
+`wq q² · c_q(n) · (kernelMass h₂ − kernelMass h₁)`. -/
+lemma skirt_annulus_model_sum (n q : ℕ) (h₁ h₂ : ℝ) :
+    ∑ a ∈ (Finset.range q).filter (fun a => Nat.Coprime a q),
+      ((∫ t in (((a:ℝ)/q) - h₂)..(((a:ℝ)/q) + h₂),
+          (wq q * GoldbachExplicitModeledMajor.kernel n (t - (a:ℝ)/q)) ^ 2
+            * GE (-(n:ℝ) * t))
+        - (∫ t in (((a:ℝ)/q) - h₁)..(((a:ℝ)/q) + h₁),
+          (wq q * GoldbachExplicitModeledMajor.kernel n (t - (a:ℝ)/q)) ^ 2
+            * GE (-(n:ℝ) * t)))
+      = wq q ^ 2 * (csum q n)
+        * ((GoldbachExplicitModeledMajor.kernelMass n h₂
+          - GoldbachExplicitModeledMajor.kernelMass n h₁ : ℝ) : ℂ) := by
+  have hper : ∀ a ∈ (Finset.range q).filter (fun a => Nat.Coprime a q),
+      ((∫ t in (((a:ℝ)/q) - h₂)..(((a:ℝ)/q) + h₂),
+          (wq q * GoldbachExplicitModeledMajor.kernel n (t - (a:ℝ)/q)) ^ 2
+            * GE (-(n:ℝ) * t))
+        - (∫ t in (((a:ℝ)/q) - h₁)..(((a:ℝ)/q) + h₁),
+          (wq q * GoldbachExplicitModeledMajor.kernel n (t - (a:ℝ)/q)) ^ 2
+            * GE (-(n:ℝ) * t)))
+      = wq q ^ 2 * GE (-(n:ℝ) * (a:ℝ) / q)
+        * ((GoldbachExplicitModeledMajor.kernelMass n h₂
+          - GoldbachExplicitModeledMajor.kernelMass n h₁ : ℝ) : ℂ) := by
+    intro a _
+    rw [window_integral n ((a:ℝ)/q) h₂ (wq q), window_integral n ((a:ℝ)/q) h₁ (wq q),
+      ← mul_sub, ← Complex.ofReal_sub,
+      show (-(n:ℝ) * ((a:ℝ)/q)) = -(n:ℝ) * (a:ℝ) / q from by ring]
+  rw [Finset.sum_congr rfl hper, ← Finset.sum_mul, ← Finset.mul_sum]
+  rfl
+
+end SkirtModel
+
 theorem WideRemainderInnerFloor : let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0; let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t)); let Q := fun n : ℕ => (Nat.log 2 (n+2))^2; let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t); let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊; let H := fun n : ℕ => 256 * Q₁ n * Q n; let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}; let lowWideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}; let lowPart := fun n : ℕ => lowWideArcs n \ arcs n; let remainder := fun n : ℕ => (wideArcs n \ arcs n) \ lowPart n; let inner := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n : ℝ) * (n : ℝ)^(1/6 : ℝ) / ((q:ℝ)*(n:ℝ))}; let J := fun (n : ℕ) (A : Set ℝ) => (intervalIntegral (fun t => A.indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume).re; let floor := fun (A : ℕ → Set ℝ) => ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → -(e * (n:ℝ)) ≤ J n (A n); floor (fun n => remainder n ∩ inner n) := by
   sorry
