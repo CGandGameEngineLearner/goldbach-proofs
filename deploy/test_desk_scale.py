@@ -618,6 +618,31 @@ class DeskScaleTest(DeskServerTestCase):
 
 
 class RetiredStatusTest(DeskServerTestCase):
+    def test_goldbach_regular_tasks_precede_reviewed_explicit_cuts(self):
+        from deploy import reductions
+
+        explicit = "L-goldbach-cut-beb3c072f560353f70419d5b"
+        module = "Conjectures.Cuts.Task" + explicit.removeprefix("L-goldbach-cut-")
+        descriptor = reductions.target({"id": explicit, "statement": "∀ n : ℕ, n + 0 = n"}, module)
+        parent = "L-goldbach-binary-pointwise-positivity"
+        with closing(sqlite3.connect(self.folder / "verdicts.sqlite3")) as db, db:
+            db.execute("INSERT INTO cut_tasks VALUES (?, ?)", (explicit, json.dumps(descriptor)))
+            db.execute("INSERT INTO reductions VALUES (1, ?, ?, 'live', NULL)", (parent, module))
+            db.execute("INSERT INTO cut_premises VALUES (1, 1, ?)", (explicit,))
+            db.execute("INSERT INTO goldbach_task_openings VALUES (?, 1)", (explicit,))
+
+        listing = self.request("/api/tasks?limit=1")
+        self.assertNotEqual(listing["tasks"][0]["id"], explicit)
+        last = f"/api/tasks?limit=1&offset={listing['available'] - 1}"
+        last_task = self.request(last)["tasks"][0]
+        self.assertIs(last_task["challenge_only"], True)
+        self.assertEqual(last_task["id"], explicit)
+
+        detail = self.request("/api/task?" + urlencode({"lemma": explicit}))
+        self.assertEqual(detail["file"], descriptor["file"])
+        self.assertEqual(detail["statement"], descriptor["statement"])
+        self.assertTrue(detail["challenge_only"])
+
     def test_catalogue_manifest_round_trip(self):
         from tools import goldbach
         from unittest.mock import patch

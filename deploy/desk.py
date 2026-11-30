@@ -1575,6 +1575,8 @@ class Desk:
                     return "refutation_" + refutation["status"]
                 if gap.get("claims_closed"):
                     return "claims_closed"
+                if shortlist is not None and reductions.goldbach_requires_explicit_claim(gap):
+                    return "explicit_claim_required"
                 if kind == "cut":
                     return reductions.cut_reason(gap, live.get(gap_id, 0), cut_depths.get(gap_id, 0))
                 return None

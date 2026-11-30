@@ -670,7 +670,10 @@ def available_tasks(desk, limit, offset=0):
                      if key not in resolved and not gap.get("claims_closed") and not gap.get("refutation")
                      and (key not in assignments or gap.get("parallel") is True)]
         scores = {gap["id"]: desk.points(gap["id"], now, conn) for gap in available}
-    available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(scores[gap["id"]] or 0), gap["id"]))
+    available.sort(key=lambda gap: (
+        reductions.goldbach_requires_explicit_claim(gap),
+        sum(assignments.get(gap["id"], (0, 0))), -(scores[gap["id"]] or 0), gap["id"],
+    ))
     fields = ("id", "plain_statement", "track", "role", "challenge_only")
     tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": scores[gap["id"]],
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
@@ -791,7 +794,10 @@ def available_tasks_cached(desk, limit, offset=0):
         gap for gap in meta["available_base"]
         if gap["id"] not in assignments or gap.get("parallel") is True
     ]
-    available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(gap["points"] or 0), gap["id"]))
+    available.sort(key=lambda gap: (
+        reductions.goldbach_requires_explicit_claim(gap),
+        sum(assignments.get(gap["id"], (0, 0))), -(gap["points"] or 0), gap["id"],
+    ))
     fields = ("id", "plain_statement", "track", "role", "challenge_only")
     tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": gap["points"],
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
