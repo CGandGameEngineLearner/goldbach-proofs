@@ -6,8 +6,8 @@ Mechanics. For one pair of premises (S_i, S_j) the writer emits two files:
     import <imports>
     set_option maxHeartbeats <hb>
     set_option maxRecDepth <rd>
-    def adv_left : Prop := S_i          (verbatim text, see below)
-    def adv_right : Prop := S_j
+    def adv_left : Prop := (S_i)        (verbatim text, see below)
+    def adv_right : Prop := (S_j)
     theorem adv_defeq : adv_left <-> adv_right := Iff.rfl
 
   pair-<key>-iff.lean                   layer 3
@@ -27,10 +27,14 @@ proof it finds is compiled to a term and kernel-checked by `lean` itself, so
 
 Statements are embedded verbatim, never rewritten: no normalization, no
 skolemization, no binder lifting, so quantifier scope, implicit arguments and
-hypothesis ranges stay exactly as submitted. The only embedding rule is
-safety: text that would change the file's meaning (comments, sorry, command
-characters, known code-execution attributes) is refused and reported as
-`unknown` with reason `unsafe-embedding` rather than executed or repaired.
+hypothesis ranges stay exactly as submitted. The embedding rules are defense
+in depth, not a security boundary: statements must be single-line, may not
+carry comment markers, `sorry`, attributes or any known Lean command keyword
+as a token, and are wrapped in parentheses in the generated `def`. Text that
+fails these checks is reported as `unknown` with reason `unsafe-embedding`
+rather than executed or repaired. Because term elaboration, macros and
+syntax extensions can still execute code, untrusted manifests additionally
+require the OS sandbox (sandbox.py); see sandbox.resolve_probe_policy.
 
 A probe file whose statement lines fail to elaborate yields `parse-failed`;
 that is an `unknown` subclass, not a non-equivalence verdict. There is no
@@ -52,10 +56,33 @@ DEFAULT_MAX_REC_DEPTH = 512
 # would silently drop the rest of a line/block), `sorry` would let a probe
 # pass without a proof, and the rest are known code-execution / unsafe
 # attribute surfaces. Statements carrying any of these stay `unknown`.
+# This list is advisory: it is kept for stable diagnostics, but the real
+# input checks are the token scan below and the OS sandbox.
 BANNED_SUBSTRINGS = (
     "--", "/-", "sorry", "native_decide", "implemented_by",
-    "unsafe", "run_cmd", "run_tac", "macro_rules", "#eval", "#check",
+    "unsafe", "run_cmd", "run_tac", "run_elab", "run_meta",
+    "macro_rules", "#eval", "#check", "@[",
 )
+
+# Lean command keywords. A proposition cannot legally contain any of these as
+# a bare token, so rejecting them costs no true positives while stopping
+# same-line command injection (`True run_elab do ...`) that the comment and
+# newline checks cannot see. Imported modules may still add new command
+# syntax; the sandbox remains the boundary for that case.
+BANNED_TOKENS = frozenset({
+    "attribute", "axiom", "builtin_initialize", "class", "command_elab",
+    "constant", "constants", "declare_syntax_cat", "def", "delab",
+    "delab_to", "deriving", "elab", "elab_rules", "end", "example", "export",
+    "extends", "import", "inductive", "infix", "infixl", "infixr",
+    "initialize", "instance", "lemma", "local", "macro", "macro_rules",
+    "mutual", "namespace", "noncomputable", "notation", "open", "partial",
+    "postfix", "prefix", "private", "protected", "run_cmd", "run_elab",
+    "run_meta", "run_tac", "scoped", "section", "set_option", "structure",
+    "syntax", "term_elab", "theorem", "universe", "variable", "variables",
+    "where",
+})
+
+_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_']*|#[A-Za-z_][A-Za-z0-9_]*")
 
 # Lean prints diagnostics as `<file>:<line>:<col>: severity: ...` on stdout
 # (stderr stays empty on the platforms we target). The file may be an absolute
@@ -76,24 +103,48 @@ def pair_key(stmt_i, stmt_j):
 
 
 def check_embeddable(statement):
+    """Refuse text that could change the probe file's command structure.
+
+    Defense in depth only: the OS sandbox (sandbox.py) is what contains
+    elaboration-time code execution. The checks here keep the generated file
+    a single `def` per statement and give stable `unsafe-embedding` reasons.
+    """
+    if not statement.strip():
+        raise UnsafeEmbedding("blank")
+    if "\n" in statement or "\r" in statement:
+        raise UnsafeEmbedding("contains a newline (multi-line statements are not supported)")
+    if any(ord(char) < 0x20 and char != "\t" for char in statement):
+        raise UnsafeEmbedding("contains a control character")
     for banned in BANNED_SUBSTRINGS:
         if banned in statement:
             raise UnsafeEmbedding(f"contains {banned!r}")
-    if "\r" in statement:
-        raise UnsafeEmbedding("contains CR")
-    if not statement.strip():
-        raise UnsafeEmbedding("blank")
+    for token in _TOKEN_RE.findall(statement):
+        if token.startswith("#"):
+            raise UnsafeEmbedding(f"contains the command token {token!r}")
+        if token in BANNED_TOKENS:
+            raise UnsafeEmbedding(f"contains the command keyword {token!r}")
     return statement
 
 
-def _def_line(text):
-    return f"def adv_left : Prop := {text}"
+def check_proof_embeddable(proof):
+    """Checks for a user-supplied iff proof (a tactic script, not a term).
+
+    Proof scripts are deliberately code (that is what a proof is) and are
+    multi-line; they are allowed only because manifest probes require the OS
+    sandbox. Comment markers are refused so a proof cannot hide the rest of
+    the generated file, and `sorry` because it would fake a kernel check.
+    """
+    if not proof.strip():
+        raise UnsafeEmbedding("blank")
+    for banned in ("--", "/-", "sorry"):
+        if banned in proof:
+            raise UnsafeEmbedding(f"contains {banned!r}")
+    return proof
 
 
 def _prelude(imports, max_heartbeats, max_rec_depth, tag):
-    """Returns (lines, physical_line_count). One element may span several
-    physical lines when a statement embeds newlines, so physical lines are
-    tracked separately from list length."""
+    """Returns (lines, physical_line_count). Statements are single-line, so
+    list length and physical line count always agree."""
     lines = [f"-- advisory-eq {PROBE_VERSION} {tag} (generated; do not edit)"]
     lines += [f"import {module}" for module in imports] or ["import Mathlib"]
     lines += [
@@ -105,12 +156,16 @@ def _prelude(imports, max_heartbeats, max_rec_depth, tag):
 
 
 def _statement_blocks(lines, physical, statement_i, statement_j):
-    """Append the two verbatim premise defs. Returns (spans, physical)."""
+    """Append the two verbatim premise defs. Returns (spans, physical).
+
+    The parentheses are part of the embedding rule: the statement must be one
+    complete term, and a stray `:=`/command keyword cannot retarget the def.
+    """
     spans = []
     for name, text in (("adv_left", statement_i), ("adv_right", statement_j)):
         start = physical + 1
-        lines.append(f"def {name} : Prop := {text}")
-        physical += text.count("\n") + 1
+        lines.append(f"def {name} : Prop := ({text})")
+        physical += 1
         spans.append((start, physical))
     return spans, physical
 
@@ -181,12 +236,20 @@ def classify_output(output, spans, probe_line):
 classify_stderr = classify_output
 
 
-def run_probe(lean_cmd, probe_path, timeout_seconds, cwd=None):
-    """Run one probe file. Returns a result dict; never raises on lean failure."""
+def run_probe(lean_cmd, probe_path, timeout_seconds, cwd=None, sandbox=None):
+    """Run one probe file. Returns a result dict; never raises on lean failure.
+
+    `sandbox` is a sandbox.BubblewrapSandbox (or None). It wraps the command
+    with namespaces and rlimits; the result records which mode was used.
+    """
     started = time.monotonic()
+    sandbox_mode = sandbox.name if sandbox is not None else "none"
+    argv = [*lean_cmd, str(probe_path)]
+    if sandbox is not None:
+        argv = sandbox.command(argv, cwd=cwd, cpu_seconds=timeout_seconds)
     try:
         proc = subprocess.run(
-            [*lean_cmd, str(probe_path)],
+            argv,
             cwd=str(cwd) if cwd else None,
             capture_output=True, text=True, encoding="utf-8",
             errors="replace", timeout=timeout_seconds, check=False,
@@ -200,16 +263,20 @@ def run_probe(lean_cmd, probe_path, timeout_seconds, cwd=None):
         partial_text = partial.decode("utf-8", "replace") if isinstance(partial, bytes) else partial
         return {"outcome": "timeout", "reason": "subprocess-timeout",
                 "exit_code": None, "output": partial_text[-2000:],
+                "sandbox": sandbox_mode,
                 "duration_s": round(time.monotonic() - started, 2)}
     duration = round(time.monotonic() - started, 2)
     if code == 0:
         if "declaration uses 'sorry'" in output:
             return {"outcome": "sorry", "reason": "sorry-detected", "exit_code": 0,
-                    "output": output[-2000:], "duration_s": duration}
+                    "output": output[-2000:], "sandbox": sandbox_mode,
+                    "duration_s": duration}
         return {"outcome": "ok", "reason": None, "exit_code": 0,
-                "output": output[-2000:], "duration_s": duration}
+                "output": output[-2000:], "sandbox": sandbox_mode,
+                "duration_s": duration}
     if code < 0:  # killed by signal (external timeout/kill)
         return {"outcome": "timeout", "reason": "signal-kill", "exit_code": code,
-                "output": output[-2000:], "duration_s": duration}
+                "output": output[-2000:], "sandbox": sandbox_mode,
+                "duration_s": duration}
     return {"outcome": "failed", "exit_code": code, "output": output[-2000:],
-            "duration_s": duration}
+            "sandbox": sandbox_mode, "duration_s": duration}

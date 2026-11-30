@@ -44,6 +44,19 @@ jobs:
           python3 --version
           python3 -m unittest deploy.advisory_eq.test_advisory_eq -v
 
+      - name: Install the bubblewrap probe sandbox
+        run: |
+          set -eu
+          if ! command -v bwrap >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          # Ubuntu 23.10+ restricts unprivileged user namespaces, which bwrap
+          # needs; the runner is disposable and already sudo-capable.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --version
+          bwrap --unshare-all --die-with-parent --ro-bind / / --proc /proc --dev /dev -- /usr/bin/true
+
       - name: Install the pinned Lean toolchain
         run: |
           set -eu

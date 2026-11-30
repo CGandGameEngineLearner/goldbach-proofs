@@ -12,9 +12,10 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from deploy.advisory_eq import VERSION, NORMALIZER_VERSION, PROBE_VERSION
-from deploy.advisory_eq import fingerprints, lean_probe
+from deploy.advisory_eq import fingerprints, lean_probe, sandbox
 from deploy.advisory_eq import manifest as manifest_mod
 from deploy.advisory_eq import report as report_mod
 from deploy.advisory_eq import run_check
@@ -117,7 +118,15 @@ class ManifestTests(unittest.TestCase):
 
     def test_fixture_manifest_parses(self):
         doc, _ = manifest_mod.load_fixture_manifest()
-        self.assertEqual(len(doc["parents"]), 11)
+        self.assertEqual(len(doc["parents"]), 17)
+
+    def test_adversarial_fixtures_are_refused_before_lean(self):
+        doc, _ = manifest_mod.load_fixture_manifest()
+        for parent in doc["parents"][11:]:
+            for candidate in parent["candidates"]:
+                if candidate["task_id"].endswith("-a"):
+                    with self.assertRaises(lean_probe.UnsafeEmbedding):
+                        lean_probe.check_embeddable(candidate["statement"])
 
 
 class ProbeGenerationTests(unittest.TestCase):
@@ -128,7 +137,7 @@ class ProbeGenerationTests(unittest.TestCase):
             info = lean_probe.write_probes(Path(tmp), ["Mathlib"],
                                            self.STATEMENT, "∀ m : ℕ, m + 0 = m")
             text = info["defeq"]["path"].read_text(encoding="utf-8")
-            self.assertIn(f"def adv_left : Prop := {self.STATEMENT}", text)
+            self.assertIn(f"def adv_left : Prop := ({self.STATEMENT})", text)
             self.assertIn("theorem adv_defeq : adv_left ↔ adv_right := Iff.rfl", text)
             iff_text = info["iff"]["path"].read_text(encoding="utf-8")
             self.assertIn("simp_all [adv_left, adv_right]", iff_text)
@@ -136,18 +145,62 @@ class ProbeGenerationTests(unittest.TestCase):
             self.assertEqual(info["key"], lean_probe.pair_key(self.STATEMENT,
                                                               "∀ m : ℕ, m + 0 = m"))
 
-    def test_statement_spans_cover_multiline(self):
+    def test_multiline_statements_are_refused(self):
         multiline = "∀ n : ℕ,\n  n + 0 = n"
         with tempfile.TemporaryDirectory() as tmp:
-            info = lean_probe.write_probes(Path(tmp), [], multiline, "True")
-            spans = info["defeq"]["statement_spans"]
-            self.assertEqual(spans[0], (6, 7))  # header + import + options + blank
-            self.assertEqual(spans[1], (8, 8))
+            with self.assertRaises(lean_probe.UnsafeEmbedding):
+                lean_probe.write_probes(Path(tmp), [], multiline, "True")
+        self.assertRaises(lean_probe.UnsafeEmbedding, lean_probe.check_embeddable, multiline)
+
+    def test_user_proofs_may_be_multiline(self):
+        proof = "  intro h\n  exact h"
+        self.assertEqual(lean_probe.check_proof_embeddable(proof), proof)
+        with self.assertRaises(lean_probe.UnsafeEmbedding):
+            lean_probe.check_proof_embeddable("intro h -- hide the rest")
 
     def test_unsafe_embeddings_refused(self):
-        for bad in ("a -- b", "a /- b", "by sorry", "native_decide", "#eval x"):
-            with self.assertRaises(lean_probe.UnsafeEmbedding):
+        for bad in (
+            "a -- b",
+            "a /- b",
+            "by sorry",
+            "native_decide",
+            "#eval x",
+            "#guard_msgs in True",
+            "@[simp] True",
+            # command keywords that run code in Lean core
+            "(True) run_elab do pure ()",
+            "True run_meta do pure ()",
+            "True run_cmd do pure ()",
+            "True run_tac do pure ()",
+            "elab \"evil\" : term => pure ()",
+            "macro \"evil\" : term => pure ()",
+            "syntax \"evil\" : term",
+            "set_option maxHeartbeats 1000000 in True",
+            "True\nrun_elab do pure ()",
+            "True\rrun_elab do pure ()",
+            "True\x00",
+        ):
+            with self.assertRaises(lean_probe.UnsafeEmbedding, msg=bad):
                 lean_probe.check_embeddable(bad)
+
+    def test_benign_propositions_are_accepted(self):
+        for good in (
+            "∀ n : ℕ, n + 0 = n",
+            "(2 : ℕ) ≤ 4 ∧ (4 : ℕ) ≤ 2",
+            "∃ x : ℝ, ∀ y : ℝ, y ≤ max x y",
+            "∀ p : ℕ → Prop, (∀ x, p x) → p 3",
+            "True",
+        ):
+            self.assertEqual(lean_probe.check_embeddable(good), good)
+
+    def test_injection_writes_nothing(self):
+        # The refusal happens before any probe file exists, so nothing the
+        # statement contains can ever reach Lean.
+        with tempfile.TemporaryDirectory() as tmp:
+            probe_dir = Path(tmp)
+            with self.assertRaises(lean_probe.UnsafeEmbedding):
+                lean_probe.write_probes(probe_dir, [], "(True) run_elab do pure ()", "True")
+            self.assertEqual(list(probe_dir.iterdir()), [])
 
     def test_classify_output(self):
         spans = [(6, 6), (7, 7)]
@@ -269,6 +322,82 @@ class CacheTests(unittest.TestCase):
             "pair", "A", "B", ["Mathlib"], {"t": 2}, None))
         self.assertNotEqual(k1, run_check.PairCache.key(
             "pair", "A", "B", ["Mathlib"], {"t": 1}, "rfl"))
+
+
+class SandboxTests(unittest.TestCase):
+    def make(self):
+        return sandbox.BubblewrapSandbox(lean_dir=ROOT / "lean", probe_dir=ROOT / "probes")
+
+    def test_command_unshares_and_mounts(self):
+        probe = self.make()
+        argv = probe.command(["lake", "env", "lean", "probe.lean"],
+                             cwd=ROOT / "lean", cpu_seconds=60)
+        self.assertEqual(argv[:2], ["sh", "-c"])
+        joined = " ".join(argv)
+        for flag in ("--unshare-all", "--die-with-parent", "--new-session",
+                     "--clearenv", "--tmpfs /tmp"):
+            self.assertIn(flag, joined)
+        # no whole-root bind: host credentials must stay outside
+        self.assertNotIn("--ro-bind / /", joined)
+        self.assertIn(f"--ro-bind {probe.lean_dir}", joined)
+        self.assertIn(f"--bind {probe.probe_dir}", joined)
+        self.assertEqual(argv[-5:], ["--", "lake", "env", "lean", "probe.lean"])
+
+    def test_limits_cap_cpu_memory_files_and_processes(self):
+        probe = self.make()
+        script = probe.command(["lean", "x.lean"], cpu_seconds=120)[2]
+        self.assertIn("ulimit -t 150", script)  # cpu_seconds + grace
+        self.assertIn(f"ulimit -v {sandbox.DEFAULT_MEMORY_MB * 1024}", script)
+        self.assertIn("ulimit -n", script)
+        self.assertIn(f"ulimit -u {sandbox.DEFAULT_MAX_PROCESSES}", script)
+        self.assertIn("ulimit -c 0", script)
+
+    def test_policy_refuses_manifest_without_sandbox(self):
+        with mock.patch.object(sandbox.BubblewrapSandbox, "available", return_value=False):
+            with self.assertRaises(sandbox.SandboxUnavailable):
+                sandbox.resolve_probe_policy("manifest")
+            fixtures = sandbox.resolve_probe_policy("fixtures")
+            self.assertFalse(fixtures.sandboxed)
+            self.assertIn("without OS isolation", fixtures.note)
+            explicit = sandbox.resolve_probe_policy("manifest", allow_unisolated=True)
+            self.assertFalse(explicit.sandboxed)
+            self.assertIn("--allow-unisolated-lean", explicit.note)
+
+    def test_policy_prefers_sandbox_when_available(self):
+        with mock.patch.object(sandbox.BubblewrapSandbox, "available", return_value=True):
+            policy = sandbox.resolve_probe_policy("manifest")
+            self.assertTrue(policy.sandboxed)
+            self.assertIsNotNone(sandbox.build_sandbox(policy, ROOT / "lean", ROOT / "probes"))
+
+    def _manifest(self, directory):
+        path = Path(directory) / "manifest.json"
+        path.write_text(json.dumps({
+            "schema": manifest_mod.MANIFEST_SCHEMA,
+            "parents": [{"parent_task_id": "L-x",
+                         "candidates": [{"task_id": "L-x-1", "statement": "True"}]}],
+        }), encoding="utf-8")
+        return path
+
+    def test_manifest_probes_refused_without_sandbox_end_to_end(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(sandbox.BubblewrapSandbox, "available", return_value=False):
+                code = run_check.run([
+                    "--manifest", str(self._manifest(tmp)),
+                    "--out", str(Path(tmp) / "report.json"),
+                    "--probe-dir", str(Path(tmp) / "probes")])
+            self.assertEqual(code, 2)
+
+    def test_layers_0_1_still_run_without_sandbox(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(sandbox.BubblewrapSandbox, "available", return_value=False):
+                code = run_check.run([
+                    "--manifest", str(self._manifest(tmp)),
+                    "--no-lean",
+                    "--out", str(Path(tmp) / "report.json"),
+                    "--probe-dir", str(Path(tmp) / "probes")])
+            self.assertEqual(code, 0)
+            report = json.loads((Path(tmp) / "report.json").read_text(encoding="utf-8"))
+            self.assertNotIn("sandbox", report["resource_limits"])
 
 
 class NoLeanEndToEndTests(unittest.TestCase):

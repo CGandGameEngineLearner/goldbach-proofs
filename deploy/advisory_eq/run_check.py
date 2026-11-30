@@ -9,6 +9,11 @@ Everything here is advisory: the report is written to disk and printed as text;
 exit code 0 means "the tool ran", not "the premises are equivalent". A nonzero
 exit code signals an infrastructure problem (bad manifest, lean binary absent
 when probes were requested), never a lint verdict.
+
+Lean probes on a manifest run inside an OS sandbox (sandbox.py). If bubblewrap
+is unavailable, a manifest run refuses to start (exit 2) unless
+--allow-unisolated-lean is passed explicitly; --no-lean avoids the issue
+entirely.
 """
 
 import argparse
@@ -22,6 +27,7 @@ from pathlib import Path
 
 from deploy.advisory_eq import VERSION, NORMALIZER_VERSION, PROBE_VERSION
 from deploy.advisory_eq import fingerprints, lean_probe, manifest as manifest_mod, report as report_mod
+from deploy.advisory_eq import sandbox as sandbox_mod
 
 DEFAULT_TIMEOUT = 120
 DEFAULT_MAX_PAIRS = 200
@@ -254,7 +260,7 @@ def _versions():
     return {"advisory": VERSION, "normalizer": NORMALIZER_VERSION, "probe": PROBE_VERSION}
 
 
-def _probe_pair(pair, args, env, cache, probe_dir):
+def _probe_pair(pair, args, env, cache, probe_dir, probe_sandbox):
     """Run both probes for one pair; returns (defeq_result, iff_result, artifact)."""
     stmt_i, stmt_j = pair["statements"]
     probe_cfg = pair["probe"] or {}
@@ -279,12 +285,12 @@ def _probe_pair(pair, args, env, cache, probe_dir):
         return result, dict(result, reason="unsafe-embedding"), None, cache_key
 
     defeq = lean_probe.run_probe(env.lean_cmd, info["defeq"]["path"], timeout,
-                                 cwd=env.lean_dir)
+                                 cwd=env.lean_dir, sandbox=probe_sandbox)
     if defeq["outcome"] == "failed":
         defeq["reason"] = lean_probe.classify_output(
             defeq["output"], info["defeq"]["statement_spans"], info["defeq"]["probe_line"])
     iff = lean_probe.run_probe(env.lean_cmd, info["iff"]["path"], timeout,
-                               cwd=env.lean_dir)
+                               cwd=env.lean_dir, sandbox=probe_sandbox)
     artifact = None
     if iff["outcome"] == "ok":
         artifact = os.path.relpath(info["iff"]["path"])
@@ -295,7 +301,7 @@ def _probe_pair(pair, args, env, cache, probe_dir):
     return defeq, iff, artifact, cache_key
 
 
-def _user_iff_probe(pair, args, env, cache, probe_dir):
+def _user_iff_probe(pair, args, env, cache, probe_dir, probe_sandbox):
     """Layer 3 with a user-supplied iff proof (kernel checks it; never trusted)."""
     stmt_i, stmt_j = pair["statements"]
     proof = pair["iff_proof"]
@@ -309,7 +315,7 @@ def _user_iff_probe(pair, args, env, cache, probe_dir):
     try:
         lean_probe.check_embeddable(stmt_i)
         lean_probe.check_embeddable(stmt_j)
-        lean_probe.check_embeddable(proof)
+        lean_probe.check_proof_embeddable(proof)
         text, spans, probe_line = _user_iff_file(pair["imports"], stmt_i, stmt_j, proof,
                                                  probe_cfg)
         key = lean_probe.pair_key(stmt_i, stmt_j) + "-user-iff"
@@ -318,7 +324,8 @@ def _user_iff_probe(pair, args, env, cache, probe_dir):
     except lean_probe.UnsafeEmbedding as exc:
         return ({"outcome": "failed", "reason": "unsafe-embedding", "exit_code": None,
                  "output": str(exc), "duration_s": 0.0}, cache_key)
-    result = lean_probe.run_probe(env.lean_cmd, path, timeout, cwd=env.lean_dir)
+    result = lean_probe.run_probe(env.lean_cmd, path, timeout, cwd=env.lean_dir,
+                                  sandbox=probe_sandbox)
     if result["outcome"] == "failed":
         result["reason"] = lean_probe.classify_output(result["output"], spans, probe_line)
     if result["outcome"] == "ok":
@@ -382,6 +389,24 @@ def run(argv=None):
         print(report_mod.render_text(report))
         return 0
 
+    # Untrusted manifest statements never reach Lean without OS isolation.
+    try:
+        probe_policy = sandbox_mod.resolve_probe_policy(
+            "manifest" if args.manifest else "fixtures",
+            allow_unisolated=args.allow_unisolated_lean)
+    except sandbox_mod.SandboxUnavailable as exc:
+        print(f"advisory-eq: {exc}", file=sys.stderr)
+        return 2
+    if probe_policy.note:
+        print(f"advisory-eq: {probe_policy.note}", file=sys.stderr)
+    probe_sandbox = sandbox_mod.build_sandbox(
+        probe_policy, env.lean_dir, probe_dir,
+        extra_ro=[Path.home() / ".elan"])
+    report["resource_limits"]["sandbox"] = {
+        **probe_policy.as_dict(),
+        "limits": probe_sandbox.describe() if probe_sandbox else None,
+    }
+
     lean_pairs = collect_lean_pairs(doc)
     # Hint-group pairs join the lean stage, deduped against manifest pairs.
     stmt_by_id = {item_id: text for item_id, text in manifest_mod.iter_statements(doc)}
@@ -406,10 +431,10 @@ def run(argv=None):
 
     def work(pair):
         if pair.get("iff_proof"):
-            iff, cache_key = _user_iff_probe(pair, args, env, cache, probe_dir)
+            iff, cache_key = _user_iff_probe(pair, args, env, cache, probe_dir, probe_sandbox)
             defeq = {"outcome": "skipped", "reason": "user-proof-supplied"}
             return pair, defeq, iff, iff.get("artifact")
-        defeq, iff, artifact, _key = _probe_pair(pair, args, env, cache, probe_dir)
+        defeq, iff, artifact, _key = _probe_pair(pair, args, env, cache, probe_dir, probe_sandbox)
         return pair, defeq, iff, artifact
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
@@ -516,6 +541,10 @@ def _parse_args(argv):
                         help="probe result cache (invalidated on any environment change)")
     parser.add_argument("--strict-fixtures", action="store_true",
                         help="exit 1 when fixture expectations mismatch (test mode only)")
+    parser.add_argument("--allow-unisolated-lean", action="store_true",
+                        help="DANGEROUS: run manifest probes without OS isolation when "
+                             "bubblewrap is unavailable (untrusted statements can execute "
+                             "code on this machine)")
     args = parser.parse_args(argv)
     args.jobs = max(1, min(args.jobs, MAX_JOBS))
     return args

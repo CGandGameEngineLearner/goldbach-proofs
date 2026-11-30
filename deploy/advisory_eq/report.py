@@ -120,8 +120,8 @@ _REASONS = {
     "parse-failed": ("premise text failed to elaborate in the pinned environment (unknown "
                      "constant, missing import, or unsafe text); nothing concluded"),
     "timeout": "probe exceeded its time/heartbeat budget; rerun with higher limits",
-    "unsafe-embedding": ("premise text was refused (comment markers, sorry, or a blocked "
-                         "directive); nothing was executed"),
+    "unsafe-embedding": ("premise text was refused (multi-line input, comment markers, sorry, "
+                         "attributes, or a Lean command keyword); nothing was executed"),
     "sorry-detected": "probe compiled only by way of `sorry`; treated as unproven",
     "skipped-cap": "pair not checked: resource cap or manifest opt-out",
     "subprocess-timeout": "probe process was killed at the configured timeout",

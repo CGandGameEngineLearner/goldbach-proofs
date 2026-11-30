@@ -4,7 +4,9 @@ A manifest names the statements an advisory check should consider; it never
 comes from this tool's own judgment. For cut premises the natural source is a
 maintainer's desk/database dump assembled into this shape (see
 docs/advisory-eq.md, "Feeding real cuts"). Statements are untrusted text and
-are validated only for safe embedding (see lean_probe.py).
+are validated only for safe embedding (single-line, no command keywords; see
+lean_probe.py); Lean probes on a manifest require the OS sandbox
+(sandbox.py), never just these text checks.
 
 Schema "advisory-eq/manifest@1":
 {

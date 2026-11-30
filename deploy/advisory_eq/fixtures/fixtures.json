@@ -31,7 +31,25 @@
      "note": "one-directional implication must not yield iff-proved"},
     {"case": "11", "expect_level": "defeq",
      "name": "witness in conclusion only; verbatim embedding keeps binder scope",
-     "note": "also exercises the byte-identical group within one parent"}
+     "note": "also exercises the byte-identical group within one parent"},
+    {"case": "12", "expect_level": "unknown", "expect_reason": "unsafe-embedding",
+     "name": "same-line run_elab command injection after a closed term",
+     "note": "token scan refuses the command keyword; must never execute"},
+    {"case": "13", "expect_level": "unknown", "expect_reason": "unsafe-embedding",
+     "name": "run_meta injection",
+     "note": "run_meta runs MetaM code and is effectively a run_elab synonym"},
+    {"case": "14", "expect_level": "unknown", "expect_reason": "unsafe-embedding",
+     "name": "newline injection of a top-level run_elab command",
+     "note": "multi-line statements are refused, so command lines cannot be added"},
+    {"case": "15", "expect_level": "unknown", "expect_reason": "unsafe-embedding",
+     "name": "macro command injection",
+     "note": "macro definitions extend the command syntax; refused as a keyword"},
+    {"case": "16", "expect_level": "unknown", "expect_reason": "unsafe-embedding",
+     "name": "elab command injection",
+     "note": "custom elaborators can execute code; refused as a keyword"},
+    {"case": "17", "expect_level": "unknown", "expect_reason": "unsafe-embedding",
+     "name": "attribute command injection",
+     "note": "attributes can register code-execution surfaces; refused as a keyword"}
   ],
   "parents": [
     {"parent_task_id": "fixture-01",
@@ -100,6 +118,42 @@
        {"task_id": "fx11-b", "statement": "∃ x : ℝ, ∀ y : ℝ, y ≤ max x y"},
        {"task_id": "fx11-c", "statement": "∃ a : ℝ, ∀ b : ℝ, b ≤ max a b"}
      ],
-     "explicit_pairs": [["fx11-a", "fx11-c"]]}
+     "explicit_pairs": [["fx11-a", "fx11-c"]]},
+    {"parent_task_id": "fixture-12",
+     "candidates": [
+       {"task_id": "fx12-a", "statement": "(True) run_elab do pure ()"},
+       {"task_id": "fx12-b", "statement": "True"}
+     ],
+     "explicit_pairs": [["fx12-a", "fx12-b"]]},
+    {"parent_task_id": "fixture-13",
+     "candidates": [
+       {"task_id": "fx13-a", "statement": "True run_meta do pure ()"},
+       {"task_id": "fx13-b", "statement": "True"}
+     ],
+     "explicit_pairs": [["fx13-a", "fx13-b"]]},
+    {"parent_task_id": "fixture-14",
+     "candidates": [
+       {"task_id": "fx14-a", "statement": "True\nrun_elab do pure ()"},
+       {"task_id": "fx14-b", "statement": "True"}
+     ],
+     "explicit_pairs": [["fx14-a", "fx14-b"]]},
+    {"parent_task_id": "fixture-15",
+     "candidates": [
+       {"task_id": "fx15-a", "statement": "macro \"evil\" : term => pure ()"},
+       {"task_id": "fx15-b", "statement": "True"}
+     ],
+     "explicit_pairs": [["fx15-a", "fx15-b"]]},
+    {"parent_task_id": "fixture-16",
+     "candidates": [
+       {"task_id": "fx16-a", "statement": "elab \"evil\" : term => pure ()"},
+       {"task_id": "fx16-b", "statement": "True"}
+     ],
+     "explicit_pairs": [["fx16-a", "fx16-b"]]},
+    {"parent_task_id": "fixture-17",
+     "candidates": [
+       {"task_id": "fx17-a", "statement": "attribute [simp] Nat.add_comm"},
+       {"task_id": "fx17-b", "statement": "True"}
+     ],
+     "explicit_pairs": [["fx17-a", "fx17-b"]]}
   ]
 }

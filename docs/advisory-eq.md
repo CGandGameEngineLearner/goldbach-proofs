@@ -11,7 +11,9 @@ register() 现有机制）、Layer 1 带版本号的文本指纹（仅用于挑�
 生成 Lean 文件用 `Iff.rfl` 探测定义相等（内核背书）、Layer 3 有界搜索器产出的
 iff 证明（内核检查，可重放）。除了内核检查过的 `defeq`/`iff-proved`，一切结果
 都叫 `unknown`；**本工具永远不会输出「不等价」**。它不写 catalogue、不改积分、
-不动任务身份。
+不动任务身份。manifest 里的命题文本按不可信输入处理：对维护者提供的外部
+manifest 执行 Lean 探测时，强制在 OS 沙箱（bubblewrap + rlimit）内运行，
+没有沙箱就拒绝启动（Layer 0/1 仍可单独使用）。
 
 ## 1. What it can and cannot claim
 
@@ -34,7 +36,11 @@ as `unknown` with a reason — **`unknown` is never a non-equivalence verdict.**
 - It never rejects a cut (register() is untouched; the tool does not even
   import the server modules).
 - It never merges, rewrites, or renames frozen task statements; premise text
-  reaches the probe files **byte-identically**.
+  reaches the probe files **byte-identically** (single-line, wrapped in
+  parentheses inside its `def`).
+- It never executes untrusted manifest statements outside the OS sandbox:
+  without bubblewrap, a manifest probe run refuses to start (layers 0/1 stay
+  usable, and `--allow-unisolated-lean` is an explicit, documented opt-out).
 - It never treats a simp normal form as a proof; simp runs only inside a
   tactic script whose result is compiled to a term and kernel-checked.
 - It never turns `not-defeq`, timeout, or parse failure into "not equivalent".
@@ -43,7 +49,36 @@ as `unknown` with a reason — **`unknown` is never a non-equivalence verdict.**
 - It publishes no contributor, PR, head-SHA, or lease data; it adds no public
   API fields; nothing is written to the catalogue.
 
-## 3. Layers
+## 3. Execution isolation and threat model
+
+Manifest statements are untrusted text (see §6). No textual filter is a
+security boundary: Lean term elaboration, macros, `run_elab`/`run_meta`, and
+command syntax contributed by imported modules can execute code. The OS
+sandbox is the boundary; every input check is defense in depth:
+
+| layer | control |
+|---|---|
+| input | single-line statements only; comment markers, `sorry`, `@[` attributes and Lean command keywords (`run_elab`, `run_meta`, `run_cmd`, `run_tac`, `elab`, `macro`, `syntax`, `set_option`, `attribute`, ...) refused as tokens; each premise wrapped in parentheses inside its `def` |
+| process | bubblewrap: `--unshare-all` (network, pid, ipc, uts, cgroup and user namespaces), cleared environment, throwaway `HOME`/`TMPDIR` on tmpfs, whitelisted mounts only (`/usr`, `/etc`, elan toolchain and the Lean checkout read-only, probe directory read-write), `nobody` uid when the caller is root |
+| resources | `ulimit` caps on CPU time, address space, file size, open files, core dumps and process count |
+| audit | `resource_limits.sandbox` in the report records the mode and limits; every probe result records `sandbox: bubblewrap` or `none` |
+
+Policy: bubblewrap available → all probes sandboxed. Not available →
+`--fixtures` (repository-controlled matrix on an ephemeral runner) may run
+with a recorded warning; `--manifest` refuses to start with exit code 2,
+because a maintainer's machine is not disposable. `--allow-unisolated-lean`
+is the explicit opt-out; `--no-lean` never needs isolation.
+
+Scope of the guarantee: the sandbox contains the probe, not the toolchain.
+`lean_dir` (lakefile, imports) must come from a checkout the caller trusts.
+A user-supplied `iff_proof` is a tactic script — code by design — and is
+accepted only because manifest runs are sandboxed. The CI fixture job executes
+repository/PR-controlled statements on a disposable GitHub runner with
+`contents: read` and `persist-credentials: false`; that is a different risk
+from a maintainer-assembled manifest on a personal machine, and the policy
+treats them differently.
+
+## 4. Layers
 
 ### Layer 0 — exact mechanisms (mirrors of register(), deploy/reductions.py)
 
@@ -74,8 +109,8 @@ import Mathlib                     -- or manifest-specified imports
 set_option maxHeartbeats 400000
 set_option maxRecDepth 512
 
-def adv_left  : Prop := <S_i verbatim>
-def adv_right : Prop := <S_j verbatim>
+def adv_left  : Prop := (<S_i verbatim>)
+def adv_right : Prop := (<S_j verbatim>)
 
 theorem adv_defeq : adv_left ↔ adv_right := Iff.rfl
 ```
@@ -103,7 +138,7 @@ theorem adv_iff : adv_left ↔ adv_right := by
   · intro h; first | exact h | simp_all [adv_left, adv_right]
 ```
 
-This fixed bounded script is the whole "searcher" (PROBE_VERSION `1.0.0`).
+This fixed bounded script is the whole "searcher" (PROBE_VERSION `1.1.0`).
 Anything it finds is compiled to a proof term and kernel-checked by `lean`
 itself; the generated `.lean` file is the replayable artifact
 (`lake env lean <file>` under the pinned toolchain). A maintainer may also
@@ -119,7 +154,7 @@ after them → `probe-failed`, `deterministic timeout` or a killed process →
 stdout+stderr. Absolute Windows paths with a drive-letter colon are handled by
 the diagnostic regex.)
 
-## 4. Pair selection
+## 5. Pair selection
 
 The Lean stage probes, in bounded, deterministic order:
 
@@ -135,12 +170,18 @@ Byte-identical pairs are settled at `exact` without probing. Everything else
 is capped by `--max-pairs` (default 200); over-cap pairs are listed as
 `unknown` / `skipped-cap`.
 
-## 5. Manifest and report
+## 6. Manifest and report
 
 Manifest (schema `advisory-eq/manifest@1`) — assembled by a maintainer from a
 desk/database dump; statements are untrusted text and are validated for safe
-embedding only (comments, `sorry`, and known code-execution directives are
-refused → `unknown` / `unsafe-embedding`, never executed or repaired):
+embedding only: single-line text, no comment markers, no `sorry`, no `@[`
+attributes and no Lean command keyword as a token (comments, `sorry`, and
+known code-execution directives are refused → `unknown` / `unsafe-embedding`,
+never executed or repaired). These checks are defense in depth; the OS
+sandbox in §3 is the security boundary and is mandatory for manifest probes.
+A user-supplied `iff_proof` is a tactic script (code by design): it may be
+multi-line, is checked only for comment markers/`sorry`, and runs inside the
+same sandbox:
 
 ```json
 {
@@ -167,12 +208,14 @@ plan asks for: `parent_task_id`, `child_ids` (candidate children),
 `iff-proved` / `unknown`), `statement_sha256`, `proof_artifact` (iff rows
 only), `explanation`, `detail.reason` (for unknown: `not-defeq`,
 `probe-failed`, `parse-failed`, `timeout`, `unsafe-embedding`,
-`sorry-detected`, `skipped-cap`; plus probe durations). Cache keys (when
+`sorry-detected`, `skipped-cap`; plus probe durations and the sandbox mode
+used). `resource_limits.sandbox` records the isolation mode, its note, and
+the active limits. Cache keys (when
 `--cache-file` is used) contain the Lean version, Mathlib manifest hash,
 checker/normalizer/probe versions and both statement texts; any environment
 change discards the whole cache — stale entries are rechecked, never reused.
 
-## 6. Fixture matrix (deploy/advisory_eq/fixtures/fixtures.json)
+## 7. Fixture matrix (deploy/advisory_eq/fixtures/fixtures.json)
 
 The built-in matrix runs in CI and carries expected outcomes
 (`expectation_check` in the report is non-blocking; `--strict-fixtures`
@@ -193,18 +236,29 @@ below were verified locally against the pinned leanprover/lean4:v4.36.0
 | 09 | ∃∀ vs ∀∃ | failed | failed | `unknown` |
 | 10 | `P` vs `P ∧ Q` (Q false) | failed | failed | `unknown` (one direction is not iff) |
 | 11 | ∃-witness in conclusion only; copy + alpha variant | ok | ok | `defeq` (+ `exact` group) |
+| 12 | `(True) run_elab do pure ()` (same-line injection) | refused | refused | `unknown:unsafe-embedding` |
+| 13 | `True run_meta do pure ()` | refused | refused | `unknown:unsafe-embedding` |
+| 14 | newline + `run_elab` command | refused | refused | `unknown:unsafe-embedding` |
+| 15 | `macro "evil" : term => ...` | refused | refused | `unknown:unsafe-embedding` |
+| 16 | `elab "evil" : term => ...` | refused | refused | `unknown:unsafe-embedding` |
+| 17 | `attribute [simp] ...` | refused | refused | `unknown:unsafe-embedding` |
+
+Cases 12–17 are adversarial embedding probes: the input layer must refuse them
+before Lean starts, so they need no toolchain. Their mere presence in the
+matrix means a future relaxation of `check_embeddable` fails the fixture
+expectation check instead of quietly executing Lean code.
 
 Case 06 also demonstrates the documented digit-mask conflation (`n ≥ 0` /
 `n ≥ 1` share a token pattern and surface as a `token-pattern` hint, exactly
 as register()'s own numeric filter would).
 
-## 7. Running it
+## 8. Running it
 
 ```bash
-# layers 0/1 only, milliseconds
+# layers 0/1 only, milliseconds (no Lean, no sandbox needed)
 python3 -m deploy.advisory_eq.run_check --manifest cuts.json --no-lean
 
-# all four layers (needs the pinned toolchain + Mathlib oleans)
+# all four layers (needs the pinned toolchain + Mathlib oleans + bubblewrap)
 python3 -m deploy.advisory_eq.run_check --manifest cuts.json \
     --out advisory-report.json --lean-dir lean --lean-cmd "lake env lean"
 
@@ -212,19 +266,29 @@ python3 -m deploy.advisory_eq.run_check --manifest cuts.json \
 python3 -m deploy.advisory_eq.run_check --fixtures --out report.json
 ```
 
+Sandbox prerequisites (Linux): install `bubblewrap` and allow unprivileged
+user namespaces where the distribution restricts them
+(`sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` on Ubuntu
+23.10+). Without bubblewrap a `--manifest` probe run exits 2 before touching
+Lean; `--allow-unisolated-lean` exists for development only and records a
+warning in the report. On Windows/macOS only layers 0/1 run by default.
+
 Limits: per-probe subprocess timeout (default 120 s, manifest-overridable to
 1–600 s), heartbeat/recursion caps baked into each probe file, `--max-pairs`
-(default 200), `--jobs` (capped at 8). Heavy elaboration never runs inside a
-request path — there is no request path; the tool is offline/CI only.
+(default 200), `--jobs` (capped at 8), plus the sandbox caps in §3 (8 GiB
+address space, 64 MiB file size, 4096 open files, 2048 processes, CPU time =
+probe timeout + 30 s). Heavy elaboration never runs inside a request path —
+there is no request path; the tool is offline/CI only.
 
 CI (`advisory-eq.yml`): opt-in — `workflow_dispatch`, plus `pull_request`
-restricted to the tool's own paths. The job runs the unit tests, installs the
-pinned toolchain, fetches prebuilt Mathlib (`lake exe cache get`), runs the
-fixture matrix with 4 parallel probes, and uploads the report plus every
-generated probe file as artifacts. A lint verdict never fails the job; a
-broken tool or a missing Lean/Mathlib does.
+restricted to the tool's own paths. The job runs the unit tests, installs
+bubblewrap and smoke-tests the namespace setup, installs the pinned
+toolchain, fetches prebuilt Mathlib (`lake exe cache get`), runs the fixture
+matrix with 4 parallel probes, and uploads the report plus every generated
+probe file as artifacts. A lint verdict never fails the job; a broken tool or
+a missing Lean/Mathlib/bubblewrap does.
 
-## 8. Acceptance (PR3 plan §九) mapping
+## 9. Acceptance (PR3 plan §九) mapping
 
 - Non-blocking, closeable without touching existing paths: the tool is
   net-new; no production file is modified.
@@ -233,7 +297,10 @@ broken tool or a missing Lean/Mathlib does.
   `detail.reason` (case 05 is an explicit false-negative demo).
 - Fixtures cover text identity, binders, definitional reduction, simp-level
   iff, searcher false negatives, non-equivalence, parse failure, timeout,
-  quantifier scope, hypothesis strength, and witness scope.
+  quantifier scope, hypothesis strength, witness scope, and adversarial
+  embedding (`run_elab`, `run_meta`, newline/macro/elab/attribute injection).
+- Untrusted manifest statements run only inside the OS sandbox; without it a
+  manifest probe run exits 2 and layers 0/1 remain usable.
 - Toolchain: lean/lean-toolchain (leanprover/lean4:v4.36.0) and the
   lakefile-pinned Mathlib are read, not upgraded.
 - Costs: see the CI run for the fixture matrix timing; per-probe wall time is
