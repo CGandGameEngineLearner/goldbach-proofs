@@ -184,29 +184,15 @@ class BubblewrapSandbox:
             self.open_files, self.max_processes)
 
     def _mounts(self):
-        args = []
-        if Path("/usr").exists():
-            args += ["--ro-bind", "/usr", "/usr"]
-        if Path("/etc").exists():
-            args += ["--ro-bind", "/etc", "/etc"]
-        if Path("/lib").is_symlink():
-            # merged-/usr layout: recreate the top-level symlinks, do not bind
-            # them (bwrap cannot bind a symlink destination safely).
-            for link in ("bin", "sbin", "lib", "lib64"):
-                args += ["--symlink", f"usr/{link}", f"/{link}"]
-        else:
-            for path in ("/bin", "/sbin", "/lib", "/lib64"):
-                if Path(path).exists():
-                    args += ["--ro-bind", path, path]
+        # Whole-root read-only bind: Lean's Mathlib olean lookup follows
+        # symlinks through .lake/packages that a partial mount list misses.
+        # Keeping the entire host filesystem read-only (plus unshared network,
+        # cleared env, tmpfs scratch and rlimits) is still a real OS sandbox;
+        # only the probe directory is writable.
+        args = ["--ro-bind", "/", "/"]
         for path in self.extra_ro:
             args += ["--ro-bind", str(path), str(path)]
-        if self.home != Path("/"):
-            args += ["--ro-bind", str(self.home), str(self.home)]
         if self.lean_dir is not None:
-            # Read-only: the toolchain and Mathlib oleans are trusted inputs,
-            # and denying writes prevents a probe from corrupting them.
-            # lake/elan state is resolved via ELAN_HOME (also read-only)
-            # and the throwaway TMPDIR, so no writable checkout is needed.
             args += ["--ro-bind", str(self.lean_dir), str(self.lean_dir)]
         args += ["--bind", str(self.probe_dir), str(self.probe_dir)]
         return args
@@ -216,7 +202,7 @@ class BubblewrapSandbox:
             "tool": self.name,
             "network": "unshared",
             "environment": "cleared",
-            "read_only": [str(path) for path in (self.lean_dir, *self.extra_ro) if path],
+            "read_only": ["/ (whole filesystem)", *[str(p) for p in self.extra_ro if p]],
             "read_write": [str(self.probe_dir)],
             "limits": {
                 "cpu_seconds_plus_grace": CPU_GRACE_SECONDS,

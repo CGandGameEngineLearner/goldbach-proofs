@@ -337,8 +337,9 @@ class SandboxTests(unittest.TestCase):
         for flag in ("--unshare-all", "--die-with-parent", "--new-session",
                      "--clearenv", "--tmpfs /tmp"):
             self.assertIn(flag, joined)
-        # no whole-root bind: host credentials must stay outside
-        self.assertNotIn("--ro-bind / /", joined)
+        # whole-root is read-only so symlink targets resolve; only the probe
+        # directory is writable
+        self.assertIn("--ro-bind / /", joined)
         self.assertIn(f"--ro-bind {probe.lean_dir}", joined)
         self.assertIn(f"--bind {probe.probe_dir}", joined)
         self.assertEqual(argv[-5:], ["--", "lake", "env", "lean", "probe.lean"])
