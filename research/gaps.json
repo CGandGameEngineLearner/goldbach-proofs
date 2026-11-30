@@ -25959,8 +25959,8 @@
         "en": "New route · Farey denominator pairs and the inverse sieve"
       },
       "description": {
-        "zh": "在同一个偶数的 Farey 插入层上给中心窗分母加上逆元标记。比较全窗 CRT 和分窗模双曲线计数，再按最小素因子计算筛损失。",
-        "en": "Label the central denominator pairs on a single Farey insertion layer by their inverses. Compare full-window CRT counts with modular hyperbola counts in subwindows, then group sieve losses by the least prime factor."
+        "zh": "在同一个偶数的 Farey 插入层上给中心窗分母加上逆元标记。比较全窗 CRT 和分窗模双曲线计数，再按最小素因子计算筛损失。运营注意：双因子陈氏短窗拆题（L-goldbach-moving-window-two-factor-chen）的组合与前提 1/2 均已核验，前提 2/2 要的是短区间 D_{1,2} 下界；现有已验证模块只覆盖 Ω=3 且三个因子都大于 N^(1/5) 的原点窗口，该分支在当前基线上不可闭合，详见 research/notes/goldbach-chen-two-factor-cut-status-2026-11-30.md。",
+        "en": "Label the central denominator pairs on a single Farey insertion layer by their inverses. Compare full-window CRT counts with modular hyperbola counts in subwindows, then group sieve losses by the least prime factor. Operational note: in the two-factor Chen short-window cut of L-goldbach-moving-window-two-factor-chen, the combination and premise 1/2 are both verified while premise 2/2 asks for a short-interval D_{1,2} lower bound; the verified modules cover only the origin window with Omega = 3 and all three factors above N^(1/5), so this branch cannot be closed from the current baseline. See research/notes/goldbach-chen-two-factor-cut-status-2026-11-30.md."
       },
       "feeds": [
         "representations"
