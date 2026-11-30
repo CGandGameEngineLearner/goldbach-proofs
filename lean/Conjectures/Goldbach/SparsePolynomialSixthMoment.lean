@@ -5654,6 +5654,29 @@ theorem Conjectures.Goldbach.CubicLinearSliceFactor (P : Polynomial ℤ) (hP : P
         (-(3 * P.coeff 3 * (z.1.2 + z.2.2) + 2 * P.coeff 2)) :=
   Conjectures.Goldbach.SparsePolynomialSixthMomentAux.hua_factor P hP z hz
 
+
+/-- Cubic collisions on the linear slice with prescribed `P`-difference `l ≠ 0` number at most
+`8 τ₃(|l|)`, where `τ₃` is the ordered three-fold divisor function. -/
+theorem Conjectures.Goldbach.CubicLinearSliceCollision (P : Polynomial ℤ) (hP : P.natDegree = 3)
+    (A : Finset ℤ) {l : ℤ} (hl : l ≠ 0) :
+    (((A.product A).product (A.product A)).filter
+      (fun z : (ℤ × ℤ) × (ℤ × ℤ) =>
+        (P.eval z.1.1 - P.eval z.1.2) + (P.eval z.2.1 - P.eval z.2.2) = l ∧
+        (z.1.1 - z.1.2 + z.2.1 - z.2.2) = 0)).card ≤
+      8 * (((((Finset.Icc 1 l.natAbs).product (Finset.Icc 1 l.natAbs)).product
+        (Finset.Icc 1 l.natAbs)).filter
+        (fun t : (ℕ × ℕ) × ℕ => t.1.1 * t.1.2 * t.2 = l.natAbs)).card) :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.c2_le_tau3 P hP A hl
+
+/-- On the linear slice with `P`-difference `0` there are at most `3|A|²` cubic collisions. -/
+theorem Conjectures.Goldbach.CubicLinearSliceCollisionZero (P : Polynomial ℤ)
+    (hP : P.natDegree = 3) (A : Finset ℤ) :
+    (((A.product A).product (A.product A)).filter
+      (fun z : (ℤ × ℤ) × (ℤ × ℤ) =>
+        (P.eval z.1.1 - P.eval z.1.2) + (P.eval z.2.1 - P.eval z.2.2) = 0 ∧
+        (z.1.1 - z.1.2 + z.2.1 - z.2.2) = 0)).card ≤ 3 * A.card ^ 2 :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.c2_zero_le P hP A
+
 /-- The triple fibre with prescribed linear sum and `P`-sum for a cubic polynomial, in terms of the
 divisor count of `K = S³ − V`. -/
 theorem Conjectures.Goldbach.CubicTripleFibre (P : Polynomial ℤ) (hP : P.natDegree = 3)
