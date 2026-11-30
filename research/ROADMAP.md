@@ -8,6 +8,8 @@
 
 2026-11-28 · [中间命题提交稿：GRH 下全范围显式 1+1 例外集（$C = 16$）、短区间（$C_1 = 8$）与 Linnik 二幂偏移表示（$K = 18$）](checkpoint/2026-11-28-one-plus-one-grh/proof.md)（提交者：千早爱音 / Visio-Vanitas）。在 GRH + $E(4\cdot 10^{18})=0$ 下给出全体 $X\ge 4$ 的 $E(X)\le 16\sqrt{X}(\log X)^3$（v2 4-adic 壳层，较 v1 `12731` 压缩 795.7×）、短区间 $[X, X+8(\log X)^2]$（高区仅需 RH，较 v1 `6281` 压缩 785.1×，优于 Chirre–Hagen 2026 的 `123` 达 15.4×）及全范围 $K=18$ Linnik–Goldbach（较 v1 `22` 压缩 4 个二幂，$\forall N\ge 40$ 精确 18 个正指数幂 / $\forall N\ge 4$ 至多 18 个正指数幂，纯有效渐近 GRH 推进至 $K=6$，其中 $[40, 1.2089\cdot 10^{24}]$ 二进制桥梁已在 Lean `v4.36.0` 无条件证完），全部零浮点、零黑箱缓冲并经三内核 `comparator` 复核。[源码快照与复核指南](checkpoint/2026-11-28-one-plus-one-grh/README.md)
 
+2026-11-30 · [外部进展与 Lean 4 (`v4.36.0`) 形式化汇总：`nisbenz/goldbach-grh-lean`（Waves 0–64、`FiniteMillion` 与 `GrhPlattBridge`）](checkpoint/2026-11-30-goldbach-grh-lean/proof.md)（提交者：`eequaled`）。汇总上游 [`nisbenz/goldbach-grh-lean@308bb25`](https://github.com/nisbenz/goldbach-grh-lean/tree/308bb2537fd307c2976c34daae6c33e7159b5484) 与本站同版本 Lean `v4.36.0` / Mathlib `fc4f59e5` 下的 69 个模块（含 `SpectralFourthMomentCorner` 无条件清空 $(3/5,3/5)$ 处 $0\le t\le 1/5$、`CofactorCrtParsevalBand`、`Goldbach.FiniteMillion` 验证至 $10^6$、以及 `lsernau/grh-lean` 到 `PlattGRH` 的 `GrhPlattBridge`），并附 6 篇 2026 年预印本源码审计、Pratt 阶梯与 `verify_finite.cpp` 健全性修复；逐点强哥德巴赫依然开放。[源码快照与复核指南](checkpoint/2026-11-30-goldbach-grh-lean/README.md)
+
 对每个偶数 $n\ge4$，要证明存在素数 $p,q$ 使 $p+q=n$。取素数权 $w(p)=\log p$，非素数处令 $w=0$。定义 $R(n)=\sum_{p=0}^n w(p)w(n-p)$。每项非负，每个真正的素数对贡献严格正值，故目标精确地等价于 $R(n)>0$。这给出了所有分析任务共用的终点。[强哥德巴赫命题](strong-goldbach.lean)
 
 ## 接手研究路线 / Where to contribute
