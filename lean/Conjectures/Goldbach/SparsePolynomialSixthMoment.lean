@@ -4599,6 +4599,451 @@ lemma card_triples_K_zero_le (P : Polynomial ℤ) (hP : P.natDegree = 3) (A : Fi
     _ = 3 * A.card * A.card := by ring
 
 
+
+
+
+lemma Kfib_abs_le (P : Polynomial ℤ) (hP : P.natDegree = 3) {M : ℕ} (hM : 1 ≤ M)
+    {s w : ℤ} (hs : |s| ≤ 3 * (M : ℤ)) (hw : |w| ≤ ((3 * Kgen P * M ^ 3 : ℕ) : ℤ)) :
+    |Kfib P s w| ≤
+      ((9 * |P.coeff 3| + 3 * |P.coeff 2|) ^ 3 +
+        (81 * (P.coeff 3) ^ 2 * (Kgen P : ℤ) +
+          |9 * P.coeff 3 * P.coeff 1 - 3 * (P.coeff 2) ^ 2| * (9 * |P.coeff 3| + 3 * |P.coeff 2|) +
+          3 * |27 * (P.coeff 3) ^ 2 * P.coeff 0 - 9 * P.coeff 3 * P.coeff 1 * P.coeff 2 +
+            2 * (P.coeff 2) ^ 3|)) * (M : ℤ) ^ 3 := by
+  set c3 : ℤ := P.coeff 3
+  set c2 : ℤ := P.coeff 2
+  set lam : ℤ := 9 * P.coeff 3 * P.coeff 1 - 3 * (P.coeff 2) ^ 2
+  set mu : ℤ := 27 * (P.coeff 3) ^ 2 * P.coeff 0 - 9 * P.coeff 3 * P.coeff 1 * P.coeff 2 +
+    2 * (P.coeff 2) ^ 3
+  set C1 : ℤ := 9 * |c3| + 3 * |c2|
+  set C2 : ℤ := 81 * c3 ^ 2 * (Kgen P : ℤ) + |lam| * C1 + 3 * |mu|
+  have hM1 : (1 : ℤ) ≤ (M : ℤ) := by exact_mod_cast hM
+  have hS : |(3 * c3 * s + 3 * c2)| ≤ C1 * (M : ℤ) := by
+    have h1 : |3 * c3 * s + 3 * c2| ≤ |3 * c3 * s| + |3 * c2| := abs_add_le _ _
+    have h2 : |3 * c3 * s| = 3 * |c3| * |s| := by
+      rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℤ) < 3)]
+    have h3 : |3 * c2| = 3 * |c2| := by rw [abs_mul, abs_of_pos (by norm_num : (0 : ℤ) < 3)]
+    have h4 : 3 * |c3| * |s| ≤ 3 * |c3| * (3 * (M : ℤ)) :=
+      mul_le_mul_of_nonneg_left hs (by positivity)
+    have h5 : 3 * |c2| ≤ 3 * |c2| * (M : ℤ) := by
+      have hnn : 0 ≤ 3 * |c2| := by positivity
+      nlinarith
+    have h6 : C1 * (M : ℤ) = 9 * |c3| * (M : ℤ) + 3 * |c2| * (M : ℤ) := by dsimp [C1]; ring
+    linarith
+  have hV' : |(27 * (P.coeff 3) ^ 2 * w - lam * (3 * c3 * s + 3 * c2) - 3 * mu)| ≤
+      C2 * (M : ℤ) ^ 3 := by
+    have ha1 : |(27 * (P.coeff 3) ^ 2 * w - lam * (3 * c3 * s + 3 * c2)) - 3 * mu| ≤
+        |27 * (P.coeff 3) ^ 2 * w - lam * (3 * c3 * s + 3 * c2)| + |3 * mu| := by
+      have h := abs_add_le (27 * (P.coeff 3) ^ 2 * w - lam * (3 * c3 * s + 3 * c2)) (-(3 * mu))
+      simpa [sub_eq_add_neg, abs_neg] using h
+    have ha2 : |27 * (P.coeff 3) ^ 2 * w - lam * (3 * c3 * s + 3 * c2)| ≤
+        |27 * (P.coeff 3) ^ 2 * w| + |lam * (3 * c3 * s + 3 * c2)| := by
+      have h := abs_add_le (27 * (P.coeff 3) ^ 2 * w) (-(lam * (3 * c3 * s + 3 * c2)))
+      simpa [sub_eq_add_neg, abs_neg] using h
+    have h1 : |(27 * (P.coeff 3) ^ 2 * w - lam * (3 * c3 * s + 3 * c2) - 3 * mu)| ≤
+        |27 * (P.coeff 3) ^ 2 * w| + |lam * (3 * c3 * s + 3 * c2)| + |3 * mu| := by
+      linarith [ha1, ha2]
+    have ha : |27 * (P.coeff 3) ^ 2 * w| = 27 * c3 ^ 2 * |w| := by
+      rw [abs_mul, abs_of_nonneg (by positivity)]
+    have hb : |lam * (3 * c3 * s + 3 * c2)| = |lam| * |(3 * c3 * s + 3 * c2)| := abs_mul _ _
+    have hc : |3 * mu| = 3 * |mu| := by rw [abs_mul, abs_of_pos (by norm_num : (0 : ℤ) < 3)]
+    have hVint : ((3 * Kgen P * M ^ 3 : ℕ) : ℤ) = 3 * (Kgen P : ℤ) * (M : ℤ) ^ 3 := by
+      push_cast; ring
+    have hw' : |w| ≤ 3 * (Kgen P : ℤ) * (M : ℤ) ^ 3 := by rw [← hVint]; exact hw
+    have hd : 27 * c3 ^ 2 * |w| ≤ 81 * c3 ^ 2 * (Kgen P : ℤ) * (M : ℤ) ^ 3 := by
+      have hnn : 0 ≤ 27 * c3 ^ 2 := by positivity
+      calc 27 * c3 ^ 2 * |w| ≤ 27 * c3 ^ 2 * (3 * (Kgen P : ℤ) * (M : ℤ) ^ 3) :=
+            mul_le_mul_of_nonneg_left hw' hnn
+        _ = 81 * c3 ^ 2 * (Kgen P : ℤ) * (M : ℤ) ^ 3 := by ring
+    have he : |lam| * |(3 * c3 * s + 3 * c2)| ≤ |lam| * C1 * (M : ℤ) ^ 3 := by
+      have hnn : 0 ≤ |lam| := abs_nonneg lam
+      have hM3 : (M : ℤ) ≤ (M : ℤ) ^ 3 := by
+        calc (M : ℤ) = (M : ℤ) * 1 := by ring
+          _ ≤ (M : ℤ) * (M : ℤ) ^ 2 := by
+              have h2 : (1 : ℤ) ≤ (M : ℤ) ^ 2 := by nlinarith
+              exact mul_le_mul_of_nonneg_left h2 (by exact_mod_cast (Nat.zero_le M))
+          _ = (M : ℤ) ^ 3 := by ring
+      calc |lam| * |(3 * c3 * s + 3 * c2)| ≤ |lam| * (C1 * (M : ℤ)) :=
+            mul_le_mul_of_nonneg_left hS hnn
+        _ = |lam| * C1 * (M : ℤ) := by ring
+        _ ≤ |lam| * C1 * (M : ℤ) ^ 3 := by
+            have : 0 ≤ |lam| * C1 := by positivity
+            exact mul_le_mul_of_nonneg_left hM3 this
+    have hf : 3 * |mu| ≤ 3 * |mu| * (M : ℤ) ^ 3 := by
+      have hnn : 0 ≤ 3 * |mu| := by positivity
+      have h13 : (1 : ℤ) ≤ (M : ℤ) ^ 3 := by
+        calc (1 : ℤ) ≤ (M : ℤ) ^ 2 := by nlinarith
+          _ ≤ (M : ℤ) ^ 3 := by
+              have : (1 : ℤ) ≤ (M : ℤ) := hM1
+              nlinarith
+      calc 3 * |mu| = 3 * |mu| * 1 := by ring
+        _ ≤ 3 * |mu| * (M : ℤ) ^ 3 := mul_le_mul_of_nonneg_left h13 hnn
+    have hg : C2 * (M : ℤ) ^ 3 = 81 * c3 ^ 2 * (Kgen P : ℤ) * (M : ℤ) ^ 3 +
+        |lam| * C1 * (M : ℤ) ^ 3 + 3 * |mu| * (M : ℤ) ^ 3 := by dsimp [C2]; ring
+    linarith
+  have hK : Kfib P s w = (3 * c3 * s + 3 * c2) ^ 3 -
+      (27 * (P.coeff 3) ^ 2 * w - lam * (3 * c3 * s + 3 * c2) - 3 * mu) := by
+    dsimp [Kfib, lam, mu, c3, c2]
+  have hKabs : |Kfib P s w| ≤ |(3 * c3 * s + 3 * c2) ^ 3| +
+      |(27 * (P.coeff 3) ^ 2 * w - lam * (3 * c3 * s + 3 * c2) - 3 * mu)| := by
+    rw [hK]
+    calc |(3 * c3 * s + 3 * c2) ^ 3 -
+          (27 * (P.coeff 3) ^ 2 * w - lam * (3 * c3 * s + 3 * c2) - 3 * mu)|
+        ≤ |(3 * c3 * s + 3 * c2) ^ 3 - (0 : ℤ)| +
+            |(0 : ℤ) - (27 * (P.coeff 3) ^ 2 * w - lam * (3 * c3 * s + 3 * c2) - 3 * mu)| :=
+          abs_sub_le _ 0 _
+      _ = |(3 * c3 * s + 3 * c2) ^ 3| +
+            |(27 * (P.coeff 3) ^ 2 * w - lam * (3 * c3 * s + 3 * c2) - 3 * mu)| := by
+          rw [sub_zero, zero_sub, abs_neg]
+  have hS3 : |(3 * c3 * s + 3 * c2) ^ 3| ≤ C1 ^ 3 * (M : ℤ) ^ 3 := by
+    have hle : |(3 * c3 * s + 3 * c2)| ^ 3 ≤ (C1 * (M : ℤ)) ^ 3 :=
+      pow_le_pow_left₀ (abs_nonneg _) hS 3
+    calc |(3 * c3 * s + 3 * c2) ^ 3| = |(3 * c3 * s + 3 * c2)| ^ 3 := abs_pow _ _
+      _ ≤ (C1 * (M : ℤ)) ^ 3 := hle
+      _ = C1 ^ 3 * (M : ℤ) ^ 3 := by rw [mul_pow]
+  have hC3 : (C1 ^ 3 + C2) * (M : ℤ) ^ 3 = C1 ^ 3 * (M : ℤ) ^ 3 + C2 * (M : ℤ) ^ 3 := by ring
+  linarith
+
+
+
+
+
+
+
+set_option maxHeartbeats 3200000 in
+theorem two_param_cubic_general (P : Polynomial ℤ) (hP : P.natDegree = 3) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
+      (((((A.product A).product A).product (((A.product A).product A))).filter
+        (fun z : ((ℤ × ℤ) × ℤ) × ((ℤ × ℤ) × ℤ) =>
+          (z.1.1.1 + z.1.1.2 + z.1.2) = (z.2.1.1 + z.2.1.2 + z.2.2) ∧
+          (P.eval z.1.1.1 + P.eval z.1.1.2 + P.eval z.1.2) =
+            (P.eval z.2.1.1 + P.eval z.2.1.2 + P.eval z.2.2))).card : ℝ) ≤
+        C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 3 := by
+  obtain ⟨C₀, hC₀pos, hC₀⟩ := divisors_card_le_rpow (ε := ε / 6) (by linarith)
+  set C3 : ℤ := (9 * |P.coeff 3| + 3 * |P.coeff 2|) ^ 3 +
+    (81 * (P.coeff 3) ^ 2 * (Kgen P : ℤ) +
+      |9 * P.coeff 3 * P.coeff 1 - 3 * (P.coeff 2) ^ 2| * (9 * |P.coeff 3| + 3 * |P.coeff 2|) +
+      3 * |27 * (P.coeff 3) ^ 2 * P.coeff 0 - 9 * P.coeff 3 * P.coeff 1 * P.coeff 2 +
+        2 * (P.coeff 2) ^ 3|)
+  set B1 : ℝ := 4 * C₀ ^ 2 * (C3 : ℝ) ^ (ε / 3)
+  refine ⟨B1 + 9, by positivity, ?_⟩
+  intro M hM A hA
+  have hM1 : 1 ≤ M := by omega
+  have hM1r : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM1
+  classical
+  set V : ℕ := 3 * Kgen P * M ^ 3
+  set W : Finset (ℤ × ℤ) := (Finset.Icc 1 (3 * (M : ℤ))).product (Finset.Icc (-(V : ℤ)) (V : ℤ))
+  set B := (A.product A).product A
+  set F := (B.product B).filter (fun z : ((ℤ × ℤ) × ℤ) × ((ℤ × ℤ) × ℤ) =>
+    (z.1.1.1 + z.1.1.2 + z.1.2) = (z.2.1.1 + z.2.1.2 + z.2.2) ∧
+    (P.eval z.1.1.1 + P.eval z.1.1.2 + P.eval z.1.2) =
+      (P.eval z.2.1.1 + P.eval z.2.1.2 + P.eval z.2.2))
+  set f : ((ℤ × ℤ) × ℤ) × ((ℤ × ℤ) × ℤ) → ℤ × ℤ := fun z =>
+    (z.1.1.1 + z.1.1.2 + z.1.2, P.eval z.1.1.1 + P.eval z.1.1.2 + P.eval z.1.2)
+  set g : (ℤ × ℤ) × ℤ → ℤ × ℤ := fun t =>
+    (t.1.1 + t.1.2 + t.2, P.eval t.1.1 + P.eval t.1.2 + P.eval t.2)
+  have hmapsB : ∀ t ∈ B, g t ∈ W := by
+    intro t ht
+    have hq := Finset.mem_product.mp ht
+    have hq1 := Finset.mem_product.mp hq.1
+    have ha1 := Finset.mem_Icc.mp (hA hq1.1)
+    have ha2 := Finset.mem_Icc.mp (hA hq1.2)
+    have ha3 := Finset.mem_Icc.mp (hA hq.2)
+    have h1 := eval_natAbs_le_gen P hM1 ha1.1 ha1.2
+    have h2 := eval_natAbs_le_gen P hM1 ha2.1 ha2.2
+    have h3 := eval_natAbs_le_gen P hM1 ha3.1 ha3.2
+    have hk : P.natDegree = 3 := hP
+    have hVint : (V : ℤ) = 3 * (Kgen P : ℤ) * (M : ℤ) ^ 3 := by
+      have : V = 3 * Kgen P * M ^ 3 := rfl
+      rw [this]; push_cast; ring
+    have hPsum : |(P.eval t.1.1 + P.eval t.1.2 + P.eval t.2)| ≤ (V : ℤ) := by
+      have hb : |(P.eval t.1.1 + P.eval t.1.2 + P.eval t.2)| ≤
+          |(P.eval t.1.1)| + |(P.eval t.1.2)| + |(P.eval t.2)| := by
+        have := abs_add_le (P.eval t.1.1 + P.eval t.1.2) (P.eval t.2)
+        have := abs_add_le (P.eval t.1.1) (P.eval t.1.2)
+        linarith
+      have hc1 : ((P.eval t.1.1).natAbs : ℤ) = |(P.eval t.1.1)| := Int.natCast_natAbs _
+      have hc2 : ((P.eval t.1.2).natAbs : ℤ) = |(P.eval t.1.2)| := Int.natCast_natAbs _
+      have hc3 : ((P.eval t.2).natAbs : ℤ) = |(P.eval t.2)| := Int.natCast_natAbs _
+      have h1' : ((P.eval t.1.1).natAbs : ℤ) ≤ (Kgen P : ℤ) * (M : ℤ) ^ 3 := by
+        rw [hk] at h1; exact_mod_cast h1
+      have h2' : ((P.eval t.1.2).natAbs : ℤ) ≤ (Kgen P : ℤ) * (M : ℤ) ^ 3 := by
+        rw [hk] at h2; exact_mod_cast h2
+      have h3' : ((P.eval t.2).natAbs : ℤ) ≤ (Kgen P : ℤ) * (M : ℤ) ^ 3 := by
+        rw [hk] at h3; exact_mod_cast h3
+      linarith
+    refine Finset.mem_product.mpr ⟨?_, ?_⟩
+    · rw [Finset.mem_Icc]; constructor <;> linarith
+    · rw [Finset.mem_Icc]
+      have := abs_le.mp hPsum
+      omega
+  have hmapsF : ∀ z ∈ F, f z ∈ W := by
+    intro z hz
+    have hz' := Finset.mem_filter.mp hz
+    have hq := Finset.mem_product.mp hz'.1
+    exact hmapsB z.1 hq.1
+  have hfiber : ∀ p ∈ W, (F.filter (fun z => f z = p)).card =
+      Tfib P A p.1 p.2 * Tfib P A p.1 p.2 := by
+    intro p _
+    have heq : F.filter (fun z => f z = p) =
+        (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)).product
+          (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)) := by
+      ext z
+      constructor
+      · intro hz
+        have hz1 := Finset.mem_filter.mp hz
+        have hz2 := Finset.mem_filter.mp hz1.1
+        have hq := Finset.mem_product.mp hz2.1
+        have hg1 : g z.1 = p := by dsimp [f, g] at hz1 ⊢; exact hz1.2
+        have hg2 : g z.2 = p := by
+          have hlin : z.1.1.1 + z.1.1.2 + z.1.2 = z.2.1.1 + z.2.1.2 + z.2.2 := hz2.2.1
+          have hPe : (P.eval z.1.1.1 + P.eval z.1.1.2 + P.eval z.1.2) =
+              (P.eval z.2.1.1 + P.eval z.2.1.2 + P.eval z.2.2) := hz2.2.2
+          have h1 : z.1.1.1 + z.1.1.2 + z.1.2 = p.1 := congrArg Prod.fst hg1
+          have h2 : (P.eval z.1.1.1 + P.eval z.1.1.2 + P.eval z.1.2) = p.2 :=
+            congrArg Prod.snd hg1
+          exact Prod.ext (by linarith) (by linarith)
+        exact Finset.mem_product.mpr ⟨Finset.mem_filter.mpr ⟨hq.1, hg1⟩,
+          Finset.mem_filter.mpr ⟨hq.2, hg2⟩⟩
+      · intro hz
+        have hq := Finset.mem_product.mp hz
+        have h1 := Finset.mem_filter.mp hq.1
+        have h2 := Finset.mem_filter.mp hq.2
+        refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨h1.1, h2.1⟩, ?_⟩, ?_⟩
+        · have ha : g z.1 = p := h1.2
+          have hb : g z.2 = p := h2.2
+          exact ⟨by linarith [congrArg Prod.fst ha, congrArg Prod.fst hb],
+            by linarith [congrArg Prod.snd ha, congrArg Prod.snd hb]⟩
+        · dsimp [f]
+          have ha : g z.1 = p := h1.2
+          dsimp [g] at ha
+          exact ha
+    have hT : (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)).card = Tfib P A p.1 p.2 := by
+      have hset : B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p) =
+          B.filter (fun t : (ℤ × ℤ) × ℤ => (t.1.1 + t.1.2 + t.2) = p.1 ∧
+            (P.eval t.1.1 + P.eval t.1.2 + P.eval t.2) = p.2) := by
+        ext t
+        simp only [Finset.mem_filter, g]
+        constructor
+        · rintro ⟨ht, hg⟩
+          exact ⟨ht, congrArg Prod.fst hg, congrArg Prod.snd hg⟩
+        · rintro ⟨ht, h1, h2⟩
+          exact ⟨ht, Prod.ext h1 h2⟩
+      rw [hset]
+      rfl
+    calc (F.filter (fun z => f z = p)).card
+        = ((B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)).product
+            (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p))).card := by rw [heq]
+      _ = (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)).card *
+            (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)).card := Finset.card_product _ _
+      _ = Tfib P A p.1 p.2 * Tfib P A p.1 p.2 := by rw [hT]
+  have hF : F.card = ∑ p ∈ W, Tfib P A p.1 p.2 * Tfib P A p.1 p.2 := by
+    have hsum := (Finset.sum_fiberwise_of_maps_to hmapsF (fun _ => (1 : ℕ))).symm
+    have hsum' : F.card = ∑ p ∈ W, (F.filter (fun z => f z = p)).card := by simpa using hsum
+    rw [hsum']
+    exact Finset.sum_congr rfl (fun p hp => hfiber p hp)
+  have hsumT : (∑ p ∈ W, Tfib P A p.1 p.2) = B.card := by
+    have hsum := (Finset.sum_fiberwise_of_maps_to hmapsB (fun _ => (1 : ℕ))).symm
+    have hsum' : B.card = ∑ p ∈ W, (B.filter (fun t => g t = p)).card := by simpa using hsum
+    rw [hsum']
+    refine Finset.sum_congr rfl (fun p _ => ?_)
+    have hT : (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)).card = Tfib P A p.1 p.2 := by
+      have hset : B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p) =
+          B.filter (fun t : (ℤ × ℤ) × ℤ => (t.1.1 + t.1.2 + t.2) = p.1 ∧
+            (P.eval t.1.1 + P.eval t.1.2 + P.eval t.2) = p.2) := by
+        ext t
+        simp only [Finset.mem_filter, g]
+        constructor
+        · rintro ⟨ht, hg⟩
+          exact ⟨ht, congrArg Prod.fst hg, congrArg Prod.snd hg⟩
+        · rintro ⟨ht, h1, h2⟩
+          exact ⟨ht, Prod.ext h1 h2⟩
+      rw [hset]
+      rfl
+    exact hT
+  have hBcard : B.card = A.card ^ 3 := by
+    have h1 : (A.product A).card = A.card * A.card := Finset.card_product A A
+    have h2 : B.card = (A.product A).card * A.card := Finset.card_product _ _
+    rw [h2, h1]
+    ring
+  have hKbound : ∀ p ∈ W, |Kfib P p.1 p.2| ≤ C3 * (M : ℤ) ^ 3 := by
+    intro p hp
+    have hp' := Finset.mem_product.mp hp
+    have hs1 := Finset.mem_Icc.mp hp'.1
+    have hs2 := Finset.mem_Icc.mp hp'.2
+    have hs : |p.1| ≤ 3 * (M : ℤ) := abs_le.mpr ⟨by linarith [hs1.1], hs1.2⟩
+    have hw : |p.2| ≤ ((3 * Kgen P * M ^ 3 : ℕ) : ℤ) := abs_le.mpr ⟨hs2.1, hs2.2⟩
+    have h := Kfib_abs_le P hP hM1 hs hw
+    dsimp [C3]
+    linarith
+  set W1 := W.filter (fun p => Kfib P p.1 p.2 ≠ 0)
+  set W0 := W.filter (fun p => Kfib P p.1 p.2 = 0)
+  have hsplit : (∑ p ∈ W, Tfib P A p.1 p.2 * Tfib P A p.1 p.2) =
+      (∑ p ∈ W1, Tfib P A p.1 p.2 * Tfib P A p.1 p.2) +
+      (∑ p ∈ W0, Tfib P A p.1 p.2 * Tfib P A p.1 p.2) := by
+    have h := Finset.sum_filter_add_sum_filter_not W (fun p => Kfib P p.1 p.2 = 0)
+      (fun p => Tfib P A p.1 p.2 * Tfib P A p.1 p.2)
+    have h1 : W.filter (fun p => ¬ Kfib P p.1 p.2 = 0) = W1 :=
+      Finset.filter_congr (fun p _ => by simp)
+    have h0 : W.filter (fun p => Kfib P p.1 p.2 = 0) = W0 := rfl
+    rw [h1, h0] at h
+    omega
+  have hnd : ((∑ p ∈ W1, Tfib P A p.1 p.2 * Tfib P A p.1 p.2) : ℝ) ≤
+      B1 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 3 := by
+    have h1 : (∑ p ∈ W1, (Tfib P A p.1 p.2 : ℝ) * (Tfib P A p.1 p.2 : ℝ)) ≤
+        ∑ p ∈ W1, B1 * (M : ℝ) ^ ε * (Tfib P A p.1 p.2 : ℝ) := by
+      refine Finset.sum_le_sum (fun p hp => ?_)
+      have hp' := Finset.mem_filter.mp hp
+      have hK0 : Kfib P p.1 p.2 ≠ 0 := hp'.2
+      have hfib := cubic_triple_fibre_le P hP A p.1 p.2 hK0
+      have htau := hC₀ (Kfib P p.1 p.2).natAbs (Int.natAbs_pos.mpr hK0)
+      have hKb := hKbound p hp'.1
+      have hKbn : ((Kfib P p.1 p.2).natAbs : ℝ) ≤ (C3 : ℝ) * (M : ℝ) ^ 3 := by
+        have h2 : ((Kfib P p.1 p.2).natAbs : ℤ) ≤ C3 * (M : ℤ) ^ 3 := by
+          rw [Int.natCast_natAbs]; exact hKb
+        have h3 : ((Kfib P p.1 p.2).natAbs : ℝ) ≤ ((C3 * (M : ℤ) ^ 3 : ℤ) : ℝ) :=
+          Int.cast_le.mpr h2
+        have h4 : ((C3 * (M : ℤ) ^ 3 : ℤ) : ℝ) = (C3 : ℝ) * (M : ℝ) ^ 3 := by push_cast; ring
+        linarith
+      have htau2 : (((Kfib P p.1 p.2).natAbs.divisors.card : ℕ) : ℝ) ^ 2 ≤
+          C₀ ^ 2 * ((C3 : ℝ) * (M : ℝ) ^ 3) ^ (ε / 3) := by
+        have h4 : (((Kfib P p.1 p.2).natAbs.divisors.card : ℕ) : ℝ) ≤
+            C₀ * ((Kfib P p.1 p.2).natAbs : ℝ) ^ (ε / 6) := htau
+        have h5 : ((Kfib P p.1 p.2).natAbs : ℝ) ^ (ε / 6) ≤ ((C3 : ℝ) * (M : ℝ) ^ 3) ^ (ε / 6) :=
+          Real.rpow_le_rpow (by positivity) hKbn (by positivity)
+        have hC₀nn : 0 ≤ C₀ := hC₀pos.le
+        have h6 : (((Kfib P p.1 p.2).natAbs.divisors.card : ℕ) : ℝ) ≤
+            C₀ * ((C3 : ℝ) * (M : ℝ) ^ 3) ^ (ε / 6) := by nlinarith
+        have h7 : (C₀ * ((C3 : ℝ) * (M : ℝ) ^ 3) ^ (ε / 6)) ^ 2 =
+            C₀ ^ 2 * (((C3 : ℝ) * (M : ℝ) ^ 3) ^ (ε / 6)) ^ 2 := by ring
+        have h8 : (((C3 : ℝ) * (M : ℝ) ^ 3) ^ (ε / 6)) ^ 2 =
+            ((C3 : ℝ) * (M : ℝ) ^ 3) ^ (ε / 3) := by
+          rw [← Real.rpow_natCast (((C3 : ℝ) * (M : ℝ) ^ 3) ^ (ε / 6)) 2]
+          rw [← Real.rpow_mul (by positivity)]
+          congr 1
+          ring
+        have h9 : 0 ≤ (((Kfib P p.1 p.2).natAbs.divisors.card : ℕ) : ℝ) := by positivity
+        nlinarith
+      have hfibR : (Tfib P A p.1 p.2 : ℝ) ≤
+          4 * (((Kfib P p.1 p.2).natAbs.divisors.card : ℕ) : ℝ) ^ 2 := by exact_mod_cast hfib
+      have hC3pos : 0 ≤ (C3 : ℝ) := by
+        have : 0 ≤ C3 := by dsimp [C3]; positivity
+        exact_mod_cast this
+      have h10 : ((C3 : ℝ) * (M : ℝ) ^ 3) ^ (ε / 3) = (C3 : ℝ) ^ (ε / 3) * (M : ℝ) ^ ε := by
+        rw [Real.mul_rpow hC3pos (by positivity), ← Real.rpow_natCast (M : ℝ) 3]
+        rw [← Real.rpow_mul (by positivity : (0 : ℝ) ≤ (M : ℝ))]
+        congr 1
+        push_cast
+        ring
+      have hTnn : 0 ≤ (Tfib P A p.1 p.2 : ℝ) := Nat.cast_nonneg _
+      have hB1 : B1 * (M : ℝ) ^ ε = 4 * C₀ ^ 2 * ((C3 : ℝ) * (M : ℝ) ^ 3) ^ (ε / 3) := by
+        dsimp [B1]
+        rw [h10]
+        ring
+      nlinarith
+    have hcast : ((∑ p ∈ W1, Tfib P A p.1 p.2 * Tfib P A p.1 p.2) : ℝ) =
+        ∑ p ∈ W1, (Tfib P A p.1 p.2 : ℝ) * (Tfib P A p.1 p.2 : ℝ) := by push_cast; rfl
+    rw [hcast]
+    refine h1.trans ?_
+    rw [← Finset.mul_sum]
+    have h2 : (∑ p ∈ W1, (Tfib P A p.1 p.2 : ℝ)) ≤ (A.card : ℝ) ^ 3 := by
+      calc (∑ p ∈ W1, (Tfib P A p.1 p.2 : ℝ))
+          ≤ ∑ p ∈ W, (Tfib P A p.1 p.2 : ℝ) :=
+            Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+              (fun p _ _ => Nat.cast_nonneg _)
+        _ = (B.card : ℝ) := by exact_mod_cast hsumT
+        _ = (A.card : ℝ) ^ 3 := by rw [hBcard]; push_cast; ring
+    have hB1nn : 0 ≤ B1 * (M : ℝ) ^ ε := by
+      have : 0 ≤ B1 := by dsimp [B1]; positivity
+      positivity
+    nlinarith
+  have hdeg : ((∑ p ∈ W0, Tfib P A p.1 p.2 * Tfib P A p.1 p.2) : ℝ) ≤ 9 * (A.card : ℝ) ^ 3 := by
+    have h1 : (∑ p ∈ W0, (Tfib P A p.1 p.2 : ℝ) * (Tfib P A p.1 p.2 : ℝ)) ≤
+        ∑ p ∈ W0, 3 * (A.card : ℝ) * (Tfib P A p.1 p.2 : ℝ) := by
+      refine Finset.sum_le_sum (fun p hp => ?_)
+      have hp' := Finset.mem_filter.mp hp
+      have hT := Tfib_le_of_K_zero P hP A p.1 p.2 hp'.2
+      have hTr : (Tfib P A p.1 p.2 : ℝ) ≤ 3 * (A.card : ℝ) := by exact_mod_cast hT
+      have hnn : 0 ≤ (Tfib P A p.1 p.2 : ℝ) := Nat.cast_nonneg _
+      nlinarith
+    have hcast : ((∑ p ∈ W0, Tfib P A p.1 p.2 * Tfib P A p.1 p.2) : ℝ) =
+        ∑ p ∈ W0, (Tfib P A p.1 p.2 : ℝ) * (Tfib P A p.1 p.2 : ℝ) := by push_cast; rfl
+    rw [hcast]
+    refine h1.trans ?_
+    rw [← Finset.mul_sum]
+    have h2 : (∑ p ∈ W0, (Tfib P A p.1 p.2 : ℝ)) ≤ 3 * (A.card : ℝ) * (A.card : ℝ) := by
+      have hmapsB0 : ∀ t ∈ B.filter (fun t => Kfib P (g t).1 (g t).2 = 0),
+          g t ∈ W0 := by
+        intro t ht
+        have ht' := Finset.mem_filter.mp ht
+        have h := hmapsB t ht'.1
+        refine Finset.mem_filter.mpr ⟨h, ?_⟩
+        dsimp [g] at ht' ⊢
+        exact ht'.2
+      have hsum := (Finset.sum_fiberwise_of_maps_to hmapsB0 (fun _ => (1 : ℕ))).symm
+      have hsum' : (B.filter (fun t => Kfib P (g t).1 (g t).2 = 0)).card =
+          ∑ p ∈ W0, ((B.filter (fun t => Kfib P (g t).1 (g t).2 = 0)).filter
+            (fun t => g t = p)).card := by simpa using hsum
+      have hfib : ∀ p ∈ W0,
+          ((B.filter (fun t => Kfib P (g t).1 (g t).2 = 0)).filter (fun t => g t = p)).card =
+            Tfib P A p.1 p.2 := by
+        intro p hp
+        have hp' := Finset.mem_filter.mp hp
+        have heq : (B.filter (fun t => Kfib P (g t).1 (g t).2 = 0)).filter (fun t => g t = p) =
+            B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p) := by
+          ext t
+          simp only [Finset.mem_filter]
+          constructor
+          · rintro ⟨⟨ht, _⟩, hg⟩; exact ⟨ht, hg⟩
+          · rintro ⟨ht, hg⟩
+            refine ⟨⟨ht, ?_⟩, hg⟩
+            have h1 : t.1.1 + t.1.2 + t.2 = p.1 := congrArg Prod.fst hg
+            have h2 : (P.eval t.1.1 + P.eval t.1.2 + P.eval t.2) = p.2 := congrArg Prod.snd hg
+            dsimp [g]
+            rw [h1, h2]
+            exact hp'.2
+        rw [heq]
+        have hT : (B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p)).card = Tfib P A p.1 p.2 := by
+          have hset : B.filter (fun t : (ℤ × ℤ) × ℤ => g t = p) =
+              B.filter (fun t : (ℤ × ℤ) × ℤ => (t.1.1 + t.1.2 + t.2) = p.1 ∧
+                (P.eval t.1.1 + P.eval t.1.2 + P.eval t.2) = p.2) := by
+            ext t
+            simp only [Finset.mem_filter, g]
+            constructor
+            · rintro ⟨ht, hg⟩
+              exact ⟨ht, congrArg Prod.fst hg, congrArg Prod.snd hg⟩
+            · rintro ⟨ht, h1, h2⟩
+              exact ⟨ht, Prod.ext h1 h2⟩
+          rw [hset]
+          rfl
+        exact hT
+      have hsum'' : (B.filter (fun t => Kfib P (g t).1 (g t).2 = 0)).card =
+          ∑ p ∈ W0, Tfib P A p.1 p.2 := by
+        rw [hsum']
+        exact Finset.sum_congr rfl (fun p hp => hfib p hp)
+      have hcard := card_triples_K_zero_le P hP A
+      have heqB : B.filter (fun t => Kfib P (g t).1 (g t).2 = 0) =
+          ((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+            Kfib P (z.1.1 + z.1.2 + z.2) (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) = 0) := rfl
+      rw [heqB] at hsum''
+      have hle : (∑ p ∈ W0, Tfib P A p.1 p.2) ≤ 3 * A.card * A.card := by
+        rw [← hsum'']; exact hcard
+      exact_mod_cast hle
+    have h3 : 3 * (A.card : ℝ) * (3 * (A.card : ℝ) * (A.card : ℝ)) = 9 * (A.card : ℝ) ^ 3 := by ring
+    nlinarith
+  have hMε : 1 ≤ (M : ℝ) ^ ε := Real.one_le_rpow hM1r hε.le
+  have hfinal : (F.card : ℝ) ≤ (B1 + 9) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 3 := by
+    have h1 : (F.card : ℝ) =
+        ((∑ p ∈ W1, Tfib P A p.1 p.2 * Tfib P A p.1 p.2) : ℝ) +
+        ((∑ p ∈ W0, Tfib P A p.1 p.2 * Tfib P A p.1 p.2) : ℝ) := by
+      rw [hF, hsplit]
+      push_cast
+      ring
+    have hNnn : 0 ≤ (A.card : ℝ) ^ 3 := by positivity
+    have h6 : 9 * (A.card : ℝ) ^ 3 ≤ 9 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 3 := by nlinarith
+    nlinarith [hnd, hdeg]
+  exact hfinal
+
 end Conjectures.Goldbach.SparsePolynomialSixthMomentAux
 
 open Conjectures.Goldbach.SparsePolynomialSixthMomentAux
@@ -4722,6 +5167,20 @@ theorem Conjectures.Goldbach.CubicDegenerateTriples (P : Polynomial ℤ) (hP : P
         Kfib P (z.1.1 + z.1.2 + z.2) (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) = 0)).card) ≤
       3 * A.card * A.card :=
   Conjectures.Goldbach.SparsePolynomialSixthMomentAux.card_triples_K_zero_le P hP A
+
+
+/-- Two-parameter sixth moment for a general cubic: the number of pairs of triples from `A` with equal
+linear sums and equal `P`-sums is `≤ C M^ε |A|³`. -/
+theorem Conjectures.Goldbach.SparseCubicTwoParamSixthMoment (P : Polynomial ℤ)
+    (hP : P.natDegree = 3) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
+      (((((A.product A).product A).product (((A.product A).product A))).filter
+        (fun z : ((ℤ × ℤ) × ℤ) × ((ℤ × ℤ) × ℤ) =>
+          (z.1.1.1 + z.1.1.2 + z.1.2) = (z.2.1.1 + z.2.1.2 + z.2.2) ∧
+          (P.eval z.1.1.1 + P.eval z.1.1.2 + P.eval z.1.2) =
+            (P.eval z.2.1.1 + P.eval z.2.1.2 + P.eval z.2.2))).card : ℝ) ≤
+        C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 3 :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.two_param_cubic_general P hP hε
 
 /-- The triple fibre with prescribed linear sum and `P`-sum for a cubic polynomial, in terms of the
 divisor count of `K = S³ − V`. -/
