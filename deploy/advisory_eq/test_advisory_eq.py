@@ -343,6 +343,20 @@ class SandboxTests(unittest.TestCase):
         self.assertIn(f"--bind {probe.probe_dir}", joined)
         self.assertEqual(argv[-5:], ["--", "lake", "env", "lean", "probe.lean"])
 
+    def test_elan_home_is_set_when_mounted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            elan = Path(tmp) / ".elan"
+            elan.mkdir()
+            probe = sandbox.BubblewrapSandbox(lean_dir=ROOT / "lean", probe_dir=ROOT / "probes",
+                                              extra_ro=[elan])
+            joined = " ".join(probe.command(["lean", "x.lean"]))
+            self.assertIn(f"--ro-bind {elan}", joined)
+            self.assertIn(f"--setenv ELAN_HOME {elan}", joined)
+
+    def test_elan_home_absent_without_mount(self):
+        joined = " ".join(self.make().command(["lean", "x.lean"]))
+        self.assertNotIn("ELAN_HOME", joined)
+
     def test_limits_cap_cpu_memory_files_and_processes(self):
         probe = self.make()
         script = probe.command(["lean", "x.lean"], cpu_seconds=120)[2]

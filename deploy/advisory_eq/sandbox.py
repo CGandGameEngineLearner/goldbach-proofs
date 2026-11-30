@@ -149,10 +149,17 @@ class BubblewrapSandbox:
         """Wrap one probe command. Returns the argv to hand to subprocess.run."""
         bwrap = [self.bwrap, "--die-with-parent", "--new-session", "--unshare-all", "--clearenv"]
         bwrap += self._mounts()
+        # elan shims must find the preinstalled toolchain without a network:
+        # ELAN_HOME points at ~/.elan, which is read-only mounted via extra_ro.
+        # Without this, an empty tmpfs HOME makes elan try to download a
+        # toolchain, which fails immediately because the network is unshared.
+        elan_home = next((p for p in self.extra_ro if p.name == ".elan"), None)
+        elan_env = ["--setenv", "ELAN_HOME", str(elan_home)] if elan_home else []
         bwrap += ["--proc", "/proc", "--dev", "/dev",
                   "--tmpfs", "/tmp", "--dir", "/tmp/advisory-home",
                   "--setenv", "HOME", "/tmp/advisory-home",
                   "--setenv", "TMPDIR", "/tmp/advisory-home",
+                  *elan_env,
                   "--setenv", "PATH", os.environ.get("PATH", "/usr/bin:/bin")]
         if hasattr(os, "geteuid") and os.geteuid() == 0:
             # Root would otherwise stay root inside the (new) user namespace.
