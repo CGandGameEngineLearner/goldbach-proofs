@@ -646,6 +646,22 @@ def CentreMomentFloor : Prop := ∀ᶠ k : ℕ in atTop, (0.1650396 : ℝ) * N k
 
 def PositiveTailBudget : Prop := ∀ᶠ k : ℕ in atTop, tail k ≤ (0.000079978 : ℝ) * N k
 
+/-- The analytic estimates are explicit hypotheses on the same dyadic target. -/
+theorem differences_of_budgets {m l t b : ℝ}
+    (hm : ∀ᶠ k : ℕ in atTop, m * N k ≤ moment k)
+    (hl : ∀ᶠ k : ℕ in atTop, low k ≤ l * N k)
+    (ht : ∀ᶠ k : ℕ in atTop, tail k ≤ t * N k)
+    (hb : 1 / 8 < b) (margin : b - 1 / 64 ≤ 2 * (m - l - t)) :
+    ∃ K : ℕ, ∀ k ≥ K, -(N k : ℝ) / 64 ≤ differences k := by
+  apply eventually_atTop.mp
+  filter_upwards [hm, hl, ht, baseline_limit.eventually (gt_mem_nhds hb),
+    eventually_ge_atTop 12] with k hmk hlk htk hbk hk
+  have hn : 0 < (N k : ℝ) := by unfold N; positivity
+  have hb' := (div_lt_iff₀ hn).mp hbk
+  have scale := mul_le_mul_of_nonneg_right margin hn.le
+  rw [differences_eq]
+  linarith only [hmk, hlk, htk, moment_le k hk, hb', scale]
+
 /-- Conclusion transcribed verbatim from the OC-0105 task statement. -/
 theorem oc105_of_finite_even_budget
     (hm : CentreMomentFloor) (hl : LowEvenBudget) (ht : PositiveTailBudget) :
@@ -659,19 +675,33 @@ theorem oc105_of_finite_even_budget
     -(n:ℝ)/64 ≤ (∑ j ∈ Finset.range B, (∑ s ∈ Finset.range H, ∑ t ∈ Finset.range H, (a j s-a j t)*(b j s-b j t)) / (2*(H:ℝ)))
     := by
   change ∃ K : ℕ, ∀ k ≥ K, -(N k : ℝ) / 64 ≤ differences k
-  have hb := baseline_limit.eventually
-    (gt_mem_nhds (show (1 / 8 : ℝ) < 0.1250001 by norm_num))
-  apply eventually_atTop.mp
-  filter_upwards [hm, hl, ht, hb, eventually_ge_atTop 12] with k hm' hl' ht' hb' hk
-  have hn : 0 < (N k : ℝ) := by dsimp [N]; positivity
-  have hbase := (div_lt_iff₀ hn).mp hb'
-  rw [differences_eq]
-  linarith only [moment_le k hk, hm', hl', ht', hbase, hn]
+  exact differences_of_budgets (m := 0.1650396) (b := 0.1250001) hm hl ht (by norm_num) (by norm_num)
+
+theorem relaxed_low_budget (hm : CentreMomentFloor)
+    (hl : ∀ᶠ k : ℕ in atTop, low k ≤ (0.1102938 : ℝ) * N k)
+    (ht : ∀ᶠ k : ℕ in atTop, tail k ≤ (0.000058214 : ℝ) * N k) :
+    ∃ K : ℕ, ∀ k ≥ K, -(N k : ℝ) / 64 ≤ differences k :=
+  differences_of_budgets (m := 0.1650396) (b := 0.1250001) hm hl ht (by norm_num) (by norm_num)
+
+/-- Necessary prime-pair mass for an eventual proof of OC-0105. -/
+theorem pair_floor_of_oc105
+    (goal : ∃ K : ℕ, ∀ k ≥ K, -(N k : ℝ) / 64 ≤ differences k)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ k : ℕ in atTop, (7 / 64 - ε) * N k ≤ mass k primeWeight := by
+  have close := baseline_limit.eventually
+    (lt_mem_nhds (show (1 / 8 : ℝ) - ε < 1 / 8 by linarith))
+  filter_upwards [close, eventually_atTop.mpr goal] with k hb hg
+  have hn : 0 < (N k : ℝ) := by unfold N; positivity
+  have hfloor := (lt_div_iff₀ hn).mp hb
+  rw [differences_eq] at hg
+  linarith only [hfloor, hg]
 
 #print axioms baseline_limit
 #print axioms partition
 #print axioms moment_eq
 #print axioms moment_le
 #print axioms oc105_of_finite_even_budget
+#print axioms relaxed_low_budget
+#print axioms pair_floor_of_oc105
 
 end OC105FiniteEvenBudget
