@@ -33,3 +33,26 @@ i.e. `I₆(P,A) ≪ M^ε|A|⁴` for every polynomial of degree `k ≥ 2` and eve
 `cd lean && lake build Conjectures.Goldbach.SparsePolynomialSixthMoment` passes;
 `#print axioms` gives `[propext, Classical.choice, Quot.sound]`; single top `import Mathlib`;
 no `sorry`/`axiom`/`native_decide`/`attribute`, no `#` commands, no `"`/`%`.
+
+## Addendum: the cubic triple-fibre lemma (root theorem `Conjectures.Goldbach.CubicTripleFibre`)
+
+For a cubic `P` and `(s,w) ∈ ℤ²` set `S = 3c₃s + 3c₂`,
+`V = 27c₃²w − (9c₃c₁ − 3c₂²)S − 3(27c₃²c₀ − 9c₃c₁c₂ + 2c₂³)` and `K = S³ − V` (`Kfib P s w`):
+
+```lean
+theorem Conjectures.Goldbach.CubicTripleFibre (P : Polynomial ℤ) (hP : P.natDegree = 3)
+    (A : Finset ℤ) (s w : ℤ) (hK : Kfib P s w ≠ 0) :
+    #{(x₁,x₂,x₃) ∈ A³ : x₁+x₂+x₃ = s ∧ P(x₁)+P(x₂)+P(x₃) = w}
+      ≤ 4 * ((Kfib P s w).natAbs.divisors).card ^ 2
+```
+
+Proof: the integer identity `27c₃²·P(x) = y³ + λy + μ` with `y = 3c₃x + c₂`,
+`λ = 9c₃c₁ − 3c₂²`, `μ = 27c₃²c₀ − 9c₃c₁c₂ + 2c₂³` turns `(s,w)` into `(S,V)`; the identity
+`(Σy)³ − Σy³ = 3(y₁+y₂)(y₂+y₃)(y₃+y₁)` gives `3·A₁A₂A₃ = K` with `A_i` the pairwise sums; the map
+`(x₁,x₂,x₃) ↦ (A₁,A₂,A₃)` is injective, so `(|A₁|,|A₂|)` run over the divisors of `|K|`, `A₃` is
+determined by `K`, and the signs give the factor `4`.
+
+Paper corollary (not yet formalized): `K ≠ 0` gives `T(s,w) ≤ C(P,ε)M^ε`; the degenerate case
+`K = 0` means some `x_i + x_j = −2c₂/(3c₃)` (a fixed constant), so `T ≤ N` and there are at most
+`3N²` such triples; hence the two-parameter sixth moment for a general cubic,
+`#{(a,b) ∈ A³×A³ : Σa = Σb, ΣP(a) = ΣP(b)} ≤ C M^ε|A|³`.
