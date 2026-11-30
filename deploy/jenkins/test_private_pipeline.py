@@ -476,6 +476,10 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 data = f"pinned-{name}\n".encode()
                 (base / "lean" / name).write_bytes(data)
 
+            grh_source = base / "lean/Migrated/lsernau/grh-lean/grh_show_term/src/Main.lean"
+            grh_source.parent.mkdir(parents=True)
+            grh_source.write_bytes(b"import Mathlib\n")
+
             (base / "research/gaps.json").write_text(json.dumps({"gaps": [{
                 "id": "L-goldbach-demo",
                 "module": "Conjectures.Goldbach.Demo",
@@ -488,7 +492,7 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             submissions = root / "submissions"
             bdir = submissions / sub_id
             bdir.mkdir(parents=True)
-            proof_content = b"import Mathlib\ntheorem Conjectures.Goldbach.Demo : True := trivial\n"
+            proof_content = b"import Main\ntheorem Conjectures.Goldbach.Demo : True := trivial\n"
             proof_sha256 = hashlib.sha256(proof_content).hexdigest()
             (bdir / "proof.lean").write_bytes(proof_content)
             (bdir / "ticket.json").write_text(json.dumps({
@@ -508,7 +512,10 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 "run_id": 9001,
                 "run_attempt": 1,
                 "manifest": {
-                    "rests_on": [{"module": "Conjectures.Goldbach.Demo", "sha256": proof_sha256}],
+                    "rests_on": [
+                        {"module": "Main", "sha256": hashlib.sha256(grh_source.read_bytes()).hexdigest()},
+                        {"module": "Conjectures.Goldbach.Demo", "sha256": proof_sha256},
+                    ],
                     "defs": [],
                 },
             }

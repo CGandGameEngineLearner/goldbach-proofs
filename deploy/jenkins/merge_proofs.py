@@ -27,7 +27,7 @@ from github_revision import REPO, SHA, pull_request
 from kernel_replay_cache import inherit_proof_generation
 from proof_blob import MAX_PROOF_BYTES, proof_blob
 from proof_git import MainMoved, ProofGit
-from verdict_manifest import MODULE, PROOF_MODULE, module_path
+from verdict_manifest import MODULE, PROOF_MODULE, module_path, trusted_source
 
 CONTENTS_WRITE = {"contents": "write", "pull_requests": "read", "checks": "write"}
 TRUST_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml", "CheckLemma.lean")
@@ -229,7 +229,7 @@ def prepare_private(head, record, base, submissions_dir):
 
 def dependency_paths(hashes):
     return {**{"lean/" + name: None for name in TRUST_FILES},
-            **{"lean/" + module_path(name): digest for name, digest in hashes.items()}}
+            **{trusted_source(Path("lean"), name).as_posix(): digest for name, digest in hashes.items()}}
 
 
 def build_private_batch(repo, app, work, base, dry_run):
