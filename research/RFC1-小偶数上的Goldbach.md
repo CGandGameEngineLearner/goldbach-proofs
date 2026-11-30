@@ -208,3 +208,9 @@ $$
 $$
 
 SI-8004 以 $|D_m|\le m(\log T_0+1)$ 计入 $0\le m<T_0$。SI-8005 在 BMOR 前提下利用 $\sum_{m=T_0}^{n-1}m\le n^2/2$，并保留 $D_n$。SI-8006 用相邻相位弦长 $\le2\pi|\beta|$ 拼合两段。模一、模二的原无相位估计沿用 #2484；整条主弧还须合并单位类和非单位项并积分。此处尚缺与次弧统一的正余量。[BMOR 分拆 #2484](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2484) · [显式相位任务](problems/goldbach/routes/explicit-skirt-inputs/tasks)
+
+## 有限覆盖第四批 / Finite-range coverage IV
+
+令 $X(a)=\exp(\exp a)$。对 $4\le n<X(5)$ 的每个偶数，FR-10001 给出 $1+14$ 表示，且 $n<X(19/5)$ 时同一个素数给出 $1+4$ 表示。FR-10002 和 FR-10003 分别给出偶数 $4\le n\le10^{316}$ 上的 $1+58$ 表示和偶数 $4\le n\le10^{1303}$ 上的 $1+229$ 表示。三条命题均已有完整的 Lean 4 证明。[第四批路线和命题](problems/goldbach/routes/finite-rfc-fourth/README.md)
+
+Write $X(a)=\exp(\exp a)$. FR-10001 gives a $1+14$ representation for every even $4\le n<X(5)$, with the same prime giving a $1+4$ representation when $n<X(19/5)$. FR-10002 gives $1+58$ for every even $4\le n\le10^{316}$, and FR-10003 gives $1+229$ for every even $4\le n\le10^{1303}$. Complete Lean 4 proofs are available for all three statements. [Fourth-batch route and statements](problems/goldbach/routes/finite-rfc-fourth/README.md)

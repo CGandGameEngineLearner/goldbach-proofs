@@ -35,6 +35,12 @@
 
 The listed continuous coverage ends at \(B=C+32768\), and the next gap in this record is \(C+32770\). To use this \(B\), the verified endpoint bridge needs the analytic bounds on every even integer starting at \(C+32770\), with finite positivity through \(B\). The separate \(p+P_2\) objective allows a cofactor of at least 2 with up to two prime factors counted with multiplicity. FR-9018 is an open weighted-sieve input on the restricted domain \(D_*\). [Endpoint bridge](https://www.goldbach.tech/?lemma=L-goldbach-effective-arc-endpoint-bridge) · [FR-9018](https://www.goldbach.tech/?lemma=L-goldbach-finite-weighted-sieve-two-factor-dstar)
 
+### 有限几乎素数覆盖 / Finite almost-prime coverage
+
+RFC1 第四批提出三条已有完整 Lean 4 证明的命题。FR-10001 给出两个原型区间的 $1+4$ / $1+14$ 同见证界，FR-10002 给出截至 $10^{316}$ 的 $1+58$，FR-10003 给出截至 $10^{1303}$ 的 $1+229$。[第四批路线](problems/goldbach/routes/finite-rfc-fourth/README.md)
+
+The fourth RFC1 batch proposes three statements with complete Lean 4 proofs. FR-10001 gives common-witness $1+4$ / $1+14$ bounds on the two prototype ranges. FR-10002 gives $1+58$ through $10^{316}$, and FR-10003 gives $1+229$ through $10^{1303}$. [Fourth-batch route](problems/goldbach/routes/finite-rfc-fourth/README.md)
+
 ## 平方根量级加数的短窗挑战 / Short windows with a square-root-sized prime
 
 在 Li 的短窗尺度上，研究带平方根量级素数加数的表示。第一题要求在 13/225 窗内对漏点数取得幂次节省，第二题要求在更短的 26/1075 窗内排除全漏。两题均为待证；逐偶数消除例外仍是主猜想的独立瓶颈。[文献对照与证明切入口](problems/goldbach/routes/representations/dynamical-hitting.md#可对照文献的短窗目标--short-window-benchmarks)
