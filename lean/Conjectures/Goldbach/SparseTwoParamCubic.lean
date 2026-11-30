@@ -1069,6 +1069,249 @@ theorem sparse_two_param_eighth (A : Finset ℕ) (M : ℕ) (hA : A ⊆ Finset.Ic
         have hpos : 0 ≤ C₀ ^ 3 * (A.card : ℝ) ^ 5 := by positivity
         nlinarith
 
+
+lemma eval_cubic (P : Polynomial ℤ) (hP : P.natDegree = 3) (x : ℤ) :
+    P.eval x = P.coeff 3 * x ^ 3 + P.coeff 2 * x ^ 2 + P.coeff 1 * x + P.coeff 0 := by
+  rw [Polynomial.eval_eq_sum_range, hP]
+  have h4 : P.coeff 4 = 0 := Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
+  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+    Finset.sum_range_zero]
+  simp [h4]
+  ring
+
+lemma eval_cubic_y (P : Polynomial ℤ) (hP : P.natDegree = 3) (x : ℤ) :
+    27 * (P.coeff 3) ^ 2 * P.eval x =
+      (3 * P.coeff 3 * x + P.coeff 2) ^ 3 +
+        (9 * P.coeff 3 * P.coeff 1 - 3 * (P.coeff 2) ^ 2) * (3 * P.coeff 3 * x + P.coeff 2) +
+        (27 * (P.coeff 3) ^ 2 * P.coeff 0 - 9 * P.coeff 3 * P.coeff 1 * P.coeff 2 +
+          2 * (P.coeff 2) ^ 3) := by
+  rw [eval_cubic P hP]
+  ring
+
+/-- The two-parameter eighth moment for a general cubic (with positive leading coefficient and
+`3c₃ + c₂ ≥ 1`), obtained from the pure-cubic theorem by the affine change of variables
+`y = 3c₃x + c₂`. -/
+theorem sparse_general_cubic_two_param_eighth (P : Polynomial ℤ) (hP : P.natDegree = 3)
+    (hc3 : 0 < P.coeff 3) (hc2 : 1 ≤ 3 * P.coeff 3 + P.coeff 2)
+    (A : Finset ℕ) (M : ℕ) (hA : A ⊆ Finset.Icc 1 M) (hM : 1 ≤ M) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧
+      ((((((A.product A).product A).product A).product
+          (((A.product A).product A).product A)).filter
+        (fun z => linSum4 z.1 = linSum4 z.2 ∧
+          (P.eval (z.1.1.1.1 : ℤ) + P.eval (z.1.1.1.2 : ℤ) + P.eval (z.1.1.2 : ℤ) +
+            P.eval (z.1.2 : ℤ) =
+           P.eval (z.2.1.1.1 : ℤ) + P.eval (z.2.1.1.2 : ℤ) + P.eval (z.2.1.2 : ℤ) +
+            P.eval (z.2.2 : ℤ)))).card : ℝ) ≤
+        C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 5 := by
+  classical
+  set c3 : ℤ := P.coeff 3
+  set c2 : ℤ := P.coeff 2
+  set lam : ℤ := 9 * P.coeff 3 * P.coeff 1 - 3 * (P.coeff 2) ^ 2
+  set mu : ℤ := 27 * (P.coeff 3) ^ 2 * P.coeff 0 - 9 * P.coeff 3 * P.coeff 1 * P.coeff 2 +
+    2 * (P.coeff 2) ^ 3
+  have hc3' : 0 < c3 := hc3
+  have hc2' : 1 ≤ 3 * c3 + c2 := hc2
+  set φ : ℕ → ℕ := fun x => (3 * c3 * (x : ℤ) + c2).toNat
+  have hφ : ∀ x : ℕ, 1 ≤ x → (φ x : ℤ) = 3 * c3 * (x : ℤ) + c2 := by
+    intro x hx
+    have hx' : (1 : ℤ) ≤ (x : ℤ) := by exact_mod_cast hx
+    have hnn : 0 ≤ 3 * c3 * (x : ℤ) + c2 := by nlinarith
+    dsimp [φ]
+    rw [Int.toNat_of_nonneg hnn]
+  have hφinj : Set.InjOn φ (↑A) := by
+    intro x hx y hy heq
+    have hx1 := (Finset.mem_Icc.mp (hA hx)).1
+    have hy1 := (Finset.mem_Icc.mp (hA hy)).1
+    have e1 := hφ x hx1
+    have e2 := hφ y hy1
+    have hxy : (x : ℤ) = (y : ℤ) := by
+      have hcast : (φ x : ℤ) = (φ y : ℤ) := by exact_mod_cast heq
+      nlinarith
+    exact_mod_cast hxy
+  set B : Finset ℕ := A.image φ
+  have hBcard : B.card = A.card := Finset.card_image_of_injOn hφinj
+  set M' : ℕ := (3 * c3 * (M : ℤ) + c2).toNat
+  have hM1 : 1 ≤ M := hM
+  have hM'int : (M' : ℤ) = 3 * c3 * (M : ℤ) + c2 := by
+    have hM1' : (1 : ℤ) ≤ (M : ℤ) := by exact_mod_cast hM1
+    have hnn : 0 ≤ 3 * c3 * (M : ℤ) + c2 := by nlinarith
+    dsimp [M']
+    rw [Int.toNat_of_nonneg hnn]
+  have hB : B ⊆ Finset.Icc 1 M' := by
+    intro y hy
+    rcases Finset.mem_image.mp hy with ⟨x, hx, rfl⟩
+    have hx' := Finset.mem_Icc.mp (hA hx)
+    have h1 : (1 : ℤ) ≤ (x : ℤ) := by exact_mod_cast hx'.1
+    have h2 : (x : ℤ) ≤ (M : ℤ) := by exact_mod_cast hx'.2
+    have hφx := hφ x hx'.1
+    rw [Finset.mem_Icc]
+    have hlo : (1 : ℤ) ≤ (φ x : ℤ) := by nlinarith [hφx]
+    have hhi : (φ x : ℤ) ≤ (M' : ℤ) := by rw [hM'int]; nlinarith [hφx]
+    exact ⟨Int.ofNat_le.mp hlo, Int.ofNat_le.mp hhi⟩
+  set Φ : (((ℕ × ℕ) × ℕ) × ℕ) → (((ℕ × ℕ) × ℕ) × ℕ) := fun q =>
+    (((φ q.1.1.1, φ q.1.1.2), φ q.1.2), φ q.2)
+  have hΦmem : ∀ q : (((ℕ × ℕ) × ℕ) × ℕ), q ∈ (((A.product A).product A).product A) →
+      Φ q ∈ (((B.product B).product B).product B) := by
+    intro q hq
+    have h1 := Finset.mem_product.mp hq
+    have h2 := Finset.mem_product.mp h1.1
+    have h3 := Finset.mem_product.mp h2.1
+    have hb : ∀ x ∈ A, φ x ∈ B := fun x hx => Finset.mem_image.mpr ⟨x, hx, rfl⟩
+    exact Finset.mem_product.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_product.mpr
+      ⟨hb q.1.1.1 h3.1, hb q.1.1.2 h3.2⟩, hb q.1.2 h2.2⟩, hb q.2 h1.2⟩
+  have hΦlin : ∀ q : (((ℕ × ℕ) × ℕ) × ℕ),
+      1 ≤ q.1.1.1 → 1 ≤ q.1.1.2 → 1 ≤ q.1.2 → 1 ≤ q.2 →
+      (linSum4 (Φ q) : ℤ) = 3 * c3 * (linSum4 q : ℤ) + 4 * c2 := by
+    intro q h1 h2 h3 h4
+    have e1 := hφ q.1.1.1 h1
+    have e2 := hφ q.1.1.2 h2
+    have e3 := hφ q.1.2 h3
+    have e4 := hφ q.2 h4
+    dsimp [linSum4, Φ]
+    push_cast
+    rw [e1, e2, e3, e4]
+    try ring
+  have hΦcube : ∀ q : (((ℕ × ℕ) × ℕ) × ℕ),
+      1 ≤ q.1.1.1 → 1 ≤ q.1.1.2 → 1 ≤ q.1.2 → 1 ≤ q.2 →
+      cubeSum4 (Φ q) =
+        (3 * c3 * (q.1.1.1 : ℤ) + c2) ^ 3 + (3 * c3 * (q.1.1.2 : ℤ) + c2) ^ 3 +
+          (3 * c3 * (q.1.2 : ℤ) + c2) ^ 3 + (3 * c3 * (q.2 : ℤ) + c2) ^ 3 := by
+    intro q h1 h2 h3 h4
+    have e1 := hφ q.1.1.1 h1
+    have e2 := hφ q.1.1.2 h2
+    have e3 := hφ q.1.2 h3
+    have e4 := hφ q.2 h4
+    dsimp [cubeSum4, Φ]
+    push_cast
+    rw [e1, e2, e3, e4]
+    try ring
+  have hPsum : ∀ q : (((ℕ × ℕ) × ℕ) × ℕ),
+      27 * c3 ^ 2 * (P.eval (q.1.1.1 : ℤ) + P.eval (q.1.1.2 : ℤ) + P.eval (q.1.2 : ℤ) +
+        P.eval (q.2 : ℤ)) =
+      ((3 * c3 * (q.1.1.1 : ℤ) + c2) ^ 3 + (3 * c3 * (q.1.1.2 : ℤ) + c2) ^ 3 +
+        (3 * c3 * (q.1.2 : ℤ) + c2) ^ 3 + (3 * c3 * (q.2 : ℤ) + c2) ^ 3) +
+      lam * ((3 * c3 * (q.1.1.1 : ℤ) + c2) + (3 * c3 * (q.1.1.2 : ℤ) + c2) +
+        (3 * c3 * (q.1.2 : ℤ) + c2) + (3 * c3 * (q.2 : ℤ) + c2)) + 4 * mu := by
+    intro q
+    have i1 := eval_cubic_y P hP (q.1.1.1 : ℤ)
+    have i2 := eval_cubic_y P hP (q.1.1.2 : ℤ)
+    have i3 := eval_cubic_y P hP (q.1.2 : ℤ)
+    have i4 := eval_cubic_y P hP (q.2 : ℤ)
+    dsimp [lam, mu, c3, c2] at *
+    linarith
+  set FA := ((((A.product A).product A).product A).product
+    (((A.product A).product A).product A)).filter
+    (fun z => linSum4 z.1 = linSum4 z.2 ∧
+      (P.eval (z.1.1.1.1 : ℤ) + P.eval (z.1.1.1.2 : ℤ) + P.eval (z.1.1.2 : ℤ) +
+        P.eval (z.1.2 : ℤ) =
+       P.eval (z.2.1.1.1 : ℤ) + P.eval (z.2.1.1.2 : ℤ) + P.eval (z.2.1.2 : ℤ) +
+        P.eval (z.2.2 : ℤ)))
+  set FB := ((((B.product B).product B).product B).product
+    (((B.product B).product B).product B)).filter
+    (fun z => linSum4 z.1 = linSum4 z.2 ∧ cubeSum4 z.1 = cubeSum4 z.2)
+  have hcard : FA.card ≤ FB.card := by
+    refine Finset.card_le_card_of_injOn (s := FA) (t := FB)
+      (fun z => (Φ z.1, Φ z.2)) ?_ ?_
+    · intro z hz
+      have hz' := Finset.mem_filter.mp hz
+      have hq := Finset.mem_product.mp hz'.1
+      have hmem1 := hΦmem z.1 hq.1
+      have hmem2 := hΦmem z.2 hq.2
+      have h1a := Finset.mem_product.mp hq.1
+      have h2a := Finset.mem_product.mp h1a.1
+      have h3a := Finset.mem_product.mp h2a.1
+      have h1b := Finset.mem_product.mp hq.2
+      have h2b := Finset.mem_product.mp h1b.1
+      have h3b := Finset.mem_product.mp h2b.1
+      have hpos1 : 1 ≤ z.1.1.1.1 ∧ 1 ≤ z.1.1.1.2 ∧ 1 ≤ z.1.1.2 ∧ 1 ≤ z.1.2 :=
+        ⟨(Finset.mem_Icc.mp (hA h3a.1)).1, (Finset.mem_Icc.mp (hA h3a.2)).1,
+          (Finset.mem_Icc.mp (hA h2a.2)).1, (Finset.mem_Icc.mp (hA h1a.2)).1⟩
+      have hpos2 : 1 ≤ z.2.1.1.1 ∧ 1 ≤ z.2.1.1.2 ∧ 1 ≤ z.2.1.2 ∧ 1 ≤ z.2.2 :=
+        ⟨(Finset.mem_Icc.mp (hA h3b.1)).1, (Finset.mem_Icc.mp (hA h3b.2)).1,
+          (Finset.mem_Icc.mp (hA h2b.2)).1, (Finset.mem_Icc.mp (hA h1b.2)).1⟩
+      have hlin1 := hΦlin z.1 hpos1.1 hpos1.2.1 hpos1.2.2.1 hpos1.2.2.2
+      have hlin2 := hΦlin z.2 hpos2.1 hpos2.2.1 hpos2.2.2.1 hpos2.2.2.2
+      have hcube1 := hΦcube z.1 hpos1.1 hpos1.2.1 hpos1.2.2.1 hpos1.2.2.2
+      have hcube2 := hΦcube z.2 hpos2.1 hpos2.2.1 hpos2.2.2.1 hpos2.2.2.2
+      have hP1 := hPsum z.1
+      have hP2 := hPsum z.2
+      have hlin : linSum4 (Φ z.1) = linSum4 (Φ z.2) := by
+        have hcast : (linSum4 (Φ z.1) : ℤ) = (linSum4 (Φ z.2) : ℤ) := by
+          rw [hlin1, hlin2]
+          have hthis : (linSum4 z.1 : ℤ) = (linSum4 z.2 : ℤ) := by exact_mod_cast hz'.2.1
+          rw [hthis]
+        exact_mod_cast hcast
+      have hcube : cubeSum4 (Φ z.1) = cubeSum4 (Φ z.2) := by
+        rw [hcube1, hcube2]
+        have hsumy : (3 * c3 * (z.1.1.1.1 : ℤ) + c2) + (3 * c3 * (z.1.1.1.2 : ℤ) + c2) +
+            (3 * c3 * (z.1.1.2 : ℤ) + c2) + (3 * c3 * (z.1.2 : ℤ) + c2) =
+            (3 * c3 * (z.2.1.1.1 : ℤ) + c2) + (3 * c3 * (z.2.1.1.2 : ℤ) + c2) +
+            (3 * c3 * (z.2.1.2 : ℤ) + c2) + (3 * c3 * (z.2.2 : ℤ) + c2) := by
+          have hthis : (linSum4 z.1 : ℤ) = (linSum4 z.2 : ℤ) := by exact_mod_cast hz'.2.1
+          dsimp [linSum4] at hthis
+          linear_combination 3 * c3 * hthis
+        have hPeq : (P.eval (z.1.1.1.1 : ℤ) + P.eval (z.1.1.1.2 : ℤ) + P.eval (z.1.1.2 : ℤ) +
+            P.eval (z.1.2 : ℤ)) =
+            (P.eval (z.2.1.1.1 : ℤ) + P.eval (z.2.1.1.2 : ℤ) + P.eval (z.2.1.2 : ℤ) +
+            P.eval (z.2.2 : ℤ)) := hz'.2.2
+        have hP1' := hP1
+        rw [hPeq, hsumy] at hP1'
+        linarith
+      exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hmem1, hmem2⟩, hlin, hcube⟩
+    · intro z1 hz1 z2 hz2 heq
+      have hz1' := Finset.mem_filter.mp hz1
+      have hz2' := Finset.mem_filter.mp hz2
+      have hq1 := Finset.mem_product.mp hz1'.1
+      have hq2 := Finset.mem_product.mp hz2'.1
+      have hinj : ∀ a b : (((ℕ × ℕ) × ℕ) × ℕ),
+          a ∈ (((A.product A).product A).product A) →
+          b ∈ (((A.product A).product A).product A) → Φ a = Φ b → a = b := by
+        intro a b ha hb hab
+        have ha1 := Finset.mem_product.mp ha
+        have ha2 := Finset.mem_product.mp ha1.1
+        have ha3 := Finset.mem_product.mp ha2.1
+        have hb1 := Finset.mem_product.mp hb
+        have hb2 := Finset.mem_product.mp hb1.1
+        have hb3 := Finset.mem_product.mp hb2.1
+        have haa : φ a.1.1.1 = φ b.1.1.1 := congrArg (fun q => q.1.1.1) hab
+        have hab2 : φ a.1.1.2 = φ b.1.1.2 := congrArg (fun q => q.1.1.2) hab
+        have ha3' : φ a.1.2 = φ b.1.2 := congrArg (fun q => q.1.2) hab
+        have ha4 : φ a.2 = φ b.2 := congrArg (fun q => q.2) hab
+        exact Prod.ext (Prod.ext (Prod.ext (hφinj ha3.1 hb3.1 haa) (hφinj ha3.2 hb3.2 hab2))
+          (hφinj ha2.2 hb2.2 ha3')) (hφinj ha1.2 hb1.2 ha4)
+      exact Prod.ext (hinj z1.1 z2.1 hq1.1 hq2.1 (congrArg Prod.fst heq))
+        (hinj z1.2 z2.2 hq1.2 hq2.2 (congrArg Prod.snd heq))
+  obtain ⟨C₀, hC₀pos, hC₀eighth⟩ := sparse_two_param_eighth B M' hB hε
+  refine ⟨C₀ * (3 * (c3 : ℝ) + |(c2 : ℝ)|) ^ ε, by positivity, ?_⟩
+  have h1 : (FA.card : ℝ) ≤ C₀ * (M' : ℝ) ^ ε * (B.card : ℝ) ^ 5 := by
+    have h2 : (FA.card : ℝ) ≤ (FB.card : ℝ) := by exact_mod_cast hcard
+    linarith [hC₀eighth]
+  have hM'le : (M' : ℝ) ≤ (3 * (c3 : ℝ) + |(c2 : ℝ)|) * (M : ℝ) := by
+    have hM1r : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM1
+    have hM'r : (M' : ℝ) = 3 * (c3 : ℝ) * (M : ℝ) + (c2 : ℝ) := by exact_mod_cast hM'int
+    have h2 : (c2 : ℝ) ≤ |(c2 : ℝ)| := le_abs_self _
+    have h3 : |(c2 : ℝ)| ≤ |(c2 : ℝ)| * (M : ℝ) := by nlinarith [abs_nonneg (c2 : ℝ)]
+    calc (M' : ℝ) = 3 * (c3 : ℝ) * (M : ℝ) + (c2 : ℝ) := hM'r
+      _ ≤ 3 * (c3 : ℝ) * (M : ℝ) + |(c2 : ℝ)| := by linarith
+      _ ≤ 3 * (c3 : ℝ) * (M : ℝ) + |(c2 : ℝ)| * (M : ℝ) := by linarith
+      _ = (3 * (c3 : ℝ) + |(c2 : ℝ)|) * (M : ℝ) := by ring
+  have hM'nn : 0 ≤ (M' : ℝ) := Nat.cast_nonneg _
+  have hpow : (M' : ℝ) ^ ε ≤ ((3 * (c3 : ℝ) + |(c2 : ℝ)|) * (M : ℝ)) ^ ε :=
+    Real.rpow_le_rpow hM'nn hM'le hε.le
+  have hfac : 0 ≤ (3 * (c3 : ℝ) + |(c2 : ℝ)|) := by positivity
+  have hsplit : ((3 * (c3 : ℝ) + |(c2 : ℝ)|) * (M : ℝ)) ^ ε =
+      (3 * (c3 : ℝ) + |(c2 : ℝ)|) ^ ε * (M : ℝ) ^ ε :=
+    Real.mul_rpow hfac (by positivity)
+  have hN5 : 0 ≤ (A.card : ℝ) ^ 5 := by positivity
+  rw [hBcard] at h1
+  calc (FA.card : ℝ) ≤ C₀ * (M' : ℝ) ^ ε * (A.card : ℝ) ^ 5 := h1
+    _ ≤ C₀ * ((3 * (c3 : ℝ) + |(c2 : ℝ)|) ^ ε * (M : ℝ) ^ ε) * (A.card : ℝ) ^ 5 := by
+        have hC₀nn : 0 ≤ C₀ := hC₀pos.le
+        have h4 : (M' : ℝ) ^ ε ≤ (3 * (c3 : ℝ) + |(c2 : ℝ)|) ^ ε * (M : ℝ) ^ ε := by
+          rw [← hsplit]; exact hpow
+        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h4 hC₀nn) hN5
+    _ = (C₀ * (3 * (c3 : ℝ) + |(c2 : ℝ)|) ^ ε) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 5 := by ring
+
 end Conjectures.Goldbach.SparseTwoParamCubicAux
 
 open Conjectures.Goldbach.SparseTwoParamCubicAux
@@ -1090,3 +1333,19 @@ theorem Conjectures.Goldbach.SparseTwoParamCubicEighth (A : Finset ℕ) (M : ℕ
         (fun z => linSum4 z.1 = linSum4 z.2 ∧ cubeSum4 z.1 = cubeSum4 z.2)).card : ℝ) ≤
         C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 5:=
   Conjectures.Goldbach.SparseTwoParamCubicAux.sparse_two_param_eighth A M hA hε
+
+/-- Two-parameter eighth moment for a general cubic with `0 < c₃` and `1 ≤ 3c₃ + c₂`. -/
+theorem Conjectures.Goldbach.SparseGeneralCubicTwoParamEighth (P : Polynomial ℤ)
+    (hP : P.natDegree = 3) (hc3 : 0 < P.coeff 3) (hc2 : 1 ≤ 3 * P.coeff 3 + P.coeff 2)
+    (A : Finset ℕ) (M : ℕ) (hA : A ⊆ Finset.Icc 1 M) (hM : 1 ≤ M) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧
+      ((((((A.product A).product A).product A).product
+          (((A.product A).product A).product A)).filter
+        (fun z => linSum4 z.1 = linSum4 z.2 ∧
+          (P.eval (z.1.1.1.1 : ℤ) + P.eval (z.1.1.1.2 : ℤ) + P.eval (z.1.1.2 : ℤ) +
+            P.eval (z.1.2 : ℤ) =
+           P.eval (z.2.1.1.1 : ℤ) + P.eval (z.2.1.1.2 : ℤ) + P.eval (z.2.1.2 : ℤ) +
+            P.eval (z.2.2 : ℤ)))).card : ℝ) ≤
+        C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 5 :=
+  Conjectures.Goldbach.SparseTwoParamCubicAux.sparse_general_cubic_two_param_eighth
+    P hP hc3 hc2 A M hA hM hε
