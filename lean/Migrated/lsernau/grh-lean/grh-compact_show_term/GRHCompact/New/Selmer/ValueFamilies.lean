@@ -71,10 +71,11 @@ lemma Data.Pair.exists_isIntegralMeasure (p : D.Pair) (r : p.IsRamified) : ∃ F
       Fintype.sum_prod_type, Rat.smul_def, division_def]
     ac_rfl⟩, ?_, fun ϑ ↦ ?_⟩
   · introv _ _ _ c
+    have hq : (v.q : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (FinPlace.q_bounds v).2.1
     simp [Λ, ↓← mul_conj', ↓detPeriod_insert (c ▸ s ϑ) v, AutChar.frobValue, AutChar.spaceChar,
       IsChosen, *, ← ofReal_pow,
       prod_range, inv_eq_conj, places_modulus_eq_union, D.levelNorm_mem_and_notMem_of_mem_Q ϑ']
-    ring
+    field_simp [hq]
   have := And.intro (p.lValueProd_eq 1 ϑ) (b 1)
   simp [ratio, lowerPoint, hz, twist_one_spec] at this ⊢
   norm_cast at *; grind

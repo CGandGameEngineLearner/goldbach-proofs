@@ -1,0 +1,5462 @@
+import Lib.CM.Integrality.ThetaChartOfMultiplication
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Dimension.Torsion.Basic
+import Mathlib.LinearAlgebra.Dual.BaseChange
+import Mathlib.RingTheory.Flat.TorsionFree
+import New.Derivatives.Field.ChosenPlaces
+import New.Derivatives.Sharpness.LeastValuation
+import New.Derivatives.Sharpness.PhysicalIndicatorSpan
+import New.Derivatives.Sharpness.PhysicalLevelJetField
+import New.Derivatives.Vacuum.PhysicalThetaTransport
+import New.Derivatives.Vacuum.VacuumDescent
+import New.Reduction.Data.AdmissibleData
+import New.Reduction.Lattices.Heights
+
+/-!
+# Geometric lower-witness suppliers: H.1 formal-module bound & fixed-marginal finite-jet image
+
+Exact Lean statements and algebraic assembly bridges for the two geometric suppliers feeding
+`ERH.LowerWitness` (`BoundAttained.lean`), following Codex's four audit notes
+(`tools/crux/codex6/{geometric-suppliers-assembled,h1-full-proof-audit,fj-independent-proof,
+lower-native-scalar-join}.md`, GoldbachResearch PR `#1501`):
+
+1. **Quotient-dual marked tangent convention (`h1-full-proof-audit.md` §12 eq. (17),
+   `fj-independent-proof.md` §11, `geometric-suppliers-assembled.md` §1):**
+   For an integral domain `R` (e.g. `𝓞 K` or `valRingCp p`), CM endomorphism ring `O` acting on
+   the cotangent module `M = Ω¹_{A/R}` (`V = Module.Dual R M = Lie(A/R)`), and marked embedding
+   `τ : O →+* R`, we define the torsion-free marked cotangent quotient
+   `W_τ = (M / ∑_{a ∈ O} (a - τ(a)) M) / (R-torsion)` and prove unconditionally:
+   * `quotientDualEquivLieEigenspace : Module.Dual R W_τ ≃ₗ[R] lieEigenspace R O M τ`
+     (eq. (17): dualizing `M ↠ W_τ` gives `W_τ^∨ ↪ V` with exact image `V^τ`, zero different loss);
+   * `isPrimitive_of_eval_eq_one`: any marked tangent `D_τ ∈ V^τ` pairing to `1` with a lift of a
+     generator of `W_τ` is primitive in the ENTIRE integral tangent module `V = Module.Dual R M`.
+   `QuotientDualMarkedTangents` bundles these generators for Team E (`erh-17`) to instantiate.
+
+2. **Common native objects on ONE `ERH.ThetaModel P D.towerExp` (`geometric-suppliers-assembled.md`
+   §§1–2, `lower-native-scalar-join.md` §§2–4):**
+   Using `TM.s_upper` (single upper profile, zero `s_lower`), `TM.a`, `TM.v`, `TM.U`, `TM.X`, and
+   `β = star D.piMBar` (`algebraMap β = D.piM`, `D_β = levelDet D = ∏ τ, Φ τ (D.piM : D.E)`):
+   * `powerOneFormalModule TM d`: `M_d = θ(z_1) ··· θ(z_12) R[[x_1, …, x_12]] mod (z)^{d+1}`
+     (power **one**, NOT power `M`);
+   * `powerOneMarginalImage TM l`: `P_l`, the joint image of the marginal-`l` coefficient
+     functionals `C_α = (∏ τ, l_τ!) [z^α]` on `M_{|l|}`;
+   * `nativeIndicatorCoeff TM 𝔪 l α y₀` (`J_{y₀, α}`) & `nativeIndicatorSpan TM 𝔪 l` (`J_l`),
+     proved equal to `(∏ τ, l_τ!) [z^α] (TM.a ^ 12 • jetSeriesPi (Φ(π_M) * TM.s_upper) (modDatum …))`.
+
+3. **Supplier 1 — Fixed-marginal finite-jet image (`FixedMarginalFiniteJetImage`,
+   `fj-independent-proof.md` eqs. (1)–(3), (14)–(16), `geometric-suppliers-assembled.md` eq. (1)):**
+   `J_l = (c_v / ιₚ D_β) ^ 12 • P_l` at every finite reading `(p, ιₚ)`, together with the proved
+   reductions `fixedMarginalFiniteJetImageAt_of_powerM_eq_powerOne` (at `p ∣ M`, `fj` §7) and
+   `fixedMarginalFiniteJetImageAt_of_pullback_unit` (off `p ∣ M`, `fj` §8 eqs. (15)–(16)) for
+   Team E (`erh-5`) to instantiate.
+
+4. **Supplier 2 — H.1 local formal-module lower bound (`H1LocalFormalModuleBound`,
+   `h1-full-proof-audit.md` eqs. (1), (12)–(16), `geometric-suppliers-assembled.md` eqs. (2)–(9)):**
+   On the exact same `P_l = powerOneMarginalImage TM l`, attainment
+   `p ^ (-(h(ι.placeBelow F) + E_p p)) ≤ ‖v α‖`, Frobenius-coset average `≤ ∑ primeSum`, and
+   common-integer error budget `log T_l - 6 f log M ≤ errorUnit / (m k logB)`, together with the
+   proved rounding / `p`-adic norm lemmas for `T_l = ∏_{p ∈ errSupp} p ^ ⌈E_p p⌉₊` for Team E
+   (`erh-25`) to instantiate.
+
+5. **Assembled native scalar `t_l = T_l * D_β^(-12)` & master consumer bridge
+   (`exists_nativeLowerWitness_of_suppliers`, `geometric-suppliers-assembled.md` eqs. (3), (6)–(9),
+   `lower-native-scalar-join.md` eqs. (5)–(14)):**
+   Combines primitive section (`IsPrimitiveSection TM`), `FixedMarginalFiniteJetImageAt`, and
+   `H1LocalFormalModuleBound` on one `ERH.ThetaModel` to prove the exact native `ERH.LowerWitness`
+   statement with `t_l = (T_l : ℂ) / (levelDet D) ^ 12`, `‖σ t_l‖ = exp (log T_l - 6 f log M)`,
+   and zero extra hypotheses.
+-/
+
+noncomputable section
+
+namespace ERH
+
+namespace GeometricSuppliers
+
+open Finset Finsupp MvPowerSeries New New.JetModuleCriterion ComplexConjugate Real
+  IsUltrametricDist NumberField
+
+/-! ## §1. Quotient-dual marked tangent convention (`h1-full-proof-audit.md` §12 eq. (17)) -/
+
+section QuotientDual
+
+variable (R O M : Type*) [CommRing R] [CommRing O] [AddCommGroup M]
+  [Module R M] [Module O M] [SMulCommClass R O M]
+
+/-- The submodule `∑_{a ∈ O} (a - τ(a)) M ⊆ M` generated by the eigen-relations for a CM
+embedding `τ : O →+* R` (`h1-full-proof-audit.md` §12). -/
+def cotangentEigenRel (τ : O →+* R) : Submodule R M :=
+  Submodule.span R {x : M | ∃ (a : O) (m : M), x = a • m - τ a • m}
+
+/-- The raw marked cotangent quotient `Q_τ = M / ∑_{a ∈ O} (a - τ(a)) M`. -/
+abbrev cotangentQuotient (τ : O →+* R) : Type _ :=
+  M ⧸ cotangentEigenRel R O M τ
+
+/-- The torsion-free marked cotangent quotient `W_τ = Q_τ / (R-torsion)` (`h1-full-proof-audit.md`
+§12, `geometric-suppliers-assembled.md` §1). -/
+abbrev torsionFreeCotangentQuotient (τ : O →+* R) : Type _ :=
+  cotangentQuotient R O M τ ⧸ Submodule.torsion R (cotangentQuotient R O M τ)
+
+/-- The canonical `R`-linear surjection `M ↠ W_τ`. -/
+def toTorsionFreeCotangentQuotient (τ : O →+* R) :
+    M →ₗ[R] torsionFreeCotangentQuotient R O M τ :=
+  (Submodule.mkQ (Submodule.torsion R (cotangentQuotient R O M τ))).comp
+    (Submodule.mkQ (cotangentEigenRel R O M τ))
+
+omit [SMulCommClass R O M] in
+lemma toTorsionFreeCotangentQuotient_surjective (τ : O →+* R) :
+    Function.Surjective (toTorsionFreeCotangentQuotient R O M τ) :=
+  (Submodule.mkQ_surjective _).comp (Submodule.mkQ_surjective _)
+
+/-- The integral CM `τ`-eigenspace `V^τ = {v ∈ Lie(A/R) : ∀ a ∈ O, a · v = τ(a) v}` inside the
+integral tangent module `V = Module.Dual R M` (`h1-full-proof-audit.md` §12 eq. (17),
+`fj-independent-proof.md` §11). -/
+def lieEigenspace (τ : O →+* R) : Submodule R (Module.Dual R M) where
+  carrier := {v : Module.Dual R M | ∀ (a : O) (m : M), v (a • m) = τ a * v m}
+  add_mem' := fun {u v} hu hv a m ↦ by simp [hu a m, hv a m, mul_add]
+  zero_mem' := fun _ _ ↦ by simp
+  smul_mem' := fun r {v} hv a m ↦ by simp [hv a m, mul_left_comm]
+
+/-- **Equation (17) of `h1-full-proof-audit.md` §12 (`W_τ^∨ ≃ₗ[R] V^τ`):**
+For any integral domain `R`, any `R`-module `M` with commuting `O`-action, and any ring
+homomorphism `τ : O →+* R`, dualizing the natural surjection `M ↠ W_τ` gives an `R`-linear
+isomorphism `Module.Dual R W_τ ≃ₗ[R] lieEigenspace R O M τ` — i.e., `W_τ^∨ ↪ V` is injective with
+exact image `V^τ` and ZERO different ideal loss even at wild ramified primes. -/
+def quotientDualEquivLieEigenspace [IsDomain R] (τ : O →+* R) :
+    Module.Dual R (torsionFreeCotangentQuotient R O M τ) ≃ₗ[R] lieEigenspace R O M τ :=
+  LinearEquiv.ofLinearMap
+    { toFun := fun ψ ↦
+        ⟨ψ.comp (toTorsionFreeCotangentQuotient R O M τ), fun a m ↦ by
+          have hmem : a • m - τ a • m ∈ cotangentEigenRel R O M τ :=
+            Submodule.subset_span ⟨a, m, rfl⟩
+          have hq0 : Submodule.mkQ (cotangentEigenRel R O M τ) (a • m - τ a • m) = 0 :=
+            (Submodule.Quotient.mk_eq_zero _).2 hmem
+          have h0 : toTorsionFreeCotangentQuotient R O M τ (a • m - τ a • m) = 0 := by
+            simp [toTorsionFreeCotangentQuotient, hq0]
+          have hsub : ψ (toTorsionFreeCotangentQuotient R O M τ (a • m)) -
+              τ a * ψ (toTorsionFreeCotangentQuotient R O M τ m) = 0 := by
+            have h1 := congrArg ψ h0
+            rw [map_sub, LinearMap.map_smul, map_sub, LinearMap.map_smul, map_zero,
+              smul_eq_mul] at h1
+            exact h1
+          exact sub_eq_zero.1 hsub⟩
+      map_add' := fun ψ₁ ψ₂ ↦ by ext m; rfl
+      map_smul' := fun r ψ ↦ by ext m; rfl }
+    { toFun := fun v ↦
+        let f₁ : cotangentQuotient R O M τ →ₗ[R] R :=
+          Submodule.liftQ (cotangentEigenRel R O M τ) v.1 (by
+            rw [cotangentEigenRel, Submodule.span_le]
+            rintro _ ⟨a, m, rfl⟩
+            change v.1 (a • m - τ a • m) = 0
+            rw [map_sub, LinearMap.map_smul, smul_eq_mul, v.2 a m, sub_self])
+        Submodule.liftQ (Submodule.torsion R (cotangentQuotient R O M τ)) f₁ (by
+          intro q hq
+          obtain ⟨r, hr_q⟩ := hq
+          have hr_ne : (r : R) ≠ 0 := nonZeroDivisors.ne_zero r.2
+          have hmul : (r : R) * f₁ q = 0 := by
+            rw [← smul_eq_mul, ← LinearMap.map_smul, ← Submonoid.smul_def, hr_q, map_zero]
+          exact (mul_eq_zero.1 hmul).resolve_left hr_ne)
+      map_add' := fun v₁ v₂ ↦ by
+        apply LinearMap.ext
+        intro x
+        obtain ⟨m, rfl⟩ := toTorsionFreeCotangentQuotient_surjective R O M τ x
+        rfl
+      map_smul' := fun r v ↦ by
+        apply LinearMap.ext
+        intro x
+        obtain ⟨m, rfl⟩ := toTorsionFreeCotangentQuotient_surjective R O M τ x
+        rfl }
+    (by
+      apply LinearMap.ext
+      intro v
+      apply Subtype.ext
+      apply LinearMap.ext
+      intro m
+      rfl)
+    (by
+      apply LinearMap.ext
+      intro ψ
+      apply LinearMap.ext
+      intro x
+      obtain ⟨m, rfl⟩ := toTorsionFreeCotangentQuotient_surjective R O M τ x
+      rfl)
+
+omit [SMulCommClass R O M] in
+lemma quotientDualEquivLieEigenspace_apply [IsDomain R] (τ : O →+* R)
+    (ψ : Module.Dual R (torsionFreeCotangentQuotient R O M τ)) (m : M) :
+    ((quotientDualEquivLieEigenspace R O M τ ψ : lieEigenspace R O M τ) : Module.Dual R M) m =
+      ψ (toTorsionFreeCotangentQuotient R O M τ m) := rfl
+
+/-- **Primitivity of a quotient-dual marked tangent (`h1-full-proof-audit.md` §12):**
+if a dual functional `D : Module.Dual R M` pairs to `1` with some element `m : M` (for example,
+a lift of a free `R`-generator of `W_τ`), then `D` is primitive in the ENTIRE integral tangent
+module `Module.Dual R M` (`r • φ = D → IsUnit r`). -/
+lemma isPrimitive_of_eval_eq_one {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    {D : Module.Dual R M} {m : M} (hDm : D m = 1) :
+    ∀ (r : R) (φ : Module.Dual R M), r • φ = D → IsUnit r := by
+  intro r φ h
+  have h1 : r * φ m = 1 := by
+    have := congrArg (fun f : Module.Dual R M ↦ f m) h
+    simpa [LinearMap.smul_apply, smul_eq_mul, hDm] using this
+  exact ⟨⟨r, φ m, h1, by rw [mul_comm]; exact h1⟩, rfl⟩
+
+/-- **Quotient-dual marked tangent family (`h1-full-proof-audit.md` §12, `fj-independent-proof.md`
+§11, `geometric-suppliers-assembled.md` §1):**
+explicit Lean record for the quotient-dual marked tangent convention (which Team E's `erh-17`
+instantiates on the good CM abelian scheme `𝒜 / R`, explicitly distinct from the defective
+cotangent eigen-submodule dual). For each mark `τ : Φ`, it provides a free generator `w τ` of the
+torsion-free cotangent quotient `W_τ`, a cotangent lift `lift τ : M`, and the dual functional
+`dualGen τ : Module.Dual R W_τ` sending `w τ ↦ 1`, yielding a primitive integral marked tangent
+`markedTangent τ ∈ lieEigenspace R O M (emb τ)` satisfying `markedTangent τ (lift τ) = 1`. -/
+structure QuotientDualMarkedTangents [IsDomain R] (Φ : Type*) (emb : Φ → (O →+* R)) where
+  /-- Free `R`-basis generator `w_τ` of `W_τ = (M / ∑ (a - τ(a)) M) / torsion`. -/
+  quotGen : ∀ τ : Φ, torsionFreeCotangentQuotient R O M (emb τ)
+  /-- Integral cotangent lift `m_τ ∈ M` mapping onto `w_τ`. -/
+  lift : Φ → M
+  lift_spec : ∀ τ : Φ, toTorsionFreeCotangentQuotient R O M (emb τ) (lift τ) = quotGen τ
+  /-- Dual generator `W_τ →ₗ[R] R` pairing to `1` with `w_τ`. -/
+  dualGen : ∀ τ : Φ, Module.Dual R (torsionFreeCotangentQuotient R O M (emb τ))
+  dualGen_apply_quotGen : ∀ τ : Φ, dualGen τ (quotGen τ) = 1
+
+/-- The primitive integral marked tangent `D_τ ∈ lieEigenspace R O M (emb τ) ⊆ Lie(A/R)`
+associated to a `QuotientDualMarkedTangents` datum. -/
+def QuotientDualMarkedTangents.markedTangent {R O M Φ : Type*} [CommRing R] [IsDomain R]
+    [CommRing O] [AddCommGroup M] [Module R M] [Module O M] [SMulCommClass R O M]
+    {emb : Φ → (O →+* R)} (Q : QuotientDualMarkedTangents R O M Φ emb) (τ : Φ) :
+    lieEigenspace R O M (emb τ) :=
+  quotientDualEquivLieEigenspace R O M (emb τ) (Q.dualGen τ)
+
+lemma QuotientDualMarkedTangents.markedTangent_apply_lift {R O M Φ : Type*} [CommRing R]
+    [IsDomain R] [CommRing O] [AddCommGroup M] [Module R M] [Module O M] [SMulCommClass R O M]
+    {emb : Φ → (O →+* R)} (Q : QuotientDualMarkedTangents R O M Φ emb) (τ : Φ) :
+    (Q.markedTangent τ : Module.Dual R M) (Q.lift τ) = 1 := by
+  rw [markedTangent, quotientDualEquivLieEigenspace_apply, Q.lift_spec τ,
+    Q.dualGen_apply_quotGen τ]
+
+lemma QuotientDualMarkedTangents.markedTangent_isPrimitive {R O M Φ : Type*} [CommRing R]
+    [IsDomain R] [CommRing O] [AddCommGroup M] [Module R M] [Module O M] [SMulCommClass R O M]
+    {emb : Φ → (O →+* R)} (Q : QuotientDualMarkedTangents R O M Φ emb) (τ : Φ) :
+    ∀ (r : R) (φ : Module.Dual R M), r • φ = (Q.markedTangent τ : Module.Dual R M) → IsUnit r :=
+  isPrimitive_of_eval_eq_one (Q.markedTangent_apply_lift τ)
+
+section GlobalQuotientDualConstruction
+
+/-! ### Global & valuation-ring existence of `QuotientDualMarkedTangents`
+(Team E `erh-17` `E-17680` / `E-17681`, `origin/erh @ ae8fb4e5aee`, integrated directly on the
+native `cotangentEigenRel` / `torsionFreeCotangentQuotient` / `QuotientDualMarkedTangents`
+vocabulary). -/
+
+open scoped TensorProduct nonZeroDivisors
+open TensorProduct
+
+/-- A single nonzero denominator makes a fraction-field-valued linear functional on a finite
+module integral (`erh-17` `E-17681`). -/
+theorem exists_integral_multiple {R K W : Type*} [CommRing R] [IsDomain R] [Field K]
+    [Algebra R K] [IsFractionRing R K] [AddCommGroup W] [Module R W] [Module.Finite R W]
+    (d : W →ₗ[R] K) : ∃ (a : R) (_ : a ≠ 0) (f : Module.Dual R W),
+      ∀ w, algebraMap R K (f w) = a • d w := by
+  obtain ⟨a, ha, haI⟩ := FractionalIdeal.isFractional_of_fg (S := R⁰) (Submodule.fg_range d)
+  let i := Algebra.linearMap R K
+  let e := LinearEquiv.ofInjective i (IsFractionRing.injective R K)
+  let t := a • d
+  have ht (w : W) : t w ∈ i.range := haI _ ⟨w, rfl⟩
+  refine ⟨a, nonZeroDivisors.ne_zero ha, e.symm.toLinearMap.comp (t.codRestrict i.range ht), ?_⟩
+  exact fun w ↦ congrArg Subtype.val (e.apply_symm_apply ⟨t w, ht w⟩)
+
+/-- The integral dual separates every finite torsion-free module over an arbitrary integral domain,
+including nondiscrete valuation rings (`erh-17` `E-17681`). -/
+theorem dual_eval_injective_of_finite_torsionFree {R W : Type*} [CommRing R] [IsDomain R]
+    [AddCommGroup W] [Module R W] [Module.Finite R W] [Module.IsTorsionFree R W] :
+    Function.Injective (Module.Dual.eval R W) := by
+  let K := FractionRing R
+  let j := TensorProduct.mk R K W 1
+  have hj : Function.Injective j := (IsLocalizedModule.injective_iff_isRegular R⁰ j).2
+    (fun c ↦ IsSMulRegular.of_ne_zero (M := W) (nonZeroDivisors.coe_ne_zero c))
+  apply (injective_iff_map_eq_zero _).mpr
+  intro w hw
+  by_contra hn
+  obtain ⟨u, hu⟩ := Module.Projective.exists_dual_ne_zero K ((j.map_eq_zero_iff hj).not.mpr hn)
+  let d := (u.restrictScalars R).comp j
+  obtain ⟨a, ha, f, hf⟩ := exists_integral_multiple d
+  have hfw : f w = 0 := LinearMap.congr_fun hw f
+  have hzero := hf w
+  rw [hfw, map_zero] at hzero
+  exact hu ((smul_eq_zero.mp hzero.symm).resolve_left ha)
+
+/-- Recover the primal generator of the actual torsion-free quotient from an integral unit pairing
+and generation of the full eigen-dual, over any domain `R` (`erh-17` `E-17681`). -/
+theorem exists_quotientDualMarkedTangents_with_lifts {R O M Φ : Type*}
+    [CommRing R] [IsDomain R] [CommRing O] [AddCommGroup M]
+    [Module R M] [Module.Finite R M] [Module O M] [SMulCommClass R O M]
+    (emb : Φ → O →+* R)
+    (D : ∀ t, lieEigenspace R O M (emb t)) (ω : Φ → M) (hpair : ∀ t, (D t).val (ω t) = 1)
+    (hdual : ∀ t (F : lieEigenspace R O M (emb t)), F.val = F.val (ω t) • (D t).val) :
+    ∃ Q : QuotientDualMarkedTangents R O M Φ emb, Q.lift = ω ∧ Q.markedTangent = D ∧
+      ∀ t x, x = Q.dualGen t x • Q.quotGen t := by
+  let e t := quotientDualEquivLieEigenspace R O M (emb t)
+  let Q : QuotientDualMarkedTangents R O M Φ emb := {
+    quotGen := fun t ↦ toTorsionFreeCotangentQuotient R O M (emb t) (ω t)
+    lift := ω
+    lift_spec := fun _ ↦ rfl
+    dualGen := fun t ↦ (e t).symm (D t)
+    dualGen_apply_quotGen := fun t ↦ by
+      change ((e t ((e t).symm (D t))).val) (ω t) = 1
+      rw [LinearEquiv.apply_symm_apply, hpair] }
+  refine ⟨Q, rfl, funext fun t ↦ (e t).apply_symm_apply (D t), fun t x ↦ ?_⟩
+  apply dual_eval_injective_of_finite_torsionFree (R := R)
+  ext f
+  change f x = f (Q.dualGen t x • Q.quotGen t)
+  have hf : f = (e t f).val (ω t) • Q.dualGen t := by
+    apply (e t).injective
+    rw [map_smul]
+    change e t f = (e t f).val (ω t) • e t ((e t).symm (D t))
+    rw [LinearEquiv.apply_symm_apply]
+    exact Subtype.ext (hdual t (e t f))
+  rw [map_smul, smul_eq_mul]
+  calc
+    f x = (e t f).val (ω t) * Q.dualGen t x := LinearMap.congr_fun hf x
+    _ = Q.dualGen t x * f (Q.quotGen t) := mul_comm _ _
+
+/-- Unit-paired generators of the integral eigenspaces supply the native `QuotientDualMarkedTangents`
+record (`erh-17` `E-17680`). -/
+theorem exists_quotientDualMarkedTangents_of_eigenspaces {R O M Φ : Type*}
+    [CommRing R] [IsDomain R] [CommRing O] [AddCommGroup M]
+    [Module R M] [Module.Finite R M] [Module O M] [SMulCommClass R O M]
+    (emb : Φ → O →+* R)
+    (h : ∀ t, ∃ (D : lieEigenspace R O M (emb t)) (ω : M), D.val ω = 1 ∧
+      ∀ F : lieEigenspace R O M (emb t), F.val = F.val ω • D.val) :
+    ∃ Q : QuotientDualMarkedTangents R O M Φ emb,
+      ∀ t x, x = Q.dualGen t x • Q.quotGen t := by
+  choose D ω hpair hdual using h
+  obtain ⟨Q, _, _, hx⟩ := exists_quotientDualMarkedTangents_with_lifts emb D ω hpair hdual
+  exact ⟨Q, hx⟩
+
+private abbrev cotangentAction (R O M : Type*) [CommRing R] [CommRing O] [AddCommGroup M]
+    [Module R M] [Module O M] [SMulCommClass R O M] : O →+* Module.End R M :=
+  letI := SMulCommClass.symm R O M
+  Module.toModuleEnd R M
+
+/-- Extend the CM-order action on the second tensor factor (`erh-17` `E-17680`). -/
+abbrev baseChangedCotangentModule (R S O M : Type*) [CommRing R] [CommRing S] [Algebra R S]
+    [CommRing O] [AddCommGroup M] [Module R M] [Module O M] [SMulCommClass R O M] :
+    Module O (S ⊗[R] M) :=
+  Module.compHom _ ((Module.End.baseChangeHom R S M).toRingHom.comp (cotangentAction R O M))
+
+/-- The extended order action is linear over the new coefficient ring (`erh-17` `E-17680`). -/
+theorem baseChangedCotangent_smulComm (R S O M : Type*) [CommRing R] [CommRing S] [Algebra R S]
+    [CommRing O] [AddCommGroup M] [Module R M] [Module O M] [SMulCommClass R O M] :
+    letI := baseChangedCotangentModule R S O M
+    SMulCommClass S O (S ⊗[R] M) :=
+  let := baseChangedCotangentModule R S O M
+  ⟨fun s b x ↦ (((cotangentAction R O M b).baseChange S).map_smul s x).symm⟩
+
+private theorem exists_ideal_embedding {R : Type*} [CommRing R] [IsDomain R]
+    (K : Type*) [Field K] [Algebra R K] [IsFractionRing R K]
+    (W : Type*) [AddCommGroup W] [Module R W] [Module.Finite R W] [Module.IsTorsionFree R W]
+    (h : Module.finrank R W = 1) : ∃ f : Module.Dual R W, Function.Injective f ∧ f.range ≠ ⊥ := by
+  let j := TensorProduct.mk R K W 1
+  have hj : Function.Injective j := (IsLocalizedModule.injective_iff_isRegular R⁰ j).2
+    (fun c ↦ IsSMulRegular.of_ne_zero (M := W) (nonZeroDivisors.coe_ne_zero c))
+  have hdim : Module.finrank K (K ⊗[R] W) = 1 :=
+    (IsLocalization.finrank_eq K R⁰ le_rfl).trans ((IsLocalizedModule.finrank_eq R⁰ j le_rfl).trans h)
+  obtain ⟨e⟩ := Module.nonempty_linearEquiv_of_finrank_eq_one hdim
+  let d := (e.symm.toLinearMap.restrictScalars R).comp j
+  have hd : Function.Injective d := e.symm.injective.comp hj
+  obtain ⟨a, ha, f, he⟩ := exists_integral_multiple d
+  have hf : Function.Injective f := by
+    intro x y hxy
+    apply hd
+    apply smul_right_injective K ha
+    change a • d x = a • d y
+    rw [← he, ← he, hxy]
+  refine ⟨f, hf, fun hbot ↦ ?_⟩
+  have hnon : Nontrivial W := Module.nontrivial_of_finrank_pos (by omega : 0 < Module.finrank R W)
+  obtain ⟨w, hw⟩ := exists_ne (0 : W)
+  have hz : f = 0 := LinearMap.range_eq_bot.mp hbot
+  exact hw (hf (by simp [hz]))
+
+private theorem range_baseChange_dual {R S W : Type*} [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommGroup W] [Module R W] (f : Module.Dual R W) :
+    (f.baseChange S).range = Ideal.map (algebraMap R S) f.range := by
+  apply le_antisymm
+  · rintro _ ⟨x, rfl⟩
+    induction x using TensorProduct.inductionOn with
+    | add x y hx hy => simpa only [map_add] using add_mem hx hy
+    | tmul a w =>
+      simpa [Algebra.smul_def, mul_comm] using
+        (Ideal.map (algebraMap R S) f.range).mul_mem_left a
+          (Ideal.mem_map_of_mem _ (show f w ∈ f.range from ⟨w, rfl⟩))
+  · rw [Ideal.map_le_iff_le_comap]
+    rintro _ ⟨w, rfl⟩
+    exact ⟨1 ⊗ₜ[R] w, by simp [Algebra.smul_def]⟩
+
+private theorem trivialize_principal_image {R S W : Type*} [CommRing R] [CommRing S] [IsDomain S]
+    [Algebra R S] [Module.Flat R S] [AddCommGroup W] [Module R W]
+    (f : Module.Dual R W) (hf : Function.Injective f) (β : S) (hβ : β ≠ 0)
+    (hI : Ideal.map (algebraMap R S) f.range = Ideal.span {β}) :
+    ∃ e : (S ⊗[R] W) ≃ₗ[S] S, ∀ x, β * e x = f.baseChange S x := by
+  have hbase : Function.Injective (f.baseChange S) :=
+    (AlgebraTensorModule.rid R S S).injective.comp
+      (Module.Flat.lTensor_preserves_injective_linearMap f hf)
+  let e₁ := LinearEquiv.ofInjective (f.baseChange S) hbase
+  let e₂ := LinearEquiv.ofEq _ _ ((range_baseChange_dual f).trans hI)
+  let coord := LinearEquiv.coord S S β hβ
+  refine ⟨e₁.trans (e₂.trans coord), fun x ↦ ?_⟩
+  change β * coord (e₂ (e₁ x)) = _
+  simpa only [coord, smul_eq_mul, mul_comm, e₂, LinearEquiv.coe_ofEq_apply, e₁,
+    LinearEquiv.ofInjective_apply] using LinearEquiv.coord_apply_smul S S β hβ (e₂ (e₁ x))
+
+private theorem toTorsionFreeCotangentQuotient_action {R O M : Type*} [CommRing R] [CommRing O]
+    [AddCommGroup M] [Module R M] [Module O M] [SMulCommClass R O M]
+    (τ : O →+* R) (a : O) (m : M) :
+    toTorsionFreeCotangentQuotient R O M τ (a • m) =
+      τ a • toTorsionFreeCotangentQuotient R O M τ m := by
+  rw [← map_smul, ← sub_eq_zero, ← map_sub]
+  have h : a • m - τ a • m ∈ cotangentEigenRel R O M τ := Submodule.subset_span ⟨a, m, rfl⟩
+  have hq0 : Submodule.mkQ (cotangentEigenRel R O M τ) (a • m - τ a • m) = 0 :=
+    (Submodule.Quotient.mk_eq_zero _).2 h
+  simp [toTorsionFreeCotangentQuotient, hq0]
+
+private theorem mem_extendedDual_iff {R S O M : Type*} [CommRing R] [IsDomain R] [CommRing S]
+    [IsDomain S] [Algebra R S] (hRS : Function.Injective (algebraMap R S)) [CommRing O]
+    [AddCommGroup M] [Module R M] [Module O M] [SMulCommClass R O M]
+    (τ : O →+* R) (F : Module.Dual S (S ⊗[R] M)) :
+    letI := baseChangedCotangentModule R S O M
+    F ∈ ((toTorsionFreeCotangentQuotient R O M τ).baseChange S).dualMap.range ↔
+      ∀ b x, F (b • x) = algebraMap R S (τ b) * F x := by
+  let := baseChangedCotangentModule R S O M
+  let q := toTorsionFreeCotangentQuotient R O M τ
+  constructor
+  · rintro ⟨d, rfl⟩ b x
+    induction x using TensorProduct.inductionOn with
+    | add x y hx hy => simpa only [smul_add, map_add, mul_add] using congrArg₂ (· + ·) hx hy
+    | tmul s m =>
+      change d (q.baseChange S (((cotangentAction R O M b).baseChange S) (s ⊗ₜ[R] m))) =
+        algebraMap R S (τ b) * d (q.baseChange S (s ⊗ₜ[R] m))
+      simp only [LinearMap.baseChange_tmul]
+      change d (s ⊗ₜ[R] q (b • m)) = algebraMap R S (τ b) * d (s ⊗ₜ[R] q m)
+      rw [toTorsionFreeCotangentQuotient_action, TensorProduct.tmul_smul, d.map_smul_of_tower,
+        Algebra.smul_def]
+  · intro h
+    let g := (F.restrictScalars R).comp (TensorProduct.mk R S M 1)
+    have hg (b : O) (m : M) : g (b • m) = τ b • g m := by
+      have hb : (b • (1 ⊗ₜ[R] m) : S ⊗[R] M) = 1 ⊗ₜ[R] (b • m) := by
+        change ((cotangentAction R O M b).baseChange S) (1 ⊗ₜ[R] m) = _
+        simp [LinearMap.baseChange_tmul]
+      simpa [g, Algebra.smul_def, hb] using h b (1 ⊗ₜ[R] m)
+    have hrel : cotangentEigenRel R O M τ ≤ LinearMap.ker g := by
+      apply Submodule.span_le.mpr
+      rintro _ ⟨b, m, rfl⟩
+      change g (b • m - τ b • m) = 0
+      rw [map_sub, hg, map_smul, sub_self]
+    let f := (cotangentEigenRel R O M τ).liftQ g hrel
+    have ht : Submodule.torsion R (cotangentQuotient R O M τ) ≤ LinearMap.ker f := by
+      rintro x ⟨a, ha⟩
+      have hn := hRS.ne (nonZeroDivisors.coe_ne_zero a)
+      have hz : algebraMap R S (a : R) * f x = 0 := by
+        simpa [Algebra.smul_def] using congrArg f (show (a : R) • x = 0 from ha)
+      exact (mul_eq_zero.mp hz).resolve_left (by simpa using hn)
+    let d := (Submodule.torsion R _).liftQ f ht
+    refine ⟨d.liftBaseChange S, ?_⟩
+    ext m
+    simp [toTorsionFreeCotangentQuotient, d, f, g]
+
+/-- **Global existence of `QuotientDualMarkedTangents` (`erh-17` `E-17680` / `E-17681`,
+`origin/erh @ ae8fb4e5aee`):**
+for any finite integral cotangent module `M` over `𝓞 K` with commuting `O`-action and any finite
+mark family `emb : Φ → O →+* 𝓞 K` of generic multiplicity `1` in the native raw quotient
+`cotangentQuotient (𝓞 K) O M (emb t)`, a single finite coefficient extension `K ≤ K'`
+simultaneously supplies `Q : QuotientDualMarkedTangents (𝓞 K') O (𝓞 K' ⊗[𝓞 K] M) Φ …` such that
+every `x` in the torsion-free quotient equals `Q.dualGen t x • Q.quotGen t` (so `Q.markedTangent t`
+is globally primitive at every finite reading). -/
+theorem exists_global_quotientDualMarkedTangents {K : IntermediateField ℚ New.Ω} [NumberField K]
+    {O M Φ : Type} [CommRing O] [AddCommGroup M] [Module (𝓞 K) M] [Module.Finite (𝓞 K) M]
+    [Module O M] [SMulCommClass (𝓞 K) O M] [Fintype Φ] (emb : Φ → O →+* 𝓞 K)
+    (h : ∀ t, Module.finrank K (K ⊗[𝓞 K] cotangentQuotient (𝓞 K) O M (emb t)) = 1) :
+    ∃ (K' : IntermediateField ℚ New.Ω) (_ : NumberField K') (hK : K ≤ K'),
+      letI : Algebra (𝓞 K) (𝓞 K') := (ERH.VacuumDescent.ringOfIntegersIncl hK).toAlgebra
+      letI := baseChangedCotangentModule (𝓞 K) (𝓞 K') O M
+      letI := baseChangedCotangent_smulComm (𝓞 K) (𝓞 K') O M
+      ∃ Q : QuotientDualMarkedTangents (𝓞 K') O (𝓞 K' ⊗[𝓞 K] M) Φ
+          (fun t ↦ (algebraMap (𝓞 K) (𝓞 K')).comp (emb t)),
+        ∀ t x, x = Q.dualGen t x • Q.quotGen t := by
+  classical
+  have hW (t : Φ) : Module.finrank (𝓞 K) (torsionFreeCotangentQuotient (𝓞 K) O M (emb t)) = 1 := by
+    have htor := finrank_quotient_eq_of_le_torsion
+      (le_refl (Submodule.torsion (𝓞 K) (cotangentQuotient (𝓞 K) O M (emb t))))
+    have hgen : Module.finrank K (K ⊗[𝓞 K] cotangentQuotient (𝓞 K) O M (emb t)) =
+        Module.finrank (𝓞 K) (cotangentQuotient (𝓞 K) O M (emb t)) :=
+      (IsLocalization.finrank_eq K (𝓞 K)⁰ le_rfl).trans
+        (IsLocalizedModule.finrank_eq (𝓞 K)⁰ (TensorProduct.mk (𝓞 K) K _ 1) le_rfl)
+    exact htor.trans (hgen.symm.trans (h t))
+  choose f hf hI using fun t ↦
+    exists_ideal_embedding K (torsionFreeCotangentQuotient (𝓞 K) O M (emb t)) (hW t)
+  obtain ⟨K', hNF, hK, hprincipal⟩ :=
+    ERH.VacuumDescent.exists_intermediateField_principalizing_finset
+      K Finset.univ (fun t ↦ (f t).range) (fun t _ ↦ hI t)
+  refine ⟨K', hNF, hK, ?_⟩
+  let : Algebra (𝓞 K) (𝓞 K') := (ERH.VacuumDescent.ringOfIntegersIncl hK).toAlgebra
+  let := baseChangedCotangentModule (𝓞 K) (𝓞 K') O M
+  let := baseChangedCotangent_smulComm (𝓞 K) (𝓞 K') O M
+  have hinj : Function.Injective (algebraMap (𝓞 K) (𝓞 K')) := by
+    intro a b hab
+    exact RingOfIntegers.ext (Subtype.ext (congrArg (fun v : 𝓞 K' ↦ ((v : K') : New.Ω)) hab))
+  let : Module.IsTorsionFree (𝓞 K) (𝓞 K') :=
+    Module.isTorsionFree_iff_algebraMap_injective.mpr hinj
+  apply exists_quotientDualMarkedTangents_of_eigenspaces
+  intro t
+  obtain ⟨β, hβ, hgen⟩ := hprincipal t (Finset.mem_univ _)
+  obtain ⟨e, -⟩ := trivialize_principal_image (f t) (hf t) β hβ hgen
+  let q := (toTorsionFreeCotangentQuotient (𝓞 K) O M (emb t)).baseChange (𝓞 K')
+  let D : Module.Dual (𝓞 K') (𝓞 K' ⊗[𝓞 K] M) := q.dualMap e.toLinearMap
+  obtain ⟨ω, hω⟩ := (toTorsionFreeCotangentQuotient (𝓞 K) O M (emb t)).baseChange_surjective
+    (𝓞 K') (toTorsionFreeCotangentQuotient_surjective (𝓞 K) O M (emb t)) (e.symm 1)
+  have hone : D ω = 1 := by
+    change e (q ω) = 1; rw [show q ω = e.symm 1 from hω, e.apply_symm_apply]
+  have he : ∀ b x, D (b • x) = algebraMap (𝓞 K) (𝓞 K') (emb t b) * D x :=
+    (mem_extendedDual_iff hinj (emb t) D).mp ⟨e.toLinearMap, rfl⟩
+  refine ⟨⟨D, he⟩, ω, hone, fun F ↦ ?_⟩
+  obtain ⟨f', hf'⟩ := (mem_extendedDual_iff hinj (emb t) F.val).mpr F.property
+  apply LinearMap.ext
+  intro x
+  have hx : q x = D x • q ω := by
+    apply e.injective
+    rw [map_smul, show q ω = e.symm 1 from hω, e.apply_symm_apply, smul_eq_mul, mul_one]
+    rfl
+  rw [← hf']
+  change f' (q x) = f' (q ω) * D x
+  rw [hx, map_smul, smul_eq_mul, mul_comm]
+
+/-- Reindex a `QuotientDualMarkedTangents` family along a propositional equality of mark maps. -/
+def QuotientDualMarkedTangents.congrEmb {R O M Φ : Type*} [CommRing R] [IsDomain R] [CommRing O]
+    [AddCommGroup M] [Module R M] [Module O M] [SMulCommClass R O M]
+    {emb₁ emb₂ : Φ → O →+* R} (h : emb₁ = emb₂)
+    (Q : QuotientDualMarkedTangents R O M Φ emb₁) :
+    QuotientDualMarkedTangents R O M Φ emb₂ := by
+  subst h
+  exact Q
+
+@[simp]
+lemma QuotientDualMarkedTangents.congrEmb_markedTangent {R O M Φ : Type*} [CommRing R] [IsDomain R]
+    [CommRing O] [AddCommGroup M] [Module R M] [Module O M] [SMulCommClass R O M]
+    {emb₁ emb₂ : Φ → O →+* R} (h : emb₁ = emb₂)
+    (Q : QuotientDualMarkedTangents R O M Φ emb₁) (τ : Φ) (m : M) :
+    ((Q.congrEmb h).markedTangent τ : Module.Dual R M) m =
+      (Q.markedTangent τ : Module.Dual R M) m := by
+  subst h
+  rfl
+
+/-- **Base change of `QuotientDualMarkedTangents` along any ring homomorphism of domains `R → S`:**
+extends a global quotient-dual marked tangent family over `R` (e.g. `𝓞 K'`) to any coefficient
+domain `S` (e.g. `valRingCp p` at every finite reading `(p, ιₚ)`) with zero different loss and
+exact lift `1 ⊗ₜ Q.lift τ`. -/
+def QuotientDualMarkedTangents.baseChange {R S O M Φ : Type*} [CommRing R] [IsDomain R]
+    [CommRing S] [IsDomain S] [Algebra R S] [CommRing O] [AddCommGroup M]
+    [Module R M] [Module O M] [SMulCommClass R O M]
+    {emb : Φ → O →+* R} (Q : QuotientDualMarkedTangents R O M Φ emb) :
+    letI := baseChangedCotangentModule R S O M
+    letI := baseChangedCotangent_smulComm R S O M
+    QuotientDualMarkedTangents S O (S ⊗[R] M) Φ (fun τ ↦ (algebraMap R S).comp (emb τ)) :=
+  letI := baseChangedCotangentModule R S O M
+  letI := baseChangedCotangent_smulComm R S O M
+  let D_S (τ : Φ) : Module.Dual S (S ⊗[R] M) :=
+    ((Algebra.linearMap R S).comp (Q.markedTangent τ : Module.Dual R M)).liftBaseChange S
+  have hD_tmul (τ : Φ) (s : S) (m : M) :
+      D_S τ (s ⊗ₜ[R] m) = s * algebraMap R S ((Q.markedTangent τ : Module.Dual R M) m) := by
+    simp [D_S]
+  have hD_eig (τ : Φ) : D_S τ ∈ lieEigenspace S O (S ⊗[R] M) ((algebraMap R S).comp (emb τ)) := by
+    intro a x
+    induction x using TensorProduct.inductionOn with
+    | add x y hx hy => rw [smul_add, map_add, map_add, hx, hy, mul_add]
+    | tmul s m =>
+      have hact : a • (s ⊗ₜ[R] m) = s ⊗ₜ[R] (a • m) := by
+        change ((cotangentAction R O M a).baseChange S) (s ⊗ₜ[R] m) = _
+        simp [LinearMap.baseChange_tmul]
+      rw [hact, hD_tmul, hD_tmul, (Q.markedTangent τ).property a m, map_mul]
+      simp only [RingHom.comp_apply]
+      ring
+  { quotGen := fun τ ↦
+      toTorsionFreeCotangentQuotient S O (S ⊗[R] M) ((algebraMap R S).comp (emb τ))
+        ((1 : S) ⊗ₜ[R] Q.lift τ)
+    lift := fun τ ↦ (1 : S) ⊗ₜ[R] Q.lift τ
+    lift_spec := fun _ ↦ rfl
+    dualGen := fun τ ↦
+      (quotientDualEquivLieEigenspace S O (S ⊗[R] M) ((algebraMap R S).comp (emb τ))).symm
+        ⟨D_S τ, hD_eig τ⟩
+    dualGen_apply_quotGen := fun τ ↦ by
+      have hev := quotientDualEquivLieEigenspace_apply S O (S ⊗[R] M)
+        ((algebraMap R S).comp (emb τ))
+        ((quotientDualEquivLieEigenspace S O (S ⊗[R] M) ((algebraMap R S).comp (emb τ))).symm
+          ⟨D_S τ, hD_eig τ⟩)
+        ((1 : S) ⊗ₜ[R] Q.lift τ)
+      rw [LinearEquiv.apply_symm_apply] at hev
+      rw [← hev, hD_tmul, Q.markedTangent_apply_lift τ, map_one, one_mul] }
+
+lemma QuotientDualMarkedTangents.baseChange_markedTangent_tmul {R S O M Φ : Type*}
+    [CommRing R] [IsDomain R] [CommRing S] [IsDomain S] [Algebra R S] [CommRing O]
+    [AddCommGroup M] [Module R M] [Module O M] [SMulCommClass R O M]
+    {emb : Φ → O →+* R} (Q : QuotientDualMarkedTangents R O M Φ emb)
+    (τ : Φ) (s : S) (m : M) :
+    letI := baseChangedCotangentModule R S O M
+    letI := baseChangedCotangent_smulComm R S O M
+    ((Q.baseChange (S := S)).markedTangent τ : Module.Dual S (S ⊗[R] M)) (s ⊗ₜ[R] m) =
+      s * algebraMap R S ((Q.markedTangent τ : Module.Dual R M) m) := by
+  let := baseChangedCotangentModule R S O M
+  let := baseChangedCotangent_smulComm R S O M
+  change ((quotientDualEquivLieEigenspace S O (S ⊗[R] M) ((algebraMap R S).comp (emb τ))
+    ((quotientDualEquivLieEigenspace S O (S ⊗[R] M) ((algebraMap R S).comp (emb τ))).symm _)).val)
+      (s ⊗ₜ[R] m) = _
+  rw [LinearEquiv.apply_symm_apply]
+  simp
+
+/-- **Global-to-all-local-readings caller of `exists_global_quotientDualMarkedTangents` (`erh-17`):**
+given a CM field `E`, a number field `K : IntermediateField ℚ New.Ω`, a complex embedding
+`ιK : K →+* ℂ`, a finite integral `𝓞 K`-cotangent module `M` with commuting `𝓞 E`-action, and
+marked embeddings `emb : InfinitePlace E → 𝓞 E →+* 𝓞 K` compatible with `ιK`
+(`∀ τ a, ιK (emb τ a : K) = New.Φ τ (a : E)`) of generic rank `1`, invokes
+`exists_global_quotientDualMarkedTangents` ONCE to obtain a single global finite extension `K ≤ K'`,
+a single global complex lift `ιK' : K' →+* ℂ` extending `ιK`, and a global
+`Q : QuotientDualMarkedTangents (𝓞 K') (𝓞 E) (𝓞 K' ⊗[𝓞 K] M) (InfinitePlace E) …`, and then
+specializes `Q` via `QuotientDualMarkedTangents.baseChange` at EVERY prime `p` and EVERY
+`[New.PadicPlace p]` to supply local `valRingCp p` quotient-dual marked tangents on the physical
+`p`-adic marks `a ↦ ⟨New.ιₚ (New.Φ τ a), …⟩` (matching `MarkedOrdinaryChart.integralMark`). -/
+theorem exists_global_and_local_quotientDualMarkedTangents
+    {E : Type} [Field E] [New.CMType E]
+    {K : IntermediateField ℚ New.Ω} [NumberField K] (ιK : K →+* ℂ)
+    {M : Type} [AddCommGroup M] [Module (𝓞 K) M] [Module.Finite (𝓞 K) M]
+    [Module (𝓞 E) M] [SMulCommClass (𝓞 K) (𝓞 E) M]
+    (emb : InfinitePlace E → 𝓞 E →+* 𝓞 K)
+    (hcompat : ∀ (τ : InfinitePlace E) (a : 𝓞 E), ιK (emb τ a : K) = New.Φ τ (a : E))
+    (hrank : ∀ τ : InfinitePlace E,
+      Module.finrank K (K ⊗[𝓞 K] cotangentQuotient (𝓞 K) (𝓞 E) M (emb τ)) = 1) :
+    ∃ (K' : IntermediateField ℚ New.Ω) (_ : NumberField K') (hK : K ≤ K') (ιK' : K' →+* ℂ),
+      (∀ x : K, ιK' ⟨x.1, hK x.2⟩ = ιK x) ∧
+      letI : Algebra (𝓞 K) (𝓞 K') := (ERH.VacuumDescent.ringOfIntegersIncl hK).toAlgebra
+      letI := baseChangedCotangentModule (𝓞 K) (𝓞 K') (𝓞 E) M
+      letI := baseChangedCotangent_smulComm (𝓞 K) (𝓞 K') (𝓞 E) M
+      ∃ Q : QuotientDualMarkedTangents (𝓞 K') (𝓞 E) (𝓞 K' ⊗[𝓞 K] M) (InfinitePlace E)
+          (fun τ ↦ (algebraMap (𝓞 K) (𝓞 K')).comp (emb τ)),
+        (∀ τ x, x = Q.dualGen τ x • Q.quotGen τ) ∧
+        ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p],
+          let φ_p : 𝓞 K' →+* New.valRingCp p :=
+            ((New.ιₚ.comp ιK').comp (algebraMap (𝓞 K') K')).codRestrict _
+              (fun x ↦ New.norm_ringOfIntegers_le (New.ιₚ.comp ιK') x)
+          letI : Algebra (𝓞 K') (New.valRingCp p) := φ_p.toAlgebra
+          letI := baseChangedCotangentModule (𝓞 K') (New.valRingCp p) (𝓞 E) (𝓞 K' ⊗[𝓞 K] M)
+          letI := baseChangedCotangent_smulComm (𝓞 K') (New.valRingCp p) (𝓞 E) (𝓞 K' ⊗[𝓞 K] M)
+          ∃ Q_p : QuotientDualMarkedTangents (New.valRingCp p) (𝓞 E)
+              (New.valRingCp p ⊗[𝓞 K'] (𝓞 K' ⊗[𝓞 K] M)) (InfinitePlace E)
+              (fun τ ↦ ((New.ιₚ.comp (New.Φ τ)).comp (algebraMap (𝓞 E) E)).codRestrict _
+                (fun a ↦ New.norm_ringOfIntegers_le (New.ιₚ.comp (New.Φ τ)) a)),
+            ∀ (τ : InfinitePlace E) (s : New.valRingCp p) (x : 𝓞 K' ⊗[𝓞 K] M),
+              (Q_p.markedTangent τ : Module.Dual (New.valRingCp p) _) (s ⊗ₜ[𝓞 K'] x) =
+                s * φ_p ((Q.markedTangent τ : Module.Dual (𝓞 K') _) x) := by
+  obtain ⟨K', hNF', hK, Q, hQ_gen⟩ := exists_global_quotientDualMarkedTangents emb hrank
+  let : Algebra K K' := (IntermediateField.inclusion hK).toRingHom.toAlgebra
+  let : Algebra K ℂ := ιK.toAlgebra
+  have : IsScalarTower ℚ K K' := IsScalarTower.of_algebraMap_eq' (by ext x; rfl)
+  have : Algebra.IsAlgebraic K K' := Algebra.IsAlgebraic.tower_top (K := ℚ) (L := K) (A := K')
+  let liftK' : K' →ₐ[K] ℂ := IsAlgClosed.lift
+  let ιK' : K' →+* ℂ := liftK'.toRingHom
+  have hι_ext : ∀ x : K, ιK' ⟨x.1, hK x.2⟩ = ιK x := fun x ↦ liftK'.commutes x
+  refine ⟨K', hNF', hK, ιK', hι_ext, Q, hQ_gen, fun p _ _ ↦ ?_⟩
+  let : Algebra (𝓞 K) (𝓞 K') := (ERH.VacuumDescent.ringOfIntegersIncl hK).toAlgebra
+  let := baseChangedCotangentModule (𝓞 K) (𝓞 K') (𝓞 E) M
+  let := baseChangedCotangent_smulComm (𝓞 K) (𝓞 K') (𝓞 E) M
+  let φ_p : 𝓞 K' →+* New.valRingCp p :=
+    ((New.ιₚ.comp ιK').comp (algebraMap (𝓞 K') K')).codRestrict _
+      (fun x ↦ New.norm_ringOfIntegers_le (New.ιₚ.comp ιK') x)
+  let : Algebra (𝓞 K') (New.valRingCp p) := φ_p.toAlgebra
+  let := baseChangedCotangentModule (𝓞 K') (New.valRingCp p) (𝓞 E) (𝓞 K' ⊗[𝓞 K] M)
+  let := baseChangedCotangent_smulComm (𝓞 K') (New.valRingCp p) (𝓞 E) (𝓞 K' ⊗[𝓞 K] M)
+  have h_emb_eq :
+      (fun τ : InfinitePlace E ↦
+        (algebraMap (𝓞 K') (New.valRingCp p)).comp
+          ((algebraMap (𝓞 K) (𝓞 K')).comp (emb τ))) =
+      (fun τ : InfinitePlace E ↦
+        ((New.ιₚ.comp (New.Φ τ)).comp (algebraMap (𝓞 E) E)).codRestrict _
+          (fun a ↦ New.norm_ringOfIntegers_le (New.ιₚ.comp (New.Φ τ)) a)) := by
+    funext τ
+    ext a
+    change New.ιₚ (ιK' ⟨((emb τ a : 𝓞 K) : K).1, hK ((emb τ a : 𝓞 K) : K).2⟩) =
+      New.ιₚ (New.Φ τ (a : E))
+    rw [hι_ext, hcompat τ a]
+  refine ⟨(Q.baseChange (S := New.valRingCp p)).congrEmb h_emb_eq, fun τ s x ↦ ?_⟩
+  rw [QuotientDualMarkedTangents.congrEmb_markedTangent]
+  exact Q.baseChange_markedTangent_tmul (S := New.valRingCp p) τ s x
+
+end GlobalQuotientDualConstruction
+
+end QuotientDual
+
+/-! ## §2. Common native objects on one `ERH.ThetaModel P D.towerExp` -/
+
+section CommonObjects
+
+/-- Twelve-copy multi-indices `α : Φ × Fin 12 × Unit →₀ ℕ` of fixed marginal `l : Φ → ℕ`, i.e.
+`∀ τ, ∑ b : Fin 12, α (τ, b, ()) = l τ` (`h1-full-proof-audit.md` §1, `fj-independent-proof.md`
+§8, `geometric-suppliers-assembled.md` §2). -/
+abbrev MarginalIdx (Φ : Type*) (l : Φ → ℕ) : Type _ :=
+  {α : Φ × Fin 12 × Unit →₀ ℕ // ∀ τ : Φ, ∑ b : Fin 12, α (τ, b, ()) = l τ}
+
+lemma MarginalIdx.degree_eq_sum {Φ : Type*} [Fintype Φ] {l : Φ → ℕ} (α : MarginalIdx Φ l) :
+    α.1.degree = ∑ τ : Φ, l τ := by
+  have hsum : α.1.degree = ∑ x : Φ × Fin 12 × Unit, α.1 x := by
+    change ∑ x ∈ α.1.support, α.1 x = ∑ x : Φ × Fin 12 × Unit, α.1 x
+    exact Finset.sum_subset (Finset.subset_univ _) fun x _ hx ↦ Finsupp.notMem_support_iff.1 hx
+  rw [hsum]
+  calc ∑ x : Φ × Fin 12 × Unit, α.1 x
+    _ = ∑ τ : Φ, ∑ b : Fin 12, ∑ u : Unit, α.1 (τ, b, u) := by
+        rw [Fintype.sum_prod_type, Finset.sum_congr rfl fun τ _ ↦ Fintype.sum_prod_type _]
+    _ = ∑ τ : Φ, l τ := Finset.sum_congr rfl fun τ _ ↦ by simpa using α.2 τ
+
+lemma MarginalIdx.finset_prod_pow_eq {Φ R : Type*} [Fintype Φ] [CommMonoid R] {l : Φ → ℕ}
+    (c : Φ → R) (α : MarginalIdx Φ l) :
+    (∏ x : Φ × Fin 12 × Unit, c x.1 ^ α.1 x) = ∏ τ : Φ, c τ ^ l τ := by
+  rw [Fintype.prod_prod_type]
+  refine Finset.prod_congr rfl fun τ _ ↦ ?_
+  rw [Fintype.prod_prod_type]
+  calc ∏ b : Fin 12, ∏ u : Unit, c τ ^ α.1 (τ, b, u)
+      = ∏ b : Fin 12, c τ ^ α.1 (τ, b, ()) := by simp
+    _ = c τ ^ ∑ b : Fin 12, α.1 (τ, b, ()) := Finset.prod_pow_eq_pow_sum _ _ _
+    _ = c τ ^ l τ := by rw [α.2 τ]
+
+lemma MarginalIdx.prod_pow_eq {Φ R : Type*} [Fintype Φ] [CommMonoid R] {l : Φ → ℕ}
+    (c : Φ → R) (α : MarginalIdx Φ l) :
+    (α.1.prod fun x k ↦ c x.1 ^ k) = ∏ τ : Φ, c τ ^ l τ := by
+  have h_sup : (α.1.prod fun x k ↦ c x.1 ^ k) = ∏ x : Φ × Fin 12 × Unit, c x.1 ^ α.1 x :=
+    Finsupp.prod_of_support_subset α.1 (Finset.subset_univ _) (fun x k ↦ c x.1 ^ k)
+      (fun _ _ ↦ pow_zero _)
+  rw [h_sup, α.finset_prod_pow_eq c]
+
+variable {kBase : Type} [Field kBase] [NumberField kBase] [NumberField.IsTotallyReal kBase]
+variable {P : New.Parameters kBase}
+
+/-- The half-level Lie determinant `D_β = det(d[β] | Lie A) = ∏_{τ ∈ Φ} Φ τ (D.piM : D.E)`
+for `β = star D.piMBar` (`fj-independent-proof.md` eq. (28), `geometric-suppliers-assembled.md`
+§2, `lower-native-scalar-join.md` §1 eq. (1)). -/
+def levelDet (D : New.Data P) : ℂ :=
+  ∏ τ : D.Φ, New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F)))
+
+/-- For every `σ : ℂ ≃+* ℂ`, `‖σ (levelDet D)‖ ^ 2 = D.M ^ D.f` (`lower-native-scalar-join.md`
+§3 eq. (7), via `D.norm_map_phi_star_piMBar_sq`). -/
+lemma norm_map_levelDet_sq (D : New.Data P) (σ : ℂ ≃+* ℂ) :
+    ‖σ (levelDet D)‖ ^ 2 = (D.M : ℝ) ^ D.f := by
+  rw [levelDet, map_prod, norm_prod, ← Finset.prod_pow]
+  calc ∏ τ : D.Φ, ‖σ (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))))‖ ^ 2
+      = ∏ _τ : D.Φ, ((D.levelPrime 0 * D.levelPrime 1 : ℕ) : ℝ) :=
+        Finset.prod_congr rfl fun τ _ ↦ D.norm_map_phi_star_piMBar_sq σ τ
+    _ = (D.M : ℝ) ^ D.f := by
+        simp [New.Data.M, New.Data.f, Finset.prod_const]
+
+lemma levelDet_ne_zero (D : New.Data P) : levelDet D ≠ 0 := by
+  intro h0
+  have hsq := norm_map_levelDet_sq D (RingEquiv.refl ℂ)
+  simp only [RingEquiv.refl_apply, h0, norm_zero, zero_pow two_ne_zero] at hsq
+  have hM_pos : (0 : ℝ) < (D.M : ℝ) := Nat.cast_pos.2 (NeZero.pos D.M)
+  have hpos : (0 : ℝ) < (D.M : ℝ) ^ D.f := pow_pos hM_pos D.f
+  linarith
+
+/-- For every `σ : ℂ ≃+* ℂ`, `‖σ ((levelDet D) ^ 12)‖ = (D.M : ℝ) ^ (6 * D.f)` (so
+`log ‖σ (D_β ^ (-12))‖ = -6 * D.f * log D.M`, `lower-native-scalar-join.md` §3 eq. (7)). -/
+lemma norm_map_levelDet_pow_twelve (D : New.Data P) (σ : ℂ ≃+* ℂ) :
+    ‖σ ((levelDet D) ^ 12)‖ = (D.M : ℝ) ^ (6 * D.f) := by
+  rw [map_pow, norm_pow]
+  have h12 : (12 : ℕ) = 2 * 6 := by norm_num
+  rw [h12, pow_mul, norm_map_levelDet_sq D σ, ← pow_mul, mul_comm D.f 6]
+
+/-- At every prime `p ∤ D.M`, every factor `Φ τ (D.piM : D.E)` is a `p`-adic unit (`‖ιₚ ·‖ = 1`). -/
+lemma norm_iota_phi_star_piMBar_eq_one_of_not_dvd (D : New.Data P) {p : ℕ} [Fact p.Prime]
+    [New.PadicPlace p] (hpM : ¬p ∣ D.M) (τ : D.Φ) :
+    ‖(New.ιₚ (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F)))) : ℂ_[p])‖ = 1 := by
+  have hle1 : ‖(New.ιₚ (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F)))) : ℂ_[p])‖ ≤ 1 :=
+    D.norm_iota_phi_star_piMBar_le_one τ
+  have hle2 : ‖(New.ιₚ (New.Φ τ (algebraMap P.F D.E (D.piMBar : P.F))) : ℂ_[p])‖ ≤ 1 := by
+    have hint : IsIntegral ℤ (algebraMap P.F D.E (D.piMBar : P.F)) :=
+      D.piMBar.prop.map (algebraMap P.F D.E).toIntAlgHom
+    exact New.norm_le_one_of_isIntegral (New.ιₚ.comp (New.Φ τ)) hint
+  have hprod_eq :
+      New.Φ τ (algebraMap P.F D.E (D.piMBar : P.F)) *
+        New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) = (D.M : ℂ) := by
+    rw [← map_mul]
+    have hF : (D.piMBar : P.F) * star (D.piMBar : P.F) = (D.M : P.F) := by
+      simpa [New.Data.M, ← New.coe_star_ringOfIntegers] using
+        congrArg ((↑) : 𝓞 P.F → P.F) D.piMBar_mul_star
+    have hE := congrArg (algebraMap P.F D.E) hF
+    rw [map_mul, New.map_star_CM, map_natCast] at hE
+    rw [hE, map_natCast]
+  have hM_norm : ‖(New.ιₚ (D.M : ℂ) : ℂ_[p])‖ = 1 := by
+    rw [map_natCast]
+    have hcop : Nat.Coprime p D.M := (Nat.Prime.coprime_iff_not_dvd Fact.out).2 hpM
+    have h1 := PadicComplex.norm_extends' p (D.M : ℚ_[p])
+    simpa [Padic.norm_natCast_eq_one_iff.2 hcop] using h1
+  have hmul_one :
+      ‖(New.ιₚ (New.Φ τ (algebraMap P.F D.E (D.piMBar : P.F))) : ℂ_[p])‖ *
+        ‖(New.ιₚ (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F)))) : ℂ_[p])‖ = 1 := by
+    rw [← norm_mul, ← map_mul, hprod_eq, hM_norm]
+  nlinarith [norm_nonneg (New.ιₚ (New.Φ τ (algebraMap P.F D.E (D.piMBar : P.F))) : ℂ_[p]),
+    norm_nonneg (New.ιₚ (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F)))) : ℂ_[p])]
+
+/-- The twelve-copy **power-one** Hermitian frame `θ(z_1) ··· θ(z_12)` from `TM.U`
+(`h1-full-proof-audit.md` §1, `fj-independent-proof.md` §8 eq. (14),
+`geometric-suppliers-assembled.md` §2). -/
+def powerOneFrame {D : New.Data P} {p : ℕ} [Fact p.Prime] [New.PadicPlace p]
+    (TM : ERH.ThetaModel P D.towerExp) :
+    MvPowerSeries (D.Φ × Fin 12 × Unit) ℂ_[p] :=
+  ∏ b : Fin 12, MvPowerSeries.rename (fun τ ↦ (τ, b, ()))
+    (TM.U.map (New.ιₚ.comp TM.K.val.toRingHom))
+
+/-- The twelve-copy integral smooth formal coordinates `X(z_1), …, X(z_12)` from `TM.X`
+(`h1-full-proof-audit.md` §1, `fj-independent-proof.md` §8). -/
+def powerOneCoords {D : New.Data P} {p : ℕ} [Fact p.Prime] [New.PadicPlace p]
+    (TM : ERH.ThetaModel P D.towerExp) :
+    D.Φ × Fin 12 × Unit → MvPowerSeries (D.Φ × Fin 12 × Unit) ℂ_[p] :=
+  fun y ↦ MvPowerSeries.rename (fun τ' ↦ (τ', y.2.1, ()))
+    ((TM.X y.1).map (New.ιₚ.comp TM.K.val.toRingHom))
+
+lemma powerOneCoords_constantCoeff {D : New.Data P} {p : ℕ} [Fact p.Prime] [New.PadicPlace p]
+    (TM : ERH.ThetaModel P D.towerExp) (y : D.Φ × Fin 12 × Unit) :
+    MvPowerSeries.constantCoeff (powerOneCoords (D := D) TM y) = 0 := by
+  change MvPowerSeries.constantCoeff
+    (MvPowerSeries.rename (fun τ' ↦ (τ', y.2.1, ()))
+      ((TM.X y.1).map (New.ιₚ.comp TM.K.val.toRingHom))) = 0
+  rw [MvPowerSeries.constantCoeff_rename, MvPowerSeries.constantCoeff_map, TM.hX₀, map_zero]
+
+/-- The **power-one** twelve-copy formal module
+`M_d = θ(z_1) ··· θ(z_12) R[[x_1, …, x_12]] mod (z)^{d+1}` over `R = valRingCp p`
+(`h1-full-proof-audit.md` §1, `fj-independent-proof.md` §8 eq. (14),
+`geometric-suppliers-assembled.md` §2). -/
+def powerOneFormalModule {D : New.Data P} {p : ℕ} [Fact p.Prime] [New.PadicPlace p]
+    (TM : ERH.ThetaModel P D.towerExp) (d : ℕ) :
+    Submodule (New.valRingCp p) (JetSpace (D.Φ × Fin 12 × Unit) d ℂ_[p]) :=
+  jetFrameLattice (R := New.valRingCp p) d (powerOneFrame (D := D) TM)
+    (T := powerOneCoords (D := D) TM) (powerOneCoords_constantCoeff (D := D) TM)
+
+/-- The `ℂ_[p]`-linear map reading all marginal-`l` coefficient functionals
+`C_α = (∏ τ, l_τ!) [z^α]` on `JetSpace (D.Φ × Fin 12 × Unit) (∑ τ, l τ) ℂ_[p]`
+(`h1-full-proof-audit.md` §1, `fj-independent-proof.md` §§8–9,
+`geometric-suppliers-assembled.md` §2). -/
+def marginalCoeffMap {Φ : Type*} [Fintype Φ] {p : ℕ} [Fact p.Prime] (l : Φ → ℕ) :
+    JetSpace (Φ × Fin 12 × Unit) (∑ τ : Φ, l τ) ℂ_[p] →ₗ[ℂ_[p]]
+      (MarginalIdx Φ l → ℂ_[p]) :=
+  LinearMap.pi fun α ↦
+    ((∏ τ : Φ, ((l τ).factorial : ℂ_[p])) •
+      LinearMap.proj ⟨α.1, α.degree_eq_sum.le⟩)
+
+@[simp]
+lemma marginalCoeffMap_apply {Φ : Type*} [Fintype Φ] {p : ℕ} [Fact p.Prime] (l : Φ → ℕ)
+    (v : JetSpace (Φ × Fin 12 × Unit) (∑ τ : Φ, l τ) ℂ_[p]) (α : MarginalIdx Φ l) :
+    marginalCoeffMap l v α =
+      (∏ τ : Φ, ((l τ).factorial : ℂ_[p])) * v ⟨α.1, α.degree_eq_sum.le⟩ := rfl
+
+/-- **`P_l` (`geometric-suppliers-assembled.md` §2, `fj-independent-proof.md` eq. (16)):**
+the joint image of the marginal-`l` coefficient functionals `(∏ τ, l_τ!) [z^α]` on the power-one
+twelve-copy formal module `M_{|l|} = powerOneFormalModule TM (∑ τ, l τ)`. -/
+def powerOneMarginalImage {D : New.Data P} {p : ℕ} [Fact p.Prime] [New.PadicPlace p]
+    (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ) :
+    Submodule (New.valRingCp p) (MarginalIdx D.Φ l → ℂ_[p]) :=
+  Submodule.map ((marginalCoeffMap l).restrictScalars (New.valRingCp p))
+    (powerOneFormalModule (D := D) TM (∑ τ : D.Φ, l τ))
+
+/-- **`J_{y₀, α}` (`geometric-suppliers-assembled.md` §2, `lower-native-scalar-join.md` §4):**
+the exact native twelve-copy original-indicator coefficient at modulus `𝔪`, marginal `l`,
+multi-index `α`, and residue class `y₀`, using `TM.a ^ 12` and the single upper-profile period
+multiplier `Φ τ (D.piM : D.E) * TM.s_upper τ` (zero `s_lower`, zero constant `P.jetScale`). -/
+def nativeIndicatorCoeff {D : New.Data P} (TM : ERH.ThetaModel P D.towerExp)
+    (𝔪 : New.Modulus D.E) (l : D.Φ → ℕ)
+    (α : D.Φ × Fin 12 × Unit →₀ ℕ) (y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing) : ℂ :=
+  TM.a ^ 12 *
+    ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) / α.prod fun _ m ↦ (m.factorial : ℂ)) *
+    (∏ τ : D.Φ, (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ) ^ l τ) *
+    New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+      (Pi.single y₀ 1) (.monomial α 1) (1, 1) 1
+
+private lemma mul_div_assoc_five {a pf pd ps k : ℂ} :
+    a * (pf / pd) * ps * k = pf * (a * (ps / pd) * k) := by ring
+
+private lemma mul_div_mul_four {a t q p k : ℂ} :
+    a / t * q * p * k = (a * q * p * k) / t := by ring
+
+/-- Exact identification of `nativeIndicatorCoeff` with the marginal-`l` coefficient functional
+`(∏ τ, l_τ!) [z^α]` applied to the actual `Space.jetSeriesPi` of the original indicator
+`modDatum (stdSpace Unit) (stdSpace (Fin 12)) 𝔪 (Pi.single y₀ 1) vacVector` scaled by `TM.a ^ 12`
+and `Φ(D.piM) * TM.s_upper`. -/
+lemma nativeIndicatorCoeff_eq_marginalCoeff_jetSeriesPi {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) (𝔪 : New.Modulus D.E) (l : D.Φ → ℕ)
+    (α : MarginalIdx D.Φ l) (y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing) :
+    nativeIndicatorCoeff (D := D) TM 𝔪 l α.1 y₀ =
+      (∏ τ : D.Φ, ((l τ).factorial : ℂ)) *
+        MvPowerSeries.coeff α.1
+          (TM.a ^ 12 • ((New.stdSpace D.E Unit).hom (New.stdSpace D.E (Fin 12))).jetSeriesPi
+            (fun τ ↦ New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ)
+            (New.modDatum (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 𝔪
+              (Pi.single y₀ 1) Fock.vacVector)) := by
+  have hprod := α.finset_prod_pow_eq
+    (fun τ ↦ New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ)
+  have h_coeff :
+      MvPowerSeries.coeff α.1
+        (TM.a ^ 12 • ((New.stdSpace D.E Unit).hom (New.stdSpace D.E (Fin 12))).jetSeriesPi
+          (fun τ ↦ New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ)
+          (New.modDatum (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 𝔪
+            (Pi.single y₀ 1) Fock.vacVector)) =
+      TM.a ^ 12 *
+        ((∏ τ : D.Φ, (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ) ^ l τ) /
+          α.1.prod fun _ m ↦ (m.factorial : ℂ)) *
+        New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+          (Pi.single y₀ 1) (.monomial α.1 1) (1, 1) 1 := by
+    rw [map_smul, smul_eq_mul, MvPowerSeries.coeff_apply, New.Space.jetSeriesPi_apply, hprod,
+      ← mul_assoc]
+    simp [New.modKernel, New.pairTheta, New.pairWeil, New.modDatum, Prod.mk_one_one]
+  rw [h_coeff]
+  exact mul_div_assoc_five
+
+/-- **`J_l` (`geometric-suppliers-assembled.md` §2, `fj-independent-proof.md` eq. (16)):**
+the `valRingCp p`-submodule of `MarginalIdx D.Φ l → ℂ_[p]` spanned by the marginal-`l`
+coefficient vectors of all original twelve-copy indicators `y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing`. -/
+def nativeIndicatorSpan {D : New.Data P} {p : ℕ} [Fact p.Prime] [New.PadicPlace p]
+    (TM : ERH.ThetaModel P D.towerExp) (𝔪 : New.Modulus D.E) (l : D.Φ → ℕ) :
+    Submodule (New.valRingCp p) (MarginalIdx D.Φ l → ℂ_[p]) :=
+  Submodule.span (New.valRingCp p)
+    (Set.range fun y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing ↦
+      fun α : MarginalIdx D.Φ l ↦
+        (New.ιₚ (nativeIndicatorCoeff (D := D) TM 𝔪 l α.1 y₀) : ℂ_[p]))
+
+/-- A `ThetaModel` carries a **primitive global section** (`TM.v = (1)` locally at every prime `p`,
+matching `geometric-suppliers-assembled.md` §1 and `lower-native-scalar-join.md` eq. (4)). -/
+def IsPrimitiveSection {s : ℕ} (TM : ERH.ThetaModel P s) : Prop :=
+  ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p],
+    (∀ x : TM.K, x ∈ TM.v → ‖(New.ιₚ (TM.K.val x) : ℂ_[p])‖ ≤ 1) ∧
+    (∃ x : TM.K, x ∈ TM.v ∧ ‖(New.ιₚ (TM.K.val x) : ℂ_[p])‖ = 1)
+
+lemma isPrimitiveSection_of_v_eq_one {s : ℕ} {TM : ERH.ThetaModel P s} (hTM_v : TM.v = 1) :
+    IsPrimitiveSection TM := by
+  intro p _ _
+  refine ⟨fun x hx ↦ ?_, ⟨1, by rw [hTM_v]; exact FractionalIdeal.one_mem_one _, by simp⟩⟩
+  rw [hTM_v] at hx
+  obtain ⟨y, rfl⟩ := (FractionalIdeal.mem_one_iff _).1 hx
+  have hint : IsIntegral ℤ (TM.K.val (algebraMap (NumberField.RingOfIntegers TM.K) TM.K y)) :=
+    y.2.map TM.K.val.toIntAlgHom
+  exact New.norm_le_one_of_isIntegral New.ιₚ hint
+
+/-- `levelDet D` coincides with `∏ τ, Φ τ (algebraMap P.F D.E (star D.piMBar))`
+(matching `BoundAttained.New.Data.levelDet`). -/
+lemma levelDet_eq_algebraMap_star_piMBar (D : New.Data P) :
+    levelDet D =
+      ∏ τ : D.Φ, New.Φ τ (algebraMap P.F D.E
+        ((star D.piMBar : NumberField.RingOfIntegers P.F) : P.F)) := by
+  refine Finset.prod_congr rfl fun τ _ ↦ congrArg (New.Φ τ) ?_
+  rw [New.coe_star_ringOfIntegers, New.map_star_CM]
+
+end CommonObjects
+
+/-! ## §3. Supplier 1 — Fixed-marginal finite-jet image (`fj-independent-proof.md`) -/
+
+section FixedMarginalFJ
+
+variable {kBase : Type} [Field kBase] [NumberField kBase] [NumberField.IsTotallyReal kBase]
+variable {P : New.Parameters kBase}
+
+/-- **Local fixed-marginal finite-jet image at `(D, l, 𝔪, p, c_v)`**
+(`fj-independent-proof.md` eq. (16), `geometric-suppliers-assembled.md` eq. (1)):
+`J_l = (c_v / ιₚ D_β) ^ 12 • P_l` as `valRingCp p`-submodules of `MarginalIdx D.Φ l → ℂ_[p]`.
+For a primitive section (`IsPrimitiveSection TM`), `c_v = 1` and this is literally
+`J_l = D_β^(-12) • P_l`. -/
+def FixedMarginalFiniteJetImageAt {D : New.Data P} (TM : ERH.ThetaModel P D.towerExp)
+    (l : D.Φ → ℕ) (𝔪 : New.Modulus D.E) (p : ℕ) [Fact p.Prime] [New.PadicPlace p]
+    (c_v : ℂ_[p]) : Prop :=
+  nativeIndicatorSpan (D := D) TM 𝔪 l =
+    Submodule.map
+      ((LinearMap.lsmul ℂ_[p] (MarginalIdx D.Φ l → ℂ_[p])
+        ((c_v / New.ιₚ (levelDet D)) ^ 12)).restrictScalars (New.valRingCp p))
+      (powerOneMarginalImage (D := D) TM l)
+
+/-- **Global fixed-marginal finite-jet image supplier on a `ThetaModel` family**
+(`fj-independent-proof.md` §§1–8, `geometric-suppliers-assembled.md` §2):
+holds at EVERY admissible datum `D : New.Data P`, EVERY near-weight profile `l`, EVERY modulus
+`𝔪` with `𝔪.ideal = .span {D.piM}`, and EVERY finite reading `(p, ιₚ)` and content generator `c_v`
+of `(TM D.towerExp).v`. (Team E's `erh-5` proves this in `GeometricSuppliers.lean`.) -/
+def FixedMarginalFiniteJetImage (TM : ∀ s : ℕ, ERH.ThetaModel P s) : Prop :=
+  ∀ (D : New.Data P) (l : D.Φ → ℕ),
+    (∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42) →
+    ∀ (𝔪 : New.Modulus D.E), 𝔪.ideal = .span {D.piM} →
+    ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p] (c_v : ℂ_[p]),
+      (∀ x : (TM D.towerExp).K, x ∈ (TM D.towerExp).v →
+        ‖(New.ιₚ ((TM D.towerExp).K.val x) : ℂ_[p])‖ ≤ ‖c_v‖) →
+      (∃ x : (TM D.towerExp).K, x ∈ (TM D.towerExp).v ∧
+        ‖(New.ιₚ ((TM D.towerExp).K.val x) : ℂ_[p])‖ = ‖c_v‖) →
+      FixedMarginalFiniteJetImageAt (D := D) (TM D.towerExp) l 𝔪 p c_v
+
+/-- **Team E helper (`fj-independent-proof.md` §§6–7, level primes `p ∣ M`):**
+if the full degree-`|l|` indicator jet span equals `(c_v / ιₚ D_β) ^ 12 • M_M` and the level
+formal module `M_M` equals the power-one module `M_1` (e.g. by the ordinary Hermitian-frame lemma
+§7 at `p ∣ M`), then `FixedMarginalFiniteJetImageAt` follows immediately by applying
+`marginalCoeffMap l`. -/
+theorem fixedMarginalFiniteJetImageAt_of_powerM_eq_powerOne {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ) (𝔪 : New.Modulus D.E)
+    (p : ℕ) [Fact p.Prime] [New.PadicPlace p] (c_v : ℂ_[p])
+    (M_M : Submodule (New.valRingCp p) (JetSpace (D.Φ × Fin 12 × Unit) (∑ τ : D.Φ, l τ) ℂ_[p]))
+    (h_jet_span :
+      Submodule.span (New.valRingCp p)
+        (Set.range fun y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing ↦
+          jetTrunc (∑ τ : D.Φ, l τ)
+            ((TM.a ^ 12 • ((New.stdSpace D.E Unit).hom (New.stdSpace D.E (Fin 12))).jetSeriesPi
+              (fun τ ↦ New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ)
+              (New.modDatum (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 𝔪
+                (Pi.single y₀ 1) Fock.vacVector)).map New.ιₚ)) =
+      Submodule.map
+        ((LinearMap.lsmul ℂ_[p] _ ((c_v / New.ιₚ (levelDet D)) ^ 12)).restrictScalars
+          (New.valRingCp p)) M_M)
+    (hM_eq : M_M = powerOneFormalModule (D := D) TM (∑ τ : D.Φ, l τ)) :
+    FixedMarginalFiniteJetImageAt (D := D) TM l 𝔪 p c_v := by
+  let L := (marginalCoeffMap (p := p) l).restrictScalars (New.valRingCp p)
+  have h_map_span := congrArg (Submodule.map L) h_jet_span
+  rw [Submodule.map_span, ← Set.range_comp] at h_map_span
+  have h_range_eq :
+      (L ∘ fun y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing ↦
+        jetTrunc (∑ τ : D.Φ, l τ)
+          ((TM.a ^ 12 • ((New.stdSpace D.E Unit).hom (New.stdSpace D.E (Fin 12))).jetSeriesPi
+            (fun τ ↦ New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ)
+            (New.modDatum (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 𝔪
+              (Pi.single y₀ 1) Fock.vacVector)).map New.ιₚ)) =
+      fun y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing ↦
+        fun α : MarginalIdx D.Φ l ↦
+          (New.ιₚ (nativeIndicatorCoeff (D := D) TM 𝔪 l α.1 y₀) : ℂ_[p]) := by
+    ext y₀ α
+    change (∏ τ : D.Φ, ((l τ).factorial : ℂ_[p])) *
+        MvPowerSeries.coeff α.1
+          ((TM.a ^ 12 • ((New.stdSpace D.E Unit).hom (New.stdSpace D.E (Fin 12))).jetSeriesPi
+            (fun τ ↦ New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ)
+            (New.modDatum (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 𝔪
+              (Pi.single y₀ 1) Fock.vacVector)).map New.ιₚ) = _
+    rw [nativeIndicatorCoeff_eq_marginalCoeff_jetSeriesPi, map_mul, map_prod,
+      MvPowerSeries.coeff_map]
+    simp [map_natCast]
+  rw [h_range_eq, hM_eq, ← Submodule.map_comp] at h_map_span
+  have h_comm :
+      L.comp ((LinearMap.lsmul ℂ_[p] _ ((c_v / New.ιₚ (levelDet D)) ^ 12)).restrictScalars
+          (New.valRingCp p)) =
+      ((LinearMap.lsmul ℂ_[p] _ ((c_v / New.ιₚ (levelDet D)) ^ 12)).restrictScalars
+          (New.valRingCp p)).comp L := by
+    ext v α
+    simp [L, mul_left_comm]
+  rw [h_comm, Submodule.map_comp] at h_map_span
+  exact h_map_span
+
+/-- At a split reading, the integral section matrix gives the full fixed-marginal image
+on the actual one-power frame. Its finite Taylor degree can be any degree below the prime
+(`erh-20` + `erh-5`, `c9-erh20-to-c10-gs.patch`). -/
+theorem fixedMarginalFiniteJetImageAt_of_levelSections {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ) (𝔪 : New.Modulus D.E)
+    (p : ℕ) [Fact p.Prime] [New.PadicPlace p] (hspl : New.SplitsCompletely D.E p)
+    (hd : (∑ τ, l τ) < p) (c : ℂ_[p])
+    (G : New.LevelPrimeJetImage.MarkedLevelSections 𝔪 p (∑ τ, l τ) TM.a (levelDet D)
+      (fun τ ↦ New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ))
+    (hc : ‖c‖ = ‖New.ιₚ G.c‖) :
+    FixedMarginalFiniteJetImageAt (D := D) TM l 𝔪 p c := by
+  apply fixedMarginalFiniteJetImageAt_of_powerM_eq_powerOne TM l 𝔪 p c _ _ rfl
+  have eqn := G.fullImage_mapped 12 1 hd c hc (New.ιₚ.comp TM.K.val.toRingHom) TM.U TM.X TM.hX₀
+      (TM.split_unit hspl)
+  simp only [pow_one] at eqn
+  convert eqn using 1
+  apply congrArg (Submodule.map _)
+  unfold powerOneFormalModule powerOneCoords powerOneFrame
+  congr 1
+
+/-- **Team E helper (`fj-independent-proof.md` §8 eqs. (15)–(16), off level `p ∤ D.M`):**
+if the full degree-`|l|` indicator jet span equals `(c_v / ιₚ D_β) ^ 12 • M_M` where `M_M` is the
+`β`-pullback of `M_1 = powerOneFormalModule TM |l|` (multiplying each `z^α` coordinate by
+`∏ x, Φ x.1 (D.piM) ^ α x`), then because `u_l = ∏ τ, Φ τ (D.piM) ^ l τ` is a `valRingCp p`-unit
+at every `p ∤ D.M`, the marginal-`l` image is preserved identically and
+`FixedMarginalFiniteJetImageAt` holds! -/
+theorem fixedMarginalFiniteJetImageAt_of_pullback_unit {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ) (𝔪 : New.Modulus D.E)
+    (p : ℕ) [Fact p.Prime] [New.PadicPlace p] (hpM : ¬p ∣ D.M) (c_v : ℂ_[p])
+    (M_M : Submodule (New.valRingCp p) (JetSpace (D.Φ × Fin 12 × Unit) (∑ τ : D.Φ, l τ) ℂ_[p]))
+    (h_jet_span :
+      Submodule.span (New.valRingCp p)
+        (Set.range fun y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing ↦
+          jetTrunc (∑ τ : D.Φ, l τ)
+            ((TM.a ^ 12 • ((New.stdSpace D.E Unit).hom (New.stdSpace D.E (Fin 12))).jetSeriesPi
+              (fun τ ↦ New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ)
+              (New.modDatum (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 𝔪
+                (Pi.single y₀ 1) Fock.vacVector)).map New.ιₚ)) =
+      Submodule.map
+        ((LinearMap.lsmul ℂ_[p] _ ((c_v / New.ιₚ (levelDet D)) ^ 12)).restrictScalars
+          (New.valRingCp p)) M_M)
+    (h_pullback :
+      let scaleβ : JetSpace (D.Φ × Fin 12 × Unit) (∑ τ : D.Φ, l τ) ℂ_[p] →ₗ[ℂ_[p]]
+          JetSpace (D.Φ × Fin 12 × Unit) (∑ τ : D.Φ, l τ) ℂ_[p] :=
+        LinearMap.pi fun α ↦
+          ((α.1.prod fun x k ↦
+              (New.ιₚ (New.Φ x.1 (star (algebraMap P.F D.E (D.piMBar : P.F)))) : ℂ_[p]) ^ k) •
+            LinearMap.proj α)
+      M_M = Submodule.map (scaleβ.restrictScalars (New.valRingCp p))
+        (powerOneFormalModule (D := D) TM (∑ τ : D.Φ, l τ))) :
+    FixedMarginalFiniteJetImageAt (D := D) TM l 𝔪 p c_v := by
+  let u_l : ℂ_[p] :=
+    ∏ τ : D.Φ, (New.ιₚ (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F)))) : ℂ_[p]) ^ l τ
+  have hu_norm : ‖u_l‖ = 1 := by
+    simp only [u_l, norm_prod, norm_pow, norm_iota_phi_star_piMBar_eq_one_of_not_dvd D hpM,
+      one_pow, Finset.prod_const_one]
+  let u_unit : (New.valRingCp p)ˣ :=
+    (New.isUnit_integer_iff_norm_eq_one (c := (⟨u_l, hu_norm.le⟩ : New.valRingCp p))).2 hu_norm
+      |>.unit
+  let L := (marginalCoeffMap (p := p) l).restrictScalars (New.valRingCp p)
+  have h_marg_eq : Submodule.map L M_M = powerOneMarginalImage (D := D) TM l := by
+    rw [h_pullback, ← Submodule.map_comp]
+    have h_comp_eq :
+        L.comp ((LinearMap.pi fun α : JetIdx (D.Φ × Fin 12 × Unit) (∑ τ : D.Φ, l τ) ↦
+          ((α.1.prod fun x k ↦
+            (New.ιₚ (New.Φ x.1 (star (algebraMap P.F D.E (D.piMBar : P.F)))) : ℂ_[p]) ^ k) •
+            LinearMap.proj (R := ℂ_[p]) (φ := fun _ ↦ ℂ_[p]) α)).restrictScalars
+              (New.valRingCp p)) =
+        (u_unit : New.valRingCp p) • L := by
+      apply LinearMap.ext
+      intro v
+      funext α
+      have hprod := α.prod_pow_eq
+        (fun τ ↦ (New.ιₚ (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F)))) : ℂ_[p]))
+      change (∏ τ : D.Φ, ((l τ).factorial : ℂ_[p])) *
+          ((α.1.prod fun x k ↦
+            (New.ιₚ (New.Φ x.1 (star (algebraMap P.F D.E (D.piMBar : P.F)))) : ℂ_[p]) ^ k) *
+            v ⟨α.1, α.degree_eq_sum.le⟩) =
+        u_l * ((∏ τ : D.Φ, ((l τ).factorial : ℂ_[p])) * v ⟨α.1, α.degree_eq_sum.le⟩)
+      rw [hprod]; dsimp only [u_l]; ring
+    rw [h_comp_eq]
+    ext y
+    constructor
+    · rintro ⟨w, hw, rfl⟩
+      exact Submodule.smul_mem _ (u_unit : New.valRingCp p) ⟨w, hw, rfl⟩
+    · rintro ⟨w, hw, rfl⟩
+      refine ⟨u_unit.inv • w, Submodule.smul_mem _ _ hw, ?_⟩
+      rw [LinearMap.smul_apply, map_smul, smul_smul, u_unit.val_inv, one_smul]
+  have h_map_span := congrArg (Submodule.map L) h_jet_span
+  rw [Submodule.map_span, ← Set.range_comp] at h_map_span
+  have h_range_eq :
+      (L ∘ fun y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing ↦
+        jetTrunc (∑ τ : D.Φ, l τ)
+          ((TM.a ^ 12 • ((New.stdSpace D.E Unit).hom (New.stdSpace D.E (Fin 12))).jetSeriesPi
+            (fun τ ↦ New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ)
+            (New.modDatum (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 𝔪
+              (Pi.single y₀ 1) Fock.vacVector)).map New.ιₚ)) =
+      fun y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing ↦
+        fun α : MarginalIdx D.Φ l ↦
+          (New.ιₚ (nativeIndicatorCoeff (D := D) TM 𝔪 l α.1 y₀) : ℂ_[p]) := by
+    ext y₀ α
+    change (∏ τ : D.Φ, ((l τ).factorial : ℂ_[p])) *
+        MvPowerSeries.coeff α.1
+          ((TM.a ^ 12 • ((New.stdSpace D.E Unit).hom (New.stdSpace D.E (Fin 12))).jetSeriesPi
+            (fun τ ↦ New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ)
+            (New.modDatum (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 𝔪
+              (Pi.single y₀ 1) Fock.vacVector)).map New.ιₚ) = _
+    rw [nativeIndicatorCoeff_eq_marginalCoeff_jetSeriesPi, map_mul, map_prod,
+      MvPowerSeries.coeff_map]
+    simp [map_natCast]
+  rw [h_range_eq, ← Submodule.map_comp] at h_map_span
+  have h_comm :
+      L.comp ((LinearMap.lsmul ℂ_[p] _ ((c_v / New.ιₚ (levelDet D)) ^ 12)).restrictScalars
+          (New.valRingCp p)) =
+      ((LinearMap.lsmul ℂ_[p] _ ((c_v / New.ιₚ (levelDet D)) ^ 12)).restrictScalars
+          (New.valRingCp p)).comp L := by
+    ext v α
+    simp [L, mul_left_comm]
+  rw [h_comm, Submodule.map_comp, h_marg_eq] at h_map_span
+  exact h_map_span
+
+/-- **Ultrametric extraction from `FixedMarginalFiniteJetImageAt`:**
+for any `v ∈ powerOneMarginalImage TM l` and `α : MarginalIdx D.Φ l`, there exists an original
+indicator `y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing` attaining
+`‖(c_v / ιₚ D_β) ^ 12‖ * ‖v α‖ ≤ ‖ιₚ (nativeIndicatorCoeff TM 𝔪 l α.1 y₀)‖`. -/
+theorem exists_norm_nativeIndicatorCoeff_ge_of_fixedMarginal {D : New.Data P}
+    {TM : ERH.ThetaModel P D.towerExp} {l : D.Φ → ℕ} {𝔪 : New.Modulus D.E}
+    {p : ℕ} [Fact p.Prime] [New.PadicPlace p] {c_v : ℂ_[p]}
+    (hFJ : FixedMarginalFiniteJetImageAt (D := D) TM l 𝔪 p c_v)
+    {v : MarginalIdx D.Φ l → ℂ_[p]} (hv : v ∈ powerOneMarginalImage (D := D) TM l)
+    (α : MarginalIdx D.Φ l) :
+    ∃ y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing,
+      ‖(c_v / New.ιₚ (levelDet D)) ^ 12‖ * ‖v α‖ ≤
+        ‖(New.ιₚ (nativeIndicatorCoeff (D := D) TM 𝔪 l α.1 y₀) : ℂ_[p])‖ := by
+  have hmem :
+      (1 : New.valRingCp p) • (((c_v / New.ιₚ (levelDet D)) ^ 12) • v) ∈
+        nativeIndicatorSpan (D := D) TM 𝔪 l := by
+    rw [one_smul, hFJ]
+    exact ⟨v, hv, rfl⟩
+  have h_ext := (exists_norm_le_of_smul_mem_span (V := MarginalIdx D.Φ l → ℂ_[p])
+    hmem (LinearMap.proj α)).2 ⟨0⟩
+  obtain ⟨y₀, hy₀⟩ := h_ext
+  refine ⟨y₀, ?_⟩
+  simpa [norm_mul, one_mul] using hy₀
+
+end FixedMarginalFJ
+
+/-! ## §4. Supplier 2 — H.1 local formal-module lower bound (`h1-full-proof-audit.md`) -/
+
+section H1Supplier
+
+variable {kBase : Type} [Field kBase] [NumberField kBase] [NumberField.IsTotallyReal kBase]
+variable {P : New.Parameters kBase}
+
+/-- **H.1 Local Formal-Module Lower Bound (`h1-full-proof-audit.md` eqs. (1), (12)–(16),
+`geometric-suppliers-assembled.md` eqs. (2), (4)–(9), `lower-native-scalar-join.md` eqs. (8)–(14)):**
+stated on the EXACT SAME `TM : ERH.ThetaModel P D.towerExp` and power-one formal module
+`P_l = powerOneMarginalImage TM l` as `FixedMarginalFiniteJetImageAt`.
+Team E (`erh-25`) instantiates this structure on the native CM model. -/
+structure H1LocalFormalModuleBound {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ) where
+  /-- Finite number field `F ⊆ ℂ` carrying the reading-dependent exit sum `h` (e.g. normal closure
+  of `P.F`). -/
+  F : IntermediateField ℚ ℂ
+  [numberField_F : NumberField F]
+  /-- Local geometric exit sum `h(v) = S_j(κ)` at each finite place `v` of `F`
+  (`lower-native-scalar-join.md` §6 eq. (15)). -/
+  h : New.FinPlace F → ℝ
+  /-- Finite set of rational primes where the reading-independent error envelope `E_p` is
+  positive (e.g. `{p ≤ 2 b} ∪ S ∪ {P_aux}`). -/
+  errSupp : Finset ℕ
+  errSupp_prime : ∀ p ∈ errSupp, p.Prime
+  /-- Reading-independent error envelope `E_p ≥ 0` (`h1-full-proof-audit.md` eqs. (12)–(14)),
+  vanishing at every prime outside `errSupp`. -/
+  E_p : ℕ → ℝ
+  E_p_nonneg : ∀ p : ℕ, 0 ≤ E_p p
+  E_p_eq_zero_of_notMem : ∀ p : ℕ, p.Prime → p ∉ errSupp → E_p p = 0
+  /-- **(H1.a) Local attainment on `P_l` (`h1-full-proof-audit.md` eq. (1)):**
+  at every `ι : New.PrimePadicIso`, some formal element `v ∈ powerOneMarginalImage TM l` and
+  marginal multi-index `α : MarginalIdx D.Φ l` satisfy `p ^ (-(h(ι.placeBelow F) + E_p p)) ≤ ‖v α‖`. -/
+  attained : ∀ ι : New.PrimePadicIso,
+    letI : New.PadicPlace ι.prime := ⟨New.complexToCp ι.iso⟩
+    ∃ (v : MarginalIdx D.Φ l → ℂ_[ι.prime]) (α : MarginalIdx D.Φ l),
+      v ∈ powerOneMarginalImage (D := D) TM l ∧
+      ((ι.prime : ℕ) : ℝ) ^ (-(h (ι.placeBelow F) + E_p ι.prime)) ≤ ‖v α‖
+  /-- **(H1.b) Frobenius-coset average equals `D.primeSum` (`lower-native-scalar-join.md` §6
+  eq. (13)):** for every finite set `T` of primes,
+  `2 ∑_{p ∈ T} avgOverPrimesAbove F p h * log p ≤ ∑ τ, D.primeSum (D.weight τ) τ`. -/
+  primeSum_le : ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) →
+    2 * ∑ p ∈ T, New.avgOverPrimesAbove F p h * Real.log (p : ℝ) ≤
+      ∑ τ : D.Φ, D.primeSum (D.weight τ) τ
+  /-- **(H1.c) Common-integer rounding & error budget (`geometric-suppliers-assembled.md` eq. (9),
+  `lower-native-scalar-join.md` eq. (14)):**
+  with `T_l = ∏_{p ∈ errSupp} p ^ ⌈E_p p⌉₊`,
+  `log T_l - 6 f log M ≤ D.errorUnit / (D.m * D.k) / D.logB`. -/
+  errorBudget_le :
+    Real.log ((∏ p ∈ errSupp, p ^ ⌈E_p p⌉₊ : ℕ) : ℝ) -
+      6 * (D.f : ℝ) * Real.log (D.M : ℝ) ≤
+        D.errorUnit / (D.m * D.k) / D.logB
+
+attribute [instance] H1LocalFormalModuleBound.numberField_F
+
+/-- **Global H.1 local formal-module supplier on a `ThetaModel` family:**
+supplies `H1LocalFormalModuleBound (TM D.towerExp) l` for every `D : New.Data P` and near-weight
+profile `l`. -/
+def AllDataH1LocalFormalModuleBound (TM : ∀ s : ℕ, ERH.ThetaModel P s) : Prop :=
+  ∀ (D : New.Data P) (l : D.Φ → ℕ),
+    (∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42) →
+    Nonempty (H1LocalFormalModuleBound (D := D) (TM D.towerExp) l)
+
+/-- The common rational integer `T_l = ∏_{p ∈ errSupp} p ^ ⌈E_p p⌉₊` clearing all local error
+envelopes simultaneously (`geometric-suppliers-assembled.md` eq. (6),
+`lower-native-scalar-join.md` eq. (9)). -/
+def H1LocalFormalModuleBound.commonInt {D : New.Data P} {TM : ERH.ThetaModel P D.towerExp}
+    {l : D.Φ → ℕ} (B : H1LocalFormalModuleBound (D := D) TM l) : ℕ :=
+  ∏ p ∈ B.errSupp, p ^ ⌈B.E_p p⌉₊
+
+lemma H1LocalFormalModuleBound.commonInt_pos {D : New.Data P} {TM : ERH.ThetaModel P D.towerExp}
+    {l : D.Φ → ℕ} (B : H1LocalFormalModuleBound (D := D) TM l) :
+    0 < B.commonInt :=
+  Finset.prod_pos fun p hp ↦ pow_pos (B.errSupp_prime p hp).pos _
+
+lemma H1LocalFormalModuleBound.log_commonInt_eq {D : New.Data P}
+    {TM : ERH.ThetaModel P D.towerExp} {l : D.Φ → ℕ}
+    (B : H1LocalFormalModuleBound (D := D) TM l) :
+    Real.log (B.commonInt : ℝ) = ∑ p ∈ B.errSupp, (⌈B.E_p p⌉₊ : ℝ) * Real.log (p : ℝ) := by
+  rw [commonInt, Nat.cast_prod, Real.log_prod (fun p hp ↦ by
+    exact_mod_cast (pow_pos (B.errSupp_prime p hp).pos _).ne')]
+  refine Finset.sum_congr rfl fun p _ ↦ ?_
+  rw [Nat.cast_pow, Real.log_pow]
+
+/-- **Team E rounding helper (`geometric-suppliers-assembled.md` eq. (6),
+`lower-native-scalar-join.md` eq. (12)):**
+`log T_l ≤ ∑_{p ∈ errSupp} E_p p * log p + ∑_{p ∈ errSupp} log p`. -/
+lemma H1LocalFormalModuleBound.log_commonInt_le_sum_add_theta {D : New.Data P}
+    {TM : ERH.ThetaModel P D.towerExp} {l : D.Φ → ℕ}
+    (B : H1LocalFormalModuleBound (D := D) TM l) :
+    Real.log (B.commonInt : ℝ) ≤
+      (∑ p ∈ B.errSupp, B.E_p p * Real.log (p : ℝ)) + ∑ p ∈ B.errSupp, Real.log (p : ℝ) := by
+  rw [B.log_commonInt_eq, ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum fun p hp ↦ ?_
+  have hlog : 0 ≤ Real.log (p : ℝ) := Real.log_nonneg (mod_cast (B.errSupp_prime p hp).one_le)
+  have hceil : (⌈B.E_p p⌉₊ : ℝ) ≤ B.E_p p + 1 := (Nat.ceil_lt_add_one (B.E_p_nonneg p)).le
+  calc (⌈B.E_p p⌉₊ : ℝ) * Real.log (p : ℝ)
+      ≤ (B.E_p p + 1) * Real.log (p : ℝ) := mul_le_mul_of_nonneg_right hceil hlog
+    _ = B.E_p p * Real.log (p : ℝ) + Real.log (p : ℝ) := by ring
+
+/-- At EVERY prime `p` (whether `p ∈ B.errSupp` or not), `‖ιₚ (T_l : ℂ)‖ ≤ p ^ (-E_p p)`. -/
+lemma H1LocalFormalModuleBound.norm_iota_commonInt_le {D : New.Data P}
+    {TM : ERH.ThetaModel P D.towerExp} {l : D.Φ → ℕ}
+    (B : H1LocalFormalModuleBound (D := D) TM l) (p : ℕ) [hp : Fact p.Prime] [New.PadicPlace p] :
+    ‖(New.ιₚ (B.commonInt : ℂ) : ℂ_[p])‖ ≤ (p : ℝ) ^ (-B.E_p p) := by
+  by_cases hmem : p ∈ B.errSupp
+  · have hdvd : p ^ ⌈B.E_p p⌉₊ ∣ B.commonInt :=
+      Finset.dvd_prod_of_mem (fun q ↦ q ^ ⌈B.E_p q⌉₊) hmem
+    obtain ⟨m, hm⟩ := hdvd
+    have h_m_le : ‖(New.ιₚ (m : ℂ) : ℂ_[p])‖ ≤ 1 := by
+      rw [map_natCast]; exact IsUltrametricDist.norm_natCast_le_one ℂ_[p] m
+    have hp_norm : ‖(p : ℂ_[p])‖ = (p : ℝ)⁻¹ := by
+      have h1 := PadicComplex.norm_extends' p (p : ℚ_[p])
+      simpa [Padic.norm_p (p := p)] using h1
+    have hp_pos : (0 : ℝ) < (p : ℝ) := mod_cast hp.out.pos
+    have hp_ge : (1 : ℝ) ≤ (p : ℝ) := mod_cast hp.out.one_le
+    calc ‖(New.ιₚ (B.commonInt : ℂ) : ℂ_[p])‖
+        = ‖(New.ιₚ ((p ^ ⌈B.E_p p⌉₊ : ℕ) : ℂ) : ℂ_[p])‖ * ‖(New.ιₚ (m : ℂ) : ℂ_[p])‖ := by
+          rw [hm, Nat.cast_mul, map_mul, norm_mul]
+      _ ≤ ‖(New.ιₚ ((p ^ ⌈B.E_p p⌉₊ : ℕ) : ℂ) : ℂ_[p])‖ * 1 :=
+          mul_le_mul_of_nonneg_left h_m_le (norm_nonneg _)
+      _ = (p : ℝ) ^ (-(⌈B.E_p p⌉₊ : ℝ)) := by
+          rw [mul_one, Nat.cast_pow, map_pow, map_natCast, norm_pow, hp_norm, inv_pow,
+            Real.rpow_neg hp_pos.le, Real.rpow_natCast]
+      _ ≤ (p : ℝ) ^ (-B.E_p p) :=
+          Real.rpow_le_rpow_of_exponent_le hp_ge (neg_le_neg (Nat.le_ceil _))
+  · rw [B.E_p_eq_zero_of_notMem p hp.out hmem, neg_zero, Real.rpow_zero, map_natCast]
+    exact IsUltrametricDist.norm_natCast_le_one ℂ_[p] B.commonInt
+
+end H1Supplier
+
+/-! ## §5. Assembled native scalar `t_l = T_l * D_β^(-12)` & master consumer bridge -/
+
+section AssemblyBridge
+
+variable {kBase : Type} [Field kBase] [NumberField kBase] [NumberField.IsTotallyReal kBase]
+variable {P : New.Parameters kBase}
+
+/-- **The exact single assembled native lower-witness scalar `t_l = T_l * D_β^(-12)`**
+(`geometric-suppliers-assembled.md` eq. (6), `lower-native-scalar-join.md` eq. (9)). -/
+def nativeLowerScalar {D : New.Data P} {TM : ERH.ThetaModel P D.towerExp} {l : D.Φ → ℕ}
+    (B : H1LocalFormalModuleBound (D := D) TM l) : ℂ :=
+  (B.commonInt : ℂ) / (levelDet D) ^ 12
+
+lemma nativeLowerScalar_ne_zero {D : New.Data P} {TM : ERH.ThetaModel P D.towerExp} {l : D.Φ → ℕ}
+    (B : H1LocalFormalModuleBound (D := D) TM l) :
+    nativeLowerScalar B ≠ 0 :=
+  div_ne_zero (Nat.cast_ne_zero.2 B.commonInt_pos.ne') (pow_ne_zero 12 (levelDet_ne_zero D))
+
+/-- **Exact archimedean conjugate norm of `t_l = T_l * D_β^(-12)` (`geometric-suppliers-assembled.md`
+eq. (8), `lower-native-scalar-join.md` eq. (11)):**
+for EVERY `σ : ℂ ≃+* ℂ`, `‖σ (nativeLowerScalar B)‖ = exp (log T_l - 6 * D.f * log D.M)`. -/
+lemma norm_map_nativeLowerScalar {D : New.Data P} {TM : ERH.ThetaModel P D.towerExp} {l : D.Φ → ℕ}
+    (B : H1LocalFormalModuleBound (D := D) TM l) (σ : ℂ ≃+* ℂ) :
+    ‖σ (nativeLowerScalar B)‖ =
+      Real.exp (Real.log (B.commonInt : ℝ) - 6 * (D.f : ℝ) * Real.log (D.M : ℝ)) := by
+  have hT_pos : (0 : ℝ) < (B.commonInt : ℝ) := Nat.cast_pos.2 B.commonInt_pos
+  have hM_pos : (0 : ℝ) < (D.M : ℝ) := Nat.cast_pos.2 (NeZero.pos D.M)
+  rw [nativeLowerScalar, map_div₀, norm_div, map_natCast, Complex.norm_natCast,
+    norm_map_levelDet_pow_twelve D σ, Real.exp_sub, Real.exp_log hT_pos]
+  congr 1
+  have hcast : (6 * (D.f : ℝ)) * Real.log (D.M : ℝ) = ((6 * D.f : ℕ) : ℝ) * Real.log (D.M : ℝ) := by
+    push_cast; ring
+  rw [hcast, ← Real.log_pow, Real.exp_log (pow_pos hM_pos _)]
+
+private lemma norm_div_ge_of_rpow_le {p : ℕ} (hp : p.Prime) {h E_p v_n det12_n T_n c_n t_n : ℝ}
+    (ht_pos : 0 < t_n) (hdet_pos : 0 < det12_n)
+    (ht_eq : t_n = T_n / det12_n)
+    (hT_le : T_n ≤ (p : ℝ) ^ (-E_p))
+    (hv_ge : (p : ℝ) ^ (-(h + E_p)) ≤ v_n)
+    (hc_ge : v_n ≤ det12_n * c_n) :
+    (p : ℝ) ^ (-h) ≤ c_n / t_n := by
+  have hp_pos : (0 : ℝ) < (p : ℝ) := mod_cast hp.pos
+  rw [le_div_iff₀ ht_pos, ht_eq, ← mul_div_assoc, div_le_iff₀ hdet_pos]
+  calc (p : ℝ) ^ (-h) * T_n
+      ≤ (p : ℝ) ^ (-h) * (p : ℝ) ^ (-E_p) :=
+        mul_le_mul_of_nonneg_left hT_le (Real.rpow_nonneg hp_pos.le _)
+    _ = (p : ℝ) ^ (-(h + E_p)) := by rw [← Real.rpow_add hp_pos, neg_add]
+    _ ≤ v_n := hv_ge
+    _ ≤ det12_n * c_n := hc_ge
+    _ = c_n * det12_n := mul_comm _ _
+
+/-- **Master assembly theorem (`geometric-suppliers-assembled.md` eqs. (3), (6)–(9),
+`lower-native-scalar-join.md` eqs. (5)–(14)):**
+given ONE `TM : ERH.ThetaModel P D.towerExp` with primitive section (`IsPrimitiveSection TM`),
+`FixedMarginalFiniteJetImageAt` at `c_v = 1` for every modulus `𝔪` (`𝔪.ideal = .span {D.piM}`) and
+reading `(p, ιₚ)`, and `B : H1LocalFormalModuleBound TM l`:
+produces the EXACT native lower-witness tuple `(F, t, a_t, h)` with
+`t = nativeLowerScalar B = T_l * D_β^(-12)`, `a_t = fun _ ↦ log T_l - 6 f log M`, `h = B.h`,
+directly matching the migrated per-place `ERH.LowerWitness` (`c4-boundattained-perplace.patch` /
+`BoundAttained.lean`) whenever `D.src = TM.sourceProfile` and `P.vacuumScale D.towerExp = TM.a`. -/
+theorem exists_nativeLowerWitness_of_suppliers {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ)
+    (hFJ : ∀ (𝔪 : New.Modulus D.E), 𝔪.ideal = .span {D.piM} →
+      ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p],
+        FixedMarginalFiniteJetImageAt (D := D) TM l 𝔪 p 1)
+    (B : H1LocalFormalModuleBound (D := D) TM l) :
+    ∃ (F : IntermediateField ℚ ℂ) (_ : NumberField F) (t : ℂ)
+      (a_t : (F →ₐ[ℚ] ℂ) → ℝ) (h : New.FinPlace F → ℝ),
+      t ≠ 0 ∧
+      (∀ σ : ℂ ≃+* ℂ,
+        ‖σ t‖ ≤ Real.exp (a_t (σ.toRingHom.comp F.val.toRingHom).toRatAlgHom)) ∧
+      (∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) →
+        2 * New.avgOverComplexEmbs F a_t +
+            2 * ∑ p ∈ T, New.avgOverPrimesAbove F p h * Real.log (p : ℝ) ≤
+          ∑ τ : D.Φ, D.primeSum (D.weight τ) τ + 2 * (D.errorUnit / (D.m * D.k) / D.logB)) ∧
+      ∀ 𝔪 : New.Modulus D.E, 𝔪.ideal = .span {D.piM} →
+        ∀ ι : New.PrimePadicIso,
+          ∃ (α : D.Φ × Fin 12 × Unit →₀ ℕ) (y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing),
+            (∀ τ : D.Φ, ∑ b : Fin 12, α (τ, b, ()) = l τ) ∧
+            ((ι.prime : ℕ) : ℝ) ^ (-h (ι.placeBelow F)) ≤
+              ‖ι.iso
+                (TM.a ^ 12 / t *
+                  ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) /
+                    α.prod fun _ k ↦ (k.factorial : ℂ)) *
+                  (∏ τ : D.Φ,
+                    (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ) ^ l τ) *
+                  New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+                    (Pi.single y₀ 1) (.monomial α 1) (1, 1) 1)‖ := by
+  let a_const : ℝ := Real.log (B.commonInt : ℝ) - 6 * (D.f : ℝ) * Real.log (D.M : ℝ)
+  refine ⟨B.F, inferInstance, nativeLowerScalar B, fun _ ↦ a_const, B.h,
+    nativeLowerScalar_ne_zero B, fun σ ↦ (norm_map_nativeLowerScalar B σ).le,
+    fun T hT ↦ ?_, fun 𝔪 h𝔪 ι ↦ ?_⟩
+  · rw [New.avgOverComplexEmbs_const]
+    have h_eb : a_const ≤ D.errorUnit / (D.m * D.k) / D.logB := B.errorBudget_le
+    linarith [h_eb, B.primeSum_le T hT]
+  · let : New.PadicPlace ι.prime := ⟨New.complexToCp ι.iso⟩
+    obtain ⟨v, α, hv_mem, hv_ge⟩ := B.attained ι
+    obtain ⟨y₀, hy₀⟩ :=
+      exists_norm_nativeIndicatorCoeff_ge_of_fixedMarginal (hFJ 𝔪 h𝔪 ι.prime) hv_mem α
+    refine ⟨α.1, y₀, α.2, ?_⟩
+    have h_n (z : ℂ) : ‖(New.ιₚ z : ℂ_[ι.prime])‖ = ‖ι.iso z‖ :=
+      PadicComplex.norm_extends ι.prime (ι.iso z)
+    have h_t_norm :
+        ‖ι.iso (nativeLowerScalar B)‖ =
+          ‖(New.ιₚ (B.commonInt : ℂ) : ℂ_[ι.prime])‖ /
+            ‖(New.ιₚ (levelDet D) : ℂ_[ι.prime]) ^ 12‖ := by
+      rw [← h_n, nativeLowerScalar, map_div₀, map_pow, norm_div]
+    have h_det_pos : 0 < ‖(New.ιₚ (levelDet D) : ℂ_[ι.prime]) ^ 12‖ :=
+      norm_pos_iff.2 (pow_ne_zero 12 ((map_ne_zero New.ιₚ).2 (levelDet_ne_zero D)))
+    have h_t_pos : 0 < ‖ι.iso (nativeLowerScalar B)‖ :=
+      norm_pos_iff.2 ((map_ne_zero ι.iso).2 (nativeLowerScalar_ne_zero B))
+    have h_coeff_eq :
+        TM.a ^ 12 / nativeLowerScalar B *
+            ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) / α.1.prod fun _ k ↦ (k.factorial : ℂ)) *
+            (∏ τ : D.Φ,
+              (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ) ^ l τ) *
+            New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+              (Pi.single y₀ 1) (.monomial α.1 1) (1, 1) 1 =
+          nativeIndicatorCoeff (D := D) TM 𝔪 l α.1 y₀ / nativeLowerScalar B :=
+      mul_div_mul_four
+    have hy₀' :
+        ‖v α‖ ≤
+          ‖(New.ιₚ (levelDet D) : ℂ_[ι.prime]) ^ 12‖ *
+            ‖ι.iso (nativeIndicatorCoeff (D := D) TM 𝔪 l α.1 y₀)‖ := by
+      rw [one_div, inv_pow, norm_inv] at hy₀
+      have h1 := (inv_mul_le_iff₀ h_det_pos).1 hy₀
+      simpa [h_n] using h1
+    rw [h_coeff_eq, map_div₀, norm_div]
+    exact norm_div_ge_of_rpow_le ι.prime.prop h_t_pos h_det_pos h_t_norm
+      (B.norm_iota_commonInt_le ι.prime) hv_ge hy₀'
+
+/-- **Direct `FixedMarginalFiniteJetImage` + `AllDataH1LocalFormalModuleBound` specialization**
+requiring only `IsPrimitiveSection (TM D.towerExp)` (evaluating `FixedMarginalFiniteJetImage` at
+`c_v = 1`), ready for `carbon-9`'s `BoundAttained.lean` constructor to consume in 1 line. -/
+theorem exists_nativeLowerWitness_of_thetaModel_suppliers
+    (TM : ∀ s : ℕ, ERH.ThetaModel P s)
+    (h_prim : ∀ s : ℕ, IsPrimitiveSection (TM s))
+    (hFJ : FixedMarginalFiniteJetImage TM)
+    (hH1 : AllDataH1LocalFormalModuleBound TM)
+    (D : New.Data P) (l : D.Φ → ℕ)
+    (hl : ∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42) :
+    ∃ (F : IntermediateField ℚ ℂ) (_ : NumberField F) (t : ℂ)
+      (a_t : (F →ₐ[ℚ] ℂ) → ℝ) (h : New.FinPlace F → ℝ),
+      t ≠ 0 ∧
+      (∀ σ : ℂ ≃+* ℂ,
+        ‖σ t‖ ≤ Real.exp (a_t (σ.toRingHom.comp F.val.toRingHom).toRatAlgHom)) ∧
+      (∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) →
+        2 * New.avgOverComplexEmbs F a_t +
+            2 * ∑ p ∈ T, New.avgOverPrimesAbove F p h * Real.log (p : ℝ) ≤
+          ∑ τ : D.Φ, D.primeSum (D.weight τ) τ + 2 * (D.errorUnit / (D.m * D.k) / D.logB)) ∧
+      ∀ 𝔪 : New.Modulus D.E, 𝔪.ideal = .span {D.piM} →
+        ∀ ι : New.PrimePadicIso,
+          ∃ (α : D.Φ × Fin 12 × Unit →₀ ℕ) (y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing),
+            (∀ τ : D.Φ, ∑ b : Fin 12, α (τ, b, ()) = l τ) ∧
+            ((ι.prime : ℕ) : ℝ) ^ (-h (ι.placeBelow F)) ≤
+              ‖ι.iso
+                ((TM D.towerExp).a ^ 12 / t *
+                  ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) /
+                    α.prod fun _ k ↦ (k.factorial : ℂ)) *
+                  (∏ τ : D.Φ,
+                    (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) *
+                      (TM D.towerExp).s_upper τ) ^ l τ) *
+                  New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+                    (Pi.single y₀ 1) (.monomial α 1) (1, 1) 1)‖ := by
+  obtain ⟨B⟩ := hH1 D l hl
+  refine exists_nativeLowerWitness_of_suppliers (TM D.towerExp) l (fun 𝔪 h𝔪 p _ _ ↦ ?_) B
+  obtain ⟨h_le, h_eq⟩ := h_prim D.towerExp p
+  exact hFJ D l hl 𝔪 h𝔪 p 1 (by simpa using h_le) (by simpa using h_eq)
+
+/-- **H.1 Formal-Module Attainment with Codex's explicit eq. (15) error sum**
+(`h1-full-proof-audit.md` §§1, 7–8 eqs. (1), (12)–(15), matching `BoundAttained.lean`'s
+`New.Data.exists_nativeLowerWitness_of_geometricInputs` verbatim so Team E (`erh-25`) does not
+duplicate Chebyshev primorial rounding or `nativeLowerError_budget_le`). -/
+structure H1FormalModuleAttainment {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ) where
+  /-- Finite number field `F ⊆ ℂ` carrying the reading-dependent exit sum `h_exit`. -/
+  F : IntermediateField ℚ ℂ
+  [numberField_F : NumberField F]
+  /-- Nonnegative local geometric exit sum `S_j(κ)` at each finite place of `F`. -/
+  h_exit : New.FinPlace F → ℝ
+  h_exit_nn : ∀ v : New.FinPlace F, 0 ≤ h_exit v
+  /-- Frobenius-coset average `≤ ∑ D.primeSum` (`lower-native-scalar-join.md` §6 eq. (13)). -/
+  h_exit_avg : ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) →
+    2 * ∑ p ∈ T, New.avgOverPrimesAbove F p h_exit * Real.log (p : ℝ) ≤
+      ∑ τ : D.Φ, D.primeSum (D.weight τ) τ
+  /-- Fixed bad prime support `S_bad` (conductor + ramified base + auxiliary prime `P_aux`),
+  bounded independently of the stage by `P.constantBound`. -/
+  S_bad : Finset ℕ
+  hS_prime : ∀ p ∈ S_bad, p.Prime
+  hS_bd : ∑ p ∈ S_bad, Real.log (p : ℝ) + (S_bad.card : ℝ) ≤ P.constantBound
+  /-- Reading-independent error envelope `E_p ≥ 0` supported on `S_bad ∪ {p ≤ 2 b}`
+  (`h1-full-proof-audit.md` eqs. (12)–(14)). -/
+  E : ℕ → ℝ
+  hE_nn : ∀ p : ℕ, 0 ≤ E p
+  hE_supp : ∀ p : ℕ, p ∉ S_bad ∪ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime → E p = 0
+  /-- Explicit H.1 §8 error sum (eq. (15) of `h1-full-proof-audit.md`). -/
+  hE_sum :
+    ∑ p ∈ S_bad ∪ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime, E p * Real.log (p : ℝ) ≤
+      100 * (D.f : ℝ) * (D.b / D.k) * Real.log (2 * D.b) +
+        100 * (1 + ∑ p ∈ S_bad, Real.log (p : ℝ) + (S_bad.card : ℝ)) * (D.f : ℝ) * D.k *
+          (D.x ^ 42 + D.offWeight) * Real.log (2 * D.b)
+  /-- Local attainment on `P_l = powerOneMarginalImage TM l` at every off-level reading
+  (`h1-full-proof-audit.md` eq. (1)). -/
+  attained_offLevel : ∀ ι : New.PrimePadicIso,
+    (ι.prime : ℕ) ≠ D.levelPrime 0 → (ι.prime : ℕ) ≠ D.levelPrime 1 →
+    letI : New.PadicPlace ι.prime := ⟨New.complexToCp ι.iso⟩
+    ∃ (v : MarginalIdx D.Φ l → ℂ_[ι.prime]) (α : MarginalIdx D.Φ l),
+      v ∈ powerOneMarginalImage (D := D) TM l ∧
+      ((ι.prime : ℕ) : ℝ) ^ (-(h_exit (ι.placeBelow F) + E ι.prime)) ≤ ‖v α‖
+
+attribute [instance] H1FormalModuleAttainment.numberField_F
+
+/-- **Unit-ratio off-level join (`erh-17` `#1748` + `carbon-17`):**
+relaxes exact complex equality `D.sourceProfile τ = TM.s_upper τ` in the norm-only off-level
+indicator lower bound to the finite-place unit-ratio equality supplied by quotient-dual primitive
+marked tangents `‖ιₚ (D.sourceProfile τ / TM.s_upper τ)‖ = 1`. -/
+theorem exists_offLevel_indicator_ge_of_suppliers_unitRatio {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp)
+    (hsrc_unit : ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p] (τ : D.Φ),
+      ‖(New.ιₚ (D.sourceProfile τ / TM.s_upper τ) : ℂ_[p])‖ = 1)
+    (h_vac_unit : ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p],
+      ‖(New.ιₚ (P.vacuumScale D.towerExp / TM.a) : ℂ_[p])‖ = 1)
+    {l : D.Φ → ℕ} (H1 : H1FormalModuleAttainment (D := D) TM l)
+    (hFJ : ∀ (𝔪 : New.Modulus D.E), 𝔪.ideal = .span {D.piM} →
+      ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p],
+        p ≠ D.levelPrime 0 → p ≠ D.levelPrime 1 →
+        FixedMarginalFiniteJetImageAt (D := D) TM l 𝔪 p 1)
+    (𝔪 : New.Modulus D.E) (h𝔪 : 𝔪.ideal = .span {D.piM})
+    (ι : New.PrimePadicIso)
+    (hp0 : (ι.prime : ℕ) ≠ D.levelPrime 0) (hp1 : (ι.prime : ℕ) ≠ D.levelPrime 1) :
+    ∃ (α : D.Φ × Fin 12 × Unit →₀ ℕ) (y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing),
+      (∀ τ : D.Φ, ∑ b : Fin 12, α (τ, b, ()) = l τ) ∧
+      ‖ι.iso ((levelDet D) ^ (-12 : ℤ))‖ *
+          ((ι.prime : ℕ) : ℝ) ^ (-(H1.h_exit (ι.placeBelow H1.F) + H1.E ι.prime)) ≤
+        ‖ι.iso (P.vacuumScale D.towerExp ^ 12 *
+          ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) / α.prod fun _ k ↦ (k.factorial : ℂ)) *
+          (∏ τ : D.Φ, D.periodProfile τ ^ l τ) *
+          New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+            (Pi.single y₀ 1) (.monomial α 1) (1, 1) 1)‖ := by
+  let : New.PadicPlace ι.prime := ⟨New.complexToCp ι.iso⟩
+  obtain ⟨v, α, hv_mem, hv_ge⟩ := H1.attained_offLevel ι hp0 hp1
+  obtain ⟨y₀, hy₀⟩ := exists_norm_nativeIndicatorCoeff_ge_of_fixedMarginal
+    (hFJ 𝔪 h𝔪 ι.prime hp0 hp1) hv_mem α
+  refine ⟨α.1, y₀, α.2, ?_⟩
+  have h_n (z : ℂ) : ‖(New.ιₚ z : ℂ_[ι.prime])‖ = ‖ι.iso z‖ :=
+    PadicComplex.norm_extends ι.prime (ι.iso z)
+  have h_det_norm :
+      ‖((1 : ℂ_[ι.prime]) / New.ιₚ (levelDet D)) ^ 12‖ = ‖ι.iso ((levelDet D) ^ (-12 : ℤ))‖ := by
+    rw [← h_n, map_zpow₀, zpow_neg, show (12 : ℤ) = ((12 : ℕ) : ℤ) from rfl, zpow_natCast,
+      one_div, inv_pow]
+  have h_period_norm :
+      ‖ι.iso (∏ τ : D.Φ, D.periodProfile τ ^ l τ)‖ =
+        ‖ι.iso (∏ τ : D.Φ,
+          (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ) ^ l τ)‖ := by
+    simp only [map_prod, norm_prod, map_pow, norm_pow]
+    refine Finset.prod_congr rfl fun τ _ ↦ congrArg (· ^ l τ) ?_
+    have hu : ‖ι.iso (D.sourceProfile τ / TM.s_upper τ)‖ = 1 := by
+      rw [← h_n]; exact hsrc_unit ι.prime τ
+    have hmul : D.sourceProfile τ = (D.sourceProfile τ / TM.s_upper τ) * TM.s_upper τ :=
+      (div_mul_cancel₀ _ (TM.hs_upper_ne τ)).symm
+    rw [New.Data.periodProfile, hmul]
+    simp only [map_mul, norm_mul, hu, one_mul]
+  have h_vac_pow : ‖ι.iso (P.vacuumScale D.towerExp ^ 12)‖ = ‖ι.iso (TM.a ^ 12)‖ := by
+    have hu : ‖ι.iso (P.vacuumScale D.towerExp / TM.a)‖ = 1 := by
+      rw [← h_n]; exact h_vac_unit ι.prime
+    have hmul : P.vacuumScale D.towerExp = (P.vacuumScale D.towerExp / TM.a) * TM.a :=
+      (div_mul_cancel₀ _ TM.ha_ne).symm
+    conv_lhs => rw [hmul]
+    rw [mul_pow, map_mul, map_pow, norm_mul, norm_pow, hu, one_pow, one_mul]
+  have h_rhs_eq :
+      ‖ι.iso (P.vacuumScale D.towerExp ^ 12 *
+          ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) / α.1.prod fun _ k ↦ (k.factorial : ℂ)) *
+          (∏ τ : D.Φ, D.periodProfile τ ^ l τ) *
+          New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+            (Pi.single y₀ 1) (.monomial α.1 1) (1, 1) 1)‖ =
+      ‖(New.ιₚ (nativeIndicatorCoeff (D := D) TM 𝔪 l α.1 y₀) : ℂ_[ι.prime])‖ := by
+    rw [h_n]
+    dsimp only [nativeIndicatorCoeff]
+    simp only [map_mul, norm_mul, h_vac_pow, h_period_norm]
+  rw [h_rhs_eq, ← h_det_norm]
+  exact (mul_le_mul_of_nonneg_left hv_ge (norm_nonneg _)).trans hy₀
+
+/-- **Direct join discharging `h_FJ_H1_offLevel` of `BoundAttained.New.Data.exists_nativeLowerWitness_of_geometricInputs`:**
+given `TM : ERH.ThetaModel P D.towerExp`, `D.sourceProfile = TM.s_upper`, unit vacuum ratio
+`‖ιₚ (P.vacuumScale D.towerExp / TM.a)‖ = 1` (either from `TM.a = P.vacuumScale D.towerExp` or
+automatically from `EndpointInputs.norm_iota_vacuumScale_div_thetaModel_a_eq_one`),
+`FixedMarginalFiniteJetImageAt` at `c_v = 1`, and `H1FormalModuleAttainment TM l`, proves the exact
+off-level indicator lower bound consumed by `carbon-9`'s
+`New.Data.exists_nativeLowerWitness_of_geometricInputs`. -/
+theorem exists_offLevel_indicator_ge_of_suppliers {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp)
+    (hsrc : ∀ τ : D.Φ, D.sourceProfile τ = TM.s_upper τ)
+    (h_vac_unit : ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p],
+      ‖(New.ιₚ (P.vacuumScale D.towerExp / TM.a) : ℂ_[p])‖ = 1)
+    {l : D.Φ → ℕ} (H1 : H1FormalModuleAttainment (D := D) TM l)
+    (hFJ : ∀ (𝔪 : New.Modulus D.E), 𝔪.ideal = .span {D.piM} →
+      ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p],
+        p ≠ D.levelPrime 0 → p ≠ D.levelPrime 1 →
+        FixedMarginalFiniteJetImageAt (D := D) TM l 𝔪 p 1)
+    (𝔪 : New.Modulus D.E) (h𝔪 : 𝔪.ideal = .span {D.piM})
+    (ι : New.PrimePadicIso)
+    (hp0 : (ι.prime : ℕ) ≠ D.levelPrime 0) (hp1 : (ι.prime : ℕ) ≠ D.levelPrime 1) :
+    ∃ (α : D.Φ × Fin 12 × Unit →₀ ℕ) (y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing),
+      (∀ τ : D.Φ, ∑ b : Fin 12, α (τ, b, ()) = l τ) ∧
+      ‖ι.iso ((levelDet D) ^ (-12 : ℤ))‖ *
+          ((ι.prime : ℕ) : ℝ) ^ (-(H1.h_exit (ι.placeBelow H1.F) + H1.E ι.prime)) ≤
+        ‖ι.iso (P.vacuumScale D.towerExp ^ 12 *
+          ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) / α.prod fun _ k ↦ (k.factorial : ℂ)) *
+          (∏ τ : D.Φ, D.periodProfile τ ^ l τ) *
+          New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+            (Pi.single y₀ 1) (.monomial α 1) (1, 1) 1)‖ :=
+  exists_offLevel_indicator_ge_of_suppliers_unitRatio TM
+    (fun _ _ _ τ ↦ by rw [hsrc τ, div_self (TM.hs_upper_ne τ), map_one, norm_one])
+    h_vac_unit H1 hFJ 𝔪 h𝔪 ι hp0 hp1
+
+/-- **Direct off-level join with `D.sourceProfile = TM.s_upper` TRUE BY CONSTRUCTION:**
+takes `hsrc : D.src = ERH.ThetaModel.sourceProfile TM` (matching the migrated `ERH.LowerWitness
+(fun P ↦ ERH.ThetaModel.sourceProfile (TM P))` signature), eliminating any separate `∀ τ,
+D.sourceProfile τ = TM.s_upper τ` agreement assumption. -/
+theorem exists_offLevel_indicator_ge_of_sourceProfile {D : New.Data P}
+    (TM : ∀ s : ℕ, ERH.ThetaModel P s)
+    (hsrc : D.src = ERH.ThetaModel.sourceProfile TM)
+    (h_vac_unit : ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p],
+      ‖(New.ιₚ (P.vacuumScale D.towerExp / (TM D.towerExp).a) : ℂ_[p])‖ = 1)
+    {l : D.Φ → ℕ} (H1 : H1FormalModuleAttainment (D := D) (TM D.towerExp) l)
+    (hFJ : ∀ (𝔪 : New.Modulus D.E), 𝔪.ideal = .span {D.piM} →
+      ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p],
+        p ≠ D.levelPrime 0 → p ≠ D.levelPrime 1 →
+        FixedMarginalFiniteJetImageAt (D := D) (TM D.towerExp) l 𝔪 p 1)
+    (𝔪 : New.Modulus D.E) (h𝔪 : 𝔪.ideal = .span {D.piM})
+    (ι : New.PrimePadicIso)
+    (hp0 : (ι.prime : ℕ) ≠ D.levelPrime 0) (hp1 : (ι.prime : ℕ) ≠ D.levelPrime 1) :
+    ∃ (α : D.Φ × Fin 12 × Unit →₀ ℕ) (y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing),
+      (∀ τ : D.Φ, ∑ b : Fin 12, α (τ, b, ()) = l τ) ∧
+      ‖ι.iso ((levelDet D) ^ (-12 : ℤ))‖ *
+          ((ι.prime : ℕ) : ℝ) ^ (-(H1.h_exit (ι.placeBelow H1.F) + H1.E ι.prime)) ≤
+        ‖ι.iso (P.vacuumScale D.towerExp ^ 12 *
+          ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) / α.prod fun _ k ↦ (k.factorial : ℂ)) *
+          (∏ τ : D.Φ, D.periodProfile τ ^ l τ) *
+          New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+            (Pi.single y₀ 1) (.monomial α 1) (1, 1) 1)‖ :=
+  exists_offLevel_indicator_ge_of_suppliers (TM D.towerExp)
+    (fun τ ↦ by rw [New.Data.sourceProfile, hsrc]; rfl) h_vac_unit H1 hFJ 𝔪 h𝔪 ι hp0 hp1
+
+/-- **Verbatim `ERH.LowerWitness (fun P ↦ ERH.ThetaModel.sourceProfile (TM P))` body bridge
+(zero `hsrc` agreement assumption, zero `h_five`):**
+from ONE `ERH.ThetaModel` family `TM`, primitive section `h_prim`, unit vacuum ratio
+`‖ιₚ (P.vacuumScale s / (TM s).a)‖ = 1` (proved automatically from `h_vac` + `h_prim` by
+`EndpointInputs.norm_iota_vacuumScale_div_thetaModel_a_eq_one`), `FixedMarginalFiniteJetImage TM`,
+and `AllDataH1LocalFormalModuleBound TM`, proves the exact migrated `ERH.LowerWitness` body
+with `P.vacuumScale D.towerExp ^ 12 / t` and `∏ τ, D.periodProfile τ ^ l τ` whenever
+`D.src = ERH.ThetaModel.sourceProfile TM`. -/
+theorem exists_lowerWitness_of_thetaModel_suppliers
+    (TM : ∀ s : ℕ, ERH.ThetaModel P s)
+    (h_vac_unit : ∀ (s p : ℕ) [Fact p.Prime] [New.PadicPlace p],
+      ‖(New.ιₚ (P.vacuumScale s / (TM s).a) : ℂ_[p])‖ = 1)
+    (h_prim : ∀ s : ℕ, IsPrimitiveSection (TM s))
+    (hFJ : FixedMarginalFiniteJetImage TM)
+    (hH1 : AllDataH1LocalFormalModuleBound TM)
+    (D : New.Data P) (hsrc : D.src = ERH.ThetaModel.sourceProfile TM)
+    (l : D.Φ → ℕ)
+    (hl : ∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42) :
+    ∃ (F : IntermediateField ℚ ℂ) (_ : NumberField F) (t : ℂ)
+      (a_t : (F →ₐ[ℚ] ℂ) → ℝ) (h : New.FinPlace F → ℝ),
+      t ≠ 0 ∧
+      (∀ σ : ℂ ≃+* ℂ,
+        ‖σ t‖ ≤ Real.exp (a_t (σ.toRingHom.comp F.val.toRingHom).toRatAlgHom)) ∧
+      (∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) →
+        2 * New.avgOverComplexEmbs F a_t +
+            2 * ∑ p ∈ T, New.avgOverPrimesAbove F p h * Real.log (p : ℝ) ≤
+          ∑ τ : D.Φ, D.primeSum (D.weight τ) τ + 2 * (D.errorUnit / (D.m * D.k) / D.logB)) ∧
+      ∀ 𝔪 : New.Modulus D.E, 𝔪.ideal = .span {D.piM} →
+        ∀ ι : New.PrimePadicIso,
+          ∃ (α : D.Φ × Fin 12 × Unit →₀ ℕ) (y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing),
+            (∀ τ : D.Φ, ∑ b : Fin 12, α (τ, b, ()) = l τ) ∧
+            ((ι.prime : ℕ) : ℝ) ^ (-h (ι.placeBelow F)) ≤
+              ‖ι.iso
+                (P.vacuumScale D.towerExp ^ 12 / t *
+                  ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) /
+                    α.prod fun _ k ↦ (k.factorial : ℂ)) *
+                  (∏ τ : D.Φ, D.periodProfile τ ^ l τ) *
+                  New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+                    (Pi.single y₀ 1) (.monomial α 1) (1, 1) 1)‖ := by
+  obtain ⟨F, hF, t, a_t, h, ht_ne, h_arch, h_bud, h_loc⟩ :=
+    exists_nativeLowerWitness_of_thetaModel_suppliers TM h_prim hFJ hH1 D l hl
+  refine ⟨F, hF, t, a_t, h, ht_ne, h_arch, h_bud, fun 𝔪 h𝔪 ι ↦ ?_⟩
+  obtain ⟨α, y₀, hα, h_ge⟩ := h_loc 𝔪 h𝔪 ι
+  refine ⟨α, y₀, hα, ?_⟩
+  let : New.PadicPlace ι.prime := ⟨New.complexToCp ι.iso⟩
+  have h_n (z : ℂ) : ‖(New.ιₚ z : ℂ_[ι.prime])‖ = ‖ι.iso z‖ :=
+    PadicComplex.norm_extends ι.prime (ι.iso z)
+  have h_vac_pow : ‖ι.iso (P.vacuumScale D.towerExp ^ 12)‖ = ‖ι.iso ((TM D.towerExp).a ^ 12)‖ := by
+    have hu : ‖ι.iso (P.vacuumScale D.towerExp / (TM D.towerExp).a)‖ = 1 := by
+      rw [← h_n]; exact h_vac_unit D.towerExp ι.prime
+    have hmul : P.vacuumScale D.towerExp =
+        (P.vacuumScale D.towerExp / (TM D.towerExp).a) * (TM D.towerExp).a :=
+      (div_mul_cancel₀ _ (TM D.towerExp).ha_ne).symm
+    conv_lhs => rw [hmul]
+    rw [mul_pow, map_mul, map_pow, norm_mul, norm_pow, hu, one_pow, one_mul]
+  have h_period_eq :
+      (∏ τ : D.Φ, D.periodProfile τ ^ l τ) =
+        ∏ τ : D.Φ,
+          (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) *
+            (TM D.towerExp).s_upper τ) ^ l τ :=
+    Finset.prod_congr rfl fun τ _ ↦ by rw [New.Data.periodProfile, New.Data.sourceProfile, hsrc]; rfl
+  have h_norm_eq :
+      ‖ι.iso (P.vacuumScale D.towerExp ^ 12 / t *
+          ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) / α.prod fun _ k ↦ (k.factorial : ℂ)) *
+          (∏ τ : D.Φ, D.periodProfile τ ^ l τ) *
+          New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+            (Pi.single y₀ 1) (.monomial α 1) (1, 1) 1)‖ =
+      ‖ι.iso ((TM D.towerExp).a ^ 12 / t *
+          ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) / α.prod fun _ k ↦ (k.factorial : ℂ)) *
+          (∏ τ : D.Φ,
+            (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) *
+              (TM D.towerExp).s_upper τ) ^ l τ) *
+          New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+            (Pi.single y₀ 1) (.monomial α 1) (1, 1) 1)‖ := by
+    rw [h_period_eq]
+    simp only [map_mul, map_div₀, norm_mul, norm_div, h_vac_pow]
+  rwa [h_norm_eq]
+
+/-- The native lower witness with both split places supplied by marked level sections
+(`erh-20` + `erh-5`, `c9-erh20-to-c10-gs.patch`). -/
+theorem exists_nativeLowerWitness_of_splitLevelSections {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ)
+    (degree : (∑ τ, l τ) < min (D.levelPrime 0) (D.levelPrime 1))
+    (sections : ∀ (𝔪 : New.Modulus D.E), 𝔪.ideal = .span {D.piM} →
+      ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p], (p = D.levelPrime 0 ∨ p = D.levelPrime 1) →
+        ∃ G : New.LevelPrimeJetImage.MarkedLevelSections 𝔪 p (∑ τ, l τ) TM.a (levelDet D)
+          (fun τ ↦ New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ),
+          ‖(New.ιₚ G.c : ℂ_[p])‖ = 1)
+    (offLevel : ∀ (𝔪 : New.Modulus D.E), 𝔪.ideal = .span {D.piM} →
+      ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p], p ≠ D.levelPrime 0 → p ≠ D.levelPrime 1 →
+        FixedMarginalFiniteJetImageAt (D := D) TM l 𝔪 p 1)
+    (B : H1LocalFormalModuleBound (D := D) TM l) :
+    ∃ (F : IntermediateField ℚ ℂ) (_ : NumberField F) (t : ℂ)
+      (a_t : (F →ₐ[ℚ] ℂ) → ℝ) (h : New.FinPlace F → ℝ),
+      t ≠ 0 ∧
+      (∀ σ : ℂ ≃+* ℂ,
+        ‖σ t‖ ≤ Real.exp (a_t (σ.toRingHom.comp F.val.toRingHom).toRatAlgHom)) ∧
+      (∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) →
+        2 * New.avgOverComplexEmbs F a_t +
+            2 * ∑ p ∈ T, New.avgOverPrimesAbove F p h * Real.log (p : ℝ) ≤
+          ∑ τ : D.Φ, D.primeSum (D.weight τ) τ + 2 * (D.errorUnit / (D.m * D.k) / D.logB)) ∧
+      ∀ 𝔪 : New.Modulus D.E, 𝔪.ideal = .span {D.piM} →
+        ∀ ι : New.PrimePadicIso,
+          ∃ (α : D.Φ × Fin 12 × Unit →₀ ℕ) (y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing),
+            (∀ τ : D.Φ, ∑ b : Fin 12, α (τ, b, ()) = l τ) ∧
+            ((ι.prime : ℕ) : ℝ) ^ (-h (ι.placeBelow F)) ≤
+              ‖ι.iso
+                (TM.a ^ 12 / t *
+                  ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) /
+                    α.prod fun _ k ↦ (k.factorial : ℂ)) *
+                  (∏ τ : D.Φ,
+                    (New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ) ^ l τ) *
+                  New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+                    (Pi.single y₀ 1) (.monomial α 1) (1, 1) 1)‖ := by
+  apply exists_nativeLowerWitness_of_suppliers TM l _ B
+  intro 𝔪 h𝔪 p _ _
+  by_cases h : p = D.levelPrime 0 ∨ p = D.levelPrime 1
+  · obtain ⟨G, hc⟩ := sections 𝔪 h𝔪 p h
+    have hs : New.SplitsCompletely D.E p := h.elim
+      (fun e ↦ e ▸ D.levelPrime_splitsCompletely 0) (fun e ↦ e ▸ D.levelPrime_splitsCompletely 1)
+    have small : (∑ τ, l τ) < p := h.elim
+      (fun e ↦ e ▸ (lt_min_iff.mp degree).1) (fun e ↦ e ▸ (lt_min_iff.mp degree).2)
+    exact fixedMarginalFiniteJetImageAt_of_levelSections TM l 𝔪 p hs small 1 G
+      (by simpa using hc.symm)
+  · exact offLevel 𝔪 h𝔪 p (fun e ↦ h (.inl e)) (fun e ↦ h (.inr e))
+
+end AssemblyBridge
+
+/-! ## §6. Monogenic cyclic quotient-dual marked tangent instance (`h1-full-proof-audit.md` §12,
+connecting Team E `erh-17` `MonogenicMarkedLine.lean`) -/
+
+section MonogenicQuotientDual
+
+open scoped Polynomial
+open AdjoinRoot
+
+variable (R : Type*) [CommRing R] (a : R) (Q : R[X])
+
+/-- The evaluation functional `h(T) ↦ h(a)` on the cyclic cotangent summand
+`M_s = R[T] / ((T - a) Q(T))` (`h1-full-proof-audit.md` §12 paragraph 2). -/
+def monogenicEvalFunctional :
+    Module.Dual R (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q)) :=
+  (AdjoinRoot.liftAlgHom ((Polynomial.X - Polynomial.C a) * Q) (AlgHom.id R R) a (by simp)).toLinearMap
+
+@[simp]
+lemma monogenicEvalFunctional_mk (f : R[X]) :
+    monogenicEvalFunctional R a Q (AdjoinRoot.mk ((Polynomial.X - Polynomial.C a) * Q) f) =
+      f.eval a := by
+  simp [monogenicEvalFunctional]
+
+/-- The evaluation functional on `M_s = R[T] / ((T - a) Q(T))` lies in the integral
+`Polynomial.evalRingHom a`-eigenspace `V^τ = lieEigenspace R R[X] M_s (evalRingHom a)`
+(`h1-full-proof-audit.md` §12). -/
+lemma monogenicEvalFunctional_mem_lieEigenspace :
+    letI : Module R[X] (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q)) :=
+      (AdjoinRoot.mk ((Polynomial.X - Polynomial.C a) * Q)).toModule
+    monogenicEvalFunctional R a Q ∈
+      lieEigenspace R R[X] (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q))
+        (Polynomial.evalRingHom a) := by
+  let : Module R[X] (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q)) :=
+    (AdjoinRoot.mk ((Polynomial.X - Polynomial.C a) * Q)).toModule
+  intro f x
+  obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective x
+  change monogenicEvalFunctional R a Q (AdjoinRoot.mk _ f * AdjoinRoot.mk _ g) =
+    f.eval a * monogenicEvalFunctional R a Q (AdjoinRoot.mk _ g)
+  rw [← map_mul, monogenicEvalFunctional_mk, monogenicEvalFunctional_mk, Polynomial.eval_mul]
+
+/-- The evaluation functional sends `1 ↦ 1`, hence is **primitive in the entire integral dual
+module** `Module.Dual R (AdjoinRoot ((T - a) Q))` — even when `(X - C a)` and `Q` share
+roots modulo a maximal ideal (`h1-full-proof-audit.md` §12). -/
+lemma monogenicEvalFunctional_isPrimitive :
+    ∀ (r : R) (φ : Module.Dual R (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q))),
+      r • φ = monogenicEvalFunctional R a Q → IsUnit r :=
+  isPrimitive_of_eval_eq_one (m := 1) (by
+    rw [← map_one (AdjoinRoot.mk ((Polynomial.X - Polynomial.C a) * Q)),
+      monogenicEvalFunctional_mk, Polynomial.eval_one])
+
+/-- Explicit `QuotientDualMarkedTangents` instance on the cyclic cotangent summand
+`M_s = R[T] / ((T - a) Q(T))` over any integral domain `R` (`h1-full-proof-audit.md` §12). -/
+def monogenicQuotientDualMarkedTangents [IsDomain R] :
+    letI : Module R[X] (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q)) :=
+      (AdjoinRoot.mk ((Polynomial.X - Polynomial.C a) * Q)).toModule
+    letI : SMulCommClass R R[X] (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q)) :=
+      ⟨fun r f x ↦ by
+        rw [Algebra.smul_def, Algebra.smul_def]
+        change algebraMap R _ r * (AdjoinRoot.mk _ f * x) =
+          AdjoinRoot.mk _ f * (algebraMap R _ r * x)
+        ring⟩
+    QuotientDualMarkedTangents R R[X] (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q)) Unit
+      (fun _ ↦ Polynomial.evalRingHom a) := by
+  letI : Module R[X] (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q)) :=
+    (AdjoinRoot.mk ((Polynomial.X - Polynomial.C a) * Q)).toModule
+  letI : SMulCommClass R R[X] (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q)) :=
+    ⟨fun r f x ↦ by
+      rw [Algebra.smul_def, Algebra.smul_def]
+      change algebraMap R _ r * (AdjoinRoot.mk _ f * x) =
+        AdjoinRoot.mk _ f * (algebraMap R _ r * x)
+      ring⟩
+  let v : lieEigenspace R R[X] (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q))
+      (Polynomial.evalRingHom a) :=
+    ⟨monogenicEvalFunctional R a Q, monogenicEvalFunctional_mem_lieEigenspace R a Q⟩
+  let ψ := (quotientDualEquivLieEigenspace R R[X] (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q))
+    (Polynomial.evalRingHom a)).symm v
+  refine ⟨fun _ ↦ toTorsionFreeCotangentQuotient R R[X]
+      (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q)) (Polynomial.evalRingHom a) 1,
+    fun _ ↦ 1, fun _ ↦ rfl, fun _ ↦ ψ, fun _ ↦ ?_⟩
+  have h1 := quotientDualEquivLieEigenspace_apply R R[X]
+    (AdjoinRoot ((Polynomial.X - Polynomial.C a) * Q)) (Polynomial.evalRingHom a) ψ 1
+  rw [LinearEquiv.apply_symm_apply] at h1
+  rw [← h1]
+  change monogenicEvalFunctional R a Q 1 = 1
+  rw [← map_one (AdjoinRoot.mk ((Polynomial.X - Polynomial.C a) * Q)),
+    monogenicEvalFunctional_mk, Polynomial.eval_one]
+
+end MonogenicQuotientDual
+
+/-! ## §7. Explicit H.1 §7–§8 prime error envelope & unconditional eq. (15) sum bound
+(`h1-full-proof-audit.md` §§7–8 eqs. (12)–(15)) -/
+
+section H1ErrorEnvelope
+
+private lemma prod_prime_Ioc_dvd_choose (k m : ℕ) (hkm : k ≤ m) :
+    (∏ p ∈ (Finset.Ioc m (k + m)).filter Nat.Prime, p) ∣ (k + m).choose k := by
+  have h_each : ∀ p ∈ (Finset.Ioc m (k + m)).filter Nat.Prime, p ∣ (k + m).choose k := by
+    intro p hp
+    have hp_prime : p.Prime := (Finset.mem_filter.1 hp).2
+    have hp_lo : m < p := (Finset.mem_Ioc.1 (Finset.mem_filter.1 hp).1).1
+    have hp_hi : p ≤ k + m := (Finset.mem_Ioc.1 (Finset.mem_filter.1 hp).1).2
+    have hfac : (k + m).choose k * (k.factorial * m.factorial) = (k + m).factorial := by
+      have h := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right k m)
+      simpa [Nat.add_sub_cancel_left, mul_assoc] using h
+    have hdvd_tot : p ∣ (k + m).factorial := hp_prime.dvd_factorial.2 hp_hi
+    have hndvd_k : ¬ p ∣ k.factorial := fun h ↦ by have := hp_prime.dvd_factorial.1 h; omega
+    have hndvd_m : ¬ p ∣ m.factorial := fun h ↦ by have := hp_prime.dvd_factorial.1 h; omega
+    have hndvd_prod : ¬ p ∣ k.factorial * m.factorial := fun h ↦
+      (hp_prime.dvd_mul.1 h).elim hndvd_k hndvd_m
+    rw [← hfac] at hdvd_tot
+    exact (hp_prime.dvd_mul.1 hdvd_tot).resolve_right hndvd_prod
+  suffices h_gen : ∀ S : Finset ℕ, (∀ p ∈ S, p.Prime) → (∀ p ∈ S, p ∣ (k + m).choose k) →
+      (∏ p ∈ S, p) ∣ (k + m).choose k from
+    h_gen _ (fun p hp ↦ (Finset.mem_filter.1 hp).2) h_each
+  intro S
+  induction S using Finset.induction with
+  | empty => intros; simp
+  | insert a s ha ih =>
+    intro hP hD
+    rw [Finset.prod_insert ha]
+    have haP : a.Prime := hP a (Finset.mem_insert_self a s)
+    have hcop : Nat.Coprime a (∏ q ∈ s, q) :=
+      Nat.Coprime.prod_right fun q hq ↦
+        (Nat.coprime_primes haP (hP q (Finset.mem_insert_of_mem hq))).2 (fun h ↦ ha (h ▸ hq))
+    exact hcop.mul_dvd_of_dvd_of_dvd (hD a (Finset.mem_insert_self a s))
+      (ih (fun q hq ↦ hP q (Finset.mem_insert_of_mem hq))
+        (fun q hq ↦ hD q (Finset.mem_insert_of_mem hq)))
+
+/-- Elementary Chebyshev primorial bound `∏_{p ≤ n} p ≤ 4 ^ n` (`h1-full-proof-audit.md` §8). -/
+private lemma prod_prime_le_four_pow (n : ℕ) :
+    ∏ p ∈ (Finset.Icc 2 n).filter Nat.Prime, p ≤ 4 ^ n := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    by_cases hn0 : n = 0
+    · subst hn0; simp
+    by_cases hn1 : n = 1
+    · subst hn1; simp
+    by_cases hn2 : n = 2
+    · subst hn2
+      have h2 : (Finset.Icc 2 2).filter Nat.Prime = {2} := by decide
+      rw [h2]; norm_num
+    have hn3 : 3 ≤ n := by omega
+    rcases Nat.even_or_odd n with ⟨m, hm⟩ | ⟨m, hm⟩
+    · have hm_lt : m < n := by omega
+      have hsplit : (Finset.Icc 2 n).filter Nat.Prime =
+          (Finset.Icc 2 m).filter Nat.Prime ∪ (Finset.Ioc m (m + m)).filter Nat.Prime := by
+        ext p; simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_Icc, Finset.mem_Ioc]
+        constructor
+        · rintro ⟨⟨h2, hhi⟩, hp⟩
+          by_cases hpm : p ≤ m
+          · exact Or.inl ⟨⟨h2, hpm⟩, hp⟩
+          · exact Or.inr ⟨⟨by omega, by omega⟩, hp⟩
+        · rintro (⟨⟨h2, hpm⟩, hp⟩ | ⟨⟨hlo, hhi⟩, hp⟩)
+          · exact ⟨⟨h2, by omega⟩, hp⟩
+          · exact ⟨⟨by omega, by omega⟩, hp⟩
+      have hdisj : Disjoint ((Finset.Icc 2 m).filter Nat.Prime)
+          ((Finset.Ioc m (m + m)).filter Nat.Prime) := by
+        rw [Finset.disjoint_left]
+        intro p hp1 hp2
+        have h1 := (Finset.mem_Icc.1 (Finset.mem_filter.1 hp1).1).2
+        have h2 := (Finset.mem_Ioc.1 (Finset.mem_filter.1 hp2).1).1
+        omega
+      rw [hsplit, Finset.prod_union hdisj]
+      have hch_pos : 0 < (m + m).choose m := Nat.choose_pos (by omega)
+      have hch_le : (m + m).choose m ≤ 4 ^ m := by
+        have hsum := Nat.sum_range_choose (m + m)
+        have hle : (m + m).choose m ≤ ∑ k ∈ Finset.range (m + m + 1), (m + m).choose k :=
+          Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_range.2 (by omega))
+        have h2p : 2 ^ (m + m) = 4 ^ m := by rw [← two_mul, pow_mul]; norm_num
+        exact hle.trans (by rw [hsum, h2p])
+      have h2_le : ∏ p ∈ (Finset.Ioc m (m + m)).filter Nat.Prime, p ≤ 4 ^ m :=
+        (Nat.le_of_dvd hch_pos (prod_prime_Ioc_dvd_choose m m le_rfl)).trans hch_le
+      calc (∏ p ∈ (Finset.Icc 2 m).filter Nat.Prime, p) *
+            (∏ p ∈ (Finset.Ioc m (m + m)).filter Nat.Prime, p)
+          ≤ 4 ^ m * 4 ^ m := Nat.mul_le_mul (ih m hm_lt) h2_le
+        _ = 4 ^ n := by rw [← pow_add, ← hm]
+    · have hm1_lt : m + 1 < n := by omega
+      have hsplit : (Finset.Icc 2 n).filter Nat.Prime =
+          (Finset.Icc 2 (m + 1)).filter Nat.Prime ∪
+            (Finset.Ioc (m + 1) (m + (m + 1))).filter Nat.Prime := by
+        ext p; simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_Icc, Finset.mem_Ioc]
+        constructor
+        · rintro ⟨⟨h2, hhi⟩, hp⟩
+          by_cases hpm : p ≤ m + 1
+          · exact Or.inl ⟨⟨h2, hpm⟩, hp⟩
+          · exact Or.inr ⟨⟨by omega, by omega⟩, hp⟩
+        · rintro (⟨⟨h2, hpm⟩, hp⟩ | ⟨⟨hlo, hhi⟩, hp⟩)
+          · exact ⟨⟨h2, by omega⟩, hp⟩
+          · exact ⟨⟨by omega, by omega⟩, hp⟩
+      have hdisj : Disjoint ((Finset.Icc 2 (m + 1)).filter Nat.Prime)
+          ((Finset.Ioc (m + 1) (m + (m + 1))).filter Nat.Prime) := by
+        rw [Finset.disjoint_left]
+        intro p hp1 hp2
+        have h1 := (Finset.mem_Icc.1 (Finset.mem_filter.1 hp1).1).2
+        have h2 := (Finset.mem_Ioc.1 (Finset.mem_filter.1 hp2).1).1
+        omega
+      rw [hsplit, Finset.prod_union hdisj]
+      have hch_pos : 0 < (m + (m + 1)).choose m := Nat.choose_pos (by omega)
+      have hch_le : (m + (m + 1)).choose m ≤ 4 ^ m := by
+        have hsum := Nat.sum_range_choose (2 * m + 1)
+        have hsym : (2 * m + 1).choose m = (2 * m + 1).choose (m + 1) := by
+          have := Nat.choose_symm (show m ≤ 2 * m + 1 by omega)
+          simpa [show 2 * m + 1 - m = m + 1 by omega] using this.symm
+        have h2le : (2 * m + 1).choose m + (2 * m + 1).choose (m + 1) ≤
+            ∑ k ∈ Finset.range (2 * m + 2), (2 * m + 1).choose k := by
+          have hpair : ({m, m + 1} : Finset ℕ) ⊆ Finset.range (2 * m + 2) := by
+            intro x hx
+            simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+            rcases hx with rfl | rfl <;> exact Finset.mem_range.2 (by omega)
+          have hne : m ≠ m + 1 := by omega
+          calc (2 * m + 1).choose m + (2 * m + 1).choose (m + 1)
+              = ∑ k ∈ ({m, m + 1} : Finset ℕ), (2 * m + 1).choose k := by
+                rw [Finset.sum_pair hne]
+            _ ≤ ∑ k ∈ Finset.range (2 * m + 2), (2 * m + 1).choose k :=
+                Finset.sum_le_sum_of_subset_of_nonneg hpair fun _ _ _ ↦ Nat.zero_le _
+        rw [hsum, ← hsym] at h2le
+        have h2p : 2 ^ (2 * m + 1) = 2 * 4 ^ m := by
+          rw [pow_succ, pow_mul]; norm_num; ring
+        have h_eq : m + (m + 1) = 2 * m + 1 := by omega
+        rw [h_eq]; omega
+      have h2_le : ∏ p ∈ (Finset.Ioc (m + 1) (m + (m + 1))).filter Nat.Prime, p ≤ 4 ^ m :=
+        (Nat.le_of_dvd hch_pos (prod_prime_Ioc_dvd_choose m (m + 1) (by omega))).trans hch_le
+      calc (∏ p ∈ (Finset.Icc 2 (m + 1)).filter Nat.Prime, p) *
+            (∏ p ∈ (Finset.Ioc (m + 1) (m + (m + 1))).filter Nat.Prime, p)
+          ≤ 4 ^ (m + 1) * 4 ^ m := Nat.mul_le_mul (ih (m + 1) hm1_lt) h2_le
+        _ = 4 ^ n := by rw [← pow_add, show m + 1 + m = n by omega]
+
+/-- Chebyshev's elementary bound `ϑ(n) = ∑_{p ≤ n} log p ≤ 4 n` (`h1-full-proof-audit.md` §8). -/
+theorem sum_prime_log_le_four_mul (n : ℕ) :
+    ∑ p ∈ (Finset.Icc 2 n).filter Nat.Prime, Real.log (p : ℝ) ≤ 4 * (n : ℝ) := by
+  have hprod : (∏ p ∈ (Finset.Icc 2 n).filter Nat.Prime, (p : ℝ)) ≤ (4 : ℝ) ^ n := by
+    calc (∏ p ∈ (Finset.Icc 2 n).filter Nat.Prime, (p : ℝ))
+        = ((∏ p ∈ (Finset.Icc 2 n).filter Nat.Prime, p : ℕ) : ℝ) := (Nat.cast_prod ..).symm
+      _ ≤ ((4 ^ n : ℕ) : ℝ) := Nat.cast_le.2 (prod_prime_le_four_pow n)
+      _ = (4 : ℝ) ^ n := by push_cast; rfl
+  have hpos : ∀ p ∈ (Finset.Icc 2 n).filter Nat.Prime, (p : ℝ) ≠ 0 :=
+    fun p hp ↦ Nat.cast_ne_zero.2 (Finset.mem_filter.1 hp).2.ne_zero
+  have hprod_pos : 0 < ∏ p ∈ (Finset.Icc 2 n).filter Nat.Prime, (p : ℝ) :=
+    Finset.prod_pos fun p hp ↦ Nat.cast_pos.2 (Finset.mem_filter.1 hp).2.pos
+  calc ∑ p ∈ (Finset.Icc 2 n).filter Nat.Prime, Real.log (p : ℝ)
+      = Real.log (∏ p ∈ (Finset.Icc 2 n).filter Nat.Prime, (p : ℝ)) :=
+        (Real.log_prod hpos).symm
+    _ ≤ Real.log ((4 : ℝ) ^ n) := Real.log_le_log hprod_pos hprod
+    _ = (n : ℝ) * Real.log 4 := Real.log_pow 4 n
+    _ ≤ (n : ℝ) * 4 := by
+        have hlog4 : Real.log 4 ≤ 4 := by
+          have := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 4 by norm_num)
+          linarith
+        exact mul_le_mul_of_nonneg_left hlog4 (Nat.cast_nonneg n)
+    _ = 4 * (n : ℝ) := mul_comm _ _
+
+/-- Elementary harmonic-sum bound `∑_{j = 1}^m 1 / j ≤ 1 + log m` (`m ≥ 1`). -/
+private lemma sum_inv_Icc_le_one_add_log {m : ℕ} (hm : 1 ≤ m) :
+    ∑ j ∈ Finset.Icc 1 m, ((j : ℝ)⁻¹) ≤ 1 + Real.log (m : ℝ) := by
+  induction m with
+  | zero => omega
+  | succ k ih =>
+    by_cases hk : k = 0
+    · subst hk; simp
+    · have hk1 : 1 ≤ k := by omega
+      have hsplit : Finset.Icc 1 (k + 1) = insert (k + 1) (Finset.Icc 1 k) := by
+        ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+      have hnot : k + 1 ∉ Finset.Icc 1 k := by simp
+      rw [hsplit, Finset.sum_insert hnot]
+      have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.2 hk1
+      have hk1_pos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) := Nat.cast_pos.2 (by omega)
+      have hstep : ((k + 1 : ℕ) : ℝ)⁻¹ ≤ Real.log ((k + 1 : ℕ) : ℝ) - Real.log (k : ℝ) := by
+        have h1 := Real.log_le_sub_one_of_pos (div_pos hk_pos hk1_pos)
+        rw [Real.log_div hk_pos.ne' hk1_pos.ne'] at h1
+        have h2 : (k : ℝ) / ((k + 1 : ℕ) : ℝ) - 1 = -(((k + 1 : ℕ) : ℝ)⁻¹) := by
+          have : ((k + 1 : ℕ) : ℝ) = (k : ℝ) + 1 := by push_cast; ring
+          rw [this]
+          field_simp [show (k : ℝ) + 1 ≠ 0 by linarith]
+          ring
+        linarith
+      linarith [ih hk1]
+
+/-- Elementary Abel summation identity on `Icc (a + 1) n`:
+`∑_{k = a+1}^n (S k - S (k-1)) * f k = S n * f n - S a * f (a + 1) + ∑_{k = a+1}^{n-1} S k * (f k - f (k+1))`. -/
+private lemma sum_sub_mul_eq_abel (S f : ℕ → ℝ) (a n : ℕ) (han : a < n) :
+    ∑ k ∈ Finset.Icc (a + 1) n, (S k - S (k - 1)) * f k =
+      S n * f n - S a * f (a + 1) +
+        ∑ k ∈ Finset.Icc (a + 1) (n - 1), S k * (f k - f (k + 1)) := by
+  induction n with
+  | zero => omega
+  | succ m ih =>
+    by_cases ham : a = m
+    · subst ham
+      have hemp : Finset.Icc (a + 1) a = ∅ := Finset.Icc_eq_empty (by omega)
+      simp only [Finset.Icc_self, Finset.sum_singleton, Nat.add_sub_cancel, hemp, Finset.sum_empty,
+        add_zero]
+      ring
+    · have hlt : a < m := by omega
+      have h1 : Finset.Icc (a + 1) (m + 1) = insert (m + 1) (Finset.Icc (a + 1) m) := by
+        ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+      have h2 : Finset.Icc (a + 1) m = insert m (Finset.Icc (a + 1) (m - 1)) := by
+        ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+      have hnot1 : m + 1 ∉ Finset.Icc (a + 1) m := by simp
+      have hnot2 : m ∉ Finset.Icc (a + 1) (m - 1) := by simp; omega
+      rw [h1, Finset.sum_insert hnot1, ih hlt, Nat.add_sub_cancel, h2, Finset.sum_insert hnot2]
+      ring
+
+/-- **H.1 §8 prime-sum bound 1 (`h1-full-proof-audit.md` line 437):**
+for all `n ≥ 2`, `∑_{p ≤ n} log p / (p - 1) ≤ 8 * (1 + log n)`. -/
+theorem sum_prime_log_div_pred_le {n : ℕ} (hn : 2 ≤ n) :
+    ∑ p ∈ (Finset.Icc 2 n).filter Nat.Prime, Real.log (p : ℝ) / ((p : ℝ) - 1) ≤
+      8 * (1 + Real.log (n : ℝ)) := by
+  let S : ℕ → ℝ := fun k ↦ ∑ p ∈ (Finset.Icc 2 k).filter Nat.Prime, Real.log (p : ℝ)
+  have hS_diff (k : ℕ) (hk : 2 ≤ k) :
+      S k - S (k - 1) = if k.Prime then Real.log (k : ℝ) else 0 := by
+    have hsplit : (Finset.Icc 2 k).filter Nat.Prime =
+        (if k.Prime then {k} else ∅) ∪ (Finset.Icc 2 (k - 1)).filter Nat.Prime := by
+      ext x
+      simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_Icc]
+      split_ifs with hkp
+      · simp only [Finset.mem_singleton]
+        constructor
+        · rintro ⟨⟨h2, hle⟩, hxp⟩
+          by_cases hxk : x = k
+          · exact Or.inl hxk
+          · exact Or.inr ⟨⟨h2, by omega⟩, hxp⟩
+        · rintro (rfl | ⟨⟨h2, hle⟩, hxp⟩)
+          · exact ⟨⟨hk, le_rfl⟩, hkp⟩
+          · exact ⟨⟨h2, by omega⟩, hxp⟩
+      · simp only [Finset.notMem_empty, false_or]
+        constructor
+        · rintro ⟨⟨h2, hle⟩, hxp⟩
+          exact ⟨⟨h2, by have : x ≠ k := fun h ↦ hkp (h ▸ hxp); omega⟩, hxp⟩
+        · rintro ⟨⟨h2, hle⟩, hxp⟩
+          exact ⟨⟨h2, by omega⟩, hxp⟩
+    have hdisj : Disjoint (if k.Prime then ({k} : Finset ℕ) else ∅)
+        ((Finset.Icc 2 (k - 1)).filter Nat.Prime) := by
+      split_ifs
+      · simp [Finset.disjoint_singleton_left]; omega
+      · simp
+    dsimp only [S]
+    rw [hsplit, Finset.sum_union hdisj, add_sub_cancel_right]
+    split_ifs <;> simp
+  have hS1 : S 1 = 0 := by simp [S]
+  have hsum_eq :
+      ∑ p ∈ (Finset.Icc 2 n).filter Nat.Prime, Real.log (p : ℝ) / ((p : ℝ) - 1) =
+        ∑ k ∈ Finset.Icc 2 n, (S k - S (k - 1)) * (((k : ℝ) - 1)⁻¹) := by
+    rw [Finset.sum_filter]
+    refine Finset.sum_congr rfl fun k hk ↦ ?_
+    rw [hS_diff k (Finset.mem_Icc.1 hk).1]
+    split_ifs <;> simp [div_eq_mul_inv]
+  rw [hsum_eq, sum_sub_mul_eq_abel S (fun k ↦ ((k : ℝ) - 1)⁻¹) 1 n (by omega), hS1, zero_mul,
+    sub_zero]
+  by_cases hn2 : n = 2
+  · subst hn2
+    have hS2 : S 2 ≤ 8 := (sum_prime_log_le_four_mul 2).trans (by norm_num)
+    have hlog2 : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num)
+    simp only [Nat.cast_ofNat, show (2 : ℝ) - 1 = 1 by norm_num, inv_one, mul_one,
+      show 2 - 1 = 1 by rfl, show Finset.Icc 2 1 = ∅ by decide, Finset.sum_empty, add_zero]
+    linarith
+  · have hn3 : 3 ≤ n := by omega
+    have h1_le : S n * (((n : ℝ) - 1)⁻¹) ≤ 6 := by
+      have hn1_pos : (0 : ℝ) < (n : ℝ) - 1 := by
+        have : (3 : ℝ) ≤ (n : ℝ) := mod_cast hn3; linarith
+      calc S n * (((n : ℝ) - 1)⁻¹)
+          ≤ (4 * (n : ℝ)) * (((n : ℝ) - 1)⁻¹) :=
+            mul_le_mul_of_nonneg_right (sum_prime_log_le_four_mul n) (inv_nonneg.2 hn1_pos.le)
+        _ = 4 * (n : ℝ) / ((n : ℝ) - 1) := by ring
+        _ ≤ 6 := by
+            rw [div_le_iff₀ hn1_pos]
+            have : (3 : ℝ) ≤ (n : ℝ) := mod_cast hn3; linarith
+    have h2_le :
+        ∑ k ∈ Finset.Icc 2 (n - 1), S k * (((k : ℝ) - 1)⁻¹ - (((k + 1 : ℕ) : ℝ) - 1)⁻¹) ≤
+          4 * (1 + Real.log (n : ℝ)) := by
+      have hterm (k : ℕ) (hk : k ∈ Finset.Icc 2 (n - 1)) :
+          S k * (((k : ℝ) - 1)⁻¹ - (((k + 1 : ℕ) : ℝ) - 1)⁻¹) ≤ 4 * (((k - 1 : ℕ) : ℝ)⁻¹) := by
+        have hk2 : 2 ≤ k := (Finset.mem_Icc.1 hk).1
+        have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.2 (by omega)
+        have hk1_pos : (0 : ℝ) < (k : ℝ) - 1 := by
+          have : (2 : ℝ) ≤ (k : ℝ) := mod_cast hk2; linarith
+        have hdiff : ((k : ℝ) - 1)⁻¹ - (((k + 1 : ℕ) : ℝ) - 1)⁻¹ = ((k : ℝ) * ((k : ℝ) - 1))⁻¹ := by
+          have hc : ((k + 1 : ℕ) : ℝ) - 1 = (k : ℝ) := by push_cast; ring
+          rw [hc]
+          field_simp [hk_pos.ne', hk1_pos.ne']
+          ring
+        rw [hdiff]
+        calc S k * ((k : ℝ) * ((k : ℝ) - 1))⁻¹
+            ≤ (4 * (k : ℝ)) * ((k : ℝ) * ((k : ℝ) - 1))⁻¹ :=
+              mul_le_mul_of_nonneg_right (sum_prime_log_le_four_mul k)
+                (inv_nonneg.2 (mul_pos hk_pos hk1_pos).le)
+          _ = 4 * (((k : ℝ) - 1)⁻¹) := by field_simp [hk_pos.ne', hk1_pos.ne']
+          _ = 4 * (((k - 1 : ℕ) : ℝ)⁻¹) := by
+              congr 2; rw [Nat.cast_sub (by omega), Nat.cast_one]
+      calc ∑ k ∈ Finset.Icc 2 (n - 1), S k * (((k : ℝ) - 1)⁻¹ - (((k + 1 : ℕ) : ℝ) - 1)⁻¹)
+          ≤ ∑ k ∈ Finset.Icc 2 (n - 1), 4 * (((k - 1 : ℕ) : ℝ)⁻¹) := Finset.sum_le_sum hterm
+        _ = 4 * ∑ k ∈ Finset.Icc 2 (n - 1), (((k - 1 : ℕ) : ℝ)⁻¹) := (Finset.mul_sum ..).symm
+        _ = 4 * ∑ j ∈ Finset.Icc 1 (n - 2), ((j : ℝ)⁻¹) := by
+            congr 1
+            refine Finset.sum_bij (fun k _ ↦ k - 1) ?_ ?_ ?_ ?_
+            · intro k hk; simp only [Finset.mem_Icc] at hk ⊢; omega
+            · intro k₁ hk₁ k₂ hk₂ h; simp only [Finset.mem_Icc] at hk₁ hk₂; omega
+            · intro j hj; simp only [Finset.mem_Icc] at hj
+              exact ⟨j + 1, Finset.mem_Icc.2 ⟨by omega, by omega⟩, by omega⟩
+            · intro _ _; rfl
+        _ ≤ 4 * (1 + Real.log ((n - 2 : ℕ) : ℝ)) :=
+            mul_le_mul_of_nonneg_left (sum_inv_Icc_le_one_add_log (by omega)) (by norm_num)
+        _ ≤ 4 * (1 + Real.log (n : ℝ)) := by
+            have hle : Real.log ((n - 2 : ℕ) : ℝ) ≤ Real.log (n : ℝ) :=
+              Real.log_le_log (Nat.cast_pos.2 (by omega)) (mod_cast Nat.sub_le n 2)
+            linarith
+    have hlog2 : (1 / 2 : ℝ) ≤ Real.log (n : ℝ) := by
+      have h1 : (1 / 2 : ℝ) < Real.log 2 := by linarith [Real.log_two_gt_d9]
+      have h2 : Real.log 2 ≤ Real.log (n : ℝ) :=
+        Real.log_le_log (by norm_num) (mod_cast hn)
+      linarith
+    linarith
+
+/-- **H.1 §8 prime-sum bound 2 (`h1-full-proof-audit.md` line 438, twice as sharp: `8 / K ≤ 16 / K`):**
+for all `K ≥ 2` and `n : ℕ`,
+`∑_{K < p ≤ n} log p / (p (p - 1)) ≤ 8 / K`. -/
+theorem sum_prime_log_div_mul_pred_le {K n : ℕ} (hK : 2 ≤ K) :
+    ∑ p ∈ (Finset.Ioc K n).filter Nat.Prime, Real.log (p : ℝ) / ((p : ℝ) * ((p : ℝ) - 1)) ≤
+      8 / (K : ℝ) := by
+  by_cases hKn : n ≤ K
+  · have hemp : Finset.Ioc K n = ∅ := Finset.Ioc_eq_empty (by omega)
+    rw [hemp, Finset.filter_empty, Finset.sum_empty]
+    positivity
+  · have hlt : K < n := by omega
+    let S : ℕ → ℝ := fun k ↦ ∑ p ∈ (Finset.Icc 2 k).filter Nat.Prime, Real.log (p : ℝ)
+    let g : ℕ → ℝ := fun k ↦ ((k : ℝ) * ((k : ℝ) - 1))⁻¹
+    have hS_diff (k : ℕ) (hk : 2 ≤ k) :
+        S k - S (k - 1) = if k.Prime then Real.log (k : ℝ) else 0 := by
+      have hsplit : (Finset.Icc 2 k).filter Nat.Prime =
+          (if k.Prime then {k} else ∅) ∪ (Finset.Icc 2 (k - 1)).filter Nat.Prime := by
+        ext x
+        simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_Icc]
+        split_ifs with hkp
+        · simp only [Finset.mem_singleton]
+          constructor
+          · rintro ⟨⟨h2, hle⟩, hxp⟩
+            by_cases hxk : x = k
+            · exact Or.inl hxk
+            · exact Or.inr ⟨⟨h2, by omega⟩, hxp⟩
+          · rintro (rfl | ⟨⟨h2, hle⟩, hxp⟩)
+            · exact ⟨⟨hk, le_rfl⟩, hkp⟩
+            · exact ⟨⟨h2, by omega⟩, hxp⟩
+        · simp only [Finset.notMem_empty, false_or]
+          constructor
+          · rintro ⟨⟨h2, hle⟩, hxp⟩
+            exact ⟨⟨h2, by have : x ≠ k := fun h ↦ hkp (h ▸ hxp); omega⟩, hxp⟩
+          · rintro ⟨⟨h2, hle⟩, hxp⟩
+            exact ⟨⟨h2, by omega⟩, hxp⟩
+      have hdisj : Disjoint (if k.Prime then ({k} : Finset ℕ) else ∅)
+          ((Finset.Icc 2 (k - 1)).filter Nat.Prime) := by
+        split_ifs
+        · simp [Finset.disjoint_singleton_left]; omega
+        · simp
+      dsimp only [S]
+      rw [hsplit, Finset.sum_union hdisj, add_sub_cancel_right]
+      split_ifs <;> simp
+    have hsum_eq :
+        ∑ p ∈ (Finset.Ioc K n).filter Nat.Prime, Real.log (p : ℝ) / ((p : ℝ) * ((p : ℝ) - 1)) =
+          ∑ k ∈ Finset.Icc (K + 1) n, (S k - S (k - 1)) * g k := by
+      have hIoc : Finset.Ioc K n = Finset.Icc (K + 1) n := by
+        ext x; simp only [Finset.mem_Ioc, Finset.mem_Icc]; omega
+      rw [hIoc, Finset.sum_filter]
+      refine Finset.sum_congr rfl fun k hk ↦ ?_
+      rw [hS_diff k (by have := (Finset.mem_Icc.1 hk).1; omega)]
+      split_ifs <;> simp [g, div_eq_mul_inv]
+    rw [hsum_eq, sum_sub_mul_eq_abel S g K n hlt]
+    have hSK_nn : 0 ≤ S K * g (K + 1) := by
+      refine mul_nonneg (Finset.sum_nonneg fun p hp ↦
+        Real.log_nonneg (mod_cast (Finset.mem_filter.1 hp).2.one_le)) ?_
+      dsimp only [g]
+      have h1 : (0 : ℝ) < ((K + 1 : ℕ) : ℝ) := Nat.cast_pos.2 (by omega)
+      have h2 : (0 : ℝ) < ((K + 1 : ℕ) : ℝ) - 1 := by
+        have : (2 : ℝ) ≤ (K : ℝ) := mod_cast hK; push_cast; linarith
+      exact inv_nonneg.2 (mul_pos h1 h2).le
+    have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.2 (by omega)
+    have hn1_pos : (0 : ℝ) < (n : ℝ) - 1 := by
+      have : (3 : ℝ) ≤ (n : ℝ) := mod_cast (show 3 ≤ n by omega); linarith
+    have hSn_le : S n * g n ≤ 4 / ((n : ℝ) - 1) := by
+      calc S n * g n ≤ (4 * (n : ℝ)) * g n :=
+            mul_le_mul_of_nonneg_right (sum_prime_log_le_four_mul n)
+              (inv_nonneg.2 (mul_pos hn_pos hn1_pos).le)
+        _ = 4 / ((n : ℝ) - 1) := by dsimp only [g]; field_simp [hn_pos.ne', hn1_pos.ne']
+    have h_mid_le :
+        ∑ k ∈ Finset.Icc (K + 1) (n - 1), S k * (g k - g (k + 1)) ≤
+          8 / (K : ℝ) - 8 / ((n : ℝ) - 1) := by
+      have hterm (k : ℕ) (hk : k ∈ Finset.Icc (K + 1) (n - 1)) :
+          S k * (g k - g (k + 1)) ≤ 8 * (((k : ℝ) - 1)⁻¹ - ((k : ℝ)⁻¹)) := by
+        have hk3 : 3 ≤ k := by have := (Finset.mem_Icc.1 hk).1; omega
+        have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.2 (by omega)
+        have hk1_pos : (0 : ℝ) < (k : ℝ) - 1 := by
+          have : (3 : ℝ) ≤ (k : ℝ) := mod_cast hk3; linarith
+        have hkp1_pos : (0 : ℝ) < (k : ℝ) + 1 := by linarith
+        have hdiff : g k - g (k + 1) = 2 / (((k : ℝ) - 1) * (k : ℝ) * ((k : ℝ) + 1)) := by
+          dsimp only [g]
+          have hc : ((k + 1 : ℕ) : ℝ) = (k : ℝ) + 1 := by push_cast; ring
+          rw [hc]
+          field_simp [hk_pos.ne', hk1_pos.ne', hkp1_pos.ne']
+          ring
+        have hdiff_nn : 0 ≤ g k - g (k + 1) := by
+          rw [hdiff]; positivity
+        calc S k * (g k - g (k + 1))
+            ≤ (4 * (k : ℝ)) * (g k - g (k + 1)) :=
+              mul_le_mul_of_nonneg_right (sum_prime_log_le_four_mul k) hdiff_nn
+          _ = 8 / (((k : ℝ) - 1) * ((k : ℝ) + 1)) := by
+              rw [hdiff]; field_simp [hk_pos.ne', hk1_pos.ne', hkp1_pos.ne']; ring
+          _ ≤ 8 / (((k : ℝ) - 1) * (k : ℝ)) := by
+              refine div_le_div_of_nonneg_left (by norm_num) (mul_pos hk1_pos hk_pos) ?_
+              nlinarith
+          _ = 8 * (((k : ℝ) - 1)⁻¹ - ((k : ℝ)⁻¹)) := by
+              field_simp [hk_pos.ne', hk1_pos.ne']; ring
+      have htele :
+          ∑ k ∈ Finset.Icc (K + 1) (n - 1), (((k : ℝ) - 1)⁻¹ - ((k : ℝ)⁻¹)) =
+            (K : ℝ)⁻¹ - ((n : ℝ) - 1)⁻¹ := by
+        have hsub : ∀ m : ℕ, K ≤ m →
+            ∑ k ∈ Finset.Icc (K + 1) m, (((k : ℝ) - 1)⁻¹ - ((k : ℝ)⁻¹)) =
+              (K : ℝ)⁻¹ - (m : ℝ)⁻¹ := by
+          intro m hKm
+          induction m with
+          | zero => omega
+          | succ j ih =>
+            by_cases hKj : K = j + 1
+            · subst hKj; simp
+            · have h1 : Finset.Icc (K + 1) (j + 1) = insert (j + 1) (Finset.Icc (K + 1) j) := by
+                ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+              have hnot : j + 1 ∉ Finset.Icc (K + 1) j := by simp
+              rw [h1, Finset.sum_insert hnot, ih (by omega)]
+              have hc : ((j + 1 : ℕ) : ℝ) - 1 = (j : ℝ) := by push_cast; ring
+              rw [hc]; ring
+        have h := hsub (n - 1) (by omega)
+        rwa [Nat.cast_sub (by omega), Nat.cast_one] at h
+      calc ∑ k ∈ Finset.Icc (K + 1) (n - 1), S k * (g k - g (k + 1))
+          ≤ ∑ k ∈ Finset.Icc (K + 1) (n - 1), 8 * (((k : ℝ) - 1)⁻¹ - ((k : ℝ)⁻¹)) :=
+            Finset.sum_le_sum hterm
+        _ = 8 * ∑ k ∈ Finset.Icc (K + 1) (n - 1), (((k : ℝ) - 1)⁻¹ - ((k : ℝ)⁻¹)) :=
+            (Finset.mul_sum ..).symm
+        _ = 8 / (K : ℝ) - 8 / ((n : ℝ) - 1) := by rw [htele]; ring
+    have h4_nn : 0 ≤ 4 / ((n : ℝ) - 1) := by positivity
+    have h48 : 4 / ((n : ℝ) - 1) - 8 / ((n : ℝ) - 1) = -(4 / ((n : ℝ) - 1)) := by ring
+    calc S n * g n - S K * g (K + 1) + ∑ k ∈ Finset.Icc (K + 1) (n - 1), S k * (g k - g (k + 1))
+        ≤ 4 / ((n : ℝ) - 1) - 0 + (8 / (K : ℝ) - 8 / ((n : ℝ) - 1)) := by linarith [hSn_le, hSK_nn, h_mid_le]
+      _ ≤ 8 / (K : ℝ) := by linarith
+
+/-- For any nonzero natural number `m` and any finite set `S` of primes,
+`∑_{p ∈ S} v_p(m) * log p ≤ log m`. -/
+lemma sum_padicValNat_mul_log_le_log {S : Finset ℕ} (hS : ∀ p ∈ S, p.Prime)
+    {m : ℕ} (hm : 0 < m) :
+    ∑ p ∈ S, (padicValNat p m : ℝ) * Real.log (p : ℝ) ≤ Real.log (m : ℝ) := by
+  have hdvd : (∏ p ∈ S, p ^ padicValNat p m) ∣ m := by
+    induction S using Finset.induction with
+    | empty => simp
+    | insert a s ha ih =>
+      rw [Finset.prod_insert ha]
+      have haP : a.Prime := hS a (Finset.mem_insert_self a s)
+      have hcop : Nat.Coprime (a ^ padicValNat a m) (∏ q ∈ s, q ^ padicValNat q m) :=
+        Nat.Coprime.prod_right fun q hq ↦
+          ((Nat.coprime_primes haP (hS q (Finset.mem_insert_of_mem hq))).2
+            (fun h ↦ ha (h ▸ hq))).pow _ _
+      have ha_dvd : a ^ padicValNat a m ∣ m := by
+        rw [Nat.padicValNat_def]
+        exact pow_multiplicity_dvd a m
+      exact hcop.mul_dvd_of_dvd_of_dvd ha_dvd
+        (ih fun q hq ↦ hS q (Finset.mem_insert_of_mem hq))
+  have hle : (∏ p ∈ S, p ^ padicValNat p m) ≤ m := Nat.le_of_dvd hm hdvd
+  have hpos_each (p : ℕ) (hp : p ∈ S) : ((p ^ padicValNat p m : ℕ) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.2 (pow_pos (hS p hp).pos _).ne'
+  have hprod_pos : (0 : ℝ) < ((∏ p ∈ S, p ^ padicValNat p m : ℕ) : ℝ) :=
+    Nat.cast_pos.2 (Finset.prod_pos fun p hp ↦ pow_pos (hS p hp).pos _)
+  calc ∑ p ∈ S, (padicValNat p m : ℝ) * Real.log (p : ℝ)
+      = ∑ p ∈ S, Real.log ((p ^ padicValNat p m : ℕ) : ℝ) :=
+        Finset.sum_congr rfl fun p _ ↦ by rw [Nat.cast_pow, Real.log_pow]
+    _ = Real.log (∏ p ∈ S, ((p ^ padicValNat p m : ℕ) : ℝ)) :=
+        (Real.log_prod hpos_each).symm
+    _ = Real.log ((∏ p ∈ S, p ^ padicValNat p m : ℕ) : ℝ) := by rw [Nat.cast_prod]
+    _ ≤ Real.log (m : ℝ) := Real.log_le_log hprod_pos (mod_cast hle)
+
+variable {kBase : Type} [Field kBase] [NumberField kBase] [NumberField.IsTotallyReal kBase]
+variable {P : New.Parameters kBase}
+
+/-- The H.1 §7 reserve window length `N = ⌈6 b / K⌉₊` (`h1-full-proof-audit.md` §7 line 351). -/
+def h1ReserveCount (D : New.Data P) : ℕ :=
+  ⌈6 * D.b / (D.k : ℝ)⌉₊
+
+/-- The H.1 §7 reserve product `P_τ = ∏_{1 ≤ a ≤ N} ((l τ - N) + a)` (`h1-full-proof-audit.md` §7
+line 351). -/
+def h1ReserveProd (D : New.Data P) (l : D.Φ → ℕ) (τ : D.Φ) : ℕ :=
+  ∏ a ∈ Finset.Icc 1 (h1ReserveCount D), (l τ - h1ReserveCount D + a)
+
+lemma h1ReserveProd_pos (D : New.Data P) (l : D.Φ → ℕ) (τ : D.Φ) :
+    0 < h1ReserveProd D l τ :=
+  Finset.prod_pos fun a ha ↦ by have := (Finset.mem_Icc.1 ha).1; omega
+
+/-- **Explicit H.1 §7–§8 all-prime error envelope `E_p`** (`h1-full-proof-audit.md` eqs. (12)–(14)),
+uniform over all `p`-adic readings above `p` and supported on
+`S_bad ∪ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime`. -/
+def h1ErrorEnvelope (D : New.Data P) (S_bad : Finset ℕ) (l : D.Φ → ℕ) (p : ℕ) : ℝ :=
+  if p ∈ S_bad then
+    (D.f : ℝ) * (D.x ^ 42 + (D.offWeight : ℝ)) / ((p : ℝ) - 1) +
+      (D.f : ℝ) * (D.offWeight : ℝ) * (Real.log (2 * D.b) / Real.log (p : ℝ) + 2)
+  else if p ∈ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime then
+    if p ≤ D.k then
+      (D.f : ℝ) * (D.x ^ 42 + (D.offWeight : ℝ)) / ((p : ℝ) - 1) +
+        (D.f : ℝ) * ((D.offWeight : ℝ) * (Real.log (2 * D.b) / Real.log (p : ℝ) + 2) +
+          2 * D.b / ((D.k : ℝ) * (p : ℝ))) +
+        ((D.f : ℝ) / 2) * (2 + Real.log (2 * D.b) / Real.log (p : ℝ))
+    else
+      2 * (∑ τ : D.Φ, (padicValNat p (h1ReserveProd D l τ) : ℝ)) +
+        (D.f : ℝ) * ((D.offWeight : ℝ) + D.x ^ 42) / ((p : ℝ) - 1) +
+        (D.f : ℝ) * (D.b + D.x ^ 42) / ((p : ℝ) * ((p : ℝ) - 1))
+  else 0
+
+lemma h1ErrorEnvelope_nonneg (D : New.Data P) {S_bad : Finset ℕ}
+    (hS_prime : ∀ p ∈ S_bad, p.Prime) (l : D.Φ → ℕ) (p : ℕ) :
+    0 ≤ h1ErrorEnvelope D S_bad l p := by
+  have hb_ge2 : (2 : ℝ) ≤ D.b := D.le_of_hasLogBound
+  have hlog2b : 0 ≤ Real.log (2 * D.b) := Real.log_nonneg (by linarith)
+  have hx_nn : 0 ≤ D.x ^ 42 := by
+    have : (1 : ℝ) ≤ D.x := D.le_of_hasLogBound; positivity
+  unfold h1ErrorEnvelope
+  split_ifs with h1 h2 h3
+  · have hp2 : (2 : ℝ) ≤ (p : ℝ) := mod_cast (hS_prime p h1).two_le
+    have hlogp : 0 ≤ Real.log (p : ℝ) := Real.log_nonneg (by linarith)
+    have hp1 : 0 ≤ (p : ℝ) - 1 := by linarith
+    positivity
+  · have hp2 : (2 : ℝ) ≤ (p : ℝ) := mod_cast (Finset.mem_filter.1 h2).2.two_le
+    have hlogp : 0 ≤ Real.log (p : ℝ) := Real.log_nonneg (by linarith)
+    have hp1 : 0 ≤ (p : ℝ) - 1 := by linarith
+    positivity
+  · have hp2 : (2 : ℝ) ≤ (p : ℝ) := mod_cast (Finset.mem_filter.1 h2).2.two_le
+    have hp1 : 0 ≤ (p : ℝ) - 1 := by linarith
+    have hsum_nn : 0 ≤ ∑ τ : D.Φ, (padicValNat p (h1ReserveProd D l τ) : ℝ) :=
+      Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
+    positivity
+  · exact le_rfl
+
+lemma h1ErrorEnvelope_eq_zero_of_notMem (D : New.Data P) (S_bad : Finset ℕ) (l : D.Φ → ℕ)
+    {p : ℕ} (hp : p ∉ S_bad ∪ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime) :
+    h1ErrorEnvelope D S_bad l p = 0 := by
+  rw [Finset.mem_union, not_or] at hp
+  simp [h1ErrorEnvelope, hp.1, hp.2]
+
+/-- **Unconditional proof of H.1 §8 eq. (15) (`h1-full-proof-audit.md` lines 431–457):**
+for EVERY totally real `kBase`, `P : Parameters kBase`, `D : Data P`, finite prime set `S_bad`,
+and near-weight profile `l` (`D.weight τ ≤ l τ ≤ D.weight τ + D.x ^ 42`), the explicit prime error
+envelope `h1ErrorEnvelope D S_bad l` satisfies eq. (15) unconditionally:
+`∑_{p ∈ S_err} E_p log p ≤ 100 f (b/K) log(2b) + 100 (1 + C_S + |S_bad|) f K (H + o) log(2b)`. -/
+theorem h1ErrorEnvelope_sum_le (D : New.Data P) {S_bad : Finset ℕ}
+    (hS_prime : ∀ p ∈ S_bad, p.Prime) {l : D.Φ → ℕ}
+    (hl : ∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42) :
+    ∑ p ∈ S_bad ∪ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime,
+        h1ErrorEnvelope D S_bad l p * Real.log (p : ℝ) ≤
+      100 * (D.f : ℝ) * (D.b / (D.k : ℝ)) * Real.log (2 * D.b) +
+        100 * (1 + ∑ p ∈ S_bad, Real.log (p : ℝ) + (S_bad.card : ℝ)) * (D.f : ℝ) * (D.k : ℝ) *
+          (D.x ^ 42 + (D.offWeight : ℝ)) * Real.log (2 * D.b) := by
+  set P_all : Finset ℕ := (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime
+  set P_small : Finset ℕ := (Finset.Icc 2 D.k).filter Nat.Prime
+  set P_mid : Finset ℕ := (Finset.Ioc D.k (2 * D.natB)).filter Nat.Prime
+  set C_S : ℝ := ∑ p ∈ S_bad, Real.log (p : ℝ)
+  set H : ℝ := D.x ^ 42
+  set o : ℝ := (D.offWeight : ℝ)
+  set f : ℝ := (D.f : ℝ)
+  set K : ℝ := (D.k : ℝ)
+  set b : ℝ := D.b
+  set L : ℝ := Real.log (2 * b)
+  -- Basic parameter inequalities on `D : New.Data P`.
+  have hb_ge2 : (2 : ℝ) ≤ b := D.le_of_hasLogBound
+  have hK_ge3 : (3 : ℝ) ≤ K := D.le_of_hasLogBound
+  have hK_nat : 3 ≤ D.k := Nat.cast_le (α := ℝ).1 (by simpa [K] using hK_ge3)
+  have hK_pos : 0 < K := by linarith
+  have hb_div_K : (1 : ℝ) ≤ b / K := D.le_of_hasLogBound
+  have hK_le_b : K ≤ b := by
+    have := (one_le_div hK_pos).1 hb_div_K; linarith
+  have hH_le_b : H ≤ b := D.le_of_hasLogBound
+  have hx_ge1 : (1 : ℝ) ≤ D.x := D.le_of_hasLogBound
+  have hH_ge1 : (1 : ℝ) ≤ H := one_le_pow₀ hx_ge1
+  have ho_nn : 0 ≤ o := Nat.cast_nonneg _
+  have hf_nn : 0 ≤ f := Nat.cast_nonneg _
+  have hCS_nn : 0 ≤ C_S := Finset.sum_nonneg fun p hp ↦
+    Real.log_nonneg (mod_cast (hS_prime p hp).one_le)
+  have hL_ge1 : (1 : ℝ) ≤ L := by
+    have h4 : (4 : ℝ) ≤ 2 * b := by linarith
+    have h2 : (1 : ℝ) < Real.log 4 := by
+      have h4eq : (4 : ℝ) = (2 : ℝ) ^ (2 : ℕ) := by norm_num
+      rw [h4eq, Real.log_pow]; push_cast; linarith [Real.log_two_gt_d9]
+    exact h2.le.trans (Real.log_le_log (by norm_num) h4)
+  have h2natB_cast : ((2 * D.natB : ℕ) : ℝ) = 2 * b := by
+    rw [Nat.cast_mul, Nat.cast_ofNat, D.cast_natB]
+  have h2natB_ge2 : 2 ≤ 2 * D.natB := by
+    have : (2 : ℝ) ≤ (D.natB : ℝ) := by rw [D.cast_natB]; exact hb_ge2
+    have : 2 ≤ D.natB := by exact_mod_cast this
+    omega
+  -- Split `S_bad ∪ P_all` into `S_bad` and `P_all \ S_bad`, then `P_all \ S_bad ⊆ P_small ∪ P_mid`.
+  have h_union :
+      ∑ p ∈ S_bad ∪ P_all, h1ErrorEnvelope D S_bad l p * Real.log (p : ℝ) =
+        ∑ p ∈ S_bad, h1ErrorEnvelope D S_bad l p * Real.log (p : ℝ) +
+          ∑ p ∈ P_all \ S_bad, h1ErrorEnvelope D S_bad l p * Real.log (p : ℝ) := by
+    rw [← Finset.union_sdiff_self_eq_union, Finset.sum_union disjoint_sdiff_self_right]
+  -- Bound 1: `S_bad` sum ≤ `(3 * C_S + |S_bad|) * f * (H + o) * L`.
+  have h_bad_le :
+      ∑ p ∈ S_bad, h1ErrorEnvelope D S_bad l p * Real.log (p : ℝ) ≤
+        (3 * C_S + (S_bad.card : ℝ)) * f * (H + o) * L := by
+    have hterm (p : ℕ) (hp : p ∈ S_bad) :
+        h1ErrorEnvelope D S_bad l p * Real.log (p : ℝ) ≤
+          f * (H + o) * Real.log (p : ℝ) + f * o * (L + 2 * Real.log (p : ℝ)) := by
+      have hpP := hS_prime p hp
+      have hp2 : (2 : ℝ) ≤ (p : ℝ) := mod_cast hpP.two_le
+      have hp1 : (1 : ℝ) ≤ (p : ℝ) - 1 := by linarith
+      have hlogp_pos : 0 < Real.log (p : ℝ) := Real.log_pos (by linarith)
+      simp only [h1ErrorEnvelope, hp, ↓reduceIte, add_mul]
+      have hA : f * (H + o) / ((p : ℝ) - 1) * Real.log (p : ℝ) ≤ f * (H + o) * Real.log (p : ℝ) := by
+        rw [div_mul_eq_mul_div]
+        exact div_le_self (by positivity) hp1
+      have hB : f * o * (L / Real.log (p : ℝ) + 2) * Real.log (p : ℝ) =
+          f * o * (L + 2 * Real.log (p : ℝ)) := by
+        field_simp [hlogp_pos.ne']
+      linarith
+    calc ∑ p ∈ S_bad, h1ErrorEnvelope D S_bad l p * Real.log (p : ℝ)
+        ≤ ∑ p ∈ S_bad, (f * (H + o) * Real.log (p : ℝ) + f * o * (L + 2 * Real.log (p : ℝ))) :=
+          Finset.sum_le_sum hterm
+      _ = f * (H + o) * C_S + f * o * ((S_bad.card : ℝ) * L + 2 * C_S) := by
+          simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul, C_S]
+      _ ≤ f * (H + o) * (C_S * L) + f * (H + o) * ((S_bad.card : ℝ) * L + 2 * (C_S * L)) := by
+          have hCL : C_S ≤ C_S * L := le_mul_of_one_le_right hCS_nn hL_ge1
+          have hoH : f * o ≤ f * (H + o) := mul_le_mul_of_nonneg_left (by linarith) hf_nn
+          have h1 := mul_le_mul_of_nonneg_left hCL (show 0 ≤ f * (H + o) by positivity)
+          have h2 : f * o * ((S_bad.card : ℝ) * L + 2 * C_S) ≤
+              f * (H + o) * ((S_bad.card : ℝ) * L + 2 * (C_S * L)) :=
+            mul_le_mul hoH (by linarith) (by positivity) (by positivity)
+          linarith
+      _ = (3 * C_S + (S_bad.card : ℝ)) * f * (H + o) * L := by ring
+  -- Bound 2: `P_all \ S_bad` split into `p ≤ D.k` and `D.k < p`.
+  have h_nonbad_le :
+      ∑ p ∈ P_all \ S_bad, h1ErrorEnvelope D S_bad l p * Real.log (p : ℝ) ≤
+        (∑ p ∈ P_small,
+          (f * (H + o) / ((p : ℝ) - 1) +
+            f * (o * (L / Real.log (p : ℝ) + 2) + 2 * b / (K * (p : ℝ))) +
+            (f / 2) * (2 + L / Real.log (p : ℝ))) * Real.log (p : ℝ)) +
+        (∑ p ∈ P_mid,
+          (2 * (∑ τ : D.Φ, (padicValNat p (h1ReserveProd D l τ) : ℝ)) +
+            f * (o + H) / ((p : ℝ) - 1) +
+            f * (b + H) / ((p : ℝ) * ((p : ℝ) - 1))) * Real.log (p : ℝ)) := by
+    let F_s (p : ℕ) : ℝ :=
+      (f * (H + o) / ((p : ℝ) - 1) +
+        f * (o * (L / Real.log (p : ℝ) + 2) + 2 * b / (K * (p : ℝ))) +
+        (f / 2) * (2 + L / Real.log (p : ℝ))) * Real.log (p : ℝ)
+    let F_m (p : ℕ) : ℝ :=
+      (2 * (∑ τ : D.Φ, (padicValNat p (h1ReserveProd D l τ) : ℝ)) +
+        f * (o + H) / ((p : ℝ) - 1) +
+        f * (b + H) / ((p : ℝ) * ((p : ℝ) - 1))) * Real.log (p : ℝ)
+    have hFs_nn (p : ℕ) (hp : p ∈ P_small) : 0 ≤ F_s p := by
+      have hp2 : (2 : ℝ) ≤ (p : ℝ) := mod_cast (Finset.mem_filter.1 hp).2.two_le
+      have hp1 : 0 ≤ (p : ℝ) - 1 := by linarith
+      have hlogp : 0 ≤ Real.log (p : ℝ) := Real.log_nonneg (by linarith)
+      dsimp only [F_s]; positivity
+    have hFm_nn (p : ℕ) (hp : p ∈ P_mid) : 0 ≤ F_m p := by
+      have hp2 : (2 : ℝ) ≤ (p : ℝ) := mod_cast (Finset.mem_filter.1 hp).2.two_le
+      have hp1 : 0 ≤ (p : ℝ) - 1 := by linarith
+      have hlogp : 0 ≤ Real.log (p : ℝ) := Real.log_nonneg (by linarith)
+      have hsum_nn : 0 ≤ ∑ τ : D.Φ, (padicValNat p (h1ReserveProd D l τ) : ℝ) :=
+        Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
+      dsimp only [F_m]; positivity
+    rw [← Finset.sum_filter_add_sum_filter_not (P_all \ S_bad) (fun p ↦ p ≤ D.k)]
+    refine add_le_add ?_ ?_
+    · have hsub : (P_all \ S_bad).filter (fun p ↦ p ≤ D.k) ⊆ P_small := by
+        intro p hp
+        simp only [Finset.mem_filter, Finset.mem_sdiff, Finset.mem_Icc, P_all, P_small] at hp ⊢
+        exact ⟨⟨hp.1.1.1.1, hp.2⟩, hp.1.1.2⟩
+      calc ∑ p ∈ (P_all \ S_bad).filter (fun p ↦ p ≤ D.k),
+              h1ErrorEnvelope D S_bad l p * Real.log (p : ℝ)
+          = ∑ p ∈ (P_all \ S_bad).filter (fun p ↦ p ≤ D.k), F_s p := by
+            refine Finset.sum_congr rfl fun p hp ↦ ?_
+            simp only [Finset.mem_filter, Finset.mem_sdiff] at hp
+            have hp1 : p ∈ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime := hp.1.1
+            simp only [h1ErrorEnvelope, hp.1.2, hp1, hp.2, ↓reduceIte, F_s, H, o, f, K, b, L]
+        _ ≤ ∑ p ∈ P_small, F_s p := Finset.sum_le_sum_of_subset_of_nonneg hsub fun p hp _ ↦ hFs_nn p hp
+    · have hsub : (P_all \ S_bad).filter (fun p ↦ ¬p ≤ D.k) ⊆ P_mid := by
+        intro p hp
+        simp only [Finset.mem_filter, Finset.mem_sdiff, Finset.mem_Icc, Finset.mem_Ioc, P_all,
+          P_mid] at hp ⊢
+        exact ⟨⟨by omega, hp.1.1.1.2⟩, hp.1.1.2⟩
+      calc ∑ p ∈ (P_all \ S_bad).filter (fun p ↦ ¬p ≤ D.k),
+              h1ErrorEnvelope D S_bad l p * Real.log (p : ℝ)
+          = ∑ p ∈ (P_all \ S_bad).filter (fun p ↦ ¬p ≤ D.k), F_m p := by
+            refine Finset.sum_congr rfl fun p hp ↦ ?_
+            simp only [Finset.mem_filter, Finset.mem_sdiff] at hp
+            have hp1 : p ∈ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime := hp.1.1
+            simp only [h1ErrorEnvelope, hp.1.2, hp1, hp.2, ↓reduceIte, F_m, H, o, f, b]
+        _ ≤ ∑ p ∈ P_mid, F_m p := Finset.sum_le_sum_of_subset_of_nonneg hsub fun p hp _ ↦ hFm_nn p hp
+  -- Bound 3: Small-prime sum `P_small`.
+  have h_small_le :
+      ∑ p ∈ P_small,
+        (f * (H + o) / ((p : ℝ) - 1) +
+          f * (o * (L / Real.log (p : ℝ) + 2) + 2 * b / (K * (p : ℝ))) +
+          (f / 2) * (2 + L / Real.log (p : ℝ))) * Real.log (p : ℝ) ≤
+        32 * f * (b / K) * L + 30 * f * K * (H + o) * L := by
+    have h_cardK : (P_small.card : ℝ) ≤ K := by
+      have hsub : P_small ⊆ Finset.Icc 1 D.k := fun p hp ↦ by
+        simp only [P_small, Finset.mem_filter, Finset.mem_Icc] at hp ⊢; omega
+      have hle : P_small.card ≤ D.k := by
+        simpa using Finset.card_le_card hsub
+      exact Nat.cast_le (α := ℝ).2 hle
+    have h_thetaK : ∑ p ∈ P_small, Real.log (p : ℝ) ≤ 4 * K := sum_prime_log_le_four_mul D.k
+    have h_predK : ∑ p ∈ P_small, Real.log (p : ℝ) / ((p : ℝ) - 1) ≤ 16 * L := by
+      have h1 := sum_prime_log_div_pred_le (n := D.k) (by omega)
+      have hlogK_le : Real.log K ≤ L := Real.log_le_log hK_pos (by linarith)
+      linarith
+    have h_invpK : ∑ p ∈ P_small, Real.log (p : ℝ) / (p : ℝ) ≤ 16 * L := by
+      refine (Finset.sum_le_sum fun p hp ↦ ?_).trans h_predK
+      have hp2 : (2 : ℝ) ≤ (p : ℝ) := mod_cast (Finset.mem_filter.1 hp).2.two_le
+      have hlogp : 0 ≤ Real.log (p : ℝ) := Real.log_nonneg (by linarith)
+      exact div_le_div_of_nonneg_left hlogp (by linarith) (by linarith)
+    have hterm_eq (p : ℕ) (hp : p ∈ P_small) :
+        (f * (H + o) / ((p : ℝ) - 1) +
+          f * (o * (L / Real.log (p : ℝ) + 2) + 2 * b / (K * (p : ℝ))) +
+          (f / 2) * (2 + L / Real.log (p : ℝ))) * Real.log (p : ℝ) =
+        f * (H + o) * (Real.log (p : ℝ) / ((p : ℝ) - 1)) +
+          f * o * L + 2 * f * o * Real.log (p : ℝ) +
+          2 * f * (b / K) * (Real.log (p : ℝ) / (p : ℝ)) +
+          f * Real.log (p : ℝ) + (f / 2) * L := by
+      have hp2 : (2 : ℝ) ≤ (p : ℝ) := mod_cast (Finset.mem_filter.1 hp).2.two_le
+      have hlogp_pos : 0 < Real.log (p : ℝ) := Real.log_pos (by linarith)
+      have hp_pos : (0 : ℝ) < (p : ℝ) := by linarith
+      have hp1_pos : (0 : ℝ) < (p : ℝ) - 1 := by linarith
+      field_simp [hlogp_pos.ne', hp_pos.ne', hp1_pos.ne', hK_pos.ne']
+      ring
+    rw [Finset.sum_congr rfl hterm_eq]
+    simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
+    have hA : f * (H + o) * ∑ p ∈ P_small, Real.log (p : ℝ) / ((p : ℝ) - 1) ≤
+        16 * f * (H + o) * L := by
+      have := mul_le_mul_of_nonneg_left h_predK (show 0 ≤ f * (H + o) by positivity)
+      linarith
+    have hB : 2 * f * (b / K) * ∑ p ∈ P_small, Real.log (p : ℝ) / (p : ℝ) ≤
+        32 * f * (b / K) * L := by
+      have := mul_le_mul_of_nonneg_left h_invpK (show 0 ≤ 2 * f * (b / K) by positivity)
+      linarith
+    have hC : (P_small.card : ℝ) * (f * o * L) ≤ f * K * o * L := by
+      have h1 := mul_le_mul_of_nonneg_right h_cardK (show 0 ≤ f * o * L by positivity)
+      linarith
+    have hD : 2 * f * o * ∑ p ∈ P_small, Real.log (p : ℝ) ≤ 8 * f * K * o * L := by
+      have h1 := mul_le_mul_of_nonneg_left h_thetaK (show 0 ≤ 2 * f * o by positivity)
+      have h2 : 8 * f * o * K ≤ 8 * f * o * K * L := le_mul_of_one_le_right (by positivity) hL_ge1
+      linarith
+    have hE : f * ∑ p ∈ P_small, Real.log (p : ℝ) ≤ 4 * f * K * (H + o) * L := by
+      have h1 := mul_le_mul_of_nonneg_left h_thetaK hf_nn
+      have h2 : 4 * f * K ≤ 4 * f * K * (H + o) := le_mul_of_one_le_right (by positivity) (by linarith)
+      have h3 : 4 * f * K * (H + o) ≤ 4 * f * K * (H + o) * L :=
+        le_mul_of_one_le_right (by positivity) hL_ge1
+      linarith
+    have hF : (P_small.card : ℝ) * (f / 2 * L) ≤ f * K * (H + o) * L := by
+      have h1 : (P_small.card : ℝ) * (f / 2 * L) ≤ K * (f / 2 * L) :=
+        mul_le_mul_of_nonneg_right h_cardK (by positivity)
+      have h2 : (f * K * L) * (1 / 2 : ℝ) ≤ (f * K * L) * (H + o) :=
+        mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      linarith
+    have hA' : 16 * f * (H + o) * L ≤ 16 * f * K * (H + o) * L := by
+      have h1 := mul_le_mul_of_nonneg_left (show (1 : ℝ) ≤ K by linarith)
+        (show 0 ≤ 16 * f * (H + o) * L by positivity)
+      linarith
+    have hCD : f * K * o * L + 8 * f * K * o * L ≤ 9 * f * K * (H + o) * L := by
+      have h1 := mul_le_mul_of_nonneg_left (show o ≤ H + o by linarith)
+        (show 0 ≤ 9 * f * K * L by positivity)
+      linarith
+    linarith
+  -- Bound 4: Middle-prime sum `P_mid` ≤ `30 * f * (b / K) * L + 16 * f * (H + o) * L`.
+  have h_mid_le :
+      ∑ p ∈ P_mid,
+        (2 * (∑ τ : D.Φ, (padicValNat p (h1ReserveProd D l τ) : ℝ)) +
+          f * (o + H) / ((p : ℝ) - 1) +
+          f * (b + H) / ((p : ℝ) * ((p : ℝ) - 1))) * Real.log (p : ℝ) ≤
+        30 * f * (b / K) * L + 16 * f * (H + o) * L := by
+    have hterm_eq (p : ℕ) :
+        (2 * (∑ τ : D.Φ, (padicValNat p (h1ReserveProd D l τ) : ℝ)) +
+          f * (o + H) / ((p : ℝ) - 1) +
+          f * (b + H) / ((p : ℝ) * ((p : ℝ) - 1))) * Real.log (p : ℝ) =
+        2 * (∑ τ : D.Φ, (padicValNat p (h1ReserveProd D l τ) : ℝ) * Real.log (p : ℝ)) +
+          f * (o + H) * (Real.log (p : ℝ) / ((p : ℝ) - 1)) +
+          f * (b + H) * (Real.log (p : ℝ) / ((p : ℝ) * ((p : ℝ) - 1))) := by
+      rw [add_mul, add_mul, mul_assoc, Finset.sum_mul, div_mul_eq_mul_div, div_mul_eq_mul_div,
+        mul_div_assoc, mul_div_assoc]
+    simp_rw [hterm_eq, Finset.sum_add_distrib, ← Finset.mul_sum]
+    -- Reserve sum ≤ 14 * f * (b / K) * L.
+    have h_res_le :
+        2 * ∑ p ∈ P_mid, ∑ τ : D.Φ, (padicValNat p (h1ReserveProd D l τ) : ℝ) * Real.log (p : ℝ) ≤
+          14 * f * (b / K) * L := by
+      rw [Finset.sum_comm]
+      have hN_le : (h1ReserveCount D : ℝ) ≤ 7 * (b / K) := by
+        have h1 : (h1ReserveCount D : ℝ) < 6 * b / K + 1 :=
+          Nat.ceil_lt_add_one (by positivity)
+        have h2 : 6 * b / K + 1 = 6 * (b / K) + 1 := by ring
+        linarith
+      have h_each (τ : D.Φ) :
+          ∑ p ∈ P_mid, (padicValNat p (h1ReserveProd D l τ) : ℝ) * Real.log (p : ℝ) ≤
+            7 * (b / K) * L := by
+        have hlog_le := sum_padicValNat_mul_log_le_log (S := P_mid)
+          (fun p hp ↦ (Finset.mem_filter.1 hp).2) (h1ReserveProd_pos D l τ)
+        have hl_le_2b : (l τ : ℝ) ≤ 2 * b := by
+          have hw_le_b : (D.weight τ : ℝ) ≤ b := by
+            have h1 : (D.weight τ : ℝ) ≤ (D.natB : ℝ) ∨ (D.weight τ : ℝ) ≤ (D.offWeight : ℝ) := by
+              rw [D.weight_eq τ]
+              split_ifs
+              · exact Or.inl le_rfl
+              · exact Or.inr le_rfl
+            have hoff_le_b : (D.offWeight : ℝ) ≤ b := D.le_of_hasLogBound
+            rcases h1 with h | h
+            · linarith [D.cast_natB]
+            · exact h.trans hoff_le_b
+          linarith [(hl τ).2]
+        have hP_le : (h1ReserveProd D l τ : ℝ) ≤ (2 * b) ^ h1ReserveCount D := by
+          rw [h1ReserveProd, Nat.cast_prod]
+          calc ∏ a ∈ Finset.Icc 1 (h1ReserveCount D), ((l τ - h1ReserveCount D + a : ℕ) : ℝ)
+              ≤ ∏ _a ∈ Finset.Icc 1 (h1ReserveCount D), (2 * b) := by
+                refine Finset.prod_le_prod₀ (fun _ _ ↦ Nat.cast_nonneg _) fun a ha ↦ ?_
+                have ha_le : a ≤ h1ReserveCount D := (Finset.mem_Icc.1 ha).2
+                have hnat : l τ - h1ReserveCount D + a ≤ max (l τ) (h1ReserveCount D) := by omega
+                have hmax : ((max (l τ) (h1ReserveCount D) : ℕ) : ℝ) ≤ 2 * b := by
+                  rw [Nat.cast_max]
+                  refine max_le hl_le_2b ?_
+                  have h7 : 7 * (b / K) ≤ 2 * b := by
+                    have hK_ge4 : (4 : ℝ) ≤ K := D.le_of_hasLogBound
+                    have h74 : 7 * (b / K) ≤ 7 * (b / 4) :=
+                      mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_left (by linarith)
+                        (by norm_num) hK_ge4) (by norm_num)
+                    linarith
+                  exact hN_le.trans h7
+                exact (mod_cast hnat : ((l τ - h1ReserveCount D + a : ℕ) : ℝ) ≤ _).trans hmax
+            _ = (2 * b) ^ h1ReserveCount D := by simp
+        have hlogP : Real.log (h1ReserveProd D l τ : ℝ) ≤ (h1ReserveCount D : ℝ) * L := by
+          calc Real.log (h1ReserveProd D l τ : ℝ)
+              ≤ Real.log ((2 * b) ^ h1ReserveCount D) :=
+                Real.log_le_log (Nat.cast_pos.2 (h1ReserveProd_pos D l τ)) hP_le
+            _ = (h1ReserveCount D : ℝ) * L := Real.log_pow (2 * b) (h1ReserveCount D)
+        exact hlog_le.trans (hlogP.trans (mul_le_mul_of_nonneg_right hN_le (by linarith)))
+      calc 2 * ∑ τ : D.Φ, ∑ p ∈ P_mid, (padicValNat p (h1ReserveProd D l τ) : ℝ) * Real.log (p : ℝ)
+          ≤ 2 * ∑ _τ : D.Φ, (7 * (b / K) * L) :=
+            mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun τ _ ↦ h_each τ) (by norm_num)
+        _ = 14 * f * (b / K) * L := by simp [f, New.Data.f]; ring
+    -- `1 / (p - 1)` sum on `P_mid ⊆ P_all` ≤ `16 * f * (H + o) * L`.
+    have h_pred_mid :
+        f * (o + H) * ∑ p ∈ P_mid, Real.log (p : ℝ) / ((p : ℝ) - 1) ≤ 16 * f * (H + o) * L := by
+      have hsub : P_mid ⊆ P_all := fun p hp ↦ by
+        simp only [P_mid, P_all, Finset.mem_filter, Finset.mem_Ioc, Finset.mem_Icc] at hp ⊢
+        exact ⟨⟨by omega, hp.1.2⟩, hp.2⟩
+      have hsum : ∑ p ∈ P_mid, Real.log (p : ℝ) / ((p : ℝ) - 1) ≤ 16 * L := by
+        calc ∑ p ∈ P_mid, Real.log (p : ℝ) / ((p : ℝ) - 1)
+            ≤ ∑ p ∈ P_all, Real.log (p : ℝ) / ((p : ℝ) - 1) :=
+              Finset.sum_le_sum_of_subset_of_nonneg hsub fun p hp _ ↦ by
+                have hp2 : (2 : ℝ) ≤ (p : ℝ) := mod_cast (Finset.mem_filter.1 hp).2.two_le
+                exact div_nonneg (Real.log_nonneg (by linarith)) (by linarith)
+          _ ≤ 8 * (1 + Real.log ((2 * D.natB : ℕ) : ℝ)) := sum_prime_log_div_pred_le h2natB_ge2
+          _ = 8 * (1 + L) := by rw [h2natB_cast]
+          _ ≤ 16 * L := by linarith
+      have := mul_le_mul_of_nonneg_left hsum (show 0 ≤ f * (o + H) by positivity)
+      linarith
+    -- `1 / (p (p - 1))` sum on `P_mid` ≤ `16 * f * (b / K) * L`.
+    have h_tail_mid :
+        f * (b + H) * ∑ p ∈ P_mid, Real.log (p : ℝ) / ((p : ℝ) * ((p : ℝ) - 1)) ≤
+          16 * f * (b / K) * L := by
+      have h1 : ∑ p ∈ P_mid, Real.log (p : ℝ) / ((p : ℝ) * ((p : ℝ) - 1)) ≤ 8 / K :=
+        sum_prime_log_div_mul_pred_le (by omega)
+      have h2 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ f * (b + H) by positivity)
+      have h3 : f * (b + H) * (8 / K) ≤ f * (2 * b) * (8 / K) := by
+        refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+        nlinarith
+      have h4 : f * (2 * b) * (8 / K) = 16 * f * (b / K) := by ring
+      have h5 : 16 * f * (b / K) ≤ 16 * f * (b / K) * L :=
+        le_mul_of_one_le_right (by positivity) hL_ge1
+      linarith
+    linarith
+  -- Combine Bounds 1, 2, 3, 4: `32 + 30 = 62 ≤ 100` and `30 + 16 + 3 = 49 ≤ 100`.
+  have h16_le : 16 * f * (H + o) * L ≤ 16 * f * K * (H + o) * L := by
+    have h1 := mul_le_mul_of_nonneg_left (show (1 : ℝ) ≤ K by linarith)
+      (show 0 ≤ 16 * f * (H + o) * L by positivity)
+    linarith
+  have hbad_le' : (3 * C_S + (S_bad.card : ℝ)) * f * (H + o) * L ≤
+      3 * (C_S + (S_bad.card : ℝ)) * f * K * (H + o) * L := by
+    have h1 : (3 * C_S + (S_bad.card : ℝ)) ≤ 3 * (C_S + (S_bad.card : ℝ)) * K := by
+      have hcard_nn : (0 : ℝ) ≤ (S_bad.card : ℝ) := Nat.cast_nonneg _
+      nlinarith
+    have h2 := mul_le_mul_of_nonneg_right h1 (show 0 ≤ f * (H + o) * L by positivity)
+    linarith
+  have h62_le : (32 + 30) * f * (b / K) * L ≤ 100 * f * (b / K) * L := by
+    have h1 := mul_le_mul_of_nonneg_right (show (32 + 30 : ℝ) ≤ 100 by norm_num)
+      (show 0 ≤ f * (b / K) * L by positivity)
+    linarith
+  have h49_le :
+      3 * (C_S + (S_bad.card : ℝ)) * f * K * (H + o) * L +
+          (30 + 16) * f * K * (H + o) * L ≤
+        100 * (1 + C_S + (S_bad.card : ℝ)) * f * K * (H + o) * L := by
+    have h1 : 3 * (C_S + (S_bad.card : ℝ)) + (30 + 16) ≤ 100 * (1 + C_S + (S_bad.card : ℝ)) := by
+      have hcard_nn : (0 : ℝ) ≤ (S_bad.card : ℝ) := Nat.cast_nonneg _
+      linarith
+    have h2 := mul_le_mul_of_nonneg_right h1 (show 0 ≤ f * K * (H + o) * L by positivity)
+    linarith
+  linarith
+
+/-- **Direct constructor for `H1FormalModuleAttainment` using the proved `h1ErrorEnvelope`:**
+discharges `E`, `hE_nn`, `hE_supp`, and `hE_sum` (H.1 §8 eq. (15)) UNCONDITIONALLY, so Team E
+(`erh-25`) only supplies `(F, h_exit, h_exit_nn, h_exit_avg, S_bad, hS_prime, hS_bd)` and local
+attainment `p ^ (-(h_exit + h1ErrorEnvelope D S_bad l p)) ≤ ‖v α‖` on `powerOneMarginalImage TM l`! -/
+def H1FormalModuleAttainment.of_h1ErrorEnvelope {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) {l : D.Φ → ℕ}
+    (hl : ∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42)
+    (F : IntermediateField ℚ ℂ) [NumberField F]
+    (h_exit : New.FinPlace F → ℝ)
+    (h_exit_nn : ∀ v : New.FinPlace F, 0 ≤ h_exit v)
+    (h_exit_avg : ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) →
+      2 * ∑ p ∈ T, New.avgOverPrimesAbove F p h_exit * Real.log (p : ℝ) ≤
+        ∑ τ : D.Φ, D.primeSum (D.weight τ) τ)
+    (S_bad : Finset ℕ) (hS_prime : ∀ p ∈ S_bad, p.Prime)
+    (hS_bd : ∑ p ∈ S_bad, Real.log (p : ℝ) + (S_bad.card : ℝ) ≤ P.constantBound)
+    (attained_offLevel : ∀ ι : New.PrimePadicIso,
+      (ι.prime : ℕ) ≠ D.levelPrime 0 → (ι.prime : ℕ) ≠ D.levelPrime 1 →
+      letI : New.PadicPlace ι.prime := ⟨New.complexToCp ι.iso⟩
+      ∃ (v : MarginalIdx D.Φ l → ℂ_[ι.prime]) (α : MarginalIdx D.Φ l),
+        v ∈ powerOneMarginalImage (D := D) TM l ∧
+        ((ι.prime : ℕ) : ℝ) ^ (-(h_exit (ι.placeBelow F) +
+          h1ErrorEnvelope D S_bad l ι.prime)) ≤ ‖v α‖) :
+    H1FormalModuleAttainment (D := D) TM l where
+  F := F
+  numberField_F := inferInstance
+  h_exit := h_exit
+  h_exit_nn := h_exit_nn
+  h_exit_avg := h_exit_avg
+  S_bad := S_bad
+  hS_prime := hS_prime
+  hS_bd := hS_bd
+  E := h1ErrorEnvelope D S_bad l
+  hE_nn := h1ErrorEnvelope_nonneg D hS_prime l
+  hE_supp := fun _ hp ↦ h1ErrorEnvelope_eq_zero_of_notMem D S_bad l hp
+  hE_sum := h1ErrorEnvelope_sum_le D hS_prime hl
+  attained_offLevel := attained_offLevel
+
+/-- **Unconditional H.1 §8 + once-per-rational-prime Chebyshev rounding budget (`h1-full-proof-audit.md`
+§8 eqs. (15)–(16), `geometric-suppliers-assembled.md` eqs. (4)–(9)):**
+for any fixed bad-prime support `S_bad` with `C_S + |S_bad| ≤ P.constantBound` and near-weight
+profile `l`, the common rational integer `T_l = ∏_{p ∈ S_err} p ^ ⌈h1ErrorEnvelope D S_bad l p⌉₊`
+satisfies `log T_l - 6 f log M ≤ D.errorUnit / (D.m * D.k) / D.logB` unconditionally. -/
+theorem h1ErrorEnvelope_log_commonInt_sub_le (D : New.Data P) {S_bad : Finset ℕ}
+    (hS_prime : ∀ p ∈ S_bad, p.Prime)
+    (hS_bd : ∑ p ∈ S_bad, Real.log (p : ℝ) + (S_bad.card : ℝ) ≤ P.constantBound)
+    {l : D.Φ → ℕ}
+    (hl : ∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42) :
+    let S_err : Finset ℕ := S_bad ∪ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime
+    Real.log ((∏ p ∈ S_err, p ^ ⌈h1ErrorEnvelope D S_bad l p⌉₊ : ℕ) : ℝ) -
+      6 * (D.f : ℝ) * Real.log (D.M : ℝ) ≤
+        D.errorUnit / (D.m * D.k) / D.logB := by
+  intro S_err
+  have hS_err_prime : ∀ p ∈ S_err, p.Prime := fun p hp ↦ by
+    rcases Finset.mem_union.1 hp with h1 | h2
+    · exact hS_prime p h1
+    · exact (Finset.mem_filter.1 h2).2
+  have h_log_eq :
+      Real.log ((∏ p ∈ S_err, p ^ ⌈h1ErrorEnvelope D S_bad l p⌉₊ : ℕ) : ℝ) =
+        ∑ p ∈ S_err, (⌈h1ErrorEnvelope D S_bad l p⌉₊ : ℝ) * Real.log (p : ℝ) := by
+    rw [Nat.cast_prod, Real.log_prod fun p hp ↦ by
+      exact_mod_cast (pow_pos (hS_err_prime p hp).pos _).ne']
+    exact Finset.sum_congr rfl fun p _ ↦ by rw [Nat.cast_pow, Real.log_pow]
+  have h_round :
+      Real.log ((∏ p ∈ S_err, p ^ ⌈h1ErrorEnvelope D S_bad l p⌉₊ : ℕ) : ℝ) ≤
+        (∑ p ∈ S_err, h1ErrorEnvelope D S_bad l p * Real.log (p : ℝ)) +
+          ∑ p ∈ S_err, Real.log (p : ℝ) := by
+    rw [h_log_eq, ← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun p hp ↦ ?_
+    have hlog : 0 ≤ Real.log (p : ℝ) := Real.log_nonneg (mod_cast (hS_err_prime p hp).one_le)
+    have hceil : (⌈h1ErrorEnvelope D S_bad l p⌉₊ : ℝ) ≤ h1ErrorEnvelope D S_bad l p + 1 :=
+      (Nat.ceil_lt_add_one (h1ErrorEnvelope_nonneg D hS_prime l p)).le
+    calc (⌈h1ErrorEnvelope D S_bad l p⌉₊ : ℝ) * Real.log (p : ℝ)
+        ≤ (h1ErrorEnvelope D S_bad l p + 1) * Real.log (p : ℝ) :=
+          mul_le_mul_of_nonneg_right hceil hlog
+      _ = h1ErrorEnvelope D S_bad l p * Real.log (p : ℝ) + Real.log (p : ℝ) := by ring
+  have h_supp_sum : ∑ p ∈ S_err, Real.log (p : ℝ) ≤
+      ∑ p ∈ S_bad, Real.log (p : ℝ) +
+        ∑ p ∈ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime, Real.log (p : ℝ) := by
+    have h_ui := Finset.sum_union_inter (s₁ := S_bad)
+      (s₂ := (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime) (f := fun p : ℕ ↦ Real.log (p : ℝ))
+    have h_nn : 0 ≤ ∑ p ∈ S_bad ∩ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime, Real.log (p : ℝ) :=
+      Finset.sum_nonneg fun p hp ↦
+        Real.log_nonneg (mod_cast (hS_prime p (Finset.mem_inter.1 hp).1).one_le)
+    linarith
+  have h_cheb : ∑ p ∈ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime, Real.log (p : ℝ) ≤
+      4 * (2 * D.b) := by
+    simpa [Nat.cast_mul, D.cast_natB] using sum_prime_log_le_four_mul (2 * D.natB)
+  have h_eq15 := h1ErrorEnvelope_sum_le D hS_prime hl
+  have h_logB_ge : (1 : ℝ) ≤ D.logB := D.le_of_hasLogBound
+  have h_log2b : Real.log (2 * D.b) ≤ 2 * D.logB := by
+    rw [Real.log_mul two_ne_zero (Real.exp_pos D.logB).ne', Real.log_exp]
+    have hlog2 : Real.log (2 : ℝ) ≤ 1 := by
+      linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+    linarith
+  have h_log2b_nn : 0 ≤ Real.log (2 * D.b) := by
+    have hb1 : (1 : ℝ) ≤ D.b := by rw [New.Data.b]; exact Real.one_le_exp (by linarith)
+    exact Real.log_nonneg (by linarith)
+  have h_cb_ge : (1 : ℝ) ≤ P.constantBound := by linarith [(New.Data.le_constantBound (P := P)).1]
+  have h_q1 : (D.f : ℝ) * D.b / D.k * D.logB ≤
+      D.errorUnit / (D.m * D.k) / D.logB / 1000 := D.le_of_hasLogBound
+  have h_q2 : P.constantBound * (D.f : ℝ) * D.k * D.x ^ 42 * D.logB ≤
+      D.errorUnit / (D.m * D.k) / D.logB / 2000 := D.le_of_hasLogBound
+  have h_q3 : P.constantBound * (D.f : ℝ) * D.k * D.offWeight * D.logB ≤
+      D.errorUnit / (D.m * D.k) / D.logB / 2000 := D.le_of_hasLogBound
+  have h_q4a : D.b ≤ D.errorUnit / (D.m * D.k) / D.logB / 100 := D.le_of_hasLogBound
+  have h_q4b : P.constantBound ≤ D.errorUnit / (D.m * D.k) / D.logB / 100 := D.le_of_hasLogBound
+  have h1 : 100 * (D.f : ℝ) * (D.b / D.k) * Real.log (2 * D.b) ≤
+      200 * ((D.f : ℝ) * D.b / D.k * D.logB) := by
+    have h_m : 100 * (D.f : ℝ) * (D.b / D.k) * Real.log (2 * D.b) ≤
+        100 * (D.f : ℝ) * (D.b / D.k) * (2 * D.logB) := by
+      rw [mul_assoc (100 : ℝ)]
+      exact mul_le_mul_of_nonneg_left h_log2b (by positivity)
+    linarith [show 100 * (D.f : ℝ) * (D.b / D.k) * (2 * D.logB) =
+      200 * ((D.f : ℝ) * D.b / D.k * D.logB) by ring]
+  have h2 : 100 * (1 + ∑ p ∈ S_bad, Real.log (p : ℝ) + (S_bad.card : ℝ)) * (D.f : ℝ) * D.k *
+      (D.x ^ 42 + D.offWeight) * Real.log (2 * D.b) ≤
+      400 * (P.constantBound * (D.f : ℝ) * D.k * D.x ^ 42 * D.logB) +
+        400 * (P.constantBound * (D.f : ℝ) * D.k * D.offWeight * D.logB) := by
+    have h_step1 : 100 * (1 + ∑ p ∈ S_bad, Real.log (p : ℝ) + (S_bad.card : ℝ)) * (D.f : ℝ) * D.k *
+          (D.x ^ 42 + D.offWeight) * Real.log (2 * D.b) ≤
+        100 * (2 * P.constantBound) * (D.f : ℝ) * D.k * (D.x ^ 42 + D.offWeight) * Real.log (2 * D.b) := by
+      have h_mul1 : 100 * (1 + ∑ p ∈ S_bad, Real.log (p : ℝ) + (S_bad.card : ℝ)) ≤
+          100 * (2 * P.constantBound) := by linarith
+      have h_rhs_nn : 0 ≤ (D.f : ℝ) * D.k * (D.x ^ 42 + D.offWeight) * Real.log (2 * D.b) := by
+        positivity
+      simpa only [mul_assoc] using mul_le_mul_of_nonneg_right h_mul1 h_rhs_nn
+    have h_step2 : 100 * (2 * P.constantBound) * (D.f : ℝ) * D.k *
+          (D.x ^ 42 + D.offWeight) * Real.log (2 * D.b) ≤
+        100 * (2 * P.constantBound) * (D.f : ℝ) * D.k * (D.x ^ 42 + D.offWeight) * (2 * D.logB) :=
+      mul_le_mul_of_nonneg_left h_log2b (by positivity)
+    have h_eq : 100 * (2 * P.constantBound) * (D.f : ℝ) * D.k * (D.x ^ 42 + D.offWeight) * (2 * D.logB) =
+        400 * (P.constantBound * (D.f : ℝ) * D.k * D.x ^ 42 * D.logB) +
+          400 * (P.constantBound * (D.f : ℝ) * D.k * D.offWeight * D.logB) := by ring
+    linarith
+  have h3 : ∑ p ∈ S_bad, Real.log (p : ℝ) ≤ P.constantBound := by
+    have hcard_nn : (0 : ℝ) ≤ S_bad.card := Nat.cast_nonneg _
+    linarith
+  have h_logM_nn : 0 ≤ 6 * (D.f : ℝ) * Real.log (D.M : ℝ) := by
+    have hM1 : (1 : ℝ) ≤ (D.M : ℝ) := mod_cast NeZero.one_le
+    have hlogM : 0 ≤ Real.log (D.M : ℝ) := Real.log_nonneg hM1
+    positivity
+  linarith
+
+/-- **Direct constructor for `H1LocalFormalModuleBound` using the proved `h1ErrorEnvelope`
+(matching `ORDER-0008-erh-25`):**
+discharges `E_p`, `E_p_nonneg`, `E_p_eq_zero_of_notMem`, H.1 §8 eq. (15), Chebyshev rounding, AND
+`errorBudget_le` UNCONDITIONALLY, so Team E (`erh-25`) only supplies `(F, h, primeSum_le, S_bad)`
+and local attainment `p ^ (-(h + h1ErrorEnvelope D S_bad l p)) ≤ ‖v α‖` on
+`powerOneMarginalImage TM l`! -/
+def H1LocalFormalModuleBound.of_h1ErrorEnvelope {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) {l : D.Φ → ℕ}
+    (hl : ∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42)
+    (F : IntermediateField ℚ ℂ) [NumberField F]
+    (h : New.FinPlace F → ℝ)
+    (primeSum_le : ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) →
+      2 * ∑ p ∈ T, New.avgOverPrimesAbove F p h * Real.log (p : ℝ) ≤
+        ∑ τ : D.Φ, D.primeSum (D.weight τ) τ)
+    (S_bad : Finset ℕ) (hS_prime : ∀ p ∈ S_bad, p.Prime)
+    (hS_bd : ∑ p ∈ S_bad, Real.log (p : ℝ) + (S_bad.card : ℝ) ≤ P.constantBound)
+    (attained : ∀ ι : New.PrimePadicIso,
+      letI : New.PadicPlace ι.prime := ⟨New.complexToCp ι.iso⟩
+      ∃ (v : MarginalIdx D.Φ l → ℂ_[ι.prime]) (α : MarginalIdx D.Φ l),
+        v ∈ powerOneMarginalImage (D := D) TM l ∧
+        ((ι.prime : ℕ) : ℝ) ^ (-(h (ι.placeBelow F) +
+          h1ErrorEnvelope D S_bad l ι.prime)) ≤ ‖v α‖) :
+    H1LocalFormalModuleBound (D := D) TM l where
+  F := F
+  numberField_F := inferInstance
+  h := h
+  errSupp := S_bad ∪ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime
+  errSupp_prime := fun p hp ↦ by
+    rcases Finset.mem_union.1 hp with h1 | h2
+    · exact hS_prime p h1
+    · exact (Finset.mem_filter.1 h2).2
+  E_p := h1ErrorEnvelope D S_bad l
+  E_p_nonneg := h1ErrorEnvelope_nonneg D hS_prime l
+  E_p_eq_zero_of_notMem := fun _ _ hp ↦ h1ErrorEnvelope_eq_zero_of_notMem D S_bad l hp
+  attained := attained
+  primeSum_le := primeSum_le
+  errorBudget_le := h1ErrorEnvelope_log_commonInt_sub_le D hS_prime hS_bd hl
+
+end H1ErrorEnvelope
+
+/-! ## §8. Multi-cycle disjoint-block formal-module attainment engine
+(integrating Team E `erh-25` `3929a6eb912` `BlockProducts` + `BlockEngine` directly onto
+`powerOneFormalModule` and `powerOneMarginalImage`) -/
+
+section DisjointBlockFormalModule
+
+section Blocks
+
+variable {X R J : Type} [CommRing R] [Fintype J] [DecidableEq J] {Y : J → Type}
+
+/-- The exponent in the variables `X` whose part in block `j` (embedded by `ι j`) is `α j`
+(`erh-25` `3929a6eb912`, `BlockProducts.lean`). -/
+def blockExponent (ι : ∀ j, Y j ↪ X) (α : ∀ j, Y j →₀ ℕ) : X →₀ ℕ :=
+  ∑ j : J, (α j).embDomain (ι j)
+
+omit [DecidableEq J] in
+lemma blockExponent_apply (ι : ∀ j, Y j ↪ X)
+    (hι : ∀ (j j' : J) (y : Y j) (y' : Y j'), ι j y = ι j' y' → j = j')
+    (α : ∀ j, Y j →₀ ℕ) (j : J) (y : Y j) :
+    blockExponent ι α (ι j y) = α j y := by
+  rw [blockExponent, Finsupp.finsetSum_apply, Finset.sum_eq_single_of_mem j (Finset.mem_univ j)]
+  · exact Finsupp.embDomain_apply_self (ι j) (α j) y
+  · intro j' _ hj'
+    refine Finsupp.embDomain_of_notMem_range _ _ _ ?_
+    rintro ⟨y', hy'⟩
+    exact hj' (hι j' j y' y hy')
+
+/-- The coefficient at `blockExponent ι α` of a product of series in disjoint variable blocks is
+the product of the block coefficients (`erh-25` `3929a6eb912`, `BlockProducts.lean`). -/
+lemma coeff_prod_rename_blocks (ι : ∀ j, Y j ↪ X)
+    (hι : ∀ (j j' : J) (y : Y j) (y' : Y j'), ι j y = ι j' y' → j = j')
+    (α : ∀ j, Y j →₀ ℕ) (Ψ : ∀ j, MvPowerSeries (Y j) R) :
+    MvPowerSeries.coeff (blockExponent ι α) (∏ j : J, MvPowerSeries.rename (ι j) (Ψ j)) =
+      ∏ j : J, MvPowerSeries.coeff (α j) (Ψ j) := by
+  classical
+  let β₀ : J →₀ X →₀ ℕ := Finsupp.equivFunOnFinite.symm fun j ↦ (α j).embDomain (ι j)
+  have hβ₀ : β₀ ∈ Finset.finsuppAntidiag Finset.univ (blockExponent ι α) := by
+    simp [β₀, blockExponent]
+  rw [MvPowerSeries.coeff_prod, Finset.sum_eq_single_of_mem β₀ hβ₀]
+  · simp only [β₀, Finsupp.equivFunOnFinite_symm_apply_apply, MvPowerSeries.coeff_embDomain_rename]
+  intro β hβ h_ne
+  by_contra h_prod
+  have h_range (j : J) : β j ∈ Set.range (Finsupp.mapDomain (ι j)) :=
+    by_contra fun hj ↦
+      h_prod (Finset.prod_eq_zero (Finset.mem_univ j) (MvPowerSeries.coeff_rename_eq_zero _ _ hj))
+  choose α' hα' using h_range
+  have h_exponent : blockExponent ι α' = blockExponent ι α := by
+    simpa [blockExponent, Finsupp.embDomain_eq_mapDomain, hα'] using
+      (Finset.mem_finsuppAntidiag.1 hβ).1
+  have h_block (j : J) : α' j = α j := by
+    ext y
+    rw [← blockExponent_apply ι hι α' j y, h_exponent, blockExponent_apply ι hι α j y]
+  exact h_ne (Finsupp.ext fun j ↦ by simp [β₀, ← hα', h_block, Finsupp.embDomain_eq_mapDomain])
+
+/-- Allocations found block by block over `n` copies combine (`erh-25` `3929a6eb912`,
+`BlockProducts.lean`). -/
+theorem exists_prod_coeff_ge_of_blocks {p : ℕ} [hp : Fact p.Prime] {n : ℕ}
+    (ι : ∀ j, Y j ↪ X)
+    (hι : ∀ (j j' : J) (y : Y j) (y' : Y j'), ι j y = ι j' y' → j = j')
+    (F : ∀ j, Fin n → MvPowerSeries (Y j) ℂ_[p]) (η : ∀ j, Y j →₀ ℕ) (V : J → ℝ)
+    (h : ∀ j, ∃ α : Fin n → Y j →₀ ℕ, ∑ idx, α idx = η j ∧
+      (p : ℝ) ^ (-V j) ≤ ∏ idx, ‖MvPowerSeries.coeff (α idx) (F j idx)‖) :
+    ∃ α : Fin n → X →₀ ℕ, ∑ idx, α idx = blockExponent ι η ∧
+      (p : ℝ) ^ (-∑ j, V j) ≤
+        ∏ idx, ‖MvPowerSeries.coeff (α idx) (∏ j : J, MvPowerSeries.rename (ι j) (F j idx))‖ := by
+  classical
+  choose α hsum hle using h
+  have hp_pos : (0 : ℝ) < p := Nat.cast_pos.2 hp.out.pos
+  refine ⟨fun idx ↦ blockExponent ι fun j ↦ α j idx, ?_, ?_⟩
+  · simp only [blockExponent, Finsupp.embDomain_eq_mapDomain]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [← hsum j]
+    exact (map_sum (Finsupp.mapDomain.addMonoidHom (ι j)) (fun idx ↦ α j idx) Finset.univ).symm
+  · simp only [coeff_prod_rename_blocks ι hι, norm_prod]
+    rw [Finset.prod_comm, ← Finset.sum_neg_distrib, Real.rpow_sum_of_pos hp_pos]
+    exact Finset.prod_le_prod₀ (fun j _ ↦ (Real.rpow_pos_of_pos hp_pos _).le) fun j _ ↦ hle j
+
+omit [DecidableEq J] in
+lemma prod_factorial_blockExponent [Fintype X] [∀ j, Fintype (Y j)]
+    (ι : ∀ j, Y j ↪ X)
+    (hι : ∀ (j j' : J) (y : Y j) (y' : Y j'), ι j y = ι j' y' → j = j')
+    (hcover : ∀ x : X, ∃ (j : J) (y : Y j), ι j y = x) (m : ∀ j, Y j →₀ ℕ) :
+    ∏ x : X, (blockExponent ι m x).factorial = ∏ j : J, ∏ y : Y j, (m j y).factorial := by
+  classical
+  let e : (Σ j, Y j) ≃ X := Equiv.ofBijective (fun s ↦ ι s.1 s.2) ⟨by
+    rintro ⟨j, y⟩ ⟨j', y'⟩ h
+    obtain rfl : j = j' := hι j j' y y' h
+    exact congrArg _ ((ι j).injective h), fun x ↦ by
+    obtain ⟨j, y, rfl⟩ := hcover x
+    exact ⟨⟨j, y⟩, rfl⟩⟩
+  rw [← Fintype.prod_equiv e (fun s ↦ (blockExponent ι m (ι s.1 s.2)).factorial)
+    (fun x ↦ (blockExponent ι m x).factorial) (fun _ ↦ rfl), Fintype.prod_sigma]
+  exact Finset.prod_congr rfl fun j _ ↦ Finset.prod_congr rfl fun y _ ↦ by
+    rw [blockExponent_apply ι hι m j y]
+
+/-- Derivative norms multiply over disjoint blocks of variables (`erh-25` `3929a6eb912`,
+`BlockEngine.lean`). -/
+theorem norm_factorial_mul_coeff_blocks_ge [Fintype X] [∀ j, Fintype (Y j)]
+    {p : ℕ} [hp : Fact p.Prime] (ι : ∀ j, Y j ↪ X)
+    (hι : ∀ (j j' : J) (y : Y j) (y' : Y j'), ι j y = ι j' y' → j = j')
+    (hcover : ∀ x : X, ∃ (j : J) (y : Y j), ι j y = x)
+    (G : ∀ j, MvPowerSeries (Y j) ℂ_[p]) (m : ∀ j, Y j →₀ ℕ) (V : J → ℝ)
+    (h : ∀ j, (p : ℝ) ^ (-V j) ≤
+      ‖((∏ y : Y j, (m j y).factorial : ℕ) : ℂ_[p]) * MvPowerSeries.coeff (m j) (G j)‖) :
+    (p : ℝ) ^ (-∑ j, V j) ≤
+      ‖((∏ x : X, (blockExponent ι m x).factorial : ℕ) : ℂ_[p]) *
+        MvPowerSeries.coeff (blockExponent ι m) (∏ j : J, MvPowerSeries.rename (ι j) (G j))‖ := by
+  have hp_pos : (0 : ℝ) < p := Nat.cast_pos.2 hp.out.pos
+  rw [coeff_prod_rename_blocks ι hι, prod_factorial_blockExponent ι hι hcover m, Nat.cast_prod,
+    ← Finset.prod_mul_distrib, norm_prod, ← Finset.sum_neg_distrib, Real.rpow_sum_of_pos hp_pos]
+  exact Finset.prod_le_prod₀ (fun j _ ↦ (Real.rpow_pos_of_pos hp_pos _).le) fun j _ ↦ h j
+
+end Blocks
+
+variable {kBase : Type} [Field kBase] [NumberField kBase] [NumberField.IsTotallyReal kBase]
+variable {P : New.Parameters kBase}
+
+/-- Copy-`b` variable embedding `D.Φ ↪ D.Φ × Fin 12 × Unit`. -/
+def twelveCopyEmb (Φ : Type*) (b : Fin 12) : Φ ↪ Φ × Fin 12 × Unit where
+  toFun τ := (τ, b, ())
+  inj' _ _ h := by injection h
+
+lemma twelveCopyEmb_disjoint {Φ : Type*} (b b' : Fin 12) (τ τ' : Φ)
+    (h : twelveCopyEmb Φ b τ = twelveCopyEmb Φ b' τ') : b = b' :=
+  congrArg (fun x : Φ × Fin 12 × Unit ↦ x.2.1) h
+
+/-- **12-copy product of 1-copy power-one formal-module elements lands in `powerOneFormalModule`:**
+for any 12 integral series `g : Fin 12 → MvPowerSeries D.Φ (valRingCp p)`, the 12-copy product
+`∏ b : Fin 12, rename (twelveCopyEmb D.Φ b) (TM.U * (g b)(TM.X))` truncated to degree `d` belongs
+to `powerOneFormalModule TM d`. -/
+theorem prod_rename_oneCopy_mem_powerOneFormalModule {D : New.Data P} {p : ℕ} [Fact p.Prime]
+    [New.PadicPlace p] (TM : ERH.ThetaModel P D.towerExp) (d : ℕ)
+    (g : Fin 12 → MvPowerSeries D.Φ (New.valRingCp p)) :
+    jetTrunc d (∏ b : Fin 12,
+      MvPowerSeries.rename (twelveCopyEmb D.Φ b)
+        (TM.U.map (New.ιₚ.comp TM.K.val.toRingHom) *
+          ((g b).map (algebraMap (New.valRingCp p) ℂ_[p])).subst
+            (fun τ ↦ (TM.X τ).map (New.ιₚ.comp TM.K.val.toRingHom)))) ∈
+      powerOneFormalModule (D := D) TM d := by
+  let X₁ : D.Φ → MvPowerSeries D.Φ ℂ_[p] :=
+    fun τ ↦ (TM.X τ).map (New.ιₚ.comp TM.K.val.toRingHom)
+  have hX₁_zero : ∀ τ, MvPowerSeries.constantCoeff (X₁ τ) = 0 := fun τ ↦ by
+    simp [X₁, TM.hX₀]
+  have hX₁_subst : MvPowerSeries.HasSubst X₁ := MvPowerSeries.hasSubst_of_constantCoeff_zero hX₁_zero
+  have hX12_subst : MvPowerSeries.HasSubst (powerOneCoords (D := D) TM) :=
+    MvPowerSeries.hasSubst_of_constantCoeff_zero (powerOneCoords_constantCoeff (D := D) TM)
+  let G : MvPowerSeries (D.Φ × Fin 12 × Unit) (New.valRingCp p) :=
+    ∏ b : Fin 12, MvPowerSeries.rename (twelveCopyEmb D.Φ b) (g b)
+  refine ⟨G, ?_⟩
+  change jetTrunc d (powerOneFrame (D := D) TM *
+    (G.map (algebraMap (New.valRingCp p) ℂ_[p])).subst (powerOneCoords (D := D) TM)) = _
+  congr 1
+  have h_subst_each (b : Fin 12) :
+      (MvPowerSeries.rename (twelveCopyEmb D.Φ b)
+          ((g b).map (algebraMap (New.valRingCp p) ℂ_[p]))).subst (powerOneCoords (D := D) TM) =
+        MvPowerSeries.rename (twelveCopyEmb D.Φ b)
+          (((g b).map (algebraMap (New.valRingCp p) ℂ_[p])).subst X₁) := by
+    rw [MvPowerSeries.rename_eq_subst, MvPowerSeries.rename_eq_subst]
+    rw [MvPowerSeries.subst_comp_subst_apply (.X_comp _) hX12_subst,
+      MvPowerSeries.subst_comp_subst_apply hX₁_subst (.X_comp _)]
+    congr 1
+    funext τ
+    dsimp only [Function.comp_apply]
+    rw [MvPowerSeries.subst_X hX12_subst]
+    change powerOneCoords (D := D) TM (τ, b, ()) =
+      (X₁ τ).subst (MvPowerSeries.X ∘ (twelveCopyEmb D.Φ b))
+    rw [← MvPowerSeries.rename_eq_subst]
+    rfl
+  have h_G :
+      (G.map (algebraMap (New.valRingCp p) ℂ_[p])).subst (powerOneCoords (D := D) TM) =
+        ∏ b : Fin 12, MvPowerSeries.rename (twelveCopyEmb D.Φ b)
+          (((g b).map (algebraMap (New.valRingCp p) ℂ_[p])).subst X₁) := by
+    dsimp only [G]
+    rw [map_prod, ← MvPowerSeries.substAlgHom_apply (R := ℂ_[p]) hX12_subst, map_prod]
+    refine Finset.prod_congr rfl fun b _ ↦ ?_
+    rw [MvPowerSeries.substAlgHom_apply]
+    have h_mr : (MvPowerSeries.rename (twelveCopyEmb D.Φ b) (g b)).map
+        (algebraMap (New.valRingCp p) ℂ_[p]) =
+        MvPowerSeries.rename (twelveCopyEmb D.Φ b)
+          ((g b).map (algebraMap (New.valRingCp p) ℂ_[p])) := by
+      ext α
+      by_cases hα : α ∈ Set.range (Finsupp.mapDomain (twelveCopyEmb D.Φ b))
+      · rcases hα with ⟨β, rfl⟩
+        rw [MvPowerSeries.coeff_map, ← Finsupp.embDomain_eq_mapDomain,
+          MvPowerSeries.coeff_embDomain_rename, MvPowerSeries.coeff_embDomain_rename,
+          MvPowerSeries.coeff_map]
+      · rw [MvPowerSeries.coeff_map, MvPowerSeries.coeff_rename_eq_zero _ _ hα,
+          MvPowerSeries.coeff_rename_eq_zero _ _ hα, map_zero]
+    rw [h_mr]
+    exact h_subst_each b
+  rw [h_G, powerOneFrame, ← Finset.prod_mul_distrib]
+  refine Finset.prod_congr rfl fun b _ ↦ ?_
+  rw [map_mul]
+  rfl
+
+/-- **12-copy allocation → `powerOneMarginalImage TM l` (`P_l`) attainment:**
+given 12 single-copy series `F b = TM.U * (g b)(TM.X)` with integral `g b`, any 12-copy allocation
+`α : Fin 12 → D.Φ →₀ ℕ` of `l` produces `v ∈ powerOneMarginalImage TM l` and `α₁₂ : MarginalIdx D.Φ l`
+with exact norm `‖v α₁₂‖ = ‖((∏ τ, (l τ)! : ℕ) : ℂ_[p])‖ * ∏ b, ‖coeff (α b) (F b)‖`. -/
+theorem exists_mem_powerOneMarginalImage_eq_of_twelveCopy {D : New.Data P} {p : ℕ} [Fact p.Prime]
+    [New.PadicPlace p] (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ)
+    (F : Fin 12 → MvPowerSeries D.Φ ℂ_[p])
+    (hF : ∀ b : Fin 12, ∃ g : MvPowerSeries D.Φ (New.valRingCp p),
+      F b = TM.U.map (New.ιₚ.comp TM.K.val.toRingHom) *
+        (g.map (algebraMap (New.valRingCp p) ℂ_[p])).subst
+          (fun τ ↦ (TM.X τ).map (New.ιₚ.comp TM.K.val.toRingHom)))
+    (α : Fin 12 → D.Φ →₀ ℕ) (hα : ∀ τ : D.Φ, ∑ b : Fin 12, α b τ = l τ) :
+    ∃ (v : MarginalIdx D.Φ l → ℂ_[p]) (α₁₂ : MarginalIdx D.Φ l),
+      v ∈ powerOneMarginalImage (D := D) TM l ∧
+      ‖v α₁₂‖ =
+        ‖((∏ τ : D.Φ, (l τ).factorial : ℕ) : ℂ_[p])‖ *
+          ∏ b : Fin 12, ‖MvPowerSeries.coeff (α b) (F b)‖ := by
+  classical
+  choose g hg using hF
+  have hmem : jetTrunc (∑ τ : D.Φ, l τ)
+      (∏ b : Fin 12, MvPowerSeries.rename (twelveCopyEmb D.Φ b) (F b)) ∈
+      powerOneFormalModule (D := D) TM (∑ τ : D.Φ, l τ) := by
+    simpa only [← hg] using prod_rename_oneCopy_mem_powerOneFormalModule TM (∑ τ : D.Φ, l τ) g
+  let v : MarginalIdx D.Φ l → ℂ_[p] :=
+    marginalCoeffMap l
+      (jetTrunc (∑ τ : D.Φ, l τ)
+        (∏ b : Fin 12, MvPowerSeries.rename (twelveCopyEmb D.Φ b) (F b)))
+  have hv_mem : v ∈ powerOneMarginalImage (D := D) TM l := ⟨_, hmem, rfl⟩
+  let α₁₂_raw : D.Φ × Fin 12 × Unit →₀ ℕ := blockExponent (twelveCopyEmb D.Φ) α
+  have hα₁₂_marg : ∀ τ : D.Φ, ∑ b : Fin 12, α₁₂_raw (τ, b, ()) = l τ := fun τ ↦ by
+    have h_each (b : Fin 12) : α₁₂_raw (τ, b, ()) = α b τ :=
+      blockExponent_apply (twelveCopyEmb D.Φ) twelveCopyEmb_disjoint α b τ
+    simp_rw [h_each]
+    exact hα τ
+  let α₁₂ : MarginalIdx D.Φ l := ⟨α₁₂_raw, hα₁₂_marg⟩
+  refine ⟨v, α₁₂, hv_mem, ?_⟩
+  have h_coeff : MvPowerSeries.coeff α₁₂_raw
+      (∏ b : Fin 12, MvPowerSeries.rename (twelveCopyEmb D.Φ b) (F b)) =
+      ∏ b : Fin 12, MvPowerSeries.coeff (α b) (F b) :=
+    coeff_prod_rename_blocks (twelveCopyEmb D.Φ) twelveCopyEmb_disjoint α F
+  change ‖(∏ τ : D.Φ, ((l τ).factorial : ℂ_[p])) *
+      MvPowerSeries.coeff α₁₂_raw
+        (∏ b : Fin 12, MvPowerSeries.rename (twelveCopyEmb D.Φ b) (F b))‖ = _
+  rw [h_coeff, norm_mul, Nat.cast_prod, norm_prod, norm_prod]
+
+/-- **Multi-cycle disjoint-block H.1 formal-module attainment engine (`erh-25` `3929a6eb912`
++ `h1-full-proof-audit.md` §1):**
+for ANY partition of `D.Φ` into disjoint Frobenius-return-word blocks `ι : ∀ j : J, Y j ↪ D.Φ`
+(fixing `SmallPrimeChartData.S_ex_eq_empty` off `ℚ`), if each copy `b : Fin 12` is a product
+`∏ j : J, rename (ι j) (F_blk j b)` belonging to the 1-copy power-one formal module
+`TM.U · R[[TM.X]]`, and in each block `j` some 12-copy allocation of `η j`
+(`blockExponent ι η = l`) attains `(p : ℝ) ^ (-V j) ≤ ∏ b, ‖coeff (α b) (F_blk j b)‖`, then
+there exist `v ∈ powerOneMarginalImage TM l` and `α : MarginalIdx D.Φ l` satisfying:
+`(p : ℝ) ^ (-(∑ j, V j + ∑ τ, padicValNat p (l τ)!)) ≤ ‖v α‖`. -/
+theorem exists_mem_powerOneMarginalImage_ge_of_disjointBlocks {D : New.Data P} {p : ℕ}
+    [hp : Fact p.Prime] [New.PadicPlace p] (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ)
+    {J : Type} [Fintype J] [DecidableEq J] {Y : J → Type}
+    (ι : ∀ j : J, Y j ↪ D.Φ)
+    (hι : ∀ (j j' : J) (y : Y j) (y' : Y j'), ι j y = ι j' y' → j = j')
+    (F_blk : ∀ j : J, Fin 12 → MvPowerSeries (Y j) ℂ_[p])
+    (hF_mem : ∀ b : Fin 12, ∃ g : MvPowerSeries D.Φ (New.valRingCp p),
+      (∏ j : J, MvPowerSeries.rename (ι j) (F_blk j b)) =
+        TM.U.map (New.ιₚ.comp TM.K.val.toRingHom) *
+          (g.map (algebraMap (New.valRingCp p) ℂ_[p])).subst
+            (fun τ ↦ (TM.X τ).map (New.ιₚ.comp TM.K.val.toRingHom)))
+    (η : ∀ j : J, Y j →₀ ℕ) (hη : ∀ τ : D.Φ, blockExponent ι η τ = l τ)
+    (V : J → ℝ)
+    (h_blk : ∀ j : J, ∃ α : Fin 12 → Y j →₀ ℕ, ∑ b : Fin 12, α b = η j ∧
+      (p : ℝ) ^ (-V j) ≤ ∏ b : Fin 12, ‖MvPowerSeries.coeff (α b) (F_blk j b)‖) :
+    ∃ (v : MarginalIdx D.Φ l → ℂ_[p]) (α : MarginalIdx D.Φ l),
+      v ∈ powerOneMarginalImage (D := D) TM l ∧
+      (p : ℝ) ^ (-(∑ j : J, V j + ∑ τ : D.Φ, (padicValNat p (l τ).factorial : ℝ))) ≤ ‖v α‖ := by
+  obtain ⟨α, hα_sum, hα_ge⟩ := exists_prod_coeff_ge_of_blocks ι hι F_blk η V h_blk
+  have hα_marg : ∀ τ : D.Φ, ∑ b : Fin 12, α b τ = l τ := fun τ ↦ by
+    have h1 := congrArg (fun f : D.Φ →₀ ℕ ↦ f τ) hα_sum
+    simpa [Finsupp.finsetSum_apply, hη τ] using h1
+  obtain ⟨v, α₁₂, hv_mem, hv_eq⟩ := exists_mem_powerOneMarginalImage_eq_of_twelveCopy TM l
+    (fun b ↦ ∏ j : J, MvPowerSeries.rename (ι j) (F_blk j b)) hF_mem α hα_marg
+  refine ⟨v, α₁₂, hv_mem, ?_⟩
+  rw [hv_eq]
+  have hp_pos : (0 : ℝ) < (p : ℝ) := Nat.cast_pos.2 hp.out.pos
+  have h_fact_norm :
+      ‖((∏ τ : D.Φ, (l τ).factorial : ℕ) : ℂ_[p])‖ =
+        (p : ℝ) ^ (-∑ τ : D.Φ, (padicValNat p (l τ).factorial : ℝ)) := by
+    rw [Nat.cast_prod, norm_prod]
+    have h1 (τ : D.Φ) : ‖((l τ).factorial : ℂ_[p])‖ =
+        (p : ℝ) ^ (-(padicValNat p (l τ).factorial : ℝ)) := by
+      rw [New.norm_natCast_eq_inv_pow_padicValNat (Nat.factorial_ne_zero _),
+        Real.rpow_neg hp_pos.le, Real.rpow_natCast, inv_pow]
+    simp_rw [h1, ← Real.rpow_sum_of_pos hp_pos, Finset.sum_neg_distrib]
+  rw [h_fact_norm]
+  calc (p : ℝ) ^ (-(∑ j : J, V j + ∑ τ : D.Φ, (padicValNat p (l τ).factorial : ℝ)))
+      = (p : ℝ) ^ (-∑ τ : D.Φ, (padicValNat p (l τ).factorial : ℝ)) *
+          (p : ℝ) ^ (-∑ j : J, V j) := by
+        rw [← Real.rpow_add hp_pos]; congr 1; ring
+    _ ≤ (p : ℝ) ^ (-∑ τ : D.Φ, (padicValNat p (l τ).factorial : ℝ)) *
+          ∏ b : Fin 12, ‖MvPowerSeries.coeff (α b)
+            (∏ j : J, MvPowerSeries.rename (ι j) (F_blk j b))‖ :=
+        mul_le_mul_of_nonneg_left hα_ge (Real.rpow_nonneg hp_pos.le _)
+
+end DisjointBlockFormalModule
+
+/-! ## §9. Unconditional level-prime discharge of FJ & H.1 (`fj-independent-proof.md` §§6–7,
+`h1-full-proof-audit.md` level primes) -/
+
+section LevelPrimeDischarge
+
+variable {kBase : Type} [Field kBase] [NumberField kBase] [NumberField.IsTotallyReal kBase]
+variable {P : New.Parameters kBase}
+
+private lemma piM_eq_algebraMap_star_piMBar (D : New.Data P) :
+    D.piM = algebraMap (NumberField.RingOfIntegers P.F) (NumberField.RingOfIntegers D.E)
+      (star D.piMBar) := by
+  apply NumberField.RingOfIntegers.ext
+  change (star (algebraMap (NumberField.RingOfIntegers P.F) (NumberField.RingOfIntegers D.E)
+      D.piMBar)).val = algebraMap P.F D.E (star D.piMBar).val
+  rw [New.coe_star_ringOfIntegers, New.coe_star_ringOfIntegers]
+  exact (New.map_star_CM (algebraMap P.F D.E) D.piMBar.val).symm
+
+private lemma isCoprime_span_piMBar_star (D : New.Data P) :
+    Ideal.span ({star D.piMBar} : Set (NumberField.RingOfIntegers P.F)) ⊔
+      Ideal.span ({star (star D.piMBar)} : Set (NumberField.RingOfIntegers P.F)) = ⊤ := by
+  by_contra hne
+  obtain ⟨𝔪, h𝔪_max, hle⟩ := Ideal.exists_le_maximal _ hne
+  have hstar_mem : star D.piMBar ∈ 𝔪 :=
+    (Ideal.span_singleton_le_iff_mem 𝔪).1 (le_sup_left.trans hle)
+  have hbar_mem : D.piMBar ∈ 𝔪 := by
+    have h1 := (Ideal.span_singleton_le_iff_mem 𝔪).1 (le_sup_right.trans hle)
+    simpa only [star_star] using h1
+  have hsq_mem : ((D.levelPrime 0 * D.levelPrime 1 : ℕ) : NumberField.RingOfIntegers P.F) ∈
+      𝔪 ^ 2 := by
+    rw [sq, Nat.cast_mul, ← D.piMBar_mul_star]
+    exact Ideal.mul_mem_mul hbar_mem hstar_mem
+  have hprod_mem : ((D.levelPrime 0 : NumberField.RingOfIntegers P.F) *
+      (D.levelPrime 1 : NumberField.RingOfIntegers P.F)) ∈ 𝔪 := by
+    have h1 : 𝔪 ^ 2 ≤ 𝔪 := by rw [sq]; exact Ideal.mul_le_left
+    simpa [Nat.cast_mul] using h1 hsq_mem
+  have h_exists : ∃ i : Fin 2, (D.levelPrime i : NumberField.RingOfIntegers P.F) ∈ 𝔪 :=
+    Fin.exists_fin_two.2 (h𝔪_max.isPrime.mem_or_mem hprod_mem)
+  obtain ⟨i, hi_mem⟩ := h_exists
+  let j : Fin 2 := i.rev
+  have hij : i ≠ j := by fin_cases i <;> decide
+  have hcop : Nat.Coprime (D.levelPrime i) (D.levelPrime j) :=
+    (Nat.coprime_primes (D.levelPrime_prime i) (D.levelPrime_prime j)).2
+      (D.levelPrime_injective.ne hij)
+  have hj_not_mem : (D.levelPrime j : NumberField.RingOfIntegers P.F) ∉ 𝔪 := by
+    intro hj_mem
+    have hab : (D.levelPrime i : ℤ) * Nat.gcdA (D.levelPrime i) (D.levelPrime j) +
+        (D.levelPrime j : ℤ) * Nat.gcdB (D.levelPrime i) (D.levelPrime j) = 1 := by
+      have h := Nat.gcd_eq_gcd_ab (D.levelPrime i) (D.levelPrime j)
+      rw [hcop.gcd_eq_one] at h
+      exact h.symm
+    have h1_mem : (1 : NumberField.RingOfIntegers P.F) ∈ 𝔪 := by
+      have hcast : (D.levelPrime i : NumberField.RingOfIntegers P.F) *
+          (Nat.gcdA (D.levelPrime i) (D.levelPrime j) : NumberField.RingOfIntegers P.F) +
+          (D.levelPrime j : NumberField.RingOfIntegers P.F) *
+          (Nat.gcdB (D.levelPrime i) (D.levelPrime j) : NumberField.RingOfIntegers P.F) = 1 := by
+        exact_mod_cast hab
+      rw [← hcast]
+      exact 𝔪.add_mem (𝔪.mul_mem_right _ hi_mem) (𝔪.mul_mem_right _ hj_mem)
+    exact h𝔪_max.ne_top ((Ideal.eq_top_iff_one 𝔪).2 h1_mem)
+  have h𝔪_ne_bot : 𝔪 ≠ ⊥ := by
+    intro hbot
+    rw [hbot, Ideal.mem_bot] at hi_mem
+    exact (Nat.cast_ne_zero.2 (D.levelPrime_prime i).ne_zero) hi_mem
+  let w : New.FinPlace P.F := ⟨𝔪, h𝔪_max.isPrime, h𝔪_ne_bot⟩
+  have hsplF : New.SplitsCompletely P.F (D.levelPrime i) :=
+    (D.levelPrime_splitsCompletely i).of_algHom (D.levelPrime_prime i)
+      (IsScalarTower.toAlgHom ℚ P.F D.E)
+  have hpi_sq : (D.levelPrime i : NumberField.RingOfIntegers P.F) ∈ w.asIdeal ^ 2 := by
+    have hmul_mem : (D.levelPrime i : NumberField.RingOfIntegers P.F) *
+        (D.levelPrime j : NumberField.RingOfIntegers P.F) ∈ w.asIdeal ^ 2 := by
+      fin_cases i
+      · simpa [j, Nat.cast_mul] using hsq_mem
+      · simpa [j, Nat.cast_mul, mul_comm] using hsq_mem
+    have hval_j : w.intValuation (D.levelPrime j : NumberField.RingOfIntegers P.F) = 1 :=
+      w.intValuation_eq_one_iff.2 hj_not_mem
+    have hval_mul : w.intValuation ((D.levelPrime i : NumberField.RingOfIntegers P.F) *
+        (D.levelPrime j : NumberField.RingOfIntegers P.F)) ≤ WithZero.exp (-2 : ℤ) :=
+      (w.intValuation_le_pow_iff_mem _ 2).2 hmul_mem
+    rw [map_mul, hval_j, mul_one] at hval_mul
+    exact (w.intValuation_le_pow_iff_mem _ 2).1 hval_mul
+  exact hsplF.notMem_sq hi_mem hpi_sq
+
+lemma three_mul_sum_add_two_le_min_levelPrime (D : New.Data P) {l : D.Φ → ℕ}
+    (hl : ∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42) :
+    3 * (∑ τ : D.Φ, l τ) + 2 ≤ min (D.levelPrime 0) (D.levelPrime 1) := by
+  have h_b_pos : (0 : ℝ) < D.b := Real.exp_pos D.logB
+  have h_x42_le : D.x ^ 42 ≤ D.b := D.le_of_hasLogBound
+  have h_f_le : (D.f : ℝ) ≤ D.b := D.le_of_hasLogBound
+  have h_off_le : (D.offWeight : ℝ) ≤ D.b := D.le_of_hasLogBound
+  have h_natB_eq : (D.natB : ℝ) = D.b := D.cast_natB
+  have h_l_le (τ : D.Φ) : (l τ : ℝ) ≤ 3 * D.b := by
+    have hw_le : (D.weight τ : ℝ) ≤ D.natB + D.offWeight := by
+      rw [D.weight_eq τ]
+      split_ifs
+      · linarith [Nat.cast_nonneg (α := ℝ) D.offWeight]
+      · change (D.offWeight : ℝ) ≤ D.natB + D.offWeight
+        linarith [Nat.cast_nonneg (α := ℝ) D.natB]
+    linarith [(hl τ).2, hw_le, h_natB_eq, h_off_le, h_x42_le]
+  have h_sum_le : (∑ τ : D.Φ, (l τ : ℝ)) ≤ 3 * D.b ^ 2 := by
+    calc (∑ τ : D.Φ, (l τ : ℝ)) ≤ ∑ _τ : D.Φ, (3 * D.b) := Finset.sum_le_sum fun τ _ ↦ h_l_le τ
+      _ = (D.f : ℝ) * (3 * D.b) := by simp [New.Data.f]
+      _ ≤ D.b * (3 * D.b) := by nlinarith [h_f_le, h_b_pos]
+      _ = 3 * D.b ^ 2 := by ring
+  have h_b_ge : (2 : ℝ) ≤ D.b := D.le_of_hasLogBound
+  have h_each (i : Fin 2) : 3 * (∑ τ : D.Φ, l τ) + 2 ≤ D.levelPrime i := by
+    have h_lp : D.b ^ 10 ≤ (D.levelPrime i : ℝ) := (D.levelPrime_mem i).1
+    have h_pow : 11 * D.b ^ 2 ≤ D.b ^ 10 := by
+      have hb8 : (11 : ℝ) ≤ D.b ^ 8 := by
+        have h28 : (2 : ℝ) ^ 8 ≤ D.b ^ 8 := pow_le_pow_left₀ (by norm_num) h_b_ge 8
+        linarith [show (2 : ℝ) ^ 8 = 256 by norm_num]
+      nlinarith [sq_nonneg D.b]
+    have h_sum_cast : ((∑ τ : D.Φ, l τ : ℕ) : ℝ) ≤ 3 * D.b ^ 2 := by simpa using h_sum_le
+    exact_mod_cast (by nlinarith [h_sum_cast, h_pow, h_lp, h_b_ge] :
+      (3 * ((∑ τ : D.Φ, l τ : ℕ) : ℝ) + 2 : ℝ) ≤ (D.levelPrime i : ℝ))
+  exact le_min (h_each 0) (h_each 1)
+
+/-- **Split-prime formal-module trivialization for ANY power `k : ℕ`** (`fj-independent-proof.md`
+§7, via `TM.split_unit` & `LevelPrimeJetImage.jetFrameLattice_eq_integralJetSpace_of_truncUnit`):
+at any prime `p` splitting completely in `D.E` and any degree `d < p`, the twelve-copy
+`k`-th-power formal module `jetFrameLattice d (∏ b, U_b ^ k) X_12` equals the full
+`valRingCp p`-integral truncated jet space `J_d(valRingCp p)`. In particular, the power-`M` and
+power-`1` formal modules coincide identically at every level prime `p ∈ {p₀, p₁}`. -/
+theorem jetFrameLattice_pow_eq_integralJetSpace_of_splitsCompletely {D : New.Data P}
+    {p : ℕ} [hp : Fact p.Prime] [New.PadicPlace p]
+    (TM : ERH.ThetaModel P D.towerExp)
+    (hspl : New.SplitsCompletely D.E p) {d : ℕ} (hd_lt : d < p) (k : ℕ) :
+    jetFrameLattice (R := New.valRingCp p) d
+        (∏ b : Fin 12, MvPowerSeries.rename (fun τ ↦ (τ, b, ()))
+          ((TM.U.map (New.ιₚ.comp TM.K.val.toRingHom)) ^ k))
+        (T := powerOneCoords (D := D) TM) (powerOneCoords_constantCoeff (D := D) TM) =
+      Submodule.pi Set.univ
+        (fun _ : JetIdx (D.Φ × Fin 12 × Unit) d ↦
+          LinearMap.range (Algebra.linearMap (New.valRingCp p) ℂ_[p])) := by
+  classical
+  obtain ⟨hU0_norm, hU_int, hX_int, hJ_norm⟩ := TM.split_unit (p := p) hspl
+  let U_int : MvPowerSeries D.Φ (New.valRingCp p) := fun α ↦
+    if hα : α.degree < p then ⟨New.ιₚ (TM.K.val (MvPowerSeries.coeff α TM.U)), hU_int α hα⟩ else 0
+  let X_int (τ : D.Φ) : MvPowerSeries D.Φ (New.valRingCp p) := fun α ↦
+    if hα : α.degree < p then ⟨New.ιₚ (TM.K.val (MvPowerSeries.coeff α (TM.X τ))), hX_int τ α hα⟩
+    else 0
+  let f_int : MvPowerSeries (D.Φ × Fin 12 × Unit) (New.valRingCp p) :=
+    ∏ b : Fin 12, MvPowerSeries.rename (fun τ ↦ (τ, b, ())) (U_int ^ k)
+  let X_12_int (y : D.Φ × Fin 12 × Unit) : MvPowerSeries (D.Φ × Fin 12 × Unit) (New.valRingCp p) :=
+    MvPowerSeries.rename (fun τ' ↦ (τ', y.2.1, ())) (X_int y.1)
+  have hU_int_coeff (α : D.Φ →₀ ℕ) (hα : α.degree < p) :
+      algebraMap (New.valRingCp p) ℂ_[p] (MvPowerSeries.coeff α U_int) =
+        MvPowerSeries.coeff α (TM.U.map (New.ιₚ.comp TM.K.val.toRingHom)) := by
+    rw [MvPowerSeries.coeff_map]
+    change (U_int α : ℂ_[p]) = _
+    simp [U_int, hα]
+  have hU_unit : IsUnit (MvPowerSeries.constantCoeff U_int) := by
+    rw [New.isUnit_integer_iff_norm_eq_one]
+    change ‖(U_int 0 : ℂ_[p])‖ = 1
+    simpa [U_int, hp.out.pos, MvPowerSeries.coeff_zero_eq_constantCoeff] using hU0_norm
+  have hf_unit : IsUnit (MvPowerSeries.constantCoeff f_int) := by
+    have hconst : MvPowerSeries.constantCoeff f_int =
+        ∏ _b : Fin 12, (MvPowerSeries.constantCoeff U_int) ^ k := by
+      simp [f_int, map_prod, map_pow, MvPowerSeries.constantCoeff_rename]
+    rw [hconst, Finset.prod_const]
+    exact (hU_unit.pow _).pow _
+  have h_mul_eq : ∀ {Y : Type} (A₁ A₂ B₁ B₂ : MvPowerSeries Y ℂ_[p]),
+      (∀ α : Y →₀ ℕ, α.degree ≤ d → MvPowerSeries.coeff α A₁ = MvPowerSeries.coeff α A₂) →
+      (∀ α : Y →₀ ℕ, α.degree ≤ d → MvPowerSeries.coeff α B₁ = MvPowerSeries.coeff α B₂) →
+      ∀ α : Y →₀ ℕ, α.degree ≤ d →
+        MvPowerSeries.coeff α (A₁ * B₁) = MvPowerSeries.coeff α (A₂ * B₂) := by
+    intro Y A₁ A₂ B₁ B₂ hA hB α hα
+    rw [MvPowerSeries.coeff_mul, MvPowerSeries.coeff_mul]
+    refine Finset.sum_congr rfl fun xy hxy ↦ ?_
+    have hsum : xy.1.degree + xy.2.degree = α.degree := by
+      have h1 := congrArg Finsupp.degree (HasAntidiagonal.mem_antidiagonal.1 hxy)
+      simpa [map_add] using h1
+    rw [hA xy.1 (by omega), hB xy.2 (by omega)]
+  have h_pow_eq : ∀ (m : ℕ) (α : D.Φ →₀ ℕ), α.degree ≤ d →
+      MvPowerSeries.coeff α ((TM.U.map (New.ιₚ.comp TM.K.val.toRingHom)) ^ m) =
+        algebraMap (New.valRingCp p) ℂ_[p] (MvPowerSeries.coeff α (U_int ^ m)) := by
+    intro m
+    induction m with
+    | zero => intro α _; simp [MvPowerSeries.coeff_one]
+    | succ m ih =>
+      intro α hα
+      have h_rhs :
+          algebraMap (New.valRingCp p) ℂ_[p] (MvPowerSeries.coeff α (U_int ^ m * U_int)) =
+            MvPowerSeries.coeff α
+              (MvPowerSeries.map (algebraMap (New.valRingCp p) ℂ_[p]) (U_int ^ m) *
+                MvPowerSeries.map (algebraMap (New.valRingCp p) ℂ_[p]) U_int) := by
+        rw [← map_mul, MvPowerSeries.coeff_map]
+      rw [pow_succ, pow_succ, h_rhs]
+      apply h_mul_eq
+      · intro β hβ; rw [MvPowerSeries.coeff_map, ih β hβ]
+      · intro β hβ; rw [MvPowerSeries.coeff_map]; exact (hU_int_coeff β (lt_of_le_of_lt hβ hd_lt)).symm
+      · exact hα
+  have h_ren_eq (b : Fin 12) (α : D.Φ × Fin 12 × Unit →₀ ℕ) (hα : α.degree ≤ d) :
+      MvPowerSeries.coeff α
+          (MvPowerSeries.rename (fun τ ↦ (τ, b, ()))
+            ((TM.U.map (New.ιₚ.comp TM.K.val.toRingHom)) ^ k)) =
+        MvPowerSeries.coeff α
+          (MvPowerSeries.map (algebraMap (New.valRingCp p) ℂ_[p])
+            (MvPowerSeries.rename (fun τ ↦ (τ, b, ())) (U_int ^ k))) := by
+    rw [MvPowerSeries.coeff_map]
+    by_cases hrng : α ∈ Set.range (Finsupp.mapDomain (twelveCopyEmb D.Φ b))
+    · obtain ⟨β, rfl⟩ := hrng
+      have hβ : β.degree ≤ d := by
+        have hdeg : (Finsupp.embDomain (twelveCopyEmb D.Φ b) β).degree = β.degree := by
+          change (Finsupp.embDomain (twelveCopyEmb D.Φ b) β).sum (fun _ n ↦ n) = β.sum (fun _ n ↦ n)
+          exact Finsupp.sum_embDomain
+        rw [← Finsupp.embDomain_eq_mapDomain] at hα
+        exact hdeg ▸ hα
+      rw [← Finsupp.embDomain_eq_mapDomain]
+      change MvPowerSeries.coeff (Finsupp.embDomain (twelveCopyEmb D.Φ b) β)
+          (MvPowerSeries.rename (twelveCopyEmb D.Φ b) _) =
+        algebraMap (New.valRingCp p) ℂ_[p] (MvPowerSeries.coeff
+          (Finsupp.embDomain (twelveCopyEmb D.Φ b) β)
+          (MvPowerSeries.rename (twelveCopyEmb D.Φ b) _))
+      rw [MvPowerSeries.coeff_embDomain_rename, MvPowerSeries.coeff_embDomain_rename]
+      exact h_pow_eq k β hβ
+    · change MvPowerSeries.coeff α (MvPowerSeries.rename (twelveCopyEmb D.Φ b) _) =
+        algebraMap (New.valRingCp p) ℂ_[p]
+          (MvPowerSeries.coeff α (MvPowerSeries.rename (twelveCopyEmb D.Φ b) _))
+      rw [MvPowerSeries.coeff_rename_eq_zero _ _ hrng,
+        MvPowerSeries.coeff_rename_eq_zero _ _ hrng, map_zero]
+  have hf_eq : ∀ α : D.Φ × Fin 12 × Unit →₀ ℕ, α.degree ≤ d →
+      MvPowerSeries.coeff α
+          (∏ b : Fin 12, MvPowerSeries.rename (fun τ ↦ (τ, b, ()))
+            ((TM.U.map (New.ιₚ.comp TM.K.val.toRingHom)) ^ k)) =
+        algebraMap (New.valRingCp p) ℂ_[p] (MvPowerSeries.coeff α f_int) := by
+    suffices hfin : ∀ s : Finset (Fin 12), ∀ α : D.Φ × Fin 12 × Unit →₀ ℕ, α.degree ≤ d →
+        MvPowerSeries.coeff α
+            (∏ b ∈ s, MvPowerSeries.rename (fun τ ↦ (τ, b, ()))
+              ((TM.U.map (New.ιₚ.comp TM.K.val.toRingHom)) ^ k)) =
+          MvPowerSeries.coeff α
+            (∏ b ∈ s, MvPowerSeries.map (algebraMap (New.valRingCp p) ℂ_[p])
+              (MvPowerSeries.rename (fun τ ↦ (τ, b, ())) (U_int ^ k))) by
+      intro α hα
+      rw [hfin Finset.univ α hα, ← map_prod, MvPowerSeries.coeff_map]
+    intro s
+    induction s using Finset.induction_on with
+    | empty => intro α _; simp
+    | insert a s ha ih =>
+      intro α hα
+      rw [Finset.prod_insert ha, Finset.prod_insert ha]
+      exact h_mul_eq _ _ _ _ (h_ren_eq a) ih α hα
+  have hXint0 (y : D.Φ × Fin 12 × Unit) : MvPowerSeries.constantCoeff (X_12_int y) = 0 := by
+    rw [MvPowerSeries.constantCoeff_rename]
+    ext
+    change (X_int y.1 0 : ℂ_[p]) = 0
+    simp [X_int, hp.out.pos, MvPowerSeries.coeff_zero_eq_constantCoeff, TM.hX₀]
+  have hT_eq (y : D.Φ × Fin 12 × Unit) (α : D.Φ × Fin 12 × Unit →₀ ℕ) (hα : α.degree ≤ d) :
+      MvPowerSeries.coeff α (powerOneCoords (D := D) TM y) =
+        algebraMap (New.valRingCp p) ℂ_[p] (MvPowerSeries.coeff α (X_12_int y)) := by
+    by_cases hrng : α ∈ Set.range (Finsupp.mapDomain (twelveCopyEmb D.Φ y.2.1))
+    · obtain ⟨β, rfl⟩ := hrng
+      have hβ : β.degree ≤ d := by
+        have hdeg : (Finsupp.embDomain (twelveCopyEmb D.Φ y.2.1) β).degree = β.degree := by
+          change (Finsupp.embDomain (twelveCopyEmb D.Φ y.2.1) β).sum (fun _ n ↦ n) =
+            β.sum (fun _ n ↦ n)
+          exact Finsupp.sum_embDomain
+        rw [← Finsupp.embDomain_eq_mapDomain] at hα
+        exact hdeg ▸ hα
+      rw [← Finsupp.embDomain_eq_mapDomain]
+      change MvPowerSeries.coeff (Finsupp.embDomain (twelveCopyEmb D.Φ y.2.1) β)
+          (MvPowerSeries.rename (twelveCopyEmb D.Φ y.2.1) _) =
+        algebraMap (New.valRingCp p) ℂ_[p] (MvPowerSeries.coeff
+          (Finsupp.embDomain (twelveCopyEmb D.Φ y.2.1) β)
+          (MvPowerSeries.rename (twelveCopyEmb D.Φ y.2.1) _))
+      rw [MvPowerSeries.coeff_embDomain_rename, MvPowerSeries.coeff_embDomain_rename,
+        MvPowerSeries.coeff_map]
+      have hlt : β.degree < p := lt_of_le_of_lt hβ hd_lt
+      change _ = (X_int y.1 β : ℂ_[p])
+      simp [X_int, hlt]
+    · change MvPowerSeries.coeff α (MvPowerSeries.rename (twelveCopyEmb D.Φ y.2.1) _) =
+        algebraMap (New.valRingCp p) ℂ_[p]
+          (MvPowerSeries.coeff α (MvPowerSeries.rename (twelveCopyEmb D.Φ y.2.1) _))
+      rw [MvPowerSeries.coeff_rename_eq_zero _ _ hrng,
+        MvPowerSeries.coeff_rename_eq_zero _ _ hrng, map_zero]
+  let J : Matrix D.Φ D.Φ (New.valRingCp p) :=
+    Matrix.of fun τ τ' : D.Φ ↦ MvPowerSeries.coeff (Finsupp.single τ' 1) (X_int τ)
+  have hJ_det_unit : IsUnit J.det := by
+    rw [New.isUnit_integer_iff_norm_eq_one]
+    have hmap : J.map (algebraMap (New.valRingCp p) ℂ_[p]) =
+        (Matrix.of fun τ τ' : D.Φ ↦
+          MvPowerSeries.coeff (Finsupp.single τ' 1) (TM.X τ)).map
+            (New.ιₚ.comp TM.K.val.toRingHom) := by
+      ext τ τ'
+      rw [Matrix.map_apply, Matrix.map_apply]
+      change (X_int τ (Finsupp.single τ' 1) : ℂ_[p]) =
+        New.ιₚ (TM.K.val (MvPowerSeries.coeff (Finsupp.single τ' 1) (TM.X τ)))
+      simp [X_int, hp.out.one_lt]
+    have hdet : algebraMap (New.valRingCp p) ℂ_[p] J.det =
+        New.ιₚ (TM.K.val (Matrix.of fun τ τ' : D.Φ ↦
+          MvPowerSeries.coeff (Finsupp.single τ' 1) (TM.X τ)).det) := by
+      calc algebraMap (New.valRingCp p) ℂ_[p] J.det
+          = (J.map (algebraMap (New.valRingCp p) ℂ_[p])).det := RingHom.map_det _ _
+        _ = ((Matrix.of fun τ τ' : D.Φ ↦
+              MvPowerSeries.coeff (Finsupp.single τ' 1) (TM.X τ)).map
+              (New.ιₚ.comp TM.K.val.toRingHom)).det := by rw [hmap]
+        _ = (New.ιₚ.comp TM.K.val.toRingHom) (Matrix.of fun τ τ' : D.Φ ↦
+              MvPowerSeries.coeff (Finsupp.single τ' 1) (TM.X τ)).det := (RingHom.map_det _ _).symm
+        _ = _ := rfl
+    change ‖algebraMap (New.valRingCp p) ℂ_[p] J.det‖ = 1
+    rw [hdet]
+    exact hJ_norm
+  let J12 : Matrix (D.Φ × Fin 12 × Unit) (D.Φ × Fin 12 × Unit) (New.valRingCp p) :=
+    Matrix.of fun i j ↦ MvPowerSeries.coeff (Finsupp.single j 1) (X_12_int i)
+  have hJ12_entry (i j : D.Φ × Fin 12 × Unit) :
+      J12 i j = if i.2 = j.2 then J i.1 j.1 else 0 := by
+    change MvPowerSeries.coeff (Finsupp.single j 1)
+        (MvPowerSeries.rename (twelveCopyEmb D.Φ i.2.1) (X_int i.1)) = _
+    by_cases h_eq : i.2 = j.2
+    · rw [ite_eq_left h_eq]
+      have h_single : Finsupp.embDomain (twelveCopyEmb D.Φ i.2.1) (Finsupp.single j.1 1) =
+          Finsupp.single j 1 := by
+        rw [Finsupp.embDomain_single]
+        rcases i with ⟨i1, i2, ⟨⟩⟩
+        rcases j with ⟨j1, j2, ⟨⟩⟩
+        simp only [Prod.mk.injEq, and_true] at h_eq
+        subst h_eq; rfl
+      rw [← h_single, MvPowerSeries.coeff_embDomain_rename]
+      rfl
+    · rw [ite_eq_right h_eq]
+      refine MvPowerSeries.coeff_rename_eq_zero _ _ ?_
+      rintro ⟨β, hβ⟩
+      apply h_eq
+      have hne0 : (Finsupp.single j 1) j ≠ 0 := by simp
+      rw [← hβ] at hne0
+      have hmem := Finsupp.mem_support_iff.2 hne0
+      have hsub := Finsupp.mapDomain_support (f := twelveCopyEmb D.Φ i.2.1) (s := β) hmem
+      obtain ⟨τ', -, hτ'⟩ := Finset.mem_image.1 hsub
+      rcases i with ⟨i1, i2, ⟨⟩⟩
+      rcases j with ⟨j1, j2, ⟨⟩⟩
+      cases hτ'; rfl
+  have hJ12_unit : IsUnit J12.det := by
+    obtain ⟨uJ, huJ⟩ := hJ_det_unit
+    let J_inv : Matrix D.Φ D.Φ (New.valRingCp p) :=
+      ((uJ⁻¹ : (New.valRingCp p)ˣ) : New.valRingCp p) • J.adjugate
+    have hJ_mul : J * J_inv = 1 := by
+      dsimp only [J_inv]
+      rw [Matrix.mul_smul, Matrix.mul_adjugate, ← huJ, smul_smul, Units.inv_mul, one_smul]
+    let J12_inv : Matrix (D.Φ × Fin 12 × Unit) (D.Φ × Fin 12 × Unit) (New.valRingCp p) :=
+      Matrix.of fun i j ↦ if i.2 = j.2 then J_inv i.1 j.1 else 0
+    have h12_mul : J12 * J12_inv = 1 := by
+      apply Matrix.ext
+      intro i m
+      rw [Matrix.mul_apply, Matrix.one_apply]
+      simp_rw [hJ12_entry, J12_inv, Matrix.of_apply]
+      rw [Fintype.sum_prod_type]
+      by_cases him : i.2 = m.2
+      · have h_inner (j1 : D.Φ) :
+            ∑ j2 : Fin 12 × Unit, (if i.2 = j2 then J i.1 j1 else 0) *
+                (if j2 = m.2 then J_inv j1 m.1 else 0) =
+              J i.1 j1 * J_inv j1 m.1 := by
+          rw [Finset.sum_eq_single i.2]
+          · simp [him]
+          · intro b _ hbi; simp [Ne.symm hbi]
+          · intro h; exact absurd (Finset.mem_univ _) h
+        simp_rw [h_inner]
+        have h_entry := congrFun (congrFun hJ_mul i.1) m.1
+        rw [Matrix.mul_apply, Matrix.one_apply] at h_entry
+        rw [h_entry]
+        by_cases h1 : i.1 = m.1
+        · have heq : i = m := Prod.ext h1 him
+          simp [heq]
+        · have hne : i ≠ m := fun h ↦ h1 (congrArg Prod.fst h)
+          simp [h1, hne]
+      · have hne : i ≠ m := fun h ↦ him (congrArg Prod.snd h)
+        rw [ite_eq_right hne]
+        refine Finset.sum_eq_zero fun j1 _ ↦ Finset.sum_eq_zero fun j2 _ ↦ ?_
+        by_cases h1 : i.2 = j2
+        · subst h1; simp [him]
+        · simp [h1]
+    exact isUnit_iff_exists_inv.2 ⟨J12_inv.det, by rw [← Matrix.det_mul, h12_mul, Matrix.det_one]⟩
+  exact LevelPrimeJetImage.jetFrameLattice_eq_integralJetSpace_of_truncUnit d
+    (powerOneCoords_constantCoeff (D := D) TM) hf_unit hf_eq hXint0 hT_eq hJ12_unit
+
+/-- At every split prime `p` with `d < p`, `powerOneFormalModule TM d` equals the full
+`valRingCp p`-integral truncated jet space `J_d(valRingCp p)`. -/
+theorem powerOneFormalModule_eq_integralJetSpace_of_splitsCompletely {D : New.Data P}
+    {p : ℕ} [Fact p.Prime] [New.PadicPlace p]
+    (TM : ERH.ThetaModel P D.towerExp)
+    (hspl : New.SplitsCompletely D.E p) {d : ℕ} (hd_lt : d < p) :
+    powerOneFormalModule (D := D) TM d =
+      Submodule.pi Set.univ
+        (fun _ : JetIdx (D.Φ × Fin 12 × Unit) d ↦
+          LinearMap.range (Algebra.linearMap (New.valRingCp p) ℂ_[p])) := by
+  simpa [powerOneFormalModule, powerOneFrame] using
+    jetFrameLattice_pow_eq_integralJetSpace_of_splitsCompletely TM hspl hd_lt 1
+
+/-- **UNCONDITIONAL LEVEL-PRIME FJ (`fj-independent-proof.md` §§6–7):**
+for EVERY totally real `kBase`, `P : Parameters kBase`, `D : Data P`, `TM : ERH.ThetaModel P
+D.towerExp`, near-weight profile `l`, modulus `𝔪` (`𝔪.ideal = .span {D.piM}`), level prime
+`p ∈ {D.levelPrime 0, D.levelPrime 1}`, and content generator `c_v` of `TM.v`,
+`FixedMarginalFiniteJetImageAt (D := D) TM l 𝔪 p c_v` holds UNCONDITIONALLY from `TM.level` +
+`TM.split_unit`! -/
+theorem fixedMarginalFiniteJetImageAt_of_levelPrime {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) {l : D.Φ → ℕ}
+    (hl : ∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42)
+    (𝔪 : New.Modulus D.E) (h𝔪 : 𝔪.ideal = .span {D.piM})
+    (p : ℕ) [Fact p.Prime] [New.PadicPlace p]
+    (hpL : p = D.levelPrime 0 ∨ p = D.levelPrime 1) (c_v : ℂ_[p])
+    (hc_le : ∀ x : TM.K, x ∈ TM.v → ‖(New.ιₚ (TM.K.val x) : ℂ_[p])‖ ≤ ‖c_v‖)
+    (hc_eq : ∃ x : TM.K, x ∈ TM.v ∧ ‖(New.ιₚ (TM.K.val x) : ℂ_[p])‖ = ‖c_v‖) :
+    FixedMarginalFiniteJetImageAt (D := D) TM l 𝔪 p c_v := by
+  let β : NumberField.RingOfIntegers P.F := star D.piMBar
+  let p₀ : ℕ := D.levelPrime 0
+  let p₁ : ℕ := D.levelPrime 1
+  have hp₀ : p₀.Prime := D.levelPrime_prime 0
+  have hp₁ : p₁.Prime := D.levelPrime_prime 1
+  have hne : p₀ ≠ p₁ := D.levelPrime_injective.ne (by decide)
+  have hspl₀ : New.SplitsCompletely D.E p₀ := D.levelPrime_splitsCompletely 0
+  have hspl₁ : New.SplitsCompletely D.E p₁ := D.levelPrime_splitsCompletely 1
+  have hspl_p : New.SplitsCompletely D.E p := by rcases hpL with rfl | rfl; exacts [hspl₀, hspl₁]
+  have hβ_norm : β * star β = ((p₀ * p₁ : ℕ) : NumberField.RingOfIntegers P.F) := by
+    dsimp only [β, p₀, p₁]; rw [star_star, mul_comm, D.piMBar_mul_star, Nat.cast_mul]
+  have hβ_cop : Ideal.span ({β} : Set (NumberField.RingOfIntegers P.F)) ⊔
+      Ideal.span ({star β} : Set (NumberField.RingOfIntegers P.F)) = ⊤ :=
+    isCoprime_span_piMBar_star D
+  have hd : 3 * (∑ τ : D.Φ, l τ) + 2 ≤ min p₀ p₁ :=
+    three_mul_sum_add_two_le_min_levelPrime D hl
+  have hd_lt : ∑ τ : D.Φ, l τ < p := by
+    have hmin := le_min_iff.1 hd
+    rcases hpL with rfl | rfl <;> omega
+  have h𝔪_ideal : 𝔪.ideal = Ideal.span ({(algebraMap (NumberField.RingOfIntegers P.F)
+      (NumberField.RingOfIntegers D.E) β)} : Set (NumberField.RingOfIntegers D.E)) := by
+    rwa [piM_eq_algebraMap_star_piMBar D] at h𝔪
+  have h_lvl := TM.level (p := p) hp₀ hp₁ hne hpL hspl₀ hspl₁ hβ_norm hβ_cop 𝔪 h𝔪_ideal
+    (∑ τ : D.Φ, l τ) hd c_v hc_le hc_eq
+  have hβ_emb (τ : D.Φ) :
+      New.Φ τ (algebraMap P.F D.E (β : P.F)) =
+        New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) := by
+    change New.Φ τ (algebraMap P.F D.E ((star D.piMBar : NumberField.RingOfIntegers P.F) : P.F)) = _
+    rw [New.coe_star_ringOfIntegers, New.map_star_CM]
+  have h_det : (∏ τ : D.Φ, New.Φ τ (algebraMap P.F D.E (β : P.F))) = levelDet D :=
+    (levelDet_eq_algebraMap_star_piMBar D).symm
+  let M_M : Submodule (New.valRingCp p) (JetSpace (D.Φ × Fin 12 × Unit) (∑ τ : D.Φ, l τ) ℂ_[p]) :=
+    jetFrameLattice (R := New.valRingCp p) (∑ τ : D.Φ, l τ)
+      (∏ b : Fin 12, MvPowerSeries.rename (fun τ ↦ (τ, b, ()))
+        ((TM.U.map (New.ιₚ.comp TM.K.val.toRingHom)) ^ (p₀ * p₁)))
+      (T := powerOneCoords (D := D) TM) (powerOneCoords_constantCoeff (D := D) TM)
+  have hM_eq : M_M = powerOneFormalModule (D := D) TM (∑ τ : D.Φ, l τ) :=
+    (jetFrameLattice_pow_eq_integralJetSpace_of_splitsCompletely TM hspl_p hd_lt (p₀ * p₁)).trans
+      (powerOneFormalModule_eq_integralJetSpace_of_splitsCompletely TM hspl_p hd_lt).symm
+  refine fixedMarginalFiniteJetImageAt_of_powerM_eq_powerOne TM l 𝔪 p c_v M_M ?_ hM_eq
+  dsimp only [M_M, powerOneCoords, levelDet]
+  simp_rw [hβ_emb] at h_lvl
+  exact h_lvl
+
+/-- **Off-level-only Fixed-Marginal Finite-Jet Image supplier (`p ∤ D.M`):**
+strictly weaker than `FixedMarginalFiniteJetImage TM` because level primes
+`p ∈ {D.levelPrime 0, D.levelPrime 1}` are proved unconditionally by
+`fixedMarginalFiniteJetImageAt_of_levelPrime`. -/
+def FixedMarginalFiniteJetImageOffLevel (TM : ∀ s : ℕ, ERH.ThetaModel P s) : Prop :=
+  ∀ (D : New.Data P) (l : D.Φ → ℕ),
+    (∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42) →
+    ∀ (𝔪 : New.Modulus D.E), 𝔪.ideal = .span {D.piM} →
+    ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p],
+      p ≠ D.levelPrime 0 → p ≠ D.levelPrime 1 →
+      ∀ (c_v : ℂ_[p]),
+        (∀ x : (TM D.towerExp).K, x ∈ (TM D.towerExp).v →
+          ‖(New.ιₚ ((TM D.towerExp).K.val x) : ℂ_[p])‖ ≤ ‖c_v‖) →
+        (∃ x : (TM D.towerExp).K, x ∈ (TM D.towerExp).v ∧
+          ‖(New.ιₚ ((TM D.towerExp).K.val x) : ℂ_[p])‖ = ‖c_v‖) →
+        FixedMarginalFiniteJetImageAt (D := D) (TM D.towerExp) l 𝔪 p c_v
+
+/-- **Full `FixedMarginalFiniteJetImage TM` follows from off-level primes `p ∤ D.M` alone**
+(level primes `p ∈ {D.levelPrime 0, D.levelPrime 1}` discharged unconditionally from `TM.level` +
+`TM.split_unit`). -/
+theorem fixedMarginalFiniteJetImage_of_offLevel {TM : ∀ s : ℕ, ERH.ThetaModel P s}
+    (h_off : FixedMarginalFiniteJetImageOffLevel TM) :
+    FixedMarginalFiniteJetImage TM := by
+  intro D l hl 𝔪 h𝔪 p _ _ c_v hc_le hc_eq
+  by_cases hpL : p = D.levelPrime 0 ∨ p = D.levelPrime 1
+  · exact fixedMarginalFiniteJetImageAt_of_levelPrime (TM D.towerExp) hl 𝔪 h𝔪 p hpL c_v hc_le hc_eq
+  · push Not at hpL
+    exact h_off D l hl 𝔪 h𝔪 p hpL.1 hpL.2 c_v hc_le hc_eq
+
+/-- **UNCONDITIONAL LEVEL-PRIME H.1 ATTAINMENT (`‖v α‖ = 1`):**
+at every level prime `p ∈ {D.levelPrime 0, D.levelPrime 1}` and near-weight profile `l`,
+some `v ∈ powerOneMarginalImage TM l` and `α : MarginalIdx D.Φ l` attain `‖v α‖ = 1`
+UNCONDITIONALLY from `TM.split_unit`! -/
+theorem exists_mem_powerOneMarginalImage_norm_eq_one_of_levelPrime {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) {l : D.Φ → ℕ}
+    (hl : ∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42)
+    (p : ℕ) [hp : Fact p.Prime] [New.PadicPlace p]
+    (hpL : p = D.levelPrime 0 ∨ p = D.levelPrime 1) :
+    ∃ (v : MarginalIdx D.Φ l → ℂ_[p]) (α : MarginalIdx D.Φ l),
+      v ∈ powerOneMarginalImage (D := D) TM l ∧ ‖v α‖ = 1 := by
+  classical
+  have hspl_p : New.SplitsCompletely D.E p := by
+    rcases hpL with rfl | rfl
+    exacts [D.levelPrime_splitsCompletely 0, D.levelPrime_splitsCompletely 1]
+  have hd : 3 * (∑ τ : D.Φ, l τ) + 2 ≤ min (D.levelPrime 0) (D.levelPrime 1) :=
+    three_mul_sum_add_two_le_min_levelPrime D hl
+  have hd_lt : ∑ τ : D.Φ, l τ < p := by
+    have hmin := le_min_iff.1 hd
+    rcases hpL with rfl | rfl <;> omega
+  let α_raw : D.Φ × Fin 12 × Unit →₀ ℕ :=
+    ∑ τ : D.Φ, Finsupp.single (τ, (0 : Fin 12), ()) (l τ)
+  have hα_marg : ∀ τ : D.Φ, ∑ b : Fin 12, α_raw (τ, b, ()) = l τ := fun τ ↦ by
+    rw [Finset.sum_eq_single (0 : Fin 12)]
+    · dsimp only [α_raw]
+      rw [Finsupp.finsetSum_apply, Finset.sum_eq_single τ]
+      · simp
+      · intro τ' _ hτ'
+        exact Finsupp.single_eq_of_ne (fun h ↦ hτ' (congrArg Prod.fst h).symm)
+      · intro h; exact absurd (Finset.mem_univ _) h
+    · intro b _ hb
+      dsimp only [α_raw]
+      rw [Finsupp.finsetSum_apply]
+      refine Finset.sum_eq_zero fun τ' _ ↦ ?_
+      exact Finsupp.single_eq_of_ne (fun h ↦ hb (congrArg (fun x : D.Φ × Fin 12 × Unit ↦ x.2.1) h))
+    · intro h; exact absurd (Finset.mem_univ _) h
+  let α : MarginalIdx D.Φ l := ⟨α_raw, hα_marg⟩
+  let u : JetSpace (D.Φ × Fin 12 × Unit) (∑ τ : D.Φ, l τ) ℂ_[p] :=
+    Pi.single ⟨α.1, α.degree_eq_sum.le⟩ (1 : ℂ_[p])
+  have hu_mem : u ∈ powerOneFormalModule (D := D) TM (∑ τ : D.Φ, l τ) := by
+    rw [powerOneFormalModule_eq_integralJetSpace_of_splitsCompletely TM hspl_p hd_lt]
+    intro β _
+    by_cases hβ : β = ⟨α.1, α.degree_eq_sum.le⟩
+    · subst hβ; exact ⟨1, by simp [u]⟩
+    · exact ⟨0, by simp [u, hβ]⟩
+  refine ⟨marginalCoeffMap l u, α, ⟨u, hu_mem, rfl⟩, ?_⟩
+  rw [marginalCoeffMap_apply]
+  simp only [u, Pi.single_eq_same, mul_one, norm_prod]
+  refine Finset.prod_eq_one fun τ _ ↦ ?_
+  have hl_lt : l τ < p := lt_of_le_of_lt
+    (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ τ)) hd_lt
+  have hndvd : ¬p ∣ (l τ).factorial := fun h ↦
+    not_le_of_gt hl_lt (hp.out.dvd_factorial.1 h)
+  have hcop : Nat.Coprime p (l τ).factorial := (hp.out.coprime_iff_not_dvd).2 hndvd
+  have h1 := PadicComplex.norm_extends' p (((l τ).factorial : ℕ) : ℚ_[p])
+  simpa [Padic.norm_natCast_eq_one_iff.2 hcop] using h1
+
+/-- **UNCONDITIONAL UNIFICATION `H1FormalModuleAttainment → H1LocalFormalModuleBound`:**
+any off-level `H1FormalModuleAttainment TM l` automatically upgrades to a full all-prime
+`H1LocalFormalModuleBound TM l` (level primes discharged by
+`exists_mem_powerOneMarginalImage_norm_eq_one_of_levelPrime`; eq. (16) budget proved from
+`H1.hE_sum` + Chebyshev rounding + `D.le_of_hasLogBound`)! -/
+def H1FormalModuleAttainment.toH1LocalFormalModuleBound {D : New.Data P}
+    {TM : ERH.ThetaModel P D.towerExp} {l : D.Φ → ℕ}
+    (hl : ∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42)
+    (H1 : H1FormalModuleAttainment (D := D) TM l) :
+    H1LocalFormalModuleBound (D := D) TM l where
+  F := H1.F
+  numberField_F := H1.numberField_F
+  h := H1.h_exit
+  errSupp := H1.S_bad ∪ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime
+  errSupp_prime := fun p hp ↦ by
+    rcases Finset.mem_union.1 hp with h1 | h2
+    · exact H1.hS_prime p h1
+    · exact (Finset.mem_filter.1 h2).2
+  E_p := H1.E
+  E_p_nonneg := H1.hE_nn
+  E_p_eq_zero_of_notMem := fun p _ hp ↦ H1.hE_supp p hp
+  attained := fun ι ↦ by
+    by_cases hpL : (ι.prime : ℕ) = D.levelPrime 0 ∨ (ι.prime : ℕ) = D.levelPrime 1
+    · let : New.PadicPlace ι.prime := ⟨New.complexToCp ι.iso⟩
+      obtain ⟨v, α, hv_mem, hv_one⟩ :=
+        exists_mem_powerOneMarginalImage_norm_eq_one_of_levelPrime TM hl ι.prime hpL
+      refine ⟨v, α, hv_mem, ?_⟩
+      rw [hv_one]
+      have hp_ge1 : (1 : ℝ) ≤ (ι.prime : ℕ) := mod_cast ι.prime.prop.one_le
+      have h_nn : 0 ≤ H1.h_exit (ι.placeBelow H1.F) + H1.E ι.prime :=
+        add_nonneg (H1.h_exit_nn _) (H1.hE_nn _)
+      exact Real.rpow_le_one_of_one_le_of_nonpos hp_ge1 (neg_nonpos.2 h_nn)
+    · push Not at hpL
+      exact H1.attained_offLevel ι hpL.1 hpL.2
+  primeSum_le := H1.h_exit_avg
+  errorBudget_le := by
+    set S_err : Finset ℕ := H1.S_bad ∪ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime
+    have hS_err_prime : ∀ p ∈ S_err, p.Prime := fun p hp ↦ by
+      rcases Finset.mem_union.1 hp with h1 | h2
+      · exact H1.hS_prime p h1
+      · exact (Finset.mem_filter.1 h2).2
+    have h_log_eq :
+        Real.log ((∏ p ∈ S_err, p ^ ⌈H1.E p⌉₊ : ℕ) : ℝ) =
+          ∑ p ∈ S_err, (⌈H1.E p⌉₊ : ℝ) * Real.log (p : ℝ) := by
+      rw [Nat.cast_prod, Real.log_prod fun p hp ↦ by
+        exact_mod_cast (pow_pos (hS_err_prime p hp).pos _).ne']
+      exact Finset.sum_congr rfl fun p _ ↦ by rw [Nat.cast_pow, Real.log_pow]
+    have h_round :
+        Real.log ((∏ p ∈ S_err, p ^ ⌈H1.E p⌉₊ : ℕ) : ℝ) ≤
+          (∑ p ∈ S_err, H1.E p * Real.log (p : ℝ)) + ∑ p ∈ S_err, Real.log (p : ℝ) := by
+      rw [h_log_eq, ← Finset.sum_add_distrib]
+      refine Finset.sum_le_sum fun p hp ↦ ?_
+      have hlog : 0 ≤ Real.log (p : ℝ) := Real.log_nonneg (mod_cast (hS_err_prime p hp).one_le)
+      have hceil : (⌈H1.E p⌉₊ : ℝ) ≤ H1.E p + 1 := (Nat.ceil_lt_add_one (H1.hE_nn p)).le
+      calc (⌈H1.E p⌉₊ : ℝ) * Real.log (p : ℝ)
+          ≤ (H1.E p + 1) * Real.log (p : ℝ) := mul_le_mul_of_nonneg_right hceil hlog
+        _ = H1.E p * Real.log (p : ℝ) + Real.log (p : ℝ) := by ring
+    have h_supp_sum : ∑ p ∈ S_err, Real.log (p : ℝ) ≤
+        ∑ p ∈ H1.S_bad, Real.log (p : ℝ) +
+          ∑ p ∈ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime, Real.log (p : ℝ) := by
+      have h_ui := Finset.sum_union_inter (s₁ := H1.S_bad)
+        (s₂ := (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime) (f := fun p : ℕ ↦ Real.log (p : ℝ))
+      have h_nn : 0 ≤ ∑ p ∈ H1.S_bad ∩ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime,
+          Real.log (p : ℝ) :=
+        Finset.sum_nonneg fun p hp ↦
+          Real.log_nonneg (mod_cast (H1.hS_prime p (Finset.mem_inter.1 hp).1).one_le)
+      linarith
+    have h_cheb : ∑ p ∈ (Finset.Icc 2 (2 * D.natB)).filter Nat.Prime, Real.log (p : ℝ) ≤
+        4 * (2 * D.b) := by
+      simpa [Nat.cast_mul, D.cast_natB] using sum_prime_log_le_four_mul (2 * D.natB)
+    have h_logB_ge : (1 : ℝ) ≤ D.logB := D.le_of_hasLogBound
+    have h_log2b : Real.log (2 * D.b) ≤ 2 * D.logB := by
+      rw [Real.log_mul two_ne_zero (Real.exp_pos D.logB).ne', Real.log_exp]
+      have hlog2 : Real.log (2 : ℝ) ≤ 1 := by
+        linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+      linarith
+    have h_log2b_nn : 0 ≤ Real.log (2 * D.b) := by
+      have hb1 : (1 : ℝ) ≤ D.b := by rw [New.Data.b]; exact Real.one_le_exp (by linarith)
+      exact Real.log_nonneg (by linarith)
+    have h_cb_ge : (1 : ℝ) ≤ P.constantBound := by linarith [(New.Data.le_constantBound (P := P)).1]
+    have h_q1 : (D.f : ℝ) * D.b / D.k * D.logB ≤
+        D.errorUnit / (D.m * D.k) / D.logB / 1000 := D.le_of_hasLogBound
+    have h_q2 : P.constantBound * (D.f : ℝ) * D.k * D.x ^ 42 * D.logB ≤
+        D.errorUnit / (D.m * D.k) / D.logB / 2000 := D.le_of_hasLogBound
+    have h_q3 : P.constantBound * (D.f : ℝ) * D.k * D.offWeight * D.logB ≤
+        D.errorUnit / (D.m * D.k) / D.logB / 2000 := D.le_of_hasLogBound
+    have h_q4a : D.b ≤ D.errorUnit / (D.m * D.k) / D.logB / 100 := D.le_of_hasLogBound
+    have h_q4b : P.constantBound ≤ D.errorUnit / (D.m * D.k) / D.logB / 100 := D.le_of_hasLogBound
+    have h1 : 100 * (D.f : ℝ) * (D.b / D.k) * Real.log (2 * D.b) ≤
+        200 * ((D.f : ℝ) * D.b / D.k * D.logB) := by
+      have h_m : 100 * (D.f : ℝ) * (D.b / D.k) * Real.log (2 * D.b) ≤
+          100 * (D.f : ℝ) * (D.b / D.k) * (2 * D.logB) := by
+        rw [mul_assoc (100 : ℝ)]
+        exact mul_le_mul_of_nonneg_left h_log2b (by positivity)
+      linarith [show 100 * (D.f : ℝ) * (D.b / D.k) * (2 * D.logB) =
+        200 * ((D.f : ℝ) * D.b / D.k * D.logB) by ring]
+    have h2 : 100 * (1 + ∑ p ∈ H1.S_bad, Real.log (p : ℝ) + (H1.S_bad.card : ℝ)) * (D.f : ℝ) *
+          D.k * (D.x ^ 42 + D.offWeight) * Real.log (2 * D.b) ≤
+        400 * (P.constantBound * (D.f : ℝ) * D.k * D.x ^ 42 * D.logB) +
+          400 * (P.constantBound * (D.f : ℝ) * D.k * D.offWeight * D.logB) := by
+      have h_mul1 : 100 * (1 + ∑ p ∈ H1.S_bad, Real.log (p : ℝ) + (H1.S_bad.card : ℝ)) ≤
+          100 * (2 * P.constantBound) := by linarith [H1.hS_bd]
+      have h_rhs_nn : 0 ≤ (D.f : ℝ) * D.k * (D.x ^ 42 + D.offWeight) * Real.log (2 * D.b) := by
+        positivity
+      have h_step1 := mul_le_mul_of_nonneg_right h_mul1 h_rhs_nn
+      have h_step2 : 100 * (2 * P.constantBound) * (D.f : ℝ) * D.k *
+            (D.x ^ 42 + D.offWeight) * Real.log (2 * D.b) ≤
+          100 * (2 * P.constantBound) * (D.f : ℝ) * D.k * (D.x ^ 42 + D.offWeight) * (2 * D.logB) :=
+        mul_le_mul_of_nonneg_left h_log2b (by positivity)
+      have h_eq : 100 * (2 * P.constantBound) * (D.f : ℝ) * D.k * (D.x ^ 42 + D.offWeight) *
+            (2 * D.logB) =
+          400 * (P.constantBound * (D.f : ℝ) * D.k * D.x ^ 42 * D.logB) +
+            400 * (P.constantBound * (D.f : ℝ) * D.k * D.offWeight * D.logB) := by ring
+      have h_step1' : 100 * (1 + ∑ p ∈ H1.S_bad, Real.log (p : ℝ) + (H1.S_bad.card : ℝ)) *
+            (D.f : ℝ) * D.k * (D.x ^ 42 + D.offWeight) * Real.log (2 * D.b) ≤
+          100 * (2 * P.constantBound) * (D.f : ℝ) * D.k *
+            (D.x ^ 42 + D.offWeight) * Real.log (2 * D.b) := by
+        simpa only [mul_assoc] using h_step1
+      linarith
+    have h3 : ∑ p ∈ H1.S_bad, Real.log (p : ℝ) ≤ P.constantBound := by
+      have hcard_nn : (0 : ℝ) ≤ H1.S_bad.card := Nat.cast_nonneg _
+      linarith [H1.hS_bd]
+    have h_logM_nn : 0 ≤ 6 * (D.f : ℝ) * Real.log (D.M : ℝ) := by
+      have hM1 : (1 : ℝ) ≤ (D.M : ℝ) := mod_cast NeZero.one_le
+      have hlogM : 0 ≤ Real.log (D.M : ℝ) := Real.log_nonneg hM1
+      positivity
+    linarith [H1.hE_sum]
+
+/-- **1-shot off-level H.1 constructor (`H1LocalFormalModuleBound.of_h1ErrorEnvelope_offLevel`):**
+combines `H1FormalModuleAttainment.of_h1ErrorEnvelope` + `.toH1LocalFormalModuleBound`, so Team E
+(`erh-25`) ONLY supplies off-level local attainment (`p ≠ D.levelPrime 0`, `p ≠ D.levelPrime 1`)
+at `h1ErrorEnvelope D S_bad l p` — level primes, H.1 §8 eq. (15), Chebyshev rounding, AND eq. (16)
+`errorBudget_le` are ALL discharged UNCONDITIONALLY! -/
+def H1LocalFormalModuleBound.of_h1ErrorEnvelope_offLevel {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) {l : D.Φ → ℕ}
+    (hl : ∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42)
+    (F : IntermediateField ℚ ℂ) [NumberField F]
+    (h_exit : New.FinPlace F → ℝ)
+    (h_exit_nn : ∀ v : New.FinPlace F, 0 ≤ h_exit v)
+    (h_exit_avg : ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) →
+      2 * ∑ p ∈ T, New.avgOverPrimesAbove F p h_exit * Real.log (p : ℝ) ≤
+        ∑ τ : D.Φ, D.primeSum (D.weight τ) τ)
+    (S_bad : Finset ℕ) (hS_prime : ∀ p ∈ S_bad, p.Prime)
+    (hS_bd : ∑ p ∈ S_bad, Real.log (p : ℝ) + (S_bad.card : ℝ) ≤ P.constantBound)
+    (attained_offLevel : ∀ ι : New.PrimePadicIso,
+      (ι.prime : ℕ) ≠ D.levelPrime 0 → (ι.prime : ℕ) ≠ D.levelPrime 1 →
+      letI : New.PadicPlace ι.prime := ⟨New.complexToCp ι.iso⟩
+      ∃ (v : MarginalIdx D.Φ l → ℂ_[ι.prime]) (α : MarginalIdx D.Φ l),
+        v ∈ powerOneMarginalImage (D := D) TM l ∧
+        ((ι.prime : ℕ) : ℝ) ^ (-(h_exit (ι.placeBelow F) +
+          h1ErrorEnvelope D S_bad l ι.prime)) ≤ ‖v α‖) :
+    H1LocalFormalModuleBound (D := D) TM l :=
+  (H1FormalModuleAttainment.of_h1ErrorEnvelope TM hl F h_exit h_exit_nn h_exit_avg S_bad hS_prime
+    hS_bd attained_offLevel).toH1LocalFormalModuleBound hl
+
+end LevelPrimeDischarge
+
+/-! ## §10. H.1 §4–§6 Five-copy quaternion theta-removal, character baseline (eq. (6)),
+& Poincaré coupling combination engine (`h1-full-proof-audit.md` §§4, 6 eqs. (6), (11)) -/
+
+section FiveCopyQuaternionEngine
+
+/-- **Quaternion isotropic pair over `ℤ_[p]` for EVERY prime `p` (including `p = 2`)**
+(`h1-full-proof-audit.md` §4 lines 202–220):
+from `b : Fin 4 → ℤ_[p]` with `∑ b_i^2 = -1`, constructs `c₁, c₂ : Fin 5 → ℤ_[p]` with
+`c₁ 4 = 1`, `c₂ 4 = 1`, `∑ c₁_i^2 = 0`, `∑ c₂_i^2 = 0`, and `∑ c₁_i c₂_i = 1` (so
+`∑ (c₁_i x + c₂_i y)^2 = 2 x y`, giving both 5-copy diagonal theta-removal at `y = 0` and
+5-copy Poincaré realization `P(x, y)` on `(c₁ x + c₂ y)`!). -/
+theorem exists_quaternion_isotropic_pair_padicInt (p : ℕ) [Fact p.Prime] :
+    ∃ c₁ c₂ : Fin 5 → ℤ_[p],
+      c₁ 4 = 1 ∧ c₂ 4 = 1 ∧
+      (∑ i : Fin 5, c₁ i ^ 2 = 0) ∧
+      (∑ i : Fin 5, c₂ i ^ 2 = 0) ∧
+      (∑ i : Fin 5, c₁ i * c₂ i = 1) := by
+  obtain ⟨b, hb⟩ := New.padicInt_sum_four_squares (-1 : ℤ_[p])
+  have hb4 : b 0 ^ 2 + b 1 ^ 2 + b 2 ^ 2 + b 3 ^ 2 = -1 := by
+    simpa [Fin.sum_univ_four] using hb
+  refine ⟨![b 0, b 1, b 2, b 3, 1], ![-b 1, b 0, -b 3, b 2, 1], rfl, rfl, ?_, ?_, ?_⟩
+  · simp only [Fin.sum_univ_five, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    linear_combination hb4
+  · simp only [Fin.sum_univ_five, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    linear_combination hb4
+  · simp only [Fin.sum_univ_five, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    ring
+
+private lemma finset_exists_norm_sum_le {p : ℕ} [Fact p.Prime] {ι : Type*} [DecidableEq ι]
+    (s : Finset ι) (f : ι → ℂ_[p]) (hs : s.Nonempty) :
+    ∃ i ∈ s, ‖∑ j ∈ s, f j‖ ≤ ‖f i‖ := by
+  induction s using Finset.induction with
+  | empty => exact absurd hs Finset.not_nonempty_empty
+  | insert a t ha ih =>
+    rw [Finset.sum_insert ha]
+    by_cases ht : t.Nonempty
+    · obtain ⟨j, hj, hle⟩ := ih ht
+      have hmax := IsUltrametricDist.norm_add_le_max (f a) (∑ k ∈ t, f k)
+      rcases le_total ‖f a‖ ‖∑ k ∈ t, f k‖ with h | h
+      · exact ⟨j, Finset.mem_insert_of_mem hj, hmax.trans ((max_eq_right h).le.trans hle)⟩
+      · exact ⟨a, Finset.mem_insert_self a t, hmax.trans (max_eq_left h).le⟩
+    · rw [Finset.not_nonempty_iff_eq_empty.1 ht, Finset.sum_empty, add_zero]
+      exact ⟨a, Finset.mem_insert_self a ∅, le_rfl⟩
+
+private lemma degree_mapDomain_eq {α β : Type*} [Fintype α] [Fintype β]
+    (f : α → β) (m : α →₀ ℕ) : (m.mapDomain f).degree = m.degree := by
+  classical
+  induction m using Finsupp.induction with
+  | zero => simp
+  | single_add a k m ha hk ih =>
+    rw [Finsupp.mapDomain_add, Finsupp.mapDomain_single, map_add, map_add, ih,
+      Finsupp.degree_single, Finsupp.degree_single]
+
+private lemma mapDomain_fst_apply {Φ : Type} [Fintype Φ] [DecidableEq Φ]
+    (α : Φ × Fin 5 →₀ ℕ) (τ : Φ) : α.mapDomain Prod.fst τ = ∑ r : Fin 5, α (τ, r) := by
+  induction α using Finsupp.induction with
+  | zero => simp
+  | single_add y k α hy hk ih =>
+    rw [Finsupp.mapDomain_add, Finsupp.mapDomain_single, Finsupp.add_apply, ih]
+    simp_rw [Finsupp.add_apply]
+    rw [Finset.sum_add_distrib]
+    congr 1
+    by_cases hτ : y.1 = τ
+    · subst hτ
+      rw [Finsupp.single_eq_same, Finset.sum_eq_single y.2]
+      · simp
+      · intro r _ hr
+        exact Finsupp.single_eq_of_ne (fun h ↦ hr (congrArg Prod.snd h))
+      · intro h; exact absurd (Finset.mem_univ _) h
+    · rw [Finsupp.single_eq_of_ne (Ne.symm hτ)]
+      symm
+      refine Finset.sum_eq_zero fun r _ ↦ ?_
+      exact Finsupp.single_eq_of_ne (fun h ↦ hτ (congrArg Prod.fst h).symm)
+
+private lemma mapDomain_sumElim_eq {Φ : Type} [DecidableEq Φ] (U V : Φ →₀ ℕ) :
+    (Finsupp.sumElim U V).mapDomain (Sum.elim id id) = U + V := by
+  let inlE : Φ ↪ Φ ⊕ Φ := Function.Embedding.inl
+  let inrE : Φ ↪ Φ ⊕ Φ := Function.Embedding.inr
+  have h_decomp : Finsupp.sumElim U V = U.mapDomain inlE + V.mapDomain inrE := by
+    ext x
+    rcases x with τ | τ
+    · have hL : (U.mapDomain inlE) (inlE τ) = U τ := by
+        rw [← Finsupp.embDomain_eq_mapDomain, Finsupp.embDomain_apply_self]
+      have hR : (V.mapDomain inrE) (inlE τ) = 0 :=
+        Finsupp.mapDomain_of_notMem_range V (inlE τ) (by rintro ⟨_, h⟩; cases h)
+      change Finsupp.sumElim U V (inlE τ) = (U.mapDomain inlE) (inlE τ) + (V.mapDomain inrE) (inlE τ)
+      rw [hL, hR, add_zero]
+      simp [inlE, Finsupp.sumElim]
+    · have hL : (U.mapDomain inlE) (inrE τ) = 0 :=
+        Finsupp.mapDomain_of_notMem_range U (inrE τ) (by rintro ⟨_, h⟩; cases h)
+      have hR : (V.mapDomain inrE) (inrE τ) = V τ := by
+        rw [← Finsupp.embDomain_eq_mapDomain, Finsupp.embDomain_apply_self]
+      change Finsupp.sumElim U V (inrE τ) = (U.mapDomain inlE) (inrE τ) + (V.mapDomain inrE) (inrE τ)
+      rw [hL, hR, zero_add]
+      simp [inrE, Finsupp.sumElim]
+  rw [h_decomp, Finsupp.mapDomain_add, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
+  have hL : (Sum.elim (id : Φ → Φ) id ∘ inlE) = id := rfl
+  have hR : (Sum.elim (id : Φ → Φ) id ∘ inrE) = id := rfl
+  rw [hL, hR, Finsupp.mapDomain_id, Finsupp.mapDomain_id]
+
+/-- **Ultrametric 5-copy diagonal extraction (`h1-full-proof-audit.md` §4 lines 207–216):**
+for ANY `b : Fin 5 → ℂ_[p]` with `‖b r‖ ≤ 1`, ANY 5-copy series `Ψ : MvPowerSeries (Φ × Fin 5) ℂ_[p]`,
+and ANY marginal `l : Φ →₀ ℕ`, setting `diagSubst (τ, r) = b r • X τ`, some 5-copy allocation
+`α : Φ × Fin 5 →₀ ℕ` with `∀ τ, ∑ r : Fin 5, α (τ, r) = l τ` satisfies
+`‖MvPowerSeries.coeff l (Ψ.subst diagSubst)‖ ≤ ‖MvPowerSeries.coeff α Ψ‖`. -/
+theorem exists_fiveCopy_coeff_ge_of_diagSubst {Φ : Type} [Fintype Φ] [DecidableEq Φ]
+    {p : ℕ} [Fact p.Prime] {b : Fin 5 → ℂ_[p]} (hb : ∀ r : Fin 5, ‖b r‖ ≤ 1)
+    (Ψ : MvPowerSeries (Φ × Fin 5) ℂ_[p]) (l : Φ →₀ ℕ) :
+    let diagSubst : Φ × Fin 5 → MvPowerSeries Φ ℂ_[p] :=
+      fun y ↦ b y.2 • MvPowerSeries.X y.1
+    ∃ α : Φ × Fin 5 →₀ ℕ,
+      (∀ τ : Φ, ∑ r : Fin 5, α (τ, r) = l τ) ∧
+      ‖MvPowerSeries.coeff l (Ψ.subst diagSubst)‖ ≤ ‖MvPowerSeries.coeff α Ψ‖ := by
+  classical
+  intro diagSubst
+  have hdiag0 : ∀ y : Φ × Fin 5, MvPowerSeries.constantCoeff (diagSubst y) = 0 := fun y ↦ by
+    simp [diagSubst]
+  have hsubst : MvPowerSeries.HasSubst diagSubst :=
+    MvPowerSeries.hasSubst_of_constantCoeff_zero hdiag0
+  have hprod_mon (α : Φ × Fin 5 →₀ ℕ) :
+      (α.prod fun y k ↦ (diagSubst y) ^ k) =
+        (α.prod fun y k ↦ b y.2 ^ k) • MvPowerSeries.monomial (α.mapDomain Prod.fst) (1 : ℂ_[p]) := by
+    induction α using Finsupp.induction with
+    | zero =>
+      simp only [Finsupp.prod_zero_index, Finsupp.mapDomain_zero, one_smul]
+      ext β; simp [MvPowerSeries.coeff_one]
+    | single_add y k α hy hk ih =>
+      rw [Finsupp.prod_add_index' (fun _ ↦ pow_zero _) (fun _ _ _ ↦ pow_add _ _ _),
+        Finsupp.prod_single_index (h := fun (y : Φ × Fin 5) k ↦ (diagSubst y) ^ k) (pow_zero _), ih,
+        Finsupp.prod_add_index' (fun _ ↦ pow_zero _) (fun _ _ _ ↦ pow_add _ _ _),
+        Finsupp.prod_single_index (h := fun (y : Φ × Fin 5) k ↦ b y.2 ^ k) (pow_zero _),
+        Finsupp.mapDomain_add, Finsupp.mapDomain_single]
+      have hpow : (diagSubst y) ^ k =
+          (b y.2 ^ k) • MvPowerSeries.monomial (Finsupp.single y.1 k) (1 : ℂ_[p]) := by
+        dsimp only [diagSubst]
+        rw [smul_pow, MvPowerSeries.X_pow_eq]
+      rw [hpow, smul_mul_smul_comm, MvPowerSeries.monomial_mul_monomial, mul_one]
+  let S : Finset (Φ × Fin 5 →₀ ℕ) :=
+    ((Finsupp.finite_of_degree_le l.degree).toFinset).filter
+      (fun α ↦ α.mapDomain Prod.fst = l)
+  have hS_ne : S.Nonempty := by
+    let α₀ : Φ × Fin 5 →₀ ℕ := l.mapDomain (fun τ ↦ (τ, (0 : Fin 5)))
+    have hmap : α₀.mapDomain Prod.fst = l := by
+      dsimp only [α₀]
+      rw [← Finsupp.mapDomain_comp]
+      exact Finsupp.mapDomain_id
+    have hdeg : α₀.degree ≤ l.degree := by
+      rw [← degree_mapDomain_eq Prod.fst α₀, hmap]
+    exact ⟨α₀, Finset.mem_filter.2 ⟨(Finsupp.finite_of_degree_le l.degree).mem_toFinset.2 hdeg, hmap⟩⟩
+  have hcoeff_eq :
+      MvPowerSeries.coeff l (Ψ.subst diagSubst) =
+        ∑ α ∈ S, MvPowerSeries.coeff α Ψ * (α.prod fun y k ↦ b y.2 ^ k) := by
+    rw [MvPowerSeries.coeff_subst hsubst]
+    rw [finsum_eq_sum_of_support_subset _ (s := S)]
+    · refine Finset.sum_congr rfl fun α hα ↦ ?_
+      have hmap : α.mapDomain Prod.fst = l := (Finset.mem_filter.1 hα).2
+      rw [hprod_mon α, map_smul, MvPowerSeries.coeff_monomial, ite_eq_left hmap.symm, smul_eq_mul,
+        smul_eq_mul, mul_one]
+    · intro α hα
+      rw [Function.mem_support] at hα
+      rw [Finset.mem_coe, Finset.mem_filter, Set.Finite.mem_toFinset]
+      have hmap : α.mapDomain Prod.fst = l := by
+        by_contra hne
+        exact hα (by rw [hprod_mon α, map_smul, MvPowerSeries.coeff_monomial,
+          ite_eq_right (Ne.symm hne), smul_zero, smul_zero])
+      have hdeg : α.degree ≤ l.degree := by
+        rw [← hmap, degree_mapDomain_eq]
+      exact ⟨hdeg, hmap⟩
+  rw [hcoeff_eq]
+  obtain ⟨α, hα_mem, hα_le⟩ := finset_exists_norm_sum_le S
+    (fun α ↦ MvPowerSeries.coeff α Ψ * (α.prod fun y k ↦ b y.2 ^ k)) hS_ne
+  have hmap : α.mapDomain Prod.fst = l := (Finset.mem_filter.1 hα_mem).2
+  have hmarg : ∀ τ : Φ, ∑ r : Fin 5, α (τ, r) = l τ := fun τ ↦ by
+    rw [← mapDomain_fst_apply, hmap]
+  have hprod_le : ‖α.prod fun y k ↦ b y.2 ^ k‖ ≤ 1 := by
+    rw [Finsupp.prod, norm_prod]
+    calc ∏ y ∈ α.support, ‖b y.2 ^ α y‖
+        ≤ ∏ _y ∈ α.support, (1 : ℝ) :=
+          Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun y _ ↦ by
+            rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) (hb y.2)
+      _ = 1 := Finset.prod_const_one
+  refine ⟨α, hmarg, hα_le.trans ?_⟩
+  rw [norm_mul]
+  exact mul_le_of_le_one_right (norm_nonneg _) hprod_le
+
+/-- **Ultrametric 5-copy Poincaré two-variable extraction (`h1-full-proof-audit.md` §4 & §6):**
+for ANY `c₁, c₂ : Fin 5 → ℂ_[p]` with `‖c₁ r‖ ≤ 1` and `‖c₂ r‖ ≤ 1`, ANY 5-copy series
+`Ψ : MvPowerSeries (Φ × Fin 5) ℂ_[p]`, and ANY two marginals `U, V : Φ →₀ ℕ`, setting
+`twoVarSubst (τ, r) = c₁ r • X (inl τ) + c₂ r • X (inr τ)`, some 5-copy allocation
+`α : Φ × Fin 5 →₀ ℕ` with `∀ τ, ∑ r : Fin 5, α (τ, r) = U τ + V τ` satisfies
+`‖MvPowerSeries.coeff (Finsupp.sumElim U V) (Ψ.subst twoVarSubst)‖ ≤ ‖MvPowerSeries.coeff α Ψ‖`. -/
+theorem exists_fiveCopy_coeff_ge_of_twoVarSubst {Φ : Type} [Fintype Φ] [DecidableEq Φ]
+    {p : ℕ} [Fact p.Prime] {c₁ c₂ : Fin 5 → ℂ_[p]}
+    (hc₁ : ∀ r : Fin 5, ‖c₁ r‖ ≤ 1) (hc₂ : ∀ r : Fin 5, ‖c₂ r‖ ≤ 1)
+    (Ψ : MvPowerSeries (Φ × Fin 5) ℂ_[p]) (U V : Φ →₀ ℕ) :
+    let twoVarSubst : Φ × Fin 5 → MvPowerSeries (Φ ⊕ Φ) ℂ_[p] :=
+      fun y ↦ c₁ y.2 • MvPowerSeries.X (Sum.inl y.1) + c₂ y.2 • MvPowerSeries.X (Sum.inr y.1)
+    ∃ α : Φ × Fin 5 →₀ ℕ,
+      (∀ τ : Φ, ∑ r : Fin 5, α (τ, r) = U τ + V τ) ∧
+      ‖MvPowerSeries.coeff (Finsupp.sumElim U V) (Ψ.subst twoVarSubst)‖ ≤
+        ‖MvPowerSeries.coeff α Ψ‖ := by
+  classical
+  intro twoVarSubst
+  have htwo0 : ∀ y : Φ × Fin 5, MvPowerSeries.constantCoeff (twoVarSubst y) = 0 := fun y ↦ by
+    simp [twoVarSubst]
+  have hsubst : MvPowerSeries.HasSubst twoVarSubst :=
+    MvPowerSeries.hasSubst_of_constantCoeff_zero htwo0
+  let twoVarInt : Φ × Fin 5 → MvPowerSeries (Φ ⊕ Φ) (New.valRingCp p) := fun y ↦
+    (⟨c₁ y.2, hc₁ y.2⟩ : New.valRingCp p) • MvPowerSeries.X (Sum.inl y.1) +
+      (⟨c₂ y.2, hc₂ y.2⟩ : New.valRingCp p) • MvPowerSeries.X (Sum.inr y.1)
+  have htwo_eq (y : Φ × Fin 5) :
+      twoVarSubst y = MvPowerSeries.map (algebraMap (New.valRingCp p) ℂ_[p]) (twoVarInt y) := by
+    simp [twoVarSubst, twoVarInt, MvPowerSeries.smul_eq_C_mul]
+  have hnorm_prod_le (α : Φ × Fin 5 →₀ ℕ) (γ : Φ ⊕ Φ →₀ ℕ) :
+      ‖MvPowerSeries.coeff γ (α.prod fun y k ↦ (twoVarSubst y) ^ k)‖ ≤ 1 := by
+    have hmap : (α.prod fun y k ↦ (twoVarSubst y) ^ k) =
+        MvPowerSeries.map (algebraMap (New.valRingCp p) ℂ_[p])
+          (α.prod fun y k ↦ (twoVarInt y) ^ k) := by
+      simp_rw [Finsupp.prod, map_prod, map_pow, htwo_eq]
+    rw [hmap, MvPowerSeries.coeff_map]
+    exact (MvPowerSeries.coeff γ (α.prod fun y k ↦ (twoVarInt y) ^ k)).2
+  have hhom (α : Φ × Fin 5 →₀ ℕ) (γ : Φ ⊕ Φ →₀ ℕ)
+      (hγ : MvPowerSeries.coeff γ (α.prod fun y k ↦ (twoVarSubst y) ^ k) ≠ 0) :
+      γ.mapDomain (Sum.elim id id) = α.mapDomain Prod.fst := by
+    induction α using Finsupp.induction generalizing γ with
+    | zero =>
+      rw [Finsupp.prod_zero_index, MvPowerSeries.coeff_one] at hγ
+      have hγ0 : γ = 0 := by by_contra hne; exact hγ (ite_eq_right hne)
+      subst hγ0; simp
+    | single_add y k α hy hk ih =>
+      rw [Finsupp.prod_add_index' (fun _ ↦ pow_zero _) (fun _ _ _ ↦ pow_add _ _ _),
+        Finsupp.prod_single_index (h := fun y k ↦ (twoVarSubst y) ^ k) (pow_zero _),
+        MvPowerSeries.coeff_mul] at hγ
+      have ⟨⟨γ₁, γ₂⟩, hmem, hterm⟩ := Finset.exists_ne_zero_of_sum_ne_zero hγ
+      have hγ_add : γ₁ + γ₂ = γ := HasAntidiagonal.mem_antidiagonal.1 hmem
+      have h1_ne : MvPowerSeries.coeff γ₁ ((twoVarSubst y) ^ k) ≠ 0 := left_ne_zero_of_mul hterm
+      have h2_ne : MvPowerSeries.coeff γ₂ (α.prod fun y k ↦ (twoVarSubst y) ^ k) ≠ 0 :=
+        right_ne_zero_of_mul hterm
+      have hhom1 : ∀ (m : ℕ) (δ : Φ ⊕ Φ →₀ ℕ),
+          MvPowerSeries.coeff δ ((twoVarSubst y) ^ m) ≠ 0 →
+          δ.mapDomain (Sum.elim id id) = Finsupp.single y.1 m := by
+        intro m
+        induction m with
+        | zero =>
+          intro δ hδ
+          rw [pow_zero, MvPowerSeries.coeff_one] at hδ
+          have hδ0 : δ = 0 := by by_contra hne; exact hδ (ite_eq_right hne)
+          subst hδ0; simp
+        | succ m ihm =>
+          intro δ hδ
+          rw [pow_succ, MvPowerSeries.coeff_mul] at hδ
+          have ⟨⟨δ₁, δ₂⟩, hdmem, hdterm⟩ := Finset.exists_ne_zero_of_sum_ne_zero hδ
+          have hδ_add : δ₁ + δ₂ = δ := HasAntidiagonal.mem_antidiagonal.1 hdmem
+          have hd1 := ihm δ₁ (left_ne_zero_of_mul hdterm)
+          have hd2_ne : MvPowerSeries.coeff δ₂ (twoVarSubst y) ≠ 0 := right_ne_zero_of_mul hdterm
+          have hd2 : δ₂.mapDomain (Sum.elim id id) = Finsupp.single y.1 1 := by
+            dsimp only [twoVarSubst] at hd2_ne
+            rw [map_add, map_smul, map_smul, MvPowerSeries.coeff_X, MvPowerSeries.coeff_X] at hd2_ne
+            by_cases hL : δ₂ = Finsupp.single (Sum.inl y.1) 1
+            · subst hL; simp
+            · rw [ite_eq_right hL, smul_zero, zero_add] at hd2_ne
+              by_cases hR : δ₂ = Finsupp.single (Sum.inr y.1) 1
+              · subst hR; simp
+              · rw [ite_eq_right hR, smul_zero] at hd2_ne; exact absurd rfl hd2_ne
+          rw [← hδ_add, Finsupp.mapDomain_add, hd1, hd2, ← Finsupp.single_add]
+      rw [← hγ_add, Finsupp.mapDomain_add, hhom1 k γ₁ h1_ne, ih γ₂ h2_ne,
+        Finsupp.mapDomain_add, Finsupp.mapDomain_single]
+  have hUV_map : (Finsupp.sumElim U V).mapDomain (Sum.elim id id) = U + V :=
+    mapDomain_sumElim_eq U V
+  let S : Finset (Φ × Fin 5 →₀ ℕ) :=
+    ((Finsupp.finite_of_degree_le (U + V).degree).toFinset).filter
+      (fun α ↦ α.mapDomain Prod.fst = U + V)
+  have hS_ne : S.Nonempty := by
+    let α₀ : Φ × Fin 5 →₀ ℕ := (U + V).mapDomain (fun τ ↦ (τ, (0 : Fin 5)))
+    have hmap : α₀.mapDomain Prod.fst = U + V := by
+      dsimp only [α₀]
+      rw [← Finsupp.mapDomain_comp]
+      exact Finsupp.mapDomain_id
+    have hdeg : α₀.degree ≤ (U + V).degree := by
+      rw [← degree_mapDomain_eq Prod.fst α₀, hmap]
+    exact ⟨α₀, Finset.mem_filter.2 ⟨(Finsupp.finite_of_degree_le _).mem_toFinset.2 hdeg, hmap⟩⟩
+  have hcoeff_eq :
+      MvPowerSeries.coeff (Finsupp.sumElim U V) (Ψ.subst twoVarSubst) =
+        ∑ α ∈ S, MvPowerSeries.coeff α Ψ *
+          MvPowerSeries.coeff (Finsupp.sumElim U V) (α.prod fun y k ↦ (twoVarSubst y) ^ k) := by
+    rw [MvPowerSeries.coeff_subst hsubst]
+    rw [finsum_eq_sum_of_support_subset _ (s := S)]
+    · refine Finset.sum_congr rfl fun α _ ↦ rfl
+    · intro α hα
+      rw [Function.mem_support] at hα
+      rw [Finset.mem_coe, Finset.mem_filter, Set.Finite.mem_toFinset]
+      have h2_ne : MvPowerSeries.coeff (Finsupp.sumElim U V)
+          (α.prod fun y k ↦ (twoVarSubst y) ^ k) ≠ 0 := right_ne_zero_of_mul hα
+      have hmap : α.mapDomain Prod.fst = U + V := by
+        rw [← hUV_map]; exact (hhom α _ h2_ne).symm
+      have hdeg : α.degree ≤ (U + V).degree := by
+        rw [← hmap, degree_mapDomain_eq]
+      exact ⟨hdeg, hmap⟩
+  rw [hcoeff_eq]
+  obtain ⟨α, hα_mem, hα_le⟩ := finset_exists_norm_sum_le S
+    (fun α ↦ MvPowerSeries.coeff α Ψ *
+      MvPowerSeries.coeff (Finsupp.sumElim U V) (α.prod fun y k ↦ (twoVarSubst y) ^ k)) hS_ne
+  have hmap : α.mapDomain Prod.fst = U + V := (Finset.mem_filter.1 hα_mem).2
+  have hmarg : ∀ τ : Φ, ∑ r : Fin 5, α (τ, r) = U τ + V τ := fun τ ↦ by
+    rw [← mapDomain_fst_apply, hmap, Finsupp.add_apply]
+  refine ⟨α, hmarg, hα_le.trans ?_⟩
+  rw [norm_mul]
+  exact mul_le_of_le_one_right (norm_nonneg _) (hnorm_prod_le α _)
+
+variable {kBase : Type} [Field kBase] [NumberField kBase] [NumberField.IsTotallyReal kBase]
+variable {P : New.Parameters kBase}
+
+/-- A 5-copy formal power series `Ψ : MvPowerSeries (D.Φ × Fin 5) ℂ_[p]` belonging to the 5-copy
+power-one formal module `θ(z_0) ··· θ(z_4) R[[X(z_0), …, X(z_4)]]`. -/
+def IsFiveCopyFormalElem {D : New.Data P} {p : ℕ} [Fact p.Prime] [New.PadicPlace p]
+    (TM : ERH.ThetaModel P D.towerExp) (Ψ : MvPowerSeries (D.Φ × Fin 5) ℂ_[p]) : Prop :=
+  ∃ g : MvPowerSeries (D.Φ × Fin 5) (New.valRingCp p),
+    Ψ = (∏ r : Fin 5, MvPowerSeries.rename (fun τ ↦ (τ, r))
+          (TM.U.map (New.ιₚ.comp TM.K.val.toRingHom))) *
+        (g.map (algebraMap (New.valRingCp p) ℂ_[p])).subst
+          (fun y : D.Φ × Fin 5 ↦
+            MvPowerSeries.rename (fun τ' ↦ (τ', y.2))
+              ((TM.X y.1).map (New.ιₚ.comp TM.K.val.toRingHom)))
+
+/-- Embedding a 5-copy block into copies `shift, shift+1, …, shift+4` of `Fin 12`. -/
+def fiveCopyShiftEmb (Φ : Type*) (shift : ℕ) (hshift : shift + 5 ≤ 12) :
+    Φ × Fin 5 ↪ Φ × Fin 12 × Unit where
+  toFun y := (y.1, ⟨shift + y.2.1, by omega⟩, ())
+  inj' := by
+    rintro ⟨τ₁, r₁⟩ ⟨τ₂, r₂⟩ h
+    have h1 : τ₁ = τ₂ := congrArg Prod.fst h
+    have h2 : shift + r₁.1 = shift + r₂.1 :=
+      congrArg (fun x : Φ × Fin 12 × Unit ↦ x.2.1.1) h
+    have h3 : r₁.1 = r₂.1 := Nat.add_left_cancel h2
+    exact Prod.ext h1 (Fin.ext h3)
+
+/-- **5-copy + 5-copy + 2 trivial copies = 12-copy product lands in `powerOneFormalModule`:**
+given `Ψ₁, Ψ₂` in the 5-copy power-one formal module, embedding `Ψ₁` into copies `0..4`, `Ψ₂` into
+copies `5..9`, and `TM.U` into copies `10..11` produces an element of `powerOneFormalModule TM d`! -/
+theorem fivePlusFive_mem_powerOneFormalModule {D : New.Data P} {p : ℕ} [Fact p.Prime]
+    [New.PadicPlace p] (TM : ERH.ThetaModel P D.towerExp) (d : ℕ)
+    {Ψ₁ Ψ₂ : MvPowerSeries (D.Φ × Fin 5) ℂ_[p]}
+    (h₁ : IsFiveCopyFormalElem (D := D) TM Ψ₁)
+    (h₂ : IsFiveCopyFormalElem (D := D) TM Ψ₂) :
+    let e₁ := fiveCopyShiftEmb D.Φ 0 (by omega)
+    let e₂ := fiveCopyShiftEmb D.Φ 5 (by omega)
+    let U₁ : MvPowerSeries D.Φ ℂ_[p] := TM.U.map (New.ιₚ.comp TM.K.val.toRingHom)
+    jetTrunc d (MvPowerSeries.rename e₁ Ψ₁ * MvPowerSeries.rename e₂ Ψ₂ *
+      MvPowerSeries.rename (twelveCopyEmb D.Φ 10) U₁ *
+      MvPowerSeries.rename (twelveCopyEmb D.Φ 11) U₁) ∈
+      powerOneFormalModule (D := D) TM d := by
+  intro e₁ e₂ U₁
+  obtain ⟨g₁, hg₁⟩ := h₁
+  obtain ⟨g₂, hg₂⟩ := h₂
+  let X₅ : D.Φ × Fin 5 → MvPowerSeries (D.Φ × Fin 5) ℂ_[p] :=
+    fun y ↦ MvPowerSeries.rename (fun τ' ↦ (τ', y.2)) ((TM.X y.1).map (New.ιₚ.comp TM.K.val.toRingHom))
+  have hX₅_zero : ∀ y, MvPowerSeries.constantCoeff (X₅ y) = 0 := fun y ↦ by
+    change MvPowerSeries.constantCoeff (MvPowerSeries.rename _ _) = 0
+    rw [MvPowerSeries.constantCoeff_rename, MvPowerSeries.constantCoeff_map, TM.hX₀, map_zero]
+  have hX₅_subst : MvPowerSeries.HasSubst X₅ := MvPowerSeries.hasSubst_of_constantCoeff_zero hX₅_zero
+  have hX12_subst : MvPowerSeries.HasSubst (powerOneCoords (D := D) TM) :=
+    MvPowerSeries.hasSubst_of_constantCoeff_zero (powerOneCoords_constantCoeff (D := D) TM)
+  let G : MvPowerSeries (D.Φ × Fin 12 × Unit) (New.valRingCp p) :=
+    MvPowerSeries.rename e₁ g₁ * MvPowerSeries.rename e₂ g₂
+  refine ⟨G, ?_⟩
+  change jetTrunc d (powerOneFrame (D := D) TM *
+    (G.map (algebraMap (New.valRingCp p) ℂ_[p])).subst (powerOneCoords (D := D) TM)) = _
+  congr 1
+  have h_mr (e : D.Φ × Fin 5 ↪ D.Φ × Fin 12 × Unit)
+      (g : MvPowerSeries (D.Φ × Fin 5) (New.valRingCp p)) :
+      (MvPowerSeries.rename e g).map (algebraMap (New.valRingCp p) ℂ_[p]) =
+        MvPowerSeries.rename e (g.map (algebraMap (New.valRingCp p) ℂ_[p])) := by
+    ext α
+    by_cases hα : α ∈ Set.range (Finsupp.mapDomain e)
+    · rcases hα with ⟨β, rfl⟩
+      rw [MvPowerSeries.coeff_map, ← Finsupp.embDomain_eq_mapDomain,
+        MvPowerSeries.coeff_embDomain_rename, MvPowerSeries.coeff_embDomain_rename,
+        MvPowerSeries.coeff_map]
+    · rw [MvPowerSeries.coeff_map, MvPowerSeries.coeff_rename_eq_zero _ _ hα,
+        MvPowerSeries.coeff_rename_eq_zero _ _ hα, map_zero]
+  have h_ren_comp (sh : ℕ) (hsh : sh + 5 ≤ 12) (r : Fin 5) (F : MvPowerSeries D.Φ ℂ_[p]) :
+      MvPowerSeries.rename (fiveCopyShiftEmb D.Φ sh hsh)
+          (MvPowerSeries.rename (fun τ' : D.Φ ↦ (τ', r)) F) =
+        MvPowerSeries.rename (fun τ' : D.Φ ↦ (τ', (⟨sh + r.1, by omega⟩ : Fin 12), ())) F := by
+    change ((MvPowerSeries.rename (fiveCopyShiftEmb D.Φ sh hsh)).comp
+      (MvPowerSeries.rename (fun τ' : D.Φ ↦ (τ', r)))) F = _
+    rw [MvPowerSeries.rename_comp_rename]
+    rfl
+  have h_subst_shift (sh : ℕ) (hsh : sh + 5 ≤ 12)
+      (g : MvPowerSeries (D.Φ × Fin 5) ℂ_[p]) :
+      (MvPowerSeries.rename (fiveCopyShiftEmb D.Φ sh hsh) g).subst (powerOneCoords (D := D) TM) =
+        MvPowerSeries.rename (fiveCopyShiftEmb D.Φ sh hsh) (g.subst X₅) := by
+    rw [MvPowerSeries.rename_eq_subst, MvPowerSeries.rename_eq_subst]
+    rw [MvPowerSeries.subst_comp_subst_apply (.X_comp _) hX12_subst,
+      MvPowerSeries.subst_comp_subst_apply hX₅_subst (.X_comp _)]
+    congr 1
+    funext y
+    dsimp only [Function.comp_apply]
+    rw [MvPowerSeries.subst_X hX12_subst, ← MvPowerSeries.rename_eq_subst]
+    exact (h_ren_comp sh hsh y.2 _).symm
+  have hG_eq :
+      (G.map (algebraMap (New.valRingCp p) ℂ_[p])).subst (powerOneCoords (D := D) TM) =
+        MvPowerSeries.rename e₁ ((g₁.map (algebraMap (New.valRingCp p) ℂ_[p])).subst X₅) *
+          MvPowerSeries.rename e₂ ((g₂.map (algebraMap (New.valRingCp p) ℂ_[p])).subst X₅) := by
+    dsimp only [G]
+    rw [map_mul, MvPowerSeries.subst_mul hX12_subst, h_mr e₁ g₁, h_mr e₂ g₂,
+      h_subst_shift 0 (by omega), h_subst_shift 5 (by omega)]
+  have hFrame_split :
+      powerOneFrame (D := D) TM =
+        (∏ r : Fin 5, MvPowerSeries.rename e₁ (MvPowerSeries.rename (fun τ ↦ (τ, r)) U₁)) *
+        (∏ r : Fin 5, MvPowerSeries.rename e₂ (MvPowerSeries.rename (fun τ ↦ (τ, r)) U₁)) *
+        MvPowerSeries.rename (twelveCopyEmb D.Φ 10) U₁ *
+        MvPowerSeries.rename (twelveCopyEmb D.Φ 11) U₁ := by
+    dsimp only [e₁, e₂]
+    simp_rw [h_ren_comp]
+    have h12 : ∀ f : Fin 12 → MvPowerSeries (D.Φ × Fin 12 × Unit) ℂ_[p],
+        ∏ b : Fin 12, f b =
+          (∏ r : Fin 5, f ⟨0 + r.1, by omega⟩) * (∏ r : Fin 5, f ⟨5 + r.1, by omega⟩) *
+            f 10 * f 11 := by
+      intro f
+      simp only [Fin.prod_univ_succ, Fin.prod_univ_zero, mul_one]
+      change f 0 * (f 1 * (f 2 * (f 3 * (f 4 * (f 5 * (f 6 * (f 7 * (f 8 * (f 9 *
+        (f 10 * f 11)))))))))) =
+        (f 0 * (f 1 * (f 2 * (f 3 * f 4)))) * (f 5 * (f 6 * (f 7 * (f 8 * f 9)))) *
+        f 10 * f 11
+      ring
+    exact h12 (fun b ↦ MvPowerSeries.rename (fun τ ↦ (τ, b, ())) U₁)
+  rw [hG_eq, hFrame_split, hg₁, hg₂, map_mul, map_mul, map_prod, map_prod]
+  ring
+
+/-- **5-copy + 5-copy + 2-copy = 12-copy Poincaré coupling + character baseline attainment
+directly into `powerOneMarginalImage TM l` (`h1-full-proof-audit.md` §§4, 6 eqs. (6), (11)):**
+combining a 5-copy Poincaré element `Ψ₁` (at two-variable marginal `(U, V)` with `U + V = l₁`)
+and a 5-copy baseline element `Ψ₂` (at diagonal marginal `l₂` with `l₁ + l₂ = l`), produces
+`v ∈ powerOneMarginalImage TM l` and `α : MarginalIdx D.Φ l` attaining:
+`‖ιₚ (TM.K.val (constantCoeff TM.U))‖ ^ 2 * ‖((∏ τ, (l τ)! : ℕ) : ℂ_[p])‖ *
+  ‖coeff (sumElim U V) (Ψ₁.subst twoVarSubst)‖ * ‖coeff l₂ (Ψ₂.subst diagSubst)‖ ≤ ‖v α‖`! -/
+theorem exists_mem_powerOneMarginalImage_ge_of_fivePlusFive {D : New.Data P} {p : ℕ} [Fact p.Prime]
+    [New.PadicPlace p] (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ)
+    (U V l₂ : D.Φ →₀ ℕ) (hl_split : ∀ τ : D.Φ, U τ + V τ + l₂ τ = l τ)
+    {Ψ₁ Ψ₂ : MvPowerSeries (D.Φ × Fin 5) ℂ_[p]}
+    (h₁ : IsFiveCopyFormalElem (D := D) TM Ψ₁)
+    (h₂ : IsFiveCopyFormalElem (D := D) TM Ψ₂)
+    {c₁ c₂ b : Fin 5 → ℂ_[p]}
+    (hc₁ : ∀ r : Fin 5, ‖c₁ r‖ ≤ 1) (hc₂ : ∀ r : Fin 5, ‖c₂ r‖ ≤ 1)
+    (hb : ∀ r : Fin 5, ‖b r‖ ≤ 1) :
+    let twoVarSubst : D.Φ × Fin 5 → MvPowerSeries (D.Φ ⊕ D.Φ) ℂ_[p] :=
+      fun y ↦ c₁ y.2 • MvPowerSeries.X (Sum.inl y.1) + c₂ y.2 • MvPowerSeries.X (Sum.inr y.1)
+    let diagSubst : D.Φ × Fin 5 → MvPowerSeries D.Φ ℂ_[p] :=
+      fun y ↦ b y.2 • MvPowerSeries.X y.1
+    ∃ (v : MarginalIdx D.Φ l → ℂ_[p]) (α : MarginalIdx D.Φ l),
+      v ∈ powerOneMarginalImage (D := D) TM l ∧
+      ‖(New.ιₚ (TM.K.val (MvPowerSeries.constantCoeff TM.U)) : ℂ_[p])‖ ^ 2 *
+          ‖((∏ τ : D.Φ, (l τ).factorial : ℕ) : ℂ_[p])‖ *
+          ‖MvPowerSeries.coeff (Finsupp.sumElim U V) (Ψ₁.subst twoVarSubst)‖ *
+          ‖MvPowerSeries.coeff l₂ (Ψ₂.subst diagSubst)‖ ≤
+        ‖v α‖ := by
+  classical
+  intro twoVarSubst diagSubst
+  obtain ⟨α₁, hα₁_marg, hα₁_le⟩ := exists_fiveCopy_coeff_ge_of_twoVarSubst hc₁ hc₂ Ψ₁ U V
+  obtain ⟨α₂, hα₂_marg, hα₂_le⟩ := exists_fiveCopy_coeff_ge_of_diagSubst hb Ψ₂ l₂
+  let e₁ := fiveCopyShiftEmb D.Φ 0 (by omega)
+  let e₂ := fiveCopyShiftEmb D.Φ 5 (by omega)
+  let U₁ : MvPowerSeries D.Φ ℂ_[p] := TM.U.map (New.ιₚ.comp TM.K.val.toRingHom)
+  let Φ_tot : MvPowerSeries (D.Φ × Fin 12 × Unit) ℂ_[p] :=
+    MvPowerSeries.rename e₁ Ψ₁ * MvPowerSeries.rename e₂ Ψ₂ *
+      MvPowerSeries.rename (twelveCopyEmb D.Φ 10) U₁ *
+      MvPowerSeries.rename (twelveCopyEmb D.Φ 11) U₁
+  have hmem : jetTrunc (∑ τ : D.Φ, l τ) Φ_tot ∈
+      powerOneFormalModule (D := D) TM (∑ τ : D.Φ, l τ) :=
+    fivePlusFive_mem_powerOneFormalModule TM (∑ τ : D.Φ, l τ) h₁ h₂
+  let Y : Fin 4 → Type := fun
+    | 0 => D.Φ × Fin 5
+    | 1 => D.Φ × Fin 5
+    | 2 => D.Φ
+    | 3 => D.Φ
+  let ι_blk : ∀ j : Fin 4, Y j ↪ D.Φ × Fin 12 × Unit := fun
+    | 0 => e₁
+    | 1 => e₂
+    | 2 => twelveCopyEmb D.Φ 10
+    | 3 => twelveCopyEmb D.Φ 11
+  have hι_disj : ∀ (j j' : Fin 4) (y : Y j) (y' : Y j'), ι_blk j y = ι_blk j' y' → j = j' := by
+    have he1 : ∀ y : D.Φ × Fin 5, (e₁ y).2.1.1 = y.2.1 := fun _ ↦ Nat.zero_add _
+    have he2 : ∀ y : D.Φ × Fin 5, (e₂ y).2.1.1 = 5 + y.2.1 := fun _ ↦ rfl
+    have h10 : ∀ τ : D.Φ, (twelveCopyEmb D.Φ 10 τ).2.1.1 = 10 := fun _ ↦ rfl
+    have h11 : ∀ τ : D.Φ, (twelveCopyEmb D.Φ 11 τ).2.1.1 = 11 := fun _ ↦ rfl
+    intro j j' y y' h
+    have hv := congrArg (fun x : D.Φ × Fin 12 × Unit ↦ x.2.1.1) h
+    fin_cases j <;> fin_cases j' <;>
+      dsimp only [ι_blk] at hv <;>
+      simp only [he1, he2, h10, h11] at hv
+    · rfl
+    · have := y.2.isLt; have := y'.2.isLt; omega
+    · have := y.2.isLt; omega
+    · have := y.2.isLt; omega
+    · have := y.2.isLt; have := y'.2.isLt; omega
+    · rfl
+    · have := y.2.isLt; omega
+    · have := y.2.isLt; omega
+    · have := y'.2.isLt; omega
+    · have := y'.2.isLt; omega
+    · rfl
+    · omega
+    · have := y'.2.isLt; omega
+    · have := y'.2.isLt; omega
+    · omega
+    · rfl
+  let α_blk : ∀ j : Fin 4, Y j →₀ ℕ := fun
+    | 0 => α₁
+    | 1 => α₂
+    | 2 => 0
+    | 3 => 0
+  let Ψ_blk : ∀ j : Fin 4, MvPowerSeries (Y j) ℂ_[p] := fun
+    | 0 => Ψ₁
+    | 1 => Ψ₂
+    | 2 => U₁
+    | 3 => U₁
+  let α_raw : D.Φ × Fin 12 × Unit →₀ ℕ := blockExponent ι_blk α_blk
+  have hα_marg : ∀ τ : D.Φ, ∑ c : Fin 12, α_raw (τ, c, ()) = l τ := fun τ ↦ by
+    have h0 (r : Fin 5) : α_raw (τ, ⟨0 + r.1, by omega⟩, ()) = α₁ (τ, r) :=
+      blockExponent_apply ι_blk hι_disj α_blk 0 (τ, r)
+    have h1 (r : Fin 5) : α_raw (τ, ⟨5 + r.1, by omega⟩, ()) = α₂ (τ, r) :=
+      blockExponent_apply ι_blk hι_disj α_blk 1 (τ, r)
+    have h10 : α_raw (τ, 10, ()) = 0 :=
+      blockExponent_apply ι_blk hι_disj α_blk 2 τ
+    have h11 : α_raw (τ, 11, ()) = 0 :=
+      blockExponent_apply ι_blk hι_disj α_blk 3 τ
+    have hsum12 : ∑ c : Fin 12, α_raw (τ, c, ()) =
+        (∑ r : Fin 5, α_raw (τ, ⟨0 + r.1, by omega⟩, ())) +
+        (∑ r : Fin 5, α_raw (τ, ⟨5 + r.1, by omega⟩, ())) +
+        α_raw (τ, 10, ()) + α_raw (τ, 11, ()) := by
+      simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+      change α_raw (τ, 0, ()) + (α_raw (τ, 1, ()) + (α_raw (τ, 2, ()) + (α_raw (τ, 3, ()) +
+        (α_raw (τ, 4, ()) + (α_raw (τ, 5, ()) + (α_raw (τ, 6, ()) + (α_raw (τ, 7, ()) +
+        (α_raw (τ, 8, ()) + (α_raw (τ, 9, ()) + (α_raw (τ, 10, ()) + α_raw (τ, 11, ()))))))))))) =
+        (α_raw (τ, 0, ()) + (α_raw (τ, 1, ()) + (α_raw (τ, 2, ()) + (α_raw (τ, 3, ()) +
+          α_raw (τ, 4, ()))))) +
+        (α_raw (τ, 5, ()) + (α_raw (τ, 6, ()) + (α_raw (τ, 7, ()) + (α_raw (τ, 8, ()) +
+          α_raw (τ, 9, ()))))) +
+        α_raw (τ, 10, ()) + α_raw (τ, 11, ())
+      ring
+    rw [hsum12]
+    simp_rw [h0, h1, h10, h11, hα₁_marg τ, hα₂_marg τ, add_zero]
+    exact hl_split τ
+  let α : MarginalIdx D.Φ l := ⟨α_raw, hα_marg⟩
+  let v : MarginalIdx D.Φ l → ℂ_[p] := marginalCoeffMap l (jetTrunc (∑ τ : D.Φ, l τ) Φ_tot)
+  refine ⟨v, α, ⟨_, hmem, rfl⟩, ?_⟩
+  have hΦ_eq : Φ_tot = ∏ j : Fin 4, MvPowerSeries.rename (ι_blk j) (Ψ_blk j) := by
+    simp only [Fin.prod_univ_four, ι_blk, Ψ_blk, Φ_tot]
+  have hcoeff : MvPowerSeries.coeff α_raw Φ_tot =
+      MvPowerSeries.coeff α₁ Ψ₁ * MvPowerSeries.coeff α₂ Ψ₂ *
+        (New.ιₚ (TM.K.val (MvPowerSeries.constantCoeff TM.U)) : ℂ_[p]) ^ 2 := by
+    rw [hΦ_eq, coeff_prod_rename_blocks ι_blk hι_disj α_blk Ψ_blk, Fin.prod_univ_four]
+    dsimp only [α_blk, Ψ_blk, U₁]
+    have hU0_c : MvPowerSeries.coeff 0 (TM.U.map (New.ιₚ.comp TM.K.val.toRingHom)) =
+        (New.ιₚ (TM.K.val (MvPowerSeries.constantCoeff TM.U)) : ℂ_[p]) := by
+      rw [MvPowerSeries.coeff_zero_eq_constantCoeff, MvPowerSeries.constantCoeff_map]
+      rfl
+    rw [hU0_c]
+    ring
+  have hv_norm :
+      ‖v α‖ =
+        ‖(New.ιₚ (TM.K.val (MvPowerSeries.constantCoeff TM.U)) : ℂ_[p])‖ ^ 2 *
+          ‖((∏ τ : D.Φ, (l τ).factorial : ℕ) : ℂ_[p])‖ *
+          ‖MvPowerSeries.coeff α₁ Ψ₁‖ * ‖MvPowerSeries.coeff α₂ Ψ₂‖ := by
+    change ‖(∏ τ : D.Φ, ((l τ).factorial : ℂ_[p])) * MvPowerSeries.coeff α_raw Φ_tot‖ = _
+    rw [hcoeff, ← Nat.cast_prod, norm_mul, norm_mul, norm_mul, norm_pow]
+    ring
+  rw [hv_norm]
+  have h12 :
+      ‖MvPowerSeries.coeff (Finsupp.sumElim U V) (Ψ₁.subst twoVarSubst)‖ *
+          ‖MvPowerSeries.coeff l₂ (Ψ₂.subst diagSubst)‖ ≤
+        ‖MvPowerSeries.coeff α₁ Ψ₁‖ * ‖MvPowerSeries.coeff α₂ Ψ₂‖ :=
+    mul_le_mul hα₁_le hα₂_le (norm_nonneg _) (norm_nonneg _)
+  have hpre_nn : 0 ≤ ‖(New.ιₚ (TM.K.val (MvPowerSeries.constantCoeff TM.U)) : ℂ_[p])‖ ^ 2 *
+      ‖((∏ τ : D.Φ, (l τ).factorial : ℕ) : ℂ_[p])‖ := by positivity
+  simpa only [mul_assoc] using mul_le_mul_of_nonneg_left h12 hpre_nn
+
+/-- **LITERAL H.1 §4 EQ. (6) — Character baseline directly in `powerOneMarginalImage TM l`:**
+for ANY prime `p` (including `p = 2` and wild ramified primes!), if a 5-copy formal element `Ψ`
+realizes a multiplicative character `g` on `diagSubst` (`coeff lF g = (∏ τ, a τ ^ l τ) / (∏ τ, l_τ!)`)
+and `TM.U` is normalized at `0` (`‖ιₚ (TM.K.val (constantCoeff TM.U))‖ = 1`), then there exist
+`v ∈ powerOneMarginalImage TM l` and `α : MarginalIdx D.Φ l` attaining
+`∏ τ : D.Φ, ‖a τ‖ ^ l τ ≤ ‖v α‖` (i.e. `w_12(l) ≤ w_5(l) ≤ ∑ τ, G_τ * l_τ`, ZERO factorial loss)! -/
+theorem exists_mem_powerOneMarginalImage_ge_of_character {D : New.Data P} {p : ℕ} [Fact p.Prime]
+    [New.PadicPlace p] (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ)
+    (hU0 : ‖(New.ιₚ (TM.K.val (MvPowerSeries.constantCoeff TM.U)) : ℂ_[p])‖ = 1)
+    {Ψ : MvPowerSeries (D.Φ × Fin 5) ℂ_[p]}
+    (hΨ : IsFiveCopyFormalElem (D := D) TM Ψ)
+    {b : Fin 5 → ℂ_[p]} (hb : ∀ r : Fin 5, ‖b r‖ ≤ 1)
+    (a : D.Φ → ℂ_[p])
+    (hchar :
+      let diagSubst : D.Φ × Fin 5 → MvPowerSeries D.Φ ℂ_[p] :=
+        fun y ↦ b y.2 • MvPowerSeries.X y.1
+      MvPowerSeries.coeff (Finsupp.equivFunOnFinite.symm l) (Ψ.subst diagSubst) =
+        (∏ τ : D.Φ, a τ ^ l τ) / ((∏ τ : D.Φ, (l τ).factorial : ℕ) : ℂ_[p])) :
+    ∃ (v : MarginalIdx D.Φ l → ℂ_[p]) (α : MarginalIdx D.Φ l),
+      v ∈ powerOneMarginalImage (D := D) TM l ∧
+      ∏ τ : D.Φ, ‖a τ‖ ^ l τ ≤ ‖v α‖ := by
+  let U₁ : MvPowerSeries D.Φ ℂ_[p] := TM.U.map (New.ιₚ.comp TM.K.val.toRingHom)
+  let Ψ_triv : MvPowerSeries (D.Φ × Fin 5) ℂ_[p] :=
+    ∏ r : Fin 5, MvPowerSeries.rename (fun τ ↦ (τ, r)) U₁
+  have hΨ_triv : IsFiveCopyFormalElem (D := D) TM Ψ_triv := by
+    have hX₅_sub : MvPowerSeries.HasSubst (fun y : D.Φ × Fin 5 ↦
+        MvPowerSeries.rename (fun τ' ↦ (τ', y.2))
+          ((TM.X y.1).map (New.ιₚ.comp TM.K.val.toRingHom))) :=
+      MvPowerSeries.hasSubst_of_constantCoeff_zero fun y ↦ by
+        rw [MvPowerSeries.constantCoeff_rename, MvPowerSeries.constantCoeff_map, TM.hX₀, map_zero]
+    exact ⟨1, by
+      rw [map_one, ← MvPowerSeries.substAlgHom_apply (R := ℂ_[p]) hX₅_sub, map_one, mul_one]⟩
+  obtain ⟨v, α, hv_mem, hge⟩ := exists_mem_powerOneMarginalImage_ge_of_fivePlusFive TM l 0 0
+    (Finsupp.equivFunOnFinite.symm l) (fun τ ↦ by simp) hΨ_triv hΨ (c₁ := 0) (c₂ := 0)
+    (fun _ ↦ by simp) (fun _ ↦ by simp) hb
+  refine ⟨v, α, hv_mem, le_trans ?_ hge⟩
+  have htriv_coeff :
+      MvPowerSeries.coeff (Finsupp.sumElim (0 : D.Φ →₀ ℕ) (0 : D.Φ →₀ ℕ))
+        (Ψ_triv.subst fun y : D.Φ × Fin 5 ↦
+          (0 : Fin 5 → ℂ_[p]) y.2 • MvPowerSeries.X (Sum.inl y.1) +
+            (0 : Fin 5 → ℂ_[p]) y.2 • MvPowerSeries.X (Sum.inr y.1)) =
+      (New.ιₚ (TM.K.val (MvPowerSeries.constantCoeff TM.U)) : ℂ_[p]) ^ 5 := by
+    have h0 : Finsupp.sumElim (0 : D.Φ →₀ ℕ) (0 : D.Φ →₀ ℕ) = 0 := by
+      ext x; rcases x with x | x <;> simp [Finsupp.sumElim]
+    rw [h0, MvPowerSeries.coeff_zero_eq_constantCoeff]
+    have hsub0 : MvPowerSeries.HasSubst (fun _ : D.Φ × Fin 5 ↦ (0 : MvPowerSeries (D.Φ ⊕ D.Φ) ℂ_[p])) :=
+      MvPowerSeries.hasSubst_of_constantCoeff_zero fun _ ↦ by simp
+    simp only [Pi.zero_apply, zero_smul, add_zero]
+    rw [MvPowerSeries.constantCoeff_subst hsub0, finsum_eq_single _ (0 : D.Φ × Fin 5 →₀ ℕ)]
+    · simp only [Finsupp.prod_zero_index, map_one, smul_eq_mul, mul_one,
+        MvPowerSeries.coeff_zero_eq_constantCoeff, Ψ_triv, map_prod,
+        MvPowerSeries.constantCoeff_rename, U₁, MvPowerSeries.constantCoeff_map,
+        Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+      rfl
+    · intro d hd
+      obtain ⟨y, hy⟩ := Finsupp.ne_iff.1 hd
+      have hy_mem : y ∈ d.support := Finsupp.mem_support_iff.2 hy
+      have hprod0 : (d.prod fun _ e ↦ (0 : MvPowerSeries (D.Φ ⊕ D.Φ) ℂ_[p]) ^ e) = 0 :=
+        Finset.prod_eq_zero hy_mem (zero_pow hy)
+      rw [hprod0, map_zero, smul_zero]
+  rw [htriv_coeff, hchar, hU0, one_pow, one_mul, norm_pow, hU0, one_pow, mul_one, norm_div]
+  have hfact_ne : (((∏ τ : D.Φ, (l τ).factorial : ℕ) : ℂ_[p])) ≠ 0 :=
+    Nat.cast_ne_zero.2 (Finset.prod_pos fun τ _ ↦ Nat.factorial_pos _).ne'
+  rw [mul_div_cancel₀ _ (norm_ne_zero_iff.2 hfact_ne), norm_prod]
+  simp_rw [norm_pow]
+  exact le_rfl
+
+end FiveCopyQuaternionEngine
+
+/-! ## §11. Off-level signed physical section reading for `hFJ`
+(Team E `erh-5` ORDER-0009 `#1797`, `c9-erh5-to-c10-gs-offlevel.patch`) -/
+
+section PhysicalSectionReading
+
+variable {kBase : Type} [Field kBase] [NumberField kBase] [NumberField.IsTotallyReal kBase]
+variable {P : New.Parameters kBase}
+
+/-- Read the original twelve-copy Weil vectors in the model's marked Lie
+coordinates at the given prime. -/
+def markedLevelJet {D : New.Data P} (TM : ERH.ThetaModel P D.towerExp) {p : ℕ}
+    [Fact p.Prime] [New.PadicPlace p] (d : ℕ)
+    (v : 𝒮 ((New.stdSpace D.E Unit).hom (New.stdSpace D.E (Fin 12)))) :
+    JetSpace (D.Φ × Fin 12 × Unit) d ℂ_[p] :=
+  jetTrunc d ((TM.a ^ 12 • ((New.stdSpace D.E Unit).hom (New.stdSpace D.E (Fin 12))).jetSeriesPi
+    (fun τ ↦ New.Φ τ (star (algebraMap P.F D.E (D.piMBar : P.F))) * TM.s_upper τ) v).map New.ιₚ)
+
+theorem markedLevelJet_smul {D : New.Data P} (TM : ERH.ThetaModel P D.towerExp)
+    {p : ℕ} [Fact p.Prime] [New.PadicPlace p] (d : ℕ) (r : ℂ)
+    (v : 𝒮 ((New.stdSpace D.E Unit).hom (New.stdSpace D.E (Fin 12)))) :
+    markedLevelJet (p := p) TM d (r • v) = (New.ιₚ r : ℂ_[p]) • markedLevelJet TM d v := by
+  ext α
+  simp [markedLevelJet, coeff_map, mul_left_comm]
+
+/-- In the pullback frame, reading any integral series commutes with the
+coordinatewise multiplication by the marked eigenvalues of the isogeny. -/
+theorem jetFrameLattice_rescale {X : Type} [Fintype X] {p : ℕ} [Fact p.Prime]
+    (d : ℕ) (a : X → ℂ_[p]) (f : MvPowerSeries X ℂ_[p]) (T : X → MvPowerSeries X ℂ_[p])
+    (hT : ∀ i, constantCoeff (T i) = 0) :
+    let Z := fun i ↦ (T i).rescale a
+    let L := New.LevelPrimeJetImage.jetRescaleMap d a
+    jetFrameLattice (R := valRingCp p) d (f.rescale a) (T := Z)
+        (fun i ↦ by simp [Z, New.Raynaud.constantCoeff_rescale_mv, hT]) =
+      (jetFrameLattice (R := valRingCp p) d f hT).map (L.restrictScalars (valRingCp p)) := by
+  intro Z L
+  have he (h : MvPowerSeries X (valRingCp p)) :
+      jetTrunc d ((f.rescale a) * (h.map (algebraMap (valRingCp p) ℂ_[p])).subst Z) =
+        L (jetTrunc d (f * (h.map (algebraMap (valRingCp p) ℂ_[p])).subst T)) := by
+    rw [show (h.map (algebraMap (valRingCp p) ℂ_[p])).subst Z = _ from
+      (New.Raynaud.rescale_subst_eq a (hasSubst_of_constantCoeff_zero hT) _).symm, ← map_mul]
+    exact (New.LevelPrimeJetImage.jetRescaleMap_jetTrunc d a _).symm
+  apply le_antisymm
+  · rintro _ ⟨h, rfl⟩
+    exact ⟨_, ⟨h, rfl⟩, (he h).symm⟩
+  · rintro _ ⟨_, ⟨h, rfl⟩, rfl⟩
+    exact ⟨h, he h⟩
+
+open New.LevelPrimeJetImage in
+/-- Integral sections of the level line, read in an integral-unit multiple of
+the pullback of the model's power-one frame. The scalar is compared up to
+a valuation-ring unit (`erh-5` ORDER-0009 `#1797`). -/
+def HasOffLevelSectionReading {D : New.Data P} (TM : ERH.ThetaModel P D.towerExp)
+    (l : D.Φ → ℕ) (𝔪 : New.Modulus D.E) (p : ℕ) [Fact p.Prime] [New.PadicPlace p] (c_v : ℂ_[p]) :
+    Prop :=
+  let d := ∑ τ, l τ
+  let a := fun y : D.Φ × Fin 12 × Unit ↦
+    (New.ιₚ (New.Φ y.1 (star (algebraMap P.F D.E (D.piMBar : P.F)))) : ℂ_[p])
+  let Z := fun i ↦ (powerOneCoords (D := D) TM i).rescale a
+  let F := (powerOneFrame (D := D) TM).rescale a
+  let hZ : ∀ i, constantCoeff (Z i) = 0 := fun i ↦ by
+    simp [Z, New.Raynaud.constantCoeff_rescale_mv, powerOneCoords_constantCoeff]
+  ∃ u : MvPowerSeries (D.Φ × Fin 12 × Unit) (valRingCp p), IsUnit (constantCoeff u) ∧
+    Nonempty (IndicatorSectionReading (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 𝔪
+    (markedLevelJet (D := D) TM d) (F * (u.map (algebraMap (valRingCp p) ℂ_[p])).subst Z) hZ
+    ((c_v / New.ιₚ (levelDet D)) ^ 12))
+
+/-- Off level the physical section comparison gives both the indicator span
+and its diagonal pullback. Applying the fixed marginal then cancels the
+common unit at this reading (`erh-5` ORDER-0009 `#1797`). -/
+theorem fixedMarginalFiniteJetImageAt_of_offLevelSections {D : New.Data P}
+    (TM : ERH.ThetaModel P D.towerExp) (l : D.Φ → ℕ) (𝔪 : New.Modulus D.E)
+    {p : ℕ} [Fact p.Prime] [New.PadicPlace p] (hp : ¬p ∣ D.M) (c_v : ℂ_[p])
+    (sections : HasOffLevelSectionReading (D := D) TM l 𝔪 p c_v) :
+    FixedMarginalFiniteJetImageAt (D := D) TM l 𝔪 p c_v := by
+  obtain ⟨u, hu, ⟨S⟩⟩ := sections
+  let d := ∑ τ, l τ
+  let a := fun y : D.Φ × Fin 12 × Unit ↦
+    (New.ιₚ (New.Φ y.1 (star (algebraMap P.F D.E (D.piMBar : P.F)))) : ℂ_[p])
+  let Z := fun i ↦ (powerOneCoords (D := D) TM i).rescale a
+  let F := (powerOneFrame (D := D) TM).rescale a
+  have hZ : ∀ i, constantCoeff (Z i) = 0 := fun i ↦ by
+    simp only [Z, New.Raynaud.constantCoeff_rescale_mv, powerOneCoords_constantCoeff]
+  have span := S.span_eq (markedLevelJet_smul TM d)
+  rw [jetFrameLattice_mul_unit d F hZ hu] at span
+  apply fixedMarginalFiniteJetImageAt_of_pullback_unit TM l 𝔪 p hp c_v _ span
+  exact jetFrameLattice_rescale d a (powerOneFrame (D := D) TM)
+    (powerOneCoords (D := D) TM) (powerOneCoords_constantCoeff (D := D) TM)
+
+/-- For primitive content, the off-level image at the generator one gives
+the same image at every allowed local generator. -/
+theorem fixedMarginalFiniteJetImageOffLevel_of_primitive (TM : ∀ s : ℕ, ERH.ThetaModel P s)
+    (prim : ∀ s, IsPrimitiveSection (TM s))
+    (away : ∀ (D : New.Data P) (l : D.Φ → ℕ),
+      (∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42) →
+      ∀ (𝔪 : New.Modulus D.E), 𝔪.ideal = .span {D.piM} →
+      ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p], ¬p ∣ D.M →
+        FixedMarginalFiniteJetImageAt (D := D) (TM D.towerExp) l 𝔪 p 1) :
+    FixedMarginalFiniteJetImageOffLevel TM := by
+  intro D l hl 𝔪 h𝔪 p hprime _ hp₀ hp₁ c_v hc hc'
+  have hp : ¬p ∣ D.M := fun h ↦ (hprime.out.dvd_mul.mp h).elim
+    (fun h₀ ↦ hp₀ ((Nat.prime_dvd_prime_iff_eq hprime.out (D.levelPrime_prime 0)).mp h₀))
+    (fun h₁ ↦ hp₁ ((Nat.prime_dvd_prime_iff_eq hprime.out (D.levelPrime_prime 1)).mp h₁))
+  obtain ⟨bound, x, hx, h1⟩ := prim D.towerExp p
+  obtain ⟨y, hy, h2⟩ := hc'
+  have hn : ‖c_v‖ = 1 := le_antisymm (h2 ▸ bound y hy) (h1 ▸ hc x hx)
+  have one := away D l hl 𝔪 h𝔪 p hp
+  exact one.trans (New.LevelPrimeJetImage.map_lsmul_eq_of_norm_eq _
+    (by simp only [norm_pow, norm_div, norm_one, hn]))
+
+/-- A single physical reading at each off-level prime for primitive content
+suffices for every allowable generator of the local content ideal (`erh-5` ORDER-0009 `#1797`). -/
+theorem fixedMarginalFiniteJetImage_of_sections (TM : ∀ s : ℕ, ERH.ThetaModel P s)
+    (prim : ∀ s, IsPrimitiveSection (TM s))
+    (away : ∀ (D : New.Data P) (l : D.Φ → ℕ),
+      (∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42) →
+      ∀ (𝔪 : New.Modulus D.E), 𝔪.ideal = .span {D.piM} →
+      ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p], ¬p ∣ D.M →
+        HasOffLevelSectionReading (D := D) (TM D.towerExp) l 𝔪 p 1) :
+    FixedMarginalFiniteJetImage TM := by
+  apply fixedMarginalFiniteJetImage_of_offLevel
+  exact fixedMarginalFiniteJetImageOffLevel_of_primitive TM prim fun D l hl 𝔪 h𝔪 p _ _ hp ↦
+    fixedMarginalFiniteJetImageAt_of_offLevelSections (TM D.towerExp) l 𝔪 hp 1 (away D l hl 𝔪 h𝔪 p hp)
+
+/-- Source-profile lower witness from the primitive model's physical sections
+at the off-level readings and the H.1 formal-module bound (`erh-5` ORDER-0009 `#1797`). -/
+theorem exists_lowerWitness_of_thetaModel_sections
+    (TM : ∀ s : ℕ, ERH.ThetaModel P s)
+    (h_vac_unit : ∀ (s p : ℕ) [Fact p.Prime] [New.PadicPlace p],
+      ‖(New.ιₚ (P.vacuumScale s / (TM s).a) : ℂ_[p])‖ = 1)
+    (h_prim : ∀ s : ℕ, IsPrimitiveSection (TM s))
+    (sections : ∀ (D : New.Data P) (l : D.Φ → ℕ),
+      (∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42) →
+      ∀ (𝔪 : New.Modulus D.E), 𝔪.ideal = .span {D.piM} →
+      ∀ (p : ℕ) [Fact p.Prime] [New.PadicPlace p], ¬p ∣ D.M →
+        HasOffLevelSectionReading (D := D) (TM D.towerExp) l 𝔪 p 1)
+    (hH1 : AllDataH1LocalFormalModuleBound TM)
+    (D : New.Data P) (hsrc : D.src = ERH.ThetaModel.sourceProfile TM)
+    (l : D.Φ → ℕ)
+    (hl : ∀ τ : D.Φ, (D.weight τ : ℝ) ≤ l τ ∧ l τ ≤ (D.weight τ : ℝ) + D.x ^ 42) :
+    ∃ (F : IntermediateField ℚ ℂ) (_ : NumberField F) (t : ℂ)
+      (a_t : (F →ₐ[ℚ] ℂ) → ℝ) (h : New.FinPlace F → ℝ),
+      t ≠ 0 ∧
+      (∀ σ : ℂ ≃+* ℂ,
+        ‖σ t‖ ≤ Real.exp (a_t (σ.toRingHom.comp F.val.toRingHom).toRatAlgHom)) ∧
+      (∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) →
+        2 * New.avgOverComplexEmbs F a_t +
+            2 * ∑ p ∈ T, New.avgOverPrimesAbove F p h * Real.log (p : ℝ) ≤
+          ∑ τ : D.Φ, D.primeSum (D.weight τ) τ + 2 * (D.errorUnit / (D.m * D.k) / D.logB)) ∧
+      ∀ 𝔪 : New.Modulus D.E, 𝔪.ideal = .span {D.piM} →
+        ∀ ι : New.PrimePadicIso,
+          ∃ (α : D.Φ × Fin 12 × Unit →₀ ℕ) (y₀ : Matrix (Fin 12) Unit 𝔪.ResidueRing),
+            (∀ τ : D.Φ, ∑ b : Fin 12, α (τ, b, ()) = l τ) ∧
+            ((ι.prime : ℕ) : ℝ) ^ (-h (ι.placeBelow F)) ≤
+              ‖ι.iso
+                (P.vacuumScale D.towerExp ^ 12 / t *
+                  ((∏ τ : D.Φ, ((l τ).factorial : ℂ)) /
+                    α.prod fun _ k ↦ (k.factorial : ℂ)) *
+                  (∏ τ : D.Φ, D.periodProfile τ ^ l τ) *
+                  New.modKernel (New.stdSpace D.E Unit) (New.stdSpace D.E (Fin 12)) 1 1 𝔪
+                    (Pi.single y₀ 1) (.monomial α 1) (1, 1) 1)‖ :=
+  exists_lowerWitness_of_thetaModel_suppliers TM h_vac_unit h_prim
+    (fixedMarginalFiniteJetImage_of_sections TM h_prim sections) hH1 D hsrc l hl
+
+end PhysicalSectionReading
+
+/-! ## §12. H.1 §6 Exact multiple-coupling Poincaré coefficient theorem (eqs. (10)–(11))
+(`h1-full-proof-audit.md` §6 lines 315–347) -/
+
+section H1MultipleCoupling
+
+/-- A power series `f ∈ (valRingCp p)[[Φ]]` has a **unique least-degree unit monomial `α` modulo
+the maximal ideal** (`h1-full-proof-audit.md` §6 lines 326–329): `‖coeff α f‖ = 1`, and every
+other monomial `β ≠ α` of total degree `≤ α.degree` lies strictly in the maximal ideal
+(`‖coeff β f‖ < 1`). -/
+def IsLeastDegUnitModMax {Φ : Type} [Fintype Φ] {p : ℕ} [Fact p.Prime]
+    (f : MvPowerSeries Φ (New.valRingCp p)) (α : Φ →₀ ℕ) : Prop :=
+  ‖(MvPowerSeries.coeff α f).1‖ = 1 ∧
+  ∀ β : Φ →₀ ℕ, β.degree ≤ α.degree → β ≠ α → ‖(MvPowerSeries.coeff β f).1‖ < 1
+
+private lemma norm_sum_valRingCp_lt_one {p : ℕ} [Fact p.Prime] {ι : Type*}
+    (s : Finset ι) (f : ι → New.valRingCp p) (hf : ∀ i ∈ s, ‖(f i).1‖ < 1) :
+    ‖(∑ i ∈ s, f i).1‖ < 1 := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp
+  | insert a t ha ih =>
+    rw [Finset.sum_insert ha, Subring.coe_add]
+    have hmax := IsUltrametricDist.norm_add_le_max (f a).1 (∑ i ∈ t, f i).1
+    have ha_lt : ‖(f a).1‖ < 1 := hf a (Finset.mem_insert_self a t)
+    have ht_lt : ‖(∑ i ∈ t, f i).1‖ < 1 :=
+      ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
+    exact lt_of_le_of_lt hmax (max_lt ha_lt ht_lt)
+
+lemma IsLeastDegUnitModMax.one {Φ : Type} [Fintype Φ] {p : ℕ} [Fact p.Prime] :
+    IsLeastDegUnitModMax (Φ := Φ) (p := p) 1 0 := by
+  classical
+  refine ⟨by simp, fun β _ hne ↦ ?_⟩
+  rw [MvPowerSeries.coeff_one, ite_eq_right hne]
+  simp
+
+/-- **Product non-cancellation mod `𝔪` (`h1-full-proof-audit.md` §6 lines 327–329):**
+products of series with unique least-degree unit monomials preserve that property identically
+(no cancellation possible, even when multiplicities are divisible by `p`!). -/
+lemma IsLeastDegUnitModMax.mul {Φ : Type} [Fintype Φ] [DecidableEq Φ] {p : ℕ} [Fact p.Prime]
+    {f g : MvPowerSeries Φ (New.valRingCp p)} {α β : Φ →₀ ℕ}
+    (hf : IsLeastDegUnitModMax f α) (hg : IsLeastDegUnitModMax g β) :
+    IsLeastDegUnitModMax (f * g) (α + β) := by
+  classical
+  have hterm_lt (γ₁ γ₂ : Φ →₀ ℕ) (hdeg : γ₁.degree + γ₂.degree ≤ α.degree + β.degree)
+      (hne : (γ₁, γ₂) ≠ (α, β)) :
+      ‖(MvPowerSeries.coeff γ₁ f * MvPowerSeries.coeff γ₂ g).1‖ < 1 := by
+    rw [Subring.coe_mul, norm_mul]
+    have h1_le : ‖(MvPowerSeries.coeff γ₁ f).1‖ ≤ 1 := (MvPowerSeries.coeff γ₁ f).2
+    have h2_le : ‖(MvPowerSeries.coeff γ₂ g).1‖ ≤ 1 := (MvPowerSeries.coeff γ₂ g).2
+    by_cases h1 : γ₁.degree < α.degree
+    · have hlt := hf.2 γ₁ h1.le (fun h ↦ by subst h; omega)
+      exact lt_of_le_of_lt (mul_le_of_le_one_right (norm_nonneg _) h2_le) hlt
+    · by_cases h2 : γ₂.degree < β.degree
+      · have hlt := hg.2 γ₂ h2.le (fun h ↦ by subst h; omega)
+        exact lt_of_le_of_lt (mul_le_of_le_one_left (norm_nonneg _) h1_le) hlt
+      · have h1eq : γ₁.degree = α.degree := by omega
+        have h2eq : γ₂.degree = β.degree := by omega
+        by_cases hγ₁ : γ₁ = α
+        · have hγ₂ : γ₂ ≠ β := fun h ↦ hne (Prod.ext hγ₁ h)
+          have hlt := hg.2 γ₂ h2eq.le hγ₂
+          exact lt_of_le_of_lt (mul_le_of_le_one_left (norm_nonneg _) h1_le) hlt
+        · have hlt := hf.2 γ₁ h1eq.le hγ₁
+          exact lt_of_le_of_lt (mul_le_of_le_one_right (norm_nonneg _) h2_le) hlt
+  constructor
+  · rw [MvPowerSeries.coeff_mul]
+    have hmem : (α, β) ∈ HasAntidiagonal.antidiagonal (α + β) := HasAntidiagonal.mem_antidiagonal.2 rfl
+    rw [← Finset.add_sum_erase _ _ hmem, Subring.coe_add]
+    have hmain : ‖(MvPowerSeries.coeff α f * MvPowerSeries.coeff β g).1‖ = 1 := by
+      rw [Subring.coe_mul, norm_mul, hf.1, hg.1, mul_one]
+    have hrest :
+        ‖(∑ x ∈ (HasAntidiagonal.antidiagonal (α + β)).erase (α, β),
+            MvPowerSeries.coeff x.1 f * MvPowerSeries.coeff x.2 g).1‖ < 1 := by
+      refine norm_sum_valRingCp_lt_one _ _ fun x hx ↦ ?_
+      have hx_add : x.1 + x.2 = α + β := HasAntidiagonal.mem_antidiagonal.1 (Finset.mem_of_mem_erase hx)
+      have hdeg : x.1.degree + x.2.degree ≤ α.degree + β.degree := by
+        have := congrArg Finsupp.degree hx_add
+        simp only [map_add] at this
+        omega
+      exact hterm_lt x.1 x.2 hdeg (Finset.ne_of_mem_erase hx)
+    rw [IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm (by rw [hmain]; exact hrest.ne'),
+      hmain, max_eq_left hrest.le]
+  · intro γ hγ_deg hγ_ne
+    rw [MvPowerSeries.coeff_mul]
+    refine norm_sum_valRingCp_lt_one _ _ fun x hx ↦ ?_
+    have hx_add : x.1 + x.2 = γ := HasAntidiagonal.mem_antidiagonal.1 hx
+    have hdeg : x.1.degree + x.2.degree ≤ α.degree + β.degree := by
+      have := congrArg Finsupp.degree hx_add
+      simp only [map_add] at this
+      have hαβ : (α + β).degree = α.degree + β.degree := map_add _ _ _
+      omega
+    have hx_ne : x ≠ (α, β) := fun h ↦ hγ_ne (by rw [← hx_add, h])
+    exact hterm_lt x.1 x.2 hdeg hx_ne
+
+lemma IsLeastDegUnitModMax.pow {Φ : Type} [Fintype Φ] [DecidableEq Φ] {p : ℕ} [Fact p.Prime]
+    {f : MvPowerSeries Φ (New.valRingCp p)} {α : Φ →₀ ℕ}
+    (hf : IsLeastDegUnitModMax f α) (n : ℕ) :
+    IsLeastDegUnitModMax (f ^ n) (n • α) := by
+  induction n with
+  | zero => simpa using IsLeastDegUnitModMax.one
+  | succ n ih =>
+    rw [pow_succ, add_nsmul, one_nsmul]
+    exact ih.mul hf
+
+lemma IsLeastDegUnitModMax.finset_prod {Φ ι : Type} [Fintype Φ] [DecidableEq Φ]
+    {p : ℕ} [Fact p.Prime] (s : Finset ι)
+    (f : ι → MvPowerSeries Φ (New.valRingCp p)) (α : ι → Φ →₀ ℕ)
+    (hf : ∀ i ∈ s, IsLeastDegUnitModMax (f i) (α i)) :
+    IsLeastDegUnitModMax (∏ i ∈ s, f i) (∑ i ∈ s, α i) := by
+  classical
+  induction s using Finset.induction with
+  | empty => simpa using IsLeastDegUnitModMax.one
+  | insert a t ha ih =>
+    rw [Finset.prod_insert ha, Finset.sum_insert ha]
+    exact (hf a (Finset.mem_insert_self a t)).mul
+      (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
+
+lemma IsLeastDegUnitModMax.norm_coeff_eq_one_of_sub_lt_one {Φ : Type} [Fintype Φ]
+    {p : ℕ} [Fact p.Prime] {f g : MvPowerSeries Φ (New.valRingCp p)} {α : Φ →₀ ℕ}
+    (hf : IsLeastDegUnitModMax f α)
+    (hdiff : ‖(MvPowerSeries.coeff α (g - f)).1‖ < 1) :
+    ‖(MvPowerSeries.coeff α g).1‖ = 1 := by
+  have heq : (MvPowerSeries.coeff α g).1 =
+      (MvPowerSeries.coeff α f).1 + (MvPowerSeries.coeff α (g - f)).1 := by
+    rw [map_sub]
+    change (MvPowerSeries.coeff α g).1 =
+      (MvPowerSeries.coeff α f).1 + ((MvPowerSeries.coeff α g).1 - (MvPowerSeries.coeff α f).1)
+    ring
+  rw [heq, IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm (by rw [hf.1]; exact hdiff.ne'),
+    hf.1, max_eq_left hdiff.le]
+
+/-- Iterated partial `Y`-derivative along a list of `Y`-indices `l : List Φ`. -/
+def iterPderivY {Φ R : Type} [CommRing R] (l : List Φ)
+    (F : MvPowerSeries (Φ ⊕ Φ) R) : MvPowerSeries (Φ ⊕ Φ) R :=
+  l.foldr (fun j G ↦ MvPowerSeries.pderiv (Sum.inr j) G) F
+
+/-- The multiplicity `Φ →₀ ℕ` of a list `l : List Φ`. -/
+def listToFinsupp {Φ : Type} (l : List Φ) : Φ →₀ ℕ :=
+  (l.map fun j ↦ Finsupp.single j 1).sum
+
+private lemma listToFinsupp_cons {Φ : Type} (j : Φ) (l : List Φ) :
+    listToFinsupp (j :: l) = Finsupp.single j 1 + listToFinsupp l := rfl
+
+private lemma degree_listToFinsupp {Φ : Type} (l : List Φ) :
+    (listToFinsupp l).degree = l.length := by
+  induction l with
+  | nil => simp [listToFinsupp]
+  | cons j rest ih =>
+    rw [listToFinsupp_cons, map_add, Finsupp.degree_single, ih, List.length_cons, add_comm]
+
+private lemma exists_list_listToFinsupp_eq {Φ : Type} (V : Φ →₀ ℕ) :
+    ∃ l : List Φ, listToFinsupp l = V := by
+  induction V using Finsupp.induction with
+  | zero => exact ⟨[], by simp [listToFinsupp]⟩
+  | single_add j k V hj hk ih =>
+    obtain ⟨l, hl⟩ := ih
+    refine ⟨List.replicate k j ++ l, ?_⟩
+    have hrep : ∀ m : ℕ, listToFinsupp (List.replicate m j) = Finsupp.single j m := by
+      intro m
+      induction m with
+      | zero => simp [listToFinsupp]
+      | succ m ihm =>
+        rw [List.replicate_succ, listToFinsupp_cons, ihm, ← Finsupp.single_add, add_comm]
+    have happ : ∀ l₁ l₂ : List Φ, listToFinsupp (l₁ ++ l₂) = listToFinsupp l₁ + listToFinsupp l₂ := by
+      intro l₁ l₂
+      induction l₁ with
+      | nil => simp [listToFinsupp]
+      | cons a t iht => rw [List.cons_append, listToFinsupp_cons, listToFinsupp_cons, iht, add_assoc]
+    rw [happ, hrep k, hl]
+
+private lemma sumElim_add_right {Φ : Type} (U W₁ W₂ : Φ →₀ ℕ) :
+    Finsupp.sumElim U (W₁ + W₂) = Finsupp.sumElim U W₁ + Finsupp.sumElim 0 W₂ := by
+  ext x; rcases x with τ | τ <;> simp [Finsupp.sumElim]
+
+private lemma sumElim_zero_single {Φ : Type} [DecidableEq Φ] (j : Φ) (k : ℕ) :
+    Finsupp.sumElim (0 : Φ →₀ ℕ) (Finsupp.single j k) = Finsupp.single (Sum.inr j) k := by
+  ext x
+  rcases x with τ | τ
+  · simp [Finsupp.sumElim, Finsupp.single_eq_of_ne]
+  · change Finsupp.single j k τ = Finsupp.single (Sum.inr j) k (Sum.inr τ)
+    by_cases h : j = τ
+    · subst h; simp
+    · rw [Finsupp.single_eq_of_ne (Ne.symm h),
+        Finsupp.single_eq_of_ne (fun h' ↦ h (Sum.inr.inj h').symm)]
+
+/-- Exact iterated `Y`-derivative coefficient formula (`h1-full-proof-audit.md` §6). -/
+private lemma coeff_iterPderivY_aux {Φ R : Type} [Fintype Φ] [DecidableEq Φ] [CommRing R]
+    (l : List Φ) (F : MvPowerSeries (Φ ⊕ Φ) R) (U W : Φ →₀ ℕ) :
+    MvPowerSeries.coeff (Finsupp.sumElim U W) (iterPderivY l F) =
+      ((∏ j : Φ, (W j + listToFinsupp l j).descFactorial (listToFinsupp l j) : ℕ) : R) *
+        MvPowerSeries.coeff (Finsupp.sumElim U (W + listToFinsupp l)) F := by
+  induction l generalizing W with
+  | nil => simp [iterPderivY, listToFinsupp]
+  | cons j rest ih =>
+    change MvPowerSeries.coeff (Finsupp.sumElim U W)
+      (MvPowerSeries.pderiv (Sum.inr j) (iterPderivY rest F)) = _
+    rw [MvPowerSeries.coeff_pderiv]
+    have hadd : Finsupp.sumElim U W + Finsupp.single (Sum.inr j) 1 =
+        Finsupp.sumElim U (W + Finsupp.single j 1) := by
+      rw [sumElim_add_right, sumElim_zero_single]
+    rw [hadd, ih (W + Finsupp.single j 1)]
+    have hval : Finsupp.sumElim U W (Sum.inr j) = W j := rfl
+    rw [hval, mul_right_comm]
+    congr 1
+    · rw [← Nat.cast_succ, ← Nat.cast_mul, mul_comm]
+      congr 1
+      have hprod_eq :
+          (W j + 1) * ∏ i : Φ, (((W + Finsupp.single j 1 : Φ →₀ ℕ) i) + listToFinsupp rest i).descFactorial
+              (listToFinsupp rest i) =
+            ∏ i : Φ, (W i + listToFinsupp (j :: rest) i).descFactorial
+              (listToFinsupp (j :: rest) i) := by
+        rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j),
+          ← Finset.mul_prod_erase Finset.univ
+            (fun i ↦ (W i + listToFinsupp (j :: rest) i).descFactorial
+              (listToFinsupp (j :: rest) i)) (Finset.mem_univ j),
+          ← mul_assoc]
+        congr 1
+        · simp only [listToFinsupp_cons, Finsupp.add_apply, Finsupp.single_eq_same]
+          have h1 : W j + 1 + listToFinsupp rest j = W j + (1 + listToFinsupp rest j) := by omega
+          rw [h1, add_comm 1 (listToFinsupp rest j), Nat.descFactorial_succ]
+          have h2 : W j + (listToFinsupp rest j + 1) - listToFinsupp rest j = W j + 1 := by omega
+          rw [h2]
+        · refine Finset.prod_congr rfl fun i hi ↦ ?_
+          have hne : i ≠ j := Finset.ne_of_mem_erase hi
+          simp [listToFinsupp_cons, Finsupp.single_eq_of_ne hne]
+      exact hprod_eq
+    · congr 1
+      rw [listToFinsupp_cons, add_assoc]
+
+lemma coeff_iterPderivY_zero {Φ R : Type} [Fintype Φ] [DecidableEq Φ] [CommRing R]
+    (l : List Φ) (F : MvPowerSeries (Φ ⊕ Φ) R) (U : Φ →₀ ℕ) :
+    MvPowerSeries.coeff (Finsupp.sumElim U 0) (iterPderivY l F) =
+      ((∏ j : Φ, (listToFinsupp l j).factorial : ℕ) : R) *
+        MvPowerSeries.coeff (Finsupp.sumElim U (listToFinsupp l)) F := by
+  simpa [Nat.descFactorial_self] using coeff_iterPderivY_aux l F U 0
+
+/-- Restrict a two-variable series `F(X, Y)` to `Y = 0` (`X ↦ F(X, 0)`). -/
+def evalYZero {Φ R : Type} [CommRing R] (F : MvPowerSeries (Φ ⊕ Φ) R) : MvPowerSeries Φ R :=
+  fun β ↦ MvPowerSeries.coeff (Finsupp.sumElim β 0) F
+
+@[simp]
+lemma coeff_evalYZero {Φ R : Type} [CommRing R] (F : MvPowerSeries (Φ ⊕ Φ) R) (β : Φ →₀ ℕ) :
+    MvPowerSeries.coeff β (evalYZero F) = MvPowerSeries.coeff (Finsupp.sumElim β 0) F := rfl
+
+private lemma evalYZero_mul {Φ R : Type} [DecidableEq Φ] [CommRing R]
+    (F G : MvPowerSeries (Φ ⊕ Φ) R) :
+    evalYZero (F * G) = evalYZero F * evalYZero G := by
+  classical
+  ext β
+  simp only [coeff_evalYZero, MvPowerSeries.coeff_mul]
+  symm
+  refine Finset.sum_bij (fun x _ ↦ (Finsupp.sumElim x.1 0, Finsupp.sumElim x.2 0)) ?_ ?_ ?_ ?_
+  · intro x hx
+    rw [HasAntidiagonal.mem_antidiagonal] at hx ⊢
+    ext y; rcases y with τ | τ
+    · simpa [Finsupp.sumElim] using congrArg (fun f : Φ →₀ ℕ ↦ f τ) hx
+    · simp [Finsupp.sumElim]
+  · intro x₁ _ x₂ _ h
+    have h1 := congrArg Prod.fst h
+    have h2 := congrArg Prod.snd h
+    exact Prod.ext
+      (Finsupp.ext fun τ ↦ by simpa [Finsupp.sumElim] using congrArg (fun f ↦ f (Sum.inl τ)) h1)
+      (Finsupp.ext fun τ ↦ by simpa [Finsupp.sumElim] using congrArg (fun f ↦ f (Sum.inl τ)) h2)
+  · intro y hy
+    have hy_add : y.1 + y.2 = Finsupp.sumElim β 0 := HasAntidiagonal.mem_antidiagonal.1 hy
+    have h1_r (τ : Φ) : y.1 (Sum.inr τ) = 0 := by
+      have h := congrArg (fun f : Φ ⊕ Φ →₀ ℕ ↦ f (Sum.inr τ)) hy_add
+      simp only [Finsupp.add_apply, Finsupp.sumElim] at h
+      change y.1 (Sum.inr τ) + y.2 (Sum.inr τ) = 0 at h
+      omega
+    have h2_r (τ : Φ) : y.2 (Sum.inr τ) = 0 := by
+      have h := congrArg (fun f : Φ ⊕ Φ →₀ ℕ ↦ f (Sum.inr τ)) hy_add
+      simp only [Finsupp.add_apply, Finsupp.sumElim] at h
+      change y.1 (Sum.inr τ) + y.2 (Sum.inr τ) = 0 at h
+      omega
+    let x₁ : Φ →₀ ℕ := y.1.comapDomain Sum.inl (Sum.inl_injective.injOn)
+    let x₂ : Φ →₀ ℕ := y.2.comapDomain Sum.inl (Sum.inl_injective.injOn)
+    refine ⟨(x₁, x₂), HasAntidiagonal.mem_antidiagonal.2 ?_, ?_⟩
+    · ext τ
+      simpa [x₁, x₂, Finsupp.sumElim] using congrArg (fun f : Φ ⊕ Φ →₀ ℕ ↦ f (Sum.inl τ)) hy_add
+    · refine Prod.ext ?_ ?_ <;> (ext z; rcases z with τ | τ)
+      · simp [x₁, Finsupp.sumElim]
+      · simp [Finsupp.sumElim, h1_r τ]
+      · simp [x₂, Finsupp.sumElim]
+      · simp [Finsupp.sumElim, h2_r τ]
+  · intro _ _; rfl
+
+private lemma evalYZero_one {Φ R : Type} [DecidableEq Φ] [CommRing R] :
+    evalYZero (Φ := Φ) (1 : MvPowerSeries (Φ ⊕ Φ) R) = 1 := by
+  ext β
+  simp only [coeff_evalYZero, MvPowerSeries.coeff_one]
+  by_cases h : β = 0
+  · subst h
+    have h0 : Finsupp.sumElim (0 : Φ →₀ ℕ) (0 : Φ →₀ ℕ) = 0 := by
+      ext x; rcases x with τ | τ <;> simp [Finsupp.sumElim]
+    rw [ite_eq_left h0, ite_eq_left rfl]
+  · have hne : Finsupp.sumElim β (0 : Φ →₀ ℕ) ≠ 0 := fun h0 ↦ h (Finsupp.ext fun τ ↦ by
+      simpa [Finsupp.sumElim] using congrArg (fun f : Φ ⊕ Φ →₀ ℕ ↦ f (Sum.inl τ)) h0)
+    rw [ite_eq_right hne, ite_eq_right h]
+
+private lemma evalYZero_pow {Φ R : Type} [DecidableEq Φ] [CommRing R]
+    (F : MvPowerSeries (Φ ⊕ Φ) R) (n : ℕ) :
+    evalYZero (F ^ n) = (evalYZero F) ^ n := by
+  induction n with
+  | zero => simp [evalYZero_one]
+  | succ n ih => rw [pow_succ, pow_succ, evalYZero_mul, ih]
+
+private lemma evalYZero_finset_prod {Φ ι R : Type} [DecidableEq Φ] [CommRing R]
+    (s : Finset ι) (f : ι → MvPowerSeries (Φ ⊕ Φ) R) :
+    evalYZero (∏ i ∈ s, f i) = ∏ i ∈ s, evalYZero (f i) := by
+  classical
+  induction s using Finset.induction with
+  | empty => simp [evalYZero_one]
+  | insert a t ha ih => rw [Finset.prod_insert ha, Finset.prod_insert ha, evalYZero_mul, ih]
+
+private lemma norm_coeff_mul_valRingCp_lt_one_left {σ : Type} [DecidableEq σ] {p : ℕ}
+    [Fact p.Prime] {A B : MvPowerSeries σ (New.valRingCp p)}
+    (hA : ∀ γ, ‖(MvPowerSeries.coeff γ A).1‖ < 1) (γ : σ →₀ ℕ) :
+    ‖(MvPowerSeries.coeff γ (A * B)).1‖ < 1 := by
+  rw [MvPowerSeries.coeff_mul]
+  refine norm_sum_valRingCp_lt_one _ _ fun x _ ↦ ?_
+  rw [Subring.coe_mul, norm_mul]
+  exact lt_of_le_of_lt (mul_le_of_le_one_right (norm_nonneg _) (MvPowerSeries.coeff x.2 B).2) (hA x.1)
+
+/-- **Inductive Leibniz formula `∂^V K = κ₀^J g_V K` with `g_V ≡ ∏ A_j^{V_j} (mod 𝔪)`**
+(`h1-full-proof-audit.md` §6 lines 320–326). -/
+theorem exists_iterPderivY_eq_smul_mul {Φ : Type} [Fintype Φ] [DecidableEq Φ]
+    {p : ℕ} [Fact p.Prime]
+    {K : MvPowerSeries (Φ ⊕ Φ) ℂ_[p]}
+    {κ₀ : ℂ_[p]} (hκ : 1 < ‖κ₀‖)
+    {A : Φ → MvPowerSeries (Φ ⊕ Φ) (New.valRingCp p)}
+    (hderiv : ∀ j : Φ,
+      MvPowerSeries.pderiv (Sum.inr j) K =
+        κ₀ • ((A j).map (algebraMap (New.valRingCp p) ℂ_[p]) * K))
+    (l : List Φ) :
+    ∃ g : MvPowerSeries (Φ ⊕ Φ) (New.valRingCp p),
+      iterPderivY l K =
+        κ₀ ^ l.length • (g.map (algebraMap (New.valRingCp p) ℂ_[p]) * K) ∧
+      ∀ γ : Φ ⊕ Φ →₀ ℕ,
+        ‖(MvPowerSeries.coeff γ (g - ∏ j : Φ, A j ^ (listToFinsupp l j))).1‖ < 1 := by
+  have hκ_ne : κ₀ ≠ 0 := norm_pos_iff.1 (by linarith)
+  have hκ_inv_lt : ‖κ₀⁻¹‖ < 1 := by
+    rw [norm_inv]
+    exact (inv_lt_one₀ (by linarith)).2 hκ
+  let κ_inv : New.valRingCp p := ⟨κ₀⁻¹, hκ_inv_lt.le⟩
+  induction l with
+  | nil =>
+    refine ⟨1, ?_, fun γ ↦ ?_⟩
+    · simp [iterPderivY]
+    · simp [listToFinsupp]
+  | cons j rest ih =>
+    obtain ⟨g, hg_eq, hg_mod⟩ := ih
+    let g' : MvPowerSeries (Φ ⊕ Φ) (New.valRingCp p) :=
+      g * A j + κ_inv • MvPowerSeries.pderiv (Sum.inr j) g
+    refine ⟨g', ?_, ?_⟩
+    · change MvPowerSeries.pderiv (Sum.inr j) (iterPderivY rest K) = _
+      have hpderiv_smul (c : ℂ_[p]) (F : MvPowerSeries (Φ ⊕ Φ) ℂ_[p]) :
+          MvPowerSeries.pderiv (Sum.inr j) (c • F) = c • MvPowerSeries.pderiv (Sum.inr j) F := by
+        ext γ; simp [MvPowerSeries.coeff_pderiv]
+      rw [hg_eq, hpderiv_smul, Derivation.leibniz, hderiv j]
+      have hmap_pderiv :
+          MvPowerSeries.pderiv (Sum.inr j) (g.map (algebraMap (New.valRingCp p) ℂ_[p])) =
+            (MvPowerSeries.pderiv (Sum.inr j) g).map (algebraMap (New.valRingCp p) ℂ_[p]) := by
+        ext γ
+        simp [MvPowerSeries.coeff_pderiv, MvPowerSeries.coeff_map]
+      have hmap_g' :
+          g'.map (algebraMap (New.valRingCp p) ℂ_[p]) =
+            g.map (algebraMap (New.valRingCp p) ℂ_[p]) *
+              (A j).map (algebraMap (New.valRingCp p) ℂ_[p]) +
+            κ₀⁻¹ • (MvPowerSeries.pderiv (Sum.inr j) g).map (algebraMap (New.valRingCp p) ℂ_[p]) := by
+        dsimp only [g']
+        rw [map_add, map_mul]
+        congr 1
+      rw [hmap_pderiv, hmap_g', List.length_cons, pow_succ]
+      simp only [smul_eq_mul, MvPowerSeries.smul_eq_C_mul, map_mul]
+      have hκ_cancel : MvPowerSeries.C κ₀ * MvPowerSeries.C κ₀⁻¹ =
+          (1 : MvPowerSeries (Φ ⊕ Φ) ℂ_[p]) := by
+        rw [← map_mul, mul_inv_cancel₀ hκ_ne, map_one]
+      linear_combination
+        -(MvPowerSeries.C (κ₀ ^ rest.length) *
+          (MvPowerSeries.pderiv (Sum.inr j) g).map (algebraMap (New.valRingCp p) ℂ_[p]) * K) *
+          hκ_cancel
+    · intro γ
+      have hprod_eq :
+          ∏ i : Φ, A i ^ (listToFinsupp (j :: rest) i) =
+            (∏ i : Φ, A i ^ (listToFinsupp rest i)) * A j := by
+        rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j),
+          ← Finset.mul_prod_erase Finset.univ (fun i ↦ A i ^ (listToFinsupp rest i))
+            (Finset.mem_univ j)]
+        have h_erase :
+            ∏ i ∈ Finset.univ.erase j, A i ^ (listToFinsupp (j :: rest) i) =
+              ∏ i ∈ Finset.univ.erase j, A i ^ (listToFinsupp rest i) :=
+          Finset.prod_congr rfl fun i hi ↦ by
+            simp [listToFinsupp_cons, Finsupp.single_eq_of_ne (Finset.ne_of_mem_erase hi)]
+        rw [h_erase]
+        have hj : listToFinsupp (j :: rest) j = listToFinsupp rest j + 1 := by
+          simp [listToFinsupp_cons, add_comm]
+        rw [hj, pow_succ]; ring
+      have hsub_eq :
+          g' - ∏ i : Φ, A i ^ (listToFinsupp (j :: rest) i) =
+            (g - ∏ i : Φ, A i ^ (listToFinsupp rest i)) * A j +
+              κ_inv • MvPowerSeries.pderiv (Sum.inr j) g := by
+        dsimp only [g']; rw [hprod_eq]; ring
+      rw [hsub_eq, map_add, Subring.coe_add]
+      have h1 : ‖(MvPowerSeries.coeff γ ((g - ∏ i : Φ, A i ^ (listToFinsupp rest i)) * A j)).1‖ < 1 :=
+        norm_coeff_mul_valRingCp_lt_one_left hg_mod γ
+      have h2 : ‖(MvPowerSeries.coeff γ (κ_inv • MvPowerSeries.pderiv (Sum.inr j) g)).1‖ < 1 := by
+        rw [map_smul, smul_eq_mul, Subring.coe_mul, norm_mul]
+        exact lt_of_le_of_lt (mul_le_of_le_one_right (norm_nonneg _)
+          (MvPowerSeries.coeff γ (MvPowerSeries.pderiv (Sum.inr j) g)).2) hκ_inv_lt
+      exact lt_of_le_of_lt (IsUltrametricDist.norm_add_le_max _ _) (max_lt h1 h2)
+
+/-- **LITERAL H.1 §6 EQ. (10) (scaled `K`):**
+given `K(X, 0) = 1`, `1 < ‖κ₀‖`, `∂_{Y_j} K = κ₀ A_j K` with integral `A_j`, and a unique
+least-degree unit monomial `α j` of `A_j(X, 0)` mod `𝔪` for each `j ∈ V.support`,
+the coefficient at `X^U Y^V` (`U = ∑_{j ∈ V.support} V j • α j`) has EXACT `p`-adic norm
+`‖coeff (sumElim U V) K‖ = ‖κ₀‖ ^ V.degree / ‖((∏ j, (V j)! : ℕ) : ℂ_[p])‖` — even when
+multiplicities `V j` are divisible by `p`! -/
+theorem norm_coeff_scaledPoincare_eq_of_unitCoupling {Φ : Type} [Fintype Φ] [DecidableEq Φ]
+    {p : ℕ} [Fact p.Prime]
+    {K : MvPowerSeries (Φ ⊕ Φ) ℂ_[p]} (hK0 : evalYZero K = 1)
+    {κ₀ : ℂ_[p]} (hκ : 1 < ‖κ₀‖)
+    {A : Φ → MvPowerSeries (Φ ⊕ Φ) (New.valRingCp p)}
+    (hderiv : ∀ j : Φ,
+      MvPowerSeries.pderiv (Sum.inr j) K =
+        κ₀ • ((A j).map (algebraMap (New.valRingCp p) ℂ_[p]) * K))
+    (V : Φ →₀ ℕ) (α : Φ → Φ →₀ ℕ)
+    (hα : ∀ j ∈ V.support, IsLeastDegUnitModMax (evalYZero (A j)) (α j)) :
+    let U : Φ →₀ ℕ := ∑ j ∈ V.support, V j • α j
+    ‖MvPowerSeries.coeff (Finsupp.sumElim U V) K‖ =
+      ‖κ₀‖ ^ V.degree / ‖((∏ j : Φ, (V j).factorial : ℕ) : ℂ_[p])‖ := by
+  intro U
+  obtain ⟨l, hl⟩ := exists_list_listToFinsupp_eq V
+  obtain ⟨g, hg_eq, hg_mod⟩ := exists_iterPderivY_eq_smul_mul hκ hderiv l
+  have hlen : l.length = V.degree := by rw [← hl, degree_listToFinsupp]
+  have hcoeff := coeff_iterPderivY_zero l K U
+  rw [hl] at hcoeff
+  have h_eval_g :
+      MvPowerSeries.coeff (Finsupp.sumElim U 0) (iterPderivY l K) =
+        κ₀ ^ V.degree * (MvPowerSeries.coeff U (evalYZero g)).1 := by
+    have h1 : evalYZero (iterPderivY l K) =
+        κ₀ ^ V.degree • (evalYZero g).map (algebraMap (New.valRingCp p) ℂ_[p]) := by
+      rw [hg_eq, hlen]
+      ext β
+      simp only [coeff_evalYZero, MvPowerSeries.coeff_smul, MvPowerSeries.coeff_map]
+      have hmul : evalYZero (g.map (algebraMap (New.valRingCp p) ℂ_[p]) * K) =
+          evalYZero (g.map (algebraMap (New.valRingCp p) ℂ_[p])) := by
+        rw [evalYZero_mul, hK0, mul_one]
+      have hβ := congrArg (MvPowerSeries.coeff β) hmul
+      simp only [coeff_evalYZero, MvPowerSeries.coeff_map] at hβ
+      exact congrArg (κ₀ ^ V.degree * ·) hβ
+    have h2 := congrArg (MvPowerSeries.coeff U) h1
+    simp only [coeff_evalYZero, MvPowerSeries.coeff_smul, MvPowerSeries.coeff_map] at h2
+    exact h2
+  have hprod_least :
+      IsLeastDegUnitModMax (evalYZero (∏ j : Φ, A j ^ (V j))) U := by
+    have hsupp : (∏ j : Φ, A j ^ (V j)) = ∏ j ∈ V.support, A j ^ (V j) := by
+      symm
+      refine Finset.prod_subset (Finset.subset_univ _) fun j _ hj ↦ ?_
+      rw [Finsupp.notMem_support_iff.1 hj, pow_zero]
+    rw [hsupp, evalYZero_finset_prod]
+    have hpow (j : Φ) (hj : j ∈ V.support) :
+        IsLeastDegUnitModMax (evalYZero (A j ^ (V j))) (V j • α j) := by
+      rw [evalYZero_pow]
+      exact (hα j hj).pow (V j)
+    exact IsLeastDegUnitModMax.finset_prod V.support (fun j ↦ evalYZero (A j ^ (V j)))
+      (fun j ↦ V j • α j) hpow
+  have hdiff_lt :
+      ‖(MvPowerSeries.coeff U (evalYZero g - evalYZero (∏ j : Φ, A j ^ (V j)))).1‖ < 1 := by
+    have hsub := hg_mod (Finsupp.sumElim U 0)
+    rw [hl] at hsub
+    simpa only [map_sub, coeff_evalYZero] using hsub
+  have hg_unit : ‖(MvPowerSeries.coeff U (evalYZero g)).1‖ = 1 :=
+    hprod_least.norm_coeff_eq_one_of_sub_lt_one hdiff_lt
+  have hfact_ne : (((∏ j : Φ, (V j).factorial : ℕ) : ℂ_[p])) ≠ 0 :=
+    Nat.cast_ne_zero.2 (Finset.prod_pos fun _ _ ↦ Nat.factorial_pos _).ne'
+  have hnorm_eq :
+      ‖((∏ j : Φ, (V j).factorial : ℕ) : ℂ_[p])‖ * ‖MvPowerSeries.coeff (Finsupp.sumElim U V) K‖ =
+        ‖κ₀‖ ^ V.degree := by
+    rw [← norm_mul, ← hcoeff, h_eval_g, norm_mul, norm_pow, hg_unit, mul_one]
+  exact eq_div_of_mul_eq (norm_ne_zero_iff.2 hfact_ne) (by rw [mul_comm]; exact hnorm_eq)
+
+/-- **LITERAL H.1 §6 EQ. (10) (unscaled Poincaré `P` with `K = P.rescale (Sum.elim t t)`):**
+`‖[x^U y^V] P‖ = ‖κ₀‖ ^ V.degree / (‖∏ (V j)!‖ * ∏ i, ‖t i‖ ^ (U i + V i))`. -/
+theorem norm_coeff_poincare_eq_of_unitCoupling {Φ : Type} [Fintype Φ] [DecidableEq Φ]
+    {p : ℕ} [Fact p.Prime]
+    {P : MvPowerSeries (Φ ⊕ Φ) ℂ_[p]} {t : Φ → ℂ_[p]} (ht : ∀ i : Φ, t i ≠ 0)
+    (hP0 : evalYZero (P.rescale (Sum.elim t t)) = 1)
+    {κ₀ : ℂ_[p]} (hκ : 1 < ‖κ₀‖)
+    {A : Φ → MvPowerSeries (Φ ⊕ Φ) (New.valRingCp p)}
+    (hderiv : ∀ j : Φ,
+      MvPowerSeries.pderiv (Sum.inr j) (P.rescale (Sum.elim t t)) =
+        κ₀ • ((A j).map (algebraMap (New.valRingCp p) ℂ_[p]) * P.rescale (Sum.elim t t)))
+    (V : Φ →₀ ℕ) (α : Φ → Φ →₀ ℕ)
+    (hα : ∀ j ∈ V.support, IsLeastDegUnitModMax (evalYZero (A j)) (α j)) :
+    let U : Φ →₀ ℕ := ∑ j ∈ V.support, V j • α j
+    ‖MvPowerSeries.coeff (Finsupp.sumElim U V) P‖ =
+      ‖κ₀‖ ^ V.degree /
+        (‖((∏ j : Φ, (V j).factorial : ℕ) : ℂ_[p])‖ * ∏ i : Φ, ‖t i‖ ^ (U i + V i)) := by
+  intro U
+  have hK := norm_coeff_scaledPoincare_eq_of_unitCoupling hP0 hκ hderiv V α hα
+  dsimp only at hK
+  have hresc :
+      MvPowerSeries.coeff (Finsupp.sumElim U V) (P.rescale (Sum.elim t t)) =
+        (∏ i : Φ, t i ^ (U i + V i)) * MvPowerSeries.coeff (Finsupp.sumElim U V) P := by
+    rw [MvPowerSeries.coeff_rescale]
+    congr 1
+    rw [Finsupp.prod_of_support_subset _ (Finset.subset_univ _) _ (fun _ _ ↦ pow_zero _),
+      Fintype.prod_sum_type, ← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun i _ ↦ ?_
+    simp [Finsupp.sumElim, pow_add]
+  rw [hresc, norm_mul, norm_prod] at hK
+  simp_rw [norm_pow] at hK
+  have ht_pos : 0 < ∏ i : Φ, ‖t i‖ ^ (U i + V i) :=
+    Finset.prod_pos fun i _ ↦ pow_pos (norm_pos_iff.2 (ht i)) _
+  rw [eq_div_iff_mul_eq (mul_ne_zero (norm_ne_zero_iff.2 (Nat.cast_ne_zero.2
+    (Finset.prod_pos fun _ _ ↦ Nat.factorial_pos _).ne')) ht_pos.ne')]
+  have hfact_pos : 0 < ‖((∏ j : Φ, (V j).factorial : ℕ) : ℂ_[p])‖ :=
+    norm_pos_iff.2 (Nat.cast_ne_zero.2 (Finset.prod_pos fun _ _ ↦ Nat.factorial_pos _).ne')
+  have hK' := (eq_div_iff hfact_pos.ne').1 hK
+  linarith [show ‖MvPowerSeries.coeff (Finsupp.sumElim U V) P‖ *
+      (‖((∏ j : Φ, (V j).factorial : ℕ) : ℂ_[p])‖ * ∏ i : Φ, ‖t i‖ ^ (U i + V i)) =
+      (∏ i : Φ, ‖t i‖ ^ (U i + V i)) * ‖MvPowerSeries.coeff (Finsupp.sumElim U V) P‖ *
+      ‖((∏ j : Φ, (V j).factorial : ℕ) : ℂ_[p])‖ by ring]
+
+variable {kBase : Type} [Field kBase] [NumberField kBase] [NumberField.IsTotallyReal kBase]
+variable {P : New.Parameters kBase}
+
+/-- **LITERAL H.1 §6 EQ. (11) DIRECTLY INTO `powerOneMarginalImage TM l`
+(`h1-full-proof-audit.md` §6 line 341):**
+for ANY odd prime `p ≥ 3`, combining `norm_coeff_poincare_eq_of_unitCoupling` (eq. (10)) with
+§10 `exists_mem_powerOneMarginalImage_ge_of_fivePlusFive`, a 5-copy formal element `Ψ₁` realizing
+`P` on `twoVarSubst` at scaled Poincaré series `K = P.rescale (Sum.elim t t)` (with `‖κ₀‖ =
+p ^ (1 - 1 / (p - 1))`, `‖t i‖ = p ^ (-ρ i)`, and unique least-degree unit monomials `α j` of
+`A_j(X, 0)` mod `𝔪`) yields `v ∈ powerOneMarginalImage TM (fun i ↦ U i + V i)` and `α₁₂` attaining
+**LITERAL EQ. (11)**:
+`(p : ℝ) ^ (-(∑ i, (1/(p-1) - ρ i) * (U i + V i) - V.degree + ∑ i, v_p(binom(U i + V i, U i)))) ≤ ‖v α₁₂‖`! -/
+theorem exists_mem_powerOneMarginalImage_ge_of_multipleCoupling {D : New.Data P}
+    {p : ℕ} [hp : Fact p.Prime] [New.PadicPlace p] (hp3 : 3 ≤ p)
+    (TM : ERH.ThetaModel P D.towerExp)
+    (hU0 : ‖(New.ιₚ (TM.K.val (MvPowerSeries.constantCoeff TM.U)) : ℂ_[p])‖ = 1)
+    {Ψ₁ : MvPowerSeries (D.Φ × Fin 5) ℂ_[p]}
+    (hΨ₁ : IsFiveCopyFormalElem (D := D) TM Ψ₁)
+    {c₁ c₂ : Fin 5 → ℂ_[p]} (hc₁ : ∀ r : Fin 5, ‖c₁ r‖ ≤ 1) (hc₂ : ∀ r : Fin 5, ‖c₂ r‖ ≤ 1)
+    {t : D.Φ → ℂ_[p]} {ρ : D.Φ → ℝ} (ht_norm : ∀ i : D.Φ, ‖t i‖ = (p : ℝ) ^ (-ρ i))
+    {κ₀ : ℂ_[p]} (hκ_norm : ‖κ₀‖ = (p : ℝ) ^ (1 - 1 / ((p : ℝ) - 1)))
+    {A : D.Φ → MvPowerSeries (D.Φ ⊕ D.Φ) (New.valRingCp p)}
+    (V : D.Φ →₀ ℕ) (α : D.Φ → D.Φ →₀ ℕ)
+    (hP0 :
+      let twoVarSubst : D.Φ × Fin 5 → MvPowerSeries (D.Φ ⊕ D.Φ) ℂ_[p] :=
+        fun y ↦ c₁ y.2 • MvPowerSeries.X (Sum.inl y.1) + c₂ y.2 • MvPowerSeries.X (Sum.inr y.1)
+      evalYZero ((Ψ₁.subst twoVarSubst).rescale (Sum.elim t t)) = 1)
+    (hderiv :
+      let twoVarSubst : D.Φ × Fin 5 → MvPowerSeries (D.Φ ⊕ D.Φ) ℂ_[p] :=
+        fun y ↦ c₁ y.2 • MvPowerSeries.X (Sum.inl y.1) + c₂ y.2 • MvPowerSeries.X (Sum.inr y.1)
+      ∀ j : D.Φ,
+        MvPowerSeries.pderiv (Sum.inr j) ((Ψ₁.subst twoVarSubst).rescale (Sum.elim t t)) =
+          κ₀ • ((A j).map (algebraMap (New.valRingCp p) ℂ_[p]) *
+            (Ψ₁.subst twoVarSubst).rescale (Sum.elim t t)))
+    (hα : ∀ j ∈ V.support, IsLeastDegUnitModMax (evalYZero (A j)) (α j)) :
+    let U : D.Φ →₀ ℕ := ∑ j ∈ V.support, V j • α j
+    let l : D.Φ → ℕ := fun i ↦ U i + V i
+    ∃ (v : MarginalIdx D.Φ l → ℂ_[p]) (α₁₂ : MarginalIdx D.Φ l),
+      v ∈ powerOneMarginalImage (D := D) TM l ∧
+      (p : ℝ) ^ (-(∑ i : D.Φ, (1 / ((p : ℝ) - 1) - ρ i) * ((U i + V i : ℕ) : ℝ) -
+          (V.degree : ℝ) + ∑ i : D.Φ, (padicValNat p ((U i + V i).choose (U i)) : ℝ))) ≤
+        ‖v α₁₂‖ := by
+  intro U l
+  have hp_pos : (0 : ℝ) < (p : ℝ) := Nat.cast_pos.2 hp.out.pos
+  have hp_gt1 : (1 : ℝ) < (p : ℝ) := mod_cast hp.out.one_lt
+  have hp3_r : (3 : ℝ) ≤ (p : ℝ) := mod_cast hp3
+  have hκ_gt1 : 1 < ‖κ₀‖ := by
+    rw [hκ_norm]
+    refine Real.one_lt_rpow hp_gt1 ?_
+    have hp1_gt1 : (1 : ℝ) < (p : ℝ) - 1 := by linarith
+    have : 1 / ((p : ℝ) - 1) < 1 := (div_lt_one (by linarith)).2 hp1_gt1
+    linarith
+  have ht_ne : ∀ i : D.Φ, t i ≠ 0 := fun i ↦
+    norm_pos_iff.1 (by rw [ht_norm i]; exact Real.rpow_pos_of_pos hp_pos _)
+  let U₁ : MvPowerSeries D.Φ ℂ_[p] := TM.U.map (New.ιₚ.comp TM.K.val.toRingHom)
+  let Ψ_triv : MvPowerSeries (D.Φ × Fin 5) ℂ_[p] :=
+    ∏ r : Fin 5, MvPowerSeries.rename (fun τ ↦ (τ, r)) U₁
+  have hΨ_triv : IsFiveCopyFormalElem (D := D) TM Ψ_triv := by
+    have hX₅_sub : MvPowerSeries.HasSubst (fun y : D.Φ × Fin 5 ↦
+        MvPowerSeries.rename (fun τ' ↦ (τ', y.2))
+          ((TM.X y.1).map (New.ιₚ.comp TM.K.val.toRingHom))) :=
+      MvPowerSeries.hasSubst_of_constantCoeff_zero fun y ↦ by
+        rw [MvPowerSeries.constantCoeff_rename, MvPowerSeries.constantCoeff_map, TM.hX₀, map_zero]
+    exact ⟨1, by
+      rw [map_one, ← MvPowerSeries.substAlgHom_apply (R := ℂ_[p]) hX₅_sub, map_one, mul_one]⟩
+  obtain ⟨v, α₁₂, hv_mem, hge⟩ := exists_mem_powerOneMarginalImage_ge_of_fivePlusFive TM l U V 0
+    (fun i ↦ by simp [l]) hΨ₁ hΨ_triv hc₁ hc₂ (b := 0) (fun _ ↦ by simp)
+  have htriv0 :
+      MvPowerSeries.coeff (0 : D.Φ →₀ ℕ)
+        (Ψ_triv.subst fun y : D.Φ × Fin 5 ↦ (0 : Fin 5 → ℂ_[p]) y.2 • MvPowerSeries.X y.1) =
+      (New.ιₚ (TM.K.val (MvPowerSeries.constantCoeff TM.U)) : ℂ_[p]) ^ 5 := by
+    rw [MvPowerSeries.coeff_zero_eq_constantCoeff]
+    have hsub0 : MvPowerSeries.HasSubst (fun _ : D.Φ × Fin 5 ↦ (0 : MvPowerSeries D.Φ ℂ_[p])) :=
+      MvPowerSeries.hasSubst_of_constantCoeff_zero fun _ ↦ by simp
+    simp only [Pi.zero_apply, zero_smul]
+    rw [MvPowerSeries.constantCoeff_subst hsub0, finsum_eq_single _ (0 : D.Φ × Fin 5 →₀ ℕ)]
+    · simp only [Finsupp.prod_zero_index, map_one, smul_eq_mul, mul_one,
+        MvPowerSeries.coeff_zero_eq_constantCoeff, Ψ_triv, map_prod,
+        MvPowerSeries.constantCoeff_rename, U₁, MvPowerSeries.constantCoeff_map,
+        Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+      rfl
+    · intro d hd
+      obtain ⟨y, hy⟩ := Finsupp.ne_iff.1 hd
+      have hprod0 : (d.prod fun _ e ↦ (0 : MvPowerSeries D.Φ ℂ_[p]) ^ e) = 0 :=
+        Finset.prod_eq_zero (Finsupp.mem_support_iff.2 hy) (zero_pow hy)
+      rw [hprod0, map_zero, smul_zero]
+  have hP_norm := norm_coeff_poincare_eq_of_unitCoupling ht_ne hP0 hκ_gt1 hderiv V α hα
+  rw [htriv0, hP_norm, hU0, one_pow, one_mul, norm_pow, hU0, one_pow, mul_one] at hge
+  refine ⟨v, α₁₂, hv_mem, le_trans ?_ hge⟩
+  -- Compare norms via exact factorial/binomial identity + Legendre `v_p((U i)!) ≤ U i / (p - 1)`.
+  have h_norm_nat (n : ℕ) (hn : n ≠ 0) :
+      ‖(n : ℂ_[p])‖ = (p : ℝ) ^ (-(padicValNat p n : ℝ)) := by
+    rw [New.norm_natCast_eq_inv_pow_padicValNat hn, Real.rpow_neg hp_pos.le, Real.rpow_natCast,
+      inv_pow]
+  have h_fact_ratio :
+      ‖((∏ i : D.Φ, (l i).factorial : ℕ) : ℂ_[p])‖ /
+          ‖((∏ i : D.Φ, (V i).factorial : ℕ) : ℂ_[p])‖ =
+        (p : ℝ) ^ (-∑ i : D.Φ, ((padicValNat p ((U i + V i).choose (U i)) : ℝ) +
+          (padicValNat p (U i).factorial : ℝ))) := by
+    rw [Nat.cast_prod, Nat.cast_prod, norm_prod, norm_prod, ← Finset.prod_div_distrib]
+    have h_each (i : D.Φ) :
+        ‖((l i).factorial : ℂ_[p])‖ / ‖((V i).factorial : ℂ_[p])‖ =
+          (p : ℝ) ^ (-((padicValNat p ((U i + V i).choose (U i)) : ℝ) +
+            (padicValNat p (U i).factorial : ℝ))) := by
+      have hfac : (U i + V i).choose (U i) * (U i).factorial * (V i).factorial = (l i).factorial := by
+        simpa [l, Nat.add_sub_cancel_left] using
+          Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right (U i) (V i))
+      have hne_ch : (U i + V i).choose (U i) ≠ 0 :=
+        (Nat.choose_pos (Nat.le_add_right (U i) (V i))).ne'
+      have hne_U : (U i).factorial ≠ 0 := Nat.factorial_ne_zero _
+      have hne_V : (V i).factorial ≠ 0 := Nat.factorial_ne_zero _
+      have h1 : ‖((l i).factorial : ℂ_[p])‖ =
+          ‖((U i + V i).choose (U i) : ℂ_[p])‖ * ‖((U i).factorial : ℂ_[p])‖ *
+            ‖((V i).factorial : ℂ_[p])‖ := by
+        rw [← hfac]; push_cast; simp [norm_mul]
+      rw [h1, mul_div_cancel_right₀ _ (norm_ne_zero_iff.2 (Nat.cast_ne_zero.2 hne_V)),
+        h_norm_nat _ hne_ch, h_norm_nat _ hne_U, ← Real.rpow_add hp_pos, neg_add]
+    simp_rw [h_each, ← Real.rpow_sum_of_pos hp_pos, Finset.sum_neg_distrib]
+  have h_t_prod :
+      ∏ i : D.Φ, ‖t i‖ ^ (U i + V i) =
+        (p : ℝ) ^ (-∑ i : D.Φ, ρ i * ((U i + V i : ℕ) : ℝ)) := by
+    have h_each (i : D.Φ) : ‖t i‖ ^ (U i + V i) =
+        (p : ℝ) ^ (-(ρ i * ((U i + V i : ℕ) : ℝ))) := by
+      rw [ht_norm i, ← Real.rpow_natCast, ← Real.rpow_mul hp_pos.le]
+      congr 1; ring
+    simp_rw [h_each, ← Real.rpow_sum_of_pos hp_pos, Finset.sum_neg_distrib]
+  have h_κ_pow :
+      ‖κ₀‖ ^ V.degree = (p : ℝ) ^ ((V.degree : ℝ) * (1 - 1 / ((p : ℝ) - 1))) := by
+    rw [hκ_norm, ← Real.rpow_natCast, ← Real.rpow_mul hp_pos.le]
+    congr 1; ring
+  have h_rhs_eq :
+      ‖((∏ i : D.Φ, (l i).factorial : ℕ) : ℂ_[p])‖ *
+          (‖κ₀‖ ^ V.degree /
+            (‖((∏ j : D.Φ, (V j).factorial : ℕ) : ℂ_[p])‖ * ∏ i : D.Φ, ‖t i‖ ^ (U i + V i))) =
+        (p : ℝ) ^ ((V.degree : ℝ) * (1 - 1 / ((p : ℝ) - 1)) +
+          ∑ i : D.Φ, ρ i * ((U i + V i : ℕ) : ℝ) -
+          ∑ i : D.Φ, ((padicValNat p ((U i + V i).choose (U i)) : ℝ) +
+            (padicValNat p (U i).factorial : ℝ))) := by
+    have hrearr :
+        ‖((∏ i : D.Φ, (l i).factorial : ℕ) : ℂ_[p])‖ *
+            (‖κ₀‖ ^ V.degree /
+              (‖((∏ j : D.Φ, (V j).factorial : ℕ) : ℂ_[p])‖ * ∏ i : D.Φ, ‖t i‖ ^ (U i + V i))) =
+          (‖((∏ i : D.Φ, (l i).factorial : ℕ) : ℂ_[p])‖ /
+              ‖((∏ j : D.Φ, (V j).factorial : ℕ) : ℂ_[p])‖) *
+            (‖κ₀‖ ^ V.degree / ∏ i : D.Φ, ‖t i‖ ^ (U i + V i)) := by ring
+    rw [hrearr, h_fact_ratio, h_κ_pow, h_t_prod, ← Real.rpow_sub hp_pos, ← Real.rpow_add hp_pos]
+    congr 1; ring
+  rw [h_rhs_eq]
+  refine Real.rpow_le_rpow_of_exponent_le hp_gt1.le ?_
+  have hV_deg : (V.degree : ℝ) = ∑ i : D.Φ, (V i : ℝ) := by
+    rw [Finsupp.degree_eq_sum, Nat.cast_sum]
+  have hleg : ∑ i : D.Φ, (padicValNat p (U i).factorial : ℝ) ≤
+      ∑ i : D.Φ, (U i : ℝ) / ((p : ℝ) - 1) :=
+    Finset.sum_le_sum fun i _ ↦ New.padicValNat_factorial_le_div (p := p) (U i)
+  have hexpand :
+      ∑ i : D.Φ, (1 / ((p : ℝ) - 1) - ρ i) * ((U i + V i : ℕ) : ℝ) =
+        ∑ i : D.Φ, (U i : ℝ) / ((p : ℝ) - 1) + (V.degree : ℝ) * (1 / ((p : ℝ) - 1)) -
+          ∑ i : D.Φ, ρ i * ((U i + V i : ℕ) : ℝ) := by
+    rw [hV_deg, Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    push_cast; ring
+  rw [Finset.sum_add_distrib]
+  linarith
+
+end H1MultipleCoupling
+
+end GeometricSuppliers
+
+end ERH
+
+end

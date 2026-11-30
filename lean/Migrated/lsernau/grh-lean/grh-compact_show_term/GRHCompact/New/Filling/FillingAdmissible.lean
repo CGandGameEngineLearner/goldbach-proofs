@@ -76,6 +76,6 @@ instance : D.filling.IsAdmissible := by
     card_range, nsmul_eq_mul, sum_range_id, ← Nat.choose_two_right, card_univ, logLevelTarget,
     abs_le, ↓sum_Ico_eq_sub, Set.mem_Icc, sum_sub_distrib, ← mul_sum, sum_singleton, ← sum_mul, ←
     Nat.cast_sum _ (·), ↓sum_range_sub (log <| mass D.E ·)] at *
-  push_cast (disch := apply D.nat_le_of_hasLogBound) [Nat.cast_choose_two, ← add_assoc,
+  push_cast (disch := have hs := D.logScaleFacts; rcases hs with ⟨hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12⟩; refine D.nat_le_of_hasLogBound (e := ?_) <;> simp [_root_.max_def, _root_.min_def] <;> (try split_ifs) <;> by_contra! h <;> (first | linarith only [hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, h] | nlinarith only [hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12, h])) [Nat.cast_choose_two, ← add_assoc,
     m_eq_two_mul_varrho_add_two] at *
   and_intros <;> linarith [log_two_gt_d9]

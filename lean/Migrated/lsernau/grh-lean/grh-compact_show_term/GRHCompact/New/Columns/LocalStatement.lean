@@ -138,11 +138,14 @@ lemma Data.IsGoodDatum.mem_raises {x} (h : x ∈ Ψ.support) j {g} (hc : ∀ l, 
   clear hf H; gcongr _ ^ (∑ τ, ?_ - _)
   by_cases inducedPlace τ ∈ Λ <;> by_cases star (inducedPlace τ) ∈ Λ <;> simp_all [hΛ.1,
     add_assoc]; norm_cast
-  rw [show ite .. = ∑ h ∈ range (D.n (j + 1)), ite (h = 1) (D.κ τ h) 0 by simp [κ, n]; grind]
-  simp_rw [mul_sum, ← card_X, sum_range, ← sum_add_distrib]; gcongr
-  split <;> simp [*, card_filter_add_card_filter_not]
-  exact (sum_le_sum fun _ _ ↦ card_le_card_of_injOn _ (mem_filter_univ · |>.1)
-    (tableau_col_injective ..).injOn).trans (by simp [*]; grw [hi]; lia)
+  · rw [Finset.univ_inter, hJ (inducedPlace τ) ‹_›]
+    refine add_le_add le_rfl ?_
+    rw [show ite .. = ∑ h ∈ range (D.n (j + 1)), ite (h = 1) (D.κ τ h) 0 by simp [κ, n]; grind]
+    simp_rw [mul_sum, ← card_X, sum_range, ← sum_add_distrib]; gcongr
+    split <;> simp [*, card_filter_add_card_filter_not]
+    exact (sum_le_sum fun _ _ ↦ card_le_card_of_injOn _ (mem_filter_univ · |>.1)
+      (tableau_col_injective ..).injOn).trans (by simp [*]; grw [hi]; lia)
+  · rw [Finset.univ_inter, hJ (star (inducedPlace τ)) ‹_›]
 
 /-- For L listing distinct primes of Λ, some linear t commutes on the j-th data with G_f × K_0; for
 j < m, lifting by t·datum equals lifting after ∏_L Y_l, and Hecke translates off L raise as in
@@ -225,7 +228,20 @@ lemma Data.weylNormSq_Bmu_le (H : IsGoodDatum 1 Ψ) {σ : ℂ ≃+* ℂ} {φ B} 
     repeat use D.le_of_hasLogBound]
   simp [heightPerRow, dirCost, jetSize, (D.le_of_hasLogBound : D.nominalWeight _ ≤ D.a), gain,
     forcedPart, κ, apply_ite, ← mul_sum, sum_mul, add_mul, mul_assoc, (filter ..).sum_comm,
-    D.primeSum_eq_sum_localAsk .refl, -tsub_le_iff_right]; ring; use D.le_of_hasLogBound)
+    Finset.univ_inter, D.primeSum_eq_sum_localAsk .refl, -tsub_le_iff_right]; ring
+  have hG1 : (exp (D.logX * 70) + (D.a : ℝ) * (Fintype.card D.Φ : ℝ) * (D.m : ℝ) * √D.b *
+        ((1 : ℝ) + (D.a : ℝ))⁻¹ * 2 + (Fintype.card D.Φ : ℝ) * D.b * Real.log (D.N : ℝ) * 2 +
+      (Fintype.card D.Φ : ℝ) * (D.m : ℝ) ^ 2 * √D.b * (D.h₂ : ℝ) ^ 2 +
+      (Fintype.card D.Φ : ℝ) * (D.m : ℝ) ^ 2 * (D.b₁ : ℝ) +
+      (Fintype.card D.Φ : ℝ) * (D.m : ℝ) ^ 2 * (D.b₂ : ℝ) + D.b * (D.m : ℝ) * 2 +
+      (D.m : ℝ) * exp (D.logX * 30) * 2 + exp (D.logX * 60) * 2 : ℝ) ≤
+      (D.a : ℝ) * (Fintype.card D.Φ : ℝ) * D.logB ^ 3 / 2 := by refine D.le_of_hasLogBound (e := ?_); clear_aux_decl; (try clear * - D); have hs := D.logScaleFacts; rcases hs with ⟨hs1, hs2, hs3, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12⟩; simp only [ite_true, Bool.false_eq_true, ite_false, ← lt_sub_iff_add_lt, max_lt_iff]; (repeat constructor); all_goals ((try simp only [_root_.max_def]); (try split_ifs) <;> (try norm_num) <;> linarith [hs1, hs4, hs5, hs6, hs7, hs8, hs9, hs10, hs11, hs12])
+  have hG2 : ((D.m : ℝ) * ∑ x : D.Φ, Real.log (P.bigOmega D.s * (D.gProd : ℝ)⁻¹) * (D.w 0 x : ℝ) -
+      (D.m : ℝ) * ∑ x : D.Φ, Real.log ((D.w 0 x).factorial : ℝ) : ℝ) ≤
+      (D.a : ℝ) * (Fintype.card D.Φ : ℝ) * D.logB ^ 3 / 2 := by use D.le_of_hasLogBound
+  refine le_trans ?_ (le_trans (add_le_add hG1 hG2) ?_)
+  · exact le_of_eq (by ring)
+  · exact le_of_eq (by ring))
 
 seal Space.weightRep Space.embFin
 
@@ -267,7 +283,7 @@ lemma Data.IsGoodDatum.gaugeLe_collisionSum (h : D.IsSmallNonsplit p) :
   GaugeLe 1 (p ^ (D.m * D.collisionSum p ∅ + D.loss p - D.gain p)) (Bμ ϑ Ψ v) := fun g ↦ .trans
   (by simpa [liftLoss] using H.gaugeLe_markOperator_pow hQ (Λ := ∅) (by grind [IsMarked]) hv g) (by
   grw [← le_jetExponent (by aesop) h, ← le_loss] <;> simp [hp.1.one_lt, hp.1.one_le, field,
-    evenPlaces, m_eq_two_mul_varrho_add_two])
+    evenPlaces, Finset.inter_empty, m_eq_two_mul_varrho_add_two])
 
 /-- Let Ψ be good for ϑ, p < x₁ non-split and prime to the primes of ϑ. For a column v integral
 at ιₚ, B_μ(p^{j_p} v) has valuation at least gain(p) − loss(p), with j_p = `Data.jetCeil`. -/
