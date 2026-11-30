@@ -4271,6 +4271,334 @@ lemma cubic_triple_fibre_le (P : Polynomial ℤ) (hP : P.natDegree = 3) (A : Fin
     _ = 4 * n.divisors.card ^ 2 := hcards
 
 
+
+
+
+
+/-! ### Degenerate triples (`K = 0`) and the two-parameter sixth moment for a general cubic. -/
+
+lemma eval_natAbs_le_gen' (P : Polynomial ℤ) {M : ℕ} (hM : 1 ≤ M) {t : ℤ}
+    (ht1 : 1 ≤ t) (ht2 : t ≤ (M : ℤ)) :
+    (P.eval t).natAbs ≤ Kgen P * M ^ P.natDegree :=
+  eval_natAbs_le_gen P hM ht1 ht2
+
+/-- The number of triples with `A₁ = 0` (i.e. `3c₃(x₁+x₂) + 2c₂ = 0`) is at most `|A|²`. -/
+lemma card_triples_pair_zero_le (P : Polynomial ℤ) (hP : P.natDegree = 3) (A : Finset ℤ) :
+    ((((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        3 * P.coeff 3 * (z.1.1 + z.1.2) + 2 * P.coeff 2 = 0)).card) ≤ A.card * A.card := by
+  classical
+  have hcard : ((((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        3 * P.coeff 3 * (z.1.1 + z.1.2) + 2 * P.coeff 2 = 0)).card) ≤ (A.product A).card := by
+    refine Finset.card_le_card_of_injOn (s := ((A.product A).product A).filter
+        (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.1.1 + z.1.2) + 2 * P.coeff 2 = 0))
+      (t := A.product A) (fun z => (z.1.1, z.2)) ?_ ?_
+    · intro z hz
+      have hz' := Finset.mem_filter.mp hz
+      have hq := Finset.mem_product.mp hz'.1
+      have hq1 := Finset.mem_product.mp hq.1
+      exact Finset.mem_product.mpr ⟨hq1.1, hq.2⟩
+    · intro z1 hz1 z2 hz2 heq
+      have h1 := Finset.mem_filter.mp hz1
+      have h2 := Finset.mem_filter.mp hz2
+      have hx1 : z1.1.1 = z2.1.1 := by simpa using congrArg Prod.fst heq
+      have hx3 : z1.2 = z2.2 := by simpa using congrArg Prod.snd heq
+      have hx2 : z1.1.2 = z2.1.2 := by
+        have : 3 * P.coeff 3 * (z1.1.1 + z1.1.2) = 3 * P.coeff 3 * (z2.1.1 + z2.1.2) := by
+          linarith [h1.2, h2.2]
+        have hc3 : P.coeff 3 ≠ 0 := coeff_three_ne_zero P hP
+        have h3 : 3 * P.coeff 3 * (z1.1.1 + z1.1.2 - (z2.1.1 + z2.1.2)) = 0 := by linarith
+        rcases mul_eq_zero.mp h3 with h | h
+        · exact absurd h (mul_ne_zero (by norm_num) hc3)
+        · linarith
+      exact Prod.ext (Prod.ext hx1 hx2) hx3
+  have hp : (A.product A).card = A.card * A.card := Finset.card_product A A
+  omega
+
+/-- For `K = 0` the fibre has at most `3|A|` elements. -/
+lemma Tfib_le_of_K_zero (P : Polynomial ℤ) (hP : P.natDegree = 3) (A : Finset ℤ) (s w : ℤ)
+    (hK : Kfib P s w = 0) :
+    Tfib P A s w ≤ 3 * A.card := by
+  classical
+  set F := ((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+    (z.1.1 + z.1.2 + z.2) = s ∧ (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) = w)
+  have hsub : ∀ z ∈ F, 3 * P.coeff 3 * (z.1.1 + z.1.2) + 2 * P.coeff 2 = 0 ∨
+      3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0 ∨
+      3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0 := by
+    intro z hz
+    have hkey0 := triple_fibre_key P hP A s w hz
+    rw [hK] at hkey0
+    set y1 := 3 * P.coeff 3 * z.1.1 + P.coeff 2
+    set y2 := 3 * P.coeff 3 * z.1.2 + P.coeff 2
+    set y3 := 3 * P.coeff 3 * z.2 + P.coeff 2
+    have hkey : (y1 + y2) * (y2 + y3) * (y3 + y1) = 0 := by
+      have : 3 * ((y1 + y2) * (y2 + y3) * (y3 + y1)) = 0 := by
+        dsimp [y1, y2, y3]
+        linarith [hkey0]
+      linarith
+    rcases mul_eq_zero.mp hkey with h | h
+    · rcases mul_eq_zero.mp h with h12 | h23
+      · left
+        dsimp [y1, y2] at h12
+        linarith
+      · right; left
+        dsimp [y2, y3] at h23
+        linarith
+    · right; right
+      dsimp [y3, y1] at h
+      linarith
+  have h1 : (F.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.1.1 + z.1.2) + 2 * P.coeff 2 = 0)).card ≤
+      A.card := by
+    refine Finset.card_le_card_of_injOn (s := F.filter
+        (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.1.1 + z.1.2) + 2 * P.coeff 2 = 0))
+      (t := A) (fun z => z.1.1) ?_ ?_
+    · intro z hz
+      have hz' := Finset.mem_filter.mp hz
+      have hq := Finset.mem_filter.mp hz'.1
+      have hqp := Finset.mem_product.mp hq.1
+      exact (Finset.mem_product.mp hqp.1).1
+    · intro z1 hz1 z2 hz2 heq
+      have h1' := Finset.mem_filter.mp hz1
+      have h2' := Finset.mem_filter.mp hz2
+      have hq1 := Finset.mem_filter.mp h1'.1
+      have hq2 := Finset.mem_filter.mp h2'.1
+      have hx1 : z1.1.1 = z2.1.1 := heq
+      have hc3 : P.coeff 3 ≠ 0 := coeff_three_ne_zero P hP
+      have hx2 : z1.1.2 = z2.1.2 := by
+        have : 3 * P.coeff 3 * (z1.1.1 + z1.1.2) = 3 * P.coeff 3 * (z2.1.1 + z2.1.2) := by
+          linarith [h1'.2, h2'.2]
+        have h3 : 3 * P.coeff 3 * (z1.1.1 + z1.1.2 - (z2.1.1 + z2.1.2)) = 0 := by linarith
+        rcases mul_eq_zero.mp h3 with h | h
+        · exact absurd h (mul_ne_zero (by norm_num) hc3)
+        · linarith
+      have hx3 : z1.2 = z2.2 := by
+        have : z1.1.1 + z1.1.2 + z1.2 = z2.1.1 + z2.1.2 + z2.2 := by linarith [hq1.2.1, hq2.2.1]
+        linarith
+      exact Prod.ext (Prod.ext hx1 hx2) hx3
+  have h2 : (F.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0)).card ≤
+      A.card := by
+    refine Finset.card_le_card_of_injOn (s := F.filter
+        (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0))
+      (t := A) (fun z => z.1.2) ?_ ?_
+    · intro z hz
+      have hz' := Finset.mem_filter.mp hz
+      have hq := Finset.mem_filter.mp hz'.1
+      have hqp := Finset.mem_product.mp hq.1
+      exact (Finset.mem_product.mp hqp.1).2
+    · intro z1 hz1 z2 hz2 heq
+      have h1' := Finset.mem_filter.mp hz1
+      have h2' := Finset.mem_filter.mp hz2
+      have hq1 := Finset.mem_filter.mp h1'.1
+      have hq2 := Finset.mem_filter.mp h2'.1
+      have hx2 : z1.1.2 = z2.1.2 := heq
+      have hc3 : P.coeff 3 ≠ 0 := coeff_three_ne_zero P hP
+      have hx3 : z1.2 = z2.2 := by
+        have : 3 * P.coeff 3 * (z1.1.2 + z1.2) = 3 * P.coeff 3 * (z2.1.2 + z2.2) := by
+          linarith [h1'.2, h2'.2]
+        have h3 : 3 * P.coeff 3 * (z1.1.2 + z1.2 - (z2.1.2 + z2.2)) = 0 := by linarith
+        rcases mul_eq_zero.mp h3 with h | h
+        · exact absurd h (mul_ne_zero (by norm_num) hc3)
+        · linarith
+      have hx1 : z1.1.1 = z2.1.1 := by
+        have : z1.1.1 + z1.1.2 + z1.2 = z2.1.1 + z2.1.2 + z2.2 := by linarith [hq1.2.1, hq2.2.1]
+        linarith
+      exact Prod.ext (Prod.ext hx1 hx2) hx3
+  have h3 : (F.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0)).card ≤
+      A.card := by
+    refine Finset.card_le_card_of_injOn (s := F.filter
+        (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0))
+      (t := A) (fun z => z.1.1) ?_ ?_
+    · intro z hz
+      have hz' := Finset.mem_filter.mp hz
+      have hq := Finset.mem_filter.mp hz'.1
+      have hqp := Finset.mem_product.mp hq.1
+      exact (Finset.mem_product.mp hqp.1).1
+    · intro z1 hz1 z2 hz2 heq
+      have h1' := Finset.mem_filter.mp hz1
+      have h2' := Finset.mem_filter.mp hz2
+      have hq1 := Finset.mem_filter.mp h1'.1
+      have hq2 := Finset.mem_filter.mp h2'.1
+      have hx1 : z1.1.1 = z2.1.1 := heq
+      have hc3 : P.coeff 3 ≠ 0 := coeff_three_ne_zero P hP
+      have hx3 : z1.2 = z2.2 := by
+        have : 3 * P.coeff 3 * (z1.2 + z1.1.1) = 3 * P.coeff 3 * (z2.2 + z2.1.1) := by
+          linarith [h1'.2, h2'.2]
+        have h3 : 3 * P.coeff 3 * (z1.2 + z1.1.1 - (z2.2 + z2.1.1)) = 0 := by linarith
+        rcases mul_eq_zero.mp h3 with h | h
+        · exact absurd h (mul_ne_zero (by norm_num) hc3)
+        · linarith
+      have hx2 : z1.1.2 = z2.1.2 := by
+        have : z1.1.1 + z1.1.2 + z1.2 = z2.1.1 + z2.1.2 + z2.2 := by linarith [hq1.2.1, hq2.2.1]
+        linarith
+      exact Prod.ext (Prod.ext hx1 hx2) hx3
+  have hcov : F ⊆ (F.filter (fun z : (ℤ × ℤ) × ℤ =>
+      3 * P.coeff 3 * (z.1.1 + z.1.2) + 2 * P.coeff 2 = 0)) ∪
+      ((F.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0)) ∪
+      (F.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0))) := by
+    intro z hz
+    rcases hsub z hz with h | h | h
+    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hz, h⟩)
+    · exact Finset.mem_union_right _ (Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hz, h⟩))
+    · exact Finset.mem_union_right _ (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hz, h⟩))
+  calc Tfib P A s w = F.card := rfl
+    _ ≤ ((F.filter (fun z : (ℤ × ℤ) × ℤ =>
+          3 * P.coeff 3 * (z.1.1 + z.1.2) + 2 * P.coeff 2 = 0)) ∪
+        ((F.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0)) ∪
+        (F.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0)))).card :=
+      Finset.card_le_card hcov
+    _ ≤ (F.filter (fun z : (ℤ × ℤ) × ℤ =>
+          3 * P.coeff 3 * (z.1.1 + z.1.2) + 2 * P.coeff 2 = 0)).card +
+        ((F.filter (fun z : (ℤ × ℤ) × ℤ =>
+            3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0)).card +
+          (F.filter (fun z : (ℤ × ℤ) × ℤ =>
+            3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0)).card) := by
+      have := Finset.card_union_le (F.filter (fun z : (ℤ × ℤ) × ℤ =>
+          3 * P.coeff 3 * (z.1.1 + z.1.2) + 2 * P.coeff 2 = 0))
+        ((F.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0)) ∪
+        (F.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0)))
+      have := Finset.card_union_le (F.filter (fun z : (ℤ × ℤ) × ℤ =>
+          3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0))
+        (F.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0))
+      omega
+    _ ≤ A.card + (A.card + A.card) := by omega
+    _ = 3 * A.card := by ring
+
+
+lemma card_triples_pair23_zero_le (P : Polynomial ℤ) (hP : P.natDegree = 3) (A : Finset ℤ) :
+    ((((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0)).card) ≤ A.card * A.card := by
+  classical
+  have hcard : ((((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0)).card) ≤ (A.product A).card := by
+    refine Finset.card_le_card_of_injOn (s := ((A.product A).product A).filter
+        (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0))
+      (t := A.product A) (fun z => (z.1.2, z.1.1)) ?_ ?_
+    · intro z hz
+      have hz' := Finset.mem_filter.mp hz
+      have hq := Finset.mem_product.mp hz'.1
+      have hq1 := Finset.mem_product.mp hq.1
+      exact Finset.mem_product.mpr ⟨hq1.2, hq1.1⟩
+    · intro z1 hz1 z2 hz2 heq
+      have h1 := Finset.mem_filter.mp hz1
+      have h2 := Finset.mem_filter.mp hz2
+      have hx2 : z1.1.2 = z2.1.2 := by simpa using congrArg Prod.fst heq
+      have hx1 : z1.1.1 = z2.1.1 := by simpa using congrArg Prod.snd heq
+      have hc3 : P.coeff 3 ≠ 0 := coeff_three_ne_zero P hP
+      have hx3 : z1.2 = z2.2 := by
+        have : 3 * P.coeff 3 * (z1.1.2 + z1.2) = 3 * P.coeff 3 * (z2.1.2 + z2.2) := by
+          linarith [h1.2, h2.2]
+        have h3 : 3 * P.coeff 3 * (z1.1.2 + z1.2 - (z2.1.2 + z2.2)) = 0 := by linarith
+        rcases mul_eq_zero.mp h3 with h | h
+        · exact absurd h (mul_ne_zero (by norm_num) hc3)
+        · linarith
+      exact Prod.ext (Prod.ext hx1 hx2) hx3
+  have hp : (A.product A).card = A.card * A.card := Finset.card_product A A
+  omega
+
+lemma card_triples_pair31_zero_le (P : Polynomial ℤ) (hP : P.natDegree = 3) (A : Finset ℤ) :
+    ((((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0)).card) ≤ A.card * A.card := by
+  classical
+  have hcard : ((((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0)).card) ≤ (A.product A).card := by
+    refine Finset.card_le_card_of_injOn (s := ((A.product A).product A).filter
+        (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0))
+      (t := A.product A) (fun z => (z.1.1, z.1.2)) ?_ ?_
+    · intro z hz
+      have hz' := Finset.mem_filter.mp hz
+      have hq := Finset.mem_product.mp hz'.1
+      have hq1 := Finset.mem_product.mp hq.1
+      exact Finset.mem_product.mpr ⟨hq1.1, hq1.2⟩
+    · intro z1 hz1 z2 hz2 heq
+      have h1 := Finset.mem_filter.mp hz1
+      have h2 := Finset.mem_filter.mp hz2
+      have hx1 : z1.1.1 = z2.1.1 := by simpa using congrArg Prod.fst heq
+      have hx2 : z1.1.2 = z2.1.2 := by simpa using congrArg Prod.snd heq
+      have hc3 : P.coeff 3 ≠ 0 := coeff_three_ne_zero P hP
+      have hx3 : z1.2 = z2.2 := by
+        have : 3 * P.coeff 3 * (z1.2 + z1.1.1) = 3 * P.coeff 3 * (z2.2 + z2.1.1) := by
+          linarith [h1.2, h2.2]
+        have h3 : 3 * P.coeff 3 * (z1.2 + z1.1.1 - (z2.2 + z2.1.1)) = 0 := by linarith
+        rcases mul_eq_zero.mp h3 with h | h
+        · exact absurd h (mul_ne_zero (by norm_num) hc3)
+        · linarith
+      exact Prod.ext (Prod.ext hx1 hx2) hx3
+  have hp : (A.product A).card = A.card * A.card := Finset.card_product A A
+  omega
+
+/-- The number of triples with `K = 0` is at most `3|A|²`. -/
+lemma card_triples_K_zero_le (P : Polynomial ℤ) (hP : P.natDegree = 3) (A : Finset ℤ) :
+    ((((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        Kfib P (z.1.1 + z.1.2 + z.2) (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) = 0)).card) ≤
+      3 * A.card * A.card := by
+  classical
+  set B := (A.product A).product A
+  set S0 := B.filter (fun z : (ℤ × ℤ) × ℤ =>
+    Kfib P (z.1.1 + z.1.2 + z.2) (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) = 0)
+  set S1 := B.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.1.1 + z.1.2) + 2 * P.coeff 2 = 0)
+  set S2 := B.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0)
+  set S3 := B.filter (fun z : (ℤ × ℤ) × ℤ => 3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0)
+  have hsub : ∀ z ∈ S0, z ∈ S1 ∨ z ∈ S2 ∨ z ∈ S3 := by
+    intro z hz
+    have hz' := Finset.mem_filter.mp hz
+    have hkey0 := triple_fibre_key P hP A (z.1.1 + z.1.2 + z.2)
+      (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) (by
+        rw [Finset.mem_filter]; exact ⟨hz'.1, rfl, rfl⟩)
+    rw [hz'.2] at hkey0
+    set y1 := 3 * P.coeff 3 * z.1.1 + P.coeff 2
+    set y2 := 3 * P.coeff 3 * z.1.2 + P.coeff 2
+    set y3 := 3 * P.coeff 3 * z.2 + P.coeff 2
+    have hkey : (y1 + y2) * (y2 + y3) * (y3 + y1) = 0 := by
+      have : 3 * ((y1 + y2) * (y2 + y3) * (y3 + y1)) = 0 := by
+        dsimp [y1, y2, y3]
+        linarith [hkey0]
+      linarith
+    rcases mul_eq_zero.mp hkey with h | h
+    · rcases mul_eq_zero.mp h with h12 | h23
+      · left
+        rw [Finset.mem_filter]
+        refine ⟨hz'.1, ?_⟩
+        dsimp [y1, y2] at h12
+        linarith
+      · right; left
+        rw [Finset.mem_filter]
+        refine ⟨hz'.1, ?_⟩
+        dsimp [y2, y3] at h23
+        linarith
+    · right; right
+      rw [Finset.mem_filter]
+      refine ⟨hz'.1, ?_⟩
+      dsimp [y3, y1] at h
+      linarith
+  have hcov : S0 ⊆ S1 ∪ (S2 ∪ S3) := by
+    intro z hz
+    rcases hsub z hz with h | h | h
+    · exact Finset.mem_union_left _ h
+    · exact Finset.mem_union_right _ (Finset.mem_union_left _ h)
+    · exact Finset.mem_union_right _ (Finset.mem_union_right _ h)
+  have h1 := card_triples_pair_zero_le P hP A
+  have h2 := card_triples_pair23_zero_le P hP A
+  have h3 := card_triples_pair31_zero_le P hP A
+  have hc1 : S1.card ≤ A.card * A.card := by
+    have : S1 = ((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        3 * P.coeff 3 * (z.1.1 + z.1.2) + 2 * P.coeff 2 = 0) := rfl
+    rw [this]; exact h1
+  have hc2 : S2.card ≤ A.card * A.card := by
+    have : S2 = ((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        3 * P.coeff 3 * (z.1.2 + z.2) + 2 * P.coeff 2 = 0) := rfl
+    rw [this]; exact h2
+  have hc3 : S3.card ≤ A.card * A.card := by
+    have : S3 = ((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        3 * P.coeff 3 * (z.2 + z.1.1) + 2 * P.coeff 2 = 0) := rfl
+    rw [this]; exact h3
+  calc S0.card ≤ (S1 ∪ (S2 ∪ S3)).card := Finset.card_le_card hcov
+    _ ≤ S1.card + (S2 ∪ S3).card := Finset.card_union_le S1 (S2 ∪ S3)
+    _ ≤ S1.card + (S2.card + S3.card) := by
+        have := Finset.card_union_le S2 S3
+        omega
+    _ ≤ A.card * A.card + (A.card * A.card + A.card * A.card) := by omega
+    _ = 3 * A.card * A.card := by ring
+
+
 end Conjectures.Goldbach.SparsePolynomialSixthMomentAux
 
 open Conjectures.Goldbach.SparsePolynomialSixthMomentAux
@@ -4378,6 +4706,22 @@ theorem Conjectures.Goldbach.SparsePolynomialFourthMoment (P : Polynomial ℤ) (
       _ = ((P.natDegree : ℝ) ^ 2 + 2 * (P.natDegree : ℝ) * C₀ *
             ((2 * Kgen P : ℝ)) ^ (ε / P.natDegree)) * (M : ℝ) ^ ε * (A.card : ℝ) ^ 2 := by ring
   exact hbound.trans hfinal
+
+
+/-- For `K = 0` the triple fibre has at most `3|A|` elements (a pair of coordinates sums to the fixed
+constant `-2c₂/(3c₃)`). -/
+theorem Conjectures.Goldbach.CubicTripleFibreDegenerate (P : Polynomial ℤ) (hP : P.natDegree = 3)
+    (A : Finset ℤ) (s w : ℤ) (hK : Kfib P s w = 0) :
+    Tfib P A s w ≤ 3 * A.card :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.Tfib_le_of_K_zero P hP A s w hK
+
+/-- The number of triples with `K = 0` is at most `3|A|²`. -/
+theorem Conjectures.Goldbach.CubicDegenerateTriples (P : Polynomial ℤ) (hP : P.natDegree = 3)
+    (A : Finset ℤ) :
+    ((((A.product A).product A).filter (fun z : (ℤ × ℤ) × ℤ =>
+        Kfib P (z.1.1 + z.1.2 + z.2) (P.eval z.1.1 + P.eval z.1.2 + P.eval z.2) = 0)).card) ≤
+      3 * A.card * A.card :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.card_triples_K_zero_le P hP A
 
 /-- The triple fibre with prescribed linear sum and `P`-sum for a cubic polynomial, in terms of the
 divisor count of `K = S³ − V`. -/
