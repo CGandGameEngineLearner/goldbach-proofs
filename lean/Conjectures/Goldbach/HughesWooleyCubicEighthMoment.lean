@@ -2973,6 +2973,62 @@ theorem hughes_wooley_cubic_diffset (P : Polynomial ℤ) (hP : P.natDegree = 3) 
         mul_le_mul_of_nonneg_left hmid (by positivity)
     _ = K1 * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 * (H.card : ℝ) := by ring
 
+/-- The eighth moment on the left half interval: `A ⊆ [1, M/2]` gives `I₈ ≤ C M^{5+ε}`. -/
+theorem hughes_wooley_cubic_left_half (P : Polynomial ℤ) (hP : P.natDegree = 3)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 ((M : ℤ) / 2) →
+      ∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 8 ≤ C * (M : ℝ) ^ (5 + ε) := by
+  obtain ⟨C, hCpos, hC⟩ := hughes_wooley_cubic P hP hε
+  refine ⟨C, hCpos, ?_⟩
+  intro M hM A hA
+  have hM1 : 1 ≤ M := by omega
+  have hsub : A ⊆ Finset.Icc 1 (M : ℤ) := by
+    intro x hx
+    have hx' := Finset.mem_Icc.mp (hA hx)
+    rw [Finset.mem_Icc]
+    omega
+  have h1 := hC M hM A hsub
+  have hcard : (A.card : ℝ) ≤ (M : ℝ) / 2 := by
+    have hle : A.card ≤ ((M : ℤ) / 2).toNat := by
+      have hc := Finset.card_le_card hA
+      have hI : (Finset.Icc (1 : ℤ) ((M : ℤ) / 2)).card = ((M : ℤ) / 2).toNat := by
+        rw [Int.card_Icc]
+        congr 1
+        omega
+      omega
+    have h2 : ((M : ℤ) / 2).toNat = M / 2 := by omega
+    have h3 : (A.card : ℝ) ≤ ((M / 2 : ℕ) : ℝ) := by exact_mod_cast (hle.trans_eq h2)
+    have h4 : ((M / 2 : ℕ) : ℝ) ≤ (M : ℝ) / 2 := by
+      have hn : 2 * (M / 2) ≤ M := by omega
+      have hr : (2 : ℝ) * ((M / 2 : ℕ) : ℝ) ≤ (M : ℝ) := by exact_mod_cast hn
+      linarith
+    linarith
+  have hM1r : (1 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM1
+  have hpow : (A.card : ℝ) ^ 4 ≤ ((M : ℝ) / 2) ^ 4 := by
+    have hnn : 0 ≤ (A.card : ℝ) := Nat.cast_nonneg _
+    exact pow_le_pow_left₀ hnn hcard 4
+  have hmain : (M : ℝ) ^ (1 + ε) * (A.card : ℝ) ^ 4 ≤ (M : ℝ) ^ (5 + ε) := by
+    have h2 : (M : ℝ) ^ (1 + ε) * (A.card : ℝ) ^ 4 ≤ (M : ℝ) ^ (1 + ε) * ((M : ℝ) / 2) ^ 4 :=
+      mul_le_mul_of_nonneg_left hpow (by positivity)
+    have h3 : (M : ℝ) ^ (1 + ε) * ((M : ℝ) / 2) ^ 4 ≤ (M : ℝ) ^ (1 + ε) * (M : ℝ) ^ 4 := by
+      have h4 : ((M : ℝ) / 2) ^ 4 ≤ (M : ℝ) ^ 4 := by
+        have : (M : ℝ) / 2 ≤ (M : ℝ) := by linarith
+        exact pow_le_pow_left₀ (by linarith) this 4
+      exact mul_le_mul_of_nonneg_left h4 (by positivity)
+    have h5 : (M : ℝ) ^ (1 + ε) * (M : ℝ) ^ 4 = (M : ℝ) ^ (5 + ε) := by
+      rw [← Real.rpow_natCast (M : ℝ) 4]
+      rw [← Real.rpow_add (by positivity : (0 : ℝ) < (M : ℝ))]
+      congr 1
+      ring
+    linarith
+  calc ∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 8
+      ≤ C * (M : ℝ) ^ (1 + ε) * (A.card : ℝ) ^ 4 := h1
+    _ ≤ C * (M : ℝ) ^ (5 + ε) := by
+        have : C * (M : ℝ) ^ (1 + ε) * (A.card : ℝ) ^ 4 =
+            C * ((M : ℝ) ^ (1 + ε) * (A.card : ℝ) ^ 4) := by ring
+        rw [this]
+        exact mul_le_mul_of_nonneg_left hmain hCpos.le
+
 end Conjectures.Goldbach.HughesWooleyCubicEighthMomentAux
 
 open Conjectures.Goldbach.HughesWooleyCubicEighthMomentAux
@@ -2997,3 +3053,10 @@ theorem Conjectures.Goldbach.HughesWooleyCubicEighthMomentDiffset (P : Polynomia
         C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 4 *
           ((((A.product A).product (A.product A)).image ldiff).card : ℝ):=
   Conjectures.Goldbach.HughesWooleyCubicEighthMomentAux.hughes_wooley_cubic_diffset P hP hε
+
+/-- HughesWooleyCubicLeftHalfEighthMoment -/
+theorem Conjectures.Goldbach.HughesWooleyCubicLeftHalfEighthMoment (P : Polynomial ℤ) (hP : P.natDegree = 3)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 ((M : ℤ) / 2) →
+      ∫ α in (0 : ℝ)..1, ‖∑ x ∈ A, ePZ P x α‖ ^ 8 ≤ C * (M : ℝ) ^ (5 + ε):=
+  Conjectures.Goldbach.HughesWooleyCubicEighthMomentAux.hughes_wooley_cubic_left_half P hP hε
