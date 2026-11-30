@@ -4033,6 +4033,229 @@ lemma model_sum_floor_of_rise_hypothesis (s : Finset ℕ) (n : ℕ) (ε : ℝ)
       simp only [Finset.mem_filter] at ha hb
       exact absurd ha.2 hb.2
 
+/-! ### Discrete Abel (summation by parts) over `Finset.range` -/
+
+/-- Summation by parts: `∑_{k<N} aₖbₖ = A_N b_N − ∑_{k<N} A_k (b_{k+1} − b_k)`
+with `A_k = ∑_{i≤k} aᵢ`. -/
+lemma abel_range (a b : ℕ → ℝ) (N : ℕ) :
+    ∑ k ∈ Finset.range N, a k * b k
+      = (∑ i ∈ Finset.range N, a i) * b N
+        - ∑ k ∈ Finset.range N, (∑ i ∈ Finset.range (k + 1), a i) * (b (k + 1) - b k) := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, ih]
+    ring
+
+/-- One-sided Abel bound: if every partial sum of `a` is bounded by `C`, then the
+weighted sum `∑ aₖbₖ` is bounded below by `-C(|b_N| + total variation of b)`. -/
+lemma abel_sum_lower (a b : ℕ → ℝ) (N : ℕ) (C : ℝ) (hC : 0 ≤ C)
+    (hA : ∀ k, k < N → |∑ i ∈ Finset.range (k + 1), a i| ≤ C) :
+    -(C * (|b N| + ∑ k ∈ Finset.range N, |b (k + 1) - b k|))
+      ≤ ∑ k ∈ Finset.range N, a k * b k := by
+  have hid := abel_range a b N
+  have hAbs1 : |(∑ i ∈ Finset.range N, a i) * b N| ≤ C * |b N| := by
+    by_cases hN : N = 0
+    · subst hN; simp; exact mul_nonneg hC (abs_nonneg _)
+    · have hk : N - 1 < N := Nat.sub_lt (Nat.pos_of_ne_zero hN) (by omega)
+      have hN1 : (N - 1) + 1 = N := Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hN)
+      have h := hA (N - 1) hk
+      rw [hN1] at h
+      calc |(∑ i ∈ Finset.range N, a i) * b N|
+          = |∑ i ∈ Finset.range N, a i| * |b N| := abs_mul _ _
+        _ ≤ C * |b N| := by exact mul_le_mul_of_nonneg_right h (abs_nonneg _)
+  have hAbs2 : |∑ k ∈ Finset.range N, (∑ i ∈ Finset.range (k + 1), a i) * (b (k + 1) - b k)|
+      ≤ C * ∑ k ∈ Finset.range N, |b (k + 1) - b k| := by
+    have hstep : ∀ k ∈ Finset.range N,
+        |(∑ i ∈ Finset.range (k + 1), a i) * (b (k + 1) - b k)|
+          ≤ C * |b (k + 1) - b k| := by
+      intro k hk
+      have h := hA k (Finset.mem_range.mp hk)
+      have hmul : |(∑ i ∈ Finset.range (k + 1), a i) * (b (k + 1) - b k)|
+          = |∑ i ∈ Finset.range (k + 1), a i| * |b (k + 1) - b k| := abs_mul _ _
+      rw [hmul]
+      exact mul_le_mul_of_nonneg_right h (abs_nonneg _)
+    calc |∑ k ∈ Finset.range N, (∑ i ∈ Finset.range (k + 1), a i) * (b (k + 1) - b k)|
+        ≤ ∑ k ∈ Finset.range N,
+            |(∑ i ∈ Finset.range (k + 1), a i) * (b (k + 1) - b k)| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ k ∈ Finset.range N, C * |b (k + 1) - b k| :=
+        Finset.sum_le_sum fun k hk => hstep k hk
+      _ = C * ∑ k ∈ Finset.range N, |b (k + 1) - b k| := by
+        rw [Finset.mul_sum]
+  have htri : -(C * (|b N| + ∑ k ∈ Finset.range N, |b (k + 1) - b k|))
+        ≤ (∑ i ∈ Finset.range N, a i) * b N
+          - ∑ k ∈ Finset.range N, (∑ i ∈ Finset.range (k + 1), a i) * (b (k + 1) - b k) := by
+    have hle1 : -(C * |b N|) ≤ (∑ i ∈ Finset.range N, a i) * b N := by
+      have := (abs_le.mp hAbs1)
+      linarith
+    have hle3 : ∑ k ∈ Finset.range N, (∑ i ∈ Finset.range (k + 1), a i) * (b (k + 1) - b k)
+        ≤ C * ∑ k ∈ Finset.range N, |b (k + 1) - b k| := (abs_le.mp hAbs2).2
+    rw [mul_add]
+    linarith [hle1, hle3]
+  linarith [hid, htri]
+
+/-! ### Rise-region bridge: q-space partial Ramanujan identity
+
+The remaining gap of the inner floor is the rise-region signed sum.  The
+lemmas here rewrite that d-space object as the standard q-space object: the
+weighted Ramanujan partial sums `∑_{q ≤ Qn^{1/6}} c_q(n)·ΔJ(q)/φ(q)²`. -/
+
+/-- Every divisor of a `q ≤ Q·n^{1/6}` fails the main-lobe condition, since
+`d ≤ q ≤ Qn^{1/6} < 3πQ(n+1)/n^{5/6}`, the last inequality being equivalent
+to `n < 3π(n+1)`. -/
+lemma not_mainLobe_of_le_qrise (n : ℕ) (hn : 0 < n) (q d : ℕ) (hq : 0 < q)
+    (hd : d ∣ q) (hqB : (q:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)) :
+    ¬((Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi)) := by
+  have hn0 : (0:ℝ) < n := by exact_mod_cast hn
+  have hQ0 : 0 < (Qf n:ℝ) := by
+    have hlog : 0 < Nat.log 2 (n + 2) := Nat.log_pos (by omega) (by omega)
+    have h1 : (0:ℝ) < ((Nat.log 2 (n + 2) : ℕ) : ℝ) := by exact_mod_cast hlog
+    have h2 : 0 < ((Nat.log 2 (n + 2) : ℕ) : ℝ) ^ 2 := sq_pos_of_pos h1
+    simp only [Qf, Nat.cast_pow]
+    exact h2
+  have hd0 : 0 < (d:ℝ) := by
+    exact_mod_cast Nat.pos_of_ne_zero (fun hc => by
+      rw [hc] at hd
+      exact absurd (Nat.eq_zero_of_zero_dvd hd) (Nat.ne_of_gt hq))
+  have hdq : (d:ℝ) ≤ (q:ℝ) := by exact_mod_cast Nat.le_of_dvd hq hd
+  intro hML
+  have h1 : (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1) ≤ (d:ℝ)*(n:ℝ)/(3*Real.pi) := by
+    rw [div_le_iff₀ (mul_pos hd0 hn0), div_mul_eq_mul_div, one_mul] at hML
+    exact hML
+  have h2 : (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)*(3*Real.pi:ℝ) ≤ (d:ℝ)*(n:ℝ) := by
+    rwa [le_div_iff₀ (by positivity)] at h1
+  have hdn : (d:ℝ)*(n:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*(n:ℝ) :=
+    mul_le_mul_of_nonneg_right (le_trans hdq hqB) hn0.le
+  have h3 : ((n:ℝ)+1)*(3*Real.pi:ℝ)*((Qf n:ℝ)*(n:ℝ)^(1/6:ℝ))
+      ≤ (n:ℝ)*((Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)) := by
+    have hstep := le_trans h2 hdn
+    nlinarith [hstep]
+  have h5 : ((n:ℝ)+1)*(3*Real.pi:ℝ) ≤ (n:ℝ) :=
+    le_of_mul_le_mul_right h3 (mul_pos hQ0 (by positivity))
+  have hpi : (1:ℝ) < 3*Real.pi := by
+    have := Real.pi_gt_three
+    linarith
+  have h6 : ((n:ℝ)+1)*1 ≤ ((n:ℝ)+1)*(3*Real.pi:ℝ) :=
+    mul_le_mul_of_nonneg_left hpi.le (by linarith)
+  linarith
+
+/-- **Rise-region divisor swap.**  For any bound `B` such that no divisor of a
+member of `s` below `B` is a main-lobe divisor, the `ΔJ`-weighted sum over
+`q ∈ s, q ≤ B` rearranges into a sum over rise divisors only.  With
+`B = Q·n^{1/6}` this turns the q-space partial Ramanujan sums into the
+d-space rise-region object. -/
+lemma rise_region_swap (s : Finset ℕ) (n : ℕ) (hn : 0 < n) (hs : ∀ q ∈ s, 0 < q)
+    (B : ℝ)
+    (hB : ∀ q ∈ s, (q:ℝ) ≤ B → ∀ d ∈ Nat.divisors n, d ∣ q →
+      ¬((Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi))) :
+    ∑ q ∈ s.filter (fun q : ℕ => (q:ℝ) ≤ B),
+        (csum q n).re * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+      = ∑ d ∈ (Nat.divisors n).filter (fun d : ℕ =>
+          ¬((Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi))),
+        ((d:ℕ):ℝ) * ∑ q ∈ (s.filter (fun q : ℕ => (q:ℝ) ≤ B)).filter (fun q => d ∣ q),
+          ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+            * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) := by
+  classical
+  have hs'pos : ∀ q ∈ s.filter (fun q : ℕ => (q:ℝ) ≤ B), 0 < q := fun q hq =>
+    hs q (Finset.mem_filter.mp hq).1
+  rw [t1_divisor_swap_deltaJ (s.filter (fun q : ℕ => (q:ℝ) ≤ B)) n hn hs'pos]
+  refine (Finset.sum_subset (Finset.filter_subset _ _) ?_).symm
+  intro d hd hdnot
+  have hML : (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi) := by
+    by_contra hcon
+    exact hdnot (Finset.mem_filter.mpr ⟨hd, hcon⟩)
+  have hzero : ∑ q ∈ (s.filter (fun q : ℕ => (q:ℝ) ≤ B)).filter (fun q => d ∣ q),
+      ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+        * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) = 0 :=
+    Finset.sum_eq_zero (fun q hq => by
+      rw [Finset.mem_filter] at hq
+      have hqB : (q:ℝ) ≤ B := (Finset.mem_filter.mp hq.1).2
+      have hqs : q ∈ s := (Finset.mem_filter.mp hq.1).1
+      exact absurd hML (hB q hqs hqB d hd hq.2))
+  rw [hzero]; ring
+
+/-- **Conditional model floor (q-space rise input).**  Splitting the rise-region
+hypothesis at `B = Q·n^{1/6}`: if the q-space partial Ramanujan sum over
+`q ≤ Qn^{1/6}` is at least `-(ε/4)n` and the remaining (main-lobe-q /
+rise-d) cross term is at least `-(ε/4)n`, then the model sum is at least
+`-εn`.  By `rise_region_swap` this is equivalent to the d-space hypothesis
+of `model_sum_floor_of_rise_hypothesis`; the advantage is that the first
+hypothesis is now the standard weighted Ramanujan partial sum. -/
+lemma model_sum_floor_of_rise_q_bound (s : Finset ℕ) (n : ℕ) (ε : ℝ)
+    (hn : 2000000 ≤ n) (hε : 0 < ε)
+    (hq : ∀ q ∈ s, 0 < q) (hsq : ∀ q ∈ s, Squarefree q)
+    (hsQ : ∀ q ∈ s, q ≤ Q1f n)
+    (hsband : ∀ d ∈ Nat.divisors n,
+      (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi) →
+      d ≤ Q1f n → d ∈ s)
+    (hR : ∑ q ∈ s.filter (fun q : ℕ => (q:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)),
+        (csum q n).re * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+      ≥ -((ε/4)*(n:ℝ)))
+    (hsecond : ∑ d ∈ (Nat.divisors n).filter (fun d : ℕ =>
+          ¬((Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi))),
+        ((d:ℕ):ℝ) * ∑ q ∈ (s.filter (fun q : ℕ =>
+            ¬((q:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)))).filter (fun q => d ∣ q),
+          ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+            * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+      ≥ -((ε/4)*(n:ℝ))) :
+    ∑ q ∈ s, (csum q n).re * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+      ≥ -(ε*(n:ℝ)) := by
+  classical
+  have hB : ∀ q ∈ s, (q:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ) → ∀ d ∈ Nat.divisors n, d ∣ q →
+      ¬((Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi)) := by
+    intro q hqs hqB d hd hdq
+    exact not_mainLobe_of_le_qrise n (by omega) q d (hq q hqs) hdq hqB
+  have hswap := rise_region_swap s n (by omega) hq ((Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)) hB
+  refine model_sum_floor_of_rise_hypothesis s n ε hn hε hq hsq hsQ hsband ?_
+  have hsplit : ∀ d ∈ (Nat.divisors n).filter (fun d : ℕ =>
+        ¬((Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi))),
+      ((d:ℕ):ℝ) * ∑ q ∈ s.filter (fun q => d ∣ q),
+        ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+          * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+      = ((d:ℕ):ℝ) * ∑ q ∈ (s.filter (fun q : ℕ => (q:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ))).filter
+            (fun q => d ∣ q),
+          ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+            * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+        + ((d:ℕ):ℝ) * ∑ q ∈ (s.filter (fun q : ℕ => ¬((q:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)))).filter
+            (fun q => d ∣ q),
+          ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+            * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) := by
+    intro d hd
+    have hdisj2 : Disjoint
+        ((s.filter (fun q : ℕ => (q:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ))).filter (fun q => d ∣ q))
+        ((s.filter (fun q : ℕ => ¬((q:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)))).filter
+            (fun q => d ∣ q)) :=
+      Finset.disjoint_left.mpr fun a ha hb => by
+        have h1 := Finset.mem_filter.mp (Finset.mem_filter.mp ha).1
+        have h2 := Finset.mem_filter.mp (Finset.mem_filter.mp hb).1
+        exact absurd h1.2 h2.2
+    have hunion : (s.filter (fun q : ℕ => (q:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ))).filter
+            (fun q => d ∣ q)
+        ∪ (s.filter (fun q : ℕ => ¬((q:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)))).filter
+            (fun q => d ∣ q)
+      = s.filter (fun q => d ∣ q) := by
+      ext q
+      simp only [Finset.mem_filter, Finset.mem_union]
+      tauto
+    have hsplit0 : ∑ q ∈ s.filter (fun q => d ∣ q),
+        ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+          * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+      = ∑ q ∈ (s.filter (fun q : ℕ => (q:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ))).filter
+            (fun q => d ∣ q),
+          ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+            * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+        + ∑ q ∈ (s.filter (fun q : ℕ => ¬((q:ℝ) ≤ (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)))).filter
+            (fun q => d ∣ q),
+          ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+            * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) := by
+      rw [← hunion, Finset.sum_union hdisj2]
+    rw [hsplit0]; ring
+  have hsplit2 := Finset.sum_congr rfl (fun d hd => hsplit d hd)
+  rw [hsplit2, Finset.sum_add_distrib]
+  linarith [hR, hsecond, hswap.symm]
+
 lemma sixteen_pow_primeFactors_card_le (k : ℕ) (hk : 0 < k) :
     (16 : ℝ) ^ k.primeFactors.card ≤ 2 ^ 24 * (k : ℝ) := by
   have h6 : (Finset.range 16).filter Nat.Prime = {2, 3, 5, 7, 11, 13} := by decide
