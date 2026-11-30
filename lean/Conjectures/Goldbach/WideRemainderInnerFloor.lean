@@ -2752,6 +2752,743 @@ theorem deltaJ_le (n q : ℕ) (hn : 0 < n) (hq : 0 < q)
   le_min (deltaJ_le_card n q hn hq h)
     (le_min (deltaJ_le_length n q hn hq) (deltaJ_le_decay n q hn hq h))
 
+/-! ### Elementary totient and tail estimates (ported from the probe file) -/
+
+private lemma tphi2 : Nat.totient 2 = 1 := by simp only [Nat.totient]; decide
+private lemma tphi3 : Nat.totient 3 = 2 := by simp only [Nat.totient]; decide
+private lemma tphi4 : Nat.totient 4 = 2 := by simp only [Nat.totient]; decide
+private lemma tphi5 : Nat.totient 5 = 4 := by simp only [Nat.totient]; decide
+private lemma tphi6 : Nat.totient 6 = 2 := by simp only [Nat.totient]; decide
+private lemma tphi7 : Nat.totient 7 = 6 := by simp only [Nat.totient]; decide
+private lemma tphi8 : Nat.totient 8 = 4 := by simp only [Nat.totient]; decide
+private lemma tphi9 : Nat.totient 9 = 6 := by simp only [Nat.totient]; decide
+private lemma tphi10 : Nat.totient 10 = 4 := by simp only [Nat.totient]; decide
+private lemma tphi11 : Nat.totient 11 = 10 := by simp only [Nat.totient]; decide
+private lemma tphi12 : Nat.totient 12 = 4 := by simp only [Nat.totient]; decide
+private lemma tphi13 : Nat.totient 13 = 12 := by simp only [Nat.totient]; decide
+private lemma tphi14 : Nat.totient 14 = 6 := by simp only [Nat.totient]; decide
+private lemma tphi15 : Nat.totient 15 = 8 := by simp only [Nat.totient]; decide
+private lemma tphi16 : Nat.totient 16 = 8 := by simp only [Nat.totient]; decide
+private lemma tphi17 : Nat.totient 17 = 16 := by simp only [Nat.totient]; decide
+private lemma tphi18 : Nat.totient 18 = 6 := by simp only [Nat.totient]; decide
+private lemma tphi19 : Nat.totient 19 = 18 := by simp only [Nat.totient]; decide
+private lemma tphi20 : Nat.totient 20 = 8 := by simp only [Nat.totient]; decide
+private lemma tphi21 : Nat.totient 21 = 12 := by simp only [Nat.totient]; decide
+private lemma tphi22 : Nat.totient 22 = 10 := by simp only [Nat.totient]; decide
+private lemma tphi23 : Nat.totient 23 = 22 := by simp only [Nat.totient]; decide
+private lemma tphi24 : Nat.totient 24 = 8 := by simp only [Nat.totient]; decide
+private lemma tphi25 : Nat.totient 25 = 20 := by simp only [Nat.totient]; decide
+private lemma tphi26 : Nat.totient 26 = 12 := by simp only [Nat.totient]; decide
+private lemma tphi27 : Nat.totient 27 = 18 := by simp only [Nat.totient]; decide
+private lemma tphi28 : Nat.totient 28 = 12 := by simp only [Nat.totient]; decide
+private lemma tphi29 : Nat.totient 29 = 28 := by simp only [Nat.totient]; decide
+private lemma tphi30 : Nat.totient 30 = 8 := by simp only [Nat.totient]; decide
+
+private lemma sum_real_le_range : ∑ k ∈ Finset.range 29, 1/(((k:ℝ)+2)*(Nat.totient (k+2):ℕ)^2) ≤ 7374/10000 := by
+  simp [Finset.sum_range_succ, tphi2, tphi3, tphi4, tphi5, tphi6, tphi7, tphi8, tphi9, tphi10, tphi11, tphi12, tphi13, tphi14, tphi15, tphi16, tphi17, tphi18, tphi19, tphi20, tphi21, tphi22, tphi23, tphi24, tphi25, tphi26, tphi27, tphi28, tphi29, tphi30]
+  norm_num
+
+private lemma sum_Icc_eq_sum_range_add {f : ℕ → ℝ} : ∀ M : ℕ, 2 ≤ M →
+    ∑ m ∈ Finset.Icc 2 M, f m = ∑ k ∈ Finset.range (M - 1), f (k + 2) := by
+  intro M
+  induction M with
+  | zero => intro h; omega
+  | succ M ih =>
+    intro hM
+    by_cases hM2 : 2 ≤ M
+    · have hIcc : Finset.Icc 2 (M + 1) = insert (M + 1) (Finset.Icc 2 M) := by
+        ext j
+        simp only [Finset.mem_Icc, Finset.mem_insert]
+        omega
+      have hfin : (M - 1 + 2 : ℕ) = M + 1 := by omega
+      have hrange : (M + 1 - 1 : ℕ) = M - 1 + 1 := by omega
+      rw [hIcc, Finset.sum_insert (by simp only [Finset.mem_Icc, Finset.mem_insert]; omega),
+        ih hM2, hrange, Finset.sum_range_succ, hfin, add_comm]
+    · have hM1 : M = 1 := by omega
+      subst hM1
+      simp
+
+/-! ### Totient lower bounds via strong induction on the least prime factor -/
+
+private lemma phi_lower_bound_mul (p m : ℕ) (hp : Nat.Prime p) :
+    (p - 1) * Nat.totient m ≤ Nat.totient (p * m) := by
+  by_cases h : p ∣ m
+  · rw [Nat.totient_mul_of_dvd h]
+    exact Nat.mul_le_mul_right _ (Nat.sub_le p 1)
+  · rw [Nat.totient_mul_of_prime_of_not_dvd hp h]
+
+private lemma phi_sq_ge_self_odd (n : ℕ) (hn : Odd n) : n ≤ Nat.totient n ^ 2 := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases hn1 : n = 1
+    · subst hn1
+      simp [Nat.totient_one]
+    · have hmod : n % 2 = 1 := Nat.odd_iff.mp hn
+      have hn0 : 0 < n := by
+        rcases Nat.eq_zero_or_pos n with hc | hc
+        · subst hc; simp at hmod
+        · exact hc
+      have hn2 : 2 ≤ n := by omega
+      set p := Nat.minFac n with hpdef
+      have hpp : p.Prime := Nat.minFac_prime hn1
+      have hdv : p ∣ n := Nat.minFac_dvd n
+      have hpodd : p % 2 = 1 := by
+        rcases Nat.mod_two_eq_zero_or_one p with h0 | h1
+        · exfalso
+          have h2d : 2 ∣ p := Nat.dvd_of_mod_eq_zero h0
+          have hp2 : p = 2 := by
+            have h := hpp.eq_one_or_self_of_dvd 2 h2d
+            omega
+          rw [hp2] at hdv
+          rw [Nat.dvd_iff_mod_eq_zero] at hdv
+          omega
+        · exact h1
+      have hp2le : 2 ≤ p := hpp.two_le
+      have hp3 : 3 ≤ p := by omega
+      have hm : n = p * (n / p) := by
+        rw [← mul_comm (n / p) p, Nat.div_mul_cancel hdv]
+      have hmlt : n / p < n := Nat.div_lt_self hn0 hpp.one_lt
+      have hmodd : Odd (n / p) := by
+        by_contra hc
+        rcases Nat.even_or_odd (n / p) with he | ho
+        · have h2d : 2 ∣ n / p := Nat.dvd_of_mod_eq_zero (Nat.even_iff.mp he)
+          have h2pn : 2 ∣ p * (n / p) := by
+            obtain ⟨j, hj⟩ := h2d
+            exact ⟨p * j, by rw [hj]; ring⟩
+          have h2n : 2 ∣ n := by rw [hm]; exact h2pn
+          rw [Nat.dvd_iff_mod_eq_zero] at h2n
+          omega
+        · exact absurd ho hc
+      have hmle : n / p ≤ Nat.totient (n / p) ^ 2 := ih (n / p) hmlt hmodd
+      have hphi : (p - 1) * Nat.totient (n / p) ≤ Nat.totient (p * (n / p)) :=
+        phi_lower_bound_mul p (n / p) hpp
+      have hmn : p * (n / p) = n := hm.symm
+      have hsq1 : p ≤ (p - 1) ^ 2 := by
+        have h1 : 2 ≤ p - 1 := by omega
+        have h2 : (p - 1) * 2 ≤ (p - 1) * (p - 1) := Nat.mul_le_mul_left _ h1
+        have h3 : p ≤ 2 * (p - 1) := by omega
+        calc p ≤ 2 * (p - 1) := h3
+          _ ≤ (p - 1) * (p - 1) := by rw [mul_comm]; exact h2
+          _ = (p - 1) ^ 2 := by ring
+      calc n = p * (n / p) := hm
+        _ ≤ (p - 1) ^ 2 * (n / p) := Nat.mul_le_mul_right _ hsq1
+        _ ≤ (p - 1) ^ 2 * (Nat.totient (n / p) ^ 2) := Nat.mul_le_mul_left _ hmle
+        _ ≤ Nat.totient (p * (n / p)) ^ 2 := by
+              have h1 : (p - 1) * Nat.totient (n / p) * ((p - 1) * Nat.totient (n / p))
+                  ≤ Nat.totient (p * (n / p)) * Nat.totient (p * (n / p)) :=
+                Nat.mul_le_mul hphi hphi
+              have h2 : (p - 1) ^ 2 * Nat.totient (n / p) ^ 2
+                  = (p - 1) * Nat.totient (n / p) * ((p - 1) * Nat.totient (n / p)) := by ring
+              rw [h2, pow_two]
+              exact h1
+        _ = Nat.totient n ^ 2 := by rw [hmn]
+
+private lemma two_mul_phi_sq_ge (n : ℕ) : n ≤ 2 * Nat.totient n ^ 2 := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases hn1 : n = 1
+    · subst hn1
+      simp [Nat.totient_one]
+    · by_cases hn0 : n = 0
+      · subst hn0
+        simp
+      · have hn2 : 2 ≤ n := by omega
+        set p := Nat.minFac n with hpdef
+        have hpp : p.Prime := Nat.minFac_prime hn1
+        have hdv : p ∣ n := Nat.minFac_dvd n
+        have hm : n = p * (n / p) := by
+          rw [← mul_comm (n / p) p, Nat.div_mul_cancel hdv]
+        have hn0 : 0 < n := Nat.pos_of_ne_zero hn0
+        have hmlt : n / p < n := Nat.div_lt_self hn0 hpp.one_lt
+        have hphi : (p - 1) * Nat.totient (n / p) ≤ Nat.totient (p * (n / p)) :=
+          phi_lower_bound_mul p (n / p) hpp
+        by_cases hp2 : p = 2
+        · rw [hp2] at hm hmlt
+          by_cases hmd : 2 ∣ n / 2
+          · have hphi2 : Nat.totient (2 * (n / 2)) = 2 * Nat.totient (n / 2) :=
+              Nat.totient_mul_of_dvd hmd
+            have ihm : n / 2 ≤ 2 * Nat.totient (n / 2) ^ 2 := ih (n / 2) hmlt
+            have hmn : 2 * (n / 2) = n := hm.symm
+            calc n = 2 * (n / 2) := hm
+              _ ≤ 2 * (2 * Nat.totient (n / 2) ^ 2) := Nat.mul_le_mul_left 2 ihm
+              _ ≤ 2 * Nat.totient (2 * (n / 2)) ^ 2 := by
+                    rw [hphi2]; nlinarith
+              _ = 2 * Nat.totient n ^ 2 := by rw [hmn]
+          · have hodd : Odd (n / 2) := by
+              rcases Nat.even_or_odd (n / 2) with he | ho
+              · exact absurd (Nat.dvd_of_mod_eq_zero (Nat.even_iff.mp he)) hmd
+              · exact ho
+            have hphi2 : Nat.totient (2 * (n / 2)) = Nat.totient (n / 2) := by
+              rw [Nat.totient_mul_of_prime_of_not_dvd Nat.prime_two hmd]
+              ring
+            have hoddle : n / 2 ≤ Nat.totient (n / 2) ^ 2 := phi_sq_ge_self_odd (n / 2) hodd
+            have hmn : 2 * (n / 2) = n := hm.symm
+            calc n = 2 * (n / 2) := hm
+              _ ≤ 2 * Nat.totient (n / 2) ^ 2 := Nat.mul_le_mul_left 2 hoddle
+              _ = 2 * Nat.totient (2 * (n / 2)) ^ 2 := by rw [hphi2]
+              _ = 2 * Nat.totient n ^ 2 := by rw [hmn]
+        · have hp2le : 2 ≤ p := hpp.two_le
+          have hp3 : 3 ≤ p := by omega
+          have ihm : n / p ≤ 2 * Nat.totient (n / p) ^ 2 := ih (n / p) hmlt
+          have hsq1 : p ≤ (p - 1) ^ 2 := by
+            have h1 : 2 ≤ p - 1 := by omega
+            have h2 : (p - 1) * 2 ≤ (p - 1) * (p - 1) := Nat.mul_le_mul_left _ h1
+            have h3 : p ≤ 2 * (p - 1) := by omega
+            calc p ≤ 2 * (p - 1) := h3
+              _ ≤ (p - 1) * (p - 1) := by rw [mul_comm]; exact h2
+              _ = (p - 1) ^ 2 := by ring
+          calc n = p * (n / p) := hm
+            _ ≤ (p - 1) ^ 2 * (n / p) := Nat.mul_le_mul_right _ hsq1
+            _ ≤ (p - 1) ^ 2 * (2 * Nat.totient (n / p) ^ 2) := Nat.mul_le_mul_left _ ihm
+            _ ≤ 2 * Nat.totient (p * (n / p)) ^ 2 := by
+                  have h1 : (p - 1) * Nat.totient (n / p) * ((p - 1) * Nat.totient (n / p))
+                      ≤ Nat.totient (p * (n / p)) * Nat.totient (p * (n / p)) :=
+                    Nat.mul_le_mul hphi hphi
+                  have h2 : (p - 1) ^ 2 * (2 * Nat.totient (n / p) ^ 2)
+                      = 2 * ((p - 1) * Nat.totient (n / p)
+                        * ((p - 1) * Nat.totient (n / p))) := by ring
+                  rw [h2, pow_two]
+                  exact Nat.mul_le_mul_left 2 h1
+            _ = 2 * Nat.totient n ^ 2 := by rw [hm.symm]
+
+/-! ### Tail bound for the weighted mobius sum -/
+
+private lemma inv_m_phi_sq_nonneg {m : ℕ} (hm : 0 < m) :
+    (0:ℝ) ≤ 1 / (m * Nat.totient m ^ 2) := by
+  have hpos : 0 < m * Nat.totient m ^ 2 :=
+    Nat.mul_pos hm (Nat.pow_pos (Nat.totient_pos.mpr hm))
+  exact div_nonneg (by norm_num) (le_of_lt (by exact_mod_cast hpos))
+
+private lemma inv_m_phi_sq_le (m : ℕ) (hm : 2 ≤ m) :
+    (1:ℝ) / (m * Nat.totient m ^ 2) ≤ 2 / m ^ 2 := by
+  have h := two_mul_phi_sq_ge m
+  have hpos : 0 < m := by omega
+  have hge1 : (1:ℝ) ≤ m := by exact_mod_cast (show 1 ≤ m from by omega)
+  have hm0 : (0:ℝ) < m * Nat.totient m ^ 2 := by
+    have h1 : (0:ℝ) < m := by exact_mod_cast hpos
+    have h2 : 0 < Nat.totient m ^ 2 := Nat.pow_pos (Nat.totient_pos.mpr hpos)
+    exact mul_pos h1 (by exact_mod_cast h2)
+  have hm0' : (0:ℝ) < m ^ 2 := by nlinarith
+  have hle : (m:ℝ) ≤ 2 * (Nat.totient m:ℝ) ^ 2 := by exact_mod_cast h
+  rw [div_le_div_iff₀ hm0 hm0']
+  have hkey : (m:ℝ) ^ 2 ≤ 2 * ((m:ℝ) * (Nat.totient m:ℝ) ^ 2) := by nlinarith
+  linarith
+
+private lemma sum_Icc_two_div_sq_le : ∀ M : ℕ, 31 ≤ M →
+    ∑ m ∈ Finset.Icc 31 M, (2:ℝ) / m ^ 2 ≤ 1 / 15 - 2 / M := by
+  intro M
+  induction M with
+  | zero => intro h; omega
+  | succ M ih =>
+    intro hM
+    by_cases h31 : 31 ≤ M
+    · have hIcc : Finset.Icc 31 (M + 1) = insert (M + 1) (Finset.Icc 31 M) := by
+        ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+      have hnot : (M + 1 : ℕ) ∉ Finset.Icc 31 M := by
+        simp only [Finset.mem_Icc]; omega
+      rw [hIcc, Finset.sum_insert hnot]
+      push_cast
+      have hih := ih h31
+      have hM0 : (0:ℝ) < M := by exact_mod_cast (show 0 < M from by omega)
+      have hkey : (2:ℝ) / (M + 1) ^ 2 + 2 / (M + 1) ≤ 2 / M := by
+        field_simp
+        nlinarith
+      linarith
+    · have hM31 : M = 30 := by omega
+      subst hM31
+      simp only [Finset.Icc_self, Finset.sum_singleton]
+      norm_num
+
+private lemma sum_inv_m_phi_sq_le (t : Finset ℕ) (h2 : ∀ m ∈ t, 2 ≤ m) :
+    ∑ m ∈ t, (1:ℝ) / (m * Nat.totient m ^ 2) ≤ 12061 / 15000 := by
+  classical
+  have hu : t = t.filter (fun m => m ≤ 30) ∪ t.filter (fun m => 31 ≤ m) := by
+    ext m
+    by_cases hle : m ≤ 30
+    · rw [Finset.mem_union, Finset.mem_filter, Finset.mem_filter]
+      exact ⟨fun h => Or.inl ⟨h, hle⟩, fun h => h.elim (fun p => p.1) (fun p => p.1)⟩
+    · rw [Finset.mem_union, Finset.mem_filter, Finset.mem_filter]
+      exact ⟨fun h => Or.inr ⟨h, by omega⟩, fun h => h.elim (fun p => p.1) (fun p => p.1)⟩
+  have hd : Disjoint (t.filter (fun m => m ≤ 30)) (t.filter (fun m => 31 ≤ m)) := by
+    rw [Finset.disjoint_left]
+    intro m h1 h2'
+    have h1' : m ≤ 30 := (Finset.mem_filter.mp h1).2
+    have h2'' : 31 ≤ m := (Finset.mem_filter.mp h2').2
+    omega
+  rw [hu, Finset.sum_union hd]
+  have h1 : ∑ m ∈ t.filter (fun m => m ≤ 30), (1:ℝ) / (m * Nat.totient m ^ 2)
+      ≤ ∑ m ∈ Finset.Icc 2 30, (1:ℝ) / (m * Nat.totient m ^ 2) := by
+    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_
+    · intro m hm
+      have hm1 : m ∈ t := (Finset.mem_filter.mp hm).1
+      have hm2 : m ≤ 30 := (Finset.mem_filter.mp hm).2
+      exact Finset.mem_Icc.mpr ⟨h2 m hm1, hm2⟩
+    · intro x hx _
+      have hx2 : 2 ≤ x := (Finset.mem_Icc.mp hx).1
+      have hx0 : 0 < x := by omega
+      exact inv_m_phi_sq_nonneg hx0
+  rw [sum_Icc_eq_sum_range_add (M := 30) (by norm_num),
+    show (30:ℕ) - 1 = 29 by norm_num] at h1
+  push_cast at h1
+  have h1' : ∑ m ∈ t.filter (fun m => m ≤ 30), (1:ℝ) / (m * Nat.totient m ^ 2)
+      ≤ 7374 / 10000 := le_trans h1 sum_real_le_range
+  have h3 : ∑ m ∈ t.filter (fun m => 31 ≤ m), (1:ℝ) / (m * Nat.totient m ^ 2)
+      ≤ 1 / 15 := by
+    by_cases hE : t.filter (fun m => 31 ≤ m) = ∅
+    · rw [hE]; simp
+    · have hne : (t.filter (fun m => 31 ≤ m)).Nonempty := Finset.nonempty_iff_ne_empty.mpr hE
+      obtain ⟨m0, hm0⟩ := hne
+      have hmax : ∀ m ∈ t.filter (fun m => 31 ≤ m), 31 ≤ m := fun m hm =>
+        (Finset.mem_filter.mp hm).2
+      set M : ℕ := (t.filter (fun m => 31 ≤ m)).sup id with hMdef
+      have hsup0 : m0 ≤ M := Finset.le_sup (f := id) hm0
+      have hm31 : 31 ≤ m0 := hmax m0 hm0
+      have h31 : 31 ≤ M := by omega
+      have hsub : t.filter (fun m => 31 ≤ m) ⊆ Finset.Icc 31 M := by
+        intro m hm
+        have hmA : 31 ≤ m := hmax m hm
+        have hmB : m ≤ M := Finset.le_sup (f := id) hm
+        exact Finset.mem_Icc.mpr ⟨hmA, hmB⟩
+      calc ∑ m ∈ t.filter (fun m => 31 ≤ m), (1:ℝ) / (m * Nat.totient m ^ 2)
+          ≤ ∑ m ∈ t.filter (fun m => 31 ≤ m), (2:ℝ) / m ^ 2 := by
+            refine Finset.sum_le_sum fun m hm => ?_
+            have h31m : 31 ≤ m := hmax m hm
+            have hm2 : 2 ≤ m := by omega
+            exact inv_m_phi_sq_le m hm2
+        _ ≤ ∑ m ∈ Finset.Icc 31 M, (2:ℝ) / m ^ 2 := by
+            refine Finset.sum_le_sum_of_subset_of_nonneg hsub (fun x hx _ => ?_)
+            have hx31 : 31 ≤ x := (Finset.mem_Icc.mp hx).1
+            have hx0 : (0:ℝ) ≤ x := le_of_lt (by exact_mod_cast (show 0 < x from by omega))
+            have hx2 : (0:ℝ) ≤ x ^ 2 := by rw [pow_two]; exact mul_nonneg hx0 hx0
+            exact div_nonneg (by norm_num) hx2
+        _ ≤ 1 / 15 := by
+            have hle := sum_Icc_two_div_sq_le M h31
+            have hMnn : (0:ℝ) ≤ 2 / M :=
+              div_nonneg (by norm_num) (by exact_mod_cast (Nat.zero_le M))
+            linarith
+  linarith
+
+/-! ### Main-lobe lower bound: the `m = 1` term dominates
+
+For a divisor `d` far beyond the rise region (`d ≥ 3π(n+1)Qn^{1/6}/n`), the whole
+skirt annulus of `d` sits inside the linear regime of the Dirichlet kernel, so
+`ΔJ(d)` is bounded below pointwise, while every multiple `ΔJ(dm)` is bounded above
+by its length.  Hence in the divisor-swapped model sum the `m = 1` term of
+`S_d = Σ_{q ∈ s, d | q} μ(q/d) ΔJ(q)/φ(q)²` dominates the Möbius-signed tail, and
+`S_d ≥ 0`.  Together with the rise-regime bound this yields the model floor. -/
+
+/-- On the small annulus `0 < |β| ≤ 1/(3π(n+1))` the Dirichlet kernel satisfies
+`|K_n(β)| ≥ (17/18)(n+1)`: the numerator `sin(π(n+1)β)` is still in its linear
+regime (`sin x ≥ 17x/18` for `x ≤ 1/3`) while the denominator obeys
+`sin(πβ) ≤ πβ`. -/
+lemma kernel_norm_ge_mainLobe (n : ℕ) (β : ℝ) (hβ0 : β ≠ 0)
+    (hβ : |β| ≤ 1 / (3 * Real.pi * ((n:ℝ) + 1))) :
+    (17:ℝ) / 18 * ((n:ℝ) + 1) ≤ ‖GoldbachExplicitModeledMajor.kernel n β‖ := by
+  have hpi : (0:ℝ) < Real.pi := Real.pi_pos
+  have hpi3 : (3:ℝ) ≤ Real.pi := le_of_lt Real.pi_gt_three
+  have hnpos : (0:ℝ) < (n:ℝ) + 1 := by exact_mod_cast (Nat.succ_pos n)
+  have hinvle : (1:ℝ) / (3 * Real.pi) ≤ 1 / 2 := by
+    rw [div_le_iff₀ (by nlinarith [hpi])]
+    linarith
+  have hβpos : 0 < |β| := abs_pos.mpr hβ0
+  have hden : (0:ℝ) < 3 * Real.pi * ((n:ℝ) + 1) := by nlinarith
+  have hβhalf : |β| ≤ 1 / 2 := by
+    calc |β| ≤ 1 / (3 * Real.pi * ((n:ℝ) + 1)) := hβ
+      _ ≤ 1 / 2 := by
+          refine (div_le_div_iff₀ hden (by norm_num)).mpr ?_
+          nlinarith
+  have habsb : |Real.sin (Real.pi * β)| = Real.sin (Real.pi * |β|) :=
+    abs_sin_eq_sin_abs β hβhalf
+  have hsinbpos : 0 < Real.sin (Real.pi * |β|) :=
+    Real.sin_pos_of_pos_of_lt_pi (by nlinarith [hβpos, hpi]) (by nlinarith [hβhalf, hpi])
+  have hsinble : Real.sin (Real.pi * |β|) ≤ Real.pi * |β| :=
+    (Real.sin_lt (by nlinarith [hβpos, hpi])).le
+  have hscale : ((n:ℝ) + 1) * |β| ≤ 1 / (3 * Real.pi) := by
+    have h1 : ((n:ℝ) + 1) * |β| ≤ ((n:ℝ) + 1) * (1 / (3 * Real.pi * ((n:ℝ) + 1))) :=
+      mul_le_mul_of_nonneg_left hβ hnpos.le
+    have h2 : ((n:ℝ) + 1) * (1 / (3 * Real.pi * ((n:ℝ) + 1))) = 1 / (3 * Real.pi) := by
+      field_simp
+    exact h2 ▸ h1
+  have hx : Real.pi * (((n:ℝ) + 1) * |β|) ≤ 1 / 3 := by
+    have h1 : Real.pi * (((n:ℝ) + 1) * |β|) ≤ Real.pi * (1 / (3 * Real.pi)) :=
+      mul_le_mul_of_nonneg_left hscale hpi.le
+    have h2 : Real.pi * (1 / (3 * Real.pi)) = 1 / 3 := by field_simp
+    rwa [h2] at h1
+  have habsa : |Real.sin (Real.pi * (((n:ℝ) + 1) * β))|
+      = Real.sin (Real.pi * (((n:ℝ) + 1) * |β|)) := by
+    have h1 : |((n:ℝ) + 1) * β| = ((n:ℝ) + 1) * |β| := by
+      rw [abs_mul, abs_of_nonneg (by exact_mod_cast (Nat.zero_le (n + 1)))]
+    have h2 := abs_sin_eq_sin_abs (((n:ℝ) + 1) * β) (by rw [h1]; linarith [hscale, hinvle])
+    rwa [h1] at h2
+  have hx0 : 0 ≤ Real.pi * ((n:ℝ) + 1) * |β| := by positivity
+  have hsinXpos : 0 < Real.sin (Real.pi * ((n:ℝ) + 1) * |β|) := by
+    have hpp : (0:ℝ) < Real.pi * ((n:ℝ) + 1) := by nlinarith [hpi, hnpos]
+    refine Real.sin_pos_of_pos_of_lt_pi (mul_pos hpp hβpos) (by linarith [hx, hpi3])
+  have hsinlo : (17:ℝ) / 18 * (Real.pi * ((n:ℝ) + 1) * |β|)
+      ≤ Real.sin (Real.pi * ((n:ℝ) + 1) * |β|) := by
+    have hX2 : (Real.pi * ((n:ℝ) + 1) * |β|) ^ 2 ≤ 1 / 3 := by
+      have k1 : (Real.pi * ((n:ℝ) + 1) * |β|) ^ 2
+          ≤ (Real.pi * ((n:ℝ) + 1) * |β|) / 3 := by nlinarith [hx, hx0]
+      have k2 : (Real.pi * ((n:ℝ) + 1) * |β|) / 3 ≤ 1 / 9 := by linarith [hx]
+      linarith
+    have h1 := Real.sin_ge_sub_cube hx0
+    have h2 : 3 * (Real.pi * ((n:ℝ) + 1) * |β|) ^ 3 ≤ Real.pi * ((n:ℝ) + 1) * |β| := by
+      have k3 : 3 * (Real.pi * ((n:ℝ) + 1) * |β|) ^ 3
+          = (3 * (Real.pi * ((n:ℝ) + 1) * |β|) ^ 2) * (Real.pi * ((n:ℝ) + 1) * |β|) := by ring
+      rw [k3]
+      calc (3 * (Real.pi * ((n:ℝ) + 1) * |β|) ^ 2) * (Real.pi * ((n:ℝ) + 1) * |β|)
+          ≤ 1 * (Real.pi * ((n:ℝ) + 1) * |β|) :=
+            mul_le_mul_of_nonneg_right (by linarith) hx0
+        _ = Real.pi * ((n:ℝ) + 1) * |β| := by ring
+    linarith [h1, h2]
+  have hsinβne : Real.sin (Real.pi * β) ≠ 0 := by
+    intro hz
+    rw [← habsb, hz] at hsinbpos
+    simp at hsinbpos
+  have hphnorm : ‖GoldbachExplicitModeledMajor.phase ((n:ℝ) / 2 * β)‖ = 1 := by
+    unfold GoldbachExplicitModeledMajor.phase
+    exact Complex.norm_exp_ofReal_mul_I _
+  have hnorm : ‖GoldbachExplicitModeledMajor.kernel n β‖
+      = Real.sin (Real.pi * ((n:ℝ) + 1) * |β|) / Real.sin (Real.pi * |β|) := by
+    rw [kernel_eq_phase_sin n β hsinβne, Complex.norm_mul, hphnorm, one_mul,
+      Complex.norm_real, Real.norm_eq_abs, abs_div, mul_assoc, habsa, habsb, mul_assoc]
+  calc (17:ℝ) / 18 * ((n:ℝ) + 1)
+      ≤ Real.sin (Real.pi * ((n:ℝ) + 1) * |β|) / (Real.pi * |β|) := by
+        refine (le_div_iff₀ (by nlinarith [hβpos, hpi])).mpr ?_
+        nlinarith [hsinlo, hβpos, hpi]
+    _ ≤ Real.sin (Real.pi * ((n:ℝ) + 1) * |β|) / Real.sin (Real.pi * |β|) := by
+        refine (div_le_div_iff₀ (mul_pos hpi hβpos) hsinbpos).mpr ?_
+        exact mul_le_mul_of_nonneg_left hsinble hsinXpos.le
+    _ ≤ ‖GoldbachExplicitModeledMajor.kernel n β‖ := by rw [hnorm]
+
+/-- The kernel mass on an annulus inside the linear regime is at least twice its
+length times the pointwise square `((17/18)(n+1))²`. -/
+lemma kernelMass_annulus_ge_mainLobe (n : ℕ) (h k : ℝ) (hn : 0 < n)
+    (hpos : 0 < h) (hkh : h ≤ k) (hk : k ≤ 1 / (3 * Real.pi * ((n:ℝ) + 1))) :
+    GoldbachExplicitModeledMajor.kernelMass n k - GoldbachExplicitModeledMajor.kernelMass n h
+      ≥ 2 * (k - h) * (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2 := by
+  have hsplit : GoldbachExplicitModeledMajor.kernelMass n k
+      = GoldbachExplicitModeledMajor.kernelMass n h
+        + 2 * ∫ x in h..k, ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2 := by
+    unfold GoldbachExplicitModeledMajor.kernelMass
+    have hintA : IntervalIntegrable (fun x : ℝ => ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2)
+        MeasureTheory.volume (-k) (-h) := (continuous_kernel_norm n).intervalIntegrable (-k) (-h)
+    have hintB : IntervalIntegrable (fun x : ℝ => ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2)
+        MeasureTheory.volume (-h) k := (continuous_kernel_norm n).intervalIntegrable (-h) k
+    have hintC : IntervalIntegrable (fun x : ℝ => ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2)
+        MeasureTheory.volume (-h) h := (continuous_kernel_norm n).intervalIntegrable (-h) h
+    have hintD : IntervalIntegrable (fun x : ℝ => ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2)
+        MeasureTheory.volume h k := (continuous_kernel_norm n).intervalIntegrable h k
+    have hA : (∫ x in (-k:ℝ)..(-h), ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2)
+        + (∫ x in (-h:ℝ)..k, ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2)
+        = ∫ x in (-k:ℝ)..k, ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2 :=
+      intervalIntegral.integral_add_adjacent_intervals hintA hintB
+    have hB : (∫ x in (-h:ℝ)..h, ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2)
+        + (∫ x in h..k, ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2)
+        = ∫ x in (-h:ℝ)..k, ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2 :=
+      intervalIntegral.integral_add_adjacent_intervals hintC hintD
+    have heven : ∀ x : ℝ, ‖GoldbachExplicitModeledMajor.kernel n (-x)‖ ^ 2
+        = ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2 := fun x =>
+      by rw [kernel_neg, Complex.norm_conj]
+    have hC : ∫ x in (-k:ℝ)..(-h), ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2
+        = ∫ x in h..k, ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2 := by
+      rw [← intervalIntegral.integral_comp_neg]
+      exact intervalIntegral.integral_congr_ae (MeasureTheory.ae_of_all _ fun x _ => heven x)
+    rw [← hA, ← hB, hC]
+    ring
+  have hintD2 : IntervalIntegrable (fun x : ℝ => ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2)
+      MeasureTheory.volume h k := (continuous_kernel_norm n).intervalIntegrable h k
+  have hlow : ∀ x ∈ Set.Icc h k,
+      (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2 ≤ ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2 := by
+    intro x hx
+    have hxpos : (0:ℝ) < x := by nlinarith [hpos, hx.1]
+    have hxabs : |x| ≤ 1 / (3 * Real.pi * ((n:ℝ) + 1)) := by
+      rw [abs_of_nonneg (le_of_lt hxpos)]
+      exact le_trans hx.2 hk
+    have hb := kernel_norm_ge_mainLobe n x (ne_of_gt hxpos) hxabs
+    exact pow_le_pow_left₀ (by positivity) hb 2
+  have hmono : ∫ x in h..k, (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2
+      ≤ ∫ x in h..k, ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2 := by
+    have hconst : IntervalIntegrable (fun _ : ℝ => (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2)
+        MeasureTheory.volume h k := intervalIntegrable_const
+    exact intervalIntegral.integral_mono_on (by linarith) hconst hintD2 (fun x hx => hlow x hx)
+  have hval : ∫ x in h..k, (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2
+      = (k - h) * (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2 := by
+    rw [intervalIntegral.integral_const, smul_eq_mul]
+  have hint2 : 2 * ∫ x in h..k, ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2
+      ≥ 2 * (k - h) * (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2 := by
+    have h1 : 2 * ∫ x in h..k, (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2
+        ≤ 2 * ∫ x in h..k, ‖GoldbachExplicitModeledMajor.kernel n x‖ ^ 2 :=
+      mul_le_mul_of_nonneg_left hmono (by norm_num)
+    rw [hval] at h1
+    have h2 : 2 * (k - h) * (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2
+        = 2 * ((k - h) * (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2) := by ring
+    rw [h2]
+    exact h1
+  rw [hsplit]
+  have hmh : 0 ≤ GoldbachExplicitModeledMajor.kernelMass n h := by
+    have h0 : GoldbachExplicitModeledMajor.kernelMass n 0 = 0 := by
+      unfold GoldbachExplicitModeledMajor.kernelMass
+      rw [neg_zero, intervalIntegral.integral_same]
+    exact h0 ▸ GoldbachExplicitModeledMajor.kernelMass_mono (by norm_num) hpos.le n
+  linarith [hint2]
+
+/-- Main-lobe lower bound for the skirt annulus mass: if
+`Qn^{1/6}(n+1)/(dn) ≤ 1/(3π)` then
+`ΔJ(d) ≥ 2Q(n^{1/6}-1)(n+1)²(17/18)²/(dn)`. -/
+lemma deltaJ_ge_mainLobe (n d : ℕ) (hn : 0 < n) (hd : 0 < d)
+    (hmain : (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi)) :
+    deltaJ n d ≥ 2 * ((Qf n:ℝ) * ((n:ℝ)^(1/6:ℝ) - 1) / ((d:ℝ)*(n:ℝ)))
+      * (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2 := by
+  have hk : (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi*((n:ℝ)+1)) := by
+    have h1 := hmain
+    rw [div_le_div_iff₀ (by positivity) (by nlinarith [Real.pi_pos])] at h1
+    rw [div_le_div_iff₀ (by positivity) (by nlinarith [Real.pi_pos])]
+    nlinarith [h1]
+  have hQ0 : (0:ℝ) < Qf n := by
+    unfold Qf
+    rw [pow_two]
+    exact Nat.cast_pos.mpr (Nat.mul_pos (Nat.log_pos (by norm_num) (by omega))
+      (Nat.log_pos (by norm_num) (by omega)))
+  have hh' : (0:ℝ) < (Qf n:ℝ)/((d:ℝ)*(n:ℝ)) :=
+    div_pos (by exact_mod_cast hQ0) (by positivity)
+  have hstep := kernelMass_annulus_ge_mainLobe n _ _ hn hh'
+    (deltaJ_radii_mono n d hn hd) hk
+  have hsub : 2 * ((Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)/((d:ℝ)*(n:ℝ))
+        - (Qf n:ℝ)/((d:ℝ)*(n:ℝ))) * (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2
+      = 2 * ((Qf n:ℝ)*((n:ℝ)^(1/6:ℝ) - 1)/((d:ℝ)*(n:ℝ)))
+        * (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2 := by
+    ring
+  unfold deltaJ
+  exact le_trans (le_of_eq hsub.symm) hstep
+
+/-- If `n ≥ 2000000` then `n^{1/6} ≥ 11`. -/
+lemma sixth_root_ge_eleven {n : ℕ} (hn : 2000000 ≤ n) : (11:ℝ) ≤ (n:ℝ) ^ (1/6:ℝ) := by
+  have h0 : (1771561:ℝ) ≤ 2000000 := by norm_num
+  have h1 : (1771561:ℝ) ≤ (n:ℝ) := le_trans h0 (by exact_mod_cast hn)
+  have hmono : (1771561:ℝ) ^ (1/6:ℝ) ≤ (n:ℝ) ^ (1/6:ℝ) :=
+    Real.rpow_le_rpow (by norm_num) h1 (by norm_num)
+  have h177 : (1771561:ℝ) ^ (1/6:ℝ) = 11 := by
+    have h6 : (11:ℝ) ^ 6 = 1771561 := by norm_num
+    rw [← h6, ← Real.rpow_natCast, Nat.cast_ofNat,
+      ← Real.rpow_mul (show (0:ℝ) ≤ 11 from by norm_num) 6 (1/6:ℝ),
+      show (6:ℝ) * (1/6:ℝ) = 1 from by norm_num, Real.rpow_one]
+  rw [h177] at hmono
+  exact hmono
+
+/-- **Main-lobe positivity.**  For `n ≥ 2000000` and a denominator `d` in the
+main-lobe regime (`Qn^{1/6}(n+1)/(dn) ≤ 1/(3π)`), the inner Möbius sum
+`S_d = Σ_{q ∈ s, d | q} μ(q/d) ΔJ(q)/φ(q)²` is nonnegative: the `m = 1` term
+`ΔJ(d)/φ(d)²` dominates the signed tail `Σ_{m ≥ 2} μ(m) ΔJ(dm)/φ(dm)²`, because
+the pointwise kernel lower bound makes `ΔJ(d) ≥ 2Q(n^{1/6}-1)(n+1)²(17/18)²/(dn)`
+while `ΔJ(dm) ≤ 2Qn^{1/6}(n+1)²/(dmn)`, and the elementary constant
+`Σ_{m ≥ 2} 1/(mφ(m)²) ≤ 12061/15000 < (1 - 11^{-1})(17/18)²`. -/
+lemma moebius_inner_sum_nonneg_of_mainLobe (s : Finset ℕ) (n d : ℕ)
+    (hn : 2000000 ≤ n) (hd : 0 < d) (hds : d ∈ s)
+    (hsq : ∀ q ∈ s, Squarefree q)
+    (hmain : (Qf n:ℝ)*(n:ℝ)^(1/6:ℝ)*((n:ℝ)+1)/((d:ℝ)*(n:ℝ)) ≤ 1/(3*Real.pi)) :
+    0 ≤ ∑ q ∈ s.filter (fun q => d ∣ q),
+        ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+          * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) := by
+  classical
+  -- every q in s is positive (squarefree)
+  have hFpos : ∀ q ∈ s, 0 < q := by
+    intro q hq
+    have h0 : q ≠ 0 := by
+      intro hc
+      have hs0 : Squarefree (0:ℕ) := hc ▸ hsq q hq
+      have hu := hs0 (x := 2) (by norm_num : (2:ℕ) * 2 ∣ 0)
+      simp at hu
+    exact Nat.pos_of_ne_zero h0
+  -- reindex q = d * m
+  have hinj : Set.InjOn (fun q : ℕ => q / d) (s.filter (fun q => d ∣ q) : Set ℕ) := by
+    intro q₁ h₁ q₂ h₂ heq
+    have hd₁ : d ∣ q₁ := (Finset.mem_filter.mp h₁).2
+    have hd₂ : d ∣ q₂ := (Finset.mem_filter.mp h₂).2
+    have heq' : q₁ / d = q₂ / d := heq
+    rw [← Nat.div_mul_cancel hd₁, ← Nat.div_mul_cancel hd₂, heq']
+  set T : Finset ℕ := (s.filter (fun q => d ∣ q)).image (fun q => q / d) with hTdef
+  have hT1 : 1 ∈ T := by
+    rw [hTdef]
+    refine Finset.mem_image.mpr ⟨d, Finset.mem_filter.mpr ⟨hds, dvd_refl d⟩, ?_⟩
+    exact Nat.div_self hd
+  have hreindex : ∑ q ∈ s.filter (fun q => d ∣ q),
+      ((ArithmeticFunction.moebius (q / d) : ℤ) : ℝ)
+        * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2)
+      = ∑ m ∈ T, ((ArithmeticFunction.moebius m : ℤ) : ℝ)
+        * (deltaJ n (d*m) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2) := by
+    rw [Finset.sum_image (f := fun m => ((ArithmeticFunction.moebius m : ℤ) : ℝ)
+        * (deltaJ n (d*m) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2))
+      (g := fun q => q / d) hinj]
+    refine Finset.sum_congr rfl fun q hq => ?_
+    have hdq : d ∣ q := (Finset.mem_filter.mp hq).2
+    rw [mul_comm d (q / d), Nat.div_mul_cancel hdq]
+  rw [hreindex]
+  set fm : ℕ → ℝ := fun m => ((ArithmeticFunction.moebius m : ℤ) : ℝ)
+    * (deltaJ n (d*m) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2) with hfmdef
+  -- split off the m = 1 term
+  have hsplit1 : ∑ m ∈ T, fm m = fm 1 + ∑ m ∈ T.erase 1, fm m := by
+    have h := Finset.sum_erase_add (s := T) (a := 1) (f := fm) hT1
+    linarith [h]
+  rw [hsplit1]
+  set N : ℝ := (n:ℝ) ^ (1/6:ℝ) with hNdef
+  set W : ℝ := 2 * ((Qf n:ℝ) * ((n:ℝ) + 1) ^ 2 / ((d:ℝ) * (n:ℝ)))
+      / ((Nat.totient d : ℕ) : ℝ) ^ 2 with hWdef
+  have hQ0 : (0:ℝ) < Qf n := by
+    unfold Qf
+    rw [pow_two]
+    exact Nat.cast_pos.mpr (Nat.mul_pos (Nat.log_pos (by norm_num) (by omega))
+      (Nat.log_pos (by norm_num) (by omega)))
+  have hW0 : (0:ℝ) ≤ W := by
+    rw [hWdef]
+    exact div_nonneg (mul_nonneg (by norm_num)
+      (div_nonneg (mul_nonneg hQ0.le (by positivity)) (by positivity))) (sq_nonneg _)
+  -- the m = 1 (lead) term dominates W·(N-1)·(17/18)²
+  have hlead : fm 1 ≥ W * (N - 1) * ((17:ℝ) / 18) ^ 2 := by
+    have hmu1 : ((ArithmeticFunction.moebius 1 : ℤ) : ℝ) = 1 := by
+      exact_mod_cast ArithmeticFunction.moebius_apply_one
+    have h2 : fm 1 = deltaJ n d / ((Nat.totient d : ℕ) : ℝ) ^ 2 := by
+      rw [hfmdef]
+      show ((ArithmeticFunction.moebius 1 : ℤ) : ℝ)
+          * (deltaJ n (d * 1) / ((Nat.totient (d * 1) : ℕ) : ℝ) ^ 2)
+          = deltaJ n d / ((Nat.totient d : ℕ) : ℝ) ^ 2
+      rw [hmu1, one_mul, mul_one]
+    have h1 := deltaJ_ge_mainLobe n d (by omega) hd hmain
+    have h3 : fm 1 ≥ (2 * ((Qf n:ℝ) * (N - 1) / ((d:ℝ) * (n:ℝ)))
+        * (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2) / ((Nat.totient d : ℕ) : ℝ) ^ 2 := by
+      rw [h2]
+      exact div_le_div_of_nonneg_right h1 (by positivity)
+    have h4 : (2 * ((Qf n:ℝ) * (N - 1) / ((d:ℝ) * (n:ℝ)))
+        * (((17:ℝ) / 18) * ((n:ℝ) + 1)) ^ 2) / ((Nat.totient d : ℕ) : ℝ) ^ 2
+        = W * (N - 1) * ((17:ℝ) / 18) ^ 2 := by
+      rw [hWdef]
+      ring
+    rw [h4] at h3
+    exact h3
+  -- per-m tail bound
+  have hper : ∀ m ∈ T.erase 1, |fm m| ≤ W * N * (1 / (m * Nat.totient m ^ 2)) := by
+    intro m hm
+    have hmT : m ∈ T := Finset.mem_of_mem_erase hm
+    obtain ⟨q, hq, hmd⟩ := Finset.mem_image.mp hmT
+    have hq' : q ∈ s := (Finset.mem_filter.mp hq).1
+    have hdq : d ∣ q := (Finset.mem_filter.mp hq).2
+    have hq0 : 0 < q := hFpos q hq'
+    have hqdm : d * m = q := by rw [← hmd, mul_comm d (q / d), Nat.div_mul_cancel hdq]
+    have hm0 : 0 < m := by
+      refine Nat.pos_of_ne_zero ?_
+      intro hc
+      rw [hc] at hqdm
+      simp at hqdm
+      omega
+    have hsqm : Squarefree m := by
+      have h1 : m ∣ q := ⟨d, by rw [← hqdm, mul_comm]⟩
+      exact Squarefree.squarefree_of_dvd h1 (hsq q hq')
+    have hcop : Nat.Coprime d m := Nat.coprime_of_squarefree_mul (hqdm ▸ hsq q hq')
+    have hphi : ((Nat.totient (d*m) : ℕ) : ℝ)
+        = ((Nat.totient d : ℕ) : ℝ) * ((Nat.totient m : ℕ) : ℝ) := by
+      rw [Nat.totient_mul hcop, Nat.cast_mul]
+    have hdpos : (0:ℝ) < ((Nat.totient d : ℕ) : ℝ) := by
+      exact_mod_cast Nat.totient_pos.mpr hd
+    have hmpos : (0:ℝ) < ((Nat.totient m : ℕ) : ℝ) := by
+      exact_mod_cast Nat.totient_pos.mpr hm0
+    have hmu : |((ArithmeticFunction.moebius m : ℤ) : ℝ)| = 1 := by
+      have h1 := ArithmeticFunction.abs_moebius_eq_one_of_squarefree hsqm
+      exact_mod_cast h1
+    have hstep1 : |fm m| = |((ArithmeticFunction.moebius m : ℤ) : ℝ)|
+        * (deltaJ n (d*m) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2) := by
+      rw [hfmdef, abs_mul,
+        abs_of_nonneg (div_nonneg (deltaJ_nonneg n (d*m)) (by positivity))]
+    have hstep2 : |fm m| ≤ deltaJ n (d*m) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2 := by
+      rw [hstep1, hmu, one_mul]
+    have hstep3 : deltaJ n (d*m) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2
+        ≤ W * N * (1 / (m * Nat.totient m ^ 2)) := by
+      have h5 : deltaJ n (d*m) ≤ 2 * ((Qf n:ℝ) * N / (((d*m:ℕ):ℝ) * (n:ℝ)))
+          * ((n:ℝ) + 1) ^ 2 := by
+        have h6 := deltaJ_le_length n (d*m) (by omega) (by rw [hqdm]; exact hq0)
+        have h7 : (2:ℝ) * ((Qf n:ℝ) * N / (((d*m:ℕ):ℝ) * (n:ℝ))) * ((n:ℝ) + 1) ^ 2
+            = 2 * (((Qf n:ℝ) * (n:ℝ)^(1/6:ℝ)) / (((d*m:ℕ):ℝ) * (n:ℝ)))
+              * ((n:ℝ) + 1) ^ 2 := by
+          rw [hNdef]
+        rw [h7] at h6
+        exact h6
+      have h6 : deltaJ n (d*m) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2
+          ≤ (2 * ((Qf n:ℝ) * N / (((d*m:ℕ):ℝ) * (n:ℝ))) * ((n:ℝ) + 1) ^ 2)
+              / (((Nat.totient d : ℕ) : ℝ) * ((Nat.totient m : ℕ) : ℝ)) ^ 2 := by
+        rw [hphi]
+        exact div_le_div_of_nonneg_right h5 (by positivity)
+      have h7 : (2 * ((Qf n:ℝ) * N / (((d*m:ℕ):ℝ) * (n:ℝ))) * ((n:ℝ) + 1) ^ 2)
+            / (((Nat.totient d : ℕ) : ℝ) * ((Nat.totient m : ℕ) : ℝ)) ^ 2
+          = W * N * (1 / (m * Nat.totient m ^ 2)) := by
+        rw [hWdef, hNdef, Nat.cast_mul]
+        field_simp
+      rw [h7] at h6
+      exact h6
+    calc |fm m| ≤ deltaJ n (d*m) / ((Nat.totient (d*m) : ℕ) : ℝ) ^ 2 := hstep2
+      _ ≤ W * N * (1 / (m * Nat.totient m ^ 2)) := hstep3
+  -- the tail constant
+  have hsum : ∑ m ∈ T.erase 1, (1:ℝ) / (m * Nat.totient m ^ 2) ≤ 12061 / 15000 := by
+    refine sum_inv_m_phi_sq_le _ ?_
+    intro m hm
+    have hmT : m ∈ T := Finset.mem_of_mem_erase hm
+    obtain ⟨q, hq, hmd⟩ := Finset.mem_image.mp hmT
+    have hq' : q ∈ s := (Finset.mem_filter.mp hq).1
+    have hdq : d ∣ q := (Finset.mem_filter.mp hq).2
+    have hq0 : 0 < q := hFpos q hq'
+    have hqdm : d * m = q := by rw [← hmd, mul_comm d (q / d), Nat.div_mul_cancel hdq]
+    have hm0 : 0 < m := by
+      refine Nat.pos_of_ne_zero ?_
+      intro hc
+      rw [hc] at hqdm
+      simp at hqdm
+      omega
+    have hm1 : m ≠ 1 := Finset.ne_of_mem_erase hm
+    omega
+  have hN11 : (11:ℝ) ≤ N := by rw [hNdef]; exact sixth_root_ge_eleven hn
+  have hN0 : (0:ℝ) ≤ N := le_trans (by norm_num) hN11
+  have htailabs : |∑ m ∈ T.erase 1, fm m| ≤ W * (N - 1) * ((17:ℝ) / 18) ^ 2 := by
+    have htri : |∑ m ∈ T.erase 1, fm m| ≤ ∑ m ∈ T.erase 1, |fm m| :=
+      Finset.abs_sum_le_sum_abs _ _
+    have hstep : ∑ m ∈ T.erase 1, |fm m|
+        ≤ ∑ m ∈ T.erase 1, W * N * (1 / (m * Nat.totient m ^ 2)) :=
+      Finset.sum_le_sum fun m hm => hper m hm
+    have hpull : ∑ m ∈ T.erase 1, W * N * ((1:ℝ) / (m * Nat.totient m ^ 2))
+        = W * N * ∑ m ∈ T.erase 1, ((1:ℝ) / (m * Nat.totient m ^ 2)) := by
+      rw [← Finset.mul_sum]
+    have hNS : N * ∑ m ∈ T.erase 1, (1:ℝ) / (m * Nat.totient m ^ 2)
+        ≤ (N - 1) * ((17:ℝ) / 18) ^ 2 := by
+      have h1 : N * ∑ m ∈ T.erase 1, (1:ℝ) / (m * Nat.totient m ^ 2)
+          ≤ N * (12061 / 15000) :=
+        mul_le_mul_of_nonneg_left hsum hN0
+      have h2 : N * (12061 / 15000) ≤ (N - 1) * ((17:ℝ) / 18) ^ 2 := by
+        have hc : (12061:ℝ) / 15000 ≤ (10:ℝ) / 11 * ((17:ℝ) / 18) ^ 2 := by norm_num
+        have h11 : (10:ℝ) / 11 * N ≤ N - 1 := by linarith
+        calc N * (12061 / 15000) ≤ N * ((10:ℝ) / 11 * ((17:ℝ) / 18) ^ 2) :=
+              mul_le_mul_of_nonneg_left hc hN0
+          _ = ((10:ℝ) / 11 * N) * ((17:ℝ) / 18) ^ 2 := by ring
+          _ ≤ (N - 1) * ((17:ℝ) / 18) ^ 2 := mul_le_mul_of_nonneg_right h11 (sq_nonneg _)
+      exact le_trans h1 h2
+    have h3 : W * N * ∑ m ∈ T.erase 1, (1:ℝ) / (m * Nat.totient m ^ 2)
+        ≤ W * ((N - 1) * ((17:ℝ) / 18) ^ 2) := by
+      have h3a : W * N * ∑ m ∈ T.erase 1, (1:ℝ) / (m * Nat.totient m ^ 2)
+          = W * (N * ∑ m ∈ T.erase 1, (1:ℝ) / (m * Nat.totient m ^ 2)) := by ring
+      rw [h3a]
+      exact mul_le_mul_of_nonneg_left hNS hW0
+    calc |∑ m ∈ T.erase 1, fm m|
+        ≤ ∑ m ∈ T.erase 1, |fm m| := htri
+      _ ≤ ∑ m ∈ T.erase 1, W * N * (1 / (m * Nat.totient m ^ 2)) := hstep
+      _ = W * N * ∑ m ∈ T.erase 1, ((1:ℝ) / (m * Nat.totient m ^ 2)) := hpull
+      _ ≤ W * ((N - 1) * ((17:ℝ) / 18) ^ 2) := h3
+      _ = W * (N - 1) * ((17:ℝ) / 18) ^ 2 := by ring
+  -- combine: lead + tail ≥ lead − |tail| ≥ 0
+  have habsle : |∑ m ∈ T.erase 1, fm m| ≤ fm 1 := by linarith [htailabs, hlead]
+  have hfinal : 0 ≤ fm 1 + ∑ m ∈ T.erase 1, fm m := by
+    have h1 : -|∑ m ∈ T.erase 1, fm m| ≤ ∑ m ∈ T.erase 1, fm m := by
+      by_cases hp : 0 ≤ ∑ m ∈ T.erase 1, fm m
+      · rw [abs_of_nonneg hp]; linarith
+      · rw [abs_of_neg (lt_of_not_ge hp)]; linarith
+    linarith
+  linarith [hfinal]
+
 /-- The real part of the Ramanujan sum on a squarefree modulus is
 `μ(q/(q,n))·φ((q,n))`. -/
 lemma csum_re_eq (q n : ℕ) (hq : 0 < q) (hsq : Squarefree q) :
