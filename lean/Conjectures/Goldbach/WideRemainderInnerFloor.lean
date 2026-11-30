@@ -3681,5 +3681,71 @@ lemma skirt_annulus_model_sum (n q : ℕ) (h₁ h₂ : ℝ) :
 
 end SkirtModel
 
+/-! ### Bridge to the ΔJ-weighted model sum
+
+`skirt_annulus_model_sum` collapses the per-`q` skirt model integral to
+`wq(q)²·c_q(n)·ΔJ(q)`.  For squarefree `q` the real part of that term is exactly
+`(c_q(n)).re · ΔJ(q)/φ(q)²` — the summand of the conditional floors
+(`model_sum_floor_deltaJ`, `model_sum_floor_of_arith_bound`).  This is the link
+between the integral-side collapse and the arithmetic negative-part programme. -/
+
+/-- Real part of the collapsed per-`q` skirt model term: for squarefree `q`,
+`Re(wq(q)²·c_q(n)·ΔJ(q)) = Re c_q(n)·ΔJ(q)/φ(q)²`. -/
+lemma skirt_model_term_re (n q : ℕ) (hq : 0 < q) (hsq : Squarefree q) :
+    (wq q ^ 2 * csum q n * (deltaJ n q : ℂ)).re
+      = (csum q n).re * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) := by
+  have hmu : |(ArithmeticFunction.moebius q : ℤ)| = 1 :=
+    ArithmeticFunction.abs_moebius_eq_one_of_squarefree hsq
+  have h1 : (ArithmeticFunction.moebius q : ℤ) ^ 2 = 1 := by
+    rw [← sq_abs, hmu]
+    norm_num
+  have hphir : ((Nat.totient q : ℕ) : ℝ) ≠ 0 := by
+    have hp : (0:ℝ) < (Nat.totient q : ℝ) := by exact_mod_cast (Nat.totient_pos.mpr hq)
+    exact ne_of_gt hp
+  have hphi : ((Nat.totient q : ℕ) : ℂ) ≠ 0 := by exact_mod_cast hphir
+  have hprod : wq q * ((Nat.totient q : ℕ) : ℂ)
+      = ((ArithmeticFunction.moebius q : ℤ) : ℂ) := by
+    unfold wq
+    field_simp
+  have hw0 : (wq q).im = 0 := by
+    have him := Complex.mul_im (wq q) ((Nat.totient q : ℕ) : ℂ)
+    rw [hprod, Complex.intCast_im, Complex.natCast_im, Complex.natCast_re, mul_zero,
+      zero_add] at him
+    rcases mul_eq_zero.mp him.symm with h | h
+    · exact h
+    · exact absurd h hphir
+  have hwre : (wq q).re
+      = ((ArithmeticFunction.moebius q : ℤ) : ℝ) / (Nat.totient q : ℝ) := by
+    have hre := Complex.mul_re (wq q) ((Nat.totient q : ℕ) : ℂ)
+    rw [hprod, Complex.intCast_re, Complex.natCast_re, Complex.natCast_im, hw0,
+      mul_zero, sub_zero] at hre
+    rw [eq_div_iff hphir]
+    exact hre.symm
+  have hw2re : (wq q ^ 2).re
+      = ((ArithmeticFunction.moebius q : ℤ) : ℝ) ^ 2 / (Nat.totient q : ℝ) ^ 2 := by
+    rw [pow_two, Complex.mul_re, hw0, hwre]
+    ring
+  have hw2im : (wq q ^ 2).im = 0 := by
+    rw [pow_two, Complex.mul_im, hw0]
+    ring
+  rw [Complex.mul_re, Complex.mul_re, Complex.mul_im, hw2re, hw2im,
+    Complex.ofReal_re, Complex.ofReal_im, ← Int.cast_pow, h1, Int.cast_one]
+  ring
+
+/-- Summing over a band of squarefree moduli, the real part of the collapsed
+skirt model mass is the `ΔJ`-weighted Ramanujan sum of the conditional floor. -/
+lemma skirtModelMass_re (n : ℕ) (s : Finset ℕ) (hq : ∀ q ∈ s, 0 < q)
+    (hsq : ∀ q ∈ s, Squarefree q) :
+    (∑ q ∈ s, wq q ^ 2 * csum q n * (deltaJ n q : ℂ)).re
+      = ∑ q ∈ s, (csum q n).re * (deltaJ n q / ((Nat.totient q : ℕ) : ℝ) ^ 2) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    have hq' : ∀ q ∈ s, 0 < q := fun q hq'' => hq q (Finset.mem_insert_of_mem hq'')
+    have hs' : ∀ q ∈ s, Squarefree q := fun q hq'' => hsq q (Finset.mem_insert_of_mem hq'')
+    rw [Finset.sum_insert ha, Finset.sum_insert ha, Complex.add_re,
+      skirt_model_term_re n a (hq a (Finset.mem_insert_self a s))
+        (hsq a (Finset.mem_insert_self a s)), ih hq' hs']
+
 theorem WideRemainderInnerFloor : let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0; let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t)); let Q := fun n : ℕ => (Nat.log 2 (n+2))^2; let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t); let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊; let H := fun n : ℕ => 256 * Q₁ n * Q n; let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}; let lowWideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}; let lowPart := fun n : ℕ => lowWideArcs n \ arcs n; let remainder := fun n : ℕ => (wideArcs n \ arcs n) \ lowPart n; let inner := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n : ℝ) * (n : ℝ)^(1/6 : ℝ) / ((q:ℝ)*(n:ℝ))}; let J := fun (n : ℕ) (A : Set ℝ) => (intervalIntegral (fun t => A.indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume).re; let floor := fun (A : ℕ → Set ℝ) => ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → -(e * (n:ℝ)) ≤ J n (A n); floor (fun n => remainder n ∩ inner n) := by
   sorry
