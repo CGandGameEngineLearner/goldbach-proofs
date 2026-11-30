@@ -5645,6 +5645,15 @@ theorem Conjectures.Goldbach.DivisorCountRpow {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n → (n.divisors.card : ℝ) ≤ C * (n : ℝ) ^ ε :=
   Conjectures.Goldbach.SparsePolynomialSixthMomentAux.divisors_card_le_rpow hε
 
+
+/-- On the linear slice `ldiff z = 0` the cubic difference factors. -/
+theorem Conjectures.Goldbach.CubicLinearSliceFactor (P : Polynomial ℤ) (hP : P.natDegree = 3)
+    (z : (ℤ × ℤ) × (ℤ × ℤ)) (hz : ldiff z = 0) :
+    (P.eval z.1.1 - P.eval z.1.2) + (P.eval z.2.1 - P.eval z.2.2) =
+      (z.1.1 - z.1.2) * (z.2.1 - z.1.2) *
+        (-(3 * P.coeff 3 * (z.1.2 + z.2.2) + 2 * P.coeff 2)) :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.hua_factor P hP z hz
+
 /-- The triple fibre with prescribed linear sum and `P`-sum for a cubic polynomial, in terms of the
 divisor count of `K = S³ − V`. -/
 theorem Conjectures.Goldbach.CubicTripleFibre (P : Polynomial ℤ) (hP : P.natDegree = 3)
