@@ -46,7 +46,7 @@ def build_manifest(output, module, proof, read_trusted_source, kind="check"):
             children.append(line[len(prefix):])
         manifest["children"] = children
         descriptions = [{} for _ in children]
-        for match in re.finditer(r"^-- child ([1-4]) (zh|en): ([^\r\n]{1,500})$", proof.decode(), re.MULTILINE):
+        for match in re.finditer(r"^-- child ([1-4]) (zh|en): ([^\r\n]{1,500})\r?$", proof.decode(), re.MULTILINE):
             position, lang, words = match.groups()
             if int(position) <= n:
                 descriptions[int(position) - 1][lang] = words.strip()
