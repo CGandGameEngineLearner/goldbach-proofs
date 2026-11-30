@@ -16857,6 +16857,28 @@
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
+      "id": "L-goldbach-explicit-zfr",
+      "statement": "∃ c : ℝ, 0 < c ∧ ∀ s : ℂ, 1 ≤ |s.im| → riemannZeta s = 0 → s.re ≤ 1 - c / Real.log (|s.im| + 2)",
+      "plain_statement": {
+        "en": "There is a positive explicit constant c such that every zero of the Riemann zeta function with |Im s| >= 1 satisfies Re s <= 1 - c / log(|Im s| + 2).",
+        "zh": "存在正的显式常数 c，使得黎曼 zeta 函数的每个 |Im s| ≥ 1 的零点都满足 Re s ≤ 1 − c / log(|Im s| + 2)。"
+      },
+      "brief": {
+        "en": "Classical de la Vallee Poussin zero-free region. Route: (i) for sigma > 1 bound -zeta'/zeta(sigma) = sum Lambda(n) n^(-sigma) by 1/(sigma-1) + O(1) via Abel summation and Chebyshev; (ii) use the 3-4-1 inequality; (iii) bound zeta'/zeta explicitly near a zero and argue by contradiction; (iv) handle small heights. Output: |psi(x) - x| <= C x exp(-c' sqrt(log x)), the shared foundation for explicit PNT/Mertens tasks in this route.",
+        "zh": "经典的 de la Vallée Poussin 零区域。路线：(i) sigma > 1 时用 Abel 求和与 Chebyshev 界把 −ζ′/ζ(σ) = Σ Λ(n)/n^σ 控制在 1/(σ−1) + O(1)；(ii) 用 3-4-1 不等式；(iii) 在零点附近给出 ζ′/ζ 的显式界并反证；(iv) 低高度情形单独处理。产出：|ψ(x) − x| ≤ C x exp(−c′√log x)，是本路线所有显式 PNT/Mertens 题目的统一地基。"
+      },
+      "program": "foundation",
+      "depends_on": [],
+      "imports": [],
+      "parallel": true,
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/explicit-psi-mertens-foundation.md",
+      "track": "explicit-sieve-analytic-inputs",
+      "role": "lemma",
+      "file": "lean/Conjectures/Goldbach/ExplicitZfr.lean",
+      "module": "Conjectures.Goldbach.ExplicitZfr",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
       "id": "L-goldbach-gm-dirichlet-zero-count",
       "statement": "∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), χ.IsPrimitive → ∀ T : ℝ, 2 ≤ T → ∃ Z : Finset ℂ, (∀ s : ℂ, s ∈ Z ↔ 0 < s.re ∧ s.re < 1 ∧ |s.im| ≤ T ∧ DirichletCharacter.LFunction χ s = 0) ∧ |((∑ ρ ∈ Z, analyticOrderNatAt (DirichletCharacter.LFunction χ) ρ : ℕ) : ℝ) - (T / Real.pi) * Real.log ((q : ℝ) * T / (2 * Real.pi * Real.exp 1))| ≤ 0.35 * Real.log ((q : ℝ) * T) + 6.5",
       "plain_statement": {
@@ -17023,6 +17045,28 @@
       "role": "lemma",
       "file": "lean/Conjectures/Goldbach/MertensAbelBridge.lean",
       "module": "Conjectures.Goldbach.MertensAbelBridge",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-constant-eval",
+      "statement": "(∫ t in Set.Ioi 2, ((∑ d ∈ Finset.Ioc 0 ⌊t⌋₊, ArithmeticFunction.vonMangoldt d / (d : ℝ)) - Real.log t) / (t * Real.log t ^ 2)) + 1 - Real.log (Real.log 2) = Real.eulerMascheroniConstant",
+      "plain_statement": {
+        "en": "Evaluation of the Mertens constant: the constant defined by that explicit tail integral over the Chebyshev error E1Lambda equals Euler's constant.",
+        "zh": "Mertens 常数求值：由切比雪夫误差 E1Λ 的那个显式尾积分所定义的常数等于 Euler 常数。"
+      },
+      "brief": {
+        "en": "This is exactly the custom gamma used by E2Lambda in Conjectures.Goldbach.ZetaZeroCountExplicit, which is never identified with Real.eulerMascheroniConstant there. Equivalent form: lim (sum_{d<=x} Lambda(d)/(d log d) - log log x) = Euler. Route: reindex over prime powers with vonMangoldt_div_log_eq-style reductions, split the per-prime full series, and use the classical Mertens constant; alternatively use the Laurent expansion of zeta at s = 1. No zero information is needed.",
+        "zh": "这正是 Conjectures.Goldbach.ZetaZeroCountExplicit 里 E2Λ 使用的自定义 γ，该模块从未把它与 Real.eulerMascheroniConstant 打通。等价形式：lim_{x→∞}(Σ_{d≤x} Λ(d)/(d log d) − log log x) = Euler 常数。路线：先做素数幂重指标化（Λ(p^k)/(p^k log p^k) = 1/(k p^k)），拆出逐素数的完整幂级数，再用经典 Mertens 常数；或者走 ζ 在 s = 1 处的 Laurent 展开。与零点信息无关。"
+      },
+      "program": "foundation",
+      "depends_on": [],
+      "imports": [],
+      "parallel": true,
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/explicit-psi-mertens-foundation.md",
+      "track": "explicit-sieve-analytic-inputs",
+      "role": "lemma",
+      "file": "lean/Conjectures/Goldbach/MertensConstantEval.lean",
+      "module": "Conjectures.Goldbach.MertensConstantEval",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {

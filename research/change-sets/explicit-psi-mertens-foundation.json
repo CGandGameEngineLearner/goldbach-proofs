@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "b4376598f6d2a9d279abf645e6345d749eb8458e",
+  "request_id": "explicit-psi-mertens-foundation",
+  "parent": {
+    "id": "L-goldbach-cut-a7bb87b6c8feccf975aa84fb",
+    "statement_sha256": "4ac0efdc1fe116b7520d7434ae60ffd642aecc8fb97e799db88fe726028bf4fc"
+  },
+  "motivation": {
+    "zh": "父题的全部证明链已在本分支机器验证（GoldbachMertensBridge，29 声明，0 sorry），缺口被精确定位为两条外部输入：显式 psi 误差与 Mertens 常数求值。全站 6226 个已验证模块里没有任何无条件显式 psi/PNT 误差模块，也没有任何零区域模块；此外 ZetaZeroCountExplicit 里自定义的 gamma 常数从未与 Euler 常数打通。本变更集补齐这两块可形式化的地基。须注意：父题冻结的容忍 5.1875e-8（x=e^100）要求 RH 量级的 psi 误差，显式零区域只给到 dVP 级（差 4-6 个数量级），因此这两条任务让 ZFR 级精度的同族题目可闭合，但不改变父题原句本身的不可达判断。",
+    "en": "The full proof chain of the parent task is machine-verified on this branch (GoldbachMertensBridge, 29 declarations, 0 sorry), isolating exactly two external inputs: an explicit psi error and the evaluation of the Mertens constant. Among the 6226 verified modules there is no unconditional explicit psi/PNT error module and no zero-free-region module; moreover the custom gamma constant in ZetaZeroCountExplicit was never identified with Euler's constant. This change-set supplies these two formalizable foundation pieces. Caveat: the parent task's frozen tolerance 5.1875e-8 at x=e^100 needs RH-strength psi error, while an explicit zero-free region yields only dVP quality (4-6 orders short), so these tasks make ZFR-level tasks closable but do not change the parent statement's unreachability."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-explicit-zfr",
+      "statement": "∃ c : ℝ, 0 < c ∧ ∀ s : ℂ, 1 ≤ |s.im| → riemannZeta s = 0 → s.re ≤ 1 - c / Real.log (|s.im| + 2)",
+      "plain_statement": {
+        "zh": "存在正的显式常数，使得黎曼 zeta 的每个非平凡零点都不会进入 1 - c/log(|Im s| + 2) 右侧的竖带",
+        "en": "There is a positive explicit constant such that no zero of the Riemann zeta function lies to the right of 1 - c/log(|Im s| + 2)"
+      },
+      "brief": {
+        "zh": "de la Vallee Poussin 型经典零区域。路线：(i) sigma>1 时 -zeta'/zeta(sigma) = sum Lambda(n)/n^sigma <= 1/(sigma-1) + O(1)，用 Abel 求和与 Chebyshev 界；(ii) 3-4-1 不等式 -Re zeta'/zeta(s) <= 3(-zeta'/zeta(sigma)) + 4(-Re zeta'/zeta(sigma+2it)) + O(1)；(iii) 零点附近 zeta'/zeta 的显式界 + 反证，得到 sigma > 1 - c/log(|t|+2) 上无零点；(iv) t 小的情形单独处理（|Im s| >= 1 已覆盖）。产出：|psi(x)-x| <= C x exp(-c' sqrt(log x))，是显式 PNT/Mertens 类题目的统一地基。",
+        "en": "Classical de la Vallee Poussin zero-free region. Route: (i) for sigma>1, -zeta'/zeta(sigma) = sum Lambda(n)/n^sigma <= 1/(sigma-1)+O(1) via Abel summation and Chebyshev bounds; (ii) the 3-4-1 inequality; (iii) an explicit bound for zeta'/zeta near a zero and a contradiction argument; (iv) handle small heights separately. Yields |psi(x)-x| <= C x exp(-c' sqrt(log x)), the shared foundation for explicit PNT/Mertens tasks."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/explicit-psi-mertens-foundation.md",
+      "program": "foundation",
+      "reductions": true,
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-constant-eval",
+      "statement": "(∫ t in Set.Ioi 2, ((∑ d ∈ Finset.Ioc 0 ⌊t⌋₊, ArithmeticFunction.vonMangoldt d / (d : ℝ)) - Real.log t) / (t * Real.log t ^ 2)) + 1 - Real.log (Real.log 2) = Real.eulerMascheroniConstant",
+      "plain_statement": {
+        "zh": "Mertens 常数求值：以显式尾积分定义的那个常数等于 Euler 常数",
+        "en": "Evaluation of the Mertens constant: the constant defined by that explicit tail integral equals Euler's constant"
+      },
+      "brief": {
+        "zh": "该常数正是 ZetaZeroCountExplicit.lean:581 里 E2Lambda 用的自定义 gamma。等价形式：lim_{x to infinity} (sum_{d<=x} Lambda(d)/(d log d) - log log x) = Euler 常数。路线：sum Lambda(d)/(d log d) = sum_{p^k} 1/(k p^k) = sum_p 1/p + sum_p (完整幂级数尾部)，再用 Mertens 第一定理的常数（sum_p 1/p - log log x -> Euler + sum_p (log(1-1/p)+1/p)）与 -log(1-1/p) 的幂级数比较；或者走 zeta(s) 在 s=1 处的 Laurent 展开（zeta'/zeta(s) = -1/(s-1) + Euler + O(s-1)）。与零点无关，纯常数问题。",
+        "en": "This constant is exactly the custom gamma used by E2Lambda in ZetaZeroCountExplicit.lean:581. Equivalent form: lim (sum_{d<=x} Lambda(d)/(d log d) - log log x) = Euler's constant. Route: reindex over prime powers, split the per-prime full series, and use the classical Mertens constant; or use the Laurent expansion of zeta at s=1. No zero information needed."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/explicit-psi-mertens-foundation.md",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "explicit-sieve-analytic-inputs"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-explicit-zfr",
+        "L-goldbach-mertens-constant-eval"
+      ],
+      "output": "L-goldbach-cut-a7bb87b6c8feccf975aa84fb",
+      "explanation": {
+        "zh": "两条任务对应父题两个被精确定位的外部输入。常数求值直接消掉一个；显式零区域给出 dVP 级 psi 误差，经本分支已验证的 GoldbachMertensBridge 链（E1_diff_eq -> E1_diff_abs_le_of_psi_error -> E2_abs_le_of_psi_error -> sum_vonMangoldt_div_log_le -> mertens_sharp_of_psi_error）闭合父题，但仅当父题容忍放宽到 1/(20 log x) 量级；父题冻结的 5.1875e-8 还需要 RH 量级的 psi 误差，不在本变更集范围内。",
+        "en": "The two tasks correspond to the two isolated external inputs of the parent task. The constant evaluation removes one outright; the zero-free region yields dVP-quality psi error which, through the verified GoldbachMertensBridge chain, closes the parent task only if its tolerance is relaxed to the 1/(20 log x) scale. The frozen 5.1875e-8 tolerance additionally needs RH-strength psi error, which is outside this change-set."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "为显式 PNT/Mertens 类题目补地基：一条显式零区域 + 一次 Mertens 常数求值。",
+    "en": "Foundation for explicit PNT/Mertens tasks: one explicit zero-free region and one evaluation of the Mertens constant."
+  }
+}

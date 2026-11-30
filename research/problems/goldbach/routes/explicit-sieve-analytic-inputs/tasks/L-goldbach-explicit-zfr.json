@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-explicit-zfr",
+  "statement": "∃ c : ℝ, 0 < c ∧ ∀ s : ℂ, 1 ≤ |s.im| → riemannZeta s = 0 → s.re ≤ 1 - c / Real.log (|s.im| + 2)",
+  "plain_statement": {
+    "en": "There is a positive explicit constant c such that every zero of the Riemann zeta function with |Im s| >= 1 satisfies Re s <= 1 - c / log(|Im s| + 2).",
+    "zh": "存在正的显式常数 c，使得黎曼 zeta 函数的每个 |Im s| ≥ 1 的零点都满足 Re s ≤ 1 − c / log(|Im s| + 2)。"
+  },
+  "brief": {
+    "en": "Classical de la Vallee Poussin zero-free region. Route: (i) for sigma > 1 bound -zeta'/zeta(sigma) = sum Lambda(n) n^(-sigma) by 1/(sigma-1) + O(1) via Abel summation and Chebyshev; (ii) use the 3-4-1 inequality; (iii) bound zeta'/zeta explicitly near a zero and argue by contradiction; (iv) handle small heights. Output: |psi(x) - x| <= C x exp(-c' sqrt(log x)), the shared foundation for explicit PNT/Mertens tasks in this route.",
+    "zh": "经典的 de la Vallée Poussin 零区域。路线：(i) sigma > 1 时用 Abel 求和与 Chebyshev 界把 −ζ′/ζ(σ) = Σ Λ(n)/n^σ 控制在 1/(σ−1) + O(1)；(ii) 用 3-4-1 不等式；(iii) 在零点附近给出 ζ′/ζ 的显式界并反证；(iv) 低高度情形单独处理。产出：|ψ(x) − x| ≤ C x exp(−c′√log x)，是本路线所有显式 PNT/Mertens 题目的统一地基。"
+  },
+  "program": "foundation",
+  "depends_on": [],
+  "imports": [],
+  "parallel": true,
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/explicit-psi-mertens-foundation.md",
+  "track": "explicit-sieve-analytic-inputs",
+  "role": "lemma",
+  "file": "lean/Conjectures/Goldbach/ExplicitZfr.lean",
+  "module": "Conjectures.Goldbach.ExplicitZfr"
+}
