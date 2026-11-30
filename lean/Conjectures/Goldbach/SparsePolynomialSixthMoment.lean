@@ -5364,6 +5364,76 @@ theorem sparse_quadratic_two_param_sixth
 
   exact hfinal
 
+
+
+
+
+lemma eval_quadratic (P : Polynomial ℤ) (hP : P.natDegree = 2) (x : ℤ) :
+    P.eval x = P.coeff 2 * x ^ 2 + P.coeff 1 * x + P.coeff 0 := by
+  rw [Polynomial.eval_eq_sum_range, hP]
+  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_zero]
+  simp
+  ring
+
+/-- Two-parameter sixth moment for a general quadratic, conditional on the conic representation
+bound. -/
+theorem sparse_general_quadratic_two_param_sixth (P : Polynomial ℤ) (hP : P.natDegree = 2)
+    (hrep : ∀ n : ℤ, (((Finset.Icc (-(n.natAbs : ℤ)) (n.natAbs : ℤ)).product
+        (Finset.Icc (-(n.natAbs : ℤ)) (n.natAbs : ℤ))).filter
+        (fun p : ℤ × ℤ => 3 * p.1 ^ 2 + p.2 ^ 2 = n)).card ≤ 2 * n.natAbs.divisors.card + 1)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
+      (((((A.product A).product A).product (((A.product A).product A))).filter
+        (fun z : ((ℤ × ℤ) × ℤ) × ((ℤ × ℤ) × ℤ) =>
+          (z.1.1.1 + z.1.1.2 + z.1.2) = (z.2.1.1 + z.2.1.2 + z.2.2) ∧
+          (P.eval z.1.1.1 + P.eval z.1.1.2 + P.eval z.1.2) =
+            (P.eval z.2.1.1 + P.eval z.2.1.2 + P.eval z.2.2))).card : ℝ) ≤
+        C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 3 := by
+  have hc2 : P.coeff 2 ≠ 0 := by
+    have h1 : P.coeff 2 = P.leadingCoeff := by
+      rw [← hP]
+      exact Polynomial.coeff_natDegree
+    have hne : P ≠ 0 := by
+      intro h0
+      rw [h0, natDegree_zero] at hP
+      omega
+    have h2 : P.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hne
+    rw [← h1] at h2
+    exact h2
+  obtain ⟨C, hCpos, hC⟩ := sparse_quadratic_two_param_sixth hrep hε
+  refine ⟨C, hCpos, ?_⟩
+  intro M hM A hA
+  have hset : ((((A.product A).product A).product (((A.product A).product A))).filter
+        (fun z : ((ℤ × ℤ) × ℤ) × ((ℤ × ℤ) × ℤ) =>
+          (z.1.1.1 + z.1.1.2 + z.1.2) = (z.2.1.1 + z.2.1.2 + z.2.2) ∧
+          (P.eval z.1.1.1 + P.eval z.1.1.2 + P.eval z.1.2) =
+            (P.eval z.2.1.1 + P.eval z.2.1.2 + P.eval z.2.2))) =
+      ((((A.product A).product A).product (((A.product A).product A))).filter
+        (fun z : ((ℤ × ℤ) × ℤ) × ((ℤ × ℤ) × ℤ) =>
+          (z.1.1.1 + z.1.1.2 + z.1.2) = (z.2.1.1 + z.2.1.2 + z.2.2) ∧
+          (z.1.1.1 ^ 2 + z.1.1.2 ^ 2 + z.1.2 ^ 2) = (z.2.1.1 ^ 2 + z.2.1.2 ^ 2 + z.2.2 ^ 2))) := by
+    ext z
+    simp only [Finset.mem_filter]
+    constructor
+    · rintro ⟨hz, hlin, hPeq⟩
+      refine ⟨hz, hlin, ?_⟩
+      rw [eval_quadratic P hP, eval_quadratic P hP, eval_quadratic P hP,
+        eval_quadratic P hP, eval_quadratic P hP, eval_quadratic P hP] at hPeq
+      have hlin' : z.1.1.1 + z.1.1.2 + z.1.2 = z.2.1.1 + z.2.1.2 + z.2.2 := hlin
+      have hkey : P.coeff 2 * ((z.1.1.1 ^ 2 + z.1.1.2 ^ 2 + z.1.2 ^ 2) -
+          (z.2.1.1 ^ 2 + z.2.1.2 ^ 2 + z.2.2 ^ 2)) = 0 := by
+        linear_combination hPeq - P.coeff 1 * hlin'
+      rcases mul_eq_zero.mp hkey with h | h
+      · exact absurd h hc2
+      · linarith
+    · rintro ⟨hz, hlin, hsq⟩
+      refine ⟨hz, hlin, ?_⟩
+      rw [eval_quadratic P hP, eval_quadratic P hP, eval_quadratic P hP,
+        eval_quadratic P hP, eval_quadratic P hP, eval_quadratic P hP]
+      linear_combination P.coeff 2 * hsq + P.coeff 1 * hlin
+  rw [hset]
+  exact hC M hM A hA
+
 end Conjectures.Goldbach.SparsePolynomialSixthMomentAux
 
 open Conjectures.Goldbach.SparsePolynomialSixthMomentAux
@@ -5528,6 +5598,25 @@ theorem Conjectures.Goldbach.SparseQuadraticTwoParamSixthMoment
           (z.1.1.1 ^ 2 + z.1.1.2 ^ 2 + z.1.2 ^ 2) = (z.2.1.1 ^ 2 + z.2.1.2 ^ 2 + z.2.2 ^ 2))).card : ℝ) ≤
         C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 3 :=
   Conjectures.Goldbach.SparsePolynomialSixthMomentAux.sparse_quadratic_two_param_sixth hrep hε
+
+
+/-- Two-parameter sixth moment for a general quadratic `P`, conditional on the conic representation
+bound. -/
+theorem Conjectures.Goldbach.SparseGeneralQuadraticTwoParamSixthMoment (P : Polynomial ℤ)
+    (hP : P.natDegree = 2)
+    (hrep : ∀ n : ℤ, (((Finset.Icc (-(n.natAbs : ℤ)) (n.natAbs : ℤ)).product
+        (Finset.Icc (-(n.natAbs : ℤ)) (n.natAbs : ℤ))).filter
+        (fun p : ℤ × ℤ => 3 * p.1 ^ 2 + p.2 ^ 2 = n)).card ≤ 2 * n.natAbs.divisors.card + 1)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (M : ℤ) →
+      (((((A.product A).product A).product (((A.product A).product A))).filter
+        (fun z : ((ℤ × ℤ) × ℤ) × ((ℤ × ℤ) × ℤ) =>
+          (z.1.1.1 + z.1.1.2 + z.1.2) = (z.2.1.1 + z.2.1.2 + z.2.2) ∧
+          (P.eval z.1.1.1 + P.eval z.1.1.2 + P.eval z.1.2) =
+            (P.eval z.2.1.1 + P.eval z.2.1.2 + P.eval z.2.2))).card : ℝ) ≤
+        C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 3 :=
+  Conjectures.Goldbach.SparsePolynomialSixthMomentAux.sparse_general_quadratic_two_param_sixth
+    P hP hrep hε
 
 /-- The triple fibre with prescribed linear sum and `P`-sum for a cubic polynomial, in terms of the
 divisor count of `K = S³ − V`. -/
