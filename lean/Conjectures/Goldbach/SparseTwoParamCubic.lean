@@ -1366,3 +1366,11 @@ theorem Conjectures.Goldbach.SparseGeneralCubicTwoParamEighth (P : Polynomial �
         C * (M : ℝ) ^ ε * (A.card : ℝ) ^ 5 :=
   Conjectures.Goldbach.SparseTwoParamCubicAux.sparse_general_cubic_two_param_eighth
     P hP hc3 hc2 A M hA hM hε
+
+/-- The pure-cubic triple fibre: for fixed linear sum `s` and sum of cubes `v`, the number of
+triples in `A` is at most `τ(K)³` with `K = (s³ − v)/3`. -/
+theorem Conjectures.Goldbach.PureCubicTripleFibre (A : Finset ℕ) (hA : ∀ x ∈ A, 1 ≤ x)
+    (s : ℕ) (v : ℤ) :
+    (((A.product A).product A).filter (fun u => linSum u = s ∧ cubeSum u = v)).card ≤
+      ((s ^ 3 - v.toNat) / 3).divisors.card ^ 3 :=
+  Conjectures.Goldbach.SparseTwoParamCubicAux.card_triples_le A hA s v
