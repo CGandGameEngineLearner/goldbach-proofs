@@ -7,20 +7,21 @@
     "en": "Prove E(X) ≪ε X^(4/7+ε) unconditionally."
   },
   "brief": {
-    "zh": "对所有偶数 4≤n≤X 计数。公开基准为 Pintz–Althöfer v1 的 7/12；本题证明 4/7，节省 1/84，且不假设统一零点自由半平面。另一路径是直接控制例外集。",
-    "en": "Count all even integers in [4,X] that are not sums of two primes. Save 1/84 in the exponent against Pintz–Althöfer v1, with no zero-free hypothesis. Direct exceptional-set arguments are welcome."
+    "zh": "对所有偶数 4≤n≤X 计数。Pintz–Althöfer v1 的推论 2 给 7/12+ε，冻结目标将指数降至 4/7+ε。原整窗负能量前提已被核验反驳。直接估计实际漏点，或使用同一自适应弧宽上的已证主弧与待证次弧下界。",
+    "en": "Count all exceptions in [4,X]. Pintz and Althöfer v1, Corollary 2 gives 7/12+ε. This task asks for 4/7+ε. Verified Lean refuted the original whole-interval energy premise. Bound the actual exceptions or use the major and minor bounds with the same adaptive widths."
   },
   "source": "https://arxiv.org/abs/2610.15559v1",
   "program": "correlation",
   "track": "exceptional-set-four-sevenths",
   "depends_on": [
-    "L-goldbach-exception-four-sevenths-negative-energy",
-    "L-goldbach-exception-four-sevenths-counting-bridge"
+    "L-goldbach-adaptive-minor-negative-tail",
+    "L-goldbach-major-numerator-dilation"
   ],
   "role": "target",
   "parallel": true,
   "challenge_only": true,
   "imports": [
-    "Conjectures.Goldbach.ExceptionFourSeventhsCountingBridge"
+    "Conjectures.Goldbach.ExceptionFourSeventhsCountingBridge",
+    "Conjectures.Goldbach.MajorNumeratorDilation"
   ]
 }

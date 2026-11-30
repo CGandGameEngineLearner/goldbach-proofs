@@ -17,5 +17,6 @@
   "track": "exceptions",
   "role": "target",
   "module": "Conjectures.Goldbach.BinaryShiftSharedExponent",
-  "file": "lean/Conjectures/Goldbach/BinaryShiftSharedExponent.lean"
+  "file": "lean/Conjectures/Goldbach/BinaryShiftSharedExponent.lean",
+  "challenge_only": true
 }

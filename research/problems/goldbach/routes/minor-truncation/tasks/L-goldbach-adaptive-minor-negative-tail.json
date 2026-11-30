@@ -18,5 +18,6 @@
   "role": "lemma",
   "imports": [
     "Conjectures.Goldbach.MajorNumeratorDilation"
-  ]
+  ],
+  "challenge_only": true
 }

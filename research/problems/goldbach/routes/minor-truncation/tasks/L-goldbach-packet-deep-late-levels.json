@@ -17,5 +17,6 @@
   "track": "minor-truncation",
   "role": "target",
   "module": "Conjectures.Goldbach.PacketDeepLateLevels",
-  "file": "lean/Conjectures/Goldbach/PacketDeepLateLevels.lean"
+  "file": "lean/Conjectures/Goldbach/PacketDeepLateLevels.lean",
+  "challenge_only": true
 }

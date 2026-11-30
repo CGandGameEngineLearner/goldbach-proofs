@@ -17,5 +17,6 @@
   "track": "exceptions",
   "role": "target",
   "module": "Conjectures.Goldbach.BinaryShiftDyadicBandMass",
-  "file": "lean/Conjectures/Goldbach/BinaryShiftDyadicBandMass.lean"
+  "file": "lean/Conjectures/Goldbach/BinaryShiftDyadicBandMass.lean",
+  "challenge_only": true
 }

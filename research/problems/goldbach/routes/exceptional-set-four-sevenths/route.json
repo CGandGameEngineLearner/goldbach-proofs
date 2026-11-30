@@ -5,8 +5,8 @@
     "en": "An unconditional 4/7 Goldbach exceptional-set bound"
   },
   "description": {
-    "zh": "这条路线的产出是每个二倍区间内的例外个数上界。已核验的 L-goldbach-exception-four-sevenths-counting-bridge 用主弧下界和负能量估计得到 O(X^(4/7+ε)) 个例外。当前分析输入是 L-goldbach-exception-four-sevenths-negative-energy。排除剩余例外需要另一个逐点论证。",
-    "en": "This route bounds the number of exceptions in each dyadic interval. The verified L-goldbach-exception-four-sevenths-counting-bridge uses the major-arc floor and negative energy to give O(X^(4/7+ε)) exceptions. The analytical input is L-goldbach-exception-four-sevenths-negative-energy. Eliminating the remaining exceptions would require a pointwise argument."
+    "zh": "对每个二倍区间的实际漏点计数。原固定弧整窗负能量输入已有权威 Lean 反驳。已核验的 L-goldbach-exception-four-sevenths-counting-bridge 保留原条件结论。开放路线是直接控制例外，或在 L-goldbach-adaptive-minor-negative-tail 中为每个非例外偶数选择适用已证主弧下界的弧宽。自适应路线若完成将给 O(X^(4/7)) 的全局计数。排除剩余漏点还需逐点论证。",
+    "en": "Count the actual exceptions in each dyadic interval. Lean verification refuted the original whole-interval energy estimate for the fixed arcs. The verified counting bridge retains its conditional result. Study the exceptions directly, or choose arc widths for each nonexceptional target in L-goldbach-adaptive-minor-negative-tail. The adaptive route would give a global O(X^(4/7)) count. A separate pointwise argument must exclude the remaining exceptions."
   },
   "feeds": [
     "arc-budget"

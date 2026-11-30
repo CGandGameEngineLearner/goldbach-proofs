@@ -17,5 +17,6 @@
   "track": "minor-truncation",
   "role": "target",
   "module": "Conjectures.Goldbach.BulkBinaryPacket",
-  "file": "lean/Conjectures/Goldbach/BulkBinaryPacket.lean"
+  "file": "lean/Conjectures/Goldbach/BulkBinaryPacket.lean",
+  "challenge_only": true
 }

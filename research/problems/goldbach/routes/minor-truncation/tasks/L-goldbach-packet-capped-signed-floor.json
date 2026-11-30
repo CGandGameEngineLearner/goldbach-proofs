@@ -17,5 +17,6 @@
   "track": "minor-truncation",
   "role": "target",
   "module": "Conjectures.Goldbach.PacketCappedSignedFloor",
-  "file": "lean/Conjectures/Goldbach/PacketCappedSignedFloor.lean"
+  "file": "lean/Conjectures/Goldbach/PacketCappedSignedFloor.lean",
+  "challenge_only": true
 }

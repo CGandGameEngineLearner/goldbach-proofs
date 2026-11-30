@@ -13,5 +13,6 @@
   "program": "correlation",
   "parallel": true,
   "depends_on": [],
-  "role": "lemma"
+  "role": "lemma",
+  "challenge_only": true
 }

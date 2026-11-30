@@ -17,5 +17,6 @@
   "track": "minor-truncation",
   "role": "target",
   "module": "Conjectures.Goldbach.BulkOffCoherence",
-  "file": "lean/Conjectures/Goldbach/BulkOffCoherence.lean"
+  "file": "lean/Conjectures/Goldbach/BulkOffCoherence.lean",
+  "challenge_only": true
 }

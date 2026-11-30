@@ -16,5 +16,6 @@
   "track": "exceptions",
   "role": "target",
   "parallel": true,
-  "challenge_only": true
+  "challenge_only": true,
+  "claims_closed": true
 }

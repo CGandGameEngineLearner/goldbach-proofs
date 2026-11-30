@@ -17,5 +17,6 @@
   "track": "odd-character-interference",
   "role": "target",
   "module": "Conjectures.Goldbach.DyadicCellReflectedCancellation",
-  "file": "lean/Conjectures/Goldbach/DyadicCellReflectedCancellation.lean"
+  "file": "lean/Conjectures/Goldbach/DyadicCellReflectedCancellation.lean",
+  "challenge_only": true
 }

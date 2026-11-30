@@ -16,5 +16,6 @@
   "track": "rough-fifth-parity",
   "role": "target",
   "module": "Conjectures.Goldbach.RoughFifthLiouville",
-  "file": "lean/Conjectures/Goldbach/RoughFifthLiouville.lean"
+  "file": "lean/Conjectures/Goldbach/RoughFifthLiouville.lean",
+  "challenge_only": true
 }

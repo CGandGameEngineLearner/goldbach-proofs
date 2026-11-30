@@ -17,5 +17,6 @@
   "track": "minor-truncation",
   "role": "target",
   "module": "Conjectures.Goldbach.PacketMangoldtResonantEnergy",
-  "file": "lean/Conjectures/Goldbach/PacketMangoldtResonantEnergy.lean"
+  "file": "lean/Conjectures/Goldbach/PacketMangoldtResonantEnergy.lean",
+  "challenge_only": true
 }

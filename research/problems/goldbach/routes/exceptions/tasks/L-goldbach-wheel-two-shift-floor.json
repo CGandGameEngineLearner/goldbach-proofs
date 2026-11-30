@@ -16,5 +16,6 @@
   "track": "exceptions",
   "role": "conditional",
   "module": "Conjectures.Goldbach.WheelTwoShiftFloor",
-  "file": "lean/Conjectures/Goldbach/WheelTwoShiftFloor.lean"
+  "file": "lean/Conjectures/Goldbach/WheelTwoShiftFloor.lean",
+  "challenge_only": true
 }

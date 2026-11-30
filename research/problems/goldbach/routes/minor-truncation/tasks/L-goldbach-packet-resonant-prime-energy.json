@@ -17,5 +17,6 @@
   "track": "minor-truncation",
   "role": "target",
   "module": "Conjectures.Goldbach.PacketResonantPrimeEnergy",
-  "file": "lean/Conjectures/Goldbach/PacketResonantPrimeEnergy.lean"
+  "file": "lean/Conjectures/Goldbach/PacketResonantPrimeEnergy.lean",
+  "challenge_only": true
 }

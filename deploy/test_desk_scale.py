@@ -633,10 +633,16 @@ class RetiredStatusTest(DeskServerTestCase):
 
         listing = self.request("/api/tasks?limit=1")
         self.assertNotEqual(listing["tasks"][0]["id"], explicit)
-        last = f"/api/tasks?limit=1&offset={listing['available'] - 1}"
-        last_task = self.request(last)["tasks"][0]
-        self.assertIs(last_task["challenge_only"], True)
-        self.assertEqual(last_task["id"], explicit)
+        catalogue = json.loads((self.folder / "gaps.json").read_text(encoding="utf-8"))
+        explicit_ids = {
+            gap["id"] for gap in catalogue["gaps"]
+            if reductions.goldbach_requires_explicit_claim(gap) and not gap.get("claims_closed")
+        }
+        explicit_ids.add(explicit)
+        tail_start = listing["available"] - len(explicit_ids)
+        tail = self.request(f"/api/tasks?limit={len(explicit_ids)}&offset={tail_start}")["tasks"]
+        self.assertEqual({gap["id"] for gap in tail}, explicit_ids)
+        self.assertTrue(all(gap["challenge_only"] for gap in tail))
 
         detail = self.request("/api/task?" + urlencode({"lemma": explicit}))
         self.assertEqual(detail["file"], descriptor["file"])

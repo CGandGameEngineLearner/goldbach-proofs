@@ -17,5 +17,6 @@
   "track": "exceptions",
   "role": "target",
   "module": "Conjectures.Goldbach.BinaryShiftCrossBandOverlap",
-  "file": "lean/Conjectures/Goldbach/BinaryShiftCrossBandOverlap.lean"
+  "file": "lean/Conjectures/Goldbach/BinaryShiftCrossBandOverlap.lean",
+  "challenge_only": true
 }

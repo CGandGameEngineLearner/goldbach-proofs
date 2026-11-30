@@ -15,5 +15,6 @@
   "depends_on": [],
   "track": "representations",
   "role": "lemma",
-  "imports": []
+  "imports": [],
+  "challenge_only": true
 }

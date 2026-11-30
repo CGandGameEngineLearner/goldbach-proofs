@@ -14710,8 +14710,8 @@
         "en": "Bound the squared negative minor-arc contributions on a dyadic interval by O(X^(18/7+ε))."
       },
       "brief": {
-        "zh": "只估计负部，允许正贡献。原主弧边界随 n 改变，不能直接对变动的掩码使用固定区间 Parseval。",
-        "en": "Exploit the negative-part restriction. The arc mask moves with n, so fixed-mask Parseval alone does not give the claim."
+        "zh": "平台已核验反驳。取 X=2^k，沿特定小素数模数的偶数切片，固定弧次弧负部平方和至少为常数乘 X³/k⁸，排除 ε=1/7 的原冻结上界。证明在 Conjectures.Cuts.Refutee612a6c44181605546805d88。自适应弧宽和实际漏点子集是独立任务。",
+        "en": "Lean verification refuted this bound. A residue slice of even targets at X=2^k gives a lower bound of order X³/k⁸. This exceeds the frozen upper bound at ε=1/7. See Conjectures.Cuts.Refutee612a6c44181605546805d88. Separate tasks study adaptive arc widths and the actual exceptions."
       },
       "source": "https://arxiv.org/abs/2610.15559v1",
       "program": "correlation",
@@ -14739,21 +14739,22 @@
         "en": "Prove E(X) ≪ε X^(4/7+ε) unconditionally."
       },
       "brief": {
-        "zh": "对所有偶数 4≤n≤X 计数。公开基准为 Pintz–Althöfer v1 的 7/12；本题证明 4/7，节省 1/84，且不假设统一零点自由半平面。另一路径是直接控制例外集。",
-        "en": "Count all even integers in [4,X] that are not sums of two primes. Save 1/84 in the exponent against Pintz–Althöfer v1, with no zero-free hypothesis. Direct exceptional-set arguments are welcome."
+        "zh": "对所有偶数 4≤n≤X 计数。Pintz–Althöfer v1 的推论 2 给 7/12+ε，冻结目标将指数降至 4/7+ε。原整窗负能量前提已被核验反驳。直接估计实际漏点，或使用同一自适应弧宽上的已证主弧与待证次弧下界。",
+        "en": "Count all exceptions in [4,X]. Pintz and Althöfer v1, Corollary 2 gives 7/12+ε. This task asks for 4/7+ε. Verified Lean refuted the original whole-interval energy premise. Bound the actual exceptions or use the major and minor bounds with the same adaptive widths."
       },
       "source": "https://arxiv.org/abs/2610.15559v1",
       "program": "correlation",
       "track": "exceptional-set-four-sevenths",
       "depends_on": [
-        "L-goldbach-exception-four-sevenths-negative-energy",
-        "L-goldbach-exception-four-sevenths-counting-bridge"
+        "L-goldbach-adaptive-minor-negative-tail",
+        "L-goldbach-major-numerator-dilation"
       ],
       "role": "target",
       "parallel": true,
       "challenge_only": true,
       "imports": [
-        "Conjectures.Goldbach.ExceptionFourSeventhsCountingBridge"
+        "Conjectures.Goldbach.ExceptionFourSeventhsCountingBridge",
+        "Conjectures.Goldbach.MajorNumeratorDilation"
       ],
       "file": "lean/Conjectures/Goldbach/ExceptionFourSeventhsUnconditional.lean",
       "module": "Conjectures.Goldbach.ExceptionFourSeventhsUnconditional",
@@ -14825,6 +14826,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.BinaryShiftCentralHit",
       "file": "lean/Conjectures/Goldbach/BinaryShiftCentralHit.lean",
+      "challenge_only": true,
       "route_source": "exceptions"
     },
     {
@@ -14847,6 +14849,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.BinaryShiftCrossBandOverlap",
       "file": "lean/Conjectures/Goldbach/BinaryShiftCrossBandOverlap.lean",
+      "challenge_only": true,
       "route_source": "exceptions"
     },
     {
@@ -14869,6 +14872,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.BinaryShiftDyadicBandMass",
       "file": "lean/Conjectures/Goldbach/BinaryShiftDyadicBandMass.lean",
+      "challenge_only": true,
       "route_source": "exceptions"
     },
     {
@@ -14937,6 +14941,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.BinaryShiftSharedExponent",
       "file": "lean/Conjectures/Goldbach/BinaryShiftSharedExponent.lean",
+      "challenge_only": true,
       "route_source": "exceptions"
     },
     {
@@ -16370,6 +16375,7 @@
       "role": "target",
       "parallel": true,
       "challenge_only": true,
+      "claims_closed": true,
       "file": "lean/Conjectures/Goldbach/RomanovSeparatedBandSupport.lean",
       "module": "Conjectures.Goldbach.RomanovSeparatedBandSupport",
       "route_source": "exceptions"
@@ -16605,6 +16611,7 @@
       "role": "conditional",
       "module": "Conjectures.Goldbach.WheelTwoShiftFloor",
       "file": "lean/Conjectures/Goldbach/WheelTwoShiftFloor.lean",
+      "challenge_only": true,
       "route_source": "exceptions"
     },
     {
@@ -16695,6 +16702,7 @@
       "challenge_only": true,
       "depends_on": [],
       "imports": [],
+      "claims_closed": true,
       "file": "lean/Conjectures/Goldbach/WindowPowerException.lean",
       "module": "Conjectures.Goldbach.WindowPowerException",
       "route_source": "exceptions"
@@ -19719,8 +19727,8 @@
       ],
       "role": "lemma",
       "track": "frontier-type2-dyadic-matrix",
-      "module": "Conjectures.Goldbach.B22ExtendedExteriorReduction",
       "file": "lean/Conjectures/Goldbach/B22ExtendedExteriorReduction.lean",
+      "module": "Conjectures.Goldbach.B22ExtendedExteriorReduction",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
     },
@@ -20380,6 +20388,7 @@
       "imports": [
         "Conjectures.Goldbach.MajorNumeratorDilation"
       ],
+      "challenge_only": true,
       "file": "lean/Conjectures/Goldbach/AdaptiveMinorNegativeTail.lean",
       "module": "Conjectures.Goldbach.AdaptiveMinorNegativeTail",
       "track": "minor-truncation",
@@ -20405,6 +20414,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.BulkBinaryDefect",
       "file": "lean/Conjectures/Goldbach/BulkBinaryDefect.lean",
+      "challenge_only": true,
       "route_source": "minor-truncation"
     },
     {
@@ -20427,6 +20437,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.BulkBinaryPacket",
       "file": "lean/Conjectures/Goldbach/BulkBinaryPacket.lean",
+      "challenge_only": true,
       "route_source": "minor-truncation"
     },
     {
@@ -20558,6 +20569,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.BulkFixed288",
       "file": "lean/Conjectures/Goldbach/BulkFixed288.lean",
+      "challenge_only": true,
       "route_source": "minor-truncation"
     },
     {
@@ -20623,6 +20635,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.BulkOffCoherence",
       "file": "lean/Conjectures/Goldbach/BulkOffCoherence.lean",
+      "challenge_only": true,
       "route_source": "minor-truncation"
     },
     {
@@ -21233,6 +21246,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.PacketCappedSignedFloor",
       "file": "lean/Conjectures/Goldbach/PacketCappedSignedFloor.lean",
+      "challenge_only": true,
       "route_source": "minor-truncation"
     },
     {
@@ -21255,6 +21269,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.PacketDeepLateLevels",
       "file": "lean/Conjectures/Goldbach/PacketDeepLateLevels.lean",
+      "challenge_only": true,
       "route_source": "minor-truncation"
     },
     {
@@ -21299,6 +21314,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.PacketDeepSpikeEnergy",
       "file": "lean/Conjectures/Goldbach/PacketDeepSpikeEnergy.lean",
+      "challenge_only": true,
       "route_source": "minor-truncation"
     },
     {
@@ -21321,6 +21337,8 @@
       "role": "target",
       "module": "Conjectures.Goldbach.PacketDeepWeakLevels",
       "file": "lean/Conjectures/Goldbach/PacketDeepWeakLevels.lean",
+      "challenge_only": true,
+      "claims_closed": true,
       "route_source": "minor-truncation"
     },
     {
@@ -21589,6 +21607,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.PacketLongWheelExcess",
       "file": "lean/Conjectures/Goldbach/PacketLongWheelExcess.lean",
+      "challenge_only": true,
       "route_source": "minor-truncation"
     },
     {
@@ -21633,6 +21652,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.PacketMangoldtResonantEnergy",
       "file": "lean/Conjectures/Goldbach/PacketMangoldtResonantEnergy.lean",
+      "challenge_only": true,
       "route_source": "minor-truncation"
     },
     {
@@ -21941,6 +21961,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.PacketResonantPrimeEnergy",
       "file": "lean/Conjectures/Goldbach/PacketResonantPrimeEnergy.lean",
+      "challenge_only": true,
       "route_source": "minor-truncation"
     },
     {
@@ -22519,6 +22540,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.DyadicCellReflectedCancellation",
       "file": "lean/Conjectures/Goldbach/DyadicCellReflectedCancellation.lean",
+      "challenge_only": true,
       "route_source": "odd-character-interference"
     },
     {
@@ -22910,8 +22932,8 @@
         "en": "Conjecture: low mean-square error for adjacent central arrivals"
       },
       "brief": {
-        "zh": "用局部因子构造预测。允许例外，控制误差平方总量；下游用已证的漏点能量引理。",
-        "en": "Build a local-factor predictor. Exceptions are allowed; bound the squared errors in aggregate."
+        "zh": "原预测式由同组否定题结案。模 30 的 26 类给出反例。沿三邻点窗口继续研究时使用独立冻结的 L-goldbach-beaumont-three-target-window。",
+        "en": "The verified companion refutation settled this prediction. The counterexample uses the residue class 26 modulo 30. The separate three-target window task remains open."
       },
       "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/representations/beaumont-geometric-tools.md",
       "program": "correlation",
@@ -23211,6 +23233,7 @@
       "track": "representations",
       "role": "lemma",
       "imports": [],
+      "challenge_only": true,
       "file": "lean/Conjectures/Goldbach/BeaumontThreeTargetWindow.lean",
       "module": "Conjectures.Goldbach.BeaumontThreeTargetWindow",
       "route_source": "representations"
@@ -23691,6 +23714,7 @@
       ],
       "track": "representations",
       "role": "target",
+      "challenge_only": true,
       "route_source": "representations"
     },
     {
@@ -23762,6 +23786,7 @@
       ],
       "track": "representations",
       "role": "target",
+      "challenge_only": true,
       "route_source": "representations"
     },
     {
@@ -24009,6 +24034,7 @@
       "parallel": true,
       "depends_on": [],
       "role": "lemma",
+      "challenge_only": true,
       "file": "lean/Conjectures/Goldbach/GrimmeltLogEndpoint.lean",
       "module": "Conjectures.Goldbach.GrimmeltLogEndpoint",
       "track": "representations",
@@ -24102,6 +24128,7 @@
       "parallel": true,
       "depends_on": [],
       "role": "lemma",
+      "challenge_only": true,
       "file": "lean/Conjectures/Goldbach/ShortWindowPowerExceptions.lean",
       "module": "Conjectures.Goldbach.ShortWindowPowerExceptions",
       "track": "representations",
@@ -24279,6 +24306,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.RoughFifthLiouville",
       "file": "lean/Conjectures/Goldbach/RoughFifthLiouville.lean",
+      "challenge_only": true,
       "route_source": "rough-fifth-parity"
     },
     {
@@ -24342,6 +24370,7 @@
       "role": "target",
       "module": "Conjectures.Goldbach.RoughFifthTriples",
       "file": "lean/Conjectures/Goldbach/RoughFifthTriples.lean",
+      "challenge_only": true,
       "route_source": "rough-fifth-parity"
     },
     {
@@ -25281,7 +25310,7 @@
         "L-goldbach-frontier-medcore-model-floor"
       ],
       "parallel": true,
-      "challenge_only": false,
+      "challenge_only": true,
       "imports": [
         "Conjectures.Goldbach.FrontierMedcoreModelFloor"
       ],
@@ -25308,7 +25337,7 @@
         "L-goldbach-skirt-paired-annulus-kernel"
       ],
       "parallel": true,
-      "challenge_only": false,
+      "challenge_only": true,
       "imports": [
         "Conjectures.Goldbach.SkirtPairedAnnulusKernel"
       ],
@@ -25892,8 +25921,8 @@
         "en": "An unconditional 4/7 Goldbach exceptional-set bound"
       },
       "description": {
-        "zh": "这条路线的产出是每个二倍区间内的例外个数上界。已核验的 L-goldbach-exception-four-sevenths-counting-bridge 用主弧下界和负能量估计得到 O(X^(4/7+ε)) 个例外。当前分析输入是 L-goldbach-exception-four-sevenths-negative-energy。排除剩余例外需要另一个逐点论证。",
-        "en": "This route bounds the number of exceptions in each dyadic interval. The verified L-goldbach-exception-four-sevenths-counting-bridge uses the major-arc floor and negative energy to give O(X^(4/7+ε)) exceptions. The analytical input is L-goldbach-exception-four-sevenths-negative-energy. Eliminating the remaining exceptions would require a pointwise argument."
+        "zh": "对每个二倍区间的实际漏点计数。原固定弧整窗负能量输入已有权威 Lean 反驳。已核验的 L-goldbach-exception-four-sevenths-counting-bridge 保留原条件结论。开放路线是直接控制例外，或在 L-goldbach-adaptive-minor-negative-tail 中为每个非例外偶数选择适用已证主弧下界的弧宽。自适应路线若完成将给 O(X^(4/7)) 的全局计数。排除剩余漏点还需逐点论证。",
+        "en": "Count the actual exceptions in each dyadic interval. Lean verification refuted the original whole-interval energy estimate for the fixed arcs. The verified counting bridge retains its conditional result. Study the exceptions directly, or choose arc widths for each nonexceptional target in L-goldbach-adaptive-minor-negative-tail. The adaptive route would give a global O(X^(4/7)) count. A separate pointwise argument must exclude the remaining exceptions."
       },
       "feeds": [
         "arc-budget"

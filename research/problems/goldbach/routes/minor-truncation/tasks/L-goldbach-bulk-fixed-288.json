@@ -17,5 +17,6 @@
   "track": "minor-truncation",
   "role": "target",
   "module": "Conjectures.Goldbach.BulkFixed288",
-  "file": "lean/Conjectures/Goldbach/BulkFixed288.lean"
+  "file": "lean/Conjectures/Goldbach/BulkFixed288.lean",
+  "challenge_only": true
 }

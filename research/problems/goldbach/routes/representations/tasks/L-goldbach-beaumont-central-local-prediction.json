@@ -6,8 +6,8 @@
     "en": "Conjecture: low mean-square error for adjacent central arrivals"
   },
   "brief": {
-    "zh": "用局部因子构造预测。允许例外，控制误差平方总量；下游用已证的漏点能量引理。",
-    "en": "Build a local-factor predictor. Exceptions are allowed; bound the squared errors in aggregate."
+    "zh": "原预测式由同组否定题结案。模 30 的 26 类给出反例。沿三邻点窗口继续研究时使用独立冻结的 L-goldbach-beaumont-three-target-window。",
+    "en": "The verified companion refutation settled this prediction. The counterexample uses the residue class 26 modulo 30. The separate three-target window task remains open."
   },
   "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/representations/beaumont-geometric-tools.md",
   "program": "correlation",

@@ -17,5 +17,6 @@
   "track": "minor-truncation",
   "role": "target",
   "module": "Conjectures.Goldbach.PacketDeepSpikeEnergy",
-  "file": "lean/Conjectures/Goldbach/PacketDeepSpikeEnergy.lean"
+  "file": "lean/Conjectures/Goldbach/PacketDeepSpikeEnergy.lean",
+  "challenge_only": true
 }

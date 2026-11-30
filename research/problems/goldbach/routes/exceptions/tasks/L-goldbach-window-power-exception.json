@@ -16,5 +16,6 @@
   "parallel": true,
   "challenge_only": true,
   "depends_on": [],
-  "imports": []
+  "imports": [],
+  "claims_closed": true
 }

@@ -17,5 +17,6 @@
   "track": "exceptions",
   "role": "target",
   "module": "Conjectures.Goldbach.BinaryShiftCentralHit",
-  "file": "lean/Conjectures/Goldbach/BinaryShiftCentralHit.lean"
+  "file": "lean/Conjectures/Goldbach/BinaryShiftCentralHit.lean",
+  "challenge_only": true
 }

@@ -17,7 +17,7 @@
     "L-goldbach-frontier-medcore-model-floor"
   ],
   "parallel": true,
-  "challenge_only": false,
+  "challenge_only": true,
   "imports": [
     "Conjectures.Goldbach.FrontierMedcoreModelFloor"
   ]

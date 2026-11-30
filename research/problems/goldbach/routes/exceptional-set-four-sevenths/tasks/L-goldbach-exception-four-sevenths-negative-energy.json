@@ -6,8 +6,8 @@
     "en": "Bound the squared negative minor-arc contributions on a dyadic interval by O(X^(18/7+ε))."
   },
   "brief": {
-    "zh": "只估计负部，允许正贡献。原主弧边界随 n 改变，不能直接对变动的掩码使用固定区间 Parseval。",
-    "en": "Exploit the negative-part restriction. The arc mask moves with n, so fixed-mask Parseval alone does not give the claim."
+    "zh": "平台已核验反驳。取 X=2^k，沿特定小素数模数的偶数切片，固定弧次弧负部平方和至少为常数乘 X³/k⁸，排除 ε=1/7 的原冻结上界。证明在 Conjectures.Cuts.Refutee612a6c44181605546805d88。自适应弧宽和实际漏点子集是独立任务。",
+    "en": "Lean verification refuted this bound. A residue slice of even targets at X=2^k gives a lower bound of order X³/k⁸. This exceeds the frozen upper bound at ε=1/7. See Conjectures.Cuts.Refutee612a6c44181605546805d88. Separate tasks study adaptive arc widths and the actual exceptions."
   },
   "source": "https://arxiv.org/abs/2610.15559v1",
   "program": "correlation",

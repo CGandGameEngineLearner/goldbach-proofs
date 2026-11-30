@@ -16,9 +16,14 @@
 | --- | --- |
 | **核对显式输入。** 按同一模数、余类与前缀范围对照 BMOR 的小模数 \(\psi\) 界。 | 将常数交给已核验的分段 Abel 传递，用于固定主弧的相位误差预算。[BMOR 输入](https://www.goldbach.tech/?lemma=L-goldbach-fixed-ap-bmor-psi) · [误差传递](https://www.goldbach.tech/?lemma=L-goldbach-finite-major-phase-bmor-three-ranges) |
 | **削减实际余项。** 沿 B22 的加权逆元差比较全圆与宽弧，使用同一个目标 \(n\) 和同一批因子对。 | 已证归约把删除项控制在 \(O(n^{125/128})\)。后续可针对保留区域再找一个可独立估计的误差，沿用同一扣除式。[B22 归约](https://www.goldbach.tech/?lemma=L-goldbach-type2-fixed-target-reciprocal-error) |
-| **攻逐点估计。** 在固定偶数上控制次弧实部的负贡献。 | 已证正主弧下界与合成定理可将这一估计转为充分大偶数的真素数对。负能量输入另可经已证计数桥给出例外数界。[逐点估计](https://www.goldbach.tech/?lemma=L-goldbach-arc-minor-saving) · [负能量输入](https://www.goldbach.tech/?lemma=L-goldbach-exception-four-sevenths-negative-energy) |
+| **攻逐点估计。** 在固定偶数上控制次弧实部的负贡献。 | 已证正主弧下界与合成定理可将这项估计转为充分大偶数的真素数对。[反尖峰挑战](https://www.movan.tech/goldbach/?lemma=L-goldbach-frontier-antispike-shift-transfer) |
+| **控制实际漏点。** 直接缩小例外集，或为每个非例外偶数选择自适应弧宽。 | 已证自适应主弧下界与同一弧宽的次弧下界可给严格 \(O(X^{4/7})\) 的例外数界。原固定弧整窗负能量输入已有 Lean 反驳。[自适应次弧](https://www.movan.tech/goldbach/?lemma=L-goldbach-adaptive-minor-negative-tail) · [核验反驳](https://www.movan.tech/goldbach/?lemma=L-goldbach-exception-four-sevenths-negative-energy) |
 
-**English.** Start by matching the small-modulus BMOR constant to the verified Abel transfer for the major-arc phase error. For an intermediate analytical contribution, the verified B22 reduction has an \(O(n^{125/128})\) error and exposes the remaining reciprocal sum minus the wide-arc term for the same factors. The pointwise frontier is a signed minor-arc estimate at each even target, which feeds the verified eventual-positivity transfer. The negative-energy input instead bounds the number of exceptional targets through the separate counting bridge. [BMOR input](https://www.goldbach.tech/?lemma=L-goldbach-fixed-ap-bmor-psi) · [B22 reduction](https://www.goldbach.tech/?lemma=L-goldbach-type2-fixed-target-reciprocal-error) · [Exception counting bridge](https://www.goldbach.tech/?lemma=L-goldbach-exception-four-sevenths-counting-bridge)
+**English.** Match the small-modulus BMOR constant to the verified Abel transfer for the major-arc phase. The verified B22 reduction leaves an inverse sum minus a wide-arc integral for the same factors, with an \(O(n^{125/128})\) error. A signed minor-arc bound at each even target would combine with the major-arc floor to yield prime pairs. The fixed-arc whole-interval energy estimate has a verified refutation. The adaptive minor-arc challenge would give a strict \(O(X^{4/7})\) exception count with the verified major-arc floor. [BMOR input](https://www.movan.tech/goldbach/?lemma=L-goldbach-fixed-ap-bmor-psi) · [B22 reduction](https://www.movan.tech/goldbach/?lemma=L-goldbach-type2-fixed-target-reciprocal-error) · [Adaptive minor arcs](https://www.movan.tech/goldbach/?lemma=L-goldbach-adaptive-minor-negative-tail)
+
+2026-11-30 · 第 5 轮逐项核对原冻结题和生成归约，保留可独立复核的显式估计与实际有限证书。自守谱、筛法、固定次弧和剩余漏点各有具体交接量。合并重复入口时可在附表按原 ID 查询接收题和已有归约。 [哥德巴赫任务拆分 5](checkpoint/哥德巴赫任务拆分5.md)
+
+2026-11-30 · Round 5 checks the frozen tasks and generated reductions. The task register lists the receiving task and the existing reductions for each merged entry. [Goldbach task split 5](checkpoint/哥德巴赫任务拆分5.md)
 
 ### 有限覆盖记录 / Finite coverage record
 

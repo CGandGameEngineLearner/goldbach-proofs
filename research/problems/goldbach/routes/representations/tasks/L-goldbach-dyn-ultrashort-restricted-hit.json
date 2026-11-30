@@ -19,5 +19,6 @@
     "Mathlib"
   ],
   "track": "representations",
-  "role": "target"
+  "role": "target",
+  "challenge_only": true
 }

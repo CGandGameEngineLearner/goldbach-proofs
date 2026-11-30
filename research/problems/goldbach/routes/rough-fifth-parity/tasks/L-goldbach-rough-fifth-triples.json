@@ -16,5 +16,6 @@
   "track": "rough-fifth-parity",
   "role": "target",
   "module": "Conjectures.Goldbach.RoughFifthTriples",
-  "file": "lean/Conjectures/Goldbach/RoughFifthTriples.lean"
+  "file": "lean/Conjectures/Goldbach/RoughFifthTriples.lean",
+  "challenge_only": true
 }
