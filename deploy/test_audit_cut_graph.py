@@ -614,6 +614,103 @@ class Provenance(AuditCase):
         self.assertEqual(code, 1)
         self.assertIn("provenance_inconsistent", found)
 
+    def test_route_parent_anchor_is_checked_against_the_origin_reduction(self):
+        # healthy(): c2 is cut from c1, and register() makes c2 inherit c1's
+        # route_parent (L-goldbach-root). The check must follow that anchor,
+        # not demand route_parent == the immediate parent c1.
+        path, fix = self.fixture()
+        fix.healthy()
+        code, found, report, output = self.run_json(path)
+        self.assertEqual(code, 0, output)
+        self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 6})
+        # Every route points at the static root; without --gaps the root's
+        # existence cannot be confirmed and must be reported as unverified,
+        # not as a broken relation.
+        self.assertEqual(report["provenance_unverified"], 6)
+        self.assertIn("provenance_unverified", found)
+
+    def test_gaps_catalogue_verifies_the_static_root_anchor(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        gaps = self.dir / "gaps.json"
+        gaps.write_text(json.dumps({"gaps": [
+            {"id": "L-goldbach-root", "statement": "root proposition"},
+        ]}), encoding="utf-8")
+        code, found, report, output = self.run_json(path, "--gaps", str(gaps))
+        self.assertEqual(code, 0, output)
+        self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 6})
+        self.assertEqual(report["provenance_unverified"], 0)
+        self.assertNotIn("provenance_unverified", found)
+
+    def test_route_parent_mismatch_is_reported(self):
+        path, fix = self.fixture()
+        ids = fix.healthy()
+        # g1 is cut from c2; register() anchors it at c2's route_parent (root).
+        g1 = ids["g1"]
+        data = json.loads(fix.conn.execute("SELECT descriptor FROM cut_tasks WHERE id=?", (g1,)).fetchone()[0])
+        data["route_parent"] = "L-goldbach-other"
+        fix.conn.execute("UPDATE cut_tasks SET descriptor=? WHERE id=?", (json.dumps(data), g1))
+        fix.conn.commit()
+        code, _, report, _ = self.run_json(path)
+        self.assertEqual(code, 0)  # default mode reports counts only
+        self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 5})
+        code, found, _, output = self.run_json(path, "--include-provenance")
+        self.assertEqual(code, 1)
+        self.assertIn("provenance_inconsistent", found)
+        self.assertIn("origin reduction parent", output)
+
+    def test_origin_run_without_reduction_is_reported(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        task = fix.task("no reduction statement", origin_run=77)
+        fix.opening(task)
+        fix.lease(77, "L-goldbach-root")
+        fix.conn.commit()
+        code, found, _, output = self.run_json(path, "--include-provenance")
+        self.assertEqual(code, 1, output)
+        self.assertIn("provenance_inconsistent", found)
+        self.assertIn("origin run has no reduction", output)
+
+    def test_route_parent_pointing_to_a_missing_dynamic_task_is_reported(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        ghost = "L-goldbach-cut-" + "0" * 24
+        task = fix.task("ghost route statement", origin_run=88, route_parent=ghost)
+        fix.opening(task)
+        fix.lease(88, "L-goldbach-root")
+        fix.reduction(88, "L-goldbach-root")
+        fix.conn.commit()
+        code, found, _, output = self.run_json(path, "--include-provenance")
+        self.assertEqual(code, 1, output)
+        self.assertIn("provenance_inconsistent", found)
+        self.assertIn("dynamic task that does not exist", output)
+
+    def test_static_route_parent_inheritance_is_verified_with_gaps(self):
+        # A cut of a static segment task inherits the segment's route_parent,
+        # not the segment id; the check must mirror that inheritance.
+        path, fix = self.fixture()
+        ids = fix.healthy()
+        task = fix.task("segment child statement", origin_run=90,
+                        route_parent="L-goldbach-root")
+        fix.opening(task)
+        fix.lease(90, "L-goldbach-segment")
+        fix.reduction(90, "L-goldbach-segment")
+        fix.premise(90, 1, task)
+        fix.premise(90, 2, ids["c1"])
+        fix.sync_origins()
+        fix.conn.commit()
+        gaps = self.dir / "gaps.json"
+        gaps.write_text(json.dumps({"gaps": [
+            {"id": "L-goldbach-root", "statement": "root proposition"},
+            {"id": "L-goldbach-segment", "route_parent": "L-goldbach-root",
+             "statement": "segment proposition"},
+        ]}), encoding="utf-8")
+        code, found, report, output = self.run_json(path, "--gaps", str(gaps))
+        self.assertEqual(code, 0, output)
+        self.assertEqual(report["provenance_complete"], {"tasks": 7, "complete": 7})
+        self.assertEqual(report["provenance_unverified"], 0)
+        self.assertNotIn("provenance_unverified", found)
+
 
 class FailClosed(AuditCase):
     def test_missing_tables(self):
