@@ -174,6 +174,65 @@ def inactive_tasks(conn):
     """)}
 
 
+# Claim policy for the quadratic-primes cuts reviewed on 2026-11-30.
+CUT_CLAIMS_CLOSED |= frozenset({
+    "L-quadratic-primes-cut-00594f00523971543dfaa1dd",
+    "L-quadratic-primes-cut-12d437bb2aa12239fcdfa140",
+    "L-quadratic-primes-cut-15b89bc7f7148b012f092509",
+    "L-quadratic-primes-cut-1bc8c252bca91015637b9c75",
+    "L-quadratic-primes-cut-29e9ae5621c494f576cd24f3",
+    "L-quadratic-primes-cut-2a27fd9fbede352d5541b580",
+    "L-quadratic-primes-cut-3299b3ea9950144f86f38fd1",
+    "L-quadratic-primes-cut-33aab972329b2b91b9aa948c",
+    "L-quadratic-primes-cut-35eee663fa65adbed858f760",
+    "L-quadratic-primes-cut-4bec4f9a0c4b02d774eb0544",
+    "L-quadratic-primes-cut-4c6301f00e77d47e4d75cf89",
+    "L-quadratic-primes-cut-527d11bf3f997273afb96be3",
+    "L-quadratic-primes-cut-52fcabea281d9ff3ee5d4c94",
+    "L-quadratic-primes-cut-55300b98ffe8d80c9fb43f99",
+    "L-quadratic-primes-cut-5adaeee8891dd8b00205a22e",
+    "L-quadratic-primes-cut-61a92aa1d4e0c12e23a64cfb",
+    "L-quadratic-primes-cut-624d8bd7c956c8da4819ae69",
+    "L-quadratic-primes-cut-6a6772bdc6679a644c953779",
+    "L-quadratic-primes-cut-6b8fda421d0f97acd9a4a33f",
+    "L-quadratic-primes-cut-731639161d344a3197cedb23",
+    "L-quadratic-primes-cut-7528abc4397437fcfd637f37",
+    "L-quadratic-primes-cut-7f2665127ad606719344bfa7",
+    "L-quadratic-primes-cut-8438330f238b54efc31d216a",
+    "L-quadratic-primes-cut-8550f6705bcc3544499f3309",
+    "L-quadratic-primes-cut-874414d4f80eb8d8617987fa",
+    "L-quadratic-primes-cut-8d158e3dc161f2568be08321",
+    "L-quadratic-primes-cut-8fb691eb3b7bdcf0ed4f8ae3",
+    "L-quadratic-primes-cut-979e357b506d1cad2ed9af16",
+    "L-quadratic-primes-cut-9904ae33e75773a63f293ecd",
+    "L-quadratic-primes-cut-9c281af90a10104578ebb3b4",
+    "L-quadratic-primes-cut-9f4050676aa93882782c60e5",
+    "L-quadratic-primes-cut-a53f6b2b0ca02c85ecab1d8e",
+    "L-quadratic-primes-cut-ab5a505b912dd05ed0e3d957",
+    "L-quadratic-primes-cut-b40b97d8d44ef47df6a356dc",
+    "L-quadratic-primes-cut-be6f2c8334d40bb2636d183c",
+    "L-quadratic-primes-cut-c191c6988eb5781edd21c55e",
+    "L-quadratic-primes-cut-c1cea399a93b4e8db36dd827",
+    "L-quadratic-primes-cut-c380af3255e81a4a1317de65",
+    "L-quadratic-primes-cut-c411c3e808ffb8a90900ac1c",
+    "L-quadratic-primes-cut-c45d653190be29a1b815b234",
+    "L-quadratic-primes-cut-c9757a2d4d9bf606bec237e2",
+    "L-quadratic-primes-cut-cb1033022352259e67cf777c",
+    "L-quadratic-primes-cut-d31199d514effc19afda0323",
+    "L-quadratic-primes-cut-d8efe15f45b389c36dba618c",
+    "L-quadratic-primes-cut-dee7a0cfbe1bb0a8939322d3",
+    "L-quadratic-primes-cut-f2a55ca7804458ce4ffa1501",
+    "L-quadratic-primes-cut-f5be527ec2dc0cc119c9feae",
+    "L-quadratic-primes-cut-fb6e7211f070f86872b87e08",
+})
+CUT_CLAIMS_EXPLICIT |= frozenset({
+    "L-quadratic-primes-cut-0764ef2cc282b9761015a627",
+    "L-quadratic-primes-cut-cf22b7506289949eaa677faf",
+    "L-quadratic-primes-cut-d16fe370d3ecec17c8158d89",
+    "L-quadratic-primes-cut-f721d567ba7ea59560828289",
+})
+
+
 def cut_descriptor(data):
     gap = {**json.loads(data), "parallel": True}
     # This persisted cut copied the old module name from its parent before the namespace migration.

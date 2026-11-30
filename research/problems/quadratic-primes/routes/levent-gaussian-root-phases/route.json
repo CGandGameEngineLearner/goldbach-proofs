@@ -5,7 +5,7 @@
     "en": "A natural extension of Levent’s GRH methods for Gaussian splitting and inverse phases"
   },
   "description": {
-    "zh": "将冻结中段低频中的二次根换作 p=a²+b² 的逆元相位，统一控制两个真实素数段的替换误差。有限 Fourier 完全化保留素数条件与移动端点；开放的带符号抵消沿用 QP-0038 至 QP-0040。",
-    "en": "Replace the quadratic root in the frozen middle-band low modes by an inverse phase from p=a²+b², with a uniform replacement error on both prime bands. Finite Fourier completion retains the prime condition and the moving endpoint. QP-0038 through QP-0040 remain the signed cancellation challenges."
+    "zh": "在冻结的真实素数窗上用高斯逆元表达模 p 的二次根。控制固定端点和移动端点后，可把低频截断由 √p 缩到 p^(1/4)。将内外段的带符号和交给 QP-0040 的共同 1/5 预算。",
+    "en": "Use Gaussian inverses for the quadratic roots in the frozen prime window. Bound both endpoint errors to lower the cutoff from √p to p^(1/4). QP-0040 takes the signed sum over both prime bands with a common 1/5 budget."
   }
 }

@@ -12562,7 +12562,8 @@
         "imports": [],
         "parallel": true,
         "lpf_exponent": "1.323",
-        "challenge_only": true
+        "challenge_only": true,
+        "claims_closed": true
       },
       {
         "id": "L-quadratic-primes-lpf-first-increment",
@@ -16431,6 +16432,7 @@
           "L-quadratic-primes-levent-incomplete-phase-bound"
         ],
         "challenge_only": true,
+        "claims_closed": true,
         "track": "levent-explicit-correlation",
         "route_source": "levent-explicit-correlation"
       },
@@ -16487,6 +16489,7 @@
           "L-quadratic-primes-levent-incomplete-phase-bound"
         ],
         "challenge_only": true,
+        "claims_closed": true,
         "track": "levent-explicit-correlation",
         "route_source": "levent-explicit-correlation"
       },
@@ -17664,6 +17667,7 @@
         "role": "target",
         "parallel": true,
         "challenge_only": true,
+        "claims_closed": true,
         "depends_on": [
           "L-quadratic-primes-switched-cofactor-small-sieve"
         ],
@@ -17812,6 +17816,7 @@
         "role": "target",
         "parallel": true,
         "challenge_only": true,
+        "claims_closed": true,
         "depends_on": [
           "L-quadratic-primes-semiprime-gap-conic-bijection"
         ],
@@ -19043,11 +19048,11 @@
       {
         "zh": [
           "提交无条件指数证明",
-          "把估计和转移引理合成一个无条件定理。本站指数榜只接受与精确指数命题匹配的权威核验；2 仍是远期目标。"
+          "由平方序列的质量缺额或二倍窗里的直接构造取得大素因子。核对区间指数 1.3231 到单点指数 1.32301 的尺度转移，并区分单个见证、至少 x/log x 量级的见证数和正比例的见证数。指数 2 对应真素数值。"
         ],
         "en": [
           "Submit an unconditional exponent",
-          "Combine the estimates and transfer into an unconditional theorem. Only a verified matching exponent statement advances the record; 2 remains the long-term target."
+          "Use a mass deficit or a dyadic construction to find large prime factors. Transfer the block exponent 1.3231 to the pointwise exponent 1.32301. Track the strength of each bound by its witness count. At exponent 2, the witness is a prime value."
         ],
         "tasks": [
           {
@@ -20282,11 +20287,11 @@
       {
         "en": [
           "A natural extension of Levent’s GRH methods for Gaussian splitting and inverse phases",
-          "Replace the quadratic root in the frozen middle-band low modes by an inverse phase from p=a²+b², with a uniform replacement error on both prime bands. Finite Fourier completion retains the prime condition and the moving endpoint. QP-0038 through QP-0040 remain the signed cancellation challenges."
+          "Use Gaussian inverses for the quadratic roots in the frozen prime window. Bound both endpoint errors to lower the cutoff from √p to p^(1/4). QP-0040 takes the signed sum over both prime bands with a common 1/5 budget."
         ],
         "zh": [
           "Levent GRH 的自然推广：移动窗上的高斯分裂与逆元相位",
-          "将冻结中段低频中的二次根换作 p=a²+b² 的逆元相位，统一控制两个真实素数段的替换误差。有限 Fourier 完全化保留素数条件与移动端点；开放的带符号抵消沿用 QP-0038 至 QP-0040。"
+          "在冻结的真实素数窗上用高斯逆元表达模 p 的二次根。控制固定端点和移动端点后，可把低频截断由 √p 缩到 p^(1/4)。将内外段的带符号和交给 QP-0040 的共同 1/5 预算。"
         ],
         "tasks": [
           {
@@ -20495,11 +20500,11 @@
       {
         "en": [
           "A natural extension of Levent’s GRH methods for sieving quadratic prime values",
-          "Sieve 4k²+1 on the even-parameter part of the sequence. Summed small-divisor errors and the local factors from the mod-four prime sums supply the initial sieve. The final range uses the actual least prime factor, the primality of the cofactor and the Möbius sign. Bounding the losses to first hits remains necessary before claiming prime values."
+          "Sieve 4k²+1 on the even parameters n=2k. Use two bounds relative to the same initial sifted set. The eventual limit for middle first hits is 3/5. The recurrent limit for separated semiprimes is 7/20. Establish an initial lower bound at x^(2/5) and apply the edge and near-root estimates."
         ],
         "zh": [
           "Levent GRH 的自然推广：近平方素数值的筛法",
-          "对偶参数 n=2k 筛 4k²+1。累计小除数误差和模四局部因子支撑初筛。末段由真实最小素因子、余因子素性和 Möbius 符号共同决定。下界初筛与到达全素数终点之间仍缺首次命中损失的估计。"
+          "在偶参数 n=2k 上筛 4k²+1。保留同一初筛池的两个挑战。中段首素因子损失最终至多为 3/5，分离半素数损失在无界尺度上至多为 7/20。接入边带与近根界之前，需先给 x^(2/5) 初筛口的一致下界。"
         ],
         "tasks": [
           {
@@ -20670,11 +20675,11 @@
       {
         "en": [
           "From Mangoldt mass to prime values",
-          "Remove the proper powers from recurrent mass to obtain prime values. The lower bound along the quadratic sequence is an open input."
+          "QP-0069 takes a recurrent linear lower bound along the quadratic sequence. The major arcs for small moduli give a positive main term. The signed minor arc pairing remains open. A Gaussian congruence and angle window give a second route through a mixed Hecke sum. Use the verified support lemma to extract prime values."
         ],
         "zh": [
           "从 Mangoldt 质量到真正的素数值",
-          "用真幂稀疏性将无界正质量转成素数值，单列仍缺的二次序列下界。"
+          "QP-0069 接收实际二次序列的无界线性下界。小模数主弧给正主项，剩下的是次弧带符号配对。高斯有限同余与角窗给同一父题的另一入口，剩下的是混合 Hecke 谱的下界。用已证支撑引理从权和提取真素数值。"
         ],
         "tasks": [
           {

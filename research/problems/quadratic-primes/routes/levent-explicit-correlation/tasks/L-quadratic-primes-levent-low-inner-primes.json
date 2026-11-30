@@ -26,5 +26,6 @@
     "L-quadratic-primes-levent-low-mode-energy",
     "L-quadratic-primes-levent-incomplete-phase-bound"
   ],
-  "challenge_only": true
+  "challenge_only": true,
+  "claims_closed": true
 }

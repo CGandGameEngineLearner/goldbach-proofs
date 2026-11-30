@@ -118,6 +118,66 @@ class DeskTests(unittest.TestCase):
         after = response["siblings"][-1]["cursor"]
         self.assertEqual(self.request("proof-siblings", body | {"after": after}, sign=True)[1], {"siblings": []})
 
+    def test_reviewed_quadratic_prime_claims(self):
+        closed = "L-quadratic-primes-cut-29e9ae5621c494f576cd24f3"
+        challenge = "L-quadratic-primes-cut-f721d567ba7ea59560828289"
+        static = "L-quadratic-primes-lpf-endpoint"
+        ordinary = GAPS[1]
+        parent = {**GAPS[0], "id": static, "challenge_only": True}
+        self.desk = Desk(self.db, [parent], SECRET, slug="quadratic-primes")
+        descriptors = {}
+        with self.desk.transaction(write=True) as conn:
+            conn.execute("INSERT INTO reductions VALUES (1, ?, ?, 'live', NULL)",
+                         (static, "Conjectures.Cuts.TestParent"))
+            for position, (task_id, statement) in enumerate(((closed, "True"), (challenge, "0 = 0")), 1):
+                module = "Conjectures.Cuts.Task" + task_id.removeprefix("L-quadratic-primes-cut-")
+                descriptor = reductions.target({"id": task_id, "statement": statement}, module)
+                descriptors[task_id] = descriptor
+                conn.execute("INSERT INTO cut_tasks VALUES (?, ?)", (task_id, json.dumps(descriptor)))
+                conn.execute("INSERT INTO cut_premises VALUES (1, ?, ?)", (position, task_id))
+                conn.execute("INSERT INTO goldbach_task_openings VALUES (?, ?)", (task_id, START))
+
+        old_claim = {"handle": "alice", "candidates": [closed]}
+        with patch.object(reductions, "CUT_CLAIMS_CLOSED", reductions.CUT_CLAIMS_CLOSED - {closed}):
+            status, receipt = self.request("claim", old_claim)
+        self.assertEqual(status, 201, receipt)
+        token = receipt["lease"]["token"]
+        self.assertEqual(self.request("claim", {"handle": "bob", "gap": closed}),
+                         (409, {"error": "claims_closed"}))
+        for candidates in ({}, {"candidates": [closed, challenge, static]}):
+            self.assertEqual(self.request("claim", {"handle": "bob", **candidates}),
+                             (409, {"error": "no_available_gap"}))
+        for index, gap in enumerate((challenge, static)):
+            status, explicit = self.request("claim", {"handle": f"explicit-{index}", "gap": gap})
+            self.assertEqual(status, 201, explicit)
+            self.assertIs(explicit["gap"]["challenge_only"], True)
+
+        status, replay = self.request("claim", {**old_claim, "token": token})
+        self.assertEqual(status, 201, replay)
+        self.assertEqual(replay["lease"], receipt["lease"])
+        self.assertEqual(self.request("beat", {}, token=token)[0], 200)
+        self.assertEqual(self.submit(token)[0], 200)
+        descriptor = descriptors[closed]
+        auth = self.authorization(gap=closed, module=descriptor["module"],
+                                  statement_sha256=reductions.digest(descriptor["statement"]))
+        self.assertEqual(self.request("authorize", auth, sign=True), (200, {"authorized": True}))
+        with self.desk.transaction() as conn:
+            details = {gap["id"]: gap for gap in self.desk.research_gaps(conn)}
+            self.assertIs(details[closed]["claims_closed"], True)
+            self.assertIs(details[challenge]["challenge_only"], True)
+            stored = {task_id: json.loads(data) for task_id, data in
+                      conn.execute("SELECT id, descriptor FROM cut_tasks")}
+            self.assertEqual(stored, descriptors)
+            children = [child for child, in conn.execute("SELECT child FROM cut_premises ORDER BY position")]
+            self.assertEqual(children, [closed, challenge])
+
+        self.desk.gaps[ordinary["id"]] = ordinary
+        status, automatic = self.request("claim", {"handle": "automatic"}, ip="192.0.2.9")
+        self.assertEqual(status, 201, automatic)
+        self.assertEqual(automatic["gap"]["id"], ordinary["id"])
+        self.record(102, closed, "ACCEPTED")
+        self.assertEqual(self.desk.progress()[:2], (1, 4))
+
     def test_closing_new_claims_honors_an_existing_lease(self):
         token = self.claim()
         gap = GAPS[0] | {"parallel": True, "challenge_only": True, "claims_closed": True}

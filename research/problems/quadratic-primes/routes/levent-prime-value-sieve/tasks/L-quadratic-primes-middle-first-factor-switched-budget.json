@@ -14,6 +14,7 @@
   "role": "target",
   "parallel": true,
   "challenge_only": true,
+  "claims_closed": true,
   "depends_on": [
     "L-quadratic-primes-switched-cofactor-small-sieve"
   ],
