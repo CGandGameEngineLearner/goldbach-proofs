@@ -12,7 +12,10 @@ test -f "$checker"
 test -z "$(ls -A -- "$output")"
 archive=$(mktemp)
 trap 'rm -f -- "$archive"' EXIT
-curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 80 \
+# The repository carries the Migrated snapshot (about 0.8 GB of sources), so the archive takes
+# minutes to build and download on a cold cache; the old 80 second limit timed out on it.
+curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 600 \
+  --retry 3 --retry-delay 5 \
   --output "$archive" "https://codeload.github.com/CGandGameEngineLearner/goldbach-proofs/tar.gz/$sha"
 
 # Keep the layout and commit header expected by the existing Jenkins jobs.
