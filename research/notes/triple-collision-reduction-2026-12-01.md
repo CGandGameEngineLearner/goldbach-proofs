@@ -3,9 +3,9 @@
 **Status.** Research note, not a proof submission. It records (a) one new *exact algebraic
 decomposition*, (b) two machine-checked consequences of it, (c) the honest ceiling of the
 currently available tools, and (d) two routes that are *provably* dead, so that other
-contributors do not spend time on them. Every numerical figure below was measured locally
-against the pinned toolchain (Lean 4.36.0, Mathlib `fc4f59e5`); every Lean statement was
-compiled with `lake env lean` and exits 0.
+contributors do not spend time on them. The numerical figures below come from exhaustive
+enumeration scripts run locally; the Lean code in section 8 was compiled with the pinned
+toolchain (Lean 4.36.0, Mathlib `fc4f59e5`) and `lake env lean` exits 0.
 
 Scope: the `exceptions` track's polynomial-collision family, in particular
 
@@ -117,10 +117,14 @@ equivalently `∫₀¹ |S_P|⁶ dt ≲ |A|³`.
 | **d = 5** | 1.766 | 1.882 | 1.926 | 1.951 | 1.963 | **1.970** |
 | d = 3 | 2.534 | 2.995 | 3.291 | 3.473 | 3.559 | 3.636 (still rising) |
 
-For `d ≥ 4` the ratio converges to a **constant** (`≈ 2.07`), with no logarithmic factor at
-all; adding the trivial permutation contribution (`≈ 6|A|³`) gives `∫|S_P|⁶ ≈ 8.07|A|³`.
-For `d = 3` it grows like `|A|³ log |A|`. The requested bound `C·M^ε·|A|³` is therefore
-**sharp** — it leaves only the `M^ε` slack, no room for lossy estimates.
+For `d ≥ 4` the ratio converges to a **constant** (`≈ 2.07` for `d = 4`, `≈ 1.97` for `d = 5`),
+with no logarithmic factor at all. The three terms of the decomposition of section 3 share the
+total in the ratio `1 : 3 : 2.07` in the same normalisation — measured at `N = 200`:
+`n(0)³/N³ = 1.0000`, `3·n(0)·(cnt_2 − n(0)²)/N³ = 2.9856` (because `cnt_2 → 2N²`), `T/N³ = 2.0678` —
+so that `∫₀¹|S_P|⁶ = cnt_3 ≈ 6.05|A|³` for `d = 4` and `≈ 5.96|A|³` for `d = 5`.
+For `d = 3` the ratio still grows (`T/N³` = 2.53 at `N = 25`, 3.64 at `N = 200`), like a power of
+`log |A|`. The requested bound `C·M^ε·|A|³` is therefore **sharp** — it leaves only the `M^ε`
+slack, no room for lossy estimates.
 
 Adversarial polynomials (`A = {1,…,N}`, non-trivial part over `N³`): `X⁴` ≈ 0.16,
 `(X²+1)² = X⁴+2X²+1` ≈ 0.35, `(X²+2)²` ≈ 0.43, `X⁵` ≡ 0. Composing with a quadratic raises
