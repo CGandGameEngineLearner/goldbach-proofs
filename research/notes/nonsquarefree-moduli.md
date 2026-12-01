@@ -43,16 +43,26 @@ The library's unconditional Bombieri–Vinogradov estimate reaches $X^{1/2}/(\lo
 
 ### Formal coverage
 
-The first Lean file proves the square-divisor and reduced-class estimates, including $r=1$ and $X=1$. The second takes the maximum over reduced classes and proves the finite summation for all $1\le q\le Q/4$. Its theorem `sum_worst_explicit_tail` combines the two budgets to bound this sum by $5\,\mathrm{smallBudget}+12X(\log X)^2/L+Q\log X$. The asymptotic absorption above finishes the argument on paper. [Progression estimates](ModulusLift.lean) · [Finite summation](ModulusSum.lean)
+The progression and finite-sum proofs give
+$$
+\sum_{1\le q\le Q/4}E_X(q)\le 5\,\mathrm{smallBudget}+12X(\log X)^2/L+Q\log X .
+$$
+This holds for $1\le Q\le X$, $L\ge2$ and the stated finite budgets. [Progression estimates](ModulusLift.lean) · [Finite summation](ModulusSum.lean)
 
-To reproduce from the repository's `lean/` directory, run:
+The theorem `sum_worst_quarter_distribution` takes the frozen small-square-divisor premise and invokes the proved large-square-divisor bound. If $C$ is the constant in the premise for $A>0$, the theorem gives $5C+13$ for all sufficiently large $X$. The ceiling pays for the large-square tail, and $(\log X)^{A+1}\le X^{2/5}$ eventually absorbs $Q\log X$. The theorem `sum_worst_subcritical_distribution` uses $X^{3/5-\sigma}\ge4$ to obtain the same bound through $\lfloor X^\sigma\rfloor$ for every fixed real $\sigma<3/5$. The starting threshold can depend on $A$ and $\sigma$. [Distribution theorems](ModulusDistribution.lean)
+
+To check all three files from the repository's `lean/` directory with the pinned toolchain and mathlib cache, run the following command.
 
 ```sh
 lake env sh -ec '
   build=$(mktemp -d)
-  cd ../research/notes
+  mkdir -p "$build/Conjectures/Cuts"
   export LEAN_PATH="$build:$LEAN_PATH"
+  large=Conjectures/Cuts/Taska9bd12d612935d50939c1bca
+  lean -o "$build/$large.olean" "$large.lean"
+  cd ../research/notes
   lean -o "$build/ModulusLift.olean" ModulusLift.lean
-  lean ModulusSum.lean
+  lean -o "$build/ModulusSum.olean" ModulusSum.lean
+  lean ModulusDistribution.lean
 '
 ```
