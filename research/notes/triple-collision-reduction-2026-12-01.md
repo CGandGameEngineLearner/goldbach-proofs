@@ -91,7 +91,9 @@ for fixed `h = x−y ≠ 0` the equation `Q(y+h,y) = c/h` is a polynomial equati
 n(c) ≤ 2(d−1)·τ(|c|) ,
 ```
 
-and therefore `T ≤ ‖n_{≠0}‖_∞² · Z · (constants) ≤ C_ε·M^ε·Z`, where
+and therefore (each triple of values contributes a product of exactly three weights)
+`T ≤ ‖n_{≠0}‖_∞³ · Z`, and with `‖n_{≠0}‖_∞ ≤ C_δ·M^{dδ}` (divisor bound, `δ = ε/(3d)`) this is
+`T ≤ C_ε·M^ε·Z`. Here
 
 ```
 Z = # { (c_1,c_2,c_3) ∈ (D∖{0})³ : c_1 + c_2 + c_3 = 0 },     D = P(A) − P(A) .
@@ -160,15 +162,17 @@ supply.
 
 Splitting the non-trivial collisions of `A = {1,…,N}`, `P = X^4`, by the five coincidence
 relations used in `Task23635a7c` (`a+b = c+e`, `a²+b² = c²+e²`, `ab = ce`,
-`(a−b)² = (c−e)²`, `P(a)+P(b) = P(c)+P(e)`), a large fraction has **no** coincidence:
-`5292` vs `5040` at `N = 40`, `47988` vs `26532` at `N = 80`. Requiring in addition that both
+`(a−b)² = (c−e)²`, `P(a)+P(b) = P(c)+P(e)`), a large fraction has **no** coincidence.
+Counts (no-coincidence / with-coincidence):
+`5292 / 5040` at `N = 40`, `47988 / 26532` at `N = 80`. Requiring in addition that both
 triples be injective with disjoint images still leaves `4968` (N = 40) and `19728` (N = 80),
 i.e. `≈ 0.09·N³`. So the general-position part cannot be discarded; it is the hard core.
 
 ## 8. Machine-checked companion statements
 
 The following file compiles against the pinned toolchain (`lake env lean`, exit 0, no `sorry`,
-no extra axioms). Building the three imported verified modules takes one
+no extra axioms); the single `set_option maxHeartbeats` line is a resource limit, not a logical
+option, and this file is a research-note artifact rather than a submitted task file. Building the three imported verified modules takes one
 `lake build Conjectures.Cuts.Taskf7c18a375028fb1ff2783f5b:olean
 Conjectures.Cuts.Taskc1374e5a144c390fd55782fc:olean
 Conjectures.Cuts.Task03400ed3c3aedc6b6eaf1e6b:olean`.
