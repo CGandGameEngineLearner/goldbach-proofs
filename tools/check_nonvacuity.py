@@ -31,7 +31,7 @@ import re
 import sys
 from fractions import Fraction
 
-DEFAULT_ROOT = os.path.join("lean", "Conjectures", "Cuts")
+DEFAULT_ROOT = os.path.join("lean", "Conjectures")
 
 # --------------------------------------------------------------------------- #
 # statement extraction
@@ -325,18 +325,110 @@ def vacuity(stmt: str):
 
 
 # --------------------------------------------------------------------------- #
+# catalogue hand-off
+# --------------------------------------------------------------------------- #
+
+ROUTES = os.path.join("research", "problems")
+
+
+def registry_index(repo: str, problem: str):
+    """Map module name -> task id, from the checkout registry."""
+    if problem == "goldbach":
+        path = os.path.join(repo, "research", "gaps.json")
+        if not os.path.isfile(path):
+            return {}
+        with open(path, encoding="utf-8") as stream:
+            payload = json.load(stream)
+        gaps = payload["gaps"] if isinstance(payload, dict) else payload
+    else:
+        path = os.path.join(repo, "research", "problems.json")
+        if not os.path.isfile(path):
+            return {}
+        with open(path, encoding="utf-8") as stream:
+            gaps = json.load(stream)[problem]["gaps"]
+    return {gap["module"]: gap["id"] for gap in gaps if isinstance(gap.get("module"), str)}
+
+
+def route_index(repo: str, problem: str):
+    """Map task id -> path of its route source JSON, if the desk has one.
+
+    Cut-generated tasks are content addressed and have no source file under
+    ``research/problems/<problem>/routes``; only the named tasks do.
+    """
+    base = os.path.join(repo, ROUTES, problem, "routes")
+    index = {}
+    if not os.path.isdir(base):
+        return index
+    for root, _dirs, files in os.walk(base):
+        for name in files:
+            if name.startswith("L-") and name.endswith(".json"):
+                index[name[:-5]] = os.path.join(root, name)
+    return index
+
+
+def catalogue_entries(findings, repo: str, problem: str):
+    """Turn vacuity findings into actionable closure candidates.
+
+    A finding whose task has a route source can be closed the way PR #7254
+    closes the Ratios tasks, by setting ``claims_closed`` in that JSON and
+    regenerating ``research/gaps.json``.  A content-addressed finding has no
+    source file, so it can only be reported to the desk.
+    """
+    index = route_index(repo, problem)
+    registry = registry_index(repo, problem)
+    entries = []
+    for item in findings:
+        module = item["module"]
+        short = module.rsplit(".", 1)[-1]
+        if module in registry:
+            ident = registry[module]
+            kind = "task"
+        elif short.startswith("Task"):
+            ident = "L-{}-cut-{}".format(problem, short[len("Task"):])
+            kind = "task"
+        elif short.startswith("Cut"):
+            ident = None
+            kind = "cut"
+        else:
+            ident = None
+            kind = "other"
+        source = index.get(ident) if ident else None
+        entries.append({
+            "id": ident,
+            "module": module,
+            "kind": kind,
+            "variable": item["variable"],
+            "lower": item["lower"],
+            "upper": item["upper"],
+            "route_json": source,
+            "action": "patch claims_closed" if source else "report to desk",
+        })
+    return entries
+
+
+# --------------------------------------------------------------------------- #
 # driver
 # --------------------------------------------------------------------------- #
+
+
+def module_name(root: str, path: str) -> str:
+    """``lean/Conjectures/Goldbach/X.lean`` -> ``Conjectures.Goldbach.X``."""
+    lean_dir = os.path.dirname(os.path.abspath(root))
+    relative = os.path.relpath(os.path.abspath(path), lean_dir)
+    return relative[:-len(".lean")].replace(os.sep, ".")
 
 
 def scan(root: str, verbose: bool = False):
     findings = []
     checked = 0
     unparsed = 0
-    for name in sorted(os.listdir(root)):
-        if not (name.endswith(".lean") and (name.startswith("Task") or name.startswith("Cut"))):
-            continue
-        path = os.path.join(root, name)
+    paths = []
+    for base, _dirs, files in os.walk(root):
+        for name in sorted(files):
+            if name.endswith(".lean"):
+                paths.append(os.path.join(base, name))
+    for path in sorted(paths):
+        name = os.path.basename(path)
         try:
             text = open(path, encoding="utf-8").read().replace("\r\n", "\n")
         except (OSError, UnicodeDecodeError):
@@ -350,7 +442,7 @@ def scan(root: str, verbose: bool = False):
         if hit:
             var, lo, hi = hit
             findings.append({
-                "module": name[:-5],
+                "module": module_name(root, path),
                 "file": path,
                 "variable": var,
                 "lower": str(lo),
@@ -367,6 +459,10 @@ def main() -> int:
     parser.add_argument("--root", default=DEFAULT_ROOT, help="directory of Lean task files")
     parser.add_argument("--json", dest="json_path", help="write the full report as JSON")
     parser.add_argument("--verbose", action="store_true", help="print every module's verdict")
+    parser.add_argument("--problem", default="goldbach",
+                        help="desk slug used when naming content-addressed tasks (default: goldbach)")
+    parser.add_argument("--catalogue-report", metavar="PATH",
+                        help="write closure candidates as JSON lines (see catalogue_entries)")
     args = parser.parse_args()
 
     if not os.path.isdir(args.root):
@@ -382,6 +478,15 @@ def main() -> int:
         with open(args.json_path, "w", encoding="utf-8") as stream:
             json.dump(report, stream, ensure_ascii=False, indent=1)
         print(f"report written to {args.json_path}")
+    if args.catalogue_report:
+        repo_root = os.path.dirname(os.path.abspath(args.root))
+        entries = catalogue_entries(report["vacuous"], repo_root, args.problem)
+        with open(args.catalogue_report, "w", encoding="utf-8") as stream:
+            for entry in entries:
+                stream.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        patchable = sum(1 for entry in entries if entry["action"] == "patch claims_closed")
+        print(f"catalogue report written to {args.catalogue_report} "
+              f"({patchable} patchable, {len(entries) - patchable} to report)")
     return 1 if report["vacuous"] else 0
 
 
