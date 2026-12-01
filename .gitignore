@@ -37,3 +37,6 @@ goldbach-lease.json
 
 # Python bytecode
 __pycache__/
+
+# Scratch copies made by local verification scripts
+/scratch/
