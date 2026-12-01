@@ -24945,7 +24945,6 @@
       "module": "Conjectures.Goldbach.DynShortRestrictedPowerSaving",
       "file": "lean/Conjectures/Goldbach/DynShortRestrictedPowerSaving.lean",
       "imports": [
-        "Mathlib",
         "Conjectures.Goldbach.DynExceptionEnergy",
         "Conjectures.Goldbach.DynBlockFirstMass",
         "Conjectures.Goldbach.DynBlockCollisionBudget"
@@ -25018,9 +25017,7 @@
       "parallel": true,
       "module": "Conjectures.Goldbach.DynUltrashortRestrictedHit",
       "file": "lean/Conjectures/Goldbach/DynUltrashortRestrictedHit.lean",
-      "imports": [
-        "Mathlib"
-      ],
+      "imports": [],
       "track": "representations",
       "role": "target",
       "route_source": "representations"
