@@ -805,15 +805,29 @@ def available_tasks(desk, limit, offset=0):
         catalogue = reductions.catalogue(conn, desk.gaps)
         resolved = desk.resolved_gaps(conn) | reductions.inactive_tasks(conn)
         assignments = desk.claim_counts(conn, now)
+        live = dict(conn.execute(
+            "SELECT parent, count(*) FROM reductions WHERE state='live' GROUP BY parent"
+        ))
+        cut_depths, _ = reductions.live_depths(conn)
         available = [gap for key, gap in catalogue.items()
                      if key not in resolved and not gap.get("claims_closed") and not gap.get("refutation")
                      and (key not in assignments or gap.get("parallel") is True)]
         scores = {gap["id"]: desk.points(gap["id"], now, conn) for gap in available}
+        cut_reasons = {
+            gap["id"]: reductions.cut_reason(
+                gap,
+                live.get(gap["id"], 0),
+                max(gap.get("depth", 0), cut_depths.get(gap["id"], 0)),
+            )
+            for gap in available
+        }
     available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(scores[gap["id"]] or 0), gap["id"]))
     fields = ("id", "plain_statement", "track", "role", "challenge_only")
     tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": scores[gap["id"]],
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
-              "pending_verifications": assignments.get(gap["id"], (0, 0))[1]}
+              "pending_verifications": assignments.get(gap["id"], (0, 0))[1],
+              "takes_cuts": cut_reasons[gap["id"]] is None,
+              "cut_reason": cut_reasons[gap["id"]]}
              for gap in available[offset:offset+limit]]
     return {"problem": desk.slug, "available": len(available), "tasks": tasks}
 
@@ -934,7 +948,9 @@ def available_tasks_cached(desk, limit, offset=0):
     fields = ("id", "plain_statement", "track", "role", "challenge_only")
     tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": gap["points"],
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
-              "pending_verifications": assignments.get(gap["id"], (0, 0))[1]}
+              "pending_verifications": assignments.get(gap["id"], (0, 0))[1],
+              "takes_cuts": gap.get("takes_cuts", gap.get("cut_reason") is None),
+              "cut_reason": gap.get("cut_reason")}
              for gap in available[offset:offset+limit]]
     return {"problem": desk.slug, "available": len(available), "tasks": tasks}
 

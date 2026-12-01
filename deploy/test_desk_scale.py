@@ -652,6 +652,8 @@ class RetiredStatusTest(DeskServerTestCase):
     def test_cached_task_reads_stay_fast_and_invalidate_on_verdict(self):
         listing = self.request("/api/tasks?limit=20")
         self.assertGreater(listing["available"], 0)
+        self.assertTrue(all("takes_cuts" in task and "cut_reason" in task
+                            for task in listing["tasks"]))
         ids = [task["id"] for task in listing["tasks"]]
         self.assertTrue(ids)
 
