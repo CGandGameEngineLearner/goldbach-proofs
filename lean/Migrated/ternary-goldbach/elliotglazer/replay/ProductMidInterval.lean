@@ -1,0 +1,18 @@
+import PilotPrimeProductBasis
+import ProductMidInterval_L0_0
+import ProductMidInterval_L0_1
+import ProductMidInterval_L0_2
+import ProductMidInterval_L0_3
+import ProductMidInterval_L1_0
+import ProductMidInterval_L1_1
+import ProductMidInterval_L1_2
+import ProductMidInterval_L1_3
+import ProductMidInterval_L2_0
+namespace SmallGoldbach.ProductMid
+open SmallGoldbach.PilotPrimeProduct
+set_option maxHeartbeats 0
+set_option maxRecDepth 20000
+
+#print axioms covered
+end SmallGoldbach.ProductMid
+

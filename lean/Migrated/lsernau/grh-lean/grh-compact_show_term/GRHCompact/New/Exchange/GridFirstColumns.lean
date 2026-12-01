@@ -21,9 +21,9 @@ instance : IsLocalHom (reduceToTriangle ϑ false) :=
 is C times the index `Data.levelIndex` of the level, with C independent of ϑ. -/
 lemma triangleOrder_eq_mul_levelIndex j : ∃ C, ∀ ϑ, D.triangleOrder false ϑ j =
   C * levelIndex ϑ false 0 j := ⟨(card (D.triangleModulus false 1).ResRing / card
-  (D.gridModulus 1).ResRing) ^ card (D.Y j) ^ 2, fun ϑ ↦ by
+  (D.gridModulus 1).ResRing) ^ card (D.GridIndex false 0 j) ^ 2, fun ϑ ↦ by
   have h := (finMean_comp_surjective
-    ((reduceToTriangle ϑ false).mapMatrix (m := D.Y j)).toAddMonoidHom (factor_surjective _ :
+    ((reduceToTriangle ϑ false).mapMatrix (m := D.GridIndex false 0 j)).toAddMonoidHom (factor_surjective _ :
     Surjective (reduceToTriangle ..)).comp_left.comp_left (if IsUnit · then 1 else 0)).symm
   simp [finMean, nodeLevel, levelIndex, card_congr of.symm, card_𝔪, mul_pow, div_pow, field, sq,
     pow_mul, (card_congr (.ofInjective _ Units.val_injective)).trans (card_subtype IsUnit),
@@ -34,14 +34,9 @@ lemma triangleOrder_eq_mul_levelIndex j : ∃ C, ∀ ϑ, D.triangleOrder false �
     Nat.cast_ne_zero.mpr (zero_lt_one.trans i.one_lt_q).ne'
   have hQ1 : (∏ i ∈ ((1 : D.MFoldTwist).toTwist).Q, (i.q : ℂ)) ≠ 0 :=
     Finset.prod_ne_zero_iff.2 fun i _ ↦ Nat.cast_ne_zero.mpr (zero_lt_one.trans i.one_lt_q).ne'
-  have hP : ((∏ i, (D.chosen i).q : ℂ) ^ (D.ϱ + (D.n 0 - 1 + 1 + 1 + D.ϱ) + j * D.t)) ^
-      (D.ϱ + (D.n 0 - 1 + 1 + 1 + D.ϱ) + j * D.t) *
-      ((∏ i ∈ ϑ.Q, (i.q : ℂ)) ^ (D.ϱ + (D.n 0 - 1 + 1 + 1 + D.ϱ) + j * D.t)) ^
-      (D.ϱ + (D.n 0 - 1 + 1 + 1 + D.ϱ) + j * D.t) ≠ 0 :=
-    mul_ne_zero (pow_ne_zero _ (pow_ne_zero _ hq)) (pow_ne_zero _ (pow_ne_zero _ hQ))
-  have hX := (div_eq_iff hP).mp h
-  rw [hX]
-  field [hq, hQ, hQ1]⟩
+  field_simp [hq, hQ, hQ1] at h ⊢
+  ring_nf at h ⊢
+  exact h⟩
 
 /-- For j ≤ m, the period `Data.diagonalPeriodForm` of forms y on V_{j,j} and φ on Z_{j,j} = V_{j,j}
 ⊕ ⟨(−1)^j⟩, at a real point g, is unchanged when y is translated by a finite point u and φ by

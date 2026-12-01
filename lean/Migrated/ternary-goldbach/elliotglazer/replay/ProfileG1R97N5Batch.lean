@@ -1,0 +1,48 @@
+import DirectData
+import ScaledLiteral
+import ProfileTape1positive
+import ScaledEntries
+import DirectSound
+import ProfileTape1positiveFormula
+import ProfileNumbers
+import ProfileG1R97N5Batch_L0_0
+import ProfileG1R97N5Batch_L0_1
+import ProfileG1R97N5Batch_L0_2
+import ProfileG1R97N5Batch_L10_0
+import ProfileG1R97N5Batch_L11_0
+import ProfileG1R97N5Batch_L1_0
+import ProfileG1R97N5Batch_L1_1
+import ProfileG1R97N5Batch_L1_2
+import ProfileG1R97N5Batch_L2_0
+import ProfileG1R97N5Batch_L3_0
+import ProfileG1R97N5Batch_L3_1
+import ProfileG1R97N5Batch_L4_0
+import ProfileG1R97N5Batch_L4_1
+import ProfileG1R97N5Batch_L4_2
+import ProfileG1R97N5Batch_L5_0
+import ProfileG1R97N5Batch_L6_0
+import ProfileG1R97N5Batch_L7_0
+import ProfileG1R97N5Batch_L8_0
+import ProfileG1R97N5Batch_L9_0
+open ScaledGrid
+namespace ProfileG1R97N5
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+
+end ProfileG1R97N5
+open ScaledGrid ExpLookup
+namespace ProfileG1R97N5
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+end ProfileG1R97N5
+open ScaledGrid GoldbachEnergy
+namespace ProfileG1R97N5
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+end ProfileG1R97N5
+open GoldbachEnergy GoldbachEnergy.Profile ScaledGrid
+namespace ProfileG1R97N5
+set_option maxRecDepth 65536
+#print axioms interval
+end ProfileG1R97N5
+

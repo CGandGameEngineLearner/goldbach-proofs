@@ -48,10 +48,22 @@ lemma exists_row_for_all_twists {c} (hO : IsApt O c 1) b J R (h :
   simp (disch := fun_prop) only [heckePolyEval, trivialHecke, smul_eq_mul, deriv_fun_mul,
     deriv_fun_finsetProd, deriv_fun_sum, deriv_fun_pow] at i l; simp [E, ← sum_mul, zero_pow_eq,
     O.rank_lt.pos, isMonicOfDegree_iff, sum_range_succ', hO.odd.1.pos] at i l m
+  have hQ : ιℓ ↑√↑x.w.q ≠ 0 := (_root_.map_ne_zero ιℓ).2
+    (Complex.ofReal_ne_zero.2 (Real.sqrt_pos.2 (Nat.cast_pos.mpr (zero_lt_one.trans x.w.one_lt_q))).ne')
   simp [↓d, ↓d', E, chiOneInv_spec x.isPlaceOver hl 1, x.isFrob, HasWeight.toAlgebraic,
     cycInv_eq_of_isFrob x hl, field, HeckeChar.atUnif,
     heckeCoeff, h₃, ← ha, ← i, m, AutChar.frobValue, Nat.sub_sub_self O.rank_lt.pos, l, zpow_sub₀,
     _root_.spaceChar_rankTwist N', ← map_natCast ιℓ, FinPlace.q_eq_sqrt_sq, pow_sub₀, O.rank_lt.le]
+  have key : (ιℓ ↑√↑x.w.q ^ 2) ^ V.rankDiff =
+      ιℓ ↑√↑x.w.q ^ Fintype.card n *
+        ιℓ ↑√↑x.w.q ^ ((Fintype.card n : ℤ) - Fintype.card r - Fintype.card r) := by
+    simp only [← zpow_natCast]
+    rw [← _root_.zpow_mul, ← zpow_add₀ hQ]
+    refine congrArg ((ιℓ ↑√↑x.w.q) ^ · : ℤ → PadicAlgCl ℓ) ?_
+    simp only [AuxPair.rankDiff]
+    have hle : Fintype.card r ≤ Fintype.card n := O.rank_lt.le
+    omega
+  rw [key]
   ring⟩
 
 /-- If the system p of Hecke eigenvalues occurs in a nonzero good form on W_m, then for 1 ≤ j ≤ m

@@ -1,0 +1,29 @@
+import Power10Common
+import WideSource20_L0_0
+import WideSource20_L0_1
+import WideSource20_L0_10
+import WideSource20_L0_11
+import WideSource20_L0_12
+import WideSource20_L0_2
+import WideSource20_L0_3
+import WideSource20_L0_4
+import WideSource20_L0_5
+import WideSource20_L0_6
+import WideSource20_L0_7
+import WideSource20_L0_8
+import WideSource20_L0_9
+import WideSource20_L1_0
+import WideSource20_L1_1
+import WideSource20_L1_2
+import WideSource20_L1_3
+import WideSource20_L1_4
+import WideSource20_L1_5
+import WideSource20_L2_0
+namespace SmallGoldbach.WideSource20
+open PrimeCoverage
+set_option maxHeartbeats 0
+set_option maxRecDepth 16384
+
+#print axioms certifiedSource
+end SmallGoldbach.WideSource20
+

@@ -1,0 +1,9 @@
+import Power10Common
+import FastHex
+import GoldbachBand05FactorLeaves_L0_0
+import GoldbachBand05FactorLeaves_L1_0
+namespace SmallGoldbach.GoldbachBand05
+set_option maxHeartbeats 0
+
+end SmallGoldbach.GoldbachBand05
+

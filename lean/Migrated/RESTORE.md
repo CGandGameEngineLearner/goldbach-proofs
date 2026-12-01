@@ -23,16 +23,23 @@ lean/Migrated/restore-dep-lib.sh --apply --proxy http://<your-proxy-host>:<port>
 
 1. **工具链**：`lake` 是否在 PATH（第一件要确认的事）、`lean --version` 是否 4.36.0、各 `lean-toolchain` 是否 `leanprover/lean4:v4.36.0`。
 2. **Mathlib 锁定的提交**：逐个工程读 `lake-manifest.json`，核对 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。
-3. **trace 记录的路径**：`/tmp/goldbach-proofs` 必须是指向 worktree 根的软链（`calr3` 的 460 个 trace 里有 455 个记的是它）。
-4. **依赖装配**：两个共享包目录
-   - `lean/.lake/packages`（A）：abc 四个工程的 `.lake/packages` 是指向它的软链；`grh_show_term` 与 `Adapter` 用 `packagesDir` 指向它；`calr3` / `lixiang90` / `erh-totally-real` 的 9 个公共依赖是逐包软链。
-   - `Migrated/subfish-zhou/goldbach-lean/.lake/packages`（B）：k2 / k3 / k4 的 `.lake/packages` 是指向它的软链。
+3. **依赖锚点**：工程里不允许有指向 worktree 之外的依赖锚点——没有 `/tmp` 软链、没有绝对路径包目录、没有 `packagesDir` 覆盖。
+4. **依赖装配**（2026-12-01 定的最终形态）：每个工程都有**自己的** `.lake/packages` 目录；九个公共依赖
+   （mathlib / batteries / aesop / Qq / Cli / plausible / proofwidgets / importGraph / LeanSearchClient）
+   是**指向仓库内唯一一份依赖库 `lean/.lake/packages` 的相对软链**，工程专属的包
+   （TauCeti、dedekind_zeta、RSBounds、verso、Comparator、LeanArchitect…）是真实检出。
+   - Mathlib 的源码与构建产物在仓库里只有一份（`lean/.lake/packages/mathlib`，7.0 GB）；各工程 `lakefile`
+     里仍是普通的 `require mathlib from git`，锁在 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。
+   - 没有任何 `packagesDir` 覆盖、没有任何绝对路径或 `/tmp` 锚点；软链全部相对、全部落在 worktree 内。
 5. **依赖版本**：逐个工程核对每个 git 依赖的 HEAD 是否等于 manifest 锁定的 rev；`--apply` 会用 git（可带代理、3 次重试）补齐。
 6. **缓存状态**：对每个工程跑 `lake --no-build build <目标>`，报告 `CACHE HIT` / `NEEDS INCREMENTAL` / `MISSING DEPENDENCY`。
 
-> 为什么不把 `packagesDir` 写进各个 lakefile：trace 里记录的 `LEAN_PATH` 是**路径字符串**，
-> 改 `packagesDir` 会让所有 trace 失效、缓存全部作废。用软链达到的是同一件事（共享同一份包），
-> 而路径字符串保持不变。
+> 2026-12-01 当天试过两种形态：先换成"每个工程各自 clone + 各自构建产物"（多占 123 GB），
+> 验证 `lake build` 全部 no-op、0 个 Mathlib 模块重编——说明 trace 的 up-to-date 判定用的是**内容哈希**，
+> `.trace` 里保存的只是**日志文本**（replay 时重新打印），所以换包目录不会作废缓存。
+> 因为多占的 123 GB 没换来任何好处，当天又改回"仓库内唯一一份依赖库 + 相对软链"。
+> 代价是共享库变成共同依赖：任何工程里跑 `lake clean`、或对公共依赖跑 `lake update` / `git checkout`，
+> 都会写穿到 `lean/.lake/packages`，影响所有工程。
 
 ## 3. 验收入口
 
@@ -43,10 +50,11 @@ lean/Migrated/restore-dep-lib.sh --apply --proxy http://<your-proxy-host>:<port>
 | `subfish-zhou/goldbach-lean/research/wu2008` | `python3 build.py`（读 `roots.json`） | `lake build` 会返回 *Nothing to build*，**不能用退出码 0 当作定理已编译** |
 | `grh_show_term` | `lake build` | defaultTargets = Lib / New / Main |
 | k2 / k3 / k4 | `lake build` | 各自 defaultTargets |
-| `calr3/ternary-goldbach` | `lake build` | 默认目标 `TernaryGoldbach` |
-| `Adapter` | `lake build` | |
+| `ternary-goldbach/calr3` | `lake build` | 默认目标 `TernaryGoldbach` |
+| `ternary-goldbach/Adapter` | `lake build` | |
+| `ternary-goldbach/elliotglazer` | `lake build` | |
 | abc 四个工程 | `lake build` | |
-| `erh-totally-real` | `lake build` | defaultTargets = LiteratureInputs |
+| `AxiomMath/erh-totally-real` | `lake build` | defaultTargets = LiteratureInputs |
 
 ## 已知注意事项
 

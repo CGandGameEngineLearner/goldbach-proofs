@@ -1,0 +1,29 @@
+import ScaledLiteral
+import FixedS00R32N64Data_L0_0
+import FixedS00R32N64Data_L0_1
+import FixedS00R32N64Data_L0_2
+import FixedS00R32N64Data_L0_3
+import FixedS00R32N64Data_L0_4
+import FixedS00R32N64Data_L0_5
+import FixedS00R32N64Data_L0_6
+import FixedS00R32N64Data_L0_7
+import FixedS00R32N64Data_L0_8
+import FixedS00R32N64Data_L0_9
+import FixedS00R32N64Data_L1_0
+import FixedS00R32N64Data_L2_0
+import FixedS00R32N64Data_L3_0
+import FixedS00R32N64Data_L3_1
+import FixedS00R32N64Data_L3_2
+import FixedS00R32N64Data_L3_3
+import FixedS00R32N64Data_L3_4
+import FixedS00R32N64Data_L3_5
+import FixedS00R32N64Data_L3_6
+import FixedS00R32N64Data_L4_0
+open ScaledGrid
+namespace FixedS00R32N64
+set_option maxRecDepth 65536
+set_option maxHeartbeats 0
+
+#print axioms checked
+end FixedS00R32N64
+

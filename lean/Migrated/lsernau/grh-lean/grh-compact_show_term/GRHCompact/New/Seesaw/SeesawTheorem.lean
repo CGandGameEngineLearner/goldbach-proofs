@@ -102,16 +102,22 @@ lemma exists_isAdmissibleComb_unfolding k l {X s} [Fintype X] (Y : Grading (D.sp
     a ↦ ⟨1, .one, _, trivial, ((one_smul ..).trans congr(S $(funext (apply_update (fun _ x ↦ ⟦x.1⟧)
     y k ⟨t, (c₃ ϑ a).1⟩)))).symm⟩)) dvd_rfl (by simp [pow_succ])) (.imp (fun H b ω e ↦ H b ω fun y ↦
     ?_) fun H z φ L G ↦ (isArrow_datumY ϑ (D.m_eq_two_mul_varrho_add_two ▸ l)).elim fun A B ↦ ?_)
-  · refine .trans (by erw [mul_comm ?z.1, mul_smul_comm, ← smul_mul_assoc]; exact
-      (A.integral_mul_formLift_swap B _ ((_ : ℂ) • _))) (H ?z φ L fun ξ y y₁ y₀ h ↦ (H₂ ξ (L <| S <|
+  · let zd : (D.spaceY k).Form (star (typeKernel (D.paramY k) (D.signsY k))) :=
+      formLift (thetaKernelY ϑ k).swap _ _ (datumY ϑ k) ((stdLevelIndex (levelY ϑ k) : ℂ) • z)
+    have hswap := A.integral_mul_formLift_swap B (liftChainY ϑ k (D.poincare ↑φ))
+      ((stdLevelIndex (levelY ϑ k) : ℂ) • z)
+    refine .trans (by erw [mul_comm zd.1, mul_smul_comm, ← smul_mul_assoc]; exact hswap)
+      (H zd φ L fun ξ y y₁ y₀ h ↦ (H₂ ξ (L <| S <|
       update (y ·) k ·) (isGeneric_unfoldStage ..)
-      ?z.2.1 h (c₁ ϑ) (fun g e ↦ ne_zero_of_dvd_ne_zero (by simp [prod_eq_zero_iff]) (c₄ ϑ _ (.inr
+      zd.2.1 h (c₁ ϑ) (fun g e ↦ ne_zero_of_dvd_ne_zero (by exact ne_of_gt (pow_pos (Finset.prod_pos fun w _ ↦ (FinPlace.q_bounds w).2.2.2) _)) (c₄ ϑ _ (.inr
       ⟨φ, φ.2, ξ, y, _, left_ne_zero_of_mul e, y₀⟩)).choose_spec) fun t i ↦ .trans ?_ (congrArg _
       ((Grading.integral_besselGroup_unfold _ _ _ (isGeneric_unfoldStage ..) _ z.2.1 (B _).1.2).elim
       fun j ↦ (·.trans (funext (apply_update (fun _ ↦ (⟦·⟧)) y k t.2) ▸ G _ _
       (by simp [Nat.ne_of_gt l, y₁]) (by cases k <;> simp [c₃ ϑ i, *]) j))))).trans (by simp))
-    simp [unfoldStage_update]; rw [← integral_const_mul]; congr; ext; erw [mul_left_comm,
-      B.coe_formLift]; rfl
+    simp [unfoldStage_update]; rw [← integral_const_mul]; congr; ext
+    have hzd : zd = (↑(stdLevelIndex (levelY ϑ k)) : ℂ) •
+        formLift (thetaKernelY ϑ k).swap _ _ (datumY ϑ k) z := by rw [← map_smul]
+    rw [hzd]; erw [mul_left_comm, B.coe_formLift]; rfl
   · grw [sum_le_card_nsmul _ _ 1, nsmul_eq_mul, ← Nat.card_eq_finsetCard,
       (relIndex_principalLevel_le D.piGBar_ne_zero).trans' (Finite.card_le_of_injective' (f :=
       fun t ↦ ⟦⟨t.1.out, by simpa [e, mem_Kf_iff, localLevel, Ideal.one_notMem] using (c₃ ϑ

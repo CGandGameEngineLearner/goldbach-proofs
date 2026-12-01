@@ -1,0 +1,18 @@
+import DirectData
+import ScaledLiteral
+import ProfileTape16positive
+import ProfileG3R22N1Data_L0_0
+import ProfileG3R22N1Data_L0_1
+import ProfileG3R22N1Data_L1_0
+import ProfileG3R22N1Data_L2_0
+import ProfileG3R22N1Data_L3_0
+import ProfileG3R22N1Data_L4_0
+import ProfileG3R22N1Data_L5_0
+open ScaledGrid
+namespace ProfileG3R22N1
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+
+#print axioms checked22
+end ProfileG3R22N1
+

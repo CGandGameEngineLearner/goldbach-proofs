@@ -1,0 +1,17 @@
+import PilotFactorialBasis
+import PilotFactorialInterval_L0_0
+import PilotFactorialInterval_L0_1
+import PilotFactorialInterval_L0_2
+import PilotFactorialInterval_L0_3
+import PilotFactorialInterval_L1_0
+import PilotFactorialInterval_L1_1
+import PilotFactorialInterval_L1_2
+import PilotFactorialInterval_L1_3
+import PilotFactorialInterval_L2_0
+namespace SmallGoldbach.PilotFactorial
+set_option maxHeartbeats 0
+set_option maxRecDepth 20000
+
+#print axioms covered
+end SmallGoldbach.PilotFactorial
+

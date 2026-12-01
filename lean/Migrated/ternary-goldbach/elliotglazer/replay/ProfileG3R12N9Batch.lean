@@ -1,0 +1,23 @@
+import DirectSound
+import ProfileG3R12N9Entries
+import ProfileTape16positiveFormula
+import ProfileNumbers
+import ProfileG3R12N9Batch_L0_0
+import ProfileG3R12N9Batch_L0_1
+import ProfileG3R12N9Batch_L1_0
+import ProfileG3R12N9Batch_L2_0
+import ProfileG3R12N9Batch_L2_1
+import ProfileG3R12N9Batch_L3_0
+import ProfileG3R12N9Batch_L4_0
+open ScaledGrid GoldbachEnergy
+namespace ProfileG3R12N9
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+
+end ProfileG3R12N9
+open GoldbachEnergy GoldbachEnergy.Profile ScaledGrid
+namespace ProfileG3R12N9
+set_option maxRecDepth 65536
+#print axioms interval
+end ProfileG3R12N9
+

@@ -144,6 +144,37 @@ lemma star_inequality {P} {D : Data P} : D.m * D.remainder ≤ D.logB ^ 2 * D.bu
         linarith [le_of_mul_le_mul_left both d0]
     _ ≤ _ := D.le_of_hasLogBound
 
+/-- The scale conditions of the data `D` with the second scale `logX₁` replaced by a point `u` of
+the window `[10⁶ log x, (10⁶ log x)²]`. -/
+private lemma scale_of_window {P} {D : Data P} {u : ℝ} (l : (1e6 * D.logX) ^ 2 ≤ D.logX₁)
+    (a : 1e6 * D.logX ≤ u) (b : u ≤ (1e6 * D.logX) ^ 2) :
+    1e12 * P.c ≤ log D.logB ∧ 100 * log D.logB ≤ D.logX ∧ 1e6 * D.logX ≤ u ∧ 1e6 * u ≤ D.logB ∧
+      6 * log u ≤ log D.logB := by
+  have hc : (0 : ℝ) < P.c := by linarith [(c_ge (P := P)).1]
+  have h1 : 0 < log D.logB := lt_of_lt_of_le (mul_pos (by norm_num) hc) D.scale.1
+  have h2 : 0 < D.logX := lt_of_lt_of_le (mul_pos (by norm_num) h1) D.scale.2.1
+  have hu : 0 < u := lt_of_lt_of_le (mul_pos (by norm_num) h2) a
+  refine ⟨D.scale.1, D.scale.2.1, a, ?_, ?_⟩
+  · calc 1e6 * u ≤ 1e6 * (1e6 * D.logX) ^ 2 := mul_le_mul_of_nonneg_left b (by norm_num)
+      _ ≤ 1e6 * D.logX₁ := mul_le_mul_of_nonneg_left l (by norm_num)
+      _ ≤ D.logB := D.scale.2.2.2.1
+  · calc 6 * log u ≤ 6 * log D.logX₁ :=
+        mul_le_mul_of_nonneg_left (Real.log_le_log hu (b.trans l)) (by norm_num)
+      _ ≤ log D.logB := D.scale.2.2.2.2
+
+/-- The last step of `eventually_primeError_le_rpow`: with `log b = x ^ ε`, the first term of the
+one-sided bound is at most `x ^ (8 ε + 1/2 - 1)` for data `D` whose second scale is in the window. -/
+private lemma budget_add_window_le {P} {ε : ℝ} {D : Data P} (h : 0 < ε / 6 ∧ ε < 1 / 100)
+    (H' : (towerDeg D.s : ℝ) / D.logB ≤ #D.thick) (e : log D.logB = ε * D.logX) :
+    D.logB ^ 2 * D.budget / D.m / D.a / #D.thick + exp (-(1e6 * D.logX)) ≤
+      exp (D.logX * (8 * ε + 2⁻¹ - 1)) := by
+  have hs := D.scale
+  have := D.hasLogLower_of_le H'
+  refine D.le_of_hasLogBound (e := ?_)
+  simp only [max_def]
+  split_ifs <;> simp <;> linarith [hs.1, hs.2.1, hs.2.2.1, hs.2.2.2.1, hs.2.2.2.2, e, h.1, h.2,
+    (c_ge (P := P)).1]
+
 /-- One-sided bound: for parameters N₀, d as in `Parameters` and 0 < ε < 1/100, the remainder
 R_{N₀}(x) (`primeError`) is at most x^{8ε − 1/2} for all large x. -/
 lemma eventually_primeError_le_rpow (P : Parameters) {ε : ℝ} (h : 0 < ε / 6 ∧ ε < 1 / 100) :
@@ -156,7 +187,7 @@ lemma eventually_primeError_le_rpow (P : Parameters) {ε : ℝ} (h : 0 < ε / 6 
   obtain := D.hasLogLower_of_le H', D.scale
   -- move `log x₁` to a point `u` of the window where `R_{N₀} - (#tops / #thick) R₁ ≤ x ^ (-10⁶)`
   obtain ⟨u, ⟨a, b⟩, w⟩ := W (towerDeg D.s / #D.thick) ⟨by bound, D.le_of_hasLogBound⟩
-  let D' := {D with logX₁ := u, scale := by grw [b, l] <;> grind}
+  let D' := {D with logX₁ := u, scale := scale_of_window l a b}
   have := D'.hasLogLower_of_le H'
   calc primeError P.d P.N₀ D.x = D'.m * D'.remainder / D'.m / D'.a / #D.thick + (primeError P.d P.N₀
       D'.x₁ - towerDeg D.s / #D.thick * primeError P.d 1 D'.x₁) := by simp [remainder_eq, tops,
@@ -164,7 +195,7 @@ lemma eventually_primeError_le_rpow (P : Parameters) {ε : ℝ} (h : 0 < ε / 6 
     _ ≤ D'.logB ^ 2 * D'.budget / D'.m / D'.a / #D.thick + exp
       (-(1e6 * D.logX)) := by grw [star_inequality, w]
     -- the first term is `f log⁵ b / (m #thick) ≤ φ(N₀) log⁶ b / √x`, and `log b = x ^ ε`
-    _ ≤ _ := D'.le_of_hasLogBound (by grind)
+    _ ≤ _ := budget_add_window_le (D := D') h H' e
 
 /-- The generalised Riemann hypothesis for Dirichlet L-functions, in half-plane form: for every
 N ≥ 1 and every Dirichlet character χ mod N, L(s, χ) ≠ 0 when Re s > 1/2, the pole s = 1 of the

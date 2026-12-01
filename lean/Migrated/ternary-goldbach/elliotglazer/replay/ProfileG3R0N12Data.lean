@@ -1,0 +1,44 @@
+import DirectData
+import ScaledLiteral
+import ProfileTape16positive
+import ProfileTape2touching
+import ProfileTape8positive
+import ProfileG3R0N12Data_L0_0
+import ProfileG3R0N12Data_L0_1
+import ProfileG3R0N12Data_L0_10
+import ProfileG3R0N12Data_L0_2
+import ProfileG3R0N12Data_L0_3
+import ProfileG3R0N12Data_L0_4
+import ProfileG3R0N12Data_L0_5
+import ProfileG3R0N12Data_L0_6
+import ProfileG3R0N12Data_L0_7
+import ProfileG3R0N12Data_L0_8
+import ProfileG3R0N12Data_L0_9
+import ProfileG3R0N12Data_L1_0
+import ProfileG3R0N12Data_L1_1
+import ProfileG3R0N12Data_L1_2
+import ProfileG3R0N12Data_L1_3
+import ProfileG3R0N12Data_L2_0
+import ProfileG3R0N12Data_L2_1
+import ProfileG3R0N12Data_L3_0
+import ProfileG3R0N12Data_L3_1
+import ProfileG3R0N12Data_L3_2
+import ProfileG3R0N12Data_L4_0
+import ProfileG3R0N12Data_L4_1
+import ProfileG3R0N12Data_L4_2
+import ProfileG3R0N12Data_L4_3
+import ProfileG3R0N12Data_L4_4
+import ProfileG3R0N12Data_L4_5
+import ProfileG3R0N12Data_L4_6
+import ProfileG3R0N12Data_L4_7
+import ProfileG3R0N12Data_L4_8
+import ProfileG3R0N12Data_L5_0
+import ProfileG3R0N12Data_L5_1
+open ScaledGrid
+namespace ProfileG3R0N12
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+
+#print axioms checked0
+end ProfileG3R0N12
+

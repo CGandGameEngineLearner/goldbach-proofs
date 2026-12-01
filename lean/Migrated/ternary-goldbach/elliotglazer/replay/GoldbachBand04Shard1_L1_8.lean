@@ -1,0 +1,16 @@
+import GoldbachBand04Common
+import GoldbachBand04Shard1_L0_8
+namespace SmallGoldbach.GoldbachBand04
+open SmallGoldbach
+set_option maxHeartbeats 0
+set_option maxRecDepth 20000
+
+theorem pr1_64 : Covered 32414360578 32418554882 := checked_interval (halo := 3200) Power10.certifiedSource fac_eq r1_64 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem pr1_65 : Covered 32418554882 32422749186 := checked_interval (halo := 3200) Power10.certifiedSource fac_eq r1_65 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem pr1_66 : Covered 32422749186 32426943490 := checked_interval (halo := 3200) Power10.certifiedSource fac_eq r1_66 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem pr1_67 : Covered 32426943490 32431137794 := checked_interval (halo := 3200) Power10.certifiedSource fac_eq r1_67 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem pr1_68 : Covered 32431137794 32435332098 := checked_interval (halo := 3200) Power10.certifiedSource fac_eq r1_68 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem pr1_69 : Covered 32435332098 32439526402 := checked_interval (halo := 3200) Power10.certifiedSource fac_eq r1_69 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem pr1_70 : Covered 32439526402 32443720706 := checked_interval (halo := 3200) Power10.certifiedSource fac_eq r1_70 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem pr1_71 : Covered 32443720706 32447915010 := checked_interval (halo := 3200) Power10.certifiedSource fac_eq r1_71 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+end SmallGoldbach.GoldbachBand04

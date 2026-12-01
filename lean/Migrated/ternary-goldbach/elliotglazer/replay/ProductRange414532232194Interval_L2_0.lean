@@ -1,0 +1,17 @@
+import WideSource22
+import PilotPrimeProductBasis
+import ProductRange414532232194Interval_L1_0
+import ProductRange414532232194Interval_L1_1
+import ProductRange414532232194Interval_L1_2
+import ProductRange414532232194Interval_L1_3
+import ProductRange414532232194Interval_L1_4
+import ProductRange414532232194Interval_L1_5
+import ProductRange414532232194Interval_L1_6
+import ProductRange414532232194Interval_L1_7
+namespace SmallGoldbach.ProductRange414532232194
+open SmallGoldbach.PilotPrimeProduct
+set_option maxHeartbeats 0
+set_option maxRecDepth 20000
+
+theorem covered : Covered 414532232194 418827199490 := (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join c0 c8) (SmallGoldbach.join c16 c24)) (SmallGoldbach.join (SmallGoldbach.join c32 c40) (SmallGoldbach.join c48 c56))) (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join c64 c72) (SmallGoldbach.join c80 c88)) (SmallGoldbach.join (SmallGoldbach.join c96 c104) (SmallGoldbach.join c112 c120)))) (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join c128 c136) (SmallGoldbach.join c144 c152)) (SmallGoldbach.join (SmallGoldbach.join c160 c168) (SmallGoldbach.join c176 c184))) (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join c192 c200) (SmallGoldbach.join c208 c216)) (SmallGoldbach.join (SmallGoldbach.join c224 c232) (SmallGoldbach.join c240 c248))))) (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join c256 c264) (SmallGoldbach.join c272 c280)) (SmallGoldbach.join (SmallGoldbach.join c288 c296) (SmallGoldbach.join c304 c312))) (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join c320 c328) (SmallGoldbach.join c336 c344)) (SmallGoldbach.join (SmallGoldbach.join c352 c360) (SmallGoldbach.join c368 c376)))) (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join c384 c392) (SmallGoldbach.join c400 c408)) (SmallGoldbach.join (SmallGoldbach.join c416 c424) (SmallGoldbach.join c432 c440))) (SmallGoldbach.join (SmallGoldbach.join (SmallGoldbach.join c448 c456) (SmallGoldbach.join c464 c472)) (SmallGoldbach.join (SmallGoldbach.join c480 c488) (SmallGoldbach.join c496 c504))))))
+end SmallGoldbach.ProductRange414532232194

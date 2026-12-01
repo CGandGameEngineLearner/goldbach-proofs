@@ -49,6 +49,7 @@ lemma norm_schur_inv_cols_le_weylGauge (L : DividedLattice O) {κ h v g S} {f : 
   intro i; gcongr; simp [one_le_inv₀, NeZero.ne, norm_natCast_le_one]
   grw [(sum_tableauWeight_le i ..).1, (diagramWeight_apply ..).le,
     Ioo_subset_Iio_self]; simp [Iio_eq_Ico, mul_sum]
+  simp [Finset.univ_inter, rankAt]
 
 /-- Let L be glued for s and M ≠ 0 an integer in the ideal of the chosen places. The p-adic
 gauge of y·η at (h₁, h₂)γ is at most |M|_p^(−loss) times the gauges of y at h₁ and of η̄ at

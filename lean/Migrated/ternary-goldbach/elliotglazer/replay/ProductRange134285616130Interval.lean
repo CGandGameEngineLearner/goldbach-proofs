@@ -1,0 +1,19 @@
+import WideSource20
+import PilotPrimeProductBasis
+import ProductRange134285616130Interval_L0_0
+import ProductRange134285616130Interval_L0_1
+import ProductRange134285616130Interval_L0_2
+import ProductRange134285616130Interval_L0_3
+import ProductRange134285616130Interval_L1_0
+import ProductRange134285616130Interval_L1_1
+import ProductRange134285616130Interval_L1_2
+import ProductRange134285616130Interval_L1_3
+import ProductRange134285616130Interval_L2_0
+namespace SmallGoldbach.ProductRange134285616130
+open SmallGoldbach.PilotPrimeProduct
+set_option maxHeartbeats 0
+set_option maxRecDepth 20000
+
+#print axioms covered
+end SmallGoldbach.ProductRange134285616130
+

@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "PrimeGapsLib"
+  authors: [Evan Chen, Sidharth Hariharan, Kenny Lau, Bhavik Mehta, Ken Ono, Ashvin Swaminathan, Jesse Thorner, Yunzhou Xie]
+  description: >
+    `PrimeGapsLib` is an evolving codebase aimed at housing results about gaps in primes. The
+    flagship result thus far is that pairs of primes are separated by at most 246 infinitely often,
+    conditional on the Bombieri-Vinogradov theorem. The 246 proof was generated collaboratively
+    between human formalisers at Axiom Math and AxiomProver, their in-house theorem proving system.
+    Community feedback and contributions are welcome!
+  responsible_maintainers: [Kenny Lau, Ashvin Swaminathan]
+  license: "Apache-2.0"
+
+sources:
+  - title: "Variants of the Selberg sieve"
+    authors: [D. H. J. Polymath]
+    id: "https://doi.org/10.1186/s40687-014-0012-7"
+    type: "article"
+    location: "Theorem 4(i)"
+    relationship: "formalizes"
+    note: "Formalises the fact that the Bombieri-Vinogradov theorem implies it"
+  - title: "Small gaps between primes"
+    authors: [James Maynard]
+    id: "https://doi.org/10.4007/annals.2015.181.1.7"
+    type: "article"
+    location: "Theorem 1.4, second inequality"
+    relationship: "background"
+    note: "Along the way to the 246 result, we also formalise the fact that the Bombieri-Vinogradov theorem implies Maynard's 600 bound. However, this is not the primary result of this repository, and is mentioned here purely for completeness."
+
+classification:
+  arxiv: [math.NT]
+  msc2020: [11N05, 11N35, 11N36, 11P32]  # Based on the MSC classifications of the sources
+
+status:
+  scope: "Developing a consolidated Lean library for results on gaps between primes, the flagship result being that the Bombieri-Vinogradov theorem implies that that there are infinitely many pairs of primes separated by no more than 246."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+  - declaration: "bombieriVinogradov_implies_prime_gap_le_246"
+    file: "PrimeGaps/Bounded246.lean"
+    sorry_count: 0
+    axioms: [propext, Classical.choice, Quot.sound]
+    comparator_config: "Comparator/comparator.json"
+    literature_dependencies:
+    - statement: "The Bombieri-Vinogradov Theorem"
+      source: "Small gaps between primes (p.384)"
+  - declaration: "bombieriVinogradov_implies_nth_prime_gap_le_246"
+    file: "PrimeGaps/Bounded246.lean"
+    sorry_count: 0
+    axioms: [propext, Classical.choice, Quot.sound]
+    comparator_config: "Comparator/comparator.json"
+    literature_dependencies:
+    - statement: "The Bombieri-Vinogradov Theorem"
+      source: "Small gaps between primes (p.384)"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models: [AxiomProver]
+    - method: "manual"
+  notes: "Foundational definitions formalised manually, some definitions formalised autonomously, most theorems formalised autonomously"
+
+review:
+  status: "self-assessed"
+  reviewers: [Sidharth Hariharan, Kenny Lau, Bhavik Mehta, Ashvin Swaminathan, Yunzhou Xie]
+  notes: >
+    Foundational definitions underwent multiple rounds of review and modification to ensure reusable
+    and maintainable design. The proof strategy outlined in the blueprint underwent multiple
+    revisions to stay as adjacent as possible to the project dependencies (Mathlib and PNT+). The
+    development of this formalisation took place in a repository internal to Axiom Math.
+    Pull requests to that repository were not typically merged without thorough vetting from the
+    reviewers. Before the contents of the internal repository were moved to this public repository,
+    there were more rounds of code review for both quality and fidelity.
+
+alignment:
+  statements:
+    - source: "Variants of the Selberg sieve (Theorem 4(i))"
+      lean: "bombieriVinogradov_implies_prime_gap_le_246"
+      module: "PrimeGaps.Bounded246"
+      status: "Proved, conditional on the Bombieri-Vinogradov theorem"
+      note: "The primary result of this repository."
+    - source: "Small gaps between primes (Theorem 1.4, second inequality)"
+      lean: "bombieriVinogradov_implies_prime_gap_le_600"
+      module: "PrimeGapsTheory.Endgame.Main"
+      status: "Proved, conditional on the Bombieri-Vinogradov theorem"
+      note: "We proved Maynard's 600 bound along the way to proving Polymath8b's 246 bound."
+
+acknowledgements: "We acknowledge the dependence of our repository on Alex Kontorovich and Terence Tao's `PrimeNumberTheoremAnd` project."

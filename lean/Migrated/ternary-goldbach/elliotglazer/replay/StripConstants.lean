@@ -1,0 +1,16 @@
+import PreciseExp
+import StripConstants_L0_0
+import StripConstants_L0_1
+import StripConstants_L0_2
+import StripConstants_L0_3
+import StripConstants_L0_4
+import StripConstants_L1_0
+import StripConstants_L1_1
+import StripConstants_L1_2
+open Real GoldbachEnergy
+namespace GoldbachBoxes.SlabConstants
+set_option maxRecDepth 16384
+
+#print axioms cap16
+end GoldbachBoxes.SlabConstants
+

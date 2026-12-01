@@ -2,17 +2,18 @@
 # restore-dep-lib.sh -- restore and verify the goldbach-work dependency-library cache.
 #
 #   ./restore-dep-lib.sh                 # check only, change nothing
-#   ./restore-dep-lib.sh --apply         # also create the symlink layout and fetch missing deps
+#   ./restore-dep-lib.sh --apply         # also create missing package directories and fetch missing deps
 #   ./restore-dep-lib.sh --apply --proxy http://<your-proxy-host>:<port>
 #
 # What it does
 #   1. checks the toolchain (lake on PATH, Lean 4.36.0) and the pinned Mathlib commit;
-#   2. checks that the /tmp/goldbach-proofs symlink the traces were recorded under exists;
+#   2. checks that every project owns a real `.lake/packages` directory whose shared deps are
+#      relative symlinks into the in-repo store: no `packagesDir` override, no absolute-path
+#      or /tmp anchor, nothing resolving outside the worktree;
 #   3. checks, for every project, that each dependency of its lake-manifest.json is present
-#      at the locked revision, and that the shared package stores are wired up the way the
-#      cache was recorded (symlinks / packagesDir);
-#   4. with --apply, creates the symlinks and fetches missing dependencies at their locked
-#      revisions (git, with retries; a proxy can be given with --proxy);
+#      at the locked revision (Mathlib included: it is an ordinary `require ... from git`);
+#   4. with --apply, creates missing package directories and fetches missing dependencies at
+#      their locked revisions (git, with retries; a proxy can be given with --proxy);
 #   5. finally runs `lake --no-build build <target>` for every project and reports, per
 #      project: CACHE HIT / NEEDS INCREMENTAL REBUILD / MISSING DEPENDENCY.
 #
@@ -34,8 +35,24 @@ done
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)      # the worktree root (holds lean/)
 LEAN=$ROOT/lean
 MIG=$LEAN/Migrated
-STORE_A=$LEAN/.lake/packages                                  # shared store A
-STORE_B=$MIG/subfish-zhou/goldbach-lean/.lake/packages        # shared store B
+PROJECTS="$LEAN
+$MIG/lsernau/grh-lean/grh_show_term
+$MIG/Visio-Vanitas/buchstab-switching/k2
+$MIG/Visio-Vanitas/buchstab-switching/k3
+$MIG/Visio-Vanitas/buchstab-switching/k4/lean/AllEvenOnePlusFour
+$MIG/ternary-goldbach/calr3
+$MIG/ternary-goldbach/Adapter
+$MIG/ternary-goldbach/elliotglazer
+$MIG/lixiang90/AnalyticNumberTheory-Lean
+$MIG/subfish-zhou/goldbach-lean
+$MIG/subfish-zhou/goldbach-lean/research/wu2008
+$MIG/AxiomMath/erh-totally-real
+$MIG/AxiomMath/PrimeGapsLib
+$MIG/openai/PrimeGaps186
+$MIG/abc/LANA-Project/formal-schemes
+$MIG/abc/LANA-Project/iut4-sec1
+$MIG/abc/LANA-Project/tate-curves-theta
+$MIG/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces"
 EXPECT_LEAN=leanprover/lean4:v4.36.0
 EXPECT_MATHLIB=fc4f59e577feb1a4956671bc04ac18aaaf8cd842
 
@@ -68,8 +85,10 @@ projects = [lean] + [os.path.join(mig, p) for p in (
     "lsernau/grh-lean/grh_show_term", "Visio-Vanitas/buchstab-switching/k2",
     "Visio-Vanitas/buchstab-switching/k3",
     "Visio-Vanitas/buchstab-switching/k4/lean/AllEvenOnePlusFour",
-    "calr3/ternary-goldbach", "lixiang90/AnalyticNumberTheory-Lean",
-    "subfish-zhou/goldbach-lean", "Adapter", "erh-totally-real",
+    "ternary-goldbach/calr3", "ternary-goldbach/Adapter",
+    "ternary-goldbach/elliotglazer", "lixiang90/AnalyticNumberTheory-Lean",
+    "subfish-zhou/goldbach-lean", "subfish-zhou/goldbach-lean/research/wu2008",
+    "AxiomMath/erh-totally-real", "AxiomMath/PrimeGapsLib", "openai/PrimeGaps186",
     "abc/LANA-Project/formal-schemes", "abc/LANA-Project/iut4-sec1",
     "abc/LANA-Project/tate-curves-theta",
     "abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces")]
@@ -82,57 +101,49 @@ for p in projects:
     print(("  ok    " if got == want else "  FAIL  ") + "%s mathlib=%s" % (os.path.relpath(p, mig), got))
 PY
 
-# ---------------------------------------------------------------- 3. trace path
-say "== 3. the path the traces were recorded under =="
-if [ -L /tmp/goldbach-proofs ]; then
-  t=$(readlink -f /tmp/goldbach-proofs)
-  [ "$t" = "$ROOT" ] && good "/tmp/goldbach-proofs -> $t" || bad_ "/tmp/goldbach-proofs -> $t (expected $ROOT)"
-elif [ -e /tmp/goldbach-proofs ]; then
-  bad_ "/tmp/goldbach-proofs exists but is not a symlink to $ROOT"
-else
-  if [ $APPLY -eq 1 ]; then
-    ln -s "$ROOT" /tmp/goldbach-proofs && good "created /tmp/goldbach-proofs -> $ROOT"
-  else
-    bad_ "/tmp/goldbach-proofs is missing; 455 of 460 traces in calr3 record it (run with --apply)"
+# ---------------------------------------------------------------- 3. package layout
+# Every project owns a real .lake/packages directory.  The nine shared dependencies are
+# RELATIVE symlinks into the single in-repo store (lean/.lake/packages); project-specific
+# packages are real checkouts.  No packagesDir override, no absolute path, no /tmp anchor.
+say "== 3. package layout (own packages dir, relative links into the in-repo store) =="
+for p in $PROJECTS; do
+  [ -d "$p" ] || { bad_ "missing project $p"; continue; }
+  rel=${p#$ROOT/}
+  if grep -qE '^[[:space:]]*packagesDir[[:space:]]*=' "$p/lakefile.toml" 2>/dev/null \
+     || grep -qE '^[[:space:]]*packagesDir[[:space:]]*:=' "$p/lakefile.lean" 2>/dev/null; then
+    bad_ "$rel: lakefile still overrides packagesDir"
   fi
-fi
-
-# ---------------------------------------------------------------- 4. layout
-# project | how its packages are wired
-say "== 4. package layout =="
-link_dir() {  # $1 project  $2 target store
-  p=$MIG/$1; [ -e "$p" ] || { bad_ "missing project $1"; return; }
-  if [ -L "$p/.lake/packages" ]; then
-    [ "$(readlink -f "$p/.lake/packages")" = "$(readlink -f "$2")" ] && good "$1: .lake/packages -> $2" || bad_ "$1: .lake/packages -> $(readlink -f "$p/.lake/packages")"
-  elif [ $APPLY -eq 1 ]; then
-    mkdir -p "$p/.lake"; ln -sfn "$2" "$p/.lake/packages" && good "$1: linked .lake/packages -> $2"
-  else
-    bad_ "$1: .lake/packages is not the symlink to $2 (run with --apply)"
+  d=$p/.lake/packages
+  if [ -L "$d" ]; then
+    bad_ "$rel: .lake/packages is a symlink -> $(readlink "$d")"
+    continue
   fi
-}
-for p in abc/LANA-Project/formal-schemes abc/LANA-Project/iut4-sec1 abc/LANA-Project/tate-curves-theta \
-         abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces; do
-  link_dir "$p" "$STORE_A"
-done
-for p in Visio-Vanitas/buchstab-switching/k2 Visio-Vanitas/buchstab-switching/k3 \
-         Visio-Vanitas/buchstab-switching/k4/lean/AllEvenOnePlusFour; do
-  link_dir "$p" "$STORE_B"
-done
-
-# projects whose .lake/packages is a real dir: the nine common deps are symlinks into store A
-NINE="mathlib plausible LeanSearchClient importGraph proofwidgets aesop Qq batteries Cli"
-for p in calr3/ternary-goldbach lixiang90/AnalyticNumberTheory-Lean erh-totally-real; do
-  d=$MIG/$p
-  [ -d "$d" ] || continue
-  for n in $NINE; do
-    if [ -L "$d/.lake/packages/$n" ]; then
-      [ "$(readlink -f "$d/.lake/packages/$n")" = "$(readlink -f "$STORE_A/$n")" ] || bad_ "$p: $n -> $(readlink -f "$d/.lake/packages/$n")"
-    elif [ $APPLY -eq 1 ]; then
-      mkdir -p "$d/.lake/packages"; ln -sfn "$STORE_A/$n" "$d/.lake/packages/$n" && good "$p: linked $n"
+  if [ ! -d "$d" ]; then
+    if [ $APPLY -eq 1 ]; then
+      mkdir -p "$d" && good "$rel: created .lake/packages"
     else
-      bad_ "$p: $n is not linked to the shared store (run with --apply)"
+      bad_ "$rel: no .lake/packages (run with --apply)"
+    fi
+    continue
+  fi
+  broke=0; nl=0; nr=0
+  for e in "$d"/*; do
+    [ -e "$e" ] || continue
+    if [ -L "$e" ]; then
+      t=$(readlink "$e")
+      case "$t" in
+        /*) bad_ "$rel: $(basename "$e") -> absolute target $t"; broke=1 ;;
+        *) r=$(readlink -f "$e" 2>/dev/null)
+           case "$r" in
+             "$ROOT"/*) nl=$((nl+1)) ;;
+             *) bad_ "$rel: $(basename "$e") -> $r (outside the worktree)"; broke=1 ;;
+           esac ;;
+      esac
+    else
+      nr=$((nr+1))
     fi
   done
+  [ $broke -eq 0 ] && good "$rel: own packages dir ($nl relative links, $nr real packages)"
 done
 
 # ---------------------------------------------------------------- 5. dependencies at their locked revs
@@ -195,16 +206,9 @@ PY
   done < /tmp/.rdeps
 }
 
-for p in "$LEAN" "$MIG/lsernau/grh-lean/grh_show_term" \
-         "$MIG/Visio-Vanitas/buchstab-switching/k2" "$MIG/Visio-Vanitas/buchstab-switching/k3" \
-         "$MIG/Visio-Vanitas/buchstab-switching/k4/lean/AllEvenOnePlusFour" \
-         "$MIG/calr3/ternary-goldbach" "$MIG/lixiang90/AnalyticNumberTheory-Lean" \
-         "$MIG/subfish-zhou/goldbach-lean" "$MIG/Adapter" "$MIG/erh-totally-real" \
-         "$MIG/abc/LANA-Project/formal-schemes" "$MIG/abc/LANA-Project/iut4-sec1" \
-         "$MIG/abc/LANA-Project/tate-curves-theta" \
-         "$MIG/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces"; do
+for p in $PROJECTS; do
   [ -d "$p" ] || continue
-  say "-- $(basename "$p")"
+  say "-- ${p#$ROOT/}"
   check_manifest_deps "$p"
 done
 
@@ -229,15 +233,19 @@ verify "grh_show_term"                    "$MIG/lsernau/grh-lean/grh_show_term"
 verify "k2"                               "$MIG/Visio-Vanitas/buchstab-switching/k2"
 verify "k3"                               "$MIG/Visio-Vanitas/buchstab-switching/k3"
 verify "k4"                               "$MIG/Visio-Vanitas/buchstab-switching/k4/lean/AllEvenOnePlusFour"
-verify "calr3/ternary-goldbach"           "$MIG/calr3/ternary-goldbach"
-verify "Adapter"                          "$MIG/Adapter"
+verify "calr3"                            "$MIG/ternary-goldbach/calr3"
+verify "Adapter"                          "$MIG/ternary-goldbach/Adapter"
+verify "elliotglazer"                     "$MIG/ternary-goldbach/elliotglazer"
 verify "subfish-zhou/goldbach-lean"       "$MIG/subfish-zhou/goldbach-lean"
 verify "lixiang90 AnalyticNumberTheory"   "$MIG/lixiang90/AnalyticNumberTheory-Lean" AnalyticNumberTheory
-verify "erh-totally-real"                 "$MIG/erh-totally-real"
+verify "erh-totally-real"                 "$MIG/AxiomMath/erh-totally-real"
+verify "PrimeGapsLib"                     "$MIG/AxiomMath/PrimeGapsLib"
+verify "PrimeGaps186"                     "$MIG/openai/PrimeGaps186"
 verify "abc formal-schemes"               "$MIG/abc/LANA-Project/formal-schemes"
 verify "abc iut4-sec1"                    "$MIG/abc/LANA-Project/iut4-sec1"
 verify "abc tate-curves-theta"            "$MIG/abc/LANA-Project/tate-curves-theta"
 verify "abc ArithmeticTeichmullerSpaces"  "$MIG/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces"
+say "  note  wu2008 is gated by build.py (roots.json), not by lake build"
 
 say ""
 say "checks ok: $ok   failed: $bad"

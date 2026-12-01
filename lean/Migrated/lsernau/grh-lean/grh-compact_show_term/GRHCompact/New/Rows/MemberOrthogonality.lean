@@ -93,7 +93,12 @@ lemma stdClassSum_period_eq_zero (ε : N ⊕ l ≃ n) {κ Y e'} hY (C : _ →ₗ
     erw [hf, ← gramForm_conjWeylRep (D (1, y, h)).1⁻¹, hC _ y⁻¹ _ (by tauto),
       pi_eq_sum_univ' (conjWeylRep κ _ _ _), toLin'_apply, ← star_inj]
     simp [algFormCoeff_apply, mul_assoc, weylRep, schur_map, -map_inv]; tauto
-  have := (period_eq_zero (by fun_prop) hΓ (fun c m h ↦ sum_congr _ _ fun j ↦ by erw [← mul_one g, ←
+  have hFc : Continuous F := by
+    refine continuous_finsetSum _ fun j _ ↦ ?_
+    refine Continuous.mul ?_ (this j)
+    fun_prop
+  have hFc2 : Continuous (fun u ↦ F (D ((1, h₁), u))) := hFc.comp (by fun_prop)
+  have := (period_eq_zero hFc hΓ (fun c m h ↦ sum_congr _ _ fun j ↦ by erw [← mul_one g, ←
     mk_mul_mk, pairTheta_mul, pairWeil_eq_smul_of_projOn_eq _ (hφ j)] <;> simp [↓m,
     upsilonU1_det_of_mem_Kf m.1, mul_assoc h, ← (commute_supportedOn_trivialOn
     o (supportedOn_compl.le m.2)).eq, ← algFormCoeff_algFormRep, Ξ.algFormRep_eq_self_of_mem
@@ -105,8 +110,8 @@ lemma stdClassSum_period_eq_zero (ε : N ⊕ l ≃ n) {κ Y e'} hY (C : _ →ₗ
     A)⁻¹).symm.trans (descentsVanish_hypSum hO hQ hM h0 hH hn _ _ (projOn_pairWeil
     ((boxProd_projOn ..).symm.trans congr(boxProd homSigns_sum_source $hψ $(hφ j))) _ fun w m ↦
     onHom_atPlace_mem (by simp) ((not_or.1 m).elim (mem_supportedOn.1 (inv_mem o) w) ▸ one_mem _))))
-    (.sum (a, g))))) h₁).symm.trans (integral_quotMeasure_eq_classSum (fun γ _ h ↦ .trans (by
-    simp [D, ← map_mul]) (hΓ (D (1, γ)) (by simpa [D]) _)) (by simp [e, D]; tauto) K fun k q h ↦ ?_)
+    (.sum (a, g))))) h₁).symm.trans (integral_quotMeasure_eq_classSum (V := stdSpace E l) (F := fun u ↦ F (D ((1, h₁), u))) (fun γ _ h ↦ .trans (by
+    simp [D, ← map_mul]) (hΓ (D (1, γ)) (by simpa [D]) _)) (by simp [e, D]; tauto) K (fun k q h ↦ ?_) (hF := hFc2))
   simpa [z, ← mul_classSum, ← map_classSum]
   lift k to Kf E l using ho.1 q; obtain ⟨p, m, a⟩ := hk k q
   have := congr($(O.smul_chosenGLRep_eq Ξ 1 (k := A⁻¹ * ⟨_, m⟩ * A) rfl ?_).1 (U.block ε (h₁,

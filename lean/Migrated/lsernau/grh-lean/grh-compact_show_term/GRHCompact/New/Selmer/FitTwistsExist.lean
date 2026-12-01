@@ -40,7 +40,7 @@ lemma exists_isFitFamily {P} (D : Data P) : ∃ θ, D.IsFitFamily θ := by
     clear * - hT
     have L {a} : ∑ l ∈ T, padicValNat l a * log l ≤ log⁺ a := by grw [log_of_nat_eq_posLog,
       log_nat_eq_sum_factorization, Finsupp.sum_of_support_subset _ subset_union_right,
-      ← T.subset_union_left] <;> simp_all [Nat.factorization_def]
+      ← T.subset_union_left] <;> simp_all [Nat.factorization_def, Nat.padicValNat_def]
     push_cast [rowBudget, _root_.loss, lambdaLoss, crudeUnit, add_mul, @mul_assoc ℝ,
       sum_add_distrib, ← mul_sum]
     grw [L, sum_le_sum fun _ _ ↦ by grw [mul_comm, log_le_self (by simp)], sum_le_hasSum _ (by simp)

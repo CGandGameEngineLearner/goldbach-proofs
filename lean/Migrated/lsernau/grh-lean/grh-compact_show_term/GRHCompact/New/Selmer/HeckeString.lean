@@ -32,10 +32,30 @@ lemma exists_eventually_no_eigenvalue_one {T : AbsGal D → Matrix n n (PadicAlg
   (4 * card n + 2), ‖y ^ j - 1‖ = 1) : ∃ i, ∀ᶠ φ in nhds (δ i), 1 ≤ ‖(T φ).charpoly.eval 1‖ := by
   by_contra! a
   simp_rw [eval_charpoly, ← mem_ball_zero_iff] at a
-  have (i : Fin (card n + 1)) H := a i ((isClosed_ball ..).preimage_of_continuous.compl_mem_nhds
-    (by simpa [h] using! ((congrArg valuation (det_aeval_neg_eq_prod_roots (-A)
-    (1 - y ^ i.1 • .X))).trans (map_multiset_prod ..)).trans_ge (Multiset.one_le_prod H)))
-  choose z μ m H using by simpa using this
+  have (i : Fin (card n + 1)) H :=
+    let hclosed : IsClosed ((fun φ ↦ ((scalar n) 1 - T φ).det) ⁻¹' Metric.ball 0 1) :=
+      (isClosed_ball 0 1).preimage_of_continuous (f := fun φ ↦ ((scalar n) 1 - T φ).det)
+        (c := (continuous_const.sub c).matrix_det)
+    let hmem : ∀ᶠ x in nhds (δ i.1), ¬ (((scalar n) 1 - T x).det ∈ Metric.ball 0 1) :=
+      hclosed.compl_mem_nhds (x := δ i.1) (by
+          rw [Set.mem_preimage, mem_ball_zero_iff, not_lt]
+          have h2 := (congrArg valuation (det_aeval_neg_eq_prod_roots (-A)
+            (1 - y ^ i.1 • (X : (PadicAlgCl ℓ)[X])))).trans (map_multiset_prod ..)
+          have h3 : 1 ≤ valuation ((aeval (- -A)) (1 - y ^ i.1 • (X : (PadicAlgCl ℓ)[X]))).det :=
+            h2.trans_ge (Multiset.one_le_prod H)
+          have h4 : (1 : NNReal) ≤ ‖((scalar n) 1 - T (δ i.1)).det‖₊ := by simpa [h i.1] using h3
+          exact NNReal.coe_le_coe.mpr h4); a i hmem
+  have key : ∀ i : Fin (card n + 1), (-A).charpoly ≠ 0 ∧ ∃ x, (-A).charpoly.IsRoot x ∧
+      valuation (eval (-x) (1 - y ^ i.1 • (X : (PadicAlgCl ℓ)[X]))) < 1 := fun i ↦
+    ⟨(charpoly_monic (-A)).ne_zero, by
+      by_contra hn
+      apply this i
+      intro a ha
+      obtain ⟨u, hu, rfl⟩ := Multiset.mem_map.mp ha
+      obtain ⟨w, hw, rfl⟩ := Multiset.mem_map.mp hu
+      exact not_lt.mp fun hlt ↦
+        hn ⟨w, (mem_roots (charpoly_monic (-A)).ne_zero).mp hw, hlt⟩⟩
+  choose z μ m H using key
   refine z 0 (eq_zero_of_natDegree_lt_card_of_eval_eq_zero _ (.of_lt_imp_ne fun i j a e ↦
     (valuation.map_sub_lt (H j) (H i)).ne ?_) m (by simp))
   simpa [e, mul_assoc, ← sub_one_mul, NNReal.eq_iff, hy (j - i) (by grind), ← pow_sub_mul_pow
@@ -67,7 +87,7 @@ u(σ) ≡ S·∏_{i<n−r}(X − cyc(σ)^{−i}) with ‖S(1)‖ ≥ 1, the resc
 ∏_{i<n−r}(X − q^i)·T, and ιT divides an integral e with e(1) = 1. -/
 lemma eventually_heckePoly_eq_string_mul (z : ∀ g i, ‖(normalisedRep O x.galRep g).1.charpoly.coeff
   i‖ ≤ 1) : ∀ᶠ y in mostFrobenii _, ∀ S, 1 ≤ ‖eval 1 S‖ → (∀ i, ‖(normalisedRep O x.galRep
-  y.frob).1.charpoly.coeff i - coeff (S * ∏ i ∈ .range O.rankDiff, (X
+  y.frob).1.charpoly.coeff i - AddMonoidAlgebra.coeff (S * ∏ i ∈ .range O.rankDiff, (X
   - C (cycInv ℓ _ _ y.frob ^ i))) i‖ < 1) → ∃ e, HasRootString (x.heckePolyAt y.w) (.map (algebraMap
   EllAdicIntegers _) e) y.w.q (ιℓ.symm (chiOneInv O y.frob).1)⁻¹ O.rankDiff ∧ e.eval 1 = 1 := by
   filter_upwards [(x.attached_galRep hf h₀).2.2.2 _ one_half_pos, eventually_mostFrobenii

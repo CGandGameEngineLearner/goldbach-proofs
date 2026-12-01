@@ -1,0 +1,13 @@
+import ExtensionCommon
+import Extension1_L0_0
+import Extension1_L0_1
+import Extension1_L1_0
+import Extension1_L1_1
+import Extension1_L2_0
+namespace SmallGoldbach.ContiguousExtension
+open SmallGoldbach
+set_option maxHeartbeats 0
+set_option maxRecDepth 20000
+
+end SmallGoldbach.ContiguousExtension
+

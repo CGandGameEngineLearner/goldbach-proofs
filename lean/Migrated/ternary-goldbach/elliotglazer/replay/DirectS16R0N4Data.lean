@@ -1,0 +1,19 @@
+import DirectData
+import ScaledLiteral
+import FixedTape1positive
+import DirectS16R0N4Data_L0_0
+import DirectS16R0N4Data_L0_1
+import DirectS16R0N4Data_L0_2
+import DirectS16R0N4Data_L1_0
+import DirectS16R0N4Data_L1_1
+import DirectS16R0N4Data_L2_0
+import DirectS16R0N4Data_L3_0
+import DirectS16R0N4Data_L4_0
+open ScaledGrid
+namespace DirectS16R0N4
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+
+#print axioms checked0
+end DirectS16R0N4
+

@@ -19,7 +19,7 @@ lemma LValueData.map_trivialLift {P s} n [Fintype n] (S : LevelPlaces (E P s)) (
     X.auxPair.signs) (s' := 1) (1, 1, h)).2 * Y.trivialLift h (i <| e.symm ·) := by
   choose t l z L T hl h1 _ using exists_semilinear_isJetConjugate ((stdSpace _ Unit).hom
     (stdSpace _ n)) (R := S.places) (by grind [S.7.2]) σ
-  exact ⟨t, l, _, by simpa using congr(√$T), hl, by
+  exact ⟨t, l, detFin 1 (scalarFin Unit z⁻¹), by simpa using congr(√$T), hl, by
   introv a Y hm he hb; subst a; simp [↓Y.trivialLift_eq_stdClassSum_translate (scalarFin _ z⁻¹),
     trivialLift, apply_eq_evalForm, classSum, mul_sum,
     map_rat_smul, -MonoidHom.coe_range]; refine Finset.sum_congr rfl fun g _ ↦ ?_
@@ -42,10 +42,19 @@ lemma LValueData.map_trivialLift {P s} n [Fintype n] (S : LevelPlaces (E P s)) (
     smul_smul,
     AuxPair.auxDatum, places_levelModulus, liftFn_eq_residueDatum, isSchwartzBruhat_residueDatum _
     X.apart.2, name_mem_finitePart _ _ vacElem_mem_finitePart, pairChar_apply, map_mul]
-  refine congrArg₂ (· • ·) ?_ ?_; erw [multiplierRatio, finMultiplier_onHom_left, map_pow, ← div_pow, hm, pow_mul,
-    multiplierRatio_sq, detFin, map_inv _ (1, _)]
-  simp [rankTwist, *, funext_iff, mul_pow, field]
-  congr with; simp [univ_eq_empty, residueDatum, AuxPair.resDetDatum, apply_ite σ]⟩
+  refine congrArg₂ (· • ·) ?_ ?_
+  · rw [multiplierRatio, finMultiplier_onHom_left, map_pow, ← div_pow, hm, pow_mul,
+      ← multiplierRatio, multiplierRatio_sq]
+    simp only [detFin]
+    erw [map_inv _ (1, Quotient.out g)]
+    simp [rankTwist, *, funext_iff, mul_pow, field]
+  · refine congrArg _ ?_
+    refine congrArg _ ?_
+    refine congrArg _ ?_
+    congr 1
+    congr 1
+    funext x
+    simp [univ_eq_empty, residueDatum, AuxPair.resDetDatum, apply_ite σ]⟩
 
 /-- For σ in Aut(ℂ/K) and fixed n, one c serves all pairs (ν, z) with |n| = 2z ≥ 4: untwisted,
 log|σ(‖Ξ‖²)| = c + r + ∑_τ (log λ_τ! − λ_τ log(Ω/g)), λ_τ = c_τ − z, with r ≥ −4f, and r ≤

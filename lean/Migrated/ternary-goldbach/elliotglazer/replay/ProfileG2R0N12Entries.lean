@@ -1,0 +1,17 @@
+import ScaledEntries
+import ProfileG2R0N12Data
+import ProfileG2R0N12Entries_L0_0
+import ProfileG2R0N12Entries_L1_0
+import ProfileG2R0N12Entries_L2_0
+import ProfileG2R0N12Entries_L3_0
+import ProfileG2R0N12Entries_L4_0
+import ProfileG2R0N12Entries_L5_0
+open ScaledGrid ExpLookup
+namespace ProfileG2R0N12
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+
+#print axioms expOK
+#print axioms atanOK
+end ProfileG2R0N12
+

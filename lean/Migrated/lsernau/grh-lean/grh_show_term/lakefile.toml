@@ -1,6 +1,5 @@
 name = "GRH"
 srcDir = "src"
-packagesDir = "../../../../.lake/packages"
 defaultTargets = ["Lib", "New", "Main"]
 moreLeanArgs = ["--tstack=400000"]
 

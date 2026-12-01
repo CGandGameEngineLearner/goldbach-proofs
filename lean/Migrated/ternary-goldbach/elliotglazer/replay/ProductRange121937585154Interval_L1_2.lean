@@ -1,0 +1,16 @@
+import PilotPrimeProductBasis
+import ProductRange121937585154Interval_L0_2
+namespace SmallGoldbach.ProductRange121937585154
+open SmallGoldbach.PilotPrimeProduct
+set_option maxHeartbeats 0
+set_option maxRecDepth 20000
+
+theorem c128 : Covered 122004694018 122008888322 := checked_prime_product_interval (halo:=3200) Power10.certifiedSource sound r128 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem c136 : Covered 122008888322 122013082626 := checked_prime_product_interval (halo:=3200) Power10.certifiedSource sound r136 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem c144 : Covered 122013082626 122017276930 := checked_prime_product_interval (halo:=3200) Power10.certifiedSource sound r144 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem c152 : Covered 122017276930 122021471234 := checked_prime_product_interval (halo:=3200) Power10.certifiedSource sound r152 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem c160 : Covered 122021471234 122025665538 := checked_prime_product_interval (halo:=3200) Power10.certifiedSource sound r160 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem c168 : Covered 122025665538 122029859842 := checked_prime_product_interval (halo:=3200) Power10.certifiedSource sound r168 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem c176 : Covered 122029859842 122034054146 := checked_prime_product_interval (halo:=3200) Power10.certifiedSource sound r176 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+theorem c184 : Covered 122034054146 122038248450 := checked_prime_product_interval (halo:=3200) Power10.certifiedSource sound r184 (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+end SmallGoldbach.ProductRange121937585154

@@ -1,0 +1,16 @@
+import DirectSound
+import ProfileG2R0N12Entries
+import ProfileTape1positiveFormula
+import ProfileTape1touchingFormula
+import ProfileG2R0N12Scalar_L0_0
+import ProfileG2R0N12Scalar_L0_1
+import ProfileG2R0N12Scalar_L1_0
+import ProfileG2R0N12Scalar_L1_1
+open ScaledGrid GoldbachEnergy
+namespace ProfileG2R0N12
+set_option maxHeartbeats 0
+set_option maxRecDepth 65536
+
+#print axioms row0
+end ProfileG2R0N12
+

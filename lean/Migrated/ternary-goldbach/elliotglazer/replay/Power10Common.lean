@@ -1,0 +1,14 @@
+import FastHex
+import PrefixFactorial
+import Power10Common_L0_0
+import Power10Common_L0_1
+import Power10Common_L0_2
+import Power10Common_L1_0
+import Power10Common_L2_0
+namespace SmallGoldbach.Power10
+open PrimeCoverage SmallGoldbach
+set_option maxRecDepth 20000
+set_option maxHeartbeats 0
+
+end SmallGoldbach.Power10
+
