@@ -322,6 +322,57 @@ function cutEvidence(gap) {
   return block;
 }
 
+function additionalProofEvidence(gap) {
+  const entries = Array.isArray(gap.additional_proofs) ? gap.additional_proofs : [];
+  if (!entries.length) return '';
+  const zh = lang === 'zh';
+  const block = element('section', undefined, 'detail-additional-proofs');
+  block.append(element('h4', zh ? '经复核的补充解答' : 'Re-verified additional proofs'));
+  const list = element('ul');
+  const reasonLabels = {
+    kproof_redeclares_false_positive: zh ? '平台误判复核通过' : 'Re-verified after checker false positive',
+    platform_false_positive: zh ? '平台误判复核通过' : 'Re-verified after platform false positive',
+    independent_proof: zh ? '独立备选证明' : 'Independent alternative proof',
+  };
+  for (const entry of entries) {
+    const item = element('li');
+    const head = element('p', undefined, 'detail-additional-head');
+    if (entry.handle) head.append(element('strong', '@' + entry.handle));
+    const label = reasonLabels[entry.reason] || entry.reason;
+    if (label) head.append(head.childNodes.length ? ' · ' : '', label);
+    if (Number.isSafeInteger(entry.original_run_id) && entry.original_run_id > 0) {
+      head.append(' · #' + entry.original_run_id);
+    }
+    item.append(head);
+
+    const times = [];
+    if (Number.isSafeInteger(entry.original_submitted_at) && entry.original_submitted_at > 0) {
+      times.push((zh ? '原始提交：' : 'Original submission: ') + eventTime.format(new Date(entry.original_submitted_at * 1000)));
+    }
+    if (Number.isSafeInteger(entry.reverified_at) && entry.reverified_at > 0) {
+      times.push((zh ? '复核通过：' : 'Re-verified: ') + eventTime.format(new Date(entry.reverified_at * 1000)));
+    }
+    if (times.length) item.append(element('p', times.join(' · '), 'detail-additional-meta'));
+
+    const links = element('p', undefined, 'detail-additional-links');
+    const sha = typeof entry.commit_sha === 'string' && /^[a-f0-9]{40}$/.test(entry.commit_sha) ? entry.commit_sha : '';
+    const filePath = typeof entry.file_path === 'string'
+      && /^lean\/[A-Za-z0-9_./-]+\.lean$/.test(entry.file_path)
+      && !entry.file_path.includes('..')
+      ? entry.file_path : '';
+    if (sha) {
+      links.append(anchor((zh ? 'Git 提交 ' : 'Commit ') + sha.slice(0, 8), repository + '/commit/' + sha, 'evidence-link'));
+    }
+    if (sha && filePath) {
+      links.append(' · ', anchor(zh ? '查看归档源码' : 'View archived proof', repository + '/blob/' + sha + '/' + filePath, 'evidence-link'));
+    }
+    if (links.childNodes.length) item.append(links);
+    list.append(item);
+  }
+  block.append(list);
+  return block;
+}
+
 function verdictTag(label, status) {
   return element('span', label, status ? 'verdict verdict-' + status : 'verdict');
 }
@@ -538,6 +589,10 @@ function drawGapDetail(gap) {
   }
   if (gap.latest) {
     detailContent.append(runLink(gap.latest, strings.latestRun));
+  }
+  const extraProofs = additionalProofEvidence(gap);
+  if (extraProofs) {
+    detailContent.append(extraProofs);
   }
   if (gap.refutation) {
     if (!gap.refutation.handle) {
@@ -1825,8 +1880,7 @@ if (participation) {
   window.addEventListener('hashchange', openParticipationAnchor);
 }
 
-function initSponsorMarquee() {
-  const grid = document.querySelector('.sponsor-wall .sponsor-grid');
+function initSponsorMarquee(grid) {
   if (!grid) return;
   const originals = Array.from(grid.children).filter(node => node.tagName === 'FIGURE');
   if (originals.length < 4) return;
@@ -1965,9 +2019,10 @@ function initSponsorMarquee() {
     const nextStage = document.createElement('div');
     nextStage.className = 'sponsor-marquee-stage';
     nextStage.tabIndex = 0;
+    const heading = grid.closest('.sponsor-wall')?.querySelector('h2')?.textContent || '';
     nextStage.setAttribute('aria-label', lang === 'zh'
-      ? '赞助单位双行循环展示，支持拖动或横向滚轮控制'
-      : 'Sponsor logos in two looping rows; drag or scroll horizontally to browse');
+      ? heading + '双行循环展示，支持拖动或横向滚轮控制'
+      : (heading ? heading + ': ' : '') + 'logos in two looping rows; drag or scroll horizontally to browse');
 
     const nextTracks = [0, 1].map(() => {
       const row = document.createElement('div');
@@ -2124,19 +2179,20 @@ function initSponsorMarquee() {
 }
 
 function scheduleSponsorMarquee() {
-  const wall = document.querySelector('.sponsor-wall');
-  if (!wall) return;
+  const walls = [...document.querySelectorAll('.sponsor-wall')];
+  if (!walls.length) return;
+  const start = wall => initSponsorMarquee(wall.querySelector('.sponsor-grid'));
   if (typeof IntersectionObserver !== 'function') {
-    initSponsorMarquee();
+    walls.forEach(start);
     return;
   }
   const observer = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting)) {
       observer.disconnect();
-      initSponsorMarquee();
+      walls.forEach(start);
     }
   }, {rootMargin: '350px 0px'});
-  observer.observe(wall);
+  walls.forEach(wall => observer.observe(wall));
 }
 
 for (const img of document.querySelectorAll('.author-avatar img')) {
@@ -2222,7 +2278,8 @@ document.addEventListener('visibilitychange', () => {
       farDown = !entry.isIntersecting;
       sync();
     }).observe(marker('150vh'));
-    const end = document.querySelector('.sponsor-wall') || document.querySelector('.footer');
+    const walls = document.querySelectorAll('.sponsor-wall');
+    const end = walls[walls.length - 1] || document.querySelector('.footer');
     if (end) {
       new IntersectionObserver(([entry]) => {
         nearEnd = entry.isIntersecting && window.innerWidth <= 640;

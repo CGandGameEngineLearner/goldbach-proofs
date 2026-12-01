@@ -5666,6 +5666,7 @@
           "Conjectures.TwinPrimes.DivisorNearSquareRootStrip"
         ],
         "challenge_only": true,
+        "claims_closed": true,
         "track": "04-divisor-split",
         "route_source": "04-divisor-split"
       },
@@ -5758,6 +5759,28 @@
           "L-twin-primes-mangoldt-divisors"
         ],
         "imports": [],
+        "track": "04-divisor-split",
+        "route_source": "04-divisor-split"
+      },
+      {
+        "id": "L-twin-primes-three-prime-switch-loss",
+        "statement": "let triple := fun (U p : ℕ) => p.Prime ∧ ∃ r s t : ℕ, r.Prime ∧ s.Prime ∧ t.Prime ∧ r < s ∧ s < t ∧ p+2 = r*s*t ∧ U^2 ≤ r^7 ∧ r*s^2 < U; let count := fun (U Y : ℕ) => (@Finset.filter ℕ (fun p => Y < p ∧ triple U p) (fun _ => Classical.propDecidable _) (Finset.range (U+1))).card; let twinC := ∏' q : ℕ, if q.Prime ∧ 2 < q then 1-1/((q:ℝ)-1)^2 else 1; ∀ ε : ℝ, 0 < ε → ∃ U₀ : ℕ, 2 ≤ U₀ ∧ ∀ U Y : ℕ, U₀ ≤ U → Y ≤ U → (count U Y : ℝ) ≤ ((3:ℝ)/20*(2*twinC)*((U-Y:ℕ):ℝ)+ε*(U:ℝ))/(Real.log (U:ℝ))^2",
+        "plain_statement": {
+          "zh": "新路线 · 短长除数与奇偶 · TP-0071 · 改进切换筛的三素因子上界",
+          "en": "New route · Short and long divisors · TP-0071 · Improve the switched sieve bound for three prime factors"
+        },
+        "brief": {
+          "zh": "在 Y < p ≤ U 中计数素数 p。要求 p+2=rst，其中 r<s<t 为素数，U²≤r⁷ 且 rs²<U。对 Y≤U 一致证明主项系数 0.150·(2C₂) 和加性误差 o(U/log²U)，其中 C₂ 为奇素数上的孪生素数乘积。Y=0 时，扣除半素数和重复因子的低阶项后，可将李润波 v4 式 (46) 的 0.152213 改进为 0.150。按 r,s,t 的乘积范围作陈氏切换，用有结构模数的余项估计改进式 (49) 的筛因子。代入 TP-0038 的立方根截点后，此项归一亏损至多 0.100·(2C₂)/50+o(1)。可引用全站已验证模块。",
+          "en": "Count primes p with Y < p ≤ U, p+2=rst, and distinct primes r<s<t. Require U²≤r⁷ and rs²<U. Prove the coefficient 0.150·(2C₂) with additive error o(U/log²U), uniformly for Y≤U. Here C₂ is the twin prime product over odd primes. At Y=0 the bound would improve Li v4, equation (46), from 0.152213 to 0.150 after lower-order terms. Apply Chen switching in boxes for r,s,t. Use remainder estimates for structured moduli to improve the sieve factor in equation (49). At the cube-root cutoff of TP-0038, this bounds the normalized loss from the selected primes by 0.100·(2C₂)/50+o(1). You can import verified modules from any conjecture."
+        },
+        "source": "https://arxiv.org/pdf/2405.05727v4#page=16",
+        "program": "correlation",
+        "parallel": true,
+        "depends_on": [],
+        "role": "lemma",
+        "imports": [],
+        "file": "lean/Conjectures/TwinPrimes/ThreePrimeSwitchLoss.lean",
+        "module": "Conjectures.TwinPrimes.ThreePrimeSwitchLoss",
         "track": "04-divisor-split",
         "route_source": "04-divisor-split"
       },
@@ -5860,6 +5883,7 @@
           "Conjectures.TwinPrimes.GapOneSum"
         ],
         "challenge_only": true,
+        "claims_closed": true,
         "track": "05-finite-increments",
         "route_source": "05-finite-increments"
       },
@@ -6169,6 +6193,7 @@
           "Conjectures.TwinPrimes.WheelMarginalCounterexample"
         ],
         "challenge_only": true,
+        "claims_closed": true,
         "file": "lean/Conjectures/TwinPrimes/PrescribedEnergyV2.lean",
         "module": "Conjectures.TwinPrimes.PrescribedEnergyV2",
         "track": "06-theta-for-shift",
@@ -6204,6 +6229,28 @@
         "challenge_only": true,
         "claims_closed": true,
         "track": "06-theta-for-shift",
+        "route_source": "06-theta-for-shift"
+      },
+      {
+        "id": "L-twin-primes-ratios-conditional-endpoint",
+        "statement": "by\n  classical\n  exact let A₁ := fun (a b c d : ℂ) => ∏' p : ℕ, if Nat.Prime p then ((1 - (p : ℂ) ^ (-c - d)) * (1 - (p : ℂ) ^ (-a - d) - (p : ℂ) ^ (-b - c) + (p : ℂ) ^ (-c - d))) / ((1 - (p : ℂ) ^ (-a - d)) * (1 - (p : ℂ) ^ (-b - c))) else 1\n    let Z₁ := fun (a b c d : ℂ) => riemannZeta (a + b) * riemannZeta (c + d) / (riemannZeta (a + d) * riemannZeta (b + c)) * A₁ a b c d\n    let χζ := fun s : ℂ => (Real.pi : ℂ) ^ (s - 1 / 2) * Complex.Gamma ((1 - s) / 2) / Complex.Gamma (s / 2)\n    let MZ := fun (Q : ℝ) (a b u v : ℂ) =>\n      (Q : ℂ) * Z₁ (1 / 2 + a + u) (1 / 2 + b + v) (1 / 2 + a) (1 / 2 + b) +\n        Z₁ (1 - (1 / 2 + b) - v) (1 - (1 / 2 + a) - u) (1 / 2 + a) (1 / 2 + b) *\n          intervalIntegral (fun y : ℝ => χζ (1 / 2 + a + u + (y : ℂ) * Complex.I) * χζ (1 / 2 + b + v - (y : ℂ) * Complex.I)) 0 Q MeasureTheory.volume\n    ∀ ω : ℝ, 0 < ω → ω ≤ 1 / 2 →\n      (∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ (Q : ℝ) (a b u v : ℂ), 2 ≤ Q →\n        1 / Real.log Q ≤ a.re → a.re ≤ 1 / 16 → 1 / Real.log Q ≤ b.re → b.re ≤ 1 / 16 →\n        max |a.im| |b.im| ≤ Real.sqrt Q →\n        ‖u‖ ≤ min (1 / 100) (min (a.re / 2) (b.re / 2)) → ‖v‖ ≤ min (1 / 100) (min (a.re / 2) (b.re / 2)) →\n        ‖intervalIntegral (fun y : ℝ => riemannZeta (1 / 2 + a + u + (y : ℂ) * Complex.I) * riemannZeta (1 / 2 + b + v - (y : ℂ) * Complex.I) /\n            (riemannZeta (1 / 2 + a + (y : ℂ) * Complex.I) * riemannZeta (1 / 2 + b - (y : ℂ) * Complex.I))) 0 Q MeasureTheory.volume - MZ Q a b u v‖ ≤\n          C * Q ^ (1 - ω + ε)) →\n      (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re = 1 / 2) →\n      ∀ B : ℕ, ∃ p : ℕ, B < p ∧ Nat.Prime p ∧ Nat.Prime (p + 2)",
+        "plain_statement": {
+          "zh": "Ratios 条件终点：在 ζ 的黎曼猜想与 Ratios 猜想 RC_Z(ω_Z) 下，证明存在无穷多对差恰为二的素数。",
+          "en": "Ratios-conditional endpoint: assuming RH for ζ and the Ratios Conjecture RC_Z(ω_Z), prove that there are infinitely many primes p with p+2 prime."
+        },
+        "brief": {
+          "zh": "对标 Gou–Wang–Xu arXiv:2611.18825v1 定理 1.2（h=2 的素数对渐近 ∑_{n≤X} Λ(n)Λ(n+2) = 𝔖(2)X + O_ε(X^(1−ω_Z+ε))）与 Lee 的公告（在该猜想下证明孪生素数猜想）。前提 RC_Z(ω_Z) 逐字取自该文假设 1.2：ζ 的 2/2 比值积分等于显式主项 ℳ_Z^ex（式 (2.14)，含 χ_ζ 的 Gamma 因子积分）加 O_ε(Q^(1−ω_Z+ε))，位移范围 1/log Q ≤ Re a,Re b ≤ 1/16、|Im a|,|Im b| ≤ Q^(1/2)、|u|,|v| ≤ min{1/100, Re a/2, Re b/2}。GRH 前提可由 grh_show_term 直接 import Main 解除。成功即父题 L-twin-primes-endpoint 的结论（任意界外都有差二素数对）。剩余缺口：Ratios 猜想未证；父题的无条件版本仍开放。切入口：该文第 5 节对固定差的 Fourier 反演。",
+          "en": "Compare Theorem 1.2 of Gou–Wang–Xu, arXiv:2611.18825v1 (the h = 2 prime-pair asymptotic Σ_{n≤X} Λ(n)Λ(n+2) = 𝔖(2)X + O_ε(X^(1−ω_Z+ε))) and Lee's announcement of the twin prime conjecture under the Ratios Conjecture. The hypothesis RC_Z(ω_Z) is taken verbatim from Hypothesis 1.2 there: the 2/2 zeta ratios integral equals the explicit main term M_Z^ex of (2.14), including the gamma-factor integral of χ_ζ, up to O_ε(Q^(1−ω_Z+ε)), for 1/log Q ≤ Re a, Re b ≤ 1/16, |Im a|, |Im b| ≤ Q^(1/2) and |u|, |v| ≤ min{1/100, Re a/2, Re b/2}. GRH is discharged by importing Main from grh_show_term. Success gives the conclusion of the parent L-twin-primes-endpoint (a gap-two prime pair beyond every bound). Remaining gap: the Ratios Conjecture is unproved, and the unconditional version of the parent stays open. Attack: the fixed-difference Fourier inversion of Section 5 of that paper."
+        },
+        "source": "https://arxiv.org/abs/2611.18825",
+        "track": "06-theta-for-shift",
+        "program": "correlation",
+        "role": "conditional",
+        "parallel": true,
+        "imports": [],
+        "depends_on": [],
+        "file": "lean/Conjectures/TwinPrimes/RatiosConditionalEndpoint.lean",
+        "module": "Conjectures.TwinPrimes.RatiosConditionalEndpoint",
         "route_source": "06-theta-for-shift"
       },
       {
@@ -6892,6 +6939,29 @@
         "route_source": "07-levent-gap-two"
       },
       {
+        "id": "L-twin-primes-admissible-39-two-primes",
+        "statement": "∀ H : Finset ℕ, H.card = 39 →\n  (∀ p : ℕ, p.Prime → ∃ r : ℕ, r < p ∧ ∀ h ∈ H, h % p ≠ r) →\n  ∀ B : ℕ, ∃ n : ℕ, B < n ∧\n    ∃ a ∈ H, ∃ b ∈ H, a < b ∧ (n + a).Prime ∧ (n + b).Prime",
+        "plain_statement": {
+          "zh": "无条件证明每个可容许 39 元组有无穷多个含两枚素数的平移",
+          "en": "Prove unconditional two-prime translates for every admissible 39-tuple"
+        },
+        "brief": {
+          "zh": "待证。删点即可恢复 OpenAI 定理 1.1 对应的 DHL[40,2]。从 PrimeGaps186 显式元组删去 186 得直径 182。先用 39 维普通平方和 38 维边际重算变分式。在现有 ρ 下，扣除真实支撑损失后的变分比须超过 3.8095397733…。复用单素数余项，将相同剖面接进 39 维算术证明。",
+          "en": "Open. Removing an element recovers DHL[40,2], the statement corresponding to OpenAI Theorem 1.1. Removing 186 from its explicit tuple gives diameter 182. Recompute the variation with a 39-dimensional square and 38-dimensional marginals. At the existing ρ, the ratio after support losses must exceed 3.8095397733…. Use the same profile in the 39-dimensional arithmetic argument."
+        },
+        "source": "https://github.com/openai/PrimeGaps186/tree/61340d0b74163003b32756bb16e91d9209a5e330",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "challenge_only": true,
+        "file": "lean/Conjectures/TwinPrimes/Admissible39TwoPrimes.lean",
+        "module": "Conjectures.TwinPrimes.Admissible39TwoPrimes",
+        "track": "08-bounded-gaps-frontier",
+        "route_source": "08-bounded-gaps-frontier"
+      },
+      {
         "id": "L-twin-primes-admissible-triple-unconditional",
         "statement": "∀ H : Finset ℕ, H.card = 3 → (∀ p : ℕ, p.Prime → ∃ r : ℕ, r < p ∧ ∀ h ∈ H, h % p ≠ r) → ∀ B : ℕ, ∃ n : ℕ, B < n ∧ ∃ a ∈ H, ∃ b ∈ H, a < b ∧ Nat.Prime (n+a) ∧ Nat.Prime (n+b)",
         "plain_statement": {
@@ -6915,6 +6985,29 @@
         "imports": []
       },
       {
+        "id": "L-twin-primes-gap-at-most-184",
+        "statement": "∀ B : ℕ, ∃ p q : ℕ, B < p ∧ p < q ∧ q ≤ p + 184 ∧ p.Prime ∧ q.Prime",
+        "plain_statement": {
+          "zh": "无条件给出无穷多次至多 184 的连续素数间隙",
+          "en": "Prove infinitely many consecutive prime gaps at most 184 unconditionally"
+        },
+        "brief": {
+          "zh": "待证。对标 PrimeGaps186 对应的 186 公开声明。原 40 元组中只有 (0,186) 超过 184。同一预筛类和 Selberg 平方权下，从原加权一阶矩扣去这对端点的贡献，目标上界为普通平方主项的 10⁻⁵。区间内取下一枚素数即可兑现连续间隙。",
+          "en": "Open. Compare with the public bound of 186 underlying PrimeGaps186. The pair (0,186) is the only pair in its tuple exceeding 184. Bound this pair’s contribution for the same presieved residue and squared Selberg weight by 10⁻⁵ of the ordinary square main term. Then take the next prime inside the interval."
+        },
+        "source": "https://github.com/openai/PrimeGaps186/tree/61340d0b74163003b32756bb16e91d9209a5e330",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "challenge_only": true,
+        "file": "lean/Conjectures/TwinPrimes/GapAtMost184.lean",
+        "module": "Conjectures.TwinPrimes.GapAtMost184",
+        "track": "08-bounded-gaps-frontier",
+        "route_source": "08-bounded-gaps-frontier"
+      },
+      {
         "id": "L-twin-primes-gap-at-most-four",
         "statement": "∀ B : ℕ, ∃ p q : ℕ, B < p ∧ p < q ∧ q ≤ p + 4 ∧ p.Prime ∧ q.Prime",
         "plain_statement": {
@@ -6936,6 +7029,62 @@
         "track": "08-bounded-gaps-frontier",
         "route_source": "08-bounded-gaps-frontier",
         "imports": []
+      },
+      {
+        "id": "L-twin-primes-balanced-switch-band-0568",
+        "statement": "letI := Classical.propDecidable;\nlet C₂ : ℝ := ∏' ℓ : Nat.Primes, if 2 < ℓ.1 then 1 - 1 / ((ℓ.1 : ℝ) - 1)^2 else 1;\nlet M : ℕ → ℝ := fun X => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2;\n∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X : ℕ, X₀ ≤ X →\n  (((((Finset.range (X + 1)).product (Finset.range (X + 1))).filter fun rq =>\n    let r := rq.1; let q := rq.2;\n    r.Prime ∧ q.Prime ∧ r < q ∧ (r * q - 2).Prime ∧\n      X < 2 * (r * q) ∧ r * q ≤ X ∧ X^9 ≤ r^20 ∧ r^100 ≤ X^49).card : ℝ)\n    ≤ ((71 : ℝ) / 125 + ε) * M X / 2)",
+        "plain_statement": {
+          "zh": "将近平方根一个乘积带的切换损失降到 0.568 M(X)/2",
+          "en": "Reduce the switched loss on one near-square-root product band to 0.568 M(X)/2"
+        },
+        "brief": {
+          "zh": "待证。只计 X/2<rq≤X、X^(9/20)≤r≤X^(49/100) 且 rq-2 为素数的有序对。第 3.5 节的已知水平预算约为 0.606536 M(X)/2。可对实际上筛权在 X^0.57 水平做色散估计，也可证明同一集合的直接上界。用 0.568 替换这一带的旧预算后，Li II 普通计数留下超过 0.001 M(X) 的 (1-1.700) 候选。",
+          "en": "Open. Count ordered pairs in the stated product and factor bands with rq-2 prime. The bound from the existing switch level is about 0.606536 M(X)/2. Seek a dispersion bound at level X^0.57 for the actual upper sieve weights or a direct bound for the same pairs. Using 0.568 for this band leaves more than 0.001 M(X) candidates at exponent 0.700 after the Li II count."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/checkpoint/%E5%BC%B1%E7%BB%93%E6%9E%9C%E6%8B%86%E5%88%861.md",
+        "program": "correlation",
+        "role": "lemma",
+        "parallel": true,
+        "depends_on": [
+          "L-twin-primes-cofactor-two-linear-sieve"
+        ],
+        "imports": [
+          "Conjectures.TwinPrimes.CofactorTwoLinearSieve"
+        ],
+        "challenge_only": true,
+        "file": "lean/Conjectures/TwinPrimes/BalancedSwitchBand0568.lean",
+        "module": "Conjectures.TwinPrimes.BalancedSwitchBand0568",
+        "track": "09-almost-prime-twins",
+        "route_source": "09-almost-prime-twins"
+      },
+      {
+        "id": "L-twin-primes-refined-chen-count-1715218",
+        "statement": "letI := Classical.propDecidable;\nlet C₂ : ℝ := ∏' ℓ : Nat.Primes, if 2 < ℓ.1 then 1 - 1 / ((ℓ.1 : ℝ) - 1)^2 else 1;\nlet M : ℕ → ℝ := fun X => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2;\n∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X : ℕ, X₀ ≤ X →\n  (9 : ℝ) / 250 * M X < (((Finset.range (X + 1)).filter fun p =>\n    p.Prime ∧ ∃ r q : ℕ, (r = 1 ∨ r.Prime) ∧ q.Prime ∧\n      p + 2 = r * q ∧ r^500000 ≤ q^357609).card : ℝ)",
+        "plain_statement": {
+          "zh": "保留 0.036 M(X) 的差二下界，将较小素因子的指数降至 0.715218",
+          "en": "Keep the gap-two lower bound 0.036 M(X) at factor exponent 0.715218"
+        },
+        "brief": {
+          "zh": "待证。Li–Liu 的差二结果在指数 0.75 给同一个系数。用 Li II 定理 1.3 的普通计数 1.2759 M，对移位 p+2 做实际半素数分割。按二进窗口核对切换和平方根端带，再求和到全前缀。目标损失小于 1.2399 M。平方项计入坏集，r=1 保留。",
+          "en": "Open. Li–Liu give the same coefficient at exponent 0.75. Start with the ordinary count 1.2759 M from Li II Theorem 1.3 and partition the actual p+2 semiprimes. Bound the switch and square-root end band on dyadic intervals, then sum to the full prefix. The loss must be below 1.2399 M. Include squares in the removed candidates and keep r=1."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/checkpoint/%E5%BC%B1%E7%BB%93%E6%9E%9C%E6%8B%86%E5%88%861.md",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "depends_on": [
+          "L-twin-primes-cofactor-two-linear-sieve",
+          "L-twin-primes-prime-square-minus-two-upper-sieve"
+        ],
+        "imports": [
+          "Conjectures.TwinPrimes.CofactorTwoLinearSieve",
+          "Conjectures.TwinPrimes.PrimeSquareMinusTwoUpperSieve"
+        ],
+        "challenge_only": true,
+        "file": "lean/Conjectures/TwinPrimes/RefinedChenCount1715218.lean",
+        "module": "Conjectures.TwinPrimes.RefinedChenCount1715218",
+        "track": "09-almost-prime-twins",
+        "route_source": "09-almost-prime-twins"
       }
     ],
     "roadmap": [
@@ -7143,11 +7292,11 @@
       {
         "en": [
           "Short and long divisors",
-          "Keep the signed Möbius derivative and identify exactly which long divisors can cancel the short main term."
+          "Keep the signed Möbius derivative and identify which long divisors can cancel the short main term. TP-0071 sets a budget for the case of three distinct prime factors in the strict window of TP-0038."
         ],
         "zh": [
           "短长除数与奇偶",
-          "保持带符号的 Möbius 导数；把模数平均与越过奇偶障碍的输入分开。"
+          "保持带符号的 Möbius 导数。分别研究模数平均和越过奇偶障碍的估计。TP-0071 给 TP-0038 的严格窗分配三不同素因子亏损预算。"
         ],
         "tasks": [
           {
@@ -7241,6 +7390,12 @@
             "route_source": "04-divisor-split"
           },
           {
+            "id": "L-twin-primes-three-prime-switch-loss",
+            "zh": "新路线 · 短长除数与奇偶 · TP-0071 · 改进切换筛的三素因子上界",
+            "en": "New route · Short and long divisors · TP-0071 · Improve the switched sieve bound for three prime factors",
+            "route_source": "04-divisor-split"
+          },
+          {
             "id": "L-twin-primes-unconditional-short",
             "zh": "新路线 · 短长除数与奇偶 · TP-0035 · 无条件求立方根截点的短除数主项",
             "en": "New route · Short and long divisors · TP-0035 · Prove the unconditional short-divisor limit at the cube-root cutoff",
@@ -7307,11 +7462,11 @@
       {
         "en": [
           "Theta lift for a prescribed shift",
-          "Fix the shift n↦n+2 on finite coefficient sequences and local masks, then study the mixed term of two prescribed tests in one model."
+          "Compare the prime weights in the fixed window with their shift by two using one automorphic model. Check the Gram matrix, local data and common Rallis factor, then bound the signed term in the difference of norms. Send positivity of the prescribed energy to the twin-prime endpoint."
         ],
         "zh": [
           "指定平移的 Θ 提升",
-          "先在有限系数序列与局部掩码上固定 n↦n+2，再研究同一模型两支测试的混合项。"
+          "用同一组自守测试比较严格窄窗素数权及其差二平移。先核对 Gram 矩阵、有限处数据和 Rallis 公因子，再估计两支范数相减后留下的带符号项。指定能量的正性并回孪生素数终点。"
         ],
         "tasks": [
           {
@@ -7366,6 +7521,12 @@
             "id": "L-twin-primes-prescribed-energy",
             "zh": "新路线 · 指定平移的 Θ 提升 · TP-0052 · 在无界尺度估计指定差二测试的谱能量",
             "en": "New route · Theta lift for a prescribed shift · TP-0052 · Bound the signed energy of the prescribed gap-two test on unbounded scales",
+            "route_source": "06-theta-for-shift"
+          },
+          {
+            "id": "L-twin-primes-ratios-conditional-endpoint",
+            "zh": "Ratios 条件终点：在 ζ 的黎曼猜想与 Ratios 猜想 RC_Z(ω_Z) 下，证明存在无穷多对差恰为二的素数。",
+            "en": "Ratios-conditional endpoint: assuming RH for ζ and the Ratios Conjecture RC_Z(ω_Z), prove that there are infinitely many primes p with p+2 prime.",
             "route_source": "06-theta-for-shift"
           },
           {
@@ -7555,17 +7716,29 @@
       {
         "en": [
           "Bounded prime gap frontier",
-          "Narrow the gap between bounded prime gaps and the twin-prime target. Seek unconditional admissible triples or reduce infinite recurrence to gaps 2 and 4. The endpoint still requires gap 2."
+          "Start from the original tuple of diameter 186. Bound the weighted endpoint pair to reach 184, or use a 39-dimensional sieve to reach 182. This route also contains the gap-two-or-four and admissible-triple challenges."
         ],
         "zh": [
           "有界素数间隔前沿",
-          "缩小孪生素数与已知有界间隔之间的差距。推进任意可容许三元组的无条件结论，或把无穷复现间隔压到 2、4。固定差二仍由总目标验证。"
+          "从直径 186 的原元组出发，控制加权端点对得到 184，或用 39 维筛权推进 182。原差 2、4 与可容许三元组挑战也在此路线。"
         ],
         "tasks": [
+          {
+            "id": "L-twin-primes-admissible-39-two-primes",
+            "zh": "无条件证明每个可容许 39 元组有无穷多个含两枚素数的平移",
+            "en": "Prove unconditional two-prime translates for every admissible 39-tuple",
+            "route_source": "08-bounded-gaps-frontier"
+          },
           {
             "id": "L-twin-primes-admissible-triple-unconditional",
             "zh": "任意可容许三元组的无穷多平移含两个素数",
             "en": "Prove the admissible-triple two-prime theorem unconditionally",
+            "route_source": "08-bounded-gaps-frontier"
+          },
+          {
+            "id": "L-twin-primes-gap-at-most-184",
+            "zh": "无条件给出无穷多次至多 184 的连续素数间隙",
+            "en": "Prove infinitely many consecutive prime gaps at most 184 unconditionally",
             "route_source": "08-bounded-gaps-frontier"
           },
           {
@@ -7576,6 +7749,31 @@
           }
         ],
         "route_source": "08-bounded-gaps-frontier"
+      },
+      {
+        "en": [
+          "Refined Chen counts at gap two",
+          "Bound the smaller prime factor of p+2 by a power of the larger factor. Use the ordinary count from Li II and switched bands for an unconditional lower bound. Improve one near-square-root band to reach the factor exponent 0.700."
+        ],
+        "zh": [
+          "差二的细化陈氏计数",
+          "对 p+2 的较小素因子设幂限制。用 Li II 的普通计数和分带切换给无条件下界。再改进近平方根的一个乘积带，推进因子指数 0.700。"
+        ],
+        "tasks": [
+          {
+            "id": "L-twin-primes-balanced-switch-band-0568",
+            "zh": "将近平方根一个乘积带的切换损失降到 0.568 M(X)/2",
+            "en": "Reduce the switched loss on one near-square-root product band to 0.568 M(X)/2",
+            "route_source": "09-almost-prime-twins"
+          },
+          {
+            "id": "L-twin-primes-refined-chen-count-1715218",
+            "zh": "保留 0.036 M(X) 的差二下界，将较小素因子的指数降至 0.715218",
+            "en": "Keep the gap-two lower bound 0.036 M(X) at factor exponent 0.715218",
+            "route_source": "09-almost-prime-twins"
+          }
+        ],
+        "route_source": "09-almost-prime-twins"
       }
     ]
   },
@@ -29182,6 +29380,28 @@
         "route_source": "explore-new-columns-at-one-third-density"
       },
       {
+        "id": "L-log-rank-finite-event-posterior-coupling",
+        "statement": "∀ (m n : ℕ) (ρ : (Fin m) → ℝ) (F : (Fin m) → (Fin n) → ℝ) (μ : (Fin n) → ℝ) (E : Finset (Fin n)) (p q : ℝ)\n    (hρ : ∀ z, 0≤ρ z) (hρ1 : ∑ z, ρ z=1) (hF : ∀ z x, 0≤F z x) (hF1 : ∀ z, ∑ x, F z x=1)\n    (hμ : ∀ x, 0<μ x) (hμ1 : ∑ x, μ x=1) (hmarg : ∀ x, ∑ z, ρ z*F z x=μ x)\n    (hp : 0<p) (hpE : (∑ x, if x ∈ E then μ x else 0)=p) (hpq : p≤q) (hq1 : q≤1/8)\n    (hover : (∑ z, ρ z*max 0 ((∑ x, if x ∈ E then F z x else 0)-q))≤p/32),\nlet P := fun z => ∑ x, if x ∈ E then F z x else 0\n    ∃ (γ : ℝ) (u v g : (Fin n) → ℝ), (3*p/(4*q)≤γ ∧ γ≤p/q) ∧\n      (∀ x, 0≤u x) ∧ (∑ x, u x=1) ∧ (∀ x, 0≤v x) ∧ (∑ x, v x=1) ∧\n      (∀ x, x ∉ E → u x=0) ∧ (∀ x, u x≤4*μ x/(3*p)) ∧\n      (∀ x, 0≤g x ∧ g x≤4*q/(3*p)) ∧ (∀ x, v x=g x*μ x) ∧\n      (∀ x, (∑ z, ρ z*F z x*(if x ∈ E then (if P z ≤ q then 1 else q / P z) else (if P z ≤ q then (q - P z) / (1 - P z) else 0)))/q-μ x=γ*(u x-v x))",
+        "plain_statement": {
+          "zh": "有限概率核的小溢出事件给出后验差分、支持集和密度上限的定量耦合。",
+          "en": "A low-overflow event in a finite probability kernel gives a quantitative posterior decomposition with support and density bounds."
+        },
+        "brief": {
+          "zh": "复用工具，非新指数突破。参考 Lemma 4.2(2) 的有限事件耦合。设事件质量为 p、采样率 p≤q≤1/8，平均超额质量≤p/32；构造 γ∈[3p/(4q),p/q] 及概率分布 u,v，使实际后验差为 γ(u−v)，u 支持于事件且 u≤4μ/(3p)，v=gμ 且 g≤4q/(3p)。构造条件事件的两档采样率，再归一化保留质量。用于 L-log-rank-improved-general-rectangle-exponent 和 L-log-rank-cut-cc3c7d303c982c66ce2a11a1 的有限正则化更新；仍需谱溢出控制、两侧事件选择、终止拼接和目标指数参数证明。冻结声明仅依赖 Mathlib；通过权威核验后可按全站受信模块索引直接引用。",
+          "en": "Reusable tool, not a new exponent improvement. Formalize the finite event coupling behind Lemma 4.2(2). Event mass p, rate p≤q≤1/8, and expected overflow≤p/32 yield γ∈[3p/(4q),p/q] and probability laws u,v with posterior difference γ(u−v), u supported on the event, u≤4μ/(3p), and v=gμ with g≤4q/(3p). Construct the two event sampling rates and normalize retained mass. This supplies a finite regularization update for L-log-rank-improved-general-rectangle-exponent and L-log-rank-cut-cc3c7d303c982c66ce2a11a1. Spectral overflow control, paired event selection, termination, and exponent conditions remain. The frozen statement uses only Mathlib. After authoritative acceptance, use the verified module index for reuse."
+        },
+        "program": "correlation",
+        "source": "https://github.com/google-research/google-research/blob/master/cogentic_research_papers/logrank_conjecture/paper.pdf",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "reductions": true,
+        "module": "Conjectures.LogRank.FiniteEventPosteriorCoupling",
+        "file": "lean/Conjectures/LogRank/FiniteEventPosteriorCoupling.lean",
+        "track": "general-monochromatic-rectangles",
+        "route_source": "general-monochromatic-rectangles"
+      },
+      {
         "id": "L-log-rank-improved-general-rectangle-exponent",
         "statement": "∃ C : ℝ, 0 < C ∧ ∀ (m n : ℕ) (M : Matrix (Fin m) (Fin n) ℝ), 0 < m → 0 < n → (∀ i j, M i j = 0 ∨ M i j = 1) → 1 ≤ M.rank → ∃ (A : Finset (Fin m)) (B : Finset (Fin n)) (v : ℝ), (∀ i ∈ A, ∀ j ∈ B, M i j = v) ∧ (m : ℝ) * n ≤ (A.card : ℝ) * B.card * Real.rpow 2 (C * Real.rpow (M.rank : ℝ) (49999 / 100000 : ℝ))",
         "plain_statement": {
@@ -29200,6 +29420,28 @@
         "reductions": true,
         "file": "lean/Conjectures/LogRank/ImprovedGeneralRectangleExponent.lean",
         "module": "Conjectures.LogRank.ImprovedGeneralRectangleExponent",
+        "track": "general-monochromatic-rectangles",
+        "route_source": "general-monochromatic-rectangles"
+      },
+      {
+        "id": "L-log-rank-kl-stable-posterior-gain",
+        "statement": "∀ (m n : ℕ) (A : (Fin m) → (Fin n) → ℝ) (μ px u gx : (Fin m) → ℝ) (ν py v gy : (Fin n) → ℝ)\n    (κ a M N D h d γ ξ : ℝ)\n    (hμ : ∀ x, 0<μ x) (hν : ∀ y, 0<ν y) (hμ1 : ∑ x, μ x=1) (hν1 : ∑ y, ν y=1)\n    (hu : ∀ x, 0≤u x) (hv : ∀ y, 0≤v y) (hu1 : ∑ x, u x=1) (hv1 : ∑ y, v y=1)\n    (hgx : ∀ x, 0≤gx x ∧ gx x≤a*M) (hgy : ∀ y, 0≤gy y ∧ gy y≤a*N)\n    (hgx1 : ∑ x, μ x*gx x=1) (hgy1 : ∑ y, ν y*gy y=1)\n    (hκ : 0≤κ) (hM : 0<M) (hN : 0<N) (haM : 1<a*M) (haN : 1<a*N)\n    (hDu : (∑ x, u x*Real.log (u x/μ x))≤D)\n    (hDv : (∑ y, v y*Real.log (v y/ν y))≤D)\n    (hrow : ∀ x, ∑ y, ν y*A x y=0) (hcol : ∀ y, ∑ x, μ x*A x y=0)\n    (hstable : ∀ (u : (Fin m) → ℝ) (v : (Fin n) → ℝ), (∀ x, 0≤u x) → (∑ x, u x=1) →\n      (∀ y, 0≤v y) → (∑ y, v y=1) →\n      (∑ x, u x * ∑ y, v y * A x y)≤κ*((∑ x, u x*Real.log (u x/μ x))+(∑ y, v y*Real.log (v y/ν y))))\n    (hmain : (∑ x, u x * ∑ y, v y * A x y)≤ -h)\n    (hpx : ∀ x, px x-μ x=γ*(u x-μ x*gx x))\n    (hpy : ∀ y, py y-ν y=ξ*(v y-ν y*gy y))\n    (hγ : 3/(32*M)≤γ) (hξ : 3/(32*N)≤ξ) (hd : 0≤d)\n    (herror : M*N*d+κ*(2+a*(M+N)*D+Real.log (a*M)+Real.log (a*N))≤h),\n(9/1024 : ℝ)*d≤ -(∑ x, (px x - μ x) * ∑ y, (py y - ν y) * A x y)",
+        "plain_statement": {
+          "zh": "单边 KL 稳定性与两侧事件后验分解给出至少 9d/1024 的负相关增益。",
+          "en": "One-sided KL stability and two event-posterior decompositions give a negative correlation gain of at least 9d/1024."
+        },
+        "brief": {
+          "zh": "复用工具，非完整父题归约。参考 Lemma 2.3(1) 的密度反射与 Section 4 的耦合增益。对中心化有限矩阵 A，单边 KL 稳定性控制两项交叉均值及一项补偿均值。已知主项≤−h，密度上限 aM,aN，KL≤D，系数至少 3/(32M)、3/(32N)，以及 h≥MN d+κ(2+a(M+N)D+log(aM)+log(aN)) 时，证明真实后验差分均值的负值≥9d/1024。用于同路线父题的能量增量；仍需构造满足该预算的事件，不能据此声称指数 0.49999 已证明。冻结声明展开全部均值，仅依赖 Mathlib。",
+          "en": "Reusable tool, not a sufficient reduction of the parent. Use density reflection from Lemma 2.3(1) and the Section 4 coupling argument. For a centered finite matrix A, one-sided KL stability controls two cross means and one compensating mean. A main term≤−h, density caps aM,aN, KL≤D, coefficients≥3/(32M),3/(32N), and h≥MN d+κ(2+a(M+N)D+log(aM)+log(aN)) imply negative posterior correlation≥9d/1024. This supplies the energy increment for the route. Events meeting the budget and the 0.49999 exponent conditions remain unproved. All means are expanded in the frozen statement, which uses only Mathlib."
+        },
+        "program": "correlation",
+        "source": "https://github.com/google-research/google-research/blob/master/cogentic_research_papers/logrank_conjecture/paper.pdf",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "reductions": true,
+        "module": "Conjectures.LogRank.KlStablePosteriorGain",
+        "file": "lean/Conjectures/LogRank/KlStablePosteriorGain.lean",
         "track": "general-monochromatic-rectangles",
         "route_source": "general-monochromatic-rectangles"
       }
@@ -30305,9 +30547,21 @@
         ],
         "tasks": [
           {
+            "id": "L-log-rank-finite-event-posterior-coupling",
+            "zh": "有限概率核的小溢出事件给出后验差分、支持集和密度上限的定量耦合。",
+            "en": "A low-overflow event in a finite probability kernel gives a quantitative posterior decomposition with support and density bounds.",
+            "route_source": "general-monochromatic-rectangles"
+          },
+          {
             "id": "L-log-rank-improved-general-rectangle-exponent",
             "zh": "猜想：任意正实秩布尔矩阵都有密度至少 2^(−C r^0.49999) 的单色矩形",
             "en": "Conjecture: every positive-rank Boolean matrix has a monochromatic rectangle of density at least 2^(−C r^0.49999)",
+            "route_source": "general-monochromatic-rectangles"
+          },
+          {
+            "id": "L-log-rank-kl-stable-posterior-gain",
+            "zh": "单边 KL 稳定性与两侧事件后验分解给出至少 9d/1024 的负相关增益。",
+            "en": "One-sided KL stability and two event-posterior decompositions give a negative correlation gain of at least 9d/1024.",
             "route_source": "general-monochromatic-rectangles"
           }
         ],

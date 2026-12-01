@@ -26,7 +26,17 @@
 
 右上角的知乎入口使用已登记的 www.goldbach.tech 回调域名。登录后从头像旁的「设置」投稿，管理员在同页审核或撤展。服务器用 Pillow 解码后重新生成静态 PNG。请在运行服务的 Python 环境安装 Pillow。投稿、审核人和状态保存在现有状态目录的 contributor-links.sqlite3。
 
+首页底部依次展示「参与单位」和「赞助单位」两块 logo 墙。两类投稿共用同一个管理页 `/auth/zhihu/sponsors`：参与单位墙的入口是「登记挂上参与单位logo」，赞助单位墙的入口是「申请成为赞助单位」（`?kind=sponsor`，页面标题随之变为「申请成为赞助单位」）。投稿表单里选分区（参与单位或赞助单位）；管理员在同一个列表里审核、撤展，审核行里可以改分区，列表可按分区筛选，展示排序按分区保存。表单提交到 `/auth/zhihu/sponsors/upload`（nginx 只为这个路径放行 5 MiB 请求体）。`sponsor_logos.kind` 在启动时自动补齐，升级前的 logo 归入参与单位。
+
 在 goldbach-web 的 systemd 环境中配置 `GOLDBACH_INITIAL_ADMIN_UID` 为经核实的知乎 OAuth 数字 UID。若尚待首次登录，也可指定 `GOLDBACH_INITIAL_ADMIN_PROFILE` 为已核实的完整知乎个人主页；只有知乎 OAuth 返回匹配主页时才会认领初始席位。首次匹配后权限绑定数据库中的 UID。昵称不参与授权。更多管理员须由运维将经核实的知乎 UID 加入 site_admins（slot 为 NULL），各管理员仍须通过知乎登录。
+
+### 贡献者分享图
+
+排行榜的「生成我的分享图」按钮调用 `GET /api/share-card?lang=zh|en`。接口只在已登记的回调域名上读取知乎会话：未登录返回 401 `{"state":"login"}`，已登录但尚未关联 GitHub 返回 403 `{"state":"link"}`，其他域名返回 403 `{"state":"canonical"}`。关联后返回本人公开榜单数据（累计榜名次、积分、通过数、最近三条首证引理及其题意）、站点文案，以及两个网站二维码的打包矩阵（`deploy/qr.py` 的 `matrix_payload`，`https://www.goldbach.tech/` 与 `https://our-proof.com/goldbach`）。接口不接受任何 handle 参数，只渲染当前登录者本人。
+
+图片由 `deploy/share-card.js` 在浏览器 Canvas 上绘制并导出 PNG，后端不渲染图片，也不需要字体或 Pillow。弹窗提供复制图片（Clipboard API）、下载和系统分享；预览图用 `data:` URL，微信内置浏览器可长按保存或转发。`next=card` 让知乎授权和 GitHub 关联完成后回到 `/#share-card` 并自动打开弹窗。
+
+检查：`python -B -m unittest deploy.test_share_card deploy.test_zhihu deploy.test_qr deploy.test_rankings`，并对 `deploy/share-card.js` 运行 `node --check`。
 
 ### 在线统计
 
@@ -67,7 +77,7 @@ Jenkins 裁决字段包括 `lemma_id`、`head_sha`、`verdict`、`manifest`、`r
 舰队定期读取全台状态时，运行 `python tools/goldbach.py catalogue-status --problem goldbach`。输出与完整目录接口相同。命令使用 gzip，并在用户缓存目录保存每个研究台的公开清单。自定义客户端可请求 `api/catalogue-status?view=compact`，保存响应中的 `manifest`（按顺序排列的任务 ID、是否为拆题、冻结命题 SHA-256 三元组）及 `manifest_sha256`。下次附带 `&known_manifest=<摘要>`，清单相同时响应省略三元组；不匹配时在同一响应内返回新清单。每次的 `proved` 是当前已验证条目在该清单中的从零起算下标，`desk.assignments` 是当前领取状态。只查看单题时使用 `api/task?lemma=ID`。
 
 
-社区入口的版式不变：首页研究台右侧栏（`hero_community_card()`）和页脚上方的社区带（`site_dock()`）。三个二维码都不落盘，由 `deploy/qr.py` 按 `server.py` 里的邀请链接编码，并保留各自原图的风格（微信黑色圆角模块与微信图标、QQ 青到紫渐变圆点与环形定位加企鹅、中心组纯黑方块）。页面只内嵌打包后的矩阵（`qr.matrix_payload`，base64，每个码约 190～540 字节），由 `deploy/discussion.js` 在浏览器里画出 SVG，因此正常访问不产生图片请求，也不传图片字节；`/discussion-wechat-qr.svg`、`/discussion-qr.svg` 和 `/core-team-signup.svg` 仍由服务端渲染，作为无 JavaScript 时的回退。宽度尽量让给二维码：侧栏列宽 `clamp(24rem, 33vw, 38rem)`、二维码 `clamp(144px, 11vw, 208px)`，页脚带 `clamp(144px, 11vw, 180px)`，手机上 144 像素。换 QQ 群时用 `zbarimg --raw <图片>` 解出新群的邀请链接，改 `server.py` 的 `QQ_GROUP_URL` 并同步 `qq_discussion_copy` 的群号；换微信群码时更新 `WECHAT_GROUP_URL` 和 `DISCUSSION_EXPIRES`（按微信标注的北京时间有效期填写），到期后页面自动隐藏微信群入口，QQ 群入口保留。编码器只支持字节模式和 H 级纠错，链接长度上限为 119 字节，超出会抛出异常；圆点和较密的符号在 112 像素以下难以识别。`deploy/discussion.js` 里的样式表镜像自 `qr.py`，`python -B -m unittest deploy.test_qr` 会核对两处一致、三个链接的编码结果，并在本机有 `zbarimg` 和 `rsvg-convert` 时做解码回环。
+社区入口的版式不变：首页研究台右侧栏（`hero_community_card()`）和页脚上方的社区带（`site_dock()`）。三个二维码都不落盘，由 `deploy/qr.py` 按 `server.py` 里的邀请链接编码，并保留各自原图的风格（微信黑色圆角模块与微信图标、QQ 青到紫渐变圆点与环形定位加企鹅、中心组纯黑方块）。页面只内嵌打包后的矩阵（`qr.matrix_payload`，base64，每个码约 190～540 字节），由 `deploy/discussion.js` 在浏览器里画出 SVG，因此正常访问不产生图片请求，也不传图片字节；`/discussion-wechat-qr.svg`、`/discussion-qr.svg` 和 `/core-team-signup.svg` 仍由服务端渲染，作为无 JavaScript 时的回退。宽度尽量让给二维码：侧栏列宽 `clamp(27rem, 38vw, 44rem)`、二维码 `clamp(168px, 14vw, 216px)`，页脚带 `clamp(144px, 11vw, 180px)`，手机上 144 像素。换 QQ 群时用 `zbarimg --raw <图片>` 解出新群的邀请链接，改 `server.py` 的 `QQ_GROUP_URL` 并同步 `qq_discussion_copy` 的群号；换微信群码时更新 `WECHAT_GROUP_URL` 和 `DISCUSSION_EXPIRES`（按微信标注的北京时间有效期填写），到期后页面自动隐藏微信群入口，QQ 群入口保留。编码器只支持字节模式和 H 级纠错，链接长度上限为 119 字节，超出会抛出异常；圆点和较密的符号在 112 像素以下难以识别。`deploy/discussion.js` 里的样式表镜像自 `qr.py`，`python -B -m unittest deploy.test_qr` 会核对两处一致、三个链接的编码结果，并在本机有 `zbarimg` 和 `rsvg-convert` 时做解码回环。
 
 二次型素数研究台的 `/goldbach/problems/quadratic-primes/api/overview` 返回 `lpf_record`。其中 `baseline` 链接外部 1.323 论文及其有限证书，`verified` 是本站权威核验通过的最高指数，暂缺时为 null。登记新的挑战值时，请在 `research/problems.json` 使用新的任务 ID、十进制字符串 `lpf_exponent` 和 `deploy/landau.py` 的 `record_statement` 生成的固定命题。参与者可领取该任务并提交 Lean 证明。通过核验的运行与任务租约及命题哈希匹配后，访客即可在记录上打开对应的 GitHub Check。
 

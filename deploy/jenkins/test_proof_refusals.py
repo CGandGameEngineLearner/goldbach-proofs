@@ -14,7 +14,7 @@ from desk_verdict import DeskRefused, precheck, signed_request
 from formal_proof import judge
 from desk_outbox import clear_active_job, drain, enqueue, enqueue_runner_failures, initialize, mark_active_job
 from prepare_proof import ProofRefused, generated_task, guard, report_guard_result
-from site_runner import ActiveProofRegistry, check_proof, run_with_keepalive
+from site_runner import ActiveProofRegistry, check_proof, report_unjudged_run, run_with_keepalive
 from verify_proof import ProofCancelled, ProofRejected, verifier_manifest
 
 
@@ -78,6 +78,34 @@ class ProofRefusalTests(unittest.TestCase):
                 rejected,
             ])
             self.assertEqual(jobs.execute("SELECT job_id FROM desk_runs ORDER BY job_id").fetchall(), [(1,), (2,)])
+
+    def test_runner_failure_queues_a_check_failure_without_replacing_a_verdict(self):
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "deliveries.db"
+            with closing(sqlite3.connect(path)) as jobs, jobs:
+                jobs.executescript("""
+                    CREATE TABLE ci_jobs (id INTEGER PRIMARY KEY, kind TEXT, sha TEXT, pr INTEGER,
+                                          trigger TEXT, source_delivery TEXT);
+                    CREATE TABLE desk_runs (job_id INTEGER PRIMARY KEY, run_id INTEGER UNIQUE NOT NULL);
+                    INSERT INTO ci_jobs VALUES (5, 'authoritative', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+                                                0, 'bundle:slow:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'upload:5');
+                    INSERT INTO desk_runs VALUES (5, 9001);
+                """)
+            report_unjudged_run(str(path), 5)
+            with closing(sqlite3.connect(path)) as jobs:
+                rows = jobs.execute("SELECT run, attempt, payload FROM desk_outbox").fetchall()
+            self.assertEqual([(row[0], row[1]) for row in rows], [(9001, 1)])
+            self.assertEqual(json.loads(rows[0][2]), {
+                "pr": 0, "head_sha": "a" * 40, "run_id": 9001, "run_attempt": 1, "verdict": "ERROR"})
+            # A verdict the runner already queued for the run is never replaced.
+            with closing(sqlite3.connect(path)) as jobs, jobs:
+                jobs.execute("UPDATE desk_outbox SET payload=? WHERE run=9001",
+                             (json.dumps({"verdict": "REJECTED"}).encode(),))
+            report_unjudged_run(str(path), 5)
+            with closing(sqlite3.connect(path)) as jobs:
+                stored = jobs.execute("SELECT payload FROM desk_outbox WHERE run=9001").fetchone()
+            self.assertEqual(json.loads(stored[0]), {"verdict": "REJECTED"})
 
     def test_modulo_refusal_suggests_explicit_arithmetic_only(self):
         self.assertIn("Nat.mod p 30", refusal_summary('line 64: "p%" is not allowed in a proof file'))
@@ -313,3 +341,98 @@ class ProofRefusalTests(unittest.TestCase):
             self.assertIn("task desk refused", check["summary"])
             self.assertIn("gap_already_proved", check["summary"])
             outbox.close()
+
+    def test_register_bundle_supersedes_only_same_handle_and_gap(self):
+        registry = ActiveProofRegistry()
+        with patch("site_runner.subprocess.run") as docker_rm:
+            with registry.track(0, "1" * 40) as (on_a1, cancel_a1), \
+                 registry.track(0, "2" * 40) as (on_b1, cancel_b1), \
+                 registry.track(0, "3" * 40) as (on_a_other, cancel_a_other):
+                on_a1("goldbach-verify-a1", True)
+                on_b1("goldbach-verify-b1", True)
+                on_a_other("goldbach-verify-a-other", True)
+                registry.register_bundle("Alice", "L-gap-1", "1" * 40)
+                registry.register_bundle("bob", "L-gap-1", "2" * 40)
+                registry.register_bundle("alice", "L-gap-2", "3" * 40)
+                with registry.track(0, "4" * 40) as (on_a2, cancel_a2):
+                    on_a2("goldbach-verify-a2", True)
+                    registry.register_bundle("alice", "L-gap-1", "4" * 40)
+                    self.assertTrue(cancel_a1.is_set())
+                    self.assertFalse(cancel_b1.is_set())
+                    self.assertFalse(cancel_a_other.is_set())
+                    self.assertFalse(cancel_a2.is_set())
+            docker_rm.assert_called_once_with(
+                ["docker", "rm", "-f", "goldbach-verify-a1"],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15,
+            )
+
+    def test_github_app_decompresses_gzip_and_accepts_plain_bytesio(self):
+        import gzip
+        from github_app import GitHubApp
+
+        class GzipResponse:
+            headers = {"Content-Encoding": "gzip"}
+
+            def __init__(self, payload):
+                self._payload = gzip.compress(payload)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return self._payload
+
+        app = GitHubApp("/nonexistent.pem", request_interval=0)
+        seen_headers = []
+
+        def fake_urlopen(req, timeout=None):
+            seen_headers.append(req.get_header("Accept-encoding"))
+            return GzipResponse(b'{"ok":true}') if len(seen_headers) == 1 else io.BytesIO(b'{"plain":1}')
+
+        with patch.object(app, "installation_token", return_value="tok"), \
+             patch("github_app.urlopen", side_effect=fake_urlopen):
+            self.assertEqual(app.request("GET", "/repos/o/r"), {"ok": True})
+            self.assertEqual(app.request("GET", "/repos/o/r"), {"plain": 1})
+        self.assertEqual(seen_headers, ["gzip", "gzip"])
+
+    def test_submission_fsize_compile_and_compiler_abort_exit_codes(self):
+        import verify_proof
+
+        cases = [
+            (153, "", ProofRejected, r"REJECTED \(fsize\)"),
+            (2, "lean: internal abort\n", ProofRejected, r"REJECTED \(compiler-abort\)"),
+            (1, "error: unexpected end of input\n", ProofRejected, r"REJECTED \(compile\)"),
+            (1, "docker: Error response from daemon: oci runtime error\n", subprocess.CalledProcessError, ""),
+        ]
+        for rc, out, exc_type, pattern in cases:
+            with self.subTest(rc=rc, out=out[:20]), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                work = root / "work"
+                project = root / "project"
+                toolchain = root / "toolchain"
+                work.mkdir()
+                project.mkdir()
+                toolchain.mkdir()
+                (work / "task.kind").write_text("prove\n")
+                (work / "outside-build-order.txt").write_text("")
+                (work / "pr.module").write_text("Conjectures.Goldbach.Demo\n")
+                (work / "proof.lean").write_text("theorem t : True := trivial\n")
+                (work / "statement.txt").write_text("True\n")
+                fake_proc = subprocess.CompletedProcess(["docker"], rc, stdout=out)
+                with patch.object(verify_proof, "check_cache"), \
+                     patch.object(verify_proof.os, "chown"), \
+                     patch.object(verify_proof.subprocess, "check_output", return_value=str(project)), \
+                     patch.object(verify_proof.subprocess, "run", return_value=fake_proc):
+                    if pattern:
+                        with self.assertRaisesRegex(exc_type, pattern):
+                            verify_proof.verify(
+                                "lean/Conjectures/Goldbach/Demo.lean", work, project, toolchain, root / "own.sh",
+                            )
+                    else:
+                        with self.assertRaises(exc_type):
+                            verify_proof.verify(
+                                "lean/Conjectures/Goldbach/Demo.lean", work, project, toolchain, root / "own.sh",
+                            )

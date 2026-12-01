@@ -279,6 +279,31 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 os.environ["GOLDBACH_PR_BACKLOG_SLOTS"] = previous
             importlib.reload(jenkins_dispatch)
 
+    def test_unconfirmed_dispatch_expires_and_releases_its_slot(self):
+        db = sqlite3.connect(":memory:")
+        event_jobs.initialize(db)
+        jenkins_dispatch.initialize(db)
+        with db:
+            for idx, head in ((1, "a" * 40), (2, "b" * 40)):
+                db.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, ?)",
+                           (idx, head, f"bundle:slow:{head}", f"upload:{idx}"))
+                db.execute("INSERT INTO jenkins_dispatches VALUES (?, 'goldbach-formal-isolated', NULL, NULL, NULL)",
+                           (idx,))
+        with db:
+            db.execute("INSERT INTO jenkins_dispatch_times VALUES (1, ?)",
+                       (int(time.time()) - jenkins_dispatch.UNCONFIRMED_TTL - 60,))
+        client = MagicMock()
+        client.get.return_value = {"items": [], "builds": []}
+        jenkins_dispatch.reconcile(db, client)
+        results = dict(db.execute("SELECT job_id, result FROM jenkins_dispatches"))
+        # The stale enqueue is abandoned so it stops holding a slot; the fresh one is still pending.
+        self.assertEqual(results[1], "ABORTED")
+        self.assertIsNone(results[2])
+        # A legacy row without a recorded time starts its window instead of expiring at once.
+        started = db.execute("SELECT dispatched_at FROM jenkins_dispatch_times WHERE job_id=2").fetchone()
+        self.assertIsNotNone(started)
+        db.close()
+
     def test_two_stage_formal_judge_kproof_short_circuit_and_moderation(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -462,6 +487,154 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 )
             self.assertEqual(entered, ["throttled"])
 
+            # Case 5: Stage-2 fsize / compiler-abort after Stage-1 pass triggers resource strike, never tamper!
+            for idx, (job_id, reason) in enumerate((
+                (5, "REJECTED (fsize): Lean compilation exceeded the 512 MiB output file limit"),
+                (6, "REJECTED (compiler-abort): Lean exited with status 2: internal error"),
+            ), start=5):
+                sub_id = str(idx) * 40
+                setup_bundle(job_id, sub_id)
+                wdir = root / f"w{job_id}"
+                wdir.mkdir()
+                with patch("formal_proof.precheck"), \
+                     patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                     patch("formal_proof.authorize"), \
+                     patch("formal_proof.report_kernel_verified", return_value={"throttled": False}), \
+                     patch("formal_proof.report_moderation", return_value={"strikes": 1, "action": "warn"}) as rep_mod_res, \
+                     patch("formal_proof.report_diagnostic"), \
+                     patch("formal_proof.verify", side_effect=ProofRejected(reason)):
+                    judge(
+                        db, None, job_id, wdir, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=submissions, kproof_worker=kp_worker2,
+                        slow_slots=BoundedSemaphore(2),
+                    )
+                rep_mod_res.assert_called_once()
+                self.assertEqual(rep_mod_res.call_args.kwargs["kind"], "stage2_resource_limit")
+
+            # Case 6: GRH slow bundle enters both slow_slots and grh_slots, and invokes on_bundle.
+            sub7 = "7" * 40
+            setup_bundle(7, sub7, with_kproof=False)
+            work7 = root / "w7"
+            work7.mkdir()
+            entered_grh = []
+            seen_bundles = []
+
+            class TrackedSlot2:
+                def __init__(self, label):
+                    self.label = label
+                def __enter__(self):
+                    entered_grh.append(self.label)
+                def __exit__(self, *exc):
+                    return False
+
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_diagnostic"), \
+                 patch("formal_proof.grh_reached", return_value=True), \
+                 patch("formal_proof.verify", return_value=accepted_manifest):
+                judge(
+                    db, None, 7, work7, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker2,
+                    slow_slots=TrackedSlot2("slow"),
+                    grh_slots=TrackedSlot2("grh"),
+                    on_bundle=lambda h, g, s: seen_bundles.append((h, g, s)),
+                )
+            self.assertEqual(entered_grh, ["slow", "grh"])
+            self.assertEqual(seen_bundles, [("alice", "L-goldbach-demo", sub7)])
+
+            # Case 7: Stage-1 KProof varint/count decoder limit -> falls back to slow-lane Stage-2 without ban!
+            sub8 = "8" * 40
+            setup_bundle(8, sub8)
+            work8 = root / "w8"
+            work8.mkdir()
+            kp_worker_limit = MagicMock()
+            kp_worker_limit.verify_kproof.side_effect = ProofRejected(
+                "REJECTED (kproof): malformed kproof artifact: varint exceeds byte limit in kproof"
+            )
+            entered_fallback = []
+
+            class TrackedSlot3:
+                def __init__(self, label):
+                    self.label = label
+                def __enter__(self):
+                    entered_fallback.append(self.label)
+                def __exit__(self, *exc):
+                    return False
+
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_kernel_verified") as rep_kv8, \
+                 patch("formal_proof.report_moderation") as rep_mod8, \
+                 patch("formal_proof.report_diagnostic"), \
+                 patch("formal_proof.verify", return_value=accepted_manifest) as stage2_verify8:
+                run8 = judge(
+                    db, None, 8, work8, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker_limit,
+                    slow_slots=TrackedSlot3("slow"),
+                )
+            rep_kv8.assert_not_called()
+            rep_mod8.assert_not_called()
+            stage2_verify8.assert_called_once()
+            self.assertEqual(entered_fallback, ["slow"])
+            payload8 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run8,)).fetchone()[0])
+            self.assertEqual(payload8["verdict"], "ACCEPTED")
+
+            # Case 8: Other malformed kproof artifact -> ordinary rejection diagnostic, NO permanent ban!
+            sub9 = "9" * 40
+            setup_bundle(9, sub9)
+            work9 = root / "w9"
+            work9.mkdir()
+            kp_worker_malformed = MagicMock()
+            kp_worker_malformed.verify_kproof.side_effect = ProofRejected(
+                "REJECTED (kproof): malformed kproof artifact: unexpected end of kproof stream"
+            )
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_moderation") as rep_mod9, \
+                 patch("formal_proof.report_diagnostic") as rep_diag9, \
+                 patch("formal_proof.verify") as stage2_verify9:
+                run9 = judge(
+                    db, None, 9, work9, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker_malformed,
+                    slow_slots=BoundedSemaphore(2),
+                )
+            stage2_verify9.assert_not_called()
+            rep_mod9.assert_not_called()
+            rep_diag9.assert_called_once()
+            payload9 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run9,)).fetchone()[0])
+            self.assertEqual(payload9["verdict"], "REJECTED")
+
+            # Case 9: Module-mismatch kproof -> STILL triggers tamper moderation ban!
+            sub10 = "c" * 40
+            setup_bundle(12, sub10)
+            work10 = root / "w10"
+            work10.mkdir()
+            kp_worker_mismatch = MagicMock()
+            kp_worker_mismatch.verify_kproof.side_effect = ProofRejected(
+                "REJECTED (kproof): kproof declares module Conjectures.Goldbach.Other, expected Conjectures.Goldbach.Demo"
+            )
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_moderation") as rep_mod10, \
+                 patch("formal_proof.verify") as stage2_verify10:
+                judge(
+                    db, None, 12, work10, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=submissions, kproof_worker=kp_worker_mismatch,
+                    slow_slots=BoundedSemaphore(2),
+                )
+            stage2_verify10.assert_not_called()
+            rep_mod10.assert_called_once()
+            self.assertEqual(rep_mod10.call_args.kwargs["kind"], "tamper")
+
     def test_merge_private_commits_directly_to_main_reports_published_and_cleans_bundle(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -636,7 +809,7 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                  patch.object(verify_proof.subprocess, "run", side_effect=fake_run), \
                  patch("shutil.os.rename", side_effect=cross_device_rename):
                 os.environ.pop("GOLDBACH_LEAN_DEP_CACHE", None)
-                staged = worker._prepare_dep_kproofs([mod], work, project, toolchain, root / "own.sh", req_dir)
+                staged = worker.prepare_dependencies([mod], work, project, toolchain, root / "own.sh", req_dir)
 
             self.assertEqual(staged, ["/stage/req-1/dep_0.kproof"])
             kp_file = req_dir / "dep_0.kproof"

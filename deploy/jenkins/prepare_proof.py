@@ -71,7 +71,7 @@ def generated_task(module):
     return receipt
 
 
-def guard(base, work, *args):
+def guard(base, work, *args, quiet=False, timeout=30):
     result = subprocess.run([
         "docker", "run", "--rm", "--pull", "never", "--runtime", "runsc",
         "--network", "none", "--read-only", "--cap-drop", "ALL",
@@ -80,8 +80,9 @@ def guard(base, work, *args):
         "--mount", f"type=bind,source={work},target=/input",
         "--entrypoint", "node", "goldbach-site-agent:site-check",
         "/base/.github/scripts/outside-guard.mjs", *args,
-    ], stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", timeout=30)
-    report_guard_result(result)
+    ], stdout=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    if result.returncode or not quiet:
+        report_guard_result(result)
 
 
 def prepare(app, number, expected_head, base, work):
