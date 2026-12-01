@@ -43,4 +43,16 @@ The library's unconditional Bombieri–Vinogradov estimate reaches $X^{1/2}/(\lo
 
 ### Formal coverage
 
-The accompanying Mathlib file proves three finite statements: every square divisor of $4r$ has root at most 2 for odd squarefree $r$, each reduced-class error at an odd modulus is bounded by twice a worst-class bound at $4r$ plus $\log X$, and each reduced-class error at modulus $2r$ is bounded by that at $r$ plus $\log X$. The proofs include $r=1$ and $X=1$. The summation over moduli and the asymptotic absorption above are paper arguments.
+The first Lean file proves the square-divisor and reduced-class estimates, including $r=1$ and $X=1$. The second takes the maximum over reduced classes and proves the finite summation for all $1\le q\le Q/4$. Its theorem `sum_worst_explicit_tail` combines the two budgets to bound this sum by $5\,\mathrm{smallBudget}+12X(\log X)^2/L+Q\log X$. The asymptotic absorption above finishes the argument on paper. [Progression estimates](ModulusLift.lean) · [Finite summation](ModulusSum.lean)
+
+To reproduce from the repository's `lean/` directory, run:
+
+```sh
+lake env sh -ec '
+  build=$(mktemp -d)
+  cd ../research/notes
+  export LEAN_PATH="$build:$LEAN_PATH"
+  lean -o "$build/ModulusLift.olean" ModulusLift.lean
+  lean ModulusSum.lean
+'
+```
