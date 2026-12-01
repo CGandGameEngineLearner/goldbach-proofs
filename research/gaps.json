@@ -23961,7 +23961,8 @@
       "depends_on": [],
       "file": "lean/Conjectures/Goldbach/RatiosConditionalPointwise.lean",
       "module": "Conjectures.Goldbach.RatiosConditionalPointwise",
-      "route_source": "ratios-conditional"
+      "route_source": "ratios-conditional",
+      "claims_closed": true
     },
     {
       "id": "L-goldbach-ratios-prime-conductor-pointwise",
@@ -23983,7 +23984,8 @@
       "depends_on": [],
       "file": "lean/Conjectures/Goldbach/RatiosPrimeConductorPointwise.lean",
       "module": "Conjectures.Goldbach.RatiosPrimeConductorPointwise",
-      "route_source": "ratios-conditional"
+      "route_source": "ratios-conditional",
+      "claims_closed": true
     },
     {
       "id": "L-goldbach-ratios-uniform-prime-pairs",
@@ -24005,7 +24007,8 @@
       "depends_on": [],
       "file": "lean/Conjectures/Goldbach/RatiosUniformPrimePairs.lean",
       "module": "Conjectures.Goldbach.RatiosUniformPrimePairs",
-      "route_source": "ratios-conditional"
+      "route_source": "ratios-conditional",
+      "claims_closed": true
     },
     {
       "id": "L-goldbach-almost-prime-parity-detector",
