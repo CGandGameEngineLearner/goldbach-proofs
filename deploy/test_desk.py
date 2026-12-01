@@ -506,6 +506,28 @@ class DeskTests(unittest.TestCase):
             self.assertEqual(self.request("claim", {"handle": "alice", "gap": GAPS[0]["id"]})[0], 201)
             self.assertEqual(self.request("claim", {"handle": "bob", "gap": GAPS[1]["id"], "kind": "refute"})[0], 201)
 
+    def test_allowlist_reopens_cuts_for_listed_tasks_only(self):
+        from deploy import reductions
+        env = {"GOLDBACH_CUTS_ENABLED": "0", "GOLDBACH_CUTS_ALLOWLIST": f" {GAPS[0]['id']} ,"}
+        with patch.dict(os.environ, env):
+            self.assertEqual(self.request("claim", {"handle": "alice", "gap": GAPS[1]["id"], "kind": "cut"}),
+                             (409, {"error": "cuts_closed"}))
+            self.assertEqual(self.request("claim", {"handle": "alice", "kind": "cut"}),
+                             (409, {"error": "cuts_closed"}))
+            self.assertEqual(self.request("claim", {"handle": "alice", "gap": GAPS[0]["id"], "kind": "cut"})[0], 201)
+            with self.desk.transaction() as conn:
+                listed = next(self.desk.research_gaps(conn, GAPS[0]["id"]))
+                other = next(self.desk.research_gaps(conn, GAPS[1]["id"]))
+            self.assertTrue(listed["takes_cuts"])
+            self.assertEqual(other["cut_reason"], "cuts_closed")
+            lease = {"run_id": 8, "pr": 1, "head": "b" * 40, "finished_at": START,
+                     "target_module": "Conjectures.Cuts.Cut2"}
+            with self.desk.transaction(write=True) as conn:
+                reductions.register(conn, GAPS[0], lease, ["∀ n : ℕ, n = 0", "∀ n : ℕ, n + 0 = n"],
+                                    {gap["id"]: gap for gap in GAPS}, "goldbach", set(), set())
+                state, = conn.execute("SELECT state FROM reductions WHERE run=8").fetchone()
+            self.assertEqual(state, "live")
+
     def test_frozen_cuts_record_late_verdicts_without_publishing_children(self):
         from deploy import reductions
         with patch.dict(os.environ, {"GOLDBACH_CUTS_ENABLED": "0"}):
