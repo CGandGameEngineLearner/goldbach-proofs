@@ -1,3 +1,11 @@
+## 2026-11-30 · 证据与失效方案更正 / Evidence and failed schemes
+
+任务核验数只统计协作工作量，不能用作哥德巴赫证明进度或完成百分比。文献结果、项目研究猜想、条件归约、有限验证、形式化工具和待分类命题分开展示。来源检查按冻结声明哈希保存；链接可访问不等于原文证明了该声明。未核对定理、量词、假设、范围与常数的题目保持“待原文定理比对”。
+
+深次弧四阶矩旧猜想已撤回，配对精确否定题已有核验记录；旧说明中的全圆 n²(log n)⁴ 量级已更正。无条件 4/7 路线的负能量输入已获证伪，原方案失效；条件计数桥梁仍可作为条件定理使用，但不能报告为无条件例外集进展。拆题前提的反例只否决该前提或方案，不能据此宣称父命题为假。路线警示动态展示证伪题与传递依赖，避免历史文字覆盖实时裁决。
+
+Task counts measure workload, not proof completion. Evidence classes and theorem-level source checks are separate from formal verdicts. The retired fourth-moment conjecture and the original 4/7 negative-energy scheme must not be used as established inputs. A refuted premise does not refute its parent. Historical notes below retain their dates; live warnings take precedence.
+
 # 强哥德巴赫研究路线 / Binary Goldbach roadmap
 
 2026-11-24 · [English](#english) · [实时研究台](https://www.movan.tech/goldbach/#lemmas) · [冻结命题](gaps.json)

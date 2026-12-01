@@ -84,7 +84,7 @@ const strings = {
     pointsUnit: '分',
     pullRequest: '查看 PR',
     allPrograms: '全部路线',
-    programCount: (verified, published) => verified + ' / ' + published + ' 已通过',
+    programCount: (verified, published) => '工作量：' + verified + ' 核验通过 · ' + published + ' 题',
     pageRange: (first, last, total) => '第 ' + first + '–' + last + ' 条，共 ' + total + ' 条',
     file: '证明文件',
     copyLemma: '复制这条引理的参与提示词',
@@ -126,7 +126,7 @@ const strings = {
     pointsUnit: 'pts',
     pullRequest: 'View PR',
     allPrograms: 'All programs',
-    programCount: (verified, published) => verified + ' / ' + published + ' verified',
+    programCount: (verified, published) => 'Workload: ' + verified + ' verified · ' + published + ' tasks',
     pageRange: (first, last, total) => first + '–' + last + ' of ' + total + ' lemmas',
     file: 'Proof file',
     copyLemma: 'Copy this lemma’s join prompt',
@@ -156,6 +156,44 @@ function anchor(label, href, className) {
 
 function taskLink(id, label = id) {
   return anchor(label, '?lang=' + lang + '&lemma=' + encodeURIComponent(id));
+}
+
+const evidenceCategories = {
+  literature_result: ['文献结论（保留原假设）', 'Literature result (with its assumptions)'],
+  project_conjecture: ['项目猜想 / 研究目标', 'Project conjecture / research target'],
+  conditional_reduction: ['条件归约', 'Conditional reduction'],
+  finite_verification: ['有限验证 / 数值实例', 'Finite certificate / instance'],
+  formal_tool: ['形式化工具', 'Formalization tool'],
+  generated_premise: ['拆题前提', 'Generated premise'],
+  unreviewed: ['类别待审查', 'Classification pending']
+};
+function evidenceCategory(gap) {
+  return (evidenceCategories[gap.research_category] || evidenceCategories.unreviewed)[lang === 'zh' ? 0 : 1];
+}
+function researchEvidence(gap) {
+  const box = element('section', undefined, 'research-evidence');
+  box.append(element('strong', evidenceCategory(gap)));
+  const review = gap.evidence;
+  const reviewed = review?.review_status === 'theorem_match';
+  const scoped = review?.review_status === 'scope_reviewed';
+  box.append(element('p', lang === 'zh'
+    ? (reviewed ? '已比对文献定理；形式化核验状态另列。' : scoped ? '已核对工具或实例用途，不列为独立文献新结果。' : '来源尚未完成逐定理对应审查；不作为文献已知结论。')
+    : (reviewed ? 'Literature theorem compared; formal verification is a separate status.' : scoped ? 'Tool or instance scope reviewed; not an independent new literature result.' : 'Theorem-level source comparison is incomplete; this is not an established literature result.')));
+  if (review?.note?.[lang]) box.append(element('p', review.note[lang]));
+  for (const ref of review?.references || []) {
+    if (/^https?:\/\//i.test(ref.url)) box.append(anchor(ref.locator, ref.url, 'evidence-link'));
+  }
+  if (review?.link_check?.availability === 'not_retrieved') box.append(element('p', lang === 'zh'
+    ? '本次未取得来源正文；这不等于认定来源伪造。' : 'The source text was not retrieved; this does not establish fabrication.'));
+  if (gap.cut_origin) box.append(element('p', lang === 'zh'
+    ? '拆题核验只验证前提能推出父题，不保证各前提真实、可证或更容易。前提被证伪不等于父题被证伪。'
+    : 'A checked cut proves the implication, not the truth or tractability of its premises. A refuted premise does not refute its parent.'));
+  if (gap.affected_inputs?.length) {
+    box.append(element('strong', lang === 'zh' ? '原依赖方案受影响：含已证伪输入' : 'Original dependency scheme affected by refuted inputs'));
+    for (const id of gap.affected_inputs) box.append(taskLink(id));
+    box.append(element('p', lang === 'zh' ? '此警示不否定本题已核验的条件定理，也不宣称本题为假。' : 'This warning neither invalidates a checked conditional theorem nor refutes this task.'));
+  }
+  return box;
 }
 
 function routeDescription(text) {
@@ -404,7 +442,7 @@ function gapStatus(gap) {
     const label = lang === 'zh' ? (verified ? '已证伪' : '反证待核验') : (verified ? 'Refuted' : 'Refutation under review');
     return { label, kind: 'occupied', style: 'in-progress' };
   }
-  if (gap.resolved && !gap.proved) return { label: lang === 'zh' ? '已解决' : 'Resolved', kind: 'verified', style: 'accepted' };
+  if (gap.resolved && !gap.proved) return { label: lang === 'zh' ? '已结算 / 停用（非证成）' : 'Settled / inactive (not proved)', kind: 'closed', style: '' };
   if (gap.proved) return { label: strings.proved, kind: 'verified', style: 'accepted' };
   if (gap.claims_closed) return { label: closedClaimLabel(), kind: 'closed', style: '' };
   if (assigned(gap)) {
@@ -527,8 +565,9 @@ function drawGapDetail(gap) {
       : `${gap.active_claims} working · ${gap.pending_verifications} awaiting verification`, 'detail-context'));
   }
   detailContent.append(cutEvidence(gap));
+  detailContent.append(researchEvidence(gap));
   if (gap.brief?.[lang]) detailContent.append(element('p', gap.brief[lang], 'detail-context'));
-  if (gap.source) detailContent.append(anchor(lang === 'zh' ? '阅读来源 ↗' : 'Read the source ↗', gap.source, 'evidence-link'));
+  if (gap.source) detailContent.append(anchor(lang === 'zh' ? '原始来源记录（非证明背书） ↗' : 'Original source record (not proof endorsement) ↗', gap.source, 'evidence-link'));
   if (canClaim(gap) && gap.parallel) detailContent.append(element('p',
     lang === 'zh' ? '此问题开放给多个参与者独立试证。' : 'This problem accepts independent proof attempts in parallel.', 'detail-context'));
   if (gap.file) {
@@ -1470,6 +1509,7 @@ function renderExponent(record) {
 const researchMap = (() => {
 const root=document.getElementById('research-map-v4');
 let tracks=[],T=new Map(),G=new Map(),groups=new Map(),upstream=new Map(),initialized=false;
+let routeWarnings = {};
 let routeMetrics = {}, totalTasks = 0, trackData = null, trackPage = 1, trackRequest = 0;
 let trackSearchTimer, globalSearchTimer, globalSearchRequest = 0;
 function metrics(id, programName = null) {
@@ -1478,7 +1518,6 @@ function metrics(id, programName = null) {
   for (const row of programName ? [grouped[programName] || {}] : Object.values(grouped)) {
     for (const [key, value] of Object.entries(row)) result[key] = (result[key] || 0) + value;
   }
-  result.pct = result.total ? 100 * result.verified / result.total : 0;
   return result;
 }
 const endpointId='L-goldbach-binary-pointwise-positivity';
@@ -1489,16 +1528,28 @@ const palette={foundation:'#a0c6a1',grh:'#9ab9d7',correlation:'#ebc883',exceptio
 function dist(id,seen=new Set()){if(distance.has(id))return distance.get(id);if(seen.has(id))throw Error('路线存在循环依赖');let next=new Set(seen);next.add(id);let out=T.get(id).feeds||[],d=out.length?1+Math.max(...out.map(x=>dist(x,next))):0;distance.set(id,d);return d}
 function closure(id,next){let set=new Set(),stack=[id];while(stack.length){let x=stack.pop();if(set.has(x))continue;set.add(x);for(const v of next(x))stack.push(v)}return set}
 let boardRevealed=false,pendingChalk=false,enterTimer=0,expandTimer=0;
+let localCategory = "";
 let focus=null,hover=null,onlyChain=false,compact=true,horizontal=false,directionChosen=false,field=null,globalFilter='all',savedScrollY=0,currentTrack=null,observer=null,pendingGap=null,expanded=null,localFilter='all',localSearch='',indexMode=false;
 const directionKey='goldbach-map-direction',wideDirection=()=>window.innerWidth>=2400;try{const saved=localStorage.getItem(directionKey);if(saved==='horizontal'||saved==='vertical'){horizontal=saved==='horizontal';directionChosen=true}}catch{}if(!directionChosen)horizontal=wideDirection();function syncDirection(){root?.querySelectorAll('[data-direction]').forEach(x=>x.classList.toggle('active',(x.dataset.direction==='horizontal')===horizontal))}syncDirection();
-function status(g){if(g.refutation)return g.refutation.status==='verified'?'refuted':'progress';if(g.proved||g.resolved)return 'verified';if(g.claims_closed)return 'closed';if(assigned(g))return 'progress';return g.role==='target'?'target':'available'}
-function statusText(g){if(status(g)==='closed')return closedClaimLabel();if(g.refutation){const v=g.refutation.status==='verified';return lang==='zh'?(v?'已证伪':'反证待核验'):(v?'Refuted':'Refutation under review')}if(g.resolved&&!g.proved)return tr('已解决','Resolved');return ({verified:lang==='zh'?'已核查':'Verified',progress:lang==='zh'?'处理中':'In progress',target:lang==='zh'?'待突破':'Open target',available:lang==='zh'?'可领取':'Available'})[status(g)]}
+function routeWarning(id) {
+  const warning = routeWarnings[id];
+  if (!warning) return '';
+  const box = element('aside', undefined, 'research-warning');
+  box.append(element('strong', tr('本路线含已证伪命题或受影响输入','This route contains refuted statements or affected inputs')));
+  box.append(element('p', tr('相应原方案失效或需要替代输入；不代表路线总目标已被证伪。','Affected schemes have failed or need replacement inputs; the route goal is not thereby refuted.')));
+  const ids = [...new Set([...(warning.refuted||[]), ...(warning.affected||[])])];
+  box.append(element('span', tr('相关命题：','Statements: ') + ids.length));
+  for (const key of ids.slice(0, 5)) box.append(taskLink(key));
+  return box.outerHTML;
+}
+function status(g){if(g.refutation)return g.refutation.status==='verified'?'refuted':'progress';if(g.proved)return 'verified';if(g.resolved)return 'resolved';if(g.claims_closed)return 'closed';if(assigned(g))return 'progress';return g.role==='target'?'target':'available'}
+function statusText(g){if(status(g)==='closed')return closedClaimLabel();if(g.refutation){const v=g.refutation.status==='verified';return lang==='zh'?(v?'已证伪':'反证待核验'):(v?'Refuted':'Refutation under review')}if(g.resolved&&!g.proved)return tr('已结算 / 停用（非证成）','Settled / inactive (not proved)');return ({verified:lang==='zh'?'已核查':'Verified',progress:lang==='zh'?'处理中':'In progress',target:lang==='zh'?'待突破':'Open target',available:lang==='zh'?'可领取':'Available'})[status(g)]}
 function trackSets(id){return {up:closure(id,x=>upstream.get(x)||[]),down:closure(id,x=>T.get(x)?.feeds||[])}}
 function scrollRestore(){requestAnimationFrame(()=>{window.scrollTo({top:savedScrollY,behavior:'instant'});requestAnimationFrame(drawBoard)})}
 function enterTrack(id,gap){if(!groups.has(id))return;if(!currentTrack)savedScrollY=window.scrollY;pendingGap=gap||null;if(location.hash===`#route=${encodeURIComponent(id)}`){renderRoute();return}location.hash=`route=${encodeURIComponent(id)}`}
 function goOverview(){if(currentTrack)location.hash='';else renderRoute()}
-function renderRoute(){let wasTrack=currentTrack;let m=location.hash.match(/^#route=(.+)$/),id=m?decodeURIComponent(m[1]):null;if(id&&!groups.has(id))id=null;currentTrack=id;observer?.disconnect();root.classList.add('rm-entering');clearTimeout(enterTimer);enterTimer=setTimeout(()=>root.classList.remove('rm-entering'),1200);if(id){localFilter='all';localSearch='';indexMode=false;expanded=pendingGap;pendingGap=null;trackPage=1;trackData=null;root.querySelector('#map-overview').hidden=true;root.querySelector('#map-route-view').hidden=false;root.querySelector('#map-route-view').replaceChildren(element('p', tr('正在加载路线…','Loading route…')));root.querySelector('#map-focusbar').hidden=true;refreshTrack({focus: expanded});root.scrollIntoView({block:'start',behavior:'instant'});if(expanded)requestAnimationFrame(()=>root.querySelector(`[data-item="${CSS.escape(expanded)}"]`)?.scrollIntoView({block:'center'}));}else{root.querySelector('#map-overview').hidden=false;root.querySelector('#map-route-view').hidden=true;root.querySelector('#map-route-view').innerHTML='';renderBoard();renderFocus();if(wasTrack)scrollRestore()}}
-function renderBoard(){let html='';let active=focus||hover,sets=active?trackSets(active):null,board=root.querySelector('#rm-board'),isHorizontal=horizontal&&window.innerWidth>640;board.classList.toggle('horizontal',isHorizontal);board.classList.toggle('chain-horizontal',isHorizontal&&onlyChain&&!!focus);for(let d=0;d<=Math.max(...distance.values());d++){let list=tracks.filter(t=>dist(t.id)===d).filter(t=>!onlyChain||!focus||sets.up.has(t.id)||sets.down.has(t.id)).filter(t=>metrics(t.id, field)[globalFilter==='all'?'total':globalFilter==='target'?'open_target':'open'] > 0).sort((a,b)=>Number(b.id.startsWith('frontier-'))-Number(a.id.startsWith('frontier-'))||a.title[lang].localeCompare(b.title[lang],locale));if(!list.length)continue;html+=`<section class="level" data-depth="${d}"><h3>${lang==='zh'?'第 '+(d+1)+' 层':'Layer '+(d+1)} · ${d===0?tr('无已登记的下游路线','No listed downstream routes'):`${tr('研究链长度','Research chain length')} ${d}`}</h3><div class="grid count-${Math.min(list.length,4)}">`;for(const t of list){let c=metrics(t.id, field),n=c.open_target,muted=active&&!sets.up.has(t.id)&&!sets.down.has(t.id);html+=`<div class="track ${compact?'compact':'full'} ${focus===t.id?'selected':''} ${muted?'dim':''}" data-track="${esc(t.id)}" style="--c:${palette[Object.keys(routeMetrics[t.id] || {}).sort((a,b)=>metrics(t.id,b).total-metrics(t.id,a).total)[0]] || palette.foundation}" tabindex="0" role="button" aria-label="${tr('聚焦','Focus')} ${esc(t.title[lang])}" title="${esc(t.description[lang])}"><div class="track-title"><strong>${esc(t.title[lang])}</strong>${n?`<span class="target-badge">${lang==='zh'?`${n} 待突破`:`${n} open target${n===1?'':'s'}`}</span>`:''}</div>${compact?'':`<span class="description">${esc(t.description[lang])}</span>`}<span class="stats">${tr('已核查 / 全部','Verified / Total')}：${c.verified} / ${c.total}</span><span class="bar"><i style="width:${c.pct}%"></i></span><button class="enter-small" data-enter="${esc(t.id)}">${tr('查看','View')} ${c.total} ${tr('条引理','lemmas')} →</button></div>`}html+='</div></section>'}root.querySelector('#rm-levels').innerHTML=html;if(!boardRevealed&&motionOK()&&'IntersectionObserver' in window){boardRevealed=true;board.classList.add('rm-pending');let reveal=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){board.classList.remove('rm-pending');reveal.disconnect()}},{threshold:.12});reveal.observe(board)}requestAnimationFrame(drawBoard)}
+function renderRoute(){let wasTrack=currentTrack;let m=location.hash.match(/^#route=(.+)$/),id=m?decodeURIComponent(m[1]):null;if(id&&!groups.has(id))id=null;currentTrack=id;observer?.disconnect();root.classList.add('rm-entering');clearTimeout(enterTimer);enterTimer=setTimeout(()=>root.classList.remove('rm-entering'),1200);if(id){localCategory='';localFilter='all';localSearch='';indexMode=false;expanded=pendingGap;pendingGap=null;trackPage=1;trackData=null;root.querySelector('#map-overview').hidden=true;root.querySelector('#map-route-view').hidden=false;root.querySelector('#map-route-view').replaceChildren(element('p', tr('正在加载路线…','Loading route…')));root.querySelector('#map-focusbar').hidden=true;refreshTrack({focus: expanded});root.scrollIntoView({block:'start',behavior:'instant'});if(expanded)requestAnimationFrame(()=>root.querySelector(`[data-item="${CSS.escape(expanded)}"]`)?.scrollIntoView({block:'center'}));}else{root.querySelector('#map-overview').hidden=false;root.querySelector('#map-route-view').hidden=true;root.querySelector('#map-route-view').innerHTML='';renderBoard();renderFocus();if(wasTrack)scrollRestore()}}
+function renderBoard(){let html='';let active=focus||hover,sets=active?trackSets(active):null,board=root.querySelector('#rm-board'),isHorizontal=horizontal&&window.innerWidth>640;board.classList.toggle('horizontal',isHorizontal);board.classList.toggle('chain-horizontal',isHorizontal&&onlyChain&&!!focus);for(let d=0;d<=Math.max(...distance.values());d++){let list=tracks.filter(t=>dist(t.id)===d).filter(t=>!onlyChain||!focus||sets.up.has(t.id)||sets.down.has(t.id)).filter(t=>metrics(t.id, field)[globalFilter==='all'?'total':globalFilter==='target'?'open_target':'open'] > 0).sort((a,b)=>Number(b.id.startsWith('frontier-'))-Number(a.id.startsWith('frontier-'))||a.title[lang].localeCompare(b.title[lang],locale));if(!list.length)continue;html+=`<section class="level" data-depth="${d}"><h3>${lang==='zh'?'第 '+(d+1)+' 层':'Layer '+(d+1)} · ${d===0?tr('无已登记的下游路线','No listed downstream routes'):`${tr('研究链长度','Research chain length')} ${d}`}</h3><div class="grid count-${Math.min(list.length,4)}">`;for(const t of list){let c=metrics(t.id, field),n=c.open_target,muted=active&&!sets.up.has(t.id)&&!sets.down.has(t.id);html+=`<div class="track ${compact?'compact':'full'} ${focus===t.id?'selected':''} ${muted?'dim':''}" data-track="${esc(t.id)}" style="--c:${palette[Object.keys(routeMetrics[t.id] || {}).sort((a,b)=>metrics(t.id,b).total-metrics(t.id,a).total)[0]] || palette.foundation}" tabindex="0" role="button" aria-label="${tr('聚焦','Focus')} ${esc(t.title[lang])}" title="${esc(t.description[lang])}"><div class="track-title"><strong>${esc(t.title[lang])}</strong>${n?`<span class="target-badge">${lang==='zh'?`${n} 待突破`:`${n} open target${n===1?'':'s'}`}</span>`:''}</div>${compact?'':`<span class="description">${esc(t.description[lang])}</span>`}<span class="stats">${tr('任务工作量：核验通过','Task workload: verified')} ${c.verified} · ${tr('已证伪','Refuted')} ${c.refuted||0} · ${tr('已结算/停用','Settled/inactive')} ${c.resolved||0}</span>${routeWarning(t.id)}<button class="enter-small" data-enter="${esc(t.id)}">${tr('查看','View')} ${c.total} ${tr('条引理','lemmas')} →</button></div>`}html+='</div></section>'}root.querySelector('#rm-levels').innerHTML=html;if(!boardRevealed&&motionOK()&&'IntersectionObserver' in window){boardRevealed=true;board.classList.add('rm-pending');let reveal=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){board.classList.remove('rm-pending');reveal.disconnect()}},{threshold:.12});reveal.observe(board)}requestAnimationFrame(drawBoard)}
 function drawBoard(){if(currentTrack)return;let board=root.querySelector('#rm-board'),svg=root.querySelector('#rm-board-svg');if(!board||!svg)return;let rect=board.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${rect.width} ${rect.height}`);let isHorizontal=board.classList.contains('horizontal'),center=el=>{let r=el.getBoundingClientRect();return{x:r.left-rect.left+r.width/2,y:r.top-rect.top+r.height/2,left:r.left-rect.left,right:r.right-rect.left,top:r.top-rect.top,bottom:r.bottom-rect.top}},nodes=new Map([...board.querySelectorAll('[data-track]')].map(x=>[x.dataset.track,center(x)])),paths='';function edge(a,b,gold,op,from,to){let d;if(isHorizontal){let x1=a.right,x2=b.left-2,span=Math.max(0,x2-x1),lead=Math.min(12,Math.max(6,span*.22)),ex=x2-lead,dx=Math.max(8,(ex-x1)*.5);d=`M ${x1} ${a.y} C ${x1+dx} ${a.y}, ${ex-dx} ${b.y}, ${ex} ${b.y} L ${x2} ${b.y}`}else{let y1=a.top,y2=b.bottom+2,span=Math.max(0,y1-y2),lead=Math.min(12,Math.max(6,span*.22)),ey=y2+lead,dy=Math.max(10,(y1-ey)*.5);d=`M ${a.x} ${y1} C ${a.x} ${y1-dy}, ${b.x} ${ey+dy}, ${b.x} ${ey} L ${b.x} ${y2}`}paths+=`<path data-from="${esc(from)}" data-to="${esc(to)}" d="${d}"/>`}
 for (const track of tracks) {
   if (!nodes.has(track.id)) continue;
@@ -1518,15 +1569,15 @@ function details(g) {
     '<code>' + esc(g.id) + '</code></div>';
 }
 
-function refutationBadgeHtml(g){if(!g.refutation)return '';const pr=Number(g.refutation.pr),head=typeof g.refutation.head==='string'&&/^[a-f0-9]{40}$/.test(g.refutation.head)?g.refutation.head:'';if(pr>0)return ` <a href="${repository}/pull/${pr}">${statusText(g)} · PR #${pr}</a>`;if(head)return ` <a href="${repository}/commit/${head}">${statusText(g)} · ${head.slice(0,8)}</a>`;return ''}
-function resolvedDetails(g){let parents=g.dependents||[],links=ids=>ids.length?ids.map(id=>`<button data-gap-jump="${esc(id)}">${esc(id)}</button>`).join(' · '):tr('无','None');return `<div class="detail-inline"><div class="detail-title"><b>${esc(g.id)}</b><span class="state ${status(g)}">● ${statusText(g)}</span><span class="role">${esc(roleName[g.role]||tr('命题','Statement'))}</span></div><p>${esc(g.plain_statement?.[lang]||tr('无中文说明','No statement available'))}</p>${g.brief?.[lang]?`<p class="muted">${esc(g.brief[lang])}</p>`:''}<div class="related"><b>${tr('上游依赖：','Prerequisites: ')}</b>${links(g.depends_on||[])}<br><b>${tr('下游影响：','Supports: ')}</b>${links(parents)}</div><p class="muted">${tr('文件路径：','File: ')}${esc(g.file||tr('未指定','Not specified'))}</p><b>${tr('Lean 表述','Lean statement')}</b>${g.latest?runLink(g.latest,strings.latestRun).outerHTML:''}${refutationBadgeHtml(g)}${g.source && /^https?:\/\//i.test(g.source)?` <a href="${esc(g.source)}" rel="noopener noreferrer">${tr('阅读来源 ↗','Read source ↗')}</a>`:''}<pre>${esc(g.statement||tr('未提供','Not provided'))}</pre>${cutEvidence(g).outerHTML}</div>`}
+function refutationBadgeHtml(g){if(!g.refutation)return '';if(g.refutation.task)return taskLink(g.refutation.task,lang==='zh'?'精确否定的核验证据':'Verified exact negation').outerHTML;const pr=Number(g.refutation.pr),head=typeof g.refutation.head==='string'&&/^[a-f0-9]{40}$/.test(g.refutation.head)?g.refutation.head:'';if(pr>0)return ` <a href="${repository}/pull/${pr}">${statusText(g)} · PR #${pr}</a>`;if(head)return ` <a href="${repository}/commit/${head}">${statusText(g)} · ${head.slice(0,8)}</a>`;return ''}
+function resolvedDetails(g){let parents=g.dependents||[],links=ids=>ids.length?ids.map(id=>`<button data-gap-jump="${esc(id)}">${esc(id)}</button>`).join(' · '):tr('无','None');return `<div class="detail-inline"><div class="detail-title"><b>${esc(g.id)}</b><span class="state ${status(g)}">● ${statusText(g)}</span><span class="role">${esc(evidenceCategory(g))}</span></div><p>${esc(g.plain_statement?.[lang]||tr('无中文说明','No statement available'))}</p>${g.brief?.[lang]?`<p class="muted">${esc(g.brief[lang])}</p>`:''}${researchEvidence(g).outerHTML}<div class="related"><b>${tr('上游依赖：','Prerequisites: ')}</b>${links(g.depends_on||[])}<br><b>${tr('下游影响：','Supports: ')}</b>${links(parents)}</div><p class="muted">${tr('文件路径：','File: ')}${esc(g.file||tr('未指定','Not specified'))}</p><b>${tr('Lean 表述','Lean statement')}</b>${g.latest?runLink(g.latest,strings.latestRun).outerHTML:''}${refutationBadgeHtml(g)}${g.source && /^https?:\/\//i.test(g.source)?` <a href="${esc(g.source)}" rel="noopener noreferrer">${tr('原始来源记录 ↗','Original source record ↗')}</a>`:''}<pre>${esc(g.statement||tr('未提供','Not provided'))}</pre>${cutEvidence(g).outerHTML}</div>`}
 async function refreshTrack({ focus: task = null, preserve = false } = {}) {
   if (!currentTrack) return;
   const route = currentTrack;
   const request = ++trackRequest;
   try {
     const data = await loadTaskPage({
-      route, page: trackPage, state: localFilter, q: localSearch.trim().slice(0, 500),
+      route, page: trackPage, state: localFilter, ...(localCategory ? {category: localCategory} : {}), q: localSearch.trim().slice(0, 500),
       ...(task ? { focus: task } : {}),
     });
     if (request !== trackRequest || route !== currentTrack) return;
@@ -1564,10 +1615,10 @@ function renderTrack(){
   const downstream = feed.length
     ? `<span>${tr('研究成果可供', 'Research supports')}</span>${feed.map(toButton).join(' ')}`
     : t ? `<span>${tr('无已登记的下游路线', 'No listed downstream routes')}</span>` : '';
-let toolbar=[['all',`${tr('全部','All')} ${all.length}`],['open',tr('仅未通过','Not verified')],['target',tr('仅待突破','Open targets')],...(graph.hasEdges?[['chain',tr('仅依赖链','Dependency chain')]]:[])].map(([k,v])=>`<button data-filter="${k}" class="${localFilter===k?'active':''}">${v}</button>`).join('');
-let rows=shown.map(g=>`<div class="item status-${status(g)}" data-item="${esc(g.id)}"><div class="row ${expanded===g.id?'active':''}" data-row="${esc(g.id)}" role="button" tabindex="0" aria-expanded="${expanded===g.id}"><span class="lemma-id" title="${esc(g.id)}">${esc(g.id.replace(/^L-goldbach-/,''))}</span><span class="state ${status(g)}">● ${statusText(g)}</span><span class="role">${esc(roleName[g.role]||tr('命题','Statement'))}</span><span class="statement">${esc(g.plain_statement?.[lang]||g.brief?.[lang]||tr('无中文说明','No statement available'))}</span><span class="expand">${expanded===g.id?tr('收起 ▴','Collapse ▴'):tr('展开 ▾','Expand ▾')}</span></div>${expanded===g.id?details(g):''}</div>`).join('');
+let toolbar=[['all',`${tr('全部','All')} ${all.length}`],['open',tr('仅未通过','Not verified')],['target',tr('仅待突破','Open targets')],['source_review',tr('来源待核对','Source review needed')],...(graph.hasEdges?[['chain',tr('仅依赖链','Dependency chain')]]:[])].map(([k,v])=>`<button data-filter="${k}" class="${localFilter===k?'active':''}">${v}</button>`).join('');
+let rows=shown.map(g=>`<div class="item status-${status(g)}" data-item="${esc(g.id)}"><div class="row ${expanded===g.id?'active':''}" data-row="${esc(g.id)}" role="button" tabindex="0" aria-expanded="${expanded===g.id}"><span class="lemma-id" title="${esc(g.id)}">${esc(g.id.replace(/^L-goldbach-/,''))}</span><span class="state ${status(g)}">● ${statusText(g)}</span><span class="role">${esc(evidenceCategory(g))}</span><span class="statement">${esc(g.plain_statement?.[lang]||g.brief?.[lang]||tr('无中文说明','No statement available'))}</span><span class="expand">${expanded===g.id?tr('收起 ▴','Collapse ▴'):tr('展开 ▾','Expand ▾')}</span></div>${expanded===g.id?details(g):''}</div>`).join('');
 let chips=shown.map(g=>`<button data-index="${esc(g.id)}" class="index-chip ${status(g)} ${expanded===g.id?'selected':''}" title="${esc(g.id)}"><span>●</span> ${esc(g.id.replace(/^L-goldbach-/,''))}</button>`).join('');
-root.querySelector('#map-route-view').innerHTML=`<div class="backbar"><button id="back-overview">← ${tr('返回研究地图','Back to research map')}</button><span class="breadcrumb">${esc(goalTitle())} / ${t?`${lang==='zh'?'第 '+(dist(id)+1)+' 层':'Layer '+(dist(id)+1)} / ${esc(t.title[lang])}`:(id==='__goal'?tr('主命题','Main statement'):tr('核心主干引理','Core lemmas'))}</span></div><div class="track-header"><div class="header-info"><h1>${esc(t?.title[lang]||(id==='__goal'?tr('强哥德巴赫猜想','Strong Goldbach conjecture'):tr('核心主干引理','Core lemmas')))} <small>（${all.length} ${tr('条','lemmas')}）</small></h1>${routeDescription(description)}<div class="track-flows">${ups.length?`<span>${tr('上游路线：','Upstream: ')}</span>${ups.map(toButton).join(' ')}`:''}${downstream}</div></div><div class="header-progress"><span>${tr('已核查 / 全部','Verified / Total')}</span><b>${ct.verified} / ${all.length}</b><div class="bar"><i style="width:${ct.pct}%"></i></div><div class="legend"><span class="verified">● ${tr('已核查','Verified')} ${ct.verified}</span><span class="target">● ${tr('待突破','Open targets')} ${ct.target}</span><span class="available">● ${tr('未通过','Not verified')} ${ct.progress+ct.available}</span></div></div></div><section class="track-content"><div class="toolbar">${toolbar}<input id="track-search" type="search" placeholder="${tr('路线内搜索编号或中文命题','Search ID or statement')}" value="${esc(localSearch)}"><div class="segments"><button data-view="list" class="${!indexMode?'active':''}">${tr('列表','List')}</button><button data-view="index" ${graph.hasEdges?`disabled title="${tr('该路线包含依赖关系','This route has dependencies')}"`:''} class="${indexMode?'active':''}">${tr('紧凑索引','Compact index')}</button></div></div><div class="countline">${tr('共','Total')} ${all.length} · ${tr('当前显示','shown')} ${shown.length} · ${trackPage}/${Math.max(1, Math.ceil(trackData.total/pageSize))}</div><div class="segments"><button data-track-page="${trackPage-1}" ${trackPage<=1?'disabled':''}>${tr('上一页','Previous')}</button><button data-track-page="${trackPage+1}" ${trackPage*pageSize>=trackData.total?'disabled':''}>${tr('下一页','Next')}</button></div>${shown.length?(indexMode&&!graph.hasEdges?`<div class="index-area">${expanded&&shown.some(g=>g.id===expanded)?`<div class="index-detail" data-item="${esc(expanded)}">${details(G.get(expanded))}</div>`:''}<div class="index-grid">${chips}</div></div>`:`<div class="proof ${graph.hasEdges?'has-rail':''}">${graph.hasEdges?`<div class="rail"><svg aria-label="${tr('路线内真实依赖关系','Dependencies within this route')}"></svg></div>`:''}<div class="listing"><div class="table-head"><span>${tr('引理编号','Lemma ID')}</span><span>${tr('状态','Status')}</span><span>${tr('角色','Role')}</span><span>${tr('引理陈述','Statement')}</span><span>${tr('操作','Action')}</span></div><div class="items">${rows}</div></div></div>`):`<p class="empty">${tr('没有匹配的命题；请选择全部或清除搜索。','No matches; clear the search or filters.')}</p>`}</section>`;
+root.querySelector('#map-route-view').innerHTML=`<div class="backbar"><button id="back-overview">← ${tr('返回研究地图','Back to research map')}</button><span class="breadcrumb">${esc(goalTitle())} / ${t?`${lang==='zh'?'第 '+(dist(id)+1)+' 层':'Layer '+(dist(id)+1)} / ${esc(t.title[lang])}`:(id==='__goal'?tr('主命题','Main statement'):tr('核心主干引理','Core lemmas'))}</span></div><div class="track-header"><div class="header-info"><h1>${esc(t?.title[lang]||(id==='__goal'?tr('强哥德巴赫猜想','Strong Goldbach conjecture'):tr('核心主干引理','Core lemmas')))} <small>（${all.length} ${tr('条','lemmas')}）</small></h1>${routeDescription(description)}${routeWarning(id)}<p class="muted">${tr('路线连线表示研究用途，不保证所有输入成立或已构成完整证明。','Route links describe intended uses, not established inputs or a complete proof.')}</p><div class="track-flows">${ups.length?`<span>${tr('上游路线：','Upstream: ')}</span>${ups.map(toButton).join(' ')}`:''}${downstream}</div></div><div class="header-progress"><span>${tr('任务工作量（非研究完成比例）','Task workload (not proof completion)')}</span><div class="legend"><span>${tr('核验通过','Verified')} ${ct.verified}</span><span>${tr('已证伪','Refuted')} ${ct.refuted||0}</span><span>${tr('已结算/停用（非证成）','Settled/inactive (not proved)')} ${ct.resolved||0}</span><span>${tr('待突破题','Open targets')} ${ct.open_target}</span></div></div></div><section class="track-content"><div class="toolbar">${toolbar}<label>${tr('证据类别','Evidence class')} <select id="track-category"><option value="">${tr('全部类别','All classes')}</option>${Object.entries(evidenceCategories).map(([key, labels])=>`<option value="${key}" ${localCategory===key?'selected':''}>${esc(labels[lang==='zh'?0:1])}</option>`).join('')}</select></label><input id="track-search" type="search" placeholder="${tr('路线内搜索编号或中文命题','Search ID or statement')}" value="${esc(localSearch)}"><div class="segments"><button data-view="list" class="${!indexMode?'active':''}">${tr('列表','List')}</button><button data-view="index" ${graph.hasEdges?`disabled title="${tr('该路线包含依赖关系','This route has dependencies')}"`:''} class="${indexMode?'active':''}">${tr('紧凑索引','Compact index')}</button></div></div><div class="countline">${tr('共','Total')} ${all.length} · ${tr('当前显示','shown')} ${shown.length} · ${trackPage}/${Math.max(1, Math.ceil(trackData.total/pageSize))}</div><div class="segments"><button data-track-page="${trackPage-1}" ${trackPage<=1?'disabled':''}>${tr('上一页','Previous')}</button><button data-track-page="${trackPage+1}" ${trackPage*pageSize>=trackData.total?'disabled':''}>${tr('下一页','Next')}</button></div>${shown.length?(indexMode&&!graph.hasEdges?`<div class="index-area">${expanded&&shown.some(g=>g.id===expanded)?`<div class="index-detail" data-item="${esc(expanded)}">${details(G.get(expanded))}</div>`:''}<div class="index-grid">${chips}</div></div>`:`<div class="proof ${graph.hasEdges?'has-rail':''}">${graph.hasEdges?`<div class="rail"><svg aria-label="${tr('路线内真实依赖关系','Dependencies within this route')}"></svg></div>`:''}<div class="listing"><div class="table-head"><span>${tr('引理编号','Lemma ID')}</span><span>${tr('状态','Status')}</span><span>${tr('证据类别','Evidence class')}</span><span>${tr('引理陈述','Statement')}</span><span>${tr('操作','Action')}</span></div><div class="items">${rows}</div></div></div>`):`<p class="empty">${tr('没有匹配的命题；请选择全部或清除搜索。','No matches; clear the search or filters.')}</p>`}</section>`;
 if (focused) {
   const input = root.querySelector('#track-search');
   input.focus({preventScroll:true});
@@ -1594,6 +1645,7 @@ async function jumpGap(id) {
       enterTrack(gap.map_route, id);
       return;
     }
+    localCategory = '';
     localFilter = 'all';
     localSearch = '';
     expanded = id;
@@ -1606,6 +1658,7 @@ root.addEventListener('click',e=>{let el=e.target.closest('button,[data-track],[
 root.addEventListener('dblclick',e=>{let el=e.target.closest('[data-track]');if(el&&!e.target.closest('button'))enterTrack(el.dataset.track)});root.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-track],[data-row],[data-goal]')){e.preventDefault();e.target.click()}});
 root.addEventListener('pointerover',e=>{let card=e.target.closest('[data-track]');if(card&&!focus&&hover!==card.dataset.track){hover=card.dataset.track;paintBoard()}});root.addEventListener('pointerout',e=>{let card=e.target.closest('[data-track]');if(card&&!focus&&!card.contains(e.relatedTarget)){hover=null;paintBoard()}});
 root.querySelector('#rm-state').addEventListener('change', e => { globalFilter = e.target.value; renderBoard(); });
+root.addEventListener('change', e => { if(e.target.id==='track-category'){localCategory=e.target.value;trackPage=1;expanded=null;refreshTrack();} });
 root.addEventListener('input', e => {
   if (e.target.id === 'track-search') {
     localSearch = e.target.value;
@@ -1653,7 +1706,8 @@ root.addEventListener('input', e => {
 window.addEventListener('hashchange',()=>{if(initialized)renderRoute()});window.addEventListener('resize',()=>{if(!directionChosen&&horizontal!==wideDirection()){horizontal=wideDirection();syncDirection()}if(currentTrack)drawRail(currentTrack);else if(horizontal!==root.querySelector('#rm-board')?.classList.contains('horizontal')&&window.innerWidth>640||horizontal&&window.innerWidth<=640&&root.querySelector('#rm-board')?.classList.contains('horizontal'))renderBoard();else drawBoard()});
 
 
-function update(incoming, counts, total) {
+function update(incoming, counts, total, warnings = {}) {
+ routeWarnings = warnings;
  routeMetrics = counts;
  totalTasks = total;
  tracks=incoming.length?incoming:[...programs.keys()].map(key=>({id:'program-'+key,title:{zh:programName(key),en:programName(key)},description:{zh:'查看该研究方向的命题。',en:'Explore statements in this research area.'},feeds:[]}));
@@ -1707,7 +1761,7 @@ async function loadStatus() {
       : strings.noRecords;
     updateRouteActivity(data.panel_counts);
     if (data.tracks) overviewTracks = data.tracks;
-    researchMap.update(overviewTracks, data.route_counts, counts.published);
+    researchMap.update(overviewTracks, data.route_counts, counts.published, data.route_warnings);
     renderProgramCounts(data.program_counts);
     if (lastGaps === null) {
       const requested = new URLSearchParams(window.location.search).get('lemma');
@@ -1719,17 +1773,20 @@ async function loadStatus() {
     for (const name of ['accepted', 'open', 'published', 'attempts']) {
       setLive(document.getElementById('count-' + name), counts[name].toLocaleString(locale), counts[name]);
     }
-    const proofProgress = document.getElementById('proof-progress');
-    if (proofProgress) {
-      proofProgress.max = Math.max(1, counts.published);
-      proofProgress.value = counts.accepted;
-      document.getElementById('proof-progress-caption').textContent =
-        counts.accepted.toLocaleString(locale) + ' / ' + counts.published.toLocaleString(locale);
-      proofProgress.closest('.target-progress')?.toggleAttribute('data-empty', counts.accepted === 0);
-    }
+    const endpoint = document.getElementById('research-endpoint-status');
+    if (endpoint) endpoint.textContent = data.research_progress?.endpoint_proved
+      ? (lang==='zh' ? '总目标已获形式化核验；见总目标证据' : 'Final target formally verified; inspect its evidence')
+      : (lang==='zh' ? '总目标尚未证成：逐偶数估计与全范围衔接仍须核验' : 'Final target remains unproved: pointwise estimates and all-range coverage require verification');
     latestRecordKey = latest ? latest.run_id + '/' + latest.run_attempt : '';
     if (recordVisible && (!recordLoaded || (currentRecordPage === 1 && displayedHead !== latestRecordKey))) {
       loadRecordPage(1);
+    }
+    const evidenceSummary = document.getElementById('evidence-summary');
+    if (evidenceSummary) {
+      evidenceSummary.replaceChildren(element('strong', lang==='zh' ? '命题证据分类（工作量）' : 'Statement evidence classes (workload)'));
+      for (const [key, values] of Object.entries(data.category_counts || {})) {
+        evidenceSummary.append(element('span', (evidenceCategories[key] || evidenceCategories.unreviewed)[lang==='zh'?0:1] + ': ' + values.total));
+      }
     }
     renderDesk(desk);
   } catch {
