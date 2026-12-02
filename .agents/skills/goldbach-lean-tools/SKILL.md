@@ -81,8 +81,10 @@ python .agents/skills/goldbach-lean-tools/scripts/verify_tool.py Conjectures.Gol
 
 它依次做：静态守卫与社区依赖闭包（复用 `tools/goldbach.py` 的规则）→ `lake build` →
 `#print axioms`（只允许 `propext, Classical.choice, Quot.sound`；主定理不依赖任何公理时 Lean 输出
-`does not depend on any axioms`，脚本会把这步判为 FAIL）→ 可选的 import 冒烟文件。
+`does not depend on any axioms`，脚本按通过处理）→ 可选的 import 冒烟文件。
 `tools/check_goldbach_tool.py` 也能单独跑守卫与闭包检查。模块已构建过时可加 `--skip-build` 跳过 `lake build`。
+公理输出的解析有单测 `scripts/test_verify_tool.py`，改脚本后用
+`python -m unittest discover -s .agents/skills/goldbach-lean-tools/scripts -p 'test_*.py'` 跑一遍。
 
 ## 6. 数学复核清单
 
