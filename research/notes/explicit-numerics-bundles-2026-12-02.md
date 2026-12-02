@@ -57,7 +57,38 @@ python research/notes/data/explicit_numerics_census.py .
 2. `.github/scripts/outside-guard.mjs:171-172`：`PROJECT_RE` 与 `BASE_ROOT_RE` 增加 `Numerics(\.[A-Za-z][A-Za-z0-9_]*)+ ` 分支；`outside-guard.test.mjs` 补两条用例（放行 + 拒绝形如 `Numerics.x` 的小写段）。
 3. `deploy/publish_catalogue.py` + 目录页：任务记录可选字段 `trusted_bundle: ["psi_bethe"]`，只用于题面标注与检索，不改变验收口径。
 
-Jenkins **不需要改**：净室仍按 main 的锁定快照重编译，受信包就是 main 里的普通源码，可复现。
+另外要在 `lean/lakefile.toml` 里把包注册成库（与 `GRH` 段同法，第 37–42 行）：
+
+```toml
+[[lean_lib]]
+name = "Numerics"
+globs = ["Numerics.+"]
+```
+
+Jenkins **不需要改**：净室仍按 main 的锁定快照重编译，受信包就是 main 里的普通源码，可复现；受信基线按 `GRH` 的做法带上其 olean。
+
+参考补丁（三处白名单，可直接套用）：
+
+```diff
+--- a/tools/goldbach.py
++++ b/tools/goldbach.py
+@@
+-        base_ok = mod in {"Mathlib", "Main", "Statements"} or mod.startswith(("Mathlib.", "Lib.", "New."))
++        base_ok = (mod in {"Mathlib", "Main", "Statements"}
++                   or mod.startswith(("Mathlib.", "Lib.", "New.", "Numerics.")))
+```
+
+```diff
+--- a/.github/scripts/outside-guard.mjs
++++ b/.github/scripts/outside-guard.mjs
+@@
+-const PROJECT_RE = /^(?:(?:ResearchSupport|Conjectures|CheckerSuite)(\\.[A-Za-z][A-Za-z0-9_]*)*|(?:Lib|New)(\\.[A-Za-z][A-Za-z0-9_]*)+|Main|Statements)$/;
+-const BASE_ROOT_RE = /^(?:(?:ResearchSupport|Conjectures)(\\.[A-Za-z][A-Za-z0-9_]*)*|(?:Lib|New)(\\.[A-Za-z][A-Za-z0-9_]*)+|Main|Statements)$/;
++const PROJECT_RE = /^(?:(?:ResearchSupport|Conjectures|CheckerSuite)(\\.[A-Za-z][A-Za-z0-9_]*)*|(?:Lib|New|Numerics)(\\.[A-Za-z][A-Za-z0-9_]*)+|Main|Statements)$/;
++const BASE_ROOT_RE = /^(?:(?:ResearchSupport|Conjectures)(\\.[A-Za-z][A-Za-z0-9_]*)*|(?:Lib|New|Numerics)(\\.[A-Za-z][A-Za-z0-9_]*)+|Main|Statements)$/;
+```
+
+建议同时补 `.github/scripts/outside-guard.test.mjs` 的两条用例（`Numerics.PsiBethe` 放行、`Numerics.psiBethe` 拒绝），以及 `tools/goldbach.py` 中 `local_check_proof` 的一条正例。
 
 ### 4.3 任务卫生（可与 4.1 分开落地）
 
