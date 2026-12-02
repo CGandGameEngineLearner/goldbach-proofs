@@ -1,0 +1,18 @@
+{
+  "id": "L-twin-primes-grh-quadratic-character-sum",
+  "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ (f N : ℕ) [NeZero f] (χ : DirichletCharacter ℂ f), 1 < f → Real.log (f : ℝ) ≤ 1000 → χ.IsPrimitive → 4096 ≤ N → ‖∑ n ∈ Finset.range N, ((ArithmeticFunction.vonMangoldt n * ((n : ℝ) / (N : ℝ)) * (1 - (n : ℝ) / (N : ℝ)) : ℝ) : ℂ) * χ (n : ZMod f)‖ ≤ Real.sqrt (N : ℝ) * ((50 / 193 : ℝ) * Real.log (f : ℝ) - 1 / 16) + 2",
+  "plain_statement": {
+    "zh": "在 GRH 下，对任意 N ≥ 4096、导体 f > 1 且 log f ≤ 1000 的本原 Dirichlet 特征 χ mod f，二次加权素数幂特征和 ‖∑_{n<N} Λ(n)·(n/N)(1−n/N)·χ(n)‖ ≤ √N·((50/193) log f − 1/16) + 2。",
+    "en": "Under GRH, for every N ≥ 4096 and every primitive Dirichlet character χ mod f with 1 < f and log f ≤ 1000, the quadratic-weighted von Mangoldt character sum satisfies ‖∑_{n<N} Λ(n)·(n/N)(1−n/N)·χ(n)‖ ≤ √N·((50/193) log f − 1/16) + 2."
+  },
+  "brief": {
+    "zh": "待证。相对于已验证的未平滑界 Conjectures.Goldbach.GmUnsmoothPsiAp（Grenié–Molteni 2019，误差含 √N·log²N 因子），二次权 (n/N)(1−n/N) 的 Mellin 核 1/((s+1)(s+2)) 消去了对数因子，把误差压到显式 √N·((50/193) log f − 1/16) + 2，且对所有 N ≥ 4096 与 log f ≤ 1000 统一成立（不限于 Our-Proof 第 2 节的单一区间 [42.83, 43]）。这是 L-twin-primes-chen-low-mid-grh（及哥德巴赫有限区间筛法）普通支按本原特征合并余项的核心解析输入。上游 twin-ourproof/ChenSections/ 的 DirichletWindowFormula*、DirichletPoissonZeroMass、LowerOrdinaryProofWindowEstimate 与 LowerRowProofEulerLower 已在 Lean 4.35 下给出全部推导（该证明对 N 的下界实质仅用 4096 ≤ N）。提示：全站已验证模块均可跨题引用，且 grh_show_term 已无条件给出 GRH 前提。",
+    "en": "Open. Compared with the verified unsmooth bound Conjectures.Goldbach.GmUnsmoothPsiAp (Grenié–Molteni 2019, whose error carries a √N·log²N factor), the quadratic weight (n/N)(1−n/N) has Mellin kernel 1/((s+1)(s+2)) which removes the log N factor and yields the explicit bound √N·((50/193) log f − 1/16) + 2 uniformly for all N ≥ 4096 and log f ≤ 1000 (not only the single cell [42.83, 43] of Our-Proof Section 2). This supplies the core analytic input for primitive-character merging on the ordinary sieve branch of L-twin-primes-chen-low-mid-grh (and finite-slab Goldbach sieves). Upstream Lean 4.35 proofs exist in twin-ourproof/ChenSections/ (DirichletWindowFormula*, DirichletPoissonZeroMass, LowerOrdinaryProofWindowEstimate, LowerRowProofEulerLower), where the lower bound on N is used only through 4096 ≤ N. All verified site modules may be imported across conjectures, and grh_show_term supplies GRH unconditionally."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-ourproof/ChenSections/LowerOrdinaryProofWindowEstimate.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}
