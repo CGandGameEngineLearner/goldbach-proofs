@@ -4,39 +4,46 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# `ψ` from `ψ₂`: the differentiation step
+# The second difference of `ψ₂`: the Fejér-smoothed `Λ`-sum
 
-The differentiation step from the integrated explicit formula for `ψ₂` to `ψ`.
+`ψ₂ x = ∑ n ∈ Icc 1 ⌊x⌋₊, (x - n) * Λ n` (`psiInt`) is the *first* integral of `ψ`, that is
+`ψ₂ x = ∫_0^x ψ`. `GoldbachRealPsi.first_premise` and
+`Conjectures.Goldbach.ZetaTruncatedExplicitPsi` give an explicit formula for it,
 
-`GoldbachRealPsi.first_premise` and `Conjectures.Goldbach.ZetaTruncatedExplicitPsi` give an
-explicit formula for the *integrated* von Mangoldt sum
-
-`ψ₂ x = ∑ n ∈ Icc 1 ⌊x⌋₊, (x - n) * Λ n`   (`psiInt`),
-
-namely `ψ₂ x = x²/2 - ∑_ρ ord(ρ) x^{ρ+1}/(ρ(ρ+1)) + O(x)` in the untruncated form, and
+`ψ₂ x = x²/2 - ∑_ρ ord(ρ) x^{ρ+1}/(ρ(ρ+1)) + O(x)` in the untruncated form, and
 `ψ₂ x = x²/2 - ∑_{|Im ρ| ≤ T} ord(ρ) x^{ρ+1}/(ρ(ρ+1)) + O(x² log T / T + x)` in the truncated
-form. Both are statements about the *second integral* of `ψ`; to pass to `ψ` itself one
-differentiates twice.
+form.
 
-This file formalises that step in discrete form, which avoids any differentiability or
-integration hypothesis. With the second difference
+This file computes the second difference of that identity exactly. With
 
-`Δ²ψ₂ x = ψ₂ (x+h) - 2 ψ₂ x + ψ₂ (x-h)`,
+`Δ²ψ₂ x = ψ₂ (x+h) - 2 ψ₂ x + ψ₂ (x-h)`
 
-the exact arithmetic content is
+the arithmetic content is
 
-`Δ²ψ₂ x = ∑ n ∈ Icc 1 ⌊x+h⌋₊, max (h - |x - n|) 0 * Λ n`   (`psiInt_secondDiff`).
+`Δ²ψ₂ x = ∑ n ∈ Icc 1 ⌊x+h⌋₊, max (h - |x - n|) 0 * Λ n`   (`psiInt_secondDiff`),
 
-The weight `t ↦ max (h - |t|) 0` is the Fejér kernel of order two: it is the second difference
-of the ramp, its total mass is `h²` (`mainTerm_secondDiff`), and dividing by `h²` turns a bound
-for `ψ₂` into a bound for the corresponding weighted average of `ψ`
-(`psiInt_bound_of_secondDiff`). This is the input the analytic assembly (`0.94 √x`) consumes.
+obtained with no differentiability or integration hypothesis. The weight
+`t ↦ max (h - |t|) 0` is the tent (Fejér) kernel: it is the second difference of the ramp, and its
+total mass is `h²` (`mainTerm_secondDiff`).
+
+**What the normalised second difference is, and is not.** The right-hand side is the
+Fejér-smoothed `Λ`-sum, a local density of the prime measure, *not* an average of `ψ`. Divided by
+the kernel mass `h²` it has size `ψ x / x ≈ 1`: by the explicit formula the second difference of
+`x^{ρ+1}/(ρ(ρ+1))` is about `h² x^{ρ-1}`, so the normalised value is `1 - ∑_ρ x^{ρ-1}/ρ = ψ x / x`
+up to lower order. A three-point bound `E` on `ψ₂` therefore propagates to `4E/h²` for that
+density (`psiInt_bound_of_secondDiff`), and bounding `ψ x` through it would cost a further factor
+`x`. The `ψ`-bound chain accordingly does *not* use this file: it de-smooths with the *first*
+difference divided by `h`, at cost `h/2 + 2E/h` (see `Conjectures.Goldbach.PsiDeSmooth` and
+`psi_upper_bound` in `Conjectures.Goldbach.PsiFromExplicitFormula`). This module is an exact
+identity available to density-level statements, not a step of the `ψ` bound.
 
 Nothing here depends on the zeta function: the file only uses `ArithmeticFunction.vonMangoldt`
 and `Nat.floor`, so any file can use it cheaply.
 
 ## Main results
 
+- `Conjectures.Goldbach.PsiFromPsiInt` — module main theorem: the tent identity, the exact second
+  difference of `ψ₂`, and the kernel mass `h²`.
 - `psiInt` — the integrated von Mangoldt sum `ψ₂ x = ∑_{n ≤ x} (x - n) Λ n`.
 - `tent_second_diff` — the second difference of the ramp is the tent kernel.
 - `psiInt_eq_sum_tent` — `ψ₂` evaluated with any upper limit at least `⌊x⌋`.
@@ -44,18 +51,21 @@ and `Nat.floor`, so any file can use it cheaply.
 - `mainTerm_secondDiff` — the tent kernel has total mass `h²`.
 - `psiInt_secondDiff_div`, `tent_nonneg`, `tent_le`.
 - `psiInt_bound_of_secondDiff` and `psiInt_bound_of_secondDiff_complex` — a three-point bound on
-  `ψ₂` gives the same-order bound for the tent sum against the second difference of `f`.
+  `ψ₂` gives the same-order bound for the tent sum against the second difference of `f`; the
+  quantity bounded is the smoothed `Λ`-density, of size `ψ x / x`.
 -/
 
 open ArithmeticFunction
 
 namespace GoldbachPsiDiff
 
-/-- The integrated weighted von Mangoldt sum `ψ₂ x = ∑_{n ≤ x} (x - n) Λ(n)`.
+/-- The integrated weighted von Mangoldt sum `ψ₂ x = ∑_{n ≤ x} (x - n) Λ(n)`, the first integral
+of `ψ`.
 
 This is the function appearing in `GoldbachRealPsi.first_premise` and in
 `Conjectures.Goldbach.ZetaTruncatedExplicitPsi`; its second difference is the Fejér-smoothed
-`ψ` computed in `psiInt_secondDiff`. -/
+`Λ`-sum computed in `psiInt_secondDiff`, and its *first* difference (in `PsiDeSmooth`) is what
+recovers `ψ`. -/
 noncomputable def psiInt (x : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (x - (n : ℝ)) * vonMangoldt n
 
@@ -125,8 +135,9 @@ theorem psiInt_eq_sum_tent {x : ℝ} {N : ℕ} (hN : ⌊x⌋₊ ≤ N) (hx : 0 �
 
 /-! ### The differentiation step -/
 
-/-- **The differentiation step.** The second difference of `ψ₂` is the Fejér-weighted `ψ`
-sum, with kernel `t ↦ max (h - |t|) 0` centred at `x`. -/
+/-- **The differentiation step.** The second difference of `ψ₂` is the Fejér-smoothed `Λ`-sum,
+a local weighted density of the prime measure with kernel `t ↦ max (h - |t|) 0` centred at `x`.
+This is not an average of `ψ`; see the module header. -/
 theorem psiInt_secondDiff (x h : ℝ) (hh : 0 ≤ h) (hx : 1 ≤ x - h) :
     psiInt (x + h) - 2 * psiInt x + psiInt (x - h)
       = ∑ n ∈ Finset.Icc 1 ⌊x + h⌋₊, max (h - |x - (n : ℝ)|) 0 * vonMangoldt n := by
@@ -151,8 +162,8 @@ theorem psiInt_secondDiff (x h : ℝ) (hh : 0 ≤ h) (hx : 1 ≤ x - h) :
 theorem mainTerm_secondDiff (x h : ℝ) :
     (x + h) ^ 2 / 2 - 2 * (x ^ 2 / 2) + (x - h) ^ 2 / 2 = h ^ 2 := by ring
 
-/-- Normalised form of the differentiation step, in the shape consumed downstream: dividing the
-second difference by `h²` turns it into the tent sum divided by its total mass `h²`. -/
+/-- Normalised form of the differentiation step: dividing the second difference by `h²` turns it
+into the tent sum divided by its total mass `h²`, the smoothed `Λ`-density of size `ψ x / x`. -/
 theorem psiInt_secondDiff_div (x h : ℝ) (hh : 0 < h) (hx : 1 ≤ x - h) :
     (psiInt (x + h) - 2 * psiInt x + psiInt (x - h)) / h ^ 2
       = (∑ n ∈ Finset.Icc 1 ⌊x + h⌋₊, max (h - |x - (n : ℝ)|) 0 * vonMangoldt n) / h ^ 2 := by
@@ -178,12 +189,15 @@ private lemma abs_three_sub (u v w : ℝ) : |u - 2 * v + w| ≤ |u| + 2 * |v| + 
     rw [abs_neg, abs_mul, abs_two]
   linarith
 
-/-- **From `ψ₂` to `ψ`.** A bound `|ψ₂ t - f t| ≤ E` at the three points `x-h, x, x+h` yields
-the same-order bound for the Fejér-weighted `ψ` sum against the second difference of `f`.
+/-- **Three-point error propagation.** A bound `|ψ₂ t - f t| ≤ E` at the three points
+`x-h, x, x+h` yields the same-order bound for the Fejér-smoothed `Λ`-sum against the second
+difference of `f`.
 
 The intended instantiation is `f t = t²/2 - ∑_{ρ ∈ Z} ord(ρ) t^{ρ+1}/(ρ(ρ+1))`: by
-`mainTerm_secondDiff` the main term contributes exactly `h²`, so dividing by `h²` recovers `ψ`
-up to the second difference of the zero sum. -/
+`mainTerm_secondDiff` the main term contributes exactly `h²`, so dividing by `h²` gives
+`1 - Δ²(zero sum)/h²`, the normalised smoothed `Λ`-density. That quantity has size `ψ x / x`, so
+this is a density-level statement; the bound for `ψ` itself comes from the first difference
+(`Conjectures.Goldbach.PsiDeSmooth`), at cost `h/2 + 2E/h`. -/
 theorem psiInt_bound_of_secondDiff (x h E : ℝ) (f : ℝ → ℝ) (hh : 0 ≤ h)
     (hx : 1 ≤ x - h)
     (h1 : |psiInt (x + h) - f (x + h)| ≤ E)
@@ -234,3 +248,17 @@ theorem psiInt_bound_of_secondDiff_complex (x h E : ℝ) (f : ℝ → ℂ) (hh :
   linarith
 
 end GoldbachPsiDiff
+
+/-- **Main theorem.** The tent identity, the exact second difference of `ψ₂` as the
+Fejér-smoothed `Λ`-sum, and the mass `h²` of the tent kernel. -/
+theorem Conjectures.Goldbach.PsiFromPsiInt :
+    (∀ a h : ℝ, 0 ≤ h → max (a + h) 0 - 2 * max a 0 + max (a - h) 0 = max (h - |a|) 0) ∧
+      (∀ x h : ℝ, 0 ≤ h → 1 ≤ x - h →
+        GoldbachPsiDiff.psiInt (x + h) - 2 * GoldbachPsiDiff.psiInt x
+            + GoldbachPsiDiff.psiInt (x - h)
+          = ∑ n ∈ Finset.Icc 1 ⌊x + h⌋₊,
+              max (h - |x - (n : ℝ)|) 0 * ArithmeticFunction.vonMangoldt n) ∧
+      (∀ x h : ℝ, (x + h) ^ 2 / 2 - 2 * (x ^ 2 / 2) + (x - h) ^ 2 / 2 = h ^ 2) :=
+  ⟨GoldbachPsiDiff.tent_second_diff,
+    fun x h hh hx => GoldbachPsiDiff.psiInt_secondDiff x h hh hx,
+    GoldbachPsiDiff.mainTerm_secondDiff⟩

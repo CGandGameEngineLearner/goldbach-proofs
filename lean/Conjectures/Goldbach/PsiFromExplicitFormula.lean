@@ -3,9 +3,9 @@ import Conjectures.Goldbach.PsiDeSmooth
 import Conjectures.Goldbach.ZetaTruncatedExplicitPsi
 
 /-!
-# From the explicit formula for `ψ₂` to a bound for `ψ` (M2)
+# From the explicit formula for `ψ₂` to a bound for `ψ`
 
-M2: from the truncated explicit formula for `ψ₂` to a bound for the Fejér-smoothed `ψ`.
+From the truncated explicit formula for `ψ₂` to a bound for `ψ`.
 
 `Conjectures.Goldbach.ZetaTruncatedExplicitPsi` states, for `x ≥ 2` and `T ≥ 3`, the existence of
 a finite set `Z` of critical zeros with `|Im ρ| ≤ T` (characterised exactly, not merely contained)
@@ -13,34 +13,41 @@ such that
 
 `‖(ψ₂ x : ℂ) - (x²/2 - ∑_{ρ ∈ Z} ord(ρ) x^{ρ+1}/(ρ(ρ+1)))‖ ≤ 2x²(log T + 5)/T + 4x`.
 
-Differentiating twice (M1, `GoldbachPsiDiff`) turns this into a statement about `ψ`: the second
-difference of `ψ₂` is the Fejér-weighted `Λ`-sum, and the second difference of the main term is
-exactly `h²`. This file performs that composition.
+Two differences of this formula are computed here, and they play different roles.
+
+* The **first** difference (de-smoothing, `GoldbachPsiDeSmooth`) is the chain that bounds `ψ`: the
+  main term contributes `((x+h)² - x²)/2 = xh + h²/2`, so
+  `ψ x ≤ x + h/2 + ‖zeroDiff Z x h‖/h + 2E/h` with `E = explErr (x+h) T`. This is
+  `psi_upper_bound`.
+* The **second** difference (`GoldbachPsiDiff`) is composed in `smoothed_psi_bound` and
+  `fejer_psi_bound`: it produces the Fejér-smoothed `Λ`-sum, a local density of the prime measure
+  of size `ψ x / x`, not an average of `ψ`, and it is not used to bound `ψ`.
 
 The key point is that the *same* zero set `Z` may be used at the three points `x-h, x, x+h`:
 the explicit formula characterises `Z` by a biconditional (`s ∈ Z ↔ ...`), so the sets obtained
 at the three points coincide by extensionality. No hypothesis about conjugation symmetry of `Z`
 is needed.
 
-The final statement `fejer_psi_bound` reads
-
-`‖(Fejér average of Λ at x, scale h) - (1 - (second difference of the zero sum)/h²)‖
-   ≤ 4 (2(x+h)²(log T + 5)/T + 4(x+h)) / h²`,
-
-which is precisely the shape consumed by the analytic assembly bounding `ψ(x) - x` by `0.94 √x`:
-there one still has to (i) bound the zero sum, (ii) bound the error `4E/h²`, and (iii) pay the
-de-smoothing cost `~ h log²x`.
+The barrier recorded here is a statement about the de-smoothing chain only: the `+4x` of `explErr`
+does not decay in `T` and re-enters as `8x/h` after division by `h`, so the right-hand side of
+`psi_upper_bound` is at least `x + 4√x` for every `h > 0` and `T ≥ 3`. Since `4x` is an *upper*
+bound for the error of the explicit formula, this is a limit of this chain with this error term; it
+does not exclude a sharper or sign-sensitive treatment of the same remainder.
 
 ## Main results
 
+- `Conjectures.Goldbach.PsiFromExplicitFormula` — module main theorem: the de-smoothing bound for
+  `ψ` and the `4√x` barrier of that chain.
 - `zeroTerm`, `fExp`, `fExpRe`, `zeroDiff`, `explErr` — zero sum and error bookkeeping.
 - `explErr_mono`, `fExp_secondDiff`, `fExp_diff`, `fExpRe_diff_le`.
-- `smoothed_psi_bound` — the `ψ₂` explicit formula gives a bound for the Fejér-smoothed `ψ`,
+- `smoothed_psi_bound` — the `ψ₂` explicit formula gives a bound for the Fejér-smoothed `Λ`-sum,
   with a single zero set shared by `x-h`, `x` and `x+h`.
-- `fejer_psi_bound` — the normalised form, divided by the kernel mass `h²`.
+- `fejer_psi_bound` — its normalised form, divided by the kernel mass `h²` (a density-level
+  statement, of size `ψ x / x`).
 - `psi_upper_bound` — `ψ x ≤ x + h/2 + ‖zeroDiff Z x h‖/h + 2 * explErr (x+h) T / h`.
 - `psi_sub_le_split`, `psi_sub_le_optimal` — the concrete choice `h = 4√x` and `T = x²`.
-- `deSmooth_barrier`, `barrier`, `no_094_of_barrier` — the `4√x` barrier of this route.
+- `deSmooth_barrier`, `barrier`, `no_094_of_barrier` — the `4√x` barrier of the de-smoothing
+  chain.
 -/
 
 open ArithmeticFunction GoldbachPsiDiff
@@ -141,8 +148,9 @@ theorem smoothed_psi_bound (x T h : ℝ) (hT : 3 ≤ T) (hh : 0 < h) (h2 : 2 ≤
     linarith
   exact psiInt_bound_of_secondDiff_complex x h (explErr (x + h) T) (fExp Z) hh.le hx1 b1 b2 b3
 
-/-- Normalised form: dividing by the total mass `h²` of the Fejér kernel exhibits the smoothed
-`ψ` as `1` minus the second difference of the zero sum, again over `h²`. -/
+/-- Normalised form of the second-difference composition: divided by the kernel mass `h²`, the
+Fejér-smoothed `Λ`-sum is `1` minus the second difference of the zero sum, again over `h²`. This
+is a density-level statement of size `ψ x / x`, not a bound for `ψ`. -/
 theorem fejer_psi_bound (x T h : ℝ) (hT : 3 ≤ T) (hh : 0 < h) (h2 : 2 ≤ x - h) :
     ∃ Z : Finset ℂ, (∀ s : ℂ, s ∈ Z ↔ 0 < s.re ∧ s.re < 1 ∧ |s.im| ≤ T ∧ riemannZeta s = 0) ∧
       ‖(((∑ n ∈ Finset.Icc 1 ⌊x + h⌋₊,
@@ -266,12 +274,15 @@ theorem deSmooth_barrier {x h : ℝ} (hx : 0 < x) (hh : 0 < h) :
   have hnn : 0 ≤ (h - 4 * Real.sqrt x) ^ 2 / (2 * h) := by positivity
   linarith
 
-/-- **Barrier.** For every `h > 0` and `T ≥ 3`, the right-hand side of `psi_upper_bound` is at
-least `x + 4√x`. Hence no choice of `h`, `T` — and no bound on the zero sum — can bring this
-chain down to the target `x + 0.94√x`.
+/-- **Barrier of the de-smoothing chain.** For every `h > 0` and `T ≥ 3`, the right-hand side of
+`psi_upper_bound` is at least `x + 4√x`. The zero-sum term `‖zeroDiff Z x h‖/h` is nonnegative, so
+no choice of `h`, `T` and no bound on the zero sum brings *this* right-hand side below
+`x + 4√x`.
 
-The reason is the `+4x` of `GoldbachRealPsi.first_premise`: it does not shrink with `T`, and
-de-smoothing divides by `h`, so it re-enters as `8x/h`. -/
+The reason is the `+4x` of `explErr` (inherited from `GoldbachRealPsi.first_premise`): it does not
+shrink with `T`, and de-smoothing divides by `h`, so it re-enters as `8x/h`. As `4x` is an *upper*
+bound for the error of the explicit formula, this rules out this chain with this error term, not
+every conceivable use of the integral formula. -/
 theorem barrier {x T h : ℝ} (hx : 0 < x) (hT : 3 ≤ T) (hh : 0 < h) :
     x + 4 * Real.sqrt x ≤ x + h / 2 + 2 * explErr (x + h) T / h := by
   have hb := deSmooth_barrier hx hh
@@ -288,7 +299,7 @@ theorem barrier {x T h : ℝ} (hx : 0 < x) (hT : 3 ≤ T) (hh : 0 < h) :
   unfold explErr
   linarith
 
-/-- Consequently `0.94 √x` is out of reach for this chain. -/
+/-- Consequently `0.94 √x` is out of reach for the right-hand side of this chain. -/
 theorem no_094_of_barrier {x T h : ℝ} (hx : 0 < x) (hT : 3 ≤ T) (hh : 0 < h) :
     0.94 * Real.sqrt x < h / 2 + 2 * explErr (x + h) T / h := by
   have hb := barrier hx hT hh
@@ -314,10 +325,10 @@ theorem psi_sub_le_split (x T h : ℝ) (hT : 3 ≤ T) (hh : 0 < h) (hx : 2 ≤ x
 /-- **Path D.** With the optimal smoothing `h = 4√x` and `T = x²`, the bound becomes
 `ψ x - x ≤ 4√x + 8 + o(1) + ‖zero sum‖/(4√x)`.
 
-The `4√x` is the barrier of `barrier`: it is *not* removable by any choice of parameters, so this
-is the strongest statement this route can produce. Everything beyond it is the single quantity
-`(zeroDiff Z x (4√x))/(4√x)`, which is the differentiated zero sum and which the verified zero
-data must control. -/
+The `4√x` is the barrier of `barrier`: it is not removable by any choice of `h`, `T` in this
+chain, so this is the strongest statement the chain produces. Everything beyond it is the single
+quantity `(zeroDiff Z x (4√x))/(4√x)`, which is the differentiated zero sum and which the verified
+zero data must control. -/
 theorem psi_sub_le_optimal (x : ℝ) (hx : 2 ≤ x) :
     ∃ Z : Finset ℂ,
       (∀ s : ℂ, s ∈ Z ↔ 0 < s.re ∧ s.re < 1 ∧ |s.im| ≤ x ^ 2 ∧ riemannZeta s = 0) ∧
@@ -347,3 +358,15 @@ theorem psi_sub_le_optimal (x : ℝ) (hx : 2 ≤ x) :
   linarith
 
 end GoldbachPsiExplicit
+
+/-- **Main theorem.** The de-smoothing bound for `ψ` from the truncated explicit formula for `ψ₂`,
+together with the `4√x` barrier of that chain. -/
+theorem Conjectures.Goldbach.PsiFromExplicitFormula :
+    (∀ x T h : ℝ, 3 ≤ T → 0 < h → 2 ≤ x → ∃ Z : Finset ℂ,
+        (∀ s : ℂ, s ∈ Z ↔ 0 < s.re ∧ s.re < 1 ∧ |s.im| ≤ T ∧ riemannZeta s = 0) ∧
+          Chebyshev.psi x ≤ x + h / 2 + ‖GoldbachPsiExplicit.zeroDiff Z x h‖ / h
+            + 2 * GoldbachPsiExplicit.explErr (x + h) T / h) ∧
+      (∀ x T h : ℝ, 0 < x → 3 ≤ T → 0 < h →
+        x + 4 * Real.sqrt x ≤ x + h / 2 + 2 * GoldbachPsiExplicit.explErr (x + h) T / h) := by
+  refine ⟨fun x T h hT hh hx => GoldbachPsiExplicit.psi_upper_bound x T h hT hh hx, ?_⟩
+  exact fun x T h hx hT hh => GoldbachPsiExplicit.barrier hx hT hh

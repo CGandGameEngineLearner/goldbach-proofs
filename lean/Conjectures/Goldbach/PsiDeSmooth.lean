@@ -6,8 +6,10 @@ import Mathlib.NumberTheory.Chebyshev
 
 De-smoothing: one-sided bounds for `ψ` from first differences of `ψ₂`.
 
-`ψ₂` is the second integral of `ψ`, so a bound on `ψ₂` alone does not pin down `ψ`. The first
-difference recovers a one-sided bound without any integration or differentiability hypothesis:
+`ψ₂` is the first integral of `ψ`, so a bound on `ψ₂` alone does not pin down `ψ`; nothing in `ψ₂`
+is an average of `ψ` either (its second difference is a smoothed `Λ`-density, see
+`Conjectures.Goldbach.PsiFromPsiInt`). The first difference recovers a one-sided bound without any
+integration or differentiability hypothesis:
 
 `ψ₂ x - ψ₂ (x-h) = ∑ n ∈ Icc 1 ⌊x⌋₊, min h (max (x-n) 0) * Λ n`   (`psiInt_diff_eq`),
 
@@ -31,6 +33,8 @@ de-smoothing shape, with de-smoothing cost `h/2` (not `h log²x`).
 
 ## Main results
 
+- `Conjectures.Goldbach.PsiDeSmooth` — module main theorem: the two one-sided inversions
+  `(ψ₂ x - ψ₂ (x-h))/h ≤ ψ x ≤ (ψ₂ (x+h) - ψ₂ x)/h`.
 - `ramp_diff` — the first difference of the ramp is the truncated ramp.
 - `psi_eq_sum_Icc_one` — `ψ` written as a sum over `Icc 1`.
 - `psiInt_diff_eq` — `ψ₂ x - ψ₂ (x-h) = ∑ n ∈ Icc 1 ⌊x⌋₊, min h (max (x-n) 0) * Λ n`.
@@ -155,3 +159,13 @@ theorem psi_le_of_approx {x h E : ℝ} {f : ℝ → ℝ} (hh : 0 < h) (hx : 0 �
   linarith
 
 end GoldbachPsiDeSmooth
+
+/-- **Main theorem.** The two one-sided de-smoothing inversions
+`(ψ₂ x - ψ₂ (x-h))/h ≤ ψ x ≤ (ψ₂ (x+h) - ψ₂ x)/h`, with no integration hypothesis. -/
+theorem Conjectures.Goldbach.PsiDeSmooth :
+    (∀ x h : ℝ, 0 < h → 0 ≤ x - h →
+        (GoldbachPsiDiff.psiInt x - GoldbachPsiDiff.psiInt (x - h)) / h ≤ Chebyshev.psi x) ∧
+      (∀ x h : ℝ, 0 < h → 0 ≤ x →
+        Chebyshev.psi x ≤ (GoldbachPsiDiff.psiInt (x + h) - GoldbachPsiDiff.psiInt x) / h) :=
+  ⟨fun _ _ hh hx => GoldbachPsiDeSmooth.psiInt_sub_div_le hh hx,
+    fun _ _ hh hx => GoldbachPsiDeSmooth.psi_le_psiInt_add_div hh hx⟩
