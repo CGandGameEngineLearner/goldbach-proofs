@@ -38,8 +38,9 @@ class DeskTests(unittest.TestCase):
         self.desk.gaps = {g["id"]: {**g, "parallel": True} for g in GAPS}
 
         def claim_one(i):
-            return self.request("claim", {"handle": f"agent-{i}", "candidates": ids},
-                                ip=f"10.{i}.1.1")
+            # Avoid patching process-global time.time concurrently from worker threads.
+            return self.desk.claim({"handle": f"agent-{i}", "candidates": ids},
+                                   f"10.{i}.1.1", START)
 
         with ThreadPoolExecutor(max_workers=12) as workers:
             receipts = list(workers.map(claim_one, range(100)))
