@@ -7,6 +7,7 @@ import subprocess
 import sys
 import unittest
 from contextlib import closing
+from datetime import datetime, timedelta, timezone
 from http.client import HTTPSConnection
 
 from deploy.test_desk_scale import DeskServerTestCase
@@ -47,14 +48,34 @@ with Server(('127.0.0.1', 0), FixtureHandler) as server:
         status, headers, body = self.raw("GET", "/api/track")
         self.assertEqual(status, 200)
         self.assertEqual(headers.get("Cache-Control"), "no-store")
-        self.assertEqual(json.loads(body), {"clicks": {"zhihu-question": 0}})
+        clicks = json.loads(body)["clicks"]
+        self.assertIn("zhihu-question", clicks)
+        self.assertEqual(set(clicks.values()), {0})
 
     def test_valid_key_accumulates(self):
         self.assertEqual(self.request("/api/track", {"key": "zhihu-question"}), {"ok": True})
-        self.assertEqual(self.clicks(), {"zhihu-question": 1})
+        self.assertEqual(self.clicks()["zhihu-question"], 1)
         for _ in range(2):
             self.assertEqual(self.request("/api/track", {"key": "zhihu-question"}), {"ok": True})
-        self.assertEqual(self.clicks(), {"zhihu-question": 3})
+        self.assertEqual(self.clicks()["zhihu-question"], 3)
+
+    def test_week_of_daily_behavior_and_existing_lifetime_counts(self):
+        keys = {"zhihu-question", "verification-link", "task-dialog-open", "ranking-dimension-change",
+                "hero-prompt-copy", "ranking-prompt-copy", "participation-prompt-copy",
+                "task-prompt-copy", "github-auth-command-copy"}
+        today = datetime.now(timezone(timedelta(hours=8))).date()
+        yesterday = (today - timedelta(days=1)).isoformat()
+        with closing(sqlite3.connect(self.folder / "link-clicks.sqlite3")) as conn, conn:
+            conn.execute("INSERT INTO link_clicks VALUES ('zhihu-question', 12)")
+            conn.execute("INSERT INTO daily_clicks VALUES (?, 'zhihu-question', 2)", (yesterday,))
+        for key in keys:
+            self.request("/api/track", {"key": key})
+        daily = self.request("/api/track?view=daily")
+        self.assertEqual(daily["timezone"], "UTC+08:00")
+        self.assertEqual(list(daily["days"]), [(today - timedelta(days=i)).isoformat() for i in range(6, -1, -1)])
+        self.assertEqual(daily["days"][today.isoformat()], dict.fromkeys(keys, 1))
+        self.assertEqual(daily["days"][yesterday], {**dict.fromkeys(keys, 0), "zhihu-question": 2})
+        self.assertEqual(self.clicks(), {**dict.fromkeys(keys, 1), "zhihu-question": 13})
 
     def test_unknown_or_malformed_keys_are_rejected(self):
         before = self.clicks()
@@ -80,9 +101,9 @@ with Server(('127.0.0.1', 0), FixtureHandler) as server:
     def test_counts_survive_a_restart(self):
         for _ in range(3):
             self.request("/api/track", {"key": "zhihu-question"})
-        self.assertEqual(self.clicks(), {"zhihu-question": 3})
+        self.assertEqual(self.clicks()["zhihu-question"], 3)
         self.restart_server()
-        self.assertEqual(self.clicks(), {"zhihu-question": 3})
+        self.assertEqual(self.clicks()["zhihu-question"], 3)
         with closing(sqlite3.connect(self.folder / "link-clicks.sqlite3")) as conn:
             self.assertEqual([row[1] for row in conn.execute("PRAGMA table_info(link_clicks)")], ["key", "total"])
             self.assertEqual(conn.execute("SELECT key, total FROM link_clicks").fetchall(), [("zhihu-question", 3)])

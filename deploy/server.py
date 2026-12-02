@@ -12,7 +12,7 @@ import sys
 import time
 from collections import Counter
 from contextlib import closing
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -122,18 +122,41 @@ with closing(sqlite3.connect(PAGE_VIEWS_DB, timeout=10)) as conn, conn:
     conn.execute("INSERT OR IGNORE INTO page_views VALUES ('live', 0)")
 
 LINK_CLICKS_DB = DB.with_name("link-clicks.sqlite3")
-TRACK_KEYS = ("zhihu-question",)
+TRACK_KEYS = (
+    "zhihu-question", "verification-link", "task-dialog-open", "ranking-dimension-change",
+    "hero-prompt-copy", "ranking-prompt-copy", "participation-prompt-copy",
+    "task-prompt-copy", "github-auth-command-copy",
+)
+TRACK_ZONE = timezone(timedelta(hours=8))
 TRACK_BODY_LIMIT = 1024
 with closing(sqlite3.connect(LINK_CLICKS_DB, timeout=10)) as conn, conn:
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA synchronous=NORMAL")
     conn.execute("CREATE TABLE IF NOT EXISTS link_clicks (key TEXT PRIMARY KEY, total INTEGER NOT NULL DEFAULT 0)")
+    conn.execute("""CREATE TABLE IF NOT EXISTS daily_clicks (
+        day TEXT NOT NULL, key TEXT NOT NULL, total INTEGER NOT NULL, PRIMARY KEY (day, key))""")
 
 
 def record_link_click(key):
+    day = datetime.now(TRACK_ZONE).date().isoformat()
     with closing(sqlite3.connect(LINK_CLICKS_DB, timeout=10)) as conn, conn:
         conn.execute('INSERT INTO link_clicks (key, total) VALUES (?, 1) ON CONFLICT(key) DO UPDATE SET total = total + 1',
                      (key,))
+        conn.execute("""INSERT INTO daily_clicks VALUES (?, ?, 1)
+                        ON CONFLICT(day, key) DO UPDATE SET total = total + 1""", (day, key))
+
+
+def read_daily_clicks():
+    today = datetime.now(TRACK_ZONE).date()
+    days = {(today - timedelta(days=offset)).isoformat(): dict.fromkeys(TRACK_KEYS, 0)
+            for offset in range(6, -1, -1)}
+    with closing(sqlite3.connect(LINK_CLICKS_DB, timeout=10)) as conn:
+        rows = conn.execute("SELECT day, key, total FROM daily_clicks WHERE day BETWEEN ? AND ?",
+                            (min(days), max(days)))
+        for day, key, total in rows:
+            if key in TRACK_KEYS:
+                days[day][key] = total
+    return {"timezone": "UTC+08:00", "days": days}
 
 
 def read_link_clicks():
@@ -1821,13 +1844,13 @@ class Handler(BaseHTTPRequestHandler):
         counts = read_presence_counts(visitor)
         return self.reply(200, json.dumps(counts).encode())
 
-    def reply_link_clicks(self):
+    def reply_link_clicks(self, daily=False):
         try:
-            clicks = read_link_clicks()
+            payload = read_daily_clicks() if daily else {"clicks": read_link_clicks()}
         except (sqlite3.Error, OSError):
             self.log_error("Link click counter unavailable")
             return self.reply(503, b'{"error":"clicks unavailable"}')
-        return self.reply(200, json.dumps({"clicks": clicks}).encode())
+        return self.reply(200, json.dumps(payload).encode())
 
     def track_post(self):
         try:
@@ -1857,7 +1880,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/presence":
             return self.reply_presence()
         if url.path == "/api/track":
-            return self.reply_link_clicks()
+            return self.reply_link_clicks(daily=parse_qs(url.query).get("view") == ["daily"])
         logo = re.fullmatch(r"/sponsors/logo/([1-9][0-9]{0,15})\.png", url.path)
         if logo:
             try:

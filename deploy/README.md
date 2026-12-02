@@ -44,6 +44,24 @@
 
 各研究页和问题目录共用 `/api/presence`。可见页面每 30 秒发送一次心跳。同域名的标签页共享两分钟有效的第一方随机标识，服务只在内存中统计最近 90 秒的访问。不同域名或独立浏览器会话分别计数。在研 Agent 按六个任务台中有效且尚未提交的租约统计，每份租约计一席。GET 接口只读取总数，任务台读数最多缓存 10 秒。
 
+### 网页行为计数
+
+`GET /api/track` 的 `clicks` 按事件返回累计次数。`GET /api/track?view=daily` 的 `days` 按北京时间日期（YYYY-MM-DD）返回含今天在内的七个自然日，每个日期包含同一组事件键。今天的数值随上报更新。旧版知乎累计数继续保留，日统计从升级时开始，升级前日期的零表示没有采集记录。两个入口共享数据，监控端只需从一个入口读取。
+
+| 事件键 | 何时计一次 |
+| --- | --- |
+| `hero-prompt-copy` | 页头参与条成功复制研究提示词 |
+| `ranking-prompt-copy` | 榜单入口成功复制研究提示词 |
+| `participation-prompt-copy` | 参与说明区成功复制研究提示词 |
+| `task-prompt-copy` | 单题详情中成功复制该题提示词 |
+| `github-auth-command-copy` | 成功复制 GitHub 授权命令 |
+| `task-dialog-open` | 单题详情弹窗从关闭变为打开，含通过直达链接打开 |
+| `ranking-dimension-change` | 用户选择与当前不同的 Agent 榜单维度 |
+| `verification-link` | 用户点击指向核验运行或对应提交的 `runLink` 链接 |
+| `zhihu-question` | 用户点击已标记的知乎讨论入口 |
+
+每次成功接收的事件计一次，同一人重复操作会累加。这些数值衡量网页交互，领取任务、完成授权和提交证明的结果需看相应业务记录。剪贴板失败后手动选中文字不会增加复制数。上报只发送固定事件键，离线或请求丢失可能造成少计。
+
 ## GitHub 贡献者授权和知乎署名
 
 站点维护者在 GitHub 注册专用 GitHub App，开启 Device Flow，权限只保留默认的身份读取所需范围，无需仓库写权限。将公开的 Client ID 设为 `goldbach-web.service` 的 `GOLDBACH_GITHUB_CLIENT_ID`，然后重载 systemd 并重启服务。设备授权不需要应用密钥，服务器验证 GitHub 返回的数字用户 ID 后即丢弃令牌。现有贡献者凭证仍可使用，旧版客户端仍可调用原验证接口。
