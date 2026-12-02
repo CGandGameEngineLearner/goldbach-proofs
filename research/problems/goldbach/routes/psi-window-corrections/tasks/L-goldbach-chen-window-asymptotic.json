@@ -1,0 +1,18 @@
+{
+ "id": "L-goldbach-chen-window-asymptotic",
+ "statement": "∃ (x5 : ℕ), ∀ (x6 : ℕ), x5 ≤ x6 → Even x6 → (∑ x9 ∈ Finset.range (x6 + (1 : ℕ)) with (3 : ℕ) * x9 ≤ (2 : ℕ) * x6 ∧ (2 : ℕ) * x6 ≤ (6 : ℕ) * x9, ∑ x10 ∈ Finset.range (3 : ℕ), (if Nat.Prime x9 then Real.log ↑x9 else (0 : ℝ)) * if (x6 + (2 : ℕ) * x10 - (2 : ℕ) - x9).Coprime (30 : ℕ) then (15 / 4 : ℝ) else (0 : ℝ)) ≤ ((2 : ℝ) * ∑ x9 ∈ Finset.range (x6 + (1 : ℕ)) with (3 : ℕ) * x9 ≤ (2 : ℕ) * x6 ∧ (2 : ℕ) * x6 ≤ (6 : ℕ) * x9, ∑ x10 ∈ Finset.range (3 : ℕ), (if Nat.Prime x9 then Real.log ↑x9 else (0 : ℝ)) * if Nat.Prime (x6 + (2 : ℕ) * x10 - (2 : ℕ) - x9) then Real.log ↑(x6 + (2 : ℕ) * x10 - (2 : ℕ) - x9) else (0 : ℝ)) + x1 * ↑x6",
+ "plain_statement": {
+  "zh": "修正版 · 去掉空真前提的 Chen 窗口渐近 · 存在 N，使所有偶数 n ≥ N 满足加权 Chen 型上界。",
+  "en": "Corrected · the Chen-window asymptotic without the vacuous premise · There is N such that every even n >= N satisfies the weighted Chen-type upper bound."
+ },
+ "brief": {
+  "zh": "原题 cut-58b4e842 的量词上界为 0 且假设 1/2 < x1，前提不可满足，且 x1 在结论中根本没出现；这里直接去掉这个无关变量。",
+  "en": "The original cut-58b4e842 quantifier ceiling was 0 alongside 1/2 < x1, making the premise unsatisfiable, and x1 never occurs in the conclusion; this drops the vestigial variable."
+ },
+ "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/",
+ "program": "foundation",
+ "role": "lemma",
+ "parallel": true,
+ "depends_on": [],
+ "imports": []
+}

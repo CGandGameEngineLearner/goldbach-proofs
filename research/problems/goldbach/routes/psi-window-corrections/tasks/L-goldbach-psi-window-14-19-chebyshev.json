@@ -1,0 +1,18 @@
+{
+ "id": "L-goldbach-psi-window-14-19-chebyshev",
+ "statement": "∀ (x1 : ℝ), (10 : ℝ) ^ (14 : ℕ) ≤ x1 → x1 ≤ (10 : ℝ) ^ (19 : ℕ) → x1 - Chebyshev.psi x1 ≤ 0.94 * √x1",
+ "plain_statement": {
+  "zh": "修正版 · [10^14, 10^19] 单边切比雪夫界 · 对每个该区间内的实数 x，x − ψ(x) ≤ 0.94·√x。",
+  "en": "Corrected · [10^14, 10^19] one-sided Chebyshev bound · For every real x in that window, x - psi(x) <= 0.94*sqrt(x)."
+ },
+ "brief": {
+  "zh": "原题 cut-64c8b720 的量词上界写成 10^14−1，与下界 10^14 矛盾；这里去掉错位的上界并保留真正的区间。",
+  "en": "The original cut-64c8b720 quantifier ceiling was 10^14-1 against a 10^14 lower bound; this drops the misplaced ceiling and keeps the real window."
+ },
+ "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/",
+ "program": "foundation",
+ "role": "lemma",
+ "parallel": true,
+ "depends_on": [],
+ "imports": []
+}
