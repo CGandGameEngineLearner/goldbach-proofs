@@ -4,17 +4,17 @@ These two reference proofs are by **z1074797591-spec**. They follow the earlier 
 
 ## BMOR endpoint error
 
-`BmorBracketTransfer` transfers budgets (M(l)-S(l)\le a) and (S(u)-M(u)\le b) for a monotone (S) to the combined bound
+`BmorBracketTransfer` transfers budgets $M(l)-S(l)\le a$ and $S(u)-M(u)\le b$ for a monotone $S$ to the combined bound
 `|S(n) - M(n)| ≤ max (a + M(n) - M(l)) (b + M(u) - M(n))`.
-The model (M) may be nonlinear. The progression specialization takes (M=n/\varphi(q)).
+The model $M$ may be nonlinear. The progression specialization takes $M=n/\varphi(q)$.
 
-本仓 #4646 已经提供逐模数固定格点的受信归约。旧档案中的格点证书缺口后来由 **condercx** 的独立证明解决。该证明覆盖 (4\mid q)、(3\le q\le105) 和原区间，给出更强的 (4\sqrt x) 界。此处只提交可迁用到不同主项和两侧预算的一般夹逼。 [#4646](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4646) · [已验收的 BMOR 证明](https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/7843e294ee2b75502ffe774234c56f780b706363) · [官方裁决](https://github.com/CGandGameEngineLearner/goldbach-proofs/runs/142780500777)
+本仓 #4646 已经提供逐模数固定格点的受信归约。旧档案中的格点证书缺口后来由 **condercx** 的独立证明解决。该证明覆盖 $4\mid q$、$3\le q\le105$ 和原区间，给出更强的 $4\sqrt x$ 界。此处只提交可迁用到不同主项和两侧预算的一般夹逼。 [#4646](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/4646) · [已验收的 BMOR 证明](https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/7843e294ee2b75502ffe774234c56f780b706363) · [官方裁决](https://github.com/CGandGameEngineLearner/goldbach-proofs/runs/142780500777)
 
-## Mertens at (x\ge10^{18})
+## Mertens at $x\ge10^{18}$
 
-Under the explicit zeta zero-free hypothesis `∀ s, 1 / 2 < s.re → s ≠ 1 → riemannZeta s ≠ 0`, the strict reciprocal-prime sum has absolute Mertens error at most (3.4\cdot10^{-6}/\log x). The earlier reference proof gave (6.1\cdot10^{-6}/\log x) on the same domain. The revised Chebyshev budget is (3.18\cdot10^{-6}\,t/\log t), and (log x\ge36) bounds the transfer remainder.
+Under the explicit zeta zero-free hypothesis `∀ s, 1 / 2 < s.re → s ≠ 1 → riemannZeta s ≠ 0`, the strict reciprocal-prime sum has absolute Mertens error at most $3.4\cdot10^{-6}/\log x$. The earlier reference proof gave $6.1\cdot10^{-6}/\log x$ on the same domain. The revised Chebyshev budget is $3.18\cdot10^{-6}\,t/\log t$, and $\log x\ge36$ bounds the transfer remainder.
 
-在 (x\ge10^{19}) 上，**HongkangNi** 已验收的 `MertensLargeTail.tail_abs` 提供更小的 (2.964\cdot10^{-6}/\log x)。本文改进此前已公开的 (10^{18}) 起点的条件版常数，并保留 ζ 零点前提。Johnston–Starichkova 的无条件全尾段及官方非对称常数仍按原命题处理。既有更一般的严格端点判据请见 #7110。 [已验收的较远尾段](https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/4d5e24aee67751837c663a1d2814a09de2ff7af6) · [Johnston–Starichkova, Lemma 3.2](https://arxiv.org/html/2208.01229v3#S3.Thmlemma2) · [端点 PR #7110](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7110)
+在 $x\ge10^{19}$ 上，**HongkangNi** 已验收的 `MertensLargeTail.tail_abs` 提供更小的 $2.964\cdot10^{-6}/\log x$。本文改进此前已公开的 $10^{18}$ 起点的条件版常数，并保留 ζ 零点前提。Johnston–Starichkova 的无条件全尾段及官方非对称常数仍按原命题处理。既有更一般的严格端点判据请见 #7110。 [已验收的较远尾段](https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/4d5e24aee67751837c663a1d2814a09de2ff7af6) · [Johnston–Starichkova, Lemma 3.2](https://arxiv.org/html/2208.01229v3#S3.Thmlemma2) · [端点 PR #7110](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/7110)
 
 ## Replay / 复验
 
