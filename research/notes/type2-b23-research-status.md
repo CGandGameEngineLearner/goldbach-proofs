@@ -19,11 +19,11 @@ The [Lean reference proof](../reference-proofs/Type2ProductCutoff.lean) proves $
 
 Two additional Lean references discharge geometric steps. In [Type2MovingArcMask](../reference-proofs/Type2MovingArcMask.lean), the largest cap and radius select a unique reduced center by an integer determinant bound. Two moving bounds then become independent tests of the denominator and distance at that center, including equality. [Type2RationalLineSpacing](../reference-proofs/Type2RationalLineSpacing.lean) certifies that two distinct centers on a modular line mod d are separated in real distance by at least d/(qs), for positive denominators q,s. Both compile against pinned Mathlib with only propext, Classical.choice and Quot.sound.
 
-固定目标 n，若 R 至 2R 的完整既约分母盒与原宽弧、先前删除的弧及同盒其它弧互不交，半宽取 T/(nq)。一个充分条件是 (R>n^{2/3-\gamma}) 且 (4R\max(W,T)<n)，其中 W 为原宽弧的分子宽度预算。写 (S_{2,n}S_{3,n}=\sum_k C_n(k)e(kt))，完整盒积分为
+固定目标 n，若 R 至 2R 的完整既约分母盒与原宽弧、先前删除的弧及同盒其它弧互不交，半宽取 T/(nq)。一个充分条件是 $R>n^{2/3-\gamma}$ 且 $4R\max(W,T)<n$，其中 W 为原宽弧的分子宽度预算。写 $S_{2,n}S_{3,n}=\sum_k C_n(k)e(kt)$，完整盒积分为
 ```text
 sum_k C_n(k) K_R(k-n)
 K_R(m) = sum_(R<q<=2R) c_q(m) integral_(-T/(nq))^(T/(nq)) e(m beta) d beta.
 ```
-零频 (K_R(0)=(2T/n)(R/\zeta(2)+O(\log(2R))))，由欧拉函数的除数公式及倍数计数得到。非零频用 Ramanujan 除数公式，固定 (m\ne0) 时，`sum_(R<q<=2R) |c_q(m)| ≤ 2R tau(|m|)`。因此 `|K_R(m)| ≤ 4T tau(|m|)/n`。每个卷积系数由两侧真实权的除数界得到 `|C_n(k)| ≪ n^(1+ε)`。当 T 为原精度 (B(\log n)^2) 时，完整删除 (0<|k-n|\le n^{2/3-\eta}) 代价为 (O_{\eta,\varepsilon}(n^{1-\eta+\varepsilon}))。固定的原全圆系数乘盒测度和远频项仍待有符号结算。
+零频 $K_R(0)=(2T/n)(R/\zeta(2)+O(\log(2R)))$，由欧拉函数的除数公式及倍数计数得到。非零频用 Ramanujan 除数公式，固定 $m\ne0$ 时，`sum_(R<q<=2R) |c_q(m)| ≤ 2R tau(|m|)`。因此 `|K_R(m)| ≤ 4T tau(|m|)/n`。每个卷积系数由两侧真实权的除数界得到 `|C_n(k)| ≪ n^(1+ε)`。当 T 为原精度 $B(\log n)^2$ 时，完整删除 $0<|k-n|\le n^{2/3-\eta}$ 代价为 $O_{\eta,\varepsilon}(n^{1-\eta+\varepsilon})$。固定的原全圆系数乘盒测度和远频项仍待有符号结算。
 
 This projection uses a complete numerator sum in each shell. The arithmetic bound also holds for the genuine high-step right weight. The new bounds shrink the remaining pointwise problem, and the corresponding full asymptotic statements remain written analytic arguments.
