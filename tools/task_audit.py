@@ -154,7 +154,8 @@ def statement_variants(text: str):
     The desk hashes the statement string it received; merged files are written
     by contributors, so binder names, surrounding whitespace and line breaks
     differ.  Trying the plain, stripped, whitespace-collapsed and
-    binder-stripped forms recovers the large majority in practice.
+    binder-stripped forms covers the forms actually merged here; statements
+    rewritten more deeply are reported as missing rather than guessed.
     """
     variants = []
 
