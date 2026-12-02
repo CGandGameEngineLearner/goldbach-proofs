@@ -26,26 +26,48 @@ compiles with `rc=0 err=0` on `leanprover/lean4:v4.36.0` + current Mathlib):
 | `SiegelTsumBound` | `tsum_rpow_three_halves_le_four : (∑' n, n^(-3/2)) ≤ 4` |
 | `T3Uniform` | `t3_field_iff_abs_sum`: uniform-`F` bound ⟺ ℓ¹ absolute control |
 
-## Negative result carried by `T3Uniform`
+These are local lemmas. Their compilation is verified; this directory does **not**
+establish that any Siegel-type lower bound has been closed, nor that the target
+theorem is reachable from them.
 
-The task's natural Type-II hypothesis `t3` (`∀ F, |F| ≤ 1 → TotalT3Bound ...`)
-is **false**. With `(Z,U,V) = (0,0,1)` and `F ≡ 1` one gets `T3_major = 0`,
-`siftedR 0 ≡ 1`, `cV 1 r = log r`, so the inner sum collapses to `Λ k` and
+## The `t3` hypothesis is refuted by a counterexample
+
+The natural Type-II hypothesis `t3` (`∀ F, |F| ≤ 1 → TotalT3Bound ...`) cannot
+hold. Take `(Z,U,V) = (0,0,1)` and `F ≡ 1`. Then `T3_major = 0`, `siftedR 0 ≡ 1`,
+`cV 1 r = log r`, and with `U = 0` the two filters `U < d`, `U < k/d` remove
+nothing; the `d = k` term that moves to the major branch contributes
+`μ k · log 1 = 0` anyway. The inner sum is therefore the full divisor sum
 
 ```
-T3n x 0 0 1 (fun _ => 1) = Σ_{x<k≤2x} Λ k = θ(2x) − θ(x) ~ x ,
+Σ_{d | k} μ(d) · log(k/d) = Λ(k) ,
 ```
 
-which cannot be `≤ CD · x · (log x)^{-A}` for any fixed `CD` when `A ≥ 1`.
-With the parameters the assembly actually uses (`Z = U = V = ⌊log x⌋`) one gets
-`|T3n| ≍ 0.13 · x · log x`. See `t3_field_iff_abs_sum` for the machine-checked
-reduction and `T3_sparse_eq_sum_core` for the kernel form.
+so
+
+```
+T3n x 0 0 1 (fun _ => 1) = Σ_{x<k≤2x} Λ k = ψ(2x) − ψ(x) .
+```
+
+(It is `ψ`, not `θ`.) By the prime number theorem `(ψ(2x) − ψ(x))/x → 1`, whereas
+the field demands `≤ CD · x · (log x)^{-A}`, which is `o(x)`. So the field fails
+for every fixed `CD` once `A ≥ 1`.
+
+What is **machine-checked** here is the reduction `t3_field_iff_abs_sum`
+(uniformity in `F` ⟺ ℓ¹ control of the kernel) and `T3_sparse_eq_sum_core`
+(the kernel form). What is **paper plus numerics** is the counterexample above:
+`θ(2x) − θ(x)` evaluates to `997.77` at `x = 10³` and `9963.11` at `x = 10⁴`.
+There is no Lean theorem stating `¬ t3`.
+
+With the parameters the assembly actually uses (`Z = U = V = ⌊log x⌋`), the
+kernel becomes `Λ k − log k` and the numerical ratios `|Σ core| / (x log x)` are
+`0.1386 / 0.1302 / 0.1279` at `x = 10³ / 10⁴ / 10⁵`. That is a diagnostic only;
+three sample points do not establish an asymptotic statement.
 
 Any conditional assembly whose hypothesis set contains that `t3` is therefore
 vacuously true, regardless of how cleanly it compiles.
 
 ## What would be needed
 
-`Σ Λ(n)λ(n+2) = o(x)` via Vaughan reduces to `T1n − T2n + T3n`. Each single sum
-is of size `x log x`; only the *difference* is small. The correct object is the
+`Σ Λ(n)λ(n+2) = o(x)` via Vaughan reduces to `T1n − T2n + T3n`. Individual sums
+are of order `x log x`; only the *difference* is small. The correct object is the
 paper's `prop:D` difference form `|Q_Y − Q_Y^maj|`, not any individual sum.
