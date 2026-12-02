@@ -27,7 +27,11 @@
 | ψ 误差 `0.94√x` | 451 | 65 | **386** |
 | AP-ψ（`n/(840·log n)`） | 141 | 14 | **127** |
 
-数据与脚本说明见 [data/explicit-numerics-census-2026-12-02.json](data/explicit-numerics-census-2026-12-02.json)。
+数据见 [data/explicit-numerics-census-2026-12-02.json](data/explicit-numerics-census-2026-12-02.json)。可用仓库根目录下一条命令复现（约 1 分钟）：
+
+```sh
+python research/notes/data/explicit_numerics_census.py .
+```
 
 ## 3. 为什么单题攻不出来
 

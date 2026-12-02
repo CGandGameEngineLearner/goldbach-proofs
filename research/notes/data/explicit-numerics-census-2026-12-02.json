@@ -10,7 +10,8 @@
       "psi-0.94": "statement text contains 0.94",
       "ap-psi-840": "statement text contains 840 and (vonMangoldt or Chebyshev.psi or psi)"
     },
-    "caveat": "only premise statements whose text hash-matches a catalogue id are counted, so the numbers are lower bounds; the online listing counted 47 currently listed 0.94 tasks (discussion #6992)"
+    "caveat": "only premise statements whose text hash-matches a catalogue id are counted, so the numbers are lower bounds; the online listing counted 47 currently listed 0.94 tasks (discussion #6992)",
+    "reproduce": "python research/notes/data/explicit_numerics_census.py ."
   },
   "counts": {
     "psi-0.94": { "ids": 451, "accepted": 65, "open": 386 },
