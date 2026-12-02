@@ -86,7 +86,7 @@ theorem escaping (s : seedsExist) (l : repairsExist) (j : ℕ) (hj : 0 < j) :
   have hm : 0 < n*u^2 := Nat.mul_pos (by omega) hu₂
   have hnm : n ≤ n*u^2 := Nat.le_mul_of_pos_right _ hu₂
   have hsub := Nat.primeFactors_mono (Nat.dvd_mul_right n (u^2)) hm.ne'
-  refine ⟨n*u^2,hjn.trans_le hnm,ho.mul (hou.pow 2),repair (by omega) hu hc hd hr hnew hl high,?_⟩
+  refine ⟨n*u^2,hjn.trans_le hnm,ho.mul hou.pow,repair (by omega) hu hc hd hr hnew hl high,?_⟩
   calc
     (j+1)*(captured j (n*u^2)+1) ≤ (j+1)*(2*(captured j n+1)) :=
       Nat.mul_le_mul_left _ (by omega)
@@ -103,10 +103,12 @@ theorem infinite_of_repairs (s : seedsExist) (l : repairsExist) :
 
 theorem captured_mono {D j : ℕ} (h : D ≤ j) (n : ℕ) : captured D n ≤ captured j n := by
   classical
+  unfold captured
   apply Finset.card_le_card
   intro q hq
-  obtain ⟨hq,p,hp,hne,hd,k,hk,hm⟩ := Finset.mem_filter.mp hq
-  exact Finset.mem_filter.mpr ⟨hq,p,hp,hne,hd,k,Finset.mem_Icc.mpr
+  simp only [Finset.mem_filter] at hq ⊢
+  obtain ⟨hq,p,hp,hne,hd,k,hk,hm⟩ := hq
+  exact ⟨hq,p,hp,hne,hd,k,Finset.mem_Icc.mpr
     ⟨(Finset.mem_Icc.mp hk).1,(Finset.mem_Icc.mp hk).2.trans h⟩,hm⟩
 
 theorem violates_coverage (s : seedsExist) (l : repairsExist) (D K B : ℕ) :
