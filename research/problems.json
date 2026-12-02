@@ -38731,5 +38731,92 @@
         "question": "Let $a=(a_1,\\ldots,a_n)$ be points, ordered consecutively, around the circle (normalised to have\ncircumference $1$). Let\n$$M_r(a)=\\max_r \\lvert a_{i+r}-a_i\\rvert$$\nand\n$$m_r(a)=\\min_r \\lvert a_{i+r}-a_i\\rvert,$$\nwhere the indices are interpreted in a cyclic fashion and the distance is around the circle (in\nother words, the maximum and minimum distance between $r$-consecutive points).\n\nLet\n$$\\Lambda_r=\\inf_a \\limsup_n n M_r(a_1,\\ldots,a_n),$$\n$$\\lambda_r = \\sup_a \\liminf_n nm_r(a_1,\\ldots,a_n),$$\nand\n$$\\mu_r=\\inf_a \\limsup_n \\frac{M_r(a)}{m_r(a)},$$\nwhere the outer $\\inf/\\sup$ is over all infinite sequences $a=(a_1,\\ldots)$.\n\nIs it true that $r(\\Lambda_r-1)$, $r(1-\\lambda_r)$, and $r(\\mu_r-1)$ tend to infinity as\n$r\\to \\infty$?"
       }
     }
+  },
+  "odd-perfect": {
+    "title": {
+      "zh": "奇完全数的有限性",
+      "en": "Finiteness of odd perfect numbers"
+    },
+    "question": {
+      "zh": "是否存在一个共同上界，使每个奇完全数都小于或等于它？",
+      "en": "Is there one upper bound for all odd perfect numbers?"
+    },
+    "formula": "#{n ∈ ℕ | n odd, σ(n) = 2n} < ∞",
+    "summary": {
+      "zh": "蓝队研究真因子和产生的素因子链，寻找统一支撑界。红队寻找能补齐局部整除缺额、同时逃过短阶检测的无界族。",
+      "en": "Blue seeks a uniform bound on prime support using divisor-sum chains. Red seeks unbounded families that repair local divisibility and escape every fixed order cutoff."
+    },
+    "background": {
+      "zh": "σ 是所有正因子之和。Dickson 已证，不同素因子的个数固定时，奇完全数只有有限个。Nielsen 的下界与该有限性相容。奇完全数的存在性和全体有限性仍待解决。",
+      "en": "The divisor sum σ includes the number itself. Dickson proved finiteness for fixed numbers of distinct prime factors. The existence of odd perfect numbers and their total finiteness remain open."
+    },
+    "materials": [
+      {
+        "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/odd-perfect.md",
+        "zh": "两队任务、条件归约与迁移工具索引",
+        "en": "Tasks, conditional proofs and migrated tools"
+      },
+      {
+        "url": "https://doi.org/10.2307/2370405",
+        "zh": "Dickson 的固定支撑大小有限性定理",
+        "en": "Dickson on fixed support size"
+      },
+      {
+        "url": "https://doi.org/10.1090/S0025-5718-2015-02941-X",
+        "zh": "Nielsen 的因子链与界",
+        "en": "Nielsen on prime factors and bounds"
+      },
+      {
+        "url": "https://doi.org/10.1090/S0025-5718-2013-02793-7",
+        "zh": "关于拟奇完全数的比较文献",
+        "en": "Spoof odd perfect numbers"
+      }
+    ],
+    "gaps": [
+      {
+        "id": "L-odd-perfect-finiteness",
+        "statement": "Set.Finite {n : ℕ | Odd n ∧ n.Perfect}",
+        "plain_statement": {
+          "zh": "蓝队终点 · 证明奇完全数集合有限。",
+          "en": "Blue endpoint · Prove that the set of odd perfect numbers is finite."
+        },
+        "brief": {
+          "zh": "Nat.Perfect 在正整数上等价于 σ(n)=2n。Dickson 对每个给定的不同素因子数证明了有限性。新目标对所有支撑大小给出一个共同的有限集，也容许空集。先用两道短阶题界住 ω(n)，再在 Lean 中给出或引用固定支撑定理。亦可提交其他完整证明。 工具索引见分站研究说明。全站已核验模块可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查询，在文件顶部逐项 import，含间接依赖至多 16 个社区模块。",
+          "en": "Nat.Perfect means σ(n)=2n for positive n. Dickson proves finiteness for each fixed support size. The endpoint covers all sizes together and allows the empty set. Use the two short-order tasks and supply the fixed-support theorem in Lean, or give another complete proof. See the desk notes for migrated tools. Find verified modules at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+        },
+        "source": "https://doi.org/10.2307/2370405",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "reductions": true,
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.OddPerfect.Finiteness",
+        "file": "lean/Conjectures/OddPerfect/Finiteness.lean",
+        "track": "blue-factor-chains",
+        "route_source": "blue-factor-chains"
+      }
+    ],
+    "roadmap": [
+      {
+        "en": [
+          "Blue · Bound odd perfect numbers by factor chains",
+          "Count distinct primes forced by σ(pᵃ). Combine a bound on short orders with positive coverage and Dickson’s theorem."
+        ],
+        "zh": [
+          "蓝队 · 用因子链给奇完全数设统一上界",
+          "计数 σ(pᵃ) 强制的不同素因子。把短乘法阶捕获上界和固定比例覆盖结合，再接 Dickson 定理。"
+        ],
+        "tasks": [
+          {
+            "id": "L-odd-perfect-finiteness",
+            "zh": "蓝队终点 · 证明奇完全数集合有限。",
+            "en": "Blue endpoint · Prove that the set of odd perfect numbers is finite.",
+            "route_source": "blue-factor-chains"
+          }
+        ],
+        "route_source": "blue-factor-chains"
+      }
+    ]
   }
 }
