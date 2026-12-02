@@ -153,8 +153,8 @@ theorem part_ii :
 
 end Conjectures.Erdos.P1209
 
-/-- The proposed frozen statement: both the prime and the squarefree questions
-of Erdős #1209 have negative answers. -/
+/-- Both the prime and the squarefree questions of Erdős #1209 have negative
+answers. -/
 theorem Conjectures.Erdos.P1209 :
     (¬ ∃ f : ℕ → ℕ, ∀ a : ℕ → ℕ, StrictMono a → (∀ k, f k ≤ a k) →
       (∃ n, ∀ k, (n + a k).Prime) →
@@ -163,5 +163,3 @@ theorem Conjectures.Erdos.P1209 :
       (∃ n, ∀ k, Squarefree (n + a k)) →
       {n | ∀ k, Squarefree (n + a k)}.Infinite) :=
   ⟨Conjectures.Erdos.P1209.part_i, Conjectures.Erdos.P1209.part_ii⟩
-
-#print axioms Conjectures.Erdos.P1209
