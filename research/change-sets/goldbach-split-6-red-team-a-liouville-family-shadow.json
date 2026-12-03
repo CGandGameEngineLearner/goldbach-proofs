@@ -1,7 +1,7 @@
 {
   "version": 1,
   "problem": "goldbach",
-  "base_revision": "f061b1df67772a6afecaacad6f22e691b646b162",
+  "base_revision": "0d3f6a774e6f9bf9b4b674a9543e6d80a62d4d6d",
   "request_id": "goldbach-task-split-6-red-team-a-liouville-family-shadow",
   "parent": {
     "id": "L-goldbach-liouville-red2-missed-target",

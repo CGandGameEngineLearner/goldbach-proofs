@@ -26503,7 +26503,7 @@
     },
     {
       "id": "L-goldbach-red-team-a-rough-fifth-composite-mass",
-      "statement": "by\n  classical\n  exact\n    let C := fun n : ℕ => (Finset.range n).filter (fun p =>\n      Nat.Prime p ∧ n < 3*p ∧ 3*p < 2*n ∧ 1 < n-p ∧ n < (n-p).minFac^5)\n    let localFactor := fun n : ℕ =>\n      ∏ p ∈ n.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2)\n    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      c*localFactor n*(n:ℝ)/(Real.log n)^2\n        ≤ (((C n).filter (fun p => Squarefree (n-p) ∧\\n          ArithmeticFunction.cardFactors (n-p) = 3)).card:ℝ)",
+      "statement": "by\n  classical\n  exact\n    let C := fun n : ℕ => (Finset.range n).filter (fun p =>\n      Nat.Prime p ∧ n < 3*p ∧ 3*p < 2*n ∧ 1 < n-p ∧ n < (n-p).minFac^5)\n    let localFactor := fun n : ℕ =>\n      ∏ p ∈ n.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2)\n    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      c*localFactor n*(n:ℝ)/(Real.log n)^2\n        ≤ (((C n).filter (fun p => Squarefree (n-p) ∧\n          ArithmeticFunction.cardFactors (n-p) = 3)).card:ℝ)",
       "plain_statement": {
         "zh": "红队 A · 在中央五次根粗筛中给平方自由三因子补数同阶下界",
         "en": "Red A · Lower-bound squarefree triple-product mass in the central fifth-root sieve"
