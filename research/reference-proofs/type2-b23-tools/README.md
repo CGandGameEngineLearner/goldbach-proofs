@@ -18,6 +18,12 @@ These independent tools document the first ten research rounds and the finite Gr
 
 所有参考证明归属 **z1074797591-spec**。第 2、3 轮的假设不同，第 4、5 轮分别是逐点与积分界，保留这些模块便于核对两种调用。第 7–10 轮的有限和作为其完整解析论证的组件随包提交。素数分布、迹函数相关、跨模数有符号抵消等仍依赖对应书面证明或后续输入。相关历史论文、公式和在研范围见既有公开索引。[第 11–18 轮](https://github.com/z1074797591-spec/goldbach-proofs/tree/acae205dfb915b1e03f55712fcf5e43b378e0fe7/research/notes/type2-b23-rounds-11-18) · [第 19–25 轮](https://github.com/z1074797591-spec/goldbach-proofs/tree/a8292e4d5408ec1ed50b3bbb2e9cd50078eeb919/research/notes/type2-b23-rounds-19-25) · [后续证明](https://github.com/z1074797591-spec/goldbach-proofs/tree/041eaf76ae774083bce1576aab7359b67fb4f191/research/notes/type2-b23-resumed)
 
+## Prime-fibre Gram supplement / 真素数纤维补充
+
+The supplement by **z1074797591-spec** proves exact orthogonality for two finite product-law columns when a site present in just one column is centered. The companion declarations give the local second-moment bounds for the conditioned and tilted Bernoulli probabilities. It uses Mathlib alone. The finite Gram estimate from round 18 assumes entrywise bounds, whereas this supplement computes the entry for the product law. The actual prime-sampled upper bound uses a divisor expansion and a nonnegative sieve. [Source and analytic scope](https://github.com/z1074797591-spec/goldbach-proofs/tree/e93c99d24cbc77b097cf8ee6ed894b7e66460c1a/research/notes/type2-b23-december-audit)
+
+新附 Type2PrimeFibreGram、Type2PrimeFibreGramLocal 和 Type2PrimeFibreConditioned 供有条件中心化的有限概率模型复用。后续解析稿说明真素数上界和跨大素数方差的不同输入。独立有理数程序复核 16,384 个局部 Gram 条目和 36 个筛进程周期。无需领取新题。
+
 ## Replay / 复验
 
 From the repository root with the pinned Mathlib and community caches available, run:
@@ -26,4 +32,4 @@ From the repository root with the pinned Mathlib and community caches available,
 python research/reference-proofs/type2-b23-tools/verify.py
 ```
 
-The script checks source guard compatibility and compiles and audits each main theorem in a temporary file. To test downstream imports, copy the `Conjectures/Goldbach/` sources into `lean/Conjectures/Goldbach/` of a disposable checkout and run the repository's `verify_tool.py <module> --smoke` there. The approved community dependencies are `FrontierType2B2B4` for rounds 1, 2, 3, 4 and 6, and `Type2PrimePowerSupport` additionally for round 1. The six other files use Mathlib alone. The reference path and local replay confer no Desk verdict or trusted-import entry.
+The script checks source guard compatibility and compiles and audits each main theorem in a temporary file. To test downstream imports, copy the `Conjectures/Goldbach/` sources into `lean/Conjectures/Goldbach/` of a disposable checkout and run the repository's `verify_tool.py <module> --smoke` there. The approved community dependencies are `FrontierType2B2B4` for rounds 1, 2, 3, 4 and 6, and `Type2PrimePowerSupport` additionally for round 1. The other files, including the supplement, use Mathlib alone. The reference path and local replay confer no Desk verdict or trusted-import entry.
