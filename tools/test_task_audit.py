@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
 import sys
 import unittest
 import unittest.mock
@@ -240,9 +241,9 @@ class StatementRecoveryTest(unittest.TestCase):
                      "      let b : Nat ← pure 2\n"
                      "      pure (b + k)\n"
                      "    add n = 2")
-        for arrow in ("←", "<-"):
-            with self.subTest(arrow=arrow):
-                conclusion = statement.replace("←", arrow)
+        for binding in (" ← pure 2", " <- pure 2", "<-(pure 2)", "<-pure 2"):
+            with self.subTest(binding=binding):
+                conclusion = statement.replace(" ← pure 2", binding)
                 fixture.write("CutTest.lean", f"theorem cut_test (h : {PINNED_STATEMENT}) :\n    {conclusion} := rfl\n")
                 index = task_audit.build_index(fixture.repo)
                 ident = task_audit.task_id("goldbach", conclusion)
@@ -396,6 +397,56 @@ class DegenerateCutTest(unittest.TestCase):
 
 
 class CliTest(unittest.TestCase):
+    def test_ascii_iff_keeps_cut_records_and_duplicate_diagnostics(self):
+        fixture = Fixture(self)
+        filename = "CutIff.lean"
+        name = "Conjectures.Cuts.CutIff"
+        child = "∀ (x1 x2 : Nat), x1 ≤ x2 → x1 ≤ x2"
+        other = "∃ n : Nat, n = n"
+        signature = "let leIff (x1 x2 : Nat) : x2 ≤ x1<->True → x2 ≤ x1"
+        conclusion = signature + " := ⟨fun h _ => h, fun h => h True.intro⟩\n    True"
+        fixture.write(filename, f"theorem {name} (hMain : {other}) (hLe : {child}) :\n"
+                      f"    {conclusion} := by trivial\n")
+        expected_rows = [
+            (child, "premise", "raw"),
+            (other, "premise", "raw"),
+            (conclusion, "cut", "raw"),
+            (" ".join(conclusion.split()), "cut", "collapse"),
+        ]
+        expected = {
+            task_audit.task_id("goldbach", statement): {
+                "kind": kind, "file": filename, "theorem": name, "statement": statement, "label": label,
+            }
+            for statement, kind, label in expected_rows
+        }
+        truncated_id = task_audit.task_id("goldbach", signature)
+        ids = fixture.repo / "ids.txt"
+        ids.write_text("\n".join([*expected, truncated_id]), encoding="utf-8")
+        args = [sys.executable, "-E", "-X", "utf8", "-B", str(ROOT / "tools" / "task_audit.py"),
+                "--repo", str(fixture.repo)]
+        out = fixture.repo / "statements.json"
+        with self.subTest(action="statements"):
+            result = subprocess.run([*args, "statements", "--ids", str(ids), "--json", str(out)],
+                                    capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            records = json.loads(out.read_bytes())
+            self.assertNotIn(truncated_id, records)
+            self.assertEqual(records, expected)
+        out = fixture.repo / "duplicates.json"
+        with self.subTest(action="duplicates"):
+            result = subprocess.run([*args, "duplicates", "--limit", "0", "--json", str(out)],
+                                    capture_output=True, timeout=30)
+            self.assertEqual(json.loads(out.read_bytes()), [])
+            self.assertEqual(result.returncode, 0, result.stderr)
+        with self.subTest(action="positive duplicate control"):
+            fixture.write(filename, f"theorem {name} (hLe : {child}) : {child} := hLe\n")
+            result = subprocess.run([*args, "duplicates", "--limit", "0", "--json", str(out)],
+                                    capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            findings = json.loads(out.read_bytes())
+            self.assertEqual([(r["kind"], r["position"], r["child_ids"]) for r in findings],
+                             [(task_audit.RESTATES, 1, [task_audit.task_id("goldbach", child)])])
+
     def test_statements_writes_json_and_reports_coverage(self):
         fixture = Fixture(self)
         fixture.cut(PINNED_ID[len("L-goldbach-cut-"):], [PINNED_STATEMENT], PARENT)

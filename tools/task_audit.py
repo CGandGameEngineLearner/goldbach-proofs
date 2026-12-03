@@ -64,7 +64,8 @@ CHAR_LITERAL = (rf"(?<![{LEAN_IDENT_REST}])'"
                 r"(?:[^'\\\r\n]|\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[^\r\n]))'")
 LEXICAL_SPAN = re.compile(rf'{ESCAPED_IDENT}|{CHAR_LITERAL}|/-|--[^\n]*|"(?:\\.|[^"\\])*"', re.DOTALL)
 BLOCK_DELIMITER = re.compile(r"/-|-/")
-HEADER_TOKEN = re.compile(rf":=|←|<-|=>|(?<![|<])\|(?![|>])|[()\[\]{{}}λ]|\.?{QUALIFIED_IDENT}")
+# Match the longer ASCII operator before its bind-arrow prefix.
+HEADER_TOKEN = re.compile(rf":=|←|<->|<-|=>|(?<![|<])\|(?![|>])|[()\[\]{{}}λ]|\.?{QUALIFIED_IDENT}")
 DIGIT = re.compile(r"\d+(?:\.\d+)?(?:e-?\d+)?")
 # A binder starts with an identifier, never with a quantifier or a parenthesis
 # (``∀ (x : ℝ), …`` and ``(x : ℝ)`` both contain " : " but are not binders).
