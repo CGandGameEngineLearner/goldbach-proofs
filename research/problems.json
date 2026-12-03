@@ -33627,8 +33627,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1059",
         "file": "lean/Conjectures/Erdos/P1059.lean",
+        "module": "Conjectures.Erdos.P1059",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33687,8 +33687,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1073",
         "file": "lean/Conjectures/Erdos/P1073.lean",
+        "module": "Conjectures.Erdos.P1073",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33747,8 +33747,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1107",
         "file": "lean/Conjectures/Erdos/P1107.lean",
+        "module": "Conjectures.Erdos.P1107",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33767,8 +33767,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1111",
         "file": "lean/Conjectures/Erdos/P1111.lean",
+        "module": "Conjectures.Erdos.P1111",
         "track": "problems",
         "route_source": "problems"
       },
@@ -33787,8 +33787,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P1122",
         "file": "lean/Conjectures/Erdos/P1122.lean",
+        "module": "Conjectures.Erdos.P1122",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34127,8 +34127,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P137",
         "file": "lean/Conjectures/Erdos/P137.lean",
+        "module": "Conjectures.Erdos.P137",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34367,8 +34367,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P234",
         "file": "lean/Conjectures/Erdos/P234.lean",
+        "module": "Conjectures.Erdos.P234",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34567,8 +34567,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P276",
         "file": "lean/Conjectures/Erdos/P276.lean",
+        "module": "Conjectures.Erdos.P276",
         "track": "problems",
         "route_source": "problems"
       },
@@ -34887,8 +34887,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P366",
         "file": "lean/Conjectures/Erdos/P366.lean",
+        "module": "Conjectures.Erdos.P366",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35427,8 +35427,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P463",
         "file": "lean/Conjectures/Erdos/P463.lean",
+        "module": "Conjectures.Erdos.P463",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35527,8 +35527,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P495",
         "file": "lean/Conjectures/Erdos/P495.lean",
+        "module": "Conjectures.Erdos.P495",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35567,8 +35567,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P50",
         "file": "lean/Conjectures/Erdos/P50.lean",
+        "module": "Conjectures.Erdos.P50",
         "track": "problems",
         "route_source": "problems"
       },
@@ -35987,8 +35987,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P628",
         "file": "lean/Conjectures/Erdos/P628.lean",
+        "module": "Conjectures.Erdos.P628",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36027,8 +36027,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P640",
         "file": "lean/Conjectures/Erdos/P640.lean",
+        "module": "Conjectures.Erdos.P640",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36107,8 +36107,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P660",
         "file": "lean/Conjectures/Erdos/P660.lean",
+        "module": "Conjectures.Erdos.P660",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36147,8 +36147,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P667",
         "file": "lean/Conjectures/Erdos/P667.lean",
+        "module": "Conjectures.Erdos.P667",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36227,8 +36227,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P681",
         "file": "lean/Conjectures/Erdos/P681.lean",
+        "module": "Conjectures.Erdos.P681",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36249,6 +36249,26 @@
         "imports": [],
         "file": "lean/Conjectures/Erdos/P683.lean",
         "module": "Conjectures.Erdos.P683",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
+        "id": "L-erdos-p684",
+        "statement": "open Filter Real in\nlet smallPrimePart (n k : ℕ) : ℕ :=\n  ∏ p ∈ Nat.primesLE k, p ^ ((n.choose k).factorization p);\n(∀ᶠ n : ℕ in atTop, ∃ k ≤ n,\n  (k : ℝ) ≤ 514 * (log (n : ℝ)) ^ 2 ∧ n ^ 2 < smallPrimePart n k) ∧\n(∃ᶠ n : ℕ in atTop, 1 < n ∧\n  ∀ k : ℕ, (k : ℝ) ≤ log (n : ℝ) / 8 → smallPrimePart n k = 1)",
+        "plain_statement": {
+          "zh": "Erdős #684 · 二项式系数小素因子的初等上下界",
+          "en": "Erdős #684 · Elementary upper and lower bounds for small prime parts of binomial coefficients"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/684 。固定来源中的 erdos_684.upper_bound 与 erdos_684.lower_bound 给出了本任务的合取上下界目标。按回执中的完整命题提交证明。",
+          "en": "For $0\\leq k\\leq n$ write $\\binom{n}{k} = uv$ where the only primes dividing $u$ are in $[2,k]$ and the only primes dividing $v$ are in $(k,n]$. Let $f(n)$ be the smallest $k$ such that $u > n^2$. Prove the elementary upper and lower bounds $f(n) \\leq 514 (\\log n)^2$ eventually and $u = 1$ for all $k \\leq (\\log n)/8$ for infinitely many $n > 1$. Original question: https://www.erdosproblems.com/684"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/684.lean#L52",
+        "imports": [],
+        "module": "Conjectures.Erdos.P684",
+        "file": "lean/Conjectures/Erdos/P684.lean",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36467,8 +36487,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P779",
         "file": "lean/Conjectures/Erdos/P779.lean",
+        "module": "Conjectures.Erdos.P779",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36607,8 +36627,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P829",
         "file": "lean/Conjectures/Erdos/P829.lean",
+        "module": "Conjectures.Erdos.P829",
         "track": "problems",
         "route_source": "problems"
       },
@@ -36747,8 +36767,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P859",
         "file": "lean/Conjectures/Erdos/P859.lean",
+        "module": "Conjectures.Erdos.P859",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37027,8 +37047,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P940",
         "file": "lean/Conjectures/Erdos/P940.lean",
+        "module": "Conjectures.Erdos.P940",
         "track": "problems",
         "route_source": "problems"
       },
@@ -37087,8 +37107,8 @@
         "program": "foundation",
         "parallel": true,
         "imports": [],
-        "module": "Conjectures.Erdos.P955",
         "file": "lean/Conjectures/Erdos/P955.lean",
+        "module": "Conjectures.Erdos.P955",
         "track": "problems",
         "route_source": "problems"
       },
@@ -38119,6 +38139,12 @@
             "id": "L-erdos-p683",
             "zh": "Erdős #683 · 二项式系数的素因子",
             "en": "Erdős #683 · Main statement erdos_683",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p684",
+            "zh": "Erdős #684 · 二项式系数小素因子的初等上下界",
+            "en": "Erdős #684 · Elementary upper and lower bounds for small prime parts of binomial coefficients",
             "route_source": "problems"
           },
           {
@@ -40221,8 +40247,8 @@
         "reductions": true,
         "imports": [],
         "depends_on": [],
-        "module": "Conjectures.OddPerfect.ShortOrderCap",
         "file": "lean/Conjectures/OddPerfect/ShortOrderCap.lean",
+        "module": "Conjectures.OddPerfect.ShortOrderCap",
         "track": "blue-factor-chains",
         "route_source": "blue-factor-chains"
       },
@@ -40244,8 +40270,8 @@
         "reductions": true,
         "imports": [],
         "depends_on": [],
-        "module": "Conjectures.OddPerfect.ShortOrderCoverage",
         "file": "lean/Conjectures/OddPerfect/ShortOrderCoverage.lean",
+        "module": "Conjectures.OddPerfect.ShortOrderCoverage",
         "track": "blue-factor-chains",
         "route_source": "blue-factor-chains"
       },
@@ -40267,8 +40293,8 @@
         "reductions": true,
         "imports": [],
         "depends_on": [],
-        "module": "Conjectures.OddPerfect.CoprimeSquareRepair",
         "file": "lean/Conjectures/OddPerfect/CoprimeSquareRepair.lean",
+        "module": "Conjectures.OddPerfect.CoprimeSquareRepair",
         "track": "red-escape",
         "route_source": "red-escape"
       },
@@ -40290,8 +40316,8 @@
         "reductions": true,
         "imports": [],
         "depends_on": [],
-        "module": "Conjectures.OddPerfect.SingleDeficitSeeds",
         "file": "lean/Conjectures/OddPerfect/SingleDeficitSeeds.lean",
+        "module": "Conjectures.OddPerfect.SingleDeficitSeeds",
         "track": "red-escape",
         "route_source": "red-escape"
       }
