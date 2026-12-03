@@ -21,6 +21,7 @@ from contextlib import closing
 from http.client import HTTPSConnection
 from pathlib import Path
 from urllib.parse import urlencode
+from unittest.mock import patch
 
 from deploy.desk import QUEUE_BATCH, fleet_pass
 
@@ -122,6 +123,48 @@ with Server(('127.0.0.1', 0), FixtureHandler) as server:
                       else json.load(response))
             self.assertEqual(response.status, expected, (path, result.get("error")))
             return result
+
+
+class SharedRewardDeskTest(DeskServerTestCase):
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ, {"GOLDBACH_SHARED_REWARDS": "1"}))
+        super().setUp()
+
+    def test_private_submission_opens_public_grace_period_and_holds_source(self):
+        from deploy.desk import contributor_pass
+        desk = "/problems/log-rank"
+        ident = self.request(desk + "/api/tasks?limit=1")["tasks"][0]["id"]
+        task = self.request(desk + "/api/desk/prepare-task", {"gap": ident})["gap"]
+        now = int(time.time())
+        sha = hashlib.sha256(task["statement"].encode()).hexdigest()
+        body = {"gap": ident, "module": task["module"], "statement_sha256": sha, "source_sha256": "a"*64,
+                "agent": {"model": "demo", "harness": "codex"}}
+        auth = contributor_pass(self.secret, 42, "alice", now + 3600)
+        sub = self.request(desk + "/api/desk/submit-direct", body, auth=auth, token=secrets.token_urlsafe(32))
+        head = sub["submission_id"]
+        receipt = {"gap": ident, "submission": head, "received_at": now, "source_sha256": "a"*64}
+        self.request("/api/desk/reward-receipt", receipt, expected=401)
+        self.request("/api/desk/reward-receipt", receipt, signed=True)
+        self.request("/api/desk/authorize", {"gap": ident, "pr": 0, "head": head, "handle": "alice", "run_id": 501,
+                     "statement_sha256": sha, "module": task["module"]}, signed=True)
+        record = {"lemma_id": ident, "run_id": 501, "run_attempt": 1, "verdict": "ACCEPTED",
+                  "head_sha": head, "module": task["module"],
+                  "manifest": {"rests_on": [{"module": task["module"], "sha256": "a"*64}], "defs": []}}
+        self.request("/api/verdict", record, signed=True)
+        detail = self.request(desk + "/api/task?lemma=" + ident)
+        self.assertTrue(detail["resolved"])
+        pool = detail["reward_pool"]
+        self.assertEqual(pool["closes_at"] - pool["opened_at"], 3600)
+        self.assertEqual(pool["points"], sub["points"])
+        self.assertEqual(pool["opener_handle"], "alice")
+        self.assertIsNone(pool["finalized_at"])
+        self.assertIn(ident, {g["id"] for g in self.request(desk + "/api/tasks?limit=100")["tasks"]})
+        self.assertTrue(self.request(desk + "/api/desk/prepare-task", {"gap":ident}))
+        gate = self.request("/api/desk/publication-window", {"gap":ident, "run_id":501}, signed=True)
+        self.assertTrue(gate["canonical"])
+        self.assertGreater(gate["wait_seconds"], 0)
+        self.request("/api/desk/reward-cutoff", {"through":now}, expected=401)
+        self.request("/api/desk/reward-cutoff", {"through":now}, signed=True)
 
 
 class DeskScaleTest(DeskServerTestCase):

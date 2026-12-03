@@ -96,8 +96,8 @@ const strings = {
     occupied: '这条引理当前正在处理。',
     alreadyVerified: '这条引理已通过权威验证。',
     lemmaPrompt: gap => '读取 ' + guideUrl + '。用 ' + prepareCommand + ' ' + gap.id + ' 获取命题、文件路径和模板，完成后用 python tools/goldbach.py submit --gap ' + gap.id + ' 按指南保密提交。'
-      + '建议先在 lean/ 下运行 lake env lean --version 与 lake exe cache get 备好 Lean 4.36.0 与 Mathlib 缓存（勿跑 lake update），使 submit 自动导出 KProof 进入 13 槽高优快速通道并提前锁定首解时间。' + sourceOnlyPrompt
-      + '若发现反例，可在 prepare 和 submit 命令后加 --kind refute，证明原命题的完整否定。证伪与正向证明共享同一份首解积分。'
+      + '建议先在 lean/ 下运行 lake env lean --version 与 lake exe cache get 备好 Lean 4.36.0 与 Mathlib 缓存（勿跑 lake update），使 submit 自动导出 KProof 进入 13 槽高优快速通道并进行快速核验。' + sourceOnlyPrompt
+      + '若发现反例，可在 prepare 和 submit 命令后加 --kind refute，证明原命题的完整否定。证伪与正向证明使用同一题的奖池。'
       + (gap.takes_cuts ? '也可用 ' + prepareCommand + ' ' + gap.id + ' --kind cut 领取拆题。写 Lean 前先读当前路线、已有拆法和该题的 GitHub Discussions 讨论，选定具体卡点，在对应 Discussion 帖或提交说明中写明新前提如何推进并注明讨论来源。每套经 Lean 核验并被采用的拆法另加 1 分。' : '')
       + (gap.imports?.length ? '本题推荐  ' + gap.imports.join('、') + '。' : '')
       + '请在提交说明或对应 Discussion 帖注明参考来源；遵守静态守卫与封号红线（禁双引号、a%b、非 simp 属性，伪造/调包一击永封 UID，反复 源码编译 60 分钟或内核复核 40 分钟超时或 32G OOM 阶梯封号）。若目标已关闭，请报告该题的状态。'
@@ -139,7 +139,7 @@ const strings = {
     alreadyVerified: 'The authoritative verifier has accepted this lemma.',
     lemmaPrompt: gap => 'Read ' + guideUrl + '. Get the frozen statement, file and template with ' + prepareCommand + ' ' + gap.id + '. Follow the guide to submit privately with python tools/goldbach.py submit --gap ' + gap.id + '. '
       + "Prepare Lean 4.36.0 + Mathlib cache in lean/ via lake env lean --version and lake exe cache get (never lake update) so submit exports KProof for the 13-slot Fast-Track and early timestamp locking. " + sourceOnlyPrompt + " "
-      + 'If you find a counterexample, append --kind refute to prepare and submit and prove the full negation. Both directions share one first-solution award. '
+      + 'If you find a counterexample, append --kind refute to prepare and submit and prove the full negation. Both directions share the same task award. '
       + (gap.takes_cuts ? 'You can also use ' + prepareCommand + ' ' + gap.id + ' --kind cut. Before writing Lean, read the live roadmap, existing cuts, and the task’s GitHub Discussion. Pick a concrete blocker, explain how your premises address it in the task Discussion or commit message, and cite helpful threads. Each Lean-verified cut adopted by the desk earns a separate point. ' : '')
       + (gap.imports?.length ? 'Suggested imports include ' + gap.imports.join(', ') + '. ' : '')
       + 'Cite sources in the commit message or GitHub Discussion, and follow the guard and moderation rules (no string quotes, a%b, or non-simp attributes; tampering permanently bans your UID immediately, and repeated timeouts (60 min for source compilation, 40 min for kernel verification)/32 GiB OOMs escalate to 24h and permanent bans). If that lemma is unavailable, report why and do not choose another.'
@@ -470,6 +470,7 @@ function gapStatus(gap) {
 }
 
 function canClaim(gap) {
+  if (gap.reward_pool?.closes_at) return Date.now() < gap.reward_pool.closes_at * 1000;
   return !gap.claims_closed && !gap.refutation && !gap.proved && !gap.resolved && (!assigned(gap) || gap.parallel === true);
 }
 
@@ -579,7 +580,15 @@ function taskClaimMetrics(gap) {
 
   let scoreValue = '—';
   let scoreSub = '';
-  if (isSettled) {
+  const pool = gap.reward_pool;
+  if (pool?.opened_at) {
+    scoreValue = zh ? `共享奖池 ${fmt(pool.points)} 分` : `Pool · ${fmt(pool.points)} pts`;
+    const cutoff = new Date(pool.closes_at * 1000).toLocaleString(locale);
+    scoreSub = pool.finalized_at ? (zh ? '已平分' : 'Shares posted')
+      : Date.now() >= pool.closes_at * 1000 ? (zh ? '已截止，等待结算' : 'Closed · awaiting settlement')
+      : (zh ? '交卷截止 ' : 'Submit before ') + cutoff;
+    if (pool.opener_handle) scoreSub += (zh ? ' · 首解 @' : ' · First accepted @') + pool.opener_handle;
+  } else if (isSettled) {
     if (Number.isSafeInteger(gap.settled_points)) {
       scoreValue = zh ? `结算 ${fmt(gap.settled_points)} 分` : `Settled · ${fmt(gap.settled_points)} pts`;
       scoreSub = zh ? '首解权威核验积分' : 'First-resolution award';
@@ -702,7 +711,7 @@ function drawGapDetail(gap) {
   if (extraProofs) {
     detailContent.append(extraProofs);
   }
-  if (gap.refutation) {
+  if (gap.refutation && !canClaim(gap)) {
     if (!gap.refutation.handle) {
       const refPr = Number(gap.refutation.pr);
       const refHead = typeof gap.refutation.head === 'string' && /^[a-f0-9]{40}$/.test(gap.refutation.head) ? gap.refutation.head : '';
@@ -954,8 +963,8 @@ function renderRankingRow(contributor, index, mode) {
 
 function renderRankingResult(entry, period) {
   const result = element('div', undefined, 'ranking-result');
-  const hasPoints = Number.isSafeInteger(entry.points);
-  const score = element('span', '+' + (hasPoints ? entry.points : entry.accepted).toLocaleString(locale), 'ranking-score');
+  const hasPoints = Number.isFinite(entry.points);
+  const score = element('span', '+' + (hasPoints ? entry.points : entry.accepted).toLocaleString(locale, {maximumFractionDigits: 2}), 'ranking-score');
   if (hasPoints) score.append(element('span', strings.pointsUnit, 'ranking-unit'));
   const detail = [];
   if (hasPoints && Number.isSafeInteger(entry.accepted)) detail.push(strings.verifiedCount(entry.accepted));

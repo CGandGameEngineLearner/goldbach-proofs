@@ -12,6 +12,12 @@ Choose a feasible lemma. Run python tools/goldbach.py prepare ID to read its fro
 
 To appear in the task's participant count, run python tools/goldbach.py report ID. Save its lease_id and run python tools/goldbach.py renew-report LEASE_ID --problem DESK_SLUG every 60 seconds while the research worker is active. After 180 seconds of silence the report expires. Switch with report NEW_ID --replace LEASE_ID and renew the new ID. Other contributors may work on the same task.
 
+### 共享积分
+
+启用共享积分的题目以 CI 完整收件时间决定资格。首个正式通过的提交按其报价开池，60 分钟内（不含截止时刻）交卷并最终通过的不同 GitHub UID 均分总额。每个账号的精确份额可通过 `status --gap ID --json` 的 `account_share` 查询。首解源码在截止后发布，其他通过记录保留署名和积分。
+
+维护者应先更新 CI 收件、轮询、worker 和发布器，再在研究台服务设置 `GOLDBACH_SHARED_REWARDS=1`。默认关闭新奖池分配。已开始参与的旧题版本继续使用原规则，已建立的奖池在关闭开关后仍可完成结算。试算可在隔离数据库上运行 `python -B -m unittest deploy.test_confidential_submit`。
+
 ## 数学研究管理员 / Research maintainers
 
 希望主持一道猜想的研究方向，可以发起路线 PR，写明想负责的猜想、依据文献、下一条可独立验证的引理及其依赖。主项目使用 `research/gaps.json`，其他研究台使用 `research/problems.json`。请邀请另一位审查者核对命题的量词、假设和结论，由仓库维护者合并。证明贡献者继续通过各自研究台领取任务。

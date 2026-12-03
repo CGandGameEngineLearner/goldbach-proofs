@@ -23,8 +23,59 @@ def initialize(db):
             source_delivery TEXT NOT NULL,
             UNIQUE(kind, sha, pr, trigger)
         );
+        CREATE TABLE IF NOT EXISTS reward_intake (
+            seq INTEGER PRIMARY KEY AUTOINCREMENT, submission TEXT NOT NULL UNIQUE, gap TEXT NOT NULL,
+            source_sha256 TEXT NOT NULL, received_at INTEGER NOT NULL, job_id INTEGER NOT NULL UNIQUE,
+            shared INTEGER NOT NULL CHECK(shared IN (0,1)),
+            delivered INTEGER NOT NULL DEFAULT 0, refusal_delivered INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE INDEX IF NOT EXISTS reward_intake_pending ON reward_intake(seq) WHERE shared=1 AND delivered=0;
+        CREATE INDEX IF NOT EXISTS reward_intake_shared ON reward_intake(seq) WHERE shared=1;
+        CREATE TABLE IF NOT EXISTS intake_clock (id INTEGER PRIMARY KEY CHECK(id=1), stamp INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS desk_runs (job_id INTEGER PRIMARY KEY, run_id INTEGER UNIQUE NOT NULL);
     """)
+
+
+def intake_time(db):
+    # Called under the intake write lock. A later upload cannot be backdated across a cutoff.
+    return db.execute("""INSERT INTO intake_clock VALUES (1,?) ON CONFLICT(id)
+        DO UPDATE SET stamp=max(stamp,excluded.stamp) RETURNING stamp""", (int(time.time()),)).fetchone()[0]
+
+
+def receipt_payload(db, job_id):
+    row = db.execute("""SELECT submission,gap,source_sha256,received_at FROM reward_intake
+                        WHERE submission=(SELECT sha FROM ci_jobs WHERE id=? AND kind='authoritative' AND pr=0)""",
+                     (job_id,)).fetchone()
+    if row is None:
+        raise ValueError("Shared-reward job has no durable intake receipt")
+    return dict(zip(("submission","gap","source_sha256","received_at"), row))
+
+
+def sync_reward_intake(db, post):
+    if not db.execute("SELECT 1 FROM reward_intake WHERE shared=1 LIMIT 1").fetchone():
+        return
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        through = intake_time(db)
+        last = db.execute("SELECT max(seq) FROM reward_intake WHERE shared=1").fetchone()[0]
+    # Later arrivals have received_at >= through, even after a clock adjustment.
+    for seq, job in db.execute("SELECT seq,job_id FROM reward_intake WHERE shared=1 AND delivered=0 AND seq<=? ORDER BY seq",
+                               (last,)).fetchall():
+        if post("reward-receipt", receipt_payload(db, job)) != {"stored": True}:
+            raise ValueError("Desk did not acknowledge receipt")
+        with db:
+            db.execute("UPDATE reward_intake SET delivered=1 WHERE seq=?", (seq,))
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='proof_refusals'").fetchone():
+        refused = db.execute("""SELECT i.job_id FROM reward_intake i JOIN ci_jobs j ON j.sha=i.submission AND j.pr=0
+                                JOIN proof_refusals f ON f.job_id=j.id
+                                WHERE i.shared=1 AND i.refusal_delivered=0 AND i.delivered=1""").fetchall()
+        for job, in refused:
+            if post("reward-receipt", {**receipt_payload(db, job), "refused": True}) != {"stored": True}:
+                raise ValueError("Desk did not acknowledge refusal")
+            with db:
+                db.execute("UPDATE reward_intake SET refusal_delivered=1 WHERE job_id=?", (job,))
+    if post("reward-cutoff", {"through": through}) != {"stored": True}:
+        raise ValueError("Desk did not acknowledge intake cutoff")
 
 
 def enqueue_delivery(db, delivery_id, event, payload, changed_paths, *,

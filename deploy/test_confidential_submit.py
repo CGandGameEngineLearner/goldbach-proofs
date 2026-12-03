@@ -161,6 +161,80 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
             row = conn.execute("SELECT github_uid,submitted_at,finished_at,verdict FROM goldbach_leases WHERE run_id=501")
             self.assertEqual(row.fetchone()[:], (101, 2110, 2112, "ACCEPTED"))
 
+    def test_shared_pool_uses_intake_cutoff_and_one_exact_share_per_uid(self):
+        self.enterContext(patch.dict(os.environ, {"GOLDBACH_SHARED_REWARDS": "1"}))
+        gap = SAMPLE_GAPS[0]
+        sha = hashlib.sha256(gap["statement"].encode()).hexdigest()
+        def register(person, uid, now):
+            token = "Bearer " + secrets.token_urlsafe(32)
+            auth = desk_mod.contributor_pass(SECRET, uid, person, 90000)
+            body = {"gap": gap["id"], "module": gap["module"], "statement_sha256": sha,
+                    "source_sha256": "2" * 64, "agent": {"model": "demo", "harness": "codex"}}
+            status, result = self.desk.submit_direct(body, token, auth, "192.0.2.8", now)
+            self.assertEqual(status, 200, result)
+            head = result["submission_id"]
+            ticket = desk_mod.verify_upload_ticket(SECRET, result["upload_ticket"], now)
+            self.assertTrue(ticket["shared_rewards"])
+            return (head, person, token)
+        def receive(sub, at):
+            code, _ = self.signed_call("reward_receipt", {"gap": gap["id"], "submission": sub[0],
+                "source_sha256": "2"*64, "received_at": at}, at+20)
+            self.assertEqual(code, 200)
+        def authorize(sub, run, now):
+            return self.signed_call("authorize", {"head": sub[0], "gap": gap["id"], "handle": sub[1],
+                "pr": 0, "run_id": run, "statement_sha256": sha, "module": gap["module"]}, now)[0]
+        def finish(sub, run, now):
+            with self.desk.transaction(write=True) as conn, patch.object(desk_mod.time, "time", return_value=now):
+                self.desk.record_verdict({"lemma_id":gap["id"], "head_sha":sub[0], "verdict":"ACCEPTED",
+                                          "run_id":run}, conn)
+        early = register("alice", 101, 2100)
+        first = register("bob", 102, 2110)
+        self.assertEqual(authorize(first, 502, 2111), 503)
+        receive(first, 2111)
+        self.assertEqual(authorize(first, 502, 2112), 200)
+        finish(first, 502, 2120)
+        cutoff = 5720
+        receive(early, 2101)
+        last = register("carol", 103, cutoff-2)
+        duplicate = register("alice", 101, cutoff-2)
+        late = register("dave", 104, cutoff-1)
+        receive(last, cutoff-1)
+        receive(duplicate, cutoff-1)
+        receive(late, cutoff)
+        self.assertEqual(authorize(late, 505, cutoff+10), 409)
+        with self.desk.transaction() as conn:
+            self.assertEqual(self.desk.direct_task(conn, {"gap":gap["id"]}, cutoff)[0], 409)
+        self.assertEqual(self.signed_call("publication_window", {"gap":gap["id"], "run_id":502}, cutoff-1)[1]["wait_seconds"], 1)
+        self.assertEqual(self.signed_call("publication_window", {"gap":gap["id"], "run_id":502}, cutoff)[1]["wait_seconds"], 0)
+        self.assertEqual(self.desk.finalize_rewards(cutoff, cutoff), 0)
+        for run, sub in enumerate((last, duplicate, early), 510):
+            self.assertEqual(authorize(sub, run, cutoff+2), 200)
+            finish(sub, run, cutoff+3)
+        self.assertEqual(self.desk.finalize_rewards(cutoff-1, cutoff+4), 0)
+        self.assertEqual(self.desk.finalize_rewards(cutoff, cutoff+4), 1)
+        self.assertEqual(self.desk.finalize_rewards(cutoff, cutoff+5), 0)
+        quoted = self.desk.points(gap["id"], 2110)
+        with self.desk.transaction() as conn:
+            rows = conn.execute("SELECT github_uid,numerator,denominator FROM reward_shares ORDER BY github_uid")
+            self.assertEqual([tuple(r) for r in rows], [(i, quoted, 3) for i in (101,102,103)])
+        info = self.desk.lease_status(early[2], cutoff+6)[1]
+        self.assertEqual(info["account_share"], {"numerator":quoted, "denominator":3})
+        with patch.object(desk_mod.time, "time", return_value=cutoff+6):
+            board = self.desk.public_status()
+        self.assertEqual(len(board["rankings"]["all_time"]), 3)
+        self.assertEqual(board["rankings"]["proofs"], 1)
+        self.assertEqual(board["agent_rankings"]["proofs"], 1)
+        self.assertAlmostEqual(sum(r["points"] for r in board["rankings"]["all_time"]), quoted)
+        self.assertAlmostEqual(board["agent_rankings"]["harnesses"][0]["points"], quoted)
+
+    def test_cutover_preserves_target_with_an_older_claim(self):
+        gap = SAMPLE_GAPS[0]
+        with patch.dict(os.environ, {"GOLDBACH_SHARED_REWARDS": "0"}):
+            self.assertEqual(self.desk.claim({"handle":"alice","gap":gap["id"]}, "192.0.2.8", 2100)[0], 201)
+        with patch.dict(os.environ, {"GOLDBACH_SHARED_REWARDS":"1"}), self.desk.transaction(write=True) as conn:
+            self.assertIsNone(self.desk.reward_pool(conn, gap, allocate=True))
+            self.assertIsNotNone(self.desk.reward_pool(conn, SAMPLE_GAPS[1], allocate=True))
+
     def test_cli_prepare_submit_retry_and_status_without_claim(self):
         repo = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(contextlib.chdir(repo))

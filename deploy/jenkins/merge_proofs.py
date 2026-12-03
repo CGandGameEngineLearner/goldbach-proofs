@@ -19,7 +19,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import urlopen
 
-from desk_verdict import report_published
+from desk_verdict import report_published, signed_request
+from event_jobs import intake_time
 import proof_siblings
 from github_app import APP_ID, GitHubApp, INSTALLATION_ID, RateLimited
 from github_revision import REPO, SHA, pull_request
@@ -575,6 +576,42 @@ def drain(db, app, store, first_job_id, *, dry_run=False, submissions_dir=None, 
         attempts INTEGER NOT NULL, retry_at INTEGER NOT NULL)""")
     jobs = [Job(job_id, pr, head, json.loads(payload), attempts)
             for job_id, pr, head, payload, attempts in eligible(db, first_job_id)]
+    # Gate before any preflight or batch push. Never publish a shared proof during its grace period.
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='reward_intake'").fetchone():
+        ready_jobs = []
+        for job in jobs:
+            if not job.pr and db.execute("SELECT 1 FROM reward_intake WHERE shared=1 AND submission=?", (job.head,)).fetchone():
+                try:
+                    if not desk_url or not desk_secret:
+                        raise ValueError("Missing Desk credentials for publication window")
+                    result = signed_request(desk_url.rstrip("/") + "/publication-window", desk_secret,
+                        json.dumps({"gap": job.record["lemma_id"], "run_id": job.record["run_id"]}).encode())
+                    wait = result["wait_seconds"]
+                    cutoff = result["closes_at"]
+                    if type(wait) is not int or wait < 0 or type(cutoff) is not int or type(result.get("canonical")) is not bool:
+                        raise ValueError("Invalid publication window")
+                    # Fence the intake clock before making source public, even if the hosts' clocks differ.
+                    if not wait:
+                        if dry_run:
+                            wait = max(0, cutoff - int(time.time()))
+                        else:
+                            with db:
+                                wait = max(0, cutoff - intake_time(db))
+                except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+                    logging.warning("Publication window unavailable for %s: %s", job.id, error)
+                    wait = 60
+                if not wait and not result["canonical"]:
+                    if not dry_run:
+                        record_result(db, job, submissions_dir, None, error=SkipMerge("Pool opener publishes the canonical source"))
+                    continue
+                if wait:
+                    if not dry_run:
+                        with db:
+                            db.execute("INSERT OR REPLACE INTO proof_merges VALUES (?, 'retry',NULL,?,?)",
+                                       (job.id, job.attempts, int(time.time()) + wait))
+                    continue
+            ready_jobs.append(job)
+        jobs = ready_jobs
     if not jobs:
         return
     base = (store / "current").resolve(strict=True)
