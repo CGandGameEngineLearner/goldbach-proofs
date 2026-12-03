@@ -72,7 +72,50 @@ README 钉住的 13 个文件全部命中，0 处失配：
 
 其中 `theorem_1B` 依赖 RH，其余依赖 GRH。因此正确口径是“**在 GRH/RH + 三条显式解析前提 + 经验基下的条件归约**”，而不是“1+1 已证”。
 
-未复核项：`comparator_output.txt` 是作者产物，本次没有重跑 comparator（需要 `leanchecker` / `nanoda` 外部内核，本机未安装）。它的 SHA-256 命中只说明文件未变，不构成独立验证。
+未复核项：无。（2026-12-04 补记：`comparator_output.txt` 已在本机独立复现，见下节。）
+
+## 5a. comparator 独立复现（2026-12-04 补记）
+
+对象：同一快照 `d5081e7` 的 `comparator/reduction.json`（challenge `ChallengeOnePlusOneReduction`、solution `OnePlusOne`、16 个定理、permitted axioms 为 `propext / Quot.sound / Classical.choice`）。
+
+本机重新生成两个 export：
+
+| 文件 | 字节 | SHA-256 |
+|---|---|---|
+| `red-challenge.export` | 362,306,094 | `FE1294AE…E411A0DE` |
+| `red-solution.export` | 369,890,122 | `8967582F…66290836` |
+
+运行：
+
+```sh
+lake comparator --inadvisably-no-sandbox \
+  --config comparator/reduction.json \
+  --challenge-from-export .lake/exp/red-challenge.export \
+  --solution-from-export .lake/exp/red-solution.export
+```
+
+输出（exit 0）：
+
+```
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+```
+
+负对照：把 challenge export 同时当作 solution，必须被拒绝：
+
+```
+$ lake comparator ... --solution-from-export .lake/exp/red-challenge.export
+error: Illegal axiom detected: 'sorryAx'   # exit 1
+```
+
+成功与失败两条路径都与作者 `comparator_output.txt` 一致。
+
+Windows 复现陷阱：Lake 的 `whichExe` 会调用 POSIX `which` 来找 `git` / `env`，Windows 没有自带；Git for Windows 的 `which.exe` 输出 `/c/...` 形式的 MSYS 路径，Lake 直接 spawn 会报「系统找不到指定的文件（error 2）」。解法是把一个输出 Windows 路径的 `which` 放到 PATH 最前（本次用 `where.exe` 复制为 `which.exe`），并把 `C:\Program Files\Git\usr\bin`（含 `env.exe`）加入 PATH。
 
 ## 6. 复现
 
