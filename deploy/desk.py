@@ -22,6 +22,7 @@ else:
     import reductions
 
 NO_RESEARCH_DEADLINE = 253402300799  # Keep the existing integer lease protocol.
+WORKBENCH_WINDOW = 180
 SUBMISSION_SECONDS = 12 * 60 * 60
 CHECK_SECONDS = 3 * 60 * 60
 RECOVER_CHALLENGE_SECONDS = 10 * 60
@@ -1197,6 +1198,10 @@ class Desk:
             conn.execute("CREATE INDEX IF NOT EXISTS lease_pr_head ON goldbach_leases(pr, head) WHERE pr>0")
             conn.execute("CREATE INDEX IF NOT EXISTS lease_gap_proof ON goldbach_leases(gap, statement_sha256, kind) WHERE pr>0")
             conn.execute("CREATE INDEX IF NOT EXISTS goldbach_leases_gap ON goldbach_leases(gap)")
+            conn.execute("""CREATE TABLE IF NOT EXISTS workbench_sessions (
+                token_hash TEXT PRIMARY KEY, instance TEXT NOT NULL, last_seen INTEGER NOT NULL
+            )""")
+            conn.execute("CREATE INDEX IF NOT EXISTS workbench_seen ON workbench_sessions(last_seen)")
             if "points" not in columns:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN points INTEGER")
             if "github_uid" not in columns:
@@ -2110,6 +2115,15 @@ class Desk:
             "expires_at": now + UPLOAD_TICKET_SECONDS,
         })
 
+    def online_workers(self, now):
+        with self.transaction() as conn:
+            return conn.execute("""
+                SELECT lower(l.handle), s.instance FROM workbench_sessions s
+                JOIN goldbach_leases l ON l.token_hash = s.token_hash
+                WHERE s.last_seen > ? AND l.expires_at > ? AND l.submitted_at IS NULL
+                  AND l.finished_at IS NULL AND l.released_at IS NULL
+            """, (now - WORKBENCH_WINDOW, now)).fetchall()
+
     def update_lease(self, action, body, authorization, now, *, auth=None, fleet=None):
         token = TOKEN.fullmatch(authorization)
         if token is None:
@@ -2128,6 +2142,25 @@ class Desk:
 
             if action == "beat":
                 return 200, self.lease_times(lease)
+            if action in {"workbench-poll", "workbench-close"}:
+                instance = body.get("instance_id")
+                if not isinstance(instance, str) or not re.fullmatch(r"[0-9a-f]{32}", instance):
+                    return error(400, "invalid_instance")
+                if action == "workbench-close":
+                    conn.execute("DELETE FROM workbench_sessions WHERE token_hash=? AND instance=?",
+                                 (digest, instance))
+                    return 200, {"closed": True}
+                if lease["submitted_at"] is not None:
+                    return error(410, "lease_submitted")
+                conn.execute("DELETE FROM workbench_sessions WHERE last_seen<=?", (now - WORKBENCH_WINDOW,))
+                result = conn.execute("""
+                    INSERT INTO workbench_sessions VALUES (?, ?, ?)
+                    ON CONFLICT(token_hash) DO UPDATE SET instance=excluded.instance, last_seen=excluded.last_seen
+                    WHERE instance=excluded.instance
+                """, (digest, instance, now))
+                if not result.rowcount:
+                    return error(409, "lease_has_online_worker")
+                return 200, {"instruction": "continue", "poll_after": 60}
             if action == "release":
                 if lease["run_id"] is not None:
                     return error(409, "check_already_started")
@@ -2652,7 +2685,8 @@ class Desk:
             return self.record_published(body, headers.get("X-Goldbach-Signature", ""), raw_body, now)
         if path == "/api/desk/status":
             return self.lease_status(headers.get("Authorization", ""), now)
-        if path in {"/api/desk/beat", "/api/desk/release", "/api/desk/submit"}:
+        if path in {"/api/desk/beat", "/api/desk/release", "/api/desk/submit",
+                    "/api/desk/workbench-poll", "/api/desk/workbench-close"}:
             return self.update_lease(
                 path.rsplit("/", 1)[1],
                 body,

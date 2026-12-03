@@ -21,6 +21,7 @@ from threading import BoundedSemaphore, Lock, Thread
 from urllib.parse import parse_qs, urlsplit
 
 from desk import Desk, QUEUE_BATCH, erdos_numbered_questions, erdos_tasks, canonical_handle, model_catalog_payload
+from desk import WORKBENCH_WINDOW
 from github_identity import GithubDeviceAuth, GithubProofError
 import reductions
 from landau import BASELINE, exponent_record
@@ -1935,6 +1936,19 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlsplit(self.path)
+        if url.path == "/internal/workbench/online":
+            try:
+                if not ZHIHU.is_site_admin(self.headers):
+                    return self.reply(403, b'{"error":"admin_required"}')
+                now = int(time.time())
+                workers = {(handle, instance) for desk in DESKS.values()
+                           for handle, instance in desk.online_workers(now)}
+            except sqlite3.Error:
+                return self.reply(503, b'{"error":"workbench_unavailable"}')
+            return self.reply(200, json.dumps({
+                "observed_at": now, "window_seconds": WORKBENCH_WINDOW,
+                "online_instances": len(workers), "online_handles": len({h for h, _ in workers}),
+            }).encode())
         if url.path == "/api/metrics":
             return self.reply(200, json.dumps(METRICS.snapshot()).encode())
         if url.path == "/api/presence":
