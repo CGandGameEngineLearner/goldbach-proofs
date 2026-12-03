@@ -37353,6 +37353,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p40",
+        "plain_statement": {
+          "zh": "Erdős #40 · 迫使二项和表示数无界的密度函数判据",
+          "en": "Erdős #40 · A criterion on density functions forcing unbounded additive representations"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/40 。迫使二项和表示数无界的密度函数判据。 用有限区间中的容斥计数刻画所有候选增长函数。若存在合格的发散函数，则指定的单调阶梯函数也合格；最终支配任意固定正幂的分母均被排除。",
+          "en": "For what functions $g(N)\\to \\infty$ is it true that\\[\\lvert A\\cap \\{1,\\ldots,N\\}\\rvert \\gg \\frac{N^{1/2}}{g(N)}\\]implies $\\limsup 1_A\\ast 1_A(n)=\\infty$? Original question: https://www.erdosproblems.com/40 Finite prefix counts characterize each candidate. The specified monotone staircase qualifies whenever any divergent function does. Denominators eventually above a fixed positive power are excluded."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet works (g : ℕ → ℝ) : Prop := ∀ A : Set ℕ,\n  (∃ q : ℕ, ∀ᶠ n : ℕ in atTop, Real.sqrt n ≤ q * g n *\n    (((Finset.Icc 1 n).filter (fun x => x ∈ A)).card : ℝ)) →\n  ∀ h D : ℕ, ∃ n ≥ D, h < ((Finset.range (n+1)).filter (fun x => x ∈ A ∧ n-x ∈ A)).card\nlet count (g : ℕ → ℝ) (h q D H : ℕ) : ℤ :=\n  let V := Finset.Icc 1 H\n  let dense := (Finset.Icc D H).biUnion (fun j =>\n    let U := Finset.Icc 1 j\n    (U.powerset.filter (fun S => q * g j * (S.card : ℝ) < Real.sqrt j)).image\n      (fun S => (S, U \\ S)))\n  let repeated := (Finset.range (2*H+1)).biUnion (fun s =>\n    let halves := V.filter (fun x => x ≤ s-x ∧ s-x ∈ V)\n    (halves.powersetCard (h+1)).image (fun S =>\n      (S ∪ S.image (fun x => s-x), (∅ : Finset ℕ))))\n  ∑ J ∈ (dense ∪ repeated).powerset,\n    let incl := J.biUnion Prod.fst\n    let excl := J.biUnion Prod.snd\n    if Disjoint incl excl then (-1 : ℤ)^J.card * 2^(H-(incl ∪ excl).card) else 0\nlet ones : ℕ → ℝ := fun _ => 1\nlet last (j : ℕ) := max j (sInf {H : ℕ | j ≤ H ∧ count ones j (j*j) j H = 0})\nlet staircase (n : ℕ) : ℝ := (sInf {j : ℕ | 1 ≤ j ∧ n ≤ last j} : ℕ)\n(∀ g : ℕ → ℝ, Tendsto g atTop atTop →\n  (works g ↔ ∀ h q D : ℕ, ∃ H : ℕ, D ≤ H ∧ count g h q D H = 0)) ∧\n(Monotone staircase ∧ Tendsto staircase atTop atTop ∧\n  (works ones ↔ works staircase) ∧\n  ((∃ g : ℕ → ℝ, Tendsto g atTop atTop ∧ works g) ↔ works staircase)) ∧\n(∀ g : ℕ → ℝ, (∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n : ℕ in atTop, (n : ℝ)^δ ≤ g n) → ¬ works g)\n)",
+        "source": "https://www.erdosproblems.com/40",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P40.lean",
+        "module": "Conjectures.Erdos.P40",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p400",
         "plain_statement": {
           "zh": "Erdős #400 · 阶乘乘积整除的平均值与典型值",
@@ -43209,6 +43229,12 @@
             "id": "L-erdos-p398",
             "zh": "Erdős #398 · 阶乘加一为完全平方数",
             "en": "Erdős #398 · **Brocard's Problem** Does $n! + 1 = m^2$ have integer solutions other than $n = 4, 5, 7$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p40",
+            "zh": "Erdős #40 · 迫使二项和表示数无界的密度函数判据",
+            "en": "Erdős #40 · A criterion on density functions forcing unbounded additive representations",
             "route_source": "problems"
           },
           {
