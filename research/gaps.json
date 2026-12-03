@@ -16758,6 +16758,144 @@
       "route_source": "exceptions"
     },
     {
+      "id": "L-goldbach-refute-3cd9233063a686393852dcd8",
+      "statement": "¬ (∀ p a : ℕ, Nat.Prime p → 2 < p → (a ^ (p - 1)) % p = 1)",
+      "plain_statement": {
+        "zh": "费马小定理若缺少互素前提则不成立",
+        "en": "Fermat's little theorem fails without the coprimality hypothesis"
+      },
+      "brief": {
+        "zh": "取素数 p 与其自身的倍数 a，模 p 的幂次不为一。",
+        "en": "Take a prime p and a multiple a of p; the power is not one modulo p."
+      },
+      "source": "https://en.wikipedia.org/wiki/Fermat%27s_little_theorem",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "reductions": true,
+      "role": "lemma",
+      "track": "exceptions",
+      "imports": [],
+      "module": "Conjectures.Goldbach.Refute3cd9233063a686393852dcd8",
+      "file": "lean/Conjectures/Goldbach/Refute3cd9233063a686393852dcd8.lean",
+      "route_source": "exceptions"
+    },
+    {
+      "id": "L-goldbach-refute-5de6b5a2a01e934105c65eb5",
+      "statement": "¬ (∀ a b : ℕ, a % 2 = 1 → b % 2 = 1 → (a - b) % 2 = 1)",
+      "plain_statement": {
+        "zh": "奇数之差仍为奇数需要自然数截断语义",
+        "en": "The difference of two odd numbers is odd only with truncating natural subtraction"
+      },
+      "brief": {
+        "zh": "自然数上的减法在结果为负时截断为零，故差为偶数。",
+        "en": "Subtraction on the natural numbers truncates to zero when the result would be negative, so the difference is even."
+      },
+      "source": "https://en.wikipedia.org/wiki/Parity_(mathematics)",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "reductions": true,
+      "role": "lemma",
+      "track": "exceptions",
+      "imports": [],
+      "module": "Conjectures.Goldbach.Refute5de6b5a2a01e934105c65eb5",
+      "file": "lean/Conjectures/Goldbach/Refute5de6b5a2a01e934105c65eb5.lean",
+      "route_source": "exceptions"
+    },
+    {
+      "id": "L-goldbach-refute-a33f863a9450e1d412f6ac1f",
+      "statement": "¬ (∀ n : ℕ, 4 ∣ n → ∃ a b : ℕ, n = a ^ 2 + b ^ 2)",
+      "plain_statement": {
+        "zh": "两平方和定理若缺少素因子模四条件则不成立",
+        "en": "The sum of two squares theorem fails without its condition on prime factors modulo four"
+      },
+      "brief": {
+        "zh": "一个正整数能表示为两个平方之和，当且仅当其素因子中模四余三的因子个数为偶数。",
+        "en": "A positive integer is a sum of two squares exactly when the number of its prime factors congruent to three modulo four is even."
+      },
+      "source": "https://en.wikipedia.org/wiki/Sum_of_two_squares_theorem",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "reductions": true,
+      "role": "lemma",
+      "track": "exceptions",
+      "imports": [],
+      "module": "Conjectures.Goldbach.RefuteA33f863a9450e1d412f6ac1f",
+      "file": "lean/Conjectures/Goldbach/RefuteA33f863a9450e1d412f6ac1f.lean",
+      "route_source": "exceptions"
+    },
+    {
+      "id": "L-goldbach-refute-b47aab45cb10f70460f05ad6",
+      "statement": "¬ (∀ a b m n : ℕ, 0 < m → 0 < n → ∃ x : ℕ, x % m = a % m ∧ x % n = b % n)",
+      "plain_statement": {
+        "zh": "广义中国剩余定理若缺少相容条件则不成立",
+        "en": "The generalized Chinese remainder theorem fails without a compatibility condition"
+      },
+      "brief": {
+        "zh": "两个同余方程有公共解当且仅当两个余数在两个模数的最大公因数下相容。",
+        "en": "Two congruences have a common solution exactly when the two residues agree modulo the greatest common divisor of the two moduli."
+      },
+      "source": "https://en.wikipedia.org/wiki/Chinese_remainder_theorem",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "reductions": true,
+      "role": "lemma",
+      "track": "exceptions",
+      "imports": [],
+      "module": "Conjectures.Goldbach.RefuteB47aab45cb10f70460f05ad6",
+      "file": "lean/Conjectures/Goldbach/RefuteB47aab45cb10f70460f05ad6.lean",
+      "route_source": "exceptions"
+    },
+    {
+      "id": "L-goldbach-refute-db109224ecc0a1f287acdce0",
+      "statement": "¬ (∀ n : ℕ, n % 0 = 0)",
+      "plain_statement": {
+        "zh": "对零取模的退化性质",
+        "en": "The degenerate behaviour of taking a remainder modulo zero"
+      },
+      "brief": {
+        "zh": "自然数除以零按除法定义为被除数本身，故余数等于被除数而非零。",
+        "en": "Division by zero is defined on the natural numbers to leave the dividend, so the remainder is the dividend, not zero."
+      },
+      "source": "https://en.wikipedia.org/wiki/Modulo",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "reductions": true,
+      "role": "lemma",
+      "track": "exceptions",
+      "imports": [],
+      "module": "Conjectures.Goldbach.RefuteDb109224ecc0a1f287acdce0",
+      "file": "lean/Conjectures/Goldbach/RefuteDb109224ecc0a1f287acdce0.lean",
+      "route_source": "exceptions"
+    },
+    {
+      "id": "L-goldbach-refute-f494363f054554ed88f0f114",
+      "statement": "¬ (∀ n : ℕ, 1 < n → Nat.factorial (n - 1) % n = n - 1)",
+      "plain_statement": {
+        "zh": "威尔逊定理若缺少素性前提则不成立",
+        "en": "Wilson's theorem fails without the primality hypothesis"
+      },
+      "brief": {
+        "zh": "威尔逊定理要求模数是素数；对合数该结论不成立。",
+        "en": "Wilson's theorem requires the modulus to be prime; for a composite modulus it fails."
+      },
+      "source": "https://en.wikipedia.org/wiki/Wilson%27s_theorem",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "reductions": true,
+      "role": "lemma",
+      "track": "exceptions",
+      "imports": [],
+      "module": "Conjectures.Goldbach.RefuteF494363f054554ed88f0f114",
+      "file": "lean/Conjectures/Goldbach/RefuteF494363f054554ed88f0f114.lean",
+      "route_source": "exceptions"
+    },
+    {
       "id": "L-goldbach-romanov-critical-two-shift-scale",
       "statement": "by\n  classical\n  exact ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ T : ℕ, ∀ X ≥ T, let L := ⌊C*Real.sqrt (Real.log (X:ℝ))⌋₊; let good := fun m : ℕ => Odd m ∧ ∃ a b : ℕ, 1 ≤ a ∧ a < b ∧ b ≤ L ∧ Nat.Prime (m-(2^a+2^b)); c*(X:ℝ) ≤ (((Finset.Ico X (2*X)).filter good).card:ℝ)",
       "plain_statement": {
@@ -26636,6 +26774,30 @@
       "imports": [],
       "track": "representations",
       "role": "lemma",
+      "route_source": "representations"
+    },
+    {
+      "id": "L-goldbach-even-mod-reduction",
+      "statement": "∀ (m a n : ℕ) (C : ℝ), Odd m → Odd a → a < m →\n(|∑ x6 ∈ Finset.range (n + (1 : ℕ)) with x6 % m = a % m, ArithmeticFunction.vonMangoldt x6 - (n : ℝ) / (m.totient : ℝ)| ≤ C →\n|∑ x6 ∈ Finset.range (n + (1 : ℕ)) with x6 % (2 * m) = a % (2 * m), ArithmeticFunction.vonMangoldt x6 - (n : ℝ) / ((2 * m).totient : ℝ)| ≤ C + Real.log (n : ℝ))",
+      "plain_statement": {
+        "zh": "偶模约化引理：设 m 为奇模、a 为小于 m 的奇剩余类、C 为任意非负常数；若对一切 n，范数模 m 的等差剩余类上的 von Mangoldt 和与 n/phi(m) 之差的绝对值不超过 C，则对一切 n，范数模 2m 的同一剩余类上的 von Mangoldt 和与 n/phi(2m) 之差的绝对值不超过 C 加上 n 的自然对数。",
+        "en": "Even-modulus reduction for von Mangoldt estimates in arithmetic progressions: for an odd modulus m, an odd residue a below m, and a nonnegative constant C, if for every n the von Mangoldt sum over the residue class a modulo m differs from n/phi(m) by at most C, then for every n the von Mangoldt sum over the same residue class modulo 2m differs from n/phi(2m) by at most C plus the logarithm of n."
+      },
+      "brief": {
+        "zh": "奇模上的等差类 von Mangoldt 估计常数不损失地转到偶模 2m，只多出 log n 的误差项：主项不变是因为 m 奇时 phi(2m) = phi(m)；两类的差集是偶数而偶数中只有 2 的幂贡献 von Mangoldt 值，故差至多 log n；最后用三角不等式拼装。本件是通用工具，不绑定任何区间常数。",
+        "en": "An arithmetic-progression von Mangoldt estimate on an odd modulus transfers to the even modulus 2m without losing the constant, at the cost of an extra log n term: the main term is unchanged because phi(2m) = phi(m) for odd m; the difference of the two residue classes consists of even numbers, and only powers of two contribute a von Mangoldt value there, so the difference is at most log n; the triangle inequality closes the argument. This is a general tool and carries no interval constant."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Conjectures/Goldbach/EvenModReduction.lean",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [
+        "Conjectures.Cuts.Task337d615f8aa953b0dd273b3b"
+      ],
+      "module": "Conjectures.Goldbach.EvenModReduction",
+      "file": "lean/Conjectures/Goldbach/EvenModReduction.lean",
+      "track": "representations",
       "route_source": "representations"
     },
     {

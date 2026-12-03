@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-refute-5de6b5a2a01e934105c65eb5",
+  "statement": "¬ (∀ a b : ℕ, a % 2 = 1 → b % 2 = 1 → (a - b) % 2 = 1)",
+  "plain_statement": {
+    "zh": "奇数之差仍为奇数需要自然数截断语义",
+    "en": "The difference of two odd numbers is odd only with truncating natural subtraction"
+  },
+  "brief": {
+    "zh": "自然数上的减法在结果为负时截断为零，故差为偶数。",
+    "en": "Subtraction on the natural numbers truncates to zero when the result would be negative, so the difference is even."
+  },
+  "source": "https://en.wikipedia.org/wiki/Parity_(mathematics)",
+  "program": "foundation",
+  "parallel": true,
+  "depends_on": [],
+  "reductions": true,
+  "role": "lemma",
+  "track": "exceptions",
+  "imports": []
+}
