@@ -1,6 +1,6 @@
 # Goldbach 源码核验
 
-Goldbach 可以用 Leck v0.3.1 核验已编译的投稿。首次启用前可让两个核验器消费同一份 `.olean`，比较裁决、依赖源码摘要、有序子题和双语描述。默认裁决方为 CheckLemma。
+Goldbach 可以用 Leck v0.3.2 核验已编译的投稿。首次启用前可让两个核验器消费同一份 `.olean`，比较裁决、依赖源码摘要、有序子题和双语描述。默认裁决方为 CheckLemma。
 
 ```mermaid
 flowchart LR
@@ -28,7 +28,7 @@ Leck 根据产物的实际导入图核验依赖，每次重新重放投稿目标
 | `compare` | 两方须一致 | 离线验收。接受时比较完整业务清单，拒绝时比较拒绝类别，差异或执行故障终止本次对照。 |
 | `leck` | Leck | 本机正式源码裁决。接受回执携带引擎版本、判据摘要、目标产物摘要及原命题和见证命题的身份。 |
 
-显式选用新后端的正式任务由当前节点执行。核验容器禁网，编译器看不到 Leck 的可写缓存。默认每个 Leck 容器使用 1 CPU、1 个 job 和每模块 1 个线程，沿用任务内存和源码复核时限。超时、进程异常或回执不完整均作为执行故障处理。
+显式选用新后端的正式任务由当前节点执行。首次遇到新题面时，Leck 在本会话独立的受信题面环境中解析。后续题面共享同一环境；目录切换后仍按原有身份核对已签发的题面。核验容器禁网，编译器看不到 Leck 的可写缓存。默认每个 Leck 容器最多使用 4 CPU、4 个并行模块，每模块 1 个线程，沿用任务内存和源码复核时限。超时、进程异常或回执不完整均作为执行故障处理。
 
 ## 准备受信版本
 
@@ -50,15 +50,28 @@ python3 deploy/jenkins/leck_authority.py admit \
 | --- | --- |
 | `GOLDBACH_LECK_STORE` | 专用 Leck 产物库。创建在控制器私有父目录内，产物库目录可由容器 UID 65534 写入。多个判题容器使用同一目录。 |
 | `GOLDBACH_LECK_SHADOW_DIR` | 影子模式使用的控制器私有目录，权限 0700。与正式任务工作目录位于同一文件系统，以便短时间硬链接已封存产物。 |
+| `GOLDBACH_LECK_JOBS` | 每个核验容器可同时处理的独立模块数，1–4，默认 4。容器 CPU 配额同步设置；离线回放可以使用更小的上限。 |
+| `GOLDBACH_LECK_IMPORTS` | 可选的公开 GRH 只读快照，路径末尾是发布器给出的 SHA-256。目录独立于可写内核缓存，由控制器发布，判题容器只读挂载。 |
 | `GOLDBACH_LECK_SOCKET` | 可选的节点本地常驻服务套接字。未设置时，每份投稿启用一个独立核验容器。 |
 
-保留现有 `GOLDBACH_LEAN_DEP_CACHE`。社区编译键和读取位置沿用原实现。Leck 自己的内核产物写入 `GOLDBACH_LECK_STORE`，首次遇到某组依赖时生成。该目录可能含有未公开的投稿，只在受信核验进程间共享。软件补丁升级能否复用这些产物取决于 Leck 的内核缓存格式、工具链、架构、基础库、编译产物及其依赖身份。新投稿目标每次接受前均须有新的内核见证。[Leck 缓存格式](https://github.com/Goldbach-Proofs/leck/blob/v0.3.1/docs/artifact-cache.md)
+保留现有 `GOLDBACH_LEAN_DEP_CACHE`。社区编译键和读取位置沿用原实现。Leck 自己的内核产物写入 `GOLDBACH_LECK_STORE`，首次遇到某组依赖时生成。该目录可能含有未公开的投稿，只在受信核验进程间共享。软件补丁升级能否复用这些产物取决于 Leck 的内核缓存格式、工具链、架构、基础库、编译产物及其依赖身份。新投稿目标每次接受前均须有新的内核见证。[Leck 缓存格式](https://github.com/Goldbach-Proofs/leck/blob/v0.3.2/docs/artifact-cache.md)
 
 已在离线验收中预热 `Main` 时，可以用经校验的公开 GRH 依赖副本初始化新库。以下命令在首次启动核验器前执行，`SEED` 包含 `store/records` 和 `store/objects`，`NEW_STORE` 是尚不存在的新路径。保留原始副本供以后复查。
 
 ```sh
 test ! -e "$NEW_STORE" && cp -R -- "$SEED/store" "$NEW_STORE" && chown -R 65534:65534 "$NEW_STORE"
 ```
+
+## 发布共享的 GRH 依赖快照
+
+选定不可变源码快照并完成 Leck 准入后，可以准备一份只读的依赖快照。主机上的每个新核验进程都能直接打开它。首次构建可以读取上一步导入的内核缓存。以下命令只读取获准的公开模块，最后输出可设为 `GOLDBACH_LECK_IMPORTS` 的完整目录。
+
+```sh
+python3 deploy/jenkins/publish_leck_imports.py --snapshot "$SNAPSHOT" --toolchain "$TOOLCHAIN" \
+  --bundle "$BUNDLE" --store "$NEW_STORE" --output "$READONLY_SNAPSHOTS" --jobs 4
+```
+
+离线验收时可以用 `--admission "$ADMISSION"` 指向另存的准入文件。跨机器复制后，先用 `"$BUNDLE/leck" imports validate "$DESTINATION" --expected "$TRUSTED_ID"` 核对每个文件，再以只读方式提供给核验节点。保持目录由控制器独占写权限。题目引用新的社区依赖时，Leck 仍按实际导入和编译摘要核验。
 
 ## 常驻会话
 

@@ -20,7 +20,7 @@ HEX = re.compile(r"[0-9a-f]{64}")
 HERE = Path(__file__).resolve().parent
 POLICY_FILES = ("leck/engine.json", "leck/Policy.lean", "leck/driver.rs", "leck/worker", "leck/build.sh",
                 "leck_source.py", "leck_resident.py", "leck_authority.py", "verdict_manifest.py")
-NATIVE = ("driver", "policy", "worker")
+NATIVE = ("driver", "policy", "worker", "leck")
 
 
 def digest(value):

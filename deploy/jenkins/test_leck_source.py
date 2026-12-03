@@ -19,6 +19,7 @@ import leck_resident as resident
 import leck_shadow as shadow
 import leck_source as judge
 import merge_proofs
+import publish_leck_imports as publisher
 from verdict_manifest import module_path
 
 
@@ -126,12 +127,53 @@ class JudgeContract(unittest.TestCase):
                 if guarded:
                     (work / "submission-outside-imports.json").write_text("[]")
                     (work / "outside-pinned-imports.json").write_text(json.dumps({self.module: ["Main"]}))
-                shadow.submit(work, self.root, self.root, "check", self.module, [], 60, "1g")
+                shadow.submit(work, self.root, self.root, "check", self.module, [], 60, "1g", cpu_limit=2)
                 spool = Path(start.call_args.args[0][-1])
+                self.assertEqual(json.loads((spool / "task.json").read_text())["cpu_limit"], 2)
                 for name in ("submission-outside-imports.json", "outside-pinned-imports.json"):
                     self.assertEqual((spool / name).is_file(), guarded)
                     if guarded:
                         self.assertEqual((spool / name).read_bytes(), (work / name).read_bytes())
+
+    def test_public_import_selection_excludes_community_and_binds_split_artifacts(self):
+        lib = self.root / authority.LIB
+        for name in ("Main", "Statements", "Lib/A", "New/B", "Conjectures/Cut"):
+            stem = lib / name
+            stem.parent.mkdir(parents=True, exist_ok=True)
+            for ext in (".olean", ".olean.server", ".olean.private"):
+                Path(str(stem) + ext).write_text(name + ext)
+        spec = publisher.public_manifest(self.root, {"foundation": self.foundation, "roots": [authority.LIB]})
+        self.assertEqual(spec["targets"], ["Main"])
+        self.assertEqual([b["name"] for b in spec["modules"]], ["Main", "Statements", "Lib.A", "New.B"])
+        self.assertTrue(all(len(b["sha256"]) == 3 for b in spec["modules"]))
+
+    def test_job_budget_and_readonly_archive_follow_the_actual_import_scope(self):
+        name = "f" * 64
+        bundle, store, archive = (self.root / n for n in ("bundle", "store", name))
+        for d in (bundle, store, archive):
+            d.mkdir()
+        env = dict(GOLDBACH_LECK_BUNDLE=str(bundle), GOLDBACH_LECK_STORE=str(store),
+                   GOLDBACH_LECK_IMPORTS=str(archive), GOLDBACH_LECK_JOBS="4")
+        with patch.dict(os.environ, env):
+            self.assertEqual(judge.Config.read().jobs, 4)
+            cap = judge.Config.read(cpu_limit=2)
+            self.assertEqual(cap.jobs, 2)
+            for targets in ([], [self.module], ["Main", self.module]):
+                (self.root / "imports.json").write_text(json.dumps({"targets": targets}))
+                cmd = judge.command("test", self.root, self.root, self.root, cap, self.root, self.root,
+                                    [], "image", 60, "16g", pin=True)
+                self.assertEqual(cmd[cmd.index("--jobs") + 1], "2")
+                self.assertEqual(cmd[cmd.index("--cpus") + 1], "2")
+                self.assertEqual(cmd[cmd.index("--threads-per-module") + 1], "1")
+                self.assertEqual("--readonly-imports" in cmd, "Main" in targets)
+                if "Main" in targets:
+                    self.assertIn(f"type=bind,source={archive},target=/imports,readonly", cmd)
+                    self.assertEqual(cmd[cmd.index("--snapshot-id") + 1], name)
+            with patch.dict(os.environ, GOLDBACH_LECK_JOBS="5"), self.assertRaises(judge.JudgeError):
+                judge.Config.read()
+            (store / name).mkdir()
+            with patch.dict(os.environ, GOLDBACH_LECK_IMPORTS=str(store / name)), self.assertRaises(judge.JudgeError):
+                judge.Config.read()
 
     def test_shadow_and_legacy_receipts_and_publication_fence(self):
         manifest = self.decode(self.report)[0]

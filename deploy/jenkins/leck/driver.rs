@@ -26,6 +26,10 @@ struct Args {
     authority: Option<PathBuf>,
     #[arg(long)]
     warm_imports: Option<PathBuf>,
+    #[arg(long, requires_all = ["warm_imports", "snapshot_id"])]
+    readonly_imports: Option<PathBuf>,
+    #[arg(long, requires = "readonly_imports")]
+    snapshot_id: Option<String>,
     #[arg(long)]
     toolchain_dir: PathBuf,
     #[arg(long, default_value = "/request")]
@@ -164,8 +168,11 @@ fn run() -> Result<u8> {
     let mut config = SessionConfig::new(&args.toolchain_dir, &args.store);
     config.baseline = basis.baseline.clone();
     let mut session = Session::new(config)?;
+    session.reuse_goal_environment(args.threads_per_module)?;
     let pin_started = Instant::now();
-    let pin = if args.warm_imports.is_some() {
+    let pin = if let (Some(directory), Some(id)) = (&args.readonly_imports, &args.snapshot_id) {
+        Some(session.open_readonly_imports(directory, id)?)
+    } else if args.warm_imports.is_some() {
         Some(
             session
                 .pin_imports(&verify_request(basis, &args))

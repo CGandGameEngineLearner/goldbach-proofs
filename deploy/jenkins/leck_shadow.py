@@ -29,7 +29,7 @@ def compare(expected, run):
     return {"match": actual == expected, "reference": expected, "candidate": actual}
 
 
-def submit(work, project, toolchain, kind, module, expected, seconds, memory, marker=None):
+def submit(work, project, toolchain, kind, module, expected, seconds, memory, marker=None, *, cpu_limit=4):
     # Only link the sealed compilation on its original filesystem. Never wait
     # for the worker or copy a large artifact on the authoritative job's path.
     state = Path(os.environ["GOLDBACH_LECK_SHADOW_DIR"])
@@ -50,7 +50,7 @@ def submit(work, project, toolchain, kind, module, expected, seconds, memory, ma
                     shutil.copyfile(work / file, spool / file)
             shutil.copytree(work / "compiled", spool / "compiled", copy_function=os.link)
             task = {"kind": kind, "module": module, "expected": expected,
-                    "seconds": min(seconds, 1800), "memory": memory,
+                    "seconds": min(seconds, 1800), "memory": memory, "cpu_limit": cpu_limit,
                     "project": str(project.resolve(strict=True)), "toolchain": str(toolchain.resolve(strict=True)),
                     "marker": str(marker) if marker else None}
             (spool / "task.json").write_text(json.dumps(task))
@@ -70,7 +70,8 @@ def run(spool):
     try:
         os.nice(10)
         fields.update(compare(task["expected"], lambda: judge(
-            spool, Path(task["project"]), Path(task["toolchain"]), task["kind"], task["module"], Config.read(),
+            spool, Path(task["project"]), Path(task["toolchain"]), task["kind"], task["module"],
+            Config.read(cpu_limit=task.get("cpu_limit", 1)),
             task["seconds"], task["memory"], marker=Path(task["marker"]) if task["marker"] else None, emit=telemetry)))
     except Exception as exc:
         fields.update(event="shadow_incomplete", error=type(exc).__name__)

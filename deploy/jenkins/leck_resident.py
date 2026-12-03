@@ -14,10 +14,11 @@ import subprocess
 import tempfile
 import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 
 from leck_authority import authority_id, load_authority
-from leck_source import Config, JUDGE_UID, JudgeCancelled, JudgeError, command, log_event
+from leck_source import Config, JUDGE_UID, JudgeCancelled, JudgeError, command, log_event, use_import_snapshot
 
 
 MAX_REPLY = 8 * 1024 * 1024
@@ -48,7 +49,7 @@ def read_line(fd, deadline, limit, *, peer=None, cancelled=None):
     raise JudgeError("Source judge response too large")
 
 
-def request(endpoint, project, compiled, inputs, authority, seconds, memory, cancelled):
+def request(endpoint, project, compiled, inputs, authority, seconds, memory, cancelled, *, jobs=1):
     with socket.socket(socket.AF_UNIX) as sock:
         try:
             sock.settimeout(2)
@@ -57,7 +58,8 @@ def request(endpoint, project, compiled, inputs, authority, seconds, memory, can
             # No job was sent. A one-shot worker uses the same native policy.
             return None
         write_line(sock, {"project": str(project.resolve()), "compiled": str(compiled.resolve()),
-                          "inputs": str(inputs.resolve()), "authority": authority, "seconds": seconds, "memory": memory})
+                          "inputs": str(inputs.resolve()), "authority": authority, "seconds": seconds, "memory": memory,
+                          "jobs": jobs})
         reply = read_line(sock.fileno(), time.monotonic() + seconds + 60, MAX_REPLY, cancelled=cancelled)
     if reply.get("status") == "busy":
         return None
@@ -118,7 +120,11 @@ class Slot:
         deadline = time.monotonic() + seconds
         files = Path(msg["inputs"])
         pin = (files / "imports.json").is_file()
-        key = (project, msg["authority"], msg["memory"], pin)
+        requested_jobs = msg.get("jobs", 1)
+        if type(requested_jobs) is not int or not 1 <= requested_jobs <= 4:
+            raise JudgeError("Invalid requested job count")
+        config = replace(self.config, jobs=min(requested_jobs, self.config.jobs))
+        key = (project, msg["authority"], msg["memory"], pin, config.jobs, use_import_snapshot(config, files))
         if self.key != key or self.count >= self.args.max_requests or (self.proc and self.proc.poll() is not None):
             self.stop()
         if self.area is None:
@@ -145,7 +151,7 @@ class Slot:
                 scratch.mkdir()
                 os.chown(scratch, JUDGE_UID, JUDGE_UID)
                 roots = ["/project/" + p for p in record["roots"]]
-                cmd = command(self.name, project, compiled, self.args.toolchain, self.config, input_dir, scratch,
+                cmd = command(self.name, project, compiled, self.args.toolchain, config, input_dir, scratch,
                               roots, release["engine"]["image"], 7200, msg["memory"], resident=True, pin=pin)
                 self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                              stderr=subprocess.DEVNULL)

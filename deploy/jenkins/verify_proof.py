@@ -482,7 +482,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
 
         def native():
             try:
-                return leck_source.judge(work, project, toolchain, kind, module, leck_source.Config.read(),
+                return leck_source.judge(work, project, toolchain, kind, module, leck_source.Config.read(cpu_limit=lim.cpus),
                                          lim.kernel_seconds, lim.memory, marker=leck_admission, cache=cache,
                                          on_container=on_container, cancelled=cancelled)
             except leck_source.JudgeCancelled as exc:
@@ -503,7 +503,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
             else:
                 try:
                     leck_shadow.submit(work, project, toolchain, kind, module, expected, lim.kernel_seconds,
-                                       lim.memory, leck_admission)
+                                       lim.memory, leck_admission, cpu_limit=lim.cpus)
                 except Exception as exc:
                     leck_source.log_event("shadow_skipped", module=module, reason=type(exc).__name__)
 

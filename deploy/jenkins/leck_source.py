@@ -46,14 +46,31 @@ def log_event(event, **fields):
 class Config:
     bundle: Path
     store: Path
+    jobs: int = 4
+    imports: Path | None = None
 
     @classmethod
-    def read(cls):
+    def read(cls, *, cpu_limit=4):
         bundle = Path(os.environ["GOLDBACH_LECK_BUNDLE"]).resolve(strict=True)
         store = Path(os.environ["GOLDBACH_LECK_STORE"]).resolve(strict=True)
         if not store.is_dir() or store == bundle or store in bundle.parents or bundle in store.parents:
             raise JudgeError("Expected separate native bundle and kernel store directories")
-        return cls(bundle, store)
+        jobs = int(os.environ.get("GOLDBACH_LECK_JOBS", "4"))
+        if not 1 <= jobs <= 4 or cpu_limit < 1:
+            raise JudgeError("Invalid Leck job limit")
+        imports = None
+        if raw := os.environ.get("GOLDBACH_LECK_IMPORTS"):
+            path = Path(raw)
+            imports = path.resolve(strict=True)
+            if (not HEX.fullmatch(path.name) or imports.name != path.name or not imports.is_dir()
+                    or imports == store or imports in store.parents or store in imports.parents):
+                raise JudgeError("Expected a separately admitted immutable import snapshot")
+        return cls(bundle, store, min(jobs, cpu_limit), imports)
+
+
+def use_import_snapshot(config, directory):
+    scope = directory / "imports.json"
+    return config.imports is not None and scope.is_file() and "Main" in json.loads(scope.read_bytes())["targets"]
 
 
 def binding(name, host, inside, primary=None):
@@ -201,21 +218,23 @@ def command(name, project, compiled, toolchain, config, input_dir, scratch, root
             *, resident=False, pin=False):
     def mount(src, dest, writable=False):
         return ["--mount", f"type=bind,source={src},target={dest}" + ("" if writable else ",readonly")]
+    archive = config.imports if pin and use_import_snapshot(config, input_dir) else None
     return ["docker", "run", "--rm", *(["-i"] if resident else []), "--name", name, "--pull", "never", "--runtime", "runsc",
                "--network", "none", "--read-only", "--user", f"{JUDGE_UID}:{JUDGE_UID}", "--cap-drop", "ALL",
-               "--security-opt", "no-new-privileges", "--pids-limit", "128", "--cpus", "1",
+               "--security-opt", "no-new-privileges", "--pids-limit", "128", "--cpus", str(config.jobs),
                "--memory", memory, "--memory-swap", memory, "--log-driver", "none", "--ulimit", "core=0:0",
                *mount(project, "/project"), *mount(compiled / "Conjectures", "/project/" + LIB + "/Conjectures"),
                *mount(toolchain, "/toolchain"), *mount(config.bundle, "/judge"), *mount(input_dir, "/request"),
                *mount(config.store, "/store", True), *mount(scratch, "/tmp", True),
+               *(mount(archive, "/imports") if archive else []),
                "--env", "PATH=/toolchain/bin:/usr/bin:/bin", "--env", "HOME=/tmp", "--env", "LEAN_SYSROOT=/toolchain",
                "--env", "LEAN_NUM_THREADS=1", "--env", "LECK_WORKER=/judge/worker",
                "--env", "GOLDBACH_JUDGE_PATH=" + ":".join(roots), "--workdir", "/tmp",
                "--entrypoint", "/usr/bin/timeout", image, "--kill-after=10", str(seconds),
-               "/judge/driver", "--toolchain-dir", "/project", "--jobs", "1", "--threads-per-module", "1",
+               "/judge/driver", "--toolchain-dir", "/project", "--jobs", str(config.jobs), "--threads-per-module", "1",
                "--requests", "/dev/stdin" if resident else "/request/request.jsonl",
                *(["--warm-imports", "/request/imports.json"] if pin else ["--authority", "/request/modules.json"]),
-               "/store"]
+               *(["--readonly-imports", "/imports", "--snapshot-id", archive.name] if archive else []), "/store"]
 
 
 def isolated(cmd, name, seconds, on_container):
@@ -252,12 +271,13 @@ def judge(work, project, toolchain, kind, module, config, seconds, memory, *, ma
         endpoint = os.environ.get("GOLDBACH_LECK_SOCKET")
         if endpoint:
             from leck_resident import request
-            result = request(endpoint, project, compiled, input_dir, authority_id(authority), seconds, memory, cancelled)
+            result = request(endpoint, project, compiled, input_dir, authority_id(authority), seconds, memory, cancelled,
+                             jobs=config.jobs)
         lane = "resident" if result is not None else "isolated"
         if result is None:
             name = "goldbach-leck-" + secrets.token_hex(8)
             cmd = command(name, project, compiled, toolchain, config, input_dir, scratch, roots,
-                          release["engine"]["image"], seconds, memory)
+                          release["engine"]["image"], seconds, memory, pin=use_import_snapshot(config, input_dir))
             result = isolated(cmd, name, seconds, on_container)
         if cancelled is not None and cancelled.is_set():
             raise JudgeCancelled()
