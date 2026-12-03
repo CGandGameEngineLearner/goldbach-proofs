@@ -36353,6 +36353,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p265",
+        "plain_statement": {
+          "zh": "Erdős #265 · 两列单位分数同时具有有理和时的分母增长",
+          "en": "Erdős #265 · Denominator growth for two simultaneously rational reciprocal sums"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/265 。两列单位分数同时具有有理和时的分母增长。 已有答案提案 #7493、#7524。候选保留同时有理的两个极限结论，另给出对任意指定分母增长下界及有理和的充要检验。最优双指数底数仍待确定。",
+          "en": "Let $1\\leq a_1<a_2<\\cdots$ be an increasing sequence of integers. How fast can $a_n\\to \\infty$ grow if\\[\\sum\\frac{1}{a_n}\\quad\\textrm{and}\\quad\\sum\\frac{1}{a_n-1}\\]are both rational? Original question: https://www.erdosproblems.com/265 Existing proposals #7493 and #7524 cover growth and the base-two barrier. The additional rational-state criterion tests arbitrary growth envelopes and both target sums. The optimal doubly exponential base remains unresolved."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet pair (a : ℕ → ℕ) (q r : ℚ) :=\n  StrictMono a ∧ 2 ≤ a 0 ∧ HasSum (fun n => (1 : ℝ) / (a n : ℝ)) (q : ℝ) ∧\n    HasSum (fun n => (1 : ℝ) / ((a n : ℝ)-1)) (r : ℝ)\nlet reach (F d : ℕ → ℕ) (q r : ℚ) (H : ℕ) :=\n  Nat.rec (motive := fun _ => Finset (ℕ × ℚ × ℚ)) {(0,0,0)}\n    (fun t old =>\n      let x := t+1\n      let next := old ∪ ((old.filter (fun s => 2 ≤ x ∧ F s.1 ≤ x)).image\n        (fun s => (s.1+1,s.2.1 + 1/(x : ℚ),s.2.2 + 1/((x : ℚ)-1))))\n      next.filter (fun s => s.2.1 ≤ q ∧ s.2.2 ≤ r ∧ ∀ j ∈ Finset.range (x+1),\n        d j ≤ x → j ≤ s.1 ∧ q-s.2.1 ≤ 1/((j : ℚ)+1) ∧ r-s.2.2 ≤ 1/((j : ℚ)+1))) H\n(∀ (F : ℕ → ℕ) (q r : ℚ),\n  (∃ a : ℕ → ℕ, pair a q r ∧ ∀ n, F n ≤ a n) ↔\n    ∃ d : ℕ → ℕ, StrictMono d ∧ 2 ≤ d 0 ∧ ∀ H : ℕ, (reach F d q r H).Nonempty) ∧\n(∃ (a : ℕ → ℕ) (q r : ℚ), pair a q r ∧\n  Tendsto (fun n => (a n : ℝ)^((1 : ℝ)/(((51 : ℝ)/50)^n))) atTop atTop ∧\n  Tendsto (fun n => (a n : ℝ)^((1 : ℝ)/(n : ℝ))) atTop atTop) ∧\n(∀ (a : ℕ → ℕ) (q r : ℚ), pair a q r →\n  Tendsto (fun n => (a n : ℝ)^((1 : ℝ)/((2 : ℝ)^n))) atTop (nhds 1))\n)",
+        "source": "https://github.com/KitaKen1/erdos-265-lean/blob/16db9f29ad68a861552f74b8c2fe2148433c3e80/lean/Erdos265/Main.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P265.lean",
+        "module": "Conjectures.Erdos.P265",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p269",
         "plain_statement": {
           "zh": "Erdős #269 · 光滑数前缀最小公倍数的倒数和",
@@ -42909,6 +42929,12 @@
             "id": "L-erdos-p264",
             "zh": "Erdős #264 · 有界整数扰动后的倒数和",
             "en": "Erdős #264 · Reciprocal sums after bounded integer perturbations",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p265",
+            "zh": "Erdős #265 · 两列单位分数同时具有有理和时的分母增长",
+            "en": "Erdős #265 · Denominator growth for two simultaneously rational reciprocal sums",
             "route_source": "problems"
           },
           {
