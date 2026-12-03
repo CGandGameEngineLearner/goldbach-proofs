@@ -537,16 +537,17 @@ def share_recent_lemmas(desk, handle, lang, limit=3):
     with desk.transaction() as conn:
         rows = conn.execute("""
             WITH accepted AS (
-                SELECT gap, finished_at, COALESCE(points, 1) AS points,
+                SELECT gap, handle, finished_at, COALESCE(points, 1) AS points,
                        ROW_NUMBER() OVER (
                            PARTITION BY COALESCE(target, goldbach_leases.gap)
                            ORDER BY COALESCE(kernel_verified_at, finished_at), finished_at, run_id
                        ) AS position
                 FROM goldbach_leases LEFT JOIN goldbach_resolution_targets USING (gap)
-                WHERE kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL AND finished_at <= ?
-                  AND lower(handle) = lower(?)
+                WHERE reward_pool_id IS NULL AND kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL AND finished_at <= ?
             ), combined AS (
-                SELECT gap, finished_at, points FROM accepted WHERE position = 1
+                SELECT gap, finished_at, points FROM accepted WHERE position = 1 AND lower(handle)=lower(?)
+                UNION ALL
+                SELECT gap, credited_at, credit FROM posted_reward_shares WHERE credited_at<=? AND lower(handle)=lower(?)
                 UNION ALL
                 SELECT ap.gap,
                        ap.original_submitted_at AS finished_at,
@@ -558,7 +559,7 @@ def share_recent_lemmas(desk, handle, lang, limit=3):
             )
             SELECT gap, finished_at, points FROM combined
             ORDER BY finished_at DESC LIMIT ?
-        """, (now, handle, now, now, handle, limit)).fetchall()
+        """, (now, handle, now, handle, now, now, handle, limit)).fetchall()
         lemmas = []
         for row in rows:
             descriptor = next(desk.research_gaps(conn, row["gap"]), None)
@@ -685,6 +686,11 @@ def research_status(desk=DESK, *, compact=False, board=False, index=False):
                         with VERDICT_SUMMARY_LOCK:
                             VERDICT_SUMMARY_CACHE[desk] = (cache_key, (results, latest, attempts))
 
+            pool_cursor = conn.cursor()
+            pool_cursor.row_factory = sqlite3.Row
+            fields = ("points", "opener_handle", "opened_at", "closes_at", "finalized_at")
+            pools = {(row["target"], row["version"]): {key: row[key] for key in fields}
+                     for row in pool_cursor.execute("SELECT * FROM public_reward_pools")}
             descriptors = list(desk.research_gaps(conn))
             settled = {key for key, (_, proved) in latest.items() if proved}
             settled.update(g["id"] for g in descriptors
@@ -695,9 +701,15 @@ def research_status(desk=DESK, *, compact=False, board=False, index=False):
                 key = gap["id"]
                 result, proved = latest.get(key, (None, False))
                 proved = proved or bool(gap.get("assembly"))
+                target = desk.refutation_targets.get(key, key)
+                pool = pools.get((target, desk.statement_hashes.get(target) or reductions.digest(gap["statement"])))
+                if pool:
+                    gap["reward_pool"] = pool
                 if key in resolved:
                     gap.update(takes_cuts=False, cut_reason="settled")
                 points = None if key in resolved or gap.get("refutation") else desk.points(key, now, conn)
+                if pool and pool["closes_at"] and now < pool["closes_at"]:
+                    points = pool["points"]
                 gaps.append({**gap, "latest": result, "proved": proved, "points": points,
                              "resolved": key in resolved,
                              "route_id": TASK_ROUTE.get(gap.get("route_parent", key), "unclassified")})
@@ -804,7 +816,7 @@ TASK_DETAIL_FIELDS = (
 )
 BOARD_TASK_FIELDS = (
     "plain_statement", "route_id", "route_parent", "track", "program", "role", "depends_on",
-    "parallel", "challenge_only", "answer_review",
+    "parallel", "challenge_only", "answer_review", "reward_pool",
 )
 
 
@@ -845,6 +857,7 @@ def task_detail(desk, gap_id):
             "resolved": resolved,
             "reported_users": reported_users(desk.display_counts(now, gap_id), gap),
             **summary,
+            **desk.pool_summary(conn, gap),
         }
         extra_proofs = desk.additional_proofs_for(conn, gap_id)
         if extra_proofs:
@@ -853,23 +866,7 @@ def task_detail(desk, gap_id):
 
 
 def available_tasks(desk, limit, offset=0):
-    with desk.transaction() as conn:
-        now = int(time.time())
-        resolved = desk.resolved_gaps(conn) | reductions.inactive_tasks(conn)
-        assignments = desk.claim_counts(conn, now)
-        available = [gap for gap in desk.research_gaps(conn)
-                     if gap["id"] not in resolved and not gap.get("claims_closed") and not gap.get("refutation")
-                     and (gap["id"] not in assignments or gap.get("parallel") is True)]
-        scores = {gap["id"]: desk.points(gap["id"], now, conn) for gap in available}
-    available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(scores[gap["id"]] or 0), gap["id"]))
-    counts = desk.display_counts(now)
-    fields = ("id", "answer_review", "plain_statement", "track", "role", "challenge_only", "takes_cuts", "cut_reason")
-    tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": scores[gap["id"]],
-              "reported_users": reported_users(counts, gap),
-              "active_claims": assignments.get(gap["id"], (0, 0))[0],
-              "pending_verifications": assignments.get(gap["id"], (0, 0))[1]}
-             for gap in available[offset:offset+limit]]
-    return {"problem": desk.slug, "available": len(available), "tasks": tasks}
+    return available_tasks_cached(desk, limit, offset)
 
 
 def search_task_details(desk, query, lang, scope):
@@ -895,7 +892,7 @@ def _snapshot_meta(data):
             dependents.setdefault(parent, []).append(gid)
         if gap["resolved"]:
             resolved_ids.add(gid)
-        elif not gap.get("claims_closed") and not gap.get("refutation"):
+        if gap.get("reward_pool", {}).get("closes_at") or (not gap["resolved"] and not gap.get("claims_closed") and not gap.get("refutation")):
             available_base.append(gap)
     return {
         "by_id": by_id,
@@ -982,12 +979,13 @@ def available_tasks_cached(desk, limit, offset=0):
     assignments = desk_claim_counts(desk)
     available = [
         gap for gap in meta["available_base"]
-        if gap["id"] not in assignments or gap.get("parallel") is True
+        if claimable(gap, assignments)
     ]
     available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(gap["points"] or 0), gap["id"]))
     counts = desk.display_counts(int(time.time()))
     fields = ("id", "answer_review", "plain_statement", "track", "role", "challenge_only", "takes_cuts", "cut_reason")
-    tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": gap["points"],
+    tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": gap.get("reward_pool", {}).get("points") or gap["points"],
+              **({"reward_pool": gap["reward_pool"]} if "reward_pool" in gap else {}),
               "reported_users": reported_users(counts, gap),
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
               "pending_verifications": assignments.get(gap["id"], (0, 0))[1]}
@@ -1005,6 +1003,7 @@ def task_detail_cached(desk, gap_id):
         summary = desk.claim_summary_for(conn, gap_id, now)
         points = None if gap["resolved"] or gap.get("refutation") else desk.points(gap_id, now, conn)
         extra_proofs = desk.additional_proofs_for(conn, gap_id)
+        summary.update(desk.pool_summary(conn, gap))
     detail = {
         **board_task(desk, data, gap, desk.display_counts(now, gap_id)),
         **{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
@@ -1044,6 +1043,9 @@ def map_route(desk, gap):
 
 
 def claimable(gap, assignments):
+    cutoff = gap.get("reward_pool", {}).get("closes_at")
+    if cutoff is not None:
+        return int(time.time()) < cutoff
     return not any(gap.get(k) for k in ("proved", "resolved", "claims_closed", "refutation")) and (
         gap["id"] not in assignments or gap.get("parallel") is True
     )
@@ -1475,10 +1477,7 @@ def problem_card(slug, data, lang):
         assignments = desk_claim_counts(DESKS[slug])
         verified = meta["accepted"]
         published = meta["published"]
-        available = sum(
-            gap["id"] not in assignments or gap.get("parallel") is True
-            for gap in meta["available_base"]
-        )
+        available = sum(claimable(gap, assignments) for gap in meta["available_base"])
         if slug == "erdos" and (originals := data.get("original_questions")):
             counts = numbered_counts([meta["by_id"][key] for key in originals], assignments)
             published, verified, available = counts["published"], counts["accepted"], counts["available"]
@@ -2453,12 +2452,25 @@ class Handler(BaseHTTPRequestHandler):
                 status, result = 200, {"status": "stored"}
             elif path in ("/api/desk/auth-device-start", "/api/desk/auth-device-poll"):
                 status, result = self.github_device_post(desk, path, body)
+            elif path == "/api/desk/reward-cutoff" and slug == "goldbach":
+                if not desk.signed(self.headers.get("X-Goldbach-Signature", ""), raw):
+                    return self.reply(401, b'{}')
+                through = body.get("through")
+                if type(through) is not int or through < 1:
+                    return self.reply(400, b'{}')
+                now = int(time.time())
+                for scope in DESKS.values():
+                    if scope.finalize_rewards(through, now):
+                        invalidate_desk_cache(scope, verdicts=True)
+                status, result = 200, {"stored": True}
             elif path == "/api/desk/pending" and slug == "goldbach":
                 status, result = queue_pending(raw, self.headers)
             else:
                 if path in {
                     "/api/desk/authorize",
                     "/api/desk/proof-siblings",
+                    "/api/desk/reward-receipt",
+                    "/api/desk/publication-window",
                     "/api/desk/kernel-verified",
                     "/api/desk/diagnostic",
                     "/api/desk/moderation-event",

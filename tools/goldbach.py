@@ -1525,7 +1525,14 @@ def show_status(state, *, as_json=False, wait=False, poll_seconds=10):
               "verified — do not resubmit it here; ask the maintainers for a parallel-attempt credit "
               "(deploy/lease_arbiter.py) or claim a different task.")
     if info.get("points") is not None:
-        print(f"Points:     {info['points']}")
+        label = "Quoted points" if info.get("reward_pool") else "Points"
+        print(f"{label}: {info['points']}")
+    if pool := info.get("reward_pool"):
+        if pool.get("closes_at"):
+            print("Shared pool:", pool["points"], "points; upload cutoff", time.strftime(
+                "%Y-%m-%d %H:%M:%S UTC", time.gmtime(pool["closes_at"])))
+        if share := info.get("account_share"):
+            print(f"Account credit: {share['numerator']}/{share['denominator']} points")
     if info.get("answer_review"):
         print("Proposal:", info["answer_review"]["proposal_url"])
         print(info["answer_review"]["after_freeze"])

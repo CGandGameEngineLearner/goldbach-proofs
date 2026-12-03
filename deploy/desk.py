@@ -1221,6 +1221,35 @@ class Desk:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN github_uid INTEGER")
             if "source_sha256" not in columns:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN source_sha256 TEXT")
+            if "reward_pool_id" not in columns:
+                conn.execute("ALTER TABLE goldbach_leases ADD COLUMN reward_pool_id INTEGER")
+            if "received_at" not in columns:
+                conn.execute("ALTER TABLE goldbach_leases ADD COLUMN received_at INTEGER")
+            if "receipt_id" not in columns:
+                conn.execute("ALTER TABLE goldbach_leases ADD COLUMN receipt_id TEXT")
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS reward_pools (
+                    id INTEGER PRIMARY KEY, target TEXT NOT NULL, version TEXT NOT NULL,
+                    opener TEXT, points INTEGER, opened_at INTEGER, closes_at INTEGER, finalized_at INTEGER,
+                    UNIQUE(target,version), CHECK(closes_at=opened_at+3600)
+                );
+                CREATE TABLE IF NOT EXISTS reward_shares (
+                    pool_id INTEGER NOT NULL REFERENCES reward_pools(id), github_uid INTEGER NOT NULL,
+                    submission TEXT NOT NULL UNIQUE, numerator INTEGER NOT NULL CHECK(numerator>0),
+                    denominator INTEGER NOT NULL CHECK(denominator>0), PRIMARY KEY(pool_id,github_uid)
+                );
+                CREATE INDEX IF NOT EXISTS pending_pool ON reward_pools(closes_at) WHERE finalized_at IS NULL;
+                CREATE INDEX IF NOT EXISTS pool_submissions ON goldbach_leases(reward_pool_id,received_at);
+                CREATE UNIQUE INDEX IF NOT EXISTS shared_receipt ON goldbach_leases(receipt_id) WHERE receipt_id IS NOT NULL;
+                CREATE VIEW IF NOT EXISTS public_reward_pools AS
+                    SELECT p.*, l.handle AS opener_handle FROM reward_pools p
+                    LEFT JOIN goldbach_leases l ON l.receipt_id=p.opener;
+                CREATE VIEW IF NOT EXISTS posted_reward_shares AS
+                    SELECT l.*, p.finalized_at AS credited_at, s.numerator, s.denominator,
+                           (1.0*s.numerator/s.denominator) AS credit
+                    FROM reward_shares s JOIN goldbach_leases l ON l.receipt_id=s.submission
+                    JOIN reward_pools p ON p.id=s.pool_id WHERE p.finalized_at IS NOT NULL;
+            """)
             if "direct_submission" not in columns:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN direct_submission INTEGER NOT NULL DEFAULT 0")
             if "kproof_sha256" not in columns:
@@ -1539,7 +1568,7 @@ class Desk:
         conn.executemany("""UPDATE goldbach_leases SET released_at = ?, release_reason = 'superseded',
                                 superseded_by = ?, superseded_run_id = ?, superseded_head = ?
                             WHERE gap = ? AND released_at IS NULL AND finished_at IS NULL
-                                AND run_id IS NULL AND expires_at > ?""",
+                                AND run_id IS NULL AND expires_at > ? AND reward_pool_id IS NULL""",
                          [(now, winner_handle, winner_run, winner_head, key, now) for (key,) in settled])
 
     @staticmethod
@@ -1597,6 +1626,10 @@ class Desk:
             "lease": {"token": token, "expires_at": expires, "absolute_expires_at": absolute},
         }
 
+        if kind != "cut" and (pool := self.reward_pool(conn, gap)):
+            receipt["arbitration"] = {"other_active_leases": active, "first_accepted_proof_wins": False,
+                "note": "On-time private uploads that pass verification share the pool equally per GitHub UID."}
+            receipt["gap"].update(self.pool_summary(conn, gap))
         if gap.get("answer_review"):
             receipt["answer_review"] = {
                 "proposal_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/new?" + urlencode({
@@ -1809,12 +1842,13 @@ class Desk:
                 suffix = reductions.digest(selected)[:24] if kind == "refute" else secrets.token_hex(12)
                 module = previous[0] if previous else "Conjectures.Cuts." + kind.title() + suffix
                 gap = reductions.target(gap, module)
+            pool = self.reward_pool(conn, gap, allocate=True) if kind != "cut" and not gap.get("answer_review") else None
             conn.execute("""
                 INSERT INTO goldbach_leases
-                    (token_hash, gap, statement_sha256, handle, ip_key, claimed_at, expires_at, absolute_expires_at, kind, target_module, github_uid)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    (token_hash, gap, statement_sha256, handle, ip_key, claimed_at, expires_at, absolute_expires_at, kind, target_module, github_uid, reward_pool_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (self.token_hash(token), selected, reductions.digest(gap["statement"]),
-                  handle, ip_key, now, expires, absolute, kind, module, github_uid))
+                  handle, ip_key, now, expires, absolute, kind, module, github_uid, pool["id"] if pool else None))
             return 201, self._claim_receipt(selected, gap, kind, token, expires, absolute, now, conn)
 
     @staticmethod
@@ -2062,8 +2096,8 @@ class Desk:
         elif lease["released_at"] is not None:
             state = "released"
         elif failed_check:
-            state = "error"
-        elif lease["expires_at"] <= now:
+            state = "retrying" if lease["reward_pool_id"] else "error"
+        elif lease["expires_at"] <= now and not (lease["reward_pool_id"] and lease["received_at"]):
             state = "expired"
         elif lease["kernel_verified_at"] is not None:
             state = "kernel_verified"
@@ -2083,7 +2117,7 @@ class Desk:
             "verdict": lease["verdict"],
             "points": lease["points"],
             "pr": lease["pr"],
-            "submission_id": lease["head"] if lease["pr"] == 0 else None,
+            "submission_id": (lease["receipt_id"] or lease["head"]) if lease["pr"] == 0 else None,
             "published_sha": lease["published_sha"],
             "run_id": lease["run_id"],
             "submitted_at": lease["submitted_at"],
@@ -2104,6 +2138,16 @@ class Desk:
                 **({"ban": ban} if ban is not None else {}),
             },
         }
+        if lease["reward_pool_id"]:
+            with self.transaction() as conn:
+                pool = conn.execute("SELECT points,opened_at,closes_at,finalized_at FROM reward_pools WHERE id=?",
+                                    (lease["reward_pool_id"],)).fetchone()
+                payload["reward_pool"] = dict(pool)
+                payload["received_at"] = lease["received_at"]
+                share = conn.execute("SELECT numerator,denominator FROM reward_shares WHERE pool_id=? AND github_uid=?",
+                                     (lease["reward_pool_id"], lease["github_uid"])).fetchone()
+                if share:
+                    payload["account_share"] = dict(share)
         return 200, {k: v for k, v in payload.items() if v is not None}
 
     def _build_upload_ticket(self, conn, lease, github_uid, submission_id, source_sha256, kproof_sha256, sinfo, now):
@@ -2124,6 +2168,7 @@ class Desk:
             "handle": lease["handle"],
             "github_uid": github_uid,
             "submission_id": submission_id,
+            **({"shared_rewards": True} if lease["reward_pool_id"] else {}),
             "source_sha256": source_sha256,
             "kproof_sha256": kproof_sha256,
             "throttled": bool(sinfo["throttled"]),
@@ -2205,7 +2250,83 @@ class Desk:
                   AND l.finished_at IS NULL AND l.released_at IS NULL
             """, (now - WORKBENCH_WINDOW, now)).fetchall()
 
-    def direct_task(self, conn, body):
+    def reward_pool(self, conn, gap, *, allocate=False):
+        target = self.refutation_targets.get(gap["id"], gap["id"])
+        version = self.statement_hashes.get(target) or reductions.digest(gap["statement"])
+        key = (target, version)
+        query = "SELECT * FROM public_reward_pools WHERE target=? AND version=?"
+        pool = conn.execute(query, key).fetchone()
+        if pool or not allocate or os.environ.get("GOLDBACH_SHARED_REWARDS") != "1":
+            return pool
+        # Existing attempts on this frozen target retain their original agreement.
+        for alias in self.resolution_group({target}):
+            sha = self.statement_hashes.get(alias, version)
+            if conn.execute("""SELECT 1 FROM goldbach_leases WHERE gap=? AND statement_sha256=?
+                               AND kind!='cut' LIMIT 1""", (alias, sha)).fetchone():
+                return None
+        if self.gap_is_resolved(conn, gap["id"]):
+            return None
+        conn.execute("INSERT INTO reward_pools(target,version) VALUES (?,?)", key)
+        return conn.execute(query, key).fetchone()
+
+    def reward_receipt(self, body, supplied, raw, now):
+        if not self.signed(supplied, raw):
+            return error(401, "invalid_signature")
+        head, received = body.get("submission"), body.get("received_at")
+        if not isinstance(head, str) or not HEAD.fullmatch(head) or not positive_id(received):
+            return error(400, "invalid_receipt")
+        with self.transaction(write=True) as conn:
+            row = conn.execute("""SELECT reward_pool_id,received_at,source_sha256,gap FROM goldbach_leases
+                                  WHERE receipt_id=?""", (head,)).fetchone()
+            if (not row or row["source_sha256"] != body.get("source_sha256") or row["gap"] != body.get("gap")
+                    or row["received_at"] not in (None, received)):
+                return error(409, "receipt_mismatch")
+            conn.execute("UPDATE goldbach_leases SET received_at=? WHERE receipt_id=?", (received, head))
+            if body.get("refused") is True:
+                conn.execute("""UPDATE goldbach_leases SET released_at=COALESCE(released_at,?),release_reason='refused'
+                                WHERE receipt_id=? AND verdict IS NULL""", (now, head))
+        return 200, {"stored": True}
+
+    def finalize_rewards(self, through, now):
+        # CI has delivered every receipt with received_at < through.
+        with self.transaction(write=True) as conn:
+            due = conn.execute("""SELECT * FROM reward_pools p WHERE finalized_at IS NULL AND closes_at<=?
+                AND NOT EXISTS (SELECT 1 FROM goldbach_leases l WHERE l.reward_pool_id=p.id
+                    AND received_at<p.closes_at AND verdict IS NULL AND released_at IS NULL)
+                ORDER BY closes_at LIMIT 100""", (min(through, now),)).fetchall()
+            for pool in due:
+                conn.execute("""WITH representatives AS (
+                    SELECT receipt_id, github_uid, ROW_NUMBER() OVER (
+                        PARTITION BY github_uid ORDER BY received_at,receipt_id) AS position
+                    FROM goldbach_leases WHERE reward_pool_id=? AND received_at<?
+                      AND verdict='ACCEPTED' AND github_uid IS NOT NULL
+                ) INSERT INTO reward_shares(pool_id,github_uid,submission,numerator,denominator)
+                    SELECT ?,github_uid,receipt_id,?,COUNT(*) OVER () FROM representatives WHERE position=1
+                """, (pool["id"], pool["closes_at"], pool["id"], pool["points"]))
+                if not conn.execute("SELECT changes()").fetchone()[0]:
+                    raise ValueError("reward pool has no accepted opener")
+                conn.execute("UPDATE reward_pools SET finalized_at=? WHERE id=?", (now, pool["id"]))
+            return len(due)
+
+    def pool_summary(self, conn, gap):
+        pool = self.reward_pool(conn, gap)
+        if not pool:
+            return {}
+        return {"reward_pool": {key: pool[key] for key in ("points", "opener_handle", "opened_at", "closes_at", "finalized_at")}}
+
+    def publication_window(self, body, supplied, raw, now):
+        if not self.signed(supplied, raw):
+            return error(401, "invalid_signature")
+        with self.transaction() as conn:
+            row = conn.execute("""SELECT p.closes_at,p.opener=l.receipt_id AS canonical FROM reward_pools p JOIN goldbach_leases l
+                ON l.reward_pool_id=p.id WHERE l.run_id=? AND l.gap=? AND l.verdict='ACCEPTED'""",
+                (body.get("run_id"),body.get("gap"))).fetchone()
+            if not row or row["closes_at"] is None:
+                return error(409, "no_accepted_pool_submission")
+            return 200, {"closes_at": row["closes_at"], "wait_seconds": max(0, row["closes_at"] - now),
+                         "canonical": bool(row["canonical"])}
+
+    def direct_task(self, conn, body, now=None):
         gap_id, kind = body.get("gap"), body.get("kind", "prove")
         if not isinstance(gap_id, str) or not isinstance(kind, str) or kind not in reductions.KINDS:
             return error(400, "invalid_task")
@@ -2214,7 +2335,12 @@ class Desk:
             return error(404, "unknown_gap")
         if gap.get("answer_review"):
             return error(409, "answer_review_required")
-        if gap.get("claims_closed") or gap.get("refutation") or self.gap_is_resolved(conn, gap_id):
+        pool = self.reward_pool(conn, gap) if kind != "cut" else None
+        cutoff = pool["closes_at"] if pool else None
+        if cutoff is not None:
+            if (now if now is not None else int(time.time())) >= cutoff:
+                return error(409, "reward_window_closed")
+        elif gap.get("claims_closed") or gap.get("refutation") or self.gap_is_resolved(conn, gap_id):
             return error(409, "task_closed")
         if kind == "cut":
             if gap.get("cut_reason"):
@@ -2240,7 +2366,7 @@ class Desk:
         with self.transaction(write=True) as conn:
             existing = conn.execute("SELECT * FROM goldbach_leases WHERE token_hash=?", (digest,)).fetchone()
             if existing is None:
-                status, result = self.direct_task(conn, body)
+                status, result = self.direct_task(conn, body, now)
                 if status != 200:
                     return status, result
                 gap = result["gap"]
@@ -2254,17 +2380,18 @@ class Desk:
                 """, (ip_key, now - 3600)).fetchone()[0]
                 if limit >= NETWORK_HOURLY_LIMIT:
                     return error(429, "network_submission_limit")
+                pool = self.reward_pool(conn, gap, allocate=True) if result["kind"] != "cut" else None
                 conn.execute("""
                     INSERT INTO goldbach_leases(token_hash,gap,statement_sha256,handle,github_uid,ip_key,
-                        claimed_at,expires_at,absolute_expires_at,kind,target_module,direct_submission)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,1)
+                        claimed_at,expires_at,absolute_expires_at,kind,target_module,direct_submission,reward_pool_id)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,1,?)
                 """, (digest, gap["id"], sha, handle, uid, ip_key, now, now + SUBMISSION_SECONDS,
-                      now + SUBMISSION_SECONDS, result["kind"], gap["module"]))
+                      now + SUBMISSION_SECONDS, result["kind"], gap["module"], pool["id"] if pool else None))
             elif (not existing["direct_submission"] or existing["github_uid"] != uid or existing["gap"] != body.get("gap")
                   or existing["kind"] != body.get("kind", "prove") or existing["target_module"] != body.get("module")
                   or existing["statement_sha256"] != body.get("statement_sha256") or existing["submitted_at"] is None):
                 return error(409, "submission_key_conflict")
-            elif existing["run_id"] is not None:
+            elif existing["run_id"] is not None or existing["received_at"] is not None:
                 try:
                     agent = agent_metadata(body.get("agent"))
                 except ValueError as exc:
@@ -2273,7 +2400,7 @@ class Desk:
                         existing["kproof_sha256"] != body.get("kproof_sha256") or
                         any(existing[k] != v for k, v in agent.items())):
                     return error(409, "submission_key_conflict")
-                return 200, {"submitted": True, "already_received": True, "submission_id": existing["head"]}
+                return 200, {"submitted": True, "already_received": True, "submission_id": existing["receipt_id"] or existing["head"]}
             status, result = self.update_lease("submit", body, authorization, now, auth=auth, connection=conn)
             if status != 200:
                 conn.rollback()
@@ -2317,7 +2444,7 @@ class Desk:
                     return error(409, "lease_has_online_worker")
                 return 200, {"instruction": "continue", "poll_after": 60}
             if action == "release":
-                if lease["run_id"] is not None:
+                if lease["run_id"] is not None or (lease["reward_pool_id"] and lease["received_at"]):
                     return error(409, "check_already_started")
                 reason = body.get("reason", "abandoned")
                 if not isinstance(reason, str) or reason not in RELEASE_REASONS:
@@ -2356,6 +2483,13 @@ class Desk:
             if lease["statement_sha256"] == reductions.digest(""):
                 return error(409, "reclaim_frozen_target")
 
+            if lease["reward_pool_id"]:
+                if not positive_id(github_uid) or "source_sha256" not in body or body.get("pr") not in (None, 0):
+                    return error(409, "shared_rewards_require_private_verified_submission")
+                cutoff, = conn.execute("SELECT closes_at FROM reward_pools WHERE id=?", (lease["reward_pool_id"],)).fetchone()
+                if cutoff is not None and now >= cutoff:
+                    return error(409, "reward_window_closed")
+
             # Private direct submission mode (zero PR until ACCEPTED).
             if "source_sha256" in body and body.get("pr") in (None, 0):
                 if auth is None and fleet is None:
@@ -2393,7 +2527,13 @@ class Desk:
                     return error(409, "lease_already_submitted")
 
                 submission_id = secrets.token_hex(20)
+                if lease["reward_pool_id"]:
+                    conn.execute("UPDATE goldbach_leases SET receipt_id=? WHERE token_hash=?", (submission_id, digest))
                 points = reductions.CREDIT_POINTS if lease["kind"] == "cut" else self.points(lease["gap"], now, conn)
+                if lease["reward_pool_id"]:
+                    locked, = conn.execute("SELECT points FROM reward_pools WHERE id=?", (lease["reward_pool_id"],)).fetchone()
+                    if locked is not None:
+                        points = locked
                 expires = now + SUBMISSION_SECONDS
                 conn.execute("""
                     UPDATE goldbach_leases SET pr = 0, head = ?, submitted_at = ?, expires_at = ?,
@@ -2528,9 +2668,16 @@ class Desk:
             retry = lease["run_id"] is not None and run_id > lease["run_id"] and conn.execute(
                 "SELECT 1 FROM goldbach_check_failures WHERE run_id=?", (lease["run_id"],)
             ).fetchone() is not None
-            if not retry and (lease["run_id"] is not None or lease["expires_at"] <= now):
+            pool_id = lease["reward_pool_id"]
+            if pool_id:
+                cutoff, = conn.execute("SELECT closes_at FROM reward_pools WHERE id=?", (pool_id,)).fetchone()
+                if lease["received_at"] is None:
+                    return error(503, "awaiting_upload_receipt")
+                if cutoff is not None and lease["received_at"] >= cutoff:
+                    return error(409, "reward_window_closed")
+            if not retry and (lease["run_id"] is not None or (not pool_id and lease["expires_at"] <= now)):
                 return error(409, "submission_unavailable")
-            if gap in self.resolved_gaps(conn):
+            if (not pool_id or cutoff is None) and gap in self.resolved_gaps(conn):
                 return error(409, "gap_already_proved")
             if conn.execute("SELECT 1 FROM goldbach_leases WHERE run_id = ?", (run_id,)).fetchone():
                 return error(409, "run_already_authorized")
@@ -2814,6 +2961,10 @@ class Desk:
         now = int(time.time())
         if path == "/api/desk/claim":
             return self.claim(body, client_ip, now, headers.get("X-Goldbach-Fleet"), headers.get("X-Goldbach-Auth"))
+        if path == "/api/desk/reward-receipt":
+            return self.reward_receipt(body, headers.get("X-Goldbach-Signature", ""), raw_body, now)
+        if path == "/api/desk/publication-window":
+            return self.publication_window(body, headers.get("X-Goldbach-Signature", ""), raw_body, now)
         if path == "/api/desk/prepare-task":
             with self.transaction() as conn:
                 return self.direct_task(conn, body)
@@ -2888,6 +3039,12 @@ class Desk:
                                     gaps, self.slug, refuted | self.contrary_gaps(proved),
                                     self.resolution_group(proved | refuted), record["manifest"].get("child_descriptions"))
                 return
+            if lease and lease["reward_pool_id"]:
+                if not lease["received_at"] or not positive_id(lease["github_uid"]):
+                    raise ValueError("shared reward requires a verified upload receipt")
+                conn.execute("""UPDATE reward_pools SET opener=?,points=?,opened_at=?,closes_at=?
+                    WHERE id=? AND opened_at IS NULL""",
+                    (lease["receipt_id"], lease["points"], now, now + 3600, lease["reward_pool_id"]))
             self.settle(conn, record["lemma_id"], kind, now, winner={
                 "handle": lease["handle"] if lease else None,
                 "run_id": record["run_id"],
@@ -2941,17 +3098,19 @@ class Desk:
                            ORDER BY COALESCE(kernel_verified_at, finished_at), finished_at, run_id
                        ) AS position
                 FROM goldbach_leases LEFT JOIN goldbach_resolution_targets USING (gap)
-                WHERE kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL AND finished_at <= ?
+                WHERE reward_pool_id IS NULL AND kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL AND finished_at <= ?
             )
             , contributions AS (
-                SELECT model, harness, points, pr, head, 1 AS accepted, 0 AS cut
+                SELECT model, harness, points, pr, head, 1 AS accepted, 0 AS cut, NULL AS pool
                 FROM accepted WHERE position = 1
                 UNION ALL
-                SELECT l.model, l.harness, {reductions.CREDIT_POINTS}, l.pr, l.head, 0, 1
+                SELECT model, harness, credit, pr, head, 1, 0, reward_pool_id FROM posted_reward_shares WHERE credited_at<=?
+                UNION ALL
+                SELECT l.model, l.harness, {reductions.CREDIT_POINTS}, l.pr, l.head, 0, 1, NULL
                 {reductions.AWARDED_CUTS} AND l.finished_at <= ?
             )
             SELECT * FROM contributions WHERE model != 'unknown' OR harness != 'unknown'
-        """, (now, now)).fetchall()
+        """, (now, now, now)).fetchall()
         def ranking(column):
             counts, scores, cuts = Counter(), Counter(), Counter()
             for row in winners:
@@ -2994,7 +3153,9 @@ class Desk:
             h_icon = harness_brand_icon(harness["name"])
             if h_icon is not None:
                 harness["icon"] = h_icon
-        return {"models": models, "harnesses": harnesses, "proofs": sum(row["accepted"] for row in winners),
+        proofs = sum(row["accepted"] for row in winners if row["pool"] is None)
+        proofs += len({row["pool"] for row in winners if row["pool"] is not None})
+        return {"models": models, "harnesses": harnesses, "proofs": proofs,
                 "providers": sorted(providers.values(), key=lambda row: (-row["points"], -row["accepted"], row["name"]))}
 
     def claim_summary_for(self, conn, gap_id, now):
@@ -3052,7 +3213,7 @@ class Desk:
         winner = conn.execute("""
             SELECT COALESCE(points, 1) AS points
             FROM goldbach_leases LEFT JOIN goldbach_resolution_targets USING (gap)
-            WHERE kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL
+            WHERE reward_pool_id IS NULL AND kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL
               AND finished_at <= ? AND COALESCE(target, goldbach_leases.gap) = ?
             ORDER BY COALESCE(kernel_verified_at, finished_at), finished_at, run_id
             LIMIT 1
@@ -3178,11 +3339,13 @@ class Desk:
                                    ORDER BY COALESCE(kernel_verified_at, finished_at), finished_at, run_id
                                ) AS position
                         FROM goldbach_leases LEFT JOIN goldbach_resolution_targets USING (gap)
-                        WHERE kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL AND finished_at <= ?
+                        WHERE reward_pool_id IS NULL AND kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL AND finished_at <= ?
                     )
                     , contributions AS (
                         SELECT handle, finished_at, points, 1 AS proof, 0 AS cut
                         FROM accepted WHERE position = 1
+                        UNION ALL
+                        SELECT handle, credited_at, credit, 1, 0 FROM posted_reward_shares WHERE credited_at<=?
                         UNION ALL
                         SELECT l.handle, l.finished_at, {reductions.CREDIT_POINTS}, 0, 1
                         {reductions.AWARDED_CUTS} AND l.finished_at <= ?
@@ -3205,8 +3368,10 @@ class Desk:
                     FROM dated GROUP BY handle
                     HAVING SUM(points) > 0 OR SUM(proof) > 0 OR SUM(cut) > 0
                     ORDER BY points DESC, accepted DESC, latest_accepted_at DESC, handle
-                """, (now, now, now, now, now, now - 3600))
+                """, (now, now, now, now, now, now, now - 3600))
             ]
+            shared_extra = conn.execute("""SELECT count(*)-count(DISTINCT reward_pool_id)
+                FROM posted_reward_shares WHERE credited_at<=?""", (now,)).fetchone()[0]
             agent_rankings = self.agent_rankings(conn, now)
         all_time = [
             {**{key: row[key] for key in ("handle", "accepted", "points", "latest_accepted_at")},
@@ -3229,7 +3394,7 @@ class Desk:
                 "all_time": all_time,
                 "hour": hour,
                 "contributors": len(all_time),
-                "proofs": sum(row["accepted"] for row in all_time),
+                "proofs": sum(row["accepted"] for row in all_time) - shared_extra,
                 "latest_accepted_at": max((row["latest_accepted_at"] for row in all_time), default=None),
             },
         }

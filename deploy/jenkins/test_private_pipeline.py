@@ -53,6 +53,7 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             "statement": "∀ n : ℕ, " * 900 + "True",
             "expires_at": int(time.time()) + 600,
         }
+        ticket_data.update(shared_rewards=True, gap="L-goldbach-demo")
         tickets = (make_upload_ticket(SECRET, ticket_data), sign_upload_ticket(SECRET, ticket_data))
         self.assertGreater(len(tickets[0]), 4096)
         self.assertLess(len(tickets[1]), 4096)
@@ -99,11 +100,58 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 self.assertEqual(list(server.submissions_dir.glob(".stage-*")), [])
                 with sqlite3.connect(server.database) as db:
                     jobs = db.execute("SELECT kind, sha, trigger FROM ci_jobs").fetchall()
+                    events = []
+                    def post(action, body):
+                        events.append((action, body))
+                        return {"stored": True}
+                    event_jobs.sync_reward_intake(db, post)
+                    event_jobs.sync_reward_intake(db, post)
+                    self.assertEqual([e[0] for e in events], ["reward-receipt", "reward-cutoff", "reward-cutoff"])
+                    self.assertLessEqual(events[0][1]["received_at"], events[1][1]["through"])
                 self.assertEqual(jobs, [("authoritative", "b" * 40, "bundle:slow:" + "b" * 40)])
             finally:
                 server.shutdown()
                 worker.join()
                 server.server_close()
+
+    def test_shared_job_retry_uses_first_receipt_and_is_enqueued_once(self):
+        import desk_outbox
+        from contextlib import closing
+        with closing(sqlite3.connect(":memory:")) as db:
+            event_jobs.initialize(db)
+            desk_outbox.initialize(db)
+            head = "a" * 40
+            with db:
+                db.execute("INSERT INTO ci_jobs VALUES(1,'authoritative',?,0,?,?)",
+                           (head, "bundle:fast:" + head, "upload:" + head))
+                db.execute("INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id) VALUES (?,?,?,?,1,1)",
+                           (head, "L-test", "f"*64, 100))
+                db.execute("INSERT INTO desk_runs VALUES(1,123)")
+                body = json.dumps({"verdict":"ERROR","run_id":123,"pr":0,"head_sha":head}).encode()
+                db.execute("INSERT INTO desk_outbox(run,attempt,payload) VALUES (123,1,?)", (body,))
+            with patch.object(desk_outbox, "signed_post"):
+                desk_outbox.drain(db, "https://desk.example/api/verdict", SECRET)
+                desk_outbox.drain(db, "https://desk.example/api/verdict", SECRET)
+            self.assertEqual(db.execute("SELECT count(*) FROM ci_jobs").fetchone()[0], 2)
+            self.assertEqual(event_jobs.receipt_payload(db, 2)["received_at"], 100)
+
+    def test_publication_waits_for_the_desk_and_checks_before_reading_source(self):
+        from contextlib import closing
+        with closing(sqlite3.connect(":memory:")) as db:
+            event_jobs.initialize(db)
+            head = "b"*40
+            db.execute("INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id) VALUES(?,?,?,?,1,1)",
+                       (head, "L-test", "f"*64, 100))
+            job = (1, 0, head, json.dumps({"lemma_id":"L-test","run_id":123}), 0)
+            with patch.object(merge_proofs, "eligible", return_value=[job]), patch.object(merge_proofs, "preflight") as preflight:
+                for result in ({"closes_at": 4000, "wait_seconds": 120, "canonical": True}, {}):
+                    with patch.object(merge_proofs, "signed_request", return_value=result):
+                        merge_proofs.drain(db, None, Path("unused"), 1, desk_url="https://example/api/desk", desk_secret=SECRET)
+                    self.assertEqual(db.execute("SELECT state FROM proof_merges WHERE job_id=1").fetchone()[0], "retry")
+                with patch.object(merge_proofs, "signed_request", return_value={"closes_at":4000, "wait_seconds":0, "canonical":False}):
+                    merge_proofs.drain(db, None, Path("unused"), 1, desk_url="https://example/api/desk", desk_secret=SECRET)
+                self.assertEqual(db.execute("SELECT state FROM proof_merges WHERE job_id=1").fetchone()[0], "skipped")
+                preflight.assert_not_called()
 
     def test_streaming_bundle_pack_and_unpack_validates_hashes_and_magic(self):
         lean_bytes = b"import Mathlib\ntheorem Conjectures.Goldbach.Demo : True := trivial\n"

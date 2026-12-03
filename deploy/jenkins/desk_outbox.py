@@ -87,16 +87,18 @@ def enqueue_runner_failures(db, since, *, now=None):
     ).fetchone()[0]
     min_job_id = max_before if min_after is None else min(max_before, min_after)
     unstarted_params = (min_job_id, cutoff, cutoff) if have_active else (min_job_id,)
+    shared_unstarted = ("OR EXISTS (SELECT 1 FROM reward_intake i WHERE i.shared=1 AND i.submission=j.sha AND j.pr=0)"
+                        if "reward_intake" in tables else "")
     unstarted = db.execute(f"""
         SELECT j.id, j.pr, j.sha FROM ci_jobs j
         JOIN jenkins_dispatches d ON d.job_id=j.id
-        WHERE j.kind='authoritative' AND j.pr>0 AND j.id>=?
+        WHERE j.kind='authoritative' AND (j.pr>0 {shared_unstarted}) AND j.id>=?
           AND d.result IN ('FAILURE', 'ABORTED', 'CANCELLED', 'UNSTABLE', 'NOT_BUILT')
           AND NOT EXISTS (SELECT 1 FROM desk_runs r WHERE r.job_id=j.id)
-          AND NOT EXISTS (
+          AND (j.pr=0 OR NOT EXISTS (
               SELECT 1 FROM ci_jobs j2 JOIN desk_runs r2 ON r2.job_id=j2.id
               WHERE j2.kind='authoritative' AND j2.pr=j.pr AND j2.sha=j.sha
-          )
+          ))
           {refused}
           {not_active}
           {not_revision_active}
@@ -150,6 +152,13 @@ def drain(db, url, secret):
             message = type(error).__name__
         else:
             with db:
+                # After the desk records the failed run, retry the same durable upload with a new run ID.
+                if json.loads(payload)["verdict"] == "ERROR" and db.execute(
+                        "SELECT 1 FROM sqlite_master WHERE name='reward_intake'").fetchone():
+                    db.execute("""INSERT OR IGNORE INTO ci_jobs(kind,sha,pr,trigger,source_delivery)
+                        SELECT j.kind,j.sha,0,'bundle:slow:' || j.sha || ':retry:' || j.id,j.source_delivery
+                        FROM ci_jobs j JOIN desk_runs r ON r.job_id=j.id
+                        JOIN reward_intake i ON i.submission=j.sha AND i.shared=1 WHERE r.run_id=? AND j.pr=0""", (run,))
                 db.execute("UPDATE desk_outbox SET delivered=1,error=NULL WHERE run=? AND attempt=?",
                            (run, attempt))
             continue

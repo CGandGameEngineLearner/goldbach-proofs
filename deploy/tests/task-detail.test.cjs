@@ -49,6 +49,13 @@ function renderMetrics(gap, lang = 'zh') {
   return context.taskClaimMetrics(gap);
 }
 
+test('shows shared funds awaiting verification after the upload cutoff', () => {
+  const gap = {resolved: true, reward_pool: {points: 100, opened_at: 10, closes_at: 3610, finalized_at: null}};
+  const html = renderMetrics(gap).outerHTML;
+  assert.match(html, /共享奖池 100 分/);
+  assert.match(html, /已截止，等待结算/);
+});
+
 test('renders independent task reports and pending verifications', () => {
   const html = renderMetrics({ reported_users: 2, active_claims: 5, pending_verifications: 3 }).outerHTML;
   assert.match(html, /2 人</);

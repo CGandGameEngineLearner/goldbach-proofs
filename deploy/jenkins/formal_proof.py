@@ -30,7 +30,7 @@ from verify_proof import (
 )
 
 COMMENT_COMMAND = re.compile(r"/goldbach-check (L-[a-z0-9]+(?:-[a-z0-9]+)*)")
-BUNDLE_TRIGGER = re.compile(r"bundle:(?:fast|slow):([0-9a-f]{40})")
+BUNDLE_TRIGGER = re.compile(r"bundle:(?:fast|slow):([0-9a-f]{40})(?::retry:[0-9]+)?")
 BYPASSED_GUARD_PATTERNS = (
     re.compile(r'^line \d+: ".*" is not allowed in a proof file\b'),
     re.compile(r'^line \d+: the word "import" after the import lines\b'),
@@ -70,6 +70,11 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     handle = ticket["handle"]
     github_uid = ticket.get("github_uid")
     gap_hint = ticket["gap"]
+    if ticket.get("shared_rewards") is True:
+        from event_jobs import receipt_payload
+        from desk_verdict import signed_post
+        signed_post(desk_url.rstrip("/") + "/reward-receipt", secret,
+                    json.dumps(receipt_payload(db, job_id)).encode(), {"stored": True})
 
     if desk_url:
         try:
@@ -155,7 +160,8 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                              "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
                 return run_id
         finally:
-            (bundle_dir / "proof.kproof").unlink(missing_ok=True)
+            if not ticket.get("shared_rewards"):
+                (bundle_dir / "proof.kproof").unlink(missing_ok=True)
             (work / "proof.kproof").unlink(missing_ok=True)
 
         if not kproof_fallback:
@@ -166,7 +172,8 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                     throttled = True
             fast_track = not throttled
     else:
-        (bundle_dir / "proof.kproof").unlink(missing_ok=True)
+        if not ticket.get("shared_rewards"):
+            (bundle_dir / "proof.kproof").unlink(missing_ok=True)
         (work / "proof.kproof").unlink(missing_ok=True)
 
     if fast_track:
