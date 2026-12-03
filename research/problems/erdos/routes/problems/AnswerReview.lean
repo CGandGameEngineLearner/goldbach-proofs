@@ -70,6 +70,85 @@ def answers.{u} (classify : ∀ {m n : ℕ}, SimpleGraph (Fin m) → SimpleGraph
     (∀ (V : Type u) (H : SimpleGraph V), ¬ G₁.IsContained H →
       ∃ c : H.edgeSet → ℕ, ¬ monochromatic G₂ H c)
 
+/-- A finite set of centres can be used to colour a host if it meets an edge of
+every target copy, and no target copy has a common endpoint on all its edges.
+For example, in a host omitting the disjoint union of a four-cycle and a
+five-cycle, the vertices of any four-cycle meet every five-cycle. -/
+theorem finiteCentresEscape {V : Type*} {k n : ℕ} (G : SimpleGraph (Fin n))
+    (H : SimpleGraph V) (centre : Fin k → V)
+    (meets : ∀ f : G.Copy H, ∃ e i, centre i ∈ (f.mapEdgeSet e).val)
+    (misses : ∀ (f : G.Copy H) (i : Fin k), ∃ e, centre i ∉ (f.mapEdgeSet e).val) :
+    ∃ c : H.edgeSet → ℕ, ¬ monochromatic G H c := by
+  classical
+  let label (e : H.edgeSet) : Option (Fin k) :=
+    if h : ∃ i, centre i ∈ e.val then some h.choose else none
+  have incident (e : H.edgeSet) (i : Fin k) (hi : label e = some i) :
+      centre i ∈ e.val := by
+    unfold label at hi
+    split at hi <;> rename_i h
+    · exact Option.some.inj hi ▸ h.choose_spec
+    · contradiction
+  let encode : Option (Fin k) → ℕ := fun o => o.elim 0 (fun i => i.val + 1)
+  have inj : Function.Injective encode := by
+    intro a b h
+    cases a <;> cases b <;> simp_all [encode, Fin.ext_iff]
+  refine ⟨fun e => encode (label e), ?_⟩
+  rintro ⟨f, j, hj⟩
+  obtain ⟨e, i, hi⟩ := meets f
+  obtain ⟨t, ht⟩ : ∃ t, label (f.mapEdgeSet e) = some t := by
+    simp [label, show ∃ t, centre t ∈ (f.mapEdgeSet e).val from ⟨i, hi⟩]
+  obtain ⟨d, hd⟩ := misses f t
+  exact hd (incident _ _ ((inj ((hj d).trans (hj e).symm)).trans ht))
+
+/-- The disconnected forbidden graph above gives a four-centre colouring whenever
+the host contains a four-cycle. Hosts without a four-cycle use the forest
+decomposition of Erdős and Hajnal. -/
+theorem disjointCycleEscape {V : Type*} (H : SimpleGraph V)
+    (a : (SimpleGraph.cycleGraph 4).Copy H)
+    (h : ¬ ((SimpleGraph.cycleGraph 4).sum (SimpleGraph.cycleGraph 5)).IsContained H) :
+    ∃ c : H.edgeSet → ℕ, ¬ monochromatic (SimpleGraph.cycleGraph 5) H c := by
+  classical
+  apply finiteCentresEscape _ H a
+  · intro f
+    have overlap : ∃ (i : Fin 4) (j : Fin 5), a i = f j := by
+      by_contra! disjoint
+      apply h
+      let g : Fin 4 ⊕ Fin 5 → V := Sum.elim a f
+      have inj : Function.Injective g := by
+        intro x y eq
+        cases x <;> cases y
+        · exact congrArg Sum.inl (a.injective eq)
+        · exact False.elim (disjoint _ _ eq)
+        · exact False.elim (disjoint _ _ eq.symm)
+        · exact congrArg Sum.inr (f.injective eq)
+      refine ⟨⟨⟨g, ?_⟩, inj⟩⟩
+      intro x y adj
+      cases x <;> cases y
+      · exact a.toHom.map_rel' adj
+      · simp [SimpleGraph.sum] at adj
+      · simp [SimpleGraph.sum] at adj
+      · exact f.toHom.map_rel' adj
+    obtain ⟨i, j, eq⟩ := overlap
+    have next : ∀ j : Fin 5, (SimpleGraph.cycleGraph 5).Adj j (j+1) := by decide
+    refine ⟨⟨s(j,j+1), next j⟩, i, ?_⟩
+    change a i ∈ s(f j, f (j+1))
+    exact Sym2.mem_iff.mpr (Or.inl eq)
+  · intro f i
+    let e : (SimpleGraph.cycleGraph 5).edgeSet := ⟨s(0,1), by decide⟩
+    let d : (SimpleGraph.cycleGraph 5).edgeSet := ⟨s(2,3), by decide⟩
+    by_cases he : a i ∈ (f.mapEdgeSet e).val
+    · refine ⟨d, ?_⟩
+      change a i ∈ s(f 0, f 1) at he
+      change a i ∉ s(f 2, f 3)
+      intro hd
+      rcases Sym2.mem_iff.mp he with h0 | h1 <;>
+        rcases Sym2.mem_iff.mp hd with h2 | h3
+      · exact (by decide : (0 : Fin 5) ≠ 2) (f.injective (h0.symm.trans h2))
+      · exact (by decide : (0 : Fin 5) ≠ 3) (f.injective (h0.symm.trans h3))
+      · exact (by decide : (1 : Fin 5) ≠ 2) (f.injective (h1.symm.trans h2))
+      · exact (by decide : (1 : Fin 5) ≠ 3) (f.injective (h1.symm.trans h3))
+    · exact ⟨e, he⟩
+
 end P596
 
 namespace P626
