@@ -36893,6 +36893,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p338",
+        "plain_statement": {
+          "zh": "Erdős #338 · 加法基的受限阶、统一界与等阶判据",
+          "en": "Erdős #338 · Existence, uniform bounds and an equal-order test for additive bases"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/338 。加法基的受限阶、统一界与等阶判据。 原题三问依次对应模剩余类完备性、只依赖普通阶的统一上界、Newton 行列式数位给出的等阶判据。统一上界取待证的肯定方向。有限删除结论与模判据见 Chen–Yang–Zhao 的 arXiv:2611.33191v1。已有证明 PR #7629 涵盖模判据。",
+          "en": "The restricted order of a basis is the least integer $t$ (if it exists) such that every large integer is the sum of at most $t$ distinct summands from $A$. What are necessary and sufficient conditions that this exists? Can it be bounded (when it exists) in terms of the order of the basis? What are necessary and sufficient conditions that this is equal to the order of the basis? Original question: https://www.erdosproblems.com/338 The three original questions are addressed by local completeness, a conjectural order bound uniform over all bases, and a Newton determinant digit test for equality of orders. Chen–Yang–Zhao, arXiv:2611.33191v1, prove the finite-deletion implication and the modular criterion. Independent proof submission #7629 concerns the modular criterion."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet ordinary (A : Set ℕ) (h : ℕ) : Prop :=\n  ∀ᶠ n : ℕ in atTop, ∃ S : Multiset ℕ,\n    (∀ a ∈ S, a ∈ A) ∧ S.card ≤ h ∧ S.sum = n\nlet restricted (A : Set ℕ) (h : ℕ) : Prop :=\n  ∀ᶠ n : ℕ in atTop, ∃ S : Finset ℕ,\n    (∀ a ∈ S, a ∈ A) ∧ S.card ≤ h ∧ S.sum id = n\nlet locallyComplete (A : Set ℕ) : Prop :=\n  ∀ q : ℕ, 0 < q → ∀ v : ℕ, ∃ S : Finset ℕ,\n    (∀ a ∈ S, a ∈ A) ∧ Nat.ModEq q (S.sum id) v\nlet digit (A : Set ℕ) (h n : ℕ) : ℕ :=\n  let B := 1 + h.factorial * 2^(n+h)\n  let powers (k : ℕ) : ℤ := (h : ℤ) +\n    ∑ a ∈ (Finset.Icc 1 n).filter (fun a => a ∈ A), ((B : ℤ)^(k*a))\n  let M : Matrix (Fin h) (Fin h) ℤ := fun i j =>\n    if j.val ≤ i.val then powers (i.val+1-j.val)\n    else if j.val = i.val+1 then (j.val : ℤ) else 0\n  (M.det.toNat / B^n) % B\n(∀ A : Set ℕ, (∃ h, ordinary A h) →\n  ((∃ t, restricted A t) ↔ locallyComplete A)) ∧\n(∃ f : ℕ → ℕ, ∀ (A : Set ℕ) (h : ℕ), ordinary A h →\n  (∃ t, restricted A t) → restricted A (f h)) ∧\n(∀ (A : Set ℕ) (h : ℕ), ordinary A h → (∀ j < h, ¬ ordinary A j) →\n  ((restricted A h ∧ ∀ j < h, ¬ restricted A j) ↔\n    ∀ᶠ n : ℕ in atTop, 0 < digit A h n)) ∧\n(∀ A : Set ℕ, (∀ F : Finset ℕ, ∃ h, ordinary (A \\ (F : Set ℕ)) h) →\n  ∃ t, restricted A t)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/338.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P338.lean",
+        "module": "Conjectures.Erdos.P338",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p340",
         "plain_statement": {
           "zh": "Erdős #340 · 贪心西顿序列计数函数的增长指数",
@@ -43071,6 +43091,12 @@
             "id": "L-erdos-p332",
             "zh": "Erdős #332 · 保证反复出现的差有界间隔的条件",
             "en": "Erdős #332 · A sufficient density condition for bounded gaps in recurrent differences",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p338",
+            "zh": "Erdős #338 · 加法基的受限阶、统一界与等阶判据",
+            "en": "Erdős #338 · Existence, uniform bounds and an equal-order test for additive bases",
             "route_source": "problems"
           },
           {
