@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-blue-linnik-short-two-power-variance",
+  "statement": "by\n  classical\n  exact\n    let w := fun p : ℕ => if p.Prime then Real.log (p:ℝ) else 0\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let L := Nat.log 2 N / 20\n      let D₂ := ((Finset.Icc 1 L).powersetCard 2).image (fun J => ∑ j ∈ J, (2:ℕ)^j)\n      let A := fun m : ℕ => (∑ d ∈ D₂, w (m-d)) / (D₂.card:ℝ)\n      (∑ m ∈ (Finset.Ico 1 N).filter Odd, (A m - 2)^2) ≤ (N:ℝ)",
+  "plain_statement": {
+    "zh": "蓝队 · 控制两幂短移位的真素数质量方差",
+    "en": "Blue · Bound the prime-mass variance for two short power shifts"
+  },
+  "brief": {
+    "zh": "取 L=⌊log₂N/20⌋ 和由两个不同指数生成的 D₂。对 1≤m<N 的奇数，以 D₂ 的大小归一化 Σ_{d∈D₂}w(m−d)，其中 w(p)=log p 于素数。求相对中心值 2 的方差总和至多 N。按差 d−d′ 展开，单列零差项和小模数的局部峰值。 Li–Liu 式 (31) 和命题 3.2 逐差给方差 O(N)，其中原上界常数 C₁B₂₂−2 大于 1。新题要求原真素数权的常数 1。若同窗三幂方差至多 2N，反射 Cauchy 给两组归一化质量的乘积和至少 (2−√2−o(1))N。重复指数的 O(L⁴) 组在线性主尺度下贡献 o(NL⁵)。这就给出短五幂一阶矩，结合新验收的奇异因子二阶矩可接正比例好移位。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Set L=⌊log₂N/20⌋ and form D₂ from two distinct exponents. Average the prime-log weight over shifts from D₂. Sum the squared deviation from 2 over odd m<N. Bound the sum by N. Expand by shift difference and separate zero differences and small-modulus peaks. Li and Liu, equation (31) and Proposition 3.2, give a coarse O(N) variance bound. This task asks for constant one. A matching three-power bound of 2N gives a positive reflected product by Cauchy–Schwarz. Repeated exponents cost o(NL⁵). The verified singular-factor second moment then supports the positive-proportion result. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/html/2610.15784v1#S4.E31",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-linnik-five-unconditional"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.LinnikFiveUnconditional"
+  ]
+}
