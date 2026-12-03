@@ -988,6 +988,56 @@ private unsafe def restoreDependencies (initial : Kernel.Environment) (full : En
     base ← restoreDelta base constants
   return base
 
+private def isRecordedAux (stmtEnv : Environment) (n : Name) : Bool :=
+  (`ResearchChecker.recorded).isPrefixOf n && n != `ResearchChecker.recorded &&
+    (stmtEnv.find? n).isNone
+
+/-- Collect compiler-generated safe auxiliary definitions reachable from `root`
+that were newly added to `stmtEnv'` under `ResearchChecker.recorded.*`
+(such as `match_1`, `_sparseCasesOn_*`, or lifted `let rec` definitions). -/
+private partial def collectRecordedAuxDefs (stmtEnv stmtEnv' : Environment) (root : Expr) :
+    Std.HashMap Name ConstantInfo := Id.run do
+  let mut acc : Std.HashMap Name ConstantInfo := {}
+  let mut queue : Array Name := #[]
+  for c in root.getUsedConstantsAsSet do
+    if isRecordedAux stmtEnv c then queue := queue.push c
+  let mut idx := 0
+  while idx < queue.size do
+    let n := queue[idx]!
+    idx := idx + 1
+    if !acc.contains n then
+      match stmtEnv'.find? n with
+      | some ci@(.defnInfo d) =>
+        if d.safety == .safe then
+          acc := acc.insert n ci
+          for c in ci.getUsedConstantsAsSet do
+            if isRecordedAux stmtEnv c && !acc.contains c then
+              queue := queue.push c
+      | _ => pure ()
+  return acc
+
+/-- Unfold kernel-checked auxiliary definitions in `auxDefs` out of `e` within a
+bounded pass limit so the recorded statement rests solely on constants from the
+pinned library and definitions root. -/
+private def inlineRecordedAuxDefs (auxDefs : Std.HashMap Name ConstantInfo) (e : Expr) : Expr :=
+  if auxDefs.isEmpty then e
+  else
+    let rec go : Nat → Expr → Expr
+      | 0, expr => expr
+      | fuel + 1, expr =>
+        let expr' := expr.replace fun sub =>
+          match sub with
+          | .const n us =>
+            match auxDefs[n]? with
+            | some (.defnInfo d) =>
+              if d.levelParams.length == us.length then
+                some (d.value.instantiateLevelParams d.levelParams us)
+              else none
+            | _ => none
+          | _ => none
+        if expr' == expr then expr else go fuel expr'
+    go 16 e
+
 unsafe def verifyLoaded (ctx : StmtContext) (mod : Name) (stmt kind : String)
     (projectModules : Array Name) (defsModules : Array Name)
     (consts : Std.HashMap Name ConstantInfo) (modExtras : Option (Array Name))
@@ -1039,15 +1089,30 @@ unsafe def verifyLoaded (ctx : StmtContext) (mod : Name) (stmt kind : String)
     return (1, out ++ rej)
   let some rec := stmtEnv'.find? `ResearchChecker.recorded
     | return formatReject "statement" "the recorded statement did not produce a declaration"
+  let auxDefs := collectRecordedAuxDefs stmtEnv stmtEnv' rec.type
+  unless auxDefs.isEmpty do
+    try
+      discard <| libEnv.replay auxDefs
+    catch e =>
+      return formatReject "statement" s!"the kernel refused an auxiliary declaration in the recorded statement: {e}"
+  let recType := inlineRecordedAuxDefs auxDefs rec.type
   let mut sw : Walk := {}
-  for c in rec.type.getUsedConstantsAsSet do
-    sw := ((walk (fun n => if (libEnv.find? n).isSome then checked n else none) c).run sw).2
+  let walkLib := fun n => if (libEnv.find? n).isSome then checked n else none
+  for c in recType.getUsedConstantsAsSet do
+    sw := ((walk walkLib c).run sw).2
+  for (_, ci) in auxDefs.toList do
+    for c in ci.getUsedConstantsAsSet do
+      unless auxDefs.contains c do
+        sw := ((walk walkLib c).run sw).2
   unless sw.missing.isEmpty do
     return formatReject "statement" s!"the recorded statement rests on declarations that are not in the pinned library or the definitions root as the kernel accepted them: {sw.missing.toList}. Write it as one term that needs no auxiliary declaration"
+  let stmtExtra := sw.axioms.filter (!allowedAxioms.contains ·)
+  unless stmtExtra.isEmpty do
+    return formatReject "statement" s!"the recorded statement rests on axioms outside the allowlist: {stmtExtra.toList}"
   unless rec.levelParams.length == thm.levelParams.length do
     return formatReject "statement" s!"universe parameters differ: recorded {rec.levelParams}, proved {thm.levelParams}"
   let us := thm.levelParams.map mkLevelParam
-  let recorded := rec.type.instantiateLevelParams rec.levelParams us
+  let recorded := recType.instantiateLevelParams rec.levelParams us
   let mut goal := if kind == "refute" then mkApp (mkConst ``Not) recorded else recorded
   let mut children : Array (Expr × String) := #[]
   if kind == "reduce" then
