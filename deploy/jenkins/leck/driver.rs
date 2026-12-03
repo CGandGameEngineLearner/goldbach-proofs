@@ -77,12 +77,15 @@ fn judge(
         "registered target mismatch"
     );
     let statement = fs::read_to_string(args.input_dir.join("expected"))?;
+    let goal_started = Instant::now();
     let parent = session.prepare_goal(&statement)?;
+    let goal_ms = goal_started.elapsed().as_millis();
     let policy = json!({"kind": sub.kind, "statement": statement});
     // The SDK freezes an elaborated goal object. Its identity includes that
     // object's digest as well as its source index. Return the issued handle.
     let mut row = json!({"reference_goal": parent.key(), "reference_source": parent.source(), "pinned_imports": 0});
     let req = verify_request(prepared, args);
+    let module_started = Instant::now();
     let result = match pin {
         Some(p) => session.verify_with_imports(p, &req),
         None => session.verify_module(&req),
@@ -95,6 +98,8 @@ fn judge(
         }
     };
     row["pinned_imports"] = json!(checked.pinned_imports());
+    let module_ms = module_started.elapsed().as_millis();
+    let effective_started = Instant::now();
     let mut inspection = None;
     let effective_text = match sub.kind {
         Kind::Check => None,
@@ -132,9 +137,13 @@ fn judge(
         None => parent,
     };
     row["effective_goal"] = json!(effective.key());
+    let effective_ms = effective_started.elapsed().as_millis();
+    let theorem_started = Instant::now();
     let theorem = checked
         .theorem(&sub.theorem)
         .check_with_policy(&effective, &policy);
+    row["stages_ms"] = json!({"reference_goal": goal_ms, "module": module_ms,
+        "effective_goal_and_inspection": effective_ms, "theorem_and_policy": theorem_started.elapsed().as_millis()});
     let mut report = serde_json::to_value(theorem)?;
     if let Some(data) = inspection {
         report["inspection"] = serde_json::to_value(data)?;
@@ -155,6 +164,7 @@ fn run() -> Result<u8> {
     let mut config = SessionConfig::new(&args.toolchain_dir, &args.store);
     config.baseline = basis.baseline.clone();
     let mut session = Session::new(config)?;
+    let pin_started = Instant::now();
     let pin = if args.warm_imports.is_some() {
         Some(
             session
@@ -164,6 +174,8 @@ fn run() -> Result<u8> {
     } else {
         None
     };
+    let pin_ms = pin_started.elapsed().as_millis();
+    let warm_started = Instant::now();
     let warmed = match &pin {
         Some(p) => session.warm_imports(p, args.threads_per_module.get())?,
         None => 0,
@@ -173,7 +185,8 @@ fn run() -> Result<u8> {
         output,
         "{}",
         json!({"issued_imports": pin.as_ref().map_or(0, |p| p.report().modules.len()),
-        "warmed_prefix": warmed, "setup_ms": start.elapsed().as_millis()})
+        "warmed_prefix": warmed, "setup_ms": start.elapsed().as_millis(),
+        "pin_ms": pin_ms, "warm_ms": warm_started.elapsed().as_millis()})
     )?;
     output.flush()?;
     let mut status = 0;

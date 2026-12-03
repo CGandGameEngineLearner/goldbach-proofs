@@ -186,7 +186,10 @@ def decode(result, module, kind, stmt, expected, proof, project, request_id, fou
             raise JudgeError("Witness uses a different proposition or context")
         stats = {"reused": sum(m["state"] == "reused" for m in r["modules"]),
                  "modules": len(r["modules"]), "target_replays": target["replay_count"],
-                 "pinned_imports": pinned, "goal_cache_hit": r.get("goal_cache_hit"), "sdk_ms": r.get("timings_ms", {})}
+                 "pinned_imports": pinned, "goal_cache_hit": r.get("goal_cache_hit"),
+                 "sdk_ms": r.get("timings_ms", {}), "request_ms": row.get("stages_ms", {})}
+        if row["line"] == 1:
+            stats["setup"] = {k: setup[k] for k in ("setup_ms", "pin_ms", "warm_ms", "warmed_prefix") if k in setup}
         return manifest, stats, sha(expected.encode()), reference, r["goal"]
     except (KeyError, TypeError, ValueError, AttributeError) as exc:
         if isinstance(exc, JudgeRejected):
