@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p802",
+  "statement": "letI := Classical.propDecidable;\nlet averageDegree {α : Type} [Fintype α] (G : SimpleGraph α) [DecidableRel G.Adj] : ℚ :=\n  (∑ v, (G.degree v : ℚ)) / (Fintype.card α : ℚ);\n∀ r : ℕ, ∃ c > (0 : ℝ), ∀ n : ℕ, ∀ G : SimpleGraph (Fin n),\n  G.CliqueFree r →\n    c * (Real.log (averageDegree G : ℝ) / (averageDegree G : ℝ)) * (n : ℝ) ≤ (G.indepNum : ℝ)",
+  "plain_statement": {
+    "zh": "Erdős #802 · 无团图的独立数对数下界",
+    "en": "Erdős #802 · Main statement (erdos_802)"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/802 。固定来源中的 erdos_802 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+    "en": "Is it true that any $K_r$-free graph on $n$ vertices with average degree $t$ contains an independent set on $$\\gg_r \\frac{\\log t}{t}n$$ many vertices? A conjecture of Ajtai, Erdős, Komlós, and Szemerédi [AEKS81]. Original question: https://www.erdosproblems.com/802"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/802.lean#L51",
+  "imports": []
+}

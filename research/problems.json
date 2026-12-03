@@ -35573,6 +35573,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p802",
+        "statement": "letI := Classical.propDecidable;\nlet averageDegree {α : Type} [Fintype α] (G : SimpleGraph α) [DecidableRel G.Adj] : ℚ :=\n  (∑ v, (G.degree v : ℚ)) / (Fintype.card α : ℚ);\n∀ r : ℕ, ∃ c > (0 : ℝ), ∀ n : ℕ, ∀ G : SimpleGraph (Fin n),\n  G.CliqueFree r →\n    c * (Real.log (averageDegree G : ℝ) / (averageDegree G : ℝ)) * (n : ℝ) ≤ (G.indepNum : ℝ)",
+        "plain_statement": {
+          "zh": "Erdős #802 · 无团图的独立数对数下界",
+          "en": "Erdős #802 · Main statement (erdos_802)"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/802 。固定来源中的 erdos_802 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
+          "en": "Is it true that any $K_r$-free graph on $n$ vertices with average degree $t$ contains an independent set on $$\\gg_r \\frac{\\log t}{t}n$$ many vertices? A conjecture of Ajtai, Erdős, Komlós, and Szemerédi [AEKS81]. Original question: https://www.erdosproblems.com/802"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/802.lean#L51",
+        "imports": [],
+        "module": "Conjectures.Erdos.P802",
+        "file": "lean/Conjectures/Erdos/P802.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p810",
         "statement": "letI := Classical.propDecidable;\nopen Filter in\nlet PairwiseDistinct4 {α : Type _} (a b c d : α) : Prop :=\n  a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d;\nlet IsC4 {n : ℕ} (G : SimpleGraph (Fin n)) (a b c d : Fin n) : Prop :=\n  PairwiseDistinct4 a b c d ∧\n    G.Adj a b ∧ G.Adj b c ∧ G.Adj c d ∧ G.Adj d a;\nlet C4RainbowColoring {n : ℕ} (G : SimpleGraph (Fin n))\n    (color : Fin n → Fin n → Fin n) : Prop :=\n  (∀ a b, G.Adj a b → color a b = color b a) ∧\n    ∀ a b c d, IsC4 G a b c d →\n      PairwiseDistinct4 (color a b) (color b c) (color c d) (color d a);\n∃ ε > 0, ∀ᶠ n in atTop,\n    ∃ G : SimpleGraph (Fin n), ∃ color : Fin n → Fin n → Fin n,\n      ε * (n : ℝ) ^ 2 ≤ (G.edgeSet.ncard : ℝ) ∧ C4RainbowColoring G color",
         "plain_statement": {
@@ -36835,6 +36855,12 @@
             "id": "L-erdos-p768",
             "zh": "Erdős #768 · 带同余条件的除数",
             "en": "Erdős #768 · Main statement erdos_768",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p802",
+            "zh": "Erdős #802 · 无团图的独立数对数下界",
+            "en": "Erdős #802 · Main statement (erdos_802)",
             "route_source": "problems"
           },
           {
@@ -38817,8 +38843,8 @@
         "reductions": true,
         "imports": [],
         "depends_on": [],
-        "module": "Conjectures.OddPerfect.ShortOrderCap",
         "file": "lean/Conjectures/OddPerfect/ShortOrderCap.lean",
+        "module": "Conjectures.OddPerfect.ShortOrderCap",
         "track": "blue-factor-chains",
         "route_source": "blue-factor-chains"
       },
@@ -38840,8 +38866,8 @@
         "reductions": true,
         "imports": [],
         "depends_on": [],
-        "module": "Conjectures.OddPerfect.ShortOrderCoverage",
         "file": "lean/Conjectures/OddPerfect/ShortOrderCoverage.lean",
+        "module": "Conjectures.OddPerfect.ShortOrderCoverage",
         "track": "blue-factor-chains",
         "route_source": "blue-factor-chains"
       },
@@ -38863,8 +38889,8 @@
         "reductions": true,
         "imports": [],
         "depends_on": [],
-        "module": "Conjectures.OddPerfect.CoprimeSquareRepair",
         "file": "lean/Conjectures/OddPerfect/CoprimeSquareRepair.lean",
+        "module": "Conjectures.OddPerfect.CoprimeSquareRepair",
         "track": "red-escape",
         "route_source": "red-escape"
       },
@@ -38886,8 +38912,8 @@
         "reductions": true,
         "imports": [],
         "depends_on": [],
-        "module": "Conjectures.OddPerfect.SingleDeficitSeeds",
         "file": "lean/Conjectures/OddPerfect/SingleDeficitSeeds.lean",
+        "module": "Conjectures.OddPerfect.SingleDeficitSeeds",
         "track": "red-escape",
         "route_source": "red-escape"
       }
