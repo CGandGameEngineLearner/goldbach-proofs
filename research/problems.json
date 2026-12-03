@@ -37633,6 +37633,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p436",
+        "plain_statement": {
+          "zh": "Erdős #436 · 连续幂剩余首次出现位置的上极限及其有限判据",
+          "en": "Erdős #436 · First runs of power residues and a finite Galois criterion for their limiting thresholds"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/436 。连续幂剩余首次出现位置的上极限及其有限判据。 任给界 B，在从 1 到 B+m−1 的整数的 k 次根共同生成的分裂域上检验全部伽罗瓦自同构，即可判定 Λ(k,m) ≤ B。原题关于奇数 k 的三连幂剩余取肯定方向，k≥5 的一般情形仍待证明。 对 k≥3 另给出随 k 增长的指数下界。",
+          "en": "If $p$ is a prime and $k,m\\geq 2$ then let $r(k,m,p)$ be the minimal $r$ such that $r,r+1,\\ldots,r+m-1$ are all $k$th power residues modulo $p$. Let\\[\\Lambda(k,m)=\\limsup_{p\\to \\infty} r(k,m,p).\\]Is it true that $\\Lambda(k,2)$ is finite for all $k$? Is $\\Lambda(k,3)$ finite for all odd $k$? How large are they? Original question: https://www.erdosproblems.com/436 At each bound B the proposed finite test uses the common splitting field of the k-th root polynomials through B+m−1. The statement gives the cutoff criterion for every k,m≥2, separates the infinite and finite cases, and proposes finiteness for odd k and runs of three. General odd k≥5 remains conjectural. A further target gives a uniform exponential lower bound as k grows."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet firstRun (k m p : ℕ) : WithTop ℕ :=\n  ⨅ r : {r : ℕ // 0 < r ∧ ∀ i < m, ((r + i : ℕ) : ZMod p) ≠ 0 ∧\n    ∃ x : ZMod p, x ^ k = ((r + i : ℕ) : ZMod p)}, ((r.val : ℕ) : WithTop ℕ)\nlet Λ (k m : ℕ) := limsup (firstRun k m) (atTop ⊓ Filter.principal {p : ℕ | p.Prime})\nlet poly (k m B : ℕ) : Polynomial ℚ :=\n  ∏ t ∈ Finset.Icc 1 (B + m - 1), (Polynomial.X ^ k - Polynomial.C (t : ℚ))\nlet cutoff (k m B : ℕ) : Prop :=\n  let K := (poly k m B).SplittingField\n  ∀ σ : K ≃ₐ[ℚ] K, ∃ r ∈ Finset.Icc 1 B, ∀ i < m,\n    ∃ x : K, x ^ k = ((r + i : ℕ) : K) ∧ σ x = x\n(∀ k ≥ 2, ∀ m ≥ 2, ∀ B : ℕ, Λ k m ≤ (B : WithTop ℕ) ↔ cutoff k m B) ∧\n  (∀ k ≥ 2, Λ k 2 < ⊤) ∧\n  (∀ k ≥ 3, Odd k → Λ k 3 < ⊤) ∧\n  (∀ k ≥ 2, Even k → Λ k 3 = ⊤) ∧\n  (∀ k ≥ 2, ∀ m ≥ 4, Λ k m = ⊤) ∧\n  (∀ k ≥ 3, ∀ m ≥ 2, ((2 ^ (k / Nat.gcd k 2) : ℕ) : WithTop ℕ) ≤ Λ k m) ∧\n  Λ 2 2 = 9 ∧ Λ 3 2 = 77 ∧ Λ 4 2 = 1224 ∧ Λ 5 2 = 7888 ∧\n  Λ 6 2 = 202124 ∧ Λ 7 2 = 1649375 ∧ Λ 3 3 = 23532\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/436.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "module": "Conjectures.Erdos.P436",
+        "file": "lean/Conjectures/Erdos/P436.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p44",
         "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\nlet sidon := fun A : Set ℕ => ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A,\n  a+b = c+d → (a=c ∧ b=d) ∨ (a=d ∧ b=c);\n∀ (N : ℕ) (A : Finset ℕ), 1 ≤ N → A ⊆ Finset.Icc 1 N → sidon (A : Set ℕ) →\n ∀ ε : ℝ, 0 < ε → ∃ (M : ℕ) (B : Finset ℕ), B ⊆ Finset.Icc (N+1) M ∧\n A ∪ B ⊆ Finset.Icc 1 M ∧ sidon ((A ∪ B : Finset ℕ) : Set ℕ) ∧\n (1-ε)*Real.sqrt M ≤ ((A ∪ B).card : ℝ)\n)",
         "plain_statement": {
@@ -43293,6 +43313,12 @@
             "id": "L-erdos-p430",
             "zh": "Erdős #430 · 贪心构造的递减整数列",
             "en": "Erdős #430 · Main statement erdos_430",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p436",
+            "zh": "Erdős #436 · 连续幂剩余首次出现位置的上极限及其有限判据",
+            "en": "Erdős #436 · First runs of power residues and a finite Galois criterion for their limiting thresholds",
             "route_source": "problems"
           },
           {
