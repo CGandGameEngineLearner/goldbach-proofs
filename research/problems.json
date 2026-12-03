@@ -34993,6 +34993,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1186",
+        "plain_statement": {
+          "zh": "Erdős #1186 · 双色整数区间内单色等差数列的密度界",
+          "en": "Erdős #1186 · Bounds for monochromatic progression densities in two-coloured intervals"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1186 。双色整数区间内单色等差数列的密度界。 每个递增等差数列计一次。对所有长度给出上下界，对长度三另给精确分数形式的已知界。",
+          "en": "Let $\\delta_k$ be such that in any $2$-colouring of $\\{1,\\ldots,n\\}$ there exist at least $(\\delta_k+o(1))n^2$ many monochromatic $k$-term arithmetic progressions. Give reasonable bounds (or even an asymptotic formula) for $\\delta_k$. Original question: https://www.erdosproblems.com/1186 Count each increasing progression once. The statement bounds the density in every length and includes the stronger rational bounds at length three."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet mono (f : ℕ → Bool) (k a d : ℕ) : Prop :=\n  ∀ i : Fin k, f (a + i.val * d) = f a\nlet count (n k : ℕ) (f : ℕ → Bool) : ℕ :=\n  if k = 1 then n else (((Finset.range n) ×ˢ (Finset.range n)).filter (fun p =>\n    0 < p.2 ∧ p.1 + (k-1)*p.2 < n ∧ mono f k p.1 p.2)).card\nlet δ (k : ℕ) : ℝ := liminf (fun n : ℕ =>\n  ((sInf (Set.range (count n k)) : ℕ) : ℝ) / (n : ℝ)^2) atTop\nlet ramsey (k w : ℕ) : Prop := ∀ f : ℕ → Bool,\n  ∃ a d : ℕ, 0 < d ∧ a + (k-1)*d < w ∧ mono f k a d\nδ 1 = 0 ∧ δ 2 = 1/4 ∧\n(∀ k : ℕ, 2 ≤ k → ∃ w : ℕ, IsLeast {m | ramsey k m} w ∧\n  1 / ((w : ℝ) * ((w : ℝ)-1)^2) ≤ δ k ∧\n  δ k ≤ 1 / (((k : ℝ)-1) * (2 : ℝ)^k)) ∧\n(1675 / 32768 ≤ δ 3 ∧ δ 3 ≤ 117 / 2192)\n)",
+        "source": "https://www.erdosproblems.com/1186",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1186.lean",
+        "module": "Conjectures.Erdos.P1186",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1191",
         "plain_statement": {
           "zh": "Erdős #1191 · 无穷 Sidon 集计数函数的对数因子",
@@ -42501,6 +42521,12 @@
             "id": "L-erdos-p1184",
             "zh": "Erdős #1184 · 短区间内具有大素因子的整数",
             "en": "Erdős #1184 · Main statement erdos_1184",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1186",
+            "zh": "Erdős #1186 · 双色整数区间内单色等差数列的密度界",
+            "en": "Erdős #1186 · Bounds for monochromatic progression densities in two-coloured intervals",
             "route_source": "problems"
           },
           {
