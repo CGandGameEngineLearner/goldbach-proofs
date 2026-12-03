@@ -182,7 +182,8 @@ class JudgeContract(unittest.TestCase):
         self.assertFalse(shadow.compare(["rejected", "statement"], lambda: manifest)["match"])
         self.assertEqual(authority.publication_files(manifest, self.root), {})
         marker = {"generation": "a", "roots": [], "bundle": "b"}
-        provenance = {"engine": "leck", "version": "0.3.1", "module_parts": ["0" * 64],
+        version = json.loads((authority.HERE / "leck/engine.json").read_bytes())["version"]
+        provenance = {"engine": "leck", "version": version, "module_parts": ["0" * 64],
                       "authority": authority.authority_id(marker),
                       **{k: "1" * 64 for k in ("goal", "reference_goal", "effective", "statement")}}
         manifest["source_judge"] = provenance
