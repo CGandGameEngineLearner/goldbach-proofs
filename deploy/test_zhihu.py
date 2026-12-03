@@ -549,7 +549,6 @@ class ZhihuLinkTests(unittest.TestCase):
 
     def test_previous_participant_flags_upgrade_to_highest_id_and_preserve_all_records(self):
         from PIL import Image
-        from participant_duplicates import duplicate_report
         import sponsors
         path = self.directory / "partitioned.sqlite3"
         with closing(sqlite3.connect(path)) as db:
@@ -574,10 +573,6 @@ class ZhihuLinkTests(unittest.TestCase):
             data_query = ("SELECT id,owner,name,png,state,submitted,kind,display_position "
                           "FROM sponsor_logos ORDER BY id")
             before = db.execute(data_query).fetchall()
-            report = duplicate_report(db)
-            self.assertEqual((report["duplicate_account_count"], report["extra_unit_count"]), (3, 5))
-            self.assertEqual({account["uid"]: [unit["id"] for unit in account["units"] if unit["keep"]]
-                              for account in report["accounts"]}, {"a": [3], "b": [6], "c": [8]})
             # An installation may already have flagged extras using the previous ranking and locked its primaries.
             db.executescript("""
                 ALTER TABLE sponsor_logos ADD COLUMN participant_duplicate INTEGER NOT NULL DEFAULT 0;
@@ -585,13 +580,11 @@ class ZhihuLinkTests(unittest.TestCase):
                 CREATE UNIQUE INDEX one_participant_per_owner ON sponsor_logos(owner)
                     WHERE kind='participant' AND participant_duplicate=0;
             """)
-            self.assertEqual(duplicate_report(db), report)
             self.assertEqual(db.execute("SELECT id FROM sponsor_logos WHERE participant_duplicate=1 ORDER BY id").fetchall(),
                              [(2,), (3,), (5,), (6,), (8,)])
             for _ in range(2):
                 sponsors.setup(db)
                 self.assertEqual(db.execute(data_query).fetchall(), before)
-                self.assertEqual(duplicate_report(db), report)
                 kept = db.execute("SELECT id FROM sponsor_logos WHERE participant_duplicate=0 ORDER BY id").fetchall()
                 self.assertEqual(kept, [(3,), (6,), (8,), (9,), (10,), (11,)])
             with self.assertRaises(sqlite3.IntegrityError):

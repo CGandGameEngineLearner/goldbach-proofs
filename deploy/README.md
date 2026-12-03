@@ -32,14 +32,6 @@
 
 两个分区独立计数。每次申请赞助单位时，系统统计该账号仍在待审或最近 24 小时内提交的赞助单位申请，每条只计一次。已有三份时暂停新增赞助单位。参与单位使用独立的一个名额，申请和编辑均不占用赞助单位名额。
 
-在仓库根目录运行下列只读命令，可在升级前或升级后核对名单。参数是网站状态目录中的账号数据库，也可传入该库的 SQLite 备份路径。
-
-```sh
-python3 deploy/participant_duplicates.py /var/lib/goldbach-web/contributor-links.sqlite3
-```
-
-报告按账号列出 UID、已登记的昵称、申请数量、各审核状态的数量，以及每个单位的 ID、名称和审核状态。昵称缺失时显示 `null`。`keep: true` 对应该账号 ID 最大的参与单位，`keep: false` 对应将隐藏保留的历史记录。各账号的历史记录条数合计为 `extra_unit_count`。
-
 在 goldbach-web 的 systemd 环境中配置 `GOLDBACH_INITIAL_ADMIN_UID` 为经核实的知乎 OAuth 数字 UID。若尚待首次登录，也可指定 `GOLDBACH_INITIAL_ADMIN_PROFILE` 为已核实的完整知乎个人主页；只有知乎 OAuth 返回匹配主页时才会认领初始席位。首次匹配后权限绑定数据库中的 UID。昵称不参与授权。更多管理员须由运维将经核实的知乎 UID 加入 site_admins（slot 为 NULL），各管理员仍须通过知乎登录。
 
 ### 贡献者分享图
