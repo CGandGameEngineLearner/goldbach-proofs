@@ -38613,6 +38613,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p576",
+        "plain_statement": {
+          "zh": "Erdős #576 · 各维超立方体的 Turán 数",
+          "en": "Erdős #576 · Turán numbers of hypercubes in every dimension"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/576 。各维超立方体的 Turán 数。 候选给出各维的精确有限容斥公式，一维值和二维渐近主项。三维 n^(8/5) 的匹配下界有待证明，四维起的渐近上下界有缺口。详见答案审核 #7839。",
+          "en": "Let $Q_k$ be the $k$-dimensional hypercube graph (so that $Q_k$ has $2^k$ vertices and $k2^{k-1}$ edges). Determine the behaviour of\\[\\mathrm{ex}(n;Q_k).\\] Original question: https://www.erdosproblems.com/576 The finite inclusion-exclusion formula works in all dimensions. The matching lower bound proposed in dimension three is conjectural. The higher-dimensional growth bounds differ. See answer review #7839."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet edges (n : ℕ) := (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2)\nlet cube (k : ℕ) := (Finset.univ : Finset ((Fin k → Bool) × (Fin k → Bool))).filter\n  (fun uv => ((Finset.univ : Finset (Fin k)).filter (fun i => uv.1 i ≠ uv.2 i)).card = 1)\nlet copies (k n : ℕ) :=\n  ((Finset.univ : Finset ((Fin k → Bool) → Fin n)).filter Function.Injective).image\n    (fun f => (cube k).image (fun uv => (min (f uv.1) (f uv.2), max (f uv.1) (f uv.2))))\nlet poly (k n : ℕ) (b : ℕ) : ℤ :=\n  ∑ J ∈ (copies k n).powerset,\n    let used := (J.biUnion id).card\n    (-1 : ℤ)^J.card * (b : ℤ)^used * (1+(b : ℤ))^((edges n).card-used)\nlet value (k n : ℕ) :=\n  let b := 2^(edges n).card + 1\n  Nat.log b (poly k n b).toNat\nlet ex (k n : ℕ) := sSup {s : ℕ | ∃ E : Finset (Fin n × Fin n), E ⊆ edges n ∧\n  E.card = s ∧ ∀ H ∈ copies k n, ¬ H ⊆ E}\n(∀ k n : ℕ, ex k n = value k n) ∧\n(∀ n : ℕ, ex 1 n = 0) ∧\nTendsto (fun n : ℕ => (ex 2 n : ℝ) / (n : ℝ)^((3 : ℝ)/2)) atTop (nhds (1/2)) ∧\n(∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ n : ℕ in atTop,\n  a * (n : ℝ)^((8 : ℝ)/5) ≤ ex 3 n ∧ (ex 3 n : ℝ) ≤ b * (n : ℝ)^((8 : ℝ)/5)) ∧\n(∀ k : ℕ, 4 ≤ k → ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ n : ℕ in atTop,\n  a * (n : ℝ)^(max ((3 : ℝ)/2) (2 - ((2 : ℝ)^k - 2)/((k : ℝ)*2^(k-1)-1))) ≤ ex k n ∧\n  (ex k n : ℝ) ≤ b * (n : ℝ)^(2 - 1/((k : ℝ)-1) + 1/(((k : ℝ)-1)*2^(k-1))))\n)",
+        "source": "https://www.erdosproblems.com/576",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P576.lean",
+        "module": "Conjectures.Erdos.P576",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p579",
         "statement": "(\nletI := Classical.propDecidable;\nopen Filter SimpleGraph in\nlet octahedron : SimpleGraph (Σ _ : Fin 3, Fin 2) :=\n  completeMultipartiteGraph (fun _ : Fin 3 => Fin 2);\n∀ δ : ℝ, 0 < δ → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,\n      ∀ G : SimpleGraph (Fin n), octahedron.Free G →\n        δ * (n : ℝ) ^ 2 ≤ G.edgeFinset.card →\n          c * n ≤ (G.indepNum : ℝ)\n)",
         "plain_statement": {
@@ -43587,6 +43607,12 @@
             "id": "L-erdos-p573",
             "zh": "Erdős #573 · 同时禁止三角形和四边形时的极值渐近（否定方向）",
             "en": "Erdős #573 · Extremal asymptotic for graphs with no triangles or four-cycles (negative answer)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p576",
+            "zh": "Erdős #576 · 各维超立方体的 Turán 数",
+            "en": "Erdős #576 · Turán numbers of hypercubes in every dimension",
             "route_source": "problems"
           },
           {
