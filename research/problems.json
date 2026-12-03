@@ -33533,6 +33533,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p102",
+        "plain_statement": {
+          "zh": "Erdős #102 · 四点直线迫使多少点共线",
+          "en": "Erdős #102 · Collinearity forced by four-rich lines"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/102 。四点直线迫使多少点共线。 候选目标保留固定 c 时是否趋于无穷的问题，并给出带显式 c 范围的格点上界。趋于无穷是原题提出的开放方向。",
+          "en": "Let $c>0$ and $h_c(n)$ be such that for any $n$ points in $\\mathbb{R}^2$ such that there are $\\geq cn^2$ lines each containing more than three points, there must be some line containing $h_c(n)$ many points. Estimate $h_c(n)$. Is it true that, for fixed $c>0$, we have $h_c(n)\\to \\infty$? Original question: https://www.erdosproblems.com/102 The proposed estimate keeps the open divergence assertion and gives the projected-grid upper bound on an explicit range of c."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet blocks {n : ℕ} (P : Fin n → ℝ × ℝ) : Finset (Finset (Fin n)) :=\n  let points := (Finset.univ : Finset (Fin n))\n  let line (i j : Fin n) := points.filter (fun t =>\n    ((P j).1 - (P i).1) * ((P t).2 - (P i).2) =\n    ((P j).2 - (P i).2) * ((P t).1 - (P i).1))\n  ((points.product points).filter (fun ij => ij.1 < ij.2)).image (fun ij => line ij.1 ij.2)\nlet rich {n : ℕ} (P : Fin n → ℝ × ℝ) := ((blocks P).filter (fun L => 4 ≤ L.card)).card\nlet cap {n : ℕ} (P : Fin n → ℝ × ℝ) :=\n  max (min n 1) ((blocks P).sup Finset.card)\nlet h (c : ℝ) (n : ℕ) : ℕ∞ :=\n  ⨅ (P : Fin n → ℝ × ℝ) (_ : Function.Injective P)\n    (_ : c * (n : ℝ)^2 ≤ rich P), (cap P : ℕ∞)\n(∀ c > (0 : ℝ), ∀ M : ℕ, ∀ᶠ n : ℕ in atTop, (M : ℕ∞) ≤ h c n) ∧\n(∀ d : ℕ, 2 ≤ d → ∀ c ∈ Set.Ioc (0 : ℝ) ((1 / 1024 : ℝ)^d),\n  ∀ᶠ n : ℕ in atTop, h c n ≤ (⌊(n : ℝ) ^ (1 / (d : ℝ))⌋₊ : ℕ∞)) ∧\n(∀ c : ℝ, 1/12 ≤ c → ∀ n : ℕ, 0 < n → h c n = ⊤)\n)",
+        "source": "https://www.erdosproblems.com/102",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P102.lean",
+        "module": "Conjectures.Erdos.P102",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1020",
         "plain_statement": {
           "zh": "Erdős #1020 · 不含给定匹配的一致超图极值",
@@ -42063,6 +42083,12 @@
             "id": "L-erdos-p1017",
             "zh": "Erdős #1017 · 稠密图的团边划分渐近式",
             "en": "Erdős #1017 · Asymptotics for clique partitions of dense graphs",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p102",
+            "zh": "Erdős #102 · 四点直线迫使多少点共线",
+            "en": "Erdős #102 · Collinearity forced by four-rich lines",
             "route_source": "problems"
           },
           {
