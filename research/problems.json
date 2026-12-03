@@ -40813,6 +40813,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p854",
+        "plain_statement": {
+          "zh": "Erdős #854 · 素数连乘积的互素数间距与首个缺失偶数",
+          "en": "Erdős #854 · First missing even gap and gap counts for primorials"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/854 。素数连乘积的互素数间距与首个缺失偶数。 首个缺失的正偶间距拟与同一层最大间距同阶，并要求不同偶间距数占最大间距的一个固定比例。容斥与中国剩余定理给出所有间距频数，长度 2 需扣去跨周期的一次。Ziller 的第 4.1 猜想使用前一层的最大间距；同层估计为本题待审核目标。",
+          "en": "Let $n_k$ denote the $k$th primorial, i.e. the product of the first $k$ primes.If $1=a_1<a_2<\\cdots a_{\\phi(n_k)}=n_k-1$ is the sequence of integers coprime to $n_k$, then estimate the smallest even integer not of the form $a_{i+1}-a_i$. Are there\\[\\gg \\max_i (a_{i+1}-a_i)\\]many even integers of the form $a_{j+1}-a_j$? Original question: https://www.erdosproblems.com/854 Propose the same order as the maximum gap at the same primorial, together with the positive-proportion claim. Inclusion–exclusion and CRT give all gap frequencies after removing the cyclic boundary step of length two. Ziller's Conjecture 4.1 uses the preceding primorial; the same-index lower bound is proposed for review."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet primes (k : ℕ) := (Finset.range k).image (Nat.nth Nat.Prime)\nlet modulus (k : ℕ) := (primes k).prod id\nlet starts (k d : ℕ) := (Finset.Ico 1 (modulus k)).filter (fun a =>\n  a+d < modulus k ∧ a.Coprime (modulus k) ∧ (a+d).Coprime (modulus k) ∧\n    ∀ i ∈ Finset.Ico 1 d, ¬ (a+i).Coprime (modulus k))\nlet gaps (k : ℕ) := (Finset.Ico 1 (modulus k)).filter (fun d => (starts k d).Nonempty)\nlet maxGap (k : ℕ) := (gaps k).sup id\nlet firstMissing (k : ℕ) := sInf {t : ℕ | 0 < t ∧ Even t ∧ t ∉ gaps k}\nlet cyclicCount (k d : ℕ) : ℤ :=\n  ∑ T ∈ (Finset.Ico 1 d).powerset, (-1 : ℤ)^T.card *\n    ∏ p ∈ primes k, ((p - ((insert 0 (insert d T)).image (fun a => a%p)).card : ℕ) : ℤ)\n(∀ k d : ℕ, 1 ≤ k → 0 < d → d ≤ modulus k →\n  ((starts k d).card : ℤ) + (if d = 2 then 1 else 0) = cyclicCount k d) ∧\n(∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ k : ℕ in atTop,\n  c * (maxGap k : ℝ) ≤ firstMissing k ∧ (firstMissing k : ℝ) ≤ C * maxGap k) ∧\n(∃ c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in atTop,\n  c * (maxGap k : ℝ) ≤ (((gaps k).filter Even).card : ℝ))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/854.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P854.lean",
+        "module": "Conjectures.Erdos.P854",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p855",
         "statement": "letI := Classical.propDecidable;\nopen Filter in\nopen scoped Nat.Prime in\n∀ᶠ (xy : ℕ × ℕ) in atTop ×ˢ atTop, π (xy.1 + xy.2) ≤ π xy.1 + π xy.2",
         "plain_statement": {
@@ -44247,6 +44267,12 @@
             "id": "L-erdos-p853",
             "zh": "Erdős #853 · 尚未出现的最小偶素数间隔",
             "en": "Erdős #853 · The least unobserved even prime gap",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p854",
+            "zh": "Erdős #854 · 素数连乘积的互素数间距与首个缺失偶数",
+            "en": "Erdős #854 · First missing even gap and gap counts for primorials",
             "route_source": "problems"
           },
           {
