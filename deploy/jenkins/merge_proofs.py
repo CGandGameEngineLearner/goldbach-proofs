@@ -106,6 +106,13 @@ def manifest_hashes(record, target):
     return hashes
 
 
+def judge_files_for(record, base):
+    if "source_judge" not in record["manifest"]:
+        return {}
+    from leck_authority import publication_files
+    return publication_files(record["manifest"], base)
+
+
 def current_head(pr, expected):
     return (pr["head"]["sha"] == expected
             and pr["base"]["ref"] == "main"
@@ -132,6 +139,24 @@ def resolve_record_target(record, base):
         if kind != "prove":
             raise SkipMerge("Missing assigned module in the verdict")
         gap = task(base, record["lemma_id"])
+    if "source_judge" in (record.get("manifest") or {}):
+        if generated:
+            from prepare_proof import generated_task
+            gap = generated_task(module)["gap"]
+        statement = gap["statement"]
+        judge = record["manifest"]["source_judge"]
+        if not isinstance(judge, dict):
+            raise ValueError("Invalid source judge identity")
+        if kind == "refute":
+            expected = f"¬ ({statement})"
+        elif kind == "cut":
+            expected = " → ".join(f"({x})" for x in [*record["manifest"]["children"], statement])
+        else:
+            expected = statement
+        if (gap["id"] != record["lemma_id"] or (module and gap["module"] != module)
+                or judge["statement"] != hashlib.sha256(statement.encode()).hexdigest()
+                or judge["effective"] != hashlib.sha256(expected.encode()).hexdigest()):
+            raise ValueError("Registered proposition changed since source verification")
     path = gap["file"]
     module = path.removeprefix("lean/").removesuffix(".lean").replace("/", ".")
     if gap["module"] != module or path != "lean/" + module_path(module):
@@ -198,6 +223,7 @@ class PrivateProof:
     author: str
     email: str
     message: str
+    judge_files: dict | None = None
 
 
 def prepare_private(head, record, base, submissions_dir):
@@ -224,7 +250,8 @@ def prepare_private(head, record, base, submissions_dir):
     uid = identity.get("github_uid")
     email = f"{uid}+{author}@users.noreply.github.com" if uid else f"{author}@users.noreply.github.com"
     message = f"Verify {record['lemma_id']} ({module})\n\nTask desk run: {record['run_id']}\nContributor: @{author}\n"
-    return PrivateProof(path, hashes, expected, content, author, email, message)
+    return PrivateProof(path, hashes, expected, content, author, email, message,
+                        judge_files_for(record, base))
 
 
 def module_repo_path(name):
@@ -237,9 +264,9 @@ def module_repo_path(name):
     return "lean/" + (f"{root}/{module_path(name)}" if root else module_path(name))
 
 
-def dependency_paths(hashes):
+def dependency_paths(hashes, judge_files=None):
     return {**{"lean/" + name: None for name in TRUST_FILES},
-            **{module_repo_path(name): digest for name, digest in hashes.items()}}
+            **{module_repo_path(name): digest for name, digest in hashes.items()}, **(judge_files or {})}
 
 
 def build_private_batch(repo, app, work, base, dry_run):
@@ -247,14 +274,14 @@ def build_private_batch(repo, app, work, base, dry_run):
     parent = start = repo.fetch()
     paths = {p.path for _, p in work}
     for _, proof in work:
-        paths.update(dependency_paths(proof.hashes))
+        paths.update(dependency_paths(proof.hashes, proof.judge_files))
     entries = repo.entries(start, paths)
     staged = {}
     results = {}
     for job_id, proof in work:
         path = proof.path
         try:
-            for name, digest in dependency_paths(proof.hashes).items():
+            for name, digest in dependency_paths(proof.hashes, proof.judge_files).items():
                 verify_dependency(entries, base, name, digest)
             if path in staged:
                 revision, _, content = staged[path]
@@ -316,6 +343,7 @@ class PreparedPR:
     hashes: dict
     content: bytes
     merged: str | None
+    judge_files: dict | None = None
 
 
 def prepare_pr(app, number, head, record, base):
@@ -325,11 +353,12 @@ def prepare_pr(app, number, head, record, base):
     hashes = manifest_hashes(record, module)
     expected = hashes.pop(module)
     pr = pull_request(app, number)
+    judge_files = judge_files_for(record, base)
     if not current_head(pr, head):
         raise SkipMerge("The pull request head or target has changed")
     if pr["merged"]:
         commit = pr["merge_commit_sha"]
-        return PreparedPR(path, hashes, proven_content(app, path, commit, expected), commit)
+        return PreparedPR(path, hashes, proven_content(app, path, commit, expected), commit, judge_files)
     if pr["state"] != "open":
         raise SkipMerge("The pull request was closed")
     if pr["draft"] or pr["mergeable"] is False:
@@ -341,7 +370,7 @@ def prepare_pr(app, number, head, record, base):
         if not current_head(pull_request(app, number), head):
             raise ValueError("The pull request changed during preflight")
         raise SkipMerge("The pull request must add only the registered Lean file")
-    return PreparedPR(path, hashes, proven_content(app, path, head, expected), None)
+    return PreparedPR(path, hashes, proven_content(app, path, head, expected), None, judge_files)
 
 
 def merge(app, number, head, record, base, *, dry_run=False, view=None, prepared=None, additions=None):
@@ -352,14 +381,14 @@ def merge(app, number, head, record, base, *, dry_run=False, view=None, prepared
         entry = view.entries.get(path, {})
         if entry.get("mode") != "100644" or entry.get("sha") != git_blob(content):
             raise SkipMerge("The merged proof differs from main")
-        for name, digest in dependency_paths(prepared.hashes).items():
+        for name, digest in dependency_paths(prepared.hashes, prepared.judge_files).items():
             verify_dependency(view.entries, base, name, digest, additions)
         return prepared.merged, path, content
     # PR metadata and proof bytes can be prefetched. Check mutable main at publication.
     base_revision, tree = view.revision, view.entries
     if path in tree:
         raise SkipMerge("The registered proof path already exists on main")
-    for name, digest in dependency_paths(prepared.hashes).items():
+    for name, digest in dependency_paths(prepared.hashes, prepared.judge_files).items():
         verify_dependency(tree, base, name, digest, additions)
     if dry_run:
         return None, path, content
@@ -384,7 +413,7 @@ def merge(app, number, head, record, base, *, dry_run=False, view=None, prepared
     else:
         # GitHub may have picked up a concurrent push after our last main check.
         tree = revision_tree(app, revision)
-        for name, digest in dependency_paths(prepared.hashes).items():
+        for name, digest in dependency_paths(prepared.hashes, prepared.judge_files).items():
             verify_dependency(tree, base, name, digest, additions)
     view.revision, view.entries = revision, tree
     return revision, path, content
@@ -591,7 +620,7 @@ def drain(db, app, store, first_job_id, *, dry_run=False, submissions_dir=None, 
         if isinstance(item, PreparedPR):
             pr_paths.add(item.path)
         elif isinstance(item, PrivateProof):
-            if item.path in pr_paths or pr_paths.intersection(dependency_paths(item.hashes)):
+            if item.path in pr_paths or pr_paths.intersection(dependency_paths(item.hashes, item.judge_files)):
                 jobs = jobs[:index]
                 break
             uploads.append((job.id, item))

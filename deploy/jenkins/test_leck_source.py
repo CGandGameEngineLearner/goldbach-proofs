@@ -1,0 +1,209 @@
+import copy
+import hashlib
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import formal_proof
+import leck_authority as authority
+import leck_resident as resident
+import leck_shadow as shadow
+import leck_source as judge
+import merge_proofs
+from verdict_manifest import module_path
+
+
+class JudgeContract(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.module = "Conjectures.Cuts.Demo"
+        self.foundation = "a" * 64
+        defs = self.root / "ResearchSupport/Defs.lean"
+        defs.parent.mkdir()
+        defs.write_bytes(b"root")
+        self.goal = "True"
+        self.report = {
+            "outcome": "verified", "module_outcome": "verified", "schema_version": 2,
+            "code": "matched", "matches_goal": True, "module": self.module, "theorem": self.module,
+            "targets": [self.module], "goal_policy": {"id": judge.POLICY, "state": "passed"},
+            "goal": judge.goal_key(self.foundation, self.goal),
+            "goal_source": {"format": 1, "foundation": self.foundation, "text": self.goal},
+            "modules": [{"name": self.module, "state": "replayed", "replay_count": 1}],
+            "policy": ["MODULES " + self.module, "DEFS ResearchSupport.Defs",
+                       "ACCEPTED (check): " + self.module + "; axioms []"],
+        }
+
+    def decode(self, report, code=0, kind="check", token="id"):
+        stdout = json.dumps({"issued_imports": 0}) + "\n" + json.dumps({"line": 3, "id": token, "report": report})
+        return judge.decode(subprocess.CompletedProcess("judge", code, stdout), self.module, kind,
+                            self.goal, self.goal, b"submitted", self.root, "id", self.foundation)
+
+    def test_fresh_checked_target_and_original_source_hashes(self):
+        manifest, stats, _, _ = self.decode(self.report)
+        self.assertEqual(manifest["rests_on"][0]["sha256"], hashlib.sha256(b"submitted").hexdigest())
+        self.assertEqual(stats["target_replays"], 1)
+        for key, val in (("theorem", "Other"), ("module_outcome", "incomplete"), ("matches_goal", False),
+                         ("goal", "b" * 64), ("goal_policy", {"id": "other", "state": "passed"}),
+                         ("goal_source", {"format": 1, "text": "True", "foundation": "b" * 64}),
+                         ("modules", [{"name": self.module, "state": "reused", "replay_count": 0}])):
+            with self.subTest(key=key), self.assertRaises(judge.JudgeError):
+                self.decode({**self.report, key: val})
+        with self.assertRaises(judge.JudgeError):
+            self.decode(self.report, token="previous-attempt")
+
+    def test_cut_parent_children_and_witness_are_bound_together(self):
+        r = copy.deepcopy(self.report)
+        children = ["1 = 1", "2 = 2"]
+        effective = " → ".join(f"({p})" for p in children + [self.goal])
+        r["goal"] = judge.goal_key(self.foundation, effective)
+        r["goal_source"]["text"] = effective
+        r["inspection"] = {"inspector": judge.INSPECTOR, "module": self.module, "theorem": self.module,
+                           "reference": judge.goal_key(self.foundation, self.goal), "state": "inspected", "value": children}
+        r["policy"] = ["CHILDREN 2", "CHILD 1 " + children[0], "CHILD 2 " + children[1],
+                       *r["policy"][:-1], f"ACCEPTED (reduce): {self.module}; axioms []"]
+        self.assertEqual(self.decode(r, kind="reduce")[0]["children"], children)
+        for field, wrong in (("reference", "b" * 64), ("value", children[::-1]), ("inspector", "unknown")):
+            with self.subTest(field=field), self.assertRaises(judge.JudgeError):
+                self.decode({**r, "inspection": {**r["inspection"], field: wrong}}, kind="reduce")
+
+    def test_resource_limits_and_incomplete_reports_do_not_refuse_a_proof(self):
+        for code in (2, 124, 125, 137):
+            with self.subTest(code=code), self.assertRaises(judge.JudgeError):
+                self.decode({"outcome": "incomplete", "code": "request_error"}, code)
+        with self.assertRaises(judge.JudgeError):
+            self.decode({"outcome": "rejected", "code": "unknown_negative"}, 1)
+        for data, reason in (({"code": "goal_mismatch"}, "statement"), ({"code": "unknown_theorem"}, "no-theorem"),
+                             ({"code": "goal_mismatch", "axioms": ["sorryAx"]}, "sorry"),
+                             ({"code": "host_inspection", "reason": "REJECTED (cut-shape): shape"}, "cut-shape")):
+            with self.subTest(reason=reason), self.assertRaisesRegex(judge.JudgeRejected, reason):
+                self.decode({**self.report, "outcome": "rejected", **data}, 1)
+
+    def test_guarded_bindings_hash_each_part_and_exclude_foundation(self):
+        w, compiled = self.root, self.root / "compiled"
+        (w / "outside-build-order.txt").write_text("")
+        (w / "base-imports.txt").write_text("ResearchSupport.Defs\n")
+        (w / "statement.txt").write_text("False")
+        target = compiled / Path(module_path(self.module)).with_suffix(".olean")
+        target.parent.mkdir(parents=True)
+        for suffix in ("", ".server", ".private"):
+            Path(str(target) + suffix).write_bytes(("module" + suffix).encode())
+        req = w / "req"
+        req.mkdir()
+        _, effective, bindings, _, token = judge.prepare(w, self.root, req, {"roots": [authority.LIB],
+                                                       "foundation": self.foundation}, "refute", self.module, compiled, None)
+        self.assertEqual(effective, "¬ (False)")
+        self.assertEqual(len(bindings), 1)
+        self.assertEqual(len(bindings[0]["sha256"]), 3)
+        self.assertEqual(json.loads((req / "request.jsonl").read_bytes())["id"], token)
+        Path(str(target) + ".private").unlink()
+        with self.assertRaises(judge.JudgeError):
+            judge.prepare(w, self.root, req, {"roots": [], "foundation": self.foundation},
+                          "check", self.module, compiled, None)
+
+    def test_shadow_and_legacy_receipts_and_publication_fence(self):
+        manifest = self.decode(self.report)[0]
+        public = shadow.decision(manifest)
+        self.assertTrue(shadow.compare(public, lambda: {**manifest, "source_judge": {}})["match"])
+        self.assertFalse(shadow.compare(["rejected", "statement"], lambda: manifest)["match"])
+        self.assertEqual(authority.publication_files(manifest, self.root), {})
+        marker = {"generation": "a", "roots": [], "bundle": "b"}
+        provenance = {"engine": "leck", "version": "0.3.1", "module_parts": ["0" * 64],
+                      "authority": authority.authority_id(marker), **{k: "1" * 64 for k in ("goal", "effective", "statement")}}
+        manifest["source_judge"] = provenance
+        with patch.dict(os.environ, GOLDBACH_LECK_BUNDLE=str(self.root)), patch.object(authority, "load_authority",
+                    return_value=({**marker, "generation": "local clone"}, {"sources": {"lean/CheckLemma.lean": "x"}})):
+            self.assertIn("lean/CheckLemma.lean", authority.publication_files(manifest, self.root))
+            provenance["authority"] = "f" * 64
+            with self.assertRaisesRegex(ValueError, "admission changed"):
+                authority.publication_files(manifest, self.root)
+
+    def test_selected_engine_cannot_be_replaced_by_the_elastic_legacy_hook(self):
+        with patch.object(formal_proof, "verify", return_value="elastic"), \
+                patch.object(formal_proof.verify_proof, "verify", return_value="local"):
+            for mode, expected in (("checklemma", "elastic"), ("shadow", "local"), ("leck", "local")):
+                with patch.dict(os.environ, GOLDBACH_SOURCE_JUDGE=mode):
+                    self.assertEqual(formal_proof.source_verify(), expected)
+
+    def test_publication_rechecks_the_current_assigned_statement(self):
+        name = "Conjectures.Cuts.Refute" + "f" * 24
+        path = "lean/" + module_path(name)
+        stmt = "∀ n : Nat, n = 0"
+        gap = {"id": "L-example", "module": name, "file": path, "statement": stmt}
+        record = {"lemma_id": gap["id"], "kind": "refute", "module": name,
+                  "manifest": {"source_judge": {"statement": judge.sha(stmt.encode()),
+                                                "effective": judge.sha(f"¬ ({stmt})".encode())}}}
+        with patch("prepare_proof.generated_task", return_value={"gap": gap}):
+            self.assertEqual(merge_proofs.resolve_record_target(record, self.root), (path, name))
+            gap["statement"] = "True"
+            with self.assertRaisesRegex(ValueError, "proposition changed"):
+                merge_proofs.resolve_record_target(record, self.root)
+
+    def test_resident_read_observes_cancellation_disconnect_and_limits(self):
+        a, b = socket.socketpair()
+        self.addCleanup(a.close)
+        self.addCleanup(b.close)
+        deadline = time.monotonic() + 2
+        resident.write_line(b, {"id": 1})
+        self.assertEqual(resident.read_line(a.fileno(), deadline, 128), {"id": 1})
+        cancelled = threading.Event()
+        cancelled.set()
+        with self.assertRaises(judge.JudgeCancelled):
+            resident.read_line(a.fileno(), deadline, 128, cancelled=cancelled)
+        b.sendall(b"123456\n")
+        with self.assertRaises(judge.JudgeError):
+            resident.read_line(a.fileno(), deadline, 4)
+
+    def test_resident_replaces_same_named_artifacts_between_requests(self):
+        snapshots = self.root / "snapshots"
+        project = snapshots / "revision/lean"
+        project.mkdir(parents=True)
+        inputs = self.root / "request"
+        compiled = self.root / "sealed/Conjectures/Cuts"
+        inputs.mkdir()
+        compiled.mkdir(parents=True)
+        (inputs / "modules.json").write_text("{}")
+        (inputs / "expected").write_text("True")
+        record = {"roots": [], "bundle": "frozen"}
+        args = SimpleNamespace(snapshots=snapshots, admission=None, max_requests=5, state=self.root,
+                               toolchain=self.root, idle_seconds=90)
+        driver = self.root / "driver.py"
+        driver.write_text("import json,sys,pathlib\nprint(json.dumps({'issued_imports':0}), flush=True)\n"
+                          "for i,s in enumerate(sys.stdin, 1):\n"
+                          " print(json.dumps({'line':i,'id':json.loads(s)['id'],'report':{'outcome':'verified',"
+                          "'observed':pathlib.Path(sys.argv[1]).read_text()}}),flush=True)\n")
+        msg = {"project": str(project), "compiled": str(compiled.parents[1]), "inputs": str(inputs),
+               "authority": authority.authority_id(record), "seconds": 30, "memory": "16g"}
+        def native(_name, _project, sealed, *_args, **kwargs):
+            return [sys.executable, str(driver), str(sealed / "Conjectures/Cuts/Demo.olean")]
+        with patch.object(resident.Config, "read", return_value=judge.Config(self.root, self.root)), \
+                patch.object(resident, "load_authority", return_value=(record, {"engine": {"image": "test"}})), \
+                patch.object(resident, "command", side_effect=native) as starts, patch.object(os, "chown"):
+            slot = resident.Slot(args)
+            # Keep the real peer open throughout both operations.
+            a, b = socket.socketpair()
+            with a, b:
+                try:
+                    for i, data in enumerate(("first", "second"), 1):
+                        (compiled / "Demo.olean").write_text(data)
+                        (inputs / "request.jsonl").write_text(json.dumps({"id": data}))
+                        result = slot.evaluate(msg, a.fileno())
+                        self.assertEqual(result["row"]["line"], i)
+                        self.assertEqual(result["row"]["report"]["observed"], data)
+                    self.assertEqual(starts.call_count, 1)
+                finally:
+                    slot.stop()
+
+
+if __name__ == "__main__":
+    unittest.main()

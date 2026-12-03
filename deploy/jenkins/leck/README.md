@@ -1,0 +1,85 @@
+# Goldbach 源码核验
+
+Goldbach 可以用 Leck v0.3.1 核验已编译的投稿。首次启用前可让两个核验器消费同一份 `.olean`，比较裁决、依赖源码摘要、有序子题和双语描述。默认裁决方为 CheckLemma。
+
+```mermaid
+flowchart LR
+  G["授权票据与官方题面"] --> C["隔离编译和产物所有权检查"]
+  O["现有 .olean 缓存"] --> C
+  C --> A["封存目标和获准依赖"]
+  A --> R["CheckLemma"]
+  A --> L["Leck 内核与 Goldbach 规则"]
+  K["节点共享的 Leck 缓存"] <--> L
+  R --> V["控制器核对回执"]
+  L --> V
+  V --> P["原投递队列及发布校对"]
+```
+
+Leck 根据产物的实际导入图核验依赖，每次重新重放投稿目标。证明须匹配官方命题，反驳须匹配其否定。拆题先从已验定理读出有序前提，再在同一份定理上见证由这些前提和官方父题构成的完整命题。平台规则复用 CheckLemma 的拆题和公理检查规则。自动组装走同一个源码入口。私有票据、KProof 初验与导出、提交者归属和发布队列仍由 Goldbach 管理。
+
+## 选择运行方式
+
+在运行正式源码核验的控制器上设置 `GOLDBACH_SOURCE_JUDGE`。未配置时沿用当前路径。
+
+| 值 | 裁决方 | 用途 |
+| --- | --- | --- |
+| `checklemma` | CheckLemma | 默认值，保留原有弹性执行入口。 |
+| `shadow` | CheckLemma | 封存编译产物后抽样。每节点最多一个影子任务，忙时跳过。运行影子任务的进程没有 Desk 回调。 |
+| `compare` | 两方须一致 | 离线验收。接受时比较完整业务清单，拒绝时比较拒绝类别，差异或执行故障终止本次对照。 |
+| `leck` | Leck | 本机正式源码裁决。接受回执携带引擎版本、判据摘要、目标产物摘要及原命题和见证命题的身份。 |
+
+显式选用新后端的正式任务由当前节点执行。核验容器禁网，编译器看不到 Leck 的可写缓存。默认每个 Leck 容器使用 1 CPU、1 个 job 和每模块 1 个线程，沿用任务内存和源码复核时限。超时、进程异常或回执不完整均作为执行故障处理。
+
+## 准备受信版本
+
+先按仓库的 Jenkins 受信快照流程准备**尚未切换**的候选快照。以下命令在 Linux x86_64 的受信构建环境运行。从同一份已审阅的 Goldbach 提交安装控制器和发布器模块，其中包括 `leck_authority.py`、`leck_source.py`、`leck_resident.py`、`leck_shadow.py` 和旁边的 `leck/` 目录。候选快照也要包含同一份规则源码，供发布器与 Git 树核对。执行节点预先加载固定摘要的运行镜像。固定的 Leck 提交、Lean 提交和运行镜像见 [engine.json](engine.json)。
+
+```sh
+# LECK_SRC 是本机 Leck 仓库，SNAPSHOT 是已建好基础库并已有最终目录名的候选快照。
+# BUNDLE 是新的版本目录，TOOLCHAIN 是该快照所用的 Lean 工具链目录。
+bash deploy/jenkins/leck/build.sh "$LECK_SRC" "$BUNDLE"
+python3 deploy/jenkins/leck_authority.py admit \
+  "$SNAPSHOT/lean" "$TOOLCHAIN" "$BUNDLE" "$SNAPSHOT/lean/.leck-authority.json"
+```
+
+构建脚本按固定 Git 对象编译 Rust 驱动和原生 Lean 规则。准入步骤核对构建物、源码和工具链，独立检查定义根，对基础库、包搜索顺序及工具链里的编译产物计算摘要。在同一基础库上发布证明或目录时，按受信流程继承准入文件。重建基础库或更换判题程序时，在候选目录移除继承的准入文件再重新准入。准入文件采用独占创建，已选中的快照保持只读。
+
+控制器和发布器均设置 `GOLDBACH_LECK_BUNDLE` 指向这份只读程序目录。按下表配置源码核验控制器。
+
+| 变量 | 内容 |
+| --- | --- |
+| `GOLDBACH_LECK_STORE` | 专用 Leck 产物库。创建在控制器私有父目录内，产物库目录可由容器 UID 65534 写入。多个判题容器使用同一目录。 |
+| `GOLDBACH_LECK_SHADOW_DIR` | 影子模式使用的控制器私有目录，权限 0700。与正式任务工作目录位于同一文件系统，以便短时间硬链接已封存产物。 |
+| `GOLDBACH_LECK_SOCKET` | 可选的节点本地常驻服务套接字。未设置时，每份投稿启用一个独立核验容器。 |
+
+保留现有 `GOLDBACH_LEAN_DEP_CACHE`。社区编译键和读取位置沿用原实现。Leck 自己的内核产物写入 `GOLDBACH_LECK_STORE`，首次遇到某组依赖时生成。该目录可能含有未公开的投稿，只在受信核验进程间共享。软件补丁升级能否复用这些产物取决于 Leck 的内核缓存格式、工具链、架构、基础库、编译产物及其依赖身份。新投稿目标每次接受前均须有新的内核见证。[Leck 缓存格式](https://github.com/Goldbach-Proofs/leck/blob/v0.3.1/docs/artifact-cache.md)
+
+## 常驻会话
+
+在受信执行节点，用与控制器相同的账户和 Leck 环境变量启动可选服务。选择一个控制器拥有的 0700 私有状态目录。
+
+```sh
+python3 deploy/jenkins/leck_resident.py --state "$STATE" \
+  --snapshots "$SNAPSHOTS" --toolchain "$TOOLCHAIN"
+# 在控制器的环境中设置 GOLDBACH_LECK_SOCKET=$STATE/judge.sock
+```
+
+套接字只接受同一系统用户的请求。一个会话串行处理源模块，切换快照、规则、导入预热类型或内存档位时轮换。守卫提供实际导入范围时，服务可以用 `warm_imports` 固定 `Main` 和选中的社区依赖。Leck 逐项比较后续请求的依赖摘要，遇到新增或变化的绑定自动走常规解析。空闲 90 秒或处理 16 个请求后回收或在下次使用时重开。每个请求独占封存目录，使用独立请求标识，前一目标在交还执行权前清理。繁忙或尚未启动时，新请求可以使用独立容器。接收任务后如连接断开或超过时限，关闭该会话并记录执行故障。两种执行方式共用同一份磁盘缓存。
+
+## 在 CI 机器离线复查
+
+准备一个私有目录，保存任务原先经过文件守卫的输入，包括 `proof.lean`、`statement.txt`、`pr.module`、`task.kind`、`base-imports.txt`、`outside-build-order.txt` 和当时生成的两个导入 JSON（如有）。选择原不可变快照，用正式回执校对源码与依赖摘要。对正在服务的快照做测试时，把准入文件写到独立测试目录，并通过 `--admission` 指定。
+
+```sh
+python3 deploy/jenkins/replay_leck.py --case "$CASE" --snapshot "$SNAPSHOT" \
+  --bundle "$BUNDLE" --admission "$ADMISSION" --state "$PRIVATE_REPLAY_DIR" \
+  --toolchain "$TOOLCHAIN" --ownership .github/scripts/build-ownership.sh --receipt "$RECEIPT"
+```
+
+脚本使用独立编译缓存、独立 Leck 缓存及临时工作目录，限制为 1 CPU、最多 24 GiB，一次编译后交给两个核验器，最后核对归档回执。`archived_match=true` 表示裁决和业务清单与原回执完全一致。私有源码、题面、上传票据和诊断留在受信机器。
+
+## 巡检与切换
+
+正式运行之前，先升级能够识别两种回执的发布器，再在选定节点开启影子采样。控制器日志中的 `Goldbach source judge` 包含执行方式、耗时、依赖复用数和目标重放数。影子对照查看 `journalctl -t goldbach-leck-shadow`，区分匹配、差异、繁忙跳过和执行故障。建议累计至少 48 小时、100 个可比样本，并分别覆盖普通、社区、GRH、混合导入、拆题及拒绝，再决定是否选用正式裁决。
+
+发布器核对当前判据、题面、依赖源码以及 GitHub 目标树。判据失配的 Leck 回执需要重新核验。恢复后续任务的原路径时将 `GOLDBACH_SOURCE_JUDGE` 设为 `checklemma`，排空在途任务并保留既有回执及两套缓存，按原受信快照切换流程操作。

@@ -224,10 +224,20 @@ def _sanitize_tail(text, limit=500):
     return cleaned[-limit:] if len(cleaned) > limit else cleaned
 
 
-def verify(file, work, project, toolchain, ownership_check, *, on_container=None, cancelled=None):
+def verify(file, work, project, toolchain, ownership_check, *, on_container=None, cancelled=None,
+           leck_admission=None, resource_cap=None):
     kind = mode_for(work)
+    engine = os.environ.get("GOLDBACH_SOURCE_JUDGE", "checklemma")
+    if engine not in {"checklemma", "shadow", "compare", "leck"}:
+        raise ValueError("Unknown source judge")
     check_cache(project, work)
     lim = limits(work)
+    if resource_cap:
+        cpus, gib = resource_cap
+        if cpus < 1 or gib < 1:
+            raise ValueError("Invalid replay resource cap")
+        lim.cpus = min(cpus, lim.cpus)
+        lim.memory = f"{min(gib, int(lim.memory.removesuffix('g')))}g"
     dependencies = (work / "outside-build-order.txt").read_text().splitlines()
     if any(not PROOF_MODULE.fullmatch(name) for name in dependencies):
         raise ValueError("Invalid outside dependency module")
@@ -350,7 +360,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         (proof / source).parent.mkdir(parents=True, exist_ok=True)
         (proof / source).write_bytes(content)
         scope = scopes.get(name)
-        threads = module_threads(scope, lim.cpus)
+        threads = min(lim.cpus, module_threads(scope, lim.cpus))
         if cache is None:
             compile_module(source, lim.dependency_seconds, threads)
             continue
@@ -362,7 +372,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     # Reject a source error before filling the cache. Publish the leaf into the read-only
     # module tree only after the certifier has finished with the guarded dependencies.
     leaf_scope = scopes.get(module)
-    leaf_threads = module_threads(leaf_scope, lim.cpus)
+    leaf_threads = min(lim.cpus, module_threads(leaf_scope, lim.cpus))
     compile_module(leaf, lim.submission_seconds, leaf_threads, submission=True)
     leaf_artifact = compiled / Path(leaf).with_suffix(".olean")
     checker = "/project/.lake/build/bin/checklemma"
@@ -384,7 +394,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         mounts = []
         replay_mode = os.environ.get("GOLDBACH_KERNEL_REPLAY", "on")
         grh = grh_reached(work)
-        if cache and (dependencies or grh) and replay_mode in {"on", "shadow"}:
+        if engine != "leck" and cache and (dependencies or grh) and replay_mode in {"on", "shadow"}:
             try:
                 replay_inputs = pinned_inputs
                 replay_dependencies = dependencies
@@ -414,7 +424,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
             ], capture=True)
 
         started = time.monotonic()
-        verification = check(cached_args)
+        verification = check(cached_args) if engine != "leck" else None
         if cached_args == ["--check-with-mixed"] and verification.returncode == 4:
             # A community delta may be unusable while the GRH-only path still works.
             logging.warning(
@@ -449,8 +459,49 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         return trusted_source(project, name).read_bytes()
 
     proof_bytes = (proof / leaf).read_bytes()
-    manifest = verifier_manifest(verification, module, proof_bytes, read_source, kind,
+    def legacy_manifest():
+        return verifier_manifest(verification, module, proof_bytes, read_source, kind,
                                  seconds=lim.kernel_seconds, memory=lim.memory)
+
+    if engine == "checklemma":
+        manifest = legacy_manifest()
+    else:
+        import leck_shadow
+        import leck_source
+
+        def native():
+            try:
+                return leck_source.judge(work, project, toolchain, kind, module, leck_source.Config.read(),
+                                         lim.kernel_seconds, lim.memory, marker=leck_admission, cache=cache,
+                                         on_container=on_container, cancelled=cancelled)
+            except leck_source.JudgeCancelled as exc:
+                raise ProofCancelled("Source verification was cancelled") from exc
+
+        def observe(expected):
+            if engine == "compare":
+                result = leck_shadow.compare(expected, native)
+                leck_source.log_event("comparison", module=module, kind=kind, **result)
+                if not result["match"]:
+                    raise leck_source.JudgeError("Source judges disagree")
+            else:
+                try:
+                    leck_shadow.submit(work, project, toolchain, kind, module, expected, lim.kernel_seconds,
+                                       lim.memory, leck_admission)
+                except Exception as exc:
+                    leck_source.log_event("shadow_skipped", module=module, reason=type(exc).__name__)
+
+        if engine == "leck":
+            try:
+                manifest = native()
+            except leck_source.JudgeRejected as exc:
+                raise ProofRejected(str(exc)) from exc
+        else:
+            try:
+                manifest = legacy_manifest()
+            except ProofRejected as exc:
+                observe(leck_shadow.decision(rejected=exc))
+                raise
+            observe(leck_shadow.decision(manifest))
     if (cache is not None and kind == "check"
             and not module.startswith("Conjectures.Cuts.Assembly")
             and all(name.decode("ascii") in keys for name in OUTSIDE_IMPORT.findall(proof_bytes))):
