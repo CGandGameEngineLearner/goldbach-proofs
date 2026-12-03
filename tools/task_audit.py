@@ -42,13 +42,23 @@ from pathlib import Path
 DEFAULT_PROBLEM = "goldbach"
 DEFAULT_REPO = Path(__file__).resolve().parent.parent
 CUTS = Path("lean") / "Conjectures" / "Cuts"
+# Identifier characters from Lean 4.36's isIdFirst / isIdRest.
+LEAN_LETTER = (r"A-Za-z_À-ÖØ-öø-ſα-κμ-ωΑ-Ο\u03a1-\u03a2Τ-Ωϊ-ϻ"
+               r"\u1f00-\u1ffe\u2100-\u214f\U0001d49c-\U0001d59f")
+LEAN_IDENT_REST = rf"{LEAN_LETTER}0-9'!?₀-₉ₐ-ₜᵢ-ᵪⱼ"
+ESCAPED_IDENT = r"«[^»]*»"
+IDENT_COMPONENT = rf"(?:[{LEAN_LETTER}][{LEAN_IDENT_REST}]*|{ESCAPED_IDENT})"
+QUALIFIED_IDENT = rf"{IDENT_COMPONENT}(?:\.{IDENT_COMPONENT})*"
 COMMAND_RE = re.compile(
-    r"^[ \t]*(?:theorem\s+(?P<name>[^\s:]+)"
-    r"|(?:(?:noncomputable|public)[ \t]+)*(?P<scope>namespace|section|end)\b"
-    r"(?:[ \t]+(?P<path>[\w.']+))?)", re.MULTILINE)
-NON_CODE = re.compile(r'/-|--[^\n]*|"(?:\\.|[^"\\])*"', re.DOTALL)
+    rf"^[ \t]*(?:theorem\s+(?P<name>{QUALIFIED_IDENT})"
+    r"|(?:(?:noncomputable|public)[ \t]+)*(?P<scope>namespace|section|mutual|end)(?=\s|$)"
+    rf"(?:[ \t]+(?P<path>{QUALIFIED_IDENT}))?)", re.MULTILINE)
+# An apostrophe after an identifier is part of its spelling.
+CHAR_LITERAL = (rf"(?<![{LEAN_IDENT_REST}])'"
+                r"(?:[^'\\\r\n]|\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[^\r\n]))'")
+LEXICAL_SPAN = re.compile(rf'{ESCAPED_IDENT}|{CHAR_LITERAL}|/-|--[^\n]*|"(?:\\.|[^"\\])*"', re.DOTALL)
 BLOCK_DELIMITER = re.compile(r"/-|-/")
-HEADER_TOKEN = re.compile(r":=|[()\[\]{}]|\b(?:letI?|have)\b")
+HEADER_TOKEN = re.compile(rf":=|[()\[\]{{}}]|\.?{QUALIFIED_IDENT}")
 DIGIT = re.compile(r"\d+(?:\.\d+)?(?:e-?\d+)?")
 # A binder starts with an identifier, never with a quantifier or a parenthesis
 # (``∀ (x : ℝ), …`` and ``(x : ℝ)`` both contain " : " but are not binders).
@@ -71,10 +81,10 @@ DUPLICATE = "duplicate_premise"
 
 
 def _syntax_text(text: str):
-    """Mask comments and ordinary strings without changing source offsets."""
+    """Mask literals and comments and keep quoted names opaque at the same offsets."""
     parts = []
     start = 0
-    while token := NON_CODE.search(text, start):
+    while token := LEXICAL_SPAN.search(text, start):
         end = token.end()
         if token.group() == "/-":
             depth = 1
@@ -86,31 +96,36 @@ def _syntax_text(text: str):
             else:
                 end = len(text)
         parts.append(text[start:token.start()])
-        parts.append(re.sub(r"[^\r\n]", " ", text[token.start():end]))
+        span = text[token.start():end]
+        if span.startswith("«"):
+            parts.append("«" + "_" * (len(span) - 2) + "»")
+        else:
+            parts.append(re.sub(r"[^\r\n]", " ", span))
         start = end
     return "".join(parts) + text[start:]
 
 
-def _theorem_declarations(syntax: str):
+def _theorem_declarations(text: str, syntax: str):
     """Yield explicit theorem headers and their names in the current namespace."""
-    # A dotted scope name opens one scope per component. Sections contribute
-    # nothing to the namespace used for declaration names.
+    # A dotted scope name opens one scope per component. Sections and mutual
+    # blocks contribute nothing to the namespace used for declaration names.
     scopes: list[str | None] = []
     for command in COMMAND_RE.finditer(syntax):
-        if name := command.group("name"):
-            if name.startswith("_root_."):
-                qualified = name.removeprefix("_root_.")
-            else:
-                qualified = ".".join(part for part in [*scopes, name] if part)
-            yield command, qualified
-            continue
-        parts = (command.group("path") or "").split(".")
-        if command.group("scope") == "namespace":
+        scope = command.group("scope")
+        start, end = command.span("path" if scope else "name")
+        # A dot inside «…» belongs to that component of the original name.
+        parts = [p.removeprefix("«").removesuffix("»")
+                 for p in re.findall(IDENT_COMPONENT, text[start:end])]
+        if scope == "namespace":
             scopes.extend(parts)
-        elif command.group("scope") == "section":
-            scopes.extend([None] * len(parts))
+        elif scope in ("section", "mutual"):
+            scopes.extend([None] * (len(parts) or 1))
+        elif scope == "end":
+            del scopes[-(len(parts) or 1):]
+        elif parts[0] == "_root_":
+            yield command, parts[1:]
         else:
-            del scopes[-len(parts):]
+            yield command, [s for s in scopes if s is not None] + parts
 
 
 def _strip_outer(text: str, *, mask_non_code: bool = False):
@@ -145,7 +160,7 @@ def _proof_start(syntax: str, start: int, end: int):
         elif value in (")", "]", "}"):
             depth -= 1
         elif depth == 0:
-            if value in ("let", "letI", "have"):
+            if value in ("let", "letI", "have", "haveI"):
                 definitions += 1
             elif value == ":=":
                 if not definitions:
@@ -169,14 +184,14 @@ def parse_theorem(text: str, stem: str | None = None):
     :func:`statement_type` drops it.
     """
     syntax = _syntax_text(text)
-    declarations = list(_theorem_declarations(syntax))
+    declarations = list(_theorem_declarations(text, syntax))
     if not declarations:
         return None
     match, _ = declarations[0]
     # A standalone cut can have a handwritten name. Proven Task modules use
     # the registered module name, sometimes shortened inside its namespace.
     if stem and (stem.startswith("Task") or len(declarations) > 1):
-        qualified = f"Conjectures.Cuts.{stem}"
+        qualified = ["Conjectures", "Cuts", stem]
         targets = [m for m, name in declarations if name == qualified]
         if len(targets) != 1:
             return None
@@ -185,6 +200,7 @@ def parse_theorem(text: str, stem: str | None = None):
     proof = _proof_start(syntax, match.end(), end)
     if proof is None:
         return None
+    syntax_region = syntax[match.end():proof]
     region = text[match.end():proof]
     hypotheses = []
     i = 0
@@ -198,9 +214,9 @@ def parse_theorem(text: str, stem: str | None = None):
         depth = 0
         j = i
         while j < len(region):
-            if region[j] == opener:
+            if syntax_region[j] == opener:
                 depth += 1
-            elif region[j] == closer:
+            elif syntax_region[j] == closer:
                 depth -= 1
                 if depth == 0:
                     break
@@ -216,7 +232,7 @@ def parse_theorem(text: str, stem: str | None = None):
     conclusion = _strip_outer(region[i + 1:], mask_non_code=True)
     if not conclusion:
         return None
-    return match.group("name"), hypotheses, conclusion
+    return text[match.start("name"):match.end("name")], hypotheses, conclusion
 
 
 def statement_type(binder: str):

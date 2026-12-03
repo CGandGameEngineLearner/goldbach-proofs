@@ -101,6 +101,66 @@ class StatementRecoveryTest(unittest.TestCase):
         text = f"theorem cut_test :\n    {statement} := by rfl\n"
         self.assertEqual(task_audit.parse_theorem(text, "CutTest"), ("cut_test", [], statement))
 
+    def test_keyword_like_identifiers_preserve_registered_statements(self):
+        fixture = Fixture(self)
+        cases = (
+            ("Support.have → Support.have", "def Support.have : Prop := True\n", "fun h => h"),
+            ("∀ have' : Prop, have' → have'", "", "fun _ h => h"),
+            ("∀ letI' : Prop, letI' → letI'", "", "fun _ h => h"),
+            ("∀ letI! have? have₁ : Prop, letI! → have? → have₁ → have₁", "",
+             "fun _ _ _ _ _ h => h"),
+            ("∀ «x := ) have» : Prop, «x := ) have» → «x := ) have»", "", "fun _ h => h"),
+        )
+        for statement, prelude, proof in cases:
+            ident = task_audit.task_id("goldbach", statement)
+            stem = "Task" + ident.rsplit("-", 1)[1]
+            fixture.write(f"{stem}.lean",
+                          f"{prelude}theorem Conjectures.Cuts.{stem} : {statement} := {proof}\n")
+        index = task_audit.build_index(fixture.repo)
+        for statement, _, _ in cases:
+            with self.subTest(statement=statement):
+                ident = task_audit.task_id("goldbach", statement)
+                self.assertIn(ident, index)
+                self.assertEqual(index[ident]["statement"], statement)
+                self.assertEqual(index[ident]["label"], "raw")
+
+    def test_escaped_names_preserve_their_source_spelling(self):
+        prop = "«P ) /- have»"
+        name = "«example cut»"
+        text = f"def {prop} : Prop := True\ntheorem {name} (h : {prop}) : ({prop}) := h\n"
+        self.assertEqual(task_audit.parse_theorem(text, "CutTest"), (name, [f"h : {prop}"], prop))
+
+    def test_quoted_namespace_components_keep_their_identity(self):
+        for namespace, name, expected in [
+            ("«Aux»", "Conjectures.Cuts.TaskTest", None),
+            ("«Conjectures.Cuts»", "TaskTest", None),
+            ("«Conjectures».Cuts", "«TaskTest»", ("«TaskTest»", [], "True")),
+        ]:
+            with self.subTest(namespace=namespace):
+                text = f"namespace {namespace}\ntheorem {name} : True := True.intro\nend {namespace}\n"
+                self.assertEqual(task_audit.parse_theorem(text, "TaskTest"), expected)
+
+    def test_unwrapped_local_bindings_with_named_and_function_forms(self):
+        statement = ("have n : Nat := 0\n"
+                     "    let f (x : Nat) := x + n\n"
+                     "    letI inst : Inhabited Nat := ⟨f 1⟩\n"
+                     "    haveI := inst\n"
+                     "    haveI : Inhabited Nat := ⟨0⟩; True")
+        text = f"theorem cut_test :\n    {statement} := True.intro\n"
+        self.assertEqual(task_audit.parse_theorem(text, "CutTest"), ("cut_test", [], statement))
+
+    def test_mutual_end_keeps_the_enclosing_namespace(self):
+        text = ("namespace Conjectures.Cuts\nmutual\n  def marker : Nat := 0\nend\n"
+                "theorem TaskTest : True := by trivial\nend Conjectures.Cuts\n")
+        self.assertEqual(task_audit.parse_theorem(text, "TaskTest"), ("TaskTest", [], "True"))
+
+    def test_character_literal_before_handwritten_cut(self):
+        text = ("def quoteChar : Char := '\"'\n"
+                "theorem cut_test (h1 : True) (h2 : True) : True := by exact h1\n"
+                "-- A double quote is \".\n")
+        self.assertEqual(task_audit.parse_theorem(text, "CutTest"),
+                         ("cut_test", ["h1 : True", "h2 : True"], "True"))
+
     def test_task_name_resolves_in_its_namespace(self):
         stem = "Task" + PINNED_ID.rsplit("-", 1)[1]
         full = f"Conjectures.Cuts.{stem}"
