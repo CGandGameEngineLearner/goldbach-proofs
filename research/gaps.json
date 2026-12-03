@@ -18525,6 +18525,38 @@
       "route_source": "farey-inverse-sieve"
     },
     {
+      "id": "L-goldbach-red-team-b-farey-inverse-window-remainder",
+      "statement": "by\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ H y : ℕ, n^2 ≤ H^3 → y+H ≤ n →\n        let I := Finset.Icc ((n+2)/3) ((2*n)/3)\n        let J := Finset.Ico y (y+H)\n        let D := ⌊(n:ℝ)^(9/40:ℝ)⌋₊\n        let A := fun d : ℕ => (I.filter (fun u => u.Coprime n ∧ d ∣ u*(n-u) ∧\n          ∃ a ∈ J, a*u % n = 1)).card\n        let M := fun d : ℕ => (I.card:ℝ)*(H:ℝ)*(n.totient:ℝ) *\n          (2:ℝ)^d.primeFactors.card / ((n:ℝ)^2*(d:ℝ))\n        (∑ d ∈ (Finset.Icc 1 D).filter (fun d => Squarefree d ∧ d.Coprime n),\n          |(A d:ℝ)-M d|) ≤ C*(n:ℝ)^(2/3-1/200:ℝ)",
+      "plain_statement": {
+        "zh": "红队 B · 在每个逆元窗控制维数二筛的累计余项",
+        "en": "Red B · Bound the total dimension-two sieve error in every inverse window"
+      },
+      "brief": {
+        "zh": "待证。对每个大偶数、同一中央分母区间和每个 H³≥N² 的逆元窗，固定水平 D=⌊N^(9/40)⌋。对所有与 N 互素的平方自由 d≤D，累计 |A_d−|I|Hφ(N)2^ω(d)/(N²d)|，要求至多 C N^(2/3−1/200)。Shparlinski 定理 13 的逐项误差经冻结转移汇总约为 D N^(1/2+ε) log D。本题必须跨 d 节省。可对逆元窗做完成求和，合并 d 的两根类并估计模 N 的 Kloosterman 余项。二维下筛水平比趋于 9/2。该误差若成立可支付绝对值不超过 1 的下筛权，再用逐桶界推进原题的首次命中计数。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Fix a large even N, the central denominator interval I, and any inverse window of length H with H³≥N². Sum the absolute errors for squarefree d≤floor(N^(9/40)) coprime to N. Seek an upper bound of C N^(2/3−1/200). The rectangle estimate in Shparlinski, Theorem 13, gives order D N^(1/2+ε) log D after the verified transfer and summation. Complete the inverse-window sums and seek a saving across d. The ratio of sieve logarithms tends to 9/2. The new estimate would pay for lower sieve weights of modulus at most one. Use the verified single-prime bucket bound to continue the first-hit argument. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. Use at most 16 community modules, including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/1103.2879",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-farey-hyperbola-rectangles",
+        "L-goldbach-farey-hyperbola-sieve-transfer",
+        "L-goldbach-farey-sieve-root-total"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedTeamBFareyInverseWindowRemainder",
+      "file": "lean/Conjectures/Goldbach/RedTeamBFareyInverseWindowRemainder.lean",
+      "track": "farey-inverse-sieve",
+      "route_source": "farey-inverse-sieve",
+      "imports": [
+        "Conjectures.Goldbach.FareyHyperbolaRectangles",
+        "Conjectures.Goldbach.FareyHyperbolaSieveTransfer",
+        "Conjectures.Goldbach.FareySieveRootTotal"
+      ]
+    },
+    {
       "id": "L-goldbach-red-team-b-geometry-inverse-window",
       "statement": "by\n  classical\n  exact\n    let z := fun n : ℕ => ⌊(n:ℝ)^(1/20:ℝ)⌋₊\n    let U := fun (n H y : ℕ) =>\n      (Finset.Icc ((n+2)/3) ((2*n)/3)).filter (fun u => u.Coprime n ∧\n        (∃ a ∈ Finset.Ico y (y+H), a*u % n = 1) ∧ z n < (u*(n-u)).minFac)\n    let F := fun (n H y : ℕ) => (U n H y).image (fun u => (u*(n-u)).minFac)\n    let miss := fun n : ℕ => ¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n\n    (∀ n : ℕ, 64 ≤ n → Even n → miss n → ∀ H y : ℕ, ∀ p ∈ F n H y,\n      p.Prime ∧ z n < p ∧ p ≤ Nat.sqrt n) ∧\n    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ H y : ℕ, n^2 ≤ H^3 → y+H ≤ n →\n        c*H/(Real.log n)^2 ≤ ((U n H y).card:ℝ) ∧\n        (miss n → (n:ℝ)^(1/24:ℝ) ≤ ((F n H y).card:ℝ))",
       "plain_statement": {
@@ -22036,6 +22068,36 @@
       "module": "Conjectures.Goldbach.RedTeamBLinnikFiveShiftProfile",
       "track": "linnik-all-range",
       "route_source": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-red-team-b-linnik-five-short-first-moment",
+      "statement": "by\n  classical\n  exact\n    let w := fun p : ℕ => if Nat.Prime p then Real.log (p:ℝ) else 0\n    let R := fun m : ℕ => ∑ p ∈ Finset.range (m+1), w p * w (m-p)\n    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      let L := Nat.log 2 n / 20\n      let D := ((Finset.Icc 1 L).powersetCard 5).image (fun J => ∑ j ∈ J, 2^j)\n      c*(n:ℝ)*(L:ℝ)^5 ≤ ∑ d ∈ D.filter (fun d => d < n), R (n-d)",
+      "plain_statement": {
+        "zh": "红队 B · 给五个互异短二幂的真实移位表示量建立统一一阶矩下界",
+        "en": "Red B · Lower-bound the first moment of prime-pair mass over distinct short five-power shifts"
+      },
+      "brief": {
+        "zh": "待证。对每个充分大偶数取 L=⌊log₂N/20⌋，从 1 至 L 选五个互异指数，对其和去重。同一位移只计一次。在这些 d 上证明 ∑R(N−d)≥a N L⁵，R 使用真素数对数权。若成立，可恢复 Li–Liu 定理 1.2 的存在性结论，并限定总位移且给出定量质量。第 7 节使用约长 20 倍的指数窗及允许重复的有序指数。可从其反射二阶矩重做短核，单独支付重复指数和大值弧误差。再用上界筛与五幂位移上的奇异因子二阶矩，通过 Cauchy 得到红 B 所需的正比例好位移。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use L=floor(log₂N/20) at every large even target. Choose five distinct exponents in [1,L] and count each shift d once. Prove that the sum of the true prime-log pair masses R(N−d) is at least a N L⁵. This implies the existence conclusion of Li and Liu, Theorem 1.2, and also gives a fixed short shift range and a mass bound. Section 7 uses an exponent range about twenty times longer and allows repeated exponents. Rework the reflected moment for the short power kernel and account for repeated exponents and the exceptional arcs. Apply the upper-bound sieve and the singular-factor second moment to obtain the positive proportion in the Red B parent. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. Use at most 16 community modules, including transitive dependencies."
+      },
+      "source": "https://arxiv.org/html/2610.15784v1#S7",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-linnik-five-unconditional",
+        "L-goldbach-log-correlation-iff"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedTeamBLinnikFiveShortFirstMoment",
+      "file": "lean/Conjectures/Goldbach/RedTeamBLinnikFiveShortFirstMoment.lean",
+      "track": "linnik-all-range",
+      "route_source": "linnik-all-range",
+      "imports": [
+        "Conjectures.Goldbach.LinnikFiveUnconditional",
+        "Conjectures.Goldbach.LogCorrelationIff"
+      ]
     },
     {
       "id": "L-goldbach-selberg-lambda-abs-sum-general",
@@ -26412,6 +26474,66 @@
       "route_source": "rough-fifth-parity"
     },
     {
+      "id": "L-goldbach-red-team-a-liouville-family-shadow",
+      "statement": "by\n  classical\n  exact\n    let prog := fun (l u q r : ℕ) => (Finset.Icc l u).filter (fun p => p % q = r)\n    let powerTest := fun (n d p : ℕ) (useMu : Bool) (t : ℝ) =>\n      let m := (n-p)/d^2\n      if useMu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n      else (-t) ^ ArithmeticFunction.cardFactors m\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ p ∈ U, n-p ∉ U) ∧\n          (∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n            let err := |2 * ((U ∩ prog l u q r).card:ℝ) - ((E ∩ prog l u q r).card:ℝ)|\n            err ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ p ∈ E, Nat.Prime p) →\n                err ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))) ∧\n          ((∀ p ∈ E, Nat.Prime p) →\n            ∀ l u q d r : ℕ, l ≤ u → u ≤ n → 0 < q → 0 < d →\n              (q:ℝ) ≤ Real.log ((n:ℝ)+2) → (d:ℝ) ≤ Real.log ((n:ℝ)+2) → r < q →\n              ∀ t : ℝ, 0 ≤ t → t ≤ 1 → ∀ useMu : Bool,\n                let T := E.filter (fun p => l < p ∧ p ≤ u ∧ p < n ∧ p % q = r ∧ d^2 ∣ n-p)\n                |∑ p ∈ T, (2*(if p ∈ U then (1:ℝ) else 0)-1)*powerTest n d p useMu t|\n                  ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))",
+      "plain_statement": {
+        "zh": "红队 A · 在无反射配对的同一素数子集上匹配全部阻尼 Liouville 与 Möbius 测试",
+        "en": "Red A · Match all damped Liouville and Möbius tests on one reflection-free prime subset"
+      },
+      "brief": {
+        "zh": "待证。保留已验收几何红 A 的全部进程窗误差。在素数子集情形，对每个窗、q,d≤log(N+2) 和 t∈[0,1]，把权改成 2·1_U 后，两种蓝组和各自的改变量也须至多 C N^(1/4)/log^(1/8)N。在配对异号部分染色中加入 Ω 商分层的累计测试和平方自由符号。分部求和可把连续 t 还原为有限行，须核算新增行的熵成本。若蓝测试有至少这个裕量，替代权会通过全部测试但没有素数配对。这给实际权红二提供对照证人。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep every progression-window error bound in the verified geometry Red A result. On prime subsets, replacing the weight by twice the indicator of U must also change each Blue sum by at most C N^(1/4)/log^(1/8)N. Use the same U for every window, q,d≤log(N+2), and t in [0,1]. Add cumulative factor-count tests on the square-divisor layers to the partial coloring. Use summation by parts for the continuous parameter. If the Blue bounds have this margin, the new weight passes them all and has zero reflected prime-pair mass. Red 2 still concerns the actual unit weight. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. Use at most 16 community modules, including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e06d8c0c836700282de992d9e02bc9a7bd2a370a/lean/Conjectures/Goldbach/RedTeamAGeometryProgressionShadow.lean",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-red-team-a-geometry-progression-shadow"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedTeamALiouvilleFamilyShadow",
+      "file": "lean/Conjectures/Goldbach/RedTeamALiouvilleFamilyShadow.lean",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity",
+      "imports": [
+        "Conjectures.Goldbach.RedTeamAGeometryProgressionShadow"
+      ]
+    },
+    {
+      "id": "L-goldbach-red-team-a-rough-fifth-composite-mass",
+      "statement": "by\n  classical\n  exact\n    let C := fun n : ℕ => (Finset.range n).filter (fun p =>\n      Nat.Prime p ∧ n < 3*p ∧ 3*p < 2*n ∧ 1 < n-p ∧ n < (n-p).minFac^5)\n    let localFactor := fun n : ℕ =>\n      ∏ p ∈ n.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2)\n    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      c*localFactor n*(n:ℝ)/(Real.log n)^2\n        ≤ (((C n).filter (fun p => Squarefree (n-p) ∧\n          ArithmeticFunction.cardFactors (n-p) = 3)).card:ℝ)",
+      "plain_statement": {
+        "zh": "红队 A · 在中央五次根粗筛中给平方自由三因子补数同阶下界",
+        "en": "Red A · Lower-bound squarefree triple-product mass in the central fifth-root sieve"
+      },
+      "brief": {
+        "zh": "待证。在与中央 Liouville 题完全相同的 C_N 中，只数平方自由的三因子补数。要求每个充分大偶数均有 cD(N)N/log²N 个，D(N) 为奇素因子修正乘积。这个结论强化同窗线性下筛的总候选下界。可固定两个早段较小因子的分盒，再用切换后的下界筛。若成立，设 P 为素数补数数目，K 为上述三因子数。二元上界筛给 P/K 一致有界。将素数权置零，只把这 K 个候选的权改成 1+P/K，便同时保留总量、Liouville 和、Möbius 和及所有 d≤N^(1/5) 的整除质量。更细的因子盒和阻尼矩仍可辨别该模型。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use the same central candidate set as the rough Liouville problem. Count only squarefree complements with three prime factors. Seek a lower bound of c D(N) N/log²N at every large even target, with D(N) the odd-prime correction product. This strengthens the lower bound for the full candidate set from the linear sieve. Try switching with the two smaller prime factors in fixed size ranges. Let P be the prime complement count and K the squarefree triple count. The binary upper-bound sieve bounds P/K. Delete the prime weight and add P/K to each of the K triple-product weights. This preserves total mass, the Liouville sum, the Möbius sum and all divisor counts through N^(1/5). Finer factor data and damped moments can still distinguish the weights. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. Use at most 16 community modules, including transitive dependencies."
+      },
+      "source": "https://terrytao.wordpress.com/2015/01/29/254a-supplement-5-the-linear-sieve-and-chens-theorem-optional/",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-rough-fifth-mass",
+        "L-goldbach-rough-fifth-square-error",
+        "L-goldbach-rough-fifth-bridge"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedTeamARoughFifthCompositeMass",
+      "file": "lean/Conjectures/Goldbach/RedTeamARoughFifthCompositeMass.lean",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity",
+      "imports": [
+        "Conjectures.Goldbach.RoughFifthMass",
+        "Conjectures.Goldbach.RoughFifthSquareError",
+        "Conjectures.Goldbach.RoughFifthBridge"
+      ]
+    },
+    {
       "id": "L-goldbach-rough-fifth-bridge",
       "statement": "let C := fun N : ℕ => (Finset.range N).filter (fun p => Nat.Prime p ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5); ∀ N : ℕ, 2*(((C N).filter (fun p => Nat.Prime (N-p))).card:ℝ) = ((C N).card:ℝ) - (C N).sum (fun p => (ArithmeticFunction.liouville (N-p) : ℝ)) - 2*(((C N).filter (fun p => ArithmeticFunction.cardFactors (N-p) = 3)).card:ℝ)",
       "plain_statement": {
@@ -27268,6 +27390,66 @@
       "module": "Conjectures.Goldbach.RedTeamAHeckeMomentShadow",
       "track": "theta-reflection",
       "route_source": "theta-reflection"
+    },
+    {
+      "id": "L-goldbach-red-team-a-hecke-progression-moments",
+      "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let prog := fun (l u q r : ℕ) => (Finset.Icc l u).filter (fun p => p%q=r)\n    let x := fun p : ℕ => (tau p:ℝ)/(2*(p:ℝ)^(11/2:ℝ))\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ p ∈ U, n-p ∉ U) ∧\n          ∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n            let A := E ∩ prog l u q r\n            let err := |2*((U ∩ prog l u q r).card:ℝ)-(A.card:ℝ)|\n            err ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ p ∈ E, Nat.Prime p) →\n                err ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ) ∧\n                  ∀ j : ℕ, j ≤ 2*⌊(Real.log n)^(1/8:ℝ)⌋₊ →\n                    |∑ p ∈ A, (2*(if p ∈ U then (1:ℝ) else 0)-1)*Real.log p*(x p)^j|\n                      ≤ C*(n:ℝ)^(1/4:ℝ)*(Real.log n)^(7/8:ℝ))",
+      "plain_statement": {
+        "zh": "新路线 · Theta 反射 · TH-8004 · 红队 A · 在同一无配对权上保留每个进程窗的增长阶 Hecke 矩",
+        "en": "Theta reflection · TH-8004 · Red A · Preserve growing Hecke moments in every progression window on one pair-free weight"
+      },
+      "brief": {
+        "zh": "待证。在保留一般集合几何红 A 的全部结论后，对素数子集再同时控制每个进程窗中带 log p 权的归一化 Δ 系数幂矩，次数至 2⌊(log N)^(1/8)⌋。误差为 C N^(1/4)log^(7/8)N。可把有界幂矩按 Hecke 系数阈值积分。难点是在原配对染色上同时控制进程与系数阈值的交。取中央素数和模 30 可给 Hecke 红 A 的近似见证，仍需保证后续正权修正可行，才能得到精确矩。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep every conclusion of the verified geometry Red A result. On prime subsets, also match the log-weighted moments of the normalized Delta coefficients in every progression window up to degree 2 floor((log N)^(1/8)). The absolute error is C N^(1/4)log^(7/8)N. Use threshold sets for the normalized coefficients in the paired coloring. The central window and modulus 30 give an approximate witness for the Hecke parent. An exact witness also needs a feasible nonnegative correction. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. Use at most 16 community modules, including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e06d8c0c836700282de992d9e02bc9a7bd2a370a/lean/Conjectures/Goldbach/RedTeamAGeometryProgressionShadow.lean",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-red-team-a-geometry-progression-shadow"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedTeamAHeckeProgressionMoments",
+      "file": "lean/Conjectures/Goldbach/RedTeamAHeckeProgressionMoments.lean",
+      "track": "theta-reflection",
+      "route_source": "theta-reflection",
+      "imports": [
+        "Conjectures.Goldbach.RedTeamAGeometryProgressionShadow"
+      ]
+    },
+    {
+      "id": "L-goldbach-red-team-b-hecke-sign-fiber-variance",
+      "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let w := fun p : ℕ =>\n      if Nat.Prime p then (if 0 ≤ tau p then Real.log p else -Real.log p) else 0\n    let F := fun (n q r : ℕ) => (Finset.range (n+1)).filter (fun k => k%q=r)\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      let Q := n/(Nat.log 2 n)^8\n      (∑ q ∈ Finset.Ioc Q (2*Q), ∑ r ∈ Finset.range q,\n        (∑ p ∈ F n q r, w p)^2/((F n q r).card:ℝ))\n          ≤ C*(n:ℝ)*(Q:ℝ)/(Real.log n)^4",
+      "plain_statement": {
+        "zh": "新路线 · Theta 反射 · TH-8005 · 红队 B · 控制大模数块内 Δ 系数符号的纤维方差",
+        "en": "Theta reflection · TH-8005 · Red B · Bound the fiber variance of Delta coefficient signs in a large-modulus block"
+      },
+      "brief": {
+        "zh": "待证。保留真素数和 log p 权。按 τ(p)≥0 与 τ(p)<0 取符号。令 Q=⌊N/⌊log₂N⌋⁸⌋，对 Q<q≤2Q 的每个剩余类，把符号和的平方除以纤维大小。总和须至多 C NQ/log⁴N。先逼近符号指示，单独支付近零频数，再估计模数块的扭曲素数和。由纤维 Cauchy，该式还给 Δ 的全段对数权符号差 O(N/log²N)，强于 Thorner 定理 1.1 对该符号格的有效分布误差。结合已证无标记方差和局部 Euler 下界，可在同一批模数上将四格投影抬过 N/16。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Use signed prime-log weights, with the nonnegative sign assigned to tau(p)=0. Set Q=floor(N/floor(log₂N)^8). In each residue fiber for Q<q≤2Q, divide the squared signed sum by the fiber size. Seek total variance at most C NQ/log⁴N. Approximate the sign function and bound the primes near zero separately. Estimate the twisted sums on the full modulus block. Cauchy on each fiber partition also gives an O(N/log²N) global weighted sign discrepancy for Delta. This strengthens the effective sign estimate from Thorner, Theorem 1.1. Combine the proposed bound with the verified unmarked variance and local Euler lower bound to obtain all four projected lower bounds on the same moduli. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import each on a separate line. See gap.imports for suggestions. Use at most 16 community modules, including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/2002.10450v5",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-coset-block-energy-rate",
+        "L-goldbach-coset-euler-lower",
+        "L-goldbach-coset-unit-energy-upper"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedTeamBHeckeSignFiberVariance",
+      "file": "lean/Conjectures/Goldbach/RedTeamBHeckeSignFiberVariance.lean",
+      "track": "theta-reflection",
+      "route_source": "theta-reflection",
+      "imports": [
+        "Conjectures.Goldbach.CosetBlockEnergyRate",
+        "Conjectures.Goldbach.CosetEulerLower",
+        "Conjectures.Goldbach.CosetUnitEnergyUpper"
+      ]
     },
     {
       "id": "L-goldbach-red-team-b-hecke-signed-residual",
