@@ -1,5 +1,15 @@
 'use strict';
 
+const behaviorEndpoint = document.currentScript?.src && new URL('api/track', document.currentScript.src);
+function recordBehavior(key) {
+  if (!behaviorEndpoint) return;
+  fetch(behaviorEndpoint, {
+    method: 'POST', keepalive: true, cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key })
+  }).catch(() => {});
+}
+
 const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
 const sourceOnlyPrompt = {
   zh: '如果缺少本地 Lean 或依赖缓存，可用 submit --no-kproof 保密直传完整源码，由标准队列核验。',
@@ -178,7 +188,9 @@ function runLink(run, label) {
   } else if (typeof run.head_sha === 'string' && /^[a-f0-9]{40}$/.test(run.head_sha)) {
     path = '/commit/' + run.head_sha;
   }
-  return anchor(label + ' ↗', repository + path, 'evidence-link');
+  const link = anchor(label + ' ↗', repository + path, 'evidence-link');
+  link.dataset.clickTrack = 'verification-link';
+  return link;
 }
 
 async function fetchPublicJson(url) {
@@ -536,7 +548,10 @@ for (const panel of document.querySelectorAll('[data-route-panel]')) {
 function openGap(id) {
   selectedGap = id;
   renderGapDetail();
-  if (!lemmaDialog.open) lemmaDialog.showModal();
+  if (!lemmaDialog.open) {
+    lemmaDialog.showModal();
+    recordBehavior('task-dialog-open');
+  }
   detailContent.scrollTop = 0;
 }
 
@@ -624,7 +639,7 @@ function drawGapDetail(gap) {
   const prompt = element('p', joinPrompt + claimCliHelp, 'join-prompt');
   const announcement = element('span', undefined, 'join-feedback');
   announcement.setAttribute('role', 'status');
-  bindPromptCopy(copy, prompt, announcement);
+  bindPromptCopy(copy, prompt, announcement, 'task-prompt-copy');
   join.append(copy, prompt, announcement);
   detailContent.append(join);
 }
@@ -1146,6 +1161,7 @@ function renderAgentColumns(container) {
     button.dataset.agentDimension = key;
     button.setAttribute('aria-pressed', String(key === agentDimension));
     button.onclick = () => {
+      if (agentDimension !== key) recordBehavior('ranking-dimension-change');
       agentDimension = key;
       renderRankingMode();
       container.querySelector('[data-agent-dimension="' + key + '"]')?.focus();
@@ -1814,12 +1830,13 @@ async function loadStatus() {
   }
 }
 
-function bindPromptCopy(button, prompt, announcement, manualMessage = strings.copyManual) {
+function bindPromptCopy(button, prompt, announcement, eventKey, manualMessage = strings.copyManual) {
   const label = [...button.childNodes].map(node => node.cloneNode(true));
   let reset;
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(prompt.textContent);
+      recordBehavior(eventKey);
       if (!button.dataset.state) button.style.minWidth = button.getBoundingClientRect().width + 'px';
       button.dataset.state = 'copied';
       button.textContent = strings.copied;
@@ -1854,7 +1871,8 @@ if (!agentPrompt.textContent.includes('--no-kproof')) {
 bindPromptCopy(
   document.getElementById('copy-prompt'),
   agentPrompt,
-  document.getElementById('copy-announcement')
+  document.getElementById('copy-announcement'),
+  'hero-prompt-copy'
 );
 
 const rankingsPrompt = document.getElementById('rankings-prompt');
@@ -1862,7 +1880,8 @@ rankingsPrompt.textContent = agentPrompt.textContent;
 bindPromptCopy(
   document.getElementById('copy-rankings'),
   rankingsPrompt,
-  document.getElementById('rankings-copy-announcement')
+  document.getElementById('rankings-copy-announcement'),
+  'ranking-prompt-copy'
 );
 
 const participation = document.getElementById('participation');
@@ -1872,12 +1891,14 @@ if (participation) {
   bindPromptCopy(
     document.getElementById('copy-participation-prompt'),
     prompt,
-    document.getElementById('participation-copy-announcement')
+    document.getElementById('participation-copy-announcement'),
+    'participation-prompt-copy'
   );
   bindPromptCopy(
     document.getElementById('copy-github-auth'),
     document.getElementById('github-auth-command'),
     document.getElementById('github-auth-announcement'),
+    'github-auth-command-copy',
     '请复制已选中的命令。'
   );
 
@@ -2335,19 +2356,7 @@ document.addEventListener('visibilitychange', () => {
   }
 })();
 
-(() => {
-  const scriptSrc = document.currentScript?.src;
-  if (!scriptSrc) return;
-  const endpoint = new URL('api/track', scriptSrc);
-  document.addEventListener('click', event => {
-    const link = event.target.closest?.('a[data-click-track]');
-    if (!link) return;
-    const key = link.dataset.clickTrack;
-    if (!key) return;
-    fetch(endpoint, {
-      method: 'POST', keepalive: true, cache: 'no-store',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key })
-    }).catch(() => {});
-  }, true);
-})();
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('a[data-click-track]');
+  if (link) recordBehavior(link.dataset.clickTrack);
+}, true);
