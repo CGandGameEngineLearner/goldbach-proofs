@@ -1122,6 +1122,19 @@ class Desk:
                 if len(targets) == 1:
                     self.refutation_targets[gap_id] = targets[0]
         self.secret = secret
+        self.display_db = Path(db_path).with_name("task-display.sqlite3")
+        with closing(sqlite3.connect(self.display_db)) as display, display:
+            display.execute("PRAGMA journal_mode=WAL")
+            display.executescript("""
+                CREATE TABLE IF NOT EXISTS task_display_leases (
+                    lease_id INTEGER PRIMARY KEY AUTOINCREMENT, github_uid INTEGER NOT NULL UNIQUE,
+                    desk TEXT NOT NULL, gap TEXT NOT NULL, statement_sha256 TEXT NOT NULL,
+                    created_at INTEGER NOT NULL, renewed_at INTEGER NOT NULL, expires_at INTEGER NOT NULL,
+                    CHECK(created_at <= renewed_at AND renewed_at < expires_at)
+                );
+                CREATE INDEX IF NOT EXISTS display_by_task
+                    ON task_display_leases(desk, gap, statement_sha256, expires_at);
+            """)
         self.moderation_db = Path(db_path).with_name("actor-moderation.sqlite3")
         with closing(sqlite3.connect(self.moderation_db)) as mconn, mconn:
             mconn.execute("PRAGMA journal_mode=WAL")
@@ -1209,6 +1222,8 @@ class Desk:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN github_uid INTEGER")
             if "source_sha256" not in columns:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN source_sha256 TEXT")
+            if "direct_submission" not in columns:
+                conn.execute("ALTER TABLE goldbach_leases ADD COLUMN direct_submission INTEGER NOT NULL DEFAULT 0")
             if "kproof_sha256" not in columns:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN kproof_sha256 TEXT")
             if "kernel_verified_at" not in columns:
@@ -2116,6 +2131,72 @@ class Desk:
             "expires_at": now + UPLOAD_TICKET_SECONDS,
         })
 
+    def display_counts(self, now, gap_id=None):
+        where = "desk=? AND expires_at>?"
+        params = (self.slug, now)
+        if gap_id is not None:
+            where += " AND gap=?"
+            params += (gap_id,)
+        with closing(sqlite3.connect(self.display_db, timeout=5)) as db:
+            return {(gap, sha): count for gap, sha, count in db.execute(f"""
+                SELECT gap, statement_sha256, count(*) FROM task_display_leases
+                WHERE {where} GROUP BY gap,statement_sha256
+            """, params)}
+
+    def display_lease(self, action, body, auth, now):
+        identity = verify_contributor_pass(self.secret, auth, now)
+        if not identity:
+            return error(401, "contributor_auth_required")
+        uid, handle = identity
+        if self.ban_status(uid, handle, now):
+            return error(403, "account_banned")
+        lease_id = body.get("lease_id")
+        if action != "register" and not positive_id(lease_id):
+            return error(400, "invalid_lease_id")
+        if action in {"register", "switch"}:
+            gap_id = body.get("gap")
+            if not isinstance(gap_id, str):
+                return error(400, "invalid_gap")
+            with self.transaction() as conn:
+                gap = next(self.research_gaps(conn, gap_id), None)
+                if not gap:
+                    return error(404, "unknown_gap")
+                if gap.get("claims_closed") or gap.get("refutation") or self.gap_is_resolved(conn, gap_id):
+                    return error(409, "task_closed")
+                sha = reductions.digest(gap["statement"])
+        with closing(sqlite3.connect(self.display_db, timeout=10)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            now = int(time.time())
+            deadline = now + WORKBENCH_WINDOW
+            if action == "renew":
+                row = db.execute("""
+                    UPDATE task_display_leases SET renewed_at=max(renewed_at,?),expires_at=max(expires_at,?)
+                    WHERE lease_id=? AND github_uid=? AND desk=? AND expires_at>?
+                    RETURNING lease_id,expires_at
+                """, (now, deadline, lease_id, uid, self.slug, now)).fetchone()
+            else:
+                if action == "switch":
+                    deleted = db.execute("DELETE FROM task_display_leases WHERE github_uid=? AND lease_id=?",
+                                         (uid, lease_id))
+                    if not deleted.rowcount:
+                        return error(409, "stale_display_lease")
+                db.execute("DELETE FROM task_display_leases WHERE github_uid=? AND expires_at<=?", (uid, now))
+                row = db.execute("""
+                    INSERT INTO task_display_leases(github_uid,desk,gap,statement_sha256,created_at,renewed_at,expires_at)
+                    VALUES (?,?,?,?,?,?,?)
+                    ON CONFLICT(github_uid) DO UPDATE SET renewed_at=max(renewed_at,excluded.renewed_at),
+                        expires_at=max(expires_at,excluded.expires_at)
+                    WHERE desk=excluded.desk AND gap=excluded.gap AND statement_sha256=excluded.statement_sha256
+                    RETURNING lease_id,expires_at
+                """, (uid, self.slug, gap_id, sha, now, now, deadline)).fetchone()
+            if row is None:
+                if action == "renew":
+                    return error(410, "display_lease_inactive")
+                active = db.execute("SELECT lease_id,desk,gap FROM task_display_leases WHERE github_uid=?",
+                                    (uid,)).fetchone()
+                return 409, {"error": "already_reporting", "lease_id": active[0], "desk": active[1], "gap": active[2]}
+            return 200, {"lease_id": row[0], "expires_at": row[1]}
+
     def online_workers(self, now):
         with self.transaction() as conn:
             return conn.execute("""
@@ -2125,12 +2206,86 @@ class Desk:
                   AND l.finished_at IS NULL AND l.released_at IS NULL
             """, (now - WORKBENCH_WINDOW, now)).fetchall()
 
-    def update_lease(self, action, body, authorization, now, *, auth=None, fleet=None):
+    def direct_task(self, conn, body):
+        gap_id, kind = body.get("gap"), body.get("kind", "prove")
+        if not isinstance(gap_id, str) or not isinstance(kind, str) or kind not in reductions.KINDS:
+            return error(400, "invalid_task")
+        gap = next(self.research_gaps(conn, gap_id), None)
+        if gap is None:
+            return error(404, "unknown_gap")
+        if gap.get("answer_review"):
+            return error(409, "answer_review_required")
+        if gap.get("claims_closed") or gap.get("refutation") or self.gap_is_resolved(conn, gap_id):
+            return error(409, "task_closed")
+        if kind == "cut":
+            if gap.get("cut_reason"):
+                return error(409, gap["cut_reason"])
+            nonce = body.get("cut_id")
+            if not isinstance(nonce, str) or not re.fullmatch(r"[0-9a-f]{24}", nonce):
+                return error(400, "invalid_cut_id")
+            gap = reductions.target(gap, "Conjectures.Cuts.Cut" + nonce)
+        elif kind == "refute":
+            gap = reductions.target(gap, "Conjectures.Cuts.Refute" + reductions.digest(gap_id)[:24])
+        return 200, {"gap": gap, "kind": kind}
+
+    def submit_direct(self, body, authorization, auth, client_ip, now):
+        identity = verify_contributor_pass(self.secret, auth, now)
+        if not identity:
+            return error(401, "contributor_auth_required")
+        uid, handle = identity
+        token = TOKEN.fullmatch(authorization)
+        ip_key = self.network_key(client_ip)
+        if not token or not ip_key or "source_sha256" not in body or body.get("pr") is not None:
+            return error(400, "invalid_submission")
+        digest = self.token_hash(token[1])
+        with self.transaction(write=True) as conn:
+            existing = conn.execute("SELECT * FROM goldbach_leases WHERE token_hash=?", (digest,)).fetchone()
+            if existing is None:
+                status, result = self.direct_task(conn, body)
+                if status != 200:
+                    return status, result
+                gap = result["gap"]
+                sha = reductions.digest(gap["statement"])
+                if body.get("statement_sha256") != sha or body.get("module") != gap["module"]:
+                    return error(409, "task_version_changed")
+                # A direct submission enters the existing verification table only at submit time.
+                # The inner registration and ticket issue commit together or both roll back.
+                limit = conn.execute("""
+                    SELECT count(*) FROM goldbach_leases WHERE ip_key=? AND claimed_at>?
+                """, (ip_key, now - 3600)).fetchone()[0]
+                if limit >= NETWORK_HOURLY_LIMIT:
+                    return error(429, "network_submission_limit")
+                conn.execute("""
+                    INSERT INTO goldbach_leases(token_hash,gap,statement_sha256,handle,github_uid,ip_key,
+                        claimed_at,expires_at,absolute_expires_at,kind,target_module,direct_submission)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,1)
+                """, (digest, gap["id"], sha, handle, uid, ip_key, now, now + SUBMISSION_SECONDS,
+                      now + SUBMISSION_SECONDS, result["kind"], gap["module"]))
+            elif (not existing["direct_submission"] or existing["github_uid"] != uid or existing["gap"] != body.get("gap")
+                  or existing["kind"] != body.get("kind", "prove") or existing["target_module"] != body.get("module")
+                  or existing["statement_sha256"] != body.get("statement_sha256") or existing["submitted_at"] is None):
+                return error(409, "submission_key_conflict")
+            elif existing["run_id"] is not None:
+                try:
+                    agent = agent_metadata(body.get("agent"))
+                except ValueError as exc:
+                    return error(400, str(exc))
+                if (existing["source_sha256"] != body["source_sha256"] or
+                        existing["kproof_sha256"] != body.get("kproof_sha256") or
+                        any(existing[k] != v for k, v in agent.items())):
+                    return error(409, "submission_key_conflict")
+                return 200, {"submitted": True, "already_received": True, "submission_id": existing["head"]}
+            status, result = self.update_lease("submit", body, authorization, now, auth=auth, connection=conn)
+            if status != 200:
+                conn.rollback()
+            return status, result
+
+    def update_lease(self, action, body, authorization, now, *, auth=None, fleet=None, connection=None):
         token = TOKEN.fullmatch(authorization)
         if token is None:
             return error(401, "invalid_lease")
         digest = self.token_hash(token[1])
-        with self.transaction(write=True) as conn:
+        with (nullcontext(connection) if connection is not None else self.transaction(write=True)) as conn:
             lease = conn.execute("SELECT * FROM goldbach_leases WHERE token_hash = ?", (digest,)).fetchone()
             if lease is None:
                 return error(401, "invalid_lease")
@@ -2660,6 +2815,13 @@ class Desk:
         now = int(time.time())
         if path == "/api/desk/claim":
             return self.claim(body, client_ip, now, headers.get("X-Goldbach-Fleet"), headers.get("X-Goldbach-Auth"))
+        if path == "/api/desk/prepare-task":
+            with self.transaction() as conn:
+                return self.direct_task(conn, body)
+        if path == "/api/desk/submit-direct":
+            return self.submit_direct(body, headers.get("Authorization", ""), headers.get("X-Goldbach-Auth"), client_ip, now)
+        if path in {"/api/desk/display-register", "/api/desk/display-renew", "/api/desk/display-switch"}:
+            return self.display_lease(path.rsplit("-", 1)[1], body, headers.get("X-Goldbach-Auth"), now)
         if path == "/api/desk/auth-challenge":
             return self.auth_challenge(body, client_ip, now)
         if path == "/api/desk/auth-verify":
@@ -2838,7 +3000,7 @@ class Desk:
 
     def claim_summary_for(self, conn, gap_id, now):
         rows = conn.execute("""
-            SELECT github_uid, lower(handle) AS handle_key, submitted_at,
+            SELECT github_uid, lower(handle) AS handle_key, submitted_at, direct_submission,
                    released_at, finished_at, verdict, expires_at
             FROM goldbach_leases
             WHERE gap = ?
@@ -2864,6 +3026,10 @@ class Desk:
         interrupted = 0
         for row in rows:
             actor = actor_key(row)
+            if row["direct_submission"]:
+                if row["released_at"] is None and row["finished_at"] is None and row["expires_at"] > now:
+                    pending += 1
+                continue
             all_actors.add(actor)
             if row["released_at"] is None and row["finished_at"] is None:
                 if row["expires_at"] > now:
@@ -2908,7 +3074,7 @@ class Desk:
             "active_claimers": len(active_actors),
             "settled_points": settled_points,
             "claim_history": {
-                "total_claims": len(rows),
+                "total_claims": sum(not row["direct_submission"] for row in rows),
                 "unique_claimers": len(all_actors),
                 "accepted": accepted,
                 "rejected": rejected,
@@ -2958,7 +3124,7 @@ class Desk:
                         SELECT claimed_at AS at, 'claimed' AS kind, gap AS lemma_id,
                                NULL AS handle, NULL AS pr, NULL AS run_id,
                                NULL AS head_sha, NULL AS reason, 0 AS stage
-                        FROM goldbach_leases
+                        FROM goldbach_leases WHERE direct_submission=0
                         UNION ALL
                         SELECT submitted_at, 'submitted', gap, NULL, NULL, NULL, NULL, NULL, 1
                         FROM goldbach_leases WHERE submitted_at IS NOT NULL

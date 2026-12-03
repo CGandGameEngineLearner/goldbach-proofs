@@ -98,11 +98,13 @@ with Server(('127.0.0.1', 0), FixtureHandler) as server:
         self.server.wait(timeout=10)
         self.server.stdout.close()
 
-    def request(self, path, body=None, *, token=None, signed=False, ip=None, ticket=None, expected=200, text=False):
+    def request(self, path, body=None, *, token=None, signed=False, ip=None, ticket=None, auth=None, expected=200, text=False):
         raw = json.dumps(body).encode() if body is not None else None
         headers = {"Content-Type": "application/json"}
         if token:
             headers["Authorization"] = "Bearer " + token
+        if auth:
+            headers["X-Goldbach-Auth"] = auth
         if signed:
             headers["X-Goldbach-Signature"] = "sha256=" + hmac.new(self.secret, raw, hashlib.sha256).hexdigest()
         if ip:

@@ -5,6 +5,8 @@ import json
 import os
 import sqlite3
 import subprocess
+import secrets
+from concurrent.futures import ThreadPoolExecutor
 import sys
 import tempfile
 import unittest
@@ -91,6 +93,112 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(verified["github_uid"], uid)
         return verified["contributor_pass"]
+
+    def test_display_is_unique_across_desks_and_old_heartbeats_cannot_move_it(self):
+        a, b = (gap["id"] for gap in SAMPLE_GAPS)
+        other = desk_mod.Desk(self.state_dir / "other.sqlite3", SAMPLE_GAPS, SECRET, slug="other")
+        alice = self.issue_pass("alice", 101)
+        bob = self.issue_pass("bob", 102)
+        def report(desk, action, payload, auth=alice, now=2100):
+            with patch.object(desk_mod.time, "time", return_value=now):
+                return desk.display_lease(action, payload, auth, now)
+        def register(_):
+            return self.desk.display_lease("register", {"gap": a}, alice, 2100)
+        with patch.object(desk_mod.time, "time", return_value=2100), ThreadPoolExecutor(4) as pool:
+            responses = list(pool.map(register, range(8)))
+        ids = {row["lease_id"] for status, row in responses if status == 200}
+        self.assertEqual(len(responses), sum(s == 200 for s, _ in responses))
+        self.assertEqual(len(ids), 1)
+        first = ids.pop()
+        self.assertEqual(report(other, "register", {"gap": b})[0], 409)
+        self.assertEqual(report(self.desk, "renew", {"lease_id": first}, bob)[0], 410)
+        self.assertEqual(report(self.desk, "register", {"gap": a}, bob)[0], 200)
+        self.assertEqual(sum(self.desk.display_counts(2100).values()), 2)
+        status, moved = report(other, "switch", {"lease_id": first, "gap": b})
+        self.assertEqual(status, 200)
+        self.assertGreater(moved["lease_id"], first)
+        self.assertEqual(report(self.desk, "renew", {"lease_id": first})[0], 410)
+        self.assertEqual(report(self.desk, "switch", {"gap": a, "lease_id": first})[0], 409)
+        self.assertEqual(sum(self.desk.display_counts(2100).values()), 1)
+        renewed = report(other, "renew", {"lease_id": moved["lease_id"]}, now=2160)[1]
+        self.assertEqual(sum(other.display_counts(renewed["expires_at"] - 1).values()), 1)
+        self.assertFalse(other.display_counts(renewed["expires_at"]))
+        self.assertEqual(report(other, "renew", {"lease_id": moved["lease_id"]}, now=renewed["expires_at"])[0], 410)
+        self.assertGreater(report(self.desk, "register", {"gap": a}, now=renewed["expires_at"])[1]["lease_id"],
+                           moved["lease_id"])
+
+    def test_direct_submission_and_worker_share_one_row_without_claim(self):
+        gap = SAMPLE_GAPS[0]
+        bob = self.issue_pass("bob", 102)
+        alice = self.issue_pass("alice", 101)
+        self.assertEqual(self.desk.display_lease("register", {"gap": SAMPLE_GAPS[1]["id"]}, alice, 2100)[0], 200)
+        token = "Bearer " + secrets.token_urlsafe(32)
+        body = {"gap": gap["id"], "kind": "prove", "module": gap["module"],
+                "statement_sha256": hashlib.sha256(gap["statement"].encode()).hexdigest(),
+                "source_sha256": "1" * 64, "agent": {"model": "unknown", "harness": "codex", "harness_version": "1"}}
+        def submit(data, auth=alice, key=token):
+            return self.desk.submit_direct(data, key, auth, "192.0.2.20", 2110)
+        self.assertEqual(submit(body, None)[0], 401)
+        self.assertEqual(submit({**body, "source_sha256": "invalid"})[0], 400)
+        with self.desk.transaction() as conn:
+            self.assertEqual(conn.execute("SELECT count(*) FROM goldbach_leases").fetchone()[0], 0)
+        status, receipt = submit(body)
+        self.assertEqual(status, 200, receipt)
+        self.assertEqual(submit(body)[1]["submission_id"], receipt["submission_id"])
+        self.assertEqual(submit(body, bob)[0], 409)
+        self.assertEqual(submit(body, bob, "Bearer " + secrets.token_urlsafe(32))[0], 200)
+        status, result = self.signed_call("authorize", {"gap": gap["id"], "pr": 0, "head": receipt["submission_id"],
+            "kind": "prove", "handle": "alice", "module": gap["module"], "statement_sha256": body["statement_sha256"],
+            "run_id": 501}, 2111)
+        self.assertEqual(status, 200, result)
+        self.assertTrue(submit(body)[1]["already_received"])
+        with self.desk.transaction(write=True) as conn:
+            verdict = {"lemma_id": gap["id"], "run_id": 501, "head_sha": receipt["submission_id"], "verdict": "ACCEPTED"}
+            for now in (2112, 2113):
+                with patch.object(desk_mod.time, "time", return_value=now):
+                    self.desk.record_verdict(verdict, conn)
+            self.assertEqual(conn.execute("SELECT count(*) FROM goldbach_leases").fetchone()[0], 2)
+            row = conn.execute("SELECT github_uid,submitted_at,finished_at,verdict FROM goldbach_leases WHERE run_id=501")
+            self.assertEqual(row.fetchone()[:], (101, 2110, 2112, "ACCEPTED"))
+
+    def test_cli_prepare_submit_retry_and_status_without_claim(self):
+        repo = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(contextlib.chdir(repo))
+        cli.command("git", "init", "-b", "main")
+        (repo / "research").mkdir()
+        (repo / "research/gaps.json").write_text(json.dumps({"gaps": SAMPLE_GAPS}), encoding="utf-8")
+        def commit(message):
+            cli.command("git", "add", ".")
+            cli.command("git", "-c", "user.name=Alice", "-c", "user.email=a@example.org", "commit", "-m", message)
+        commit("catalogue")
+        cli.command("git", "update-ref", "refs/remotes/origin/main", "HEAD")
+        cli.command("git", "switch", "-c", "my-proof")
+        gap = SAMPLE_GAPS[0]
+        auth = self.issue_pass("alice", 101)
+        self.enterContext(patch.object(desk_mod.time, "time", return_value=2110))
+        self.enterContext(patch.object(cli, "authenticated_login", return_value="alice"))
+        self.enterContext(patch.object(cli, "ensure_contributor_pass", return_value=auth))
+        def request(action, data, token=None, *, problem="goldbach", auth_pass=None):
+            headers = {"X-Goldbach-Auth": auth_pass, "Authorization": "Bearer " + (token or "")}
+            status, result = self.desk.dispatch("/api/desk/" + action, data, headers, "192.0.2.1", b"{}")
+            self.assertEqual(status, 200, result)
+            return result
+        self.enterContext(patch.object(cli, "desk", side_effect=request))
+        upload = self.enterContext(patch.object(cli, "upload_private_bundle", return_value={}))
+        def invoke(*args):
+            with patch.object(sys, "argv", ["goldbach.py", *args]), contextlib.redirect_stdout(io.StringIO()) as out:
+                cli.main()
+            return out.getvalue()
+        template = json.loads(invoke("prepare", gap["id"]))["template"]
+        file = repo / gap["file"]
+        file.parent.mkdir(parents=True)
+        file.write_text(template.replace("  sorry", "  intro n\n  rfl"), encoding="utf-8")
+        commit("proof")
+        args = ("submit", "--gap", gap["id"], "--model", "unknown", "--harness", "codex", "--no-kproof")
+        self.assertTrue(json.loads(invoke(*args))["submitted"])
+        self.assertIn("already requested", invoke(*args))
+        self.assertEqual(upload.call_count, 1)
+        self.assertEqual(json.loads(invoke("status", "--gap", gap["id"], "--json"))["gap"], gap["id"])
 
     def test_private_submission_redacts_public_feed_until_accepted_and_published(self):
         now = 2000
