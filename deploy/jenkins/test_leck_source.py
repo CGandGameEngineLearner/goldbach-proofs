@@ -114,6 +114,25 @@ class JudgeContract(unittest.TestCase):
             judge.prepare(w, self.root, req, {"roots": [], "foundation": self.foundation},
                           "check", self.module, compiled, None)
 
+    def test_shadow_preserves_guarded_import_scope_when_available(self):
+        state, work = self.root / "shadow", self.root / "work"
+        state.mkdir(mode=0o700)
+        work.mkdir()
+        (work / "compiled").mkdir()
+        for name in ("proof.lean", "statement.txt", "base-imports.txt", "outside-build-order.txt"):
+            (work / name).write_text("")
+        with patch.dict(os.environ, GOLDBACH_LECK_SHADOW_DIR=str(state)), patch.object(subprocess, "Popen") as start:
+            for guarded in (False, True):
+                if guarded:
+                    (work / "submission-outside-imports.json").write_text("[]")
+                    (work / "outside-pinned-imports.json").write_text(json.dumps({self.module: ["Main"]}))
+                shadow.submit(work, self.root, self.root, "check", self.module, [], 60, "1g")
+                spool = Path(start.call_args.args[0][-1])
+                for name in ("submission-outside-imports.json", "outside-pinned-imports.json"):
+                    self.assertEqual((spool / name).is_file(), guarded)
+                    if guarded:
+                        self.assertEqual((spool / name).read_bytes(), (work / name).read_bytes())
+
     def test_shadow_and_legacy_receipts_and_publication_fence(self):
         manifest = self.decode(self.report)[0]
         public = shadow.decision(manifest)

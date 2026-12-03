@@ -45,6 +45,9 @@ def submit(work, project, toolchain, kind, module, expected, seconds, memory, ma
         try:
             for file in ("proof.lean", "statement.txt", "base-imports.txt", "outside-build-order.txt"):
                 shutil.copyfile(work / file, spool / file)
+            for file in ("submission-outside-imports.json", "outside-pinned-imports.json"):
+                if (work / file).is_file():
+                    shutil.copyfile(work / file, spool / file)
             shutil.copytree(work / "compiled", spool / "compiled", copy_function=os.link)
             task = {"kind": kind, "module": module, "expected": expected,
                     "seconds": min(seconds, 1800), "memory": memory,
