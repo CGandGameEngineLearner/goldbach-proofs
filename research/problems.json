@@ -34193,6 +34193,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1100",
+        "plain_statement": {
+          "zh": "Erdős #1100 · 相邻互素因子与无平方因子整数的极值",
+          "en": "Erdős #1100 · Coprime adjacent divisors and squarefree extrema"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1100 。相邻互素因子与无平方因子整数的极值。 前两问分别取肯定和否定。第三问的候选答案给出每个 k 的有限整数公式和指数上下界，精确的渐近指数底数仍待确定。",
+          "en": "If $1=d_1<\\cdots<d_{\\tau(n)}=n$ are the divisors of $n$, then let $\\tau_\\perp(n)$ count the number of $i$ for which $(d_i,d_{i+1})=1$.Is it true that $\\tau_\\perp(n)/\\omega(n)\\to \\infty$ for almost all $n$? Is it true that\\[\\tau_\\perp(n)< \\exp((\\log n)^{o(1)})\\]for all $n$?Let\\[g(k) = \\max_{\\omega(n)=k}\\tau_\\perp(n),\\]where $\\omega(n)$ counts the number of distinct prime divisors of $n$, and $n$ is restricted to squarefree integers. Determine the growth of $g(k)$. Original question: https://www.erdosproblems.com/1100 The first two answers are yes and no. The third proposal gives a finite integer formula at every k and exponential bounds. The sharp asymptotic base remains undetermined."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet tau (n : ℕ) := ((n.divisors.product n.divisors).filter (fun ab =>\n  ab.1 < ab.2 ∧ ab.1.Coprime ab.2 ∧\n  ∀ d ∈ n.divisors, ab.1 < d → ab.2 ≤ d)).card\nlet g (k : ℕ) := sSup {v : ℕ | ∃ n : ℕ, 0 < n ∧ Squarefree n ∧\n  n.primeFactors.card = k ∧ tau n = v}\nlet score (k : ℕ) (w : Fin k → Fin (k.factorial + 1)) : ℕ :=\n  let subsets := (Finset.univ : Finset (Fin k)).powerset\n  let weight (s : Finset (Fin k)) := ∑ i ∈ s, (w i : ℕ)\n  if Function.Injective weight then\n    ((subsets.product subsets).filter (fun st =>\n      Disjoint st.1 st.2 ∧ weight st.1 < weight st.2 ∧\n      ∀ u ∈ subsets, weight st.1 < weight u → weight st.2 ≤ weight u)).card\n  else 0\nlet formula (k : ℕ) :=\n  let b := (k.factorial + 1)^k + 1\n  Nat.log b (∑ w : Fin k → Fin (k.factorial + 1), b ^ score k w)\n(∀ C : ℝ, Tendsto (fun X : ℕ =>\n  (((Finset.Icc 1 X).filter (fun n => (tau n : ℝ) ≤ C * (n.primeFactors.card : ℝ))).card : ℝ) / X)\n  atTop (nhds 0)) ∧\n(¬ ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, (tau n : ℝ) < Real.exp (Real.log n ^ ε)) ∧\n(∀ k : ℕ, g k = formula k) ∧\n(∃ c > (0 : ℝ), ∀ᶠ k : ℕ in atTop,\n  c * ((1 + Real.sqrt 5) / 2)^k ≤ (g k : ℝ)) ∧\n(∀ k : ℕ, (g k : ℝ) ≤ 3 * (3 / (2 : ℝ)^((2 : ℝ)/3))^k)\n)",
+        "source": "https://www.erdosproblems.com/1100",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1100.lean",
+        "module": "Conjectures.Erdos.P1100",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1101",
         "plain_statement": {
           "zh": "Erdős #1101 · 无给定因子数列的间隙与两种增长速度",
@@ -42261,6 +42281,12 @@
             "id": "L-erdos-p11",
             "zh": "Erdős #11 · 平方自由数与二的幂",
             "en": "Erdős #11 · Is every large odd integer $n$ the sum of a squarefree number and a power of 2?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1100",
+            "zh": "Erdős #1100 · 相邻互素因子与无平方因子整数的极值",
+            "en": "Erdős #1100 · Coprime adjacent divisors and squarefree extrema",
             "route_source": "problems"
           },
           {
