@@ -12,6 +12,9 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 name = "ResearchSupport"
 
 [[lean_lib]]
+name = "Numerics"
+
+[[lean_lib]]
 name = "Conjectures"
 globs = ["Conjectures.+"]
 
