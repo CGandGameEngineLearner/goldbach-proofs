@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p359",
+  "plain_statement": {
+    "zh": "Erdős #359 · 最小连续区间和遗漏序列的密度，以及初值为一时的两项增长猜想",
+    "en": "Erdős #359 · Density of the greedy consecutive-sum avoidance sequence and both growth limits at seed one"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/359 。最小连续区间和遗漏序列的密度，以及初值为一时的两项增长猜想。 对每个自然数初值，提出该序列自然密度为零，供数学审核。初值为一时保留原题的两个独立极限，对每个实数 c > 0 量化。每步只排除由同一个连续非空下标区间产生的和。",
+    "en": "Let $a_1<a_2<\\cdots$ be an infinite sequence of integers such that $a_1=n$ and $a_{i+1}$ is the least integer which is not a sum of consecutive earlier $a_j$s. What can be said about the density of this sequence?In particular, in the case $n=1$, can one prove that $a_k/k\\to \\infty$ and $a_k/k^{1+c}\\to 0$ for any $c>0$? Original question: https://www.erdosproblems.com/359 For the general density question the proposed answer is zero for each natural starting value. Both limits at seed one, including the quantifier over every real c > 0, are explicit. At each step only sums over nonempty consecutive blocks of the preceding sequence are excluded. The all-seed density assertion is proposed for review."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet isSequence (start : ℕ) (a : ℕ → ℕ) : Prop :=\n  a 0 = start ∧ ∀ j : ℕ,\n    IsLeast {m : ℕ | a j < m ∧\n      ∀ l r : ℕ, l ≤ r → r ≤ j → m ≠ ∑ i ∈ Finset.Icc l r, a i} (a (j + 1))\n∀ start : ℕ, ∃ a : ℕ → ℕ, isSequence start a ∧\n  Tendsto (fun N : ℕ ↦\n    (((Finset.Icc 1 N).filter (fun x ↦ x ∈ Set.range a)).card : ℝ) / N)\n    atTop (nhds 0) ∧\n  (start = 1 →\n    Tendsto (fun k : ℕ ↦ (a k : ℝ) / ((k : ℝ) + 1)) atTop atTop ∧\n    ∀ c : ℝ, 0 < c →\n      Tendsto (fun k : ℕ ↦ (a k : ℝ) / ((k : ℝ) + 1) ^ (1 + c))\n        atTop (nhds 0))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/359.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
