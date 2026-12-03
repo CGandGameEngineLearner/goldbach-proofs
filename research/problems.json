@@ -39973,6 +39973,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p731",
+        "plain_statement": {
+          "zh": "Erdős #731 · 中心二项式系数最小非因子的数位估计",
+          "en": "Erdős #731 · A digit estimate for the least nondivisor of the central binomial coefficient"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/731 。中心二项式系数最小非因子的数位估计。 候选答案取对数窗口中满足逐位倍增无进位的最小素数，空集取 1。要求它在自然密度一的输入上等于真正的最小非因子，并排除所有二进尺度区间内对数振幅趋零的正函数。依据 Li 的 arXiv:2606.29062v2，第 3.3 命题、第 1.7 推论和第 1.10 定理。原题中「合理」是否允许此类数位函数，见数学审核 #7719。",
+          "en": "Find some reasonable function $f(n)$ such that, for almost all integers $n$, the least integer $m$ such that $m\\nmid \\binom{2n}{n}$ satisfies\\[m\\sim f(n).\\] Original question: https://www.erdosproblems.com/731 Choose the least prime in the logarithmic band for which doubling the base digits produces no carry, with fallback 1. Require exact agreement at natural density one and rule out positive scales with vanishing logarithmic oscillation on dyadic intervals. See Proposition 3.3, Corollary 1.7 and Theorem 1.10 of arXiv:2606.29062v2. Review #7719 addresses the meaning of a reasonable arithmetic scale."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet first (n : ℕ) : ℕ := sInf {m : ℕ | 0 < m ∧ ¬ m ∣ n.centralBinom}\nlet center (n : ℕ) : ℝ :=\n  Real.sqrt (Real.log 2 * Real.log n) + Real.log (Real.log n) / 4\nlet radius (n : ℕ) : ℝ := Real.log n ^ (1 / 8 : ℝ)\nlet digitPrime (n : ℕ) : ℕ :=\n  let candidates := (Finset.Icc 2 (2*n+2)).filter (fun (p : ℕ) =>\n    p.Prime ∧ |Real.log p - center n| ≤ radius n ∧\n      ∀ d ∈ Nat.digits p n, 2*d < p)\n  if h : candidates.Nonempty then candidates.min' h else 1\nlet rare (P : ℕ → Prop) : Prop :=\n  Tendsto (fun X : ℕ => (((Finset.Icc 1 X).filter P).card : ℝ) / X) atTop (nhds 0)\nlet equivalent (g : ℕ → ℝ) : Prop :=\n  ∀ ε : ℝ, 0 < ε → rare (fun n => ε ≤ |(first n : ℝ) / g n - 1|)\nlet regular (g : ℕ → ℝ) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∀ᶠ X : ℕ in atTop,\n    ∀ m ∈ Finset.Ico X (2*X), ∀ n ∈ Finset.Ico X (2*X),\n      |Real.log (g m) - Real.log (g n)| < ε\nrare (fun n => first n ≠ digitPrime n) ∧\n  equivalent (fun n => (digitPrime n : ℝ)) ∧\n  ∀ g : ℕ → ℝ, (∀ n : ℕ, 0 < n → 0 < g n) → regular g → ¬ equivalent g\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/731.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P731.lean",
+        "module": "Conjectures.Erdos.P731",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p734",
         "plain_statement": {
           "zh": "Erdős #734 · 限制同尺寸区组数的成对平衡设计",
@@ -43995,6 +44015,12 @@
             "id": "L-erdos-p727",
             "zh": "Erdős #727 · 阶乘平方的整除性",
             "en": "Erdős #727 · Let $k ≥ 2$. Does $((n+k)!)^2∣(2n)!$ hold for infinitely many $n$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p731",
+            "zh": "Erdős #731 · 中心二项式系数最小非因子的数位估计",
+            "en": "Erdős #731 · A digit estimate for the least nondivisor of the central binomial coefficient",
             "route_source": "problems"
           },
           {
