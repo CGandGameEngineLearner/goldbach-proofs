@@ -9,6 +9,7 @@ import os
 import re
 import secrets
 import shutil
+import ssl
 import struct
 import subprocess
 import sys
@@ -195,7 +196,9 @@ def fetch_models(problem="goldbach", query="", provider="", offset=0, limit=30, 
             print(f"Note: could not reach {SITE}{prefix}/api/models ({exc}); using local catalog.", file=sys.stderr)
             return payload, "local"
         except Exception:
-            raise SystemExit(f"Could not fetch model list from desk: {exc}") from None
+            raise SystemExit(
+                f"Could not fetch model list from desk: {exc}{certificate_trust_hint(exc)}"
+            ) from None
 
 
 def print_models(payload, *, as_json=False, providers_only=False):
@@ -249,6 +252,16 @@ def command(*args):
     return subprocess.check_output(args, encoding="utf-8", stderr=subprocess.PIPE).strip()
 
 
+def certificate_trust_hint(error):
+    reason = getattr(error, "reason", error)
+    if (
+        isinstance(reason, ssl.SSLCertVerificationError)
+        and getattr(reason, "verify_code", None) in (18, 19, 20, 21)
+    ):
+        return "\nSet SSL_CERT_FILE for this command to your system or organization's trusted CA bundle."
+    return ""
+
+
 def desk(action, data, token=None, *, problem="goldbach", auth_pass=None):
     prefix = "" if problem == "goldbach" else "/problems/" + problem
     headers = {"Content-Type": "application/json", "Accept": "application/json"}
@@ -298,7 +311,9 @@ def desk(action, data, token=None, *, problem="goldbach", auth_pass=None):
                 time.sleep(1)
                 continue
             reason = getattr(error, "reason", error)
-            raise SystemExit(f"Could not reach the Goldbach desk: {reason}") from None
+            raise SystemExit(
+                f"Could not reach the Goldbach desk: {reason}{certificate_trust_hint(error)}"
+            ) from None
 
 
 def pending_claim_path(lease_path):
@@ -647,7 +662,9 @@ def upload_private_bundle(upload_url, upload_ticket, bundle_gz_path):
             raise SystemExit(f"Private bundle upload failed ({error.code}): {detail}") from None
         except (urllib.error.URLError, TimeoutError) as error:
             reason = getattr(error, "reason", error)
-            raise SystemExit(f"Could not upload proof bundle to verification server: {reason}") from None
+            raise SystemExit(
+                f"Could not upload proof bundle to verification server: {reason}{certificate_trust_hint(error)}"
+            ) from None
 
 
 def install_pre_push_hook(git_dir):
@@ -912,6 +929,7 @@ def _lookup_gap_file(gap_id):
         raise SystemExit(
             f"Could not look up lemma '{gap_id}' on the desk ({error}).\n"
             "Pass the module name (Conjectures...) or the 40-character commit SHA instead."
+            f"{certificate_trust_hint(error)}"
         ) from None
     if isinstance(detail, dict) and isinstance(detail.get("file"), str):
         return detail["file"]
@@ -1866,7 +1884,7 @@ def main():
             cache_dir = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "goldbach" / "manifests-v1"
             result = catalogue_status(args.problem, cache_dir)
         except (OSError, ValueError) as error:
-            parser.exit(1, f"Could not read the {args.problem} catalogue: {error}\n")
+            parser.exit(1, f"Could not read the {args.problem} catalogue: {error}{certificate_trust_hint(error)}\n")
         print(json.dumps(result, ensure_ascii=False))
         return
     if args.action == "tasks":
@@ -1875,7 +1893,7 @@ def main():
         try:
             tasks = list_tasks(args.problem, args.limit)
         except urllib.error.URLError as error:
-            parser.exit(1, f"Could not read the {args.problem} task desk: {error}\n")
+            parser.exit(1, f"Could not read the {args.problem} task desk: {error}{certificate_trust_hint(error)}\n")
         print(json.dumps(tasks, ensure_ascii=False))
         return
     if args.action == "models":

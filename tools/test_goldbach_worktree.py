@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import ssl
 import unittest.mock as mock
 import urllib.error
 import os
@@ -204,6 +205,26 @@ class ReviewLookupTest(unittest.TestCase):
         message = str(caught.exception)
         self.assertIn("Could not look up lemma", message)
         self.assertIn("commit SHA", message)
+
+
+class CertificateTrustHintTest(unittest.TestCase):
+    def test_claim_reports_how_to_configure_trust_for_an_unknown_issuer(self):
+        failure = ssl.SSLCertVerificationError("unable to get local issuer certificate")
+        failure.verify_code = 20
+        opener = mock.MagicMock()
+        opener.open.side_effect = urllib.error.URLError(failure)
+
+        with mock.patch.object(goldbach.urllib.request, "build_opener", return_value=opener):
+            with self.assertRaises(SystemExit) as caught:
+                goldbach.desk("claim", {})
+
+        self.assertIn("unable to get local issuer certificate", str(caught.exception))
+        self.assertIn("SSL_CERT_FILE", str(caught.exception))
+
+    def test_hostname_mismatch_does_not_suggest_changing_trust(self):
+        failure = ssl.SSLCertVerificationError("hostname mismatch")
+        failure.verify_code = 62
+        self.assertEqual(goldbach.certificate_trust_hint(urllib.error.URLError(failure)), "")
 
 
 class ReleaseTerminalLeaseAndReasonsTest(unittest.TestCase):
