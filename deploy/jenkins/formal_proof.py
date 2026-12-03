@@ -65,12 +65,14 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                   throttled_slots, on_container, cancelled, grh_slots=None, on_bundle=None):
     bundle_dir = Path(submissions_dir) / head
     if not bundle_dir.is_dir():
-        raise ValueError(f"Missing private submission bundle directory for {head}")
+        reason = f"Missing private submission bundle directory for {head}"
+        record_refusal(db, job_id, reason)
+        raise ProofRefused(reason)
     ticket = json.loads((bundle_dir / "ticket.json").read_text(encoding="utf-8"))
     handle = ticket["handle"]
     github_uid = ticket.get("github_uid")
     gap_hint = ticket["gap"]
-    if ticket.get("shared_rewards") is True:
+    if ticket.get("shared_rewards") is True and desk_url:
         from event_jobs import receipt_payload
         from desk_verdict import signed_post
         signed_post(desk_url.rstrip("/") + "/reward-receipt", secret,

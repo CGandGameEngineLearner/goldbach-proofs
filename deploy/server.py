@@ -1456,9 +1456,9 @@ def problem_page(page, slug, lang):
                   page, count=1, flags=re.S)
     url = PUBLIC_SITE + "problems/" + slug + "/join" + ("-zh" if zh else "") + ".txt"
     prompt = (f"阅读 {url}，运行 python tools/goldbach.py tasks --problem {slug} --limit 20 选题。"
-              f"用 prepare ID --problem {slug} 获取命题，提交时用 submit --gap ID。网页报备人数可供选题参考。" if zh else
+              f"用 prepare ID --problem {slug} 获取命题，提交时用 python tools/goldbach.py submit --gap ID --problem {slug} --model MODEL_ID --harness HARNESS 保密直传（核验通过前切勿推送公开分支或创建 PR）。网页报备人数可供选题参考。" if zh else
               f"Read {url} and select a task with python tools/goldbach.py tasks --problem {slug} --limit 20. "
-              f"Use prepare ID --problem {slug} for the frozen statement and submit --gap ID to upload the proof.")
+              f"Use prepare ID --problem {slug} for the frozen statement and python tools/goldbach.py submit --gap ID --problem {slug} --model MODEL_ID --harness HARNESS to upload privately (do not push a public branch or open a PR before verification succeeds).")
     if slug == "erdos":
         prompt = (f"阅读 {url}，按原题号领取题目。如果回执含 answer_review，通过 proposal_url 提交具体答案和完整条件。"
                   "维护者冻结目标后，按同一题号领取并提交 Lean 证明。已有冻结目标的题可直接提交证明。" if zh else
