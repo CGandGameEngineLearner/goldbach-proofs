@@ -96,6 +96,35 @@ class StatementRecoveryTest(unittest.TestCase):
         self.assertEqual(index[ident]["theorem"], stem)
         self.assertEqual(index[ident]["statement"], statement)
 
+    def test_unwrapped_let_instance_conclusion(self):
+        statement = "letI := Classical.propDecidable\n    let n : Nat := 1\n    n = n"
+        text = f"theorem cut_test :\n    {statement} := by rfl\n"
+        self.assertEqual(task_audit.parse_theorem(text, "CutTest"), ("cut_test", [], statement))
+
+    def test_task_name_resolves_in_its_namespace(self):
+        stem = "Task" + PINNED_ID.rsplit("-", 1)[1]
+        full = f"Conjectures.Cuts.{stem}"
+        decoy = f"namespace Aux\ntheorem {full} : True := by trivial\nend Aux\n"
+        cases = [
+            ("namespace Conjectures.Cuts\nsection Demo\nend Demo\n"
+             "section Nested.Demo\nend Nested.Demo\nend Cuts\n",
+             f"Cuts.{stem}", "end Conjectures\n"),
+            ("namespace Conjectures.Cuts\n", stem, "end Conjectures.Cuts\n" + decoy),
+            ("namespace Aux\n", f"_root_.{full}", "end Aux\n"),
+        ]
+        for before, name, after in cases:
+            with self.subTest(name=name):
+                text = before + f"theorem {name} : {PINNED_STATEMENT} := by omega\n" + after
+                self.assertEqual(task_audit.parse_theorem(text, stem), (name, [], PINNED_STATEMENT))
+
+    def test_commented_declaration_preserves_registered_statement(self):
+        name = "Conjectures.Cuts.TaskTest"
+        statement = "1 /- frozen text: := ) -/ = 1"
+        text = ("def marker := \"/-\" -- /-\n"
+                f"theorem {name} : ({statement}) := by rfl\n"
+                f"/- /- nested -/\ntheorem {name} : False := by trivial\n-/\n")
+        self.assertEqual(task_audit.parse_theorem(text, "TaskTest"), (name, [], statement))
+
     def test_task_without_its_registered_declaration_is_skipped(self):
         fixture = Fixture(self)
         stem = "Task" + PINNED_ID.rsplit("-", 1)[1]
@@ -169,6 +198,15 @@ class DegenerateCutTest(unittest.TestCase):
         self.assertEqual([(item["kind"], item["theorem"]) for item in findings],
                          [(task_audit.RESTATES, name)])
         self.assertEqual(index[task_audit.task_id("goldbach", PARENT)]["theorem"], name)
+
+    def test_commented_example_in_handwritten_cut(self):
+        fixture = Fixture(self)
+        fixture.write("CutTest.lean", f"theorem cut_test (h1 : {PARENT}) (h2 : {PARENT}) : "
+                      f"({PARENT}) := by exact h1\n/-\ntheorem example : True := by trivial\n-/\n")
+        findings, _ = task_audit.analyze_cuts(fixture.repo)
+        self.assertEqual([item["kind"] for item in findings],
+                         [task_audit.RESTATES, task_audit.RESTATES, task_audit.DUPLICATE])
+        self.assertEqual(findings[-1]["positions"], [1, 2])
 
     def test_restated_parent_is_flagged(self):
         findings = self.findings([PARENT])
