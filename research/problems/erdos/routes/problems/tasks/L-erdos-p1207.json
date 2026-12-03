@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1207",
+  "plain_statement": {
+    "zh": "Erdős #1207 · 各维欧氏空间中无等腰三点子集的大小",
+    "en": "Erdős #1207 · Bounds for isosceles-free subsets in every dimension"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1207 。各维欧氏空间中无等腰三点子集的大小。 无等腰三点的条件包括共线且等距的三点。一维给出增长指数与零密度，平面给出上下界；每个更高维数同时有各自的幂次和对数估计。",
+    "en": "Let $P_d(n)$ be such that in any set of $n$ points in $\\mathbb{R}^d$ there exist at least $P_d(n)$ many points which do not contain an isosceles triangle. Estimate $P_d(n)$ - in particular, is it true that\\[P_2(n)<n^{1-c}\\]for some constant $c>0$? Original question: https://www.erdosproblems.com/1207 Equally spaced collinear triples are excluded. The target gives a one-dimensional growth exponent and density, two planar bounds, and dimension-dependent estimates in all higher dimensions."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet IsIsosceles {d : ℕ} (p q r : EuclideanSpace ℝ (Fin d)) : Prop :=\n  dist p q = dist q r ∨ dist q r = dist r p ∨ dist r p = dist p q;\nlet IsIsoscelesFree {d : ℕ} (A : Set (EuclideanSpace ℝ (Fin d))) : Prop :=\n  ∀ ⦃x⦄, x ∈ A → ∀ ⦃y⦄, y ∈ A → ∀ ⦃z⦄, z ∈ A →\n    x ≠ y → y ≠ z → x ≠ z → ¬ IsIsosceles x y z;\nlet P (d n : ℕ) : ℕ :=\n  sInf {m : ℕ | ∃ S : Finset (EuclideanSpace ℝ (Fin d)), S.card = n ∧\n    m = sSup {k : ℕ | ∃ A ⊆ S, IsIsoscelesFree (A : Set (EuclideanSpace ℝ (Fin d))) ∧ A.card = k}};\nlet low (d n : ℕ) : ℝ :=\n  (n : ℝ) ^ (1 / (3 * (d : ℝ) - 3)) *\n    (Real.log (n : ℝ)) ^ (1/3 - 2 / (3 * (d : ℝ) - 3))\n(∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, (n : ℝ) ^ (1 - ε) ≤ (P 1 n : ℝ)) ∧\nTendsto (fun n : ℕ => (P 1 n : ℝ) / n) atTop (nhds 0) ∧\n(∃ a : ℝ, 0 < a ∧ ∀ᶠ n : ℕ in atTop, a * (n : ℝ) ^ (0.432 : ℝ) ≤ (P 2 n : ℝ)) ∧\n(∃ c : ℝ, 0 < c ∧ ∀ d : ℕ, 2 ≤ d → ∀ᶠ n : ℕ in atTop, (P d n : ℝ) < (n : ℝ) ^ (1 - c)) ∧\n(∀ d : ℕ, 3 ≤ d → ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ n : ℕ in atTop,\n  a * low d n ≤ (P d n : ℝ) ∧ (P d n : ℝ) ≤ b * (n : ℝ) ^ (2 / (d : ℝ)))\n)",
+  "source": "https://www.erdosproblems.com/1207",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
