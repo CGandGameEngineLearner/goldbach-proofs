@@ -22,6 +22,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from desk import Desk, QUEUE_BATCH, erdos_numbered_questions, erdos_tasks, canonical_handle, model_catalog_payload
 from desk import WORKBENCH_WINDOW
+from eventlog import EVENTS
 from github_identity import GithubDeviceAuth, GithubProofError
 import reductions
 from landau import BASELINE, exponent_record
@@ -154,6 +155,7 @@ def read_presence_counts(visitor=None):
             counts["page_views"] = conn.execute("SELECT sum(total) FROM page_views").fetchone()[0]
             counts["unique_ips"] = conn.execute("SELECT count(*) FROM visitor_ips").fetchone()[0]
     except sqlite3.Error:
+        EVENTS.write("error", "presence counters unavailable", error=sys.exc_info()[1])
         counts["page_views"] = counts["unique_ips"] = None
     return counts
 
@@ -936,7 +938,7 @@ def _trigger_background_refresh(desk):
         try:
             _rebuild_snapshot(desk)
         except sqlite3.Error:
-            pass
+            EVENTS.write("error", f"snapshot rebuild failed for desk {desk.slug}", error=sys.exc_info()[1])
         finally:
             with DESK_REFRESH_LOCK:
                 DESK_REFRESHING.discard(desk)
@@ -1482,6 +1484,7 @@ def problem_card(slug, data, lang):
             published, verified, available = counts["published"], counts["accepted"], counts["available"]
         active = assignments.keys() - meta["resolved_ids"]
     except sqlite3.Error:
+        EVENTS.write("error", f"progress unavailable for {slug}", error=sys.exc_info()[1])
         progress = "暂时无法读取进度" if zh else "Progress temporarily unavailable"
     else:
         progress = (f"Lean 已核验 {verified}/{published} · {available} 条可领取" if zh else
@@ -1729,6 +1732,19 @@ class Handler(BaseHTTPRequestHandler):
             self.log_message("Zhihu authorization request %s", code)
         else:
             super().log_request(code, size)
+        try:
+            status = int(code)
+        except (TypeError, ValueError):
+            return
+        if status >= 400:
+            EVENTS.write("response", f"HTTP {status}", status=status,
+                         method=getattr(self, "command", None), path=getattr(self, "path", None))
+
+    def log_error(self, format, *args):
+        super().log_error(format, *args)
+        EVENTS.write("error", format % args if args else format,
+                     method=getattr(self, "command", None), path=getattr(self, "path", None),
+                     error=sys.exc_info()[1])
 
     def zhihu_request(self, path, query=""):
         if self.command == "HEAD":
@@ -1753,6 +1769,9 @@ class Handler(BaseHTTPRequestHandler):
             status, headers, body = ZHIHU.handle(self.command, path, {k: v[0] for k, v in fields.items()},
                                                 self.headers, network=network)
         except (ValueError, OSError, sqlite3.Error):
+            # A storage failure here used to surface as a bare 400 with nothing logged.
+            EVENTS.write("error", "Zhihu authorization request failed",
+                         method=getattr(self, "command", None), path=path, error=sys.exc_info()[1])
             return self.reply(400, b'{}')
         return self.oauth_response(path, (status, headers, body))
 
@@ -1944,6 +1963,7 @@ class Handler(BaseHTTPRequestHandler):
                 workers = {(handle, instance) for desk in DESKS.values()
                            for handle, instance in desk.online_workers(now)}
             except sqlite3.Error:
+                EVENTS.write("error", "workbench unavailable", error=sys.exc_info()[1])
                 return self.reply(503, b'{"error":"workbench_unavailable"}')
             return self.reply(200, json.dumps({
                 "observed_at": now, "window_seconds": WORKBENCH_WINDOW,
@@ -1960,6 +1980,9 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 record = sponsors.public_logo_record(ZHIHU.db, logo[1])
             except sqlite3.Error:
+                EVENTS.write("error", "storage unavailable",
+                             method=getattr(self, "command", None),
+                             path=getattr(self, "path", None), error=sys.exc_info()[1])
                 return self.reply(503, b'{}')
             if not record:
                 return self.reply(404, b'{}')
@@ -1983,6 +2006,9 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 wall_html = sponsors.wall(ZHIHU.db, lang, "../")
             except sqlite3.Error:
+                EVENTS.write("error", "storage unavailable",
+                             method=getattr(self, "command", None),
+                             path=getattr(self, "path", None), error=sys.exc_info()[1])
                 wall_html = ""
             directory = directory_page(lang).replace("</main>", "</main>" + wall_html, 1)
             directory = directory.replace('</a></div></header>', '</a>'+ZHIHU.account_link(self.headers,lang)+'</div></header>',1)
@@ -2056,6 +2082,9 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 return self.public_json(available_tasks_cached(desk, int(limit[0]), int(offset[0])))
             except sqlite3.Error:
+                EVENTS.write("error", "storage unavailable",
+                             method=getattr(self, "command", None),
+                             path=getattr(self, "path", None), error=sys.exc_info()[1])
                 return self.reply(503, b'{"error":"tasks unavailable"}')
         if path == "/api/task":
             query = parse_qs(url.query, keep_blank_values=True)
@@ -2068,6 +2097,9 @@ class Handler(BaseHTTPRequestHandler):
                 started = time.monotonic()
                 detail = task_detail_cached(desk, key[0])
             except sqlite3.Error:
+                EVENTS.write("error", "storage unavailable",
+                             method=getattr(self, "command", None),
+                             path=getattr(self, "path", None), error=sys.exc_info()[1])
                 return self.reply(503, b'{"error":"task unavailable"}')
             finally:
                 DETAIL_SLOTS.release()
@@ -2085,6 +2117,9 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 matches = search_task_details(desk, term[0].strip().lower(), lang[0], scope[0])
             except sqlite3.Error:
+                EVENTS.write("error", "storage unavailable",
+                             method=getattr(self, "command", None),
+                             path=getattr(self, "path", None), error=sys.exc_info()[1])
                 return self.reply(503, b'{"error":"search unavailable"}')
             return self.public_json(matches)
         if path == "/api/record-manifest":
@@ -2100,6 +2135,9 @@ class Handler(BaseHTTPRequestHandler):
                         (int(run[0]), int(attempt[0])),
                     ).fetchone()
             except sqlite3.Error:
+                EVENTS.write("error", "storage unavailable",
+                             method=getattr(self, "command", None),
+                             path=getattr(self, "path", None), error=sys.exc_info()[1])
                 return self.reply(503, b'{"error":"record unavailable"}')
             if row is None or row[0] is None:
                 return self.reply(404, b'{"error":"manifest not found"}')
@@ -2164,6 +2202,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200, gzip.compress(body, compresslevel=3), encoding="gzip")
                 return self.reply(200, body)
             except sqlite3.Error:
+                EVENTS.write("error", "storage unavailable",
+                             method=getattr(self, "command", None),
+                             path=getattr(self, "path", None), error=sys.exc_info()[1])
                 return self.reply(503, b'{"error":"records unavailable"}')
         if path == "/api/models":
             query = parse_qs(url.query, keep_blank_values=True)
@@ -2185,6 +2226,9 @@ class Handler(BaseHTTPRequestHandler):
                 _, agent_rankings = rankings_snapshot(desk)
                 observed = agent_rankings.get("models", [])
             except sqlite3.Error:
+                EVENTS.write("error", "storage unavailable",
+                             method=getattr(self, "command", None),
+                             path=getattr(self, "path", None), error=sys.exc_info()[1])
                 observed = ()
             payload = model_catalog_payload(
                 observed,
@@ -2220,6 +2264,9 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 payload = rankings_page(desk, mode_param[0], int(offset_param[0]), limit)
             except sqlite3.Error:
+                EVENTS.write("error", "storage unavailable",
+                             method=getattr(self, "command", None),
+                             path=getattr(self, "path", None), error=sys.exc_info()[1])
                 return self.reply(503, b'{"error":"rankings unavailable"}')
             return self.public_json(payload, cache="public, max-age=10")
         if path == "/api/share-card":
@@ -2236,6 +2283,9 @@ class Handler(BaseHTTPRequestHandler):
                         {"state": state, "next": f"{ZHIHU_PATH}?lang={lang}&next=card"}).encode())
                 payload = share_card_payload(desk, identity, lang)
             except sqlite3.Error:
+                EVENTS.write("error", "storage unavailable",
+                             method=getattr(self, "command", None),
+                             path=getattr(self, "path", None), error=sys.exc_info()[1])
                 return self.reply(503, b'{"error":"share unavailable"}')
             return self.reply(200, json.dumps(payload, ensure_ascii=False).encode())
         if path == "/api/status":
@@ -2271,6 +2321,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.public_json(catalogue_status(desk, data, query), catalogue=True)
                 return self.public_json(payload)
             except sqlite3.Error:
+                EVENTS.write("error", "storage unavailable",
+                             method=getattr(self, "command", None),
+                             path=getattr(self, "path", None), error=sys.exc_info()[1])
                 return self.reply(503, b'{"error":"board unavailable"}')
         if path == "/platform-logo.svg":
             path = "/goldbach-icon.svg"
@@ -2371,6 +2424,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             supporting = sponsors.wall(ZHIHU.db, lang, prefix)
         except sqlite3.Error:
+            EVENTS.write("error", "storage unavailable",
+                         method=getattr(self, "command", None),
+                         path=getattr(self, "path", None), error=sys.exc_info()[1])
             supporting = ""
         if "<!-- sponsor wall -->" in page:
             page = page.replace("<!-- sponsor wall -->", supporting, 1)
@@ -2642,7 +2698,12 @@ class Server(ThreadingHTTPServer):
     def handle_error(self, request, client_address):
         _, exc, _ = sys.exc_info()
         if isinstance(exc, (ssl.SSLEOFError, ConnectionResetError, BrokenPipeError, TimeoutError)):
+            # Dropped connections are routine and frequent, so record only the class name.
+            # A traceback here would be pure noise and could fill the disk under scanning.
+            EVENTS.write("connection", type(exc).__name__, error=exc, traceback_text=False)
             return
+        EVENTS.write("exception", f"unhandled {type(exc).__name__} from {client_address[0] if client_address else '?'}",
+                     error=exc)
         super().handle_error(request, client_address)
 
 if __name__ == "__main__":
