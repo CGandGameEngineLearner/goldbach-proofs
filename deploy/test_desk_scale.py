@@ -130,6 +130,20 @@ class SharedRewardDeskTest(DeskServerTestCase):
         self.enterContext(patch.dict(os.environ, {"GOLDBACH_SHARED_REWARDS": "1"}))
         super().setUp()
 
+    def test_closed_task_with_open_pool_is_excluded_from_task_list(self):
+        gaps = json.loads((self.folder / "gaps.json").read_text(encoding="utf-8"))["gaps"]
+        gap = next(g for g in gaps if g.get("claims_closed") and g.get("statement"))
+        version = hashlib.sha256(gap["statement"].encode()).hexdigest()
+        now = int(time.time())
+        with closing(sqlite3.connect(self.folder / "verdicts.sqlite3")) as db, db:
+            db.execute("""INSERT INTO reward_pools(target,version,opened_at,closes_at,points)
+                          VALUES (?,?,?,?,?)""", (gap["id"], version, now, now + 3600, 99999999))
+        detail = self.request("/api/task?lemma=" + gap["id"])
+        self.assertTrue(detail["claims_closed"])
+        self.assertEqual(detail["reward_pool"]["closes_at"], now + 3600)
+        self.assertNotIn(gap["id"], [g["id"] for g in self.request("/api/tasks?limit=100")["tasks"]])
+        self.request("/api/desk/prepare-task", {"gap": gap["id"]}, expected=409)
+
     def test_private_submission_opens_public_grace_period_and_holds_source(self):
         from deploy.desk import contributor_pass
         desk = "/problems/log-rank"
@@ -150,7 +164,14 @@ class SharedRewardDeskTest(DeskServerTestCase):
         record = {"lemma_id": ident, "run_id": 501, "run_attempt": 1, "verdict": "ACCEPTED",
                   "head_sha": head, "module": task["module"],
                   "manifest": {"rests_on": [{"module": task["module"], "sha256": "a"*64}], "defs": []}}
-        self.request("/api/verdict", record, signed=True)
+        from deploy.jenkins import desk_verdict
+        from urllib.request import build_opener, HTTPSHandler
+        url = f"https://127.0.0.1:{self.port}/api/verdict"
+        opener = build_opener(HTTPSHandler(context=self.context))
+        payload = json.dumps(record).encode()
+        with patch.object(desk_verdict, "build_opener", return_value=opener):
+            for sample in (now + 4000, now + 4001):
+                desk_verdict.send_verdict(url, self.secret, payload, intake_now=sample)
         detail = self.request(desk + "/api/task?lemma=" + ident)
         self.assertTrue(detail["resolved"])
         pool = detail["reward_pool"]
@@ -162,6 +183,8 @@ class SharedRewardDeskTest(DeskServerTestCase):
         self.assertTrue(self.request(desk + "/api/desk/prepare-task", {"gap":ident}))
         gate = self.request("/api/desk/publication-window", {"gap":ident, "run_id":501}, signed=True)
         self.assertTrue(gate["canonical"])
+        self.assertEqual(gate["closes_at"], pool["closes_at"])
+        self.assertEqual(gate["intake_closes_at"], now + 7600)
         self.assertGreater(gate["wait_seconds"], 0)
         self.request("/api/desk/reward-cutoff", {"through":now}, expected=401)
         self.request("/api/desk/reward-cutoff", {"through":now}, signed=True)

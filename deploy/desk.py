@@ -1251,6 +1251,11 @@ class Desk:
                     FROM reward_shares s JOIN goldbach_leases l ON l.receipt_id=s.submission
                     JOIN reward_pools p ON p.id=s.pool_id WHERE p.finalized_at IS NOT NULL;
             """)
+            pool_columns = {row[1] for row in conn.execute("PRAGMA table_info(reward_pools)")}
+            if "intake_closes_at" not in pool_columns:
+                conn.execute("ALTER TABLE reward_pools ADD COLUMN intake_closes_at INTEGER")
+            if "settlement_retry_at" not in pool_columns:
+                conn.execute("ALTER TABLE reward_pools ADD COLUMN settlement_retry_at INTEGER NOT NULL DEFAULT 0")
             if "direct_submission" not in columns:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN direct_submission INTEGER NOT NULL DEFAULT 0")
             if "kproof_sha256" not in columns:
@@ -2302,9 +2307,10 @@ class Desk:
         finalized = 0
         with self.transaction(write=True) as conn:
             due = conn.execute("""SELECT * FROM reward_pools p WHERE finalized_at IS NULL AND closes_at<=?
+                AND COALESCE(intake_closes_at,closes_at)<=? AND settlement_retry_at<=?
                 AND NOT EXISTS (SELECT 1 FROM goldbach_leases l WHERE l.reward_pool_id=p.id
-                    AND received_at<p.closes_at AND verdict IS NULL AND released_at IS NULL)
-                ORDER BY closes_at LIMIT 100""", (min(through, now),)).fetchall()
+                    AND received_at<COALESCE(p.intake_closes_at,p.closes_at) AND verdict IS NULL AND released_at IS NULL)
+                ORDER BY settlement_retry_at,closes_at,id LIMIT 100""", (now, through, now)).fetchall()
             for pool in due:
                 conn.execute("SAVEPOINT finalize_pool")
                 try:
@@ -2315,13 +2321,14 @@ class Desk:
                           AND verdict='ACCEPTED' AND github_uid IS NOT NULL
                     ) INSERT INTO reward_shares(pool_id,github_uid,submission,numerator,denominator)
                         SELECT ?,github_uid,receipt_id,?,COUNT(*) OVER () FROM representatives WHERE position=1
-                    """, (pool["id"], pool["closes_at"], pool["opener"], pool["id"], pool["points"]))
+                    """, (pool["id"], pool["intake_closes_at"] or pool["closes_at"], pool["opener"], pool["id"], pool["points"]))
                     if not conn.execute("SELECT changes()").fetchone()[0]:
                         raise ValueError(f"reward pool {pool['id']} ({pool['target']}) has no accepted opener")
                     conn.execute("UPDATE reward_pools SET finalized_at=? WHERE id=?", (now, pool["id"]))
                 except (ValueError, sqlite3.IntegrityError) as exc:
                     conn.execute("ROLLBACK TO finalize_pool")
                     conn.execute("RELEASE finalize_pool")
+                    conn.execute("UPDATE reward_pools SET settlement_retry_at=? WHERE id=?", (now + 3600, pool["id"]))
                     logging.error("Skipping corrupted reward pool %s on desk %s: %s", pool["id"], self.slug, exc)
                     continue
                 conn.execute("RELEASE finalize_pool")
@@ -2338,12 +2345,14 @@ class Desk:
         if not self.signed(supplied, raw):
             return error(401, "invalid_signature")
         with self.transaction() as conn:
-            row = conn.execute("""SELECT p.closes_at,p.opener=l.receipt_id AS canonical FROM reward_pools p JOIN goldbach_leases l
+            row = conn.execute("""SELECT p.closes_at,COALESCE(p.intake_closes_at,p.closes_at) AS intake_closes_at,
+                p.opener=l.receipt_id AS canonical FROM reward_pools p JOIN goldbach_leases l
                 ON l.reward_pool_id=p.id WHERE l.run_id=? AND l.gap=? AND l.verdict='ACCEPTED'""",
                 (body.get("run_id"),body.get("gap"))).fetchone()
             if not row or row["closes_at"] is None:
                 return error(409, "no_accepted_pool_submission")
-            return 200, {"closes_at": row["closes_at"], "wait_seconds": max(0, row["closes_at"] - now),
+            return 200, {"closes_at": row["closes_at"], "intake_closes_at": row["intake_closes_at"],
+                         "wait_seconds": max(0, row["closes_at"] - now),
                          "canonical": bool(row["canonical"])}
 
     def direct_task(self, conn, body, now=None):
@@ -2692,7 +2701,7 @@ class Desk:
             ).fetchone() is not None
             pool_id = lease["reward_pool_id"]
             if pool_id:
-                cutoff, = conn.execute("SELECT closes_at FROM reward_pools WHERE id=?", (pool_id,)).fetchone()
+                cutoff, = conn.execute("SELECT COALESCE(intake_closes_at,closes_at) FROM reward_pools WHERE id=?", (pool_id,)).fetchone()
                 if lease["received_at"] is None:
                     return error(503, "awaiting_upload_receipt")
                 if cutoff is not None and lease["received_at"] >= cutoff:
@@ -3032,7 +3041,7 @@ class Desk:
             )
         return error(404, "unknown_endpoint")
 
-    def record_verdict(self, record, conn):
+    def record_verdict(self, record, conn, *, intake_now=None):
         # An accepted rerun supersedes a rejection, while a failed rerun cannot erase credit.
         verdict = record["verdict"]
         now = int(time.time())
@@ -3064,10 +3073,11 @@ class Desk:
             if lease and lease["reward_pool_id"]:
                 if not lease["received_at"] or not positive_id(lease["github_uid"]):
                     raise ValueError("shared reward requires a verified upload receipt")
-                opened = max(now, lease["received_at"])
-                conn.execute("""UPDATE reward_pools SET opener=?,points=?,opened_at=?,closes_at=?
+                # Public times use the Desk clock. CI receipts and watermarks use the intake clock.
+                intake_opened = max(intake_now if intake_now is not None else now, lease["received_at"])
+                conn.execute("""UPDATE reward_pools SET opener=?,points=?,opened_at=?,closes_at=?,intake_closes_at=?
                     WHERE id=? AND opened_at IS NULL""",
-                    (lease["receipt_id"], lease["points"], opened, opened + 3600, lease["reward_pool_id"]))
+                    (lease["receipt_id"], lease["points"], now, now + 3600, intake_opened + 3600, lease["reward_pool_id"]))
             self.settle(conn, record["lemma_id"], kind, now, winner={
                 "handle": lease["handle"] if lease else None,
                 "run_id": record["run_id"],

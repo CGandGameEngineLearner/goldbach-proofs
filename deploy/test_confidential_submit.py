@@ -230,7 +230,7 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
     def test_shared_pool_clock_skew_anchors_cutoff_and_isolates_corrupted_pools(self):
         self.enterContext(patch.dict(os.environ, {"GOLDBACH_SHARED_REWARDS": "1"}))
         a, b = SAMPLE_GAPS
-        def accept(gap, uid, handle, submit_at, received_at, accept_at, run_id):
+        def accept(gap, uid, handle, submit_at, received_at, accept_at, run_id, *, intake_now=None):
             sha = hashlib.sha256(gap["statement"].encode()).hexdigest()
             token = "Bearer " + secrets.token_urlsafe(32)
             auth = desk_mod.contributor_pass(SECRET, uid, handle, 999999)
@@ -248,28 +248,44 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
             }, submit_at + 1)[0], 200)
             with self.desk.transaction(write=True) as conn, patch.object(desk_mod.time, "time", return_value=accept_at):
                 self.desk.record_verdict({"lemma_id": gap["id"], "head_sha": sub_id, "verdict": "ACCEPTED",
-                                          "run_id": run_id}, conn)
+                                          "run_id": run_id}, conn, intake_now=intake_now)
             return sub_id
 
-        # CI intake_clock is 4000s ahead of Desk clock: opened_at must anchor to >= received_at.
-        accept(a, 101, "alice", submit_at=2000, received_at=6000, accept_at=2010, run_id=601)
+        # CI is 4000s ahead. A queued opener starts the hour at acceptance, not at upload.
+        accept(a, 101, "alice", submit_at=2000, received_at=6000, accept_at=2010, run_id=601, intake_now=6010)
         with self.desk.transaction() as conn:
             opened_at, closes_at = conn.execute(
                 "SELECT opened_at, closes_at FROM reward_pools WHERE target=?", (a["id"],)
             ).fetchone()
-        self.assertEqual((opened_at, closes_at), (6000, 9600))
-        self.assertEqual(self.desk.finalize_rewards(10000, 10000), 1)
+        self.assertEqual((opened_at, closes_at), (2010, 5610))
+        accept(a, 103, "carol", submit_at=5608, received_at=9609, accept_at=5700, run_id=603, intake_now=9700)
+        with self.desk.transaction() as conn:
+            self.assertEqual(self.desk.direct_task(conn, {"gap": a["id"]}, 5610)[0], 409)
+        gate = self.signed_call("publication_window", {"gap": a["id"], "run_id": 601}, 5609)[1]
+        self.assertEqual((gate["wait_seconds"], gate["closes_at"], gate["intake_closes_at"]), (1, 5610, 9610))
+        self.assertEqual(self.desk.finalize_rewards(9609, 5700), 0)
+        self.assertEqual(self.desk.finalize_rewards(9610, 5700), 1)
+        with self.desk.transaction() as conn:
+            self.assertEqual([tuple(r) for r in conn.execute(
+                "SELECT github_uid,denominator FROM reward_shares ORDER BY github_uid")], [(101, 2), (103, 2)])
 
-        # A corrupted pool with no accepted opener must be skipped without blocking healthy pools.
-        accept(b, 102, "bob", submit_at=2020, received_at=2021, accept_at=2025, run_id=602)
+        # With CI behind, its watermark alone cannot close a window still open on the Desk.
+        accept(b, 102, "bob", submit_at=6020, received_at=2021, accept_at=6025, run_id=602, intake_now=2025)
+        gate = self.signed_call("publication_window", {"gap": b["id"], "run_id": 602}, 9624)[1]
+        self.assertEqual((gate["wait_seconds"], gate["intake_closes_at"]), (1, 5625))
+        self.assertEqual(self.desk.finalize_rewards(5625, 9624), 0)
+
+        # A full batch of corrupted pools cannot keep a healthy pool out of the next batch.
         with self.desk.transaction(write=True) as conn:
-            conn.execute("""INSERT INTO reward_pools(target, version, opener, points, opened_at, closes_at)
-                            VALUES ('L-corrupt', 'v1', 'deadbeef', 10, 1000, 4600)""")
+            conn.executemany("""INSERT INTO reward_pools(target, version, opener, points, opened_at, closes_at)
+                                VALUES (?, 'v1', 'deadbeef', 10, 1000, 4600)""",
+                             [(f"L-corrupt-{i}",) for i in range(100)])
         with self.assertLogs(level="ERROR"):
-            self.assertEqual(self.desk.finalize_rewards(10000, 10000), 1)
+            self.assertEqual(self.desk.finalize_rewards(10000, 10000), 0)
+        self.assertEqual(self.desk.finalize_rewards(10000, 10000), 1)
         with self.desk.transaction() as conn:
             b_final = conn.execute("SELECT finalized_at FROM reward_pools WHERE target=?", (b["id"],)).fetchone()[0]
-            c_final = conn.execute("SELECT finalized_at FROM reward_pools WHERE target='L-corrupt'").fetchone()[0]
+            c_final = conn.execute("SELECT finalized_at FROM reward_pools WHERE target='L-corrupt-0'").fetchone()[0]
         self.assertEqual(b_final, 10000)
         self.assertIsNone(c_final)
 

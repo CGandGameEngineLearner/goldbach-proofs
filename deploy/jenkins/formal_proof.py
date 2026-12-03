@@ -73,10 +73,10 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     github_uid = ticket.get("github_uid")
     gap_hint = ticket["gap"]
     if ticket.get("shared_rewards") is True and desk_url:
-        from event_jobs import receipt_payload
-        from desk_verdict import signed_post
-        signed_post(desk_url.rstrip("/") + "/reward-receipt", secret,
-                    json.dumps(receipt_payload(db, job_id)).encode(), {"stored": True})
+        from event_jobs import deliver_reward_receipt
+        from desk_verdict import signed_request
+        deliver_reward_receipt(db, job_id, lambda action, payload: signed_request(
+            desk_url.rstrip("/") + "/" + action, secret, json.dumps(payload).encode()))
 
     if desk_url:
         try:

@@ -37,18 +37,25 @@ def open_with_retry(request, *, maximum=262144, timeout=25, attempts=3):
         time.sleep(2 * attempt)
 
 
-def signed_request(url, secret, payload):
+def signed_request(url, secret, payload, *, intake_now=None):
     target = urlsplit(url)
     if target.scheme != "https" or not target.hostname or target.username is not None or target.fragment:
         raise ValueError("Expected an HTTPS verdict endpoint")
     if not secret or not isinstance(payload, bytes) or not 1 <= len(payload) <= 262144:
         raise ValueError("Expected a signing secret and a valid verdict payload")
     signature = hmac.new(secret, payload, hashlib.sha256).hexdigest()
-    request = Request(url, payload, {
+    headers = {
         "Content-Type": "application/json",
         "X-Goldbach-Signature": "sha256=" + signature,
-    })
-    status, data = open_with_retry(request)
+    }
+    if intake_now is not None:
+        # Bind the delivery clock sample to this exact signed verdict without changing its identity.
+        message = f"intake:{signature}:{intake_now}".encode("ascii")
+        mac = hmac.new(secret, message, hashlib.sha256).hexdigest()
+        headers["X-Goldbach-Intake-Time"] = f"{intake_now}.{mac}"
+    request = Request(url, payload, headers)
+    # The durable outbox takes a fresh clock sample for each later delivery attempt.
+    status, data = open_with_retry(request, attempts=1 if intake_now is not None else 3)
     if status != 200 or len(data) > 262144:
         raise RuntimeError("Invalid signed Desk response")
     return json.loads(data)
@@ -106,8 +113,9 @@ def authorize(url, secret, *, pr, head, handle, gap, run_id, statement, kind="pr
     _post_authorize(url, secret, payload)
 
 
-def send_verdict(url, secret, payload):
-    signed_post(url, secret, payload, {"status": "stored"})
+def send_verdict(url, secret, payload, *, intake_now=None):
+    if signed_request(url, secret, payload, intake_now=intake_now) != {"status": "stored"}:
+        raise RuntimeError("Desk endpoint did not acknowledge the verdict")
 
 
 def report_kernel_verified(url, secret, *, run_id, gap, head):

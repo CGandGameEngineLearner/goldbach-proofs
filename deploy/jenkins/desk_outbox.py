@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 from desk_verdict import send_verdict, signed_post
-from event_jobs import desk_run_id
+from event_jobs import desk_run_id, intake_time
 
 
 ACTIVE_HEARTBEAT_TTL = 120
@@ -156,11 +156,19 @@ def drain(db, url, secret):
                          WHERE delivered=0 AND retry_at<=? ORDER BY run,attempt LIMIT 20""", (now,))
     for run, attempt, payload, retries in rows.fetchall():
         try:
-            if json.loads(payload)["verdict"] == "ERROR":
+            record = json.loads(payload)
+            if record["verdict"] == "ERROR":
                 failure_url = url.removesuffix("/api/verdict") + "/api/desk/check-failed"
                 signed_post(failure_url, secret, payload, {"status": "stored"})
             else:
-                send_verdict(url, secret, payload)
+                intake_now = None
+                if (record["verdict"] == "ACCEPTED" and record.get("head_sha")
+                        and db.execute("SELECT 1 FROM sqlite_master WHERE name='reward_intake'").fetchone()
+                        and db.execute("SELECT 1 FROM reward_intake WHERE submission=? AND shared=1",
+                                       (record["head_sha"],)).fetchone()):
+                    with db:
+                        intake_now = intake_time(db)
+                send_verdict(url, secret, payload, intake_now=intake_now)
         except HTTPError as error:
             retry_after = error.headers.get("Retry-After", "")
             delay = min(3600, 30 * 2 ** min(retries, 7))
