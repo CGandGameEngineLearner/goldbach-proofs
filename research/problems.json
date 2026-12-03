@@ -37493,6 +37493,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p415",
+        "plain_statement": {
+          "zh": "Erdős #415 · 连续欧拉函数值的排列与自然模式",
+          "en": "Erdős #415 · Order patterns of consecutive totients"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/415 。连续欧拉函数值的排列与自然模式。 前两问按 k! 个严格排列解释。前 826 项已经出现全部 6 个严格三元模式，但仅出现 15 个严格四元模式，其中包括递减四元组。第三问保留自然模式中的相等关系，以自然密度比较频率。",
+          "en": "For any $n$ let $F(n)$ be the largest $k$ such that any of the $k!$ possible ordering patterns appears in some sequence of $\\phi(m+1),\\ldots,\\phi(m+k)$ with $m+k\\leq n$. Is it true that\\[F(n)=(c+o(1))\\log\\log\\log n\\]for some constant $c$? Is the first pattern which fails to appear always\\[\\phi(m+1)>\\phi(m+2)>\\cdots >\\phi(m+k)?\\]Is it true that the 'natural' ordering which mimics what happens to $\\phi(1),\\ldots,\\phi(k)$ is the most likely to appear? Original question: https://www.erdosproblems.com/415 The first two questions use strict permutations. All six strict triples, but only fifteen strict quadruples, occur by 826, including the decreasing quadruple. The final question retains the ties in the natural pattern and compares natural densities."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet occurs (n k : ℕ) (σ : Equiv.Perm (Fin k)) : Prop :=\n  ∃ m : ℕ, m + k ≤ n ∧ StrictMono (fun i : Fin k => Nat.totient (m + (σ i).val + 1))\nlet F (n : ℕ) : ℕ := ((Finset.range (n + 1)).filter (fun k =>\n  ∀ σ : Equiv.Perm (Fin k), occurs n k σ)).sup id\nlet down (n k : ℕ) : Prop := ∃ m : ℕ, m + k ≤ n ∧\n  StrictAnti (fun i : Fin k => Nat.totient (m + i.val + 1))\nlet freq (r : ℕ → ℕ → Prop) (n : ℕ) : ℝ :=\n  (((Finset.range n).filter (fun m => r (Nat.totient (m + 1)) (Nat.totient (m + 2)))).card : ℝ) / n\nTendsto (fun n : ℕ => (F n : ℝ) / (Real.log^[3]) (n : ℝ)) atTop (nhds 0) ∧\n(F 826 = 3 ∧ down 826 4) ∧\n(Nat.totient 1 = Nat.totient 2 ∧\n Tendsto (freq (· = ·)) atTop (nhds 0) ∧\n Tendsto (freq (· < ·)) atTop (nhds (1 / 2)) ∧\n Tendsto (freq (· > ·)) atTop (nhds (1 / 2)))\n)",
+        "source": "https://www.erdosproblems.com/415",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P415.lean",
+        "module": "Conjectures.Erdos.P415",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p417",
         "plain_statement": {
           "zh": "Erdős #417 · 两种欧拉函数值计数之比",
@@ -43251,6 +43271,12 @@
             "id": "L-erdos-p414",
             "zh": "Erdős #414 · 加上约数个数所得迭代轨道的交点",
             "en": "Erdős #414 · Intersecting orbits under addition of the divisor count",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p415",
+            "zh": "Erdős #415 · 连续欧拉函数值的排列与自然模式",
+            "en": "Erdős #415 · Order patterns of consecutive totients",
             "route_source": "problems"
           },
           {
