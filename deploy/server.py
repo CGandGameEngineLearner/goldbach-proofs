@@ -832,11 +832,18 @@ def task_detail(desk, gap_id):
         gap = next(desk.research_gaps(conn, gap_id), None)
         if gap is None:
             return None
-        if desk.gap_is_resolved(conn, gap_id):
+        now = int(time.time())
+        resolved = desk.gap_is_resolved(conn, gap_id) or bool(gap.get("assembly"))
+        if resolved:
             gap.update(takes_cuts=False, cut_reason="settled")
-        active, pending = desk.claim_counts(conn, int(time.time()), gap_id).get(gap_id, (0, 0))
-        detail = {**{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
-                  "active_claims": active, "pending_verifications": pending}
+        points = None if resolved or gap.get("refutation") else desk.points(gap_id, now, conn)
+        summary = desk.claim_summary_for(conn, gap_id, now)
+        detail = {
+            **{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
+            "points": points,
+            "resolved": resolved,
+            **summary,
+        }
         extra_proofs = desk.additional_proofs_for(conn, gap_id)
         if extra_proofs:
             detail["additional_proofs"] = extra_proofs
@@ -987,12 +994,16 @@ def task_detail_cached(desk, gap_id):
     gap = meta["by_id"].get(gap_id)
     if gap is None:
         return None
-    active, pending = desk_claim_counts(desk).get(gap_id, (0, 0))
+    with desk.transaction() as conn:
+        now = int(time.time())
+        summary = desk.claim_summary_for(conn, gap_id, now)
+        points = None if gap["resolved"] or gap.get("refutation") else desk.points(gap_id, now, conn)
+        extra_proofs = desk.additional_proofs_for(conn, gap_id)
     detail = {
         **board_task(desk, data, gap),
         **{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
-        "active_claims": active,
-        "pending_verifications": pending,
+        "points": points,
+        **summary,
         "dependents": meta["dependents"].get(gap_id, []),
     }
     live_children = {
@@ -1008,8 +1019,6 @@ def task_detail_cached(desk, gap_id):
             }
             for child in sorted(live_children & by_id.keys())
         }
-    with desk.transaction() as conn:
-        extra_proofs = desk.additional_proofs_for(conn, gap_id)
     if extra_proofs:
         detail["additional_proofs"] = extra_proofs
     return detail
