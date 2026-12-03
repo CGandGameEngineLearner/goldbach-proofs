@@ -222,6 +222,50 @@ class StatementRecoveryTest(unittest.TestCase):
                 f"theorem withBars : {statement} := rfl\n")
         self.assertEqual(task_audit.parse_theorem(text), ("withBars", [], statement))
 
+    def test_multiline_end_closes_only_the_named_scopes(self):
+        text = ("namespace\n  Outer.Inner\nend\n  Outer.Inner\n"
+                "namespace Conjectures.Cuts\nsection Demo\n  section\n  end\n"
+                "    theorem TaskTest : True := True.intro\n"
+                "end Demo\nend Conjectures.Cuts\n")
+        self.assertEqual(task_audit.parse_theorem(text, "TaskTest"), ("TaskTest", [], "True"))
+        nested = ("namespace Conjectures.Cuts.Inner\nend\n  Inner\n"
+                  "section\n  Demo.Inner\nend\n  Demo.Inner\n"
+                  "theorem TaskTest : True := True.intro\nend Conjectures.Cuts\n")
+        self.assertEqual(task_audit.parse_theorem(nested, "TaskTest"), ("TaskTest", [], "True"))
+
+    def test_do_binding_preserves_cut_premises_and_conclusion(self):
+        fixture = Fixture(self)
+        statement = ("let n : Nat := by exact 0\n"
+                     "    let add (k : Nat) := Id.run do\n"
+                     "      let b : Nat ← pure 2\n"
+                     "      pure (b + k)\n"
+                     "    add n = 2")
+        for arrow in ("←", "<-"):
+            with self.subTest(arrow=arrow):
+                conclusion = statement.replace("←", arrow)
+                fixture.write("CutTest.lean", f"theorem cut_test (h : {PINNED_STATEMENT}) :\n    {conclusion} := rfl\n")
+                index = task_audit.build_index(fixture.repo)
+                ident = task_audit.task_id("goldbach", conclusion)
+                self.assertTrue({PINNED_ID, ident} <= index.keys())
+                self.assertEqual(index[PINNED_ID]["statement"], PINNED_STATEMENT)
+                self.assertEqual(index[ident]["statement"], conclusion)
+
+    def test_keeps_explicit_premises_when_proof_separator_is_unrecognized(self):
+        fixture = Fixture(self)
+        stem = "CutTest"
+        for helper in ("def unrelated : Bool := true", "private theorem unrelated : True := True.intro"):
+            with self.subTest(helper=helper):
+                text = (f"theorem Conjectures.Cuts.{stem} (h : {PINNED_STATEMENT}) : Bool → True\n"
+                        "  | true => True.intro\n  | false => True.intro\n"
+                        f"{helper}\nnamespace Alternate\n"
+                        f"theorem Conjectures.Cuts.{stem} : True := True.intro\nend Alternate\n")
+                fixture.write(f"{stem}.lean", text)
+                findings, index = task_audit.analyze_cuts(fixture.repo)
+                self.assertEqual(findings, [])
+                self.assertEqual(set(index), {PINNED_ID})
+                self.assertEqual(index[PINNED_ID]["theorem"], f"Conjectures.Cuts.{stem}")
+                self.assertIsNone(task_audit.parse_theorem(text, stem))
+
     def test_task_without_its_registered_declaration_is_skipped(self):
         fixture = Fixture(self)
         stem = "Task" + PINNED_ID.rsplit("-", 1)[1]

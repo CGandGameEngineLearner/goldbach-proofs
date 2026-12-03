@@ -50,17 +50,21 @@ ESCAPED_IDENT = r"«[^»]*»"
 IDENT_COMPONENT = rf"(?:[{LEAN_LETTER}][{LEAN_IDENT_REST}]*|{ESCAPED_IDENT})"
 QUALIFIED_IDENT = rf"{IDENT_COMPONENT}(?:\.{IDENT_COMPONENT})*"
 COMMAND_RE = re.compile(
-    rf"^[ \t]*(?:theorem\s+(?P<name>{QUALIFIED_IDENT})"
-    r"|(?:(?:noncomputable|public)[ \t]+)*"
-    rf"(?:namespace\s+(?P<namespace>{QUALIFIED_IDENT})"
-    r"|(?P<scope>section|mutual|end)(?=\s|$)"
-    rf"(?:[ \t]+(?P<path>{QUALIFIED_IDENT}))?))", re.MULTILINE)
+    rf"^(?P<indent>[ \t]*)(?:theorem\s+(?P<name>{QUALIFIED_IDENT})"
+    r"|(?:(?:noncomputable|public)[ \t]+)*(?P<scope>namespace|section|mutual|end)(?=\s|$))",
+    re.MULTILINE)
+SCOPE_NAME = re.compile(rf"\s+({QUALIFIED_IDENT})")
+# These declarations bound the proof search even when they are not audit targets.
+OTHER_DECLARATION = re.compile(
+    r"^[ \t]*(?:(?:public|private|protected|noncomputable|nonrec|unsafe|partial|local|scoped)[ \t]+)*"
+    r"(?:def|abbrev|opaque|axiom|theorem|lemma|example|instance|inductive|structure|class)(?=\s|$)",
+    re.MULTILINE)
 # An apostrophe after an identifier is part of its spelling.
 CHAR_LITERAL = (rf"(?<![{LEAN_IDENT_REST}])'"
                 r"(?:[^'\\\r\n]|\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[^\r\n]))'")
 LEXICAL_SPAN = re.compile(rf'{ESCAPED_IDENT}|{CHAR_LITERAL}|/-|--[^\n]*|"(?:\\.|[^"\\])*"', re.DOTALL)
 BLOCK_DELIMITER = re.compile(r"/-|-/")
-HEADER_TOKEN = re.compile(rf":=|=>|(?<![|<])\|(?![|>])|[()\[\]{{}}λ]|\.?{QUALIFIED_IDENT}")
+HEADER_TOKEN = re.compile(rf":=|←|<-|=>|(?<![|<])\|(?![|>])|[()\[\]{{}}λ]|\.?{QUALIFIED_IDENT}")
 DIGIT = re.compile(r"\d+(?:\.\d+)?(?:e-?\d+)?")
 # A binder starts with an identifier, never with a quantifier or a parenthesis
 # (``∀ (x : ℝ), …`` and ``(x : ℝ)`` both contain " : " but are not binders).
@@ -114,10 +118,17 @@ def _theorem_declarations(text: str, syntax: str):
     scopes: list[str | None] = []
     for command in COMMAND_RE.finditer(syntax):
         scope = command.group("scope")
-        field = "path" if scope else "name"
-        if command.group("namespace"):
-            scope = field = "namespace"
-        start, end = command.span(field)
+        if scope:
+            start = end = command.end()
+            argument = None if scope == "mutual" else SCOPE_NAME.match(syntax, end)
+            if argument:
+                # Lean requires a scope name to start to the right of its command.
+                # Looking ahead leaves a following indented command in the scan.
+                column = argument.start(1) - syntax.rfind("\n", 0, argument.start(1)) - 1
+                if column > len(command.group("indent")):
+                    start, end = argument.span(1)
+        else:
+            start, end = command.span("name")
         # A dot inside «…» belongs to that component of the original name.
         parts = [p.removeprefix("«").removesuffix("»")
                  for p in re.findall(IDENT_COMPONENT, text[start:end])]
@@ -167,10 +178,11 @@ def _proof_start(syntax: str, start: int, end: int):
         elif depth == 0:
             if value in ("let", "letI", "have", "haveI"):
                 bindings.append("signature")
-            elif value == ":=":
-                if not bindings:
+            elif value in (":=", "←", "<-"):
+                if bindings:
+                    bindings.pop()
+                elif value == ":=":
                     return token.start()
-                bindings.pop()
             elif bindings:
                 # An equation arm supplies the binding's value with ``| ... =>``.
                 # A match or lambda in the signature can also contain those tokens.
@@ -183,13 +195,15 @@ def _proof_start(syntax: str, start: int, end: int):
     return None
 
 
-def parse_theorem(text: str, stem: str | None = None):
+def parse_theorem(text: str, stem: str | None = None, *, allow_missing_conclusion: bool = False):
     """Return ``(name, hypotheses, conclusion)`` for the module's theorem.
 
     When supplied, ``stem`` identifies the registered declaration. Without it,
     the first theorem is used, as for legacy single-declaration cut files.
-    This scans line-start commands and explicit ``: … :=`` headers. Declaration
+    This scans line-start commands and explicit type headers. Declaration
     macros and comments between binders are outside the supported header format.
+    With ``allow_missing_conclusion``, complete binders can be returned with an
+    empty conclusion when the proof separator cannot be located.
     Binders are the consecutive parenthesised groups after the theorem name; the
     conclusion is everything after the following ``:``.  Reading the conclusion
     as "the last depth-0 group" is wrong whenever the type is not parenthesised
@@ -210,41 +224,39 @@ def parse_theorem(text: str, stem: str | None = None):
         if len(targets) != 1:
             return None
         match = targets[0]
-    end = next((m.start() for m, _ in declarations if m.start() > match.start()), len(text))
-    proof = _proof_start(syntax, match.end(), end)
-    if proof is None:
-        return None
-    syntax_region = syntax[match.end():proof]
-    region = text[match.end():proof]
+    next_command = COMMAND_RE.search(syntax, match.end())
+    end = next_command.start() if next_command else len(text)
+    if next_declaration := OTHER_DECLARATION.search(syntax, match.end(), end):
+        end = next_declaration.start()
     hypotheses = []
-    i = 0
+    i = match.end()
     while True:
-        while i < len(region) and region[i] in " \n\t\r":
+        while i < end and text[i] in " \n\t\r":
             i += 1
-        if i >= len(region) or region[i] not in "({[":
+        if i >= end or text[i] not in "({[":
             break
-        opener = region[i]
+        opener = text[i]
         closer = {"(": ")", "{": "}", "[": "]"}[opener]
         depth = 0
         j = i
-        while j < len(region):
-            if syntax_region[j] == opener:
+        while j < end:
+            if syntax[j] == opener:
                 depth += 1
-            elif syntax_region[j] == closer:
+            elif syntax[j] == closer:
                 depth -= 1
                 if depth == 0:
                     break
             j += 1
-        if j >= len(region) or depth != 0:
+        if j >= end or depth != 0:
             return None
-        hypotheses.append(region[i + 1:j])
+        hypotheses.append(text[i + 1:j])
         i = j + 1
-    while i < len(region) and region[i] in " \n\t\r":
-        i += 1
-    if i >= len(region) or region[i] != ":":
+    if i >= end or text[i] != ":" or text.startswith(":=", i):
         return None
-    conclusion = _strip_outer(region[i + 1:], mask_non_code=True)
-    if not conclusion:
+    start = i + 1
+    proof = _proof_start(syntax, start, end)
+    conclusion = "" if proof is None else _strip_outer(text[start:proof], mask_non_code=True)
+    if not conclusion and not (allow_missing_conclusion and hypotheses):
         return None
     return text[match.start("name"):match.end("name")], hypotheses, conclusion
 
@@ -322,7 +334,7 @@ def build_index(repo: Path, problem: str = DEFAULT_PROBLEM):
             text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
         except (OSError, UnicodeDecodeError):
             continue
-        parsed = parse_theorem(text, path.stem)
+        parsed = parse_theorem(text, path.stem, allow_missing_conclusion=True)
         if parsed is None:
             continue
         name, hypotheses, conclusion = parsed
