@@ -38713,6 +38713,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p589",
+        "plain_statement": {
+          "zh": "Erdős #589 · 平面无四点共线配置中的一般位置子集",
+          "en": "Erdős #589 · General-position subsets of planar sets with no four collinear"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/589 。平面无四点共线配置中的一般位置子集。 直线包含竖直线。下界按 Füredi 原论文取 √(n log n)，上界对每个固定正 ε 取 n^(5/6+ε)。",
+          "en": "Let $g(n)$ be maximal such that in any set of $n$ points in $\\mathbb{R}^2$ with no four points on a line there exists a subset on $g(n)$ points with no three points on a line. Estimate $g(n)$. Original question: https://www.erdosproblems.com/589 Vertical lines are included. The square root covers both factors in Füredi’s lower bound. The upper bound holds eventually for every fixed positive epsilon."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet cap (S : Finset (ℝ × ℝ)) (k : ℕ) : Prop :=\n  ∀ a b c : ℝ, a ≠ 0 ∨ b ≠ 0 →\n    (S.filter (fun p => a * p.1 + b * p.2 = c)).card ≤ k\nlet g (n : ℕ) := sInf {m : ℕ | ∃ S : Finset (ℝ × ℝ), S.card = n ∧ cap S 3 ∧\n  m = (S.powerset.filter (fun A => cap A 2)).sup Finset.card}\n(∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,\n  c * Real.sqrt ((n : ℝ) * Real.log n) ≤ (g n : ℝ)) ∧\n(∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, (g n : ℝ) ≤ (n : ℝ) ^ (5/6 + ε))\n)",
+        "source": "https://www.erdosproblems.com/589",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P589.lean",
+        "module": "Conjectures.Erdos.P589",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p593",
         "plain_statement": {
           "zh": "Erdős #593 · 不可数色数三元超图中必现的有限超图",
@@ -43617,6 +43637,12 @@
             "id": "L-erdos-p588",
             "zh": "Erdős #588 · 共线点数有界时的富直线数",
             "en": "Erdős #588 · Rich lines with a bound on collinear points",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p589",
+            "zh": "Erdős #589 · 平面无四点共线配置中的一般位置子集",
+            "en": "Erdős #589 · General-position subsets of planar sets with no four collinear",
             "route_source": "problems"
           },
           {
