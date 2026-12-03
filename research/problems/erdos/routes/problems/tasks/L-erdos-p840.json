@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p840",
+  "plain_statement": {
+    "zh": "Erdős #840 · 准 Sidon 集的最优首项常数",
+    "en": "Erdős #840 · Optimal leading constant for quasi-Sidon sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/840 。准 Sidon 集的最优首项常数。 候选声明给出有限和集计数的极限表达式及最优可达性。该表达式的数值和收敛速率仍待确定。",
+    "en": "Let $f(N)$ be the size of the largest quasi-Sidon subset $A\\subset\\{1,\\ldots,N\\}$, where we say that $A$ is quasi-Sidon if\\[\\lvert A+A\\rvert=(1+o(1))\\binom{\\lvert A\\rvert}{2}.\\]How does $f(N)$ grow? Original question: https://www.erdosproblems.com/840 The proposed spectrum formula characterizes an attained optimum. Its numerical evaluation and convergence rate remain open."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen Asymptotics in\nlet sums (A : Finset ℕ) : Finset ℕ :=\n  (A.product A).image (fun p => p.1 + p.2)\nlet attained (c : ℝ) : Prop :=\n  ∃ A : ℕ → Finset ℕ, (∀ N, A N ⊆ Finset.Icc 1 N) ∧\n    ((fun N => ((A N).card : ℝ)) ~[atTop] (fun N => c * Real.sqrt N)) ∧\n    ((fun N => ((sums (A N)).card : ℝ)) ~[atTop] (fun N => ((A N).card.choose 2 : ℝ)))\nlet base (N : ℕ) : ℕ := 2 ^ N + 1\nlet spectrum (N k : ℕ) : ℤ :=\n  let interval := Finset.Icc 1 N\n  let edges := (interval.product interval).filter (fun p => p.1 ≤ p.2)\n  ∑ J ∈ edges.powerset,\n    let vertices := (J.image Prod.fst) ∪ (J.image Prod.snd)\n    let labels := J.image (fun p => p.1 + p.2)\n    if vertices.card ≤ k then\n      (-1 : ℤ) ^ (J.card + labels.card) * ((base N : ℤ) - 1) ^ labels.card *\n        ((N - vertices.card).choose (k - vertices.card) : ℤ)\n    else 0\nlet width (N k : ℕ) := Nat.log (base N) (spectrum N k).toNat\nlet size (l N : ℕ) := ((Finset.range (N + 1)).filter\n  (fun k => (l - 1) * k.choose 2 ≤ l * width N k)).sup id\nlet C : ℝ := sInf {r : ℝ | ∃ l : ℕ, 2 ≤ l ∧\n  r = Filter.liminf (fun N : ℕ => (size l N : ℝ) / Real.sqrt N) atTop}\n(∀ N k : ℕ, k ≤ N → IsGreatest {s : ℕ | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧\n    A.card = k ∧ (sums A).card = s} (width N k)) ∧\nIsGreatest {c : ℝ | attained c} C ∧ attained (2 / Real.sqrt 3) ∧\nC ≤ (1 / 4 + 1 / (Real.pi + 2) ^ 2) ^ (-(1 : ℝ) / 2)\n)",
+  "source": "https://www.erdosproblems.com/840",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
