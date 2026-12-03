@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p629",
+  "plain_statement": {
+    "zh": "Erdős #629 · 二分图列表染色的最小顶点数",
+    "en": "Erdős #629 · Least order of a bipartite graph failing list colouring"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/629 。二分图列表染色的最小顶点数。 可用 m−1 种颜色检测 m 顶点障碍。对所有颜色划分作两次容斥得到每个 k 的整数公式，计算量很大。另含 k=0,1,2,3 的最小值、Hanson–MacGillivray–Toft 递推上界以及 k 次方根极限 2。",
+    "en": "The list chromatic number $\\chi_L(G)$ is defined to be the minimal $k$ such that for any assignment of a list of $k$ colours to each vertex of $G$ (perhaps different lists for different vertices) a colouring of each vertex by a colour on its list can be chosen such that adjacent vertices receive distinct colours.Determine the minimal number of vertices $n(k)$ of a bipartite graph $G$ such that $\\chi_L(G)>k$. Original question: https://www.erdosproblems.com/629 Use a palette of m−1 colours to detect obstructions on m vertices. Two inclusion–exclusion sums over palette splits give an exact but expensive integer formula for every k. The target also includes the first four values, the Hanson–MacGillivray–Toft upper recurrence, and the k-th root limit 2."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet bad (k m : ℕ) : Prop := ∃ G : SimpleGraph (Fin m), G.Colorable 2 ∧\n  ∃ L : Fin m → Finset ℕ, (∀ v, (L v).card = k) ∧\n    ∀ c : Fin m → ℕ, (∀ v, c v ∈ L v) → ∃ u v, G.Adj u v ∧ c u = c v\nlet obstructions (k m : ℕ) : ℤ :=\n  let palette := Finset.range (m-1)\n  let perVertex (X : Finset (Finset ℕ)) : ℤ :=\n    ∑ T ∈ X.powerset,\n      (-1 : ℤ)^T.card *\n        (((palette \\ T.biUnion id).card.choose k : ℕ) +\n         ((palette \\ T.biUnion (fun S => palette \\ S)).card.choose k : ℕ) : ℤ)\n  ∑ X ∈ palette.powerset.powerset, (-1 : ℤ)^X.card * (perVertex X)^m\nlet answer (k : ℕ) : ℕ :=\n  let cap := if k = 0 then 1 else 2 * (2*k-1).choose k\n  ((Finset.range cap).filter (fun m => obstructions k m = 0)).card\n(∀ k m : ℕ, bad k m ↔ 0 < obstructions k m) ∧\n(∀ k : ℕ, IsLeast {m : ℕ | bad k m} (answer k)) ∧\n(List.range 4).map answer = [1,2,6,14] ∧\n(∀ k : ℕ, 3 ≤ k → answer k ≤ k * answer (k-2) + 2^k) ∧\nTendsto (fun k : ℕ => (answer k : ℝ) ^ (1 / (k : ℝ))) atTop (nhds 2)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/629.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
