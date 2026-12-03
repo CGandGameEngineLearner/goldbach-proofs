@@ -51,14 +51,16 @@ IDENT_COMPONENT = rf"(?:[{LEAN_LETTER}][{LEAN_IDENT_REST}]*|{ESCAPED_IDENT})"
 QUALIFIED_IDENT = rf"{IDENT_COMPONENT}(?:\.{IDENT_COMPONENT})*"
 COMMAND_RE = re.compile(
     rf"^[ \t]*(?:theorem\s+(?P<name>{QUALIFIED_IDENT})"
-    r"|(?:(?:noncomputable|public)[ \t]+)*(?P<scope>namespace|section|mutual|end)(?=\s|$)"
-    rf"(?:[ \t]+(?P<path>{QUALIFIED_IDENT}))?)", re.MULTILINE)
+    r"|(?:(?:noncomputable|public)[ \t]+)*"
+    rf"(?:namespace\s+(?P<namespace>{QUALIFIED_IDENT})"
+    r"|(?P<scope>section|mutual|end)(?=\s|$)"
+    rf"(?:[ \t]+(?P<path>{QUALIFIED_IDENT}))?))", re.MULTILINE)
 # An apostrophe after an identifier is part of its spelling.
 CHAR_LITERAL = (rf"(?<![{LEAN_IDENT_REST}])'"
                 r"(?:[^'\\\r\n]|\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[^\r\n]))'")
 LEXICAL_SPAN = re.compile(rf'{ESCAPED_IDENT}|{CHAR_LITERAL}|/-|--[^\n]*|"(?:\\.|[^"\\])*"', re.DOTALL)
 BLOCK_DELIMITER = re.compile(r"/-|-/")
-HEADER_TOKEN = re.compile(rf":=|[()\[\]{{}}]|\.?{QUALIFIED_IDENT}")
+HEADER_TOKEN = re.compile(rf":=|=>|(?<![|<])\|(?![|>])|[()\[\]{{}}λ]|\.?{QUALIFIED_IDENT}")
 DIGIT = re.compile(r"\d+(?:\.\d+)?(?:e-?\d+)?")
 # A binder starts with an identifier, never with a quantifier or a parenthesis
 # (``∀ (x : ℝ), …`` and ``(x : ℝ)`` both contain " : " but are not binders).
@@ -112,7 +114,10 @@ def _theorem_declarations(text: str, syntax: str):
     scopes: list[str | None] = []
     for command in COMMAND_RE.finditer(syntax):
         scope = command.group("scope")
-        start, end = command.span("path" if scope else "name")
+        field = "path" if scope else "name"
+        if command.group("namespace"):
+            scope = field = "namespace"
+        start, end = command.span(field)
         # A dot inside «…» belongs to that component of the original name.
         parts = [p.removeprefix("«").removesuffix("»")
                  for p in re.findall(IDENT_COMPONENT, text[start:end])]
@@ -152,7 +157,7 @@ def _strip_outer(text: str, *, mask_non_code: bool = False):
 def _proof_start(syntax: str, start: int, end: int):
     """Locate the declaration's ``:=`` outside binders and local definitions."""
     depth = 0
-    definitions = 0
+    bindings = []
     for token in HEADER_TOKEN.finditer(syntax, start, end):
         value = token.group()
         if value in ("(", "[", "{"):
@@ -161,11 +166,20 @@ def _proof_start(syntax: str, start: int, end: int):
             depth -= 1
         elif depth == 0:
             if value in ("let", "letI", "have", "haveI"):
-                definitions += 1
+                bindings.append("signature")
             elif value == ":=":
-                if not definitions:
+                if not bindings:
                     return token.start()
-                definitions -= 1
+                bindings.pop()
+            elif bindings:
+                # An equation arm supplies the binding's value with ``| ... =>``.
+                # A match or lambda in the signature can also contain those tokens.
+                if value in ("match", "fun", "λ"):
+                    bindings[-1] = "term"
+                elif value == "|" and bindings[-1] == "signature":
+                    bindings[-1] = "pattern"
+                elif value == "=>" and bindings[-1] == "pattern":
+                    bindings.pop()
     return None
 
 

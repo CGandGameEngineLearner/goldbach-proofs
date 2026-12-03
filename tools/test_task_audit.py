@@ -185,6 +185,43 @@ class StatementRecoveryTest(unittest.TestCase):
                 f"/- /- nested -/\ntheorem {name} : False := by trivial\n-/\n")
         self.assertEqual(task_audit.parse_theorem(text, "TaskTest"), (name, [], statement))
 
+    def test_namespace_path_on_next_line(self):
+        fixture = Fixture(self)
+        stem = "Task" + PINNED_ID.rsplit("-", 1)[1]
+        for before, after in [("section\n", "end\n"), ("section\nend\n", ""), ("mutual\n", "end\n")]:
+            with self.subTest(before=before):
+                fixture.write(f"{stem}.lean", "namespace -- the name follows\n  Conjectures.Cuts\n"
+                              f"{before}theorem {stem} : {PINNED_STATEMENT} := by omega\n"
+                              f"{after}end Conjectures.Cuts\n")
+                index = task_audit.build_index(fixture.repo)
+                self.assertIn(PINNED_ID, index)
+                self.assertEqual(index[PINNED_ID]["statement"], PINNED_STATEMENT)
+                self.assertEqual(index[PINNED_ID]["theorem"], stem)
+
+    def test_local_equations_preserve_cut_premises_and_conclusion(self):
+        fixture = Fixture(self)
+        child = "∀ (x1 x2 : ℕ), x1 ≤ x2 → x1 ≤ x2"
+        child_id = "L-goldbach-cut-9ffeffe79e822b28904c78d9"
+        conclusion = ("let n : match true with | true => Nat | false => Nat := 0\n"
+                      "    let pow2 : Nat → Nat\n"
+                      "      | 0 => 1\n"
+                      "      | k + 1 => 2 ^ (k + 1)\n"
+                      "    pow2 n = 1")
+        fixture.write("CutTest.lean", f"theorem cut_test (hMain : True) (hLe : {child}) :\n"
+                      f"    {conclusion} := rfl\n")
+        index = task_audit.build_index(fixture.repo)
+        self.assertIn(child_id, index)
+        self.assertEqual(index[child_id]["statement"], child)
+        parent_id = task_audit.task_id("goldbach", conclusion)
+        self.assertIn(parent_id, index)
+        self.assertEqual(index[parent_id]["statement"], conclusion)
+
+    def test_assigned_local_binding_with_bars_in_its_type(self):
+        statement = "let n : |Nat| := 0; n = 0"
+        text = ('local notation:max "|" x "|" => x\n'
+                f"theorem withBars : {statement} := rfl\n")
+        self.assertEqual(task_audit.parse_theorem(text), ("withBars", [], statement))
+
     def test_task_without_its_registered_declaration_is_skipped(self):
         fixture = Fixture(self)
         stem = "Task" + PINNED_ID.rsplit("-", 1)[1]
