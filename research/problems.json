@@ -35813,6 +35813,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p195",
+        "plain_statement": {
+          "zh": "Erdős #195 · 整数单向排列中必有的等差子序列长度",
+          "en": "Erdős #195 · Forced progression length in one-sided permutations of the integers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/195 。整数单向排列中必有的等差子序列长度。 已知最大保证长度是 3 或 4。草案取候选值 3，要求存在遍历全部整数且避开四项等差子序列的排列；这一点尚待证明和审核。",
+          "en": "What is the largest $k$ such that in any permutation of $\\mathbb{Z}$ there must exist a monotone $k$-term arithmetic progression $x_1<\\cdots<x_k$? Original question: https://www.erdosproblems.com/195 The known alternatives are 3 and 4. The draft proposes 3 and requires a one-sided permutation of all integers avoiding four-term progressions. That existence claim remains open."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet containsAP (f : ℕ ≃ ℤ) (k : ℕ) : Prop :=\n  ∃ i : Fin k → ℕ, StrictMono i ∧ ∃ a d : ℤ, d ≠ 0 ∧\n    ∀ j : Fin k, f (i j) = a + (j.val : ℤ) * d\n(∀ f : ℕ ≃ ℤ, containsAP f 3) ∧ (∃ f : ℕ ≃ ℤ, ¬ containsAP f 4)\n)",
+        "source": "https://www.erdosproblems.com/195",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P195.lean",
+        "module": "Conjectures.Erdos.P195",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p197",
         "plain_statement": {
           "zh": "Erdős #197 · 避开单调等差三元组的自然数划分",
@@ -42747,6 +42767,12 @@
             "id": "L-erdos-p19",
             "zh": "Erdős #19 · 边不交完全图之并的着色",
             "en": "Erdős #19 · Coloring unions of edge-disjoint complete graphs",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p195",
+            "zh": "Erdős #195 · 整数单向排列中必有的等差子序列长度",
+            "en": "Erdős #195 · Forced progression length in one-sided permutations of the integers",
             "route_source": "problems"
           },
           {
