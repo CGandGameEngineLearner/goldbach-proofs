@@ -36993,6 +36993,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p36",
+        "plain_statement": {
+          "zh": "Erdős #36 · 最小重叠常数的有理逼近与误差界",
+          "en": "Erdős #36 · Rational approximations and an error bound for the minimum overlap constant"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/36 。最小重叠常数的有理逼近与误差界。 有理阶梯函数给出常数的双侧逼近，误差随网格细化趋零。原分割用有序差 a−b，同时计算正负位移。命题保留最优常数本身对分割的保证。",
+          "en": "Find the optimal constant $c>0$ such that the following holds. For all sufficiently large $N$, if $A\\sqcup B=\\{1,\\ldots,2N\\}$ is a partition into two equal parts, so that $\\lvert A\\rvert=\\lvert B\\rvert=N$, then there is some $x$ such that the number of solutions to $a-b=x$ with $a\\in A$ and $b\\in B$ is at least $cN$. Original question: https://www.erdosproblems.com/36 Rational grid profiles enclose the constant to arbitrary precision. Both signs of the ordered difference a−b are counted and the endpoint constant itself is required to work."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet U (m : ℕ) : ℝ :=\n  let V : Finset (Fin m) := Finset.univ\n  let profiles := (Finset.univ : Finset (Fin m → Fin (m+1))).filter\n    (fun w => 2*(∑ i ∈ V, (w i).val) = m*m)\n  let score (w : Fin m → Fin (m+1)) :=\n    (Finset.range (2*m+1)).sup (fun j =>\n      ∑ z ∈ (V ×ˢ V).filter (fun z => (z.1.val : ℤ) - z.2.val = (j : ℤ)-m),\n        (w z.1).val * (m - (w z.2).val))\n  let scores := profiles.image score\n  2 * ((sInf (scores : Set ℕ) : ℕ) : ℝ) / (m : ℝ)^3\nlet change (j : ℕ) := U (2^(j+1)) - U (2^(j+2))\nlet C := U 2 - ∑' j : ℕ, change j\nlet overlap (n : ℕ) (A : Finset ℕ) (s : ℤ) : ℕ :=\n  ((A ×ˢ (Finset.range (2*n) \\ A)).filter (fun z => (z.1 : ℤ)-z.2 = s)).card\nlet opt (n : ℕ) : ℕ :=\n  sInf {b : ℕ | ∃ A ∈ (Finset.range (2*n)).powersetCard n,\n    b = (Finset.range (4*n+1)).sup (fun j => overlap n A ((j : ℤ)-2*n))}\nSummable change ∧\n(∀ j : ℕ, 0 ≤ change j ∧ C ≤ U (2^(j+1)) ∧\n  U (2^(j+1)) - C ≤ 16 / Real.sqrt ((2 : ℝ)^(j+1))) ∧\nIsGreatest {c : ℝ | ∀ᶠ n : ℕ in atTop, ∀ A ⊆ Finset.range (2*n), A.card = n →\n  ∃ s : ℤ, c*n ≤ (overlap n A s : ℝ)} C ∧\n(∀ n : ℕ, 1 ≤ n → C*n ≤ (opt n : ℝ)) ∧\nTendsto (fun n : ℕ => (opt n : ℝ) / n) atTop (nhds C) ∧\n(0.38063 < C ∧ C < 0.38086)\n)",
+        "source": "https://www.erdosproblems.com/36",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P36.lean",
+        "module": "Conjectures.Erdos.P36",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p364",
         "statement": "(\nletI := Classical.propDecidable;\nopen Nat in\nlet Powerful (n : ℕ) : Prop := ∀ p ∈ n.primeFactors, p^2 ∣ n;\n¬ ∃ (n : ℕ), Powerful n ∧ Powerful (n + 1) ∧ Powerful (n + 2)\n)",
         "plain_statement": {
@@ -43101,6 +43121,12 @@
             "id": "L-erdos-p357",
             "zh": "Erdős #357 · 不同连续区间和所允许的序列长度",
             "en": "Erdős #357 · Lengths of increasing sequences with distinct interval sums",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p36",
+            "zh": "Erdős #36 · 最小重叠常数的有理逼近与误差界",
+            "en": "Erdős #36 · Rational approximations and an error bound for the minimum overlap constant",
             "route_source": "problems"
           },
           {
