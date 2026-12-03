@@ -1955,10 +1955,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply_presence()
         if url.path == "/api/track":
             return self.reply_link_clicks()
-        logo = re.fullmatch(r"/sponsors/logo/([1-9][0-9]{0,15})\.png", url.path)
+        logo = re.fullmatch(r"/sponsors/logo/([1-9][0-9]{0,15})(?:-([0-9]{1,16}))?\.png", url.path)
         if logo:
             try:
-                record = sponsors.public_logo_record(ZHIHU.db, logo[1])
+                record = sponsors.public_logo_record(ZHIHU.db, logo[1], logo[2])
             except sqlite3.Error:
                 return self.reply(503, b'{}')
             if not record:
