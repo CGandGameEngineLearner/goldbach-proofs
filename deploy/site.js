@@ -470,8 +470,9 @@ function gapStatus(gap) {
 }
 
 function canClaim(gap) {
+  if (gap.claims_closed) return false;
   if (gap.reward_pool?.closes_at) return Date.now() < gap.reward_pool.closes_at * 1000;
-  return !gap.claims_closed && !gap.refutation && !gap.proved && !gap.resolved && (!assigned(gap) || gap.parallel === true);
+  return !gap.refutation && !gap.proved && !gap.resolved && (!assigned(gap) || gap.parallel === true);
 }
 
 function renderProgramCounts(programCounts) {
@@ -585,6 +586,7 @@ function taskClaimMetrics(gap) {
     scoreValue = zh ? `共享奖池 ${fmt(pool.points)} 分` : `Pool · ${fmt(pool.points)} pts`;
     const cutoff = new Date(pool.closes_at * 1000).toLocaleString(locale);
     scoreSub = pool.finalized_at ? (zh ? '已平分' : 'Shares posted')
+      : gap.claims_closed ? closedClaimLabel()
       : Date.now() >= pool.closes_at * 1000 ? (zh ? '已截止，等待结算' : 'Closed · awaiting settlement')
       : (zh ? '交卷截止 ' : 'Submit before ') + cutoff;
     if (pool.opener_handle) scoreSub += (zh ? ' · 首解 @' : ' · First accepted @') + pool.opener_handle;

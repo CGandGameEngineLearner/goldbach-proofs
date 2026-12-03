@@ -587,7 +587,7 @@ def drain(db, app, store, first_job_id, *, dry_run=False, submissions_dir=None, 
                     result = signed_request(desk_url.rstrip("/") + "/publication-window", desk_secret,
                         json.dumps({"gap": job.record["lemma_id"], "run_id": job.record["run_id"]}).encode())
                     wait = result["wait_seconds"]
-                    cutoff = result["closes_at"]
+                    cutoff = result.get("intake_closes_at", result["closes_at"])
                     if type(wait) is not int or wait < 0 or type(cutoff) is not int or type(result.get("canonical")) is not bool:
                         raise ValueError("Invalid publication window")
                     # Fence the intake clock before making source public, even if the hosts' clocks differ.

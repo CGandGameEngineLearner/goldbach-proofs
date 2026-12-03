@@ -1043,10 +1043,12 @@ def map_route(desk, gap):
 
 
 def claimable(gap, assignments):
+    if gap.get("claims_closed"):
+        return False
     cutoff = gap.get("reward_pool", {}).get("closes_at")
     if cutoff is not None:
         return int(time.time()) < cutoff
-    return not any(gap.get(k) for k in ("proved", "resolved", "claims_closed", "refutation")) and (
+    return not any(gap.get(k) for k in ("proved", "resolved", "refutation")) and (
         gap["id"] not in assignments or gap.get("parallel") is True
     )
 
@@ -2527,6 +2529,16 @@ class Handler(BaseHTTPRequestHandler):
             if not hmac.compare_digest(signature.encode(), supplied):
                 return self.reply(401, b'{}')
             record = json.loads(body)
+            intake_now = None
+            clock_header = self.headers.get("X-Goldbach-Intake-Time")
+            if clock_header is not None:
+                sample = re.fullmatch(r"([1-9][0-9]{0,14})\.([a-f0-9]{64})", clock_header)
+                if not sample:
+                    raise ValueError()
+                message = f"intake:{signature.removeprefix('sha256=')}:{sample[1]}".encode("ascii")
+                if not hmac.compare_digest(sample[2], hmac.new(SECRET, message, hashlib.sha256).hexdigest()):
+                    return self.reply(401, b'{}')
+                intake_now = int(sample[1])
             lemma = record["lemma_id"]
             verdict = record["verdict"]
             run_id = record["run_id"]
@@ -2606,7 +2618,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(409, b'{"error":"opposing_result_requires_review"}')
                 inserted = conn.execute("INSERT OR IGNORE INTO verdicts VALUES (?, ?, ?)", (run_id, attempt, stored_body))
                 if inserted.rowcount == 1:
-                    desk.record_verdict(record, conn)
+                    desk.record_verdict(record, conn, intake_now=intake_now)
                 else:
                     existing = json.loads(conn.execute("SELECT body FROM verdicts WHERE run_id=? AND attempt=?",
                                                        (run_id, attempt)).fetchone()[0])
