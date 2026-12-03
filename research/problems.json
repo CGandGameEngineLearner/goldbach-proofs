@@ -41173,6 +41173,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p892",
+        "plain_statement": {
+          "zh": "Erdős #892 · 本原集支配与指定尺度的密度",
+          "en": "Erdős #892 · Domination by primitive sequences and density at prescribed scales"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/892 。本原集支配与指定尺度的密度。 两个充要条件分别给出可计算的有限区间计数。最大公约数子问按三个指标互异处理，并保留要求证明的肯定方向。",
+          "en": "Is there a necessary and sufficient condition for a sequence of integers $b_1<b_2<\\cdots$ that ensures there exists a primitive sequence $a_1<a_2<\\cdots$ (i.e. no element divides another) with $a_n \\ll b_n$ for all $n$?In particular, is this always possible if there are no non-trivial solutions to $(b_i,b_j)=b_k$?Similarly, find necessary and sufficient conditions on a sequence $n_1<n_2<\\cdots$ that ensure there exists a primitive set $A$ such that\\[\\lvert A\\cap [1,2^{n_i}]\\rvert \\gg 2^{n_i}\\]for every $i$. Original question: https://www.erdosproblems.com/892 Both classification criteria use finite prefix counts. The gcd clause uses three pairwise distinct indices and proposes the open affirmative implication."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet primitive (A : Set ℕ) := (∀ a ∈ A, 0 < a) ∧ ∀ a ∈ A, ∀ b ∈ A, a ∣ b → a = b\nlet dominated (b : ℕ → ℕ) := ∃ a : ℕ → ℕ, StrictMono a ∧ primitive (Set.range a) ∧\n  ∃ C : ℕ, 0 < C ∧ ∀ i, a i ≤ C * b i\nlet peaks (e : ℕ → ℕ) := ∃ A : Set ℕ, primitive A ∧ ∃ C : ℕ, 0 < C ∧\n  ∀ i, 2^(e i) ≤ C * ((Finset.Icc 1 (2^(e i))).filter (fun x => x ∈ A)).card\nlet count (quota : ℕ → ℕ) (H : ℕ) : ℤ :=\n  let V := Finset.Icc 1 H\n  let E := (V.product V).filter (fun p => p.1 < p.2 ∧ p.1 ∣ p.2)\n  ∑ J ∈ E.powerset,\n    let forced := (J.image Prod.fst) ∪ (J.image Prod.snd)\n    let row := Nat.rec (motive := fun _ => ℕ → ℕ)\n      (fun j => if j = 0 then 1 else 0)\n      (fun h prev j => if j < quota (h+1) then 0 else\n        (if h+1 ∈ forced then 0 else prev j) + (if j = 0 then 0 else prev (j-1))) H\n    (-1 : ℤ)^J.card * (∑ j ∈ Finset.range (H+1), (row j : ℤ))\nlet domQuota (b : ℕ → ℕ) (C h : ℕ) :=\n  ((Finset.range h).filter (fun i => C * b i ≤ h)).card\nlet peakQuota (e : ℕ → ℕ) (C h : ℕ) :=\n  ((Finset.range (h+1)).filter (fun i => 2^(e i) ≤ h)).sup (fun i => (2^(e i) + C - 1) / C)\n(∀ b : ℕ → ℕ, StrictMono b → 0 < b 0 →\n  (dominated b ↔ ∃ C : ℕ, 0 < C ∧ ∀ H : ℕ, 0 < count (domQuota b C) H)) ∧\n(∀ b : ℕ → ℕ, StrictMono b → 0 < b 0 →\n  (∀ i j k : ℕ, i ≠ j → j ≠ k → k ≠ i → (b i).gcd (b j) ≠ b k) → dominated b) ∧\n(∀ e : ℕ → ℕ, StrictMono e →\n  (peaks e ↔ ∃ C : ℕ, 0 < C ∧ ∀ H : ℕ, 0 < count (peakQuota e C) H)) ∧\n(∀ e : ℕ → ℕ, StrictMono e → peaks e →\n  ∃ m : ℕ, ∀ u : ℕ, ∃ j ≤ m, u+j ∉ Set.range e)\n)",
+        "source": "https://www.erdosproblems.com/892",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P892.lean",
+        "module": "Conjectures.Erdos.P892",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p893",
         "statement": "letI := Classical.propDecidable;\nopen Filter Finset in\nopen scoped ArithmeticFunction.sigma in\nlet f (n : ℕ) : ℕ :=  ∑ k ∈ Finset.Icc 1 n, σ 0 (2^k - 1);\nTendsto (fun n : ℕ => (f (2 * n) : ℝ) / (f n : ℝ)) atTop atTop",
         "plain_statement": {
@@ -44355,6 +44375,12 @@
             "id": "L-erdos-p891",
             "zh": "Erdős #891 · 短区间中的不同素因子数",
             "en": "Erdős #891 · Let $2=p_1 < p_2 < \\cdots$ be the primes and $k\\geq 2$. Is it true that, for all sufficiently large $n$, there must exist an integer in $[n,n+p_1\\cdots p_k)$ with $>k$ many prime factors?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p892",
+            "zh": "Erdős #892 · 本原集支配与指定尺度的密度",
+            "en": "Erdős #892 · Domination by primitive sequences and density at prescribed scales",
             "route_source": "problems"
           },
           {
