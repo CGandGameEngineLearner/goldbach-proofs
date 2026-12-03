@@ -40633,6 +40633,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p831",
+        "plain_statement": {
+          "zh": "Erdős #831 · 一般位置点集保证的不同外接圆半径数",
+          "en": "Erdős #831 · Minimum number of distinct circumradii in general position"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/831 。一般位置点集保证的不同外接圆半径数。 候选估计给出线性下界与 n² exp(C√log n) 上界，并用有理证书刻画每个有限值。两界之间的增长率仍待确定。",
+          "en": "Let $h(n)$ be maximal such that in any $n$ points in $\\mathbb{R}^2$ (with no three on a line and no four on a circle) there are at least $h(n)$ many circles of different radii passing through three points. Estimate $h(n)$. Original question: https://www.erdosproblems.com/831 The proposed estimate has a linear lower bound and an upper bound of n² exp(C√log n). Rational certificates characterize each finite value. The sharp asymptotic order remains open."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet edges (n : ℕ) := (Finset.univ : Finset (Fin n × Fin n)).filter (fun e => e.1 < e.2)\nlet triples (n : ℕ) := (Finset.univ : Finset (Fin 3 → Fin n)).filter StrictMono\nlet quads (n : ℕ) := (Finset.univ : Finset (Fin 4 → Fin n)).filter StrictMono\nlet sq {K : Type} [CommRing K] (p q : K × K) := (p.1-q.1)^2 + (p.2-q.2)^2\nlet area {K : Type} [CommRing K] (p q r : K × K) :=\n  (p.1-r.1)*(q.2-r.2) - (p.2-r.2)*(q.1-r.1)\nlet circleTest {K : Type} [CommRing K] (p q r t : K × K) :=\n  sq p t * area q r t - sq q t * area p r t + sq r t * area p q t\nlet dataR {K : Type} [CommRing K] {n : ℕ} (P : Fin n → K × K) (v : Fin 3 → Fin n) :=\n  (sq (P (v 0)) (P (v 1)) * sq (P (v 1)) (P (v 2)) * sq (P (v 2)) (P (v 0)),\n   area (P (v 0)) (P (v 1)) (P (v 2)) ^ 2)\nlet general (n : ℕ) (P : Fin n → ℝ × ℝ) := Function.Injective P ∧\n  (∀ v ∈ triples n, area (P (v 0)) (P (v 1)) (P (v 2)) ≠ 0) ∧\n  (∀ v ∈ quads n, circleTest (P (v 0)) (P (v 1)) (P (v 2)) (P (v 3)) ≠ 0)\nlet rad2 {n : ℕ} (P : Fin n → ℝ × ℝ) (v : Fin 3 → Fin n) :=\n  (dataR P v).1 / (4*(dataR P v).2)\nlet h (n : ℕ) := sInf {v : ℕ | ∃ P : Fin n → ℝ × ℝ, general n P ∧\n  ((triples n).image (rad2 P)).card = v}\nlet Vars (n : ℕ) := Option (Fin n × Bool)\nlet equation (r n : ℕ) : MvPolynomial (Vars n) ℚ :=\n  let P (i : Fin n) : MvPolynomial (Vars n) ℚ × MvPolynomial (Vars n) ℚ :=\n    (MvPolynomial.X (some (i,false)), MvPolynomial.X (some (i,true)))\n  let u := (∏ e ∈ edges n, sq (P e.1) (P e.2)) *\n    (∏ v ∈ triples n, area (P (v 0)) (P (v 1)) (P (v 2))) *\n    (∏ v ∈ quads n, circleTest (P (v 0)) (P (v 1)) (P (v 2)) (P (v 3)))\n  let duplicate (S : Finset (Fin 3 → Fin n)) := ∏ z ∈ (S.product S).filter (fun z => z.1 ≠ z.2),\n    ((dataR P z.1).1 * (dataR P z.2).2 - (dataR P z.2).1 * (dataR P z.1).2)\n  (MvPolynomial.X none * u - 1)^2 + ∑ S ∈ (triples n).powersetCard (r+1), (duplicate S)^2\nlet feasible (r n : ℕ) := ∃ (T : Polynomial ℚ) (lo hi : ℚ) (v : Vars n → Polynomial ℚ),\n  lo < hi ∧ T.eval lo * T.eval hi < 0 ∧ T ∣ MvPolynomial.eval₂ Polynomial.C v (equation r n)\nlet excluded (r n : ℕ) := ∃ (b : MvPolynomial (Vars n) ℚ) (s : List (MvPolynomial (Vars n) ℚ)),\n  (-1 : MvPolynomial (Vars n) ℚ) = b * equation r n + (s.map (fun x => x^2)).sum\n(∀ n r : ℕ, (h n ≤ r ↔ feasible r n) ∧ (r < h n ↔ excluded r n)) ∧\n(∀ n : ℕ, h n = ((Finset.range (n.choose 3)).filter (fun r => excluded r n)).card) ∧\n(∀ n : ℕ, n-2 ≤ 2 * h n) ∧\n(∀ d M n : ℕ, 0 < d → 0 < M → n ≤ M^d →\n  h n ≤ ((2*M-1)^d * (2*d*(M-1)^2+1))^2) ∧\n(∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,\n  (h n : ℝ) ≤ (n:ℝ)^2 * Real.exp (C * Real.sqrt (Real.log n))) ∧\n(h 3 = 1 ∧ h 4 = 1)\n)",
+        "source": "https://www.erdosproblems.com/831",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P831.lean",
+        "module": "Conjectures.Erdos.P831",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p835",
         "statement": "open Finset SimpleGraph in\nopen scoped Nat in\nlet Property (k : ℕ) : Prop :=\n  let K := {s : Finset (Fin (2 * k)) // s.card = k}\n  ∃ c : K → Fin (k + 1),\n    ∀ A : Finset (Fin (2 * k)), A.card = k + 1 →\n      (image c {s : K | s.val ⊂ A}) = (univ : Finset (Fin (k+1)));\n∃ k > 2, Property k",
         "plain_statement": {
@@ -44193,6 +44213,12 @@
             "id": "L-erdos-p830",
             "zh": "Erdős #830 · 亲和数对的无穷性与计数",
             "en": "Erdős #830 · Infinitude and counting of amicable pairs",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p831",
+            "zh": "Erdős #831 · 一般位置点集保证的不同外接圆半径数",
+            "en": "Erdős #831 · Minimum number of distinct circumradii in general position",
             "route_source": "problems"
           },
           {
