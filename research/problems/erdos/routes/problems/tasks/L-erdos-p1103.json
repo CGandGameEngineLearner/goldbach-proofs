@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1103",
+  "plain_statement": {
+    "zh": "Erdős #1103 · 两两和无平方因子的数列能有多密",
+    "en": "Erdős #1103 · Growth of sequences with squarefree pairwise sums"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1103 。两两和无平方因子的数列能有多密。 要求所有两项和（含相同项）无平方因子。任意增长上界用有限模素数平方的可行性判据刻画。不能有多项式上界是埃尔德什的猜测；0.24(j+1)^(4/3) 的逐项下界和次指数构造见 van Doorn–Tao。另含原文更强剩余类条件的有限性。",
+    "en": "Let $A$ be an infinite sequence of integers such that every $n\\in A+A$ is squarefree. How fast must $A$ grow? Original question: https://www.erdosproblems.com/1103 Test every possible growth envelope by local residue sets modulo prime squares, including diagonal sums. The exclusion of polynomial growth is Erdős's conjecture. Van Doorn–Tao give the pointwise power bound and a subexponential construction. The historical one-sided residue condition is also addressed."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet valid (a : ℕ → ℕ) : Prop :=\n  0 < a 0 ∧ StrictMono a ∧ ∀ i j : ℕ, Squarefree (a i + a j)\nlet feasible (g : ℕ → ℕ) (r : ℕ) : Prop :=\n  let bound := (Finset.range r).sup g\n  let primes := (Finset.Icc 2 (Nat.sqrt (2*bound))).filter Nat.Prime\n  ∃ R : ℕ → Finset ℕ,\n    (∀ p ∈ primes, R p ⊆ Finset.range (p^2) ∧\n      ∀ u ∈ R p, (p^2-u) % (p^2) ∉ R p) ∧\n    ∀ j < r, j+1 ≤ ((Finset.Icc 1 (g j)).filter\n      (fun x => ∀ p ∈ primes, x % (p^2) ∈ R p)).card\n(∀ g : ℕ → ℕ, (∃ a : ℕ → ℕ, valid a ∧ ∀ j, a j ≤ g j) ↔\n  ∀ r : ℕ, feasible g r) ∧\n(∀ a : ℕ → ℕ, valid a → ∀ B C : ℝ, 0 < B → 0 < C →\n  ∃ᶠ j : ℕ in atTop, C * ((j : ℝ)+1)^B < a j) ∧\n(∀ a : ℕ → ℕ, valid a → ∀ j : ℕ,\n  (0.24 : ℝ) * ((j : ℝ)+1)^(4/3 : ℝ) < a j) ∧\n(∃ a : ℕ → ℕ, valid a ∧ a 0 = 1 ∧ (∀ j, Squarefree (a j)) ∧\n  ∀ᶠ j : ℕ in atTop, (a j : ℝ) < Real.exp (5*((j : ℝ)+1)/Real.log ((j : ℝ)+1))) ∧\n{a : ℕ | ∀ p : ℕ, p.Prime → 0 < a % (p^2) ∧ 2*(a % (p^2)) < p^2}.Finite\n)",
+  "source": "https://www.erdosproblems.com/1103",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
