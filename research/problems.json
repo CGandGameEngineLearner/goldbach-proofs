@@ -40893,6 +40893,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p866",
+        "plain_statement": {
+          "zh": "Erdős #866 · 有符号整数的两两和阈值",
+          "en": "Erdős #866 · Surplus forcing the pairwise sums of distinct integers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/866 。有符号整数的两两和阈值。 允许负数和零作为加数。含全部 k 的降维估计，k=5 的具体阈值采用 2026 年 11 月预印本的待审结论。",
+          "en": "Let $k\\geq 3$ and $g_k(N)$ be minimal such that if $A\\subseteq \\{1,\\ldots,2N\\}$ has $\\lvert A\\rvert \\geq N+g_k(N)$ then there exist integers $b_1,\\ldots,b_k$ such that all $\\binom{k}{2}$ pairwise sums are in $A$ (but the $b_i$ themselves need not be in $A$).Estimate $g_k(N)$. Original question: https://www.erdosproblems.com/866 The distinct summands range over all integers. The proposal covers every k. The specific eventual five-summand value and newer estimates rely on a November 2026 preprint pending review."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet hit (k : ℕ) (A : Finset ℤ) : Prop :=\n  ∃ b : Fin k → ℤ, Function.Injective b ∧ ∀ i j, i < j → b i + b j ∈ A\nlet g (k n : ℕ) := sInf {m : ℕ | ∀ A : Finset ℤ, A ⊆ Finset.Icc 1 (2 * (n : ℤ)) →\n  n+m ≤ A.card → hit k A}\nlet half (r n : ℕ) :=\n  let box := (Finset.Icc (-(2*(n : ℤ))) (4*(n : ℤ))).powersetCard r\n  ((Finset.Icc (1 : ℤ) n).powerset.filter (fun E =>\n    ∀ B ∈ box, ∃ a ∈ B, ∃ b ∈ B, a < b ∧ a+b ∉ E.image (fun x => 2*x))).sup Finset.card\nlet lower (k : ℕ) (f : ℕ → ℝ) := ∃ a > (0 : ℝ), ∀ᶠ n : ℕ in atTop, a * f n ≤ (g k n : ℝ)\nlet upper (k : ℕ) (f : ℕ → ℝ) := ∃ b > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (g k n : ℝ) ≤ b * f n\n(g 3 1 = 2 ∧ g 3 2 = 2 ∧ ∀ n : ℕ, 3 ≤ n → g 3 n = 1) ∧\n(∀ n : ℕ, 2 ≤ n → g 4 n = 3) ∧\n(∀ n : ℕ, 3 ≤ n → 4 ≤ g 5 n ∧ g 5 n < 120000000) ∧\n(∀ n : ℕ, (n ∈ Finset.Icc 24 36 ∨ 94000 ≤ n) → g 5 n = 4) ∧\n(lower 6 (fun n => Real.sqrt n) ∧ upper 6 (fun n => Real.sqrt n)) ∧\n(∀ k : ℕ, 5 ≤ k → ∃ C : ℕ, ∀ n : ℕ, 1 ≤ n →\n  1 + half (k-2) (n/2) ≤ g k n ∧ g k n ≤ 1 + 2 * half (k-2) ((n+1)/2) + C) ∧\n(∀ k : ℕ, 5 ≤ k → lower k (fun n => 1 + (half (k-2) n : ℝ)) ∧\n  upper k (fun n => 1 + (half (k-2) n : ℝ))) ∧\n(∀ k : ℕ, 7 ≤ k → upper k (fun n => (n : ℝ)^(1 - (1 / (2 : ℝ)^(k-4))))) ∧\n(∀ j : ℕ, j ∈ Finset.Icc 3 5 → ∀ k ∈ Finset.Icc (2*j+1) (2*j+2),\n  lower k (fun n => (n : ℝ)^(1 - 1 / (j : ℝ)))) ∧\n(∀ k : ℕ, 9 ≤ k →\n  let r := k-2\n  let m := r.choose 2\n  lower k (fun n => (n : ℝ)^(1 - ((r : ℝ)-1)/((m : ℝ)-1)) *\n    Real.log n ^ (1 / ((m : ℝ)-1))))\n)",
+        "source": "https://www.erdosproblems.com/866",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P866.lean",
+        "module": "Conjectures.Erdos.P866",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p87",
         "plain_statement": {
           "zh": "Erdős #87 · 色数与图的对角 Ramsey 数",
@@ -44271,6 +44291,12 @@
             "id": "L-erdos-p864",
             "zh": "Erdős #864 · 有一个例外和的加法表示",
             "en": "Erdős #864 · Main statement (erdos_864)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p866",
+            "zh": "Erdős #866 · 有符号整数的两两和阈值",
+            "en": "Erdős #866 · Surplus forcing the pairwise sums of distinct integers",
             "route_source": "problems"
           },
           {
