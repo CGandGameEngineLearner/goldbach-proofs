@@ -230,6 +230,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     engine = os.environ.get("GOLDBACH_SOURCE_JUDGE", "checklemma")
     if engine not in {"checklemma", "shadow", "compare", "leck"}:
         raise ValueError("Unknown source judge")
+    preparation_started = time.monotonic()
     check_cache(project, work)
     lim = limits(work)
     if resource_cap:
@@ -373,7 +374,14 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     # module tree only after the certifier has finished with the guarded dependencies.
     leaf_scope = scopes.get(module)
     leaf_threads = min(lim.cpus, module_threads(leaf_scope, lim.cpus))
+    leaf_started = time.monotonic()
     compile_module(leaf, lim.submission_seconds, leaf_threads, submission=True)
+    reference_started = time.monotonic()
+    if engine != "checklemma":
+        from leck_source import log_event
+        log_event("sealed", module=module, kind=kind, engine=engine, community_modules=len(dependencies),
+                  prepare_and_dependencies_seconds=round(leaf_started - preparation_started, 2),
+                  target_compile_seconds=round(reference_started - leaf_started, 2))
     leaf_artifact = compiled / Path(leaf).with_suffix(".olean")
     checker = "/project/.lake/build/bin/checklemma"
     entry = ["--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10"]
@@ -468,6 +476,9 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     else:
         import leck_shadow
         import leck_source
+        if verification is not None:
+            leck_source.log_event("reference", module=module, exit_code=verification.returncode,
+                                  seconds=round(time.monotonic() - reference_started, 2))
 
         def native():
             try:
@@ -476,6 +487,12 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
                                          on_container=on_container, cancelled=cancelled)
             except leck_source.JudgeCancelled as exc:
                 raise ProofCancelled("Source verification was cancelled") from exc
+            except leck_source.JudgeRejected as exc:
+                leck_source.log_event("rejected", module=module, kind=kind, category=leck_shadow.decision(rejected=exc)[1])
+                raise
+            except (leck_source.JudgeError, OSError, ValueError, KeyError) as exc:
+                leck_source.log_event("incomplete", module=module, kind=kind, error=type(exc).__name__)
+                raise
 
         def observe(expected):
             if engine == "compare":

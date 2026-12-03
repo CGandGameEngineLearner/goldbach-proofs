@@ -54,6 +54,12 @@ python3 deploy/jenkins/leck_authority.py admit \
 
 保留现有 `GOLDBACH_LEAN_DEP_CACHE`。社区编译键和读取位置沿用原实现。Leck 自己的内核产物写入 `GOLDBACH_LECK_STORE`，首次遇到某组依赖时生成。该目录可能含有未公开的投稿，只在受信核验进程间共享。软件补丁升级能否复用这些产物取决于 Leck 的内核缓存格式、工具链、架构、基础库、编译产物及其依赖身份。新投稿目标每次接受前均须有新的内核见证。[Leck 缓存格式](https://github.com/Goldbach-Proofs/leck/blob/v0.3.1/docs/artifact-cache.md)
 
+已在离线验收中预热 `Main` 时，可以用经校验的公开 GRH 依赖副本初始化新库。以下命令在首次启动核验器前执行，`SEED` 包含 `store/records` 和 `store/objects`，`NEW_STORE` 是尚不存在的新路径。保留原始副本供以后复查。
+
+```sh
+test ! -e "$NEW_STORE" && cp -R -- "$SEED/store" "$NEW_STORE" && chown -R 65534:65534 "$NEW_STORE"
+```
+
 ## 常驻会话
 
 在受信执行节点，用与控制器相同的账户和 Leck 环境变量启动可选服务。选择一个控制器拥有的 0700 私有状态目录。

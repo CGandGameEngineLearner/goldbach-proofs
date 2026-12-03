@@ -37,7 +37,7 @@ class JudgeContract(unittest.TestCase):
             "outcome": "verified", "module_outcome": "verified", "schema_version": 2,
             "code": "matched", "matches_goal": True, "module": self.module, "theorem": self.module,
             "targets": [self.module], "goal_policy": {"id": judge.POLICY, "state": "passed"},
-            "goal": judge.goal_key(self.foundation, self.goal),
+            "goal": "1" * 64,
             "goal_source": {"format": 1, "foundation": self.foundation, "text": self.goal},
             "modules": [{"name": self.module, "state": "replayed", "replay_count": 1}],
             "policy": ["MODULES " + self.module, "DEFS ResearchSupport.Defs",
@@ -45,12 +45,15 @@ class JudgeContract(unittest.TestCase):
         }
 
     def decode(self, report, code=0, kind="check", token="id"):
-        stdout = json.dumps({"issued_imports": 0}) + "\n" + json.dumps({"line": 3, "id": token, "report": report})
+        row = {"line": 3, "id": token, "report": report, "reference_goal": "1" * 64,
+               "effective_goal": "2" * 64 if kind == "reduce" else "1" * 64,
+               "reference_source": {"format": 1, "foundation": self.foundation, "text": self.goal}}
+        stdout = json.dumps({"issued_imports": 0}) + "\n" + json.dumps(row)
         return judge.decode(subprocess.CompletedProcess("judge", code, stdout), self.module, kind,
                             self.goal, self.goal, b"submitted", self.root, "id", self.foundation)
 
     def test_fresh_checked_target_and_original_source_hashes(self):
-        manifest, stats, _, _ = self.decode(self.report)
+        manifest, stats, _, _, _ = self.decode(self.report)
         self.assertEqual(manifest["rests_on"][0]["sha256"], hashlib.sha256(b"submitted").hexdigest())
         self.assertEqual(stats["target_replays"], 1)
         for key, val in (("theorem", "Other"), ("module_outcome", "incomplete"), ("matches_goal", False),
@@ -66,10 +69,10 @@ class JudgeContract(unittest.TestCase):
         r = copy.deepcopy(self.report)
         children = ["1 = 1", "2 = 2"]
         effective = " → ".join(f"({p})" for p in children + [self.goal])
-        r["goal"] = judge.goal_key(self.foundation, effective)
+        r["goal"] = "2" * 64
         r["goal_source"]["text"] = effective
         r["inspection"] = {"inspector": judge.INSPECTOR, "module": self.module, "theorem": self.module,
-                           "reference": judge.goal_key(self.foundation, self.goal), "state": "inspected", "value": children}
+                           "reference": "1" * 64, "state": "inspected", "value": children}
         r["policy"] = ["CHILDREN 2", "CHILD 1 " + children[0], "CHILD 2 " + children[1],
                        *r["policy"][:-1], f"ACCEPTED (reduce): {self.module}; axioms []"]
         self.assertEqual(self.decode(r, kind="reduce")[0]["children"], children)
@@ -119,7 +122,8 @@ class JudgeContract(unittest.TestCase):
         self.assertEqual(authority.publication_files(manifest, self.root), {})
         marker = {"generation": "a", "roots": [], "bundle": "b"}
         provenance = {"engine": "leck", "version": "0.3.1", "module_parts": ["0" * 64],
-                      "authority": authority.authority_id(marker), **{k: "1" * 64 for k in ("goal", "effective", "statement")}}
+                      "authority": authority.authority_id(marker),
+                      **{k: "1" * 64 for k in ("goal", "reference_goal", "effective", "statement")}}
         manifest["source_judge"] = provenance
         with patch.dict(os.environ, GOLDBACH_LECK_BUNDLE=str(self.root)), patch.object(authority, "load_authority",
                     return_value=({**marker, "generation": "local clone"}, {"sources": {"lean/CheckLemma.lean": "x"}})):

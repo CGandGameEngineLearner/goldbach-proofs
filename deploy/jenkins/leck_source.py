@@ -88,13 +88,9 @@ def prepare(work, project, request_dir, authority, kind, module, compiled, cache
         "modules": ["Mathlib", "ResearchSupport.Defs"], "identity": authority["foundation"], "search_path": roots}}
     stmt = (work / "statement.txt").read_bytes().decode("utf-8")
     expected = f"¬ ({stmt})" if kind == "refute" else stmt
-    (request_dir / "expected").write_bytes(expected.encode())
+    (request_dir / "expected").write_bytes(stmt.encode())
     request_id = secrets.token_hex(16)
-    req = {"id": request_id, "op": "match", "theorem": module,
-           "manifest": "/request/modules.json", "expect": "/request/expected",
-           "policy_input": {"kind": kind, "statement": stmt}}
-    if kind == "reduce":
-        req["inspect_premises_with"] = INSPECTOR
+    req = {"id": request_id, "theorem": module, "kind": kind}
     (request_dir / "modules.json").write_text(json.dumps(manifest), encoding="utf-8")
     # Only pin actual public imports identified by the source guard. The SDK
     # independently verifies this set and compares each reachable byte digest
@@ -111,11 +107,6 @@ def prepare(work, project, request_dir, authority, kind, module, compiled, cache
             (request_dir / "imports.json").write_text(json.dumps(imports), encoding="utf-8")
     (request_dir / "request.jsonl").write_text(json.dumps(req) + "\n", encoding="utf-8")
     return stmt, expected, modules, roots, request_id
-
-
-def goal_key(foundation, text):
-    source = {"format": 1, "foundation": foundation, "text": text}
-    return sha(json.dumps(["leck.goal.v1", source], separators=(",", ":"), ensure_ascii=False).encode())
 
 
 def decode(result, module, kind, stmt, expected, proof, project, request_id, foundation):
@@ -136,12 +127,16 @@ def decode(result, module, kind, stmt, expected, proof, project, request_id, fou
                 or row["line"] < 1 or row["id"] != request_id):
             raise JudgeError("Unexpected SDK envelope")
         r = row["report"]
+        reference = row["reference_goal"]
+        if (not HEX.fullmatch(reference)
+                or row["reference_source"] != {"format": 1, "foundation": foundation, "text": stmt}):
+            raise JudgeError("Judge did not issue the registered proposition")
         if result.returncode == 1 and r["outcome"] == "rejected":
             code = r.get("code")
             if r.get("stage") == "inspection":
                 ins = r["inspection"]
                 if (ins["inspector"] != INSPECTOR or ins["module"] != module or ins["theorem"] != module
-                        or ins["state"] != "rejected" or ins["reference"] != goal_key(foundation, stmt)):
+                        or ins["state"] != "rejected" or ins["reference"] != reference):
                     raise JudgeError("Unbound inspection rejection")
             elif code and (r["schema_version"] != 2 or r["module"] != module or r["theorem"] != module
                            or r["targets"] != [module] or r["module_outcome"] != "verified"
@@ -182,17 +177,17 @@ def decode(result, module, kind, stmt, expected, proof, project, request_id, fou
         if kind == "reduce":
             ins = r["inspection"]
             if (ins["state"] != "inspected" or ins["module"] != module or ins["theorem"] != module
-                    or ins["inspector"] != INSPECTOR or ins["reference"] != goal_key(foundation, stmt)
+                    or ins["inspector"] != INSPECTOR or ins["reference"] != reference
                     or ins["value"] != manifest["children"]):
                 raise JudgeError("Cut inspection differs from the witnessed premises")
             expected = " → ".join(f"({p})" for p in [*manifest["children"], stmt])
         if (r["goal_source"] != {"format": 1, "foundation": foundation, "text": expected}
-                or r["goal"] != goal_key(foundation, expected)):
+                or r["goal"] != row["effective_goal"] or (kind == "check" and r["goal"] != reference)):
             raise JudgeError("Witness uses a different proposition or context")
         stats = {"reused": sum(m["state"] == "reused" for m in r["modules"]),
                  "modules": len(r["modules"]), "target_replays": target["replay_count"],
                  "pinned_imports": pinned, "goal_cache_hit": r.get("goal_cache_hit"), "sdk_ms": r.get("timings_ms", {})}
-        return manifest, stats, sha(expected.encode()), r["goal"]
+        return manifest, stats, sha(expected.encode()), reference, r["goal"]
     except (KeyError, TypeError, ValueError, AttributeError) as exc:
         if isinstance(exc, JudgeRejected):
             raise
@@ -265,12 +260,13 @@ def judge(work, project, toolchain, kind, module, config, seconds, memory, *, ma
             raise JudgeCancelled()
         foundation = digest(["leck.foundation.v1", release["engine"]["lean_commit"], "x86_64",
                              ["Mathlib", "ResearchSupport.Defs"], authority["foundation"]])
-        manifest, stats, effective, goal = decode(result, module, kind, stmt, expected,
-                                                 (work / "proof.lean").read_bytes(), project, request_id, foundation)
+        manifest, stats, effective, reference, goal = decode(
+            result, module, kind, stmt, expected, (work / "proof.lean").read_bytes(), project, request_id, foundation)
     target = next(m for m in modules if m["name"] == module)
     manifest["source_judge"] = {"engine": "leck", "version": release["engine"]["version"],
                                 "authority": authority_id(authority), "module_parts": target["sha256"],
-                                "statement": sha(stmt.encode()), "effective": effective, "goal": goal}
+                                "statement": sha(stmt.encode()), "effective": effective,
+                                "reference_goal": reference, "goal": goal}
     emit("accepted", engine="leck", lane=lane, module=module, kind=kind,
          seconds=round(time.monotonic() - start, 2), **stats)
     return manifest

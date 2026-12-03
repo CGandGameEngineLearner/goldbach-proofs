@@ -12,7 +12,8 @@ read -r revision lean_commit < <(python3 -c 'import json,sys; d=json.load(open(s
 git -C "$leck" archive "$revision" | tar -x -C "$build"
 cd "$build"
 [[ $(lean --githash) == "$lean_commit" ]]
-cargo build --locked --release --example judge
+cp "$here/driver.rs" examples/goldbach_judge.rs
+cargo build --locked --release --example goldbach_judge
 cp "$here/Policy.lean" lean/GoldbachPolicy.lean
 # CheckLemma is also a standalone executable. Give its one executable entry a
 # local name in this build, so both binaries use the exact same policy functions.
@@ -37,7 +38,7 @@ supportInterpreter = true
 TOML
 lake build goldbach-policy
 mkdir "$build/bundle"
-install -m 0555 "${CARGO_TARGET_DIR:-target}/release/examples/judge" "$build/bundle/driver"
+install -m 0555 "${CARGO_TARGET_DIR:-target}/release/examples/goldbach_judge" "$build/bundle/driver"
 install -m 0555 .lake/build/bin/goldbach-policy "$build/bundle/policy"
 install -m 0555 "$here/worker" "$build/bundle/worker"
 python3 "$here/../leck_authority.py" seal "$repo" "$build/bundle"

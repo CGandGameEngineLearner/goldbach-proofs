@@ -18,7 +18,7 @@ LIB = ".lake/build/lib/lean"
 PARTS = (".olean", ".olean.server", ".olean.private")
 HEX = re.compile(r"[0-9a-f]{64}")
 HERE = Path(__file__).resolve().parent
-POLICY_FILES = ("leck/engine.json", "leck/Policy.lean", "leck/worker", "leck/build.sh",
+POLICY_FILES = ("leck/engine.json", "leck/Policy.lean", "leck/driver.rs", "leck/worker", "leck/build.sh",
                 "leck_source.py", "leck_resident.py", "leck_authority.py", "verdict_manifest.py")
 NATIVE = ("driver", "policy", "worker")
 
@@ -129,7 +129,7 @@ def publication_files(manifest, base):
     engine = json.loads((HERE / "leck/engine.json").read_bytes())
     if (not isinstance(receipt, dict) or receipt.get("engine") != "leck" or receipt.get("version") != engine["version"]
             or not all(isinstance(receipt.get(k), str) and HEX.fullmatch(receipt[k])
-                       for k in ("authority", "statement", "effective", "goal"))
+                       for k in ("authority", "statement", "effective", "reference_goal", "goal"))
             or not isinstance(receipt.get("module_parts"), list) or len(receipt["module_parts"]) not in (1, 3)
             or any(not isinstance(x, str) or not HEX.fullmatch(x) for x in receipt["module_parts"])):
         raise ValueError("Invalid source judge receipt")
