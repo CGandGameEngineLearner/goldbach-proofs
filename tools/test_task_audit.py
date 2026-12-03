@@ -67,6 +67,42 @@ class TaskIdTest(unittest.TestCase):
 
 
 class StatementRecoveryTest(unittest.TestCase):
+    def test_recovers_registered_task_between_helpers(self):
+        fixture = Fixture(self)
+        stem = "Task" + PINNED_ID.rsplit("-", 1)[1]
+        name = f"Conjectures.Cuts.{stem}"
+        fixture.write(f"{stem}.lean",
+                      f"theorem {name}_helper (n : ℕ) : n ≤ n + 1 := by omega\n"
+                      f"theorem {name} : ({PINNED_STATEMENT}) :=\n"
+                      f"  fun n _ => {name}_helper n\n"
+                      "theorem trailing : True := by trivial\n")
+        index = task_audit.build_index(fixture.repo)
+        self.assertEqual(set(index), {PINNED_ID})
+        self.assertEqual(index[PINNED_ID]["theorem"], name)
+        self.assertEqual(index[PINNED_ID]["statement"], PINNED_STATEMENT)
+
+    def test_recovers_short_task_name_with_local_definition(self):
+        fixture = Fixture(self)
+        statement = "let n : ℕ := (let k : ℕ := 1; k); n = n"
+        ident = task_audit.task_id("goldbach", statement)
+        stem = "Task" + ident.rsplit("-", 1)[1]
+        fixture.write(f"{stem}.lean",
+                      "theorem helper : True := by trivial\n"
+                      "namespace Conjectures.Cuts\n"
+                      f"theorem {stem} : {statement} := rfl\n"
+                      "end Conjectures.Cuts\n")
+        index = task_audit.build_index(fixture.repo)
+        self.assertEqual(set(index), {ident})
+        self.assertEqual(index[ident]["theorem"], stem)
+        self.assertEqual(index[ident]["statement"], statement)
+
+    def test_task_without_its_registered_declaration_is_skipped(self):
+        fixture = Fixture(self)
+        stem = "Task" + PINNED_ID.rsplit("-", 1)[1]
+        fixture.write(f"{stem}.lean",
+                      f"theorem Other.{stem} : ({PINNED_STATEMENT}) := by omega\n")
+        self.assertEqual(task_audit.build_index(fixture.repo), {})
+
     def test_recovers_premise_from_cut_hypothesis(self):
         fixture = Fixture(self)
         fixture.cut(PINNED_ID[len("L-goldbach-cut-"):], [PINNED_STATEMENT], PARENT)
@@ -121,6 +157,18 @@ class DegenerateCutTest(unittest.TestCase):
         fixture.cut("b" * 24, hypotheses, conclusion)
         findings, _ = task_audit.analyze_cuts(fixture.repo)
         return findings
+
+    def test_cut_with_helpers_uses_registered_premises(self):
+        fixture = Fixture(self)
+        stem = "Cut" + "a" * 24
+        name = f"Conjectures.Cuts.{stem}"
+        fixture.write(f"{stem}.lean",
+                      "theorem helper : True := by trivial\n"
+                      f"theorem {name} (h : {PARENT}) : ({PARENT}) := h\n")
+        findings, index = task_audit.analyze_cuts(fixture.repo)
+        self.assertEqual([(item["kind"], item["theorem"]) for item in findings],
+                         [(task_audit.RESTATES, name)])
+        self.assertEqual(index[task_audit.task_id("goldbach", PARENT)]["theorem"], name)
 
     def test_restated_parent_is_flagged(self):
         findings = self.findings([PARENT])

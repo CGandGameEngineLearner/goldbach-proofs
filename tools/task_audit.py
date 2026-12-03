@@ -42,7 +42,8 @@ from pathlib import Path
 DEFAULT_PROBLEM = "goldbach"
 DEFAULT_REPO = Path(__file__).resolve().parent.parent
 CUTS = Path("lean") / "Conjectures" / "Cuts"
-THEOREM_RE = re.compile(r"^theorem\s+(\S+)", re.MULTILINE)
+THEOREM_RE = re.compile(r"^theorem\s+([^\s:]+)", re.MULTILINE)
+HEADER_TOKEN = re.compile(r"--[^\n]*|:=|[()\[\]{}]|\b(?:let|have)\b")
 DIGIT = re.compile(r"\d+(?:\.\d+)?(?:e-?\d+)?")
 # A binder starts with an identifier, never with a quantifier or a parenthesis
 # (``∀ (x : ℝ), …`` and ``(x : ℝ)`` both contain " : " but are not binders).
@@ -84,9 +85,31 @@ def _strip_outer(text: str):
     return text
 
 
-def parse_theorem(text: str):
-    """Return ``(name, hypotheses, conclusion)`` for the first theorem in ``text``.
+def _proof_start(text: str, start: int, end: int):
+    """Locate the declaration's ``:=`` outside binders and local definitions."""
+    depth = 0
+    definitions = 0
+    for token in HEADER_TOKEN.finditer(text, start, end):
+        value = token.group()
+        if value in ("(", "[", "{"):
+            depth += 1
+        elif value in (")", "]", "}"):
+            depth -= 1
+        elif depth == 0:
+            if value in ("let", "have"):
+                definitions += 1
+            elif value == ":=":
+                if not definitions:
+                    return token.start()
+                definitions -= 1
+    return None
 
+
+def parse_theorem(text: str, stem: str | None = None):
+    """Return ``(name, hypotheses, conclusion)`` for the module's theorem.
+
+    When supplied, ``stem`` identifies the registered declaration. Without it,
+    the first theorem is used, as for legacy single-declaration cut files.
     Binders are the consecutive parenthesised groups after the theorem name; the
     conclusion is everything after the following ``:``.  Reading the conclusion
     as "the last depth-0 group" is wrong whenever the type is not parenthesised
@@ -94,13 +117,25 @@ def parse_theorem(text: str):
     statement.  ``hypotheses`` keeps the binder name (``"h1 : ..."``);
     :func:`statement_type` drops it.
     """
-    match = THEOREM_RE.search(text)
-    if not match:
+    declarations = list(THEOREM_RE.finditer(text))
+    if not declarations:
         return None
-    by = text.find(":= by", match.end())
-    if by < 0:
+    match = declarations[0]
+    # A standalone cut can have a handwritten name. Proven Task modules use
+    # the registered module name, sometimes shortened inside its namespace.
+    if stem and (stem.startswith("Task") or len(declarations) > 1):
+        qualified = f"Conjectures.Cuts.{stem}"
+        targets = [m for m in declarations if m.group(1) == qualified]
+        if not targets:
+            targets = [m for m in declarations if m.group(1) == stem]
+        if len(targets) != 1:
+            return None
+        match = targets[0]
+    end = next((m.start() for m in declarations if m.start() > match.start()), len(text))
+    proof = _proof_start(text, match.end(), end)
+    if proof is None:
         return None
-    region = text[match.end():by]
+    region = text[match.end():proof]
     hypotheses = []
     i = 0
     while True:
@@ -207,7 +242,7 @@ def build_index(repo: Path, problem: str = DEFAULT_PROBLEM):
             text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
         except (OSError, UnicodeDecodeError):
             continue
-        parsed = parse_theorem(text)
+        parsed = parse_theorem(text, path.stem)
         if parsed is None:
             continue
         name, hypotheses, conclusion = parsed
@@ -329,7 +364,7 @@ def analyze_cuts(repo: Path, problem: str = DEFAULT_PROBLEM):
             text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
         except (OSError, UnicodeDecodeError):
             continue
-        parsed = parse_theorem(text)
+        parsed = parse_theorem(text, path.stem)
         if parsed is None:
             continue
         name, hypotheses, conclusion = parsed
