@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p335",
+  "plain_statement": {
+    "zh": "Erdős #335 · 正密度自然数集和集的密度等号分类",
+    "en": "Erdős #335 · Density equality for sumsets of positive-density sets"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/335 。正密度自然数集和集的密度等号分类。 按固定版本上游的双向分类，覆盖模密度边界、共同无理旋转、双周期模板和单个稀疏截面，保留例外元素。数学审核见 #7846。",
+    "en": "Let $d(A)$ denote the density of $A\\subseteq \\mathbb{N}$. Characterise those $A,B\\subseteq \\mathbb{N}$ with positive density such that\\[d(A+B)=d(A)+d(B).\\] Original question: https://www.erdosproblems.com/335 Uses the pinned positive-interval characterization, including the modular boundary and all three strict-surplus alternatives with literal exceptional elements. Answer review #7846."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nopen scoped Pointwise in\nlet density (X : Set ℕ) (x : ℝ) := Tendsto\n  (fun N : ℕ => (((Finset.Icc 1 N).filter (fun t => t ∈ X)).card : ℝ) / N) atTop (nhds x)\nlet equivD (X Y : Set ℕ) := density (X \\ Y) 0 ∧ density (Y \\ X) 0\nlet res (q : ℕ+) (X : Set ℕ) : Finset (ZMod (q : ℕ)) :=\n  Finset.univ.filter (fun r => ∃ n ∈ X, (n : ZMod (q : ℕ)) = r)\nlet periodic (q : ℕ+) (R : Finset (ZMod (q : ℕ))) : Set ℕ :=\n  {n | 0 < n ∧ (n : ZMod (q : ℕ)) ∈ R}\nlet sectionAt (X : Set ℕ) (q : ℕ+) (r : ZMod (q : ℕ)) : Set ℕ :=\n  {k | 0 < k ∧ (q : ℕ) * (k-1) + (if r.val = 0 then (q : ℕ) else r.val) ∈ X}\nlet arc (θ t l : ℝ) : Set ℕ :=\n  {n | 0 < n ∧ ∃ j : ℤ, t+j ≤ (n : ℝ)*θ ∧ (n : ℝ)*θ ≤ t+l+j}\nlet frame (A B : Set ℕ) (q : ℕ+) (i j : ZMod (q : ℕ)) :=\n  i ∈ res q A ∧ j ∈ res q B ∧\n  (∀ r ∈ res q A, r ≠ i → density (sectionAt A q r) 1) ∧\n  (∀ t ∈ res q B, t ≠ j → density (sectionAt B q t) 1) ∧\n  (∀ r ∈ res q A, ∀ t ∈ res q B, r+t = i+j → r = i ∧ t = j) ∧\n  (res q A + res q B).card + 1 = (res q A).card + (res q B).card\nlet bohr (U V : Set ℕ) :=\n  ∃ θ s t l m : ℝ, Irrational θ ∧ 0 < l ∧ 0 < m ∧ l+m < 1 ∧\n    U ⊆ arc θ s l ∧ V ⊆ arc θ t m ∧ density (arc θ s l \\ U) 0 ∧ density (arc θ t m \\ V) 0\nlet sparse (U V : Set ℕ) :=\n  density U 0 ∧ (∃ x : ℝ, 0 < x ∧ x < 1 ∧ density V x) ∧\n  ∃ u : ℕ, IsLeast U u ∧ (U = {u} ∨\n    let D : Set ℕ := {n | n + u ∈ U}\n    let g := Nat.setGcd D\n    0 < g ∧ equivD ((fun n => n + g) '' V) V ∧\n      (U.Finite ∨ (U.Infinite ∧ density ((D + V) \\ V) 0)))\nlet twoTemplates (A B : Set ℕ) :=\n  ∃ (q : ℕ+) (S T : Finset (ZMod (q : ℕ))),\n    let W := (res q A + T) ∪ (S + res q B)\n    S.Nonempty ∧ T.Nonempty ∧ equivD A (periodic q S) ∧ equivD B (periodic q T) ∧\n    W.card = S.card + T.card ∧\n    density (((A \\ periodic q S) + (B \\ periodic q T)) \\ periodic q W) 0\n∀ (A B : Set ℕ) (a b : ℝ), A ⊆ Set.Ioi 0 → B ⊆ Set.Ioi 0 →\n  0 < a → 0 < b → density A a → density B b →\n  let γ := ⨅ q : ℕ+, ((res q A + res q B).card : ℝ) / (q : ℕ)\n  density (A+B) (a+b) ↔ γ = a+b ∨ (a+b < γ ∧\n    (twoTemplates A B ∨ ∃ (q : ℕ+) (i j : ZMod (q : ℕ)), frame A B q i j ∧\n      (bohr (sectionAt A q i) (sectionAt B q j) ∨\n       sparse (sectionAt A q i) (sectionAt B q j) ∨ sparse (sectionAt B q j) (sectionAt A q i))))\n)",
+  "source": "https://github.com/Ghuffy1/erdos-335/blob/29e64ce67b4999f76657bb4b51e306076f59e689/Erdos335/FullPeriodicClassification.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
