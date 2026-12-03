@@ -1196,6 +1196,7 @@ class Desk:
             conn.execute("CREATE INDEX IF NOT EXISTS lease_target_module ON goldbach_leases(target_module)")
             conn.execute("CREATE INDEX IF NOT EXISTS lease_pr_head ON goldbach_leases(pr, head) WHERE pr>0")
             conn.execute("CREATE INDEX IF NOT EXISTS lease_gap_proof ON goldbach_leases(gap, statement_sha256, kind) WHERE pr>0")
+            conn.execute("CREATE INDEX IF NOT EXISTS goldbach_leases_gap ON goldbach_leases(gap)")
             if "points" not in columns:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN points INTEGER")
             if "github_uid" not in columns:
@@ -2799,6 +2800,88 @@ class Desk:
                 harness["icon"] = h_icon
         return {"models": models, "harnesses": harnesses, "proofs": sum(row["accepted"] for row in winners),
                 "providers": sorted(providers.values(), key=lambda row: (-row["points"], -row["accepted"], row["name"]))}
+
+    def claim_summary_for(self, conn, gap_id, now):
+        rows = conn.execute("""
+            SELECT github_uid, lower(handle) AS handle_key, submitted_at,
+                   released_at, finished_at, verdict, expires_at
+            FROM goldbach_leases
+            WHERE gap = ?
+        """, (gap_id,)).fetchall()
+        uid_by_handle = {
+            row["handle_key"]: int(row["github_uid"])
+            for row in rows
+            if positive_id(row["github_uid"]) and row["handle_key"]
+        }
+
+        def actor_key(row):
+            uid = int(row["github_uid"]) if positive_id(row["github_uid"]) else uid_by_handle.get(row["handle_key"])
+            return f"u:{uid}" if uid is not None else f"h:{row['handle_key']}"
+
+        all_actors = set()
+        active_actors = set()
+        working = 0
+        pending = 0
+        accepted = 0
+        rejected = 0
+        released = 0
+        expired = 0
+        interrupted = 0
+        for row in rows:
+            actor = actor_key(row)
+            all_actors.add(actor)
+            if row["released_at"] is None and row["finished_at"] is None:
+                if row["expires_at"] > now:
+                    active_actors.add(actor)
+                    if row["submitted_at"] is None:
+                        working += 1
+                    else:
+                        pending += 1
+                else:
+                    expired += 1
+            elif row["verdict"] == "ACCEPTED":
+                accepted += 1
+            elif row["verdict"] == "REJECTED":
+                rejected += 1
+            elif row["released_at"] is not None:
+                released += 1
+            else:
+                interrupted += 1
+
+        target = self.refutation_targets.get(gap_id, gap_id)
+        winner = conn.execute("""
+            SELECT COALESCE(points, 1) AS points
+            FROM goldbach_leases LEFT JOIN goldbach_resolution_targets USING (gap)
+            WHERE kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL
+              AND finished_at <= ? AND COALESCE(target, goldbach_leases.gap) = ?
+            ORDER BY COALESCE(kernel_verified_at, finished_at), finished_at, run_id
+            LIMIT 1
+        """, (now, target)).fetchone()
+        settled_points = int(winner["points"]) if winner is not None else None
+        if settled_points is None:
+            adj = conn.execute("""
+                SELECT points FROM point_adjustments
+                WHERE gap = ? AND points > 0 AND effective_at <= ?
+                ORDER BY effective_at ASC, id ASC LIMIT 1
+            """, (gap_id, now)).fetchone()
+            if adj is not None:
+                settled_points = int(adj["points"])
+
+        return {
+            "active_claims": working,
+            "pending_verifications": pending,
+            "active_claimers": len(active_actors),
+            "settled_points": settled_points,
+            "claim_history": {
+                "total_claims": len(rows),
+                "unique_claimers": len(all_actors),
+                "accepted": accepted,
+                "rejected": rejected,
+                "released": released,
+                "expired": expired,
+                "interrupted": interrupted,
+            },
+        }
 
     @staticmethod
     def additional_proofs_for(conn, gap_id):
