@@ -102,3 +102,26 @@ PR 作者在登记提交后用 `/goldbach-check <gap>` 触发 Jenkins 正式裁�
 ## 一次完整的线上核验
 
 2026-11-26，PR #2738 由 Jenkins 完成正式 Lean 核验。生产任务台记录了 `ACCEPTED`，GitHub App 在同一提交上回写了 `success`。可分别核对任务台裁决与 GitHub Check。[PR #2738](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2738) · [正式裁决 Check](https://github.com/CGandGameEngineLearner/goldbach-proofs/runs/139975214046)
+
+### 请求计数与错误码（/api/metrics）
+
+`GET /api/metrics` 返回到达本服务的请求计数和状态码分布，供监控端计算 QPS 和观察错误码。响应为 `Cache-Control: no-store` 的 JSON，检查：`curl -s https://www.goldbach.tech/api/metrics`。
+
+| 字段 | 含义 |
+| --- | --- |
+| `started_at` | 进程启动的 Unix 时间戳（秒）。变化即表示服务重启过 |
+| `uptime_seconds` | 进程已运行的秒数，单调递增，不受系统时钟调整影响 |
+| `requests.total` | 已计数的请求总数 |
+| `requests.by_status` | 按精确状态码计数，如 `200`、`404`、`501`；无法归类的记为 `unknown` |
+| `requests.by_class` | 按 `1xx`–`5xx` 分类计数，另含 `other`；六个键恒定存在 |
+| `requests.by_method` | 按请求方法计数，未列出的方法记为 `OTHER` |
+| `requests.by_endpoint` | 按 `/api/presence`、`/api/track`、`/health` 计数，其余路径记为 `other` |
+| `errors.total` / `client` / `server` | 4xx 与 5xx 的合计、客户端错误数、服务端错误数 |
+| `excluded.self` | 被排除的 `/api/metrics` 自身请求数 |
+| `excluded.failed` | 计数时发生异常而丢弃的请求数，正常恒为 0 |
+
+统计口径：只统计到达本服务并进入响应流程的请求。**不含** nginx 用 `alias` 直接返回的静态资源，**不含**被 `proxy_cache` 命中而未回源的 `api/task`、`api/tasks`、`api/overview` 和赞助方图标请求，也不含 TLS 握手失败、空连接和响应写出前中断的请求。包含 4xx、5xx 以及由标准库返回的 501、405。`/api/metrics` 自身的 GET 和 HEAD 请求不计入总数，单独记在 `excluded.self`；其他方法访问该路径仍按 4xx 计入。
+
+未捕获异常和读超时导致的断连不会经过响应流程，因此不在统计内，**本指标不能作为可用性判据**。`/api/presence` 和 `/api/track` 是 200 响应，只看总数时心跳和健康检查会抬高读数，可按 `requests.by_endpoint` 扣减。
+
+计数保存在进程内存中，不落盘，**服务重启后清零**。QPS 按两次采样的 `requests.total` 差值除以 `uptime_seconds` 差值计算；采样跨越重启时（`started_at` 变化）应丢弃该次差值。接口只暴露聚合计数，不含访问者标识和原始路径。

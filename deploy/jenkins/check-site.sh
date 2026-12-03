@@ -23,6 +23,7 @@ python3 -B -m unittest \
   deploy.test_task_listing \
   deploy.test_rankings \
   deploy.test_landau \
+  deploy.test_metrics \
   deploy.test_publish_catalogue \
   deploy.test_publish_site \
   research.test_catalogue \
