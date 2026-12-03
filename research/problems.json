@@ -37633,6 +37633,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p432",
+        "plain_statement": {
+          "zh": "Erdős #432 · 两无限集的两两互素和集可达的计数增长",
+          "en": "Erdős #432 · Attainable counting profiles for pairwise coprime sumsets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/432 。两无限集的两两互素和集可达的计数增长。 候选以有限容斥和刻画全部可达的计数下界，附素数计数上界和任意次幂以下的全尺度构造。是否能达到固定正幂仍待判定。审核见 #7848。",
+          "en": "Let $A,B\\subseteq \\mathbb{N}$ be two infinite sets. How dense can $A+B$ be if all elements of $A+B$ are pairwise relatively prime? Original question: https://www.erdosproblems.com/432 The candidate characterizes lower counting profiles by finite sums and includes a prime-counting upper bound and subpower lower constructions on all sufficiently large scales. Fixed positive powers remain unresolved. Review #7848."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet countUpTo (X : Set ℕ) (n : ℕ) := ((Finset.Icc 1 n).filter (fun x => x ∈ X)).card\nlet sums (A B : Set ℕ) : Set ℕ := {s | ∃ a ∈ A, ∃ b ∈ B, s = a+b}\nlet good (A B : Set ℕ) := A ⊆ Set.Ioi 0 ∧ B ⊆ Set.Ioi 0 ∧ A.Infinite ∧ B.Infinite ∧\n  ∀ s ∈ sums A B, ∀ t ∈ sums A B, s ≠ t → Nat.Coprime s t\nlet quota (X : Finset ℕ) (d : ℕ → ℕ) (h : ℕ) :=\n  ∀ j ∈ Finset.range (h+1), d j ≤ h → j ≤ (X.filter (fun x => x ≤ d j)).card\nlet score (F d : ℕ → ℕ) (h : ℕ) : ℤ :=\n  let I := Finset.Icc 1 h\n  let feasible := I.powerset.filter (fun S =>\n    (∀ s ∈ S, ∀ t ∈ S, s ≠ t → Nat.Coprime s t) ∧\n    ∀ n ∈ Finset.range (h+1), F n ≤ (S.filter (fun s => s ≤ n)).card)\n  ∑ S ∈ feasible, ∑ A ∈ I.powerset.filter (fun X => quota X d h), ∑ J ∈ S.powerset,\n    let cols := I.filter (fun b => ∀ a ∈ A, a+b ≤ h → (a+b ∈ S ∧ a+b ∉ J))\n    (-1 : ℤ)^J.card * ((cols.powerset.filter (fun X => quota X d h)).card : ℤ)\n(∀ F : ℕ → ℕ,\n  (∃ A B : Set ℕ, good A B ∧ ∀ n, F n ≤ countUpTo (sums A B) n) ↔\n    ∃ d : ℕ → ℕ, StrictMono d ∧ ∀ h, 0 < score F d h) ∧\n(∀ A B : Set ℕ, good A B → ∀ n, countUpTo (sums A B) n ≤ ((Finset.Icc 1 n).filter Nat.Prime).card) ∧\n(∀ F : ℕ → ℝ, (∀ n, 1 ≤ F n) →\n  Tendsto (fun n : ℕ => Real.log (F n) / Real.log n) atTop (nhds 0) →\n  ∃ A B : Set ℕ, good A B ∧ 1 ∈ B ∧\n    ∀ᶠ n : ℕ in atTop, F n ≤ (((Finset.Icc 1 n).filter (fun a => a ∈ A ∧ a+1 ≤ n)).card : ℝ))\n)",
+        "source": "https://www.erdosproblems.com/432",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P432.lean",
+        "module": "Conjectures.Erdos.P432",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p44",
         "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\nlet sidon := fun A : Set ℕ => ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A,\n  a+b = c+d → (a=c ∧ b=d) ∨ (a=d ∧ b=c);\n∀ (N : ℕ) (A : Finset ℕ), 1 ≤ N → A ⊆ Finset.Icc 1 N → sidon (A : Set ℕ) →\n ∀ ε : ℝ, 0 < ε → ∃ (M : ℕ) (B : Finset ℕ), B ⊆ Finset.Icc (N+1) M ∧\n A ∪ B ⊆ Finset.Icc 1 M ∧ sidon ((A ∪ B : Finset ℕ) : Set ℕ) ∧\n (1-ε)*Real.sqrt M ≤ ((A ∪ B).card : ℝ)\n)",
         "plain_statement": {
@@ -43293,6 +43313,12 @@
             "id": "L-erdos-p430",
             "zh": "Erdős #430 · 贪心构造的递减整数列",
             "en": "Erdős #430 · Main statement erdos_430",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p432",
+            "zh": "Erdős #432 · 两无限集的两两互素和集可达的计数增长",
+            "en": "Erdős #432 · Attainable counting profiles for pairwise coprime sumsets",
             "route_source": "problems"
           },
           {
