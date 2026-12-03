@@ -261,7 +261,7 @@ def desk(action, data, token=None, *, problem="goldbach", auth_pass=None):
     payload = json.dumps(data).encode()
     if action == "claim" and isinstance(data.get("token"), str):
         attempts = 2
-    elif action == "recover":
+    elif action in {"recover", "auth-device-start"}:
         attempts = 3
     else:
         attempts = 1
@@ -286,7 +286,13 @@ def desk(action, data, token=None, *, problem="goldbach", auth_pass=None):
                 message = str(message).replace(token, "[hidden]")
             if isinstance(data.get("token"), str):
                 message = str(message).replace(data["token"], "[hidden]")
-            raise DeskRefusal(action, error.code, message, details=body if isinstance(body, dict) else {}) from None
+            hint = ""
+            if isinstance(body, dict) and isinstance(body.get("reasons"), dict) and body["reasons"]:
+                items = [(str(k), str(v)) for k, v in body["reasons"].items()]
+                hint = "; ".join(f"{k}: {v}" for k, v in items[:5])
+                if len(items) > 5:
+                    hint += f"; +{len(items) - 5} more"
+            raise DeskRefusal(action, error.code, message, hint=hint, details=body if isinstance(body, dict) else {}) from None
         except (urllib.error.URLError, TimeoutError) as error:
             if attempt + 1 < attempts:
                 time.sleep(1)
@@ -363,15 +369,37 @@ def authorize_contributor_device(problem, handle):
             or type(expires) is not int or not 0 < expires - int(time.time()) <= 1800):
         raise SystemExit("The Goldbach desk returned an invalid GitHub authorization request.")
     print(f"Open {device_url}, enter {code}, and approve Goldbach as @{handle}.", file=sys.stderr, flush=True)
+    transient_errors = 0
+    delay = grant.get("retry_after")
     while True:
-        delay = grant.get("retry_after")
         if type(delay) is not int or not 1 <= delay <= 1800:
             raise SystemExit("The Goldbach desk returned an invalid authorization interval.")
         if time.time() + delay >= expires:
             raise SystemExit("GitHub authorization expired. Run `python tools/goldbach.py auth` to retry.")
         time.sleep(delay)
-        grant = desk("auth-device-poll", {"ticket": ticket}, problem=problem)
+        try:
+            grant = desk("auth-device-poll", {"ticket": ticket}, problem=problem)
+        except DeskRefusal as refusal:
+            if refusal.status in _RETRYABLE_STATUS and transient_errors < 6:
+                transient_errors += 1
+                print(
+                    f"Note: {refusal}; retrying authorization poll in {delay}s ({transient_errors}/6).",
+                    file=sys.stderr, flush=True,
+                )
+                continue
+            raise
+        except SystemExit as failure:
+            if transient_errors < 6:
+                transient_errors += 1
+                print(
+                    f"Note: {failure}; retrying authorization poll in {delay}s ({transient_errors}/6).",
+                    file=sys.stderr, flush=True,
+                )
+                continue
+            raise
+        transient_errors = 0
         if grant.get("state") == "authorization_pending":
+            delay = grant.get("retry_after")
             continue
         authorized_handle = grant.get("handle")
         if (not isinstance(authorized_handle, str) or authorized_handle.casefold() != handle.casefold()
@@ -458,17 +486,21 @@ def local_check_proof(lean_bytes, gap, repo_root):
         if not match:
             break
         mod = match.group(1)
-        if mod in {"ResearchSupport.GRH", "ResearchSupport.GRHSource"} or mod.startswith("ResearchSupport.GRHSource."):
-            raise SystemExit(f"REFUSED: line {idx + 1}: GRH imports ({mod}) are temporarily disabled.")
+        # These grh_show_term namespaces are part of the pinned package, like Mathlib.
+        base_ok = mod in {"Mathlib", "Main", "Statements"} or mod.startswith(("Mathlib.", "Lib.", "New."))
+        listed_ok = mod in allowed or (
+            "ResearchSupport.GRH" in allowed and mod.startswith("ResearchSupport.GRHSource.")
+        )
         community_ok = (
             bool(_COMMUNITY_MODULE.fullmatch(mod))
             and mod != gap.get("module")
             and (repo_root / "lean" / Path(*mod.split("."))).with_suffix(".lean").is_file()
         )
-        if not (mod == "Mathlib" or mod.startswith("Mathlib.") or mod in allowed or community_ok):
+        if not (base_ok or listed_ok or community_ok):
             raise SystemExit(
                 f"REFUSED: line {idx + 1}: import {mod} is not allowed "
-                "(only Mathlib, modules listed in gap.imports, and verified community modules on main)."
+                "(use Mathlib, the pinned GRH modules, modules permitted by gap.imports, "
+                "or verified community modules on main)."
             )
         idx += 1
 
@@ -523,16 +555,24 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
         print("Building local CheckLemma kernel verifier...", file=sys.stderr)
         built = subprocess.run(
             ["lake", "build", "checklemma"],
-            cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
         )
         if built.returncode != 0:
             return False, "local checklemma binary lacks KProof support or failed to build"
 
     module = gap["module"]
+    # The helper target is not the user's proof: if it is missing or broken, fall back to a
+    # source-only submission instead of blaming the file for a toolchain failure.
+    defs_res = subprocess.run(
+        ["lake", "build", "ResearchSupport.Defs"],
+        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
+    )
+    if defs_res.returncode != 0:
+        return False, "the local ResearchSupport.Defs target did not build"
     print(f"Compiling {module} locally for Fast-Track kernel verification...", file=sys.stderr)
     compile_res = subprocess.run(
-        ["lake", "build", "ResearchSupport.Defs", module],
-        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        ["lake", "build", module],
+        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
     )
     if compile_res.returncode != 0:
         sys.stderr.write(compile_res.stdout or "")
@@ -545,7 +585,7 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
     try:
         verify_res = subprocess.run(
             ["lake", "env", str(checklemma_bin), module, str(stmt_path), mode],
-            cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
         )
         if verify_res.returncode != 0:
             sys.stderr.write(verify_res.stdout or "")
@@ -555,7 +595,7 @@ def try_export_local_kproof(repo_root, gap, kind, out_path):
 
     export_res = subprocess.run(
         ["lake", "env", str(checklemma_bin), "--export-kproof", module, str(out_path)],
-        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        cwd=lean_dir, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8", errors="replace",
     )
     if export_res.returncode != 0 or not out_path.is_file():
         return False, "checklemma --export-kproof unavailable"
@@ -705,6 +745,24 @@ def save(path, state):
         Path(temporary).unlink(missing_ok=True)
 
 
+def load_lease(path):
+    """Read the lease state, explaining a corrupt file instead of raising JSONDecodeError."""
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        why = f"{type(error).__name__}: {error}"
+    else:
+        if isinstance(state, dict) and {"token", "gap"} <= set(state):
+            return state
+        why = "it is missing the token/gap fields"
+    raise SystemExit(
+        f"The local lease file {path} cannot be used ({why}).\n"
+        "It records the token of an unsubmitted claim, so keep it if you can repair it.\n"
+        "Otherwise delete the file and return the orphaned lease with:\n"
+        "  python tools/goldbach.py release --recover"
+    )
+
+
 def current_branch():
     return command("git", "branch", "--show-current")
 
@@ -748,13 +806,25 @@ def catalogue_status(problem, cache_dir):
         except OSError:
             pass  # A read-only cache still permits a complete response.
     proved = set(data["proved"])
-    gaps = [{"id": ident, "generated": generated, "statement_sha256": digest, "proved": i in proved}
-            for i, (ident, generated, digest) in enumerate(manifest)]
-    if "resolved_unproved" in data:
-        resolved = proved.union(data["resolved_unproved"])
-        for i, gap in enumerate(gaps):
-            gap["resolved"] = i in resolved
-    return {"catalogue_revision": data["catalogue_revision"], "desk": data["desk"], "gaps": gaps}
+    extra = [
+        (field, set(data[field]))
+        for field in ("resolved", "refuted", "claims_closed")
+        if field in data
+    ]
+    return {
+        "catalogue_revision": data["catalogue_revision"],
+        "desk": data["desk"],
+        "gaps": [
+            {
+                "id": ident,
+                "generated": generated,
+                "statement_sha256": digest,
+                "proved": i in proved,
+                **{field: i in indices for field, indices in extra},
+            }
+            for i, (ident, generated, digest) in enumerate(manifest)
+        ],
+    }
 
 
 def list_tasks(problem, limit):
@@ -835,7 +905,14 @@ def _lookup_gap_file(gap_id):
     problem = infer_problem_for_gap(gap_id, None)
     prefix = "" if problem == "goldbach" else f"/problems/{problem}"
     opener = urllib.request.build_opener(NoRedirect())
-    detail = load_public_json(opener, f"{SITE}{prefix}/api/task?lemma={urllib.parse.quote(gap_id)}")
+    url = f"{SITE}{prefix}/api/task?lemma={urllib.parse.quote(gap_id)}"
+    try:
+        detail = load_public_json(opener, url)
+    except (urllib.error.HTTPError, urllib.error.URLError, OSError) as error:
+        raise SystemExit(
+            f"Could not look up lemma '{gap_id}' on the desk ({error}).\n"
+            "Pass the module name (Conjectures...) or the 40-character commit SHA instead."
+        ) from None
     if isinstance(detail, dict) and isinstance(detail.get("file"), str):
         return detail["file"]
     raise SystemExit(f"Could not find registered proof file for lemma '{gap_id}'.")
@@ -1001,7 +1078,8 @@ def matching_task(gap, expected, kind, problem):
     return gap.get("file") == "lean/" + module.replace(".", "/") + ".lean"
 
 
-def write_template(gap, kind):
+def template_text(gap, kind):
+    """The stub `claim` writes for kinds that need a hand-written file."""
     imports = ["Mathlib", *gap.get("imports", [])]
     header = "".join(f"import {name}\n" for name in imports)
     statement = "(" + gap["statement"] + ")"
@@ -1013,10 +1091,40 @@ def write_template(gap, kind):
         binders = " (h₁ : True) (h₂ : True)"
     elif kind == "refute":
         statement = "¬ " + statement
+    return f"{header}\ntheorem {gap['module']}{binders} : {statement} := by\n  sorry\n"
+
+
+def write_template(gap, kind):
     file = Path(gap["file"])
     file.parent.mkdir(parents=True, exist_ok=True)
     with file.open("x", encoding="utf-8") as stream:
-        stream.write(f"{header}\ntheorem {gap['module']}{binders} : {statement} := by\n  sorry\n")
+        stream.write(template_text(gap, kind))
+
+
+def remove_released_stub(gap, kind):
+    """Drop the pristine stub `claim` generated when its lease is released.
+
+    A released claim leaves `lean/.../Task<hex>.lean` untracked, and the next
+    `claim` then refuses to run on a dirty worktree with no clue why. Only the
+    untouched stub is removed: a tracked file, or any local edit, stays.
+    """
+    file = Path(gap["file"])
+    try:
+        if not file.is_file():
+            return False
+        status = command("git", "status", "--porcelain", "--untracked-files=all", "--", str(file))
+        if not status.startswith("??"):
+            return False
+        if file.read_text(encoding="utf-8") != template_text(gap, kind):
+            return False
+        file.unlink()
+    except (OSError, subprocess.SubprocessError):
+        return False
+    try:
+        file.parent.rmdir()  # only succeeds when the claim created the directory
+    except OSError:
+        pass
+    return True
 
 
 def claim(path, requested, problem, kind="prove", candidates=None):
@@ -1024,20 +1132,35 @@ def claim(path, requested, problem, kind="prove", candidates=None):
         raise SystemExit("Use either one explicit gap or up to 32 candidates.")
     if path.exists():
         raise SystemExit("This checkout already has a task. Finish it or use a fresh checkout.")
-    if command("git", "status", "--porcelain", "--untracked-files=all"):
-        raise SystemExit("Use a clean, dedicated clone of the upstream Goldbach repository.")
+    dirty = command("git", "status", "--porcelain", "--untracked-files=all")
+    if dirty:
+        lines = dirty.splitlines()
+        shown = "\n".join("  " + line for line in lines[:10])
+        rest = "" if len(lines) <= 10 else f"\n  … and {len(lines) - 10} more"
+        raise SystemExit(
+            "claim needs a clean worktree.\n"
+            f"git status --porcelain reports:\n{shown}{rest}\n"
+            "Commit, stash (-u), or delete these paths and retry; a released claim leaves its "
+            "generated stub behind, so check `git status` for an untracked Task*.lean first."
+        )
     base = command("git", "rev-parse", "HEAD")
     if problem not in (None, "goldbach") or (requested and not requested.startswith("L-goldbach-")):
         problems = json.loads(command("git", "show", f"{base}:research/problems.json"))
         if problem is None:
             generated = re.fullmatch(r"L-([a-z]+(?:-[a-z]+)*)-cut-[0-9a-f]{24}", requested or "")
             problem = generated[1] if generated else next((slug for slug, config in problems.items()
-                            if any(task["id"] == requested for task in config["gaps"])), "goldbach")
+                            if requested in config.get("original_questions", {}) or any(task["id"] == requested for task in config["gaps"])), "goldbach")
         if problem != "goldbach" and problem not in problems:
             raise SystemExit("Unknown research problem.")
     problem = problem or "goldbach"
     registry = (json.loads(command("git", "show", f"{base}:research/gaps.json"))
                 if problem == "goldbach" else problems[problem])
+    if problem == "erdos":
+        revisions = {key: entry["statement_revisions"][-1]
+                     for key, entry in registry.get("original_questions", {}).items() if entry.get("statement_revisions")}
+        requested = revisions.get(requested, requested)
+        if candidates:
+            candidates = list(dict.fromkeys(revisions.get(key, key) for key in candidates))
     handle = authenticated_login()
     pending_file = pending_claim_path(path)
     token = None
@@ -1091,9 +1214,18 @@ def claim(path, requested, problem, kind="prove", candidates=None):
     gap = response["gap"]
     lease = response["lease"]
     expected = next((item for item in registry["gaps"] if item["id"] == gap["id"]), None)
+    review_claim = gap.get("answer_review") is True
+    if review_claim:
+        original = registry.get("original_questions", {}).get(gap["id"])
+        matches = (problem == "erdos" and kind == "prove" and expected is None
+                   and original is not None and original["question"] == gap.get("question")
+                   and not any(gap.get(key) for key in ("statement", "module", "file"))
+                   and bool(response.get("answer_review", {}).get("proposal_url")))
+    else:
+        matches = matching_task(gap, expected, kind, problem)
     if (response.get("kind", "prove") != kind or (requested and requested != gap["id"])
             or (candidates and gap["id"] not in candidates)
-            or not matching_task(gap, expected, kind, problem)):
+            or not matches):
         desk("release", {"reason": "superseded"}, lease["token"], problem=problem)
         forget_user_lease(lease["token"])
         pending_file.unlink(missing_ok=True)
@@ -1104,13 +1236,15 @@ def claim(path, requested, problem, kind="prove", candidates=None):
         "base": base, "branch": branch, "handle": handle, "gap": gap, "kind": kind,
         "token": lease["token"], "problem": problem, "route_id": response.get("route_id"),
     }
+    if review_claim:
+        state["answer_review"] = response["answer_review"]
     try:
         save(path, state)
         record_user_lease(lease["token"], handle=handle, problem=problem, gap=gap["id"], kind=kind)
         pending_file.unlink(missing_ok=True)
         subprocess.run(["git", "switch", "-c", branch], check=True)
         install_pre_push_hook(path.parent)
-        if kind != "prove" or expected is None:
+        if not review_claim and (kind != "prove" or expected is None):
             write_template(gap, kind)
     except (OSError, subprocess.CalledProcessError):
         desk("release", {"reason": "other"}, lease["token"], problem=problem)
@@ -1118,12 +1252,17 @@ def claim(path, requested, problem, kind="prove", candidates=None):
         pending_file.unlink(missing_ok=True)
         path.unlink(missing_ok=True)
         raise
+    if review_claim:
+        print(json.dumps({"gap": gap, "branch": branch, "handle": handle, "answer_review": response["answer_review"]},
+                         ensure_ascii=False, indent=2))
+        return
     print(json.dumps({
         "gap": gap,
         "kind": kind,
         "route_id": state["route_id"],
         "active_claims": response.get("active_claims"),
         "pending_verifications": response.get("pending_verifications"),
+        "arbitration": response.get("arbitration"),
         "discussion": response.get("discussion"),
         "branch": branch,
         "handle": handle,
@@ -1156,6 +1295,15 @@ def claim(path, requested, problem, kind="prove", candidates=None):
             ),
         },
     }, ensure_ascii=False, indent=2))
+    arbitration = response.get("arbitration") or {}
+    if arbitration.get("other_active_leases"):
+        print(
+            f"Note: {arbitration['other_active_leases']} other account(s) already hold a lease on this "
+            "task. Only the first accepted proof is scored; a later accepted proof releases this lease "
+            "as 'superseded'. Read the task discussion first, and release the lease if you would be "
+            "duplicating that work.",
+            file=sys.stderr,
+        )
 
 
 def open_pr(state):
@@ -1312,10 +1460,34 @@ def submit_private(path, state, agent, *, no_kproof=False, gist=None, challenge_
     }, ensure_ascii=False, indent=2))
 
 
-def show_status(state, *, as_json=False, wait=False, poll_seconds=10):
+_RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+
+
+def poll_status(state, *, attempts=2, delay=10):
+    """Fetch /status, riding out transient desk outages instead of dropping the wait."""
     problem = state.get("problem", "goldbach")
+    for attempt in range(1, attempts + 1):
+        try:
+            return desk("status", {}, state["token"], problem=problem)
+        except DeskRefusal as refusal:
+            if refusal.status not in _RETRYABLE_STATUS or attempt == attempts:
+                raise
+            note = str(refusal)
+        except SystemExit as failure:  # desk() reports an unreachable host this way
+            if attempt == attempts:
+                raise
+            note = str(failure)
+        pause = min(delay * 2 ** (attempt - 1), 120)
+        print(f"Note: {note}; retrying in {pause}s", file=sys.stderr)
+        time.sleep(pause)
+
+
+def show_status(state, *, as_json=False, wait=False, poll_seconds=10):
     while True:
-        info = desk("status", {}, state["token"], problem=problem)
+        info = poll_status(state, attempts=6 if wait else 2)
+        if review := state.get("answer_review"):
+            info["answer_review"] = review
+            break
         if not wait or info.get("state") in {"accepted", "rejected", "released", "expired", "error"}:
             break
         time.sleep(max(3, poll_seconds))
@@ -1324,8 +1496,22 @@ def show_status(state, *, as_json=False, wait=False, poll_seconds=10):
         return
     print(f"Task:       {info['gap']} ({info['kind']})")
     print(f"State:      {info['state']}" + (f" ({info['verdict']})" if info.get("verdict") else ""))
+    if info.get("release_reason"):
+        print(f"Released:   {info['release_reason']}"
+              + (f" by @{info['superseded_by']}" if info.get("superseded_by") else ""))
+    if info.get("superseded_by"):
+        print(f"Superseded: @{info['superseded_by']}"
+              + (f" (run {info['superseded_run_id']})" if info.get("superseded_run_id") else "")
+              + (f", head {info['superseded_head'][:12]}" if info.get("superseded_head") else ""))
+    if info.get("state") == "released" and info.get("release_reason") == "superseded":
+        print("Hint:       another account's accepted proof settled this task. Your proof was not "
+              "verified — do not resubmit it here; ask the maintainers for a parallel-attempt credit "
+              "(deploy/lease_arbiter.py) or claim a different task.")
     if info.get("points") is not None:
         print(f"Points:     {info['points']}")
+    if info.get("answer_review"):
+        print("Proposal:", info["answer_review"]["proposal_url"])
+        print(info["answer_review"]["after_freeze"])
     if info.get("submission_id"):
         print(f"Submission: {info['submission_id']}")
     if info.get("kernel_verified_at"):
@@ -1576,6 +1762,31 @@ def recover_lease(
     print(f"Recovered and returned {result.get('count', 0)} unsubmitted assignment(s) to the desk{suffix}.")
 
 
+def release_checkout_lease(path, state, reason):
+    """Release the checkout lease on the desk, cleaning up local state even if already terminal."""
+    terminal_reason = None
+    try:
+        desk("release", {"reason": reason}, state["token"], problem=state.get("problem", "goldbach"))
+    except DeskRefusal as refusal:
+        if refusal.reason in {"invalid_lease", "lease_released", "lease_expired", "lease_completed"}:
+            terminal_reason = refusal.reason
+        else:
+            raise
+    forget_user_lease(state["token"])
+    path.unlink(missing_ok=True)
+    if terminal_reason:
+        print(f"Cleared local checkout lease (desk reported: {terminal_reason}).")
+    else:
+        print("Unfinished assignment returned to the desk.")
+    gap = state.get("gap")
+    if isinstance(gap, dict) and isinstance(gap.get("file"), str):
+        stub = gap["file"]
+        if remove_released_stub(gap, state.get("kind", "prove")):
+            print(f"Removed the generated stub {stub}; the worktree can be claimed again.")
+        elif Path(stub).exists():
+            print(f"Note: {stub} was left in place (tracked or edited); remove it before claiming again.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="action", required=True)
@@ -1741,7 +1952,9 @@ def main():
                 )
                 return
         parser.error("no lease in this checkout; run claim first (or `release --recover` to reclaim a lost checkout)")
-    state = json.loads(path.read_text(encoding="utf-8"))
+    state = load_lease(path)
+    if state["gap"].get("answer_review") and args.action in {"open-pr", "submit"}:
+        parser.error("Use the proposal URL from the claim receipt. Once the target is frozen, release this claim, update to main and reclaim the same ID.")
     if args.action == "open-pr":
         open_pr(state)
     elif args.action == "status":
@@ -1751,10 +1964,7 @@ def main():
         lease = response.get("lease", response)
         print("Lease renewed.", lease.get("expires_at", ""))
     elif args.action == "release":
-        desk("release", {"reason": args.reason}, state["token"], problem=state.get("problem", "goldbach"))
-        forget_user_lease(state["token"])
-        path.unlink()
-        print("Unfinished assignment returned to the desk.")
+        release_checkout_lease(path, state, args.reason)
     else:
         if args.pr is not None and args.pr < 1:
             parser.error("PR number must be positive")

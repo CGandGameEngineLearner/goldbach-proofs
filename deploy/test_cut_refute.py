@@ -255,26 +255,6 @@ class CutFlow(DeskServerTestCase):
                 self.assertEqual(detail["proved"], first == "prove")
                 self.assertEqual(bool(detail.get("refutation")), first == "refute")
 
-    def test_catalogue_snapshots_distinguish_settlement_from_proof(self):
-        self.native = False
-        cache = self.folder / "client-cache"
-        path = "/api/catalogue-status"
-        with patch.object(cli, "SITE", f"https://127.0.0.1:{self.port}"), patch.dict(
-                os.environ, {"SSL_CERT_FILE": str(self.folder / "fullchain.pem")}):
-            before = cli.catalogue_status("goldbach", cache)
-            self.assertEqual(before, self.request(path))
-            self.submit_task(NEGATIVE, "prove", "legacy-refuter", "")
-            after = cli.catalogue_status("goldbach", cache)
-            self.assertEqual(after, self.request(path))
-
-        def states(snapshot):
-            return {g["id"]: (g["proved"], g.get("resolved")) for g in snapshot["gaps"]
-                    if g["id"] in (PARENT, NEGATIVE, OTHER)}
-
-        self.assertEqual(states(before), dict.fromkeys((PARENT, NEGATIVE, OTHER), (False, False)))
-        self.assertEqual(states(after), {PARENT: (False, True), NEGATIVE: (True, True),
-                                         OTHER: (False, False)})
-
     def test_catalogued_negative_proof_settles_original_and_blocks_dependent_cuts(self):
         self.native = False
         self.submit_task(PARENT, "cut", "split-original", [A, B])
@@ -309,14 +289,65 @@ class CutFlow(DeskServerTestCase):
         self.request(DESK + "claim", {"gap": exclusive, "handle": "late"}, expected=409)
         self.request(DESK + "claim", {"gap": PARENT, "handle": "direct"}, expected=201)
 
+    def test_catalogue_status_exposes_refuted_resolved_and_claims_closed(self):
+        self.native = False
+        self.submit_task(PARENT, "cut", "bad-route", [A, B, "Exclusive"])
+        self.submit_task(PARENT, "cut", "good-route", [B, C])
+        before = {g["id"]: g for g in self.request("/fixture-status")["gaps"]}
+        first, second = before[PARENT]["cuts"]
+        bad, shared, exclusive = first["children"]
+        other_child = second["children"][1]
+
+        def load(opener, url):
+            return self.request(url.removeprefix(cli.SITE))
+
+        cache = self.folder / "catalogue-cache"
+        self.submit_task(bad, "refute", "refuter", f"¬ ({A})")
+        self.submit_task(OTHER, "refute", "static-refuter", "¬ (True)")
+        full_after_refute = self.request("/api/catalogue-status")
+        with patch.object(cli, "load_public_json", side_effect=load):
+            compact_after_refute = cli.catalogue_status("goldbach", cache)
+        self.assertEqual(compact_after_refute, full_after_refute)
+        by_id = {g["id"]: g for g in full_after_refute["gaps"]}
+        self.assertEqual((by_id[OTHER]["proved"], by_id[OTHER]["resolved"], by_id[OTHER]["refuted"], by_id[OTHER]["claims_closed"]),
+                         (False, True, True, False))
+        self.assertEqual((by_id[bad]["proved"], by_id[bad]["resolved"], by_id[bad]["refuted"], by_id[bad]["claims_closed"]),
+                         (False, True, True, True))
+        self.assertEqual((by_id[exclusive]["proved"], by_id[exclusive]["resolved"], by_id[exclusive]["refuted"], by_id[exclusive]["claims_closed"]),
+                         (False, False, False, True))
+        self.assertEqual((by_id[shared]["proved"], by_id[shared]["resolved"], by_id[shared]["refuted"], by_id[shared]["claims_closed"]),
+                         (False, False, False, False))
+        self.assertEqual((by_id[PARENT]["proved"], by_id[PARENT]["resolved"], by_id[PARENT]["refuted"], by_id[PARENT]["claims_closed"]),
+                         (False, False, False, False))
+
+        first_compact = self.request("/api/catalogue-status?view=compact")
+        self.submit_task(NEGATIVE, "prove", "legacy-refuter", "")
+        full_after_contrary = self.request("/api/catalogue-status")
+        second_compact = self.request(
+            "/api/catalogue-status?view=compact&known_manifest=" + first_compact["manifest_sha256"]
+        )
+        self.assertNotIn("manifest", second_compact)
+        with patch.object(cli, "load_public_json", side_effect=load):
+            compact_after_contrary = cli.catalogue_status("goldbach", cache)
+        self.assertEqual(compact_after_contrary, full_after_contrary)
+        by_id = {g["id"]: g for g in full_after_contrary["gaps"]}
+        self.assertEqual((by_id[NEGATIVE]["proved"], by_id[NEGATIVE]["resolved"], by_id[NEGATIVE]["refuted"], by_id[NEGATIVE]["claims_closed"]),
+                         (True, True, False, False))
+        self.assertEqual((by_id[PARENT]["proved"], by_id[PARENT]["resolved"], by_id[PARENT]["refuted"], by_id[PARENT]["claims_closed"]),
+                         (False, True, False, False))
+        self.assertTrue(by_id[shared]["claims_closed"])
+        self.assertTrue(by_id[other_child]["claims_closed"])
+
     def test_open_tasks_can_be_split_across_desks(self):
         unflagged = json.loads((self.published / "gaps.json").read_bytes())["gaps"][0]
-        without_flags = [("", unflagged)] + [
-            (f"/problems/{slug}", next(gap for gap in problem["gaps"] if not gap.get("reductions")
-                                     and not gap.get("claims_closed") and not gap.get("refutation")))
-            for slug, problem in PROBLEMS.items()
-        ]
-        for index, (prefix, task) in enumerate(without_flags):
+        open_tasks = [("", unflagged)]
+        for slug, problem in PROBLEMS.items():
+            eligible = (gap for gap in problem["gaps"]
+                        if not gap.get("claims_closed") and not gap.get("refutation"))
+            # Prefer an unflagged task to exercise the default. Some desks opt in on every task.
+            task = min(eligible, key=lambda gap: bool(gap.get("reductions")))
+            open_tasks.append((f"/problems/{slug}", task))
+        for index, (prefix, task) in enumerate(open_tasks):
             with self.subTest(desk=prefix):
                 ident = task["id"]
                 self.assertTrue(self.request(f"{prefix}/api/task?lemma={ident}")["takes_cuts"])

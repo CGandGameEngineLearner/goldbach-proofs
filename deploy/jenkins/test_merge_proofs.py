@@ -12,8 +12,9 @@ from threading import Barrier
 from unittest.mock import Mock, patch
 
 from github_app import GitHubApp, RateLimited
+from kernel_replay_cache import snapshot_generation
 from merge_proofs import (PreparedPR, PrivateProof, ProofSnapshot, REPO, TRUST_FILES, SkipMerge, drain, git_blob, main,
-                          merge, prune_snapshots, snapshot_for, verify_dependency)
+                          merge, prune_snapshots, snapshot_for, sync_published_catalogue, verify_dependency)
 
 
 class MergeProofTests(unittest.TestCase):
@@ -41,6 +42,41 @@ class MergeProofTests(unittest.TestCase):
         self.pr = {"state": "open", "draft": False, "mergeable": True, "merged": False, "changed_files": 1,
                    "head": {"sha": self.head},
                    "base": {"ref": "main", "sha": self.main, "repo": {"full_name": REPO.removeprefix("/repos/")}}}
+
+    @unittest.skipUnless(os.name == "posix", "uses the Jenkins snapshot filesystem")
+    def test_catalogue_preserves_generation_only_after_trusted_inputs_match(self):
+        from merge_proofs import APP_ID
+
+        store = self.base.parent
+        current = store / "current"
+        current.symlink_to(self.base)
+        (self.base / "lean").mkdir()
+        sources = {"research/gaps.json": b'{"gaps":[]}', "research/problems.json": b"{}"}
+        for name in TRUST_FILES:
+            (self.base / "lean" / name).write_bytes(b"locked")
+            sources["lean/" + name] = b"locked"
+        app = Mock()
+        app.request.side_effect = lambda method, path: (
+            {"merge_base_commit": {"sha": self.main}} if "/compare/" in path else
+            {"check_runs": [{"name": "Goldbach CI / catalogue release", "head_sha": self.main,
+                             "conclusion": "success", "app": {"id": APP_ID}}]})
+        health = json.dumps({"status": "ok", "catalogue_revision": self.main}).encode()
+        with patch("merge_proofs.urlopen", side_effect=lambda *a, **kw: io.BytesIO(health)), \
+             patch("merge_proofs.catalogue_sources", return_value=sources):
+            sources["lean/CheckLemma.lean"] = b"new checker"
+            with self.assertRaisesRegex(ValueError, "new Lean baseline"):
+                sync_published_catalogue(app, store)
+            self.assertEqual(current.resolve(), self.base)
+            sources["lean/CheckLemma.lean"] = b"locked"
+            with patch("merge_proofs.inherit_proof_generation", side_effect=OSError("cannot write marker")), \
+                 self.assertRaises(OSError):
+                sync_published_catalogue(app, store)
+            self.assertEqual(current.resolve(), self.base)
+            sync_published_catalogue(app, store)
+        self.assertNotEqual(current.resolve(), self.base)
+        self.assertEqual(snapshot_generation(current.resolve()), snapshot_generation(self.base))
+        self.assertEqual((current / "research/gaps.json").read_bytes(), sources["research/gaps.json"])
+        self.assertNotEqual((self.base / "research/gaps.json").read_bytes(), sources["research/gaps.json"])
 
     def test_merge_uses_verified_head_and_squash(self):
         app = Mock()
@@ -141,7 +177,7 @@ class MergeProofTests(unittest.TestCase):
             active = current.resolve()
             action.side_effect = lambda app, n, *args, **kwargs: proof(n)
             drain(db, Mock(), store, 1)
-            copies.assert_called_once_with(store, self.base, proof(16)[0])
+            copies.assert_called_once_with(store, self.base, proof(16)[0], proof_only=True)
             switches.assert_called_once()
             self.assertEqual(current.resolve(), active)
         index = json.loads((active / "verified-imports.json").read_bytes())
@@ -293,7 +329,7 @@ class MergeProofTests(unittest.TestCase):
         self.assertEqual(action.call_count, 1)
         self.assertEqual(db.execute("SELECT job_id FROM proof_sibling_queue").fetchall(), [(1,)])
         self.assertEqual(action.call_args.args[1], 51)
-        publish.assert_called_once_with(store, self.base, self.merged)
+        publish.assert_called_once_with(store, self.base, self.merged, proof_only=True)
 
     def publisher_args(self, store):
         return ["merge_proofs.py", "--database", str(store / "queue.db"), "--store", str(store),

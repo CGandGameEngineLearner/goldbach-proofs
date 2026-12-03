@@ -1,6 +1,10 @@
 'use strict';
 
 const lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
+const sourceOnlyPrompt = {
+  zh: '如果缺少本地 Lean 或依赖缓存，可用 submit --no-kproof 保密直传完整源码，由标准队列核验。',
+  en: 'If local Lean or its dependency cache is unavailable, use submit --no-kproof to upload the complete proof privately for standard verification.'
+}[lang];
 const topic = document.body.dataset.problem;
 const guideUrl = 'https://www.movan.tech/goldbach/' + (topic ? 'problems/' + topic + '/' : '') +
   (lang === 'zh' ? 'join-zh.txt' : 'join.txt');
@@ -91,7 +95,7 @@ const strings = {
     occupied: '这条引理当前正在处理。',
     alreadyVerified: '这条引理已通过权威验证。',
     lemmaPrompt: gap => '读取 ' + guideUrl + '，按指南用 ' + claimCommand + ' ' + gap.id + ' 领取并通过 python tools/goldbach.py submit 保密直传验证这一条引理（核验通过前切勿推送公开分支或创建 PR，用 status 查询进度）。可跨猜想导入全站已验证社区模块，完整清单见领取指南。'
-      + '建议先在 lean/ 下运行 lake env lean --version 与 lake exe cache get 备好 Lean 4.36.0 与 Mathlib 缓存（勿跑 lake update），使 submit 自动导出 KProof 进入 13 槽高优快速通道并提前锁定首解时间。'
+      + '建议先在 lean/ 下运行 lake env lean --version 与 lake exe cache get 备好 Lean 4.36.0 与 Mathlib 缓存（勿跑 lake update），使 submit 自动导出 KProof 进入 13 槽高优快速通道并提前锁定首解时间。' + sourceOnlyPrompt
       + '若发现反例，可在领取命令后加 --kind refute，证明原命题的完整否定。证伪与正向证明共享同一份首解积分。'
       + (gap.takes_cuts ? '也可用 ' + claimCommand + ' ' + gap.id + ' --kind cut 领取拆题。写 Lean 前先读当前路线、已有拆法和回执中的 discussion.search_url 讨论，选定具体卡点，在对应 Discussion 帖或提交说明中写明新前提如何推进并注明讨论来源。每套经 Lean 核验并被采用的拆法另加 1 分。' : '')
       + (gap.imports?.length ? '本题推荐  ' + gap.imports.join('、') + '。' : '')
@@ -133,7 +137,7 @@ const strings = {
     occupied: 'This lemma is currently in progress.',
     alreadyVerified: 'The authoritative verifier has accepted this lemma.',
     lemmaPrompt: gap => 'Read ' + guideUrl + ' and follow it to claim and verify exactly ' + gap.id + ' with ' + claimCommand + ' ' + gap.id + ' and submit confidentially via python tools/goldbach.py submit (do not push a public branch or open a PR before verification succeeds; track progress with status). Verified community modules are available across conjectures (see the guide). '
-      + "Prepare Lean 4.36.0 + Mathlib cache in lean/ via lake env lean --version and lake exe cache get (never lake update) so submit exports KProof for the 13-slot Fast-Track and early timestamp locking. "
+      + "Prepare Lean 4.36.0 + Mathlib cache in lean/ via lake env lean --version and lake exe cache get (never lake update) so submit exports KProof for the 13-slot Fast-Track and early timestamp locking. " + sourceOnlyPrompt + " "
       + 'If you find a counterexample, append --kind refute to the claim command and prove the full negation. Both directions share one first-solution award. '
       + (gap.takes_cuts ? 'You can also use ' + claimCommand + ' ' + gap.id + ' --kind cut. Before writing Lean, read the live roadmap, existing cuts, and discussion.search_url from the receipt. Pick a concrete blocker, explain how your premises address it in the task Discussion or commit message, and cite helpful threads. Each Lean-verified cut adopted by the desk earns a separate point. ' : '')
       + (gap.imports?.length ? 'Suggested imports include ' + gap.imports.join(', ') + '. ' : '')
@@ -322,6 +326,57 @@ function cutEvidence(gap) {
   return block;
 }
 
+function additionalProofEvidence(gap) {
+  const entries = Array.isArray(gap.additional_proofs) ? gap.additional_proofs : [];
+  if (!entries.length) return '';
+  const zh = lang === 'zh';
+  const block = element('section', undefined, 'detail-additional-proofs');
+  block.append(element('h4', zh ? '经复核的补充解答' : 'Re-verified additional proofs'));
+  const list = element('ul');
+  const reasonLabels = {
+    kproof_redeclares_false_positive: zh ? '平台误判复核通过' : 'Re-verified after checker false positive',
+    platform_false_positive: zh ? '平台误判复核通过' : 'Re-verified after platform false positive',
+    independent_proof: zh ? '独立备选证明' : 'Independent alternative proof',
+  };
+  for (const entry of entries) {
+    const item = element('li');
+    const head = element('p', undefined, 'detail-additional-head');
+    if (entry.handle) head.append(element('strong', '@' + entry.handle));
+    const label = reasonLabels[entry.reason] || entry.reason;
+    if (label) head.append(head.childNodes.length ? ' · ' : '', label);
+    if (Number.isSafeInteger(entry.original_run_id) && entry.original_run_id > 0) {
+      head.append(' · #' + entry.original_run_id);
+    }
+    item.append(head);
+
+    const times = [];
+    if (Number.isSafeInteger(entry.original_submitted_at) && entry.original_submitted_at > 0) {
+      times.push((zh ? '原始提交：' : 'Original submission: ') + eventTime.format(new Date(entry.original_submitted_at * 1000)));
+    }
+    if (Number.isSafeInteger(entry.reverified_at) && entry.reverified_at > 0) {
+      times.push((zh ? '复核通过：' : 'Re-verified: ') + eventTime.format(new Date(entry.reverified_at * 1000)));
+    }
+    if (times.length) item.append(element('p', times.join(' · '), 'detail-additional-meta'));
+
+    const links = element('p', undefined, 'detail-additional-links');
+    const sha = typeof entry.commit_sha === 'string' && /^[a-f0-9]{40}$/.test(entry.commit_sha) ? entry.commit_sha : '';
+    const filePath = typeof entry.file_path === 'string'
+      && /^lean\/[A-Za-z0-9_./-]+\.lean$/.test(entry.file_path)
+      && !entry.file_path.includes('..')
+      ? entry.file_path : '';
+    if (sha) {
+      links.append(anchor((zh ? 'Git 提交 ' : 'Commit ') + sha.slice(0, 8), repository + '/commit/' + sha, 'evidence-link'));
+    }
+    if (sha && filePath) {
+      links.append(' · ', anchor(zh ? '查看归档源码' : 'View archived proof', repository + '/blob/' + sha + '/' + filePath, 'evidence-link'));
+    }
+    if (links.childNodes.length) item.append(links);
+    list.append(item);
+  }
+  block.append(list);
+  return block;
+}
+
 function verdictTag(label, status) {
   return element('span', label, status ? 'verdict verdict-' + status : 'verdict');
 }
@@ -431,17 +486,17 @@ function chooseProgram(program) {
   for (const [key, button] of programs) {
     button.setAttribute('aria-pressed', String(key === program));
   }
-  mapContext.textContent = programName(program) || strings.allPrograms;
-  mapReset.hidden = !program;
+  if (mapContext) mapContext.textContent = programName(program) || strings.allPrograms;
+  if (mapReset) mapReset.hidden = !program;
   lemmaPage = 1;
   if (lemmaListRequested) renderLemmas();
-  researchMap.setProgram(program);
+  researchMap?.setProgram(program);
 }
 
 for (const [key, button] of programs) {
   button.addEventListener('click', () => chooseProgram(selectedProgram === key ? '' : key));
 }
-mapReset.addEventListener('click', () => {
+mapReset?.addEventListener('click', () => {
   programs.get(selectedProgram)?.focus();
   chooseProgram('');
 });
@@ -518,7 +573,7 @@ function drawGapDetail(gap) {
     identity,
     element('h3', gap.plain_statement[lang]),
     element('p', context, 'detail-context'),
-    element('pre', gap.statement, 'detail-statement')
+    element('pre', gap.answer_review ? gap.question : gap.statement, 'detail-statement')
   );
 
   if (Number.isInteger(gap.active_claims)) {
@@ -539,6 +594,10 @@ function drawGapDetail(gap) {
   if (gap.latest) {
     detailContent.append(runLink(gap.latest, strings.latestRun));
   }
+  const extraProofs = additionalProofEvidence(gap);
+  if (extraProofs) {
+    detailContent.append(extraProofs);
+  }
   if (gap.refutation) {
     if (!gap.refutation.handle) {
       const refPr = Number(gap.refutation.pr);
@@ -557,7 +616,12 @@ function drawGapDetail(gap) {
   const join = element('div', undefined, 'detail-join');
   const copy = element('button', strings.copyLemma, 'button button-primary');
   copy.type = 'button';
-  const prompt = element('p', strings.lemmaPrompt(gap), 'join-prompt');
+  const cmd = claimCommand + ' ' + gap.id;
+  const joinPrompt = gap.answer_review
+    ? (lang === 'zh' ? '用 ' + cmd + ' 领取原题。在回执中的 proposal_url 提交具体答案及完整条件。审核冻结后，重新领取同一题号并提交 Lean 证明。'
+      : 'Claim the original question with ' + cmd + '. Submit a precise answer via proposal_url in the receipt. After the reviewed target is frozen, reclaim the same ID and submit your Lean proof.')
+    : strings.lemmaPrompt(gap);
+  const prompt = element('p', joinPrompt + claimCliHelp, 'join-prompt');
   const announcement = element('span', undefined, 'join-feedback');
   announcement.setAttribute('role', 'status');
   bindPromptCopy(copy, prompt, announcement);
@@ -574,7 +638,9 @@ function lemmaRow(gap) {
   button.type = 'button';
   button.addEventListener('click', () => openGap(gap.id));
   claim.append(element('code', gap.id, 'statement-id'), button);
-  const context = programName(programOf(gap));
+  const context = topic === 'erdos'
+    ? (gap.answer_review ? (lang === 'zh' ? '先提交答案审核' : 'Propose an answer') : (lang === 'zh' ? '可提交 Lean 证明' : 'Lean target ready'))
+    : programName(programOf(gap));
   if (Number.isSafeInteger(gap.points)) {
     const points = gap.points.toLocaleString(locale);
     claim.append(element('span', lang === 'zh' ? points + ' 分' : points + ' pts', 'row-context'));
@@ -1391,6 +1457,7 @@ new IntersectionObserver(([entry]) => {
 
 let lemmaSearchTimer;
 const lemmaDisclosure = lemmaSearch.closest('details');
+if (!lemmaDisclosure) setPage(1);
 lemmaDisclosure?.addEventListener('toggle', () => {
   if (lemmaDisclosure.open && !lemmaListRequested) setPage(1);
 });
@@ -1410,17 +1477,17 @@ document.addEventListener('keydown', event => {
 
 const stageNews = document.getElementById('stage-news-dialog');
 if (!topic && stageNews && typeof stageNews.showModal === 'function') {
-  const seenKey = 'goldbach.stage-news.all-even-one-plus-three';
+  const seenKey = 'goldbach.stage-news.zhihu-hot-2026-12-03';
   let seen = false;
   try { seen = localStorage.getItem(seenKey) === '1'; } catch {}
   stageNews.addEventListener('close', () => {
     try { localStorage.setItem(seenKey, '1'); } catch {}
   });
-  stageNews.querySelector('a[href="#stage-results-news"]').addEventListener('click', () => {
+  stageNews.querySelector('a[href="#stage-results-news"]')?.addEventListener('click', () => {
     stageNews.close();
-    document.getElementById('stage-results-news').focus({preventScroll: true});
+    document.getElementById('stage-results-news')?.focus({preventScroll: true});
   });
-  stageNews.querySelector('[data-news-video]').addEventListener('click', () => stageNews.close());
+  stageNews.querySelector('[data-news-video], [data-news-link]')?.addEventListener('click', () => stageNews.close());
   const hasDeepLink = location.hash || new URLSearchParams(location.search).has('lemma');
   if (!seen && !hasDeepLink) stageNews.showModal();
 }
@@ -1469,6 +1536,7 @@ function renderExponent(record) {
 
 const researchMap = (() => {
 const root=document.getElementById('research-map-v4');
+if (!root) return null;
 let tracks=[],T=new Map(),G=new Map(),groups=new Map(),upstream=new Map(),initialized=false;
 let routeMetrics = {}, totalTasks = 0, trackData = null, trackPage = 1, trackRequest = 0;
 let trackSearchTimer, globalSearchTimer, globalSearchRequest = 0;
@@ -1707,7 +1775,7 @@ async function loadStatus() {
       : strings.noRecords;
     updateRouteActivity(data.panel_counts);
     if (data.tracks) overviewTracks = data.tracks;
-    researchMap.update(overviewTracks, data.route_counts, counts.published);
+    researchMap?.update(overviewTracks, data.route_counts, counts.published);
     renderProgramCounts(data.program_counts);
     if (lastGaps === null) {
       const requested = new URLSearchParams(window.location.search).get('lemma');
@@ -1776,14 +1844,21 @@ function bindPromptCopy(button, prompt, announcement, manualMessage = strings.co
   });
 }
 
+const agentPrompt = document.getElementById('agent-prompt');
+const claimCliHelp = document.getElementById('claim-cli-help')?.textContent || '';
+if (!agentPrompt.textContent.includes('--no-kproof')) {
+  // Research desks build their own copy prompt on the server.
+  agentPrompt.append((lang === 'en' ? ' ' : '') + sourceOnlyPrompt);
+}
+
 bindPromptCopy(
   document.getElementById('copy-prompt'),
-  document.getElementById('agent-prompt'),
+  agentPrompt,
   document.getElementById('copy-announcement')
 );
 
 const rankingsPrompt = document.getElementById('rankings-prompt');
-rankingsPrompt.textContent = document.getElementById('agent-prompt').textContent;
+rankingsPrompt.textContent = agentPrompt.textContent;
 bindPromptCopy(
   document.getElementById('copy-rankings'),
   rankingsPrompt,
@@ -1793,7 +1868,7 @@ bindPromptCopy(
 const participation = document.getElementById('participation');
 if (participation) {
   const prompt = document.getElementById('participation-prompt');
-  prompt.textContent = document.getElementById('agent-prompt').textContent;
+  prompt.textContent = agentPrompt.textContent;
   bindPromptCopy(
     document.getElementById('copy-participation-prompt'),
     prompt,
@@ -1825,8 +1900,7 @@ if (participation) {
   window.addEventListener('hashchange', openParticipationAnchor);
 }
 
-function initSponsorMarquee() {
-  const grid = document.querySelector('.sponsor-wall .sponsor-grid');
+function initSponsorMarquee(grid) {
   if (!grid) return;
   const originals = Array.from(grid.children).filter(node => node.tagName === 'FIGURE');
   if (originals.length < 4) return;
@@ -1965,9 +2039,10 @@ function initSponsorMarquee() {
     const nextStage = document.createElement('div');
     nextStage.className = 'sponsor-marquee-stage';
     nextStage.tabIndex = 0;
+    const heading = grid.closest('.sponsor-wall')?.querySelector('h2')?.textContent || '';
     nextStage.setAttribute('aria-label', lang === 'zh'
-      ? '赞助单位双行循环展示，支持拖动或横向滚轮控制'
-      : 'Sponsor logos in two looping rows; drag or scroll horizontally to browse');
+      ? heading + '双行循环展示，支持拖动或横向滚轮控制'
+      : (heading ? heading + ': ' : '') + 'logos in two looping rows; drag or scroll horizontally to browse');
 
     const nextTracks = [0, 1].map(() => {
       const row = document.createElement('div');
@@ -2124,19 +2199,20 @@ function initSponsorMarquee() {
 }
 
 function scheduleSponsorMarquee() {
-  const wall = document.querySelector('.sponsor-wall');
-  if (!wall) return;
+  const walls = [...document.querySelectorAll('.sponsor-wall')];
+  if (!walls.length) return;
+  const start = wall => initSponsorMarquee(wall.querySelector('.sponsor-grid'));
   if (typeof IntersectionObserver !== 'function') {
-    initSponsorMarquee();
+    walls.forEach(start);
     return;
   }
   const observer = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting)) {
       observer.disconnect();
-      initSponsorMarquee();
+      walls.forEach(start);
     }
   }, {rootMargin: '350px 0px'});
-  observer.observe(wall);
+  walls.forEach(wall => observer.observe(wall));
 }
 
 for (const img of document.querySelectorAll('.author-avatar img')) {
@@ -2186,7 +2262,7 @@ document.addEventListener('visibilitychange', () => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     const typing = event.target.closest?.('input, textarea, select, [contenteditable]');
     if (event.key === '/' && !typing) {
-      const search = document.getElementById('rm-search');
+      const search = document.getElementById('rm-search') || lemmaSearch;
       if (!search || !search.offsetParent) return;
       event.preventDefault();
       search.focus({preventScroll: true});
@@ -2197,7 +2273,7 @@ document.addEventListener('visibilitychange', () => {
         menu.setAttribute('aria-expanded', 'false');
         menu.focus();
       } else if (!typing && !document.querySelector('dialog[open]')) {
-        researchMap.clearFocus();
+        researchMap?.clearFocus();
       }
     }
   });
@@ -2222,7 +2298,8 @@ document.addEventListener('visibilitychange', () => {
       farDown = !entry.isIntersecting;
       sync();
     }).observe(marker('150vh'));
-    const end = document.querySelector('.sponsor-wall') || document.querySelector('.footer');
+    const walls = document.querySelectorAll('.sponsor-wall');
+    const end = walls[walls.length - 1] || document.querySelector('.footer');
     if (end) {
       new IntersectionObserver(([entry]) => {
         nearEnd = entry.isIntersecting && window.innerWidth <= 640;
@@ -2256,4 +2333,21 @@ document.addEventListener('visibilitychange', () => {
   for (const [, sections] of spied) {
     for (const section of sections) spy.observe(section);
   }
+})();
+
+(() => {
+  const scriptSrc = document.currentScript?.src;
+  if (!scriptSrc) return;
+  const endpoint = new URL('api/track', scriptSrc);
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[data-click-track]');
+    if (!link) return;
+    const key = link.dataset.clickTrack;
+    if (!key) return;
+    fetch(endpoint, {
+      method: 'POST', keepalive: true, cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key })
+    }).catch(() => {});
+  }, true);
 })();

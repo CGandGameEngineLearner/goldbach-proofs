@@ -1052,6 +1052,53 @@ def error(status, code):
     return status, {"error": code}
 
 
+def erdos_numbered_questions(problem):
+    """Index the flat list by the task that currently represents each original question."""
+    return {
+        (entry.get("statement_revisions") or [ident])[-1]: entry
+        for ident, entry in problem.get("original_questions", {}).items()
+    }
+
+
+def erdos_tasks(problem):
+    """Keep historical targets addressable while offering the current statement for new claims."""
+    tasks = {g["id"]: g for g in problem["gaps"]}
+    if len(tasks) != len(problem["gaps"]):
+        raise ValueError("Duplicate Erdős task ID")
+    for ident, entry in problem.get("original_questions", {}).items():
+        match = re.fullmatch(r"L-erdos-p([1-9][0-9]*)", ident)
+        if not match or not entry["question"].strip():
+            raise ValueError(f"Invalid Erdős question {ident}")
+        revisions = entry.get("statement_revisions", [])
+        if not isinstance(revisions, list) or not all(
+                isinstance(rev, str) and re.fullmatch(re.escape(ident) + r"-v[1-9][0-9]*", rev)
+                for rev in revisions):
+            raise ValueError(f"Invalid statement revisions for {ident}")
+        if revisions:
+            chain = [ident, *revisions]
+            if len(set(chain)) != len(chain) or any(not tasks.get(rev, {}).get("statement") for rev in chain):
+                raise ValueError(f"Invalid statement revisions for {ident}")
+            for old in chain[:-1]:
+                tasks[old] = {**tasks[old], "claims_closed": True,
+                              "claims_closed_reason": f"Updated statement: {chain[-1]}"}
+        if ident in tasks:
+            continue
+        question = entry["question"]
+        preview = " ".join(question.split())
+        if len(preview) > 120:
+            preview = preview[:117].rstrip() + "…"
+        title = f"Erdős #{match[1]} · "
+        tasks[ident] = {
+            "id": ident, "answer_review": True, "question": question, "statement": "",
+            "plain_statement": {"en": title + preview, "zh": title + entry.get("title_zh", preview)},
+            "source": f"https://www.erdosproblems.com/{match[1]}",
+            "brief": {"zh": "领取后提交具体答案。维护者核对原题并冻结 Lean 命题后，即可提交证明。",
+                      "en": "Claim the question and propose a precise answer. Proof submission opens after review and publication of the Lean target."},
+            "track": "problems", "parallel": True,
+        }
+    return list(tasks.values())
+
+
 class Desk:
     def __init__(self, db_path, gaps, secret, openings=None, *, slug="goldbach", upload_url=None):
         self.slug = slug
@@ -1163,6 +1210,15 @@ class Desk:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN private_diagnostic TEXT")
             if "published_sha" not in columns:
                 conn.execute("ALTER TABLE goldbach_leases ADD COLUMN published_sha TEXT")
+            # Parallel attempts on the same task lose to the first accepted proof. The
+            # displaced holder has to be able to see who won, otherwise its lease simply
+            # stops working and the hours it spent are unattributable.
+            if "superseded_by" not in columns:
+                conn.execute("ALTER TABLE goldbach_leases ADD COLUMN superseded_by TEXT")
+            if "superseded_run_id" not in columns:
+                conn.execute("ALTER TABLE goldbach_leases ADD COLUMN superseded_run_id INTEGER")
+            if "superseded_head" not in columns:
+                conn.execute("ALTER TABLE goldbach_leases ADD COLUMN superseded_head TEXT")
             conn.execute("""CREATE INDEX IF NOT EXISTS goldbach_leases_active
                 ON goldbach_leases(expires_at, gap, submitted_at, run_id)
                 WHERE released_at IS NULL AND finished_at IS NULL""")
@@ -1205,6 +1261,23 @@ class Desk:
                 created_at INTEGER NOT NULL
             )""")
             conn.execute("CREATE INDEX IF NOT EXISTS point_adjustments_handle ON point_adjustments(handle)")
+            conn.execute("""CREATE TABLE IF NOT EXISTS additional_proofs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                gap TEXT NOT NULL,
+                handle TEXT NOT NULL,
+                github_uid INTEGER,
+                original_run_id INTEGER UNIQUE,
+                original_submitted_at INTEGER NOT NULL,
+                reverified_at INTEGER NOT NULL,
+                source_sha256 TEXT NOT NULL,
+                commit_sha TEXT NOT NULL,
+                file_path TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                counts_as_proof INTEGER NOT NULL DEFAULT 1,
+                created_at INTEGER NOT NULL
+            )""")
+            conn.execute("CREATE INDEX IF NOT EXISTS additional_proofs_gap ON additional_proofs(gap, original_submitted_at, id)")
+            conn.execute("CREATE INDEX IF NOT EXISTS additional_proofs_handle ON additional_proofs(handle)")
             conn.execute("""INSERT OR IGNORE INTO goldbach_task_openings
                 SELECT p.child, MIN(l.finished_at) FROM cut_premises p
                 JOIN cut_tasks t ON t.id=p.child JOIN goldbach_leases l ON l.run_id=p.run
@@ -1429,16 +1502,24 @@ class Desk:
     def resolved_gaps(self, conn):
         return self.resolution_group(self.proved_gaps(conn) | reductions.refutations(conn).keys())
 
-    def settle(self, conn, gap, kind, now):
+    def settle(self, conn, gap, kind, now, winner=None):
         settled = [(key,) for key in self.resolution_group({gap})]
         disproved = {gap} if kind == "refute" else self.contrary_gaps({gap})
         conn.executemany("UPDATE reductions SET state='superseded' WHERE parent=? AND state='live'", settled)
         conn.executemany("""UPDATE reductions SET state='refuted' WHERE state='live' AND run IN
                             (SELECT run FROM cut_premises WHERE child=?)""", [(key,) for key in disproved])
         settled.extend((key,) for key in reductions.inactive_tasks(conn))
-        conn.executemany("""UPDATE goldbach_leases SET released_at = ?, release_reason = 'superseded'
+        # A parallel attempt that lost to the first accepted proof is released here.
+        # Record the winner so the displaced holder can tell a settlement apart from an
+        # expiry, and so deploy/lease_arbiter.py can compensate it afterwards.
+        winner_handle = winner.get("handle") if winner else None
+        winner_run = winner.get("run_id") if winner else None
+        winner_head = winner.get("head") if winner else None
+        conn.executemany("""UPDATE goldbach_leases SET released_at = ?, release_reason = 'superseded',
+                                superseded_by = ?, superseded_run_id = ?, superseded_head = ?
                             WHERE gap = ? AND released_at IS NULL AND finished_at IS NULL
-                                AND run_id IS NULL AND expires_at > ?""", [(now, key, now) for key, in settled])
+                                AND run_id IS NULL AND expires_at > ?""",
+                         [(now, winner_handle, winner_run, winner_head, key, now) for (key,) in settled])
 
     @staticmethod
     def lease_times(lease):
@@ -1463,7 +1544,7 @@ class Desk:
 
     def _claim_receipt(self, selected, gap, kind, token, expires, absolute, now, conn):
         active, pending = self.claim_counts(conn, now, selected, self.token_hash(token)).get(selected, (0, 0))
-        return {
+        receipt = {
             "discussion": {
                 "search_url": "https://github.com/search?" + urlencode({
                     "q": f'repo:CGandGameEngineLearner/goldbach-proofs in:title "{selected}"',
@@ -1476,10 +1557,38 @@ class Desk:
             },
             "active_claims": active,
             "pending_verifications": pending,
+            "arbitration": {
+                "other_active_leases": active,
+                "first_accepted_proof_wins": True,
+                "note": (
+                    f"{active} other account(s) already hold a lease on this task. Parallel attempts "
+                    "are allowed, but only the first accepted proof is scored: a later accepted proof "
+                    "releases the other leases with reason 'superseded'. Read the task discussion "
+                    "before starting, and release your lease if you would be duplicating that work."
+                    if active else
+                    "No other account currently holds a lease on this task. Only the first accepted "
+                    "proof is scored, so a later accepted proof would release this lease as "
+                    "'superseded'."
+                ),
+            },
             "gap": {**gap, "points": reductions.CREDIT_POINTS if kind == "cut" else self.points(selected, now, conn)},
             "kind": kind,
             "lease": {"token": token, "expires_at": expires, "absolute_expires_at": absolute},
         }
+
+        if gap.get("answer_review"):
+            receipt["answer_review"] = {
+                "proposal_url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/new?" + urlencode({
+                    "title": f"Answer proposal for {selected}",
+                    "body": f"Original question: {gap['source']}\nTask: {selected}\n\n"
+                            "## Proposed answer or bound\n\n"
+                            "## Precise target, including all hypotheses and quantifiers\n\n"
+                            "## How the target answers the original question\n",
+                }),
+                "after_freeze": "After the reviewed target is live, release this research claim, "
+                                "update to the current main branch and claim the same ID to submit privately.",
+            }
+        return receipt
 
     def claim(self, body, client_ip, now, fleet=None, auth=None):
         handle = canonical_handle(body.get("handle"))
@@ -1575,6 +1684,8 @@ class Desk:
                     return "refutation_" + refutation["status"]
                 if gap.get("claims_closed"):
                     return "claims_closed"
+                if gap.get("answer_review") and kind != "prove":
+                    return "answer_review_required"
                 if kind == "cut":
                     return reductions.cut_reason(gap, live.get(gap_id, 0), cut_depths.get(gap_id, 0))
                 return None
@@ -1608,7 +1719,13 @@ class Desk:
             candidates = ((key for key, gap in gaps.items() if not gap.get("challenge_only") and not unavailable(key))
                           if requested_gap is None else (requested_gap,))
             if shortlist is not None:
-                candidates = (g for g in set(shortlist) if g in gaps and not unavailable(g))
+                candidates = (
+                    g for g in set(shortlist)
+                    if g in gaps
+                    and g not in reductions.CUT_CLAIMS_EXPLICIT
+                    and not (self.slug == "twin-primes" and gaps[g].get("challenge_only"))
+                    and not unavailable(g)
+                )
             if fleet is None and owned:
                 candidates = (gap for gap in candidates if gap != owned[0]["gap"])
             program_load = Counter(gaps[row["gap"]].get("program", "foundation")
@@ -1624,6 +1741,28 @@ class Desk:
                 secrets.randbits(32) if shortlist else 0,
             ), default=None)
             if selected is None:
+                inspected = (requested_gap,) if requested_gap is not None else tuple(shortlist or ())
+                if inspected:
+                    reasons = {}
+                    for g in inspected:
+                        if g not in gaps:
+                            reasons[g] = "unknown_gap"
+                        elif (why := unavailable(g)):
+                            reasons[g] = why
+                        elif shortlist is not None and (
+                            g in reductions.CUT_CLAIMS_EXPLICIT
+                            or (self.slug == "twin-primes" and gaps[g].get("challenge_only"))
+                        ):
+                            reasons[g] = "explicit_claim_only"
+                        elif g in proved:
+                            reasons[g] = "already_resolved"
+                        elif fleet is None and owned and g == owned[0]["gap"]:
+                            reasons[g] = "already_claimed_by_handle"
+                        elif load[g] and gaps[g].get("parallel") is not True:
+                            reasons[g] = "already_claimed"
+                        else:
+                            reasons[g] = "unavailable"
+                    return 409, {"error": "no_available_gap", "reasons": reasons}
                 return error(409, "no_available_gap")
 
             token = supplied_token or secrets.token_urlsafe(32)
@@ -1931,6 +2070,11 @@ class Desk:
             "kernel_verified_at": lease["kernel_verified_at"],
             "finished_at": lease["finished_at"],
             "expires_at": lease["expires_at"],
+            "release_reason": lease["release_reason"],
+            "superseded_by": lease["superseded_by"],
+            "superseded_run_id": lease["superseded_run_id"],
+            "superseded_head": lease["superseded_head"],
+            "held_seconds": (lease["finished_at"] or lease["released_at"] or now) - lease["claimed_at"],
             "diagnostic": lease["private_diagnostic"],
             "moderation": {
                 "strikes": sinfo["strikes"],
@@ -2017,6 +2161,11 @@ class Desk:
                     "expires_at": ban["expires_at"],
                     "permanent": ban["permanent"],
                 }
+
+            if self.gaps.get(lease["gap"], {}).get("answer_review"):
+                return error(409, "answer_review_required")
+            if lease["statement_sha256"] == reductions.digest(""):
+                return error(409, "reclaim_frozen_target")
 
             # Private direct submission mode (zero PR until ACCEPTED).
             if "source_sha256" in body and body.get("pr") in (None, 0):
@@ -2372,9 +2521,18 @@ class Desk:
             ).fetchone()
             if lease is None:
                 return error(409, "no_accepted_run")
+            # One merge commit can publish several accepted proofs. The authorized-head index
+            # is unique per (pr, head), so only the first lease of a commit may take the commit
+            # as its head; the others keep their registered head and still record the publication.
             conn.execute(
-                "UPDATE goldbach_leases SET published_sha = ?, head = ? WHERE token_hash = ?",
-                (commit_sha, commit_sha, lease["token_hash"]),
+                """UPDATE goldbach_leases SET published_sha = ?,
+                          head = CASE WHEN EXISTS (
+                              SELECT 1 FROM goldbach_leases
+                              WHERE pr = ? AND head = ? AND run_id IS NOT NULL AND token_hash != ?
+                          ) THEN head ELSE ? END
+                   WHERE token_hash = ?""",
+                (commit_sha, lease["pr"], commit_sha, lease["token_hash"], commit_sha,
+                 lease["token_hash"]),
             )
             conn.execute(
                 "UPDATE cut_tasks SET descriptor = json_set(descriptor, '$.cut_origin.head', ?) "
@@ -2445,16 +2603,18 @@ class Desk:
             entries = cuts.get(key, [])
             live = sum(c["status"] == "live" for c in entries)
             depth = max(gap.get("depth", 0), cut_depths.get(key, 0))
-            reason = reductions.cut_reason(gap, live, depth)
+            reason = "answer_review_required" if gap.get("answer_review") else reductions.cut_reason(gap, live, depth)
             gap = {**gap, "depth": depth, "reductions": gap.get("reductions", False),
                    "reductions_live": live, "cuts": entries}
             if key in inactive:
                 gap["claims_closed"] = True
+                gap["claims_closed_reason"] = "cut_inactive"
             if key in refs:
                 gap["refutation"] = refs[key]
             if key in assemblies:
                 gap["assembly"] = json.loads(assemblies[key])
             gap["cut_reason"] = ("settled" if gap.get("refutation") or gap.get("assembly") else
+                                 "cut_inactive" if key in inactive else
                                  "claims_closed" if gap.get("claims_closed") else reason)
             gap["takes_cuts"] = gap["cut_reason"] is None
             yield gap
@@ -2531,7 +2691,11 @@ class Desk:
                                     gaps, self.slug, refuted | self.contrary_gaps(proved),
                                     self.resolution_group(proved | refuted), record["manifest"].get("child_descriptions"))
                 return
-            self.settle(conn, record["lemma_id"], kind, now)
+            self.settle(conn, record["lemma_id"], kind, now, winner={
+                "handle": lease["handle"] if lease else None,
+                "run_id": record["run_id"],
+                "head": lease["head"] if lease else None,
+            })
 
     @staticmethod
     def active_assignments(conn, now):
@@ -2636,6 +2800,31 @@ class Desk:
         return {"models": models, "harnesses": harnesses, "proofs": sum(row["accepted"] for row in winners),
                 "providers": sorted(providers.values(), key=lambda row: (-row["points"], -row["accepted"], row["name"]))}
 
+    @staticmethod
+    def additional_proofs_for(conn, gap_id):
+        rows = conn.execute("""
+            SELECT id, handle, original_run_id, original_submitted_at, reverified_at,
+                   source_sha256, commit_sha, file_path, reason, counts_as_proof
+            FROM additional_proofs
+            WHERE gap = ?
+            ORDER BY original_submitted_at ASC, id ASC
+        """, (gap_id,)).fetchall()
+        return [
+            {
+                "id": row["id"],
+                "handle": row["handle"],
+                "original_run_id": row["original_run_id"],
+                "original_submitted_at": row["original_submitted_at"],
+                "reverified_at": row["reverified_at"],
+                "source_sha256": row["source_sha256"],
+                "commit_sha": row["commit_sha"],
+                "file_path": row["file_path"],
+                "reason": row["reason"],
+                "counts_as_proof": bool(row["counts_as_proof"]),
+            }
+            for row in rows
+        ]
+
     def public_status(self):
         now = int(time.time())
         with self.transaction() as conn:
@@ -2717,6 +2906,10 @@ class Desk:
                         UNION ALL
                         SELECT handle, effective_at, points, 0 AS proof, 0 AS cut
                         FROM point_adjustments WHERE effective_at <= ?
+                        UNION ALL
+                        SELECT handle, original_submitted_at, 0 AS points, 1 AS proof, 0 AS cut
+                        FROM additional_proofs
+                        WHERE counts_as_proof = 1 AND reverified_at <= ? AND original_submitted_at <= ?
                     ), dated AS (
                         SELECT *, finished_at >= ? AS recent FROM contributions
                     )
@@ -2729,7 +2922,7 @@ class Desk:
                     FROM dated GROUP BY handle
                     HAVING SUM(points) > 0 OR SUM(proof) > 0 OR SUM(cut) > 0
                     ORDER BY points DESC, accepted DESC, latest_accepted_at DESC, handle
-                """, (now, now, now, now - 3600))
+                """, (now, now, now, now, now, now - 3600))
             ]
             agent_rankings = self.agent_rankings(conn, now)
         all_time = [

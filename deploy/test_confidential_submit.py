@@ -266,6 +266,66 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
         self.assertEqual(vbody["head_sha"], main_commit)
         self.assertEqual(vbody["check_id"], 888123)
 
+    def test_one_commit_can_publish_two_accepted_private_proofs(self):
+        now = 7000
+        alice_pass = self.issue_pass("alice", 20001, now)
+        bob_pass = self.issue_pass("bob", 20002, now)
+        _, c_alice = self.desk.claim({"handle": "alice", "gap": "L-goldbach-priv-1"}, "198.51.100.11", now + 1, auth=alice_pass)
+        _, c_bob = self.desk.claim({"handle": "bob", "gap": "L-goldbach-priv-2"}, "198.51.100.12", now + 2, auth=bob_pass)
+        _, s_alice = self.desk.update_lease(
+            "submit",
+            {"source_sha256": "a" * 64, "kproof_sha256": None, "agent": {"model": "gpt-6.2-sol", "harness": "codex"}},
+            f"Bearer {c_alice['lease']['token']}",
+            now + 10,
+            auth=alice_pass,
+        )
+        _, s_bob = self.desk.update_lease(
+            "submit",
+            {"source_sha256": "c" * 64, "kproof_sha256": None, "agent": {"model": "claude-opus-5-5", "harness": "claude-code"}},
+            f"Bearer {c_bob['lease']['token']}",
+            now + 12,
+            auth=bob_pass,
+        )
+        accepted = (
+            (801, "L-goldbach-priv-1", "alice", s_alice["submission_id"], "Conjectures.Goldbach.PrivOne", 0),
+            (802, "L-goldbach-priv-2", "bob", s_bob["submission_id"], "Conjectures.Goldbach.PrivTwo", 1),
+        )
+        for run_id, gap, handle, sub_id, module, index in accepted:
+            status, _ = self.signed_call("authorize", {
+                "pr": 0, "head": sub_id, "handle": handle, "gap": gap, "run_id": run_id, "kind": "prove",
+                "module": module,
+                "statement_sha256": hashlib.sha256(SAMPLE_GAPS[index]["statement"].encode("utf-8")).hexdigest(),
+            }, now + 20 + index)
+            self.assertEqual(status, 200)
+
+        with self.desk.transaction(write=True) as conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS verdicts (run_id INTEGER, attempt INTEGER, body BLOB, PRIMARY KEY (run_id, attempt))")
+            for run_id, gap, handle, sub_id, module, index in accepted:
+                rec = {
+                    "lemma_id": gap, "verdict": "ACCEPTED", "run_id": run_id, "run_attempt": 1,
+                    "head_sha": sub_id,
+                    "manifest": {"rests_on": [{"module": module, "sha256": "f" * 64}], "defs": []},
+                }
+                conn.execute("INSERT INTO verdicts VALUES (?, 1, ?)", (run_id, json.dumps(rec).encode()))
+                with patch("deploy.desk.time.time", return_value=now + 40 + index):
+                    self.desk.record_verdict(rec, conn)
+
+        # One merge commit publishes both proofs; only the first lease may take it as its head.
+        commit = "8" * 40
+        for run_id, gap, *_ in accepted:
+            status, _ = self.signed_call("record_published", {
+                "run_id": run_id, "gap": gap, "commit_sha": commit,
+            }, now + 60)
+            self.assertEqual(status, 200)
+        _, alice_status = self.desk.lease_status(f"Bearer {c_alice['lease']['token']}", now + 70)
+        _, bob_status = self.desk.lease_status(f"Bearer {c_bob['lease']['token']}", now + 70)
+        self.assertEqual(alice_status["published_sha"], commit)
+        self.assertEqual(bob_status["published_sha"], commit)
+        with self.desk.transaction() as conn:
+            heads = dict(conn.execute("SELECT handle, head FROM goldbach_leases").fetchall())
+        self.assertEqual(heads["alice"], commit)
+        self.assertEqual(heads["bob"], s_bob["submission_id"])
+
     def test_five_tier_strikes_level4_three_day_decay_and_no_nat_ip_collateral(self):
         t0 = 10_000
         bad_pass = self.issue_pass("sloppyuser", 90001, t0)
@@ -385,6 +445,25 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
             ROOT,
         )
 
+    def test_cli_accepts_pinned_grh_imports_and_scopes_the_legacy_wrapper(self):
+        gap = SAMPLE_GAPS[0]
+
+        def check(module, imports=()):
+            proof = f"import {module}\ntheorem {gap['module']} : True := True.intro\n".encode()
+            cli.local_check_proof(proof, {**gap, "imports": imports}, ROOT)
+
+        for module in ("Main", "Statements", "Lib.Analytic.DirichletTheta", "New.Main"):
+            with self.subTest(module=module):
+                check(module)
+        for module in ("Challenge", "GRHCompact.New.Main", "New", "Lib", "Main.Extra"):
+            with self.subTest(module=module), self.assertRaisesRegex(SystemExit, "is not allowed"):
+                check(module)
+        for module in ("ResearchSupport.GRH", "ResearchSupport.GRHSource.Main"):
+            with self.subTest(module=module):
+                with self.assertRaisesRegex(SystemExit, "is not allowed"):
+                    check(module)
+                check(module, ("ResearchSupport.GRH",))
+
     def test_try_export_local_kproof_builds_definitions_with_cached_checker(self):
         with tempfile.TemporaryDirectory() as folder:
             repo_root = Path(folder)
@@ -420,6 +499,63 @@ class ConfidentialDeskAndModerationTests(unittest.TestCase):
             self.assertTrue(ok, note)
             self.assertIsNone(note)
             self.assertEqual(out_path.read_bytes(), b"KPRF\x01ok")
+
+    def test_try_export_local_kproof_decodes_utf8_diagnostics(self):
+        real_run = subprocess.run
+        diagnostic = "∀ n : ℕ, n ≤ n\n"
+        child = "import os, sys; os.write(2, bytes.fromhex(sys.argv[1])); sys.exit(int(sys.argv[2]))"
+        for fail, expected in (
+            ("checker", (False, "local checklemma binary lacks KProof support or failed to build")),
+            ("defs", (False, "the local ResearchSupport.Defs target did not build")),
+            ("compile", "Local Lean compilation failed; fix the errors above before submitting."),
+            ("verify", "Local kernel statement/axiom check failed; fix the proof before submitting."),
+            ("export", (False, "checklemma --export-kproof unavailable")),
+            (None, (True, None)),
+        ):
+            with self.subTest(fail=fail), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                lean = root / "lean"
+                cache = lean / ".lake/build/lib/lean/Mathlib.olean"
+                cache.parent.mkdir(parents=True)
+                cache.touch()
+                (lean / "lean-toolchain").touch()
+                out = root / "proof.kproof"
+                errors = io.StringIO()
+
+                def run_lake(cmd, **kwargs):
+                    if cmd[:2] == ["lake", "build"]:
+                        if cmd[2] == "checklemma":
+                            stage = "checker"
+                        elif cmd[2] == "ResearchSupport.Defs":
+                            stage = "defs"
+                        else:
+                            stage = "compile"
+                    else:
+                        stage = "export" if "--export-kproof" in cmd else "verify"
+                    if stage == "export" and not fail:
+                        out.write_bytes(b"KPRF\x00\xff")
+                    # Model a non-UTF-8 locale only when the caller requests locale-dependent text.
+                    if kwargs.get("text") and not kwargs.get("encoding"):
+                        kwargs["encoding"] = "ascii"
+                    raw = diagnostic.encode("utf-8") if fail in (None, stage) else b""
+                    if stage == fail == "verify":
+                        raw += b"detail: \xff\n"  # native tools can also emit an undecodable byte
+                    return real_run([sys.executable, "-c", child, raw.hex(), str(int(stage == fail))], **kwargs)
+
+                with patch.object(cli.shutil, "which", return_value="lake"), \
+                     patch.object(cli.subprocess, "check_output", return_value="Lean 4.36.0"), \
+                     patch.object(cli.subprocess, "run", side_effect=run_lake), contextlib.redirect_stderr(errors):
+                    if isinstance(expected, str):
+                        with self.assertRaises(SystemExit) as exit_error:
+                            cli.try_export_local_kproof(root, SAMPLE_GAPS[0], "prove", out)
+                        self.assertEqual(str(exit_error.exception), expected)
+                        self.assertIn(diagnostic, errors.getvalue())
+                        if fail == "verify":
+                            self.assertIn("detail: \ufffd\n", errors.getvalue())
+                    else:
+                        self.assertEqual(cli.try_export_local_kproof(root, SAMPLE_GAPS[0], "prove", out), expected)
+                        if fail is None:
+                            self.assertEqual(out.read_bytes(), b"KPRF\x00\xff")
 
     def test_try_export_local_kproof_uses_windows_executable(self):
         for cached in (True, False):

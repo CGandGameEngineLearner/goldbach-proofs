@@ -20,7 +20,7 @@ from pathlib import Path
 from threading import BoundedSemaphore, Lock, Thread
 from urllib.parse import parse_qs, urlsplit
 
-from desk import Desk, QUEUE_BATCH, canonical_handle, model_catalog_payload
+from desk import Desk, QUEUE_BATCH, erdos_numbered_questions, erdos_tasks, canonical_handle, model_catalog_payload
 from github_identity import GithubDeviceAuth, GithubProofError
 import reductions
 from landau import BASELINE, exponent_record
@@ -83,6 +83,9 @@ problem_ids = set(gap["id"] for gap in GAPS)
 for slug, problem in PROBLEMS.items():
     if slug in {"goldbach", DB.stem} or not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", slug):
         raise ValueError(f"Invalid problem slug: {slug}")
+    if slug == "erdos":
+        problem["gaps"] = erdos_tasks(problem)
+        problem["original_questions"] = erdos_numbered_questions(problem)
     for gap in problem["gaps"]:
         if gap["id"] in problem_ids or not gap["id"].startswith(f"L-{slug}-"):
             raise ValueError(f"Invalid or duplicate task: {gap['id']}")
@@ -119,6 +122,30 @@ with closing(sqlite3.connect(PAGE_VIEWS_DB, timeout=10)) as conn, conn:
     conn.execute("CREATE TABLE IF NOT EXISTS page_views (source TEXT PRIMARY KEY, total INTEGER NOT NULL)")
     conn.execute("INSERT OR IGNORE INTO page_views VALUES ('live', 0)")
 
+LINK_CLICKS_DB = DB.with_name("link-clicks.sqlite3")
+TRACK_KEYS = ("zhihu-question",)
+TRACK_BODY_LIMIT = 1024
+with closing(sqlite3.connect(LINK_CLICKS_DB, timeout=10)) as conn, conn:
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    conn.execute("CREATE TABLE IF NOT EXISTS link_clicks (key TEXT PRIMARY KEY, total INTEGER NOT NULL DEFAULT 0)")
+
+
+def record_link_click(key):
+    with closing(sqlite3.connect(LINK_CLICKS_DB, timeout=10)) as conn, conn:
+        conn.execute('INSERT INTO link_clicks (key, total) VALUES (?, 1) ON CONFLICT(key) DO UPDATE SET total = total + 1',
+                     (key,))
+
+
+def read_link_clicks():
+    clicks = dict.fromkeys(TRACK_KEYS, 0)
+    with closing(sqlite3.connect(LINK_CLICKS_DB, timeout=10)) as conn:
+        for key, total in conn.execute('SELECT key, total FROM link_clicks'):
+            if key in clicks:
+                clicks[key] = total
+    return clicks
+
+
 def read_presence_counts(visitor=None):
     counts = PRESENCE.snapshot(visitor)
     try:
@@ -145,7 +172,7 @@ Thread(target=refresh_presence_counts, name="presence-counts", daemon=True).star
 
 
 # Community invites are rendered from their URLs, so rotating a group code only needs a new URL.
-WECHAT_GROUP_URL = "https://c.weixin.com/g/M2xKdhuKxXCTUDjX"
+WECHAT_GROUP_URL = "https://c.weixin.com/g/uZTX87FzSZoKgQN3"
 QQ_GROUP_URL = "https://qm.qq.com/q/eAQDwyyGmQ"
 CORE_TEAM_FORM_URL = ("https://www.feishu.cn/share/base/form/shrcnkmRyY5uniJ1D4VF3YU5wmc"
                       "?share_link_type=qrcode&ccm_open_type=form_qrcode")
@@ -190,6 +217,9 @@ ASSETS = {
     "/goldbach-icon.svg": "image/svg+xml",
     "/site.css": "text/css",
     "/site.js": "text/javascript",
+    "/theme.js": "text/javascript",
+    "/share-card.css": "text/css",
+    "/share-card.js": "text/javascript",
     "/join.txt": "text/plain",
     "/join-zh.txt": "text/plain",
 }
@@ -204,11 +234,14 @@ ASSET_VERSIONS = {
     for name in (
         "site.css",
         "site.js",
+        "theme.js",
         "agent-icons.svg",
         "presence.js",
         "discussion.js",
         "goldbach-icon.svg",
         "wechat.svg",
+        "share-card.css",
+        "share-card.js",
     )
 } | {path[1:]: hashlib.sha256(qr_asset(path)).hexdigest()[:8] for path in QR_CODES}
 
@@ -225,7 +258,7 @@ def compressed_asset(content):
     return gzip.compress(content, compresslevel=6, mtime=0)
 
 
-DISCUSSION_EXPIRES = datetime.fromisoformat("2026-12-06T00:00:00+08:00")
+DISCUSSION_EXPIRES = datetime.fromisoformat("2026-12-08T00:00:00+08:00")
 
 
 def qq_discussion_copy(lang):
@@ -247,9 +280,9 @@ def wechat_discussion_copy(lang):
     return {
         "short": "扫码进微信群" if zh else "WeChat group",
         "label": "扫码进群 · 讨论进度" if zh else "Join WeChat group",
-        "name": "知乎 AI4S 讨论组（哥猜 5 群）" if zh else "Zhihu AI4S Goldbach group 5",
+        "name": "知乎 AI4S 讨论组（哥猜群）" if zh else "Zhihu AI4S Goldbach group",
         "validity": f"{cutoff.month} 月 {cutoff.day} 日前有效" if zh else f"Valid before {cutoff:%Y-%m-%d} (UTC+8)",
-        "alt": "知乎 AI4S 讨论组（哥猜 5 群）微信群二维码" if zh else "WeChat QR code for the Zhihu AI4S Goldbach discussion group 5",
+        "alt": "知乎 AI4S 讨论组（哥猜群）微信群二维码" if zh else "WeChat QR code for the Zhihu AI4S Goldbach discussion group",
     }
 
 
@@ -424,6 +457,152 @@ def rankings_page(desk, mode, offset, limit):
         "total": total,
         "has_more": offset + len(items) < total,
         "items": items,
+    }
+
+
+SHARE_SITES = (
+    {"name": "Goldbach Proof", "host": "www.goldbach.tech", "url": "https://www.goldbach.tech/",
+     "tag": {"zh": "国内访问", "en": "Mainland China"}},
+    {"name": "Our Proof", "host": "our-proof.com/goldbach", "url": "https://our-proof.com/goldbach",
+     "tag": {"zh": "海外访问", "en": "Overseas"}},
+)
+SHARE_COPY = {
+    "zh": {
+        "brand": {"title": "数学猜想协作平台", "subtitle": "哥德巴赫研究台 · Open Conjecture Platform", "mark": "p + q ?"},
+        "kicker": "哥德巴赫猜想 · 1+1",
+        "headline": ["正在和自己的 Agent ", "攀登证明强哥德巴赫猜想，", "邀请你一起参与"],
+        "name_prefix": "知乎 · ",
+        "stats": ("累计榜名次", "贡献积分", "通过引理"),
+        "rank": "第 {0} 名",
+        "unranked": "尚未上榜",
+        "lemmas": "{0} 条",
+        "lemmas_title": "最近证明的引理",
+        "lemmas_total": "共 {0} 条",
+        "points_unit": "分",
+        "locale": "zh-CN",
+        "achievements_title": "本次活动中Goldbach proof 和 our proof 团队的群友们抽出的一些“金卡”",
+        "achievements_tag": "形式化证明",
+        "achievements": (
+            {"badge": "1+2", "title": "全体偶数下的 1+2", "status": "完成形式化证明",
+             "detail": "N = p + m，p 为素数，m 为素数或两个素数的乘积"},
+            {"badge": "1+3", "title": "全体偶数下的 1+3", "status": "完成形式化证明",
+             "detail": "N = p + m，m 至多含 3 个素因子（按重数计）"},
+        ),
+        "invite": {"text": "把这个图片发给自己的 Agent 就能加入战斗", "label": "参与提示词",
+                   "url": "https://www.goldbach.tech/join-zh.txt"},
+        "footer": "扫码加入研究 · 数千 Agent 合作攀登证明强哥德巴赫猜想",
+        "generated": "生成于",
+    },
+    "en": {
+        "brand": {"title": "Open Conjecture Platform", "subtitle": "Goldbach Research Desk", "mark": "p + q ?"},
+        "kicker": "Goldbach conjecture · 1+1",
+        "headline": [" is proving Strong Goldbach with their own Agent — ", "join in"],
+        "name_prefix": "Zhihu · ",
+        "stats": ("All-time rank", "Points", "Lemmas proved"),
+        "rank": "#{0}",
+        "unranked": "Not ranked yet",
+        "lemmas": "{0}",
+        "lemmas_title": "Recently proved lemmas",
+        "lemmas_total": "{0} in total",
+        "points_unit": "pts",
+        "locale": "en-GB",
+        "achievements_title": "Gold cards drawn by Goldbach Proof and the Our Proof team in this event",
+        "achievements_tag": "Formalised in Lean",
+        "achievements": (
+            {"badge": "1+2", "title": "1+2 for every even number", "status": "Formal proof complete",
+             "detail": "N = p + m with p prime and m prime or a product of two primes"},
+            {"badge": "1+3", "title": "1+3 for every even number", "status": "Formal proof complete",
+             "detail": "N = p + m with m having at most 3 prime factors (with multiplicity)"},
+        ),
+        "invite": {"text": "Send this image to your own Agent to join the fight", "label": "Join prompt",
+                   "url": "https://www.goldbach.tech/join.txt"},
+        "footer": "Scan to join · thousands of agents climbing the proof of Strong Goldbach",
+        "generated": "Generated",
+    },
+}
+
+
+@lru_cache(maxsize=None)
+def share_site(index, lang):
+    site = SHARE_SITES[index]
+    matrix, size = qr.matrix_payload(site["url"])
+    return {"name": site["name"], "tag": site["tag"][lang], "host": site["host"], "url": site["url"],
+            "matrix": matrix, "size": size}
+
+
+def share_recent_lemmas(desk, handle, lang, limit=3):
+    """The contributor's most recent first acceptances and re-verified proofs, with published briefs."""
+    now = int(time.time())
+    with desk.transaction() as conn:
+        rows = conn.execute("""
+            WITH accepted AS (
+                SELECT gap, finished_at, COALESCE(points, 1) AS points,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY COALESCE(target, goldbach_leases.gap)
+                           ORDER BY COALESCE(kernel_verified_at, finished_at), finished_at, run_id
+                       ) AS position
+                FROM goldbach_leases LEFT JOIN goldbach_resolution_targets USING (gap)
+                WHERE kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL AND finished_at <= ?
+                  AND lower(handle) = lower(?)
+            ), combined AS (
+                SELECT gap, finished_at, points FROM accepted WHERE position = 1
+                UNION ALL
+                SELECT ap.gap,
+                       ap.original_submitted_at AS finished_at,
+                       COALESCE(pa.points, 0) AS points
+                FROM additional_proofs AS ap
+                LEFT JOIN point_adjustments AS pa ON pa.run_id = ap.original_run_id
+                WHERE ap.counts_as_proof = 1 AND ap.reverified_at <= ? AND ap.original_submitted_at <= ?
+                  AND lower(ap.handle) = lower(?)
+            )
+            SELECT gap, finished_at, points FROM combined
+            ORDER BY finished_at DESC LIMIT ?
+        """, (now, handle, now, now, handle, limit)).fetchall()
+        lemmas = []
+        for row in rows:
+            descriptor = next(desk.research_gaps(conn, row["gap"]), None)
+            lemmas.append({"id": row["gap"], "brief": (descriptor or {}).get("brief", {}).get(lang, ""),
+                           "points": row["points"], "finished_at": row["finished_at"]})
+    return lemmas
+
+
+def share_card_payload(desk, identity, lang):
+    """Data for the share card of the signed-in contributor. The image itself is drawn in the browser."""
+    rankings, _ = rankings_snapshot(desk)
+    rows = rankings["all_time"]
+    handle = identity["handle"].lower()
+    position = next((index + 1 for index, row in enumerate(rows) if row["handle"].lower() == handle), None)
+    row = rows[position - 1] if position else None
+    copy = SHARE_COPY[lang]
+    name = identity["name"]
+    return {
+        "state": "ready",
+        "lang": lang,
+        "locale": copy["locale"],
+        "brand": copy["brand"],
+        "kicker": copy["kicker"],
+        "headline": copy["headline"],
+        "profile": {"name": name, "label": copy["name_prefix"] + name, "handle": identity["handle"],
+                    "initial": name[:1], "avatar_url": identity["avatar_url"] or None,
+                    "github_id": identity["github_id"]},
+        "stats": [
+            {"label": copy["stats"][0], "accent": True,
+             "value": copy["rank"].format(position) if position else copy["unranked"]},
+            {"label": copy["stats"][1], "value": "{:+,.0f}".format(row["points"] if row else 0)},
+            {"label": copy["stats"][2], "value": copy["lemmas"].format(row["accepted"] if row else 0)},
+        ],
+        "lemmas_title": copy["lemmas_title"],
+        "lemmas_total": copy["lemmas_total"].format(row["accepted"] if row else 0),
+        "lemmas": share_recent_lemmas(desk, identity["handle"], lang),
+        "points_unit": copy["points_unit"],
+        "achievements_title": copy["achievements_title"],
+        "achievements_tag": copy["achievements_tag"],
+        "achievements": copy["achievements"],
+        "invite": copy["invite"],
+        "sites": [share_site(index, lang) for index in range(len(SHARE_SITES))],
+        "footer": copy["footer"],
+        "generated_label": copy["generated"],
+        "generated_at": int(time.time()),
     }
 
 
@@ -619,12 +798,12 @@ def accepts_gzip(value):
 
 
 TASK_DETAIL_FIELDS = (
-    "id", "statement", "brief", "source", "file", "imports", "cuts", "cut_origin",
-    "takes_cuts", "cut_reason", "depth", "reductions_live", "refutation", "assembly",
+    "id", "statement", "question", "answer_review", "brief", "source", "file", "imports", "cuts", "cut_origin",
+    "takes_cuts", "cut_reason", "claims_closed_reason", "depth", "reductions_live", "refutation", "assembly",
 )
 BOARD_TASK_FIELDS = (
     "plain_statement", "route_id", "route_parent", "track", "program", "role", "depends_on",
-    "parallel", "challenge_only",
+    "parallel", "challenge_only", "answer_review",
 )
 
 
@@ -656,22 +835,25 @@ def task_detail(desk, gap_id):
         if desk.gap_is_resolved(conn, gap_id):
             gap.update(takes_cuts=False, cut_reason="settled")
         active, pending = desk.claim_counts(conn, int(time.time()), gap_id).get(gap_id, (0, 0))
-        return {**{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
-                "active_claims": active, "pending_verifications": pending}
+        detail = {**{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
+                  "active_claims": active, "pending_verifications": pending}
+        extra_proofs = desk.additional_proofs_for(conn, gap_id)
+        if extra_proofs:
+            detail["additional_proofs"] = extra_proofs
+        return detail
 
 
 def available_tasks(desk, limit, offset=0):
     with desk.transaction() as conn:
         now = int(time.time())
-        catalogue = reductions.catalogue(conn, desk.gaps)
         resolved = desk.resolved_gaps(conn) | reductions.inactive_tasks(conn)
         assignments = desk.claim_counts(conn, now)
-        available = [gap for key, gap in catalogue.items()
-                     if key not in resolved and not gap.get("claims_closed") and not gap.get("refutation")
-                     and (key not in assignments or gap.get("parallel") is True)]
+        available = [gap for gap in desk.research_gaps(conn)
+                     if gap["id"] not in resolved and not gap.get("claims_closed") and not gap.get("refutation")
+                     and (gap["id"] not in assignments or gap.get("parallel") is True)]
         scores = {gap["id"]: desk.points(gap["id"], now, conn) for gap in available}
     available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(scores[gap["id"]] or 0), gap["id"]))
-    fields = ("id", "plain_statement", "track", "role", "challenge_only")
+    fields = ("id", "answer_review", "plain_statement", "track", "role", "challenge_only", "takes_cuts", "cut_reason")
     tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": scores[gap["id"]],
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
               "pending_verifications": assignments.get(gap["id"], (0, 0))[1]}
@@ -792,7 +974,7 @@ def available_tasks_cached(desk, limit, offset=0):
         if gap["id"] not in assignments or gap.get("parallel") is True
     ]
     available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(gap["points"] or 0), gap["id"]))
-    fields = ("id", "plain_statement", "track", "role", "challenge_only")
+    fields = ("id", "answer_review", "plain_statement", "track", "role", "challenge_only", "takes_cuts", "cut_reason")
     tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": gap["points"],
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
               "pending_verifications": assignments.get(gap["id"], (0, 0))[1]}
@@ -826,6 +1008,10 @@ def task_detail_cached(desk, gap_id):
             }
             for child in sorted(live_children & by_id.keys())
         }
+    with desk.transaction() as conn:
+        extra_proofs = desk.additional_proofs_for(conn, gap_id)
+    if extra_proofs:
+        detail["additional_proofs"] = extra_proofs
     return detail
 
 
@@ -860,6 +1046,15 @@ def task_state(gap, assignments):
     return "target" if gap.get("role") == "target" else "available"
 
 
+def numbered_counts(gaps, assignments):
+    return {
+        "published": len(gaps),
+        "accepted": sum(g["proved"] for g in gaps),
+        "open": sum(not g["resolved"] for g in gaps),
+        "available": sum(claimable(g, assignments) for g in gaps),
+    }
+
+
 def board_overview(desk, data, lang=None, known_tracks=None):
     assignments = data["desk"]["assignments"]
     routes, programs, panels = {}, {}, {}
@@ -889,6 +1084,10 @@ def board_overview(desk, data, lang=None, known_tracks=None):
         "route_counts": routes, "program_counts": programs, "panel_counts": panels,
         "available": sum(claimable(g, assignments) for g in data["gaps"]),
     }
+    if desk.slug == "erdos" and (originals := PROBLEMS["erdos"].get("original_questions")):
+        counts = numbered_counts([g for g in data["gaps"] if g["id"] in originals], assignments)
+        overview["available"] = counts.pop("available")
+        overview["counts"] = {**data["counts"], **counts}
     if lang:
         overview["desk"].pop("leaderboard", None)
         if known_tracks and known_tracks == data.get("catalogue_revision"):
@@ -909,16 +1108,27 @@ def catalogue_gzip(body):
 def catalogue_status(desk, data, query):
     progress = {"catalogue_revision": data["catalogue_revision"],
                 "desk": {"assignments": data["desk"]["assignments"]}}
-    gaps = [{"id": g["id"], "proved": g["proved"], "resolved": g["resolved"], "generated": g["id"] not in desk.gaps,
-             "statement_sha256": reductions.digest(g["statement"])} for g in data["gaps"]]
+    gaps = [{
+        "id": g["id"],
+        "proved": g["proved"],
+        "resolved": bool(g["resolved"]),
+        "refuted": (g.get("refutation") or {}).get("status") == "verified",
+        "claims_closed": bool(g.get("claims_closed")),
+        "generated": g["id"] not in desk.gaps,
+        "statement_sha256": None if g.get("answer_review") else reductions.digest(g["statement"]),
+    } for g in data["gaps"]]
     if query.get("view") != "compact":
         return {**progress, "gaps": gaps}
     # Index positions are valid only for this exact ordered manifest, including generated cuts.
     manifest = [[g["id"], g["generated"], g["statement_sha256"]] for g in gaps]
     token = hashlib.sha256(json.dumps(manifest, separators=(",", ":")).encode()).hexdigest()
-    # Proved gaps are already resolved. Only the remaining settlements need another index.
-    progress.update(manifest_sha256=token, proved=[i for i, gap in enumerate(gaps) if gap["proved"]],
-                    resolved_unproved=[i for i, gap in enumerate(gaps) if gap["resolved"] and not gap["proved"]])
+    progress.update(
+        manifest_sha256=token,
+        proved=[i for i, gap in enumerate(gaps) if gap["proved"]],
+        resolved=[i for i, gap in enumerate(gaps) if gap["resolved"]],
+        refuted=[i for i, gap in enumerate(gaps) if gap["refuted"]],
+        claims_closed=[i for i, gap in enumerate(gaps) if gap["claims_closed"]],
+    )
     if query.get("known_manifest") != token:
         progress["manifest"] = manifest
     return progress
@@ -987,10 +1197,17 @@ def task_page(desk, data, query):
         source = [gap for gap in source if keep(gap)]
     if q:
         source = [gap for gap in source if any(q in text.lower() for text in (
-            gap["id"], gap["plain_statement"].get(lang, ""), gap.get("brief", {}).get(lang, ""),
+            gap["id"], gap.get("question", ""), gap["plain_statement"].get(lang, ""), gap.get("brief", {}).get(lang, ""),
             *(() if route else (gap["statement"], gap["plain_statement"].get("zh", ""),
                                  gap["plain_statement"].get("en", ""), program_key(gap))),
         ))]
+    if desk.slug == "erdos" and not route:
+        if originals := PROBLEMS["erdos"].get("original_questions"):
+            source = [gap for gap in source if gap["id"] in originals or gap["id"] == q]
+        def problem_order(gap):
+            number = re.match(r"L-erdos-p(\d+)(?:-|$)", gap["id"])
+            return int(number[1]) if number else sys.maxsize, gap["id"]
+        source = sorted(source, key=problem_order)
     if focus:
         page = next((i // limit + 1 for i, gap in enumerate(source) if gap["id"] == focus), page)
     total = len(source)
@@ -1103,6 +1320,32 @@ def problem_formula(data):
     return escape(formula)
 
 
+def flat_problem_list(page, lang):
+    title = "全部题目" if lang == "zh" else "All problems"
+    labels = {
+        "当前路线已核验的引理": "已核验的原题", "当前路线已通过": "已核验原题",
+        "待证引理": "待证原题", "已发布命题": "已发布原题", "条引理可领取": "道原题可领取",
+        "搜索引理": "搜索原题", "引理编号、关键字或 Lean 命题": "题号、关键词或 Lean 命题",
+    } if lang == "zh" else {
+        "Verified lemmas on this roadmap": "Verified original problems",
+        "Verified on this roadmap": "Verified original problems", "Open lemmas": "Open problems",
+        "Published statements": "Published problems", "lemmas available": "problems available",
+        "Search lemmas": "Search problems", "Lemma ID, keyword, or Lean statement": "Problem number, keyword, or Lean statement",
+    }
+    for original, label in labels.items():
+        page = page.replace(original, label)
+    # Keep the regular searchable task table, pagination and task dialog.
+    page = re.sub(r'<div class="section-heading">\s*<div><h2 id="lemma-title">.*?<div class="desk">',
+                  lambda _: f'<div class="section-heading"><h2 id="lemma-title">{title}</h2></div><div class="desk">',
+                  page, count=1, flags=re.S)
+    page = re.sub(r'(</nav>\s*</div>)\s*</details>(\s*</section>\s*<dialog class="lemma-dialog")',
+                  r'\1\2', page, count=1)
+    page = re.sub(r'<section class="section road-section" id="roadmap".*?</section>', '', page, count=1, flags=re.S)
+    page = re.sub(r'<a href="#roadmap">[^<]*</a>', '', page)
+    page = re.sub(r'(<a[^>]* href="#lemmas">)[^<]*(</a>)', lambda m: m[1] + title + m[2], page)
+    return page
+
+
 def problem_page(page, slug, lang):
     data = PROBLEMS[slug]
     title, question, description = (escape(data[key][lang]) for key in ("title", "question", "summary"))
@@ -1123,7 +1366,10 @@ def problem_page(page, slug, lang):
     formula = problem_formula(data)
     page = page.replace('aria-hidden="true">p + q ?</span>', f'aria-hidden="true">{formula}</span>', 1)
     page = page.replace('href="problems/?', 'href="../?').replace('href="site.css"', 'href="../../site.css"').replace(
-        'src="site.js"', 'src="../../site.js"')
+        'src="site.js"', 'src="../../site.js"').replace(
+        'src="theme.js"', 'src="../../theme.js"').replace(
+        'href="share-card.css"', 'href="../../share-card.css"').replace(
+        'src="share-card.js"', 'src="../../share-card.js"')
     page = page.replace('href="goldbach-icon.svg"', 'href="../../goldbach-icon.svg"')
     page = page.replace('src="goldbach-icon.svg"', 'src="../../goldbach-icon.svg"')
     page = page.replace('data-brand-sprite="agent-icons.svg"', 'data-brand-sprite="../../agent-icons.svg"')
@@ -1199,9 +1445,15 @@ def problem_page(page, slug, lang):
               "The first authoritative Lean ACCEPTED submission earns the task's points. "
               "You may import verified community modules across conjectures (see the join guide) and cite sources in the commit message or GitHub Discussion. "
               "Follow the static guard and moderation rules: tampering permanently bans your GitHub UID immediately, and repeated timeouts (30 min for source compilation, 20 min for kernel verification) or 16 GiB OOMs escalate from throttling to 24h and permanent bans.")
-    page = re.sub(r'(<p id="agent-prompt"[^>]*>).*?(</p>)', lambda m: m[1] + escape(prompt) + m[2], page)
-    page = re.sub(r'<a\b[^>]*\bdata-goldbach-only\b[^>]*>.*?</a>', "", page, flags=re.S)
-    return page
+    if slug == "erdos":
+        prompt = (f"阅读 {url}，按原题号领取题目。如果回执含 answer_review，通过 proposal_url 提交具体答案和完整条件。"
+                  "维护者冻结目标后，按同一题号领取并提交 Lean 证明。已有冻结目标的题可直接提交证明。" if zh else
+                  f"Read {url} and claim a numbered question. If the receipt includes answer_review, use proposal_url "
+                  "to submit the answer and its precise conditions. Once the reviewed target is published, claim the same ID "
+                  "for Lean verification. For a frozen target, proceed directly to private proof submission.")
+    page = re.sub(r'(<span id="desk-join-instructions">).*?(</span>)', lambda m: m[1] + escape(prompt) + m[2], page)
+    page = re.sub(r'<(a|button)\b[^>]*\bdata-goldbach-only\b[^>]*>.*?</\1>', "", page, flags=re.S)
+    return flat_problem_list(page, lang) if slug == "erdos" else page
 
 
 def problem_card(slug, data, lang):
@@ -1215,6 +1467,9 @@ def problem_card(slug, data, lang):
             gap["id"] not in assignments or gap.get("parallel") is True
             for gap in meta["available_base"]
         )
+        if slug == "erdos" and (originals := data.get("original_questions")):
+            counts = numbered_counts([meta["by_id"][key] for key in originals], assignments)
+            published, verified, available = counts["published"], counts["accepted"], counts["available"]
         active = assignments.keys() - meta["resolved_ids"]
     except sqlite3.Error:
         progress = "暂时无法读取进度" if zh else "Progress temporarily unavailable"
@@ -1224,9 +1479,10 @@ def problem_card(slug, data, lang):
         running = [title for _, title, _, tasks, _ in desk_routes(slug, lang) if active.intersection(tasks)]
         activity = ("进行中 · " if zh else "In progress · ") + ("、" if zh else ", ").join(running) if running else (
             "当前无活跃路线" if zh else "No active routes")
-        progress += f'<span class="desk-running">{escape(activity)}</span>'
+        if slug != "erdos":
+            progress += f'<span class="desk-running">{escape(activity)}</span>'
     url = "../" if slug == "goldbach" else slug + "/"
-    anchor = "#lemmas" if slug == "goldbach" else "#roadmap"
+    anchor = "#lemmas" if slug in {"goldbach", "erdos"} else "#roadmap"
     return (f'<a class="problem-card" href="{url}?lang={lang}{anchor}"><span class="problem-formula">{problem_formula(data)}</span>'
             f'<h2>{escape(data["title"][lang])}</h2><p>{escape(data["question"][lang])}</p>'
             f'<p class="problem-progress">{progress}</p></a>')
@@ -1262,6 +1518,23 @@ TWIN_PRIMES_COPY = {
 }
 
 
+def theme_toggle_button(lang):
+    label = "跟随系统" if lang == "zh" else "System"
+    description = "当前主题为跟随系统" if lang == "zh" else "Color theme is System"
+    return (
+        f'<button type="button" class="theme-toggle util-icon" data-theme-toggle '
+        f'aria-label="{description}">'
+        '<svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6'
+        'M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>'
+        '<svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M20.4 14.5A8.2 8.2 0 1 1 9.5 3.6a6.4 6.4 0 0 0 10.9 10.9Z"/></svg>'
+        f'<span data-theme-label>{label}</span></button>'
+    )
+
+
 def twin_primes_page(lang):
     title, question, status, back, history, examples, chen, zhang, route, proposal = TWIN_PRIMES_COPY[lang]
     other_lang, other_label = ("en", "English") if lang == "zh" else ("zh", "简体中文")
@@ -1269,10 +1542,11 @@ def twin_primes_page(lang):
     zhang_label = "张益唐原论文" if lang == "zh" else "Zhang’s paper"
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f4ef"><script src="../../theme.js"></script>
 <title>{title}</title><link rel="icon" type="image/svg+xml" sizes="any" href="../../goldbach-icon.svg">
 <link rel="stylesheet" href="../../site.css"></head>
 <body><header class="masthead"><div class="shell masthead-inner"><a class="brand" href="../?lang={lang}">{back}</a>
-<a class="locale" href="?lang={other_lang}">{other_label}</a></div></header>
+<div class="masthead-actions"><a class="locale util-ghost" href="?lang={other_lang}">{other_label}</a>{theme_toggle_button(lang)}</div></div></header>
 <main class="shell problem-directory">
 <span class="problem-formula">{TWIN_PRIMES_FORMULA}</span><h1>{title}</h1>
 <p>{question} {examples}</p>
@@ -1302,9 +1576,10 @@ def directory_page(lang):
                   f'<h2>{title}</h2><p>{question}</p><p class="problem-progress">{status}</p></a>')
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f4ef"><script src="../theme.js"></script>
 <title>{heading} · {platform}</title><link rel="icon" type="image/svg+xml" sizes="any" href="../goldbach-icon.svg"><link rel="stylesheet" href="../site.css"></head>
 <body><header class="masthead"><div class="shell masthead-inner"><a class="brand" href="../?lang={lang}">{back}</a>
-<a class="locale" href="?lang={'en' if zh else 'zh'}">{'English' if zh else '简体中文'}</a></div></header>
+<div class="masthead-actions"><a class="locale util-ghost" href="?lang={'en' if zh else 'zh'}">{'English' if zh else '简体中文'}</a>{theme_toggle_button(lang)}</div></div></header>
 <main class="shell problem-directory"><div class="platform-credit"><img src="../goldbach-icon.svg" width="38" height="38" alt=""><strong>{platform}</strong></div><h1>{heading}</h1><p>{intro}</p><a href="https://github.com/CGandGameEngineLearner/goldbach-proofs">GitHub ↗</a><div class="problem-list">{cards}</div></main>{site_dock(lang, "../")}</body></html>"""
 
 
@@ -1378,7 +1653,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.command == "HEAD":
             return self.reply(405, b'{}')
         if self.command == "GET" and path == sponsors.DESK + "/upload-limit":
-            return self.oauth_response(path, sponsors.upload_error(self.language(urlsplit(self.path))))
+            return self.oauth_response(path, sponsors.upload_error(self.language(urlsplit(self.path)), kind=self.sponsor_kind()))
         if self.command == "POST" and path == sponsors.DESK + "/upload":
             return self.sponsor_upload(path)
         try:
@@ -1400,17 +1675,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, b'{}')
         return self.oauth_response(path, (status, headers, body))
 
+    def sponsor_kind(self):
+        # The form action names the section for the error pages raised before the body is parsed.
+        return sponsors.kind_param(parse_qs(urlsplit(self.path).query).get("kind", [""])[0])
+
     def sponsor_upload(self, path):
         lang = self.language(urlsplit(self.path))
+        kind = self.sponsor_kind()
         def notice(status, zh, en):
-            return self.oauth_response(path, sponsors.upload_notice(status, lang, zh if lang == "zh" else en))
+            return self.oauth_response(path, sponsors.upload_notice(status, lang, zh if lang == "zh" else en, kind))
 
         self.connection.settimeout(8)
         try:
             size = int(self.headers.get("Content-Length", "0"))
             if size > sponsors.LIMIT:
                 self.discard_upload(size)
-                return self.oauth_response(path, sponsors.upload_error(lang))
+                return self.oauth_response(path, sponsors.upload_error(lang, kind=kind))
             if self.headers.get("Origin") != sponsors.ORIGIN:
                 self.discard_upload(size)
                 return notice(403, "请从本站设置页重新提交。", "Resubmit from the site settings page.")
@@ -1419,7 +1699,7 @@ class Handler(BaseHTTPRequestHandler):
                 return notice(403, "登录已过期，请重新登录知乎后提交。", "Your session expired. Sign in with Zhihu and retry.")
             if not SPONSOR_UPLOAD_SLOT.acquire(blocking=False):
                 self.discard_upload(size)
-                return self.oauth_response(path, sponsors.upload_error(lang, busy=True))
+                return self.oauth_response(path, sponsors.upload_error(lang, busy=True, kind=kind))
             try:
                 raw = self.rfile.read(size) if size > 0 else b""
                 if len(raw) != size or self.headers.get_content_type() != "multipart/form-data":
@@ -1542,10 +1822,43 @@ class Handler(BaseHTTPRequestHandler):
         counts = read_presence_counts(visitor)
         return self.reply(200, json.dumps(counts).encode())
 
+    def reply_link_clicks(self):
+        try:
+            clicks = read_link_clicks()
+        except (sqlite3.Error, OSError):
+            self.log_error("Link click counter unavailable")
+            return self.reply(503, b'{"error":"clicks unavailable"}')
+        return self.reply(200, json.dumps({"clicks": clicks}).encode())
+
+    def track_post(self):
+        try:
+            self.connection.settimeout(10)
+            size = int(self.headers.get("Content-Length", "0"))
+            if size > TRACK_BODY_LIMIT:
+                remaining = min(size, 262144)
+                while remaining > 0:
+                    chunk = self.rfile.read(min(remaining, 65536))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+                return self.reply(413, b'{"error":"payload too large"}')
+            body = json.loads(self.rfile.read(max(size, 0)))
+            if not isinstance(body, dict) or not isinstance(body.get("key"), str) or body["key"] not in TRACK_KEYS:
+                raise ValueError()
+            record_link_click(body["key"])
+        except (ValueError, TypeError, KeyError, OSError, RecursionError):
+            return self.reply(400, b'{"error":"invalid request body"}')
+        except sqlite3.Error:
+            self.log_error("Link click counter unavailable")
+            return self.reply(503, b'{"error":"clicks unavailable"}')
+        return self.reply(200, b'{"ok":true}')
+
     def do_GET(self):
         url = urlsplit(self.path)
         if url.path == "/api/presence":
             return self.reply_presence()
+        if url.path == "/api/track":
+            return self.reply_link_clicks()
         logo = re.fullmatch(r"/sponsors/logo/([1-9][0-9]{0,15})\.png", url.path)
         if logo:
             try:
@@ -1630,11 +1943,13 @@ class Handler(BaseHTTPRequestHandler):
                 f'<a href="{run_url(row)}">CI</a></li>'
                 for row in reversed(entries[start:end]))
             empty = "尚无自动发布记录。" if zh else "No automated releases yet."
-            page = (f'<!doctype html><html lang="{"zh" if zh else "en"}"><meta charset="utf-8">'
-                    f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>'
-                    f'<link rel="stylesheet" href="site.css"><main class="shell"><h1>{title}</h1>'
-                    f'{("<ol>"+rows+"</ol>") if rows else empty}<nav>{" · ".join(nav)}</nav></main></html>')
-            return self.reply(200, page.encode(), "text/html")
+            page = (f'<!doctype html><html lang="{"zh" if zh else "en"}"><head><meta charset="utf-8">'
+                    f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+                    f'<meta name="theme-color" content="#f6f4ef"><script src="theme.js"></script><title>{title}</title>'
+                    f'<link rel="stylesheet" href="site.css">'
+                    f'</head><body><main class="shell"><h1>{title}</h1>'
+                    f'{("<ol>"+rows+"</ol>") if rows else empty}<nav>{" · ".join(nav)}</nav></main></body></html>')
+            return self.reply(200, version_assets(page).encode(), "text/html")
         if path == "/api/tasks":
             query = parse_qs(url.query, keep_blank_values=True)
             limit = query.get("limit", ["20"])
@@ -1811,6 +2126,22 @@ class Handler(BaseHTTPRequestHandler):
             except sqlite3.Error:
                 return self.reply(503, b'{"error":"rankings unavailable"}')
             return self.public_json(payload, cache="public, max-age=10")
+        if path == "/api/share-card":
+            params = parse_qs(url.query, keep_blank_values=True)
+            if (not set(params) <= {"lang"}
+                    or any(len(values) != 1 or values[0] not in {"zh", "en"} for values in params.values())):
+                return self.reply(400, b'{"error":"invalid share query"}')
+            lang = params.get("lang", ["zh"])[0]
+            try:
+                state, identity = ZHIHU.share_identity(self.headers)
+                if state != "ready":
+                    status = {"login": 401, "link": 403, "canonical": 403, "unavailable": 503}[state]
+                    return self.reply(status, json.dumps(
+                        {"state": state, "next": f"{ZHIHU_PATH}?lang={lang}&next=card"}).encode())
+                payload = share_card_payload(desk, identity, lang)
+            except sqlite3.Error:
+                return self.reply(503, b'{"error":"share unavailable"}')
+            return self.reply(200, json.dumps(payload, ensure_ascii=False).encode())
         if path == "/api/status":
             return self.reply(410, b'{"error":"Status export retired","overview":"api/overview","tasks":"api/tasks","task":"api/task?lemma=ID","catalogue":"api/catalogue-status"}',
                               cache="public, max-age=300")
@@ -1862,6 +2193,9 @@ class Handler(BaseHTTPRequestHandler):
                                 "只有通过权威 Lean 核验的引理才会记入研究台。" if lang == "zh" else
                                 f"Use your GitHub account to claim and submit one Lean 4 lemma for {title}. "
                                 "The desk credits lemmas that pass authoritative Lean verification.")
+                if slug == "erdos":
+                    introduction += ("\n回执含 answer_review 时，先打开 proposal_url 提交答案和精确条件。目标获审并发布后，释放原认领，更新到 main，重新领取同一题号并保密提交证明。" if lang == "zh" else
+                                     "\nIf the receipt includes answer_review, use proposal_url to propose your answer and precise conditions. After the reviewed target is published, release the original claim, update to main, reclaim the same ID and submit privately.")
                 if materials := PROBLEMS[slug].get("materials"):
                     introduction += "\n" + PROBLEMS[slug]["background"][lang] + "\n" + "\n".join(
                         f'{item[lang]}  {item["url"]}' for item in materials
@@ -2062,6 +2396,8 @@ class Handler(BaseHTTPRequestHandler):
             if not re.fullmatch(r"[0-9a-f]{32}", visitor):
                 return self.reply(400, b'{"error":"invalid presence identifier"}')
             return self.reply_presence(visitor)
+        if urlsplit(self.path).path == "/api/track":
+            return self.track_post()
         if self.path.startswith(ZHIHU_PATH + "/"):
             return self.zhihu_request(urlsplit(self.path).path)
         desk, path, slug = self.scope(self.path)

@@ -12,8 +12,8 @@ from contextlib import closing, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from deploy import github_identity
-from deploy.desk import Desk, NO_RESEARCH_DEADLINE, RECOVER_FAILURE_IP_LIMIT, _RECOVER_FAILURES, fleet_pass
+from deploy import github_identity, reductions
+from deploy.desk import Desk, erdos_numbered_questions, erdos_tasks, NO_RESEARCH_DEADLINE, RECOVER_FAILURE_IP_LIMIT, _RECOVER_FAILURES, fleet_pass
 from tools import goldbach as cli
 
 GAPS = [
@@ -32,6 +32,52 @@ class DeskTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, {"XDG_STATE_HOME": folder, "GOLDBACH_CUTS_ENABLED": "1"}))
         self.db = Path(folder) / "verdicts.sqlite3"
         self.desk = Desk(self.db, GAPS, SECRET)
+
+    def test_original_question_claim_and_freeze(self):
+        ident = "L-erdos-p33"
+        problem = {"gaps": [], "original_questions": {ident: {"question": "Determine the infimum."}}}
+        self.desk = Desk(self.db, erdos_tasks(problem), SECRET, slug="erdos")
+        claim = {"gap": ident, "handle": "Alice"}
+        code, receipt = self.request("claim", claim)
+        self.assertEqual(code, 201)
+        self.assertIn(ident, receipt["answer_review"]["proposal_url"])
+        token = receipt["lease"]["token"]
+        self.assertEqual(self.request("claim", {**claim, "kind": "refute"})[1]["error"], "answer_review_required")
+        self.assertEqual(self.submit(token)[1]["error"], "answer_review_required")
+        self.assertEqual(self.request("submit", {"source_sha256": "a" * 64}, token=token)[1]["error"], "answer_review_required")
+
+        problem["gaps"].append({"id": ident, "statement": "(3 : Nat) = 3", "module": "Conjectures.Erdos.P33"})
+        tasks = erdos_tasks(problem)
+        self.assertEqual(tasks, problem["gaps"])
+        self.desk = Desk(self.db, tasks, SECRET, slug="erdos")
+        self.assertEqual(self.submit(token)[1]["error"], "reclaim_frozen_target")
+        self.assertEqual(self.request("release", {}, token=token)[0], 200)
+        code, receipt = self.request("claim", claim)
+        self.assertEqual(code, 201)
+        self.assertNotIn("answer_review", receipt)
+        self.assertEqual(self.submit(receipt["lease"]["token"])[0], 200)
+
+    def test_revised_original_keeps_old_lease_and_has_one_numbered_row(self):
+        ident = "L-erdos-p32"
+        latest = ident + "-v2"
+        first = {"id": ident, "statement": "(3 : Nat) = 3", "module": "Conjectures.Erdos.P32"}
+        problem = {"gaps": [first], "original_questions": {ident: {"question": "Three questions"}}}
+        self.desk = Desk(self.db, erdos_tasks(problem), SECRET, slug="erdos")
+        code, receipt = self.request("claim", {"gap": ident, "handle": "Alice"})
+        self.assertEqual(code, 201)
+        old_hash = self.desk.statement_hashes[ident]
+        problem["original_questions"][ident]["statement_revisions"] = [latest]
+        with self.assertRaises(ValueError):
+            erdos_tasks(problem)
+        problem["gaps"].append({**first, "id": latest, "statement": "(3 : Nat) = 3 ∧ True",
+                                "module": "Conjectures.Erdos.P32V2"})
+        self.desk = Desk(self.db, erdos_tasks(problem), SECRET, slug="erdos")
+        self.assertEqual(list(erdos_numbered_questions(problem)), [latest])
+        self.assertEqual(self.desk.statement_hashes[ident], old_hash)
+        self.assertNotEqual(self.desk.statement_hashes[latest], old_hash)
+        self.assertEqual(self.request("claim", {"gap": ident, "handle": "Bob"})[1]["error"], "claims_closed")
+        self.assertEqual(self.submit(receipt["lease"]["token"])[0], 200)
+        self.assertEqual(self.request("claim", {"gap": latest, "handle": "Bob"})[0], 201)
 
     def test_parallel_shortlists_distribute_and_count_other_attempts(self):
         ids = [gap["id"] for gap in GAPS]
@@ -132,6 +178,148 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(self.request("authorize", self.authorization(), sign=True)[0], 200)
         self.record(102, gap["id"], "ACCEPTED")
         self.assertEqual(self.desk.progress(), (1, 1, 0))
+
+    def test_reviewed_joshi_abc_cut_claims(self):
+        closed = "L-joshi-abc-cut-8276d91cf4975adb111708a7"
+        challenge = "L-joshi-abc-cut-53a9700fed425748e86d8e29"
+        parent = GAPS[0] | {"challenge_only": True}
+        self.desk = Desk(self.db, [parent], SECRET, slug="joshi-abc")
+
+        def insert_cut(conn, gap_id, statement, position):
+            module = "Conjectures.Cuts.Task" + gap_id.removeprefix("L-joshi-abc-cut-")
+            gap = reductions.target({"id": gap_id, "statement": statement}, module)
+            stored = json.dumps(gap)
+            conn.execute("INSERT INTO cut_tasks VALUES (?, ?)", (gap_id, stored))
+            conn.execute("INSERT INTO cut_premises VALUES (1, ?, ?)", (position, gap_id))
+            conn.execute("INSERT INTO goldbach_task_openings VALUES (?, ?)", (gap_id, START))
+            return gap, stored
+
+        with self.desk.transaction(write=True) as conn:
+            conn.execute("INSERT INTO reductions VALUES (1, ?, ?, 'live', NULL)",
+                         (parent["id"], "Conjectures.Cuts.TestParent"))
+            frozen, stored = insert_cut(conn, closed, "∀ n : ℕ, n = n", 1)
+            insert_cut(conn, challenge, "True", 2)
+
+        old_claim = {"handle": "alice", "candidates": [closed]}
+        with patch.object(reductions, "CUT_CLAIMS_CLOSED", frozenset()):
+            code, receipt = self.request("claim", old_claim)
+        self.assertEqual(code, 201, receipt)
+        token = receipt["lease"]["token"]
+        self.assertEqual(self.request("claim", {"handle": "bob", "gap": closed}),
+                         (409, {"error": "claims_closed"}))
+        self.assertEqual(self.request("claim", {"handle": "bob"}),
+                         (409, {"error": "no_available_gap"}))
+        self.assertEqual(self.request("claim", {"handle": "bob", "candidates": [closed]}),
+                         (409, {"error": "no_available_gap", "reasons": {closed: "claims_closed"}}))
+        self.assertEqual(self.request("claim", {"handle": "bob", "candidates": [challenge]}),
+                         (409, {"error": "no_available_gap", "reasons": {challenge: "explicit_claim_only"}}))
+        code, explicit = self.request("claim", {"handle": "bob", "gap": challenge})
+        self.assertEqual(code, 201, explicit)
+        self.assertIs(explicit["gap"]["challenge_only"], True)
+
+        code, replay = self.request("claim", {**old_claim, "token": token})
+        self.assertEqual(code, 201, replay)
+        self.assertEqual(replay["lease"], receipt["lease"])
+        self.assertEqual(self.request("beat", {}, token=token)[0], 200)
+        self.assertEqual(self.submit(token)[0], 200)
+        auth = self.authorization(gap=closed, module=frozen["module"],
+                                  statement_sha256=reductions.digest(frozen["statement"]))
+        self.assertEqual(self.request("authorize", auth, sign=True), (200, {"authorized": True}))
+        self.assertEqual(self.desk.resolve_module(frozen["module"])["gap"],
+                         frozen | {"claims_closed": True, "parallel": True})
+
+        with self.desk.transaction(write=True) as conn:
+            detail = next(self.desk.research_gaps(conn, closed))
+            self.assertIs(detail["claims_closed"], True)
+            self.assertEqual(detail["cut_reason"], "claims_closed")
+            self.assertEqual(conn.execute("SELECT descriptor FROM cut_tasks WHERE id=?", (closed,)).fetchone()[0],
+                             stored)
+            children = [child for child, in conn.execute("SELECT child FROM cut_premises WHERE run=1 ORDER BY position")]
+            self.assertEqual(children, [closed, challenge])
+            statement = "∀ n : ℕ, n + 0 = n"
+            unreviewed = "L-joshi-abc-cut-" + reductions.digest("joshi-abc\n" + statement)[:24]
+            insert_cut(conn, unreviewed, statement, 3)
+
+        code, automatic = self.request("claim", {"handle": "carol"})
+        self.assertEqual(code, 201, automatic)
+        self.assertEqual(automatic["gap"]["id"], unreviewed)
+        code, shortlist = self.request("claim", {"handle": "dan", "candidates": [closed, challenge, unreviewed]},
+                                       ip="192.0.2.4")
+        self.assertEqual(code, 201, shortlist)
+        self.assertEqual(shortlist["gap"]["id"], unreviewed)
+        self.record(102, closed, "ACCEPTED")
+        self.assertEqual(self.desk.progress()[:2], (1, 4))
+
+    def test_claim_reports_exact_reasons_for_unknown_inactive_and_resolved_candidates(self):
+        orphan = "L-goldbach-cut-deadbeefdeadbeefdeadbeef"
+        with self.desk.transaction(write=True) as conn:
+            gap = reductions.target({"id": orphan, "statement": "2 = 2"}, "Conjectures.Cuts.Taskdeadbeefdeadbeefdeadbeef")
+            conn.execute("INSERT INTO cut_tasks VALUES (?, ?)", (orphan, json.dumps(gap)))
+            detail = next(self.desk.research_gaps(conn, orphan))
+            self.assertIs(detail["claims_closed"], True)
+            self.assertEqual(detail["claims_closed_reason"], "cut_inactive")
+            self.assertEqual(detail["cut_reason"], "cut_inactive")
+        self.record(201, GAPS[0]["id"], "ACCEPTED")
+        missing = "L-goldbach-cut-000000000000000000000000"
+        self.assertEqual(
+            self.request("claim", {"handle": "alice", "kind": "refute", "candidates": [missing, orphan, GAPS[0]["id"]]}),
+            (409, {"error": "no_available_gap", "reasons": {
+                missing: "unknown_gap",
+                orphan: "cut_inactive",
+                GAPS[0]["id"]: "already_resolved",
+            }}),
+        )
+        self.assertEqual(
+            self.request("claim", {"handle": "alice", "gap": GAPS[0]["id"]}),
+            (409, {"error": "no_available_gap", "reasons": {GAPS[0]["id"]: "already_resolved"}}),
+        )
+
+    def test_twin_primes_challenges_and_closed_generated_claims(self):
+        parent = {"id": "L-twin-primes-endpoint", "statement": "True", "challenge_only": True}
+        closed = "L-twin-primes-cut-eab152a8e7bb4b1e20729adb"
+        challenge = "L-twin-primes-cut-3567d85768c92b3b8658392f"
+        self.desk = Desk(self.db, [parent], SECRET, slug="twin-primes")
+        with self.desk.transaction(write=True) as conn:
+            conn.execute("INSERT INTO reductions VALUES (1, ?, ?, 'live', NULL)",
+                         (parent["id"], "Conjectures.Cuts.TestParent"))
+            for pos, (gap_id, statement) in enumerate(((closed, "True"), (challenge, "1 = 1"))):
+                module = "Conjectures.Cuts.Task" + gap_id.removeprefix("L-twin-primes-cut-")
+                gap = reductions.target({"id": gap_id, "statement": statement}, module)
+                conn.execute("INSERT INTO cut_tasks VALUES (?, ?)", (gap_id, json.dumps(gap)))
+                conn.execute("INSERT INTO cut_premises VALUES (1, ?, ?)", (pos, gap_id))
+                conn.execute("INSERT INTO goldbach_task_openings VALUES (?, ?)", (gap_id, START))
+
+        old_claim = {"handle": "alice", "candidates": [closed]}
+        with patch.object(reductions, "TWIN_PRIME_CUT_CLAIMS_CLOSED", frozenset()):
+            code, receipt = self.request("claim", old_claim)
+        self.assertEqual(code, 201, receipt)
+        self.assertEqual(self.request("claim", {"handle": "bob", "gap": closed}),
+                         (409, {"error": "claims_closed"}))
+        self.assertEqual(self.request("claim", {"handle": "bob"}),
+                         (409, {"error": "no_available_gap"}))
+        self.assertEqual(
+            self.request("claim", {"handle": "bob", "candidates": [parent["id"], closed, challenge]}),
+            (409, {"error": "no_available_gap", "reasons": {
+                parent["id"]: "explicit_claim_only",
+                closed: "claims_closed",
+                challenge: "explicit_claim_only",
+            }}),
+        )
+        for handle, gap_id in (("bob", challenge), ("carol", parent["id"])):
+            code, explicit = self.request("claim", {"handle": handle, "gap": gap_id})
+            self.assertEqual(code, 201, explicit)
+            self.assertIs(explicit["gap"]["challenge_only"], True)
+
+        token = receipt["lease"]["token"]
+        code, replay = self.request("claim", {**old_claim, "token": token})
+        self.assertEqual(code, 201, replay)
+        self.assertEqual(replay["lease"], receipt["lease"])
+        self.assertEqual(self.request("beat", {}, token=token)[0], 200)
+        self.assertEqual(self.submit(token)[0], 200)
+        gap = receipt["gap"]
+        auth = self.authorization(gap=closed, module=gap["module"],
+                                  statement_sha256=reductions.digest(gap["statement"]))
+        self.assertEqual(self.request("authorize", auth, sign=True), (200, {"authorized": True}))
 
     def request(self, path, body, *, token=None, sign=False, now=START, ip="2001:db8::1"):
         content = json.dumps(body, separators=(",", ":")).encode()
@@ -376,6 +564,82 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(self.status(START+1)["active"], 1)
         self.assertEqual(self.request("pending", {}, sign=True)[1]["pending"], [])
         self.assertEqual(self.request("claim", {"handle": "Dave", "gap": GAPS[0]["id"]})[0], 409)
+
+    def test_claim_receipt_reports_other_parallel_leases(self):
+        gap = GAPS[0] | {"parallel": True}
+        self.desk = Desk(self.db, [gap], SECRET)
+        first = self.request("claim", {"handle": "alice", "gap": gap["id"]})[1]
+        self.assertEqual(first["arbitration"]["other_active_leases"], 0)
+        self.assertTrue(first["arbitration"]["first_accepted_proof_wins"])
+        second = self.request("claim", {"handle": "bob", "gap": gap["id"]}, ip="192.0.2.9")[1]
+        self.assertEqual(second["arbitration"]["other_active_leases"], 1)
+        self.assertIn("already hold a lease", second["arbitration"]["note"])
+
+    def test_accepted_parallel_proof_records_who_superseded_the_lease(self):
+        gap = GAPS[0] | {"parallel": True}
+        self.desk = Desk(self.db, [gap], SECRET)
+        alice = self.request("claim", {"handle": "alice", "gap": gap["id"]})[1]["lease"]["token"]
+        bob = self.request("claim", {"handle": "bob", "gap": gap["id"]}, ip="192.0.2.9")[1]["lease"]["token"]
+        self.assertEqual(self.submit(bob, pr=9)[0], 200)
+        body = self.authorization(pr=9, handle="bob", run_id=202)
+        self.assertEqual(self.request("authorize", body, sign=True)[0], 200)
+        with patch("deploy.desk.time.time", return_value=START + 60):
+            self.record(202, gap["id"], "ACCEPTED")
+        code, payload = self.request("status", {}, token=alice, now=START + 60)
+        self.assertEqual(code, 200, payload)
+        self.assertEqual(payload["state"], "released")
+        self.assertEqual(payload["release_reason"], "superseded")
+        self.assertEqual(payload["superseded_by"], "bob")
+        self.assertEqual(payload["superseded_run_id"], 202)
+        self.assertEqual(payload["held_seconds"], 60)
+
+    def test_lease_arbiter_audits_and_credits_displaced_attempts(self):
+        from deploy import lease_arbiter
+        gap = GAPS[0] | {"parallel": True}
+        self.desk = Desk(self.db, [gap], SECRET)
+        alice = self.request("claim", {"handle": "alice", "gap": gap["id"]})[1]["lease"]["token"]
+        bob = self.request("claim", {"handle": "bob", "gap": gap["id"]}, ip="192.0.2.9")[1]["lease"]["token"]
+        self.assertEqual(self.submit(bob, pr=9)[0], 200)
+        body = self.authorization(pr=9, handle="bob", run_id=202)
+        self.assertEqual(self.request("authorize", body, sign=True)[0], 200)
+        with patch("deploy.desk.time.time", return_value=START + 3600):
+            self.record(202, gap["id"], "ACCEPTED")
+        with closing(lease_arbiter.open_desk(self.db)) as conn:
+            rows = lease_arbiter.displaced_leases(conn)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["handle"], "alice")
+            self.assertEqual(rows[0]["superseded_by"], "bob")
+            self.assertEqual(rows[0]["superseded_run_id"], 202)
+            self.assertEqual(rows[0]["held_minutes"], 60)
+            self.assertEqual(rows[0]["credited_points"], 0)
+            credited = lease_arbiter.credit_displaced(conn, rows, 0.25, 0, "superseded_by_parallel_proof", START)
+            self.assertEqual(len(credited), 1)
+            self.assertEqual(credited[0]["handle"], "alice")
+            self.assertGreater(credited[0]["points"], 0)
+            # Crediting twice must not pay the displaced holder twice.
+            self.assertEqual(
+                lease_arbiter.credit_displaced(conn, rows, 0.25, 0, "superseded_by_parallel_proof", START), []
+            )
+            adjustments = conn.execute(
+                "SELECT handle, points, reason, gap FROM point_adjustments"
+            ).fetchall()
+            self.assertEqual(len(adjustments), 1)
+            self.assertEqual(adjustments[0]["handle"], "alice")
+            self.assertEqual(adjustments[0]["reason"], "superseded_by_parallel_proof")
+        self.assertEqual(self.request("status", {}, token=alice, now=START + 3600)[1]["state"], "released")
+
+    def test_status_output_names_the_account_that_superseded_the_lease(self):
+        info = {
+            "gap": GAPS[0]["id"], "kind": "prove", "handle": "alice", "state": "released",
+            "release_reason": "superseded", "superseded_by": "bob", "superseded_run_id": 202,
+            "superseded_head": "b" * 40, "held_seconds": 3600,
+        }
+        with patch.object(cli, "poll_status", return_value=info), redirect_stdout(io.StringIO()) as out:
+            cli.show_status({"token": "x", "problem": "goldbach"})
+        printed = out.getvalue()
+        self.assertIn("Released:   superseded by @bob", printed)
+        self.assertIn("Superseded: @bob (run 202)", printed)
+        self.assertIn("do not resubmit it here", printed)
 
     def test_statement_changed_after_claim_cannot_authorize(self):
         self.assertEqual(self.submit(self.claim())[0], 200)
