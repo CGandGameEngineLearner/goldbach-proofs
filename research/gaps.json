@@ -13702,6 +13702,36 @@
       "route_source": "arc-budget"
     },
     {
+      "id": "L-goldbach-red-team-a-circle-primorial-cutoff-gap",
+      "statement": "by\n  classical\n  exact\n    let w := fun k : ℕ => if k.Prime then Real.log k else 0\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let S := fun (n : ℕ) (t : ℝ) => ∑ k ∈ Finset.range (n+1), (w k : ℂ) * e (k*t)\n    let A := fun (n Q : ℕ) (r : ℕ → ℕ → ℝ) => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ Q ∧ a ≤ q ∧ a.Coprime q ∧ |t - (a:ℝ)/q| ≤ r q a * Q / ((q:ℝ)*n)}\n    let R := fun n : ℕ => ∑ k ∈ Finset.range (n+1), w k * w (n-k)\n    let twin := fun p : ℕ => if p.Prime ∧ 2 < p then 1 - 1/((p:ℝ)-1)^2 else 1\n    let ss := fun n : ℕ => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ n.primeFactors.filter (2 < ·), (((p:ℝ)-1)/((p:ℝ)-2))\n    let minor := fun (n Q : ℕ) (u : ℝ) =>\n      (intervalIntegral ((A n Q (fun _ _ => u))ᶜ.indicator\n        (fun t => (S n t)^2 * e (-(n:ℝ)*t))) (0:ℝ) 1 MeasureTheory.volume).re\n    let major := fun (n Q : ℕ) (u : ℝ) =>\n      (intervalIntegral ((A n Q (fun _ _ => u)).indicator\n        (fun t => (S n t)^2 * e (-(n:ℝ)*t))) (0:ℝ) 1 MeasureTheory.volume).re\n    ((∀ n : ℕ, 4 ≤ n → Even n → (¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n) →\n      ∀ Q : ℕ, ∀ u : ℝ, minor n Q u = -major n Q u) ∧\n    Multipliable twin ∧ ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      1 ≤ ss n ∧ ∀ Q : ℕ, n ≤ Q^16 → Q^12 ≤ n → ∀ u : ℝ, 1/2 ≤ u → u ≤ 2 →\n        |minor n Q u - (R n - n * ss n)| ≤ C*n/(Real.log n)^2 ∧\n        ((¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n) →\n          |minor n Q u + n * ss n| ≤ C*n/(Real.log n)^2)) ∧\n    ∀ B : ℕ, 2 ≤ B → ∃ c : ℝ, 0 < c ∧ ∃ Y : ℕ, 2 ≤ Y ∧ ∀ y ≥ Y,\n      let n := ∏ p ∈ (Finset.Icc 2 y).filter Nat.Prime, p\n      let Q₀ := (Nat.log 2 (n+2))^B\n      let Q₁ := ⌊(n:ℝ)^(1/14:ℝ)⌋₊\n      c*(n:ℝ)*ss n ≤ major n Q₁ 1 - major n Q₀ 1",
+      "plain_statement": {
+        "zh": "红队 A · 每个固定对数幂截断在素数连乘目标上漏掉正比例有符号主弧质量",
+        "en": "Red A · Every fixed logarithmic cutoff loses positive signed major-arc mass at primorial targets"
+      },
+      "brief": {
+        "zh": "待证。在已验收的幂次截断公式之外，对每个固定整数 B≥2，比较同一素数连乘偶数 N 的 Q₀=⌊log₂(N+2)⌋ᴮ 与 Q₁=⌊N^(1/14)⌋。证明高截断主弧实部减低截断主弧实部至少 c_B N𝔖(N)。在 primorial 的正 Ramanujan 系数中，控制含足够多 [√y,y] 素因子的模数权重，得到漏掉的质量。另核非因子模数的绝对和、低端的截断 sinc² 核和主弧素数近似。 可使用全站已核验模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找并逐行导入，gap.imports 列出建议模块。社区模块及传递依赖合计最多 16 个。",
+        "en": "In addition to the verified power-cutoff formula, compare Q₀=floor(log₂(N+2))^B and Q₁=floor(N^(1/14)) for each fixed integer B≥2 at primorial targets N. Seek a positive lower bound c_B N times the singular series for the difference of the signed major arcs. Use the weights of divisors with sufficiently many prime factors in [sqrt(y),y]. Bound the absolute contribution from nondivisor moduli, the truncated sinc² kernel and the prime approximation. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import them on separate lines. See gap.imports for suggestions. Use at most 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/444ced06a832bd71f7b11215de1dce4798edbd3e/lean/Conjectures/Goldbach/RedTeamBCircleSignedMiss.lean",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-red-team-b-circle-signed-miss",
+        "L-goldbach-red-team-a-circle-absolute-mass"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedTeamACirclePrimorialCutoffGap",
+      "file": "lean/Conjectures/Goldbach/RedTeamACirclePrimorialCutoffGap.lean",
+      "track": "arc-budget",
+      "route_source": "arc-budget",
+      "imports": [
+        "Conjectures.Goldbach.RedTeamBCircleSignedMiss",
+        "Conjectures.Goldbach.RedTeamACircleAbsoluteMass"
+      ]
+    },
+    {
       "id": "L-goldbach-red-team-b-circle-signed-miss",
       "statement": "by\n  classical\n  exact\n    let w := fun k : ℕ => if k.Prime then Real.log k else 0\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let S := fun (n : ℕ) (t : ℝ) => ∑ k ∈ Finset.range (n+1), (w k : ℂ) * e (k*t)\n    let A := fun (n Q : ℕ) (r : ℕ → ℕ → ℝ) => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ Q ∧ a ≤ q ∧ a.Coprime q ∧ |t - (a:ℝ)/q| ≤ r q a * Q / ((q:ℝ)*n)}\n    let R := fun n : ℕ => ∑ k ∈ Finset.range (n+1), w k * w (n-k)\n    let twin := fun p : ℕ => if p.Prime ∧ 2 < p then 1 - 1/((p:ℝ)-1)^2 else 1\n    let ss := fun n : ℕ => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ n.primeFactors.filter (2 < ·), (((p:ℝ)-1)/((p:ℝ)-2))\n    let minor := fun (n Q : ℕ) (u : ℝ) =>\n      (intervalIntegral ((A n Q (fun _ _ => u))ᶜ.indicator\n        (fun t => (S n t)^2 * e (-(n:ℝ)*t))) (0:ℝ) 1 MeasureTheory.volume).re\n    let major := fun (n Q : ℕ) (u : ℝ) =>\n      (intervalIntegral ((A n Q (fun _ _ => u)).indicator\n        (fun t => (S n t)^2 * e (-(n:ℝ)*t))) (0:ℝ) 1 MeasureTheory.volume).re\n    (∀ n : ℕ, 4 ≤ n → Even n → (¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n) →\n      ∀ Q : ℕ, ∀ u : ℝ, minor n Q u = -major n Q u) ∧\n    Multipliable twin ∧ ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      1 ≤ ss n ∧ ∀ Q : ℕ, n ≤ Q^16 → Q^12 ≤ n → ∀ u : ℝ, 1/2 ≤ u → u ≤ 2 →\n        |minor n Q u - (R n - n * ss n)| ≤ C*n/(Real.log n)^2 ∧\n        ((¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n) →\n          |minor n Q u + n * ss n| ≤ C*n/(Real.log n)^2)",
       "plain_statement": {
@@ -21322,6 +21352,36 @@
       "route_source": "li-liu-spectral"
     },
     {
+      "id": "L-goldbach-red-team-b-spectral-real-low-rank",
+      "statement": "by\n  classical\n  exact\n    let alpha : ℕ → ℝ := fun N => 1 / Real.log N\n    let beta : ℝ := 1 / 8\n    let strip : ℕ → Set ℂ := fun N => {s | alpha N < s.re ∧ s.re < beta}\n    let hardyWeight : ℕ → ℝ → ℝ := fun N τ =>\n      Real.exp (2 * alpha N * τ) + Real.exp (2 * beta * τ)\n    let measure : ℕ → MeasureTheory.Measure ℝ := fun N =>\n      MeasureTheory.Measure.withDensity MeasureTheory.volume\n        (fun τ => ENNReal.ofReal (hardyWeight N τ))\n    let H : ℕ → Type := fun N => MeasureTheory.Lp ℂ 2 (measure N)\n    let evalIntegrand : (N : ℕ) → H N → ℂ → ℝ → ℂ :=\n      fun N v s τ => v τ * Complex.exp (s * τ)\n    let eval : (N : ℕ) → H N → ℂ → ℂ := fun N v s =>\n      (↑(Real.sqrt (2 * Real.pi)) : ℂ)⁻¹ * ∫ τ : ℝ, evalIntegrand N v s τ\n    let twin : ℕ → ℝ := fun p =>\n      if p.Prime ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let sigma : ℕ → ℝ := fun N => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ N.primeFactors.filter (2 < ·), (((p : ℝ) - 1) / ((p : ℝ) - 2))\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) (_ : NeZero d), d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let diagonal : ℕ → ℂ → ℕ → ℂ := fun N w n =>\n      if 0 < n ∧ Nat.Coprime n N then\n        (↑(ArithmeticFunction.vonMangoldt n) : ℂ) ^ 2 / (n : ℂ) ^ (1 + w) else 0\n    let euler : ℕ → ℂ → ℕ → ℂ := fun N w p =>\n      if p.Prime ∧ 2 < p ∧ ¬ p ∣ N then 1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2) else 1\n    let gammaRatio : ℂ → ℂ := fun s =>\n      Complex.Gamma ((3 / 2 - s) / 2) / Complex.Gamma ((3 / 2 + s) / 2)\n    let logDeriv : (N : ℕ) → [NeZero N] → DirichletCharacter ℂ N → ℂ → ℂ :=\n      fun _ _ χ s => deriv χ.LFunction (1 / 2 + s) / χ.LFunction (1 / 2 + s)\n    let kernel : (N : ℕ) → [NeZero N] → ℂ → ℂ → ℂ := fun N _ s z =>\n      let w := s + star z\n      let P := (2 / (N.totient : ℂ)) *\n        ∑ χ ∈ Finset.univ.filter (fun χ : DirichletCharacter ℂ N => χ (-1) = -1),\n          logDeriv N χ s * star (logDeriv N χ z)\n      let M := (↑(sigma N) : ℂ) * ((Real.pi : ℂ) / N) ^ w *\n        (∏' p : ℕ, euler N w p) * riemannZeta (1 - w) * gammaRatio s * gammaRatio (star z)\n      (P - (∑' n : ℕ, diagonal N w n) - M) / ((1 + s) * (1 + star z))\n    let realizes : (N : ℕ) → [NeZero N] → (H N →L[ℂ] H N) → Prop :=\n      fun N _ T => ∀ s z : ℂ, s ∈ strip N → z ∈ strip N →\n        Summable (fun n => ‖diagonal N (s + star z) n‖) ∧\n        Multipliable (euler N (s + star z)) ∧\n        (∀ χ : DirichletCharacter ℂ N, χ (-1) = -1 →\n          χ.LFunction (1 / 2 + s) ≠ 0 ∧ χ.LFunction (1 / 2 + z) ≠ 0) ∧\n        (∀ v : H N, MeasureTheory.Integrable (evalIntegrand N v s) ∧\n          MeasureTheory.Integrable (evalIntegrand N v z)) ∧\n        ∃ k : H N, (∀ v : H N, eval N v z = inner ℂ k v) ∧ eval N (T k) s = kernel N s z\n    let spectrum : (N : ℕ) → [NeZero N] → (HilbertBasis ℕ ℂ (H N)) → (ℕ → ℝ) → Prop :=\n      fun N _ basis mu => ∃ T : H N →L[ℂ] H N,\n        realizes N T ∧ IsCompactOperator T ∧ IsSelfAdjoint T ∧\n          Summable (fun j => mu j ^ 2) ∧\n          (∀ j, T (basis j) = (↑(mu j) : ℂ) • basis j)\n    let rho : ℝ → ℝ := fun u =>\n      if 0 < u ∧ u < 1 then Real.exp (-1 / (u * (1 - u))) else 0\n    let theta : ℕ → ℝ := fun p => if p.Prime then Real.log p else 0\n    let mass : ℝ := ∫ u : ℝ, rho u ^ 2\n    let energy : ℝ := ∫ u : ℝ, deriv rho u ^ 2\n    let U : ℕ → ℝ := fun l =>\n      Real.exp 2 / (2 * Real.pi) * (1 + 256 * (l : ℝ) ^ 2 * energy / mass)\n    let centralMass : ℕ → ℝ := fun N =>\n      (∑ m ∈ (Finset.Ico 1 N).filter (fun m : ℕ =>\n        (m : ℝ) / N ∈ Set.Icc (3 / 8 : ℝ) (5 / 8)),\n        theta m * theta (N - m)) / N\n    Multipliable twin ∧ 0 < mass ∧ ∃ N₀ : ℕ,\n      ∀ (N : ℕ) [NeZero N], N₀ ≤ N → Even N → Real.exp 10 < (N : ℝ) →\n        localGRH N → 1 ≤ sigma N →\n        ∃ (basis : HilbertBasis ℕ ℂ (H N)) (mu : ℕ → ℝ), spectrum N basis mu ∧\n          ∀ l : ℕ, 1 ≤ l → l^3 ≤ N → centralMass N ≤ mass*sigma N/(32*(l:ℝ)) →\n          ∃ ix : Fin (2*l) → ℕ, Function.Injective ix ∧\n            ∀ i, sigma N/(4*U l) < mu (ix i)",
+      "plain_statement": {
+        "zh": "红队 B · 用实结构在真算子上取得多尺度低阈值正谱重数",
+        "en": "Red B · Use the real structure of the true operator to obtain positive rank at many low thresholds"
+      },
+      "brief": {
+        "zh": "待证。保持李–刘原核的逐点实现、收敛性、紧自伴和局部 Dirichlet GRH。在同一谱分解，对每个 1≤l≤N^(1/3)，若中央真素数质量至多 mass·𝔖(N)/(32l)，证明严格超过 𝔖(N)/(4U_l) 的特征值按重数至少 2l 个。用固定的镜像 bump，并追踪其 L∞ 平方随 l 增长的素数幂误差。通过 χ 与共轭特征配对证明 T_N 与逐点复共轭交换，再在实 Hilbert 空间应用极小极大原理。 可使用全站已核验模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找并逐行导入，gap.imports 列出建议模块。社区模块及传递依赖合计最多 16 个。",
+        "en": "Keep the original Li–Liu kernel realization, its convergence, compact self-adjointness and local Dirichlet GRH. In one spectral decomposition, for every 1≤l≤N^(1/3) prove at least 2l eigenvalues strictly above the threshold 𝔖(N)/(4U_l), provided the central prime-pair mass is at most mass·𝔖(N)/(32l). Use the same reflected bumps and track the l-dependent sup norm in the prime-power error. Pair conjugate characters, show that the operator commutes with complex conjugation, and apply the min-max principle in the real Hilbert space. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import them on separate lines. See gap.imports for suggestions. Use at most 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/html/2610.15784v1",
+      "program": "grh",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-li-liu-hypothesis-s-refutation",
+        "L-goldbach-li-liu-prime-power-removal"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedTeamBSpectralRealLowRank",
+      "file": "lean/Conjectures/Goldbach/RedTeamBSpectralRealLowRank.lean",
+      "track": "li-liu-spectral",
+      "route_source": "li-liu-spectral",
+      "imports": [
+        "Conjectures.Goldbach.LiLiuHypothesisSRefutation",
+        "Conjectures.Goldbach.LiLiuPrimePowerRemoval"
+      ]
+    },
+    {
       "id": "L-goldbach-linnik-asymmetric-support-surplus",
       "statement": "by\n  classical\n  exact let W := fun (k n : ℕ) => ∃ (p : ℕ) (e : Fin k → ℕ), Nat.Prime p ∧ n = p + ∑ i, 2^(e i+1); ∃ c : ℝ, 0 < c ∧ ∃ T : ℕ, ∀ N ≥ T, Even N → let U := (Finset.Ioo 0 N).filter Odd; (1+c)*(U.card:ℝ) ≤ ((U.filter (W 2)).card:ℝ)+((U.filter (W 3)).card:ℝ)",
       "plain_statement": {
@@ -24661,6 +24721,34 @@
       "route_source": "progressions"
     },
     {
+      "id": "L-goldbach-red-team-a-huang-li-twisted-shadow",
+      "statement": "by\n  classical\n  exact\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let w := fun n p : ℕ => if p ≤ n ∧ p.Prime then Real.log p else 0\n    let rep := fun (v : ℕ → ℝ) (m : ℕ) => ∑ k ∈ Finset.range (m+1), v k * v (m-k)\n    let pairs := fun n m : ℕ => ((Finset.range (m+1)).filter (fun k =>\n      k ≤ n ∧ m-k ≤ n ∧ k.Prime ∧ (m-k).Prime)).card\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      ∃ h : ℕ → ℝ, (∀ k, 0 ≤ h k ∧ h k ≤ 2*w n k) ∧ rep h n = 0 ∧\n        (∀ t : ℝ, ‖∑ k ∈ Finset.range (n+1), ((h k - w n k : ℝ) : ℂ)*e (k*t)‖\n          ≤ C * Real.sqrt n * (Real.log n)^2) ∧\n        (∀ m ≤ 2*n, m ≠ n →\n          |rep h m - rep (w n) m| ≤ C*(Real.log n)^2 *\n            (1 + Real.sqrt ((pairs n m:ℝ)*Real.log n))) ∧\n        (∀ Q : ℕ, 1 ≤ Q → Q ≤ n →\n          let δ := fun k : ℕ => h k - w n k\n          let v := fun k : ℕ => δ k * (ArithmeticFunction.moebius (n-k) : ℝ)\n          let total := fun (f : ℕ → ℝ) (y : ℕ) => ∑ k ∈ Finset.Icc 1 y, f k\n          let prog := fun (f : ℕ → ℝ) (q r y : ℕ) =>\n            ∑ k ∈ (Finset.Icc 1 y).filter (fun k => k % q = r), f k\n          let a := fun q : ℕ => (Finset.range ((n+1)*q+1)).sup' (by simp) (fun i =>\n            if (i%q).Coprime q then |prog δ q (i%q) (i/q)| else 0)\n          let b := fun q : ℕ => (Finset.range (n*q+1)).sup' (by simp) (fun i =>\n            if (i%q).Coprime q then\n              |prog v q (i%q) (i/q) - total v (i/q)/(q.totient:ℝ)| else 0)\n          (∑ q ∈ Finset.Icc 1 Q, (a q + b q))\n            ≤ C*Real.sqrt ((n:ℝ)*Q)*(Real.log n)^3)",
+      "plain_statement": {
+        "zh": "红队 A · 保留 Huang–Li 两族分布统计的无配对权",
+        "en": "Red A · Match both Huang–Li distribution tests with a weight that has no prime pair"
+      },
+      "brief": {
+        "zh": "待证。沿用已验收的 Linnik 红 A 的非负素数权、零目标卷积、全频率与其余移位误差。额外要求同一权对每个 1≤Q≤N 保留 Huang–Li 的普通与 Möbius 扭曲分布统计，累计扰动至多 C√(NQ)log³N。高次素数幂保留 Λ 原权。按反射对独立染色，对单条进程用其长度 N/q+1 跟踪方差，再对截断、模数和剩余类取并集。扭曲项保留原定理的全段中心化。 可使用全站已核验模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找并逐行导入，gap.imports 列出建议模块。社区模块及传递依赖合计最多 16 个。",
+        "en": "Keep the Fourier and off-target estimates in the verified Linnik Red A theorem. For the same weight, bound the summed perturbations in the two Huang–Li distribution tests by C sqrt(NQ) log³N for each 1≤Q≤N. Keep the von Mangoldt weights on higher prime powers. Color reflection pairs independently. Use N/q+1 for the size of each progression and take a union bound over truncations, moduli and residues. Retain the original centering in the twisted test. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import them on separate lines. See gap.imports for suggestions. Use at most 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/html/2005.03811v2#Ch0.S1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-red-team-a-linnik-shift-shadow"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedTeamAHuangLiTwistedShadow",
+      "file": "lean/Conjectures/Goldbach/RedTeamAHuangLiTwistedShadow.lean",
+      "track": "progressions",
+      "route_source": "progressions",
+      "imports": [
+        "Conjectures.Goldbach.RedTeamALinnikShiftShadow"
+      ]
+    },
+    {
       "id": "L-goldbach-seven-factor-product-shift",
       "statement": "let bad := fun n : ℕ => 6 ∣ n ∧ ¬ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p+q=n ∧ (2*p*q+1).primeFactorsList.length ≤ 7; ∀ A : ℕ, ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → (((@Finset.filter ℕ bad (Classical.decPred bad) (Finset.Ioc (X/2) X)).card : ℝ)*(Real.log (X : ℝ))^A) ≤ (X : ℝ)",
       "plain_statement": {
@@ -26107,6 +26195,34 @@
       "route_source": "representations"
     },
     {
+      "id": "L-goldbach-red-team-a-frey-joint-trace-shadow",
+      "statement": "by\n  classical\n  exact\n    let J := fun (l u q r : ℕ) => (Finset.Icc l u).filter (fun a => a % q = r)\n    let tr := fun (n a ell : ℕ) => -∑ x ∈ Finset.range ell,\n      jacobiSym ((x:ℤ)*((x:ℤ)-a)*((x:ℤ)-n)) ell\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ a ∈ U, n-a ∉ U) ∧\n          (∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n            let err := |2*((U ∩ J l u q r).card:ℝ) - ((E ∩ J l u q r).card:ℝ)|\n            err ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ a ∈ E, a.Prime) → err ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))) ∧\n          (∀ l u q r ell j : ℕ, l ≤ u → u ≤ n → 0 < q → r < q → q ≤ Nat.log 2 n →\n            ell.Prime → j.Prime → 2 < ell → 2 < j → ell ≠ j →\n            (ell:ℝ) ≤ (n:ℝ)^(1/100:ℝ) → (j:ℝ) ≤ (n:ℝ)^(1/100:ℝ) →\n            ∀ t s : ℤ,\n              let F := (J l u q r).filter (fun a => a < n ∧ 0 < a ∧\n                ¬ ell ∣ n*a*(n-a) ∧ ¬ j ∣ n*a*(n-a) ∧ tr n a ell = t ∧ tr n a j = s)\n              |2*((U ∩ F).card:ℝ) - ((E ∩ F).card:ℝ)| ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n                ((∀ a ∈ E, a.Prime) →\n                  |2*((U ∩ F).card:ℝ) - ((E ∩ F).card:ℝ)| ≤\n                    C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ)))",
+      "plain_statement": {
+        "zh": "红队 A · 保留两处 Frey Frobenius 迹的进程计数仍可避开反射配对",
+        "en": "Red A · Match progression counts for two Frey Frobenius traces while avoiding reflection pairs"
+      },
+      "brief": {
+        "zh": "待证。保留已验收几何红 A 对任意 E 和每条进程窗的误差。对每对不同的好约化素位 ℓ,j≤N^(1/100)，在 q≤log₂N 的每条进程窗再同时按两处迹筛选，要求同一个 U 也达到原误差阶。好约化用 ℓ∤Na(N−a) 判定，迹用曲线 y²=x(x−a)(x−N) 的 Jacobi 和计算。按反射对做部分染色，并估计切分成迹纤维后新增行的熵成本。 可使用全站已核验模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找并逐行导入，gap.imports 列出建议模块。社区模块及传递依赖合计最多 16 个。",
+        "en": "Keep the verified geometry Red A bounds for every progression window. On windows with q≤log₂N, require the same bound after restricting to any two trace values at distinct good primes up to N^(1/100). Good reduction is tested by nondivisibility of Na(N−a). Compute the traces of y²=x(x−a)(x−N) by Jacobi sums. Use reflection-pair partial coloring and estimate the additional entropy of the trace fibers. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import them on separate lines. See gap.imports for suggestions. Use at most 16 community modules including transitive dependencies."
+      },
+      "source": "https://wstein.org/Tables/antwerp/tate/tate.pdf",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-red-team-a-geometry-progression-shadow"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedTeamAFreyJointTraceShadow",
+      "file": "lean/Conjectures/Goldbach/RedTeamAFreyJointTraceShadow.lean",
+      "track": "representations",
+      "route_source": "representations",
+      "imports": [
+        "Conjectures.Goldbach.RedTeamAGeometryProgressionShadow"
+      ]
+    },
+    {
       "id": "L-goldbach-red-team-a-geometry-progression-shadow",
       "statement": "by\n  classical\n  exact\n    let prog := fun (l h q r : ℕ) => (Finset.Icc l h).filter (fun k => k % q = r)\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ k ∈ U, n-k ∉ U) ∧\n          ∀ l h q r : ℕ, l ≤ h → h ≤ n → 0 < q → r < q →\n            let d := |2 * ((U ∩ prog l h q r).card:ℝ) - ((E ∩ prog l h q r).card:ℝ)|\n            d ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ p ∈ E, Nat.Prime p) → d ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))",
       "plain_statement": {
@@ -26133,6 +26249,36 @@
       "module": "Conjectures.Goldbach.RedTeamAGeometryProgressionShadow",
       "track": "representations",
       "route_source": "representations"
+    },
+    {
+      "id": "L-goldbach-red-team-a-quota-higher-degree-shadow",
+      "statement": "by\n  classical\n  exact\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let w := fun n p : ℕ => if p ≤ n ∧ p.Prime then Real.log p else 0\n    let rep := fun (v : ℕ → ℝ) (m : ℕ) => ∑ k ∈ Finset.range (m+1), v k * v (m-k)\n    let pairs := fun n m : ℕ => ((Finset.range (m+1)).filter (fun k =>\n      k ≤ n ∧ m-k ≤ n ∧ k.Prime ∧ (m-k).Prime)).card\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      ∃ h : ℕ → ℝ, (∀ k, 0 ≤ h k ∧ h k ≤ 2*w n k) ∧ rep h n = 0 ∧\n        (∀ t : ℝ, ‖∑ k ∈ Finset.range (n+1), ((h k - w n k : ℝ) : ℂ)*e (k*t)‖\n          ≤ C * Real.sqrt n * (Real.log n)^2) ∧\n        (∀ m ≤ 2*n, m ≠ n →\n          |rep h m - rep (w n) m| ≤ C*(Real.log n)^2 *\n            (1 + Real.sqrt ((pairs n m:ℝ)*Real.log n))) ∧\n        (∀ k Q : ℕ, (k = 3 ∨ k = 4) → Q ≤ 4*n+2 →\n          let F := (((Finset.Icc 3 n).filter Nat.Prime).powersetCard k).filter (fun J =>\n            let s := ∑ p ∈ J, p\n            Q ≤ s+2 ∧ s < Q)\n          let B := fun v : ℕ → ℝ => ∑ J ∈ F, ∏ p ∈ J, v p\n          |B h - B (w n)| ≤ C*(n:ℝ)^((k:ℝ)-3/2)*(Real.log n)^(k+1))",
+      "plain_statement": {
+        "zh": "红队 A · 消去目标配额的一阶类并保留完整邻域的高阶质量",
+        "en": "Red A · Erase first homology at the target quota while matching nearby higher-degree masses"
+      },
+      "brief": {
+        "zh": "待证。保留 Linnik 红 A 的全部对数加权 Fourier 与非目标二元估计。对同一个无配对权 h，在所有配额 Q≤4N+2 上同时近似配额复形第 2、3 阶的加权质量。每个相异奇素数顶点集合 J 在 Q−2≤∑J<Q 时贡献 ∏_{p∈J}h(p)，按 |J|=3、4 分层。误差须至多 C N^(|J|−3/2)log^(|J|+1)N。先拆出包含完整反射对的集合，再对反射块使用有界差分。 可使用全站已核验模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找并逐行导入，gap.imports 列出建议模块。社区模块及传递依赖合计最多 16 个。",
+        "en": "Keep the verified Linnik Red A Fourier and off-target bounds. Use the same weight to approximate the weighted degree-two and degree-three masses at every quota Q≤4N+2. A set J of distinct odd prime vertices contributes the product of its vertex weights when Q−2≤sum J<Q. The error must be at most C N^(|J|−3/2) log^(|J|+1)N. Separate vertex sets that contain a complete reflection pair, then use bounded differences on the reflection blocks. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import them on separate lines. See gap.imports for suggestions. Use at most 16 community modules including transitive dependencies."
+      },
+      "source": "https://arxiv.org/pdf/1104.4324",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-red-team-a-linnik-shift-shadow",
+        "L-goldbach-log-correlation-iff"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedTeamAQuotaHigherDegreeShadow",
+      "file": "lean/Conjectures/Goldbach/RedTeamAQuotaHigherDegreeShadow.lean",
+      "track": "representations",
+      "route_source": "representations",
+      "imports": [
+        "Conjectures.Goldbach.RedTeamALinnikShiftShadow",
+        "Conjectures.Goldbach.LogCorrelationIff"
+      ]
     },
     {
       "id": "L-goldbach-reflected-divisor-exact-split",
@@ -26529,6 +26675,36 @@
       "route_source": "rough-fifth-parity",
       "imports": [
         "Conjectures.Goldbach.RoughFifthMass",
+        "Conjectures.Goldbach.RoughFifthSquareError",
+        "Conjectures.Goldbach.RoughFifthBridge"
+      ]
+    },
+    {
+      "id": "L-goldbach-red-team-b-rough-triples-short-cells",
+      "statement": "by\n  classical\n  exact\n    let D := fun n : ℕ =>\n      ∏ p ∈ n.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2)\n    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ l u q r : ℕ, n < 3*l → l ≤ u → 3*u < 2*n →\n        (n:ℝ)^(4/5:ℝ) ≤ ((u+1-l:ℕ):ℝ) →\n        1 ≤ q → q ≤ (Nat.log 2 n)^2 → r < q → r.Coprime q →\n        (n-r).Coprime q →\n        let S := (Finset.Icc l u).filter (fun p => p.Prime ∧ p % q = r ∧\n          Squarefree (n-p) ∧ ArithmeticFunction.cardFactors (n-p) = 3 ∧ n < (n-p).minFac^4)\n        c*D n*((u+1-l:ℕ):ℝ)/((q.totient:ℝ)*(Real.log n)^2) ≤ (S.card:ℝ)",
+      "plain_statement": {
+        "zh": "红队 B · 在中央短窗的每个可容许格内定位三处不同的粗坏素位",
+        "en": "Red B · Locate three distinct rough complement factors in every admissible central short-window cell"
+      },
+      "brief": {
+        "zh": "待证。取中央三分窗内长度 H≥N^(4/5) 的任一整数窗及 q≤(log₂N)² 的任一可容许类 r。数本类内 p 为素数，且 N−p 恰是三个不同且均超过 N^(1/4) 的素数之积。求统一下界 c D(N)H/(φ(q)log²N)。可先固定两个较小因子在互不交叠的乘积盒，把 p 和末因子放回同一局部条件。先核切换后短窗长度和模数水平。 可使用全站已核验模块。到 https://jenkins-hook.goldbach.tech/verified-imports.json 查找并逐行导入，gap.imports 列出建议模块。社区模块及传递依赖合计最多 16 个。",
+        "en": "Use any interval of length H≥N^(4/5) in the central third and any admissible residue r modulo q≤(log₂N)². Count primes p for which N−p is a product of three distinct primes above N^(1/4). Seek a uniform lower bound c D(N)H/(φ(q)log²N). Try disjoint boxes for the two smaller factors and keep the short-window and residue constraints on p and the last factor after switching. You may use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json and import them on separate lines. See gap.imports for suggestions. Use at most 16 community modules including transitive dependencies."
+      },
+      "source": "https://terrytao.wordpress.com/2015/01/29/254a-supplement-5-the-linear-sieve-and-chens-theorem-optional/",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-rough-fifth-square-error",
+        "L-goldbach-rough-fifth-bridge"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedTeamBRoughTriplesShortCells",
+      "file": "lean/Conjectures/Goldbach/RedTeamBRoughTriplesShortCells.lean",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity",
+      "imports": [
         "Conjectures.Goldbach.RoughFifthSquareError",
         "Conjectures.Goldbach.RoughFifthBridge"
       ]
