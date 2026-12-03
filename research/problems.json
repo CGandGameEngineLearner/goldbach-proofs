@@ -34333,6 +34333,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1110",
+        "plain_statement": {
+          "zh": "Erdős #1110 · 两个互素底数的不可表示数及其密度",
+          "en": "Erdős #1110 · Density and coprime families of nonrepresentable integers for two bases"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1110 。两个互素底数的不可表示数及其密度。 须同时证明互素族与密度结论。可表示性按整除反链定义；精确计数用指数矩形递推。Yu–Chen 范围内不可表示数的自然密度等于 1。其余五对底数拟以可表示数具有正下密度为审核目标，其中 (9,2)、(5,3) 是猜想。另见已有互素族提案 #7706、证明 PR #7567。",
+          "en": "Let $p>q\\geq 2$ be two coprime integers. We call $n$ representable if it is the sum of integers of the form $p^kq^l$, none of which divide each other. If $\\{p,q\\}\\neq \\{2,3\\}$ then what can be said about the density of non-representable numbers? Are there infinitely many coprime non-representable numbers? Original question: https://www.erdosproblems.com/1110 Both the density and coprime-family questions are included. Count the complement exactly by a rectangle recurrence on exponents. Its density is one in the Yu–Chen ranges. The proposed target in the five remaining pairs is positive lower density of representables, conjectural in particular for (9,2) and (5,3). See #7706 and the existing coprime-family proof submission #7567."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ p q : ℕ, 2 ≤ q → q < p → Nat.Coprime p q → (p,q) ≠ (3,2) →\n  let rep (n : ℕ) : Prop := ∃ T : Finset ℕ,\n    (∀ t ∈ T, ∃ i j : ℕ, t = p^i * q^j) ∧\n    (∀ a ∈ T, ∀ b ∈ T, a ≠ b → ¬ a ∣ b) ∧ T.sum id = n\n  let sums : ℕ → ℕ → Finset ℕ := Nat.rec (fun _ => {0})\n    (fun j prev h => prev h ∪ (Finset.range h).biUnion (fun a =>\n      (prev (h-a-1)).image (fun z => p^a*q^j + p^(a+1)*z)))\n  let count (X : ℕ) := ((Finset.Icc 1 X).filter (fun n => ¬ rep n)).card\n  let missing (X : ℕ) : ℝ := (count X : ℝ) / X\n  let small : Prop := (q = 2 ∧ p ∈ ({5,7,9} : Finset ℕ)) ∨\n    (q = 3 ∧ p ∈ ({4,5} : Finset ℕ))\n  (∀ X : ℕ, 0 < X →\n    count X = ((Finset.Icc 1 X) \\ sums (Nat.log q X + 1) (Nat.log p X + 1)).card) ∧\n  (¬ small → Tendsto missing atTop (nhds 1)) ∧\n  (small → ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ X : ℕ in atTop, missing X ≤ 1 - δ) ∧\n  ∃ A : Set ℕ, A.Infinite ∧ A.Pairwise Nat.Coprime ∧\n    ∀ n ∈ A, 0 < n ∧ Nat.Coprime n (p*q) ∧ ¬ rep n\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/1110.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1110.lean",
+        "module": "Conjectures.Erdos.P1110",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1111",
         "plain_statement": {
           "zh": "Erdős #1111 · 无跨边的高色数顶点集",
@@ -42303,6 +42323,12 @@
             "id": "L-erdos-p111",
             "zh": "Erdős #111 · 不可数色数图的二分化删边函数",
             "en": "Erdős #111 · Edge deletions to bipartize finite subgraphs of an uncountably chromatic graph",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1110",
+            "zh": "Erdős #1110 · 两个互素底数的不可表示数及其密度",
+            "en": "Erdős #1110 · Density and coprime families of nonrepresentable integers for two bases",
             "route_source": "problems"
           },
           {
