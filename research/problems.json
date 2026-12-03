@@ -38713,6 +38713,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p592",
+        "plain_statement": {
+          "zh": "Erdős #592 · 可数分划序数的三项康托尔范式候选分类",
+          "en": "Erdős #592 · A three-summand candidate classification of countable partition ordinals"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/592 。可数分划序数的三项康托尔范式候选分类。 候选答案包括 β=0、2，以及 β=ω^γ 且 γ 的康托尔范式按重数至多三项。三项全部取肯定是待审核的猜测。红色副本必须保持 ω^β 的序型，蓝色目标为三角形。",
+          "en": "Determine which countable ordinals $\\beta$ have the property that, if $\\alpha=\\omega^{^\\beta}$, then in any red/blue colouring of the edges of $K_\\alpha$ there is either a red $K_\\alpha$ or a blue $K_3$. Original question: https://www.erdosproblems.com/592 The proposed class includes β=0,2 and β=ω^γ when the expanded Cantor normal form of γ has at most three summands. Positivity for every three-summand case is conjectural. The red copy preserves order type ω^β and the blue target is a triangle."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet w := Ordinal.omega0.{0}\nlet candidate (b : Ordinal.{0}) :=\n  b = 0 ∨ b = 2 ∨ ∃ exponents : List Ordinal.{0},\n    exponents.length ≤ 3 ∧ exponents.Pairwise (fun x y => y ≤ x) ∧\n    b = w ^ ((exponents.map (fun e => w ^ e)).sum)\n∀ b : Ordinal.{0}, b.card ≤ Cardinal.aleph0 →\n  let a := w ^ b\n  (∀ blue : SimpleGraph a.ToType,\n    (∃ f : a.ToType ↪o a.ToType, ∀ i j, ¬blue.Adj (f i) (f j)) ∨\n    ¬blue.CliqueFree 3) ↔ candidate b\n)",
+        "source": "https://doi.org/10.1016/j.apal.2009.12.007",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P592.lean",
+        "module": "Conjectures.Erdos.P592",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p593",
         "plain_statement": {
           "zh": "Erdős #593 · 不可数色数三元超图中必现的有限超图",
@@ -43617,6 +43637,12 @@
             "id": "L-erdos-p588",
             "zh": "Erdős #588 · 共线点数有界时的富直线数",
             "en": "Erdős #588 · Rich lines with a bound on collinear points",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p592",
+            "zh": "Erdős #592 · 可数分划序数的三项康托尔范式候选分类",
+            "en": "Erdős #592 · A three-summand candidate classification of countable partition ordinals",
             "route_source": "problems"
           },
           {
