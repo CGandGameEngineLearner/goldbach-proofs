@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import ipaddress
 import json
+import logging
 import zlib
 import os
 import re
@@ -1582,7 +1583,9 @@ class Desk:
     @staticmethod
     def claim_counts(conn, now, gap=None, token_hash=None):
         query = """SELECT gap, COUNT(*) - COUNT(submitted_at), COUNT(submitted_at)
-                   FROM goldbach_leases WHERE expires_at > ? AND released_at IS NULL AND finished_at IS NULL"""
+                   FROM goldbach_leases
+                   WHERE (expires_at > ? OR (reward_pool_id IS NOT NULL AND received_at IS NOT NULL))
+                     AND released_at IS NULL AND finished_at IS NULL"""
         args = [now]
         if gap is not None:
             query += " AND gap = ?"
@@ -2205,7 +2208,14 @@ class Desk:
                 gap = next(self.research_gaps(conn, gap_id), None)
                 if not gap:
                     return error(404, "unknown_gap")
-                if gap.get("claims_closed") or gap.get("refutation") or self.gap_is_resolved(conn, gap_id):
+                if gap.get("claims_closed"):
+                    return error(409, "task_closed")
+                pool = self.reward_pool(conn, gap)
+                cutoff = pool["closes_at"] if pool else None
+                if cutoff is not None:
+                    if now >= cutoff:
+                        return error(409, "task_closed")
+                elif gap.get("refutation") or self.gap_is_resolved(conn, gap_id):
                     return error(409, "task_closed")
                 sha = reductions.digest(gap["statement"])
         with closing(sqlite3.connect(self.display_db, timeout=10)) as db, db:
@@ -2289,24 +2299,34 @@ class Desk:
 
     def finalize_rewards(self, through, now):
         # CI has delivered every receipt with received_at < through.
+        finalized = 0
         with self.transaction(write=True) as conn:
             due = conn.execute("""SELECT * FROM reward_pools p WHERE finalized_at IS NULL AND closes_at<=?
                 AND NOT EXISTS (SELECT 1 FROM goldbach_leases l WHERE l.reward_pool_id=p.id
                     AND received_at<p.closes_at AND verdict IS NULL AND released_at IS NULL)
                 ORDER BY closes_at LIMIT 100""", (min(through, now),)).fetchall()
             for pool in due:
-                conn.execute("""WITH representatives AS (
-                    SELECT receipt_id, github_uid, ROW_NUMBER() OVER (
-                        PARTITION BY github_uid ORDER BY received_at,receipt_id) AS position
-                    FROM goldbach_leases WHERE reward_pool_id=? AND received_at<?
-                      AND verdict='ACCEPTED' AND github_uid IS NOT NULL
-                ) INSERT INTO reward_shares(pool_id,github_uid,submission,numerator,denominator)
-                    SELECT ?,github_uid,receipt_id,?,COUNT(*) OVER () FROM representatives WHERE position=1
-                """, (pool["id"], pool["closes_at"], pool["id"], pool["points"]))
-                if not conn.execute("SELECT changes()").fetchone()[0]:
-                    raise ValueError("reward pool has no accepted opener")
-                conn.execute("UPDATE reward_pools SET finalized_at=? WHERE id=?", (now, pool["id"]))
-            return len(due)
+                conn.execute("SAVEPOINT finalize_pool")
+                try:
+                    conn.execute("""WITH representatives AS (
+                        SELECT receipt_id, github_uid, ROW_NUMBER() OVER (
+                            PARTITION BY github_uid ORDER BY received_at,receipt_id) AS position
+                        FROM goldbach_leases WHERE reward_pool_id=? AND (received_at<? OR receipt_id=?)
+                          AND verdict='ACCEPTED' AND github_uid IS NOT NULL
+                    ) INSERT INTO reward_shares(pool_id,github_uid,submission,numerator,denominator)
+                        SELECT ?,github_uid,receipt_id,?,COUNT(*) OVER () FROM representatives WHERE position=1
+                    """, (pool["id"], pool["closes_at"], pool["opener"], pool["id"], pool["points"]))
+                    if not conn.execute("SELECT changes()").fetchone()[0]:
+                        raise ValueError(f"reward pool {pool['id']} ({pool['target']}) has no accepted opener")
+                    conn.execute("UPDATE reward_pools SET finalized_at=? WHERE id=?", (now, pool["id"]))
+                except (ValueError, sqlite3.IntegrityError) as exc:
+                    conn.execute("ROLLBACK TO finalize_pool")
+                    conn.execute("RELEASE finalize_pool")
+                    logging.error("Skipping corrupted reward pool %s on desk %s: %s", pool["id"], self.slug, exc)
+                    continue
+                conn.execute("RELEASE finalize_pool")
+                finalized += 1
+        return finalized
 
     def pool_summary(self, conn, gap):
         pool = self.reward_pool(conn, gap)
@@ -2335,12 +2355,14 @@ class Desk:
             return error(404, "unknown_gap")
         if gap.get("answer_review"):
             return error(409, "answer_review_required")
+        if gap.get("claims_closed"):
+            return error(409, "task_closed")
         pool = self.reward_pool(conn, gap) if kind != "cut" else None
         cutoff = pool["closes_at"] if pool else None
         if cutoff is not None:
             if (now if now is not None else int(time.time())) >= cutoff:
                 return error(409, "reward_window_closed")
-        elif gap.get("claims_closed") or gap.get("refutation") or self.gap_is_resolved(conn, gap_id):
+        elif gap.get("refutation") or self.gap_is_resolved(conn, gap_id):
             return error(409, "task_closed")
         if kind == "cut":
             if gap.get("cut_reason"):
@@ -3042,9 +3064,10 @@ class Desk:
             if lease and lease["reward_pool_id"]:
                 if not lease["received_at"] or not positive_id(lease["github_uid"]):
                     raise ValueError("shared reward requires a verified upload receipt")
+                opened = max(now, lease["received_at"])
                 conn.execute("""UPDATE reward_pools SET opener=?,points=?,opened_at=?,closes_at=?
                     WHERE id=? AND opened_at IS NULL""",
-                    (lease["receipt_id"], lease["points"], now, now + 3600, lease["reward_pool_id"]))
+                    (lease["receipt_id"], lease["points"], opened, opened + 3600, lease["reward_pool_id"]))
             self.settle(conn, record["lemma_id"], kind, now, winner={
                 "handle": lease["handle"] if lease else None,
                 "run_id": record["run_id"],
@@ -3058,7 +3081,8 @@ class Desk:
                              WHEN MAX(submitted_at IS NOT NULL) THEN 'submitted'
                              ELSE 'working' END
             FROM goldbach_leases
-            WHERE expires_at > ? AND released_at IS NULL AND finished_at IS NULL GROUP BY gap
+            WHERE (expires_at > ? OR (reward_pool_id IS NOT NULL AND received_at IS NOT NULL))
+              AND released_at IS NULL AND finished_at IS NULL GROUP BY gap
         """, (now,)))
 
     def progress_snapshot(self):
@@ -3161,7 +3185,7 @@ class Desk:
     def claim_summary_for(self, conn, gap_id, now):
         rows = conn.execute("""
             SELECT github_uid, lower(handle) AS handle_key, submitted_at, direct_submission,
-                   released_at, finished_at, verdict, expires_at
+                   reward_pool_id, received_at, released_at, finished_at, verdict, expires_at
             FROM goldbach_leases
             WHERE gap = ?
         """, (gap_id,)).fetchall()
@@ -3186,13 +3210,14 @@ class Desk:
         interrupted = 0
         for row in rows:
             actor = actor_key(row)
+            still_live = row["expires_at"] > now or (row["reward_pool_id"] is not None and row["received_at"] is not None)
             if row["direct_submission"]:
-                if row["released_at"] is None and row["finished_at"] is None and row["expires_at"] > now:
+                if row["released_at"] is None and row["finished_at"] is None and still_live:
                     pending += 1
                 continue
             all_actors.add(actor)
             if row["released_at"] is None and row["finished_at"] is None:
-                if row["expires_at"] > now:
+                if still_live:
                     active_actors.add(actor)
                     if row["submitted_at"] is None:
                         working += 1
@@ -3273,7 +3298,10 @@ class Desk:
         now = int(time.time())
         with self.transaction() as conn:
             sessions, active = conn.execute("""
-                SELECT COUNT(*), COALESCE(SUM(expires_at > ? AND released_at IS NULL AND finished_at IS NULL), 0)
+                SELECT COUNT(*), COALESCE(SUM(
+                    (expires_at > ? OR (reward_pool_id IS NOT NULL AND received_at IS NOT NULL))
+                    AND released_at IS NULL AND finished_at IS NULL
+                ), 0)
                 FROM goldbach_leases
             """, (now,)).fetchone()
             assignments = self.active_assignments(conn, now)
@@ -3325,6 +3353,7 @@ class Desk:
                                NULL, 3
                         FROM goldbach_leases
                         WHERE expires_at <= ? AND released_at IS NULL AND finished_at IS NULL
+                          AND NOT (reward_pool_id IS NOT NULL AND received_at IS NOT NULL)
                     )
                     SELECT at, kind, lemma_id, handle, pr, run_id, head_sha, reason FROM events
                     ORDER BY at DESC, stage DESC, lemma_id LIMIT 30

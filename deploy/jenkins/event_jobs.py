@@ -1,8 +1,10 @@
 """Persist routed checks with their exact GitHub revision."""
 
 import json
+import logging
 import re
 import time
+from urllib.error import HTTPError
 
 from event_routes import route
 
@@ -61,16 +63,34 @@ def sync_reward_intake(db, post):
     # Later arrivals have received_at >= through, even after a clock adjustment.
     for seq, job in db.execute("SELECT seq,job_id FROM reward_intake WHERE shared=1 AND delivered=0 AND seq<=? ORDER BY seq",
                                (last,)).fetchall():
-        if post("reward-receipt", receipt_payload(db, job)) != {"stored": True}:
+        try:
+            reply = post("reward-receipt", receipt_payload(db, job))
+        except HTTPError as error:
+            if error.code in (400, 409):
+                logging.error("Desk rejected reward receipt seq=%s job=%s with HTTP %s; quarantining", seq, job, error.code)
+                with db:
+                    db.execute("UPDATE reward_intake SET delivered=-1 WHERE seq=?", (seq,))
+                continue
+            raise
+        if reply != {"stored": True}:
             raise ValueError("Desk did not acknowledge receipt")
         with db:
             db.execute("UPDATE reward_intake SET delivered=1 WHERE seq=?", (seq,))
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='proof_refusals'").fetchone():
-        refused = db.execute("""SELECT i.job_id FROM reward_intake i JOIN ci_jobs j ON j.sha=i.submission AND j.pr=0
+        refused = db.execute("""SELECT DISTINCT i.job_id FROM reward_intake i JOIN ci_jobs j ON j.sha=i.submission AND j.pr=0
                                 JOIN proof_refusals f ON f.job_id=j.id
                                 WHERE i.shared=1 AND i.refusal_delivered=0 AND i.delivered=1""").fetchall()
         for job, in refused:
-            if post("reward-receipt", {**receipt_payload(db, job), "refused": True}) != {"stored": True}:
+            try:
+                reply = post("reward-receipt", {**receipt_payload(db, job), "refused": True})
+            except HTTPError as error:
+                if error.code in (400, 409):
+                    logging.error("Desk rejected reward refusal job=%s with HTTP %s; quarantining", job, error.code)
+                    with db:
+                        db.execute("UPDATE reward_intake SET refusal_delivered=-1 WHERE job_id=?", (job,))
+                    continue
+                raise
+            if reply != {"stored": True}:
                 raise ValueError("Desk did not acknowledge refusal")
             with db:
                 db.execute("UPDATE reward_intake SET refusal_delivered=1 WHERE job_id=?", (job,))
