@@ -36873,6 +36873,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p33",
+        "plain_statement": {
+          "zh": "Erdős #33 · 平方数加法补集的最小上极限与下极限下界",
+          "en": "Erdős #33 · Optimal upper density constant and lower limit for additive complements of squares"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/33 。平方数加法补集的最小上极限与下极限下界。 候选常数由有理数与有限整数计数刻画。下极限至少为 4/π；上极限最优值的简洁数值及其是否达到仍需审核。",
+          "en": "Let $A\\subset\\mathbb{N}$ be such that every large integer can be written as $n^2+a$ for some $a\\in A$ and $n\\geq 0$. What is the smallest possible value of\\[\\limsup \\frac{\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert}{N^{1/2}}?\\]Is\\[\\liminf \\frac{\\lvert A\\cap\\{1,\\ldots,N\\}\\rvert}{N^{1/2}}>1?\\] Original question: https://www.erdosproblems.com/33 Finite integer counts characterize a proposed cut on rational bounds. The lower limit is at least 4/π. A simpler numerical value and attainment of the optimal upper limit remain under review."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet cover (A : Set ℕ) := ∀ᶠ m : ℕ in atTop, ∃ s a : ℕ, a ∈ A ∧ m = s^2+a\nlet rate (A : Set ℕ) (N : ℕ) : ENNReal :=\n  (((Finset.Icc 1 N).filter (fun i => i ∈ A)).card : ENNReal) / ENNReal.ofReal (Real.sqrt N)\nlet allowedCount (M l d N : ℕ) (J : Finset ℕ) : ℤ :=\n  let initial : ℕ → ℤ := fun h => if h = 0 then 1 else 0\n  let final := (List.range N).foldl (fun (prev : ℕ → ℤ) i h =>\n    let a := i+1\n    if M ≤ a ∧ l^2*a < (d*h)^2 then 0 else\n      prev h + (if h = 0 ∨ (∃ m ∈ J, ∃ s ≤ m, m = a+s^2) then 0 else prev (h-1))) initial\n  ∑ h ∈ Finset.range (N+1), final h\nlet count (M l d N : ℕ) : ℤ :=\n  let nonsquares := (Finset.Icc 1 N).filter (fun m => Nat.sqrt m ^ 2 ≠ m)\n  ∑ J ∈ nonsquares.powerset, (-1 : ℤ)^J.card * allowedCount M l d N J\nlet value : ENNReal := sInf {b : ENNReal | ∃ l d : ℕ, 0 < d ∧\n  b = (l : ENNReal)/d ∧ ∃ M : ℕ, ∀ N : ℕ, 0 < count M l d N}\nlet upper (A : Set ℕ) := atTop.limsup (rate A)\n(∀ l d M : ℕ, 0 < d → ((∀ N : ℕ, 0 < count M l d N) ↔\n  ∃ A : Set ℕ, (∀ m : ℕ, ∃ a ∈ A, ∃ s : ℕ, m = a+s^2) ∧\n    (∀ N : ℕ, M ≤ N → rate A N ≤ (l : ENNReal)/d))) ∧\nIsGLB {b : ENNReal | ∃ A : Set ℕ, cover A ∧ upper A = b} value ∧\n(∃ A : Set ℕ, cover A ∧ upper A = value) ∧\n(∀ A : Set ℕ, cover A → ENNReal.ofReal (4/Real.pi) ≤ atTop.liminf (rate A)) ∧\n(value ≤ ENNReal.ofReal (13*Real.sqrt 2/4))\n)",
+        "source": "https://www.erdosproblems.com/33",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P33.lean",
+        "module": "Conjectures.Erdos.P33",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p332",
         "plain_statement": {
           "zh": "Erdős #332 · 保证反复出现的差有界间隔的条件",
@@ -43065,6 +43085,12 @@
             "id": "L-erdos-p326",
             "zh": "Erdős #326 · 二阶极小加法基的二次增长",
             "en": "Erdős #326 · Quadratic growth of a minimal additive basis of order two",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p33",
+            "zh": "Erdős #33 · 平方数加法补集的最小上极限与下极限下界",
+            "en": "Erdős #33 · Optimal upper density constant and lower limit for additive complements of squares",
             "route_source": "problems"
           },
           {
