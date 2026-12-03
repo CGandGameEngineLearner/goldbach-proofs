@@ -38173,6 +38173,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p514",
+        "plain_statement": {
+          "zh": "Erdős #514 · 超越整函数的逃逸路径、长度与最大模比较",
+          "en": "Erdős #514 · Escaping paths for entire functions, length and maximum-modulus comparisons"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/514 。超越整函数的逃逸路径、长度与最大模比较。 同一路径既支配所有固定幂，也满足首次到达半径 R 的长度界。任意预先给定且趋于无穷的最大模比较函数均有反例。第一问沿用现有提案 #7492。",
+          "en": "Let $f(z)$ be an entire transcendental function. Does there exist a path $L$ so that, for every $n$,\\[\\lvert f(z)/z^n\\rvert \\to \\infty\\]as $z\\to \\infty$ along $L$?Can the length of this path be estimated in terms of $M(r)=\\max_{\\lvert z\\rvert=r}\\lvert f(z)\\rvert$? Does there exist a path along which $\\lvert f(z)\\rvert$ tends to $\\infty$ faster than a fixed function of $M(r)$ (such that $M(r)^\\epsilon$)? Original question: https://www.erdosproblems.com/514 The same path dominates every fixed power and has the stated first-hitting length bound. Every preassigned divergent maximum-modulus comparison has a counterexample. Existing answer proposal #7492 covers part one."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet entire (f : ℂ → ℂ) := Differentiable ℂ f ∧ ¬ ∃ p : Polynomial ℂ, ∀ z, f z = p.eval z\nlet escapes (γ : ℝ → ℂ) := Continuous γ ∧ Tendsto (fun t => ‖γ t‖) atTop atTop\nlet M (f : ℂ → ℂ) (r : ℝ) := sSup {v : ℝ | ∃ z : ℂ, ‖z‖ = r ∧ v = ‖f z‖}\n(∀ f : ℂ → ℂ, entire f → ∃ γ : ℝ → ℂ, escapes γ ∧\n  (∀ n : ℕ, Tendsto (fun t => ‖f (γ t) / (γ t)^n‖) atTop atTop) ∧\n  (∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ᶠ R : ℝ in atTop,\n    ∀ t : ℝ, 0 ≤ t → ‖γ t‖ = R → (∀ s ∈ Set.Ico 0 t, ‖γ s‖ < R) →\n      eVariationOn γ (Set.Icc 0 t) ≤ ENNReal.ofReal (C*(M f R)^ε))) ∧\n(∀ Φ : ℝ → ℝ, Tendsto Φ atTop atTop → ∃ f : ℂ → ℂ, entire f ∧\n  ∀ γ : ℝ → ℂ, escapes γ → ∀ ε : ℝ, 0 < ε → ∀ T : ℝ,\n    ∃ t : ℝ, T ≤ t ∧ ‖f (γ t)‖ / Φ (M f ‖γ t‖) ≤ ε)\n)",
+        "source": "https://github.com/yuta0x89/ErdosProblems/blob/c4b8a44732a5813ac3e6f1f9f43c32c1e06fceb9/Erdos514.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P514.lean",
+        "module": "Conjectures.Erdos.P514",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p517",
         "plain_statement": {
           "zh": "Erdős #517 · 法布里间隙整函数的取值",
@@ -43455,6 +43475,12 @@
             "id": "L-erdos-p510",
             "zh": "Erdős #510 · 整数集合余弦和的平方根界",
             "en": "Erdős #510 · The square root bound for cosine sums on integer sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p514",
+            "zh": "Erdős #514 · 超越整函数的逃逸路径、长度与最大模比较",
+            "en": "Erdős #514 · Escaping paths for entire functions, length and maximum-modulus comparisons",
             "route_source": "problems"
           },
           {
