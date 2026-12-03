@@ -33,7 +33,7 @@ def replay(args):
     cache.mkdir(exist_ok=True)
     os.environ.update(GOLDBACH_SOURCE_JUDGE="compare", GOLDBACH_LECK_BUNDLE=str(args.bundle.resolve()),
                       GOLDBACH_LECK_STORE=str(store), GOLDBACH_LEAN_DEP_CACHE=str(cache),
-                      GOLDBACH_KERNEL_REPLAY="on")
+                      GOLDBACH_KERNEL_REPLAY="on", GOLDBACH_LECK_JOBS=str(args.jobs))
     # Never borrow a running controller's session or publish into its store.
     os.environ.pop("GOLDBACH_LECK_SOCKET", None)
     receipt = json.loads(args.receipt.read_bytes()) if args.receipt else None
@@ -51,7 +51,7 @@ def replay(args):
         try:
             manifest = verify("lean/" + module_path(module), work, args.snapshot.resolve() / "lean",
                               args.toolchain.resolve(), args.ownership.resolve(), leck_admission=args.admission,
-                              resource_cap=(1, 24))
+                              resource_cap=(args.jobs, 24))
             verdict = "ACCEPTED"
         except ProofRejected as exc:
             if not (work / "compiled" / Path(module_path(module)).with_suffix(".olean")).is_file():
@@ -68,4 +68,6 @@ if __name__ == "__main__":
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--admission", type=Path, help="private admission of the exact frozen snapshot")
     parser.add_argument("--receipt", type=Path, help="original signed-controller record exported read-only")
+    parser.add_argument("--jobs", type=int, choices=range(1, 5), default=1,
+                        help="CPU limit and maximum concurrent Leck modules per replay (default 1)")
     replay(parser.parse_args())

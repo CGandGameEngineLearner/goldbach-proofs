@@ -62,6 +62,12 @@ python3 deploy/jenkins/leck_authority.py admit \
 test ! -e "$NEW_STORE" && cp -R -- "$SEED/store" "$NEW_STORE" && chown -R 65534:65534 "$NEW_STORE"
 ```
 
+如果另外保存了经核对的公开模块公理审计记录，可以在启动前把该副本的 `queries/` 复制到新库。这样首次处理新投稿时就能复用这些模块的审计结果。仅使用由受信核验器签发、与所选基础库匹配的公开模块记录。
+
+```sh
+test ! -e "$NEW_STORE/queries" && cp -R -- "$PUBLIC_AUDITS/queries" "$NEW_STORE/queries" && chown -R 65534:65534 "$NEW_STORE/queries"
+```
+
 ## 发布共享的 GRH 依赖快照
 
 选定不可变源码快照并完成 Leck 准入后，可以准备一份只读的依赖快照。主机上的每个新核验进程都能直接打开它。首次构建可以读取上一步导入的内核缓存。以下命令只读取获准的公开模块，最后输出可设为 `GOLDBACH_LECK_IMPORTS` 的完整目录。
@@ -95,7 +101,7 @@ python3 deploy/jenkins/replay_leck.py --case "$CASE" --snapshot "$SNAPSHOT" \
   --toolchain "$TOOLCHAIN" --ownership .github/scripts/build-ownership.sh --receipt "$RECEIPT"
 ```
 
-脚本使用独立编译缓存、独立 Leck 缓存及临时工作目录，限制为 1 CPU、最多 24 GiB，一次编译后交给两个核验器，最后核对归档回执。`archived_match=true` 表示裁决和业务清单与原回执完全一致。私有源码、题面、上传票据和诊断留在受信机器。
+脚本使用独立编译缓存、独立 Leck 缓存及临时工作目录。默认使用 1 CPU，可加 `--jobs 4` 按候选配置回放，单模块保持 1 线程，普通任务内存上限 16 GiB、GRH 上限 24 GiB。两个核验器消费同一次编译的产物。`archived_match=true` 表示裁决和业务清单与原回执完全一致。私有源码、题面、上传票据和诊断留在受信机器。
 
 ## 巡检与切换
 
