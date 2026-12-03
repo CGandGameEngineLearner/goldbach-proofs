@@ -40133,6 +40133,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p757",
+        "plain_statement": {
+          "zh": "Erdős #757 · 四点至少五种距离时的最大 Sidon 子集",
+          "en": "Erdős #757 · Largest Sidon subset under the four-point difference condition"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/757 。四点至少五种距离时的最大 Sidon 子集。 实数点集的全部差值等序关系可在 0 至 n!·2^n 的整数网格实现。对禁止的四点模式和 Sidon 子集容斥计数，取二进规模比值的差分级数得到候选常数。Ma–Tang 已证区间为 [9/17,4/7]，该表示没有给出快速收敛率。",
+          "en": "Let $A\\subset \\mathbb{R}$ be a set of size $n$ such that every subset $B\\subseteq A$ with $\\lvert B\\rvert =4$ has $\\lvert B-B\\rvert\\geq 11$. Find the best constant $c>0$ such that $A$ must always contain a Sidon set of size $\\geq cn$. Original question: https://www.erdosproblems.com/757 All difference comparisons of n real points have an integer realization in [0,n!·2^n]. Inclusion–exclusion on this grid gives finite rational increments for the proposed exact constant. Ma–Tang establish the interval [9/17,4/7]. No fast convergence rate is claimed."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet diffs (S : Finset ℕ) := S.biUnion (fun y =>\n  (S.filter (fun x => x < y)).image (fun x => y-x))\nlet realDiffs (S : Finset ℝ) := S.biUnion (fun y =>\n  (S.filter (fun x => x < y)).image (fun x => y-x))\nlet admissible (c : ℝ) : Prop := ∀ A : Finset ℝ,\n  (∀ B ∈ A.powersetCard 4, 5 ≤ (realDiffs B).card) →\n  ∃ S ⊆ A, (realDiffs S).card = S.card.choose 2 ∧ c * A.card ≤ S.card\nlet guaranteed (n : ℕ) : ℕ :=\n  let grid := Finset.range (n.factorial * 2^n + 1)\n  let forbiddenFour := (grid.powersetCard 4).filter (fun B => (diffs B).card < 5)\n  let count (s : ℕ) : ℤ :=\n    let family := forbiddenFour ∪ (grid.powersetCard s).filter\n      (fun B => (diffs B).card = s.choose 2)\n    ∑ T ∈ family.powerset,\n      let forced := (T.biUnion id).card\n      if forced ≤ n then (-1 : ℤ)^T.card *\n        (((grid.card - forced).choose (n-forced) : ℕ) : ℤ) else 0\n  ((Finset.Icc 1 n).filter (fun s => count s = 0)).card\nlet ratio (j : ℕ) : ℝ := (guaranteed (2^j) : ℝ) / (2 : ℝ)^j\nlet drop (j : ℕ) := ratio j - ratio (j+1)\nlet value : ℝ := 1 - ∑' j : ℕ, drop j\n(∀ n : ℕ, IsGreatest\n  {s : ℕ | ∀ A : Finset ℝ, A.card = n →\n    (∀ B ∈ A.powersetCard 4, 5 ≤ (realDiffs B).card) →\n    ∃ S ⊆ A, (realDiffs S).card = S.card.choose 2 ∧ s ≤ S.card}\n  (guaranteed n)) ∧\n(∀ j : ℕ, 0 ≤ drop j) ∧ Summable drop ∧ IsGreatest {c : ℝ | admissible c} value ∧\n(9/17 : ℝ) ≤ value ∧ value ≤ (4/7 : ℝ)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/757.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P757.lean",
+        "module": "Conjectures.Erdos.P757",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p761",
         "plain_statement": {
           "zh": "Erdős #761 · 色数、余色数与定向图的无环着色",
@@ -44043,6 +44063,12 @@
             "id": "L-erdos-p75",
             "zh": "Erdős #75 · 不可数色数图中有限子图的独立集",
             "en": "Erdős #75 · Independent sets in finite parts of uncountably chromatic graphs",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p757",
+            "zh": "Erdős #757 · 四点至少五种距离时的最大 Sidon 子集",
+            "en": "Erdős #757 · Largest Sidon subset under the four-point difference condition",
             "route_source": "problems"
           },
           {
