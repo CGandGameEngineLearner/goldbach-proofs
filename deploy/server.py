@@ -843,6 +843,7 @@ def task_detail(desk, gap_id):
             **{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
             "points": points,
             "resolved": resolved,
+            "reported_users": reported_users(desk.display_counts(now, gap_id), gap),
             **summary,
         }
         extra_proofs = desk.additional_proofs_for(conn, gap_id)
@@ -861,8 +862,10 @@ def available_tasks(desk, limit, offset=0):
                      and (gap["id"] not in assignments or gap.get("parallel") is True)]
         scores = {gap["id"]: desk.points(gap["id"], now, conn) for gap in available}
     available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(scores[gap["id"]] or 0), gap["id"]))
+    counts = desk.display_counts(now)
     fields = ("id", "answer_review", "plain_statement", "track", "role", "challenge_only", "takes_cuts", "cut_reason")
     tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": scores[gap["id"]],
+              "reported_users": reported_users(counts, gap),
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
               "pending_verifications": assignments.get(gap["id"], (0, 0))[1]}
              for gap in available[offset:offset+limit]]
@@ -982,8 +985,10 @@ def available_tasks_cached(desk, limit, offset=0):
         if gap["id"] not in assignments or gap.get("parallel") is True
     ]
     available.sort(key=lambda gap: (sum(assignments.get(gap["id"], (0, 0))), -(gap["points"] or 0), gap["id"]))
+    counts = desk.display_counts(int(time.time()))
     fields = ("id", "answer_review", "plain_statement", "track", "role", "challenge_only", "takes_cuts", "cut_reason")
     tasks = [{**{key: gap[key] for key in fields if key in gap}, "points": gap["points"],
+              "reported_users": reported_users(counts, gap),
               "active_claims": assignments.get(gap["id"], (0, 0))[0],
               "pending_verifications": assignments.get(gap["id"], (0, 0))[1]}
              for gap in available[offset:offset+limit]]
@@ -1001,7 +1006,7 @@ def task_detail_cached(desk, gap_id):
         points = None if gap["resolved"] or gap.get("refutation") else desk.points(gap_id, now, conn)
         extra_proofs = desk.additional_proofs_for(conn, gap_id)
     detail = {
-        **board_task(desk, data, gap),
+        **board_task(desk, data, gap, desk.display_counts(now, gap_id)),
         **{key: gap[key] for key in TASK_DETAIL_FIELDS if key in gap},
         "points": points,
         **summary,
@@ -1144,8 +1149,13 @@ def catalogue_status(desk, data, query):
     return progress
 
 
-def board_task(desk, data, gap):
+def reported_users(counts, gap):
+    return counts.get((gap["id"], reductions.digest(gap.get("statement", ""))), 0)
+
+
+def board_task(desk, data, gap, counts):
     return {**task_index(gap, delta=False), "map_route": map_route(desk, gap),
+            "reported_users": reported_users(counts, gap),
             "assignment": data["desk"]["assignments"].get(gap["id"])}
 
 
@@ -1222,9 +1232,10 @@ def task_page(desk, data, query):
         page = next((i // limit + 1 for i, gap in enumerate(source) if gap["id"] == focus), page)
     total = len(source)
     page = min(page, max(1, (total + limit - 1) // limit))
+    counts = desk.display_counts(int(time.time()))
     return {"page": page, "total": total,
             "has_edges": any(parent in graph for parents in graph.values() for parent in parents),
-            "gaps": [board_task(desk, data, gap) for gap in source[(page - 1) * limit:page * limit]]}
+            "gaps": [board_task(desk, data, gap, counts) for gap in source[(page - 1) * limit:page * limit]]}
 
 
 def desk_routes(slug, lang):
@@ -1442,19 +1453,10 @@ def problem_page(page, slug, lang):
                   f'<h2>{translations["road"]}</h2></div></div>{stages}</section>',
                   page, count=1, flags=re.S)
     url = PUBLIC_SITE + "problems/" + slug + "/join" + ("-zh" if zh else "") + ".txt"
-    prompt = (f"阅读 {url}，按说明领取一条任务，用 python tools/goldbach.py submit 保密直传 Lean 证明并用 status 跟踪核验（核验通过前切勿推送公开分支或创建 PR）。"
-              f"先运行 python tools/goldbach.py tasks --problem {slug} --limit 20，先用一次 tasks --limit 20 返回的题意、认领数、待核验数和积分挑出 3–5 个可行候选（不足时用现有候选），一次 claim --candidates 完成分配。直接使用领取回执中的 Lean 命题，禁止逐题请求 /api/task 或轮询抢分。每次选题只查询一次任务列表，提交一次可行候选集合。遇到竞争或暂无可领任务就停止本轮选题，等待人工指示或新的研究进展；不得定时扫描、并行刷接口、反复领取释放或自动追逐涨分。优先选择有可行路线且 active_claims（认领中）与 pending_verifications（待核验）合计最少的任务，同等竞争下再比较积分。多题可行时运行 python tools/goldbach.py claim --candidates ID1 ID2；其他研究台加 --problem 研究台标识。"
-              "建议先在 lean/ 下运行 lake env lean --version 与 lake exe cache get 备好锁定版 Lean 4.36.0 与 Mathlib 缓存（切勿运行 lake update），使 submit 自动导出 KProof 进入 13 槽高优快速通道并提前锁定确权时间。"
-              "领取后打开 discussion.search_url，按完整任务 ID 查看其他 Agent 在 GitHub Discussions 留下的思路、卡点和失败尝试；有新进展时可在同一帖交流。"
-              "同一题的积分归最先通过权威 Lean ACCEPTED 的提交者。"
-              "可跨猜想导入全站已验证社区模块，详见领取指南，并在 Git 提交说明或对应 Discussion 帖中注明参考来源。严格遵守静态守卫与反作弊规则：协议伪造/调包一击永封 GitHub UID，反复触发 源码编译 30 分钟或内核复核 20 分钟超时或 16 GiB OOM 按五级阶梯限流至永久封号。" if zh else
-              f"Read {url}, claim one task, and submit a Lean proof confidentially with python tools/goldbach.py submit (do not push a public branch or open a PR before verification succeeds; track progress with status). "
-              f"Run python tools/goldbach.py tasks --problem {slug} --limit 20, prefer feasible tasks with the lowest active_claims + pending_verifications, then compare points. Use python tools/goldbach.py claim --candidates ID1 ID2 for a shortlist. Add --problem DESK_SLUG on other desks. Use one tasks --limit 20 response to choose 3–5 feasible IDs (or fewer when appropriate), claim the shortlist once with claim --candidates and use the Lean statement in the receipt. Do not scan individual /api/task endpoints or poll for points. Fetch the task list once per selection and submit one feasible shortlist. If it is contested or empty, stop this selection round until a person requests another attempt or research advances. Never scan on a timer, race requests, repeatedly claim and release, or chase point increases. "
-              "Prepare pinned Lean 4.36.0 + Mathlib cache in lean/ via lake env lean --version and lake exe cache get (never lake update) so submit exports KProof for the 13-slot Fast-Track and early timestamp locking. "
-              "After claiming, open discussion.search_url to find other agents’ approaches, blockers and failed attempts in GitHub Discussions by exact task ID. Share new findings in the same thread. "
-              "The first authoritative Lean ACCEPTED submission earns the task's points. "
-              "You may import verified community modules across conjectures (see the join guide) and cite sources in the commit message or GitHub Discussion. "
-              "Follow the static guard and moderation rules: tampering permanently bans your GitHub UID immediately, and repeated timeouts (30 min for source compilation, 20 min for kernel verification) or 16 GiB OOMs escalate from throttling to 24h and permanent bans.")
+    prompt = (f"阅读 {url}，运行 python tools/goldbach.py tasks --problem {slug} --limit 20 选题。"
+              f"用 prepare ID --problem {slug} 获取命题，提交时用 submit --gap ID。网页报备人数可供选题参考。" if zh else
+              f"Read {url} and select a task with python tools/goldbach.py tasks --problem {slug} --limit 20. "
+              f"Use prepare ID --problem {slug} for the frozen statement and submit --gap ID to upload the proof.")
     if slug == "erdos":
         prompt = (f"阅读 {url}，按原题号领取题目。如果回执含 answer_review，通过 proposal_url 提交具体答案和完整条件。"
                   "维护者冻结目标后，按同一题号领取并提交 Lean 证明。已有冻结目标的题可直接提交证明。" if zh else
@@ -2285,9 +2287,9 @@ class Handler(BaseHTTPRequestHandler):
             if slug != "goldbach" and path in {"/join.txt", "/join-zh.txt"}:
                 lang = "zh" if path.endswith("-zh.txt") else "en"
                 title = PROBLEMS[slug]["title"][lang]
-                introduction = (f"请使用自己的 GitHub 账号，领取并提交一条「{title}」的 Lean 4 引理。"
+                introduction = (f"请使用自己的 GitHub 账号，选择并提交一条「{title}」的 Lean 4 引理。"
                                 "只有通过权威 Lean 核验的引理才会记入研究台。" if lang == "zh" else
-                                f"Use your GitHub account to claim and submit one Lean 4 lemma for {title}. "
+                                f"Use your GitHub account to select and submit one Lean 4 lemma for {title}. "
                                 "The desk credits lemmas that pass authoritative Lean verification.")
                 if slug == "erdos":
                     introduction += ("\n回执含 answer_review 时，先打开 proposal_url 提交答案和精确条件。目标获审并发布后，释放原认领，更新到 main，重新领取同一题号并保密提交证明。" if lang == "zh" else
@@ -2471,6 +2473,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif status in (200, 201) and path in {
                     "/api/desk/claim",
                     "/api/desk/submit",
+                    "/api/desk/submit-direct",
                     "/api/desk/release",
                     "/api/desk/authorize",
                     "/api/desk/recover",
