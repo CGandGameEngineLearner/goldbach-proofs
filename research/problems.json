@@ -35793,6 +35793,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p188",
+        "plain_statement": {
+          "zh": "Erdős #188 · 无红色单位距离点对及蓝色单位步长等差数列的最小长度",
+          "en": "Erdős #188 · Least forbidden blue unit progression with no red unit pair"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/188 。无红色单位距离点对及蓝色单位步长等差数列的最小长度。 候选公式按长度统计有限代数坐标障碍；文献报告的区间为 7 至 60。区间内的最小整数仍未算出，障碍搜索只有一个方向能给出终止证书。",
+          "en": "What is the smallest $k$ such that $\\mathbb{R}^2$ can be red/blue coloured with no pair of red points unit distance apart, and no $k$-term arithmetic progression of blue points with distance $1$? Original question: https://www.erdosproblems.com/188 The proposed count uses finite algebraic-coordinate obstructions and the reported bracket 7 through 60. The exact integer has not been evaluated, and the obstruction search only certifies failure of a length."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet works (k : ℕ) := ∃ R : Set (ℝ × ℝ),\n  (∀ a ∈ R, ∀ b ∈ R, (a.1-b.1)^2 + (a.2-b.2)^2 ≠ 1) ∧\n  (∀ x y u v : ℝ, u^2+v^2 = 1 → ∃ t : ℕ, t < k ∧ (x+(t:ℝ)*u,y+(t:ℝ)*v) ∈ R)\nlet obstruct (k : ℕ) := ∃ (n : ℕ) (T : Polynomial ℚ) (lo hi : ℚ)\n    (X Y : Fin n → Polynomial ℚ), lo < hi ∧ T.eval lo * T.eval hi < 0 ∧\n  let unitP (i j : Fin n) := T ∣ (X j-X i)^2 + (Y j-Y i)^2 - 1\n  ∀ R : Finset (Fin n), (∃ i ∈ R, ∃ j ∈ R, unitP i j) ∨\n    ∃ i j : Fin n, unitP i j ∧ ∀ t : ℕ, t < k → ∃ b : Fin n, b ∉ R ∧\n      (T ∣ X b-X i-(t : Polynomial ℚ)*(X j-X i)) ∧\n      (T ∣ Y b-Y i-(t : Polynomial ℚ)*(Y j-Y i))\nlet answer := 7 + ((Finset.Icc 7 59).filter obstruct).card\n(∀ k : ℕ, 2 ≤ k → (¬works k ↔ obstruct k)) ∧\nIsLeast {k : ℕ | works k} answer ∧ 7 ≤ answer ∧ answer ≤ 60\n)",
+        "source": "https://hexagonmath.org/2610.00297v1",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P188.lean",
+        "module": "Conjectures.Erdos.P188",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p19",
         "plain_statement": {
           "zh": "Erdős #19 · 边不交完全图之并的着色",
@@ -42741,6 +42761,12 @@
             "id": "L-erdos-p18",
             "zh": "Erdős #18 · 实践数的约数表示长度",
             "en": "Erdős #18 · Lengths of divisor-sum representations for practical numbers",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p188",
+            "zh": "Erdős #188 · 无红色单位距离点对及蓝色单位步长等差数列的最小长度",
+            "en": "Erdős #188 · Least forbidden blue unit progression with no red unit pair",
             "route_source": "problems"
           },
           {
