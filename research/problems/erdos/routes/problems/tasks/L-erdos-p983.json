@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p983",
+  "plain_statement": {
+    "zh": "Erdős #983 · 整数集的素数支撑、临界差和稀疏区间估计",
+    "en": "Erdős #983 · Prime supports, the critical discrepancy and sparse-size estimates"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/983 。整数集的素数支撑、临界差和稀疏区间估计。 临界差在无穷多个 n 上等于 −1。一般情形给出容斥精确式，对固定的 k−π(n) 给出数量级，并对全部稀疏序列给出归一化下界。",
+    "en": "Let $n\\geq 2$ and $\\pi(n)<k\\leq n$. Let $f(k,n)$ be the smallest integer $r$ such that in any $A\\subseteq \\{1,\\ldots,n\\}$ of size $\\lvert A\\rvert=k$ there exist primes $p_1,\\ldots,p_r$ such that $>r$ many $a\\in A$ are only divisible by primes from $\\{p_1,\\ldots,p_r\\}$. Is it true that\\[2\\pi(n^{1/2})-f(\\pi(n)+1,n)\\to \\infty\\]as $n\\to \\infty$?In general, estimate $f(k,n)$, particularly when $\\pi(n)+1<k=o(n)$. Original question: https://www.erdosproblems.com/983 The critical discrepancy is −1 infinitely often. The proposal gives an exact inclusion–exclusion formula, estimates the order at fixed excess over π(n), and gives a normalized lower bound along every admissible sparse sequence."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet f (k n : ℕ) := sInf {r : ℕ | ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 n → A.card = k →\n  ∃ S : Finset ℕ, S.card = r ∧ (∀ p ∈ S, Nat.Prime p) ∧\n    r < (A.filter (fun a => a.primeFactors ⊆ S)).card}\nlet witnesses (n r : ℕ) := ((Finset.Icc 1 n).powersetCard (r+1)).filter\n  (fun B => (B.biUnion Nat.primeFactors).card ≤ r)\nlet missed (k n r : ℕ) : ℤ :=\n  ∑ J ∈ (witnesses n r).powerset,\n    let t := (J.biUnion id).card\n    if t ≤ k then (-1 : ℤ)^J.card * ((n-t).choose (k-t) : ℤ) else 0\nlet exact (k n : ℕ) := ((Finset.range (Nat.primeCounting n)).filter\n  (fun r => ∀ s ∈ Finset.range (r+1), missed k n s ≠ 0)).card\n(¬ Tendsto (fun n : ℕ =>\n  2 * (Nat.primeCounting (Nat.sqrt n) : ℤ) - (f (Nat.primeCounting n + 1) n : ℤ))\n  atTop atTop) ∧\n(∃ᶠ n : ℕ in atTop, f (Nat.primeCounting n + 1) n = 2*Nat.primeCounting (Nat.sqrt n)+1) ∧\n(∀ n k : ℕ, 2 ≤ n → Nat.primeCounting n < k → k ≤ n → f k n = exact k n) ∧\n(∀ n k : ℕ, 2 ≤ n → Nat.primeCounting n < k → k ≤ n →\n  f k n ≤ 2*Nat.primeCounting (Nat.sqrt n)+1 ∧\n  ∀ t : ℕ, k ≤ ((Finset.Icc 1 n).filter (fun a => t ≤ a.primeFactors.card)).card → t ≤ f k n) ∧\n(∀ n j : ℕ, 1 ≤ j → 2*j ≤ Nat.primeCounting (Nat.sqrt n) →\n  Nat.primeCounting (Nat.sqrt n) / j ≤ f (Nat.primeCounting n + j) n) ∧\n(∀ k : ℕ → ℕ, (∀ᶠ n : ℕ in atTop, Nat.primeCounting n + 1 < k n ∧ k n ≤ n) →\n  Tendsto (fun n : ℕ => (k n : ℝ) / n) atTop (nhds 0) →\n  Tendsto (fun n : ℕ => ((f (k n) n : ℝ) - Real.log (Real.log n)) /\n    Real.sqrt (Real.log (Real.log n))) atTop atTop)\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/983.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
