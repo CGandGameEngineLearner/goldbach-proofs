@@ -26,6 +26,9 @@ class QueuedJob:
     dedup: bool = True
     handle: str = ""
     gap: str = ""
+    task_kind: str = ""
+    module: str = ""
+    statement_sha256: str = ""
 
 
 class DispatchQueuePolicy(ABC):
@@ -116,7 +119,7 @@ class UserProblemRoundRobinPolicy(DispatchQueuePolicy):
         self._restored_problem_orders: dict[str, list[str]] = {}
         self._order_pending = False
         self._deferred_problems: OrderedDict[str, list[str]] = OrderedDict()
-        self._served_counts: dict[str, int] = {}
+        self._pending_retry_users: OrderedDict[str, None] = OrderedDict()
         self._count = 0
 
     def _apply_restored_order(self) -> None:
@@ -191,9 +194,9 @@ class UserProblemRoundRobinPolicy(DispatchQueuePolicy):
         self._apply_restored_order()
         user_order: list[str] = []
         seen_users: set[str] = set()
-        # Users deferred after an explicit refusal who did not get a turn this cycle keep priority.
-        for user_key in self._deferred_problems:
-            if self._served_counts.get(user_key, 0) == 0 and user_key not in seen_users:
+        # Users whose latest turn was explicitly refused keep priority ahead of rotated users.
+        for user_key in self._pending_retry_users:
+            if user_key not in seen_users:
                 seen_users.add(user_key)
                 user_order.append(user_key)
         for user_key in self._users:
@@ -257,7 +260,7 @@ class UserProblemRoundRobinPolicy(DispatchQueuePolicy):
         user_key, problems = next(iter(self._users.items()))
         _, job = problems.popitem(last=False)
         self._count -= 1
-        self._served_counts[user_key] = self._served_counts.get(user_key, 0) + 1
+        self._pending_retry_users.pop(user_key, None)
         if not problems:
             del self._users[user_key]
         else:
@@ -266,11 +269,7 @@ class UserProblemRoundRobinPolicy(DispatchQueuePolicy):
 
     def mark_refused(self, job: QueuedJob) -> None:
         problem_key = job.problem if job.dedup else f"{job.problem}#job:{job.job_id}"
-        count = self._served_counts.get(job.user, 0)
-        if count > 1:
-            self._served_counts[job.user] = count - 1
-        else:
-            self._served_counts.pop(job.user, None)
+        self._pending_retry_users[job.user] = None
         deferred = self._deferred_problems.setdefault(job.user, [])
         if problem_key not in deferred:
             deferred.append(problem_key)

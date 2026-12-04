@@ -166,6 +166,13 @@ with closing(sqlite3.connect(env["GOLDBACH_CI_DATABASE"], timeout=15)) as db:
                         db.execute("DELETE FROM ci_job_metadata WHERE job_id=?", (old_row[0],))
                     if new_row is not None:
                         record_job_metadata(db, new_row[0], handle=pull["user"]["login"], gap=gap)
+                else:
+                    existing_row = db.execute(
+                        "SELECT id FROM ci_jobs WHERE kind='authoritative' AND pr=? AND sha=? AND trigger=?",
+                        (pr, head, str(comment)),
+                    ).fetchone()
+                    if existing_row is not None:
+                        record_job_metadata(db, existing_row[0], handle=pull["user"]["login"], gap=gap)
         dispatched.add(pr)
         if queued:
             print(f"Queued PR {pr} for {gap}")

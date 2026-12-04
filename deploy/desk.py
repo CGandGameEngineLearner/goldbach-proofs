@@ -2859,27 +2859,55 @@ class Desk:
         superseded_head = body.get("superseded_head")
         handle = canonical_handle(body.get("handle"))
         diagnostic = body.get("diagnostic")
+        task_kind = body.get("kind")
+        module = body.get("module")
+        statement_sha256 = body.get("statement_sha256")
         if (not nonneg_id(pr, 9_999_999)
                 or not isinstance(gap, str) or not gap
                 or not isinstance(head, str) or not HEAD.fullmatch(head)
                 or not isinstance(superseded_head, str) or not HEAD.fullmatch(superseded_head)
                 or head == superseded_head
                 or not handle
-                or (diagnostic is not None and not isinstance(diagnostic, str))):
+                or (diagnostic is not None and not isinstance(diagnostic, str))
+                or (task_kind is not None and not isinstance(task_kind, str))
+                or (module is not None and not isinstance(module, str))
+                or (statement_sha256 is not None and not isinstance(statement_sha256, str))):
             return error(400, "invalid_supersede")
+        kind_filter = (task_kind or "").strip()
+        module_filter = (module or "").strip()
+        stmt_filter = (statement_sha256 or "").strip()
         text = (diagnostic or f"Superseded in CI queue by newer submission {superseded_head[:12]}.").strip()[:8000]
+        target_clause = """
+            pr = ? AND head = ? AND handle = ? AND gap = ?
+            AND (? = '' OR kind = ?)
+            AND (? = '' OR COALESCE(target_module, '') = ?)
+            AND (? = '' OR statement_sha256 = ?)
+        """
+        target_params = (
+            pr, head, handle, gap,
+            kind_filter, kind_filter,
+            module_filter, module_filter,
+            stmt_filter, stmt_filter,
+        )
         with self.transaction(write=True) as conn:
+            protected = conn.execute(
+                f"""SELECT 1 FROM goldbach_leases
+                    WHERE {target_clause}
+                      AND (reward_pool_id IS NOT NULL OR run_id IS NOT NULL OR verdict IS NOT NULL)
+                    LIMIT 1""",
+                target_params,
+            ).fetchone() is not None
             released = conn.execute(
-                """UPDATE goldbach_leases
-                   SET released_at = ?, release_reason = 'superseded',
-                       superseded_by = ?, superseded_head = ?,
-                       private_diagnostic = COALESCE(private_diagnostic, ?)
-                   WHERE pr = ? AND head = ? AND handle = ? AND gap = ?
-                     AND verdict IS NULL AND released_at IS NULL AND finished_at IS NULL
-                     AND run_id IS NULL AND reward_pool_id IS NULL""",
-                (now, handle, superseded_head, text, pr, head, handle, gap),
+                f"""UPDATE goldbach_leases
+                    SET released_at = ?, release_reason = 'superseded',
+                        superseded_by = ?, superseded_head = ?,
+                        private_diagnostic = COALESCE(private_diagnostic, ?)
+                    WHERE {target_clause}
+                      AND verdict IS NULL AND released_at IS NULL AND finished_at IS NULL
+                      AND run_id IS NULL AND reward_pool_id IS NULL""",
+                (now, handle, superseded_head, text, *target_params),
             ).rowcount
-        return 200, {"stored": True, "released": released}
+        return 200, {"stored": True, "released": released, "protected": protected}
 
     def record_moderation_event(self, body, supplied, raw_body, now):
         if not self.signed(supplied, raw_body):

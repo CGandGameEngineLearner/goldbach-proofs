@@ -59,11 +59,14 @@ class ActiveProofRegistry:
             subprocess.run(["docker", "rm", "-f", "-v", name],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
 
-    def register_bundle(self, handle, gap, current_head):
+    def register_bundle(self, handle, gap, current_head, *, task_kind="", module="", shared=False):
         if not handle or not gap or not current_head:
             return
+        if shared:
+            # Shared-reward pool submissions are independent entries and must not cancel siblings.
+            return
         stale = []
-        key = (handle.casefold(), gap)
+        key = (handle.casefold(), gap, task_kind or "", module or "")
         with self._lock:
             for entry in self._runs.values():
                 if entry["pr"] == 0 and entry["head"] == current_head:

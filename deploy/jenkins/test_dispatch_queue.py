@@ -556,11 +556,18 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
             )
 
             # Route desk_outbox.reconcile_superseded directly into real Desk.dispatch.
-            def fake_report_superseded(url, sec, *, pr, gap, head, handle, superseded_head, diagnostic=None):
+            def fake_report_superseded(url, sec, *, pr, gap, head, handle, superseded_head,
+                                       diagnostic=None, task_kind="", module="", statement_sha256=""):
                 body = {
                     "pr": pr, "gap": gap, "head": head, "handle": handle,
                     "superseded_head": superseded_head, "diagnostic": diagnostic,
                 }
+                if task_kind:
+                    body["kind"] = task_kind
+                if module:
+                    body["module"] = module
+                if statement_sha256:
+                    body["statement_sha256"] = statement_sha256
                 raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
                 sig = "sha256=" + hmac.new(sec, raw, hashlib.sha256).hexdigest()
                 status, reply = desk.dispatch("/api/desk/supersede", body, {"X-Goldbach-Signature": sig}, "127.0.0.1", raw)
@@ -844,6 +851,383 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
                 jenkins_dispatch.dispatch(db, client, jobs_cfg, submissions_dir=submissions)
 
             self.assertEqual(dispatched, [201, 203, 204, 202, 205])
+            db.close()
+
+    def test_pr_head_aba_does_not_release_final_winning_lease_and_target_fields_scope_desk_supersede(self):
+        """v2 P1 #1: PR head A -> B -> A must never release A's lease, and Desk supersede filters target fields."""
+        from deploy.desk import Desk
+
+        secret = b"desk-secret-32-bytes-minimum-key!!"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            db = sqlite3.connect(":memory:")
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+            desk_outbox.initialize(db)
+
+            head_a = "a" * 40
+            head_b = "b" * 40
+            with db:
+                for jid, sha in ((1, head_a), (2, head_b), (3, head_a)):
+                    db.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 501, ?, ?)",
+                               (jid, sha, str(900 + jid), f"d{jid}"))
+                    event_jobs.record_job_metadata(db, jid, handle="alice", gap="L-goldbach-aba")
+
+            desk = Desk(
+                root / "desk.db",
+                [{
+                    "id": "L-goldbach-aba",
+                    "module": "Conjectures.Goldbach.ABA",
+                    "file": "lean/Conjectures/Goldbach/ABA.lean",
+                    "statement": "True",
+                    "kind": "prove",
+                }],
+                secret=secret,
+                slug="goldbach",
+            )
+            now = int(time.time())
+            tok_a = "a" * 43
+            tok_b = "b" * 43
+            with desk.transaction(write=True) as conn:
+                for tok, sha, mod in (
+                    (tok_a, head_a, "Conjectures.Goldbach.ABA"),
+                    (tok_b, head_b, "Conjectures.Goldbach.ABA"),
+                ):
+                    conn.execute(
+                        """INSERT INTO goldbach_leases
+                           (token_hash, gap, kind, handle, ip_key, claimed_at, expires_at, absolute_expires_at,
+                            pr, head, submitted_at, statement_sha256, target_module)
+                           VALUES (?, 'L-goldbach-aba', 'prove', 'alice', '127.0.0.1', ?, ?, ?, 501, ?, ?, ?, ?)""",
+                        (desk.token_hash(tok), now - 60, now + 3600, now + 7200, sha, now - 30, "1" * 64, mod),
+                    )
+
+            dispatched = []
+            client = MagicMock()
+            client.enqueue.side_effect = lambda name, params: (
+                dispatched.append(params["CI_JOB_ID"]) or (100 + params["CI_JOB_ID"])
+            )
+            jenkins_dispatch.dispatch(
+                db, client,
+                {"authoritative": "goldbach-formal-isolated", "authoritative-pr": "goldbach-formal-isolated"},
+            )
+            self.assertEqual(dispatched, [3])
+
+            def call_desk(url, sec, *, pr, gap, head, handle, superseded_head,
+                          diagnostic=None, task_kind="", module="", statement_sha256=""):
+                body = {
+                    "pr": pr, "gap": gap, "head": head, "handle": handle,
+                    "superseded_head": superseded_head, "diagnostic": diagnostic,
+                }
+                if task_kind:
+                    body["kind"] = task_kind
+                if module:
+                    body["module"] = module
+                if statement_sha256:
+                    body["statement_sha256"] = statement_sha256
+                raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
+                sig = "sha256=" + hmac.new(sec, raw, hashlib.sha256).hexdigest()
+                status, reply = desk.dispatch("/api/desk/supersede", body, {"X-Goldbach-Signature": sig}, "127.0.0.1", raw)
+                self.assertEqual(status, 200)
+                return reply
+
+            with patch.object(desk_outbox, "report_superseded", side_effect=call_desk):
+                desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret)
+
+            # A's lease MUST remain submitted (NOT released); B's lease is released as superseded by A.
+            _, status_a = desk.lease_status(f"Bearer {tok_a}", now)
+            _, status_b = desk.lease_status(f"Bearer {tok_b}", now)
+            self.assertEqual(status_a["state"], "submitted")
+            self.assertEqual(status_b["state"], "released")
+            self.assertEqual(status_b["superseded_head"], head_a)
+
+            # Two unstarted leases sharing (pr, head, handle, gap) with different kind/module:
+            # superseding only 'prove' must release 1 lease and leave 'refute' untouched.
+            tok_p = "p" * 43
+            tok_r = "r" * 43
+            head_x = "c" * 40
+            head_y = "d" * 40
+            with desk.transaction(write=True) as conn:
+                conn.execute(
+                    """INSERT INTO goldbach_leases
+                       (token_hash, gap, kind, handle, ip_key, claimed_at, expires_at, absolute_expires_at,
+                        pr, head, submitted_at, statement_sha256, target_module)
+                       VALUES (?, 'L-goldbach-aba', 'prove', 'alice', '127.0.0.1', ?, ?, ?, 0, ?, ?, ?, 'Mod.Prove')""",
+                    (desk.token_hash(tok_p), now - 60, now + 3600, now + 7200, head_x, now - 30, "2" * 64),
+                )
+                conn.execute(
+                    """INSERT INTO goldbach_leases
+                       (token_hash, gap, kind, handle, ip_key, claimed_at, expires_at, absolute_expires_at,
+                        pr, head, submitted_at, statement_sha256, target_module)
+                       VALUES (?, 'L-goldbach-aba', 'refute', 'alice', '127.0.0.1', ?, ?, ?, 0, ?, ?, ?, 'Mod.Refute')""",
+                    (desk.token_hash(tok_r), now - 60, now + 3600, now + 7200, head_x, now - 30, "3" * 64),
+                )
+            reply = call_desk(
+                "https://desk.example/api/desk", secret,
+                pr=0, gap="L-goldbach-aba", head=head_x, handle="alice", superseded_head=head_y,
+                task_kind="prove", module="Mod.Prove", statement_sha256="2" * 64,
+            )
+            self.assertEqual(reply["released"], 1)
+            self.assertEqual(desk.lease_status(f"Bearer {tok_p}", now)[1]["state"], "released")
+            self.assertEqual(desk.lease_status(f"Bearer {tok_r}", now)[1]["state"], "submitted")
+            db.close()
+
+    def test_concurrent_fast_arrival_before_slow_claim_supersedes_slow_bundle(self):
+        """v2 P1 #2: a fast bundle inserted after dispatch SELECT and before slow claim supersedes the slow job."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            db_path = root / "deliveries.db"
+            submissions = root / "submissions"
+            db = sqlite3.connect(str(db_path), timeout=15)
+            db2 = sqlite3.connect(str(db_path), timeout=15)
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+
+            self._write_bundle(db, submissions, 1, "alice", "L-race", lane="slow", module="Conjectures.Race")
+
+            inserted_fast = False
+
+            def prepare_inject_fast(job_id, kind, sha, pr, name):
+                nonlocal inserted_fast
+                if job_id == 1 and not inserted_fast:
+                    inserted_fast = True
+                    # Simulate concurrent upload receiver committing fast bundle #2 before slow #1 is claimed.
+                    self._write_bundle(db2, submissions, 2, "alice", "L-race", lane="fast", module="Conjectures.Race")
+                return True
+
+            enqueued = []
+            client = MagicMock()
+            client.enqueue.side_effect = lambda name, params: (
+                enqueued.append(params["CI_JOB_ID"]) or (100 + params["CI_JOB_ID"])
+            )
+            jobs_cfg = {"authoritative": "goldbach-formal-isolated"}
+            jenkins_dispatch.dispatch(db, client, jobs_cfg, prepare=prepare_inject_fast, submissions_dir=submissions)
+            # Slow #1 was superseded instead of dispatched; next cycle dispatches only fast #2.
+            self.assertEqual(enqueued, [])
+            self.assertEqual(
+                db.execute("SELECT result FROM jenkins_dispatches WHERE job_id=1").fetchone()[0],
+                "SUPERSEDED",
+            )
+            jenkins_dispatch.dispatch(db, client, jobs_cfg, submissions_dir=submissions)
+            self.assertEqual(enqueued, [2])
+            db.close()
+            db2.close()
+
+    def test_active_proof_registry_isolates_distinct_targets_and_shared_rewards(self):
+        """v2 P1 #3: site_runner ActiveProofRegistry does not cancel prove vs cut or shared-reward bundles."""
+        import site_runner
+
+        reg = site_runner.ActiveProofRegistry()
+        h1, h2 = "1" * 40, "2" * 40
+        with reg.track(0, h1) as (_, cancel1), reg.track(0, h2) as (_, cancel2):
+            reg.register_bundle("alice", "L-gap-1", h1, task_kind="prove", module="Mod.Task1", shared=False)
+            reg.register_bundle("alice", "L-gap-1", h2, task_kind="cut", module="Mod.Cut2", shared=False)
+            self.assertFalse(cancel1.is_set())
+            self.assertFalse(cancel2.is_set())
+
+        with reg.track(0, h1) as (_, cancel1), reg.track(0, h2) as (_, cancel2):
+            reg.register_bundle("alice", "L-gap-1", h1, task_kind="prove", module="Mod.Task1", shared=True)
+            reg.register_bundle("alice", "L-gap-1", h2, task_kind="prove", module="Mod.Task1", shared=True)
+            self.assertFalse(cancel1.is_set())
+            self.assertFalse(cancel2.is_set())
+
+        with reg.track(0, h1) as (_, cancel1), reg.track(0, h2) as (_, cancel2):
+            reg.register_bundle("alice", "L-gap-1", h1, task_kind="prove", module="Mod.Task1", shared=False)
+            reg.register_bundle("alice", "L-gap-1", h2, task_kind="prove", module="Mod.Task1", shared=False)
+            self.assertTrue(cancel1.is_set())
+            self.assertFalse(cancel2.is_set())
+
+    def test_cross_lane_preserves_original_slot_and_crash_preserves_slow_lane_order(self):
+        """v2 P2 #1 & #2: slow X#1 -> fast X#3 stays ahead of fast Y#2; crash in fast preserves slow order."""
+        with tempfile.TemporaryDirectory() as folder:
+            submissions = Path(folder) / "submissions"
+            db = sqlite3.connect(":memory:")
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+
+            self._write_bundle(db, submissions, 1, "alice", "L-x", lane="slow", module="Mod.X")
+            self._write_bundle(db, submissions, 2, "alice", "L-y", lane="fast", module="Mod.Y")
+            self._write_bundle(db, submissions, 3, "alice", "L-x", lane="fast", module="Mod.X")
+
+            enqueued = []
+            client = MagicMock()
+            client.enqueue.side_effect = lambda name, params: (
+                enqueued.append(params["CI_JOB_ID"]) or (100 + params["CI_JOB_ID"])
+            )
+            jenkins_dispatch.dispatch(db, client, {"authoritative": "goldbach-formal-isolated"}, submissions_dir=submissions)
+            self.assertEqual(enqueued, [3, 2])
+            db.close()
+
+        # P2 #2: crash during fast #13 after SUPERSEDED is committed still preserves slow [12, 11] order.
+        with tempfile.TemporaryDirectory() as folder:
+            submissions = Path(folder) / "submissions"
+            db = sqlite3.connect(":memory:")
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+
+            self._write_bundle(db, submissions, 10, "alice", "L-x", lane="slow", module="Mod.X")
+            self._write_bundle(db, submissions, 11, "alice", "L-y", lane="slow", module="Mod.Y")
+            self._write_bundle(db, submissions, 12, "alice", "L-x", lane="slow", module="Mod.X")
+            self._write_bundle(db, submissions, 13, "bob", "L-f", lane="fast", module="Mod.F")
+
+            def crash_on_fast(name, params):
+                if params["CI_JOB_ID"] == 13:
+                    raise SystemExit("crash in fast lane")
+                return 100 + params["CI_JOB_ID"]
+
+            client1 = MagicMock()
+            client1.enqueue.side_effect = crash_on_fast
+            with self.assertRaises(SystemExit):
+                jenkins_dispatch.dispatch(db, client1, {"authoritative": "goldbach-formal-isolated"}, submissions_dir=submissions)
+
+            restarted = []
+            client2 = MagicMock()
+            client2.enqueue.side_effect = lambda name, params: (
+                restarted.append(params["CI_JOB_ID"]) or (200 + params["CI_JOB_ID"])
+            )
+            jenkins_dispatch.dispatch(db, client2, {"authoritative": "goldbach-formal-isolated"}, submissions_dir=submissions)
+            self.assertEqual(restarted, [12, 11])
+            db.close()
+
+    def test_http_400_after_earlier_success_still_preserves_user_turn(self):
+        """v2 P2 #3: A1 ok, B1 ok, A2 HTTP 400, B2 ok -> next cycle serves A2 before B3."""
+        with tempfile.TemporaryDirectory() as folder:
+            submissions = Path(folder) / "submissions"
+            db = sqlite3.connect(":memory:")
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+
+            # 6 slow slots busy -> 3 free slots in cycle 1 (A1, B1, B2 after A2 fails with 400).
+            for idx in range(1, 7):
+                sub = f"{idx:040x}"
+                with db:
+                    db.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, ?)",
+                               (idx, sub, f"bundle:slow:{sub}", f"upload:{sub}"))
+                    db.execute("INSERT INTO jenkins_dispatches VALUES (?, 'goldbach-formal-isolated', ?, ?, NULL)",
+                               (idx, 100 + idx, 200 + idx))
+
+            self._write_bundle(db, submissions, 10, "alice", "L-a1", module="Mod.A1")
+            self._write_bundle(db, submissions, 11, "alice", "L-a2", module="Mod.A2")
+            self._write_bundle(db, submissions, 12, "bob", "L-b1", module="Mod.B1")
+            self._write_bundle(db, submissions, 13, "bob", "L-b2", module="Mod.B2")
+            self._write_bundle(db, submissions, 14, "bob", "L-b3", module="Mod.B3")
+
+            jobs_cfg = {"authoritative": "goldbach-formal-isolated"}
+            attempts_c1 = []
+
+            def enqueue_c1(name, params):
+                jid = params["CI_JOB_ID"]
+                attempts_c1.append(jid)
+                if jid == 11:
+                    raise HTTPError("http://jenkins/build", 400, "Bad Request", {}, BytesIO(b""))
+                return 500 + jid
+
+            client1 = MagicMock()
+            client1.enqueue.side_effect = enqueue_c1
+            with self.assertLogs(level="WARNING"):
+                jenkins_dispatch.dispatch(db, client1, jobs_cfg, submissions_dir=submissions)
+            self.assertEqual(attempts_c1, [10, 12, 11, 13])
+
+            with db:
+                db.execute("UPDATE jenkins_dispatches SET result='SUCCESS' WHERE job_id=1")
+            attempts_c2 = []
+            client2 = MagicMock()
+            client2.enqueue.side_effect = lambda name, params: (
+                attempts_c2.append(params["CI_JOB_ID"]) or (600 + params["CI_JOB_ID"])
+            )
+            jenkins_dispatch.dispatch(db, client2, jobs_cfg, submissions_dir=submissions)
+            self.assertEqual(attempts_c2, [11])
+            db.close()
+
+    def test_outbox_404_protected_deferred_archive_and_rmtree_oserror_retry(self):
+        """v2 P1 #4, P2 #5, P2 #6: protected Desk reply keeps files; 404/defer/OSError stay retryable."""
+        secret = b"desk-secret-32-bytes-minimum-key!!"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            submissions = root / "submissions"
+            db = sqlite3.connect(":memory:")
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+            desk_outbox.initialize(db)
+            failure_archive.setup(db)
+
+            old_sha = self._write_bundle(db, submissions, 601, "alice", "L-p", module="Mod.P")
+            new_sha = self._write_bundle(db, submissions, 602, "alice", "L-p", module="Mod.P")
+            jenkins_dispatch._record_superseded_jobs(
+                db,
+                [(make_job(601, "user:alice", "bundle:L-p"), make_job(602, "user:alice", "bundle:L-p"))],
+            )
+            with db:
+                db.execute(
+                    """INSERT OR REPLACE INTO jenkins_dispatch_superseded
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap)
+                       VALUES (601, 602, 0, ?, ?, 'alice', 'L-p')""",
+                    (old_sha, new_sha),
+                )
+
+            # 1) 404 from old Desk sends diagnostic once for pr=0, keeps notified=0 so upgrade retries supersede.
+            with patch.object(
+                desk_outbox, "report_superseded",
+                side_effect=HTTPError("https://desk/api/desk/supersede", 404, "Not Found", {}, BytesIO(b"")),
+            ), patch.object(desk_outbox, "report_diagnostic", return_value={"stored": True}) as diag_mock:
+                desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret, submissions_dir=submissions)
+            diag_mock.assert_called_once()
+            row = db.execute(
+                "SELECT notified, cleaned, diag_sent FROM jenkins_dispatch_superseded WHERE old_job_id=601"
+            ).fetchone()
+            self.assertEqual(row, (0, 0, 1))
+            self.assertTrue((submissions / old_sha).is_dir())
+
+            # 2) Pending failure_archive_queue defers cleanup (cleaned stays 0), then retries after done=1.
+            with db:
+                db.execute("UPDATE jenkins_dispatch_superseded SET retry_at=0 WHERE old_job_id=601")
+                db.execute("INSERT INTO failure_archive_queue VALUES (601, 100, 0)")
+            with patch.object(desk_outbox, "report_superseded", return_value={"stored": True, "released": 1, "protected": False}):
+                desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret, submissions_dir=submissions)
+            self.assertEqual(
+                db.execute("SELECT notified, cleaned FROM jenkins_dispatch_superseded WHERE old_job_id=601").fetchone(),
+                (1, 0),
+            )
+            self.assertTrue((submissions / old_sha).is_dir())
+
+            # 3) Simulate OSError during rmtree -> cleaned stays 0; next retry succeeds and deletes directory.
+            with db:
+                db.execute("UPDATE failure_archive_queue SET done=1 WHERE job_id=601")
+                db.execute("UPDATE jenkins_dispatch_superseded SET retry_at=0 WHERE old_job_id=601")
+            with patch.object(desk_outbox.shutil, "rmtree", side_effect=PermissionError("read-only")):
+                desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret, submissions_dir=submissions)
+            self.assertEqual(
+                db.execute("SELECT cleaned FROM jenkins_dispatch_superseded WHERE old_job_id=601").fetchone()[0],
+                0,
+            )
+            self.assertTrue((submissions / old_sha).is_dir())
+
+            with db:
+                db.execute("UPDATE jenkins_dispatch_superseded SET retry_at=0 WHERE old_job_id=601")
+            desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret, submissions_dir=submissions)
+            self.assertEqual(
+                db.execute("SELECT cleaned FROM jenkins_dispatch_superseded WHERE old_job_id=601").fetchone()[0],
+                1,
+            )
+            self.assertFalse((submissions / old_sha).exists())
+
+            # 4) Protected Desk reply preserves the bundle directory on disk.
+            prot_old = self._write_bundle(db, submissions, 603, "bob", "L-q", module="Mod.Q")
+            prot_new = self._write_bundle(db, submissions, 604, "bob", "L-q", module="Mod.Q")
+            with db:
+                db.execute("INSERT INTO jenkins_dispatches VALUES (603, 'goldbach-formal-isolated', NULL, NULL, 'SUPERSEDED')")
+                db.execute(
+                    """INSERT INTO jenkins_dispatch_superseded
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap)
+                       VALUES (603, 604, 0, ?, ?, 'bob', 'L-q')""",
+                    (prot_old, prot_new),
+                )
+            with patch.object(desk_outbox, "report_superseded", return_value={"stored": True, "released": 0, "protected": True}):
+                desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret, submissions_dir=submissions)
+            self.assertEqual(
+                db.execute("SELECT notified, cleaned, protected FROM jenkins_dispatch_superseded WHERE old_job_id=603").fetchone(),
+                (1, 1, 1),
+            )
+            self.assertTrue((submissions / prot_old).is_dir())
             db.close()
 
 

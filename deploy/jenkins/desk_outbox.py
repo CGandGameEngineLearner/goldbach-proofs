@@ -22,6 +22,30 @@ MAX_SHARED_RETRIES = 3
 SUBMISSION_SHA = re.compile(r"[0-9a-f]{40}", re.ASCII)
 
 
+def _ensure_superseded_table(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_superseded (
+        old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
+        pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
+        handle TEXT NOT NULL, gap TEXT NOT NULL,
+        task_kind TEXT NOT NULL DEFAULT '', module TEXT NOT NULL DEFAULT '',
+        statement_sha256 TEXT NOT NULL DEFAULT '',
+        retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
+        notified INTEGER NOT NULL DEFAULT 0, cleaned INTEGER NOT NULL DEFAULT 0,
+        protected INTEGER NOT NULL DEFAULT 0, diag_sent INTEGER NOT NULL DEFAULT 0,
+        error TEXT
+    )""")
+    cols = {row[1] for row in db.execute("PRAGMA table_info(jenkins_dispatch_superseded)").fetchall()}
+    for col, ddl in (
+        ("task_kind", "TEXT NOT NULL DEFAULT ''"),
+        ("module", "TEXT NOT NULL DEFAULT ''"),
+        ("statement_sha256", "TEXT NOT NULL DEFAULT ''"),
+        ("protected", "INTEGER NOT NULL DEFAULT 0"),
+        ("diag_sent", "INTEGER NOT NULL DEFAULT 0"),
+    ):
+        if col not in cols:
+            db.execute(f"ALTER TABLE jenkins_dispatch_superseded ADD COLUMN {col} {ddl}")
+
+
 def initialize(db):
     db.execute("""CREATE TABLE IF NOT EXISTS desk_outbox (
         run INTEGER NOT NULL, attempt INTEGER NOT NULL, payload BLOB NOT NULL,
@@ -29,14 +53,7 @@ def initialize(db):
         delivered INTEGER NOT NULL DEFAULT 0, error TEXT,
         PRIMARY KEY (run, attempt)
     )""")
-    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_superseded (
-        old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
-        pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
-        handle TEXT NOT NULL, gap TEXT NOT NULL,
-        retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
-        notified INTEGER NOT NULL DEFAULT 0, cleaned INTEGER NOT NULL DEFAULT 0,
-        error TEXT
-    )""")
+    _ensure_superseded_table(db)
 
 
 def mark_active_job(db, job_id, *, now=None):
@@ -236,9 +253,31 @@ def drain(db, url, secret):
                           WHERE run=? AND attempt=?""", (int(time.time()) + delay, message, run, attempt))
 
 
-def _bundle_safe_to_remove(db, old_head, new_head):
-    if not old_head or old_head == new_head or not SUBMISSION_SHA.fullmatch(old_head):
+def _head_has_active_job(db, pr, head):
+    tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if "ci_jobs" not in tables:
         return False
+    if "jenkins_dispatches" in tables:
+        row = db.execute(
+            """SELECT 1 FROM ci_jobs j
+               LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
+               WHERE j.kind = 'authoritative' AND j.pr = ? AND j.sha = ?
+                 AND COALESCE(d.result, '') != 'SUPERSEDED'
+               LIMIT 1""",
+            (pr, head),
+        ).fetchone()
+    else:
+        row = db.execute(
+            "SELECT 1 FROM ci_jobs WHERE kind='authoritative' AND pr=? AND sha=? LIMIT 1",
+            (pr, head),
+        ).fetchone()
+    return row is not None
+
+
+def _bundle_cleanup_decision(db, old_head, new_head, *, protected=False):
+    """Return 'remove', 'defer' (retry later), or 'keep' (owned elsewhere, do not delete)."""
+    if protected or not old_head or old_head == new_head or not SUBMISSION_SHA.fullmatch(old_head):
+        return "keep"
     tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if "ci_jobs" in tables and "jenkins_dispatches" in tables:
         active = db.execute(
@@ -250,7 +289,7 @@ def _bundle_safe_to_remove(db, old_head, new_head):
             (old_head,),
         ).fetchone()
         if active is not None:
-            return False
+            return "keep"
     if "ci_jobs" in tables and "desk_runs" in tables:
         has_run = db.execute(
             """SELECT 1 FROM ci_jobs j JOIN desk_runs r ON r.job_id = j.id
@@ -258,14 +297,14 @@ def _bundle_safe_to_remove(db, old_head, new_head):
             (old_head,),
         ).fetchone()
         if has_run is not None:
-            return False
+            return "keep"
     if "reward_intake" in tables:
         is_shared = db.execute(
             "SELECT 1 FROM reward_intake WHERE submission = ? AND shared = 1 LIMIT 1",
             (old_head,),
         ).fetchone()
         if is_shared is not None:
-            return False
+            return "keep"
     if "ci_jobs" in tables and "failure_archive_queue" in tables:
         pending_archive = db.execute(
             """SELECT 1 FROM ci_jobs j JOIN failure_archive_queue q ON q.job_id = j.id
@@ -273,8 +312,8 @@ def _bundle_safe_to_remove(db, old_head, new_head):
             (old_head,),
         ).fetchone()
         if pending_archive is not None:
-            return False
-    return True
+            return "defer"
+    return "remove"
 
 
 def reconcile_superseded(db, url, secret, submissions_dir=None):
@@ -283,76 +322,145 @@ def reconcile_superseded(db, url, secret, submissions_dir=None):
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='jenkins_dispatch_superseded'"
     ).fetchone():
         return
+    _ensure_superseded_table(db)
     now = int(time.time())
     desk_base = url.removesuffix("/api/verdict") + "/api/desk"
     rows = db.execute(
-        """SELECT old_job_id, new_job_id, pr, old_head, new_head, handle, gap, retries, notified, cleaned
+        """SELECT old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                  task_kind, module, statement_sha256,
+                  retries, notified, cleaned, protected, diag_sent
            FROM jenkins_dispatch_superseded
            WHERE (notified = 0 OR cleaned = 0) AND retry_at <= ?
            ORDER BY old_job_id LIMIT 20""",
         (now,),
     ).fetchall()
-    for old_job_id, new_job_id, pr, old_head, new_head, handle, gap, retries, notified, cleaned in rows:
+    for (
+        old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+        task_kind, module, statement_sha256,
+        retries, notified, cleaned, protected, diag_sent,
+    ) in rows:
         if not notified:
-            if not handle or not gap or old_head == new_head or not SUBMISSION_SHA.fullmatch(old_head):
+            if (
+                not handle
+                or not gap
+                or old_head == new_head
+                or not SUBMISSION_SHA.fullmatch(old_head)
+                or _head_has_active_job(db, pr, old_head)
+            ):
                 with db:
                     db.execute(
-                        "UPDATE jenkins_dispatch_superseded SET notified=1, error=NULL WHERE old_job_id=?",
+                        "UPDATE jenkins_dispatch_superseded SET notified=1, cleaned=1, error=NULL WHERE old_job_id=?",
                         (old_job_id,),
                     )
-                notified = 1
-            else:
-                note = f"Superseded in CI queue by newer submission {new_head[:12]} (job {new_job_id})."
-                try:
-                    try:
-                        report_superseded(
-                            desk_base, secret,
-                            pr=pr, gap=gap, head=old_head, handle=handle,
-                            superseded_head=new_head, diagnostic=note,
-                        )
-                    except HTTPError as error:
-                        if error.code != 404:
-                            raise
-                        # Older Desk deployments without /api/desk/supersede still record the diagnostic.
-                        report_diagnostic(desk_base, secret, gap=gap, head=old_head, diagnostic=note)
-                except HTTPError as error:
-                    retry_after = error.headers.get("Retry-After", "") if error.headers else ""
-                    delay = min(3600, 30 * 2 ** min(retries, 7))
-                    if retry_after.isdecimal():
-                        delay = max(delay, int(retry_after))
+                continue
+            note = f"Superseded in CI queue by newer submission {new_head[:12]} (job {new_job_id})."
+            try:
+                reply = report_superseded(
+                    desk_base, secret,
+                    pr=pr, gap=gap, head=old_head, handle=handle,
+                    superseded_head=new_head, diagnostic=note,
+                    task_kind=task_kind, module=module, statement_sha256=statement_sha256,
+                )
+            except HTTPError as error:
+                if error.code == 404:
+                    # Older Desk without /api/desk/supersede: send diagnostic once for private bundles
+                    # only (PR heads can be shared across PRs), and keep retrying supersede after upgrade.
+                    new_diag_sent = diag_sent
+                    if pr == 0 and not diag_sent:
+                        try:
+                            report_diagnostic(desk_base, secret, gap=gap, head=old_head, diagnostic=note)
+                            new_diag_sent = 1
+                        except (HTTPError, URLError, TimeoutError, RuntimeError, json.JSONDecodeError):
+                            pass
+                    delay = min(300, 30 * 2 ** min(retries, 4))
                     with db:
                         db.execute(
                             """UPDATE jenkins_dispatch_superseded
-                               SET retries=retries+1, retry_at=?, error=?
+                               SET retries=retries+1, retry_at=?, diag_sent=?, error='HTTP 404'
                                WHERE old_job_id=?""",
-                            (int(time.time()) + delay, f"HTTP {error.code}", old_job_id),
+                            (int(time.time()) + delay, new_diag_sent, old_job_id),
                         )
                     continue
-                except (URLError, TimeoutError, RuntimeError, json.JSONDecodeError) as error:
-                    delay = min(3600, 30 * 2 ** min(retries, 7))
-                    with db:
-                        db.execute(
-                            """UPDATE jenkins_dispatch_superseded
-                               SET retries=retries+1, retry_at=?, error=?
-                               WHERE old_job_id=?""",
-                            (int(time.time()) + delay, type(error).__name__, old_job_id),
-                        )
-                    continue
+                retry_after = error.headers.get("Retry-After", "") if error.headers else ""
+                delay = min(3600, 30 * 2 ** min(retries, 7))
+                if retry_after.isdecimal():
+                    delay = max(delay, int(retry_after))
                 with db:
                     db.execute(
-                        "UPDATE jenkins_dispatch_superseded SET notified=1, error=NULL WHERE old_job_id=?",
-                        (old_job_id,),
+                        """UPDATE jenkins_dispatch_superseded
+                           SET retries=retries+1, retry_at=?, error=?
+                           WHERE old_job_id=?""",
+                        (int(time.time()) + delay, f"HTTP {error.code}", old_job_id),
                     )
-                notified = 1
-
-        if notified and not cleaned:
-            if pr == 0 and submissions_dir is not None and _bundle_safe_to_remove(db, old_head, new_head):
-                shutil.rmtree(Path(submissions_dir) / old_head, ignore_errors=True)
+                continue
+            except (URLError, TimeoutError, RuntimeError, json.JSONDecodeError) as error:
+                delay = min(3600, 30 * 2 ** min(retries, 7))
+                with db:
+                    db.execute(
+                        """UPDATE jenkins_dispatch_superseded
+                           SET retries=retries+1, retry_at=?, error=?
+                           WHERE old_job_id=?""",
+                        (int(time.time()) + delay, type(error).__name__, old_job_id),
+                    )
+                continue
+            is_protected = 1 if (isinstance(reply, dict) and reply.get("protected")) else 0
             with db:
                 db.execute(
-                    "UPDATE jenkins_dispatch_superseded SET cleaned=1 WHERE old_job_id=?",
-                    (old_job_id,),
+                    """UPDATE jenkins_dispatch_superseded
+                       SET notified=1, protected=?, error=NULL WHERE old_job_id=?""",
+                    (is_protected, old_job_id),
                 )
+            notified = 1
+            protected = is_protected
+
+        if notified and not cleaned:
+            if pr != 0 or protected or submissions_dir is None:
+                with db:
+                    db.execute(
+                        "UPDATE jenkins_dispatch_superseded SET cleaned=1 WHERE old_job_id=?",
+                        (old_job_id,),
+                    )
+                continue
+            # Serialize safety re-check and directory removal against concurrent uploads writing ci_jobs.
+            with db:
+                if not db.in_transaction:
+                    db.execute("BEGIN IMMEDIATE")
+                decision = _bundle_cleanup_decision(db, old_head, new_head, protected=bool(protected))
+                if decision == "keep":
+                    db.execute(
+                        "UPDATE jenkins_dispatch_superseded SET cleaned=1, error=NULL WHERE old_job_id=?",
+                        (old_job_id,),
+                    )
+                elif decision == "defer":
+                    delay = min(300, 30 * 2 ** min(retries, 4))
+                    db.execute(
+                        """UPDATE jenkins_dispatch_superseded
+                           SET retries=retries+1, retry_at=?, error='deferred_archive'
+                           WHERE old_job_id=?""",
+                        (int(time.time()) + delay, old_job_id),
+                    )
+                else:
+                    target_dir = Path(submissions_dir) / old_head
+                    try:
+                        shutil.rmtree(target_dir)
+                    except FileNotFoundError:
+                        db.execute(
+                            "UPDATE jenkins_dispatch_superseded SET cleaned=1, error=NULL WHERE old_job_id=?",
+                            (old_job_id,),
+                        )
+                    except OSError as error:
+                        delay = min(3600, 30 * 2 ** min(retries, 7))
+                        db.execute(
+                            """UPDATE jenkins_dispatch_superseded
+                               SET retries=retries+1, retry_at=?, error=?
+                               WHERE old_job_id=?""",
+                            (int(time.time()) + delay, f"cleanup:{type(error).__name__}", old_job_id),
+                        )
+                    else:
+                        db.execute(
+                            "UPDATE jenkins_dispatch_superseded SET cleaned=1, error=NULL WHERE old_job_id=?",
+                            (old_job_id,),
+                        )
 
 
 def main():

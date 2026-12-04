@@ -20,6 +20,30 @@ COMMENT_GAP_COMMAND = re.compile(r"/goldbach-check\s+(L-[a-z0-9]+(?:-[a-z0-9]+)*
 SQLITE_BATCH_SIZE = 500
 
 
+def _ensure_superseded_table(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_superseded (
+        old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
+        pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
+        handle TEXT NOT NULL, gap TEXT NOT NULL,
+        task_kind TEXT NOT NULL DEFAULT '', module TEXT NOT NULL DEFAULT '',
+        statement_sha256 TEXT NOT NULL DEFAULT '',
+        retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
+        notified INTEGER NOT NULL DEFAULT 0, cleaned INTEGER NOT NULL DEFAULT 0,
+        protected INTEGER NOT NULL DEFAULT 0, diag_sent INTEGER NOT NULL DEFAULT 0,
+        error TEXT
+    )""")
+    cols = {row[1] for row in db.execute("PRAGMA table_info(jenkins_dispatch_superseded)").fetchall()}
+    for col, ddl in (
+        ("task_kind", "TEXT NOT NULL DEFAULT ''"),
+        ("module", "TEXT NOT NULL DEFAULT ''"),
+        ("statement_sha256", "TEXT NOT NULL DEFAULT ''"),
+        ("protected", "INTEGER NOT NULL DEFAULT 0"),
+        ("diag_sent", "INTEGER NOT NULL DEFAULT 0"),
+    ):
+        if col not in cols:
+            db.execute(f"ALTER TABLE jenkins_dispatch_superseded ADD COLUMN {col} {ddl}")
+
+
 def initialize(db):
     db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatches (
         job_id INTEGER PRIMARY KEY, jenkins_job TEXT NOT NULL,
@@ -31,14 +55,7 @@ def initialize(db):
     db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_queue_state (
         lane TEXT PRIMARY KEY, state TEXT NOT NULL
     )""")
-    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_superseded (
-        old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
-        pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
-        handle TEXT NOT NULL, gap TEXT NOT NULL,
-        retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
-        notified INTEGER NOT NULL DEFAULT 0, cleaned INTEGER NOT NULL DEFAULT 0,
-        error TEXT
-    )""")
+    _ensure_superseded_table(db)
 
 
 TOTAL_AUTHORITATIVE_SLOTS = 13
@@ -231,6 +248,9 @@ def _classify_job(row, name, lane, *, submissions_dir, job_metadata, shared_subm
                 dedup=not is_shared,
                 handle=clean_handle,
                 gap=clean_gap,
+                task_kind=task_kind.strip(),
+                module=module.strip(),
+                statement_sha256=statement_sha256.strip(),
             )
         return QueuedJob(
             job_id=job_id, kind=kind, sha=sha, pr=pr, trigger=trigger, name=name,
@@ -309,37 +329,101 @@ def _clear_queue_states(db):
             db.execute("DELETE FROM jenkins_dispatch_queue_state")
 
 
+def _write_superseded_records(db, superseded_pairs):
+    if not superseded_pairs:
+        return
+    # Collapse transitive replacement chains (e.g. A -> B -> A) to the final winning job.
+    direct_replacement = {stale.job_id: replacement for stale, replacement in superseded_pairs}
+
+    def final_winner(job):
+        seen = {job.job_id}
+        curr = job
+        while curr.job_id in direct_replacement:
+            nxt = direct_replacement[curr.job_id]
+            if nxt.job_id in seen:
+                break
+            seen.add(nxt.job_id)
+            curr = nxt
+        return curr
+
+    _ensure_superseded_table(db)
+    for stale, replacement in superseded_pairs:
+        winner = final_winner(replacement)
+        inserted = db.execute(
+            "INSERT OR IGNORE INTO jenkins_dispatches (job_id,jenkins_job,result) VALUES (?,?,'SUPERSEDED')",
+            (stale.job_id, stale.name),
+        ).rowcount
+        if not inserted:
+            continue
+        if stale.handle and stale.gap and stale.sha != winner.sha:
+            db.execute(
+                """INSERT OR IGNORE INTO jenkins_dispatch_superseded
+                   (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                    task_kind, module, statement_sha256)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (stale.job_id, winner.job_id, stale.pr, stale.sha, winner.sha,
+                 stale.handle, stale.gap, stale.task_kind, stale.module, stale.statement_sha256),
+            )
+        logging.info(
+            "Superseded pending job %s (%s on %s) with newer job %s",
+            stale.job_id, stale.user, stale.problem, winner.job_id,
+        )
+
+
 def _record_superseded_jobs(db, superseded_pairs):
     if not superseded_pairs:
         return
     with db:
-        db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_superseded (
-            old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
-            pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
-            handle TEXT NOT NULL, gap TEXT NOT NULL,
-            retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
-            notified INTEGER NOT NULL DEFAULT 0, cleaned INTEGER NOT NULL DEFAULT 0,
-            error TEXT
-        )""")
-        for stale, replacement in superseded_pairs:
-            inserted = db.execute(
-                "INSERT OR IGNORE INTO jenkins_dispatches (job_id,jenkins_job,result) VALUES (?,?,'SUPERSEDED')",
-                (stale.job_id, stale.name),
-            ).rowcount
-            if not inserted:
-                continue
-            if stale.handle and stale.gap and (stale.pr == 0 or stale.sha != replacement.sha):
-                db.execute(
-                    """INSERT OR IGNORE INTO jenkins_dispatch_superseded
-                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap)
-                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                    (stale.job_id, replacement.job_id, stale.pr, stale.sha, replacement.sha,
-                     stale.handle, stale.gap),
-                )
-            logging.info(
-                "Superseded pending job %s (%s on %s) with newer job %s",
-                stale.job_id, stale.user, stale.problem, replacement.job_id,
-            )
+        _write_superseded_records(db, superseded_pairs)
+
+
+def _find_newer_concurrent_job(db, job, *, job_names, submissions_dir, first_formal_job_id, formal_canary_pr):
+    """Re-check inside a write transaction whether a newer job for the same target arrived concurrently."""
+    if not job.dedup or job.lane not in AUTHORITATIVE_LANES:
+        return None
+    if job.lane in ("fast", "slow_bundle"):
+        candidates = db.execute(
+            """SELECT id, kind, sha, pr, trigger, source_delivery FROM ci_jobs j
+               WHERE j.id > ? AND j.kind = 'authoritative' AND j.pr = 0
+                 AND NOT EXISTS (SELECT 1 FROM jenkins_dispatches d WHERE d.job_id = j.id)
+               ORDER BY j.id DESC""",
+            (job.job_id,),
+        ).fetchall()
+    else:
+        candidates = db.execute(
+            """SELECT id, kind, sha, pr, trigger, source_delivery FROM ci_jobs j
+               WHERE j.id > ? AND j.kind = 'authoritative' AND j.pr = ?
+                 AND NOT EXISTS (SELECT 1 FROM jenkins_dispatches d WHERE d.job_id = j.id)
+               ORDER BY j.id DESC""",
+            (job.job_id, job.pr),
+        ).fetchall()
+    if not candidates:
+        return None
+    cand_ids = [r[0] for r in candidates]
+    cand_meta = _load_job_metadata(db, cand_ids)
+    cand_shas = [r[2] for r in candidates if r[3] == 0]
+    cand_shared = _load_shared_submissions(db, cand_shas)
+    cand_deliveries = _load_pr_deliveries(db, [r[5] for r in candidates if r[3] > 0 and r[0] not in cand_meta])
+    for row in candidates:
+        cid, kind, sha, pr, trigger, _ = row
+        if cid < first_formal_job_id:
+            continue
+        if formal_canary_pr is not None and pr != formal_canary_pr:
+            continue
+        name = job_names.get(kind + '-pr', job_names.get(kind)) if pr else job_names.get(kind)
+        if name is None:
+            continue
+        lane = _lane_for_row(kind, pr, trigger)
+        classified = _classify_job(
+            row, name, lane,
+            submissions_dir=submissions_dir,
+            job_metadata=cand_meta,
+            shared_submissions=cand_shared,
+            delivery_bodies=cand_deliveries,
+        )
+        if classified.dedup and classified.user == job.user and classified.problem == job.problem:
+            return classified
+    return None
 
 
 def _dispatch_fifo(db, client, eligible_rows, fast_inflight, slow_inflight, prepare):
@@ -471,28 +555,46 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
         for row, name, lane in eligible_rows
     ]
 
-    # Deduplicate private bundles across fast and slow lanes so an older slow bundle cannot race
-    # ahead or cancel a newer fast bundle in ActiveProofRegistry.
+    # Deduplicate private bundles across fast and slow lanes while preserving the earliest
+    # arrival position for a target that switches lanes (e.g. slow X#1 -> fast X#3 stays ahead of fast Y#2).
     latest_bundle_by_target = {}
+    earliest_bundle_arrival = {}
     for job in classified:
         if job.lane in ("fast", "slow_bundle") and job.dedup:
             key = (job.user, job.problem)
             current = latest_bundle_by_target.get(key)
             if current is None or job.job_id > current.job_id:
                 latest_bundle_by_target[key] = job
+            earliest = earliest_bundle_arrival.get(key)
+            if earliest is None or job.job_id < earliest:
+                earliest_bundle_arrival[key] = job.job_id
 
     superseded_pairs = []
+    lane_entries = {lane: [] for lane in LANE_ORDER}
     for job in classified:
         if job.lane in ("fast", "slow_bundle") and job.dedup:
-            winner = latest_bundle_by_target[(job.user, job.problem)]
+            key = (job.user, job.problem)
+            winner = latest_bundle_by_target[key]
             if winner.job_id != job.job_id and winner.lane != job.lane:
                 superseded_pairs.append((job, winner))
                 continue
-        superseded = lane_policies[job.lane].enqueue(job)
-        if superseded:
-            superseded_pairs.extend((stale, job) for stale in superseded)
+            effective_order = earliest_bundle_arrival[key] if winner.job_id == job.job_id else job.job_id
+            lane_entries[job.lane].append((effective_order, job.job_id, job))
+        else:
+            lane_entries[job.lane].append((job.job_id, job.job_id, job))
 
-    _record_superseded_jobs(db, superseded_pairs)
+    for lane in LANE_ORDER:
+        for _, _, job in sorted(lane_entries[lane], key=lambda item: (item[0], item[1])):
+            superseded = lane_policies[lane].enqueue(job)
+            if superseded:
+                superseded_pairs.extend((stale, job) for stale in superseded)
+
+    # Atomically commit SUPERSEDED markers together with all authoritative lane snapshots
+    # so a crash during an earlier lane never loses problem-order preservation in later lanes.
+    with db:
+        _write_superseded_records(db, superseded_pairs)
+        for lane in AUTHORITATIVE_LANES:
+            _write_queue_state(db, lane, lane_policies[lane].snapshot_state())
 
     for lane in LANE_ORDER:
         policy = lane_policies[lane]
@@ -503,19 +605,39 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
             if prepare is not None and prepare(job.job_id, job.kind, job.sha, job.pr, job.name) is False:
                 policy.skip_next()
                 continue
+            claimed = 0
+            superseded_concurrently = False
             with db:
-                claimed = db.execute(
-                    "INSERT OR IGNORE INTO jenkins_dispatches (job_id,jenkins_job) VALUES (?,?)",
-                    (job.job_id, job.name),
-                ).rowcount
-                if claimed:
-                    db.execute(
-                        "INSERT OR REPLACE INTO jenkins_dispatch_times (job_id,dispatched_at) VALUES (?,?)",
-                        (job.job_id, int(time.time())),
-                    )
-                    policy.pop_next()
+                if not db.in_transaction:
+                    db.execute("BEGIN IMMEDIATE")
+                newer = _find_newer_concurrent_job(
+                    db, job,
+                    job_names=job_names,
+                    submissions_dir=resolved_submissions,
+                    first_formal_job_id=first_formal_job_id,
+                    formal_canary_pr=formal_canary_pr,
+                )
+                if newer is not None:
+                    _write_superseded_records(db, [(job, newer)])
+                    policy.skip_next()
                     if lane in AUTHORITATIVE_LANES:
                         _write_queue_state(db, lane, policy.snapshot_state())
+                    superseded_concurrently = True
+                else:
+                    claimed = db.execute(
+                        "INSERT OR IGNORE INTO jenkins_dispatches (job_id,jenkins_job) VALUES (?,?)",
+                        (job.job_id, job.name),
+                    ).rowcount
+                    if claimed:
+                        db.execute(
+                            "INSERT OR REPLACE INTO jenkins_dispatch_times (job_id,dispatched_at) VALUES (?,?)",
+                            (job.job_id, int(time.time())),
+                        )
+                        policy.pop_next()
+                        if lane in AUTHORITATIVE_LANES:
+                            _write_queue_state(db, lane, policy.snapshot_state())
+            if superseded_concurrently:
+                continue
             if not claimed:
                 policy.skip_next()
                 continue

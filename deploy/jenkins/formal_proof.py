@@ -1,5 +1,6 @@
 """Authorize a formal proof and durably record the kernel result."""
 
+import inspect
 import json
 import logging
 import os
@@ -126,7 +127,14 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     kind = (work / "task.kind").read_text().strip()
     module = (work / "pr.module").read_text().strip()
     if on_bundle is not None:
-        on_bundle(handle, gap, head)
+        params = inspect.signature(on_bundle).parameters
+        if any(k in params for k in ("task_kind", "module", "shared")):
+            on_bundle(
+                handle, gap, head,
+                task_kind=kind, module=module, shared=bool(ticket.get("shared_rewards")),
+            )
+        else:
+            on_bundle(handle, gap, head)
     try:
         authorize(desk_url, secret, pr=0, head=head, handle=handle, gap=gap,
                   run_id=run_id, statement=statement, kind=kind, module=module)
