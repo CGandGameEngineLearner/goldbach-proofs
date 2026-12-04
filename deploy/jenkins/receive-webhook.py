@@ -418,6 +418,7 @@ class Receiver(BaseHTTPRequestHandler):
             if stage_dir.exists():
                 shutil.rmtree(stage_dir, ignore_errors=True)
 
+        accepted = True
         try:
             with closing(sqlite3.connect(self.server.database, timeout=15)) as db:
                 event_jobs.initialize(db)
@@ -432,7 +433,28 @@ class Receiver(BaseHTTPRequestHandler):
                         "SELECT id FROM ci_jobs WHERE kind='authoritative' AND sha=? AND pr=0 AND trigger=?",
                         (submission_id, trigger),
                     ).fetchone()
-                    if job_row is not None:
+                    if job_row is None:
+                        accepted = False
+                    else:
+                        if db.execute(
+                            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='jenkins_dispatches'"
+                        ).fetchone():
+                            disp = db.execute(
+                                "SELECT result FROM jenkins_dispatches WHERE job_id=?",
+                                (job_row[0],),
+                            ).fetchone()
+                            if disp is not None and disp[0] == "SUPERSEDED":
+                                has_live = db.execute(
+                                    """SELECT 1 FROM ci_jobs j
+                                       LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
+                                       WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ?
+                                         AND d.result IS NULL
+                                       LIMIT 1""",
+                                    (submission_id,),
+                                ).fetchone() is not None
+                                if not has_live:
+                                    accepted = False
+                    if accepted:
                         event_jobs.record_job_metadata(
                             db,
                             job_row[0],
@@ -443,7 +465,7 @@ class Receiver(BaseHTTPRequestHandler):
                             statement_sha256=ticket.get("statement_sha256", ""),
                             shared=ticket.get("shared_rewards") is True,
                         )
-                    if isinstance(ticket.get("gap"), str):
+                    if accepted and isinstance(ticket.get("gap"), str):
                         received = event_jobs.intake_time(db)
                         db.execute("""INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id)
                             SELECT ?,?,?,?,?,id FROM ci_jobs WHERE kind='authoritative' AND sha=? AND pr=0 AND trigger=?
@@ -452,6 +474,14 @@ class Receiver(BaseHTTPRequestHandler):
         except sqlite3.Error as error:
             logging.warning("Submission job enqueue failed: %s", error)
             self.respond_json(503, {"error": "queue_unavailable"})
+            return
+
+        if not accepted:
+            self.respond_json(409, {
+                "error": "submission_superseded",
+                "accepted": False,
+                "submission_id": submission_id,
+            })
             return
 
         self.respond_json(202, {

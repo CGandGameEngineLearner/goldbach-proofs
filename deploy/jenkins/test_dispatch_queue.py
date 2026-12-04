@@ -1161,9 +1161,10 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
             with db:
                 db.execute(
                     """INSERT OR REPLACE INTO jenkins_dispatch_superseded
-                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap)
-                       VALUES (601, 602, 0, ?, ?, 'alice', 'L-p')""",
-                    (old_sha, new_sha),
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                        task_kind, module, statement_sha256)
+                       VALUES (601, 602, 0, ?, ?, 'alice', 'L-p', 'prove', 'Mod.P', ?)""",
+                    (old_sha, new_sha, "a" * 64),
                 )
 
             future_now = time.time() + 25 * 3600
@@ -1209,9 +1210,10 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
                 db.execute("INSERT INTO jenkins_dispatches VALUES (605, 'goldbach-formal-isolated', NULL, NULL, 'SUPERSEDED')")
                 db.execute(
                     """INSERT INTO jenkins_dispatch_superseded
-                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap)
-                       VALUES (605, 606, 0, ?, ?, 'carol', 'L-v2')""",
-                    (v2_old, v2_new),
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                        task_kind, module, statement_sha256)
+                       VALUES (605, 606, 0, ?, ?, 'carol', 'L-v2', 'prove', 'Mod.V2', ?)""",
+                    (v2_old, v2_new, "a" * 64),
                 )
             with patch.object(desk_outbox, "report_superseded", return_value={"stored": True, "released": 0}):
                 desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret)
@@ -1229,9 +1231,10 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
                 db.execute("INSERT INTO jenkins_dispatches VALUES (603, 'goldbach-formal-isolated', NULL, NULL, 'SUPERSEDED')")
                 db.execute(
                     """INSERT INTO jenkins_dispatch_superseded
-                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap)
-                       VALUES (603, 604, 0, ?, ?, 'bob', 'L-q')""",
-                    (prot_old, prot_new),
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                        task_kind, module, statement_sha256)
+                       VALUES (603, 604, 0, ?, ?, 'bob', 'L-q', 'prove', 'Mod.Q', ?)""",
+                    (prot_old, prot_new, "a" * 64),
                 )
             with patch.object(desk_outbox, "report_superseded", return_value={"stored": True, "released": 0, "protected": True}):
                 desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret)
@@ -1441,9 +1444,10 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
                 outbox_conn.execute("INSERT INTO jenkins_dispatches VALUES (1, 'auth', NULL, NULL, 'SUPERSEDED')")
                 outbox_conn.execute(
                     """INSERT INTO jenkins_dispatch_superseded
-                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap)
-                       VALUES (1, 2, 0, ?, ?, 'alice', 'L-v5')""",
-                    (head_a, head_b),
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                        task_kind, module, statement_sha256)
+                       VALUES (1, 2, 0, ?, ?, 'alice', 'L-v5', 'prove', 'Conjectures.V5', ?)""",
+                    (head_a, head_b, "a" * 64),
                 )
             resurrection_active = []
 
@@ -1562,6 +1566,235 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
             self.assertFalse((archive_root / ".pending" / "901").exists())
             self.assertTrue((archive_root / ".pending" / "902").exists())
             db_a.close()
+
+    def test_v6_regressions_gc_strict_settlement_shared_ticket_identity_3round_webhook_and_io(self):
+        """v6 regressions (all 3 P1s, 6 P2s, 1 Nit):
+        1) GC requires positive settled row in jenkins_dispatch_superseded; Desk reply requires stored=True & protected=False.
+        2) GC preserves all 3 shared-reward sources (reward_intake, ci_job_metadata.shared=1, ticket.json shared_rewards).
+        3) Legacy shared=NULL ticket identity validation (empty dict, wrong submission_id, PermissionError) fails closed.
+        4) GC checks real proof_merges table and serializes against active_formal_jobs under BEGIN IMMEDIATE.
+        5) 3-round cross-lane switch (slow X#21, shared fast Y#22 -> slow X#23 -> fast X#24) dispatches X#24 first.
+        6) receive-webhook returns 409 submission_superseded when monotonic trigger blocks dead head resurrection.
+        7) Desk /api/desk/supersede rejects missing kind/module/statement_sha256 (no wildcard lease release).
+        8) Complete ci_job_metadata (shared=0) performs 0 ticket.json reads inside BEGIN IMMEDIATE claim transactions.
+        9) failure_archive preserves SUPERSEDED row when desk_runs has run_id=0.
+        """
+        from types import SimpleNamespace
+        from deploy.desk import Desk
+        from test_private_pipeline import receive_webhook as webhook_mod, make_upload_ticket, SECRET as WEBHOOK_SECRET
+
+        secret = b"desk-secret-32-bytes-minimum-key!!"
+        future_now = time.time() + 25 * 3600
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            submissions = root / "submissions"
+            submissions.mkdir(mode=0o700, parents=True)
+
+            # 1 & 2 & 4) Strict GC positive settlement, Desk reply validation, all 3 shared markers, and proof_merges.
+            db = sqlite3.connect(":memory:")
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+            desk_outbox.initialize(db)
+            db.execute("CREATE TABLE proof_merges (job_id INTEGER PRIMARY KEY, state TEXT NOT NULL)")
+
+            # Zero rows in jenkins_dispatch_superseded -> GC MUST NOT delete.
+            h_unset = self._write_bundle(db, submissions, 1, "alice", "L-g", module="Mod.G")
+            with db:
+                db.execute("INSERT INTO jenkins_dispatches VALUES (1, 'ci', NULL, NULL, 'SUPERSEDED')")
+            self.assertEqual(desk_outbox.prune_stale_submissions(db, submissions, now=future_now), 0)
+            self.assertTrue((submissions / h_unset).is_dir())
+
+            # stored=False retries (notified=0); stored=True with protected=None fails closed (protected=1).
+            h_rep = self._write_bundle(db, submissions, 2, "alice", "L-g", module="Mod.G")
+            with db:
+                db.execute("INSERT INTO jenkins_dispatches VALUES (2, 'ci', NULL, NULL, 'SUPERSEDED')")
+                db.execute(
+                    """INSERT INTO jenkins_dispatch_superseded
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap, task_kind, module, statement_sha256)
+                       VALUES (2, 9, 0, ?, ?, 'alice', 'L-g', 'prove', 'Mod.G', ?)""",
+                    (h_rep, "9" * 40, "a" * 64),
+                )
+            with patch.object(desk_outbox, "report_superseded", return_value={"stored": False, "protected": False}):
+                desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret)
+            self.assertEqual(
+                db.execute("SELECT notified, protected FROM jenkins_dispatch_superseded WHERE old_job_id=2").fetchone(),
+                (0, 1),
+            )
+            with db:
+                db.execute("UPDATE jenkins_dispatch_superseded SET retry_at=0 WHERE old_job_id=2")
+            with patch.object(desk_outbox, "report_superseded", return_value={"stored": True, "protected": None}):
+                desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret)
+            self.assertEqual(
+                db.execute("SELECT notified, protected FROM jenkins_dispatch_superseded WHERE old_job_id=2").fetchone(),
+                (1, 1),
+            )
+            self.assertEqual(desk_outbox.prune_stale_submissions(db, submissions, now=future_now), 0)
+
+            # All 3 shared markers (ci_job_metadata.shared=1, ticket.json shared_rewards, reward_intake.shared=1) + proof_merges retry.
+            h_meta_sh = self._write_bundle(db, submissions, 3, "alice", "L-s", module="Mod.S")
+            h_tick_sh = self._write_bundle(db, submissions, 4, "alice", "L-s", module="Mod.S", shared_in_ticket=True)
+            h_db_sh = self._write_bundle(db, submissions, 5, "alice", "L-s", module="Mod.S", shared_in_db=True)
+            h_merge = self._write_bundle(db, submissions, 6, "alice", "L-s", module="Mod.S")
+            with db:
+                db.execute("UPDATE ci_job_metadata SET shared=1 WHERE job_id=3")
+                for jid, h in ((3, h_meta_sh), (4, h_tick_sh), (5, h_db_sh), (6, h_merge)):
+                    db.execute("INSERT INTO jenkins_dispatches VALUES (?, 'ci', NULL, NULL, 'SUPERSEDED')", (jid,))
+                    db.execute(
+                        """INSERT INTO jenkins_dispatch_superseded
+                           (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                            task_kind, module, statement_sha256, notified, protected)
+                           VALUES (?, 99, 0, ?, ?, 'alice', 'L-s', 'prove', 'Mod.S', ?, 1, 0)""",
+                        (jid, h, "9" * 40, "a" * 64),
+                    )
+                db.execute("INSERT INTO proof_merges VALUES (6, 'retry')")
+            self.assertEqual(desk_outbox.prune_stale_submissions(db, submissions, now=future_now), 0)
+            for h in (h_meta_sh, h_tick_sh, h_db_sh, h_merge):
+                self.assertTrue((submissions / h).is_dir())
+            db.close()
+
+            # 3) Legacy shared=NULL with empty {} ticket or wrong submission_id fails closed (dedup=False).
+            for bad_ticket in ({}, {"submission_id": "f" * 40, "handle": "alice", "gap": "L-id", "shared_rewards": False}):
+                db_id = sqlite3.connect(":memory:")
+                event_jobs.initialize(db_id)
+                jenkins_dispatch.initialize(db_id)
+                s1 = self._write_bundle(db_id, submissions, 101, "alice", "L-id", module="Mod.Id")
+                self._write_bundle(db_id, submissions, 102, "alice", "L-id", module="Mod.Id")
+                (submissions / s1 / "ticket.json").write_text(json.dumps(bad_ticket), encoding="utf-8")
+                enq = []
+                cl = MagicMock()
+                cl.enqueue.side_effect = lambda name, params: enq.append(params["CI_JOB_ID"]) or 1
+                jenkins_dispatch.dispatch(db_id, cl, {"authoritative": "ci"}, submissions_dir=submissions)
+                self.assertEqual(enq, [101, 102])
+                db_id.close()
+
+            # 5) 3-round cross-lane switch: slow X#21, shared fast Y#22 -> slow X#23 -> fast X#24 -> dispatches 24 first.
+            db_3r = sqlite3.connect(":memory:")
+            event_jobs.initialize(db_3r)
+            jenkins_dispatch.initialize(db_3r)
+            with db_3r:
+                for i in range(1, 5):
+                    s = f"{i:040x}"
+                    db_3r.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, 'u')", (i, s, f"bundle:fast:{s}"))
+                    db_3r.execute("INSERT INTO jenkins_dispatches VALUES (?, 'ci', ?, ?, NULL)", (i, 100 + i, i))
+                for i in range(5, 14):
+                    s = f"{i:040x}"
+                    db_3r.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, 'u')", (i, s, f"bundle:slow:{s}"))
+                    db_3r.execute("INSERT INTO jenkins_dispatches VALUES (?, 'ci', ?, ?, NULL)", (i, 100 + i, i))
+            self._write_bundle(db_3r, submissions, 21, "alice", "L-3r-x", lane="slow", module="Mod.X")
+            self._write_bundle(db_3r, submissions, 22, "alice", "L-3r-y", lane="fast", module="Mod.Y", shared_in_ticket=True)
+            enq_3r = []
+            cl_3r = MagicMock()
+            cl_3r.enqueue.side_effect = lambda name, params: enq_3r.append(params["CI_JOB_ID"]) or 1
+            jenkins_dispatch.dispatch(db_3r, cl_3r, {"authoritative": "ci"}, submissions_dir=submissions)
+            self._write_bundle(db_3r, submissions, 23, "alice", "L-3r-x", lane="slow", module="Mod.X")
+            jenkins_dispatch.dispatch(db_3r, cl_3r, {"authoritative": "ci"}, submissions_dir=submissions)
+            self._write_bundle(db_3r, submissions, 24, "alice", "L-3r-x", lane="fast", module="Mod.X")
+            with db_3r:
+                db_3r.execute("UPDATE jenkins_dispatches SET result='SUCCESS' WHERE job_id=1")
+            jenkins_dispatch.dispatch(db_3r, cl_3r, {"authoritative": "ci"}, submissions_dir=submissions)
+            self.assertEqual(enq_3r, [24])
+            db_3r.close()
+
+            # 6) receive-webhook returns HTTP 409 when trigger blocks resurrection of a dead SUPERSEDED head.
+            wh_db = root / "wh.db"
+            wh_subs = root / "wh_subs"
+            head_dead = "7" * 40
+            proof_bytes = b"example : True := trivial\n"
+            kproof_bytes = b"KPRF\x01\x00\x01\x02\x03"
+            with sqlite3.connect(str(wh_db)) as wconn:
+                event_jobs.initialize(wconn)
+                jenkins_dispatch.initialize(wconn)
+                wconn.execute(
+                    "INSERT INTO ci_jobs VALUES (1, 'authoritative', ?, 0, ?, 'u1')",
+                    (head_dead, f"bundle:slow:{head_dead}"),
+                )
+                wconn.execute("INSERT INTO jenkins_dispatches VALUES (1, 'ci', NULL, NULL, 'SUPERSEDED')")
+            ticket_fast = {
+                "v": 1, "submission_id": head_dead,
+                "source_sha256": hashlib.sha256(proof_bytes).hexdigest(),
+                "kproof_sha256": hashlib.sha256(kproof_bytes).hexdigest(),
+                "expires_at": int(time.time()) + 300,
+                "gap": "L-wh", "handle": "alice", "kind": "prove",
+                "module": "Mod.WH", "statement_sha256": "a" * 64, "throttled": False,
+            }
+            blob = webhook_mod.pack_submission_bundle(proof_bytes, kproof_bytes)
+            replies = []
+            handler = SimpleNamespace(
+                path="/submissions/upload",
+                server=SimpleNamespace(database=str(wh_db), desk_secret=WEBHOOK_SECRET, submissions_dir=wh_subs),
+                headers={
+                    "Content-Length": str(len(blob)),
+                    "X-Goldbach-Upload-Ticket": make_upload_ticket(WEBHOOK_SECRET, ticket_fast),
+                },
+                rfile=BytesIO(blob),
+                connection=SimpleNamespace(settimeout=lambda _t: None),
+                respond_json=lambda status, body: replies.append((status, body)),
+            )
+            webhook_mod.Receiver.do_PUT(handler)
+            self.assertEqual(len(replies), 1)
+            self.assertEqual(replies[0][0], 409)
+            self.assertFalse(replies[0][1]["accepted"])
+            self.assertEqual(replies[0][1]["error"], "submission_superseded")
+
+            # 7) Desk /api/desk/supersede rejects omitted kind/module/statement_sha256 (no wildcard).
+            desk = Desk(
+                root / "desk_v6.db",
+                [{"id": "L-v6", "module": "Mod.V6", "file": "lean/Mod/V6.lean", "statement": "True", "kind": "prove"}],
+                secret=secret, slug="goldbach",
+            )
+            bad_body = {"pr": 0, "gap": "L-v6", "head": "1" * 40, "handle": "alice", "superseded_head": "2" * 40}
+            bad_raw = json.dumps(bad_body).encode("utf-8")
+            bad_sig = "sha256=" + hmac.new(secret, bad_raw, hashlib.sha256).hexdigest()
+            st, _ = desk.dispatch("/api/desk/supersede", bad_body, {"X-Goldbach-Signature": bad_sig}, "127.0.0.1", bad_raw)
+            self.assertEqual(st, 400)
+
+            # 8) 200-job backlog with complete ci_job_metadata (shared=0) performs 0 ticket.json reads inside BEGIN IMMEDIATE.
+            db_io = sqlite3.connect(":memory:")
+            event_jobs.initialize(db_io)
+            jenkins_dispatch.initialize(db_io)
+            io_subs = root / "io_subs"
+            for i in range(1, 201):
+                self._write_bundle(db_io, io_subs, i, "alice", f"L-io-{i}", module=f"Mod.IO{i}")
+            with db_io:
+                db_io.execute("UPDATE ci_job_metadata SET shared=0")
+            reads = [0, 0]
+            raw_read_text = Path.read_text
+
+            def count_reads(path_obj, *args, **kwargs):
+                if path_obj.name == "ticket.json":
+                    reads[int(db_io.in_transaction)] += 1
+                return raw_read_text(path_obj, *args, **kwargs)
+
+            cl_io = MagicMock()
+            cl_io.enqueue.return_value = 1
+            with patch.object(Path, "read_text", autospec=True, side_effect=count_reads):
+                jenkins_dispatch.dispatch(db_io, cl_io, {"authoritative": "ci"}, submissions_dir=io_subs)
+            self.assertEqual(cl_io.enqueue.call_count, 9)
+            self.assertEqual(reads, [0, 0])
+            db_io.close()
+
+            # 9) failure_archive preserves SUPERSEDED row when desk_runs has run_id=0.
+            arc_root = root / "arc_v6"
+            arc_root.mkdir(mode=0o700)
+            (arc_root / ".pending").mkdir(mode=0o700)
+            p0 = arc_root / ".pending" / "1"
+            p0.mkdir(mode=0o700)
+            (p0 / "context.json").write_text("{}", encoding="utf-8")
+            db_f = sqlite3.connect(":memory:")
+            event_jobs.initialize(db_f)
+            jenkins_dispatch.initialize(db_f)
+            desk_outbox.initialize(db_f)
+            failure_archive.setup(db_f)
+            with db_f:
+                db_f.execute("INSERT INTO ci_jobs VALUES (1, 'authoritative', ?, 0, 'bundle:slow', 'u')", ("1" * 40,))
+                db_f.execute("INSERT INTO jenkins_dispatches VALUES (1, 'ci', NULL, NULL, 'SUPERSEDED')")
+                db_f.execute("INSERT INTO desk_runs VALUES (1, 0)")
+                db_f.execute("INSERT INTO failure_archive_queue VALUES (1, 1700000000, 0)")
+            with patch.dict(os.environ, {"GOLDBACH_FAILURE_ARCHIVE": str(arc_root)}):
+                failure_archive.reconcile(db_f, submissions)
+            self.assertEqual(db_f.execute("SELECT done FROM failure_archive_queue WHERE job_id=1").fetchone()[0], 0)
+            self.assertTrue(p0.is_dir())
+            db_f.close()
 
 
 if __name__ == "__main__":

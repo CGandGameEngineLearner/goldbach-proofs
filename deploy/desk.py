@@ -2869,27 +2869,27 @@ class Desk:
                 or head == superseded_head
                 or not handle
                 or (diagnostic is not None and not isinstance(diagnostic, str))
-                or (task_kind is not None and not isinstance(task_kind, str))
-                or (module is not None and not isinstance(module, str))
-                or (statement_sha256 is not None and not isinstance(statement_sha256, str))):
+                or task_kind not in ("prove", "refute", "cut")
+                or not isinstance(module, str) or not module.strip()
+                or not isinstance(statement_sha256, str) or not SHA256_HEX.fullmatch(statement_sha256)):
             return error(400, "invalid_supersede")
-        kind_filter = (task_kind or "").strip()
-        module_filter = (module or "").strip()
-        stmt_filter = (statement_sha256 or "").strip()
+        kind_filter = task_kind
+        module_filter = module.strip()
+        stmt_filter = statement_sha256
         text = (diagnostic or f"Superseded in CI queue by newer submission {superseded_head[:12]}.").strip()[:8000]
         target_clause = """
             pr = ? AND head = ? AND handle = ? AND gap = ?
-            AND (? = '' OR kind = ?)
-            AND (? = '' OR COALESCE(target_module, ?) = ?)
-            AND (? = '' OR statement_sha256 = ?)
+            AND kind = ?
+            AND COALESCE(target_module, ?) = ?
+            AND statement_sha256 = ?
         """
         with self.transaction(write=True) as conn:
             default_module = (reductions.catalogue(conn, self.gaps).get(gap) or {}).get("module") or ""
             target_params = (
                 pr, head, handle, gap,
-                kind_filter, kind_filter,
-                module_filter, default_module, module_filter,
-                stmt_filter, stmt_filter,
+                kind_filter,
+                default_module, module_filter,
+                stmt_filter,
             )
             # Protect any started, shared-reward, or verdicted lease matching this submission head
             # regardless of whether target_module was NULL on a legacy row.

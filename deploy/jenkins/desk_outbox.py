@@ -304,11 +304,14 @@ def reconcile_superseded(db, url, secret):
         task_kind, module, statement_sha256,
         retries, diag_sent,
     ) in rows:
-        # Only private bundles (pr == 0) have immutable single-use submission IDs safe to release at Desk.
+        # Only private bundles (pr == 0) with full target identity have immutable leases safe to release at Desk.
         if (
             pr != 0
             or not handle
             or not gap
+            or not task_kind
+            or not module
+            or not statement_sha256
             or old_head == new_head
             or not SUBMISSION_SHA.fullmatch(old_head)
             or _head_has_active_job(db, pr, old_head)
@@ -368,8 +371,18 @@ def reconcile_superseded(db, url, secret):
                     (int(time.time()) + delay, type(error).__name__, old_job_id),
                 )
             continue
-        # Fail closed on older Desk replies that omit the explicit "protected" field.
-        is_protected = 1 if (not isinstance(reply, dict) or reply.get("protected", True)) else 0
+        # Fail closed unless Desk explicitly confirms stored=True and boolean protected=False.
+        if not isinstance(reply, dict) or reply.get("stored") is not True:
+            delay = min(3600, 30 * 2 ** min(retries, 7))
+            with db:
+                db.execute(
+                    """UPDATE jenkins_dispatch_superseded
+                       SET retries=retries+1, retry_at=?, error='invalid_reply'
+                       WHERE old_job_id=?""",
+                    (int(time.time()) + delay, old_job_id),
+                )
+            continue
+        is_protected = 0 if reply.get("protected") is False else 1
         with db:
             db.execute(
                 """UPDATE jenkins_dispatch_superseded
@@ -378,9 +391,29 @@ def reconcile_superseded(db, url, secret):
             )
 
 
+def _ticket_marks_shared_or_unreadable(entry):
+    """Return True if ticket.json explicitly marks shared_rewards or cannot be decoded safely."""
+    ticket_path = entry / "ticket.json"
+    try:
+        if ticket_path.is_symlink():
+            return True
+        parsed = json.loads(ticket_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return False
+    except (OSError, ValueError, TypeError):
+        return True
+    if not isinstance(parsed, dict):
+        return True
+    return bool(parsed.get("shared_rewards"))
+
+
 def _submission_safe_to_prune(db, head, tables):
-    """Return True only for purely-superseded, settled, unshared private bundles with no references."""
-    if "ci_jobs" not in tables or "jenkins_dispatches" not in tables:
+    """Return True only for purely-superseded, Desk-confirmed unprotected, unshared private bundles."""
+    if (
+        "ci_jobs" not in tables
+        or "jenkins_dispatches" not in tables
+        or "jenkins_dispatch_superseded" not in tables
+    ):
         return False
     has_superseded = db.execute(
         """SELECT 1 FROM ci_jobs j
@@ -400,15 +433,22 @@ def _submission_safe_to_prune(db, head, tables):
     ).fetchone() is not None
     if has_other:
         return False
-    if "jenkins_dispatch_superseded" in tables:
-        blocked = db.execute(
-            """SELECT 1 FROM jenkins_dispatch_superseded
-               WHERE old_head = ? AND (notified = 0 OR protected = 1)
-               LIMIT 1""",
-            (head,),
-        ).fetchone() is not None
-        if blocked:
-            return False
+    has_settled = db.execute(
+        """SELECT 1 FROM jenkins_dispatch_superseded
+           WHERE old_head = ? AND notified = 1 AND protected = 0
+           LIMIT 1""",
+        (head,),
+    ).fetchone() is not None
+    if not has_settled:
+        return False
+    blocked = db.execute(
+        """SELECT 1 FROM jenkins_dispatch_superseded
+           WHERE old_head = ? AND (notified = 0 OR protected = 1)
+           LIMIT 1""",
+        (head,),
+    ).fetchone() is not None
+    if blocked:
+        return False
     if "desk_runs" in tables and db.execute(
         "SELECT 1 FROM ci_jobs j JOIN desk_runs r ON r.job_id = j.id WHERE j.pr = 0 AND j.sha = ? LIMIT 1",
         (head,),
@@ -419,13 +459,22 @@ def _submission_safe_to_prune(db, head, tables):
         (head,),
     ).fetchone() is not None:
         return False
+    if "ci_job_metadata" in tables:
+        meta_cols = {row[1] for row in db.execute("PRAGMA table_info(ci_job_metadata)").fetchall()}
+        if "shared" in meta_cols and db.execute(
+            """SELECT 1 FROM ci_jobs j JOIN ci_job_metadata m ON m.job_id = j.id
+               WHERE j.pr = 0 AND j.sha = ? AND m.shared = 1 LIMIT 1""",
+            (head,),
+        ).fetchone() is not None:
+            return False
     if "failure_archive_queue" in tables and db.execute(
         "SELECT 1 FROM ci_jobs j JOIN failure_archive_queue q ON q.job_id = j.id WHERE j.pr = 0 AND j.sha = ? AND q.done = 0 LIMIT 1",
         (head,),
     ).fetchone() is not None:
         return False
-    if "proof_merge_queue" in tables and db.execute(
-        "SELECT 1 FROM proof_merge_queue WHERE pr = 0 AND head = ? AND state NOT IN ('merged', 'skipped') LIMIT 1",
+    if "proof_merges" in tables and db.execute(
+        """SELECT 1 FROM ci_jobs j JOIN proof_merges m ON m.job_id = j.id
+           WHERE j.pr = 0 AND j.sha = ? AND m.state NOT IN ('merged', 'skipped') LIMIT 1""",
         (head,),
     ).fetchone() is not None:
         return False
@@ -438,17 +487,20 @@ def _submission_safe_to_prune(db, head, tables):
 
 
 def prune_stale_submissions(db, submissions_dir, *, min_age_seconds=SUPERSEDED_GC_MIN_AGE, max_delete=50, now=None):
-    """Age-based GC for old, settled, purely-superseded private submission directories."""
+    """Age-based GC for old, Desk-confirmed, purely-superseded private submission directories."""
     if not submissions_dir:
         return 0
     root = Path(submissions_dir)
     if root.is_symlink() or not root.is_dir():
         return 0
     tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
-    if "ci_jobs" not in tables or "jenkins_dispatches" not in tables:
+    if (
+        "ci_jobs" not in tables
+        or "jenkins_dispatches" not in tables
+        or "jenkins_dispatch_superseded" not in tables
+    ):
         return 0
-    if "jenkins_dispatch_superseded" in tables:
-        _ensure_superseded_table(db)
+    _ensure_superseded_table(db)
     timestamp = time.time() if now is None else float(now)
     removed = 0
     try:
@@ -472,15 +524,25 @@ def prune_stale_submissions(db, submissions_dir, *, min_age_seconds=SUPERSEDED_G
             continue
         if timestamp - mtime < min_age_seconds:
             continue
-        if not _submission_safe_to_prune(db, entry.name, tables):
+        if _ticket_marks_shared_or_unreadable(entry):
             continue
-        try:
-            shutil.rmtree(entry)
-            removed += 1
-        except FileNotFoundError:
-            continue
-        except OSError as error:
-            logging.warning("Could not prune superseded submission %s: %s", entry.name, error)
+        # Serialize final DB safety check and directory removal under BEGIN IMMEDIATE so concurrent
+        # heartbeats (mark_active_job) or merge/archive records cannot slip in before rmtree.
+        with db:
+            if not db.in_transaction:
+                db.execute("BEGIN IMMEDIATE")
+            live_tables = {
+                row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            }
+            if not _submission_safe_to_prune(db, entry.name, live_tables):
+                continue
+            try:
+                shutil.rmtree(entry)
+                removed += 1
+            except FileNotFoundError:
+                continue
+            except OSError as error:
+                logging.warning("Could not prune superseded submission %s: %s", entry.name, error)
     return removed
 
 

@@ -125,19 +125,29 @@ def _table_exists(db, table_name):
 
 
 def _read_bundle_ticket(submissions_dir, sha):
-    """Return (ticket_dict_or_None, read_error_bool) so I/O or decode errors fail closed."""
+    """Read and validate ticket.json directly (avoiding is_file() which swallows PermissionError in 3.12+).
+
+    Returns (ticket_dict_or_None, read_error_bool) so I/O, decode, or identity errors fail closed.
+    """
     if submissions_dir is None or not isinstance(sha, str) or not SUBMISSION_SHA.fullmatch(sha):
         return None, False
     ticket_path = submissions_dir / sha / "ticket.json"
     try:
-        if not ticket_path.is_file():
-            return None, False
+        if ticket_path.is_symlink():
+            return None, True
         parsed = json.loads(ticket_path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return None, False
     except (OSError, ValueError, TypeError):
         return None, True
-    if not isinstance(parsed, dict):
+    if (
+        not isinstance(parsed, dict)
+        or parsed.get("submission_id") != sha
+        or not isinstance(parsed.get("handle"), str)
+        or not parsed["handle"].strip()
+        or not isinstance(parsed.get("gap"), str)
+        or not parsed["gap"].strip()
+    ):
         return None, True
     return parsed, False
 
@@ -247,6 +257,36 @@ def _classify_job(row, name, lane, *, submissions_dir, job_metadata, shared_subm
     meta = job_metadata.get(job_id)
 
     if lane in ("fast", "slow_bundle"):
+        meta_shared = meta.get("shared") if meta else None
+        meta_complete = (
+            meta is not None
+            and isinstance(meta.get("handle"), str) and bool(meta["handle"].strip())
+            and isinstance(meta.get("gap"), str) and bool(meta["gap"].strip())
+            and bool(meta.get("task_kind"))
+            and bool(meta.get("module"))
+            and bool(meta.get("statement_sha256"))
+            and meta_shared in (0, 1)
+        )
+        if meta_complete:
+            clean_handle = meta["handle"].strip()
+            clean_gap = meta["gap"].strip()
+            task_kind = meta["task_kind"].strip()
+            module = meta["module"].strip()
+            statement_sha256 = meta["statement_sha256"].strip()
+            is_shared = (meta_shared == 1) or (sha in shared_submissions)
+            return QueuedJob(
+                job_id=job_id, kind=kind, sha=sha, pr=pr, trigger=trigger, name=name,
+                lane=lane,
+                user=f"user:{clean_handle.casefold()}",
+                problem=_bundle_target_key(clean_gap, task_kind, module, statement_sha256),
+                dedup=not is_shared,
+                handle=clean_handle,
+                gap=clean_gap,
+                task_kind=task_kind,
+                module=module,
+                statement_sha256=statement_sha256,
+            )
+
         ticket, ticket_error = _read_bundle_ticket(submissions_dir, sha)
         handle = (meta["handle"] if meta else None) or (ticket.get("handle") if ticket else None)
         gap = (meta["gap"] if meta else None) or (ticket.get("gap") if ticket else None)
@@ -262,13 +302,12 @@ def _classify_job(row, name, lane, *, submissions_dir, job_metadata, shared_subm
             statement_sha256 = (meta["statement_sha256"] if meta and meta["statement_sha256"] else None) or (
                 ticket.get("statement_sha256") if ticket and isinstance(ticket.get("statement_sha256"), str) else ""
             )
-            meta_shared = meta.get("shared") if meta else None
             is_shared = (
                 (meta_shared == 1)
                 or (bool(ticket.get("shared_rewards")) if ticket else False)
                 or (sha in shared_submissions)
             )
-            shared_known_false = (meta_shared == 0) or (
+            shared_known_false = (
                 ticket is not None and not bool(ticket.get("shared_rewards"))
             )
             can_dedup = (not is_shared) and (not ticket_error) and shared_known_false
@@ -388,8 +427,16 @@ def _write_superseded_records(db, superseded_pairs):
 
     has_ci_jobs = _table_exists(db, "ci_jobs")
     for stale, winner in marked:
-        # Only private bundles (pr == 0) with no remaining live job on old_head settle at Desk.
-        if stale.pr == 0 and stale.handle and stale.gap and stale.sha != winner.sha:
+        # Only private bundles (pr == 0) with complete target identity and no remaining live job settle at Desk.
+        if (
+            stale.pr == 0
+            and stale.handle
+            and stale.gap
+            and stale.task_kind
+            and stale.module
+            and stale.statement_sha256
+            and stale.sha != winner.sha
+        ):
             has_live = has_ci_jobs and db.execute(
                 """SELECT 1 FROM ci_jobs j
                    LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
@@ -461,6 +508,13 @@ def _find_newer_concurrent_job(db, job, *, job_names, submissions_dir, first_for
         name = job_names.get(kind + '-pr', job_names.get(kind)) if pr else job_names.get(kind)
         if name is None:
             continue
+        meta_row = cand_meta.get(cid)
+        if meta_row is not None:
+            if (
+                meta_row["handle"].strip().casefold() != job.handle.casefold()
+                or meta_row["gap"].strip() != job.gap
+            ):
+                continue
         lane = _lane_for_row(kind, pr, trigger)
         classified = _classify_job(
             row, name, lane,
@@ -604,7 +658,15 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
     ]
 
     # Deduplicate private bundles across fast and slow lanes while preserving the earliest
-    # arrival position for a target that switches lanes (e.g. slow X#1 -> fast X#3 stays ahead of fast Y#2).
+    # arrival position for a target that switches lanes across one or multiple dispatch cycles
+    # (e.g. slow X#21 -> slow X#23 -> fast X#24 stays ahead of fast Y#22).
+    saved_arrivals = persisted_states.get("bundle_arrivals")
+    prior_bundle_arrivals = {}
+    if isinstance(saved_arrivals, dict):
+        for raw_key, raw_arr in saved_arrivals.items():
+            if isinstance(raw_key, str) and type(raw_arr) is int and raw_arr > 0:
+                prior_bundle_arrivals[raw_key] = raw_arr
+
     latest_bundle_by_target = {}
     earliest_bundle_arrival = {}
     cross_lane_promoted = set()
@@ -617,6 +679,16 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
             earliest = earliest_bundle_arrival.get(key)
             if earliest is None or job.job_id < earliest:
                 earliest_bundle_arrival[key] = job.job_id
+    for key, arr in list(earliest_bundle_arrival.items()):
+        prior = prior_bundle_arrivals.get(f"{key[0]}\n{key[1]}")
+        if prior is not None and prior < arr:
+            earliest_bundle_arrival[key] = prior
+            winner = latest_bundle_by_target[key]
+            restored_lane = persisted_states.get(winner.lane)
+            restored_orders = restored_lane.get("problem_orders") if isinstance(restored_lane, dict) else None
+            user_orders = restored_orders.get(key[0]) if isinstance(restored_orders, dict) else None
+            if not isinstance(user_orders, list) or key[1] not in user_orders:
+                cross_lane_promoted.add((winner.lane, key))
 
     superseded_pairs = []
     lane_entries = {lane: [] for lane in LANE_ORDER}
@@ -658,6 +730,10 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
                 if later_problems:
                     policy.promote_problem(user_key, problem_key, later_problems)
 
+    active_bundle_arrivals = {
+        f"{user}\n{problem}": arr for (user, problem), arr in earliest_bundle_arrival.items()
+    }
+
     # Ensure tables and monotonic resurrection trigger outside write transactions, then atomically
     # commit SUPERSEDED markers together with all authoritative lane snapshots under BEGIN IMMEDIATE.
     _ensure_queue_state_table(db)
@@ -668,6 +744,7 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
         _write_superseded_records(db, superseded_pairs)
         for lane in AUTHORITATIVE_LANES:
             _write_queue_state(db, lane, lane_policies[lane].snapshot_state())
+        _write_queue_state(db, "bundle_arrivals", active_bundle_arrivals)
 
     for lane in LANE_ORDER:
         policy = lane_policies[lane]
@@ -680,6 +757,8 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
                 continue
             claimed = 0
             superseded_concurrently = False
+            arrival_key = f"{job.user}\n{job.problem}" if (lane in ("fast", "slow_bundle") and job.dedup) else None
+            removed_arrival = None
             with db:
                 if not db.in_transaction:
                     db.execute("BEGIN IMMEDIATE")
@@ -707,6 +786,9 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
                             (job.job_id, int(time.time())),
                         )
                         policy.pop_next()
+                        if arrival_key is not None:
+                            removed_arrival = active_bundle_arrivals.pop(arrival_key, None)
+                            _write_queue_state(db, "bundle_arrivals", active_bundle_arrivals)
                         if lane in AUTHORITATIVE_LANES:
                             _write_queue_state(db, lane, policy.snapshot_state())
             if superseded_concurrently:
@@ -727,12 +809,16 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
                 if error.code in (400, 401, 403, 404, 405):
                     # Jenkins explicitly refused the request. Preserve the user's turn for next cycle.
                     policy.mark_refused(job)
+                    if arrival_key is not None and removed_arrival is not None:
+                        active_bundle_arrivals[arrival_key] = removed_arrival
                     with db:
                         db.execute("DELETE FROM jenkins_dispatches WHERE job_id=? AND queue_id IS NULL",
                                    (job.job_id,))
                         db.execute("DELETE FROM jenkins_dispatch_times WHERE job_id=?", (job.job_id,))
                         if lane in AUTHORITATIVE_LANES:
                             _write_queue_state(db, lane, policy.snapshot_state())
+                        if arrival_key is not None and removed_arrival is not None:
+                            _write_queue_state(db, "bundle_arrivals", active_bundle_arrivals)
                     if is_fast_auth:
                         fast_inflight -= 1
                     elif is_slow_auth:
