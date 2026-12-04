@@ -10,6 +10,7 @@ from contextlib import ExitStack, closing
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import assemble
 import desk_outbox
 import event_jobs
 import formal_proof
@@ -20,6 +21,20 @@ from site_runner import ActiveProofRegistry
 
 
 class SourceAdmissionTests(unittest.TestCase):
+    def test_automatic_cut_assembly_shares_the_same_weighted_slots(self):
+        budget = SourceBudget(memory=lambda: 248)
+        with tempfile.TemporaryDirectory() as directory, ExitStack() as mocks:
+            root = Path(directory)
+            mocks.enter_context(patch("assemble.prepare_assembly", return_value=("key", "target", "source")))
+            mocks.enter_context(patch("assemble.os.chown"))
+            mocks.enter_context(patch("assemble.guard"))
+            mocks.enter_context(patch("assemble.verify", side_effect=lambda *args: budget.used))
+            for imports, units in [("Main", 3), ("ResearchSupport.Defs", 1)]:
+                (root / "base-imports.txt").write_text(imports)
+                result = assemble.assemble({"parent": "L-demo", "run": 1}, root, root, root, root, source_budget=budget)
+                self.assertEqual(result["manifest"], units)
+                self.assertEqual(budget.used, 0)
+
     def test_all_five_full_mixes_and_release_on_error(self):
         for grh in range(5):
             with self.subTest(grh=grh):

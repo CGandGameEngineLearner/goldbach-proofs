@@ -416,7 +416,8 @@ def main():
             if database := os.environ.get("GOLDBACH_CI_DATABASE"):
                 Thread(target=watch_replacements, args=(database, desk_url, secret_file), daemon=True).start()
             Thread(target=poll_assemblies, daemon=True,
-                   args=(server.slots, TRUSTED_BASE, ROOT, desk_url.rstrip("/"), secret_file)).start()
+                   args=(server.slots, TRUSTED_BASE, ROOT, desk_url.rstrip("/"), secret_file),
+                   kwargs={"source_budget": SOURCE_BUDGET}).start()
         server.serve_forever()
 
 

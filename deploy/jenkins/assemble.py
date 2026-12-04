@@ -6,12 +6,13 @@ import os
 import subprocess
 import tempfile
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 from desk_verdict import signed_post, signed_request
 from prepare_proof import guard
 from verdict_manifest import PROOF_MODULE, module_path
-from verify_proof import verify
+from verify_proof import grh_reached, verify
 
 
 def prepare_assembly(plan, base, work):
@@ -43,16 +44,18 @@ def prepare_assembly(plan, base, work):
     return key, file, source
 
 
-def assemble(plan, base, work, toolchain, ownership_check):
+def assemble(plan, base, work, toolchain, ownership_check, *, source_budget=None):
     key, file, source = prepare_assembly(plan, base, work)
     os.chown(work, 1000, 1000)
     guard(base, work, "assembly-closure", "/base", "/input/imports.json", file, "/input", timeout=120)
-    manifest = verify(file, work, base / "lean", toolchain, ownership_check)
+    admission = source_budget.slot(grh_reached(work), plan["parent"]) if source_budget is not None else nullcontext()
+    with admission:
+        manifest = verify(file, work, base / "lean", toolchain, ownership_check)
     return {"parent": plan["parent"], "run": plan["run"], "plan_hash": key,
             "source": source, "manifest": manifest}
 
 
-def poll(slots, base, root, url, secret_file):
+def poll(slots, base, root, url, secret_file, *, source_budget=None):
     cursor = ["", 0]
     failures = 0
     while True:
@@ -65,7 +68,8 @@ def poll(slots, base, root, url, secret_file):
                 delay = 1
                 with slots, tempfile.TemporaryDirectory(prefix="goldbach-assembly-") as temporary:
                     result = assemble(plan, base.resolve(strict=True), Path(temporary),
-                                      root / "toolchains/lean-4.36.0", root / "controller/build-ownership.sh")
+                                      root / "toolchains/lean-4.36.0", root / "controller/build-ownership.sh",
+                                      source_budget=source_budget)
                 signed_post(url + "/assembly-complete", secret, json.dumps(result).encode(), {"status": "stored"})
             failures = 0
         except (KeyError, TypeError, ValueError, OSError, RuntimeError, subprocess.SubprocessError):
