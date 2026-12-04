@@ -428,6 +428,12 @@ class Receiver(BaseHTTPRequestHandler):
                            VALUES ('authoritative', ?, 0, ?, ?)""",
                         (submission_id, trigger, f"upload:{submission_id}"),
                     )
+                    if isinstance(ticket.get("gap"), str):
+                        received = event_jobs.intake_time(db)
+                        db.execute("""INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id)
+                            SELECT ?,?,?,?,?,id FROM ci_jobs WHERE kind='authoritative' AND sha=? AND pr=0 AND trigger=?
+                            ON CONFLICT(submission) DO NOTHING""",
+                            (submission_id, ticket["gap"], ticket["source_sha256"], received, ticket.get("shared_rewards") is True, submission_id, trigger))
         except sqlite3.Error as error:
             logging.warning("Submission job enqueue failed: %s", error)
             self.respond_json(503, {"error": "queue_unavailable"})
