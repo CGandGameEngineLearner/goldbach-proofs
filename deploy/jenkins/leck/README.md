@@ -101,6 +101,24 @@ python3 deploy/jenkins/leck_resident.py --state "$STATE" \
 
 ## 在 CI 机器离线复查
 
+### 预热共享缓存
+
+SSH 到主 CI 服务器，从已通过发布检查的版本安装 `warm_proof_cache.py`、`warm_leck_cache.py` 和配套的 `verify_proof.py` 到 `/opt/goldbach-ci/controller/`，安装同版本的 `goldbach-cache-warm.service` 到 `/etc/systemd/system/`，然后执行 `systemctl daemon-reload`。预热可单独启动和停止。
+
+```sh
+# 只预热指定的受信模块及其依赖
+python3 -Bu /opt/goldbach-ci/controller/warm_proof_cache.py Conjectures.NoThreeInLine.DetSwap
+
+# 完整跑一遍，从 GRH Main 开始。每组占用至多 1 核，默认一次执行一组
+systemctl start goldbach-cache-warm.service
+journalctl -u goldbach-cache-warm.service -f
+systemctl stop goldbach-cache-warm.service
+```
+
+脚本从正在接单的主 runner 读取已准入的 Leck 版本、受信快照及两个缓存目录。缺失的社区依赖使用正式编译键生成 `.olean`，Leck 把通过内核重放的模块写入正式共享目录，完成一组即可供后续任务使用。日志中 `replayed` 表示本次重放，`reused` 表示复用。升级 Leck 时，正在运行的预热会等当前组结束，重新读取服务配置及已安装的脚本；不需要手动修改版本号。直接运行脚本可以指定 `--jobs`，内存上限按并发组数累加。预热只处理已登记的依赖，正式核验仍会重新检查投稿本身。
+
+### 重放一份投稿
+
 准备一个私有目录，保存任务原先经过文件守卫的输入，包括 `proof.lean`、`statement.txt`、`pr.module`、`task.kind`、`base-imports.txt`、`outside-build-order.txt` 和当时生成的两个导入 JSON（如有）。选择原不可变快照，用正式回执校对源码与依赖摘要。对正在服务的快照做测试时，把准入文件写到独立测试目录，并通过 `--admission` 指定。
 
 ```sh
