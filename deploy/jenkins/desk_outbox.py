@@ -4,19 +4,22 @@ import argparse
 import json
 import logging
 import os
+import re
+import shutil
 import sqlite3
 import time
 from contextlib import closing
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
-from desk_verdict import send_verdict, signed_post
+from desk_verdict import report_diagnostic, report_superseded, send_verdict, signed_post
 from event_jobs import desk_run_id, intake_time
 import failure_archive
 
 
 ACTIVE_HEARTBEAT_TTL = 120
 MAX_SHARED_RETRIES = 3
+SUBMISSION_SHA = re.compile(r"[0-9a-f]{40}", re.ASCII)
 
 
 def initialize(db):
@@ -25,6 +28,14 @@ def initialize(db):
         retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
         delivered INTEGER NOT NULL DEFAULT 0, error TEXT,
         PRIMARY KEY (run, attempt)
+    )""")
+    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_superseded (
+        old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
+        pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
+        handle TEXT NOT NULL, gap TEXT NOT NULL,
+        retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
+        notified INTEGER NOT NULL DEFAULT 0, cleaned INTEGER NOT NULL DEFAULT 0,
+        error TEXT
     )""")
 
 
@@ -225,18 +236,141 @@ def drain(db, url, secret):
                           WHERE run=? AND attempt=?""", (int(time.time()) + delay, message, run, attempt))
 
 
+def _bundle_safe_to_remove(db, old_head, new_head):
+    if not old_head or old_head == new_head or not SUBMISSION_SHA.fullmatch(old_head):
+        return False
+    tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if "ci_jobs" in tables and "jenkins_dispatches" in tables:
+        active = db.execute(
+            """SELECT 1 FROM ci_jobs j
+               LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
+               WHERE j.pr = 0 AND j.sha = ?
+                 AND COALESCE(d.result, '') != 'SUPERSEDED'
+               LIMIT 1""",
+            (old_head,),
+        ).fetchone()
+        if active is not None:
+            return False
+    if "ci_jobs" in tables and "desk_runs" in tables:
+        has_run = db.execute(
+            """SELECT 1 FROM ci_jobs j JOIN desk_runs r ON r.job_id = j.id
+               WHERE j.pr = 0 AND j.sha = ? LIMIT 1""",
+            (old_head,),
+        ).fetchone()
+        if has_run is not None:
+            return False
+    if "reward_intake" in tables:
+        is_shared = db.execute(
+            "SELECT 1 FROM reward_intake WHERE submission = ? AND shared = 1 LIMIT 1",
+            (old_head,),
+        ).fetchone()
+        if is_shared is not None:
+            return False
+    if "ci_jobs" in tables and "failure_archive_queue" in tables:
+        pending_archive = db.execute(
+            """SELECT 1 FROM ci_jobs j JOIN failure_archive_queue q ON q.job_id = j.id
+               WHERE j.pr = 0 AND j.sha = ? AND q.done = 0 LIMIT 1""",
+            (old_head,),
+        ).fetchone()
+        if pending_archive is not None:
+            return False
+    return True
+
+
+def reconcile_superseded(db, url, secret, submissions_dir=None):
+    """Notify Desk of queue-superseded submissions and reclaim unreferenced private bundles."""
+    if not db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='jenkins_dispatch_superseded'"
+    ).fetchone():
+        return
+    now = int(time.time())
+    desk_base = url.removesuffix("/api/verdict") + "/api/desk"
+    rows = db.execute(
+        """SELECT old_job_id, new_job_id, pr, old_head, new_head, handle, gap, retries, notified, cleaned
+           FROM jenkins_dispatch_superseded
+           WHERE (notified = 0 OR cleaned = 0) AND retry_at <= ?
+           ORDER BY old_job_id LIMIT 20""",
+        (now,),
+    ).fetchall()
+    for old_job_id, new_job_id, pr, old_head, new_head, handle, gap, retries, notified, cleaned in rows:
+        if not notified:
+            if not handle or not gap or old_head == new_head or not SUBMISSION_SHA.fullmatch(old_head):
+                with db:
+                    db.execute(
+                        "UPDATE jenkins_dispatch_superseded SET notified=1, error=NULL WHERE old_job_id=?",
+                        (old_job_id,),
+                    )
+                notified = 1
+            else:
+                note = f"Superseded in CI queue by newer submission {new_head[:12]} (job {new_job_id})."
+                try:
+                    try:
+                        report_superseded(
+                            desk_base, secret,
+                            pr=pr, gap=gap, head=old_head, handle=handle,
+                            superseded_head=new_head, diagnostic=note,
+                        )
+                    except HTTPError as error:
+                        if error.code != 404:
+                            raise
+                        # Older Desk deployments without /api/desk/supersede still record the diagnostic.
+                        report_diagnostic(desk_base, secret, gap=gap, head=old_head, diagnostic=note)
+                except HTTPError as error:
+                    retry_after = error.headers.get("Retry-After", "") if error.headers else ""
+                    delay = min(3600, 30 * 2 ** min(retries, 7))
+                    if retry_after.isdecimal():
+                        delay = max(delay, int(retry_after))
+                    with db:
+                        db.execute(
+                            """UPDATE jenkins_dispatch_superseded
+                               SET retries=retries+1, retry_at=?, error=?
+                               WHERE old_job_id=?""",
+                            (int(time.time()) + delay, f"HTTP {error.code}", old_job_id),
+                        )
+                    continue
+                except (URLError, TimeoutError, RuntimeError, json.JSONDecodeError) as error:
+                    delay = min(3600, 30 * 2 ** min(retries, 7))
+                    with db:
+                        db.execute(
+                            """UPDATE jenkins_dispatch_superseded
+                               SET retries=retries+1, retry_at=?, error=?
+                               WHERE old_job_id=?""",
+                            (int(time.time()) + delay, type(error).__name__, old_job_id),
+                        )
+                    continue
+                with db:
+                    db.execute(
+                        "UPDATE jenkins_dispatch_superseded SET notified=1, error=NULL WHERE old_job_id=?",
+                        (old_job_id,),
+                    )
+                notified = 1
+
+        if notified and not cleaned:
+            if pr == 0 and submissions_dir is not None and _bundle_safe_to_remove(db, old_head, new_head):
+                shutil.rmtree(Path(submissions_dir) / old_head, ignore_errors=True)
+            with db:
+                db.execute(
+                    "UPDATE jenkins_dispatch_superseded SET cleaned=1 WHERE old_job_id=?",
+                    (old_job_id,),
+                )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", required=True, type=Path)
     parser.add_argument("--verdict-url", required=True)
     parser.add_argument("--secret-file", required=True, type=Path)
     args = parser.parse_args()
+    submissions_dir = os.environ.get(
+        "GOLDBACH_SUBMISSIONS_DIR", str(args.database.resolve().with_name("submissions"))
+    )
     with closing(sqlite3.connect(args.database.resolve().as_uri() + "?mode=rw", uri=True, timeout=15)) as db:
         initialize(db)
         enqueue_runner_failures(db, int(time.time() - 3 * 3600) * 1_000_000)
-        drain(db, args.verdict_url, args.secret_file.read_bytes().strip())
-        failure_archive.archived_action(failure_archive.reconcile, db, os.environ.get(
-            "GOLDBACH_SUBMISSIONS_DIR", str(args.database.resolve().with_name("submissions"))))
+        secret = args.secret_file.read_bytes().strip()
+        drain(db, args.verdict_url, secret)
+        reconcile_superseded(db, args.verdict_url, secret, submissions_dir=submissions_dir)
+        failure_archive.archived_action(failure_archive.reconcile, db, submissions_dir)
 
 
 if __name__ == "__main__":

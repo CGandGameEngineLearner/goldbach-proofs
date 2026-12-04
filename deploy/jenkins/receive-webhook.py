@@ -428,6 +428,20 @@ class Receiver(BaseHTTPRequestHandler):
                            VALUES ('authoritative', ?, 0, ?, ?)""",
                         (submission_id, trigger, f"upload:{submission_id}"),
                     )
+                    job_row = db.execute(
+                        "SELECT id FROM ci_jobs WHERE kind='authoritative' AND sha=? AND pr=0 AND trigger=?",
+                        (submission_id, trigger),
+                    ).fetchone()
+                    if job_row is not None:
+                        event_jobs.record_job_metadata(
+                            db,
+                            job_row[0],
+                            handle=ticket.get("handle", ""),
+                            gap=ticket.get("gap", ""),
+                            task_kind=ticket.get("kind", ""),
+                            module=ticket.get("module", ""),
+                            statement_sha256=ticket.get("statement_sha256", ""),
+                        )
                     if isinstance(ticket.get("gap"), str):
                         received = event_jobs.intake_time(db)
                         db.execute("""INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id)

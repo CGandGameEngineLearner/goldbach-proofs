@@ -50,6 +50,8 @@ def cycle(db, github, jenkins, jobs, *, site_input_root=None, first_job_id=1,
     jenkins_dispatch.dispatch(
         db, jenkins, jobs, prepare,
         first_job_id=first_job_id,
+        first_formal_job_id=first_formal_job_id,
+        formal_canary_pr=formal_canary_pr,
         submissions_dir=submissions_dir,
         policy_factory=policy_factory,
     )

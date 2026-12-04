@@ -9,6 +9,7 @@ from urllib.error import HTTPError
 from event_routes import route
 
 SHA = re.compile(r"[0-9a-f]{40}")
+COMMENT_GAP = re.compile(r"/goldbach-check\s+(L-[a-z0-9]+(?:-[a-z0-9]+)*)")
 
 
 def initialize(db):
@@ -24,6 +25,14 @@ def initialize(db):
             trigger TEXT NOT NULL,
             source_delivery TEXT NOT NULL,
             UNIQUE(kind, sha, pr, trigger)
+        );
+        CREATE TABLE IF NOT EXISTS ci_job_metadata (
+            job_id INTEGER PRIMARY KEY,
+            handle TEXT NOT NULL,
+            gap TEXT NOT NULL,
+            task_kind TEXT NOT NULL DEFAULT '',
+            module TEXT NOT NULL DEFAULT '',
+            statement_sha256 TEXT NOT NULL DEFAULT ''
         );
         CREATE TABLE IF NOT EXISTS reward_intake (
             seq INTEGER PRIMARY KEY AUTOINCREMENT, submission TEXT NOT NULL UNIQUE, gap TEXT NOT NULL,
@@ -113,6 +122,41 @@ def sync_reward_intake(db, post):
         raise ValueError("Desk did not acknowledge intake cutoff")
 
 
+def record_job_metadata(db, job_id, *, handle, gap, task_kind="", module="", statement_sha256=""):
+    """Persist verified submitter/target metadata alongside a queued ci_jobs row."""
+    if not isinstance(handle, str) or not handle.strip() or not isinstance(gap, str) or not gap.strip():
+        return
+    db.execute(
+        """INSERT OR REPLACE INTO ci_job_metadata
+           (job_id, handle, gap, task_kind, module, statement_sha256)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (
+            job_id,
+            handle.strip(),
+            gap.strip(),
+            task_kind.strip() if isinstance(task_kind, str) else "",
+            module.strip() if isinstance(module, str) else "",
+            statement_sha256.strip() if isinstance(statement_sha256, str) else "",
+        ),
+    )
+
+
+def _extract_comment_metadata(payload):
+    if not isinstance(payload, dict):
+        return None, None
+    comment = payload.get("comment") if isinstance(payload.get("comment"), dict) else {}
+    issue = payload.get("issue") if isinstance(payload.get("issue"), dict) else {}
+    comment_user = comment.get("user") if isinstance(comment.get("user"), dict) else {}
+    issue_user = issue.get("user") if isinstance(issue.get("user"), dict) else {}
+    login = comment_user.get("login") or issue_user.get("login")
+    if not isinstance(login, str) or not login.strip():
+        return None, None
+    body = comment.get("body")
+    match = COMMENT_GAP.fullmatch(body.strip()) if isinstance(body, str) else None
+    gap = match.group(1) if match is not None else None
+    return login.strip(), gap
+
+
 def enqueue_delivery(db, delivery_id, event, payload, changed_paths, *,
                      comment_head=None, grh_enabled=True):
     """The consumer supplies API-verified changed paths and the current comment PR head."""
@@ -146,6 +190,15 @@ def enqueue_delivery(db, delivery_id, event, payload, changed_paths, *,
                 (kind, sha, pr, trigger, delivery_id),
             )
             count += result.rowcount
+            if kind == "authoritative":
+                handle, gap = _extract_comment_metadata(payload)
+                if handle and gap:
+                    row = db.execute(
+                        "SELECT id FROM ci_jobs WHERE kind=? AND sha=? AND pr=? AND trigger=?",
+                        (kind, sha, pr, trigger),
+                    ).fetchone()
+                    if row is not None:
+                        record_job_metadata(db, row[0], handle=handle, gap=gap)
         return count
 
 

@@ -24,6 +24,8 @@ class QueuedJob:
     user: str
     problem: str
     dedup: bool = True
+    handle: str = ""
+    gap: str = ""
 
 
 class DispatchQueuePolicy(ABC):
@@ -44,6 +46,13 @@ class DispatchQueuePolicy(ABC):
     @abstractmethod
     def skip_next(self) -> QueuedJob | None:
         """Drop the current head job for this cycle without consuming a user's turn."""
+
+    def defer_next(self) -> QueuedJob | None:
+        """Drop the head job for this cycle after an explicit refusal while keeping its turn for next cycle."""
+        return self.skip_next()
+
+    def mark_refused(self, job: QueuedJob) -> None:
+        """Undo a popped job's round-robin turn after an explicit downstream refusal."""
 
     @abstractmethod
     def is_empty(self) -> bool:
@@ -97,51 +106,124 @@ class UserProblemRoundRobinPolicy(DispatchQueuePolicy):
     - ``pop_next()`` pops the oldest pending problem from the front user, deletes the
       user entry as soon as their inner map becomes empty, or rotates the user to the
       back of the outer map for round-robin fairness.
+    - Persists both outer user order and per-user inner problem order across oneshot
+      dispatch cycles so in-place replacements keep their original problem slot.
     """
 
     def __init__(self) -> None:
         self._users: OrderedDict[str, OrderedDict[str, QueuedJob]] = OrderedDict()
         self._restored_user_order: list[str] = []
+        self._restored_problem_orders: dict[str, list[str]] = {}
         self._order_pending = False
+        self._deferred_problems: OrderedDict[str, list[str]] = OrderedDict()
+        self._served_counts: dict[str, int] = {}
         self._count = 0
 
     def _apply_restored_order(self) -> None:
         if not self._order_pending:
             return
         self._order_pending = False
-        if not self._restored_user_order or not self._users:
+        if not self._users:
             self._restored_user_order = []
+            self._restored_problem_orders = {}
             return
-        reordered: OrderedDict[str, OrderedDict[str, QueuedJob]] = OrderedDict()
-        for user_key in self._restored_user_order:
-            problems = self._users.pop(user_key, None)
-            if problems:
-                reordered[user_key] = problems
-        for user_key, problems in self._users.items():
-            reordered[user_key] = problems
-        self._users = reordered
+        if self._restored_user_order:
+            reordered_users: OrderedDict[str, OrderedDict[str, QueuedJob]] = OrderedDict()
+            for user_key in self._restored_user_order:
+                problems = self._users.pop(user_key, None)
+                if problems:
+                    reordered_users[user_key] = problems
+            for user_key, problems in self._users.items():
+                reordered_users[user_key] = problems
+            self._users = reordered_users
+        if self._restored_problem_orders:
+            for user_key, problem_order in self._restored_problem_orders.items():
+                problems = self._users.get(user_key)
+                if not problems or not problem_order:
+                    continue
+                reordered_problems: OrderedDict[str, QueuedJob] = OrderedDict()
+                for problem_key in problem_order:
+                    job = problems.pop(problem_key, None)
+                    if job is not None:
+                        reordered_problems[problem_key] = job
+                for problem_key, job in problems.items():
+                    reordered_problems[problem_key] = job
+                self._users[user_key] = reordered_problems
         self._restored_user_order = []
+        self._restored_problem_orders = {}
 
     def restore_state(self, state: object) -> None:
+        raw_user_order = None
+        raw_problem_orders = None
         if isinstance(state, dict):
-            raw_order = state.get("user_order")
+            raw_user_order = state.get("user_order")
+            raw_problem_orders = state.get("problem_orders")
         elif isinstance(state, list):
-            raw_order = state
-        else:
-            raw_order = None
-        if isinstance(raw_order, list):
+            raw_user_order = state
+
+        user_order: list[str] = []
+        if isinstance(raw_user_order, list):
             seen: set[str] = set()
-            order: list[str] = []
-            for item in raw_order:
+            for item in raw_user_order:
                 if isinstance(item, str) and item not in seen:
                     seen.add(item)
-                    order.append(item)
-            self._restored_user_order = order
-            self._order_pending = bool(order)
+                    user_order.append(item)
 
-    def snapshot_state(self) -> dict[str, list[str]]:
+        problem_orders: dict[str, list[str]] = {}
+        if isinstance(raw_problem_orders, dict):
+            for user_key, raw_problems in raw_problem_orders.items():
+                if not isinstance(user_key, str) or not isinstance(raw_problems, list):
+                    continue
+                seen_p: set[str] = set()
+                ordered_p: list[str] = []
+                for p in raw_problems:
+                    if isinstance(p, str) and p not in seen_p:
+                        seen_p.add(p)
+                        ordered_p.append(p)
+                if ordered_p:
+                    problem_orders[user_key] = ordered_p
+
+        self._restored_user_order = user_order
+        self._restored_problem_orders = problem_orders
+        self._order_pending = bool(user_order or problem_orders)
+
+    def snapshot_state(self) -> dict[str, object]:
         self._apply_restored_order()
-        return {"user_order": list(self._users.keys())}
+        user_order: list[str] = []
+        seen_users: set[str] = set()
+        # Users deferred after an explicit refusal who did not get a turn this cycle keep priority.
+        for user_key in self._deferred_problems:
+            if self._served_counts.get(user_key, 0) == 0 and user_key not in seen_users:
+                seen_users.add(user_key)
+                user_order.append(user_key)
+        for user_key in self._users:
+            if user_key not in seen_users:
+                seen_users.add(user_key)
+                user_order.append(user_key)
+        for user_key in self._deferred_problems:
+            if user_key not in seen_users:
+                seen_users.add(user_key)
+                user_order.append(user_key)
+
+        problem_orders: dict[str, list[str]] = {}
+        for user_key in user_order:
+            ordered_p: list[str] = []
+            seen_p: set[str] = set()
+            for problem_key in self._deferred_problems.get(user_key, ()):
+                if problem_key not in seen_p:
+                    seen_p.add(problem_key)
+                    ordered_p.append(problem_key)
+            for problem_key in self._users.get(user_key, ()):
+                if problem_key not in seen_p:
+                    seen_p.add(problem_key)
+                    ordered_p.append(problem_key)
+            if ordered_p:
+                problem_orders[user_key] = ordered_p
+
+        return {
+            "user_order": user_order,
+            "problem_orders": problem_orders,
+        }
 
     def enqueue(self, job: QueuedJob) -> list[QueuedJob]:
         problems = self._users.get(job.user)
@@ -175,11 +257,23 @@ class UserProblemRoundRobinPolicy(DispatchQueuePolicy):
         user_key, problems = next(iter(self._users.items()))
         _, job = problems.popitem(last=False)
         self._count -= 1
+        self._served_counts[user_key] = self._served_counts.get(user_key, 0) + 1
         if not problems:
             del self._users[user_key]
         else:
             self._users.move_to_end(user_key, last=True)
         return job
+
+    def mark_refused(self, job: QueuedJob) -> None:
+        problem_key = job.problem if job.dedup else f"{job.problem}#job:{job.job_id}"
+        count = self._served_counts.get(job.user, 0)
+        if count > 1:
+            self._served_counts[job.user] = count - 1
+        else:
+            self._served_counts.pop(job.user, None)
+        deferred = self._deferred_problems.setdefault(job.user, [])
+        if problem_key not in deferred:
+            deferred.append(problem_key)
 
     def skip_next(self) -> QueuedJob | None:
         self._apply_restored_order()
@@ -188,6 +282,20 @@ class UserProblemRoundRobinPolicy(DispatchQueuePolicy):
         user_key, problems = next(iter(self._users.items()))
         _, job = problems.popitem(last=False)
         self._count -= 1
+        if not problems:
+            del self._users[user_key]
+        return job
+
+    def defer_next(self) -> QueuedJob | None:
+        self._apply_restored_order()
+        if not self._users:
+            return None
+        user_key, problems = next(iter(self._users.items()))
+        problem_key, job = problems.popitem(last=False)
+        self._count -= 1
+        deferred = self._deferred_problems.setdefault(user_key, [])
+        if problem_key not in deferred:
+            deferred.append(problem_key)
         if not problems:
             del self._users[user_key]
         return job
@@ -202,6 +310,12 @@ class UserProblemRoundRobinPolicy(DispatchQueuePolicy):
         """Return active users in current round-robin order (for inspection/tests)."""
         self._apply_restored_order()
         return list(self._users.keys())
+
+    def problem_order(self, user_key: str) -> list[str]:
+        """Return active problems for one user in current order (for inspection/tests)."""
+        self._apply_restored_order()
+        problems = self._users.get(user_key)
+        return list(problems.keys()) if problems else []
 
 
 _POLICIES: dict[str, type[DispatchQueuePolicy]] = {

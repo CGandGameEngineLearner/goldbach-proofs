@@ -2850,6 +2850,37 @@ class Desk:
             )
         return 200, {"stored": True}
 
+    def record_superseded(self, body, supplied, raw_body, now):
+        if not self.signed(supplied, raw_body):
+            return error(401, "invalid_signature")
+        pr = body.get("pr")
+        gap = body.get("gap")
+        head = body.get("head")
+        superseded_head = body.get("superseded_head")
+        handle = canonical_handle(body.get("handle"))
+        diagnostic = body.get("diagnostic")
+        if (not nonneg_id(pr, 9_999_999)
+                or not isinstance(gap, str) or not gap
+                or not isinstance(head, str) or not HEAD.fullmatch(head)
+                or not isinstance(superseded_head, str) or not HEAD.fullmatch(superseded_head)
+                or head == superseded_head
+                or not handle
+                or (diagnostic is not None and not isinstance(diagnostic, str))):
+            return error(400, "invalid_supersede")
+        text = (diagnostic or f"Superseded in CI queue by newer submission {superseded_head[:12]}.").strip()[:8000]
+        with self.transaction(write=True) as conn:
+            released = conn.execute(
+                """UPDATE goldbach_leases
+                   SET released_at = ?, release_reason = 'superseded',
+                       superseded_by = ?, superseded_head = ?,
+                       private_diagnostic = COALESCE(private_diagnostic, ?)
+                   WHERE pr = ? AND head = ? AND handle = ? AND gap = ?
+                     AND verdict IS NULL AND released_at IS NULL AND finished_at IS NULL
+                     AND run_id IS NULL AND reward_pool_id IS NULL""",
+                (now, handle, superseded_head, text, pr, head, handle, gap),
+            ).rowcount
+        return 200, {"stored": True, "released": released}
+
     def record_moderation_event(self, body, supplied, raw_body, now):
         if not self.signed(supplied, raw_body):
             return error(401, "invalid_signature")
@@ -3107,6 +3138,8 @@ class Desk:
             return self.kernel_verified(body, headers.get("X-Goldbach-Signature", ""), raw_body, now)
         if path == "/api/desk/diagnostic":
             return self.record_diagnostic(body, headers.get("X-Goldbach-Signature", ""), raw_body, now)
+        if path == "/api/desk/supersede":
+            return self.record_superseded(body, headers.get("X-Goldbach-Signature", ""), raw_body, now)
         if path == "/api/desk/moderation-event":
             return self.record_moderation_event(body, headers.get("X-Goldbach-Signature", ""), raw_body, now)
         if path == "/api/desk/published":

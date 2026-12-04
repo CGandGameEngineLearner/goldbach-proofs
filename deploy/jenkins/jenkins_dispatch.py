@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
-from dispatch_queue import FifoQueuePolicy, QueuedJob, build_policy
+from dispatch_queue import FifoQueuePolicy, QueuedJob, build_policy, configured_policy_name
 
 # Jenkins confirms an enqueue with a queue item and then a build. A dispatch that never
 # reaches either would hold its slot forever, so an unconfirmed dispatch expires after this.
@@ -17,6 +17,7 @@ LANE_ORDER = ("fast", "slow_bundle", "slow_pr", "other")
 AUTHORITATIVE_LANES = frozenset({"fast", "slow_bundle", "slow_pr"})
 SUBMISSION_SHA = re.compile(r"[0-9a-f]{40}", re.ASCII)
 COMMENT_GAP_COMMAND = re.compile(r"/goldbach-check\s+(L-[a-z0-9]+(?:-[a-z0-9]+)*)")
+SQLITE_BATCH_SIZE = 500
 
 
 def initialize(db):
@@ -29,6 +30,14 @@ def initialize(db):
     )""")
     db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_queue_state (
         lane TEXT PRIMARY KEY, state TEXT NOT NULL
+    )""")
+    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_superseded (
+        old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
+        pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
+        handle TEXT NOT NULL, gap TEXT NOT NULL,
+        retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
+        notified INTEGER NOT NULL DEFAULT 0, cleaned INTEGER NOT NULL DEFAULT 0,
+        error TEXT
     )""")
 
 
@@ -91,23 +100,20 @@ def _read_bundle_ticket(submissions_dir, sha):
     if submissions_dir is None or not isinstance(sha, str) or not SUBMISSION_SHA.fullmatch(sha):
         return None
     ticket_path = submissions_dir / sha / "ticket.json"
-    if not ticket_path.is_file():
-        return None
     try:
+        if not ticket_path.is_file():
+            return None
         parsed = json.loads(ticket_path.read_text(encoding="utf-8"))
     except (OSError, ValueError, TypeError):
         return None
     return parsed if isinstance(parsed, dict) else None
 
 
-def _read_pr_delivery_identity(db, has_deliveries, source_delivery, pr):
-    if not has_deliveries or not source_delivery:
-        return None, None
-    row = db.execute("SELECT body FROM deliveries WHERE id=?", (source_delivery,)).fetchone()
-    if row is None or not row[0]:
+def _parse_pr_delivery_body(body):
+    if not body:
         return None, None
     try:
-        payload = json.loads(row[0])
+        payload = json.loads(body)
     except (ValueError, TypeError):
         return None, None
     if not isinstance(payload, dict):
@@ -119,47 +125,138 @@ def _read_pr_delivery_identity(db, has_deliveries, source_delivery, pr):
     login = comment_user.get("login") or issue_user.get("login")
     if not isinstance(login, str) or not login.strip():
         return None, None
-    body = comment.get("body")
-    match = COMMENT_GAP_COMMAND.fullmatch(body.strip()) if isinstance(body, str) else None
-    gap = match.group(1) if match is not None else f"pr:{pr}"
-    return f"user:{login.strip().casefold()}", gap
+    raw_body = comment.get("body")
+    match = COMMENT_GAP_COMMAND.fullmatch(raw_body.strip()) if isinstance(raw_body, str) else None
+    gap = match.group(1) if match is not None else ""
+    return login.strip(), gap
 
 
-def _classify_job(db, row, name, *, submissions_dir, shared_submissions, has_deliveries):
-    job_id, kind, sha, pr, trigger, source_delivery = row
+def _load_job_metadata(db, job_ids):
+    if not job_ids or not _table_exists(db, "ci_job_metadata"):
+        return {}
+    meta = {}
+    ids = list(job_ids)
+    for start in range(0, len(ids), SQLITE_BATCH_SIZE):
+        chunk = ids[start:start + SQLITE_BATCH_SIZE]
+        placeholders = ",".join("?" for _ in chunk)
+        rows = db.execute(
+            f"""SELECT job_id, handle, gap, task_kind, module, statement_sha256
+                FROM ci_job_metadata WHERE job_id IN ({placeholders})""",
+            chunk,
+        ).fetchall()
+        for job_id, handle, gap, task_kind, module, statement_sha256 in rows:
+            meta[job_id] = {
+                "handle": handle,
+                "gap": gap,
+                "task_kind": task_kind or "",
+                "module": module or "",
+                "statement_sha256": statement_sha256 or "",
+            }
+    return meta
+
+
+def _load_shared_submissions(db, bundle_shas):
+    if not bundle_shas or not _table_exists(db, "reward_intake"):
+        return set()
+    shared = set()
+    shas = list(dict.fromkeys(bundle_shas))
+    for start in range(0, len(shas), SQLITE_BATCH_SIZE):
+        chunk = shas[start:start + SQLITE_BATCH_SIZE]
+        placeholders = ",".join("?" for _ in chunk)
+        rows = db.execute(
+            f"SELECT submission FROM reward_intake WHERE shared=1 AND submission IN ({placeholders})",
+            chunk,
+        ).fetchall()
+        shared.update(row[0] for row in rows)
+    return shared
+
+
+def _load_pr_deliveries(db, delivery_ids):
+    if not delivery_ids or not _table_exists(db, "deliveries"):
+        return {}
+    bodies = {}
+    ids = list(dict.fromkeys(d for d in delivery_ids if d))
+    for start in range(0, len(ids), SQLITE_BATCH_SIZE):
+        chunk = ids[start:start + SQLITE_BATCH_SIZE]
+        placeholders = ",".join("?" for _ in chunk)
+        rows = db.execute(
+            f"SELECT id, body FROM deliveries WHERE id IN ({placeholders})",
+            chunk,
+        ).fetchall()
+        for delivery_id, body in rows:
+            bodies[delivery_id] = body
+    return bodies
+
+
+def _lane_for_row(kind, pr, trigger):
     if kind == "authoritative":
         if is_fast_bundle(pr, trigger):
-            lane = "fast"
-        elif pr == 0:
-            lane = "slow_bundle"
-        else:
-            lane = "slow_pr"
-    else:
-        lane = "other"
+            return "fast"
+        if pr == 0:
+            return "slow_bundle"
+        return "slow_pr"
+    return "other"
+
+
+def _bundle_target_key(gap, task_kind="", module="", statement_sha256=""):
+    return f"bundle:{gap}:{task_kind}:{module}:{statement_sha256}"
+
+
+def _classify_job(row, name, lane, *, submissions_dir, job_metadata, shared_submissions, delivery_bodies):
+    job_id, kind, sha, pr, trigger, source_delivery = row
+    meta = job_metadata.get(job_id)
 
     if lane in ("fast", "slow_bundle"):
         ticket = _read_bundle_ticket(submissions_dir, sha)
-        if ticket is not None:
-            handle = ticket.get("handle")
-            gap = ticket.get("gap")
-            if isinstance(handle, str) and handle.strip() and isinstance(gap, str) and gap.strip():
-                is_shared = bool(ticket.get("shared_rewards")) or (sha in shared_submissions)
-                return QueuedJob(
-                    job_id=job_id, kind=kind, sha=sha, pr=pr, trigger=trigger, name=name,
-                    lane=lane, user=f"user:{handle.strip().casefold()}", problem=gap.strip(),
-                    dedup=not is_shared,
-                )
+        handle = (meta["handle"] if meta else None) or (ticket.get("handle") if ticket else None)
+        gap = (meta["gap"] if meta else None) or (ticket.get("gap") if ticket else None)
+        if isinstance(handle, str) and handle.strip() and isinstance(gap, str) and gap.strip():
+            clean_handle = handle.strip()
+            clean_gap = gap.strip()
+            task_kind = (meta["task_kind"] if meta and meta["task_kind"] else None) or (
+                ticket.get("kind") if ticket and isinstance(ticket.get("kind"), str) else ""
+            )
+            module = (meta["module"] if meta and meta["module"] else None) or (
+                ticket.get("module") if ticket and isinstance(ticket.get("module"), str) else ""
+            )
+            statement_sha256 = (meta["statement_sha256"] if meta and meta["statement_sha256"] else None) or (
+                ticket.get("statement_sha256") if ticket and isinstance(ticket.get("statement_sha256"), str) else ""
+            )
+            is_shared = (bool(ticket.get("shared_rewards")) if ticket else False) or (sha in shared_submissions)
+            return QueuedJob(
+                job_id=job_id, kind=kind, sha=sha, pr=pr, trigger=trigger, name=name,
+                lane=lane,
+                user=f"user:{clean_handle.casefold()}",
+                problem=_bundle_target_key(clean_gap, task_kind.strip(), module.strip(), statement_sha256.strip()),
+                dedup=not is_shared,
+                handle=clean_handle,
+                gap=clean_gap,
+            )
         return QueuedJob(
             job_id=job_id, kind=kind, sha=sha, pr=pr, trigger=trigger, name=name,
             lane=lane, user=f"job:{job_id}", problem=f"job:{job_id}", dedup=False,
         )
 
     if lane == "slow_pr":
-        user, problem = _read_pr_delivery_identity(db, has_deliveries, source_delivery, pr)
-        if user is not None and problem is not None:
+        handle = meta["handle"] if meta else None
+        gap = meta["gap"] if meta else None
+        if not handle:
+            parsed_handle, parsed_gap = _parse_pr_delivery_body(delivery_bodies.get(source_delivery))
+            handle = parsed_handle
+            gap = parsed_gap
+        if isinstance(handle, str) and handle.strip():
+            clean_handle = handle.strip()
+            clean_gap = gap.strip() if isinstance(gap, str) else ""
+            # Scope PR deduplication to the same PR so an unregistered PR never supersedes another PR.
+            problem_key = f"pr:{pr}:{clean_gap}" if clean_gap else f"pr:{pr}"
             return QueuedJob(
                 job_id=job_id, kind=kind, sha=sha, pr=pr, trigger=trigger, name=name,
-                lane=lane, user=user, problem=problem, dedup=True,
+                lane=lane,
+                user=f"user:{clean_handle.casefold()}",
+                problem=problem_key,
+                dedup=True,
+                handle=clean_handle,
+                gap=clean_gap,
             )
         return QueuedJob(
             job_id=job_id, kind=kind, sha=sha, pr=pr, trigger=trigger, name=name,
@@ -194,20 +291,113 @@ def _load_queue_states(db):
     return states
 
 
-def _save_queue_state(db, lane, state):
+def _write_queue_state(db, lane, state):
     if state is None:
         return
+    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_queue_state (
+        lane TEXT PRIMARY KEY, state TEXT NOT NULL
+    )""")
+    db.execute(
+        "INSERT OR REPLACE INTO jenkins_dispatch_queue_state (lane, state) VALUES (?, ?)",
+        (lane, json.dumps(state, sort_keys=True, separators=(",", ":"))),
+    )
+
+
+def _clear_queue_states(db):
+    if _table_exists(db, "jenkins_dispatch_queue_state"):
+        with db:
+            db.execute("DELETE FROM jenkins_dispatch_queue_state")
+
+
+def _record_superseded_jobs(db, superseded_pairs):
+    if not superseded_pairs:
+        return
     with db:
-        db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_queue_state (
-            lane TEXT PRIMARY KEY, state TEXT NOT NULL
+        db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_superseded (
+            old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
+            pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
+            handle TEXT NOT NULL, gap TEXT NOT NULL,
+            retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
+            notified INTEGER NOT NULL DEFAULT 0, cleaned INTEGER NOT NULL DEFAULT 0,
+            error TEXT
         )""")
-        db.execute(
-            "INSERT OR REPLACE INTO jenkins_dispatch_queue_state (lane, state) VALUES (?, ?)",
-            (lane, json.dumps(state, sort_keys=True, separators=(",", ":"))),
-        )
+        for stale, replacement in superseded_pairs:
+            inserted = db.execute(
+                "INSERT OR IGNORE INTO jenkins_dispatches (job_id,jenkins_job,result) VALUES (?,?,'SUPERSEDED')",
+                (stale.job_id, stale.name),
+            ).rowcount
+            if not inserted:
+                continue
+            if stale.handle and stale.gap and (stale.pr == 0 or stale.sha != replacement.sha):
+                db.execute(
+                    """INSERT OR IGNORE INTO jenkins_dispatch_superseded
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap)
+                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                    (stale.job_id, replacement.job_id, stale.pr, stale.sha, replacement.sha,
+                     stale.handle, stale.gap),
+                )
+            logging.info(
+                "Superseded pending job %s (%s on %s) with newer job %s",
+                stale.job_id, stale.user, stale.problem, replacement.job_id,
+            )
+
+
+def _dispatch_fifo(db, client, eligible_rows, fast_inflight, slow_inflight, prepare):
+    """Legacy FIFO dispatch order: fast bundles, slow bundles, then PRs/other interleaved by job id."""
+    _clear_queue_states(db)
+
+    def sort_key(item):
+        row, _name, lane = item
+        tier = 2 if lane == "fast" else (1 if lane == "slow_bundle" else 0)
+        return (-tier, row[0])
+
+    for row, name, lane in sorted(eligible_rows, key=sort_key):
+        job_id, kind, sha, pr, trigger, _ = row
+        if not _lane_has_capacity(lane, fast_inflight, slow_inflight):
+            continue
+        if prepare is not None and prepare(job_id, kind, sha, pr, name) is False:
+            continue
+        with db:
+            claimed = db.execute(
+                "INSERT OR IGNORE INTO jenkins_dispatches (job_id,jenkins_job) VALUES (?,?)",
+                (job_id, name),
+            ).rowcount
+            if claimed:
+                db.execute(
+                    "INSERT OR REPLACE INTO jenkins_dispatch_times (job_id,dispatched_at) VALUES (?,?)",
+                    (job_id, int(time.time())),
+                )
+        if not claimed:
+            continue
+        is_fast_auth = lane == "fast"
+        is_slow_auth = lane in ("slow_bundle", "slow_pr")
+        if is_fast_auth:
+            fast_inflight += 1
+        elif is_slow_auth:
+            slow_inflight += 1
+        try:
+            queue = client.enqueue(name, {"CI_JOB_ID": job_id, "CI_HEAD": sha,
+                                          "CI_PR": pr, "CI_TRIGGER": trigger})
+        except HTTPError as error:
+            if error.code in (400, 401, 403, 404, 405):
+                with db:
+                    db.execute("DELETE FROM jenkins_dispatches WHERE job_id=? AND queue_id IS NULL",
+                               (job_id,))
+                if is_fast_auth:
+                    fast_inflight -= 1
+                elif is_slow_auth:
+                    slow_inflight -= 1
+            logging.warning("Jenkins enqueue for job %s returned HTTP %s", job_id, error.code)
+            continue
+        except (URLError, TimeoutError, RuntimeError) as error:
+            logging.warning("Jenkins enqueue for job %s is unconfirmed (%s)", job_id, type(error).__name__)
+            continue
+        with db:
+            db.execute("UPDATE jenkins_dispatches SET queue_id=? WHERE job_id=?", (queue, job_id))
 
 
 def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
+             first_formal_job_id=1, formal_canary_pr=None,
              submissions_dir=None, policy_factory=None):
     """Dispatch configured jobs using the active queueing policy.
 
@@ -226,52 +416,83 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
                              SELECT 1 FROM jenkins_dispatches d WHERE d.job_id=j.id)
                          ORDER BY j.id""",
                       (first_job_id,)).fetchall()
-    resolved_submissions = _resolve_submissions_dir(db, submissions_dir)
-    shared_submissions = (
-        {row[0] for row in db.execute("SELECT submission FROM reward_intake WHERE shared=1").fetchall()}
-        if _table_exists(db, "reward_intake")
-        else set()
-    )
-    has_deliveries = _table_exists(db, "deliveries")
-    persisted_states = _load_queue_states(db)
 
-    lane_policies = {}
-    for lane in LANE_ORDER:
-        if lane in AUTHORITATIVE_LANES:
-            policy = policy_factory(lane) if policy_factory is not None else build_policy()
-            if lane in persisted_states:
-                policy.restore_state(persisted_states[lane])
-        else:
-            policy = FifoQueuePolicy()
-        lane_policies[lane] = policy
-
-    superseded_jobs = []
+    # Apply pure admission filters before deduplication so out-of-scope jobs never supersede in-scope ones.
+    eligible_rows = []
     for row in rows:
         job_id, kind, sha, pr, trigger, _ = row
         name = job_names.get(kind + '-pr', job_names.get(kind)) if pr else job_names.get(kind)
         if name is None:
             continue
-        queued_job = _classify_job(
-            db, row, name,
-            submissions_dir=resolved_submissions,
-            shared_submissions=shared_submissions,
-            has_deliveries=has_deliveries,
-        )
-        superseded = lane_policies[queued_job.lane].enqueue(queued_job)
-        if superseded:
-            superseded_jobs.extend((stale, queued_job.job_id) for stale in superseded)
+        if kind == "authoritative":
+            if job_id < first_formal_job_id:
+                continue
+            if formal_canary_pr is not None and pr != formal_canary_pr:
+                continue
+        eligible_rows.append((row, name, _lane_for_row(kind, pr, trigger)))
 
-    if superseded_jobs:
-        with db:
-            for stale, replacement_id in superseded_jobs:
-                db.execute(
-                    "INSERT OR IGNORE INTO jenkins_dispatches (job_id,jenkins_job,result) VALUES (?,?,'SUPERSEDED')",
-                    (stale.job_id, stale.name),
-                )
-                logging.info(
-                    "Superseded pending job %s (%s on %s) with newer job %s",
-                    stale.job_id, stale.user, stale.problem, replacement_id,
-                )
+    lane_policies = {}
+    for lane in LANE_ORDER:
+        if lane in AUTHORITATIVE_LANES:
+            lane_policies[lane] = policy_factory(lane) if policy_factory is not None else build_policy()
+        else:
+            lane_policies[lane] = FifoQueuePolicy()
+
+    if (policy_factory is None and configured_policy_name() == "fifo") or all(
+        isinstance(lane_policies[lane], FifoQueuePolicy) for lane in AUTHORITATIVE_LANES
+    ):
+        _dispatch_fifo(db, client, eligible_rows, fast_inflight, slow_inflight, prepare)
+        return
+
+    persisted_states = _load_queue_states(db)
+    for lane in AUTHORITATIVE_LANES:
+        if lane in persisted_states:
+            lane_policies[lane].restore_state(persisted_states[lane])
+
+    resolved_submissions = _resolve_submissions_dir(db, submissions_dir)
+    auth_job_ids = [row[0] for row, _, lane in eligible_rows if lane in AUTHORITATIVE_LANES]
+    job_metadata = _load_job_metadata(db, auth_job_ids)
+    bundle_shas = [row[2] for row, _, lane in eligible_rows if lane in ("fast", "slow_bundle")]
+    shared_submissions = _load_shared_submissions(db, bundle_shas)
+    missing_pr_deliveries = [
+        row[5] for row, _, lane in eligible_rows
+        if lane == "slow_pr" and row[0] not in job_metadata
+    ]
+    delivery_bodies = _load_pr_deliveries(db, missing_pr_deliveries)
+
+    classified = [
+        _classify_job(
+            row, name, lane,
+            submissions_dir=resolved_submissions,
+            job_metadata=job_metadata,
+            shared_submissions=shared_submissions,
+            delivery_bodies=delivery_bodies,
+        )
+        for row, name, lane in eligible_rows
+    ]
+
+    # Deduplicate private bundles across fast and slow lanes so an older slow bundle cannot race
+    # ahead or cancel a newer fast bundle in ActiveProofRegistry.
+    latest_bundle_by_target = {}
+    for job in classified:
+        if job.lane in ("fast", "slow_bundle") and job.dedup:
+            key = (job.user, job.problem)
+            current = latest_bundle_by_target.get(key)
+            if current is None or job.job_id > current.job_id:
+                latest_bundle_by_target[key] = job
+
+    superseded_pairs = []
+    for job in classified:
+        if job.lane in ("fast", "slow_bundle") and job.dedup:
+            winner = latest_bundle_by_target[(job.user, job.problem)]
+            if winner.job_id != job.job_id and winner.lane != job.lane:
+                superseded_pairs.append((job, winner))
+                continue
+        superseded = lane_policies[job.lane].enqueue(job)
+        if superseded:
+            superseded_pairs.extend((stale, job) for stale in superseded)
+
+    _record_superseded_jobs(db, superseded_pairs)
 
     for lane in LANE_ORDER:
         policy = lane_policies[lane]
@@ -292,10 +513,12 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
                         "INSERT OR REPLACE INTO jenkins_dispatch_times (job_id,dispatched_at) VALUES (?,?)",
                         (job.job_id, int(time.time())),
                     )
+                    policy.pop_next()
+                    if lane in AUTHORITATIVE_LANES:
+                        _write_queue_state(db, lane, policy.snapshot_state())
             if not claimed:
                 policy.skip_next()
                 continue
-            policy.pop_next()
             is_fast_auth = lane == "fast"
             is_slow_auth = lane in ("slow_bundle", "slow_pr")
             if is_fast_auth:
@@ -307,10 +530,14 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
                                                   "CI_PR": job.pr, "CI_TRIGGER": job.trigger})
             except HTTPError as error:
                 if error.code in (400, 401, 403, 404, 405):
-                    # Jenkins explicitly refused the request. Retry after the job or access is fixed.
+                    # Jenkins explicitly refused the request. Preserve the user's turn for next cycle.
+                    policy.mark_refused(job)
                     with db:
                         db.execute("DELETE FROM jenkins_dispatches WHERE job_id=? AND queue_id IS NULL",
                                    (job.job_id,))
+                        db.execute("DELETE FROM jenkins_dispatch_times WHERE job_id=?", (job.job_id,))
+                        if lane in AUTHORITATIVE_LANES:
+                            _write_queue_state(db, lane, policy.snapshot_state())
                     if is_fast_auth:
                         fast_inflight -= 1
                     elif is_slow_auth:
@@ -324,7 +551,8 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
             with db:
                 db.execute("UPDATE jenkins_dispatches SET queue_id=? WHERE job_id=?", (queue, job.job_id))
         if lane in AUTHORITATIVE_LANES:
-            _save_queue_state(db, lane, policy.snapshot_state())
+            with db:
+                _write_queue_state(db, lane, policy.snapshot_state())
 
 
 def collect(db, client):
