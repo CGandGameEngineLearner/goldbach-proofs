@@ -40,7 +40,8 @@ def _ensure_superseded_table(db):
         ("task_kind", "TEXT NOT NULL DEFAULT ''"),
         ("module", "TEXT NOT NULL DEFAULT ''"),
         ("statement_sha256", "TEXT NOT NULL DEFAULT ''"),
-        ("protected", "INTEGER NOT NULL DEFAULT 0"),
+        # Legacy rows created before the protected column existed fail closed (protected=1).
+        ("protected", "INTEGER NOT NULL DEFAULT 1"),
         ("diag_sent", "INTEGER NOT NULL DEFAULT 0"),
     ):
         if col not in cols:
@@ -53,16 +54,12 @@ def _ensure_superseded_table(db):
 
 @contextmanager
 def _submission_lock(submissions_dir):
+    """Acquire an exclusive lock on the submissions directory fd; raise OSError rather than deleting unlocked."""
     submissions_path = Path(submissions_dir)
     if not submissions_path.exists():
         yield
         return
-    lock_path = submissions_path / ".bundle.lock"
-    try:
-        fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
-    except OSError:
-        yield
-        return
+    fd = os.open(str(submissions_path), os.O_RDONLY | os.O_DIRECTORY)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
         yield
@@ -465,45 +462,55 @@ def reconcile_superseded(db, url, secret, submissions_dir=None):
                     )
                 continue
             # Coordinate file removal with receive-webhook.py using the shared bundle lock and write tx.
-            with _submission_lock(submissions_dir), db:
-                if not db.in_transaction:
-                    db.execute("BEGIN IMMEDIATE")
-                decision = _bundle_cleanup_decision(db, old_head, new_head, protected=bool(protected))
-                if decision == "keep":
-                    db.execute(
-                        "UPDATE jenkins_dispatch_superseded SET cleaned=1, error=NULL WHERE old_job_id=?",
-                        (old_job_id,),
-                    )
-                elif decision == "defer":
-                    delay = min(300, 30 * 2 ** min(retries, 4))
-                    db.execute(
-                        """UPDATE jenkins_dispatch_superseded
-                           SET retries=retries+1, retry_at=?, error='deferred_archive'
-                           WHERE old_job_id=?""",
-                        (int(time.time()) + delay, old_job_id),
-                    )
-                else:
-                    target_dir = Path(submissions_dir) / old_head
-                    try:
-                        shutil.rmtree(target_dir)
-                    except FileNotFoundError:
+            try:
+                with _submission_lock(submissions_dir), db:
+                    if not db.in_transaction:
+                        db.execute("BEGIN IMMEDIATE")
+                    decision = _bundle_cleanup_decision(db, old_head, new_head, protected=bool(protected))
+                    if decision == "keep":
                         db.execute(
                             "UPDATE jenkins_dispatch_superseded SET cleaned=1, error=NULL WHERE old_job_id=?",
                             (old_job_id,),
                         )
-                    except OSError as error:
-                        delay = min(3600, 30 * 2 ** min(retries, 7))
+                    elif decision == "defer":
+                        delay = min(300, 30 * 2 ** min(retries, 4))
                         db.execute(
                             """UPDATE jenkins_dispatch_superseded
-                               SET retries=retries+1, retry_at=?, error=?
+                               SET retries=retries+1, retry_at=?, error='deferred_archive'
                                WHERE old_job_id=?""",
-                            (int(time.time()) + delay, f"cleanup:{type(error).__name__}", old_job_id),
+                            (int(time.time()) + delay, old_job_id),
                         )
                     else:
-                        db.execute(
-                            "UPDATE jenkins_dispatch_superseded SET cleaned=1, error=NULL WHERE old_job_id=?",
-                            (old_job_id,),
-                        )
+                        target_dir = Path(submissions_dir) / old_head
+                        try:
+                            shutil.rmtree(target_dir)
+                        except FileNotFoundError:
+                            db.execute(
+                                "UPDATE jenkins_dispatch_superseded SET cleaned=1, error=NULL WHERE old_job_id=?",
+                                (old_job_id,),
+                            )
+                        except OSError as error:
+                            delay = min(3600, 30 * 2 ** min(retries, 7))
+                            db.execute(
+                                """UPDATE jenkins_dispatch_superseded
+                                   SET retries=retries+1, retry_at=?, error=?
+                                   WHERE old_job_id=?""",
+                                (int(time.time()) + delay, f"cleanup:{type(error).__name__}", old_job_id),
+                            )
+                        else:
+                            db.execute(
+                                "UPDATE jenkins_dispatch_superseded SET cleaned=1, error=NULL WHERE old_job_id=?",
+                                (old_job_id,),
+                            )
+            except OSError as error:
+                delay = min(3600, 30 * 2 ** min(retries, 7))
+                with db:
+                    db.execute(
+                        """UPDATE jenkins_dispatch_superseded
+                           SET retries=retries+1, retry_at=?, error=?
+                           WHERE old_job_id=?""",
+                        (int(time.time()) + delay, f"lock:{type(error).__name__}", old_job_id),
+                    )
 
 
 def main():

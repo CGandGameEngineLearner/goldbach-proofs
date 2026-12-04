@@ -2862,7 +2862,7 @@ class Desk:
         task_kind = body.get("kind")
         module = body.get("module")
         statement_sha256 = body.get("statement_sha256")
-        if (not nonneg_id(pr, 9_999_999)
+        if (pr != 0
                 or not isinstance(gap, str) or not gap
                 or not isinstance(head, str) or not HEAD.fullmatch(head)
                 or not isinstance(superseded_head, str) or not HEAD.fullmatch(superseded_head)
@@ -2876,7 +2876,6 @@ class Desk:
         kind_filter = (task_kind or "").strip()
         module_filter = (module or "").strip()
         stmt_filter = (statement_sha256 or "").strip()
-        default_module = (self.gaps.get(gap) or {}).get("module") or ""
         text = (diagnostic or f"Superseded in CI queue by newer submission {superseded_head[:12]}.").strip()[:8000]
         target_clause = """
             pr = ? AND head = ? AND handle = ? AND gap = ?
@@ -2884,13 +2883,14 @@ class Desk:
             AND (? = '' OR COALESCE(target_module, ?) = ?)
             AND (? = '' OR statement_sha256 = ?)
         """
-        target_params = (
-            pr, head, handle, gap,
-            kind_filter, kind_filter,
-            module_filter, default_module, module_filter,
-            stmt_filter, stmt_filter,
-        )
         with self.transaction(write=True) as conn:
+            default_module = (reductions.catalogue(conn, self.gaps).get(gap) or {}).get("module") or ""
+            target_params = (
+                pr, head, handle, gap,
+                kind_filter, kind_filter,
+                module_filter, default_module, module_filter,
+                stmt_filter, stmt_filter,
+            )
             # Protect any started, shared-reward, or verdicted lease matching this submission head
             # regardless of whether target_module was NULL on a legacy row.
             protected = conn.execute(

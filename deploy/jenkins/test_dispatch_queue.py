@@ -1377,6 +1377,219 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
             self.assertFalse(c1.is_set())
             self.assertFalse(c2.is_set())
 
+    def test_v4_regressions_desk_rejects_pr_lock_fail_closed_legacy_protected_and_track_job_id(self):
+        """v4 P1s: Desk rejects pr>0, lock open OSError retries instead of deleting unlocked,
+        legacy migration defaults protected=1, and ActiveProofRegistry.track isolates same-head job_ids."""
+        import site_runner
+        from deploy.desk import Desk
+
+        secret = b"desk-secret-32-bytes-minimum-key!!"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            submissions = root / "submissions"
+
+            # 1) Desk /api/desk/supersede rejects positive PR with HTTP 400.
+            desk = Desk(
+                root / "desk.db",
+                [{
+                    "id": "L-v4",
+                    "module": "Conjectures.V4",
+                    "file": "lean/Conjectures/V4.lean",
+                    "statement": "True",
+                    "kind": "prove",
+                }],
+                secret=secret,
+                slug="goldbach",
+            )
+            body = {
+                "pr": 501, "gap": "L-v4", "head": "1" * 40,
+                "handle": "alice", "superseded_head": "2" * 40,
+            }
+            raw = json.dumps(body).encode("utf-8")
+            sig = "sha256=" + hmac.new(secret, raw, hashlib.sha256).hexdigest()
+            status, _ = desk.dispatch("/api/desk/supersede", body, {"X-Goldbach-Signature": sig}, "127.0.0.1", raw)
+            self.assertEqual(status, 400)
+
+            # 2) Lock open OSError keeps cleaned=0 instead of deleting unlocked.
+            db = sqlite3.connect(":memory:")
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+            desk_outbox.initialize(db)
+            old_sha = self._write_bundle(db, submissions, 701, "alice", "L-v4", module="Conjectures.V4")
+            new_sha = self._write_bundle(db, submissions, 702, "alice", "L-v4", module="Conjectures.V4")
+            with db:
+                db.execute("INSERT INTO jenkins_dispatches VALUES (701, 'goldbach-formal-isolated', NULL, NULL, 'SUPERSEDED')")
+                db.execute(
+                    """INSERT INTO jenkins_dispatch_superseded
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap, notified, cleaned, protected)
+                       VALUES (701, 702, 0, ?, ?, 'alice', 'L-v4', 1, 0, 0)""",
+                    (old_sha, new_sha),
+                )
+            with patch.object(desk_outbox.os, "open", side_effect=PermissionError("lock denied")):
+                desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret, submissions_dir=submissions)
+            self.assertEqual(
+                db.execute("SELECT cleaned FROM jenkins_dispatch_superseded WHERE old_job_id=701").fetchone()[0],
+                0,
+            )
+            self.assertTrue((submissions / old_sha).is_dir())
+            db.close()
+
+            # 3) Legacy table without 'protected' migrates with DEFAULT 1 (fail-closed, keeps dir).
+            db_leg = sqlite3.connect(":memory:")
+            event_jobs.initialize(db_leg)
+            db_leg.execute("""CREATE TABLE jenkins_dispatch_superseded (
+                old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
+                pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
+                handle TEXT NOT NULL, gap TEXT NOT NULL,
+                retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
+                notified INTEGER NOT NULL DEFAULT 0, cleaned INTEGER NOT NULL DEFAULT 0,
+                error TEXT
+            )""")
+            leg_sha = "f" * 40
+            (submissions / leg_sha).mkdir(parents=True, exist_ok=True)
+            (submissions / leg_sha / "proof.lean").write_text("demo\n", encoding="utf-8")
+            with db_leg:
+                db_leg.execute(
+                    """INSERT INTO jenkins_dispatch_superseded
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap, notified, cleaned)
+                       VALUES (801, 802, 0, ?, ?, 'alice', 'L-v4', 1, 0)""",
+                    (leg_sha, new_sha),
+                )
+            desk_outbox.reconcile_superseded(db_leg, "https://desk.example/api/verdict", secret, submissions_dir=submissions)
+            self.assertEqual(
+                db_leg.execute("SELECT protected, cleaned FROM jenkins_dispatch_superseded WHERE old_job_id=801").fetchone(),
+                (1, 1),
+            )
+            self.assertTrue((submissions / leg_sha).is_dir())
+            db_leg.close()
+
+        # 4) ActiveProofRegistry.track(..., job_id=...) isolates 1:A, 2:B, 3:A registered in order 3, 1, 2.
+        reg = site_runner.ActiveProofRegistry()
+        head_a, head_b = "a" * 40, "b" * 40
+        with reg.track(0, head_a, job_id=1) as (_, c1), \
+             reg.track(0, head_b, job_id=2) as (_, c2), \
+             reg.track(0, head_a, job_id=3) as (_, c3):
+            reg.register_bundle("alice", "L-g", head_a, task_kind="prove", module="M", statement_sha256="s", job_id=3)
+            reg.register_bundle("alice", "L-g", head_a, task_kind="prove", module="M", statement_sha256="s", job_id=1)
+            reg.register_bundle("alice", "L-g", head_b, task_kind="prove", module="M", statement_sha256="s", job_id=2)
+            self.assertTrue(c1.is_set())
+            self.assertTrue(c2.is_set())
+            self.assertFalse(c3.is_set())
+
+    def test_v4_regressions_failure_archive_superseded_and_formal_proof_cancel_and_shared_kproof(self):
+        """v4 P1 #5/#6 & P2 #4: failure_archive converges on SUPERSEDED; formal_proof checks cancelled
+        before authorize/KProof, preserves proof.kproof on DB-shared bundles, and handles positional-only on_bundle."""
+        import threading
+        import failure_archive
+        import formal_proof
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            archive_root = root / "failures"
+            submissions = root / "submissions"
+            submissions.mkdir(mode=0o700, parents=True)
+
+            # 1) failure_archive.reconcile marks stray SUPERSEDED row done=1 and cleans .pending/<job>.
+            db = sqlite3.connect(":memory:")
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+            desk_outbox.initialize(db)
+            failure_archive.setup(db)
+            sha = "e" * 40
+            with db:
+                db.execute(
+                    "INSERT INTO ci_jobs(id, kind, sha, pr, trigger, source_delivery) VALUES (901, 'authoritative', ?, 0, ?, 'u')",
+                    (sha, f"bundle:slow:{sha}"),
+                )
+                db.execute("INSERT INTO jenkins_dispatches VALUES (901, 'goldbach-formal-isolated', NULL, NULL, 'SUPERSEDED')")
+                db.execute("INSERT INTO failure_archive_queue(job_id, observed_at, done) VALUES (901, 1700000000, 0)")
+            pending_dir = archive_root / ".pending" / "901"
+            archive_root.mkdir(mode=0o700)
+            (archive_root / ".pending").mkdir(mode=0o700)
+            pending_dir.mkdir(mode=0o700)
+            (pending_dir / "context.json").write_text("{}", encoding="utf-8")
+            with patch.dict(os.environ, {"GOLDBACH_FAILURE_ARCHIVE": str(archive_root)}):
+                failure_archive.reconcile(db, submissions)
+            self.assertEqual(
+                db.execute("SELECT done FROM failure_archive_queue WHERE job_id=901").fetchone()[0],
+                1,
+            )
+            self.assertFalse(pending_dir.exists())
+            db.close()
+
+            # 2) formal_proof._judge_bundle: positional-only on_bundle sets cancelled -> ProofCancelled before authorize.
+            db2 = sqlite3.connect(":memory:")
+            event_jobs.initialize(db2)
+            desk_outbox.initialize(db2)
+            with db2:
+                db2.execute(
+                    """INSERT INTO reward_intake(submission, gap, source_sha256, received_at, job_id, shared)
+                       VALUES (?, 'L-1', ?, 1700000000, 903, 1)""",
+                    (sha, "0" * 64),
+                )
+            bundle_dir = submissions / sha
+            bundle_dir.mkdir(mode=0o700)
+            (bundle_dir / "proof.lean").write_text("theorem t : True := trivial\n", encoding="utf-8")
+            (bundle_dir / "proof.kproof").write_bytes(b"kproof-bytes")
+            (bundle_dir / "ticket.json").write_text(
+                json.dumps({
+                    "handle": "alice", "github_uid": 1, "gap": "L-1",
+                    "kind": "prove", "module": "M", "file": "lean/M.lean",
+                    "statement": "True", "statement_sha256": "s" * 64,
+                }),
+                encoding="utf-8",
+            )
+            work = root / "work1"
+            work.mkdir()
+            cancelled = threading.Event()
+            seen_pos = []
+
+            def pos_only_on_bundle(h, g, head, /, task_kind=""):
+                seen_pos.append((h, g, head, task_kind))
+                cancelled.set()
+
+            def fake_prepare(bdir, base, wdir):
+                (wdir / "gap.id").write_text("L-1", encoding="utf-8")
+                (wdir / "statement.txt").write_bytes(b"True")
+                (wdir / "task.kind").write_text("prove", encoding="utf-8")
+                (wdir / "pr.module").write_text("M", encoding="utf-8")
+                (wdir / "proof.kproof").write_bytes(b"kproof-bytes")
+                return "lean/M.lean"
+
+            with patch.object(formal_proof, "precheck"), \
+                 patch.object(formal_proof, "prepare_bundle", side_effect=fake_prepare), \
+                 patch.object(formal_proof, "authorize") as mock_auth:
+                with self.assertRaises(formal_proof.ProofCancelled):
+                    formal_proof._judge_bundle(
+                        db2, 902, 1001, sha, work, root, root, root / "own.sh",
+                        desk_url="https://desk.example", secret=b"sec",
+                        submissions_dir=str(submissions),
+                        kproof_worker=None, slow_slots=None, throttled_slots=None,
+                        on_container=None, cancelled=cancelled,
+                        on_bundle=pos_only_on_bundle,
+                    )
+                mock_auth.assert_not_called()
+            self.assertEqual(seen_pos, [("alice", "L-1", sha, "prove")])
+
+            # 3) DB-only reward_intake.shared=1 preserves bundle_dir/proof.kproof even when ticket lacks shared_rewards.
+            work2 = root / "work2"
+            work2.mkdir()
+            with patch.object(formal_proof, "precheck"), \
+                 patch.object(formal_proof, "prepare_bundle", side_effect=fake_prepare), \
+                 patch.object(formal_proof, "authorize"), \
+                 patch.object(formal_proof, "source_verify", return_value={"ok": True}), \
+                 patch.object(formal_proof, "_safe_desk_call"):
+                formal_proof._judge_bundle(
+                    db2, 903, 1002, sha, work2, root, root, root / "own.sh",
+                    desk_url="https://desk.example", secret=b"sec",
+                    submissions_dir=str(submissions),
+                    kproof_worker=None, slow_slots=None, throttled_slots=None,
+                    on_container=None, cancelled=None,
+                )
+            self.assertTrue((bundle_dir / "proof.kproof").is_file())
+            self.assertFalse((work2 / "proof.kproof").exists())
+            db2.close()
+
 
 if __name__ == "__main__":
     unittest.main()

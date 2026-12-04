@@ -38,7 +38,7 @@ def _ensure_superseded_table(db):
         ("task_kind", "TEXT NOT NULL DEFAULT ''"),
         ("module", "TEXT NOT NULL DEFAULT ''"),
         ("statement_sha256", "TEXT NOT NULL DEFAULT ''"),
-        ("protected", "INTEGER NOT NULL DEFAULT 0"),
+        ("protected", "INTEGER NOT NULL DEFAULT 1"),
         ("diag_sent", "INTEGER NOT NULL DEFAULT 0"),
     ):
         if col not in cols:

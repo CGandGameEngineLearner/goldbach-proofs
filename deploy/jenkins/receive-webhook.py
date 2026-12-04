@@ -25,11 +25,10 @@ import event_jobs
 
 @contextmanager
 def _submission_lock(submissions_dir):
-    """Hold a shared lock during upload promotion+commit so concurrent uploads proceed while
-    reclaim (which acquires LOCK_EX) cannot delete a directory mid-upload."""
+    """Hold a shared lock on the submissions directory fd during upload promotion+commit so
+    concurrent uploads proceed while reclaim (which acquires LOCK_EX) cannot delete a directory mid-upload."""
     submissions_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-    lock_path = submissions_dir / ".bundle.lock"
-    fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+    fd = os.open(str(submissions_dir), os.O_RDONLY | os.O_DIRECTORY)
     try:
         fcntl.flock(fd, fcntl.LOCK_SH)
         yield
@@ -443,16 +442,14 @@ class Receiver(BaseHTTPRequestHandler):
                                 """SELECT 1 FROM ci_jobs j
                                    LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
                                    WHERE j.pr = 0 AND j.sha = ?
-                                     AND COALESCE(d.result, '') != 'SUPERSEDED'
+                                     AND d.result IS NULL
                                    LIMIT 1""",
                                 (submission_id,),
                             ).fetchone() is not None
                             already_superseded = not has_other_live
 
                     if not already_superseded:
-                        if not (final_dir / "proof.lean").is_file():
-                            if final_dir.exists():
-                                shutil.rmtree(final_dir, ignore_errors=True)
+                        if not final_dir.exists():
                             try:
                                 stage_dir.rename(final_dir)
                             except OSError as exc:
