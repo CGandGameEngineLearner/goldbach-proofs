@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-bulk-high-l2-energy",
+  "statement": "by\n  classical\n  exact\n    let w := fun (k : ℕ) => if Nat.Prime k then Real.log (k : ℝ) else (0 : ℝ)\n    let E := fun (x : ℝ) => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    let S := fun (n : ℕ) (f : ℕ → ℝ) (t : ℝ) =>\n      ∑ k ∈ Finset.range (n + 1), (f k : ℂ) * E ((k : ℝ) * t)\n    let high := fun (n k : ℕ) => if k ^ 3 ≤ n then (0 : ℝ) else w k\n    ∀ n : ℕ, 2 ≤ n →\n      (∫ t in (0 : ℝ)..1, Complex.normSq (S n (high n) t)) ≤\n        (n + 1 : ℝ) * (Real.log n) ^ 2",
+  "plain_statement": {
+    "zh": "Bulk · 指数和高部分的 L² 能量界",
+    "en": "Bulk · L² energy bound for the high part of the exponential sum"
+  },
+  "brief": {
+    "zh": "记 w 为素数上的 log 权，E(x)=exp(2πix)，S n f t = Σ_{k≤n} f(k)E(kt)，high n k = k³>n 时的 w(k)。待证高部分的 L² 能量界：对所有 n ≥ 2，∫₀¹ ‖S n (high n) t‖² ≤ (n+1)(log n)²。这是 Discussion #8075 §3 指出的缺失初等引理 (b1)：已验证的 BulkBinaryRecombine 与 BulkBinaryPartition 把 bulk 固定斜率目标化为 h1、h2 两个半界，而 h2 需要 (b1) 与 (b2)；(b1) 此前不在已验证库中。证明路线：把 normSq 展开成 (k,m) 双重和，用 e(k t) 在 [0,1] 上的正交性逐项积分，只剩对角项 Σ_k high(n,k)²；每个 high(n,k) 为 0 或 log k ≤ log n（k ≤ n），故不超过 (n+1)(log n)²。已有 211 行 Mathlib-only 形式化（axioms [propext, Classical.choice, Quot.sound]），可随任务核验。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Let w be log on primes, E(x)=exp(2πix), S n f t = Σ_{k≤n} f(k)E(kt), and high n k = w(k) when k³>n (0 otherwise). Prove the high-part L² energy bound: for every n ≥ 2, ∫₀¹ ‖S n (high n) t‖² ≤ (n+1)(log n)². This is the missing elementary lemma (b1) identified in Discussion #8075 §3: the verified BulkBinaryRecombine and BulkBinaryPartition reduce the bulk fixed-slope target to two half-bounds h1, h2, and h2 needs (b1) together with (b2); (b1) was not in the verified library. Proof route: expand normSq into a double sum over (k,m), integrate termwise using orthogonality of e(k t) on [0,1]; only the diagonal survives, giving Σ_k high(n,k)², and each term is 0 or log k ≤ log n for k ≤ n, hence at most (n+1)(log n)². A 211-line Mathlib-only formalization already exists (axioms [propext, Classical.choice, Quot.sound]) and can be verified with the task. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/2325",
+  "program": "exceptions",
+  "parallel": true,
+  "depends_on": [],
+  "role": "lemma",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": []
+}
