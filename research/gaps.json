@@ -27729,6 +27729,32 @@
       "route_source": "rough-fifth-parity"
     },
     {
+      "id": "L-goldbach-blue-moebius-square-layer-tail",
+      "statement": "by\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let L := Real.log (Real.log ((N : ℝ) + 16))\n      let D := ⌊L^2⌋₊\n      ∀ u : ℕ, u ≤ N →\n        (∑ d ∈ Finset.Ioc D (Nat.sqrt N),\n          |∑ p ∈ P.filter (fun p => p ≤ u ∧ d^2 ∣ N-p),\n            (ArithmeticFunction.moebius ((N-p)/d^2) : ℝ)|) ≤ C * (P.card : ℝ) / L^2",
+      "plain_statement": {
+        "zh": "蓝队 · 反射 Möbius 平方层尾部：d 超过 ⌊(log log(N+16))²⌋ 的全部平方层合计",
+        "en": "Blue · Tail of the reflected Möbius square layers beyond ⌊(log log(N+16))²⌋"
+      },
+      "brief": {
+        "zh": "固定充分大的偶数 N，令 L=log log(N+16)、D=⌊L²⌋。对同一个真素数前缀 p<N、p≤u，在 d²∣N−p 上求 Möbius 商和 S_d，再对 D<d≤√N 的全部 d（奇偶不限）将 |S_d| 相加。目标为 O(π(<N)/L²)，统一控制 u 和 N。与已验收的奇平方层合计题（3≤d≤D）拼接后，λ(m)=Σ_{d²∣m} μ(m/d²) 的全部平方层只剩 d=1 的 Möbius 前缀；偶数 d 只可能来自 p=2。可先把每层平凡化为 #{p<N: d²∣N−p}；gcd(N,d)>1 的层至多 1 项；d≤N^(1/4) 用 GRH 进程误差把计数化为 2N/(dφ(d)log N)+O(√N log N)，再用 Σ_{d>y} 1/(dφ(d))≪1/y；更大的 d 用 N/d²；最后用 Chebyshev 下界 π(<N)≫N/log N。数学上这是 Brun–Titchmarsh（Montgomery–Vaughan）或 GRH 的标准推论，本题的意义是把平方层分解的尾部变成可核验的输入。GRH 前提已由 grh_show_term 无条件给出：GrhProgressionError 的假设可用 import Main 中的 LFunction_eq_zero_re 卸去。 可跨题引用全站已核验模块。在 https://www.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Fix a sufficiently large even N. Set L=log log(N+16) and D=floor(L²). For one prefix of primes p<N with p≤u, let S_d be the sum of μ((N−p)/d²) over d² dividing N−p. Bound the sum of |S_d| over all d with D<d≤√N, odd or even, by O(π(<N)/L²), uniformly in u and N. Together with the accepted sum over odd layers 3≤d≤D, every square layer of λ(m)=Σ_{d²|m} μ(m/d²) is then controlled except the d=1 Möbius prefix; even d can only arise from p=2. Bound each layer by #{p<N: d² | N−p}. A layer with gcd(N,d)>1 holds at most one prime. For d≤N^(1/4), the GRH progression error turns the count into 2N/(dφ(d) log N)+O(√N log N), and Σ_{d>y} 1/(dφ(d)) ≪ 1/y. For larger d use N/d². Finish with the Chebyshev bound π(<N) ≫ N/log N. Mathematically this is a standard consequence of Brun–Titchmarsh (Montgomery–Vaughan) or of GRH. The task turns the tail of the square-layer decomposition into a checkable input. The GRH hypothesis is supplied unconditionally by grh_show_term: import Main and discharge the hypothesis of GrhProgressionError with LFunction_eq_zero_re. Use verified modules from any desk. Find them at https://www.goldbach.tech/verified-imports.json and import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1112/S0025579300004708",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-grh-progression-error"
+      ],
+      "role": "lemma",
+      "imports": [
+        "Conjectures.Goldbach.GrhProgressionError"
+      ],
+      "module": "Conjectures.Goldbach.BlueMoebiusSquareLayerTail",
+      "file": "lean/Conjectures/Goldbach/BlueMoebiusSquareLayerTail.lean",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-blue-reflected-damped-moebius-prefixes",
       "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      ∀ u : ℕ, u ≤ N → ∀ t : ℝ, (1/2 : ℝ) ≤ t → t ≤ 1 →\n        |∑ p ∈ P.filter (fun p => p ≤ u),\n          (ArithmeticFunction.moebius (N-p) : ℝ) *\n            t ^ ArithmeticFunction.cardFactors (N-p)| ≤\n          (P.card : ℝ) / (4 * Real.log (Real.log ((N : ℝ) + 16)))",
       "plain_statement": {
