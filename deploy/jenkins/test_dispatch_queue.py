@@ -1966,6 +1966,153 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
             self.assertEqual(replies[0][0], 409)
             self.assertFalse((wh_subs / head_gc).exists())
 
+    def test_v8_regressions_whitespace_metadata_and_gc_upload_interleaving(self):
+        """v8 regressions:
+        1) Legacy ci_job_metadata with whitespace-only statement_sha256 (shared=0) falls back to ticket.json
+           so distinct statement_sha256 submissions are not deduplicated.
+        2) Legacy ci_job_metadata with whitespace-only handle/gap falls back to ticket.json in concurrent check.
+        3) GC finishing between receive-webhook's two final_dir.exists() checks (or probe_db sqlite3.Error)
+           leaves no restored directory after returning 409 / 503.
+        """
+        from types import SimpleNamespace
+        from test_private_pipeline import receive_webhook as webhook_mod, make_upload_ticket, SECRET as WEBHOOK_SECRET
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            submissions = root / "submissions"
+            submissions.mkdir(mode=0o700, parents=True)
+
+            # 1) Whitespace-only statement_sha256 with shared=0 must NOT take fast-path or dedup distinct statements.
+            db_ws = sqlite3.connect(":memory:")
+            event_jobs.initialize(db_ws)
+            jenkins_dispatch.initialize(db_ws)
+            self._write_bundle(db_ws, submissions, 1, "alice", "L-ws", module="Mod.WS", statement_sha256="1" * 64)
+            self._write_bundle(db_ws, submissions, 2, "alice", "L-ws", module="Mod.WS", statement_sha256="2" * 64)
+            with db_ws:
+                db_ws.execute("UPDATE ci_job_metadata SET statement_sha256='   ', shared=0")
+            enq_ws = []
+            cl_ws = MagicMock()
+            cl_ws.enqueue.side_effect = lambda name, params: enq_ws.append(params["CI_JOB_ID"]) or 1
+            jenkins_dispatch.dispatch(db_ws, cl_ws, {"authoritative": "ci"}, submissions_dir=submissions)
+            self.assertEqual(enq_ws, [1, 2])
+            self.assertEqual(
+                db_ws.execute("SELECT count(*) FROM jenkins_dispatches WHERE result='SUPERSEDED'").fetchone()[0],
+                0,
+            )
+            db_ws.close()
+
+            # 2) Whitespace-only handle/gap in concurrent candidate falls back to ticket.json and supersedes #1.
+            db_c1 = sqlite3.connect(str(root / "ws_conc.db"), timeout=15)
+            db_c2 = sqlite3.connect(str(root / "ws_conc.db"), timeout=15)
+            event_jobs.initialize(db_c1)
+            jenkins_dispatch.initialize(db_c1)
+            self._write_bundle(db_c1, submissions, 1, "alice", "L-ws2", lane="slow", module="Mod.WS2")
+            injected = False
+
+            def inject_ws_meta(job_id, kind, sha, pr, name):
+                nonlocal injected
+                if job_id == 1 and not injected:
+                    injected = True
+                    self._write_bundle(db_c2, submissions, 2, "alice", "L-ws2", lane="fast", module="Mod.WS2", write_metadata=False)
+                    with db_c2:
+                        db_c2.execute("INSERT INTO ci_job_metadata (job_id, handle, gap) VALUES (2, '   ', '  ')")
+                return True
+
+            enq_c = []
+            cl_c = MagicMock()
+            cl_c.enqueue.side_effect = lambda name, params: enq_c.append(params["CI_JOB_ID"]) or 1
+            jenkins_dispatch.dispatch(db_c1, cl_c, {"authoritative": "ci"}, prepare=inject_ws_meta, submissions_dir=submissions)
+            self.assertEqual(enq_c, [])
+            self.assertEqual(
+                db_c1.execute("SELECT result FROM jenkins_dispatches WHERE job_id=1").fetchone()[0],
+                "SUPERSEDED",
+            )
+            db_c1.close()
+            db_c2.close()
+
+            # 3a) GC runs right between receive-webhook's two final_dir.exists() checks -> 409 and directory stays gone.
+            wh_db = root / "wh_interleave.db"
+            wh_subs = root / "wh_interleave_subs"
+            head_dead = "6" * 40
+            proof_bytes = b"example : True := trivial\n"
+            with sqlite3.connect(str(wh_db), timeout=15) as wconn:
+                event_jobs.initialize(wconn)
+                jenkins_dispatch.initialize(wconn)
+                desk_outbox.initialize(wconn)
+                self._write_bundle(wconn, wh_subs, 1, "alice", "L-il", module="Mod.IL")
+                old_sha = f"{1:040x}"
+                (wh_subs / old_sha).rename(wh_subs / head_dead)
+                ticket_data = json.loads((wh_subs / head_dead / "ticket.json").read_text(encoding="utf-8"))
+                ticket_data["submission_id"] = head_dead
+                (wh_subs / head_dead / "ticket.json").write_text(json.dumps(ticket_data), encoding="utf-8")
+                wconn.execute("UPDATE ci_jobs SET sha=?, trigger=? WHERE id=1", (head_dead, f"bundle:slow:{head_dead}"))
+                wconn.execute("INSERT INTO jenkins_dispatches VALUES (1, 'ci', NULL, NULL, 'SUPERSEDED')")
+                wconn.execute(
+                    """INSERT INTO jenkins_dispatch_superseded
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                        task_kind, module, statement_sha256, notified, protected)
+                       VALUES (1, 2, 0, ?, ?, 'alice', 'L-il', 'prove', 'Mod.IL', ?, 1, 0)""",
+                    (head_dead, "9" * 40, "a" * 64),
+                )
+            ticket_retry = {
+                "v": 1, "submission_id": head_dead,
+                "source_sha256": hashlib.sha256(proof_bytes).hexdigest(),
+                "expires_at": int(time.time()) + 300,
+                "gap": "L-il", "handle": "alice", "kind": "prove",
+                "module": "Mod.IL", "statement_sha256": "a" * 64, "throttled": False,
+            }
+            blob = webhook_mod.pack_submission_bundle(proof_bytes)
+            orig_exists = Path.exists
+            seen_final_checks = 0
+
+            def interleave_gc_on_first_check(path_obj):
+                nonlocal seen_final_checks
+                res = orig_exists(path_obj)
+                if path_obj == (wh_subs / head_dead):
+                    seen_final_checks += 1
+                    if seen_final_checks == 1 and res:
+                        with sqlite3.connect(str(wh_db), timeout=15) as gc_conn:
+                            self.assertEqual(
+                                desk_outbox.prune_stale_submissions(gc_conn, wh_subs, now=time.time() + 25 * 3600),
+                                1,
+                            )
+                return res
+
+            replies = []
+            handler = SimpleNamespace(
+                path="/submissions/upload",
+                server=SimpleNamespace(database=str(wh_db), desk_secret=WEBHOOK_SECRET, submissions_dir=wh_subs),
+                headers={
+                    "Content-Length": str(len(blob)),
+                    "X-Goldbach-Upload-Ticket": make_upload_ticket(WEBHOOK_SECRET, ticket_retry),
+                },
+                rfile=BytesIO(blob),
+                connection=SimpleNamespace(settimeout=lambda _t: None),
+                respond_json=lambda status, body: replies.append((status, body)),
+            )
+            with patch.object(Path, "exists", autospec=True, side_effect=interleave_gc_on_first_check):
+                webhook_mod.Receiver.do_PUT(handler)
+            self.assertEqual(replies[0][0], 409)
+            self.assertFalse((wh_subs / head_dead).exists())
+
+            # 3b) Transient sqlite3.Error during probe_db returns 503 without promoting stage_dir.
+            replies_err = []
+            handler_err = SimpleNamespace(
+                path="/submissions/upload",
+                server=SimpleNamespace(database=str(wh_db), desk_secret=WEBHOOK_SECRET, submissions_dir=wh_subs),
+                headers={
+                    "Content-Length": str(len(blob)),
+                    "X-Goldbach-Upload-Ticket": make_upload_ticket(WEBHOOK_SECRET, ticket_retry),
+                },
+                rfile=BytesIO(blob),
+                connection=SimpleNamespace(settimeout=lambda _t: None),
+                respond_json=lambda status, body: replies_err.append((status, body)),
+            )
+            with patch.object(webhook_mod.sqlite3, "connect", side_effect=sqlite3.OperationalError("locked")):
+                webhook_mod.Receiver.do_PUT(handler_err)
+            self.assertEqual(replies_err[0][0], 503)
+            self.assertFalse((wh_subs / head_dead).exists())
+
 
 if __name__ == "__main__":
     unittest.main()

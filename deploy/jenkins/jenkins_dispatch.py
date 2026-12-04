@@ -258,48 +258,42 @@ def _classify_job(row, name, lane, *, submissions_dir, job_metadata, shared_subm
 
     if lane in ("fast", "slow_bundle"):
         meta_shared = meta.get("shared") if meta else None
-        meta_complete = (
-            meta is not None
-            and isinstance(meta.get("handle"), str) and bool(meta["handle"].strip())
-            and isinstance(meta.get("gap"), str) and bool(meta["gap"].strip())
-            and bool(meta.get("task_kind"))
-            and bool(meta.get("module"))
-            and bool(meta.get("statement_sha256"))
-            and meta_shared in (0, 1)
+        meta_handle = meta["handle"].strip() if (meta and isinstance(meta.get("handle"), str)) else ""
+        meta_gap = meta["gap"].strip() if (meta and isinstance(meta.get("gap"), str)) else ""
+        meta_kind = meta["task_kind"].strip() if (meta and isinstance(meta.get("task_kind"), str)) else ""
+        meta_module = meta["module"].strip() if (meta and isinstance(meta.get("module"), str)) else ""
+        meta_stmt = meta["statement_sha256"].strip() if (meta and isinstance(meta.get("statement_sha256"), str)) else ""
+        meta_complete = bool(
+            meta_handle and meta_gap and meta_kind and meta_module and meta_stmt and meta_shared in (0, 1)
         )
         if meta_complete:
-            clean_handle = meta["handle"].strip()
-            clean_gap = meta["gap"].strip()
-            task_kind = meta["task_kind"].strip()
-            module = meta["module"].strip()
-            statement_sha256 = meta["statement_sha256"].strip()
             is_shared = (meta_shared == 1) or (sha in shared_submissions)
             return QueuedJob(
                 job_id=job_id, kind=kind, sha=sha, pr=pr, trigger=trigger, name=name,
                 lane=lane,
-                user=f"user:{clean_handle.casefold()}",
-                problem=_bundle_target_key(clean_gap, task_kind, module, statement_sha256),
+                user=f"user:{meta_handle.casefold()}",
+                problem=_bundle_target_key(meta_gap, meta_kind, meta_module, meta_stmt),
                 dedup=not is_shared,
-                handle=clean_handle,
-                gap=clean_gap,
-                task_kind=task_kind,
-                module=module,
-                statement_sha256=statement_sha256,
+                handle=meta_handle,
+                gap=meta_gap,
+                task_kind=meta_kind,
+                module=meta_module,
+                statement_sha256=meta_stmt,
             )
 
         ticket, ticket_error = _read_bundle_ticket(submissions_dir, sha)
-        handle = (meta["handle"] if meta else None) or (ticket.get("handle") if ticket else None)
-        gap = (meta["gap"] if meta else None) or (ticket.get("gap") if ticket else None)
+        handle = meta_handle or (ticket.get("handle") if ticket else None)
+        gap = meta_gap or (ticket.get("gap") if ticket else None)
         if isinstance(handle, str) and handle.strip() and isinstance(gap, str) and gap.strip():
             clean_handle = handle.strip()
             clean_gap = gap.strip()
-            task_kind = (meta["task_kind"] if meta and meta["task_kind"] else None) or (
+            task_kind = meta_kind or (
                 ticket.get("kind") if ticket and isinstance(ticket.get("kind"), str) else ""
             )
-            module = (meta["module"] if meta and meta["module"] else None) or (
+            module = meta_module or (
                 ticket.get("module") if ticket and isinstance(ticket.get("module"), str) else ""
             )
-            statement_sha256 = (meta["statement_sha256"] if meta and meta["statement_sha256"] else None) or (
+            statement_sha256 = meta_stmt or (
                 ticket.get("statement_sha256") if ticket and isinstance(ticket.get("statement_sha256"), str) else ""
             )
             is_shared = (
@@ -330,25 +324,23 @@ def _classify_job(row, name, lane, *, submissions_dir, job_metadata, shared_subm
         )
 
     if lane == "slow_pr":
-        handle = meta["handle"] if meta else None
-        gap = meta["gap"] if meta else None
-        if not handle:
+        handle = meta["handle"].strip() if (meta and isinstance(meta.get("handle"), str)) else ""
+        gap = meta["gap"].strip() if (meta and isinstance(meta.get("gap"), str)) else ""
+        if not handle or not gap:
             parsed_handle, parsed_gap = _parse_pr_delivery_body(delivery_bodies.get(source_delivery))
-            handle = parsed_handle
-            gap = parsed_gap
-        if isinstance(handle, str) and handle.strip():
-            clean_handle = handle.strip()
-            clean_gap = gap.strip() if isinstance(gap, str) else ""
+            handle = handle or (parsed_handle or "")
+            gap = gap or (parsed_gap or "")
+        if handle:
             # Scope PR deduplication to the same PR so an unregistered PR never supersedes another PR.
-            problem_key = f"pr:{pr}:{clean_gap}" if clean_gap else f"pr:{pr}"
+            problem_key = f"pr:{pr}:{gap}" if gap else f"pr:{pr}"
             return QueuedJob(
                 job_id=job_id, kind=kind, sha=sha, pr=pr, trigger=trigger, name=name,
                 lane=lane,
-                user=f"user:{clean_handle.casefold()}",
+                user=f"user:{handle.casefold()}",
                 problem=problem_key,
                 dedup=True,
-                handle=clean_handle,
-                gap=clean_gap,
+                handle=handle,
+                gap=gap,
             )
         return QueuedJob(
             job_id=job_id, kind=kind, sha=sha, pr=pr, trigger=trigger, name=name,
@@ -499,7 +491,17 @@ def _find_newer_concurrent_job(db, job, *, job_names, submissions_dir, first_for
     cand_meta = _load_job_metadata(db, cand_ids)
     cand_shas = [r[2] for r in candidates if r[3] == 0]
     cand_shared = _load_shared_submissions(db, cand_shas)
-    cand_deliveries = _load_pr_deliveries(db, [r[5] for r in candidates if r[3] > 0 and r[0] not in cand_meta])
+    cand_deliveries = _load_pr_deliveries(
+        db,
+        [
+            r[5] for r in candidates
+            if r[3] > 0 and (
+                r[0] not in cand_meta
+                or not cand_meta[r[0]]["handle"].strip()
+                or not cand_meta[r[0]]["gap"].strip()
+            )
+        ],
+    )
     for row in candidates:
         cid, kind, sha, pr, trigger, _ = row
         if cid < first_formal_job_id:
@@ -642,7 +644,11 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
     shared_submissions = _load_shared_submissions(db, bundle_shas)
     missing_pr_deliveries = [
         row[5] for row, _, lane in eligible_rows
-        if lane == "slow_pr" and row[0] not in job_metadata
+        if lane == "slow_pr" and (
+            row[0] not in job_metadata
+            or not job_metadata[row[0]]["handle"].strip()
+            or not job_metadata[row[0]]["gap"].strip()
+        )
     ]
     delivery_bodies = _load_pr_deliveries(db, missing_pr_deliveries)
 

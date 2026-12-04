@@ -405,6 +405,7 @@ class Receiver(BaseHTTPRequestHandler):
                 os.chmod(stage_dir / "proof.kproof", 0o600)
             os.chmod(stage_dir / "ticket.json", 0o600)
             already_dead = False
+            promoted_dir = False
             if not final_dir.exists():
                 try:
                     with closing(sqlite3.connect(self.server.database, timeout=15)) as probe_db:
@@ -430,8 +431,10 @@ class Receiver(BaseHTTPRequestHandler):
                                     (submission_id,),
                                 ).fetchone() is not None
                                 already_dead = not has_live
-                except sqlite3.Error:
-                    pass
+                except sqlite3.Error as error:
+                    logging.warning("Submission supersede check failed: %s", error)
+                    self.respond_json(503, {"error": "queue_unavailable"})
+                    return
             if already_dead:
                 self.respond_json(409, {
                     "error": "submission_superseded",
@@ -442,6 +445,7 @@ class Receiver(BaseHTTPRequestHandler):
             if not final_dir.exists():
                 try:
                     stage_dir.rename(final_dir)
+                    promoted_dir = True
                 except OSError as exc:
                     # A concurrent retry may have promoted its nonempty directory.
                     if exc.errno not in (errno.EEXIST, errno.ENOTEMPTY):
@@ -458,6 +462,8 @@ class Receiver(BaseHTTPRequestHandler):
             with closing(sqlite3.connect(self.server.database, timeout=15)) as db:
                 event_jobs.initialize(db)
                 with db:
+                    if not db.in_transaction:
+                        db.execute("BEGIN IMMEDIATE")
                     db.execute(
                         """INSERT OR IGNORE INTO ci_jobs
                            (kind, sha, pr, trigger, source_delivery)
@@ -489,6 +495,9 @@ class Receiver(BaseHTTPRequestHandler):
                                 ).fetchone() is not None
                                 if not has_live:
                                     accepted = False
+                    if not accepted and promoted_dir:
+                        # Clean up a directory promoted during an interleaving with GC.
+                        shutil.rmtree(final_dir, ignore_errors=True)
                     if accepted:
                         event_jobs.record_job_metadata(
                             db,
