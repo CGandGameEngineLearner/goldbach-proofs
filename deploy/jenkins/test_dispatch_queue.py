@@ -1796,6 +1796,176 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
             self.assertTrue(p0.is_dir())
             db_f.close()
 
+    def test_v7_regressions_missing_ticket_gc_incomplete_target_utf8_open_tx_and_dead_retry(self):
+        """v7 regressions (2 P1s + 4 P2s):
+        1) GC preserves directory when ticket.json is missing.
+        2) Legacy private bundles missing statement_sha256 are never deduplicated against each other.
+        3) UnicodeDecodeError in Desk reply backs off row 1 without aborting row 2.
+        4) prune_stale_submissions refuses to delete when caller holds an open BEGIN DEFERRED transaction.
+        5) Concurrent candidate with empty legacy ci_job_metadata handle/gap still falls back to ticket.json.
+        6) Retrying a dead SUPERSEDED head whose directory was already GC'd returns 409 without restoring proof.lean.
+        """
+        from types import SimpleNamespace
+        from test_private_pipeline import receive_webhook as webhook_mod, make_upload_ticket, SECRET as WEBHOOK_SECRET
+
+        secret = b"desk-secret-32-bytes-minimum-key!!"
+        future_now = time.time() + 25 * 3600
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            submissions = root / "submissions"
+            submissions.mkdir(mode=0o700, parents=True)
+
+            # 1 & 4) Missing ticket.json kept by GC; open BEGIN DEFERRED transaction blocks GC.
+            db_path = root / "gc.db"
+            db = sqlite3.connect(str(db_path), timeout=15)
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+            desk_outbox.initialize(db)
+            h_noticket = self._write_bundle(db, submissions, 1, "alice", "L-nt", module="Mod.NT")
+            h_opentx = self._write_bundle(db, submissions, 2, "alice", "L-ot", module="Mod.OT")
+            with db:
+                for jid, h in ((1, h_noticket), (2, h_opentx)):
+                    db.execute("INSERT INTO jenkins_dispatches VALUES (?, 'ci', NULL, NULL, 'SUPERSEDED')", (jid,))
+                    db.execute(
+                        """INSERT INTO jenkins_dispatch_superseded
+                           (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                            task_kind, module, statement_sha256, notified, protected)
+                           VALUES (?, 99, 0, ?, ?, 'alice', 'L-nt', 'prove', 'Mod.NT', ?, 1, 0)""",
+                        (jid, h, "9" * 40, "a" * 64),
+                    )
+            (submissions / h_noticket / "ticket.json").unlink()
+            # Open a DEFERRED read transaction -> GC must fail closed (0 deleted).
+            db.execute("BEGIN DEFERRED")
+            db.execute("SELECT 1 FROM ci_jobs LIMIT 1").fetchone()
+            self.assertEqual(desk_outbox.prune_stale_submissions(db, submissions, now=future_now), 0)
+            self.assertTrue((submissions / h_opentx).is_dir())
+            db.rollback()
+            # Once idle, h_opentx (with valid ticket) is pruned while h_noticket (missing ticket) stays.
+            self.assertEqual(desk_outbox.prune_stale_submissions(db, submissions, now=future_now), 1)
+            self.assertTrue((submissions / h_noticket).is_dir())
+            self.assertFalse((submissions / h_opentx).exists())
+            db.close()
+
+            # 2) Legacy private bundles missing statement_sha256 are NOT deduplicated.
+            db_inc = sqlite3.connect(":memory:")
+            event_jobs.initialize(db_inc)
+            jenkins_dispatch.initialize(db_inc)
+            self._write_bundle(db_inc, submissions, 11, "alice", "L-inc", module="Mod.Inc", statement_sha256="")
+            self._write_bundle(db_inc, submissions, 12, "alice", "L-inc", module="Mod.Inc", statement_sha256="")
+            enq_inc = []
+            cl_inc = MagicMock()
+            cl_inc.enqueue.side_effect = lambda name, params: enq_inc.append(params["CI_JOB_ID"]) or 1
+            jenkins_dispatch.dispatch(db_inc, cl_inc, {"authoritative": "ci"}, submissions_dir=submissions)
+            self.assertEqual(enq_inc, [11, 12])
+            self.assertEqual(
+                db_inc.execute("SELECT count(*) FROM jenkins_dispatches WHERE result='SUPERSEDED'").fetchone()[0],
+                0,
+            )
+            db_inc.close()
+
+            # 3) UnicodeDecodeError on row 1 backs off cleanly and still processes row 2.
+            db_u = sqlite3.connect(":memory:")
+            event_jobs.initialize(db_u)
+            jenkins_dispatch.initialize(db_u)
+            desk_outbox.initialize(db_u)
+            with db_u:
+                for jid, h in ((1, "1" * 40), (2, "2" * 40)):
+                    db_u.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, 'u')", (jid, h, f"bundle:slow:{h}"))
+                    db_u.execute("INSERT INTO jenkins_dispatches VALUES (?, 'ci', NULL, NULL, 'SUPERSEDED')", (jid,))
+                    db_u.execute(
+                        """INSERT INTO jenkins_dispatch_superseded
+                           (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                            task_kind, module, statement_sha256)
+                           VALUES (?, 9, 0, ?, ?, 'alice', 'L-u', 'prove', 'Mod.U', ?)""",
+                        (jid, h, "9" * 40, "a" * 64),
+                    )
+            calls = []
+
+            def flaky_utf8(url, sec, **kwargs):
+                calls.append(kwargs["head"])
+                if kwargs["head"] == "1" * 40:
+                    raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+                return {"stored": True, "released": 1, "protected": False}
+
+            with patch.object(desk_outbox, "report_superseded", side_effect=flaky_utf8):
+                desk_outbox.reconcile_superseded(db_u, "https://desk.example/api/verdict", secret)
+            self.assertEqual(calls, ["1" * 40, "2" * 40])
+            self.assertEqual(
+                db_u.execute("SELECT old_job_id, notified, retries, error FROM jenkins_dispatch_superseded ORDER BY old_job_id").fetchall(),
+                [(1, 0, 1, "UnicodeDecodeError"), (2, 1, 0, None)],
+            )
+            db_u.close()
+
+            # 5) Concurrent candidate with empty legacy ci_job_metadata handle still falls back to ticket.json.
+            db_pre = sqlite3.connect(str(root / "pre.db"), timeout=15)
+            db_pre2 = sqlite3.connect(str(root / "pre.db"), timeout=15)
+            event_jobs.initialize(db_pre)
+            jenkins_dispatch.initialize(db_pre)
+            self._write_bundle(db_pre, submissions, 1, "alice", "L-pre", lane="slow", module="Mod.Pre")
+            injected = False
+
+            def inject_empty_meta_candidate(job_id, kind, sha, pr, name):
+                nonlocal injected
+                if job_id == 1 and not injected:
+                    injected = True
+                    self._write_bundle(db_pre2, submissions, 2, "alice", "L-pre", lane="fast", module="Mod.Pre", write_metadata=False)
+                    with db_pre2:
+                        db_pre2.execute(
+                            "INSERT INTO ci_job_metadata (job_id, handle, gap) VALUES (2, '', '')"
+                        )
+                return True
+
+            enq_pre = []
+            cl_pre = MagicMock()
+            cl_pre.enqueue.side_effect = lambda name, params: enq_pre.append(params["CI_JOB_ID"]) or 1
+            jenkins_dispatch.dispatch(
+                db_pre, cl_pre, {"authoritative": "ci"}, prepare=inject_empty_meta_candidate, submissions_dir=submissions,
+            )
+            self.assertEqual(enq_pre, [])
+            self.assertEqual(
+                db_pre.execute("SELECT result FROM jenkins_dispatches WHERE job_id=1").fetchone()[0],
+                "SUPERSEDED",
+            )
+            db_pre.close()
+            db_pre2.close()
+
+            # 6) Retrying a dead SUPERSEDED head whose dir was already GC'd returns 409 without restoring proof.lean.
+            wh_db = root / "wh_dead.db"
+            wh_subs = root / "wh_dead_subs"
+            head_gc = "8" * 40
+            proof_bytes = b"example : True := trivial\n"
+            with sqlite3.connect(str(wh_db)) as wconn:
+                event_jobs.initialize(wconn)
+                jenkins_dispatch.initialize(wconn)
+                wconn.execute(
+                    "INSERT INTO ci_jobs VALUES (1, 'authoritative', ?, 0, ?, 'u1')",
+                    (head_gc, f"bundle:slow:{head_gc}"),
+                )
+                wconn.execute("INSERT INTO jenkins_dispatches VALUES (1, 'ci', NULL, NULL, 'SUPERSEDED')")
+            ticket_retry = {
+                "v": 1, "submission_id": head_gc,
+                "source_sha256": hashlib.sha256(proof_bytes).hexdigest(),
+                "expires_at": int(time.time()) + 300,
+                "gap": "L-gc", "handle": "alice", "kind": "prove",
+                "module": "Mod.GC", "statement_sha256": "a" * 64, "throttled": False,
+            }
+            blob = webhook_mod.pack_submission_bundle(proof_bytes)
+            replies = []
+            handler = SimpleNamespace(
+                path="/submissions/upload",
+                server=SimpleNamespace(database=str(wh_db), desk_secret=WEBHOOK_SECRET, submissions_dir=wh_subs),
+                headers={
+                    "Content-Length": str(len(blob)),
+                    "X-Goldbach-Upload-Ticket": make_upload_ticket(WEBHOOK_SECRET, ticket_retry),
+                },
+                rfile=BytesIO(blob),
+                connection=SimpleNamespace(settimeout=lambda _t: None),
+                respond_json=lambda status, body: replies.append((status, body)),
+            )
+            webhook_mod.Receiver.do_PUT(handler)
+            self.assertEqual(replies[0][0], 409)
+            self.assertFalse((wh_subs / head_gc).exists())
+
 
 if __name__ == "__main__":
     unittest.main()

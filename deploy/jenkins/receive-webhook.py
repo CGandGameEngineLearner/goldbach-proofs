@@ -404,6 +404,41 @@ class Receiver(BaseHTTPRequestHandler):
             if (stage_dir / "proof.kproof").exists():
                 os.chmod(stage_dir / "proof.kproof", 0o600)
             os.chmod(stage_dir / "ticket.json", 0o600)
+            already_dead = False
+            if not final_dir.exists():
+                try:
+                    with closing(sqlite3.connect(self.server.database, timeout=15)) as probe_db:
+                        if (
+                            probe_db.execute(
+                                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='jenkins_dispatches'"
+                            ).fetchone()
+                            and probe_db.execute(
+                                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='ci_jobs'"
+                            ).fetchone()
+                        ):
+                            has_sup = probe_db.execute(
+                                """SELECT 1 FROM ci_jobs j JOIN jenkins_dispatches d ON d.job_id = j.id
+                                   WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ?
+                                     AND d.result = 'SUPERSEDED' LIMIT 1""",
+                                (submission_id,),
+                            ).fetchone() is not None
+                            if has_sup:
+                                has_live = probe_db.execute(
+                                    """SELECT 1 FROM ci_jobs j LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
+                                       WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ?
+                                         AND d.result IS NULL LIMIT 1""",
+                                    (submission_id,),
+                                ).fetchone() is not None
+                                already_dead = not has_live
+                except sqlite3.Error:
+                    pass
+            if already_dead:
+                self.respond_json(409, {
+                    "error": "submission_superseded",
+                    "accepted": False,
+                    "submission_id": submission_id,
+                })
+                return
             if not final_dir.exists():
                 try:
                     stage_dir.rename(final_dir)

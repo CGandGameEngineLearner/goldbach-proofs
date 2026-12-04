@@ -338,7 +338,7 @@ def reconcile_superseded(db, url, secret):
                     try:
                         report_diagnostic(desk_base, secret, gap=gap, head=old_head, diagnostic=note)
                         new_diag_sent = 1
-                    except (HTTPError, URLError, TimeoutError, RuntimeError, json.JSONDecodeError):
+                    except (HTTPError, URLError, TimeoutError, RuntimeError, ValueError):
                         pass
                 delay = min(300, 30 * 2 ** min(retries, 4))
                 with db:
@@ -361,7 +361,7 @@ def reconcile_superseded(db, url, secret):
                     (int(time.time()) + delay, f"HTTP {error.code}", old_job_id),
                 )
             continue
-        except (URLError, TimeoutError, RuntimeError, json.JSONDecodeError) as error:
+        except (URLError, TimeoutError, RuntimeError, ValueError) as error:
             delay = min(3600, 30 * 2 ** min(retries, 7))
             with db:
                 db.execute(
@@ -392,17 +392,15 @@ def reconcile_superseded(db, url, secret):
 
 
 def _ticket_marks_shared_or_unreadable(entry):
-    """Return True if ticket.json explicitly marks shared_rewards or cannot be decoded safely."""
+    """Return True unless ticket.json exists, matches this submission_id, and explicitly is not shared."""
     ticket_path = entry / "ticket.json"
     try:
         if ticket_path.is_symlink():
             return True
         parsed = json.loads(ticket_path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return False
     except (OSError, ValueError, TypeError):
         return True
-    if not isinstance(parsed, dict):
+    if not isinstance(parsed, dict) or parsed.get("submission_id") != entry.name:
         return True
     return bool(parsed.get("shared_rewards"))
 
@@ -488,7 +486,7 @@ def _submission_safe_to_prune(db, head, tables):
 
 def prune_stale_submissions(db, submissions_dir, *, min_age_seconds=SUPERSEDED_GC_MIN_AGE, max_delete=50, now=None):
     """Age-based GC for old, Desk-confirmed, purely-superseded private submission directories."""
-    if not submissions_dir:
+    if not submissions_dir or db.in_transaction:
         return 0
     root = Path(submissions_dir)
     if root.is_symlink() or not root.is_dir():

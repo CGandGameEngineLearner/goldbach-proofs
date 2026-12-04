@@ -310,7 +310,8 @@ def _classify_job(row, name, lane, *, submissions_dir, job_metadata, shared_subm
             shared_known_false = (
                 ticket is not None and not bool(ticket.get("shared_rewards"))
             )
-            can_dedup = (not is_shared) and (not ticket_error) and shared_known_false
+            has_full_target = bool(task_kind.strip() and module.strip() and statement_sha256.strip())
+            can_dedup = (not is_shared) and (not ticket_error) and shared_known_false and has_full_target
             return QueuedJob(
                 job_id=job_id, kind=kind, sha=sha, pr=pr, trigger=trigger, name=name,
                 lane=lane,
@@ -510,10 +511,9 @@ def _find_newer_concurrent_job(db, job, *, job_names, submissions_dir, first_for
             continue
         meta_row = cand_meta.get(cid)
         if meta_row is not None:
-            if (
-                meta_row["handle"].strip().casefold() != job.handle.casefold()
-                or meta_row["gap"].strip() != job.gap
-            ):
+            m_handle = meta_row["handle"].strip()
+            m_gap = meta_row["gap"].strip()
+            if (m_handle and m_handle.casefold() != job.handle.casefold()) or (m_gap and m_gap != job.gap):
                 continue
         lane = _lane_for_row(kind, pr, trigger)
         classified = _classify_job(
