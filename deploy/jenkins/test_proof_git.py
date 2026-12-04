@@ -90,3 +90,28 @@ class ProofGitTests(unittest.TestCase):
         push.assert_not_called()
         self.assertIsNone(result[1][0])
         self.assertEqual(self.git("rev-parse", "main").decode().strip(), self.start)
+
+    def test_publication_requires_the_exact_judge_policy_on_main(self):
+        path = "deploy/jenkins/leck/Policy.lean"
+        policy = self.base / path
+        policy.parent.mkdir(parents=True)
+        policy.write_bytes(b"reviewed policy")
+        self.git("add", path)
+        self.git("commit", "-qm", "Admit source judge")
+        self.app.request.side_effect = lambda *_: {"object": {"sha": self.git("rev-parse", "main").decode().strip()}}
+        files = {path: hashlib.sha256(policy.read_bytes()).hexdigest()}
+        proof = replace(self.proof(1), judge_files=files)
+        accepted = private_batch(self.repo, self.app, [(1, proof)], self.base, False)
+        self.assertNotIsInstance(accepted[1], Exception)
+        self.assertEqual(accepted[1][0], self.git("rev-parse", "main").decode().strip())
+
+        policy.write_bytes(b"new policy")
+        self.git("add", path)
+        self.git("commit", "-qm", "Change policy")
+        policy.write_bytes(b"reviewed policy")  # Immutable CI snapshot still has the admitted bytes.
+        next_proof = replace(self.proof(2), judge_files=files)
+        with patch.object(self.repo, "push", wraps=self.repo.push) as push:
+            blocked = private_batch(self.repo, self.app, [(2, next_proof)], self.base, False)
+        self.assertIsInstance(blocked[2], ValueError)
+        self.assertIn(path, str(blocked[2]))
+        push.assert_not_called()
