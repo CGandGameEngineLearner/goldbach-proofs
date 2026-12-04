@@ -105,6 +105,8 @@ python3 deploy/jenkins/replay_leck.py --case "$CASE" --snapshot "$SNAPSHOT" \
 
 ## 巡检与切换
 
+判断 GRH 缓存是否命中，可以一起看 `reused`、`target_replays` 和 `lane`。例如，`reused=803`、`target_replays=1` 表示复用了 803 个依赖的核验结果，并重新核验了一次投稿。新进程还要把依赖恢复到内存，第一次解析题面时还要加载基础库的语法扩展。比较不同题目的延迟时，记录整次 `seconds`、首条请求的 `setup.setup_ms` 和每条请求的 `request_ms.reference_goal`，同时注明题面是否已缓存。只比较 `request_ms.module` 会漏掉题面和平台规则检查。
+
 正式运行之前，先升级能够识别两种回执的发布器，再在选定节点开启影子采样。控制器日志中的 `Goldbach source judge` 包含执行方式、耗时、依赖复用数和目标重放数。新进程首条成功回执的 `setup` 记录建立依赖快照、向 Lean 载入依赖的毫秒数及载入模块数。每条成功回执的 `request_ms` 分别记录准备官方命题、模块核验、准备实际待证命题（含拆题检查）、定理与平台规则检查的毫秒数。影子对照查看 `journalctl -t goldbach-leck-shadow`，区分匹配、差异、繁忙跳过和执行故障。建议累计至少 48 小时、100 个可比样本，并分别覆盖普通、社区、GRH、混合导入、拆题及拒绝，再决定是否选用正式裁决。
 
 发布器核对当前判据、题面、依赖源码以及 GitHub 目标树。判据失配的 Leck 回执需要重新核验。恢复后续任务的原路径时将 `GOLDBACH_SOURCE_JUDGE` 设为 `checklemma`，排空在途任务并保留既有回执及两套缓存，按原受信快照切换流程操作。

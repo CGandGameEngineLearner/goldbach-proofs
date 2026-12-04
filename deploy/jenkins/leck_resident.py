@@ -100,6 +100,11 @@ class Slot:
         self.name = self.key = None
 
     def idle(self):
+        # socketserver runs housekeeping immediately after dispatching a request.
+        # Poll a healthy worker without competing for the incoming request's slot.
+        proc = self.proc
+        if proc is None or (time.monotonic() < self.until and proc.poll() is None):
+            return
         if self.lock.acquire(blocking=False):
             try:
                 if self.proc and (time.monotonic() >= self.until or self.proc.poll() is not None):

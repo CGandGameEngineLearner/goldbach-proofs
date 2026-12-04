@@ -230,6 +230,27 @@ class JudgeContract(unittest.TestCase):
         with self.assertRaises(judge.JudgeError):
             resident.read_line(a.fileno(), deadline, 4)
 
+    def test_resident_idle_poll_leaves_a_healthy_worker_available(self):
+        with patch.object(resident.Config, "read", return_value=judge.Config(self.root, self.root)):
+            slot = resident.Slot(SimpleNamespace())
+
+        def healthy_poll():
+            self.assertTrue(slot.lock.acquire(blocking=False), "request reported busy during idle poll")
+            slot.lock.release()
+            return None
+
+        slot.proc = SimpleNamespace(poll=healthy_poll)
+        slot.until = time.monotonic() + 60
+        slot.idle()
+
+        slot.until = 0
+        with patch.object(slot, "stop") as stop:
+            with slot.lock:
+                slot.idle()
+            stop.assert_not_called()
+            slot.idle()
+            stop.assert_called_once_with()
+
     def test_resident_replaces_same_named_artifacts_between_requests(self):
         snapshots = self.root / "snapshots"
         project = snapshots / "revision/lean"
