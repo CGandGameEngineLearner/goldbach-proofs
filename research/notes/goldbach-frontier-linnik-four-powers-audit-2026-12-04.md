@@ -117,8 +117,15 @@ them. This is a strong anti-vacuity device, and it is the reason the note quotes
 
 ## 6. Relation to this desk
 
-- **No `K = 4` Linnik lemma exists here.** The Linnik family currently present consists of `K = 5`
-  and `K = 6` (unconditional) and `K = 10`, `K = 11`, `K = 12` (all-even, GRH).
+- **No `K = 4` Linnik lemma exists here.** At catalogue revision `d99febcf…` (5,033 gaps, read on
+  2026-12-04) the Linnik family consists of `K = 5` and `K = 6` (unconditional, proved) and
+  `K = 10`, `K = 11`, `K = 12` (all-even, GRH, proved), together with `K = 1`, `K = 2` and `K = 3`
+  (unconditional, **unproved**, frozen as `∃ N₀, ∀ N ≥ N₀, Even N → ∃ p q, … ∃ a : Fin K → ℕ,
+  N = p + q + ∑ i : Fin K, 2 ^ (a i + 1)`, that is exactly `K` powers of two, each at least `2`),
+  plus `L-goldbach-linnik-adjacent-binary-exception-count` and five further unproved Linnik lemmas
+  on the route `linnik-all-range` whose statements were not read for this note. `K = 4` is
+  therefore the one value in `{1, …, 6}` with no lemma at all, and the registered open targets
+  already reach below the `K = 4` theorem of §2.
 - **New cut leases are suspended**, so a `K = 4` statement cannot be introduced by cutting an
   existing parent.
 - **GRH is already importable here.** The pinned GRH modules `Main`, `Statements`, `Lib.*` and
