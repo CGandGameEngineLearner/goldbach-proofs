@@ -1,7 +1,6 @@
 """Receive signed GitHub App events and private proof bundles for the Jenkins dispatcher."""
 
 import base64
-import errno
 import gzip
 import hashlib
 import hmac
@@ -20,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import event_jobs
+import submission_queue
 
 REPOSITORY = "CGandGameEngineLearner/goldbach-proofs"
 INSTALLATION = 186036038
@@ -404,46 +404,42 @@ class Receiver(BaseHTTPRequestHandler):
             if (stage_dir / "proof.kproof").exists():
                 os.chmod(stage_dir / "proof.kproof", 0o600)
             os.chmod(stage_dir / "ticket.json", 0o600)
-            if not final_dir.exists():
-                try:
-                    stage_dir.rename(final_dir)
-                except OSError as exc:
-                    # A concurrent retry may have promoted its nonempty directory.
-                    if exc.errno not in (errno.EEXIST, errno.ENOTEMPTY):
-                        raise
+            with closing(sqlite3.connect(self.server.database, timeout=15)) as db:
+                event_jobs.initialize(db)
+                with db:
+                    db.execute("BEGIN IMMEDIATE")
+                    receipt = submission_queue.upload_receipt(db, submission_id)
+                    if receipt is None:
+                        # Recover a job inserted before intake receipts existed, regardless of lane.
+                        row = db.execute("""SELECT id FROM ci_jobs WHERE kind='authoritative'
+                            AND pr=0 AND sha=? AND source_delivery=? ORDER BY id LIMIT 1""",
+                            (submission_id, f"upload:{submission_id}")).fetchone()
+                        if row is None:
+                            job = db.execute("""INSERT INTO ci_jobs(kind,sha,pr,trigger,source_delivery)
+                                VALUES('authoritative',?,0,?,?)""",
+                                (submission_id, trigger, f"upload:{submission_id}")).lastrowid
+                        else:
+                            job = row[0]
+                        received = event_jobs.intake_time(db)
+                        db.execute("""INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id)
+                            VALUES(?,?,?,?,?,?)""", (submission_id, ticket.get("gap",""), ticket["source_sha256"],
+                            received, ticket.get("shared_rewards") is True, job))
+                        receipt = submission_queue.upload_receipt(db, submission_id)
+                    submission_queue.remember(db, submission_id, ticket)
+                    if receipt["state"] in ("queued", "checking") and not final_dir.exists():
+                        stage_dir.rename(final_dir)
         except BundleError as exc:
             self.respond_json(exc.status, {"error": exc.code})
+            return
+        except (sqlite3.Error, OSError) as exc:
+            logging.warning("Submission intake unavailable: %s", type(exc).__name__)
+            self.respond_json(503, {"error": "queue_unavailable"})
             return
         finally:
             if stage_dir.exists():
                 shutil.rmtree(stage_dir, ignore_errors=True)
 
-        try:
-            with closing(sqlite3.connect(self.server.database, timeout=15)) as db:
-                event_jobs.initialize(db)
-                with db:
-                    db.execute(
-                        """INSERT OR IGNORE INTO ci_jobs
-                           (kind, sha, pr, trigger, source_delivery)
-                           VALUES ('authoritative', ?, 0, ?, ?)""",
-                        (submission_id, trigger, f"upload:{submission_id}"),
-                    )
-                    if isinstance(ticket.get("gap"), str):
-                        received = event_jobs.intake_time(db)
-                        db.execute("""INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id)
-                            SELECT ?,?,?,?,?,id FROM ci_jobs WHERE kind='authoritative' AND sha=? AND pr=0 AND trigger=?
-                            ON CONFLICT(submission) DO NOTHING""",
-                            (submission_id, ticket["gap"], ticket["source_sha256"], received, ticket.get("shared_rewards") is True, submission_id, trigger))
-        except sqlite3.Error as error:
-            logging.warning("Submission job enqueue failed: %s", error)
-            self.respond_json(503, {"error": "queue_unavailable"})
-            return
-
-        self.respond_json(202, {
-            "accepted": True,
-            "submission_id": submission_id,
-            "fast_track": fast,
-        })
+        self.respond_json(202, receipt)
 
     def respond_json(self, status, payload):
         body = json.dumps(payload, separators=(",", ":")).encode("utf-8")

@@ -8,6 +8,7 @@ from contextlib import closing
 from pathlib import Path
 
 import jenkins_dispatch
+import dispatch_weights
 from github_app import GitHubApp, RateLimited
 from jenkins_client import Jenkins
 from route_deliveries import process
@@ -30,6 +31,9 @@ def cycle(db, github, jenkins, jobs, *, site_input_root=None, first_job_id=1,
                               ON CONFLICT(id) DO UPDATE SET retry_at=max(retry_at,excluded.retry_at)""",
                            (error.retry_at,))
     jenkins_dispatch.reconcile(db, jenkins)
+    database = db.execute("PRAGMA database_list").fetchone()[2]
+    if database and "authoritative" in jobs and formal_canary_pr is None:
+        dispatch_weights.update(db, database, max(first_job_id, first_formal_job_id))
 
     def prepare(job_id, kind, sha, pr, name):
         if kind == "authoritative":

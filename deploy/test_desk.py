@@ -165,6 +165,40 @@ class DeskTests(unittest.TestCase):
         after = response["siblings"][-1]["cursor"]
         self.assertEqual(self.request("proof-siblings", body | {"after": after}, sign=True)[1], {"siblings": []})
 
+    def test_superseding_upload_is_signed_idempotent_and_preserves_other_authors_and_final_results(self):
+        gap, version = GAPS[0]["id"], self.desk.statement_hashes[GAPS[0]["id"]]
+        with self.desk.transaction(write=True) as conn:
+            for i, uid, frozen, verdict in [(1, 7, version, None), (2, 7, version, None),
+                                            (3, 8, version, None), (4, 7, "b" * 64, None),
+                                            (5, 7, version, "ACCEPTED")]:
+                head = str(i) * 40
+                conn.execute("""INSERT INTO goldbach_leases
+                    (token_hash,gap,handle,github_uid,ip_key,statement_sha256,claimed_at,expires_at,
+                     absolute_expires_at,pr,head,run_id,kind,verdict,kernel_verified_at,receipt_id)
+                    VALUES(?,?,?,?,?,?,1,?,?,?,?,?,'prove',?,?,?)""",
+                    (str(i), gap, f"handle-{i}", uid, "ip", frozen, START+100, START+100, 0,
+                     head, i, verdict, 100 if i == 1 else None, head))
+        body = {"gap": gap, "submission": "1"*40, "replacement": "2"*40,
+                "submission_seq": 10, "replacement_seq": 11}
+        action = "submission-superseded"
+        self.assertEqual(self.request(action, body)[0], 401)
+        self.assertEqual(self.request(action, body | {"submission_seq": 11}, sign=True)[0], 400)
+        for other in ("3", "4"):
+            self.assertEqual(self.request(action, body | {"replacement": other*40}, sign=True)[0], 409)
+        # Publication can replace the winner's head before the CI callback is delivered.
+        with self.desk.transaction(write=True) as conn:
+            conn.execute("UPDATE goldbach_leases SET head=? WHERE run_id=2", ("a"*40,))
+        for _ in range(2):
+            self.assertEqual(self.request(action, body, sign=True), (200, {"stored": True}))
+        self.assertEqual(self.request("kernel-verified", {"gap": gap, "head": "1"*40, "run_id": 1},
+                                      sign=True)[1]["error"], "submission_superseded")
+        self.assertEqual(self.request(action, body | {"submission": "5"*40}, sign=True)[0], 200)
+        with self.desk.transaction() as conn:
+            self.assertEqual([tuple(r) for r in conn.execute(
+                "SELECT run_id,release_reason,verdict,kernel_verified_at FROM goldbach_leases ORDER BY run_id")],
+                [(1, "newer_submission", None, 100), (2, None, None, None), (3, None, None, None),
+                 (4, None, None, None), (5, None, "ACCEPTED", None)])
+
     def test_closing_new_claims_honors_an_existing_lease(self):
         token = self.claim()
         gap = GAPS[0] | {"parallel": True, "challenge_only": True, "claims_closed": True}

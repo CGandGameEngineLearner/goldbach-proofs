@@ -2766,7 +2766,7 @@ class Desk:
             expected_hash = statement_hash if statement_hash is not None else (
                 lease["statement_sha256"] if lease is not None else None
             )
-            if (lease is None or lease["released_at"] is not None
+            if (lease is None
                     or lease["statement_sha256"] != expected_hash
                     or (not dry_run and lease["kind"] != body.get("kind", "prove"))
                     or ("kind" in body and lease["kind"] != body["kind"])
@@ -2775,6 +2775,10 @@ class Desk:
                     or (dry_run and body.get("module") is not None
                         and (lease["target_module"] or self.gaps.get(gap, {}).get("module")) != body.get("module"))
                     or reductions.digest(reductions.catalogue(conn, self.gaps).get(gap, {}).get("statement", "")) != expected_hash):
+                return error(409, "no_matching_submission")
+            if lease["released_at"] is not None:
+                if lease["release_reason"] in ("superseded", "newer_submission"):
+                    return error(409, "submission_superseded")
                 return error(409, "no_matching_submission")
             if self.ban_status(lease["github_uid"], handle, now) is not None:
                 return error(409, "account_banned")
@@ -2809,6 +2813,31 @@ class Desk:
                 """, (run_id, now, now + CHECK_SECONDS, lease["token_hash"]))
             return 200, {"authorized": True}
 
+    def supersede_submission(self, body, supplied, raw, now):
+        """A signed CI receipt order selects a newer private upload of the same frozen target."""
+        if not self.signed(supplied, raw):
+            return error(401, "invalid_signature")
+        old, new = body.get("submission"), body.get("replacement")
+        a, b = body.get("submission_seq"), body.get("replacement_seq")
+        if (not all(isinstance(h, str) and HEAD.fullmatch(h) for h in (old, new))
+                or old == new or not positive_id(a) or not positive_id(b) or a >= b):
+            return error(400, "invalid_replacement")
+        with self.transaction(write=True) as conn:
+            pair = conn.execute("""SELECT o.token_hash,n.handle,n.run_id FROM goldbach_leases o
+                JOIN goldbach_leases n ON n.github_uid=o.github_uid AND n.gap=o.gap
+                  AND n.statement_sha256=o.statement_sha256
+                WHERE o.pr=0 AND n.pr=0 AND COALESCE(o.receipt_id,o.head)=?
+                AND COALESCE(n.receipt_id,n.head)=? AND o.gap=?""",
+                (old, new, body.get("gap"))).fetchone()
+            if pair is None:
+                return error(409, "replacement_mismatch")
+            conn.execute("""UPDATE goldbach_leases SET released_at=?,release_reason='newer_submission',
+                superseded_by=?,superseded_run_id=?,superseded_head=?
+                WHERE token_hash=? AND released_at IS NULL AND verdict IS NULL
+                  AND (finished_at IS NULL OR reward_pool_id IS NOT NULL)""",
+                (now, pair["handle"], pair["run_id"], new, pair["token_hash"]))
+        return 200, {"stored": True}
+
     def kernel_verified(self, body, supplied, raw_body, now):
         if not self.signed(supplied, raw_body):
             return error(401, "invalid_signature")
@@ -2822,6 +2851,8 @@ class Desk:
             ).fetchone()
             if lease is None:
                 return error(409, "no_matching_run")
+            if lease["release_reason"] == "newer_submission":
+                return error(409, "submission_superseded")
             sinfo = self.strike_info(lease["github_uid"], lease["handle"], now)
             if sinfo["throttled"]:
                 return 200, {"stored": True, "kernel_verified_at": None, "throttled": True}
@@ -2977,6 +3008,7 @@ class Desk:
             # as its head; the others keep their registered head and still record the publication.
             conn.execute(
                 """UPDATE goldbach_leases SET published_sha = ?,
+                          receipt_id = CASE WHEN pr=0 THEN COALESCE(receipt_id,head) ELSE receipt_id END,
                           head = CASE WHEN EXISTS (
                               SELECT 1 FROM goldbach_leases
                               WHERE pr = ? AND head = ? AND run_id IS NOT NULL AND token_hash != ?
@@ -3078,6 +3110,8 @@ class Desk:
             return self.claim(body, client_ip, now, headers.get("X-Goldbach-Fleet"), headers.get("X-Goldbach-Auth"))
         if path == "/api/desk/reward-receipt":
             return self.reward_receipt(body, headers.get("X-Goldbach-Signature", ""), raw_body, now)
+        if path == "/api/desk/submission-superseded":
+            return self.supersede_submission(body, headers.get("X-Goldbach-Signature", ""), raw_body, now)
         if path == "/api/desk/publication-window":
             return self.publication_window(body, headers.get("X-Goldbach-Signature", ""), raw_body, now)
         if path == "/api/desk/prepare-task":

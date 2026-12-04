@@ -2479,6 +2479,7 @@ class Handler(BaseHTTPRequestHandler):
                     "/api/desk/authorize",
                     "/api/desk/proof-siblings",
                     "/api/desk/reward-receipt",
+                    "/api/desk/submission-superseded",
                     "/api/desk/publication-window",
                     "/api/desk/kernel-verified",
                     "/api/desk/diagnostic",
@@ -2498,6 +2499,7 @@ class Handler(BaseHTTPRequestHandler):
                     "/api/desk/submit",
                     "/api/desk/submit-direct",
                     "/api/desk/release",
+                    "/api/desk/submission-superseded",
                     "/api/desk/authorize",
                     "/api/desk/recover",
                 }:
@@ -2599,11 +2601,13 @@ class Handler(BaseHTTPRequestHandler):
                 conn.row_factory = sqlite3.Row
                 conn.execute("BEGIN IMMEDIATE")
                 lease_row = conn.execute(
-                    "SELECT pr, published_sha FROM goldbach_leases WHERE run_id = ? AND gap = ? AND kind = ? AND (? IS NULL OR head = ? OR published_sha = ?)"
+                    "SELECT pr, published_sha, release_reason FROM goldbach_leases WHERE run_id = ? AND gap = ? AND kind = ? AND (? IS NULL OR head = ? OR published_sha = ?)"
                     " AND NOT EXISTS (SELECT 1 FROM goldbach_check_failures f WHERE f.run_id=goldbach_leases.run_id)"
                     " AND ((? = 'prove' AND (? IS NULL OR target_module IS NULL)) OR target_module = ?)",
                     (run_id, lemma, kind, head_sha, head_sha, head_sha, kind, record.get("module"), record.get("module")),
                 ).fetchone()
+                if lease_row is not None and lease_row["release_reason"] == "newer_submission":
+                    return self.reply(409, b'{"error":"submission_superseded"}')
                 if (desk is not DESK or head_sha is not None) and lease_row is None:
                     return self.reply(409, b'{"error":"no matching authorized run"}')
                 stored_record = record

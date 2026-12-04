@@ -72,7 +72,15 @@ Nginx strips the /goldbach/ prefix on movan.tech and forwards to the HTTPS servi
 
 CI 主机的 `goldbach-ci-site-runner.service` 默认用 Leck 核验投稿源码。受信快照、缓存和发布步骤见 [Goldbach 源码核验](jenkins/leck/README.md)。
 
-Jenkins 运行在 `114.55.113.128`。GitHub App 经 HTTPS 投递签名事件。Lean 验证使用固定版 Lean 与 Mathlib，接受最多 2 MiB 的单个证明文件。沙箱禁网且不挂载凭据，当前最多并行 4 路，每个 Lean 沙箱最多使用 8 个逻辑 CPU 和 16 GiB 内存。首发关闭 GRH 验证。
+Jenkins 运行在 `114.55.113.128`。GitHub App 经 HTTPS 投递签名事件。Lean 验证使用固定版 Lean 与 Mathlib，接受最多 2 MiB 的单个证明文件。沙箱禁网且不挂载凭据。
+
+主 CI 的源码核验共用 12 份容量。普通任务占 1 份，容器内存上限 16 GiB。直接或间接导入 GRH 的任务占 3 份，上限 48 GiB。例如，3 个 GRH 任务可以和 3 个普通任务一起执行。每次启动还要给主机保留至少 16 GiB 可用内存。调度器按受信快照的导入关系预估重量，runner 在真正编译前用守卫得到的依赖重新确认。小任务可以先用剩余容量，大任务等待 60 秒后会预留下次释放的容量。Jenkins 的第 13 个执行位可供资格检查和 KProof 先行，所有投稿的源码阶段共用同一预算。
+
+KProof 已有的依赖产物可以直接复用。需要编译、导出或认证缺失依赖时，先释放缓存锁，再按同一份容量预算排队。单个共享 KProof 核验进程可以提前登记自己的核验时间。
+
+同一投稿重传会返回原任务号和状态。对同一 GitHub 账号、同一研究台、同一题号和同一冻结题面，按 CI 完整收件的顺序取最新合格投稿。新稿通过主站资格检查和源码守卫后，队列跳过旧稿，runner 停止旧稿正在进行的核验。执行位全忙时，runner 每 10 秒检查在途投稿有没有新版本，该检查也只做资格和源码守卫。主站向作者显示旧稿已被新稿取代，已有最终判定继续有效。新稿独立核验并取得自己的 KProof 时间戳。不同作者的同题投稿仍由主站逐份授权，包括可参与共享奖励的投稿。资格接口暂时不可用时，Jenkins 保留任务号并重试。
+
+升级顺序为先发布主站签名接口 `/api/desk/submission-superseded`，再按受信快照流程排空主 runner，同步同一版本的收件、派发、核验、结果回传程序和 `Jenkinsfile.formal-isolated`。队列表在启动时补建。
 
 Jenkins 仅在产生 `ACCEPTED` 或 `REJECTED` 后向网站发送签名裁决，任务台与 GitHub Checks 分别排队重试。生产网站校验 `X-Goldbach-Signature` 中的原始请求体 HMAC-SHA256。GitHub App 私钥、Webhook 密钥和任务台签名密钥通过服务器私有文件和 systemd 凭据提供。
 

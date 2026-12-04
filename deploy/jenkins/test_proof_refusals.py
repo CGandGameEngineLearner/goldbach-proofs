@@ -17,6 +17,7 @@ from formal_proof import judge
 from desk_outbox import clear_active_job, drain, enqueue, enqueue_runner_failures, initialize, mark_active_job
 from prepare_proof import ProofRefused, generated_task, guard, report_guard_result
 from site_runner import ActiveProofRegistry, check_proof, report_unjudged_run, run_with_keepalive
+from submission_queue import SubmissionSkipped
 from verify_proof import ProofCancelled, ProofRejected, verifier_manifest
 
 
@@ -283,6 +284,7 @@ class ProofRefusalTests(unittest.TestCase):
              patch("site_runner.prepare") as prep, \
              patch("site_runner.subprocess.run") as docker_rm:
             with registry.track(42, "1" * 40) as (on_container, cancelled):
+                docker_rm.return_value.returncode = 0
                 on_container("goldbach-verify-old", True)
                 self.assertEqual(check_proof(42, "2" * 40), 0)
                 self.assertTrue(cancelled.is_set())
@@ -333,7 +335,7 @@ class ProofRefusalTests(unittest.TestCase):
                  patch("formal_proof.precheck", side_effect=DeskRefused("gap_already_proved")), \
                  patch("formal_proof.prepare") as prep, \
                  patch("formal_proof.verify") as ver:
-                with self.assertRaisesRegex(ProofRefused, "gap_already_proved"):
+                with self.assertRaisesRegex(SubmissionSkipped, "gap_already_proved"):
                     judge(jobs, app, 9, Path(directory), Path(directory), Path(directory), Path(directory),
                           desk_url="https://desk.example", secret=b"secret")
             prep.assert_not_called()
@@ -341,27 +343,26 @@ class ProofRefusalTests(unittest.TestCase):
             outbox = database(Path(directory) / "checks.sqlite")
             enqueue_formal_checks(jobs, outbox)
             check = outbox.execute("SELECT name, conclusion, summary FROM checks").fetchone()
-            self.assertEqual(tuple(check)[:2], ("Goldbach CI / formal submission refused", "failure"))
-            self.assertIn("task desk refused", check["summary"])
-            self.assertIn("gap_already_proved", check["summary"])
+            self.assertEqual(tuple(check)[:2], ("Goldbach CI / formal submission skipped", "neutral"))
+            self.assertIn("superseded", check["summary"])
             outbox.close()
 
-    def test_register_bundle_supersedes_only_same_handle_and_gap(self):
+    def test_only_the_selected_private_upload_is_stopped(self):
         registry = ActiveProofRegistry()
         with patch("site_runner.subprocess.run") as docker_rm:
+            docker_rm.return_value.returncode = 0
             with registry.track(0, "1" * 40) as (on_a1, cancel_a1), \
                  registry.track(0, "2" * 40) as (on_b1, cancel_b1), \
                  registry.track(0, "3" * 40) as (on_a_other, cancel_a_other):
                 on_a1("goldbach-verify-a1", True)
                 on_b1("goldbach-verify-b1", True)
                 on_a_other("goldbach-verify-a-other", True)
-                registry.register_bundle("Alice", "L-gap-1", "1" * 40)
-                registry.register_bundle("bob", "L-gap-1", "2" * 40)
-                registry.register_bundle("alice", "L-gap-2", "3" * 40)
                 with registry.track(0, "4" * 40) as (on_a2, cancel_a2):
                     on_a2("goldbach-verify-a2", True)
-                    registry.register_bundle("alice", "L-gap-1", "4" * 40)
+                    registry.retire_bundles(["1" * 40])
                     self.assertTrue(cancel_a1.is_set())
+                    with self.assertRaises(ProofCancelled):
+                        on_a1("goldbach-verify-too-late", True)
                     self.assertFalse(cancel_b1.is_set())
                     self.assertFalse(cancel_a_other.is_set())
                     self.assertFalse(cancel_a2.is_set())

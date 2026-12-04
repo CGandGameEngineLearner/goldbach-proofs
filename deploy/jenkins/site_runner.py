@@ -8,16 +8,21 @@ import socketserver
 import sqlite3
 import subprocess
 import tempfile
+import time
+from concurrent.futures import Future
 from contextlib import closing, contextmanager
 from pathlib import Path
 from threading import BoundedSemaphore, Event, Lock, Thread
 
 import failure_archive
+import submission_queue
+from desk_verdict import DeskUnavailable
+from source_admission import SourceBudget
 from assemble import poll as poll_assemblies
 
 from desk_outbox import clear_active_job, initialize, mark_active_job
 from event_jobs import desk_run_id
-from formal_proof import judge
+from formal_proof import judge, prequalify_replacement
 from github_app import GitHubApp
 from prepare_proof import ProofRefused, grh_enabled, prepare
 from verify_proof import KProofWorker, ProofCancelled
@@ -28,14 +33,9 @@ SOCKET = Path("/run/goldbach-ci-site/runner.sock")
 # The dispatcher may open extra pull-request-only slots; these limits stay overridable so a
 # drop-in can widen the runner without a code change. Unset values keep the reviewed defaults.
 MAX_PARALLEL_CHECKS = int(os.environ.get("GOLDBACH_MAX_PARALLEL_CHECKS", "13"))
-MAX_SLOW_FORMAL_CHECKS = int(os.environ.get("GOLDBACH_MAX_SLOW_FORMAL_CHECKS", "9"))
-MAX_THROTTLED_FORMAL_CHECKS = 2
-MAX_GRH_FORMAL_CHECKS = int(os.environ.get("GOLDBACH_MAX_GRH_FORMAL_CHECKS", "3"))
 HEARTBEAT_SECONDS = 15.0
 PROOF_GITHUB = GitHubApp("/etc/goldbach-ci/github-app.pem", request_interval=0.25)
-SLOW_FORMAL_SLOTS = BoundedSemaphore(MAX_SLOW_FORMAL_CHECKS)
-THROTTLED_FORMAL_SLOTS = BoundedSemaphore(MAX_THROTTLED_FORMAL_CHECKS)
-GRH_FORMAL_SLOTS = BoundedSemaphore(MAX_GRH_FORMAL_CHECKS)
+SOURCE_BUDGET = SourceBudget()
 KPROOF_WORKER = KProofWorker(Path(os.environ.get("GOLDBACH_KPROOF_STAGE_DIR", "/run/goldbach-ci-site/kproof-stage")))
 
 
@@ -46,63 +46,71 @@ class ActiveProofRegistry:
         self._lock = Lock()
         self._runs = {}
 
-    def supersede(self, pr, current_head):
-        if pr <= 0:
-            return
+    def _retire(self, matches):
         stale = []
         with self._lock:
             for entry in self._runs.values():
-                if entry["pr"] == pr and entry["head"] != current_head:
+                if matches(entry) and not entry["cancelled"].is_set():
                     entry["cancelled"].set()
-                    stale.extend(entry["containers"])
-        for name in stale:
-            subprocess.run(["docker", "rm", "-f", "-v", name],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+                    stale.extend(entry["containers"].items())
+        for name, ended in stale:
+            if not self._stop(name):
+                # Registration precedes docker run. If the daemon has not created
+                # the container yet, retry until the command ends or removal succeeds.
+                Thread(target=self._stop_when_created, args=(name, ended), daemon=True).start()
 
-    def register_bundle(self, handle, gap, current_head):
-        if not handle or not gap or not current_head:
-            return
-        stale = []
-        key = (handle.casefold(), gap)
+    @staticmethod
+    def _stop(name):
+        try:
+            result = subprocess.run(["docker", "rm", "-f", "-v", name],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+            return result.returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            logging.warning("Could not stop superseded proof container %s yet", name)
+            return False
+
+    def _stop_when_created(self, name, ended):
+        while not ended.wait(0.5):
+            if self._stop(name):
+                return
+
+    def supersede(self, pr, current_head):
+        if pr > 0:
+            self._retire(lambda e: e["pr"] == pr and e["head"] != current_head)
+
+    def retire_bundles(self, heads):
+        if heads:
+            heads = set(heads)
+            self._retire(lambda e: e["pr"] == 0 and e["head"] in heads)
+
+    def private_heads(self):
         with self._lock:
-            for entry in self._runs.values():
-                if entry["pr"] == 0 and entry["head"] == current_head:
-                    entry["bundle_key"] = key
-                elif entry.get("bundle_key") == key and entry["head"] != current_head:
-                    entry["cancelled"].set()
-                    stale.extend(entry["containers"])
-        for name in stale:
-            logging.info("Cancelling superseded bundle container %s for %s on %s", name, handle, gap)
-            subprocess.run(["docker", "rm", "-f", "-v", name],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+            return {e["head"] for e in self._runs.values() if e["pr"] == 0 and not e["cancelled"].is_set()}
 
     @contextmanager
     def track(self, pr, head):
         token = object()
         cancelled = Event()
-        entry = {"pr": pr, "head": head, "cancelled": cancelled, "containers": set(), "bundle_key": None}
+        entry = {"pr": pr, "head": head, "cancelled": cancelled, "containers": {}}
         with self._lock:
             self._runs[token] = entry
 
         def on_container(name, started):
-            kill_now = False
             with self._lock:
                 if started:
                     if cancelled.is_set():
-                        kill_now = True
-                    else:
-                        entry["containers"].add(name)
-                else:
-                    entry["containers"].discard(name)
-            if kill_now:
-                subprocess.run(["docker", "rm", "-f", "-v", name],
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+                        raise ProofCancelled("Submission superseded before container creation")
+                    entry["containers"][name] = Event()
+                elif name in entry["containers"]:
+                    entry["containers"].pop(name).set()
 
         try:
             yield on_container, cancelled
         finally:
             with self._lock:
                 self._runs.pop(token, None)
+                for ended in entry["containers"].values():
+                    ended.set()
 
 
 ACTIVE_PROOFS = ActiveProofRegistry()
@@ -188,6 +196,10 @@ class Handler(socketserver.StreamRequestHandler):
                 if database:
                     with closing(sqlite3.connect(database, timeout=15)) as db:
                         mark_active_job(db, job_id)
+                        if submission_queue.skipped(db, job_id) == ("newer_submission",):
+                            old = db.execute("SELECT sha FROM ci_jobs WHERE id=? AND pr=0", (job_id,)).fetchone()
+                            if old:
+                                ACTIVE_PROOFS.retire_bundles([old[0]])
 
             run_with_keepalive(self.wfile, bool(formal[2]), lambda: check_formal(job_id),
                                on_tick=refresh_heartbeat if database else None)
@@ -272,6 +284,9 @@ def report_unjudged_run(database, job_id):
             payload = json.dumps({"pr": pr, "head_sha": head, "run_id": run, "run_attempt": 1,
                                   "verdict": "ERROR"}, sort_keys=True, separators=(",", ":")).encode()
             with db:
+                db.execute("BEGIN IMMEDIATE")
+                if submission_queue.skipped(db, job_id):
+                    return
                 db.execute(
                     "INSERT OR IGNORE INTO desk_outbox (run, attempt, payload) VALUES (?, 1, ?)",
                     (run, payload),
@@ -280,7 +295,32 @@ def report_unjudged_run(database, job_id):
         logging.warning("Could not queue the unjudged run of job %s", job_id, exc_info=True)
 
 
+_formal_lock = Lock()
+_formal_runs = {}
+
+
 def check_formal(job_id):
+    # A lost Jenkins connection may be retried while the original action is still running.
+    with _formal_lock:
+        future = _formal_runs.get(job_id)
+        owner = future is None
+        if owner:
+            future = _formal_runs[job_id] = Future()
+    if not owner:
+        return future.result()
+    try:
+        result = _check_formal(job_id)
+        future.set_result(result)
+        return result
+    except BaseException as error:
+        future.set_exception(error)
+        raise
+    finally:
+        with _formal_lock:
+            del _formal_runs[job_id]
+
+
+def _check_formal(job_id):
     database = os.environ.get("GOLDBACH_CI_DATABASE")
     desk_url = os.environ.get("GOLDBACH_DESK_URL")
     secret_file = os.environ.get("GOLDBACH_DESK_SECRET_FILE")
@@ -310,12 +350,10 @@ def check_formal(job_id):
                         desk_url=desk_url, secret=Path(secret_file).read_bytes().strip(),
                         on_revision=ACTIVE_PROOFS.supersede,
                         on_container=on_container, cancelled=cancelled,
-                        on_bundle=ACTIVE_PROOFS.register_bundle,
+                        retire_bundles=ACTIVE_PROOFS.retire_bundles,
                         submissions_dir=submissions_dir,
                         kproof_worker=KPROOF_WORKER,
-                        slow_slots=SLOW_FORMAL_SLOTS,
-                        throttled_slots=THROTTLED_FORMAL_SLOTS,
-                        grh_slots=GRH_FORMAL_SLOTS,
+                        source_budget=SOURCE_BUDGET,
                     )
                 row = db.execute("SELECT payload FROM desk_outbox WHERE run=? AND attempt=1", (run,)).fetchone()
                 if row is None:
@@ -324,10 +362,19 @@ def check_formal(job_id):
                 return {"ACCEPTED": 0, "REJECTED": 1, "ERROR": 3}[json.loads(row[0])["verdict"]]
             finally:
                 clear_active_job(db, job_id)
+    except submission_queue.SubmissionSkipped as error:
+        logging.info("Skipped formal submission %s: %s", job_id, error)
+        return 4
+    except DeskUnavailable as error:
+        logging.warning("Deferring formal authorization for %s: %s", job_id, error)
+        return 5
     except ProofRefused as error:
         logging.warning("Formal submission refused for job %s: %s", job_id, error)
         return 1
     except ProofCancelled as error:
+        with closing(sqlite3.connect(database, timeout=15)) as db:
+            if submission_queue.skipped(db, job_id):
+                return 4
         logging.info("Cancelled superseded formal proof check for job %s: %s", job_id, error)
         report_unjudged_run(database, job_id)
         return 3
@@ -335,6 +382,27 @@ def check_formal(job_id):
         logging.exception("Formal proof infrastructure error for job %s", job_id)
         report_unjudged_run(database, job_id)
         return 3
+
+
+def watch_replacements(database, desk_url, secret_file):
+    bundles = os.environ.get("GOLDBACH_SUBMISSIONS_DIR", str(Path(database).resolve().with_name("submissions")))
+    while True:
+        time.sleep(10)
+        active = ACTIVE_PROOFS.private_heads()
+        if not active:
+            continue
+        try:
+            with closing(sqlite3.connect(database, timeout=15)) as db:
+                if not submission_queue.exists(db, "revision_probes"):
+                    continue
+                candidate = submission_queue.pending_replacement(db, active, int(time.time()))
+                if candidate:
+                    with tempfile.TemporaryDirectory(prefix="goldbach-replacement-") as work:
+                        prequalify_replacement(db, *candidate, Path(work), TRUSTED_BASE.resolve(strict=True),
+                                               bundles, desk_url, Path(secret_file).read_bytes().strip(),
+                                               ACTIVE_PROOFS.retire_bundles)
+        except (ValueError, OSError, sqlite3.Error, RuntimeError, subprocess.SubprocessError) as exc:
+            logging.warning("Queued revision precheck deferred (%s)", type(exc).__name__)
 
 
 def main():
@@ -345,6 +413,8 @@ def main():
         desk_url = os.environ.get("GOLDBACH_DESK_URL")
         secret_file = os.environ.get("GOLDBACH_DESK_SECRET_FILE")
         if desk_url and secret_file:
+            if database := os.environ.get("GOLDBACH_CI_DATABASE"):
+                Thread(target=watch_replacements, args=(database, desk_url, secret_file), daemon=True).start()
             Thread(target=poll_assemblies, daemon=True,
                    args=(server.slots, TRUSTED_BASE, ROOT, desk_url.rstrip("/"), secret_file)).start()
         server.serve_forever()
