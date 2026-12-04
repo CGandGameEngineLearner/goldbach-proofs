@@ -69,9 +69,9 @@ fn verify_request(inputs: PreparedModules, args: &Args) -> VerifyRequest {
     }
 }
 
-fn incomplete(code: &str, error: &anyhow::Error) -> Value {
+fn incomplete(stage: &str, code: &str, error: &anyhow::Error) -> Value {
     let reason: String = format!("{error:#}").chars().take(1000).collect();
-    json!({"report": {"outcome": "incomplete", "code": code, "reason": reason}, "pinned_imports": 0})
+    json!({"report": {"outcome": "incomplete", "stage": stage, "code": code, "reason": reason}, "pinned_imports": 0})
 }
 
 fn judge(
@@ -89,7 +89,7 @@ fn judge(
     let goal_started = Instant::now();
     let parent = match session.prepare_goal(&statement) {
         Ok(goal) => goal,
-        Err(error) => return Ok(incomplete("reference_goal_error", &error)),
+        Err(error) => return Ok(incomplete("goal", "reference_goal_error", &error)),
     };
     let goal_ms = goal_started.elapsed().as_millis();
     let mut policy = json!({"kind": sub.kind});
@@ -143,7 +143,7 @@ fn judge(
             inspection = Some(inspected);
             match checked.prepare_goal(&effective) {
                 Ok(goal) => Some(goal),
-                Err(error) => return Ok(incomplete("effective_goal_error", &error)),
+                Err(error) => return Ok(incomplete("goal", "effective_goal_error", &error)),
             }
         }
     };
@@ -216,7 +216,7 @@ fn run() -> Result<u8> {
         ensure!(!sub.id.is_empty(), "missing request id");
         let id = sub.id.clone();
         let mut row = judge(&mut session, pin.as_ref(), &args, sub)
-            .unwrap_or_else(|error| incomplete("request_error", &error));
+            .unwrap_or_else(|error| incomplete("request", "request_error", &error));
         row["line"] = json!(index + 1);
         row["id"] = json!(id);
         status = status.max(match row["report"]["outcome"].as_str() {

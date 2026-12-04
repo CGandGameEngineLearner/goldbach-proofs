@@ -51,6 +51,7 @@ def check(driver, policy, root):
     row = json.loads(failed.stdout.splitlines()[-1])
     assert failed.returncode == 2 and row["id"] == name
     assert row["report"]["outcome"] == "incomplete" and row["report"]["code"] == "reference_goal_error"
+    assert row["report"]["stage"] == "goal"
     assert "MissingCatalogueConstant" in row["report"]["reason"]
 
 
