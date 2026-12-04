@@ -8,6 +8,7 @@ import socketserver
 import sqlite3
 import subprocess
 import tempfile
+from collections import OrderedDict
 from contextlib import closing, contextmanager
 from pathlib import Path
 from threading import BoundedSemaphore, Event, Lock, Thread
@@ -42,22 +43,44 @@ KPROOF_WORKER = KProofWorker(Path(os.environ.get("GOLDBACH_KPROOF_STAGE_DIR", "/
 class ActiveProofRegistry:
     """Track in-flight proof containers per PR and stop superseded revisions."""
 
+    MAX_RECENT_BUNDLE_KEYS = 4096
+
     def __init__(self):
         self._lock = Lock()
         self._runs = {}
+        self._latest_bundle_jobs = OrderedDict()
+
+    def _remove_containers(self, targets, *, log_prefix=None):
+        for entry, name in targets:
+            if log_prefix is not None:
+                logging.info("%s %s", log_prefix, name)
+            try:
+                res = subprocess.run(
+                    ["docker", "rm", "-f", "-v", name],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15,
+                )
+            except (OSError, subprocess.SubprocessError):
+                logging.warning("Could not remove superseded container %s", name, exc_info=True)
+                continue
+            rc = getattr(res, "returncode", 0)
+            if not isinstance(rc, int) or rc == 0:
+                with self._lock:
+                    entry["removed_containers"].add(name)
+            else:
+                logging.warning("docker rm returned %s for superseded container %s", rc, name)
 
     def supersede(self, pr, current_head):
         if pr <= 0:
             return
-        stale = []
+        targets = []
         with self._lock:
             for entry in self._runs.values():
                 if entry["pr"] == pr and entry["head"] != current_head:
                     entry["cancelled"].set()
-                    stale.extend(entry["containers"])
-        for name in stale:
-            subprocess.run(["docker", "rm", "-f", "-v", name],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+                    for name in entry["containers"]:
+                        if name not in entry["removed_containers"]:
+                            targets.append((entry, name))
+        self._remove_containers(targets)
 
     def register_bundle(
         self, handle, gap, current_head, *,
@@ -65,7 +88,7 @@ class ActiveProofRegistry:
     ):
         if shared or not handle or not gap or not current_head:
             return
-        stale = []
+        targets = []
         key = (handle.casefold(), gap, kind, module, statement_sha256)
         with self._lock:
             current_entries = [
@@ -75,6 +98,10 @@ class ActiveProofRegistry:
                 and (job_id is None or entry["job_id"] in (None, job_id))
             ]
             superseded_by_newer = False
+            if job_id is not None:
+                prev = self._latest_bundle_jobs.get(key)
+                if prev is not None and prev[0] > job_id and prev[1] != current_head:
+                    superseded_by_newer = True
             for entry in self._runs.values():
                 if entry in current_entries:
                     continue
@@ -82,30 +109,37 @@ class ActiveProofRegistry:
                     other_job_id = entry["job_id"]
                     if job_id is not None and other_job_id is not None:
                         if other_job_id < job_id:
-                            if not entry["cancelled"].is_set():
-                                entry["cancelled"].set()
-                                stale.extend(entry["containers"])
+                            entry["cancelled"].set()
+                            for name in entry["containers"]:
+                                if name not in entry["removed_containers"]:
+                                    targets.append((entry, name))
                         elif other_job_id > job_id:
                             superseded_by_newer = True
                     else:
-                        if not entry["cancelled"].is_set():
-                            entry["cancelled"].set()
-                            stale.extend(entry["containers"])
+                        entry["cancelled"].set()
+                        for name in entry["containers"]:
+                            if name not in entry["removed_containers"]:
+                                targets.append((entry, name))
             if superseded_by_newer:
                 for cur in current_entries:
-                    if not cur["cancelled"].is_set():
-                        cur["cancelled"].set()
-                        stale.extend(cur["containers"])
+                    cur["cancelled"].set()
+                    for name in cur["containers"]:
+                        if name not in cur["removed_containers"]:
+                            targets.append((cur, name))
             else:
                 for cur in current_entries:
                     cur["bundle_key"] = key
-        for name in stale:
-            logging.info("Cancelling superseded bundle container %s for %s on %s", name, handle, gap)
-            try:
-                subprocess.run(["docker", "rm", "-f", "-v", name],
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
-            except (OSError, subprocess.SubprocessError):
-                logging.warning("Could not remove superseded bundle container %s", name, exc_info=True)
+                if job_id is not None:
+                    prev = self._latest_bundle_jobs.get(key)
+                    if prev is None or job_id >= prev[0]:
+                        self._latest_bundle_jobs[key] = (job_id, current_head)
+                        self._latest_bundle_jobs.move_to_end(key)
+                        while len(self._latest_bundle_jobs) > self.MAX_RECENT_BUNDLE_KEYS:
+                            self._latest_bundle_jobs.popitem(last=False)
+        self._remove_containers(
+            targets,
+            log_prefix=f"Cancelling superseded bundle container for {handle} on {gap}:",
+        )
 
     @contextmanager
     def track(self, pr, head, *, job_id=None):
@@ -117,6 +151,7 @@ class ActiveProofRegistry:
             "job_id": job_id,
             "cancelled": cancelled,
             "containers": set(),
+            "removed_containers": set(),
             "bundle_key": None,
         }
         with self._lock:
@@ -126,15 +161,14 @@ class ActiveProofRegistry:
             kill_now = False
             with self._lock:
                 if started:
-                    if cancelled.is_set():
+                    entry["containers"].add(name)
+                    if cancelled.is_set() and name not in entry["removed_containers"]:
                         kill_now = True
-                    else:
-                        entry["containers"].add(name)
                 else:
                     entry["containers"].discard(name)
+                    entry["removed_containers"].discard(name)
             if kill_now:
-                subprocess.run(["docker", "rm", "-f", "-v", name],
-                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+                self._remove_containers([(entry, name)])
 
         try:
             yield on_container, cancelled

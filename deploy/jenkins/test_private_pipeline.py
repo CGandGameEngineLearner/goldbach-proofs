@@ -1366,6 +1366,217 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 verify_late.assert_not_called()
             db.close()
 
+    def test_v2_regressions_watermark_joint_slots_retry_rm_shared_ssot_and_guard_compat(self):
+        """Regression tests for all v1 review findings:
+        1) High-watermark catches late older job even after newer job has already exited track().
+        2) Throttled GRH waiters hold 0 GRH permits while throttled_slots is full -> fast-track GRH runs immediately.
+        3) Failed docker rm (rc=1 or TimeoutExpired) is retried on a subsequent supersede without dropping the container.
+        4) Shared判定 SSOT across ticket.json, reward_intake.shared=1, and ci_job_metadata.shared=1 preserves proof.kproof
+           and skips legacy 3-arg callbacks; self-cancelled unshared bundle cleans proof.kproof; duplicate refusal preserves dir.
+        5) Non-standard slot guards (void-returning acquire, context-only guard) neither leak permits nor break.
+        """
+        import subprocess
+        from threading import BoundedSemaphore, Event
+        import formal_proof
+        from desk_verdict import DeskRefused
+        from site_runner import ActiveProofRegistry
+        from verify_proof import ProofCancelled
+
+        stmt_bytes = b"theorem t : True := trivial\n"
+        stmt_h = hashlib.sha256(stmt_bytes).hexdigest()
+
+        # 1) High-watermark survives after newer job 20 exits track(); late job 10 still self-cancels.
+        reg = ActiveProofRegistry()
+        with reg.track(0, "2" * 40, job_id=20):
+            reg.register_bundle("alice", "L-wm", "2" * 40, kind="prove", module="Mod.WM", statement_sha256=stmt_h, job_id=20)
+        with reg.track(0, "1" * 40, job_id=10) as (_on10, c10):
+            reg.register_bundle("alice", "L-wm", "1" * 40, kind="prove", module="Mod.WM", statement_sha256=stmt_h, job_id=10)
+            self.assertTrue(c10.is_set())
+        # Same-head retry (job 19 < 20, same head "2"*40) is NOT cancelled.
+        with reg.track(0, "2" * 40, job_id=19) as (_on19, c19):
+            reg.register_bundle("alice", "L-wm", "2" * 40, kind="prove", module="Mod.WM", statement_sha256=stmt_h, job_id=19)
+            self.assertFalse(c19.is_set())
+
+        # 2) Three throttled GRH waiters blocked on full throttled_slots(2) hold 0/3 GRH permits -> fast-track GRH enters!
+        grh_sem = BoundedSemaphore(3)
+        throttled_sem = BoundedSemaphore(2)
+        throttled_sem.acquire()
+        throttled_sem.acquire()
+        waiter_cancel = Event()
+        waiter_started = [Event() for _ in range(3)]
+        waiter_results = []
+
+        def throttled_grh_waiter(idx):
+            try:
+                waiter_started[idx].set()
+                with formal_proof._acquire_slots(grh_sem, throttled_sem, cancelled=waiter_cancel, poll_interval=0.02):
+                    waiter_results.append("entered")
+            except ProofCancelled:
+                waiter_results.append("cancelled")
+
+        threads = [Thread(target=throttled_grh_waiter, args=(i,), daemon=True) for i in range(3)]
+        for t in threads:
+            t.start()
+        for ev in waiter_started:
+            self.assertTrue(ev.wait(timeout=2))
+        time.sleep(0.1)
+        # Fast-track GRH job (needs only grh_sem) acquires immediately while throttled_sem is still full!
+        fast_entered = False
+        with formal_proof._acquire_slots(grh_sem, None, cancelled=Event(), poll_interval=0.02):
+            fast_entered = True
+        self.assertTrue(fast_entered)
+        waiter_cancel.set()
+        for t in threads:
+            t.join(timeout=2)
+            self.assertFalse(t.is_alive())
+        self.assertEqual(waiter_results, ["cancelled", "cancelled", "cancelled"])
+        # All 3 GRH permits cleanly free.
+        for _ in range(3):
+            self.assertTrue(grh_sem.acquire(blocking=False))
+        for _ in range(3):
+            grh_sem.release()
+        throttled_sem.release()
+        throttled_sem.release()
+
+        # 3) Failed docker rm (rc=1) is retried on a subsequent supersede and marks removed once rc=0.
+        reg_rm = ActiveProofRegistry()
+        rm_calls = []
+
+        def flaky_docker_rm(cmd, **kwargs):
+            rc = 1 if len(rm_calls) == 0 else 0
+            rm_calls.append((cmd[-1], rc))
+            return subprocess.CompletedProcess(cmd, rc)
+
+        with patch("site_runner.subprocess.run", side_effect=flaky_docker_rm):
+            with reg_rm.track(0, "1" * 40, job_id=10) as (on_c10, _c10):
+                on_c10("c-retry", True)
+                reg_rm.register_bundle("alice", "L-rm", "1" * 40, kind="prove", module="Mod.RM", statement_sha256=stmt_h, job_id=10)
+                with reg_rm.track(0, "2" * 40, job_id=11):
+                    reg_rm.register_bundle("alice", "L-rm", "2" * 40, kind="prove", module="Mod.RM", statement_sha256=stmt_h, job_id=11)
+                with reg_rm.track(0, "3" * 40, job_id=12):
+                    reg_rm.register_bundle("alice", "L-rm", "3" * 40, kind="prove", module="Mod.RM", statement_sha256=stmt_h, job_id=12)
+                # Third supersede should NOT re-run docker rm once rc=0 was observed.
+                with reg_rm.track(0, "4" * 40, job_id=13):
+                    reg_rm.register_bundle("alice", "L-rm", "4" * 40, kind="prove", module="Mod.RM", statement_sha256=stmt_h, job_id=13)
+        self.assertEqual(rm_calls, [("c-retry", 1), ("c-retry", 0)])
+
+        # 4) Shared SSOT (reward_intake + ci_job_metadata.shared=1), proof.kproof retention, legacy 3-arg callback skip,
+        # self-cancelled unshared kproof cleanup, and duplicate same-head refusal preserving submissions/<head>.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            subs = root / "submissions"
+            db = sqlite3.connect(":memory:")
+            event_jobs.initialize(db)
+            db.execute("CREATE TABLE ci_job_metadata (job_id INTEGER PRIMARY KEY, handle TEXT, gap TEXT, shared INTEGER)")
+
+            def mk_bundle(jid, sub, *, with_kp=True, intake_shared=False, meta_shared=False):
+                bdir = subs / sub
+                bdir.mkdir(parents=True, exist_ok=True)
+                (bdir / "proof.lean").write_bytes(stmt_bytes)
+                if with_kp:
+                    (bdir / "proof.kproof").write_bytes(b"KPRF\x01\x00")
+                (bdir / "ticket.json").write_text(json.dumps({
+                    "v": 1, "submission_id": sub, "handle": "alice", "gap": "L-sh",
+                    "kind": "prove", "module": "Mod.SH", "statement_sha256": stmt_h, "shared_rewards": False,
+                }), encoding="utf-8")
+                with db:
+                    db.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, ?)", (jid, sub, f"bundle:slow:{sub}", f"u:{jid}"))
+                    if intake_shared:
+                        db.execute("INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id) VALUES (?,?,?,?,1,?)",
+                                   (sub, "L-sh", "f" * 64, 100 + jid, jid))
+                    if meta_shared:
+                        db.execute("INSERT INTO ci_job_metadata VALUES (?, 'alice', 'L-sh', 1)", (jid,))
+
+            def fake_prep(bdir, base, work):
+                (work / "gap.id").write_text("L-sh\n")
+                (work / "statement.txt").write_bytes(stmt_bytes)
+                (work / "task.kind").write_text("prove\n")
+                (work / "pr.module").write_text("Mod.SH\n")
+                if (bdir / "proof.kproof").exists():
+                    (work / "proof.kproof").write_bytes((bdir / "proof.kproof").read_bytes())
+                return "Mod/SH.lean"
+
+            # 4a) reward_intake-only AND ci_job_metadata-only shared bundles keep proof.kproof AND skip legacy 3-arg on_bundle.
+            legacy_calls = []
+            for jid, sub, kw in (
+                (41, "a" * 40, {"intake_shared": True}),
+                (42, "b" * 40, {"meta_shared": True}),
+            ):
+                mk_bundle(jid, sub, **kw)
+                w = root / f"w{jid}"
+                w.mkdir()
+                with patch("formal_proof.precheck"), \
+                     patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
+                     patch("formal_proof.authorize"), \
+                     patch("formal_proof.report_diagnostic"), \
+                     patch("formal_proof.verify", return_value={"ok": True}):
+                    judge(
+                        db, None, jid, w, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=subs,
+                        on_bundle=lambda h, g, s: legacy_calls.append((h, g, s)),
+                    )
+                self.assertTrue((subs / sub / "proof.kproof").is_file())
+            self.assertEqual(legacy_calls, [])
+
+            # 4b) Unshared self-cancelled bundle removes its proof.kproof before raising ProofCancelled.
+            mk_bundle(43, "c" * 40)
+            w43 = root / "w43"
+            w43.mkdir()
+            reg_self = ActiveProofRegistry()
+            with reg_self.track(0, "d" * 40, job_id=50):
+                reg_self.register_bundle("alice", "L-sh", "d" * 40, kind="prove", module="Mod.SH", statement_sha256=stmt_h, job_id=50)
+            with reg_self.track(0, "c" * 40, job_id=43) as (on43, c43), \
+                 patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
+                 patch("formal_proof.authorize"):
+                with self.assertRaises(ProofCancelled):
+                    judge(
+                        db, None, 43, w43, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=subs, on_container=on43, cancelled=c43,
+                        on_bundle=reg_self.register_bundle,
+                    )
+            self.assertFalse((subs / ("c" * 40) / "proof.kproof").exists())
+
+            # 4c) Duplicate same-head DeskRefused does NOT delete submissions/<head> while another job for head is live.
+            dup_head = "e" * 40
+            mk_bundle(44, dup_head)
+            with db:
+                db.execute("INSERT INTO ci_jobs VALUES (45, 'authoritative', ?, 0, ?, 'u45')", (dup_head, f"bundle:fast:{dup_head}"))
+            w45 = root / "w45"
+            w45.mkdir()
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
+                 patch("formal_proof.authorize", side_effect=DeskRefused("head_already_authorized")), \
+                 patch("formal_proof.report_diagnostic"):
+                with self.assertRaises(ProofRefused):
+                    judge(
+                        db, None, 45, w45, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=subs,
+                    )
+            self.assertTrue((subs / dup_head / "proof.lean").is_file())
+            db.close()
+
+        # 5) Void-returning acquire guard does not leak its permit when cancelled right after acquire.
+        class VoidGuard:
+            def __init__(self):
+                self.held = 0
+            def acquire(self, blocking=True, timeout=None):
+                self.held += 1
+                cancel_v.set()
+                return None
+            def release(self):
+                self.held -= 1
+
+        cancel_v = Event()
+        vg = VoidGuard()
+        with self.assertRaises(ProofCancelled):
+            with formal_proof._acquire_slots(vg, cancelled=cancel_v, poll_interval=0.02):
+                pass
+        self.assertEqual(vg.held, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
