@@ -47,7 +47,7 @@ def publish(args):
             d.mkdir()
             os.chown(d, JUDGE_UID, JUDGE_UID)
         (source / "library.json").write_text(json.dumps(public_manifest(project, authority)))
-        cmd = ["docker", "run", "--rm", "--pull", "never", "--runtime", "runsc", "--network", "none",
+        cmd = ["docker", "run", "--rm", "--pull", "never", "--runtime", "runc", "--network", "none",
                "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pids-limit", "128",
                "--user", f"{JUDGE_UID}:{JUDGE_UID}", "--cpus", str(args.jobs), "--memory", "24g", "--memory-swap", "24g",
                "--env", "PATH=/toolchain/bin:/usr/bin:/bin", "--env", "LEAN_SYSROOT=/toolchain",

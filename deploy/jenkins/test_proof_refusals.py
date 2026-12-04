@@ -126,6 +126,8 @@ class ProofRefusalTests(unittest.TestCase):
         with patch("prepare_proof.subprocess.run", return_value=refused) as run:
             with self.assertRaisesRegex(ProofRefused, 'line 10834: "set_option"'):
                 guard(Path("/base"), Path("/work"), "imports", "/input/proof.lean")
+        cmd = run.call_args.args[0]
+        self.assertEqual(cmd[cmd.index("--runtime") + 1], "runc")
         self.assertEqual(run.call_args.kwargs["stdout"], subprocess.PIPE)
         self.assertTrue(run.call_args.kwargs["text"])
 

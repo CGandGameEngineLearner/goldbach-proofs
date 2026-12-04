@@ -1,4 +1,4 @@
-"""Optional Linux/runsc integration test against a built, pinned judge project."""
+"""Optional Linux/Docker integration tests against a built, pinned judge project."""
 
 import hashlib
 import json

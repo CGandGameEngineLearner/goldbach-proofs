@@ -262,7 +262,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         cwd=project, text=True, timeout=30,
     ).strip().replace(str(project), "/project")
     flags = [
-        "docker", "run", "--rm", "--pull", "never", "--runtime", "runsc",
+        "docker", "run", "--rm", "--pull", "never", "--runtime", "runc",
         "--network", "none", "--read-only", "--cap-drop", "ALL",
         "--security-opt", "no-new-privileges", "--pids-limit", "128",
         "--memory", lim.memory, "--memory-swap", lim.memory, "--cpus", str(lim.cpus),
@@ -553,7 +553,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
 
 
 class KProofWorker:
-    """Persistent runsc CheckLemma --serve-kproof worker for fast Stage-1 kernel verification."""
+    """Persistent CheckLemma --serve-kproof worker for fast Stage-1 kernel verification."""
 
     def __init__(self, stage_root=None):
         self._lock = Lock()
@@ -653,7 +653,7 @@ class KProofWorker:
         ).strip().replace(str(project), "/project")
         name = f"goldbach-kproof-{secrets.token_hex(8)}"
         cmd = [
-            "docker", "run", "-i", "--rm", "--name", name, "--pull", "never", "--runtime", "runsc",
+            "docker", "run", "-i", "--rm", "--name", name, "--pull", "never", "--runtime", "runc",
             "--network", "none", "--read-only", "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges", "--pids-limit", "128",
             "--memory", memory, "--memory-swap", memory, "--cpus", str(cpus),
@@ -701,7 +701,7 @@ class KProofWorker:
         marker = work / "kproof-marker"
         marker.touch()
         flags = [
-            "docker", "run", "--rm", "--pull", "never", "--runtime", "runsc",
+            "docker", "run", "--rm", "--pull", "never", "--runtime", "runc",
             "--network", "none", "--read-only", "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges", "--pids-limit", "128",
             "--memory", lim.memory, "--memory-swap", lim.memory, "--cpus", str(lim.cpus),
