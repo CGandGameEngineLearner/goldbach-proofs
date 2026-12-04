@@ -50,10 +50,6 @@ class DispatchQueuePolicy(ABC):
     def skip_next(self) -> QueuedJob | None:
         """Drop the current head job for this cycle without consuming a user's turn."""
 
-    def defer_next(self) -> QueuedJob | None:
-        """Drop the head job for this cycle after an explicit refusal while keeping its turn for next cycle."""
-        return self.skip_next()
-
     def mark_refused(self, job: QueuedJob) -> None:
         """Undo a popped job's round-robin turn after an explicit downstream refusal."""
 
@@ -285,36 +281,11 @@ class UserProblemRoundRobinPolicy(DispatchQueuePolicy):
             del self._users[user_key]
         return job
 
-    def defer_next(self) -> QueuedJob | None:
-        self._apply_restored_order()
-        if not self._users:
-            return None
-        user_key, problems = next(iter(self._users.items()))
-        problem_key, job = problems.popitem(last=False)
-        self._count -= 1
-        deferred = self._deferred_problems.setdefault(user_key, [])
-        if problem_key not in deferred:
-            deferred.append(problem_key)
-        if not problems:
-            del self._users[user_key]
-        return job
-
     def is_empty(self) -> bool:
         return self._count == 0
 
     def __len__(self) -> int:
         return self._count
-
-    def user_order(self) -> list[str]:
-        """Return active users in current round-robin order (for inspection/tests)."""
-        self._apply_restored_order()
-        return list(self._users.keys())
-
-    def problem_order(self, user_key: str) -> list[str]:
-        """Return active problems for one user in current order (for inspection/tests)."""
-        self._apply_restored_order()
-        problems = self._users.get(user_key)
-        return list(problems.keys()) if problems else []
 
     def promote_problem(self, user_key: str, problem_key: str, before_problems: set[str]) -> None:
         """Move a cross-lane promoted problem ahead of problems that arrived later."""
@@ -339,7 +310,6 @@ class UserProblemRoundRobinPolicy(DispatchQueuePolicy):
 
 _POLICIES: dict[str, type[DispatchQueuePolicy]] = {
     "round_robin": UserProblemRoundRobinPolicy,
-    "user_round_robin": UserProblemRoundRobinPolicy,
     "fifo": FifoQueuePolicy,
 }
 

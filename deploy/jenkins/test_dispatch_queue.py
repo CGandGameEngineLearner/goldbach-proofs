@@ -63,26 +63,26 @@ class DispatchQueuePolicyUnitTests(unittest.TestCase):
         ):
             self.assertEqual(policy.enqueue(job), [])
 
-        self.assertEqual(policy.user_order(), ["user:alice", "user:bob", "user:carol"])
+        self.assertEqual(policy.snapshot_state()["user_order"], ["user:alice", "user:bob", "user:carol"])
         self.assertEqual(len(policy), 6)
 
         self.assertEqual(policy.pop_next().job_id, 1)
-        self.assertEqual(policy.user_order(), ["user:bob", "user:carol", "user:alice"])
+        self.assertEqual(policy.snapshot_state()["user_order"], ["user:bob", "user:carol", "user:alice"])
 
         self.assertEqual(policy.pop_next().job_id, 4)
-        self.assertEqual(policy.user_order(), ["user:carol", "user:alice"])
+        self.assertEqual(policy.snapshot_state()["user_order"], ["user:carol", "user:alice"])
 
         self.assertEqual(policy.pop_next().job_id, 5)
-        self.assertEqual(policy.user_order(), ["user:alice", "user:carol"])
+        self.assertEqual(policy.snapshot_state()["user_order"], ["user:alice", "user:carol"])
 
         self.assertEqual(policy.enqueue(make_job(7, "user:bob", "H2")), [])
-        self.assertEqual(policy.user_order(), ["user:alice", "user:carol", "user:bob"])
+        self.assertEqual(policy.snapshot_state()["user_order"], ["user:alice", "user:carol", "user:bob"])
 
         remaining = []
         while not policy.is_empty():
             remaining.append(policy.pop_next().job_id)
         self.assertEqual(remaining, [2, 6, 7, 3])
-        self.assertEqual(policy.user_order(), [])
+        self.assertEqual(policy.snapshot_state()["user_order"], [])
         self.assertIsNone(policy.pop_next())
         self.assertIsNone(policy.peek_next())
 
@@ -126,9 +126,9 @@ class DispatchQueuePolicyUnitTests(unittest.TestCase):
 
         skipped = policy.skip_next()
         self.assertEqual(skipped.job_id, 1)
-        self.assertEqual(policy.user_order(), ["user:alice", "user:bob"])
+        self.assertEqual(policy.snapshot_state()["user_order"], ["user:alice", "user:bob"])
         self.assertEqual(policy.pop_next().job_id, 2)
-        self.assertEqual(policy.user_order(), ["user:bob"])
+        self.assertEqual(policy.snapshot_state()["user_order"], ["user:bob"])
         self.assertEqual(policy.pop_next().job_id, 3)
 
     def test_snapshot_and_restore_preserves_user_and_problem_order_across_cycles(self):
@@ -152,7 +152,7 @@ class DispatchQueuePolicyUnitTests(unittest.TestCase):
         cycle2.enqueue(make_job(11, "user:alice", "Y"))
         cycle2.enqueue(make_job(12, "user:alice", "X"))
         cycle2.enqueue(make_job(13, "user:bob", "B1"))
-        self.assertEqual(cycle2.problem_order("user:alice"), ["X", "Y"])
+        self.assertEqual(cycle2.snapshot_state()["problem_orders"]["user:alice"], ["X", "Y"])
         self.assertEqual([cycle2.pop_next().job_id, cycle2.pop_next().job_id, cycle2.pop_next().job_id], [12, 13, 11])
 
     def test_fifo_policy_and_factory(self):
@@ -817,7 +817,8 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
         stale = make_job(1, "user:alice", "L-x")
         replacement = make_job(2, "user:alice", "L-x")
         with self.assertNoLogs(level="INFO"):
-            jenkins_dispatch._record_superseded_jobs(db, [(stale, replacement)])
+            with db:
+                jenkins_dispatch._write_superseded_records(db, [(stale, replacement)])
         self.assertEqual(
             db.execute("SELECT queue_id, result FROM jenkins_dispatches WHERE job_id=1").fetchone(),
             (1001, None),
@@ -1154,10 +1155,11 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
 
             old_sha = self._write_bundle(db, submissions, 601, "alice", "L-p", module="Mod.P")
             new_sha = self._write_bundle(db, submissions, 602, "alice", "L-p", module="Mod.P")
-            jenkins_dispatch._record_superseded_jobs(
-                db,
-                [(make_job(601, "user:alice", "bundle:L-p"), make_job(602, "user:alice", "bundle:L-p"))],
-            )
+            with db:
+                jenkins_dispatch._write_superseded_records(
+                    db,
+                    [(make_job(601, "user:alice", "bundle:L-p"), make_job(602, "user:alice", "bundle:L-p"))],
+                )
             with db:
                 db.execute(
                     """INSERT OR REPLACE INTO jenkins_dispatch_superseded
@@ -1389,18 +1391,10 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
                 status, _ = desk.dispatch("/api/desk/supersede", body, {"X-Goldbach-Signature": sig}, "127.0.0.1", raw)
                 self.assertEqual(status, 400, f"expected 400 for pr={bad_pr!r}")
 
-            # 2) Legacy table without 'protected' migrates with DEFAULT 1 so GC keeps its directory.
+            # 2) Newly inserted superseded row defaults to protected=1, pruned=0 so GC preserves its directory.
             db_leg = sqlite3.connect(":memory:")
             event_jobs.initialize(db_leg)
             jenkins_dispatch.initialize(db_leg)
-            db_leg.execute("DROP TABLE jenkins_dispatch_superseded")
-            db_leg.execute("""CREATE TABLE jenkins_dispatch_superseded (
-                old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
-                pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
-                handle TEXT NOT NULL, gap TEXT NOT NULL,
-                retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
-                notified INTEGER NOT NULL DEFAULT 0, error TEXT
-            )""")
             leg_sha = "f" * 40
             (submissions / leg_sha).mkdir(parents=True, exist_ok=True)
             (submissions / leg_sha / "proof.lean").write_text("demo\n", encoding="utf-8")
@@ -1418,8 +1412,8 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
                 )
             self.assertEqual(desk_outbox.prune_stale_submissions(db_leg, submissions, now=time.time() + 25 * 3600), 0)
             self.assertEqual(
-                db_leg.execute("SELECT protected FROM jenkins_dispatch_superseded WHERE old_job_id=801").fetchone()[0],
-                1,
+                db_leg.execute("SELECT protected, pruned FROM jenkins_dispatch_superseded WHERE old_job_id=801").fetchone(),
+                (1, 0),
             )
             self.assertTrue((submissions / leg_sha).is_dir())
             db_leg.close()
@@ -1457,7 +1451,7 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
                         "INSERT INTO ci_jobs VALUES (3, 'authoritative', ?, 0, ?, 'u3')",
                         (head_a, f"bundle:fast:{head_a}"),
                     )
-                resurrection_active.append(desk_outbox._head_has_active_job(intake_conn, 0, head_a))
+                resurrection_active.append(event_jobs.head_has_active_job(intake_conn, 0, head_a))
                 return {"stored": True, "released": 1, "protected": False}
 
             with patch.object(desk_outbox, "report_superseded", side_effect=concurrent_transport):

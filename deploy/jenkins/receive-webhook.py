@@ -424,13 +424,7 @@ class Receiver(BaseHTTPRequestHandler):
                                 (submission_id,),
                             ).fetchone() is not None
                             if has_sup:
-                                has_live = probe_db.execute(
-                                    """SELECT 1 FROM ci_jobs j LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
-                                       WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ?
-                                         AND d.result IS NULL LIMIT 1""",
-                                    (submission_id,),
-                                ).fetchone() is not None
-                                already_dead = not has_live
+                                already_dead = not event_jobs.head_has_active_job(probe_db, 0, submission_id)
                 except sqlite3.Error as error:
                     logging.warning("Submission supersede check failed: %s", error)
                     self.respond_json(503, {"error": "queue_unavailable"})
@@ -484,15 +478,7 @@ class Receiver(BaseHTTPRequestHandler):
                                 (job_row[0],),
                             ).fetchone()
                             if disp is not None and disp[0] == "SUPERSEDED":
-                                has_live = db.execute(
-                                    """SELECT 1 FROM ci_jobs j
-                                       LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
-                                       WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ?
-                                         AND d.result IS NULL
-                                       LIMIT 1""",
-                                    (submission_id,),
-                                ).fetchone() is not None
-                                if not has_live:
+                                if not event_jobs.head_has_active_job(db, 0, submission_id):
                                     accepted = False
                     if not accepted:
                         # Only reclaim final_dir if scheduled 24h GC already pruned this head (pruned=1)

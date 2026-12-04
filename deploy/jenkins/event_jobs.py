@@ -3,7 +3,6 @@
 import json
 import logging
 import re
-import sqlite3
 import time
 from urllib.error import HTTPError
 
@@ -47,14 +46,46 @@ def initialize(db):
         CREATE TABLE IF NOT EXISTS intake_clock (id INTEGER PRIMARY KEY CHECK(id=1), stamp INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS desk_runs (job_id INTEGER PRIMARY KEY, run_id INTEGER UNIQUE NOT NULL);
     """)
-    cols = {row[1] for row in db.execute("PRAGMA table_info(ci_job_metadata)").fetchall()}
-    if "shared" not in cols:
-        try:
-            db.execute("ALTER TABLE ci_job_metadata ADD COLUMN shared INTEGER")
-        except sqlite3.OperationalError as exc:
-            if "duplicate column" not in str(exc).lower():
-                raise
     ensure_superseded_resurrection_guard(db)
+
+
+def ensure_superseded_table(db):
+    """Ensure jenkins_dispatch_superseded and the monotonic resurrection guard trigger exist."""
+    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_superseded (
+        old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
+        pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
+        handle TEXT NOT NULL, gap TEXT NOT NULL,
+        task_kind TEXT NOT NULL DEFAULT '', module TEXT NOT NULL DEFAULT '',
+        statement_sha256 TEXT NOT NULL DEFAULT '',
+        retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
+        notified INTEGER NOT NULL DEFAULT 0,
+        protected INTEGER NOT NULL DEFAULT 1, diag_sent INTEGER NOT NULL DEFAULT 0,
+        pruned INTEGER NOT NULL DEFAULT 0,
+        error TEXT
+    )""")
+    ensure_superseded_resurrection_guard(db)
+
+
+def head_has_active_job(db, pr, head):
+    """Return True if any non-terminal authoritative job still owns (pr, head)."""
+    tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+    if "ci_jobs" not in tables:
+        return False
+    if "jenkins_dispatches" in tables:
+        row = db.execute(
+            """SELECT 1 FROM ci_jobs j
+               LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
+               WHERE j.kind = 'authoritative' AND j.pr = ? AND j.sha = ?
+                 AND d.result IS NULL
+               LIMIT 1""",
+            (pr, head),
+        ).fetchone()
+    else:
+        row = db.execute(
+            "SELECT 1 FROM ci_jobs WHERE kind='authoritative' AND pr=? AND sha=? LIMIT 1",
+            (pr, head),
+        ).fetchone()
+    return row is not None
 
 
 def ensure_superseded_resurrection_guard(db):

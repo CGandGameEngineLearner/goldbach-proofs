@@ -4,13 +4,12 @@ import json
 import logging
 import os
 import re
-import sqlite3
 import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 from dispatch_queue import FifoQueuePolicy, QueuedJob, build_policy, configured_policy_name
-from event_jobs import ensure_superseded_resurrection_guard
+from event_jobs import ensure_superseded_table, head_has_active_job
 
 # Jenkins confirms an enqueue with a queue item and then a build. A dispatch that never
 # reaches either would hold its slot forever, so an unconfirmed dispatch expires after this.
@@ -20,37 +19,6 @@ AUTHORITATIVE_LANES = frozenset({"fast", "slow_bundle", "slow_pr"})
 SUBMISSION_SHA = re.compile(r"[0-9a-f]{40}", re.ASCII)
 COMMENT_GAP_COMMAND = re.compile(r"/goldbach-check\s+(L-[a-z0-9]+(?:-[a-z0-9]+)*)")
 SQLITE_BATCH_SIZE = 500
-
-
-def _ensure_superseded_table(db):
-    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_superseded (
-        old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
-        pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
-        handle TEXT NOT NULL, gap TEXT NOT NULL,
-        task_kind TEXT NOT NULL DEFAULT '', module TEXT NOT NULL DEFAULT '',
-        statement_sha256 TEXT NOT NULL DEFAULT '',
-        retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
-        notified INTEGER NOT NULL DEFAULT 0,
-        protected INTEGER NOT NULL DEFAULT 1, diag_sent INTEGER NOT NULL DEFAULT 0,
-        pruned INTEGER NOT NULL DEFAULT 0,
-        error TEXT
-    )""")
-    cols = {row[1] for row in db.execute("PRAGMA table_info(jenkins_dispatch_superseded)").fetchall()}
-    for col, ddl in (
-        ("task_kind", "TEXT NOT NULL DEFAULT ''"),
-        ("module", "TEXT NOT NULL DEFAULT ''"),
-        ("statement_sha256", "TEXT NOT NULL DEFAULT ''"),
-        ("protected", "INTEGER NOT NULL DEFAULT 1"),
-        ("diag_sent", "INTEGER NOT NULL DEFAULT 0"),
-        ("pruned", "INTEGER NOT NULL DEFAULT 0"),
-    ):
-        if col not in cols:
-            try:
-                db.execute(f"ALTER TABLE jenkins_dispatch_superseded ADD COLUMN {col} {ddl}")
-            except sqlite3.OperationalError as exc:
-                if "duplicate column" not in str(exc).lower():
-                    raise
-    ensure_superseded_resurrection_guard(db)
 
 
 def _ensure_queue_state_table(db):
@@ -68,7 +36,7 @@ def initialize(db):
         job_id INTEGER PRIMARY KEY, dispatched_at INTEGER NOT NULL
     )""")
     _ensure_queue_state_table(db)
-    _ensure_superseded_table(db)
+    ensure_superseded_table(db)
 
 
 TOTAL_AUTHORITATIVE_SLOTS = 13
@@ -179,20 +147,14 @@ def _parse_pr_delivery_body(body):
 def _load_job_metadata(db, job_ids):
     if not job_ids or not _table_exists(db, "ci_job_metadata"):
         return {}
-    cols = {row[1] for row in db.execute("PRAGMA table_info(ci_job_metadata)").fetchall()}
-    has_shared = "shared" in cols
     meta = {}
     ids = list(job_ids)
     for start in range(0, len(ids), SQLITE_BATCH_SIZE):
         chunk = ids[start:start + SQLITE_BATCH_SIZE]
         placeholders = ",".join("?" for _ in chunk)
-        select_cols = (
-            "job_id, handle, gap, task_kind, module, statement_sha256, shared"
-            if has_shared else
-            "job_id, handle, gap, task_kind, module, statement_sha256, NULL"
-        )
         rows = db.execute(
-            f"SELECT {select_cols} FROM ci_job_metadata WHERE job_id IN ({placeholders})",
+            f"""SELECT job_id, handle, gap, task_kind, module, statement_sha256, shared
+                FROM ci_job_metadata WHERE job_id IN ({placeholders})""",
             chunk,
         ).fetchall()
         for job_id, handle, gap, task_kind, module, statement_sha256, shared in rows:
@@ -420,7 +382,6 @@ def _write_superseded_records(db, superseded_pairs):
         if inserted:
             marked.append((stale, winner))
 
-    has_ci_jobs = _table_exists(db, "ci_jobs")
     for stale, winner in marked:
         # Only private bundles (pr == 0) with complete target identity and no remaining live job settle at Desk.
         if (
@@ -431,38 +392,20 @@ def _write_superseded_records(db, superseded_pairs):
             and stale.module
             and stale.statement_sha256
             and stale.sha != winner.sha
+            and not head_has_active_job(db, 0, stale.sha)
         ):
-            has_live = has_ci_jobs and db.execute(
-                """SELECT 1 FROM ci_jobs j
-                   LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
-                   WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ?
-                     AND d.result IS NULL
-                   LIMIT 1""",
-                (stale.sha,),
-            ).fetchone() is not None
-            if not has_live:
-                db.execute(
-                    """INSERT OR IGNORE INTO jenkins_dispatch_superseded
-                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
-                        task_kind, module, statement_sha256)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (stale.job_id, winner.job_id, stale.pr, stale.sha, winner.sha,
-                     stale.handle, stale.gap, stale.task_kind, stale.module, stale.statement_sha256),
-                )
+            db.execute(
+                """INSERT OR IGNORE INTO jenkins_dispatch_superseded
+                   (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                    task_kind, module, statement_sha256)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (stale.job_id, winner.job_id, stale.pr, stale.sha, winner.sha,
+                 stale.handle, stale.gap, stale.task_kind, stale.module, stale.statement_sha256),
+            )
         logging.info(
             "Superseded pending job %s (%s on %s) with newer job %s",
             stale.job_id, stale.user, stale.problem, winner.job_id,
         )
-
-
-def _record_superseded_jobs(db, superseded_pairs):
-    if not superseded_pairs:
-        return
-    _ensure_superseded_table(db)
-    with db:
-        if not db.in_transaction:
-            db.execute("BEGIN IMMEDIATE")
-        _write_superseded_records(db, superseded_pairs)
 
 
 def _find_newer_concurrent_job(db, job, *, job_names, submissions_dir, first_formal_job_id, formal_canary_pr):
@@ -532,6 +475,41 @@ def _find_newer_concurrent_job(db, job, *, job_names, submissions_dir, first_for
     return None
 
 
+def _enqueue_and_record(db, client, *, job_id, name, sha, pr, trigger, lane,
+                        fast_inflight, slow_inflight, on_refusal=None):
+    """Send a claimed job to Jenkins, rolling back on explicit client refusal (400/401/403/404/405)."""
+    is_fast_auth = lane == "fast"
+    is_slow_auth = lane in ("slow_bundle", "slow_pr")
+    if is_fast_auth:
+        fast_inflight += 1
+    elif is_slow_auth:
+        slow_inflight += 1
+    try:
+        queue = client.enqueue(name, {"CI_JOB_ID": job_id, "CI_HEAD": sha,
+                                      "CI_PR": pr, "CI_TRIGGER": trigger})
+    except HTTPError as error:
+        if error.code in (400, 401, 403, 404, 405):
+            with db:
+                db.execute("DELETE FROM jenkins_dispatches WHERE job_id=? AND queue_id IS NULL",
+                           (job_id,))
+                db.execute("DELETE FROM jenkins_dispatch_times WHERE job_id=?", (job_id,))
+                if on_refusal is not None:
+                    on_refusal()
+            if is_fast_auth:
+                fast_inflight -= 1
+            elif is_slow_auth:
+                slow_inflight -= 1
+        logging.warning("Jenkins enqueue for job %s returned HTTP %s", job_id, error.code)
+        return fast_inflight, slow_inflight
+    except (URLError, TimeoutError, RuntimeError) as error:
+        # Jenkins may have received the request. Reconcile instead of submitting again.
+        logging.warning("Jenkins enqueue for job %s is unconfirmed (%s)", job_id, type(error).__name__)
+        return fast_inflight, slow_inflight
+    with db:
+        db.execute("UPDATE jenkins_dispatches SET queue_id=? WHERE job_id=?", (queue, job_id))
+    return fast_inflight, slow_inflight
+
+
 def _dispatch_fifo(db, client, eligible_rows, fast_inflight, slow_inflight, prepare):
     """Legacy FIFO dispatch order: fast bundles, slow bundles, then PRs/other interleaved by job id."""
     _clear_queue_states(db)
@@ -559,31 +537,11 @@ def _dispatch_fifo(db, client, eligible_rows, fast_inflight, slow_inflight, prep
                 )
         if not claimed:
             continue
-        is_fast_auth = lane == "fast"
-        is_slow_auth = lane in ("slow_bundle", "slow_pr")
-        if is_fast_auth:
-            fast_inflight += 1
-        elif is_slow_auth:
-            slow_inflight += 1
-        try:
-            queue = client.enqueue(name, {"CI_JOB_ID": job_id, "CI_HEAD": sha,
-                                          "CI_PR": pr, "CI_TRIGGER": trigger})
-        except HTTPError as error:
-            if error.code in (400, 401, 403, 404, 405):
-                with db:
-                    db.execute("DELETE FROM jenkins_dispatches WHERE job_id=? AND queue_id IS NULL",
-                               (job_id,))
-                if is_fast_auth:
-                    fast_inflight -= 1
-                elif is_slow_auth:
-                    slow_inflight -= 1
-            logging.warning("Jenkins enqueue for job %s returned HTTP %s", job_id, error.code)
-            continue
-        except (URLError, TimeoutError, RuntimeError) as error:
-            logging.warning("Jenkins enqueue for job %s is unconfirmed (%s)", job_id, type(error).__name__)
-            continue
-        with db:
-            db.execute("UPDATE jenkins_dispatches SET queue_id=? WHERE job_id=?", (queue, job_id))
+        fast_inflight, slow_inflight = _enqueue_and_record(
+            db, client,
+            job_id=job_id, name=name, sha=sha, pr=pr, trigger=trigger, lane=lane,
+            fast_inflight=fast_inflight, slow_inflight=slow_inflight,
+        )
 
 
 def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
@@ -745,7 +703,7 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
     # Ensure tables and monotonic resurrection trigger outside write transactions, then atomically
     # commit SUPERSEDED markers together with all authoritative lane snapshots under BEGIN IMMEDIATE.
     _ensure_queue_state_table(db)
-    _ensure_superseded_table(db)
+    ensure_superseded_table(db)
     with db:
         if not db.in_transaction:
             db.execute("BEGIN IMMEDIATE")
@@ -762,6 +720,9 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
                 break
             if prepare is not None and prepare(job.job_id, job.kind, job.sha, job.pr, job.name) is False:
                 policy.skip_next()
+                if lane in AUTHORITATIVE_LANES:
+                    with db:
+                        _write_queue_state(db, lane, policy.snapshot_state())
                 continue
             claimed = 0
             superseded_concurrently = False
@@ -803,45 +764,26 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
                 continue
             if not claimed:
                 policy.skip_next()
-                continue
-            is_fast_auth = lane == "fast"
-            is_slow_auth = lane in ("slow_bundle", "slow_pr")
-            if is_fast_auth:
-                fast_inflight += 1
-            elif is_slow_auth:
-                slow_inflight += 1
-            try:
-                queue = client.enqueue(job.name, {"CI_JOB_ID": job.job_id, "CI_HEAD": job.sha,
-                                                  "CI_PR": job.pr, "CI_TRIGGER": job.trigger})
-            except HTTPError as error:
-                if error.code in (400, 401, 403, 404, 405):
-                    # Jenkins explicitly refused the request. Preserve the user's turn for next cycle.
-                    policy.mark_refused(job)
-                    if arrival_key is not None and removed_arrival is not None:
-                        active_bundle_arrivals[arrival_key] = removed_arrival
+                if lane in AUTHORITATIVE_LANES:
                     with db:
-                        db.execute("DELETE FROM jenkins_dispatches WHERE job_id=? AND queue_id IS NULL",
-                                   (job.job_id,))
-                        db.execute("DELETE FROM jenkins_dispatch_times WHERE job_id=?", (job.job_id,))
-                        if lane in AUTHORITATIVE_LANES:
-                            _write_queue_state(db, lane, policy.snapshot_state())
-                        if arrival_key is not None and removed_arrival is not None:
-                            _write_queue_state(db, "bundle_arrivals", active_bundle_arrivals)
-                    if is_fast_auth:
-                        fast_inflight -= 1
-                    elif is_slow_auth:
-                        slow_inflight -= 1
-                logging.warning("Jenkins enqueue for job %s returned HTTP %s", job.job_id, error.code)
+                        _write_queue_state(db, lane, policy.snapshot_state())
                 continue
-            except (URLError, TimeoutError, RuntimeError) as error:
-                # Jenkins may have received the request. Reconcile instead of submitting again.
-                logging.warning("Jenkins enqueue for job %s is unconfirmed (%s)", job.job_id, type(error).__name__)
-                continue
-            with db:
-                db.execute("UPDATE jenkins_dispatches SET queue_id=? WHERE job_id=?", (queue, job.job_id))
-        if lane in AUTHORITATIVE_LANES:
-            with db:
-                _write_queue_state(db, lane, policy.snapshot_state())
+
+            def _rollback_refused():
+                # Jenkins explicitly refused the request. Preserve the user's turn for next cycle.
+                policy.mark_refused(job)
+                if lane in AUTHORITATIVE_LANES:
+                    _write_queue_state(db, lane, policy.snapshot_state())
+                if arrival_key is not None and removed_arrival is not None:
+                    active_bundle_arrivals[arrival_key] = removed_arrival
+                    _write_queue_state(db, "bundle_arrivals", active_bundle_arrivals)
+
+            fast_inflight, slow_inflight = _enqueue_and_record(
+                db, client,
+                job_id=job.job_id, name=job.name, sha=job.sha, pr=job.pr, trigger=job.trigger, lane=lane,
+                fast_inflight=fast_inflight, slow_inflight=slow_inflight,
+                on_refusal=_rollback_refused,
+            )
 
 
 def collect(db, client):

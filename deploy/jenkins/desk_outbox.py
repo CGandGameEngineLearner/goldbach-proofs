@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 from desk_verdict import report_diagnostic, report_superseded, send_verdict, signed_post
-from event_jobs import desk_run_id, ensure_superseded_resurrection_guard, intake_time
+from event_jobs import desk_run_id, ensure_superseded_table, head_has_active_job, intake_time
 import failure_archive
 
 
@@ -23,37 +23,6 @@ SUBMISSION_SHA = re.compile(r"[0-9a-f]{40}", re.ASCII)
 SUPERSEDED_GC_MIN_AGE = 24 * 3600
 
 
-def _ensure_superseded_table(db):
-    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_superseded (
-        old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
-        pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
-        handle TEXT NOT NULL, gap TEXT NOT NULL,
-        task_kind TEXT NOT NULL DEFAULT '', module TEXT NOT NULL DEFAULT '',
-        statement_sha256 TEXT NOT NULL DEFAULT '',
-        retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
-        notified INTEGER NOT NULL DEFAULT 0,
-        protected INTEGER NOT NULL DEFAULT 1, diag_sent INTEGER NOT NULL DEFAULT 0,
-        pruned INTEGER NOT NULL DEFAULT 0,
-        error TEXT
-    )""")
-    cols = {row[1] for row in db.execute("PRAGMA table_info(jenkins_dispatch_superseded)").fetchall()}
-    for col, ddl in (
-        ("task_kind", "TEXT NOT NULL DEFAULT ''"),
-        ("module", "TEXT NOT NULL DEFAULT ''"),
-        ("statement_sha256", "TEXT NOT NULL DEFAULT ''"),
-        ("protected", "INTEGER NOT NULL DEFAULT 1"),
-        ("diag_sent", "INTEGER NOT NULL DEFAULT 0"),
-        ("pruned", "INTEGER NOT NULL DEFAULT 0"),
-    ):
-        if col not in cols:
-            try:
-                db.execute(f"ALTER TABLE jenkins_dispatch_superseded ADD COLUMN {col} {ddl}")
-            except sqlite3.OperationalError as exc:
-                if "duplicate column" not in str(exc).lower():
-                    raise
-    ensure_superseded_resurrection_guard(db)
-
-
 def initialize(db):
     db.execute("""CREATE TABLE IF NOT EXISTS desk_outbox (
         run INTEGER NOT NULL, attempt INTEGER NOT NULL, payload BLOB NOT NULL,
@@ -61,7 +30,7 @@ def initialize(db):
         delivered INTEGER NOT NULL DEFAULT 0, error TEXT,
         PRIMARY KEY (run, attempt)
     )""")
-    _ensure_superseded_table(db)
+    ensure_superseded_table(db)
 
 
 def mark_active_job(db, job_id, *, now=None):
@@ -261,35 +230,13 @@ def drain(db, url, secret):
                           WHERE run=? AND attempt=?""", (int(time.time()) + delay, message, run, attempt))
 
 
-def _head_has_active_job(db, pr, head):
-    """Return True if any non-terminal authoritative job still owns (pr, head)."""
-    tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    if "ci_jobs" not in tables:
-        return False
-    if "jenkins_dispatches" in tables:
-        row = db.execute(
-            """SELECT 1 FROM ci_jobs j
-               LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
-               WHERE j.kind = 'authoritative' AND j.pr = ? AND j.sha = ?
-                 AND d.result IS NULL
-               LIMIT 1""",
-            (pr, head),
-        ).fetchone()
-    else:
-        row = db.execute(
-            "SELECT 1 FROM ci_jobs WHERE kind='authoritative' AND pr=? AND sha=? LIMIT 1",
-            (pr, head),
-        ).fetchone()
-    return row is not None
-
-
 def reconcile_superseded(db, url, secret):
     """Notify Desk of queue-superseded private submissions so their unstarted leases are released."""
     if not db.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='jenkins_dispatch_superseded'"
     ).fetchone():
         return
-    _ensure_superseded_table(db)
+    ensure_superseded_table(db)
     now = int(time.time())
     desk_base = url.removesuffix("/api/verdict") + "/api/desk"
     rows = db.execute(
@@ -316,7 +263,7 @@ def reconcile_superseded(db, url, secret):
             or not statement_sha256
             or old_head == new_head
             or not SUBMISSION_SHA.fullmatch(old_head)
-            or _head_has_active_job(db, pr, old_head)
+            or head_has_active_job(db, pr, old_head)
         ):
             with db:
                 db.execute(
@@ -415,9 +362,6 @@ def _submission_safe_to_prune(db, head, tables):
         or "jenkins_dispatch_superseded" not in tables
     ):
         return False
-    sup_cols = {row[1] for row in db.execute("PRAGMA table_info(jenkins_dispatch_superseded)").fetchall()}
-    if "notified" not in sup_cols or "protected" not in sup_cols:
-        return False
     has_superseded = db.execute(
         """SELECT 1 FROM ci_jobs j
            JOIN jenkins_dispatches d ON d.job_id = j.id
@@ -462,14 +406,12 @@ def _submission_safe_to_prune(db, head, tables):
         (head,),
     ).fetchone() is not None:
         return False
-    if "ci_job_metadata" in tables:
-        meta_cols = {row[1] for row in db.execute("PRAGMA table_info(ci_job_metadata)").fetchall()}
-        if "shared" in meta_cols and db.execute(
-            """SELECT 1 FROM ci_jobs j JOIN ci_job_metadata m ON m.job_id = j.id
-               WHERE j.pr = 0 AND j.sha = ? AND m.shared = 1 LIMIT 1""",
-            (head,),
-        ).fetchone() is not None:
-            return False
+    if "ci_job_metadata" in tables and db.execute(
+        """SELECT 1 FROM ci_jobs j JOIN ci_job_metadata m ON m.job_id = j.id
+           WHERE j.pr = 0 AND j.sha = ? AND m.shared = 1 LIMIT 1""",
+        (head,),
+    ).fetchone() is not None:
+        return False
     if "failure_archive_queue" in tables and db.execute(
         "SELECT 1 FROM ci_jobs j JOIN failure_archive_queue q ON q.job_id = j.id WHERE j.pr = 0 AND j.sha = ? AND q.done = 0 LIMIT 1",
         (head,),
@@ -552,9 +494,6 @@ def try_reclaim_superseded_dir(db, submissions_dir, head):
     }
     if not _submission_safe_to_prune(db, head, live_tables):
         return False
-    sup_cols = {row[1] for row in db.execute("PRAGMA table_info(jenkins_dispatch_superseded)").fetchall()}
-    if "pruned" not in sup_cols:
-        return False
     was_pruned = db.execute(
         """SELECT 1 FROM jenkins_dispatch_superseded
            WHERE old_head = ? AND notified = 1 AND protected = 0 AND pruned = 1
@@ -585,7 +524,7 @@ def prune_stale_submissions(db, submissions_dir, *, min_age_seconds=SUPERSEDED_G
         or "jenkins_dispatch_superseded" not in tables
     ):
         return 0
-    _ensure_superseded_table(db)
+    ensure_superseded_table(db)
     timestamp = time.time() if now is None else float(now)
     removed = 0
     try:
