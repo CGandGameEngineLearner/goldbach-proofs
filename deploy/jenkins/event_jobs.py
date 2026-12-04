@@ -3,6 +3,7 @@
 import json
 import logging
 import re
+import sqlite3
 import time
 from urllib.error import HTTPError
 
@@ -32,7 +33,8 @@ def initialize(db):
             gap TEXT NOT NULL,
             task_kind TEXT NOT NULL DEFAULT '',
             module TEXT NOT NULL DEFAULT '',
-            statement_sha256 TEXT NOT NULL DEFAULT ''
+            statement_sha256 TEXT NOT NULL DEFAULT '',
+            shared INTEGER
         );
         CREATE TABLE IF NOT EXISTS reward_intake (
             seq INTEGER PRIMARY KEY AUTOINCREMENT, submission TEXT NOT NULL UNIQUE, gap TEXT NOT NULL,
@@ -45,6 +47,37 @@ def initialize(db):
         CREATE TABLE IF NOT EXISTS intake_clock (id INTEGER PRIMARY KEY CHECK(id=1), stamp INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS desk_runs (job_id INTEGER PRIMARY KEY, run_id INTEGER UNIQUE NOT NULL);
     """)
+    cols = {row[1] for row in db.execute("PRAGMA table_info(ci_job_metadata)").fetchall()}
+    if "shared" not in cols:
+        try:
+            db.execute("ALTER TABLE ci_job_metadata ADD COLUMN shared INTEGER")
+        except sqlite3.OperationalError as exc:
+            if "duplicate column" not in str(exc).lower():
+                raise
+    ensure_superseded_resurrection_guard(db)
+
+
+def ensure_superseded_resurrection_guard(db):
+    """Prevent a dead SUPERSEDED private submission_id from resurrecting in ci_jobs."""
+    tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+    if "ci_jobs" not in tables or "jenkins_dispatches" not in tables:
+        return
+    db.execute("""CREATE TRIGGER IF NOT EXISTS prevent_superseded_bundle_resurrection
+        BEFORE INSERT ON ci_jobs
+        WHEN NEW.kind = 'authoritative' AND NEW.pr = 0
+          AND EXISTS (
+              SELECT 1 FROM ci_jobs j
+              JOIN jenkins_dispatches d ON d.job_id = j.id
+              WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = NEW.sha AND d.result = 'SUPERSEDED'
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM ci_jobs j
+              LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
+              WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = NEW.sha AND d.result IS NULL
+          )
+        BEGIN
+            SELECT RAISE(IGNORE);
+        END""")
 
 
 def intake_time(db):
@@ -122,14 +155,15 @@ def sync_reward_intake(db, post):
         raise ValueError("Desk did not acknowledge intake cutoff")
 
 
-def record_job_metadata(db, job_id, *, handle, gap, task_kind="", module="", statement_sha256=""):
+def record_job_metadata(db, job_id, *, handle, gap, task_kind="", module="", statement_sha256="", shared=None):
     """Persist verified submitter/target metadata alongside a queued ci_jobs row."""
     if not isinstance(handle, str) or not handle.strip() or not isinstance(gap, str) or not gap.strip():
         return
+    shared_val = None if shared is None else (1 if shared else 0)
     db.execute(
         """INSERT OR REPLACE INTO ci_job_metadata
-           (job_id, handle, gap, task_kind, module, statement_sha256)
-           VALUES (?, ?, ?, ?, ?, ?)""",
+           (job_id, handle, gap, task_kind, module, statement_sha256, shared)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
         (
             job_id,
             handle.strip(),
@@ -137,6 +171,7 @@ def record_job_metadata(db, job_id, *, handle, gap, task_kind="", module="", sta
             task_kind.strip() if isinstance(task_kind, str) else "",
             module.strip() if isinstance(module, str) else "",
             statement_sha256.strip() if isinstance(statement_sha256, str) else "",
+            shared_val,
         ),
     )
 

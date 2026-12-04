@@ -2862,7 +2862,7 @@ class Desk:
         task_kind = body.get("kind")
         module = body.get("module")
         statement_sha256 = body.get("statement_sha256")
-        if (pr != 0
+        if (type(pr) is not int or pr != 0
                 or not isinstance(gap, str) or not gap
                 or not isinstance(head, str) or not HEAD.fullmatch(head)
                 or not isinstance(superseded_head, str) or not HEAD.fullmatch(superseded_head)

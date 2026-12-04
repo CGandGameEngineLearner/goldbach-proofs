@@ -2,7 +2,6 @@
 
 import base64
 import errno
-import fcntl
 import gzip
 import hashlib
 import hmac
@@ -16,27 +15,11 @@ import struct
 import tempfile
 import time
 import zlib
-from contextlib import closing, contextmanager
+from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import event_jobs
-
-
-@contextmanager
-def _submission_lock(submissions_dir):
-    """Hold a shared lock on the submissions directory fd during upload promotion+commit so
-    concurrent uploads proceed while reclaim (which acquires LOCK_EX) cannot delete a directory mid-upload."""
-    submissions_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-    fd = os.open(str(submissions_dir), os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_SH)
-        yield
-    finally:
-        try:
-            fcntl.flock(fd, fcntl.LOCK_UN)
-        finally:
-            os.close(fd)
 
 REPOSITORY = "CGandGameEngineLearner/goldbach-proofs"
 INSTALLATION = 186036038
@@ -421,78 +404,55 @@ class Receiver(BaseHTTPRequestHandler):
             if (stage_dir / "proof.kproof").exists():
                 os.chmod(stage_dir / "proof.kproof", 0o600)
             os.chmod(stage_dir / "ticket.json", 0o600)
-
-            with _submission_lock(submissions_dir):
-                with closing(sqlite3.connect(self.server.database, timeout=15)) as db:
-                    event_jobs.initialize(db)
-                    existing_same = db.execute(
-                        "SELECT id FROM ci_jobs WHERE kind='authoritative' AND sha=? AND pr=0 AND trigger=?",
-                        (submission_id, trigger),
-                    ).fetchone()
-                    already_superseded = False
-                    if existing_same is not None and db.execute(
-                        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='jenkins_dispatches'"
-                    ).fetchone():
-                        res = db.execute(
-                            "SELECT result FROM jenkins_dispatches WHERE job_id=?",
-                            (existing_same[0],),
-                        ).fetchone()
-                        if res is not None and res[0] == "SUPERSEDED":
-                            has_other_live = db.execute(
-                                """SELECT 1 FROM ci_jobs j
-                                   LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
-                                   WHERE j.pr = 0 AND j.sha = ?
-                                     AND d.result IS NULL
-                                   LIMIT 1""",
-                                (submission_id,),
-                            ).fetchone() is not None
-                            already_superseded = not has_other_live
-
-                    if not already_superseded:
-                        if not final_dir.exists():
-                            try:
-                                stage_dir.rename(final_dir)
-                            except OSError as exc:
-                                # A concurrent retry may have promoted its nonempty directory.
-                                if exc.errno not in (errno.EEXIST, errno.ENOTEMPTY):
-                                    raise
-                        with db:
-                            db.execute(
-                                """INSERT OR IGNORE INTO ci_jobs
-                                   (kind, sha, pr, trigger, source_delivery)
-                                   VALUES ('authoritative', ?, 0, ?, ?)""",
-                                (submission_id, trigger, f"upload:{submission_id}"),
-                            )
-                            job_row = db.execute(
-                                "SELECT id FROM ci_jobs WHERE kind='authoritative' AND sha=? AND pr=0 AND trigger=?",
-                                (submission_id, trigger),
-                            ).fetchone()
-                            if job_row is not None:
-                                event_jobs.record_job_metadata(
-                                    db,
-                                    job_row[0],
-                                    handle=ticket.get("handle", ""),
-                                    gap=ticket.get("gap", ""),
-                                    task_kind=ticket.get("kind", ""),
-                                    module=ticket.get("module", ""),
-                                    statement_sha256=ticket.get("statement_sha256", ""),
-                                )
-                            if isinstance(ticket.get("gap"), str):
-                                received = event_jobs.intake_time(db)
-                                db.execute("""INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id)
-                                    SELECT ?,?,?,?,?,id FROM ci_jobs WHERE kind='authoritative' AND sha=? AND pr=0 AND trigger=?
-                                    ON CONFLICT(submission) DO NOTHING""",
-                                    (submission_id, ticket["gap"], ticket["source_sha256"], received, ticket.get("shared_rewards") is True, submission_id, trigger))
+            if not final_dir.exists():
+                try:
+                    stage_dir.rename(final_dir)
+                except OSError as exc:
+                    # A concurrent retry may have promoted its nonempty directory.
+                    if exc.errno not in (errno.EEXIST, errno.ENOTEMPTY):
+                        raise
         except BundleError as exc:
             self.respond_json(exc.status, {"error": exc.code})
-            return
-        except sqlite3.Error as error:
-            logging.warning("Submission job enqueue failed: %s", error)
-            self.respond_json(503, {"error": "queue_unavailable"})
             return
         finally:
             if stage_dir.exists():
                 shutil.rmtree(stage_dir, ignore_errors=True)
+
+        try:
+            with closing(sqlite3.connect(self.server.database, timeout=15)) as db:
+                event_jobs.initialize(db)
+                with db:
+                    db.execute(
+                        """INSERT OR IGNORE INTO ci_jobs
+                           (kind, sha, pr, trigger, source_delivery)
+                           VALUES ('authoritative', ?, 0, ?, ?)""",
+                        (submission_id, trigger, f"upload:{submission_id}"),
+                    )
+                    job_row = db.execute(
+                        "SELECT id FROM ci_jobs WHERE kind='authoritative' AND sha=? AND pr=0 AND trigger=?",
+                        (submission_id, trigger),
+                    ).fetchone()
+                    if job_row is not None:
+                        event_jobs.record_job_metadata(
+                            db,
+                            job_row[0],
+                            handle=ticket.get("handle", ""),
+                            gap=ticket.get("gap", ""),
+                            task_kind=ticket.get("kind", ""),
+                            module=ticket.get("module", ""),
+                            statement_sha256=ticket.get("statement_sha256", ""),
+                            shared=ticket.get("shared_rewards") is True,
+                        )
+                    if isinstance(ticket.get("gap"), str):
+                        received = event_jobs.intake_time(db)
+                        db.execute("""INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id)
+                            SELECT ?,?,?,?,?,id FROM ci_jobs WHERE kind='authoritative' AND sha=? AND pr=0 AND trigger=?
+                            ON CONFLICT(submission) DO NOTHING""",
+                            (submission_id, ticket["gap"], ticket["source_sha256"], received, ticket.get("shared_rewards") is True, submission_id, trigger))
+        except sqlite3.Error as error:
+            logging.warning("Submission job enqueue failed: %s", error)
+            self.respond_json(503, {"error": "queue_unavailable"})
+            return
 
         self.respond_json(202, {
             "accepted": True,

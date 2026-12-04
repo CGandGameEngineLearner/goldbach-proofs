@@ -1,7 +1,5 @@
 """Authorize a formal proof and durably record the kernel result."""
 
-import hashlib
-import inspect
 import json
 import logging
 import os
@@ -25,7 +23,6 @@ from event_jobs import desk_run_id
 from github_revision import REPO, StaleDelivery, pull_request
 from prepare_proof import ProofRefused, prepare, prepare_bundle
 from verify_proof import (
-    ProofCancelled,
     ProofRejected,
     classify_kproof_rejection,
     grh_reached,
@@ -128,33 +125,8 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     statement = (work / "statement.txt").read_bytes()
     kind = (work / "task.kind").read_text().strip()
     module = (work / "pr.module").read_text().strip()
-    is_shared_bundle = bool(ticket.get("shared_rewards"))
-    if not is_shared_bundle and db.execute(
-        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='reward_intake'"
-    ).fetchone():
-        is_shared_bundle = db.execute(
-            "SELECT 1 FROM reward_intake WHERE submission=? AND shared=1 LIMIT 1",
-            (head,),
-        ).fetchone() is not None
     if on_bundle is not None:
-        stmt_sha = ticket.get("statement_sha256") or hashlib.sha256(statement).hexdigest()
-        params = inspect.signature(on_bundle).parameters
-        has_varkw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
-        kw_eligible = {
-            name for name, p in params.items()
-            if p.kind in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
-        }
-        extra = {
-            "task_kind": kind,
-            "module": module,
-            "statement_sha256": stmt_sha,
-            "shared": is_shared_bundle,
-            "job_id": job_id,
-        }
-        accepted = extra if has_varkw else {k: v for k, v in extra.items() if k in kw_eligible}
-        on_bundle(handle, gap, head, **accepted)
-    if cancelled is not None and cancelled.is_set():
-        raise ProofCancelled("Superseded before desk authorization")
+        on_bundle(handle, gap, head)
     try:
         authorize(desk_url, secret, pr=0, head=head, handle=handle, gap=gap,
                   run_id=run_id, statement=statement, kind=kind, module=module)
@@ -169,8 +141,6 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
         failure_archive.remove_bundle(bundle_dir)
         raise ProofRefused(reason) from None
 
-    if cancelled is not None and cancelled.is_set():
-        raise ProofCancelled("Superseded before Stage-1 verification")
     stage1_passed = False
     fast_track = False
     throttled = bool(ticket.get("throttled"))
@@ -208,7 +178,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                              "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
                 return run_id
         finally:
-            if not is_shared_bundle:
+            if not ticket.get("shared_rewards"):
                 (bundle_dir / "proof.kproof").unlink(missing_ok=True)
             (work / "proof.kproof").unlink(missing_ok=True)
 
@@ -221,7 +191,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                     throttled = True
             fast_track = not throttled
     else:
-        if not is_shared_bundle:
+        if not ticket.get("shared_rewards"):
             (bundle_dir / "proof.kproof").unlink(missing_ok=True)
         (work / "proof.kproof").unlink(missing_ok=True)
 

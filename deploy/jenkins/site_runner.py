@@ -59,40 +59,16 @@ class ActiveProofRegistry:
             subprocess.run(["docker", "rm", "-f", "-v", name],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
 
-    def register_bundle(
-        self, handle, gap, current_head, *,
-        task_kind="", module="", statement_sha256="", shared=False, job_id=0,
-    ):
+    def register_bundle(self, handle, gap, current_head):
         if not handle or not gap or not current_head:
             return
-        if shared:
-            # Shared-reward pool submissions are independent entries and must not cancel siblings.
-            return
         stale = []
-        key = (handle.casefold(), gap, task_kind or "", module or "", statement_sha256 or "")
+        key = (handle.casefold(), gap)
         with self._lock:
-            current_entries = [
-                entry for entry in self._runs.values()
-                if entry["pr"] == 0 and entry["head"] == current_head
-                and (not job_id or entry.get("job_id") in (0, None, job_id))
-            ]
-            for entry in current_entries:
-                entry["bundle_key"] = key
-                if job_id:
-                    entry["job_id"] = job_id
             for entry in self._runs.values():
-                if entry in current_entries or entry.get("bundle_key") != key:
-                    continue
-                other_job_id = entry.get("job_id") or 0
-                if entry["head"] == current_head and not (job_id and other_job_id):
-                    continue
-                if job_id and other_job_id and job_id < other_job_id:
-                    # An older job finished preparation after a newer job already registered:
-                    # cancel the older job rather than letting it cancel the newer one.
-                    for cur in current_entries:
-                        cur["cancelled"].set()
-                        stale.extend(cur["containers"])
-                else:
+                if entry["pr"] == 0 and entry["head"] == current_head:
+                    entry["bundle_key"] = key
+                elif entry.get("bundle_key") == key and entry["head"] != current_head:
                     entry["cancelled"].set()
                     stale.extend(entry["containers"])
         for name in stale:
@@ -101,13 +77,10 @@ class ActiveProofRegistry:
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
 
     @contextmanager
-    def track(self, pr, head, *, job_id=0):
+    def track(self, pr, head):
         token = object()
         cancelled = Event()
-        entry = {
-            "pr": pr, "head": head, "job_id": job_id,
-            "cancelled": cancelled, "containers": set(), "bundle_key": None,
-        }
+        entry = {"pr": pr, "head": head, "cancelled": cancelled, "containers": set(), "bundle_key": None}
         with self._lock:
             self._runs[token] = entry
 
@@ -330,7 +303,7 @@ def check_formal(job_id):
                 )
                 with failure_archive.capture(db, job_id, pr_number, head, Path(temporary), base,
                                              ROOT / "toolchains/lean-4.36.0", submissions_dir), \
-                        ACTIVE_PROOFS.track(pr_number, head, job_id=job_id) as (on_container, cancelled):
+                        ACTIVE_PROOFS.track(pr_number, head) as (on_container, cancelled):
                     run = judge(
                         db, PROOF_GITHUB, job_id, Path(temporary), base,
                         ROOT / "toolchains/lean-4.36.0", ROOT / "controller/build-ownership.sh",

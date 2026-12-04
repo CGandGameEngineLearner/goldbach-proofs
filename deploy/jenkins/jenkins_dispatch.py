@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 from dispatch_queue import FifoQueuePolicy, QueuedJob, build_policy, configured_policy_name
+from event_jobs import ensure_superseded_resurrection_guard
 
 # Jenkins confirms an enqueue with a queue item and then a build. A dispatch that never
 # reaches either would hold its slot forever, so an unconfirmed dispatch expires after this.
@@ -29,8 +30,8 @@ def _ensure_superseded_table(db):
         task_kind TEXT NOT NULL DEFAULT '', module TEXT NOT NULL DEFAULT '',
         statement_sha256 TEXT NOT NULL DEFAULT '',
         retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
-        notified INTEGER NOT NULL DEFAULT 0, cleaned INTEGER NOT NULL DEFAULT 0,
-        protected INTEGER NOT NULL DEFAULT 0, diag_sent INTEGER NOT NULL DEFAULT 0,
+        notified INTEGER NOT NULL DEFAULT 0,
+        protected INTEGER NOT NULL DEFAULT 1, diag_sent INTEGER NOT NULL DEFAULT 0,
         error TEXT
     )""")
     cols = {row[1] for row in db.execute("PRAGMA table_info(jenkins_dispatch_superseded)").fetchall()}
@@ -47,6 +48,13 @@ def _ensure_superseded_table(db):
             except sqlite3.OperationalError as exc:
                 if "duplicate column" not in str(exc).lower():
                     raise
+    ensure_superseded_resurrection_guard(db)
+
+
+def _ensure_queue_state_table(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_queue_state (
+        lane TEXT PRIMARY KEY, state TEXT NOT NULL
+    )""")
 
 
 def initialize(db):
@@ -57,9 +65,7 @@ def initialize(db):
     db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_times (
         job_id INTEGER PRIMARY KEY, dispatched_at INTEGER NOT NULL
     )""")
-    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_queue_state (
-        lane TEXT PRIMARY KEY, state TEXT NOT NULL
-    )""")
+    _ensure_queue_state_table(db)
     _ensure_superseded_table(db)
 
 
@@ -119,16 +125,21 @@ def _table_exists(db, table_name):
 
 
 def _read_bundle_ticket(submissions_dir, sha):
+    """Return (ticket_dict_or_None, read_error_bool) so I/O or decode errors fail closed."""
     if submissions_dir is None or not isinstance(sha, str) or not SUBMISSION_SHA.fullmatch(sha):
-        return None
+        return None, False
     ticket_path = submissions_dir / sha / "ticket.json"
     try:
         if not ticket_path.is_file():
-            return None
+            return None, False
         parsed = json.loads(ticket_path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None, False
     except (OSError, ValueError, TypeError):
-        return None
-    return parsed if isinstance(parsed, dict) else None
+        return None, True
+    if not isinstance(parsed, dict):
+        return None, True
+    return parsed, False
 
 
 def _parse_pr_delivery_body(body):
@@ -156,23 +167,30 @@ def _parse_pr_delivery_body(body):
 def _load_job_metadata(db, job_ids):
     if not job_ids or not _table_exists(db, "ci_job_metadata"):
         return {}
+    cols = {row[1] for row in db.execute("PRAGMA table_info(ci_job_metadata)").fetchall()}
+    has_shared = "shared" in cols
     meta = {}
     ids = list(job_ids)
     for start in range(0, len(ids), SQLITE_BATCH_SIZE):
         chunk = ids[start:start + SQLITE_BATCH_SIZE]
         placeholders = ",".join("?" for _ in chunk)
+        select_cols = (
+            "job_id, handle, gap, task_kind, module, statement_sha256, shared"
+            if has_shared else
+            "job_id, handle, gap, task_kind, module, statement_sha256, NULL"
+        )
         rows = db.execute(
-            f"""SELECT job_id, handle, gap, task_kind, module, statement_sha256
-                FROM ci_job_metadata WHERE job_id IN ({placeholders})""",
+            f"SELECT {select_cols} FROM ci_job_metadata WHERE job_id IN ({placeholders})",
             chunk,
         ).fetchall()
-        for job_id, handle, gap, task_kind, module, statement_sha256 in rows:
+        for job_id, handle, gap, task_kind, module, statement_sha256, shared in rows:
             meta[job_id] = {
                 "handle": handle,
                 "gap": gap,
                 "task_kind": task_kind or "",
                 "module": module or "",
                 "statement_sha256": statement_sha256 or "",
+                "shared": shared,
             }
     return meta
 
@@ -229,7 +247,7 @@ def _classify_job(row, name, lane, *, submissions_dir, job_metadata, shared_subm
     meta = job_metadata.get(job_id)
 
     if lane in ("fast", "slow_bundle"):
-        ticket = _read_bundle_ticket(submissions_dir, sha)
+        ticket, ticket_error = _read_bundle_ticket(submissions_dir, sha)
         handle = (meta["handle"] if meta else None) or (ticket.get("handle") if ticket else None)
         gap = (meta["gap"] if meta else None) or (ticket.get("gap") if ticket else None)
         if isinstance(handle, str) and handle.strip() and isinstance(gap, str) and gap.strip():
@@ -244,13 +262,22 @@ def _classify_job(row, name, lane, *, submissions_dir, job_metadata, shared_subm
             statement_sha256 = (meta["statement_sha256"] if meta and meta["statement_sha256"] else None) or (
                 ticket.get("statement_sha256") if ticket and isinstance(ticket.get("statement_sha256"), str) else ""
             )
-            is_shared = (bool(ticket.get("shared_rewards")) if ticket else False) or (sha in shared_submissions)
+            meta_shared = meta.get("shared") if meta else None
+            is_shared = (
+                (meta_shared == 1)
+                or (bool(ticket.get("shared_rewards")) if ticket else False)
+                or (sha in shared_submissions)
+            )
+            shared_known_false = (meta_shared == 0) or (
+                ticket is not None and not bool(ticket.get("shared_rewards"))
+            )
+            can_dedup = (not is_shared) and (not ticket_error) and shared_known_false
             return QueuedJob(
                 job_id=job_id, kind=kind, sha=sha, pr=pr, trigger=trigger, name=name,
                 lane=lane,
                 user=f"user:{clean_handle.casefold()}",
                 problem=_bundle_target_key(clean_gap, task_kind.strip(), module.strip(), statement_sha256.strip()),
-                dedup=not is_shared,
+                dedup=can_dedup,
                 handle=clean_handle,
                 gap=clean_gap,
                 task_kind=task_kind.strip(),
@@ -319,9 +346,6 @@ def _load_queue_states(db):
 def _write_queue_state(db, lane, state):
     if state is None:
         return
-    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_queue_state (
-        lane TEXT PRIMARY KEY, state TEXT NOT NULL
-    )""")
     db.execute(
         "INSERT OR REPLACE INTO jenkins_dispatch_queue_state (lane, state) VALUES (?, ?)",
         (lane, json.dumps(state, sort_keys=True, separators=(",", ":"))),
@@ -335,6 +359,7 @@ def _clear_queue_states(db):
 
 
 def _write_superseded_records(db, superseded_pairs):
+    """Record SUPERSEDED markers and Desk settlement rows inside the caller's write transaction."""
     if not superseded_pairs:
         return
     # Collapse transitive replacement chains (e.g. A -> B -> A) to the final winning job.
@@ -351,25 +376,37 @@ def _write_superseded_records(db, superseded_pairs):
             curr = nxt
         return curr
 
-    _ensure_superseded_table(db)
+    marked = []
     for stale, replacement in superseded_pairs:
         winner = final_winner(replacement)
         inserted = db.execute(
             "INSERT OR IGNORE INTO jenkins_dispatches (job_id,jenkins_job,result) VALUES (?,?,'SUPERSEDED')",
             (stale.job_id, stale.name),
         ).rowcount
-        if not inserted:
-            continue
-        # Only private bundles (pr == 0) have immutable submission IDs safe to settle & reclaim via Desk.
+        if inserted:
+            marked.append((stale, winner))
+
+    has_ci_jobs = _table_exists(db, "ci_jobs")
+    for stale, winner in marked:
+        # Only private bundles (pr == 0) with no remaining live job on old_head settle at Desk.
         if stale.pr == 0 and stale.handle and stale.gap and stale.sha != winner.sha:
-            db.execute(
-                """INSERT OR IGNORE INTO jenkins_dispatch_superseded
-                   (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
-                    task_kind, module, statement_sha256)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (stale.job_id, winner.job_id, stale.pr, stale.sha, winner.sha,
-                 stale.handle, stale.gap, stale.task_kind, stale.module, stale.statement_sha256),
-            )
+            has_live = has_ci_jobs and db.execute(
+                """SELECT 1 FROM ci_jobs j
+                   LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
+                   WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ?
+                     AND d.result IS NULL
+                   LIMIT 1""",
+                (stale.sha,),
+            ).fetchone() is not None
+            if not has_live:
+                db.execute(
+                    """INSERT OR IGNORE INTO jenkins_dispatch_superseded
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                        task_kind, module, statement_sha256)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (stale.job_id, winner.job_id, stale.pr, stale.sha, winner.sha,
+                     stale.handle, stale.gap, stale.task_kind, stale.module, stale.statement_sha256),
+                )
         logging.info(
             "Superseded pending job %s (%s on %s) with newer job %s",
             stale.job_id, stale.user, stale.problem, winner.job_id,
@@ -379,7 +416,10 @@ def _write_superseded_records(db, superseded_pairs):
 def _record_superseded_jobs(db, superseded_pairs):
     if not superseded_pairs:
         return
+    _ensure_superseded_table(db)
     with db:
+        if not db.in_transaction:
+            db.execute("BEGIN IMMEDIATE")
         _write_superseded_records(db, superseded_pairs)
 
 
@@ -597,7 +637,8 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
     lane_arrivals = {lane: {} for lane in LANE_ORDER}
     for lane in LANE_ORDER:
         for eff_order, _, job in sorted(lane_entries[lane], key=lambda item: (item[0], item[1])):
-            lane_arrivals[lane][(job.user, job.problem)] = eff_order
+            policy_problem_key = job.problem if job.dedup else f"{job.problem}#job:{job.job_id}"
+            lane_arrivals[lane][(job.user, policy_problem_key)] = eff_order
             superseded = lane_policies[lane].enqueue(job)
             if superseded:
                 superseded_pairs.extend((stale, job) for stale in superseded)
@@ -617,9 +658,13 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
                 if later_problems:
                     policy.promote_problem(user_key, problem_key, later_problems)
 
-    # Atomically commit SUPERSEDED markers together with all authoritative lane snapshots
-    # so a crash during an earlier lane never loses problem-order preservation in later lanes.
+    # Ensure tables and monotonic resurrection trigger outside write transactions, then atomically
+    # commit SUPERSEDED markers together with all authoritative lane snapshots under BEGIN IMMEDIATE.
+    _ensure_queue_state_table(db)
+    _ensure_superseded_table(db)
     with db:
+        if not db.in_transaction:
+            db.execute("BEGIN IMMEDIATE")
         _write_superseded_records(db, superseded_pairs)
         for lane in AUTHORITATIVE_LANES:
             _write_queue_state(db, lane, lane_policies[lane].snapshot_state())
