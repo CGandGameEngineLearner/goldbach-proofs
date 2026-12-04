@@ -19,6 +19,7 @@
   ],
   "role": "target",
   "imports": [
-    "Conjectures.Goldbach.LiouvilleDilationBessel"
+    "Conjectures.Goldbach.LiouvilleDilationBessel",
+    "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs"
   ]
 }
