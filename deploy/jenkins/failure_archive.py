@@ -295,6 +295,21 @@ def finalize(db, root, submissions, job, observed, tables):
                 if "jenkins_dispatches" in tables else None)
     build, result = dispatch or (None, None)
     pending = private_dir(root / ".pending") / str(job)
+    skip = db.execute("SELECT reason,delivered FROM proof_skips WHERE job_id=?", (job,)).fetchone() if "proof_skips" in tables else None
+    if skip:
+        if pending.is_dir():
+            shutil.rmtree(pending)
+        if result not in TERMINAL or (skip[0] == "newer_submission" and not skip[1]):
+            return False
+        bundle = bundle_path(submissions, pr, head)
+        if bundle and skip[0] != "duplicate_submission":
+            # A prior accepted attempt may still need this source for publication.
+            accepted = db.execute("""SELECT 1 FROM ci_jobs j JOIN desk_runs r ON r.job_id=j.id
+                JOIN desk_outbox o ON o.run=r.run_id WHERE j.pr=0 AND j.sha=?
+                AND json_extract(o.payload,'$.verdict')='ACCEPTED' LIMIT 1""", (head,)).fetchone()
+            if not accepted and bundle.is_dir():
+                shutil.rmtree(bundle)
+        return True
     outcome = payload.get("verdict") or ("REFUSED" if refusal else None)
     if result not in TERMINAL and (dispatch or not outcome):
         return False

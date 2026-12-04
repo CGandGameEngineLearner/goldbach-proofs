@@ -20,6 +20,17 @@ from prepare_proof import ProofRefused
 
 
 class FailureArchiveTests(unittest.TestCase):
+    def test_superseded_upload_is_retired_after_ack_without_a_failure_archive(self):
+        with self.db:
+            self.db.execute("INSERT INTO proof_skips(job_id,reason) VALUES(1,'newer_submission')")
+        self.finish("NOT_BUILT")
+        self.assertTrue(self.bundle.is_dir())
+        with self.db:
+            self.db.execute("UPDATE proof_skips SET delivered=1 WHERE job_id=1")
+        archive.reconcile(self.db, self.subs)
+        self.assertFalse(self.bundle.exists())
+        self.assertEqual(list(self.root.rglob("failure.json")), [])
+
     def setUp(self):
         self.base = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.root = self.base / "archive"

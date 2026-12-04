@@ -10,9 +10,10 @@ from contextlib import closing
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
-from desk_verdict import send_verdict, signed_post
+from desk_verdict import send_verdict, signed_post, signed_request
 from event_jobs import desk_run_id, intake_time
 import failure_archive
+import submission_queue
 
 
 ACTIVE_HEARTBEAT_TTL = 120
@@ -57,6 +58,11 @@ def enqueue(db, record):
     if len(payload) > 262144:
         raise ValueError("Desk verdict exceeds the API limit")
     with db:
+        if not db.in_transaction:
+            db.execute("BEGIN IMMEDIATE")
+        if submission_queue.exists(db, "proof_skips") and db.execute(
+                "SELECT 1 FROM proof_skips k JOIN desk_runs r ON r.job_id=k.job_id WHERE r.run_id=?", (run,)).fetchone():
+            raise submission_queue.SubmissionSkipped("Submission was superseded before the final verdict")
         db.execute("INSERT OR IGNORE INTO desk_outbox (run, attempt, payload) VALUES (?, ?, ?)",
                    (run, attempt, payload))
         previous = db.execute("SELECT payload FROM desk_outbox WHERE run=? AND attempt=?",
@@ -73,6 +79,8 @@ def enqueue_runner_failures(db, since, *, now=None):
     have_refusals = "proof_refusals" in tables
     refused = ("AND NOT EXISTS (SELECT 1 FROM proof_refusals f WHERE f.job_id=j.id)"
                if have_refusals else "")
+    if "proof_skips" in tables:
+        refused += " AND NOT EXISTS (SELECT 1 FROM proof_skips s WHERE s.job_id=j.id)"
     have_active = "active_formal_jobs" in tables
     cutoff = int(time.time() if now is None else now) - ACTIVE_HEARTBEAT_TTL
     not_active = ("AND NOT EXISTS (SELECT 1 FROM active_formal_jobs a WHERE a.job_id=j.id AND a.heartbeat_at>?)"
@@ -148,12 +156,15 @@ def enqueue_runner_failures(db, since, *, now=None):
         for pr, sha, run in rows:
             payload = json.dumps({"pr": pr, "head_sha": sha, "run_id": run, "run_attempt": 1,
                                   "verdict": "ERROR"}, sort_keys=True, separators=(",", ":")).encode()
-            db.execute("INSERT OR IGNORE INTO desk_outbox (run, attempt, payload) VALUES (?, 1, ?)",
-                       (run, payload))
+            db.execute(f"""INSERT OR IGNORE INTO desk_outbox (run, attempt, payload)
+                           SELECT ?,1,? FROM ci_jobs j JOIN desk_runs r ON r.job_id=j.id
+                           WHERE r.run_id=? {refused}""", (run, payload, run))
 
 
 def drain(db, url, secret):
     now = int(time.time())
+    desk = url.removesuffix("/api/verdict") + "/api/desk/"
+    submission_queue.deliver_skips(db, lambda action, body: signed_request(desk + action, secret, json.dumps(body).encode()))
     rows = db.execute("""SELECT run,attempt,payload,retries FROM desk_outbox
                          WHERE delivered=0 AND retry_at<=? ORDER BY run,attempt LIMIT 20""", (now,))
     for run, attempt, payload, retries in rows.fetchall():

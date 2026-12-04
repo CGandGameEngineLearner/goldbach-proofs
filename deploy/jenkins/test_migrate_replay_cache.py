@@ -125,6 +125,11 @@ class MigrationTests(unittest.TestCase):
                  patch("verify_proof.subprocess.run", side_effect=sandbox), patch("verify_proof.os.chown"):
                 KProofWorker.prepare_dependencies([self.base], work, self.project, self.root / "tc",
                                                   self.root / "ownership", req)
+                # Reuse the just-built pair without taking a compiler slot.
+                before = list(calls)
+                KProofWorker.prepare_dependencies([self.base], work, self.project, self.root / "tc",
+                                                  self.root / "ownership", req, cached_only=True)
+                self.assertEqual(calls, before)
             self.assertEqual((req / "dep_0.kproof").read_bytes(), b"export")
         self.assertEqual(calls, ["--threads=6", "export", "--threads=6"])
 

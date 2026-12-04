@@ -5,14 +5,18 @@ import logging
 import os
 import re
 import subprocess
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 
 import failure_archive
+import submission_queue
 import verify_proof
 from desk_outbox import enqueue, initialize
 from desk_verdict import (
     DeskRefused,
+    DeskUnavailable,
+    RETRY_HTTP_CODES,
     authorize,
     precheck,
     report_diagnostic,
@@ -64,17 +68,79 @@ def _safe_desk_call(fn, *args, **kwargs):
 
 
 def record_refusal(db, job_id, reason):
-    failure_archive.note("refused", reason=failure_archive.private_text(reason))
+    if reason in ("Task desk refused authorization: gap_already_proved",
+                  "Task desk refused authorization: submission_superseded"):
+        with db:
+            submission_queue.initialize(db)
+            db.execute("INSERT OR IGNORE INTO proof_skips(job_id,reason) VALUES(?,?)",
+                       (job_id, reason.rsplit(": ", 1)[1]))
+        raise submission_queue.SubmissionSkipped(reason)
     with db:
+        if not db.in_transaction:
+            db.execute("BEGIN IMMEDIATE")
+        if submission_queue.skipped(db, job_id):
+            raise submission_queue.SubmissionSkipped("A newer upload already retired this job")
         db.execute("""CREATE TABLE IF NOT EXISTS proof_refusals (
             job_id INTEGER PRIMARY KEY, reason TEXT NOT NULL
         )""")
         db.execute("INSERT OR IGNORE INTO proof_refusals VALUES (?, ?)", (job_id, str(reason)))
+    failure_archive.note("refused", reason=failure_archive.private_text(reason))
+
+
+@contextmanager
+def source_slot(db, job_id, base, work, gap, budget, slow_slots, grh_slots, *, fast=False,
+                throttled=False, throttled_slots=None, cancelled=None):
+    grh = grh_reached(work)
+    if budget is not None:
+        with db:
+            submission_queue.initialize(db)
+            db.execute("INSERT OR REPLACE INTO proof_weights VALUES(?,?,?)", (job_id, str(base.resolve()), 3 if grh else 1))
+        with budget.slot(grh, gap, fast=fast, throttled=throttled, cancelled=cancelled):
+            yield
+    else:
+        # Standalone replay callers may supply their own admission contexts.
+        lane = None if fast else (throttled_slots if throttled and throttled_slots is not None else slow_slots)
+        with lane or nullcontext(), (grh_slots if grh else None) or nullcontext():
+            yield
+
+
+def precheck_bundle(db, job_id, run_id, head, ticket, desk_url, secret):
+    if ticket.get("shared_rewards") is True and desk_url:
+        from event_jobs import deliver_reward_receipt
+        from desk_verdict import signed_request
+        try:
+            deliver_reward_receipt(db, job_id, lambda action, payload: signed_request(
+                desk_url.rstrip("/") + "/" + action, secret, json.dumps(payload).encode()))
+        except HTTPError as error:
+            if error.code == 429 or error.code in RETRY_HTTP_CODES:
+                raise DeskUnavailable("Waiting to register the shared-reward receipt") from error
+            raise
+        except (URLError, TimeoutError) as error:
+            raise DeskUnavailable("Waiting to register the shared-reward receipt") from error
+    return precheck(desk_url, secret, pr=0, head=head, handle=ticket["handle"], gap=ticket["gap"], run_id=run_id)
+
+
+def prequalify_replacement(db, job_id, head, work, base, bundles, desk_url, secret, retire):
+    """Run only the ordinary Desk and source guards, without binding a run or starting Lean."""
+    folder = Path(bundles) / head
+    ticket = json.loads((folder / "ticket.json").read_bytes())
+    run_id = desk_run_id(db, job_id)
+    try:
+        if not precheck_bundle(db, job_id, run_id, head, ticket, desk_url, secret):
+            return
+        prepare_bundle(folder, base, work)
+    except (DeskRefused, ProofRefused):
+        # The normal job still owns its refusal, diagnostic and bundle. Stop probing it.
+        with db:
+            db.execute("UPDATE submission_revisions SET qualified=-1 WHERE head=? AND qualified=0", (head,))
+        return
+    retire(submission_queue.qualify(db, job_id, head, ticket))
 
 
 def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_check, *,
                   desk_url, secret, submissions_dir, kproof_worker, slow_slots,
-                  throttled_slots, on_container, cancelled, grh_slots=None, on_bundle=None):
+                  throttled_slots, on_container, cancelled, grh_slots=None, on_bundle=None,
+                  source_budget=None, retire_bundles=None):
     bundle_dir = Path(submissions_dir) / head
     if not bundle_dir.is_dir():
         reason = f"Missing private submission bundle directory for {head}"
@@ -84,15 +150,11 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     handle = ticket["handle"]
     github_uid = ticket.get("github_uid")
     gap_hint = ticket["gap"]
-    if ticket.get("shared_rewards") is True and desk_url:
-        from event_jobs import deliver_reward_receipt
-        from desk_verdict import signed_request
-        deliver_reward_receipt(db, job_id, lambda action, payload: signed_request(
-            desk_url.rstrip("/") + "/" + action, secret, json.dumps(payload).encode()))
 
+    prechecked = False
     if desk_url:
         try:
-            precheck(desk_url, secret, pr=0, head=head, handle=handle, gap=gap_hint, run_id=run_id)
+            prechecked = precheck_bundle(db, job_id, run_id, head, ticket, desk_url, secret)
         except DeskRefused as error:
             reason = f"Task desk refused authorization: {error}"
             record_refusal(db, job_id, reason)
@@ -127,29 +189,48 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     module = (work / "pr.module").read_text().strip()
     if on_bundle is not None:
         on_bundle(handle, gap, head)
-    try:
-        authorize(desk_url, secret, pr=0, head=head, handle=handle, gap=gap,
-                  run_id=run_id, statement=statement, kind=kind, module=module)
-    except DeskRefused as error:
-        reason = f"Task desk refused authorization: {error}"
-        record_refusal(db, job_id, reason)
-        if desk_url:
-            _safe_desk_call(
-                report_diagnostic, desk_url, secret,
-                gap=gap, head=head, run_id=run_id, diagnostic=reason,
-            )
-        failure_archive.remove_bundle(bundle_dir)
-        raise ProofRefused(reason) from None
+
+    def select_revision():
+        if retire_bundles is not None:
+            retired = submission_queue.qualify(db, job_id, head, ticket)
+            retire_bundles(retired)
+            if submission_queue.skipped(db, job_id):
+                raise submission_queue.SubmissionSkipped("A newer eligible upload replaced this submission")
+
+    def bind_run():
+        try:
+            authorize(desk_url, secret, pr=0, head=head, handle=handle, gap=gap,
+                      run_id=run_id, statement=statement, kind=kind, module=module)
+        except DeskRefused as error:
+            reason = f"Task desk refused authorization: {error}"
+            record_refusal(db, job_id, reason)
+            if desk_url:
+                _safe_desk_call(report_diagnostic, desk_url, secret, gap=gap, head=head, run_id=run_id, diagnostic=reason)
+            failure_archive.remove_bundle(bundle_dir)
+            raise ProofRefused(reason) from None
+        if not prechecked:
+            select_revision()
+
+    if prechecked:
+        select_revision()
 
     stage1_passed = False
     fast_track = False
     throttled = bool(ticket.get("throttled"))
     has_kproof = (work / "proof.kproof").is_file()
     failure_archive.note("kproof", present=has_kproof, enabled=kproof_worker is not None)
-    if has_kproof and kproof_worker is not None:
+    early_binding = has_kproof and kproof_worker is not None
+    if early_binding:
+        bind_run()
         kproof_fallback = False
         try:
-            kproof_worker.verify_kproof(file, work, base / "lean", toolchain, ownership_check)
+            def dependency_slot():
+                return source_slot(db, job_id, base, work, gap, source_budget, slow_slots, grh_slots,
+                                   fast=not throttled, throttled=throttled, cancelled=cancelled)
+
+            kproof_worker.verify_kproof(file, work, base / "lean", toolchain, ownership_check,
+                                        dependency_slot=dependency_slot if source_budget else None,
+                                        on_container=on_container, cancelled=cancelled)
         except ProofRejected as err:
             reason = str(err)
             if is_kproof_limit_fallback(reason):
@@ -160,6 +241,8 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                 )
                 kproof_fallback = True
             else:
+                enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
+                             "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
                 failure_archive.rejected("kproof", err)
                 if desk_url:
                     if classify_kproof_rejection(reason) == "tamper":
@@ -174,8 +257,6 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                             gap=gap, head=head, run_id=run_id, diagnostic=reason,
                         )
                 failure_archive.remove_bundle(bundle_dir)
-                enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
-                             "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
                 return run_id
         finally:
             if not ticket.get("shared_rewards"):
@@ -183,6 +264,8 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
             (work / "proof.kproof").unlink(missing_ok=True)
 
         if not kproof_fallback:
+            if submission_queue.skipped(db, job_id):
+                raise submission_queue.SubmissionSkipped("A newer upload replaced this KProof")
             stage1_passed = True
             failure_archive.note("kproof_passed")
             if desk_url:
@@ -191,25 +274,21 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                     throttled = True
             fast_track = not throttled
     else:
-        if not ticket.get("shared_rewards"):
-            (bundle_dir / "proof.kproof").unlink(missing_ok=True)
         (work / "proof.kproof").unlink(missing_ok=True)
 
-    if fast_track:
-        slot_guard = nullcontext()
-    elif throttled and throttled_slots is not None:
-        slot_guard = throttled_slots
-    elif slow_slots is not None:
-        slot_guard = slow_slots
-    else:
-        slot_guard = nullcontext()
-    grh_guard = grh_slots if (grh_slots is not None and grh_reached(work)) else nullcontext()
-    with slot_guard, grh_guard:
+    def finish(verdict, manifest):
+        enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
+                     "verdict": verdict, "manifest": manifest, "run_id": run_id, "run_attempt": 1})
+
+    with source_slot(db, job_id, base, work, gap, source_budget, slow_slots, grh_slots,
+                     fast=fast_track, throttled=throttled, throttled_slots=throttled_slots, cancelled=cancelled):
+        if not early_binding:
+            bind_run()
         try:
             manifest = source_verify(file, work, base / "lean", toolchain, ownership_check,
                               on_container=on_container, cancelled=cancelled)
         except ProofRejected as err:
-            verdict, manifest = "REJECTED", None
+            finish("REJECTED", None)
             failure_archive.rejected("source", err)
             reason = str(err)
             if desk_url:
@@ -259,7 +338,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                 )
             raise
         else:
-            verdict = "ACCEPTED"
+            finish("ACCEPTED", manifest)
             if desk_url:
                 _safe_desk_call(
                     report_diagnostic, desk_url, secret,
@@ -267,15 +346,13 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                     diagnostic="ACCEPTED: authoritative clean-room Lean verification succeeded; publishing to main.",
                 )
 
-    enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
-                 "verdict": verdict, "manifest": manifest, "run_id": run_id, "run_attempt": 1})
     return run_id
 
 
 def judge(db, app, job_id, work, base, toolchain, ownership_check, *, desk_url, secret,
           on_revision=None, on_container=None, cancelled=None,
           submissions_dir=None, kproof_worker=None, slow_slots=None, throttled_slots=None,
-          grh_slots=None, on_bundle=None):
+          grh_slots=None, on_bundle=None, source_budget=None, retire_bundles=None):
     row = db.execute(
         "SELECT sha,pr,trigger FROM ci_jobs WHERE id=? AND kind='authoritative'", (job_id,),
     ).fetchone()
@@ -290,11 +367,20 @@ def judge(db, app, job_id, work, base, toolchain, ownership_check, *, desk_url, 
     ).fetchone()
     if previous is not None:
         return run_id
+    if reason := submission_queue.skipped(db, job_id):
+        raise submission_queue.SubmissionSkipped(reason[0])
 
     bundle_match = BUNDLE_TRIGGER.fullmatch(trigger or "")
     if pr == 0 and bundle_match is not None:
         if bundle_match.group(1) != head:
             raise ValueError("Bundle trigger submission ID does not match job head")
+        if ":retry:" not in trigger and submission_queue.exists(db, "reward_intake"):
+            canonical = db.execute("SELECT job_id FROM reward_intake WHERE submission=?", (head,)).fetchone()
+            if canonical and canonical[0] != job_id:
+                with db:
+                    submission_queue.initialize(db)
+                    db.execute("INSERT OR IGNORE INTO proof_skips(job_id,reason) VALUES(?,'duplicate_submission')", (job_id,))
+                raise submission_queue.SubmissionSkipped("Repeated dispatch of an existing upload")
         resolved_submissions = submissions_dir or os.environ.get("GOLDBACH_SUBMISSIONS_DIR")
         if not resolved_submissions:
             raise ValueError("Private bundle submission directory is not configured")
@@ -304,7 +390,7 @@ def judge(db, app, job_id, work, base, toolchain, ownership_check, *, desk_url, 
             kproof_worker=kproof_worker, slow_slots=slow_slots,
             throttled_slots=throttled_slots,
             on_container=on_container, cancelled=cancelled,
-            grh_slots=grh_slots, on_bundle=on_bundle,
+            grh_slots=grh_slots, on_bundle=on_bundle, source_budget=source_budget, retire_bundles=retire_bundles,
         )
 
     if not trigger.isascii() or not trigger.isdecimal() or int(trigger) < 1:
@@ -364,16 +450,14 @@ def judge(db, app, job_id, work, base, toolchain, ownership_check, *, desk_url, 
         raise StaleDelivery("The PR author did not authorize this proof and gap")
     kind = (work / "task.kind").read_text().strip()
     module = (work / "pr.module").read_text().strip()
-    try:
-        authorize(desk_url, secret, pr=pr, head=head, handle=handle, gap=gap,
-                  run_id=run_id, statement=statement, kind=kind, module=module)
-    except DeskRefused as error:
-        reason = f"Task desk refused authorization: {error}"
-        record_refusal(db, job_id, reason)
-        raise ProofRefused(reason) from None
-    slot_guard = nullcontext() if slow_slots is None else slow_slots
-    grh_guard = grh_slots if (grh_slots is not None and grh_reached(work)) else nullcontext()
-    with slot_guard, grh_guard:
+    with source_slot(db, job_id, base, work, gap, source_budget, slow_slots, grh_slots, cancelled=cancelled):
+        try:
+            authorize(desk_url, secret, pr=pr, head=head, handle=handle, gap=gap,
+                      run_id=run_id, statement=statement, kind=kind, module=module)
+        except DeskRefused as error:
+            reason = f"Task desk refused authorization: {error}"
+            record_refusal(db, job_id, reason)
+            raise ProofRefused(reason) from None
         try:
             manifest = source_verify(file, work, base / "lean", toolchain, ownership_check,
                               on_container=on_container, cancelled=cancelled)

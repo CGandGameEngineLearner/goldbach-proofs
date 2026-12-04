@@ -62,6 +62,13 @@ def enqueue_formal_checks(jobs, outbox, *, first_job_id=1):
         enqueue(outbox, "authoritative-pr", sha, conclusion,
                 f"Lean verdict for {gap}: {verdict}. Task desk run {run_id}.", pr=pr, run_id=run_id)
 
+    if jobs.execute("SELECT 1 FROM sqlite_master WHERE name='proof_skips'").fetchone():
+        for sha, pr, run in jobs.execute("""SELECT j.sha,j.pr,r.run_id FROM proof_skips k
+                JOIN ci_jobs j ON j.id=k.job_id JOIN desk_runs r ON r.job_id=j.id
+                WHERE j.pr>0 AND j.id>=?""", (first_job_id,)):
+            enqueue(outbox, "proof-skipped-pr", sha, "neutral",
+                    "The task desk marked this submission as superseded before verification.", pr=pr, run_id=run)
+
     if jobs.execute("SELECT 1 FROM sqlite_master WHERE name='proof_refusals' AND type='table'").fetchone():
         refusals = jobs.execute("""SELECT j.sha, j.pr, r.run_id, f.reason
             FROM proof_refusals f JOIN ci_jobs j ON j.id=f.job_id

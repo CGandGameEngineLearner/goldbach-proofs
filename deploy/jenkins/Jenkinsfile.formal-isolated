@@ -1,5 +1,5 @@
 pipeline {
-    agent { label 'goldbach-isolated-site' }
+    agent none
     options {
         skipDefaultCheckout()
         timeout(time: 300, unit: 'MINUTES')
@@ -7,8 +7,12 @@ pipeline {
     stages {
         stage('Formal Lean proof verification') {
             steps {
-                sh '''
-                    python3 - <<'PY'
+                script {
+                    waitUntil(initialRecurrencePeriod: 10000, quiet: true) {
+                        int outcome
+                        node('goldbach-isolated-site') {
+                            outcome = sh(returnStatus: true, script: '''
+python3 - <<'PY'
 import os
 import re
 import socket
@@ -27,12 +31,30 @@ with socket.socket(socket.AF_UNIX) as connection:
             if status != b"running\\n":
                 break
             print("Formal check still running for job " + job, flush=True)
-if status == bytes([49, 10]):
-    raise SystemExit("Lean verifier rejected the proof")
-if status != bytes([48, 10]):
-    raise SystemExit("Formal Lean proof could not be checked: " + repr(status))
-print("Formal Lean proof accepted for job " + job)
-                '''
+if status not in (b"0\\n", b"1\\n", b"3\\n", b"4\\n", b"5\\n"):
+    print("Unexpected runner response", flush=True)
+    raise SystemExit(3)
+raise SystemExit(int(status))
+PY
+''')
+                        }
+                        if (outcome == 5) {
+                            echo 'Waiting for the task desk to authorize this same run.'
+                            return false
+                        }
+                        if (outcome == 4) {
+                            currentBuild.result = 'NOT_BUILT'
+                            echo 'Verification skipped. The task desk or an existing submission already accounts for this job.'
+                        } else if (outcome == 1) {
+                            error('The submission was refused or rejected.')
+                        } else if (outcome != 0) {
+                            error('Formal verification did not complete.')
+                        } else {
+                            echo 'Formal Lean proof accepted.'
+                        }
+                        return true
+                    }
+                }
             }
         }
     }

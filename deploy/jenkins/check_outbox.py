@@ -15,6 +15,7 @@ REPO = "/repos/CGandGameEngineLearner/goldbach-proofs"
 CHECKS = {
     "authoritative-pr": "Goldbach CI / formal Lean verdict",
     "proof-refused-pr": "Goldbach CI / formal submission refused",
+    "proof-skipped-pr": "Goldbach CI / formal submission skipped",
     "advisory-pr": "Goldbach CI / Lean advisory",
     "advisory-replay": "Goldbach CI / Jenkins Lean replay",
     "grh": "Goldbach CI / GRH source",

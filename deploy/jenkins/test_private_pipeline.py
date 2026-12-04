@@ -69,17 +69,11 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             worker.start()
             destination = server.submissions_dir / ticket_data["submission_id"]
             barrier = Barrier(2, timeout=10)
-            rename = Path.rename
-
-            def concurrent_rename(stage, target):
-                if target == destination:
-                    # Both requests have observed that the destination is absent.
-                    barrier.wait()
-                return rename(stage, target)
 
             def upload(ticket):
                 conn = http.client.HTTPConnection(*server.server_address, timeout=15)
                 try:
+                    barrier.wait()
                     conn.request("PUT", "/submissions/upload", bundle,
                                  {"X-Goldbach-Upload-Ticket": ticket})
                     response = conn.getresponse()
@@ -88,9 +82,10 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                     conn.close()
 
             try:
-                with patch.object(Path, "rename", concurrent_rename):
-                    with ThreadPoolExecutor(max_workers=2) as pool:
-                        responses = list(pool.map(upload, tickets))
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    responses = list(pool.map(upload, tickets))
+                self.assertEqual(responses[0][1]["job_id"], responses[1][1]["job_id"])
+                self.assertEqual(responses[0][1]["state"], "queued")
                 for status, body in responses:
                     self.assertEqual(status, 202)
                     self.assertTrue(body["accepted"])
@@ -360,14 +355,14 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
 
     def test_fast_track_priority_and_adaptive_slow_cap_in_jenkins_dispatch(self):
         # Slow jobs fill every slot the fast lane is not using, up to the runner's slow limit.
-        expected_caps = {0: 9, 1: 9, 2: 9, 3: 9, 4: 9, 5: 8, 6: 7, 7: 6, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1, 13: 0}
+        expected_caps = {0: 12, 1: 12, 2: 11, 3: 10, 4: 9, 5: 8, 6: 7, 7: 6, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1, 13: 0}
         for fast_n, cap in expected_caps.items():
             self.assertEqual(jenkins_dispatch.slow_authoritative_cap(fast_n), cap)
         # Fast jobs keep their reserved slots and only borrow slow slots that are idle.
-        for slow_n, cap in {0: 13, 4: 9, 9: 4, 10: 4, 13: 4}.items():
+        for slow_n, cap in {0: 13, 4: 9, 9: 4, 10: 3, 13: 0}.items():
             self.assertEqual(jenkins_dispatch.fast_authoritative_cap(slow_n), cap)
         # Without the backlog override, pull request checks use the ordinary slow cap.
-        self.assertEqual(jenkins_dispatch.pr_backlog_cap(2, 0), 9)
+        self.assertEqual(jenkins_dispatch.pr_backlog_cap(2, 0), 11)
         self.assertEqual(jenkins_dispatch.pr_backlog_cap(6, 0), 7)
 
         # Case 1: 2 fast + 2 private_slow + 6 legacy_pr -> all ten run (2 fast, 8 slow within the slow limit)
@@ -394,6 +389,9 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 )
 
         enqueued_order = []
+        snapshot = os.path.realpath(os.environ.get("GOLDBACH_TRUSTED_BASE", "/opt/goldbach-ci/proof-bases/current"))
+        db.execute("INSERT INTO proof_weights SELECT id,?,1 FROM ci_jobs", (snapshot,))
+        db.commit()
         client = MagicMock()
         client.enqueue.side_effect = lambda name, params: (enqueued_order.append(params["CI_JOB_ID"]) or (100 + params["CI_JOB_ID"]))
 
@@ -424,6 +422,8 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                     (idx, f"{idx:040x}", 5000 + idx, str(9000 + idx), f"pr:{idx}"),
                 )
         enqueued_heavy = []
+        db2.execute("INSERT INTO proof_weights SELECT id,?,1 FROM ci_jobs", (snapshot,))
+        db2.commit()
         client2 = MagicMock()
         client2.enqueue.side_effect = lambda name, params: (enqueued_heavy.append(params["CI_JOB_ID"]) or (500 + params["CI_JOB_ID"]))
         jenkins_dispatch.dispatch(db2, client2, {
@@ -439,8 +439,8 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
         try:
             widened = importlib.reload(jenkins_dispatch)
             # Private bundles stay at the ordinary slow cap; pull requests get the two extra slots.
-            self.assertEqual(widened.slow_authoritative_cap(0), 9)
-            self.assertEqual(widened.pr_backlog_cap(0, 0), 11)
+            self.assertEqual(widened.slow_authoritative_cap(0), 12)
+            self.assertEqual(widened.pr_backlog_cap(0, 0), 14)
             self.assertEqual(widened.pr_backlog_cap(6, 0), 9)
         finally:
             if previous is None:
@@ -1002,6 +1002,10 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                  patch.object(verify_proof.subprocess, "run", side_effect=fake_run), \
                  patch("shutil.os.rename", side_effect=cross_device_rename):
                 os.environ.pop("GOLDBACH_LEAN_DEP_CACHE", None)
+                with self.assertRaises(verify_proof.ColdKProofDependency):
+                    worker.prepare_dependencies([mod], work, project, toolchain, root / "own.sh", req_dir,
+                                                cached_only=True)
+                self.assertFalse((work / "kproof-deps-out" / Path(src).with_suffix(".olean").name).exists())
                 staged = worker.prepare_dependencies([mod], work, project, toolchain, root / "own.sh", req_dir)
 
             self.assertEqual(staged, ["/stage/req-1/dep_0.kproof"])

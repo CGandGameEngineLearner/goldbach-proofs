@@ -10,13 +10,14 @@ import shutil
 import subprocess
 import tempfile
 import time
-from contextlib import ExitStack, suppress
+from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
 from threading import Lock
 from types import SimpleNamespace
 
 import failure_archive
 from artifact_digests import file_digest
+from source_admission import ProofCancelled
 from kernel_replay_cache import prepare_grh, prepare_imports, prepare_kproof, snapshot_generation
 from lean_dep_cache import (
     OUTSIDE_IMPORT, PinnedInputs, cached_export, compile_cached, compile_context, export_key, key as cache_key,
@@ -83,8 +84,8 @@ class ProofRejected(ValueError):
     """The trusted verifier returned a proof rejection."""
 
 
-class ProofCancelled(RuntimeError):
-    """An in-flight proof check was cancelled because a newer revision superseded it."""
+class ColdKProofDependency(Exception):
+    """A cache miss requires a weighted compiler slot."""
 
 
 def verifier_manifest(result, module, proof, read_source, kind="check", *, seconds=KERNEL_VERIFY_SECONDS, memory="16g"):
@@ -620,6 +621,18 @@ class KProofWorker:
         self._stage_root_arg = Path(stage_root) if stage_root else None
         self.stage_root = None
 
+    @contextmanager
+    def replay_turn(self, cancelled):
+        while not self._lock.acquire(timeout=1):
+            if cancelled is not None and cancelled.is_set():
+                raise ProofCancelled("Submission superseded while waiting for KProof replay")
+        try:
+            if cancelled is not None and cancelled.is_set():
+                raise ProofCancelled("Submission superseded before KProof replay")
+            yield
+        finally:
+            self._lock.release()
+
     def _ensure_stage_root(self):
         if self.stage_root is not None and self.stage_root.is_dir():
             return self.stage_root
@@ -671,15 +684,17 @@ class KProofWorker:
             self._stop_locked()
 
     @staticmethod
-    def _read_line(stdout_fd, buf, deadline):
+    def _read_line(stdout_fd, buf, deadline, cancelled=None):
         while b"\n" not in buf:
+            if cancelled is not None and cancelled.is_set():
+                raise ProofCancelled("Submission superseded during KProof replay")
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError("Timed out waiting for CheckLemma kproof daemon")
             with selectors.DefaultSelector() as sel:
                 sel.register(stdout_fd, selectors.EVENT_READ)
-                if not sel.select(remaining):
-                    raise TimeoutError("Timed out waiting for CheckLemma kproof daemon")
+                if not sel.select(min(remaining, 1) if cancelled is not None else remaining):
+                    continue
             chunk = os.read(stdout_fd, 65536)
             if not chunk:
                 raise RuntimeError("CheckLemma kproof daemon closed stdout unexpectedly")
@@ -739,7 +754,8 @@ class KProofWorker:
         self._stdout_buf = buf
 
     @staticmethod
-    def prepare_dependencies(dependencies, work, project, toolchain, ownership_check, req_dir, *, warm=False):
+    def prepare_dependencies(dependencies, work, project, toolchain, ownership_check, req_dir, *, warm=False,
+                             cached_only=False, on_container=None, cancelled=None):
         if not dependencies and not warm:
             return []
         lim = limits(work)
@@ -785,6 +801,8 @@ class KProofWorker:
         exports = {}
         export_suffix = kproof_suffix(project) if cache else ".kproof"
         for idx, name in enumerate(dependencies):
+            if cancelled is not None and cancelled.is_set():
+                raise ProofCancelled("Submission superseded while preparing dependencies")
             source = module_path(name)
             content = (project / source).read_bytes()
             (proof / source).parent.mkdir(parents=True, exist_ok=True)
@@ -796,19 +814,26 @@ class KProofWorker:
             threads = module_threads(scope, lim.cpus)
 
             def build_olean(src=source, dest=olean_dest):
+                if cached_only:
+                    raise ColdKProofDependency
                 art_name = Path(src).with_suffix(".olean").name
-                _compile_lean(compiler_flags, src, out, lim.dependency_seconds, threads).check_returncode()
+                _compile_lean(compiler_flags, src, out, lim.dependency_seconds, threads,
+                              on_container=on_container, cancelled=cancelled).check_returncode()
                 subprocess.run([
                     "bash", str(ownership_check), str(out), str(marker), str(out / art_name), "0", "1000",
                 ], check=True, timeout=30)
                 (out / art_name).replace(dest)
 
             def build_kproof(mod_name=name, kp_dest=kproof_dest):
+                if cached_only:
+                    raise ColdKProofDependency
                 kp_name = kp_dest.name
-                subprocess.run([
-                    *flags, "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(lim.export_seconds),
+                result, _ = _run_container(compiler_flags, [
+                    "--mount", f"type=bind,source={out},target=/output",
+                    "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(lim.export_seconds),
                     "/project/.lake/build/bin/checklemma", "--export-kproof", mod_name, f"/output/{kp_name}",
-                ], check=True)
+                ], on_container=on_container, cancelled=cancelled)
+                result.check_returncode()
                 subprocess.run([
                     "bash", str(ownership_check), str(out), str(marker), str(out / kp_name), "0", "1000",
                 ], check=True, timeout=30)
@@ -853,14 +878,16 @@ class KProofWorker:
                 raise RuntimeError("KProof export unavailable: " + ", ".join(missing_exports))
         if cache and staged_deps and (warm or os.environ.get("GOLDBACH_KERNEL_REPLAY", "on") == "on"):
             def certify(output, paths):
+                if cached_only:
+                    raise ColdKProofDependency
                 # req_dir contains only the guarded exports at this point; the leaf is staged later.
-                result = subprocess.run([
-                    *flags, "--mount", f"type=bind,source={req_dir},target=/deps,readonly",
+                result, _ = _run_container(compiler_flags, [
+                    "--mount", f"type=bind,source={req_dir},target=/deps,readonly",
                     "--mount", f"type=bind,source={output},target=/replay-out",
                     "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(lim.dependency_seconds),
                     "/project/.lake/build/bin/checklemma", "--certify-kproof-deps",
                     *("/deps/" + Path(path).name for path in paths),
-                ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                ], capture=True, on_container=on_container, cancelled=cancelled)
                 if result.returncode:
                     logging.info("KProof dependency certification exited %d; using full replay", result.returncode)
                 return result.returncode == 0
@@ -890,7 +917,8 @@ class KProofWorker:
             raise RuntimeError("source replay cache unavailable")
         return staged_deps
 
-    def verify_kproof(self, file, work, project, toolchain, ownership_check):
+    def verify_kproof(self, file, work, project, toolchain, ownership_check, *,
+                      dependency_slot=None, on_container=None, cancelled=None):
         kind = mode_for(work)
         check_cache(project, work)
         lim = limits(work)
@@ -912,9 +940,15 @@ class KProofWorker:
         req_dir = Path(tempfile.mkdtemp(prefix="req-", dir=stage_root))
         os.chmod(req_dir, 0o755)
         try:
-            dep_container_paths = self.prepare_dependencies(
-                dependencies, work, project, toolchain, ownership_check, req_dir,
-            )
+            args = (dependencies, work, project, toolchain, ownership_check, req_dir)
+            try:
+                dep_container_paths = self.prepare_dependencies(*args, cached_only=dependency_slot is not None,
+                                                              on_container=on_container, cancelled=cancelled)
+            except ColdKProofDependency:
+                # Drop all cache-key locks before waiting. A source job that already
+                # owns capacity may need the very same key to finish and release it.
+                with dependency_slot():
+                    dep_container_paths = self.prepare_dependencies(*args, on_container=on_container, cancelled=cancelled)
             stmt_stage = req_dir / "statement.txt"
             shutil.copyfile(work / "statement.txt", stmt_stage)
             os.chmod(stmt_stage, 0o644)
@@ -936,7 +970,7 @@ class KProofWorker:
                 fields.append(f"/stage/{req_dir.name}/deps.kernel")
             req_line = "\t".join(fields) + "\n"
 
-            with self._lock:
+            with self.replay_turn(cancelled):
                 self._ensure_started_locked(project, toolchain, lim.memory, lim.cpus)
                 proc = self._proc
                 buf = self._stdout_buf
@@ -945,13 +979,13 @@ class KProofWorker:
                     proc.stdin.write(req_line.encode("utf-8"))
                     proc.stdin.flush()
                     deadline = time.monotonic() + lim.kproof_seconds
-                    header = self._read_line(proc.stdout.fileno(), buf, deadline)
+                    header = self._read_line(proc.stdout.fileno(), buf, deadline, cancelled)
                     match = re.fullmatch(r"BEGIN_RESULT ([0-9]+) ([0-9]+)", header.strip())
                     if not match:
                         raise RuntimeError(f"Malformed kproof result header: {header!r}")
                     code, count = int(match[1]), int(match[2])
-                    out_lines = [self._read_line(proc.stdout.fileno(), buf, deadline) for _ in range(count)]
-                    footer = self._read_line(proc.stdout.fileno(), buf, deadline)
+                    out_lines = [self._read_line(proc.stdout.fileno(), buf, deadline, cancelled) for _ in range(count)]
+                    footer = self._read_line(proc.stdout.fileno(), buf, deadline, cancelled)
                     if footer.strip() != "END_RESULT":
                         raise RuntimeError(f"Malformed kproof result footer: {footer!r}")
                 except TimeoutError:

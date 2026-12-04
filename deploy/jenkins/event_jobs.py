@@ -7,6 +7,7 @@ import time
 from urllib.error import HTTPError
 
 from event_routes import route
+import submission_queue
 
 SHA = re.compile(r"[0-9a-f]{40}")
 
@@ -36,6 +37,7 @@ def initialize(db):
         CREATE TABLE IF NOT EXISTS intake_clock (id INTEGER PRIMARY KEY CHECK(id=1), stamp INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS desk_runs (job_id INTEGER PRIMARY KEY, run_id INTEGER UNIQUE NOT NULL);
     """)
+    submission_queue.initialize(db)
 
 
 def intake_time(db):

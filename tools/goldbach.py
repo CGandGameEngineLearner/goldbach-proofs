@@ -1520,6 +1520,8 @@ def show_status(state, *, as_json=False, wait=False, poll_seconds=10):
         print(f"Superseded: @{info['superseded_by']}"
               + (f" (run {info['superseded_run_id']})" if info.get("superseded_run_id") else "")
               + (f", head {info['superseded_head'][:12]}" if info.get("superseded_head") else ""))
+    if info.get("state") == "released" and info.get("release_reason") == "newer_submission":
+        print("Verification stopped because your newer upload for this task took its place.")
     if info.get("state") == "released" and info.get("release_reason") == "superseded":
         print("Hint:       another account's accepted proof settled this task. Your proof was not "
               "verified — do not resubmit it here; ask the maintainers for a parallel-attempt credit "

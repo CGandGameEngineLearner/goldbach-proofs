@@ -17,6 +17,10 @@ class DeskRefused(ValueError):
     """The task desk deterministically refused authorization for this submission."""
 
 
+class DeskUnavailable(OSError):
+    """Keep this job and its original run ID for another authorization attempt."""
+
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args):
         return None
@@ -80,7 +84,11 @@ def _post_authorize(url, secret, payload):
             except (OSError, ValueError, TypeError):
                 pass
             raise DeskRefused(reason) from None
+        if error.code in RETRY_HTTP_CODES or error.code == 429:
+            raise DeskUnavailable(f"Desk authorization returned HTTP {error.code}") from error
         raise
+    except (TimeoutError, URLError) as error:
+        raise DeskUnavailable("Desk authorization is temporarily unavailable") from error
 
 
 def precheck(url, secret, *, pr, head, handle, gap, run_id):
