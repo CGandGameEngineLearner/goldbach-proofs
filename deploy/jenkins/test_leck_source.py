@@ -103,6 +103,16 @@ class JudgeContract(unittest.TestCase):
                 with self.subTest(code=code, change=change), self.assertRaises(judge.JudgeError):
                     self.decode({**report, **change}, code, kind="refute")
 
+    def test_issuer_error_is_private_and_bound_to_the_request(self):
+        report = {"outcome": "incomplete", "code": "reference_goal_error", "reason": "unknown\nconstant 'example'"}
+        with self.assertRaises(judge.JudgeError) as failed:
+            self.decode(report, 2)
+        self.assertNotIn("example", str(failed.exception))
+        self.assertEqual(failed.exception.private_diagnostic, "reference_goal_error: unknown constant 'example'")
+        with self.assertRaises(judge.JudgeError) as stale:
+            self.decode(report, 2, token="previous-attempt")
+        self.assertIsNone(stale.exception.private_diagnostic)
+
     def test_resource_limits_and_incomplete_reports_do_not_refuse_a_proof(self):
         for code in (2, 124, 125, 137):
             with self.subTest(code=code), self.assertRaises(judge.JudgeError):
