@@ -436,6 +436,7 @@ function messageRow(label, link) {
 }
 
 function programOf(gap) {
+  if (!topic && programs.has(gap.program)) return gap.program;
   if (programs.has(gap.route_id)) return gap.route_id;
   if (programs.has(gap.track)) return gap.track;
   if (programs.has(gap.program)) return gap.program;
