@@ -33,6 +33,7 @@ def _ensure_superseded_table(db):
         retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
         notified INTEGER NOT NULL DEFAULT 0,
         protected INTEGER NOT NULL DEFAULT 1, diag_sent INTEGER NOT NULL DEFAULT 0,
+        pruned INTEGER NOT NULL DEFAULT 0,
         error TEXT
     )""")
     cols = {row[1] for row in db.execute("PRAGMA table_info(jenkins_dispatch_superseded)").fetchall()}
@@ -42,6 +43,7 @@ def _ensure_superseded_table(db):
         ("statement_sha256", "TEXT NOT NULL DEFAULT ''"),
         ("protected", "INTEGER NOT NULL DEFAULT 1"),
         ("diag_sent", "INTEGER NOT NULL DEFAULT 0"),
+        ("pruned", "INTEGER NOT NULL DEFAULT 0"),
     ):
         if col not in cols:
             try:
@@ -536,7 +538,8 @@ def _sweep_trashed_submissions(root, *, max_delete=50):
 
 def try_reclaim_superseded_dir(db, submissions_dir, head):
     """Inside the caller's BEGIN IMMEDIATE transaction, atomically reclaim submissions/<head>
-    ONLY if it already satisfies the exact same Desk-settled, unshared, unreferenced GC rules."""
+    ONLY if scheduled 24h GC already pruned this head (pruned=1) and all GC safety checks still pass.
+    Never shortens the 24h retention window for an original bundle that GC has not pruned."""
     if not submissions_dir or not isinstance(head, str) or not SUBMISSION_SHA.fullmatch(head):
         return False
     entry = Path(submissions_dir) / head
@@ -548,6 +551,21 @@ def try_reclaim_superseded_dir(db, submissions_dir, head):
         row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
     }
     if not _submission_safe_to_prune(db, head, live_tables):
+        return False
+    sup_cols = {row[1] for row in db.execute("PRAGMA table_info(jenkins_dispatch_superseded)").fetchall()}
+    if "pruned" not in sup_cols:
+        return False
+    was_pruned = db.execute(
+        """SELECT 1 FROM jenkins_dispatch_superseded
+           WHERE old_head = ? AND notified = 1 AND protected = 0 AND pruned = 1
+           LIMIT 1""",
+        (head,),
+    ).fetchone() is not None
+    has_unpruned = db.execute(
+        "SELECT 1 FROM jenkins_dispatch_superseded WHERE old_head = ? AND pruned = 0 LIMIT 1",
+        (head,),
+    ).fetchone() is not None
+    if not was_pruned or has_unpruned:
         return False
     return _atomic_remove_submission_dir(entry)
 
@@ -604,6 +622,12 @@ def prune_stale_submissions(db, submissions_dir, *, min_age_seconds=SUPERSEDED_G
             if not _submission_safe_to_prune(db, entry.name, live_tables):
                 continue
             if _atomic_remove_submission_dir(entry):
+                db.execute(
+                    """UPDATE jenkins_dispatch_superseded
+                       SET pruned = 1
+                       WHERE old_head = ? AND notified = 1 AND protected = 0""",
+                    (entry.name,),
+                )
                 removed += 1
     return removed
 

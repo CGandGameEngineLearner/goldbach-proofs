@@ -2183,11 +2183,19 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
             self.assertTrue((subs1 / head_a / "proof.lean").is_file())
             self.assertTrue((subs1 / head_a / "ticket.json").is_file())
 
-            # 2) P2: Settled head restored by a 503-failed interleaved upload is reclaimed cleanly on next 409 retry.
+            # 2) Fresh settled originals (<24h, pruned=0) MUST keep their 24h retention on 409 retry (both fast & slow lanes);
+            # once real 24h GC marks pruned=1, a post-503 recreated orphan IS reclaimed cleanly on next 409 retry.
             db2 = root / "p2.db"
             subs2 = root / "subs2"
-            head_c = "c" * 40
+            head_c, head_fast = "c" * 40, "d" * 40
+            kproof_bytes = b"KPRF\x01\x00\x01\x02\x03"
             ticket_c = dict(ticket_a, submission_id=head_c)
+            ticket_fast = dict(
+                ticket_a,
+                submission_id=head_fast,
+                kproof_sha256=hashlib.sha256(kproof_bytes).hexdigest(),
+            )
+            blob_fast = webhook_mod.pack_submission_bundle(proof_bytes, kproof_bytes)
             with sqlite3.connect(str(db2), timeout=15) as c2:
                 event_jobs.initialize(c2)
                 jenkins_dispatch.initialize(c2)
@@ -2201,7 +2209,46 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
                        VALUES (1, 2, 0, ?, ?, 'alice', 'L-p1', 'prove', 'Mod.P1', ?, 1, 0)""",
                     (head_c, head_b, "a" * 64),
                 )
-            # Simulate an orphan directory left behind by an interleaved 503 after rename.
+                c2.execute("INSERT INTO ci_jobs VALUES (3, 'authoritative', ?, 0, ?, 'u3')", (head_fast, f"bundle:fast:{head_fast}"))
+                c2.execute("INSERT INTO jenkins_dispatches VALUES (3, 'ci', NULL, NULL, 'SUPERSEDED')")
+                c2.execute(
+                    """INSERT INTO jenkins_dispatch_superseded
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                        task_kind, module, statement_sha256, notified, protected)
+                       VALUES (3, 4, 0, ?, ?, 'alice', 'L-p1', 'prove', 'Mod.P1', ?, 1, 0)""",
+                    (head_fast, head_b, "a" * 64),
+                )
+            for h, t, kp in ((head_c, ticket_c, None), (head_fast, ticket_fast, kproof_bytes)):
+                (subs2 / h).mkdir(parents=True)
+                (subs2 / h / "proof.lean").write_bytes(proof_bytes)
+                if kp is not None:
+                    (subs2 / h / "proof.kproof").write_bytes(kp)
+                (subs2 / h / "ticket.json").write_text(json.dumps(t), encoding="utf-8")
+            # At T=0 and T=23h, scheduled GC removes 0; 409 retries on both slow and fast lanes preserve all files.
+            with sqlite3.connect(str(db2), timeout=15) as c2:
+                self.assertEqual(desk_outbox.prune_stale_submissions(c2, subs2, now=time.time()), 0)
+                self.assertEqual(desk_outbox.prune_stale_submissions(c2, subs2, now=time.time() + 23 * 3600), 0)
+            for h, t, b_payload, has_kp in (
+                (head_c, ticket_c, blob, False),
+                (head_fast, ticket_fast, blob_fast, True),
+            ):
+                r_fresh = []
+                webhook_mod.Receiver.do_PUT(make_handler(db2, subs2, t, b_payload, r_fresh))
+                self.assertEqual(r_fresh[0][0], 409)
+                self.assertTrue((subs2 / h / "proof.lean").is_file())
+                self.assertTrue((subs2 / h / "ticket.json").is_file())
+                if has_kp:
+                    self.assertTrue((subs2 / h / "proof.kproof").is_file())
+            # Now run real 24h GC -> removes both originals and sets pruned=1.
+            with sqlite3.connect(str(db2), timeout=15) as c2:
+                self.assertEqual(desk_outbox.prune_stale_submissions(c2, subs2, now=time.time() + 25 * 3600), 2)
+                self.assertEqual(
+                    c2.execute("SELECT old_job_id, pruned FROM jenkins_dispatch_superseded ORDER BY old_job_id").fetchall(),
+                    [(1, 1), (3, 1)],
+                )
+            self.assertFalse((subs2 / head_c).exists())
+            self.assertFalse((subs2 / head_fast).exists())
+            # Simulate an orphan directory left behind by an interleaved 503 after real GC -> next 409 reclaims it.
             (subs2 / head_c).mkdir(parents=True)
             (subs2 / head_c / "proof.lean").write_bytes(proof_bytes)
             (subs2 / head_c / "ticket.json").write_text(json.dumps(ticket_c), encoding="utf-8")

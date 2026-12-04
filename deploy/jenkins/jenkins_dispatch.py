@@ -32,6 +32,7 @@ def _ensure_superseded_table(db):
         retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
         notified INTEGER NOT NULL DEFAULT 0,
         protected INTEGER NOT NULL DEFAULT 1, diag_sent INTEGER NOT NULL DEFAULT 0,
+        pruned INTEGER NOT NULL DEFAULT 0,
         error TEXT
     )""")
     cols = {row[1] for row in db.execute("PRAGMA table_info(jenkins_dispatch_superseded)").fetchall()}
@@ -41,6 +42,7 @@ def _ensure_superseded_table(db):
         ("statement_sha256", "TEXT NOT NULL DEFAULT ''"),
         ("protected", "INTEGER NOT NULL DEFAULT 1"),
         ("diag_sent", "INTEGER NOT NULL DEFAULT 0"),
+        ("pruned", "INTEGER NOT NULL DEFAULT 0"),
     ):
         if col not in cols:
             try:

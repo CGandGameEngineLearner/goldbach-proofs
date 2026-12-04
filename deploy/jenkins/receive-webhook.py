@@ -495,8 +495,8 @@ class Receiver(BaseHTTPRequestHandler):
                                 if not has_live:
                                     accepted = False
                     if not accepted:
-                        # Only reclaim final_dir if Desk already settled it as unprotected and all GC
-                        # safety checks pass (preserving any freshly-202'd unsettled original).
+                        # Only reclaim final_dir if scheduled 24h GC already pruned this head (pruned=1)
+                        # and all GC safety checks still pass (preserving the full 24h retention window).
                         desk_outbox.try_reclaim_superseded_dir(db, submissions_dir, submission_id)
                     if accepted:
                         event_jobs.record_job_metadata(
