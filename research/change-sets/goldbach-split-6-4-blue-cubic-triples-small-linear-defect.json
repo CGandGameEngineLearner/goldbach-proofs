@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "54fd389191e4336c8533693a08e66dc2f8d69285",
+  "request_id": "goldbach-split-6-4-blue-cubic-triples-small-linear-defect",
+  "parent": {
+    "id": "L-goldbach-polynomial-triple-collisions",
+    "statement_sha256": "2414de76d556e82feecd032a98e4c263a5ec798ba2bb38940b02736d0ceb13fc"
+  },
+  "motivation": {
+    "zh": "蓝队 · 把 #6.4 三次路线说明真正由 CubicFixedLinearDefect 支撑的小指标和差半单独登记为可证任务",
+    "en": "Blue · Register the small-index-sum-defect half of the #6.4 cubic route note that CubicFixedLinearDefect actually supports"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-cubic-triples-small-linear-defect",
+      "statement": "by\n  classical\n  exact ∀ P : Polynomial ℤ, P.natDegree = 3 → ∀ ε : ℝ, 0 < ε →\n    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 M →\n      let wt := fun (x : Fin 3 → (↥A)) => ∑ i, P.eval ((x i : ℕ) : ℤ)\n      let lin := fun (x : Fin 3 → (↥A)) => ∑ i, ((x i : ℕ) : ℤ)\n      let triples := (Finset.univ : Finset ((Fin 3 → (↥A)) × (Fin 3 → (↥A))))\n      ((triples.filter (fun z => wt z.1 = wt z.2 ∧\n        ((lin z.1 - lin z.2).natAbs : ℝ) ≤ (M : ℝ)^(1/4 : ℝ))).card : ℝ) ≤\n        C * (M : ℝ)^(1/4 + ε) * (A.card : ℝ)^3",
+      "plain_statement": {
+        "zh": "蓝队 · 控制小指标和差的三次等和三元组",
+        "en": "Blue · Bound cubic equal-value triple collisions with small differences of index sums"
+      },
+      "brief": {
+        "zh": "固定整系数三次多项式 P 与任意支撑 A⊆[1,M]。两组有序三元组的 P 值等和，指标和之差的绝对值不超过 M^(1/4)（不要求无共享指标）。待证其数目至多 C M^(1/4+ε)|A|³。这是 #6.4 路线说明里真正由已核验模块支撑的小差半：对每个固定整数 h，已核验的 CubicFixedLinearDefect 给该纤维 ≤ C M^ε|A|³；把 h 在 [−⌊M^(1/4)⌋, ⌊M^(1/4)⌋] 上求和（2⌊M^(1/4)⌋+1 ≤ 3M^(1/4) 个整数）即得目标，常数 3C。共享指标由同一纤维界直接覆盖，不需要额外的二元碰撞估计。大差盒 |h| > M^(1/4) 是完整六阶矩的开放核心，由 L-goldbach-blue-cubic-triples-large-linear-defect 单独承担，不在本题范围。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Fix an integral cubic polynomial P and any support A in [1,M]. Count pairs of ordered triples with equal P-sums and index-sum difference of absolute value at most M^(1/4) (no disjointness needed). The target is C M^(1/4+ε)|A|³. This is the small-defect half that the #6.4 route note actually supports with verified modules: for each fixed integer h the verified CubicFixedLinearDefect gives ≤ C M^ε|A|³ on that fiber; summing over the 2⌊M^(1/4)⌋+1 integers h in [−⌊M^(1/4)⌋, ⌊M^(1/4)⌋] (at most 3M^(1/4) of them) gives the target with constant 3C. Shared indices are covered directly by the same fiber bound and need no separate pair-collision estimate. The large-defect box |h| > M^(1/4) is the open full sixth moment and stays with L-goldbach-blue-cubic-triples-large-linear-defect. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1093/imrn/rnab113",
+      "program": "exceptions",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-cubic-fixed-linear-defect"
+      ],
+      "route": "exceptions",
+      "assumptions": [
+        "Both triples lie in the same arbitrary support in [1,M]; shared indices are allowed; the index-sum difference has absolute value at most M^(1/4)."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-cubic-triples-small-linear-defect"
+      ],
+      "output": "L-goldbach-polynomial-triple-collisions",
+      "explanation": {
+        "zh": "原冻结三次大差题只数 |h| > M^(1/4) 且无共享指标的对；#6.4 路线说明里“用已证固定指标和差界支付 O(M^(1/4)) 个小差切片”的那一步没有对应任务。本题补上小差半（允许共享指标），使三次路线的组合可以由已核验的 CubicFixedLinearDefect 逐步落地；大差盒以及共享指标在大差侧的支付仍由原题与二元碰撞估计承担。两者合起来才是完整三次六阶矩，本题单独不推出父题。",
+        "en": "The frozen cubic large-defect task counts only disjoint pairs with |h| > M^(1/4); the #6.4 route note's step of paying the O(M^(1/4)) small-defect slices from the verified fixed-difference bound had no matching task. This task supplies the small-defect half (shared indices allowed) so the cubic route's combination can be landed from the verified CubicFixedLinearDefect; the large-defect box and the shared-index payment on the large side still belong to the original task and the pair-collision estimate. Only together do they give the full cubic sixth moment; this task alone does not imply the parent."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "原 L-goldbach-blue-cubic-triples-large-linear-defect 的 brief 写明要用已证固定指标和差界支付 O(M^(1/4)) 个小差切片，但冻结声明只保留了大差盒且要求无共享指标，小差求和从未成为独立任务。本题把小差盒（允许共享指标）单独登记：每个固定 h 直接用 CubicFixedLinearDefect，把 h 在 [−⌊M^(1/4)⌋, ⌊M^(1/4)⌋] 上求和即得。大差盒与完整三次六阶矩等价，仍由原题承担；本题单独只完成路线说明中的小差一步。",
+    "en": "The frozen L-goldbach-blue-cubic-triples-large-linear-defect brief says to pay the O(M^(1/4)) small-defect slices from the verified fixed-difference bound, but the frozen statement kept only the large-defect box (with disjointness), and the small-defect summation never became its own task. This task registers the small-defect box (shared indices allowed): for each fixed h, apply CubicFixedLinearDefect directly and sum over h in [−⌊M^(1/4)⌋, ⌊M^(1/4)⌋]. The large-defect box is equivalent to the full cubic sixth moment and remains with the original task; this task alone completes only the small-defect step of the route note."
+  }
+}
