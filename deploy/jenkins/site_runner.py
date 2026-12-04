@@ -55,7 +55,7 @@ class ActiveProofRegistry:
                     entry["cancelled"].set()
                     stale.extend(entry["containers"])
         for name in stale:
-            subprocess.run(["docker", "rm", "-f", name],
+            subprocess.run(["docker", "rm", "-f", "-v", name],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
 
     def register_bundle(self, handle, gap, current_head):
@@ -72,7 +72,7 @@ class ActiveProofRegistry:
                     stale.extend(entry["containers"])
         for name in stale:
             logging.info("Cancelling superseded bundle container %s for %s on %s", name, handle, gap)
-            subprocess.run(["docker", "rm", "-f", name],
+            subprocess.run(["docker", "rm", "-f", "-v", name],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
 
     @contextmanager
@@ -94,7 +94,7 @@ class ActiveProofRegistry:
                 else:
                     entry["containers"].discard(name)
             if kill_now:
-                subprocess.run(["docker", "rm", "-f", name],
+                subprocess.run(["docker", "rm", "-f", "-v", name],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
 
         try:
