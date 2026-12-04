@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-chowla-rankin-smooth-tail",
+  "statement": "by\n  classical\n  exact ∀ A : ℝ, 0 < A →\n    ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, ∀ U : ℕ,\n      (H : ℝ) ^ ((1 : ℝ) / 200) ≤ (U : ℝ) →\n      let z := Real.exp ((Real.log (H : ℝ)) ^ ((3 : ℝ) / 4))\n      ∑ a ∈ (Finset.Icc 1 U).filter\n          (fun a : ℕ => (U : ℝ) ^ ((1 : ℝ) / 4) < (a : ℝ) ∧ ∀ p ∈ a.primeFactors, (p : ℝ) ≤ z),\n        (1 : ℝ) / (a : ℝ) ≤ C / (Real.log (H : ℝ)) ^ A",
+  "plain_statement": {
+    "zh": "Rankin 光滑数尾部：U≥H^{1/200} 时，Σ_{U^{1/4}<a≤U, P⁺(a)≤exp((log H)^{3/4})} 1/a ≪_A (log H)^{−A}",
+    "en": "Rankin tail for smooth numbers: for U≥H^{1/200}, Σ_{U^{1/4}<a≤U, P⁺(a)≤exp((log H)^{3/4})} 1/a ≪_A (log H)^{−A}"
+  },
+  "brief": {
+    "zh": "待证（初等）。记 L=log H、z=exp(L^{3/4})、V=U^{1/4}。对每个 A>0，存在 C 与 H₀，使得当 H≥H₀ 且 U≥H^{1/200} 时，Σ_{V<a≤U, a 的素因子都 ≤z} 1/a ≤ C/L^A。证明：Rankin 技巧。取 η=1/log z，则 Σ_{a>V, P⁺(a)≤z} 1/a ≤ V^{−η}·Π_{p≤z}(1−p^{η−1})^{−1}；由 p^η≤e 得 Π ≤ exp(3e·Σ_{p≤z}1/p) ≪ (log z)^{3e} = L^{9e/4}（只需要 Chebyshev–Mertens 型上界 Σ_{p≤x}1/p ≤ log log x + O(1)），而 V^{−η} = exp(−log V/log z) ≤ exp(−L^{1/4}/800)。不需要 GRH。用途：与 L-goldbach-chowla-grh-twisted-moebius-sqrt 一起，经 research/reference-proofs/GoldbachChowlaMajorArcSplit.lean 中零 sorry 的组合归约推出 L-goldbach-chowla-major-arc-rough-moebius（a>U^{1/4} 的光滑部分）。参考文献：R. A. Rankin (1938) https://doi.org/10.1112/jlms/s1-13.4.242 ；Tenenbaum《Introduction to Analytic and Probabilistic Number Theory》III.5。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+    "en": "To prove (elementary). Write L=log H, z=exp(L^{3/4}), V=U^{1/4}. For every A>0 there are C and H₀ such that for H≥H₀ and U≥H^{1/200}, Σ_{V<a≤U, all prime factors of a ≤ z} 1/a ≤ C/L^A. Proof: Rankin's trick. With η=1/log z, Σ_{a>V, P⁺(a)≤z} 1/a ≤ V^{−η}·Π_{p≤z}(1−p^{η−1})^{−1}; p^η≤e gives Π ≤ exp(3e·Σ_{p≤z}1/p) ≪ (log z)^{3e} = L^{9e/4} (a Chebyshev–Mertens upper bound Σ_{p≤x}1/p ≤ log log x + O(1) suffices), while V^{−η} = exp(−log V/log z) ≤ exp(−L^{1/4}/800). No GRH is needed. Use: together with L-goldbach-chowla-grh-twisted-moebius-sqrt it implies L-goldbach-chowla-major-arc-rough-moebius (the smooth part a>U^{1/4}) by the zero-sorry reduction in research/reference-proofs/GoldbachChowlaMajorArcSplit.lean. References: R. A. Rankin (1938) https://doi.org/10.1112/jlms/s1-13.4.242 ; Tenenbaum, Introduction to Analytic and Probabilistic Number Theory, III.5. Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+  },
+  "source": "https://doi.org/10.1112/jlms/s1-13.4.242",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "lemma",
+  "imports": []
+}

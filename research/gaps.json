@@ -23257,6 +23257,28 @@
       "route_source": "liouville-dilation"
     },
     {
+      "id": "L-goldbach-chowla-grh-twisted-moebius-sqrt",
+      "statement": "by\n  classical\n  exact ∀ δ : ℝ, 0 < δ →\n    ∃ C : ℝ, 0 < C ∧ ∀ H : ℕ, 1 ≤ H → ∀ Q : ℕ, 1 ≤ Q →\n    ∀ (χ : DirichletCharacter ℂ Q), ∀ τ : ℝ, ∀ y : ℕ, 1 ≤ y →\n      ‖∑ b ∈ (Finset.Icc 1 y).filter (fun b => Nat.Coprime b H),\n        ((ArithmeticFunction.moebius b : ℤ) : ℂ) * χ (b : ZMod Q) *\n          ((b : ℂ) ^ (Complex.I * (τ : ℂ)))‖ ≤\n        C * (y : ℝ) ^ ((1 : ℝ) / 2 + δ) * ((Q : ℝ) * (H : ℝ) * (|τ| + 2)) ^ δ",
+      "plain_statement": {
+        "zh": "GRH 下与 H 互素的扭曲 Möbius 和的平方根相消：‖Σ_{b≤y,(b,H)=1} μ(b)χ(b)b^{iτ}‖ ≪_δ y^{1/2+δ}(QH(|τ|+2))^δ",
+        "en": "Square-root cancellation under GRH for twisted Möbius sums coprime to H: ‖Σ_{b≤y,(b,H)=1} μ(b)χ(b)b^{iτ}‖ ≪_δ y^{1/2+δ}(QH(|τ|+2))^δ"
+      },
+      "brief": {
+        "zh": "待证（GRH 下的经典结论）。对任意 δ>0，存在只依赖 δ 的常数 C，使得对一切 H≥1、Q≥1、模 Q 的 Dirichlet 特征 χ、实数 τ 与整数 y≥1，有 ‖Σ_{b≤y,(b,H)=1} μ(b)χ(b)b^{iτ}‖ ≤ C·y^{1/2+δ}·(QH(|τ|+2))^δ。证明路线：ψ=χ·1_{(·,H)=1} 由某个原特征 χ* (mod q*, q*∣Q) 诱导，Σ μ(b)ψ(b)b^{iτ}b^{−s} = E(s)/L(s−iτ, χ*)，其中 E(s) 是 p∣QH 的有限个 Euler 因子，在 Re s ≥ 1/2+δ/2 上 ≪_δ (QH)^{δ/4}；GRH 下在同一半平面有 1/L(σ+it, χ*) ≪_δ (q*(|t|+2))^{δ/4}（Littlewood 型界，见 Montgomery–Vaughan 第 13 章；Titchmarsh §14.25 为 ζ 的情形）；再用截断 Perron 公式（取 T=y(|τ|+2)）并把积分线移到 Re s=1/2+δ/2。生产环境的 GRH 由 grh_show_term 无条件给出（证明文件可直接 import Main、Statements、Lib.*、New.*），所以冻结声明不重复写 GRH 前提。说明：本题对一切 χ 成立时与 GRH 本质等价（Q=H=1、τ=0 即 Littlewood 的 RH ⇔ M(x)≪x^{1/2+ε}），不能绕开 GRH；工作量在于把 GRH（零点不存在）转化为 1/L 的定量上界与 Perron 移线。仓库中已核验的 GrhProgressionError 只控制 L′/L 与素数分布，μ 型（1/L）的平方根相消目前没有现成模块。用途：与 L-goldbach-chowla-rankin-smooth-tail 一起，经 research/reference-proofs/GoldbachChowlaMajorArcSplit.lean 中零 sorry 的组合归约推出 L-goldbach-chowla-major-arc-rough-moebius（归约只用到 δ=1/10000）。参考文献：Montgomery–Vaughan《Multiplicative Number Theory I》第 5、13 章 https://doi.org/10.1017/CBO9780511618314 。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "To prove (classical under GRH). For every δ>0 there is C depending only on δ such that for all H≥1, Q≥1, Dirichlet characters χ mod Q, real τ and integers y≥1, ‖Σ_{b≤y,(b,H)=1} μ(b)χ(b)b^{iτ}‖ ≤ C·y^{1/2+δ}·(QH(|τ|+2))^δ. Route: ψ=χ·1_{(·,H)=1} is induced by a primitive χ* (mod q*, q*∣Q), and Σ μ(b)ψ(b)b^{iτ}b^{−s} = E(s)/L(s−iτ, χ*) where E(s) is a finite Euler product over p∣QH, ≪_δ (QH)^{δ/4} on Re s ≥ 1/2+δ/2; under GRH, 1/L(σ+it, χ*) ≪_δ (q*(|t|+2))^{δ/4} on the same half-plane (Littlewood-type bound, see Montgomery–Vaughan Ch. 13; Titchmarsh §14.25 for ζ); then apply truncated Perron with T=y(|τ|+2) and move the line to Re s=1/2+δ/2. In production GRH is supplied unconditionally by grh_show_term (proof files may import Main, Statements, Lib.*, New.*), so the frozen statement carries no GRH hypothesis. Note: for all χ this statement is essentially equivalent to GRH (Q=H=1, τ=0 is Littlewood's RH ⇔ M(x)≪x^{1/2+ε}), so GRH cannot be avoided; the work is turning GRH (no zeros) into quantitative bounds for 1/L and the contour shift. The verified GrhProgressionError controls L′/L and primes only; there is no ready module for square-root cancellation of μ (1/L). Use: together with L-goldbach-chowla-rankin-smooth-tail it implies L-goldbach-chowla-major-arc-rough-moebius by the zero-sorry reduction in research/reference-proofs/GoldbachChowlaMajorArcSplit.lean (the reduction uses δ=1/10000 only). Reference: Montgomery–Vaughan, Multiplicative Number Theory I, Ch. 5 and 13, https://doi.org/10.1017/CBO9780511618314 . Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://doi.org/10.1017/CBO9780511618314",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "role": "lemma",
+      "imports": [],
+      "module": "Conjectures.Goldbach.ChowlaGrhTwistedMoebiusSqrt",
+      "file": "lean/Conjectures/Goldbach/ChowlaGrhTwistedMoebiusSqrt.lean",
+      "track": "liouville-dilation",
+      "route_source": "liouville-dilation"
+    },
+    {
       "id": "L-goldbach-chowla-hadic-fiber-equidistribution",
       "statement": "by\n  classical\n  exact ∃ c₀ C : ℝ, 0 < c₀ ∧ 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, Even H →\n    ∀ A B₀ : ℝ, (H : ℝ) ^ ((1 : ℝ) / 100) ≤ A → (H : ℝ) ^ ((1 : ℝ) / 100) ≤ B₀ → (H : ℝ) ≤ A * B₀ →\n    ∀ S : ℕ, 1 ≤ S → Squarefree S → Nat.Coprime S H → (S : ℝ) ≤ (H : ℝ) ^ ((1 : ℝ) / 10000) →\n    ∀ ap bp : ℕ → ℤ, (∀ p ∈ S.primeFactors, ¬ ((p : ℤ) ∣ ap p ∧ (p : ℤ) ∣ bp p)) →\n    ∀ a₁ a₂ b₁ b₂ c₁ c₂ : ℝ,\n      1 ≤ a₁ → a₁ ≤ a₂ → a₂ ≤ 16 →\n      1 ≤ b₁ → b₁ ≤ b₂ → b₂ ≤ 2 →\n      0 ≤ c₁ → c₁ ≤ c₂ → c₂ ≤ 1 →\n      let pts := ((Finset.range H) ×ˢ ((Finset.Icc (Nat.ceil (A * a₁)) (Nat.floor (A * a₂))) ×ˢ (Finset.Icc (Nat.ceil (B₀ * b₁)) (Nat.floor (B₀ * b₂))))).filter\n        (fun t : ℕ × ℕ × ℕ =>\n          let α : ℕ := t.1\n          let x : ℕ := t.2.1\n          let y : ℕ := t.2.2\n          ∃ z : ℤ, (y : ℤ) = (α : ℤ) * (x : ℤ) + (H : ℤ) * z ∧ Nat.Coprime x z.natAbs ∧\n            ∃ x₀ ∈ Finset.range x, (x : ℤ) ∣ z * (x₀ : ℤ) - 1 ∧\n              c₁ * (x : ℝ) ≤ (x₀ : ℝ) ∧ (x₀ : ℝ) ≤ c₂ * (x : ℝ) ∧\n              ∀ p ∈ S.primeFactors, (p : ℤ) ∣ ap p * (x : ℤ) + bp p * (x₀ : ℤ))\n      |(pts.card : ℝ) / (A * B₀) -\n        (6 / Real.pi ^ 2) * (a₂ - a₁) * (b₂ - b₁) * (c₂ - c₁) *\n          (∏ p ∈ S.primeFactors, (1 : ℝ) / ((p : ℝ) + 1))| ≤\n        C * (S : ℝ) ^ 5 * (H : ℝ) ^ (-c₀)",
       "plain_statement": {
@@ -23292,11 +23314,36 @@
       "source": "https://arxiv.org/html/2610.20242v2#S2.Thmlemma2",
       "program": "correlation",
       "parallel": true,
-      "depends_on": [],
+      "depends_on": [
+        "L-goldbach-chowla-grh-twisted-moebius-sqrt",
+        "L-goldbach-chowla-rankin-smooth-tail"
+      ],
       "role": "target",
       "imports": [],
       "file": "lean/Conjectures/Goldbach/ChowlaMajorArcRoughMoebius.lean",
       "module": "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius",
+      "track": "liouville-dilation",
+      "route_source": "liouville-dilation"
+    },
+    {
+      "id": "L-goldbach-chowla-rankin-smooth-tail",
+      "statement": "by\n  classical\n  exact ∀ A : ℝ, 0 < A →\n    ∃ C : ℝ, 0 < C ∧ ∃ H₀ : ℕ, 4 ≤ H₀ ∧ ∀ H ≥ H₀, ∀ U : ℕ,\n      (H : ℝ) ^ ((1 : ℝ) / 200) ≤ (U : ℝ) →\n      let z := Real.exp ((Real.log (H : ℝ)) ^ ((3 : ℝ) / 4))\n      ∑ a ∈ (Finset.Icc 1 U).filter\n          (fun a : ℕ => (U : ℝ) ^ ((1 : ℝ) / 4) < (a : ℝ) ∧ ∀ p ∈ a.primeFactors, (p : ℝ) ≤ z),\n        (1 : ℝ) / (a : ℝ) ≤ C / (Real.log (H : ℝ)) ^ A",
+      "plain_statement": {
+        "zh": "Rankin 光滑数尾部：U≥H^{1/200} 时，Σ_{U^{1/4}<a≤U, P⁺(a)≤exp((log H)^{3/4})} 1/a ≪_A (log H)^{−A}",
+        "en": "Rankin tail for smooth numbers: for U≥H^{1/200}, Σ_{U^{1/4}<a≤U, P⁺(a)≤exp((log H)^{3/4})} 1/a ≪_A (log H)^{−A}"
+      },
+      "brief": {
+        "zh": "待证（初等）。记 L=log H、z=exp(L^{3/4})、V=U^{1/4}。对每个 A>0，存在 C 与 H₀，使得当 H≥H₀ 且 U≥H^{1/200} 时，Σ_{V<a≤U, a 的素因子都 ≤z} 1/a ≤ C/L^A。证明：Rankin 技巧。取 η=1/log z，则 Σ_{a>V, P⁺(a)≤z} 1/a ≤ V^{−η}·Π_{p≤z}(1−p^{η−1})^{−1}；由 p^η≤e 得 Π ≤ exp(3e·Σ_{p≤z}1/p) ≪ (log z)^{3e} = L^{9e/4}（只需要 Chebyshev–Mertens 型上界 Σ_{p≤x}1/p ≤ log log x + O(1)），而 V^{−η} = exp(−log V/log z) ≤ exp(−L^{1/4}/800)。不需要 GRH。用途：与 L-goldbach-chowla-grh-twisted-moebius-sqrt 一起，经 research/reference-proofs/GoldbachChowlaMajorArcSplit.lean 中零 sorry 的组合归约推出 L-goldbach-chowla-major-arc-rough-moebius（a>U^{1/4} 的光滑部分）。参考文献：R. A. Rankin (1938) https://doi.org/10.1112/jlms/s1-13.4.242 ；Tenenbaum《Introduction to Analytic and Probabilistic Number Theory》III.5。全站已核验模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，gap.imports 列出推荐直接依赖，社区模块含传递依赖至多 16 个。",
+        "en": "To prove (elementary). Write L=log H, z=exp(L^{3/4}), V=U^{1/4}. For every A>0 there are C and H₀ such that for H≥H₀ and U≥H^{1/200}, Σ_{V<a≤U, all prime factors of a ≤ z} 1/a ≤ C/L^A. Proof: Rankin's trick. With η=1/log z, Σ_{a>V, P⁺(a)≤z} 1/a ≤ V^{−η}·Π_{p≤z}(1−p^{η−1})^{−1}; p^η≤e gives Π ≤ exp(3e·Σ_{p≤z}1/p) ≪ (log z)^{3e} = L^{9e/4} (a Chebyshev–Mertens upper bound Σ_{p≤x}1/p ≤ log log x + O(1) suffices), while V^{−η} = exp(−log V/log z) ≤ exp(−L^{1/4}/800). No GRH is needed. Use: together with L-goldbach-chowla-grh-twisted-moebius-sqrt it implies L-goldbach-chowla-major-arc-rough-moebius (the smooth part a>U^{1/4}) by the zero-sorry reduction in research/reference-proofs/GoldbachChowlaMajorArcSplit.lean. References: R. A. Rankin (1938) https://doi.org/10.1112/jlms/s1-13.4.242 ; Tenenbaum, Introduction to Analytic and Probabilistic Number Theory, III.5. Find verified modules from any desk at https://www.goldbach.tech/verified-imports.json and import each on its own line. See gap.imports for direct dependencies. The limit is 16 community modules including transitive imports."
+      },
+      "source": "https://doi.org/10.1112/jlms/s1-13.4.242",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "role": "lemma",
+      "imports": [],
+      "module": "Conjectures.Goldbach.ChowlaRankinSmoothTail",
+      "file": "lean/Conjectures/Goldbach/ChowlaRankinSmoothTail.lean",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -30421,8 +30468,8 @@
         "en": "Dilation of Liouville correlations and single-point Goldbach–Chowla"
       },
       "description": {
-        "zh": "对固定目标量化素因子整除条件下的二元 Liouville/Möbius 反射相关。在单点偶数 H 上，将全支撑二元哥德巴赫–Chowla 目标 C_μ(H), C_λ(H) ≪_ε H/(log H)^(1−ε) 精确拆解为对一切偶数（含素数阶乘）一致的反射例外对筛法界、典型反射双线性消去，以及两项核心解析输入：det G̃_H = −H 的 H-进纤维等分布与宏模 Q∣qH 粗糙 Möbius 特征和界。",
-        "en": "Quantify two-point Liouville and Möbius reflected correlations at a fixed even target H. Decompose the single-point binary Goldbach–Chowla targets C_μ(H), C_λ(H) ≪_ε H/(log H)^(1−ε) into a primorial-uniform reflected exceptional-pair sieve bound, super-logarithmic typical reflected cancellation, and two analytic inputs: H-adic fiber equidistribution at determinant −H and macroscopic-modulus rough-Möbius character-sum bounds for Q∣qH."
+        "zh": "对固定目标量化素因子整除条件下的二元 Liouville/Möbius 反射相关。在单点偶数 H 上，将全支撑二元哥德巴赫–Chowla 目标 C_μ(H), C_λ(H) ≪_ε H/(log H)^(1−ε) 精确拆解为对一切偶数（含素数阶乘）一致的反射例外对筛法界、典型反射双线性消去，以及两项核心解析输入：det G̃_H = −H 的 H-进纤维等分布与宏模 Q∣qH 粗糙 Möbius 特征和界。其中宏模粗糙 Möbius 输入进一步拆为 GRH 下扭曲 Möbius 和的平方根相消与 Rankin 光滑数尾部估计，组合归约已零 sorry 核验。",
+        "en": "Quantify two-point Liouville and Möbius reflected correlations at a fixed even target H. Decompose the single-point binary Goldbach–Chowla targets C_μ(H), C_λ(H) ≪_ε H/(log H)^(1−ε) into a primorial-uniform reflected exceptional-pair sieve bound, super-logarithmic typical reflected cancellation, and two analytic inputs: H-adic fiber equidistribution at determinant −H and macroscopic-modulus rough-Möbius character-sum bounds for Q∣qH. The macroscopic-modulus rough-Möbius input is further reduced, with a zero-sorry reduction, to square-root cancellation of twisted Möbius sums under GRH and a Rankin tail bound for smooth numbers."
       },
       "feeds": [
         "rough-fifth-parity"

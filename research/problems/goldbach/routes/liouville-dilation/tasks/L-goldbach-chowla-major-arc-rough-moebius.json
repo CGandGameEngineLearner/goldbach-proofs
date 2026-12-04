@@ -12,7 +12,10 @@
   "source": "https://arxiv.org/html/2610.20242v2#S2.Thmlemma2",
   "program": "correlation",
   "parallel": true,
-  "depends_on": [],
+  "depends_on": [
+    "L-goldbach-chowla-grh-twisted-moebius-sqrt",
+    "L-goldbach-chowla-rankin-smooth-tail"
+  ],
   "role": "target",
   "imports": []
 }
