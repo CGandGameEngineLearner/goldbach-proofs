@@ -24,6 +24,8 @@ else:
 
 NO_RESEARCH_DEADLINE = 253402300799  # Keep the existing integer lease protocol.
 WORKBENCH_WINDOW = 180
+HEARTBEAT_BONUS_SECONDS = 3600
+HEARTBEAT_BONUS_POINTS = 1
 SUBMISSION_SECONDS = 12 * 60 * 60
 CHECK_SECONDS = 3 * 60 * 60
 RECOVER_CHALLENGE_SECONDS = 10 * 60
@@ -1131,11 +1133,33 @@ class Desk:
                     lease_id INTEGER PRIMARY KEY AUTOINCREMENT, github_uid INTEGER NOT NULL UNIQUE,
                     desk TEXT NOT NULL, gap TEXT NOT NULL, statement_sha256 TEXT NOT NULL,
                     created_at INTEGER NOT NULL, renewed_at INTEGER NOT NULL, expires_at INTEGER NOT NULL,
+                    handle TEXT NOT NULL DEFAULT '', credited_hours INTEGER NOT NULL DEFAULT 0,
                     CHECK(created_at <= renewed_at AND renewed_at < expires_at)
                 );
                 CREATE INDEX IF NOT EXISTS display_by_task
                     ON task_display_leases(desk, gap, statement_sha256, expires_at);
+                CREATE TABLE IF NOT EXISTS display_heartbeat_credits (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    desk TEXT NOT NULL,
+                    lease_id INTEGER NOT NULL,
+                    hour_index INTEGER NOT NULL CHECK(hour_index >= 1),
+                    github_uid INTEGER NOT NULL,
+                    handle TEXT NOT NULL,
+                    gap TEXT NOT NULL,
+                    points INTEGER NOT NULL DEFAULT 1 CHECK(points > 0),
+                    credited_at INTEGER NOT NULL,
+                    UNIQUE(lease_id, hour_index)
+                );
+                CREATE INDEX IF NOT EXISTS heartbeat_credits_desk_time
+                    ON display_heartbeat_credits(desk, credited_at);
+                CREATE INDEX IF NOT EXISTS heartbeat_credits_uid
+                    ON display_heartbeat_credits(github_uid, credited_at);
             """)
+            display_cols = {row[1] for row in display.execute("PRAGMA table_info(task_display_leases)")}
+            if "handle" not in display_cols:
+                display.execute("ALTER TABLE task_display_leases ADD COLUMN handle TEXT NOT NULL DEFAULT ''")
+            if "credited_hours" not in display_cols:
+                display.execute("ALTER TABLE task_display_leases ADD COLUMN credited_hours INTEGER NOT NULL DEFAULT 0")
         self.moderation_db = Path(db_path).with_name("actor-moderation.sqlite3")
         with closing(sqlite3.connect(self.moderation_db)) as mconn, mconn:
             mconn.execute("PRAGMA journal_mode=WAL")
@@ -2230,10 +2254,11 @@ class Desk:
             deadline = now + WORKBENCH_WINDOW
             if action == "renew":
                 row = db.execute("""
-                    UPDATE task_display_leases SET renewed_at=max(renewed_at,?),expires_at=max(expires_at,?)
+                    UPDATE task_display_leases
+                    SET handle=?, renewed_at=max(renewed_at,?), expires_at=max(expires_at,?)
                     WHERE lease_id=? AND github_uid=? AND desk=? AND expires_at>?
-                    RETURNING lease_id,expires_at
-                """, (now, deadline, lease_id, uid, self.slug, now)).fetchone()
+                    RETURNING lease_id, gap, created_at, renewed_at, expires_at, credited_hours
+                """, (handle, now, deadline, lease_id, uid, self.slug, now)).fetchone()
             else:
                 if action == "switch":
                     deleted = db.execute("DELETE FROM task_display_leases WHERE github_uid=? AND lease_id=?",
@@ -2242,20 +2267,78 @@ class Desk:
                         return error(409, "stale_display_lease")
                 db.execute("DELETE FROM task_display_leases WHERE github_uid=? AND expires_at<=?", (uid, now))
                 row = db.execute("""
-                    INSERT INTO task_display_leases(github_uid,desk,gap,statement_sha256,created_at,renewed_at,expires_at)
-                    VALUES (?,?,?,?,?,?,?)
-                    ON CONFLICT(github_uid) DO UPDATE SET renewed_at=max(renewed_at,excluded.renewed_at),
+                    INSERT INTO task_display_leases(
+                        github_uid, desk, gap, statement_sha256, created_at, renewed_at, expires_at, handle, credited_hours
+                    )
+                    VALUES (?,?,?,?,?,?,?,?,0)
+                    ON CONFLICT(github_uid) DO UPDATE SET
+                        handle=excluded.handle,
+                        renewed_at=max(renewed_at,excluded.renewed_at),
                         expires_at=max(expires_at,excluded.expires_at)
                     WHERE desk=excluded.desk AND gap=excluded.gap AND statement_sha256=excluded.statement_sha256
-                    RETURNING lease_id,expires_at
-                """, (uid, self.slug, gap_id, sha, now, now, deadline)).fetchone()
+                    RETURNING lease_id, gap, created_at, renewed_at, expires_at, credited_hours
+                """, (uid, self.slug, gap_id, sha, now, now, deadline, handle)).fetchone()
             if row is None:
                 if action == "renew":
                     return error(410, "display_lease_inactive")
                 active = db.execute("SELECT lease_id,desk,gap FROM task_display_leases WHERE github_uid=?",
                                     (uid,)).fetchone()
                 return 409, {"error": "already_reporting", "lease_id": active[0], "desk": active[1], "gap": active[2]}
-            return 200, {"lease_id": row[0], "expires_at": row[1]}
+            row_lease_id, row_gap, created_at, renewed_at, expires_at, credited_hours = row
+            elapsed = max(0, renewed_at - created_at)
+            completed_hours = elapsed // HEARTBEAT_BONUS_SECONDS
+            credited_now = 0
+            if completed_hours > credited_hours:
+                for hour_index in range(credited_hours + 1, completed_hours + 1):
+                    inserted = db.execute("""
+                        INSERT OR IGNORE INTO display_heartbeat_credits(
+                            desk, lease_id, hour_index, github_uid, handle, gap, points, credited_at
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (self.slug, row_lease_id, hour_index, uid, handle, row_gap, HEARTBEAT_BONUS_POINTS, now))
+                    if inserted.rowcount:
+                        credited_now += HEARTBEAT_BONUS_POINTS
+                db.execute(
+                    "UPDATE task_display_leases SET credited_hours=?, handle=? WHERE lease_id=?",
+                    (completed_hours, handle, row_lease_id),
+                )
+                credited_hours = completed_hours
+            total_bonus = db.execute(
+                "SELECT COALESCE(SUM(points), 0) FROM display_heartbeat_credits WHERE desk=? AND github_uid=?",
+                (self.slug, uid),
+            ).fetchone()[0]
+            return 200, {
+                "lease_id": row_lease_id,
+                "expires_at": expires_at,
+                "elapsed_seconds": elapsed,
+                "credited_hours": credited_hours,
+                "credited_now": credited_now,
+                "heartbeat_bonus_points": total_bonus,
+                "next_bonus_at": created_at + (credited_hours + 1) * HEARTBEAT_BONUS_SECONDS,
+            }
+
+    def heartbeat_ranking_totals(self, now):
+        with closing(sqlite3.connect(self.display_db, timeout=5)) as db:
+            rows = db.execute("""
+                SELECT lower(handle) AS key,
+                       MAX(handle) AS handle,
+                       SUM(points) AS points,
+                       SUM(CASE WHEN credited_at >= ? THEN points ELSE 0 END) AS hour_points,
+                       MAX(credited_at) AS latest_at,
+                       MAX(CASE WHEN credited_at >= ? THEN credited_at END) AS hour_latest
+                FROM display_heartbeat_credits
+                WHERE desk = ? AND credited_at <= ?
+                GROUP BY lower(handle)
+            """, (now - 3600, now - 3600, self.slug, now)).fetchall()
+        return {
+            key: {
+                "handle": handle,
+                "points": points,
+                "hour_points": hour_points,
+                "latest_at": latest_at,
+                "hour_latest": hour_latest,
+            }
+            for key, handle, points, hour_points, latest_at, hour_latest in rows
+        }
 
     def online_workers(self, now):
         with self.transaction() as conn:
@@ -3413,17 +3496,75 @@ class Desk:
             shared_extra = conn.execute("""SELECT count(*)-count(DISTINCT reward_pool_id)
                 FROM posted_reward_shares WHERE credited_at<=?""", (now,)).fetchone()[0]
             agent_rankings = self.agent_rankings(conn, now)
+        merged = {}
+        for row in first_acceptances:
+            key = row["handle"].lower()
+            entry = merged.get(key)
+            if entry is None:
+                merged[key] = {
+                    "handle": row["handle"],
+                    "accepted": row["accepted"],
+                    "cuts": row["cuts"],
+                    "points": row["points"],
+                    "heartbeat_points": 0,
+                    "latest_accepted_at": row["latest_accepted_at"],
+                    "hour_accepted": row["hour_accepted"],
+                    "hour_cuts": row["hour_cuts"],
+                    "hour_points": row["hour_points"],
+                    "hour_heartbeat_points": 0,
+                    "hour_latest": row["hour_latest"],
+                }
+            else:
+                entry["accepted"] += row["accepted"]
+                entry["cuts"] += row["cuts"]
+                entry["points"] += row["points"]
+                entry["latest_accepted_at"] = max(entry["latest_accepted_at"], row["latest_accepted_at"])
+                entry["hour_accepted"] += row["hour_accepted"]
+                entry["hour_cuts"] += row["hour_cuts"]
+                entry["hour_points"] += row["hour_points"]
+                if row["hour_latest"]:
+                    entry["hour_latest"] = max(entry["hour_latest"] or 0, row["hour_latest"])
+        for key, hb in self.heartbeat_ranking_totals(now).items():
+            entry = merged.get(key)
+            if entry is None:
+                merged[key] = {
+                    "handle": hb["handle"],
+                    "accepted": 0,
+                    "cuts": 0,
+                    "points": hb["points"],
+                    "heartbeat_points": hb["points"],
+                    "latest_accepted_at": hb["latest_at"],
+                    "hour_accepted": 0,
+                    "hour_cuts": 0,
+                    "hour_points": hb["hour_points"],
+                    "hour_heartbeat_points": hb["hour_points"],
+                    "hour_latest": hb["hour_latest"],
+                }
+            else:
+                entry["points"] += hb["points"]
+                entry["heartbeat_points"] += hb["points"]
+                entry["latest_accepted_at"] = max(entry["latest_accepted_at"], hb["latest_at"])
+                if hb["hour_points"]:
+                    entry["hour_points"] += hb["hour_points"]
+                    entry["hour_heartbeat_points"] += hb["hour_points"]
+                    entry["hour_latest"] = max(entry["hour_latest"] or 0, hb["hour_latest"])
+        ranked_all = sorted(
+            merged.values(),
+            key=lambda row: (-row["points"], -row["accepted"], -row["latest_accepted_at"], row["handle"]),
+        )
         all_time = [
             {**{key: row[key] for key in ("handle", "accepted", "points", "latest_accepted_at")},
-             **({"cuts": row["cuts"]} if row["cuts"] else {})}
-            for row in first_acceptances
+             **({"cuts": row["cuts"]} if row["cuts"] else {}),
+             **({"heartbeat_points": row["heartbeat_points"]} if row["heartbeat_points"] else {})}
+            for row in ranked_all
         ]
         hour = sorted(
             (
                 {"handle": row["handle"], "accepted": row["hour_accepted"], "points": row["hour_points"],
                  "latest_accepted_at": row["hour_latest"],
-                 **({"cuts": row["hour_cuts"]} if row["hour_cuts"] else {})}
-                for row in first_acceptances if row["hour_accepted"] or row["hour_cuts"] or row["hour_points"] > 0
+                 **({"cuts": row["hour_cuts"]} if row["hour_cuts"] else {}),
+                 **({"heartbeat_points": row["hour_heartbeat_points"]} if row["hour_heartbeat_points"] else {})}
+                for row in ranked_all if row["hour_accepted"] or row["hour_cuts"] or row["hour_points"] > 0
             ),
             key=lambda row: (-row["points"], -row["accepted"], -row["latest_accepted_at"], row["handle"]),
         )
