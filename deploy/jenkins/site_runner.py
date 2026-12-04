@@ -59,28 +59,66 @@ class ActiveProofRegistry:
             subprocess.run(["docker", "rm", "-f", "-v", name],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
 
-    def register_bundle(self, handle, gap, current_head):
-        if not handle or not gap or not current_head:
+    def register_bundle(
+        self, handle, gap, current_head, *,
+        kind="", module="", statement_sha256="", shared=False, job_id=None,
+    ):
+        if shared or not handle or not gap or not current_head:
             return
         stale = []
-        key = (handle.casefold(), gap)
+        key = (handle.casefold(), gap, kind, module, statement_sha256)
         with self._lock:
+            current_entries = [
+                entry for entry in self._runs.values()
+                if entry["pr"] == 0
+                and entry["head"] == current_head
+                and (job_id is None or entry["job_id"] in (None, job_id))
+            ]
+            superseded_by_newer = False
             for entry in self._runs.values():
-                if entry["pr"] == 0 and entry["head"] == current_head:
-                    entry["bundle_key"] = key
-                elif entry.get("bundle_key") == key and entry["head"] != current_head:
-                    entry["cancelled"].set()
-                    stale.extend(entry["containers"])
+                if entry in current_entries:
+                    continue
+                if entry.get("bundle_key") == key and entry["head"] != current_head:
+                    other_job_id = entry["job_id"]
+                    if job_id is not None and other_job_id is not None:
+                        if other_job_id < job_id:
+                            if not entry["cancelled"].is_set():
+                                entry["cancelled"].set()
+                                stale.extend(entry["containers"])
+                        elif other_job_id > job_id:
+                            superseded_by_newer = True
+                    else:
+                        if not entry["cancelled"].is_set():
+                            entry["cancelled"].set()
+                            stale.extend(entry["containers"])
+            if superseded_by_newer:
+                for cur in current_entries:
+                    if not cur["cancelled"].is_set():
+                        cur["cancelled"].set()
+                        stale.extend(cur["containers"])
+            else:
+                for cur in current_entries:
+                    cur["bundle_key"] = key
         for name in stale:
             logging.info("Cancelling superseded bundle container %s for %s on %s", name, handle, gap)
-            subprocess.run(["docker", "rm", "-f", "-v", name],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+            try:
+                subprocess.run(["docker", "rm", "-f", "-v", name],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+            except (OSError, subprocess.SubprocessError):
+                logging.warning("Could not remove superseded bundle container %s", name, exc_info=True)
 
     @contextmanager
-    def track(self, pr, head):
+    def track(self, pr, head, *, job_id=None):
         token = object()
         cancelled = Event()
-        entry = {"pr": pr, "head": head, "cancelled": cancelled, "containers": set(), "bundle_key": None}
+        entry = {
+            "pr": pr,
+            "head": head,
+            "job_id": job_id,
+            "cancelled": cancelled,
+            "containers": set(),
+            "bundle_key": None,
+        }
         with self._lock:
             self._runs[token] = entry
 
@@ -303,7 +341,7 @@ def check_formal(job_id):
                 )
                 with failure_archive.capture(db, job_id, pr_number, head, Path(temporary), base,
                                              ROOT / "toolchains/lean-4.36.0", submissions_dir), \
-                        ACTIVE_PROOFS.track(pr_number, head) as (on_container, cancelled):
+                        ACTIVE_PROOFS.track(pr_number, head, job_id=job_id) as (on_container, cancelled):
                     run = judge(
                         db, PROOF_GITHUB, job_id, Path(temporary), base,
                         ROOT / "toolchains/lean-4.36.0", ROOT / "controller/build-ownership.sh",

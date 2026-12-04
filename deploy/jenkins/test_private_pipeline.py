@@ -712,7 +712,7 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                     grh_slots=TrackedSlot2("grh"),
                     on_bundle=lambda h, g, s: seen_bundles.append((h, g, s)),
                 )
-            self.assertEqual(entered_grh, ["slow", "grh"])
+            self.assertEqual(entered_grh, ["grh", "slow"])
             self.assertEqual(seen_bundles, [("alice", "L-goldbach-demo", sub7)])
 
             # Case 7: Stage-1 KProof varint/count decoder limit -> falls back to slow-lane Stage-2 without ban!
@@ -1009,6 +1009,362 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             self.assertEqual(kp_file.read_bytes(), b"KPRF\x01dep")
             self.assertEqual(stat.S_IMODE(kp_file.stat().st_mode), 0o644)
             self.assertFalse((work / "kproof-deps-out" / "dep_0.kproof").exists())
+
+    def test_waiting_on_grh_or_slow_slot_wakes_immediately_on_supersede_and_releases_slots(self):
+        from threading import BoundedSemaphore, Event
+        import formal_proof
+        from site_runner import ActiveProofRegistry
+        from verify_proof import ProofCancelled
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            submissions = root / "submissions"
+            db = sqlite3.connect(":memory:", check_same_thread=False)
+            event_jobs.initialize(db)
+            lean_bytes = b"import Mathlib\ntheorem Conjectures.Goldbach.Demo : True := trivial\n"
+            stmt_bytes = b"theorem Conjectures.Goldbach.Demo : True := trivial\n"
+            stmt_hash = hashlib.sha256(stmt_bytes).hexdigest()
+
+            def add_bundle(job_id, sub):
+                bdir = submissions / sub
+                bdir.mkdir(parents=True, exist_ok=True)
+                (bdir / "proof.lean").write_bytes(lean_bytes)
+                (bdir / "ticket.json").write_text(json.dumps({
+                    "v": 1, "submission_id": sub, "handle": "alice", "gap": "L-grh-wait",
+                    "kind": "prove", "module": "Conjectures.Goldbach.Demo",
+                    "statement_sha256": stmt_hash, "shared_rewards": False,
+                }), encoding="utf-8")
+                with db:
+                    db.execute(
+                        "INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, ?)",
+                        (job_id, sub, f"bundle:slow:{sub}", f"upload:{sub}"),
+                    )
+
+            def fake_prepare(bdir, base, work):
+                (work / "gap.id").write_text("L-grh-wait\n")
+                (work / "statement.txt").write_bytes(stmt_bytes)
+                (work / "task.kind").write_text("prove\n")
+                (work / "pr.module").write_text("Conjectures.Goldbach.Demo\n")
+                return "Conjectures/Goldbach/Demo.lean"
+
+            # 1) Bundle waiting on occupied GRH_FORMAL_SLOTS does NOT hold slow_slots and wakes up promptly on supersede.
+            sub_old, sub_new = "1" * 40, "2" * 40
+            add_bundle(10, sub_old)
+            grh_slots = BoundedSemaphore(1)
+            slow_slots = BoundedSemaphore(1)
+            grh_slots.acquire()  # All GRH slots busy
+            registry = ActiveProofRegistry()
+            entered_wait = Event()
+            outcome = []
+            real_register = registry.register_bundle
+
+            def tracked_register(*args, **kwargs):
+                real_register(*args, **kwargs)
+                entered_wait.set()
+
+            work1 = root / "w1"
+            work1.mkdir()
+
+            def run_old():
+                try:
+                    with registry.track(0, sub_old, job_id=10) as (on_container, cancelled):
+                        judge(
+                            db, None, 10, work1, root, root, root,
+                            desk_url="https://desk.example", secret=SECRET,
+                            submissions_dir=submissions,
+                            slow_slots=slow_slots, grh_slots=grh_slots,
+                            on_container=on_container, cancelled=cancelled,
+                            on_bundle=tracked_register,
+                        )
+                    outcome.append("completed")
+                except ProofCancelled:
+                    outcome.append("cancelled")
+
+            with patch.object(formal_proof, "SLOT_WAIT_POLL_SECONDS", 0.05), \
+                 patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.grh_reached", return_value=True), \
+                 patch("formal_proof.verify") as verify_mock:
+                worker = Thread(target=run_old, daemon=True)
+                worker.start()
+                self.assertTrue(entered_wait.wait(timeout=5))
+                time.sleep(0.1)
+                # Waiting on GRH slots must not hog slow_slots!
+                self.assertTrue(slow_slots.acquire(blocking=False))
+                slow_slots.release()
+                # Newer submission supersedes job 10 -> wakes up promptly without touching grh_slots.
+                with registry.track(0, sub_new, job_id=11):
+                    registry.register_bundle(
+                        "alice", "L-grh-wait", sub_new,
+                        kind="prove", module="Conjectures.Goldbach.Demo",
+                        statement_sha256=stmt_hash, shared=False, job_id=11,
+                    )
+                worker.join(timeout=2)
+                self.assertFalse(worker.is_alive())
+            self.assertEqual(outcome, ["cancelled"])
+            verify_mock.assert_not_called()
+            grh_slots.release()
+
+            # 2) Bundle that already acquired grh_slots and is waiting on slow_slots releases grh_slots on cancel.
+            sub_old2 = "3" * 40
+            add_bundle(12, sub_old2)
+            grh_slots2 = BoundedSemaphore(1)
+            slow_slots2 = BoundedSemaphore(1)
+            slow_slots2.acquire()  # All slow slots busy; GRH slot free
+            grh_acquired = Event()
+            outcome2 = []
+            work2 = root / "w2"
+            work2.mkdir()
+
+            class SignallingSemaphore:
+                def __init__(self, inner):
+                    self.inner = inner
+                def acquire(self, *args, **kwargs):
+                    ok = self.inner.acquire(*args, **kwargs)
+                    if ok:
+                        grh_acquired.set()
+                    return ok
+                def release(self):
+                    self.inner.release()
+
+            cancel2 = Event()
+
+            def run_old2():
+                try:
+                    judge(
+                        db, None, 12, work2, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=submissions,
+                        slow_slots=slow_slots2, grh_slots=SignallingSemaphore(grh_slots2),
+                        cancelled=cancel2,
+                    )
+                    outcome2.append("completed")
+                except ProofCancelled:
+                    outcome2.append("cancelled")
+
+            with patch.object(formal_proof, "SLOT_WAIT_POLL_SECONDS", 0.05), \
+                 patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.grh_reached", return_value=True), \
+                 patch("formal_proof.verify") as verify_mock2:
+                worker2 = Thread(target=run_old2, daemon=True)
+                worker2.start()
+                self.assertTrue(grh_acquired.wait(timeout=5))
+                time.sleep(0.08)
+                cancel2.set()
+                worker2.join(timeout=2)
+                self.assertFalse(worker2.is_alive())
+            self.assertEqual(outcome2, ["cancelled"])
+            verify_mock2.assert_not_called()
+            # Outer grh_slots2 MUST have been released cleanly when inner slow_slots2 wait was cancelled.
+            self.assertTrue(grh_slots2.acquire(blocking=False))
+            grh_slots2.release()
+            slow_slots2.release()
+
+            # 3) PR check blocked on grh_slots also wakes up promptly when superseded by a newer PR head.
+            pr_head_old, pr_head_new = "4" * 40, "5" * 40
+            with db:
+                db.execute("INSERT INTO ci_jobs VALUES (20, 'authoritative', ?, 501, '901', 'd-pr')", (pr_head_old,))
+            grh_slots3 = BoundedSemaphore(1)
+            grh_slots3.acquire()
+            pr_ready = Event()
+            pr_outcome = []
+            work3 = root / "w3"
+            work3.mkdir()
+
+            def fake_pr_prepare(app, pr, head, base, work):
+                (work / "gap.id").write_text("L-grh-wait\n")
+                (work / "statement.txt").write_bytes(stmt_bytes)
+                (work / "task.kind").write_text("prove\n")
+                (work / "pr.module").write_text("Conjectures.Goldbach.Demo\n")
+                (work / "pr.json").write_text(json.dumps({
+                    "base": {"sha": "b" * 40, "ref": "main", "repo": {"full_name": "CGandGameEngineLearner/goldbach-proofs"}},
+                }), encoding="utf-8")
+                pr_ready.set()
+                return "Conjectures/Goldbach/Demo.lean"
+
+            fake_app = MagicMock()
+            fake_app.request.return_value = {
+                "issue_url": "https://api.github.com/repos/CGandGameEngineLearner/goldbach-proofs/issues/501",
+                "user": {"type": "User", "login": "alice"},
+                "body": "/goldbach-check L-grh-wait",
+            }
+            fake_pull = {
+                "state": "open",
+                "head": {"sha": pr_head_old},
+                "user": {"login": "alice"},
+                "base": {"sha": "b" * 40, "ref": "main", "repo": {"full_name": "CGandGameEngineLearner/goldbach-proofs"}},
+            }
+            pr_reg = ActiveProofRegistry()
+
+            def run_pr():
+                try:
+                    with pr_reg.track(501, pr_head_old, job_id=20) as (on_container, cancelled):
+                        judge(
+                            db, fake_app, 20, work3, root, root, root,
+                            desk_url="https://desk.example", secret=SECRET,
+                            slow_slots=BoundedSemaphore(1), grh_slots=grh_slots3,
+                            on_container=on_container, cancelled=cancelled,
+                        )
+                    pr_outcome.append("completed")
+                except ProofCancelled:
+                    pr_outcome.append("cancelled")
+
+            with patch.object(formal_proof, "SLOT_WAIT_POLL_SECONDS", 0.05), \
+                 patch("formal_proof.pull_request", return_value=fake_pull), \
+                 patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare", side_effect=fake_pr_prepare), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.grh_reached", return_value=True), \
+                 patch("formal_proof.verify") as verify_mock3:
+                worker3 = Thread(target=run_pr, daemon=True)
+                worker3.start()
+                self.assertTrue(pr_ready.wait(timeout=5))
+                time.sleep(0.08)
+                pr_reg.supersede(501, pr_head_new)
+                worker3.join(timeout=2)
+                self.assertFalse(worker3.is_alive())
+            self.assertEqual(pr_outcome, ["cancelled"])
+            verify_mock3.assert_not_called()
+            grh_slots3.release()
+            db.close()
+
+    def test_bundle_supersede_respects_target_identity_shared_rewards_authorization_and_job_id_order(self):
+        from desk_verdict import DeskRefused
+        from site_runner import ActiveProofRegistry
+        from verify_proof import ProofCancelled
+
+        # 1) Target scoping (kind, module, statement_sha256), shared_rewards isolation, and job_id monotonicity.
+        registry = ActiveProofRegistry()
+        stmt_a, stmt_b = "a" * 64, "b" * 64
+        with patch("site_runner.subprocess.run") as docker_rm:
+            with registry.track(0, "1" * 40, job_id=10) as (on_p1, c_p1), \
+                 registry.track(0, "2" * 40, job_id=11) as (on_refute, c_refute), \
+                 registry.track(0, "3" * 40, job_id=12) as (on_mod2, c_mod2), \
+                 registry.track(0, "4" * 40, job_id=13) as (on_stmt2, c_stmt2), \
+                 registry.track(0, "5" * 40, job_id=14) as (on_shared, c_shared):
+                on_p1("c-p1", True)
+                on_refute("c-refute", True)
+                on_mod2("c-mod2", True)
+                on_stmt2("c-stmt2", True)
+                on_shared("c-shared", True)
+                registry.register_bundle("alice", "L-g", "1" * 40, kind="prove", module="Mod.A", statement_sha256=stmt_a, job_id=10)
+                # Different kind, module, statement, or shared=True must NOT cancel job 10.
+                registry.register_bundle("alice", "L-g", "2" * 40, kind="refute", module="Mod.A", statement_sha256=stmt_a, job_id=11)
+                registry.register_bundle("alice", "L-g", "3" * 40, kind="prove", module="Mod.B", statement_sha256=stmt_a, job_id=12)
+                registry.register_bundle("alice", "L-g", "4" * 40, kind="prove", module="Mod.A", statement_sha256=stmt_b, job_id=13)
+                registry.register_bundle("alice", "L-g", "5" * 40, kind="prove", module="Mod.A", statement_sha256=stmt_a, shared=True, job_id=14)
+                self.assertFalse(any(ev.is_set() for ev in (c_p1, c_refute, c_mod2, c_stmt2, c_shared)))
+
+                # Newer matching target (job 20) cancels ONLY job 10.
+                with registry.track(0, "6" * 40, job_id=20) as (_on_p2, c_p2):
+                    registry.register_bundle("alice", "L-g", "6" * 40, kind="prove", module="Mod.A", statement_sha256=stmt_a, job_id=20)
+                    self.assertTrue(c_p1.is_set())
+                    self.assertFalse(any(ev.is_set() for ev in (c_refute, c_mod2, c_stmt2, c_shared, c_p2)))
+
+                    # Late-registering OLDER job (job 15 < 20) must cancel ITSELF and never cancel newer job 20.
+                    with registry.track(0, "7" * 40, job_id=15) as (on_late_old, c_late_old):
+                        on_late_old("c-late-old", True)
+                        registry.register_bundle("alice", "L-g", "7" * 40, kind="prove", module="Mod.A", statement_sha256=stmt_a, job_id=15)
+                        self.assertTrue(c_late_old.is_set())
+                        self.assertFalse(c_p2.is_set())
+        self.assertEqual(
+            [call.args[0][-1] for call in docker_rm.call_args_list],
+            ["c-p1", "c-late-old"],
+        )
+
+        # 2) Unauthorized submission (DeskRefused) never calls on_bundle; late older job aborts before verify.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            subs = root / "submissions"
+            db = sqlite3.connect(":memory:")
+            event_jobs.initialize(db)
+            stmt_bytes = b"theorem t : True := trivial\n"
+            stmt_h = hashlib.sha256(stmt_bytes).hexdigest()
+
+            def mk_bundle(jid, sub, *, shared_in_db=False):
+                bdir = subs / sub
+                bdir.mkdir(parents=True, exist_ok=True)
+                (bdir / "proof.lean").write_bytes(stmt_bytes)
+                (bdir / "ticket.json").write_text(json.dumps({
+                    "v": 1, "submission_id": sub, "handle": "alice", "gap": "L-auth",
+                    "kind": "prove", "module": "Mod.A", "statement_sha256": stmt_h, "shared_rewards": False,
+                }), encoding="utf-8")
+                with db:
+                    db.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, ?)", (jid, sub, f"bundle:slow:{sub}", f"u:{jid}"))
+                    if shared_in_db:
+                        db.execute("INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id) VALUES (?,?,?,?,1,?)",
+                                   (sub, "L-auth", "f" * 64, 100 + jid, jid))
+
+            def fake_prep(bdir, base, work):
+                (work / "gap.id").write_text("L-auth\n")
+                (work / "statement.txt").write_bytes(stmt_bytes)
+                (work / "task.kind").write_text("prove\n")
+                (work / "pr.module").write_text("Mod.A\n")
+                return "Mod/A.lean"
+
+            mk_bundle(30, "a" * 40)
+            work_refused = root / "w_ref"
+            work_refused.mkdir()
+            on_bundle_mock = MagicMock()
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
+                 patch("formal_proof.authorize", side_effect=DeskRefused("submission_unavailable")), \
+                 patch("formal_proof.report_diagnostic"):
+                with self.assertRaises(ProofRefused):
+                    judge(
+                        db, None, 30, work_refused, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=subs, on_bundle=on_bundle_mock,
+                    )
+            on_bundle_mock.assert_not_called()
+
+            # reward_intake.shared=1 passes shared=True to register_bundle so it does not cancel an active job.
+            mk_bundle(31, "b" * 40, shared_in_db=True)
+            work_sh = root / "w_sh"
+            work_sh.mkdir()
+            reg2 = ActiveProofRegistry()
+            with reg2.track(0, "c" * 40, job_id=29) as (_on_prev, c_prev):
+                reg2.register_bundle("alice", "L-auth", "c" * 40, kind="prove", module="Mod.A", statement_sha256=stmt_h, job_id=29)
+                with reg2.track(0, "b" * 40, job_id=31) as (on_c, c_sh), \
+                     patch("formal_proof.precheck"), \
+                     patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
+                     patch("formal_proof.authorize"), \
+                     patch("formal_proof.report_diagnostic"), \
+                     patch("formal_proof.verify", return_value={"ok": True}):
+                    judge(
+                        db, None, 31, work_sh, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=subs, on_container=on_c, cancelled=c_sh,
+                        on_bundle=reg2.register_bundle,
+                    )
+                self.assertFalse(c_prev.is_set())
+
+            # Late older job (job 28 < active job 35) self-cancels right after register_bundle before verify.
+            mk_bundle(28, "d" * 40)
+            work_late = root / "w_late"
+            work_late.mkdir()
+            reg3 = ActiveProofRegistry()
+            with reg3.track(0, "e" * 40, job_id=35) as (_on_35, c_35):
+                reg3.register_bundle("alice", "L-auth", "e" * 40, kind="prove", module="Mod.A", statement_sha256=stmt_h, job_id=35)
+                with reg3.track(0, "d" * 40, job_id=28) as (on_28, c_28), \
+                     patch("formal_proof.precheck"), \
+                     patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
+                     patch("formal_proof.authorize"), \
+                     patch("formal_proof.verify") as verify_late:
+                    with self.assertRaises(ProofCancelled):
+                        judge(
+                            db, None, 28, work_late, root, root, root,
+                            desk_url="https://desk.example", secret=SECRET,
+                            submissions_dir=subs, on_container=on_28, cancelled=c_28,
+                            on_bundle=reg3.register_bundle,
+                        )
+                self.assertTrue(c_28.is_set())
+                self.assertFalse(c_35.is_set())
+                verify_late.assert_not_called()
+            db.close()
 
 
 if __name__ == "__main__":

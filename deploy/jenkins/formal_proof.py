@@ -1,11 +1,13 @@
 """Authorize a formal proof and durably record the kernel result."""
 
+import hashlib
+import inspect
 import json
 import logging
 import os
 import re
 import subprocess
-from contextlib import nullcontext
+from contextlib import contextmanager
 from pathlib import Path
 
 import failure_archive
@@ -23,6 +25,7 @@ from event_jobs import desk_run_id
 from github_revision import REPO, StaleDelivery, pull_request
 from prepare_proof import ProofRefused, prepare, prepare_bundle
 from verify_proof import (
+    ProofCancelled,
     ProofRejected,
     classify_kproof_rejection,
     grh_reached,
@@ -32,6 +35,62 @@ from verify_proof import (
 
 COMMENT_COMMAND = re.compile(r"/goldbach-check (L-[a-z0-9]+(?:-[a-z0-9]+)*)")
 BUNDLE_TRIGGER = re.compile(r"bundle:(?:fast|slow):([0-9a-f]{40})(?::retry:[0-9]+)?")
+SLOT_WAIT_POLL_SECONDS = 0.5
+
+
+@contextmanager
+def _acquire_slot(slot, cancelled, *, poll_interval=None):
+    """Acquire a verification slot semaphore while remaining interruptible by supersede cancellation."""
+    if cancelled is not None and cancelled.is_set():
+        raise ProofCancelled("Proof check superseded before acquiring verification slot")
+    if slot is None:
+        yield
+        return
+    if cancelled is not None and hasattr(slot, "acquire") and hasattr(slot, "release"):
+        timeout = SLOT_WAIT_POLL_SECONDS if poll_interval is None else poll_interval
+        while True:
+            if cancelled.is_set():
+                raise ProofCancelled("Proof check superseded while waiting for verification slot")
+            try:
+                acquired = slot.acquire(timeout=timeout)
+            except TypeError:
+                acquired = slot.acquire()
+            if acquired:
+                try:
+                    if cancelled.is_set():
+                        raise ProofCancelled("Proof check superseded while acquiring verification slot")
+                    yield
+                finally:
+                    slot.release()
+                return
+    with slot:
+        if cancelled is not None and cancelled.is_set():
+            raise ProofCancelled("Proof check superseded while acquiring verification slot")
+        yield
+
+
+def _notify_bundle(on_bundle, handle, gap, head, *, kind, module, statement_sha256, shared, job_id):
+    if on_bundle is None:
+        return
+    kw = {
+        "kind": kind,
+        "module": module,
+        "statement_sha256": statement_sha256,
+        "shared": shared,
+        "job_id": job_id,
+    }
+    try:
+        sig = inspect.signature(on_bundle)
+        params = sig.parameters.values()
+        if not any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params):
+            names = {
+                p.name for p in params
+                if p.kind in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
+            }
+            kw = {k: v for k, v in kw.items() if k in names}
+    except (TypeError, ValueError):
+        kw = {}
+    on_bundle(handle, gap, head, **kw)
 
 
 def source_verify(*args, **kwargs):
@@ -125,8 +184,6 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     statement = (work / "statement.txt").read_bytes()
     kind = (work / "task.kind").read_text().strip()
     module = (work / "pr.module").read_text().strip()
-    if on_bundle is not None:
-        on_bundle(handle, gap, head)
     try:
         authorize(desk_url, secret, pr=0, head=head, handle=handle, gap=gap,
                   run_id=run_id, statement=statement, kind=kind, module=module)
@@ -140,6 +197,28 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
             )
         failure_archive.remove_bundle(bundle_dir)
         raise ProofRefused(reason) from None
+
+    is_shared = bool(ticket.get("shared_rewards"))
+    if not is_shared and db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='reward_intake'"
+    ).fetchone():
+        is_shared = db.execute(
+            "SELECT 1 FROM reward_intake WHERE submission=? AND shared=1 LIMIT 1",
+            (head,),
+        ).fetchone() is not None
+    _notify_bundle(
+        on_bundle,
+        handle,
+        gap,
+        head,
+        kind=kind,
+        module=module,
+        statement_sha256=hashlib.sha256(statement).hexdigest(),
+        shared=is_shared,
+        job_id=job_id,
+    )
+    if cancelled is not None and cancelled.is_set():
+        raise ProofCancelled("Proof check superseded by a newer submission")
 
     stage1_passed = False
     fast_track = False
@@ -196,15 +275,17 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
         (work / "proof.kproof").unlink(missing_ok=True)
 
     if fast_track:
-        slot_guard = nullcontext()
+        slot_guard = None
     elif throttled and throttled_slots is not None:
         slot_guard = throttled_slots
     elif slow_slots is not None:
         slot_guard = slow_slots
     else:
-        slot_guard = nullcontext()
-    grh_guard = grh_slots if (grh_slots is not None and grh_reached(work)) else nullcontext()
-    with slot_guard, grh_guard:
+        slot_guard = None
+    grh_guard = grh_slots if (grh_slots is not None and grh_reached(work)) else None
+    # Acquire GRH slots before slow/throttled slots so waiting GRH jobs do not hold general slow slots,
+    # and poll cancelled while waiting so superseded jobs release their runner slot promptly.
+    with _acquire_slot(grh_guard, cancelled), _acquire_slot(slot_guard, cancelled):
         try:
             manifest = source_verify(file, work, base / "lean", toolchain, ownership_check,
                               on_container=on_container, cancelled=cancelled)
@@ -371,9 +452,9 @@ def judge(db, app, job_id, work, base, toolchain, ownership_check, *, desk_url, 
         reason = f"Task desk refused authorization: {error}"
         record_refusal(db, job_id, reason)
         raise ProofRefused(reason) from None
-    slot_guard = nullcontext() if slow_slots is None else slow_slots
-    grh_guard = grh_slots if (grh_slots is not None and grh_reached(work)) else nullcontext()
-    with slot_guard, grh_guard:
+    slot_guard = slow_slots
+    grh_guard = grh_slots if (grh_slots is not None and grh_reached(work)) else None
+    with _acquire_slot(grh_guard, cancelled), _acquire_slot(slot_guard, cancelled):
         try:
             manifest = source_verify(file, work, base / "lean", toolchain, ownership_check,
                               on_container=on_container, cancelled=cancelled)
