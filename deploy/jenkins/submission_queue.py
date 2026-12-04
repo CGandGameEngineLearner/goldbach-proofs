@@ -31,7 +31,7 @@ def exists(db, table):
 def remember(db, head, ticket):
     uid = ticket.get("github_uid")
     version = ticket.get("statement_sha256", "")
-    if type(uid) is not int or uid < 1 or not re.fullmatch(r"[0-9a-f]{64}", version or ""):
+    if type(uid) is not int or uid < 1 or not isinstance(version, str) or not re.fullmatch(r"[0-9a-f]{64}", version):
         return
     db.execute("""INSERT OR IGNORE INTO submission_revisions(head,seq,uid,desk,gap,version)
         SELECT submission,seq,?,?,gap,? FROM reward_intake WHERE submission=?""",
@@ -106,21 +106,28 @@ def upload_receipt(db, submission):
     if row is None:
         return None
     job, trigger, run = row
+    retry = db.execute("""SELECT j.id,r.run_id FROM ci_jobs j LEFT JOIN desk_runs r ON r.job_id=j.id
+        WHERE j.kind='authoritative' AND j.sha=? AND j.pr=0 AND j.trigger LIKE ?
+        ORDER BY j.id DESC LIMIT 1""", (submission, f"bundle:slow:{submission}:retry:%")).fetchone()
+    attempt = job
+    if retry is not None:
+        attempt, run = retry
     state = "checking" if run else "queued"
     if run and exists(db, "jenkins_dispatches") and not db.execute(
-            "SELECT 1 FROM jenkins_dispatches WHERE job_id=?", (job,)).fetchone():
+            "SELECT 1 FROM jenkins_dispatches WHERE job_id=?", (attempt,)).fetchone():
         state = "queued"
-    if skipped(db, job):
+    if skipped(db, attempt):
         state = "superseded"
     elif run and exists(db, "desk_outbox"):
         verdict = db.execute("SELECT payload FROM desk_outbox WHERE run=? AND attempt=1", (run,)).fetchone()
         if verdict:
             state = json.loads(verdict[0])["verdict"].lower()
     if state in ("queued", "checking") and exists(db, "proof_refusals") and db.execute(
-            "SELECT 1 FROM proof_refusals WHERE job_id=?", (job,)).fetchone():
+            "SELECT 1 FROM proof_refusals WHERE job_id=?", (attempt,)).fetchone():
         state = "refused"
     return {"accepted": True, "submission_id": submission, "job_id": job, "run_id": run,
-            "state": state, "fast_track": trigger.startswith("bundle:fast:")}
+            "state": state, "fast_track": trigger.startswith("bundle:fast:"),
+            **({"attempt_job_id": attempt} if retry is not None else {})}
 
 
 def deliver_skips(db, post):

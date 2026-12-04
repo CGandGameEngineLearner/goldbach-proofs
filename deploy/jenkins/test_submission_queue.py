@@ -166,6 +166,20 @@ class SubmissionOrderTests(unittest.TestCase):
         self.assertEqual([json.loads(r[0])["verdict"] for r in self.db.execute("SELECT payload FROM desk_outbox ORDER BY run")],
                          ["ACCEPTED", "REJECTED"])
 
+    def test_reupload_keeps_original_job_and_reports_completed_infrastructure_retry(self):
+        head = self.receive(1)
+        original_run = event_jobs.desk_run_id(self.db, 1)
+        with self.db:
+            self.db.execute("INSERT INTO desk_outbox(run,attempt,payload) VALUES(?,1,?)",
+                            (original_run, json.dumps({"verdict": "ERROR"})))
+            self.db.execute("INSERT INTO ci_jobs VALUES(2,'authoritative',?,0,?,?)",
+                            (head, f"bundle:slow:{head}:retry:1", "upload:" + head))
+        self.assertEqual(queue.upload_receipt(self.db, head)["state"], "queued")
+        run = self.complete(2, "ACCEPTED")
+        receipt = queue.upload_receipt(self.db, head)
+        self.assertEqual((receipt["job_id"], receipt["attempt_job_id"], receipt["run_id"], receipt["state"]),
+                         (1, 2, run, "accepted"))
+
     def test_replacement_can_stop_a_running_job_with_all_thirteen_executors_busy(self):
         old = self.receive(1)
         active = {old}

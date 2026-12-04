@@ -21,29 +21,36 @@ def update(db, database, first_job, batch=64):
         AND NOT EXISTS (SELECT 1 FROM proof_weights w WHERE w.job_id=j.id AND w.snapshot=?)
         ORDER BY j.id LIMIT ?""", (first_job, str(base), batch)).fetchall()
     roots = {}
-    with db:
-        for job, head in rows:
-            roots[str(job)] = None
-            if not re.fullmatch(r"[0-9a-f]{40}", head):
+    tickets = []
+    for job, head in rows:
+        roots[str(job)] = None
+        if not re.fullmatch(r"[0-9a-f]{40}", head):
+            continue
+        try:
+            folder = bundles / head
+            ticket = json.loads((folder / "ticket.json").read_bytes())
+            if not isinstance(ticket, dict):
                 continue
-            try:
-                folder = bundles / head
-                ticket = json.loads((folder / "ticket.json").read_bytes())
-                submission_queue.remember(db, head, ticket)
-                source = folder / "proof.lean"
-                if source.is_symlink() or not source.is_file() or source.stat().st_size > 2 * 1024**2:
+            tickets.append((head, ticket))
+            source = folder / "proof.lean"
+            if source.is_symlink() or not source.is_file() or source.stat().st_size > 2 * 1024**2:
+                continue
+            imports = set(ticket["imports"])
+            for line in source.read_bytes().splitlines():
+                if not line.strip():
                     continue
-                imports = set(ticket["imports"])
-                for line in source.read_bytes().splitlines():
-                    if not line.strip():
-                        continue
-                    match = re.fullmatch(rb"import ([A-Za-z][A-Za-z0-9_.]*)[ \t]*", line)
-                    if not match:
-                        break
-                    imports.add(match[1].decode("ascii"))
-                roots[str(job)] = sorted(imports)
-            except (OSError, TypeError, ValueError, KeyError):
-                roots[str(job)] = None
+                match = re.fullmatch(rb"import ([A-Za-z][A-Za-z0-9_.]*)[ \t]*", line)
+                if not match:
+                    break
+                imports.add(match[1].decode("ascii"))
+            roots[str(job)] = sorted(imports)
+        except (OSError, TypeError, ValueError, KeyError):
+            continue
+    with db:
+        # Rebuild identities for pre-upgrade uploads without holding the intake
+        # write lock while reading proof files.
+        for head, ticket in tickets:
+            submission_queue.remember(db, head, ticket)
     if not roots:
         return
     script = Path(__file__).with_name("dispatch-weights.mjs").resolve()
