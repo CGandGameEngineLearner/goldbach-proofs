@@ -219,7 +219,7 @@ def command(name, project, compiled, toolchain, config, input_dir, scratch, root
     def mount(src, dest, writable=False):
         return ["--mount", f"type=bind,source={src},target={dest}" + ("" if writable else ",readonly")]
     archive = config.imports if pin and use_import_snapshot(config, input_dir) else None
-    return ["docker", "run", "--rm", *(["-i"] if resident else []), "--name", name, "--pull", "never", "--runtime", "runsc",
+    return ["docker", "run", "--rm", *(["-i"] if resident else []), "--name", name, "--pull", "never", "--runtime", "runc",
                "--network", "none", "--read-only", "--user", f"{JUDGE_UID}:{JUDGE_UID}", "--cap-drop", "ALL",
                "--security-opt", "no-new-privileges", "--pids-limit", "128", "--cpus", str(config.jobs),
                "--memory", memory, "--memory-swap", memory, "--log-driver", "none", "--ulimit", "core=0:0",

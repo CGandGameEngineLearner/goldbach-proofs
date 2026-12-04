@@ -175,6 +175,17 @@ class JudgeContract(unittest.TestCase):
             with patch.dict(os.environ, GOLDBACH_LECK_IMPORTS=str(store / name)), self.assertRaises(judge.JudgeError):
                 judge.Config.read()
 
+    def test_isolated_and_resident_judges_apply_task_limits_with_runc(self):
+        for resident in (False, True):
+            for jobs, memory in ((2, "16g"), (4, "48g")):
+                with self.subTest(resident=resident, jobs=jobs, memory=memory):
+                    config = judge.Config(self.root / "bundle", self.root / "store", jobs)
+                    cmd = judge.command("test", self.root, self.root, self.root, config, self.root, self.root,
+                                        [], "image", 60, memory, resident=resident)
+                    for flag, value in (("--runtime", "runc"), ("--cpus", str(jobs)), ("--memory", memory),
+                                        ("--memory-swap", memory), ("--pids-limit", "128")):
+                        self.assertEqual(cmd[cmd.index(flag) + 1], value)
+
     def test_shadow_and_legacy_receipts_and_publication_fence(self):
         manifest = self.decode(self.report)[0]
         public = shadow.decision(manifest)
