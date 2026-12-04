@@ -5077,44 +5077,6 @@ theorem compactStep_spec {Wout W D k : ℕ} (hWout : 0 < Wout) (hW : Wout ≤ W)
       (Nat.pow_le_pow_right (by decide : 0 < 2) (by rw [hpow_w]; omega))
   · exact hhi_lt
 
-/-- Binary-tree concatenation of `n` consecutive fixed-bit-width words `rowFn (start + j)`. -/
-def concatTree (rowBits : ℕ) : ℕ → ℕ → (ℕ → ℕ) → ℕ
-  | 0, _, _ => 0
-  | 1, start, rowFn => rowFn start
-  | n + 2, start, rowFn =>
-      let half := (n + 2) / 2
-      let lo := concatTree rowBits half start rowFn
-      let hi := concatTree rowBits (n + 2 - half) (start + half) rowFn
-      lo + (hi <<< (rowBits * half))
-termination_by n => n
-
-theorem concatTree_eq (w rowLen : ℕ) (f : ℕ → ℕ) :
-    ∀ (n start : ℕ),
-      concatTree (w * rowLen) n start (fun r => word (2 ^ w) rowLen (fun t => f (rowLen * r + t))) =
-      word (2 ^ w) (rowLen * n) (fun i => f (rowLen * start + i)) := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro start
-    match n with
-    | 0 => simp [concatTree, word]
-    | 1 => simp [concatTree]
-    | m + 2 =>
-      let half := (m + 2) / 2
-      have hh1 : half < m + 2 := by dsimp [half]; omega
-      have hh2 : m + 2 - half < m + 2 := by dsimp [half]; omega
-      simp only [concatTree]
-      rw [ih half hh1 start, ih (m + 2 - half) hh2 (start + half), Nat.shiftLeft_eq]
-      have hlen : rowLen * (m + 2) = rowLen * half + rowLen * (m + 2 - half) := by
-        rw [← Nat.mul_add]; congr 1; dsimp [half]; omega
-      rw [hlen, word_split, ← pow_mul]
-      rw [show w * rowLen * ((m + 2) / 2) = w * (rowLen * half) by dsimp [half]; ring,
-        mul_comm _ (2 ^ (w * (rowLen * half)))]
-      congr 2
-      apply word_congr
-      intro j _
-      congr 1; ring
-
 end M7e.BaseSieve
 
 end
@@ -6282,276 +6244,6 @@ def ProfileCtx.Valid (pctx : ProfileCtx) : Prop :=
 def le48 (pctx : ProfileCtx) (w m : ℕ) : Bool :=
   let mv := pctx.ones48 * m
   ((pctx.guard48 + mv - w) &&& pctx.guard48) == pctx.guard48
-
-def bsearchMax (chk : ℕ → Bool) : ℕ → ℕ → ℕ → ℕ
-  | 0, _, hi => hi
-  | k + 1, lo, hi =>
-      let mid := (lo + hi) / 2
-      if chk mid then bsearchMax chk k lo mid
-      else bsearchMax chk k (mid + 1) hi
-
-def clampHi (s : ℕ) : ℕ := if s < 16777215 then s else 16777215
-def pickLo (g h a : ℕ) : ℕ := if g < h then g else a
-
-def profileBlock (pctx : ProfileCtx) (blk : ℕ) : Bool × ℕ × ℕ :=
-  if blk = 0 then (true, 0, 0)
-  else
-    let e := blk &&& pctx.mask24_48
-    let o := (blk >>> 24) &&& pctx.mask24_48
-    let sumP := (e % pctx.b48) + (o % pctx.b48)
-    let chk := fun m => decide (m < 2 ^ 24) && le48 pctx e m && le48 pctx o m
-    let avg := sumP / LP
-    let hi0 := clampHi sumP
-    let g0 := avg + avg / 64 + 1
-    if chk g0 then (true, sumP, g0)
-    else
-      let g1 := avg + avg / 16 + 2
-      if chk g1 then
-        let m := bsearchMax chk 3 g0 g1
-        if chk m then (true, sumP, m) else (true, sumP, g1)
-      else
-        let g2 := avg + avg / 4 + 8
-        if chk g2 then
-          let m := bsearchMax chk 5 g1 g2
-          if chk m then (true, sumP, m) else (true, sumP, g2)
-        else
-          let g3 := avg * 2 + 32
-          if chk g3 then
-            let m := bsearchMax chk 7 g2 g3
-            if chk m then (true, sumP, m) else (true, sumP, g3)
-          else
-            let lo0 := pickLo g3 hi0 avg
-            let m := bsearchMax chk 24 lo0 hi0
-            if chk m then (true, sumP, m) else (false, 0, 0)
-
-theorem profileBlock_sound
-    (heo : ∀ (f : ℕ → ℕ), (∀ i < 2 * 65536, f i < 2 ^ 24) →
-      word (2 ^ 24) (2 * 65536) f &&& word (2 ^ 48) 65536 (fun _ => 2 ^ 24 - 1) =
-        word (2 ^ 48) 65536 (fun j => f (2 * j)) ∧
-      (word (2 ^ 24) (2 * 65536) f >>> 24) &&& word (2 ^ 48) 65536 (fun _ => 2 ^ 24 - 1) =
-        word (2 ^ 48) 65536 (fun j => f (2 * j + 1)))
-    (hsum48 : ∀ (g : ℕ → ℕ), (∀ j < 65536, g j < 2 ^ 24) →
-      word (2 ^ 48) 65536 g % (2 ^ 48 - 1) = ∑ j ∈ range 65536, g j)
-    (hsum2 : ∀ (f : ℕ → ℕ),
-      ∑ i ∈ range (2 * 65536), f i = (∑ j ∈ range 65536, f (2 * j)) + (∑ j ∈ range 65536, f (2 * j + 1)))
-    (halle : ∀ (f g : ℕ → ℕ),
-      (∀ j < 65536, f j < 2 ^ 47) → (∀ j < 65536, g j < 2 ^ 47) →
-      ((word (2 ^ 48) 65536 (fun _ => 2 ^ 47) + word (2 ^ 48) 65536 g - word (2 ^ 48) 65536 f) &&&
-        word (2 ^ 48) 65536 (fun _ => 2 ^ 47) = word (2 ^ 48) 65536 (fun _ => 2 ^ 47)) →
-      ∀ j < 65536, f j ≤ g j)
-    {pctx : ProfileCtx} (hp : pctx.Valid)
-    {f : ℕ → ℕ} (hf : ∀ r < LP, f r < 2 ^ 24)
-    {s m : ℕ} (hok : profileBlock pctx (word (2 ^ 24) LP f) = (true, s, m)) :
-    s = ∑ r ∈ range LP, f r ∧ ∀ r < LP, f r ≤ m := by
-  have hLP : LP = 2 * 65536 := by decide
-  unfold profileBlock at hok
-  by_cases hz : word (2 ^ 24) LP f = 0
-  · rw [ite_eq_left hz] at hok
-    simp only [Prod.mk.injEq, true_and] at hok
-    obtain ⟨rfl, rfl⟩ := hok
-    have hf0 : ∀ r < LP, f r = 0 := (word_eq_zero_iff (by decide) f).mp hz
-    constructor
-    · symm; apply Finset.sum_eq_zero; intro r hr; exact hf0 r (Finset.mem_range.mp hr)
-    · intro r hr; rw [hf0 r hr]
-  · rw [ite_eq_right hz] at hok
-    dsimp only at hok
-    have hf2 : ∀ i < 2 * 65536, f i < 2 ^ 24 := fun i hi => hf i (by omega)
-    have hsplit := heo f hf2
-    obtain ⟨hb48, _, hones, hguard, hmask, _⟩ := hp
-    have he_eq : word (2 ^ 24) LP f &&& pctx.mask24_48 = word (2 ^ 48) 65536 (fun j => f (2 * j)) := by
-      rw [hLP, hmask]; exact hsplit.1
-    have ho_eq : (word (2 ^ 24) LP f >>> 24) &&& pctx.mask24_48 = word (2 ^ 48) 65536 (fun j => f (2 * j + 1)) := by
-      rw [hLP, hmask]; exact hsplit.2
-    have hsum_eq : (word (2 ^ 24) LP f &&& pctx.mask24_48) % pctx.b48 +
-        ((word (2 ^ 24) LP f >>> 24) &&& pctx.mask24_48) % pctx.b48 = ∑ r ∈ range LP, f r := by
-      rw [he_eq, ho_eq, hb48, hsum48 _ (fun j hj => hf2 (2 * j) (by omega)),
-        hsum48 _ (fun j hj => hf2 (2 * j + 1) (by omega)), ← hsum2, ← hLP]
-    have hchk_ok : ∀ cand,
-        (decide (cand < 2 ^ 24) && le48 pctx (word (2 ^ 24) LP f &&& pctx.mask24_48) cand &&
-          le48 pctx ((word (2 ^ 24) LP f >>> 24) &&& pctx.mask24_48) cand) = true →
-        ∀ r < LP, f r ≤ cand := by
-      intro cand hc r hr
-      simp only [Bool.and_eq_true, decide_eq_true_eq, le48, beq_iff_eq] at hc
-      obtain ⟨⟨hlt24, hle_e⟩, hle_o⟩ := hc
-      have hmv : pctx.ones48 * cand = word (2 ^ 48) 65536 (fun _ => cand) := by
-        rw [hones]; unfold word; rw [Finset.sum_mul]
-        apply Finset.sum_congr rfl; intro i _; ring
-      rw [he_eq, hguard, hmv] at hle_e
-      rw [ho_eq, hguard, hmv] at hle_o
-      have hge := halle (fun j => f (2 * j)) (fun _ => cand)
-        (fun j hj => lt_trans (hf2 (2 * j) (by omega)) (by decide))
-        (fun _ _ => lt_trans hlt24 (by decide)) hle_e
-      have hgo := halle (fun j => f (2 * j + 1)) (fun _ => cand)
-        (fun j hj => lt_trans (hf2 (2 * j + 1) (by omega)) (by decide))
-        (fun _ _ => lt_trans hlt24 (by decide)) hle_o
-      have hj : r / 2 < 65536 := by omega
-      by_cases heven : r % 2 = 0
-      · have hr2 : 2 * (r / 2) = r := by omega
-        rw [← hr2]; exact hge (r / 2) hj
-      · have hr2 : 2 * (r / 2) + 1 = r := by omega
-        rw [← hr2]; exact hgo (r / 2) hj
-    split_ifs at hok with h1 h2 h2m h3 h3m h4 h4m h5
-    · simp only [Prod.mk.injEq, true_and] at hok; obtain ⟨rfl, rfl⟩ := hok; exact ⟨hsum_eq, hchk_ok _ h1⟩
-    · simp only [Prod.mk.injEq, true_and] at hok; obtain ⟨rfl, rfl⟩ := hok; exact ⟨hsum_eq, hchk_ok _ h2m⟩
-    · simp only [Prod.mk.injEq, true_and] at hok; obtain ⟨rfl, rfl⟩ := hok; exact ⟨hsum_eq, hchk_ok _ h2⟩
-    · simp only [Prod.mk.injEq, true_and] at hok; obtain ⟨rfl, rfl⟩ := hok; exact ⟨hsum_eq, hchk_ok _ h3m⟩
-    · simp only [Prod.mk.injEq, true_and] at hok; obtain ⟨rfl, rfl⟩ := hok; exact ⟨hsum_eq, hchk_ok _ h3⟩
-    · simp only [Prod.mk.injEq, true_and] at hok; obtain ⟨rfl, rfl⟩ := hok; exact ⟨hsum_eq, hchk_ok _ h4m⟩
-    · simp only [Prod.mk.injEq, true_and] at hok; obtain ⟨rfl, rfl⟩ := hok; exact ⟨hsum_eq, hchk_ok _ h4⟩
-    · simp only [Prod.mk.injEq, true_and] at hok; obtain ⟨rfl, rfl⟩ := hok; exact ⟨hsum_eq, hchk_ok _ h5⟩
-    · simp at hok
-
-def profileTreeFuel (pctx : ProfileCtx) (lp : ℕ) : ℕ → ℕ → ℕ → Bool × List (ℕ × ℕ)
-  | _, 0, _ => (true, [])
-  | _, 1, w =>
-      let (ok, s, m) := profileBlock pctx w
-      (ok, [(s, m)])
-  | 0, _, _ => (false, [])
-  | fuel + 1, n + 2, w =>
-      let half := (n + 2) / 2
-      let shift := 24 * lp * half
-      let hi := w >>> shift
-      let lo := w - (hi <<< shift)
-      let (ok1, l1) := profileTreeFuel pctx lp fuel half lo
-      if ok1 then
-        let (ok2, l2) := profileTreeFuel pctx lp fuel (n + 2 - half) hi
-        (ok2, l1 ++ l2)
-      else (false, [])
-
-def profileTree (pctx : ProfileCtx) (n w : ℕ) : Bool × List (ℕ × ℕ) :=
-  profileTreeFuel pctx LP 10 n w
-
-def profileTreeChecked (pctx : ProfileCtx) (n w : ℕ) : Bool × List (ℕ × ℕ) :=
-  let r := profileTree pctx n w
-  if !r.1 then (false, []) else (true, r.2)
-
-theorem profileTreeChecked_eq {pctx : ProfileCtx} {n w : ℕ} {ps : List (ℕ × ℕ)}
-    (h : profileTreeChecked pctx n w = (true, ps)) :
-    profileTree pctx n w = (true, ps) := by
-  unfold profileTreeChecked at h; dsimp only at h
-  cases hr : profileTree pctx n w with
-  | mk ok l =>
-    rw [hr] at h
-    cases ok with
-    | false => simp at h
-    | true => simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, Prod.mk.injEq, true_and] at h; rw [h]
-
-theorem profileTreeFuel_sound
-    (lp : ℕ)
-    (hblk : ∀ (pctx : ProfileCtx) (f : ℕ → ℕ) (s m : ℕ),
-      pctx.Valid → (∀ r < lp, f r < 2 ^ 24) →
-      profileBlock pctx (word (2 ^ 24) lp f) = (true, s, m) →
-      s = ∑ r ∈ range lp, f r ∧ ∀ r < lp, f r ≤ m)
-    (pctx : ProfileCtx) (hp : pctx.Valid) (f : ℕ → ℕ) :
-    ∀ (fuel n base : ℕ) (ps : List (ℕ × ℕ)),
-      (∀ i < n * lp, f (base + i) < 2 ^ 24) →
-      profileTreeFuel pctx lp fuel n (word (2 ^ 24) (n * lp) (fun i => f (base + i))) = (true, ps) →
-      ps.length = n ∧
-      ∀ p < n, (ps.getD p (0, 0)).1 = ∑ r ∈ range lp, f (base + p * lp + r) ∧
-        ∀ r < lp, f (base + p * lp + r) ≤ (ps.getD p (0, 0)).2 := by
-  intro fuel
-  induction fuel with
-  | zero =>
-    intro n base ps hf hok
-    match n with
-    | 0 =>
-      simp only [profileTreeFuel, Prod.mk.injEq, true_and] at hok
-      subst hok; simp
-    | 1 =>
-      simp only [profileTreeFuel, Nat.one_mul] at hok
-      cases hb : profileBlock pctx (word (2 ^ 24) lp (fun i => f (base + i))) with
-      | mk ok sm =>
-        cases sm with
-        | mk s m =>
-          rw [hb] at hok
-          simp only [Prod.mk.injEq] at hok
-          obtain ⟨rfl, rfl⟩ := hok
-          have hs := hblk pctx (fun i => f (base + i)) s m hp (by intro r hr; exact hf r (by omega)) hb
-          refine ⟨rfl, ?_⟩
-          intro p hp1; have hp0 : p = 0 := by omega
-          subst hp0; simpa [List.getD] using hs
-    | m + 2 =>
-      simp [profileTreeFuel] at hok
-  | succ fuel ih =>
-    intro n base ps hf hok
-    match n with
-    | 0 =>
-      simp only [profileTreeFuel, Prod.mk.injEq, true_and] at hok
-      subst hok; simp
-    | 1 =>
-      simp only [profileTreeFuel, Nat.one_mul] at hok
-      cases hb : profileBlock pctx (word (2 ^ 24) lp (fun i => f (base + i))) with
-      | mk ok sm =>
-        cases sm with
-        | mk s m =>
-          rw [hb] at hok
-          simp only [Prod.mk.injEq] at hok
-          obtain ⟨rfl, rfl⟩ := hok
-          have hs := hblk pctx (fun i => f (base + i)) s m hp (by intro r hr; exact hf r (by omega)) hb
-          refine ⟨rfl, ?_⟩
-          intro p hp1; have hp0 : p = 0 := by omega
-          subst hp0; simpa [List.getD] using hs
-    | m + 2 =>
-      let half := (m + 2) / 2
-      have hlen : (m + 2) * lp = half * lp + (m + 2 - half) * lp := by
-        rw [← Nat.add_mul]; congr 1; dsimp [half]; omega
-      have hsh : 24 * lp * half = 24 * (half * lp) := by ring
-      have hsp := word_mod_split (w := 24) (l := half * lp) (h := (m + 2 - half) * lp)
-        (fun i => f (base + i)) (by intro i hi; apply hf; omega)
-      have hlo := word_sub_shr (w := 24) (l := half * lp) (h := (m + 2 - half) * lp)
-        (fun i => f (base + i)) (by intro i hi; apply hf; omega)
-      simp only [profileTreeFuel] at hok
-      rw [hlen, hsh, hlo, hsp.2] at hok
-      have hhi_eq : word (2 ^ 24) ((m + 2 - half) * lp) (fun j => f (base + (half * lp + j))) =
-          word (2 ^ 24) ((m + 2 - half) * lp) (fun j => f (base + half * lp + j)) := by
-        apply word_congr; intro j _; rw [Nat.add_assoc]
-      rw [hhi_eq] at hok
-      cases h1 : profileTreeFuel pctx lp fuel half (word (2 ^ 24) (half * lp) (fun i => f (base + i))) with
-      | mk ok1 l1 =>
-        rw [h1] at hok
-        cases ok1 with
-        | false => simp at hok
-        | true =>
-          simp only [↓reduceIte] at hok
-          cases h2 : profileTreeFuel pctx lp fuel (m + 2 - half)
-              (word (2 ^ 24) ((m + 2 - half) * lp) (fun j => f (base + half * lp + j))) with
-          | mk ok2 l2 =>
-            rw [h2] at hok
-            simp only [Prod.mk.injEq] at hok
-            obtain ⟨rfl, rfl⟩ := hok
-            have hr1 := ih half base l1 (fun i hi => hf i (by omega)) h1
-            have hr2 := ih (m + 2 - half) (base + half * lp) l2 (fun i hi => by
-              have := hf (half * lp + i) (by omega); rwa [← Nat.add_assoc] at this) h2
-            constructor
-            · rw [List.length_append, hr1.1, hr2.1]; dsimp [half]; omega
-            · intro p hp
-              simp only [List.getD_eq_getElem?_getD, List.getElem?_append]
-              by_cases hph : p < half
-              · have hlt : p < l1.length := by rw [hr1.1]; exact hph
-                rw [ite_eq_left hlt]
-                have := hr1.2 p hph
-                simpa only [List.getD_eq_getElem?_getD] using this
-              · have hlt : ¬ p < l1.length := by rw [hr1.1]; exact hph
-                rw [ite_eq_right hlt, hr1.1]
-                have := hr2.2 (p - half) (by omega)
-                simp only [List.getD_eq_getElem?_getD] at this
-                have hp_eq : base + half * lp + (p - half) * lp = base + p * lp := by
-                  rw [Nat.add_assoc, ← Nat.add_mul, Nat.add_sub_of_le (by omega)]
-                simpa only [hp_eq] using this
-
-theorem profileTree_sound
-    (hblk : ∀ (pctx : ProfileCtx) (f : ℕ → ℕ) (s m : ℕ),
-      pctx.Valid → (∀ r < LP, f r < 2 ^ 24) →
-      profileBlock pctx (word (2 ^ 24) LP f) = (true, s, m) →
-      s = ∑ r ∈ range LP, f r ∧ ∀ r < LP, f r ≤ m)
-    (pctx : ProfileCtx) (hp : pctx.Valid) (f : ℕ → ℕ)
-    (n base : ℕ) (ps : List (ℕ × ℕ))
-    (hf : ∀ i < n * LP, f (base + i) < 2 ^ 24)
-    (hok : profileTree pctx n (word (2 ^ 24) (n * LP) (fun i => f (base + i))) = (true, ps)) :
-    ps.length = n ∧
-    ∀ p < n, (ps.getD p (0, 0)).1 = ∑ r ∈ range LP, f (base + p * LP + r) ∧
-      ∀ r < LP, f (base + p * LP + r) ≤ (ps.getD p (0, 0)).2 :=
-  profileTreeFuel_sound LP hblk pctx hp f 10 n base ps hf hok
 
 end M7e.ProfileCtxMod
 
@@ -9720,8 +9412,8 @@ def mkSieveCtx : M7e.SievePipeline.SieveCtx :=
     m2 := ones96 * 0x33333333333333
     m4 := ones96 * 0x0f0f0f0f0f0f0f
     m8 := ones96 * 0x7f
-    cm96 := M7e.Stage1.compactMasks M7e.BaseSieve.compactMask 8 96 15 15
-    cm384 := M7e.Stage1.compactMasks M7e.BaseSieve.compactMask 16 384 13 13
+    cm96 := M7e.Stage1.compactMasks M7e.BaseSieve.compactMask 24 96 15 15
+    cm384 := M7e.Stage1.compactMasks M7e.BaseSieve.compactMask 1 384 13 13
     mMod4 := mMod4 }
 
 theorem ones_eq_word (w n : ℕ) (hw : 0 < w) :
@@ -9761,8 +9453,8 @@ def SieveCtxValid (ctx : M7e.SievePipeline.SieveCtx) : Prop :=
   ctx.m2 = word (2 ^ 96) R (fun _ => 0x33333333333333) ∧
   ctx.m4 = word (2 ^ 96) R (fun _ => 0x0f0f0f0f0f0f0f) ∧
   ctx.m8 = word (2 ^ 96) R (fun _ => 0x7f) ∧
-  ctx.cm96 = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask 8 96 15 15 ∧
-  ctx.cm384 = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask 16 384 13 13 ∧
+  ctx.cm96 = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask 24 96 15 15 ∧
+  ctx.cm384 = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask 1 384 13 13 ∧
   ctx.mMod4 = word (2 ^ 384) 8192 (fun _ => 2 ^ 24 - 1)
 
 theorem mkSieveCtx_valid : SieveCtxValid mkSieveCtx := by
@@ -10008,301 +9700,6 @@ def sieveRowCnt (ctx : M7e.SievePipeline.SieveCtx) (lo w : ℕ) : Bool × ℕ :=
   else if leConst 224 then (true, slices 4 lo w 0)
   else (false, 0)
 
-def sieveRow96 (ctx : M7e.SievePipeline.SieveCtx) (k : ℕ) (wantCoarse : Bool) :
-    Bool × ℕ × ℕ × ℕ × ℕ :=
-  let a := M7e.MicroAnchor.rowAnchor (r0 + k) >>> 67
-  let rawEdges := ((a * ctx.rowPoly96) >>> 64) &&& ctx.mask31
-  let curEdges := M7e.BaseSieve.min96 ctx.guard96 ctx.ones96 rawEdges ctx.valB
-  let prev0 := if k = 0 then 40 else min (M7e.MicroAnchor.edge (r0 + k - 1) (R - 1)) B
-  let prevEdges := prev0 + ((curEdges <<< 96) % ctx.cap96)
-  let lo := prevEdges + ctx.ones96
-  let w := curEdges - prevEdges
-  let (ok, cnt) := sieveRowCnt ctx lo w
-  if ok then
-    let b96 := ((1 : ℕ) <<< 96) - 1
-    let pq := cnt % (b96 * b96)
-    let pRow := pq % b96
-    let qRow := pq / b96
-    let fineRow := M7e.BaseSieve.compactLoop 8 96 15 0 ctx.cm96 cnt
-    let coarseRow :=
-      if wantCoarse then
-        let s4 := (cnt &&& ctx.mMod4) + ((cnt >>> 96) &&& ctx.mMod4) +
-          ((cnt >>> 192) &&& ctx.mMod4) + ((cnt >>> 288) &&& ctx.mMod4)
-        M7e.BaseSieve.compactLoop 16 384 13 0 ctx.cm384 s4
-      else 0
-    (true, fineRow, coarseRow, pRow, qRow)
-  else (false, 0, 0, 0, 0)
-
-theorem sieveRow96_spec (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxValid ctx)
-    (k : ℕ) (hk : k < nRows) (wantCoarse : Bool)
-    (fRow cRow pRow qRow : ℕ)
-    (hok : sieveRow96 ctx k wantCoarse = (true, fRow, cRow, pRow, qRow)) :
-    fRow = word (2 ^ 8) R (fun t => fk 1 (k * R + t)) ∧
-    (wantCoarse = true → cRow = word (2 ^ 16) 8192 (fun q => gk 1 (k * 8192 + q))) ∧
-    pRow = ∑ t ∈ range R, fk 1 (k * R + t) ∧
-    qRow = ∑ t ∈ range R, t * fk 1 (k * R + t) ∧
-    (∀ t < R, fk 1 (k * R + t) ≤ 224) := by
-  have hpoly_eq := hctx.1
-  have hcap_eq := hctx.2.1
-  have hones := hctx.2.2.1
-  have hguard := hctx.2.2.2.1
-  have hm31 := hctx.2.2.2.2.1
-  have hv56 := hctx.2.2.2.2.2.2.2.1
-  have hvB := hctx.2.2.2.2.2.2.2.2.1
-  have hcm96 := hctx.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hcm384 := hctx.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hmMod4 := hctx.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  unfold sieveRow96 at hok
-  dsimp only at hok
-  have hrk : r0 + k ≤ 3327 := by dsimp [r0, nRows] at *; omega
-  have hA_lt : M7e.MicroAnchor.rowAnchor (r0 + k) >>> 67 < 2 ^ 59 :=
-    M7e.MicroAnchor.rowAnchor_shr67_lt hrk
-  have hprod_lt : ∀ t < R, (M7e.MicroAnchor.rowAnchor (r0 + k) >>> 67) * M7e.MicroAnchor.poly3 (t + 1) < 2 ^ 95 := by
-    intro t ht
-    have hp := M7e.MicroAnchor.poly3_lt (t + 1) (by omega)
-    have h95 : 2 ^ 59 * 2 ^ 36 = 2 ^ 95 := by decide
-    nlinarith
-  set rawEdges := (((M7e.MicroAnchor.rowAnchor (r0 + k) >>> 67) * ctx.rowPoly96) >>> 64) &&& ctx.mask31
-  set curEdges := M7e.BaseSieve.min96 ctx.guard96 ctx.ones96 rawEdges ctx.valB
-  set prev0 := if k = 0 then 40 else min (M7e.MicroAnchor.edge (r0 + k - 1) (R - 1)) B
-  set prevEdges := prev0 + ((curEdges <<< 96) % ctx.cap96)
-  set lo := prevEdges + ctx.ones96
-  set w := curEdges - prevEdges
-  have hraw_eq : rawEdges = word (2 ^ 96) R (fun t => M7e.MicroBins.rawEdge (k * R + t)) := by
-    dsimp only [rawEdges]
-    rw [hpoly_eq, hm31, M7e.Stage1.word_mul_left,
-      M7e.BaseSieve.word_shr_and (w := 96) (s := 64) (k := 31) (by decide) (by decide) _
-        (fun t ht => lt_trans (hprod_lt t ht) (by decide))]
-    apply M7e.BaseSieve.word_congr; intro t ht
-    have hshr_lt : ((M7e.MicroAnchor.rowAnchor (r0 + k) >>> 67) * M7e.MicroAnchor.poly3 (t + 1)) >>> 64 < 2 ^ 31 := by
-      rw [Nat.shiftRight_eq_div_pow]
-      have := hprod_lt t ht
-      have : 2 ^ 31 * 2 ^ 64 = 2 ^ 95 := by decide
-      omega
-    rw [Nat.mod_eq_of_lt hshr_lt]
-    unfold M7e.MicroBins.rawEdge M7e.MicroAnchor.edge
-    have hd : (k * R + t) / R = k := by rw [Nat.mul_comm, Nat.mul_add_div (by decide), Nat.div_eq_of_lt ht, Nat.add_zero]
-    have hm : (k * R + t) % R = t := by rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt ht]
-    rw [hd, hm]
-  have hraw_lt : ∀ t < R, M7e.MicroBins.rawEdge (k * R + t) < 2 ^ 95 := by
-    intro t ht
-    unfold M7e.MicroBins.rawEdge M7e.MicroAnchor.edge
-    have hd : (k * R + t) / R = k := by rw [Nat.mul_comm, Nat.mul_add_div (by decide), Nat.div_eq_of_lt ht, Nat.add_zero]
-    have hm : (k * R + t) % R = t := by rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt ht]
-    rw [hd, hm, Nat.shiftRight_eq_div_pow]
-    exact lt_of_le_of_lt (Nat.div_le_self _ _) (hprod_lt t ht)
-  have hcur_eq : curEdges = word (2 ^ 96) R (fun t => M7e.MicroBins.edgeClamped (k * R + t)) := by
-    dsimp only [curEdges]
-    rw [hguard, hones, hraw_eq, hvB]
-    exact M7e.BaseSieve.min96_spec _ _ hraw_lt (fun _ _ => by decide)
-  have hprev0_eq : prev0 = M7e.MicroBins.prevEdge (k * R) := by
-    dsimp only [prev0]
-    unfold M7e.MicroBins.prevEdge
-    by_cases hk0 : k = 0
-    · rw [ite_eq_left hk0, show k * R = 0 by rw [hk0, Nat.zero_mul], ite_eq_left rfl]
-    · have hkR : k * R ≠ 0 := Nat.mul_ne_zero hk0 (by decide)
-      rw [ite_eq_right hk0, ite_eq_right hkR]
-      unfold M7e.MicroBins.edgeClamped M7e.MicroBins.rawEdge
-      have hk1 : 1 ≤ k := Nat.pos_of_ne_zero hk0
-      have hR1 : 1 ≤ R := by decide
-      have hsub : k * R - 1 = (k - 1) * R + (R - 1) := by
-        have h1 : k * R = (k - 1) * R + R := by
-          conv_lhs => rw [← Nat.sub_add_cancel hk1, Nat.add_mul, Nat.one_mul]
-        rw [h1, Nat.add_sub_assoc hR1]
-      have hd : (k * R - 1) / R = k - 1 := by
-        rw [hsub, Nat.mul_comm, Nat.mul_add_div (by decide), Nat.div_eq_of_lt (by decide : R - 1 < R), Nat.add_zero]
-      have hm : (k * R - 1) % R = R - 1 := by
-        rw [hsub, Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt (by decide : R - 1 < R)]
-      rw [hd, hm]
-      exact congrArg (fun x => min (M7e.MicroAnchor.edge x (R - 1)) B) (by omega)
-  have hcur_lt96 : ∀ t < R, M7e.MicroBins.edgeClamped (k * R + t) < 2 ^ 96 := fun t _ =>
-    lt_of_le_of_lt (Nat.min_le_right _ _) (by decide)
-  have hprev_eq : prevEdges = word (2 ^ 96) R (fun t => M7e.MicroBins.prevEdge (k * R + t)) := by
-    dsimp only [prevEdges]
-    rw [hcur_eq, hcap_eq, M7e.Stage1.word_shift_insert (w := 96) (n := R) (by decide) prev0 _ hcur_lt96]
-    apply M7e.BaseSieve.word_congr; intro t _
-    cases t with
-    | zero =>
-      rw [ite_eq_left rfl, Nat.add_zero]
-      exact hprev0_eq
-    | succ t' =>
-      have hnz : k * R + (t' + 1) ≠ 0 := by omega
-      have hnz' : t' + 1 ≠ 0 := Nat.succ_ne_zero t'
-      unfold M7e.MicroBins.prevEdge
-      rw [ite_eq_right hnz', ite_eq_right hnz]
-      exact congrArg M7e.MicroBins.edgeClamped (by omega)
-  let loFn := fun t => M7e.MicroBins.prevEdge (k * R + t) + 1
-  let wFn := fun t => M7e.MicroBins.edgeClamped (k * R + t) - M7e.MicroBins.prevEdge (k * R + t)
-  have hple : ∀ t < R, M7e.MicroBins.prevEdge (k * R + t) ≤ M7e.MicroBins.edgeClamped (k * R + t) :=
-    fun t ht => M7e.MicroBins.prevEdge_le_edgeClamped (by dsimp [lenB, nRows, R] at *; nlinarith)
-  have hlo_eq : lo = word (2 ^ 96) R loFn := by
-    dsimp only [lo]; rw [hprev_eq, hones]; exact M7e.Stage1.word_add _ _ _ _
-  have hw_eq : w = word (2 ^ 96) R wFn := by
-    dsimp only [w]; rw [hcur_eq, hprev_eq]; exact M7e.Stage1.word_sub _ _ _ _ hple
-  have hlo_bd : ∀ t < R, loFn t + 224 < 1100000000 := fun t ht => by
-    have h1 := hple t ht
-    have h2 : M7e.MicroBins.edgeClamped (k * R + t) ≤ B := Nat.min_le_right _ _
-    dsimp only [loFn, B] at *; omega
-  have hw_lt95 : ∀ t < R, wFn t < 2 ^ 95 := fun t _ => by
-    have h2 : M7e.MicroBins.edgeClamped (k * R + t) ≤ B := Nat.min_le_right _ _
-    dsimp only [wFn, B] at *; omega
-  have hle_sound : ∀ c, c < 2 ^ 95 →
-      ((ctx.guard96 + ctx.ones96 * c - w) &&& ctx.guard96 == ctx.guard96) = true →
-      ∀ t < R, wFn t ≤ c := by
-    intro c hc hchk
-    rw [beq_iff_eq, hguard, hones, hw_eq] at hchk
-    have hmulc : word (2 ^ 96) R (fun _ => 1) * c = word (2 ^ 96) R (fun _ => c) := by
-      rw [M7e.BaseSieve.word_mul_right]; apply M7e.BaseSieve.word_congr; intro _ _; simp
-    rw [hmulc] at hchk
-    exact M7e.PackedRank.all_le 95 R (2 ^ 96) rfl wFn (fun _ => c) hw_lt95 (fun _ _ => hc) hchk
-  have hfk_eq : ∀ t < R, ((Ico (loFn t) (loFn t + wFn t)).filter (fun n => n.Coprime wheel)).card =
-      fk 1 (k * R + t) := fun t ht =>
-    (fk_one_eq_Ico (by dsimp [lenB, nRows, R] at *; nlinarith)).symm
-  have hmin_spec : ∀ f g : ℕ → ℕ, (∀ i < R, f i < 2 ^ 95) → (∀ i < R, g i < 2 ^ 95) →
-      M7e.BaseSieve.min96 ctx.guard96 ctx.ones96
-        (word (2 ^ 96) R f) (word (2 ^ 96) R g) = word (2 ^ 96) R (fun i => min (f i) (g i)) := by
-    intro f g hf hg; rw [hguard, hones]; exact M7e.BaseSieve.min96_spec f g hf hg
-  have hzero_word : (0 : ℕ) = word (2 ^ 96) R (fun _ => 0) := by simp [word]
-  have hslices_eq (m : ℕ) (hm : m ≤ 4) (hwm : ∀ t < R, wFn t ≤ 56 * m) :
-      M7e.Stage1.sieveSlicesLoop
-        (M7e.BaseSieve.min96 ctx.guard96 ctx.ones96)
-        (live56Slice96 ctx) ctx.val56 ctx.val56 m lo w 0 =
-      word (2 ^ 96) R (fun t => fk 1 (k * R + t)) := by
-    rw [hv56, hlo_eq, hw_eq, hzero_word, M7e.Stage1.sieveSlicesLoop_spec hmin_spec (live56Slice96_spec ctx hctx)
-      M7e.SievePipeline.card_Ico_rough_add m loFn wFn (fun _ => 0)
-      (fun t ht => by have := hlo_bd t ht; omega) hwm]
-    apply M7e.BaseSieve.word_congr; intro t ht; rw [Nat.zero_add, hfk_eq t ht]
-  -- Dispatch on the 5 width branches cleanly without unfolding ctx
-  have hcnt_branch : ∃ cnt, cnt = word (2 ^ 96) R (fun t => fk 1 (k * R + t)) ∧
-      (∀ t < R, fk 1 (k * R + t) ≤ 224) ∧
-      fRow = M7e.BaseSieve.compactLoop 8 96 15 0 ctx.cm96 cnt ∧
-      cRow = (if wantCoarse then
-        M7e.BaseSieve.compactLoop 16 384 13 0 ctx.cm384
-          ((cnt &&& ctx.mMod4) + ((cnt >>> 96) &&& ctx.mMod4) +
-           ((cnt >>> 192) &&& ctx.mMod4) + ((cnt >>> 288) &&& ctx.mMod4))
-        else 0) ∧
-      pRow = cnt % ((((1 : ℕ) <<< 96) - 1) * (((1 : ℕ) <<< 96) - 1)) % (((1 : ℕ) <<< 96) - 1) ∧
-      qRow = cnt % ((((1 : ℕ) <<< 96) - 1) * (((1 : ℕ) <<< 96) - 1)) / (((1 : ℕ) <<< 96) - 1) := by
-    have hfk_le_w : ∀ t < R, fk 1 (k * R + t) ≤ wFn t := fun t ht => by
-      rw [← hfk_eq t ht]
-      calc ((Ico (loFn t) (loFn t + wFn t)).filter _).card
-          ≤ (Ico (loFn t) (loFn t + wFn t)).card := Finset.card_filter_le _ _
-        _ = wFn t := by simp
-    cases hrc : sieveRowCnt ctx lo w with
-    | mk ok cnt =>
-      rw [hrc] at hok
-      cases ok with
-      | false => simp at hok
-      | true =>
-        dsimp only at hok
-        rw [ite_eq_left rfl] at hok
-        simp only [Prod.mk.injEq, true_and] at hok
-        obtain ⟨rfl, rfl, rfl, rfl⟩ := hok
-        unfold sieveRowCnt at hrc
-        dsimp only at hrc
-        refine ⟨cnt, ?_, ?_, rfl, rfl, rfl, rfl⟩
-        · by_cases h1 : ((ctx.guard96 + ctx.ones96 * 1 - w) &&& ctx.guard96 == ctx.guard96) = true
-          · rw [ite_eq_left h1] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
-            have hw1 := hle_sound 1 (by decide) h1
-            rw [hlo_eq, hw_eq, live1Row96_spec ctx hctx loFn wFn (fun t ht => by have := hlo_bd t ht; omega) hw1]
-            exact M7e.BaseSieve.word_congr hfk_eq
-          · rw [ite_eq_right h1] at hrc
-            by_cases h56 : ((ctx.guard96 + ctx.ones96 * 56 - w) &&& ctx.guard96 == ctx.guard96) = true
-            · rw [ite_eq_left h56] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
-              have hw56 := hle_sound 56 (by decide) h56
-              rw [hlo_eq, hw_eq, live56Slice96_spec ctx hctx loFn wFn (fun t ht => by have := hlo_bd t ht; omega) hw56]
-              exact M7e.BaseSieve.word_congr hfk_eq
-            · rw [ite_eq_right h56] at hrc
-              by_cases h112 : ((ctx.guard96 + ctx.ones96 * 112 - w) &&& ctx.guard96 == ctx.guard96) = true
-              · rw [ite_eq_left h112] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
-                exact hslices_eq 2 (by decide) (hle_sound 112 (by decide) h112)
-              · rw [ite_eq_right h112] at hrc
-                by_cases h168 : ((ctx.guard96 + ctx.ones96 * 168 - w) &&& ctx.guard96 == ctx.guard96) = true
-                · rw [ite_eq_left h168] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
-                  exact hslices_eq 3 (by decide) (hle_sound 168 (by decide) h168)
-                · rw [ite_eq_right h168] at hrc
-                  by_cases h224 : ((ctx.guard96 + ctx.ones96 * 224 - w) &&& ctx.guard96 == ctx.guard96) = true
-                  · rw [ite_eq_left h224] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
-                    exact hslices_eq 4 (by decide) (hle_sound 224 (by decide) h224)
-                  · rw [ite_eq_right h224] at hrc; simp at hrc
-        · by_cases h1 : ((ctx.guard96 + ctx.ones96 * 1 - w) &&& ctx.guard96 == ctx.guard96) = true
-          · have hw1 := hle_sound 1 (by decide) h1
-            exact fun t ht => le_trans (hfk_le_w t ht) (by have := hw1 t ht; omega)
-          · rw [ite_eq_right h1] at hrc
-            by_cases h56 : ((ctx.guard96 + ctx.ones96 * 56 - w) &&& ctx.guard96 == ctx.guard96) = true
-            · have hw56 := hle_sound 56 (by decide) h56
-              exact fun t ht => le_trans (hfk_le_w t ht) (by have := hw56 t ht; omega)
-            · rw [ite_eq_right h56] at hrc
-              by_cases h112 : ((ctx.guard96 + ctx.ones96 * 112 - w) &&& ctx.guard96 == ctx.guard96) = true
-              · have hw112 := hle_sound 112 (by decide) h112
-                exact fun t ht => le_trans (hfk_le_w t ht) (by have := hw112 t ht; omega)
-              · rw [ite_eq_right h112] at hrc
-                by_cases h168 : ((ctx.guard96 + ctx.ones96 * 168 - w) &&& ctx.guard96 == ctx.guard96) = true
-                · have hw168 := hle_sound 168 (by decide) h168
-                  exact fun t ht => le_trans (hfk_le_w t ht) (by have := hw168 t ht; omega)
-                · rw [ite_eq_right h168] at hrc
-                  by_cases h224 : ((ctx.guard96 + ctx.ones96 * 224 - w) &&& ctx.guard96 == ctx.guard96) = true
-                  · have hw224 := hle_sound 224 (by decide) h224
-                    exact fun t ht => le_trans (hfk_le_w t ht) (hw224 t ht)
-                  · rw [ite_eq_right h224] at hrc; simp at hrc
-  obtain ⟨cnt, hcnt, hle224, hfRow, hcRow, hpRow, hqRow⟩ := hcnt_branch
-  have hcomp_loop : ∀ {Wout W D : ℕ}, 0 < Wout → Wout ≤ W → ∀ (f : ℕ → ℕ), (∀ i < 2 ^ D, f i < 2 ^ Wout) →
-      M7e.BaseSieve.compactLoop Wout W D 0 (M7e.Stage1.compactMasks M7e.BaseSieve.compactMask Wout W D D)
-        (word (2 ^ W) (2 ^ D) f) = word (2 ^ Wout) (2 ^ D) f := fun hWout hW f hf =>
-    M7e.Stage1.compactLoop_spec M7e.BaseSieve.compactMask M7e.BaseSieve.compactLoop
-      (fun _ _ _ _ _ => rfl) (fun _ _ _ _ _ _ _ => rfl)
-      (fun hWout' hW' hk' f' hf' => M7e.BaseSieve.compactStep_spec hWout' hW' hk' f' hf')
-      hWout hW f hf
-  have hPQ := M7e.Stage1.exactPQ96_row (fun hb f hP hQ => exactPQ_any hb f hP hQ)
-    (fun t => fk 1 (k * R + t)) hle224
-  dsimp only at hPQ
-  refine ⟨?_, ?_, ?_, ?_, hle224⟩
-  · rw [hfRow, hcm96, hcnt]
-    exact hcomp_loop (Wout := 8) (W := 96) (D := 15) (by decide) (by decide) (fun t => fk 1 (k * R + t))
-      (fun t ht => lt_of_le_of_lt (hle224 t ht) (by decide))
-  · intro hw_true
-    rw [hcRow, ite_eq_left hw_true, hcm384, hmMod4, hcnt]
-    have hs4 := M7e.Stage1.sum4_word96
-      (fun w n hw f g hf hg => M7e.BaseSieve.word_and hw f g hf hg)
-      (fun w n s k' hw hsk f hf => M7e.BaseSieve.word_shr_and hw hsk f hf)
-      (n := 8192) (fun t => fk 1 (k * R + t))
-      (fun t ht => lt_of_le_of_lt (hle224 t ht) (by decide))
-    dsimp only at hs4
-    rw [show 4 * 8192 = R by decide] at hs4
-    rw [hs4]
-    have hcomp := hcomp_loop (Wout := 16) (W := 384) (D := 13) (by decide) (by decide)
-      (fun q => fk 1 (k * R + 4 * q) + fk 1 (k * R + (4 * q + 1)) +
-        fk 1 (k * R + (4 * q + 2)) + fk 1 (k * R + (4 * q + 3)))
-      (fun q hq => by
-        have h0 := hle224 (4 * q) (by dsimp [R]; omega)
-        have h1 := hle224 (4 * q + 1) (by dsimp [R]; omega)
-        have h2 := hle224 (4 * q + 2) (by dsimp [R]; omega)
-        have h3 := hle224 (4 * q + 3) (by dsimp [R]; omega)
-        omega)
-    rw [show (2 : ℕ) ^ 13 = 8192 by decide] at hcomp
-    rw [hcomp]
-    apply M7e.BaseSieve.word_congr; intro q _
-    rw [gk_one_eq_sum4]
-    have e0 : 4 * (k * 8192 + q) = k * R + 4 * q := by dsimp [R]; ring
-    have e1 : 4 * (k * 8192 + q) + 1 = k * R + (4 * q + 1) := by dsimp [R]; ring
-    have e2 : 4 * (k * 8192 + q) + 2 = k * R + (4 * q + 2) := by dsimp [R]; ring
-    have e3 : 4 * (k * 8192 + q) + 3 = k * R + (4 * q + 3) := by dsimp [R]; ring
-    rw [e3, e2, e1, e0]
-  · rw [hpRow, hcnt]; simpa [Nat.one_shiftLeft] using hPQ.1
-  · rw [hqRow, hcnt]; simpa [Nat.one_shiftLeft] using hPQ.2
-
-structure UnpackCtx where
-  sp8 : List ℕ
-  sp16 : List ℕ
-
-def mkUnpackCtx : UnpackCtx :=
-  ⟨spreadMasks 8 24 15 15, spreadMasks 16 24 13 13⟩
-
-def UnpackCtx.Valid (u : UnpackCtx) : Prop :=
-  u.sp8 = spreadMasks 8 24 15 15 ∧ u.sp16 = spreadMasks 16 24 13 13
-
-theorem mkUnpackCtx_valid : mkUnpackCtx.Valid := ⟨rfl, rfl⟩
-
 def unpackRowsFuel (Win Wout D rowLen : ℕ) (sp : List ℕ) : ℕ → ℕ → ℕ → ℕ
   | _, 0, _ => 0
   | _, 1, w => M7e.Spread96.spreadLoop Win Wout (D - 1) sp w
@@ -10377,54 +9774,6 @@ structure BaseData where
   Q1 : ℕ
   wcB : ℕ
 
-def mergeSieveRes (b1 b2 : Bool × ℕ × ℕ × ℕ × ℕ) (n1 : ℕ) (wantCoarse : Bool) :
-    Bool × ℕ × ℕ × ℕ × ℕ :=
-  if b1.1 && b2.1 then
-    (true,
-     b1.2.1 + (b2.2.1 <<< (8 * (n1 * R))),
-     if wantCoarse then b1.2.2.1 + (b2.2.2.1 <<< (16 * (n1 * 8192))) else 0,
-     b1.2.2.2.1 + b2.2.2.2.1,
-     b1.2.2.2.2 + b2.2.2.2.2 + (n1 * R) * b2.2.2.2.1)
-  else (false, 0, 0, 0, 0)
-
-def baseDataOfSegs (uctx : UnpackCtx) (seg0 seg1 seg2a seg2b seg3 seg4 : Bool × ℕ × ℕ × ℕ × ℕ) : BaseData :=
-  let uf := unpackRowsFuel 8 24 15 R uctx.sp8
-  let uc := unpackRowsFuel 16 24 13 8192 uctx.sp16
-  let h1_0 := uf 10 608 seg0.2.1
-  let h1_1 := uf 10 608 seg1.2.1
-  let h1_2 := uf 10 608 (seg2a.2.1 + (seg2b.2.1 <<< (8 * (16 * R))))
-  let h1_3 := uf 10 608 seg3.2.1
-  let h1_4 := uf 9 302 seg4.2.1
-  let ch1 := uc 11 1232
-    (seg0.2.2.1 + (seg1.2.2.1 <<< (16 * (608 * 8192))) + (seg2a.2.2.1 <<< (16 * (608 * 8192 + 608 * 8192))))
-  let p0 := seg0.2.2.2.1; let q0 := seg0.2.2.2.2
-  let p1 := seg1.2.2.2.1; let q1 := seg1.2.2.2.2
-  let p2 := seg2a.2.2.2.1 + seg2b.2.2.2.1
-  let q2 := seg2a.2.2.2.2 + seg2b.2.2.2.2 + (16 * R) * seg2b.2.2.2.1
-  let p3 := seg3.2.2.2.1; let q3 := seg3.2.2.2.2
-  let p4 := seg4.2.2.2.1; let q4 := seg4.2.2.2.2
-  let P1 := p0 + p1 + p2 + p3 + p4
-  let Q1 := q0 + (q1 + L * p1) + (q2 + 2 * L * p2) + (q3 + 3 * L * p3) + (q4 + 4 * L * p4)
-  ⟨h1_0, h1_1, h1_2, h1_3, h1_4, ch1, P1, Q1, P1 + 1⟩
-
-def buildBaseChunksWith (ctx : M7e.SievePipeline.SieveCtx) : Bool × BaseData :=
-  let sr := M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 ctx)
-  let s0 := sr true 10 0 608
-  if !s0.1 then (false, ⟨0, 0, 0, 0, 0, 0, 0, 0, 0⟩) else
-  let s1 := sr true 10 608 608
-  if !s1.1 then (false, ⟨0, 0, 0, 0, 0, 0, 0, 0, 0⟩) else
-  let s2a := sr true 5 1216 16
-  if !s2a.1 then (false, ⟨0, 0, 0, 0, 0, 0, 0, 0, 0⟩) else
-  let s2b := sr false 10 1232 592
-  if !s2b.1 then (false, ⟨0, 0, 0, 0, 0, 0, 0, 0, 0⟩) else
-  let s3 := sr false 10 1824 608
-  if !s3.1 then (false, ⟨0, 0, 0, 0, 0, 0, 0, 0, 0⟩) else
-  let s4 := sr false 10 2432 302
-  if !s4.1 then (false, ⟨0, 0, 0, 0, 0, 0, 0, 0, 0⟩) else
-  (true, baseDataOfSegs mkUnpackCtx s0 s1 s2a s2b s3 s4)
-
-def buildBaseChunks : Bool × BaseData := buildBaseChunksWith mkSieveCtx
-
 def BaseData.Valid (bd : BaseData) : Prop :=
   bd.h1_0 = word (2 ^ 24) L (fun r => fk 1 (0 * L + r)) ∧
   bd.h1_1 = word (2 ^ 24) L (fun r => fk 1 (1 * L + r)) ∧
@@ -10437,376 +9786,6 @@ def BaseData.Valid (bd : BaseData) : Prop :=
   bd.P1 = ∑ i ∈ range lenB, fk 1 i ∧
   bd.Q1 = ∑ i ∈ range lenB, i * fk 1 i ∧
   bd.wcB = M7e.Wheel17.wheelCount wheel (B : ℝ)
-
-def SieveSegValid (wantCoarse : Bool) (startRow n : ℕ) (res : Bool × ℕ × ℕ × ℕ × ℕ) : Prop :=
-  res.1 = true ∧
-  res.2.1 = word (2 ^ 8) (n * R) (fun i => fk 1 (startRow * R + i)) ∧
-  (wantCoarse = true → res.2.2.1 = word (2 ^ 16) (n * 8192) (fun i => gk 1 (startRow * 8192 + i))) ∧
-  res.2.2.2.1 = ∑ i ∈ range (n * R), fk 1 (startRow * R + i) ∧
-  res.2.2.2.2 = ∑ i ∈ range (n * R), i * fk 1 (startRow * R + i) ∧
-  (∀ i < n * R, fk 1 (startRow * R + i) ≤ 224)
-
-theorem sieveRange_sound_range (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxValid ctx)
-    (wantCoarse : Bool) (fuel startRow n fOut cOut pOut qOut : ℕ)
-    (hlim : startRow + n ≤ nRows)
-    (hok : M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 ctx) wantCoarse fuel startRow n =
-      (true, fOut, cOut, pOut, qOut)) :
-    fOut = word (2 ^ 8) (n * R) (fun i => fk 1 (startRow * R + i)) ∧
-    (wantCoarse = true → cOut = word (2 ^ 16) (n * 8192) (fun i => gk 1 (startRow * 8192 + i))) ∧
-    pOut = ∑ i ∈ range (n * R), fk 1 (startRow * R + i) ∧
-    qOut = ∑ i ∈ range (n * R), i * fk 1 (startRow * R + i) ∧
-    (∀ i < n * R, fk 1 (startRow * R + i) ≤ 224) := by
-  have hspec := M7e.Stage1.sieveRangeFuel_spec 8 16 R 8192
-    (rowFn := fun k wc => if k < nRows then sieveRow96 ctx k wc else (false, 0, 0, 0, 0))
-    (fineCnt := fk 1) (coarseCnt := gk 1)
-    (by
-      intro k wc fR cR pR qR hr
-      by_cases hk : k < nRows
-      · rw [ite_eq_left hk] at hr
-        have hs := sieveRow96_spec ctx hctx k hk wc fR cR pR qR hr
-        exact ⟨hs.1, hs.2.1, hs.2.2.1, hs.2.2.2.1⟩
-      · rw [ite_eq_right hk] at hr; simp at hr)
-    wantCoarse
-  have hcongr : ∀ fl sr m, sr + m ≤ nRows →
-      M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 ctx) wantCoarse fl sr m =
-      M7e.Stage1.sieveRangeFuel 8 16 R 8192
-        (fun k wc => if k < nRows then sieveRow96 ctx k wc else (false, 0, 0, 0, 0)) wantCoarse fl sr m := by
-    intro fl
-    induction fl with
-    | zero =>
-      intro sr m hm
-      cases m with
-      | zero => rfl
-      | succ m' => cases m' with
-        | zero => simp [M7e.Stage1.sieveRangeFuel, show sr < nRows by omega]
-        | succ m'' => rfl
-    | succ fl ih =>
-      intro sr m hm
-      cases m with
-      | zero => rfl
-      | succ m' => cases m' with
-        | zero => simp [M7e.Stage1.sieveRangeFuel, show sr < nRows by omega]
-        | succ m'' =>
-          simp only [M7e.Stage1.sieveRangeFuel]
-          rw [ih sr ((m'' + 2) / 2) (by omega), ih (sr + (m'' + 2) / 2) (m'' + 2 - (m'' + 2) / 2) (by omega)]
-  have hok' : M7e.Stage1.sieveRangeFuel 8 16 R 8192
-      (fun k wc => if k < nRows then sieveRow96 ctx k wc else (false, 0, 0, 0, 0)) wantCoarse fuel startRow n =
-      (true, fOut, cOut, pOut, qOut) := by rw [← hcongr fuel startRow n hlim]; exact hok
-  have hres := hspec fuel startRow n fOut cOut pOut qOut hok'
-  have hle : ∀ fl sr m fO cO pO qO, sr + m ≤ nRows →
-      M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 ctx) wantCoarse fl sr m =
-        (true, fO, cO, pO, qO) →
-      ∀ i < m * R, fk 1 (sr * R + i) ≤ 224 := by
-    intro fl
-    induction fl with
-    | zero =>
-      intro sr m fO cO pO qO hm hr i hi
-      cases m with
-      | zero => simp at hi
-      | succ m' => cases m' with
-        | zero =>
-          simp only [M7e.Stage1.sieveRangeFuel] at hr
-          exact (sieveRow96_spec ctx hctx sr (by omega) wantCoarse fO cO pO qO hr).2.2.2.2 i (by simpa using hi)
-        | succ m'' => simp [M7e.Stage1.sieveRangeFuel] at hr
-    | succ fl ih =>
-      intro sr m fO cO pO qO hm hr i hi
-      cases m with
-      | zero => simp at hi
-      | succ m' => cases m' with
-        | zero =>
-          simp only [M7e.Stage1.sieveRangeFuel] at hr
-          exact (sieveRow96_spec ctx hctx sr (by omega) wantCoarse fO cO pO qO hr).2.2.2.2 i (by simpa using hi)
-        | succ m'' =>
-          let half := (m'' + 2) / 2
-          simp only [M7e.Stage1.sieveRangeFuel] at hr
-          cases h1 : M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 ctx) wantCoarse fl sr half with
-          | mk ok1 r1 =>
-            cases r1 with | mk f1 r1 => cases r1 with | mk c1 r1 => cases r1 with | mk p1 q1 =>
-            rw [h1] at hr
-            cases ok1 with
-            | false => simp at hr
-            | true =>
-              simp only [↓reduceIte] at hr
-              cases h2 : M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 ctx) wantCoarse fl (sr + half) (m'' + 2 - half) with
-              | mk ok2 r2 =>
-                cases r2 with | mk f2 r2 => cases r2 with | mk c2 r2 => cases r2 with | mk p2 q2 =>
-                rw [h2] at hr
-                cases ok2 with
-                | false => simp at hr
-                | true =>
-                  by_cases hil : i < half * R
-                  · exact ih sr half f1 c1 p1 q1 (by dsimp [half]; omega) h1 i hil
-                  · have hi' : i < (m'' + 2) * R := by simpa only [Nat.add_assoc] using hi
-                    have hi2 : i - half * R < (m'' + 2 - half) * R := by
-                      have : (m'' + 2) * R = half * R + (m'' + 2 - half) * R := by
-                        rw [← Nat.add_mul]; congr 1; dsimp [half]; omega
-                      omega
-                    have heq : sr * R + i = (sr + half) * R + (i - half * R) := by
-                      have : (sr + half) * R = sr * R + half * R := Nat.add_mul _ _ _
-                      omega
-                    rw [heq]
-                    exact ih (sr + half) (m'' + 2 - half) f2 c2 p2 q2 (by dsimp [half]; omega) h2 _ hi2
-  exact ⟨hres.1, hres.2.1, hres.2.2.1, hres.2.2.2, hle fuel startRow n fOut cOut pOut qOut hlim hok⟩
-
-theorem sieveRange_segValid (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxValid ctx)
-    (wantCoarse : Bool) (fuel startRow n : ℕ) (res : Bool × ℕ × ℕ × ℕ × ℕ)
-    (hlim : startRow + n ≤ nRows)
-    (heq : res = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 ctx) wantCoarse fuel startRow n)
-    (hok : res.1 = true) :
-    SieveSegValid wantCoarse startRow n res := by
-  rcases res with ⟨ok, f, c, p, q⟩
-  simp only at hok; subst hok
-  have hs := sieveRange_sound_range ctx hctx wantCoarse fuel startRow n f c p q hlim heq.symm
-  exact ⟨rfl, hs.1, hs.2.1, hs.2.2.1, hs.2.2.2.1, hs.2.2.2.2⟩
-
-private theorem word_shl_concat (w l h : ℕ) (f g k : ℕ → ℕ)
-    (hf : ∀ i < l, f i = k i) (hg : ∀ j < h, g j = k (l + j)) :
-    word (2 ^ w) l f + (word (2 ^ w) h g <<< (w * l)) = word (2 ^ w) (l + h) k := by
-  rw [M7e.Stage1.word_split, Nat.shiftLeft_eq, pow_mul, mul_comm _ ((2 ^ w) ^ l)]
-  exact congrArg₂ (· + ·) (M7e.BaseSieve.word_congr hf)
-    (congrArg ((2 ^ w) ^ l * ·) (M7e.BaseSieve.word_congr hg))
-
-theorem mergeSieveRes_valid {wantCoarse : Bool} {sr n1 n2 : ℕ}
-    {b1 b2 : Bool × ℕ × ℕ × ℕ × ℕ}
-    (h1 : SieveSegValid wantCoarse sr n1 b1) (h2 : SieveSegValid wantCoarse (sr + n1) n2 b2) :
-    SieveSegValid wantCoarse sr (n1 + n2) (mergeSieveRes b1 b2 n1 wantCoarse) := by
-  obtain ⟨ok1, f1, c1, p1, q1, le1⟩ := h1
-  obtain ⟨ok2, f2, c2, p2, q2, le2⟩ := h2
-  unfold mergeSieveRes
-  rw [ok1, ok2]
-  simp only [Bool.and_self, ↓reduceIte]
-  have hlenR : (n1 + n2) * R = n1 * R + n2 * R := Nat.add_mul _ _ _
-  have hlenC : (n1 + n2) * 8192 = n1 * 8192 + n2 * 8192 := Nat.add_mul _ _ _
-  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [f1, f2, hlenR]
-    exact word_shl_concat 8 (n1 * R) (n2 * R) _ _ _ (fun _ _ => rfl)
-      (fun j _ => congrArg (fk 1) (by ring))
-  · intro hw
-    simp only [hw, ↓reduceIte]
-    rw [c1 hw, c2 hw, hlenC]
-    exact word_shl_concat 16 (n1 * 8192) (n2 * 8192) _ _ _ (fun _ _ => rfl)
-      (fun j _ => congrArg (gk 1) (by ring))
-  · rw [p1, p2, hlenR, Finset.sum_range_add]
-    exact congrArg (_ + ·) (Finset.sum_congr rfl (fun j _ => congrArg (fk 1) (by ring)))
-  · rw [q1, q2, p2, hlenR]
-    have hsc := (M7e.Stage2.pq_shift_combine (fun i => fk 1 (sr * R + i)) (n1 * R) (n2 * R)).2
-    rw [hsc]
-    have hq2' : ∑ j ∈ range (n2 * R), j * fk 1 ((sr + n1) * R + j) =
-        ∑ j ∈ range (n2 * R), j * fk 1 (sr * R + (n1 * R + j)) :=
-      Finset.sum_congr rfl (fun j _ => congrArg (fun x => j * fk 1 x) (by ring))
-    have hp2' : ∑ j ∈ range (n2 * R), fk 1 ((sr + n1) * R + j) =
-        ∑ j ∈ range (n2 * R), fk 1 (sr * R + (n1 * R + j)) :=
-      Finset.sum_congr rfl (fun j _ => congrArg (fk 1) (by ring))
-    rw [hq2', hp2']
-  · intro i hi
-    by_cases hil : i < n1 * R
-    · exact le1 i hil
-    · have hi2 : i - n1 * R < n2 * R := by omega
-      have h := le2 (i - n1 * R) hi2
-      rwa [show (sr + n1) * R + (i - n1 * R) = sr * R + i by rw [Nat.add_mul]; omega] at h
-
-private theorem base_PQ_combine (f : ℕ → ℕ)
-    {p0 p1 p2a p2b p3 p4 q0 q1 q2a q2b q3 q4 : ℕ}
-    (hp0 : p0 = ∑ i ∈ range (608 * R), f (0 * R + i))
-    (hp1 : p1 = ∑ i ∈ range (608 * R), f (608 * R + i))
-    (hp2a : p2a = ∑ i ∈ range (16 * R), f (1216 * R + i))
-    (hp2b : p2b = ∑ i ∈ range (592 * R), f (1232 * R + i))
-    (hp3 : p3 = ∑ i ∈ range (608 * R), f (1824 * R + i))
-    (hp4 : p4 = ∑ i ∈ range (302 * R), f (2432 * R + i))
-    (hq0 : q0 = ∑ i ∈ range (608 * R), i * f (0 * R + i))
-    (hq1 : q1 = ∑ i ∈ range (608 * R), i * f (608 * R + i))
-    (hq2a : q2a = ∑ i ∈ range (16 * R), i * f (1216 * R + i))
-    (hq2b : q2b = ∑ i ∈ range (592 * R), i * f (1232 * R + i))
-    (hq3 : q3 = ∑ i ∈ range (608 * R), i * f (1824 * R + i))
-    (hq4 : q4 = ∑ i ∈ range (302 * R), i * f (2432 * R + i)) :
-    p0 + p1 + (p2a + p2b) + p3 + p4 = ∑ i ∈ range lenB, f i ∧
-    q0 + (q1 + L * p1) + (q2a + q2b + (16 * R) * p2b + 2 * L * (p2a + p2b)) +
-      (q3 + 3 * L * p3) + (q4 + 4 * L * p4) = ∑ i ∈ range lenB, i * f i := by
-  have h608 : 608 * R = L := rfl
-  have h1216 : 1216 * R = 2 * L := by decide
-  have h1232 : 1232 * R = 2 * L + 16 * R := by decide
-  have h1824 : 1824 * R = 3 * L := by decide
-  have h2432 : 2432 * R = 4 * L := by decide
-  have hL : L = 16 * R + 592 * R := by decide
-  have hPQ2 := M7e.Stage2.pq_shift_combine (fun i => f (2 * L + i)) (16 * R) (592 * R)
-  have hp2 : p2a + p2b = ∑ i ∈ range L, f (2 * L + i) := by
-    rw [hp2a, hp2b]
-    have hrhs : ∑ i ∈ range L, f (2 * L + i) = ∑ i ∈ range (16 * R + 592 * R), f (2 * L + i) :=
-      congrArg (fun n => ∑ i ∈ range n, f (2 * L + i)) hL
-    rw [hrhs, hPQ2.1]
-    exact congrArg₂ (· + ·)
-      (Finset.sum_congr rfl (fun i _ => congrArg f (by rw [h1216])))
-      (Finset.sum_congr rfl (fun j _ => congrArg f (by rw [h1232, Nat.add_assoc])))
-  have hq2 : q2a + q2b + (16 * R) * p2b = ∑ i ∈ range L, i * f (2 * L + i) := by
-    rw [hq2a, hq2b, hp2b]
-    have hrhs : ∑ i ∈ range L, i * f (2 * L + i) = ∑ i ∈ range (16 * R + 592 * R), i * f (2 * L + i) :=
-      congrArg (fun n => ∑ i ∈ range n, i * f (2 * L + i)) hL
-    rw [hrhs, hPQ2.2]
-    have e1 : ∑ i ∈ range (16 * R), i * f (1216 * R + i) = ∑ i ∈ range (16 * R), i * f (2 * L + i) :=
-      Finset.sum_congr rfl (fun i _ => congrArg (fun x => i * f x) (by rw [h1216]))
-    have e2 : ∑ j ∈ range (592 * R), j * f (1232 * R + j) = ∑ j ∈ range (592 * R), j * f (2 * L + (16 * R + j)) :=
-      Finset.sum_congr rfl (fun j _ => congrArg (fun x => j * f x) (by rw [h1232, Nat.add_assoc]))
-    have e3 : ∑ j ∈ range (592 * R), f (1232 * R + j) = ∑ j ∈ range (592 * R), f (2 * L + (16 * R + j)) :=
-      Finset.sum_congr rfl (fun j _ => congrArg f (by rw [h1232, Nat.add_assoc]))
-    rw [e1, e2, e3]
-  have s0p : p0 = ∑ i ∈ range L, f i := by rw [hp0, h608]; exact Finset.sum_congr rfl (fun i _ => by simp)
-  have s1p : p1 = ∑ i ∈ range L, f (L + i) := by rw [hp1, h608]
-  have s3p : p3 = ∑ i ∈ range L, f (3 * L + i) := by rw [hp3, h608, h1824]
-  have s4p : p4 = ∑ i ∈ range (302 * R), f (4 * L + i) := by rw [hp4, h2432]
-  have s0q : q0 = ∑ i ∈ range L, i * f i := by rw [hq0, h608]; exact Finset.sum_congr rfl (fun i _ => by simp)
-  have s1q : q1 = ∑ i ∈ range L, i * f (L + i) := by rw [hq1, h608]
-  have s3q : q3 = ∑ i ∈ range L, i * f (3 * L + i) := by rw [hq3, h608, h1824]
-  have s4q : q4 = ∑ i ∈ range (302 * R), i * f (4 * L + i) := by rw [hq4, h2432]
-  have e2a : L + L = 2 * L := by ring
-  have e3a : L + L + L = 3 * L := by ring
-  have e4a : L + L + L + L = 4 * L := by ring
-  have hlen : lenB = (((L + L) + L) + L) + 302 * R := by decide
-  constructor
-  · rw [hlen, Finset.sum_range_add, Finset.sum_range_add, Finset.sum_range_add, Finset.sum_range_add,
-      e4a, e3a, e2a, ← s0p, ← s1p, ← hp2, ← s3p, ← s4p]
-  · have hsplit (a b : ℕ) : ∑ i ∈ range (a + b), i * f i =
-        (∑ i ∈ range a, i * f i) + (∑ j ∈ range b, j * f (a + j)) + a * (∑ j ∈ range b, f (a + j)) :=
-      (M7e.Stage2.pq_shift_combine f a b).2
-    rw [hlen, hsplit, hsplit, hsplit, hsplit, e4a, e3a, e2a,
-      ← s0q, ← s1q, ← s1p, ← hq2, ← hp2, ← s3q, ← s3p, ← s4q, ← s4p]
-    ring
-
-theorem baseDataOfSegs_valid {uctx : UnpackCtx} (huctx : uctx.Valid)
-    {seg0 seg1 seg2a seg2b seg3 seg4 : Bool × ℕ × ℕ × ℕ × ℕ}
-    (s0 : SieveSegValid true 0 608 seg0)
-    (s1 : SieveSegValid true 608 608 seg1)
-    (s2a : SieveSegValid true 1216 16 seg2a)
-    (s2b : SieveSegValid false 1232 592 seg2b)
-    (s3 : SieveSegValid false 1824 608 seg3)
-    (s4 : SieveSegValid false 2432 302 seg4) :
-    (baseDataOfSegs uctx seg0 seg1 seg2a seg2b seg3 seg4).Valid := by
-  have hfk_le224 : ∀ i, fk 1 i ≤ 224 := by
-    intro i
-    by_cases hi0 : i < 608 * R
-    · simpa using s0.2.2.2.2.2 i hi0
-    by_cases hi1 : i < 1216 * R
-    · have := s1.2.2.2.2.2 (i - 608 * R) (by dsimp [R] at *; omega)
-      rwa [show 608 * R + (i - 608 * R) = i by omega] at this
-    by_cases hi2a : i < 1232 * R
-    · have := s2a.2.2.2.2.2 (i - 1216 * R) (by dsimp [R] at *; omega)
-      rwa [show 1216 * R + (i - 1216 * R) = i by omega] at this
-    by_cases hi2b : i < 1824 * R
-    · have := s2b.2.2.2.2.2 (i - 1232 * R) (by dsimp [R] at *; omega)
-      rwa [show 1232 * R + (i - 1232 * R) = i by omega] at this
-    by_cases hi3 : i < 2432 * R
-    · have := s3.2.2.2.2.2 (i - 1824 * R) (by dsimp [R] at *; omega)
-      rwa [show 1824 * R + (i - 1824 * R) = i by omega] at this
-    by_cases hi4 : i < lenB
-    · have := s4.2.2.2.2.2 (i - 2432 * R) (by dsimp [lenB, nRows, R] at *; omega)
-      rwa [show 2432 * R + (i - 2432 * R) = i by omega] at this
-    · rw [fk_one_zero_ge (by omega)]; decide
-  have hfk8 : ∀ i, fk 1 i < 2 ^ 8 := fun i => lt_of_le_of_lt (hfk_le224 i) (by decide)
-  have hfk24 : ∀ i, fk 1 i < 2 ^ 24 := fun i => lt_of_le_of_lt (hfk_le224 i) (by decide)
-  have hgk16 : ∀ q, gk 1 q < 2 ^ 16 := fun q => by
-    rw [gk_one_eq_sum4]
-    have a0 := hfk_le224 (4 * q); have a1 := hfk_le224 (4 * q + 1)
-    have a2 := hfk_le224 (4 * q + 2); have a3 := hfk_le224 (4 * q + 3)
-    omega
-  have hgk24 : ∀ q, gk 1 q < 2 ^ 24 := fun q => lt_trans (hgk16 q) (by decide)
-  have h608 : 608 * R = L := rfl
-  have h1216 : 1216 * R = 2 * L := by decide
-  have h1232 : 1232 * R = 2 * L + 16 * R := by decide
-  have h1824 : 1824 * R = 3 * L := by decide
-  have h2432 : 2432 * R = 4 * L := by decide
-  have huf := fun (fuel n base : ℕ) (hn : n ≤ 2 ^ fuel) =>
-    unpackRowsFuel_spec (Win := 8) (Wout := 24) (D := 15) (rowLen := R) (sp := uctx.sp8)
-      (by decide) (by decide) (by decide) huctx.1 (fk 1) fuel n base hn (fun i _ => hfk8 _)
-  have huc := fun (fuel n base : ℕ) (hn : n ≤ 2 ^ fuel) =>
-    unpackRowsFuel_spec (Win := 16) (Wout := 24) (D := 13) (rowLen := 8192) (sp := uctx.sp16)
-      (by decide) (by decide) (by decide) huctx.2 (gk 1) fuel n base hn (fun i _ => hgk16 _)
-  have hh0_eq : unpackRowsFuel 8 24 15 R uctx.sp8 10 608 seg0.2.1 =
-      word (2 ^ 24) L (fun r => fk 1 (0 * L + r)) := by
-    rw [s0.2.1, huf 10 608 (0 * R) (by decide)]
-    apply M7e.BaseSieve.word_congr; intro r _; simp
-  have hh1_eq : unpackRowsFuel 8 24 15 R uctx.sp8 10 608 seg1.2.1 =
-      word (2 ^ 24) L (fun r => fk 1 (1 * L + r)) := by
-    rw [s1.2.1, huf 10 608 (608 * R) (by decide)]
-    apply M7e.BaseSieve.word_congr; intro r _; exact congrArg (fk 1) (by rw [h608, Nat.one_mul])
-  have hh2_8 : seg2a.2.1 + (seg2b.2.1 <<< (8 * (16 * R))) =
-      word (2 ^ 8) (608 * R) (fun r => fk 1 (2 * L + r)) := by
-    rw [s2a.2.1, s2b.2.1]
-    have h608s : 608 * R = 16 * R + 592 * R := by decide
-    conv_rhs => arg 2; rw [h608s]
-    exact word_shl_concat 8 (16 * R) (592 * R) _ _ _
-      (fun i _ => congrArg (fk 1) (by rw [h1216]))
-      (fun j _ => congrArg (fk 1) (by rw [h1232, Nat.add_assoc]))
-  have hh2_eq : unpackRowsFuel 8 24 15 R uctx.sp8 10 608 (seg2a.2.1 + (seg2b.2.1 <<< (8 * (16 * R)))) =
-      word (2 ^ 24) L (fun r => fk 1 (2 * L + r)) := by
-    rw [hh2_8, huf 10 608 (2 * L) (by decide)]; rfl
-  have hh3_eq : unpackRowsFuel 8 24 15 R uctx.sp8 10 608 seg3.2.1 =
-      word (2 ^ 24) L (fun r => fk 1 (3 * L + r)) := by
-    rw [s3.2.1, huf 10 608 (1824 * R) (by decide)]
-    apply M7e.BaseSieve.word_congr; intro r _; exact congrArg (fk 1) (by rw [h1824])
-  have hh4_eq : unpackRowsFuel 8 24 15 R uctx.sp8 9 302 seg4.2.1 =
-      word (2 ^ 24) L (fun r => fk 1 (4 * L + r)) := by
-    rw [s4.2.1, huf 9 302 (2432 * R) (by decide)]
-    have hpad := M7e.Stage1.word_pad_zero (b := 2 ^ 24) (N := 302 * R) (M0 := L) (by decide)
-      (fun i => fk 1 (2432 * R + i))
-    rw [hpad]
-    apply M7e.BaseSieve.word_congr; intro r _
-    by_cases hlt : r < 302 * R
-    · simp only [hlt, ↓reduceIte]; exact congrArg (fk 1) (by rw [h2432])
-    · simp only [hlt, ↓reduceIte]; symm
-      exact fk_one_zero_ge (by dsimp [lenB, nRows, L, R] at *; omega)
-  have hch1_16 : seg0.2.2.1 + (seg1.2.2.1 <<< (16 * (608 * 8192))) +
-      (seg2a.2.2.1 <<< (16 * (608 * 8192 + 608 * 8192))) =
-      word (2 ^ 16) (1232 * 8192) (fun i => gk 1 (0 + i)) := by
-    rw [s0.2.2.1 rfl, s1.2.2.1 rfl, s2a.2.2.1 rfl]
-    have h12 : word (2 ^ 16) (608 * 8192) (fun i => gk 1 (0 * 8192 + i)) +
-        (word (2 ^ 16) (608 * 8192) (fun i => gk 1 (608 * 8192 + i)) <<< (16 * (608 * 8192))) =
-        word (2 ^ 16) (608 * 8192 + 608 * 8192) (gk 1) :=
-      word_shl_concat 16 (608 * 8192) (608 * 8192) _ _ (gk 1)
-        (fun i _ => congrArg (gk 1) (by ring)) (fun j _ => rfl)
-    rw [h12]
-    have hc1 : 1232 * 8192 = (608 * 8192 + 608 * 8192) + 16 * 8192 := by decide
-    conv_rhs => arg 2; rw [hc1]
-    exact word_shl_concat 16 (608 * 8192 + 608 * 8192) (16 * 8192) _ _ (fun i => gk 1 (0 + i))
-      (fun i _ => congrArg (gk 1) (by ring)) (fun j _ => congrArg (gk 1) (by ring))
-  have hch1_eq : unpackRowsFuel 16 24 13 8192 uctx.sp16 11 1232
-      (seg0.2.2.1 + (seg1.2.2.1 <<< (16 * (608 * 8192))) + (seg2a.2.2.1 <<< (16 * (608 * 8192 + 608 * 8192)))) =
-      word (2 ^ 24) cLen (gk 1) := by
-    rw [hch1_16, huc 11 1232 0 (by decide)]
-    apply M7e.BaseSieve.word_congr; intro r _; simp
-  have ⟨hP1_eq, hQ1_eq⟩ := base_PQ_combine (fk 1)
-    s0.2.2.2.1 s1.2.2.2.1 s2a.2.2.2.1 s2b.2.2.2.1 s3.2.2.2.1 s4.2.2.2.1
-    s0.2.2.2.2.1 s1.2.2.2.2.1 s2a.2.2.2.2.1 s2b.2.2.2.2.1 s3.2.2.2.2.1 s4.2.2.2.2.1
-  unfold BaseData.Valid baseDataOfSegs; dsimp only
-  refine ⟨hh0_eq, hh1_eq, hh2_eq, hh3_eq, hh4_eq, hch1_eq, hfk24, hgk24, hP1_eq, hQ1_eq, ?_⟩
-  exact (congrArg (· + 1) hP1_eq).trans ((Nat.add_comm (∑ i ∈ range lenB, fk 1 i) 1).trans wheelCount_B_val.symm)
-
-theorem buildBaseChunksWith_sound (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxValid ctx)
-    {bd : BaseData} (hok : buildBaseChunksWith ctx = (true, bd)) :
-    bd.Valid := by
-  unfold buildBaseChunksWith at hok
-  dsimp only at hok
-  set sr := M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 ctx)
-  have hif : ∀ {b : Bool} {d x : BaseData} {y : Bool × BaseData},
-      (if !b then (false, d) else y) = (true, x) → b = true ∧ y = (true, x) := by
-    intro b d x y h; cases b with | false => simp at h | true => simpa using h
-  obtain ⟨ok0, hok1⟩ := hif hok
-  obtain ⟨ok1, hok2⟩ := hif hok1
-  obtain ⟨ok2a, hok3⟩ := hif hok2
-  obtain ⟨ok2b, hok4⟩ := hif hok3
-  obtain ⟨ok3, hok5⟩ := hif hok4
-  obtain ⟨ok4, hok6⟩ := hif hok5
-  simp only [Prod.mk.injEq, true_and] at hok6
-  subst hok6
-  exact baseDataOfSegs_valid mkUnpackCtx_valid
-    (sieveRange_segValid ctx hctx true 10 0 608 _ (by decide) rfl ok0)
-    (sieveRange_segValid ctx hctx true 10 608 608 _ (by decide) rfl ok1)
-    (sieveRange_segValid ctx hctx true 5 1216 16 _ (by decide) rfl ok2a)
-    (sieveRange_segValid ctx hctx false 10 1232 592 _ (by decide) rfl ok2b)
-    (sieveRange_segValid ctx hctx false 10 1824 608 _ (by decide) rfl ok3)
-    (sieveRange_segValid ctx hctx false 10 2432 302 _ (by decide) rfl ok4)
-
-theorem buildBaseChunks_sound {bd : BaseData} (hok : buildBaseChunks = (true, bd)) :
-    bd.Valid :=
-  buildBaseChunksWith_sound mkSieveCtx mkSieveCtx_valid hok
 
 -- ============================================================================
 -- PART 3: Stage 2 — Chunked GMP `Nat.mul` Powers, Initial `(P, Q)`, `Stream24`s
@@ -10826,33 +9805,6 @@ theorem mkProfileCtx_valid : mkProfileCtx.Valid := by
     ones_mul_eq_word 48 65536 _ (by decide),
     ones_mul_eq_word 48 65536 _ (by decide),
     ones_mul_eq_word 48 4096 _ (by decide)⟩
-
-private theorem profileBlock_valid (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    (f : ℕ → ℕ) (s m : ℕ)
-    (hf : ∀ r < LP, f r < 2 ^ 24)
-    (hok : M7e.ProfileCtxMod.profileBlock pctx (word (2 ^ 24) LP f) = (true, s, m)) :
-    s = ∑ r ∈ range LP, f r ∧ ∀ r < LP, f r ≤ m :=
-  M7e.ProfileCtxMod.profileBlock_sound
-    (fun g hg => M7e.PQProfile.word24_even_odd (m := 65536) g hg)
-    sum48_mod_b48
-    (fun g => M7e.PQProfile.sum_range_two_mul 65536 g)
-    (fun f1 g1 hf1 hg1 hc => M7e.PackedRank.all_le 47 65536 (2 ^ 48) rfl f1 g1 hf1 hg1 hc)
-    hpctx hf hok
-
-private theorem profileTree_valid (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    (f : ℕ → ℕ) (n base : ℕ) (ps : List (ℕ × ℕ))
-    (hf : ∀ i < n * LP, f (base + i) < 2 ^ 24)
-    (hok : M7e.ProfileCtxMod.profileTree pctx n (word (2 ^ 24) (n * LP) (fun i => f (base + i))) = (true, ps)) :
-    ps.length = n ∧
-    ∀ p < n, (ps.getD p (0, 0)).1 = ∑ r ∈ range LP, f (base + p * LP + r) ∧
-      ∀ r < LP, f (base + p * LP + r) ≤ (ps.getD p (0, 0)).2 :=
-  M7e.ProfileCtxMod.profileTree_sound
-    (fun _ _ _ _ hp hg ho => M7e.ProfileCtxMod.profileBlock_sound
-      (fun g' hg' => M7e.PQProfile.word24_even_odd (m := 65536) g' hg')
-      sum48_mod_b48 (fun g' => M7e.PQProfile.sum_range_two_mul 65536 g')
-      (fun f1 g1 hf1 hg1 hc => M7e.PackedRank.all_le 47 65536 (2 ^ 48) rfl f1 g1 hf1 hg1 hc)
-      hp hg ho)
-    pctx hpctx f n base ps hf hok
 
 private theorem conv_of_checkBands {f g : ℕ → ℕ} {nA nB nOut : ℕ}
     {psA psB : List (ℕ × ℕ)}
@@ -11374,18 +10326,6 @@ theorem if_not_false_bool {b y : Bool}
   | false => simp at h
   | true => simpa using h
 
-private theorem profileTree_L_valid (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    (f : ℕ → ℕ) (base w : ℕ) (ps : List (ℕ × ℕ))
-    (hw : w = word (2 ^ 24) L (fun r => f (base + r)))
-    (hf : ∀ r < L, f (base + r) < 2 ^ 24)
-    (ho : M7e.ProfileCtxMod.profileTree pctx 152 w = (true, ps)) :
-    ps.length = 152 ∧
-    ∀ p < 152, (ps.getD p (0, 0)).1 = ∑ r ∈ range LP, f (base + p * LP + r) ∧
-      ∀ r < LP, f (base + p * LP + r) ≤ (ps.getD p (0, 0)).2 := by
-  have hL152 : 152 * LP = L := by decide
-  rw [hw, ← hL152] at ho
-  exact profileTree_valid pctx hpctx f 152 base ps (by rwa [hL152]) ho
-
 structure H2Chunks where
   c0 : ℕ
   c1 : ℕ
@@ -11416,61 +10356,6 @@ structure CoarseChunks where
   ch6 : ℕ
   ch7 : ℕ
   ch8 : ℕ
-
-def stageH1Profile (pctx : M7e.ProfileCtxMod.ProfileCtx) (bd : BaseData) : Bool × List (ℕ × ℕ) :=
-  let pt := M7e.ProfileCtxMod.profileTree pctx
-  let r0 := pt 152 bd.h1_0
-  let r1 := pt 152 bd.h1_1
-  let r2 := pt 152 bd.h1_2
-  let r3 := pt 152 bd.h1_3
-  let r4 := pt 152 bd.h1_4
-  let p1 := r0.2 ++ r1.2 ++ r2.2 ++ r3.2 ++ r4.2
-  let ok := r0.1 && r1.1 && r2.1 && r3.1 && r4.1 && M7e.StreamProfile.checkBands (2 ^ 24) (6 * 152) p1 p1
-  (ok, p1)
-
-private theorem stageH1Profile_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {bd : BaseData} (hbd : bd.Valid) {p1 : List (ℕ × ℕ)}
-    (hok : stageH1Profile pctx bd = (true, p1)) :
-    profileListValid (fk 1) (5 * 152) p1 ∧ ∀ k < 6 * L, fk 2 k < 2 ^ 24 := by
-  obtain ⟨hh1_0, hh1_1, hh1_2, hh1_3, hh1_4, _, hfk1_24, _, _, _, _⟩ := hbd
-  have hL152 : 152 * LP = L := by decide
-  unfold stageH1Profile at hok
-  dsimp only at hok
-  simp only [Prod.mk.injEq, Bool.and_eq_true] at hok
-  obtain ⟨⟨⟨⟨⟨⟨ho0, ho1⟩, ho2⟩, ho3⟩, ho4⟩, hcb2⟩, hp1_eq⟩ := hok
-  have hp10 : M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_0 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_0).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_0; rw [h] at ho0; simp only at ho0; subst ho0; rfl
-  have hp11 : M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_1 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_1).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_1; rw [h] at ho1; simp only at ho1; subst ho1; rfl
-  have hp12 : M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_2 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_2).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_2; rw [h] at ho2; simp only at ho2; subst ho2; rfl
-  have hp13 : M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_3 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_3).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_3; rw [h] at ho3; simp only at ho3; subst ho3; rfl
-  have hp14 : M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_4 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_4).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 bd.h1_4; rw [h] at ho4; simp only at ho4; subst ho4; rfl
-  have vp10 := profileTree_L_valid pctx hpctx (fk 1) (0 * L) bd.h1_0 _ hh1_0 (fun r _ => hfk1_24 _) hp10
-  have vp11 := profileTree_L_valid pctx hpctx (fk 1) (1 * L) bd.h1_1 _ hh1_1 (fun r _ => hfk1_24 _) hp11
-  have vp12 := profileTree_L_valid pctx hpctx (fk 1) (2 * L) bd.h1_2 _ hh1_2 (fun r _ => hfk1_24 _) hp12
-  have vp13 := profileTree_L_valid pctx hpctx (fk 1) (3 * L) bd.h1_3 _ hh1_3 (fun r _ => hfk1_24 _) hp13
-  have vp14 := profileTree_L_valid pctx hpctx (fk 1) (4 * L) bd.h1_4 _ hh1_4 (fun r _ => hfk1_24 _) hp14
-  have vp1_01 := list_append_profile vp10.1 vp11.1
-    (by intro p hp; simpa using vp10.2 p hp)
-    (by intro p hp; have h := vp11.2 p hp; rwa [show 1 * L + p * LP = (152 + p) * LP by rw [← hL152]; ring] at h)
-  have vp1_02 := list_append_profile vp1_01.1 vp12.1 vp1_01.2
-    (by intro p hp; have h := vp12.2 p hp; rwa [show 2 * L + p * LP = (152 + 152 + p) * LP by rw [← hL152]; ring] at h)
-  have vp1_03 := list_append_profile vp1_02.1 vp13.1 vp1_02.2
-    (by intro p hp; have h := vp13.2 p hp; rwa [show 3 * L + p * LP = (152 + 152 + 152 + p) * LP by rw [← hL152]; ring] at h)
-  have vp1 := list_append_profile vp1_03.1 vp14.1 vp1_03.2
-    (by intro p hp; have h := vp14.2 p hp; rwa [show 4 * L + p * LP = (152 + 152 + 152 + 152 + p) * LP by rw [← hL152]; ring] at h)
-  have h5152 : 152 + 152 + 152 + 152 + 152 = 5 * 152 := by decide
-  rw [h5152, hp1_eq] at vp1
-  rw [hp1_eq] at hcb2
-  have hfk1_zero5L : ∀ i, (5 * 152) * LP ≤ i → fk 1 i = 0 :=
-    fun i hi => fk_one_zero_ge (by dsimp [LP, lenB, nRows, R] at *; omega)
-  refine ⟨vp1, fun k hk => ?_⟩
-  rw [fk2_eq]
-  exact conv_of_checkBands vp1.1 vp1.1 vp1.2 vp1.2 (Or.inr hfk1_zero5L) (Or.inr hfk1_zero5L) hcb2 k
-    (by rw [show 6 * 152 * LP = 6 * L by decide]; exact hk)
 
 def computeH2 (bd : BaseData) : H2Chunks :=
   let (l00, u00) := mulSplitL bd.h1_0 bd.h1_0
@@ -11540,115 +10425,6 @@ private theorem computeH2_spec {bd : BaseData} (hbd : bd.Valid)
       M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left,
       M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add]
     exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 5 r (by omega) hr).2.2.2.2.2 rfl).symm)
-
-def stageH2Profile (pctx : M7e.ProfileCtxMod.ProfileCtx) (p1 : List (ℕ × ℕ)) (h2 : H2Chunks) : Bool :=
-  let pt := M7e.ProfileCtxMod.profileTree pctx
-  let cb := M7e.StreamProfile.checkBands (2 ^ 24)
-  let r0 := pt 152 h2.c0
-  let r1 := pt 152 h2.c1
-  let r2 := pt 152 h2.c2
-  let r3 := pt 152 h2.c3
-  let r4 := pt 152 h2.c4
-  let p2 := r0.2 ++ r1.2 ++ r2.2 ++ r3.2 ++ r4.2
-  r0.1 && r1.1 && r2.1 && r3.1 && r4.1 && cb (5 * 152) p2 p1
-
-private theorem stageH2Profile_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {p1 : List (ℕ × ℕ)} (vp1 : profileListValid (fk 1) (5 * 152) p1)
-    {h2 : H2Chunks}
-    (hh2 : h2.c0 = word (2 ^ 24) L (fun r => fk 2 (0 * L + r)) ∧
-      h2.c1 = word (2 ^ 24) L (fun r => fk 2 (1 * L + r)) ∧
-      h2.c2 = word (2 ^ 24) L (fun r => fk 2 (2 * L + r)) ∧
-      h2.c3 = word (2 ^ 24) L (fun r => fk 2 (3 * L + r)) ∧
-      h2.c4 = word (2 ^ 24) L (fun r => fk 2 (4 * L + r)))
-    (hfk2_24 : ∀ k < 6 * L, fk 2 k < 2 ^ 24)
-    (hok : stageH2Profile pctx p1 h2 = true) :
-    ∀ k < 5 * L, fk 3 k < 2 ^ 24 := by
-  obtain ⟨hh2_0, hh2_1, hh2_2, hh2_3, hh2_4⟩ := hh2
-  have hL152 : 152 * LP = L := by decide
-  unfold stageH2Profile at hok
-  dsimp only at hok
-  simp only [Bool.and_eq_true] at hok
-  obtain ⟨⟨⟨⟨⟨ho0, ho1⟩, ho2⟩, ho3⟩, ho4⟩, hcb3⟩ := hok
-  have hp20 : M7e.ProfileCtxMod.profileTree pctx 152 h2.c0 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 h2.c0).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 h2.c0; rw [h] at ho0; simp only at ho0; subst ho0; rfl
-  have hp21 : M7e.ProfileCtxMod.profileTree pctx 152 h2.c1 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 h2.c1).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 h2.c1; rw [h] at ho1; simp only at ho1; subst ho1; rfl
-  have hp22 : M7e.ProfileCtxMod.profileTree pctx 152 h2.c2 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 h2.c2).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 h2.c2; rw [h] at ho2; simp only at ho2; subst ho2; rfl
-  have hp23 : M7e.ProfileCtxMod.profileTree pctx 152 h2.c3 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 h2.c3).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 h2.c3; rw [h] at ho3; simp only at ho3; subst ho3; rfl
-  have hp24 : M7e.ProfileCtxMod.profileTree pctx 152 h2.c4 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 h2.c4).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 h2.c4; rw [h] at ho4; simp only at ho4; subst ho4; rfl
-  have vp20 := profileTree_L_valid pctx hpctx (fk 2) (0 * L) h2.c0 _ hh2_0 (fun r hr => hfk2_24 _ (by omega)) hp20
-  have vp21 := profileTree_L_valid pctx hpctx (fk 2) (1 * L) h2.c1 _ hh2_1 (fun r hr => hfk2_24 _ (by omega)) hp21
-  have vp22 := profileTree_L_valid pctx hpctx (fk 2) (2 * L) h2.c2 _ hh2_2 (fun r hr => hfk2_24 _ (by omega)) hp22
-  have vp23 := profileTree_L_valid pctx hpctx (fk 2) (3 * L) h2.c3 _ hh2_3 (fun r hr => hfk2_24 _ (by omega)) hp23
-  have vp24 := profileTree_L_valid pctx hpctx (fk 2) (4 * L) h2.c4 _ hh2_4 (fun r hr => hfk2_24 _ (by omega)) hp24
-  have vp2_01 := list_append_profile vp20.1 vp21.1 (by intro p hp; simpa using vp20.2 p hp)
-    (by intro p hp; have h := vp21.2 p hp; rwa [show 1 * L + p * LP = (152 + p) * LP by rw [← hL152]; ring] at h)
-  have vp2_02 := list_append_profile vp2_01.1 vp22.1 vp2_01.2
-    (by intro p hp; have h := vp22.2 p hp; rwa [show 2 * L + p * LP = (152 + 152 + p) * LP by rw [← hL152]; ring] at h)
-  have vp2_03 := list_append_profile vp2_02.1 vp23.1 vp2_02.2
-    (by intro p hp; have h := vp23.2 p hp; rwa [show 3 * L + p * LP = (152 + 152 + 152 + p) * LP by rw [← hL152]; ring] at h)
-  have vp2 := list_append_profile vp2_03.1 vp24.1 vp2_03.2
-    (by intro p hp; have h := vp24.2 p hp; rwa [show 4 * L + p * LP = (152 + 152 + 152 + 152 + p) * LP by rw [← hL152]; ring] at h)
-  have hfk1_zero5L : ∀ i, (5 * 152) * LP ≤ i → fk 1 i = 0 :=
-    fun i hi => fk_one_zero_ge (by dsimp [LP, lenB, nRows, R] at *; omega)
-  intro k hk
-  rw [fk3_eq]
-  exact conv_of_checkBands vp2.1 vp1.1 vp2.2 vp1.2 (Or.inl (by omega)) (Or.inr hfk1_zero5L) hcb3 k
-    (by rw [show 5 * 152 * LP = 5 * L by decide]; exact hk)
-
-def stageH3Profile (pctx : M7e.ProfileCtxMod.ProfileCtx) (p1 : List (ℕ × ℕ)) (h3 : H3Chunks) : Bool :=
-  let pt := M7e.ProfileCtxMod.profileTree pctx
-  let cb := M7e.StreamProfile.checkBands (2 ^ 24)
-  let r0 := pt 152 h3.c0
-  let r1 := pt 152 h3.c1
-  let r2 := pt 152 h3.c2
-  let r3 := pt 152 h3.c3
-  let p3 := r0.2 ++ r1.2 ++ r2.2 ++ r3.2
-  r0.1 && r1.1 && r2.1 && r3.1 && cb (4 * 152) p3 p1
-
-private theorem stageH3Profile_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {p1 : List (ℕ × ℕ)} (vp1 : profileListValid (fk 1) (5 * 152) p1)
-    {h3 : H3Chunks}
-    (hh3 : h3.c0 = word (2 ^ 24) L (fun r => fk 3 (0 * L + r)) ∧
-      h3.c1 = word (2 ^ 24) L (fun r => fk 3 (1 * L + r)) ∧
-      h3.c2 = word (2 ^ 24) L (fun r => fk 3 (2 * L + r)) ∧
-      h3.c3 = word (2 ^ 24) L (fun r => fk 3 (3 * L + r)))
-    (hfk3_24 : ∀ k < 5 * L, fk 3 k < 2 ^ 24)
-    (hok : stageH3Profile pctx p1 h3 = true) :
-    ∀ k < 4 * L, fk 4 k < 2 ^ 24 := by
-  obtain ⟨hh3_0, hh3_1, hh3_2, hh3_3⟩ := hh3
-  have hL152 : 152 * LP = L := by decide
-  unfold stageH3Profile at hok
-  dsimp only at hok
-  simp only [Bool.and_eq_true] at hok
-  obtain ⟨⟨⟨⟨ho0, ho1⟩, ho2⟩, ho3⟩, hcb4⟩ := hok
-  have hp30 : M7e.ProfileCtxMod.profileTree pctx 152 h3.c0 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 h3.c0).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 h3.c0; rw [h] at ho0; simp only at ho0; subst ho0; rfl
-  have hp31 : M7e.ProfileCtxMod.profileTree pctx 152 h3.c1 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 h3.c1).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 h3.c1; rw [h] at ho1; simp only at ho1; subst ho1; rfl
-  have hp32 : M7e.ProfileCtxMod.profileTree pctx 152 h3.c2 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 h3.c2).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 h3.c2; rw [h] at ho2; simp only at ho2; subst ho2; rfl
-  have hp33 : M7e.ProfileCtxMod.profileTree pctx 152 h3.c3 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 h3.c3).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 h3.c3; rw [h] at ho3; simp only at ho3; subst ho3; rfl
-  have vp30 := profileTree_L_valid pctx hpctx (fk 3) (0 * L) h3.c0 _ hh3_0 (fun r hr => hfk3_24 _ (by omega)) hp30
-  have vp31 := profileTree_L_valid pctx hpctx (fk 3) (1 * L) h3.c1 _ hh3_1 (fun r hr => hfk3_24 _ (by omega)) hp31
-  have vp32 := profileTree_L_valid pctx hpctx (fk 3) (2 * L) h3.c2 _ hh3_2 (fun r hr => hfk3_24 _ (by omega)) hp32
-  have vp33 := profileTree_L_valid pctx hpctx (fk 3) (3 * L) h3.c3 _ hh3_3 (fun r hr => hfk3_24 _ (by omega)) hp33
-  have vp3_01 := list_append_profile vp30.1 vp31.1 (by intro p hp; simpa using vp30.2 p hp)
-    (by intro p hp; have h := vp31.2 p hp; rwa [show 1 * L + p * LP = (152 + p) * LP by rw [← hL152]; ring] at h)
-  have vp3_02 := list_append_profile vp3_01.1 vp32.1 vp3_01.2
-    (by intro p hp; have h := vp32.2 p hp; rwa [show 2 * L + p * LP = (152 + 152 + p) * LP by rw [← hL152]; ring] at h)
-  have vp3 := list_append_profile vp3_02.1 vp33.1 vp3_02.2
-    (by intro p hp; have h := vp33.2 p hp; rwa [show 3 * L + p * LP = (152 + 152 + 152 + p) * LP by rw [← hL152]; ring] at h)
-  have hfk1_zero5L : ∀ i, (5 * 152) * LP ≤ i → fk 1 i = 0 :=
-    fun i hi => fk_one_zero_ge (by dsimp [LP, lenB, nRows, R] at *; omega)
-  intro k hk
-  rw [fk4_eq31]
-  exact conv_of_checkBands vp3.1 vp1.1 vp3.2 vp1.2 (Or.inl (by omega)) (Or.inr hfk1_zero5L) hcb4 k
-    (by rw [show 4 * 152 * LP = 4 * L by decide]; exact hk)
 
 def computeH3 (bd : BaseData) (h2 : H2Chunks) : H3Chunks :=
   let (a00, b00) := mulSplitL h2.c0 bd.h1_0
@@ -11792,50 +10568,6 @@ private theorem computeH4_spec {h2 : H2Chunks}
     exact M7e.BaseSieve.word_congr (fun r hr => by
       rw [(chunk_conv_gen (a0 := 2) (b0 := 2) 3 r hr).2.2.2.1 rfl]; dsimp only; rw [hsym22 3 0, hsym22 2 1, hsym22 2 0]; ring)
 
-def stageH4Profile (pctx : M7e.ProfileCtxMod.ProfileCtx) (p1 : List (ℕ × ℕ)) (h4 : H4Chunks) : Bool :=
-  let pt := M7e.ProfileCtxMod.profileTree pctx
-  let cb := M7e.StreamProfile.checkBands (2 ^ 24)
-  let r0 := pt 152 h4.c0
-  let r1 := pt 152 h4.c1
-  let r2 := pt 152 h4.c2
-  let p4 := r0.2 ++ r1.2 ++ r2.2
-  r0.1 && r1.1 && r2.1 && cb (3 * 152) p4 p1
-
-private theorem stageH4Profile_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {p1 : List (ℕ × ℕ)} (vp1 : profileListValid (fk 1) (5 * 152) p1)
-    {h4 : H4Chunks}
-    (hh4 : h4.c0 = word (2 ^ 24) L (fun r => fk 4 (0 * L + r)) ∧
-      h4.c1 = word (2 ^ 24) L (fun r => fk 4 (1 * L + r)) ∧
-      h4.c2 = word (2 ^ 24) L (fun r => fk 4 (2 * L + r)))
-    (hfk4_24 : ∀ k < 4 * L, fk 4 k < 2 ^ 24)
-    (hok : stageH4Profile pctx p1 h4 = true) :
-    ∀ k < 3 * L, fk 5 k < 2 ^ 24 := by
-  obtain ⟨hh4_0, hh4_1, hh4_2⟩ := hh4
-  have hL152 : 152 * LP = L := by decide
-  unfold stageH4Profile at hok
-  dsimp only at hok
-  simp only [Bool.and_eq_true] at hok
-  obtain ⟨⟨⟨ho0, ho1⟩, ho2⟩, hcb5⟩ := hok
-  have hp40 : M7e.ProfileCtxMod.profileTree pctx 152 h4.c0 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 h4.c0).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 h4.c0; rw [h] at ho0; simp only at ho0; subst ho0; rfl
-  have hp41 : M7e.ProfileCtxMod.profileTree pctx 152 h4.c1 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 h4.c1).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 h4.c1; rw [h] at ho1; simp only at ho1; subst ho1; rfl
-  have hp42 : M7e.ProfileCtxMod.profileTree pctx 152 h4.c2 = (true, (M7e.ProfileCtxMod.profileTree pctx 152 h4.c2).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 152 h4.c2; rw [h] at ho2; simp only at ho2; subst ho2; rfl
-  have vp40 := profileTree_L_valid pctx hpctx (fk 4) (0 * L) h4.c0 _ hh4_0 (fun r hr => hfk4_24 _ (by omega)) hp40
-  have vp41 := profileTree_L_valid pctx hpctx (fk 4) (1 * L) h4.c1 _ hh4_1 (fun r hr => hfk4_24 _ (by omega)) hp41
-  have vp42 := profileTree_L_valid pctx hpctx (fk 4) (2 * L) h4.c2 _ hh4_2 (fun r hr => hfk4_24 _ (by omega)) hp42
-  have vp4_01 := list_append_profile vp40.1 vp41.1 (by intro p hp; simpa using vp40.2 p hp)
-    (by intro p hp; have h := vp41.2 p hp; rwa [show 1 * L + p * LP = (152 + p) * LP by rw [← hL152]; ring] at h)
-  have vp4 := list_append_profile vp4_01.1 vp42.1 vp4_01.2
-    (by intro p hp; have h := vp42.2 p hp; rwa [show 2 * L + p * LP = (152 + 152 + p) * LP by rw [← hL152]; ring] at h)
-  have hfk1_zero5L : ∀ i, (5 * 152) * LP ≤ i → fk 1 i = 0 :=
-    fun i hi => fk_one_zero_ge (by dsimp [LP, lenB, nRows, R] at *; omega)
-  intro k hk
-  rw [fk5_eq]
-  exact conv_of_checkBands vp4.1 vp1.1 vp4.2 vp1.2 (Or.inl (by omega)) (Or.inr hfk1_zero5L) hcb5 k
-    (by rw [show 3 * 152 * LP = 3 * L by decide]; exact hk)
-
 def computeH5 (bd : BaseData) (h4 : H4Chunks) : H5Chunks :=
   let (e00, f00) := mulSplitL h4.c0 bd.h1_0
   let (e01, f01) := mulSplitL h4.c0 bd.h1_1
@@ -11884,214 +10616,6 @@ private theorem computeH5_spec {bd : BaseData} (hbd : bd.Valid) {h4 : H4Chunks}
       hml41 0 2 rfl, hml41 1 1 rfl, hml41 2 0 rfl, (hms41 0 1 (by omega)).2, (hms41 1 0 (by omega)).2,
       M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add]
     exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_gen (a0 := 4) (b0 := 1) 2 r hr).2.2.1 rfl).symm)
-
-def coarseStage1 (pctx : M7e.ProfileCtxMod.ProfileCtx) (ch1 : ℕ) : Bool × List (ℕ × ℕ) × ℕ :=
-  let r := M7e.ProfileCtxMod.profileTree pctx 77 ch1
-  if !(r.1 && M7e.StreamProfile.checkBands (2 ^ 24) 77 r.2 r.2) then (false, [], 0)
-  else (true, r.2, mulLowN cLen ch1 ch1)
-
-private theorem coarseStage1_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {ch1 : ℕ} (hch1 : ch1 = word (2 ^ 24) cLen (gk 1)) (hgk1_24 : ∀ i, gk 1 i < 2 ^ 24)
-    {pc1 : List (ℕ × ℕ)} {ch2 : ℕ} (hok : coarseStage1 pctx ch1 = (true, pc1, ch2)) :
-    profileListValid (gk 1) 77 pc1 ∧
-    (∀ k < cLen, gk 2 k < 2 ^ 24) ∧ ch2 = word (2 ^ 24) cLen (gk 2) := by
-  have hc77 : 77 * LP = cLen := by decide
-  unfold coarseStage1 at hok
-  dsimp only at hok
-  obtain ⟨hfc1, hok1⟩ := if_not_false_eq_true hok
-  simp only [Bool.and_eq_true] at hfc1
-  obtain ⟨hoc1, hcbc2⟩ := hfc1
-  simp only [Prod.mk.injEq, true_and] at hok1
-  obtain ⟨hpc1_eq, hch2_eq⟩ := hok1
-  have hpc1 : M7e.ProfileCtxMod.profileTree pctx 77 ch1 = (true, pc1) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 77 ch1
-    rw [h] at hoc1 hpc1_eq; simp only at hoc1 hpc1_eq; subst hoc1; subst hpc1_eq; rfl
-  rw [hpc1_eq] at hcbc2
-  have heq : word (2 ^ 24) (77 * LP) (fun i => gk 1 (0 + i)) = ch1 := by
-    rw [hc77, hch1]; exact M7e.BaseSieve.word_congr (fun i _ => by rw [Nat.zero_add])
-  have vpc1 := profileTree_valid pctx hpctx (gk 1) 77 0 pc1 (fun i _ => hgk1_24 _) (by rw [heq]; exact hpc1)
-  have vpc1' : profileListValid (gk 1) 77 pc1 := ⟨vpc1.1, by simpa using vpc1.2⟩
-  have hgk2_24 : ∀ k < cLen, gk 2 k < 2 ^ 24 := fun k hk => by
-    rw [gk2_eq]
-    exact conv_of_checkBands vpc1'.1 vpc1'.1 vpc1'.2 vpc1'.2 (Or.inl le_rfl) (Or.inl le_rfl) hcbc2 k (by rwa [hc77])
-  refine ⟨vpc1', hgk2_24, ?_⟩
-  rw [← hch2_eq, hch1]
-  have hm := mulLowFull_spec (N := cLen) (f := gk 1) (g := gk 1) (fun k hk => by rw [← gk2_eq]; exact hgk2_24 k hk)
-  rw [hm]; exact M7e.BaseSieve.word_congr (fun k _ => (gk2_eq k).symm)
-
-def coarseStage2 (pctx : M7e.ProfileCtxMod.ProfileCtx) (ch2 : ℕ) : Bool × List (ℕ × ℕ) × ℕ :=
-  let r := M7e.ProfileCtxMod.profileTree pctx 77 ch2
-  if !(r.1 && M7e.StreamProfile.checkBands (2 ^ 24) 77 r.2 r.2) then (false, [], 0)
-  else (true, r.2, mulLowN cLen ch2 ch2)
-
-private theorem coarseStage2_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {ch2 : ℕ} (hch2 : ch2 = word (2 ^ 24) cLen (gk 2)) (hgk2_24 : ∀ k < cLen, gk 2 k < 2 ^ 24)
-    {pc2 : List (ℕ × ℕ)} {ch4 : ℕ} (hok : coarseStage2 pctx ch2 = (true, pc2, ch4)) :
-    profileListValid (gk 2) 77 pc2 ∧
-    (∀ k < cLen, gk 4 k < 2 ^ 24) ∧ ch4 = word (2 ^ 24) cLen (gk 4) := by
-  have hc77 : 77 * LP = cLen := by decide
-  unfold coarseStage2 at hok
-  dsimp only at hok
-  obtain ⟨hfc2, hok1⟩ := if_not_false_eq_true hok
-  simp only [Bool.and_eq_true] at hfc2
-  obtain ⟨hoc2, hcbc4⟩ := hfc2
-  simp only [Prod.mk.injEq, true_and] at hok1
-  obtain ⟨hpc2_eq, hch4_eq⟩ := hok1
-  have hpc2 : M7e.ProfileCtxMod.profileTree pctx 77 ch2 = (true, pc2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 77 ch2
-    rw [h] at hoc2 hpc2_eq; simp only at hoc2 hpc2_eq; subst hoc2; subst hpc2_eq; rfl
-  rw [hpc2_eq] at hcbc4
-  have heq : word (2 ^ 24) (77 * LP) (fun i => gk 2 (0 + i)) = ch2 := by
-    rw [hc77, hch2]; exact M7e.BaseSieve.word_congr (fun i _ => by rw [Nat.zero_add])
-  have vpc2 := profileTree_valid pctx hpctx (gk 2) 77 0 pc2 (fun i hi => by rw [Nat.zero_add]; exact hgk2_24 _ (by rwa [← hc77]))
-    (by rw [heq]; exact hpc2)
-  have vpc2' : profileListValid (gk 2) 77 pc2 := ⟨vpc2.1, by simpa using vpc2.2⟩
-  have hgk4_24 : ∀ k < cLen, gk 4 k < 2 ^ 24 := fun k hk => by
-    rw [gk4_eq]
-    exact conv_of_checkBands vpc2'.1 vpc2'.1 vpc2'.2 vpc2'.2 (Or.inl le_rfl) (Or.inl le_rfl) hcbc4 k (by rwa [hc77])
-  refine ⟨vpc2', hgk4_24, ?_⟩
-  rw [← hch4_eq, hch2]
-  have hm := mulLowFull_spec (N := cLen) (f := gk 2) (g := gk 2) (fun k hk => by rw [← gk4_eq]; exact hgk4_24 k hk)
-  rw [hm]; exact M7e.BaseSieve.word_congr (fun k _ => (gk4_eq k).symm)
-
-def coarseStage3 (pctx : M7e.ProfileCtxMod.ProfileCtx) (pc2 : List (ℕ × ℕ)) (ch2 ch4 : ℕ) : Bool × ℕ × ℕ :=
-  let r := M7e.ProfileCtxMod.profileTree pctx 77 ch4
-  let cb := M7e.StreamProfile.checkBands (2 ^ 24)
-  if !(r.1 && cb 77 r.2 pc2 && cb 3 (r.2.take 3) (r.2.take 3)) then (false, 0, 0)
-  else
-  let ch6 := mulLowN cLen ch4 ch2
-  let ch4_3 := truncLow24 (3 * LP) ch4
-  let ch8 := mulLowN (3 * LP) ch4_3 ch4_3
-  (true, ch6, ch8)
-
-private theorem coarseStage3_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {pc2 : List (ℕ × ℕ)} (vpc2 : profileListValid (gk 2) 77 pc2)
-    {ch2 ch4 : ℕ} (hch2 : ch2 = word (2 ^ 24) cLen (gk 2))
-    (hch4 : ch4 = word (2 ^ 24) cLen (gk 4)) (hgk4_24 : ∀ k < cLen, gk 4 k < 2 ^ 24)
-    {ch6 ch8 : ℕ} (hok : coarseStage3 pctx pc2 ch2 ch4 = (true, ch6, ch8)) :
-    (∀ k < cLen, gk 6 k < 2 ^ 24) ∧ ch6 = word (2 ^ 24) cLen (gk 6) ∧
-    (∀ k < 3 * LP, gk 8 k < 2 ^ 24) ∧ ch8 = word (2 ^ 24) (3 * LP) (gk 8) := by
-  have hc77 : 77 * LP = cLen := by decide
-  unfold coarseStage3 at hok
-  dsimp only at hok
-  obtain ⟨hfc4, hok1⟩ := if_not_false_eq_true hok
-  simp only [Bool.and_eq_true] at hfc4
-  obtain ⟨⟨hoc4, hcbc6⟩, hcbc8⟩ := hfc4
-  simp only [Prod.mk.injEq, true_and] at hok1
-  obtain ⟨hch6_eq, hch8_eq⟩ := hok1
-  have hpc4 : M7e.ProfileCtxMod.profileTree pctx 77 ch4 = (true, (M7e.ProfileCtxMod.profileTree pctx 77 ch4).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 77 ch4
-    rw [h] at hoc4; simp only at hoc4; subst hoc4; rfl
-  have heq : word (2 ^ 24) (77 * LP) (fun i => gk 4 (0 + i)) = ch4 := by
-    rw [hc77, hch4]; exact M7e.BaseSieve.word_congr (fun i _ => by rw [Nat.zero_add])
-  have vpc4 := profileTree_valid pctx hpctx (gk 4) 77 0 _ (fun i hi => by rw [Nat.zero_add]; exact hgk4_24 _ (by rwa [← hc77]))
-    (by rw [heq]; exact hpc4)
-  have vpc4' : profileListValid (gk 4) 77 (M7e.ProfileCtxMod.profileTree pctx 77 ch4).2 := ⟨vpc4.1, by simpa using vpc4.2⟩
-  have hgk6_24 : ∀ k < cLen, gk 6 k < 2 ^ 24 := fun k hk => by
-    rw [gk6_eq]
-    exact conv_of_checkBands vpc4'.1 vpc2.1 vpc4'.2 vpc2.2 (Or.inl le_rfl) (Or.inl le_rfl) hcbc6 k (by rwa [hc77])
-  have vpc4_3 := list_take_profile vpc4'.1 (by decide : 3 ≤ 77) vpc4'.2
-  have hgk8_24 : ∀ k < 3 * LP, gk 8 k < 2 ^ 24 := fun k hk => by
-    rw [gk8_eq]
-    exact conv_of_checkBands vpc4_3.1 vpc4_3.1 vpc4_3.2 vpc4_3.2 (Or.inl le_rfl) (Or.inl le_rfl) hcbc8 k hk
-  refine ⟨hgk6_24, ?_, hgk8_24, ?_⟩
-  · rw [← hch6_eq, hch4, hch2]
-    have hm := mulLowFull_spec (N := cLen) (f := gk 4) (g := gk 2) (fun k hk => by rw [← gk6_eq]; exact hgk6_24 k hk)
-    rw [hm]; exact M7e.BaseSieve.word_congr (fun k _ => (gk6_eq k).symm)
-  · have hch4_3 : truncLow24 (3 * LP) ch4 = word (2 ^ 24) (3 * LP) (gk 4) := by
-      rw [hch4]; exact truncLow24_word (by decide) (gk 4) hgk4_24
-    rw [← hch8_eq, hch4_3]
-    have hm := mulLowFull_spec (N := 3 * LP) (f := gk 4) (g := gk 4) (fun k hk => by rw [← gk8_eq]; exact hgk8_24 k hk)
-    rw [hm]; exact M7e.BaseSieve.word_congr (fun k _ => (gk8_eq k).symm)
-
-def coarseStage4 (pctx : M7e.ProfileCtxMod.ProfileCtx) (pc1 : List (ℕ × ℕ)) (ch1 ch6 : ℕ) : Bool × ℕ :=
-  let ch6_40 := truncLow24 (40 * LP) ch6
-  let ch1_40 := truncLow24 (40 * LP) ch1
-  let r := M7e.ProfileCtxMod.profileTree pctx 40 ch6_40
-  if !(r.1 && M7e.StreamProfile.checkBands (2 ^ 24) 40 r.2 (pc1.take 40)) then (false, 0)
-  else (true, mulLowN (40 * LP) ch6_40 ch1_40)
-
-private theorem coarseStage4_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {pc1 : List (ℕ × ℕ)} (vpc1 : profileListValid (gk 1) 77 pc1)
-    {ch1 ch6 : ℕ} (hch1 : ch1 = word (2 ^ 24) cLen (gk 1)) (hgk1_24 : ∀ i, gk 1 i < 2 ^ 24)
-    (hch6 : ch6 = word (2 ^ 24) cLen (gk 6)) (hgk6_24 : ∀ k < cLen, gk 6 k < 2 ^ 24)
-    {ch7 : ℕ} (hok : coarseStage4 pctx pc1 ch1 ch6 = (true, ch7)) :
-    (∀ k < 40 * LP, gk 7 k < 2 ^ 24) ∧ ch7 = word (2 ^ 24) (40 * LP) (gk 7) := by
-  have hch6_40 : truncLow24 (40 * LP) ch6 = word (2 ^ 24) (40 * LP) (gk 6) := by
-    rw [hch6]; exact truncLow24_word (by decide) (gk 6) hgk6_24
-  have hch1_40 : truncLow24 (40 * LP) ch1 = word (2 ^ 24) (40 * LP) (gk 1) := by
-    rw [hch1]; exact truncLow24_word (by decide) (gk 1) (fun i _ => hgk1_24 i)
-  unfold coarseStage4 at hok
-  dsimp only at hok
-  obtain ⟨hfc6, hok1⟩ := if_not_false_eq_true hok
-  simp only [Bool.and_eq_true] at hfc6
-  obtain ⟨hoc6, hcbc7⟩ := hfc6
-  simp only [Prod.mk.injEq, true_and] at hok1
-  have hpc6 : M7e.ProfileCtxMod.profileTree pctx 40 (truncLow24 (40 * LP) ch6) =
-      (true, (M7e.ProfileCtxMod.profileTree pctx 40 (truncLow24 (40 * LP) ch6)).2) := by
-    cases h : M7e.ProfileCtxMod.profileTree pctx 40 (truncLow24 (40 * LP) ch6)
-    rw [h] at hoc6; simp only at hoc6; subst hoc6; rfl
-  have heq : word (2 ^ 24) (40 * LP) (fun i => gk 6 (0 + i)) = truncLow24 (40 * LP) ch6 := by
-    rw [hch6_40]; exact M7e.BaseSieve.word_congr (fun i _ => by rw [Nat.zero_add])
-  have vpc6 := profileTree_valid pctx hpctx (gk 6) 40 0 _
-    (fun i hi => by rw [Nat.zero_add]; exact hgk6_24 _ (lt_of_lt_of_le hi (by decide)))
-    (by rw [heq]; exact hpc6)
-  have vpc1_40 := list_take_profile vpc1.1 (by decide : 40 ≤ 77) vpc1.2
-  have hgk7_24 : ∀ k < 40 * LP, gk 7 k < 2 ^ 24 := fun k hk => by
-    rw [gk7_eq]
-    exact conv_of_checkBands vpc6.1 vpc1_40.1 (by simpa using vpc6.2) vpc1_40.2
-      (Or.inl le_rfl) (Or.inl le_rfl) hcbc7 k hk
-  refine ⟨hgk7_24, ?_⟩
-  rw [← hok1, hch6_40, hch1_40]
-  have hm := mulLowFull_spec (N := 40 * LP) (f := gk 6) (g := gk 1) (fun k hk => by rw [← gk7_eq]; exact hgk7_24 k hk)
-  rw [hm]; exact M7e.BaseSieve.word_congr (fun k _ => (gk7_eq k).symm)
-
-def buildCoarsePowers (pctx : M7e.ProfileCtxMod.ProfileCtx) (ch1 : ℕ) : Bool × CoarseChunks :=
-  let r1 := coarseStage1 pctx ch1
-  if !r1.1 then (false, ⟨0, 0, 0⟩) else
-  let r2 := coarseStage2 pctx r1.2.2
-  if !r2.1 then (false, ⟨0, 0, 0⟩) else
-  let r3 := coarseStage3 pctx r2.2.1 r1.2.2 r2.2.2
-  if !r3.1 then (false, ⟨0, 0, 0⟩) else
-  let r4 := coarseStage4 pctx r1.2.1 ch1 r3.2.1
-  if !r4.1 then (false, ⟨0, 0, 0⟩) else
-  (true, ⟨r3.2.1, r4.2, r3.2.2⟩)
-
-private theorem buildCoarsePowers_step {r1 r2 : Bool × List (ℕ × ℕ) × ℕ} {r3 : Bool × ℕ × ℕ} {r4 : Bool × ℕ}
-    {ch : CoarseChunks}
-    (hok : (if !r1.1 then (false, ⟨0, 0, 0⟩) else
-            if !r2.1 then (false, ⟨0, 0, 0⟩) else
-            if !r3.1 then (false, ⟨0, 0, 0⟩) else
-            if !r4.1 then (false, ⟨0, 0, 0⟩) else
-            (true, ⟨r3.2.1, r4.2, r3.2.2⟩)) = (true, ch)) :
-    r1 = (true, r1.2.1, r1.2.2) ∧
-    r2 = (true, r2.2.1, r2.2.2) ∧
-    r3 = (true, r3.2.1, r3.2.2) ∧
-    r4 = (true, r4.2) ∧
-    ch.ch6 = r3.2.1 ∧ ch.ch7 = r4.2 ∧ ch.ch8 = r3.2.2 := by
-  obtain ⟨h1, hok1⟩ := if_not_false_eq_true hok
-  obtain ⟨h2, hok2⟩ := if_not_false_eq_true hok1
-  obtain ⟨h3, hok3⟩ := if_not_false_eq_true hok2
-  obtain ⟨h4, hok4⟩ := if_not_false_eq_true hok3
-  simp only [Prod.mk.injEq, true_and] at hok4
-  rcases r1 with ⟨o1, p1, c2⟩; rcases r2 with ⟨o2, p2, c4⟩
-  rcases r3 with ⟨o3, c6, c8⟩; rcases r4 with ⟨o4, c7⟩
-  cases ch; simp only at h1 h2 h3 h4 hok4
-  subst h1; subst h2; subst h3; subst h4; cases hok4
-  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-
-private theorem buildCoarsePowers_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {ch1 : ℕ} (hch1 : ch1 = word (2 ^ 24) cLen (gk 1)) (hgk1_24 : ∀ i, gk 1 i < 2 ^ 24)
-    {ch : CoarseChunks} (hok : buildCoarsePowers pctx ch1 = (true, ch)) :
-    (∀ k < cLen, gk 6 k < 2 ^ 24) ∧ ch.ch6 = word (2 ^ 24) cLen (gk 6) ∧
-    (∀ k < 40 * LP, gk 7 k < 2 ^ 24) ∧ ch.ch7 = word (2 ^ 24) (40 * LP) (gk 7) ∧
-    (∀ k < 3 * LP, gk 8 k < 2 ^ 24) ∧ ch.ch8 = word (2 ^ 24) (3 * LP) (gk 8) := by
-  obtain ⟨h1, h2, h3, h4, hc6, hc7, hc8⟩ := buildCoarsePowers_step hok
-  have s1 := coarseStage1_spec pctx hpctx hch1 hgk1_24 h1
-  have s2 := coarseStage2_spec pctx hpctx s1.2.2 s1.2.1 h2
-  have s3 := coarseStage3_spec pctx hpctx s2.1 s1.2.2 s2.2.2 s2.2.1 h3
-  have s4 := coarseStage4_spec pctx hpctx s1.1 hch1 hgk1_24 s3.2.1 s3.1 h4
-  exact ⟨s3.1, hc6.trans s3.2.1, s4.1, hc7.trans s4.2, s3.2.2.1, hc8.trans s3.2.2.2⟩
 
 theorem fst_mk {α β : Type*} (a : α) (b : β) : (a, b).1 = a := rfl
 theorem snd_mk {α β : Type*} (a : α) (b : β) : (a, b).2 = b := rfl
@@ -12402,714 +10926,6 @@ private theorem buildPowerData_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx
   · rw [hch7']; exact hst7.2.2.2
   · rw [hch8']; exact hst8.1
   · rw [hch8']; exact hst8.2.2.2
-
-def buildAllPowers (pctx : M7e.ProfileCtxMod.ProfileCtx) (bd : BaseData) : Bool × PowerData :=
-  let emptySt : M7e.StreamProfile.Stream24 := { blockBins := 1, baseIdx := 0, blocks := [] }
-  let dummy : PowerData := ⟨0,0,0,0,0,0,0,0,0,0,0,0,emptySt,emptySt,emptySt,emptySt,emptySt,emptySt,emptySt⟩
-  let r1 := stageH1Profile pctx bd
-  if !r1.1 then (false, dummy) else
-  let h2 := computeH2 bd
-  if !stageH2Profile pctx r1.2 h2 then (false, dummy) else
-  let h3 := computeH3 bd h2
-  if !stageH3Profile pctx r1.2 h3 then (false, dummy) else
-  let h4 := computeH4 h2
-  if !stageH4Profile pctx r1.2 h4 then (false, dummy) else
-  let h5 := computeH5 bd h4
-  let rC := buildCoarsePowers pctx bd.ch1
-  if !rC.1 then (false, dummy) else
-  (true, buildPowerData pctx h2 h3 h4 h5 rC.2)
-
-theorem buildAllPowers_sound (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {bd : BaseData} (hbd : bd.Valid) {pd : PowerData}
-    (hok : buildAllPowers pctx bd = (true, pd)) :
-    pd.Valid := by
-  unfold buildAllPowers at hok
-  dsimp only at hok
-  obtain ⟨h1ok, hok1⟩ := if_not_false_eq_true hok
-  obtain ⟨h2ok, hok2⟩ := if_not_false_eq_true hok1
-  obtain ⟨h3ok, hok3⟩ := if_not_false_eq_true hok2
-  obtain ⟨h4ok, hok4⟩ := if_not_false_eq_true hok3
-  obtain ⟨hcok, hok5⟩ := if_not_false_eq_true hok4
-  simp only [Prod.mk.injEq, true_and] at hok5
-  have h1 : stageH1Profile pctx bd = (true, (stageH1Profile pctx bd).2) := by
-    cases h : stageH1Profile pctx bd; rw [h] at h1ok; simp only at h1ok; subst h1ok; rfl
-  have hc : buildCoarsePowers pctx bd.ch1 = (true, (buildCoarsePowers pctx bd.ch1).2) := by
-    cases h : buildCoarsePowers pctx bd.ch1; rw [h] at hcok; simp only at hcok; subst hcok; rfl
-  rw [← hok5]
-  have s1 := stageH1Profile_spec pctx hpctx hbd h1
-  have sh2 := computeH2_spec hbd s1.2
-  have s2 := stageH2Profile_spec pctx hpctx s1.1 ⟨sh2.1, sh2.2.1, sh2.2.2.1, sh2.2.2.2.1, sh2.2.2.2.2.1⟩ s1.2 h2ok
-  have sh3 := computeH3_spec hbd sh2 s2
-  have s3 := stageH3Profile_spec pctx hpctx s1.1 ⟨sh3.1, sh3.2.1, sh3.2.2.1, sh3.2.2.2.1⟩ s2 h3ok
-  have sh4 := computeH4_spec ⟨sh2.1, sh2.2.1, sh2.2.2.1, sh2.2.2.2.1⟩ s3
-  have s4 := stageH4Profile_spec pctx hpctx s1.1 ⟨sh4.1, sh4.2.1, sh4.2.2.1⟩ s3 h4ok
-  have sh5 := computeH5_spec hbd ⟨sh4.1, sh4.2.1, sh4.2.2.1⟩ s4
-  have sc := buildCoarsePowers_spec pctx hpctx hbd.2.2.2.2.2.1 hbd.2.2.2.2.2.2.2.1 hc
-  exact buildPowerData_spec pctx hpctx s1.2 sh2 s2 sh3 s3 sh4 s4 sh5 sc
-
--- ============================================================================
--- Compact Zero-Intermediate Stage 2 Builders & Soundness Glue
--- ============================================================================
-
-def computeH2UpTo2 (bd : BaseData) : ℕ × ℕ × ℕ :=
-  let (l00, u00) := mulSplitL bd.h1_0 bd.h1_0
-  let (l01, u01) := mulSplitL bd.h1_0 bd.h1_1
-  let l02 := mulLowN L bd.h1_0 bd.h1_2
-  let l11 := mulLowN L bd.h1_1 bd.h1_1
-  (l00, 2 * l01 + u00, 2 * l02 + l11 + 2 * u01)
-
-private theorem computeH2UpTo2_spec {bd : BaseData} (hbd : bd.Valid)
-    (hfk2_24 : ∀ k < 6 * L, fk 2 k < 2 ^ 24) :
-    let r := computeH2UpTo2 bd
-    r.1 = word (2 ^ 24) L (fun r => fk 2 (0 * L + r)) ∧
-    r.2.1 = word (2 ^ 24) L (fun r => fk 2 (1 * L + r)) ∧
-    r.2.2 = word (2 ^ 24) L (fun r => fk 2 (2 * L + r)) := by
-  obtain ⟨hh1_0, hh1_1, hh1_2, _, _, _, _, _, _, _, _⟩ := hbd
-  have h1_0 : bd.h1_0 = word (2 ^ 24) L (fun r => fk 1 (L * 0 + r)) := by simpa [Nat.mul_comm] using hh1_0
-  have h1_1 : bd.h1_1 = word (2 ^ 24) L (fun r => fk 1 (L * 1 + r)) := by simpa [Nat.mul_comm] using hh1_1
-  have h1_2 : bd.h1_2 = word (2 ^ 24) L (fun r => fk 1 (L * 2 + r)) := by simpa [Nat.mul_comm] using hh1_2
-  have hms1 (a b : ℕ) (hab : a + b ≤ 4) :=
-    mulSplitL_spec (f := fk 1) (g := fk 1) (a := a) (b := b) (fun k hk => by
-      rw [← fk2_eq]; have := Nat.mul_le_mul_left L hab; exact hfk2_24 _ (by omega))
-  have hml1 (a b : ℕ) (hab : a + b ≤ 5) :=
-    mulLowL_spec (f := fk 1) (g := fk 1) (a := a) (b := b) (fun k hk => by
-      rw [← fk2_eq]; have := Nat.mul_le_mul_left L hab; exact hfk2_24 _ (by omega))
-  refine ⟨?_, ?_, ?_⟩
-  · dsimp only [computeH2UpTo2]; rw [h1_0, (hms1 0 0 (by omega)).1]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 0 r (by omega) hr).1 rfl).symm)
-  · dsimp only [computeH2UpTo2]; rw [h1_0, h1_1, (hms1 0 1 (by omega)).1, (hms1 0 0 (by omega)).2,
-      M7e.Stage1.word_mul_left, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 1 r (by omega) hr).2.1 rfl).symm)
-  · dsimp only [computeH2UpTo2]; rw [h1_0, h1_1, h1_2,
-      hml1 0 2 (by omega), hml1 1 1 (by omega), (hms1 0 1 (by omega)).2,
-      M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left, M7e.Stage1.word_add, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 2 r (by omega) hr).2.2.1 rfl).symm)
-
-def computeH2UpTo3 (bd : BaseData) : ℕ × ℕ × ℕ × ℕ :=
-  let (l00, u00) := mulSplitL bd.h1_0 bd.h1_0
-  let (l01, u01) := mulSplitL bd.h1_0 bd.h1_1
-  let (l02, u02) := mulSplitL bd.h1_0 bd.h1_2
-  let (l11, u11) := mulSplitL bd.h1_1 bd.h1_1
-  let l03 := mulLowN L bd.h1_0 bd.h1_3
-  let l12 := mulLowN L bd.h1_1 bd.h1_2
-  (l00, 2 * l01 + u00, 2 * l02 + l11 + 2 * u01, 2 * l03 + 2 * l12 + 2 * u02 + u11)
-
-private theorem computeH2UpTo3_spec {bd : BaseData} (hbd : bd.Valid)
-    (hfk2_24 : ∀ k < 6 * L, fk 2 k < 2 ^ 24) :
-    let r := computeH2UpTo3 bd
-    r.1 = word (2 ^ 24) L (fun r => fk 2 (0 * L + r)) ∧
-    r.2.1 = word (2 ^ 24) L (fun r => fk 2 (1 * L + r)) ∧
-    r.2.2.1 = word (2 ^ 24) L (fun r => fk 2 (2 * L + r)) ∧
-    r.2.2.2 = word (2 ^ 24) L (fun r => fk 2 (3 * L + r)) := by
-  obtain ⟨hh1_0, hh1_1, hh1_2, hh1_3, _, _, _, _, _, _, _⟩ := hbd
-  have h1_0 : bd.h1_0 = word (2 ^ 24) L (fun r => fk 1 (L * 0 + r)) := by simpa [Nat.mul_comm] using hh1_0
-  have h1_1 : bd.h1_1 = word (2 ^ 24) L (fun r => fk 1 (L * 1 + r)) := by simpa [Nat.mul_comm] using hh1_1
-  have h1_2 : bd.h1_2 = word (2 ^ 24) L (fun r => fk 1 (L * 2 + r)) := by simpa [Nat.mul_comm] using hh1_2
-  have h1_3 : bd.h1_3 = word (2 ^ 24) L (fun r => fk 1 (L * 3 + r)) := by simpa [Nat.mul_comm] using hh1_3
-  have hms1 (a b : ℕ) (hab : a + b ≤ 4) :=
-    mulSplitL_spec (f := fk 1) (g := fk 1) (a := a) (b := b) (fun k hk => by
-      rw [← fk2_eq]; have := Nat.mul_le_mul_left L hab; exact hfk2_24 _ (by omega))
-  have hml1 (a b : ℕ) (hab : a + b ≤ 5) :=
-    mulLowL_spec (f := fk 1) (g := fk 1) (a := a) (b := b) (fun k hk => by
-      rw [← fk2_eq]; have := Nat.mul_le_mul_left L hab; exact hfk2_24 _ (by omega))
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · dsimp only [computeH2UpTo3]; rw [h1_0, (hms1 0 0 (by omega)).1]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 0 r (by omega) hr).1 rfl).symm)
-  · dsimp only [computeH2UpTo3]; rw [h1_0, h1_1, (hms1 0 1 (by omega)).1, (hms1 0 0 (by omega)).2,
-      M7e.Stage1.word_mul_left, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 1 r (by omega) hr).2.1 rfl).symm)
-  · dsimp only [computeH2UpTo3]; rw [h1_0, h1_1, h1_2,
-      (hms1 0 2 (by omega)).1, (hms1 1 1 (by omega)).1, (hms1 0 1 (by omega)).2,
-      M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left, M7e.Stage1.word_add, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 2 r (by omega) hr).2.2.1 rfl).symm)
-  · dsimp only [computeH2UpTo3]; rw [h1_0, h1_1, h1_2, h1_3,
-      hml1 0 3 (by omega), hml1 1 2 (by omega), (hms1 0 2 (by omega)).2, (hms1 1 1 (by omega)).2,
-      M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left,
-      M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 3 r (by omega) hr).2.2.2.1 rfl).symm)
-
-def computeH2UpTo4 (bd : BaseData) : ℕ × ℕ × ℕ × ℕ × ℕ :=
-  let (l00, u00) := mulSplitL bd.h1_0 bd.h1_0
-  let (l01, u01) := mulSplitL bd.h1_0 bd.h1_1
-  let (l02, u02) := mulSplitL bd.h1_0 bd.h1_2
-  let (l11, u11) := mulSplitL bd.h1_1 bd.h1_1
-  let (l03, u03) := mulSplitL bd.h1_0 bd.h1_3
-  let (l12, u12) := mulSplitL bd.h1_1 bd.h1_2
-  let l04 := mulLowN L bd.h1_0 bd.h1_4
-  let l13 := mulLowN L bd.h1_1 bd.h1_3
-  let l22 := mulLowN L bd.h1_2 bd.h1_2
-  (l00, 2 * l01 + u00, 2 * l02 + l11 + 2 * u01, 2 * l03 + 2 * l12 + 2 * u02 + u11,
-   2 * l04 + 2 * l13 + l22 + 2 * u03 + 2 * u12)
-
-private theorem computeH2UpTo4_spec {bd : BaseData} (hbd : bd.Valid)
-    (hfk2_24 : ∀ k < 6 * L, fk 2 k < 2 ^ 24) :
-    let r := computeH2UpTo4 bd
-    r.1 = word (2 ^ 24) L (fun r => fk 2 (0 * L + r)) ∧
-    r.2.1 = word (2 ^ 24) L (fun r => fk 2 (1 * L + r)) ∧
-    r.2.2.1 = word (2 ^ 24) L (fun r => fk 2 (2 * L + r)) ∧
-    r.2.2.2.1 = word (2 ^ 24) L (fun r => fk 2 (3 * L + r)) ∧
-    r.2.2.2.2 = word (2 ^ 24) L (fun r => fk 2 (4 * L + r)) := by
-  obtain ⟨hh1_0, hh1_1, hh1_2, hh1_3, hh1_4, _, _, _, _, _, _⟩ := hbd
-  have h1_0 : bd.h1_0 = word (2 ^ 24) L (fun r => fk 1 (L * 0 + r)) := by simpa [Nat.mul_comm] using hh1_0
-  have h1_1 : bd.h1_1 = word (2 ^ 24) L (fun r => fk 1 (L * 1 + r)) := by simpa [Nat.mul_comm] using hh1_1
-  have h1_2 : bd.h1_2 = word (2 ^ 24) L (fun r => fk 1 (L * 2 + r)) := by simpa [Nat.mul_comm] using hh1_2
-  have h1_3 : bd.h1_3 = word (2 ^ 24) L (fun r => fk 1 (L * 3 + r)) := by simpa [Nat.mul_comm] using hh1_3
-  have h1_4 : bd.h1_4 = word (2 ^ 24) L (fun r => fk 1 (L * 4 + r)) := by simpa [Nat.mul_comm] using hh1_4
-  have hms1 (a b : ℕ) (hab : a + b ≤ 4) :=
-    mulSplitL_spec (f := fk 1) (g := fk 1) (a := a) (b := b) (fun k hk => by
-      rw [← fk2_eq]; have := Nat.mul_le_mul_left L hab; exact hfk2_24 _ (by omega))
-  have hml1 (a b : ℕ) (hab : a + b ≤ 5) :=
-    mulLowL_spec (f := fk 1) (g := fk 1) (a := a) (b := b) (fun k hk => by
-      rw [← fk2_eq]; have := Nat.mul_le_mul_left L hab; exact hfk2_24 _ (by omega))
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · dsimp only [computeH2UpTo4]; rw [h1_0, (hms1 0 0 (by omega)).1]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 0 r (by omega) hr).1 rfl).symm)
-  · dsimp only [computeH2UpTo4]; rw [h1_0, h1_1, (hms1 0 1 (by omega)).1, (hms1 0 0 (by omega)).2,
-      M7e.Stage1.word_mul_left, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 1 r (by omega) hr).2.1 rfl).symm)
-  · dsimp only [computeH2UpTo4]; rw [h1_0, h1_1, h1_2,
-      (hms1 0 2 (by omega)).1, (hms1 1 1 (by omega)).1, (hms1 0 1 (by omega)).2,
-      M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left, M7e.Stage1.word_add, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 2 r (by omega) hr).2.2.1 rfl).symm)
-  · dsimp only [computeH2UpTo4]; rw [h1_0, h1_1, h1_2, h1_3,
-      (hms1 0 3 (by omega)).1, (hms1 1 2 (by omega)).1, (hms1 0 2 (by omega)).2, (hms1 1 1 (by omega)).2,
-      M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left,
-      M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 3 r (by omega) hr).2.2.2.1 rfl).symm)
-  · dsimp only [computeH2UpTo4]; rw [h1_0, h1_1, h1_2, h1_3, h1_4,
-      hml1 0 4 (by omega), hml1 1 3 (by omega), hml1 2 2 (by omega),
-      (hms1 0 3 (by omega)).2, (hms1 1 2 (by omega)).2,
-      M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left,
-      M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_sym_h2 4 r (by omega) hr).2.2.2.2.1 rfl).symm)
-
-def computeH4UpTo2 (h2_0 h2_1 h2_2 : ℕ) : ℕ × ℕ × ℕ :=
-  let (c00, d00) := mulSplitL h2_0 h2_0
-  let (c01, d01) := mulSplitL h2_0 h2_1
-  let c02 := mulLowN L h2_0 h2_2
-  let c11 := mulLowN L h2_1 h2_1
-  (c00, 2 * c01 + d00, 2 * c02 + c11 + 2 * d01)
-
-private theorem computeH4UpTo2_spec {h2_0 h2_1 h2_2 : ℕ}
-    (hh2_0 : h2_0 = word (2 ^ 24) L (fun r => fk 2 (0 * L + r)))
-    (hh2_1 : h2_1 = word (2 ^ 24) L (fun r => fk 2 (1 * L + r)))
-    (hh2_2 : h2_2 = word (2 ^ 24) L (fun r => fk 2 (2 * L + r)))
-    (hfk4_24 : ∀ k < 4 * L, fk 4 k < 2 ^ 24) :
-    let r := computeH4UpTo2 h2_0 h2_1 h2_2
-    r.1 = word (2 ^ 24) L (fun r => fk 4 (0 * L + r)) ∧
-    r.2.1 = word (2 ^ 24) L (fun r => fk 4 (1 * L + r)) ∧
-    r.2.2 = word (2 ^ 24) L (fun r => fk 4 (2 * L + r)) := by
-  have h20 : h2_0 = word (2 ^ 24) L (fun r => fk 2 (L * 0 + r)) := by simpa [Nat.mul_comm] using hh2_0
-  have h21 : h2_1 = word (2 ^ 24) L (fun r => fk 2 (L * 1 + r)) := by simpa [Nat.mul_comm] using hh2_1
-  have h22 : h2_2 = word (2 ^ 24) L (fun r => fk 2 (L * 2 + r)) := by simpa [Nat.mul_comm] using hh2_2
-  have hms22 (a b : ℕ) (hab : a + b ≤ 2) :=
-    mulSplitL_spec (f := fk 2) (g := fk 2) (a := a) (b := b) (fun k hk => by
-      rw [← fk4_eq]; have := Nat.mul_le_mul_left L hab; exact hfk4_24 _ (by omega))
-  have hml22 (a b : ℕ) (hab : a + b ≤ 3) :=
-    mulLowL_spec (f := fk 2) (g := fk 2) (a := a) (b := b) (fun k hk => by
-      rw [← fk4_eq]; have := Nat.mul_le_mul_left L hab; exact hfk4_24 _ (by omega))
-  have hsym22 : ∀ a b k,
-      conv (fun i => if i < L then fk 2 (L * a + i) else 0) (fun j => if j < L then fk 2 (L * b + j) else 0) k =
-      conv (fun i => if i < L then fk 2 (L * b + i) else 0) (fun j => if j < L then fk 2 (L * a + j) else 0) k :=
-    fun a b k => M7e.Stage2.conv_comm _ _ k
-  refine ⟨?_, ?_, ?_⟩
-  · dsimp only [computeH4UpTo2]; rw [h20, (hms22 0 0 (by omega)).1]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_gen (a0 := 2) (b0 := 2) 0 r hr).1 rfl).symm)
-  · dsimp only [computeH4UpTo2]; rw [h20, h21, (hms22 0 1 (by omega)).1, (hms22 0 0 (by omega)).2,
-      M7e.Stage1.word_mul_left, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => by
-      rw [(chunk_conv_gen (a0 := 2) (b0 := 2) 1 r hr).2.1 rfl]; dsimp only; rw [hsym22 1 0]; ring)
-  · dsimp only [computeH4UpTo2]; rw [h20, h21, h22,
-      hml22 0 2 (by omega), hml22 1 1 (by omega), (hms22 0 1 (by omega)).2,
-      M7e.Stage1.word_mul_left, M7e.Stage1.word_mul_left, M7e.Stage1.word_add, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => by
-      rw [(chunk_conv_gen (a0 := 2) (b0 := 2) 2 r hr).2.2.1 rfl]; dsimp only; rw [hsym22 2 0, hsym22 1 0]; ring)
-
-def stage2P1 (pctx : M7e.ProfileCtxMod.ProfileCtx) (bd : BaseData) : Bool × List (ℕ × ℕ) :=
-  let pt := M7e.ProfileCtxMod.profileTree pctx 152
-  let r0 := pt bd.h1_0
-  let r1 := pt bd.h1_1
-  let r2 := pt bd.h1_2
-  let r3 := pt bd.h1_3
-  let r4 := pt bd.h1_4
-  if !(r0.1 && r1.1 && r2.1 && r3.1 && r4.1) then (false, [])
-  else (true, r0.2 ++ r1.2 ++ r2.2 ++ r3.2 ++ r4.2)
-
-def stage2H2 (pctx : M7e.ProfileCtxMod.ProfileCtx) (bd : BaseData) :
-    Bool × List (ℕ × ℕ) × (ℕ × ℕ) × List ℕ :=
-  let h2 := computeH2 bd
-  let pt := M7e.ProfileCtxMod.profileTree pctx 152
-  let r0 := pt h2.c0
-  let r1 := pt h2.c1
-  let r2 := pt h2.c2
-  let r3 := pt h2.c3
-  let r4 := pt h2.c4
-  if !(r0.1 && r1.1 && r2.1 && r3.1 && r4.1) then (false, [], (0, 0), [])
-  else
-  let pq2 := initPQ2 pctx h2
-  let st2 := M7e.StreamProfile.splitRange24 65536 st2StartBlk st2NBlks h2.c5
-  (true, r0.2 ++ r1.2 ++ r2.2 ++ r3.2 ++ r4.2, pq2, st2)
-
-def computeH3Lo (bd : BaseData) : ℕ × ℕ × ℕ × ℕ :=
-  let r2 := computeH2UpTo3 bd
-  let (a00, b00) := mulSplitL r2.1 bd.h1_0
-  let (a01, b01) := mulSplitL r2.1 bd.h1_1
-  let (a10, b10) := mulSplitL r2.2.1 bd.h1_0
-  let (a02, b02) := mulSplitL r2.1 bd.h1_2
-  let (a11, b11) := mulSplitL r2.2.1 bd.h1_1
-  let (a20, b20) := mulSplitL r2.2.2.1 bd.h1_0
-  let a03 := mulLowN L r2.1 bd.h1_3
-  let a12 := mulLowN L r2.2.1 bd.h1_2
-  let a21 := mulLowN L r2.2.2.1 bd.h1_1
-  let a30 := mulLowN L r2.2.2.2 bd.h1_0
-  (a00,
-   a01 + a10 + b00,
-   a02 + a11 + a20 + b01 + b10,
-   a03 + a12 + a21 + a30 + b02 + b11 + b20)
-
-private theorem computeH3Lo_spec {bd : BaseData} (hbd : bd.Valid)
-    (hfk2_24 : ∀ k < 6 * L, fk 2 k < 2 ^ 24)
-    (hfk3_24 : ∀ k < 5 * L, fk 3 k < 2 ^ 24) :
-    let r := computeH3Lo bd
-    r.1 = word (2 ^ 24) L (fun r => fk 3 (0 * L + r)) ∧
-    r.2.1 = word (2 ^ 24) L (fun r => fk 3 (1 * L + r)) ∧
-    r.2.2.1 = word (2 ^ 24) L (fun r => fk 3 (2 * L + r)) ∧
-    r.2.2.2 = word (2 ^ 24) L (fun r => fk 3 (3 * L + r)) := by
-  have sh2 := computeH2UpTo3_spec hbd hfk2_24
-  obtain ⟨hh1_0, hh1_1, hh1_2, hh1_3, _, _, _, _, _, _, _⟩ := hbd
-  have h1_0 : bd.h1_0 = word (2 ^ 24) L (fun r => fk 1 (L * 0 + r)) := by simpa [Nat.mul_comm] using hh1_0
-  have h1_1 : bd.h1_1 = word (2 ^ 24) L (fun r => fk 1 (L * 1 + r)) := by simpa [Nat.mul_comm] using hh1_1
-  have h1_2 : bd.h1_2 = word (2 ^ 24) L (fun r => fk 1 (L * 2 + r)) := by simpa [Nat.mul_comm] using hh1_2
-  have h1_3 : bd.h1_3 = word (2 ^ 24) L (fun r => fk 1 (L * 3 + r)) := by simpa [Nat.mul_comm] using hh1_3
-  have h2_0 : (computeH2UpTo3 bd).1 = word (2 ^ 24) L (fun r => fk 2 (L * 0 + r)) := by simpa [Nat.mul_comm] using sh2.1
-  have h2_1 : (computeH2UpTo3 bd).2.1 = word (2 ^ 24) L (fun r => fk 2 (L * 1 + r)) := by simpa [Nat.mul_comm] using sh2.2.1
-  have h2_2 : (computeH2UpTo3 bd).2.2.1 = word (2 ^ 24) L (fun r => fk 2 (L * 2 + r)) := by simpa [Nat.mul_comm] using sh2.2.2.1
-  have h2_3 : (computeH2UpTo3 bd).2.2.2 = word (2 ^ 24) L (fun r => fk 2 (L * 3 + r)) := by simpa [Nat.mul_comm] using sh2.2.2.2
-  have hms21 (a b : ℕ) (hab : a + b ≤ 3) :=
-    mulSplitL_spec (f := fk 2) (g := fk 1) (a := a) (b := b) (fun k hk => by
-      rw [← fk3_eq]; have := Nat.mul_le_mul_left L hab; exact hfk3_24 _ (by omega))
-  have hml21 (a b : ℕ) (hab : a + b ≤ 4) :=
-    mulLowL_spec (f := fk 2) (g := fk 1) (a := a) (b := b) (fun k hk => by
-      rw [← fk3_eq]; have := Nat.mul_le_mul_left L hab; exact hfk3_24 _ (by omega))
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · dsimp only [computeH3Lo]; rw [h2_0, h1_0, (hms21 0 0 (by omega)).1]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_gen (a0 := 2) (b0 := 1) 0 r hr).1 rfl).symm)
-  · dsimp only [computeH3Lo]; rw [h2_0, h2_1, h1_0, h1_1,
-      (hms21 0 1 (by omega)).1, (hms21 1 0 (by omega)).1, (hms21 0 0 (by omega)).2,
-      M7e.Stage1.word_add, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_gen (a0 := 2) (b0 := 1) 1 r hr).2.1 rfl).symm)
-  · dsimp only [computeH3Lo]; rw [h2_0, h2_1, h2_2, h1_0, h1_1, h1_2,
-      (hms21 0 2 (by omega)).1, (hms21 1 1 (by omega)).1, (hms21 2 0 (by omega)).1,
-      (hms21 0 1 (by omega)).2, (hms21 1 0 (by omega)).2,
-      M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_gen (a0 := 2) (b0 := 1) 2 r hr).2.2.1 rfl).symm)
-  · dsimp only [computeH3Lo]; rw [h2_0, h2_1, h2_2, h2_3, h1_0, h1_1, h1_2, h1_3,
-      hml21 0 3 (by omega), hml21 1 2 (by omega), hml21 2 1 (by omega), hml21 3 0 (by omega),
-      (hms21 0 2 (by omega)).2, (hms21 1 1 (by omega)).2, (hms21 2 0 (by omega)).2,
-      M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add,
-      M7e.Stage1.word_add, M7e.Stage1.word_add]
-    exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_gen (a0 := 2) (b0 := 1) 3 r hr).2.2.2.1 rfl).symm)
-
-def computeH3C4 (bd : BaseData) : ℕ :=
-  let r2 := computeH2UpTo4 bd
-  let b03 := mulHighL r2.1 bd.h1_3
-  let b12 := mulHighL r2.2.1 bd.h1_2
-  let b21 := mulHighL r2.2.2.1 bd.h1_1
-  let b30 := mulHighL r2.2.2.2.1 bd.h1_0
-  let a04 := mulLowN L r2.1 bd.h1_4
-  let a13 := mulLowN L r2.2.1 bd.h1_3
-  let a22 := mulLowN L r2.2.2.1 bd.h1_2
-  let a31 := mulLowN L r2.2.2.2.1 bd.h1_1
-  let a40 := mulLowN L r2.2.2.2.2 bd.h1_0
-  a04 + a13 + a22 + a31 + a40 + b03 + b12 + b21 + b30
-
-private theorem computeH3C4_spec {bd : BaseData} (hbd : bd.Valid)
-    (hfk2_24 : ∀ k < 6 * L, fk 2 k < 2 ^ 24)
-    (hfk3_24 : ∀ k < 5 * L, fk 3 k < 2 ^ 24) :
-    computeH3C4 bd = word (2 ^ 24) L (fun r => fk 3 (4 * L + r)) := by
-  have sh2 := computeH2UpTo4_spec hbd hfk2_24
-  obtain ⟨hh1_0, hh1_1, hh1_2, hh1_3, hh1_4, _, _, _, _, _, _⟩ := hbd
-  have h1_0 : bd.h1_0 = word (2 ^ 24) L (fun r => fk 1 (L * 0 + r)) := by simpa [Nat.mul_comm] using hh1_0
-  have h1_1 : bd.h1_1 = word (2 ^ 24) L (fun r => fk 1 (L * 1 + r)) := by simpa [Nat.mul_comm] using hh1_1
-  have h1_2 : bd.h1_2 = word (2 ^ 24) L (fun r => fk 1 (L * 2 + r)) := by simpa [Nat.mul_comm] using hh1_2
-  have h1_3 : bd.h1_3 = word (2 ^ 24) L (fun r => fk 1 (L * 3 + r)) := by simpa [Nat.mul_comm] using hh1_3
-  have h1_4 : bd.h1_4 = word (2 ^ 24) L (fun r => fk 1 (L * 4 + r)) := by simpa [Nat.mul_comm] using hh1_4
-  have h2_0 : (computeH2UpTo4 bd).1 = word (2 ^ 24) L (fun r => fk 2 (L * 0 + r)) := by simpa [Nat.mul_comm] using sh2.1
-  have h2_1 : (computeH2UpTo4 bd).2.1 = word (2 ^ 24) L (fun r => fk 2 (L * 1 + r)) := by simpa [Nat.mul_comm] using sh2.2.1
-  have h2_2 : (computeH2UpTo4 bd).2.2.1 = word (2 ^ 24) L (fun r => fk 2 (L * 2 + r)) := by simpa [Nat.mul_comm] using sh2.2.2.1
-  have h2_3 : (computeH2UpTo4 bd).2.2.2.1 = word (2 ^ 24) L (fun r => fk 2 (L * 3 + r)) := by simpa [Nat.mul_comm] using sh2.2.2.2.1
-  have h2_4 : (computeH2UpTo4 bd).2.2.2.2 = word (2 ^ 24) L (fun r => fk 2 (L * 4 + r)) := by simpa [Nat.mul_comm] using sh2.2.2.2.2
-  have hms21 (a b : ℕ) (hab : a + b ≤ 3) :=
-    mulSplitL_spec (f := fk 2) (g := fk 1) (a := a) (b := b) (fun k hk => by
-      rw [← fk3_eq]; have := Nat.mul_le_mul_left L hab; exact hfk3_24 _ (by omega))
-  have hml21 (a b : ℕ) (hab : a + b = 4) :=
-    mulLowL_spec (f := fk 2) (g := fk 1) (a := a) (b := b) (fun k hk => by
-      rw [← fk3_eq, hab]; exact hfk3_24 _ (by omega))
-  dsimp only [computeH3C4]
-  rw [mulHighL_eq, mulHighL_eq, mulHighL_eq, mulHighL_eq,
-    h2_0, h2_1, h2_2, h2_3, h2_4, h1_0, h1_1, h1_2, h1_3, h1_4,
-    hml21 0 4 rfl, hml21 1 3 rfl, hml21 2 2 rfl, hml21 3 1 rfl, hml21 4 0 rfl,
-    (hms21 0 3 (by omega)).2, (hms21 1 2 (by omega)).2, (hms21 2 1 (by omega)).2, (hms21 3 0 (by omega)).2,
-    M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add,
-    M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add, M7e.Stage1.word_add]
-  exact M7e.BaseSieve.word_congr (fun r hr => ((chunk_conv_gen (a0 := 2) (b0 := 1) 4 r hr).2.2.2.2 rfl).symm)
-
-def stage2H3P3 (pctx : M7e.ProfileCtxMod.ProfileCtx) (bd : BaseData) :
-    Bool × List (ℕ × ℕ) × (ℕ × ℕ) :=
-  let r3 := computeH3Lo bd
-  let pt := M7e.ProfileCtxMod.profileTree pctx 152
-  let q0 := pt r3.1
-  let q1 := pt r3.2.1
-  let q2 := pt r3.2.2.1
-  let q3 := pt r3.2.2.2
-  if !(q0.1 && q1.1 && q2.1 && q3.1) then (false, [], (0, 0))
-  else
-  let pq := M7e.PQProfile.pqTree24 pctx.b48 pctx.b48sq pctx.mask24_48_4096 L
-  let pq0 := pq r3.1
-  let pq1 := pq r3.2.1
-  let pq2 := pq r3.2.2.1
-  let pq3 := pq r3.2.2.2
-  (true, q0.2 ++ q1.2 ++ q2.2 ++ q3.2,
-   (pq0.1 + pq1.1 + pq2.1 + pq3.1,
-    pq0.2 + (pq1.2 + L * pq1.1) + (pq2.2 + 2 * L * pq2.1) + (pq3.2 + 3 * L * pq3.1)))
-
-def stage2H3St3 (pctx : M7e.ProfileCtxMod.ProfileCtx) (bd : BaseData) : (ℕ × ℕ) × List ℕ :=
-  let c4 := computeH3C4 bd
-  let pq34 := M7e.PQProfile.pqTree24 pctx.b48 pctx.b48sq pctx.mask24_48_4096
-    (initPos3 - 4 * L) (truncLow24 (initPos3 - 4 * L) c4)
-  let st3 := M7e.StreamProfile.splitRange24 65536 st3StartBlk st3NBlks c4
-  (pq34, st3)
-
-def stage2H4 (pctx : M7e.ProfileCtxMod.ProfileCtx) (bd : BaseData) :
-    Bool × List (ℕ × ℕ) × (ℕ × ℕ) × List ℕ :=
-  let r2 := computeH2UpTo3 bd
-  let h4 := computeH4 ⟨r2.1, r2.2.1, r2.2.2.1, r2.2.2.2, 0, 0⟩
-  let pt := M7e.ProfileCtxMod.profileTree pctx 152
-  let r0 := pt h4.c0
-  let r1 := pt h4.c1
-  let r2p := pt h4.c2
-  if !(r0.1 && r1.1 && r2p.1) then (false, [], (0, 0), [])
-  else
-  let pq4 := initPQ4 pctx h4
-  let st4 := M7e.StreamProfile.splitRange24 65536 st4StartBlk st4NBlks h4.c3
-  (true, r0.2 ++ r1.2 ++ r2p.2, pq4, st4)
-
-def stage2H5 (pctx : M7e.ProfileCtxMod.ProfileCtx) (bd : BaseData) : (ℕ × ℕ) × List ℕ :=
-  let r2 := computeH2UpTo2 bd
-  let r4 := computeH4UpTo2 r2.1 r2.2.1 r2.2.2
-  let h5 := computeH5 bd ⟨r4.1, r4.2.1, r4.2.2, 0⟩
-  let pq5 := initPQ5 pctx h5
-  let st5 := M7e.StreamProfile.splitRange24 65536 st5StartBlk st5NBlks h5.c2
-  (pq5, st5)
-
-def stage2Coarse (pctx : M7e.ProfileCtxMod.ProfileCtx) (ch1 : ℕ) :
-    Bool × (ℕ × ℕ) × (ℕ × ℕ) × List ℕ × List ℕ × List ℕ :=
-  let rC := buildCoarsePowers pctx ch1
-  if !rC.1 then (false, (0, 0), (0, 0), [], [], [])
-  else
-  let pq6 := initPQ6 pctx rC.2.ch6
-  let pq7 := initPQ7 pctx rC.2.ch7
-  let st6 := M7e.StreamProfile.splitRange24 16384 st6StartBlk st6NBlks rC.2.ch6
-  let st7 := M7e.StreamProfile.splitRange24 16384 st7StartBlk st7NBlks rC.2.ch7
-  let st8 := M7e.StreamProfile.splitRange24 16384 st8StartBlk st8NBlks rC.2.ch8
-  (true, pq6, pq7, st6, st7, st8)
-
-def powerDataOfCompact
-    (s2 : Bool × List (ℕ × ℕ) × (ℕ × ℕ) × List ℕ)
-    (s3p : Bool × List (ℕ × ℕ) × (ℕ × ℕ))
-    (s3s : (ℕ × ℕ) × List ℕ)
-    (s4 : Bool × List (ℕ × ℕ) × (ℕ × ℕ) × List ℕ)
-    (s5 : (ℕ × ℕ) × List ℕ)
-    (sC : Bool × (ℕ × ℕ) × (ℕ × ℕ) × List ℕ × List ℕ × List ℕ) : PowerData :=
-  let P2 := s2.2.2.1.1; let Q2 := s2.2.2.1.2
-  let P3 := s3p.2.2.1 + s3s.1.1
-  let Q3 := s3p.2.2.2 + (s3s.1.2 + 4 * L * s3s.1.1)
-  let P4 := s4.2.2.1.1; let Q4 := s4.2.2.1.2
-  let P5 := s5.1.1; let Q5 := s5.1.2
-  let P6 := sC.2.1.1; let Q6 := sC.2.1.2
-  let P7 := sC.2.2.1.1; let Q7 := sC.2.2.1.2
-  ⟨P2, Q2, P3, Q3, P4, Q4, P5, Q5, P6, Q6, P7, Q7,
-   { blockBins := 65536, baseIdx := st2Base, blocks := s2.2.2.2 },
-   { blockBins := 65536, baseIdx := st3Base, blocks := s3s.2 },
-   { blockBins := 65536, baseIdx := st4Base, blocks := s4.2.2.2 },
-   { blockBins := 65536, baseIdx := st5Base, blocks := s5.2 },
-   { blockBins := 16384, baseIdx := st6Base, blocks := sC.2.2.2.1 },
-   { blockBins := 16384, baseIdx := st7Base, blocks := sC.2.2.2.2.1 },
-   { blockBins := 16384, baseIdx := st8Base, blocks := sC.2.2.2.2.2 }⟩
-
-private theorem stage2P1_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {bd : BaseData} (hbd : bd.Valid)
-    {p1 : List (ℕ × ℕ)} (hok : stage2P1 pctx bd = (true, p1))
-    (hcb2 : M7e.StreamProfile.checkBands (2 ^ 24) (6 * 152) p1 p1 = true) :
-    profileListValid (fk 1) (5 * 152) p1 ∧ ∀ k < 6 * L, fk 2 k < 2 ^ 24 := by
-  unfold stage2P1 at hok; dsimp only at hok
-  obtain ⟨h5, hrest⟩ := if_not_false_eq_true hok
-  simp only [Prod.mk.injEq, true_and] at hrest
-  have hs1 : stageH1Profile pctx bd = (true, p1) := by
-    unfold stageH1Profile; dsimp only
-    rw [hrest, h5, hcb2]; rfl
-  exact stageH1Profile_spec pctx hpctx hbd hs1
-
-private theorem stage2H2_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {bd : BaseData} (hbd : bd.Valid)
-    {p1 : List (ℕ × ℕ)} (vp1 : profileListValid (fk 1) (5 * 152) p1)
-    (hfk2_24 : ∀ k < 6 * L, fk 2 k < 2 ^ 24)
-    {p2 : List (ℕ × ℕ)} {pq2 : ℕ × ℕ} {st2b : List ℕ}
-    (hok : stage2H2 pctx bd = (true, p2, pq2, st2b))
-    (hcb3 : M7e.StreamProfile.checkBands (2 ^ 24) (5 * 152) p2 p1 = true) :
-    (∀ k < 5 * L, fk 3 k < 2 ^ 24) ∧
-    pq2.1 = ∑ i ∈ range initPos2, fk 2 i ∧ pq2.2 = ∑ i ∈ range initPos2, i * fk 2 i ∧
-    let st2 : M7e.StreamProfile.Stream24 := { blockBins := 65536, baseIdx := st2Base, blocks := st2b }
-    st2.Valid (fk 2) ∧ st2.blocks.length = st2NBlks := by
-  have sh2 := computeH2_spec hbd hfk2_24
-  unfold stage2H2 at hok; dsimp only at hok
-  generalize computeH2 bd = h2 at sh2 hok
-  obtain ⟨h5, hrest⟩ := if_not_false_eq_true hok
-  simp only [Prod.mk.injEq, true_and] at hrest
-  obtain ⟨hp2_eq, hpq2_eq, hst2_eq⟩ := hrest
-  have hs2 : stageH2Profile pctx p1 h2 = true := by
-    unfold stageH2Profile; dsimp only
-    rw [hp2_eq, h5, hcb3]; rfl
-  have hfk3 := stageH2Profile_spec pctx hpctx vp1 ⟨sh2.1, sh2.2.1, sh2.2.2.1, sh2.2.2.2.1, sh2.2.2.2.2.1⟩ hfk2_24 hs2
-  have hpq := initPQ2_spec pctx hpctx hfk2_24 sh2
-  have hL304 : 304 * 65536 = L := by decide
-  have hh2_5' : h2.c5 = word (2 ^ 24) (304 * 65536) (fun r => fk 2 (5 * L + r)) := by
-    rw [hL304]; exact sh2.2.2.2.2.2
-  have hst := mkTrimmedStream_valid (f := fk 2) (base := 5 * L) (bb := 65536)
-    (startBlk := st2StartBlk) (nBlks := st2NBlks) (totBlks := 304) (by decide) (by decide) (by decide)
-    (fun i hi => hfk2_24 _ (by rw [hL304] at hi; omega))
-  refine ⟨hfk3, by rw [← hpq2_eq]; exact hpq.1, by rw [← hpq2_eq]; exact hpq.2, ?_, ?_⟩
-  · rw [← hst2_eq, hh2_5']; exact hst.1
-  · rw [← hst2_eq, hh2_5']; exact hst.2.2.2
-
-private theorem stage2H3P3_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {bd : BaseData} (hbd : bd.Valid)
-    {p1 : List (ℕ × ℕ)} (vp1 : profileListValid (fk 1) (5 * 152) p1)
-    (hfk2_24 : ∀ k < 6 * L, fk 2 k < 2 ^ 24)
-    (hfk3_24 : ∀ k < 5 * L, fk 3 k < 2 ^ 24)
-    {p3 : List (ℕ × ℕ)} {pq3a : ℕ × ℕ}
-    (hok : stage2H3P3 pctx bd = (true, p3, pq3a))
-    (hcb4 : M7e.StreamProfile.checkBands (2 ^ 24) (4 * 152) p3 p1 = true) :
-    (∀ k < 4 * L, fk 4 k < 2 ^ 24) ∧
-    pq3a.1 = (∑ r ∈ range L, fk 3 (0 * L + r)) + (∑ r ∈ range L, fk 3 (1 * L + r)) +
-      (∑ r ∈ range L, fk 3 (2 * L + r)) + (∑ r ∈ range L, fk 3 (3 * L + r)) ∧
-    pq3a.2 = (∑ r ∈ range L, r * fk 3 (0 * L + r)) +
-      ((∑ r ∈ range L, r * fk 3 (1 * L + r)) + L * (∑ r ∈ range L, fk 3 (1 * L + r))) +
-      ((∑ r ∈ range L, r * fk 3 (2 * L + r)) + 2 * L * (∑ r ∈ range L, fk 3 (2 * L + r))) +
-      ((∑ r ∈ range L, r * fk 3 (3 * L + r)) + 3 * L * (∑ r ∈ range L, fk 3 (3 * L + r))) := by
-  have sr3 := computeH3Lo_spec hbd hfk2_24 hfk3_24
-  unfold stage2H3P3 at hok; dsimp only at hok
-  generalize computeH3Lo bd = r3 at sr3 hok
-  rcases r3 with ⟨c0, c1, c2, c3⟩
-  dsimp only at sr3 hok
-  obtain ⟨h4ok, hrest⟩ := if_not_false_eq_true hok
-  simp only [Prod.mk.injEq, true_and] at hrest
-  obtain ⟨hp3_eq, hpq_eq⟩ := hrest
-  have hs3 : stageH3Profile pctx p1 ⟨c0, c1, c2, c3, 0⟩ = true := by
-    unfold stageH3Profile; dsimp only
-    rw [hp3_eq, h4ok, hcb4]; rfl
-  have hfk4 := stageH3Profile_spec pctx hpctx vp1 (h3 := ⟨c0, c1, c2, c3, 0⟩) sr3 hfk3_24 hs3
-  have hpq30 := pq_init_combine pctx hpctx (f := fun r => fk 3 (0 * L + r)) (n := L) (by decide) (fun r hr => hfk3_24 _ (by omega))
-  have hpq31 := pq_init_combine pctx hpctx (f := fun r => fk 3 (1 * L + r)) (n := L) (by decide) (fun r hr => hfk3_24 _ (by omega))
-  have hpq32 := pq_init_combine pctx hpctx (f := fun r => fk 3 (2 * L + r)) (n := L) (by decide) (fun r hr => hfk3_24 _ (by omega))
-  have hpq33 := pq_init_combine pctx hpctx (f := fun r => fk 3 (3 * L + r)) (n := L) (by decide) (fun r hr => hfk3_24 _ (by omega))
-  refine ⟨hfk4, ?_⟩
-  rw [← hpq_eq, sr3.1, sr3.2.1, sr3.2.2.1, sr3.2.2.2, hpq30, hpq31, hpq32, hpq33]
-  repeat (first | rw [fst_mk] | rw [snd_mk])
-  exact ⟨rfl, rfl⟩
-
-private theorem stage2H3St3_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {bd : BaseData} (hbd : bd.Valid)
-    (hfk2_24 : ∀ k < 6 * L, fk 2 k < 2 ^ 24)
-    (hfk3_24 : ∀ k < 5 * L, fk 3 k < 2 ^ 24) :
-    let res := stage2H3St3 pctx bd
-    res.1.1 = ∑ r ∈ range (initPos3 - 4 * L), fk 3 (4 * L + r) ∧
-    res.1.2 = ∑ r ∈ range (initPos3 - 4 * L), r * fk 3 (4 * L + r) ∧
-    let st3 : M7e.StreamProfile.Stream24 := { blockBins := 65536, baseIdx := st3Base, blocks := res.2 }
-    st3.Valid (fk 3) ∧ st3.blocks.length = st3NBlks := by
-  have hc4 := computeH3C4_spec hbd hfk2_24 hfk3_24
-  unfold stage2H3St3; dsimp only
-  generalize computeH3C4 bd = c4 at hc4 ⊢
-  have hm34 : truncLow24 (initPos3 - 4 * L) c4 =
-      word (2 ^ 24) (initPos3 - 4 * L) (fun r => fk 3 (4 * L + r)) := by
-    rw [hc4]; exact truncLow24_word (by decide) _ (fun r hr => hfk3_24 _ (by omega))
-  have hpq34 := pq_init_combine pctx hpctx (f := fun r => fk 3 (4 * L + r)) (n := initPos3 - 4 * L) (by decide)
-    (fun r hr => hfk3_24 _ (by dsimp [initPos3, jMin, off, r0, R, L] at *; omega))
-  have hL304 : 304 * 65536 = L := by decide
-  have hc4' : c4 = word (2 ^ 24) (304 * 65536) (fun r => fk 3 (4 * L + r)) := by rw [hL304]; exact hc4
-  have hst := mkTrimmedStream_valid (f := fk 3) (base := 4 * L) (bb := 65536)
-    (startBlk := st3StartBlk) (nBlks := st3NBlks) (totBlks := 304) (by decide) (by decide) (by decide)
-    (fun i hi => hfk3_24 _ (by rw [hL304] at hi; omega))
-  refine ⟨by rw [hm34, hpq34], by rw [hm34, hpq34], ?_, ?_⟩
-  · rw [hc4']; exact hst.1
-  · rw [hc4']; exact hst.2.2.2
-
-private theorem stage2H4_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {bd : BaseData} (hbd : bd.Valid)
-    {p1 : List (ℕ × ℕ)} (vp1 : profileListValid (fk 1) (5 * 152) p1)
-    (hfk2_24 : ∀ k < 6 * L, fk 2 k < 2 ^ 24)
-    (hfk4_24 : ∀ k < 4 * L, fk 4 k < 2 ^ 24)
-    {p4 : List (ℕ × ℕ)} {pq4 : ℕ × ℕ} {st4b : List ℕ}
-    (hok : stage2H4 pctx bd = (true, p4, pq4, st4b))
-    (hcb5 : M7e.StreamProfile.checkBands (2 ^ 24) (3 * 152) p4 p1 = true) :
-    (∀ k < 3 * L, fk 5 k < 2 ^ 24) ∧
-    pq4.1 = ∑ i ∈ range initPos4, fk 4 i ∧ pq4.2 = ∑ i ∈ range initPos4, i * fk 4 i ∧
-    let st4 : M7e.StreamProfile.Stream24 := { blockBins := 65536, baseIdx := st4Base, blocks := st4b }
-    st4.Valid (fk 4) ∧ st4.blocks.length = st4NBlks := by
-  have sh2 := computeH2UpTo3_spec hbd hfk2_24
-  unfold stage2H4 at hok; dsimp only at hok
-  generalize computeH2UpTo3 bd = r2 at sh2 hok
-  rcases r2 with ⟨a0, a1, a2, a3⟩
-  dsimp only at sh2 hok
-  have sh4 := computeH4_spec (h2 := ⟨a0, a1, a2, a3, 0, 0⟩) sh2 hfk4_24
-  generalize computeH4 ⟨a0, a1, a2, a3, 0, 0⟩ = h4 at sh4 hok
-  obtain ⟨h3ok, hrest⟩ := if_not_false_eq_true hok
-  simp only [Prod.mk.injEq, true_and] at hrest
-  obtain ⟨hp4_eq, hpq4_eq, hst4_eq⟩ := hrest
-  have hs4 : stageH4Profile pctx p1 h4 = true := by
-    unfold stageH4Profile; dsimp only
-    rw [hp4_eq, h3ok, hcb5]; rfl
-  have hfk5 := stageH4Profile_spec pctx hpctx vp1 ⟨sh4.1, sh4.2.1, sh4.2.2.1⟩ hfk4_24 hs4
-  have hpq := initPQ4_spec pctx hpctx hfk4_24 sh4
-  have hL304 : 304 * 65536 = L := by decide
-  have hh4_3' : h4.c3 = word (2 ^ 24) (304 * 65536) (fun r => fk 4 (3 * L + r)) := by
-    rw [hL304]; exact sh4.2.2.2
-  have hst := mkTrimmedStream_valid (f := fk 4) (base := 3 * L) (bb := 65536)
-    (startBlk := st4StartBlk) (nBlks := st4NBlks) (totBlks := 304) (by decide) (by decide) (by decide)
-    (fun i hi => hfk4_24 _ (by rw [hL304] at hi; omega))
-  refine ⟨hfk5, by rw [← hpq4_eq]; exact hpq.1, by rw [← hpq4_eq]; exact hpq.2, ?_, ?_⟩
-  · rw [← hst4_eq, hh4_3']; exact hst.1
-  · rw [← hst4_eq, hh4_3']; exact hst.2.2.2
-
-private theorem stage2H5_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {bd : BaseData} (hbd : bd.Valid)
-    (hfk2_24 : ∀ k < 6 * L, fk 2 k < 2 ^ 24)
-    (hfk4_24 : ∀ k < 4 * L, fk 4 k < 2 ^ 24)
-    (hfk5_24 : ∀ k < 3 * L, fk 5 k < 2 ^ 24) :
-    let res := stage2H5 pctx bd
-    res.1.1 = ∑ i ∈ range initPos5, fk 5 i ∧
-    res.1.2 = ∑ i ∈ range initPos5, i * fk 5 i ∧
-    let st5 : M7e.StreamProfile.Stream24 := { blockBins := 65536, baseIdx := st5Base, blocks := res.2 }
-    st5.Valid (fk 5) ∧ st5.blocks.length = st5NBlks := by
-  have sh2 := computeH2UpTo2_spec hbd hfk2_24
-  unfold stage2H5; dsimp only
-  generalize computeH2UpTo2 bd = r2 at sh2 ⊢
-  rcases r2 with ⟨a0, a1, a2⟩
-  dsimp only at sh2 ⊢
-  have sh4 := computeH4UpTo2_spec sh2.1 sh2.2.1 sh2.2.2 hfk4_24
-  generalize computeH4UpTo2 a0 a1 a2 = r4 at sh4 ⊢
-  rcases r4 with ⟨b0, b1, b2⟩
-  dsimp only at sh4 ⊢
-  have sh5 := computeH5_spec hbd (h4 := ⟨b0, b1, b2, 0⟩) sh4 hfk5_24
-  generalize computeH5 bd ⟨b0, b1, b2, 0⟩ = h5 at sh5 ⊢
-  have hpq := initPQ5_spec pctx hpctx hfk5_24 sh5
-  have hL304 : 304 * 65536 = L := by decide
-  have hh5_2' : h5.c2 = word (2 ^ 24) (304 * 65536) (fun r => fk 5 (2 * L + r)) := by
-    rw [hL304]; exact sh5.2.2
-  have hst := mkTrimmedStream_valid (f := fk 5) (base := 2 * L) (bb := 65536)
-    (startBlk := st5StartBlk) (nBlks := st5NBlks) (totBlks := 304) (by decide) (by decide) (by decide)
-    (fun i hi => hfk5_24 _ (by rw [hL304] at hi; omega))
-  refine ⟨hpq.1, hpq.2, ?_, ?_⟩
-  · rw [hh5_2']; exact hst.1
-  · rw [hh5_2']; exact hst.2.2.2
-
-private theorem stage2Coarse_spec (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {ch1 : ℕ} (hch1 : ch1 = word (2 ^ 24) cLen (gk 1)) (hgk1_24 : ∀ i, gk 1 i < 2 ^ 24)
-    {pq6 pq7 : ℕ × ℕ} {st6b st7b st8b : List ℕ}
-    (hok : stage2Coarse pctx ch1 = (true, pq6, pq7, st6b, st7b, st8b)) :
-    pq6.1 = ∑ i ∈ range initPos6, gk 6 i ∧ pq6.2 = ∑ i ∈ range initPos6, (4 * i) * gk 6 i ∧
-    pq7.1 = ∑ i ∈ range initPos7, gk 7 i ∧ pq7.2 = ∑ i ∈ range initPos7, (4 * i) * gk 7 i ∧
-    ({ blockBins := 16384, baseIdx := st6Base, blocks := st6b } : M7e.StreamProfile.Stream24).Valid (gk 6) ∧
-      st6b.length = st6NBlks ∧
-    ({ blockBins := 16384, baseIdx := st7Base, blocks := st7b } : M7e.StreamProfile.Stream24).Valid (gk 7) ∧
-      st7b.length = st7NBlks ∧
-    ({ blockBins := 16384, baseIdx := st8Base, blocks := st8b } : M7e.StreamProfile.Stream24).Valid (gk 8) ∧
-      st8b.length = st8NBlks := by
-  unfold stage2Coarse at hok; dsimp only at hok
-  generalize hrC : buildCoarsePowers pctx ch1 = rC at hok
-  rcases rC with ⟨okC, ch⟩
-  dsimp only at hok
-  obtain ⟨hcok, hrest⟩ := if_not_false_eq_true hok
-  subst hcok
-  simp only [Prod.mk.injEq, true_and] at hrest
-  obtain ⟨hpq6_eq, hpq7_eq, hst6_eq, hst7_eq, hst8_eq⟩ := hrest
-  have sc := buildCoarsePowers_spec pctx hpctx hch1 hgk1_24 hrC
-  have hq6 := initPQ6_spec pctx hpctx sc.1 sc.2.1
-  have hq7 := initPQ7_spec pctx hpctx sc.2.2.1 sc.2.2.2.1
-  have hc616 : 616 * 16384 = cLen := by decide
-  have hc320 : 320 * 16384 = 40 * LP := by decide
-  have hc24 : 24 * 16384 = 3 * LP := by decide
-  have hch6' : ch.ch6 = word (2 ^ 24) (616 * 16384) (fun r => gk 6 (0 + r)) := by
-    rw [hc616, sc.2.1]; exact M7e.BaseSieve.word_congr (fun r _ => by rw [Nat.zero_add])
-  have hch7' : ch.ch7 = word (2 ^ 24) (320 * 16384) (fun r => gk 7 (0 + r)) := by
-    rw [hc320, sc.2.2.2.1]; exact M7e.BaseSieve.word_congr (fun r _ => by rw [Nat.zero_add])
-  have hch8' : ch.ch8 = word (2 ^ 24) (24 * 16384) (fun r => gk 8 (0 + r)) := by
-    rw [hc24, sc.2.2.2.2.2]; exact M7e.BaseSieve.word_congr (fun r _ => by rw [Nat.zero_add])
-  have hst6 := mkTrimmedStream_valid (f := gk 6) (base := 0) (bb := 16384)
-    (startBlk := st6StartBlk) (nBlks := st6NBlks) (totBlks := 616) (by decide) (by decide) (by decide)
-    (fun i hi => by rw [Nat.zero_add]; exact sc.1 i (by rwa [← hc616]))
-  have hst7 := mkTrimmedStream_valid (f := gk 7) (base := 0) (bb := 16384)
-    (startBlk := st7StartBlk) (nBlks := st7NBlks) (totBlks := 320) (by decide) (by decide) (by decide)
-    (fun i hi => by rw [Nat.zero_add]; exact sc.2.2.1 i (by rwa [← hc320]))
-  have hst8 := mkTrimmedStream_valid (f := gk 8) (base := 0) (bb := 16384)
-    (startBlk := st8StartBlk) (nBlks := st8NBlks) (totBlks := 24) (by decide) (by decide) (by decide)
-    (fun i hi => by rw [Nat.zero_add]; exact sc.2.2.2.2.1 i (by rwa [← hc24]))
-  refine ⟨by rw [← hpq6_eq]; exact hq6.1, by rw [← hpq6_eq]; exact hq6.2,
-    by rw [← hpq7_eq]; exact hq7.1, by rw [← hpq7_eq]; exact hq7.2,
-    ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← hst6_eq, hch6']; exact hst6.1
-  · rw [← hst6_eq, hch6']; exact hst6.2.2.2
-  · rw [← hst7_eq, hch7']; exact hst7.1
-  · rw [← hst7_eq, hch7']; exact hst7.2.2.2
-  · rw [← hst8_eq, hch8']; exact hst8.1
-  · rw [← hst8_eq, hch8']; exact hst8.2.2.2
-
-theorem powerDataOfCompact_valid (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    {bd : BaseData} (hbd : bd.Valid)
-    {s1 : Bool × List (ℕ × ℕ)} (hs1 : s1 = stage2P1 pctx bd)
-    {s2 : Bool × List (ℕ × ℕ) × (ℕ × ℕ) × List ℕ} (hs2 : s2 = stage2H2 pctx bd)
-    {s3p : Bool × List (ℕ × ℕ) × (ℕ × ℕ)} (hs3p : s3p = stage2H3P3 pctx bd)
-    {s3s : (ℕ × ℕ) × List ℕ} (hs3s : s3s = stage2H3St3 pctx bd)
-    {s4 : Bool × List (ℕ × ℕ) × (ℕ × ℕ) × List ℕ} (hs4 : s4 = stage2H4 pctx bd)
-    {s5 : (ℕ × ℕ) × List ℕ} (hs5 : s5 = stage2H5 pctx bd)
-    {sC : Bool × (ℕ × ℕ) × (ℕ × ℕ) × List ℕ × List ℕ × List ℕ} (hsC : sC = stage2Coarse pctx bd.ch1)
-    (hok1 : s1.1 = true) (hcb2 : M7e.StreamProfile.checkBands (2 ^ 24) (6 * 152) s1.2 s1.2 = true)
-    (hok2 : s2.1 = true) (hcb3 : M7e.StreamProfile.checkBands (2 ^ 24) (5 * 152) s2.2.1 s1.2 = true)
-    (hok3 : s3p.1 = true) (hcb4 : M7e.StreamProfile.checkBands (2 ^ 24) (4 * 152) s3p.2.1 s1.2 = true)
-    (hok4 : s4.1 = true) (hcb5 : M7e.StreamProfile.checkBands (2 ^ 24) (3 * 152) s4.2.1 s1.2 = true)
-    (hokC : sC.1 = true) :
-    (powerDataOfCompact s2 s3p s3s s4 s5 sC).Valid := by
-  rcases s1 with ⟨o1, p1⟩; simp only at hok1 hcb2 hcb3 hcb4 hcb5; subst hok1
-  rcases s2 with ⟨o2, p2, pq2, st2b⟩; simp only at hok2 hcb3; subst hok2
-  rcases s3p with ⟨o3, p3, pq3a⟩; simp only at hok3 hcb4; subst hok3
-  rcases s3s with ⟨pq3b, st3b⟩
-  rcases s4 with ⟨o4, p4, pq4, st4b⟩; simp only at hok4 hcb5; subst hok4
-  rcases s5 with ⟨pq5, st5b⟩
-  rcases sC with ⟨oC, pq6, pq7, st6b, st7b, st8b⟩; simp only at hokC; subst hokC
-  have r1 := stage2P1_spec pctx hpctx hbd hs1.symm hcb2
-  have r2 := stage2H2_spec pctx hpctx hbd r1.1 r1.2 hs2.symm hcb3
-  have r3p := stage2H3P3_spec pctx hpctx hbd r1.1 r1.2 r2.1 hs3p.symm hcb4
-  have r3s := stage2H3St3_spec pctx hpctx hbd r1.2 r2.1
-  rw [← hs3s] at r3s
-  have r4 := stage2H4_spec pctx hpctx hbd r1.1 r1.2 r3p.1 hs4.symm hcb5
-  have r5 := stage2H5_spec pctx hpctx hbd r1.2 r3p.1 r4.1
-  rw [← hs5] at r5
-  have rC := stage2Coarse_spec pctx hpctx hbd.2.2.2.2.2.1 hbd.2.2.2.2.2.2.2.1 hsC.symm
-  have hsc3 := sum_chunks_PQ_4 (fk 3) (initPos3 - 4 * L)
-  have he3 : 4 * L + (initPos3 - 4 * L) = initPos3 := by decide
-  rw [he3] at hsc3
-  unfold PowerData.Valid powerDataOfCompact; dsimp only
-  refine ⟨r2.2.1, r2.2.2.1, ?_, ?_, r4.2.1, r4.2.2.1, r5.1, r5.2.1,
-    rC.1, rC.2.1, rC.2.2.1, rC.2.2.2.1,
-    r2.2.2.2.1, rfl, rfl, r2.2.2.2.2,
-    r3s.2.2.1, rfl, rfl, r3s.2.2.2,
-    r4.2.2.2.1, rfl, rfl, r4.2.2.2.2,
-    r5.2.2.1, rfl, rfl, r5.2.2.2,
-    rC.2.2.2.2.1, rfl, rfl, rC.2.2.2.2.2.1,
-    rC.2.2.2.2.2.2.1, rfl, rfl, rC.2.2.2.2.2.2.2.1,
-    rC.2.2.2.2.2.2.2.2.1, rfl, rfl, rC.2.2.2.2.2.2.2.2.2⟩
-  · rw [r3p.2.1, r3s.1]; exact hsc3.1.symm
-  · rw [r3p.2.2, r3s.2.1, r3s.1]; exact hsc3.2.symm
 
 -- ============================================================================
 -- PART 4: Stage 3 — Affine-Tile 96-bit SWAR Checker
@@ -14750,32 +12566,6 @@ theorem walkTilesLoop_sound {bd : BaseData} (hbd : bd.Valid)
 -- PART 6: Top-Level `fullCheck`, Soundness, and Target Theorem
 -- ============================================================================
 
-def walkPass1Fuel : ℕ := 7000
-def walkPass2Fuel : ℕ := 2000
-
-def fullCheckWith (bMin bMax : ℕ × ℕ) (sctx : M7e.SievePipeline.SieveCtx) (pctx : M7e.ProfileCtxMod.ProfileCtx) : Bool :=
-  if !(decide (B ≤ bMin.1) && decide (bMin.2 ≤ 10 ^ 12) &&
-       decide (10 ^ 13 ≤ bMax.1) && decide (bMax.2 < 9314 * B)) then false
-  else
-  let rB := buildBaseChunksWith sctx
-  if !rB.1 then false
-  else
-  let rP := buildAllPowers pctx rB.2
-  if !rP.1 then false
-  else
-  let gctx := mkGridCtx pctx rB.2
-  let gs0 := initGridState rP.2
-  let r1 := walkTilesLoop gctx false rK8 walkPass1Fuel gs0
-  if !r1.1 then false
-  else
-  (walkTilesLoop gctx true nGrid walkPass2Fuel r1.2).1
-
-def fullCheck : Bool :=
-  fullCheckWith
-    (M7e.GridHelpers.expHalfBracketWith M7e.MicroAnchor.rowAnchor jMin)
-    (M7e.GridHelpers.expHalfBracketWith M7e.MicroAnchor.rowAnchor jMax)
-    mkSieveCtx mkProfileCtx
-
 private theorem pair_eq_true_snd {α : Type*} (p : Bool × α) (h : p.1 = true) : p = (true, p.2) := by
   cases p; simp only at h; subst h; rfl
 
@@ -14826,51 +12616,6 @@ private theorem gridState_valid_switch_k8 (gs : GridState) (h : gs.Valid false) 
     b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, by rwa [hp8_eq], by rwa [hp8_eq],
     c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16,
     c17, c18, c19, c20, c21, c22, c23, c24, c25, by rwa [hp8_eq], c27, c28, c29⟩
-
-theorem fullCheckWith_sound (bMin bMax : ℕ × ℕ)
-    (hbMin : bMin = M7e.GridHelpers.expHalfBracketWith M7e.MicroAnchor.rowAnchor jMin)
-    (hbMax : bMax = M7e.GridHelpers.expHalfBracketWith M7e.MicroAnchor.rowAnchor jMax)
-    (sctx : M7e.SievePipeline.SieveCtx) (hsctx : SieveCtxValid sctx)
-    (pctx : M7e.ProfileCtxMod.ProfileCtx) (hpctx : pctx.Valid)
-    (hok : fullCheckWith bMin bMax sctx pctx = true) :
-    M7e.MonotonicityBridge.node jMin ≤ 10 ^ 12 ∧
-    10 ^ 13 ≤ M7e.MonotonicityBridge.node jMax ∧
-    ∀ r, 1 ≤ r → r < nGrid → psiGridIneq r := by
-  unfold fullCheckWith at hok
-  dsimp only at hok
-  obtain ⟨hbr, hok1⟩ := if_not_false_bool hok
-  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
-    decide_eq_true_eq, decide_eq_true_eq, decide_eq_true_eq, decide_eq_true_eq] at hbr
-  obtain ⟨⟨⟨hB_lo, hMin_le⟩, hMax_ge⟩, hMax_lt⟩ := hbr
-  rw [hbMin] at hB_lo hMin_le
-  rw [hbMax] at hMax_ge hMax_lt
-  obtain ⟨hokB, hok2⟩ := if_not_false_bool hok1
-  obtain ⟨hokP, hok3⟩ := if_not_false_bool hok2
-  obtain ⟨hokW1, hokW2⟩ := if_not_false_bool hok3
-  have hb := pair_eq_true_snd _ hokB
-  have hp := pair_eq_true_snd _ hokP
-  have hw1 := pair_eq_true_snd _ hokW1
-  have hw2 := pair_eq_true_snd _ hokW2
-  have hbd := buildBaseChunksWith_sound sctx hsctx hb
-  have hpd := buildAllPowers_sound pctx hpctx hbd hp
-  have hgs0 := initGridState_valid _ hpd
-  have hp1 := walkTilesLoop_sound hbd _ (mkGridCtx_valid pctx hpctx _) hB_lo hMax_lt (by decide) (fun _ => le_rfl) walkPass1Fuel _ _ hgs0 hw1
-  have hr1_eq : (walkTilesLoop (mkGridCtx pctx (buildBaseChunksWith sctx).2) false rK8 walkPass1Fuel (initGridState (buildAllPowers pctx (buildBaseChunksWith sctx).2).2)).2.r = rK8 :=
-    le_antisymm (hp1.1.2.2.1 rfl) hp1.2.1
-  have hgs1_true := gridState_valid_switch_k8 _ hp1.1 hr1_eq
-  have hp2 := walkTilesLoop_sound hbd _ (mkGridCtx_valid pctx hpctx _) hB_lo hMax_lt le_rfl (fun h => by cases h) walkPass2Fuel _ _ hgs1_true hw2
-  refine ⟨le_trans (expHalf_node_bounds (by decide)).2 hMin_le,
-          le_trans hMax_ge (expHalf_node_bounds (by decide)).1, ?_⟩
-  intro r hr1 hrN
-  by_cases hlt : r < rK8
-  · exact hp1.2.2 r hr1 hlt
-  · exact hp2.2.2 r (by omega) hrN
-
-theorem fullCheck_sound (hok : fullCheck = true) :
-    M7e.MonotonicityBridge.node jMin ≤ 10 ^ 12 ∧
-    10 ^ 13 ≤ M7e.MonotonicityBridge.node jMax ∧
-    ∀ r, 1 ≤ r → r < nGrid → psiGridIneq r :=
-  fullCheckWith_sound _ _ rfl rfl mkSieveCtx mkSieveCtx_valid mkProfileCtx mkProfileCtx_valid hok
 
 -- ============================================================================
 -- PART 7: Explicit-Checkpoint Stage 3 Verification Glue
@@ -15054,7 +12799,7 @@ end M7e.Pipeline
 
 end
 
--- ==================== m7e_stage1_24.lean ====================
+-- ==================== m7e_stage1_all24.lean ====================
 
 noncomputable section
 
@@ -15062,7 +12807,53 @@ namespace M7e.Pipeline
 
 open Finset M7e.Const
 
-def sieveRow96W (ctx : M7e.SievePipeline.SieveCtx) (wf : ℕ) (cm : List ℕ)
+structure Coarse1Ctx where
+  guardC : ℕ
+  onesC : ℕ
+  spC1 : List ℕ
+
+def mkCoarse1Ctx : Coarse1Ctx :=
+  let onesC := (((1 : ℕ) <<< (384 * 8192)) - 1) / (((1 : ℕ) <<< 384) - 1)
+  { guardC := onesC <<< 383
+    onesC := onesC
+    spC1 := spreadMasks 1 24 13 13 }
+
+def Coarse1Ctx.Valid (t : Coarse1Ctx) : Prop :=
+  t.guardC = word (2 ^ 384) 8192 (fun _ => 2 ^ 383) ∧
+  t.onesC = word (2 ^ 384) 8192 (fun _ => 1) ∧
+  t.spC1 = spreadMasks 1 24 13 13
+
+private theorem ones_word_tight (s n : ℕ) (hs : 0 < s) :
+    (((1 : ℕ) <<< (s * n)) - 1) / (((1 : ℕ) <<< s) - 1) = word (2 ^ s) n (fun _ => 1) := by
+  rw [Nat.one_shiftLeft, Nat.one_shiftLeft, pow_mul]
+  have hb : 1 < 2 ^ s := Nat.one_lt_two_pow (by omega)
+  have eq : word (2 ^ s) n (fun _ => 1) * (2 ^ s - 1) + 1 = (2 ^ s) ^ n := by
+    have rad : 2 ^ s - 1 + 1 = 2 ^ s := by omega
+    induction n with
+    | zero => simp [word]
+    | succ m ih =>
+      simp only [word, Finset.sum_range_succ, Nat.one_mul, pow_succ] at ih ⊢
+      rw [add_mul]
+      have h1 : (2 ^ s) ^ m * (2 ^ s - 1) + (2 ^ s) ^ m = (2 ^ s) ^ m * 2 ^ s := by
+        calc (2 ^ s) ^ m * (2 ^ s - 1) + (2 ^ s) ^ m
+            = (2 ^ s) ^ m * (2 ^ s - 1 + 1) := by ring
+          _ = (2 ^ s) ^ m * 2 ^ s := by rw [rad]
+      omega
+  have hsub : (2 ^ s) ^ n - 1 = word (2 ^ s) n (fun _ => 1) * (2 ^ s - 1) := by omega
+  rw [hsub, Nat.mul_div_cancel _ (by omega)]
+
+theorem mkCoarse1Ctx_valid : mkCoarse1Ctx.Valid := by
+  have hones : (((1 : ℕ) <<< (384 * 8192)) - 1) / (((1 : ℕ) <<< 384) - 1) =
+      word (2 ^ 384) 8192 (fun _ => 1) :=
+    ones_word_tight 384 8192 (by decide)
+  have hguard : ((((1 : ℕ) <<< (384 * 8192)) - 1) / (((1 : ℕ) <<< 384) - 1)) <<< 383 =
+      word (2 ^ 384) 8192 (fun _ => 2 ^ 383) := by
+    rw [hones, Nat.shiftLeft_eq, M7e.BaseSieve.word_mul_right]
+    apply M7e.BaseSieve.word_congr; intro _ _; simp
+  exact ⟨hguard, hones, rfl⟩
+
+def sieveRow96Tight (ctx : M7e.SievePipeline.SieveCtx) (wf wc : ℕ)
+    (cm cmC : List ℕ) (guardC onesC : ℕ)
     (k : ℕ) (wantCoarse : Bool) : Bool × ℕ × ℕ × ℕ × ℕ :=
   let a := M7e.MicroAnchor.rowAnchor (r0 + k) >>> 67
   let rawEdges := ((a * ctx.rowPoly96) >>> 64) &&& ctx.mask31
@@ -15073,30 +12864,43 @@ def sieveRow96W (ctx : M7e.SievePipeline.SieveCtx) (wf : ℕ) (cm : List ℕ)
   let w := curEdges - prevEdges
   let (ok, cnt) := sieveRowCnt ctx lo w
   if ok then
-    let b96 := ((1 : ℕ) <<< 96) - 1
-    let pq := cnt % (b96 * b96)
-    let pRow := pq % b96
-    let qRow := pq / b96
-    let fineRow := M7e.BaseSieve.compactLoop wf 96 15 0 cm cnt
-    let coarseRow :=
+    let maxF := ((1 : ℕ) <<< wf) - 1
+    if ((ctx.guard96 + ctx.ones96 * maxF - cnt) &&& ctx.guard96 == ctx.guard96) then
+      let b96 := ((1 : ℕ) <<< 96) - 1
+      let pq := cnt % (b96 * b96)
+      let pRow := pq % b96
+      let qRow := pq / b96
+      let fineRow := M7e.BaseSieve.compactLoop wf 96 15 0 cm cnt
       if wantCoarse then
         let s4 := (cnt &&& ctx.mMod4) + ((cnt >>> 96) &&& ctx.mMod4) +
           ((cnt >>> 192) &&& ctx.mMod4) + ((cnt >>> 288) &&& ctx.mMod4)
-        M7e.BaseSieve.compactLoop 16 384 13 0 ctx.cm384 s4
-      else 0
-    (true, fineRow, coarseRow, pRow, qRow)
+        let maxC := ((1 : ℕ) <<< wc) - 1
+        if ((guardC + onesC * maxC - s4) &&& guardC == guardC) then
+          let coarseRow := M7e.BaseSieve.compactLoop wc 384 13 0 cmC s4
+          (true, fineRow, coarseRow, pRow, qRow)
+        else (false, 0, 0, 0, 0)
+      else (true, fineRow, 0, pRow, qRow)
+    else (false, 0, 0, 0, 0)
   else (false, 0, 0, 0, 0)
 
-theorem sieveRow96W_spec (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxValid ctx)
-    {wf : ℕ} {cm : List ℕ} (hwf8 : 8 ≤ wf) (hwf96 : wf ≤ 96)
+set_option maxHeartbeats 800000 in
+theorem sieveRow96Tight_spec (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxValid ctx)
+    {wf wc : ℕ} {cm cmC : List ℕ} {guardC onesC : ℕ}
+    (hwf0 : 0 < wf) (hwf24 : wf ≤ 24)
+    (hwc0 : 0 < wc) (hwc24 : wc ≤ 24)
     (hcm : cm = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask wf 96 15 15)
+    (hcmC : cmC = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask wc 384 13 13)
+    (hguardC : guardC = word (2 ^ 384) 8192 (fun _ => 2 ^ 383))
+    (honesC : onesC = word (2 ^ 384) 8192 (fun _ => 1))
     (k : ℕ) (hk : k < nRows) (wantCoarse : Bool)
     (fRow cRow pRow qRow : ℕ)
-    (hok : sieveRow96W ctx wf cm k wantCoarse = (true, fRow, cRow, pRow, qRow)) :
+    (hok : sieveRow96Tight ctx wf wc cm cmC guardC onesC k wantCoarse = (true, fRow, cRow, pRow, qRow)) :
     fRow = word (2 ^ wf) R (fun t => fk 1 (k * R + t)) ∧
-    (wantCoarse = true → cRow = word (2 ^ 16) 8192 (fun q => gk 1 (k * 8192 + q))) ∧
+    (wantCoarse = true → cRow = word (2 ^ wc) 8192 (fun q => gk 1 (k * 8192 + q))) ∧
     pRow = ∑ t ∈ range R, fk 1 (k * R + t) ∧
     qRow = ∑ t ∈ range R, t * fk 1 (k * R + t) ∧
+    (∀ t < R, fk 1 (k * R + t) < 2 ^ wf) ∧
+    (wantCoarse = true → ∀ q < 8192, gk 1 (k * 8192 + q) < 2 ^ wc) ∧
     (∀ t < R, fk 1 (k * R + t) ≤ 224) := by
   have hpoly_eq := hctx.1
   have hcap_eq := hctx.2.1
@@ -15105,9 +12909,8 @@ theorem sieveRow96W_spec (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxVali
   have hm31 := hctx.2.2.2.2.1
   have hv56 := hctx.2.2.2.2.2.2.2.1
   have hvB := hctx.2.2.2.2.2.2.2.2.1
-  have hcm384 := hctx.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hmMod4 := hctx.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  unfold sieveRow96W at hok
+  unfold sieveRow96Tight at hok
   dsimp only at hok
   have hrk : r0 + k ≤ 3327 := by dsimp [r0, nRows] at *; omega
   have hA_lt : M7e.MicroAnchor.rowAnchor (r0 + k) >>> 67 < 2 ^ 59 :=
@@ -15177,9 +12980,7 @@ theorem sieveRow96W_spec (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxVali
     rw [hcur_eq, hcap_eq, M7e.Stage1.word_shift_insert (w := 96) (n := R) (by decide) prev0 _ hcur_lt96]
     apply M7e.BaseSieve.word_congr; intro t _
     cases t with
-    | zero =>
-      rw [ite_eq_left rfl, Nat.add_zero]
-      exact hprev0_eq
+    | zero => rw [ite_eq_left rfl, Nat.add_zero]; exact hprev0_eq
     | succ t' =>
       have hnz : k * R + (t' + 1) ≠ 0 := by omega
       have hnz' : t' + 1 ≠ 0 := Nat.succ_ne_zero t'
@@ -15227,21 +13028,22 @@ theorem sieveRow96W_spec (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxVali
       M7e.SievePipeline.card_Ico_rough_add m loFn wFn (fun _ => 0)
       (fun t ht => by have := hlo_bd t ht; omega) hwm]
     apply M7e.BaseSieve.word_congr; intro t ht; rw [Nat.zero_add, hfk_eq t ht]
+  have hfk_le_w : ∀ t < R, fk 1 (k * R + t) ≤ wFn t := fun t ht => by
+    rw [← hfk_eq t ht]
+    calc ((Ico (loFn t) (loFn t + wFn t)).filter _).card
+        ≤ (Ico (loFn t) (loFn t + wFn t)).card := Finset.card_filter_le _ _
+      _ = wFn t := by simp
   have hcnt_branch : ∃ cnt, cnt = word (2 ^ 96) R (fun t => fk 1 (k * R + t)) ∧
       (∀ t < R, fk 1 (k * R + t) ≤ 224) ∧
+      ((ctx.guard96 + ctx.ones96 * (((1 : ℕ) <<< wf) - 1) - cnt) &&& ctx.guard96 == ctx.guard96) = true ∧
       fRow = M7e.BaseSieve.compactLoop wf 96 15 0 cm cnt ∧
-      cRow = (if wantCoarse then
-        M7e.BaseSieve.compactLoop 16 384 13 0 ctx.cm384
-          ((cnt &&& ctx.mMod4) + ((cnt >>> 96) &&& ctx.mMod4) +
-           ((cnt >>> 192) &&& ctx.mMod4) + ((cnt >>> 288) &&& ctx.mMod4))
-        else 0) ∧
       pRow = cnt % ((((1 : ℕ) <<< 96) - 1) * (((1 : ℕ) <<< 96) - 1)) % (((1 : ℕ) <<< 96) - 1) ∧
-      qRow = cnt % ((((1 : ℕ) <<< 96) - 1) * (((1 : ℕ) <<< 96) - 1)) / (((1 : ℕ) <<< 96) - 1) := by
-    have hfk_le_w : ∀ t < R, fk 1 (k * R + t) ≤ wFn t := fun t ht => by
-      rw [← hfk_eq t ht]
-      calc ((Ico (loFn t) (loFn t + wFn t)).filter _).card
-          ≤ (Ico (loFn t) (loFn t + wFn t)).card := Finset.card_filter_le _ _
-        _ = wFn t := by simp
+      qRow = cnt % ((((1 : ℕ) <<< 96) - 1) * (((1 : ℕ) <<< 96) - 1)) / (((1 : ℕ) <<< 96) - 1) ∧
+      (wantCoarse = true →
+        let s4 := (cnt &&& ctx.mMod4) + ((cnt >>> 96) &&& ctx.mMod4) +
+          ((cnt >>> 192) &&& ctx.mMod4) + ((cnt >>> 288) &&& ctx.mMod4)
+        ((guardC + onesC * (((1 : ℕ) <<< wc) - 1) - s4) &&& guardC == guardC) = true ∧
+        cRow = M7e.BaseSieve.compactLoop wc 384 13 0 cmC s4) := by
     cases hrc : sieveRowCnt ctx lo w with
     | mk ok cnt =>
       rw [hrc] at hok
@@ -15250,56 +13052,74 @@ theorem sieveRow96W_spec (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxVali
       | true =>
         dsimp only at hok
         rw [ite_eq_left rfl] at hok
-        simp only [Prod.mk.injEq, true_and] at hok
-        obtain ⟨rfl, rfl, rfl, rfl⟩ := hok
-        unfold sieveRowCnt at hrc
-        dsimp only at hrc
-        refine ⟨cnt, ?_, ?_, rfl, rfl, rfl, rfl⟩
-        · by_cases h1 : ((ctx.guard96 + ctx.ones96 * 1 - w) &&& ctx.guard96 == ctx.guard96) = true
-          · rw [ite_eq_left h1] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
-            have hw1 := hle_sound 1 (by decide) h1
-            rw [hlo_eq, hw_eq, live1Row96_spec ctx hctx loFn wFn (fun t ht => by have := hlo_bd t ht; omega) hw1]
-            exact M7e.BaseSieve.word_congr hfk_eq
-          · rw [ite_eq_right h1] at hrc
-            by_cases h56 : ((ctx.guard96 + ctx.ones96 * 56 - w) &&& ctx.guard96 == ctx.guard96) = true
-            · rw [ite_eq_left h56] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
-              have hw56 := hle_sound 56 (by decide) h56
-              rw [hlo_eq, hw_eq, live56Slice96_spec ctx hctx loFn wFn (fun t ht => by have := hlo_bd t ht; omega) hw56]
-              exact M7e.BaseSieve.word_congr hfk_eq
-            · rw [ite_eq_right h56] at hrc
-              by_cases h112 : ((ctx.guard96 + ctx.ones96 * 112 - w) &&& ctx.guard96 == ctx.guard96) = true
-              · rw [ite_eq_left h112] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
-                exact hslices_eq 2 (by decide) (hle_sound 112 (by decide) h112)
-              · rw [ite_eq_right h112] at hrc
-                by_cases h168 : ((ctx.guard96 + ctx.ones96 * 168 - w) &&& ctx.guard96 == ctx.guard96) = true
-                · rw [ite_eq_left h168] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
-                  exact hslices_eq 3 (by decide) (hle_sound 168 (by decide) h168)
-                · rw [ite_eq_right h168] at hrc
-                  by_cases h224 : ((ctx.guard96 + ctx.ones96 * 224 - w) &&& ctx.guard96 == ctx.guard96) = true
-                  · rw [ite_eq_left h224] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
-                    exact hslices_eq 4 (by decide) (hle_sound 224 (by decide) h224)
-                  · rw [ite_eq_right h224] at hrc; simp at hrc
-        · by_cases h1 : ((ctx.guard96 + ctx.ones96 * 1 - w) &&& ctx.guard96 == ctx.guard96) = true
-          · have hw1 := hle_sound 1 (by decide) h1
-            exact fun t ht => le_trans (hfk_le_w t ht) (by have := hw1 t ht; omega)
-          · rw [ite_eq_right h1] at hrc
-            by_cases h56 : ((ctx.guard96 + ctx.ones96 * 56 - w) &&& ctx.guard96 == ctx.guard96) = true
-            · have hw56 := hle_sound 56 (by decide) h56
-              exact fun t ht => le_trans (hfk_le_w t ht) (by have := hw56 t ht; omega)
-            · rw [ite_eq_right h56] at hrc
-              by_cases h112 : ((ctx.guard96 + ctx.ones96 * 112 - w) &&& ctx.guard96 == ctx.guard96) = true
-              · have hw112 := hle_sound 112 (by decide) h112
-                exact fun t ht => le_trans (hfk_le_w t ht) (by have := hw112 t ht; omega)
-              · rw [ite_eq_right h112] at hrc
-                by_cases h168 : ((ctx.guard96 + ctx.ones96 * 168 - w) &&& ctx.guard96 == ctx.guard96) = true
-                · have hw168 := hle_sound 168 (by decide) h168
-                  exact fun t ht => le_trans (hfk_le_w t ht) (by have := hw168 t ht; omega)
-                · rw [ite_eq_right h168] at hrc
-                  by_cases h224 : ((ctx.guard96 + ctx.ones96 * 224 - w) &&& ctx.guard96 == ctx.guard96) = true
-                  · have hw224 := hle_sound 224 (by decide) h224
-                    exact fun t ht => le_trans (hfk_le_w t ht) (hw224 t ht)
-                  · rw [ite_eq_right h224] at hrc; simp at hrc
-  obtain ⟨cnt, hcnt, hle224, hfRow, hcRow, hpRow, hqRow⟩ := hcnt_branch
+        by_cases hokF : ((ctx.guard96 + ctx.ones96 * (((1 : ℕ) <<< wf) - 1) - cnt) &&& ctx.guard96 == ctx.guard96) = true
+        · rw [ite_eq_left hokF] at hok
+          have hcnt_val : cnt = word (2 ^ 96) R (fun t => fk 1 (k * R + t)) ∧
+              (∀ t < R, fk 1 (k * R + t) ≤ 224) := by
+            unfold sieveRowCnt at hrc; dsimp only at hrc
+            by_cases h1 : ((ctx.guard96 + ctx.ones96 * 1 - w) &&& ctx.guard96 == ctx.guard96) = true
+            · rw [ite_eq_left h1] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
+              have hw1 := hle_sound 1 (by decide) h1
+              exact ⟨by rw [hlo_eq, hw_eq, live1Row96_spec ctx hctx loFn wFn (fun t ht => by have := hlo_bd t ht; omega) hw1]; exact M7e.BaseSieve.word_congr hfk_eq,
+                fun t ht => le_trans (hfk_le_w t ht) (by have := hw1 t ht; omega)⟩
+            · rw [ite_eq_right h1] at hrc
+              by_cases h56 : ((ctx.guard96 + ctx.ones96 * 56 - w) &&& ctx.guard96 == ctx.guard96) = true
+              · rw [ite_eq_left h56] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
+                have hw56 := hle_sound 56 (by decide) h56
+                exact ⟨by rw [hlo_eq, hw_eq, live56Slice96_spec ctx hctx loFn wFn (fun t ht => by have := hlo_bd t ht; omega) hw56]; exact M7e.BaseSieve.word_congr hfk_eq,
+                  fun t ht => le_trans (hfk_le_w t ht) (by have := hw56 t ht; omega)⟩
+              · rw [ite_eq_right h56] at hrc
+                by_cases h112 : ((ctx.guard96 + ctx.ones96 * 112 - w) &&& ctx.guard96 == ctx.guard96) = true
+                · rw [ite_eq_left h112] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
+                  have hw112 := hle_sound 112 (by decide) h112
+                  exact ⟨hslices_eq 2 (by decide) hw112, fun t ht => le_trans (hfk_le_w t ht) (by have := hw112 t ht; omega)⟩
+                · rw [ite_eq_right h112] at hrc
+                  by_cases h168 : ((ctx.guard96 + ctx.ones96 * 168 - w) &&& ctx.guard96 == ctx.guard96) = true
+                  · rw [ite_eq_left h168] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
+                    have hw168 := hle_sound 168 (by decide) h168
+                    exact ⟨hslices_eq 3 (by decide) hw168, fun t ht => le_trans (hfk_le_w t ht) (by have := hw168 t ht; omega)⟩
+                  · rw [ite_eq_right h168] at hrc
+                    by_cases h224 : ((ctx.guard96 + ctx.ones96 * 224 - w) &&& ctx.guard96 == ctx.guard96) = true
+                    · rw [ite_eq_left h224] at hrc; simp only [Prod.mk.injEq, true_and] at hrc; subst hrc
+                      have hw224 := hle_sound 224 (by decide) h224
+                      exact ⟨hslices_eq 4 (by decide) hw224, fun t ht => le_trans (hfk_le_w t ht) (hw224 t ht)⟩
+                    · rw [ite_eq_right h224] at hrc; simp at hrc
+          cases wantCoarse with
+          | false =>
+            simp only [Bool.false_eq_true, ↓reduceIte, Prod.mk.injEq, true_and] at hok
+            obtain ⟨rfl, rfl, rfl, rfl⟩ := hok
+            exact ⟨cnt, hcnt_val.1, hcnt_val.2, hokF, rfl, rfl, rfl, fun h => by cases h⟩
+          | true =>
+            simp only [↓reduceIte] at hok
+            set s4 := (cnt &&& ctx.mMod4) + ((cnt >>> 96) &&& ctx.mMod4) +
+              ((cnt >>> 192) &&& ctx.mMod4) + ((cnt >>> 288) &&& ctx.mMod4)
+            by_cases hokC : ((guardC + onesC * (((1 : ℕ) <<< wc) - 1) - s4) &&& guardC == guardC) = true
+            · rw [ite_eq_left hokC] at hok
+              simp only [Prod.mk.injEq, true_and] at hok
+              obtain ⟨rfl, rfl, rfl, rfl⟩ := hok
+              exact ⟨cnt, hcnt_val.1, hcnt_val.2, hokF, rfl, rfl, rfl, fun _ => ⟨hokC, rfl⟩⟩
+            · rw [ite_eq_right hokC] at hok; simp at hok
+        · rw [ite_eq_right hokF] at hok; simp at hok
+  obtain ⟨cnt, hcnt, hle224, hokF, hfRow, hpRow, hqRow, hcoarse_branch⟩ := hcnt_branch
+  have hmaxF_lt : (((1 : ℕ) <<< wf) - 1) < 2 ^ 95 := by
+    rw [Nat.one_shiftLeft]
+    have h1 : 2 ^ wf ≤ 2 ^ 24 := Nat.pow_le_pow_right (by decide : 0 < 2) hwf24
+    have h2 : 2 ^ 24 < 2 ^ 95 := Nat.pow_lt_pow_right (by decide : 1 < 2) (by decide : 24 < 95)
+    omega
+  have hfk_lt_wf : ∀ t < R, fk 1 (k * R + t) < 2 ^ wf := by
+    rw [beq_iff_eq, hguard, hones, hcnt] at hokF
+    have hmul : word (2 ^ 96) R (fun _ => 1) * (((1 : ℕ) <<< wf) - 1) =
+        word (2 ^ 96) R (fun _ => ((1 : ℕ) <<< wf) - 1) := by
+      rw [M7e.BaseSieve.word_mul_right]; apply M7e.BaseSieve.word_congr; intro _ _; simp
+    rw [hmul] at hokF
+    have hall := M7e.PackedRank.all_le 95 R (2 ^ 96) rfl (fun t => fk 1 (k * R + t))
+      (fun _ => ((1 : ℕ) <<< wf) - 1)
+      (fun t ht => lt_of_le_of_lt (hle224 t ht) (by decide)) (fun _ _ => hmaxF_lt) hokF
+    intro t ht
+    have := hall t ht
+    rw [Nat.one_shiftLeft] at this
+    have hpos : 0 < 2 ^ wf := Nat.two_pow_pos wf
+    omega
   have hcomp_loop : ∀ {Wout W D : ℕ}, 0 < Wout → Wout ≤ W → ∀ (f : ℕ → ℕ), (∀ i < 2 ^ D, f i < 2 ^ Wout) →
       M7e.BaseSieve.compactLoop Wout W D 0 (M7e.Stage1.compactMasks M7e.BaseSieve.compactMask Wout W D D)
         (word (2 ^ W) (2 ^ D) f) = word (2 ^ Wout) (2 ^ D) f := fun hWout hW f hf =>
@@ -15310,16 +13130,11 @@ theorem sieveRow96W_spec (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxVali
   have hPQ := M7e.Stage1.exactPQ96_row (fun hb f hP hQ => exactPQ_any hb f hP hQ)
     (fun t => fk 1 (k * R + t)) hle224
   dsimp only at hPQ
-  refine ⟨?_, ?_, ?_, ?_, hle224⟩
-  · rw [hfRow, hcm, hcnt]
-    exact hcomp_loop (Wout := wf) (W := 96) (D := 15) (by omega) hwf96 (fun t => fk 1 (k * R + t))
-      (fun t ht => by
-        have h1 := hle224 t ht
-        have h2 : 2 ^ 8 ≤ 2 ^ wf := Nat.pow_le_pow_right (by decide : 0 < 2) hwf8
-        have h3 : 224 < 2 ^ 8 := by decide
-        omega)
-  · intro hw_true
-    rw [hcRow, ite_eq_left hw_true, hcm384, hmMod4, hcnt]
+  have hcoarse_all : wantCoarse = true →
+      cRow = word (2 ^ wc) 8192 (fun q => gk 1 (k * 8192 + q)) ∧
+      (∀ q < 8192, gk 1 (k * 8192 + q) < 2 ^ wc) := by
+    intro hwt
+    obtain ⟨hokC, hcRow⟩ := hcoarse_branch hwt
     have hs4 := M7e.Stage1.sum4_word96
       (fun w n hw f g hf hg => M7e.BaseSieve.word_and hw f g hf hg)
       (fun w n s k' hw hsk f hf => M7e.BaseSieve.word_shr_and hw hsk f hf)
@@ -15327,64 +13142,95 @@ theorem sieveRow96W_spec (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxVali
       (fun t ht => lt_of_le_of_lt (hle224 t ht) (by decide))
     dsimp only at hs4
     rw [show 4 * 8192 = R by decide] at hs4
-    rw [hs4]
-    have hcomp := hcomp_loop (Wout := 16) (W := 384) (D := 13) (by decide) (by decide)
-      (fun q => fk 1 (k * R + 4 * q) + fk 1 (k * R + (4 * q + 1)) +
-        fk 1 (k * R + (4 * q + 2)) + fk 1 (k * R + (4 * q + 3)))
-      (fun q hq => by
-        have h0 := hle224 (4 * q) (by dsimp [R]; omega)
-        have h1 := hle224 (4 * q + 1) (by dsimp [R]; omega)
-        have h2 := hle224 (4 * q + 2) (by dsimp [R]; omega)
-        have h3 := hle224 (4 * q + 3) (by dsimp [R]; omega)
-        omega)
+    have hgk_sum : ∀ q, fk 1 (k * R + 4 * q) + fk 1 (k * R + (4 * q + 1)) +
+        fk 1 (k * R + (4 * q + 2)) + fk 1 (k * R + (4 * q + 3)) = gk 1 (k * 8192 + q) := fun q => by
+      rw [gk_one_eq_sum4]
+      have e0 : 4 * (k * 8192 + q) = k * R + 4 * q := by dsimp [R]; ring
+      have e1 : 4 * (k * 8192 + q) + 1 = k * R + (4 * q + 1) := by dsimp [R]; ring
+      have e2 : 4 * (k * 8192 + q) + 2 = k * R + (4 * q + 2) := by dsimp [R]; ring
+      have e3 : 4 * (k * 8192 + q) + 3 = k * R + (4 * q + 3) := by dsimp [R]; ring
+      rw [e3, e2, e1, e0]
+    have hs4_eq : (cnt &&& ctx.mMod4) + ((cnt >>> 96) &&& ctx.mMod4) +
+        ((cnt >>> 192) &&& ctx.mMod4) + ((cnt >>> 288) &&& ctx.mMod4) =
+        word (2 ^ 384) 8192 (fun q => gk 1 (k * 8192 + q)) := by
+      rw [hmMod4, hcnt, hs4]; exact M7e.BaseSieve.word_congr (fun q _ => hgk_sum q)
+    have hgk_lt383 : ∀ q < 8192, gk 1 (k * 8192 + q) < 2 ^ 383 := fun q hq => by
+      rw [← hgk_sum q]
+      have h0 := hle224 (4 * q) (by dsimp [R]; omega)
+      have h1 := hle224 (4 * q + 1) (by dsimp [R]; omega)
+      have h2 := hle224 (4 * q + 2) (by dsimp [R]; omega)
+      have h3 := hle224 (4 * q + 3) (by dsimp [R]; omega)
+      have hbig : 896 < 2 ^ 383 := lt_of_lt_of_le (by decide : 896 < 2 ^ 10)
+        (Nat.pow_le_pow_right (by decide : 0 < 2) (by decide : 10 ≤ 383))
+      omega
+    have hmaxC_lt : (((1 : ℕ) <<< wc) - 1) < 2 ^ 383 := by
+      rw [Nat.one_shiftLeft]
+      have h1 : 2 ^ wc ≤ 2 ^ 24 := Nat.pow_le_pow_right (by decide : 0 < 2) hwc24
+      have h2 : 2 ^ 24 < 2 ^ 383 := Nat.pow_lt_pow_right (by decide : 1 < 2) (by decide : 24 < 383)
+      omega
+    have hgk_lt_wc : ∀ q < 8192, gk 1 (k * 8192 + q) < 2 ^ wc := by
+      rw [beq_iff_eq, hguardC, honesC, hs4_eq] at hokC
+      have hmul : word (2 ^ 384) 8192 (fun _ => 1) * (((1 : ℕ) <<< wc) - 1) =
+          word (2 ^ 384) 8192 (fun _ => ((1 : ℕ) <<< wc) - 1) := by
+        rw [M7e.BaseSieve.word_mul_right]; apply M7e.BaseSieve.word_congr; intro _ _; simp
+      rw [hmul] at hokC
+      have hall := M7e.PackedRank.all_le 383 8192 (2 ^ 384) rfl (fun q => gk 1 (k * 8192 + q))
+        (fun _ => ((1 : ℕ) <<< wc) - 1) hgk_lt383 (fun _ _ => hmaxC_lt) hokC
+      intro q hq
+      have := hall q hq
+      rw [Nat.one_shiftLeft] at this
+      have hpos : 0 < 2 ^ wc := Nat.two_pow_pos wc
+      omega
+    refine ⟨?_, hgk_lt_wc⟩
+    rw [hcRow, hcmC, hs4_eq]
+    have hcomp := hcomp_loop (Wout := wc) (W := 384) (D := 13) hwc0 (by omega)
+      (fun q => gk 1 (k * 8192 + q)) (fun q hq => hgk_lt_wc q (by simpa using hq))
     rw [show (2 : ℕ) ^ 13 = 8192 by decide] at hcomp
-    rw [hcomp]
-    apply M7e.BaseSieve.word_congr; intro q _
-    rw [gk_one_eq_sum4]
-    have e0 : 4 * (k * 8192 + q) = k * R + 4 * q := by dsimp [R]; ring
-    have e1 : 4 * (k * 8192 + q) + 1 = k * R + (4 * q + 1) := by dsimp [R]; ring
-    have e2 : 4 * (k * 8192 + q) + 2 = k * R + (4 * q + 2) := by dsimp [R]; ring
-    have e3 : 4 * (k * 8192 + q) + 3 = k * R + (4 * q + 3) := by dsimp [R]; ring
-    rw [e3, e2, e1, e0]
+    exact hcomp
+  refine ⟨?_, fun h => (hcoarse_all h).1, ?_, ?_, hfk_lt_wf, fun h => (hcoarse_all h).2, hle224⟩
+  · rw [hfRow, hcm, hcnt]
+    exact hcomp_loop (Wout := wf) (W := 96) (D := 15) hwf0 (by omega) (fun t => fk 1 (k * R + t)) hfk_lt_wf
   · rw [hpRow, hcnt]; simpa [Nat.one_shiftLeft] using hPQ.1
   · rw [hqRow, hcnt]; simpa [Nat.one_shiftLeft] using hPQ.2
 
-def SieveSegValidW (wf : ℕ) (wantCoarse : Bool) (startRow n : ℕ)
+def SieveSegValidT (wf wc : ℕ) (wantCoarse : Bool) (startRow n : ℕ)
     (res : Bool × ℕ × ℕ × ℕ × ℕ) : Prop :=
   res.1 = true ∧
   res.2.1 = word (2 ^ wf) (n * R) (fun i => fk 1 (startRow * R + i)) ∧
-  (wantCoarse = true → res.2.2.1 = word (2 ^ 16) (n * 8192) (fun i => gk 1 (startRow * 8192 + i))) ∧
+  (wantCoarse = true → res.2.2.1 = word (2 ^ wc) (n * 8192) (fun i => gk 1 (startRow * 8192 + i))) ∧
   res.2.2.2.1 = ∑ i ∈ range (n * R), fk 1 (startRow * R + i) ∧
   res.2.2.2.2 = ∑ i ∈ range (n * R), i * fk 1 (startRow * R + i) ∧
+  (∀ i < n * R, fk 1 (startRow * R + i) < 2 ^ wf) ∧
+  (wantCoarse = true → ∀ i < n * 8192, gk 1 (startRow * 8192 + i) < 2 ^ wc) ∧
   (∀ i < n * R, fk 1 (startRow * R + i) ≤ 224)
 
-theorem sieveRangeW_sound_range (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxValid ctx)
-    {wf : ℕ} {cm : List ℕ} (hwf8 : 8 ≤ wf) (hwf96 : wf ≤ 96)
+theorem sieveRangeT_sound_range (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxValid ctx)
+    {wf wc : ℕ} {cm cmC : List ℕ} {guardC onesC : ℕ}
+    (hwf0 : 0 < wf) (hwf24 : wf ≤ 24) (hwc0 : 0 < wc) (hwc24 : wc ≤ 24)
     (hcm : cm = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask wf 96 15 15)
+    (hcmC : cmC = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask wc 384 13 13)
+    (hguardC : guardC = word (2 ^ 384) 8192 (fun _ => 2 ^ 383))
+    (honesC : onesC = word (2 ^ 384) 8192 (fun _ => 1))
     (wantCoarse : Bool) (fuel startRow n fOut cOut pOut qOut : ℕ)
     (hlim : startRow + n ≤ nRows)
-    (hok : M7e.Stage1.sieveRangeFuel wf 16 R 8192 (sieveRow96W ctx wf cm) wantCoarse fuel startRow n =
+    (hok : M7e.Stage1.sieveRangeFuel wf wc R 8192 (sieveRow96Tight ctx wf wc cm cmC guardC onesC) wantCoarse fuel startRow n =
       (true, fOut, cOut, pOut, qOut)) :
-    fOut = word (2 ^ wf) (n * R) (fun i => fk 1 (startRow * R + i)) ∧
-    (wantCoarse = true → cOut = word (2 ^ 16) (n * 8192) (fun i => gk 1 (startRow * 8192 + i))) ∧
-    pOut = ∑ i ∈ range (n * R), fk 1 (startRow * R + i) ∧
-    qOut = ∑ i ∈ range (n * R), i * fk 1 (startRow * R + i) ∧
-    (∀ i < n * R, fk 1 (startRow * R + i) ≤ 224) := by
-  have hspec := M7e.Stage1.sieveRangeFuel_spec wf 16 R 8192
-    (rowFn := fun k wc => if k < nRows then sieveRow96W ctx wf cm k wc else (false, 0, 0, 0, 0))
+    SieveSegValidT wf wc wantCoarse startRow n (true, fOut, cOut, pOut, qOut) := by
+  have hspec := M7e.Stage1.sieveRangeFuel_spec wf wc R 8192
+    (rowFn := fun k wcB => if k < nRows then sieveRow96Tight ctx wf wc cm cmC guardC onesC k wcB else (false, 0, 0, 0, 0))
     (fineCnt := fk 1) (coarseCnt := gk 1)
     (by
-      intro k wc fR cR pR qR hr
+      intro k wcB fR cR pR qR hr
       by_cases hk : k < nRows
       · rw [ite_eq_left hk] at hr
-        have hs := sieveRow96W_spec ctx hctx hwf8 hwf96 hcm k hk wc fR cR pR qR hr
+        have hs := sieveRow96Tight_spec ctx hctx hwf0 hwf24 hwc0 hwc24 hcm hcmC hguardC honesC k hk wcB fR cR pR qR hr
         exact ⟨hs.1, hs.2.1, hs.2.2.1, hs.2.2.2.1⟩
       · rw [ite_eq_right hk] at hr; simp at hr)
     wantCoarse
   have hcongr : ∀ fl sr m, sr + m ≤ nRows →
-      M7e.Stage1.sieveRangeFuel wf 16 R 8192 (sieveRow96W ctx wf cm) wantCoarse fl sr m =
-      M7e.Stage1.sieveRangeFuel wf 16 R 8192
-        (fun k wc => if k < nRows then sieveRow96W ctx wf cm k wc else (false, 0, 0, 0, 0)) wantCoarse fl sr m := by
+      M7e.Stage1.sieveRangeFuel wf wc R 8192 (sieveRow96Tight ctx wf wc cm cmC guardC onesC) wantCoarse fl sr m =
+      M7e.Stage1.sieveRangeFuel wf wc R 8192
+        (fun k wcB => if k < nRows then sieveRow96Tight ctx wf wc cm cmC guardC onesC k wcB else (false, 0, 0, 0, 0)) wantCoarse fl sr m := by
     intro fl
     induction fl with
     | zero =>
@@ -15403,114 +13249,138 @@ theorem sieveRangeW_sound_range (ctx : M7e.SievePipeline.SieveCtx) (hctx : Sieve
         | succ m'' =>
           simp only [M7e.Stage1.sieveRangeFuel]
           rw [ih sr ((m'' + 2) / 2) (by omega), ih (sr + (m'' + 2) / 2) (m'' + 2 - (m'' + 2) / 2) (by omega)]
-  have hok' : M7e.Stage1.sieveRangeFuel wf 16 R 8192
-      (fun k wc => if k < nRows then sieveRow96W ctx wf cm k wc else (false, 0, 0, 0, 0)) wantCoarse fuel startRow n =
+  have hok' : M7e.Stage1.sieveRangeFuel wf wc R 8192
+      (fun k wcB => if k < nRows then sieveRow96Tight ctx wf wc cm cmC guardC onesC k wcB else (false, 0, 0, 0, 0)) wantCoarse fuel startRow n =
       (true, fOut, cOut, pOut, qOut) := by rw [← hcongr fuel startRow n hlim]; exact hok
   have hres := hspec fuel startRow n fOut cOut pOut qOut hok'
-  have hle : ∀ fl sr m fO cO pO qO, sr + m ≤ nRows →
-      M7e.Stage1.sieveRangeFuel wf 16 R 8192 (sieveRow96W ctx wf cm) wantCoarse fl sr m =
+  have hbds : ∀ fl sr m fO cO pO qO, sr + m ≤ nRows →
+      M7e.Stage1.sieveRangeFuel wf wc R 8192 (sieveRow96Tight ctx wf wc cm cmC guardC onesC) wantCoarse fl sr m =
         (true, fO, cO, pO, qO) →
-      ∀ i < m * R, fk 1 (sr * R + i) ≤ 224 := by
+      (∀ i < m * R, fk 1 (sr * R + i) < 2 ^ wf) ∧
+      (wantCoarse = true → ∀ i < m * 8192, gk 1 (sr * 8192 + i) < 2 ^ wc) ∧
+      (∀ i < m * R, fk 1 (sr * R + i) ≤ 224) := by
     intro fl
     induction fl with
     | zero =>
-      intro sr m fO cO pO qO hm hr i hi
+      intro sr m fO cO pO qO hm hr
       cases m with
-      | zero => simp at hi
+      | zero => exact ⟨fun _ hi => by simp at hi, fun _ _ hi => by simp at hi, fun _ hi => by simp at hi⟩
       | succ m' => cases m' with
         | zero =>
           simp only [M7e.Stage1.sieveRangeFuel] at hr
-          exact (sieveRow96W_spec ctx hctx hwf8 hwf96 hcm sr (by omega) wantCoarse fO cO pO qO hr).2.2.2.2 i (by simpa using hi)
+          have hs := sieveRow96Tight_spec ctx hctx hwf0 hwf24 hwc0 hwc24 hcm hcmC hguardC honesC sr (by omega) wantCoarse fO cO pO qO hr
+          exact ⟨fun i hi => hs.2.2.2.2.1 i (by simpa using hi),
+                 fun hwt i hi => hs.2.2.2.2.2.1 hwt i (by simpa using hi),
+                 fun i hi => hs.2.2.2.2.2.2 i (by simpa using hi)⟩
         | succ m'' => simp [M7e.Stage1.sieveRangeFuel] at hr
     | succ fl ih =>
-      intro sr m fO cO pO qO hm hr i hi
+      intro sr m fO cO pO qO hm hr
       cases m with
-      | zero => simp at hi
+      | zero => exact ⟨fun _ hi => by simp at hi, fun _ _ hi => by simp at hi, fun _ hi => by simp at hi⟩
       | succ m' => cases m' with
         | zero =>
           simp only [M7e.Stage1.sieveRangeFuel] at hr
-          exact (sieveRow96W_spec ctx hctx hwf8 hwf96 hcm sr (by omega) wantCoarse fO cO pO qO hr).2.2.2.2 i (by simpa using hi)
+          have hs := sieveRow96Tight_spec ctx hctx hwf0 hwf24 hwc0 hwc24 hcm hcmC hguardC honesC sr (by omega) wantCoarse fO cO pO qO hr
+          exact ⟨fun i hi => hs.2.2.2.2.1 i (by simpa using hi),
+                 fun hwt i hi => hs.2.2.2.2.2.1 hwt i (by simpa using hi),
+                 fun i hi => hs.2.2.2.2.2.2 i (by simpa using hi)⟩
         | succ m'' =>
           let half := (m'' + 2) / 2
           simp only [M7e.Stage1.sieveRangeFuel] at hr
-          cases h1 : M7e.Stage1.sieveRangeFuel wf 16 R 8192 (sieveRow96W ctx wf cm) wantCoarse fl sr half with
+          cases h1 : M7e.Stage1.sieveRangeFuel wf wc R 8192 (sieveRow96Tight ctx wf wc cm cmC guardC onesC) wantCoarse fl sr half with
           | mk ok1 r1 =>
-            cases r1 with | mk f1 r1 => cases r1 with | mk c1 r1 => cases r1 with | mk p1 q1 =>
+            rcases r1 with ⟨f1, c1, p1, q1⟩
             rw [h1] at hr
             cases ok1 with
             | false => simp at hr
             | true =>
-              simp only [↓reduceIte] at hr
-              cases h2 : M7e.Stage1.sieveRangeFuel wf 16 R 8192 (sieveRow96W ctx wf cm) wantCoarse fl (sr + half) (m'' + 2 - half) with
+              cases h2 : M7e.Stage1.sieveRangeFuel wf wc R 8192 (sieveRow96Tight ctx wf wc cm cmC guardC onesC) wantCoarse fl (sr + half) (m'' + 2 - half) with
               | mk ok2 r2 =>
-                cases r2 with | mk f2 r2 => cases r2 with | mk c2 r2 => cases r2 with | mk p2 q2 =>
+                rcases r2 with ⟨f2, c2, p2, q2⟩
                 rw [h2] at hr
                 cases ok2 with
                 | false => simp at hr
                 | true =>
-                  by_cases hil : i < half * R
-                  · exact ih sr half f1 c1 p1 q1 (by dsimp [half]; omega) h1 i hil
-                  · have hi' : i < (m'' + 2) * R := by simpa only [Nat.add_assoc] using hi
-                    have hi2 : i - half * R < (m'' + 2 - half) * R := by
-                      have : (m'' + 2) * R = half * R + (m'' + 2 - half) * R := by
-                        rw [← Nat.add_mul]; congr 1; dsimp [half]; omega
-                      omega
-                    have heq : sr * R + i = (sr + half) * R + (i - half * R) := by
-                      have : (sr + half) * R = sr * R + half * R := Nat.add_mul _ _ _
-                      omega
-                    rw [heq]
-                    exact ih (sr + half) (m'' + 2 - half) f2 c2 p2 q2 (by dsimp [half]; omega) h2 _ hi2
-  exact ⟨hres.1, hres.2.1, hres.2.2.1, hres.2.2.2, hle fuel startRow n fOut cOut pOut qOut hlim hok⟩
+                  have b1 := ih sr half f1 c1 p1 q1 (by omega) h1
+                  have b2 := ih (sr + half) (m'' + 2 - half) f2 c2 p2 q2 (by omega) h2
+                  refine ⟨fun i hi => ?_, fun hwt i hi => ?_, fun i hi => ?_⟩
+                  · by_cases hil : i < half * R
+                    · exact b1.1 i hil
+                    · have hi2 : i - half * R < (m'' + 2 - half) * R := by
+                        have hsp : (m'' + 1 + 1) * R = half * R + (m'' + 2 - half) * R := by rw [← Nat.add_mul]; congr 1; dsimp [half]; omega
+                        omega
+                      have h := b2.1 (i - half * R) hi2
+                      rwa [show (sr + half) * R + (i - half * R) = sr * R + i by rw [Nat.add_mul, Nat.add_assoc, Nat.add_sub_of_le (Nat.le_of_not_lt hil)]] at h
+                  · by_cases hil : i < half * 8192
+                    · exact b1.2.1 hwt i hil
+                    · have hi2 : i - half * 8192 < (m'' + 2 - half) * 8192 := by
+                        have hsp : (m'' + 1 + 1) * 8192 = half * 8192 + (m'' + 2 - half) * 8192 := by rw [← Nat.add_mul]; congr 1; dsimp [half]; omega
+                        omega
+                      have h := b2.2.1 hwt (i - half * 8192) hi2
+                      rwa [show (sr + half) * 8192 + (i - half * 8192) = sr * 8192 + i by rw [Nat.add_mul, Nat.add_assoc, Nat.add_sub_of_le (Nat.le_of_not_lt hil)]] at h
+                  · by_cases hil : i < half * R
+                    · exact b1.2.2 i hil
+                    · have hi2 : i - half * R < (m'' + 2 - half) * R := by
+                        have hsp : (m'' + 1 + 1) * R = half * R + (m'' + 2 - half) * R := by rw [← Nat.add_mul]; congr 1; dsimp [half]; omega
+                        omega
+                      have h := b2.2.2 (i - half * R) hi2
+                      rwa [show (sr + half) * R + (i - half * R) = sr * R + i by rw [Nat.add_mul, Nat.add_assoc, Nat.add_sub_of_le (Nat.le_of_not_lt hil)]] at h
+  have hb := hbds fuel startRow n fOut cOut pOut qOut hlim hok
+  exact ⟨rfl, hres.1, hres.2.1, hres.2.2.1, hres.2.2.2, hb.1, hb.2.1, hb.2.2⟩
 
-theorem sieveRangeW_segValid (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxValid ctx)
-    {wf : ℕ} {cm : List ℕ} (hwf8 : 8 ≤ wf) (hwf96 : wf ≤ 96)
+theorem sieveRangeT_segValid (ctx : M7e.SievePipeline.SieveCtx) (hctx : SieveCtxValid ctx)
+    {wf wc : ℕ} {cm cmC : List ℕ} {guardC onesC : ℕ}
+    (hwf0 : 0 < wf) (hwf24 : wf ≤ 24) (hwc0 : 0 < wc) (hwc24 : wc ≤ 24)
     (hcm : cm = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask wf 96 15 15)
-    (wantCoarse : Bool) (fuel startRow n : ℕ) (res : Bool × ℕ × ℕ × ℕ × ℕ)
+    (hcmC : cmC = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask wc 384 13 13)
+    (hguardC : guardC = word (2 ^ 384) 8192 (fun _ => 2 ^ 383))
+    (honesC : onesC = word (2 ^ 384) 8192 (fun _ => 1))
+    (wantCoarse : Bool) (fuel startRow n : ℕ) (v : Bool × ℕ × ℕ × ℕ × ℕ)
     (hlim : startRow + n ≤ nRows)
-    (heq : res = M7e.Stage1.sieveRangeFuel wf 16 R 8192 (sieveRow96W ctx wf cm) wantCoarse fuel startRow n)
-    (hok : res.1 = true) :
-    SieveSegValidW wf wantCoarse startRow n res := by
-  rcases res with ⟨ok, f, c, p, q⟩
-  simp only at hok; subst hok
-  have hs := sieveRangeW_sound_range ctx hctx hwf8 hwf96 hcm wantCoarse fuel startRow n f c p q hlim heq.symm
-  exact ⟨rfl, hs.1, hs.2.1, hs.2.2.1, hs.2.2.2.1, hs.2.2.2.2⟩
+    (hv : v = M7e.Stage1.sieveRangeFuel wf wc R 8192 (sieveRow96Tight ctx wf wc cm cmC guardC onesC) wantCoarse fuel startRow n)
+    (hok : v.1 = true) :
+    SieveSegValidT wf wc wantCoarse startRow n v := by
+  rcases v with ⟨ok, fO, cO, pO, qO⟩
+  dsimp only at hok; subst hok
+  exact sieveRangeT_sound_range ctx hctx hwf0 hwf24 hwc0 hwc24 hcm hcmC hguardC honesC
+    wantCoarse fuel startRow n fO cO pO qO hlim hv.symm
 
-private theorem word_shl_concatW (w l h : ℕ) (f g k : ℕ → ℕ)
+private theorem word_shl_concatT (w l h : ℕ) (f g k : ℕ → ℕ)
     (hf : ∀ i < l, f i = k i) (hg : ∀ j < h, g j = k (l + j)) :
     word (2 ^ w) l f + (word (2 ^ w) h g <<< (w * l)) = word (2 ^ w) (l + h) k := by
   rw [M7e.Stage1.word_split, Nat.shiftLeft_eq, pow_mul, mul_comm _ ((2 ^ w) ^ l)]
   exact congrArg₂ (· + ·) (M7e.BaseSieve.word_congr hf)
     (congrArg ((2 ^ w) ^ l * ·) (M7e.BaseSieve.word_congr hg))
 
-def mergeSieveResW (wf : ℕ) (b1 b2 : Bool × ℕ × ℕ × ℕ × ℕ) (n1 : ℕ) (wantCoarse : Bool) :
+def mergeSieveResT (wf wc : ℕ) (b1 b2 : Bool × ℕ × ℕ × ℕ × ℕ) (n1 : ℕ) (wantCoarse : Bool) :
     Bool × ℕ × ℕ × ℕ × ℕ :=
   if b1.1 && b2.1 then
     (true,
      b1.2.1 + (b2.2.1 <<< (wf * (n1 * R))),
-     if wantCoarse then b1.2.2.1 + (b2.2.2.1 <<< (16 * (n1 * 8192))) else 0,
+     if wantCoarse then b1.2.2.1 + (b2.2.2.1 <<< (wc * (n1 * 8192))) else 0,
      b1.2.2.2.1 + b2.2.2.2.1,
      b1.2.2.2.2 + b2.2.2.2.2 + (n1 * R) * b2.2.2.2.1)
   else (false, 0, 0, 0, 0)
 
-theorem mergeSieveResW_valid {wf : ℕ} {wantCoarse : Bool} {sr n1 n2 : ℕ}
+theorem mergeSieveResT_valid {wf wc : ℕ} {wantCoarse : Bool} {sr n1 n2 : ℕ}
     {b1 b2 : Bool × ℕ × ℕ × ℕ × ℕ}
-    (h1 : SieveSegValidW wf wantCoarse sr n1 b1) (h2 : SieveSegValidW wf wantCoarse (sr + n1) n2 b2) :
-    SieveSegValidW wf wantCoarse sr (n1 + n2) (mergeSieveResW wf b1 b2 n1 wantCoarse) := by
-  obtain ⟨ok1, f1, c1, p1, q1, le1⟩ := h1
-  obtain ⟨ok2, f2, c2, p2, q2, le2⟩ := h2
-  unfold mergeSieveResW
+    (h1 : SieveSegValidT wf wc wantCoarse sr n1 b1) (h2 : SieveSegValidT wf wc wantCoarse (sr + n1) n2 b2) :
+    SieveSegValidT wf wc wantCoarse sr (n1 + n2) (mergeSieveResT wf wc b1 b2 n1 wantCoarse) := by
+  obtain ⟨ok1, f1, c1, p1, q1, ltf1, ltc1, le1⟩ := h1
+  obtain ⟨ok2, f2, c2, p2, q2, ltf2, ltc2, le2⟩ := h2
+  unfold mergeSieveResT
   rw [ok1, ok2]
   simp only [Bool.and_self, ↓reduceIte]
   have hlenR : (n1 + n2) * R = n1 * R + n2 * R := Nat.add_mul _ _ _
   have hlenC : (n1 + n2) * 8192 = n1 * 8192 + n2 * 8192 := Nat.add_mul _ _ _
-  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [f1, f2, hlenR]
-    exact word_shl_concatW wf (n1 * R) (n2 * R) _ _ _ (fun _ _ => rfl)
+    exact word_shl_concatT wf (n1 * R) (n2 * R) _ _ _ (fun _ _ => rfl)
       (fun j _ => congrArg (fk 1) (by ring))
   · intro hw
     simp only [hw, ↓reduceIte]
     rw [c1 hw, c2 hw, hlenC]
-    exact word_shl_concatW 16 (n1 * 8192) (n2 * 8192) _ _ _ (fun _ _ => rfl)
+    exact word_shl_concatT wc (n1 * 8192) (n2 * 8192) _ _ _ (fun _ _ => rfl)
       (fun j _ => congrArg (gk 1) (by ring))
   · rw [p1, p2, hlenR, Finset.sum_range_add]
     exact congrArg (_ + ·) (Finset.sum_congr rfl (fun j _ => congrArg (fk 1) (by ring)))
@@ -15526,19 +13396,31 @@ theorem mergeSieveResW_valid {wf : ℕ} {wantCoarse : Bool} {sr n1 n2 : ℕ}
     rw [hq2', hp2']
   · intro i hi
     by_cases hil : i < n1 * R
+    · exact ltf1 i hil
+    · have hi2 : i - n1 * R < n2 * R := by omega
+      have h := ltf2 (i - n1 * R) hi2
+      rwa [show (sr + n1) * R + (i - n1 * R) = sr * R + i by rw [Nat.add_mul, Nat.add_assoc, Nat.add_sub_of_le (Nat.le_of_not_lt hil)]] at h
+  · intro hw i hi
+    by_cases hil : i < n1 * 8192
+    · exact ltc1 hw i hil
+    · have hi2 : i - n1 * 8192 < n2 * 8192 := by omega
+      have h := ltc2 hw (i - n1 * 8192) hi2
+      rwa [show (sr + n1) * 8192 + (i - n1 * 8192) = sr * 8192 + i by rw [Nat.add_mul, Nat.add_assoc, Nat.add_sub_of_le (Nat.le_of_not_lt hil)]] at h
+  · intro i hi
+    by_cases hil : i < n1 * R
     · exact le1 i hil
     · have hi2 : i - n1 * R < n2 * R := by omega
       have h := le2 (i - n1 * R) hi2
-      rwa [show (sr + n1) * R + (i - n1 * R) = sr * R + i by rw [Nat.add_mul]; omega] at h
+      rwa [show (sr + n1) * R + (i - n1 * R) = sr * R + i by rw [Nat.add_mul, Nat.add_assoc, Nat.add_sub_of_le (Nat.le_of_not_lt hil)]] at h
 
-theorem mergeSieveResW_valid_eq {wf : ℕ} {wantCoarse : Bool} {sr n1 sr2 n2 tot : ℕ}
+theorem mergeSieveResT_valid_eq {wf wc : ℕ} {wantCoarse : Bool} {sr n1 sr2 n2 tot : ℕ}
     {b1 b2 : Bool × ℕ × ℕ × ℕ × ℕ}
     (hsr : sr + n1 = sr2) (htot : n1 + n2 = tot)
-    (h1 : SieveSegValidW wf wantCoarse sr n1 b1) (h2 : SieveSegValidW wf wantCoarse sr2 n2 b2) :
-    SieveSegValidW wf wantCoarse sr tot (mergeSieveResW wf b1 b2 n1 wantCoarse) := by
-  subst hsr; subst htot; exact mergeSieveResW_valid h1 h2
+    (h1 : SieveSegValidT wf wc wantCoarse sr n1 b1) (h2 : SieveSegValidT wf wc wantCoarse sr2 n2 b2) :
+    SieveSegValidT wf wc wantCoarse sr tot (mergeSieveResT wf wc b1 b2 n1 wantCoarse) := by
+  subst hsr; subst htot; exact mergeSieveResT_valid h1 h2
 
-private theorem base_PQ_combine24 (f : ℕ → ℕ)
+private theorem base_PQ_combineT (f : ℕ → ℕ)
     {p0 p1 p2a p2b p3 p4 q0 q1 q2a q2b q3 q4 : ℕ}
     (hp0 : p0 = ∑ i ∈ range (608 * R), f (0 * R + i))
     (hp1 : p1 = ∑ i ∈ range (608 * R), f (608 * R + i))
@@ -15604,16 +13486,15 @@ private theorem base_PQ_combine24 (f : ℕ → ℕ)
       ← s0q, ← s1q, ← s1p, ← hq2, ← hp2, ← s3q, ← s3p, ← s4q, ← s4p]
     ring
 
-def baseDataOfSegs24 (uctx : UnpackCtx) (seg0 seg1 seg2a seg2b seg3 seg4 : Bool × ℕ × ℕ × ℕ × ℕ) : BaseData :=
-  let uf := unpackRowsFuel 8 24 15 R uctx.sp8
-  let uc := unpackRowsFuel 16 24 13 8192 uctx.sp16
-  let h1_0 := uf 10 608 seg0.2.1
+def baseDataOfAll24 (cctx : Coarse1Ctx)
+    (seg0 seg1 seg2a seg2b seg3 seg4 : Bool × ℕ × ℕ × ℕ × ℕ) : BaseData :=
+  let h1_0 := seg0.2.1
   let h1_1 := seg1.2.1
   let h1_2 := seg2a.2.1 + (seg2b.2.1 <<< (24 * (16 * R)))
   let h1_3 := seg3.2.1
-  let h1_4 := uf 9 302 seg4.2.1
-  let ch1 := uc 11 1232
-    (seg0.2.2.1 + (seg1.2.2.1 <<< (16 * (608 * 8192))) + (seg2a.2.2.1 <<< (16 * (608 * 8192 + 608 * 8192))))
+  let h1_4 := seg4.2.1
+  let ch1 := unpackRowsFuel 1 24 13 8192 cctx.spC1 11 1232
+    (seg0.2.2.1 + (seg1.2.2.1 <<< (1 * (608 * 8192))) + (seg2a.2.2.1 <<< (1 * (608 * 8192 + 608 * 8192))))
   let p0 := seg0.2.2.2.1; let q0 := seg0.2.2.2.2
   let p1 := seg1.2.2.2.1; let q1 := seg1.2.2.2.2
   let p2 := seg2a.2.2.2.1 + seg2b.2.2.2.1
@@ -15624,75 +13505,61 @@ def baseDataOfSegs24 (uctx : UnpackCtx) (seg0 seg1 seg2a seg2b seg3 seg4 : Bool 
   let Q1 := q0 + (q1 + L * p1) + (q2 + 2 * L * p2) + (q3 + 3 * L * p3) + (q4 + 4 * L * p4)
   ⟨h1_0, h1_1, h1_2, h1_3, h1_4, ch1, P1, Q1, P1 + 1⟩
 
-theorem baseDataOfSegs24_valid {uctx : UnpackCtx} (huctx : uctx.Valid)
+theorem baseDataOfAll24_valid {cctx : Coarse1Ctx} (hcctx : cctx.Valid)
     {seg0 seg1 seg2a seg2b seg3 seg4 : Bool × ℕ × ℕ × ℕ × ℕ}
-    (s0 : SieveSegValid true 0 608 seg0)
-    (s1 : SieveSegValidW 24 true 608 608 seg1)
-    (s2a : SieveSegValidW 24 true 1216 16 seg2a)
-    (s2b : SieveSegValidW 24 false 1232 592 seg2b)
-    (s3 : SieveSegValidW 24 false 1824 608 seg3)
-    (s4 : SieveSegValid false 2432 302 seg4) :
-    (baseDataOfSegs24 uctx seg0 seg1 seg2a seg2b seg3 seg4).Valid := by
+    (s0 : SieveSegValidT 24 1 true 0 608 seg0)
+    (s1 : SieveSegValidT 24 1 true 608 608 seg1)
+    (s2a : SieveSegValidT 24 1 true 1216 16 seg2a)
+    (s2b : SieveSegValidT 24 1 false 1232 592 seg2b)
+    (s3 : SieveSegValidT 24 1 false 1824 608 seg3)
+    (s4 : SieveSegValidT 24 1 false 2432 302 seg4) :
+    (baseDataOfAll24 cctx seg0 seg1 seg2a seg2b seg3 seg4).Valid := by
   have hfk_le224 : ∀ i, fk 1 i ≤ 224 := by
     intro i
     by_cases hi0 : i < 608 * R
-    · simpa using s0.2.2.2.2.2 i hi0
+    · simpa using s0.2.2.2.2.2.2.2 i hi0
     by_cases hi1 : i < 1216 * R
-    · have := s1.2.2.2.2.2 (i - 608 * R) (by dsimp [R] at *; omega)
+    · have := s1.2.2.2.2.2.2.2 (i - 608 * R) (by dsimp [R] at *; omega)
       rwa [show 608 * R + (i - 608 * R) = i by omega] at this
     by_cases hi2a : i < 1232 * R
-    · have := s2a.2.2.2.2.2 (i - 1216 * R) (by dsimp [R] at *; omega)
+    · have := s2a.2.2.2.2.2.2.2 (i - 1216 * R) (by dsimp [R] at *; omega)
       rwa [show 1216 * R + (i - 1216 * R) = i by omega] at this
     by_cases hi2b : i < 1824 * R
-    · have := s2b.2.2.2.2.2 (i - 1232 * R) (by dsimp [R] at *; omega)
+    · have := s2b.2.2.2.2.2.2.2 (i - 1232 * R) (by dsimp [R] at *; omega)
       rwa [show 1232 * R + (i - 1232 * R) = i by omega] at this
     by_cases hi3 : i < 2432 * R
-    · have := s3.2.2.2.2.2 (i - 1824 * R) (by dsimp [R] at *; omega)
+    · have := s3.2.2.2.2.2.2.2 (i - 1824 * R) (by dsimp [R] at *; omega)
       rwa [show 1824 * R + (i - 1824 * R) = i by omega] at this
     by_cases hi4 : i < lenB
-    · have := s4.2.2.2.2.2 (i - 2432 * R) (by dsimp [lenB, nRows, R] at *; omega)
+    · have := s4.2.2.2.2.2.2.2 (i - 2432 * R) (by dsimp [lenB, nRows, R] at *; omega)
       rwa [show 2432 * R + (i - 2432 * R) = i by omega] at this
     · rw [fk_one_zero_ge (by omega)]; decide
-  have hfk8 : ∀ i, fk 1 i < 2 ^ 8 := fun i => lt_of_le_of_lt (hfk_le224 i) (by decide)
   have hfk24 : ∀ i, fk 1 i < 2 ^ 24 := fun i => lt_of_le_of_lt (hfk_le224 i) (by decide)
-  have hgk16 : ∀ q, gk 1 q < 2 ^ 16 := fun q => by
+  have hgk24 : ∀ q, gk 1 q < 2 ^ 24 := fun q => by
     rw [gk_one_eq_sum4]
     have a0 := hfk_le224 (4 * q); have a1 := hfk_le224 (4 * q + 1)
     have a2 := hfk_le224 (4 * q + 2); have a3 := hfk_le224 (4 * q + 3)
     omega
-  have hgk24 : ∀ q, gk 1 q < 2 ^ 24 := fun q => lt_trans (hgk16 q) (by decide)
   have h608 : 608 * R = L := rfl
   have h1216 : 1216 * R = 2 * L := by decide
   have h1232 : 1232 * R = 2 * L + 16 * R := by decide
   have h1824 : 1824 * R = 3 * L := by decide
   have h2432 : 2432 * R = 4 * L := by decide
-  have huf := fun (fuel n base : ℕ) (hn : n ≤ 2 ^ fuel) =>
-    unpackRowsFuel_spec (Win := 8) (Wout := 24) (D := 15) (rowLen := R) (sp := uctx.sp8)
-      (by decide) (by decide) (by decide) huctx.1 (fk 1) fuel n base hn (fun i _ => hfk8 _)
-  have huc := fun (fuel n base : ℕ) (hn : n ≤ 2 ^ fuel) =>
-    unpackRowsFuel_spec (Win := 16) (Wout := 24) (D := 13) (rowLen := 8192) (sp := uctx.sp16)
-      (by decide) (by decide) (by decide) huctx.2 (gk 1) fuel n base hn (fun i _ => hgk16 _)
-  have hh0_eq : unpackRowsFuel 8 24 15 R uctx.sp8 10 608 seg0.2.1 =
-      word (2 ^ 24) L (fun r => fk 1 (0 * L + r)) := by
-    rw [s0.2.1, huf 10 608 (0 * R) (by decide)]
-    apply M7e.BaseSieve.word_congr; intro r _; simp
+  have hh0_eq : seg0.2.1 = word (2 ^ 24) L (fun r => fk 1 (0 * L + r)) := by
+    rw [s0.2.1]; apply M7e.BaseSieve.word_congr; intro r _; simp
   have hh1_eq : seg1.2.1 = word (2 ^ 24) L (fun r => fk 1 (1 * L + r)) := by
-    rw [s1.2.1]
-    apply M7e.BaseSieve.word_congr; intro r _; exact congrArg (fk 1) (by rw [h608, Nat.one_mul])
-  have hh2_eq : seg2a.2.1 + (seg2b.2.1 <<< (24 * (16 * R))) =
-      word (2 ^ 24) L (fun r => fk 1 (2 * L + r)) := by
+    rw [s1.2.1]; apply M7e.BaseSieve.word_congr; intro r _; exact congrArg (fk 1) (by rw [h608, Nat.one_mul])
+  have hh2_eq : seg2a.2.1 + (seg2b.2.1 <<< (24 * (16 * R))) = word (2 ^ 24) L (fun r => fk 1 (2 * L + r)) := by
     rw [s2a.2.1, s2b.2.1]
-    have h608s : L = 16 * R + 592 * R := by decide
-    conv_rhs => arg 2; rw [h608s]
-    exact word_shl_concatW 24 (16 * R) (592 * R) _ _ _
+    have hLsp : L = 16 * R + 592 * R := by decide
+    conv_rhs => arg 2; rw [hLsp]
+    exact word_shl_concatT 24 (16 * R) (592 * R) _ _ _
       (fun i _ => congrArg (fk 1) (by rw [h1216]))
       (fun j _ => congrArg (fk 1) (by rw [h1232, Nat.add_assoc]))
   have hh3_eq : seg3.2.1 = word (2 ^ 24) L (fun r => fk 1 (3 * L + r)) := by
-    rw [s3.2.1]
-    apply M7e.BaseSieve.word_congr; intro r _; exact congrArg (fk 1) (by rw [h1824])
-  have hh4_eq : unpackRowsFuel 8 24 15 R uctx.sp8 9 302 seg4.2.1 =
-      word (2 ^ 24) L (fun r => fk 1 (4 * L + r)) := by
-    rw [s4.2.1, huf 9 302 (2432 * R) (by decide)]
+    rw [s3.2.1]; apply M7e.BaseSieve.word_congr; intro r _; exact congrArg (fk 1) (by rw [h1824])
+  have hh4_eq : seg4.2.1 = word (2 ^ 24) L (fun r => fk 1 (4 * L + r)) := by
+    rw [s4.2.1]
     have hpad := M7e.Stage1.word_pad_zero (b := 2 ^ 24) (N := 302 * R) (M0 := L) (by decide)
       (fun i => fk 1 (2432 * R + i))
     rw [hpad]
@@ -15701,29 +13568,41 @@ theorem baseDataOfSegs24_valid {uctx : UnpackCtx} (huctx : uctx.Valid)
     · simp only [hlt, ↓reduceIte]; exact congrArg (fk 1) (by rw [h2432])
     · simp only [hlt, ↓reduceIte]; symm
       exact fk_one_zero_ge (by dsimp [lenB, nRows, L, R] at *; omega)
-  have hch1_16 : seg0.2.2.1 + (seg1.2.2.1 <<< (16 * (608 * 8192))) +
-      (seg2a.2.2.1 <<< (16 * (608 * 8192 + 608 * 8192))) =
-      word (2 ^ 16) (1232 * 8192) (fun i => gk 1 (0 + i)) := by
+  have hch1_1 : seg0.2.2.1 + (seg1.2.2.1 <<< (1 * (608 * 8192))) +
+      (seg2a.2.2.1 <<< (1 * (608 * 8192 + 608 * 8192))) =
+      word (2 ^ 1) (1232 * 8192) (fun i => gk 1 (0 + i)) := by
     rw [s0.2.2.1 rfl, s1.2.2.1 rfl, s2a.2.2.1 rfl]
-    have h12 : word (2 ^ 16) (608 * 8192) (fun i => gk 1 (0 * 8192 + i)) +
-        (word (2 ^ 16) (608 * 8192) (fun i => gk 1 (608 * 8192 + i)) <<< (16 * (608 * 8192))) =
-        word (2 ^ 16) (608 * 8192 + 608 * 8192) (gk 1) :=
-      word_shl_concatW 16 (608 * 8192) (608 * 8192) _ _ (gk 1)
+    have h12 : word (2 ^ 1) (608 * 8192) (fun i => gk 1 (0 * 8192 + i)) +
+        (word (2 ^ 1) (608 * 8192) (fun i => gk 1 (608 * 8192 + i)) <<< (1 * (608 * 8192))) =
+        word (2 ^ 1) (608 * 8192 + 608 * 8192) (gk 1) :=
+      word_shl_concatT 1 (608 * 8192) (608 * 8192) _ _ (gk 1)
         (fun i _ => congrArg (gk 1) (by ring)) (fun j _ => rfl)
     rw [h12]
     have hc1 : 1232 * 8192 = (608 * 8192 + 608 * 8192) + 16 * 8192 := by decide
     conv_rhs => arg 2; rw [hc1]
-    exact word_shl_concatW 16 (608 * 8192 + 608 * 8192) (16 * 8192) _ _ (fun i => gk 1 (0 + i))
+    exact word_shl_concatT 1 (608 * 8192 + 608 * 8192) (16 * 8192) _ _ (fun i => gk 1 (0 + i))
       (fun i _ => congrArg (gk 1) (by ring)) (fun j _ => congrArg (gk 1) (by ring))
-  have hch1_eq : unpackRowsFuel 16 24 13 8192 uctx.sp16 11 1232
-      (seg0.2.2.1 + (seg1.2.2.1 <<< (16 * (608 * 8192))) + (seg2a.2.2.1 <<< (16 * (608 * 8192 + 608 * 8192)))) =
+  have hgk_lt1 : ∀ i < 1232 * 8192, gk 1 (0 + i) < 2 ^ 1 := fun i hi => by
+    rw [Nat.zero_add]
+    by_cases h0 : i < 608 * 8192
+    · simpa using s0.2.2.2.2.2.2.1 rfl i h0
+    by_cases h1 : i < 1216 * 8192
+    · have h := s1.2.2.2.2.2.2.1 rfl (i - 608 * 8192) (by omega)
+      rwa [show 608 * 8192 + (i - 608 * 8192) = i by omega] at h
+    · have h := s2a.2.2.2.2.2.2.1 rfl (i - 1216 * 8192) (by omega)
+      rwa [show 1216 * 8192 + (i - 1216 * 8192) = i by omega] at h
+  have hch1_eq : unpackRowsFuel 1 24 13 8192 cctx.spC1 11 1232
+      (seg0.2.2.1 + (seg1.2.2.1 <<< (1 * (608 * 8192))) + (seg2a.2.2.1 <<< (1 * (608 * 8192 + 608 * 8192)))) =
       word (2 ^ 24) cLen (gk 1) := by
-    rw [hch1_16, huc 11 1232 0 (by decide)]
+    rw [hch1_1]
+    have hu := unpackRowsFuel_spec (Win := 1) (Wout := 24) (D := 13) (rowLen := 8192) (sp := cctx.spC1)
+      (by decide) (by decide) (by decide) hcctx.2.2 (gk 1) 11 1232 0 (by decide) hgk_lt1
+    rw [hu]
     apply M7e.BaseSieve.word_congr; intro r _; simp
-  have ⟨hP1_eq, hQ1_eq⟩ := base_PQ_combine24 (fk 1)
+  have ⟨hP1_eq, hQ1_eq⟩ := base_PQ_combineT (fk 1)
     s0.2.2.2.1 s1.2.2.2.1 s2a.2.2.2.1 s2b.2.2.2.1 s3.2.2.2.1 s4.2.2.2.1
     s0.2.2.2.2.1 s1.2.2.2.2.1 s2a.2.2.2.2.1 s2b.2.2.2.2.1 s3.2.2.2.2.1 s4.2.2.2.2.1
-  unfold BaseData.Valid baseDataOfSegs24; dsimp only
+  unfold BaseData.Valid baseDataOfAll24; dsimp only
   refine ⟨hh0_eq, hh1_eq, hh2_eq, hh3_eq, hh4_eq, hch1_eq, hfk24, hgk24, hP1_eq, hQ1_eq, ?_⟩
   exact (congrArg (· + 1) hP1_eq).trans ((Nat.add_comm (∑ i ∈ range lenB, fk 1 i) 1).trans wheelCount_B_val.symm)
 
@@ -16586,18 +14465,6 @@ def h2C5F (bd : BaseData) : ℕ :=
 theorem h2C5F_eq (bd : BaseData) : h2C5F bd = (computeH2 bd).c5 := by
   unfold h2C5F computeH2; simp only [bindNat_eq, mulLowNS_eq]; rfl
 
-def pqAndSplit2P (pctx : M7e.ProfileCtxMod.ProfileCtx) (c5 : ℕ) : (ℕ × ℕ) × List ℕ :=
-  (M7e.PQProfile.pqTree24 pctx.b48 pctx.b48sq pctx.mask24_48_4096
-    (initPos2 - 5 * L) (truncLow24S (initPos2 - 5 * L) c5),
-   M7e.StreamProfile.splitRange24 65536 st2StartBlk st2NBlks c5)
-
-theorem pqAndSplit2P_eq (pctx : M7e.ProfileCtxMod.ProfileCtx) (c5 : ℕ) :
-    pqAndSplit2P pctx c5 =
-      (M7e.PQProfile.pqTree24 pctx.b48 pctx.b48sq pctx.mask24_48_4096
-        (initPos2 - 5 * L) (truncLow24 (initPos2 - 5 * L) c5),
-       M7e.StreamProfile.splitRange24 65536 st2StartBlk st2NBlks c5) := by
-  unfold pqAndSplit2P; rw [truncLow24S_eq]
-
 -- H3 chunk evaluators
 def computeH2UpTo2F (h10 h11 h12 : ℕ) : ℕ × ℕ × ℕ :=
   match mulSplitLP h10 h10 with
@@ -16710,19 +14577,6 @@ theorem computeH3C4F_eq (bd : BaseData) : computeH3C4F bd = (computeH3 bd (compu
   unfold computeH3C4F; simp only [bindNat_eq]
   rw [computeH2UpTo4F_eq]; unfold computeH3; simp only [mulLowNS_eq]; rfl
 
-def stage2H3St3F (pctx : M7e.ProfileCtxMod.ProfileCtx) (bd : BaseData) : (ℕ × ℕ) × List ℕ :=
-  let c4 := computeH3C4F bd
-  (M7e.PQProfile.pqTree24 pctx.b48 pctx.b48sq pctx.mask24_48_4096
-    (initPos3 - 4 * L) (truncLow24S (initPos3 - 4 * L) c4),
-   M7e.StreamProfile.splitRange24 65536 st3StartBlk st3NBlks c4)
-
-theorem stage2H3St3F_eq (pctx : M7e.ProfileCtxMod.ProfileCtx) (bd : BaseData) :
-    stage2H3St3F pctx bd =
-      (M7e.PQProfile.pqTree24 pctx.b48 pctx.b48sq pctx.mask24_48_4096
-        (initPos3 - 4 * L) (truncLow24 (initPos3 - 4 * L) (computeH3 bd (computeH2 bd)).c4),
-       M7e.StreamProfile.splitRange24 65536 st3StartBlk st3NBlks (computeH3 bd (computeH2 bd)).c4) := by
-  unfold stage2H3St3F; dsimp only; rw [computeH3C4F_eq, truncLow24S_eq]
-
 -- H4 chunk evaluators
 def h4C0F (bd : BaseData) : ℕ :=
   bindNat bd.h1_0 fun h10 =>
@@ -16767,18 +14621,6 @@ def h4C3F (bd : BaseData) : ℕ :=
 theorem h4C3F_eq (bd : BaseData) : h4C3F bd = (computeH4 (computeH2 bd)).c3 := by
   unfold h4C3F; simp only [bindNat_eq]
   rw [computeH2UpTo3F_eq]; unfold computeH4; simp only [mulLowNS_eq]; rfl
-
-def pqAndSplit4P (pctx : M7e.ProfileCtxMod.ProfileCtx) (c3 : ℕ) : (ℕ × ℕ) × List ℕ :=
-  (M7e.PQProfile.pqTree24 pctx.b48 pctx.b48sq pctx.mask24_48_4096
-    (initPos4 - 3 * L) (truncLow24S (initPos4 - 3 * L) c3),
-   M7e.StreamProfile.splitRange24 65536 st4StartBlk st4NBlks c3)
-
-theorem pqAndSplit4P_eq (pctx : M7e.ProfileCtxMod.ProfileCtx) (c3 : ℕ) :
-    pqAndSplit4P pctx c3 =
-      (M7e.PQProfile.pqTree24 pctx.b48 pctx.b48sq pctx.mask24_48_4096
-        (initPos4 - 3 * L) (truncLow24 (initPos4 - 3 * L) c3),
-       M7e.StreamProfile.splitRange24 65536 st4StartBlk st4NBlks c3) := by
-  unfold pqAndSplit4P; rw [truncLow24S_eq]
 
 -- H5 chunk evaluators
 def computeH4UpTo2F (h20 h21 h22 : ℕ) : ℕ × ℕ × ℕ :=
@@ -16832,18 +14674,6 @@ theorem h5C2F_eq (bd : BaseData) : h5C2F bd = (computeH5 bd (computeH4 (computeH
   rw [computeH2UpTo2F_eq, computeH4UpTo2F_eq]
   unfold computeH5; simp only [mulLowNS_eq]; rfl
 
-def pqAndSplit5P (pctx : M7e.ProfileCtxMod.ProfileCtx) (c2 : ℕ) : (ℕ × ℕ) × List ℕ :=
-  (M7e.PQProfile.pqTree24 pctx.b48 pctx.b48sq pctx.mask24_48_4096
-    (initPos5 - 2 * L) (truncLow24S (initPos5 - 2 * L) c2),
-   M7e.StreamProfile.splitRange24 65536 st5StartBlk st5NBlks c2)
-
-theorem pqAndSplit5P_eq (pctx : M7e.ProfileCtxMod.ProfileCtx) (c2 : ℕ) :
-    pqAndSplit5P pctx c2 =
-      (M7e.PQProfile.pqTree24 pctx.b48 pctx.b48sq pctx.mask24_48_4096
-        (initPos5 - 2 * L) (truncLow24 (initPos5 - 2 * L) c2),
-       M7e.StreamProfile.splitRange24 65536 st5StartBlk st5NBlks c2) := by
-  unfold pqAndSplit5P; rw [truncLow24S_eq]
-
 end M7e.Exec2
 end
 
@@ -16862,11 +14692,22 @@ def cachedSieveCtx : {v : M7e.SievePipeline.SieveCtx // v = mkSieveCtx} := by
 theorem cachedSieveCtx_valid : SieveCtxValid cachedSieveCtx.val := by
   rw [cachedSieveCtx.property]; exact mkSieveCtx_valid
 
+theorem cachedSieveCtx_cm24 :
+    cachedSieveCtx.val.cm96 = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask 24 96 15 15 :=
+  cachedSieveCtx_valid.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+
+theorem cachedSieveCtx_cmC1 :
+    cachedSieveCtx.val.cm384 = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask 1 384 13 13 :=
+  cachedSieveCtx_valid.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def cachedCm24 : {v : List ℕ // v = M7e.Stage1.compactMasks M7e.BaseSieve.compactMask 24 96 15 15} := by
+def cachedCoarse1Ctx : {v : Coarse1Ctx // v = mkCoarse1Ctx} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
+
+theorem cachedCoarse1Ctx_valid : cachedCoarse1Ctx.val.Valid := by
+  rw [cachedCoarse1Ctx.property]; exact mkCoarse1Ctx_valid
 
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
@@ -16879,1826 +14720,1240 @@ theorem cachedProfileCtx_valid : cachedProfileCtx.val.Valid := by
 
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def cachedUnpackCtx : {v : UnpackCtx // v = mkUnpackCtx} := by
+def sb_000 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 0 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_001 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 16 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_002 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 32 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_003 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 48 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_004 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 64 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_005 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 80 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_006 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 96 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_007 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 112 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_008 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 128 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_009 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 144 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_010 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 160 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_011 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 176 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_012 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 192 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_013 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 208 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_014 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 224 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_015 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 240 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_016 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 256 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_017 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 272 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_018 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 288 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_019 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 304 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_020 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 320 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_021 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 336 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_022 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 352 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_023 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 368 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_024 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 384 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_025 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 400 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_026 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 416 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_027 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 432 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_028 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 448 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_029 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 464 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_030 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 480 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_031 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 496 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_032 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 512 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_033 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 528 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_034 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 544 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_035 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 560 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_036 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 576 16} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_037 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 592 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 
-theorem cachedUnpackCtx_valid : cachedUnpackCtx.val.Valid := by
-  rw [cachedUnpackCtx.property]; exact mkUnpackCtx_valid
+def seg0 : Bool × ℕ × ℕ × ℕ × ℕ := (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_000.val sb_001.val 16 true) (mergeSieveResT 24 1 sb_002.val sb_003.val 16 true) 32 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_004.val sb_005.val 16 true) (mergeSieveResT 24 1 sb_006.val (mergeSieveResT 24 1 sb_007.val sb_008.val 16 true) 16 true) 32 true) 64 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_009.val sb_010.val 16 true) (mergeSieveResT 24 1 sb_011.val (mergeSieveResT 24 1 sb_012.val sb_013.val 16 true) 16 true) 32 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_014.val sb_015.val 16 true) (mergeSieveResT 24 1 sb_016.val (mergeSieveResT 24 1 sb_017.val sb_018.val 16 true) 16 true) 32 true) 80 true) 144 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_019.val sb_020.val 16 true) (mergeSieveResT 24 1 sb_021.val sb_022.val 16 true) 32 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_023.val sb_024.val 16 true) (mergeSieveResT 24 1 sb_025.val (mergeSieveResT 24 1 sb_026.val sb_027.val 16 true) 16 true) 32 true) 64 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_028.val sb_029.val 16 true) (mergeSieveResT 24 1 sb_030.val (mergeSieveResT 24 1 sb_031.val sb_032.val 16 true) 16 true) 32 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_033.val sb_034.val 16 true) (mergeSieveResT 24 1 sb_035.val (mergeSieveResT 24 1 sb_036.val sb_037.val 16 true) 16 true) 32 true) 80 true) 144 true) 304 true)
 
-theorem mergeSieveRes_valid_eq {wantCoarse : Bool} {sr n1 sr2 n2 tot : ℕ}
-    {b1 b2 : Bool × ℕ × ℕ × ℕ × ℕ}
-    (hsr : sr + n1 = sr2) (htot : n1 + n2 = tot)
-    (h1 : SieveSegValid wantCoarse sr n1 b1) (h2 : SieveSegValid wantCoarse sr2 n2 b2) :
-    SieveSegValid wantCoarse sr tot (mergeSieveRes b1 b2 n1 wantCoarse) := by
-  subst hsr; subst htot; exact mergeSieveRes_valid h1 h2
+theorem seg0_valid : SieveSegValidT 24 1 true 0 608 seg0 :=
+  (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 0) (n1 := 304) (sr2 := 304) (n2 := 304) (tot := 608) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 0) (n1 := 144) (sr2 := 144) (n2 := 160) (tot := 304) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 0) (n1 := 64) (sr2 := 64) (n2 := 80) (tot := 144) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 0) (n1 := 32) (sr2 := 32) (n2 := 32) (tot := 64) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 0) (n1 := 16) (sr2 := 16) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 0 16 sb_000.val (by decide) sb_000.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 16 16 sb_001.val (by decide) sb_001.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 32) (n1 := 16) (sr2 := 48) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 32 16 sb_002.val (by decide) sb_002.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 48 16 sb_003.val (by decide) sb_003.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 64) (n1 := 32) (sr2 := 96) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 64) (n1 := 16) (sr2 := 80) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 64 16 sb_004.val (by decide) sb_004.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 80 16 sb_005.val (by decide) sb_005.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 96) (n1 := 16) (sr2 := 112) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 96 16 sb_006.val (by decide) sb_006.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 112) (n1 := 16) (sr2 := 128) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 112 16 sb_007.val (by decide) sb_007.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 128 16 sb_008.val (by decide) sb_008.property rfl))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 144) (n1 := 80) (sr2 := 224) (n2 := 80) (tot := 160) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 144) (n1 := 32) (sr2 := 176) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 144) (n1 := 16) (sr2 := 160) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 144 16 sb_009.val (by decide) sb_009.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 160 16 sb_010.val (by decide) sb_010.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 176) (n1 := 16) (sr2 := 192) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 176 16 sb_011.val (by decide) sb_011.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 192) (n1 := 16) (sr2 := 208) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 192 16 sb_012.val (by decide) sb_012.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 208 16 sb_013.val (by decide) sb_013.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 224) (n1 := 32) (sr2 := 256) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 224) (n1 := 16) (sr2 := 240) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 224 16 sb_014.val (by decide) sb_014.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 240 16 sb_015.val (by decide) sb_015.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 256) (n1 := 16) (sr2 := 272) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 256 16 sb_016.val (by decide) sb_016.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 272) (n1 := 16) (sr2 := 288) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 272 16 sb_017.val (by decide) sb_017.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 288 16 sb_018.val (by decide) sb_018.property rfl)))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 304) (n1 := 144) (sr2 := 448) (n2 := 160) (tot := 304) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 304) (n1 := 64) (sr2 := 368) (n2 := 80) (tot := 144) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 304) (n1 := 32) (sr2 := 336) (n2 := 32) (tot := 64) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 304) (n1 := 16) (sr2 := 320) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 304 16 sb_019.val (by decide) sb_019.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 320 16 sb_020.val (by decide) sb_020.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 336) (n1 := 16) (sr2 := 352) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 336 16 sb_021.val (by decide) sb_021.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 352 16 sb_022.val (by decide) sb_022.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 368) (n1 := 32) (sr2 := 400) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 368) (n1 := 16) (sr2 := 384) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 368 16 sb_023.val (by decide) sb_023.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 384 16 sb_024.val (by decide) sb_024.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 400) (n1 := 16) (sr2 := 416) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 400 16 sb_025.val (by decide) sb_025.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 416) (n1 := 16) (sr2 := 432) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 416 16 sb_026.val (by decide) sb_026.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 432 16 sb_027.val (by decide) sb_027.property rfl))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 448) (n1 := 80) (sr2 := 528) (n2 := 80) (tot := 160) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 448) (n1 := 32) (sr2 := 480) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 448) (n1 := 16) (sr2 := 464) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 448 16 sb_028.val (by decide) sb_028.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 464 16 sb_029.val (by decide) sb_029.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 480) (n1 := 16) (sr2 := 496) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 480 16 sb_030.val (by decide) sb_030.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 496) (n1 := 16) (sr2 := 512) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 496 16 sb_031.val (by decide) sb_031.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 512 16 sb_032.val (by decide) sb_032.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 528) (n1 := 32) (sr2 := 560) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 528) (n1 := 16) (sr2 := 544) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 528 16 sb_033.val (by decide) sb_033.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 544 16 sb_034.val (by decide) sb_034.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 560) (n1 := 16) (sr2 := 576) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 560 16 sb_035.val (by decide) sb_035.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 576) (n1 := 16) (sr2 := 592) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 576 16 sb_036.val (by decide) sb_036.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 592 16 sb_037.val (by decide) sb_037.property rfl)))))))
 
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_000 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 0 16} := by
+def sb_038 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 608 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_001 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 16 16} := by
+def sb_039 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 624 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_002 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 32 16} := by
+def sb_040 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 640 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_003 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 48 16} := by
+def sb_041 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 656 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_004 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 64 16} := by
+def sb_042 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 672 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_005 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 80 16} := by
+def sb_043 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 688 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_006 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 96 16} := by
+def sb_044 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 704 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_007 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 112 16} := by
+def sb_045 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 720 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_008 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 128 16} := by
+def sb_046 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 736 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_009 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 144 16} := by
+def sb_047 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 752 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_010 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 160 16} := by
+def sb_048 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 768 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_011 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 176 16} := by
+def sb_049 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 784 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_012 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 192 16} := by
+def sb_050 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 800 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_013 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 208 16} := by
+def sb_051 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 816 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_014 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 224 16} := by
+def sb_052 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 832 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_015 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 240 16} := by
+def sb_053 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 848 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_016 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 256 16} := by
+def sb_054 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 864 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_017 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 272 16} := by
+def sb_055 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 880 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_018 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 288 16} := by
+def sb_056 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 896 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_019 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 304 16} := by
+def sb_057 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 912 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_020 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 320 16} := by
+def sb_058 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 928 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_021 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 336 16} := by
+def sb_059 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 944 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_022 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 352 16} := by
+def sb_060 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 960 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_023 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 368 16} := by
+def sb_061 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 976 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_024 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 384 16} := by
+def sb_062 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 992 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_025 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 400 16} := by
+def sb_063 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1008 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_026 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 416 16} := by
+def sb_064 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1024 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_027 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 432 16} := by
+def sb_065 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1040 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_028 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 448 16} := by
+def sb_066 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1056 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_029 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 464 16} := by
+def sb_067 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1072 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_030 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 480 16} := by
+def sb_068 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1088 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_031 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 496 16} := by
+def sb_069 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1104 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_032 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 512 16} := by
+def sb_070 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1120 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_033 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 528 16} := by
+def sb_071 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1136 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_034 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 544 16} := by
+def sb_072 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1152 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_035 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 560 16} := by
+def sb_073 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1168 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_036 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 576 16} := by
+def sb_074 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1184 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_037 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) true 5 592 16} := by
+def sb_075 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1200 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 
-def seg0 : Bool × ℕ × ℕ × ℕ × ℕ := (mergeSieveRes (mergeSieveRes (mergeSieveRes (mergeSieveRes (mergeSieveRes sb_000.val sb_001.val 16 true) (mergeSieveRes sb_002.val sb_003.val 16 true) 32 true) (mergeSieveRes (mergeSieveRes sb_004.val sb_005.val 16 true) (mergeSieveRes sb_006.val (mergeSieveRes sb_007.val sb_008.val 16 true) 16 true) 32 true) 64 true) (mergeSieveRes (mergeSieveRes (mergeSieveRes sb_009.val sb_010.val 16 true) (mergeSieveRes sb_011.val (mergeSieveRes sb_012.val sb_013.val 16 true) 16 true) 32 true) (mergeSieveRes (mergeSieveRes sb_014.val sb_015.val 16 true) (mergeSieveRes sb_016.val (mergeSieveRes sb_017.val sb_018.val 16 true) 16 true) 32 true) 80 true) 144 true) (mergeSieveRes (mergeSieveRes (mergeSieveRes (mergeSieveRes sb_019.val sb_020.val 16 true) (mergeSieveRes sb_021.val sb_022.val 16 true) 32 true) (mergeSieveRes (mergeSieveRes sb_023.val sb_024.val 16 true) (mergeSieveRes sb_025.val (mergeSieveRes sb_026.val sb_027.val 16 true) 16 true) 32 true) 64 true) (mergeSieveRes (mergeSieveRes (mergeSieveRes sb_028.val sb_029.val 16 true) (mergeSieveRes sb_030.val (mergeSieveRes sb_031.val sb_032.val 16 true) 16 true) 32 true) (mergeSieveRes (mergeSieveRes sb_033.val sb_034.val 16 true) (mergeSieveRes sb_035.val (mergeSieveRes sb_036.val sb_037.val 16 true) 16 true) 32 true) 80 true) 144 true) 304 true)
+def seg1 : Bool × ℕ × ℕ × ℕ × ℕ := (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_038.val sb_039.val 16 true) (mergeSieveResT 24 1 sb_040.val sb_041.val 16 true) 32 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_042.val sb_043.val 16 true) (mergeSieveResT 24 1 sb_044.val (mergeSieveResT 24 1 sb_045.val sb_046.val 16 true) 16 true) 32 true) 64 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_047.val sb_048.val 16 true) (mergeSieveResT 24 1 sb_049.val (mergeSieveResT 24 1 sb_050.val sb_051.val 16 true) 16 true) 32 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_052.val sb_053.val 16 true) (mergeSieveResT 24 1 sb_054.val (mergeSieveResT 24 1 sb_055.val sb_056.val 16 true) 16 true) 32 true) 80 true) 144 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_057.val sb_058.val 16 true) (mergeSieveResT 24 1 sb_059.val sb_060.val 16 true) 32 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_061.val sb_062.val 16 true) (mergeSieveResT 24 1 sb_063.val (mergeSieveResT 24 1 sb_064.val sb_065.val 16 true) 16 true) 32 true) 64 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_066.val sb_067.val 16 true) (mergeSieveResT 24 1 sb_068.val (mergeSieveResT 24 1 sb_069.val sb_070.val 16 true) 16 true) 32 true) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_071.val sb_072.val 16 true) (mergeSieveResT 24 1 sb_073.val (mergeSieveResT 24 1 sb_074.val sb_075.val 16 true) 16 true) 32 true) 80 true) 144 true) 304 true)
 
-theorem seg0_valid : SieveSegValid true 0 608 seg0 :=
-  (mergeSieveRes_valid_eq (sr := 0) (n1 := 304) (sr2 := 304) (n2 := 304) (tot := 608) rfl rfl (mergeSieveRes_valid_eq (sr := 0) (n1 := 144) (sr2 := 144) (n2 := 160) (tot := 304) rfl rfl (mergeSieveRes_valid_eq (sr := 0) (n1 := 64) (sr2 := 64) (n2 := 80) (tot := 144) rfl rfl (mergeSieveRes_valid_eq (sr := 0) (n1 := 32) (sr2 := 32) (n2 := 32) (tot := 64) rfl rfl (mergeSieveRes_valid_eq (sr := 0) (n1 := 16) (sr2 := 16) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 0 16 sb_000.val (by decide) sb_000.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 16 16 sb_001.val (by decide) sb_001.property rfl)) (mergeSieveRes_valid_eq (sr := 32) (n1 := 16) (sr2 := 48) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 32 16 sb_002.val (by decide) sb_002.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 48 16 sb_003.val (by decide) sb_003.property rfl))) (mergeSieveRes_valid_eq (sr := 64) (n1 := 32) (sr2 := 96) (n2 := 48) (tot := 80) rfl rfl (mergeSieveRes_valid_eq (sr := 64) (n1 := 16) (sr2 := 80) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 64 16 sb_004.val (by decide) sb_004.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 80 16 sb_005.val (by decide) sb_005.property rfl)) (mergeSieveRes_valid_eq (sr := 96) (n1 := 16) (sr2 := 112) (n2 := 32) (tot := 48) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 96 16 sb_006.val (by decide) sb_006.property rfl) (mergeSieveRes_valid_eq (sr := 112) (n1 := 16) (sr2 := 128) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 112 16 sb_007.val (by decide) sb_007.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 128 16 sb_008.val (by decide) sb_008.property rfl))))) (mergeSieveRes_valid_eq (sr := 144) (n1 := 80) (sr2 := 224) (n2 := 80) (tot := 160) rfl rfl (mergeSieveRes_valid_eq (sr := 144) (n1 := 32) (sr2 := 176) (n2 := 48) (tot := 80) rfl rfl (mergeSieveRes_valid_eq (sr := 144) (n1 := 16) (sr2 := 160) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 144 16 sb_009.val (by decide) sb_009.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 160 16 sb_010.val (by decide) sb_010.property rfl)) (mergeSieveRes_valid_eq (sr := 176) (n1 := 16) (sr2 := 192) (n2 := 32) (tot := 48) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 176 16 sb_011.val (by decide) sb_011.property rfl) (mergeSieveRes_valid_eq (sr := 192) (n1 := 16) (sr2 := 208) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 192 16 sb_012.val (by decide) sb_012.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 208 16 sb_013.val (by decide) sb_013.property rfl)))) (mergeSieveRes_valid_eq (sr := 224) (n1 := 32) (sr2 := 256) (n2 := 48) (tot := 80) rfl rfl (mergeSieveRes_valid_eq (sr := 224) (n1 := 16) (sr2 := 240) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 224 16 sb_014.val (by decide) sb_014.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 240 16 sb_015.val (by decide) sb_015.property rfl)) (mergeSieveRes_valid_eq (sr := 256) (n1 := 16) (sr2 := 272) (n2 := 32) (tot := 48) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 256 16 sb_016.val (by decide) sb_016.property rfl) (mergeSieveRes_valid_eq (sr := 272) (n1 := 16) (sr2 := 288) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 272 16 sb_017.val (by decide) sb_017.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 288 16 sb_018.val (by decide) sb_018.property rfl)))))) (mergeSieveRes_valid_eq (sr := 304) (n1 := 144) (sr2 := 448) (n2 := 160) (tot := 304) rfl rfl (mergeSieveRes_valid_eq (sr := 304) (n1 := 64) (sr2 := 368) (n2 := 80) (tot := 144) rfl rfl (mergeSieveRes_valid_eq (sr := 304) (n1 := 32) (sr2 := 336) (n2 := 32) (tot := 64) rfl rfl (mergeSieveRes_valid_eq (sr := 304) (n1 := 16) (sr2 := 320) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 304 16 sb_019.val (by decide) sb_019.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 320 16 sb_020.val (by decide) sb_020.property rfl)) (mergeSieveRes_valid_eq (sr := 336) (n1 := 16) (sr2 := 352) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 336 16 sb_021.val (by decide) sb_021.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 352 16 sb_022.val (by decide) sb_022.property rfl))) (mergeSieveRes_valid_eq (sr := 368) (n1 := 32) (sr2 := 400) (n2 := 48) (tot := 80) rfl rfl (mergeSieveRes_valid_eq (sr := 368) (n1 := 16) (sr2 := 384) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 368 16 sb_023.val (by decide) sb_023.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 384 16 sb_024.val (by decide) sb_024.property rfl)) (mergeSieveRes_valid_eq (sr := 400) (n1 := 16) (sr2 := 416) (n2 := 32) (tot := 48) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 400 16 sb_025.val (by decide) sb_025.property rfl) (mergeSieveRes_valid_eq (sr := 416) (n1 := 16) (sr2 := 432) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 416 16 sb_026.val (by decide) sb_026.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 432 16 sb_027.val (by decide) sb_027.property rfl))))) (mergeSieveRes_valid_eq (sr := 448) (n1 := 80) (sr2 := 528) (n2 := 80) (tot := 160) rfl rfl (mergeSieveRes_valid_eq (sr := 448) (n1 := 32) (sr2 := 480) (n2 := 48) (tot := 80) rfl rfl (mergeSieveRes_valid_eq (sr := 448) (n1 := 16) (sr2 := 464) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 448 16 sb_028.val (by decide) sb_028.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 464 16 sb_029.val (by decide) sb_029.property rfl)) (mergeSieveRes_valid_eq (sr := 480) (n1 := 16) (sr2 := 496) (n2 := 32) (tot := 48) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 480 16 sb_030.val (by decide) sb_030.property rfl) (mergeSieveRes_valid_eq (sr := 496) (n1 := 16) (sr2 := 512) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 496 16 sb_031.val (by decide) sb_031.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 512 16 sb_032.val (by decide) sb_032.property rfl)))) (mergeSieveRes_valid_eq (sr := 528) (n1 := 32) (sr2 := 560) (n2 := 48) (tot := 80) rfl rfl (mergeSieveRes_valid_eq (sr := 528) (n1 := 16) (sr2 := 544) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 528 16 sb_033.val (by decide) sb_033.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 544 16 sb_034.val (by decide) sb_034.property rfl)) (mergeSieveRes_valid_eq (sr := 560) (n1 := 16) (sr2 := 576) (n2 := 32) (tot := 48) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 560 16 sb_035.val (by decide) sb_035.property rfl) (mergeSieveRes_valid_eq (sr := 576) (n1 := 16) (sr2 := 592) (n2 := 16) (tot := 32) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 576 16 sb_036.val (by decide) sb_036.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid true 5 592 16 sb_037.val (by decide) sb_037.property rfl)))))))
-
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_038 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 608 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_039 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 616 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_040 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 624 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_041 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 632 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_042 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 640 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_043 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 648 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_044 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 656 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_045 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 664 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_046 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 672 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_047 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 680 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_048 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 688 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_049 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 696 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_050 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 704 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_051 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 712 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_052 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 720 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_053 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 728 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_054 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 736 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_055 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 744 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_056 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 752 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_057 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 760 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_058 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 768 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_059 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 776 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_060 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 784 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_061 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 792 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_062 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 800 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_063 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 808 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_064 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 816 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_065 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 824 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_066 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 832 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_067 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 840 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_068 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 848 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_069 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 856 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_070 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 864 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_071 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 872 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_072 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 880 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_073 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 888 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_074 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 896 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_075 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 904 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_076 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 912 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_077 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 920 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_078 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 928 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_079 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 936 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_080 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 944 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_081 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 952 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_082 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 960 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_083 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 968 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_084 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 976 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_085 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 984 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_086 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 992 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_087 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1000 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_088 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1008 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_089 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1016 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_090 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1024 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_091 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1032 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_092 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1040 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_093 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1048 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_094 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1056 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_095 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1064 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_096 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1072 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_097 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1080 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_098 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1088 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_099 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1096 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_100 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1104 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_101 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1112 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_102 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1120 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_103 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1128 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_104 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1136 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_105 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1144 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_106 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1152 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_107 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1160 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_108 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1168 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_109 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1176 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_110 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1184 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_111 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1192 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_112 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1200 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_113 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1208 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-
-def seg1 : Bool × ℕ × ℕ × ℕ × ℕ := (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_038.val sb_039.val 8 true) (mergeSieveResW 24 sb_040.val sb_041.val 8 true) 16 true) (mergeSieveResW 24 (mergeSieveResW 24 sb_042.val sb_043.val 8 true) (mergeSieveResW 24 sb_044.val (mergeSieveResW 24 sb_045.val sb_046.val 8 true) 8 true) 16 true) 32 true) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_047.val sb_048.val 8 true) (mergeSieveResW 24 sb_049.val (mergeSieveResW 24 sb_050.val sb_051.val 8 true) 8 true) 16 true) (mergeSieveResW 24 (mergeSieveResW 24 sb_052.val sb_053.val 8 true) (mergeSieveResW 24 sb_054.val (mergeSieveResW 24 sb_055.val sb_056.val 8 true) 8 true) 16 true) 40 true) 72 true) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_057.val sb_058.val 8 true) (mergeSieveResW 24 sb_059.val sb_060.val 8 true) 16 true) (mergeSieveResW 24 (mergeSieveResW 24 sb_061.val sb_062.val 8 true) (mergeSieveResW 24 sb_063.val (mergeSieveResW 24 sb_064.val sb_065.val 8 true) 8 true) 16 true) 32 true) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_066.val sb_067.val 8 true) (mergeSieveResW 24 sb_068.val (mergeSieveResW 24 sb_069.val sb_070.val 8 true) 8 true) 16 true) (mergeSieveResW 24 (mergeSieveResW 24 sb_071.val sb_072.val 8 true) (mergeSieveResW 24 sb_073.val (mergeSieveResW 24 sb_074.val sb_075.val 8 true) 8 true) 16 true) 40 true) 72 true) 152 true) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_076.val sb_077.val 8 true) (mergeSieveResW 24 sb_078.val sb_079.val 8 true) 16 true) (mergeSieveResW 24 (mergeSieveResW 24 sb_080.val sb_081.val 8 true) (mergeSieveResW 24 sb_082.val (mergeSieveResW 24 sb_083.val sb_084.val 8 true) 8 true) 16 true) 32 true) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_085.val sb_086.val 8 true) (mergeSieveResW 24 sb_087.val (mergeSieveResW 24 sb_088.val sb_089.val 8 true) 8 true) 16 true) (mergeSieveResW 24 (mergeSieveResW 24 sb_090.val sb_091.val 8 true) (mergeSieveResW 24 sb_092.val (mergeSieveResW 24 sb_093.val sb_094.val 8 true) 8 true) 16 true) 40 true) 72 true) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_095.val sb_096.val 8 true) (mergeSieveResW 24 sb_097.val sb_098.val 8 true) 16 true) (mergeSieveResW 24 (mergeSieveResW 24 sb_099.val sb_100.val 8 true) (mergeSieveResW 24 sb_101.val (mergeSieveResW 24 sb_102.val sb_103.val 8 true) 8 true) 16 true) 32 true) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_104.val sb_105.val 8 true) (mergeSieveResW 24 sb_106.val (mergeSieveResW 24 sb_107.val sb_108.val 8 true) 8 true) 16 true) (mergeSieveResW 24 (mergeSieveResW 24 sb_109.val sb_110.val 8 true) (mergeSieveResW 24 sb_111.val (mergeSieveResW 24 sb_112.val sb_113.val 8 true) 8 true) 16 true) 40 true) 72 true) 152 true) 304 true)
-
-theorem seg1_valid : SieveSegValidW 24 true 608 608 seg1 :=
-  (mergeSieveResW_valid_eq (wf := 24) (sr := 608) (n1 := 304) (sr2 := 912) (n2 := 304) (tot := 608) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 608) (n1 := 152) (sr2 := 760) (n2 := 152) (tot := 304) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 608) (n1 := 72) (sr2 := 680) (n2 := 80) (tot := 152) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 608) (n1 := 32) (sr2 := 640) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 608) (n1 := 16) (sr2 := 624) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 608) (n1 := 8) (sr2 := 616) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 608 8 sb_038.val (by decide) sb_038.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 616 8 sb_039.val (by decide) sb_039.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 624) (n1 := 8) (sr2 := 632) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 624 8 sb_040.val (by decide) sb_040.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 632 8 sb_041.val (by decide) sb_041.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 640) (n1 := 16) (sr2 := 656) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 640) (n1 := 8) (sr2 := 648) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 640 8 sb_042.val (by decide) sb_042.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 648 8 sb_043.val (by decide) sb_043.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 656) (n1 := 8) (sr2 := 664) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 656 8 sb_044.val (by decide) sb_044.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 664) (n1 := 8) (sr2 := 672) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 664 8 sb_045.val (by decide) sb_045.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 672 8 sb_046.val (by decide) sb_046.property rfl))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 680) (n1 := 40) (sr2 := 720) (n2 := 40) (tot := 80) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 680) (n1 := 16) (sr2 := 696) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 680) (n1 := 8) (sr2 := 688) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 680 8 sb_047.val (by decide) sb_047.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 688 8 sb_048.val (by decide) sb_048.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 696) (n1 := 8) (sr2 := 704) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 696 8 sb_049.val (by decide) sb_049.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 704) (n1 := 8) (sr2 := 712) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 704 8 sb_050.val (by decide) sb_050.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 712 8 sb_051.val (by decide) sb_051.property rfl)))) (mergeSieveResW_valid_eq (wf := 24) (sr := 720) (n1 := 16) (sr2 := 736) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 720) (n1 := 8) (sr2 := 728) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 720 8 sb_052.val (by decide) sb_052.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 728 8 sb_053.val (by decide) sb_053.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 736) (n1 := 8) (sr2 := 744) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 736 8 sb_054.val (by decide) sb_054.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 744) (n1 := 8) (sr2 := 752) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 744 8 sb_055.val (by decide) sb_055.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 752 8 sb_056.val (by decide) sb_056.property rfl)))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 760) (n1 := 72) (sr2 := 832) (n2 := 80) (tot := 152) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 760) (n1 := 32) (sr2 := 792) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 760) (n1 := 16) (sr2 := 776) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 760) (n1 := 8) (sr2 := 768) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 760 8 sb_057.val (by decide) sb_057.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 768 8 sb_058.val (by decide) sb_058.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 776) (n1 := 8) (sr2 := 784) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 776 8 sb_059.val (by decide) sb_059.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 784 8 sb_060.val (by decide) sb_060.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 792) (n1 := 16) (sr2 := 808) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 792) (n1 := 8) (sr2 := 800) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 792 8 sb_061.val (by decide) sb_061.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 800 8 sb_062.val (by decide) sb_062.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 808) (n1 := 8) (sr2 := 816) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 808 8 sb_063.val (by decide) sb_063.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 816) (n1 := 8) (sr2 := 824) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 816 8 sb_064.val (by decide) sb_064.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 824 8 sb_065.val (by decide) sb_065.property rfl))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 832) (n1 := 40) (sr2 := 872) (n2 := 40) (tot := 80) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 832) (n1 := 16) (sr2 := 848) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 832) (n1 := 8) (sr2 := 840) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 832 8 sb_066.val (by decide) sb_066.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 840 8 sb_067.val (by decide) sb_067.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 848) (n1 := 8) (sr2 := 856) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 848 8 sb_068.val (by decide) sb_068.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 856) (n1 := 8) (sr2 := 864) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 856 8 sb_069.val (by decide) sb_069.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 864 8 sb_070.val (by decide) sb_070.property rfl)))) (mergeSieveResW_valid_eq (wf := 24) (sr := 872) (n1 := 16) (sr2 := 888) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 872) (n1 := 8) (sr2 := 880) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 872 8 sb_071.val (by decide) sb_071.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 880 8 sb_072.val (by decide) sb_072.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 888) (n1 := 8) (sr2 := 896) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 888 8 sb_073.val (by decide) sb_073.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 896) (n1 := 8) (sr2 := 904) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 896 8 sb_074.val (by decide) sb_074.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 904 8 sb_075.val (by decide) sb_075.property rfl))))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 912) (n1 := 152) (sr2 := 1064) (n2 := 152) (tot := 304) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 912) (n1 := 72) (sr2 := 984) (n2 := 80) (tot := 152) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 912) (n1 := 32) (sr2 := 944) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 912) (n1 := 16) (sr2 := 928) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 912) (n1 := 8) (sr2 := 920) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 912 8 sb_076.val (by decide) sb_076.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 920 8 sb_077.val (by decide) sb_077.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 928) (n1 := 8) (sr2 := 936) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 928 8 sb_078.val (by decide) sb_078.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 936 8 sb_079.val (by decide) sb_079.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 944) (n1 := 16) (sr2 := 960) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 944) (n1 := 8) (sr2 := 952) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 944 8 sb_080.val (by decide) sb_080.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 952 8 sb_081.val (by decide) sb_081.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 960) (n1 := 8) (sr2 := 968) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 960 8 sb_082.val (by decide) sb_082.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 968) (n1 := 8) (sr2 := 976) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 968 8 sb_083.val (by decide) sb_083.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 976 8 sb_084.val (by decide) sb_084.property rfl))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 984) (n1 := 40) (sr2 := 1024) (n2 := 40) (tot := 80) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 984) (n1 := 16) (sr2 := 1000) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 984) (n1 := 8) (sr2 := 992) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 984 8 sb_085.val (by decide) sb_085.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 992 8 sb_086.val (by decide) sb_086.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1000) (n1 := 8) (sr2 := 1008) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1000 8 sb_087.val (by decide) sb_087.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1008) (n1 := 8) (sr2 := 1016) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1008 8 sb_088.val (by decide) sb_088.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1016 8 sb_089.val (by decide) sb_089.property rfl)))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1024) (n1 := 16) (sr2 := 1040) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1024) (n1 := 8) (sr2 := 1032) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1024 8 sb_090.val (by decide) sb_090.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1032 8 sb_091.val (by decide) sb_091.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1040) (n1 := 8) (sr2 := 1048) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1040 8 sb_092.val (by decide) sb_092.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1048) (n1 := 8) (sr2 := 1056) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1048 8 sb_093.val (by decide) sb_093.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1056 8 sb_094.val (by decide) sb_094.property rfl)))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1064) (n1 := 72) (sr2 := 1136) (n2 := 80) (tot := 152) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1064) (n1 := 32) (sr2 := 1096) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1064) (n1 := 16) (sr2 := 1080) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1064) (n1 := 8) (sr2 := 1072) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1064 8 sb_095.val (by decide) sb_095.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1072 8 sb_096.val (by decide) sb_096.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1080) (n1 := 8) (sr2 := 1088) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1080 8 sb_097.val (by decide) sb_097.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1088 8 sb_098.val (by decide) sb_098.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1096) (n1 := 16) (sr2 := 1112) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1096) (n1 := 8) (sr2 := 1104) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1096 8 sb_099.val (by decide) sb_099.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1104 8 sb_100.val (by decide) sb_100.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1112) (n1 := 8) (sr2 := 1120) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1112 8 sb_101.val (by decide) sb_101.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1120) (n1 := 8) (sr2 := 1128) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1120 8 sb_102.val (by decide) sb_102.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1128 8 sb_103.val (by decide) sb_103.property rfl))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1136) (n1 := 40) (sr2 := 1176) (n2 := 40) (tot := 80) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1136) (n1 := 16) (sr2 := 1152) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1136) (n1 := 8) (sr2 := 1144) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1136 8 sb_104.val (by decide) sb_104.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1144 8 sb_105.val (by decide) sb_105.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1152) (n1 := 8) (sr2 := 1160) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1152 8 sb_106.val (by decide) sb_106.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1160) (n1 := 8) (sr2 := 1168) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1160 8 sb_107.val (by decide) sb_107.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1168 8 sb_108.val (by decide) sb_108.property rfl)))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1176) (n1 := 16) (sr2 := 1192) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1176) (n1 := 8) (sr2 := 1184) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1176 8 sb_109.val (by decide) sb_109.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1184 8 sb_110.val (by decide) sb_110.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1192) (n1 := 8) (sr2 := 1200) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1192 8 sb_111.val (by decide) sb_111.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1200) (n1 := 8) (sr2 := 1208) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1200 8 sb_112.val (by decide) sb_112.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1208 8 sb_113.val (by decide) sb_113.property rfl))))))))
+theorem seg1_valid : SieveSegValidT 24 1 true 608 608 seg1 :=
+  (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 608) (n1 := 304) (sr2 := 912) (n2 := 304) (tot := 608) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 608) (n1 := 144) (sr2 := 752) (n2 := 160) (tot := 304) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 608) (n1 := 64) (sr2 := 672) (n2 := 80) (tot := 144) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 608) (n1 := 32) (sr2 := 640) (n2 := 32) (tot := 64) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 608) (n1 := 16) (sr2 := 624) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 608 16 sb_038.val (by decide) sb_038.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 624 16 sb_039.val (by decide) sb_039.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 640) (n1 := 16) (sr2 := 656) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 640 16 sb_040.val (by decide) sb_040.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 656 16 sb_041.val (by decide) sb_041.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 672) (n1 := 32) (sr2 := 704) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 672) (n1 := 16) (sr2 := 688) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 672 16 sb_042.val (by decide) sb_042.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 688 16 sb_043.val (by decide) sb_043.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 704) (n1 := 16) (sr2 := 720) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 704 16 sb_044.val (by decide) sb_044.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 720) (n1 := 16) (sr2 := 736) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 720 16 sb_045.val (by decide) sb_045.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 736 16 sb_046.val (by decide) sb_046.property rfl))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 752) (n1 := 80) (sr2 := 832) (n2 := 80) (tot := 160) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 752) (n1 := 32) (sr2 := 784) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 752) (n1 := 16) (sr2 := 768) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 752 16 sb_047.val (by decide) sb_047.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 768 16 sb_048.val (by decide) sb_048.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 784) (n1 := 16) (sr2 := 800) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 784 16 sb_049.val (by decide) sb_049.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 800) (n1 := 16) (sr2 := 816) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 800 16 sb_050.val (by decide) sb_050.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 816 16 sb_051.val (by decide) sb_051.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 832) (n1 := 32) (sr2 := 864) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 832) (n1 := 16) (sr2 := 848) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 832 16 sb_052.val (by decide) sb_052.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 848 16 sb_053.val (by decide) sb_053.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 864) (n1 := 16) (sr2 := 880) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 864 16 sb_054.val (by decide) sb_054.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 880) (n1 := 16) (sr2 := 896) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 880 16 sb_055.val (by decide) sb_055.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 896 16 sb_056.val (by decide) sb_056.property rfl)))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 912) (n1 := 144) (sr2 := 1056) (n2 := 160) (tot := 304) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 912) (n1 := 64) (sr2 := 976) (n2 := 80) (tot := 144) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 912) (n1 := 32) (sr2 := 944) (n2 := 32) (tot := 64) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 912) (n1 := 16) (sr2 := 928) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 912 16 sb_057.val (by decide) sb_057.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 928 16 sb_058.val (by decide) sb_058.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 944) (n1 := 16) (sr2 := 960) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 944 16 sb_059.val (by decide) sb_059.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 960 16 sb_060.val (by decide) sb_060.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 976) (n1 := 32) (sr2 := 1008) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 976) (n1 := 16) (sr2 := 992) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 976 16 sb_061.val (by decide) sb_061.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 992 16 sb_062.val (by decide) sb_062.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1008) (n1 := 16) (sr2 := 1024) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1008 16 sb_063.val (by decide) sb_063.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1024) (n1 := 16) (sr2 := 1040) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1024 16 sb_064.val (by decide) sb_064.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1040 16 sb_065.val (by decide) sb_065.property rfl))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1056) (n1 := 80) (sr2 := 1136) (n2 := 80) (tot := 160) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1056) (n1 := 32) (sr2 := 1088) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1056) (n1 := 16) (sr2 := 1072) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1056 16 sb_066.val (by decide) sb_066.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1072 16 sb_067.val (by decide) sb_067.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1088) (n1 := 16) (sr2 := 1104) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1088 16 sb_068.val (by decide) sb_068.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1104) (n1 := 16) (sr2 := 1120) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1104 16 sb_069.val (by decide) sb_069.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1120 16 sb_070.val (by decide) sb_070.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1136) (n1 := 32) (sr2 := 1168) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1136) (n1 := 16) (sr2 := 1152) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1136 16 sb_071.val (by decide) sb_071.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1152 16 sb_072.val (by decide) sb_072.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1168) (n1 := 16) (sr2 := 1184) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1168 16 sb_073.val (by decide) sb_073.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1184) (n1 := 16) (sr2 := 1200) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1184 16 sb_074.val (by decide) sb_074.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1200 16 sb_075.val (by decide) sb_075.property rfl)))))))
 
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_114 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1216 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_115 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) true 4 1224 8} := by
+def sb_076 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) true 5 1216 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 
-def seg2a : Bool × ℕ × ℕ × ℕ × ℕ := (mergeSieveResW 24 sb_114.val sb_115.val 8 true)
+def seg2a : Bool × ℕ × ℕ × ℕ × ℕ := sb_076.val
 
-theorem seg2a_valid : SieveSegValidW 24 true 1216 16 seg2a :=
-  (mergeSieveResW_valid_eq (wf := 24) (sr := 1216) (n1 := 8) (sr2 := 1224) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1216 8 sb_114.val (by decide) sb_114.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property true 4 1224 8 sb_115.val (by decide) sb_115.property rfl))
-
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_116 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1232 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_117 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1240 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_118 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1248 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_119 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1256 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_120 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1264 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_121 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1272 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_122 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1280 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_123 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1288 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_124 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1296 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_125 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1304 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_126 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1312 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_127 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1320 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_128 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1328 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_129 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1336 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_130 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1344 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_131 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1352 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_132 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1360 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_133 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1368 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_134 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1376 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_135 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1384 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_136 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1392 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_137 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1400 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_138 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1408 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_139 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1416 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_140 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1424 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_141 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1432 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_142 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1440 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_143 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1448 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_144 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1456 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_145 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1464 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_146 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1472 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_147 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1480 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_148 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1488 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_149 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1496 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_150 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1504 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_151 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1512 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_152 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1520 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_153 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1528 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_154 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1536 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_155 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1544 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_156 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1552 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_157 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1560 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_158 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1568 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_159 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1576 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_160 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1584 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_161 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1592 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_162 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1600 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_163 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1608 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_164 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1616 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_165 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1624 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_166 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1632 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_167 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1640 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_168 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1648 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_169 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1656 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_170 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1664 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_171 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1672 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_172 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1680 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_173 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1688 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_174 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1696 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_175 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1704 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_176 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1712 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_177 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1720 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_178 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1728 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_179 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1736 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_180 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1744 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_181 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1752 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_182 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1760 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_183 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1768 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_184 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1776 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_185 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1784 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_186 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1792 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_187 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1800 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_188 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1808 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_189 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1816 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-
-def seg2b : Bool × ℕ × ℕ × ℕ × ℕ := (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_116.val sb_117.val 8 false) (mergeSieveResW 24 sb_118.val sb_119.val 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_120.val sb_121.val 8 false) (mergeSieveResW 24 sb_122.val (mergeSieveResW 24 sb_123.val sb_124.val 8 false) 8 false) 16 false) 32 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_125.val sb_126.val 8 false) (mergeSieveResW 24 sb_127.val sb_128.val 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_129.val sb_130.val 8 false) (mergeSieveResW 24 sb_131.val (mergeSieveResW 24 sb_132.val sb_133.val 8 false) 8 false) 16 false) 32 false) 72 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_134.val sb_135.val 8 false) (mergeSieveResW 24 sb_136.val sb_137.val 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_138.val sb_139.val 8 false) (mergeSieveResW 24 sb_140.val (mergeSieveResW 24 sb_141.val sb_142.val 8 false) 8 false) 16 false) 32 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_143.val sb_144.val 8 false) (mergeSieveResW 24 sb_145.val (mergeSieveResW 24 sb_146.val sb_147.val 8 false) 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_148.val sb_149.val 8 false) (mergeSieveResW 24 sb_150.val (mergeSieveResW 24 sb_151.val sb_152.val 8 false) 8 false) 16 false) 40 false) 72 false) 144 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_153.val sb_154.val 8 false) (mergeSieveResW 24 sb_155.val sb_156.val 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_157.val sb_158.val 8 false) (mergeSieveResW 24 sb_159.val (mergeSieveResW 24 sb_160.val sb_161.val 8 false) 8 false) 16 false) 32 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_162.val sb_163.val 8 false) (mergeSieveResW 24 sb_164.val sb_165.val 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_166.val sb_167.val 8 false) (mergeSieveResW 24 sb_168.val (mergeSieveResW 24 sb_169.val sb_170.val 8 false) 8 false) 16 false) 32 false) 72 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_171.val sb_172.val 8 false) (mergeSieveResW 24 sb_173.val sb_174.val 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_175.val sb_176.val 8 false) (mergeSieveResW 24 sb_177.val (mergeSieveResW 24 sb_178.val sb_179.val 8 false) 8 false) 16 false) 32 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_180.val sb_181.val 8 false) (mergeSieveResW 24 sb_182.val (mergeSieveResW 24 sb_183.val sb_184.val 8 false) 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_185.val sb_186.val 8 false) (mergeSieveResW 24 sb_187.val (mergeSieveResW 24 sb_188.val sb_189.val 8 false) 8 false) 16 false) 40 false) 72 false) 144 false) 296 false)
-
-theorem seg2b_valid : SieveSegValidW 24 false 1232 592 seg2b :=
-  (mergeSieveResW_valid_eq (wf := 24) (sr := 1232) (n1 := 296) (sr2 := 1528) (n2 := 296) (tot := 592) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1232) (n1 := 144) (sr2 := 1376) (n2 := 152) (tot := 296) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1232) (n1 := 72) (sr2 := 1304) (n2 := 72) (tot := 144) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1232) (n1 := 32) (sr2 := 1264) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1232) (n1 := 16) (sr2 := 1248) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1232) (n1 := 8) (sr2 := 1240) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1232 8 sb_116.val (by decide) sb_116.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1240 8 sb_117.val (by decide) sb_117.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1248) (n1 := 8) (sr2 := 1256) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1248 8 sb_118.val (by decide) sb_118.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1256 8 sb_119.val (by decide) sb_119.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1264) (n1 := 16) (sr2 := 1280) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1264) (n1 := 8) (sr2 := 1272) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1264 8 sb_120.val (by decide) sb_120.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1272 8 sb_121.val (by decide) sb_121.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1280) (n1 := 8) (sr2 := 1288) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1280 8 sb_122.val (by decide) sb_122.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1288) (n1 := 8) (sr2 := 1296) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1288 8 sb_123.val (by decide) sb_123.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1296 8 sb_124.val (by decide) sb_124.property rfl))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1304) (n1 := 32) (sr2 := 1336) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1304) (n1 := 16) (sr2 := 1320) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1304) (n1 := 8) (sr2 := 1312) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1304 8 sb_125.val (by decide) sb_125.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1312 8 sb_126.val (by decide) sb_126.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1320) (n1 := 8) (sr2 := 1328) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1320 8 sb_127.val (by decide) sb_127.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1328 8 sb_128.val (by decide) sb_128.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1336) (n1 := 16) (sr2 := 1352) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1336) (n1 := 8) (sr2 := 1344) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1336 8 sb_129.val (by decide) sb_129.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1344 8 sb_130.val (by decide) sb_130.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1352) (n1 := 8) (sr2 := 1360) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1352 8 sb_131.val (by decide) sb_131.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1360) (n1 := 8) (sr2 := 1368) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1360 8 sb_132.val (by decide) sb_132.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1368 8 sb_133.val (by decide) sb_133.property rfl)))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1376) (n1 := 72) (sr2 := 1448) (n2 := 80) (tot := 152) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1376) (n1 := 32) (sr2 := 1408) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1376) (n1 := 16) (sr2 := 1392) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1376) (n1 := 8) (sr2 := 1384) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1376 8 sb_134.val (by decide) sb_134.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1384 8 sb_135.val (by decide) sb_135.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1392) (n1 := 8) (sr2 := 1400) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1392 8 sb_136.val (by decide) sb_136.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1400 8 sb_137.val (by decide) sb_137.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1408) (n1 := 16) (sr2 := 1424) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1408) (n1 := 8) (sr2 := 1416) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1408 8 sb_138.val (by decide) sb_138.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1416 8 sb_139.val (by decide) sb_139.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1424) (n1 := 8) (sr2 := 1432) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1424 8 sb_140.val (by decide) sb_140.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1432) (n1 := 8) (sr2 := 1440) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1432 8 sb_141.val (by decide) sb_141.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1440 8 sb_142.val (by decide) sb_142.property rfl))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1448) (n1 := 40) (sr2 := 1488) (n2 := 40) (tot := 80) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1448) (n1 := 16) (sr2 := 1464) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1448) (n1 := 8) (sr2 := 1456) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1448 8 sb_143.val (by decide) sb_143.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1456 8 sb_144.val (by decide) sb_144.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1464) (n1 := 8) (sr2 := 1472) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1464 8 sb_145.val (by decide) sb_145.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1472) (n1 := 8) (sr2 := 1480) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1472 8 sb_146.val (by decide) sb_146.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1480 8 sb_147.val (by decide) sb_147.property rfl)))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1488) (n1 := 16) (sr2 := 1504) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1488) (n1 := 8) (sr2 := 1496) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1488 8 sb_148.val (by decide) sb_148.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1496 8 sb_149.val (by decide) sb_149.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1504) (n1 := 8) (sr2 := 1512) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1504 8 sb_150.val (by decide) sb_150.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1512) (n1 := 8) (sr2 := 1520) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1512 8 sb_151.val (by decide) sb_151.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1520 8 sb_152.val (by decide) sb_152.property rfl))))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1528) (n1 := 144) (sr2 := 1672) (n2 := 152) (tot := 296) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1528) (n1 := 72) (sr2 := 1600) (n2 := 72) (tot := 144) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1528) (n1 := 32) (sr2 := 1560) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1528) (n1 := 16) (sr2 := 1544) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1528) (n1 := 8) (sr2 := 1536) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1528 8 sb_153.val (by decide) sb_153.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1536 8 sb_154.val (by decide) sb_154.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1544) (n1 := 8) (sr2 := 1552) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1544 8 sb_155.val (by decide) sb_155.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1552 8 sb_156.val (by decide) sb_156.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1560) (n1 := 16) (sr2 := 1576) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1560) (n1 := 8) (sr2 := 1568) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1560 8 sb_157.val (by decide) sb_157.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1568 8 sb_158.val (by decide) sb_158.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1576) (n1 := 8) (sr2 := 1584) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1576 8 sb_159.val (by decide) sb_159.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1584) (n1 := 8) (sr2 := 1592) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1584 8 sb_160.val (by decide) sb_160.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1592 8 sb_161.val (by decide) sb_161.property rfl))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1600) (n1 := 32) (sr2 := 1632) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1600) (n1 := 16) (sr2 := 1616) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1600) (n1 := 8) (sr2 := 1608) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1600 8 sb_162.val (by decide) sb_162.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1608 8 sb_163.val (by decide) sb_163.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1616) (n1 := 8) (sr2 := 1624) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1616 8 sb_164.val (by decide) sb_164.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1624 8 sb_165.val (by decide) sb_165.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1632) (n1 := 16) (sr2 := 1648) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1632) (n1 := 8) (sr2 := 1640) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1632 8 sb_166.val (by decide) sb_166.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1640 8 sb_167.val (by decide) sb_167.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1648) (n1 := 8) (sr2 := 1656) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1648 8 sb_168.val (by decide) sb_168.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1656) (n1 := 8) (sr2 := 1664) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1656 8 sb_169.val (by decide) sb_169.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1664 8 sb_170.val (by decide) sb_170.property rfl)))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1672) (n1 := 72) (sr2 := 1744) (n2 := 80) (tot := 152) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1672) (n1 := 32) (sr2 := 1704) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1672) (n1 := 16) (sr2 := 1688) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1672) (n1 := 8) (sr2 := 1680) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1672 8 sb_171.val (by decide) sb_171.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1680 8 sb_172.val (by decide) sb_172.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1688) (n1 := 8) (sr2 := 1696) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1688 8 sb_173.val (by decide) sb_173.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1696 8 sb_174.val (by decide) sb_174.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1704) (n1 := 16) (sr2 := 1720) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1704) (n1 := 8) (sr2 := 1712) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1704 8 sb_175.val (by decide) sb_175.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1712 8 sb_176.val (by decide) sb_176.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1720) (n1 := 8) (sr2 := 1728) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1720 8 sb_177.val (by decide) sb_177.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1728) (n1 := 8) (sr2 := 1736) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1728 8 sb_178.val (by decide) sb_178.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1736 8 sb_179.val (by decide) sb_179.property rfl))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1744) (n1 := 40) (sr2 := 1784) (n2 := 40) (tot := 80) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1744) (n1 := 16) (sr2 := 1760) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1744) (n1 := 8) (sr2 := 1752) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1744 8 sb_180.val (by decide) sb_180.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1752 8 sb_181.val (by decide) sb_181.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1760) (n1 := 8) (sr2 := 1768) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1760 8 sb_182.val (by decide) sb_182.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1768) (n1 := 8) (sr2 := 1776) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1768 8 sb_183.val (by decide) sb_183.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1776 8 sb_184.val (by decide) sb_184.property rfl)))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1784) (n1 := 16) (sr2 := 1800) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1784) (n1 := 8) (sr2 := 1792) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1784 8 sb_185.val (by decide) sb_185.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1792 8 sb_186.val (by decide) sb_186.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1800) (n1 := 8) (sr2 := 1808) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1800 8 sb_187.val (by decide) sb_187.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1808) (n1 := 8) (sr2 := 1816) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1808 8 sb_188.val (by decide) sb_188.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1816 8 sb_189.val (by decide) sb_189.property rfl))))))))
+theorem seg2a_valid : SieveSegValidT 24 1 true 1216 16 seg2a :=
+  (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 true 5 1216 16 sb_076.val (by decide) sb_076.property rfl)
 
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_190 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1824 8} := by
+def sb_077 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1232 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_191 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1832 8} := by
+def sb_078 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1248 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_192 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1840 8} := by
+def sb_079 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1264 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_193 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1848 8} := by
+def sb_080 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1280 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_194 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1856 8} := by
+def sb_081 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1296 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_195 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1864 8} := by
+def sb_082 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1312 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_196 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1872 8} := by
+def sb_083 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1328 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_197 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1880 8} := by
+def sb_084 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1344 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_198 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1888 8} := by
+def sb_085 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1360 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_199 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1896 8} := by
+def sb_086 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1376 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_200 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1904 8} := by
+def sb_087 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1392 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_201 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1912 8} := by
+def sb_088 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1408 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_202 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1920 8} := by
+def sb_089 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1424 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_203 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1928 8} := by
+def sb_090 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1440 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_204 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1936 8} := by
+def sb_091 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1456 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_205 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1944 8} := by
+def sb_092 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1472 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_206 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1952 8} := by
+def sb_093 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1488 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_207 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1960 8} := by
+def sb_094 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1504 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_208 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1968 8} := by
+def sb_095 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1520 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_209 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1976 8} := by
+def sb_096 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1536 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_210 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1984 8} := by
+def sb_097 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1552 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_211 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 1992 8} := by
+def sb_098 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1568 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_212 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2000 8} := by
+def sb_099 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1584 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_213 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2008 8} := by
+def sb_100 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1600 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_214 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2016 8} := by
+def sb_101 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1616 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_215 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2024 8} := by
+def sb_102 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1632 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_216 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2032 8} := by
+def sb_103 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1648 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_217 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2040 8} := by
+def sb_104 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1664 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_218 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2048 8} := by
+def sb_105 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1680 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_219 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2056 8} := by
+def sb_106 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1696 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_220 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2064 8} := by
+def sb_107 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1712 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_221 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2072 8} := by
+def sb_108 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1728 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_222 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2080 8} := by
+def sb_109 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1744 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_223 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2088 8} := by
+def sb_110 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1760 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_224 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2096 8} := by
+def sb_111 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1776 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_225 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2104 8} := by
+def sb_112 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1792 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_226 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2112 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_227 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2120 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_228 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2128 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_229 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2136 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_230 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2144 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_231 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2152 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_232 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2160 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_233 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2168 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_234 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2176 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_235 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2184 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_236 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2192 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_237 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2200 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_238 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2208 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_239 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2216 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_240 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2224 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_241 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2232 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_242 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2240 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_243 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2248 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_244 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2256 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_245 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2264 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_246 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2272 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_247 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2280 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_248 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2288 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_249 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2296 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_250 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2304 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_251 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2312 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_252 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2320 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_253 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2328 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_254 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2336 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_255 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2344 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_256 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2352 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_257 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2360 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_258 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2368 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_259 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2376 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_260 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2384 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_261 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2392 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_262 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2400 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_263 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2408 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_264 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2416 8} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_265 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 16 R 8192 (sieveRow96W cachedSieveCtx.val 24 cachedCm24.val) false 4 2424 8} := by
+def sb_113 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1808 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 
-def seg3 : Bool × ℕ × ℕ × ℕ × ℕ := (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_190.val sb_191.val 8 false) (mergeSieveResW 24 sb_192.val sb_193.val 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_194.val sb_195.val 8 false) (mergeSieveResW 24 sb_196.val (mergeSieveResW 24 sb_197.val sb_198.val 8 false) 8 false) 16 false) 32 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_199.val sb_200.val 8 false) (mergeSieveResW 24 sb_201.val (mergeSieveResW 24 sb_202.val sb_203.val 8 false) 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_204.val sb_205.val 8 false) (mergeSieveResW 24 sb_206.val (mergeSieveResW 24 sb_207.val sb_208.val 8 false) 8 false) 16 false) 40 false) 72 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_209.val sb_210.val 8 false) (mergeSieveResW 24 sb_211.val sb_212.val 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_213.val sb_214.val 8 false) (mergeSieveResW 24 sb_215.val (mergeSieveResW 24 sb_216.val sb_217.val 8 false) 8 false) 16 false) 32 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_218.val sb_219.val 8 false) (mergeSieveResW 24 sb_220.val (mergeSieveResW 24 sb_221.val sb_222.val 8 false) 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_223.val sb_224.val 8 false) (mergeSieveResW 24 sb_225.val (mergeSieveResW 24 sb_226.val sb_227.val 8 false) 8 false) 16 false) 40 false) 72 false) 152 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_228.val sb_229.val 8 false) (mergeSieveResW 24 sb_230.val sb_231.val 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_232.val sb_233.val 8 false) (mergeSieveResW 24 sb_234.val (mergeSieveResW 24 sb_235.val sb_236.val 8 false) 8 false) 16 false) 32 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_237.val sb_238.val 8 false) (mergeSieveResW 24 sb_239.val (mergeSieveResW 24 sb_240.val sb_241.val 8 false) 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_242.val sb_243.val 8 false) (mergeSieveResW 24 sb_244.val (mergeSieveResW 24 sb_245.val sb_246.val 8 false) 8 false) 16 false) 40 false) 72 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_247.val sb_248.val 8 false) (mergeSieveResW 24 sb_249.val sb_250.val 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_251.val sb_252.val 8 false) (mergeSieveResW 24 sb_253.val (mergeSieveResW 24 sb_254.val sb_255.val 8 false) 8 false) 16 false) 32 false) (mergeSieveResW 24 (mergeSieveResW 24 (mergeSieveResW 24 sb_256.val sb_257.val 8 false) (mergeSieveResW 24 sb_258.val (mergeSieveResW 24 sb_259.val sb_260.val 8 false) 8 false) 16 false) (mergeSieveResW 24 (mergeSieveResW 24 sb_261.val sb_262.val 8 false) (mergeSieveResW 24 sb_263.val (mergeSieveResW 24 sb_264.val sb_265.val 8 false) 8 false) 16 false) 40 false) 72 false) 152 false) 304 false)
+def seg2b : Bool × ℕ × ℕ × ℕ × ℕ := (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_077.val sb_078.val 16 false) (mergeSieveResT 24 1 sb_079.val sb_080.val 16 false) 32 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_081.val sb_082.val 16 false) (mergeSieveResT 24 1 sb_083.val (mergeSieveResT 24 1 sb_084.val sb_085.val 16 false) 16 false) 32 false) 64 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_086.val sb_087.val 16 false) (mergeSieveResT 24 1 sb_088.val sb_089.val 16 false) 32 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_090.val sb_091.val 16 false) (mergeSieveResT 24 1 sb_092.val (mergeSieveResT 24 1 sb_093.val sb_094.val 16 false) 16 false) 32 false) 64 false) 144 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_095.val sb_096.val 16 false) (mergeSieveResT 24 1 sb_097.val sb_098.val 16 false) 32 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_099.val sb_100.val 16 false) (mergeSieveResT 24 1 sb_101.val (mergeSieveResT 24 1 sb_102.val sb_103.val 16 false) 16 false) 32 false) 64 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_104.val sb_105.val 16 false) (mergeSieveResT 24 1 sb_106.val (mergeSieveResT 24 1 sb_107.val sb_108.val 16 false) 16 false) 32 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_109.val sb_110.val 16 false) (mergeSieveResT 24 1 sb_111.val (mergeSieveResT 24 1 sb_112.val sb_113.val 16 false) 16 false) 32 false) 80 false) 144 false) 288 false)
 
-theorem seg3_valid : SieveSegValidW 24 false 1824 608 seg3 :=
-  (mergeSieveResW_valid_eq (wf := 24) (sr := 1824) (n1 := 304) (sr2 := 2128) (n2 := 304) (tot := 608) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1824) (n1 := 152) (sr2 := 1976) (n2 := 152) (tot := 304) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1824) (n1 := 72) (sr2 := 1896) (n2 := 80) (tot := 152) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1824) (n1 := 32) (sr2 := 1856) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1824) (n1 := 16) (sr2 := 1840) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1824) (n1 := 8) (sr2 := 1832) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1824 8 sb_190.val (by decide) sb_190.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1832 8 sb_191.val (by decide) sb_191.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1840) (n1 := 8) (sr2 := 1848) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1840 8 sb_192.val (by decide) sb_192.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1848 8 sb_193.val (by decide) sb_193.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1856) (n1 := 16) (sr2 := 1872) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1856) (n1 := 8) (sr2 := 1864) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1856 8 sb_194.val (by decide) sb_194.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1864 8 sb_195.val (by decide) sb_195.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1872) (n1 := 8) (sr2 := 1880) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1872 8 sb_196.val (by decide) sb_196.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1880) (n1 := 8) (sr2 := 1888) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1880 8 sb_197.val (by decide) sb_197.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1888 8 sb_198.val (by decide) sb_198.property rfl))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1896) (n1 := 40) (sr2 := 1936) (n2 := 40) (tot := 80) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1896) (n1 := 16) (sr2 := 1912) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1896) (n1 := 8) (sr2 := 1904) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1896 8 sb_199.val (by decide) sb_199.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1904 8 sb_200.val (by decide) sb_200.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1912) (n1 := 8) (sr2 := 1920) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1912 8 sb_201.val (by decide) sb_201.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1920) (n1 := 8) (sr2 := 1928) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1920 8 sb_202.val (by decide) sb_202.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1928 8 sb_203.val (by decide) sb_203.property rfl)))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1936) (n1 := 16) (sr2 := 1952) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1936) (n1 := 8) (sr2 := 1944) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1936 8 sb_204.val (by decide) sb_204.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1944 8 sb_205.val (by decide) sb_205.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1952) (n1 := 8) (sr2 := 1960) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1952 8 sb_206.val (by decide) sb_206.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 1960) (n1 := 8) (sr2 := 1968) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1960 8 sb_207.val (by decide) sb_207.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1968 8 sb_208.val (by decide) sb_208.property rfl)))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 1976) (n1 := 72) (sr2 := 2048) (n2 := 80) (tot := 152) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1976) (n1 := 32) (sr2 := 2008) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1976) (n1 := 16) (sr2 := 1992) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 1976) (n1 := 8) (sr2 := 1984) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1976 8 sb_209.val (by decide) sb_209.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1984 8 sb_210.val (by decide) sb_210.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 1992) (n1 := 8) (sr2 := 2000) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 1992 8 sb_211.val (by decide) sb_211.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2000 8 sb_212.val (by decide) sb_212.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 2008) (n1 := 16) (sr2 := 2024) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2008) (n1 := 8) (sr2 := 2016) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2008 8 sb_213.val (by decide) sb_213.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2016 8 sb_214.val (by decide) sb_214.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 2024) (n1 := 8) (sr2 := 2032) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2024 8 sb_215.val (by decide) sb_215.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 2032) (n1 := 8) (sr2 := 2040) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2032 8 sb_216.val (by decide) sb_216.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2040 8 sb_217.val (by decide) sb_217.property rfl))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 2048) (n1 := 40) (sr2 := 2088) (n2 := 40) (tot := 80) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2048) (n1 := 16) (sr2 := 2064) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2048) (n1 := 8) (sr2 := 2056) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2048 8 sb_218.val (by decide) sb_218.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2056 8 sb_219.val (by decide) sb_219.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 2064) (n1 := 8) (sr2 := 2072) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2064 8 sb_220.val (by decide) sb_220.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 2072) (n1 := 8) (sr2 := 2080) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2072 8 sb_221.val (by decide) sb_221.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2080 8 sb_222.val (by decide) sb_222.property rfl)))) (mergeSieveResW_valid_eq (wf := 24) (sr := 2088) (n1 := 16) (sr2 := 2104) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2088) (n1 := 8) (sr2 := 2096) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2088 8 sb_223.val (by decide) sb_223.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2096 8 sb_224.val (by decide) sb_224.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 2104) (n1 := 8) (sr2 := 2112) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2104 8 sb_225.val (by decide) sb_225.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 2112) (n1 := 8) (sr2 := 2120) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2112 8 sb_226.val (by decide) sb_226.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2120 8 sb_227.val (by decide) sb_227.property rfl))))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 2128) (n1 := 152) (sr2 := 2280) (n2 := 152) (tot := 304) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2128) (n1 := 72) (sr2 := 2200) (n2 := 80) (tot := 152) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2128) (n1 := 32) (sr2 := 2160) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2128) (n1 := 16) (sr2 := 2144) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2128) (n1 := 8) (sr2 := 2136) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2128 8 sb_228.val (by decide) sb_228.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2136 8 sb_229.val (by decide) sb_229.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 2144) (n1 := 8) (sr2 := 2152) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2144 8 sb_230.val (by decide) sb_230.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2152 8 sb_231.val (by decide) sb_231.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 2160) (n1 := 16) (sr2 := 2176) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2160) (n1 := 8) (sr2 := 2168) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2160 8 sb_232.val (by decide) sb_232.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2168 8 sb_233.val (by decide) sb_233.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 2176) (n1 := 8) (sr2 := 2184) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2176 8 sb_234.val (by decide) sb_234.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 2184) (n1 := 8) (sr2 := 2192) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2184 8 sb_235.val (by decide) sb_235.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2192 8 sb_236.val (by decide) sb_236.property rfl))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 2200) (n1 := 40) (sr2 := 2240) (n2 := 40) (tot := 80) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2200) (n1 := 16) (sr2 := 2216) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2200) (n1 := 8) (sr2 := 2208) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2200 8 sb_237.val (by decide) sb_237.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2208 8 sb_238.val (by decide) sb_238.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 2216) (n1 := 8) (sr2 := 2224) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2216 8 sb_239.val (by decide) sb_239.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 2224) (n1 := 8) (sr2 := 2232) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2224 8 sb_240.val (by decide) sb_240.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2232 8 sb_241.val (by decide) sb_241.property rfl)))) (mergeSieveResW_valid_eq (wf := 24) (sr := 2240) (n1 := 16) (sr2 := 2256) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2240) (n1 := 8) (sr2 := 2248) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2240 8 sb_242.val (by decide) sb_242.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2248 8 sb_243.val (by decide) sb_243.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 2256) (n1 := 8) (sr2 := 2264) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2256 8 sb_244.val (by decide) sb_244.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 2264) (n1 := 8) (sr2 := 2272) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2264 8 sb_245.val (by decide) sb_245.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2272 8 sb_246.val (by decide) sb_246.property rfl)))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 2280) (n1 := 72) (sr2 := 2352) (n2 := 80) (tot := 152) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2280) (n1 := 32) (sr2 := 2312) (n2 := 40) (tot := 72) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2280) (n1 := 16) (sr2 := 2296) (n2 := 16) (tot := 32) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2280) (n1 := 8) (sr2 := 2288) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2280 8 sb_247.val (by decide) sb_247.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2288 8 sb_248.val (by decide) sb_248.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 2296) (n1 := 8) (sr2 := 2304) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2296 8 sb_249.val (by decide) sb_249.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2304 8 sb_250.val (by decide) sb_250.property rfl))) (mergeSieveResW_valid_eq (wf := 24) (sr := 2312) (n1 := 16) (sr2 := 2328) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2312) (n1 := 8) (sr2 := 2320) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2312 8 sb_251.val (by decide) sb_251.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2320 8 sb_252.val (by decide) sb_252.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 2328) (n1 := 8) (sr2 := 2336) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2328 8 sb_253.val (by decide) sb_253.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 2336) (n1 := 8) (sr2 := 2344) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2336 8 sb_254.val (by decide) sb_254.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2344 8 sb_255.val (by decide) sb_255.property rfl))))) (mergeSieveResW_valid_eq (wf := 24) (sr := 2352) (n1 := 40) (sr2 := 2392) (n2 := 40) (tot := 80) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2352) (n1 := 16) (sr2 := 2368) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2352) (n1 := 8) (sr2 := 2360) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2352 8 sb_256.val (by decide) sb_256.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2360 8 sb_257.val (by decide) sb_257.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 2368) (n1 := 8) (sr2 := 2376) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2368 8 sb_258.val (by decide) sb_258.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 2376) (n1 := 8) (sr2 := 2384) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2376 8 sb_259.val (by decide) sb_259.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2384 8 sb_260.val (by decide) sb_260.property rfl)))) (mergeSieveResW_valid_eq (wf := 24) (sr := 2392) (n1 := 16) (sr2 := 2408) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResW_valid_eq (wf := 24) (sr := 2392) (n1 := 8) (sr2 := 2400) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2392 8 sb_261.val (by decide) sb_261.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2400 8 sb_262.val (by decide) sb_262.property rfl)) (mergeSieveResW_valid_eq (wf := 24) (sr := 2408) (n1 := 8) (sr2 := 2416) (n2 := 16) (tot := 24) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2408 8 sb_263.val (by decide) sb_263.property rfl) (mergeSieveResW_valid_eq (wf := 24) (sr := 2416) (n1 := 8) (sr2 := 2424) (n2 := 8) (tot := 16) rfl rfl (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2416 8 sb_264.val (by decide) sb_264.property rfl) (sieveRangeW_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) cachedCm24.property false 4 2424 8 sb_265.val (by decide) sb_265.property rfl))))))))
+theorem seg2b_valid : SieveSegValidT 24 1 false 1232 592 seg2b :=
+  (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1232) (n1 := 288) (sr2 := 1520) (n2 := 304) (tot := 592) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1232) (n1 := 144) (sr2 := 1376) (n2 := 144) (tot := 288) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1232) (n1 := 64) (sr2 := 1296) (n2 := 80) (tot := 144) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1232) (n1 := 32) (sr2 := 1264) (n2 := 32) (tot := 64) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1232) (n1 := 16) (sr2 := 1248) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1232 16 sb_077.val (by decide) sb_077.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1248 16 sb_078.val (by decide) sb_078.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1264) (n1 := 16) (sr2 := 1280) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1264 16 sb_079.val (by decide) sb_079.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1280 16 sb_080.val (by decide) sb_080.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1296) (n1 := 32) (sr2 := 1328) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1296) (n1 := 16) (sr2 := 1312) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1296 16 sb_081.val (by decide) sb_081.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1312 16 sb_082.val (by decide) sb_082.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1328) (n1 := 16) (sr2 := 1344) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1328 16 sb_083.val (by decide) sb_083.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1344) (n1 := 16) (sr2 := 1360) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1344 16 sb_084.val (by decide) sb_084.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1360 16 sb_085.val (by decide) sb_085.property rfl))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1376) (n1 := 64) (sr2 := 1440) (n2 := 80) (tot := 144) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1376) (n1 := 32) (sr2 := 1408) (n2 := 32) (tot := 64) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1376) (n1 := 16) (sr2 := 1392) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1376 16 sb_086.val (by decide) sb_086.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1392 16 sb_087.val (by decide) sb_087.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1408) (n1 := 16) (sr2 := 1424) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1408 16 sb_088.val (by decide) sb_088.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1424 16 sb_089.val (by decide) sb_089.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1440) (n1 := 32) (sr2 := 1472) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1440) (n1 := 16) (sr2 := 1456) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1440 16 sb_090.val (by decide) sb_090.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1456 16 sb_091.val (by decide) sb_091.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1472) (n1 := 16) (sr2 := 1488) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1472 16 sb_092.val (by decide) sb_092.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1488) (n1 := 16) (sr2 := 1504) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1488 16 sb_093.val (by decide) sb_093.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1504 16 sb_094.val (by decide) sb_094.property rfl)))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1520) (n1 := 144) (sr2 := 1664) (n2 := 160) (tot := 304) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1520) (n1 := 64) (sr2 := 1584) (n2 := 80) (tot := 144) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1520) (n1 := 32) (sr2 := 1552) (n2 := 32) (tot := 64) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1520) (n1 := 16) (sr2 := 1536) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1520 16 sb_095.val (by decide) sb_095.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1536 16 sb_096.val (by decide) sb_096.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1552) (n1 := 16) (sr2 := 1568) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1552 16 sb_097.val (by decide) sb_097.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1568 16 sb_098.val (by decide) sb_098.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1584) (n1 := 32) (sr2 := 1616) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1584) (n1 := 16) (sr2 := 1600) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1584 16 sb_099.val (by decide) sb_099.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1600 16 sb_100.val (by decide) sb_100.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1616) (n1 := 16) (sr2 := 1632) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1616 16 sb_101.val (by decide) sb_101.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1632) (n1 := 16) (sr2 := 1648) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1632 16 sb_102.val (by decide) sb_102.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1648 16 sb_103.val (by decide) sb_103.property rfl))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1664) (n1 := 80) (sr2 := 1744) (n2 := 80) (tot := 160) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1664) (n1 := 32) (sr2 := 1696) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1664) (n1 := 16) (sr2 := 1680) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1664 16 sb_104.val (by decide) sb_104.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1680 16 sb_105.val (by decide) sb_105.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1696) (n1 := 16) (sr2 := 1712) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1696 16 sb_106.val (by decide) sb_106.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1712) (n1 := 16) (sr2 := 1728) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1712 16 sb_107.val (by decide) sb_107.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1728 16 sb_108.val (by decide) sb_108.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1744) (n1 := 32) (sr2 := 1776) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1744) (n1 := 16) (sr2 := 1760) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1744 16 sb_109.val (by decide) sb_109.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1760 16 sb_110.val (by decide) sb_110.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1776) (n1 := 16) (sr2 := 1792) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1776 16 sb_111.val (by decide) sb_111.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1792) (n1 := 16) (sr2 := 1808) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1792 16 sb_112.val (by decide) sb_112.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1808 16 sb_113.val (by decide) sb_113.property rfl)))))))
 
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_266 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 4 2432 8} := by
+def sb_114 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1824 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_267 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 4 2440 8} := by
+def sb_115 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1840 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_268 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 4 2448 8} := by
+def sb_116 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1856 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_269 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 4 2456 8} := by
+def sb_117 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1872 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_270 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 4 2464 8} := by
+def sb_118 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1888 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_271 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 4 2472 8} := by
+def sb_119 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1904 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_272 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 4 2480 8} := by
+def sb_120 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1920 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_273 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 4 2488 8} := by
+def sb_121 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1936 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_274 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 4 2496 8} := by
+def sb_122 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1952 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_275 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 4 2504 8} := by
+def sb_123 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1968 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_276 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 4 2512 8} := by
+def sb_124 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 1984 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_277 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 4 2520 8} := by
+def sb_125 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2000 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_278 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2528 4} := by
+def sb_126 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2016 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_279 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2532 4} := by
+def sb_127 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2032 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_280 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2536 4} := by
+def sb_128 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2048 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_281 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2540 4} := by
+def sb_129 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2064 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_282 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2544 4} := by
+def sb_130 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2080 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_283 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2548 4} := by
+def sb_131 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2096 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_284 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2552 4} := by
+def sb_132 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2112 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_285 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2556 4} := by
+def sb_133 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2128 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_286 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2560 4} := by
+def sb_134 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2144 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_287 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2564 4} := by
+def sb_135 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2160 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_288 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2568 4} := by
+def sb_136 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2176 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_289 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2572 4} := by
+def sb_137 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2192 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_290 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2576 4} := by
+def sb_138 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2208 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_291 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2580 4} := by
+def sb_139 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2224 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_292 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2584 4} := by
+def sb_140 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2240 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_293 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2588 4} := by
+def sb_141 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2256 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_294 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2592 4} := by
+def sb_142 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2272 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_295 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2596 4} := by
+def sb_143 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2288 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_296 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2600 4} := by
+def sb_144 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2304 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_297 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2604 4} := by
+def sb_145 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2320 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_298 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2608 4} := by
+def sb_146 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2336 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_299 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2612 4} := by
+def sb_147 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2352 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_300 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2616 4} := by
+def sb_148 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2368 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_301 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2620 4} := by
+def sb_149 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2384 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_302 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2624 4} := by
+def sb_150 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2400 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def sb_303 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2628 4} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_304 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2632 4} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_305 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 3 2636 4} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_306 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2640 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_307 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2642 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_308 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2644 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_309 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2646 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_310 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2648 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_311 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2650 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_312 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2652 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_313 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2654 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_314 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2656 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_315 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2658 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_316 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2660 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_317 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2662 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_318 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2664 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_319 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2666 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_320 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2668 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_321 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2670 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_322 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2672 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_323 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2674 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_324 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2676 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_325 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2678 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_326 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2680 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_327 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2682 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_328 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2684 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_329 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2686 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_330 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2688 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_331 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2690 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_332 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2692 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_333 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2694 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_334 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2696 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_335 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2698 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_336 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2700 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_337 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2702 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_338 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2704 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_339 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2706 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_340 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2708 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_341 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2710 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_342 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2712 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_343 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2714 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_344 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2716 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_345 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2718 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_346 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2720 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_347 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2722 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_348 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2724 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_349 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2726 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_350 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2728 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_351 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2730 2} := by
-  refine ⟨?v, ?c⟩
-  case c => reduce; rfl
-set_option maxRecDepth 64000 in
-set_option maxHeartbeats 0 in
-def sb_352 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 8 16 R 8192 (sieveRow96 cachedSieveCtx.val) false 2 2732 2} := by
+def sb_151 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 5 2416 16} := by
   refine ⟨?v, ?c⟩
   case c => reduce; rfl
 
-def seg4 : Bool × ℕ × ℕ × ℕ × ℕ := (mergeSieveRes (mergeSieveRes (mergeSieveRes (mergeSieveRes (mergeSieveRes (mergeSieveRes sb_266.val sb_267.val 8 false) (mergeSieveRes sb_268.val (mergeSieveRes sb_269.val sb_270.val 8 false) 8 false) 16 false) (mergeSieveRes (mergeSieveRes sb_271.val sb_272.val 8 false) (mergeSieveRes sb_273.val (mergeSieveRes sb_274.val sb_275.val 8 false) 8 false) 16 false) 40 false) (mergeSieveRes (mergeSieveRes (mergeSieveRes sb_276.val sb_277.val 8 false) (mergeSieveRes sb_278.val (mergeSieveRes sb_279.val sb_280.val 4 false) 4 false) 16 false) (mergeSieveRes (mergeSieveRes sb_281.val (mergeSieveRes sb_282.val sb_283.val 4 false) 4 false) (mergeSieveRes sb_284.val (mergeSieveRes sb_285.val sb_286.val 4 false) 4 false) 12 false) 28 false) 80 false) (mergeSieveRes (mergeSieveRes (mergeSieveRes (mergeSieveRes sb_287.val sb_288.val 4 false) (mergeSieveRes sb_289.val (mergeSieveRes sb_290.val sb_291.val 4 false) 4 false) 8 false) (mergeSieveRes (mergeSieveRes sb_292.val (mergeSieveRes sb_293.val sb_294.val 4 false) 4 false) (mergeSieveRes sb_295.val (mergeSieveRes sb_296.val sb_297.val 4 false) 4 false) 12 false) 20 false) (mergeSieveRes (mergeSieveRes (mergeSieveRes sb_298.val sb_299.val 4 false) (mergeSieveRes sb_300.val (mergeSieveRes sb_301.val sb_302.val 4 false) 4 false) 8 false) (mergeSieveRes (mergeSieveRes sb_303.val (mergeSieveRes sb_304.val sb_305.val 4 false) 4 false) (mergeSieveRes sb_306.val (mergeSieveRes sb_307.val sb_308.val 2 false) 2 false) 12 false) 20 false) 44 false) 132 false) (mergeSieveRes (mergeSieveRes (mergeSieveRes (mergeSieveRes (mergeSieveRes sb_309.val sb_310.val 2 false) (mergeSieveRes sb_311.val (mergeSieveRes sb_312.val sb_313.val 2 false) 2 false) 4 false) (mergeSieveRes (mergeSieveRes sb_314.val (mergeSieveRes sb_315.val sb_316.val 2 false) 2 false) (mergeSieveRes sb_317.val (mergeSieveRes sb_318.val sb_319.val 2 false) 2 false) 6 false) 10 false) (mergeSieveRes (mergeSieveRes (mergeSieveRes sb_320.val sb_321.val 2 false) (mergeSieveRes sb_322.val (mergeSieveRes sb_323.val sb_324.val 2 false) 2 false) 4 false) (mergeSieveRes (mergeSieveRes sb_325.val (mergeSieveRes sb_326.val sb_327.val 2 false) 2 false) (mergeSieveRes sb_328.val (mergeSieveRes sb_329.val sb_330.val 2 false) 2 false) 6 false) 10 false) 22 false) (mergeSieveRes (mergeSieveRes (mergeSieveRes (mergeSieveRes sb_331.val sb_332.val 2 false) (mergeSieveRes sb_333.val (mergeSieveRes sb_334.val sb_335.val 2 false) 2 false) 4 false) (mergeSieveRes (mergeSieveRes sb_336.val (mergeSieveRes sb_337.val sb_338.val 2 false) 2 false) (mergeSieveRes sb_339.val (mergeSieveRes sb_340.val sb_341.val 2 false) 2 false) 6 false) 10 false) (mergeSieveRes (mergeSieveRes (mergeSieveRes sb_342.val sb_343.val 2 false) (mergeSieveRes sb_344.val (mergeSieveRes sb_345.val sb_346.val 2 false) 2 false) 4 false) (mergeSieveRes (mergeSieveRes sb_347.val (mergeSieveRes sb_348.val sb_349.val 2 false) 2 false) (mergeSieveRes sb_350.val (mergeSieveRes sb_351.val sb_352.val 2 false) 2 false) 6 false) 10 false) 22 false) 44 false) 214 false)
+def seg3 : Bool × ℕ × ℕ × ℕ × ℕ := (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_114.val sb_115.val 16 false) (mergeSieveResT 24 1 sb_116.val sb_117.val 16 false) 32 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_118.val sb_119.val 16 false) (mergeSieveResT 24 1 sb_120.val (mergeSieveResT 24 1 sb_121.val sb_122.val 16 false) 16 false) 32 false) 64 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_123.val sb_124.val 16 false) (mergeSieveResT 24 1 sb_125.val (mergeSieveResT 24 1 sb_126.val sb_127.val 16 false) 16 false) 32 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_128.val sb_129.val 16 false) (mergeSieveResT 24 1 sb_130.val (mergeSieveResT 24 1 sb_131.val sb_132.val 16 false) 16 false) 32 false) 80 false) 144 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_133.val sb_134.val 16 false) (mergeSieveResT 24 1 sb_135.val sb_136.val 16 false) 32 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_137.val sb_138.val 16 false) (mergeSieveResT 24 1 sb_139.val (mergeSieveResT 24 1 sb_140.val sb_141.val 16 false) 16 false) 32 false) 64 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_142.val sb_143.val 16 false) (mergeSieveResT 24 1 sb_144.val (mergeSieveResT 24 1 sb_145.val sb_146.val 16 false) 16 false) 32 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_147.val sb_148.val 16 false) (mergeSieveResT 24 1 sb_149.val (mergeSieveResT 24 1 sb_150.val sb_151.val 16 false) 16 false) 32 false) 80 false) 144 false) 304 false)
 
-theorem seg4_valid : SieveSegValid false 2432 302 seg4 :=
-  (mergeSieveRes_valid_eq (sr := 2432) (n1 := 214) (sr2 := 2646) (n2 := 88) (tot := 302) rfl rfl (mergeSieveRes_valid_eq (sr := 2432) (n1 := 132) (sr2 := 2564) (n2 := 82) (tot := 214) rfl rfl (mergeSieveRes_valid_eq (sr := 2432) (n1 := 80) (sr2 := 2512) (n2 := 52) (tot := 132) rfl rfl (mergeSieveRes_valid_eq (sr := 2432) (n1 := 40) (sr2 := 2472) (n2 := 40) (tot := 80) rfl rfl (mergeSieveRes_valid_eq (sr := 2432) (n1 := 16) (sr2 := 2448) (n2 := 24) (tot := 40) rfl rfl (mergeSieveRes_valid_eq (sr := 2432) (n1 := 8) (sr2 := 2440) (n2 := 8) (tot := 16) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 4 2432 8 sb_266.val (by decide) sb_266.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 4 2440 8 sb_267.val (by decide) sb_267.property rfl)) (mergeSieveRes_valid_eq (sr := 2448) (n1 := 8) (sr2 := 2456) (n2 := 16) (tot := 24) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 4 2448 8 sb_268.val (by decide) sb_268.property rfl) (mergeSieveRes_valid_eq (sr := 2456) (n1 := 8) (sr2 := 2464) (n2 := 8) (tot := 16) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 4 2456 8 sb_269.val (by decide) sb_269.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 4 2464 8 sb_270.val (by decide) sb_270.property rfl)))) (mergeSieveRes_valid_eq (sr := 2472) (n1 := 16) (sr2 := 2488) (n2 := 24) (tot := 40) rfl rfl (mergeSieveRes_valid_eq (sr := 2472) (n1 := 8) (sr2 := 2480) (n2 := 8) (tot := 16) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 4 2472 8 sb_271.val (by decide) sb_271.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 4 2480 8 sb_272.val (by decide) sb_272.property rfl)) (mergeSieveRes_valid_eq (sr := 2488) (n1 := 8) (sr2 := 2496) (n2 := 16) (tot := 24) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 4 2488 8 sb_273.val (by decide) sb_273.property rfl) (mergeSieveRes_valid_eq (sr := 2496) (n1 := 8) (sr2 := 2504) (n2 := 8) (tot := 16) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 4 2496 8 sb_274.val (by decide) sb_274.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 4 2504 8 sb_275.val (by decide) sb_275.property rfl))))) (mergeSieveRes_valid_eq (sr := 2512) (n1 := 28) (sr2 := 2540) (n2 := 24) (tot := 52) rfl rfl (mergeSieveRes_valid_eq (sr := 2512) (n1 := 16) (sr2 := 2528) (n2 := 12) (tot := 28) rfl rfl (mergeSieveRes_valid_eq (sr := 2512) (n1 := 8) (sr2 := 2520) (n2 := 8) (tot := 16) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 4 2512 8 sb_276.val (by decide) sb_276.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 4 2520 8 sb_277.val (by decide) sb_277.property rfl)) (mergeSieveRes_valid_eq (sr := 2528) (n1 := 4) (sr2 := 2532) (n2 := 8) (tot := 12) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2528 4 sb_278.val (by decide) sb_278.property rfl) (mergeSieveRes_valid_eq (sr := 2532) (n1 := 4) (sr2 := 2536) (n2 := 4) (tot := 8) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2532 4 sb_279.val (by decide) sb_279.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2536 4 sb_280.val (by decide) sb_280.property rfl)))) (mergeSieveRes_valid_eq (sr := 2540) (n1 := 12) (sr2 := 2552) (n2 := 12) (tot := 24) rfl rfl (mergeSieveRes_valid_eq (sr := 2540) (n1 := 4) (sr2 := 2544) (n2 := 8) (tot := 12) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2540 4 sb_281.val (by decide) sb_281.property rfl) (mergeSieveRes_valid_eq (sr := 2544) (n1 := 4) (sr2 := 2548) (n2 := 4) (tot := 8) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2544 4 sb_282.val (by decide) sb_282.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2548 4 sb_283.val (by decide) sb_283.property rfl))) (mergeSieveRes_valid_eq (sr := 2552) (n1 := 4) (sr2 := 2556) (n2 := 8) (tot := 12) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2552 4 sb_284.val (by decide) sb_284.property rfl) (mergeSieveRes_valid_eq (sr := 2556) (n1 := 4) (sr2 := 2560) (n2 := 4) (tot := 8) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2556 4 sb_285.val (by decide) sb_285.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2560 4 sb_286.val (by decide) sb_286.property rfl)))))) (mergeSieveRes_valid_eq (sr := 2564) (n1 := 44) (sr2 := 2608) (n2 := 38) (tot := 82) rfl rfl (mergeSieveRes_valid_eq (sr := 2564) (n1 := 20) (sr2 := 2584) (n2 := 24) (tot := 44) rfl rfl (mergeSieveRes_valid_eq (sr := 2564) (n1 := 8) (sr2 := 2572) (n2 := 12) (tot := 20) rfl rfl (mergeSieveRes_valid_eq (sr := 2564) (n1 := 4) (sr2 := 2568) (n2 := 4) (tot := 8) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2564 4 sb_287.val (by decide) sb_287.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2568 4 sb_288.val (by decide) sb_288.property rfl)) (mergeSieveRes_valid_eq (sr := 2572) (n1 := 4) (sr2 := 2576) (n2 := 8) (tot := 12) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2572 4 sb_289.val (by decide) sb_289.property rfl) (mergeSieveRes_valid_eq (sr := 2576) (n1 := 4) (sr2 := 2580) (n2 := 4) (tot := 8) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2576 4 sb_290.val (by decide) sb_290.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2580 4 sb_291.val (by decide) sb_291.property rfl)))) (mergeSieveRes_valid_eq (sr := 2584) (n1 := 12) (sr2 := 2596) (n2 := 12) (tot := 24) rfl rfl (mergeSieveRes_valid_eq (sr := 2584) (n1 := 4) (sr2 := 2588) (n2 := 8) (tot := 12) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2584 4 sb_292.val (by decide) sb_292.property rfl) (mergeSieveRes_valid_eq (sr := 2588) (n1 := 4) (sr2 := 2592) (n2 := 4) (tot := 8) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2588 4 sb_293.val (by decide) sb_293.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2592 4 sb_294.val (by decide) sb_294.property rfl))) (mergeSieveRes_valid_eq (sr := 2596) (n1 := 4) (sr2 := 2600) (n2 := 8) (tot := 12) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2596 4 sb_295.val (by decide) sb_295.property rfl) (mergeSieveRes_valid_eq (sr := 2600) (n1 := 4) (sr2 := 2604) (n2 := 4) (tot := 8) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2600 4 sb_296.val (by decide) sb_296.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2604 4 sb_297.val (by decide) sb_297.property rfl))))) (mergeSieveRes_valid_eq (sr := 2608) (n1 := 20) (sr2 := 2628) (n2 := 18) (tot := 38) rfl rfl (mergeSieveRes_valid_eq (sr := 2608) (n1 := 8) (sr2 := 2616) (n2 := 12) (tot := 20) rfl rfl (mergeSieveRes_valid_eq (sr := 2608) (n1 := 4) (sr2 := 2612) (n2 := 4) (tot := 8) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2608 4 sb_298.val (by decide) sb_298.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2612 4 sb_299.val (by decide) sb_299.property rfl)) (mergeSieveRes_valid_eq (sr := 2616) (n1 := 4) (sr2 := 2620) (n2 := 8) (tot := 12) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2616 4 sb_300.val (by decide) sb_300.property rfl) (mergeSieveRes_valid_eq (sr := 2620) (n1 := 4) (sr2 := 2624) (n2 := 4) (tot := 8) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2620 4 sb_301.val (by decide) sb_301.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2624 4 sb_302.val (by decide) sb_302.property rfl)))) (mergeSieveRes_valid_eq (sr := 2628) (n1 := 12) (sr2 := 2640) (n2 := 6) (tot := 18) rfl rfl (mergeSieveRes_valid_eq (sr := 2628) (n1 := 4) (sr2 := 2632) (n2 := 8) (tot := 12) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2628 4 sb_303.val (by decide) sb_303.property rfl) (mergeSieveRes_valid_eq (sr := 2632) (n1 := 4) (sr2 := 2636) (n2 := 4) (tot := 8) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2632 4 sb_304.val (by decide) sb_304.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 3 2636 4 sb_305.val (by decide) sb_305.property rfl))) (mergeSieveRes_valid_eq (sr := 2640) (n1 := 2) (sr2 := 2642) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2640 2 sb_306.val (by decide) sb_306.property rfl) (mergeSieveRes_valid_eq (sr := 2642) (n1 := 2) (sr2 := 2644) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2642 2 sb_307.val (by decide) sb_307.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2644 2 sb_308.val (by decide) sb_308.property rfl))))))) (mergeSieveRes_valid_eq (sr := 2646) (n1 := 44) (sr2 := 2690) (n2 := 44) (tot := 88) rfl rfl (mergeSieveRes_valid_eq (sr := 2646) (n1 := 22) (sr2 := 2668) (n2 := 22) (tot := 44) rfl rfl (mergeSieveRes_valid_eq (sr := 2646) (n1 := 10) (sr2 := 2656) (n2 := 12) (tot := 22) rfl rfl (mergeSieveRes_valid_eq (sr := 2646) (n1 := 4) (sr2 := 2650) (n2 := 6) (tot := 10) rfl rfl (mergeSieveRes_valid_eq (sr := 2646) (n1 := 2) (sr2 := 2648) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2646 2 sb_309.val (by decide) sb_309.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2648 2 sb_310.val (by decide) sb_310.property rfl)) (mergeSieveRes_valid_eq (sr := 2650) (n1 := 2) (sr2 := 2652) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2650 2 sb_311.val (by decide) sb_311.property rfl) (mergeSieveRes_valid_eq (sr := 2652) (n1 := 2) (sr2 := 2654) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2652 2 sb_312.val (by decide) sb_312.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2654 2 sb_313.val (by decide) sb_313.property rfl)))) (mergeSieveRes_valid_eq (sr := 2656) (n1 := 6) (sr2 := 2662) (n2 := 6) (tot := 12) rfl rfl (mergeSieveRes_valid_eq (sr := 2656) (n1 := 2) (sr2 := 2658) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2656 2 sb_314.val (by decide) sb_314.property rfl) (mergeSieveRes_valid_eq (sr := 2658) (n1 := 2) (sr2 := 2660) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2658 2 sb_315.val (by decide) sb_315.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2660 2 sb_316.val (by decide) sb_316.property rfl))) (mergeSieveRes_valid_eq (sr := 2662) (n1 := 2) (sr2 := 2664) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2662 2 sb_317.val (by decide) sb_317.property rfl) (mergeSieveRes_valid_eq (sr := 2664) (n1 := 2) (sr2 := 2666) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2664 2 sb_318.val (by decide) sb_318.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2666 2 sb_319.val (by decide) sb_319.property rfl))))) (mergeSieveRes_valid_eq (sr := 2668) (n1 := 10) (sr2 := 2678) (n2 := 12) (tot := 22) rfl rfl (mergeSieveRes_valid_eq (sr := 2668) (n1 := 4) (sr2 := 2672) (n2 := 6) (tot := 10) rfl rfl (mergeSieveRes_valid_eq (sr := 2668) (n1 := 2) (sr2 := 2670) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2668 2 sb_320.val (by decide) sb_320.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2670 2 sb_321.val (by decide) sb_321.property rfl)) (mergeSieveRes_valid_eq (sr := 2672) (n1 := 2) (sr2 := 2674) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2672 2 sb_322.val (by decide) sb_322.property rfl) (mergeSieveRes_valid_eq (sr := 2674) (n1 := 2) (sr2 := 2676) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2674 2 sb_323.val (by decide) sb_323.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2676 2 sb_324.val (by decide) sb_324.property rfl)))) (mergeSieveRes_valid_eq (sr := 2678) (n1 := 6) (sr2 := 2684) (n2 := 6) (tot := 12) rfl rfl (mergeSieveRes_valid_eq (sr := 2678) (n1 := 2) (sr2 := 2680) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2678 2 sb_325.val (by decide) sb_325.property rfl) (mergeSieveRes_valid_eq (sr := 2680) (n1 := 2) (sr2 := 2682) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2680 2 sb_326.val (by decide) sb_326.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2682 2 sb_327.val (by decide) sb_327.property rfl))) (mergeSieveRes_valid_eq (sr := 2684) (n1 := 2) (sr2 := 2686) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2684 2 sb_328.val (by decide) sb_328.property rfl) (mergeSieveRes_valid_eq (sr := 2686) (n1 := 2) (sr2 := 2688) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2686 2 sb_329.val (by decide) sb_329.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2688 2 sb_330.val (by decide) sb_330.property rfl)))))) (mergeSieveRes_valid_eq (sr := 2690) (n1 := 22) (sr2 := 2712) (n2 := 22) (tot := 44) rfl rfl (mergeSieveRes_valid_eq (sr := 2690) (n1 := 10) (sr2 := 2700) (n2 := 12) (tot := 22) rfl rfl (mergeSieveRes_valid_eq (sr := 2690) (n1 := 4) (sr2 := 2694) (n2 := 6) (tot := 10) rfl rfl (mergeSieveRes_valid_eq (sr := 2690) (n1 := 2) (sr2 := 2692) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2690 2 sb_331.val (by decide) sb_331.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2692 2 sb_332.val (by decide) sb_332.property rfl)) (mergeSieveRes_valid_eq (sr := 2694) (n1 := 2) (sr2 := 2696) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2694 2 sb_333.val (by decide) sb_333.property rfl) (mergeSieveRes_valid_eq (sr := 2696) (n1 := 2) (sr2 := 2698) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2696 2 sb_334.val (by decide) sb_334.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2698 2 sb_335.val (by decide) sb_335.property rfl)))) (mergeSieveRes_valid_eq (sr := 2700) (n1 := 6) (sr2 := 2706) (n2 := 6) (tot := 12) rfl rfl (mergeSieveRes_valid_eq (sr := 2700) (n1 := 2) (sr2 := 2702) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2700 2 sb_336.val (by decide) sb_336.property rfl) (mergeSieveRes_valid_eq (sr := 2702) (n1 := 2) (sr2 := 2704) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2702 2 sb_337.val (by decide) sb_337.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2704 2 sb_338.val (by decide) sb_338.property rfl))) (mergeSieveRes_valid_eq (sr := 2706) (n1 := 2) (sr2 := 2708) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2706 2 sb_339.val (by decide) sb_339.property rfl) (mergeSieveRes_valid_eq (sr := 2708) (n1 := 2) (sr2 := 2710) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2708 2 sb_340.val (by decide) sb_340.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2710 2 sb_341.val (by decide) sb_341.property rfl))))) (mergeSieveRes_valid_eq (sr := 2712) (n1 := 10) (sr2 := 2722) (n2 := 12) (tot := 22) rfl rfl (mergeSieveRes_valid_eq (sr := 2712) (n1 := 4) (sr2 := 2716) (n2 := 6) (tot := 10) rfl rfl (mergeSieveRes_valid_eq (sr := 2712) (n1 := 2) (sr2 := 2714) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2712 2 sb_342.val (by decide) sb_342.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2714 2 sb_343.val (by decide) sb_343.property rfl)) (mergeSieveRes_valid_eq (sr := 2716) (n1 := 2) (sr2 := 2718) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2716 2 sb_344.val (by decide) sb_344.property rfl) (mergeSieveRes_valid_eq (sr := 2718) (n1 := 2) (sr2 := 2720) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2718 2 sb_345.val (by decide) sb_345.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2720 2 sb_346.val (by decide) sb_346.property rfl)))) (mergeSieveRes_valid_eq (sr := 2722) (n1 := 6) (sr2 := 2728) (n2 := 6) (tot := 12) rfl rfl (mergeSieveRes_valid_eq (sr := 2722) (n1 := 2) (sr2 := 2724) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2722 2 sb_347.val (by decide) sb_347.property rfl) (mergeSieveRes_valid_eq (sr := 2724) (n1 := 2) (sr2 := 2726) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2724 2 sb_348.val (by decide) sb_348.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2726 2 sb_349.val (by decide) sb_349.property rfl))) (mergeSieveRes_valid_eq (sr := 2728) (n1 := 2) (sr2 := 2730) (n2 := 4) (tot := 6) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2728 2 sb_350.val (by decide) sb_350.property rfl) (mergeSieveRes_valid_eq (sr := 2730) (n1 := 2) (sr2 := 2732) (n2 := 2) (tot := 4) rfl rfl (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2730 2 sb_351.val (by decide) sb_351.property rfl) (sieveRange_segValid cachedSieveCtx.val cachedSieveCtx_valid false 2 2732 2 sb_352.val (by decide) sb_352.property rfl))))))))
+theorem seg3_valid : SieveSegValidT 24 1 false 1824 608 seg3 :=
+  (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1824) (n1 := 304) (sr2 := 2128) (n2 := 304) (tot := 608) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1824) (n1 := 144) (sr2 := 1968) (n2 := 160) (tot := 304) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1824) (n1 := 64) (sr2 := 1888) (n2 := 80) (tot := 144) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1824) (n1 := 32) (sr2 := 1856) (n2 := 32) (tot := 64) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1824) (n1 := 16) (sr2 := 1840) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1824 16 sb_114.val (by decide) sb_114.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1840 16 sb_115.val (by decide) sb_115.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1856) (n1 := 16) (sr2 := 1872) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1856 16 sb_116.val (by decide) sb_116.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1872 16 sb_117.val (by decide) sb_117.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1888) (n1 := 32) (sr2 := 1920) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1888) (n1 := 16) (sr2 := 1904) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1888 16 sb_118.val (by decide) sb_118.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1904 16 sb_119.val (by decide) sb_119.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1920) (n1 := 16) (sr2 := 1936) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1920 16 sb_120.val (by decide) sb_120.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1936) (n1 := 16) (sr2 := 1952) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1936 16 sb_121.val (by decide) sb_121.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1952 16 sb_122.val (by decide) sb_122.property rfl))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1968) (n1 := 80) (sr2 := 2048) (n2 := 80) (tot := 160) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1968) (n1 := 32) (sr2 := 2000) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 1968) (n1 := 16) (sr2 := 1984) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1968 16 sb_123.val (by decide) sb_123.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 1984 16 sb_124.val (by decide) sb_124.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2000) (n1 := 16) (sr2 := 2016) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2000 16 sb_125.val (by decide) sb_125.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2016) (n1 := 16) (sr2 := 2032) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2016 16 sb_126.val (by decide) sb_126.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2032 16 sb_127.val (by decide) sb_127.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2048) (n1 := 32) (sr2 := 2080) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2048) (n1 := 16) (sr2 := 2064) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2048 16 sb_128.val (by decide) sb_128.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2064 16 sb_129.val (by decide) sb_129.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2080) (n1 := 16) (sr2 := 2096) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2080 16 sb_130.val (by decide) sb_130.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2096) (n1 := 16) (sr2 := 2112) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2096 16 sb_131.val (by decide) sb_131.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2112 16 sb_132.val (by decide) sb_132.property rfl)))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2128) (n1 := 144) (sr2 := 2272) (n2 := 160) (tot := 304) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2128) (n1 := 64) (sr2 := 2192) (n2 := 80) (tot := 144) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2128) (n1 := 32) (sr2 := 2160) (n2 := 32) (tot := 64) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2128) (n1 := 16) (sr2 := 2144) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2128 16 sb_133.val (by decide) sb_133.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2144 16 sb_134.val (by decide) sb_134.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2160) (n1 := 16) (sr2 := 2176) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2160 16 sb_135.val (by decide) sb_135.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2176 16 sb_136.val (by decide) sb_136.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2192) (n1 := 32) (sr2 := 2224) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2192) (n1 := 16) (sr2 := 2208) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2192 16 sb_137.val (by decide) sb_137.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2208 16 sb_138.val (by decide) sb_138.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2224) (n1 := 16) (sr2 := 2240) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2224 16 sb_139.val (by decide) sb_139.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2240) (n1 := 16) (sr2 := 2256) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2240 16 sb_140.val (by decide) sb_140.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2256 16 sb_141.val (by decide) sb_141.property rfl))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2272) (n1 := 80) (sr2 := 2352) (n2 := 80) (tot := 160) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2272) (n1 := 32) (sr2 := 2304) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2272) (n1 := 16) (sr2 := 2288) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2272 16 sb_142.val (by decide) sb_142.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2288 16 sb_143.val (by decide) sb_143.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2304) (n1 := 16) (sr2 := 2320) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2304 16 sb_144.val (by decide) sb_144.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2320) (n1 := 16) (sr2 := 2336) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2320 16 sb_145.val (by decide) sb_145.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2336 16 sb_146.val (by decide) sb_146.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2352) (n1 := 32) (sr2 := 2384) (n2 := 48) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2352) (n1 := 16) (sr2 := 2368) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2352 16 sb_147.val (by decide) sb_147.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2368 16 sb_148.val (by decide) sb_148.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2384) (n1 := 16) (sr2 := 2400) (n2 := 32) (tot := 48) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2384 16 sb_149.val (by decide) sb_149.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2400) (n1 := 16) (sr2 := 2416) (n2 := 16) (tot := 32) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2400 16 sb_150.val (by decide) sb_150.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 5 2416 16 sb_151.val (by decide) sb_151.property rfl)))))))
+
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_152 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 4 2432 8} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_153 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 4 2440 8} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_154 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 4 2448 8} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_155 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 4 2456 8} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_156 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 4 2464 8} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_157 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 4 2472 8} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_158 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 4 2480 8} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_159 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 4 2488 8} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_160 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 4 2496 8} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_161 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 4 2504 8} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_162 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 4 2512 8} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_163 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 4 2520 8} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_164 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2528 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_165 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2532 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_166 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2536 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_167 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2540 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_168 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2544 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_169 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2548 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_170 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2552 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_171 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2556 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_172 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2560 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_173 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2564 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_174 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2568 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_175 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2572 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_176 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2576 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_177 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2580 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_178 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2584 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_179 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2588 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_180 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2592 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_181 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2596 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_182 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2600 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_183 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2604 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_184 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2608 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_185 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2612 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_186 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2616 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_187 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2620 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_188 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2624 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_189 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2628 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_190 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2632 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_191 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 3 2636 4} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_192 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2640 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_193 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2642 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_194 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2644 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_195 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2646 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_196 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2648 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_197 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2650 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_198 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2652 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_199 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2654 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_200 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2656 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_201 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2658 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_202 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2660 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_203 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2662 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_204 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2664 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_205 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2666 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_206 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2668 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_207 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2670 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_208 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2672 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_209 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2674 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_210 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2676 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_211 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2678 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_212 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2680 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_213 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2682 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_214 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2684 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_215 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2686 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_216 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2688 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_217 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2690 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_218 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2692 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_219 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2694 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_220 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2696 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_221 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2698 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_222 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2700 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_223 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2702 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_224 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2704 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_225 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2706 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_226 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2708 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_227 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2710 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_228 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2712 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_229 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2714 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_230 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2716 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_231 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2718 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_232 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2720 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_233 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2722 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_234 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2724 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_235 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2726 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_236 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2728 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_237 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2730 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def sb_238 : {v : Bool × ℕ × ℕ × ℕ × ℕ // v = M7e.Stage1.sieveRangeFuel 24 1 R 8192 (sieveRow96Tight cachedSieveCtx.val 24 1 cachedSieveCtx.val.cm96 cachedSieveCtx.val.cm384 cachedCoarse1Ctx.val.guardC cachedCoarse1Ctx.val.onesC) false 2 2732 2} := by
+  refine ⟨?v, ?c⟩
+  case c => reduce; rfl
+
+def seg4 : Bool × ℕ × ℕ × ℕ × ℕ := (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_152.val sb_153.val 8 false) (mergeSieveResT 24 1 sb_154.val (mergeSieveResT 24 1 sb_155.val sb_156.val 8 false) 8 false) 16 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_157.val sb_158.val 8 false) (mergeSieveResT 24 1 sb_159.val (mergeSieveResT 24 1 sb_160.val sb_161.val 8 false) 8 false) 16 false) 40 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_162.val sb_163.val 8 false) (mergeSieveResT 24 1 sb_164.val (mergeSieveResT 24 1 sb_165.val sb_166.val 4 false) 4 false) 16 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_167.val (mergeSieveResT 24 1 sb_168.val sb_169.val 4 false) 4 false) (mergeSieveResT 24 1 sb_170.val (mergeSieveResT 24 1 sb_171.val sb_172.val 4 false) 4 false) 12 false) 28 false) 80 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_173.val sb_174.val 4 false) (mergeSieveResT 24 1 sb_175.val (mergeSieveResT 24 1 sb_176.val sb_177.val 4 false) 4 false) 8 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_178.val (mergeSieveResT 24 1 sb_179.val sb_180.val 4 false) 4 false) (mergeSieveResT 24 1 sb_181.val (mergeSieveResT 24 1 sb_182.val sb_183.val 4 false) 4 false) 12 false) 20 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_184.val sb_185.val 4 false) (mergeSieveResT 24 1 sb_186.val (mergeSieveResT 24 1 sb_187.val sb_188.val 4 false) 4 false) 8 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_189.val (mergeSieveResT 24 1 sb_190.val sb_191.val 4 false) 4 false) (mergeSieveResT 24 1 sb_192.val (mergeSieveResT 24 1 sb_193.val sb_194.val 2 false) 2 false) 12 false) 20 false) 44 false) 132 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_195.val sb_196.val 2 false) (mergeSieveResT 24 1 sb_197.val (mergeSieveResT 24 1 sb_198.val sb_199.val 2 false) 2 false) 4 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_200.val (mergeSieveResT 24 1 sb_201.val sb_202.val 2 false) 2 false) (mergeSieveResT 24 1 sb_203.val (mergeSieveResT 24 1 sb_204.val sb_205.val 2 false) 2 false) 6 false) 10 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_206.val sb_207.val 2 false) (mergeSieveResT 24 1 sb_208.val (mergeSieveResT 24 1 sb_209.val sb_210.val 2 false) 2 false) 4 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_211.val (mergeSieveResT 24 1 sb_212.val sb_213.val 2 false) 2 false) (mergeSieveResT 24 1 sb_214.val (mergeSieveResT 24 1 sb_215.val sb_216.val 2 false) 2 false) 6 false) 10 false) 22 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_217.val sb_218.val 2 false) (mergeSieveResT 24 1 sb_219.val (mergeSieveResT 24 1 sb_220.val sb_221.val 2 false) 2 false) 4 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_222.val (mergeSieveResT 24 1 sb_223.val sb_224.val 2 false) 2 false) (mergeSieveResT 24 1 sb_225.val (mergeSieveResT 24 1 sb_226.val sb_227.val 2 false) 2 false) 6 false) 10 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_228.val sb_229.val 2 false) (mergeSieveResT 24 1 sb_230.val (mergeSieveResT 24 1 sb_231.val sb_232.val 2 false) 2 false) 4 false) (mergeSieveResT 24 1 (mergeSieveResT 24 1 sb_233.val (mergeSieveResT 24 1 sb_234.val sb_235.val 2 false) 2 false) (mergeSieveResT 24 1 sb_236.val (mergeSieveResT 24 1 sb_237.val sb_238.val 2 false) 2 false) 6 false) 10 false) 22 false) 44 false) 214 false)
+
+theorem seg4_valid : SieveSegValidT 24 1 false 2432 302 seg4 :=
+  (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2432) (n1 := 214) (sr2 := 2646) (n2 := 88) (tot := 302) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2432) (n1 := 132) (sr2 := 2564) (n2 := 82) (tot := 214) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2432) (n1 := 80) (sr2 := 2512) (n2 := 52) (tot := 132) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2432) (n1 := 40) (sr2 := 2472) (n2 := 40) (tot := 80) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2432) (n1 := 16) (sr2 := 2448) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2432) (n1 := 8) (sr2 := 2440) (n2 := 8) (tot := 16) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 4 2432 8 sb_152.val (by decide) sb_152.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 4 2440 8 sb_153.val (by decide) sb_153.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2448) (n1 := 8) (sr2 := 2456) (n2 := 16) (tot := 24) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 4 2448 8 sb_154.val (by decide) sb_154.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2456) (n1 := 8) (sr2 := 2464) (n2 := 8) (tot := 16) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 4 2456 8 sb_155.val (by decide) sb_155.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 4 2464 8 sb_156.val (by decide) sb_156.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2472) (n1 := 16) (sr2 := 2488) (n2 := 24) (tot := 40) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2472) (n1 := 8) (sr2 := 2480) (n2 := 8) (tot := 16) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 4 2472 8 sb_157.val (by decide) sb_157.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 4 2480 8 sb_158.val (by decide) sb_158.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2488) (n1 := 8) (sr2 := 2496) (n2 := 16) (tot := 24) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 4 2488 8 sb_159.val (by decide) sb_159.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2496) (n1 := 8) (sr2 := 2504) (n2 := 8) (tot := 16) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 4 2496 8 sb_160.val (by decide) sb_160.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 4 2504 8 sb_161.val (by decide) sb_161.property rfl))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2512) (n1 := 28) (sr2 := 2540) (n2 := 24) (tot := 52) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2512) (n1 := 16) (sr2 := 2528) (n2 := 12) (tot := 28) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2512) (n1 := 8) (sr2 := 2520) (n2 := 8) (tot := 16) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 4 2512 8 sb_162.val (by decide) sb_162.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 4 2520 8 sb_163.val (by decide) sb_163.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2528) (n1 := 4) (sr2 := 2532) (n2 := 8) (tot := 12) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2528 4 sb_164.val (by decide) sb_164.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2532) (n1 := 4) (sr2 := 2536) (n2 := 4) (tot := 8) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2532 4 sb_165.val (by decide) sb_165.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2536 4 sb_166.val (by decide) sb_166.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2540) (n1 := 12) (sr2 := 2552) (n2 := 12) (tot := 24) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2540) (n1 := 4) (sr2 := 2544) (n2 := 8) (tot := 12) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2540 4 sb_167.val (by decide) sb_167.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2544) (n1 := 4) (sr2 := 2548) (n2 := 4) (tot := 8) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2544 4 sb_168.val (by decide) sb_168.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2548 4 sb_169.val (by decide) sb_169.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2552) (n1 := 4) (sr2 := 2556) (n2 := 8) (tot := 12) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2552 4 sb_170.val (by decide) sb_170.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2556) (n1 := 4) (sr2 := 2560) (n2 := 4) (tot := 8) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2556 4 sb_171.val (by decide) sb_171.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2560 4 sb_172.val (by decide) sb_172.property rfl)))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2564) (n1 := 44) (sr2 := 2608) (n2 := 38) (tot := 82) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2564) (n1 := 20) (sr2 := 2584) (n2 := 24) (tot := 44) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2564) (n1 := 8) (sr2 := 2572) (n2 := 12) (tot := 20) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2564) (n1 := 4) (sr2 := 2568) (n2 := 4) (tot := 8) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2564 4 sb_173.val (by decide) sb_173.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2568 4 sb_174.val (by decide) sb_174.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2572) (n1 := 4) (sr2 := 2576) (n2 := 8) (tot := 12) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2572 4 sb_175.val (by decide) sb_175.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2576) (n1 := 4) (sr2 := 2580) (n2 := 4) (tot := 8) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2576 4 sb_176.val (by decide) sb_176.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2580 4 sb_177.val (by decide) sb_177.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2584) (n1 := 12) (sr2 := 2596) (n2 := 12) (tot := 24) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2584) (n1 := 4) (sr2 := 2588) (n2 := 8) (tot := 12) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2584 4 sb_178.val (by decide) sb_178.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2588) (n1 := 4) (sr2 := 2592) (n2 := 4) (tot := 8) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2588 4 sb_179.val (by decide) sb_179.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2592 4 sb_180.val (by decide) sb_180.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2596) (n1 := 4) (sr2 := 2600) (n2 := 8) (tot := 12) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2596 4 sb_181.val (by decide) sb_181.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2600) (n1 := 4) (sr2 := 2604) (n2 := 4) (tot := 8) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2600 4 sb_182.val (by decide) sb_182.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2604 4 sb_183.val (by decide) sb_183.property rfl))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2608) (n1 := 20) (sr2 := 2628) (n2 := 18) (tot := 38) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2608) (n1 := 8) (sr2 := 2616) (n2 := 12) (tot := 20) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2608) (n1 := 4) (sr2 := 2612) (n2 := 4) (tot := 8) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2608 4 sb_184.val (by decide) sb_184.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2612 4 sb_185.val (by decide) sb_185.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2616) (n1 := 4) (sr2 := 2620) (n2 := 8) (tot := 12) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2616 4 sb_186.val (by decide) sb_186.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2620) (n1 := 4) (sr2 := 2624) (n2 := 4) (tot := 8) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2620 4 sb_187.val (by decide) sb_187.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2624 4 sb_188.val (by decide) sb_188.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2628) (n1 := 12) (sr2 := 2640) (n2 := 6) (tot := 18) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2628) (n1 := 4) (sr2 := 2632) (n2 := 8) (tot := 12) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2628 4 sb_189.val (by decide) sb_189.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2632) (n1 := 4) (sr2 := 2636) (n2 := 4) (tot := 8) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2632 4 sb_190.val (by decide) sb_190.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 3 2636 4 sb_191.val (by decide) sb_191.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2640) (n1 := 2) (sr2 := 2642) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2640 2 sb_192.val (by decide) sb_192.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2642) (n1 := 2) (sr2 := 2644) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2642 2 sb_193.val (by decide) sb_193.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2644 2 sb_194.val (by decide) sb_194.property rfl))))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2646) (n1 := 44) (sr2 := 2690) (n2 := 44) (tot := 88) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2646) (n1 := 22) (sr2 := 2668) (n2 := 22) (tot := 44) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2646) (n1 := 10) (sr2 := 2656) (n2 := 12) (tot := 22) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2646) (n1 := 4) (sr2 := 2650) (n2 := 6) (tot := 10) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2646) (n1 := 2) (sr2 := 2648) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2646 2 sb_195.val (by decide) sb_195.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2648 2 sb_196.val (by decide) sb_196.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2650) (n1 := 2) (sr2 := 2652) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2650 2 sb_197.val (by decide) sb_197.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2652) (n1 := 2) (sr2 := 2654) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2652 2 sb_198.val (by decide) sb_198.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2654 2 sb_199.val (by decide) sb_199.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2656) (n1 := 6) (sr2 := 2662) (n2 := 6) (tot := 12) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2656) (n1 := 2) (sr2 := 2658) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2656 2 sb_200.val (by decide) sb_200.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2658) (n1 := 2) (sr2 := 2660) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2658 2 sb_201.val (by decide) sb_201.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2660 2 sb_202.val (by decide) sb_202.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2662) (n1 := 2) (sr2 := 2664) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2662 2 sb_203.val (by decide) sb_203.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2664) (n1 := 2) (sr2 := 2666) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2664 2 sb_204.val (by decide) sb_204.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2666 2 sb_205.val (by decide) sb_205.property rfl))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2668) (n1 := 10) (sr2 := 2678) (n2 := 12) (tot := 22) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2668) (n1 := 4) (sr2 := 2672) (n2 := 6) (tot := 10) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2668) (n1 := 2) (sr2 := 2670) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2668 2 sb_206.val (by decide) sb_206.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2670 2 sb_207.val (by decide) sb_207.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2672) (n1 := 2) (sr2 := 2674) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2672 2 sb_208.val (by decide) sb_208.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2674) (n1 := 2) (sr2 := 2676) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2674 2 sb_209.val (by decide) sb_209.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2676 2 sb_210.val (by decide) sb_210.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2678) (n1 := 6) (sr2 := 2684) (n2 := 6) (tot := 12) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2678) (n1 := 2) (sr2 := 2680) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2678 2 sb_211.val (by decide) sb_211.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2680) (n1 := 2) (sr2 := 2682) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2680 2 sb_212.val (by decide) sb_212.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2682 2 sb_213.val (by decide) sb_213.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2684) (n1 := 2) (sr2 := 2686) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2684 2 sb_214.val (by decide) sb_214.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2686) (n1 := 2) (sr2 := 2688) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2686 2 sb_215.val (by decide) sb_215.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2688 2 sb_216.val (by decide) sb_216.property rfl)))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2690) (n1 := 22) (sr2 := 2712) (n2 := 22) (tot := 44) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2690) (n1 := 10) (sr2 := 2700) (n2 := 12) (tot := 22) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2690) (n1 := 4) (sr2 := 2694) (n2 := 6) (tot := 10) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2690) (n1 := 2) (sr2 := 2692) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2690 2 sb_217.val (by decide) sb_217.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2692 2 sb_218.val (by decide) sb_218.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2694) (n1 := 2) (sr2 := 2696) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2694 2 sb_219.val (by decide) sb_219.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2696) (n1 := 2) (sr2 := 2698) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2696 2 sb_220.val (by decide) sb_220.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2698 2 sb_221.val (by decide) sb_221.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2700) (n1 := 6) (sr2 := 2706) (n2 := 6) (tot := 12) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2700) (n1 := 2) (sr2 := 2702) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2700 2 sb_222.val (by decide) sb_222.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2702) (n1 := 2) (sr2 := 2704) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2702 2 sb_223.val (by decide) sb_223.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2704 2 sb_224.val (by decide) sb_224.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2706) (n1 := 2) (sr2 := 2708) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2706 2 sb_225.val (by decide) sb_225.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2708) (n1 := 2) (sr2 := 2710) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2708 2 sb_226.val (by decide) sb_226.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2710 2 sb_227.val (by decide) sb_227.property rfl))))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2712) (n1 := 10) (sr2 := 2722) (n2 := 12) (tot := 22) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2712) (n1 := 4) (sr2 := 2716) (n2 := 6) (tot := 10) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2712) (n1 := 2) (sr2 := 2714) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2712 2 sb_228.val (by decide) sb_228.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2714 2 sb_229.val (by decide) sb_229.property rfl)) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2716) (n1 := 2) (sr2 := 2718) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2716 2 sb_230.val (by decide) sb_230.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2718) (n1 := 2) (sr2 := 2720) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2718 2 sb_231.val (by decide) sb_231.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2720 2 sb_232.val (by decide) sb_232.property rfl)))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2722) (n1 := 6) (sr2 := 2728) (n2 := 6) (tot := 12) rfl rfl (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2722) (n1 := 2) (sr2 := 2724) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2722 2 sb_233.val (by decide) sb_233.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2724) (n1 := 2) (sr2 := 2726) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2724 2 sb_234.val (by decide) sb_234.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2726 2 sb_235.val (by decide) sb_235.property rfl))) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2728) (n1 := 2) (sr2 := 2730) (n2 := 4) (tot := 6) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2728 2 sb_236.val (by decide) sb_236.property rfl) (mergeSieveResT_valid_eq (wf := 24) (wc := 1) (sr := 2730) (n1 := 2) (sr2 := 2732) (n2 := 2) (tot := 4) rfl rfl (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2730 2 sb_237.val (by decide) sb_237.property rfl) (sieveRangeT_segValid cachedSieveCtx.val cachedSieveCtx_valid (by decide) (by decide) (by decide) (by decide) cachedSieveCtx_cm24 cachedSieveCtx_cmC1 cachedCoarse1Ctx_valid.1 cachedCoarse1Ctx_valid.2.1 false 2 2732 2 sb_238.val (by decide) sb_238.property rfl))))))))
 
 def cachedBaseData : BaseData :=
-  baseDataOfSegs24 cachedUnpackCtx.val seg0 seg1 seg2a seg2b seg3 seg4
+  baseDataOfAll24 cachedCoarse1Ctx.val seg0 seg1 seg2a seg2b seg3 seg4
 
 theorem cachedBaseData_valid : cachedBaseData.Valid :=
-  baseDataOfSegs24_valid cachedUnpackCtx_valid seg0_valid seg1_valid seg2a_valid seg2b_valid seg3_valid seg4_valid
+  baseDataOfAll24_valid cachedCoarse1Ctx_valid seg0_valid seg1_valid seg2a_valid seg2b_valid seg3_valid seg4_valid
 
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
@@ -18768,7 +16023,7 @@ theorem cachedGridCtx_valid : GridCtxValid cachedBaseData cachedGridCtx.val := b
   exact ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17, a18, a19, a20, a21, a22, a23,
     b1.trans hP1, b2.trans hQ1, b3.trans hwc⟩
 
--- Coarse profiles (1-shot checkProfileTree) + coarse streams (no profile search)
+-- Coarse profiles + coarse streams
 def pc1_val : List (ℕ × ℕ) := [(2, 1), (1, 1), (1, 1), (2, 1), (1, 1), (2, 1), (1, 1), (2, 1), (1, 1), (4, 1), (1, 1), (2, 1), (3, 1), (3, 1), (4, 1), (4, 1), (2, 1), (5, 1), (5, 1), (4, 1), (5, 1), (6, 1), (6, 1), (8, 1), (7, 1), (7, 1), (10, 1), (11, 1), (10, 1), (10, 1), (13, 1), (13, 1), (18, 1), (14, 1), (17, 1), (21, 1), (21, 1), (24, 1), (28, 1), (27, 1), (36, 1), (38, 1), (40, 1), (44, 1), (53, 1), (55, 1), (65, 1), (69, 1), (75, 1), (86, 1), (95, 1), (102, 1), (117, 1), (127, 1), (145, 1), (158, 1), (171, 1), (192, 1), (214, 1), (235, 1), (260, 1), (286, 1), (316, 1), (353, 1), (390, 1), (422, 1), (474, 1), (528, 1), (574, 1), (646, 1), (699, 1), (779, 1), (858, 1), (953, 1), (1051, 1), (1158, 1), (1281, 1)]
 def pc2_val : List (ℕ × ℕ) := [(4, 2), (4, 2), (3, 2), (8, 2), (6, 2), (13, 2), (12, 2), (18, 2), (14, 2), (31, 2), (26, 2), (30, 2), (38, 2), (45, 2), (51, 2), (61, 2), (64, 2), (77, 2), (90, 2), (106, 2), (105, 2), (130, 2), (151, 2), (157, 2), (192, 2), (215, 2), (238, 2), (275, 2), (302, 2), (332, 2), (389, 2), (431, 2), (491, 2), (535, 2), (607, 2), (674, 2), (758, 2), (851, 4), (943, 6), (1085, 4), (1198, 6), (1349, 6), (1527, 6), (1679, 6), (1911, 6), (2159, 6), (2423, 6), (2691, 6), (3024, 6), (3399, 6), (3833, 6), (4324, 6), (4787, 6), (5405, 6), (6066, 6), (6817, 6), (7574, 6), (8560, 6), (9535, 6), (10803, 6), (11992, 6), (13437, 6), (15069, 6), (16928, 6), (18905, 6), (21183, 6), (23690, 6), (26454, 6), (29767, 6), (33182, 8), (36965, 8), (41578, 8), (46372, 8), (51793, 12), (58003, 12), (64595, 10), (72409, 12)]
 def pc4_val : List (ℕ × ℕ) := [(11, 6), (21, 12), (26, 12), (58, 12), (104, 24), (155, 24), (238, 24), (362, 24), (464, 24), (714, 24), (907, 24), (1298, 24), (1646, 24), (2210, 24), (2849, 24), (3617, 24), (4652, 24), (5674, 24), (7492, 24), (8847, 24), (11050, 36), (13600, 24), (16563, 24), (20343, 48), (24632, 36), (29498, 48), (35849, 48), (42540, 48), (51171, 48), (60580, 48), (72592, 48), (85941, 48), (101078, 48), (119554, 48), (141421, 48), (165448, 72), (194800, 60), (227418, 72), (266413, 72), (310921, 72), (362681, 72), (420752, 132), (490784, 156), (570294, 120), (660526, 132), (765489, 216), (886953, 228), (1024972, 216), (1185180, 216), (1367748, 264), (1578450, 264), (1820469, 240), (2095823, 240), (2413367, 264), (2776984, 288), (3195319, 312), (3668719, 312), (4215283, 306), (4838389, 360), (5550283, 360), (6368276, 384), (7297281, 420), (8356580, 480), (9573963, 432), (10958266, 552), (12535625, 600), (14336646, 600), (16387637, 576), (18731388, 648), (21391847, 672), (24429986, 756), (27875880, 840), (31814515, 888), (36288307, 852), (41371705, 1080), (47158186, 1056), (53724839, 1248)]
@@ -18793,7 +16048,7 @@ def s2_coarse_st : {v : (ℕ × ℕ) × (ℕ × ℕ) × List ℕ × List ℕ × 
     v = computeCoarseStreams cachedProfileCtx.val cachedBaseData.ch1} := by
   refine ⟨?v, ?c⟩; case c => reduce; rfl
 
--- H2 chunks (combined 1-pass checkProfAndPQTree, PLift-serialized)
+-- H2 chunks
 def h2_0_ps : List (ℕ × ℕ) := [(1, 1), (2, 2), (0, 0), (1, 1), (0, 0), (2, 2), (0, 0), (2, 2), (0, 0), (0, 0), (2, 2), (1, 1), (2, 2), (0, 0), (2, 2), (4, 2), (2, 2), (2, 2), (0, 0), (2, 2), (3, 2), (4, 2), (2, 2), (4, 2), (2, 2), (4, 2), (4, 2), (2, 2), (6, 2), (3, 2), (4, 2), (5, 2), (4, 2), (4, 2), (4, 2), (2, 2), (12, 2), (4, 2), (8, 2), (7, 2), (6, 2), (8, 2), (10, 2), (2, 2), (7, 2), (8, 2), (9, 2), (6, 2), (10, 2), (6, 2), (16, 2), (6, 2), (9, 2), (12, 2), (12, 2), (12, 2), (11, 2), (12, 2), (12, 2), (16, 2), (12, 2), (16, 2), (19, 2), (14, 2), (18, 2), (12, 2), (12, 2), (22, 2), (21, 2), (16, 2), (18, 2), (22, 2), (19, 2), (21, 2), (24, 2), (26, 2), (23, 2), (30, 2), (25, 2), (28, 2), (18, 2), (27, 2), (30, 2), (30, 2), (30, 2), (38, 2), (28, 2), (34, 2), (32, 2), (34, 2), (43, 2), (42, 2), (36, 2), (41, 2), (42, 2), (38, 2), (53, 2), (47, 2), (52, 2), (40, 2), (60, 2), (54, 2), (46, 2), (55, 2), (53, 2), (62, 2), (52, 2), (71, 2), (66, 2), (66, 2), (69, 2), (74, 2), (73, 2), (74, 2), (74, 2), (81, 2), (80, 2), (97, 2), (67, 2), (88, 2), (86, 2), (106, 2), (102, 2), (95, 2), (103, 2), (105, 2), (107, 2), (116, 2), (114, 2), (112, 2), (134, 2), (131, 2), (128, 2), (130, 2), (140, 2), (137, 2), (147, 2), (149, 2), (158, 2), (153, 2), (150, 2), (156, 2), (168, 2), (200, 2), (184, 2), (195, 2), (181, 2), (198, 2), (211, 2), (214, 2), (211, 4), (215, 2)]
 def h2_0_pq : ℕ × ℕ := (7534, 119867211976)
 set_option maxRecDepth 64000 in
@@ -18829,9 +16084,15 @@ set_option maxHeartbeats 0 in
 def h2_4_box : PLift (checkProfAndPQTree cachedProfileCtx.val 152 (h2C4F cachedBaseData) h2_4_ps = (true, h2_4_pq)) :=
   ⟨by decide +kernel⟩
 
+def h2_5_pq : ℕ × ℕ := (221718584284, 828608700738524978)
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def h2_5 : {v : (ℕ × ℕ) × List ℕ // v = pqAndSplit2P cachedProfileCtx.val (h2C5F cachedBaseData)} := by
+def h2_5_pq_box : PLift (h2_5_pq = M7e.PQProfile.pqTree24 cachedProfileCtx.val.b48 cachedProfileCtx.val.b48sq cachedProfileCtx.val.mask24_48_4096 (initPos2 - 5 * L) (truncLow24S (initPos2 - 5 * L) (h2C5F cachedBaseData))) :=
+  ⟨by decide +kernel⟩
+
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def h2_5_blk : {v : List ℕ // v = M7e.StreamProfile.splitRange24 65536 st2StartBlk st2NBlks (h2C5F cachedBaseData)} := by
   refine ⟨?v, ?c⟩; case c => reduce; rfl
 
 def ok_cb3_box : PLift (M7e.StreamProfile.checkBands (2 ^ 24) (5 * 152)
@@ -18839,7 +16100,7 @@ def ok_cb3_box : PLift (M7e.StreamProfile.checkBands (2 ^ 24) (5 * 152)
     (p1_0_ps ++ p1_1_ps ++ p1_2_ps ++ p1_3_ps ++ p1_4_ps) = true) :=
   ⟨by decide +kernel⟩
 
--- H3 chunks (combined 1-pass checkProfAndPQTree, PLift-serialized)
+-- H3 chunks
 def h3_0_ps : List (ℕ × ℕ) := [(1, 1), (0, 0), (3, 3), (3, 3), (0, 0), (4, 3), (0, 0), (6, 6), (0, 0), (3, 3), (3, 3), (3, 3), (9, 6), (0, 0), (6, 3), (6, 6), (10, 6), (12, 6), (3, 3), (6, 3), (9, 6), (15, 6), (12, 6), (18, 6), (6, 6), (18, 6), (21, 6), (15, 6), (21, 6), (9, 6), (37, 6), (27, 6), (15, 6), (30, 6), (24, 6), (27, 6), (45, 6), (30, 6), (48, 6), (36, 6), (42, 6), (45, 6), (60, 6), (43, 6), (69, 6), (36, 6), (66, 6), (61, 6), (75, 6), (54, 6), (84, 6), (72, 6), (99, 6), (93, 6), (87, 6), (87, 6), (120, 6), (93, 6), (114, 6), (127, 6), (114, 6), (138, 6), (150, 6), (135, 6), (186, 6), (135, 6), (166, 6), (174, 6), (186, 6), (184, 6), (192, 6), (201, 6), (219, 6), (252, 6), (222, 6), (270, 6), (252, 6), (306, 6), (271, 6), (321, 6), (291, 6), (315, 6), (339, 6), (357, 6), (361, 6), (408, 6), (369, 6), (420, 6), (417, 6), (489, 6), (459, 6), (510, 6), (492, 6), (559, 6), (522, 6), (576, 6), (603, 6), (651, 6), (648, 6), (675, 6), (717, 6), (735, 6), (741, 6), (775, 6), (795, 6), (885, 6), (846, 6), (948, 6), (904, 6), (1029, 6), (1030, 6), (1068, 6), (1122, 6), (1149, 6), (1206, 6), (1231, 6), (1299, 6), (1315, 6), (1317, 6), (1464, 6), (1479, 6), (1531, 6), (1602, 6), (1680, 6), (1710, 6), (1779, 6), (1821, 6), (1965, 6), (1878, 6), (2028, 6), (2196, 6), (2208, 6), (2331, 6), (2322, 6), (2376, 6), (2536, 6), (2691, 6), (2724, 6), (2751, 6), (2953, 6), (2967, 6), (3042, 6), (3135, 6), (3396, 6), (3424, 6), (3606, 6), (3706, 6), (3798, 6), (4008, 6), (4002, 6), (4305, 9), (4260, 6)]
 def h3_0_pq : ℕ × ℕ := (122389, 2033394321189)
 set_option maxRecDepth 64000 in
@@ -18873,12 +16134,18 @@ def ok_cb4_box : PLift (M7e.StreamProfile.checkBands (2 ^ 24) (4 * 152)
     (p1_0_ps ++ p1_1_ps ++ p1_2_ps ++ p1_3_ps ++ p1_4_ps) = true) :=
   ⟨by decide +kernel⟩
 
+def s2_h3s_pq : ℕ × ℕ := (399331038077, 1667643050077468402)
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def s2_h3s : {v : (ℕ × ℕ) × List ℕ // v = stage2H3St3F cachedProfileCtx.val cachedBaseData} := by
+def s2_h3s_pq_box : PLift (s2_h3s_pq = M7e.PQProfile.pqTree24 cachedProfileCtx.val.b48 cachedProfileCtx.val.b48sq cachedProfileCtx.val.mask24_48_4096 (initPos3 - 4 * L) (truncLow24S (initPos3 - 4 * L) (computeH3C4F cachedBaseData))) :=
+  ⟨by decide +kernel⟩
+
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def s2_h3s_blk : {v : List ℕ // v = M7e.StreamProfile.splitRange24 65536 st3StartBlk st3NBlks (computeH3C4F cachedBaseData)} := by
   refine ⟨?v, ?c⟩; case c => reduce; rfl
 
--- H4 chunks (combined 1-pass checkProfAndPQTree, PLift-serialized)
+-- H4 chunks
 def h4_0_ps : List (ℕ × ℕ) := [(1, 1), (0, 0), (4, 4), (6, 6), (0, 0), (8, 4), (0, 0), (13, 12), (0, 0), (12, 12), (4, 4), (10, 6), (12, 12), (12, 12), (22, 12), (12, 12), (24, 12), (36, 24), (16, 12), (28, 12), (22, 12), (40, 12), (41, 24), (52, 24), (42, 12), (64, 12), (68, 24), (64, 24), (92, 24), (42, 24), (124, 24), (104, 24), (108, 24), (126, 24), (104, 24), (126, 24), (160, 24), (184, 24), (188, 24), (182, 24), (206, 24), (233, 24), (266, 24), (202, 24), (366, 24), (240, 24), (402, 24), (290, 24), (424, 24), (366, 24), (424, 24), (432, 24), (544, 24), (540, 24), (536, 24), (590, 24), (700, 24), (598, 24), (837, 24), (714, 24), (798, 24), (974, 24), (934, 24), (911, 24), (1122, 24), (986, 24), (1370, 24), (1174, 24), (1310, 24), (1422, 24), (1472, 24), (1470, 24), (1692, 24), (1788, 24), (1748, 24), (2264, 24), (1824, 24), (2220, 24), (2333, 24), (2470, 24), (2690, 24), (2500, 24), (2840, 24), (3020, 24), (3164, 24), (3274, 24), (3384, 24), (3778, 24), (3847, 24), (4084, 24), (4124, 24), (4508, 24), (4649, 24), (5152, 24), (4964, 24), (5578, 24), (5670, 24), (5984, 24), (6214, 24), (6764, 24), (6802, 24), (7254, 24), (7548, 24), (7894, 48), (8354, 24), (8671, 24), (8852, 24), (9972, 24), (9530, 24), (10614, 36), (10794, 24), (11602, 24), (11760, 48), (12771, 24), (12998, 24), (13642, 24), (14278, 36), (14866, 24), (15224, 48), (16188, 36), (16890, 48), (17882, 24), (18268, 36), (19576, 36), (19713, 48), (21114, 30), (21784, 24), (23330, 48), (23378, 36), (24700, 48), (26242, 48), (26758, 48), (28248, 48), (29240, 48), (30352, 48), (31714, 48), (33496, 36), (34493, 48), (36068, 48), (37364, 48), (38518, 48), (40908, 48), (42284, 48), (43738, 48), (45507, 48), (47760, 48), (49882, 48), (51651, 48), (53640, 48), (55576, 48), (58078, 48), (60124, 48)]
 def h4_0_pq : ℕ × ℕ := (1455423, 24846174758860)
 set_option maxRecDepth 64000 in
@@ -18900,9 +16167,15 @@ set_option maxHeartbeats 0 in
 def h4_2_box : PLift (checkProfAndPQTree cachedProfileCtx.val 152 (h4C2F cachedBaseData) h4_2_ps = (true, h4_2_pq)) :=
   ⟨by decide +kernel⟩
 
+def h4_3_pq : ℕ × ℕ := (211245187012, 967567415403588900)
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def h4_3 : {v : (ℕ × ℕ) × List ℕ // v = pqAndSplit4P cachedProfileCtx.val (h4C3F cachedBaseData)} := by
+def h4_3_pq_box : PLift (h4_3_pq = M7e.PQProfile.pqTree24 cachedProfileCtx.val.b48 cachedProfileCtx.val.b48sq cachedProfileCtx.val.mask24_48_4096 (initPos4 - 3 * L) (truncLow24S (initPos4 - 3 * L) (h4C3F cachedBaseData))) :=
+  ⟨by decide +kernel⟩
+
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def h4_3_blk : {v : List ℕ // v = M7e.StreamProfile.splitRange24 65536 st4StartBlk st4NBlks (h4C3F cachedBaseData)} := by
   refine ⟨?v, ?c⟩; case c => reduce; rfl
 
 def ok_cb5_box : PLift (M7e.StreamProfile.checkBands (2 ^ 24) (3 * 152)
@@ -18910,7 +16183,7 @@ def ok_cb5_box : PLift (M7e.StreamProfile.checkBands (2 ^ 24) (3 * 152)
     (p1_0_ps ++ p1_1_ps ++ p1_2_ps ++ p1_3_ps ++ p1_4_ps) = true) :=
   ⟨by decide +kernel⟩
 
--- H5 chunks (PLift-serialized)
+-- H5 chunks
 def h5_0_val : ℕ × ℕ := (13920896, 242196560976740)
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
@@ -18923,26 +16196,32 @@ set_option maxHeartbeats 0 in
 def h5_1_box : PLift (h5_1_val = M7e.PQProfile.pqTree24 cachedProfileCtx.val.b48 cachedProfileCtx.val.b48sq cachedProfileCtx.val.mask24_48_4096 L (h5C1F cachedBaseData)) :=
   ⟨by decide +kernel⟩
 
+def h5_2_pq : ℕ × ℕ := (44508999372, 225159463445576229)
 set_option maxRecDepth 64000 in
 set_option maxHeartbeats 0 in
-def h5_2 : {v : (ℕ × ℕ) × List ℕ // v = pqAndSplit5P cachedProfileCtx.val (h5C2F cachedBaseData)} := by
+def h5_2_pq_box : PLift (h5_2_pq = M7e.PQProfile.pqTree24 cachedProfileCtx.val.b48 cachedProfileCtx.val.b48sq cachedProfileCtx.val.mask24_48_4096 (initPos5 - 2 * L) (truncLow24S (initPos5 - 2 * L) (h5C2F cachedBaseData))) :=
+  ⟨by decide +kernel⟩
+
+set_option maxRecDepth 64000 in
+set_option maxHeartbeats 0 in
+def h5_2_blk : {v : List ℕ // v = M7e.StreamProfile.splitRange24 65536 st5StartBlk st5NBlks (h5C2F cachedBaseData)} := by
   refine ⟨?v, ?c⟩; case c => reduce; rfl
 
 def cachedPowerData : PowerData :=
   powerDataOfFast
-    (h2_0_pq.1 + h2_1_pq.1 + h2_2_pq.1 + h2_3_pq.1 + h2_4_pq.1 + h2_5.val.1.1,
+    (h2_0_pq.1 + h2_1_pq.1 + h2_2_pq.1 + h2_3_pq.1 + h2_4_pq.1 + h2_5_pq.1,
      h2_0_pq.2 + (h2_1_pq.2 + L * h2_1_pq.1) + (h2_2_pq.2 + 2 * L * h2_2_pq.1) +
-       (h2_3_pq.2 + 3 * L * h2_3_pq.1) + (h2_4_pq.2 + 4 * L * h2_4_pq.1) + (h2_5.val.1.2 + 5 * L * h2_5.val.1.1))
-    (h3_0_pq.1 + h3_1_pq.1 + h3_2_pq.1 + h3_3_pq.1 + s2_h3s.val.1.1,
+       (h2_3_pq.2 + 3 * L * h2_3_pq.1) + (h2_4_pq.2 + 4 * L * h2_4_pq.1) + (h2_5_pq.2 + 5 * L * h2_5_pq.1))
+    (h3_0_pq.1 + h3_1_pq.1 + h3_2_pq.1 + h3_3_pq.1 + s2_h3s_pq.1,
      h3_0_pq.2 + (h3_1_pq.2 + L * h3_1_pq.1) + (h3_2_pq.2 + 2 * L * h3_2_pq.1) +
-       (h3_3_pq.2 + 3 * L * h3_3_pq.1) + (s2_h3s.val.1.2 + 4 * L * s2_h3s.val.1.1))
-    (h4_0_pq.1 + h4_1_pq.1 + h4_2_pq.1 + h4_3.val.1.1,
+       (h3_3_pq.2 + 3 * L * h3_3_pq.1) + (s2_h3s_pq.2 + 4 * L * s2_h3s_pq.1))
+    (h4_0_pq.1 + h4_1_pq.1 + h4_2_pq.1 + h4_3_pq.1,
      h4_0_pq.2 + (h4_1_pq.2 + L * h4_1_pq.1) + (h4_2_pq.2 + 2 * L * h4_2_pq.1) +
-       (h4_3.val.1.2 + 3 * L * h4_3.val.1.1))
-    (h5_0_val.1 + h5_1_val.1 + h5_2.val.1.1,
-     h5_0_val.2 + (h5_1_val.2 + L * h5_1_val.1) + (h5_2.val.1.2 + 2 * L * h5_2.val.1.1))
+       (h4_3_pq.2 + 3 * L * h4_3_pq.1))
+    (h5_0_val.1 + h5_1_val.1 + h5_2_pq.1,
+     h5_0_val.2 + (h5_1_val.2 + L * h5_1_val.1) + (h5_2_pq.2 + 2 * L * h5_2_pq.1))
     s2_coarse_st.val.1 s2_coarse_st.val.2.1
-    h2_5.val.2 s2_h3s.val.2 h4_3.val.2 h5_2.val.2
+    h2_5_blk.val s2_h3s_blk.val h4_3_blk.val h5_2_blk.val
     s2_coarse_st.val.2.2.1 s2_coarse_st.val.2.2.2.1 s2_coarse_st.val.2.2.2.2
 
 theorem cachedPowerData_valid : cachedPowerData.Valid :=
@@ -18954,21 +16233,25 @@ theorem cachedPowerData_valid : cachedPowerData.Valid :=
     (by rw [← h2C3F_eq]; exact h2_3_box.down)
     (by rw [← h2C4F_eq]; exact h2_4_box.down)
     ok_cb3_box.down
-    (by rw [← h2C5F_eq, ← pqAndSplit2P_eq]; exact h2_5.property)
+    (v_h2_5 := (h2_5_pq, h2_5_blk.val))
+    (by rw [← h2C5F_eq, ← truncLow24S_eq]; exact Prod.ext h2_5_pq_box.down h2_5_blk.property)
     (by rw [← h3C0F_eq]; exact h3_0_box.down)
     (by rw [← h3C1F_eq]; exact h3_1_box.down)
     (by rw [← h3C2F_eq]; exact h3_2_box.down)
     (by rw [← h3C3F_eq]; exact h3_3_box.down)
     ok_cb4_box.down
-    (s2_h3s.property.trans (stage2H3St3F_eq _ _))
+    (v_h3_4 := (s2_h3s_pq, s2_h3s_blk.val))
+    (by rw [← computeH3C4F_eq, ← truncLow24S_eq]; exact Prod.ext s2_h3s_pq_box.down s2_h3s_blk.property)
     (by rw [← h4C0F_eq]; exact h4_0_box.down)
     (by rw [← h4C1F_eq]; exact h4_1_box.down)
     (by rw [← h4C2F_eq]; exact h4_2_box.down)
     ok_cb5_box.down
-    (by rw [← h4C3F_eq, ← pqAndSplit4P_eq]; exact h4_3.property)
+    (v_h4_3 := (h4_3_pq, h4_3_blk.val))
+    (by rw [← h4C3F_eq, ← truncLow24S_eq]; exact Prod.ext h4_3_pq_box.down h4_3_blk.property)
     (by rw [← h5C0F_eq]; exact h5_0_box.down)
     (by rw [← h5C1F_eq]; exact h5_1_box.down)
-    (by rw [← h5C2F_eq, ← pqAndSplit5P_eq]; exact h5_2.property)
+    (v_h5_2 := (h5_2_pq, h5_2_blk.val))
+    (by rw [← h5C2F_eq, ← truncLow24S_eq]; exact Prod.ext h5_2_pq_box.down h5_2_blk.property)
     ok_coarse_prof_box.down ok_cb_coarse_box.down s2_coarse_st.property
 
 end M7e.Exec2
