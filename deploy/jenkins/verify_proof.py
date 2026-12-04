@@ -252,26 +252,19 @@ def _run_container(flags, extra, *, capture=False, detect_oom=False, on_containe
 
 
 def _compile_lean(flags, source, out, seconds, threads, *, capture=False, on_container=None, cancelled=None):
+    capture = capture or failure_archive.CURRENT.get() is not None
     artifact = Path(source).with_suffix(".olean").name
 
     def attempt(count, budget):
-        started = time.monotonic()
-        failure_archive.note("compile_start", source=str(source), threads=count, seconds=budget, tstack_kib=LEAN_TSTACK_KB)
-        result, oom = _run_container(flags, [
+        return _run_container(flags, [
             "--mount", f"type=bind,source={out},target=/output",
             "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(budget),
             "/toolchain/bin/lean", f"--threads={count}", f"--tstack={LEAN_TSTACK_KB}",
             "--root=/input", "-o", f"/output/{artifact}", f"/input/{source}",
-        ], capture=capture or failure_archive.CURRENT.get() is not None, detect_oom=count == 16,
-           on_container=on_container, cancelled=cancelled)
-        if failure_archive.CURRENT.get() is not None:
-            failure_archive.note("compile_exit", source=str(source), threads=count, exit=result.returncode,
-                                 oom_killed=oom if count == 16 else None, elapsed=round(time.monotonic() - started, 3),
-                                 diagnostic=failure_archive.private_text(result.stdout) if result.returncode else "")
-        return result, oom
+        ], capture=capture, detect_oom=count == 16, on_container=on_container, cancelled=cancelled)
 
     deadline = time.monotonic() + seconds
-    result, oom_killed = attempt(threads, seconds)
+    result, oom_killed = failure_archive.compile_attempt(attempt, source, threads, seconds, LEAN_TSTACK_KB)
     if oom_killed:
         # Previous modules have already been moved out. Drop all partial compiler output.
         shutil.rmtree(out)
@@ -282,7 +275,7 @@ def _compile_lean(flags, source, out, seconds, threads, *, capture=False, on_con
             return subprocess.CompletedProcess(result.args, 124, result.stdout, result.stderr)
         logging.warning("Lean compilation of %s exhausted memory with %d threads. "
                         "Retrying with 1 thread and %ds remaining", source, threads, remaining)
-        result, _ = attempt(1, remaining)
+        result, _ = failure_archive.compile_attempt(attempt, source, 1, remaining, LEAN_TSTACK_KB)
     return result
 
 

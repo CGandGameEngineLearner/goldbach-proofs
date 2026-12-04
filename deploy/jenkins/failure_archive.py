@@ -194,6 +194,18 @@ def note(stage, **fields):
         archived_action(evidence.event, stage, fields)
 
 
+def compile_attempt(run, source, threads, seconds, tstack_kib):
+    if CURRENT.get() is None:
+        return run(threads, seconds)
+    started = time.monotonic()
+    note("compile_start", source=str(source), threads=threads, seconds=seconds, tstack_kib=tstack_kib)
+    result, oom = run(threads, seconds)
+    note("compile_exit", source=str(source), threads=threads, exit=result.returncode,
+         oom_killed=oom if threads == 16 else None, elapsed=round(time.monotonic() - started, 3),
+         diagnostic=private_text(result.stdout) if result.returncode else "")
+    return result, oom
+
+
 def prepared(work):
     if evidence := CURRENT.get():
         archived_action(evidence.prepared, work)
