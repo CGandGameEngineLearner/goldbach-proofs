@@ -9,6 +9,7 @@ import subprocess
 from contextlib import nullcontext
 from pathlib import Path
 
+import verify_proof
 from desk_outbox import enqueue, initialize
 from desk_verdict import (
     DeskRefused,
@@ -31,6 +32,16 @@ from verify_proof import (
 
 COMMENT_COMMAND = re.compile(r"/goldbach-check (L-[a-z0-9]+(?:-[a-z0-9]+)*)")
 BUNDLE_TRIGGER = re.compile(r"bundle:(?:fast|slow):([0-9a-f]{40})(?::retry:[0-9]+)?")
+
+
+def source_verify(*args, **kwargs):
+    # Existing executors can replace the legacy hook. An explicitly selected
+    # source engine must own this job and its receipt on the selected node.
+    if os.environ.get("GOLDBACH_SOURCE_JUDGE", "checklemma") == "checklemma":
+        return verify(*args, **kwargs)
+    return verify_proof.verify(*args, **kwargs)
+
+
 BYPASSED_GUARD_PATTERNS = (
     re.compile(r'^line \d+: ".*" is not allowed in a proof file\b'),
     re.compile(r'^line \d+: the word "import" after the import lines\b'),
@@ -189,7 +200,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     grh_guard = grh_slots if (grh_slots is not None and grh_reached(work)) else nullcontext()
     with slot_guard, grh_guard:
         try:
-            manifest = verify(file, work, base / "lean", toolchain, ownership_check,
+            manifest = source_verify(file, work, base / "lean", toolchain, ownership_check,
                               on_container=on_container, cancelled=cancelled)
         except ProofRejected as err:
             verdict, manifest = "REJECTED", None
@@ -355,7 +366,7 @@ def judge(db, app, job_id, work, base, toolchain, ownership_check, *, desk_url, 
     grh_guard = grh_slots if (grh_slots is not None and grh_reached(work)) else nullcontext()
     with slot_guard, grh_guard:
         try:
-            manifest = verify(file, work, base / "lean", toolchain, ownership_check,
+            manifest = source_verify(file, work, base / "lean", toolchain, ownership_check,
                               on_container=on_container, cancelled=cancelled)
         except ProofRejected:
             verdict, manifest = "REJECTED", None

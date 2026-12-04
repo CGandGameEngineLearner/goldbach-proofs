@@ -73,7 +73,7 @@ def generated_task(module):
 
 def guard(base, work, *args, quiet=False, timeout=30):
     result = subprocess.run([
-        "docker", "run", "--rm", "--pull", "never", "--runtime", "runsc",
+        "docker", "run", "--rm", "--pull", "never", "--runtime", "runc",
         "--network", "none", "--read-only", "--cap-drop", "ALL",
         "--security-opt", "no-new-privileges", "--memory", "512m",
         "--mount", f"type=bind,source={base},target=/base,readonly",

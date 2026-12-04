@@ -224,10 +224,74 @@ def _sanitize_tail(text, limit=500):
     return cleaned[-limit:] if len(cleaned) > limit else cleaned
 
 
-def verify(file, work, project, toolchain, ownership_check, *, on_container=None, cancelled=None):
+def _run_container(flags, extra, *, capture=False, detect_oom=False, on_container=None, cancelled=None):
+    if cancelled is not None and cancelled.is_set():
+        raise ProofCancelled("Proof verification cancelled by a newer pull request revision")
+    name = f"goldbach-verify-{secrets.token_hex(8)}"
+    removal = [] if detect_oom else ["--rm"]
+    cmd = ["docker", "run", *removal, "--name", name, *flags, *extra]
+    oom_killed = False
+    with ExitStack() as cleanup:
+        if on_container is not None:
+            on_container(name, True)
+            cleanup.callback(on_container, name, False)
+        if detect_oom:
+            # Docker must retain the exit state until it has been inspected.
+            cleanup.callback(subprocess.run, ["docker", "rm", "-f", "-v", name],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+        result = subprocess.run(cmd, stdout=subprocess.PIPE if capture else None,
+                                stderr=subprocess.STDOUT if capture else None, text=True)
+        if detect_oom and result.returncode == 137:
+            state = subprocess.run(["docker", "inspect", "--type", "container", "--format",
+                                    "{{.State.OOMKilled}}", name], capture_output=True, text=True, timeout=15)
+            oom_killed = state.returncode == 0 and state.stdout.strip() == "true"
+    if cancelled is not None and cancelled.is_set():
+        raise ProofCancelled("Proof verification cancelled by a newer pull request revision")
+    return result, oom_killed
+
+
+def _compile_lean(flags, source, out, seconds, threads, *, capture=False, on_container=None, cancelled=None):
+    artifact = Path(source).with_suffix(".olean").name
+
+    def attempt(count, budget):
+        return _run_container(flags, [
+            "--mount", f"type=bind,source={out},target=/output",
+            "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(budget),
+            "/toolchain/bin/lean", f"--threads={count}", f"--tstack={LEAN_TSTACK_KB}",
+            "--root=/input", "-o", f"/output/{artifact}", f"/input/{source}",
+        ], capture=capture, detect_oom=count == 16, on_container=on_container, cancelled=cancelled)
+
+    deadline = time.monotonic() + seconds
+    result, oom_killed = attempt(threads, seconds)
+    if oom_killed:
+        # Previous modules have already been moved out. Drop all partial compiler output.
+        shutil.rmtree(out)
+        out.mkdir()
+        os.chown(out, 1000, 1000)
+        remaining = int(deadline - time.monotonic())
+        if remaining < 1:
+            return subprocess.CompletedProcess(result.args, 124, result.stdout, result.stderr)
+        logging.warning("Lean compilation of %s exhausted memory with %d threads. "
+                        "Retrying with 1 thread and %ds remaining", source, threads, remaining)
+        result, _ = attempt(1, remaining)
+    return result
+
+
+def verify(file, work, project, toolchain, ownership_check, *, on_container=None, cancelled=None,
+           leck_admission=None, resource_cap=None):
     kind = mode_for(work)
+    engine = os.environ.get("GOLDBACH_SOURCE_JUDGE", "checklemma")
+    if engine not in {"checklemma", "shadow", "compare", "leck"}:
+        raise ValueError("Unknown source judge")
+    preparation_started = time.monotonic()
     check_cache(project, work)
     lim = limits(work)
+    if resource_cap:
+        cpus, gib = resource_cap
+        if cpus < 1 or gib < 1:
+            raise ValueError("Invalid replay resource cap")
+        lim.cpus = min(cpus, lim.cpus)
+        lim.memory = f"{min(gib, int(lim.memory.removesuffix('g')))}g"
     dependencies = (work / "outside-build-order.txt").read_text().splitlines()
     if any(not PROOF_MODULE.fullmatch(name) for name in dependencies):
         raise ValueError("Invalid outside dependency module")
@@ -251,7 +315,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         cwd=project, text=True, timeout=30,
     ).strip().replace(str(project), "/project")
     flags = [
-        "docker", "run", "--rm", "--pull", "never", "--runtime", "runsc",
+        "--pull", "never", "--runtime", "runc",
         "--network", "none", "--read-only", "--cap-drop", "ALL",
         "--security-opt", "no-new-privileges", "--pids-limit", "128",
         "--memory", lim.memory, "--memory-swap", lim.memory, "--cpus", str(lim.cpus),
@@ -270,37 +334,15 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     flags += ["--mount", f"type=bind,source={community},target=/project/.lake/build/lib/lean/Conjectures,readonly"]
 
     def run_sandbox(extra, *, capture=False):
-        if cancelled is not None and cancelled.is_set():
-            raise ProofCancelled("Proof verification cancelled by a newer pull request revision")
-        name = f"goldbach-verify-{secrets.token_hex(8)}"
-        cmd = (["docker", "run", "--rm", "--name", name, *flags[3:], *extra]
-               if on_container is not None else [*flags, *extra])
-        if on_container is not None:
-            on_container(name, True)
-        try:
-            result = subprocess.run(
-                cmd,
-                stdout=subprocess.PIPE if capture else None,
-                stderr=subprocess.STDOUT if capture else None,
-                text=True,
-            )
-        finally:
-            if on_container is not None:
-                on_container(name, False)
-        if cancelled is not None and cancelled.is_set():
-            raise ProofCancelled("Proof verification cancelled by a newer pull request revision")
+        result, _ = _run_container(flags, extra, capture=capture, on_container=on_container, cancelled=cancelled)
         return result
 
     scopes = pinned_scopes(work)
 
     def compile_module(source, seconds, threads, *, submission=False):
         artifact = Path(source).with_suffix(".olean").name
-        result = run_sandbox([
-            "--mount", f"type=bind,source={out},target=/output",
-            "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(seconds),
-            "/toolchain/bin/lean", f"--threads={threads}", f"--tstack={LEAN_TSTACK_KB}",
-            "--root=/input", "-o", f"/output/{artifact}", f"/input/{source}",
-        ], capture=submission)
+        result = _compile_lean(flags, source, out, seconds, threads, capture=submission,
+                               on_container=on_container, cancelled=cancelled)
         if submission and result.returncode != 0:
             logging.warning("Submission compilation exited %s for %s: %s",
                             result.returncode, source, _sanitize_tail(result.stdout, 800))
@@ -350,7 +392,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         (proof / source).parent.mkdir(parents=True, exist_ok=True)
         (proof / source).write_bytes(content)
         scope = scopes.get(name)
-        threads = module_threads(scope, lim.cpus)
+        threads = min(lim.cpus, module_threads(scope, lim.cpus))
         if cache is None:
             compile_module(source, lim.dependency_seconds, threads)
             continue
@@ -362,8 +404,15 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     # Reject a source error before filling the cache. Publish the leaf into the read-only
     # module tree only after the certifier has finished with the guarded dependencies.
     leaf_scope = scopes.get(module)
-    leaf_threads = module_threads(leaf_scope, lim.cpus)
+    leaf_threads = min(lim.cpus, module_threads(leaf_scope, lim.cpus))
+    leaf_started = time.monotonic()
     compile_module(leaf, lim.submission_seconds, leaf_threads, submission=True)
+    reference_started = time.monotonic()
+    if engine != "checklemma":
+        from leck_source import log_event
+        log_event("sealed", module=module, kind=kind, engine=engine, community_modules=len(dependencies),
+                  prepare_and_dependencies_seconds=round(leaf_started - preparation_started, 2),
+                  target_compile_seconds=round(reference_started - leaf_started, 2))
     leaf_artifact = compiled / Path(leaf).with_suffix(".olean")
     checker = "/project/.lake/build/bin/checklemma"
     entry = ["--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10"]
@@ -384,7 +433,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         mounts = []
         replay_mode = os.environ.get("GOLDBACH_KERNEL_REPLAY", "on")
         grh = grh_reached(work)
-        if cache and (dependencies or grh) and replay_mode in {"on", "shadow"}:
+        if engine != "leck" and cache and (dependencies or grh) and replay_mode in {"on", "shadow"}:
             try:
                 replay_inputs = pinned_inputs
                 replay_dependencies = dependencies
@@ -414,7 +463,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
             ], capture=True)
 
         started = time.monotonic()
-        verification = check(cached_args)
+        verification = check(cached_args) if engine != "leck" else None
         if cached_args == ["--check-with-mixed"] and verification.returncode == 4:
             # A community delta may be unusable while the GRH-only path still works.
             logging.warning(
@@ -449,8 +498,58 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         return trusted_source(project, name).read_bytes()
 
     proof_bytes = (proof / leaf).read_bytes()
-    manifest = verifier_manifest(verification, module, proof_bytes, read_source, kind,
+    def legacy_manifest():
+        return verifier_manifest(verification, module, proof_bytes, read_source, kind,
                                  seconds=lim.kernel_seconds, memory=lim.memory)
+
+    if engine == "checklemma":
+        manifest = legacy_manifest()
+    else:
+        import leck_shadow
+        import leck_source
+        if verification is not None:
+            leck_source.log_event("reference", module=module, exit_code=verification.returncode,
+                                  seconds=round(time.monotonic() - reference_started, 2))
+
+        def native():
+            try:
+                return leck_source.judge(work, project, toolchain, kind, module, leck_source.Config.read(cpu_limit=lim.cpus),
+                                         lim.kernel_seconds, lim.memory, marker=leck_admission, cache=cache,
+                                         on_container=on_container, cancelled=cancelled)
+            except leck_source.JudgeCancelled as exc:
+                raise ProofCancelled("Source verification was cancelled") from exc
+            except leck_source.JudgeRejected as exc:
+                leck_source.log_event("rejected", module=module, kind=kind, category=leck_shadow.decision(rejected=exc)[1])
+                raise
+            except (leck_source.JudgeError, OSError, ValueError, KeyError) as exc:
+                leck_source.log_event("incomplete", module=module, kind=kind, error=type(exc).__name__)
+                raise
+
+        def observe(expected):
+            if engine == "compare":
+                result = leck_shadow.compare(expected, native)
+                leck_source.log_event("comparison", module=module, kind=kind, **result)
+                if not result["match"]:
+                    raise leck_source.JudgeError("Source judges disagree")
+            else:
+                try:
+                    leck_shadow.submit(work, project, toolchain, kind, module, expected, lim.kernel_seconds,
+                                       lim.memory, leck_admission, cpu_limit=lim.cpus)
+                except Exception as exc:
+                    leck_source.log_event("shadow_skipped", module=module, reason=type(exc).__name__)
+
+        if engine == "leck":
+            try:
+                manifest = native()
+            except leck_source.JudgeRejected as exc:
+                raise ProofRejected(str(exc)) from exc
+        else:
+            try:
+                manifest = legacy_manifest()
+            except ProofRejected as exc:
+                observe(leck_shadow.decision(rejected=exc))
+                raise
+            observe(leck_shadow.decision(manifest))
     if (cache is not None and kind == "check"
             and not module.startswith("Conjectures.Cuts.Assembly")
             and all(name.decode("ascii") in keys for name in OUTSIDE_IMPORT.findall(proof_bytes))):
@@ -485,7 +584,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
 
 
 class KProofWorker:
-    """Persistent runsc CheckLemma --serve-kproof worker for fast Stage-1 kernel verification."""
+    """Persistent CheckLemma --serve-kproof worker for fast Stage-1 kernel verification."""
 
     def __init__(self, stage_root=None):
         self._lock = Lock()
@@ -585,7 +684,7 @@ class KProofWorker:
         ).strip().replace(str(project), "/project")
         name = f"goldbach-kproof-{secrets.token_hex(8)}"
         cmd = [
-            "docker", "run", "-i", "--rm", "--name", name, "--pull", "never", "--runtime", "runsc",
+            "docker", "run", "-i", "--rm", "--name", name, "--pull", "never", "--runtime", "runc",
             "--network", "none", "--read-only", "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges", "--pids-limit", "128",
             "--memory", memory, "--memory-swap", memory, "--cpus", str(cpus),
@@ -632,8 +731,8 @@ class KProofWorker:
         os.chown(out, 1000, 1000)
         marker = work / "kproof-marker"
         marker.touch()
-        flags = [
-            "docker", "run", "--rm", "--pull", "never", "--runtime", "runsc",
+        compiler_flags = [
+            "--pull", "never", "--runtime", "runc",
             "--network", "none", "--read-only", "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges", "--pids-limit", "128",
             "--memory", lim.memory, "--memory-swap", lim.memory, "--cpus", str(lim.cpus),
@@ -642,13 +741,13 @@ class KProofWorker:
             "--mount", f"type=bind,source={toolchain},target=/toolchain,readonly",
             "--mount", f"type=bind,source={project},target=/project,readonly",
             "--mount", f"type=bind,source={proof},target=/input,readonly",
-            "--mount", f"type=bind,source={out},target=/output",
             "--env", f"LEAN_PATH={lean_path}", "--env", "LEAN_SYSROOT=/toolchain",
             "--env", "PATH=/toolchain/bin:/usr/bin:/bin",
         ]
         for root in ("Conjectures",):
             (compiled / root).mkdir(parents=True, exist_ok=True)
-            flags += ["--mount", f"type=bind,source={compiled / root},target=/project/.lake/build/lib/lean/{root},readonly"]
+            compiler_flags += ["--mount", f"type=bind,source={compiled / root},target=/project/.lake/build/lib/lean/{root},readonly"]
+        flags = ["docker", "run", "--rm", *compiler_flags, "--mount", f"type=bind,source={out},target=/output"]
 
         cache_dir = os.environ.get("GOLDBACH_LEAN_DEP_CACHE")
         cache = Path(cache_dir) if cache_dir else None
@@ -674,12 +773,7 @@ class KProofWorker:
 
             def build_olean(src=source, dest=olean_dest):
                 art_name = Path(src).with_suffix(".olean").name
-                subprocess.run([
-                    *flags, "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10",
-                    str(lim.dependency_seconds),
-                    "/toolchain/bin/lean", f"--threads={threads}", f"--tstack={LEAN_TSTACK_KB}", "--root=/input",
-                    "-o", f"/output/{art_name}", f"/input/{src}",
-                ], check=True)
+                _compile_lean(compiler_flags, src, out, lim.dependency_seconds, threads).check_returncode()
                 subprocess.run([
                     "bash", str(ownership_check), str(out), str(marker), str(out / art_name), "0", "1000",
                 ], check=True, timeout=30)
