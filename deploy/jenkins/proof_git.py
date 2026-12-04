@@ -3,7 +3,7 @@
 import base64
 import os
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from github_revision import REPO, SHA
 
@@ -43,10 +43,16 @@ class ProofGit:
         return revision
 
     def entries(self, revision, paths):
-        wanted = set(paths)
+        wanted = set()
+        roots = set()
         for path in paths:
-            wanted.update(str(parent) for parent in Path(path).parents)
-        result = self.git("ls-tree", "-rtz", revision, "--", "lean")
+            name = PurePosixPath(path)
+            roots.add(name.parts[0])
+            wanted.add(path)
+            wanted.update(parent.as_posix() for parent in name.parents)
+        if not roots:
+            return {}
+        result = self.git("ls-tree", "-rtz", revision, "--", *sorted(roots))
         entries = {}
         for line in result.stdout.split(b"\0"):
             if line:
