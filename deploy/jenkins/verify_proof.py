@@ -277,6 +277,54 @@ def _compile_lean(flags, source, out, seconds, threads, *, capture=False, on_con
     return result
 
 
+def compiler_flags(project, toolchain, proof, compiled, lim):
+    # Resolve the search path against the prepared project cache once per build.
+    lean_path = subprocess.check_output(
+        [str(toolchain / "bin/lake"), "env", "printenv", "LEAN_PATH"],
+        cwd=project, text=True, timeout=30,
+    ).strip().replace(str(project), "/project")
+    flags = [
+        "--pull", "never", "--runtime", "runc",
+        "--network", "none", "--read-only", "--cap-drop", "ALL",
+        "--security-opt", "no-new-privileges", "--pids-limit", "128",
+        "--memory", lim.memory, "--memory-swap", lim.memory, "--cpus", str(lim.cpus),
+        "--ulimit", "fsize=536870912:536870912", "--ulimit", "core=0:0", "--log-driver", "none",
+        "--tmpfs", "/tmp:rw,nosuid,nodev,size=256m",
+        "--mount", f"type=bind,source={toolchain},target=/toolchain,readonly",
+        "--mount", f"type=bind,source={project},target=/project,readonly",
+        "--mount", f"type=bind,source={proof},target=/input,readonly",
+        "--env", f"LEAN_PATH={lean_path}", "--env", "LEAN_SYSROOT=/toolchain",
+        "--env", "PATH=/toolchain/bin:/usr/bin:/bin",
+    ]
+    # Only the guarded closure is visible to the submission and independent replay.
+    community = compiled / "Conjectures"
+    community.mkdir(parents=True, exist_ok=True)
+    flags += ["--mount", f"type=bind,source={community},target=/project/.lake/build/lib/lean/Conjectures,readonly"]
+    return flags
+
+
+def compile_dependencies(dependencies, project, proof, compiled, pinned_inputs, scopes, lim, cache, compile_module):
+    """Stage guarded community modules under the same content keys for CI and prewarming."""
+    keys = {}
+    compiled_digests = {}
+    for name in dependencies:
+        source = module_path(name)
+        content = (project / source).read_bytes()
+        (proof / source).parent.mkdir(parents=True, exist_ok=True)
+        (proof / source).write_bytes(content)
+        scope = scopes.get(name)
+        threads = min(lim.cpus, module_threads(scope, lim.cpus))
+        if cache is None:
+            compile_module(source, lim.dependency_seconds, threads)
+            continue
+        keys[name] = compiled_key(pinned_inputs, scope, name, content, keys)
+        artifact = compiled / Path(source).with_suffix(".olean")
+        artifact.parent.mkdir(parents=True, exist_ok=True)
+        compiled_digests[name] = compile_cached(cache, name, keys[name], artifact,
+                                              lambda: compile_module(source, lim.dependency_seconds, threads))
+    return keys, compiled_digests
+
+
 def verify(file, work, project, toolchain, ownership_check, *, on_container=None, cancelled=None,
            leck_admission=None, resource_cap=None):
     kind = mode_for(work)
@@ -309,29 +357,8 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     marker = work / "marker"
     marker.touch()
 
-    # Resolve the search path against the prepared project cache once per build.
-    lean_path = subprocess.check_output(
-        [str(toolchain / "bin/lake"), "env", "printenv", "LEAN_PATH"],
-        cwd=project, text=True, timeout=30,
-    ).strip().replace(str(project), "/project")
-    flags = [
-        "--pull", "never", "--runtime", "runc",
-        "--network", "none", "--read-only", "--cap-drop", "ALL",
-        "--security-opt", "no-new-privileges", "--pids-limit", "128",
-        "--memory", lim.memory, "--memory-swap", lim.memory, "--cpus", str(lim.cpus),
-        "--ulimit", "fsize=536870912:536870912", "--ulimit", "core=0:0", "--log-driver", "none",
-        "--tmpfs", "/tmp:rw,nosuid,nodev,size=256m",
-        "--mount", f"type=bind,source={toolchain},target=/toolchain,readonly",
-        "--mount", f"type=bind,source={project},target=/project,readonly",
-        "--mount", f"type=bind,source={proof},target=/input,readonly",
-        "--env", f"LEAN_PATH={lean_path}", "--env", "LEAN_SYSROOT=/toolchain",
-        "--env", "PATH=/toolchain/bin:/usr/bin:/bin",
-    ]
-    # Only the guarded closure is visible to the submission and independent replay.
     compiled = work / "compiled"
-    community = compiled / "Conjectures"
-    community.mkdir(parents=True)
-    flags += ["--mount", f"type=bind,source={community},target=/project/.lake/build/lib/lean/Conjectures,readonly"]
+    flags = compiler_flags(project, toolchain, proof, compiled, lim)
 
     def run_sandbox(extra, *, capture=False):
         result, _ = _run_container(flags, extra, capture=capture, on_container=on_container, cancelled=cancelled)
@@ -384,23 +411,8 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     cache_dir = os.environ.get("GOLDBACH_LEAN_DEP_CACHE")
     cache = Path(cache_dir) if cache_dir else None
     pinned_inputs = PinnedInputs.read(project, work, cache) if cache else None
-    keys = {}
-    compiled_digests = {}
-    for name in dependencies:
-        source = module_path(name)
-        content = (project / source).read_bytes()
-        (proof / source).parent.mkdir(parents=True, exist_ok=True)
-        (proof / source).write_bytes(content)
-        scope = scopes.get(name)
-        threads = min(lim.cpus, module_threads(scope, lim.cpus))
-        if cache is None:
-            compile_module(source, lim.dependency_seconds, threads)
-            continue
-        keys[name] = compiled_key(pinned_inputs, scope, name, content, keys)
-        artifact = compiled / Path(source).with_suffix(".olean")
-        artifact.parent.mkdir(parents=True, exist_ok=True)
-        compiled_digests[name] = compile_cached(cache, name, keys[name], artifact,
-                                              lambda: compile_module(source, lim.dependency_seconds, threads))
+    keys, compiled_digests = compile_dependencies(dependencies, project, proof, compiled, pinned_inputs,
+                                                  scopes, lim, cache, compile_module)
     # Reject a source error before filling the cache. Publish the leaf into the read-only
     # module tree only after the certifier has finished with the guarded dependencies.
     leaf_scope = scopes.get(module)
