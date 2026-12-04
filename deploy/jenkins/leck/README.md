@@ -1,6 +1,6 @@
 # Goldbach 源码核验
 
-Goldbach 可以用 Leck v0.3.4 核验已编译的投稿。首次启用前可让两个核验器消费同一份 `.olean`，比较裁决、依赖源码摘要、有序子题和双语描述。默认裁决方为 CheckLemma。
+CI 主机默认由 Leck v0.3.4 核验已编译的投稿。需要对照裁决时，Leck 和 CheckLemma 可以读取同一份 `.olean`，比较裁决、依赖源码摘要、有序子题和双语描述。
 
 ```mermaid
 flowchart LR
@@ -21,14 +21,14 @@ Leck 根据产物的实际导入图核验依赖，每次重新重放投稿目标
 
 ## 选择运行方式
 
-在运行正式源码核验的控制器上设置 `GOLDBACH_SOURCE_JUDGE`。未配置时沿用当前路径。
+仓库提供的 `goldbach-ci-site-runner.service` 已设置 `GOLDBACH_SOURCE_JUDGE=leck`。如需切换，可在本机服务的环境配置中覆盖该值。直接调用核验脚本的进程未设置该变量时使用 CheckLemma。
 
 | 值 | 裁决方 | 用途 |
 | --- | --- | --- |
-| `checklemma` | CheckLemma | 默认值，保留原有弹性执行入口。 |
+| `checklemma` | CheckLemma | 回切原有源码核验入口。 |
 | `shadow` | CheckLemma | 封存编译产物后抽样。每节点最多一个影子任务，忙时跳过。运行影子任务的进程没有 Desk 回调。 |
 | `compare` | 两方须一致 | 离线验收。接受时比较完整业务清单，拒绝时比较拒绝类别，差异或执行故障终止本次对照。 |
-| `leck` | Leck | 本机正式源码裁决。接受回执携带引擎版本、判据摘要、目标产物摘要及原命题和见证命题的身份。 |
+| `leck` | Leck | CI 主机服务的默认值。接受回执携带引擎版本、判据摘要、目标产物摘要及原命题和见证命题的身份。 |
 
 显式选用新后端的正式任务由当前节点执行。首次遇到新题面时，Leck 在本会话独立的受信题面环境中解析。后续题面共享同一环境，目录切换后仍按原有身份核对已签发的题面。
 
@@ -62,7 +62,9 @@ python3 deploy/jenkins/leck_authority.py admit \
 
 保留现有 `GOLDBACH_LEAN_DEP_CACHE`。社区编译键和读取位置沿用原实现。Leck 自己的内核产物写入 `GOLDBACH_LECK_STORE`，首次遇到某组依赖时生成。该目录可能含有未公开的投稿，只在受信核验进程间共享。软件补丁升级能否复用这些产物取决于 Leck 的内核缓存格式、工具链、架构、基础库、编译产物及其依赖身份。新投稿目标每次接受前均须有新的内核见证。[Leck 缓存格式](https://github.com/Goldbach-Proofs/leck/blob/v0.3.4/docs/artifact-cache.md)
 
-已在离线验收中预热 `Main` 时，可以用经校验的公开 GRH 依赖副本初始化新库。以下命令在首次启动核验器前执行，`SEED` 包含 `store/records` 和 `store/objects`，`NEW_STORE` 是尚不存在的新路径。保留原始副本供以后复查。
+同一台 CI 主机已有受信核验器写入的完整回放缓存时，等写入结束，把 `records/`、`objects/`、`queries/records/` 和 `queries/objects/` 按原结构复制到新的私有持久目录。校验记录引用的对象及其 SHA-256，给容器 UID 65534 写权限，再把 `GOLDBACH_LECK_STORE` 指向该目录。兼容的社区模块、GRH 依赖、题面和公理审计记录可以一起复用。
+
+如果只保存了公开 GRH 依赖，可以用该副本初始化新库。以下命令在首次启动核验器前执行，`SEED` 包含 `store/records` 和 `store/objects`，`NEW_STORE` 是尚不存在的新路径。保留原始副本供以后复查。
 
 ```sh
 test ! -e "$NEW_STORE" && cp -R -- "$SEED/store" "$NEW_STORE" && chown -R 65534:65534 "$NEW_STORE"
@@ -113,6 +115,8 @@ python3 deploy/jenkins/replay_leck.py --case "$CASE" --snapshot "$SNAPSHOT" \
 
 判断 GRH 缓存是否命中，可以一起看 `reused`、`target_replays` 和 `lane`。例如，`reused=803`、`target_replays=1` 表示复用了 803 个依赖的核验结果，并重新核验了一次投稿。新进程要把依赖恢复到内存。第一次遇到未缓存的题面时，Leck 直接用启动时读入的基础模块初始化语法扩展。若原题已缓存，反驳任务可以直接使用冻结题面。比较不同题目的延迟时，记录整次 `seconds`、首条请求的 `setup.setup_ms` 和每条请求的 `request_ms.reference_goal`，同时注明题面是否已缓存。只比较 `request_ms.module` 会漏掉题面和平台规则检查。
 
-正式运行之前，先升级能够识别两种回执的发布器，再在选定节点开启影子采样。控制器日志中的 `Goldbach source judge` 包含执行方式、耗时、依赖复用数和目标重放数。新进程首条成功回执的 `setup` 记录建立依赖快照、向 Lean 载入依赖的毫秒数及载入模块数。每条成功回执的 `request_ms` 分别记录准备官方命题、模块核验、准备实际待证命题（含拆题检查）、定理与平台规则检查的毫秒数。影子对照查看 `journalctl -t goldbach-leck-shadow`，区分匹配、差异、繁忙跳过和执行故障。建议累计至少 48 小时、100 个可比样本，并分别覆盖普通、社区、GRH、混合导入、拆题及拒绝，再决定是否选用正式裁决。
+首次上线先升级能识别两种回执的发布器，准备好受信快照、程序包和持久缓存。等主机 runner 的在途任务结束，按受信快照流程切换 `current`，安装本版本的 `goldbach-ci-site-runner.service`，执行 `systemctl daemon-reload` 后重启该服务。新任务直接使用 Leck。用首条真实投稿的 `run_id` 核对控制器日志、Desk 回执，以及已接受证明的发布结果。
+
+控制器日志中的 `Goldbach source judge` 包含执行方式、耗时、依赖复用数和目标重放数。新进程首条成功回执的 `setup` 记录建立依赖快照、向 Lean 载入依赖的毫秒数及载入模块数。每条成功回执的 `request_ms` 分别记录准备官方命题、模块核验、准备实际待证命题（含拆题检查）、定理与平台规则检查的毫秒数。另行启用 `shadow` 时，用 `journalctl -t goldbach-leck-shadow` 查看裁决匹配、差异、繁忙跳过和执行故障。
 
 发布器核对当前判据、题面、依赖源码以及 GitHub 目标树。判据失配的 Leck 回执需要重新核验。恢复后续任务的原路径时将 `GOLDBACH_SOURCE_JUDGE` 设为 `checklemma`，排空在途任务并保留既有回执及两套缓存，按原受信快照切换流程操作。
