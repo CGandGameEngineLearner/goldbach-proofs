@@ -1,0 +1,17 @@
+{
+ "id": "L-goldbach-l1-uniform-weights",
+ "statement": "∀ (ι : Type) [Fintype ι] [DecidableEq ι] (Δ : ι → ℝ) (ε : ℝ), (∑ i, |Δ i|) ≤ ε → ∀ (c : ι → ℝ), (∀ i, |c i| ≤ 1) → |(∑ i, c i * Δ i)| ≤ ε",
+ "plain_statement": {
+  "zh": "对有限指标集上的实数族 Δ，若 Σ|Δ_i| ≤ ε，则对任意 |c_i| ≤ 1 的权重，带符号聚合 |Σ c_i Δ_i| ≤ ε。",
+  "en": "For a finite family of reals Δ, if the sum of absolute discrepancies is at most ε, then every signed aggregate with weights bounded by 1 is also at most ε in absolute value."
+ },
+ "brief": {
+  "zh": "L1 界直接推出任意有界权重下的带符号界；这是 Huang–Li 的 S1 所需的形状。证明用三角不等式逐项估计。",
+  "en": "The L1 bound implies the signed bound for all bounded weights; this is the shape consumed by Huang–Li's S1. Proof: triangle inequality term by term."
+ },
+ "program": "foundation",
+ "imports": [],
+ "source": "https://arxiv.org/abs/2005.03811",
+ "track": "route-c-diagonal-eh",
+ "role": "lemma"
+}

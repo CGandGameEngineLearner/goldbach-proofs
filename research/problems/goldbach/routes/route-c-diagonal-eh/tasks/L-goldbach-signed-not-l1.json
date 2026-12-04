@@ -1,0 +1,17 @@
+{
+ "id": "L-goldbach-signed-not-l1",
+ "statement": "∃ (Δ : Fin 2 → ℝ), |(∑ i, Δ i)| ≤ (1 : ℝ) ∧ (1 : ℝ) < (∑ i, |Δ i|)",
+ "plain_statement": {
+  "zh": "存在两个模数的偏差 (1, −1)：带符号聚合为 0，但 L1 聚合为 2。",
+  "en": "There are two discrepancies (1, -1) whose signed aggregate is 0 while their L1 aggregate is 2."
+ },
+ "brief": {
+  "zh": "带符号界不推出 L1 界；反例即符号交替。这条负结果说明两组假设不可互换。",
+  "en": "A signed bound does not imply an L1 bound; alternating signs give a counterexample. This negative result shows the two hypotheses are not interchangeable."
+ },
+ "program": "foundation",
+ "imports": [],
+ "source": "https://arxiv.org/abs/2005.03811",
+ "track": "route-c-diagonal-eh",
+ "role": "lemma"
+}
