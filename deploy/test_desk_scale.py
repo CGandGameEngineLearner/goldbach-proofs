@@ -808,6 +808,60 @@ class RetiredStatusTest(DeskServerTestCase):
             )
             self.assertIn("accepted_proved_lemma", plan)
 
+    def test_goldbach_program_counts_and_moved_cut_route(self):
+        # Seed a cut task whose frozen track ("minor-truncation") predates its parent moving
+        # into "linnik-all-range", before the first overview call populates the status snapshot cache.
+        cut_id = "L-goldbach-cut-movedroutetest0000000000"
+        parent_id = "L-goldbach-blue-linnik-five-shift-second-moment"
+        descriptor = {
+            "id": cut_id,
+            "module": "Conjectures.Cuts.Taskmovedroutetest0000000000",
+            "file": "lean/Conjectures/Cuts/Taskmovedroutetest0000000000.lean",
+            "statement": "True",
+            "plain_statement": {"zh": "迁移切分测试", "en": "Moved cut route test"},
+            "brief": {"zh": "测试", "en": "Test"},
+            "program": "correlation",
+            "track": "minor-truncation",
+            "route_parent": parent_id,
+            "depends_on": [],
+            "imports": [],
+            "parallel": True,
+            "points": 5,
+        }
+        with closing(sqlite3.connect(self.folder / "verdicts.sqlite3")) as conn:
+            conn.execute("INSERT INTO goldbach_task_openings (gap, opened_at) VALUES (?, ?)", (cut_id, int(time.time())))
+            conn.execute("INSERT INTO cut_tasks (id, descriptor) VALUES (?, ?)", (cut_id, json.dumps(descriptor)))
+            conn.execute(
+                "INSERT INTO reductions (run, parent, module, state, reason) VALUES (?, ?, ?, 'live', NULL)",
+                (999901, parent_id, "Conjectures.Cuts.Cutmovedroutetest0000000000"),
+            )
+            conn.execute(
+                "INSERT INTO cut_premises (run, position, child) VALUES (?, 0, ?)",
+                (999901, cut_id),
+            )
+            conn.commit()
+
+        overview = self.request("/api/overview?lang=zh")
+        program_counts = overview["program_counts"]
+        self.assertEqual(set(program_counts), {"foundation", "grh", "correlation", "exceptions"})
+        self.assertEqual(
+            sum(entry["total"] for entry in program_counts.values()),
+            overview["counts"]["published"],
+        )
+        for key, entry in program_counts.items():
+            page = self.request("/api/task-page?" + urlencode({"program": key, "limit": "5"}))
+            self.assertEqual(page["total"], entry["total"], msg=f"mismatch for program={key}")
+
+        on_new = self.request("/api/task-page?" + urlencode({"route": "linnik-all-range", "q": cut_id}))
+        self.assertEqual(on_new["total"], 1)
+        self.assertEqual(on_new["gaps"][0]["map_route"], "linnik-all-range")
+        self.assertEqual(on_new["gaps"][0]["route_id"], "linnik-all-range")
+        on_old = self.request("/api/task-page?" + urlencode({"route": "minor-truncation", "q": cut_id}))
+        self.assertEqual(on_old["total"], 0)
+        linnik_overview_total = sum(v["total"] for v in overview["route_counts"]["linnik-all-range"].values())
+        linnik_page = self.request("/api/task-page?" + urlencode({"route": "linnik-all-range", "limit": "1"}))
+        self.assertEqual(linnik_overview_total, linnik_page["total"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1036,9 +1036,16 @@ def program_key(gap):
     return gap["route_id"] if gap["route_id"] != "unclassified" else gap.get("track") or gap.get("program") or "unclassified"
 
 
+def program_group(desk, gap):
+    return program_key(gap) if desk is not DESK else (gap.get("program") or "unclassified")
+
+
 def map_route(desk, gap):
     if desk is not DESK:
         return "program-" + program_key(gap)
+    route = gap.get("route_id")
+    if route and route != "unclassified":
+        return route
     return gap.get("track") or ("__goal" if gap["id"] == ENDPOINT else "__core")
 
 
@@ -1081,14 +1088,14 @@ def board_overview(desk, data, lang=None, known_tracks=None):
         active = assignments.get(gap["id"])
         state = task_state(gap, assignments)
         route = routes.setdefault(map_route(desk, gap), {})
-        group = (program_key(gap) if desk is not DESK else gap.get("program") or "unclassified")
+        group = program_group(desk, gap)
         metrics = route.setdefault(group, Counter())
         metrics.update((state, "total"))
         if not any(gap.get(k) for k in ("proved", "resolved", "refutation")):
             metrics["open"] += 1
             if gap.get("role") == "target":
                 metrics["open_target"] += 1
-        program = programs.setdefault(program_key(gap), Counter())
+        program = programs.setdefault(group, Counter())
         program["total"] += 1
         program["verified"] += int(gap["proved"])
         program["active"] += int(bool(active))
@@ -1180,7 +1187,7 @@ def task_page(desk, data, query):
     if panel:
         source = [gap for gap in source if gap["route_id"] == panel]
     if program:
-        source = [gap for gap in source if program_key(gap) == program]
+        source = [gap for gap in source if program_group(desk, gap) == program]
     # Order the full route before slicing, so graph depth does not change between pages.
     graph = {gap["id"]: gap.get("depends_on", []) for gap in source} if route else {}
     if graph:
@@ -1223,7 +1230,7 @@ def task_page(desk, data, query):
         source = [gap for gap in source if any(q in text.lower() for text in (
             gap["id"], gap.get("question", ""), gap["plain_statement"].get(lang, ""), gap.get("brief", {}).get(lang, ""),
             *(() if route else (gap["statement"], gap["plain_statement"].get("zh", ""),
-                                 gap["plain_statement"].get("en", ""), program_key(gap))),
+                                 gap["plain_statement"].get("en", ""), program_group(desk, gap), program_key(gap))),
         ))]
     if desk.slug == "erdos" and not route:
         if originals := PROBLEMS["erdos"].get("original_questions"):
