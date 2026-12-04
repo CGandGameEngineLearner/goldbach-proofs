@@ -18,7 +18,7 @@ constants in every task file.
 -/
 import Mathlib.NumberTheory.Chebyshev
 
-namespace Numerics
+namespace Lib.Numerics
 
 /-- Buethe 2018, Math. Comp. 87 (2018) 1991-2009, Theorem 2(a).
 
@@ -29,4 +29,4 @@ authors public computation log and audited in the repository notes. -/
 axiom psi_error_bound_094 :
     ∀ x : ℝ, 11 < x → x ≤ (10 : ℝ) ^ (19 : ℕ) → |Chebyshev.psi x - x| ≤ (0.94 : ℝ) * Real.sqrt x
 
-end Numerics
+end Lib.Numerics

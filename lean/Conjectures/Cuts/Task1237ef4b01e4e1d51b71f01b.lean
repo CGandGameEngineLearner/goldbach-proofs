@@ -1,5 +1,5 @@
 import Mathlib.NumberTheory.Chebyshev
-import Numerics.PsiBethe
+import Lib.Numerics.PsiBethe
 
 theorem Conjectures.Cuts.Task1237ef4b01e4e1d51b71f01b : (∀ (x1 : ℝ), (10 : ℝ) ^ (12 : ℕ) < x1 → x1 ≤ (10 : ℝ) ^ (14 : ℕ) → Chebyshev.psi x1 ≤ x1 + 0.94 * √x1) := by
   intro x1 h1 h2
@@ -9,5 +9,5 @@ theorem Conjectures.Cuts.Task1237ef4b01e4e1d51b71f01b : (∀ (x1 : ℝ), (10 : �
   have h19 : x1 ≤ (10 : ℝ) ^ (19 : ℕ) := by
     have hB : ((10 : ℝ) ^ (14 : ℕ)) ≤ (10 : ℝ) ^ (19 : ℕ) := by norm_num
     linarith
-  have hmain := (abs_le.mp (Numerics.psi_error_bound_094 x1 h11 h19)).2
+  have hmain := (abs_le.mp (Lib.Numerics.psi_error_bound_094 x1 h11 h19)).2
   linarith
