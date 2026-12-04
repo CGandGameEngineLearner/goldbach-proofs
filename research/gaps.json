@@ -15320,6 +15320,30 @@
       "imports": []
     },
     {
+      "id": "L-goldbach-bulk-mixed-low-high",
+      "statement": "by\n  classical\n  exact\n    let w := fun (k : ℕ) => if Nat.Prime k then Real.log (k : ℝ) else (0 : ℝ)\n    let E := fun (x : ℝ) => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    let S := fun (n : ℕ) (f : ℕ → ℝ) (t : ℝ) =>\n      Finset.sum (Finset.range (n + 1)) (fun k => (f k : ℂ) * E ((k : ℝ) * t))\n    let Q := fun (n : ℕ) => (Nat.log 2 (n + 2)) ^ 2\n    let arcs := fun (n : ℕ) => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ Q n ∧ a ≤ q ∧ Nat.Coprime a q ∧\n      |t - (a : ℝ) / (q : ℝ)| ≤ (Q n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let low := fun (n k : ℕ) => if k ^ 3 ≤ n then w k else (0 : ℝ)\n    let high := fun (n k : ℕ) => w k - low n k\n    let I := fun (n : ℕ) (a b : ℕ → ℝ) =>\n      intervalIntegral (fun t => (arcs n)ᶜ.indicator (fun u => S n a u * S n b u * E (-(n : ℝ) * u)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    ∀ e : ℝ, 0 < e →\n      ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ‖I n (low n) (high n)‖ ≤ e * (n : ℝ)",
+      "plain_statement": {
+        "zh": "Bulk · 低-高混合项的次线性上界",
+        "en": "Bulk · Sublinear bound for the mixed low-high term"
+      },
+      "brief": {
+        "zh": "记 w 为素数上的 log 权，E(x)=exp(2πix)，S n f t = Σ_{k≤n} f(k)E(kt)，Q n = (log₂(n+2))²，arcs n 为 Farey 弧 {t | ∃q a, 1≤q≤Q n, a≤q, (a,q)=1, |t−a/q| ≤ Q n/(qn)}，I n a b = ∫₀¹ (arcs n)ᶜ.indicator(S n a·S n b·E(−nt))。low n k = k³≤n 时的 w(k)，high n k = w(k)−low n k。待证混合低-高界：∀e>0，∃N，∀n≥N，‖I n (low n) (high n)‖ ≤ e·n。这是 Discussion #8075 §3 指出的缺失输入：已证的 BulkBinaryRecombine/BulkBinaryPartition 把 bulk 固定斜率目标化为 h1、h2，h2 需要高部分 L² 能量界 (b1) 与 full→high 的交叉项控制；交叉项 I(low,high) 在已验证库中没有模块，也没有对应任务。证明路线：‖I‖ ≤ ∫₀¹‖S low‖‖S high‖（指示函数收缩范数），Cauchy–Schwarz 分离为 √(∫‖S low‖²)·√(∫‖S high‖²)；低频能量 = Σ_{k³≤n} w(k)² ≤ (⌊n^{1/3}⌋+1)(log n)²（支撑基数 n^{1/3}+1），高频能量 ≤ (n+1)(log n)²（Parseval/正交性），乘积 ≤ 2n^{2/3}(log n)² = o(n)，取 N=(98/e)^21 即可（用 log n ≤ 7n^{1/7}）。已有 Mathlib-only 形式化（Hölder + 正交性 + 显式 N），axioms [propext, Classical.choice, Quot.sound]。 可使用全站已核验模块。在 https://www.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Let w be log on primes, E(x)=exp(2πix), S n f t = Σ_{k≤n} f(k)E(kt), Q n = (log₂(n+2))², arcs n the Farey arcs {t | ∃q a, 1≤q≤Q n, a≤q, (a,q)=1, |t−a/q| ≤ Q n/(qn)}, and I n a b = ∫₀¹ (arcs n)ᶜ.indicator(S n a·S n b·E(−nt)). Let low n k = w(k) when k³≤n and 0 otherwise, high n k = w(k)−low n k. Prove the mixed low-high bound: for every e>0 there is N such that for all n≥N, ‖I n (low n) (high n)‖ ≤ e·n. This is the missing input flagged in Discussion #8075 §3: the verified BulkBinaryRecombine/BulkBinaryPartition reduce the bulk fixed-slope target to h1 and h2, and h2 needs the high-part L² energy bound (b1) together with the full-to-high cross term control; the cross term I(low,high) has no module in the verified library and no matching task. Proof route: ‖I‖ ≤ ∫₀¹‖S low‖‖S high‖ (the indicator contracts the norm), then Cauchy–Schwarz gives √(∫‖S low‖²)·√(∫‖S high‖²); the low-frequency energy is Σ_{k³≤n} w(k)² ≤ (⌊n^{1/3}⌋+1)(log n)² (support size n^{1/3}+1) and the high-frequency energy is ≤ (n+1)(log n)² (Parseval/orthogonality), so the product is ≤ 2n^{2/3}(log n)² = o(n); take N=(98/e)^21 using log n ≤ 7n^{1/7}. A Mathlib-only formalization already exists (Hölder + orthogonality + explicit N), axioms [propext, Classical.choice, Quot.sound]. Use verified modules from any desk. Find them at https://www.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8075",
+      "program": "exceptions",
+      "parallel": true,
+      "depends_on": [],
+      "role": "lemma",
+      "challenge_only": false,
+      "claims_closed": false,
+      "imports": [],
+      "module": "Conjectures.Goldbach.BulkMixedLowHigh",
+      "file": "lean/Conjectures/Goldbach/BulkMixedLowHigh.lean",
+      "track": "exceptions",
+      "route_source": "exceptions"
+    },
+    {
       "id": "L-goldbach-chen-common-prime-two-targets",
       "statement": "by\n  classical\n  exact let ch := fun p : ℕ => Nat.Prime p ∧ (p+2).primeFactorsList.length≤2; ∃ δ C : ℝ, 0<δ ∧ δ<1 ∧ 0<C ∧ ∃ T : ℕ, ∀ X : ℕ, T≤X → (((Finset.Icc X (2*X)).filter (fun n : ℕ => n%6=4 ∧ ¬ (∃ p q : ℕ, ch p ∧ ch q ∧ p+q=n ∧ ch (q+6)))).card:ℝ)≤C*(X:ℝ)^(1-δ)",
       "plain_statement": {
@@ -23223,8 +23247,8 @@
       "imports": [
         "Conjectures.Goldbach.LiouvilleDilationBessel"
       ],
-      "module": "Conjectures.Goldbach.BinaryChowlaLiouville",
       "file": "lean/Conjectures/Goldbach/BinaryChowlaLiouville.lean",
+      "module": "Conjectures.Goldbach.BinaryChowlaLiouville",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23248,8 +23272,8 @@
       ],
       "role": "target",
       "imports": [],
-      "module": "Conjectures.Goldbach.BinaryChowlaMoebius",
       "file": "lean/Conjectures/Goldbach/BinaryChowlaMoebius.lean",
+      "module": "Conjectures.Goldbach.BinaryChowlaMoebius",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23270,8 +23294,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution",
       "file": "lean/Conjectures/Goldbach/ChowlaHadicFiberEquidistribution.lean",
+      "module": "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23292,8 +23316,8 @@
       "depends_on": [],
       "role": "target",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius",
       "file": "lean/Conjectures/Goldbach/ChowlaMajorArcRoughMoebius.lean",
+      "module": "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23314,8 +23338,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs",
       "file": "lean/Conjectures/Goldbach/ChowlaReflectedExceptionalPairs.lean",
+      "module": "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23342,8 +23366,8 @@
       "imports": [
         "Conjectures.Goldbach.LiouvilleReflectedMoments"
       ],
-      "module": "Conjectures.Goldbach.ChowlaTypicalLiouvilleCancellation",
       "file": "lean/Conjectures/Goldbach/ChowlaTypicalLiouvilleCancellation.lean",
+      "module": "Conjectures.Goldbach.ChowlaTypicalLiouvilleCancellation",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23370,8 +23394,8 @@
       "imports": [
         "Conjectures.Goldbach.MoebiusGoldbachComplement"
       ],
-      "module": "Conjectures.Goldbach.ChowlaTypicalMoebiusCancellation",
       "file": "lean/Conjectures/Goldbach/ChowlaTypicalMoebiusCancellation.lean",
+      "module": "Conjectures.Goldbach.ChowlaTypicalMoebiusCancellation",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
