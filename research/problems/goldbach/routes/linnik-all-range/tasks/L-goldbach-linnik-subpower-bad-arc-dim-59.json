@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-linnik-subpower-bad-arc-dim-59",
+  "statement": "by\n  classical\n  exact\n    let GRH : Prop :=\n      ∀ (d : ℕ) (_ : NeZero d), ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let E : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    let S : ℕ → ℝ → ℂ := fun N t =>\n      ∑ n ∈ Finset.Icc 1 N, (ArithmeticFunction.vonMangoldt n : ℂ) * E ((n : ℝ) * t)\n    let digit16 : ℕ → ℕ → ℕ → Fin 16 := fun r a q =>\n      ⟨Nat.mod ((16 ^ (r + 1) * a) / q) 16, Nat.mod_lt _ (by decide)⟩\n    GRH → ∀ ε : ℝ, 0 < ε → ∀ κ : ℝ, 0 < κ → ∀ Cw : ℝ, 0 < Cw →\n      ∀ W : ∀ k : ℕ, Finset (Fin k → Fin 16),\n        (∀ k : ℕ, 1 ≤ k → ((W k).card : ℝ) ≤ Cw * ((16 ^ k : ℕ) : ℝ) ^ (59 / 100 : ℝ)) →\n        ∃ N₀ : ℕ, 16 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N → Even N →\n          let η : ℝ := min (ε / 4) (1 / 16)\n          let m : ℕ := ⌊η * (Real.log (N : ℝ) / Real.log 2)⌋₊\n          let Q : ℕ := 2 ^ m\n          let R : ℕ := 2 ^ (m / 2)\n          let B : Set ℝ := {t : ℝ | ∃ q a : ℕ, R ≤ q ∧ q ≤ Q ∧ a < q ∧ Nat.Coprime a q ∧\n            (fun i : Fin (Nat.log 4 (2 * q) + 1) => digit16 i.1 a q) ∈ W (Nat.log 4 (2 * q) + 1) ∧\n            |t - (a : ℝ) / (q : ℝ)| ≤ 1 / ((q : ℝ) * (Q : ℝ))}\n          intervalIntegral (B.indicator (fun t => ‖S N t‖ ^ 2)) (0 : ℝ) 1 MeasureTheory.volume ≤\n            κ * (N : ℝ)",
+  "plain_statement": {
+    "zh": "在 GRH 下，把十六进制坏词维数 0.59 对应的亚幂次弧素数能量压到 o(N)。",
+    "en": "Under GRH, bound the subpower minor-arc prime energy on base-16 bad-word sets of Hausdorff dimension 0.59 by o(N)."
+  },
+  "brief": {
+    "zh": "设 η = min(ε/4, 1/16)、Q = 2^⌊η log₂ N⌋、R = 2^⌊m/2⌋。对任意基-16 坏词族 W k（满足 #W k ≤ Cw · (16^k)^{59/100}，对应有效基 K_eff ≈ 5.134），要求所有分母 R ≤ q ≤ Q 且前缀落入 W 的简化弧 |t - a/q| ≤ 1/(qQ) 上 ∫_B ‖S_N(t)‖² dt ≤ κ N。当指数严格小于 1/2（即 K_eff < 4）时，由整分母短窗方差界（Taskd61a2bdc7a2a62133ca653d3 的 clipped_variance_bound）即可推出；推进到 59/100 严格突破经典 GRH 的 H^{1/2} 短区间素数方差墙（Kaczorowski–Perelli–Pintz 1993）。对父题 L-goldbach-linnik-six-subpower-shift，重优化后的 12 项 UV46 在现有已证 PairBound 8（C_S = 4.0）下于 dim = 0.5895（K_eff = 5.127）即压破 0.980，故本题可在不升级筛法常数的前提下直接打通父题。注意生产环境 grh_show_term（import Main）已无条件提供 GRH；切入口为研究同一分母 q 上仅约 q^{0.18} 个坏分子 a mod q 的局域特征 Gram 矩阵消去或 L^p 混合能量界。全站已验证模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，社区依赖上限 16 个。",
+    "en": "Set η = min(ε/4, 1/16), Q = 2^floor(η log₂ N), and R = 2^floor(m/2). For any family of base-16 bad-word sets W k with #W k ≤ Cw · (16^k)^{59/100} (effective base K_eff ≈ 5.134), prove that the minor-arc integral of ‖S_N(t)‖² over reduced arcs |t - a/q| ≤ 1/(qQ) with R ≤ q ≤ Q and prefix in W is ≤ κ N. Replacing 59/100 by any exponent < 1/2 (K_eff < 4) follows from the whole-q clipped variance bound in Taskd61a2bdc7a2a62133ca653d3; reaching 59/100 strictly breaks the classical GRH H^{1/2} variance barrier (Kaczorowski–Perelli–Pintz 1993). For L-goldbach-linnik-six-subpower-shift, re-optimized 12-term UV46 crosses < 0.980 at dim = 0.5895 (K_eff = 5.127) under already-verified PairBound 8 (C_S = 4.0), so this single estimate closes the parent without upgrading the sieve constant. GRH is supplied unconditionally in production by grh_show_term (import Main). Attack via sub-residue character Gram cancellation over the ~q^{0.18} bad numerators a mod q per shell. Search verified modules at https://www.goldbach.tech/verified-imports.json (max 16 community imports including transitive dependencies)."
+  },
+  "source": "https://arxiv.org/html/2610.15784v1#S7",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Cuts.Taskd61a2bdc7a2a62133ca653d3"
+  ]
+}

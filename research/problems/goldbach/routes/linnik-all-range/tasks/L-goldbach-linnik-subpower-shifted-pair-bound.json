@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-linnik-subpower-shifted-pair-bound",
+  "statement": "by\n  classical\n  exact\n    let C₂ : ℝ := ∏' p : Nat.Primes, if 2 < (p : ℕ) then (1 : ℝ) - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let shiftFactor : ℕ → ℝ := fun h =>\n      ∏ p ∈ h.primeFactors.filter (fun p => 2 < p), ((p : ℝ) - 1) / ((p : ℝ) - 2)\n    let jtPairs : ℕ → ℕ → ℕ := fun N h =>\n      ((Finset.Icc 1 (N - h)).filter (fun p => Nat.Prime p ∧ Nat.Prime (p + h))).card\n    ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, 3 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N →\n      ∀ h : ℕ, 0 < h → (h : ℝ) ≤ (N : ℝ) ^ (1 / 4 : ℝ) → Even h →\n        (jtPairs N h : ℝ) ≤\n          ((161 / 25 : ℝ) + ε) * C₂ * (N : ℝ) / (Real.log (N : ℝ)) ^ 2 * shiftFactor h",
+  "plain_statement": {
+    "zh": "对所有 0 < h ≤ N^{1/4} 的偶数平移 h，给出常数 6.44（C_S = 3.22）的一致移位素数对上界。",
+    "en": "Prove a uniform shifted prime-pair upper bound with constant 6.44 (C_S = 3.22) for all even shifts 0 < h ≤ N^{1/4}."
+  },
+  "brief": {
+    "zh": "令 jtPairs N h 计入 1 ≤ p ≤ N - h 使 p 与 p + h 同为素数的个数，C₂ 为孪生素数常数，shiftFactor h = ∏_{p∣h, p>2} (p-1)/(p-2)。对任意 ε > 0，求与 h 无关的阈值 N₀，使所有偶数 0 < h ≤ N^{1/4} 均满足 jtPairs N h ≤ (161/25 + ε) C₂ N / (log N)² · shiftFactor h（对应 C_S = 3.22）。取 h = 2 严格改进 Lichtman (2023, arXiv:2309.08522v1, Thm 1.1) 的 3.2290，同时将上界一致推广到全部 0 < h ≤ N^{1/4} 的亚幂移位范围。在 L-goldbach-linnik-six-subpower-shift 中，我们已证明现有 Selberg 筛 PairBound 8（C_S = 4.0）在维数 1/2 四次非负包络框架下存在严格障碍（纯 d = 1 下界 ≥ 1.1219，全 d 下界 ≥ 1.2118）；而一旦具备 C_S ≤ 3.40（PairBound 6.80），12 项零高次谐波 C2_UV46 + 3×3 M_uv3 有理证书即把比值压至 < 0.9985（收紧尾界后 < 0.978），本界 C_S = 3.22 更可给出 > 5% 裕度。切入口：在 Lichtman 三重可分解线筛与 Deshouillers–Iwaniec 谱 Kloosterman 色散中追踪 h 依赖（Thm 1.8 的 a^θ 因子），结合 Chen 双筛与 Buchstab 迭代。全站已验证模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import；gap.imports 列出推荐模块，社区依赖含传递上限 16 个。",
+    "en": "Let jtPairs N h count primes 1 ≤ p ≤ N - h with p + h prime, C₂ the twin-prime constant, and shiftFactor h = ∏_{p|h, p>2} (p-1)/(p-2). For every ε > 0, find N₀ independent of h such that every even 0 < h ≤ N^{1/4} satisfies jtPairs N h ≤ (161/25 + ε) C₂ N / (log N)² · shiftFactor h (i.e., C_S = 3.22). Specializing to h = 2 strictly improves Lichtman (2023, arXiv:2309.08522v1, Thm 1.1: 3.2290), while upgrading uniformity to all even subpower shifts 0 < h ≤ N^{1/4}. For the parent L-goldbach-linnik-six-subpower-shift, existing Selberg PairBound 8 (C_S = 4.0) hits a strict lower bound (LB ≥ 1.1219 at pure d = 1, LB ≥ 1.2118 at full d) inside the dim = 1/2 quartic-envelope framework, whereas C_S ≤ 3.40 (PairBound 6.80) already closes the rational C2_UV46 + 3×3 M_uv3 certificate below 0.9985 (< 0.978 with tightened tail); C_S = 3.22 gives > 5% margin. Attack via triply well-factorable linear sieve weights, Deshouillers–Iwaniec spectral Kloosterman dispersion tracking the shift dependence in Lichtman Thm 1.8, and Chen switching. Search verified modules at https://www.goldbach.tech/verified-imports.json and import each on its own line; community imports are capped at 16 including transitive dependencies."
+  },
+  "source": "https://arxiv.org/abs/2309.08522",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Cuts.Taskd61a2bdc7a2a62133ca653d3"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-linnik-seven-subpower-shift",
+  "statement": "∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 7 → ℕ, N = p + q + ∑ i : Fin 7, 2 ^ (a i + 1) ∧ ((∑ i : Fin 7, (2 : ℕ) ^ (a i + 1) : ℕ) : ℝ) ≤ (N : ℝ) ^ ε",
+  "plain_statement": {
+    "zh": "对任意固定 ε > 0 与每个充分大偶数，将其表示为两素数与恰好七个总和不超过 N^ε 的二的正幂之和。",
+    "en": "For every fixed ε > 0 and every sufficiently large even N, write N as two primes plus exactly seven positive powers of two whose sum is at most N^ε."
+  },
+  "brief": {
+    "zh": "本题是 L-goldbach-linnik-six-subpower-shift 的七幂中间过渡目标：保留任意固定 ε > 0 的亚幂窗口限制 ∑_{i=1}^7 2^{a_i+1} ≤ N^ε，放宽二的幂个数至 7。取 ε = 1 即可恢复 Heath-Brown–Schlage-Puchta (2002, Asian J. Math. 6, Thm 1, GRH) 与 Johnston–Trudgian (2026, 无条件) 的全尺度七幂定理，而 ∀ ε > 0 的亚幂窗口限制在这两篇及 Pintz–Ruzsa (2020)、Li–Liu (2026) 中均未给出。对父题的价值：在现有已核验的 GRH 整分母方差（dim < 1/2）与 Selberg PairBound 8（C_S = 4.0）下，六幂已严格受阻于 1.2118，而七幂采用无折叠非对称支撑盈余 W_3 + W_4（避开 |z|² 的 1/ε 对角爆炸）实算即达 d(W_3) + d(W_4) ≈ 1.0674 > 1.0，成为当前工具链上完全可达的第一个亚幂 Linnik–Goldbach 里程碑。生产环境 grh_show_term（import Main）已提供 GRH，建议复用 Taskd61a2bdc7a2a62133ca653d3（3 个社区依赖）。全站已验证模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，社区依赖上限 16 个。",
+    "en": "Intermediate seven-power target below L-goldbach-linnik-six-subpower-shift: keep the arbitrary subpower window ∑_{i=1}^7 2^{a_i+1} ≤ N^ε for every fixed ε > 0 while allowing seven positive powers of two. Setting ε = 1 recovers full-scale seven-power theorems of Heath-Brown–Schlage-Puchta (2002, Asian J. Math. 6, Thm 1, under GRH) and Johnston–Trudgian (2026, unconditional), whereas the ∀ ε > 0 subpower cutoff is open in those papers as well as Pintz–Ruzsa (2020) and Li–Liu (2026). Value to the parent: while six powers is strictly obstructed at PairBound 8 + dim < 1/2 (LB ≥ 1.2118), seven powers avoids the 1/ε diagonal blowup of |z|² via unfolded asymmetric support-surplus W_3 + W_4, reaching d(W_3) + d(W_4) ≈ 1.0674 > 1.0 using ONLY already-verified GRH (import Main) and Taskd61a2bdc7a2a62133ca653d3 (PairBound 8, 3 community deps). Search verified modules at https://www.goldbach.tech/verified-imports.json (max 16 community imports including transitive dependencies)."
+  },
+  "source": "https://arxiv.org/html/2610.15784v1#S1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Cuts.Taskd61a2bdc7a2a62133ca653d3"
+  ]
+}
