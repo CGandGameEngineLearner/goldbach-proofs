@@ -2,6 +2,7 @@ import io
 import json
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -450,6 +451,32 @@ class ProofRefusalTests(unittest.TestCase):
                                 "lean/Conjectures/Goldbach/Demo.lean", work, project, toolchain, root / "own.sh",
                             )
                 self.assertIn(f"--tstack={verify_proof.LEAN_TSTACK_KB}", seen_cmds[0])
+
+    def test_truncated_compiler_diagnostic_preserves_oom_retry_and_final_exit(self):
+        import verify_proof
+
+        real_run = subprocess.run
+        threads = []
+
+        def run(cmd, **kwargs):
+            if cmd[:2] == ["docker", "inspect"]:
+                return subprocess.CompletedProcess(cmd, 0, "true\n")
+            if cmd[:2] == ["docker", "rm"]:
+                return subprocess.CompletedProcess(cmd, 0)
+            threads.append(next(arg for arg in cmd if arg.startswith("--threads=")))
+            rc = 137 if len(threads) == 1 else 1
+            # Exercise Python's actual pipe decoder, as when a diagnostic was interrupted mid-character.
+            return real_run([sys.executable, "-c",
+                             f"import os,sys; os.write(1,b'error: detail '+bytes([204])); sys.exit({rc})"], **kwargs)
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(verify_proof.os, "chown"), \
+                patch.object(verify_proof.subprocess, "run", side_effect=run):
+            out = Path(directory) / "build"
+            out.mkdir()
+            result = verify_proof._compile_lean([], "Demo.lean", out, 60, 16, capture=True)
+        self.assertEqual(threads, ["--threads=16", "--threads=1"])
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "error: detail \ufffd")
 
     def test_parallel_submission_oom_fallback(self):
         import verify_proof

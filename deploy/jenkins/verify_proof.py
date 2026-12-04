@@ -224,7 +224,8 @@ def _sanitize_tail(text, limit=500):
     return cleaned[-limit:] if len(cleaned) > limit else cleaned
 
 
-def _run_container(flags, extra, *, capture=False, detect_oom=False, on_container=None, cancelled=None):
+def _run_container(flags, extra, *, capture=False, detect_oom=False, output_errors="strict",
+                   on_container=None, cancelled=None):
     if cancelled is not None and cancelled.is_set():
         raise ProofCancelled("Proof verification cancelled by a newer pull request revision")
     name = f"goldbach-verify-{secrets.token_hex(8)}"
@@ -240,7 +241,8 @@ def _run_container(flags, extra, *, capture=False, detect_oom=False, on_containe
             cleanup.callback(subprocess.run, ["docker", "rm", "-f", "-v", name],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
         result = subprocess.run(cmd, stdout=subprocess.PIPE if capture else None,
-                                stderr=subprocess.STDOUT if capture else None, text=True)
+                                stderr=subprocess.STDOUT if capture else None,
+                                text=True, encoding="utf-8", errors=output_errors)
         if detect_oom and result.returncode == 137:
             state = subprocess.run(["docker", "inspect", "--type", "container", "--format",
                                     "{{.State.OOMKilled}}", name], capture_output=True, text=True, timeout=15)
@@ -254,12 +256,14 @@ def _compile_lean(flags, source, out, seconds, threads, *, capture=False, on_con
     artifact = Path(source).with_suffix(".olean").name
 
     def attempt(count, budget):
+        # A killed compiler can end in the middle of a UTF-8 diagnostic. Its exit state still governs the retry.
         return _run_container(flags, [
             "--mount", f"type=bind,source={out},target=/output",
             "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(budget),
             "/toolchain/bin/lean", f"--threads={count}", f"--tstack={LEAN_TSTACK_KB}",
             "--root=/input", "-o", f"/output/{artifact}", f"/input/{source}",
-        ], capture=capture, detect_oom=count == 16, on_container=on_container, cancelled=cancelled)
+        ], capture=capture, detect_oom=count == 16, output_errors="replace",
+           on_container=on_container, cancelled=cancelled)
 
     deadline = time.monotonic() + seconds
     result, oom_killed = attempt(threads, seconds)
