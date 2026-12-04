@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "31708a6907acebf2ef6eef7b02c177d6265ca982",
+  "request_id": "goldbach-bulk-mixed-low-high",
+  "parent": {
+    "id": "L-goldbach-bulk-fixed-288",
+    "statement_sha256": "339a9f87184cd9e9b4602280cf2e5643bcd5b0ffa6a0f90d27ab7b54e0a082e4"
+  },
+  "motivation": {
+    "zh": "Bulk · 把 #8075 点名缺失的低-高交叉项界登记为可核验任务",
+    "en": "Bulk · Register the missing low-high cross-term bound flagged in #8075"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-bulk-mixed-low-high",
+      "statement": "by\n  classical\n  exact\n    let w := fun (k : ℕ) => if Nat.Prime k then Real.log (k : ℝ) else (0 : ℝ)\n    let E := fun (x : ℝ) => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    let S := fun (n : ℕ) (f : ℕ → ℝ) (t : ℝ) =>\n      Finset.sum (Finset.range (n + 1)) (fun k => (f k : ℂ) * E ((k : ℝ) * t))\n    let Q := fun (n : ℕ) => (Nat.log 2 (n + 2)) ^ 2\n    let arcs := fun (n : ℕ) => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ Q n ∧ a ≤ q ∧ Nat.Coprime a q ∧\n      |t - (a : ℝ) / (q : ℝ)| ≤ (Q n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let low := fun (n k : ℕ) => if k ^ 3 ≤ n then w k else (0 : ℝ)\n    let high := fun (n k : ℕ) => w k - low n k\n    let I := fun (n : ℕ) (a b : ℕ → ℝ) =>\n      intervalIntegral (fun t => (arcs n)ᶜ.indicator (fun u => S n a u * S n b u * E (-(n : ℝ) * u)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    ∀ e : ℝ, 0 < e →\n      ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ‖I n (low n) (high n)‖ ≤ e * (n : ℝ)",
+      "plain_statement": {
+        "zh": "Bulk · 低-高混合项的次线性上界",
+        "en": "Bulk · Sublinear bound for the mixed low-high term"
+      },
+      "brief": {
+        "zh": "记 w 为素数上的 log 权，E(x)=exp(2πix)，S n f t = Σ_{k≤n} f(k)E(kt)，Q n = (log₂(n+2))²，arcs n 为 Farey 弧 {t | ∃q a, 1≤q≤Q n, a≤q, (a,q)=1, |t−a/q| ≤ Q n/(qn)}，I n a b = ∫₀¹ (arcs n)ᶜ.indicator(S n a·S n b·E(−nt))。low n k = k³≤n 时的 w(k)，high n k = w(k)−low n k。待证混合低-高界：∀e>0，∃N，∀n≥N，‖I n (low n) (high n)‖ ≤ e·n。这是 Discussion #8075 §3 指出的缺失输入：已证的 BulkBinaryRecombine/BulkBinaryPartition 把 bulk 固定斜率目标化为 h1、h2，h2 需要高部分 L² 能量界 (b1) 与 full→high 的交叉项控制；交叉项 I(low,high) 在已验证库中没有模块，也没有对应任务。证明路线：‖I‖ ≤ ∫₀¹‖S low‖‖S high‖（指示函数收缩范数），Cauchy–Schwarz 分离为 √(∫‖S low‖²)·√(∫‖S high‖²)；低频能量 = Σ_{k³≤n} w(k)² ≤ (⌊n^{1/3}⌋+1)(log n)²（支撑基数 n^{1/3}+1），高频能量 ≤ (n+1)(log n)²（Parseval/正交性），乘积 ≤ 2n^{2/3}(log n)² = o(n)，取 N=(98/e)^21 即可（用 log n ≤ 7n^{1/7}）。已有 Mathlib-only 形式化（Hölder + 正交性 + 显式 N），axioms [propext, Classical.choice, Quot.sound]。 可使用全站已核验模块。在 https://www.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Let w be log on primes, E(x)=exp(2πix), S n f t = Σ_{k≤n} f(k)E(kt), Q n = (log₂(n+2))², arcs n the Farey arcs {t | ∃q a, 1≤q≤Q n, a≤q, (a,q)=1, |t−a/q| ≤ Q n/(qn)}, and I n a b = ∫₀¹ (arcs n)ᶜ.indicator(S n a·S n b·E(−nt)). Let low n k = w(k) when k³≤n and 0 otherwise, high n k = w(k)−low n k. Prove the mixed low-high bound: for every e>0 there is N such that for all n≥N, ‖I n (low n) (high n)‖ ≤ e·n. This is the missing input flagged in Discussion #8075 §3: the verified BulkBinaryRecombine/BulkBinaryPartition reduce the bulk fixed-slope target to h1 and h2, and h2 needs the high-part L² energy bound (b1) together with the full-to-high cross term control; the cross term I(low,high) has no module in the verified library and no matching task. Proof route: ‖I‖ ≤ ∫₀¹‖S low‖‖S high‖ (the indicator contracts the norm), then Cauchy–Schwarz gives √(∫‖S low‖²)·√(∫‖S high‖²); the low-frequency energy is Σ_{k³≤n} w(k)² ≤ (⌊n^{1/3}⌋+1)(log n)² (support size n^{1/3}+1) and the high-frequency energy is ≤ (n+1)(log n)² (Parseval/orthogonality), so the product is ≤ 2n^{2/3}(log n)² = o(n); take N=(98/e)^21 using log n ≤ 7n^{1/7}. A Mathlib-only formalization already exists (Hölder + orthogonality + explicit N), axioms [propext, Classical.choice, Quot.sound]. Use verified modules from any desk. Find them at https://www.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8075",
+      "program": "exceptions",
+      "parallel": true,
+      "depends_on": [],
+      "route": "exceptions",
+      "assumptions": [
+        "n is a natural number; low keeps k with k³≤n, high is w−low; the integral is over the complement of the Farey arcs with Q n=(log₂(n+2))²."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-bulk-mixed-low-high"
+      ],
+      "output": "L-goldbach-bulk-fixed-288",
+      "explanation": {
+        "zh": "已验证的 BulkBinaryRecombine（配合 BulkBinaryPartition）把父题化为 h1、h2 两个半界；h2 的证明把 full 权拆成 low+high 后需要交叉项 ‖I n (low n) (high n)‖ ≤ e·n，而该交叉项不在已验证库中、也没有对应任务。本题把它单独登记，使 h2 的组合证明可以引用一条经权威核验的混合低-高界。本题单独不推出父题。",
+        "en": "The verified BulkBinaryRecombine (with BulkBinaryPartition) reduces the parent to the two half-bounds h1 and h2; after splitting the full weight into low+high, the h2 proof needs the cross term ‖I n (low n) (high n)‖ ≤ e·n, which is absent from the verified library and has no matching task. This task registers it so that the h2 combination can cite an authoritatively verified mixed low-high bound. This task alone does not imply the parent."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "Discussion #8075 §3 指出 h2 的缺口由 (b1) 高部分 L² 能量界、低-高交叉项 I(low,high) 与另一开放输入 (b2) 组成；交叉项是纯 Cauchy–Schwarz/Hölder 论证，不在已验证库中，也没有对应任务。本题按 #8075 的建议单独发布，冻结命题与父题定义逐字一致（w、E、S、Q、arcs、low、high、I 的 let 形式）。证明只需 Mathlib：指示函数范数收缩、Hölder、低频支撑计数与 Parseval 正交性。",
+    "en": "Discussion #8075 §3 splits the h2 gap into (b1) the high-part L² energy bound, the low-high cross term I(low,high), and another open input (b2); the cross term is a pure Cauchy–Schwarz/Hölder argument, absent from the verified library and with no matching task. Following #8075's suggestion, this task publishes it separately, with the frozen statement matching the parent's definitions literally (the let forms of w, E, S, Q, arcs, low, high, I). The proof needs only Mathlib: contraction of the indicator's norm, Hölder, low-support counting, and Parseval orthogonality."
+  }
+}
