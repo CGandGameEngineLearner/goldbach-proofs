@@ -1,8 +1,10 @@
 """Persist routed checks with their exact GitHub revision."""
 
 import json
+import logging
 import re
 import time
+from urllib.error import HTTPError
 
 from event_routes import route
 
@@ -23,8 +25,92 @@ def initialize(db):
             source_delivery TEXT NOT NULL,
             UNIQUE(kind, sha, pr, trigger)
         );
+        CREATE TABLE IF NOT EXISTS reward_intake (
+            seq INTEGER PRIMARY KEY AUTOINCREMENT, submission TEXT NOT NULL UNIQUE, gap TEXT NOT NULL,
+            source_sha256 TEXT NOT NULL, received_at INTEGER NOT NULL, job_id INTEGER NOT NULL UNIQUE,
+            shared INTEGER NOT NULL CHECK(shared IN (0,1)),
+            delivered INTEGER NOT NULL DEFAULT 0, refusal_delivered INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE INDEX IF NOT EXISTS reward_intake_pending ON reward_intake(seq) WHERE shared=1 AND delivered=0;
+        CREATE INDEX IF NOT EXISTS reward_intake_shared ON reward_intake(seq) WHERE shared=1;
+        CREATE TABLE IF NOT EXISTS intake_clock (id INTEGER PRIMARY KEY CHECK(id=1), stamp INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS desk_runs (job_id INTEGER PRIMARY KEY, run_id INTEGER UNIQUE NOT NULL);
     """)
+
+
+def intake_time(db):
+    # Called under the intake write lock. A later upload cannot be backdated across a cutoff.
+    # If the wall clock falls back, keep counting elapsed seconds from the retained watermark.
+    # Keep this sample separate so older senders can still write the two-column clock.
+    db.execute("""CREATE TABLE IF NOT EXISTS intake_clock_sample (
+        id INTEGER PRIMARY KEY CHECK(id=1), clock_offset INTEGER NOT NULL)""")
+    wall = int(time.time())
+    stamp = db.execute("""INSERT INTO intake_clock VALUES (1,?) ON CONFLICT(id) DO UPDATE SET
+        stamp=max(stamp, excluded.stamp + COALESCE((SELECT clock_offset FROM intake_clock_sample WHERE id=1), 0))
+        RETURNING stamp""", (wall,)).fetchone()[0]
+    db.execute("INSERT OR REPLACE INTO intake_clock_sample VALUES (1,?)", (stamp - wall,))
+    return stamp
+
+
+def receipt_payload(db, job_id):
+    row = db.execute("""SELECT submission,gap,source_sha256,received_at FROM reward_intake
+                        WHERE submission=(SELECT sha FROM ci_jobs WHERE id=? AND kind='authoritative' AND pr=0)""",
+                     (job_id,)).fetchone()
+    if row is None:
+        raise ValueError("Shared-reward job has no durable intake receipt")
+    return dict(zip(("submission","gap","source_sha256","received_at"), row))
+
+
+def deliver_reward_receipt(db, job, post):
+    payload = receipt_payload(db, job)
+    if post("reward-receipt", payload) != {"stored": True}:
+        raise ValueError("Desk did not acknowledge receipt")
+    with db:
+        db.execute("""UPDATE reward_intake SET delivered=1,
+                      refusal_delivered=CASE WHEN refusal_delivered=-1 THEN 0 ELSE refusal_delivered END
+                      WHERE submission=?""", (payload["submission"],))
+
+
+def sync_reward_intake(db, post):
+    if not db.execute("SELECT 1 FROM reward_intake WHERE shared=1 LIMIT 1").fetchone():
+        return
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        through = intake_time(db)
+        last = db.execute("SELECT max(seq) FROM reward_intake WHERE shared=1").fetchone()[0]
+    # Later arrivals have received_at >= through, even after a clock adjustment.
+    for seq, job in db.execute("SELECT seq,job_id FROM reward_intake WHERE shared=1 AND delivered=0 AND seq<=? ORDER BY seq",
+                               (last,)).fetchall():
+        try:
+            deliver_reward_receipt(db, job, post)
+        except HTTPError as error:
+            if error.code in (400, 409):
+                logging.error("Desk rejected reward receipt seq=%s job=%s with HTTP %s; quarantining", seq, job, error.code)
+                with db:
+                    db.execute("UPDATE reward_intake SET delivered=-1 WHERE seq=? AND delivered=0", (seq,))
+                continue
+            raise
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='proof_refusals'").fetchone():
+        refused = db.execute("""SELECT DISTINCT i.job_id,i.delivered FROM reward_intake i JOIN ci_jobs j ON j.sha=i.submission AND j.pr=0
+                                JOIN proof_refusals f ON f.job_id=j.id
+                                WHERE i.shared=1 AND i.refusal_delivered=0 AND i.delivered IN (-1,1)""").fetchall()
+        for job, delivered in refused:
+            try:
+                reply = post("reward-receipt", {**receipt_payload(db, job), "refused": True})
+            except HTTPError as error:
+                if error.code in (400, 409):
+                    logging.error("Desk rejected reward refusal job=%s with HTTP %s; quarantining", job, error.code)
+                    with db:
+                        db.execute("""UPDATE reward_intake SET refusal_delivered=-1
+                                      WHERE job_id=? AND delivered=? AND refusal_delivered=0""", (job, delivered))
+                    continue
+                raise
+            if reply != {"stored": True}:
+                raise ValueError("Desk did not acknowledge refusal")
+            with db:
+                db.execute("UPDATE reward_intake SET refusal_delivered=1,delivered=1 WHERE job_id=?", (job,))
+    if post("reward-cutoff", {"through": through}) != {"stored": True}:
+        raise ValueError("Desk did not acknowledge intake cutoff")
 
 
 def enqueue_delivery(db, delivery_id, event, payload, changed_paths, *,

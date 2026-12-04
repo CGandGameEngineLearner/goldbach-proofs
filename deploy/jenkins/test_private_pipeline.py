@@ -53,6 +53,7 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             "statement": "∀ n : ℕ, " * 900 + "True",
             "expires_at": int(time.time()) + 600,
         }
+        ticket_data.update(shared_rewards=True, gap="L-goldbach-demo")
         tickets = (make_upload_ticket(SECRET, ticket_data), sign_upload_ticket(SECRET, ticket_data))
         self.assertGreater(len(tickets[0]), 4096)
         self.assertLess(len(tickets[1]), 4096)
@@ -99,11 +100,180 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 self.assertEqual(list(server.submissions_dir.glob(".stage-*")), [])
                 with sqlite3.connect(server.database) as db:
                     jobs = db.execute("SELECT kind, sha, trigger FROM ci_jobs").fetchall()
+                    events = []
+                    def post(action, body):
+                        events.append((action, body))
+                        return {"stored": True}
+                    event_jobs.sync_reward_intake(db, post)
+                    event_jobs.sync_reward_intake(db, post)
+                    self.assertEqual([e[0] for e in events], ["reward-receipt", "reward-cutoff", "reward-cutoff"])
+                    self.assertLessEqual(events[0][1]["received_at"], events[1][1]["through"])
                 self.assertEqual(jobs, [("authoritative", "b" * 40, "bundle:slow:" + "b" * 40)])
             finally:
                 server.shutdown()
                 worker.join()
                 server.server_close()
+
+    def test_shared_job_retry_uses_first_receipt_and_is_enqueued_once(self):
+        import desk_outbox
+        from contextlib import closing
+        with closing(sqlite3.connect(":memory:")) as db:
+            event_jobs.initialize(db)
+            desk_outbox.initialize(db)
+            head = "a" * 40
+            with db:
+                db.execute("INSERT INTO ci_jobs VALUES(1,'authoritative',?,0,?,?)",
+                           (head, "bundle:fast:" + head, "upload:" + head))
+                db.execute("INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id) VALUES (?,?,?,?,1,1)",
+                           (head, "L-test", "f"*64, 100))
+                db.execute("INSERT INTO desk_runs VALUES(1,123)")
+                body = json.dumps({"verdict":"ERROR","run_id":123,"pr":0,"head_sha":head}).encode()
+                db.execute("INSERT INTO desk_outbox(run,attempt,payload) VALUES (123,1,?)", (body,))
+            with patch.object(desk_outbox, "signed_post"):
+                desk_outbox.drain(db, "https://desk.example/api/verdict", SECRET)
+                desk_outbox.drain(db, "https://desk.example/api/verdict", SECRET)
+            self.assertEqual(db.execute("SELECT count(*) FROM ci_jobs").fetchone()[0], 2)
+            self.assertEqual(event_jobs.receipt_payload(db, 2)["received_at"], 100)
+
+    def test_shared_job_retries_are_capped_and_survive_since_horizon(self):
+        import desk_outbox
+        from contextlib import closing
+        with closing(sqlite3.connect(":memory:")) as db:
+            event_jobs.initialize(db)
+            desk_outbox.initialize(db)
+            db.execute("CREATE TABLE jenkins_dispatches (job_id INTEGER PRIMARY KEY, jenkins_job TEXT, queue_id INT, build_number INT, result TEXT)")
+            head = "c" * 40
+            with db:
+                db.execute("INSERT INTO ci_jobs VALUES(1,'authoritative',?,0,?,?)",
+                           (head, "bundle:fast:" + head, "upload:" + head))
+                db.execute("INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id) VALUES (?,?,?,?,1,1)",
+                           (head, "L-test", "f" * 64, 100))
+            for _ in range(desk_outbox.MAX_SHARED_RETRIES + 2):
+                job_id = db.execute("SELECT max(id) FROM ci_jobs").fetchone()[0]
+                with db:
+                    db.execute("INSERT OR IGNORE INTO jenkins_dispatches VALUES(?,'auth',1,1,'FAILURE')", (job_id,))
+                desk_outbox.enqueue_runner_failures(db, since=9_999_999_999_999)
+                with patch.object(desk_outbox, "signed_post"):
+                    desk_outbox.drain(db, "https://desk.example/api/verdict", SECRET)
+            # 1 initial job + MAX_SHARED_RETRIES retries, then marked refused instead of looping forever.
+            self.assertEqual(db.execute("SELECT count(*) FROM ci_jobs").fetchone()[0], 1 + desk_outbox.MAX_SHARED_RETRIES)
+            self.assertEqual(db.execute("SELECT count(*) FROM proof_refusals").fetchone()[0], 1)
+
+        # A shared-reward job whose run_id predates the 3-hour `since` window is still reconciled.
+        with closing(sqlite3.connect(":memory:")) as db:
+            event_jobs.initialize(db)
+            desk_outbox.initialize(db)
+            db.execute("CREATE TABLE jenkins_dispatches (job_id INTEGER PRIMARY KEY, jenkins_job TEXT, queue_id INT, build_number INT, result TEXT)")
+            head = "d" * 40
+            old_run = 1_000_000_000_000
+            with db:
+                db.execute("INSERT INTO ci_jobs VALUES(1,'authoritative',?,0,?,?)",
+                           (head, "bundle:slow:" + head, "upload:" + head))
+                db.execute("INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id) VALUES (?,?,?,?,1,1)",
+                           (head, "L-test", "f" * 64, 100))
+                db.execute("INSERT INTO desk_runs VALUES(1, ?)", (old_run,))
+                db.execute("INSERT INTO jenkins_dispatches VALUES(1,'auth',1,1,'ABORTED')")
+            desk_outbox.enqueue_runner_failures(db, since=old_run + 4 * 3600 * 1_000_000)
+            self.assertEqual(db.execute("SELECT count(*) FROM desk_outbox").fetchone()[0], 1)
+
+    def test_sync_reward_intake_quarantines_409_and_preserves_503_watermark(self):
+        from contextlib import closing
+        from urllib.error import HTTPError
+        with closing(sqlite3.connect(":memory:")) as db:
+            event_jobs.initialize(db)
+            with db:
+                for idx, ch in ((1, "1"), (2, "2")):
+                    sub = ch * 40
+                    db.execute("INSERT INTO ci_jobs VALUES(?,'authoritative',?,0,?,?)",
+                               (idx, sub, "bundle:slow:" + sub, "upload:" + sub))
+                    db.execute("INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id) VALUES (?,?,?,?,1,?)",
+                               (sub, "L-test", "f" * 64, 100 + idx, idx))
+            seen = []
+            def post_409(action, payload):
+                seen.append((action, payload.get("submission")))
+                if payload.get("submission") == "1" * 40:
+                    raise HTTPError("https://desk.example/reward-receipt", 409, "Conflict", {}, None)
+                return {"stored": True}
+            with self.assertLogs(level="ERROR"):
+                event_jobs.sync_reward_intake(db, post_409)
+            self.assertEqual(seen, [("reward-receipt", "1" * 40), ("reward-receipt", "2" * 40), ("reward-cutoff", None)])
+            self.assertEqual(db.execute("SELECT delivered FROM reward_intake ORDER BY seq").fetchall(), [(-1,), (1,)])
+
+            # The worker retries a quarantined receipt using a different CI job for the same upload.
+            with db:
+                db.execute("INSERT INTO ci_jobs VALUES(3,'authoritative',?,0,'retry','upload:1')", ("1" * 40,))
+                db.execute("CREATE TABLE proof_refusals(job_id INTEGER PRIMARY KEY, reason TEXT NOT NULL)")
+                db.execute("INSERT INTO proof_refusals VALUES (3,'missing bundle')")
+            with self.assertLogs(level="ERROR"):
+                event_jobs.sync_reward_intake(db, post_409)
+            resent = []
+            def acknowledge(action, payload):
+                resent.append((action, payload))
+                return {"stored": True}
+            event_jobs.deliver_reward_receipt(db, 3, acknowledge)
+            event_jobs.sync_reward_intake(db, acknowledge)
+            self.assertEqual([action for action, _ in resent], ["reward-receipt", "reward-receipt", "reward-cutoff"])
+            self.assertTrue(resent[1][1]["refused"])
+            self.assertEqual(db.execute("SELECT delivered,refusal_delivered FROM reward_intake WHERE seq=1").fetchone(), (1, 1))
+
+        # Transient 503 must NOT quarantine the row or advance reward-cutoff.
+        with closing(sqlite3.connect(":memory:")) as db:
+            event_jobs.initialize(db)
+            with db:
+                db.execute("INSERT INTO ci_jobs VALUES(1,'authoritative',?,0,?,?)",
+                           ("3" * 40, "bundle:slow:" + "3" * 40, "upload:3"))
+                db.execute("INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id) VALUES (?,?,?,?,1,1)",
+                           ("3" * 40, "L-test", "f" * 64, 200))
+            seen = []
+            def post_503(action, payload):
+                seen.append(action)
+                raise HTTPError("https://desk.example/reward-receipt", 503, "Unavailable", {}, None)
+            with self.assertRaises(HTTPError):
+                event_jobs.sync_reward_intake(db, post_503)
+            self.assertEqual(seen, ["reward-receipt"])
+            self.assertEqual(db.execute("SELECT delivered FROM reward_intake WHERE seq=1").fetchone()[0], 0)
+
+    def test_accepted_delivery_samples_the_same_clock_as_uploads_after_rollback(self):
+        import desk_outbox
+        from contextlib import closing
+        head = "e" * 40
+        with closing(sqlite3.connect(":memory:")) as db:
+            event_jobs.initialize(db)
+            desk_outbox.initialize(db)
+            with db:
+                db.execute("INSERT INTO intake_clock VALUES (1,6000)")
+                db.execute("""INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id)
+                              VALUES (?,'L-test',?,6000,1,1)""", (head, "f" * 64))
+                with patch("time.time", return_value=2000):
+                    self.assertEqual(event_jobs.intake_time(db), 6000)
+            record = {"run_id": 601, "run_attempt": 1, "verdict": "ACCEPTED", "head_sha": head}
+            desk_outbox.enqueue(db, record)
+            with patch("time.time", return_value=2010), patch.object(desk_outbox, "send_verdict") as send:
+                desk_outbox.drain(db, "https://desk.example/api/verdict", SECRET)
+            self.assertEqual(send.call_args.kwargs["intake_now"], 6010)
+            self.assertEqual(json.loads(send.call_args.args[2]), record)
+            with db, patch("time.time", return_value=5610):
+                self.assertEqual(event_jobs.intake_time(db), 9610)
+
+    def test_publication_waits_for_the_desk_and_checks_before_reading_source(self):
+        from contextlib import closing
+        with closing(sqlite3.connect(":memory:")) as db:
+            event_jobs.initialize(db)
+            head = "b"*40
+            db.execute("INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id) VALUES(?,?,?,?,1,1)",
+                       (head, "L-test", "f"*64, 100))
+            job = (1, 0, head, json.dumps({"lemma_id":"L-test","run_id":123}), 0)
+            with patch.object(merge_proofs, "eligible", return_value=[job]), patch.object(merge_proofs, "preflight") as preflight:
+                for result in ({"closes_at": 4000, "wait_seconds": 120, "canonical": True},
+                               {"closes_at": 4000, "wait_seconds": 0, "canonical": True,
+                                "intake_closes_at": int(time.time()) + 4000}, {}):
+                    with patch.object(merge_proofs, "signed_request", return_value=result):
+                        merge_proofs.drain(db, None, Path("unused"), 1, desk_url="https://example/api/desk", desk_secret=SECRET)
+                    self.assertEqual(db.execute("SELECT state FROM proof_merges WHERE job_id=1").fetchone()[0], "retry")
+                with patch.object(merge_proofs, "signed_request", return_value={"closes_at":4000, "wait_seconds":0, "canonical":False}):
+                    merge_proofs.drain(db, None, Path("unused"), 1, desk_url="https://example/api/desk", desk_secret=SECRET)
+                self.assertEqual(db.execute("SELECT state FROM proof_merges WHERE job_id=1").fetchone()[0], "skipped")
+                preflight.assert_not_called()
 
     def test_streaming_bundle_pack_and_unpack_validates_hashes_and_magic(self):
         lean_bytes = b"import Mathlib\ntheorem Conjectures.Goldbach.Demo : True := trivial\n"

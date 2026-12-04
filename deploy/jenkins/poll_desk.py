@@ -2,6 +2,7 @@ import datetime
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -12,7 +13,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from event_jobs import enqueue_delivery, initialize
+from event_jobs import enqueue_delivery, initialize, sync_reward_intake
+from desk_verdict import signed_request
 from github_app import GitHubApp, RateLimited
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -45,6 +47,15 @@ secret = Path(env["GOLDBACH_DESK_SECRET_FILE"]).read_bytes().strip()
 if (desk.scheme != "https" or not desk.hostname or desk.username is not None
         or desk.query or desk.fragment or not secret or not env["DEFAULT_BRANCH"]):
     raise SystemExit("HTTPS desk URL, signing secret and default branch required")
+# Receipt outages leave the cursor unacknowledged for the next timer; legacy dispatch can continue.
+with closing(sqlite3.connect(env["GOLDBACH_CI_DATABASE"], timeout=15)) as intake:
+    try:
+        initialize(intake)
+        sync_reward_intake(intake, lambda action, payload: signed_request(
+            desk.geturl().rstrip("/") + "/" + action, secret, json.dumps(payload).encode()))
+    except (OSError, ValueError, RuntimeError, sqlite3.Error) as exc:
+        logging.warning("Reward intake synchronization deferred: %s", exc)
+
 request_body = b"{}"
 signature = hmac.new(secret, request_body, hashlib.sha256).hexdigest()
 response = fetch(

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import logging
 import sqlite3
 import time
 from contextlib import closing
@@ -9,10 +10,11 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 
 from desk_verdict import send_verdict, signed_post
-from event_jobs import desk_run_id
+from event_jobs import desk_run_id, intake_time
 
 
 ACTIVE_HEARTBEAT_TTL = 120
+MAX_SHARED_RETRIES = 3
 
 
 def initialize(db):
@@ -87,16 +89,31 @@ def enqueue_runner_failures(db, since, *, now=None):
     ).fetchone()[0]
     min_job_id = max_before if min_after is None else min(max_before, min_after)
     unstarted_params = (min_job_id, cutoff, cutoff) if have_active else (min_job_id,)
+    have_intake = "reward_intake" in tables
+    shared_refused = (
+        "AND NOT EXISTS (SELECT 1 FROM ci_jobs jr JOIN proof_refusals fr ON fr.job_id=jr.id "
+        "WHERE jr.kind='authoritative' AND jr.pr=0 AND jr.sha=j.sha)"
+        if have_refusals else ""
+    )
+    shared_unstarted = (
+        f"OR (j.pr=0 AND EXISTS (SELECT 1 FROM reward_intake i WHERE i.shared=1 AND i.submission=j.sha) "
+        f"{shared_refused} "
+        f"AND NOT EXISTS (SELECT 1 FROM ci_jobs jt JOIN desk_runs rt ON rt.job_id=jt.id "
+        f"JOIN desk_outbox ot ON ot.run=rt.run_id AND ot.attempt=1 "
+        f"WHERE jt.kind='authoritative' AND jt.pr=0 AND jt.sha=j.sha "
+        f"AND json_extract(ot.payload, '$.verdict') IN ('ACCEPTED', 'REJECTED')))"
+        if have_intake else ""
+    )
     unstarted = db.execute(f"""
         SELECT j.id, j.pr, j.sha FROM ci_jobs j
         JOIN jenkins_dispatches d ON d.job_id=j.id
-        WHERE j.kind='authoritative' AND j.pr>0 AND j.id>=?
+        WHERE j.kind='authoritative' AND ((j.pr>0 AND j.id>=?) {shared_unstarted})
           AND d.result IN ('FAILURE', 'ABORTED', 'CANCELLED', 'UNSTABLE', 'NOT_BUILT')
           AND NOT EXISTS (SELECT 1 FROM desk_runs r WHERE r.job_id=j.id)
-          AND NOT EXISTS (
+          AND (j.pr=0 OR NOT EXISTS (
               SELECT 1 FROM ci_jobs j2 JOIN desk_runs r2 ON r2.job_id=j2.id
               WHERE j2.kind='authoritative' AND j2.pr=j.pr AND j2.sha=j.sha
-          )
+          ))
           {refused}
           {not_active}
           {not_revision_active}
@@ -109,12 +126,17 @@ def enqueue_runner_failures(db, since, *, now=None):
         seen_revisions.add((pr, sha))
         desk_run_id(db, job_id)
     row_params = (since, cutoff) if have_active else (since,)
+    shared_started = (
+        f"OR (j.pr=0 AND EXISTS (SELECT 1 FROM reward_intake i WHERE i.shared=1 AND i.submission=j.sha) "
+        f"{shared_refused})"
+        if have_intake else ""
+    )
     # Private bundles use PR 0. Their registered run identifies the submission at the desk.
     rows = db.execute(f"""
         SELECT j.pr, j.sha, r.run_id FROM ci_jobs j
         JOIN desk_runs r ON r.job_id=j.id
         JOIN jenkins_dispatches d ON d.job_id=j.id
-        WHERE j.kind='authoritative' AND j.pr>=0 AND r.run_id>=?
+        WHERE j.kind='authoritative' AND j.pr>=0 AND (r.run_id>=? {shared_started})
           AND d.result IN ('FAILURE', 'ABORTED', 'CANCELLED', 'UNSTABLE', 'NOT_BUILT')
           AND NOT EXISTS (SELECT 1 FROM desk_outbox o WHERE o.run=r.run_id AND o.attempt=1)
           {refused}
@@ -134,11 +156,19 @@ def drain(db, url, secret):
                          WHERE delivered=0 AND retry_at<=? ORDER BY run,attempt LIMIT 20""", (now,))
     for run, attempt, payload, retries in rows.fetchall():
         try:
-            if json.loads(payload)["verdict"] == "ERROR":
+            record = json.loads(payload)
+            if record["verdict"] == "ERROR":
                 failure_url = url.removesuffix("/api/verdict") + "/api/desk/check-failed"
                 signed_post(failure_url, secret, payload, {"status": "stored"})
             else:
-                send_verdict(url, secret, payload)
+                intake_now = None
+                if (record["verdict"] == "ACCEPTED" and record.get("head_sha")
+                        and db.execute("SELECT 1 FROM sqlite_master WHERE name='reward_intake'").fetchone()
+                        and db.execute("SELECT 1 FROM reward_intake WHERE submission=? AND shared=1",
+                                       (record["head_sha"],)).fetchone()):
+                    with db:
+                        intake_now = intake_time(db)
+                send_verdict(url, secret, payload, intake_now=intake_now)
         except HTTPError as error:
             retry_after = error.headers.get("Retry-After", "")
             delay = min(3600, 30 * 2 ** min(retries, 7))
@@ -150,6 +180,41 @@ def drain(db, url, secret):
             message = type(error).__name__
         else:
             with db:
+                # After the desk records the failed run, retry the same durable upload with a new run ID,
+                # up to MAX_SHARED_RETRIES times, then mark refused so the reward pool cannot deadlock.
+                if json.loads(payload)["verdict"] == "ERROR" and db.execute(
+                        "SELECT 1 FROM sqlite_master WHERE name='reward_intake'").fetchone():
+                    row = db.execute("""SELECT j.id, j.kind, j.sha, j.source_delivery
+                        FROM ci_jobs j JOIN desk_runs r ON r.job_id=j.id
+                        JOIN reward_intake i ON i.submission=j.sha AND i.shared=1
+                        WHERE r.run_id=? AND j.pr=0""", (run,)).fetchone()
+                    if row is not None:
+                        job_id, kind, sha, delivery = row
+                        retry_trigger = f"bundle:slow:{sha}:retry:{job_id}"
+                        already_queued = db.execute(
+                            "SELECT 1 FROM ci_jobs WHERE kind=? AND sha=? AND pr=0 AND trigger=?",
+                            (kind, sha, retry_trigger),
+                        ).fetchone() is not None
+                        if not already_queued:
+                            retry_count = db.execute(
+                                "SELECT count(*) FROM ci_jobs WHERE kind=? AND sha=? AND pr=0 AND trigger LIKE ?",
+                                (kind, sha, f"bundle:slow:{sha}:retry:%"),
+                            ).fetchone()[0]
+                            if retry_count < MAX_SHARED_RETRIES:
+                                db.execute(
+                                    "INSERT OR IGNORE INTO ci_jobs(kind,sha,pr,trigger,source_delivery) VALUES (?,?,0,?,?)",
+                                    (kind, sha, retry_trigger, delivery),
+                                )
+                            else:
+                                db.execute("""CREATE TABLE IF NOT EXISTS proof_refusals (
+                                    job_id INTEGER PRIMARY KEY, reason TEXT NOT NULL
+                                )""")
+                                db.execute(
+                                    "INSERT OR IGNORE INTO proof_refusals VALUES (?, ?)",
+                                    (job_id, f"Shared-reward verification exceeded {MAX_SHARED_RETRIES} infrastructure retries"),
+                                )
+                                logging.error("Shared-reward submission %s exhausted %s retries at job %s",
+                                              sha, MAX_SHARED_RETRIES, job_id)
                 db.execute("UPDATE desk_outbox SET delivered=1,error=NULL WHERE run=? AND attempt=?",
                            (run, attempt))
             continue
