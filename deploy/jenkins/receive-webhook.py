@@ -19,6 +19,7 @@ from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import desk_outbox
 import event_jobs
 
 REPOSITORY = "CGandGameEngineLearner/goldbach-proofs"
@@ -405,7 +406,6 @@ class Receiver(BaseHTTPRequestHandler):
                 os.chmod(stage_dir / "proof.kproof", 0o600)
             os.chmod(stage_dir / "ticket.json", 0o600)
             already_dead = False
-            promoted_dir = False
             if not final_dir.exists():
                 try:
                     with closing(sqlite3.connect(self.server.database, timeout=15)) as probe_db:
@@ -445,7 +445,6 @@ class Receiver(BaseHTTPRequestHandler):
             if not final_dir.exists():
                 try:
                     stage_dir.rename(final_dir)
-                    promoted_dir = True
                 except OSError as exc:
                     # A concurrent retry may have promoted its nonempty directory.
                     if exc.errno not in (errno.EEXIST, errno.ENOTEMPTY):
@@ -495,9 +494,10 @@ class Receiver(BaseHTTPRequestHandler):
                                 ).fetchone() is not None
                                 if not has_live:
                                     accepted = False
-                    if not accepted and promoted_dir:
-                        # Clean up a directory promoted during an interleaving with GC.
-                        shutil.rmtree(final_dir, ignore_errors=True)
+                    if not accepted:
+                        # Only reclaim final_dir if Desk already settled it as unprotected and all GC
+                        # safety checks pass (preserving any freshly-202'd unsettled original).
+                        desk_outbox.try_reclaim_superseded_dir(db, submissions_dir, submission_id)
                     if accepted:
                         event_jobs.record_job_metadata(
                             db,

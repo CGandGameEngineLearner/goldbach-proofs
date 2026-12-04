@@ -413,6 +413,9 @@ def _submission_safe_to_prune(db, head, tables):
         or "jenkins_dispatch_superseded" not in tables
     ):
         return False
+    sup_cols = {row[1] for row in db.execute("PRAGMA table_info(jenkins_dispatch_superseded)").fetchall()}
+    if "notified" not in sup_cols or "protected" not in sup_cols:
+        return False
     has_superseded = db.execute(
         """SELECT 1 FROM ci_jobs j
            JOIN jenkins_dispatches d ON d.job_id = j.id
@@ -484,6 +487,71 @@ def _submission_safe_to_prune(db, head, tables):
     return True
 
 
+def _atomic_remove_submission_dir(entry):
+    """Move a verified dead submission dir to a .trash- sibling before rmtree so partial I/O errors
+    never leave a half-deleted <sha> directory missing ticket.json.
+
+    Returns True if entry was removed from its live <sha> path, False if rename failed.
+    """
+    trash = entry.parent / f".trash-{entry.name[:12]}-{os.getpid()}-{time.monotonic_ns()}"
+    try:
+        entry.rename(trash)
+    except FileNotFoundError:
+        return False
+    except OSError as error:
+        logging.warning("Could not stage superseded submission %s for removal: %s", entry.name, error)
+        return False
+    try:
+        shutil.rmtree(trash)
+    except FileNotFoundError:
+        pass
+    except OSError as error:
+        logging.warning("Deferred cleanup of trashed submission %s: %s", trash.name, error)
+    return True
+
+
+def _sweep_trashed_submissions(root, *, max_delete=50):
+    """Best-effort retry cleanup for .trash-* directories whose earlier rmtree hit an I/O error."""
+    swept = 0
+    try:
+        entries = sorted(root.iterdir(), key=lambda p: p.name)
+    except OSError:
+        return 0
+    for entry in entries:
+        if swept >= max_delete:
+            break
+        if not entry.name.startswith(".trash-") or entry.is_symlink():
+            continue
+        try:
+            if not entry.is_dir():
+                continue
+            shutil.rmtree(entry)
+            swept += 1
+        except FileNotFoundError:
+            continue
+        except OSError as error:
+            logging.warning("Could not sweep trashed submission %s: %s", entry.name, error)
+    return swept
+
+
+def try_reclaim_superseded_dir(db, submissions_dir, head):
+    """Inside the caller's BEGIN IMMEDIATE transaction, atomically reclaim submissions/<head>
+    ONLY if it already satisfies the exact same Desk-settled, unshared, unreferenced GC rules."""
+    if not submissions_dir or not isinstance(head, str) or not SUBMISSION_SHA.fullmatch(head):
+        return False
+    entry = Path(submissions_dir) / head
+    if entry.is_symlink() or not entry.is_dir():
+        return False
+    if _ticket_marks_shared_or_unreadable(entry):
+        return False
+    live_tables = {
+        row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+    }
+    if not _submission_safe_to_prune(db, head, live_tables):
+        return False
+    return _atomic_remove_submission_dir(entry)
+
+
 def prune_stale_submissions(db, submissions_dir, *, min_age_seconds=SUPERSEDED_GC_MIN_AGE, max_delete=50, now=None):
     """Age-based GC for old, Desk-confirmed, purely-superseded private submission directories."""
     if not submissions_dir or db.in_transaction:
@@ -491,6 +559,7 @@ def prune_stale_submissions(db, submissions_dir, *, min_age_seconds=SUPERSEDED_G
     root = Path(submissions_dir)
     if root.is_symlink() or not root.is_dir():
         return 0
+    _sweep_trashed_submissions(root, max_delete=max_delete)
     tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
     if (
         "ci_jobs" not in tables
@@ -525,7 +594,7 @@ def prune_stale_submissions(db, submissions_dir, *, min_age_seconds=SUPERSEDED_G
         if _ticket_marks_shared_or_unreadable(entry):
             continue
         # Serialize final DB safety check and directory removal under BEGIN IMMEDIATE so concurrent
-        # heartbeats (mark_active_job) or merge/archive records cannot slip in before rmtree.
+        # heartbeats (mark_active_job) or merge/archive records cannot slip in before removal.
         with db:
             if not db.in_transaction:
                 db.execute("BEGIN IMMEDIATE")
@@ -534,13 +603,8 @@ def prune_stale_submissions(db, submissions_dir, *, min_age_seconds=SUPERSEDED_G
             }
             if not _submission_safe_to_prune(db, entry.name, live_tables):
                 continue
-            try:
-                shutil.rmtree(entry)
+            if _atomic_remove_submission_dir(entry):
                 removed += 1
-            except FileNotFoundError:
-                continue
-            except OSError as error:
-                logging.warning("Could not prune superseded submission %s: %s", entry.name, error)
     return removed
 
 

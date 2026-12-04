@@ -1197,7 +1197,7 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
             self.assertEqual(desk_outbox.prune_stale_submissions(db, submissions, now=future_now), 0)
             with db:
                 db.execute("UPDATE failure_archive_queue SET done=1 WHERE job_id=601")
-            with patch.object(desk_outbox.shutil, "rmtree", side_effect=PermissionError("read-only")):
+            with patch.object(Path, "rename", side_effect=PermissionError("read-only")):
                 self.assertEqual(desk_outbox.prune_stale_submissions(db, submissions, now=future_now), 0)
             self.assertTrue((submissions / old_sha).is_dir())
             self.assertEqual(desk_outbox.prune_stale_submissions(db, submissions, now=future_now), 1)
@@ -2112,6 +2112,125 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
                 webhook_mod.Receiver.do_PUT(handler_err)
             self.assertEqual(replies_err[0][0], 503)
             self.assertFalse((wh_subs / head_dead).exists())
+
+    def test_v9_regressions_unsettled_original_preserved_post_503_reclaim_and_partial_trash_sweep(self):
+        """v9 regressions (1 P1 + 2 P2):
+        1) P1: Upload 1 promotes dir, Upload 2 gets 202, B supersedes A (notified=0, protected=1);
+           Upload 1 returns 409 and MUST preserve final_dir (proof.lean + ticket.json) until Desk settles.
+        2) P2: After real GC, Upload 1 promotes during interleaving then hits write-lock 503;
+           subsequent retry returns 409 and reclaims final_dir immediately.
+        3) P2: Partial rmtree I/O failure on proof.lean still atomically removes final_dir to .trash-*,
+           and the next prune_stale_submissions sweeps .trash-* leaving zero residual files.
+        """
+        from types import SimpleNamespace
+        from test_private_pipeline import receive_webhook as webhook_mod, make_upload_ticket, SECRET as WEBHOOK_SECRET
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            proof_bytes = b"example : True := trivial\n"
+
+            def make_handler(db_path, subs_dir, ticket_dict, blob_bytes, replies_out):
+                return SimpleNamespace(
+                    path="/submissions/upload",
+                    server=SimpleNamespace(database=str(db_path), desk_secret=WEBHOOK_SECRET, submissions_dir=subs_dir),
+                    headers={
+                        "Content-Length": str(len(blob_bytes)),
+                        "X-Goldbach-Upload-Ticket": make_upload_ticket(WEBHOOK_SECRET, ticket_dict),
+                    },
+                    rfile=BytesIO(blob_bytes),
+                    connection=SimpleNamespace(settimeout=lambda _t: None),
+                    respond_json=lambda status, body: replies_out.append((status, body)),
+                )
+
+            # 1) P1: Unsettled (notified=0, protected=1) original preserved when first upload resumes after retry+supersede.
+            db1 = root / "p1.db"
+            subs1 = root / "subs1"
+            head_a, head_b = "a" * 40, "b" * 40
+            ticket_a = {
+                "v": 1, "submission_id": head_a,
+                "source_sha256": hashlib.sha256(proof_bytes).hexdigest(),
+                "expires_at": int(time.time()) + 300,
+                "gap": "L-p1", "handle": "alice", "kind": "prove",
+                "module": "Mod.P1", "statement_sha256": "a" * 64, "throttled": False,
+            }
+            ticket_b = dict(ticket_a, submission_id=head_b)
+            blob = webhook_mod.pack_submission_bundle(proof_bytes)
+            orig_rename = Path.rename
+            intercepted = False
+
+            def after_first_promote_run_retry_and_supersede(path_obj, target):
+                nonlocal intercepted
+                res = orig_rename(path_obj, target)
+                if not intercepted and target == (subs1 / head_a):
+                    intercepted = True
+                    r2 = []
+                    webhook_mod.Receiver.do_PUT(make_handler(db1, subs1, ticket_a, blob, r2))
+                    self.assertEqual(r2[0][0], 202)
+                    rb = []
+                    webhook_mod.Receiver.do_PUT(make_handler(db1, subs1, ticket_b, blob, rb))
+                    self.assertEqual(rb[0][0], 202)
+                    with sqlite3.connect(str(db1), timeout=15) as dconn:
+                        jenkins_dispatch.initialize(dconn)
+                        cl = MagicMock()
+                        cl.enqueue.return_value = 1
+                        jenkins_dispatch.dispatch(dconn, cl, {"authoritative": "ci"}, submissions_dir=subs1)
+                return res
+
+            r1 = []
+            with patch.object(Path, "rename", autospec=True, side_effect=after_first_promote_run_retry_and_supersede):
+                webhook_mod.Receiver.do_PUT(make_handler(db1, subs1, ticket_a, blob, r1))
+            self.assertEqual(r1[0][0], 409)
+            self.assertTrue((subs1 / head_a / "proof.lean").is_file())
+            self.assertTrue((subs1 / head_a / "ticket.json").is_file())
+
+            # 2) P2: Settled head restored by a 503-failed interleaved upload is reclaimed cleanly on next 409 retry.
+            db2 = root / "p2.db"
+            subs2 = root / "subs2"
+            head_c = "c" * 40
+            ticket_c = dict(ticket_a, submission_id=head_c)
+            with sqlite3.connect(str(db2), timeout=15) as c2:
+                event_jobs.initialize(c2)
+                jenkins_dispatch.initialize(c2)
+                desk_outbox.initialize(c2)
+                c2.execute("INSERT INTO ci_jobs VALUES (1, 'authoritative', ?, 0, ?, 'u1')", (head_c, f"bundle:slow:{head_c}"))
+                c2.execute("INSERT INTO jenkins_dispatches VALUES (1, 'ci', NULL, NULL, 'SUPERSEDED')")
+                c2.execute(
+                    """INSERT INTO jenkins_dispatch_superseded
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                        task_kind, module, statement_sha256, notified, protected)
+                       VALUES (1, 2, 0, ?, ?, 'alice', 'L-p1', 'prove', 'Mod.P1', ?, 1, 0)""",
+                    (head_c, head_b, "a" * 64),
+                )
+            # Simulate an orphan directory left behind by an interleaved 503 after rename.
+            (subs2 / head_c).mkdir(parents=True)
+            (subs2 / head_c / "proof.lean").write_bytes(proof_bytes)
+            (subs2 / head_c / "ticket.json").write_text(json.dumps(ticket_c), encoding="utf-8")
+            rc = []
+            webhook_mod.Receiver.do_PUT(make_handler(db2, subs2, ticket_c, blob, rc))
+            self.assertEqual(rc[0][0], 409)
+            self.assertFalse((subs2 / head_c).exists())
+
+            # 3) P2: Partial rmtree I/O failure still atomically removes final_dir to .trash-*, and GC sweeps .trash-*.
+            (subs2 / head_c).mkdir(parents=True)
+            (subs2 / head_c / "proof.lean").write_bytes(proof_bytes)
+            (subs2 / head_c / "ticket.json").write_text(json.dumps(ticket_c), encoding="utf-8")
+            rc2 = []
+            real_rmtree = desk_outbox.shutil.rmtree
+
+            def fail_trash_rmtree(path_arg, *args, **kwargs):
+                if Path(path_arg).name.startswith(".trash-"):
+                    raise PermissionError("proof.lean busy")
+                return real_rmtree(path_arg, *args, **kwargs)
+
+            with patch.object(desk_outbox.shutil, "rmtree", side_effect=fail_trash_rmtree):
+                webhook_mod.Receiver.do_PUT(make_handler(db2, subs2, ticket_c, blob, rc2))
+            self.assertEqual(rc2[0][0], 409)
+            self.assertFalse((subs2 / head_c).exists())
+            trash_entries = [p for p in subs2.iterdir() if p.name.startswith(".trash-")]
+            self.assertEqual(len(trash_entries), 1)
+            with sqlite3.connect(str(db2), timeout=15) as c2:
+                desk_outbox.prune_stale_submissions(c2, subs2)
+            self.assertEqual([p for p in subs2.iterdir() if p.name.startswith(".trash-")], [])
 
 
 if __name__ == "__main__":
