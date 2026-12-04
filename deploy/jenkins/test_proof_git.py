@@ -115,3 +115,25 @@ class ProofGitTests(unittest.TestCase):
         self.assertIsInstance(blocked[2], ValueError)
         self.assertIn(path, str(blocked[2]))
         push.assert_not_called()
+
+    def test_executable_judge_input_keeps_its_snapshot_mode(self):
+        path = "deploy/jenkins/leck/worker"
+        worker = self.base / path
+        worker.parent.mkdir(parents=True)
+        worker.write_bytes(b"reviewed launcher")
+        worker.chmod(0o755)
+        self.git("add", "--chmod=+x", path)
+        self.git("commit", "-qm", "Admit executable worker")
+        files = {path: hashlib.sha256(worker.read_bytes()).hexdigest()}
+        self.app.request.side_effect = lambda *_: {"object": {"sha": self.git("rev-parse", "main").decode().strip()}}
+        published = private_batch(self.repo, self.app, [(1, replace(self.proof(1), judge_files=files))], self.base, False)
+        self.assertNotIsInstance(published[1], Exception)
+        self.assertEqual(published[1][0], self.git("rev-parse", "main").decode().strip())
+
+        self.git("update-index", "--chmod=-x", path)
+        self.git("commit", "-qm", "Remove executable bit on main")
+        with patch.object(self.repo, "push", wraps=self.repo.push) as push:
+            held = private_batch(self.repo, self.app, [(2, replace(self.proof(2), judge_files=files))], self.base, False)
+        self.assertIsInstance(held[2], ValueError)
+        self.assertIn(path, str(held[2]))
+        push.assert_not_called()
