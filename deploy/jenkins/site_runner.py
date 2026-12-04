@@ -12,6 +12,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from threading import BoundedSemaphore, Event, Lock, Thread
 
+import failure_archive
 from assemble import poll as poll_assemblies
 
 from desk_outbox import clear_active_job, initialize, mark_active_job
@@ -300,7 +301,9 @@ def check_formal(job_id):
                     "GOLDBACH_SUBMISSIONS_DIR",
                     str(Path(database).resolve().with_name("submissions")),
                 )
-                with ACTIVE_PROOFS.track(pr_number, head) as (on_container, cancelled):
+                with failure_archive.capture(db, job_id, pr_number, head, Path(temporary), base,
+                                             ROOT / "toolchains/lean-4.36.0", submissions_dir), \
+                        ACTIVE_PROOFS.track(pr_number, head) as (on_container, cancelled):
                     run = judge(
                         db, PROOF_GITHUB, job_id, Path(temporary), base,
                         ROOT / "toolchains/lean-4.36.0", ROOT / "controller/build-ownership.sh",
