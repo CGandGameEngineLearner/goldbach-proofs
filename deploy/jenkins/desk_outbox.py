@@ -3,6 +3,7 @@
 import argparse
 import json
 import logging
+import os
 import sqlite3
 import time
 from contextlib import closing
@@ -11,6 +12,7 @@ from urllib.error import HTTPError, URLError
 
 from desk_verdict import send_verdict, signed_post
 from event_jobs import desk_run_id, intake_time
+import failure_archive
 
 
 ACTIVE_HEARTBEAT_TTL = 120
@@ -233,6 +235,8 @@ def main():
         initialize(db)
         enqueue_runner_failures(db, int(time.time() - 3 * 3600) * 1_000_000)
         drain(db, args.verdict_url, args.secret_file.read_bytes().strip())
+        failure_archive.archived_action(failure_archive.reconcile, db, os.environ.get(
+            "GOLDBACH_SUBMISSIONS_DIR", str(args.database.resolve().with_name("submissions"))))
 
 
 if __name__ == "__main__":

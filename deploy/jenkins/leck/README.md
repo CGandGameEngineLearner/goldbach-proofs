@@ -131,6 +131,8 @@ python3 deploy/jenkins/replay_leck.py --case "$CASE" --snapshot "$SNAPSHOT" \
 
 ## 巡检与切换
 
+需要复查某次正式核验失败时，可以按北京时间和 Jenkins 任务编号在主 CI 服务器查到原始投稿、内部诊断及实际运行参数。参见[查看 CI 的失败投稿](../failure-archive.md)。
+
 判断 GRH 缓存是否命中，可以一起看 `reused`、`target_replays` 和 `lane`。例如，`reused=803`、`target_replays=1` 表示复用了 803 个依赖的核验结果，并重新核验了一次投稿。新进程要把依赖恢复到内存。第一次遇到未缓存的题面时，Leck 直接用启动时读入的基础模块初始化语法扩展。若原题已缓存，反驳任务可以直接使用冻结题面。比较不同题目的延迟时，记录整次 `seconds`、首条请求的 `setup.setup_ms` 和每条请求的 `request_ms.reference_goal`，同时注明题面是否已缓存。只比较 `request_ms.module` 会漏掉题面和平台规则检查。
 
 首次上线先升级能识别两种回执的发布器，准备好受信快照、程序包和持久缓存。等主机 runner 的在途任务结束，按受信快照流程切换 `current`，安装本版本的 `goldbach-ci-site-runner.service`，执行 `systemctl daemon-reload` 后重启该服务。新任务直接使用 Leck。用首条真实投稿的 `run_id` 核对控制器日志、Desk 回执，以及已接受证明的发布结果。

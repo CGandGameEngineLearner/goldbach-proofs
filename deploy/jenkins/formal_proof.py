@@ -4,11 +4,11 @@ import json
 import logging
 import os
 import re
-import shutil
 import subprocess
 from contextlib import nullcontext
 from pathlib import Path
 
+import failure_archive
 import verify_proof
 from desk_outbox import enqueue, initialize
 from desk_verdict import (
@@ -64,6 +64,7 @@ def _safe_desk_call(fn, *args, **kwargs):
 
 
 def record_refusal(db, job_id, reason):
+    failure_archive.note("refused", reason=failure_archive.private_text(reason))
     with db:
         db.execute("""CREATE TABLE IF NOT EXISTS proof_refusals (
             job_id INTEGER PRIMARY KEY, reason TEXT NOT NULL
@@ -96,11 +97,12 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
             reason = f"Task desk refused authorization: {error}"
             record_refusal(db, job_id, reason)
             _safe_desk_call(report_diagnostic, desk_url, secret, gap=gap_hint, head=head, diagnostic=reason)
-            shutil.rmtree(bundle_dir, ignore_errors=True)
+            failure_archive.remove_bundle(bundle_dir)
             raise ProofRefused(reason) from None
 
     try:
         file = prepare_bundle(bundle_dir, base, work)
+        failure_archive.prepared(work)
     except ProofRefused as error:
         reason = str(error)
         record_refusal(db, job_id, reason)
@@ -116,7 +118,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                     report_diagnostic, desk_url, secret,
                     gap=gap_hint, head=head, diagnostic=f"REFUSED: {reason}",
                 )
-        shutil.rmtree(bundle_dir, ignore_errors=True)
+        failure_archive.remove_bundle(bundle_dir)
         raise
 
     gap = (work / "gap.id").read_text().strip()
@@ -136,13 +138,14 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                 report_diagnostic, desk_url, secret,
                 gap=gap, head=head, run_id=run_id, diagnostic=reason,
             )
-        shutil.rmtree(bundle_dir, ignore_errors=True)
+        failure_archive.remove_bundle(bundle_dir)
         raise ProofRefused(reason) from None
 
     stage1_passed = False
     fast_track = False
     throttled = bool(ticket.get("throttled"))
     has_kproof = (work / "proof.kproof").is_file()
+    failure_archive.note("kproof", present=has_kproof, enabled=kproof_worker is not None)
     if has_kproof and kproof_worker is not None:
         kproof_fallback = False
         try:
@@ -150,12 +153,14 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
         except ProofRejected as err:
             reason = str(err)
             if is_kproof_limit_fallback(reason):
+                failure_archive.note("kproof_fallback", reason=failure_archive.private_text(reason))
                 logging.warning(
                     "Stage-1 KProof hit decoder limit for %s (%s); falling back to clean-room source verification: %s",
                     module, head[:12], reason,
                 )
                 kproof_fallback = True
             else:
+                failure_archive.rejected("kproof", err)
                 if desk_url:
                     if classify_kproof_rejection(reason) == "tamper":
                         _safe_desk_call(
@@ -168,7 +173,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                             report_diagnostic, desk_url, secret,
                             gap=gap, head=head, run_id=run_id, diagnostic=reason,
                         )
-                shutil.rmtree(bundle_dir, ignore_errors=True)
+                failure_archive.remove_bundle(bundle_dir)
                 enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
                              "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
                 return run_id
@@ -179,6 +184,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
 
         if not kproof_fallback:
             stage1_passed = True
+            failure_archive.note("kproof_passed")
             if desk_url:
                 kv = _safe_desk_call(report_kernel_verified, desk_url, secret, run_id=run_id, gap=gap, head=head)
                 if isinstance(kv, dict) and kv.get("throttled"):
@@ -204,6 +210,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                               on_container=on_container, cancelled=cancelled)
         except ProofRejected as err:
             verdict, manifest = "REJECTED", None
+            failure_archive.rejected("source", err)
             reason = str(err)
             if desk_url:
                 if stage1_passed:
@@ -238,7 +245,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                         report_diagnostic, desk_url, secret,
                         gap=gap, head=head, run_id=run_id, diagnostic=reason,
                     )
-            shutil.rmtree(bundle_dir, ignore_errors=True)
+            failure_archive.remove_bundle(bundle_dir)
         except (ValueError, OSError, subprocess.SubprocessError) as err:
             if desk_url:
                 _safe_desk_call(
@@ -331,6 +338,7 @@ def judge(db, app, job_id, work, base, toolchain, ownership_check, *, desk_url, 
 
     try:
         file = prepare(app, pr, head, base, work)
+        failure_archive.prepared(work)
     except ProofRefused as error:
         record_refusal(db, job_id, str(error))
         raise
@@ -368,7 +376,8 @@ def judge(db, app, job_id, work, base, toolchain, ownership_check, *, desk_url, 
         try:
             manifest = source_verify(file, work, base / "lean", toolchain, ownership_check,
                               on_container=on_container, cancelled=cancelled)
-        except ProofRejected:
+        except ProofRejected as err:
+            failure_archive.rejected("source", err)
             verdict, manifest = "REJECTED", None
         else:
             verdict = "ACCEPTED"

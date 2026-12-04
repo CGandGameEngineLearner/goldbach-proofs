@@ -15,6 +15,7 @@ from pathlib import Path
 from threading import Lock
 from types import SimpleNamespace
 
+import failure_archive
 from artifact_digests import file_digest
 from kernel_replay_cache import prepare_grh, prepare_imports, prepare_kproof, snapshot_generation
 from lean_dep_cache import (
@@ -253,6 +254,7 @@ def _run_container(flags, extra, *, capture=False, detect_oom=False, output_erro
 
 
 def _compile_lean(flags, source, out, seconds, threads, *, capture=False, on_container=None, cancelled=None):
+    capture = capture or failure_archive.CURRENT.get() is not None
     artifact = Path(source).with_suffix(".olean").name
 
     def attempt(count, budget):
@@ -266,7 +268,7 @@ def _compile_lean(flags, source, out, seconds, threads, *, capture=False, on_con
            on_container=on_container, cancelled=cancelled)
 
     deadline = time.monotonic() + seconds
-    result, oom_killed = attempt(threads, seconds)
+    result, oom_killed = failure_archive.compile_attempt(attempt, source, threads, seconds, LEAN_TSTACK_KB)
     if oom_killed:
         # Previous modules have already been moved out. Drop all partial compiler output.
         shutil.rmtree(out)
@@ -277,7 +279,7 @@ def _compile_lean(flags, source, out, seconds, threads, *, capture=False, on_con
             return subprocess.CompletedProcess(result.args, 124, result.stdout, result.stderr)
         logging.warning("Lean compilation of %s exhausted memory with %d threads. "
                         "Retrying with 1 thread and %ds remaining", source, threads, remaining)
-        result, _ = attempt(1, remaining)
+        result, _ = failure_archive.compile_attempt(attempt, source, 1, remaining, LEAN_TSTACK_KB)
     return result
 
 
@@ -345,6 +347,8 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         lim.cpus = min(cpus, lim.cpus)
         lim.memory = f"{min(gib, int(lim.memory.removesuffix('g')))}g"
     dependencies = (work / "outside-build-order.txt").read_text().splitlines()
+    failure_archive.note("source_verification", engine=engine, runtime="runc", compiler_image=IMAGE,
+                         limits=vars(lim), dependencies=dependencies, mode=kind)
     if any(not PROOF_MODULE.fullmatch(name) for name in dependencies):
         raise ValueError("Invalid outside dependency module")
     module = (work / "pr.module").read_text().strip()
@@ -529,7 +533,11 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
 
         def native():
             try:
-                return leck_source.judge(work, project, toolchain, kind, module, leck_source.Config.read(cpu_limit=lim.cpus),
+                config = leck_source.Config.read(cpu_limit=lim.cpus)
+                failure_archive.note("leck", jobs=config.jobs, threads_per_module=1, seconds=lim.kernel_seconds,
+                                     memory=lim.memory, bundle=str(config.bundle), store=str(config.store),
+                                     import_snapshot=str(config.imports) if config.imports else None)
+                return leck_source.judge(work, project, toolchain, kind, module, config,
                                          lim.kernel_seconds, lim.memory, marker=leck_admission, cache=cache,
                                          on_container=on_container, cancelled=cancelled)
             except leck_source.JudgeCancelled as exc:
@@ -897,6 +905,8 @@ class KProofWorker:
         if not leaf_kproof.is_file():
             raise FileNotFoundError("Missing leaf kproof file")
         leaf_size = leaf_kproof.stat().st_size
+        failure_archive.note("kproof_verification", runtime="runc", image=IMAGE, bytes=leaf_size,
+                             limits=vars(lim), mode=kind, dependencies=dependencies)
 
         stage_root = self._ensure_stage_root()
         req_dir = Path(tempfile.mkdtemp(prefix="req-", dir=stage_root))
