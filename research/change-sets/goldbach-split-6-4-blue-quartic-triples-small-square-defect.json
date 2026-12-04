@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "54fd389191e4336c8533693a08e66dc2f8d69285",
+  "request_id": "goldbach-split-6-4-blue-quartic-triples-small-square-defect",
+  "parent": {
+    "id": "L-goldbach-polynomial-triple-collisions",
+    "statement_sha256": "2414de76d556e82feecd032a98e4c263a5ec798ba2bb38940b02736d0ceb13fc"
+  },
+  "motivation": {
+    "zh": "蓝队 · 把 #6.4 路线说明真正由 QuarticSquareSlice.slice_bound 支撑的小平方和差半单独登记为可证任务",
+    "en": "Blue · Register the small-square-defect half of the #6.4 route note that QuarticSquareSlice.slice_bound actually supports"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-quartic-triples-small-square-defect",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε →\n    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 M →\n      let wt := fun (k : ℕ) (x : Fin 3 → (↥A)) => ∑ i, ((x i : ℕ) : ℤ)^k\n      let triples := (Finset.univ : Finset ((Fin 3 → (↥A)) × (Fin 3 → (↥A))))\n      ((triples.filter (fun z => wt 4 z.1 = wt 4 z.2 ∧\n        ((wt 2 z.1 - wt 2 z.2).natAbs : ℝ) ≤ (M : ℝ)^(1/8 : ℝ))).card : ℝ) ≤\n        C * (M : ℝ)^(1/8 + ε) * (A.card : ℝ)^3",
+      "plain_statement": {
+        "zh": "蓝队 · 控制小平方和差的四次幂等和三元组",
+        "en": "Blue · Bound fourth-power triple collisions with small differences of square sums"
+      },
+      "brief": {
+        "zh": "两组三元组来自同一个任意支撑 A⊆[1,M]，四次幂和相等，平方和之差的绝对值不超过 M^(1/8)（不要求无共享指标）。待证其数目至多 C M^(1/8+ε)|A|³。这是 #6.4 路线说明里真正由已核验模块支撑的小差半：对每个固定整数 h，已核验的 QuarticSquareSlice.slice_bound 给该纤维 ≤ C M^ε|A|³；把 h 在 [−⌊M^(1/8)⌋, ⌊M^(1/8)⌋] 上求和（2⌊M^(1/8)⌋+1 ≤ 3M^(1/8) 个整数）即得目标，常数 3C。共享指标由该纤维界直接覆盖，不需要额外的二元碰撞估计。大差盒 |h| > M^(1/8) 是完整六阶矩的开放核心，由 L-goldbach-blue-quartic-triples-large-square-defect 单独承担，不在本题范围。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Any set A in [1,M]. Count pairs of ordered triples with equal fourth-power sums and square-sum difference of absolute value at most M^(1/8) (no disjointness needed). The target is C M^(1/8+ε)|A|³. This is the small-defect half that the #6.4 route note actually supports with verified modules: for each fixed integer h the verified QuarticSquareSlice.slice_bound gives ≤ C M^ε|A|³ on that fiber; summing over the 2⌊M^(1/8)⌋+1 integers h in [−⌊M^(1/8)⌋, ⌊M^(1/8)⌋] (at most 3M^(1/8) of them) gives the target with constant 3C. Shared indices are covered directly by the same fiber bound and need no separate pair-collision estimate. The large-defect box |h| > M^(1/8) is the open full sixth moment and stays with L-goldbach-blue-quartic-triples-large-square-defect. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1093/imrn/rnab113",
+      "program": "exceptions",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-quartic-square-slice"
+      ],
+      "route": "exceptions",
+      "assumptions": [
+        "Both triples lie in the same arbitrary support in [1,M]; shared indices are allowed; the square-sum difference has absolute value at most M^(1/8)."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-quartic-triples-small-square-defect"
+      ],
+      "output": "L-goldbach-polynomial-triple-collisions",
+      "explanation": {
+        "zh": "原冻结大差题只数 |h| > M^(1/8) 且无共享指标的对；#6.4 路线说明里“把固定差界在 O(M^(1/8)) 个小差切片上求和”的那一步没有对应任务。本题补上小差半（允许共享指标），使路线说明的组合可以由已核验的 slice_bound 逐步落地；大差盒以及共享指标在大差侧的支付仍由原题与二元碰撞估计承担。两者合起来才是完整四次六阶矩，本题单独不推出父题。",
+        "en": "The frozen large-defect task counts only disjoint pairs with |h| > M^(1/8); the #6.4 route note's step of summing the fixed-difference bound over O(M^(1/8)) small-defect slices had no matching task. This task supplies the small-defect half (shared indices allowed) so the route note's combination can be landed from the verified slice_bound; the large-defect box and the shared-index payment on the large side still belong to the original task and the pair-collision estimate. Only together do they give the full quartic sixth moment; this task alone does not imply the parent."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "原 L-goldbach-blue-quartic-triples-large-square-defect 的 brief 写明要把 #4450 的固定平方和差界在 O(M^(1/8)) 个小差切片上求和，但冻结声明只保留了大差盒且要求无共享指标，小差求和从未成为独立任务。本题把小差盒（允许共享指标）单独登记：每个固定 h 直接用 QuarticSquareSlice.slice_bound，把 h 在 [−⌊M^(1/8)⌋, ⌊M^(1/8)⌋] 上求和即得。大差盒与完整四次六阶矩等价（Discussion #8005），仍由原题承担；本题单独只完成路线说明中的小差一步。",
+    "en": "The frozen L-goldbach-blue-quartic-triples-large-square-defect brief says to sum the #4450 fixed square-difference bound over O(M^(1/8)) small-defect slices, but the frozen statement kept only the large-defect box (with disjointness), and the small-defect summation never became its own task. This task registers the small-defect box (shared indices allowed): for each fixed h, apply QuarticSquareSlice.slice_bound directly and sum over h in [−⌊M^(1/8)⌋, ⌊M^(1/8)⌋]. The large-defect box is equivalent to the full quartic sixth moment (Discussion #8005) and remains with the original task; this task alone completes only the small-defect step of the route note."
+  }
+}

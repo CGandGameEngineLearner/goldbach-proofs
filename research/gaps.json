@@ -15231,13 +15231,41 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
+      "imports": [
+        "Conjectures.Goldbach.CubicFixedLinearDefect"
+      ],
       "file": "lean/Conjectures/Goldbach/BlueCubicTriplesLargeLinearDefect.lean",
       "module": "Conjectures.Goldbach.BlueCubicTriplesLargeLinearDefect",
       "track": "exceptions",
-      "route_source": "exceptions",
+      "route_source": "exceptions"
+    },
+    {
+      "id": "L-goldbach-blue-cubic-triples-small-linear-defect",
+      "statement": "by\n  classical\n  exact ∀ P : Polynomial ℤ, P.natDegree = 3 → ∀ ε : ℝ, 0 < ε →\n    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 M →\n      let wt := fun (x : Fin 3 → (↥A)) => ∑ i, P.eval ((x i : ℕ) : ℤ)\n      let lin := fun (x : Fin 3 → (↥A)) => ∑ i, ((x i : ℕ) : ℤ)\n      let triples := (Finset.univ : Finset ((Fin 3 → (↥A)) × (Fin 3 → (↥A))))\n      ((triples.filter (fun z => wt z.1 = wt z.2 ∧\n        ((lin z.1 - lin z.2).natAbs : ℝ) ≤ (M : ℝ)^(1/4 : ℝ))).card : ℝ) ≤\n        C * (M : ℝ)^(1/4 + ε) * (A.card : ℝ)^3",
+      "plain_statement": {
+        "zh": "蓝队 · 控制小指标和差的三次等和三元组",
+        "en": "Blue · Bound cubic equal-value triple collisions with small differences of index sums"
+      },
+      "brief": {
+        "zh": "固定整系数三次多项式 P 与任意支撑 A⊆[1,M]。两组有序三元组的 P 值等和，指标和之差的绝对值不超过 M^(1/4)（不要求无共享指标）。待证其数目至多 C M^(1/4+ε)|A|³。这是 #6.4 路线说明里真正由已核验模块支撑的小差半：对每个固定整数 h，已核验的 CubicFixedLinearDefect 给该纤维 ≤ C M^ε|A|³；把 h 在 [−⌊M^(1/4)⌋, ⌊M^(1/4)⌋] 上求和（2⌊M^(1/4)⌋+1 ≤ 3M^(1/4) 个整数）即得目标，常数 3C。共享指标由同一纤维界直接覆盖，不需要额外的二元碰撞估计。大差盒 |h| > M^(1/4) 是完整六阶矩的开放核心，由 L-goldbach-blue-cubic-triples-large-linear-defect 单独承担，不在本题范围。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Fix an integral cubic polynomial P and any support A in [1,M]. Count pairs of ordered triples with equal P-sums and index-sum difference of absolute value at most M^(1/4) (no disjointness needed). The target is C M^(1/4+ε)|A|³. This is the small-defect half that the #6.4 route note actually supports with verified modules: for each fixed integer h the verified CubicFixedLinearDefect gives ≤ C M^ε|A|³ on that fiber; summing over the 2⌊M^(1/4)⌋+1 integers h in [−⌊M^(1/4)⌋, ⌊M^(1/4)⌋] (at most 3M^(1/4) of them) gives the target with constant 3C. Shared indices are covered directly by the same fiber bound and need no separate pair-collision estimate. The large-defect box |h| > M^(1/4) is the open full sixth moment and stays with L-goldbach-blue-cubic-triples-large-linear-defect. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1093/imrn/rnab113",
+      "program": "exceptions",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-cubic-fixed-linear-defect"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
       "imports": [
         "Conjectures.Goldbach.CubicFixedLinearDefect"
-      ]
+      ],
+      "module": "Conjectures.Goldbach.BlueCubicTriplesSmallLinearDefect",
+      "file": "lean/Conjectures/Goldbach/BlueCubicTriplesSmallLinearDefect.lean",
+      "track": "exceptions",
+      "route_source": "exceptions"
     },
     {
       "id": "L-goldbach-blue-kloosterman-modulation",
@@ -15287,13 +15315,41 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.BlueQuarticTriplesLargeSquareDefect",
-      "file": "lean/Conjectures/Goldbach/BlueQuarticTriplesLargeSquareDefect.lean",
-      "track": "exceptions",
-      "route_source": "exceptions",
       "imports": [
         "Conjectures.Goldbach.QuarticSquareSlice"
-      ]
+      ],
+      "file": "lean/Conjectures/Goldbach/BlueQuarticTriplesLargeSquareDefect.lean",
+      "module": "Conjectures.Goldbach.BlueQuarticTriplesLargeSquareDefect",
+      "track": "exceptions",
+      "route_source": "exceptions"
+    },
+    {
+      "id": "L-goldbach-blue-quartic-triples-small-square-defect",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε →\n    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 M →\n      let wt := fun (k : ℕ) (x : Fin 3 → (↥A)) => ∑ i, ((x i : ℕ) : ℤ)^k\n      let triples := (Finset.univ : Finset ((Fin 3 → (↥A)) × (Fin 3 → (↥A))))\n      ((triples.filter (fun z => wt 4 z.1 = wt 4 z.2 ∧\n        ((wt 2 z.1 - wt 2 z.2).natAbs : ℝ) ≤ (M : ℝ)^(1/8 : ℝ))).card : ℝ) ≤\n        C * (M : ℝ)^(1/8 + ε) * (A.card : ℝ)^3",
+      "plain_statement": {
+        "zh": "蓝队 · 控制小平方和差的四次幂等和三元组",
+        "en": "Blue · Bound fourth-power triple collisions with small differences of square sums"
+      },
+      "brief": {
+        "zh": "两组三元组来自同一个任意支撑 A⊆[1,M]，四次幂和相等，平方和之差的绝对值不超过 M^(1/8)（不要求无共享指标）。待证其数目至多 C M^(1/8+ε)|A|³。这是 #6.4 路线说明里真正由已核验模块支撑的小差半：对每个固定整数 h，已核验的 QuarticSquareSlice.slice_bound 给该纤维 ≤ C M^ε|A|³；把 h 在 [−⌊M^(1/8)⌋, ⌊M^(1/8)⌋] 上求和（2⌊M^(1/8)⌋+1 ≤ 3M^(1/8) 个整数）即得目标，常数 3C。共享指标由该纤维界直接覆盖，不需要额外的二元碰撞估计。大差盒 |h| > M^(1/8) 是完整六阶矩的开放核心，由 L-goldbach-blue-quartic-triples-large-square-defect 单独承担，不在本题范围。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Any set A in [1,M]. Count pairs of ordered triples with equal fourth-power sums and square-sum difference of absolute value at most M^(1/8) (no disjointness needed). The target is C M^(1/8+ε)|A|³. This is the small-defect half that the #6.4 route note actually supports with verified modules: for each fixed integer h the verified QuarticSquareSlice.slice_bound gives ≤ C M^ε|A|³ on that fiber; summing over the 2⌊M^(1/8)⌋+1 integers h in [−⌊M^(1/8)⌋, ⌊M^(1/8)⌋] (at most 3M^(1/8) of them) gives the target with constant 3C. Shared indices are covered directly by the same fiber bound and need no separate pair-collision estimate. The large-defect box |h| > M^(1/8) is the open full sixth moment and stays with L-goldbach-blue-quartic-triples-large-square-defect. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://doi.org/10.1093/imrn/rnab113",
+      "program": "exceptions",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-quartic-square-slice"
+      ],
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "imports": [
+        "Conjectures.Goldbach.QuarticSquareSlice"
+      ],
+      "file": "lean/Conjectures/Goldbach/BlueQuarticTriplesSmallSquareDefect.lean",
+      "module": "Conjectures.Goldbach.BlueQuarticTriplesSmallSquareDefect",
+      "track": "exceptions",
+      "route_source": "exceptions"
     },
     {
       "id": "L-goldbach-blue-romanov-local-small-shift-pairs",
@@ -18050,14 +18106,14 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
-      "file": "lean/Conjectures/Goldbach/BlueCentralChenLargeFactorCap.lean",
-      "module": "Conjectures.Goldbach.BlueCentralChenLargeFactorCap",
-      "track": "farey-inverse-sieve",
-      "route_source": "farey-inverse-sieve",
       "imports": [
         "Conjectures.Goldbach.FiniteChenUnweightedCountPartition",
         "Conjectures.Goldbach.ChenG3SwitchedUpper"
-      ]
+      ],
+      "file": "lean/Conjectures/Goldbach/BlueCentralChenLargeFactorCap.lean",
+      "module": "Conjectures.Goldbach.BlueCentralChenLargeFactorCap",
+      "track": "farey-inverse-sieve",
+      "route_source": "farey-inverse-sieve"
     },
     {
       "id": "L-goldbach-blue-central-chen-small-factor-cap",
@@ -18080,14 +18136,14 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
-      "file": "lean/Conjectures/Goldbach/BlueCentralChenSmallFactorCap.lean",
-      "module": "Conjectures.Goldbach.BlueCentralChenSmallFactorCap",
-      "track": "farey-inverse-sieve",
-      "route_source": "farey-inverse-sieve",
       "imports": [
         "Conjectures.Goldbach.FiniteChenUnweightedCountPartition",
         "Conjectures.Goldbach.ChenG3SwitchedUpper"
-      ]
+      ],
+      "file": "lean/Conjectures/Goldbach/BlueCentralChenSmallFactorCap.lean",
+      "module": "Conjectures.Goldbach.BlueCentralChenSmallFactorCap",
+      "track": "farey-inverse-sieve",
+      "route_source": "farey-inverse-sieve"
     },
     {
       "id": "L-goldbach-blue-farey-first-hit-lower-late-band",
@@ -18144,16 +18200,16 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
-      "file": "lean/Conjectures/Goldbach/BlueFareyFirstHitMidLateBand.lean",
-      "module": "Conjectures.Goldbach.BlueFareyFirstHitMidLateBand",
-      "track": "farey-inverse-sieve",
-      "route_source": "farey-inverse-sieve",
       "imports": [
         "Conjectures.Goldbach.FareyLateFirstHitFactorSwitch",
         "Conjectures.Goldbach.FareyLatePrimeSquareLoss",
         "Conjectures.Goldbach.FareyCubeSqrtDensityRatio",
         "Conjectures.Goldbach.FareySemiprimeFactorRectangle"
-      ]
+      ],
+      "file": "lean/Conjectures/Goldbach/BlueFareyFirstHitMidLateBand.lean",
+      "module": "Conjectures.Goldbach.BlueFareyFirstHitMidLateBand",
+      "track": "farey-inverse-sieve",
+      "route_source": "farey-inverse-sieve"
     },
     {
       "id": "L-goldbach-blue-farey-first-hit-upper-late-band",
@@ -18178,16 +18234,16 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
-      "file": "lean/Conjectures/Goldbach/BlueFareyFirstHitUpperLateBand.lean",
-      "module": "Conjectures.Goldbach.BlueFareyFirstHitUpperLateBand",
-      "track": "farey-inverse-sieve",
-      "route_source": "farey-inverse-sieve",
       "imports": [
         "Conjectures.Goldbach.FareyLateFirstHitFactorSwitch",
         "Conjectures.Goldbach.FareyLatePrimeSquareLoss",
         "Conjectures.Goldbach.FareyCubeSqrtDensityRatio",
         "Conjectures.Goldbach.FareySemiprimeFactorRectangle"
-      ]
+      ],
+      "file": "lean/Conjectures/Goldbach/BlueFareyFirstHitUpperLateBand.lean",
+      "module": "Conjectures.Goldbach.BlueFareyFirstHitUpperLateBand",
+      "track": "farey-inverse-sieve",
+      "route_source": "farey-inverse-sieve"
     },
     {
       "id": "L-goldbach-blue-inverse-window-sieve-error-second-moment",
@@ -18211,15 +18267,15 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
-      "file": "lean/Conjectures/Goldbach/BlueInverseWindowSieveErrorSecondMoment.lean",
-      "module": "Conjectures.Goldbach.BlueInverseWindowSieveErrorSecondMoment",
-      "track": "farey-inverse-sieve",
-      "route_source": "farey-inverse-sieve",
       "imports": [
         "Conjectures.Goldbach.FareyHyperbolaRectangles",
         "Conjectures.Goldbach.FareyHyperbolaSieveTransfer",
         "Conjectures.Goldbach.FareySieveRootTotal"
-      ]
+      ],
+      "file": "lean/Conjectures/Goldbach/BlueInverseWindowSieveErrorSecondMoment.lean",
+      "module": "Conjectures.Goldbach.BlueInverseWindowSieveErrorSecondMoment",
+      "track": "farey-inverse-sieve",
+      "route_source": "farey-inverse-sieve"
     },
     {
       "id": "L-goldbach-central-rough-chen-mass",
@@ -21049,15 +21105,15 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
-      "file": "lean/Conjectures/Goldbach/BlueType2B2NearPrimeArcCancellation.lean",
-      "module": "Conjectures.Goldbach.BlueType2B2NearPrimeArcCancellation",
-      "track": "frontier-type2-dyadic-matrix",
-      "route_source": "frontier-type2-dyadic-matrix",
       "imports": [
         "Conjectures.Goldbach.Type2FixedTargetReciprocalError",
         "Conjectures.Goldbach.Type2ClosePairDivisorMass",
         "Conjectures.Goldbach.BlueType2B2LargePrimeCap"
-      ]
+      ],
+      "file": "lean/Conjectures/Goldbach/BlueType2B2NearPrimeArcCancellation.lean",
+      "module": "Conjectures.Goldbach.BlueType2B2NearPrimeArcCancellation",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix"
     },
     {
       "id": "L-goldbach-frontier-type2-b1-b1-bilinear-expansion",
@@ -21357,8 +21413,8 @@
         "Conjectures.Goldbach.Type2CenterWideSubtraction",
         "Conjectures.Goldbach.FrontierType2MatrixBridge"
       ],
-      "module": "Conjectures.Goldbach.Type2SixCellLossTail",
       "file": "lean/Conjectures/Goldbach/Type2SixCellLossTail.lean",
+      "module": "Conjectures.Goldbach.Type2SixCellLossTail",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -22038,14 +22094,14 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
-      "file": "lean/Conjectures/Goldbach/BlueLinnikSubpowerTripleVariance.lean",
-      "module": "Conjectures.Goldbach.BlueLinnikSubpowerTripleVariance",
-      "track": "linnik-all-range",
-      "route_source": "linnik-all-range",
       "imports": [
         "Conjectures.Goldbach.LinnikTripleCenteredEnergy",
         "Conjectures.Goldbach.LinnikSixUnconditional"
-      ]
+      ],
+      "file": "lean/Conjectures/Goldbach/BlueLinnikSubpowerTripleVariance.lean",
+      "module": "Conjectures.Goldbach.BlueLinnikSubpowerTripleVariance",
+      "track": "linnik-all-range",
+      "route_source": "linnik-all-range"
     },
     {
       "id": "L-goldbach-blue-linnik-two-power-shifts-mod-three-equal",
@@ -22067,13 +22123,13 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
+      "imports": [
+        "Conjectures.Goldbach.LinnikTripleCenteredEnergy"
+      ],
       "file": "lean/Conjectures/Goldbach/BlueLinnikTwoPowerShiftsModThreeEqual.lean",
       "module": "Conjectures.Goldbach.BlueLinnikTwoPowerShiftsModThreeEqual",
       "track": "linnik-all-range",
-      "route_source": "linnik-all-range",
-      "imports": [
-        "Conjectures.Goldbach.LinnikTripleCenteredEnergy"
-      ]
+      "route_source": "linnik-all-range"
     },
     {
       "id": "L-goldbach-blue-linnik-two-power-shifts-mod-three-unequal",
@@ -22095,13 +22151,13 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
+      "imports": [
+        "Conjectures.Goldbach.LinnikTripleCenteredEnergy"
+      ],
       "file": "lean/Conjectures/Goldbach/BlueLinnikTwoPowerShiftsModThreeUnequal.lean",
       "module": "Conjectures.Goldbach.BlueLinnikTwoPowerShiftsModThreeUnequal",
       "track": "linnik-all-range",
-      "route_source": "linnik-all-range",
-      "imports": [
-        "Conjectures.Goldbach.LinnikTripleCenteredEnergy"
-      ]
+      "route_source": "linnik-all-range"
     },
     {
       "id": "L-goldbach-linnik-asymmetric-support-surplus",
@@ -27331,13 +27387,13 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
+      "imports": [
+        "Conjectures.Goldbach.MoebiusGoldbachComplement"
+      ],
       "file": "lean/Conjectures/Goldbach/BlueMoebiusSquareLayerSum.lean",
       "module": "Conjectures.Goldbach.BlueMoebiusSquareLayerSum",
       "track": "rough-fifth-parity",
-      "route_source": "rough-fifth-parity",
-      "imports": [
-        "Conjectures.Goldbach.MoebiusGoldbachComplement"
-      ]
+      "route_source": "rough-fifth-parity"
     },
     {
       "id": "L-goldbach-blue-reflected-damped-moebius-prefixes",
@@ -27359,13 +27415,13 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
+      "imports": [
+        "Conjectures.Goldbach.MoebiusGoldbachComplement"
+      ],
       "file": "lean/Conjectures/Goldbach/BlueReflectedDampedMoebiusPrefixes.lean",
       "module": "Conjectures.Goldbach.BlueReflectedDampedMoebiusPrefixes",
       "track": "rough-fifth-parity",
-      "route_source": "rough-fifth-parity",
-      "imports": [
-        "Conjectures.Goldbach.MoebiusGoldbachComplement"
-      ]
+      "route_source": "rough-fifth-parity"
     },
     {
       "id": "L-goldbach-blue-reflected-moebius-square-prefixes",
@@ -27419,15 +27475,15 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
-      "file": "lean/Conjectures/Goldbach/BlueRoughFifthBalancedProductSwitch.lean",
-      "module": "Conjectures.Goldbach.BlueRoughFifthBalancedProductSwitch",
-      "track": "rough-fifth-parity",
-      "route_source": "rough-fifth-parity",
       "imports": [
         "Conjectures.Goldbach.RoughFifthMass",
         "Conjectures.Goldbach.RoughFifthSquareError",
         "Conjectures.Goldbach.RoughFifthBridge"
-      ]
+      ],
+      "file": "lean/Conjectures/Goldbach/BlueRoughFifthBalancedProductSwitch.lean",
+      "module": "Conjectures.Goldbach.BlueRoughFifthBalancedProductSwitch",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
     },
     {
       "id": "L-goldbach-blue-rough-fifth-early-switch",
@@ -27483,15 +27539,15 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
-      "file": "lean/Conjectures/Goldbach/BlueRoughFifthSkewProductSwitch.lean",
-      "module": "Conjectures.Goldbach.BlueRoughFifthSkewProductSwitch",
-      "track": "rough-fifth-parity",
-      "route_source": "rough-fifth-parity",
       "imports": [
         "Conjectures.Goldbach.RoughFifthMass",
         "Conjectures.Goldbach.RoughFifthSquareError",
         "Conjectures.Goldbach.RoughFifthBridge"
-      ]
+      ],
+      "file": "lean/Conjectures/Goldbach/BlueRoughFifthSkewProductSwitch.lean",
+      "module": "Conjectures.Goldbach.BlueRoughFifthSkewProductSwitch",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
     },
     {
       "id": "L-goldbach-blue-rough-fifth-small-product-switch",
@@ -27686,8 +27742,8 @@
         "Conjectures.Goldbach.RoughFifthBridge",
         "Conjectures.Goldbach.RoughFifthMass"
       ],
-      "module": "Conjectures.Goldbach.RedMissCentralRoughSemiprimes",
       "file": "lean/Conjectures/Goldbach/RedMissCentralRoughSemiprimes.lean",
+      "module": "Conjectures.Goldbach.RedMissCentralRoughSemiprimes",
       "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },
@@ -28609,13 +28665,13 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
+      "imports": [
+        "Conjectures.Goldbach.CosetDivisorSwitch"
+      ],
       "file": "lean/Conjectures/Goldbach/BlueHeckeFiberLongDisplacements.lean",
       "module": "Conjectures.Goldbach.BlueHeckeFiberLongDisplacements",
       "track": "theta-reflection",
-      "route_source": "theta-reflection",
-      "imports": [
-        "Conjectures.Goldbach.CosetDivisorSwitch"
-      ]
+      "route_source": "theta-reflection"
     },
     {
       "id": "L-goldbach-blue-hecke-fiber-short-displacements",
@@ -28665,13 +28721,13 @@
       "role": "target",
       "challenge_only": false,
       "claims_closed": false,
+      "imports": [
+        "Conjectures.Goldbach.CosetBlockEnergyRate"
+      ],
       "file": "lean/Conjectures/Goldbach/BlueHeckeSmallModulusSignPrefixes.lean",
       "module": "Conjectures.Goldbach.BlueHeckeSmallModulusSignPrefixes",
       "track": "theta-reflection",
-      "route_source": "theta-reflection",
-      "imports": [
-        "Conjectures.Goldbach.CosetBlockEnergyRate"
-      ]
+      "route_source": "theta-reflection"
     },
     {
       "id": "L-goldbach-blue-theta-mobius-determinant-error",

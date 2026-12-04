@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-blue-quartic-triples-small-square-defect",
+  "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε →\n    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 M →\n      let wt := fun (k : ℕ) (x : Fin 3 → (↥A)) => ∑ i, ((x i : ℕ) : ℤ)^k\n      let triples := (Finset.univ : Finset ((Fin 3 → (↥A)) × (Fin 3 → (↥A))))\n      ((triples.filter (fun z => wt 4 z.1 = wt 4 z.2 ∧\n        ((wt 2 z.1 - wt 2 z.2).natAbs : ℝ) ≤ (M : ℝ)^(1/8 : ℝ))).card : ℝ) ≤\n        C * (M : ℝ)^(1/8 + ε) * (A.card : ℝ)^3",
+  "plain_statement": {
+    "zh": "蓝队 · 控制小平方和差的四次幂等和三元组",
+    "en": "Blue · Bound fourth-power triple collisions with small differences of square sums"
+  },
+  "brief": {
+    "zh": "两组三元组来自同一个任意支撑 A⊆[1,M]，四次幂和相等，平方和之差的绝对值不超过 M^(1/8)（不要求无共享指标）。待证其数目至多 C M^(1/8+ε)|A|³。这是 #6.4 路线说明里真正由已核验模块支撑的小差半：对每个固定整数 h，已核验的 QuarticSquareSlice.slice_bound 给该纤维 ≤ C M^ε|A|³；把 h 在 [−⌊M^(1/8)⌋, ⌊M^(1/8)⌋] 上求和（2⌊M^(1/8)⌋+1 ≤ 3M^(1/8) 个整数）即得目标，常数 3C。共享指标由该纤维界直接覆盖，不需要额外的二元碰撞估计。大差盒 |h| > M^(1/8) 是完整六阶矩的开放核心，由 L-goldbach-blue-quartic-triples-large-square-defect 单独承担，不在本题范围。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "Any set A in [1,M]. Count pairs of ordered triples with equal fourth-power sums and square-sum difference of absolute value at most M^(1/8) (no disjointness needed). The target is C M^(1/8+ε)|A|³. This is the small-defect half that the #6.4 route note actually supports with verified modules: for each fixed integer h the verified QuarticSquareSlice.slice_bound gives ≤ C M^ε|A|³ on that fiber; summing over the 2⌊M^(1/8)⌋+1 integers h in [−⌊M^(1/8)⌋, ⌊M^(1/8)⌋] (at most 3M^(1/8) of them) gives the target with constant 3C. Shared indices are covered directly by the same fiber bound and need no separate pair-collision estimate. The large-defect box |h| > M^(1/8) is the open full sixth moment and stays with L-goldbach-blue-quartic-triples-large-square-defect. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://doi.org/10.1093/imrn/rnab113",
+  "program": "exceptions",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-quartic-square-slice"
+  ],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": [
+    "Conjectures.Goldbach.QuarticSquareSlice"
+  ]
+}
