@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import sqlite3
+import stat
 import subprocess
 import tempfile
 import time
@@ -81,14 +82,22 @@ def revision_tree(app, revision):
 
 def verify_dependency(tree, base, path, expected=None, additions=None):
     # A later PR can depend on a proof accepted earlier in this unpublished batch.
+    mode = "100644"
     if additions is not None and path in additions:
         content = additions[path]
     else:
-        content = (base / path).read_bytes()
+        source = base / path
+        if path.startswith("deploy/jenkins/"):
+            snapshot_mode = source.lstat().st_mode
+            if not stat.S_ISREG(snapshot_mode):
+                raise ValueError(f"Judge input is not a regular file in the Jenkins baseline: {path}")
+            if snapshot_mode & stat.S_IXUSR:
+                mode = "100755"
+        content = source.read_bytes()
     if expected is not None and hashlib.sha256(content).hexdigest() != expected:
         raise ValueError(f"Verified dependency changed in the Jenkins baseline: {path}")
     entry = tree.get(path, {})
-    if (entry.get("type") != "blob" or entry.get("mode") != "100644"
+    if (entry.get("type") != "blob" or entry.get("mode") != mode
             or entry.get("sha") != git_blob(content)):
         raise ValueError(f"Verified dependency or pinned Lean input changed on main: {path}")
 
