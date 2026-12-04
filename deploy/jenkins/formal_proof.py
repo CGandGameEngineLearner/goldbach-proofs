@@ -1,5 +1,6 @@
 """Authorize a formal proof and durably record the kernel result."""
 
+import hashlib
 import inspect
 import json
 import logging
@@ -127,14 +128,26 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     kind = (work / "task.kind").read_text().strip()
     module = (work / "pr.module").read_text().strip()
     if on_bundle is not None:
+        is_shared_bundle = bool(ticket.get("shared_rewards"))
+        if not is_shared_bundle and db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='reward_intake'"
+        ).fetchone():
+            is_shared_bundle = db.execute(
+                "SELECT 1 FROM reward_intake WHERE submission=? AND shared=1 LIMIT 1",
+                (head,),
+            ).fetchone() is not None
+        stmt_sha = ticket.get("statement_sha256") or hashlib.sha256(statement).hexdigest()
         params = inspect.signature(on_bundle).parameters
-        if any(k in params for k in ("task_kind", "module", "shared")):
-            on_bundle(
-                handle, gap, head,
-                task_kind=kind, module=module, shared=bool(ticket.get("shared_rewards")),
-            )
-        else:
-            on_bundle(handle, gap, head)
+        has_varkw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values())
+        extra = {
+            "task_kind": kind,
+            "module": module,
+            "statement_sha256": stmt_sha,
+            "shared": is_shared_bundle,
+            "job_id": job_id,
+        }
+        accepted = extra if has_varkw else {k: v for k, v in extra.items() if k in params}
+        on_bundle(handle, gap, head, **accepted)
     try:
         authorize(desk_url, secret, pr=0, head=head, handle=handle, gap=gap,
                   run_id=run_id, statement=statement, kind=kind, module=module)

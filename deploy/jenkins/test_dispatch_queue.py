@@ -930,17 +930,15 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
                 self.assertEqual(status, 200)
                 return reply
 
-            with patch.object(desk_outbox, "report_superseded", side_effect=call_desk):
+            with patch.object(desk_outbox, "report_superseded", side_effect=call_desk) as sup_mock:
                 desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret)
 
-            # A's lease MUST remain submitted (NOT released); B's lease is released as superseded by A.
+            # PR (pr > 0) jobs never call /api/desk/supersede so A->B->A can never release A's lease.
+            sup_mock.assert_not_called()
             _, status_a = desk.lease_status(f"Bearer {tok_a}", now)
-            _, status_b = desk.lease_status(f"Bearer {tok_b}", now)
             self.assertEqual(status_a["state"], "submitted")
-            self.assertEqual(status_b["state"], "released")
-            self.assertEqual(status_b["superseded_head"], head_a)
 
-            # Two unstarted leases sharing (pr, head, handle, gap) with different kind/module:
+            # Two unstarted pr=0 leases sharing (head, handle, gap) with different kind/module:
             # superseding only 'prove' must release 1 lease and leave 'refute' untouched.
             tok_p = "p" * 43
             tok_r = "r" * 43
@@ -967,8 +965,28 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
                 task_kind="prove", module="Mod.Prove", statement_sha256="2" * 64,
             )
             self.assertEqual(reply["released"], 1)
+            self.assertFalse(reply["protected"])
             self.assertEqual(desk.lease_status(f"Bearer {tok_p}", now)[1]["state"], "released")
             self.assertEqual(desk.lease_status(f"Bearer {tok_r}", now)[1]["state"], "submitted")
+
+            # Legacy private lease with target_module=NULL and an active run_id must report protected=True.
+            tok_leg = "l" * 43
+            head_leg = "e" * 40
+            with desk.transaction(write=True) as conn:
+                conn.execute(
+                    """INSERT INTO goldbach_leases
+                       (token_hash, gap, kind, handle, ip_key, claimed_at, expires_at, absolute_expires_at,
+                        pr, head, submitted_at, run_id, statement_sha256, target_module)
+                       VALUES (?, 'L-goldbach-aba', 'prove', 'alice', '127.0.0.1', ?, ?, ?, 0, ?, ?, 777, ?, NULL)""",
+                    (desk.token_hash(tok_leg), now - 60, now + 3600, now + 7200, head_leg, now - 30, "4" * 64),
+                )
+            leg_reply = call_desk(
+                "https://desk.example/api/desk", secret,
+                pr=0, gap="L-goldbach-aba", head=head_leg, handle="alice", superseded_head=head_y,
+                task_kind="prove", module="Conjectures.Goldbach.ABA", statement_sha256="4" * 64,
+            )
+            self.assertEqual(leg_reply["released"], 0)
+            self.assertTrue(leg_reply["protected"])
             db.close()
 
     def test_concurrent_fast_arrival_before_slow_claim_supersedes_slow_bundle(self):
@@ -1177,27 +1195,18 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
             self.assertEqual(row, (0, 0, 1))
             self.assertTrue((submissions / old_sha).is_dir())
 
-            # 2) Pending failure_archive_queue defers cleanup (cleaned stays 0), then retries after done=1.
+            # 2) Stray failure_archive_queue row on SUPERSEDED job 601 does NOT wedge cleanup;
+            # OSError during rmtree keeps cleaned=0 until retry succeeds.
             with db:
                 db.execute("UPDATE jenkins_dispatch_superseded SET retry_at=0 WHERE old_job_id=601")
-                db.execute("INSERT INTO failure_archive_queue VALUES (601, 100, 0)")
+                db.execute("INSERT OR IGNORE INTO failure_archive_queue VALUES (601, 100, 0)")
             with patch.object(desk_outbox, "report_superseded", return_value={"stored": True, "released": 1, "protected": False}):
-                desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret, submissions_dir=submissions)
+                with patch.object(desk_outbox.shutil, "rmtree", side_effect=PermissionError("read-only")):
+                    desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret, submissions_dir=submissions)
+            # Stray failure_archive_queue row on SUPERSEDED job 601 does NOT wedge cleanup; OSError keeps cleaned=0.
             self.assertEqual(
                 db.execute("SELECT notified, cleaned FROM jenkins_dispatch_superseded WHERE old_job_id=601").fetchone(),
                 (1, 0),
-            )
-            self.assertTrue((submissions / old_sha).is_dir())
-
-            # 3) Simulate OSError during rmtree -> cleaned stays 0; next retry succeeds and deletes directory.
-            with db:
-                db.execute("UPDATE failure_archive_queue SET done=1 WHERE job_id=601")
-                db.execute("UPDATE jenkins_dispatch_superseded SET retry_at=0 WHERE old_job_id=601")
-            with patch.object(desk_outbox.shutil, "rmtree", side_effect=PermissionError("read-only")):
-                desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret, submissions_dir=submissions)
-            self.assertEqual(
-                db.execute("SELECT cleaned FROM jenkins_dispatch_superseded WHERE old_job_id=601").fetchone()[0],
-                0,
             )
             self.assertTrue((submissions / old_sha).is_dir())
 
@@ -1209,6 +1218,25 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
                 1,
             )
             self.assertFalse((submissions / old_sha).exists())
+
+            # 3) Missing "protected" key in older Desk HTTP 200 reply fails closed (keeps bundle on disk).
+            v2_old = self._write_bundle(db, submissions, 605, "carol", "L-v2", module="Mod.V2")
+            v2_new = self._write_bundle(db, submissions, 606, "carol", "L-v2", module="Mod.V2")
+            with db:
+                db.execute("INSERT INTO jenkins_dispatches VALUES (605, 'goldbach-formal-isolated', NULL, NULL, 'SUPERSEDED')")
+                db.execute(
+                    """INSERT INTO jenkins_dispatch_superseded
+                       (old_job_id, new_job_id, pr, old_head, new_head, handle, gap)
+                       VALUES (605, 606, 0, ?, ?, 'carol', 'L-v2')""",
+                    (v2_old, v2_new),
+                )
+            with patch.object(desk_outbox, "report_superseded", return_value={"stored": True, "released": 0}):
+                desk_outbox.reconcile_superseded(db, "https://desk.example/api/verdict", secret, submissions_dir=submissions)
+            self.assertEqual(
+                db.execute("SELECT notified, cleaned, protected FROM jenkins_dispatch_superseded WHERE old_job_id=605").fetchone(),
+                (1, 1, 1),
+            )
+            self.assertTrue((submissions / v2_old).is_dir())
 
             # 4) Protected Desk reply preserves the bundle directory on disk.
             prot_old = self._write_bundle(db, submissions, 603, "bob", "L-q", module="Mod.Q")
@@ -1229,6 +1257,125 @@ class JenkinsDispatchQueueIntegrationTests(unittest.TestCase):
             )
             self.assertTrue((submissions / prot_old).is_dir())
             db.close()
+
+    def test_v3_regressions_three_bundles_already_claimed_fast_cross_round_and_runner_ordering(self):
+        """v3 P1 #3, #4, #5 and P2 #1: 3 same-lane bundles, already-claimed fast, cross-round lane switch, runner order."""
+        import site_runner
+
+        # 1) Three consecutive same-lane private bundles 1, 2, 3 -> BOTH 1->3 and 2->3 recorded in outbox.
+        with tempfile.TemporaryDirectory() as folder:
+            submissions = Path(folder) / "submissions"
+            db = sqlite3.connect(":memory:")
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+            self._write_bundle(db, submissions, 1, "alice", "L-tri", lane="slow", module="Mod.Tri")
+            self._write_bundle(db, submissions, 2, "alice", "L-tri", lane="slow", module="Mod.Tri")
+            self._write_bundle(db, submissions, 3, "alice", "L-tri", lane="slow", module="Mod.Tri")
+
+            enqueued = []
+            client = MagicMock()
+            client.enqueue.side_effect = lambda name, params: (
+                enqueued.append(params["CI_JOB_ID"]) or (100 + params["CI_JOB_ID"])
+            )
+            jenkins_dispatch.dispatch(db, client, {"authoritative": "goldbach-formal-isolated"}, submissions_dir=submissions)
+            self.assertEqual(enqueued, [3])
+            sup = db.execute(
+                "SELECT old_job_id, new_job_id FROM jenkins_dispatch_superseded ORDER BY old_job_id"
+            ).fetchall()
+            self.assertEqual(sup, [(1, 3), (2, 3)])
+            db.close()
+
+        # 2) Another scheduler ALREADY claimed fast #2 before slow #1 claims -> slow #1 is superseded.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            db_path = root / "deliveries.db"
+            submissions = root / "submissions"
+            db = sqlite3.connect(str(db_path), timeout=15)
+            db2 = sqlite3.connect(str(db_path), timeout=15)
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+            self._write_bundle(db, submissions, 1, "alice", "L-claim", lane="slow", module="Mod.Claim")
+
+            def inject_claimed_fast(job_id, kind, sha, pr, name):
+                if job_id == 1:
+                    self._write_bundle(db2, submissions, 2, "alice", "L-claim", lane="fast", module="Mod.Claim")
+                    with db2:
+                        db2.execute("INSERT INTO jenkins_dispatches VALUES (2, 'goldbach-formal-isolated', 202, NULL, NULL)")
+                return True
+
+            enqueued = []
+            client = MagicMock()
+            client.enqueue.side_effect = lambda name, params: (
+                enqueued.append(params["CI_JOB_ID"]) or (100 + params["CI_JOB_ID"])
+            )
+            jenkins_dispatch.dispatch(
+                db, client, {"authoritative": "goldbach-formal-isolated"},
+                prepare=inject_claimed_fast, submissions_dir=submissions,
+            )
+            self.assertEqual(enqueued, [])
+            self.assertEqual(
+                db.execute("SELECT result FROM jenkins_dispatches WHERE job_id=1").fetchone()[0],
+                "SUPERSEDED",
+            )
+            db.close()
+            db2.close()
+
+        # 3) Cross-round lane switch: slow X#21 + fast Y#22 saved while full; next round fast X#23 beats Y#22.
+        with tempfile.TemporaryDirectory() as folder:
+            submissions = Path(folder) / "submissions"
+            db = sqlite3.connect(":memory:")
+            event_jobs.initialize(db)
+            jenkins_dispatch.initialize(db)
+            # Fill 4 fast + 9 slow = 13 slots.
+            for idx in range(1, 5):
+                sub = f"{idx:040x}"
+                with db:
+                    db.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, ?)",
+                               (idx, sub, f"bundle:fast:{sub}", f"u:{idx}"))
+                    db.execute("INSERT INTO jenkins_dispatches VALUES (?, 'goldbach-formal-isolated', ?, ?, NULL)",
+                               (idx, 100 + idx, 200 + idx))
+            for idx in range(5, 14):
+                sub = f"{idx:040x}"
+                with db:
+                    db.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, ?)",
+                               (idx, sub, f"bundle:slow:{sub}", f"u:{idx}"))
+                    db.execute("INSERT INTO jenkins_dispatches VALUES (?, 'goldbach-formal-isolated', ?, ?, NULL)",
+                               (idx, 100 + idx, 200 + idx))
+
+            self._write_bundle(db, submissions, 21, "alice", "L-x", lane="slow", module="Mod.X")
+            self._write_bundle(db, submissions, 22, "alice", "L-y", lane="fast", module="Mod.Y")
+            jobs_cfg = {"authoritative": "goldbach-formal-isolated"}
+            enqueued = []
+            client = MagicMock()
+            client.enqueue.side_effect = lambda name, params: (
+                enqueued.append(params["CI_JOB_ID"]) or (300 + params["CI_JOB_ID"])
+            )
+            jenkins_dispatch.dispatch(db, client, jobs_cfg, submissions_dir=submissions)
+            self.assertEqual(enqueued, [])
+
+            # Round 2: fast X#23 supersedes slow X#21; free 1 fast slot -> X#23 runs before Y#22.
+            self._write_bundle(db, submissions, 23, "alice", "L-x", lane="fast", module="Mod.X")
+            with db:
+                db.execute("UPDATE jenkins_dispatches SET result='SUCCESS' WHERE job_id=1")
+            jenkins_dispatch.dispatch(db, client, jobs_cfg, submissions_dir=submissions)
+            self.assertEqual(enqueued, [23])
+            db.close()
+
+        # 4) ActiveProofRegistry: older job registering after newer job cancels older, not newer;
+        # distinct statement_sha256 never cancel each other.
+        reg = site_runner.ActiveProofRegistry()
+        h1, h2 = "1" * 40, "2" * 40
+        with reg.track(0, h1) as (_, c1), reg.track(0, h2) as (_, c2):
+            reg.register_bundle("alice", "L-g", h2, task_kind="prove", module="M", statement_sha256="s1", job_id=2)
+            reg.register_bundle("alice", "L-g", h1, task_kind="prove", module="M", statement_sha256="s1", job_id=1)
+            self.assertTrue(c1.is_set())
+            self.assertFalse(c2.is_set())
+
+        with reg.track(0, h1) as (_, c1), reg.track(0, h2) as (_, c2):
+            reg.register_bundle("alice", "L-g", h1, task_kind="prove", module="M", statement_sha256="s1", job_id=1)
+            reg.register_bundle("alice", "L-g", h2, task_kind="prove", module="M", statement_sha256="s2", job_id=2)
+            self.assertFalse(c1.is_set())
+            self.assertFalse(c2.is_set())
 
 
 if __name__ == "__main__":

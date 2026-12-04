@@ -59,19 +59,37 @@ class ActiveProofRegistry:
             subprocess.run(["docker", "rm", "-f", "-v", name],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
 
-    def register_bundle(self, handle, gap, current_head, *, task_kind="", module="", shared=False):
+    def register_bundle(
+        self, handle, gap, current_head, *,
+        task_kind="", module="", statement_sha256="", shared=False, job_id=0,
+    ):
         if not handle or not gap or not current_head:
             return
         if shared:
             # Shared-reward pool submissions are independent entries and must not cancel siblings.
             return
         stale = []
-        key = (handle.casefold(), gap, task_kind or "", module or "")
+        key = (handle.casefold(), gap, task_kind or "", module or "", statement_sha256 or "")
         with self._lock:
+            current_entries = [
+                entry for entry in self._runs.values()
+                if entry["pr"] == 0 and entry["head"] == current_head
+            ]
+            for entry in current_entries:
+                entry["bundle_key"] = key
+                if job_id:
+                    entry["job_id"] = job_id
             for entry in self._runs.values():
-                if entry["pr"] == 0 and entry["head"] == current_head:
-                    entry["bundle_key"] = key
-                elif entry.get("bundle_key") == key and entry["head"] != current_head:
+                if entry.get("bundle_key") != key or entry["head"] == current_head:
+                    continue
+                other_job_id = entry.get("job_id") or 0
+                if job_id and other_job_id and job_id < other_job_id:
+                    # An older job finished preparation after a newer job already registered:
+                    # cancel the older job rather than letting it cancel the newer one.
+                    for cur in current_entries:
+                        cur["cancelled"].set()
+                        stale.extend(cur["containers"])
+                else:
                     entry["cancelled"].set()
                     stale.extend(entry["containers"])
         for name in stale:

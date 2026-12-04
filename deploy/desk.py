@@ -2876,26 +2876,29 @@ class Desk:
         kind_filter = (task_kind or "").strip()
         module_filter = (module or "").strip()
         stmt_filter = (statement_sha256 or "").strip()
+        default_module = (self.gaps.get(gap) or {}).get("module") or ""
         text = (diagnostic or f"Superseded in CI queue by newer submission {superseded_head[:12]}.").strip()[:8000]
         target_clause = """
             pr = ? AND head = ? AND handle = ? AND gap = ?
             AND (? = '' OR kind = ?)
-            AND (? = '' OR COALESCE(target_module, '') = ?)
+            AND (? = '' OR COALESCE(target_module, ?) = ?)
             AND (? = '' OR statement_sha256 = ?)
         """
         target_params = (
             pr, head, handle, gap,
             kind_filter, kind_filter,
-            module_filter, module_filter,
+            module_filter, default_module, module_filter,
             stmt_filter, stmt_filter,
         )
         with self.transaction(write=True) as conn:
+            # Protect any started, shared-reward, or verdicted lease matching this submission head
+            # regardless of whether target_module was NULL on a legacy row.
             protected = conn.execute(
-                f"""SELECT 1 FROM goldbach_leases
-                    WHERE {target_clause}
-                      AND (reward_pool_id IS NOT NULL OR run_id IS NOT NULL OR verdict IS NOT NULL)
-                    LIMIT 1""",
-                target_params,
+                """SELECT 1 FROM goldbach_leases
+                   WHERE pr = ? AND head = ?
+                     AND (reward_pool_id IS NOT NULL OR run_id IS NOT NULL OR verdict IS NOT NULL)
+                   LIMIT 1""",
+                (pr, head),
             ).fetchone() is not None
             released = conn.execute(
                 f"""UPDATE goldbach_leases

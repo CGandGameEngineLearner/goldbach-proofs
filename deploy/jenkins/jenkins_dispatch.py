@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import re
+import sqlite3
 import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -41,7 +42,11 @@ def _ensure_superseded_table(db):
         ("diag_sent", "INTEGER NOT NULL DEFAULT 0"),
     ):
         if col not in cols:
-            db.execute(f"ALTER TABLE jenkins_dispatch_superseded ADD COLUMN {col} {ddl}")
+            try:
+                db.execute(f"ALTER TABLE jenkins_dispatch_superseded ADD COLUMN {col} {ddl}")
+            except sqlite3.OperationalError as exc:
+                if "duplicate column" not in str(exc).lower():
+                    raise
 
 
 def initialize(db):
@@ -355,7 +360,8 @@ def _write_superseded_records(db, superseded_pairs):
         ).rowcount
         if not inserted:
             continue
-        if stale.handle and stale.gap and stale.sha != winner.sha:
+        # Only private bundles (pr == 0) have immutable submission IDs safe to settle & reclaim via Desk.
+        if stale.pr == 0 and stale.handle and stale.gap and stale.sha != winner.sha:
             db.execute(
                 """INSERT OR IGNORE INTO jenkins_dispatch_superseded
                    (old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
@@ -378,22 +384,24 @@ def _record_superseded_jobs(db, superseded_pairs):
 
 
 def _find_newer_concurrent_job(db, job, *, job_names, submissions_dir, first_formal_job_id, formal_canary_pr):
-    """Re-check inside a write transaction whether a newer job for the same target arrived concurrently."""
+    """Re-check inside a write transaction whether a newer job for the same target arrived or was claimed."""
     if not job.dedup or job.lane not in AUTHORITATIVE_LANES:
         return None
     if job.lane in ("fast", "slow_bundle"):
         candidates = db.execute(
-            """SELECT id, kind, sha, pr, trigger, source_delivery FROM ci_jobs j
+            """SELECT j.id, j.kind, j.sha, j.pr, j.trigger, j.source_delivery FROM ci_jobs j
+               LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
                WHERE j.id > ? AND j.kind = 'authoritative' AND j.pr = 0
-                 AND NOT EXISTS (SELECT 1 FROM jenkins_dispatches d WHERE d.job_id = j.id)
+                 AND COALESCE(d.result, '') != 'SUPERSEDED'
                ORDER BY j.id DESC""",
             (job.job_id,),
         ).fetchall()
     else:
         candidates = db.execute(
-            """SELECT id, kind, sha, pr, trigger, source_delivery FROM ci_jobs j
+            """SELECT j.id, j.kind, j.sha, j.pr, j.trigger, j.source_delivery FROM ci_jobs j
+               LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
                WHERE j.id > ? AND j.kind = 'authoritative' AND j.pr = ?
-                 AND NOT EXISTS (SELECT 1 FROM jenkins_dispatches d WHERE d.job_id = j.id)
+                 AND COALESCE(d.result, '') != 'SUPERSEDED'
                ORDER BY j.id DESC""",
             (job.job_id, job.pr),
         ).fetchall()
@@ -559,6 +567,7 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
     # arrival position for a target that switches lanes (e.g. slow X#1 -> fast X#3 stays ahead of fast Y#2).
     latest_bundle_by_target = {}
     earliest_bundle_arrival = {}
+    cross_lane_promoted = set()
     for job in classified:
         if job.lane in ("fast", "slow_bundle") and job.dedup:
             key = (job.user, job.problem)
@@ -575,19 +584,38 @@ def dispatch(db, client, job_names, prepare=None, *, first_job_id=1,
         if job.lane in ("fast", "slow_bundle") and job.dedup:
             key = (job.user, job.problem)
             winner = latest_bundle_by_target[key]
-            if winner.job_id != job.job_id and winner.lane != job.lane:
+            if winner.job_id != job.job_id:
+                if winner.lane != job.lane:
+                    cross_lane_promoted.add((winner.lane, key))
                 superseded_pairs.append((job, winner))
                 continue
-            effective_order = earliest_bundle_arrival[key] if winner.job_id == job.job_id else job.job_id
+            effective_order = earliest_bundle_arrival[key]
             lane_entries[job.lane].append((effective_order, job.job_id, job))
         else:
             lane_entries[job.lane].append((job.job_id, job.job_id, job))
 
+    lane_arrivals = {lane: {} for lane in LANE_ORDER}
     for lane in LANE_ORDER:
-        for _, _, job in sorted(lane_entries[lane], key=lambda item: (item[0], item[1])):
+        for eff_order, _, job in sorted(lane_entries[lane], key=lambda item: (item[0], item[1])):
+            lane_arrivals[lane][(job.user, job.problem)] = eff_order
             superseded = lane_policies[lane].enqueue(job)
             if superseded:
                 superseded_pairs.extend((stale, job) for stale in superseded)
+        policy = lane_policies[lane]
+        if hasattr(policy, "promote_problem"):
+            for promoted_lane, key in cross_lane_promoted:
+                if promoted_lane != lane:
+                    continue
+                user_key, problem_key = key
+                promoted_arrival = lane_arrivals[lane].get(key)
+                if promoted_arrival is None:
+                    continue
+                later_problems = {
+                    p for (u, p), arr in lane_arrivals[lane].items()
+                    if u == user_key and p != problem_key and arr > promoted_arrival
+                }
+                if later_problems:
+                    policy.promote_problem(user_key, problem_key, later_problems)
 
     # Atomically commit SUPERSEDED markers together with all authoritative lane snapshots
     # so a crash during an earlier lane never loses problem-order preservation in later lanes.

@@ -1,6 +1,7 @@
 """Store signed desk verdict inputs independently of proof execution."""
 
 import argparse
+import fcntl
 import json
 import logging
 import os
@@ -8,7 +9,7 @@ import re
 import shutil
 import sqlite3
 import time
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
@@ -43,7 +44,33 @@ def _ensure_superseded_table(db):
         ("diag_sent", "INTEGER NOT NULL DEFAULT 0"),
     ):
         if col not in cols:
-            db.execute(f"ALTER TABLE jenkins_dispatch_superseded ADD COLUMN {col} {ddl}")
+            try:
+                db.execute(f"ALTER TABLE jenkins_dispatch_superseded ADD COLUMN {col} {ddl}")
+            except sqlite3.OperationalError as exc:
+                if "duplicate column" not in str(exc).lower():
+                    raise
+
+
+@contextmanager
+def _submission_lock(submissions_dir):
+    submissions_path = Path(submissions_dir)
+    if not submissions_path.exists():
+        yield
+        return
+    lock_path = submissions_path / ".bundle.lock"
+    try:
+        fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+    except OSError:
+        yield
+        return
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
 
 
 def initialize(db):
@@ -254,6 +281,7 @@ def drain(db, url, secret):
 
 
 def _head_has_active_job(db, pr, head):
+    """Return True if any non-terminal authoritative job still owns (pr, head)."""
     tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if "ci_jobs" not in tables:
         return False
@@ -262,7 +290,7 @@ def _head_has_active_job(db, pr, head):
             """SELECT 1 FROM ci_jobs j
                LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
                WHERE j.kind = 'authoritative' AND j.pr = ? AND j.sha = ?
-                 AND COALESCE(d.result, '') != 'SUPERSEDED'
+                 AND d.result IS NULL
                LIMIT 1""",
             (pr, head),
         ).fetchone()
@@ -306,11 +334,23 @@ def _bundle_cleanup_decision(db, old_head, new_head, *, protected=False):
         if is_shared is not None:
             return "keep"
     if "ci_jobs" in tables and "failure_archive_queue" in tables:
-        pending_archive = db.execute(
-            """SELECT 1 FROM ci_jobs j JOIN failure_archive_queue q ON q.job_id = j.id
-               WHERE j.pr = 0 AND j.sha = ? AND q.done = 0 LIMIT 1""",
-            (old_head,),
-        ).fetchone()
+        # failure_archive only processes terminal failures, never SUPERSEDED rows.
+        if "jenkins_dispatches" in tables:
+            pending_archive = db.execute(
+                """SELECT 1 FROM ci_jobs j
+                   JOIN failure_archive_queue q ON q.job_id = j.id
+                   LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
+                   WHERE j.pr = 0 AND j.sha = ? AND q.done = 0
+                     AND COALESCE(d.result, '') != 'SUPERSEDED'
+                   LIMIT 1""",
+                (old_head,),
+            ).fetchone()
+        else:
+            pending_archive = db.execute(
+                """SELECT 1 FROM ci_jobs j JOIN failure_archive_queue q ON q.job_id = j.id
+                   WHERE j.pr = 0 AND j.sha = ? AND q.done = 0 LIMIT 1""",
+                (old_head,),
+            ).fetchone()
         if pending_archive is not None:
             return "defer"
     return "remove"
@@ -340,8 +380,10 @@ def reconcile_superseded(db, url, secret, submissions_dir=None):
         retries, notified, cleaned, protected, diag_sent,
     ) in rows:
         if not notified:
+            # Only private bundles (pr == 0) have immutable single-use submission IDs safe to release at Desk.
             if (
-                not handle
+                pr != 0
+                or not handle
                 or not gap
                 or old_head == new_head
                 or not SUBMISSION_SHA.fullmatch(old_head)
@@ -403,7 +445,8 @@ def reconcile_superseded(db, url, secret, submissions_dir=None):
                         (int(time.time()) + delay, type(error).__name__, old_job_id),
                     )
                 continue
-            is_protected = 1 if (isinstance(reply, dict) and reply.get("protected")) else 0
+            # Fail closed on older Desk replies that omit the explicit "protected" field.
+            is_protected = 1 if (not isinstance(reply, dict) or reply.get("protected", True)) else 0
             with db:
                 db.execute(
                     """UPDATE jenkins_dispatch_superseded
@@ -421,8 +464,8 @@ def reconcile_superseded(db, url, secret, submissions_dir=None):
                         (old_job_id,),
                     )
                 continue
-            # Serialize safety re-check and directory removal against concurrent uploads writing ci_jobs.
-            with db:
+            # Coordinate file removal with receive-webhook.py using the shared bundle lock and write tx.
+            with _submission_lock(submissions_dir), db:
                 if not db.in_transaction:
                     db.execute("BEGIN IMMEDIATE")
                 decision = _bundle_cleanup_decision(db, old_head, new_head, protected=bool(protected))

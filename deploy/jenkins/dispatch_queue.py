@@ -316,6 +316,26 @@ class UserProblemRoundRobinPolicy(DispatchQueuePolicy):
         problems = self._users.get(user_key)
         return list(problems.keys()) if problems else []
 
+    def promote_problem(self, user_key: str, problem_key: str, before_problems: set[str]) -> None:
+        """Move a cross-lane promoted problem ahead of problems that arrived later."""
+        self._apply_restored_order()
+        problems = self._users.get(user_key)
+        if not problems or problem_key not in problems or not before_problems:
+            return
+        reordered: OrderedDict[str, QueuedJob] = OrderedDict()
+        inserted = False
+        target_job = problems[problem_key]
+        for key, job in problems.items():
+            if key == problem_key:
+                continue
+            if not inserted and key in before_problems:
+                reordered[problem_key] = target_job
+                inserted = True
+            reordered[key] = job
+        if not inserted:
+            reordered[problem_key] = target_job
+        self._users[user_key] = reordered
+
 
 _POLICIES: dict[str, type[DispatchQueuePolicy]] = {
     "round_robin": UserProblemRoundRobinPolicy,
