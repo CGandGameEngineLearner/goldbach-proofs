@@ -22417,6 +22417,32 @@
       "route_source": "linnik-all-range"
     },
     {
+      "id": "L-goldbach-linnik-seven-subpower-shift",
+      "statement": "∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 7 → ℕ, N = p + q + ∑ i : Fin 7, 2 ^ (a i + 1) ∧ ((∑ i : Fin 7, (2 : ℕ) ^ (a i + 1) : ℕ) : ℝ) ≤ (N : ℝ) ^ ε",
+      "plain_statement": {
+        "zh": "对任意固定 ε > 0 与每个充分大偶数，将其表示为两素数与恰好七个总和不超过 N^ε 的二的正幂之和。",
+        "en": "For every fixed ε > 0 and every sufficiently large even N, write N as two primes plus exactly seven positive powers of two whose sum is at most N^ε."
+      },
+      "brief": {
+        "zh": "本题是 L-goldbach-linnik-six-subpower-shift 的七幂中间过渡目标：保留任意固定 ε > 0 的亚幂窗口限制 ∑_{i=1}^7 2^{a_i+1} ≤ N^ε，放宽二的幂个数至 7。取 ε = 1 即可恢复 Heath-Brown–Schlage-Puchta (2002, Asian J. Math. 6, Thm 1, GRH) 与 Johnston–Trudgian (2026, 无条件) 的全尺度七幂定理，而 ∀ ε > 0 的亚幂窗口限制在这两篇及 Pintz–Ruzsa (2020)、Li–Liu (2026) 中均未给出。对父题的价值：在现有已核验的 GRH 整分母方差（dim < 1/2）与 Selberg PairBound 8（C_S = 4.0）下，六幂已严格受阻于 1.2118，而七幂采用无折叠非对称支撑盈余 W_3 + W_4（避开 |z|² 的 1/ε 对角爆炸）实算即达 d(W_3) + d(W_4) ≈ 1.0674 > 1.0，成为当前工具链上完全可达的第一个亚幂 Linnik–Goldbach 里程碑。生产环境 grh_show_term（import Main）已提供 GRH，建议复用 Taskd61a2bdc7a2a62133ca653d3（3 个社区依赖）。全站已验证模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，社区依赖上限 16 个。",
+        "en": "Intermediate seven-power target below L-goldbach-linnik-six-subpower-shift: keep the arbitrary subpower window ∑_{i=1}^7 2^{a_i+1} ≤ N^ε for every fixed ε > 0 while allowing seven positive powers of two. Setting ε = 1 recovers full-scale seven-power theorems of Heath-Brown–Schlage-Puchta (2002, Asian J. Math. 6, Thm 1, under GRH) and Johnston–Trudgian (2026, unconditional), whereas the ∀ ε > 0 subpower cutoff is open in those papers as well as Pintz–Ruzsa (2020) and Li–Liu (2026). Value to the parent: while six powers is strictly obstructed at PairBound 8 + dim < 1/2 (LB ≥ 1.2118), seven powers avoids the 1/ε diagonal blowup of |z|² via unfolded asymmetric support-surplus W_3 + W_4, reaching d(W_3) + d(W_4) ≈ 1.0674 > 1.0 using ONLY already-verified GRH (import Main) and Taskd61a2bdc7a2a62133ca653d3 (PairBound 8, 3 community deps). Search verified modules at https://www.goldbach.tech/verified-imports.json (max 16 community imports including transitive dependencies)."
+      },
+      "source": "https://arxiv.org/html/2610.15784v1#S1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "track": "linnik-all-range",
+      "role": "target",
+      "challenge_only": false,
+      "claims_closed": false,
+      "imports": [
+        "Conjectures.Cuts.Taskd61a2bdc7a2a62133ca653d3"
+      ],
+      "module": "Conjectures.Goldbach.LinnikSevenSubpowerShift",
+      "file": "lean/Conjectures/Goldbach/LinnikSevenSubpowerShift.lean",
+      "route_source": "linnik-all-range"
+    },
+    {
       "id": "L-goldbach-linnik-short-interval-bridge-wide",
       "statement": "∀ (K : ℕ) (C X₀ X₁ : ℝ), 0 < C → 1 ≤ X₀ → (∀ X : ℝ, X₀ ≤ X → X ≤ X₁ → ∃ n : ℕ, X ≤ (n : ℝ) ∧ (n : ℝ) ≤ X + C * Real.log X ^ 2 ∧ Even n ∧ ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ n = p + q) → ∀ N : ℕ, Even N → X₀ ≤ (N : ℝ) - (2 ^ (K + 2) - 4) → (N : ℝ) - (2 ^ (K + 2) - 4) ≤ X₁ → C * Real.log (N : ℝ) ^ 2 ≤ 2 ^ (K + 2) - 4 - 2 * (K : ℝ) → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin K → ℕ, N = p + q + ∑ i : Fin K, 2 ^ (a i + 1)",
       "plain_statement": {
@@ -22575,6 +22601,58 @@
       "imports": [],
       "file": "lean/Conjectures/Goldbach/LinnikSixUnconditional.lean",
       "module": "Conjectures.Goldbach.LinnikSixUnconditional",
+      "route_source": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-subpower-bad-arc-dim-59",
+      "statement": "by\n  classical\n  exact\n    let GRH : Prop :=\n      ∀ (d : ℕ) (_ : NeZero d), ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let E : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    let S : ℕ → ℝ → ℂ := fun N t =>\n      ∑ n ∈ Finset.Icc 1 N, (ArithmeticFunction.vonMangoldt n : ℂ) * E ((n : ℝ) * t)\n    let digit16 : ℕ → ℕ → ℕ → Fin 16 := fun r a q =>\n      ⟨Nat.mod ((16 ^ (r + 1) * a) / q) 16, Nat.mod_lt _ (by decide)⟩\n    GRH → ∀ ε : ℝ, 0 < ε → ∀ κ : ℝ, 0 < κ → ∀ Cw : ℝ, 0 < Cw →\n      ∀ W : ∀ k : ℕ, Finset (Fin k → Fin 16),\n        (∀ k : ℕ, 1 ≤ k → ((W k).card : ℝ) ≤ Cw * ((16 ^ k : ℕ) : ℝ) ^ (59 / 100 : ℝ)) →\n        ∃ N₀ : ℕ, 16 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N → Even N →\n          let η : ℝ := min (ε / 4) (1 / 16)\n          let m : ℕ := ⌊η * (Real.log (N : ℝ) / Real.log 2)⌋₊\n          let Q : ℕ := 2 ^ m\n          let R : ℕ := 2 ^ (m / 2)\n          let B : Set ℝ := {t : ℝ | ∃ q a : ℕ, R ≤ q ∧ q ≤ Q ∧ a < q ∧ Nat.Coprime a q ∧\n            (fun i : Fin (Nat.log 4 (2 * q) + 1) => digit16 i.1 a q) ∈ W (Nat.log 4 (2 * q) + 1) ∧\n            |t - (a : ℝ) / (q : ℝ)| ≤ 1 / ((q : ℝ) * (Q : ℝ))}\n          intervalIntegral (B.indicator (fun t => ‖S N t‖ ^ 2)) (0 : ℝ) 1 MeasureTheory.volume ≤\n            κ * (N : ℝ)",
+      "plain_statement": {
+        "zh": "在 GRH 下，把十六进制坏词维数 0.59 对应的亚幂次弧素数能量压到 o(N)。",
+        "en": "Under GRH, bound the subpower minor-arc prime energy on base-16 bad-word sets of Hausdorff dimension 0.59 by o(N)."
+      },
+      "brief": {
+        "zh": "设 η = min(ε/4, 1/16)、Q = 2^⌊η log₂ N⌋、R = 2^⌊m/2⌋。对任意基-16 坏词族 W k（满足 #W k ≤ Cw · (16^k)^{59/100}，对应有效基 K_eff ≈ 5.134），要求所有分母 R ≤ q ≤ Q 且前缀落入 W 的简化弧 |t - a/q| ≤ 1/(qQ) 上 ∫_B ‖S_N(t)‖² dt ≤ κ N。当指数严格小于 1/2（即 K_eff < 4）时，由整分母短窗方差界（Taskd61a2bdc7a2a62133ca653d3 的 clipped_variance_bound）即可推出；推进到 59/100 严格突破经典 GRH 的 H^{1/2} 短区间素数方差墙（Kaczorowski–Perelli–Pintz 1993）。对父题 L-goldbach-linnik-six-subpower-shift，重优化后的 12 项 UV46 在现有已证 PairBound 8（C_S = 4.0）下于 dim = 0.5895（K_eff = 5.127）即压破 0.980，故本题可在不升级筛法常数的前提下直接打通父题。注意生产环境 grh_show_term（import Main）已无条件提供 GRH；切入口为研究同一分母 q 上仅约 q^{0.18} 个坏分子 a mod q 的局域特征 Gram 矩阵消去或 L^p 混合能量界。全站已验证模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import，社区依赖上限 16 个。",
+        "en": "Set η = min(ε/4, 1/16), Q = 2^floor(η log₂ N), and R = 2^floor(m/2). For any family of base-16 bad-word sets W k with #W k ≤ Cw · (16^k)^{59/100} (effective base K_eff ≈ 5.134), prove that the minor-arc integral of ‖S_N(t)‖² over reduced arcs |t - a/q| ≤ 1/(qQ) with R ≤ q ≤ Q and prefix in W is ≤ κ N. Replacing 59/100 by any exponent < 1/2 (K_eff < 4) follows from the whole-q clipped variance bound in Taskd61a2bdc7a2a62133ca653d3; reaching 59/100 strictly breaks the classical GRH H^{1/2} variance barrier (Kaczorowski–Perelli–Pintz 1993). For L-goldbach-linnik-six-subpower-shift, re-optimized 12-term UV46 crosses < 0.980 at dim = 0.5895 (K_eff = 5.127) under already-verified PairBound 8 (C_S = 4.0), so this single estimate closes the parent without upgrading the sieve constant. GRH is supplied unconditionally in production by grh_show_term (import Main). Attack via sub-residue character Gram cancellation over the ~q^{0.18} bad numerators a mod q per shell. Search verified modules at https://www.goldbach.tech/verified-imports.json (max 16 community imports including transitive dependencies)."
+      },
+      "source": "https://arxiv.org/html/2610.15784v1#S7",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "track": "linnik-all-range",
+      "role": "lemma",
+      "challenge_only": false,
+      "claims_closed": false,
+      "imports": [
+        "Conjectures.Cuts.Taskd61a2bdc7a2a62133ca653d3"
+      ],
+      "module": "Conjectures.Goldbach.LinnikSubpowerBadArcDim59",
+      "file": "lean/Conjectures/Goldbach/LinnikSubpowerBadArcDim59.lean",
+      "route_source": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-subpower-shifted-pair-bound",
+      "statement": "by\n  classical\n  exact\n    let C₂ : ℝ := ∏' p : Nat.Primes, if 2 < (p : ℕ) then (1 : ℝ) - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let shiftFactor : ℕ → ℝ := fun h =>\n      ∏ p ∈ h.primeFactors.filter (fun p => 2 < p), ((p : ℝ) - 1) / ((p : ℝ) - 2)\n    let jtPairs : ℕ → ℕ → ℕ := fun N h =>\n      ((Finset.Icc 1 (N - h)).filter (fun p => Nat.Prime p ∧ Nat.Prime (p + h))).card\n    ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, 3 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N →\n      ∀ h : ℕ, 0 < h → (h : ℝ) ≤ (N : ℝ) ^ (1 / 4 : ℝ) → Even h →\n        (jtPairs N h : ℝ) ≤\n          ((161 / 25 : ℝ) + ε) * C₂ * (N : ℝ) / (Real.log (N : ℝ)) ^ 2 * shiftFactor h",
+      "plain_statement": {
+        "zh": "对所有 0 < h ≤ N^{1/4} 的偶数平移 h，给出常数 6.44（C_S = 3.22）的一致移位素数对上界。",
+        "en": "Prove a uniform shifted prime-pair upper bound with constant 6.44 (C_S = 3.22) for all even shifts 0 < h ≤ N^{1/4}."
+      },
+      "brief": {
+        "zh": "令 jtPairs N h 计入 1 ≤ p ≤ N - h 使 p 与 p + h 同为素数的个数，C₂ 为孪生素数常数，shiftFactor h = ∏_{p∣h, p>2} (p-1)/(p-2)。对任意 ε > 0，求与 h 无关的阈值 N₀，使所有偶数 0 < h ≤ N^{1/4} 均满足 jtPairs N h ≤ (161/25 + ε) C₂ N / (log N)² · shiftFactor h（对应 C_S = 3.22）。取 h = 2 严格改进 Lichtman (2023, arXiv:2309.08522v1, Thm 1.1) 的 3.2290，同时将上界一致推广到全部 0 < h ≤ N^{1/4} 的亚幂移位范围。在 L-goldbach-linnik-six-subpower-shift 中，我们已证明现有 Selberg 筛 PairBound 8（C_S = 4.0）在维数 1/2 四次非负包络框架下存在严格障碍（纯 d = 1 下界 ≥ 1.1219，全 d 下界 ≥ 1.2118）；而一旦具备 C_S ≤ 3.40（PairBound 6.80），12 项零高次谐波 C2_UV46 + 3×3 M_uv3 有理证书即把比值压至 < 0.9985（收紧尾界后 < 0.978），本界 C_S = 3.22 更可给出 > 5% 裕度。切入口：在 Lichtman 三重可分解线筛与 Deshouillers–Iwaniec 谱 Kloosterman 色散中追踪 h 依赖（Thm 1.8 的 a^θ 因子），结合 Chen 双筛与 Buchstab 迭代。全站已验证模块可在 https://www.goldbach.tech/verified-imports.json 检索并逐行 import；gap.imports 列出推荐模块，社区依赖含传递上限 16 个。",
+        "en": "Let jtPairs N h count primes 1 ≤ p ≤ N - h with p + h prime, C₂ the twin-prime constant, and shiftFactor h = ∏_{p|h, p>2} (p-1)/(p-2). For every ε > 0, find N₀ independent of h such that every even 0 < h ≤ N^{1/4} satisfies jtPairs N h ≤ (161/25 + ε) C₂ N / (log N)² · shiftFactor h (i.e., C_S = 3.22). Specializing to h = 2 strictly improves Lichtman (2023, arXiv:2309.08522v1, Thm 1.1: 3.2290), while upgrading uniformity to all even subpower shifts 0 < h ≤ N^{1/4}. For the parent L-goldbach-linnik-six-subpower-shift, existing Selberg PairBound 8 (C_S = 4.0) hits a strict lower bound (LB ≥ 1.1219 at pure d = 1, LB ≥ 1.2118 at full d) inside the dim = 1/2 quartic-envelope framework, whereas C_S ≤ 3.40 (PairBound 6.80) already closes the rational C2_UV46 + 3×3 M_uv3 certificate below 0.9985 (< 0.978 with tightened tail); C_S = 3.22 gives > 5% margin. Attack via triply well-factorable linear sieve weights, Deshouillers–Iwaniec spectral Kloosterman dispersion tracking the shift dependence in Lichtman Thm 1.8, and Chen switching. Search verified modules at https://www.goldbach.tech/verified-imports.json and import each on its own line; community imports are capped at 16 including transitive dependencies."
+      },
+      "source": "https://arxiv.org/abs/2309.08522",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "track": "linnik-all-range",
+      "role": "lemma",
+      "challenge_only": false,
+      "claims_closed": false,
+      "imports": [
+        "Conjectures.Cuts.Taskd61a2bdc7a2a62133ca653d3"
+      ],
+      "module": "Conjectures.Goldbach.LinnikSubpowerShiftedPairBound",
+      "file": "lean/Conjectures/Goldbach/LinnikSubpowerShiftedPairBound.lean",
       "route_source": "linnik-all-range"
     },
     {
@@ -23223,8 +23301,8 @@
       "imports": [
         "Conjectures.Goldbach.LiouvilleDilationBessel"
       ],
-      "module": "Conjectures.Goldbach.BinaryChowlaLiouville",
       "file": "lean/Conjectures/Goldbach/BinaryChowlaLiouville.lean",
+      "module": "Conjectures.Goldbach.BinaryChowlaLiouville",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23248,8 +23326,8 @@
       ],
       "role": "target",
       "imports": [],
-      "module": "Conjectures.Goldbach.BinaryChowlaMoebius",
       "file": "lean/Conjectures/Goldbach/BinaryChowlaMoebius.lean",
+      "module": "Conjectures.Goldbach.BinaryChowlaMoebius",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23270,8 +23348,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution",
       "file": "lean/Conjectures/Goldbach/ChowlaHadicFiberEquidistribution.lean",
+      "module": "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23292,8 +23370,8 @@
       "depends_on": [],
       "role": "target",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius",
       "file": "lean/Conjectures/Goldbach/ChowlaMajorArcRoughMoebius.lean",
+      "module": "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23314,8 +23392,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs",
       "file": "lean/Conjectures/Goldbach/ChowlaReflectedExceptionalPairs.lean",
+      "module": "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23342,8 +23420,8 @@
       "imports": [
         "Conjectures.Goldbach.LiouvilleReflectedMoments"
       ],
-      "module": "Conjectures.Goldbach.ChowlaTypicalLiouvilleCancellation",
       "file": "lean/Conjectures/Goldbach/ChowlaTypicalLiouvilleCancellation.lean",
+      "module": "Conjectures.Goldbach.ChowlaTypicalLiouvilleCancellation",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23370,8 +23448,8 @@
       "imports": [
         "Conjectures.Goldbach.MoebiusGoldbachComplement"
       ],
-      "module": "Conjectures.Goldbach.ChowlaTypicalMoebiusCancellation",
       "file": "lean/Conjectures/Goldbach/ChowlaTypicalMoebiusCancellation.lean",
+      "module": "Conjectures.Goldbach.ChowlaTypicalMoebiusCancellation",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -30401,8 +30479,8 @@
         "en": "Linnik–Goldbach: primes plus powers of two"
       },
       "description": {
-        "zh": "在 GRH 与已发表的 4·10¹⁸ 以内二元哥德巴赫验证下，证明每个足够大的偶数（K = 12 时 N ≥ 28，K = 11 时 N ≥ 26，K = 10 时 N ≥ 24）都是两个素数加恰好 K 个二的正整数次幂之和，并逐步降低 K。三个父题共用同一套拆法：较小的 N 用 4·10¹⁸ 二进制桥，必要时再接短区间桥（窗口条件 C(ln N)² ≤ 2^{K+2} − 4 − 2K，配合已证的 4/5 短区间结果）；其余交给高区圆法，高区再拆成初等的不可拆分元组上界与 GRH 下的加权表示数下界，有限块与尾部分开处理。K = 12、11、10 的全范围条件题均已验收。K = 10 的高区分别处理短区间段、有限块段（L = 99–140）与尾部。各 K 共用的筛法引理（精确的 ∑|λ_d| 恒等式及其一般形式、G1 下界、S(z) 上界）也放在本路线。解析部分复用 explicit-sieve-analytic-inputs 路线中的显式公式、零点计数与算术级数素数题。本路线也收录充分大偶数的渐近版本（无条件 K = 5、K = 6 及其禁用指数、亚幂偏移变体）以及素数加少量二幂的表示函数题（中心二阶矩、两类奇目标的支撑盈余）。 三、二、一幂的渐近题采用正指数，允许重复。三幂比较两类奇数支撑。二幂按模三研究反射交集。一幂先定位移位 2、4 同时失败的中心，再控制这些中心的其他指数。",
-        "en": "Under GRH and the published binary Goldbach verification up to 4·10¹⁸, show that every large enough even N (N ≥ 28 for K = 12, N ≥ 26 for K = 11, N ≥ 24 for K = 10) is two primes plus exactly K positive powers of two, lowering K step by step. The three targets share one split: small N use the 4·10¹⁸ binary-expansion bridge, extended where needed by a short-interval bridge (window condition C(ln N)² ≤ 2^{K+2} − 4 − 2K, combined with the proven 4/5 short-interval result); the rest goes to a high-range circle-method input, split further into an elementary unsplittable-tuple upper bound and a GRH lower bound for a weighted representation count, with finite slabs and the tail handled separately. The all-range conditional tasks for K = 12, 11 and 10 have been accepted. The high range at K = 10 includes a short-interval piece, a finite slab (L = 99–140) and a tail. Sieve lemmas shared across K (the exact ∑|λ_d| identity and its general form, the G1 lower bound, the S(z) upper bound) also live in this route. The analytic side reuses the explicit-formula, zero-counting and primes-in-progressions tasks of explicit-sieve-analytic-inputs. The route also holds the asymptotic versions for sufficiently large even numbers (unconditional K = 5 and K = 6, with the forbidden-exponent and sub-power-shift variants) and representation-function tasks for a prime plus a few powers of two (centred second moment, support surplus of the two odd-target classes). The asymptotic three-, two- and one-power tasks use positive exponents with repetitions allowed. Compare two odd supports for three powers, study reflected intersections modulo three for two powers, and test other exponents at double misses of shifts 2 and 4 for one power."
+        "zh": "在 GRH 与已发表的 4·10¹⁸ 以内二元哥德巴赫验证下，证明每个足够大的偶数（K = 12 时 N ≥ 28，K = 11 时 N ≥ 26，K = 10 时 N ≥ 24）都是两个素数加恰好 K 个二的正整数次幂之和，并逐步降低 K。三个父题共用同一套拆法：较小的 N 用 4·10¹⁸ 二进制桥，必要时再接短区间桥（窗口条件 C(ln N)² ≤ 2^{K+2} − 4 − 2K，配合已证的 4/5 短区间结果）；其余交给高区圆法，高区再拆成初等的不可拆分元组上界与 GRH 下的加权表示数下界，有限块与尾部分开处理。K = 12、11、10 的全范围条件题均已验收。K = 10 的高区分别处理短区间段、有限块段（L = 99–140）与尾部。各 K 共用的筛法引理（精确的 ∑|λ_d| 恒等式及其一般形式、G1 下界、S(z) 上界）也放在本路线。解析部分复用 explicit-sieve-analytic-inputs 路线中的显式公式、零点计数与算术级数素数题。本路线也收录充分大偶数的渐近版本（无条件 K = 5、K = 6 及其禁用指数、亚幂偏移变体）以及素数加少量二幂的表示函数题（中心二阶矩、两类奇目标的支撑盈余）。 三、二、一幂的渐近题采用正指数，允许重复。三幂比较两类奇数支撑。二幂按模三研究反射交集。一幂先定位移位 2、4 同时失败的中心，再控制这些中心的其他指数。 六幂亚幂偏移（L-goldbach-linnik-six-subpower-shift）最新障碍与拆题结论：在现有已证 GRH 整分母方差（dim < 1/2）与 Selberg PairBound 8（C_S = 4.0）框架内，全部奇模折叠（mod 3/7/9/15/21）与四/六次非负包络均受严格下界阻断（纯 d = 1 下界 ≥ 1.1219，全 d 下界 ≥ 1.2118），且 GRH 单靠整分母方差卡在 α = 0.50。因此拆出两条精准突破前置——一致移位素数对上界 C_S = 3.22（L-goldbach-linnik-subpower-shifted-pair-bound）与 GRH 维数 0.59 坏弧能量界（L-goldbach-linnik-subpower-bad-arc-dim-59）——以及当前工具链上可达的七幂亚幂中间目标（L-goldbach-linnik-seven-subpower-shift）。",
+        "en": "Under GRH and the published binary Goldbach verification up to 4·10¹⁸, show that every large enough even N (N ≥ 28 for K = 12, N ≥ 26 for K = 11, N ≥ 24 for K = 10) is two primes plus exactly K positive powers of two, lowering K step by step. The three targets share one split: small N use the 4·10¹⁸ binary-expansion bridge, extended where needed by a short-interval bridge (window condition C(ln N)² ≤ 2^{K+2} − 4 − 2K, combined with the proven 4/5 short-interval result); the rest goes to a high-range circle-method input, split further into an elementary unsplittable-tuple upper bound and a GRH lower bound for a weighted representation count, with finite slabs and the tail handled separately. The all-range conditional tasks for K = 12, 11 and 10 have been accepted. The high range at K = 10 includes a short-interval piece, a finite slab (L = 99–140) and a tail. Sieve lemmas shared across K (the exact ∑|λ_d| identity and its general form, the G1 lower bound, the S(z) upper bound) also live in this route. The analytic side reuses the explicit-formula, zero-counting and primes-in-progressions tasks of explicit-sieve-analytic-inputs. The route also holds the asymptotic versions for sufficiently large even numbers (unconditional K = 5 and K = 6, with the forbidden-exponent and sub-power-shift variants) and representation-function tasks for a prime plus a few powers of two (centred second moment, support surplus of the two odd-target classes). The asymptotic three-, two- and one-power tasks use positive exponents with repetitions allowed. Compare two odd supports for three powers, study reflected intersections modulo three for two powers, and test other exponents at double misses of shifts 2 and 4 for one power. Obstruction and split update for L-goldbach-linnik-six-subpower-shift: inside existing verified GRH whole-q variance (dim < 1/2) and Selberg PairBound 8 (C_S = 4.0), all odd-modulus foldings (mod 3/7/9/15/21) and degree-4/6 nonnegative envelopes face a strict lower bound (LB ≥ 1.1219 at pure d = 1, LB ≥ 1.2118 at full d), while whole-q GRH variance stalls at α = 0.50. We therefore split out two exact breakthrough inputs — uniform shifted prime-pair upper bound C_S = 3.22 (L-goldbach-linnik-subpower-shifted-pair-bound) and GRH dim-0.59 bad-arc prime energy (L-goldbach-linnik-subpower-bad-arc-dim-59) — alongside the currently reachable seven-power subpower milestone (L-goldbach-linnik-seven-subpower-shift)."
       },
       "feeds": [
         "minor-truncation"
