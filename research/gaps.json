@@ -23221,10 +23221,11 @@
       ],
       "role": "target",
       "imports": [
-        "Conjectures.Goldbach.LiouvilleDilationBessel"
+        "Conjectures.Goldbach.LiouvilleDilationBessel",
+        "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs"
       ],
-      "module": "Conjectures.Goldbach.BinaryChowlaLiouville",
       "file": "lean/Conjectures/Goldbach/BinaryChowlaLiouville.lean",
+      "module": "Conjectures.Goldbach.BinaryChowlaLiouville",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23247,9 +23248,11 @@
         "L-goldbach-chowla-typical-moebius-cancellation"
       ],
       "role": "target",
-      "imports": [],
-      "module": "Conjectures.Goldbach.BinaryChowlaMoebius",
+      "imports": [
+        "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs"
+      ],
       "file": "lean/Conjectures/Goldbach/BinaryChowlaMoebius.lean",
+      "module": "Conjectures.Goldbach.BinaryChowlaMoebius",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23270,8 +23273,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution",
       "file": "lean/Conjectures/Goldbach/ChowlaHadicFiberEquidistribution.lean",
+      "module": "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23292,8 +23295,8 @@
       "depends_on": [],
       "role": "target",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius",
       "file": "lean/Conjectures/Goldbach/ChowlaMajorArcRoughMoebius.lean",
+      "module": "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23314,8 +23317,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs",
       "file": "lean/Conjectures/Goldbach/ChowlaReflectedExceptionalPairs.lean",
+      "module": "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23342,8 +23345,8 @@
       "imports": [
         "Conjectures.Goldbach.LiouvilleReflectedMoments"
       ],
-      "module": "Conjectures.Goldbach.ChowlaTypicalLiouvilleCancellation",
       "file": "lean/Conjectures/Goldbach/ChowlaTypicalLiouvilleCancellation.lean",
+      "module": "Conjectures.Goldbach.ChowlaTypicalLiouvilleCancellation",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23370,8 +23373,8 @@
       "imports": [
         "Conjectures.Goldbach.MoebiusGoldbachComplement"
       ],
-      "module": "Conjectures.Goldbach.ChowlaTypicalMoebiusCancellation",
       "file": "lean/Conjectures/Goldbach/ChowlaTypicalMoebiusCancellation.lean",
+      "module": "Conjectures.Goldbach.ChowlaTypicalMoebiusCancellation",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },

@@ -17,5 +17,7 @@
     "L-goldbach-chowla-typical-moebius-cancellation"
   ],
   "role": "target",
-  "imports": []
+  "imports": [
+    "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs"
+  ]
 }
