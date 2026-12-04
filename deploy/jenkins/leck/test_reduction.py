@@ -45,6 +45,14 @@ def check(driver, policy, root):
         else:
             assert report["code"] == "matched" and report["matches_goal"] is True, report
 
+    (root / "expected").write_text("MissingCatalogueConstant")
+    failed = subprocess.run(result.args, env=dict(os.environ, LECK_WORKER=str(policy)),
+                            capture_output=True, text=True, timeout=60)
+    row = json.loads(failed.stdout.splitlines()[-1])
+    assert failed.returncode == 2 and row["id"] == name
+    assert row["report"]["outcome"] == "incomplete" and row["report"]["code"] == "reference_goal_error"
+    assert "MissingCatalogueConstant" in row["report"]["reason"]
+
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temp:

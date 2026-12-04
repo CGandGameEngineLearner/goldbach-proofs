@@ -1,6 +1,6 @@
 # Goldbach 源码核验
 
-CI 主机默认由 Leck v0.3.4 核验已编译的投稿。需要对照裁决时，Leck 和 CheckLemma 可以读取同一份 `.olean`，比较裁决、依赖源码摘要、有序子题和双语描述。
+CI 主机默认由 Leck v0.3.5 核验已编译的投稿。需要对照裁决时，Leck 和 CheckLemma 可以读取同一份 `.olean`，比较裁决、依赖源码摘要、有序子题和双语描述。
 
 ```mermaid
 flowchart LR
@@ -60,7 +60,7 @@ python3 deploy/jenkins/leck_authority.py admit \
 | `GOLDBACH_LECK_IMPORTS` | 可选的公开 GRH 只读快照，路径末尾是发布器给出的 SHA-256。目录独立于可写内核缓存，由控制器发布，判题容器只读挂载。 |
 | `GOLDBACH_LECK_SOCKET` | 可选的节点本地常驻服务套接字。未设置时，每份投稿启用一个独立核验容器。 |
 
-保留现有 `GOLDBACH_LEAN_DEP_CACHE`。社区编译键和读取位置沿用原实现。Leck 自己的内核产物写入 `GOLDBACH_LECK_STORE`，首次遇到某组依赖时生成。该目录可能含有未公开的投稿，只在受信核验进程间共享。软件补丁升级能否复用这些产物取决于 Leck 的内核缓存格式、工具链、架构、基础库、编译产物及其依赖身份。新投稿目标每次接受前均须有新的内核见证。[Leck 缓存格式](https://github.com/Goldbach-Proofs/leck/blob/v0.3.4/docs/artifact-cache.md)
+保留现有 `GOLDBACH_LEAN_DEP_CACHE`。社区编译键和读取位置沿用原实现。Leck 自己的内核产物写入 `GOLDBACH_LECK_STORE`，首次遇到某组依赖时生成。该目录可能含有未公开的投稿，只在受信核验进程间共享。软件补丁升级能否复用这些产物取决于 Leck 的内核缓存格式、工具链、架构、基础库、编译产物及其依赖身份。新投稿目标每次接受前均须有新的内核见证。[Leck 缓存格式](https://github.com/Goldbach-Proofs/leck/blob/v0.3.5/docs/artifact-cache.md)
 
 同一台 CI 主机已有受信核验器写入的完整回放缓存时，等写入结束，把 `records/`、`objects/`、`queries/records/` 和 `queries/objects/` 按原结构复制到新的私有持久目录。校验记录引用的对象及其 SHA-256，给容器 UID 65534 写权限，再把 `GOLDBACH_LECK_STORE` 指向该目录。兼容的社区模块、GRH 依赖、题面和公理审计记录可以一起复用。
 

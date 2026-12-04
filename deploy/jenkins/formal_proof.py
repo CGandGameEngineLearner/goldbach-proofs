@@ -241,12 +241,13 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
             shutil.rmtree(bundle_dir, ignore_errors=True)
         except (ValueError, OSError, subprocess.SubprocessError) as err:
             if desk_url:
+                detail = getattr(err, "private_diagnostic", None) or type(err).__name__
                 _safe_desk_call(
                     report_diagnostic, desk_url, secret,
                     gap=gap, head=head, run_id=run_id,
                     diagnostic=(
                         f"INFRASTRUCTURE ERROR: clean-room verification did not complete "
-                        f"({type(err).__name__}); no strike was recorded."
+                        f"({detail}); no strike was recorded."
                     ),
                 )
             raise

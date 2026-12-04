@@ -69,6 +69,11 @@ fn verify_request(inputs: PreparedModules, args: &Args) -> VerifyRequest {
     }
 }
 
+fn incomplete(code: &str, error: &anyhow::Error) -> Value {
+    let reason: String = format!("{error:#}").chars().take(1000).collect();
+    json!({"report": {"outcome": "incomplete", "code": code, "reason": reason}, "pinned_imports": 0})
+}
+
 fn judge(
     session: &mut Session,
     pin: Option<&PinnedImports>,
@@ -82,7 +87,10 @@ fn judge(
     );
     let statement = fs::read_to_string(args.input_dir.join("expected"))?;
     let goal_started = Instant::now();
-    let parent = session.prepare_goal(&statement)?;
+    let parent = match session.prepare_goal(&statement) {
+        Ok(goal) => goal,
+        Err(error) => return Ok(incomplete("reference_goal_error", &error)),
+    };
     let goal_ms = goal_started.elapsed().as_millis();
     let mut policy = json!({"kind": sub.kind});
     // The SDK freezes an elaborated goal object. Its identity includes that
@@ -133,7 +141,10 @@ fn judge(
                 .collect::<Vec<_>>()
                 .join(" → ");
             inspection = Some(inspected);
-            Some(checked.prepare_goal(&effective)?)
+            match checked.prepare_goal(&effective) {
+                Ok(goal) => Some(goal),
+                Err(error) => return Ok(incomplete("effective_goal_error", &error)),
+            }
         }
     };
     let effective_ms = effective_started.elapsed().as_millis();
@@ -204,9 +215,8 @@ fn run() -> Result<u8> {
         let sub: Submission = serde_json::from_str(&line?)?;
         ensure!(!sub.id.is_empty(), "missing request id");
         let id = sub.id.clone();
-        let mut row = judge(&mut session, pin.as_ref(), &args, sub).unwrap_or_else(|_| {
-            json!({"report": {"outcome":"incomplete","code":"request_error"}, "pinned_imports":0})
-        });
+        let mut row = judge(&mut session, pin.as_ref(), &args, sub)
+            .unwrap_or_else(|error| incomplete("request_error", &error));
         row["line"] = json!(index + 1);
         row["id"] = json!(id);
         status = status.max(match row["report"]["outcome"].as_str() {

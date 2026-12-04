@@ -25,6 +25,8 @@ REJECT = re.compile(r"^REJECTED \(([a-z-]+)\): ")
 class JudgeError(subprocess.SubprocessError):
     """No authoritative verdict was obtained."""
 
+    private_diagnostic = None
+
 
 class JudgeCancelled(JudgeError):
     pass
@@ -128,14 +130,23 @@ def prepare(work, project, request_dir, authority, kind, module, compiled, cache
 
 def decode(result, module, kind, stmt, expected, proof, project, request_id, foundation):
     if result.returncode not in (0, 1):
+        detail = None
         try:
-            last = json.loads((result.stdout or "").splitlines()[-1])["report"]
-            code = last.get("code", "incomplete")
-        except (KeyError, TypeError, ValueError, IndexError):
+            row = json.loads((result.stdout or "").splitlines()[-1])
+            report = row["report"]
+            code = report.get("code", "incomplete")
+            if (result.returncode == 2 and row.get("id") == request_id and report.get("outcome") == "incomplete"
+                    and code in ("reference_goal_error", "effective_goal_error", "request_error")
+                    and isinstance(report.get("reason"), str)):
+                detail = "".join(c if c.isprintable() else " " for c in report["reason"][:1000]).strip()
+        except (AttributeError, KeyError, TypeError, ValueError, IndexError):
             code = "worker_exit"
         if not isinstance(code, str) or not re.fullmatch("[a-z_]{1,48}", code):
             code = "worker_exit"
-        raise JudgeError(f"Leck did not complete ({code}, exit {result.returncode})")
+        error = JudgeError(f"Leck did not complete ({code}, exit {result.returncode})")
+        if detail:
+            error.private_diagnostic = f"{code}: {detail}"
+        raise error
     try:
         setup, row = map(json.loads, result.stdout.splitlines())
         pinned = row.get("pinned_imports", 0)
