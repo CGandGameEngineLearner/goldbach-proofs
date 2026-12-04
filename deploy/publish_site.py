@@ -21,7 +21,8 @@ HEALTH = ("https://www.goldbach.tech/health", "https://www.movan.tech/goldbach/h
 RUNTIME = re.compile(
     r"(?:[a-z][a-z0-9-]*\.(?:html|js|css|png|svg)|join(?:-zh)?\.txt|china-apnic\.txt|"
     r"model-aliases\.json|"
-    r"(?:server|desk|reductions|presence|landau|github_identity|zhihu_oauth|sponsors|ban_actor|qr)\.py)"
+    r"(?:server|desk|reductions|presence|landau|github_identity|zhihu_oauth|sponsors|ban_actor|qr|"
+    r"site_assets|public_storage|sponsor_storage|publish_assets)\.py)"
 )
 
 
@@ -164,6 +165,24 @@ def restore(backup, files):
     restart(marker.read_text().strip() if marker.exists() else None)
 
 
+def publish_release_assets(sha):
+    # The release service runs trusted, installed tools. Only public asset bytes come from the candidate.
+    if __package__:
+        from . import publish_assets, site_assets
+    else:
+        import publish_assets
+        import site_assets
+
+    with tempfile.TemporaryDirectory(dir=STORE) as directory:
+        root = Path(directory)
+        for name in site_assets.PUBLIC_FILES:
+            data = blob(sha, name)
+            if data is None:
+                raise RuntimeError(f"Missing website asset in {sha}: {name}")
+            (root / name).write_bytes(data)
+        publish_assets.publish_assets(root, manifest_dir=APP / ".static-cdn")
+
+
 def activate(sha, files):
     old = {}
     updates = {}
@@ -180,6 +199,9 @@ def activate(sha, files):
     marker = APP / MARKER
     old[MARKER] = marker.read_bytes() if marker.exists() else None
     updates[MARKER] = (sha + "\n").encode()
+
+    if os.environ.get("GOLDBACH_PUBLISH_ASSETS") == "1" or os.environ.get("GOLDBACH_STATIC_CDN") == "1":
+        publish_release_assets(sha)
 
     backup = Path(tempfile.mkdtemp(prefix=sha[:12] + "-", dir=STORE))
     for name, value in old.items():

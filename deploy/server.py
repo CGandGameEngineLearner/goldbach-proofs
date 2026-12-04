@@ -247,10 +247,19 @@ ASSET_VERSIONS = {
 } | {path[1:]: hashlib.sha256(qr_asset(path)).hexdigest()[:8] for path in QR_CODES}
 
 
+PUBLISHED_ASSETS = {}
+if os.environ.get("GOLDBACH_STATIC_CDN") == "1":
+    import public_storage
+    import site_assets
+    PUBLISHED_ASSETS = site_assets.published_urls(ROOT, public_storage)
+
+
 def version_assets(page, prefix=""):
     for name, version in ASSET_VERSIONS.items():
         if version:
             page = page.replace(f'"{prefix}{name}"', f'"{prefix}{name}?v={version}"')
+    if PUBLISHED_ASSETS:
+        return site_assets.rewrite_page(page, PUBLISHED_ASSETS, prefix)
     return page
 
 
@@ -2284,6 +2293,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(503, b'{"error":"board unavailable"}')
         if path == "/platform-logo.svg":
             path = "/goldbach-icon.svg"
+        if path == "/stage-results.png" and PUBLISHED_ASSETS:
+            self.send_response(302)
+            self.send_header("Location", PUBLISHED_ASSETS["stage-results.png"])
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if path in ASSETS:
             if path in QR_CODES:
                 content = qr_asset(path)
@@ -2681,5 +2697,12 @@ class Server(ThreadingHTTPServer):
             return
         super().handle_error(request, client_address)
 
+def serve(port=8443):
+    import sponsor_storage
+
+    sponsor_storage.start_worker(ZHIHU.db, sponsors.render_public_logo)
+    Server(("127.0.0.1", port), Handler).serve_forever()
+
+
 if __name__ == "__main__":
-    Server(("127.0.0.1", 8443), Handler).serve_forever()
+    serve()

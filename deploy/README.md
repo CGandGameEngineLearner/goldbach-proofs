@@ -4,6 +4,8 @@
 
 主域名是 [www.goldbach.tech](https://www.goldbach.tech/)，另一个入口是 [movan.tech/goldbach](https://www.movan.tech/goldbach/)。两个入口共用本仓库的应用和任务清单。
 
+公开静态文件和审核通过的 Logo 可使用阿里云 OSS 与 CDN。配置、首次上传验证和回退步骤见[网站发布手册](site-release.md#使用-goldbach-项目的-oss-和-cdn)。
+
 | 用途 | 仓库文件 | 部署位置 |
 | --- | --- | --- |
 | HTTPS 服务、任务台、在线统计、研究指数和账号绑定 | `deploy/{server,desk,presence,landau,github_identity,zhihu_oauth}.py` | `/opt/goldbach-web/` |

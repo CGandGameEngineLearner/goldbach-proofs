@@ -31,7 +31,7 @@ sudo journalctl -u goldbach-site-release.service -n 30 --no-pager
 ```sh
 install -d -m 0755 /usr/local/libexec/goldbach
 install -d -m 0700 /opt/goldbach-site-releases
-install -m 0644 deploy/publish_site.py /usr/local/libexec/goldbach/publish_site.py
+install -m 0644 deploy/publish_site.py deploy/publish_assets.py deploy/site_assets.py deploy/public_storage.py /usr/local/libexec/goldbach/
 install -m 0644 deploy/goldbach-site-release.service deploy/goldbach-site-release.timer /etc/systemd/system/
 install -d -m 0755 /etc/systemd/system/goldbach-catalogue.service.d
 install -m 0644 deploy/goldbach-catalogue-release-lock.conf /etc/systemd/system/goldbach-catalogue.service.d/release-lock.conf
@@ -39,6 +39,73 @@ flock -w 90 /opt/goldbach-catalogues/site-release.lock /usr/bin/python3 /usr/loc
 systemctl daemon-reload
 systemctl enable --now goldbach-site-release.timer
 ```
+
+## 使用 Goldbach 项目的 OSS 和 CDN
+
+网站的发布产物在 `deploy/`。在仓库根目录预览要上传的公开文件和对象路径，无需凭据，也不会写文件或访问阿里云。
+
+```sh
+python3 deploy/publish_assets.py --root deploy --dry-run
+```
+
+两个功能默认关闭，可以分别启用。版本化的 JS、CSS、图片位于 `assets/site/<内容哈希>/`，浏览器可缓存一年。公开的参与单位及赞助单位 Logo 位于 `uploads/sponsors/<id>-<修订号>.png`，由服务端异步上传。登录、私有证明投稿、审核预览和动态 API 继续由网站处理。
+
+以后新增随版本发布的静态文件时，在 `deploy/site_assets.py` 的 `PUBLIC_FILES` 中登记文件名和 MIME 类型，并同步更新服务器上的可信发布工具。
+
+### 首次接入
+
+1. 从同一个已审核的网站版本更新上方安装命令中的四个可信发布工具，并同步 Jenkins 的可信检查脚本 `deploy/jenkins/check-site.sh`，再按正常流程发布网站代码。发布服务需要新的文件清单来安装网站模块。为两个服务安装本仓库的 `EnvironmentFile` 配置，保留服务器已有的 unit 自定义项及 drop-in，然后执行 `systemctl daemon-reload`。
+2. 用两个服务实际使用的 Python 安装可选 SDK。以下命令由服务器维护者在已审核代码的仓库根目录执行。配置模板的 `PYTHONPATH` 对应这里的安装目录。
+
+   ```sh
+   install -d -m 0755 /opt/goldbach-cdn-deps
+   /usr/bin/python3 -m pip install --target /opt/goldbach-cdn-deps -r deploy/requirements-cdn.txt
+   # 首次创建配置
+   install -m 0600 deploy/.env.example /etc/goldbach-web/cdn.env
+   ```
+
+3. 在 `cdn.env` 中填写目标 Bucket 名称、该地域的 OSS HTTPS Endpoint 和 CDN 的 HTTPS 地址。发布服务从 `/etc/goldbach-web/cdn-publisher.env` 读取凭据，图片服务从 `/etc/goldbach-web/cdn-media.env` 读取凭据。这两个文件由 root 所有，权限设为 `0600`。可以使用 ECS 实例角色，也可以注入 AccessKey 对及可选的 STS token。使用静态注入的 STS 凭据时，请在到期前更新凭据并重启长驻网站进程。字段见[配置模板](.env.example)。
+
+   | 使用方 | 本项目需要的权限 |
+   | --- | --- |
+   | 网站发布服务 | `oss:PutObject`，仅限目标 Bucket 的 `assets/site/*` |
+   | 网站图片服务 | `oss:PutObject`、`oss:DeleteObject`，仅限目标 Bucket 的 `uploads/sponsors/*`。另需对该加速域名授予 `cdn:RefreshObjectCaches` |
+   | CDN 私有回源角色 | 对上述两个对象前缀的 `oss:GetObject` |
+
+   **本地发版**。将配置模板复制为 `deploy/.env`，填写 Bucket、OSS Endpoint 和 CDN 地址。在 `deploy/.env.publisher` 中填写发布专用的 `OSS_ACCESS_KEY_ID`、`OSS_ACCESS_KEY_SECRET`。如使用 STS，还需同一份凭据的 `OSS_SESSION_TOKEN`。这两份本地配置均由 Git 忽略，凭据文件权限用 `0600`。在装有 `deploy/requirements-cdn.txt` 依赖的 Python 环境中，从仓库根目录运行 `bash deploy/upload-assets.sh`。可加 `--dry-run` 预览对象清单。也可用 `GOLDBACH_CDN_CONFIG` 和 `GOLDBACH_PUBLISHER_CONFIG` 指向自己的可信 shell 配置文件，或直接通过环境变量注入。
+
+   **自动发版**。配置发布服务的专用凭据后，将其环境中的 `GOLDBACH_PUBLISH_ASSETS` 设为 `1`，常规部署就会先上传该提交的静态资源。页面引用 CDN 的时机仍由 `GOLDBACH_STATIC_CDN` 控制。手动运行本地上传命令会直接发布资源，无需打开这两个开关。
+
+4. 保持开关为 `0`。待 CDN 已绑定覆盖加速域名的证书，并配置私有 OSS 回源和对应的回源 Host 后，在服务器用发布身份预传当前线上版本。以下命令在能读取两个配置文件的受信任 shell 中执行。脚本读取 `/opt/goldbach-web` 下的公开文件，将成功记录写入 `.static-cdn/`。
+
+   ```sh
+   (
+     set -a
+     . /etc/goldbach-web/cdn.env
+     . /etc/goldbach-web/cdn-publisher.env
+     set +a
+     /usr/bin/python3 /usr/local/libexec/goldbach/publish_assets.py --root /opt/goldbach-web
+   )
+   ```
+
+5. 用上一步输出的 `site.css` 对象路径和 CDN 控制台分配的 CNAME 做一次真实下载。下面的命令保留证书校验，可在 DNS 管理员切换前验证 CDN。将示例域名、CNAME 和对象路径替换为实际值，确认返回 200，下载内容与发布文件一致。
+
+   ```sh
+   CDN_HOST='cdn.example.com'
+   CDN_CNAME='替换为控制台提供的CNAME'
+   ASSET_KEY='替换为上一步输出的完整site.css对象路径'
+   curl -fSs --connect-to "${CDN_HOST}:443:${CDN_CNAME}:443" \
+     "https://${CDN_HOST}/${ASSET_KEY}" | cmp /opt/goldbach-web/site.css -
+   ```
+
+6. 由甲方 DNS 管理员确认已有记录的用途、完成 CNAME 切换。通过公共 DNS 再次验证上述 HTTPS 地址后，先将 `cdn.env` 的 `GOLDBACH_STATIC_CDN` 改为 `1` 并重启 `goldbach-web`。检查主站和 `/goldbach/` 镜像入口的浏览器网络面板，JS、CSS 应来自加速域名。后续每次正常发布都会在切换页面前上传对应版本；上传失败会中止本次发布，旧版本仍可用。保留旧版本对象及本地清单供回滚。
+7. 让 CDN 的 `/uploads/sponsors/*` 遵循源站缓存头（浏览器 60 秒、共享缓存 300 秒），再将 `GOLDBACH_UPLOADS_CDN` 改为 `1` 并重启网站。后台会补传历史已审核 Logo。用一张测试图走完整的提交、审核、撤展流程。审核通过且上传成功后，公开页面才使用 CDN 链接。撤展会移除页面链接，后台删除对应对象并提交 CDN 刷新；边缘刷新及浏览器已有缓存需要时间生效。失败的上传和清理会重试，可在 `journalctl -u goldbach-web` 查看。
+
+### 回退和更换目标
+
+将相应开关改为 `0` 并重启 `goldbach-web`，页面恢复原站地址。已审核图片的现有 CDN 直链仍可访问。请保留图片服务的原 Bucket、域名和凭据，以便后续撤展时删除旧对象并刷新 CDN。
+
+若确需迁移图片存储目标，先保留原目标和凭据，设置 `GOLDBACH_UPLOADS_CDN=0` 与 `GOLDBACH_DRAIN_UPLOADS=1`，重启网站。这将删除本功能在原目标发布的所有 Logo 副本，并提交缓存刷新。等状态库 `contributor-links.sqlite3` 中 `SELECT COUNT(*) FROM sponsor_cdn_objects` 返回 `0`，把清理开关恢复为 `0`，再切换目标并启用图片 CDN，后台会从审核库重新发布。
 
 ## 排障和回滚
 

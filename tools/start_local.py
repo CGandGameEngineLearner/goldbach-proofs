@@ -23,7 +23,8 @@ PORT = 18443
 URL = f"https://localhost:{PORT}"
 MODULES = (
     "server.py", "desk.py", "reductions.py", "landau.py", "presence.py",
-    "zhihu_oauth.py", "github_identity.py", "sponsors.py",
+    "zhihu_oauth.py", "github_identity.py", "sponsors.py", "qr.py", "sponsor_storage.py",
+    "public_storage.py", "site_assets.py", "publish_assets.py",
 )
 
 
@@ -153,7 +154,7 @@ def serve(root, python, no_browser):
     with logfile.open("a", encoding="utf-8") as output:
         process = subprocess.Popen(
             [str(python), "-B", "-u", "-c",
-             f"import server; server.Server(('127.0.0.1', {PORT}), server.Handler).serve_forever()"],
+             f"import server; server.serve({PORT})"],
             cwd=root / "app", env=env, stdout=output, stderr=subprocess.STDOUT,
         )
         try:

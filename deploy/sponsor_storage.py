@@ -1,0 +1,165 @@
+"""Publish moderated logo revisions to OSS, and remove revoked revisions from OSS and CDN."""
+
+import json
+import logging
+import os
+import sqlite3
+import time
+from contextlib import closing
+from threading import Thread
+
+import public_storage
+
+
+_BATCH = 12
+_RETRY_SECONDS = 60
+_LOG = logging.getLogger(__name__)
+# The read must match the wall and the public logo handler, including legacy duplicates.
+_APPROVED = """s.id = c.logo_id AND s.revision = c.revision AND s.state = 'approved'
+               AND s.participant_duplicate = 0 AND s.png IS NOT NULL"""
+PUBLISHED_URL = """CASE WHEN ? = (SELECT target FROM sponsor_cdn_target WHERE id=1)
+                   THEN (SELECT c.url FROM sponsor_cdn_objects c WHERE
+                         c.logo_id=sponsor_logos.id AND c.revision=sponsor_logos.revision) END"""
+
+
+def enabled():
+    return os.environ.get("GOLDBACH_UPLOADS_CDN") == "1"
+
+
+def draining():
+    return os.environ.get("GOLDBACH_UPLOADS_CDN") == "0" and os.environ.get("GOLDBACH_DRAIN_UPLOADS") == "1"
+
+
+def setup(db):
+    # A row is committed before any cloud write, so a restart can retry a PUT or remove its object.
+    db.execute("""CREATE TABLE IF NOT EXISTS sponsor_cdn_objects (
+                   logo_id INTEGER NOT NULL, revision INTEGER NOT NULL, url TEXT, retry_after INTEGER NOT NULL DEFAULT 0,
+                   retiring INTEGER NOT NULL DEFAULT 0,
+                   PRIMARY KEY (logo_id, revision))""")
+    db.execute("CREATE TABLE IF NOT EXISTS sponsor_cdn_target (id INTEGER PRIMARY KEY CHECK(id=1), target TEXT NOT NULL)")
+
+
+def display_target():
+    """A missing or different target always routes the page back through the local logo handler."""
+    if not enabled():
+        return None
+    try:
+        return json.dumps(public_storage.storage_target())
+    except public_storage.StorageConfigError:
+        return None
+
+
+class TargetChanged(Exception):
+    pass
+
+
+def _pin_target(db):
+    target = json.dumps(public_storage.storage_target())
+    stored = db.execute("SELECT target FROM sponsor_cdn_target WHERE id=1").fetchone()
+    if stored and stored[0] == target:
+        return
+    if db.execute("SELECT 1 FROM sponsor_cdn_objects LIMIT 1").fetchone():
+        raise TargetChanged("Restore the original OSS bucket, region and CDN URL, then drain with "
+                            "GOLDBACH_UPLOADS_CDN=0 and GOLDBACH_DRAIN_UPLOADS=1")
+    with db:
+        db.execute("INSERT OR REPLACE INTO sponsor_cdn_target(id, target) VALUES(1, ?)", (target,))
+
+
+def _retire(db, ident, revision, key):
+    # A restart or a change back to normal mode must finish deletion before reusing this URL.
+    with db:
+        db.execute("UPDATE sponsor_cdn_objects SET retiring=1, url=NULL WHERE logo_id=? AND revision=?", (ident, revision))
+    public_storage.delete_object(key)
+    # If submitting the purge fails, keep the row and retry both idempotent operations.
+    public_storage.refresh_object(key)
+    with db:
+        db.execute("DELETE FROM sponsor_cdn_objects WHERE logo_id=? AND revision=?", (ident, revision))
+
+
+def _sync_one(db, ident, revision, render, publish, drain):
+    key = f"uploads/sponsors/{ident}-{revision}.png"
+    retiring, image, name = db.execute(f"""SELECT c.retiring, s.png, s.name FROM sponsor_cdn_objects c
+                                          LEFT JOIN sponsor_logos s ON {_APPROVED}
+                                          WHERE c.logo_id=? AND c.revision=?""", (ident, revision)).fetchone()
+    if retiring or image is None or drain:
+        _retire(db, ident, revision, key)
+        return
+    if not publish:
+        return
+    url = public_storage.cdn_url(key)
+    png, mime = render(image, hd=(name == "知乎科学"))
+    public_storage.put_object(key, png, mime, "public, max-age=60, s-maxage=300")
+    # A moderator can withdraw the image while the network request is running.
+    with db:
+        saved = db.execute(f"""UPDATE sponsor_cdn_objects AS c SET url=?, retry_after=0
+                               WHERE logo_id=? AND revision=? AND EXISTS (
+                                 SELECT 1 FROM sponsor_logos s WHERE {_APPROVED})""",
+                           (url, ident, revision)).rowcount
+    if not saved:
+        _retire(db, ident, revision, key)
+
+
+def sync_batch(db_path, render):
+    """Run a bounded batch across all service processes without locking the live DB during I/O."""
+    with closing(sqlite3.connect(f"{db_path}.logo-sync", timeout=0)) as lock:
+        # The second SQLite file is a process lock. The OS releases it if a publisher crashes.
+        try:
+            lock.execute("BEGIN IMMEDIATE")
+        except sqlite3.OperationalError as error:
+            if "locked" in str(error):
+                return 0
+            raise
+        with closing(sqlite3.connect(db_path)) as db:
+            publish, drain = enabled(), draining()
+            if not publish and not db.execute("SELECT 1 FROM sponsor_cdn_objects LIMIT 1").fetchone():
+                return 0
+            _pin_target(db)
+            if publish:
+                # Enroll both existing and newly approved revisions. An idle poll only reads.
+                new = db.execute("""SELECT s.id, s.revision FROM sponsor_logos s
+                                    WHERE s.state='approved' AND s.participant_duplicate=0
+                                    AND s.png IS NOT NULL AND NOT EXISTS (
+                                      SELECT 1 FROM sponsor_cdn_objects c
+                                      WHERE c.logo_id=s.id AND c.revision=s.revision) LIMIT ?""",
+                                 (_BATCH,)).fetchall()
+                if new:
+                    with db:
+                        db.executemany("INSERT OR IGNORE INTO sponsor_cdn_objects(logo_id, revision) VALUES(?,?)", new)
+            due = db.execute(f"""SELECT c.logo_id, c.revision FROM sponsor_cdn_objects c
+                                 LEFT JOIN sponsor_logos s ON {_APPROVED}
+                                 WHERE c.retry_after <= ? AND (s.id IS NULL OR c.retiring OR ? OR (? AND c.url IS NULL))
+                                 ORDER BY s.id IS NOT NULL, c.logo_id, c.revision LIMIT ?""",
+                             (int(time.time()), drain, publish, _BATCH)).fetchall()
+            for ident, revision in due:
+                try:
+                    _sync_one(db, ident, revision, render, publish, drain)
+                except Exception as error:
+                    # Never log a signed request or SDK response carrying credential material.
+                    _LOG.warning("CDN sync for logo %s revision %s will retry (%s)",
+                                 ident, revision, type(error).__name__)
+                    with db:
+                        db.execute("UPDATE sponsor_cdn_objects SET retry_after=? WHERE logo_id=? AND revision=?",
+                                   (int(time.time()) + _RETRY_SECONDS, ident, revision))
+            return len(due)
+
+
+def start_worker(db_path, render):
+    if not enabled():
+        with closing(sqlite3.connect(db_path)) as db:
+            if not db.execute("SELECT 1 FROM sponsor_cdn_objects LIMIT 1").fetchone():
+                return
+
+    def run():
+        while True:
+            try:
+                if sync_batch(db_path, render) == _BATCH:
+                    continue
+            except TargetChanged as error:
+                _LOG.error("%s", error)
+                time.sleep(_RETRY_SECONDS)
+                continue
+            except Exception as error:
+                _LOG.warning("Logo CDN worker will retry (%s)", type(error).__name__)
+            time.sleep(5)
+
+    Thread(target=run, name="sponsor-cdn", daemon=True).start()

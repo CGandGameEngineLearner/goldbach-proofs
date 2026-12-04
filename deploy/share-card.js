@@ -6,7 +6,9 @@
 (function () {
   'use strict';
 
-  const BASE = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
+  const script = document.currentScript;
+  const siteScript = script?.src && new URL(script.dataset.siteScript || script.src, document.baseURI);
+  const BASE = siteScript ? new URL('.', siteScript).href : '';
   const W = 1080, BASE_H = 1440, SCALE = 2, M = 48;
 
   // deploy/site.css :root
