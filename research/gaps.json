@@ -13547,6 +13547,48 @@
       "role": "lemma"
     },
     {
+      "id": "L-goldbach-divisors-subpoly",
+      "file": "lean/Conjectures/Goldbach/DivisorsSubpoly.lean",
+      "module": "Conjectures.Goldbach.DivisorsSubpoly",
+      "statement": "by classical exact ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ((Nat.divisors n).card : ℝ) ≤ C * (n : ℝ) ^ ε",
+      "plain_statement": {
+        "zh": "除数函数 τ(n) 具次多项式增长：对任意实 ε>0 存在 C>0，使对所有自然数 n 有 τ(n) ≤ C·n^ε。",
+        "en": "The divisor-count function grows sub-polynomially: for every real ε>0 there is C>0 with τ(n) ≤ C·n^ε for all natural n."
+      },
+      "brief": {
+        "zh": "这是本库首个 Wigert/Ramanujan 型除数上界（不使用对数：按 2^δ 阈值分裂素因子，小数用几何 Bernoulli 界吸收、大素数直接走估值分裂），已由 Conjectures.Goldbach.DivisorsSubpoly 完整证明。可作为可信 import 复用于需要重证弱版本的任务（如多处重复的 evalFiberCard 上界），避免重复劳动。",
+        "en": "The first Wigert/Ramanujan divisor bound in this library (log-free: split prime factors at a 2^δ threshold, absorb small primes via a geometric Bernoulli bound, handle large primes directly through the valuation split), fully proved in Conjectures.Goldbach.DivisorsSubpoly. Reusable as a trusted import by tasks that re-prove weak variants (e.g. duplicated evalFiberCard upper bounds), avoiding redundant work."
+      },
+      "program": "exceptions",
+      "track": "exceptions",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8023"
+    },
+    {
+      "id": "L-goldbach-cubic-energy-negatives",
+      "file": "lean/Conjectures/Goldbach/CubicEnergyNegatives.lean",
+      "module": "Conjectures.Goldbach.CubicEnergyNegatives",
+      "statement": "by classical exact (let slice2 := fun (P : Polynomial ℤ) (x9 : Finset ℕ) (c : ℤ) => Finset.filter (fun q : (ℕ × ℕ) × (ℕ × ℕ) => P.eval (q.1.1 : ℤ) + P.eval (q.1.2 : ℤ) - P.eval (q.2.1 : ℤ) - P.eval (q.2.2 : ℤ) = c) (Finset.product (Finset.product x9 x9) (Finset.product x9 x9)); let slice2Off := fun (P : Polynomial ℤ) (x9 : Finset ℕ) (c : ℤ) => Finset.filter (fun q : (ℕ × ℕ) × (ℕ × ℕ) => q.1.1 ≠ q.2.1 ∧ q.1.1 ≠ q.2.2 ∧ q.1.2 ≠ q.2.1 ∧ q.1.2 ≠ q.2.2) (slice2 P x9 c); let hEnergy := fun (P : Polynomial ℤ) => ∀ δ : ℝ, (0 : ℝ) < δ → ∃ C : ℝ, (0 : ℝ) < C ∧ ∀ s : Finset ℕ, ∀ c : ℤ, ((slice2Off P s c).card : ℝ) ≤ C * (s.card : ℝ) ^ δ; ¬ hEnergy ((Polynomial.X : Polynomial ℤ) ^ (3 : ℕ)))",
+      "plain_statement": {
+        "zh": "否定 X^3 的加法能量假设：不存在对所有窗口与平移一致成立的次多项式双项切片上界。",
+        "en": "Refute the additive-energy hypothesis for X^3: no sub-polynomial two-term-slice bound holds uniformly over all windows and shifts."
+      },
+      "brief": {
+        "zh": "对固定三次式 X^3，出租车线恒等式 (6s−5)^3+(3s+2)^3=(6s−3)^3+(3s−6)^3+126 使 c=126 的双项切片在窗口 Icc 1 (6K) 上至少线性（Θ(K)）增长，在指数 δ=1/2 处违反任何 |s|^δ 上界，从而彻底排除针对 X^3 的次多项式双项切片假设族。配合 Conjectures.Cuts.ScratchCubicAll（同一负结果对每一个整数三次多项式成立），表明次多项式切片假设对全部三次式族失效。",
+        "en": "For the fixed cubic X^3, the taxicab-line identity (6s−5)^3+(3s+2)^3=(6s−3)^3+(3s−6)^3+126 makes the level-126 two-term slice on Icc 1 (6K) grow at least linearly (Θ(K)), violating any |s|^δ bound at exponent δ=1/2, and thus kills the sub-polynomial two-term-slice hypothesis family for X^3. Combined with Conjectures.Cuts.ScratchCubicAll (the same negative holds for every integer cubic), this shows sub-polynomial slice hypotheses fail for all cubics."
+      },
+      "program": "exceptions",
+      "track": "exceptions",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8023"
+    },
+    {
       "id": "L-goldbach-endgame",
       "statement": "let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0; let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); let S := fun (n : ℕ) (w : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (w k:ℂ)*E ((k:ℝ)*t)); let Q := fun n : ℕ => (Nat.log 2 (n+2))^2; let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let low := fun (n k : ℕ) => if k^3≤n then w k else 0; let high := fun (n k : ℕ) => w k-low n k; let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t); let I := fun (n:ℕ) (a b:ℕ→ℝ) => intervalIntegral (fun t => (arcs n)ᶜ.indicator (fun u => S n a u*S n b u*E (-(n:ℝ)*u)) t) (0:ℝ) 1 MeasureTheory.volume; let minor := fun n : ℕ => intervalIntegral (fun t => (arcs n)ᶜ.indicator (fun t => (S n w t)^2*E (-(n:ℝ)*t)) t) (0:ℝ) 1 MeasureTheory.volume; let major := fun n : ℕ => intervalIntegral (fun t => (arcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume; (((∃ (c : ℝ) (N : ℕ), 0<c ∧ ∀ n : ℕ, N≤n → Even n → c*(n:ℝ) ≤ (major n).re) → (∀ e : ℝ, 0<e → ∃ N : ℕ, ∀ n : ℕ, N≤n → Even n → -(e*(n:ℝ)) ≤ (minor n).re) → ∃ N : ℕ, ∀ n : ℕ, N≤n → Even n → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p+q=n)) → ((∃ (c : ℝ) (N : ℕ), 0<c ∧ ∀ n : ℕ, N≤n → Even n → c*(n:ℝ) ≤ (major n).re)) → (∀ n:ℕ, I n w w=I n (low n) (low n)+2*I n (low n) (high n)+I n (high n) (high n)) → (∀ e:ℝ, 0<e → ∃ N:ℕ, ∀ n:ℕ, N≤n → ‖I n (low n) (low n)‖≤e*(n:ℝ)) → (∀ e:ℝ, 0<e → ∃ N:ℕ, ∀ n:ℕ, N≤n → ‖I n (low n) (high n)‖≤e*(n:ℝ)) → (∀ e:ℝ, 0<e → ∃ N:ℕ, ∀ n:ℕ, N≤n → Even n → -(e*(n:ℝ))≤(I n (high n) (high n)).re) → ∃ N:ℕ, ∀ n:ℕ, N≤n → Even n → ∃ p q:ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p+q=n",
       "plain_statement": {
