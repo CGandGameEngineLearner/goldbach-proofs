@@ -42,6 +42,7 @@ install -m 0555 "${CARGO_TARGET_DIR:-target}/release/examples/goldbach_judge" "$
 install -m 0555 "${CARGO_TARGET_DIR:-target}/release/leck" "$build/bundle/leck"
 install -m 0555 .lake/build/bin/goldbach-policy "$build/bundle/policy"
 install -m 0555 "$here/worker" "$build/bundle/worker"
+python3 "$here/test_reduction.py" "$build/bundle/driver" "$build/bundle/policy"
 python3 "$here/../leck_authority.py" seal "$repo" "$build/bundle"
 mkdir -p "$(dirname -- "$dest")"
 cp -R -- "$build/bundle" "$dest"
