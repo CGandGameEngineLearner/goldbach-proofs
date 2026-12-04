@@ -1,6 +1,6 @@
 {
-  "version": "0.3.2",
-  "revision": "c542651ebcf8233b0fe987f89d8b7a804bc822b0",
+  "version": "0.3.3",
+  "revision": "503884b4e2f3532f33d767892ff8d299fd7d3cea",
   "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
   "image": "docker.m.daocloud.io/library/ubuntu@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b"
 }

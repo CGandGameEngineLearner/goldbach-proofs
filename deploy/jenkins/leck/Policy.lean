@@ -65,19 +65,16 @@ unsafe def judge (v : Leck.VerifiedModule) (thm : TheoremVal) (goal : Leck.Goal)
   unless extra.isEmpty do return .error (refusal "axiom" s!"unapproved axioms {extra.toList}")
   if goal.levels.length != thm.levelParams.length then return .error (refusal "statement" "universe arity differs")
   let mut children : Array (Expr × String) := #[]
-  if kind != "check" then
+  if kind == "reduce" then
     let stmtEnv ← v.goalEnvironment
     let source ← IO.ofExcept (request.getObjValAs? String "statement")
     let original ← Leck.prepareGoal stmtEnv source
     unless original.levels.length == thm.levelParams.length do return .error (refusal "statement" "universe arity differs")
     let recorded := original.type.instantiateLevelParams original.levels (thm.levelParams.map mkLevelParam)
-    let mut expected := mkApp (mkConst ``Not) recorded
-    if kind == "reduce" then
-      match ← reduction v thm original stmtEnv with
-      | .error why => return .error why
-      | .ok cs =>
-        children := cs
-        expected := cs.foldr (fun (t, _) b => mkForall `h .default t b) recorded
+    match ← reduction v thm original stmtEnv with
+    | .error why => return .error why
+    | .ok cs => children := cs
+    let expected := children.foldr (fun (t, _) b => mkForall `h .default t b) recorded
     match Leck.matchesGoal v.env thm { original with levels := thm.levelParams, type := expected } with
     | .ok true => pure ()
     | .ok false => return .error (refusal "statement" "theorem differs from catalogue judgment")

@@ -1,6 +1,6 @@
 # Goldbach 源码核验
 
-Goldbach 可以用 Leck v0.3.2 核验已编译的投稿。首次启用前可让两个核验器消费同一份 `.olean`，比较裁决、依赖源码摘要、有序子题和双语描述。默认裁决方为 CheckLemma。
+Goldbach 可以用 Leck v0.3.3 核验已编译的投稿。首次启用前可让两个核验器消费同一份 `.olean`，比较裁决、依赖源码摘要、有序子题和双语描述。默认裁决方为 CheckLemma。
 
 ```mermaid
 flowchart LR
@@ -16,6 +16,8 @@ flowchart LR
 ```
 
 Leck 根据产物的实际导入图核验依赖，每次重新重放投稿目标。证明须匹配官方命题，反驳须匹配其否定。拆题先从已验定理读出有序前提，再在同一份定理上见证由这些前提和官方父题构成的完整命题。平台规则复用 CheckLemma 的拆题和公理检查规则。自动组装走同一个源码入口。私有票据、KProof 初验与导出、提交者归属和发布队列仍由 Goldbach 管理。
+
+反驳任务只签发一次官方命题 `P`。Leck 内核用同一份已冻结的表达式构造并核对 `Not P`。控制器从回执中核对运算符 `Not`、原题身份及题面来源。已缓存的原题可以直接使用，重启判题进程后也无需为核对否定式重新载入 Mathlib 的语法扩展。
 
 ## 选择运行方式
 
@@ -56,7 +58,7 @@ python3 deploy/jenkins/leck_authority.py admit \
 | `GOLDBACH_LECK_IMPORTS` | 可选的公开 GRH 只读快照，路径末尾是发布器给出的 SHA-256。目录独立于可写内核缓存，由控制器发布，判题容器只读挂载。 |
 | `GOLDBACH_LECK_SOCKET` | 可选的节点本地常驻服务套接字。未设置时，每份投稿启用一个独立核验容器。 |
 
-保留现有 `GOLDBACH_LEAN_DEP_CACHE`。社区编译键和读取位置沿用原实现。Leck 自己的内核产物写入 `GOLDBACH_LECK_STORE`，首次遇到某组依赖时生成。该目录可能含有未公开的投稿，只在受信核验进程间共享。软件补丁升级能否复用这些产物取决于 Leck 的内核缓存格式、工具链、架构、基础库、编译产物及其依赖身份。新投稿目标每次接受前均须有新的内核见证。[Leck 缓存格式](https://github.com/Goldbach-Proofs/leck/blob/v0.3.2/docs/artifact-cache.md)
+保留现有 `GOLDBACH_LEAN_DEP_CACHE`。社区编译键和读取位置沿用原实现。Leck 自己的内核产物写入 `GOLDBACH_LECK_STORE`，首次遇到某组依赖时生成。该目录可能含有未公开的投稿，只在受信核验进程间共享。软件补丁升级能否复用这些产物取决于 Leck 的内核缓存格式、工具链、架构、基础库、编译产物及其依赖身份。新投稿目标每次接受前均须有新的内核见证。[Leck 缓存格式](https://github.com/Goldbach-Proofs/leck/blob/v0.3.3/docs/artifact-cache.md)
 
 已在离线验收中预热 `Main` 时，可以用经校验的公开 GRH 依赖副本初始化新库。以下命令在首次启动核验器前执行，`SEED` 包含 `store/records` 和 `store/objects`，`NEW_STORE` 是尚不存在的新路径。保留原始副本供以后复查。
 

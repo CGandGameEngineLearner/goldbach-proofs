@@ -148,6 +148,12 @@ def decode(result, module, kind, stmt, expected, proof, project, request_id, fou
         if (not HEX.fullmatch(reference)
                 or row["reference_source"] != {"format": 1, "foundation": foundation, "text": stmt}):
             raise JudgeError("Judge did not issue the registered proposition")
+        if kind == "refute" and r.get("code") in {"matched", "goal_mismatch", "host_policy"}:
+            application = {"operator": "Not", "argument": reference, "argument_source": row["reference_source"]}
+            applied_key = digest(["leck.goal.application.v1", "Not", reference])
+            if (r.get("goal_application") != application or "goal_source" in r
+                    or r.get("goal") != applied_key or row.get("effective_goal") != applied_key):
+                raise JudgeError("Refutation witness is not bound to the negation of the registered proposition")
         if result.returncode == 1 and r["outcome"] == "rejected":
             code = r.get("code")
             if r.get("stage") == "inspection":
@@ -198,7 +204,8 @@ def decode(result, module, kind, stmt, expected, proof, project, request_id, fou
                     or ins["value"] != manifest["children"]):
                 raise JudgeError("Cut inspection differs from the witnessed premises")
             expected = " → ".join(f"({p})" for p in [*manifest["children"], stmt])
-        if (r["goal_source"] != {"format": 1, "foundation": foundation, "text": expected}
+        if kind != "refute" and ("goal_application" in r
+                or r["goal_source"] != {"format": 1, "foundation": foundation, "text": expected}
                 or r["goal"] != row["effective_goal"] or (kind == "check" and r["goal"] != reference)):
             raise JudgeError("Witness uses a different proposition or context")
         stats = {"reused": sum(m["state"] == "reused" for m in r["modules"]),

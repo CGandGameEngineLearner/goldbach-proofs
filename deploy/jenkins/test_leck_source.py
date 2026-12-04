@@ -47,11 +47,13 @@ class JudgeContract(unittest.TestCase):
 
     def decode(self, report, code=0, kind="check", token="id"):
         row = {"line": 3, "id": token, "report": report, "reference_goal": "1" * 64,
-               "effective_goal": "2" * 64 if kind == "reduce" else "1" * 64,
+               "effective_goal": (authority.digest(["leck.goal.application.v1", "Not", "1" * 64])
+                                  if kind == "refute" else "2" * 64 if kind == "reduce" else "1" * 64),
                "reference_source": {"format": 1, "foundation": self.foundation, "text": self.goal}}
         stdout = json.dumps({"issued_imports": 0}) + "\n" + json.dumps(row)
         return judge.decode(subprocess.CompletedProcess("judge", code, stdout), self.module, kind,
-                            self.goal, self.goal, b"submitted", self.root, "id", self.foundation)
+                            self.goal, f"¬ ({self.goal})" if kind == "refute" else self.goal,
+                            b"submitted", self.root, "id", self.foundation)
 
     def test_fresh_checked_target_and_original_source_hashes(self):
         manifest, stats, _, _, _ = self.decode(self.report)
@@ -80,6 +82,26 @@ class JudgeContract(unittest.TestCase):
         for field, wrong in (("reference", "b" * 64), ("value", children[::-1]), ("inspector", "unknown")):
             with self.subTest(field=field), self.assertRaises(judge.JudgeError):
                 self.decode({**r, "inspection": {**r["inspection"], field: wrong}}, kind="reduce")
+
+    def test_refutation_binds_the_operator_and_the_frozen_catalogue_proposition(self):
+        r = copy.deepcopy(self.report)
+        source = r.pop("goal_source")
+        application = {"operator": "Not", "argument": r["goal"], "argument_source": source}
+        r["goal_application"] = application
+        r["goal"] = authority.digest(["leck.goal.application.v1", "Not", application["argument"]])
+        r["policy"][-1] = f"ACCEPTED (refute): {self.module}; axioms []"
+        _, _, effective, parent, applied = self.decode(r, kind="refute")
+        self.assertEqual((effective, parent, applied), (judge.sha("¬ (True)".encode()), "1" * 64, r["goal"]))
+        rejected = {**r, "outcome": "rejected", "code": "goal_mismatch", "matches_goal": False}
+        with self.assertRaisesRegex(judge.JudgeRejected, "statement"):
+            self.decode(rejected, 1, kind="refute")
+        for report, code in ((r, 0), (rejected, 1)):
+            for change in ({"goal": application["argument"]}, {"goal_source": source},
+                           {"goal_application": None}, {"goal_application": {**application, "operator": "id"}},
+                           {"goal_application": {**application, "argument": "f" * 64}},
+                           {"goal_application": {**application, "argument_source": {**source, "text": "False"}}}):
+                with self.subTest(code=code, change=change), self.assertRaises(judge.JudgeError):
+                    self.decode({**report, **change}, code, kind="refute")
 
     def test_resource_limits_and_incomplete_reports_do_not_refuse_a_proof(self):
         for code in (2, 124, 125, 137):

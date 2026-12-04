@@ -84,7 +84,7 @@ fn judge(
     let goal_started = Instant::now();
     let parent = session.prepare_goal(&statement)?;
     let goal_ms = goal_started.elapsed().as_millis();
-    let policy = json!({"kind": sub.kind, "statement": statement});
+    let mut policy = json!({"kind": sub.kind});
     // The SDK freezes an elaborated goal object. Its identity includes that
     // object's digest as well as its source index. Return the issued handle.
     let mut row = json!({"reference_goal": parent.key(), "reference_source": parent.source(), "pinned_imports": 0});
@@ -105,10 +105,10 @@ fn judge(
     let module_ms = module_started.elapsed().as_millis();
     let effective_started = Instant::now();
     let mut inspection = None;
-    let effective_text = match sub.kind {
-        Kind::Check => None,
-        Kind::Refute => Some(format!("¬ ({statement})")),
+    let effective = match sub.kind {
+        Kind::Check | Kind::Refute => None,
         Kind::Reduce => {
+            policy["statement"] = json!(statement);
             let inspected = checked.theorem(&sub.theorem).inspect_with(
                 "goldbach.premises/v1",
                 &parent,
@@ -133,19 +133,19 @@ fn judge(
                 .collect::<Vec<_>>()
                 .join(" → ");
             inspection = Some(inspected);
-            Some(effective)
+            Some(checked.prepare_goal(&effective)?)
         }
     };
-    let effective = match effective_text {
-        Some(text) => checked.prepare_goal(&text)?,
-        None => parent,
-    };
-    row["effective_goal"] = json!(effective.key());
     let effective_ms = effective_started.elapsed().as_millis();
     let theorem_started = Instant::now();
-    let theorem = checked
-        .theorem(&sub.theorem)
-        .check_with_policy(&effective, &policy);
+    let mut target = checked.theorem(&sub.theorem);
+    let theorem = match sub.kind {
+        Kind::Refute => target.check_application_with_policy(&parent, "Not", &policy),
+        Kind::Check | Kind::Reduce => {
+            target.check_with_policy(effective.as_ref().unwrap_or(&parent), &policy)
+        }
+    };
+    row["effective_goal"] = json!(theorem.goal);
     row["stages_ms"] = json!({"reference_goal": goal_ms, "module": module_ms,
         "effective_goal_and_inspection": effective_ms, "theorem_and_policy": theorem_started.elapsed().as_millis()});
     let mut report = serde_json::to_value(theorem)?;
