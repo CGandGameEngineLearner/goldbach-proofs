@@ -37658,6 +37658,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p329",
+        "plain_statement": {
+          "zh": "Erdős #329 · 无穷 Sidon 集的归一化计数上极限能否达到一",
+          "en": "Erdős #329 · Attainment of the upper limit one for the normalized counting function of an infinite Sidon set"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/329 。无穷 Sidon 集的归一化计数上极限能否达到一。 候选答案采用 Erdős 与 Krückeberg 猜想的 1。上界对所有 Sidon 集成立，达到上界须由同一个无穷 Sidon 集实现。将二元和按加数从小到大计数，允许两个加数相同。",
+          "en": "Suppose $A\\subseteq \\mathbb{N}$ is a Sidon set. How large can\\[\\limsup_{N\\to \\infty}\\frac{\\lvert A\\cap \\{1,\\ldots,N\\}\\rvert}{N^{1/2}}\\]be? Original question: https://www.erdosproblems.com/329 The proposed answer is the Erdős–Krückeberg conjectured maximum of one. Every Sidon set must satisfy the upper bound, and one fixed infinite Sidon set must attain it along arbitrarily large scales. Unordered pair sums include equal summands."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet sidon (A : Set ℕ) : Prop := ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A,\n  a ≤ b → c ≤ d → a + b = c + d → a = c ∧ b = d\nlet ratio (A : Set ℕ) (N : ℕ) :=\n  (((Finset.Icc 1 N).filter (fun a ↦ a ∈ A)).card : ℝ) / Real.sqrt N\n(∀ A : Set ℕ, sidon A → ∀ ε : ℝ, 0 < ε →\n  ∀ᶠ N : ℕ in atTop, ratio A N ≤ 1 + ε) ∧\n  ∃ A : Set ℕ, A.Infinite ∧ sidon A ∧ ∀ ε : ℝ, 0 < ε →\n    ∃ᶠ N : ℕ in atTop, 1 - ε < ratio A N\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/329.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P329.lean",
+        "module": "Conjectures.Erdos.P329",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p332",
         "plain_statement": {
           "zh": "Erdős #332 · 保证反复出现的差有界间隔的条件",
@@ -43850,6 +43870,12 @@
             "id": "L-erdos-p326",
             "zh": "Erdős #326 · 二阶极小加法基的二次增长",
             "en": "Erdős #326 · Quadratic growth of a minimal additive basis of order two",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p329",
+            "zh": "Erdős #329 · 无穷 Sidon 集的归一化计数上极限能否达到一",
+            "en": "Erdős #329 · Attainment of the upper limit one for the normalized counting function of an infinite Sidon set",
             "route_source": "problems"
           },
           {
