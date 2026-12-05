@@ -1831,6 +1831,32 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 )
             p67 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=? AND attempt=1", (run67,)).fetchone()[0])
             self.assertEqual(p67["verdict"], "REJECTED")
+
+            # Stage-1 KProof REJECTED whose finally unlink of work/proof.kproof raises OSError also keeps REJECTED (exit 1).
+            io_head_s1 = "3" * 40
+            mk_bundle(68, io_head_s1)
+            w68 = root / "w68"
+            w68.mkdir()
+            kp_rej = MagicMock()
+            kp_rej.verify_kproof.side_effect = formal_proof.ProofRejected("REJECTED (kproof): bad term")
+
+            def fail_work_kproof_unlink(path_self, *args, **kwargs):
+                if path_self == w68 / "proof.kproof":
+                    raise OSError("EIO removing temp work kproof")
+                return orig_unlink(path_self, *args, **kwargs)
+
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_diagnostic"), \
+                 patch.object(Path, "unlink", fail_work_kproof_unlink):
+                run68 = judge(
+                    db, None, 68, w68, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=subs, kproof_worker=kp_rej,
+                )
+            p68 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=? AND attempt=1", (run68,)).fetchone()[0])
+            self.assertEqual(p68["verdict"], "REJECTED")
             db.close()
 
         # 5) Custom context-manager guard whose acquire(blocking, timeout) returns None keeps __enter__/__exit__

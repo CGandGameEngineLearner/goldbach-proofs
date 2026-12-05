@@ -286,6 +286,13 @@ def _remove_bundle_if_unused(db, job_id, head, bundle_dir):
             db.commit()
 
 
+def _unlink_work_kproof(work):
+    try:
+        (work / "proof.kproof").unlink(missing_ok=True)
+    except OSError:
+        logging.warning("Could not remove temporary work kproof in %s", work, exc_info=True)
+
+
 def _cleanup_after_verdict(db, job_id, head, bundle_dir, *, verdict, is_shared):
     """Best-effort post-verdict cleanup that never overrides an already-persisted verdict."""
     try:
@@ -443,7 +450,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
         # ProofCancelled records a non-terminal ERROR (leaving the Desk lease re-authorizable,
         # and receive-webhook reuses an existing submissions/<head> directory), so leave the
         # original bundle directory intact and remove only this run's temporary working copy.
-        (work / "proof.kproof").unlink(missing_ok=True)
+        _unlink_work_kproof(work)
         raise ProofCancelled("Proof check superseded by a newer submission")
 
     stage1_passed = False
@@ -483,7 +490,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                 _cleanup_after_verdict(db, job_id, head, bundle_dir, verdict="REJECTED", is_shared=is_shared)
                 return run_id
         finally:
-            (work / "proof.kproof").unlink(missing_ok=True)
+            _unlink_work_kproof(work)
 
         if not kproof_fallback:
             stage1_passed = True
@@ -494,7 +501,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                     throttled = True
             fast_track = not throttled
     else:
-        (work / "proof.kproof").unlink(missing_ok=True)
+        _unlink_work_kproof(work)
 
     if fast_track:
         slot_guard = None
