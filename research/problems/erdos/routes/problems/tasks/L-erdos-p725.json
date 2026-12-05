@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p725",
+  "plain_statement": {
+    "zh": "Erdős #725 · 任意行数的带标号拉丁矩形渐近计数",
+    "en": "Erdős #725 · Asymptotic count of labelled Latin rectangles at every height"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/725 。任意行数的带标号拉丁矩形渐近计数。 候选渐近式覆盖所有随列数变化的行数，方阵在 n−1 行处取公式值。已用 Lean 核对本站声明与上游命题相等。数学审核见 #7850。",
+    "en": "Give an asymptotic formula for the number of $k\\times n$ Latin rectangles. Original question: https://www.erdosproblems.com/725 The proposed asymptotic covers arbitrary height sequences, evaluating the formula at n−1 for squares. A Lean equivalence check compares the two propositions. Answer review #7850."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet L (k n : ℕ) := Nat.card {M : Fin k → Fin n → Fin n //\n  (∀ i, Function.Injective (M i)) ∧ ∀ j, Function.Injective (fun i => M i j)}\nlet phi (k n : ℕ) : ℝ :=\n  (n.factorial : ℝ)^k * ((n.factorial : ℝ) / ((n-k).factorial : ℝ))^(2*n) *\n    (((n-k)*n).factorial : ℝ) / ((n*n).factorial : ℝ) *\n    Real.exp (-(k : ℝ)/2 + (k : ℝ)/(3*(n : ℝ)))\n∀ k : ℕ → ℕ, (∀ n, k n ≤ n) →\n  Asymptotics.IsEquivalent atTop (fun n => (L (k n) n : ℝ))\n    (fun n => if k n < n then phi (k n) n else phi (n-1) n)\n)",
+  "source": "https://github.com/MrMineev/erdos725/blob/d9d0cd8f43019b9150cb2507dca443b586d1ee3a/Erdos725Target.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
