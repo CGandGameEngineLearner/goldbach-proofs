@@ -11,6 +11,9 @@
 # Private lease records from older checkouts
 .goldbach/
 
+# Local markers for uploads of immutable public website assets
+.static-cdn/
+
 # Local credentials, private keys and downloaded certificate bundles
 .env
 .env.*

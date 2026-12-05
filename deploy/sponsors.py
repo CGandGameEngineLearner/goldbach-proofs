@@ -16,6 +16,9 @@ from urllib.parse import urlsplit
 
 from PIL import Image, UnidentifiedImageError
 
+import image_cdn
+import sponsor_storage
+
 DESK = "/auth/zhihu/sponsors"
 STYLE = "/sponsor-settings.css"
 SCRIPT = "/sponsor-upload.js"
@@ -93,6 +96,7 @@ def setup(db):
                       WHERE kind='participant' AND participant_duplicate=0""")
         # An older table only gains the column above, so the kind index waits for the migration.
         db.execute("CREATE INDEX IF NOT EXISTS sponsor_kind ON sponsor_logos(kind,state,id)")
+        sponsor_storage.setup(db)
 
 
 def kind_param(value):
@@ -252,13 +256,13 @@ def coinitiator_lockup(path, lang, prefix):
         try:
             with closing(sqlite3.connect(path)) as db:
                 row = db.execute(
-                    f"SELECT id, revision, website FROM sponsor_logos "
+                    f"SELECT id, revision, website, {sponsor_storage.PUBLISHED_URL} FROM sponsor_logos "
                     f"WHERE state='approved' AND participant_duplicate=0 AND name='知乎科学' "
-                    f"ORDER BY {DISPLAY_ORDER} LIMIT 1"
+                    f"ORDER BY {DISPLAY_ORDER} LIMIT 1", (sponsor_storage.display_target(),)
                 ).fetchone()
                 if row:
-                    ident, revision, website = row
-                    logo_path = f"{prefix}sponsors/logo/{ident}-{revision}.png"
+                    ident, revision, website, cdn_url = row
+                    logo_path = sponsor_storage.display_url(ident, revision, prefix, cdn_url)
                     if website:
                         co_url = website
                 if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='links'").fetchone():
@@ -275,7 +279,7 @@ def coinitiator_lockup(path, lang, prefix):
     initiator_role = "发起人" if zh else "Initiator"
     co_role = "联合发起：" if zh else "Co-initiator:"
     co_content = (
-        f'<img class="coinitiator-logo" src="{logo_path}" alt="{co_name}" loading="eager">'
+        f'<img class="coinitiator-logo" src="{escape(logo_path)}" alt="{co_name}" loading="eager">'
         if logo_path else f'<strong>{co_name}</strong>'
     )
     return (
@@ -322,18 +326,19 @@ def footer_credit(path, lang, prefix):
 
 def wall(path, lang, prefix):
     with closing(sqlite3.connect(path)) as db:
-        rows = db.execute(f"SELECT id,name,website,kind,revision FROM sponsor_logos "
-                          f"WHERE state='approved' AND participant_duplicate=0 ORDER BY {DISPLAY_ORDER}").fetchall()
+        rows = db.execute(f"SELECT id,name,website,kind,revision,{sponsor_storage.PUBLISHED_URL} FROM sponsor_logos "
+                          f"WHERE state='approved' AND participant_duplicate=0 ORDER BY {DISPLAY_ORDER}",
+                          (sponsor_storage.display_target(),)).fetchall()
     zh = lang == "zh"
     sections = []
     for kind, meta in KINDS.items():
         cards = []
-        for ident, name, website, row_kind, revision in rows:
+        for ident, name, website, row_kind, revision, cdn_url in rows:
             if (row_kind or "participant") != kind:
                 continue
             alt = escape(name) if website else ""
-            image = (f'<img loading="lazy" decoding="async" '
-                     f'src="{prefix}sponsors/logo/{ident}-{revision}.png" alt="{alt}">')
+            image_url = sponsor_storage.display_url(ident, revision, prefix, cdn_url)
+            image = f'<img loading="lazy" decoding="async" src="{escape(image_url)}" alt="{alt}">'
             if website:
                 image = website_link(website, image)
             cards.append(f'<figure>{image}<figcaption>{escape(name)}</figcaption></figure>')
@@ -358,6 +363,7 @@ def public_logo_record(path, ident, revision=None):
 
 
 def settings_page(status, lang, title, content):
+    icon = image_cdn.asset_url("goldbach-icon.svg") or "/goldbach-icon.svg"
     back = "返回研究台" if lang == "zh" else "Research desk"
     toggle_label = "跟随系统" if lang == "zh" else "System"
     toggle_description = "当前主题为跟随系统" if lang == "zh" else "Color theme is System"
@@ -376,9 +382,9 @@ def settings_page(status, lang, title, content):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f2e9"><script src="/theme.js"></script>
 <title>{title} · {back}</title><link rel="stylesheet" href="{STYLE}"><script src="{SCRIPT}" defer></script>
-<link rel="icon" href="/goldbach-icon.svg"></head><body>
+<link rel="icon" href="{icon}"></head><body>
 <header><div class="shell masthead"><a href="/?lang={lang}">
-<img src="/goldbach-icon.svg" width="40" height="40" alt=""><span>{back}</span></a>{toggle_btn}</div></header>
+<img src="{icon}" width="40" height="40" alt=""><span>{back}</span></a>{toggle_btn}</div></header>
 <main class="shell"><h1>{title}</h1>{content}</main></body></html>"""
     return status, {"Content-Type": "text/html; charset=utf-8"}, html.encode()
 

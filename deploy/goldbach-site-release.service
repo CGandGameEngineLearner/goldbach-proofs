@@ -4,6 +4,8 @@ After=network-online.target
 
 [Service]
 Type=oneshot
+EnvironmentFile=-/etc/goldbach-web/cdn.env
+EnvironmentFile=-/etc/goldbach-web/cdn-publisher.env
 ExecStart=/usr/bin/flock -w 90 /opt/goldbach-catalogues/site-release.lock /usr/bin/python3 /usr/local/libexec/goldbach/publish_site.py
 TimeoutStartSec=5min
 UMask=0022

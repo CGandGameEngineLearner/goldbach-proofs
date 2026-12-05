@@ -27,12 +27,16 @@ import reductions
 from landau import BASELINE, exponent_record
 from presence import SitePresence
 from zhihu_oauth import BASE as ZHIHU_PATH, ZhihuOAuth
+import image_cdn
 import qr
+import site_assets
+from qr import qr_asset
 import sponsors
 
 SPONSOR_UPLOAD_SLOT = BoundedSemaphore(1)
 
 ROOT = Path(__file__).resolve().parent
+QR_CODES = qr.site_invites()
 SITE_REVISION_FILE = ROOT / ".site-revision"
 SITE_REVISION = SITE_REVISION_FILE.read_text(encoding="ascii").strip() if SITE_REVISION_FILE.is_file() else None
 CREDS = Path(os.environ["CREDENTIALS_DIRECTORY"])
@@ -172,31 +176,15 @@ def refresh_presence_counts():
 Thread(target=refresh_presence_counts, name="presence-counts", daemon=True).start()
 
 
-# Community invites are rendered from their URLs, so rotating a group code only needs a new URL.
-WECHAT_GROUP_URL = "https://c.weixin.com/g/uZTX87FzSZoKgQN3"
-QQ_GROUP_URL = "https://qm.qq.com/q/eAQDwyyGmQ"
-CORE_TEAM_FORM_URL = ("https://www.feishu.cn/share/base/form/shrcnkmRyY5uniJ1D4VF3YU5wmc"
-                      "?share_link_type=qrcode&ccm_open_type=form_qrcode")
-QR_CODES = {
-    "/discussion-wechat-qr.svg": (WECHAT_GROUP_URL, "wechat"),
-    "/discussion-qr.svg": (QQ_GROUP_URL, "qq"),
-    "/core-team-signup.svg": (CORE_TEAM_FORM_URL, "plain"),
-}
-
-
-@lru_cache(maxsize=None)
-def qr_asset(path):
-    url, style = QR_CODES[path]
-    return qr.svg(url, style=style).encode("utf-8")
-
-
 @lru_cache(maxsize=None)
 def qr_matrix(path):
     return qr.matrix_payload(QR_CODES[path][0])
 
 
 def qr_tile(path, css_class, alt, prefix):
-    """Invite tile drawn by the browser from the packed matrix; the SVG endpoint is the fallback."""
+    url = PUBLISHED_ASSETS.get(path[1:]) or image_cdn.asset_url(path[1:])
+    if url:
+        return f'<div class="community-qr {css_class}"><img src="{url}" alt="{alt}"></div>'
     matrix, size = qr_matrix(path)
     return (f'<div class="community-qr {css_class}" role="img" aria-label="{alt}"'
             f' data-qr="{matrix}" data-qr-size="{size}" data-qr-style="{QR_CODES[path][1]}">'
@@ -241,16 +229,33 @@ ASSET_VERSIONS = {
         "discussion.js",
         "goldbach-icon.svg",
         "wechat.svg",
+        "stage-results.png",
         "share-card.css",
         "share-card.js",
     )
 } | {path[1:]: hashlib.sha256(qr_asset(path)).hexdigest()[:8] for path in QR_CODES}
 
 
-def version_assets(page, prefix=""):
+PUBLISHED_ASSETS = {}
+if os.environ.get("GOLDBACH_STATIC_CDN") == "1":
+    import public_storage
+    PUBLISHED_ASSETS = site_assets.published_urls(ROOT, public_storage)
+
+
+def version_assets(page, prefix="", host=""):
     for name, version in ASSET_VERSIONS.items():
         if version:
-            page = page.replace(f'"{prefix}{name}"', f'"{prefix}{name}?v={version}"')
+            url = None if name in PUBLISHED_ASSETS else image_cdn.asset_url(name)
+            if name == "agent-icons.svg":
+                # Cross-origin JS fetch of the sprite is allowed only on the main site.
+                url = (PUBLISHED_ASSETS.get(name) or url) if host == "www.goldbach.tech" else None
+            target = url or f"{prefix}{name}?v={version}"
+            page = page.replace(f'"{prefix}{name}"', f'"{target}"')
+    if PUBLISHED_ASSETS:
+        page = site_assets.rewrite_page(page, PUBLISHED_ASSETS, prefix)
+    icon = image_cdn.asset_url("goldbach-icon.svg")
+    if icon and "site.css" not in PUBLISHED_ASSETS and not image_cdn.asset_url("site.css"):
+        page = page.replace("</head>", f'<style>:root{{--platform-icon:url("{icon}")}}</style></head>', 1)
     return page
 
 
@@ -1732,6 +1737,43 @@ class Metrics:
 METRICS = Metrics()
 
 
+def render_homepage(slug, lang, headers):
+    page = (ROOT / f"{lang}.html").read_text(encoding="utf-8")
+    if slug != "goldbach":
+        page = problem_page(page, slug, lang)
+    else:
+        page = goldbach_roadmap_page(page, lang)
+    prefix = "" if slug == "goldbach" else "../../"
+    page = page.replace("<!-- account -->", ZHIHU.account_link(headers, lang), 1)
+    page = page.replace("<!-- presence strip -->", presence_widget(lang, prefix, variant="inline"), 1)
+    page = page.replace("<!-- hero community -->", hero_community_card(lang, prefix), 1)
+    page = page.replace("<!-- hero colophon -->",
+                        sponsors.author_colophon(ZHIHU.db, lang, prefix, goldbach=(slug == "goldbach")), 1)
+    page = page.replace("<!-- hero origin -->",
+                        sponsors.hero_origin_note(lang, goldbach=(slug == "goldbach")), 1)
+    page = page.replace("<!-- footer credit -->", sponsors.footer_credit(ZHIHU.db, lang, prefix), 1)
+    host = headers.get("Host", "").partition(":")[0].lower().rstrip(".")
+    icp_filing = (
+        '<div class="footer-filing"><a href="https://beian.miit.gov.cn/">'
+        '蜀ICP备2026010437号-3</a></div>'
+        if host in {"goldbach.tech", "www.goldbach.tech"} else ""
+    )
+    page = page.replace("<!-- icp filing -->", icp_filing, 1)
+    if "<!-- site dock -->" in page:
+        page = page.replace("<!-- site dock -->", site_dock(lang, prefix, inline=True), 1)
+    else:
+        page = page.replace("</main>", "</main>" + site_dock(lang, prefix), 1)
+    try:
+        supporting = sponsors.wall(ZHIHU.db, lang, prefix)
+    except sqlite3.Error:
+        supporting = ""
+    if "<!-- sponsor wall -->" in page:
+        page = page.replace("<!-- sponsor wall -->", supporting, 1)
+    else:
+        page = page.replace("</main>", supporting + "</main>", 1)
+    return version_assets(page, prefix, host)
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_request(self, code="-", size="-"):
         METRICS.record(getattr(self, "command", ""), getattr(self, "path", ""), code)
@@ -1827,7 +1869,8 @@ class Handler(BaseHTTPRequestHandler):
         # Form pages must preserve Origin on same-site POSTs for CSRF validation.
         policy = "same-origin" if path != ZHIHU_PATH + "/callback" else "no-referrer"
         self.send_header("Referrer-Policy", policy)
-        self.send_header("Content-Security-Policy", "default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; form-action 'self' https://openapi.zhihu.com https://www.zhihu.com; frame-ancestors 'none'; base-uri 'none'")
+        image_sources = "'self' " + image_cdn.ORIGIN if image_cdn.enabled() else "'self'"
+        self.send_header("Content-Security-Policy", f"default-src 'none'; img-src {image_sources}; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; form-action 'self' https://openapi.zhihu.com https://www.zhihu.com; frame-ancestors 'none'; base-uri 'none'")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -2017,6 +2060,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, json.dumps({
                 "status": "ok", "catalogue_revision": RELEASE_SHA,
                 "site_revision": SITE_REVISION,
+                "static_stylesheet_url": PUBLISHED_ASSETS.get("site.css"),
             }).encode())
         if path == "/research-changes":
             zh = self.language(url) == "zh"
@@ -2284,6 +2328,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(503, b'{"error":"board unavailable"}')
         if path == "/platform-logo.svg":
             path = "/goldbach-icon.svg"
+        if path == "/stage-results.png" and PUBLISHED_ASSETS:
+            self.send_response(302)
+            self.send_header("Location", PUBLISHED_ASSETS["stage-results.png"])
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if path in ASSETS:
             if path in QR_CODES:
                 content = qr_asset(path)
@@ -2353,40 +2404,7 @@ class Handler(BaseHTTPRequestHandler):
         if path != "/":
             return self.reply(404, b'{}')
         lang = self.language(url)
-        page = (ROOT / f"{lang}.html").read_text(encoding="utf-8")
-        if slug != "goldbach":
-            page = problem_page(page, slug, lang)
-        else:
-            page = goldbach_roadmap_page(page, lang)
-        prefix = "" if slug == "goldbach" else "../../"
-        page = page.replace("<!-- account -->", ZHIHU.account_link(self.headers, lang), 1)
-        page = page.replace("<!-- presence strip -->", presence_widget(lang, prefix, variant="inline"), 1)
-        page = page.replace("<!-- hero community -->", hero_community_card(lang, prefix), 1)
-        page = page.replace("<!-- hero colophon -->",
-                            sponsors.author_colophon(ZHIHU.db, lang, prefix, goldbach=(slug == "goldbach")), 1)
-        page = page.replace("<!-- hero origin -->",
-                            sponsors.hero_origin_note(lang, goldbach=(slug == "goldbach")), 1)
-        page = page.replace("<!-- footer credit -->", sponsors.footer_credit(ZHIHU.db, lang, prefix), 1)
-        host = self.headers.get("Host", "").partition(":")[0].lower().rstrip(".")
-        icp_filing = (
-            '<div class="footer-filing"><a href="https://beian.miit.gov.cn/">'
-            '蜀ICP备2026010437号-3</a></div>'
-            if host in {"goldbach.tech", "www.goldbach.tech"} else ""
-        )
-        page = page.replace("<!-- icp filing -->", icp_filing, 1)
-        if "<!-- site dock -->" in page:
-            page = page.replace("<!-- site dock -->", site_dock(lang, prefix, inline=True), 1)
-        else:
-            page = page.replace("</main>", "</main>" + site_dock(lang, prefix), 1)
-        try:
-            supporting = sponsors.wall(ZHIHU.db, lang, prefix)
-        except sqlite3.Error:
-            supporting = ""
-        if "<!-- sponsor wall -->" in page:
-            page = page.replace("<!-- sponsor wall -->", supporting, 1)
-        else:
-            page = page.replace("</main>", supporting + "</main>", 1)
-        page = version_assets(page, prefix)
+        page = render_homepage(slug, lang, self.headers)
         self.reply(200, page.encode(), "text/html", lang)
 
     do_HEAD = do_GET
@@ -2685,5 +2703,11 @@ class Server(ThreadingHTTPServer):
             return
         super().handle_error(request, client_address)
 
+def serve(port=8443, *, sync_logos=True):
+    if sync_logos:
+        sponsors.sponsor_storage.start_worker(ZHIHU.db, sponsors.render_public_logo)
+    Server(("127.0.0.1", port), Handler).serve_forever()
+
+
 if __name__ == "__main__":
-    Server(("127.0.0.1", 8443), Handler).serve_forever()
+    serve()

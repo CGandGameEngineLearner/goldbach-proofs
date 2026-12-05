@@ -30,4 +30,9 @@ python3 -B -m unittest \
   research.test_catalogue \
   tools.test_goldbach_worktree
 
+# The separately installed checker can also replay historical revisions.
+if [[ -f deploy/site_assets.py ]]; then
+  python3 -B -m unittest deploy.test_site_assets deploy.test_public_storage deploy.test_sponsor_storage
+fi
+
 PYTHONPATH=deploy/jenkins:. python3 -B -m unittest discover -s deploy/jenkins -p 'test_*.py'

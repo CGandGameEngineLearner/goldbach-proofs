@@ -20,8 +20,9 @@ MARKER = ".site-revision"
 HEALTH = ("https://www.goldbach.tech/health", "https://www.movan.tech/goldbach/health")
 RUNTIME = re.compile(
     r"(?:[a-z][a-z0-9-]*\.(?:html|js|css|png|svg)|join(?:-zh)?\.txt|china-apnic\.txt|"
-    r"model-aliases\.json|"
-    r"(?:server|desk|reductions|presence|landau|github_identity|zhihu_oauth|sponsors|ban_actor|qr)\.py)"
+    r"(?:model-aliases|published-images|qr-invites)\.json|"
+    r"(?:server|desk|reductions|presence|landau|github_identity|zhihu_oauth|sponsors|ban_actor|qr|"
+    r"image_cdn|site_assets|public_storage|sponsor_storage|publish_assets)\.py)"
 )
 
 
@@ -123,7 +124,7 @@ def jenkins_release(sha):
                  and run.get("conclusion") == "success"), None)
 
 
-def restart(expected):
+def restart(expected, stylesheet=None):
     subprocess.run(["systemctl", "restart", "goldbach-web"], check=True, timeout=30)
     last_error = "no health check attempted"
     for _ in range(30):
@@ -131,7 +132,8 @@ def restart(expected):
             for url in HEALTH:
                 with urlopen(url, timeout=4) as response:
                     health = json.load(response)
-                if health.get("status") != "ok" or health.get("site_revision") != expected:
+                if (health.get("status") != "ok" or health.get("site_revision") != expected
+                        or (stylesheet is not None and health.get("static_stylesheet_url") != stylesheet)):
                     last_error = f"{url} returned {health!r}"
                     break
             else:
@@ -164,6 +166,30 @@ def restore(backup, files):
     restart(marker.read_text().strip() if marker.exists() else None)
 
 
+def publish_release_assets(sha):
+    # The release service runs trusted, installed tools. Only public asset bytes come from the candidate.
+    if __package__:
+        from . import public_storage, publish_assets, site_assets
+    else:
+        import public_storage
+        import publish_assets
+        import site_assets
+
+    with tempfile.TemporaryDirectory(dir=STORE) as directory:
+        root = Path(directory)
+        for name in site_assets.PUBLIC_FILES:
+            data = blob(sha, name)
+            if data is None:
+                raise RuntimeError(f"Missing website asset in {sha}: {name}")
+            (root / name).write_bytes(data)
+        invites = site_assets.qr.INVITES_FILE
+        data = blob(sha, invites)
+        if data is not None:
+            (root / invites).write_bytes(data)
+        release = publish_assets.publish_assets(root, manifest_dir=APP / ".static-cdn")
+        return public_storage.cdn_url(release["objects"]["site.css"])
+
+
 def activate(sha, files):
     old = {}
     updates = {}
@@ -181,6 +207,11 @@ def activate(sha, files):
     old[MARKER] = marker.read_bytes() if marker.exists() else None
     updates[MARKER] = (sha + "\n").encode()
 
+    serve_cdn = os.environ.get("GOLDBACH_STATIC_CDN") == "1"
+    stylesheet = None
+    if serve_cdn or os.environ.get("GOLDBACH_PUBLISH_ASSETS") == "1":
+        stylesheet = publish_release_assets(sha)
+
     backup = Path(tempfile.mkdtemp(prefix=sha[:12] + "-", dir=STORE))
     for name, value in old.items():
         if value is not None:
@@ -192,7 +223,7 @@ def activate(sha, files):
                 (APP / name).unlink(missing_ok=True)
             else:
                 atomic(APP / name, value)
-        restart(sha)
+        restart(sha, stylesheet if serve_cdn else None)
         atomic(CHECKPOINT, sha.encode())
     except Exception:
         restore(backup, old)

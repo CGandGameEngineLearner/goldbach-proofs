@@ -1,0 +1,2 @@
+alibabacloud-oss-v2==1.4.2
+alibabacloud-cdn20180510==9.2.0
