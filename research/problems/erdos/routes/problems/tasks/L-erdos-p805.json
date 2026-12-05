@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p805",
+  "plain_statement": {
+    "zh": "Erdős #805 · 局部 Ramsey 图的覆盖判据与对数三次方规模的否定答案",
+    "en": "Erdős #805 · A covering criterion for locally Ramsey graphs and the cubic logarithm obstruction"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/805 。局部 Ramsey 图的覆盖判据与对数三次方规模的否定答案。 给定 n 和 g(n)，用两组 t 元子集覆盖每个 g(n) 元子集，其中一组的任一成员与另一组的任一成员至多相交于一点。容斥公式检验覆盖。采用自然对数定义 t，候选结论排除所有充分大的 n 上的对数三次方规模，并列出一般规模的上下界。",
+    "en": "For which functions $g(n)$ with $n>g(n)\\geq (\\log n)^2$ is there a graph on $n$ vertices in which every induced subgraph on $g(n)$ vertices contains a clique of size $\\geq \\log n$ and an independent set of size $\\geq \\log n$?In particular, is there such a graph for $g(n)=(\\log n)^3$? Original question: https://www.erdosproblems.com/805 At each n the classification tests two families of t-sets with intersections of size at most one across the families, using inclusion–exclusion to test coverage. The target t uses the natural logarithm. The quantitative bounds include failure at the cubic logarithm for all sufficiently large n."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet localGraph (n s t : ℕ) : Prop :=\n  ∃ G : SimpleGraph (Fin n), ∀ S : Finset (Fin n), S.card = s →\n    (∃ C ∈ S.powersetCard t, G.IsClique (C : Set (Fin n))) ∧\n    (∃ I ∈ S.powersetCard t, G.IsIndepSet (I : Set (Fin n)))\nlet misses (n s : ℕ) (H : Finset (Finset (Fin n))) : ℤ :=\n  ∑ J ∈ H.powerset, let v := (J.biUnion id).card\n    if v ≤ s then (-1 : ℤ) ^ J.card * ((n - v).choose (s - v) : ℤ) else 0\nlet criterion (n s t : ℕ) : Prop :=\n  let U := (Finset.univ : Finset (Fin n)).powersetCard t\n  ∃ H ∈ U.powerset, misses n s H = 0 ∧\n    misses n s (U.filter (fun I => ∀ C ∈ H, (I ∩ C).card ≤ 1)) = 0\nlet t (n : ℕ) := ⌈Real.log n⌉₊\n(∀ g : ℕ → ℕ, (∀ᶠ n : ℕ in atTop, (Real.log n) ^ 2 ≤ (g n : ℝ) ∧ g n < n) →\n  ((∀ᶠ n : ℕ in atTop, localGraph n (g n) (t n)) ↔\n   ∀ᶠ n : ℕ in atTop, criterion n (g n) (t n))) ∧\n(∀ᶠ n : ℕ in atTop, ¬ localGraph n ⌊(Real.log n) ^ 3⌋₊ (t n)) ∧\n(∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ s : ℕ,\n  localGraph n s (t n) →\n    c * (Real.log n) ^ (7 / 2 : ℝ) / (Real.log (Real.log n)) ^ 24 < (s : ℝ)) ∧\n(∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop,\n  localGraph n ⌈(2 : ℝ) ^ ((9 / 2 + ε) * (Real.logb 2 (Real.logb 2 n)) ^ 2)⌉₊ (t n))\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/805.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
