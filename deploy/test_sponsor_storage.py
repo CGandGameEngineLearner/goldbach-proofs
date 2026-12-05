@@ -55,6 +55,24 @@ class SponsorStorageTest(unittest.TestCase):
         with self.db:
             self.db.execute("UPDATE sponsor_cdn_objects SET retry_after=0")
 
+    def test_read_only_migrated_revision_and_publisher_ownership(self):
+        cdn = "https://static.goldbach.tech"
+        with patch.dict(os.environ, {"GOLDBACH_IMAGE_CDN": "1"}, clear=True):
+            self.assertNotIn(cdn, sponsors.wall(self.path, "en", ""))
+            with self.db:
+                self.db.execute("UPDATE sponsor_logos SET state='approved', revision=0 WHERE id=1")
+            self.assertIn(cdn + "/uploads/sponsors/1-0.png", sponsors.wall(self.path, "en", ""))
+            self.assertIn(cdn + "/uploads/sponsors/1-0.png", sponsors.coinitiator_lockup(self.path, "zh", "../"))
+            with patch.dict(os.environ, GOLDBACH_UPLOADS_CDN="1"):
+                self.assertNotIn(cdn, sponsors.wall(self.path, "en", ""))
+            with patch.dict(os.environ, GOLDBACH_UPLOADS_CDN="0", GOLDBACH_DRAIN_UPLOADS="1"):
+                self.assertNotIn(cdn, sponsors.wall(self.path, "en", ""))
+            with patch.dict(os.environ, GOLDBACH_OSS_BUCKET="another-project"):
+                self.assertIn("../sponsors/logo/1-0.png", sponsors.wall(self.path, "en", "../"))
+            self.moderate("pending")
+            self.assertNotIn("uploads/sponsors", sponsors.wall(self.path, "en", ""))
+        self.cloud.put_object.assert_not_called()
+
     def test_only_current_approved_content_switches_to_cdn_after_success(self):
         self.assertEqual(self.run_worker(), 0)
         self.cloud.put_object.assert_not_called()

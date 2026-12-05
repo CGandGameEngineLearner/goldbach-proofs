@@ -27,7 +27,9 @@ import reductions
 from landau import BASELINE, exponent_record
 from presence import SitePresence
 from zhihu_oauth import BASE as ZHIHU_PATH, ZhihuOAuth
+import image_cdn
 import qr
+from qr import QR_CODES, qr_asset
 import sponsors
 
 SPONSOR_UPLOAD_SLOT = BoundedSemaphore(1)
@@ -172,31 +174,15 @@ def refresh_presence_counts():
 Thread(target=refresh_presence_counts, name="presence-counts", daemon=True).start()
 
 
-# Community invites are rendered from their URLs, so rotating a group code only needs a new URL.
-WECHAT_GROUP_URL = "https://c.weixin.com/g/uZTX87FzSZoKgQN3"
-QQ_GROUP_URL = "https://qm.qq.com/q/eAQDwyyGmQ"
-CORE_TEAM_FORM_URL = ("https://www.feishu.cn/share/base/form/shrcnkmRyY5uniJ1D4VF3YU5wmc"
-                      "?share_link_type=qrcode&ccm_open_type=form_qrcode")
-QR_CODES = {
-    "/discussion-wechat-qr.svg": (WECHAT_GROUP_URL, "wechat"),
-    "/discussion-qr.svg": (QQ_GROUP_URL, "qq"),
-    "/core-team-signup.svg": (CORE_TEAM_FORM_URL, "plain"),
-}
-
-
-@lru_cache(maxsize=None)
-def qr_asset(path):
-    url, style = QR_CODES[path]
-    return qr.svg(url, style=style).encode("utf-8")
-
-
 @lru_cache(maxsize=None)
 def qr_matrix(path):
     return qr.matrix_payload(QR_CODES[path][0])
 
 
 def qr_tile(path, css_class, alt, prefix):
-    """Invite tile drawn by the browser from the packed matrix; the SVG endpoint is the fallback."""
+    url = image_cdn.asset_url(path[1:])
+    if url:
+        return f'<div class="community-qr {css_class}"><img src="{url}" alt="{alt}"></div>'
     matrix, size = qr_matrix(path)
     return (f'<div class="community-qr {css_class}" role="img" aria-label="{alt}"'
             f' data-qr="{matrix}" data-qr-size="{size}" data-qr-style="{QR_CODES[path][1]}">'
@@ -241,6 +227,7 @@ ASSET_VERSIONS = {
         "discussion.js",
         "goldbach-icon.svg",
         "wechat.svg",
+        "stage-results.png",
         "share-card.css",
         "share-card.js",
     )
@@ -254,12 +241,20 @@ if os.environ.get("GOLDBACH_STATIC_CDN") == "1":
     PUBLISHED_ASSETS = site_assets.published_urls(ROOT, public_storage)
 
 
-def version_assets(page, prefix=""):
+def version_assets(page, prefix="", host=""):
     for name, version in ASSET_VERSIONS.items():
         if version:
-            page = page.replace(f'"{prefix}{name}"', f'"{prefix}{name}?v={version}"')
+            url = image_cdn.asset_url(name)
+            if name == "agent-icons.svg" and host != "www.goldbach.tech":
+                # The sprite is fetched by JavaScript and the CDN allows the main site's origin.
+                url = None
+            target = url or f"{prefix}{name}?v={version}"
+            page = page.replace(f'"{prefix}{name}"', f'"{target}"')
     if PUBLISHED_ASSETS:
-        return site_assets.rewrite_page(page, PUBLISHED_ASSETS, prefix)
+        page = site_assets.rewrite_page(page, PUBLISHED_ASSETS, prefix)
+    icon = image_cdn.asset_url("goldbach-icon.svg")
+    if icon and "site.css" not in PUBLISHED_ASSETS and not image_cdn.asset_url("site.css"):
+        page = page.replace("</head>", f'<style>:root{{--platform-icon:url("{icon}")}}</style></head>', 1)
     return page
 
 
@@ -1775,7 +1770,7 @@ def render_homepage(slug, lang, headers):
         page = page.replace("<!-- sponsor wall -->", supporting, 1)
     else:
         page = page.replace("</main>", supporting + "</main>", 1)
-    return version_assets(page, prefix)
+    return version_assets(page, prefix, host)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1873,7 +1868,8 @@ class Handler(BaseHTTPRequestHandler):
         # Form pages must preserve Origin on same-site POSTs for CSRF validation.
         policy = "same-origin" if path != ZHIHU_PATH + "/callback" else "no-referrer"
         self.send_header("Referrer-Policy", policy)
-        self.send_header("Content-Security-Policy", "default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; form-action 'self' https://openapi.zhihu.com https://www.zhihu.com; frame-ancestors 'none'; base-uri 'none'")
+        image_sources = "'self' " + image_cdn.ORIGIN if image_cdn.enabled() else "'self'"
+        self.send_header("Content-Security-Policy", f"default-src 'none'; img-src {image_sources}; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; form-action 'self' https://openapi.zhihu.com https://www.zhihu.com; frame-ancestors 'none'; base-uri 'none'")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()

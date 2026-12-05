@@ -2,7 +2,7 @@
 
 Pure-Python encoder (byte mode, error correction level H) plus an SVG renderer that
 keeps a brand badge in the centre. The site renders the tiles from the invite URLs in
-`server.py`, so rotating a group code only needs a new URL, never a new image.
+this module, so rotating a group code only needs a new URL, never a new image.
 
 `matrix_payload` packs the same matrix for the browser, which draws the tile itself
 (`deploy/discussion.js`), so a page view ships a few hundred bytes of data instead of
@@ -10,6 +10,25 @@ an image request. The SVG renderer stays as the no-JavaScript fallback.
 """
 
 import base64
+from functools import lru_cache
+
+
+# Community invites are rendered from their URLs, so rotating a group code only needs a new URL.
+WECHAT_GROUP_URL = "https://c.weixin.com/g/uZTX87FzSZoKgQN3"
+QQ_GROUP_URL = "https://qm.qq.com/q/eAQDwyyGmQ"
+CORE_TEAM_FORM_URL = ("https://www.feishu.cn/share/base/form/shrcnkmRyY5uniJ1D4VF3YU5wmc"
+                      "?share_link_type=qrcode&ccm_open_type=form_qrcode")
+QR_CODES = {
+    "/discussion-wechat-qr.svg": (WECHAT_GROUP_URL, "wechat"),
+    "/discussion-qr.svg": (QQ_GROUP_URL, "qq"),
+    "/core-team-signup.svg": (CORE_TEAM_FORM_URL, "plain"),
+}
+
+
+@lru_cache(maxsize=None)
+def qr_asset(path):
+    url, style = QR_CODES[path]
+    return svg(url, style=style).encode("utf-8")
 
 # Error correction level H: 30% of the codewords can be restored, which leaves room for
 # the centre badge. Blocks are (count, data codewords per block) in group order.

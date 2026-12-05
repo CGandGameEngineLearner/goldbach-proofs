@@ -8,6 +8,7 @@ import time
 from contextlib import closing
 from threading import Thread
 
+import image_cdn
 import public_storage
 
 
@@ -37,6 +38,13 @@ def setup(db):
                    retiring INTEGER NOT NULL DEFAULT 0,
                    PRIMARY KEY (logo_id, revision))""")
     db.execute("CREATE TABLE IF NOT EXISTS sponsor_cdn_target (id INTEGER PRIMARY KEY CHECK(id=1), target TEXT NOT NULL)")
+
+
+def display_url(ident, revision, prefix, published):
+    # The active publisher owns its target and retirement ledger, including during a drain.
+    if enabled() or draining():
+        return published or f"{prefix}sponsors/logo/{ident}-{revision}.png"
+    return image_cdn.logo_url(ident, revision, prefix)
 
 
 def display_target():

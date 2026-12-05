@@ -24,7 +24,7 @@ URL = f"https://localhost:{PORT}"
 MODULES = (
     "server.py", "desk.py", "reductions.py", "landau.py", "presence.py",
     "zhihu_oauth.py", "github_identity.py", "sponsors.py", "qr.py", "sponsor_storage.py",
-    "public_storage.py", "site_assets.py", "publish_assets.py",
+    "public_storage.py", "site_assets.py", "image_cdn.py", "publish_assets.py",
 )
 
 
@@ -63,7 +63,7 @@ def sync_app(root):
     for path in source.iterdir():
         if path.is_file() and path.suffix in {".html", ".js", ".css", ".svg", ".png", ".jpg", ".webp"}:
             files[path.name] = path
-    for name in ("china-apnic.txt", "model-aliases.json"):
+    for name in ("china-apnic.txt", "model-aliases.json", "published-images.json"):
         files[name] = source / name
     for path in source.glob("join*.txt"):
         files[path.name] = path

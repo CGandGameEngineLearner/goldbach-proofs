@@ -24,7 +24,9 @@ def write_previews(root, record, preview_dir):
     env = {key: os.environ[key] for key in ("PATH", "SystemRoot", "WINDIR", "TMPDIR", "TEMP", "TMP", "LANG", "LC_ALL")
            if key in os.environ}
     public = {"bundle": record["bundle"], "urls": record["urls"],
-              "app_url": os.environ.get("GOLDBACH_PREVIEW_BASE_URL")}
+              "app_url": os.environ.get("GOLDBACH_PREVIEW_BASE_URL"),
+              "published_images": os.environ.get("GOLDBACH_IMAGE_CDN") == "1"
+                                  and record["target"] == ["goldbach-web", "cn-beijing", "https://static.goldbach.tech"]}
     page = subprocess.check_output(
         [sys.executable, "-B", str(renderer), str(root.resolve())],
         input=json.dumps(public).encode("utf-8"), env=env,

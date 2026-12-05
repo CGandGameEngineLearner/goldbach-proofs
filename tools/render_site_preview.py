@@ -52,6 +52,8 @@ def render(root, release):
         # All state for this one-off render belongs to this temporary directory.
         (work / "webhook").write_bytes(secrets.token_bytes(32))
         os.environ.update(CREDENTIALS_DIRECTORY=str(work), STATE_DIRECTORY=str(work))
+        if release.get("published_images"):
+            os.environ["GOLDBACH_IMAGE_CDN"] = "1"
         import server
 
         page = site_assets.rewrite_page(server.render_homepage("goldbach", "zh", {}), release["urls"])

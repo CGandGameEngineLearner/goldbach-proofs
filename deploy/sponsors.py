@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 
 from PIL import Image, UnidentifiedImageError
 
+import image_cdn
 import sponsor_storage
 
 DESK = "/auth/zhihu/sponsors"
@@ -261,7 +262,7 @@ def coinitiator_lockup(path, lang, prefix):
                 ).fetchone()
                 if row:
                     ident, revision, website, cdn_url = row
-                    logo_path = cdn_url or f"{prefix}sponsors/logo/{ident}-{revision}.png"
+                    logo_path = sponsor_storage.display_url(ident, revision, prefix, cdn_url)
                     if website:
                         co_url = website
                 if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='links'").fetchone():
@@ -336,7 +337,7 @@ def wall(path, lang, prefix):
             if (row_kind or "participant") != kind:
                 continue
             alt = escape(name) if website else ""
-            image_url = cdn_url or f"{prefix}sponsors/logo/{ident}-{revision}.png"
+            image_url = sponsor_storage.display_url(ident, revision, prefix, cdn_url)
             image = f'<img loading="lazy" decoding="async" src="{escape(image_url)}" alt="{alt}">'
             if website:
                 image = website_link(website, image)
@@ -362,6 +363,7 @@ def public_logo_record(path, ident, revision=None):
 
 
 def settings_page(status, lang, title, content):
+    icon = image_cdn.asset_url("goldbach-icon.svg") or "/goldbach-icon.svg"
     back = "返回研究台" if lang == "zh" else "Research desk"
     toggle_label = "跟随系统" if lang == "zh" else "System"
     toggle_description = "当前主题为跟随系统" if lang == "zh" else "Color theme is System"
@@ -380,9 +382,9 @@ def settings_page(status, lang, title, content):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f2e9"><script src="/theme.js"></script>
 <title>{title} · {back}</title><link rel="stylesheet" href="{STYLE}"><script src="{SCRIPT}" defer></script>
-<link rel="icon" href="/goldbach-icon.svg"></head><body>
+<link rel="icon" href="{icon}"></head><body>
 <header><div class="shell masthead"><a href="/?lang={lang}">
-<img src="/goldbach-icon.svg" width="40" height="40" alt=""><span>{back}</span></a>{toggle_btn}</div></header>
+<img src="{icon}" width="40" height="40" alt=""><span>{back}</span></a>{toggle_btn}</div></header>
 <main class="shell"><h1>{title}</h1>{content}</main></body></html>"""
     return status, {"Content-Type": "text/html; charset=utf-8"}, html.encode()
 

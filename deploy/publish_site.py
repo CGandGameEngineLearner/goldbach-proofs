@@ -20,9 +20,9 @@ MARKER = ".site-revision"
 HEALTH = ("https://www.goldbach.tech/health", "https://www.movan.tech/goldbach/health")
 RUNTIME = re.compile(
     r"(?:[a-z][a-z0-9-]*\.(?:html|js|css|png|svg)|join(?:-zh)?\.txt|china-apnic\.txt|"
-    r"model-aliases\.json|"
+    r"(?:model-aliases|published-images)\.json|"
     r"(?:server|desk|reductions|presence|landau|github_identity|zhihu_oauth|sponsors|ban_actor|qr|"
-    r"site_assets|public_storage|sponsor_storage|publish_assets)\.py)"
+    r"image_cdn|site_assets|public_storage|sponsor_storage|publish_assets)\.py)"
 )
 
 

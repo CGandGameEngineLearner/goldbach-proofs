@@ -103,6 +103,14 @@ python3 deploy/publish_assets.py --root deploy --dry-run
 6. 由甲方 DNS 管理员确认已有记录的用途、完成 CNAME 切换。通过公共 DNS 再次验证上述 HTTPS 地址后，先将 `cdn.env` 的 `GOLDBACH_STATIC_CDN` 改为 `1` 并重启 `goldbach-web`。检查主站和 `/goldbach/` 镜像入口的浏览器网络面板，JS、CSS 应来自加速域名。后续每次正常发布都会在切换页面前上传对应版本；上传失败会中止本次发布，旧版本仍可用。保留旧版本对象及本地清单供回滚。
 7. 让 CDN 的 `/uploads/sponsors/*` 遵循源站缓存头（浏览器 60 秒、共享缓存 300 秒），再将 `GOLDBACH_UPLOADS_CDN` 改为 `1` 并重启网站。后台会补传历史已审核 Logo。用一张测试图走完整的提交、审核、撤展流程。审核通过且上传成功后，公开页面才使用 CDN 链接。撤展会移除页面链接，后台删除对应对象并提交 CDN 刷新；边缘刷新及浏览器已有缓存需要时间生效。失败的上传和清理会重试，可在 `journalctl -u goldbach-web` 查看。
 
+### 读取已迁移的生产图片
+
+预览生产公开数据或渲染主站时可设置 `GOLDBACH_IMAGE_CDN=1` 并重启网站。此开关仅用于 `goldbach-web` 和 `https://static.goldbach.tech`，默认关闭。已发布且内容匹配的站点图片、二维码和已审核 Logo 会使用 CDN。未发布的二维码继续使用当前邀请链接生成，新的 Logo 版本在 CDN 可读前使用原站地址。审核预览继续使用登录会话。供浏览器加载图片的服务只需这个开关。
+
+在已经载入该项目发布配置的环境，运行 `python tools/publish_image_assets.py --upload` 可发布当前版本的图片、站点样式和二维码，并逐个校验 CDN 返回的内容。将更新后的公开清单 `deploy/published-images.json` 随代码提交。去掉 `--upload` 可只做校验。原有整站发版及 HTML 预览命令仍为 `bash deploy/upload-assets.sh`。
+
+开启 `GOLDBACH_UPLOADS_CDN=1` 后，Logo 地址继续以后台上传记录为准，撤展由该后台删除对象并刷新 CDN。仅读取已迁移数据时，撤展会从页面移除图片；已发布副本需通过有权限的发布端删除并刷新 CDN。设置 `GOLDBACH_IMAGE_CDN=0` 并重启即可关闭只读模式。
+
 ### 回退和更换目标
 
 将相应开关改为 `0` 并重启 `goldbach-web`，页面恢复原站地址。已审核图片的现有 CDN 直链仍可访问。请保留图片服务的原 Bucket、域名和凭据，以便后续撤展时删除旧对象并刷新 CDN。

@@ -18,6 +18,39 @@ from deploy import publish_assets, site_assets
 from deploy.test_desk_scale import DeskServerTestCase
 
 
+class MigratedImagePages(DeskServerTestCase):
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ, GOLDBACH_IMAGE_CDN="1", GOLDBACH_STATIC_CDN="0",
+                                     GOLDBACH_UPLOADS_CDN="0", GOLDBACH_DRAIN_UPLOADS="0",
+                                     GOLDBACH_OSS_BUCKET="goldbach-web", GOLDBACH_CDN_BASE_URL="https://static.goldbach.tech"))
+        super().setUp()
+
+    def configure_catalogue(self, folder):
+        for name in site_assets.PUBLIC_FILES:
+            shutil.copy(Path(__file__).parent / name, folder)
+        receipt = folder / "published-images.json"
+        data = json.loads(receipt.read_text())
+        data["files"]["discussion-wechat-qr.svg"] = "0" * 64
+        receipt.write_text(json.dumps(data))
+
+    def test_public_images_follow_current_release_and_request_origin(self):
+        from deploy import image_cdn
+        urls = image_cdn.published_assets()
+        for host in ("www.goldbach.tech", "www.movan.tech"):
+            with closing(HTTPSConnection("127.0.0.1", self.port, timeout=15, context=self.context)) as conn:
+                conn.request("GET", "/?lang=zh", headers={"Host": host})
+                reply = conn.getresponse()
+                self.assertEqual(reply.status, 200)
+                page = reply.read().decode()
+            self.assertIn(f'href="{urls["goldbach-icon.svg"]}"', page)
+            self.assertIn(f'src="{urls["discussion-qr.svg"]}"', page)
+            self.assertIn('data-qr-style="wechat"', page)
+            if host == "www.goldbach.tech":
+                self.assertIn(f'data-brand-sprite="{urls["agent-icons.svg"]}"', page)
+            else:
+                self.assertIn('data-brand-sprite="agent-icons.svg?v=', page)
+
+
 class SiteAssetsTests(unittest.TestCase):
     def test_local_launcher_uses_only_the_selected_publisher_credentials(self):
         with tempfile.TemporaryDirectory() as directory:
