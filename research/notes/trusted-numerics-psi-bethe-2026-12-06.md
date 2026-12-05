@@ -1,134 +1,119 @@
-# Trusted numerical inputs: `ResearchSupport.Numerics.PsiBethe`
+# Trusted numerics: row-level Büthe table + BMOBR AP-ψ input
 
 Status: prototype, verified end-to-end locally on `leanprover/lean4:v4.36.0`
-(commit `611c117`) with the locked Mathlib `fc4f59e5`. Opened for maintainer review.
+(commit `611c117`) with the locked Mathlib `fc4f59e5`, against the current main
+(`e95a9bf`). Opened as one PR for maintainer review.
 
 ## 1. What this adds
 
-Two modules, each with one published numerical input as an `axiom` with its
-bibliographic source:
+Two trusted numerical families, each reduced to the smallest auditable input we
+could find.
 
-- `lean/ResearchSupport/Numerics/PsiBethe.lean` — Buehe 2018, Theorem 2(a), the
-  `psi` bound on `11 < x <= 10^19`;
-- `lean/ResearchSupport/Numerics/ApPsiBmor.lean` — Bennett-Martin-O'Bryant-Rechnitzer
-  2018, Theorem 1.1, the small-modulus `psi(x; q, a)` bound; this module also
-  *proves* the bridge from the paper's real-variable `psi(x; q, a)` to the pool's
-  filtered natural sum `sum x in range (n+1) with x % q = a % q, Lambda x`.
+### A. `lean/ResearchSupport/Numerics/ButheTable1.lean` (psi family)
 
-`PsiBethe.lean` records:
+The paper's **Table 1** is recorded as data, not as one big axiom:
 
 ```lean
-axiom psi_error_bound_094 :
-  ∀ x : ℝ, 11 < x → x ≤ (10 : ℝ) ^ (19 : ℕ) →
-    |Chebyshev.psi x - x| ≤ (0.94 : ℝ) * Real.sqrt x
+structure Row where x : ℕ; mLo : ℤ; mHi : ℤ      -- integer percentages
+def rows : List Row := [⟨10^10, -77, 85⟩, …, ⟨5.12·10^18, -83, 94⟩]   -- 31 rows
 ```
 
-Source: J. Buethe, *An analytic method for bounding ψ(x)*, Math. Comp. 87 (2018)
-1991–2009, Theorem 2(a). Two one-sided corollaries (`psi_upper_094`,
-`psi_lower_094`) are provided so task files need three lines, not constants.
+Two trust levels are separated:
 
-The accompanying policy diff lets a task file cite it:
+* `check : Bool` + `check_ok : check = true := by decide` — the *transcription*
+  is checked by the kernel: 31 rows, strictly increasing left endpoints, no gap
+  (each next endpoint at most twice the previous), chain from `1e10` to
+  `5.12e18` covering past `1e19`, all constants integer percentages inside the
+  `0.94` envelope.
+* `table1_bounds` — the **single trusted input**: on each row's interval
+  `[x, 2x]`, `mLo/100 ≤ (t − ψ(t))/√t ≤ mHi/100`, exactly as printed in
+  J. Buethe, *An analytic method for bounding ψ(x)*, Math. Comp. 87 (2018)
+  1991–2009, Table 1.
+
+The global bound is then a **theorem**, not an axiom:
+`psi_error_bound_094_table : ∀ t, 1e10 ≤ t ≤ 1e19 → |ψ(t) − t| ≤ 0.94√t`,
+derived by a fixed chain of case splits over the 31 doubling intervals
+(`ResearchSupport/Numerics/ButheTable1.lean`).
+
+### B. `lean/ResearchSupport/Numerics/PsiBethe.lean` (convenience layer)
+
+Re-exports the derived bound and two one-sided corollaries
+(`psi_upper_094`, `psi_lower_094`) taking `1e10 ≤ x ≤ 1e19`, so a task file is
+three lines. **No axiom lives here.**
+
+Domain note: the table starts at `1e10`, and the `0.94√x` envelope visibly fails
+below that (e.g. at `x = 10^6` the ratio `|ψ(x)−x|/√x` is about 13), so the
+derived statement is stated for `x ≥ 1e10`. (#7999's `11 < x` domain appears to
+be a transcription of the paper's phrasing that is not valid numerically on
+`(11, 1e10)`; this PR does not rely on it.)
+
+### C. `lean/ResearchSupport/Numerics/ApPsiBmor.lean` (AP-ψ family)
+
+Bennett–Martin–O'Bryant–Rechnitzer 2018, Theorem 1.1, small-modulus form:
+`|ψ(x; q, a) − x/φ(q)| < x/(840 log x)` for `3 ≤ q ≤ 10^4`, `gcd(a,q)=1`,
+`x ≥ 8·10^9`. The paper's real-variable `ψ(x; q, a)` is related to the pool's
+filtered sum by **proved** bridges (`psiAP_nat`, `psiAP_nat_filter`).
+
+## 2. Policy diff (four small edits, no new namespace)
 
 | file | change |
 | --- | --- |
-| `lean/ResearchSupport/Numerics/PsiBethe.lean` | new trusted input + two corollaries |
 | `tools/goldbach.py` | `base_ok` also accepts the `ResearchSupport.Numerics.` prefix |
 | `.github/scripts/outside-guard.mjs` | `TRUSTED_NUMERICS_RE`, accepted by the proof-file import rule |
-| `lean/CheckLemma.lean` | `allowedAxioms` gains both axiom names (string-built, since `CheckLemma` imports only `Lean`) |
+| `lean/CheckLemma.lean` | `allowedAxioms` gains the two axiom names (string-built; `CheckLemma` imports only `Lean`) |
+| `research/notes/…` (this file) | design note + evidence |
 
-Nothing else changes: `sourcePath()` already maps non-GRH project modules to
-`lean/<module path>.lean`, `PROJECT_RE`/`BASE_ROOT_RE` already accept
-`ResearchSupport.*`, and `verdict_manifest.py` already fingerprints
-`ResearchSupport` sources. This is why the bundle lives under `ResearchSupport`
-rather than a new `Lib.Numerics`/`Numerics` namespace: the existing gates already
-understand `ResearchSupport`, so the diff is four small edits instead of ten.
+No `lakefile.toml` change is needed: `ResearchSupport` is already a registered
+library covering submodules, and `sourcePath()`/`PROJECT_RE`/`verdict_manifest.py`
+already handle `ResearchSupport.*`. This is why the bundle does not use
+`Lib.Numerics` (#7999's choice, which collides with the GRH source mapping).
 
-## 2. Why an axiom, and why this statement
+## 3. End-to-end verification performed (current main)
 
-The `0.94√x` psi family is the largest single blocked block on the desk: the
-`#7470` census counts 451 psi-`0.94` task ids, 65 verified and **386 unverified**,
-all missing the same input. The input is a statement about the first zeros of
-zeta that Buethe established by an explicit computation of roughly
-1450 CPU-hours / 340 GB; it cannot be replayed within the 2 MiB / 30 min netroom
-limits, and RH- or GRH-conditional bounds in the repository are `log²x/(8π)`-type
-(≈ 30√x at 1e12, ≈ 76√x at 1e19), i.e. 22–81× weaker than 0.94√x.
-
-So the only way these tasks become provable is for the platform to accept the
-published statement as a named, auditable input. This module is the smallest
-version of that: one statement, one source, one permitted axiom.
-
-## 3. End-to-end verification performed
-
-Locally, with the locked toolchain and the policy diff applied:
-
-1. Build the trusted module and the judged task module:
+1. `lake build +ResearchSupport.Numerics.ButheTable1` and
+   `+ResearchSupport.Numerics.PsiBethe` and `+ResearchSupport.Numerics.ApPsiBmor`
+   all succeed; no lakefile change.
+2. CLI self-check accepts proof files importing the trusted modules.
+3. CI guard: `imports` reports
+   `imports allowed: Mathlib.NumberTheory.Chebyshev ResearchSupport.Numerics.PsiBethe`
+   and `closure` reports
+   `built before the locked step: ResearchSupport.Numerics.PsiBethe`.
+4. Rebuilt authoritative checker (`lake build checklemma`, patched
+   `allowedAxioms`) accepts:
 
    ```
-   cd lean
-   elan run leanprover/lean4:v4.36.0 lake build +ResearchSupport.Numerics.PsiBethe
-   elan run leanprover/lean4:v4.36.0 lake build +Conjectures.Cuts.Taskaf6b70c951568623abfc80d0
-   ```
-   Both succeed (the first in ≈ 7 s; no `lakefile.toml` change is needed, the
-   `ResearchSupport` library already covers the submodule).
-
-2. CLI self-check accepts the proof file (`tools/goldbach.py`, patched
-   `base_ok`): `local_check_proof` passes for an import of
-   `ResearchSupport.Numerics.PsiBethe`.
-
-3. CI guard accepts and classifies it as base:
-
-   ```
-   node .github/scripts/outside-guard.mjs imports <proof.lean> <imports.json> <build-imports.json>
-   # imports allowed: Mathlib.NumberTheory.Chebyshev ResearchSupport.Numerics.PsiBethe
-   node .github/scripts/outside-guard.mjs closure <base> <build-imports.json> <proof path> <out>
-   # built before the locked step: ResearchSupport.Numerics.PsiBethe
-   ```
-
-4. The authoritative checker accepts the proof and lists the axiom. With the
-   patched `allowedAxioms`, rebuilt locally (`lake build checklemma`), on
-   `L-goldbach-cut-af6b70c951568623abfc80d0` (frozen statement: on
-   `(7.5e14, 1e15]`, `ψ x - x ≤ 0.94√x`) the checker prints:
-
-   ```
-   MODULES ResearchSupport.Numerics.PsiBethe Conjectures.Cuts.Taskaf6b70c951568623abfc80d0
-   DEFS ResearchSupport.Defs
+   MODULES ResearchSupport.Numerics.ButheTable1 ResearchSupport.Numerics.PsiBethe Conjectures.Cuts.Taskaf6b70c951568623abfc80d0
    ACCEPTED (check): Conjectures.Cuts.Taskaf6b70c951568623abfc80d0;
-     axioms [Quot.sound, propext, Classical.choice, ResearchSupport.Numerics.psi_error_bound_094]
+     axioms [propext, Classical.choice, Quot.sound, ResearchSupport.Numerics.table1_bounds]
    ```
 
-   A second task (`L-goldbach-cut-8c8d4336aafe8cf26e14733f`, lower side on
-   `(1e10, 1e19]`) builds the same way.
-
-6. The AP-psi module is verified the same way: it builds without a lakefile
-   change, and the checker accepts `L-goldbach-cut-ebd65971772cd0960bdbc27c`
-   (`psi(x1; x2) - x3/phi(x1)` on `8e9 <= x3`) with
+   and, for the AP family,
 
    ```
+   MODULES ResearchSupport.Numerics.ApPsiBmor Conjectures.Cuts.Taskebd65971772cd0960bdbc27c
    ACCEPTED (check): Conjectures.Cuts.Taskebd65971772cd0960bdbc27c;
      axioms [propext, Classical.choice, Quot.sound, ResearchSupport.Numerics.bmobr_thm1_1_blanket]
    ```
 
-5. The same accept/reject behaviour was checked for the *unpatched* checker in
-   PR #7999's CI (`Jenkins goldbach-isolated-proof #3217: FAILURE`), which
-   confirms the axiom whitelist is the missing piece rather than the proof.
+   A lower-side psi task (`L-goldbach-cut-8c8d4336aafe8cf26e14733f`) also builds
+   and is accepted with the same `table1_bounds` axiom.
 
 ## 4. What this does not do
 
-- The axiom is a literature input, not a kernel proof. It is reviewable (the
-  paper, the public computation log, and `goldbach-proofs-resources/buthe-table1-audit`
-  independently re-derive the 31-row table with SHA-256 pins), but it is trust,
-  not proof. The PR should be read as a *policy* change with a small code surface.
-- It covers only `ψ`, `11 < x ≤ 10^19`. Tasks over `x > 10^19`, or on the `θ`
-  side, need separate trusted inputs.
-- It does not submit any task for verification; task files are submitted through
-  the confidential channel, not through this PR.
+- The table rows are a **literature input**, not a kernel derivation. They are
+  auditable (`table1.tsv`, provenance receipts and the SHA-256-pinned audit in
+  `goldbach-proofs-resources/buthe-table1-audit`), but they are trust.
+- Covers `1e10 ≤ x ≤ 1e19`. Tasks above `1e19`, and the `θ` side, need separate
+  inputs. The Mertens family needs a partial-summation bridge, not yet included.
+- No task file is added here: task proofs still go through the confidential
+  submission channel.
 
 ## 5. Suggested follow-ups (maintainers)
 
-1. Rebuild and re-stage the checker snapshot (`deploy/jenkins`: `leck/build.sh`
-   derives the reference `Policy.lean` from `CheckLemma.allowedAxioms`);
-2. Consider the row-level version (`Numerics.PsiBethe` with the 31-row table and
-   per-row arithmetic checks) as the longer-term audit surface; the single
-   Theorem 2(a) statement is the minimal sufficient subset for the 386 psi tasks;
-3. Add `Numerics.ApPsiBmor` for the 127 blocked AP-ψ tasks, as proposed in
-   #7469.
+1. Rebuild/re-stage the checker snapshot after merge (`deploy/jenkins`;
+   `leck/build.sh` derives `Policy.lean` from `CheckLemma.allowedAxioms`).
+2. Consider the per-row receipts (`certificates/SPEC.md`, `receipts/row*.json`
+   in the audit repository) as the long-term audit surface for the table data.
+3. The AP-ψ bundle already has 17 compiled pool proofs in the audit repository;
+   the 57-task psi coverage (121,137 points) compiles against this table per that
+   repository's `COVERAGE.tsv`.
