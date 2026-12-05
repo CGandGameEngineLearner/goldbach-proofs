@@ -5,6 +5,11 @@ import re
 from html import escape
 from pathlib import Path
 
+if __package__:
+    from . import qr
+else:
+    import qr
+
 # Only these checked-in browser resources are published. Do not walk the release directory.
 PUBLIC_FILES = {
     "agent-icons.svg": "image/svg+xml",
@@ -35,7 +40,16 @@ def read_files(root):
         if path.is_symlink() or not path.is_file():
             raise ValueError(f"Expected a regular static asset: {name}")
         data[name] = path.read_bytes()
+    # Releases predating the invite file retain their original bundle and manifest.
+    invites = Path(root) / qr.INVITES_FILE
+    if invites.exists() or invites.is_symlink():
+        for path, (url, style) in qr.load_invites(root).items():
+            data[path[1:]] = qr.svg(url, style=style).encode("utf-8")
     return data
+
+
+def content_type(name):
+    return "image/svg+xml" if "/" + name in qr.INVITE_STYLES else PUBLIC_FILES[name]
 
 
 def bundle_id(files):
@@ -48,12 +62,12 @@ def object_key(bundle, name):
     return f"assets/site/{bundle}/{name}"
 
 
-def manifest(bundle, storage):
+def manifest(bundle, storage, names):
     return {
         "version": 1,
         "bundle": bundle,
         "target": list(storage.storage_target()),
-        "urls": {name: storage.cdn_url(object_key(bundle, name)) for name in PUBLIC_FILES},
+        "urls": {name: storage.cdn_url(object_key(bundle, name)) for name in names},
     }
 
 
@@ -67,11 +81,12 @@ def matching_manifest(marker, expected):
 def published_urls(root, storage):
     """Activate only a completed publication for this exact content and CDN destination."""
     try:
-        bundle = bundle_id(read_files(root))
+        files = read_files(root)
+        bundle = bundle_id(files)
         marker = Path(root) / MANIFEST_DIR / (bundle + ".json")
         if not marker.is_file():
             return {}
-        expected = manifest(bundle, storage)
+        expected = manifest(bundle, storage, files)
         if matching_manifest(marker, expected):
             return expected["urls"]
     except (ValueError, OSError, RuntimeError):

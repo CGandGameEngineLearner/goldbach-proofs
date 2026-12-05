@@ -42,6 +42,9 @@ def render(root, release):
             raise ValueError("Static files changed after publication. Run the local publisher again.")
         for name, data in files.items():
             (app / name).write_bytes(data)
+        invites = root / site_assets.qr.INVITES_FILE
+        if invites.is_file():
+            shutil.copyfile(invites, app / invites.name)
         template = root / "zh.html"
         if template.is_symlink():
             raise ValueError("Expected a regular homepage template")
@@ -56,7 +59,8 @@ def render(root, release):
             os.environ["GOLDBACH_IMAGE_CDN"] = "1"
         import server
 
-        page = site_assets.rewrite_page(server.render_homepage("goldbach", "zh", {}), release["urls"])
+        server.PUBLISHED_ASSETS = release["urls"]
+        page = server.render_homepage("goldbach", "zh", {})
         for path in server.QR_CODES:
             name = path.lstrip("/")
             src = f'src="{name}?v={server.ASSET_VERSIONS[name]}"'

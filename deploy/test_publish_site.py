@@ -16,8 +16,9 @@ class WebsitePublisherTests(unittest.TestCase):
 
             def upload(staged, *, manifest_dir):
                 self.assertEqual(manifest_dir, app / site_assets.MANIFEST_DIR)
-                self.assertEqual({p.name for p in staged.iterdir()}, set(site_assets.PUBLIC_FILES))
-                for name in site_assets.PUBLIC_FILES:
+                inputs = set(site_assets.PUBLIC_FILES) | {site_assets.qr.INVITES_FILE}
+                self.assertEqual({p.name for p in staged.iterdir()}, inputs)
+                for name in inputs:
                     self.assertEqual((staged / name).read_bytes(), (sha + name).encode())
 
             with patch.object(pub, "STORE", store), patch.object(pub, "APP", app), \

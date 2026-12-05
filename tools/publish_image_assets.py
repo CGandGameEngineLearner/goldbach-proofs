@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import sys
 import tempfile
-from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "deploy"))
 import image_cdn
@@ -36,11 +35,7 @@ def main():
     for name, mime, body in files:
         if name not in urls:
             continue
-        url = urls[name]
-        with urlopen(Request(url, headers={"Accept-Encoding": "identity"}), timeout=15) as reply:
-            if (reply.status != 200 or reply.geturl() != url or reply.headers.get_content_type() != mime
-                    or reply.read(len(body) + 1) != body):
-                raise SystemExit(f"CDN content or media type mismatch for {name}.")
+        public_storage.verify_public_url(urls[name], body, mime)
 
     if args.upload:
         receipt = image_cdn.RECEIPT

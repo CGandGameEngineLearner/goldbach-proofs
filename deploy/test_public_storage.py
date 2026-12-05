@@ -1,4 +1,6 @@
 import os
+from email.message import Message
+from io import BytesIO
 import sys
 import unittest
 from types import SimpleNamespace
@@ -83,7 +85,9 @@ class PublicStorageTests(unittest.TestCase):
             storage.put_object(SITE_KEY, b"body", "text/css", cache)
             request = client.return_value.put_object.call_args.args[0]
             self.assertEqual(vars(request), {"key": SITE_KEY, "body": b"body", "bucket": "project-bucket",
-                                             "content_type": "text/css", "cache_control": cache})
+                                             "content_type": "text/css", "cache_control": cache, "forbid_overwrite": True})
+            storage.put_object(LOGO_KEY, b"png", "image/png", "no-cache")
+            self.assertFalse(client.return_value.put_object.call_args.args[0].forbid_overwrite)
             storage.delete_object(LOGO_KEY)
             request = client.return_value.delete_object.call_args.args[0]
             self.assertEqual(vars(request), {"key": LOGO_KEY, "bucket": "project-bucket"})
@@ -92,7 +96,52 @@ class PublicStorageTests(unittest.TestCase):
                 storage.delete_object(LOGO_KEY)
             self.assertNotIn("sensitive-value", str(raised.exception))
 
+    def test_immutable_conflict_only_accepts_the_existing_file_error(self):
+        class ServiceError(Exception):
+            status_code = 409
+            code = "FileAlreadyExists"
+
+        class OperationError(Exception):
+            def unwrap(self):
+                return self.args[0]
+
+        sdk = SimpleNamespace(PutObjectRequest=SimpleNamespace,
+                              exceptions=SimpleNamespace(ServiceError=ServiceError, OperationError=OperationError))
+        with patch.dict(sys.modules, {"alibabacloud_oss_v2": sdk}), patch.object(storage, "_credentials"), \
+                patch.object(storage, "_oss_client") as client:
+            error = ServiceError()
+            client.return_value.put_object.side_effect = OperationError(error)
+            storage.put_object(SITE_KEY, b"data", "text/css", "immutable")
+            with self.assertRaisesRegex(RuntimeError, "PutObject"):
+                storage.put_object(LOGO_KEY, b"data", "image/png", "no-cache")
+            error.code = "OperationAborted"
+            with self.assertRaisesRegex(RuntimeError, "PutObject"):
+                storage.put_object(SITE_KEY, b"data", "text/css", "immutable")
+
+    def test_cdn_verification_checks_public_bytes_status_url_and_mime(self):
+        url = storage.cdn_url(SITE_KEY)
+        for status, target, mime, data, valid in (
+            (200, url, "text/css; charset=utf-8", b"body", True), (206, url, "text/css", b"body", False),
+            (200, url + "/other", "text/css", b"body", False), (200, url, "text/html", b"body", False),
+            (200, url, "text/css", b"body-extra", False),
+        ):
+            response = BytesIO(data)
+            response.status, response.geturl, response.headers = status, lambda: target, Message()
+            response.headers["Content-Type"] = mime
+            with self.subTest(target=target, mime=mime, data=data), patch.object(storage, "urlopen", return_value=response) as read:
+                if valid:
+                    storage.verify_object(SITE_KEY, b"body", "text/css")
+                else:
+                    with self.assertRaises(ValueError):
+                        storage.verify_object(SITE_KEY, b"body", "text/css")
+                self.assertEqual(read.call_args.args[0].get_header("Accept-encoding"), "identity")
+
     def test_refresh_submits_only_the_exact_file_and_requires_acceptance(self):
+        for wrong in (SITE_KEY, "uploads/sponsors/", "uploads/sponsors/1.png"):
+            with self.subTest(key=wrong), self.assertRaises(ValueError):
+                storage.delete_object(wrong)
+            with self.assertRaises(ValueError):
+                storage.refresh_object(wrong)
         cdn = Mock()
         cdn.refresh_object_caches.return_value = SimpleNamespace(body=SimpleNamespace(refresh_task_id="task-123"))
         modules = {

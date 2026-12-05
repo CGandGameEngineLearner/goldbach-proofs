@@ -12,6 +12,7 @@ from contextlib import ExitStack, closing
 from http.client import HTTPSConnection
 from pathlib import Path
 from unittest.mock import Mock, patch
+from urllib.error import HTTPError
 from urllib.parse import urljoin
 
 from deploy import publish_assets, site_assets
@@ -52,6 +53,23 @@ class MigratedImagePages(DeskServerTestCase):
 
 
 class SiteAssetsTests(unittest.TestCase):
+    def test_local_web_preview_never_reconciles_a_restored_production_database(self):
+        from tools import start_local
+
+        creds = self.root / "credentials"
+        creds.mkdir()
+        (creds / "webhook").write_text("local-test")
+        (self.root / "logs").mkdir()
+        with patch.dict(os.environ, GOLDBACH_UPLOADS_CDN="1", OSS_ACCESS_KEY_ID="fixture",
+                        OSS_ACCESS_KEY_SECRET="fixture", OSS_SESSION_TOKEN="fixture", GOLDBACH_OSS_ECS_ROLE="fixture"), \
+                patch.object(start_local.ssl, "create_default_context", return_value=None), \
+                patch.object(start_local.subprocess, "Popen", side_effect=RuntimeError("captured launch")) as launch:
+            with self.assertRaisesRegex(RuntimeError, "captured launch"):
+                start_local.serve(self.root, Path(sys.executable), True)
+        self.assertIn(f"server.serve({start_local.PORT}, sync_logos=False)", launch.call_args.args[0][-1])
+        for key in ("OSS_ACCESS_KEY_ID", "OSS_ACCESS_KEY_SECRET", "OSS_SESSION_TOKEN", "GOLDBACH_OSS_ECS_ROLE"):
+            self.assertNotIn(key, launch.call_args.kwargs["env"])
+
     def test_local_launcher_uses_only_the_selected_publisher_credentials(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
@@ -85,6 +103,7 @@ class SiteAssetsTests(unittest.TestCase):
         self.cdn_url = lambda key: os.environ["GOLDBACH_CDN_BASE_URL"] + "/" + key
         self.client = types.ModuleType("deploy.public_storage")
         self.client.put_object = Mock()
+        self.client.verify_object = Mock()
         self.client.cdn_url = self.cdn_url
         self.client.storage_target = lambda: (os.environ["GOLDBACH_OSS_BUCKET"], "cn-beijing",
                                               os.environ["GOLDBACH_CDN_BASE_URL"])
@@ -175,6 +194,50 @@ class SiteAssetsTests(unittest.TestCase):
             self.assertIn(self.cdn_url(next_release["objects"]["site.css"]).encode(), latest.read_bytes())
             self.assertEqual(set(previews.glob("*.html")), {latest, archived, next_archive})
 
+    def test_current_invites_are_built_from_the_release_and_used_by_the_preview(self):
+        source = Path(site_assets.__file__).parent
+        shutil.copy(source / "agent-icons.svg", self.root)
+        invites = self.root / site_assets.qr.INVITES_FILE
+        shutil.copy(source / invites.name, invites)
+        files = site_assets.read_files(self.root)
+        for path in site_assets.qr.site_invites():
+            self.assertEqual(files[path[1:]], site_assets.qr.qr_asset(path))
+        first = site_assets.bundle_id(files)
+        urls = json.loads(invites.read_bytes())
+        urls["/discussion-qr.svg"] = "https://qm.qq.com/q/changed"
+        invites.write_text(json.dumps(urls))
+        result = publish_assets.publish_assets(self.root, preview_dir=self.root / "preview")
+        self.assertNotEqual(result["bundle"], first)
+        page = Path(result["html"]["latest"]).read_text()
+        self.assertIn('src="' + self.cdn_url(result["objects"]["discussion-qr.svg"]) + '"', page)
+        self.assertNotIn("data-qr-style=", page)
+        self.assertNotIn(invites.name, result["objects"])
+
+    def test_verify_before_activation_and_recheck_missing_objects_on_republish(self):
+        self.client.verify_object.side_effect = ValueError("unexpected bytes")
+        with self.assertRaises(ValueError):
+            publish_assets.publish_assets(self.root, preview_dir=self.root / "preview")
+        self.assertFalse((self.root / site_assets.MANIFEST_DIR).exists())
+        self.assertFalse((self.root / "preview").exists())
+        self.client.verify_object.side_effect = None
+        result = publish_assets.publish_assets(self.root)
+        key = result["objects"]["site.css"]
+        missing = {key}
+        def check(candidate, *args):
+            if candidate in missing:
+                missing.remove(candidate)
+                raise HTTPError(self.cdn_url(candidate), 404, "missing", {}, None)
+        self.client.put_object.reset_mock()
+        self.client.verify_object.side_effect = check
+        publish_assets.publish_assets(self.root)
+        self.client.put_object.assert_called_once_with(key, (self.root / "site.css").read_bytes(), "text/css",
+                                                       site_assets.CACHE_CONTROL)
+        self.client.put_object.reset_mock()
+        self.client.verify_object.side_effect = ValueError("wrong bytes")
+        with self.assertRaises(ValueError):
+            publish_assets.publish_assets(self.root)
+        self.client.put_object.assert_not_called()
+
     def test_dry_run_and_failures_keep_the_last_preview(self):
         output = self.root / "preview"
         result = publish_assets.publish_assets(self.root, dry_run=True, preview_dir=output)
@@ -244,21 +307,20 @@ class SiteAssetsTests(unittest.TestCase):
 
 class PublishedAssetPagesTest(DeskServerTestCase):
     def setUp(self):
-        self.enterContext(patch.dict(os.environ, GOLDBACH_STATIC_CDN="1", GOLDBACH_OSS_BUCKET="web-assets",
-                                     GOLDBACH_OSS_ENDPOINT="https://oss-cn-hangzhou.aliyuncs.com",
-                                     GOLDBACH_CDN_BASE_URL="https://static.example.test"))
+        self.enterContext(patch.dict(os.environ, GOLDBACH_STATIC_CDN="1", GOLDBACH_IMAGE_CDN="1",
+                                     GOLDBACH_OSS_BUCKET="goldbach-web", GOLDBACH_OSS_ENDPOINT="oss-cn-beijing.aliyuncs.com",
+                                     GOLDBACH_CDN_BASE_URL="https://static.goldbach.tech"))
         super().setUp()
 
     def configure_catalogue(self, folder):
         from deploy import public_storage
         for name in site_assets.PUBLIC_FILES:
             shutil.copy(Path(__file__).parent / name, folder / name)
-        # Only the remote write is replaced; serving reads the real on-disk manifest.
-        with patch.object(public_storage, "put_object"):
+        with patch.object(public_storage, "put_object"), patch.object(public_storage, "verify_object"):
             self.bundle = publish_assets.publish_assets(folder)["bundle"]
 
-    def test_pages_keep_app_routes_and_qr_on_each_origin(self):
-        cdn = f"https://static.example.test/assets/site/{self.bundle}/"
+    def test_pages_load_published_qr_and_preserve_app_routes_on_each_origin(self):
+        cdn = f"https://static.goldbach.tech/assets/site/{self.bundle}/"
         for origin in ("https://www.goldbach.tech/", "https://www.movan.tech/goldbach/"):
             for path, back in (("", ""), ("problems/", "../"), ("problems/quadratic-primes/", "../../")):
                 page = self.request("/" + path + "?lang=en", text=True)
@@ -268,9 +330,20 @@ class PublishedAssetPagesTest(DeskServerTestCase):
                     local_script = self.get_script_base(page, "site.js")
                     self.assertEqual(urljoin(origin + path, local_script).split("?")[0], origin + "site.js")
                     self.assertRegex(page, f'data-brand-sprite="{back}agent-icons.svg\\?v=[a-f0-9]+')
-                    self.assertNotIn(cdn + "discussion-qr.svg", page)
+                    if not path:
+                        self.assertIn(f'src="{cdn}discussion-qr.svg"', page)
+                        self.assertNotIn("data-qr-style=", page)
             # /goldbach/ is stripped by nginx before passing the request to Python.
             self.assertEqual(urljoin(origin + "problems/", "../auth/zhihu"), origin + "auth/zhihu")
+        for host in ("www.goldbach.tech", "www.movan.tech"):
+            with closing(HTTPSConnection("127.0.0.1", self.port, timeout=15, context=self.context)) as conn:
+                conn.request("GET", "/?lang=zh", headers={"Host": host})
+                response = conn.getresponse()
+                self.assertEqual(response.status, 200)
+                page = response.read().decode()
+            self.assertIn(f'href="{cdn}goldbach-icon.svg"', page)
+            sprite = cdn if host == "www.goldbach.tech" else ""
+            self.assertIn(f'data-brand-sprite="{sprite}agent-icons.svg', page)
         with closing(HTTPSConnection("127.0.0.1", self.port, timeout=15, context=self.context)) as conn:
             conn.request("HEAD", "/stage-results.png")
             response = conn.getresponse()

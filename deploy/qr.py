@@ -1,8 +1,8 @@
 """QR codes for the community tiles.
 
 Pure-Python encoder (byte mode, error correction level H) plus an SVG renderer that
-keeps a brand badge in the centre. The site renders the tiles from the invite URLs in
-this module, so rotating a group code only needs a new URL, never a new image.
+keeps a brand badge in the centre. The site and release publisher render the tiles
+from the same invite URLs in qr-invites.json.
 
 `matrix_payload` packs the same matrix for the browser, which draws the tile itself
 (`deploy/discussion.js`), so a page view ships a few hundred bytes of data instead of
@@ -10,24 +10,36 @@ an image request. The SVG renderer stays as the no-JavaScript fallback.
 """
 
 import base64
+import json
 from functools import lru_cache
+from pathlib import Path
 
 
-# Community invites are rendered from their URLs, so rotating a group code only needs a new URL.
-WECHAT_GROUP_URL = "https://c.weixin.com/g/uZTX87FzSZoKgQN3"
-QQ_GROUP_URL = "https://qm.qq.com/q/eAQDwyyGmQ"
-CORE_TEAM_FORM_URL = ("https://www.feishu.cn/share/base/form/shrcnkmRyY5uniJ1D4VF3YU5wmc"
-                      "?share_link_type=qrcode&ccm_open_type=form_qrcode")
-QR_CODES = {
-    "/discussion-wechat-qr.svg": (WECHAT_GROUP_URL, "wechat"),
-    "/discussion-qr.svg": (QQ_GROUP_URL, "qq"),
-    "/core-team-signup.svg": (CORE_TEAM_FORM_URL, "plain"),
+INVITES_FILE = "qr-invites.json"
+INVITE_STYLES = {
+    "/discussion-wechat-qr.svg": "wechat", "/discussion-qr.svg": "qq", "/core-team-signup.svg": "plain",
 }
+
+
+def load_invites(root):
+    source = Path(root) / INVITES_FILE
+    if source.is_symlink() or not source.is_file():
+        raise ValueError(f"Expected a regular invite file: {source.name}")
+    urls = json.loads(source.read_bytes())
+    if (not isinstance(urls, dict) or urls.keys() != INVITE_STYLES.keys()
+            or any(not isinstance(url, str) or not url.startswith("https://") for url in urls.values())):
+        raise ValueError("Expected one HTTPS invite URL for each community QR code")
+    return {path: (url, INVITE_STYLES[path]) for path, url in urls.items()}
+
+
+@lru_cache(maxsize=1)
+def site_invites():
+    return load_invites(Path(__file__).resolve().parent)
 
 
 @lru_cache(maxsize=None)
 def qr_asset(path):
-    url, style = QR_CODES[path]
+    url, style = site_invites()[path]
     return svg(url, style=style).encode("utf-8")
 
 # Error correction level H: 30% of the codewords can be restored, which leaves room for

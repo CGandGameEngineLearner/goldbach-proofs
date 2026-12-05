@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.error import HTTPError
 
 if __package__:
     from . import site_assets
@@ -64,10 +65,21 @@ def publish_assets(root, *, manifest_dir=None, dry_run=False, preview_dir=None):
         import public_storage
     directory = Path(manifest_dir) if manifest_dir is not None else root / site_assets.MANIFEST_DIR
     marker = directory / (bundle + ".json")
-    record = site_assets.manifest(bundle, public_storage)
-    if not site_assets.matching_manifest(marker, record):
+    record = site_assets.manifest(bundle, public_storage, files)
+    existing = site_assets.matching_manifest(marker, record)
+    if not existing:
         for name, data in files.items():
-            public_storage.put_object(keys[name], data, site_assets.PUBLIC_FILES[name], site_assets.CACHE_CONTROL)
+            public_storage.put_object(keys[name], data, site_assets.content_type(name), site_assets.CACHE_CONTROL)
+    for name, data in files.items():
+        key, mime = keys[name], site_assets.content_type(name)
+        try:
+            public_storage.verify_object(key, data, mime)
+        except HTTPError as error:
+            if not existing or error.code not in (403, 404, 410):
+                raise
+            public_storage.put_object(key, data, mime, site_assets.CACHE_CONTROL)
+            public_storage.verify_object(key, data, mime)
+    if not existing:
         directory.mkdir(mode=0o755, parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=directory)
         try:

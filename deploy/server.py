@@ -29,12 +29,14 @@ from presence import SitePresence
 from zhihu_oauth import BASE as ZHIHU_PATH, ZhihuOAuth
 import image_cdn
 import qr
-from qr import QR_CODES, qr_asset
+import site_assets
+from qr import qr_asset
 import sponsors
 
 SPONSOR_UPLOAD_SLOT = BoundedSemaphore(1)
 
 ROOT = Path(__file__).resolve().parent
+QR_CODES = qr.site_invites()
 SITE_REVISION_FILE = ROOT / ".site-revision"
 SITE_REVISION = SITE_REVISION_FILE.read_text(encoding="ascii").strip() if SITE_REVISION_FILE.is_file() else None
 CREDS = Path(os.environ["CREDENTIALS_DIRECTORY"])
@@ -180,7 +182,7 @@ def qr_matrix(path):
 
 
 def qr_tile(path, css_class, alt, prefix):
-    url = image_cdn.asset_url(path[1:])
+    url = PUBLISHED_ASSETS.get(path[1:]) or image_cdn.asset_url(path[1:])
     if url:
         return f'<div class="community-qr {css_class}"><img src="{url}" alt="{alt}"></div>'
     matrix, size = qr_matrix(path)
@@ -237,17 +239,16 @@ ASSET_VERSIONS = {
 PUBLISHED_ASSETS = {}
 if os.environ.get("GOLDBACH_STATIC_CDN") == "1":
     import public_storage
-    import site_assets
     PUBLISHED_ASSETS = site_assets.published_urls(ROOT, public_storage)
 
 
 def version_assets(page, prefix="", host=""):
     for name, version in ASSET_VERSIONS.items():
         if version:
-            url = image_cdn.asset_url(name)
-            if name == "agent-icons.svg" and host != "www.goldbach.tech":
-                # The sprite is fetched by JavaScript and the CDN allows the main site's origin.
-                url = None
+            url = None if name in PUBLISHED_ASSETS else image_cdn.asset_url(name)
+            if name == "agent-icons.svg":
+                # Cross-origin JS fetch of the sprite is allowed only on the main site.
+                url = (PUBLISHED_ASSETS.get(name) or url) if host == "www.goldbach.tech" else None
             target = url or f"{prefix}{name}?v={version}"
             page = page.replace(f'"{prefix}{name}"', f'"{target}"')
     if PUBLISHED_ASSETS:
@@ -2697,10 +2698,9 @@ class Server(ThreadingHTTPServer):
             return
         super().handle_error(request, client_address)
 
-def serve(port=8443):
-    import sponsor_storage
-
-    sponsor_storage.start_worker(ZHIHU.db, sponsors.render_public_logo)
+def serve(port=8443, *, sync_logos=True):
+    if sync_logos:
+        sponsors.sponsor_storage.start_worker(ZHIHU.db, sponsors.render_public_logo)
     Server(("127.0.0.1", port), Handler).serve_forever()
 
 

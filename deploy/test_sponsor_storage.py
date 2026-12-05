@@ -106,6 +106,7 @@ class SponsorStorageTest(unittest.TestCase):
             self.retry_now()
             self.cloud.refresh_object.side_effect = None
             self.run_worker()
+            self.cloud.delete_object.assert_called_once_with(self.key)
             self.assertEqual(self.db.execute("SELECT COUNT(*) FROM sponsor_cdn_objects").fetchone()[0], 0)
             self.moderate("approved")
             self.assertEqual(self.run_worker(), 0)
@@ -113,6 +114,51 @@ class SponsorStorageTest(unittest.TestCase):
         self.run_worker()
         self.assertIn("https://static.example.org/uploads/sponsors/1-3.png", sponsors.wall(self.path, "en", ""))
         self.assertEqual(self.cloud.put_object.call_count, 2)
+
+    def test_reconcile_only_migrated_revisions_known_to_this_database_and_target(self):
+        receipt = ("bundle", {}, {"1-0.png", "17-2.png"})
+        self.moderate("withdrawn")
+        with patch.object(sponsor_storage.image_cdn, "publication", return_value=receipt):
+            self.assertEqual(self.run_worker(), 0)
+            self.cloud.delete_object.assert_not_called()
+            self.cloud.storage_target.return_value = ("goldbach-web", "cn-beijing", sponsor_storage.image_cdn.ORIGIN)
+            self.assertEqual(self.run_worker(), 1)
+            self.cloud.delete_object.assert_called_once_with("uploads/sponsors/1-0.png")
+            self.cloud.refresh_object.assert_called_once_with("uploads/sponsors/1-0.png")
+            self.assertEqual(self.run_worker(), 0)
+            self.cloud.put_object.assert_not_called()
+            # Restoring more of a partial DB later must neither miss that record nor retire it twice.
+            with self.db:
+                self.db.execute("""INSERT INTO sponsor_logos(id, owner, name, state, revision, submitted)
+                                   VALUES(17,'restored','old','withdrawn',2,0)""")
+            self.assertEqual(self.run_worker(), 1)
+            self.cloud.delete_object.assert_called_with("uploads/sponsors/17-2.png")
+            self.assertEqual(self.run_worker(), 0)
+
+    def test_upgrade_rechecks_preexisting_urls_without_resending_the_image(self):
+        self.moderate("approved")
+        with self.db:
+            self.db.execute("DROP TABLE sponsor_cdn_objects")
+            self.db.execute("""CREATE TABLE sponsor_cdn_objects (logo_id INTEGER, revision INTEGER, url TEXT,
+                            retry_after INTEGER DEFAULT 0, retiring INTEGER DEFAULT 0, PRIMARY KEY(logo_id,revision))""")
+            self.db.execute("INSERT INTO sponsor_cdn_objects VALUES(1,1,'https://old.invalid/image',0,0)")
+            self.db.execute("INSERT INTO sponsor_cdn_target VALUES(1,?)", (sponsor_storage.display_target(),))
+        sponsors.setup(self.db)
+        self.assertIn("sponsors/logo/1-1.png", sponsors.wall(self.path, "en", ""))
+        self.assertEqual(self.run_worker(), 1)
+        self.cloud.put_object.assert_not_called()
+        self.cloud.verify_object.assert_called_once()
+        self.assertIn("https://static.example.org/" + self.key, sponsors.wall(self.path, "en", ""))
+
+    def test_verification_error_does_not_delay_a_withdrawal(self):
+        self.moderate("approved")
+        self.cloud.verify_object.side_effect = TimeoutError("CDN unavailable")
+        self.run_worker()
+        self.assertEqual(self.run_worker(), 0)
+        self.moderate("withdrawn")
+        self.assertEqual(self.run_worker(), 1)
+        self.cloud.delete_object.assert_called_once_with(self.key)
+        self.cloud.refresh_object.assert_called_once_with(self.key)
 
     def test_withdrawal_during_put_is_retired_before_any_cdn_link_is_shown(self):
         started, finish = threading.Event(), threading.Event()

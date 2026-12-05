@@ -20,7 +20,7 @@ MARKER = ".site-revision"
 HEALTH = ("https://www.goldbach.tech/health", "https://www.movan.tech/goldbach/health")
 RUNTIME = re.compile(
     r"(?:[a-z][a-z0-9-]*\.(?:html|js|css|png|svg)|join(?:-zh)?\.txt|china-apnic\.txt|"
-    r"(?:model-aliases|published-images)\.json|"
+    r"(?:model-aliases|published-images|qr-invites)\.json|"
     r"(?:server|desk|reductions|presence|landau|github_identity|zhihu_oauth|sponsors|ban_actor|qr|"
     r"image_cdn|site_assets|public_storage|sponsor_storage|publish_assets)\.py)"
 )
@@ -180,6 +180,10 @@ def publish_release_assets(sha):
             if data is None:
                 raise RuntimeError(f"Missing website asset in {sha}: {name}")
             (root / name).write_bytes(data)
+        invites = site_assets.qr.INVITES_FILE
+        data = blob(sha, invites)
+        if data is not None:
+            (root / invites).write_bytes(data)
         publish_assets.publish_assets(root, manifest_dir=APP / ".static-cdn")
 
 

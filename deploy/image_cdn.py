@@ -36,15 +36,15 @@ def publication():
 
 def asset_files():
     if __package__:
-        from .qr import QR_CODES, qr_asset
+        from .qr import site_invites, qr_asset
     else:
-        from qr import QR_CODES, qr_asset
+        from qr import site_invites, qr_asset
 
     for name, mime in PUBLIC_FILES.items():
         path = ROOT / name
         if path.is_file():
             yield name, mime, path.read_bytes()
-    for path in QR_CODES:
+    for path in site_invites():
         yield path[1:], "image/svg+xml", qr_asset(path)
 
 

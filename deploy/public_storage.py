@@ -4,6 +4,7 @@ import re
 from contextlib import contextmanager
 from functools import lru_cache
 from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
 
 
 class StorageConfigError(RuntimeError):
@@ -46,6 +47,18 @@ def _cdn_base_url():
 def cdn_url(key):
     _check_key(key)
     return _cdn_base_url() + "/" + key
+
+
+def verify_public_url(url, data, content_type):
+    request = Request(url, headers={"Accept-Encoding": "identity", "Accept": content_type})
+    with urlopen(request, timeout=15) as response:
+        if (response.status != 200 or response.geturl() != url
+                or response.headers.get_content_type() != content_type or response.read(len(data) + 1) != data):
+            raise ValueError(f"Unexpected CDN response for {url}")
+
+
+def verify_object(key, data, content_type):
+    verify_public_url(cdn_url(key), data, content_type)
 
 
 def _credentials():
@@ -130,13 +143,26 @@ def put_object(key, data: bytes, content_type, cache_control):
     with _sdk_call("PutObject"):
         import alibabacloud_oss_v2 as oss
         # The project bucket is private. Inherit its ACL on every upload.
-        request = oss.PutObjectRequest(bucket=bucket, key=key, body=data,
-                                       content_type=content_type, cache_control=cache_control)
-        _oss_client(*endpoint, _credentials()).put_object(request)
+        immutable = key.startswith("assets/site/")
+        request = oss.PutObjectRequest(bucket=bucket, key=key, body=data, content_type=content_type,
+                                       cache_control=cache_control, forbid_overwrite=immutable)
+        try:
+            _oss_client(*endpoint, _credentials()).put_object(request)
+        except (oss.exceptions.OperationError, oss.exceptions.ServiceError) as exc:
+            cause = exc.unwrap() if isinstance(exc, oss.exceptions.OperationError) else exc
+            if not (immutable and getattr(cause, "status_code", None) == 409
+                    and getattr(cause, "code", None) == "FileAlreadyExists"):
+                raise
+            # A concurrent or resumed release must still verify the existing object's bytes via CDN.
+
+
+def _check_logo_revision(key):
+    if not isinstance(key, str) or not re.fullmatch(r"uploads/sponsors/[1-9][0-9]*-[0-9]+\.png", key):
+        raise ValueError("Expected a single public sponsor logo revision")
 
 
 def delete_object(key):
-    _check_key(key)
+    _check_logo_revision(key)
     bucket, endpoint = _bucket(), _endpoint()
     with _sdk_call("DeleteObject"):
         import alibabacloud_oss_v2 as oss
@@ -145,6 +171,7 @@ def delete_object(key):
 
 def refresh_object(key):
     """Submit a refresh for one URL. CDN invalidation completes asynchronously."""
+    _check_logo_revision(key)
     url = cdn_url(key)
     with _sdk_call("RefreshObjectCaches"):
         from alibabacloud_cdn20180510.client import Client

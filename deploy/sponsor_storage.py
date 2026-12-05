@@ -7,6 +7,7 @@ import sqlite3
 import time
 from contextlib import closing
 from threading import Thread
+from urllib.error import HTTPError
 
 import image_cdn
 import public_storage
@@ -35,9 +36,15 @@ def setup(db):
     # A row is committed before any cloud write, so a restart can retry a PUT or remove its object.
     db.execute("""CREATE TABLE IF NOT EXISTS sponsor_cdn_objects (
                    logo_id INTEGER NOT NULL, revision INTEGER NOT NULL, url TEXT, retry_after INTEGER NOT NULL DEFAULT 0,
-                   retiring INTEGER NOT NULL DEFAULT 0,
+                   retiring INTEGER NOT NULL DEFAULT 0, uploaded INTEGER NOT NULL DEFAULT 0,
                    PRIMARY KEY (logo_id, revision))""")
+    if "uploaded" not in {row[1] for row in db.execute("PRAGMA table_info(sponsor_cdn_objects)")}:
+        db.execute("ALTER TABLE sponsor_cdn_objects ADD COLUMN uploaded INTEGER NOT NULL DEFAULT 0")
+        # Older releases saved the URL after PUT. Re-check those copies before linking them.
+        db.execute("UPDATE sponsor_cdn_objects SET uploaded=1, url=NULL WHERE url IS NOT NULL")
     db.execute("CREATE TABLE IF NOT EXISTS sponsor_cdn_target (id INTEGER PRIMARY KEY CHECK(id=1), target TEXT NOT NULL)")
+    db.execute("""CREATE TABLE IF NOT EXISTS sponsor_cdn_imports (
+                  logo_id INTEGER NOT NULL, revision INTEGER NOT NULL, PRIMARY KEY (logo_id, revision))""")
 
 
 def display_url(ident, revision, prefix, published):
@@ -73,12 +80,33 @@ def _pin_target(db):
         db.execute("INSERT OR REPLACE INTO sponsor_cdn_target(id, target) VALUES(1, ?)", (target,))
 
 
-def _retire(db, ident, revision, key):
+def _adopt_migrated(db):
+    if public_storage.storage_target() != ("goldbach-web", "cn-beijing", image_cdn.ORIGIN):
+        return
+    revisions = [tuple(map(int, name.removesuffix(".png").split("-"))) for name in image_cdn.publication()[2]]
+    if not revisions:
+        return
+    # An empty/partial database cannot take ownership of unrelated public objects.
+    values = ",".join("(?,?)" for _ in revisions)
+    known = db.execute(f"""WITH receipt(id, rev) AS (VALUES {values})
+        SELECT r.id, r.rev FROM receipt r JOIN sponsor_logos s ON s.id=r.id
+        WHERE (s.revision>r.rev OR (s.revision=r.rev AND s.state IN ('approved','withdrawn','rejected')))
+        AND NOT EXISTS (SELECT 1 FROM sponsor_cdn_imports i WHERE i.logo_id=r.id AND i.revision=r.rev)""",
+        [value for pair in revisions for value in pair]).fetchall()
+    if known:
+        with db:
+            db.executemany("INSERT OR IGNORE INTO sponsor_cdn_objects(logo_id,revision,uploaded) VALUES(?,?,1)", known)
+            db.executemany("INSERT INTO sponsor_cdn_imports(logo_id,revision) VALUES(?,?)", known)
+
+
+def _retire(db, ident, revision, key, retiring):
     # A restart or a change back to normal mode must finish deletion before reusing this URL.
-    with db:
-        db.execute("UPDATE sponsor_cdn_objects SET retiring=1, url=NULL WHERE logo_id=? AND revision=?", (ident, revision))
-    public_storage.delete_object(key)
-    # If submitting the purge fails, keep the row and retry both idempotent operations.
+    if retiring != 2:  # Phase 2 records a successful deletion with the CDN refresh still outstanding.
+        with db:
+            db.execute("UPDATE sponsor_cdn_objects SET retiring=1, url=NULL WHERE logo_id=? AND revision=?", (ident, revision))
+        public_storage.delete_object(key)
+        with db:
+            db.execute("UPDATE sponsor_cdn_objects SET retiring=2 WHERE logo_id=? AND revision=?", (ident, revision))
     public_storage.refresh_object(key)
     with db:
         db.execute("DELETE FROM sponsor_cdn_objects WHERE logo_id=? AND revision=?", (ident, revision))
@@ -86,17 +114,27 @@ def _retire(db, ident, revision, key):
 
 def _sync_one(db, ident, revision, render, publish, drain):
     key = f"uploads/sponsors/{ident}-{revision}.png"
-    retiring, image, name = db.execute(f"""SELECT c.retiring, s.png, s.name FROM sponsor_cdn_objects c
+    retiring, uploaded, image, name = db.execute(f"""SELECT c.retiring, c.uploaded, s.png, s.name FROM sponsor_cdn_objects c
                                           LEFT JOIN sponsor_logos s ON {_APPROVED}
                                           WHERE c.logo_id=? AND c.revision=?""", (ident, revision)).fetchone()
     if retiring or image is None or drain:
-        _retire(db, ident, revision, key)
+        _retire(db, ident, revision, key, retiring)
         return
     if not publish:
         return
     url = public_storage.cdn_url(key)
     png, mime = render(image, hd=(name == "知乎科学"))
-    public_storage.put_object(key, png, mime, "public, max-age=60, s-maxage=300")
+    if not uploaded:
+        public_storage.put_object(key, png, mime, "public, max-age=60, s-maxage=300")
+        with db:
+            db.execute("UPDATE sponsor_cdn_objects SET uploaded=1 WHERE logo_id=? AND revision=?", (ident, revision))
+    try:
+        public_storage.verify_object(key, png, mime)
+    except (HTTPError, ValueError) as error:
+        if isinstance(error, ValueError) or error.code in (403, 404, 410):
+            with db:
+                db.execute("UPDATE sponsor_cdn_objects SET uploaded=0 WHERE logo_id=? AND revision=?", (ident, revision))
+        raise
     # A moderator can withdraw the image while the network request is running.
     with db:
         saved = db.execute(f"""UPDATE sponsor_cdn_objects AS c SET url=?, retry_after=0
@@ -104,7 +142,7 @@ def _sync_one(db, ident, revision, render, publish, drain):
                                  SELECT 1 FROM sponsor_logos s WHERE {_APPROVED})""",
                            (url, ident, revision)).rowcount
     if not saved:
-        _retire(db, ident, revision, key)
+        _retire(db, ident, revision, key, retiring)
 
 
 def sync_batch(db_path, render):
@@ -119,9 +157,11 @@ def sync_batch(db_path, render):
             raise
         with closing(sqlite3.connect(db_path)) as db:
             publish, drain = enabled(), draining()
-            if not publish and not db.execute("SELECT 1 FROM sponsor_cdn_objects LIMIT 1").fetchone():
+            if not (publish or drain) and not db.execute("SELECT 1 FROM sponsor_cdn_objects LIMIT 1").fetchone():
                 return 0
             _pin_target(db)
+            if publish or drain:
+                _adopt_migrated(db)
             if publish:
                 # Enroll both existing and newly approved revisions. An idle poll only reads.
                 new = db.execute("""SELECT s.id, s.revision FROM sponsor_logos s
@@ -135,7 +175,8 @@ def sync_batch(db_path, render):
                         db.executemany("INSERT OR IGNORE INTO sponsor_cdn_objects(logo_id, revision) VALUES(?,?)", new)
             due = db.execute(f"""SELECT c.logo_id, c.revision FROM sponsor_cdn_objects c
                                  LEFT JOIN sponsor_logos s ON {_APPROVED}
-                                 WHERE c.retry_after <= ? AND (s.id IS NULL OR c.retiring OR ? OR (? AND c.url IS NULL))
+                                 WHERE (c.retry_after <= ? OR (s.id IS NULL AND c.retiring=0))
+                                 AND (s.id IS NULL OR c.retiring OR ? OR (? AND c.url IS NULL))
                                  ORDER BY s.id IS NOT NULL, c.logo_id, c.revision LIMIT ?""",
                              (int(time.time()), drain, publish, _BATCH)).fetchall()
             for ident, revision in due:
@@ -152,7 +193,7 @@ def sync_batch(db_path, render):
 
 
 def start_worker(db_path, render):
-    if not enabled():
+    if not (enabled() or draining()):
         with closing(sqlite3.connect(db_path)) as db:
             if not db.execute("SELECT 1 FROM sponsor_cdn_objects LIMIT 1").fetchone():
                 return
