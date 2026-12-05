@@ -39618,6 +39618,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p601",
+        "plain_statement": {
+          "zh": "Erdős #601 · 极限序数上的图含有单向无限路径或同序型独立集",
+          "en": "Erdős #601 · A ray or an independent set of the original order type on every limit ordinal"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/601 。极限序数上的图含有单向无限路径或同序型独立集。 采用 Erdős、Hajnal 与 Milner 提出的全体极限序数这一候选分类。路径的顶点互异，顺序可任意；独立集按序嵌入的像取其原序型。覆盖不可数的极限序数，仍待证明。",
+          "en": "For which limit ordinals $\\alpha$ is it true that if $G$ is a graph with vertex set $\\alpha$ then $G$ must have either an infinite path or independent set on a set of vertices with order type $\\alpha$? Original question: https://www.erdosproblems.com/601 The proposed classification is all limit ordinals, as conjectured by Erdős, Hajnal and Milner. The ray has distinct vertices and need not increase in ordinal order. The independent alternative is the range of an order embedding of the entire original ordinal. Uncountable limit ordinals are included."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\n∀ α : Ordinal.{0}, Order.IsSuccLimit α →\n  ∀ G : SimpleGraph α.ToType,\n    (∃ f : ℕ → α.ToType, Function.Injective f ∧ ∀ n : ℕ, G.Adj (f n) (f (n + 1))) ∨\n    (∃ f : α.ToType ↪o α.ToType, G.IsIndepSet (Set.range f))\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/601.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P601.lean",
+        "module": "Conjectures.Erdos.P601",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p602",
         "plain_statement": {
           "zh": "Erdős #602 · 可数集族的非单色二染色",
@@ -44438,6 +44458,12 @@
             "id": "L-erdos-p600",
             "zh": "Erdős #600 · 多个三角形共享一条边的阈值",
             "en": "Erdős #600 · Thresholds for triangles sharing an edge",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p601",
+            "zh": "Erdős #601 · 极限序数上的图含有单向无限路径或同序型独立集",
+            "en": "Erdős #601 · A ray or an independent set of the original order type on every limit ordinal",
             "route_source": "problems"
           },
           {
