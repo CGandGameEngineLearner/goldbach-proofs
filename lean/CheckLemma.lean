@@ -1041,6 +1041,12 @@ unsafe def verifyLoaded (ctx : StmtContext) (mod : Name) (stmt kind : String)
     | return formatReject "statement" "the recorded statement did not produce a declaration"
   let mut sw : Walk := {}
   for c in rec.type.getUsedConstantsAsSet do
+    -- The elaboration of the recorded statement itself may introduce auxiliary declarations under
+    -- `ResearchChecker.recorded` (a `match` in the statement compiles to `…recorded.match_1`).
+    -- Those live in the statement environment, not in the pinned library, and no lemma file can
+    -- declare anything under this reserved namespace, so they are part of the statement's own
+    -- meaning and are not "declarations the statement rests on".
+    if (`ResearchChecker.recorded).isPrefixOf c then continue
     sw := ((walk (fun n => if (libEnv.find? n).isSome then checked n else none) c).run sw).2
   unless sw.missing.isEmpty do
     return formatReject "statement" s!"the recorded statement rests on declarations that are not in the pinned library or the definitions root as the kernel accepted them: {sw.missing.toList}. Write it as one term that needs no auxiliary declaration"
