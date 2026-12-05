@@ -50,24 +50,54 @@ class ActiveProofRegistry:
         self._runs = {}
         self._latest_bundle_jobs = OrderedDict()
 
+    def _prune_bundle_watermarks_locked(self):
+        """Evict oldest watermarks past MAX_RECENT_BUNDLE_KEYS, pinning any newer than an active job."""
+        if len(self._latest_bundle_jobs) <= self.MAX_RECENT_BUNDLE_KEYS:
+            return
+        active_ids = [
+            e["job_id"] for e in self._runs.values()
+            if e["pr"] == 0 and e["job_id"] is not None
+        ]
+        min_active = min(active_ids) if active_ids else None
+        evictable = []
+        for k, (wm_job_id, _wm_head) in self._latest_bundle_jobs.items():
+            if len(self._latest_bundle_jobs) - len(evictable) <= self.MAX_RECENT_BUNDLE_KEYS:
+                break
+            if min_active is None or wm_job_id <= min_active:
+                evictable.append(k)
+        for k in evictable:
+            self._latest_bundle_jobs.pop(k, None)
+
+    def _claim_removals_locked(self, entry, targets):
+        for name in entry["containers"]:
+            if name not in entry["removed_containers"] and name not in entry["removing_containers"]:
+                entry["removing_containers"].add(name)
+                targets.append((entry, name))
+
     def _remove_containers(self, targets, *, log_prefix=None):
         for entry, name in targets:
             if log_prefix is not None:
                 logging.info("%s %s", log_prefix, name)
+            succeeded = False
             try:
-                res = subprocess.run(
-                    ["docker", "rm", "-f", "-v", name],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15,
-                )
-            except (OSError, subprocess.SubprocessError):
-                logging.warning("Could not remove superseded container %s", name, exc_info=True)
-                continue
-            rc = getattr(res, "returncode", 0)
-            if not isinstance(rc, int) or rc == 0:
+                try:
+                    res = subprocess.run(
+                        ["docker", "rm", "-f", "-v", name],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15,
+                    )
+                except (OSError, subprocess.SubprocessError):
+                    logging.warning("Could not remove superseded container %s", name, exc_info=True)
+                else:
+                    rc = getattr(res, "returncode", 0)
+                    if not isinstance(rc, int) or rc == 0:
+                        succeeded = True
+                    else:
+                        logging.warning("docker rm returned %s for superseded container %s", rc, name)
+            finally:
                 with self._lock:
-                    entry["removed_containers"].add(name)
-            else:
-                logging.warning("docker rm returned %s for superseded container %s", rc, name)
+                    entry["removing_containers"].discard(name)
+                    if succeeded and name in entry["containers"]:
+                        entry["removed_containers"].add(name)
 
     def supersede(self, pr, current_head):
         if pr <= 0:
@@ -77,9 +107,7 @@ class ActiveProofRegistry:
             for entry in self._runs.values():
                 if entry["pr"] == pr and entry["head"] != current_head:
                     entry["cancelled"].set()
-                    for name in entry["containers"]:
-                        if name not in entry["removed_containers"]:
-                            targets.append((entry, name))
+                    self._claim_removals_locked(entry, targets)
         self._remove_containers(targets)
 
     def register_bundle(
@@ -97,36 +125,40 @@ class ActiveProofRegistry:
                 and entry["head"] == current_head
                 and (job_id is None or entry["job_id"] in (None, job_id))
             ]
+            # Pass 1: resolve the latest winning (job_id, head) before cancelling anyone.
+            matching_others = [
+                entry for entry in self._runs.values()
+                if entry not in current_entries
+                and entry.get("bundle_key") == key
+                and entry["head"] != current_head
+            ]
+            best = self._latest_bundle_jobs.get(key)
+            for entry in matching_others:
+                other_job_id = entry["job_id"]
+                if other_job_id is not None and not entry["cancelled"].is_set():
+                    if best is None or other_job_id > best[0]:
+                        best = (other_job_id, entry["head"])
+
             superseded_by_newer = False
-            if job_id is not None:
-                prev = self._latest_bundle_jobs.get(key)
-                if prev is not None and prev[0] > job_id and prev[1] != current_head:
+            effective_job_id = job_id
+            if job_id is not None and best is not None and best[0] > job_id:
+                if best[1] != current_head:
                     superseded_by_newer = True
-            for entry in self._runs.values():
-                if entry in current_entries:
-                    continue
-                if entry.get("bundle_key") == key and entry["head"] != current_head:
-                    other_job_id = entry["job_id"]
-                    if job_id is not None and other_job_id is not None:
-                        if other_job_id < job_id:
-                            entry["cancelled"].set()
-                            for name in entry["containers"]:
-                                if name not in entry["removed_containers"]:
-                                    targets.append((entry, name))
-                        elif other_job_id > job_id:
-                            superseded_by_newer = True
-                    else:
-                        entry["cancelled"].set()
-                        for name in entry["containers"]:
-                            if name not in entry["removed_containers"]:
-                                targets.append((entry, name))
+                else:
+                    # Same-head retry of the winning head inherits the winning head's rank.
+                    effective_job_id = best[0]
+
+            # Pass 2: a superseded caller only cancels itself; only the winning head cancels older runs.
             if superseded_by_newer:
                 for cur in current_entries:
                     cur["cancelled"].set()
-                    for name in cur["containers"]:
-                        if name not in cur["removed_containers"]:
-                            targets.append((cur, name))
+                    self._claim_removals_locked(cur, targets)
             else:
+                for entry in matching_others:
+                    other_job_id = entry["job_id"]
+                    if effective_job_id is None or other_job_id is None or other_job_id < effective_job_id:
+                        entry["cancelled"].set()
+                        self._claim_removals_locked(entry, targets)
                 for cur in current_entries:
                     cur["bundle_key"] = key
                 if job_id is not None:
@@ -134,8 +166,7 @@ class ActiveProofRegistry:
                     if prev is None or job_id >= prev[0]:
                         self._latest_bundle_jobs[key] = (job_id, current_head)
                         self._latest_bundle_jobs.move_to_end(key)
-                        while len(self._latest_bundle_jobs) > self.MAX_RECENT_BUNDLE_KEYS:
-                            self._latest_bundle_jobs.popitem(last=False)
+                        self._prune_bundle_watermarks_locked()
         self._remove_containers(
             targets,
             log_prefix=f"Cancelling superseded bundle container for {handle} on {gap}:",
@@ -151,6 +182,7 @@ class ActiveProofRegistry:
             "job_id": job_id,
             "cancelled": cancelled,
             "containers": set(),
+            "removing_containers": set(),
             "removed_containers": set(),
             "bundle_key": None,
         }
@@ -158,23 +190,25 @@ class ActiveProofRegistry:
             self._runs[token] = entry
 
         def on_container(name, started):
-            kill_now = False
+            targets = []
             with self._lock:
                 if started:
                     entry["containers"].add(name)
-                    if cancelled.is_set() and name not in entry["removed_containers"]:
-                        kill_now = True
+                    if cancelled.is_set():
+                        self._claim_removals_locked(entry, targets)
                 else:
                     entry["containers"].discard(name)
+                    entry["removing_containers"].discard(name)
                     entry["removed_containers"].discard(name)
-            if kill_now:
-                self._remove_containers([(entry, name)])
+            if targets:
+                self._remove_containers(targets)
 
         try:
             yield on_container, cancelled
         finally:
             with self._lock:
                 self._runs.pop(token, None)
+                self._prune_bundle_watermarks_locked()
 
 
 ACTIVE_PROOFS = ActiveProofRegistry()

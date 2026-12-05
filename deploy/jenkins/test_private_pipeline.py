@@ -1109,7 +1109,6 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             # 2) Bundle that already acquired grh_slots and is waiting on slow_slots releases grh_slots on cancel.
             sub_old2 = "3" * 40
             add_bundle(12, sub_old2)
-            grh_slots2 = BoundedSemaphore(1)
             slow_slots2 = BoundedSemaphore(1)
             slow_slots2.acquire()  # All slow slots busy; GRH slot free
             grh_acquired = Event()
@@ -1117,17 +1116,16 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             work2 = root / "w2"
             work2.mkdir()
 
-            class SignallingSemaphore:
-                def __init__(self, inner):
-                    self.inner = inner
-                def acquire(self, *args, **kwargs):
-                    ok = self.inner.acquire(*args, **kwargs)
+            class SignallingSemaphore(BoundedSemaphore):
+                def __init__(self, value=1):
+                    super().__init__(value)
+                def acquire(self, blocking=True, timeout=None):
+                    ok = super().acquire(blocking=blocking, timeout=timeout)
                     if ok:
                         grh_acquired.set()
                     return ok
-                def release(self):
-                    self.inner.release()
 
+            grh_slots2 = SignallingSemaphore(1)
             cancel2 = Event()
 
             def run_old2():
@@ -1136,7 +1134,7 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                         db, None, 12, work2, root, root, root,
                         desk_url="https://desk.example", secret=SECRET,
                         submissions_dir=submissions,
-                        slow_slots=slow_slots2, grh_slots=SignallingSemaphore(grh_slots2),
+                        slow_slots=slow_slots2, grh_slots=grh_slots2,
                         cancelled=cancel2,
                     )
                     outcome2.append("completed")
@@ -1392,10 +1390,39 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
         with reg.track(0, "1" * 40, job_id=10) as (_on10, c10):
             reg.register_bundle("alice", "L-wm", "1" * 40, kind="prove", module="Mod.WM", statement_sha256=stmt_h, job_id=10)
             self.assertTrue(c10.is_set())
-        # Same-head retry (job 19 < 20, same head "2"*40) is NOT cancelled.
-        with reg.track(0, "2" * 40, job_id=19) as (_on19, c19):
-            reg.register_bundle("alice", "L-wm", "2" * 40, kind="prove", module="Mod.WM", statement_sha256=stmt_h, job_id=19)
-            self.assertFalse(c19.is_set())
+        # Same-head retry (job 10 < 20, same head "2"*40) is NOT cancelled, AND a delayed stale job 15
+        # (head "3"*40 < watermark 20) self-cancels WITHOUT cancelling the active winning-head retry job 10!
+        with reg.track(0, "2" * 40, job_id=10) as (_on_retry, c_retry):
+            reg.register_bundle("alice", "L-wm", "2" * 40, kind="prove", module="Mod.WM", statement_sha256=stmt_h, job_id=10)
+            self.assertFalse(c_retry.is_set())
+            with reg.track(0, "3" * 40, job_id=15) as (_on15, c15):
+                reg.register_bundle("alice", "L-wm", "3" * 40, kind="prove", module="Mod.WM", statement_sha256=stmt_h, job_id=15)
+                self.assertTrue(c15.is_set())
+                self.assertFalse(c_retry.is_set())
+        # An already-cancelled older head still unwinding in track() cannot self-cancel a winning-head retry.
+        reg_unwind = ActiveProofRegistry()
+        with reg_unwind.track(0, "3" * 40, job_id=15) as (_on_u15, c_u15):
+            reg_unwind.register_bundle("alice", "L-uw", "3" * 40, kind="prove", module="Mod.UW", statement_sha256=stmt_h, job_id=15)
+            with reg_unwind.track(0, "2" * 40, job_id=20):
+                reg_unwind.register_bundle("alice", "L-uw", "2" * 40, kind="prove", module="Mod.UW", statement_sha256=stmt_h, job_id=20)
+            self.assertTrue(c_u15.is_set())
+            with reg_unwind.track(0, "2" * 40, job_id=10) as (_on_u10, c_u10):
+                reg_unwind.register_bundle("alice", "L-uw", "2" * 40, kind="prove", module="Mod.UW", statement_sha256=stmt_h, job_id=10)
+                self.assertFalse(c_u10.is_set())
+        # LRU pinning: watermarks newer than any active tracked job survive intervening unrelated completions,
+        # and are pruned once that active job exits track().
+        reg_lru = ActiveProofRegistry()
+        with patch.object(reg_lru, "MAX_RECENT_BUNDLE_KEYS", 4):
+            with reg_lru.track(0, "1" * 40, job_id=10) as (_on_l10, c_l10):
+                with reg_lru.track(0, "2" * 40, job_id=20):
+                    reg_lru.register_bundle("alice", "L-pin", "2" * 40, kind="prove", module="Mod.P", statement_sha256=stmt_h, job_id=20)
+                for i in range(21, 28):
+                    h_i = f"{i:040x}"
+                    with reg_lru.track(0, h_i, job_id=i):
+                        reg_lru.register_bundle("alice", f"L-other-{i}", h_i, kind="prove", module="Mod.P", statement_sha256=stmt_h, job_id=i)
+                reg_lru.register_bundle("alice", "L-pin", "1" * 40, kind="prove", module="Mod.P", statement_sha256=stmt_h, job_id=10)
+                self.assertTrue(c_l10.is_set())
+            self.assertLessEqual(len(reg_lru._latest_bundle_jobs), 4)
 
         # 2) Three throttled GRH waiters blocked on full throttled_slots(2) hold 0/3 GRH permits -> fast-track GRH enters!
         grh_sem = BoundedSemaphore(3)
@@ -1460,14 +1487,51 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                     reg_rm.register_bundle("alice", "L-rm", "4" * 40, kind="prove", module="Mod.RM", statement_sha256=stmt_h, job_id=13)
         self.assertEqual(rm_calls, [("c-retry", 1), ("c-retry", 0)])
 
+        # 3b) Concurrent overlapping supersedes (bundle AND PR) invoke docker rm only ONCE while first rm is in flight.
+        for lane in ("bundle", "pr"):
+            reg_conc = ActiveProofRegistry()
+            rm_entered = Event()
+            rm_release = Event()
+            conc_calls = []
+
+            def blocking_rm(cmd, **kwargs):
+                conc_calls.append(cmd[-1])
+                if len(conc_calls) == 1:
+                    rm_entered.set()
+                    self.assertTrue(rm_release.wait(timeout=3))
+                return subprocess.CompletedProcess(cmd, 0)
+
+            with patch("site_runner.subprocess.run", side_effect=blocking_rm):
+                with reg_conc.track(501 if lane == "pr" else 0, "1" * 40, job_id=10) as (on_c, c_orig):
+                    if lane == "bundle":
+                        reg_conc.register_bundle("alice", "L-conc", "1" * 40, kind="prove", module="Mod.C", statement_sha256=stmt_h, job_id=10)
+                    on_c("c-same", True)
+                    def trigger(jid, h):
+                        if lane == "pr":
+                            reg_conc.supersede(501, h)
+                        else:
+                            with reg_conc.track(0, h, job_id=jid):
+                                reg_conc.register_bundle("alice", "L-conc", h, kind="prove", module="Mod.C", statement_sha256=stmt_h, job_id=jid)
+                    t1 = Thread(target=trigger, args=(15, "2" * 40), daemon=True)
+                    t1.start()
+                    self.assertTrue(rm_entered.wait(timeout=3))
+                    trigger(20, "3" * 40)
+                    self.assertEqual(conc_calls, ["c-same"])
+                    rm_release.set()
+                    t1.join(timeout=3)
+                    self.assertFalse(t1.is_alive())
+                    self.assertTrue(c_orig.is_set())
+                    trigger(25, "4" * 40)
+                    self.assertEqual(conc_calls, ["c-same"])
+
         # 4) Shared SSOT (reward_intake + ci_job_metadata.shared=1), proof.kproof retention, legacy 3-arg callback skip,
-        # self-cancelled unshared kproof cleanup, and duplicate same-head refusal preserving submissions/<head>.
+        # self-cancelled unshared kproof cleanup, and duplicate/pending-retry refusal preserving submissions/<head>.
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             subs = root / "submissions"
             db = sqlite3.connect(":memory:")
             event_jobs.initialize(db)
-            db.execute("CREATE TABLE ci_job_metadata (job_id INTEGER PRIMARY KEY, handle TEXT, gap TEXT, shared INTEGER)")
+            db.execute("CREATE TABLE IF NOT EXISTS ci_job_metadata (job_id INTEGER PRIMARY KEY, handle TEXT, gap TEXT, shared INTEGER)")
 
             def mk_bundle(jid, sub, *, with_kp=True, intake_shared=False, meta_shared=False):
                 bdir = subs / sub
@@ -1485,7 +1549,7 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                         db.execute("INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id) VALUES (?,?,?,?,1,?)",
                                    (sub, "L-sh", "f" * 64, 100 + jid, jid))
                     if meta_shared:
-                        db.execute("INSERT INTO ci_job_metadata VALUES (?, 'alice', 'L-sh', 1)", (jid,))
+                        db.execute("INSERT INTO ci_job_metadata (job_id, handle, gap, shared) VALUES (?, 'alice', 'L-sh', 1)", (jid,))
 
             def fake_prep(bdir, base, work):
                 (work / "gap.id").write_text("L-sh\n")
@@ -1539,43 +1603,98 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                     )
             self.assertFalse((subs / ("c" * 40) / "proof.kproof").exists())
 
-            # 4c) Duplicate same-head DeskRefused does NOT delete submissions/<head> while another job for head is live.
-            dup_head = "e" * 40
-            mk_bundle(44, dup_head)
+            # 4c) Duplicate same-head DeskRefused preserves submissions/<head> even when the other job has
+            # ABORTED (live heartbeat), SUCCESS (pending publication), or FAILURE (pending shared retry).
+            db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatches (
+                job_id INTEGER PRIMARY KEY, jenkins_job TEXT NOT NULL, queue_id INTEGER,
+                build_number INTEGER, result TEXT
+            )""")
+            for idx, (other_result, head_char) in enumerate((("ABORTED", "e"), ("SUCCESS", "f"), ("FAILURE", "9"))):
+                dup_head = head_char * 40
+                jid_owner = 44 + idx * 2
+                jid_dup = 45 + idx * 2
+                mk_bundle(jid_owner, dup_head)
+                with db:
+                    db.execute("INSERT INTO jenkins_dispatches VALUES (?, 'proof', ?, 1, ?)", (jid_owner, 100 + jid_owner, other_result))
+                    db.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, ?)",
+                               (jid_dup, dup_head, f"bundle:fast:{dup_head}", f"u{jid_dup}"))
+                w_dup = root / f"w{jid_dup}"
+                w_dup.mkdir()
+                with patch("formal_proof.precheck"), \
+                     patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
+                     patch("formal_proof.authorize", side_effect=DeskRefused("head_already_authorized")), \
+                     patch("formal_proof.report_diagnostic"):
+                    with self.assertRaises(ProofRefused):
+                        judge(
+                            db, None, jid_dup, w_dup, root, root, root,
+                            desk_url="https://desk.example", secret=SECRET,
+                            submissions_dir=subs,
+                        )
+                self.assertTrue((subs / dup_head / "proof.lean").is_file())
+            # Also preserve submissions/<head> when a sole shared-reward job already has an undelivered ERROR
+            # in desk_outbox (desk_outbox.drain() can still spawn a retry:<job_id> consumer).
+            sole_head = "8" * 40
+            mk_bundle(60, sole_head, intake_shared=True)
+            run60 = event_jobs.desk_run_id(db, 60)
             with db:
-                db.execute("INSERT INTO ci_jobs VALUES (45, 'authoritative', ?, 0, ?, 'u45')", (dup_head, f"bundle:fast:{dup_head}"))
-            w45 = root / "w45"
-            w45.mkdir()
-            with patch("formal_proof.precheck"), \
-                 patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
-                 patch("formal_proof.authorize", side_effect=DeskRefused("head_already_authorized")), \
-                 patch("formal_proof.report_diagnostic"):
-                with self.assertRaises(ProofRefused):
-                    judge(
-                        db, None, 45, w45, root, root, root,
-                        desk_url="https://desk.example", secret=SECRET,
-                        submissions_dir=subs,
-                    )
-            self.assertTrue((subs / dup_head / "proof.lean").is_file())
+                db.execute(
+                    "INSERT INTO desk_outbox (run, attempt, payload, delivered) VALUES (?, 1, ?, 0)",
+                    (run60, json.dumps({"verdict": "ERROR", "run_id": run60}).encode()),
+                )
+            formal_proof._remove_bundle_if_unused(db, 60, sole_head, subs / sole_head)
+            self.assertTrue((subs / sole_head / "proof.lean").is_file())
             db.close()
 
-        # 5) Void-returning acquire guard does not leak its permit when cancelled right after acquire.
-        class VoidGuard:
+        # 5) Timed guard whose acquire(blocking, timeout) discards its return value (returns None) fails closed
+        # with TypeError in either slot position (never enters while full, never leaks first slot, never over-releases);
+        # non-timed context-manager guards keep their own __enter__/__exit__ semantics.
+        class VoidTimeoutGuard:
             def __init__(self):
-                self.held = 0
+                self.sem = BoundedSemaphore(1)
             def acquire(self, blocking=True, timeout=None):
-                self.held += 1
-                cancel_v.set()
-                return None
+                self.sem.acquire(blocking=blocking, timeout=timeout)
             def release(self):
-                self.held -= 1
+                self.sem.release()
+            def __enter__(self):
+                self.acquire()
+            def __exit__(self, *args):
+                self.release()
 
-        cancel_v = Event()
-        vg = VoidGuard()
-        with self.assertRaises(ProofCancelled):
-            with formal_proof._acquire_slots(vg, cancelled=cancel_v, poll_interval=0.02):
-                pass
-        self.assertEqual(vg.held, 0)
+        for position in ("first", "second"):
+            vg = VoidTimeoutGuard()
+            self.assertTrue(vg.sem.acquire(blocking=False))  # held by an unrelated worker
+            first_sem = BoundedSemaphore(1)
+            entered = False
+            slots = [vg] if position == "first" else [first_sem, vg]
+            with self.assertRaises(TypeError):
+                with formal_proof._acquire_slots(*slots, cancelled=Event(), poll_interval=0.01):
+                    entered = True
+            self.assertFalse(entered)
+            # First semaphore (when present) was released cleanly; vg.sem was NOT over-released.
+            self.assertTrue(first_sem.acquire(blocking=False))
+            first_sem.release()
+            self.assertFalse(vg.sem.acquire(blocking=False))
+            vg.sem.release()  # original holder releases cleanly without ValueError
+            self.assertTrue(vg.sem.acquire(blocking=False))
+            vg.sem.release()
+
+        class NonTimedVoidGuard:
+            def __init__(self):
+                self.sem = BoundedSemaphore(1)
+            def acquire(self):
+                self.sem.acquire()
+            def release(self):
+                self.sem.release()
+            def __enter__(self):
+                self.acquire()
+            def __exit__(self, *args):
+                self.release()
+
+        nt = NonTimedVoidGuard()
+        with formal_proof._acquire_slots(nt, cancelled=Event(), poll_interval=0.01):
+            self.assertFalse(nt.sem.acquire(blocking=False))
+        self.assertTrue(nt.sem.acquire(blocking=False))
+        nt.sem.release()
 
 
 if __name__ == "__main__":

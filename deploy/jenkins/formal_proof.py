@@ -10,6 +10,7 @@ import subprocess
 import time
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
+from threading import Lock, RLock, Semaphore
 
 import failure_archive
 import verify_proof
@@ -39,8 +40,15 @@ BUNDLE_TRIGGER = re.compile(r"bundle:(?:fast|slow):([0-9a-f]{40})(?::retry:[0-9]
 SLOT_WAIT_POLL_SECONDS = 0.5
 
 
+_TIMED_LOCK_TYPES = (Semaphore, type(Lock()), type(RLock()))
+
+
 def _supports_timed_acquire(slot):
-    if slot is None or not (hasattr(slot, "acquire") and hasattr(slot, "release")):
+    if slot is None:
+        return False
+    if isinstance(slot, _TIMED_LOCK_TYPES):
+        return True
+    if not (hasattr(slot, "acquire") and hasattr(slot, "release")):
         return False
     try:
         params = inspect.signature(slot.acquire).parameters.values()
@@ -54,14 +62,23 @@ def _supports_timed_acquire(slot):
     return has_var_kw or ({"blocking", "timeout"} <= names)
 
 
+def _timed_acquire(slot, **kwargs):
+    res = slot.acquire(**kwargs)
+    if type(res) is not bool:
+        raise TypeError(f"Timed slot guard {type(slot).__name__}.acquire() must return bool, got {type(res).__name__}")
+    return res
+
+
 @contextmanager
 def _acquire_slots(*slots, cancelled=None, poll_interval=None):
     """Acquire verification slot guards without cross-pool hold-and-wait, remaining interruptible on cancel.
 
-    Production BoundedSemaphore guards (and wrappers exposing acquire(blocking=..., timeout=...) + release())
-    are acquired jointly by taking the first guard with a timeout and attempting non-blocking acquire on the
-    remaining guards, immediately releasing on contention so waiting jobs never hold permits from another pool.
-    Context-manager-only guards keep their own __enter__/__exit__ semantics.
+    Production BoundedSemaphore guards (and wrappers exposing acquire(blocking=..., timeout=...) -> bool
+    plus release()) are acquired jointly by taking the first guard with a timeout and attempting non-blocking
+    acquire on the remaining guards, immediately releasing on contention so waiting jobs never hold permits
+    from another pool. Timed acquire strictly requires a bool return so guards that drop the outcome fail
+    closed instead of bypassing a full pool or over-releasing. Context-manager-only or non-timed guards keep
+    their own __enter__/__exit__ semantics.
     """
     if cancelled is not None and cancelled.is_set():
         raise ProofCancelled("Proof check superseded before acquiring verification slot")
@@ -78,7 +95,7 @@ def _acquire_slots(*slots, cancelled=None, poll_interval=None):
         while True:
             if cancelled is not None and cancelled.is_set():
                 raise ProofCancelled("Proof check superseded while waiting for verification slot")
-            if first.acquire(timeout=timeout) is False:
+            if not _timed_acquire(first, timeout=timeout):
                 continue
             acquired = [first]
             try:
@@ -86,7 +103,7 @@ def _acquire_slots(*slots, cancelled=None, poll_interval=None):
                     raise ProofCancelled("Proof check superseded while acquiring verification slot")
                 got_all = True
                 for other in rest:
-                    if other.acquire(blocking=False) is False:
+                    if not _timed_acquire(other, blocking=False):
                         got_all = False
                         break
                     acquired.append(other)
@@ -109,7 +126,8 @@ def _acquire_slots(*slots, cancelled=None, poll_interval=None):
                     held.release()
 
     with ExitStack() as stack:
-        for slot in active:
+        ordered = [s for s in active if not _supports_timed_acquire(s)] + timed
+        for slot in ordered:
             if cancelled is not None and cancelled.is_set():
                 raise ProofCancelled("Proof check superseded before acquiring verification slot")
             if cancelled is not None and _supports_timed_acquire(slot):
@@ -117,7 +135,7 @@ def _acquire_slots(*slots, cancelled=None, poll_interval=None):
                 while True:
                     if cancelled.is_set():
                         raise ProofCancelled("Proof check superseded while waiting for verification slot")
-                    if slot.acquire(timeout=timeout) is not False:
+                    if _timed_acquire(slot, timeout=timeout):
                         stack.callback(slot.release)
                         break
             else:
@@ -147,29 +165,60 @@ def _is_shared_bundle(db, job_id, head, ticket):
     return False
 
 
-def _has_other_active_job_for_head(db, job_id, head):
-    """Return True if another non-terminal private authoritative job still owns this head."""
+def _bundle_has_other_consumer(db, job_id, head):
+    """Return True if submissions/<head> has any other consumer or pending shared retry.
+
+    A bundle directory is not exclusively owned by job_id if:
+    - any other authoritative private ci_jobs row shares this head (live runner even after a
+      Jenkins ABORTED heartbeat, pending publication after SUCCESS/ACCEPTED, or queued retry), or
+    - desk_outbox already records an ACCEPTED verdict for this head, or an undelivered ERROR on a
+      shared-reward bundle that desk_outbox.drain() can turn into a retry job.
+    """
     tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
-    if "ci_jobs" not in tables:
-        return False
-    if "jenkins_dispatches" in tables:
-        return db.execute(
-            """SELECT 1 FROM ci_jobs j
-               LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
-               WHERE j.id != ? AND j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ?
-                 AND d.result IS NULL
-               LIMIT 1""",
-            (job_id, head),
-        ).fetchone() is not None
-    return db.execute(
+    if "ci_jobs" in tables and db.execute(
         "SELECT 1 FROM ci_jobs WHERE id != ? AND kind = 'authoritative' AND pr = 0 AND sha = ? LIMIT 1",
         (job_id, head),
-    ).fetchone() is not None
+    ).fetchone() is not None:
+        return True
+    if {"ci_jobs", "desk_runs", "desk_outbox"} <= tables:
+        have_shared = (
+            "reward_intake" in tables
+            and db.execute(
+                "SELECT 1 FROM reward_intake WHERE submission = ? AND shared = 1 LIMIT 1",
+                (head,),
+            ).fetchone() is not None
+        )
+        if db.execute(
+            """SELECT 1 FROM ci_jobs j
+               JOIN desk_runs r ON r.job_id = j.id
+               JOIN desk_outbox o ON o.run = r.run_id AND o.attempt = 1
+               WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ?
+                 AND (json_extract(CAST(o.payload AS TEXT), '$.verdict') = 'ACCEPTED'
+                      OR (? AND o.delivered = 0 AND json_extract(CAST(o.payload AS TEXT), '$.verdict') = 'ERROR'))
+               LIMIT 1""",
+            (head, 1 if have_shared else 0),
+        ).fetchone() is not None:
+            return True
+    return False
 
 
 def _remove_bundle_if_unused(db, job_id, head, bundle_dir):
-    if not _has_other_active_job_for_head(db, job_id, head):
-        failure_archive.remove_bundle(bundle_dir)
+    """Atomically check bundle ownership under SQLite write lock before removing submissions/<head>."""
+    if getattr(db, "in_transaction", False):
+        if not _bundle_has_other_consumer(db, job_id, head):
+            failure_archive.remove_bundle(bundle_dir)
+        return
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        if not _bundle_has_other_consumer(db, job_id, head):
+            failure_archive.remove_bundle(bundle_dir)
+    except BaseException:
+        if getattr(db, "in_transaction", False):
+            db.rollback()
+        raise
+    else:
+        if getattr(db, "in_transaction", False):
+            db.commit()
 
 
 def _notify_bundle(on_bundle, handle, gap, head, *, kind, module, statement_sha256, shared, job_id):
@@ -314,7 +363,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
         job_id=job_id,
     )
     if cancelled is not None and cancelled.is_set():
-        if not is_shared and not _has_other_active_job_for_head(db, job_id, head):
+        if not is_shared and not _bundle_has_other_consumer(db, job_id, head):
             (bundle_dir / "proof.kproof").unlink(missing_ok=True)
         (work / "proof.kproof").unlink(missing_ok=True)
         raise ProofCancelled("Proof check superseded by a newer submission")
@@ -351,12 +400,12 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                             report_diagnostic, desk_url, secret,
                             gap=gap, head=head, run_id=run_id, diagnostic=reason,
                         )
-                _remove_bundle_if_unused(db, job_id, head, bundle_dir)
                 enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
                              "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
+                _remove_bundle_if_unused(db, job_id, head, bundle_dir)
                 return run_id
         finally:
-            if not is_shared:
+            if not is_shared and not _bundle_has_other_consumer(db, job_id, head):
                 (bundle_dir / "proof.kproof").unlink(missing_ok=True)
             (work / "proof.kproof").unlink(missing_ok=True)
 
@@ -369,7 +418,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                     throttled = True
             fast_track = not throttled
     else:
-        if not is_shared:
+        if not is_shared and not _bundle_has_other_consumer(db, job_id, head):
             (bundle_dir / "proof.kproof").unlink(missing_ok=True)
         (work / "proof.kproof").unlink(missing_ok=True)
 
@@ -425,7 +474,6 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                         report_diagnostic, desk_url, secret,
                         gap=gap, head=head, run_id=run_id, diagnostic=reason,
                     )
-            _remove_bundle_if_unused(db, job_id, head, bundle_dir)
         except (ValueError, OSError, subprocess.SubprocessError) as err:
             if desk_url:
                 detail = getattr(err, "private_diagnostic", None) or type(err).__name__
@@ -449,6 +497,8 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
 
     enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
                  "verdict": verdict, "manifest": manifest, "run_id": run_id, "run_attempt": 1})
+    if verdict == "REJECTED":
+        _remove_bundle_if_unused(db, job_id, head, bundle_dir)
     return run_id
 
 
