@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "twin-primes",
+  "base_revision": "bc079c289aeb68e72d51cefb41f71dac3a6fd677",
+  "request_id": "substation-3-twin-primes-red-b-mean-square-damping",
+  "parent": {
+    "id": "L-twin-primes-red-b-mean-square-damping",
+    "statement_sha256": "60ecfe38f723ac786a3c939f52ba7557fe50b49e72272e983488310e406024a2"
+  },
+  "motivation": {
+    "zh": "记 aⱼ 为真实移二平方自由数中恰含 j 个素因子的个数。有限孪生和 Chen 下界给二因子层，平方的贡献至多 O(√X)。用 1−5u/4 测试父题的 Möbius 多项式，二次矩系数为 1/48，三次为零，四次与五次贡献分别为 −a₄/(120L⁴) 与 a₅/(84L⁵)。要求这两层至多吃掉二次正项的一半。可在相同的 p+2 上用带符号的 Buchstab 分解配对。六因子以上的净损失仍需估计，有限个一次项另计。",
+    "en": "Let aⱼ count actual squarefree shifts with j prime factors. Under finite twins, Chen supplies the two-factor floor after O(√X) squares are removed. Test the parent polynomial against 1−5u/4. The second moment coefficient is 1/48, the cubic coefficient vanishes, and degrees four and five contribute −a₄/(120L⁴) and a₅/(84L⁵). Bound their net loss by half the quadratic contribution. Try a signed Buchstab decomposition on the same shifts. Degrees six and higher and the finite linear term remain."
+  },
+  "tasks": [
+    {
+      "id": "L-twin-primes-red-b-four-five-damping-loss",
+      "statement": "by\n  classical\n  exact\n    let a := fun X j : ℕ => (((Finset.Icc 1 X).filter (fun p =>\n      p.Prime ∧ Squarefree (p+2) ∧ ArithmeticFunction.cardFactors (p+2) = j)).card : ℝ)\n    (∃ B : ℕ, ∀ p>B, Nat.Prime p → ¬Nat.Prime (p+2)) →\n      ∃ c : ℝ, 0<c ∧ ∃ X₀ : ℕ, 16≤X₀ ∧ ∀ X≥X₀,\n        let L := Real.log (Real.log ((X : ℝ)+16))\n        c*(X : ℝ)/(Real.log X)^2 ≤ a X 2 ∧\n          a X 4/(120*L^4) - a X 5/(84*L^5) ≤ a X 2/(96*L^2)",
+      "plain_statement": {
+        "zh": "红队 B · 在有限孪生假设下限制四、五因子层的净损失",
+        "en": "Red B · Bound the net loss from four and five factors under finite twins"
+      },
+      "brief": {
+        "zh": "记 aⱼ 为真实移二平方自由数中恰含 j 个素因子的个数。有限孪生和 Chen 下界给二因子层，平方的贡献至多 O(√X)。用 1−5u/4 测试父题的 Möbius 多项式，二次矩系数为 1/48，三次为零，四次与五次贡献分别为 −a₄/(120L⁴) 与 a₅/(84L⁵)。要求这两层至多吃掉二次正项的一半。可在相同的 p+2 上用带符号的 Buchstab 分解配对。六因子以上的净损失仍需估计，有限个一次项另计。",
+        "en": "Let aⱼ count actual squarefree shifts with j prime factors. Under finite twins, Chen supplies the two-factor floor after O(√X) squares are removed. Test the parent polynomial against 1−5u/4. The second moment coefficient is 1/48, the cubic coefficient vanishes, and degrees four and five contribute −a₄/(120L⁴) and a₅/(84L⁵). Bound their net loss by half the quadratic contribution. Try a signed Buchstab decomposition on the same shifts. Degrees six and higher and the finite linear term remain."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/TwinPrimes/LiouvilleShiftTwoMoments.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-twin-primes-liouville-shift-two-moments"
+      ],
+      "route": "09-almost-prime-twins"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-twin-primes-red-b-four-five-damping-loss"
+      ],
+      "output": "L-twin-primes-red-b-mean-square-damping",
+      "explanation": {
+        "zh": "记 aⱼ 为真实移二平方自由数中恰含 j 个素因子的个数。有限孪生和 Chen 下界给二因子层，平方的贡献至多 O(√X)。用 1−5u/4 测试父题的 Möbius 多项式，二次矩系数为 1/48，三次为零，四次与五次贡献分别为 −a₄/(120L⁴) 与 a₅/(84L⁵)。要求这两层至多吃掉二次正项的一半。可在相同的 p+2 上用带符号的 Buchstab 分解配对。六因子以上的净损失仍需估计，有限个一次项另计。",
+        "en": "Let aⱼ count actual squarefree shifts with j prime factors. Under finite twins, Chen supplies the two-factor floor after O(√X) squares are removed. Test the parent polynomial against 1−5u/4. The second moment coefficient is 1/48, the cubic coefficient vanishes, and degrees four and five contribute −a₄/(120L⁴) and a₅/(84L⁵). Bound their net loss by half the quadratic contribution. Try a signed Buchstab decomposition on the same shifts. Degrees six and higher and the finite linear term remain."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队 B · 在有限孪生假设下限制四、五因子层的净损失",
+    "en": "Red B · Bound the net loss from four and five factors under finite twins"
+  }
+}

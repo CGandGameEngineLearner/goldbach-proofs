@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "joshi-abc",
+  "base_revision": "bc079c289aeb68e72d51cefb41f71dac3a6fd677",
+  "request_id": "substation-3-joshi-abc-uniform-frey-upper",
+  "parent": {
+    "id": "L-joshi-abc-uniform-frey-upper",
+    "statement_sha256": "5c595dc524838f0b42d726ac4deebbbb749325f28b0f53a85d51a7e2f04d24d1"
+  },
+  "motivation": {
+    "zh": "保留已证的分歧处及头 k 行等式。对 p≠ℓ 的任意删行删列，从首项 Fourier 子式 D 得到显式统一下界；p>k^(k(ℓ−1)) 时无损。在小素位，只要 ‖r‖²<‖D‖，实际 theta 子式归一化后的范数须恰是 ‖D‖。可用素数阶 Fourier 非零子式定理、各共轭的 Hadamard 界和既有逐行误差。这样即使局部丢标签，也能量化反例三元组可利用的损失。全局仍需同一批坏位与列。",
+    "en": "Retain the ramified and initial-row formulas. For p≠ℓ bound the leading Fourier minor D after arbitrary row and column deletions. It should be a unit for p>k^(k(ℓ−1)). At a smaller prime the normalized theta determinant should have norm exactly ‖D‖ as soon as ‖r‖²<‖D‖. Use nonvanishing of prime-order Fourier minors, Hadamard on every conjugate, and the existing row perturbation. This bounds losses from missing labels on a putative counterexample triple. Selection of actual places and columns remains."
+  },
+  "tasks": [
+    {
+      "id": "L-joshi-abc-red-b-unramified-fourier-loss",
+      "statement": "by\n  classical\n  exact\n    ∀ p ℓ : ℕ, ∀ hp : p.Prime, ℓ.Prime → 7 ≤ ℓ → by\n      letI : Fact p.Prime := ⟨hp⟩\n      exact\n        ∀ q : Padic p, 0 < ‖q‖ → ‖q‖ < 1 →\n          let K := PadicComplex p\n          let Q := algebraMap (Padic p) K q\n          let m := (ℓ-1)/2\n          let term := fun (x : K) (n : ℤ) => Q^(n*(n+1)/2) * x^(2*n+1)\n          let theta := fun (x : K) => ∑' n : ℤ, term x n\n          (∃ r z : K, r^(2*ℓ) = Q ∧ IsPrimitiveRoot z ℓ) ∧\n          ∀ r z : K, r^(2*ℓ) = Q → IsPrimitiveRoot z ℓ →\n            Summable (term z) ∧ theta z ≠ 0 ∧\n            (∀ (j : Fin m) (i : Fin ℓ),\n              let x := (r*z^i.val)^(j.val+1)*z\n              Summable (term x) ∧ theta x ≠ 0 ∧ ‖theta z / theta x‖ = ‖r‖^(j.val+1)) ∧\n            ‖1-z‖^(ℓ-1) = (if p=ℓ then (ℓ : ℝ)⁻¹ else 1) ∧\n            ∀ k : ℕ, 0<k → ∀ a : Fin k → Fin m, Function.Injective a →\n              ∀ σ : Fin k → Fin ℓ, Function.Injective σ →\n              let M : Matrix (Fin k) (Fin k) K := fun j i =>\n                theta z / theta ((r*z^(σ i).val)^((a j).val+1)*z)\n              let F : Matrix (Fin k) (Fin k) K := fun j i =>\n                (z^(σ i).val)^((a j).val+1)\n              let V := ‖r‖^(∑ j : Fin k, ((a j).val+1))\n              ((p=ℓ ∨ ∀ j : Fin k, (a j).val=j.val) →\n                ‖M.det‖ = V * ‖1-z‖^(k*(k-1)/2)) ∧\n              (p ≠ ℓ →\n                1 / (k : ℝ)^(k*(ℓ-1)) ≤ ‖F.det‖ ∧\n                (k^(k*(ℓ-1)) < p → ‖F.det‖ = 1) ∧\n                (‖r‖^2 < ‖F.det‖ → ‖M.det‖ = V * ‖F.det‖))",
+      "plain_statement": {
+        "zh": "红队 B · 在非分歧处估计任意幸存标签的体积损失",
+        "en": "Red B · Quantify unramified volume loss for arbitrary surviving labels"
+      },
+      "brief": {
+        "zh": "保留已证的分歧处及头 k 行等式。对 p≠ℓ 的任意删行删列，从首项 Fourier 子式 D 得到显式统一下界；p>k^(k(ℓ−1)) 时无损。在小素位，只要 ‖r‖²<‖D‖，实际 theta 子式归一化后的范数须恰是 ‖D‖。可用素数阶 Fourier 非零子式定理、各共轭的 Hadamard 界和既有逐行误差。这样即使局部丢标签，也能量化反例三元组可利用的损失。全局仍需同一批坏位与列。",
+        "en": "Retain the ramified and initial-row formulas. For p≠ℓ bound the leading Fourier minor D after arbitrary row and column deletions. It should be a unit for p>k^(k(ℓ−1)). At a smaller prime the normalized theta determinant should have norm exactly ‖D‖ as soon as ‖r‖²<‖D‖. Use nonvanishing of prime-order Fourier minors, Hadamard on every conjugate, and the existing row perturbation. This bounds losses from missing labels on a putative counterexample triple. Selection of actual places and columns remains."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/JoshiAbc/RedBRamifiedRowMinors.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-joshi-abc-red-b-ramified-row-minors"
+      ],
+      "route": "07-global-heights"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-joshi-abc-red-b-unramified-fourier-loss"
+      ],
+      "output": "L-joshi-abc-uniform-frey-upper",
+      "explanation": {
+        "zh": "保留已证的分歧处及头 k 行等式。对 p≠ℓ 的任意删行删列，从首项 Fourier 子式 D 得到显式统一下界；p>k^(k(ℓ−1)) 时无损。在小素位，只要 ‖r‖²<‖D‖，实际 theta 子式归一化后的范数须恰是 ‖D‖。可用素数阶 Fourier 非零子式定理、各共轭的 Hadamard 界和既有逐行误差。这样即使局部丢标签，也能量化反例三元组可利用的损失。全局仍需同一批坏位与列。",
+        "en": "Retain the ramified and initial-row formulas. For p≠ℓ bound the leading Fourier minor D after arbitrary row and column deletions. It should be a unit for p>k^(k(ℓ−1)). At a smaller prime the normalized theta determinant should have norm exactly ‖D‖ as soon as ‖r‖²<‖D‖. Use nonvanishing of prime-order Fourier minors, Hadamard on every conjugate, and the existing row perturbation. This bounds losses from missing labels on a putative counterexample triple. Selection of actual places and columns remains."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队 B · 在非分歧处估计任意幸存标签的体积损失",
+    "en": "Red B · Quantify unramified volume loss for arbitrary surviving labels"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "quadratic-primes",
+  "base_revision": "bc079c289aeb68e72d51cefb41f71dac3a6fd677",
+  "request_id": "substation-3-quadratic-primes-red-b-split-semiprime-mass",
+  "parent": {
+    "id": "L-quadratic-primes-red-b-split-semiprime-mass",
+    "statement_sha256": "1b38b5b01b58270fb82da04f5c43fe14fb8f96c03869e33b3628f4e69a276e2a"
+  },
+  "motivation": {
+    "zh": "在偶输入的素数值有限这一假设下，分别要求较小因子的两种 Frobenius 标志在每个 (X,X²] 中各有正的调和质量。逐二倍窗的父题经 1/k 加权求和给出这一结论。Iwaniec 几乎素数下界只给合并标志的基准。可先在对数平均的切换和中保留三次多项式的分裂条件。长区间的两类正质量还允许个别二倍窗完全偏向一类。",
+    "en": "Assume F(k)=4k²+1 has only finitely many prime values. Require positive harmonic mass of each smaller-prime Frobenius mark in every (X,X²]. Dyadic lower bounds from the parent imply this by summation with weight 1/k. Iwaniec supplies an unmarked almost-prime benchmark. Try keeping the cubic splitting condition in a logarithmically averaged switching sum. Individual dyadic windows can still miss a mark."
+  },
+  "tasks": [
+    {
+      "id": "L-quadratic-primes-red-b-harmonic-split-semiprimes",
+      "statement": "by\n  classical\n  exact\n    let F := fun k : ℕ => 4*k^2+1\n    let split := fun p : ℕ => ((Finset.range p).filter\n      (fun a => (a^3+1)%p=(4*a)%p)).card=3\n    (∃ K : ℕ, ∀ k>K, ¬(F k).Prime) →\n      ∃ c : ℝ, 0<c ∧ ∃ X₀ : ℕ, 3≤X₀ ∧ ∀ X≥X₀, ∀ mark : Bool,\n        c ≤ ∑ k ∈ (Finset.Ioc X (X^2)).filter (fun k =>\n          ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p<q ∧ F k=p*q ∧ p≠229 ∧\n            (if mark then split p else ¬split p)), (k : ℝ)⁻¹",
+      "plain_statement": {
+        "zh": "红队 B · 有限素数值时两种分裂型都须贡献对数质量",
+        "en": "Red B · Detect both splitting types by harmonic mass under finite prime values"
+      },
+      "brief": {
+        "zh": "在偶输入的素数值有限这一假设下，分别要求较小因子的两种 Frobenius 标志在每个 (X,X²] 中各有正的调和质量。逐二倍窗的父题经 1/k 加权求和给出这一结论。Iwaniec 几乎素数下界只给合并标志的基准。可先在对数平均的切换和中保留三次多项式的分裂条件。长区间的两类正质量还允许个别二倍窗完全偏向一类。",
+        "en": "Assume F(k)=4k²+1 has only finitely many prime values. Require positive harmonic mass of each smaller-prime Frobenius mark in every (X,X²]. Dyadic lower bounds from the parent imply this by summation with weight 1/k. Iwaniec supplies an unmarked almost-prime benchmark. Try keeping the cubic splitting condition in a logarithmically averaged switching sum. Individual dyadic windows can still miss a mark."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/research/problems/quadratic-primes/routes/levent-prime-values/tasks/L-quadratic-primes-red-b-split-semiprime-mass.json",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-quadratic-primes-levent-prime-values-cofactor-mass",
+        "L-quadratic-primes-levent-root-card-splitting"
+      ],
+      "route": "levent-prime-values"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-quadratic-primes-red-b-harmonic-split-semiprimes"
+      ],
+      "output": "L-quadratic-primes-red-b-split-semiprime-mass",
+      "explanation": {
+        "zh": "在偶输入的素数值有限这一假设下，分别要求较小因子的两种 Frobenius 标志在每个 (X,X²] 中各有正的调和质量。逐二倍窗的父题经 1/k 加权求和给出这一结论。Iwaniec 几乎素数下界只给合并标志的基准。可先在对数平均的切换和中保留三次多项式的分裂条件。长区间的两类正质量还允许个别二倍窗完全偏向一类。",
+        "en": "Assume F(k)=4k²+1 has only finitely many prime values. Require positive harmonic mass of each smaller-prime Frobenius mark in every (X,X²]. Dyadic lower bounds from the parent imply this by summation with weight 1/k. Iwaniec supplies an unmarked almost-prime benchmark. Try keeping the cubic splitting condition in a logarithmically averaged switching sum. Individual dyadic windows can still miss a mark."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队 B · 有限素数值时两种分裂型都须贡献对数质量",
+    "en": "Red B · Detect both splitting types by harmonic mass under finite prime values"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "L-odd-perfect-red-b-fourth-power-outside-budget",
+  "statement": "by\n  classical\n  exact\n    ∀ n a b c : ℕ, Odd n → n.Perfect →\n      a ∈ n.primeFactors → b ∈ n.primeFactors → c ∈ n.primeFactors →\n      a < b → b < c →\n      (∀ p ∈ n.primeFactors, p ≠ b → p ≠ c → p ≤ a) →\n      n.factorization a = 2 → n.factorization b = 2 → n.factorization c = 1 →\n      let t := n / (a^2*b^2*c)\n      let u := ∏ q ∈ t.primeFactors, q^(min 4 (t.factorization q))\n      c^5 < 2^7*a^2*b^2*u^7",
+  "plain_statement": {
+    "zh": "红队 B · 截去前三因子之外超过四次的赋值",
+    "en": "Red B · Cap outside valuations at four in the top-three product bound"
+  },
+  "brief": {
+    "zh": "同一真实奇完全数分支写成 n=a²b²cT。已证界用 T⁷。T 是平方，rad(T)²≤U=∏q^min(4,vq(T))≤T，所以父题、截到四次的新界和已证界依次变弱；某个外部赋值至少六时确实截掉重复幂。可从 σ(a²)、σ(b²)、c+1 出发追踪高赋值的来源。若证明成立，到父题还要把外部四次层降为二次。",
+    "en": "On the actual top-exponent pattern write n=a²b²cT. The verified bound uses T⁷. The outside part T is square, so rad(T)²≤U=∏q^min(4,vq(T))≤T. The parent implies the proposed bound, which implies the accepted one. An outside valuation of six or higher gives a strict saving. Trace the source of high valuations through σ(a²), σ(b²) and c+1. The parent must still reduce the fourth-power layer to the second."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/OddPerfect/RedBEulerTopThreeProduct.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-odd-perfect-red-b-euler-top-three-product"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.OddPerfect.RedBEulerTopThreeProduct"
+  ]
+}

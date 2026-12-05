@@ -1,0 +1,23 @@
+{
+  "id": "L-twin-primes-red-a-local-pattern-discrepancy",
+  "statement": "by\n  classical\n  exact\n    let w := fun n : ℕ => if 3<n ∧ Nat.Prime n then Real.log (n : ℝ) else 0\n    let E := fun (t θ : ℝ) (n : ℕ) => Complex.exp\n      (((t*Real.log (n : ℝ) + 2*Real.pi*θ*n : ℝ) : ℂ)*Complex.I)\n    ∃ b : ℕ → ℝ,\n      (∀ n, 0≤b n ∧ b n≤2*w n ∧ b n*b (n+2)=0) ∧\n      ∀ A : ℕ, ∃ C : ℝ, 0<C ∧ ∃ X₀ : ℕ, 4≤X₀ ∧ ∀ X≥X₀,\n        ∀ l u q a : ℕ, l≤u → u≤X → 0<q → q≤X → a<q →\n        ∀ t θ : ℝ, |t|≤(X : ℝ)^A → 0≤θ → θ≤1 →\n          let W := (Finset.Ioc l u).filter (fun n => n%q=a)\n          ‖∑ n ∈ W, ((b n-w n : ℝ) : ℂ)*E t θ n‖ ≤\n            C*Real.sqrt (X : ℝ)*Real.log ((X : ℝ)+2) ∧\n          (∀ T : Finset ℕ, 0 ∈ T → 3 ≤ T.card →\n            (T.card : ℝ)^2 ≤ Real.log (Real.log ((X : ℝ)+16)) →\n            (∀ h ∈ T, ∀ k ∈ T, h+2 ≠ k) →\n            ‖∑ n ∈ W.filter (fun n => ∀ h ∈ T, n+h ≤ X),\n              (((∏ h ∈ T, b (n+h)) - (∏ h ∈ T, w (n+h)) : ℝ) : ℂ) * E t θ n‖ ≤\n              C*(8*(T.card : ℝ))^T.card*\n                min (Real.sqrt (X : ℝ)) (Real.sqrt (((W.card : ℝ)+1)*Real.log ((X : ℝ)+2)))*(Real.log ((X : ℝ)+2))^T.card) ∧\n          ∀ h : ℕ, 0<h → h≠2 →\n            ‖∑ n ∈ W.filter (fun n => n+h≤X),\n              ((b n*b (n+h)-w n*w (n+h) : ℝ) : ℂ)*E t θ n‖ ≤\n                C*Real.sqrt (X : ℝ)*(Real.log ((X : ℝ)+2))^2",
+  "plain_statement": {
+    "zh": "红队 A · 按进程窗的实际长度匹配无差二点型",
+    "en": "Red A · Match gap-two-free patterns at the length of the progression window"
+  },
+  "brief": {
+    "zh": "在已证的同一个 b 上，三点及以上的误差改用 √X 与 √((#W+1)log(X+2)) 中较小者，保持一点、两点、相位和增长阶条件。丢掉局部界可恢复基准。对给定 W 和 k 个平移，只有 O(k·#W) 个配对变量能改变和；估计平方振幅时还要处理同一变量击中多个平移。再统一所有进程窗、点型和相位。若成功，小窗相关仍与差二完全消失相容。",
+    "en": "For the single model weight b, use the smaller of √X and √((#W+1)log(X+2)) in every higher correlation. Retain the one-point and two-point bounds, the phases and the growing order. The √X branch recovers the accepted theorem. Only O(k·#W) paired variables can affect a fixed window with k translates. Bound repeated hits by one variable and sum the concentration estimates over windows, patterns and phases. This tests local observations even when gap two vanishes."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/TwinPrimes/RedAHigherGapShadow.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-twin-primes-red-a-higher-gap-shadow"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.TwinPrimes.RedAHigherGapShadow"
+  ]
+}

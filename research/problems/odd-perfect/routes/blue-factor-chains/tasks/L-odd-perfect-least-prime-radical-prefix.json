@@ -1,0 +1,23 @@
+{
+  "id": "L-odd-perfect-least-prime-radical-prefix",
+  "statement": "by\n  classical\n  exact\n    let product := fun A : Finset ℕ => ∏ p ∈ A, (1 - (1 : ℚ) / p)\n    ∃ C : ℝ, 0 < C ∧ ∀ (A : Finset ℕ) (hne : A.Nonempty),\n      (∀ p ∈ A, 5 ≤ p ∧ p.Prime) →\n      product A ≤ 1 / 2 → (1 : ℚ) / 2 < product (A.erase (A.max' hne)) →\n      let p : ℝ := A.min' hne\n      let t := min (if 5 ∈ A then (8/5 : ℝ) else 3/2) (1 + C*Real.log p/p)\n      (∏ q ∈ A, (q : ℝ)) ≤ t ^ (2 ^ A.card) - t ^ (2 ^ (A.card - 1))",
+  "plain_statement": {
+    "zh": "蓝队 · 使首次跨越的根基界随最小素数改善",
+    "en": "Blue · Improve the first-crossing radical bound as the least prime grows"
+  },
+  "brief": {
+    "zh": "已证界在首素数 5 和至少 7 时分别使用底数 8/5、3/2。新底数还要受 1+C log(p)/p 控制，C 独立于支撑大小和首素数。首次跨越和删去最大素数的严格不等式照旧。Fₖ 在 [1,∞) 单调，放回旧底数可恢复基准。可先以 p 为参数估计跨越之前至少有多少项，再把这些项的缺额代入 Stone 的尾项递推。奇完全数的其余素支撑仍待控制。",
+    "en": "The accepted bases are 8/5 for least prime five and 3/2 for least prime at least seven. Also cap the base by 1+C log(p)/p with one absolute C. Keep the strict first-crossing condition after deleting the largest prime. Monotonicity of Fₖ on [1,∞) recovers the benchmark. First bound the number of initial factors required with least prime p, then feed their deficits into Stone’s tail recursion. Primes after the crossing remain uncontrolled."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/OddPerfect/RoughStartRadicalPrefix.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-odd-perfect-rough-start-radical-prefix"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.OddPerfect.RoughStartRadicalPrefix"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "L-quadratic-primes-red-a-squarefree-large-factor-cofactor",
+  "statement": "∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X ≥ X₀, ∃ n p m : ℕ,\n  X < n ∧ n ≤ 2*X ∧ Even n ∧ p.Prime ∧ 1 < m ∧\n  n^2 + 1 = p*m ∧ Squarefree (n^2+1) ∧ n^1323 < p^1000",
+  "plain_statement": {
+    "zh": "红队 A · 让已证大素因子与平方自由真余因子同现",
+    "en": "Red A · Realize the large prime factor with a nontrivial squarefree cofactor"
+  },
+  "brief": {
+    "zh": "已证 1.323 界只在无界 n 上给一个大素因子。这里要求每个充分大二倍窗中有偶数 n，见证 p 与非平凡余因子 m 同现，整个值平方自由。取 X 大于任意门槛即恢复已证结论。可尝试在最大素因子筛的最后余项中剔除平方倍数并保留真合数。父题还要在这个 m 中找到 n^(1/5)<q<n^(1/4)。",
+    "en": "The verified 1.323 exponent gives a large prime divisor on an unbounded sequence. Require an even input in each large dyadic window and keep a nontrivial cofactor on the same squarefree value. Taking X above any threshold recovers the benchmark. Track composite values and remove square multiples in the large-factor sieve. The parent also needs a prime divisor of that cofactor strictly between n^(1/5) and n^(1/4)."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/QuadraticPrimes/LpfBaseline.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-quadratic-primes-lpf-baseline"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.QuadraticPrimes.LpfBaseline"
+  ]
+}
