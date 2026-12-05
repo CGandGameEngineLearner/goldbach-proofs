@@ -39758,6 +39758,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p634",
+        "plain_statement": {
+          "zh": "Erdős #634 · 三角形全等剖分可取的块数",
+          "en": "Erdős #634 · Admissible numbers of congruent pieces in a triangle dissection"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/634 。三角形全等剖分可取的块数。 允许镜像、非边对边的全等剖分。候选给出每个正整数的双向证书判据、全部素数的分类及 200 以内的完整清单。一般合数的简明族分类仍待审核。见 #7867。",
+          "en": "Find all $n$ such that there is at least one triangle which can be cut into $n$ congruent triangles. Original question: https://www.erdosproblems.com/634 Allows reflections and non-edge-to-edge congruent dissections. Includes rational membership and exclusion certificates for every positive size, the prime classification and the full table through 200. The general parametric classification remains open. Review #7867."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet det2 {K : Type} [CommRing K] (p q r : K × K) :=\n  (q.1-p.1)*(r.2-p.2) - (q.2-p.2)*(r.1-p.1)\nlet area {K : Type} [CommRing K] (t : Fin 3 → K × K) := det2 (t 0) (t 1) (t 2)\nlet shape {K : Type} [CommRing K] (t : Fin 3 → K × K) (k : Fin 3) :=\n  let side (i : Fin 3) := ((t i).1-(t (i+1)).1)^2 + ((t i).2-(t (i+1)).2)^2\n  if k = 0 then side 0 + side 1 + side 2 else if k = 1 then\n    side 0 * side 1 + side 1 * side 2 + side 2 * side 0 else side 0 * side 1 * side 2\nlet tiled (n : ℕ) := ∃ P : Fin (n+1) → Fin 3 → ℝ × ℝ,\n  (∀ i, 0 < area (P i)) ∧\n  (∀ i j : Fin n, ∀ k, shape (P i.succ) k = shape (P j.succ) k) ∧\n  (∀ x : ℝ × ℝ, (∀ k, 0 ≤ det2 (P 0 k) (P 0 (k+1)) x) ↔\n    ∃ i : Fin n, ∀ k, 0 ≤ det2 (P i.succ k) (P i.succ (k+1)) x) ∧\n  (∀ i j : Fin n, i < j → ¬ ∃ x : ℝ × ℝ,\n    (∀ k, 0 < det2 (P i.succ k) (P i.succ (k+1)) x) ∧\n    (∀ k, 0 < det2 (P j.succ k) (P j.succ (k+1)) x))\nlet Base (n : ℕ) := (Fin (n+1) × Fin 3 × Bool) ⊕ (Fin n × Fin n × Fin 3)\nlet conditions (n : ℕ) :=\n  let P (i : Fin (n+1)) (k : Fin 3) : MvPolynomial (Base n) ℚ × MvPolynomial (Base n) ℚ :=\n    (MvPolynomial.X (Sum.inl (i,k,false)), MvPolynomial.X (Sum.inl (i,k,true)))\n  let coeff (i j : Fin n) (t : Fin 3) : MvPolynomial (Base n) ℚ := MvPolynomial.X (Sum.inr (i,j,t))\n  let line (i j : Fin n) (p : MvPolynomial (Base n) ℚ × MvPolynomial (Base n) ℚ) :=\n    coeff i j 0 * p.1 + coeff i j 1 * p.2 + coeff i j 2\n  let pairs := (Finset.univ : Finset (Fin n × Fin n)).filter (fun z => z.1 < z.2)\n  let eqs := insert (area (P 0) - ∑ i : Fin n, area (P i.succ))\n    ((Finset.univ : Finset (Fin n × Fin n × Fin 3)).image\n      (fun z => shape (P z.1.succ) z.2.2 - shape (P z.2.1.succ) z.2.2))\n  let areas := Finset.univ.image (fun i => area (P i))\n  let weak := areas ∪ ((Finset.univ : Finset (Fin n × Fin 3 × Fin 3)).image\n    (fun z => det2 (P 0 z.2.1) (P 0 (z.2.1+1)) (P z.1.succ z.2.2))) ∪\n    pairs.biUnion (fun z => Finset.univ.image (fun k => line z.1 z.2 (P z.1.succ k)) ∪\n      Finset.univ.image (fun k => -line z.1 z.2 (P z.2.succ k)))\n  let nonzero := areas ∪ pairs.image (fun z => coeff z.1 z.2 0 ^ 2 + coeff z.1 z.2 1 ^ 2)\n  (eqs,weak,nonzero)\nlet Vars (n : ℕ) := Base n ⊕ (Bool × MvPolynomial (Base n) ℚ)\nlet equation (n : ℕ) : MvPolynomial (Vars n) ℚ :=\n  let liftP (p : MvPolynomial (Base n) ℚ) : MvPolynomial (Vars n) ℚ := MvPolynomial.rename Sum.inl p\n  (∑ p ∈ (conditions n).1, (liftP p)^2) +\n  (∑ p ∈ (conditions n).2.1, (((MvPolynomial.X (Sum.inr (false,p)) : MvPolynomial (Vars n) ℚ))^2 - liftP p)^2) +\n  (∑ p ∈ (conditions n).2.2, ((MvPolynomial.X (Sum.inr (true,p)) : MvPolynomial (Vars n) ℚ) * liftP p - 1)^2)\nlet yes (n : ℕ) := ∃ (T : Polynomial ℚ) (lo hi : ℚ) (v : Vars n →₀ Polynomial ℚ),\n  lo < hi ∧ T.eval lo * T.eval hi < 0 ∧ T ∣ MvPolynomial.eval₂ Polynomial.C v (equation n)\nlet excluded (n : ℕ) := ∃ (b : MvPolynomial (Vars n) ℚ) (s : List (MvPolynomial (Vars n) ℚ)),\n  (-1 : MvPolynomial (Vars n) ℚ) = b * equation n + (s.map (fun x => x^2)).sum\n(∀ n : ℕ, 0 < n → ((tiled n ↔ yes n) ∧ (¬tiled n ↔ excluded n))) ∧\n(∀ p : ℕ, p.Prime → (tiled p ↔ p = 3 ∨ p % 4 ≠ 3)) ∧\n((Finset.Icc 1 200).filter tiled = {1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 13, 16, 17, 18, 20, 24, 25, 26, 27, 28, 29, 32, 34, 36, 37, 40, 41, 44, 45, 48, 49, 50, 52, 53, 54, 58, 61, 63, 64, 65, 68, 72, 73, 74, 75, 77, 80, 81, 82, 84, 85, 88, 89, 90, 96, 97, 98, 99, 100, 101, 104, 106, 108, 109, 112, 113, 116, 117, 121, 122, 125, 126, 128, 130, 136, 137, 143, 144, 145, 146, 147, 148, 149, 150, 153, 157, 160, 162, 164, 169, 170, 173, 175, 176, 178, 180, 181, 185, 189, 192, 193, 194, 196, 197, 200})\n)",
+        "source": "https://github.com/ElVec1o/erdos634_primes_and_N200/blob/1e7a8a83bc82cfcb6220560fb5eb185880c5c1a2/paper/erdos634_primes_and_N200.tex",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P634.lean",
+        "module": "Conjectures.Erdos.P634",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p635",
         "plain_statement": {
           "zh": "Erdős #635 · 受差整除条件限制的集合的渐近大小",
@@ -44480,6 +44500,12 @@
             "id": "L-erdos-p628",
             "zh": "Erdős #628 · 无最大团图的色数分拆",
             "en": "Erdős #628 · Splitting the chromatic number of a clique-free graph",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p634",
+            "zh": "Erdős #634 · 三角形全等剖分可取的块数",
+            "en": "Erdős #634 · Admissible numbers of congruent pieces in a triangle dissection",
             "route_source": "problems"
           },
           {
