@@ -1,4 +1,6 @@
 import os
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,11 +22,13 @@ class WebsitePublisherTests(unittest.TestCase):
                 self.assertEqual({p.name for p in staged.iterdir()}, inputs)
                 for name in inputs:
                     self.assertEqual((staged / name).read_bytes(), (sha + name).encode())
+                return {"objects": {"site.css": "assets/site/bundle/site.css"}}
 
             with patch.object(pub, "STORE", store), patch.object(pub, "APP", app), \
                     patch.object(pub, "blob", side_effect=lambda revision, name: (revision + name).encode()), \
-                    patch.object(publish_assets, "publish_assets", side_effect=upload) as write:
-                pub.publish_release_assets(sha)
+                    patch.object(publish_assets, "publish_assets", side_effect=upload) as write, \
+                    patch.dict(os.environ, GOLDBACH_CDN_BASE_URL="https://cdn.example.org"):
+                self.assertEqual(pub.publish_release_assets(sha), "https://cdn.example.org/assets/site/bundle/site.css")
                 write.assert_called_once()
 
     def test_preupload_runs_with_public_cdn_urls_disabled(self):
@@ -62,6 +66,38 @@ class WebsitePublisherTests(unittest.TestCase):
             self.assertEqual((app / pub.MARKER).read_text(), baseline)
             self.assertEqual(checkpoint.read_text(), baseline)
             self.assertFalse(pending.exists())
+
+    def test_activation_rolls_back_if_a_site_reports_the_wrong_cdn_release(self):
+        sha, baseline = "1" * 40, "0" * 40
+        stylesheet = "https://cdn.example.org/assets/site/bundle/site.css"
+        with tempfile.TemporaryDirectory() as directory:
+            store = Path(directory)
+            app = store / "live"
+            app.mkdir()
+            css, marker = app / "site.css", app / pub.MARKER
+            checkpoint = store / "checkpoint"
+            css.write_bytes(b"old")
+            marker.write_text(baseline)
+            checkpoint.write_text(baseline)
+            mirror_stylesheet = None
+
+            def health(url, timeout):
+                address = stylesheet if url == pub.HEALTH[0] else mirror_stylesheet
+                return io.BytesIO(json.dumps({"status": "ok", "site_revision": marker.read_text().strip(),
+                                              "static_stylesheet_url": address}).encode())
+
+            with patch.dict(os.environ, GOLDBACH_STATIC_CDN="1"), patch.object(pub, "APP", app), \
+                    patch.object(pub, "STORE", store), patch.object(pub, "PENDING", store / "pending"), \
+                    patch.object(pub, "CHECKPOINT", checkpoint), patch.object(pub.subprocess, "run"), \
+                    patch.object(pub, "blob", side_effect=lambda rev, name: b"new" if rev == sha else b"old"), \
+                    patch.object(pub, "publish_release_assets", return_value=stylesheet), \
+                    patch.object(pub, "urlopen", side_effect=health), patch.object(pub.time, "sleep"):
+                with self.assertRaisesRegex(RuntimeError, "Public health"):
+                    pub.activate(sha, ["site.css"])
+                self.assertEqual((css.read_bytes(), marker.read_text(), checkpoint.read_text()), (b"old", baseline, baseline))
+                mirror_stylesheet = stylesheet
+                pub.activate(sha, ["site.css"])
+                self.assertEqual((css.read_bytes(), marker.read_text().strip(), checkpoint.read_text()), (b"new", sha, sha))
 
     def test_squash_hint_requires_verified_merge_and_ci(self):
         sha = "a" * 40

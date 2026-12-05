@@ -6,7 +6,7 @@
 
 1. 创建分支并开 PR，说明改动和验收方式。尽量用 GitHub 的 squash merge 将一次发布合为单个 main 提交。
 2. 合并后查看同一 SHA 的 `Goldbach CI / site release` 检查。通过后，服务器维护者可立即手动发布，定时器继续每三分钟检查一次。
-3. 打开两个入口的健康接口，确认 `site_revision` 是本次发布提交或其后续发布提交。访问改动页面确认效果。
+3. 打开两个入口的健康接口，确认 `site_revision` 是本次发布提交或其后续发布提交。启用整站 CDN 时，发布器还会核对两个入口的 `static_stylesheet_url`，确认网站已加载本次发布的 CDN 清单。任一入口返回其他版本或空值时会回滚。访问改动页面确认效果。
 
 ```sh
 curl -fsS https://www.goldbach.tech/health

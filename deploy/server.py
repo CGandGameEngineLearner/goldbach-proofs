@@ -2060,6 +2060,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, json.dumps({
                 "status": "ok", "catalogue_revision": RELEASE_SHA,
                 "site_revision": SITE_REVISION,
+                "static_stylesheet_url": PUBLISHED_ASSETS.get("site.css"),
             }).encode())
         if path == "/research-changes":
             zh = self.language(url) == "zh"

@@ -124,7 +124,7 @@ def jenkins_release(sha):
                  and run.get("conclusion") == "success"), None)
 
 
-def restart(expected):
+def restart(expected, stylesheet=None):
     subprocess.run(["systemctl", "restart", "goldbach-web"], check=True, timeout=30)
     last_error = "no health check attempted"
     for _ in range(30):
@@ -132,7 +132,8 @@ def restart(expected):
             for url in HEALTH:
                 with urlopen(url, timeout=4) as response:
                     health = json.load(response)
-                if health.get("status") != "ok" or health.get("site_revision") != expected:
+                if (health.get("status") != "ok" or health.get("site_revision") != expected
+                        or (stylesheet is not None and health.get("static_stylesheet_url") != stylesheet)):
                     last_error = f"{url} returned {health!r}"
                     break
             else:
@@ -168,8 +169,9 @@ def restore(backup, files):
 def publish_release_assets(sha):
     # The release service runs trusted, installed tools. Only public asset bytes come from the candidate.
     if __package__:
-        from . import publish_assets, site_assets
+        from . import public_storage, publish_assets, site_assets
     else:
+        import public_storage
         import publish_assets
         import site_assets
 
@@ -184,7 +186,8 @@ def publish_release_assets(sha):
         data = blob(sha, invites)
         if data is not None:
             (root / invites).write_bytes(data)
-        publish_assets.publish_assets(root, manifest_dir=APP / ".static-cdn")
+        release = publish_assets.publish_assets(root, manifest_dir=APP / ".static-cdn")
+        return public_storage.cdn_url(release["objects"]["site.css"])
 
 
 def activate(sha, files):
@@ -204,8 +207,10 @@ def activate(sha, files):
     old[MARKER] = marker.read_bytes() if marker.exists() else None
     updates[MARKER] = (sha + "\n").encode()
 
-    if os.environ.get("GOLDBACH_PUBLISH_ASSETS") == "1" or os.environ.get("GOLDBACH_STATIC_CDN") == "1":
-        publish_release_assets(sha)
+    serve_cdn = os.environ.get("GOLDBACH_STATIC_CDN") == "1"
+    stylesheet = None
+    if serve_cdn or os.environ.get("GOLDBACH_PUBLISH_ASSETS") == "1":
+        stylesheet = publish_release_assets(sha)
 
     backup = Path(tempfile.mkdtemp(prefix=sha[:12] + "-", dir=STORE))
     for name, value in old.items():
@@ -218,7 +223,7 @@ def activate(sha, files):
                 (APP / name).unlink(missing_ok=True)
             else:
                 atomic(APP / name, value)
-        restart(sha)
+        restart(sha, stylesheet if serve_cdn else None)
         atomic(CHECKPOINT, sha.encode())
     except Exception:
         restore(backup, old)

@@ -321,6 +321,7 @@ class PublishedAssetPagesTest(DeskServerTestCase):
 
     def test_pages_load_published_qr_and_preserve_app_routes_on_each_origin(self):
         cdn = f"https://static.goldbach.tech/assets/site/{self.bundle}/"
+        self.assertEqual(self.request("/health")["static_stylesheet_url"], cdn + "site.css")
         for origin in ("https://www.goldbach.tech/", "https://www.movan.tech/goldbach/"):
             for path, back in (("", ""), ("problems/", "../"), ("problems/quadratic-primes/", "../../")):
                 page = self.request("/" + path + "?lang=en", text=True)
