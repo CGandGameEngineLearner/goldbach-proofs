@@ -1,4 +1,5 @@
 import base64
+import gzip
 import hashlib
 import hmac
 import http.client
@@ -7,6 +8,7 @@ import io
 import json
 import os
 import sqlite3
+import struct
 import subprocess
 import tempfile
 import time
@@ -113,6 +115,63 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 server.shutdown()
                 worker.join()
                 server.server_close()
+
+    def upload_directory(self, *, bad_digest=False, over_limit=False):
+        entry = "lean/Conjectures/Goldbach/Demo.lean"
+        helper = "lean/Conjectures/Goldbach/Demo/Aux.lean"
+        sources = {entry: b"import Conjectures.Goldbach.Demo.Aux\ntheorem Conjectures.Goldbach.Demo : True := trivial\n",
+                   helper: b"def helper : Nat := 1\n"}
+        frame = bytearray(b"GBDL\x02" + struct.pack("<I", len(sources)))
+        files = []
+        for path, source in sources.items():
+            digest = hashlib.sha256(source).digest()
+            files.append({"path": path, "bytes": len(source), "sha256": digest.hex()})
+            encoded = path.encode()
+            size = 2 * 1024 * 1024 + 1 if over_limit else len(source)
+            frame += struct.pack("<I", len(encoded)) + encoded + digest + struct.pack("<I", size) + source
+        manifest = json.dumps(files, sort_keys=True, separators=(",", ":")).encode()
+        ticket = {"v": 2, "kind": "prove", "file": entry, "submission_id": "c" * 40,
+                  "source_sha256": "0" * 64 if bad_digest else hashlib.sha256(manifest).hexdigest(),
+                  "kproof_sha256": None, "expires_at": int(time.time()) + 600}
+        with tempfile.TemporaryDirectory() as folder:
+            receiver = object.__new__(receive_webhook.Receiver)
+            receiver.server = MagicMock(desk_secret=SECRET, submissions_dir=Path(folder) / "submissions",
+                                        database=str(Path(folder) / "queue.sqlite3"))
+            receiver.connection = MagicMock()
+            receiver.respond_json = MagicMock()
+            receiver.path = "/submissions/upload"
+            body = gzip.compress(frame)
+            receiver.headers = {"Content-Length": str(len(body)),
+                                "X-Goldbach-Upload-Ticket": make_upload_ticket(SECRET, ticket)}
+            for _ in range(1 if bad_digest or over_limit else 2):
+                receiver.rfile = io.BytesIO(body)
+                receiver.do_PUT()
+                self.assertEqual(receiver.respond_json.call_args.args[0],
+                                 422 if bad_digest else 413 if over_limit else 202)
+            with sqlite3.connect(receiver.server.database) as db:
+                event_jobs.initialize(db)
+                jobs = db.execute("SELECT trigger FROM ci_jobs").fetchall()
+            if bad_digest or over_limit:
+                self.assertEqual(list(receiver.server.submissions_dir.iterdir()), [])
+                self.assertEqual(jobs, [])
+            else:
+                dest = receiver.server.submissions_dir / ticket["submission_id"]
+                self.assertEqual(list(receiver.server.submissions_dir.iterdir()), [dest])
+                self.assertEqual({str(p.relative_to(dest)) for p in dest.rglob("*") if p.is_file()},
+                                 {"ticket.json", "manifest.json", *sources})
+                self.assertEqual((dest / "manifest.json").read_bytes(), manifest)
+                for path, source in sources.items():
+                    self.assertEqual((dest / path).read_bytes(), source)
+                for path in [dest, *dest.rglob("*")]:
+                    self.assertEqual(path.stat().st_mode & 0o777, 0o700 if path.is_dir() else 0o600)
+                self.assertEqual(jobs, [("bundle:slow:" + ticket["submission_id"],)])
+
+    def test_directory_upload_stages_exact_files_and_enqueues_once(self):
+        self.upload_directory()
+
+    def test_directory_upload_rejects_bad_digest_or_size_without_staging(self):
+        self.upload_directory(bad_digest=True)
+        self.upload_directory(over_limit=True)
 
     def test_shared_job_retry_uses_first_receipt_and_is_enqueued_once(self):
         import desk_outbox

@@ -91,13 +91,16 @@ def prepare(work, project, request_dir, authority, kind, module, compiled, cache
         raise JudgeError("Invalid task selector")
     outside = (work / "outside-build-order.txt").read_text().splitlines()
     pinned = (work / "base-imports.txt").read_text().splitlines()
+    order = work / "submission-build-order.txt"
+    submitted = order.read_text().splitlines() if order.is_file() else [module]
     if (any(not PROOF_MODULE.fullmatch(n) for n in outside)
-            or any(not MODULE.fullmatch(n) for n in pinned) or module in outside):
+            or any(not MODULE.fullmatch(n) for n in pinned) or set(submitted).intersection(outside)
+            or submitted[-1:] != [module] or any(not PROOF_MODULE.fullmatch(n) for n in submitted)):
         raise JudgeError("Invalid guarded closure")
     base_names = [n for n in pinned if n != "ResearchSupport.Defs" and not n.startswith("ResearchSupport.Defs.")]
     pinned_hashes = module_digests(project, base_names, cache)
     modules = []
-    for n in [*outside, module, *base_names]:
+    for n in [*outside, *submitted, *base_names]:
         rel = Path(module_path(n)).with_suffix(".olean")
         host = project / LIB / rel if n in pinned_hashes else compiled / rel
         primary = pinned_hashes[n].hex() if n in pinned_hashes else None
@@ -111,6 +114,9 @@ def prepare(work, project, request_dir, authority, kind, module, compiled, cache
     request_id = secrets.token_hex(16)
     req = {"id": request_id, "theorem": module, "kind": kind}
     (request_dir / "modules.json").write_text(json.dumps(manifest), encoding="utf-8")
+    if len(submitted) > 1:
+        aux = {**manifest, "targets": submitted[:-1]}
+        (request_dir / "aux.json").write_text(json.dumps(aux), encoding="utf-8")
     # Only pin actual public imports identified by the source guard. The SDK
     # independently verifies this set and compares each reachable byte digest
     # against subsequent requests before using the in-memory prefix.
@@ -122,13 +128,14 @@ def prepare(work, project, request_dir, authority, kind, module, compiled, cache
             raise JudgeError("Invalid actual import scope")
         pin = (["Main"] if "Main" in scope else []) + [n for n in outside if n in used]
         if pin:
-            imports = {**manifest, "targets": pin, "modules": [b for b in modules if b["name"] != module]}
+            imports = {**manifest, "targets": pin, "modules": [b for b in modules if b["name"] not in submitted]}
             (request_dir / "imports.json").write_text(json.dumps(imports), encoding="utf-8")
     (request_dir / "request.jsonl").write_text(json.dumps(req) + "\n", encoding="utf-8")
     return stmt, expected, modules, roots, request_id
 
 
-def decode(result, module, kind, stmt, expected, proof, project, request_id, foundation):
+def decode(result, module, kind, stmt, expected, proof, project, request_id, foundation, *, work=None,
+           auxiliary_keys=None):
     if result.returncode not in (0, 1):
         detail = None
         try:
@@ -202,8 +209,12 @@ def decode(result, module, kind, stmt, expected, proof, project, request_id, fou
         for m in r["modules"]:
             if m["state"] not in {"reused", "replayed"}:
                 raise JudgeError("Unverified dependency")
+        if auxiliary_keys is not None:
+            keys = {m["name"]: m["key"] for m in r["modules"] if m["name"] in auxiliary_keys}
+            if keys != auxiliary_keys:
+                raise JudgeError("Entry and auxiliary replay used different artifact keys")
         manifest = build_manifest("\n".join(r["policy"]), module, proof,
-                                  lambda name: trusted_source(project, name).read_bytes(), kind)
+                                  lambda name: trusted_source(project, name).read_bytes(), kind, work=work)
         # Preserve Lean import order in the receipt. SDK scheduling order can differ.
         names = [x["module"] for x in manifest["rests_on"]]
         if len(set(names)) != len(names) or sorted(names) != sorted(m["name"] for m in r["modules"]):
@@ -233,10 +244,18 @@ def decode(result, module, kind, stmt, expected, proof, project, request_id, fou
 
 
 def command(name, project, compiled, toolchain, config, input_dir, scratch, roots, image, seconds, memory,
-            *, resident=False, pin=False):
+            *, resident=False, pin=False, auxiliary=False):
     def mount(src, dest, writable=False):
         return ["--mount", f"type=bind,source={src},target={dest}" + ("" if writable else ",readonly")]
     archive = config.imports if pin and use_import_snapshot(config, input_dir) else None
+    if auxiliary:
+        invocation = ["/judge/leck", "verify", "--prepared", "/request/aux.json", "--fresh", "--json",
+                      "--artifact-dir", "/store", "--jobs", str(config.jobs), "--threads-per-module", "1"]
+    else:
+        invocation = ["/judge/driver", "--toolchain-dir", "/project", "--jobs", str(config.jobs), "--threads-per-module", "1",
+                      "--requests", "/dev/stdin" if resident else "/request/request.jsonl",
+                      *(["--warm-imports", "/request/imports.json"] if pin else ["--authority", "/request/modules.json"]),
+                      *(["--readonly-imports", "/imports", "--snapshot-id", archive.name] if archive else []), "/store"]
     return ["docker", "run", "--rm", *(["-i"] if resident else []), "--name", name, "--pull", "never", "--runtime", "runc",
                "--network", "none", "--read-only", "--user", f"{JUDGE_UID}:{JUDGE_UID}", "--cap-drop", "ALL",
                "--security-opt", "no-new-privileges", "--pids-limit", "128", "--cpus", str(config.jobs),
@@ -248,11 +267,7 @@ def command(name, project, compiled, toolchain, config, input_dir, scratch, root
                "--env", "PATH=/toolchain/bin:/usr/bin:/bin", "--env", "HOME=/tmp", "--env", "LEAN_SYSROOT=/toolchain",
                "--env", "LEAN_NUM_THREADS=1", "--env", "LECK_WORKER=/judge/worker",
                "--env", "GOLDBACH_JUDGE_PATH=" + ":".join(roots), "--workdir", "/tmp",
-               "--entrypoint", "/usr/bin/timeout", image, "--kill-after=10", str(seconds),
-               "/judge/driver", "--toolchain-dir", "/project", "--jobs", str(config.jobs), "--threads-per-module", "1",
-               "--requests", "/dev/stdin" if resident else "/request/request.jsonl",
-               *(["--warm-imports", "/request/imports.json"] if pin else ["--authority", "/request/modules.json"]),
-               *(["--readonly-imports", "/imports", "--snapshot-id", archive.name] if archive else []), "/store"]
+               "--entrypoint", "/usr/bin/timeout", image, "--kill-after=10", str(seconds), *invocation]
 
 
 def isolated(cmd, name, seconds, on_container):
@@ -272,6 +287,14 @@ def isolated(cmd, name, seconds, on_container):
 def judge(work, project, toolchain, kind, module, config, seconds, memory, *, marker=None, on_container=None,
           cancelled=None, cache=None, emit=log_event):
     start = time.monotonic()
+    deadline = start + seconds
+
+    def remaining():
+        budget = int(deadline - time.monotonic())
+        if budget < 1:
+            raise JudgeError("Native judge exceeded the shared replay deadline")
+        return budget
+
     authority, release = load_authority(project, config.bundle, marker)
     compiled = work / "compiled"
     with tempfile.TemporaryDirectory(prefix="goldbach-leck-") as area:
@@ -285,24 +308,54 @@ def judge(work, project, toolchain, kind, module, config, seconds, memory, *, ma
             path.chmod(0o444)
         if cancelled is not None and cancelled.is_set():
             raise JudgeCancelled()
+        aux_path = input_dir / "aux.json"
+        auxiliary_keys = None
+        if auxiliary := aux_path.is_file():
+            targets = set(json.loads(aux_path.read_bytes())["targets"])
+            name = "goldbach-leck-" + secrets.token_hex(8)
+            budget = remaining()
+            cmd = command(name, project, compiled, toolchain, config, input_dir, scratch, roots,
+                          release["engine"]["image"], budget, memory, auxiliary=True)
+            replay = isolated(cmd, name, budget, on_container)
+            if cancelled is not None and cancelled.is_set():
+                raise JudgeCancelled()
+            if replay.returncode not in (0, 1):
+                raise JudgeError(f"Leck auxiliary replay did not complete (exit {replay.returncode})")
+            report = json.loads(replay.stdout)
+            rows = [m for m in report["modules"] if m["name"] in targets]
+            if set(report["targets"]) != targets:
+                raise JudgeError("Leck auxiliary replay reported different targets")
+            if replay.returncode == 1 and report["outcome"] == "rejected":
+                raise JudgeRejected("REJECTED (kernel): kernel refused a compiled module")
+            if (replay.returncode or report["outcome"] != "verified" or len(rows) != len(targets)
+                    or {m["name"] for m in rows} != targets
+                    or any(m["state"] != "replayed" or m["replay_count"] != 1
+                           or not HEX.fullmatch(m["key"]) for m in rows)):
+                raise JudgeError("Submission auxiliaries were not freshly replayed")
+            auxiliary_keys = {m["name"]: m["key"] for m in rows}
         result = None
         endpoint = os.environ.get("GOLDBACH_LECK_SOCKET")
         if endpoint:
             from leck_resident import request
-            result = request(endpoint, project, compiled, input_dir, authority_id(authority), seconds, memory, cancelled,
+            budget = remaining() if auxiliary else seconds
+            result = request(endpoint, project, compiled, input_dir, authority_id(authority), budget, memory, cancelled,
                              jobs=config.jobs)
         lane = "resident" if result is not None else "isolated"
         if result is None:
+            budget = remaining() if auxiliary else seconds
             name = "goldbach-leck-" + secrets.token_hex(8)
             cmd = command(name, project, compiled, toolchain, config, input_dir, scratch, roots,
-                          release["engine"]["image"], seconds, memory, pin=use_import_snapshot(config, input_dir))
-            result = isolated(cmd, name, seconds, on_container)
+                          release["engine"]["image"], budget, memory, pin=use_import_snapshot(config, input_dir))
+            result = isolated(cmd, name, budget, on_container)
         if cancelled is not None and cancelled.is_set():
             raise JudgeCancelled()
+        if auxiliary and time.monotonic() >= deadline:
+            raise JudgeError("Native judge exceeded the shared replay deadline")
         foundation = digest(["leck.foundation.v1", release["engine"]["lean_commit"], "x86_64",
                              ["Mathlib", "ResearchSupport.Defs"], authority["foundation"]])
         manifest, stats, effective, reference, goal = decode(
-            result, module, kind, stmt, expected, (work / "proof.lean").read_bytes(), project, request_id, foundation)
+            result, module, kind, stmt, expected, (work / "proof.lean").read_bytes(), project, request_id, foundation,
+            work=work, auxiliary_keys=auxiliary_keys)
     target = next(m for m in modules if m["name"] == module)
     manifest["source_judge"] = {"engine": "leck", "version": release["engine"]["version"],
                                 "authority": authority_id(authority), "module_parts": target["sha256"],

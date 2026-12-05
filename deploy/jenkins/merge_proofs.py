@@ -1,4 +1,4 @@
-"""Merge registered, independently accepted one-file Lean proofs and publish their sources."""
+"""Merge registered, independently accepted Lean proofs and publish their sources."""
 
 import argparse
 import hashlib
@@ -22,12 +22,13 @@ from urllib.request import urlopen
 
 from desk_verdict import report_published, signed_request
 from event_jobs import intake_time
+from event_routes import PROOF_PATH
 import proof_siblings
 from github_app import APP_ID, GitHubApp, INSTALLATION_ID, RateLimited
 from github_revision import REPO, SHA, pull_request
 from kernel_replay_cache import inherit_proof_generation
 from proof_blob import MAX_PROOF_BYTES, proof_blob
-from proof_git import MainMoved, ProofGit
+from proof_git import MainMoved, ProofGit, git_blob
 from verdict_manifest import GRH_MODULE, GRH_SRC, MODULE, PROOF_MODULE, module_path
 
 CONTENTS_WRITE = {"contents": "write", "pull_requests": "read", "checks": "write"}
@@ -37,6 +38,7 @@ CATALOGUES = ("research/gaps.json", "research/problems.json")
 CATALOGUE_MIRROR = ".catalogue.git"
 DESK_HEALTH = "https://www.movan.tech/goldbach/health"
 ROOT = Path("/opt/goldbach-ci")
+GENERATED_MODULE = re.compile(r"Conjectures\.Cuts\.(Task|Cut|Refute)[0-9a-f]{24}")
 
 
 class SkipMerge(ValueError):
@@ -61,10 +63,6 @@ def metadata(app, path, revision):
     if not isinstance(data, dict) or data.get("type") != "file" or data.get("path") != path:
         raise ValueError("Expected a plain GitHub file")
     return data
-
-
-def git_blob(content):
-    return hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
 
 
 def revision_tree(app, revision):
@@ -137,9 +135,13 @@ def proven_content(app, path, revision, expected):
     return content
 
 
+def path_module(path):
+    return path.removeprefix("lean/").removesuffix(".lean").replace("/", ".")
+
+
 def resolve_record_target(record, base):
     module = record.get("module", "")
-    generated = re.fullmatch(r"Conjectures\.Cuts\.(Task|Cut|Refute)[0-9a-f]{24}", module)
+    generated = GENERATED_MODULE.fullmatch(module)
     kind = record.get("kind", "prove")
     if generated:
         if generated[1] != {"prove": "Task", "cut": "Cut", "refute": "Refute"}.get(kind):
@@ -168,7 +170,7 @@ def resolve_record_target(record, base):
                 or judge["effective"] != hashlib.sha256(expected.encode()).hexdigest()):
             raise ValueError("Registered proposition changed since source verification")
     path = gap["file"]
-    module = path.removeprefix("lean/").removesuffix(".lean").replace("/", ".")
+    module = path_module(path)
     if gap["module"] != module or path != "lean/" + module_path(module):
         raise SkipMerge("The task does not map to its registered module")
     return path, module
@@ -224,12 +226,35 @@ class MainView:
         return self
 
 
+def proof_files(manifest, entry):
+    """Map each published path to its verdict byte count and SHA-256."""
+    closure = {item["module"]: item["sha256"] for item in manifest["rests_on"]}
+    if "files" not in manifest:
+        module = path_module(entry)
+        return {entry: (None, closure[module])}
+    files = {}
+    prefix = entry.removesuffix(".lean") + "/"
+    for item in manifest["files"]:
+        path, size, digest = item["path"], item["bytes"], item["sha256"]
+        module = path_module(path)
+        if (not PROOF_PATH.fullmatch(path) or (path != entry and not path.startswith(prefix))
+                or type(size) is not int or not 1 <= size <= MAX_PROOF_BYTES
+                or set(item) != {"path", "bytes", "sha256"} or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                or closure.get(module) != digest or path in files):
+            raise ValueError("Invalid submitted file in the verdict")
+        files[path] = (size, digest)
+    if (entry not in files or not 2 <= len(files) <= 64 or list(files) != sorted(files)
+            or sum(size for size, _ in files.values()) > 8 * 1024 * 1024):
+        raise ValueError("Invalid submitted file manifest")
+    return files
+
+
 @dataclass
 class PrivateProof:
     path: str
     hashes: dict
-    expected: str
-    content: bytes | None
+    files: dict
+    sources: dict
     author: str
     email: str
     message: str
@@ -240,27 +265,48 @@ def prepare_private(head, record, base, submissions_dir):
     if record["verdict"] != "ACCEPTED" or record.get("head_sha") != head or not SHA.fullmatch(head):
         raise SkipMerge("No official ACCEPTED verdict for this submission")
     path, module = resolve_record_target(record, base)
+    manifest = record["manifest"]
+    bundle = "files" in manifest
+    if bundle and (record["kind"] != "prove" or record["module"] != module):
+        raise SkipMerge("Directory proof does not match the registered entry")
     hashes = manifest_hashes(record, module)
-    expected = hashes.pop(module)
+    files = proof_files(manifest, path)
+    for name in files:
+        del hashes[path_module(name)]
     if submissions_dir is None:
         raise ValueError("Missing submissions directory for private proof publication")
-    folder = submissions_dir / head
-    source, ticket = folder / "proof.lean", folder / "ticket.json"
-    content = None
+    folder = submissions_dir.resolve() / head
+    sources = {}
     identity = {}
     # A restart after publishing may see a bundle that has already been cleaned.
-    if source.is_file() and not source.is_symlink() and ticket.is_file():
-        data = source.read_bytes()
-        if hashlib.sha256(data).hexdigest() == expected:
-            content = data
-            identity = json.loads(ticket.read_bytes())
+    ticket = folder / "ticket.json"
+    if bundle and folder.exists():
+        canonical = json.dumps(manifest["files"], sort_keys=True, separators=(",", ":")).encode()
+        if (folder / "manifest.json").read_bytes() != canonical:
+            raise SkipMerge("Staged manifest differs from the official verdict")
+        for name, (size, digest) in files.items():
+            source = folder / name
+            if source.resolve() != source or not source.is_file() or source.stat().st_size != size:
+                raise SkipMerge("Invalid staged proof file")
+            content = source.read_bytes()
+            if len(content) != size or hashlib.sha256(content).hexdigest() != digest:
+                raise SkipMerge("Staged source differs from the official verdict")
+            sources[name] = content
+    elif not bundle:
+        source = folder / "proof.lean"
+        if source.is_file() and not source.is_symlink() and ticket.is_file():
+            content = source.read_bytes()
+            if hashlib.sha256(content).hexdigest() == files[path][1]:
+                sources[path] = content
+    if sources:
+        identity = json.loads(ticket.read_bytes())
     author = identity.get("handle", "contributor")
     if not isinstance(author, str) or not author.strip() or re.search(r"[\x00-\x1f<>]", author):
         raise ValueError("Invalid contributor in private submission ticket")
     uid = identity.get("github_uid")
     email = f"{uid}+{author}@users.noreply.github.com" if uid else f"{author}@users.noreply.github.com"
     message = f"Verify {record['lemma_id']} ({module})\n\nTask desk run: {record['run_id']}\nContributor: @{author}\n"
-    return PrivateProof(path, hashes, expected, content, author, email, message,
+    return PrivateProof(path, hashes, files, sources, author, email, message,
                         judge_files_for(record, base))
 
 
@@ -282,53 +328,65 @@ def dependency_paths(hashes, judge_files=None):
 def build_private_batch(repo, app, work, base, dry_run):
     """Only return provisional outcomes once Git has accepted the whole chain."""
     parent = start = repo.fetch()
-    paths = {p.path for _, p in work}
+    paths = set()
     for _, proof in work:
+        paths.update(proof.files)
         paths.update(dependency_paths(proof.hashes, proof.judge_files))
     entries = repo.entries(start, paths)
     staged = {}
     results = {}
     for job_id, proof in work:
-        path = proof.path
         try:
             for name, digest in dependency_paths(proof.hashes, proof.judge_files).items():
                 verify_dependency(entries, base, name, digest)
-            if path in staged:
-                revision, _, content = staged[path]
-                if hashlib.sha256(content).hexdigest() != proof.expected:
-                    raise SkipMerge("Another verified source already occupies the proof path")
-            elif path in entries:
-                entry = entries[path]
-                if entry["mode"] != "100644" or entry["type"] != "blob":
-                    raise SkipMerge("The registered proof path is not a plain file")
-                size = int(repo.git("cat-file", "-s", entry["sha"]).stdout)
-                if not 1 <= size <= MAX_PROOF_BYTES:
-                    raise SkipMerge("The existing file exceeds the accepted proof size")
-                content = repo.git("cat-file", "blob", entry["sha"]).stdout
-                if hashlib.sha256(content).hexdigest() != proof.expected:
-                    raise SkipMerge("The registered proof path already exists on main")
-                # The cache is shallow. Recover the original publication commit on replay.
-                commits = app.request("GET", f"{REPO}/commits?sha={start}&path={path}&per_page=1")
-                if not commits:
+            if overlap := staged.keys() & proof.files.keys():
+                revision, previous = staged[next(iter(overlap))]
+                if previous.files != proof.files:
+                    raise SkipMerge("Another verified submission occupies a proof path")
+                sources = previous.sources
+            elif entries.keys() & proof.files.keys():
+                sources = {}
+                for path, (size, digest) in proof.files.items():
+                    entry = entries.get(path, {})
+                    if entry.get("mode") != "100644" or entry["type"] != "blob":
+                        raise SkipMerge("Incomplete or conflicting proof on main")
+                    blob_size = int(repo.git("cat-file", "-s", entry["sha"]).stdout)
+                    if not 1 <= blob_size <= MAX_PROOF_BYTES or (size is not None and size != blob_size):
+                        raise SkipMerge("Existing proof size differs from the official verdict")
+                    content = repo.git("cat-file", "blob", entry["sha"]).stdout
+                    if hashlib.sha256(content).hexdigest() != digest:
+                        raise SkipMerge("The registered proof path already exists on main")
+                    sources[path] = content
+                # The cache is shallow. Identify the commit that added the whole submission.
+                commits = app.request("GET", f"{REPO}/commits?sha={start}&path={proof.path}&per_page=1")
+                if not commits or not SHA.fullmatch(commits[0]["sha"]):
                     raise ValueError("Could not identify the published proof commit")
                 revision = commits[0]["sha"]
-                if metadata(app, path, revision)["sha"] != entry["sha"]:
-                    raise ValueError("Could not identify the published proof commit")
+                if len(sources) == 1:
+                    if metadata(app, proof.path, revision)["sha"] != entries[proof.path]["sha"]:
+                        raise ValueError("Could not identify the published proof commit")
+                else:
+                    commit = app.request("GET", f"{REPO}/commits/{revision}?per_page=100")
+                    changes = {f["filename"]: (f["status"], f["sha"]) for f in commit["files"]}
+                    if commit["sha"] != revision or changes != {p: ("added", entries[p]["sha"]) for p in sources}:
+                        raise SkipMerge("Existing files do not match one published proof commit")
             else:
-                for parent_path in Path(path).parents:
-                    entry = entries.get(str(parent_path))
-                    if entry is not None and entry["type"] != "tree":
-                        raise SkipMerge("The proof path has a non-directory ancestor on main")
-                content = proof.content
-                if content is None:
+                sources = proof.sources
+                if sources.keys() != proof.files.keys():
                     raise SkipMerge("Private bundle missing or different from the official verdict")
+                for path, content in sources.items():
+                    for ancestor in Path(path).parents:
+                        entry = entries.get(str(ancestor))
+                        if entry is not None and entry["type"] != "tree":
+                            raise SkipMerge("The proof path has a non-directory ancestor on main")
+                    existing_proof(base, path, content)
                 revision = None
                 if not dry_run:
-                    revision = repo.append(parent, path, content, git_blob(content), proof.message,
-                                           proof.author, proof.email)
+                    revision = repo.append(parent, sources, proof.message, proof.author, proof.email)
                     parent = revision
-                staged[path] = revision, path, content
-            results[job_id] = (revision, path, content)
+                for path in sources:
+                    staged[path] = revision, proof
+            results[job_id] = (revision, proof.path, sources)
         except (SkipMerge, ValueError, HTTPError, URLError) as error:
             results[job_id] = error
     if parent != start:
@@ -454,6 +512,18 @@ def snapshot_for(store, base, revision, *, proof_only=False, catalogue_only=Fals
             raise
 
 
+def existing_proof(base, path, content):
+    for parent in Path(path).parents:
+        directory = base / parent
+        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+            raise ValueError("Invalid parent directory for trusted proof")
+    previous = base / path
+    exists = previous.exists()
+    if previous.is_symlink() or (exists and (not previous.is_file() or previous.read_bytes() != content)):
+        raise ValueError("Refusing to overwrite an existing trusted proof")
+    return exists
+
+
 class ProofSnapshot:
     """Collect verified changes for a single atomic switch of the trusted baseline."""
 
@@ -463,34 +533,33 @@ class ProofSnapshot:
         self.verified = None
         self.revision = None
 
-    def add(self, revision, path, content):
+    def add(self, revision, sources):
         if not SHA.fullmatch(revision or ""):
             raise ValueError("Expected the exact published Git revision")
-        module = path.removeprefix("lean/").removesuffix(".lean").replace("/", ".")
-        if not PROOF_MODULE.fullmatch(module) or path != "lean/" + module_path(module):
-            raise ValueError("Invalid verified module path")
-        if path in self.additions:
-            if self.additions[path] != content:
-                raise ValueError("Conflicting verified sources for the same path")
-            return
-        for parent in Path(path).parents:
-            directory = self.base / parent
-            if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
-                raise ValueError("Invalid parent directory for trusted proof")
-        previous = self.base / path
-        exists = previous.exists()
-        if previous.is_symlink() or (exists and (not previous.is_file() or previous.read_bytes() != content)):
-            raise ValueError("Refusing to overwrite an existing trusted proof")
         if self.verified is None:
             registry = self.base / "verified-imports.json"
             self.verified = json.loads(registry.read_bytes()) if registry.exists() else {}
-        digest = hashlib.sha256(content).hexdigest()
-        if exists and self.verified.get(module) == digest:
-            return
-        if not exists:
-            self.additions[path] = content
-        self.verified[module] = digest
-        self.revision = revision
+        additions = {}
+        verified = {}
+        for path, content in sources.items():
+            if not PROOF_PATH.fullmatch(path):
+                raise ValueError("Invalid verified module path")
+            if path in self.additions:
+                if self.additions[path] != content:
+                    raise ValueError("Conflicting verified sources for the same path")
+                continue
+            exists = existing_proof(self.base, path, content)
+            module = path_module(path)
+            digest = hashlib.sha256(content).hexdigest()
+            if exists and self.verified.get(module) == digest:
+                continue
+            if not exists:
+                additions[path] = content
+            verified[module] = digest
+        if verified:
+            self.additions.update(additions)
+            self.verified.update(verified)
+            self.revision = revision
 
     def publish(self, store):
         if self.revision is None:
@@ -666,7 +735,7 @@ def drain(db, app, store, first_job_id, *, dry_run=False, submissions_dir=None, 
         if isinstance(item, PreparedPR):
             pr_paths.add(item.path)
         elif isinstance(item, PrivateProof):
-            if item.path in pr_paths or pr_paths.intersection(dependency_paths(item.hashes, item.judge_files)):
+            if pr_paths.intersection(item.files) or pr_paths.intersection(dependency_paths(item.hashes, item.judge_files)):
                 jobs = jobs[:index]
                 break
             uploads.append((job.id, item))
@@ -693,12 +762,15 @@ def drain(db, app, store, first_job_id, *, dry_run=False, submissions_dir=None, 
             if job.pr:
                 result = merge(app, job.pr, job.head, job.record, base, dry_run=dry_run, view=view, prepared=result,
                                additions=snapshot.additions)
-            revision, path, content = result
+                revision, path, content = result
+                sources = {path: content}
+            else:
+                revision, path, sources = result
             if dry_run:
                 print(f"Verified {job.pr or job.head} for publication: {path}", flush=True)
                 continue
-            snapshot.add(revision, path, content)
-            ready.append((job, result))
+            snapshot.add(revision, sources)
+            ready.append((job, (revision, path, sources[path])))
         except RateLimited as error:
             cooldown = error
             break

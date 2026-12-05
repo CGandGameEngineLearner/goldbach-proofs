@@ -21,6 +21,7 @@ from pathlib import Path
 
 import desk_outbox
 import event_jobs
+from prepare_proof import MAX_BUNDLE_BYTES, BUNDLE_PATH, bundle_path_valid, canonical_manifest
 
 REPOSITORY = "CGandGameEngineLearner/goldbach-proofs"
 INSTALLATION = 186036038
@@ -66,7 +67,7 @@ def verify_upload_ticket(secret, token, now):
     except (ValueError, UnicodeError, zlib.error):
         return None
     if (not isinstance(data, dict)
-            or data.get("v") != 1
+            or (data.get("v") != 1 and (type(data.get("v")) is not int or data["v"] != 2))
             or type(data.get("expires_at")) is not int
             or data["expires_at"] <= now
             or not isinstance(data.get("submission_id"), str)
@@ -76,6 +77,10 @@ def verify_upload_ticket(secret, token, now):
         return None
     kproof_hash = data.get("kproof_sha256")
     if kproof_hash is not None and (not isinstance(kproof_hash, str) or not SHA256_HEX.fullmatch(kproof_hash)):
+        return None
+    if data["v"] == 2 and (kproof_hash is not None or data.get("kind") != "prove"
+                           or not isinstance(data.get("file"), str) or not BUNDLE_PATH.fullmatch(data["file"])
+                           or data["file"].count("/") != 3):
         return None
     return data
 
@@ -145,11 +150,123 @@ class _ChunkedBodyReader:
         return data
 
 
+def stream_unpack_directory(rfile, content_length, ticket, dest_dir, chunk_timeout, max_seconds, set_timeout):
+    decoder = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    deadline = time.monotonic() + max_seconds
+
+    def pieces():
+        total = 0
+        while content_length is None or total < content_length:
+            if time.monotonic() > deadline:
+                raise BundleError(408, "upload_timeout")
+            if set_timeout is not None:
+                set_timeout(chunk_timeout)
+            size = UPLOAD_CHUNK_BYTES if content_length is None else min(UPLOAD_CHUNK_BYTES, content_length - total)
+            try:
+                chunk = rfile.read(size)
+            except TimeoutError as exc:
+                raise BundleError(408, "upload_timeout") from exc
+            if not chunk:
+                if content_length is not None:
+                    raise BundleError(400, "truncated_upload")
+                break
+            total += len(chunk)
+            if total > MAX_UPLOAD_BYTES:
+                raise BundleError(413, "bundle_too_large")
+            while chunk:
+                if time.monotonic() > deadline:
+                    raise BundleError(408, "upload_timeout")
+                try:
+                    piece = decoder.decompress(chunk, UPLOAD_CHUNK_BYTES)
+                except zlib.error as exc:
+                    raise BundleError(400, "invalid_gzip") from exc
+                if piece:
+                    yield piece
+                if decoder.unused_data:
+                    raise BundleError(400, "trailing_gzip_bytes")
+                chunk = decoder.unconsumed_tail
+        if not decoder.eof:
+            raise BundleError(400, "incomplete_bundle")
+
+    stream = pieces()
+    buf = bytearray()
+
+    def take(n):
+        while len(buf) < n:
+            piece = next(stream, None)
+            if piece is None:
+                raise BundleError(400, "incomplete_bundle")
+            buf.extend(piece)
+        data = bytes(buf[:n])
+        del buf[:n]
+        return data
+
+    def u32():
+        return struct.unpack("<I", take(4))[0]
+
+    if take(5) != b"GBDL\x02":
+        raise BundleError(400, "invalid_bundle_magic")
+    count = u32()
+    if not 2 <= count <= 64:
+        raise BundleError(400, "invalid_file_count")
+    files = []
+    total = 0
+    entry = ticket["file"]
+    max_path = os.pathconf(dest_dir, "PC_PATH_MAX") - len(os.fsencode(dest_dir)) - 2
+    max_name = os.pathconf(dest_dir, "PC_NAME_MAX")
+    for _ in range(count):
+        path_len = u32()
+        if not 1 <= path_len <= max_path:
+            raise BundleError(400, "invalid_path_length")
+        try:
+            path = take(path_len).decode("ascii")
+        except UnicodeError as exc:
+            raise BundleError(400, "invalid_bundle_path") from exc
+        if (not bundle_path_valid(path, entry) or (files and path <= files[-1]["path"])
+                or any(len(part) > max_name for part in path.split("/"))):
+            raise BundleError(400, "invalid_bundle_path")
+        expected = take(32).hex()
+        size = u32()
+        total += size
+        if not 1 <= size <= MAX_LEAN_BYTES or total > MAX_BUNDLE_BYTES:
+            raise BundleError(413, "invalid_lean_size")
+        target = dest_dir / path
+        parent = dest_dir
+        for part in path.split("/")[:-1]:
+            parent /= part
+            parent.mkdir(mode=0o700, exist_ok=True)
+            os.chmod(parent, 0o700)
+        hasher = hashlib.sha256()
+        with target.open("wb") as output:
+            os.chmod(target, 0o600)
+            remaining = size
+            while remaining:
+                data = take(min(remaining, UPLOAD_CHUNK_BYTES))
+                output.write(data)
+                hasher.update(data)
+                remaining -= len(data)
+        if hasher.hexdigest() != expected:
+            raise BundleError(422, "file_sha256_mismatch")
+        files.append({"path": path, "sha256": expected, "bytes": size})
+    manifest = canonical_manifest(files)
+    if not any(item["path"] == entry for item in files):
+        raise BundleError(400, "missing_entry")
+    if hashlib.sha256(manifest).hexdigest() != ticket["source_sha256"]:
+        raise BundleError(422, "source_sha256_mismatch")
+    if buf or next(stream, None) is not None:
+        raise BundleError(400, "trailing_bundle_bytes")
+    (dest_dir / "manifest.json").write_bytes(manifest)
+    os.chmod(dest_dir / "manifest.json", 0o600)
+
+
 def stream_unpack_bundle(rfile, content_length, ticket, dest_dir, *,
                          chunk_timeout=UPLOAD_CHUNK_TIMEOUT, max_seconds=UPLOAD_TOTAL_TIMEOUT,
                          set_timeout=None):
     if content_length is not None and not 1 <= content_length <= MAX_UPLOAD_BYTES:
         raise BundleError(413, "bundle_too_large")
+    if ticket.get("v", 1) == 2:
+        return stream_unpack_directory(rfile, content_length, ticket, dest_dir,
+                                       chunk_timeout, max_seconds, set_timeout)
     expected_lean_sha = ticket["source_sha256"]
     expected_kproof_sha = ticket.get("kproof_sha256")
 
@@ -401,7 +518,8 @@ class Receiver(BaseHTTPRequestHandler):
                 json.dumps(ticket, ensure_ascii=False, sort_keys=True),
                 encoding="utf-8",
             )
-            os.chmod(stage_dir / "proof.lean", 0o600)
+            if ticket["v"] == 1:
+                os.chmod(stage_dir / "proof.lean", 0o600)
             if (stage_dir / "proof.kproof").exists():
                 os.chmod(stage_dir / "proof.kproof", 0o600)
             os.chmod(stage_dir / "ticket.json", 0o600)

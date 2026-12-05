@@ -12,7 +12,7 @@ from contextlib import closing
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
-from desk_verdict import report_diagnostic, report_superseded, send_verdict, signed_post
+from desk_verdict import report_diagnostic, report_superseded, send_verdict, signed_post, verdict_payload_limit
 from event_jobs import desk_run_id, ensure_superseded_table, head_has_active_job, intake_time
 import failure_archive
 
@@ -59,7 +59,7 @@ def enqueue(db, record):
             or record["verdict"] not in ("ACCEPTED", "REJECTED")):
         raise ValueError("Invalid desk verdict identity or conclusion")
     payload = json.dumps(record, sort_keys=True, separators=(",", ":")).encode()
-    if len(payload) > 262144:
+    if len(payload) > verdict_payload_limit(record):
         raise ValueError("Desk verdict exceeds the API limit")
     with db:
         db.execute("INSERT OR IGNORE INTO desk_outbox (run, attempt, payload) VALUES (?, ?, ?)",

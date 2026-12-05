@@ -456,7 +456,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     stage1_passed = False
     fast_track = False
     throttled = bool(ticket.get("throttled"))
-    has_kproof = (work / "proof.kproof").is_file()
+    has_kproof = ticket.get("v") != 2 and (work / "proof.kproof").is_file()
     failure_archive.note("kproof", present=has_kproof, enabled=kproof_worker is not None)
     if has_kproof and kproof_worker is not None:
         kproof_fallback = False
