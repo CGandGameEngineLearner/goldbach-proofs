@@ -37878,6 +37878,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p374",
+        "plain_statement": {
+          "zh": "Erdős #374 · 乘积为平方数所需的最少阶乘数的分布",
+          "en": "Erdős #374 · Growth of the classes by minimum length of a square factorial product"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/374 。乘积为平方数所需的最少阶乘数的分布。 每个整数按最短表示长度归类。第 3 类计数为平方根阶，第 4、5、6 类均为线性阶，包含原题对第 6 类的正下密度要求。审核见 #7856。",
+          "en": "For any $m\\in \\mathbb{N}$, let $F(m)$ be the minimal $k\\geq 2$ (if it exists) such that there are $a_1<\\cdots <a_k=m$ with $a_1!\\cdots a_k!$ a square. Let $D_k=\\{ m : F(m)=k\\}$. What is the order of growth of $\\lvert D_k\\cap\\{1,\\ldots,n\\}\\rvert$ for $3\\leq k\\leq 6$? For example, is it true that $\\lvert D_6\\cap \\{1,\\ldots,n\\}\\rvert \\gg n$? Original question: https://www.erdosproblems.com/374 Counts by shortest representation: square-root order for class 3 and linear order for classes 4, 5 and 6, including the lower-density question for class 6. Review #7856."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet hasRep (m j : ℕ) := 2 ≤ j ∧ ∃ S : Finset ℕ, S ⊆ Finset.Icc 1 m ∧ m ∈ S ∧\n  S.card = j ∧ IsSquare (∏ a ∈ S, a.factorial)\nlet countClass (j X : ℕ) :=\n  ((Finset.Icc 1 X).filter (fun m => hasRep m j ∧ ∀ i < j, ¬hasRep m i)).card\n(∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ X : ℕ in atTop,\n  a * Real.sqrt X ≤ countClass 3 X ∧ (countClass 3 X : ℝ) ≤ b * Real.sqrt X) ∧\n(∀ k : ℕ, 4 ≤ k → k ≤ 6 → ∃ c : ℝ, 0 < c ∧ ∀ᶠ X : ℕ in atTop,\n  c * X ≤ countClass k X ∧ countClass k X ≤ X)\n)",
+        "source": "https://arxiv.org/abs/2610.01899v1",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P374.lean",
+        "module": "Conjectures.Erdos.P374",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p375",
         "statement": "letI := Classical.propDecidable;\nopen Set Filter Topology Asymptotics in\nlet Erdos375Prop : Prop := ∀ n ≥ 1, ∀ k, (∀ i < k, ¬ (n + i + 1).Prime) →\n    ∃ p : Fin k → ℕ, p.Injective ∧ ∀ i, (p i).Prime ∧ p i ∣ n + i + 1;\nErdos375Prop",
         "plain_statement": {
@@ -43916,6 +43936,12 @@
             "id": "L-erdos-p373",
             "zh": "Erdős #373 · 阶乘的阶乘乘积分解",
             "en": "Erdős #373 · Show that the equation `n!=a_1!a_2!···a_k!`, with `n−1 > a_1 ≥ a_2 ≥ ··· ≥ a_k`, has only finitely many solutions.",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p374",
+            "zh": "Erdős #374 · 乘积为平方数所需的最少阶乘数的分布",
+            "en": "Erdős #374 · Growth of the classes by minimum length of a square factorial product",
             "route_source": "problems"
           },
           {
