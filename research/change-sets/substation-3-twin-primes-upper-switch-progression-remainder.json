@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "twin-primes",
+  "base_revision": "bc079c289aeb68e72d51cefb41f71dac3a6fd677",
+  "request_id": "substation-3-twin-primes-upper-switch-progression-remainder",
+  "parent": {
+    "id": "L-twin-primes-upper-switch-progression-remainder",
+    "statement_sha256": "4dfd784e9a4f6b1dea74569b208e608d3eb8ec5695392e5dc765bc498affcaa1"
+  },
+  "motivation": {
+    "zh": "保留素数乘积、47/100 至 49/100 的因子带、剩余类 rq≡2 mod d和真实互素主项。对 d≤√X 取全部奇平方自由模数，其上的额外部分只取有因子 X^(1/5)≤u≤X^(1/4) 的 d≤X^(57/100)。前段包含卷积的经典对数退让范围。在额外部分选一个规范因子并对另一因子作色散，绝对值仍在逐 d 的误差外。父题尚需没有这种因子的模数，尤其大素数模数。",
+    "en": "Use the same prime products, upper factor band, residue 2 modulo d and observed coprime main term. Include every odd squarefree d up to √X and extend to X^0.57 when d has a divisor u between X^0.20 and X^0.25. This includes the classical logarithmically shortened convolution range. Choose one divisor per modulus before applying dispersion in the complementary factor. Keep the absolute error per modulus. Moduli without such a divisor, including large prime moduli, remain in the parent."
+  },
+  "tasks": [
+    {
+      "id": "L-twin-primes-switch-moduli-with-middle-divisor",
+      "statement": "by\n  classical\n  exact\n    let B (X : ℕ) := ((Finset.Icc 2 X).product (Finset.Icc 2 X)).filter (fun v =>\n      v.1.Prime ∧ v.2.Prime ∧ v.1 < v.2 ∧ X < 2*(v.1*v.2) ∧ v.1*v.2 ≤ X ∧\n      X^47 ≤ v.1^100 ∧ v.1^100 ≤ X^49)\n    ∀ A : ℕ, ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, 4 ≤ X₀ ∧ ∀ X ≥ X₀,\n      (∑ d ∈ (Finset.Icc 1 X).filter (fun d => Odd d ∧ Squarefree d ∧ d^100 ≤ X^57 ∧\n        (d^2 ≤ X ∨ ∃ u v : ℕ, d = u*v ∧ X ≤ u^5 ∧ u^4 ≤ X)),\n        |(((B X).filter (fun v => (v.1*v.2)%d = 2%d)).card : ℝ) -\n          (((B X).filter (fun v => Nat.Coprime (v.1*v.2) d)).card : ℝ) / Nat.totient d|) ≤\n        C*(X : ℝ)/(Real.log X)^A",
+      "plain_statement": {
+        "zh": "蓝队 · 先支付带中等因子的切换模数余项",
+        "en": "Blue · Bound switching errors for moduli with a middle divisor"
+      },
+      "brief": {
+        "zh": "保留素数乘积、47/100 至 49/100 的因子带、剩余类 rq≡2 mod d和真实互素主项。对 d≤√X 取全部奇平方自由模数，其上的额外部分只取有因子 X^(1/5)≤u≤X^(1/4) 的 d≤X^(57/100)。前段包含卷积的经典对数退让范围。在额外部分选一个规范因子并对另一因子作色散，绝对值仍在逐 d 的误差外。父题尚需没有这种因子的模数，尤其大素数模数。",
+        "en": "Use the same prime products, upper factor band, residue 2 modulo d and observed coprime main term. Include every odd squarefree d up to √X and extend to X^0.57 when d has a divisor u between X^0.20 and X^0.25. This includes the classical logarithmically shortened convolution range. Choose one divisor per modulus before applying dispersion in the complementary factor. Keep the absolute error per modulus. Moduli without such a divisor, including large prime moduli, remain in the parent."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/research/problems/twin-primes/routes/09-almost-prime-twins/tasks/L-twin-primes-upper-switch-progression-remainder.json",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-twin-primes-shifted-chen-switching"
+      ],
+      "route": "09-almost-prime-twins"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-twin-primes-switch-moduli-with-middle-divisor"
+      ],
+      "output": "L-twin-primes-upper-switch-progression-remainder",
+      "explanation": {
+        "zh": "保留素数乘积、47/100 至 49/100 的因子带、剩余类 rq≡2 mod d和真实互素主项。对 d≤√X 取全部奇平方自由模数，其上的额外部分只取有因子 X^(1/5)≤u≤X^(1/4) 的 d≤X^(57/100)。前段包含卷积的经典对数退让范围。在额外部分选一个规范因子并对另一因子作色散，绝对值仍在逐 d 的误差外。父题尚需没有这种因子的模数，尤其大素数模数。",
+        "en": "Use the same prime products, upper factor band, residue 2 modulo d and observed coprime main term. Include every odd squarefree d up to √X and extend to X^0.57 when d has a divisor u between X^0.20 and X^0.25. This includes the classical logarithmically shortened convolution range. Choose one divisor per modulus before applying dispersion in the complementary factor. Keep the absolute error per modulus. Moduli without such a divisor, including large prime moduli, remain in the parent."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "蓝队 · 先支付带中等因子的切换模数余项",
+    "en": "Blue · Bound switching errors for moduli with a middle divisor"
+  }
+}

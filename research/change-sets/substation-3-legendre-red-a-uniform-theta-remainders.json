@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "legendre",
+  "base_revision": "bc079c289aeb68e72d51cefb41f71dac3a6fd677",
+  "request_id": "substation-3-legendre-red-a-uniform-theta-remainders",
+  "parent": {
+    "id": "L-legendre-red-a-uniform-theta-remainders",
+    "statement_sha256": "27ced71e3e39c588d67770c33981621db5bf872feb3c04387568973398da0929"
+  },
+  "motivation": {
+    "zh": "一个 w 同时保留无穷空窗及所有原有 (q,d) 的逐对常数。新增 q=18480 且 d≡9239 mod 18480 的全部素数，共用一个 K，代价 Kd²。保留原 Dirichlet GRH。删去新增条件恢复已证模型；父题的一致 (qd)² 界在此给 K=C·18480²。可先按 d 的大小分组，让同一空窗上的两矩修补同时支付整组误差。其余增长的 q 仍待处理。",
+    "en": "Under the same Dirichlet GRH, use one w for infinitely many empty windows and all previously matched pairs (q,d). For q=18480 require one K across every prime d≡9239 mod 18480 at cost Kd². The old model follows by projection. The parent gives K=C·18480² in this family. Group auxiliary primes by size and budget simultaneous two-moment repairs on the same windows. Other growing moduli remain."
+  },
+  "tasks": [
+    {
+      "id": "L-legendre-red-a-theta-uniform-auxiliary-prime",
+      "statement": "by\n  classical\n  exact\n    let beta (q d m : ℕ) : ℝ :=\n      if m % q = 1 then\n        ArithmeticFunction.vonMangoldt m *\n          (if d ∣ m then 1 else if ∃ j ∈ Finset.range d, j ^ 2 % d = m % d then 0 else 2)\n      else 0\n    let H (x : ℝ) (m : ℕ) : ℝ := max 0 ((m : ℝ)⁻¹ - x⁻¹)\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    ∃ w : ℕ → ℝ,\n      (∀ m, 0 ≤ w m ∧ w m ≤ 2) ∧\n      (∀ N : ℕ, ∃ n ≥ max 3 N, ∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), w m = 0) ∧\n      (∀ q d : ℕ, 0 < q → 18480 ∣ q → d.Prime → d % q = q / 2 - 1 →\n        ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 2 ≤ x →\n          |∑ m ∈ Finset.Icc 1 ⌊x⌋₊, (w m - 1) * beta q d m * H x m| ≤ C / x ^ (3 / 4 : ℝ)) ∧\n      ∃ K : ℝ, 0 < K ∧ ∀ d : ℕ, d.Prime → d % 18480 = 9239 →\n        ∀ x : ℝ, 2 ≤ x →\n          |∑ m ∈ Finset.Icc 1 ⌊x⌋₊, (w m - 1) * beta 18480 d m * H x m| ≤\n            K * (d : ℝ)^2 / x ^ (3 / 4 : ℝ)",
+      "plain_statement": {
+        "zh": "红队 A · 固定模 18480 而对全部辅助素数统一余项",
+        "en": "Red A · Make the theta bound uniform in the auxiliary prime at modulus 18480"
+      },
+      "brief": {
+        "zh": "一个 w 同时保留无穷空窗及所有原有 (q,d) 的逐对常数。新增 q=18480 且 d≡9239 mod 18480 的全部素数，共用一个 K，代价 Kd²。保留原 Dirichlet GRH。删去新增条件恢复已证模型；父题的一致 (qd)² 界在此给 K=C·18480²。可先按 d 的大小分组，让同一空窗上的两矩修补同时支付整组误差。其余增长的 q 仍待处理。",
+        "en": "Under the same Dirichlet GRH, use one w for infinitely many empty windows and all previously matched pairs (q,d). For q=18480 require one K across every prime d≡9239 mod 18480 at cost Kd². The old model follows by projection. The parent gives K=C·18480² in this family. Group auxiliary primes by size and budget simultaneous two-moment repairs on the same windows. Other growing moduli remain."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/Legendre/RedAThetaRemainderModel.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-legendre-red-a-theta-remainder-model"
+      ],
+      "route": "red-a-method-limits"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-legendre-red-a-theta-uniform-auxiliary-prime"
+      ],
+      "output": "L-legendre-red-a-uniform-theta-remainders",
+      "explanation": {
+        "zh": "一个 w 同时保留无穷空窗及所有原有 (q,d) 的逐对常数。新增 q=18480 且 d≡9239 mod 18480 的全部素数，共用一个 K，代价 Kd²。保留原 Dirichlet GRH。删去新增条件恢复已证模型；父题的一致 (qd)² 界在此给 K=C·18480²。可先按 d 的大小分组，让同一空窗上的两矩修补同时支付整组误差。其余增长的 q 仍待处理。",
+        "en": "Under the same Dirichlet GRH, use one w for infinitely many empty windows and all previously matched pairs (q,d). For q=18480 require one K across every prime d≡9239 mod 18480 at cost Kd². The old model follows by projection. The parent gives K=C·18480² in this family. Group auxiliary primes by size and budget simultaneous two-moment repairs on the same windows. Other growing moduli remain."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队 A · 固定模 18480 而对全部辅助素数统一余项",
+    "en": "Red A · Make the theta bound uniform in the auxiliary prime at modulus 18480"
+  }
+}

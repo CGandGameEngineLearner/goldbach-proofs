@@ -1,0 +1,19 @@
+{
+  "id": "L-legendre-richert-near-diagonal-prime-pairs",
+  "statement": "by\n  classical\n  exact\n    let C (n : ℕ) : ℝ :=\n      let y := Real.sqrt ((n ^ 2 + 2 * n : ℕ) : ℝ)\n      ∑ q ∈ (Finset.Icc 2 n).filter (fun q => q.Prime ∧ n ≤ q ^ 4 ∧ n < q ^ 2 ∧ n < 2*q),\n        (Real.log q / Real.log y) *\n          (((Finset.Ioc (n ^ 2 / q) ((n ^ 2 + 2 * n) / q)).filter Nat.Prime).card : ℝ)\n    ∃ K : ℝ, 0<K ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N, C n ≤ K * n / (Real.log n)^2",
+  "plain_statement": {
+    "zh": "蓝队 · 估计相邻平方窗内两个大小接近的素因子",
+    "en": "Blue · Bound near-diagonal prime pairs in each square window"
+  },
+  "brief": {
+    "zh": "在原 Richert 大因子和中取 n/2<q≤n，保留相同权和真实商区间内的素数 r。每个 q 的商区间只有有界长度。要求整个窄带为 O(n/log²n)，相对父题的 n/log n 预算可忽略。按有界的 r−⌊n²/q⌋ 分支，在双曲线邻域同时筛 q 和 r。Campbell 的逐窗 P₃ 是下界，无法直接支付这个双素数上界。剩余 √n<q≤n/2 仍须满足父题的 7/8 常数。",
+    "en": "Restrict the original Richert sum to n/2<q≤n, preserving its logarithmic weight and primes r in the actual quotient interval. Each such interval has bounded length. Seek O(n/log²n), negligible against the parent budget n/log n. Split by the bounded offset r−⌊n²/q⌋ and sieve both entries near the hyperbola. Campbell’s all-window P₃ lower bound does not supply this two-prime upper bound. The range √n<q≤n/2 still needs the parent constant 7/8."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/research/problems/legendre/routes/blue-sieve/tasks/L-legendre-richert-large-factor-cap.json",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "lemma",
+  "imports": []
+}

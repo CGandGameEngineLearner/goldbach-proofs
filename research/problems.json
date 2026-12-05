@@ -6396,6 +6396,33 @@
         "route_source": "06-theta-for-shift"
       },
       {
+        "id": "L-twin-primes-red-a-local-pattern-discrepancy",
+        "statement": "by\n  classical\n  exact\n    let w := fun n : ℕ => if 3<n ∧ Nat.Prime n then Real.log (n : ℝ) else 0\n    let E := fun (t θ : ℝ) (n : ℕ) => Complex.exp\n      (((t*Real.log (n : ℝ) + 2*Real.pi*θ*n : ℝ) : ℂ)*Complex.I)\n    ∃ b : ℕ → ℝ,\n      (∀ n, 0≤b n ∧ b n≤2*w n ∧ b n*b (n+2)=0) ∧\n      ∀ A : ℕ, ∃ C : ℝ, 0<C ∧ ∃ X₀ : ℕ, 4≤X₀ ∧ ∀ X≥X₀,\n        ∀ l u q a : ℕ, l≤u → u≤X → 0<q → q≤X → a<q →\n        ∀ t θ : ℝ, |t|≤(X : ℝ)^A → 0≤θ → θ≤1 →\n          let W := (Finset.Ioc l u).filter (fun n => n%q=a)\n          ‖∑ n ∈ W, ((b n-w n : ℝ) : ℂ)*E t θ n‖ ≤\n            C*Real.sqrt (X : ℝ)*Real.log ((X : ℝ)+2) ∧\n          (∀ T : Finset ℕ, 0 ∈ T → 3 ≤ T.card →\n            (T.card : ℝ)^2 ≤ Real.log (Real.log ((X : ℝ)+16)) →\n            (∀ h ∈ T, ∀ k ∈ T, h+2 ≠ k) →\n            ‖∑ n ∈ W.filter (fun n => ∀ h ∈ T, n+h ≤ X),\n              (((∏ h ∈ T, b (n+h)) - (∏ h ∈ T, w (n+h)) : ℝ) : ℂ) * E t θ n‖ ≤\n              C*(8*(T.card : ℝ))^T.card*\n                min (Real.sqrt (X : ℝ)) (Real.sqrt (((W.card : ℝ)+1)*Real.log ((X : ℝ)+2)))*(Real.log ((X : ℝ)+2))^T.card) ∧\n          ∀ h : ℕ, 0<h → h≠2 →\n            ‖∑ n ∈ W.filter (fun n => n+h≤X),\n              ((b n*b (n+h)-w n*w (n+h) : ℝ) : ℂ)*E t θ n‖ ≤\n                C*Real.sqrt (X : ℝ)*(Real.log ((X : ℝ)+2))^2",
+        "plain_statement": {
+          "zh": "红队 A · 按进程窗的实际长度匹配无差二点型",
+          "en": "Red A · Match gap-two-free patterns at the length of the progression window"
+        },
+        "brief": {
+          "zh": "在已证的同一个 b 上，三点及以上的误差改用 √X 与 √((#W+1)log(X+2)) 中较小者，保持一点、两点、相位和增长阶条件。丢掉局部界可恢复基准。对给定 W 和 k 个平移，只有 O(k·#W) 个配对变量能改变和；估计平方振幅时还要处理同一变量击中多个平移。再统一所有进程窗、点型和相位。若成功，小窗相关仍与差二完全消失相容。",
+          "en": "For the single model weight b, use the smaller of √X and √((#W+1)log(X+2)) in every higher correlation. Retain the one-point and two-point bounds, the phases and the growing order. The √X branch recovers the accepted theorem. Only O(k·#W) paired variables can affect a fixed window with k translates. Bound repeated hits by one variable and sum the concentration estimates over windows, patterns and phases. This tests local observations even when gap two vanishes."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/TwinPrimes/RedAHigherGapShadow.lean",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-twin-primes-red-a-higher-gap-shadow"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.TwinPrimes.RedAHigherGapShadow"
+        ],
+        "module": "Conjectures.TwinPrimes.RedALocalPatternDiscrepancy",
+        "file": "lean/Conjectures/TwinPrimes/RedALocalPatternDiscrepancy.lean",
+        "track": "06-theta-for-shift",
+        "route_source": "06-theta-for-shift"
+      },
+      {
         "id": "L-twin-primes-shift-fourier-phase",
         "file": "lean/Conjectures/TwinPrimes/ShiftFourierPhase.lean",
         "module": "Conjectures.TwinPrimes.ShiftFourierPhase",
@@ -7386,6 +7413,33 @@
         "imports": []
       },
       {
+        "id": "L-twin-primes-red-b-four-five-damping-loss",
+        "statement": "by\n  classical\n  exact\n    let a := fun X j : ℕ => (((Finset.Icc 1 X).filter (fun p =>\n      p.Prime ∧ Squarefree (p+2) ∧ ArithmeticFunction.cardFactors (p+2) = j)).card : ℝ)\n    (∃ B : ℕ, ∀ p>B, Nat.Prime p → ¬Nat.Prime (p+2)) →\n      ∃ c : ℝ, 0<c ∧ ∃ X₀ : ℕ, 16≤X₀ ∧ ∀ X≥X₀,\n        let L := Real.log (Real.log ((X : ℝ)+16))\n        c*(X : ℝ)/(Real.log X)^2 ≤ a X 2 ∧\n          a X 4/(120*L^4) - a X 5/(84*L^5) ≤ a X 2/(96*L^2)",
+        "plain_statement": {
+          "zh": "红队 B · 在有限孪生假设下限制四、五因子层的净损失",
+          "en": "Red B · Bound the net loss from four and five factors under finite twins"
+        },
+        "brief": {
+          "zh": "记 aⱼ 为真实移二平方自由数中恰含 j 个素因子的个数。有限孪生和 Chen 下界给二因子层，平方的贡献至多 O(√X)。用 1−5u/4 测试父题的 Möbius 多项式，二次矩系数为 1/48，三次为零，四次与五次贡献分别为 −a₄/(120L⁴) 与 a₅/(84L⁵)。要求这两层至多吃掉二次正项的一半。可在相同的 p+2 上用带符号的 Buchstab 分解配对。六因子以上的净损失仍需估计，有限个一次项另计。",
+          "en": "Let aⱼ count actual squarefree shifts with j prime factors. Under finite twins, Chen supplies the two-factor floor after O(√X) squares are removed. Test the parent polynomial against 1−5u/4. The second moment coefficient is 1/48, the cubic coefficient vanishes, and degrees four and five contribute −a₄/(120L⁴) and a₅/(84L⁵). Bound their net loss by half the quadratic contribution. Try a signed Buchstab decomposition on the same shifts. Degrees six and higher and the finite linear term remain."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/TwinPrimes/LiouvilleShiftTwoMoments.lean",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-twin-primes-liouville-shift-two-moments"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.TwinPrimes.LiouvilleShiftTwoMoments"
+        ],
+        "module": "Conjectures.TwinPrimes.RedBFourFiveDampingLoss",
+        "file": "lean/Conjectures/TwinPrimes/RedBFourFiveDampingLoss.lean",
+        "track": "09-almost-prime-twins",
+        "route_source": "09-almost-prime-twins"
+      },
+      {
         "id": "L-twin-primes-red-b-mean-square-damping",
         "statement": "by\n  classical\n  exact\n    (∃ B : ℕ, ∀ p>B, Nat.Prime p → ¬Nat.Prime (p+2)) →\n      ∃ c : ℝ, 0<c ∧ ∃ X₀ : ℕ, 16≤X₀ ∧ ∀ X≥X₀,\n        let L := Real.log (Real.log ((X : ℝ)+16))\n        let S := fun u : ℝ => ∑ p ∈ (Finset.Icc 1 X).filter Nat.Prime,\n          (ArithmeticFunction.moebius (p+2) : ℝ)*(u/L)^ArithmeticFunction.cardFactors (p+2)\n        (c*(X : ℝ)/((Real.log X)^2*L^2*Real.log (L+2)))^2 ≤ ∫ u in (0:ℝ)..1, (S u)^2",
         "plain_statement": {
@@ -7482,6 +7536,33 @@
         "challenge_only": true,
         "file": "lean/Conjectures/TwinPrimes/RefinedChenCount1715218.lean",
         "module": "Conjectures.TwinPrimes.RefinedChenCount1715218",
+        "track": "09-almost-prime-twins",
+        "route_source": "09-almost-prime-twins"
+      },
+      {
+        "id": "L-twin-primes-switch-moduli-with-middle-divisor",
+        "statement": "by\n  classical\n  exact\n    let B (X : ℕ) := ((Finset.Icc 2 X).product (Finset.Icc 2 X)).filter (fun v =>\n      v.1.Prime ∧ v.2.Prime ∧ v.1 < v.2 ∧ X < 2*(v.1*v.2) ∧ v.1*v.2 ≤ X ∧\n      X^47 ≤ v.1^100 ∧ v.1^100 ≤ X^49)\n    ∀ A : ℕ, ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, 4 ≤ X₀ ∧ ∀ X ≥ X₀,\n      (∑ d ∈ (Finset.Icc 1 X).filter (fun d => Odd d ∧ Squarefree d ∧ d^100 ≤ X^57 ∧\n        (d^2 ≤ X ∨ ∃ u v : ℕ, d = u*v ∧ X ≤ u^5 ∧ u^4 ≤ X)),\n        |(((B X).filter (fun v => (v.1*v.2)%d = 2%d)).card : ℝ) -\n          (((B X).filter (fun v => Nat.Coprime (v.1*v.2) d)).card : ℝ) / Nat.totient d|) ≤\n        C*(X : ℝ)/(Real.log X)^A",
+        "plain_statement": {
+          "zh": "蓝队 · 先支付带中等因子的切换模数余项",
+          "en": "Blue · Bound switching errors for moduli with a middle divisor"
+        },
+        "brief": {
+          "zh": "保留素数乘积、47/100 至 49/100 的因子带、剩余类 rq≡2 mod d和真实互素主项。对 d≤√X 取全部奇平方自由模数，其上的额外部分只取有因子 X^(1/5)≤u≤X^(1/4) 的 d≤X^(57/100)。前段包含卷积的经典对数退让范围。在额外部分选一个规范因子并对另一因子作色散，绝对值仍在逐 d 的误差外。父题尚需没有这种因子的模数，尤其大素数模数。",
+          "en": "Use the same prime products, upper factor band, residue 2 modulo d and observed coprime main term. Include every odd squarefree d up to √X and extend to X^0.57 when d has a divisor u between X^0.20 and X^0.25. This includes the classical logarithmically shortened convolution range. Choose one divisor per modulus before applying dispersion in the complementary factor. Keep the absolute error per modulus. Moduli without such a divisor, including large prime moduli, remain in the parent."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/research/problems/twin-primes/routes/09-almost-prime-twins/tasks/L-twin-primes-upper-switch-progression-remainder.json",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-twin-primes-shifted-chen-switching"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.TwinPrimes.ShiftedChenSwitching"
+        ],
+        "module": "Conjectures.TwinPrimes.SwitchModuliWithMiddleDivisor",
+        "file": "lean/Conjectures/TwinPrimes/SwitchModuliWithMiddleDivisor.lean",
         "track": "09-almost-prime-twins",
         "route_source": "09-almost-prime-twins"
       },
@@ -8084,6 +8165,12 @@
             "route_source": "06-theta-for-shift"
           },
           {
+            "id": "L-twin-primes-red-a-local-pattern-discrepancy",
+            "zh": "红队 A · 按进程窗的实际长度匹配无差二点型",
+            "en": "Red A · Match gap-two-free patterns at the length of the progression window",
+            "route_source": "06-theta-for-shift"
+          },
+          {
             "id": "L-twin-primes-shift-fourier-phase",
             "zh": "新路线 · 指定平移的 Θ 提升 · TP-0049 · 证明平移二在指定 Fourier 频率的相位",
             "en": "New route · Theta lift for a prescribed shift · TP-0049 · Compute the Fourier phase of translation by two at every prescribed frequency",
@@ -8363,6 +8450,12 @@
             "route_source": "09-almost-prime-twins"
           },
           {
+            "id": "L-twin-primes-red-b-four-five-damping-loss",
+            "zh": "红队 B · 在有限孪生假设下限制四、五因子层的净损失",
+            "en": "Red B · Bound the net loss from four and five factors under finite twins",
+            "route_source": "09-almost-prime-twins"
+          },
+          {
             "id": "L-twin-primes-red-b-mean-square-damping",
             "zh": "红队 B · 有限孪生在整个小阻尼区间必须留下均方信号",
             "en": "Red B · Detect finite twins by mean square on the small damping interval",
@@ -8384,6 +8477,12 @@
             "id": "L-twin-primes-refined-chen-count-1715218",
             "zh": "保留 0.036 M(X) 的差二下界，将较小素因子的指数降至 0.715218",
             "en": "Keep the gap-two lower bound 0.036 M(X) at factor exponent 0.715218",
+            "route_source": "09-almost-prime-twins"
+          },
+          {
+            "id": "L-twin-primes-switch-moduli-with-middle-divisor",
+            "zh": "蓝队 · 先支付带中等因子的切换模数余项",
+            "en": "Blue · Bound switching errors for moduli with a middle divisor",
             "route_source": "09-almost-prime-twins"
           },
           {
@@ -17935,6 +18034,35 @@
         "route_source": "levent-gaussian-root-phases"
       },
       {
+        "id": "L-quadratic-primes-prime-root-upper-octave",
+        "statement": "by\n  classical\n  exact\n    let roots := fun p : ℕ =>\n      (Finset.range p).filter (fun r => p ∣ r^2 + 1)\n    let wave := fun P Y h : ℕ =>\n      ∑ p ∈ (Finset.Ioc P Y).filter Nat.Prime,\n        Real.log (p : ℝ) * ∑ r ∈ roots p,\n          Real.cos (2 * Real.pi * (h : ℝ) * (r : ℝ) / (p : ℝ))\n    ∃ C : ℝ, 0 < C ∧ ∃ P₀ : ℕ, 3 ≤ P₀ ∧ ∀ P ≥ P₀,\n      let H := Nat.sqrt (Nat.sqrt (2 * P))\n\n        (∑ h ∈ Finset.Ioc (H/2) H, (wave P (2*P) h)^2) ≤\n          C * Real.rpow (P : ℝ) (7/4 : ℝ) / (Real.log (P : ℝ))^2",
+        "plain_statement": {
+          "zh": "蓝队 · 估计一个完整素数段上的高频二阶矩",
+          "en": "Blue · Bound the upper frequency octave on one complete prime block"
+        },
+        "brief": {
+          "zh": "只取 P<p≤2P 和 H/2<h≤H，H=⌊(2P)^(1/4)⌋，保留原平方和的 P^(7/4)/log²P 预算。这一段含随 P 增长的频率，固定频率的等分布不提供这个矩。展开平方，按两个二次根的圆周距离分组，把同素数项和邻近的异素数项分开。父题还需要低频段与任意公共前缀，尤其要控制截点随 P 移动时的交叉项。",
+          "en": "Keep P<p≤2P and H/2<h≤H, with H the integer fourth root of 2P. Seek the parent budget P^(7/4)/log²P on this entire octave. Fixed-frequency equidistribution does not bound a growing collection of these frequencies. Expand the square, group pairs of roots by circular distance, and separate equal primes from nearby roots at distinct primes. Lower octaves and a moving common prime cutoff remain."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/research/problems/quadratic-primes/routes/levent-gaussian-root-phases/tasks/L-quadratic-primes-shared-prime-root-cutoff.json",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-quadratic-primes-gauss-two-root-phase",
+          "L-quadratic-primes-levent-root-phase-reality"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.QuadraticPrimes.GaussTwoRootPhase",
+          "Conjectures.QuadraticPrimes.LeventRootPhaseReality"
+        ],
+        "module": "Conjectures.QuadraticPrimes.PrimeRootUpperOctave",
+        "file": "lean/Conjectures/QuadraticPrimes/PrimeRootUpperOctave.lean",
+        "track": "levent-gaussian-root-phases",
+        "route_source": "levent-gaussian-root-phases"
+      },
+      {
         "id": "L-quadratic-primes-shared-prime-root-cutoff",
         "statement": "by\n  classical\n  exact\n    let roots := fun p : ℕ =>\n      (Finset.range p).filter (fun r => p ∣ r^2 + 1)\n    let wave := fun P Y h : ℕ =>\n      ∑ p ∈ (Finset.Ioc P Y).filter Nat.Prime,\n        Real.log (p : ℝ) * ∑ r ∈ roots p,\n          Real.cos (2 * Real.pi * (h : ℝ) * (r : ℝ) / (p : ℝ))\n    ∃ C : ℝ, 0 < C ∧ ∃ P₀ : ℕ, 3 ≤ P₀ ∧ ∀ P ≥ P₀,\n      let H := Nat.sqrt (Nat.sqrt (2 * P))\n      ∀ Y : ℕ, P ≤ Y → Y ≤ 2 * P →\n        (∑ h ∈ Finset.Icc 1 H, (wave P Y h)^2) ≤\n          C * Real.rpow (P : ℝ) (7/4 : ℝ) / (Real.log (P : ℝ))^2",
         "plain_statement": {
@@ -19422,6 +19550,35 @@
         "route_source": "levent-prime-values"
       },
       {
+        "id": "L-quadratic-primes-red-b-harmonic-split-semiprimes",
+        "statement": "by\n  classical\n  exact\n    let F := fun k : ℕ => 4*k^2+1\n    let split := fun p : ℕ => ((Finset.range p).filter\n      (fun a => (a^3+1)%p=(4*a)%p)).card=3\n    (∃ K : ℕ, ∀ k>K, ¬(F k).Prime) →\n      ∃ c : ℝ, 0<c ∧ ∃ X₀ : ℕ, 3≤X₀ ∧ ∀ X≥X₀, ∀ mark : Bool,\n        c ≤ ∑ k ∈ (Finset.Ioc X (X^2)).filter (fun k =>\n          ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p<q ∧ F k=p*q ∧ p≠229 ∧\n            (if mark then split p else ¬split p)), (k : ℝ)⁻¹",
+        "plain_statement": {
+          "zh": "红队 B · 有限素数值时两种分裂型都须贡献对数质量",
+          "en": "Red B · Detect both splitting types by harmonic mass under finite prime values"
+        },
+        "brief": {
+          "zh": "在偶输入的素数值有限这一假设下，分别要求较小因子的两种 Frobenius 标志在每个 (X,X²] 中各有正的调和质量。逐二倍窗的父题经 1/k 加权求和给出这一结论。Iwaniec 几乎素数下界只给合并标志的基准。可先在对数平均的切换和中保留三次多项式的分裂条件。长区间的两类正质量还允许个别二倍窗完全偏向一类。",
+          "en": "Assume F(k)=4k²+1 has only finitely many prime values. Require positive harmonic mass of each smaller-prime Frobenius mark in every (X,X²]. Dyadic lower bounds from the parent imply this by summation with weight 1/k. Iwaniec supplies an unmarked almost-prime benchmark. Try keeping the cubic splitting condition in a logarithmically averaged switching sum. Individual dyadic windows can still miss a mark."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/research/problems/quadratic-primes/routes/levent-prime-values/tasks/L-quadratic-primes-red-b-split-semiprime-mass.json",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-quadratic-primes-levent-prime-values-cofactor-mass",
+          "L-quadratic-primes-levent-root-card-splitting"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.QuadraticPrimes.LeventPrimeValuesCofactorMass",
+          "Conjectures.QuadraticPrimes.LeventRootCardSplitting"
+        ],
+        "module": "Conjectures.QuadraticPrimes.RedBHarmonicSplitSemiprimes",
+        "file": "lean/Conjectures/QuadraticPrimes/RedBHarmonicSplitSemiprimes.lean",
+        "track": "levent-prime-values",
+        "route_source": "levent-prime-values"
+      },
+      {
         "id": "L-quadratic-primes-red-b-separated-almost-prime-mass",
         "statement": "by\n  classical\n  exact\n    let F := fun k : ℕ => 4*k^2 + 1\n    let H := fun x : ℕ => x / (Nat.log 2 (2 + x))^2\n    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ x z : ℕ, N ≤ x →\n      4*x^2 + 1 ≤ z^3 → (z-1)^3 < 4*x^2 + 1 →\n      c * (x : ℝ) / Real.log (x : ℝ) ≤\n        (((Finset.Ioc (x/2) x).filter fun k =>\n          (F k).Prime ∨\n            ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 2*z < p ∧ p < q ∧\n              H x < q-p ∧ F k = p*q).card : ℝ)",
         "plain_statement": {
@@ -20109,6 +20266,33 @@
         "file": "lean/Conjectures/QuadraticPrimes/RedARoughSquarefreeComposites.lean",
         "track": "submit-an-unconditional-exponent",
         "route_source": "submit-an-unconditional-exponent"
+      },
+      {
+        "id": "L-quadratic-primes-red-a-squarefree-large-factor-cofactor",
+        "statement": "∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X ≥ X₀, ∃ n p m : ℕ,\n  X < n ∧ n ≤ 2*X ∧ Even n ∧ p.Prime ∧ 1 < m ∧\n  n^2 + 1 = p*m ∧ Squarefree (n^2+1) ∧ n^1323 < p^1000",
+        "plain_statement": {
+          "zh": "红队 A · 让已证大素因子与平方自由真余因子同现",
+          "en": "Red A · Realize the large prime factor with a nontrivial squarefree cofactor"
+        },
+        "brief": {
+          "zh": "已证 1.323 界只在无界 n 上给一个大素因子。这里要求每个充分大二倍窗中有偶数 n，见证 p 与非平凡余因子 m 同现，整个值平方自由。取 X 大于任意门槛即恢复已证结论。可尝试在最大素因子筛的最后余项中剔除平方倍数并保留真合数。父题还要在这个 m 中找到 n^(1/5)<q<n^(1/4)。",
+          "en": "The verified 1.323 exponent gives a large prime divisor on an unbounded sequence. Require an even input in each large dyadic window and keep a nontrivial cofactor on the same squarefree value. Taking X above any threshold recovers the benchmark. Track composite values and remove square multiples in the large-factor sieve. The parent also needs a prime divisor of that cofactor strictly between n^(1/5) and n^(1/4)."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/QuadraticPrimes/LpfBaseline.lean",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-quadratic-primes-lpf-baseline"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.QuadraticPrimes.LpfBaseline"
+        ],
+        "module": "Conjectures.QuadraticPrimes.RedASquarefreeLargeFactorCofactor",
+        "file": "lean/Conjectures/QuadraticPrimes/RedASquarefreeLargeFactorCofactor.lean",
+        "track": "submit-an-unconditional-exponent",
+        "route_source": "submit-an-unconditional-exponent"
       }
     ],
     "roadmap": [
@@ -20239,6 +20423,12 @@
             "id": "L-quadratic-primes-red-a-rough-squarefree-composites",
             "zh": "红队 A · 平方自由的偶输入合数能否同时带中等与大素因子",
             "en": "Red A · Seek squarefree composite values with a medium and a large factor",
+            "route_source": "submit-an-unconditional-exponent"
+          },
+          {
+            "id": "L-quadratic-primes-red-a-squarefree-large-factor-cofactor",
+            "zh": "红队 A · 让已证大素因子与平方自由真余因子同现",
+            "en": "Red A · Realize the large prime factor with a nontrivial squarefree cofactor",
             "route_source": "submit-an-unconditional-exponent"
           }
         ],
@@ -21508,6 +21698,12 @@
             "route_source": "levent-gaussian-root-phases"
           },
           {
+            "id": "L-quadratic-primes-prime-root-upper-octave",
+            "zh": "蓝队 · 估计一个完整素数段上的高频二阶矩",
+            "en": "Blue · Bound the upper frequency octave on one complete prime block",
+            "route_source": "levent-gaussian-root-phases"
+          },
+          {
             "id": "L-quadratic-primes-shared-prime-root-cutoff",
             "zh": "蓝队 · 先估计所有频率共用素数截点时的二阶矩",
             "en": "Blue · Bound the prime-root second moment at a common cutoff",
@@ -21923,6 +22119,12 @@
             "id": "L-quadratic-primes-levent-prime-values-weight-split",
             "zh": "新路线 · Levent GRH 与自然扩张 · QP-0068 · 把二次 Mangoldt 质量精确分成素数与真幂",
             "en": "New route · Levent GRH and natural extensions · QP-0068 · Split quadratic Mangoldt mass into prime and proper-power contributions",
+            "route_source": "levent-prime-values"
+          },
+          {
+            "id": "L-quadratic-primes-red-b-harmonic-split-semiprimes",
+            "zh": "红队 B · 有限素数值时两种分裂型都须贡献对数质量",
+            "en": "Red B · Detect both splitting types by harmonic mass under finite prime values",
             "route_source": "levent-prime-values"
           },
           {
@@ -33027,6 +33229,35 @@
         "route_source": "06-common-hull-and-szpiro"
       },
       {
+        "id": "L-joshi-abc-red-a-unit-twisted-seven-index",
+        "statement": "by\n  classical\n  exact ∀ p₀ : ℕ, ∀ hp : p₀.Prime, p₀ % 7 = 1 → by\n    letI : Fact p₀.Prime := ⟨hp⟩\n    exact\n      ∀ (E : Type) (_ : NontriviallyNormedField E) (_ : NormedAlgebra (Padic p₀) E)\n        (_ : CompleteSpace E) (_ : IsUltrametricDist E) (_ : CharZero E),\n        Module.finrank (Padic p₀) E = 7 →\n        ∀ u : PadicInt p₀, ‖(u : Padic p₀)‖ = 1 →\n        ∀ π : E, π^7 = (p₀ : E) * algebraMap (Padic p₀) E (u : Padic p₀) →\n        ∀ (ζ α : PadicInt p₀), IsPrimitiveRoot ζ 7 → ‖(α : Padic p₀)‖ = 1 →\n        ∀ t : ℕ,\n          let emb := fun (a : PadicInt p₀) => algebraMap (Padic p₀) E (a : Padic p₀)\n          let z := emb ζ\n          let p : E := p₀\n          let r := p^t * emb α * π\n          let q := r^14\n          let term := fun (x : E) (n : ℤ) => q^(n*(n+1)/2) * x^(2*n+1)\n          let theta := fun (x : E) => ∑' n : ℤ, term x n\n          let logTerm := fun (x : E) (n : ℕ) => (-1 : E)^n * (p*x)^(n+1) / (↑(n+1) : E)\n          let tau := fun (x : E) => (∑' n : ℕ, logTerm x n) / p\n          let ratio := fun (j : Fin 3) (y : E) => theta z / theta (y^(j.val+1)*z)\n          let rot := fun (i : Fin 7) => r*z^i.val\n          let Ω := Fin 7 × Fin 7\n          let packet := fun (k : Fin 7) (i : Ω) =>\n            tau (ratio 0 (rot k)) * tau (ratio 1 (rot (k+i.1))) * tau (ratio 2 (rot (k+i.2)))\n          let scale := fun (i : Ω) => r * (rot i.1)^2 * (rot i.2)^3\n          ∃ hr : 0 < ‖r‖ ^ (6 : ℕ),\n            let W := (IsUltrametricDist.closedBall_openAddSubgroup E hr).toAddSubgroup\n            let J := AddSubgroup.pi (Set.univ : Set Ω) (fun _ => W)\n            let coeff := fun (s : Fin 3 → ℕ) (a : Fin 3 → Fin 7 → PadicInt p₀) (i : Ω) =>\n              (∑ u : Fin 7, emb (a 0 u) * (p^(s 0)*π)^u.val) *\n              (∑ u : Fin 7, emb (a 1 u) * (p^(s 1)*π*z^i.1.val)^u.val) *\n              (∑ u : Fin 7, emb (a 2 u) * (p^(s 2)*π*z^i.2.val)^u.val)\n            let orderLattice := fun (s : Fin 3 → ℕ) =>\n              (AddSubgroup.closure {x : Ω → E | ∃ a, x = fun i => coeff s a i * scale i}).topologicalClosure\n            let packetLattice := fun (s : Fin 3 → ℕ) =>\n              (AddSubgroup.closure {x : Ω → E | ∃ a k, x = fun i => coeff s a i * packet k i}).topologicalClosure\n            Summable (term z) ∧ theta z ≠ 0 ∧\n            (∀ (j : Fin 3) (k : Fin 7), Summable (term ((rot k)^(j.val+1)*z)) ∧\n              theta ((rot k)^(j.val+1)*z) ≠ 0 ∧ Summable (logTerm (ratio j (rot k)))) ∧\n            ∀ s : Fin 3 → ℕ, (∀ j, s j ≤ t) →\n              let B := packetLattice s\n              B = orderLattice s ∧ B ≤ J ∧\n              scale ∈ B ∧\n              B.relIndex J = p₀^(294 + 1029 * ∑ j : Fin 3, s j)",
+        "plain_statement": {
+          "zh": "红队 A · 计算任意单位扭曲下的七次张量序指数",
+          "en": "Red A · Compute the seventh-root tensor index for every unit twist"
+        },
+        "brief": {
+          "zh": "保留原有完备七次扩张、三槽 theta 对数、深度 sⱼ≤t、同一球格 J 和全部格等式，允许 π⁷=p·u，其中 u 是任意 p 进整数单位。令 u=1 恢复已证指数 p^(294+1029Σsⱼ)。单位不是七次幂时，不能在基域吸收到 π 的缩放中；可在 Eisenstein 基上比较扭曲前后的 Fourier 格及 theta 单位。仍需把实际 Frey 三元组逐处产生的费用加总到同一高度不等式。",
+          "en": "Keep the complete degree-seven extension, three theta-log slots, depths sⱼ≤t, ambient ball lattice J and both lattices. Allow π⁷=p·u for any p-adic integral unit. At u=1 the accepted index is p^(294+1029Σsⱼ). A unit outside the seventh powers cannot be absorbed by a base-field rescaling. Compare the Fourier lattices in an Eisenstein basis and check the actual theta-log units. Summing costs over the places of one Frey triple remains open."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/JoshiAbc/RedATameSevenTensorIndex.lean",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-joshi-abc-red-a-tame-seven-tensor-index",
+          "L-joshi-abc-tensor-balancing"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.JoshiAbc.RedATameSevenTensorIndex",
+          "Conjectures.JoshiAbc.TensorBalancing"
+        ],
+        "module": "Conjectures.JoshiAbc.RedAUnitTwistedSevenIndex",
+        "file": "lean/Conjectures/JoshiAbc/RedAUnitTwistedSevenIndex.lean",
+        "track": "06-common-hull-and-szpiro",
+        "route_source": "06-common-hull-and-szpiro"
+      },
+      {
         "id": "L-joshi-abc-red-team-frey-orbit-radical-obstruction",
         "statement": "by\n  classical\n  letI : Fact (Nat.Prime 337) := ⟨by norm_num⟩\n  exact\n    let freyJ := fun (a b : ℕ) =>\n      256 * ((a : ℚ)^2 + a*b + (b : ℚ)^2)^3 / ((a : ℚ)*b*(a+b))^2\n    let tate := fun (q : Padic 337) (J : ℚ) =>\n      let e := fun n : ℕ => (↑((n+1).divisors.sum (fun d => d^3)) : Padic 337) * q^(n+1)\n      let u := fun n : ℕ => (1 - q^(n+1))^24\n      0 < ‖q‖ ∧ ‖q‖ < 1 ∧ Summable e ∧ Multipliable u ∧ (∏' n : ℕ, u n) ≠ 0 ∧\n        (1 + 240 * ∑' n : ℕ, e n)^3 = (J : Padic 337) * q * ∏' n : ℕ, u n\n    ∃ (E : Type) (_ : NontriviallyNormedField E) (_ : NormedAlgebra (Padic 337) E)\n      (_ : CompleteSpace E) (_ : IsUltrametricDist E) (_ : CharZero E),\n      Module.finrank (Padic 337) E = 7 ∧ ∃ π₀ : E, π₀ ^ 7 = 337 ∧\n      let emb := fun (a : PadicInt 337) => algebraMap (Padic 337) E (a : Padic 337)\n      let term := fun (q x : E) (n : ℤ) =>\n        q^(n*(n+1)/2) * x^(2*n+1)\n      let theta := fun (q x : E) => ∑' n : ℤ, term q x n\n      let logTerm := fun (x : E) (n : ℕ) => (-1:E)^n * (337*x)^(n+1) / (↑(n+1) : E)\n      let tau := fun (x : E) => (∑' n : ℕ, logTerm x n) / 337\n      (∃ z : PadicInt 337, IsPrimitiveRoot z 7) ∧ ∀ t : ℕ,\n        let a := 16 * 337^(7*t+1)\n        ∃ b : ℕ, b.Prime ∧ a ≤ b ∧ b % 337 = 1 ∧ Nat.Coprime a b ∧\n          ∃ q : Padic 337, tate q (freyJ a b) ∧ ‖q‖ = (337 : ℝ)⁻¹ ^ (14*t+2) ∧\n            let Q := algebraMap (Padic 337) E q\n            ∃ r : E, r^14 = Q ∧ ∃ hr : 0 < ‖r‖,\n              let W := (IsUltrametricDist.closedBall_openAddSubgroup E hr).toAddSubgroup\n              let ratio := fun (y z : E) (i j : ℕ) => theta Q (y^i*z) / theta Q (y^j*z)\n              let values : Set E := {x |\n                (∃ y : E, y^14 = Q ∧ x = tau y) ∨\n                ∃ (y : E) (z : PadicInt 337) (i j : ℕ), y^14 = Q ∧\n                  IsPrimitiveRoot z 7 ∧ i < j ∧ j ≤ 3 ∧ x = tau (ratio y (emb z) i j)}\n              let C := (AddSubgroup.closure {x : E |\n                ∃ (s : PadicInt 337) (v : E), v ∈ values ∧ x = emb s * v}).topologicalClosure\n              (∀ (y : E) (z : PadicInt 337), y^14 = Q → IsPrimitiveRoot z 7 →\n                Summable (logTerm y) ∧\n                (∀ i : ℕ, i ≤ 3 → Summable (term Q (y^i*emb z)) ∧ theta Q (y^i*emb z) ≠ 0) ∧\n                ∀ i j : ℕ, i < j → j ≤ 3 → Summable (logTerm (ratio y (emb z) i j))) ∧\n              C ≤ W ∧ 337^(21*t) ≤ C.relIndex W ∧ C.relIndex W ≤ 337^(21*t+3)",
         "plain_statement": {
@@ -33392,6 +33623,33 @@
         "route_source": "07-global-heights"
       },
       {
+        "id": "L-joshi-abc-red-b-unramified-fourier-loss",
+        "statement": "by\n  classical\n  exact\n    ∀ p ℓ : ℕ, ∀ hp : p.Prime, ℓ.Prime → 7 ≤ ℓ → by\n      letI : Fact p.Prime := ⟨hp⟩\n      exact\n        ∀ q : Padic p, 0 < ‖q‖ → ‖q‖ < 1 →\n          let K := PadicComplex p\n          let Q := algebraMap (Padic p) K q\n          let m := (ℓ-1)/2\n          let term := fun (x : K) (n : ℤ) => Q^(n*(n+1)/2) * x^(2*n+1)\n          let theta := fun (x : K) => ∑' n : ℤ, term x n\n          (∃ r z : K, r^(2*ℓ) = Q ∧ IsPrimitiveRoot z ℓ) ∧\n          ∀ r z : K, r^(2*ℓ) = Q → IsPrimitiveRoot z ℓ →\n            Summable (term z) ∧ theta z ≠ 0 ∧\n            (∀ (j : Fin m) (i : Fin ℓ),\n              let x := (r*z^i.val)^(j.val+1)*z\n              Summable (term x) ∧ theta x ≠ 0 ∧ ‖theta z / theta x‖ = ‖r‖^(j.val+1)) ∧\n            ‖1-z‖^(ℓ-1) = (if p=ℓ then (ℓ : ℝ)⁻¹ else 1) ∧\n            ∀ k : ℕ, 0<k → ∀ a : Fin k → Fin m, Function.Injective a →\n              ∀ σ : Fin k → Fin ℓ, Function.Injective σ →\n              let M : Matrix (Fin k) (Fin k) K := fun j i =>\n                theta z / theta ((r*z^(σ i).val)^((a j).val+1)*z)\n              let F : Matrix (Fin k) (Fin k) K := fun j i =>\n                (z^(σ i).val)^((a j).val+1)\n              let V := ‖r‖^(∑ j : Fin k, ((a j).val+1))\n              ((p=ℓ ∨ ∀ j : Fin k, (a j).val=j.val) →\n                ‖M.det‖ = V * ‖1-z‖^(k*(k-1)/2)) ∧\n              (p ≠ ℓ →\n                1 / (k : ℝ)^(k*(ℓ-1)) ≤ ‖F.det‖ ∧\n                (k^(k*(ℓ-1)) < p → ‖F.det‖ = 1) ∧\n                (‖r‖^2 < ‖F.det‖ → ‖M.det‖ = V * ‖F.det‖))",
+        "plain_statement": {
+          "zh": "红队 B · 在非分歧处估计任意幸存标签的体积损失",
+          "en": "Red B · Quantify unramified volume loss for arbitrary surviving labels"
+        },
+        "brief": {
+          "zh": "保留已证的分歧处及头 k 行等式。对 p≠ℓ 的任意删行删列，从首项 Fourier 子式 D 得到显式统一下界；p>k^(k(ℓ−1)) 时无损。在小素位，只要 ‖r‖²<‖D‖，实际 theta 子式归一化后的范数须恰是 ‖D‖。可用素数阶 Fourier 非零子式定理、各共轭的 Hadamard 界和既有逐行误差。这样即使局部丢标签，也能量化反例三元组可利用的损失。全局仍需同一批坏位与列。",
+          "en": "Retain the ramified and initial-row formulas. For p≠ℓ bound the leading Fourier minor D after arbitrary row and column deletions. It should be a unit for p>k^(k(ℓ−1)). At a smaller prime the normalized theta determinant should have norm exactly ‖D‖ as soon as ‖r‖²<‖D‖. Use nonvanishing of prime-order Fourier minors, Hadamard on every conjugate, and the existing row perturbation. This bounds losses from missing labels on a putative counterexample triple. Selection of actual places and columns remains."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/JoshiAbc/RedBRamifiedRowMinors.lean",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-joshi-abc-red-b-ramified-row-minors"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.JoshiAbc.RedBRamifiedRowMinors"
+        ],
+        "module": "Conjectures.JoshiAbc.RedBUnramifiedFourierLoss",
+        "file": "lean/Conjectures/JoshiAbc/RedBUnramifiedFourierLoss.lean",
+        "track": "07-global-heights",
+        "route_source": "07-global-heights"
+      },
+      {
         "id": "L-joshi-abc-red-team-counterexample-theta-volume",
         "statement": "by\n  classical\n  exact\n    let freyJ := fun (a b : ℕ) =>\n      256 * ((a : ℚ)^2 + a*b + (b : ℚ)^2)^3 / ((a : ℚ)*b*(a+b))^2\n    let depth := fun (a b p : ℕ) =>\n      2 * (a*b*(a+b)).factorization p - (if p = 2 then 8 else 0)\n    let poles := fun (a b : ℕ) => (a*b*(a+b)).primeFactors.filter (fun p => 0 < depth a b p)\n    let Q := fun (a b : ℕ) =>\n      (∑ p ∈ poles a b, (depth a b p : ℝ) * Real.log p) / 14\n    let radLog := fun (a b : ℕ) => Real.log ((a*b*(a+b)).primeFactors.prod id : ℕ)\n    let rows := fun (p n : ℕ) (hp : p.Prime) (J : ℚ) (v : ℝ) => by\n      letI : Fact (Nat.Prime p) := ⟨hp⟩\n      exact\n        let tate := fun (q : Padic p) (J : ℚ) =>\n          let e := fun n : ℕ => (↑((n+1).divisors.sum (fun d => d^3)) : Padic p) * q^(n+1)\n          let u := fun n : ℕ => (1 - q^(n+1))^24\n          0 < ‖q‖ ∧ ‖q‖ < 1 ∧ Summable e ∧ Multipliable u ∧ (∏' n : ℕ, u n) ≠ 0 ∧\n            (1 + 240 * ∑' n : ℕ, e n)^3 = (J : Padic p) * q * ∏' n : ℕ, u n\n        let term := fun (q x : PadicComplex p) (n : ℤ) =>\n          q^(n*(n+1)/2) * x^(2*n+1)\n        let theta := fun (q x : PadicComplex p) => ∑' n : ℤ, term q x n\n        ∃ q : Padic p, tate q J ∧ ‖q‖ = (p : ℝ)⁻¹ ^ n ∧\n          let q' := algebraMap (Padic p) (PadicComplex p) q\n          (∃ r ζ : PadicComplex p, r^14 = q' ∧ IsPrimitiveRoot ζ 7) ∧\n          ∀ r ζ : PadicComplex p, r^14 = q' → IsPrimitiveRoot ζ 7 →\n            (∀ j : ℕ, j ≤ 3 → Summable (term q' (r^j*ζ)) ∧ theta q' (r^j*ζ) ≠ 0) ∧\n            v = (∑ j ∈ Finset.Icc 1 3, Real.log ‖theta q' ζ / theta q' (r^j*ζ)‖) / 3\n    let measured := fun (a b : ℕ) (R : ℝ) =>\n      ∃ v : ℕ → ℝ, (∀ p ∈ poles a b, ∃ hp : p.Prime, rows p (depth a b p) hp (freyJ a b) (v p)) ∧\n        R = ∑ p ∈ poles a b, v p\n    (∀ a b : ℕ, 0 < a → 0 < b → Nat.Coprime a b →\n      measured a b (-2 * Q a b)) ∧\n    (∀ ε : ℝ, 0 < ε →\n      (∀ K : ℝ, ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ Nat.Coprime a b ∧\n        (1+ε)*radLog a b + K < Real.log (a+b : ℕ)) →\n      let δ := ε / (2+ε)\n      ∀ K : ℝ, ∃ a b : ℕ, 0 < a ∧ a ≤ b ∧ Nat.Coprime a b ∧\n        let c := a+b\n        let u := c^2 - b^2\n        let v := b^2\n        (1+ε)*radLog a b + K < Real.log c ∧ Nat.Coprime u v ∧\n          (1+δ)*radLog u v + K < Real.log (u+v : ℕ) ∧\n          ∃ R : ℝ, measured u v R ∧\n            (20/21 : ℝ)*(1+δ)*radLog u v + K < R + (14/3 : ℝ)*Q u v)",
         "plain_statement": {
@@ -33474,6 +33732,33 @@
         ],
         "file": "lean/Conjectures/JoshiAbc/RedTeamUniformJointThetaMinors.lean",
         "module": "Conjectures.JoshiAbc.RedTeamUniformJointThetaMinors",
+        "track": "07-global-heights",
+        "route_source": "07-global-heights"
+      },
+      {
+        "id": "L-joshi-abc-squarefull-radical-single-log3",
+        "statement": "by\n  classical\n  exact\n    let log₂ (x : ℝ) := Real.log (max 3 (Real.log x))\n    let log₃ (x : ℝ) := Real.log (max 3 (log₂ x))\n    ∃ C : ℝ, 0 < C ∧ ∀ a b c : ℕ, 1 ≤ a → 1 ≤ b → a.Coprime b → a+b=c →\n      let m := a*b*c\n      let R : ℕ := m.primeFactors.prod id\n      let S : ℕ := (m.primeFactors.filter (fun p => 2 ≤ m.factorization p)).prod id\n      Real.log (c : ℝ) ≤ Real.exp (C * Real.log ((S : ℝ)+2) *\n        (log₃ ((S : ℝ)+2) / log₂ ((S : ℝ)+2))) * (Real.log ((R : ℝ)+2))^3",
+        "plain_statement": {
+          "zh": "蓝队 · 让一次三重对数界只依赖重复素因子的根基",
+          "en": "Blue · Obtain a single third logarithm on the repeated-prime radical"
+        },
+        "brief": {
+          "zh": "对同一个 abc 三元组，R 取全根基，S 只乘赋值至少二的不同素数。上游第 3017 行在这个式子中使用 (log₃(S+2))³；slab 的一次 log₃ 界使用全 R。尝试在 slab 行列式中把一次素因子只计入外侧的 (log(R+2))³。新界可恢复上游的三次 log₃ 界；在 log S 与 √log R 同阶时优于两条右端的较小者。父题仍需把高度压到 O(log R)。",
+          "en": "For the same triple use R for the full radical and S for the primes of valuation at least two. The upstream estimate at line 3017 has (log₃(S+2))³. The slab single-log₃ estimate uses the full R. Charge multiplicity-one primes only to the outside factor log³(R+2) in the determinant argument. The proposed bound recovers the cubic-log₃ estimate and improves both right sides when log S is of order √log R. The weak abc parent still needs height O(log R)."
+        },
+        "source": "https://github.com/Miyamoto-Renya/ABC-RESEARCH/blob/799aa19f70d758efcf14e5dd125c36127b3f0ba6/AbcResearch/AbcBounds/GlobalSquarefullRadicalSharpSubpolynomialAbc.lean#L3017",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-joshi-abc-radical-support"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.JoshiAbc.RadicalSupport"
+        ],
+        "module": "Conjectures.JoshiAbc.SquarefullRadicalSingleLog3",
+        "file": "lean/Conjectures/JoshiAbc/SquarefullRadicalSingleLog3.lean",
         "track": "07-global-heights",
         "route_source": "07-global-heights"
       },
@@ -33984,6 +34269,12 @@
             "route_source": "06-common-hull-and-szpiro"
           },
           {
+            "id": "L-joshi-abc-red-a-unit-twisted-seven-index",
+            "zh": "红队 A · 计算任意单位扭曲下的七次张量序指数",
+            "en": "Red A · Compute the seventh-root tensor index for every unit twist",
+            "route_source": "06-common-hull-and-szpiro"
+          },
+          {
             "id": "L-joshi-abc-red-team-frey-orbit-radical-obstruction",
             "zh": "abc 红队 1。用真实 Frey 三元组在 337 处证明，根和全部三个标签的 Θ 比值所生成的闭加法格无法按单处根基统一支付。",
             "en": "ABC red team 1. On a Frey family at 337, prove that the full additive orbit of the three theta labels exceeds every fixed local radical allowance.",
@@ -34081,6 +34372,12 @@
             "route_source": "07-global-heights"
           },
           {
+            "id": "L-joshi-abc-red-b-unramified-fourier-loss",
+            "zh": "红队 B · 在非分歧处估计任意幸存标签的体积损失",
+            "en": "Red B · Quantify unramified volume loss for arbitrary surviving labels",
+            "route_source": "07-global-heights"
+          },
+          {
             "id": "L-joshi-abc-red-team-counterexample-theta-volume",
             "zh": "abc 红队 2。若 abc 有反例族，在保留正超额的平方提升上，求三个 Θ 主理想槽相对平方基准的必要体积增长。",
             "en": "ABC red team 2. Given an abc counterexample family, bound the required three-slot theta volume relative to the quadratic reference after a square lift.",
@@ -34096,6 +34393,12 @@
             "id": "L-joshi-abc-red-team-uniform-joint-theta-minors",
             "zh": "红队 B · 在所有辅助素数下量出假设反例的联合 Θ 子式。",
             "en": "Red Team B · Compute simultaneous theta minors for every auxiliary prime.",
+            "route_source": "07-global-heights"
+          },
+          {
+            "id": "L-joshi-abc-squarefull-radical-single-log3",
+            "zh": "蓝队 · 让一次三重对数界只依赖重复素因子的根基",
+            "en": "Blue · Obtain a single third logarithm on the repeated-prime radical",
             "route_source": "07-global-heights"
           },
           {
@@ -47288,6 +47591,33 @@
         "route_source": "blue-factor-chains"
       },
       {
+        "id": "L-odd-perfect-least-prime-radical-prefix",
+        "statement": "by\n  classical\n  exact\n    let product := fun A : Finset ℕ => ∏ p ∈ A, (1 - (1 : ℚ) / p)\n    ∃ C : ℝ, 0 < C ∧ ∀ (A : Finset ℕ) (hne : A.Nonempty),\n      (∀ p ∈ A, 5 ≤ p ∧ p.Prime) →\n      product A ≤ 1 / 2 → (1 : ℚ) / 2 < product (A.erase (A.max' hne)) →\n      let p : ℝ := A.min' hne\n      let t := min (if 5 ∈ A then (8/5 : ℝ) else 3/2) (1 + C*Real.log p/p)\n      (∏ q ∈ A, (q : ℝ)) ≤ t ^ (2 ^ A.card) - t ^ (2 ^ (A.card - 1))",
+        "plain_statement": {
+          "zh": "蓝队 · 使首次跨越的根基界随最小素数改善",
+          "en": "Blue · Improve the first-crossing radical bound as the least prime grows"
+        },
+        "brief": {
+          "zh": "已证界在首素数 5 和至少 7 时分别使用底数 8/5、3/2。新底数还要受 1+C log(p)/p 控制，C 独立于支撑大小和首素数。首次跨越和删去最大素数的严格不等式照旧。Fₖ 在 [1,∞) 单调，放回旧底数可恢复基准。可先以 p 为参数估计跨越之前至少有多少项，再把这些项的缺额代入 Stone 的尾项递推。奇完全数的其余素支撑仍待控制。",
+          "en": "The accepted bases are 8/5 for least prime five and 3/2 for least prime at least seven. Also cap the base by 1+C log(p)/p with one absolute C. Keep the strict first-crossing condition after deleting the largest prime. Monotonicity of Fₖ on [1,∞) recovers the benchmark. First bound the number of initial factors required with least prime p, then feed their deficits into Stone’s tail recursion. Primes after the crossing remain uncontrolled."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/OddPerfect/RoughStartRadicalPrefix.lean",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-odd-perfect-rough-start-radical-prefix"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.OddPerfect.RoughStartRadicalPrefix"
+        ],
+        "module": "Conjectures.OddPerfect.LeastPrimeRadicalPrefix",
+        "file": "lean/Conjectures/OddPerfect/LeastPrimeRadicalPrefix.lean",
+        "track": "blue-factor-chains",
+        "route_source": "blue-factor-chains"
+      },
+      {
         "id": "L-odd-perfect-order-one-target-cap",
         "statement": "by\n  classical\n  exact\n    let sigma := fun m : ℕ => m.divisors.sum id\n    let incoming := fun (n q : ℕ) => n.primeFactors.filter fun p =>\n      p ≠ q ∧ q ∣ sigma (p ^ n.factorization p)\n    let degree := fun (p q : ℕ) => orderOf (p : ZMod q)\n    let targets := fun (D n : ℕ) (choose : ℕ → ℕ → Prop) =>\n      n.primeFactors.filter fun q => ∃ p ∈ incoming n q,\n        0 < degree p q ∧ degree p q ≤ D ∧ choose p q\n    ∃ A : ℕ, ∀ n : ℕ, Odd n → n.Perfect →\n      (targets 1 n (fun _ _ => True)).card ≤ A",
         "plain_statement": {
@@ -47609,6 +47939,33 @@
         "route_source": "red-escape"
       },
       {
+        "id": "L-odd-perfect-red-a-repair-short-order-budget",
+        "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    let seed := fun j n r : ℕ =>\n      j < n ∧ Odd n ∧ (∃ e a s : ℕ, e.Prime ∧ e % 4 = 1 ∧ e.Coprime s ∧ n = e^(4*a+1)*s^2) ∧\n      r.Prime ∧ j < r ∧ r ∣ n ∧ n ∣ r * sigma n ∧ ¬n ∣ sigma n ∧\n      n < sigma n ∧ sigma n < 2*n ∧ j * (2*n - sigma n) < n ∧\n      2*(j+1)*(captured j n + 1) ≤ n.primeFactors.card\n    let squareMultiple := fun s : ℕ => ∏ q ∈ s.primeFactors, q ^ (2 * ((s.factorization q + 1) / 2))\n\n    ∀ j : ℕ, 0 < j → ∃ n r s : ℕ,\n      seed j n r ∧ s.Coprime n ∧ sigma n = 2 * (n / r) * s ∧\n      (∀ q ∈ s.primeFactors, j < q) ∧\n      20 * j * sigma (squareMultiple s) * s + s * squareMultiple s ≤ 20 * j * r * squareMultiple s ∧\n      ∃ z : ℕ, z.Prime ∧ j < z ∧ Nat.Coprime z (n*s) ∧\n        let b := squareMultiple s\n        let v := b*z^2\n        r ∣ sigma (z^2) ∧ ¬ r^2 ∣ sigma v ∧ Nat.gcd (sigma v) n = r ∧\n          40*j*sigma v*s + s*v ≤ 40*j*r*v ∧\n          captured j (n*v) ≤ 2*captured j n + 1",
+        "plain_statement": {
+          "zh": "红队 A · 在首步平方补全中同时控制短阶捕获",
+          "en": "Red A · Control short-order capture in the first square repair"
+        },
+        "brief": {
+          "zh": "同一个 n,r,s,z 要满足已证的准确偿付、公因数与丰度余量，还要使 n·v 上有短阶入边的不同素数个数至多为旧值的两倍加一。删去末项即得基准。把两端都在旧支撑的边与碰到 s 或 z 的边分开，选 z 时在同一组同余条件下控制新入边。完整补全题还要求 v 整除 σ(nv)，此处可独立检验短阶预算。",
+          "en": "Keep exact repayment, gcd and abundance room for the same n,r,s,z. Require the number of distinct targets of short-order edges on n·v to be at most twice the old count plus one. Dropping this condition recovers the accepted theorem. Separate old edges from edges incident to s or z, and control the latter while selecting z in the repayment classes. The full repair also needs v to divide σ(nv)."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/OddPerfect/RedAFirstRepairPrime.lean",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-odd-perfect-red-a-first-repair-prime"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.OddPerfect.RedAFirstRepairPrime"
+        ],
+        "module": "Conjectures.OddPerfect.RedARepairShortOrderBudget",
+        "file": "lean/Conjectures/OddPerfect/RedARepairShortOrderBudget.lean",
+        "track": "red-escape",
+        "route_source": "red-escape"
+      },
+      {
         "id": "L-odd-perfect-red-a-square-budget-room",
         "statement": "by\n  classical\n  exact\n    let sigma := fun n : ℕ => n.divisors.sum id\n    let captured := fun D n : ℕ => (n.primeFactors.filter fun q =>\n      ∃ p ∈ n.primeFactors, p ≠ q ∧ q ∣ sigma (p ^ n.factorization p) ∧\n        ∃ h ∈ Finset.Icc 1 D, p ^ h % q = 1).card\n    let seed := fun j n r : ℕ =>\n      j < n ∧ Odd n ∧ (∃ e a s : ℕ, e.Prime ∧ e % 4 = 1 ∧ e.Coprime s ∧ n = e^(4*a+1)*s^2) ∧\n      r.Prime ∧ j < r ∧ r ∣ n ∧ n ∣ r * sigma n ∧ ¬n ∣ sigma n ∧\n      n < sigma n ∧ sigma n < 2*n ∧ j * (2*n - sigma n) < n ∧\n      2*(j+1)*(captured j n + 1) ≤ n.primeFactors.card\n    let squareMultiple := fun s : ℕ => ∏ q ∈ s.primeFactors, q ^ (2 * ((s.factorization q + 1) / 2))\n\n    ∀ j : ℕ, 0 < j → ∃ n r s : ℕ,\n      seed j n r ∧ s.Coprime n ∧ sigma n = 2 * (n / r) * s ∧\n      (∀ q ∈ s.primeFactors, j < q) ∧\n      20 * j * sigma (squareMultiple s) * s + s * squareMultiple s ≤ 20 * j * r * squareMultiple s",
         "plain_statement": {
@@ -47684,6 +48041,33 @@
         ],
         "module": "Conjectures.OddPerfect.RedBExternalRadicalTopProduct",
         "file": "lean/Conjectures/OddPerfect/RedBExternalRadicalTopProduct.lean",
+        "track": "red-escape",
+        "route_source": "red-escape"
+      },
+      {
+        "id": "L-odd-perfect-red-b-fourth-power-outside-budget",
+        "statement": "by\n  classical\n  exact\n    ∀ n a b c : ℕ, Odd n → n.Perfect →\n      a ∈ n.primeFactors → b ∈ n.primeFactors → c ∈ n.primeFactors →\n      a < b → b < c →\n      (∀ p ∈ n.primeFactors, p ≠ b → p ≠ c → p ≤ a) →\n      n.factorization a = 2 → n.factorization b = 2 → n.factorization c = 1 →\n      let t := n / (a^2*b^2*c)\n      let u := ∏ q ∈ t.primeFactors, q^(min 4 (t.factorization q))\n      c^5 < 2^7*a^2*b^2*u^7",
+        "plain_statement": {
+          "zh": "红队 B · 截去前三因子之外超过四次的赋值",
+          "en": "Red B · Cap outside valuations at four in the top-three product bound"
+        },
+        "brief": {
+          "zh": "同一真实奇完全数分支写成 n=a²b²cT。已证界用 T⁷。T 是平方，rad(T)²≤U=∏q^min(4,vq(T))≤T，所以父题、截到四次的新界和已证界依次变弱；某个外部赋值至少六时确实截掉重复幂。可从 σ(a²)、σ(b²)、c+1 出发追踪高赋值的来源。若证明成立，到父题还要把外部四次层降为二次。",
+          "en": "On the actual top-exponent pattern write n=a²b²cT. The verified bound uses T⁷. The outside part T is square, so rad(T)²≤U=∏q^min(4,vq(T))≤T. The parent implies the proposed bound, which implies the accepted one. An outside valuation of six or higher gives a strict saving. Trace the source of high valuations through σ(a²), σ(b²) and c+1. The parent must still reduce the fourth-power layer to the second."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/OddPerfect/RedBEulerTopThreeProduct.lean",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-odd-perfect-red-b-euler-top-three-product"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.OddPerfect.RedBEulerTopThreeProduct"
+        ],
+        "module": "Conjectures.OddPerfect.RedBFourthPowerOutsideBudget",
+        "file": "lean/Conjectures/OddPerfect/RedBFourthPowerOutsideBudget.lean",
         "track": "red-escape",
         "route_source": "red-escape"
       },
@@ -47774,6 +48158,12 @@
             "id": "L-odd-perfect-finiteness",
             "zh": "蓝队终点 · 证明奇完全数集合有限。",
             "en": "Blue endpoint · Prove that the set of odd perfect numbers is finite.",
+            "route_source": "blue-factor-chains"
+          },
+          {
+            "id": "L-odd-perfect-least-prime-radical-prefix",
+            "zh": "蓝队 · 使首次跨越的根基界随最小素数改善",
+            "en": "Blue · Improve the first-crossing radical bound as the least prime grows",
             "route_source": "blue-factor-chains"
           },
           {
@@ -47868,6 +48258,12 @@
             "route_source": "red-escape"
           },
           {
+            "id": "L-odd-perfect-red-a-repair-short-order-budget",
+            "zh": "红队 A · 在首步平方补全中同时控制短阶捕获",
+            "en": "Red A · Control short-order capture in the first square repair",
+            "route_source": "red-escape"
+          },
+          {
             "id": "L-odd-perfect-red-a-square-budget-room",
             "zh": "红队 A · 构造旧支撑赋值精确且强制平方留有丰度余量的低捕获种子",
             "en": "Red Team A · Construct low-capture seeds with exact old valuations and room after the forced square",
@@ -47883,6 +48279,12 @@
             "id": "L-odd-perfect-red-b-external-radical-top-product",
             "zh": "红队 B · 用外部根基限制最大欧拉素因子",
             "en": "Red B · Bound the largest Euler prime by the radical outside the top three",
+            "route_source": "red-escape"
+          },
+          {
+            "id": "L-odd-perfect-red-b-fourth-power-outside-budget",
+            "zh": "红队 B · 截去前三因子之外超过四次的赋值",
+            "en": "Red B · Cap outside valuations at four in the top-three product bound",
             "route_source": "red-escape"
           },
           {
@@ -48072,6 +48474,12 @@
             "route_source": "blue-sieve"
           },
           {
+            "id": "L-legendre-richert-near-diagonal-prime-pairs",
+            "zh": "蓝队 · 估计相邻平方窗内两个大小接近的素因子",
+            "en": "Blue · Bound near-diagonal prime pairs in each square window",
+            "route_source": "blue-sieve"
+          },
+          {
             "id": "L-legendre-richert-small-factor-cap",
             "zh": "扣除较小因子不超过 √n 的半素数正权",
             "en": "Cap positive semiprime weight from smaller factors at most √n",
@@ -48146,6 +48554,12 @@
             "route_source": "red-a-method-limits"
           },
           {
+            "id": "L-legendre-red-a-theta-uniform-auxiliary-prime",
+            "zh": "红队 A · 固定模 18480 而对全部辅助素数统一余项",
+            "en": "Red A · Make the theta bound uniform in the auxiliary prime at modulus 18480",
+            "route_source": "red-a-method-limits"
+          },
+          {
             "id": "L-legendre-red-a-uniform-theta-remainders",
             "zh": "红队 A · 同一空窗权在增长模数上保留 Theta 余项",
             "en": "Red A · Match theta remainders at growing conductors on one weight",
@@ -48174,6 +48588,12 @@
             "id": "L-legendre-red-b-cubic-log-theta-exceptions",
             "zh": "红队 B · 压低同一假设空窗中的异常大模数个数",
             "en": "Red B · Reduce the exceptional large-modulus count in a prime-free window",
+            "route_source": "red-b-counterexample"
+          },
+          {
+            "id": "L-legendre-red-b-high-prime-exponent-moduli",
+            "zh": "红队 B · 在空窗中计数由大素指数幂支持的同余模数",
+            "en": "Red B · Count moduli supported by large prime exponents in a prime-free window",
             "route_source": "red-b-counterexample"
           },
           {
@@ -48469,6 +48889,29 @@
         "route_source": "blue-sieve"
       },
       {
+        "id": "L-legendre-richert-near-diagonal-prime-pairs",
+        "statement": "by\n  classical\n  exact\n    let C (n : ℕ) : ℝ :=\n      let y := Real.sqrt ((n ^ 2 + 2 * n : ℕ) : ℝ)\n      ∑ q ∈ (Finset.Icc 2 n).filter (fun q => q.Prime ∧ n ≤ q ^ 4 ∧ n < q ^ 2 ∧ n < 2*q),\n        (Real.log q / Real.log y) *\n          (((Finset.Ioc (n ^ 2 / q) ((n ^ 2 + 2 * n) / q)).filter Nat.Prime).card : ℝ)\n    ∃ K : ℝ, 0<K ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N, C n ≤ K * n / (Real.log n)^2",
+        "plain_statement": {
+          "zh": "蓝队 · 估计相邻平方窗内两个大小接近的素因子",
+          "en": "Blue · Bound near-diagonal prime pairs in each square window"
+        },
+        "brief": {
+          "zh": "在原 Richert 大因子和中取 n/2<q≤n，保留相同权和真实商区间内的素数 r。每个 q 的商区间只有有界长度。要求整个窄带为 O(n/log²n)，相对父题的 n/log n 预算可忽略。按有界的 r−⌊n²/q⌋ 分支，在双曲线邻域同时筛 q 和 r。Campbell 的逐窗 P₃ 是下界，无法直接支付这个双素数上界。剩余 √n<q≤n/2 仍须满足父题的 7/8 常数。",
+          "en": "Restrict the original Richert sum to n/2<q≤n, preserving its logarithmic weight and primes r in the actual quotient interval. Each such interval has bounded length. Seek O(n/log²n), negligible against the parent budget n/log n. Split by the bounded offset r−⌊n²/q⌋ and sieve both entries near the hyperbola. Campbell’s all-window P₃ lower bound does not supply this two-prime upper bound. The range √n<q≤n/2 still needs the parent constant 7/8."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/research/problems/legendre/routes/blue-sieve/tasks/L-legendre-richert-large-factor-cap.json",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [],
+        "role": "lemma",
+        "imports": [],
+        "module": "Conjectures.Legendre.RichertNearDiagonalPrimePairs",
+        "file": "lean/Conjectures/Legendre/RichertNearDiagonalPrimePairs.lean",
+        "track": "blue-sieve",
+        "route_source": "blue-sieve"
+      },
+      {
         "id": "L-legendre-richert-small-factor-cap",
         "statement": "by\n  classical\n  exact\n    let C (n : ℕ) : ℝ :=\n      let y := Real.sqrt ((n ^ 2 + 2 * n : ℕ) : ℝ)\n      ∑ q ∈ (Finset.Icc 2 n).filter (fun q => q.Prime ∧ n ≤ q ^ 4 ∧ q ^ 2 ≤ n),\n        (Real.log q / Real.log y) *\n          (((Finset.Ioc (n ^ 2 / q) ((n ^ 2 + 2 * n) / q)).filter Nat.Prime).card : ℝ)\n    ∃ N : ℕ, 3 ≤ N ∧ ∀ n ≥ N, C n ≤ (3 / 8 : ℝ) * n / Real.log n",
         "plain_statement": {
@@ -48655,6 +49098,33 @@
         "route_source": "red-a-method-limits"
       },
       {
+        "id": "L-legendre-red-a-theta-uniform-auxiliary-prime",
+        "statement": "by\n  classical\n  exact\n    let beta (q d m : ℕ) : ℝ :=\n      if m % q = 1 then\n        ArithmeticFunction.vonMangoldt m *\n          (if d ∣ m then 1 else if ∃ j ∈ Finset.range d, j ^ 2 % d = m % d then 0 else 2)\n      else 0\n    let H (x : ℝ) (m : ℕ) : ℝ := max 0 ((m : ℝ)⁻¹ - x⁻¹)\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    ∃ w : ℕ → ℝ,\n      (∀ m, 0 ≤ w m ∧ w m ≤ 2) ∧\n      (∀ N : ℕ, ∃ n ≥ max 3 N, ∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), w m = 0) ∧\n      (∀ q d : ℕ, 0 < q → 18480 ∣ q → d.Prime → d % q = q / 2 - 1 →\n        ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 2 ≤ x →\n          |∑ m ∈ Finset.Icc 1 ⌊x⌋₊, (w m - 1) * beta q d m * H x m| ≤ C / x ^ (3 / 4 : ℝ)) ∧\n      ∃ K : ℝ, 0 < K ∧ ∀ d : ℕ, d.Prime → d % 18480 = 9239 →\n        ∀ x : ℝ, 2 ≤ x →\n          |∑ m ∈ Finset.Icc 1 ⌊x⌋₊, (w m - 1) * beta 18480 d m * H x m| ≤\n            K * (d : ℝ)^2 / x ^ (3 / 4 : ℝ)",
+        "plain_statement": {
+          "zh": "红队 A · 固定模 18480 而对全部辅助素数统一余项",
+          "en": "Red A · Make the theta bound uniform in the auxiliary prime at modulus 18480"
+        },
+        "brief": {
+          "zh": "一个 w 同时保留无穷空窗及所有原有 (q,d) 的逐对常数。新增 q=18480 且 d≡9239 mod 18480 的全部素数，共用一个 K，代价 Kd²。保留原 Dirichlet GRH。删去新增条件恢复已证模型；父题的一致 (qd)² 界在此给 K=C·18480²。可先按 d 的大小分组，让同一空窗上的两矩修补同时支付整组误差。其余增长的 q 仍待处理。",
+          "en": "Under the same Dirichlet GRH, use one w for infinitely many empty windows and all previously matched pairs (q,d). For q=18480 require one K across every prime d≡9239 mod 18480 at cost Kd². The old model follows by projection. The parent gives K=C·18480² in this family. Group auxiliary primes by size and budget simultaneous two-moment repairs on the same windows. Other growing moduli remain."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/Legendre/RedAThetaRemainderModel.lean",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-legendre-red-a-theta-remainder-model"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.Legendre.RedAThetaRemainderModel"
+        ],
+        "module": "Conjectures.Legendre.RedAThetaUniformAuxiliaryPrime",
+        "file": "lean/Conjectures/Legendre/RedAThetaUniformAuxiliaryPrime.lean",
+        "track": "red-a-method-limits",
+        "route_source": "red-a-method-limits"
+      },
+      {
         "id": "L-legendre-red-a-uniform-theta-remainders",
         "statement": "by\n  classical\n  exact\n    let beta (q d m : ℕ) : ℝ :=\n      if m % q = 1 then\n        ArithmeticFunction.vonMangoldt m *\n          (if d ∣ m then 1 else if ∃ j ∈ Finset.range d, j ^ 2 % d = m % d then 0 else 2)\n      else 0\n    let H (x : ℝ) (m : ℕ) : ℝ := max 0 ((m : ℝ)⁻¹ - x⁻¹)\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    ∃ w : ℕ → ℝ,\n      (∀ m, 0 ≤ w m ∧ w m ≤ 2) ∧\n      (∀ N : ℕ, ∃ n ≥ max 3 N, ∀ m ∈ Finset.Ioc (n ^ 2) (n ^ 2 + 2 * n), w m = 0) ∧\n      ∃ C : ℝ, 0 < C ∧ ∀ q d : ℕ, 0 < q → 18480 ∣ q → d.Prime → d % q = q / 2 - 1 →\n        ∀ x : ℝ, 2 ≤ x →\n          |∑ m ∈ Finset.Icc 1 ⌊x⌋₊, (w m - 1) * beta q d m * H x m| ≤ C * ((q : ℝ) * d)^2 / x ^ (3 / 4 : ℝ)",
         "plain_statement": {
@@ -48728,6 +49198,33 @@
         ],
         "module": "Conjectures.Legendre.RedBCubicLogThetaExceptions",
         "file": "lean/Conjectures/Legendre/RedBCubicLogThetaExceptions.lean",
+        "track": "red-b-counterexample",
+        "route_source": "red-b-counterexample"
+      },
+      {
+        "id": "L-legendre-red-b-high-prime-exponent-moduli",
+        "statement": "by\n  classical\n  exact\n    ∃ C : ℝ, 0<C ∧ ∃ N : ℕ, 3≤N ∧ ∀ n≥N,\n      (∀ m ∈ Finset.Ioc (n^2) (n^2+2*n), ¬m.Prime) →\n      (((Finset.Icc n (2*n)).filter (fun r =>\n        r.Prime ∧ ∃ p e : ℕ, p.Prime ∧ e.Prime ∧ Real.log n < (e : ℝ)^3 ∧\n          p^e ∈ Finset.Ioc (n^2) (n^2+2*n) ∧ 18480*r ∣ p^e-1)).card : ℝ)\n        ≤ C*(Real.log n)^(1/3 : ℝ)",
+        "plain_statement": {
+          "zh": "红队 B · 在空窗中计数由大素指数幂支持的同余模数",
+          "en": "Red B · Count moduli supported by large prime exponents in a prime-free window"
+        },
+        "brief": {
+          "zh": "已证 O(√log n) 的证明把异常 r 注入满足 18480r∣m−1 的真素数幂。先只计指数 e 为素数且 e³>log n 的这种 r，连同满足同余但未触发 Theta 阈值的 r 一并上界估计。窗口对每个固定指数至多容许一个幂；在大素指数层可利用 p 在模 r 下的阶与 e 的关系。到父题还要合并小素指数及合数指数见证，避免同一 r 重计。",
+          "en": "The verified O(√log n) proof injects exceptional moduli into proper prime powers with 18480r dividing m−1. Count r supported by prime exponents e with e³>log n, including congruence hits below the theta detection threshold. Each fixed exponent has at most one power in the window. Use the order of p modulo r in this large prime-exponent range. Small prime exponents and composite-exponent witnesses still need to be included in the parent count."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/Legendre/RedBThetaLargeModuli.lean",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-legendre-red-b-theta-large-moduli"
+        ],
+        "role": "lemma",
+        "imports": [
+          "Conjectures.Legendre.RedBThetaLargeModuli"
+        ],
+        "module": "Conjectures.Legendre.RedBHighPrimeExponentModuli",
+        "file": "lean/Conjectures/Legendre/RedBHighPrimeExponentModuli.lean",
         "track": "red-b-counterexample",
         "route_source": "red-b-counterexample"
       },

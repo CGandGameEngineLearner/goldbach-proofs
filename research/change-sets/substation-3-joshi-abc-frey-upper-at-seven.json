@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "problem": "joshi-abc",
+  "base_revision": "bc079c289aeb68e72d51cefb41f71dac3a6fd677",
+  "request_id": "substation-3-joshi-abc-frey-upper-at-seven",
+  "parent": {
+    "id": "L-joshi-abc-frey-upper-at-seven",
+    "statement_sha256": "2e3773e0482fed2231cfc79431f60ccfc60d872c219b926e96f74417a7b0afc1"
+  },
+  "motivation": {
+    "zh": "保留原有完备七次扩张、三槽 theta 对数、深度 sⱼ≤t、同一球格 J 和全部格等式，允许 π⁷=p·u，其中 u 是任意 p 进整数单位。令 u=1 恢复已证指数 p^(294+1029Σsⱼ)。单位不是七次幂时，不能在基域吸收到 π 的缩放中；可在 Eisenstein 基上比较扭曲前后的 Fourier 格及 theta 单位。仍需把实际 Frey 三元组逐处产生的费用加总到同一高度不等式。",
+    "en": "Keep the complete degree-seven extension, three theta-log slots, depths sⱼ≤t, ambient ball lattice J and both lattices. Allow π⁷=p·u for any p-adic integral unit. At u=1 the accepted index is p^(294+1029Σsⱼ). A unit outside the seventh powers cannot be absorbed by a base-field rescaling. Compare the Fourier lattices in an Eisenstein basis and check the actual theta-log units. Summing costs over the places of one Frey triple remains open."
+  },
+  "tasks": [
+    {
+      "id": "L-joshi-abc-red-a-unit-twisted-seven-index",
+      "statement": "by\n  classical\n  exact ∀ p₀ : ℕ, ∀ hp : p₀.Prime, p₀ % 7 = 1 → by\n    letI : Fact p₀.Prime := ⟨hp⟩\n    exact\n      ∀ (E : Type) (_ : NontriviallyNormedField E) (_ : NormedAlgebra (Padic p₀) E)\n        (_ : CompleteSpace E) (_ : IsUltrametricDist E) (_ : CharZero E),\n        Module.finrank (Padic p₀) E = 7 →\n        ∀ u : PadicInt p₀, ‖(u : Padic p₀)‖ = 1 →\n        ∀ π : E, π^7 = (p₀ : E) * algebraMap (Padic p₀) E (u : Padic p₀) →\n        ∀ (ζ α : PadicInt p₀), IsPrimitiveRoot ζ 7 → ‖(α : Padic p₀)‖ = 1 →\n        ∀ t : ℕ,\n          let emb := fun (a : PadicInt p₀) => algebraMap (Padic p₀) E (a : Padic p₀)\n          let z := emb ζ\n          let p : E := p₀\n          let r := p^t * emb α * π\n          let q := r^14\n          let term := fun (x : E) (n : ℤ) => q^(n*(n+1)/2) * x^(2*n+1)\n          let theta := fun (x : E) => ∑' n : ℤ, term x n\n          let logTerm := fun (x : E) (n : ℕ) => (-1 : E)^n * (p*x)^(n+1) / (↑(n+1) : E)\n          let tau := fun (x : E) => (∑' n : ℕ, logTerm x n) / p\n          let ratio := fun (j : Fin 3) (y : E) => theta z / theta (y^(j.val+1)*z)\n          let rot := fun (i : Fin 7) => r*z^i.val\n          let Ω := Fin 7 × Fin 7\n          let packet := fun (k : Fin 7) (i : Ω) =>\n            tau (ratio 0 (rot k)) * tau (ratio 1 (rot (k+i.1))) * tau (ratio 2 (rot (k+i.2)))\n          let scale := fun (i : Ω) => r * (rot i.1)^2 * (rot i.2)^3\n          ∃ hr : 0 < ‖r‖ ^ (6 : ℕ),\n            let W := (IsUltrametricDist.closedBall_openAddSubgroup E hr).toAddSubgroup\n            let J := AddSubgroup.pi (Set.univ : Set Ω) (fun _ => W)\n            let coeff := fun (s : Fin 3 → ℕ) (a : Fin 3 → Fin 7 → PadicInt p₀) (i : Ω) =>\n              (∑ u : Fin 7, emb (a 0 u) * (p^(s 0)*π)^u.val) *\n              (∑ u : Fin 7, emb (a 1 u) * (p^(s 1)*π*z^i.1.val)^u.val) *\n              (∑ u : Fin 7, emb (a 2 u) * (p^(s 2)*π*z^i.2.val)^u.val)\n            let orderLattice := fun (s : Fin 3 → ℕ) =>\n              (AddSubgroup.closure {x : Ω → E | ∃ a, x = fun i => coeff s a i * scale i}).topologicalClosure\n            let packetLattice := fun (s : Fin 3 → ℕ) =>\n              (AddSubgroup.closure {x : Ω → E | ∃ a k, x = fun i => coeff s a i * packet k i}).topologicalClosure\n            Summable (term z) ∧ theta z ≠ 0 ∧\n            (∀ (j : Fin 3) (k : Fin 7), Summable (term ((rot k)^(j.val+1)*z)) ∧\n              theta ((rot k)^(j.val+1)*z) ≠ 0 ∧ Summable (logTerm (ratio j (rot k)))) ∧\n            ∀ s : Fin 3 → ℕ, (∀ j, s j ≤ t) →\n              let B := packetLattice s\n              B = orderLattice s ∧ B ≤ J ∧\n              scale ∈ B ∧\n              B.relIndex J = p₀^(294 + 1029 * ∑ j : Fin 3, s j)",
+      "plain_statement": {
+        "zh": "红队 A · 计算任意单位扭曲下的七次张量序指数",
+        "en": "Red A · Compute the seventh-root tensor index for every unit twist"
+      },
+      "brief": {
+        "zh": "保留原有完备七次扩张、三槽 theta 对数、深度 sⱼ≤t、同一球格 J 和全部格等式，允许 π⁷=p·u，其中 u 是任意 p 进整数单位。令 u=1 恢复已证指数 p^(294+1029Σsⱼ)。单位不是七次幂时，不能在基域吸收到 π 的缩放中；可在 Eisenstein 基上比较扭曲前后的 Fourier 格及 theta 单位。仍需把实际 Frey 三元组逐处产生的费用加总到同一高度不等式。",
+        "en": "Keep the complete degree-seven extension, three theta-log slots, depths sⱼ≤t, ambient ball lattice J and both lattices. Allow π⁷=p·u for any p-adic integral unit. At u=1 the accepted index is p^(294+1029Σsⱼ). A unit outside the seventh powers cannot be absorbed by a base-field rescaling. Compare the Fourier lattices in an Eisenstein basis and check the actual theta-log units. Summing costs over the places of one Frey triple remains open."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/lean/Conjectures/JoshiAbc/RedATameSevenTensorIndex.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-joshi-abc-red-a-tame-seven-tensor-index",
+        "L-joshi-abc-tensor-balancing"
+      ],
+      "route": "06-common-hull-and-szpiro"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-joshi-abc-red-a-unit-twisted-seven-index"
+      ],
+      "output": "L-joshi-abc-frey-upper-at-seven",
+      "explanation": {
+        "zh": "保留原有完备七次扩张、三槽 theta 对数、深度 sⱼ≤t、同一球格 J 和全部格等式，允许 π⁷=p·u，其中 u 是任意 p 进整数单位。令 u=1 恢复已证指数 p^(294+1029Σsⱼ)。单位不是七次幂时，不能在基域吸收到 π 的缩放中；可在 Eisenstein 基上比较扭曲前后的 Fourier 格及 theta 单位。仍需把实际 Frey 三元组逐处产生的费用加总到同一高度不等式。",
+        "en": "Keep the complete degree-seven extension, three theta-log slots, depths sⱼ≤t, ambient ball lattice J and both lattices. Allow π⁷=p·u for any p-adic integral unit. At u=1 the accepted index is p^(294+1029Σsⱼ). A unit outside the seventh powers cannot be absorbed by a base-field rescaling. Compare the Fourier lattices in an Eisenstein basis and check the actual theta-log units. Summing costs over the places of one Frey triple remains open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队 A · 计算任意单位扭曲下的七次张量序指数",
+    "en": "Red A · Compute the seventh-root tensor index for every unit twist"
+  }
+}

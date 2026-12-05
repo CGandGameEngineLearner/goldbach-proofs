@@ -1,0 +1,25 @@
+{
+  "id": "L-quadratic-primes-prime-root-upper-octave",
+  "statement": "by\n  classical\n  exact\n    let roots := fun p : ℕ =>\n      (Finset.range p).filter (fun r => p ∣ r^2 + 1)\n    let wave := fun P Y h : ℕ =>\n      ∑ p ∈ (Finset.Ioc P Y).filter Nat.Prime,\n        Real.log (p : ℝ) * ∑ r ∈ roots p,\n          Real.cos (2 * Real.pi * (h : ℝ) * (r : ℝ) / (p : ℝ))\n    ∃ C : ℝ, 0 < C ∧ ∃ P₀ : ℕ, 3 ≤ P₀ ∧ ∀ P ≥ P₀,\n      let H := Nat.sqrt (Nat.sqrt (2 * P))\n\n        (∑ h ∈ Finset.Ioc (H/2) H, (wave P (2*P) h)^2) ≤\n          C * Real.rpow (P : ℝ) (7/4 : ℝ) / (Real.log (P : ℝ))^2",
+  "plain_statement": {
+    "zh": "蓝队 · 估计一个完整素数段上的高频二阶矩",
+    "en": "Blue · Bound the upper frequency octave on one complete prime block"
+  },
+  "brief": {
+    "zh": "只取 P<p≤2P 和 H/2<h≤H，H=⌊(2P)^(1/4)⌋，保留原平方和的 P^(7/4)/log²P 预算。这一段含随 P 增长的频率，固定频率的等分布不提供这个矩。展开平方，按两个二次根的圆周距离分组，把同素数项和邻近的异素数项分开。父题还需要低频段与任意公共前缀，尤其要控制截点随 P 移动时的交叉项。",
+    "en": "Keep P<p≤2P and H/2<h≤H, with H the integer fourth root of 2P. Seek the parent budget P^(7/4)/log²P on this entire octave. Fixed-frequency equidistribution does not bound a growing collection of these frequencies. Expand the square, group pairs of roots by circular distance, and separate equal primes from nearby roots at distinct primes. Lower octaves and a moving common prime cutoff remain."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/bc079c289aeb68e72d51cefb41f71dac3a6fd677/research/problems/quadratic-primes/routes/levent-gaussian-root-phases/tasks/L-quadratic-primes-shared-prime-root-cutoff.json",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-quadratic-primes-gauss-two-root-phase",
+    "L-quadratic-primes-levent-root-phase-reality"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.QuadraticPrimes.GaussTwoRootPhase",
+    "Conjectures.QuadraticPrimes.LeventRootPhaseReality"
+  ]
+}
