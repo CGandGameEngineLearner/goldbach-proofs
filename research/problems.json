@@ -41438,6 +41438,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p837",
+        "plain_statement": {
+          "zh": "Erdős #837 · 三均匀超图密度跳跃集的判据",
+          "en": "Erdős #837 · A criterion for the boundary jump set of 3-graphs"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/837 。三均匀超图密度跳跃集的判据。 候选答案用三次多项式的最大值描述全部边界点。按原文允许 β>1，故 1 也属于这个集合。",
+          "en": "Let $k\\geq 2$ and $A_k\\subseteq [0,1]$ be the set of $\\alpha$ such that there exists some $\\beta(\\alpha)>\\alpha$ with the property that, if $G_1,G_2,\\ldots$ is a sequence of $k$-uniform hypergraphs with\\[\\liminf \\frac{e(G_n)}{\\binom{\\lvert G_n\\rvert}{k}} >\\alpha\\]then there exist subgraphs $H_n\\subseteq G_n$ such that $\\lvert H_n\\rvert \\to \\infty$ and\\[\\liminf \\frac{e(H_n)}{\\binom{\\lvert H_n\\rvert}{k}} >\\beta,\\]and further that this property does not necessarily hold if $>\\alpha$ is replaced by $\\geq \\alpha$.What is $A_3$? Original question: https://www.erdosproblems.com/837 The proposed answer describes all boundary values by finite cubic maxima. The literal condition on β includes 1 in the answer set."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet uniform {m : ℕ} (E : Finset (Finset (Fin m))) := ∀ e ∈ E, e.card = 3\nlet density {m : ℕ} (E : Finset (Finset (Fin m))) := (E.card : ℝ) / m.choose 3\nlet jump (α β : ℝ) (strict : Bool) : Prop :=\n  ∀ v : ℕ → ℕ, Tendsto v atTop atTop →\n    ∀ G : (n : ℕ) → Finset (Finset (Fin (v n))), (∀ n, uniform (G n)) →\n    (if strict then α < atTop.liminf (fun n => density (G n))\n      else α ≤ atTop.liminf (fun n => density (G n))) →\n    ∃ S : (n : ℕ) → Finset (Fin (v n)), Tendsto (fun n => (S n).card) atTop atTop ∧\n      β < atTop.liminf (fun n =>\n        (((G n).filter (fun e => e ⊆ S n)).card : ℝ) / (S n).card.choose 3)\nlet A : Set ℝ := {α | α ∈ Set.Icc 0 1 ∧ ∃ β : ℝ, α < β ∧ jump α β true ∧ ¬ jump α β false}\nlet values : Set ℝ := {z | ∃ m : ℕ, 0 < m ∧ ∃ E : Finset (Finset (Fin m)), uniform E ∧\n  IsGreatest {y : ℝ | ∃ x : Fin m → ℝ, (∀ i, 0 ≤ x i) ∧ (∑ i, x i) = 1 ∧\n    y = 6 * ∑ e ∈ E, ∏ i ∈ e, x i} z}\nlet gap (q : ℚ) := ∃ δ > (0 : ℝ), ∀ z ∈ values, δ ≤ |z - (q : ℝ)|\nlet endpoints : Set ℝ := {a | ∃ q : ℚ, 0 < q ∧ q < 1 ∧ gap q ∧\n  a = sSup (values ∩ Set.Iio (q : ℝ))}\nA = insert 1 endpoints ∧ A.Countable ∧ A ∩ Set.Ico 0 (2/9) = {0} ∧ (4/9 : ℝ) ∉ A\n)",
+        "source": "https://www.erdosproblems.com/837",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P837.lean",
+        "module": "Conjectures.Erdos.P837",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p839",
         "plain_statement": {
           "zh": "Erdős #839 · 避开连续子段和的数列",
@@ -44984,6 +45004,12 @@
             "id": "L-erdos-p835",
             "zh": "Erdős #835 · 等大子集的着色",
             "en": "Erdős #835 · Main statement (erdos_835)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p837",
+            "zh": "Erdős #837 · 三均匀超图密度跳跃集的判据",
+            "en": "Erdős #837 · A criterion for the boundary jump set of 3-graphs",
             "route_source": "problems"
           },
           {
