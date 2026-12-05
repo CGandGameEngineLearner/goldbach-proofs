@@ -42478,6 +42478,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p953",
+        "plain_statement": {
+          "zh": "Erdős #953 · 避开正整数距离的平面可测集的最大面积增长率",
+          "en": "Erdős #953 · Area growth of planar measurable sets avoiding integer distances"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/953 。避开正整数距离的平面可测集的最大面积增长率。 在半径 r 的开圆盘内对可测集的勒贝格面积取上确界。题面给出对数增长指数 1/2，并保留统一平方根上界与任意正 ε 的下界。",
+          "en": "Let $A\\subset \\{ x\\in \\mathbb{R}^2 : \\lvert x\\rvert <r\\}$ be a measurable set with no integer distances, that is, such that $\\lvert a-b\\rvert \\not\\in \\mathbb{Z}$ for any distinct $a,b\\in A$. How large can the measure of $A$ be? Original question: https://www.erdosproblems.com/953 Take the supremum of Lebesgue areas in the open disk. The target includes the logarithmic growth exponent one half, a uniform square-root upper bound, and a lower bound for every positive epsilon."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet M (r : ℝ) : ℝ := sSup {v : ℝ | ∃ A : Set (EuclideanSpace ℝ (Fin 2)),\n  MeasurableSet A ∧ A ⊆ Metric.ball 0 r ∧\n  (∀ x ∈ A, ∀ y ∈ A, x ≠ y → ∀ k : ℕ, 0 < k → dist x y ≠ (k : ℝ)) ∧\n  v = (MeasureTheory.volume A).toReal}\n(∃ C : ℝ, 0 < C ∧ ∀ r : ℝ, 1 ≤ r → M r ≤ C * Real.sqrt r) ∧\n(∀ ε : ℝ, 0 < ε → ∃ c : ℝ, 0 < c ∧ ∀ᶠ r : ℝ in atTop,\n  c * r ^ ((1/2 : ℝ) - ε) ≤ M r) ∧\nTendsto (fun r : ℝ => Real.log (M r) / Real.log r) atTop (nhds (1/2))\n)",
+        "source": "https://www.erdosproblems.com/953",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P953.lean",
+        "module": "Conjectures.Erdos.P953",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p954",
         "plain_statement": {
           "zh": "Erdős #954 · 罗森序列的二元和计数误差",
@@ -45296,6 +45316,12 @@
             "id": "L-erdos-p951",
             "zh": "Erdős #951 · 广义素数计数的有限反例与最终上界",
             "en": "Erdős #951 · A finite-scale counterexample and eventual bound for Beurling prime counts",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p953",
+            "zh": "Erdős #953 · 避开正整数距离的平面可测集的最大面积增长率",
+            "en": "Erdős #953 · Area growth of planar measurable sets avoiding integer distances",
             "route_source": "problems"
           },
           {
