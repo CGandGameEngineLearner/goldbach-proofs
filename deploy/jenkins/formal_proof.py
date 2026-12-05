@@ -14,7 +14,7 @@ from threading import Lock, RLock, Semaphore
 
 import failure_archive
 import verify_proof
-from desk_outbox import enqueue, initialize
+from desk_outbox import ACTIVE_HEARTBEAT_TTL, enqueue, initialize
 from desk_verdict import (
     DeskRefused,
     authorize,
@@ -51,15 +51,23 @@ def _supports_timed_acquire(slot):
     if not (hasattr(slot, "acquire") and hasattr(slot, "release")):
         return False
     try:
-        params = inspect.signature(slot.acquire).parameters.values()
+        sig = inspect.signature(slot.acquire)
     except (TypeError, ValueError):
         return False
+    params = sig.parameters.values()
     has_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params)
     names = {
         p.name for p in params
         if p.kind in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
     }
-    return has_var_kw or ({"blocking", "timeout"} <= names)
+    if not (has_var_kw or ({"blocking", "timeout"} <= names)):
+        return False
+    # Custom context managers keep their own __enter__/__exit__ semantics unless they explicitly
+    # annotate acquire(...) -> bool, so a wrapper that discards acquire()'s return value (returning
+    # None) neither bypasses a full lock nor consumes and leaks a permit when free.
+    if hasattr(slot, "__enter__") and hasattr(slot, "__exit__"):
+        return sig.return_annotation in (bool, "bool")
+    return True
 
 
 def _timed_acquire(slot, **kwargs):
@@ -165,40 +173,92 @@ def _is_shared_bundle(db, job_id, head, ticket):
     return False
 
 
-def _bundle_has_other_consumer(db, job_id, head):
-    """Return True if submissions/<head> has any other consumer or pending shared retry.
+TERMINAL_NON_SUCCESS_RESULTS = ("FAILURE", "ABORTED", "CANCELLED", "UNSTABLE", "NOT_BUILT", "SUPERSEDED")
 
-    A bundle directory is not exclusively owned by job_id if:
-    - any other authoritative private ci_jobs row shares this head (live runner even after a
-      Jenkins ABORTED heartbeat, pending publication after SUCCESS/ACCEPTED, or queued retry), or
-    - desk_outbox already records an ACCEPTED verdict for this head, or an undelivered ERROR on a
-      shared-reward bundle that desk_outbox.drain() can turn into a retry job.
+
+def _bundle_has_other_consumer(db, job_id, head):
+    """Return True if submissions/<head> still has another live, queued, publishable, or retryable consumer.
+
+    Another authoritative private ci_jobs row is treated as finished (no longer consuming submissions/<head>)
+    only when it has no fresh runner heartbeat, its Jenkins dispatch ended in a terminal non-SUCCESS state,
+    and it is settled with respect to outbox/retries (in proof_refusals, SUPERSEDED without a run, or
+    desk_outbox holds REJECTED / delivered ERROR). Any ACCEPTED verdict or undelivered shared ERROR in
+    desk_outbox for head also keeps submissions/<head> protected.
     """
     tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
-    if "ci_jobs" in tables and db.execute(
-        "SELECT 1 FROM ci_jobs WHERE id != ? AND kind = 'authoritative' AND pr = 0 AND sha = ? LIMIT 1",
-        (job_id, head),
+    if "ci_jobs" not in tables:
+        return False
+
+    have_shared = (
+        "reward_intake" in tables
+        and db.execute(
+            "SELECT 1 FROM reward_intake WHERE submission = ? AND shared = 1 LIMIT 1",
+            (head,),
+        ).fetchone() is not None
+    )
+    have_outbox = {"desk_runs", "desk_outbox"} <= tables
+    if have_outbox and db.execute(
+        """SELECT 1 FROM ci_jobs j
+           JOIN desk_runs r ON r.job_id = j.id
+           JOIN desk_outbox o ON o.run = r.run_id AND o.attempt = 1
+           WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ?
+             AND (json_extract(CAST(o.payload AS TEXT), '$.verdict') = 'ACCEPTED'
+                  OR (? AND o.delivered = 0 AND json_extract(CAST(o.payload AS TEXT), '$.verdict') = 'ERROR'))
+           LIMIT 1""",
+        (head, 1 if have_shared else 0),
     ).fetchone() is not None:
         return True
-    if {"ci_jobs", "desk_runs", "desk_outbox"} <= tables:
-        have_shared = (
-            "reward_intake" in tables
-            and db.execute(
-                "SELECT 1 FROM reward_intake WHERE submission = ? AND shared = 1 LIMIT 1",
-                (head,),
-            ).fetchone() is not None
-        )
-        if db.execute(
-            """SELECT 1 FROM ci_jobs j
-               JOIN desk_runs r ON r.job_id = j.id
-               JOIN desk_outbox o ON o.run = r.run_id AND o.attempt = 1
-               WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ?
-                 AND (json_extract(CAST(o.payload AS TEXT), '$.verdict') = 'ACCEPTED'
-                      OR (? AND o.delivered = 0 AND json_extract(CAST(o.payload AS TEXT), '$.verdict') = 'ERROR'))
-               LIMIT 1""",
-            (head, 1 if have_shared else 0),
+
+    other_ids = [
+        row[0] for row in db.execute(
+            "SELECT id FROM ci_jobs WHERE id != ? AND kind = 'authoritative' AND pr = 0 AND sha = ?",
+            (job_id, head),
+        ).fetchall()
+    ]
+    if not other_ids:
+        return False
+    if "jenkins_dispatches" not in tables:
+        return True
+
+    have_active = "active_formal_jobs" in tables
+    have_refusals = "proof_refusals" in tables
+    cutoff = int(time.time()) - ACTIVE_HEARTBEAT_TTL
+
+    for other_id in other_ids:
+        if have_active and db.execute(
+            "SELECT 1 FROM active_formal_jobs WHERE job_id = ? AND heartbeat_at > ? LIMIT 1",
+            (other_id, cutoff),
         ).fetchone() is not None:
             return True
+        disp = db.execute(
+            "SELECT result FROM jenkins_dispatches WHERE job_id = ?",
+            (other_id,),
+        ).fetchone()
+        if disp is None or disp[0] not in TERMINAL_NON_SUCCESS_RESULTS:
+            return True
+        if have_refusals and db.execute(
+            "SELECT 1 FROM proof_refusals WHERE job_id = ? LIMIT 1",
+            (other_id,),
+        ).fetchone() is not None:
+            continue
+        if disp[0] == "SUPERSEDED" and (
+            "desk_runs" not in tables
+            or db.execute("SELECT 1 FROM desk_runs WHERE job_id = ? LIMIT 1", (other_id,)).fetchone() is None
+        ):
+            continue
+        if have_outbox:
+            outbox_row = db.execute(
+                """SELECT json_extract(CAST(o.payload AS TEXT), '$.verdict'), o.delivered
+                   FROM desk_runs r
+                   JOIN desk_outbox o ON o.run = r.run_id AND o.attempt = 1
+                   WHERE r.job_id = ?""",
+                (other_id,),
+            ).fetchone()
+            if outbox_row is not None:
+                verdict, delivered = outbox_row
+                if verdict == "REJECTED" or (verdict == "ERROR" and delivered == 1):
+                    continue
+        return True
     return False
 
 
@@ -363,8 +423,9 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
         job_id=job_id,
     )
     if cancelled is not None and cancelled.is_set():
-        if not is_shared and not _bundle_has_other_consumer(db, job_id, head):
-            (bundle_dir / "proof.kproof").unlink(missing_ok=True)
+        # ProofCancelled records a non-terminal ERROR (leaving the Desk lease re-authorizable,
+        # and receive-webhook reuses an existing submissions/<head> directory), so leave the
+        # original bundle directory intact and remove only this run's temporary working copy.
         (work / "proof.kproof").unlink(missing_ok=True)
         raise ProofCancelled("Proof check superseded by a newer submission")
 

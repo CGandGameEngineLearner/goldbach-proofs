@@ -70,34 +70,56 @@ class ActiveProofRegistry:
 
     def _claim_removals_locked(self, entry, targets):
         for name in entry["containers"]:
-            if name not in entry["removed_containers"] and name not in entry["removing_containers"]:
-                entry["removing_containers"].add(name)
-                targets.append((entry, name))
+            if name in entry["removed_containers"]:
+                continue
+            if name in entry["removing_containers"]:
+                entry["retry_remove_containers"].add(name)
+                continue
+            entry["removing_containers"].add(name)
+            targets.append((entry, name))
 
     def _remove_containers(self, targets, *, log_prefix=None):
         for entry, name in targets:
-            if log_prefix is not None:
-                logging.info("%s %s", log_prefix, name)
-            succeeded = False
-            try:
+            while True:
+                if log_prefix is not None:
+                    logging.info("%s %s", log_prefix, name)
+                succeeded = False
+                exc_propagating = True
                 try:
-                    res = subprocess.run(
-                        ["docker", "rm", "-f", "-v", name],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15,
-                    )
-                except (OSError, subprocess.SubprocessError):
-                    logging.warning("Could not remove superseded container %s", name, exc_info=True)
-                else:
-                    rc = getattr(res, "returncode", 0)
-                    if not isinstance(rc, int) or rc == 0:
-                        succeeded = True
+                    try:
+                        res = subprocess.run(
+                            ["docker", "rm", "-f", "-v", name],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15,
+                        )
+                    except (OSError, subprocess.SubprocessError):
+                        logging.warning("Could not remove superseded container %s", name, exc_info=True)
                     else:
-                        logging.warning("docker rm returned %s for superseded container %s", rc, name)
-            finally:
-                with self._lock:
-                    entry["removing_containers"].discard(name)
-                    if succeeded and name in entry["containers"]:
-                        entry["removed_containers"].add(name)
+                        rc = getattr(res, "returncode", None)
+                        if type(rc) is int and rc == 0:
+                            succeeded = True
+                        else:
+                            logging.warning("docker rm returned %s for superseded container %s", rc, name)
+                    exc_propagating = False
+                finally:
+                    retry = False
+                    with self._lock:
+                        if not exc_propagating and succeeded:
+                            entry["removing_containers"].discard(name)
+                            entry["retry_remove_containers"].discard(name)
+                            if name in entry["containers"]:
+                                entry["removed_containers"].add(name)
+                        elif (
+                            not exc_propagating
+                            and name in entry["retry_remove_containers"]
+                            and name in entry["containers"]
+                        ):
+                            entry["retry_remove_containers"].discard(name)
+                            retry = True
+                        else:
+                            entry["removing_containers"].discard(name)
+                            entry["retry_remove_containers"].discard(name)
+                if not retry:
+                    break
 
     def supersede(self, pr, current_head):
         if pr <= 0:
@@ -183,6 +205,7 @@ class ActiveProofRegistry:
             "cancelled": cancelled,
             "containers": set(),
             "removing_containers": set(),
+            "retry_remove_containers": set(),
             "removed_containers": set(),
             "bundle_key": None,
         }
@@ -199,6 +222,7 @@ class ActiveProofRegistry:
                 else:
                     entry["containers"].discard(name)
                     entry["removing_containers"].discard(name)
+                    entry["retry_remove_containers"].discard(name)
                     entry["removed_containers"].discard(name)
             if targets:
                 self._remove_containers(targets)
@@ -437,7 +461,7 @@ def check_formal(job_id):
         logging.info("Cancelled superseded formal proof check for job %s: %s", job_id, error)
         report_unjudged_run(database, job_id)
         return 3
-    except (ValueError, OSError, sqlite3.Error, subprocess.SubprocessError):
+    except Exception:
         logging.exception("Formal proof infrastructure error for job %s", job_id)
         report_unjudged_run(database, job_id)
         return 3
