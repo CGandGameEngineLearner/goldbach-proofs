@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-blue-rough-fifth-four-box-model",
+  "statement": "by\n  classical\n  exact\n    let D := fun N : ℕ => ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n    let H := fun N : ℕ => 2*(∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1)*D N*N/(Real.log N)^2\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let P := (Finset.Icc 2 N).filter Nat.Prime\n    let B := (P.product (P.product P)).filter (fun i => let u := i.1; let v := i.2.1; let w := i.2.2; u < v ∧ v < w ∧ N < u^5 ∧ (u*v).Coprime N ∧ N < 3*u*v*w ∧ 3*u*v*w < 2*N)\n    ∑ i ∈ B, (if (i.1*i.2.1)^2 ≤ N then (1:ℝ) else 6/5)*2*(∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1)*D (i.1*i.2.1*N)/Real.log (N-i.1*i.2.1*i.2.2) ≤ (158/1000:ℝ)*H N",
+  "plain_statement": {
+    "zh": "蓝队 · 中央三因子四盒模型主项",
+    "en": "Blue · Combined model mass for four central switching boxes"
+  },
+  "brief": {
+    "zh": "把四盒合并。积分约 0.156625，有理上和小于 0.157727。证明离散模型的一致余项。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Combine the four switching boxes. The limiting integral is about 0.156625. Establish the uniform discrete error to below 0.158. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://www.goldbach.tech/api/task?lemma=L-goldbach-rough-fifth-triples",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-blue-liouville-square-totient-tail",
+  "statement": "by\n  classical\n  exact\n    ∃ K : ℝ, 0 < K ∧ ∀ A B : ℕ, 1 ≤ A → ∑ a ∈ Finset.Ioc A B, (1:ℝ)/(a^2).totient ≤ K/A",
+  "plain_statement": {
+    "zh": "蓝队 · 平方模数倒欧拉函数尾和",
+    "en": "Blue · Uniform tail of reciprocal square totients"
+  },
+  "brief": {
+    "zh": "从 a/φ(a) 的除数展开求和，支撑上一题的平方尾。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Expand a/φ(a) by divisors and sum. This supplies the square tail for the small-modulus Liouville estimate. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://www.goldbach.tech/api/task?lemma=L-goldbach-rough-fifth-liouville",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

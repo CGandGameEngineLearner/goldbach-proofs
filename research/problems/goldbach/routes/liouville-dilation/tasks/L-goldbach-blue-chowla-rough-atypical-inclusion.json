@@ -1,0 +1,25 @@
+{
+  "id": "L-goldbach-blue-chowla-rough-atypical-inclusion",
+  "statement": "by\n  classical\n  exact\n    ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ k : ℕ, 1 ≤ k →\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5)\n    let L := Real.log (N:ℝ)\n    let B := ⌊(1/2-ε/4)*Real.log L/Real.log 2⌋₊\n    let hit := fun j n : ℕ => ∃ p : ℕ, p.Prime ∧ ¬ p ∣ N ∧ Real.exp ((2:ℝ)^j*L^(ε/8)) < (p:ℝ) ∧ (p:ℝ) ≤ Real.exp (2*((2:ℝ)^j*L^(ε/8))) ∧ p ∣ n\n    let typ := fun n : ℕ => 3*k ≤ ((Finset.range B).filter (fun j => hit j n)).card\n    ∀ p ∈ C, ¬ typ p ∧ ¬ typ (N-p)",
+  "plain_statement": {
+    "zh": "蓝队 · 中央候选全部进入双非典型掩码",
+    "en": "Blue · Central rough candidates lie in the double atypical mask"
+  },
+  "brief": {
+    "zh": "逐段证明右端低于 N^(1/5)，保留已证 Chowla 掩码的原量词。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Bound every band endpoint by N^(1/5). Use the same typicality predicate as the verified Chowla estimates. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-goldbach-chowla-reflected-exceptional-pairs"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.ChowlaReflectedExceptionalPairs"
+  ],
+  "challenge_only": false,
+  "claims_closed": false
+}

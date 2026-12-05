@@ -1,0 +1,25 @@
+{
+  "id": "L-goldbach-blue-rough-fifth-explicit-mass",
+  "statement": "by\n  classical\n  exact\n    let D := fun N : ℕ => ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n    let H := fun N : ℕ => 2*(∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1)*D N*N/(Real.log N)^2\n    ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5)\n    ((4/3:ℝ)*Real.log (3/2)-ε)*H N ≤ (C.card:ℝ)",
+  "plain_statement": {
+    "zh": "蓝队 · 中央五次根下筛的显式常数",
+    "en": "Blue · Explicit central fifth-root lower sieve mass"
+  },
+  "brief": {
+    "zh": "给出与四盒同分母的定量下筛，可支付 3M/10 的目标预算。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Prove the lower sieve constant in the same normalization as the four-box model. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://www.goldbach.tech/api/task?lemma=L-goldbach-rough-fifth-triples",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-goldbach-rough-fifth-mass"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthMass"
+  ],
+  "challenge_only": false,
+  "claims_closed": false
+}
