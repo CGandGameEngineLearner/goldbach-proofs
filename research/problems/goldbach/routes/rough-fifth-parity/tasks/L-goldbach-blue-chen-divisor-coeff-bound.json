@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-blue-chen-divisor-coeff-bound",
+  "statement": "by\n  classical\n  exact\n    ∀ d z₀ z₁ K : ℕ, 0 < d → 2 ≤ z₀ → z₀ ≤ z₁ → d < z₀^(K+1) →\n    ∀ a : ℕ → ℝ, ∀ b : ℕ → ℕ → ℝ, (∀ e, |a e| ≤ 1) → (∀ q e, |b q e| ≤ 1) →\n    |a d-(1/2:ℝ)*∑ q ∈ d.primeFactors.filter (fun q => z₀ ≤ q ∧ q < z₁), b q (d/q)| ≤ 1+(K:ℝ)/2",
+  "plain_statement": {
+    "zh": "蓝队 · Chen 展开系数的统一上界",
+    "en": "Blue · Uniform bound for Chen divisor coefficients"
+  },
+  "brief": {
+    "zh": "带中不同素因子数至多 K。用于模系数总变差，分解性另需验证。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "At most K distinct band primes divide d. Use this coefficient bound for the divisor sum. Factorability requires a separate input. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

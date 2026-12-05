@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-blue-chen-divisor-expansion",
+  "statement": "by\n  classical\n  exact\n    ∀ m z₀ z₁ : ℕ, 0 < m → 2 ≤ z₀ → z₀ ≤ z₁ →\n    ∀ a : ℕ → ℝ, ∀ b : ℕ → ℕ → ℝ,\n    let band := (Finset.Ico z₀ z₁).filter Nat.Prime\n    let W := (∑ d ∈ m.divisors, a d)-(1/2:ℝ)*∑ q ∈ band.filter (fun q => q ∣ m), ∑ d ∈ (m/q).divisors, b q d\n    W = ∑ d ∈ m.divisors, (a d-(1/2:ℝ)*∑ q ∈ band.filter (fun q => q ∣ d), b q (d/q))",
+  "plain_statement": {
+    "zh": "蓝队 · Chen 切换权的精确除数展开",
+    "en": "Blue · Exact divisor expansion of Chen switching weights"
+  },
+  "brief": {
+    "zh": "切换后乘积 d=q·e，允许 q 再次整除 e。写出实际系数。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Reindex by d=q·e. Allow q to divide e again. This defines the actual divisor coefficients. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

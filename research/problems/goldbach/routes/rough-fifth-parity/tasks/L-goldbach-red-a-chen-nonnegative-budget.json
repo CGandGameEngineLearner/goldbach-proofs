@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-red-a-chen-nonnegative-budget",
+  "statement": "by\n  classical\n  exact\n    ∀ θ θsw M : ℝ, 0 < θ → 0 < θsw → 2/θ ≤ M → (2/θsw)*(M/2-1) < M/2 → 2*θ+θsw > 2",
+  "plain_statement": {
+    "zh": "红队 A · 非负平滑权的双分布水平障碍",
+    "en": "Red A · Distribution-level obstruction for the nonnegative budget"
+  },
+  "brief": {
+    "zh": "明确两条预算前提。θsw=θ 才推出 θ>2/3。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Keep both budget hypotheses. The equal-level special case gives θ>2/3. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

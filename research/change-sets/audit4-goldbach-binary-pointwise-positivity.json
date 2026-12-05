@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "a487d21a933eb12d4a4e1e4593062d1a8a1c080c",
+  "request_id": "audit4-goldbach-binary-pointwise-positivity",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "蓝队 · 函数域三次目标的异常斜率切片",
+    "en": "Blue · Exceptional slope of the cubic function field slice"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-ff-cubic-exceptional-slope",
+      "statement": "by\n  classical\n  exact\n    ∀ (F : Type) [Field F] [Fintype F], (2:F) ≠ 0 → (3:F) ≠ 0 →\n    let q := Fintype.card F\n    let R := (Finset.univ.filter (fun b : F => let g := (Polynomial.X : Polynomial F)^2-Polynomial.C (1/3:F)*Polynomial.X+Polynomial.C b; Irreducible g ∧ Irreducible ((Polynomial.X : Polynomial F)^3+1-g))).card\n    (q%3=2 → R=0) ∧ (q%3=1 → |(R:ℝ)-(q:ℝ)/3| ≤ 3*Real.sqrt q) ∧ ((109:F)=0 → 3*R=q-1)",
+      "plain_statement": {
+        "zh": "蓝队 · 函数域三次目标的异常斜率切片",
+        "en": "Blue · Exceptional slope of the cubic function field slice"
+      },
+      "brief": {
+        "zh": "令 t=b-28/27，立方平移和二次判别式分别为 (X-1/3)^3-t 与 -4t-109/27。用 Jacobi 和；特征 109 直接数陪集。整数转移仍开放。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Translate the cubic and use the quadratic discriminant. Apply Jacobi sums and count cosets directly in characteristic 109. Integer transfer remains open. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://www.goldbach.tech/api/task?lemma=L-goldbach-binary-pointwise-positivity",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-blue-cubic-quadratic-goldbach-slices"
+      ],
+      "route": "representations"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-ff-cubic-exceptional-slope"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "令 t=b-28/27，立方平移和二次判别式分别为 (X-1/3)^3-t 与 -4t-109/27。用 Jacobi 和；特征 109 直接数陪集。整数转移仍开放。",
+        "en": "Translate the cubic and use the quadratic discriminant. Apply Jacobi sums and count cosets directly in characteristic 109. Integer transfer remains open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "蓝队 · 函数域三次目标的异常斜率切片",
+    "en": "Blue · Exceptional slope of the cubic function field slice"
+  }
+}

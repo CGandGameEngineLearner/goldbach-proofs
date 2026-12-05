@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "a487d21a933eb12d4a4e1e4593062d1a8a1c080c",
+  "request_id": "audit4-goldbach-frontier-type2-b2-b2",
+  "parent": {
+    "id": "L-goldbach-frontier-type2-b2-b2",
+    "statement_sha256": "1f95d759dd8e756b61948fa0aba2eb77c75221bffaf32a99220f097ddf580a68"
+  },
+  "motivation": {
+    "zh": "蓝队 · Type II (2,2) 远素数行对的全圆宽弧残差",
+    "en": "Blue · Far prime row residual between the full circle and wide arcs"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-type2-b22-far-gap-residual",
+      "statement": "by\n  classical\n  exact\n    let e := fun t : ℝ => Complex.exp (((2*Real.pi*t : ℝ) : ℂ)*Complex.I)\n        let U := fun n : ℕ => ⌊(n : ℝ)^(1/16 : ℝ)⌋₊\n        let L := fun n : ℕ => ⌊(n : ℝ)^(1/4 : ℝ)⌋₊\n        let B := fun n : ℕ => ⌊(n : ℝ)^(1/3 : ℝ)⌋₊\n        let H : ℕ → ℕ := fun n => 256 * B n * (Nat.log 2 (n+2))^2\n        let wide := fun n : ℕ => {t : ℝ | ∃ q a : ℕ,\n          1 ≤ q ∧ q ≤ B n ∧ a ≤ q ∧ Nat.Coprime a q ∧\n            |t-(a : ℝ)/q| ≤ (H n : ℝ)/((q : ℝ)*n)}\n        let P := fun n : ℕ => (Finset.range (n+1)).filter (fun p => n.sqrt < p ∧ Nat.Prime p)\n        let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n        let C := fun n p a : ℕ =>\n          if L n < a ∧ U n < p ∧ a*p ≤ n\n          then (((∑ d ∈ a.divisors.filter (fun d => U n < d), μ d) * Real.log p : ℝ) : ℂ)\n          else 0\n        let R := fun n p : ℕ => fun t : ℝ =>\n          ∑ a ∈ Finset.range (B n+1), C n p a * e ((a : ℝ)*p*t)\n        ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n    let A := ((P n).product (P n)).filter (fun pq : ℕ × ℕ => (n:ℝ)^(2/5:ℝ) < ((pq.1-pq.2+ (pq.2-pq.1):ℕ):ℝ))\n    let f := fun t => (∑ pq ∈ A, R n pq.1 t * R n pq.2 t)*e (-(n:ℝ)*t)\n    ‖(∫ t in Set.Icc (0:ℝ) 1, f t) - (∫ t in (Set.Icc (0:ℝ) 1 ∩ wide n), f t)‖ ≤ ε*n",
+      "plain_statement": {
+        "zh": "蓝队 · Type II (2,2) 远素数行对的全圆宽弧残差",
+        "en": "Blue · Far prime row residual between the full circle and wide arcs"
+      },
+      "brief": {
+        "zh": "保留同一系数与目标相位，仅处理超过 n^(2/5) 的行对残差。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Keep the same coefficients and target phase. Control the residual for row gaps above n^(2/5). Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://www.goldbach.tech/api/task?lemma=L-goldbach-frontier-type2-b2-b2",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-type2-b22-intermediate-prime-gap"
+      ],
+      "route": "frontier-type2-dyadic-matrix"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-type2-b22-far-gap-residual"
+      ],
+      "output": "L-goldbach-frontier-type2-b2-b2",
+      "explanation": {
+        "zh": "保留同一系数与目标相位，仅处理超过 n^(2/5) 的行对残差。",
+        "en": "Keep the same coefficients and target phase. Control the residual for row gaps above n^(2/5)."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "蓝队 · Type II (2,2) 远素数行对的全圆宽弧残差",
+    "en": "Blue · Far prime row residual between the full circle and wide arcs"
+  }
+}

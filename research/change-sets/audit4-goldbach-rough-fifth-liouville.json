@@ -1,0 +1,374 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "a487d21a933eb12d4a4e1e4593062d1a8a1c080c",
+  "request_id": "audit4-goldbach-rough-fifth-liouville",
+  "parent": {
+    "id": "L-goldbach-rough-fifth-liouville",
+    "statement_sha256": "d4a11bfa5a366a6ac93cb4b75955fc3c7aeccc510dd55eac774a22369521654c"
+  },
+  "motivation": {
+    "zh": "蓝队 · 增长平方层和小模数的 Möbius 前缀 / 蓝队 · 平方尾求和后的小模数 Liouville 界 / 蓝队 · 平方模数倒欧拉函数尾和 / 蓝队 · 双对数粗筛后的逐目标奇偶平衡 / 蓝队 · 中央五次根粗筛的局部因子上界 / 蓝队 · 中央候选全部进入双非典型掩码 / 蓝队 · 有号 Chen 权的有限素数提取桥 / 蓝队 · Chen 切换带平方污染 / 红队 A · 非负平滑权的双分布水平障碍 / 蓝队 · Chen 切换权的精确除数展开 / 蓝队 · Chen 展开系数的统一上界 / 红队 A · 有号 Chen 权的总变差预算",
+    "en": "Blue · Uniform Möbius prefixes with growing square layers and small moduli / Blue · Power-log saving for reflected Liouville in small moduli / Blue · Uniform tail of reciprocal square totients / Blue · Pointwise parity balance after log-log rough sieving / Blue · Central fifth-root upper sieve mass / Blue · Central rough candidates lie in the double atypical mask / Blue · Finite signed Chen parity extraction bridge / Blue · Bound the Chen band square error / Red A · Distribution-level obstruction for the nonnegative budget / Blue · Exact divisor expansion of Chen switching weights / Blue · Uniform bound for Chen divisor coefficients / Red A · Total variation budget for signed Chen weights"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-moebius-square-small-ap-power",
+      "statement": "by\n  classical\n  exact\n    ∃ K : ℝ, 0 < K ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let P := (Finset.range (N-1)).filter Nat.Prime\n    ∀ y a q r : ℕ, y ≤ N-2 → 1 ≤ a → (a:ℝ) ≤ Real.log N → 1 ≤ q → (q:ℝ) ≤ Real.log N → r < q →\n    |∑ p ∈ P.filter (fun p => p ≤ y ∧ p % q = r ∧ a^2 ∣ N-p), (ArithmeticFunction.moebius ((N-p)/a^2) : ℝ)| ≤ K*N/(Real.log N)^(1+1/640:ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 增长平方层和小模数的 Möbius 前缀",
+        "en": "Blue · Uniform Möbius prefixes with growing square layers and small moduli"
+      },
+      "brief": {
+        "zh": "使用 masked_moment_window 的 j=0 和固定指数 1/640，支付真素数恢复误差。非单位余类至多一个素数。常数同时独立于 a,q,r,y。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Use the fixed exponent 1/640 in the masked window estimate. Pay the prime recovery error. Handle nonunit classes separately. The constant is uniform in all window parameters. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-liouville-reflected-moments"
+      ],
+      "route": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-blue-liouville-small-ap-power",
+      "statement": "by\n  classical\n  exact\n    ∃ K : ℝ, 0 < K ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let P := (Finset.range (N-1)).filter Nat.Prime\n    ∀ y q r : ℕ, y ≤ N-2 → 1 ≤ q → (q:ℝ) ≤ Real.log N → r < q →\n    |∑ p ∈ P.filter (fun p => p ≤ y ∧ p % q = r), (ArithmeticFunction.liouville (N-p) : ℝ)| ≤ K*N/(Real.log N)^(1+1/1280:ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 平方尾求和后的小模数 Liouville 界",
+        "en": "Blue · Power-log saving for reflected Liouville in small moduli"
+      },
+      "brief": {
+        "zh": "用平方层 Möbius 前缀，在 K=floor(log N)^(1/1280) 截断。对中平方层用 Brun–Titchmarsh 和 1/φ(a²) 尾和，对大平方直接计数。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Use the square-layer prefix estimate and truncate at floor(log N)^(1/1280). Bound the middle layers by Brun–Titchmarsh and the totient tail. Count the large squares directly. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-blue-liouville-square-totient-tail",
+      "statement": "by\n  classical\n  exact\n    ∃ K : ℝ, 0 < K ∧ ∀ A B : ℕ, 1 ≤ A → ∑ a ∈ Finset.Ioc A B, (1:ℝ)/(a^2).totient ≤ K/A",
+      "plain_statement": {
+        "zh": "蓝队 · 平方模数倒欧拉函数尾和",
+        "en": "Blue · Uniform tail of reciprocal square totients"
+      },
+      "brief": {
+        "zh": "从 a/φ(a) 的除数展开求和，支撑上一题的平方尾。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Expand a/φ(a) by divisors and sum. This supplies the square tail for the small-modulus Liouville estimate. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://www.goldbach.tech/api/task?lemma=L-goldbach-rough-fifth-liouville",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-blue-liouville-loglog-rough",
+      "statement": "by\n  classical\n  exact\n    ∀ κ : ℝ, 0 < κ → κ < 1 → ∃ K c : ℝ, 0 < K ∧ 0 < c ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let P := (Finset.range (N-1)).filter Nat.Prime\n    let z := κ*Real.log (Real.log N)\n    let Q : ℕ := ∏ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ (p:ℝ) < z), p\n    let A := P.filter (fun p => (N-p).Coprime Q)\n    |∑ p ∈ A, (ArithmeticFunction.liouville (N-p):ℝ)| ≤ K*N/(Real.log N)^(1+1/2560:ℝ) ∧ c*N/(Real.log N*Real.log z) ≤ (A.card:ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 双对数粗筛后的逐目标奇偶平衡",
+        "en": "Blue · Pointwise parity balance after log-log rough sieving"
+      },
+      "brief": {
+        "zh": "使用小模数 Liouville 界和素数定理控制 Q 与容斥项数，质量用小模数素数分布。先独立交付全窗 t=1 的目标。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Use the small-modulus Liouville estimate and the prime number theorem to bound the modulus and the number of inclusion-exclusion terms. Prove the mass bound by prime distribution in small moduli. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-blue-rough-fifth-upper-mass",
+      "statement": "by\n  classical\n  exact\n    let D := fun N : ℕ => ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n    ∃ K : ℝ, 0 < K ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5)\n    (C.card:ℝ) ≤ K*D N*N/(Real.log N)^2",
+      "plain_statement": {
+        "zh": "蓝队 · 中央五次根粗筛的局部因子上界",
+        "en": "Blue · Central fifth-root upper sieve mass"
+      },
+      "brief": {
+        "zh": "以同一真实中央支撑应用上界筛，保留 N 的局部因子。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Apply an upper sieve on the actual central support. Retain the local factor of N. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-blue-chowla-rough-atypical-inclusion",
+      "statement": "by\n  classical\n  exact\n    ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ k : ℕ, 1 ≤ k →\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5)\n    let L := Real.log (N:ℝ)\n    let B := ⌊(1/2-ε/4)*Real.log L/Real.log 2⌋₊\n    let hit := fun j n : ℕ => ∃ p : ℕ, p.Prime ∧ ¬ p ∣ N ∧ Real.exp ((2:ℝ)^j*L^(ε/8)) < (p:ℝ) ∧ (p:ℝ) ≤ Real.exp (2*((2:ℝ)^j*L^(ε/8))) ∧ p ∣ n\n    let typ := fun n : ℕ => 3*k ≤ ((Finset.range B).filter (fun j => hit j n)).card\n    ∀ p ∈ C, ¬ typ p ∧ ¬ typ (N-p)",
+      "plain_statement": {
+        "zh": "蓝队 · 中央候选全部进入双非典型掩码",
+        "en": "Blue · Central rough candidates lie in the double atypical mask"
+      },
+      "brief": {
+        "zh": "逐段证明右端低于 N^(1/5)，保留已证 Chowla 掩码的原量词。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Bound every band endpoint by N^(1/5). Use the same typicality predicate as the verified Chowla estimates. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-chowla-reflected-exceptional-pairs"
+      ],
+      "route": "liouville-dilation"
+    },
+    {
+      "id": "L-goldbach-blue-chen-signed-finite-bridge",
+      "statement": "by\n  classical\n  exact\n    let rough := fun z m : ℕ => m ≠ 0 ∧ ∀ p : ℕ, p.Prime → p ∣ m → z ≤ p\n    let band := fun z₀ z₁ m : ℕ => m.primeFactors.filter (fun q => z₀ ≤ q ∧ q < z₁)\n    let p3 := fun z₀ z₁ m : ℕ => rough z₀ m ∧ ArithmeticFunction.cardFactors m=3 ∧ (band z₀ z₁ m).card=1 ∧ ∀ q ∈ band z₀ z₁ m, ¬ q^2 ∣ m\n    let sq := fun z₀ z₁ m : ℕ => rough z₀ m ∧ ∃ q : ℕ, q.Prime ∧ z₀ ≤ q ∧ q < z₁ ∧ q^2 ∣ m\n    ∀ N z₀ z₁ : ℕ, 2 ≤ z₀ → z₀ ≤ z₁ → N < z₁^3 →\n    let P := (Finset.range N).filter Nat.Prime\n    ∀ (wm : ℕ → ℝ) (wp : ℕ → ℕ → ℝ),\n    (∀ p ∈ P, wm p ≤ if rough z₀ (N-p) then (1:ℝ) else 0) →\n    (∀ p ∈ P, ∀ q, (if rough z₀ ((N-p)/q) then (1:ℝ) else 0) ≤ wp p q ∧ 0 ≤ wp p q) →\n    let W := fun p => wm p-(1/2:ℝ)*∑ q ∈ band z₀ z₁ (N-p), wp p q\n    let M := ∑ p ∈ P, W p\n    let L := ∑ p ∈ P, W p*(-1:ℝ)^ArithmeticFunction.cardFactors (N-p)\n    let T := ((P.filter (fun p => p3 z₀ z₁ (N-p))).card:ℝ)\n    let E := ((P.filter (fun p => sq z₀ z₁ (N-p))).card:ℝ)\n    M-L ≤ 2*((P.filter (fun p => (N-p).Prime ∧ z₀ ≤ N-p)).card:ℝ)+T+E",
+      "plain_statement": {
+        "zh": "蓝队 · 有号 Chen 权的有限素数提取桥",
+        "en": "Blue · Finite signed Chen parity extraction bridge"
+      },
+      "brief": {
+        "zh": "按 Ω 奇偶、带内平方和不同带内素因子数分类。讨论 #8232 给出候选 Lean 证明，需平台验收。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Split by parity, band squares and the number of distinct band prime factors. Discussion 8232 supplies a candidate proof for platform verification. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-blue-chen-band-square-count",
+      "statement": "by\n  classical\n  exact\n    ∀ N z₀ z₁ : ℕ, 2 ≤ z₀ → z₀ ≤ z₁ →\n    (((Finset.range N).filter (fun p => p.Prime ∧ ∃ q : ℕ, q.Prime ∧ z₀ ≤ q ∧ q < z₁ ∧ q^2 ∣ N-p)).card:ℝ) ≤ (N:ℝ)/(z₀-1)",
+      "plain_statement": {
+        "zh": "蓝队 · Chen 切换带平方污染",
+        "en": "Blue · Bound the Chen band square error"
+      },
+      "brief": {
+        "zh": "反射单射后用整数平方整除的并集界及级数尾。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Use the injective reflection, a union bound on square divisors and a telescoping series tail. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-red-a-chen-nonnegative-budget",
+      "statement": "by\n  classical\n  exact\n    ∀ θ θsw M : ℝ, 0 < θ → 0 < θsw → 2/θ ≤ M → (2/θsw)*(M/2-1) < M/2 → 2*θ+θsw > 2",
+      "plain_statement": {
+        "zh": "红队 A · 非负平滑权的双分布水平障碍",
+        "en": "Red A · Distribution-level obstruction for the nonnegative budget"
+      },
+      "brief": {
+        "zh": "明确两条预算前提。θsw=θ 才推出 θ>2/3。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Keep both budget hypotheses. The equal-level special case gives θ>2/3. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-blue-chen-divisor-expansion",
+      "statement": "by\n  classical\n  exact\n    ∀ m z₀ z₁ : ℕ, 0 < m → 2 ≤ z₀ → z₀ ≤ z₁ →\n    ∀ a : ℕ → ℝ, ∀ b : ℕ → ℕ → ℝ,\n    let band := (Finset.Ico z₀ z₁).filter Nat.Prime\n    let W := (∑ d ∈ m.divisors, a d)-(1/2:ℝ)*∑ q ∈ band.filter (fun q => q ∣ m), ∑ d ∈ (m/q).divisors, b q d\n    W = ∑ d ∈ m.divisors, (a d-(1/2:ℝ)*∑ q ∈ band.filter (fun q => q ∣ d), b q (d/q))",
+      "plain_statement": {
+        "zh": "蓝队 · Chen 切换权的精确除数展开",
+        "en": "Blue · Exact divisor expansion of Chen switching weights"
+      },
+      "brief": {
+        "zh": "切换后乘积 d=q·e，允许 q 再次整除 e。写出实际系数。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Reindex by d=q·e. Allow q to divide e again. This defines the actual divisor coefficients. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-blue-chen-divisor-coeff-bound",
+      "statement": "by\n  classical\n  exact\n    ∀ d z₀ z₁ K : ℕ, 0 < d → 2 ≤ z₀ → z₀ ≤ z₁ → d < z₀^(K+1) →\n    ∀ a : ℕ → ℝ, ∀ b : ℕ → ℕ → ℝ, (∀ e, |a e| ≤ 1) → (∀ q e, |b q e| ≤ 1) →\n    |a d-(1/2:ℝ)*∑ q ∈ d.primeFactors.filter (fun q => z₀ ≤ q ∧ q < z₁), b q (d/q)| ≤ 1+(K:ℝ)/2",
+      "plain_statement": {
+        "zh": "蓝队 · Chen 展开系数的统一上界",
+        "en": "Blue · Uniform bound for Chen divisor coefficients"
+      },
+      "brief": {
+        "zh": "带中不同素因子数至多 K。用于模系数总变差，分解性另需验证。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "At most K distinct band primes divide d. Use this coefficient bound for the divisor sum. Factorability requires a separate input. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-red-a-chen-weight-total-variation",
+      "statement": "by\n  classical\n  exact\n    ∀ S C : Finset ℕ, C ⊆ S → ∀ W : ℕ → ℝ, (∀ p ∈ S, W p ≤ if p ∈ C then (1:ℝ) else 0) →\n    ∑ p ∈ S, |W p| ≤ 2*(C.card:ℝ)-∑ p ∈ S, W p",
+      "plain_statement": {
+        "zh": "红队 A · 有号 Chen 权的总变差预算",
+        "en": "Red A · Total variation budget for signed Chen weights"
+      },
+      "brief": {
+        "zh": "W≤粗筛指示时成立。要得量级仍须给质量上下界。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Use the upper bound by the rough indicator. The size estimate also needs bounds on the mass. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-moebius-square-small-ap-power"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "使用 masked_moment_window 的 j=0 和固定指数 1/640，支付真素数恢复误差。非单位余类至多一个素数。常数同时独立于 a,q,r,y。",
+        "en": "Use the fixed exponent 1/640 in the masked window estimate. Pay the prime recovery error. Handle nonunit classes separately. The constant is uniform in all window parameters."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-liouville-small-ap-power"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "用平方层 Möbius 前缀，在 K=floor(log N)^(1/1280) 截断。对中平方层用 Brun–Titchmarsh 和 1/φ(a²) 尾和，对大平方直接计数。",
+        "en": "Use the square-layer prefix estimate and truncate at floor(log N)^(1/1280). Bound the middle layers by Brun–Titchmarsh and the totient tail. Count the large squares directly."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-liouville-square-totient-tail"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "从 a/φ(a) 的除数展开求和，支撑上一题的平方尾。",
+        "en": "Expand a/φ(a) by divisors and sum. This supplies the square tail for the small-modulus Liouville estimate."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-liouville-loglog-rough"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "使用小模数 Liouville 界和素数定理控制 Q 与容斥项数，质量用小模数素数分布。先独立交付全窗 t=1 的目标。",
+        "en": "Use the small-modulus Liouville estimate and the prime number theorem to bound the modulus and the number of inclusion-exclusion terms. Prove the mass bound by prime distribution in small moduli."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-rough-fifth-upper-mass"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "以同一真实中央支撑应用上界筛，保留 N 的局部因子。",
+        "en": "Apply an upper sieve on the actual central support. Retain the local factor of N."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-chowla-rough-atypical-inclusion"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "逐段证明右端低于 N^(1/5)，保留已证 Chowla 掩码的原量词。",
+        "en": "Bound every band endpoint by N^(1/5). Use the same typicality predicate as the verified Chowla estimates."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-chen-signed-finite-bridge"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "按 Ω 奇偶、带内平方和不同带内素因子数分类。讨论 #8232 给出候选 Lean 证明，需平台验收。",
+        "en": "Split by parity, band squares and the number of distinct band prime factors. Discussion 8232 supplies a candidate proof for platform verification."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-chen-band-square-count"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "反射单射后用整数平方整除的并集界及级数尾。",
+        "en": "Use the injective reflection, a union bound on square divisors and a telescoping series tail."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-a-chen-nonnegative-budget"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "明确两条预算前提。θsw=θ 才推出 θ>2/3。",
+        "en": "Keep both budget hypotheses. The equal-level special case gives θ>2/3."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-chen-divisor-expansion"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "切换后乘积 d=q·e，允许 q 再次整除 e。写出实际系数。",
+        "en": "Reindex by d=q·e. Allow q to divide e again. This defines the actual divisor coefficients."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-chen-divisor-coeff-bound"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "带中不同素因子数至多 K。用于模系数总变差，分解性另需验证。",
+        "en": "At most K distinct band primes divide d. Use this coefficient bound for the divisor sum. Factorability requires a separate input."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-a-chen-weight-total-variation"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "W≤粗筛指示时成立。要得量级仍须给质量上下界。",
+        "en": "Use the upper bound by the rough indicator. The size estimate also needs bounds on the mass."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "蓝队 · 增长平方层和小模数的 Möbius 前缀 / 蓝队 · 平方尾求和后的小模数 Liouville 界 / 蓝队 · 平方模数倒欧拉函数尾和 / 蓝队 · 双对数粗筛后的逐目标奇偶平衡 / 蓝队 · 中央五次根粗筛的局部因子上界 / 蓝队 · 中央候选全部进入双非典型掩码 / 蓝队 · 有号 Chen 权的有限素数提取桥 / 蓝队 · Chen 切换带平方污染 / 红队 A · 非负平滑权的双分布水平障碍 / 蓝队 · Chen 切换权的精确除数展开 / 蓝队 · Chen 展开系数的统一上界 / 红队 A · 有号 Chen 权的总变差预算",
+    "en": "Blue · Uniform Möbius prefixes with growing square layers and small moduli / Blue · Power-log saving for reflected Liouville in small moduli / Blue · Uniform tail of reciprocal square totients / Blue · Pointwise parity balance after log-log rough sieving / Blue · Central fifth-root upper sieve mass / Blue · Central rough candidates lie in the double atypical mask / Blue · Finite signed Chen parity extraction bridge / Blue · Bound the Chen band square error / Red A · Distribution-level obstruction for the nonnegative budget / Blue · Exact divisor expansion of Chen switching weights / Blue · Uniform bound for Chen divisor coefficients / Red A · Total variation budget for signed Chen weights"
+  }
+}

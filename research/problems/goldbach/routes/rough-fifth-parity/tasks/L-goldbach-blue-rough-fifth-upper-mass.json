@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-blue-rough-fifth-upper-mass",
+  "statement": "by\n  classical\n  exact\n    let D := fun N : ℕ => ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n    ∃ K : ℝ, 0 < K ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5)\n    (C.card:ℝ) ≤ K*D N*N/(Real.log N)^2",
+  "plain_statement": {
+    "zh": "蓝队 · 中央五次根粗筛的局部因子上界",
+    "en": "Blue · Central fifth-root upper sieve mass"
+  },
+  "brief": {
+    "zh": "以同一真实中央支撑应用上界筛，保留 N 的局部因子。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Apply an upper sieve on the actual central support. Retain the local factor of N. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

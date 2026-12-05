@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-red-b-chen-signed-miss-budget",
+  "statement": "by\n  classical\n  exact\n    let rough := fun z m : ℕ => m ≠ 0 ∧ ∀ p : ℕ, p.Prime → p ∣ m → z ≤ p\n    let band := fun z₀ z₁ m : ℕ => m.primeFactors.filter (fun q => z₀ ≤ q ∧ q < z₁)\n    let p3 := fun z₀ z₁ m : ℕ => rough z₀ m ∧ ArithmeticFunction.cardFactors m=3 ∧ (band z₀ z₁ m).card=1 ∧ ∀ q ∈ band z₀ z₁ m, ¬ q^2 ∣ m\n    let sq := fun z₀ z₁ m : ℕ => rough z₀ m ∧ ∃ q : ℕ, q.Prime ∧ z₀ ≤ q ∧ q < z₁ ∧ q^2 ∣ m\n    ∀ N z₀ z₁ : ℕ, 2 ≤ z₀ → z₀ ≤ z₁ → N < z₁^3 →\n    let P := (Finset.range N).filter Nat.Prime\n    ∀ (wm : ℕ → ℝ) (wp : ℕ → ℕ → ℝ),\n    (∀ p ∈ P, wm p ≤ if rough z₀ (N-p) then (1:ℝ) else 0) →\n    (∀ p ∈ P, ∀ q, (if rough z₀ ((N-p)/q) then (1:ℝ) else 0) ≤ wp p q ∧ 0 ≤ wp p q) →\n    let W := fun p => wm p-(1/2:ℝ)*∑ q ∈ band z₀ z₁ (N-p), wp p q\n    let M := ∑ p ∈ P, W p\n    let L := ∑ p ∈ P, W p*(-1:ℝ)^ArithmeticFunction.cardFactors (N-p)\n    let T := ((P.filter (fun p => p3 z₀ z₁ (N-p))).card:ℝ)\n    let E := ((P.filter (fun p => sq z₀ z₁ (N-p))).card:ℝ)\n    (∀ p ∈ P, ¬ (N-p).Prime) → M-T-E ≤ L",
+  "plain_statement": {
+    "zh": "红队 B · 真实漏点的有号 Chen 必要预算",
+    "en": "Red B · Necessary signed Chen budget at a true miss"
+  },
+  "brief": {
+    "zh": "在同一真素数支撑、同一权上取漏点，有限桥的素数项消失。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Use a true miss on the same prime support with the same weights. The prime term in the finite bridge vanishes. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

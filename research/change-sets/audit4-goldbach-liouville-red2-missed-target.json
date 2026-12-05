@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "a487d21a933eb12d4a4e1e4593062d1a8a1c080c",
+  "request_id": "audit4-goldbach-liouville-red2-missed-target",
+  "parent": {
+    "id": "L-goldbach-liouville-red2-missed-target",
+    "statement_sha256": "508018ec26fff19b8080831d9f83a0fd9076ea6aff81e1743e7f07fc9a2bc3d3"
+  },
+  "motivation": {
+    "zh": "红队 B · 超预算见证的粗筛余集贡献 / 红队 B · 漏点三点阻尼的锐性有限证书 / 红队 B · 真实漏点的有号 Chen 必要预算",
+    "en": "Red B · Witness contribution outside the central rough set / Red B · Sharp three-node damping certificate for a missed target / Red B · Necessary signed Chen budget at a true miss"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-red-rough-fifth-window-remainder",
+      "statement": "by\n  classical\n  exact\n    ∀ N : ℕ, 4 ≤ N → Even N →\n    let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5)\n    ∀ S : Finset ℕ, S ⊆ Finset.range N → ∀ w : ℕ → ℝ, (∀ p ∈ S, |w p| ≤ 1) →\n    let E := (((Finset.range N).filter Nat.Prime).card:ℝ)/Real.log (Real.log ((N:ℝ)+16))\n    E < |∑ p ∈ S, w p| → E-(C.card:ℝ) < |∑ p ∈ S \\ C, w p|",
+      "plain_statement": {
+        "zh": "红队 B · 超预算见证的粗筛余集贡献",
+        "en": "Red B · Witness contribution outside the central rough set"
+      },
+      "brief": {
+        "zh": "红二任意窗口的超预算必须由粗筛外的剩余部分支付。结合中央质量上界比较两个尺度。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "A violating window must receive its excess from outside the central rough support. Combine with the upper sieve mass to compare the scales. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-red-b-rough-three-damping",
+      "statement": "by\n  classical\n  exact\n    (∀ T : ℕ → ℝ, (∀ j, 1 ≤ j → j ≤ 4 → 0 ≤ T j) → T 1 = 0 →\n    let G := fun t : ℝ => ∑ j ∈ Finset.Icc 1 4, T j*(-t)^j\n    let M := ∑ j ∈ Finset.Icc 1 4, T j\n    135*G (1/3)-54*G (2/3)+10*G 1 = M ∧ M/199 ≤ max |G (1/3)| (max |G (2/3)| |G 1|)) ∧\n    (∃ T : ℕ → ℝ, T 1=0 ∧ T 2=139 ∧ T 3=396 ∧ T 4=261 ∧\n    let G := fun t : ℝ => ∑ j ∈ Finset.Icc 1 4, T j*(-t)^j\n    G (1/3)=4 ∧ G (2/3) = -4 ∧ G 1=4)",
+      "plain_statement": {
+        "zh": "红队 B · 漏点三点阻尼的锐性有限证书",
+        "en": "Red B · Sharp three-node damping certificate for a missed target"
+      },
+      "brief": {
+        "zh": "真实漏点在 C_N 上令 T1=0，Ω≤4。由三节点恒等式推出至少 M/199；锐性只要求抽象层计数。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "A true miss has T1=0 on the central support and Ω≤4. The identity yields M/199. The sharpness witness concerns abstract layer counts. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-rough-fifth-bridge"
+      ],
+      "route": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-red-b-chen-signed-miss-budget",
+      "statement": "by\n  classical\n  exact\n    let rough := fun z m : ℕ => m ≠ 0 ∧ ∀ p : ℕ, p.Prime → p ∣ m → z ≤ p\n    let band := fun z₀ z₁ m : ℕ => m.primeFactors.filter (fun q => z₀ ≤ q ∧ q < z₁)\n    let p3 := fun z₀ z₁ m : ℕ => rough z₀ m ∧ ArithmeticFunction.cardFactors m=3 ∧ (band z₀ z₁ m).card=1 ∧ ∀ q ∈ band z₀ z₁ m, ¬ q^2 ∣ m\n    let sq := fun z₀ z₁ m : ℕ => rough z₀ m ∧ ∃ q : ℕ, q.Prime ∧ z₀ ≤ q ∧ q < z₁ ∧ q^2 ∣ m\n    ∀ N z₀ z₁ : ℕ, 2 ≤ z₀ → z₀ ≤ z₁ → N < z₁^3 →\n    let P := (Finset.range N).filter Nat.Prime\n    ∀ (wm : ℕ → ℝ) (wp : ℕ → ℕ → ℝ),\n    (∀ p ∈ P, wm p ≤ if rough z₀ (N-p) then (1:ℝ) else 0) →\n    (∀ p ∈ P, ∀ q, (if rough z₀ ((N-p)/q) then (1:ℝ) else 0) ≤ wp p q ∧ 0 ≤ wp p q) →\n    let W := fun p => wm p-(1/2:ℝ)*∑ q ∈ band z₀ z₁ (N-p), wp p q\n    let M := ∑ p ∈ P, W p\n    let L := ∑ p ∈ P, W p*(-1:ℝ)^ArithmeticFunction.cardFactors (N-p)\n    let T := ((P.filter (fun p => p3 z₀ z₁ (N-p))).card:ℝ)\n    let E := ((P.filter (fun p => sq z₀ z₁ (N-p))).card:ℝ)\n    (∀ p ∈ P, ¬ (N-p).Prime) → M-T-E ≤ L",
+      "plain_statement": {
+        "zh": "红队 B · 真实漏点的有号 Chen 必要预算",
+        "en": "Red B · Necessary signed Chen budget at a true miss"
+      },
+      "brief": {
+        "zh": "在同一真素数支撑、同一权上取漏点，有限桥的素数项消失。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Use a true miss on the same prime support with the same weights. The prime term in the finite bridge vanishes. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-rough-fifth-window-remainder"
+      ],
+      "output": "L-goldbach-liouville-red2-missed-target",
+      "explanation": {
+        "zh": "红二任意窗口的超预算必须由粗筛外的剩余部分支付。结合中央质量上界比较两个尺度。",
+        "en": "A violating window must receive its excess from outside the central rough support. Combine with the upper sieve mass to compare the scales."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-b-rough-three-damping"
+      ],
+      "output": "L-goldbach-liouville-red2-missed-target",
+      "explanation": {
+        "zh": "真实漏点在 C_N 上令 T1=0，Ω≤4。由三节点恒等式推出至少 M/199；锐性只要求抽象层计数。",
+        "en": "A true miss has T1=0 on the central support and Ω≤4. The identity yields M/199. The sharpness witness concerns abstract layer counts."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-red-b-chen-signed-miss-budget"
+      ],
+      "output": "L-goldbach-liouville-red2-missed-target",
+      "explanation": {
+        "zh": "在同一真素数支撑、同一权上取漏点，有限桥的素数项消失。",
+        "en": "Use a true miss on the same prime support with the same weights. The prime term in the finite bridge vanishes."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "红队 B · 超预算见证的粗筛余集贡献 / 红队 B · 漏点三点阻尼的锐性有限证书 / 红队 B · 真实漏点的有号 Chen 必要预算",
+    "en": "Red B · Witness contribution outside the central rough set / Red B · Sharp three-node damping certificate for a missed target / Red B · Necessary signed Chen budget at a true miss"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-blue-chen-band-square-count",
+  "statement": "by\n  classical\n  exact\n    ∀ N z₀ z₁ : ℕ, 2 ≤ z₀ → z₀ ≤ z₁ →\n    (((Finset.range N).filter (fun p => p.Prime ∧ ∃ q : ℕ, q.Prime ∧ z₀ ≤ q ∧ q < z₁ ∧ q^2 ∣ N-p)).card:ℝ) ≤ (N:ℝ)/(z₀-1)",
+  "plain_statement": {
+    "zh": "蓝队 · Chen 切换带平方污染",
+    "en": "Blue · Bound the Chen band square error"
+  },
+  "brief": {
+    "zh": "反射单射后用整数平方整除的并集界及级数尾。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Use the injective reflection, a union bound on square divisors and a telescoping series tail. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

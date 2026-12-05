@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-blue-linnik-five-short-major-mass",
+  "statement": "by\n  classical\n  exact\n    let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\n    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n    let L := Nat.log 2 n / 20\n    let D := ((Finset.Icc 1 L).powersetCard 5).image (fun J => ∑ j ∈ J, 2^j)\n    let S := fun t : ℝ => ∑ p ∈ (Finset.range (n+1)).filter Nat.Prime, (Real.log p:ℂ)*E ((p:ℝ)*t)\n    let G := fun t : ℝ => ∑ d ∈ D.filter (fun d => d < n), E ((d:ℝ)*t)\n    let Q := Nat.log 2 (n+2)^2\n    let A := {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ Q ∧ a ≤ q ∧ a.Coprime q ∧ |t-(a:ℝ)/q| ≤ (Q:ℝ)/(q*(n:ℝ))}\n    c*(n:ℝ)*(L:ℝ)^5 ≤ (intervalIntegral (A.indicator (fun t => (S t)^2*G t*E (-(n:ℝ)*t))) 0 1 MeasureTheory.volume).re",
+  "plain_statement": {
+    "zh": "蓝队 · 短五幂位移的主弧正贡献",
+    "en": "Blue · Major-arc mass for the short five-power kernel"
+  },
+  "brief": {
+    "zh": "使用五个互异指数的去重核与完整真素数权，后续须支付同一截断的次弧负预算。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Use the deduplicated five-distinct-exponent kernel and full prime weights. The remaining negative minor-arc budget must use this cutoff. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://www.goldbach.tech/api/task?lemma=L-goldbach-red-team-b-linnik-five-short-first-moment",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-blue-rough-strip-squarefree-dyadic",
+  "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5)\n    ∀ j : ℕ,\n    let F := (Finset.Icc (2^j) (2^(j+1)-1)).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n    (∑ s ∈ F, max 0 (-(∑ p ∈ (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ (N-p).minFac=s ∧ Squarefree (N-p)), (ArithmeticFunction.moebius (N-p):ℝ)))) ≤ (C.card:ℝ)/(6*(Nat.log 2 N+1))",
+  "plain_statement": {
+    "zh": "蓝队 · 六至五次根首因子带的平方自由分段预算",
+    "en": "Blue · Squarefree least-factor strip on dyadic bands"
+  },
+  "brief": {
+    "zh": "固定一个二进带控制单侧误差。至多 log₂ N+1 带，非平方自由项的 Möbius 值为零。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Control one dyadic band with a summable budget. There are at most log₂ N+1 bands. The Möbius function vanishes off the squarefree layer. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

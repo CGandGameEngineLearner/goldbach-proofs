@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-blue-liouville-small-ap-power",
+  "statement": "by\n  classical\n  exact\n    ∃ K : ℝ, 0 < K ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let P := (Finset.range (N-1)).filter Nat.Prime\n    ∀ y q r : ℕ, y ≤ N-2 → 1 ≤ q → (q:ℝ) ≤ Real.log N → r < q →\n    |∑ p ∈ P.filter (fun p => p ≤ y ∧ p % q = r), (ArithmeticFunction.liouville (N-p) : ℝ)| ≤ K*N/(Real.log N)^(1+1/1280:ℝ)",
+  "plain_statement": {
+    "zh": "蓝队 · 平方尾求和后的小模数 Liouville 界",
+    "en": "Blue · Power-log saving for reflected Liouville in small moduli"
+  },
+  "brief": {
+    "zh": "用平方层 Möbius 前缀，在 K=floor(log N)^(1/1280) 截断。对中平方层用 Brun–Titchmarsh 和 1/φ(a²) 尾和，对大平方直接计数。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Use the square-layer prefix estimate and truncate at floor(log N)^(1/1280). Bound the middle layers by Brun–Titchmarsh and the totient tail. Count the large squares directly. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

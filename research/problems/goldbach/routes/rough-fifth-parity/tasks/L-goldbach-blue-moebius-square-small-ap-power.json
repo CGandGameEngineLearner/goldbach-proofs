@@ -1,0 +1,25 @@
+{
+  "id": "L-goldbach-blue-moebius-square-small-ap-power",
+  "statement": "by\n  classical\n  exact\n    ∃ K : ℝ, 0 < K ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let P := (Finset.range (N-1)).filter Nat.Prime\n    ∀ y a q r : ℕ, y ≤ N-2 → 1 ≤ a → (a:ℝ) ≤ Real.log N → 1 ≤ q → (q:ℝ) ≤ Real.log N → r < q →\n    |∑ p ∈ P.filter (fun p => p ≤ y ∧ p % q = r ∧ a^2 ∣ N-p), (ArithmeticFunction.moebius ((N-p)/a^2) : ℝ)| ≤ K*N/(Real.log N)^(1+1/640:ℝ)",
+  "plain_statement": {
+    "zh": "蓝队 · 增长平方层和小模数的 Möbius 前缀",
+    "en": "Blue · Uniform Möbius prefixes with growing square layers and small moduli"
+  },
+  "brief": {
+    "zh": "使用 masked_moment_window 的 j=0 和固定指数 1/640，支付真素数恢复误差。非单位余类至多一个素数。常数同时独立于 a,q,r,y。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Use the fixed exponent 1/640 in the masked window estimate. Pay the prime recovery error. Handle nonunit classes separately. The constant is uniform in all window parameters. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-goldbach-liouville-reflected-moments"
+  ],
+  "role": "target",
+  "imports": [
+    "Conjectures.Goldbach.LiouvilleReflectedMoments"
+  ],
+  "challenge_only": false,
+  "claims_closed": false
+}

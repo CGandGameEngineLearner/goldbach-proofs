@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-blue-power4-triple-defect-band",
+  "statement": "by\n  classical\n  exact\n    ∀ ε : ℝ, 0 < ε →\n        ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 M →\n          let wt := fun (k : ℕ) (x : Fin 3 → (↥A)) => ∑ i, ((x i : ℕ) : ℤ)^k\n          ∀ H : ℕ, 1 ≤ H →\n          let triples := (Finset.univ : Finset ((Fin 3 → (↥A)) × (Fin 3 → (↥A))))\n          ((triples.filter (fun z => wt 4 z.1 = wt 4 z.2 ∧\n            (∀ i j, z.1 i ≠ z.2 j) ∧ (M : ℝ)^(1/8 : ℝ) <\n              ((wt 2 z.1 - wt 2 z.2).natAbs : ℝ) ∧ H ≤ ((wt 2 z.1 - wt 2 z.2).natAbs : ℝ) ∧ ((wt 2 z.1 - wt 2 z.2).natAbs : ℝ) < 2*(H:ℝ))).card : ℝ) ≤\n            C * (M : ℝ)^(1/8 + ε) * (A.card : ℝ)^3",
+  "plain_statement": {
+    "zh": "蓝队 · 4 次碰撞的单个大差二进带",
+    "en": "Blue · Power 4 triple collisions on one large defect band"
+  },
+  "brief": {
+    "zh": "按实际差值纤维求和。取 ε/2 后合并 O(log M) 个带，恢复已有大差目标。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Average over actual defect fibers. Use ε/2 and sum O(log M) bands to recover the large-defect target. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8219",
+  "program": "exceptions",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-red-rough-fifth-window-remainder",
+  "statement": "by\n  classical\n  exact\n    ∀ N : ℕ, 4 ≤ N → Even N →\n    let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5)\n    ∀ S : Finset ℕ, S ⊆ Finset.range N → ∀ w : ℕ → ℝ, (∀ p ∈ S, |w p| ≤ 1) →\n    let E := (((Finset.range N).filter Nat.Prime).card:ℝ)/Real.log (Real.log ((N:ℝ)+16))\n    E < |∑ p ∈ S, w p| → E-(C.card:ℝ) < |∑ p ∈ S \\ C, w p|",
+  "plain_statement": {
+    "zh": "红队 B · 超预算见证的粗筛余集贡献",
+    "en": "Red B · Witness contribution outside the central rough set"
+  },
+  "brief": {
+    "zh": "红二任意窗口的超预算必须由粗筛外的剩余部分支付。结合中央质量上界比较两个尺度。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "A violating window must receive its excess from outside the central rough support. Combine with the upper sieve mass to compare the scales. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}
