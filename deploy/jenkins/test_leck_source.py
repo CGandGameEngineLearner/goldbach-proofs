@@ -83,6 +83,25 @@ class JudgeContract(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(judge.JudgeError):
                 self.decode({**r, "inspection": {**r["inspection"], field: wrong}}, kind="reduce")
 
+        self.goal = "let n : Nat := 0\nn = n -- frozen parent"
+        wrapped = "(1 = 1) → (2 = 2) → (\nlet n : Nat := 0\nn = n -- frozen parent\n)"
+        r["goal_source"]["text"] = wrapped
+        manifest, _, effective_hash, _, _ = self.decode(r, kind="reduce")
+        self.assertEqual(effective_hash, judge.sha(wrapped.encode()))
+        r["goal_source"]["text"] = " → ".join(f"({p})" for p in [*children, self.goal])
+        with self.assertRaisesRegex(judge.JudgeError, "different proposition"):
+            self.decode(r, kind="reduce")
+
+        name = "Conjectures.Cuts.Cut" + "f" * 24
+        gap = {"id": "L-example", "module": name, "file": "lean/" + module_path(name), "statement": self.goal}
+        manifest["source_judge"] = {"statement": judge.sha(self.goal.encode()), "effective": effective_hash}
+        record = {"lemma_id": gap["id"], "kind": "cut", "module": name, "manifest": manifest}
+        with patch("prepare_proof.generated_task", return_value={"gap": gap}):
+            self.assertEqual(merge_proofs.resolve_record_target(record, self.root), (gap["file"], name))
+            manifest["children"] = children[::-1]
+            with self.assertRaisesRegex(ValueError, "proposition changed"):
+                merge_proofs.resolve_record_target(record, self.root)
+
     def test_refutation_binds_the_operator_and_the_frozen_catalogue_proposition(self):
         r = copy.deepcopy(self.report)
         source = r.pop("goal_source")

@@ -19,6 +19,19 @@ def module_path(module):
     return module.replace(".", "/") + ".lean"
 
 
+def cut_goal_text(children, statement):
+    """Reconstruct the witnessed text from Leck's GoalSource::implication_text."""
+    if not children:
+        return statement
+
+    def grouped(term):
+        if "\n" in term or "--" in term:
+            return f"(\n{term}\n)"
+        return f"({term})"
+
+    return " → ".join(grouped(term) for term in (*children, statement))
+
+
 def trusted_source(project, module):
     """The source file of a trusted module inside the prepared project."""
     root = Path(project) / GRH_SRC if GRH_MODULE.fullmatch(module) else Path(project)

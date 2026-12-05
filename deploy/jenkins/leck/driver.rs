@@ -134,12 +134,7 @@ fn judge(
                 (2..=4).contains(&premises.len()),
                 "invalid inspected premise count"
             );
-            let effective = premises
-                .iter()
-                .chain(std::iter::once(&statement))
-                .map(|p| format!("({p})"))
-                .collect::<Vec<_>>()
-                .join(" → ");
+            let effective = parent.source().implication_text(&premises);
             inspection = Some(inspected);
             match checked.prepare_goal(&effective) {
                 Ok(goal) => Some(goal),

@@ -28,9 +28,8 @@ private unsafe def reduction (v : Leck.VerifiedModule) (thm : TheoremVal) (origi
     (stmtEnv : Environment) : IO (Except String (Array (Expr × String))) := do
   unless original.levels.length == thm.levelParams.length do
     return .error (refusal "statement" "universe arity differs")
-  -- CheckLemma elaborates the catalogue statement as a theorem. Lean applies letToHave
-  -- to theorem headers, while Leck freezes an axiom header. Match the theorem's structural
-  -- representation for reduceShape without changing the frozen goal or the submitted type.
+  -- CheckLemma uses a theorem header for the catalogue statement. Apply the same letToHave
+  -- normalization to the frozen proposition for reduceShape's structural comparison.
   let header ← runMetaIn stmtEnv (Meta.letToHave original.type)
   let recorded := header.instantiateLevelParams original.levels (thm.levelParams.map mkLevelParam)
   let others := v.input.constants.filter (·.name != v.name)

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from artifact_digests import file_digest, module_digests
 from leck_authority import HEX, LIB, authority_id, digest, load_authority
-from verdict_manifest import MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
+from verdict_manifest import MODULE, PROOF_MODULE, build_manifest, cut_goal_text, module_path, trusted_source
 
 
 POLICY = "goldbach.source/v1"
@@ -214,7 +214,7 @@ def decode(result, module, kind, stmt, expected, proof, project, request_id, fou
                     or ins["inspector"] != INSPECTOR or ins["reference"] != reference
                     or ins["value"] != manifest["children"]):
                 raise JudgeError("Cut inspection differs from the witnessed premises")
-            expected = " → ".join(f"({p})" for p in [*manifest["children"], stmt])
+            expected = cut_goal_text(manifest["children"], stmt)
         if kind != "refute" and ("goal_application" in r
                 or r["goal_source"] != {"format": 1, "foundation": foundation, "text": expected}
                 or r["goal"] != row["effective_goal"] or (kind == "check" and r["goal"] != reference)):
