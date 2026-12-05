@@ -35818,6 +35818,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1194",
+        "plain_statement": {
+          "zh": "Erdős #1194 · 唯一差表示中较大端点的增长判据",
+          "en": "Erdős #1194 · A growth criterion for larger endpoints in perfect difference sets"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1194 。唯一差表示中较大端点的增长判据。 aₙ 是差 n 的唯一表示中较大的端点。对每个单调候选增长率给出有限冲突计数判据，并分别给出对数下界及一个全局三次端点构造。",
+          "en": "Let $A\\subset\\mathbb{N}$ be such that every integer $n\\geq 1$ can be written uniquely as $a_n-b_n$ for some $a_n,b_n\\in A$. How fast must $a_n/n$ increase? Original question: https://www.erdosproblems.com/1194 The quantity aₙ is the larger endpoint of the unique representation of difference n. A finite conflict count characterizes the forced rates, together with an infinitely-often logarithmic ratio bound and a construction with cubic endpoints."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet perfect (A : Set ℕ) : Prop := 0 ∉ A ∧\n  ∀ d : ℕ, 0 < d → ∃! x : ℕ, x ∈ A ∧ x+d ∈ A\nlet forced (G : ℕ → ℝ) : Prop := ∀ A : Set ℕ, perfect A →\n  ∃ c : ℝ, 0 < c ∧ Set.Infinite {d : ℕ | 0 < d ∧\n    ∃ x ∈ A, x+d ∈ A ∧ c * G d * d ≤ (x+d : ℕ)}\nlet count (B : ℕ → ℕ) (t : ℕ) : ℤ :=\n  let D := Finset.Icc 1 t\n  let V := D.biUnion (fun d => (Finset.Icc 1 (B d-d)).image (fun x => (d,x)))\n  let bad (T : Finset (ℕ × ℕ)) : Prop :=\n    let E := T.biUnion (fun (d,x) => ({x,x+d} : Finset ℕ))\n    ∃ x ∈ E, ∃ y ∈ E, ∃ u ∈ E, ∃ v ∈ E, x < y ∧ u < v ∧ x ≠ u ∧ y-x = v-u\n  let blocks := V.powerset.filter (fun T => T.card ≤ 4 ∧ bad T)\n  ∑ J ∈ blocks.powerset,\n    let S := J.biUnion id\n    if Set.InjOn Prod.fst (S : Set (ℕ × ℕ)) then\n      (-1 : ℤ)^J.card * ∏ d ∈ D.filter (fun d => d ∉ S.image Prod.fst), ((B d - d : ℕ) : ℤ)\n    else 0\n(∀ G : ℕ → ℝ, Monotone G → (forced G ↔\n  ∀ B : ℕ → ℕ, (∀ c : ℝ, 0 < c → ∀ᶠ d : ℕ in atTop, (B d : ℝ) < c * G d * d) →\n    ∃ t : ℕ, count B t = 0)) ∧\nforced (fun d => Real.log d) ∧\n(∃ A : Set ℕ, perfect A ∧ ∃ C : ℝ, 0 < C ∧\n  ∀ d : ℕ, 0 < d → ∃ x ∈ A, x+d ∈ A ∧ ((x+d : ℕ) : ℝ) ≤ C * (d : ℝ)^3)\n)",
+        "source": "https://www.erdosproblems.com/1194",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1194.lean",
+        "module": "Conjectures.Erdos.P1194",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1199",
         "statement": "letI := Classical.propDecidable;\nopen Pointwise in\n∀ (color : ℕ → Fin 2), ∃ (A : Set ℕ),\n    A.Infinite ∧ ∀ n ∈ (A+A), ∀ m ∈ (A+A), color n = color m",
         "plain_statement": {
@@ -43298,6 +43318,12 @@
             "id": "L-erdos-p1192",
             "zh": "Erdős #1192 · 加法基的表示函数",
             "en": "Erdős #1192 · Does there exist, for all $r\\geq 2$, a basis $A$ of order $r$ (so that $f_r(n)>0$ for all large $n$) such that $$\\sum_{n\\leq x}f_r(n)^2 \\ll x$$ for all $x$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1194",
+            "zh": "Erdős #1194 · 唯一差表示中较大端点的增长判据",
+            "en": "Erdős #1194 · A growth criterion for larger endpoints in perfect difference sets",
             "route_source": "problems"
           },
           {
