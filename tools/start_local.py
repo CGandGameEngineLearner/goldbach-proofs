@@ -23,7 +23,7 @@ PORT = 18443
 URL = f"https://localhost:{PORT}"
 MODULES = (
     "server.py", "desk.py", "reductions.py", "landau.py", "presence.py",
-    "zhihu_oauth.py", "github_identity.py", "sponsors.py",
+    "zhihu_oauth.py", "github_identity.py", "sponsors.py", "eventlog.py",
 )
 
 

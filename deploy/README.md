@@ -133,3 +133,18 @@ PR 作者在登记提交后用 `/goldbach-check <gap>` 触发 Jenkins 正式裁�
 未捕获异常和读超时导致的断连不会经过响应流程，因此不在统计内，**本指标不能作为可用性判据**。`/api/presence` 和 `/api/track` 是 200 响应，只看总数时心跳和健康检查会抬高读数，可按 `requests.by_endpoint` 扣减。
 
 计数保存在进程内存中，不落盘，**服务重启后清零**。QPS 按两次采样的 `requests.total` 差值除以 `uptime_seconds` 差值计算；采样跨越重启时（`started_at` 变化）应丢弃该次差值。接口只暴露聚合计数，不含访问者标识和原始路径。
+
+## 错误与异常日志
+
+`deploy/eventlog.py` 把错误和异常写入 `StateDirectory/logs/events-YYYYmmdd-HH.jsonl`，按 UTC 小时切分，一行一个 JSON 对象。文件不自动清理，由运维按需删除。该模块随站点发布到 `/opt/goldbach-web/`，已列入 `deploy/publish_site.py` 的 `RUNTIME`。记录内容：
+
+| `kind` | 触发场景 |
+| --- | --- |
+| `response` | 状态码 ≥ 400 的响应，含状态码、方法、路径 |
+| `error` | `log_error` 调用点，包括存储不可用和计数器故障 |
+| `exception` | `Server.handle_error` 捕获的未处理异常，带 traceback |
+| `connection` | 客户端断开、超时等连接异常 |
+
+路径只保留路由部分，查询串不落盘，避免记录令牌。正常请求不写日志。
+
+合并分析用 `python3 deploy/log_summary.py [日志目录] [--hours N] [--since EPOCH] [--top N] [--json]`，默认读取 `$STATE_DIRECTORY/logs`，输出按类型、状态码、错误信息和路径的汇总。
