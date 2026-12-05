@@ -86,15 +86,22 @@ class CanaryConfidentialityTests(unittest.TestCase):
             sb = sandbox_mod.BubblewrapSandbox(
                 lean_dir=None, probe_dir=probe_dir)
             home = Path.home()
+            # Credential surfaces a hostile maintainer's machine plausibly has:
+            # SSH keys, cloud CLIs, Git credentials, API tokens, browser
+            # profiles and the SSH agent socket (via env). None may be visible.
             script = (
                 "found=0; "
                 f"for p in '{home}/.ssh' '{home}/.aws/credentials' "
-                f"'{home}/.config/gcloud' '{home}/.netrc' '{home}/.gnupg'; do "
-                'if [ -e "$p" ]; then found=1; fi; done; echo found=$found'
+                f"'{home}/.config/gcloud' '{home}/.netrc' '{home}/.gnupg' "
+                f"'{home}/.git-credentials' '{home}/.local/share/gh' "
+                f"'{home}/.config/chromium' '{home}/.mozilla'; do "
+                'if [ -e "$p" ]; then found=1; echo "VISIBLE:$p"; fi; done; '
+                "echo found=$found"
             )
             code, out, _ = _run_inside(sb, ["sh", "-c", script])
             self.assertEqual(code, 0)
             self.assertIn("found=0", out)
+            self.assertNotIn("VISIBLE:", out)
 
     @requires_bwrap
     def test_host_home_is_not_visible(self):
