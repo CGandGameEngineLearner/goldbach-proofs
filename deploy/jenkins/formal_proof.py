@@ -286,6 +286,18 @@ def _remove_bundle_if_unused(db, job_id, head, bundle_dir):
             db.commit()
 
 
+def _cleanup_after_verdict(db, job_id, head, bundle_dir, *, verdict, is_shared):
+    """Best-effort post-verdict cleanup that never overrides an already-persisted verdict."""
+    try:
+        if verdict == "ACCEPTED":
+            if not is_shared:
+                (bundle_dir / "proof.kproof").unlink(missing_ok=True)
+        elif verdict == "REJECTED":
+            _remove_bundle_if_unused(db, job_id, head, bundle_dir)
+    except Exception:
+        logging.warning("Best-effort cleanup after %s verdict failed for %s", verdict, head, exc_info=True)
+
+
 def _notify_bundle(on_bundle, handle, gap, head, *, kind, module, statement_sha256, shared, job_id):
     if on_bundle is None or shared:
         return
@@ -468,7 +480,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                         )
                 enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
                              "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
-                _remove_bundle_if_unused(db, job_id, head, bundle_dir)
+                _cleanup_after_verdict(db, job_id, head, bundle_dir, verdict="REJECTED", is_shared=is_shared)
                 return run_id
         finally:
             (work / "proof.kproof").unlink(missing_ok=True)
@@ -559,11 +571,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
 
     enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
                  "verdict": verdict, "manifest": manifest, "run_id": run_id, "run_attempt": 1})
-    if verdict == "ACCEPTED":
-        if not is_shared:
-            (bundle_dir / "proof.kproof").unlink(missing_ok=True)
-    elif verdict == "REJECTED":
-        _remove_bundle_if_unused(db, job_id, head, bundle_dir)
+    _cleanup_after_verdict(db, job_id, head, bundle_dir, verdict=verdict, is_shared=is_shared)
     return run_id
 
 

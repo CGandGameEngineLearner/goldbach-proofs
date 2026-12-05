@@ -1785,6 +1785,52 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 )
             formal_proof._remove_bundle_if_unused(db, 60, sole_head, subs / sole_head)
             self.assertTrue((subs / sole_head / "proof.lean").is_file())
+
+            # 4d) Best-effort post-verdict cleanup I/O failure NEVER overrides persisted ACCEPTED/REJECTED verdict
+            # (so runner exit code stays 0/1 and ACCEPTED builds remain eligible for merge_proofs).
+            io_head_ok = "5" * 40
+            mk_bundle(66, io_head_ok)
+            w66 = root / "w66"
+            w66.mkdir()
+            orig_unlink = Path.unlink
+
+            def fail_kproof_unlink(path_self, *args, **kwargs):
+                if path_self == subs / io_head_ok / "proof.kproof":
+                    raise OSError("EIO removing kproof")
+                return orig_unlink(path_self, *args, **kwargs)
+
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_diagnostic"), \
+                 patch("formal_proof.verify", return_value={"ok": True}), \
+                 patch.object(Path, "unlink", fail_kproof_unlink):
+                run66 = judge(
+                    db, None, 66, w66, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=subs,
+                )
+            p66 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=? AND attempt=1", (run66,)).fetchone()[0])
+            self.assertEqual(p66["verdict"], "ACCEPTED")
+            self.assertTrue((subs / io_head_ok / "proof.lean").is_file())
+
+            io_head_rej = "4" * 40
+            mk_bundle(67, io_head_rej)
+            w67 = root / "w67"
+            w67.mkdir()
+            with patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_diagnostic"), \
+                 patch("formal_proof.verify", side_effect=formal_proof.ProofRejected("rejected")), \
+                 patch("formal_proof._remove_bundle_if_unused", side_effect=OSError("EIO removing bundle")):
+                run67 = judge(
+                    db, None, 67, w67, root, root, root,
+                    desk_url="https://desk.example", secret=SECRET,
+                    submissions_dir=subs,
+                )
+            p67 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=? AND attempt=1", (run67,)).fetchone()[0])
+            self.assertEqual(p67["verdict"], "REJECTED")
             db.close()
 
         # 5) Custom context-manager guard whose acquire(blocking, timeout) returns None keeps __enter__/__exit__
