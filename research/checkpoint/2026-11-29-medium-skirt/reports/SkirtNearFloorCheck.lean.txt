@@ -1,0 +1,239 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:180:44: warning: Variable name `hH` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hH
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:255:31: warning: Variable name `hqQ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hqQ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:255:45: warning: Variable name `hrQ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hrQ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:270:64: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:270:64: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:710:8: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:725:10: warning: Unused tactic linter: `push_cast` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1502:23: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1521:23: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1523:40: warning: This simp argument is unused:
+  mul_pow
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [div_eq_mul_inv, mul_inv, inv_pow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1523:49: warning: This simp argument is unused:
+  inv_pow
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [div_eq_mul_inv, mul_inv, mul_pow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1537:23: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1540:49: warning: This simp argument is unused:
+  inv_pow
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [div_eq_mul_inv, mul_inv, mul_pow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1568:38: warning: This simp argument is unused:
+  mul_pow
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [div_eq_mul_inv, mul_inv, inv_pow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1568:47: warning: This simp argument is unused:
+  inv_pow
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [div_eq_mul_inv, mul_inv, mul_pow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1643:30: warning: This simp argument is unused:
+  ArithmeticFunction.one_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1667:65: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1811:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1833:30: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:1837:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:2044:19: warning: Variable name `hk` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hk
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:2120:31: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:2120:45: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:2120:31: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:2120:45: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:2471:49: warning: `mul_le_one₀` has been deprecated: No replacement, use constituent lemmas from proof.
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:2689:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:2699:40: warning: Variable name `hp` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hp
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:2975:26: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4006:42: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4006:42: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4086:35: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4086:53: warning: `Set.mem_diff` has been deprecated: Use `Set.mem_sdiff` instead
+
+Hint: Replace the deprecated name:
+  Set.mem_s̲diff
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4069:18: warning: Variable name `hQ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hQ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4179:53: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4325:46: warning: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4325:50: warning: Unused tactic linter: `norm_cast` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4325:50: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4344:44: warning: This simp argument is unused:
+  Int.cast_sub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_mul, frontierPhase_conj, Int.cast_natCast]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4440:48: warning: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4440:52: warning: Unused tactic linter: `ext t` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4440:58: warning: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4440:62: warning: Unused tactic linter: `rfl` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4440:52: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4440:62: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:4990:43: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:6058:64: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:6058:64: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:6718:4: warning: Try this: intro z hz
+
+Note: This linter can be disabled with `set_option linter.tacticAnalysis.introMerge false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:6811:38: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:6894:6: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:6901:31: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+<original-workspace>\work\z11\SkirtNearFloorCheck.lean:6901:17: warning: This simp argument is unused:
+  Bool.true_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [if_true, hEmpty, Finset.sum_empty, mul_zero, Finset.sum_const_zero, neg_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'PEqualNP.Outside.MediumSkirtTransfer.near_floor_from_eleven_twelfths' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
