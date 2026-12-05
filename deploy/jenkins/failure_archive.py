@@ -14,6 +14,8 @@ from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from prepare_proof import canonical_manifest, validate_manifest
+
 CURRENT = ContextVar("formal_failure_evidence", default=None)
 LOCAL_TIME = timezone(timedelta(hours=8))
 MAX_SOURCE = 2 * 1024 * 1024
@@ -159,12 +161,33 @@ class Evidence:
             try:
                 ticket = json.loads(ticket_path.read_bytes())
                 self.data["task"] = {k: ticket[k] for k in TICKET_FIELDS if k in ticket}
+                if ticket.get("v") == 2:
+                    self.data["task"]["v"] = 2
+                    raw = source_bytes(bundle / "manifest.json")
+                    files = json.loads(raw)
+                    validate_manifest(files, ticket["file"])
+                    actual = []
+                    for item in files:
+                        path = item["path"]
+                        data = source_bytes(bundle / path)
+                        target = self.path / path
+                        for parent in reversed(target.parents):
+                            if self.path in parent.parents:
+                                private_dir(parent)
+                        atomic(target, data)
+                        actual.append({"path": path, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+                    self.data["source_sha256"] = hashlib.sha256(canonical_manifest(actual)).hexdigest()
+                    self.data["source_bytes"] = sum(item["bytes"] for item in actual)
+                    self.persist()
+                    atomic(self.path / "manifest.json", raw)
+                    self.original_saved = True
             except (ValueError, TypeError):
                 self.data["ticket_note"] = "Intake metadata could not be decoded"
         self.persist()
 
     def prepared(self, work):
-        self.copy_original(work / "proof.lean")
+        if self.data.get("task", {}).get("v") != 2:
+            self.copy_original(work / "proof.lean")
         task = self.data.setdefault("task", {})
         for key, filename in (("gap", "gap.id"), ("module", "pr.module"), ("kind", "task.kind"),
                               ("file", "pr.file"), ("statement", "statement.txt")):
@@ -315,11 +338,11 @@ def finalize(db, root, submissions, job, observed, tables):
     data = json.loads(ctx.read_bytes()) if ctx.is_file() else {"schema": 1, "job_id": job, "pr": pr, "head": head}
     evidence = Evidence(root, job, pr, head)
     evidence.data = data
-    evidence.original_saved = (pending / "proof.lean").is_file()
+    evidence.original_saved = (pending / "proof.lean").is_file() or (pending / "manifest.json").is_file()
     bundle = bundle_path(submissions, pr, head)
     if bundle and not evidence.original_saved:
         evidence.from_bundle(bundle)
-    if evidence.original_saved:
+    if (pending / "proof.lean").is_file():
         saved = source_bytes(pending / "proof.lean")
         data["source_sha256"] = hashlib.sha256(saved).hexdigest()
         data["source_bytes"] = len(saved)
