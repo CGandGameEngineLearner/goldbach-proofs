@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p876",
+  "plain_statement": {
+    "zh": "Erdős #876 · 无子集和表示的数列：间距与倒数和",
+    "en": "Erdős #876 · Gaps and reciprocal sums of subset-sum-free sequences"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/876 。无子集和表示的数列：间距与倒数和。 间距的临界幂指数为 1，逐项最终严格小于 n 是另行送审的猜想。Łuczak–Schoen 第 3 定理给出任意远处的计数上界。倒数和上确界由有限整数递推的增量级数表示。",
+    "en": "Let $A=\\{a_1<a_2<\\cdots\\}\\subset \\mathbb{N}$ be an infinite sum-free set - that is, there are no solutions to\\[a=b_1+\\cdots+b_r\\]with $b_1<\\cdots<b_r<a\\in A$. How small can $a_{n+1}-a_n$ be? Is it possible that $a_{n+1}-a_n<n$? Original question: https://www.erdosproblems.com/876 The gap exponent is one. The eventual strict bound gap<n is a separate conjectural endpoint. Theorem 3 of Łuczak–Schoen supplies a counting bound at arbitrarily large cutoffs. The reciprocal supremum is expressed by a series of computable increments of a finite integer recurrence."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet valid (a : ℕ → ℕ) : Prop := 0 < a 0 ∧ StrictMono a ∧\n  ∀ j : ℕ, ∀ I ⊆ Finset.range j, (∑ i ∈ I, a i) ≠ a j\nlet gap (a : ℕ → ℕ) (n : ℕ) := a n - a (n-1)\nlet weight (N : ℕ) : ℝ :=\n  let best : ℕ → ℕ → ℕ := Nat.rec (fun _ => 0) (fun k tail bits =>\n    let x := N-k\n    if bits.testBit x then tail bits else\n      max (tail bits) (N.factorial / x + tail (bits ||| (bits <<< x))))\n  let num : ℕ := best N 1\n  (Nat.cast num : ℝ) / (N.factorial : ℝ)\nlet value : ℝ := ∑' n : ℕ, (weight (n+1) - weight n)\n(∀ a : ℕ → ℕ, valid a → ∀ ε : ℝ, 0 < ε →\n  ∃ᶠ n : ℕ in atTop, (n : ℝ)^(1-ε) < (gap a n : ℝ)) ∧\n(∃ a : ℕ → ℕ, valid a ∧ ∀ ε : ℝ, 0 < ε →\n  ∀ᶠ n : ℕ in atTop, (gap a n : ℝ) ≤ (n : ℝ)^(1+ε)) ∧\n(∃ a : ℕ → ℕ, valid a ∧ ∀ᶠ n : ℕ in atTop, gap a n < n) ∧\nSummable (fun n : ℕ => weight (n+1) - weight n) ∧\nIsLUB {s : ℝ | ∃ a : ℕ → ℕ, valid a ∧ HasSum (fun j => (1 : ℝ) / a j) s} value ∧\n(2.064 : ℝ) < value ∧ value < 4\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/876.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
