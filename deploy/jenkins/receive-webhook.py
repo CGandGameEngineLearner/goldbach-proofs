@@ -10,8 +10,10 @@ import logging
 import os
 import re
 import shutil
+import shlex
 import sqlite3
 import struct
+import subprocess
 import tempfile
 import time
 import zlib
@@ -292,8 +294,92 @@ def stream_unpack_bundle(rfile, content_length, ticket, dest_dir, *,
         raise BundleError(422, "kproof_sha256_mismatch")
 
 
+MAX_STATEMENT_CHECK_BYTES = 16 * 1024
+STATEMENT_CHECK_TIMEOUT = int(os.environ.get("GOLDBACH_STATEMENT_CHECK_TIMEOUT", "30"))
+IMPORT_MODULE_RE = re.compile(r"(?:ResearchSupport|Conjectures)(?:\.[A-Za-z][A-Za-z0-9_]*)+", re.ASCII)
+
+
+def run_statement_check(statement, imports=None):
+    """Compile a candidate Lean proposition against pinned Mathlib and #check_statement_scope."""
+    base = Path(os.environ.get("GOLDBACH_TRUSTED_BASE", "/opt/goldbach-ci/proof-bases/current"))
+    lean_dir = base / "lean"
+    scope_file = base / "research" / "check-statement-scope.lean"
+    if not lean_dir.is_dir() or not scope_file.is_file():
+        return 503, {"ok": False, "error": "trusted_base_unavailable"}
+    if not isinstance(statement, str) or not statement.strip() or len(statement) > 4000:
+        return 400, {"ok": False, "error": "invalid_statement"}
+    imports = imports or []
+    if not isinstance(imports, list) or any(not isinstance(m, str) or not IMPORT_MODULE_RE.fullmatch(m) for m in imports):
+        return 400, {"ok": False, "error": "invalid_imports"}
+    scope_src = scope_file.read_text(encoding="utf-8")
+    source = (
+        f"{scope_src}\n"
+        "set_option autoImplicit false\n"
+        f"#check_statement_scope ({statement})\n"
+        f"example : Prop := ({statement})\n"
+    )
+    cmd_override = os.environ.get("GOLDBACH_STATEMENT_CHECK_CMD", "").strip()
+    started = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix="goldbach-stmt-check-") as temp_dir:
+        check_file = Path(temp_dir) / "CheckStatement.lean"
+        check_file.write_text(source, encoding="utf-8")
+        cmd = [*shlex.split(cmd_override), str(check_file)] if cmd_override else ["lake", "env", "lean", str(check_file)]
+        try:
+            proc = subprocess.run(
+                cmd,
+                cwd=str(lean_dir),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=STATEMENT_CHECK_TIMEOUT,
+            )
+        except subprocess.TimeoutExpired:
+            return 422, {"ok": False, "error": "statement_check_timeout", "diagnostic": f"Timed out after {STATEMENT_CHECK_TIMEOUT}s"}
+        except OSError as exc:
+            return 503, {"ok": False, "error": "lean_runner_unavailable", "diagnostic": str(exc)[:1000]}
+    elapsed_ms = int((time.monotonic() - started) * 1000)
+    if proc.returncode != 0:
+        return 422, {"ok": False, "error": "lean_elaboration_failed", "diagnostic": (proc.stdout or "")[-4000:], "elapsed_ms": elapsed_ms}
+    return 200, {"ok": True, "elapsed_ms": elapsed_ms}
+
+
 class Receiver(BaseHTTPRequestHandler):
+    def _handle_check_statement(self):
+        desk_secret = getattr(self.server, "desk_secret", None)
+        if not desk_secret:
+            self.respond_json(503, {"ok": False, "error": "statement_checker_unconfigured"})
+            return
+        self.connection.settimeout(STATEMENT_CHECK_TIMEOUT + 5)
+        size = self.headers.get("Content-Length", "")
+        if not re.fullmatch(r"[0-9]{1,6}", size) or not 0 < int(size) <= MAX_STATEMENT_CHECK_BYTES:
+            self.respond_json(413, {"ok": False, "error": "payload_too_large"})
+            return
+        try:
+            raw = self.rfile.read(int(size))
+        except TimeoutError:
+            self.respond_json(408, {"ok": False, "error": "timeout"})
+            return
+        expected = "sha256=" + hmac.new(desk_secret, raw, hashlib.sha256).hexdigest()
+        supplied = self.headers.get("X-Goldbach-Signature", "")
+        if not supplied.isascii() or not hmac.compare_digest(expected, supplied):
+            self.respond_json(401, {"ok": False, "error": "invalid_signature"})
+            return
+        try:
+            body = json.loads(raw)
+        except (UnicodeError, ValueError):
+            self.respond_json(400, {"ok": False, "error": "invalid_json"})
+            return
+        if not isinstance(body, dict):
+            self.respond_json(400, {"ok": False, "error": "invalid_json"})
+            return
+        status, payload = run_statement_check(body.get("statement"), body.get("imports"))
+        self.respond_json(status, payload)
+
     def do_POST(self):
+        if self.path == "/check-statement":
+            return self._handle_check_statement()
         if self.path != "/github/webhook":
             self.send_error(404)
             return

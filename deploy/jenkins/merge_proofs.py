@@ -120,6 +120,27 @@ def proven_content(app, path, revision, expected):
     return content
 
 
+def dynamic_task(lemma_id, module):
+    if not module or not PROOF_MODULE.fullmatch(module):
+        raise SkipMerge("No current registered community proof file")
+    desk = os.environ.get("GOLDBACH_DESK_URL", "https://www.movan.tech/goldbach/api/desk")
+    url = desk.rstrip("/") + "/task?" + urlencode({"module": module})
+    try:
+        with urlopen(url, timeout=15) as resp:
+            data = resp.read(262144)
+    except (HTTPError, URLError, OSError) as exc:
+        raise SkipMerge(f"Could not verify dynamic task descriptor: {exc}") from None
+    try:
+        receipt = json.loads(data)
+        gap = receipt["gap"]
+    except (ValueError, KeyError, TypeError):
+        raise SkipMerge("Invalid dynamic task descriptor from Desk") from None
+    if (receipt.get("kind") != "prove" or gap.get("dynamic") is not True
+            or gap.get("id") != lemma_id or gap.get("module") != module):
+        raise SkipMerge("Dynamic task descriptor does not match accepted verdict")
+    return gap
+
+
 def resolve_record_target(record, base):
     module = record.get("module", "")
     generated = re.fullmatch(r"Conjectures\.Cuts\.(Task|Cut|Refute)[0-9a-f]{24}", module)
@@ -131,7 +152,10 @@ def resolve_record_target(record, base):
     else:
         if kind != "prove":
             raise SkipMerge("Missing assigned module in the verdict")
-        gap = task(base, record["lemma_id"])
+        try:
+            gap = task(base, record["lemma_id"])
+        except SkipMerge:
+            gap = dynamic_task(record["lemma_id"], module)
     path = gap["file"]
     module = path.removeprefix("lean/").removesuffix(".lean").replace("/", ".")
     if gap["module"] != module or path != "lean/" + module_path(module):

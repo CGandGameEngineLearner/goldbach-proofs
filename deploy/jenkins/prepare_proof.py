@@ -57,17 +57,24 @@ def allow_verified_imports(base, work):
 
 def generated_task(module):
     match = re.fullmatch(r"Conjectures\.Cuts\.(Task|Cut|Refute)[0-9a-f]{24}", module)
-    if not match:
-        raise ValueError("Invalid generated module")
+    dynamic_match = None if match else PROOF_MODULE.fullmatch(module)
+    if not match and not dynamic_match:
+        raise ValueError("Invalid generated or dynamic module")
     desk = os.environ.get("GOLDBACH_DESK_URL", "https://www.movan.tech/goldbach/api/desk")
     url = desk.rstrip("/") + "/task?" + urlencode({"module": module})
     _, data = open_with_retry(url)
     if len(data) > 262144:
         raise ValueError("Oversized Desk task descriptor")
     receipt = json.loads(data)
-    kind = {"Task": "prove", "Cut": "cut", "Refute": "refute"}[match[1]]
-    if receipt["gap"]["module"] != module or receipt["kind"] != kind:
-        raise ValueError("Invalid Desk task descriptor")
+    if match:
+        kind = {"Task": "prove", "Cut": "cut", "Refute": "refute"}[match[1]]
+        if receipt["gap"]["module"] != module or receipt["kind"] != kind:
+            raise ValueError("Invalid Desk task descriptor")
+    else:
+        if (receipt["gap"].get("module") != module
+                or receipt.get("kind") != "prove"
+                or receipt["gap"].get("dynamic") is not True):
+            raise ValueError("Invalid Desk dynamic task descriptor")
     return receipt
 
 
@@ -122,7 +129,7 @@ def prepare(app, number, expected_head, base, work):
     size = int((work / "pr.size").read_text())
     kind = "prove"
     module = (work / "pr.module").read_text().strip()
-    if module.startswith("Conjectures.Cuts.") and not any(g["file"] == file for g in gaps):
+    if (module.startswith("Conjectures.Cuts.") or PROOF_MODULE.fullmatch(module)) and not any(g["file"] == file for g in gaps):
         receipt = generated_task(module)
         kind = receipt["kind"]
         (work / "gaps.json").write_text(json.dumps({"gaps": [receipt["gap"]]}))
@@ -167,7 +174,7 @@ def prepare_bundle(bundle_dir, base, work):
     gaps = json.loads((research / "gaps.json").read_text(encoding="utf-8"))["gaps"]
     for problem in json.loads((research / "problems.json").read_text(encoding="utf-8")).values():
         gaps.extend(problem["gaps"])
-    if module.startswith("Conjectures.Cuts.") and not any(g["file"] == file for g in gaps):
+    if (module.startswith("Conjectures.Cuts.") or PROOF_MODULE.fullmatch(module)) and not any(g["file"] == file for g in gaps):
         receipt = generated_task(module)
         if receipt["kind"] != kind:
             raise ValueError("Bundle task kind differs from Desk task descriptor")
