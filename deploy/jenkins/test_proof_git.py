@@ -1,4 +1,6 @@
 import hashlib
+import json
+import sqlite3
 import subprocess
 import tempfile
 import unittest
@@ -6,7 +8,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from merge_proofs import PrivateProof, SkipMerge, TRUST_FILES, private_batch
+from merge_proofs import PrivateProof, SkipMerge, TRUST_FILES, drain, private_batch
 from proof_git import ProofGit
 
 
@@ -30,10 +32,11 @@ class ProofGitTests(unittest.TestCase):
         return subprocess.check_output(["git", "--git-dir", self.remote, "--work-tree", self.base,
                                         "-c", "user.name=Test", "-c", "user.email=test@example.org", *args])
 
-    def proof(self, number):
+    def proof(self, number, path=None):
         content = f"-- Verified proof {number}\n".encode()
-        return PrivateProof(f"lean/Conjectures/Proof{number}.lean", {}, hashlib.sha256(content).hexdigest(),
-                            content, f"author{number}", f"{number}@example.org", f"Run {number}")
+        path = path or f"lean/Conjectures/Proof{number}.lean"
+        return PrivateProof(path, {}, {path: (None, hashlib.sha256(content).hexdigest())},
+                            {path: content}, f"author{number}", f"{number}@example.org", f"Run {number}")
 
     def test_sixteen_authored_commits_one_push_and_exact_bytes(self):
         uploads = [(n, self.proof(n)) for n in range(16)]
@@ -42,13 +45,13 @@ class ProofGitTests(unittest.TestCase):
         push.assert_called_once()
         self.assertEqual(self.git("rev-list", "--count", self.start + "..main").strip(), b"16")
         for n, proof in uploads:
-            revision, path, content = results[n]
-            self.assertEqual(self.git("show", f"{revision}:{path}"), content)
+            revision, path, sources = results[n]
+            self.assertEqual(self.git("show", f"{revision}:{path}"), sources[path])
             self.assertEqual(self.git("log", "-1", "--format=%an", revision).decode().strip(), proof.author)
 
     def test_duplicates_share_commit_and_conflicting_source_is_skipped_after_push(self):
         proof = self.proof(1)
-        conflict = replace(self.proof(2), path=proof.path)
+        conflict = self.proof(2, path=proof.path)
         result = private_batch(self.repo, self.app, [(1, proof), (2, proof), (3, conflict)], self.base, False)
         self.assertEqual(result[1], result[2])
         self.assertIsInstance(result[3], SkipMerge)
@@ -137,3 +140,65 @@ class ProofGitTests(unittest.TestCase):
         self.assertIsInstance(held[2], ValueError)
         self.assertIn(path, str(held[2]))
         push.assert_not_called()
+
+    def test_folder_publication_is_atomic_and_replays_after_cleanup(self):
+        store = self.base.parent
+        current = store / "current"
+        current.symlink_to(self.base)
+        head = "1" * 40
+        entry = "lean/Conjectures/Test/Entry.lean"
+        helper = "lean/Conjectures/Test/Entry/Helper.lean"
+        sources = {entry: b"import Conjectures.Test.Entry.Helper", helper: b"theorem helper : True := trivial"}
+        files = [{"path": p, "bytes": len(s), "sha256": hashlib.sha256(s).hexdigest()} for p, s in sources.items()]
+        rests = [{"module": m, "sha256": f["sha256"]} for m, f in zip(
+            ["Conjectures.Test.Entry", "Conjectures.Test.Entry.Helper"], files)]
+        gap = {"id": "L-test", "file": entry, "module": rests[0]["module"]}
+        (self.base / "research").mkdir()
+        (self.base / "research/gaps.json").write_text(json.dumps({"gaps": [gap]}))
+        (self.base / "research/problems.json").write_text("{}")
+        record = {"lemma_id": gap["id"], "module": gap["module"], "kind": "prove", "head_sha": head,
+                  "verdict": "ACCEPTED", "run_id": 1, "run_attempt": 1,
+                  "manifest": {"files": files, "rests_on": rests, "defs": []}}
+        submissions = store / "submissions"
+        folder = submissions / head
+        for path, content in sources.items():
+            (folder / path).parent.mkdir(parents=True, exist_ok=True)
+            (folder / path).write_bytes(content)
+        (folder / "manifest.json").write_text(json.dumps(files, sort_keys=True, separators=(",", ":")))
+        (folder / "ticket.json").write_text('{"v":2,"handle":"alice"}')
+        conflict = self.base / helper
+        conflict.parent.mkdir(parents=True)
+        conflict.write_bytes(b"conflict")
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        self.app.permissions = {}
+        self.app.request.return_value = {"object": {"sha": self.start}}
+        with patch.object(ProofGit, "url", self.remote.as_uri()), patch(
+            "merge_proofs.eligible", return_value=[(1, 0, head, json.dumps(record), 0)]
+        ):
+            drain(db, self.app, store, 1, submissions_dir=submissions)
+            self.assertEqual(self.git("rev-parse", "main").decode().strip(), self.start)
+            self.assertEqual(current.resolve(), self.base)
+            self.assertFalse((current / entry).exists())
+            self.assertFalse((current / "verified-imports.json").exists())
+
+            conflict.unlink()
+            drain(db, self.app, store, 1, submissions_dir=submissions)
+            revision = self.git("rev-parse", "main").decode().strip()
+            active = current.resolve()
+            self.assertFalse(folder.exists())
+            self.assertEqual(self.git("rev-parse", "main^").decode().strip(), self.start)
+            self.assertEqual(json.loads((active / "verified-imports.json").read_bytes()),
+                             {r["module"]: r["sha256"] for r in rests})
+            changes = []
+            for path, content in sources.items():
+                self.assertEqual(self.git("show", "main:" + path), content)
+                self.assertEqual((active / path).read_bytes(), content)
+                changes.append({"filename": path, "status": "added",
+                                "sha": self.git("rev-parse", "main:" + path).decode().strip()})
+            self.app.request.side_effect = [[{"sha": revision}], {"sha": revision, "files": changes},
+                                            {"object": {"sha": revision}}]
+            drain(db, self.app, store, 1, submissions_dir=submissions)
+            self.assertEqual(db.execute("SELECT state,revision FROM proof_merges").fetchone(), ("merged", revision))
+            self.assertEqual(current.resolve(), active)
+            self.assertEqual(self.git("rev-parse", "main").decode().strip(), revision)
