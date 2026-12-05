@@ -11,6 +11,13 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 RETRY_HTTP_CODES = frozenset({502, 503, 504})
 REASON = re.compile(r"[a-z0-9_]{1,64}")
+VERDICT_LIMIT = 256 * 1024
+
+
+def verdict_payload_limit(record):
+    if record["verdict"] == "ACCEPTED" and "files" in (record.get("manifest") or {}):
+        return 1024 * 1024
+    return VERDICT_LIMIT
 
 
 class DeskRefused(ValueError):
@@ -37,11 +44,11 @@ def open_with_retry(request, *, maximum=262144, timeout=25, attempts=3):
         time.sleep(2 * attempt)
 
 
-def signed_request(url, secret, payload, *, intake_now=None):
+def signed_request(url, secret, payload, *, intake_now=None, payload_limit=VERDICT_LIMIT):
     target = urlsplit(url)
     if target.scheme != "https" or not target.hostname or target.username is not None or target.fragment:
         raise ValueError("Expected an HTTPS verdict endpoint")
-    if not secret or not isinstance(payload, bytes) or not 1 <= len(payload) <= 262144:
+    if not secret or not isinstance(payload, bytes) or not 1 <= len(payload) <= payload_limit:
         raise ValueError("Expected a signing secret and a valid verdict payload")
     signature = hmac.new(secret, payload, hashlib.sha256).hexdigest()
     headers = {
@@ -114,7 +121,8 @@ def authorize(url, secret, *, pr, head, handle, gap, run_id, statement, kind="pr
 
 
 def send_verdict(url, secret, payload, *, intake_now=None):
-    if signed_request(url, secret, payload, intake_now=intake_now) != {"status": "stored"}:
+    limit = verdict_payload_limit(json.loads(payload)) if len(payload) > VERDICT_LIMIT else VERDICT_LIMIT
+    if signed_request(url, secret, payload, intake_now=intake_now, payload_limit=limit) != {"status": "stored"}:
         raise RuntimeError("Desk endpoint did not acknowledge the verdict")
 
 

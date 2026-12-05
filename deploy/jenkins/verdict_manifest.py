@@ -1,6 +1,7 @@
 """Build an accepted verdict manifest from the separate trusted verifier result."""
 
 import hashlib
+import json
 import re
 from pathlib import Path
 
@@ -8,7 +9,7 @@ MODULE = re.compile(
     r"(?:ResearchSupport|Conjectures)(?:\.[A-Za-z][A-Za-z0-9_]*)+"
     r"|(?:Lib|New)(?:\.[A-Za-z][A-Za-z0-9_]*)+|Main|Statements"
 )
-PROOF_MODULE = re.compile(r"Conjectures\.[A-Z][A-Za-z0-9]*\.[A-Z][A-Za-z0-9]*")
+PROOF_MODULE = re.compile(r"Conjectures(?:\.[A-Z][A-Za-z0-9]*){2,}")
 # The completed GRH adaptation is built as modules of the pinned package from this directory
 # (lean/lakefile.toml). The compact edition and Challenge.lean are not modules of the package.
 GRH_SRC = "Migrated/lsernau/grh-lean/grh_show_term/src"
@@ -38,7 +39,7 @@ def trusted_source(project, module):
     return root / module_path(module)
 
 
-def build_manifest(output, module, proof, read_trusted_source, kind="check"):
+def build_manifest(output, module, proof, read_trusted_source, kind="check", *, work=None):
     lines = output.splitlines()
     if kind not in {"check", "refute", "reduce"} or not lines or not lines[-1].startswith(f"ACCEPTED ({kind}): {module};"):
         raise ValueError("Verifier did not accept the expected module")
@@ -49,17 +50,35 @@ def build_manifest(output, module, proof, read_trusted_source, kind="check"):
             raise ValueError(f"Invalid verifier {label} list")
         return rows[0]
 
-    def manifest_entries(names):
-        return [
-            {"module": name, "sha256": hashlib.sha256(
-                proof if name == module else read_trusted_source(name)).hexdigest()}
-            for name in names
-        ]
-
     rests_on = modules("MODULES")
     if module not in rests_on:
         raise ValueError("Verifier did not list the submitted proof")
+    submitted = {module: hashlib.sha256(proof).hexdigest()}
+    manifest_path = work / "manifest.json" if work is not None else None
+    files = json.loads(manifest_path.read_bytes()) if manifest_path is not None and manifest_path.is_file() else []
+    if len(files) > 1:
+        submitted = {}
+        for item in files:
+            path = item["path"].removeprefix("lean/")
+            name = path.removesuffix(".lean").replace("/", ".")
+            source = proof if name == module else (work / "source" / path).read_bytes()
+            digest = hashlib.sha256(source).hexdigest()
+            if digest != item["sha256"]:
+                raise ValueError(f"Submission source hash differs from the manifest for {name}")
+            submitted[name] = digest
+        if module not in submitted or not submitted.keys() <= set(rests_on):
+            raise ValueError("Verifier did not list every submitted module")
+
+    def manifest_entries(names):
+        return [
+            {"module": name, "sha256": (submitted[name] if name in submitted
+                                        else hashlib.sha256(read_trusted_source(name)).hexdigest())}
+            for name in names
+        ]
+
     manifest = {"rests_on": manifest_entries(rests_on), "defs": manifest_entries(modules("DEFS"))}
+    if len(files) > 1:
+        manifest["files"] = files
     child_lines = [line for line in lines if line.startswith("CHILD")]
     if kind == "reduce":
         n = len(child_lines) - 1

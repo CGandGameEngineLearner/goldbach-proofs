@@ -45,9 +45,16 @@ def submit(work, project, toolchain, kind, module, expected, seconds, memory, ma
         try:
             for file in ("proof.lean", "statement.txt", "base-imports.txt", "outside-build-order.txt"):
                 shutil.copyfile(work / file, spool / file)
-            for file in ("submission-outside-imports.json", "outside-pinned-imports.json"):
+            for file in ("submission-outside-imports.json", "outside-pinned-imports.json", "submission-build-order.txt"):
                 if (work / file).is_file():
                     shutil.copyfile(work / file, spool / file)
+            manifest = work / "manifest.json"
+            if manifest.is_file():
+                shutil.copyfile(manifest, spool / manifest.name)
+                for item in json.loads(manifest.read_bytes()):
+                    source = Path("source") / item["path"].removeprefix("lean/")
+                    (spool / source).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(work / source, spool / source)
             shutil.copytree(work / "compiled", spool / "compiled", copy_function=os.link)
             task = {"kind": kind, "module": module, "expected": expected,
                     "seconds": min(seconds, 1800), "memory": memory, "cpu_limit": cpu_limit,
