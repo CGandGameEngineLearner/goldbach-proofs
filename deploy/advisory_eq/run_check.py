@@ -33,6 +33,7 @@ DEFAULT_TIMEOUT = 120
 DEFAULT_MAX_PAIRS = 200
 DEFAULT_JOBS = 4
 MAX_JOBS = 8
+DEFAULT_SANDBOX_MEMORY_MB = 8192
 TIMEOUT_REASONS = {"timeout", "subprocess-timeout", "signal-kill"}
 
 
@@ -260,6 +261,22 @@ def _versions():
     return {"advisory": VERSION, "normalizer": NORMALIZER_VERSION, "probe": PROBE_VERSION}
 
 
+def _artifact_relpath(path, probe_dir):
+    """Report-safe artifact path relative to the probe dir, else None.
+
+    Artifacts must stay inside the designated output directory: a path that
+    resolves outside (or is absolute after relpath, e.g. another drive on
+    Windows) is never written into the report.
+    """
+    try:
+        rel = os.path.relpath(os.path.realpath(path), os.path.realpath(probe_dir))
+    except ValueError:
+        return None
+    if os.path.isabs(rel) or rel == ".." or rel.startswith(".." + os.sep):
+        return None
+    return rel
+
+
 def _probe_pair(pair, args, env, cache, probe_dir, probe_sandbox):
     """Run both probes for one pair; returns (defeq_result, iff_result, artifact)."""
     stmt_i, stmt_j = pair["statements"]
@@ -293,7 +310,7 @@ def _probe_pair(pair, args, env, cache, probe_dir, probe_sandbox):
                                cwd=env.lean_dir, sandbox=probe_sandbox)
     artifact = None
     if iff["outcome"] == "ok":
-        artifact = os.path.relpath(info["iff"]["path"])
+        artifact = _artifact_relpath(info["iff"]["path"], probe_dir)
     if iff["outcome"] == "failed":
         iff["reason"] = lean_probe.classify_output(
             iff["output"], info["iff"]["statement_spans"], info["iff"]["probe_line"])
@@ -323,13 +340,14 @@ def _user_iff_probe(pair, args, env, cache, probe_dir, probe_sandbox):
         path.write_text(text, encoding="utf-8", newline="\n")
     except lean_probe.UnsafeEmbedding as exc:
         return ({"outcome": "failed", "reason": "unsafe-embedding", "exit_code": None,
-                 "output": str(exc), "duration_s": 0.0}, cache_key)
+                 "output": str(exc), "duration_s": 0.0,
+                 "sandbox": probe_sandbox.name if probe_sandbox else "none"}, cache_key)
     result = lean_probe.run_probe(env.lean_cmd, path, timeout, cwd=env.lean_dir,
                                   sandbox=probe_sandbox)
     if result["outcome"] == "failed":
         result["reason"] = lean_probe.classify_output(result["output"], spans, probe_line)
     if result["outcome"] == "ok":
-        result["artifact"] = os.path.relpath(path)
+        result["artifact"] = _artifact_relpath(path, probe_dir)
     cache.put(cache_key, result)
     return result, cache_key
 
@@ -401,7 +419,8 @@ def run(argv=None):
         print(f"advisory-eq: {probe_policy.note}", file=sys.stderr)
     probe_sandbox = sandbox_mod.build_sandbox(
         probe_policy, env.lean_dir, probe_dir,
-        extra_ro=[Path.home() / ".elan"])
+        extra_ro=[Path.home() / ".elan"],
+        memory_mb=args.sandbox_memory_mb or None)
     report["resource_limits"]["sandbox"] = {
         **probe_policy.as_dict(),
         "limits": probe_sandbox.describe() if probe_sandbox else None,
@@ -437,8 +456,12 @@ def run(argv=None):
         defeq, iff, artifact, _key = _probe_pair(pair, args, env, cache, probe_dir, probe_sandbox)
         return pair, defeq, iff, artifact
 
-    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        results = list(pool.map(work, capped))
+    try:
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            results = list(pool.map(work, capped))
+    finally:
+        if probe_sandbox is not None:
+            probe_sandbox.close()
 
     skipped_rows = []
     for pair in lean_pairs[args.max_pairs:]:
@@ -547,6 +570,11 @@ def _parse_args(argv):
                         help="DANGEROUS: run manifest probes without OS isolation when "
                              "bubblewrap is unavailable (untrusted statements can execute "
                              "code on this machine)")
+    parser.add_argument("--sandbox-memory-mb", type=int,
+                        default=DEFAULT_SANDBOX_MEMORY_MB,
+                        help="cgroup v2 memory cap for the probe sandbox "
+                             f"(default {DEFAULT_SANDBOX_MEMORY_MB} MiB; 0 disables; "
+                             "the report records whether it was actually enforced)")
     args = parser.parse_args(argv)
     args.jobs = max(1, min(args.jobs, MAX_JOBS))
     return args

@@ -9,6 +9,7 @@ Run from the repository root: python -m unittest deploy.advisory_eq.test_advisor
 """
 
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -301,6 +302,17 @@ class HintCollectionTests(unittest.TestCase):
             run_check.collect_lean_pairs(doc)
 
 
+class ArtifactPathTests(unittest.TestCase):
+    def test_artifact_must_stay_inside_probe_dir(self):
+        self.assertEqual(
+            run_check._artifact_relpath("/tmp/probes/a.lean", "/tmp/probes"),
+            "a.lean")
+        self.assertIsNone(
+            run_check._artifact_relpath("/tmp/other/a.lean", "/tmp/probes"))
+        self.assertIsNone(
+            run_check._artifact_relpath("/tmp/probes/../escape.lean", "/tmp/probes"))
+
+
 class CacheTests(unittest.TestCase):
     def test_cache_invalidated_by_environment_change(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -332,17 +344,55 @@ class SandboxTests(unittest.TestCase):
         probe = self.make()
         argv = probe.command(["lake", "env", "lean", "probe.lean"],
                              cwd=ROOT / "lean", cpu_seconds=60)
-        self.assertEqual(argv[:2], ["sh", "-c"])
+        self.assertEqual(argv[1], "-c")
+        shell_name = Path(argv[0]).name.lower()
+        self.assertIn(shell_name, ("bash", "bash.exe", "sh", "sh.exe"), argv[0])
         joined = " ".join(argv)
         for flag in ("--unshare-all", "--die-with-parent", "--new-session",
                      "--clearenv", "--tmpfs /tmp"):
             self.assertIn(flag, joined)
-        # whole-root is read-only so symlink targets resolve; only the probe
-        # directory is writable
-        self.assertIn("--ro-bind / /", joined)
+        # The host root is deliberately NOT mounted: a read-only mount of `/`
+        # would still expose every host file readable by the invoking user.
+        self.assertNotIn("--ro-bind / /", joined)
         self.assertIn(f"--ro-bind {probe.lean_dir}", joined)
         self.assertIn(f"--bind {probe.probe_dir}", joined)
         self.assertEqual(argv[-5:], ["--", "lake", "env", "lean", "probe.lean"])
+
+    def test_environment_is_built_from_allowlist_only(self):
+        probe = self.make()
+        joined = " ".join(probe.command(["lean", "x.lean"]))
+        # Whitelisted variables are set explicitly...
+        for var in ("HOME", "TMPDIR", "PATH", "USER"):
+            self.assertIn(f"--setenv {var}", joined)
+        # ...and no host variable is passed through: --clearenv plus explicit
+        # --setenv means the probe sees only what the allowlist permits.
+        self.assertIn("--clearenv", joined)
+        for leaked in ("AWS_SECRET_ACCESS_KEY", "GITHUB_TOKEN",
+                       "SSH_AUTH_SOCK", "OPENAI_API_KEY", "HTTP_PROXY"):
+            self.assertNotIn(leaked, joined)
+
+    def test_home_and_tmpdir_are_throwaway(self):
+        probe = self.make()
+        joined = " ".join(probe.command(["lean", "x.lean"]))
+        self.assertIn("--setenv HOME /tmp/advisory-home", joined)
+        self.assertIn("--setenv TMPDIR /tmp/advisory-home", joined)
+        # The host home must never be *mounted*; the wrapper shell binary may
+        # legitimately live under it (Git Bash on Windows), so check mounts.
+        self.assertNotIn(f"--ro-bind {Path.home()}", joined)
+        self.assertNotIn(f"--bind {Path.home()}", joined)
+
+    def test_system_mounts_are_read_only_and_partial(self):
+        probe = self.make()
+        joined = " ".join(probe.command(["lean", "x.lean"]))
+        if sys.platform.startswith("linux"):
+            # On Linux the minimal system trees are mounted read-only.
+            for path in ("/usr", "/etc"):
+                self.assertIn(f"--ro-bind {path} {path}", joined)
+        # Always true (every platform): only the trees that exist are mounted
+        # and the whole host root is never bind-mounted — unrelated host paths
+        # that used to leak through the whole-root bind stay absent.
+        self.assertNotIn("--ro-bind / /", joined)
+        self.assertNotIn("--ro-bind / ", joined)
 
     def test_elan_home_is_set_when_mounted(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -386,6 +436,13 @@ class SandboxTests(unittest.TestCase):
             self.assertTrue(policy.sandboxed)
             self.assertIsNotNone(sandbox.build_sandbox(policy, ROOT / "lean", ROOT / "probes"))
 
+    def test_missing_mounted_path_fails_closed(self):
+        # A nonexistent lean_dir must not silently degrade to a broad mount.
+        with self.assertRaises(sandbox.SandboxUnavailable):
+            sandbox.BubblewrapSandbox(
+                lean_dir=Path("/nonexistent/lean-checkout"),
+                probe_dir=ROOT / "probes").command(["lean", "x.lean"])
+
     def _manifest(self, directory):
         path = Path(directory) / "manifest.json"
         path.write_text(json.dumps({
@@ -415,6 +472,52 @@ class SandboxTests(unittest.TestCase):
             self.assertEqual(code, 0)
             report = json.loads((Path(tmp) / "report.json").read_text(encoding="utf-8"))
             self.assertNotIn("sandbox", report["resource_limits"])
+
+
+class SanitizeOutputTests(unittest.TestCase):
+    """Output scrubbing: a malicious diagnostic cannot grow or pollute reports."""
+
+    def test_output_is_bounded(self):
+        huge = "x" * 100_000
+        out = lean_probe.sanitize_output(huge)
+        self.assertLessEqual(len(out), lean_probe.MAX_OUTPUT_CHARS + 80)
+        self.assertIn("[truncated", out)
+
+    def test_short_output_passes_through(self):
+        text = "f.lean:6:0: error: unknown identifier 'foo'"
+        self.assertEqual(lean_probe.sanitize_output(text), text)
+
+    def test_host_paths_are_redacted(self):
+        text = "/home/maintainer/secret/keys.txt:1:0: error: boom"
+        out = lean_probe.sanitize_output(text)
+        self.assertNotIn("/home/maintainer/secret", out)
+        self.assertIn("<path>", out)
+
+    def test_path_traversal_is_flattened(self):
+        text = "../../etc/shadow:2:0: error: nope"
+        out = lean_probe.sanitize_output(text)
+        self.assertNotIn("../..", out)
+
+    def test_malicious_leak_of_canary_is_redacted(self):
+        # The adversarial case: a probe that read a host file tries to echo it
+        # through an error message. Two independent layers must both hold:
+        #   1. the sandbox keeps the file unreadable (integration test below);
+        #   2. even if text reached the output, host path layout is redacted
+        #      so the report cannot confirm a host file path leaked.
+        text = ("/home/maintainer/.ssh/id_rsa:1:0: error: "
+                "leaked host credential layout")
+        out = lean_probe.sanitize_output(text)
+        self.assertNotIn(".ssh/id_rsa", out)
+        self.assertIn("<path>", out)
+
+    def test_run_probe_sanitizes(self):
+        # The result dict is what reaches the report; a failed probe's raw
+        # host paths must never survive into it.
+        result = lean_probe.run_probe(
+            [sys.executable, "-c",
+             "print('/home/user/.ssh/id_rsa:1:0: error: boom')"],
+            "unused", 30)
+        self.assertNotIn("/home/user/.ssh", result["output"])
 
 
 class NoLeanEndToEndTests(unittest.TestCase):

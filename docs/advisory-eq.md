@@ -59,18 +59,48 @@ sandbox is the boundary; every input check is defense in depth:
 | layer | control |
 |---|---|
 | input | single-line statements only; comment markers, `sorry`, `@[` attributes and Lean command keywords (`run_elab`, `run_meta`, `run_cmd`, `run_tac`, `elab`, `macro`, `syntax`, `set_option`, `attribute`, ...) refused as tokens; each premise wrapped in parentheses inside its `def` |
-| process | bubblewrap: `--unshare-all` (network, pid, ipc, uts, cgroup and user namespaces), cleared environment, throwaway `HOME`/`TMPDIR` on tmpfs, whitelisted mounts only (`/usr`, `/etc`, elan toolchain and the Lean checkout read-only, probe directory read-write), `nobody` uid when the caller is root |
-| resources | `ulimit` caps on CPU time, file size, open files, core dumps and process count (no virtual-address cap: Lean mmaps many Mathlib oleans) |
-| audit | `resource_limits.sandbox` in the report records the mode and limits; every probe result records `sandbox: bubblewrap` or `none` |
+| process | bubblewrap: `--unshare-all` (network, pid, ipc, uts, cgroup and user namespaces), cleared environment rebuilt from a fixed allowlist (`HOME`, `TMPDIR`, `PATH`, `USER`, `LANG`, and `ELAN_HOME` when the toolchain is mounted), throwaway `HOME`/`TMPDIR` on tmpfs, **minimal mounts**: `/usr`, `/etc`, `/lib`, `/lib64`, `/bin`, `/sbin` read-only, plus the elan toolchain and the Lean checkout read-only, and the probe directory read-write; `nobody` uid when the caller is root |
+| resources | `ulimit` caps on CPU time, file size, open files, core dumps and process count (checked: the wrapper fails closed with exit 125 if any limit cannot be applied — Ubuntu's dash has no `ulimit -u`, so bash is used); cgroup v2 `memory.max` when the host exposes a writable memory controller |
+| audit | `resource_limits.sandbox` in the report records the mode, the exact mount list, and each limit **including whether memory enforcement was actually active (`memory: enforced / unavailable / not-configured`)**; every probe result records `sandbox: bubblewrap` or `none` |
+
+**What is not isolated.** The sandbox contains the probe, not the toolchain:
+`lean_dir` (lakefile, imports) must come from a checkout the caller trusts.
+A compromised or malicious Lean toolchain binary itself is not contained. The
+sandbox is not a VM: it shares the host kernel. cgroup v2 memory limits are
+only enforced when the host exposes a writable memory controller; otherwise
+the report says `memory: unavailable` and the run continues with rlimits only
+(an explicitly recorded reduced-security level, never a silent claim of full
+isolation).
+
+**Why read-only host mounts are insufficient.** A `--ro-bind / /` mount makes
+host files read-only, not unreadable: every file the invoking user can read
+(`~/.ssh`, cloud credentials, Git credentials, API tokens, browser profiles,
+SSH agent sockets) would still be visible to untrusted Lean code. The sandbox
+therefore never mounts the host root. Only the system trees required to run
+the binary, the toolchain, the Lean checkout and the probe workspace are
+mounted; a path outside that set does not exist inside the namespace.
+
+**Why syntax/token filters are not a security boundary.** Lean's elaborator
+executes code through macros, syntax extensions, `run_elab`/`run_meta` and
+imported modules. The text checks in `lean_probe.py` exist to keep generated
+probe files well-formed and to produce stable `unsafe-embedding` diagnostics;
+they are defense in depth, and the sandbox in this section is what actually
+contains elaboration-time code execution.
+
+**Dedicated HOME/TMPDIR.** Every execution gets a fresh tmpfs-backed
+`/tmp/advisory-home` as both `HOME` and `TMPDIR`. The host home is not
+mounted; lake/Lean state resolution works because `ELAN_HOME` points at the
+read-only mounted toolchain.
 
 Policy: bubblewrap available → all probes sandboxed. Not available →
 `--fixtures` (repository-controlled matrix on an ephemeral runner) may run
 with a recorded warning; `--manifest` refuses to start with exit code 2,
 because a maintainer's machine is not disposable. `--allow-unisolated-lean`
-is the explicit opt-out; `--no-lean` never needs isolation.
+is the explicit unsafe opt-out: it runs untrusted manifest statements without
+any OS isolation (clearly notified on stderr and recorded in the report) and
+exists for development only. `--no-lean` never needs isolation.
 
 Scope of the guarantee: the sandbox contains the probe, not the toolchain.
-`lean_dir` (lakefile, imports) must come from a checkout the caller trusts.
 A user-supplied `iff_proof` is a tactic script — code by design — and is
 accepted only because manifest runs are sandboxed. The CI fixture job executes
 repository/PR-controlled statements on a disposable GitHub runner with
@@ -276,13 +306,28 @@ warning in the report. On Windows/macOS only layers 0/1 run by default.
 Limits: per-probe subprocess timeout (default 120 s, manifest-overridable to
 1–600 s), heartbeat/recursion caps baked into each probe file, `--max-pairs`
 (default 200), `--jobs` (capped at 8), plus the sandbox caps in §3 (64 MiB
-file size, 4096 open files, 2048 processes, CPU time =
-probe timeout + 30 s). Heavy elaboration never runs inside a request path —
-there is no request path; the tool is offline/CI only.
+file size, 4096 open files, 2048 processes, CPU time = probe timeout + 30 s,
+cgroup v2 memory cap `--sandbox-memory-mb`, default 8192 MiB). The report's
+`resource_limits.sandbox.limits.memory` states whether the memory cap was
+actually enforced (`enforced`), unavailable on this host (`unavailable`), or
+disabled (`not-configured`). Heavy elaboration never runs inside a request
+path — there is no request path; the tool is offline/CI only.
+
+Tests and what they need:
+
+- `deploy/advisory_eq/test_advisory_eq.py` — unit tests, stdlib only, run on
+  every platform (Windows/macOS included).
+- `deploy/advisory_eq/test_advisory_eq_sandbox.py` — adversarial sandbox
+  integration tests (host-home canary, SSH paths, environment inheritance,
+  network, write containment, path traversal/symlink escape, output bounding,
+  diagnostic leakage, process exhaustion, memory exhaustion, timeout cleanup,
+  legitimate probes). They require **Linux + bubblewrap** and are
+  **skipped with a reason** elsewhere. The memory test additionally skips
+  when cgroup v2 memory enforcement is unavailable; a skip is not a pass.
 
 CI (`advisory-eq.yml`): opt-in — `workflow_dispatch`, plus `pull_request`
-restricted to the tool's own paths. The job runs the unit tests, installs
-bubblewrap and smoke-tests the namespace setup, installs the pinned
+restricted to the tool's own paths. The job runs both unit test modules,
+installs bubblewrap and smoke-tests the namespace setup, installs the pinned
 toolchain, fetches prebuilt Mathlib (`lake exe cache get`), runs the fixture
 matrix with 4 parallel probes, and uploads the report plus every generated
 probe file as artifacts. A lint verdict never fails the job; a broken tool or

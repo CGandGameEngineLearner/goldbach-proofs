@@ -57,6 +57,15 @@ jobs:
           bwrap --version
           bwrap --unshare-all --die-with-parent --ro-bind / / --proc /proc --dev /dev -- /usr/bin/true
 
+      - name: Sandbox integration tests (Linux + bubblewrap)
+        run: |
+          set -eu
+          # These exercise observable sandbox behaviour (canary files, SSH
+          # paths, env inheritance, network, writes, fork/memory limits).
+          # Memory enforcement may be unavailable on the runner; that test
+          # skips with an explicit reason and the report records the level.
+          python3 -m unittest deploy.advisory_eq.test_advisory_eq_sandbox -v
+
       - name: Install the pinned Lean toolchain
         run: |
           set -eu

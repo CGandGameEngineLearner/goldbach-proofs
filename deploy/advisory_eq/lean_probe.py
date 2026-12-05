@@ -46,6 +46,7 @@ import hashlib
 import re
 import subprocess
 import time
+from pathlib import Path
 
 from . import PROBE_VERSION
 
@@ -88,6 +89,37 @@ _TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_']*|#[A-Za-z_][A-Za-z0-9_]*")
 # (stderr stays empty on the platforms we target). The file may be an absolute
 # Windows path, so the match must tolerate `D:` before the location.
 _DIAG_LOC = re.compile(r"^.*?:(\d+):\d+: ", re.MULTILINE)
+
+# Output cap for one probe result. Lean diagnostics are bounded by this; a
+# huge output is truncated with a marker so a probe cannot make the report
+# unbounded.
+MAX_OUTPUT_CHARS = 4000
+
+
+def sanitize_output(output, max_chars=MAX_OUTPUT_CHARS):
+    """Bound and scrub a probe's captured output before it reaches a report.
+
+    Two jobs:
+
+    * **Bound**: output is capped at `max_chars` and marked with a truncation
+      note, so a probe cannot grow the report arbitrarily.
+    * **Scrub**: host-side absolute paths that could reveal the invoking
+      user's layout are redacted (they carry no diagnostic value for a reader
+      and would leak the host environment). Path traversal sequences are
+      flattened as well.
+
+    This is defense in depth: the sandbox already keeps host files
+    unreadable, so a probe cannot emit a host secret in the first place.
+    Sanitizing here guarantees that even a misconfigured or unsandboxed run
+    cannot quietly copy host paths into the report.
+    """
+    if not output:
+        return ""
+    scrubbed = re.sub(r"(?:\.{2,}[/\\])+", "/", output)
+    scrubbed = re.sub(r"(?:[/\\][A-Za-z0-9_.-]+){3}", "/<path>", scrubbed)
+    if len(scrubbed) > max_chars:
+        scrubbed = scrubbed[:max_chars] + f"\n... [truncated: {len(output)} chars total]"
+    return scrubbed
 
 
 class UnsafeEmbedding(ValueError):
@@ -205,11 +237,16 @@ def write_probes(directory, imports, statement_i, statement_j,
     check_embeddable(statement_i)
     check_embeddable(statement_j)
     key = pair_key(statement_i, statement_j)
+    directory = Path(directory).resolve()
     out = {"key": key, "imports": list(imports) or ["Mathlib"]}
     for side, builder in (("defeq", _defeq_probe), ("iff", _iff_probe)):
         text, spans, probe_line = builder(
             imports, statement_i, statement_j, max_heartbeats, max_rec_depth)
         path = directory / f"{key}-{side}.lean"
+        # Defense in depth: generated names are fixed hex, but never write
+        # through a path that resolves outside the designated probe dir.
+        if path.resolve().parent != directory:
+            raise UnsafeEmbedding("generated probe path escapes the probe directory")
         path.write_text(text, encoding="utf-8", newline="\n")
         out[side] = {"path": path, "statement_spans": spans, "probe_line": probe_line}
     return out
@@ -241,6 +278,8 @@ def run_probe(lean_cmd, probe_path, timeout_seconds, cwd=None, sandbox=None):
 
     `sandbox` is a sandbox.BubblewrapSandbox (or None). It wraps the command
     with namespaces and rlimits; the result records which mode was used.
+    Captured output is bounded and scrubbed (sanitize_output) before it can
+    reach a report.
     """
     started = time.monotonic()
     sandbox_mode = sandbox.name if sandbox is not None else "none"
@@ -262,21 +301,21 @@ def run_probe(lean_cmd, probe_path, timeout_seconds, cwd=None, sandbox=None):
         partial = (exc.stdout or b"") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
         partial_text = partial.decode("utf-8", "replace") if isinstance(partial, bytes) else partial
         return {"outcome": "timeout", "reason": "subprocess-timeout",
-                "exit_code": None, "output": partial_text[-2000:],
+                "exit_code": None, "output": sanitize_output(partial_text),
                 "sandbox": sandbox_mode,
                 "duration_s": round(time.monotonic() - started, 2)}
     duration = round(time.monotonic() - started, 2)
     if code == 0:
         if "declaration uses 'sorry'" in output:
             return {"outcome": "sorry", "reason": "sorry-detected", "exit_code": 0,
-                    "output": output[-2000:], "sandbox": sandbox_mode,
+                    "output": sanitize_output(output), "sandbox": sandbox_mode,
                     "duration_s": duration}
         return {"outcome": "ok", "reason": None, "exit_code": 0,
-                "output": output[-2000:], "sandbox": sandbox_mode,
+                "output": sanitize_output(output), "sandbox": sandbox_mode,
                 "duration_s": duration}
     if code < 0:  # killed by signal (external timeout/kill)
         return {"outcome": "timeout", "reason": "signal-kill", "exit_code": code,
-                "output": output[-2000:], "sandbox": sandbox_mode,
+                "output": sanitize_output(output), "sandbox": sandbox_mode,
                 "duration_s": duration}
-    return {"outcome": "failed", "exit_code": code, "output": output[-2000:],
+    return {"outcome": "failed", "exit_code": code, "output": sanitize_output(output),
             "sandbox": sandbox_mode, "duration_s": duration}
