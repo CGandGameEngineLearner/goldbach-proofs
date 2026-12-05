@@ -436,15 +436,36 @@ def ensure_contributor_pass(problem, handle, *, gist=None, challenge_token=None,
 
 _GUARD_BOUND_L = r"(?<![A-Za-z0-9_])"
 _GUARD_BOUND_R = r"(?![A-Za-z0-9_])"
+
+
+def _guard_word(*variants):
+    """Match a forbidden token only as a whole word.
+
+    The guard also scans comments, and several of these tokens are substrings
+    of ordinary English words: `native` in "alternative"/"natively", `notation`
+    in "annotation"/"denotation", `initialize` in "initialized", `extern` in
+    "external", `unseal` in "unsealed". Matching them as bare substrings refused
+    otherwise valid proof files, so every variant is spelled out explicitly and
+    bounded on both sides.
+    """
+    return _GUARD_BOUND_L + "(?:" + "|".join(variants) + ")" + _GUARD_BOUND_R
+
+
 _GUARD_FORBIDDEN = re.compile("".join([
-    r'"|[«»]|simproc|builtin_|native|bv_decide|ofReduce|reduceNat|reduceBool',
+    r'"|[«»]|builtin_|bv_decide|ofReduce|reduceNat|reduceBool',
+    r"|" + _guard_word(r"d?simproc"),
+    r"|" + _guard_word(r"native(?:_decide)?"),
+    r"|" + _guard_word(r"notation3?"),
+    r"|" + _guard_word(r"initialize(?:_simps_projections)?"),
+    r"|" + _guard_word(r"extern"),
+    r"|" + _guard_word(r"unseal"),
     r"|" + _GUARD_BOUND_L + r"(?:Lean|System|IO|Elab|Meta|Lake|FS|Process|EIO)" + _GUARD_BOUND_R,
-    r"|_root_" + _GUARD_BOUND_R + r"|RealWorld|BaseIO|include_str|notation|[A-Za-z0-9_]%|polyrith|initialize|run_cmd|run_tac|run_elab|run_meta|by_elab",
+    r"|_root_" + _GUARD_BOUND_R + r"|RealWorld|BaseIO|include_str|[A-Za-z0-9_]%|polyrith|run_cmd|run_tac|run_elab|run_meta|by_elab",
     r"|" + _GUARD_BOUND_L + r"elab|" + _GUARD_BOUND_L + r"macro|" + _GUARD_BOUND_L + r"syntax" + _GUARD_BOUND_R + r"|" + _GUARD_BOUND_L + r"attribute" + _GUARD_BOUND_R,
     r"|" + _GUARD_BOUND_L + r"axiom" + _GUARD_BOUND_R + r"|" + _GUARD_BOUND_R[:0] + _GUARD_BOUND_L + r"opaque" + _GUARD_BOUND_R + r"|unsafe|" + _GUARD_BOUND_L + r"partial" + _GUARD_BOUND_R + r"|sorry|" + _GUARD_BOUND_L + r"admit" + _GUARD_BOUND_R,
-    r"|#[a-z_][a-z_]{2,}|implemented_by|extern",
+    r"|#[a-z_][a-z_]{2,}|implemented_by",
     r"|`\([a-z]+\||\$\(|%\[|@\[|register_|declare_|lcProof|lcUnreachable|" + _GUARD_BOUND_L + r"infix|" + _GUARD_BOUND_L + r"prefix" + _GUARD_BOUND_R + r"|" + _GUARD_BOUND_L + r"postfix" + _GUARD_BOUND_R,
-    r"|set_option|binder_predicate|unif_hint|^\s*add_\w+|unseal|compile_inductive|irreducible_def",
+    r"|set_option|binder_predicate|unif_hint|^\s*add_\w+|compile_inductive|irreducible_def",
 ]), re.MULTILINE)
 _GUARD_LIMIT_OPTION = re.compile(
     r"set_option (?:maxRecDepth|maxHeartbeats|synthInstance\.maxSize|synthInstance\.maxHeartbeats) [0-9]+ in(?![A-Za-z0-9_])"
