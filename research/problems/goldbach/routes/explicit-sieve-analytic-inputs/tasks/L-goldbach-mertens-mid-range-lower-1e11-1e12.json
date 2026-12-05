@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-mertens-mid-range-lower-1e11-1e12",
+  "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, (10 : ℝ) ^ (11 : ℕ) < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))",
+  "plain_statement": {
+    "zh": "中段 Mertens 倒数素数和在 (10¹¹, 10¹²] 上的单侧下界：log log x + M₀ − 2.964×10⁻⁶ / log x ≤ ∑_{p < x} 1/p。",
+    "en": "One-sided lower bound for the Mertens reciprocal prime sum on (10^11, 10^12]: log log x + M0 - 2.964e-6 / log x <= sum_{p < x} 1/p."
+  },
+  "brief": {
+    "zh": "该区间无法靠低高度认证零点覆盖，可进一步按 [10¹¹, 10¹²] 切分为 ~24–48 段并行推进（对应 Discussion #7341 中的 SWAR 块筛与 ψ(x) 段间拼接）。",
+    "en": "Beyond the low-zero reach of a single <= 2 MiB file; ready for further subdivision into ~24-48 parallel sub-intervals (matching Discussion #7341 SWAR sieving and Chebyshev block concatenation)."
+  },
+  "program": "foundation",
+  "depends_on": [
+    "L-goldbach-mertens-abel-bridge"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.MertensAbelBridge"
+  ],
+  "parallel": true,
+  "source": "https://arxiv.org/abs/2207.09452",
+  "track": "explicit-sieve-analytic-inputs",
+  "role": "lemma"
+}
