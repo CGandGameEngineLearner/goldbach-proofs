@@ -13676,6 +13676,37 @@
       "route_source": "arc-budget"
     },
     {
+      "id": "L-goldbach-red-circle-logarithmic-shell",
+      "statement": "by\n  classical\n  exact\n    let w := fun k : ℕ => if k.Prime then Real.log k else 0\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let S := fun (n : ℕ) (t : ℝ) => ∑ k ∈ Finset.range (n+1), (w k : ℂ) * e (k*t)\n    let A := fun (n Q : ℕ) (r : ℕ → ℕ → ℝ) => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ Q ∧ a ≤ q ∧ a.Coprime q ∧ |t - (a:ℝ)/q| ≤ r q a * Q / ((q:ℝ)*n)}\n    let R := fun n : ℕ => ∑ k ∈ Finset.range (n+1), w k * w (n-k)\n    let twin := fun p : ℕ => if p.Prime ∧ 2 < p then 1 - 1/((p:ℝ)-1)^2 else 1\n    let ss := fun n : ℕ => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ n.primeFactors.filter (2 < ·), (((p:ℝ)-1)/((p:ℝ)-2))\n    let minor := fun (n Q : ℕ) (u : ℝ) =>\n      (intervalIntegral ((A n Q (fun _ _ => u))ᶜ.indicator\n        (fun t => (S n t)^2 * e (-(n:ℝ)*t))) (0:ℝ) 1 MeasureTheory.volume).re\n    let major := fun (n Q : ℕ) (u : ℝ) =>\n      (intervalIntegral ((A n Q (fun _ _ => u)).indicator\n        (fun t => (S n t)^2 * e (-(n:ℝ)*t))) (0:ℝ) 1 MeasureTheory.volume).re\n    ∀ B : ℕ, 2 ≤ B → ∃ c : ℝ, 0 < c ∧ ∃ Y : ℕ, 2 ≤ Y ∧ ∀ y ≥ Y,\n      let n := ∏ p ∈ (Finset.Icc 2 y).filter Nat.Prime, p\n      let L := Nat.log 2 (n+2)\n      c*(n : ℝ)*ss n ≤ major n (L^(B+1)) 1 - major n (L^B) 1",
+      "plain_statement": {
+        "zh": "红队 A/B · 在相邻两档对数截断之间定位有符号主弧缺额",
+        "en": "Red A/B · Locate signed primorial mass between adjacent logarithmic cutoffs"
+      },
+      "brief": {
+        "zh": "已证素数连乘缺额从 Lᴮ 一直积到 n^(1/14)。在相邻 Lᴮ 与 L^(B+1) 两端控制实际主弧；对含 y 区间素因子的模数作局部计数，并支付两端的 sinc 核误差。接回 B+1 档已证余段便恢复旧下界。B=2 是父题截断。对同一目标，低截断次弧减高截断次弧恰等于本正差；要反驳逐点下界还需证明实际低截断次弧为负线性量。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "The verified primorial deficit accumulates up to n^(1/14). Isolate the actual signed mass between L^B and L^(B+1), by localizing the modulus products and controlling both sinc kernels. Adding the verified remainder at B+1 recovers the original gap. B=2 is the parent cutoff. The low-cutoff minor integral exceeds the high-cutoff minor integral by this very difference. Refuting the parent would require a negative linear value at the low cutoff. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/RedTeamACirclePrimorialCutoffGap.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-red-team-a-circle-primorial-cutoff-gap",
+        "L-goldbach-red-team-b-circle-signed-miss"
+      ],
+      "role": "target",
+      "imports": [
+        "Conjectures.Goldbach.RedTeamACirclePrimorialCutoffGap",
+        "Conjectures.Goldbach.RedTeamBCircleSignedMiss"
+      ],
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedCircleLogarithmicShell",
+      "file": "lean/Conjectures/Goldbach/RedCircleLogarithmicShell.lean",
+      "track": "arc-budget",
+      "route_source": "arc-budget"
+    },
+    {
       "id": "L-goldbach-red-team-a-circle-absolute-mass",
       "statement": "by\n  classical\n  exact\n    let w := fun k : ℕ => if k.Prime then Real.log k else 0\n    let e := fun x : ℝ => Complex.exp ((2 * Real.pi * x : ℝ) * Complex.I)\n    let S := fun (n : ℕ) (t : ℝ) => ∑ k ∈ Finset.range (n+1), (w k : ℂ) * e (k*t)\n    let A := fun (n Q : ℕ) (r : ℕ → ℕ → ℝ) => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ Q ∧ a ≤ q ∧ a.Coprime q ∧ |t - (a:ℝ)/q| ≤ r q a * Q / ((q:ℝ)*n)}\n    let mass := fun (n Q : ℕ) (r : ℕ → ℕ → ℝ) =>\n      intervalIntegral ((A n Q r).indicator (fun t => ‖S n t‖^2)) (0:ℝ) 1 MeasureTheory.volume\n    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∃ N₀ : ℕ, ∀ n ≥ N₀, Even n →\n      ∀ Q : ℕ, (Nat.log 2 (n+2))^2 ≤ Q → Q^12 ≤ n →\n        (∀ r : ℕ → ℕ → ℝ, (∀ q a, 1/2 ≤ r q a ∧ r q a ≤ 2) →\n          |mass n Q r - n * Real.log Q| ≤ C*n) ∧\n        c*n ≤ mass n Q (fun _ _ => 2) - mass n Q (fun _ _ => 1/2)",
       "plain_statement": {
@@ -14937,6 +14968,29 @@
       "route_source": "exceptions"
     },
     {
+      "id": "L-goldbach-balanced-rough-small-factor-exception",
+      "statement": "by\n  classical\n  exact\n    let eta : ℝ := 1 / (1 + Real.exp 1)\n    let kappa : ℝ := 27 / 50000\n    let tau : ℝ := 1 / 100000\n    let J : ℝ := Real.log ((25027 : ℝ) / 24973)\n    let C₂ : ℝ := ∏' ell : Nat.Primes, if 2 < ell.1 then 1 - 1 / ((ell.1 : ℝ) - 1)^2 else 1\n    let H : ℕ → ℝ := fun N =>\n      C₂ * (∏ ell ∈ N.primeFactors.filter (fun ell => 2 < ell),\n        ((ell : ℝ) - 1) / ((ell : ℝ) - 2)) * (N : ℝ) / (Real.log (N : ℝ))^2\n    let R : ℕ → ℕ := fun X => ⌊(X : ℝ)^(1 / 2 - kappa)⌋₊\n    let P : ℕ → ℝ := fun N => (((Finset.range (N + 1)).filter (fun p => p.Prime ∧ Nat.Prime (N - p))).card : ℝ)\n    let Qsmall : ℕ → ℕ → ℝ := fun X N => (((Finset.range (N + 1)).filter (fun p =>\n      p.Prime ∧ ∃ r q : ℕ, Nat.Prime r ∧ Nat.Prime q ∧ r ≤ q ∧ r * q = N - p ∧\n        (r : ℝ) ≥ ((N - p : ℕ) : ℝ)^eta ∧ r ≤ R X)).card : ℝ)\n    ∃ delta C : ℝ, 0 < delta ∧ delta < 1 ∧ 0 < C ∧ ∃ X₀ : ℕ, ∀ X ≥ X₀,\n      (((Finset.Ioc X (2 * X)).filter (fun N => Even N ∧\n        Qsmall X N - P N + 2 * J * H N > tau * H N)).card : ℝ) ≤ C * (X : ℝ)^(1 - delta)",
+      "plain_statement": {
+        "zh": "小因子段 A：除 O(X^(1−δ)) 个例外外，Q_{≤R}(N)−P(N)+2JH_N≤τH_N，其中 R=X^(1/2−κ)。",
+        "en": "Small-factor segment A: outside O(X^(1−δ)) targets, Q_{≤R}(N)−P(N)+2JH_N≤τH_N with R=X^(1/2−κ)."
+      },
+      "brief": {
+        "zh": "这是笔记中式 (6) 的可交付点态版本。解析证明可先对 D_r(N)=T_r(N)−(N/r)S_N(r) 做带局部因子的均方估计，再用切比雪夫把坏目标压到幂次大小；r=1 给 P，下端和素数幂误差必须与同一 H_N 对齐。它避开中央 Chen 题的 p∈[N/4,3N/4] 和 N^(1/6) 支撑。由 Qsmall≥0，所求不等式给出 P(N)≥(2J−τ)H_N>0，坏集合中的逐点正性仍需另证。失败时应定位为小因子段的均方或权转换失效，而不是把例外预算转嫁给近平方末段。",
+        "en": "This is the small-factor deliverable behind equation (6) of the note. Try a mean-square estimate for D_r(N)=T_r(N)−(N/r)S_N(r), then use Chebyshev to obtain a power-saving exceptional set. The term r=1 supplies P, and prime-power errors must use the same H_N normalization. Since Qsmall is nonnegative, the claimed inequality gives P(N)≥(2J−τ)H_N>0 off the exceptional set. Pointwise positivity inside the bad set remains open. The closest comparison is the major-arc and exceptional-set analysis of Pintz and Althöfer, arXiv:2610.15559v1, Sections 4.3–4.4, which gives logarithmic-power exceptional estimates. This asks for a power saving while retaining a fixed representation floor. The support is outside the central p-window and N^(1/6) cutoff of the open Chen tasks."
+      },
+      "source": "https://arxiv.org/html/2610.15559v1#S4.SS4",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "role": "target",
+      "challenge_only": true,
+      "imports": [],
+      "file": "lean/Conjectures/Goldbach/BalancedRoughSmallFactorException.lean",
+      "module": "Conjectures.Goldbach.BalancedRoughSmallFactorException",
+      "track": "exceptions",
+      "route_source": "exceptions"
+    },
+    {
       "id": "L-goldbach-binary-shift-central-hit",
       "statement": "∃ N : ℕ, ∀ n ≥ N, Even n → ∃ e p q : ℕ, 1 ≤ e ∧ (2^e)^2 ≤ n ∧ Nat.Prime p ∧ Nat.Prime q ∧ n = p+q+2^e ∧ p+q ≤ 3*p ∧ 3*p ≤ 2*(p+q)",
       "plain_statement": {
@@ -15935,6 +15989,35 @@
       ],
       "file": "lean/Conjectures/Goldbach/ExactDensitySlowExceptions.lean",
       "module": "Conjectures.Goldbach.ExactDensitySlowExceptions",
+      "route_source": "exceptions"
+    },
+    {
+      "id": "L-goldbach-exception-localized-square-root",
+      "statement": "by\n  classical\n  exact ∀ Θ : ℝ, 1 / 2 ≤ Θ → Θ < 11 / 12 →\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), χ.IsPrimitive → 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re ≤ Θ) →\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n      ∀ H : ℕ, H ≤ N → N^3 ≤ H^4 →\n        (((Finset.Ioc (N-H) N).filter (fun n : ℕ => 4 ≤ n ∧ Even n ∧\n          ¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p+q=n)).card : ℝ) ≤\n          C * Real.sqrt (H : ℝ) * (Real.log (N : ℝ))^100",
+      "plain_statement": {
+        "zh": "蓝队 · 在每个长至少 N 的四分之三次幂的窗口定位平方根例外界",
+        "en": "Blue · Localize the square-root exceptional-set bound to each long window"
+      },
+      "brief": {
+        "zh": "Li–Liu 定理 2 的和式部分取 H=N 即恢复，零点假设和对数损失相同。H≈N^(3/4) 时目标由 N^(1/2) 变为 N^(3/8)。在式 (2) 的 Bessel 和插入长度 H 的窗，其 Fourier 核以 1/H 分开近、远对角。短窗的对数幂节省本身不达这个平方根尺度；集合内的孤立漏点仍开放。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "H=N recovers the sums part of Li–Liu Theorem 2 with the same zero hypothesis and log loss. At H about N^(3/4) the power drops from N^(1/2) to N^(3/8). Insert the target window in the Bessel sum (2). Split the resulting frequency kernel at separation 1/H. A logarithmic saving for short-interval exceptions alone does not give this estimate. Isolated misses remain open. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://arxiv.org/html/2610.26756v1#Thmtheorem2",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-li-liu-square-root-exceptional-set"
+      ],
+      "role": "target",
+      "imports": [
+        "Conjectures.Goldbach.LiLiuSquareRootExceptionalSet"
+      ],
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.ExceptionLocalizedSquareRoot",
+      "file": "lean/Conjectures/Goldbach/ExceptionLocalizedSquareRoot.lean",
+      "track": "exceptions",
       "route_source": "exceptions"
     },
     {
@@ -18265,6 +18348,37 @@
       "challenge_only": true,
       "file": "lean/Conjectures/Goldbach/FareyBuchstabReflectedLimit.lean",
       "module": "Conjectures.Goldbach.FareyBuchstabReflectedLimit",
+      "route_source": "farey-inverse-sieve"
+    },
+    {
+      "id": "L-goldbach-farey-centered-divisor-variance",
+      "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n    ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ H : ℕ, n^2 ≤ H^3 → H^3 ≤ 27*n^2 → H ≤ n →\n        let I := Finset.Icc ((n+2)/3) ((2*n)/3)\n        let D := ⌊(n:ℝ)^(9/40:ℝ)⌋₊\n        let divisors := (Finset.Icc 1 D).filter (fun d => Squarefree d ∧ d.Coprime n)\n        let A := fun (y d : ℕ) => (I.filter (fun u => u.Coprime n ∧ d ∣ u*(n-u) ∧\n          ∃ a ∈ Finset.Ico y (y+H), a*u % n = 1)).card\n        let Y := Finset.range (n-H+1)\n        let mean := fun d : ℕ => (∑ y ∈ Y, (A y d : ℝ)) / (Y.card : ℝ)\n        (∑ d ∈ divisors, ∑ y ∈ Y, ((A y d : ℝ) - mean d)^2) ≤\n          C*(n : ℝ)^(1+ε)*(H : ℝ)*(D : ℝ)^(1/3 : ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 在各筛模数的实际均值处估计逆元窗方差",
+        "en": "Blue · Bound inverse-window variance about each divisor mean"
+      },
+      "brief": {
+        "zh": "Shparlinski《Modular Hyperbolas》式 (1)、定理 13 给单矩形的 Kloosterman 完成界。逐模完成并对窗平移作 Parseval 的成本为 n^(1+ε)HD，本题将同一中心化统计中的 D 压到 D^(1/3)。只估计非恒定部分，对筛模作均方。Cauchy 乘上至多 D 个模数给父题的 D^(4/3) 波动预算。还须把 mean(d) 与冻结局部密度 M(d) 的偏差按同尺度合计。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Shparlinski, Modular Hyperbolas, (1) and Theorem 13, gives completion for a single rectangle. Per-divisor completion and Parseval in the translated window cost n^(1+ε)HD. Save D^(2/3) in the centred statistic by averaging over sieve moduli. Cauchy costs at most D and yields the D^(4/3) fluctuation budget. The bias between the observed mean and the frozen local density still needs a separate estimate. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://arxiv.org/pdf/1103.2879v1#page=13",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-farey-hyperbola-rectangles",
+        "L-goldbach-farey-hyperbola-sieve-transfer"
+      ],
+      "role": "target",
+      "imports": [
+        "Conjectures.Goldbach.FareyHyperbolaRectangles",
+        "Conjectures.Goldbach.FareyHyperbolaSieveTransfer"
+      ],
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.FareyCenteredDivisorVariance",
+      "file": "lean/Conjectures/Goldbach/FareyCenteredDivisorVariance.lean",
+      "track": "farey-inverse-sieve",
       "route_source": "farey-inverse-sieve"
     },
     {
@@ -21241,6 +21355,39 @@
       "route_source": "frontier-type2-dyadic-matrix"
     },
     {
+      "id": "L-goldbach-type2-b22-intermediate-prime-gap",
+      "statement": "by\n  classical\n  exact\n    let e := fun t : ℝ => Complex.exp (((2*Real.pi*t : ℝ) : ℂ)*Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ)^(1/16 : ℝ)⌋₊\n    let L := fun n : ℕ => ⌊(n : ℝ)^(1/4 : ℝ)⌋₊\n    let B := fun n : ℕ => ⌊(n : ℝ)^(1/3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B n * (Nat.log 2 (n+2))^2\n    let wide := fun n : ℕ => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ B n ∧ a ≤ q ∧ Nat.Coprime a q ∧\n        |t-(a : ℝ)/q| ≤ (H n : ℝ)/((q : ℝ)*n)}\n    let P := fun n : ℕ => (Finset.range (n+1)).filter (fun p => n.sqrt < p ∧ Nat.Prime p)\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let C := fun n p a : ℕ =>\n      if L n < a ∧ U n < p ∧ a*p ≤ n\n      then (((∑ d ∈ a.divisors.filter (fun d => U n < d), μ d) * Real.log p : ℝ) : ℂ)\n      else 0\n    let R := fun n p : ℕ => fun t : ℝ =>\n      ∑ a ∈ Finset.range (B n+1), C n p a * e ((a : ℝ)*p*t)\n    ∃ K : ℝ, 0 < K ∧ ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ D : ℕ, 1 ≤ D → D ≤ ⌊(n : ℝ)^(2/5 : ℝ)⌋₊ →\n        let A := ((P n).product (P n)).filter (fun pq : ℕ × ℕ =>\n          pq.1 ≠ pq.2 ∧ |(pq.1 : ℤ)-pq.2| ≤ D)\n        ‖∫ t in (Set.Icc (0 : ℝ) 1 ∩ wide n),\n          (∑ pq ∈ A, R n pq.1 t * R n pq.2 t) * e (-(n : ℝ)*t)‖ ≤\n            K*(2*(D : ℝ)+1)*(n : ℝ)^(19/32 : ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 控制跨过 n 的八分之三次幂的中间素数行对",
+        "en": "Blue · Extend the signed wide-arc estimate to intermediate prime gaps"
+      },
+      "brief": {
+        "zh": "旧定理在 D≤n^(3/8) 已证同一估计。只攻新增的 n^(3/8)<|p−q|≤D≤n^(2/5) 环带，按 p−q 分层展开带 e(−nt) 的 Ramanujan 核。末端宽弧代价为 n^(159/160)，仍是 o(n)。全圆同带用已证除数计数支付；归约留下 |p−q|>n^(2/5) 的 V−W。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "The accepted theorem gives the same bound for D≤n^(3/8). Expand the Ramanujan kernel with its e(−nt) phase on the additional gap band through n^(2/5). Its endpoint costs n^(159/160)=o(n). Use the divisor estimate for the full-circle coefficient. The reciprocal residual V−W beyond n^(2/5) remains open. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/BlueType2B2NearPrimeArcCancellation.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-blue-type2-b2-near-prime-arc-cancellation",
+        "L-goldbach-type2-fixed-target-reciprocal-error",
+        "L-goldbach-type2-close-pair-divisor-mass"
+      ],
+      "role": "target",
+      "imports": [
+        "Conjectures.Goldbach.BlueType2B2NearPrimeArcCancellation",
+        "Conjectures.Goldbach.Type2FixedTargetReciprocalError",
+        "Conjectures.Goldbach.Type2ClosePairDivisorMass"
+      ],
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.Type2B22IntermediatePrimeGap",
+      "file": "lean/Conjectures/Goldbach/Type2B22IntermediatePrimeGap.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
       "id": "L-goldbach-type2-close-pair-divisor-mass",
       "statement": "∀ (n B D T : ℕ) (P : Finset ℕ) (c : ℕ → ℕ → ℂ) (M : ℝ), (∀ m : ℕ, 0 < m → m ≤ B*D → m.divisors.card ≤ T) → (∀ p : ℕ, c p 0 = 0) → (∀ p ∈ P, ∀ a ≤ B, ‖c p a‖ ≤ M) → let e := fun (k : ℤ) (t : ℝ) => Complex.exp (((k : ℂ) * (2 * (Real.pi : ℂ) * Complex.I)) * (t : ℂ)); let R := fun (p : ℕ) (t : ℝ) => ∑ j ∈ Finset.range (B+1), c p j * e (j : ℤ) ((p : ℝ)*t); let pairs := (P.product P).filter (fun z : ℕ × ℕ => |(z.1 : ℤ) - z.2| ≤ D); ‖intervalIntegral (fun t => (∑ z ∈ pairs, R z.1 t * R z.2 t) * e (-(n : ℤ)) t) (0 : ℝ) 1 MeasureTheory.volume‖ ≤ ((min (B^2*(2*D+1)) (B^2 + 2*B*(2*D+1)*T) : ℕ) : ℝ) * M^2",
       "plain_statement": {
@@ -22325,6 +22472,37 @@
       "route_source": "linnik-all-range"
     },
     {
+      "id": "L-goldbach-linnik-five-short-shaped-energy",
+      "statement": "by\n  classical\n  exact\n    let GRH : Prop :=\n      ∀ (d : ℕ) (_ : NeZero d), ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let E := fun x : ℝ => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    GRH → ∀ κ : ℝ, 0 < κ → κ < 1/2 → ∀ ε : ℝ, 0 < ε →\n      ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n        let R := Real.sqrt N\n        let P := R / (Nat.log 2 N : ℝ)^8\n        let M := {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ (q:ℝ) ≤ P ∧ a ≤ q ∧ a.Coprime q ∧\n          |t - (a:ℝ)/q| ≤ 1/((q:ℝ)*R)}\n        let S := fun t : ℝ => ∑ p ∈ (Finset.Ioc ⌊(N:ℝ)^(1-κ)⌋₊ N).filter Nat.Prime,\n          (Real.log p : ℂ) * E ((p:ℝ)*t)\n        let log₂ := Real.log N / Real.log 2\n        ∀ L : ℕ, 1 ≤ L → Nat.log 2 N / 20 ≤ L → L ≤ ⌊log₂-Real.sqrt log₂⌋₊ →\n          let G := fun t : ℝ => ∑ j ∈ Finset.Icc 1 L, E (((2:ℕ)^j : ℕ)*t)\n          let z := fun t : ℝ => G t / (L : ℂ)\n          let r : ℝ := (25/32 : ℝ)^2/2\n          intervalIntegral\n            ({t : ℝ | t ∉ M ∧ ‖z t‖ < 25/32 ∧ r < (1+r-(z t).re)*‖z t‖^2}.indicator (fun t => ‖S t‖^2))\n            (0:ℝ) 1 MeasureTheory.volume ≤ ε * (N:ℝ)",
+      "plain_statement": {
+        "zh": "红队 B · 补齐五幂短窗大值区域中的非径向能量",
+        "en": "Red B · Control the missing nonradial energy in the five-power short window"
+      },
+      "brief": {
+        "zh": "Li–Liu 命题 5.2、引理 4.4 与第 7 节在长指数窗给出外部区域的能量估计。z=G/L，r=(25/32)²/2。已证径向带只控制 |z|≥25/32；本题补上其内满足 (1+r−Re z)|z|²>r 的部分，指数窗可短至原长的约 1/20。相加后在整个外部区域、同一 GRH 弧划分上有 o(N)，乘去重五幂核至多损失 |D|。其余弧的一阶矩正余量仍需证明。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Li–Liu, Proposition 5.2, Lemma 4.4 and §7, control the outside region at the long exponent cutoff. Write z=G/L and r=(25/32)²/2. The accepted radial estimate handles |z|≥25/32. Cover the part below that threshold where (1+r−Re z)|z|²>r, down to the short cutoff. Together the bounds give o(N) on the full exterior under the same GRH arc split. The distinct-shift kernel costs at most |D|. The other arcs must still supply a positive first moment. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://arxiv.org/html/2610.15784v1#S5.SS2",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-blue-linnik-short-large-value-energy",
+        "L-goldbach-blue-linnik-five-shift-second-moment"
+      ],
+      "role": "target",
+      "imports": [
+        "Conjectures.Goldbach.BlueLinnikShortLargeValueEnergy",
+        "Conjectures.Goldbach.BlueLinnikFiveShiftSecondMoment"
+      ],
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.LinnikFiveShortShapedEnergy",
+      "file": "lean/Conjectures/Goldbach/LinnikFiveShortShapedEnergy.lean",
+      "track": "linnik-all-range",
+      "route_source": "linnik-all-range"
+    },
+    {
       "id": "L-goldbach-linnik-five-unconditional",
       "statement": "∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 5 → ℕ, N = p + q + ∑ i : Fin 5, 2 ^ (a i + 1)",
       "plain_statement": {
@@ -23277,8 +23455,8 @@
       "imports": [
         "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution"
       ],
-      "module": "Conjectures.Goldbach.ChowlaHadicBadStateRemoval",
       "file": "lean/Conjectures/Goldbach/ChowlaHadicBadStateRemoval.lean",
+      "module": "Conjectures.Goldbach.ChowlaHadicBadStateRemoval",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23325,8 +23503,8 @@
       "imports": [
         "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution"
       ],
-      "module": "Conjectures.Goldbach.ChowlaHadicMomentTransfer",
       "file": "lean/Conjectures/Goldbach/ChowlaHadicMomentTransfer.lean",
+      "module": "Conjectures.Goldbach.ChowlaHadicMomentTransfer",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23495,8 +23673,8 @@
       ],
       "role": "target",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaRelativeMomentContraction",
       "file": "lean/Conjectures/Goldbach/ChowlaRelativeMomentContraction.lean",
+      "module": "Conjectures.Goldbach.ChowlaRelativeMomentContraction",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23517,8 +23695,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaRelativeUnlinkedOperatorNorm",
       "file": "lean/Conjectures/Goldbach/ChowlaRelativeUnlinkedOperatorNorm.lean",
+      "module": "Conjectures.Goldbach.ChowlaRelativeUnlinkedOperatorNorm",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -28259,6 +28437,37 @@
       "route_source": "rough-fifth-parity"
     },
     {
+      "id": "L-goldbach-red-a-rough-factor-fiber-shadow",
+      "statement": "by\n  classical\n  exact\n    let prog := fun (l u q r : ℕ) => (Finset.Icc l u).filter (fun p => p % q = r)\n    let powerTest := fun (n d p : ℕ) (useMu : Bool) (t : ℝ) =>\n      let m := (n-p)/d^2\n      if useMu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n      else (-t) ^ ArithmeticFunction.cardFactors m\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ p ∈ U, n-p ∉ U) ∧\n          (∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n            let err := |2 * ((U ∩ prog l u q r).card:ℝ) - ((E ∩ prog l u q r).card:ℝ)|\n            err ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ p ∈ E, Nat.Prime p) →\n                err ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))) ∧\n          ((∀ p ∈ E, Nat.Prime p) →\n            ∀ l u q a z j : ℕ, l ≤ u → u ≤ n → 0 < q → (q : ℝ) ≤ Real.log (n+2 : ℕ) →\n              a < q → j ≤ 4 →\n              let B := (E ∩ prog l u q a).filter (fun p => n < 3*p ∧ 3*p < 2*n ∧\n                n < (n-p).minFac^5 ∧ (n-p).minFac ≤ z ∧ Squarefree (n-p) ∧\n                ArithmeticFunction.cardFactors (n-p) = j)\n              |2*((U ∩ B).card : ℝ) - (B.card : ℝ)| ≤\n                C*(n : ℝ)^(1/4 : ℝ)/(Real.log n)^(1/8 : ℝ)) ∧\n          ((∀ p ∈ E, Nat.Prime p) →\n            ∀ l u q d r : ℕ, l ≤ u → u ≤ n → 0 < q → 0 < d →\n              (q:ℝ) ≤ Real.log ((n:ℝ)+2) → (d:ℝ) ≤ Real.log ((n:ℝ)+2) → r < q →\n              ∀ t : ℝ, 0 ≤ t → t ≤ 1 → ∀ useMu : Bool,\n                let T := E.filter (fun p => l < p ∧ p ≤ u ∧ p < n ∧ p % q = r ∧ d^2 ∣ n-p)\n                |∑ p ∈ T, (2*(if p ∈ U then (1:ℝ) else 0)-1)*powerTest n d p useMu t|\n                  ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))",
+      "plain_statement": {
+        "zh": "红队 A · 在同一零配对支撑上保留粗补数的首因子分布",
+        "en": "Red A · Match least-factor profiles on one reflection-free support"
+      },
+      "brief": {
+        "zh": "删去新增的纤维计数即得公开的 Liouville 族红 A。新条件要求原来的同一个 U 在所有首因子截点 z、所有 Ω≤4 和小模进程窗保持计数。把成对反射点作相反染色，对首因子秩作二进前缀分解并计入联合差异。成功会排除仅靠这批新观测从替代权推出配对的论证；真实漏点仍由红二检验。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Dropping the fibre counts recovers the published Liouville shadow theorem. A single U must now match every least-factor threshold, Ω≤4 and progression window as well. Colour reflection pairs oppositely, decompose least-factor ranks into binary prefixes, and budget joint discrepancy. A witness tests the sufficiency of those observations for substitute weights. Red II concerns the actual primes. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/RedTeamALiouvilleFamilyShadow.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-red-team-a-liouville-family-shadow",
+        "L-goldbach-rough-fifth-bridge"
+      ],
+      "role": "target",
+      "imports": [
+        "Conjectures.Goldbach.RedTeamALiouvilleFamilyShadow",
+        "Conjectures.Goldbach.RoughFifthBridge"
+      ],
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedARoughFactorFiberShadow",
+      "file": "lean/Conjectures/Goldbach/RedARoughFactorFiberShadow.lean",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-red-miss-central-rough-semiprimes",
       "statement": "by\n  classical\n  exact\n    let twin : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1 - 1/((p : ℝ)-1)^2 else 1\n    let Θ := fun n : ℕ => twin * (∏ p ∈ n.primeFactors.filter (fun p => 2 < p),\n      ((p : ℝ)-1)/((p : ℝ)-2)) * (n : ℝ)/(Real.log (n : ℝ))^2\n    let witnesses := fun n : ℕ => (Finset.range n).filter (fun p =>\n      p.Prime ∧ ((n-p).Prime ∨\n        (n < 3*p ∧ 3*p < 2*n ∧ 1 < n-p ∧ n < (n-p).minFac^5 ∧\n          ArithmeticFunction.cardFactors (n-p) = 2)))\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      (1233/625 : ℝ) * Θ n ≤ ((witnesses n).card : ℝ)",
       "plain_statement": {
@@ -28479,6 +28688,68 @@
       "role": "target",
       "module": "Conjectures.Goldbach.RoughFifthTriples",
       "file": "lean/Conjectures/Goldbach/RoughFifthTriples.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-rough-mobius-least-factor-strip",
+      "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      (∑ s ∈ F, max 0 (-(∑ p ∈ I.filter (fun p => (N-p).minFac = s),\n        (ArithmeticFunction.moebius (N-p) : ℝ)))) ≤ (M : ℝ)/6",
+      "plain_statement": {
+        "zh": "蓝队 · 估计五次根与六次根之间按最小素因子分层的符号损失",
+        "en": "Blue · Bound the signed loss across least-prime-factor layers"
+      },
+      "brief": {
+        "zh": "Bordignon–Johnston–Starichkova 定理 6 对同一分层可上筛其无符号质量。逐层取负部保留了各层内部的奇偶抵消，所求总损失至多 M/6。写 N−p=sb，排除 s∣b 的零 Möbius 项，在 minFac(b)>s 的纤维求和。与六次根前缀的 M/6 合用得到五次根 Möbius 和≤M/3。已证平方污染为 o(M)，可取父题 η=1/30。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "The linear upper sieve in Bordignon–Johnston–Starichkova, Theorem 6, bounds unsigned mass. Take the negative part after summing within each least-factor fibre. Write N−p=sb, omit the zero Möbius terms with s dividing b, and keep minFac(b)>s. A loss of at most M/6 plus the sixth-root prefix budget M/6 gives a fifth-root Möbius sum at most M/3. The verified square error is o(M), leaving room for η=1/30. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-rough-fifth-square-error",
+        "L-goldbach-rough-fifth-mass"
+      ],
+      "role": "target",
+      "imports": [
+        "Conjectures.Goldbach.RoughFifthSquareError",
+        "Conjectures.Goldbach.RoughFifthMass"
+      ],
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RoughMobiusLeastFactorStrip",
+      "file": "lean/Conjectures/Goldbach/RoughMobiusLeastFactorStrip.lean",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-rough-mobius-sixth-prefix",
+      "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      ∀ z y q a : ℕ, z^6 ≤ N → y ≤ N → 0 < q → (q : ℝ) ≤ Real.log (N+2 : ℕ) → a < q →\n        |∑ p ∈ P.filter (fun p => p ≤ y ∧ p % q = a ∧ z < (N-p).minFac),\n          (ArithmeticFunction.moebius (N-p) : ℝ)| ≤ (M : ℝ)/12",
+      "plain_statement": {
+        "zh": "蓝队 · 把反射 Möbius 前缀的误差压到中央粗筛质量",
+        "en": "Blue · Bound sifted Möbius prefixes on the central rough-count scale"
+      },
+      "brief": {
+        "zh": "旧前缀适用于 z=0，误差为 π(N)/(2 log log N)。同窗上筛给 M≪D(N)N/log²N，D(N)≪log log N，故新界在 z=0 恢复旧界，并覆盖增长的筛限。按最小素因子切换，在同一余类保留真实素数。取最大的 z⁶≤N 及 q=1，两端前缀之差给中央六次根筛的 Möbius 和至多 M/6。还需支付六次根到五次根的有符号差。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "At z=0 the published prefix bound costs π(N)/(2 log log N). The upper sieve gives M≪D(N)N/log²N with D(N)≪log log N, so the requested bound recovers it and allows growing z. Switch on the least prime factor in the same progression. At the largest z with z⁶≤N, subtract the two central endpoints at q=1 to get an upper bound M/6. The strip between the sixth and fifth roots still contributes. Find verified modules across desks in the registry. Import each on its own line. The limit is 16 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/BlueMoebiusReflectedPrefixes.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-blue-moebius-reflected-prefixes",
+        "L-goldbach-rough-fifth-mass"
+      ],
+      "role": "target",
+      "imports": [
+        "Conjectures.Goldbach.BlueMoebiusReflectedPrefixes",
+        "Conjectures.Goldbach.RoughFifthMass"
+      ],
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RoughMobiusSixthPrefix",
+      "file": "lean/Conjectures/Goldbach/RoughMobiusSixthPrefix.lean",
+      "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },
     {
