@@ -16,5 +16,7 @@
     "L-goldbach-chowla-major-arc-rough-moebius"
   ],
   "role": "target",
-  "imports": []
+  "imports": [
+    "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius"
+  ]
 }

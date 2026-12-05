@@ -23296,9 +23296,11 @@
         "L-goldbach-chowla-major-arc-rough-moebius"
       ],
       "role": "target",
-      "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaMajorArcBilinearForm",
+      "imports": [
+        "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius"
+      ],
       "file": "lean/Conjectures/Goldbach/ChowlaMajorArcBilinearForm.lean",
+      "module": "Conjectures.Goldbach.ChowlaMajorArcBilinearForm",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23345,8 +23347,8 @@
       "imports": [
         "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution"
       ],
-      "module": "Conjectures.Goldbach.ChowlaMinorArcDeterminantForm",
       "file": "lean/Conjectures/Goldbach/ChowlaMinorArcDeterminantForm.lean",
+      "module": "Conjectures.Goldbach.ChowlaMinorArcDeterminantForm",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23389,8 +23391,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaReflectedTypeICancellation",
       "file": "lean/Conjectures/Goldbach/ChowlaReflectedTypeICancellation.lean",
+      "module": "Conjectures.Goldbach.ChowlaReflectedTypeICancellation",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23414,8 +23416,8 @@
       ],
       "role": "target",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaReflectedTypeIiBilinear",
       "file": "lean/Conjectures/Goldbach/ChowlaReflectedTypeIiBilinear.lean",
+      "module": "Conjectures.Goldbach.ChowlaReflectedTypeIiBilinear",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
