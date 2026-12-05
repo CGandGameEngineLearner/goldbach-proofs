@@ -1,11 +1,12 @@
 import hashlib
 import os
+import shutil
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from lean_dep_cache import LOCK_FILES, PinnedInputs, compile_cached, key, store_cached
+from lean_dep_cache import LOCK_FILES, PinnedInputs, compile_cached, key, store_cached, stored_digest
 
 
 class LeanDependencyCacheTests(unittest.TestCase):
@@ -75,3 +76,44 @@ class LeanDependencyCacheTests(unittest.TestCase):
             compile_cached(store, "Conjectures.Goldbach.Leaf", digest, downstream, build)
             build.assert_not_called()
             self.assertEqual(downstream.read_bytes(), b"accepted submission olean")
+
+    @unittest.skipUnless(os.name == "posix", "uses the Jenkins cache filesystem")
+    def test_copies_checked_descriptor_when_procfs_is_unavailable(self):
+        with TemporaryDirectory() as temporary:
+            cache = Path(temporary)
+            cache_key = "a" * 64
+            stored = cache / (cache_key + ".olean")
+            replacement = cache / "replacement"
+            destination = cache / "job.olean"
+            stored.write_bytes(b"checked")
+            replacement.write_bytes(b"new cache content")
+            destination.write_bytes(b"previous job content")
+
+            def hash_then_replace(path, stream):
+                digest = stored_digest(path, stream)
+                replacement.replace(path)
+                return digest
+
+            with (patch("lean_dep_cache.os.path.exists", return_value=False),
+                  patch("lean_dep_cache.stored_digest", side_effect=hash_then_replace)):
+                digest = compile_cached(cache, "Example", cache_key, destination,
+                                        lambda: self.fail("unexpected build"))
+            self.assertEqual(digest, hashlib.sha256(b"checked").digest())
+            self.assertEqual(destination.read_bytes(), b"checked")
+            self.assertEqual(stored.read_bytes(), b"new cache content")
+
+    @unittest.skipUnless(os.name == "posix", "uses the Jenkins cache filesystem")
+    def test_refuses_to_truncate_same_inode_when_procfs_is_unavailable(self):
+        with TemporaryDirectory() as temporary:
+            cache = Path(temporary)
+            cache_key = "b" * 64
+            stored = cache / (cache_key + ".olean")
+            stored.write_bytes(b"compiled bytes")
+            alias = cache / "alias"
+            os.link(stored, alias)
+
+            with (patch("lean_dep_cache.os.path.exists", return_value=False),
+                  self.assertRaises(shutil.SameFileError)):
+                compile_cached(cache, "Example", cache_key, alias,
+                               lambda: self.fail("unexpected build"))
+            self.assertEqual(stored.read_bytes(), b"compiled bytes")
