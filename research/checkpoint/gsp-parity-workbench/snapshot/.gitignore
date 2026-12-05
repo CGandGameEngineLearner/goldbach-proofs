@@ -1,0 +1,12 @@
+# Lean 4 build outputs
+.lake/
+lake-packages/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp

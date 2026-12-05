@@ -5,8 +5,8 @@
     "en": "Signed factors and shift windows"
   },
   "description": {
-    "zh": "展开真实双线性权，比较冻结深弧遮罩上的偶移平均与指定系数。",
-    "en": "Unfold the arithmetic bilinear weights and compare even-shift averages with the prescribed coefficient under a fixed deep-arc mask."
+    "zh": "展开真实双线性权，比较冻结深弧遮罩上的偶移平均与指定系数。对照 GSP Round 1–8 的研究资料，包括 Type-II 系数和 CRT 支撑。",
+    "en": "Unfold the arithmetic bilinear weights and compare even-shift averages with the prescribed coefficient under a fixed deep-arc mask. See the GSP Rounds 1–8 research notes for related Type-II coefficient and CRT support checks."
   },
   "feeds": [
     "frontier-type2-dyadic-matrix",

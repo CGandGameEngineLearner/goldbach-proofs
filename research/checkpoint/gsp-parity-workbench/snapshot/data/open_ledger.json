@@ -1,0 +1,160 @@
+{
+  "schema_version": "2.4.0",
+  "program": "Goldbach Spectral Program (GSP) Rounds 0-8",
+  "snapshot_date": "2026-11-28",
+  "goldbach_proved": false,
+  "all_real_typeII_proved": false,
+  "original_a1_positivity_proved": false,
+  "gst_finite_independent": true,
+  "provenance_finite_checks": {
+    "v524_count": 18441,
+    "v537_count": 11446,
+    "v550_count": 137678,
+    "v550_breakdown": {
+      "beta_complete_prime_power_complement": 8368,
+      "unit_fibre_equivalences": 122808,
+      "complete_A_divisor_complements": 5982,
+      "whole_high_label_identities": 453,
+      "bad_prime_harmonic_normalizations": 25,
+      "good_prime_harmonic_normalizations": 24,
+      "positive_Euler_local_factors": 15,
+      "rational_boundary_identities": 3
+    },
+    "warning": "Finite checks verify finite identities and rational constants ONLY; they never verify RH/GRH, asymptotic estimates, uniform thresholds, or Goldbach coverage."
+  },
+  "open_and_audit_items": [
+    {
+      "id": "O1-CORE",
+      "priority": "P0",
+      "status": "OPEN",
+      "title": "Pure untruncated bilinear parity core C_V(N) / raw deep remainder",
+      "required_result": "For every sufficiently large even N, establish C_V(N) > -(1-vartheta) HL(N) (sufficient for Goldbach) or C_V(N) = o(N) (Hardy-Littlewood asymptotic), retaining both arithmetic inputs and actual F_0 weight."
+    },
+    {
+      "id": "O3-A1",
+      "priority": "P0",
+      "status": "OPEN",
+      "title": "Original a=1 pointwise strict positive margin",
+      "required_result": "Establish a fixed-target positive lower bound for G_{F_0}(N) on every sufficiently large even N (not almost-all in [Z,2Z])."
+    },
+    {
+      "id": "O550-RAW-DEEP",
+      "priority": "P0",
+      "status": "OPEN",
+      "title": "Joint signed cancellation on raw deep complement A,m > N^{7/16}, Am > N^{77/76}",
+      "required_result": "Control the complete-beta opposite-slope Mobius sum on the canonical deep region for w=1 and w=W."
+    },
+    {
+      "id": "O550-GST-ANCHOR",
+      "priority": "P0",
+      "status": "OPEN",
+      "title": "Actual tau = 2/3 single-anchor pointwise lower bound",
+      "required_result": "Prove R_N(2/3) >= A_N [4(H_P(1/3) - 1) + eta_0] for every sufficiently large even N (model margin 4 - 3*2^{1/3} ~ 0.220237)."
+    },
+    {
+      "id": "GSP-O-004",
+      "priority": "P0",
+      "status": "OPEN",
+      "title": "Far off-diagonal four-point Mobius/Chowla fibre energy with determinant -N Delta",
+      "required_result": "Control macroscopic-shift four-point correlations across sparse fibres where |det| = N|Delta|."
+    },
+    {
+      "id": "R8-AUDIT-2A",
+      "priority": "P1",
+      "status": "AUDIT-PENDING",
+      "title": "Round 8 Theorem 2A sub-half region (min(m,h) <= N^{0.49}) independent audit",
+      "required_result": "Recover and audit full GRH large-sieve proof claiming O(N^{1-0.005}), all unit masks, and Round 7 bridge."
+    },
+    {
+      "id": "R8-AUDIT-2B",
+      "priority": "P1",
+      "status": "AUDIT-PENDING",
+      "title": "Round 8 Theorem 2B (1/76 sliver) nine audit obligations",
+      "required_result": "Close all 9 obligations in Theorem2BAuditObligations on the true sliver polygon (max axis 497/950, worst Type-II off-diagonal 7329/7600 ~ 0.964342, Type-I 359/380 ~ 0.944737, plus d <= N^{0.01} shift)."
+    },
+    {
+      "id": "C551-SF-AUDIT",
+      "priority": "P2",
+      "status": "AUDIT-PENDING",
+      "title": "NEW-SF six-endpoint short-fibre refinement (301/304 -> 149/152)",
+      "required_result": "Complete prime-by-prime CRT verification across all four original unit conditions."
+    },
+    {
+      "id": "O2-ENERGY",
+      "priority": "P1",
+      "status": "OPEN",
+      "title": "Orthogonal residual energy route (retained from v5.37)",
+      "required_result": "Establish a genuinely joint one-sided residual energy bound beyond marginal L^2 Cauchy."
+    },
+    {
+      "id": "O4-O5-GST-LEVELN",
+      "priority": "P1",
+      "status": "OPEN",
+      "title": "Level-N GST coefficients, sparse completion, moments, major arcs, and reconnection",
+      "required_result": "Only GST-v1.17 Appendices A/B are adopted; level-N operator/primitive/moment reconnection remains OPEN and GST-Finite remains strictly independent."
+    },
+    {
+      "id": "O545-LOG-STRIP",
+      "priority": "P2",
+      "status": "OPEN",
+      "title": "Full logarithmic near-square-root strip ell <= sqrt(N)/(log N)^C",
+      "required_result": "v5.46 closes only sqrt(N) exp(-32 Psi); pure logarithmic strip remains open."
+    },
+    {
+      "id": "O6-EFFECTIVE",
+      "priority": "P1",
+      "status": "OPEN",
+      "title": "Effective threshold N_0 and finite verification bridge",
+      "required_result": "Only meaningful after an asymptotic pointwise positivity route closes; existing finite checks do not cover Goldbach."
+    },
+    {
+      "id": "R8-MAIN-SECOND-READER",
+      "priority": "P0",
+      "status": "AUDIT-PENDING",
+      "title": "Theorem 0 complete unconditional main-term proof: external peer review",
+      "required_result": "Internal line-by-line second-reader verification passed in v2.4.0 (Euler products, BV summation, phi(N)/N progression density, Mertens tails); awaiting external independent refereeing."
+    },
+    {
+      "id": "R8-2A-SHARP-SECOND-READER",
+      "priority": "P0",
+      "status": "AUDIT-PENDING",
+      "title": "Sharp-cutoff Theorem 2A under Dirichlet GRH: external peer review",
+      "required_result": "Internal second-reader patches applied in v2.4.0 (principal-character holomorphy, p|q_1 Euler bound, sharp dyadic rounding, |xi|>N negative-s tail); awaiting external independent verification."
+    },
+    {
+      "id": "R8-BOUNDARY-ELEM-SECOND-READER",
+      "priority": "P1",
+      "status": "AUDIT-PENDING",
+      "title": "Elementary full-support narrow-boundary lemma",
+      "required_result": "Verify axis divisor-hyperbola count, quadratic product-fibre geometry, dyadic divisor sum, integer endpoint contribution, and exact Delta-to-log-width conversion."
+    },
+    {
+      "id": "R8-2B-CENTERING",
+      "priority": "P0",
+      "status": "AUDIT-PENDING",
+      "title": "Conditioned Type-II 1/phi(b) centering, linear main term, and zero-mode bound",
+      "required_result": "Constructed in v2.4.0 Prop. 9.1 & Sec. 9.2 using conditioned squarefree support (exact 1/phi(b) mean, unconditional linear term L = O_B(NL^{-B}) + O_eps(N^{1621/1900+eps}), g=1 exact vanishing, g>1 bound N^{1773/1900+eps}); awaiting independent verification."
+    },
+    {
+      "id": "R8-2B-CRT-NONZERO",
+      "priority": "P0",
+      "status": "OPEN",
+      "title": "Nonzero-frequency triple-Poisson & Weil Kloosterman completion",
+      "required_result": "Universal CRT inverse legality (b_2', a*b_1)=1 and (c, b_2')=1 is proved on conditioned squarefree support in v2.4.0 Prop. 8.1 (eliminating the non-coprime branch). Full nonzero-frequency triple-Poisson + Weil Kloosterman assembly retaining (k_i, a*b_i*N)=1, Fourier twist, and all bad-prime/divisor losses remains OPEN."
+    },
+    {
+      "id": "R8-R7-RESTRICTED-BRIDGE",
+      "priority": "P1",
+      "status": "OPEN",
+      "title": "Bridge from full-support sharp estimates to Round 7 rough squarefree low-rank core",
+      "required_result": "Do not infer a restricted-subset estimate from a full-support signed estimate. Prove the exact roughness, squarefree, unit-mask, and rank-compression transfer with separate error budgets."
+    },
+    {
+      "id": "R8-HB-TYPEII-COEFF",
+      "priority": "P0",
+      "status": "AUDIT-PENDING",
+      "title": "J=4 Heath–Brown Type-II conditioned coefficient construction: independent verification",
+      "required_result": "Constructed in v2.4.0 Sec. 7-8 (j=1 vanishes on sliver; explicit j=2,3,4 dyadic partitions, outer mu^2(ab) conditioning, tau_6 bounds, Prop. 8.1 CRT legality, Type-I Shiu tail preserving 359/380); awaiting independent external verification."
+    }
+  ]
+}

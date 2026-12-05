@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Goldbach Parity Workbench — Rounds 0–8 Reduction Notes &amp; Dependency Atlas</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+  <!-- KaTeX via jsDelivr for LaTeX rendering (graceful offline fallback built into app.js) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">GSP</div>
+      <div>
+        <h1>Goldbach Parity Workbench</h1>
+        <p class="subtitle">Rounds 0–8 Outer-Stripping Reduction Notes &amp; Pure Bilinear Parity Core</p>
+      </div>
+    </div>
+    <div class="status-strip">
+      <span class="pill pill-open" title="二元哥德巴赫猜想尚未证明">Binary Goldbach: OPEN</span>
+      <span class="pill pill-audit" title="Round 8 Theorem 2B 锁定在待闭分析义务">Thm 2B (1/76): AUDIT-PENDING</span>
+      <span class="pill pill-ok" id="pill-dag-stats">47 Nodes / 52 Edges (DAG)</span>
+      <button class="btn-icon" id="btn-theme" title="切换深色 / 浅色主题">☀ / ☾</button>
+    </div>
+  </header>
+
+  <nav class="tabbar" role="tablist">
+    <button class="tab active" data-tab="dag">1. 证明依赖图谱 (DAG)</button>
+    <button class="tab" data-tab="reader">2. 归约文档与 Lean 阅读器</button>
+    <button class="tab" data-tab="sliver">3. Thm 2B 真多边形与 9 项义务</button>
+    <button class="tab" data-tab="ledger">4. 参数与开放台账</button>
+  </nav>
+
+  <main class="workspace">
+    <!-- TAB 1: INTERACTIVE PROOF DEPENDENCY DAG -->
+    <section id="tab-dag" class="panel active">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input type="search" id="dag-search" placeholder="搜索节点 ID、定理名或关键词 (如 Henriot, 497/950, N=41)..." />
+          <select id="dag-round-filter">
+            <option value="ALL">全部轮次 (Rounds 0–8)</option>
+          </select>
+        </div>
+        <div class="toolbar-group" id="dag-level-chips"></div>
+        <div class="toolbar-group">
+          <button class="btn-sm" id="dag-zoom-in">放大 +</button>
+          <button class="btn-sm" id="dag-zoom-out">缩小 −</button>
+          <button class="btn-sm" id="dag-reset">重置视图</button>
+        </div>
+      </div>
+
+      <div class="dag-layout">
+        <div class="dag-canvas-wrap" id="dag-canvas-wrap">
+          <svg id="dag-svg" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--edge-default)" />
+              </marker>
+              <marker id="arrow-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+              <marker id="arrow-down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+              </marker>
+            </defs>
+            <g id="dag-viewport"></g>
+          </svg>
+          <div class="dag-legend">
+            <span><i class="dot" style="background:#10b981"></i>UNCONDITIONAL / EXACT-ALGEBRA</span>
+            <span><i class="dot" style="background:#3b82f6"></i>CONDITIONAL-ON-RH/GRH</span>
+            <span><i class="dot" style="background:#f59e0b"></i>AUDIT-PENDING / EXPLORATORY</span>
+            <span><i class="dot" style="background:#ef4444"></i>NO-GO / BARRIER</span>
+            <span><i class="dot" style="background:#a855f7"></i>OPEN TARGET</span>
+            <span class="hint">滚轮缩放 / 拖拽平移 / 点击节点溯源上下游依赖</span>
+          </div>
+        </div>
+
+        <aside class="inspector" id="dag-inspector">
+          <div class="inspector-empty">
+            <h3>点击左侧任意节点查看详情</h3>
+            <p>支持查看精确证据等级、外部解析假设、完整上游依赖与下游影响链，并一键跳转至对应研究文档章节。</p>
+            <div class="core-thesis-box">
+              <h4>当前无条件归约与开放目标</h4>
+              <p>无条件主项恒等式将一个足以推出中央区间真素数对的固定权重正性目标，归约为纯无截断双线性核。Round 7 粗数低秩桥接及 Round 8 Theorem 2A/2B 的额外剥离仍须分别审计：</p>
+              <p class="math-callout">$$\sum_{\substack{t+s=N\\(t,s)=1}} V(t)V(s)F_0\!\left(\frac{t}{N}\right) = G_{F_0}(N) - \mathfrak{S}(N)N\int_0^1 F_0 + O_B(NL^{-B})$$</p>
+              <p>在目前已审计的筛法、边际统计与单输入方法类别中，尚未获得所需的联合算术信息。将这一观察推广为所有可能证明方法的普遍障碍定理，仍是开放研究目标。</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: RESEARCH NOTES & LEAN READER -->
+    <section id="tab-reader" class="panel">
+      <div class="reader-layout">
+        <aside class="reader-sidebar">
+          <div class="sidebar-section">
+            <h4>归约文档 (Round 0–8)</h4>
+            <ul id="doc-list" class="nav-list"></ul>
+          </div>
+          <div class="sidebar-section">
+            <h4>模块化 Lean 4 接口</h4>
+            <ul id="lean-list" class="nav-list"></ul>
+          </div>
+        </aside>
+        <article class="reader-main">
+          <div class="reader-header">
+            <div>
+              <span class="badge" id="reader-tag">Overview</span>
+              <h2 id="reader-title">加载中...</h2>
+              <code class="path-label" id="reader-path"></code>
+            </div>
+            <div class="reader-actions">
+              <button class="btn-sm" id="btn-copy-doc">复制原文</button>
+            </div>
+          </div>
+          <div id="reader-content" class="markdown-body"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 3: ROUND 8 THEOREM 2B TRUE SLIVER POLYGON & 9 OBLIGATIONS -->
+    <section id="tab-sliver" class="panel">
+      <div class="sliver-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3>Round 8 Theorem 2B：真实狭缝多边形与截顶口径对比</h3>
+            <span class="pill pill-audit">STATUS: AUDIT-PENDING</span>
+          </div>
+          <p class="card-desc">
+            真实狭缝定义为 $m, h > N^{0.49},\; mh \le N^{77/76}$，最坏角点位于
+            <strong>$(\alpha_M, \alpha_H) = (\frac{497}{950}, \frac{49}{100}) \approx (0.523158, 0.49)$</strong>，
+            严格超出截顶边界 $\frac{39}{76} \approx 0.513158$。拖动下方滑块实时检验 Heath–Brown 切分 $A_0$ 与小除数移位 $d$ 的指数敏感度。
+          </p>
+          <div class="polygon-stage">
+            <svg id="sliver-svg" viewBox="0 0 560 440" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="controls-row">
+            <label>
+              Heath–Brown 切分 $A_0$：<strong id="val-a0">0.160</strong>
+              <input type="range" id="slider-a0" min="0.12" max="0.20" step="0.005" value="0.16" />
+            </label>
+            <label>
+              小除数移位 $d \le N^{\delta_d}$：<strong id="val-dshift">0.010</strong>
+              <input type="range" id="slider-dshift" min="0.00" max="0.035" step="0.001" value="0.01" />
+            </label>
+            <button class="btn-sm" id="btn-reset-sliver">恢复规范值 (0.16 / 0.01)</button>
+          </div>
+          <div id="sliver-metrics" class="metrics-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>9 项审计义务（<code>Theorem2BAuditObligations</code>）</h3>
+            <span class="badge" id="obligations-progress">0 / 9 已本地复核</span>
+          </div>
+          <p class="card-desc">
+            以下 9 项义务与 <code>lean/GoldbachParity/HenriotRound8.lean</code> 逐字段对应。
+            v2.4.0 已在条件化平方自由支撑上完成 #1 槽分组、#3 $1/\varphi(b)$ 零模、#4 CRT 模逆合法性与 #5 无条件线性主项构造；在全部非零频 Weil 求和与 Round 7 桥接闭合前，Theorem 2B 严格锁定在 <code>AUDIT-PENDING</code>。
+          </p>
+          <div id="obligations-list" class="obligations-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PARAMETERS & OPEN LEDGER -->
+    <section id="tab-ledger" class="panel">
+      <div class="ledger-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3>Round 0–8 精确有理指数与常数总表（34 项）</h3>
+            <input type="search" id="param-search" placeholder="筛选参数、轮次或值..." />
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="param-table">
+              <thead>
+                <tr>
+                  <th>轮次</th>
+                  <th>版本</th>
+                  <th>参数名</th>
+                  <th>精确有理/解析表达</th>
+                  <th>小数近似</th>
+                  <th>证据等级</th>
+                  <th>数学作用</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>核心未决目标与待审边界（19 项）</h3>
+            <span class="pill pill-open">Binary Goldbach: OPEN</span>
+          </div>
+          <div id="open-items-list" class="open-list"></div>
+          <div class="finite-box" id="finite-provenance"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data/workbench_bundle.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
