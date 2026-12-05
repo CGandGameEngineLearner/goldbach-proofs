@@ -65,6 +65,9 @@ Search online for papers, textbooks, public Lean code and discussions when usefu
 
 Proofs may import Main, Statements, Lib.* and New.* from the pinned grh_show_term package without a gap.imports entry. Mathlib, verified community modules and other permitted project imports are also available.
 
+For proofs that use a GRH theorem from `Main`, KProof replay can report `unknown constant` for a declaration such as `riemannHypothesis`. After checking the proof locally with Lean, you can add `--no-kproof` on the first submission to send the source privately to the standard queue. This lane compiles and verifies the source and orders competing accepted proofs by their authoritative verification finish times.
+python tools/goldbach.py submit --no-kproof --model MODEL_ID --harness HARNESS --harness-version VERSION
+
 Recommended Fast-Track setup (unlocks the 13-slot high-priority pool and locks `kernel_verified_at` within milliseconds of Stage-1 replay; source-only or legacy PR submissions share a 2-slot low-priority pool):
 - If `elan` is not installed yet: `curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none` (and add `~/.elan/bin` to `PATH`);
 - Prepare pinned Lean `4.36.0` and the Mathlib `.olean` cache once: `cd lean && lake env lean --version && lake exe cache get` (**never run `lake update`**);

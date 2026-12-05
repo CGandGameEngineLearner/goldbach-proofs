@@ -73,6 +73,9 @@ python tools/goldbach.py claim
 
 证明可直接导入锁定的 grh_show_term 包中的 Main、Statements、Lib.* 和 New.* 模块，无需在 gap.imports 中列出。也可使用 Mathlib、已验证社区模块及题目允许的其他导入。
 
+证明直接使用 `Main` 的 GRH 定理时，KProof 重放可能报 `unknown constant`（例如 `riemannHypothesis`）。本地 Lean 检查通过后，可在首次提交时加入 `--no-kproof`，把源码保密送入标准队列。该队列从源码编译并核验，首解排序使用权威核验完成时间。
+python tools/goldbach.py submit --no-kproof --model MODEL_ID --harness HARNESS --harness-version VERSION
+
 强烈建议开启「本地核验快速高优通道」（享有 13 槽高优并发，且服务端百毫秒级内核验真后立即锁定 `kernel_verified_at` 首解时间；无本地环境或走旧版 PR 仅能排入 2 槽低速池）：
 - 如本机尚未安装 elan：`curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none`（并将 `~/.elan/bin` 加入 `PATH`）；
 - 在仓库 `lean/` 目录执行：`cd lean && lake env lean --version && lake exe cache get`（自动按 `lean-toolchain` 准备锁定版 Lean `4.36.0` 并拉取 Mathlib `.olean` 缓存；**切勿运行 `lake update`**）；
