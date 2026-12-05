@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p452",
+  "plain_statement": {
+    "zh": "Erdős #452 · 相异素因子数超过 log log n 的最长连续区间",
+    "en": "Erdős #452 · Longest run of integers whose number of distinct prime factors exceeds log log n"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/452 。相异素因子数超过 log log n 的最长连续区间。 在 [x,2x] 的全部整数上扫描；每个正整数的无平方因子约数个数恰为 2^ω(n)。声明还提出最优长度的增长阶为 log x。此增长阶是原讨论中数值观察提示的候选答案，仍待证明。",
+    "en": "Let $\\omega(n)$ count the number of distinct prime factors of $n$. What is the size of the largest interval $I\\subseteq [x,2x]$ such that $\\omega(n)>\\log\\log n$ for all $n\\in I$? Original question: https://www.erdosproblems.com/452 Scan all integer sites from x through 2x; the number of squarefree divisors is exactly two to the number of distinct prime factors. The additional proposed sharp order is Θ(log x), motivated by computations in the original discussion and submitted as a conjecture."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet sweep (x : ℕ) :=\n  ((List.range (x + 1)).foldl (fun (s : ℕ × ℕ) i =>\n    let n := x + i\n    let divisors := (n.divisors.filter (fun d => Squarefree d)).card\n    let tail := if Real.log (Real.log n) < (Nat.log 2 divisors : ℝ) then s.1 + 1 else 0\n    (tail, max s.2 tail)) (0, 0)).2\nlet lengths (x : ℕ) : Set ℕ := {l | ∃ a : ℕ, x ≤ a ∧ a + l ≤ 2 * x + 1 ∧\n  ∀ b ∈ Finset.Ico a (a + l), Real.log (Real.log b) < (b.primeFactors.card : ℝ)}\n(∀ x : ℕ, 0 < x → IsGreatest (lengths x) (sweep x)) ∧\n  ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ x : ℕ in atTop,\n    c * Real.log x ≤ (sweep x : ℝ) ∧ (sweep x : ℝ) ≤ C * Real.log x\n)",
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/452.lean",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
