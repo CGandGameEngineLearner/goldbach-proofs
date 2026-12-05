@@ -50,6 +50,7 @@ class Config:
     store: Path
     jobs: int = 4
     imports: Path | None = None
+    goal_limits: dict | None = None
 
     @classmethod
     def read(cls, *, cpu_limit=4):
@@ -67,7 +68,14 @@ class Config:
             if (not HEX.fullmatch(path.name) or imports.name != path.name or not imports.is_dir()
                     or imports == store or imports in store.parents or store in imports.parents):
                 raise JudgeError("Expected a separately admitted immutable import snapshot")
-        return cls(bundle, store, min(jobs, cpu_limit), imports)
+        goal_limits = {}
+        for field, env in (("maxHeartbeats", "GOLDBACH_LECK_GOAL_MAX_HEARTBEATS"),
+                           ("maxRecDepth", "GOLDBACH_LECK_GOAL_MAX_REC_DEPTH")):
+            if (value := os.environ.get(env)) is not None:
+                if not re.fullmatch(r"[0-9]{1,10}", value) or int(value) > 0xFFFFFFFF:
+                    raise JudgeError(f"Invalid {env}")
+                goal_limits[field] = int(value)
+        return cls(bundle, store, min(jobs, cpu_limit), imports, goal_limits or None)
 
 
 def use_import_snapshot(config, directory):
@@ -86,7 +94,7 @@ def binding(name, host, inside, primary=None):
     return {"name": name, "path": str(inside), "sha256": hashes}
 
 
-def prepare(work, project, request_dir, authority, kind, module, compiled, cache):
+def prepare(work, project, request_dir, authority, kind, module, compiled, cache, *, goal_limits=None):
     if not PROOF_MODULE.fullmatch(module) or kind not in {"check", "refute", "reduce"}:
         raise JudgeError("Invalid task selector")
     outside = (work / "outside-build-order.txt").read_text().splitlines()
@@ -113,6 +121,8 @@ def prepare(work, project, request_dir, authority, kind, module, compiled, cache
     (request_dir / "expected").write_bytes(stmt.encode())
     request_id = secrets.token_hex(16)
     req = {"id": request_id, "theorem": module, "kind": kind}
+    if goal_limits:
+        req["goal_limits"] = goal_limits
     (request_dir / "modules.json").write_text(json.dumps(manifest), encoding="utf-8")
     if len(submitted) > 1:
         aux = {**manifest, "targets": submitted[:-1]}
@@ -135,7 +145,7 @@ def prepare(work, project, request_dir, authority, kind, module, compiled, cache
 
 
 def decode(result, module, kind, stmt, expected, proof, project, request_id, foundation, *, work=None,
-           auxiliary_keys=None):
+           auxiliary_keys=None, goal_limits=None):
     if result.returncode not in (0, 1):
         detail = None
         try:
@@ -163,8 +173,10 @@ def decode(result, module, kind, stmt, expected, proof, project, request_id, fou
             raise JudgeError("Unexpected SDK envelope")
         r = row["report"]
         reference = row["reference_goal"]
-        if (not HEX.fullmatch(reference)
-                or row["reference_source"] != {"format": 1, "foundation": foundation, "text": stmt}):
+        reference_source = {"format": 1, "foundation": foundation, "text": stmt}
+        if goal_limits:
+            reference_source["limits"] = goal_limits
+        if not HEX.fullmatch(reference) or row["reference_source"] != reference_source:
             raise JudgeError("Judge did not issue the registered proposition")
         if kind == "refute" and r.get("code") in {"matched", "goal_mismatch", "host_policy"}:
             application = {"operator": "Not", "argument": reference, "argument_source": row["reference_source"]}
@@ -227,7 +239,7 @@ def decode(result, module, kind, stmt, expected, proof, project, request_id, fou
                 raise JudgeError("Cut inspection differs from the witnessed premises")
             expected = cut_goal_text(manifest["children"], stmt)
         if kind != "refute" and ("goal_application" in r
-                or r["goal_source"] != {"format": 1, "foundation": foundation, "text": expected}
+                or r["goal_source"] != {**reference_source, "text": expected}
                 or r["goal"] != row["effective_goal"] or (kind == "check" and r["goal"] != reference)):
             raise JudgeError("Witness uses a different proposition or context")
         stats = {"reused": sum(m["state"] == "reused" for m in r["modules"]),
@@ -303,7 +315,8 @@ def judge(work, project, toolchain, kind, module, config, seconds, memory, *, ma
         input_dir.mkdir(mode=0o755)
         scratch.mkdir()
         os.chown(scratch, JUDGE_UID, JUDGE_UID)
-        stmt, expected, modules, roots, request_id = prepare(work, project, input_dir, authority, kind, module, compiled, cache)
+        stmt, expected, modules, roots, request_id = prepare(
+            work, project, input_dir, authority, kind, module, compiled, cache, goal_limits=config.goal_limits)
         for path in input_dir.iterdir():
             path.chmod(0o444)
         if cancelled is not None and cancelled.is_set():
@@ -355,7 +368,7 @@ def judge(work, project, toolchain, kind, module, config, seconds, memory, *, ma
                              ["Mathlib", "ResearchSupport.Defs"], authority["foundation"]])
         manifest, stats, effective, reference, goal = decode(
             result, module, kind, stmt, expected, (work / "proof.lean").read_bytes(), project, request_id, foundation,
-            work=work, auxiliary_keys=auxiliary_keys)
+            work=work, auxiliary_keys=auxiliary_keys, goal_limits=config.goal_limits)
     target = next(m for m in modules if m["name"] == module)
     manifest["source_judge"] = {"engine": "leck", "version": release["engine"]["version"],
                                 "authority": authority_id(authority), "module_parts": target["sha256"],

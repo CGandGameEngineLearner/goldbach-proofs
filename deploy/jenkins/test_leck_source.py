@@ -2,6 +2,7 @@ import copy
 import hashlib
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -20,8 +21,9 @@ import leck_shadow as shadow
 import leck_source as judge
 import merge_proofs
 import publish_leck_imports as publisher
+import site_runner
 import verify_proof
-from verdict_manifest import module_path
+from verdict_manifest import build_manifest, module_path
 
 
 class JudgeContract(unittest.TestCase):
@@ -46,15 +48,25 @@ class JudgeContract(unittest.TestCase):
                        "ACCEPTED (check): " + self.module + "; axioms []"],
         }
 
-    def decode(self, report, code=0, kind="check", token="id"):
+    def decode(self, report, code=0, kind="check", token="id", goal_limits=None):
         row = {"line": 3, "id": token, "report": report, "reference_goal": "1" * 64,
                "effective_goal": (authority.digest(["leck.goal.application.v1", "Not", "1" * 64])
                                   if kind == "refute" else "2" * 64 if kind == "reduce" else "1" * 64),
                "reference_source": {"format": 1, "foundation": self.foundation, "text": self.goal}}
+        if goal_limits:
+            row["reference_source"]["limits"] = goal_limits
         stdout = json.dumps({"issued_imports": 0}) + "\n" + json.dumps(row)
         return judge.decode(subprocess.CompletedProcess("judge", code, stdout), self.module, kind,
                             self.goal, f"¬ ({self.goal})" if kind == "refute" else self.goal,
-                            b"submitted", self.root, "id", self.foundation)
+                            b"submitted", self.root, "id", self.foundation, goal_limits=goal_limits)
+
+    def test_goal_limits_are_bound_to_both_witnesses(self):
+        limits = {"maxRecDepth": 1024}
+        self.report["goal_source"]["limits"] = limits
+        self.assertEqual(self.decode(self.report, goal_limits=limits)[0]["rests_on"][0]["module"], self.module)
+        for wrong in (None, {"maxRecDepth": 512}):
+            with self.subTest(wrong=wrong), self.assertRaises(judge.JudgeError):
+                self.decode(self.report, goal_limits=wrong)
 
     def test_fresh_checked_target_and_original_source_hashes(self):
         manifest, stats, _, _, _ = self.decode(self.report)
@@ -68,6 +80,55 @@ class JudgeContract(unittest.TestCase):
                 self.decode({**self.report, key: val})
         with self.assertRaises(judge.JudgeError):
             self.decode(self.report, token="previous-attempt")
+
+    def test_cut_descriptions_survive_lf_and_crlf_without_changing_the_source_hash(self):
+        output = (f"CHILDREN 2\nCHILD 1 True\nCHILD 2 1 = 1\nMODULES {self.module}\n"
+                  f"DEFS ResearchSupport.Defs\nACCEPTED (reduce): {self.module}; axioms []")
+        for newline in ("\n", "\r\n"):
+            source = newline.join(("-- child 1 zh: 子题一", "-- child 1 en: First child", "")).encode()
+            manifest = build_manifest(output, self.module, source, lambda _: b"root", "reduce")
+            self.assertEqual(manifest["child_descriptions"], [{"zh": "子题一", "en": "First child"}, None])
+            self.assertEqual(manifest["rests_on"][0]["sha256"], hashlib.sha256(source).hexdigest())
+
+    def test_release_preflight_requires_matching_controller_snapshot_and_executables(self):
+        from lean_dep_cache import LOCK_FILES
+        repo = self.root / "snapshot"
+        project, bundle = repo / "lean", self.root / "bundle"
+        project.mkdir(parents=True)
+        bundle.mkdir()
+        (project / "CheckLemma.lean").write_text("-- test")
+        for name in LOCK_FILES:
+            (project / name).write_text(name)
+        for name in authority.POLICY_FILES:
+            dest = repo / "deploy/jenkins" / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(authority.HERE / name, dest)
+        for name in authority.NATIVE:
+            (bundle / name).write_text(name)
+        authority.seal(repo, bundle)
+        release = json.loads((bundle / "bundle.json").read_bytes())
+        record = {"schema": 1, "bundle": authority.digest(release), "foundation": self.foundation,
+                  "generation": authority.snapshot_generation(repo), "roots": [],
+                  "locks": [v.hex() for v in authority.lock_digests(project)]}
+        (project / authority.MARKER).write_text(json.dumps(record))
+        self.assertEqual(authority.check_release(project, bundle), authority.authority_id(record))
+        for path in (bundle / "driver", repo / "deploy/jenkins/leck/Policy.lean", project / "CheckLemma.lean"):
+            original = path.read_bytes()
+            with self.subTest(path=path):
+                path.write_bytes(original + b"changed")
+                with self.assertRaises(ValueError):
+                    authority.check_release(project, bundle)
+                path.write_bytes(original)
+
+    def test_runner_checks_admission_before_accepting_jobs(self):
+        with patch.dict(os.environ, GOLDBACH_SOURCE_JUDGE="leck", GOLDBACH_LECK_BUNDLE=str(self.root)), \
+                patch.object(site_runner, "TRUSTED_BASE", self.root), \
+                patch.object(authority, "check_release", side_effect=ValueError("admission mismatch")) as preflight, \
+                patch.object(site_runner, "RunnerServer") as server:
+            with self.assertRaisesRegex(ValueError, "admission mismatch"):
+                site_runner.main()
+            preflight.assert_called_once_with(self.root / "lean", self.root)
+            server.assert_not_called()
 
     def prepare_folder_submission(self):
         aux = self.module + ".Aux"
@@ -319,6 +380,10 @@ class JudgeContract(unittest.TestCase):
                     self.assertIn(f"type=bind,source={archive},target=/imports,readonly", cmd)
                     self.assertEqual(cmd[cmd.index("--snapshot-id") + 1], name)
             with patch.dict(os.environ, GOLDBACH_LECK_JOBS="5"), self.assertRaises(judge.JudgeError):
+                judge.Config.read()
+            with patch.dict(os.environ, GOLDBACH_LECK_GOAL_MAX_HEARTBEATS="0", GOLDBACH_LECK_GOAL_MAX_REC_DEPTH="1024"):
+                self.assertEqual(judge.Config.read().goal_limits, {"maxHeartbeats": 0, "maxRecDepth": 1024})
+            with patch.dict(os.environ, GOLDBACH_LECK_GOAL_MAX_REC_DEPTH="-1"), self.assertRaises(judge.JudgeError):
                 judge.Config.read()
             (store / name).mkdir()
             with patch.dict(os.environ, GOLDBACH_LECK_IMPORTS=str(store / name)), self.assertRaises(judge.JudgeError):
