@@ -98,13 +98,47 @@ already handle `ResearchSupport.*`. This is why the bundle does not use
    A lower-side psi task (`L-goldbach-cut-8c8d4336aafe8cf26e14733f`) also builds
    and is accepted with the same `table1_bounds` axiom.
 
+### D. `lean/ResearchSupport/Numerics/BklnwTable8.lean` (Mertens family)
+
+Broadbent-Kadiri-Lumley-Ng-Wilk, "Sharper bounds for the Chebyshev function
+theta(x)", Math. Comp. 90 (2021) 2281-2315, Appendix B, Table 8, is recorded the
+same way: 50 rows `(b, b', mant, k)` with `|psi(x) - x| < (mant/10^k) x` on
+`[e^b, e^{b'}]`, a kernel-checked data test, and one row-level axiom
+`bklnw_table8_bounds`. The coarse bands the board's existing cuts consume
+(`e^40..e^45`, `e^45..e^50`, `e^50..e^100`, `e^100..e^2500`,
+`e^2500..e^3000`) are *derived* from the rows by case splits.
+
+With the three inputs (Buthe table for psi, BKLNW table beyond `1e19`, BMOBR for
+AP-psi) the Mertens assembly finally closes end-to-end. As a demonstration, the
+frozen task `L-goldbach-cut-15537a159dbc26b618021fcd` (Mertens reciprocal-prime
+lower bound on `1e12 < x <= 1e19`, 3,100 points) was proved completely:
+
+```
+imports: Mathlib, ResearchSupport.Numerics.{PsiBethe,BklnwTable8},
+         Conjectures.Cuts.{Cut6572343416..., Cutc54fed..., Cuta60356a...,
+                           Task0591a6f..., Task4f7e57..., Task96f00c71...}
+proof:   Cut6572343416 supplies the two-sided Mertens bound on all x > 1e12;
+         its four premises are hSieve (verified module), hFinite (Buthe table),
+         hTable (BKLNW rows -> 8.75e-7 band), hTail (two verified theta bands).
+```
+
+The assembly reuses the board's own cut interfaces unchanged: `Cutc54fed...` /
+`Cuta60356a...` turn the BKLNW rows into the two-sided `8.75e-7 * x / log x`
+band, and `Cut6572343416...` turns that plus the two verified theta bands into
+the Mertens statement. Nothing in the assembly is a new axiom beyond the three
+table axioms.
+
 ## 4. What this does not do
 
 - The table rows are a **literature input**, not a kernel derivation. They are
   auditable (`table1.tsv`, provenance receipts and the SHA-256-pinned audit in
   `goldbach-proofs-resources/buthe-table1-audit`), but they are trust.
-- Covers `1e10 ≤ x ≤ 1e19`. Tasks above `1e19`, and the `θ` side, need separate
-  inputs. The Mertens family needs a partial-summation bridge, not yet included.
+- Covers `1e10 ≤ x ≤ 1e19` for the Buthe table, and `e^40 .. e^26000` for the
+  BKLNW table. Below `1e10` / above the table ranges, other inputs are needed.
+- The BKLNW table values are printed with six significant figures; the paper
+  notes rounding may affect the last digit. The board's cuts consume the printed
+  values verbatim, and the trusted statements here follow them (a 1e-5 safety
+  factor is available but not used, to stay interface-compatible).
 - No task file is added here: task proofs still go through the confidential
   submission channel.
 
