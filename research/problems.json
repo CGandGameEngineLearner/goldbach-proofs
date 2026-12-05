@@ -34858,6 +34858,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1085",
+        "plain_statement": {
+          "zh": "Erdős #1085 · 各维欧氏空间中单位距离点对数的极值",
+          "en": "Erdős #1085 · Extremal counts of unit-distance pairs in each Euclidean dimension"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1085 。各维欧氏空间中单位距离点对数的极值。 每对点只计一次。按维数分别给出一维精确值、平面与三维的上下界、四维及更高偶数维的精确公式，以及奇数高维的二阶项。",
+          "en": "Let $f_d(n)$ be minimal such that, in any set of $n$ points in $\\mathbb{R}^d$, there exist at most $f_d(n)$ pairs of points which distance $1$ apart. Estimate $f_d(n)$. Original question: https://www.erdosproblems.com/1085 Each unordered pair is counted once. The clauses give the one-dimensional value, planar and spatial estimates, exact formulas in dimension four and higher even dimensions, and the secondary term in higher odd dimensions."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet U (d n : ℕ) : ℕ := sSup {m : ℕ | ∃ S : Finset (EuclideanSpace ℝ (Fin d)),\n  S.card = n ∧ m = ((S ×ˢ S).filter (fun z => dist z.1 z.2 = 1)).card / 2}\nlet t (p n : ℕ) : ℕ :=\n  let q := n / p\n  let r := n % p\n  n.choose 2 - r*(q+1).choose 2 - (p-r)*q.choose 2\n(∀ d n : ℕ, 1 ≤ d → n ≤ d+1 → U d n = n.choose 2) ∧\n(∀ n : ℕ, U 1 n = n-1) ∧\n(∃ c B : ℝ, 0 < c ∧ 0 < B ∧ ∀ᶠ n : ℕ in atTop,\n  (n : ℝ) ^ (1 + c) ≤ (U 2 n : ℝ) ∧ (U 2 n : ℝ) ≤ B * (n : ℝ) ^ (4/3 : ℝ)) ∧\n(∃ a : ℝ, 0 < a ∧ {n : ℕ | a * (n : ℝ) ^ (1.014114 : ℝ) ≤ (U 2 n : ℝ)}.Infinite) ∧\n(∃ a : ℝ, 0 < a ∧ ∀ᶠ n : ℕ in atTop,\n  a * (n : ℝ) ^ (4/3 : ℝ) * Real.log (Real.log n) ≤ (U 3 n : ℝ)) ∧\n(∀ ε : ℝ, 0 < ε → ∃ b : ℝ, 0 < b ∧ ∀ᶠ n : ℕ in atTop,\n  (U 3 n : ℝ) ≤ b * (n : ℝ) ^ (295/197 + ε)) ∧\n(∀ n : ℕ, 5 ≤ n → U 4 n = n^2 / 4 + n - (if 8 ∣ n ∨ 10 ∣ n then 0 else 1)) ∧\n(∀ p : ℕ, 3 ≤ p → ∀ᶠ n : ℕ in atTop,\n  let r := n % (4*p)\n  U (2*p) n = t p n + n - min (min r p) (4*p-r)) ∧\n(∀ p : ℕ, 2 ≤ p → ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ n : ℕ in atTop,\n  let e := ((p : ℝ)-1)/(2*p) * (n : ℝ)^2\n  e + a * (n : ℝ) ^ (4/3 : ℝ) ≤ (U (2*p+1) n : ℝ) ∧\n    (U (2*p+1) n : ℝ) ≤ e + b * (n : ℝ) ^ (4/3 : ℝ))\n)",
+        "source": "https://www.erdosproblems.com/1085",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1085.lean",
+        "module": "Conjectures.Erdos.P1085",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1086",
         "plain_statement": {
           "zh": "Erdős #1086 · 平面中等面积三角形的极值数",
@@ -43010,6 +43030,12 @@
             "id": "L-erdos-p1084",
             "zh": "Erdős #1084 · 分离点集的单位距离接触数",
             "en": "Erdős #1084 · Contact numbers of separated Euclidean point sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1085",
+            "zh": "Erdős #1085 · 各维欧氏空间中单位距离点对数的极值",
+            "en": "Erdős #1085 · Extremal counts of unit-distance pairs in each Euclidean dimension",
             "route_source": "problems"
           },
           {
