@@ -33,7 +33,7 @@ COMPILER_SIGNAL_EXITS = {
     139: "SIGSEGV",
 }
 DEPENDENCY_COMPILE_SECONDS = 30 * 60
-# The longest compile the judging machine allows: one hour for the submitted file.
+# The judging machine allows one hour for the whole submission build.
 SUBMISSION_COMPILE_SECONDS = 60 * 60
 KERNEL_VERIFY_SECONDS = 20 * 60
 KPROOF_CHECK_SECONDS = 30
@@ -87,7 +87,8 @@ class ProofCancelled(RuntimeError):
     """An in-flight proof check was cancelled because a newer revision superseded it."""
 
 
-def verifier_manifest(result, module, proof, read_source, kind="check", *, seconds=KERNEL_VERIFY_SECONDS, memory="16g"):
+def verifier_manifest(result, module, proof, read_source, kind="check", *, seconds=KERNEL_VERIFY_SECONDS, memory="16g",
+                      work=None):
     if result.returncode == 124:
         raise ProofRejected(f"REJECTED (timeout): kernel verification exceeded the {seconds // 60}-minute time limit")
     if result.returncode == 137:
@@ -96,7 +97,7 @@ def verifier_manifest(result, module, proof, read_source, kind="check", *, secon
     if result.returncode == 1 and lines and re.match(r"^REJECTED \([a-z-]+\): ", lines[-1]):
         raise ProofRejected(lines[-1])
     result.check_returncode()
-    return build_manifest(result.stdout, module, proof, read_source, kind)
+    return build_manifest(result.stdout, module, proof, read_source, kind, work=work)
 
 
 def check_cache(project, work):
@@ -356,8 +357,18 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     if not PROOF_MODULE.fullmatch(module) or file != "lean/" + leaf:
         raise ValueError("Invalid registered proof module or path")
     proof = work / "source"
-    (proof / leaf).parent.mkdir(parents=True)
-    (proof / leaf).write_bytes((work / "proof.lean").read_bytes())
+    manifest_path = work / "manifest.json"
+    files = json.loads(manifest_path.read_bytes()) if manifest_path.is_file() else []
+    bundle = len(files) > 1
+    if not files:
+        (proof / leaf).parent.mkdir(parents=True)
+        (proof / leaf).write_bytes((work / "proof.lean").read_bytes())
+    if bundle:
+        order = (work / "submission-build-order.txt").read_text().splitlines()
+        if order[-1:] != [module] or any(not PROOF_MODULE.fullmatch(name) for name in order):
+            raise ValueError("Invalid submission build order")
+    else:
+        order = [module]
     (proof / "statement.txt").write_bytes((work / "statement.txt").read_bytes())
     out = work / "build"
     out.mkdir()
@@ -373,6 +384,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         return result
 
     scopes = pinned_scopes(work)
+    timeout_reason = f"REJECTED (timeout): Lean compilation exceeded the {lim.submission_seconds // 60}-minute time limit"
 
     def compile_module(source, seconds, threads, *, submission=False):
         artifact = Path(source).with_suffix(".olean").name
@@ -382,7 +394,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
             logging.warning("Submission compilation exited %s for %s: %s",
                             result.returncode, source, _sanitize_tail(result.stdout, 800))
             if result.returncode == 124:
-                raise ProofRejected(f"REJECTED (timeout): Lean compilation exceeded the {seconds // 60}-minute time limit")
+                raise ProofRejected(timeout_reason)
             if result.returncode == 137:
                 raise ProofRejected(f"REJECTED (memory): Lean compilation exceeded the {lim.memory} memory or time limit")
             if result.returncode == 153:
@@ -412,7 +424,8 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         subprocess.run([
             "bash", str(ownership_check), str(out), str(marker), str(out / artifact), "0", "1000",
         ], check=True, timeout=30)
-        destination = work / "submission.olean" if submission else compiled / Path(source).with_suffix(".olean")
+        destination = (work / "submission.olean" if submission and source == leaf
+                       else compiled / Path(source).with_suffix(".olean"))
         destination.parent.mkdir(parents=True, exist_ok=True)
         (out / artifact).replace(destination)
 
@@ -421,13 +434,20 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     pinned_inputs = PinnedInputs.read(project, work, cache) if cache else None
     keys, compiled_digests = compile_dependencies(dependencies, project, proof, compiled, pinned_inputs,
                                                   scopes, lim, cache, compile_module)
-    # Reject a source error before filling the cache. Publish the leaf into the read-only
-    # module tree only after the certifier has finished with the guarded dependencies.
+    # Expose each auxiliary to its importers as it is built. Keep the entry out of the
+    # read-only module tree until the dependency certifier has finished.
     leaf_scope = scopes.get(module)
-    leaf_threads = min(lim.cpus, module_threads(leaf_scope, lim.cpus))
     leaf_started = time.monotonic()
-    compile_module(leaf, lim.submission_seconds, leaf_threads, submission=True)
+    deadline = leaf_started + lim.submission_seconds
+    for name in order:
+        budget = int(deadline - time.monotonic()) if bundle else lim.submission_seconds
+        if budget < 1:
+            raise ProofRejected(timeout_reason)
+        threads = min(lim.cpus, module_threads(scopes.get(name), lim.cpus))
+        compile_module(module_path(name), budget, threads, submission=True)
     reference_started = time.monotonic()
+    if bundle and reference_started >= deadline:
+        raise ProofRejected(timeout_reason)
     if engine != "checklemma":
         from leck_source import log_event
         log_event("sealed", module=module, kind=kind, engine=engine, community_modules=len(dependencies),
@@ -453,7 +473,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         mounts = []
         replay_mode = os.environ.get("GOLDBACH_KERNEL_REPLAY", "on")
         grh = grh_reached(work)
-        if engine != "leck" and cache and (dependencies or grh) and replay_mode in {"on", "shadow"}:
+        if not bundle and engine != "leck" and cache and (dependencies or grh) and replay_mode in {"on", "shadow"}:
             try:
                 replay_inputs = pinned_inputs
                 replay_dependencies = dependencies
@@ -520,7 +540,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     proof_bytes = (proof / leaf).read_bytes()
     def legacy_manifest():
         return verifier_manifest(verification, module, proof_bytes, read_source, kind,
-                                 seconds=lim.kernel_seconds, memory=lim.memory)
+                                 seconds=lim.kernel_seconds, memory=lim.memory, work=work if bundle else None)
 
     if engine == "checklemma":
         manifest = legacy_manifest()
@@ -574,7 +594,12 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
                 observe(leck_shadow.decision(rejected=exc))
                 raise
             observe(leck_shadow.decision(manifest))
-    if (cache is not None and kind == "check"
+    if cache is not None and bundle:
+        for name in order:
+            source = Path(module_path(name))
+            keys[name] = compiled_key(pinned_inputs, scopes[name], name, (proof / source).read_bytes(), keys)
+            store_cached(cache, name, keys[name], compiled / source.with_suffix(".olean"))
+    if (not bundle and cache is not None and kind == "check"
             and not module.startswith("Conjectures.Cuts.Assembly")
             and all(name.decode("ascii") in keys for name in OUTSIDE_IMPORT.findall(proof_bytes))):
         leaf_kproof = out / Path(leaf).with_suffix(".kproof").name

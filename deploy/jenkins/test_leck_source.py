@@ -20,6 +20,7 @@ import leck_shadow as shadow
 import leck_source as judge
 import merge_proofs
 import publish_leck_imports as publisher
+import verify_proof
 from verdict_manifest import module_path
 
 
@@ -67,6 +68,103 @@ class JudgeContract(unittest.TestCase):
                 self.decode({**self.report, key: val})
         with self.assertRaises(judge.JudgeError):
             self.decode(self.report, token="previous-attempt")
+
+    def prepare_folder_submission(self):
+        aux = self.module + ".Aux"
+        sources = {
+            self.module: f"import {aux}\ntheorem {self.module} : True := helper\n".encode(),
+            aux: b"import Mathlib\ntheorem helper : True := trivial\n",
+        }
+        files = []
+        for name, source in sources.items():
+            rel = module_path(name)
+            path = self.root / "source" / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(source)
+            files.append({"path": "lean/" + rel, "sha256": hashlib.sha256(source).hexdigest(), "bytes": len(source)})
+        (self.root / "manifest.json").write_text(json.dumps(files, sort_keys=True, separators=(",", ":")))
+        (self.root / "proof.lean").write_bytes(sources[self.module])
+        (self.root / "statement.txt").write_text(self.goal)
+        (self.root / "pr.module").write_text(self.module)
+        (self.root / "base-imports.txt").touch()
+        (self.root / "outside-build-order.txt").touch()
+        (self.root / "outside-pinned-imports.json").write_text(json.dumps(dict.fromkeys(sources, [])))
+        (self.root / "submission-outside-imports.json").write_text("[]")
+        (self.root / "submission-build-order.txt").write_text(f"{aux}\n{self.module}\n")
+        return aux, files
+
+    def test_folder_auxiliary_is_replayed_even_with_a_hot_cache(self):
+        aux, files = self.prepare_folder_submission()
+        for name in (aux, self.module):
+            artifact = self.root / "compiled" / Path(module_path(name)).with_suffix(".olean")
+            artifact.parent.mkdir(parents=True, exist_ok=True)
+            artifact.write_text(name)
+        engine = {"image": "image", "version": "0.3.5", "lean_commit": "commit"}
+        admission = {"roots": [], "foundation": self.foundation, "bundle": "bundle"}
+        foundation = authority.digest(["leck.foundation.v1", engine["lean_commit"], "x86_64",
+                                       ["Mathlib", "ResearchSupport.Defs"], self.foundation])
+        key = "b" * 64
+
+        def run(cmd, name, seconds, on_container):
+            inputs = next(flag.split(",")[1].removeprefix("source=") for flag in cmd if ",target=/request," in flag)
+            request_dir = Path(inputs)
+            if "/judge/leck" in cmd:
+                manifest = json.loads((request_dir / "modules.json").read_bytes())
+                self.assertEqual(json.loads((request_dir / "aux.json").read_bytes()), {**manifest, "targets": [aux]})
+                fresh = "--fresh" in cmd
+                report = {"outcome": "verified", "targets": [aux], "modules": [
+                    {"name": aux, "key": key, "state": "replayed" if fresh else "reused", "replay_count": int(fresh)},
+                ]}
+                return subprocess.CompletedProcess(cmd, 0, json.dumps(report))
+            report = copy.deepcopy(self.report)
+            report["modules"].insert(0, {"name": aux, "state": "reused", "replay_count": 0, "key": key})
+            report["policy"][0] = f"MODULES {aux} {self.module}"
+            report["goal_source"]["foundation"] = foundation
+            req = json.loads((request_dir / "request.jsonl").read_bytes())
+            row = {"line": 1, "id": req["id"], "report": report, "reference_goal": report["goal"],
+                   "effective_goal": report["goal"], "reference_source": report["goal_source"]}
+            return subprocess.CompletedProcess(cmd, 0, '{"issued_imports":0}\n' + json.dumps(row))
+
+        with patch.dict(os.environ, GOLDBACH_LECK_SOCKET=""), patch.object(os, "chown"), \
+                patch.object(judge, "load_authority", return_value=(admission, {"engine": engine})), \
+                patch.object(judge, "isolated", side_effect=run) as sandbox:
+            manifest = judge.judge(self.root, self.root, self.root, "check", self.module,
+                                   judge.Config(self.root, self.root), 60, "16g", emit=lambda *_a, **_kw: None)
+        self.assertEqual(sandbox.call_count, 2)
+        self.assertEqual(manifest["files"], files)
+
+    def test_folder_auxiliary_compile_failure_blocks_entry_and_replay(self):
+        aux, files = self.prepare_folder_submission()
+        failure = subprocess.CompletedProcess("lean", 1, f"/input/{module_path(aux)}:2:1: error: invalid proof")
+        with patch.dict(os.environ, GOLDBACH_SOURCE_JUDGE="checklemma", GOLDBACH_LEAN_DEP_CACHE=""), \
+                patch.object(os, "chown"), patch.object(verify_proof, "check_cache"), \
+                patch.object(verify_proof, "compiler_flags", return_value=[]), \
+                patch.object(verify_proof, "_compile_lean", return_value=failure) as compile_lean, \
+                patch.object(verify_proof, "_run_container") as replay:
+            with self.assertRaises(verify_proof.ProofRejected):
+                verify_proof.verify(files[0]["path"], self.root, self.root, self.root, "/dev/null")
+        self.assertEqual([call.args[1] for call in compile_lean.call_args_list], [module_path(aux)])
+        replay.assert_not_called()
+
+    def test_folder_accepted_manifest_hashes_every_submitted_module(self):
+        aux, files = self.prepare_folder_submission()
+
+        def compile_lean(flags, source, out, seconds, threads, **kwargs):
+            if source == module_path(self.module):
+                self.assertTrue((self.root / "compiled" / Path(module_path(aux)).with_suffix(".olean")).is_file())
+            (out / Path(source).with_suffix(".olean").name).write_text(source)
+            return subprocess.CompletedProcess("lean", 0, "")
+
+        output = "\n".join([f"MODULES {aux} {self.module}", *self.report["policy"][1:]])
+        with patch.dict(os.environ, GOLDBACH_SOURCE_JUDGE="checklemma", GOLDBACH_LEAN_DEP_CACHE=""), \
+                patch.object(os, "chown"), patch.object(verify_proof, "check_cache"), \
+                patch.object(verify_proof, "compiler_flags", return_value=[]), \
+                patch.object(verify_proof, "_compile_lean", side_effect=compile_lean), \
+                patch.object(verify_proof, "_run_container", return_value=(subprocess.CompletedProcess("checklemma", 0, output), False)):
+            manifest = verify_proof.verify(files[0]["path"], self.root, self.root, self.root, "/dev/null")
+        self.assertEqual(manifest["files"], files)
+        self.assertEqual(manifest["rests_on"], [{"module": aux, "sha256": files[1]["sha256"]},
+                                              {"module": self.module, "sha256": files[0]["sha256"]}])
 
     def test_cut_parent_children_and_witness_are_bound_together(self):
         r = copy.deepcopy(self.report)
