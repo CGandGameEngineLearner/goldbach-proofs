@@ -231,13 +231,20 @@ private partial def cutPositions (e : Expr) : Expr :=
       else none
     | _ => none
 
-private def reproducedAux (wanted actual : ConstantInfo) : Bool := Id.run do
+/-- KProof's expression DAG omits all metadata nodes. Project only the independently
+    generated reference into that wire representation when checking a decoded KProof. -/
+private partial def kproofCutExpr (e : Expr) : Expr :=
+  e.replace fun
+    | .mdata _ body => some (kproofCutExpr body)
+    | _ => none
+
+private def reproducedAux (wanted actual : ConstantInfo) (referenceExpr : Expr → Expr) : Bool := Id.run do
   match wanted, actual with
   | .defnInfo a, .defnInfo b => if a.safety != b.safety then return false
   | .thmInfo _, .thmInfo _ => pure ()
   | _, _ => return false
   if wanted.levelParams.length != actual.levelParams.length then return false
-  let rename := fun (e : Expr) => cutPositions (e.instantiateLevelParams wanted.levelParams
+  let rename := fun (e : Expr) => cutPositions ((referenceExpr e).instantiateLevelParams wanted.levelParams
     (actual.levelParams.map mkLevelParam))
   let some a := wanted.value? true | return false
   let some b := actual.value? true | return false
@@ -353,16 +360,18 @@ def decidesFalse (env : Environment) (t : Expr) : IO Bool := do
 /-- Everything `reduce` adds to `check`. On success, the children with the text each is
 printed as (which has been read back and checked by the kernel against the submitted child). -/
 unsafe def reduceShape (stmtEnv : Environment) (modExtras : Option (Array Name)) (libEnv : Kernel.Environment)
-    (checked raw : Name → Option ConstantInfo) (mod : Name) (thm : TheoremVal) (header : CutHeader) :
+    (checked raw : Name → Option ConstantInfo) (mod : Name) (thm : TheoremVal) (header : CutHeader)
+    (fromKProof := false) :
     IO (Except (String × String) Reduction) := do
   let fail (cls msg : String) : IO (Except (String × String) Reduction) :=
     pure (.error (cls, msg))
   unless header.levels.length == thm.levelParams.length do
     return ← fail "statement" "universe arity differs"
+  let referenceExpr := if fromKProof then kproofCutExpr else id
   let reproduced? := fun n => do
     let expected ← header.auxiliaries.find? n
     let actual ← raw n
-    guard (reproducedAux expected actual)
+    guard (reproducedAux expected actual referenceExpr)
     return actual
   -- SHAPE. The conclusion has as many leading binders as the recorded statement, so k is the
   -- number of leading binders of the theorem's type beyond those.
@@ -381,7 +390,7 @@ unsafe def reduceShape (stmtEnv : Environment) (modExtras : Option (Array Name))
     rest := b.lowerLooseBVars 1 1
   -- CONCLUSION: structurally equal to the recorded statement; defeq is not enough.
   let actual := if header.auxiliaries.isEmpty then rest else (expandCutAux reproduced? rest).run' {}
-  let parent := header.portable
+  let parent := referenceExpr header.portable
   let levels := thm.levelParams.map mkLevelParam
   let mut recorded := parent.instantiateLevelParams header.levels levels
   let matchesParent := fun e => actual == e || cutPositions actual == cutPositions e
@@ -1134,7 +1143,7 @@ private unsafe def judgmentHeader (stmtEnv : Environment) (mod : Name) (stmt kin
 unsafe def verifyLoaded (ctx : StmtContext) (mod : Name) (stmt kind : String)
     (projectModules : Array Name) (defsModules : Array Name)
     (consts : Std.HashMap Name ConstantInfo) (modExtras : Option (Array Name))
-    (replayBase : Option Kernel.Environment := none) :
+    (replayBase : Option Kernel.Environment := none) (fromKProof := false) :
     IO (UInt32 × Array String) := do
   let { stmtEnv, stmtModules, libEnv, defsConsts, .. } := ctx
   let mut out : Array String := #[]
@@ -1186,7 +1195,7 @@ unsafe def verifyLoaded (ctx : StmtContext) (mod : Name) (stmt kind : String)
   let mut goal := if kind == "refute" then mkApp (mkConst ``Not) recorded else recorded
   let mut children : Array (Expr × String) := #[]
   if kind == "reduce" then
-    match ← reduceShape stmtEnv modExtras libEnv checked (fun n => consts[n]?) mod thm header with
+    match ← reduceShape stmtEnv modExtras libEnv checked (fun n => consts[n]?) mod thm header fromKProof with
     | .error (cls, msg) => return formatReject cls msg
     | .ok result =>
       children := result.children
@@ -1390,9 +1399,10 @@ unsafe def checkKProofWithContext (ctx : StmtContext) (modStr stmtPath kind : St
   if let some deps := cert then
     let base ← restoreDelta ctx.libEnv deps.delta
     if consts.toList.any (fun (n, _) => (base.find? n).isSome) then return (4, #[])
-    let (code, lines) ← verifyLoaded ctx mod stmt kind projectModules ctx.defsModules consts modExtras (some base)
+    let (code, lines) ← verifyLoaded ctx mod stmt kind projectModules ctx.defsModules consts modExtras
+      (some base) (fromKProof := true)
     return (code, #["KPROOF_DEPS_REUSED"] ++ lines)
-  verifyLoaded ctx mod stmt kind projectModules ctx.defsModules consts modExtras
+  verifyLoaded ctx mod stmt kind projectModules ctx.defsModules consts modExtras (fromKProof := true)
 
 unsafe def serveKProof : IO UInt32 := do
   let ctx ← match ← loadStmtContext with
