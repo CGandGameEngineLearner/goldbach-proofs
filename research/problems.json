@@ -38458,6 +38458,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p450",
+        "plain_statement": {
+          "zh": "Erdős #450 · 含中等因子的短区间的精确长度阈值与线性增长阶",
+          "en": "Erdős #450 · Exact uniform threshold and linear scale for intervals containing integers with a medium divisor"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/450 。含中等因子的短区间的精确长度阈值与线性增长阶。 对任意正 ε，按所有候选因子的最小公倍数取周期，由一个周期内的最大计数给出精确阈值，涵盖无有限阈值的情形。固定 0 < ε < 1 时，充分大的 n 上该阈值严格大于 n，且至多是仅依赖 ε 的常数乘 n。",
+          "en": "How large must $y=y(\\epsilon,n)$ be such that the number of integers in $(x,x+y)$ with a divisor in $(n,2n)$ is at most $\\epsilon y$? Original question: https://www.erdosproblems.com/450 For every positive ε the candidate gives the exact threshold from a single period of the divisor indicator, including the case of no finite threshold. For each fixed 0 < ε < 1 it also asks for matching linear bounds in n, uniformly over the start and all greater lengths. Both divisor and window endpoints are excluded."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet good (n m : ℕ) : Prop := ∃ d ∈ Finset.Ioo n (2 * n), d ∣ m\nlet period (n : ℕ) := (Finset.Ioo n (2 * n)).lcm id\nlet block (n x t : ℕ) := ((Finset.Icc 1 t).filter (fun j => good n (x + j))).card\nlet peak (n t : ℕ) := (Finset.range (period n)).sup (fun x => block n x t)\nlet formula (ε : ℝ) (n : ℕ) : WithTop ℕ :=\n  let P := period n\n  let drift := ε * (P : ℝ) - (block n 0 P : ℝ)\n  let excess (r : ℕ) := (peak n r : ℝ) - ε * ((r : ℝ) + 1)\n  let R := (Finset.range P).filter (fun r => 0 < excess r)\n  if drift < 0 ∨ (drift = 0 ∧ R.Nonempty) then ⊤\n  else if drift = 0 then 0\n  else ↑(R.sup (fun r => (⌈excess r / drift⌉₊ - 1) * P + r + 2))\nlet threshold (ε : ℝ) (n : ℕ) : WithTop ℕ :=\n  ⨅ y : {y : ℕ // ∀ z ≥ y, ∀ x : ℕ,\n    ((((Finset.Ioo x (x + z)).filter (good n)).card : ℝ) ≤ ε * (z : ℝ))},\n    ((y.val : ℕ) : WithTop ℕ)\n(∀ (ε : ℝ) (n : ℕ), 0 < ε → threshold ε n = formula ε n) ∧\n  ∀ ε : ℝ, 0 < ε → ε < 1 → ∃ C : ℕ, ∀ᶠ n : ℕ in atTop,\n    (n : WithTop ℕ) < threshold ε n ∧ threshold ε n ≤ ((C * n : ℕ) : WithTop ℕ)\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/450.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P450.lean",
+        "module": "Conjectures.Erdos.P450",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p454",
         "statement": "open Filter in\nlet f (n : ℕ) : ℕ :=\n  if n ≤ 1 then 0 else ⨅ i : {i : Fin n // 0 < (i : ℕ)}, (n + i).nth Prime + (n - i).nth Prime;\nlimsup (fun n => (f n - 2 * n.nth Prime : ℕ∞)) atTop = ⊤",
         "plain_statement": {
@@ -44090,6 +44110,12 @@
             "id": "L-erdos-p445",
             "zh": "Erdős #445 · 短区间中的模逆元",
             "en": "Erdős #445 · Main statement (erdos_445)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p450",
+            "zh": "Erdős #450 · 含中等因子的短区间的精确长度阈值与线性增长阶",
+            "en": "Erdős #450 · Exact uniform threshold and linear scale for intervals containing integers with a medium divisor",
             "route_source": "problems"
           },
           {
