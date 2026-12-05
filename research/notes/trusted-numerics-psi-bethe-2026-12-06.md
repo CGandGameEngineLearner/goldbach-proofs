@@ -5,8 +5,17 @@ Status: prototype, verified end-to-end locally on `leanprover/lean4:v4.36.0`
 
 ## 1. What this adds
 
-`lean/ResearchSupport/Numerics/PsiBethe.lean` records one published numerical
-input, as an `axiom` with its bibliographic source:
+Two modules, each with one published numerical input as an `axiom` with its
+bibliographic source:
+
+- `lean/ResearchSupport/Numerics/PsiBethe.lean` — Buehe 2018, Theorem 2(a), the
+  `psi` bound on `11 < x <= 10^19`;
+- `lean/ResearchSupport/Numerics/ApPsiBmor.lean` — Bennett-Martin-O'Bryant-Rechnitzer
+  2018, Theorem 1.1, the small-modulus `psi(x; q, a)` bound; this module also
+  *proves* the bridge from the paper's real-variable `psi(x; q, a)` to the pool's
+  filtered natural sum `sum x in range (n+1) with x % q = a % q, Lambda x`.
+
+`PsiBethe.lean` records:
 
 ```lean
 axiom psi_error_bound_094 :
@@ -25,7 +34,7 @@ The accompanying policy diff lets a task file cite it:
 | `lean/ResearchSupport/Numerics/PsiBethe.lean` | new trusted input + two corollaries |
 | `tools/goldbach.py` | `base_ok` also accepts the `ResearchSupport.Numerics.` prefix |
 | `.github/scripts/outside-guard.mjs` | `TRUSTED_NUMERICS_RE`, accepted by the proof-file import rule |
-| `lean/CheckLemma.lean` | `allowedAxioms` gains the axiom name (string-built, since `CheckLemma` imports only `Lean`) |
+| `lean/CheckLemma.lean` | `allowedAxioms` gains both axiom names (string-built, since `CheckLemma` imports only `Lean`) |
 
 Nothing else changes: `sourcePath()` already maps non-GRH project modules to
 `lean/<module path>.lean`, `PROJECT_RE`/`BASE_ROOT_RE` already accept
@@ -89,6 +98,15 @@ Locally, with the locked toolchain and the policy diff applied:
 
    A second task (`L-goldbach-cut-8c8d4336aafe8cf26e14733f`, lower side on
    `(1e10, 1e19]`) builds the same way.
+
+6. The AP-psi module is verified the same way: it builds without a lakefile
+   change, and the checker accepts `L-goldbach-cut-ebd65971772cd0960bdbc27c`
+   (`psi(x1; x2) - x3/phi(x1)` on `8e9 <= x3`) with
+
+   ```
+   ACCEPTED (check): Conjectures.Cuts.Taskebd65971772cd0960bdbc27c;
+     axioms [propext, Classical.choice, Quot.sound, ResearchSupport.Numerics.bmobr_thm1_1_blanket]
+   ```
 
 5. The same accept/reject behaviour was checked for the *unpatched* checker in
    PR #7999's CI (`Jenkins goldbach-isolated-proof #3217: FAILURE`), which
