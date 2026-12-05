@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1189",
+  "plain_statement": {
+    "zh": "Erdős #1189 · 不可约同余覆盖的计数、模数极值、倒数和与因子族",
+    "en": "Erdős #1189 · Counts, extremal moduli, reciprocal sums and divisor families of irreducible covers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1189 。不可约同余覆盖的计数、模数极值、倒数和与因子族。 不可约性要求任何真子集重新选取剩余类后仍不能覆盖。给出精确有限计数、计数的对数渐近式、最大模数的两个极值、最大倒数和的阶及无限个因子族。计数常数和一般基数 k 的估计来自待审手稿。",
+    "en": "Call a set of distinct integers $1<n_1<\\cdots<n_k$ a covering set if there is a choice of $a_i\\pmod{n_i}$ for $1\\leq i\\leq k$ such that every integer satisfies at least one of these congruences. A set is an irreducible covering set if no proper subset is a covering set. How many irreducible covering sets of size $k$ are there?What is the minimum and maximum that $n_k$ can be?Determine or estimate $\\max \\sum\\frac{1}{n_i}$, where the maximum ranges over all irreducible covering sets of size $k$.Are there infinitely many $n$ such that the divisors of $n$ (which are $>1$) form an irreducible covering set? Original question: https://www.erdosproblems.com/1189 Irreducibility permits residues to be reassigned after deleting a modulus. The target includes exact finite enumeration, the logarithmic counting asymptotic, both extrema of the largest modulus, the reciprocal-sum order and infinitely many divisor families. The sharp quantitative assertions are manuscript proposals."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet cover (M : Finset ℕ) : Prop :=\n  (∀ m ∈ M, 1 < m) ∧ ∃ a : ℕ → ℤ, ∀ z : ℤ, ∃ m ∈ M, z ≡ a m [ZMOD m]\nlet irr (M : Finset ℕ) : Prop := cover M ∧ ∀ S : Finset ℕ, S ⊂ M → ¬ cover S\nlet ways (M : Finset ℕ) : ℤ :=\n  ∑ J ∈ (Finset.range (M.lcm id)).powerset, (-1 : ℤ)^J.card *\n    ∏ m ∈ M, ((m : ℤ) - ((J.image (fun x => x % m)).card : ℤ))\nlet family (k : ℕ) :=\n  ((Finset.Icc 2 (2^k)).powersetCard k).filter (fun M =>\n    0 < ways M ∧ ∀ m ∈ M, ways (M.erase m) = 0)\nlet lows (k : ℕ) := ((family k).image (fun M => M.sup id))\nlet low (k : ℕ) := ((Finset.range (2^k+1)).filter (fun j => ∀ m ∈ lows k, j < m)).card\nlet largest (k : ℕ) := {m : ℕ | ∃ M : Finset ℕ, irr M ∧ M.card = k ∧ M.sup id = m}\nlet sums (k : ℕ) := {s : ℝ | ∃ M : Finset ℕ, irr M ∧ M.card = k ∧ s = ∑ m ∈ M, (m : ℝ)⁻¹}\nlet τ : ℝ := ∑' t : ℕ, Real.log (((t : ℝ)+2)/((t : ℝ)+1))^2\n(∀ k : ℕ, ∀ M : Finset ℕ, M ∈ family k ↔ irr M ∧ M.card = k) ∧\n(∀ k : ℕ, (family k).Nonempty ↔ 5 ≤ k) ∧\nTendsto (fun k : ℕ => Real.log ((family k).card : ℝ) *\n  Real.sqrt (Real.log k) / (k : ℝ)^((3 : ℝ)/2)) atTop (nhds (4*Real.sqrt τ/3)) ∧\n(∀ k : ℕ, 5 ≤ k → IsLeast (largest k) (low k) ∧ IsGreatest (largest k) (3*2^(k-3))) ∧\n(∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, 5 ≤ k → k+1 ≤ low k ∧\n  (low k : ℝ) ≤ C*k*(Real.log k)^2) ∧\n(∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ k : ℕ in atTop, ∃ r : ℝ, IsGreatest (sums k) r ∧\n  a*Real.log k ≤ r ∧ r ≤ b*Real.log k) ∧\n(∀ p : ℕ, p.Prime → 2 < p → irr ((2^(p-1)*p).divisors.filter (1 < ·))) ∧\nSet.Infinite {n : ℕ | irr (n.divisors.filter (1 < ·))}\n)",
+  "source": "https://www.erdosproblems.com/1189",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
