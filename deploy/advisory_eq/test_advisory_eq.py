@@ -373,13 +373,22 @@ class SandboxTests(unittest.TestCase):
 
     def test_home_and_tmpdir_are_throwaway(self):
         probe = self.make()
-        joined = " ".join(probe.command(["lean", "x.lean"]))
+        argv = probe.command(["lean", "x.lean"])
+        joined = " ".join(argv)
         self.assertIn("--setenv HOME /tmp/advisory-home", joined)
         self.assertIn("--setenv TMPDIR /tmp/advisory-home", joined)
-        # The host home must never be *mounted*; the wrapper shell binary may
-        # legitimately live under it (Git Bash on Windows), so check mounts.
-        self.assertNotIn(f"--ro-bind {Path.home()}", joined)
-        self.assertNotIn(f"--bind {Path.home()}", joined)
+        # The host home must never be *mounted*. Compare mount source paths
+        # by path components, not substrings: on CI runners the trusted
+        # lean checkout lives under $HOME (e.g. /home/runner/work/.../lean),
+        # so a naive "--ro-bind /home/runner" substring match would falsely
+        # flag that necessary, trusted mount as a host-home bind.
+        home = Path.home().resolve()
+        mount_sources = set()
+        for i, token in enumerate(argv):
+            if token in ("--bind", "--ro-bind", "--rw-bind"):
+                if i + 1 < len(argv):
+                    mount_sources.add(Path(argv[i + 1]).resolve())
+        self.assertNotIn(home, mount_sources)
 
     def test_system_mounts_are_read_only_and_partial(self):
         probe = self.make()
