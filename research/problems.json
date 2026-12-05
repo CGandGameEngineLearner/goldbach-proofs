@@ -40058,6 +40058,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p662",
+        "plain_statement": {
+          "zh": "Erdős #662 · 短距离点对与三角格点的比较",
+          "en": "Erdős #662 · Short pairs and triangular-lattice neighbours"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/662 。短距离点对与三角格点的比较。 原文把半径 3 的三角格邻点数写为 18；直接计数为 36，半径 2 才是 18。声明分别按点对数和不同距离数检验原题，也处理等号与 ε 子问。",
+          "en": "Consider the triangular lattice with minimal distance between two points $1$. Denote by $f(t)$ the number of distances from any points $\\leq t$. For example $f(1)=6$, $f(\\sqrt{3})=12$, and $f(3)=18$.Let $x_1,\\ldots,x_n\\in \\mathbb{R}^2$ be such that $d(x_i,x_j)\\geq 1$ for all $i\\neq j$. Is it true that, provided $n$ is sufficiently large depending on $t$, the number of distances $d(x_i,x_j)\\leq t$ is less than or equal to $f(t)$ with equality perhaps only for the triangular lattice?In particular, is it true that the number of distances $\\leq \\sqrt{3}-\\epsilon$ is less than $1$? Original question: https://www.erdosproblems.com/662 The printed shell count 18 occurs at radius 2, with 36 at radius 3. The proposal addresses unordered pairs, distinct lengths, the equality clause, and the epsilon question."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet sq (p q : ℝ × ℝ) := (p.1 - q.1)^2 + (p.2 - q.2)^2\nlet normSq (v : ℤ × ℤ) : ℤ := v.1^2 + v.1 * v.2 + v.2^2\nlet shell (t : ℝ) := Set.ncard {v : ℤ × ℤ | v ≠ (0,0) ∧ (normSq v : ℝ) ≤ t^2}\nlet sep (n : ℕ) (P : Fin n → ℝ × ℝ) := ∀ i j, i ≠ j → 1 ≤ sq (P i) (P j)\nlet pairs (n : ℕ) (P : Fin n → ℝ × ℝ) (t : ℝ) :=\n  ((Finset.univ : Finset (Fin n × Fin n)).filter\n    (fun ij => ij.1 < ij.2 ∧ sq (P ij.1) (P ij.2) ≤ t^2)).card\nlet lengths (n : ℕ) (P : Fin n → ℝ × ℝ) (t : ℝ) :=\n  (((Finset.univ : Finset (Fin n × Fin n)).filter\n    (fun ij => ij.1 < ij.2 ∧ sq (P ij.1) (P ij.2) ≤ t^2)).image\n    (fun ij => sq (P ij.1) (P ij.2))).card\nlet triangular (n : ℕ) (P : Fin n → ℝ × ℝ) : Prop :=\n  ∃ u : Fin n → ℤ × ℤ, ∀ i j, sq (P i) (P j) =\n    (normSq ((u i).1 - (u j).1, (u i).2 - (u j).2) : ℝ)\nshell 1 = 6 ∧ shell (Real.sqrt 2) = 6 ∧ shell (Real.sqrt 3) = 12 ∧\nshell 2 = 18 ∧ shell 3 = 36 ∧\n(∀ N : ℕ, ∃ n ≥ N, ∃ P : Fin n → ℝ × ℝ, sep n P ∧\n  shell (Real.sqrt 2) < pairs n P (Real.sqrt 2) ∧\n  n * shell (Real.sqrt 2) < 2 * pairs n P (Real.sqrt 2)) ∧\n(∀ N : ℕ, ∃ n ≥ N, ∃ P : Fin n → ℝ × ℝ, sep n P ∧\n  pairs n P 1 = shell 1 ∧ ¬ triangular n P) ∧\n(∀ N : ℕ, ∃ n ≥ N, ∃ P : Fin n → ℝ × ℝ, sep n P ∧\n  N < lengths n P (Real.sqrt 2)) ∧\n(∀ N : ℕ, ∃ n ≥ N, ∃ P : Fin n → ℝ × ℝ, sep n P ∧\n  lengths n P (Real.sqrt 2) = shell (Real.sqrt 2) ∧ ¬ triangular n P) ∧\n(∃ ε : ℝ, 0 < ε ∧ ε < Real.sqrt 3 ∧ ∀ N : ℕ, ∃ n ≥ N,\n  ∃ P : Fin n → ℝ × ℝ, sep n P ∧ 1 ≤ pairs n P (Real.sqrt 3 - ε))\n)",
+        "source": "https://www.erdosproblems.com/662",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P662.lean",
+        "module": "Conjectures.Erdos.P662",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p663",
         "statement": "letI := Classical.propDecidable;\nopen Filter Asymptotics in\nopen scoped BigOperators in\n∀ k ≥ 2, ∃ error : ℕ → ℝ,\n    error =o[atTop] (fun _ ↦ (1 : ℝ)) ∧ ∀ᶠ n in atTop,\n      let P : ℕ := ∏ i ∈ Finset.Icc 1 k, (n + i)\n      ∃ q : ℕ, q.Prime ∧ ¬ q ∣ P ∧ (∀ p : ℕ, p.Prime → ¬ p ∣ P → q ≤ p) ∧\n        (q : ℝ) < (1 + error n) * Real.log n",
         "plain_statement": {
@@ -44570,6 +44590,12 @@
             "id": "L-erdos-p661",
             "zh": "Erdős #661 · 两个等大平面点集之间的不同距离数",
             "en": "Erdős #661 · Distinct cross-distances between equally large planar sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p662",
+            "zh": "Erdős #662 · 短距离点对与三角格点的比较",
+            "en": "Erdős #662 · Short pairs and triangular-lattice neighbours",
             "route_source": "problems"
           },
           {
