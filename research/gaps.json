@@ -23725,7 +23725,8 @@
       "imports": [
         "Conjectures.Goldbach.LiouvilleReflectedMoments",
         "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution",
-        "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius"
+        "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius",
+        "Conjectures.Goldbach.ChowlaReflectedTypeICancellation"
       ],
       "file": "lean/Conjectures/Goldbach/ChowlaTypicalLiouvilleCancellation.lean",
       "module": "Conjectures.Goldbach.ChowlaTypicalLiouvilleCancellation",
@@ -23757,7 +23758,8 @@
       "imports": [
         "Conjectures.Goldbach.MoebiusGoldbachComplement",
         "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution",
-        "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius"
+        "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius",
+        "Conjectures.Goldbach.ChowlaReflectedTypeICancellation"
       ],
       "file": "lean/Conjectures/Goldbach/ChowlaTypicalMoebiusCancellation.lean",
       "module": "Conjectures.Goldbach.ChowlaTypicalMoebiusCancellation",

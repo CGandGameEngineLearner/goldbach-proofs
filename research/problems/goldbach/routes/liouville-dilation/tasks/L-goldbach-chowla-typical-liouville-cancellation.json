@@ -23,6 +23,7 @@
   "imports": [
     "Conjectures.Goldbach.LiouvilleReflectedMoments",
     "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution",
-    "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius"
+    "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius",
+    "Conjectures.Goldbach.ChowlaReflectedTypeICancellation"
   ]
 }
