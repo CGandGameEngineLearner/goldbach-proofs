@@ -23277,8 +23277,8 @@
       "imports": [
         "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution"
       ],
-      "module": "Conjectures.Goldbach.ChowlaHadicBadStateRemoval",
       "file": "lean/Conjectures/Goldbach/ChowlaHadicBadStateRemoval.lean",
+      "module": "Conjectures.Goldbach.ChowlaHadicBadStateRemoval",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23325,8 +23325,8 @@
       "imports": [
         "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution"
       ],
-      "module": "Conjectures.Goldbach.ChowlaHadicMomentTransfer",
       "file": "lean/Conjectures/Goldbach/ChowlaHadicMomentTransfer.lean",
+      "module": "Conjectures.Goldbach.ChowlaHadicMomentTransfer",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23495,8 +23495,8 @@
       ],
       "role": "target",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaRelativeMomentContraction",
       "file": "lean/Conjectures/Goldbach/ChowlaRelativeMomentContraction.lean",
+      "module": "Conjectures.Goldbach.ChowlaRelativeMomentContraction",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23517,8 +23517,8 @@
       "depends_on": [],
       "role": "lemma",
       "imports": [],
-      "module": "Conjectures.Goldbach.ChowlaRelativeUnlinkedOperatorNorm",
       "file": "lean/Conjectures/Goldbach/ChowlaRelativeUnlinkedOperatorNorm.lean",
+      "module": "Conjectures.Goldbach.ChowlaRelativeUnlinkedOperatorNorm",
       "track": "liouville-dilation",
       "route_source": "liouville-dilation"
     },
@@ -23547,7 +23547,8 @@
       "imports": [
         "Conjectures.Goldbach.LiouvilleReflectedMoments",
         "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution",
-        "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius"
+        "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius",
+        "Conjectures.Goldbach.ChowlaReflectedTypeICancellation"
       ],
       "file": "lean/Conjectures/Goldbach/ChowlaTypicalLiouvilleCancellation.lean",
       "module": "Conjectures.Goldbach.ChowlaTypicalLiouvilleCancellation",
@@ -23579,7 +23580,8 @@
       "imports": [
         "Conjectures.Goldbach.MoebiusGoldbachComplement",
         "Conjectures.Goldbach.ChowlaHadicFiberEquidistribution",
-        "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius"
+        "Conjectures.Goldbach.ChowlaMajorArcRoughMoebius",
+        "Conjectures.Goldbach.ChowlaReflectedTypeICancellation"
       ],
       "file": "lean/Conjectures/Goldbach/ChowlaTypicalMoebiusCancellation.lean",
       "module": "Conjectures.Goldbach.ChowlaTypicalMoebiusCancellation",
