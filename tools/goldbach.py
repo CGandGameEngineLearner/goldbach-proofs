@@ -845,6 +845,88 @@ def list_tasks(problem, limit):
     return {**payload, "tasks": tasks}
 
 
+def repository_root():
+    """Return the checkout root, falling back to the working directory outside a repository."""
+    try:
+        return Path(command("git", "rev-parse", "--show-toplevel"))
+    except (OSError, subprocess.CalledProcessError):
+        return Path.cwd()
+
+
+def doctor_report(root=None):
+    """Collect local readiness checks that the claim and submit paths depend on."""
+    root = Path(root) if root else repository_root()
+    checks = []
+
+    def record(name, ok, detail, hint=""):
+        checks.append({"check": name, "ok": ok, "detail": detail, "hint": hint})
+
+    repo = (root / "tools" / "goldbach.py").is_file()
+    record("repo", repo, str(root) if repo else f"{root} does not contain tools/goldbach.py",
+           "Run this command from the root of a Goldbach repository clone.")
+    tree = (root / "lean" / "lean-toolchain").is_file()
+    record("lean-tree", tree, "lean/ is checked out" if tree else "lean/ is not in this checkout",
+           "Sparse checkouts omit lean/; claiming still works, but submit needs it for KProof.")
+
+    try:
+        status = command("git", "-C", str(root), "status", "--porcelain", "--untracked-files=all")
+        dirty = [line for line in status.splitlines() if line]
+    except (OSError, subprocess.CalledProcessError) as error:
+        record("git", False, f"git status failed: {error}", "Install git and run from the repository root.")
+        dirty = None
+    else:
+        record("git", not dirty, "; ".join(dirty[:5]) if dirty else "working tree is clean",
+               "Commit or stash local edits; claim refuses a dirty checkout.")
+
+    gh = shutil.which("gh")
+    login = ""
+    if gh:
+        try:
+            login = command(gh, "api", "user", "--jq", ".login")
+        except (OSError, subprocess.CalledProcessError):
+            login = ""
+    record("gh", bool(login), f"authenticated as {login}" if login else "gh is missing or not logged in",
+           "Install GitHub CLI and run gh auth login; claim needs it to confirm ownership.")
+
+    wanted = ""
+    try:
+        wanted = (root / "lean" / "lean-toolchain").read_text(encoding="utf-8").strip().rsplit(":", 1)[-1]
+        wanted = wanted[1:] if wanted.startswith("v") else wanted
+    except OSError:
+        pass
+    suffix = ".exe" if os.name == "nt" else ""
+    candidates = [shutil.which("lean"), str(root / "lean" / ".elan" / "bin" / f"lean{suffix}"),
+                  str(Path.home() / ".elan" / "bin" / f"lean{suffix}")]
+    installed = ""
+    for candidate in candidates:
+        if not candidate:
+            continue
+        try:
+            output = subprocess.check_output([candidate, "--version"], cwd=str(root / "lean"),
+                                             encoding="utf-8", stderr=subprocess.PIPE)
+        except (OSError, subprocess.CalledProcessError):
+            continue
+        match = re.search(r"version (\d+\.\d+\.\d+)", output)
+        if match:
+            installed = match.group(1)
+            break
+    where = f"toolchain {installed} (want {wanted})" if wanted else "lean/lean-toolchain is missing"
+    record("lean", bool(wanted) and installed == wanted, where,
+           "Install the pinned toolchain with elan: elan toolchain install <version from lean/lean-toolchain>.")
+
+    cache = root / "lean" / ".lake" / "packages" / "mathlib" / ".lake" / "build" / "lib" / "lean" / "Mathlib"
+    record("mathlib", cache.is_dir(), "dependency cache present" if cache.is_dir() else "dependency cache missing",
+           "Run lake exe cache get inside lean/ before submitting; without it submit falls back to --no-kproof.")
+
+    try:
+        free = shutil.disk_usage(root).free // (1024 ** 3)
+    except OSError:
+        free = 0
+    record("disk", free >= 2, f"{free} GiB free", "Keep at least 2 GiB free for the Lean build cache.")
+
+    return {"root": str(root), "checks": checks, "ok": all(check["ok"] for check in checks)}
+
+
 def normalize_identifier(value, name):
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9 ._:/+\-]{0,95}", value):
         raise ValueError(f"{name} must be a 1–96 character ASCII identifier; use unknown if unavailable")
@@ -1920,6 +2002,8 @@ def main():
     listing.add_argument("--limit", type=int, default=20)
     catalogue = modes.add_parser("catalogue-status", help="read public proof and assignment status using a cached manifest")
     catalogue.add_argument("--problem", default="goldbach")
+    doctor = modes.add_parser("doctor", help="check that this checkout can claim and submit a proof")
+    doctor.add_argument("--json", action="store_true", help="print machine-readable JSON")
     modes.add_parser("open-pr", help="open a legacy route-labelled proof PR after pushing the branch")
     modes.add_parser("beat", help="renew the current lease")
     workbench = modes.add_parser("workbench", help="report a live research worker for this checkout")
@@ -2031,6 +2115,18 @@ def main():
         except urllib.error.URLError as error:
             parser.exit(1, f"Could not read the {args.problem} task desk: {error}\n")
         print(json.dumps(tasks, ensure_ascii=False))
+        return
+    if args.action == "doctor":
+        report = doctor_report()
+        if args.json:
+            print(json.dumps(report, ensure_ascii=False))
+        else:
+            for check in report["checks"]:
+                print(f"[{'ok' if check['ok'] else 'fail'}] {check['check']:<8} {check['detail']}")
+                if not check["ok"] and check["hint"]:
+                    print(f"       fix: {check['hint']}")
+        if not report["ok"]:
+            raise SystemExit(1)
         return
     if args.action == "models":
         if args.offset < 0 or not 1 <= args.limit <= 100:
