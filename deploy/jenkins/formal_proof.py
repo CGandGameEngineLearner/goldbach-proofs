@@ -31,7 +31,6 @@ from verify_proof import (
     ProofRejected,
     classify_kproof_rejection,
     grh_reached,
-    is_kproof_limit_fallback,
     verify,
 )
 
@@ -422,7 +421,8 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
     module = (work / "pr.module").read_text().strip()
     try:
         authorize(desk_url, secret, pr=0, head=head, handle=handle, gap=gap,
-                  run_id=run_id, statement=statement, kind=kind, module=module)
+                  run_id=run_id, statement=statement, kind=kind, module=module,
+                  peer_file=work / "cut-peers.json" if kind == "prove" else None)
     except DeskRefused as error:
         reason = f"Task desk refused authorization: {error}"
         record_refusal(db, job_id, reason)
@@ -464,27 +464,21 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
             kproof_worker.verify_kproof(file, work, base / "lean", toolchain, ownership_check)
         except ProofRejected as err:
             reason = str(err)
-            if is_kproof_limit_fallback(reason):
+            if classify_kproof_rejection(reason) == "ordinary":
                 failure_archive.note("kproof_fallback", reason=failure_archive.private_text(reason))
                 logging.warning(
-                    "Stage-1 KProof hit decoder limit for %s (%s); falling back to clean-room source verification: %s",
+                    "Stage-1 KProof did not certify %s (%s); falling back to clean-room source verification: %s",
                     module, head[:12], reason,
                 )
                 kproof_fallback = True
             else:
                 failure_archive.rejected("kproof", err)
                 if desk_url:
-                    if classify_kproof_rejection(reason) == "tamper":
-                        _safe_desk_call(
-                            report_moderation, desk_url, secret,
-                            kind="tamper", handle=handle, github_uid=github_uid,
-                            run_id=run_id, gap=gap, head=head, detail=reason,
-                        )
-                    else:
-                        _safe_desk_call(
-                            report_diagnostic, desk_url, secret,
-                            gap=gap, head=head, run_id=run_id, diagnostic=reason,
-                        )
+                    _safe_desk_call(
+                        report_moderation, desk_url, secret,
+                        kind="tamper", handle=handle, github_uid=github_uid,
+                        run_id=run_id, gap=gap, head=head, detail=reason,
+                    )
                 enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
                              "verdict": "REJECTED", "manifest": None, "run_id": run_id, "run_attempt": 1})
                 _cleanup_after_verdict(db, job_id, head, bundle_dir, verdict="REJECTED", is_shared=is_shared)
@@ -553,7 +547,7 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                 else:
                     _safe_desk_call(
                         report_diagnostic, desk_url, secret,
-                        gap=gap, head=head, run_id=run_id, diagnostic=reason,
+                        gap=gap, head=head, run_id=run_id, diagnostic=getattr(err, "private_diagnostic", reason),
                     )
         except (ValueError, OSError, subprocess.SubprocessError) as err:
             if desk_url:
@@ -676,7 +670,8 @@ def judge(db, app, job_id, work, base, toolchain, ownership_check, *, desk_url, 
     module = (work / "pr.module").read_text().strip()
     try:
         authorize(desk_url, secret, pr=pr, head=head, handle=handle, gap=gap,
-                  run_id=run_id, statement=statement, kind=kind, module=module)
+                  run_id=run_id, statement=statement, kind=kind, module=module,
+                  peer_file=work / "cut-peers.json" if kind == "prove" else None)
     except DeskRefused as error:
         reason = f"Task desk refused authorization: {error}"
         record_refusal(db, job_id, reason)

@@ -11,11 +11,15 @@ from pathlib import Path
 from desk_verdict import signed_post, signed_request
 from prepare_proof import guard
 from verdict_manifest import PROOF_MODULE, module_path
-from verify_proof import verify
+from verify_proof import DependencyConflict, verify
+
+
+def plan_key(plan):
+    return hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def prepare_assembly(plan, base, work):
-    key = hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    key = plan_key(plan)
     module = "Conjectures.Cuts.Assembly" + key[:24]
     imports = {}
 
@@ -55,6 +59,9 @@ def assemble(plan, base, work, toolchain, ownership_check):
 def poll(slots, base, root, url, secret_file):
     cursor = ["", 0]
     failures = 0
+    # The signed plan includes each selected proof's source digest. A change to a
+    # dependency or toolchain not in that plan is picked up by the bounded retry.
+    conflicts = {}
     while True:
         delay = 30
         try:
@@ -62,11 +69,21 @@ def poll(slots, base, root, url, secret_file):
             reply = signed_request(url + "/assembly-next", secret, json.dumps({"after": cursor}).encode())
             plan, cursor = reply["plan"], reply["cursor"]
             if plan:
+                now = time.monotonic()
+                conflicts = {key: until for key, until in conflicts.items() if until > now}
+                key = plan_key(plan)
                 delay = 1
-                with slots, tempfile.TemporaryDirectory(prefix="goldbach-assembly-") as temporary:
-                    result = assemble(plan, base.resolve(strict=True), Path(temporary),
-                                      root / "toolchains/lean-4.36.0", root / "controller/build-ownership.sh")
-                signed_post(url + "/assembly-complete", secret, json.dumps(result).encode(), {"status": "stored"})
+                if key not in conflicts:
+                    try:
+                        with slots, tempfile.TemporaryDirectory(prefix="goldbach-assembly-") as temporary:
+                            result = assemble(plan, base.resolve(strict=True), Path(temporary),
+                                              root / "toolchains/lean-4.36.0", root / "controller/build-ownership.sh")
+                    except DependencyConflict as error:
+                        conflicts[key] = now + 3600
+                        logging.error("Cut assembly %s/%s: %s. Retrying this plan in one hour",
+                                      plan["parent"], plan["run"], error)
+                    else:
+                        signed_post(url + "/assembly-complete", secret, json.dumps(result).encode(), {"status": "stored"})
             failures = 0
         except (KeyError, TypeError, ValueError, OSError, RuntimeError, subprocess.SubprocessError):
             failures = min(failures + 1, 4)

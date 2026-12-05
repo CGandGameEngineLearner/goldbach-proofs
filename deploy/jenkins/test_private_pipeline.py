@@ -610,7 +610,7 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             payload1 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run1,)).fetchone()[0])
             self.assertEqual(payload1["verdict"], "REJECTED")
 
-            # Case 1b: Stage-1 KProof redeclares -> ordinary rejection diagnostic, NO permanent ban!
+            # An ordinary replay refusal takes its verdict from source checking.
             sub1b = "b" * 40
             setup_bundle(11, sub1b)
             kp_worker1b = MagicMock()
@@ -624,18 +624,20 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                  patch("formal_proof.authorize"), \
                  patch("formal_proof.report_moderation") as rep_mod1b, \
                  patch("formal_proof.report_diagnostic") as rep_diag1b, \
-                 patch("formal_proof.verify") as stage2_verify1b:
+                 patch("formal_proof.report_kernel_verified") as rep_kv1b, \
+                 patch("formal_proof.verify", return_value={"rests_on": [], "defs": []}) as stage2_verify1b:
                 run1b = judge(
                     db, None, 11, work1b, root, root, root,
                     desk_url="https://desk.example", secret=SECRET,
                     submissions_dir=submissions, kproof_worker=kp_worker1b,
                     slow_slots=BoundedSemaphore(2),
                 )
-            stage2_verify1b.assert_not_called()
+            stage2_verify1b.assert_called_once()
+            rep_kv1b.assert_not_called()
             rep_mod1b.assert_not_called()
             rep_diag1b.assert_called_once()
             payload1b = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run1b,)).fetchone()[0])
-            self.assertEqual(payload1b["verdict"], "REJECTED")
+            self.assertEqual(payload1b["verdict"], "ACCEPTED")
 
             # Case 2: Stage-1 KProof passes -> Stage-2 hits 124 timeout -> stage2_resource_limit strike!
             sub2 = "2" * 40
@@ -813,30 +815,34 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             payload8 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run8,)).fetchone()[0])
             self.assertEqual(payload8["verdict"], "ACCEPTED")
 
-            # Case 8: Other malformed kproof artifact -> ordinary rejection diagnostic, NO permanent ban!
+            # A target absent from the replay baseline gets a full source check. Only its
+            # source verdict is reported, and an unsuccessful replay reserves no reward time.
             sub9 = "9" * 40
             setup_bundle(9, sub9)
             work9 = root / "w9"
             work9.mkdir()
             kp_worker_malformed = MagicMock()
             kp_worker_malformed.verify_kproof.side_effect = ProofRejected(
-                "REJECTED (kproof): malformed kproof artifact: unexpected end of kproof stream"
+                "REJECTED (kernel): while replaying a declaration: (kernel) unknown constant 'Base._proof_1'"
             )
             with patch("formal_proof.precheck"), \
                  patch("formal_proof.prepare_bundle", side_effect=fake_prepare), \
                  patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_kernel_verified") as rep_kv9, \
                  patch("formal_proof.report_moderation") as rep_mod9, \
                  patch("formal_proof.report_diagnostic") as rep_diag9, \
-                 patch("formal_proof.verify") as stage2_verify9:
+                 patch("formal_proof.verify", side_effect=ProofRejected("invalid source theorem")) as stage2_verify9:
                 run9 = judge(
                     db, None, 9, work9, root, root, root,
                     desk_url="https://desk.example", secret=SECRET,
                     submissions_dir=submissions, kproof_worker=kp_worker_malformed,
                     slow_slots=BoundedSemaphore(2),
                 )
-            stage2_verify9.assert_not_called()
+            stage2_verify9.assert_called_once()
+            rep_kv9.assert_not_called()
             rep_mod9.assert_not_called()
             rep_diag9.assert_called_once()
+            self.assertEqual(rep_diag9.call_args.kwargs["diagnostic"], "invalid source theorem")
             payload9 = json.loads(db.execute("SELECT payload FROM desk_outbox WHERE run=?", (run9,)).fetchone()[0])
             self.assertEqual(payload9["verdict"], "REJECTED")
 

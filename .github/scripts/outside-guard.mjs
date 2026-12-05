@@ -233,11 +233,11 @@ export function importClosure(listed, read, judged, buildOrder = [], limit = MAX
     if (outside.has(m) || base.has(m)) return;
     if (submission.has(m)) refuse(`external module imports submission module ${m}`);
     active.add(m);
-    if (!BASE_ROOT_RE.test(m)) refuse(`${from ? `${from} imports` : 'the gap lists'} ${m}, which is not under an allowed project root`);
-    if (m === judged) refuse(`${from ? `${from} imports` : 'the gap lists'} ${m}, the file being judged`);
+    if (!BASE_ROOT_RE.test(m)) refuse(`${from ? `${from} imports` : 'requested module'} ${m}, which is not under an allowed project root`);
+    if (m === judged) refuse(`${from ? `${from} imports` : 'requested module'} ${m}, the file being judged`);
     if (!edges.has(m)) {
       const bytes = read(m);
-      if (bytes === null) refuse(`${from ? `${from} imports` : 'the gap lists'} ${m}, which is not a plain file of the base tree`);
+      if (bytes === null) refuse(`${from ? `${from} imports` : 'requested module'} ${m}, which is not a plain file of the base tree`);
       let imports;
       if (isOutside(m)) {
         try { imports = checkImports(bytes, (x) => PROJECT_RE.test(x), m.split('.').length === 3); } catch (e) { if (e instanceof Refused) refuse(`the listed outside module ${m}: ${e.message}`); throw e; }

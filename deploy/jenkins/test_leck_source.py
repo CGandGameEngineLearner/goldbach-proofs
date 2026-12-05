@@ -397,7 +397,7 @@ class JudgeContract(unittest.TestCase):
                     cmd = judge.command("test", self.root, self.root, self.root, config, self.root, self.root,
                                         [], "image", 60, memory, resident=resident)
                     for flag, value in (("--runtime", "runc"), ("--cpus", str(jobs)), ("--memory", memory),
-                                        ("--memory-swap", memory), ("--pids-limit", "128")):
+                                        ("--memory-swap", memory), ("--pids-limit", "512")):
                         self.assertEqual(cmd[cmd.index(flag) + 1], value)
 
     def test_shadow_and_legacy_receipts_and_publication_fence(self):

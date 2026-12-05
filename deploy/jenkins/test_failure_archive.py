@@ -87,7 +87,7 @@ class FailureArchiveTests(unittest.TestCase):
         results = [(subprocess.CompletedProcess([], 137, ""), True),
                    (subprocess.CompletedProcess([], 1, "/input/Demo.lean:2:4: error: unknown identifier"), False)]
         with self.capture(), patch.object(verify_proof, "_run_container", side_effect=results), patch("os.chown"):
-            verify_proof._compile_lean([], "Demo.lean", out, 3600, 16, capture=True)
+            verify_proof._compile_lean([], "Demo.lean", out, 3600, 16)
             archive.rejected("source", verify_proof.ProofRejected("Lean reported a compilation error"))
             archive.remove_bundle(self.bundle)
             desk_outbox.enqueue(self.db, {"run_id": run, "run_attempt": 1, "verdict": "REJECTED"})
@@ -135,6 +135,70 @@ class FailureArchiveTests(unittest.TestCase):
         self.finish("SUCCESS")
         self.assertFalse(any(self.root.rglob("proof.lean")))
         self.assertFalse(any(self.root.rglob("failure.json")))
+
+    def test_late_signed_result_updates_provisional_archive(self):
+        run = event_jobs.desk_run_id(self.db, 1)
+        with self.capture():
+            pass
+        self.finish("FAILURE")
+        original, provisional = self.record()
+        self.assertEqual(provisional["verdict"], "FAILURE")
+        self.db.execute("INSERT INTO desk_outbox(run,attempt,payload) VALUES(?,1,?)", (run, '{"verdict":"ERROR"}'))
+        archive.reconcile(self.db, self.subs)
+        folder, final = self.record()
+        self.assertEqual((folder, final["verdict"], final["reason"]), (original, "ERROR", "Formal result: ERROR"))
+        self.assertEqual((folder / "proof.lean").read_bytes(), self.original)
+
+    def test_redispatch_preserves_each_failed_build_in_same_hour(self):
+        with self.capture():
+            archive.note("first_execution")
+        self.finish("ABORTED")
+        first, _ = self.record()
+        self.db.execute("UPDATE jenkins_dispatches SET queue_id=2,build_number=28,result=NULL")
+        with self.capture():
+            archive.note("second_execution")
+        self.finish("FAILURE")
+        records = {json.loads(p.read_bytes())["jenkins_build"]: p.parent for p in self.root.rglob("failure.json")}
+        self.assertEqual(set(records), {27, 28})
+        self.assertEqual(records[27], first)
+        for build, event in ((27, "first_execution"), (28, "second_execution")):
+            self.assertEqual((records[build] / "proof.lean").read_bytes(), self.original)
+            self.assertEqual(json.loads((records[build] / "events.jsonl").read_text())["stage"], event)
+        self.assertEqual(list((self.root / ".pending").iterdir()), [])
+
+    def test_redispatch_acceptance_reclaims_only_the_new_pending_evidence(self):
+        with self.capture():
+            pass
+        self.finish("ABORTED")
+        first, _ = self.record()
+        self.db.execute("UPDATE jenkins_dispatches SET queue_id=2,build_number=28,result=NULL")
+        run = event_jobs.desk_run_id(self.db, 1)
+        with self.capture():
+            desk_outbox.enqueue(self.db, {"run_id": run, "run_attempt": 1, "verdict": "ACCEPTED"})
+        self.finish("SUCCESS")
+        self.assertEqual(list(self.root.rglob("proof.lean")), [first / "proof.lean"])
+        self.assertEqual(list((self.root / ".pending").iterdir()), [])
+
+    def test_queued_terminal_attempts_do_not_inherit_a_later_acceptance(self):
+        with self.capture():
+            archive.note("interrupted")
+        with self.db:
+            self.db.execute("UPDATE jenkins_dispatches SET result='ABORTED' WHERE job_id=1")
+            self.db.execute("UPDATE jenkins_dispatches SET queue_id=2,build_number=28,result=NULL WHERE job_id=1")
+        run = event_jobs.desk_run_id(self.db, 1)
+        with self.capture():
+            desk_outbox.enqueue(self.db, {"run_id": run, "run_attempt": 1, "verdict": "ACCEPTED"})
+        self.finish("SUCCESS")
+        self.assertEqual(self.record()[1]["verdict"], "ABORTED")
+        self.assertEqual(list((self.root / ".pending").iterdir()), [])
+
+    def test_excerpt_keeps_first_real_error_after_warnings_and_redacts_before_clipping(self):
+        output = "compile warning\n" * 130 + "/input/Demo.lean:38:2: error: wrong type\n" + "warning\n" * 400
+        excerpt = archive.private_text(output + "Bearer abcdef012345 done", 200)
+        self.assertIn("38:2: error: wrong type", excerpt)
+        self.assertTrue(excerpt.endswith("done"))
+        self.assertLessEqual(len(excerpt), 200)
+        self.assertNotIn("abcdef012345", excerpt)
 
     def test_prestart_cancel_with_no_original_has_metadata_only_and_no_synthetic_run(self):
         (self.bundle / "proof.lean").unlink()
