@@ -36558,6 +36558,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p177",
+        "plain_statement": {
+          "zh": "Erdős #177 · 各公差等差数列的可达偏差函数及逐点最小值",
+          "en": "Erdős #177 · Attainable discrepancy bounds for arithmetic progressions by common difference"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/177 。各公差等差数列的可达偏差函数及逐点最小值。 固定一个公差时可达的最小偏差为 2，同时约束全部公差时没有逐点最小函数。另给出每个候选函数的有限周期检验和 Beck 上界，最优幂指数有待确定。审核见 #7859。",
+          "en": "Find the smallest $h(d)$ such that the following holds. There exists a function $f:\\mathbb{N}\\to\\{-1,1\\}$ such that, for every $d\\geq 1$,\\[\\max_{P_d}\\left\\lvert \\sum_{n\\in P_d}f(n)\\right\\rvert\\leq h(d),\\]where $P_d$ ranges over all finite arithmetic progressions with common difference $d$. Original question: https://www.erdosproblems.com/177 Each fixed difference can attain 2, while a simultaneous pointwise least function does not exist. The candidate also tests every proposed bound by finite cyclic words and includes Beck’s estimate. The best power exponent remains open. Review #7859."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet sumAP (f : ℕ → ℤ) (s d l : ℕ) := ∑ i ∈ Finset.range l, f (s+i*d)\nlet good (h : ℕ → ℕ) := ∃ f : ℕ → ℤ, (∀ n, f n = 1 ∨ f n = -1) ∧\n  ∀ (d : ℕ), 0 < d → ∀ s l, (sumAP f s d l).natAbs ≤ h d\nlet cutoff (h : ℕ → ℕ) (D : ℕ) :=\n  D.factorial * ∏ d ∈ Finset.Icc 1 D, (h d + 1)^d\nlet passes (h : ℕ → ℕ) (D : ℕ) :=\n  ∃ L ∈ Finset.Icc 1 (cutoff h D), D.factorial ∣ L ∧\n    ∃ red ∈ (Finset.range L).powerset,\n      let signAt (n : ℕ) : ℤ := if n % L ∈ red then 1 else -1\n      ∀ d ∈ Finset.Icc 1 D, ∀ s ∈ Finset.range L,\n        sumAP signAt s d L = 0 ∧\n        ∀ l ∈ Finset.range (L+1), (sumAP signAt s d l).natAbs ≤ h d\n(∀ h : ℕ → ℕ, good h ↔ ∀ D : ℕ, 0 < D → passes h D) ∧\n(∀ d : ℕ, 0 < d → IsLeast {v : ℕ | ∃ h : ℕ → ℕ, good h ∧ h d = v} 2) ∧\n(¬ ∃ h : ℕ → ℕ, good h ∧ ∀ g : ℕ → ℕ, good g → ∀ d : ℕ, 0 < d → h d ≤ g d) ∧\n(∀ ε : ℝ, 0 < ε → ∃ (h : ℕ → ℕ) (C : ℝ), good h ∧ 0 < C ∧\n  ∀ d : ℕ, 0 < d → (h d : ℝ) ≤ C * (d : ℝ)^((8 : ℝ)+ε))\n)",
+        "source": "https://www.erdosproblems.com/177",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P177.lean",
+        "module": "Conjectures.Erdos.P177",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p18",
         "plain_statement": {
           "zh": "Erdős #18 · 实践数的约数表示长度",
@@ -43520,6 +43540,12 @@
             "id": "L-erdos-p176",
             "zh": "Erdős #176 · 二着色中等差数列差异的三个指数上界",
             "en": "Erdős #176 · Three exponential bounds for discrepancy on arithmetic progressions",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p177",
+            "zh": "Erdős #177 · 各公差等差数列的可达偏差函数及逐点最小值",
+            "en": "Erdős #177 · Attainable discrepancy bounds for arithmetic progressions by common difference",
             "route_source": "problems"
           },
           {
