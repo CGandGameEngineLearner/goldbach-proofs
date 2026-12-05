@@ -35978,6 +35978,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p1208",
+        "plain_statement": {
+          "zh": "Erdős #1208 · 任意固定维数中所有点对距离互异的子集",
+          "en": "Erdős #1208 · Subsets with all pairwise distances distinct in fixed dimension"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/1208 。任意固定维数中所有点对距离互异的子集。 对每个 n 点配置取距离全异子集的最大大小，再对所有配置取最小值。无序点对只计一次，两条不相交的边也须比较距离。声明给出每个固定维数 d ≥ 2 的上下界。",
+          "en": "For $d\\geq 2$ let $F_d(n)$ be minimal such that every set of $n$ points in $\\mathbb{R}^d$ contains a set of $F_d(n)$ points with distinct distances. Estimate $F_d(n)$ for fixed $d$ as $n\\to \\infty$. Original question: https://www.erdosproblems.com/1208 For each configuration maximize the size of a distinct-distance subset, then minimize over configurations. Distances from disjoint pairs are compared as well, with each unordered pair counted once. Both bounds are specified in every fixed dimension d ≥ 2."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet good {d : ℕ} (A : Finset (EuclideanSpace ℝ (Fin d))) : Prop :=\n  ∀ x ∈ A, ∀ y ∈ A, ∀ u ∈ A, ∀ v ∈ A, x ≠ y → u ≠ v →\n    dist x y = dist u v → (x = u ∧ y = v) ∨ (x = v ∧ y = u)\nlet F (d n : ℕ) : ℕ :=\n  sInf {m : ℕ | ∃ S : Finset (EuclideanSpace ℝ (Fin d)), S.card = n ∧\n    m = (S.powerset.filter good).sup Finset.card}\nlet lower (d n : ℕ) : ℝ :=\n  (n : ℝ) ^ (1 / (3 * (d : ℝ) - 3)) *\n    (Real.log (n : ℝ)) ^ (1/3 - 2 / (3 * (d : ℝ) - 3))\n(∃ c a b : ℝ, 0 < c ∧ 0 < a ∧ 0 < b ∧ ∀ᶠ n : ℕ in atTop,\n  a * lower 2 n ≤ (F 2 n : ℝ) ∧ (F 2 n : ℝ) ≤ b * (n : ℝ) ^ (1/2 - c)) ∧\n(∀ d : ℕ, 3 ≤ d → ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ n : ℕ in atTop,\n  a * lower d n ≤ (F d n : ℝ) ∧ (F d n : ℝ) ≤ b * (n : ℝ) ^ (1 / (d : ℝ)))\n)",
+        "source": "https://www.erdosproblems.com/1208",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P1208.lean",
+        "module": "Conjectures.Erdos.P1208",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1209",
         "plain_statement": {
           "zh": "Erdős #1209 · 快速增长数列的素数和平移无平方因子问题",
@@ -43346,6 +43366,12 @@
             "id": "L-erdos-p1206",
             "zh": "Erdős #1206 · 有限立方数列和正密度立方子列中的西顿集",
             "en": "Erdős #1206 · Sidon subsets of finite cube sequences and cubes of positive-density sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p1208",
+            "zh": "Erdős #1208 · 任意固定维数中所有点对距离互异的子集",
+            "en": "Erdős #1208 · Subsets with all pairwise distances distinct in fixed dimension",
             "route_source": "problems"
           },
           {
