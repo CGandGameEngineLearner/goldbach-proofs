@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p170",
+  "plain_statement": {
+    "zh": "Erdős #170 · 受限差尺极限的有理下确界公式",
+    "en": "Erdős #170 · A rational infimum formula for the limiting restricted ruler constant"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/170 。受限差尺极限的有理下确界公式。 用整数边集计数给出有理证书，其下确界的平方根就是待求极限。把有限差尺放大时单独覆盖末端距离区间，另列出最新手稿所给的数值上界。",
+    "en": "Let $F(N)$ be the smallest possible size of $A\\subset \\{0,1,\\ldots,N\\}$ such that $\\{0,1,\\ldots,N\\}\\subset A-A$. Find the value of\\[\\lim_{N\\to \\infty}\\frac{F(N)}{N^{1/2}}.\\] Original question: https://www.erdosproblems.com/170 The proposed limit is the square root of a rational infimum with integer edge-count certificates. The finite-to-asymptotic construction fills the whole terminal band of distances. The separate numerical upper bound comes from a recent manuscript."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet ruler (n : ℕ) (A : Finset ℕ) : Prop := A ⊆ Finset.range (n+1) ∧\n  ∀ d ≤ n, ∃ a ∈ A, ∃ b ∈ A, a+d = b\nlet F (n : ℕ) := sInf {k : ℕ | ∃ A : Finset ℕ, ruler n A ∧ A.card = k}\nlet signed (n k : ℕ) : ℤ :=\n  let V := Finset.range (n+1)\n  let E := (V ×ˢ V).filter (fun z => z.1 < z.2)\n  ∑ J ∈ E.powerset,\n    let vertices := J.biUnion (fun z => ({z.1,z.2} : Finset ℕ))\n    if J.image (fun z => z.2-z.1) = Finset.Icc 1 n ∧ vertices.card ≤ k then\n      (-1 : ℤ)^(n+J.card) * ((n+1-vertices.card).choose (k-vertices.card) : ℤ)\n    else 0\nlet ratios : Set ℝ := {r | ∃ n k : ℕ, 1 ≤ n ∧ k ≤ n+1 ∧ 0 < signed n k ∧\n  r = ((k : ℝ)+2)^2 / ((n : ℝ)+1)}\nlet C := Real.sqrt (sInf ratios)\n(∀ n k : ℕ, 1 ≤ n → signed n k =\n  ((((Finset.range (n+1)).powersetCard k).filter (ruler n)).card : ℤ)) ∧\nTendsto (fun n : ℕ => (F n : ℝ) / Real.sqrt n) atTop (nhds C) ∧\nIsGLB ratios (C^2) ∧\n(∀ n : ℕ, 1 ≤ n → C ≤ ((F n : ℝ)+2) / Real.sqrt ((n : ℝ)+1)) ∧\n(1.56 < C ∧ C^2 ≤ (71791729 / 24000000 : ℝ))\n)",
+  "source": "https://www.erdosproblems.com/170",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
