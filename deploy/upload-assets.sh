@@ -18,4 +18,5 @@ if [[ -f "$publisher_file" || -n "${GOLDBACH_PUBLISHER_CONFIG:-}" ]]; then
 fi
 set +a
 
-exec "${GOLDBACH_PYTHON:-python3}" "$deploy_dir/publish_assets.py" "$@"
+exec "${GOLDBACH_PYTHON:-python3}" "$deploy_dir/publish_assets.py" \
+  --preview-dir "${GOLDBACH_PREVIEW_DIR:-$deploy_dir/../../Goldbach前端预览}" "$@"

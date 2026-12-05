@@ -72,7 +72,9 @@ python3 deploy/publish_assets.py --root deploy --dry-run
    | 网站图片服务 | `oss:PutObject`、`oss:DeleteObject`，仅限目标 Bucket 的 `uploads/sponsors/*`。另需对该加速域名授予 `cdn:RefreshObjectCaches` |
    | CDN 私有回源角色 | 对上述两个对象前缀的 `oss:GetObject` |
 
-   **本地发版**。将配置模板复制为 `deploy/.env`，填写 Bucket、OSS Endpoint 和 CDN 地址。在 `deploy/.env.publisher` 中填写发布专用的 `OSS_ACCESS_KEY_ID`、`OSS_ACCESS_KEY_SECRET`。如使用 STS，还需同一份凭据的 `OSS_SESSION_TOKEN`。这两份本地配置均由 Git 忽略，凭据文件权限用 `0600`。在装有 `deploy/requirements-cdn.txt` 依赖的 Python 环境中，从仓库根目录运行 `bash deploy/upload-assets.sh`。可加 `--dry-run` 预览对象清单。也可用 `GOLDBACH_CDN_CONFIG` 和 `GOLDBACH_PUBLISHER_CONFIG` 指向自己的可信 shell 配置文件，或直接通过环境变量注入。
+   **本地发版**。将配置模板复制为 `deploy/.env`，填写 Bucket、OSS Endpoint 和 CDN 地址。在 `deploy/.env.publisher` 中填写发布专用的 `OSS_ACCESS_KEY_ID`、`OSS_ACCESS_KEY_SECRET`。如使用 STS，还需同一份凭据的 `OSS_SESSION_TOKEN`。这两份本地配置均由 Git 忽略，凭据文件权限用 `0600`。在本地发布用的 Python 环境中运行 `python -m pip install -r deploy/requirements-local-publish.txt`，然后从仓库根目录运行 `bash deploy/upload-assets.sh`。可加 `--dry-run` 预览对象清单。也可用 `GOLDBACH_CDN_CONFIG` 和 `GOLDBACH_PUBLISHER_CONFIG` 指向自己的可信 shell 配置文件，或直接通过环境变量注入。
+
+   上传成功后，脚本在仓库旁的 `Goldbach前端预览/` 目录生成中文首页。双击 `index.html` 预览最新版。相同的一份 HTML 也保存为 `index-<完整资源哈希>.html`，与 OSS 的 `assets/site/<完整资源哈希>/` 对应。发布新的资源版本会保留旧版本的 HTML。只改首页模板时，脚本复用已有 CDN 对象，更新同一版本的两份 HTML。用 `--preview-dir 路径` 或 `GOLDBACH_PREVIEW_DIR` 自定义输出目录。预览中的 CSS 和脚本直接加载 CDN，站内导航默认指向项目的本地网站服务。可用 `GOLDBACH_PREVIEW_BASE_URL` 指定已运行的本地服务地址。
 
    **自动发版**。配置发布服务的专用凭据后，将其环境中的 `GOLDBACH_PUBLISH_ASSETS` 设为 `1`，常规部署就会先上传该提交的静态资源。页面引用 CDN 的时机仍由 `GOLDBACH_STATIC_CDN` 控制。手动运行本地上传命令会直接发布资源，无需打开这两个开关。
 

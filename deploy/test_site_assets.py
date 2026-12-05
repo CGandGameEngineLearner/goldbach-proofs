@@ -31,11 +31,13 @@ class SiteAssetsTests(unittest.TestCase):
                 '#!/bin/sh\n[ "$GOLDBACH_OSS_BUCKET" = project-bucket ] && '
                 '[ "$OSS_ACCESS_KEY_ID" = publisher ] && [ "$OSS_ACCESS_KEY_SECRET" = test-only ] && '
                 '[ -z "${OSS_SESSION_TOKEN+x}" ] && [ -z "${GOLDBACH_OSS_ECS_ROLE+x}" ] && '
-                '[ "$2" = --dry-run ]\n', encoding="utf-8")
+                '[ "$2" = --preview-dir ] && [ "$3" = "$GOLDBACH_PREVIEW_DIR" ] && [ "$4" = --dry-run ]\n',
+                encoding="utf-8")
             probe.chmod(0o700)
             launcher = Path(publish_assets.__file__).with_name("upload-assets.sh")
             env = dict(os.environ, GOLDBACH_CDN_CONFIG=str(config), GOLDBACH_PUBLISHER_CONFIG=str(publisher),
-                       GOLDBACH_PYTHON=str(probe), OSS_SESSION_TOKEN="old-token", GOLDBACH_OSS_ECS_ROLE="old-role")
+                       GOLDBACH_PYTHON=str(probe), GOLDBACH_PREVIEW_DIR=str(folder / "HTML previews"),
+                       OSS_SESSION_TOKEN="old-token", GOLDBACH_OSS_ECS_ROLE="old-role")
             result = subprocess.run(["bash", str(launcher), "--dry-run"], env=env, capture_output=True)
             self.assertEqual((result.returncode, result.stdout, result.stderr), (0, b"", b""))
             publisher.unlink()
@@ -98,6 +100,68 @@ class SiteAssetsTests(unittest.TestCase):
             self.assertEqual(self.client.put_object.call_count, len(site_assets.PUBLIC_FILES))
         with patch.dict(os.environ, GOLDBACH_CDN_BASE_URL="https://elsewhere.example.test"):
             self.assertFalse(site_assets.published_urls(self.root, self.client))
+
+    def test_preview_tracks_the_published_version_and_renders_on_cache_hits(self):
+        previews = self.root / "HTML previews"
+        latest = previews / "index.html"
+        source = Path(site_assets.__file__).parent
+        shutil.copy(source / "agent-icons.svg", self.root)
+        template = self.root / "zh.html"
+        shutil.copy(source / "zh.html", template)
+        app_url = "http://localhost:18443/"
+        with patch.dict(os.environ, GOLDBACH_PREVIEW_BASE_URL=app_url, OSS_ACCESS_KEY_SECRET="private-test-sentinel"):
+            first = publish_assets.publish_assets(self.root, preview_dir=previews)
+            archived = previews / f"index-{first['bundle']}.html"
+            self.assertEqual(first["html"], {"latest": str(latest), "versioned": str(archived)})
+            self.assertEqual(archived.read_bytes(), latest.read_bytes())
+            page = latest.read_text(encoding="utf-8")
+            self.assertIn(f'href="{self.cdn_url(first["objects"]["site.css"])}"', page)
+            self.assertIn('id="agent-brand-sprite"', page)
+            self.assertIn('src="data:image/svg+xml;base64,', page)
+            self.assertIn(f'data-site-script="{app_url}site.js?v=', page)
+            self.assertNotIn("<!-- hero community -->", page)
+            self.assertNotIn("private-test-sentinel", page)
+            self.assertEqual(self.client.put_object.call_count, len(site_assets.PUBLIC_FILES))
+
+            latest.unlink()
+            template.write_text(template.read_text(encoding="utf-8").replace("</title>", " · 新首页</title>"),
+                                encoding="utf-8")
+            self.client.put_object.reset_mock()
+            publish_assets.publish_assets(self.root, preview_dir=previews)
+            self.client.put_object.assert_not_called()
+            first_html = archived.read_bytes()
+            self.assertIn(" · 新首页</title>".encode(), first_html)
+            self.assertEqual(latest.read_bytes(), first_html)
+
+            (self.root / "site.css").write_text("body { color: red; }")
+            next_release = publish_assets.publish_assets(self.root, preview_dir=previews)
+            next_archive = Path(next_release["html"]["versioned"])
+            self.assertNotEqual(next_archive, archived)
+            self.assertEqual(archived.read_bytes(), first_html)
+            self.assertEqual(latest.read_bytes(), next_archive.read_bytes())
+            self.assertIn(self.cdn_url(next_release["objects"]["site.css"]).encode(), latest.read_bytes())
+            self.assertEqual(set(previews.glob("*.html")), {latest, archived, next_archive})
+
+    def test_dry_run_and_failures_keep_the_last_preview(self):
+        output = self.root / "preview"
+        result = publish_assets.publish_assets(self.root, dry_run=True, preview_dir=output)
+        self.assertNotIn("html", result)
+        self.assertFalse(output.exists())
+        output.mkdir()
+        latest = output / "index.html"
+        latest.write_bytes(b"previous preview")
+        self.client.put_object.side_effect = RuntimeError("OSS unavailable")
+        with self.assertRaisesRegex(RuntimeError, "OSS unavailable"):
+            publish_assets.publish_assets(self.root, preview_dir=output)
+        self.assertEqual(latest.read_bytes(), b"previous preview")
+        self.assertEqual(list(output.iterdir()), [latest])
+
+        self.client.put_object.side_effect = None
+        with patch.object(publish_assets.subprocess, "check_output", side_effect=RuntimeError("render failed")):
+            with self.assertRaisesRegex(RuntimeError, "render failed"):
+                publish_assets.publish_assets(self.root, preview_dir=output)
+        self.assertEqual(latest.read_bytes(), b"previous preview")
+        self.assertEqual(list(output.iterdir()), [latest])
 
     def test_partial_failure_does_not_activate_and_retry_publishes_to_selected_directory(self):
         target = self.root / "live" / site_assets.MANIFEST_DIR

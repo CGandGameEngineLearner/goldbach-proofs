@@ -1741,6 +1741,43 @@ class Metrics:
 METRICS = Metrics()
 
 
+def render_homepage(slug, lang, headers):
+    page = (ROOT / f"{lang}.html").read_text(encoding="utf-8")
+    if slug != "goldbach":
+        page = problem_page(page, slug, lang)
+    else:
+        page = goldbach_roadmap_page(page, lang)
+    prefix = "" if slug == "goldbach" else "../../"
+    page = page.replace("<!-- account -->", ZHIHU.account_link(headers, lang), 1)
+    page = page.replace("<!-- presence strip -->", presence_widget(lang, prefix, variant="inline"), 1)
+    page = page.replace("<!-- hero community -->", hero_community_card(lang, prefix), 1)
+    page = page.replace("<!-- hero colophon -->",
+                        sponsors.author_colophon(ZHIHU.db, lang, prefix, goldbach=(slug == "goldbach")), 1)
+    page = page.replace("<!-- hero origin -->",
+                        sponsors.hero_origin_note(lang, goldbach=(slug == "goldbach")), 1)
+    page = page.replace("<!-- footer credit -->", sponsors.footer_credit(ZHIHU.db, lang, prefix), 1)
+    host = headers.get("Host", "").partition(":")[0].lower().rstrip(".")
+    icp_filing = (
+        '<div class="footer-filing"><a href="https://beian.miit.gov.cn/">'
+        '蜀ICP备2026010437号-3</a></div>'
+        if host in {"goldbach.tech", "www.goldbach.tech"} else ""
+    )
+    page = page.replace("<!-- icp filing -->", icp_filing, 1)
+    if "<!-- site dock -->" in page:
+        page = page.replace("<!-- site dock -->", site_dock(lang, prefix, inline=True), 1)
+    else:
+        page = page.replace("</main>", "</main>" + site_dock(lang, prefix), 1)
+    try:
+        supporting = sponsors.wall(ZHIHU.db, lang, prefix)
+    except sqlite3.Error:
+        supporting = ""
+    if "<!-- sponsor wall -->" in page:
+        page = page.replace("<!-- sponsor wall -->", supporting, 1)
+    else:
+        page = page.replace("</main>", supporting + "</main>", 1)
+    return version_assets(page, prefix)
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_request(self, code="-", size="-"):
         METRICS.record(getattr(self, "command", ""), getattr(self, "path", ""), code)
@@ -2369,40 +2406,7 @@ class Handler(BaseHTTPRequestHandler):
         if path != "/":
             return self.reply(404, b'{}')
         lang = self.language(url)
-        page = (ROOT / f"{lang}.html").read_text(encoding="utf-8")
-        if slug != "goldbach":
-            page = problem_page(page, slug, lang)
-        else:
-            page = goldbach_roadmap_page(page, lang)
-        prefix = "" if slug == "goldbach" else "../../"
-        page = page.replace("<!-- account -->", ZHIHU.account_link(self.headers, lang), 1)
-        page = page.replace("<!-- presence strip -->", presence_widget(lang, prefix, variant="inline"), 1)
-        page = page.replace("<!-- hero community -->", hero_community_card(lang, prefix), 1)
-        page = page.replace("<!-- hero colophon -->",
-                            sponsors.author_colophon(ZHIHU.db, lang, prefix, goldbach=(slug == "goldbach")), 1)
-        page = page.replace("<!-- hero origin -->",
-                            sponsors.hero_origin_note(lang, goldbach=(slug == "goldbach")), 1)
-        page = page.replace("<!-- footer credit -->", sponsors.footer_credit(ZHIHU.db, lang, prefix), 1)
-        host = self.headers.get("Host", "").partition(":")[0].lower().rstrip(".")
-        icp_filing = (
-            '<div class="footer-filing"><a href="https://beian.miit.gov.cn/">'
-            '蜀ICP备2026010437号-3</a></div>'
-            if host in {"goldbach.tech", "www.goldbach.tech"} else ""
-        )
-        page = page.replace("<!-- icp filing -->", icp_filing, 1)
-        if "<!-- site dock -->" in page:
-            page = page.replace("<!-- site dock -->", site_dock(lang, prefix, inline=True), 1)
-        else:
-            page = page.replace("</main>", "</main>" + site_dock(lang, prefix), 1)
-        try:
-            supporting = sponsors.wall(ZHIHU.db, lang, prefix)
-        except sqlite3.Error:
-            supporting = ""
-        if "<!-- sponsor wall -->" in page:
-            page = page.replace("<!-- sponsor wall -->", supporting, 1)
-        else:
-            page = page.replace("</main>", supporting + "</main>", 1)
-        page = version_assets(page, prefix)
+        page = render_homepage(slug, lang, self.headers)
         self.reply(200, page.encode(), "text/html", lang)
 
     do_HEAD = do_GET
