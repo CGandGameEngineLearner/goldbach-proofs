@@ -138,10 +138,12 @@ def _acquire_slots(*slots, cancelled=None, poll_interval=None):
         for slot in ordered:
             if cancelled is not None and cancelled.is_set():
                 raise ProofCancelled("Proof check superseded before acquiring verification slot")
-            if cancelled is not None and _supports_timed_acquire(slot):
+            if _supports_timed_acquire(slot) and (
+                cancelled is not None or not (hasattr(slot, "__enter__") and hasattr(slot, "__exit__"))
+            ):
                 timeout = SLOT_WAIT_POLL_SECONDS if poll_interval is None else poll_interval
                 while True:
-                    if cancelled.is_set():
+                    if cancelled is not None and cancelled.is_set():
                         raise ProofCancelled("Proof check superseded while waiting for verification slot")
                     if _timed_acquire(slot, timeout=timeout):
                         stack.callback(slot.release)
@@ -180,10 +182,10 @@ def _bundle_has_other_consumer(db, job_id, head):
     """Return True if submissions/<head> still has another live, queued, publishable, or retryable consumer.
 
     Another authoritative private ci_jobs row is treated as finished (no longer consuming submissions/<head>)
-    only when it has no fresh runner heartbeat, its Jenkins dispatch ended in a terminal non-SUCCESS state,
-    and it is settled with respect to outbox/retries (in proof_refusals, SUPERSEDED without a run, or
-    desk_outbox holds REJECTED / delivered ERROR). Any ACCEPTED verdict or undelivered shared ERROR in
-    desk_outbox for head also keeps submissions/<head> protected.
+    once it has no fresh runner heartbeat, its Jenkins result (if collected) is a terminal non-SUCCESS state,
+    and it is definitively settled in the CI DB (in proof_refusals, SUPERSEDED without a run, or desk_outbox
+    holds REJECTED / delivered ERROR). Any ACCEPTED verdict or undelivered shared ERROR in desk_outbox for
+    head also keeps submissions/<head> protected.
     """
     tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
     if "ci_jobs" not in tables:
@@ -217,11 +219,10 @@ def _bundle_has_other_consumer(db, job_id, head):
     ]
     if not other_ids:
         return False
-    if "jenkins_dispatches" not in tables:
-        return True
 
     have_active = "active_formal_jobs" in tables
     have_refusals = "proof_refusals" in tables
+    have_dispatches = "jenkins_dispatches" in tables
     cutoff = int(time.time()) - ACTIVE_HEARTBEAT_TTL
 
     for other_id in other_ids:
@@ -230,21 +231,20 @@ def _bundle_has_other_consumer(db, job_id, head):
             (other_id, cutoff),
         ).fetchone() is not None:
             return True
-        disp = db.execute(
-            "SELECT result FROM jenkins_dispatches WHERE job_id = ?",
-            (other_id,),
-        ).fetchone()
-        if disp is None or disp[0] not in TERMINAL_NON_SUCCESS_RESULTS:
-            return True
+        disp_result = None
+        if have_dispatches:
+            disp = db.execute(
+                "SELECT result FROM jenkins_dispatches WHERE job_id = ?",
+                (other_id,),
+            ).fetchone()
+            if disp is not None:
+                disp_result = disp[0]
+            if disp_result is not None and disp_result not in TERMINAL_NON_SUCCESS_RESULTS:
+                return True
         if have_refusals and db.execute(
             "SELECT 1 FROM proof_refusals WHERE job_id = ? LIMIT 1",
             (other_id,),
         ).fetchone() is not None:
-            continue
-        if disp[0] == "SUPERSEDED" and (
-            "desk_runs" not in tables
-            or db.execute("SELECT 1 FROM desk_runs WHERE job_id = ? LIMIT 1", (other_id,)).fetchone() is None
-        ):
             continue
         if have_outbox:
             outbox_row = db.execute(
@@ -258,6 +258,11 @@ def _bundle_has_other_consumer(db, job_id, head):
                 verdict, delivered = outbox_row
                 if verdict == "REJECTED" or (verdict == "ERROR" and delivered == 1):
                     continue
+        if disp_result == "SUPERSEDED" and (
+            "desk_runs" not in tables
+            or db.execute("SELECT 1 FROM desk_runs WHERE job_id = ? LIMIT 1", (other_id,)).fetchone() is None
+        ):
+            continue
         return True
     return False
 
@@ -466,8 +471,6 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                 _remove_bundle_if_unused(db, job_id, head, bundle_dir)
                 return run_id
         finally:
-            if not is_shared and not _bundle_has_other_consumer(db, job_id, head):
-                (bundle_dir / "proof.kproof").unlink(missing_ok=True)
             (work / "proof.kproof").unlink(missing_ok=True)
 
         if not kproof_fallback:
@@ -479,8 +482,6 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
                     throttled = True
             fast_track = not throttled
     else:
-        if not is_shared and not _bundle_has_other_consumer(db, job_id, head):
-            (bundle_dir / "proof.kproof").unlink(missing_ok=True)
         (work / "proof.kproof").unlink(missing_ok=True)
 
     if fast_track:
@@ -558,7 +559,10 @@ def _judge_bundle(db, job_id, run_id, head, work, base, toolchain, ownership_che
 
     enqueue(db, {"lemma_id": gap, "kind": kind, "module": module, "head_sha": head,
                  "verdict": verdict, "manifest": manifest, "run_id": run_id, "run_attempt": 1})
-    if verdict == "REJECTED":
+    if verdict == "ACCEPTED":
+        if not is_shared:
+            (bundle_dir / "proof.kproof").unlink(missing_ok=True)
+    elif verdict == "REJECTED":
         _remove_bundle_if_unused(db, job_id, head, bundle_dir)
     return run_id
 

@@ -8,7 +8,7 @@ import socketserver
 import sqlite3
 import subprocess
 import tempfile
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from contextlib import closing, contextmanager
 from pathlib import Path
 from threading import BoundedSemaphore, Event, Lock, Thread
@@ -79,8 +79,10 @@ class ActiveProofRegistry:
             targets.append((entry, name))
 
     def _remove_containers(self, targets, *, log_prefix=None):
-        for entry, name in targets:
-            while True:
+        pending = deque(targets)
+        try:
+            while pending:
+                entry, name = pending.popleft()
                 if log_prefix is not None:
                     logging.info("%s %s", log_prefix, name)
                 succeeded = False
@@ -101,7 +103,6 @@ class ActiveProofRegistry:
                             logging.warning("docker rm returned %s for superseded container %s", rc, name)
                     exc_propagating = False
                 finally:
-                    retry = False
                     with self._lock:
                         if not exc_propagating and succeeded:
                             entry["removing_containers"].discard(name)
@@ -114,12 +115,16 @@ class ActiveProofRegistry:
                             and name in entry["containers"]
                         ):
                             entry["retry_remove_containers"].discard(name)
-                            retry = True
+                            pending.append((entry, name))
                         else:
                             entry["removing_containers"].discard(name)
                             entry["retry_remove_containers"].discard(name)
-                if not retry:
-                    break
+        finally:
+            if pending:
+                with self._lock:
+                    for entry, name in pending:
+                        entry["removing_containers"].discard(name)
+                        entry["retry_remove_containers"].discard(name)
 
     def supersede(self, pr, current_head):
         if pr <= 0:

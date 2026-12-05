@@ -1545,6 +1545,57 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                 reg_rc.supersede(601, "3" * 40)
             self.assertEqual(rc_mock.call_count, expected_calls)
 
+        # 3c) Batch removal fairness & exception cleanup: a failing container A re-queued by overlapping
+        # supersedes does NOT starve container B; an unexpected exception on A releases B from removing_containers.
+        reg_fair = ActiveProofRegistry()
+        fair_entered, fair_release = Event(), Event()
+        fair_calls = []
+
+        def fair_rm(cmd, **kwargs):
+            name = cmd[-1]
+            fair_calls.append(name)
+            if len(fair_calls) == 1:
+                fair_entered.set()
+                self.assertTrue(fair_release.wait(timeout=3))
+                return subprocess.CompletedProcess(cmd, 1)
+            return subprocess.CompletedProcess(cmd, 0)
+
+        with patch("site_runner.subprocess.run", side_effect=fair_rm):
+            with reg_fair.track(602, "1" * 40, job_id=1) as (on_a, _ca), \
+                 reg_fair.track(602, "2" * 40, job_id=2) as (on_b, _cb):
+                on_a("c-a", True)
+                on_b("c-b", True)
+                t_fair = Thread(target=lambda: reg_fair.supersede(602, "3" * 40), daemon=True)
+                t_fair.start()
+                self.assertTrue(fair_entered.wait(timeout=3))
+                reg_fair.supersede(602, "4" * 40)
+                fair_release.set()
+                t_fair.join(timeout=3)
+                self.assertFalse(t_fair.is_alive())
+        self.assertEqual(fair_calls[:2], ["c-a", "c-b"])
+        self.assertEqual(fair_calls.count("c-b"), 1)
+        self.assertEqual(fair_calls.count("c-a"), 2)
+
+        reg_exc = ActiveProofRegistry()
+        exc_calls = []
+
+        def failing_first_rm(cmd, **kwargs):
+            name = cmd[-1]
+            exc_calls.append(name)
+            if len(exc_calls) == 1:
+                raise RuntimeError("boom on first")
+            return subprocess.CompletedProcess(cmd, 0)
+
+        with patch("site_runner.subprocess.run", side_effect=failing_first_rm):
+            with reg_exc.track(603, "1" * 40, job_id=1) as (on_e1, _ce1), \
+                 reg_exc.track(603, "2" * 40, job_id=2) as (on_e2, _ce2):
+                on_e1("c-e1", True)
+                on_e2("c-e2", True)
+                with self.assertRaises(RuntimeError):
+                    reg_exc.supersede(603, "3" * 40)
+                reg_exc.supersede(603, "4" * 40)
+        self.assertEqual(exc_calls, ["c-e1", "c-e1", "c-e2"])
+
         # 4) Shared SSOT (reward_intake + ci_job_metadata.shared=1), proof.kproof retention, legacy 3-arg callback skip,
         # self-cancelled unshared kproof cleanup, and duplicate/pending-retry refusal preserving submissions/<head>.
         with tempfile.TemporaryDirectory() as folder:
@@ -1626,6 +1677,39 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             self.assertFalse((w43 / "proof.kproof").exists())
             self.assertTrue((subs / ("c" * 40) / "proof.kproof").is_file())
 
+            # 4b2) Unshared bundle passing Stage-1 KProof and then cancelled while waiting on slots ALSO
+            # keeps submissions/<head>/proof.kproof intact (only terminal ACCEPTED unlinks proof.kproof).
+            mk_bundle(430, "0" * 40)
+            w430 = root / "w430"
+            w430.mkdir()
+            kp_ok = MagicMock()
+            kp_ok.verify_kproof.return_value = {"rests_on": [], "defs": []}
+            busy_grh = BoundedSemaphore(1)
+            busy_grh.acquire()
+            c430 = Event()
+
+            def cancel_soon():
+                time.sleep(0.05)
+                c430.set()
+
+            with patch.object(formal_proof, "SLOT_WAIT_POLL_SECONDS", 0.02), \
+                 patch("formal_proof.precheck"), \
+                 patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
+                 patch("formal_proof.authorize"), \
+                 patch("formal_proof.report_kernel_verified", return_value={"throttled": False}), \
+                 patch("formal_proof.grh_reached", return_value=True):
+                Thread(target=cancel_soon, daemon=True).start()
+                with self.assertRaises(ProofCancelled):
+                    judge(
+                        db, None, 430, w430, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=subs, kproof_worker=kp_ok,
+                        grh_slots=busy_grh, cancelled=c430,
+                    )
+            busy_grh.release()
+            self.assertFalse((w430 / "proof.kproof").exists())
+            self.assertTrue((subs / ("0" * 40) / "proof.kproof").is_file())
+
             # 4c) Duplicate same-head DeskRefused preserves submissions/<head> while another job is alive
             # (ABORTED with fresh heartbeat, SUCCESS pending publication, or FAILURE with undelivered ERROR),
             # but once the prior shared attempt is fully terminal (FAILURE, no heartbeat, delivered ERROR),
@@ -1665,29 +1749,31 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
                             submissions_dir=subs,
                         )
                 self.assertTrue((subs / dup_head / "proof.lean").is_file())
-            # Terminal shared retry: prior job 62 has FAILURE + no heartbeat + delivered ERROR -> final REJECTED retry 63 reclaims bundle!
-            term_head = "7" * 40
-            mk_bundle(62, term_head, intake_shared=True)
-            run62 = event_jobs.desk_run_id(db, 62)
-            with db:
-                db.execute("INSERT INTO jenkins_dispatches VALUES (62, 'proof', 162, 1, 'FAILURE')")
-                db.execute("INSERT INTO desk_outbox (run, attempt, payload, delivered) VALUES (?, 1, ?, 1)",
-                           (run62, json.dumps({"verdict": "ERROR", "run_id": run62}).encode()))
-                db.execute("INSERT INTO ci_jobs VALUES (63, 'authoritative', ?, 0, ?, 'u63')",
-                           (term_head, f"bundle:slow:{term_head}:retry:62"))
-            w63 = root / "w63"
-            w63.mkdir()
-            with patch("formal_proof.precheck"), \
-                 patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
-                 patch("formal_proof.authorize"), \
-                 patch("formal_proof.report_diagnostic"), \
-                 patch("formal_proof.verify", side_effect=formal_proof.ProofRejected("rejected")):
-                judge(
-                    db, None, 63, w63, root, root, root,
-                    desk_url="https://desk.example", secret=SECRET,
-                    submissions_dir=subs,
-                )
-            self.assertFalse((subs / term_head).exists())
+            # Terminal shared retry: prior job 62 has no heartbeat + delivered ERROR -> final REJECTED retry 63
+            # reclaims bundle BOTH when job 62's Jenkins result is FAILURE and when it is still NULL (uncollected)!
+            for j_old, j_new, h_char, old_jenkins_res in ((62, 63, "7", "FAILURE"), (64, 65, "6", None)):
+                term_head = h_char * 40
+                mk_bundle(j_old, term_head, intake_shared=True)
+                run_old = event_jobs.desk_run_id(db, j_old)
+                with db:
+                    db.execute("INSERT INTO jenkins_dispatches VALUES (?, 'proof', ?, 1, ?)", (j_old, 100 + j_old, old_jenkins_res))
+                    db.execute("INSERT INTO desk_outbox (run, attempt, payload, delivered) VALUES (?, 1, ?, 1)",
+                               (run_old, json.dumps({"verdict": "ERROR", "run_id": run_old}).encode()))
+                    db.execute("INSERT INTO ci_jobs VALUES (?, 'authoritative', ?, 0, ?, ?)",
+                               (j_new, term_head, f"bundle:slow:{term_head}:retry:{j_old}", f"u{j_new}"))
+                w_new = root / f"w{j_new}"
+                w_new.mkdir()
+                with patch("formal_proof.precheck"), \
+                     patch("formal_proof.prepare_bundle", side_effect=fake_prep), \
+                     patch("formal_proof.authorize"), \
+                     patch("formal_proof.report_diagnostic"), \
+                     patch("formal_proof.verify", side_effect=formal_proof.ProofRejected("rejected")):
+                    judge(
+                        db, None, j_new, w_new, root, root, root,
+                        desk_url="https://desk.example", secret=SECRET,
+                        submissions_dir=subs,
+                    )
+                self.assertFalse((subs / term_head).exists())
             # Also preserve submissions/<head> when a sole shared-reward job already has an undelivered ERROR.
             sole_head = "8" * 40
             mk_bundle(60, sole_head, intake_shared=True)
@@ -1767,6 +1853,21 @@ class PrivateSubmissionPipelineTests(unittest.TestCase):
             with formal_proof._acquire_slots(bs, cancelled=Event(), poll_interval=0.01):
                 pass
         bs.release()
+
+        # Pure timed guard (acquire/release only, no __enter__/__exit__) also works when cancelled=None.
+        class PureTimedGuard:
+            def __init__(self):
+                self.sem = BoundedSemaphore(1)
+            def acquire(self, blocking=True, timeout=None):
+                return self.sem.acquire(blocking=blocking, timeout=timeout)
+            def release(self):
+                self.sem.release()
+
+        pt = PureTimedGuard()
+        with formal_proof._acquire_slots(pt, cancelled=None, poll_interval=0.01):
+            self.assertFalse(pt.sem.acquire(blocking=False))
+        self.assertTrue(pt.sem.acquire(blocking=False))
+        pt.sem.release()
 
 
 if __name__ == "__main__":
