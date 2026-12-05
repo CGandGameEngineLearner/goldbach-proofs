@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p187",
+  "plain_statement": {
+    "zh": "Erdős #187 · 双色整数染色中无穷多个公差的强制长度",
+    "en": "Erdős #187 · Forced progression lengths for infinitely many common differences"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/187 。双色整数染色中无穷多个公差的强制长度。 对任意正长度函数，用有限染色计数刻画它是否在无穷多个公差上必然实现。另给出单调发散的可保证长度和 Beck 的对数上界；无额外限制时没有按最终逐点比较的最大函数。",
+    "en": "Find the best function $f(d)$ such that, in any 2-colouring of the integers, at least one colour class contains an arithmetic progression with common difference $d$ of length $f(d)$ for infinitely many $d$. Original question: https://www.erdosproblems.com/187 Finite colouring counts characterize all positive length functions forced for infinitely many differences. The target also gives a diverging monotone lower guarantee, Beck’s logarithmic bound, and nonexistence of a maximal unrestricted function under eventual domination."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet run (c : ℤ → Bool) (d k : ℕ) : Prop :=\n  ∃ a : ℤ, ∀ i < k, c (a + (i : ℤ) * d) = c a\nlet forces (f : ℕ → ℕ) : Prop :=\n  ∀ c : ℤ → Bool, Set.Infinite {d : ℕ | 0 < d ∧ run c d (f d)}\nlet count (f : ℕ → ℕ) (D N : ℕ) : ℤ :=\n  let V := Finset.range N\n  let blocks := (Finset.Icc (max 1 D) N).biUnion (fun d =>\n    ((V.filter (fun a => a + (f d - 1) * d < N)).image\n      (fun a => (Finset.range (f d)).image (fun i => a + i*d))))\n  ∑ J ∈ blocks.powerset,\n    let linked (x y : ℕ) := ∃ B ∈ J, x ∈ B ∧ y ∈ B\n    let roots := V.filter (fun x => ∀ y ∈ V, Relation.EqvGen linked x y → x ≤ y)\n    (-1 : ℤ)^J.card * 2^roots.card\nlet w (k : ℕ) := sInf {N : ℕ | ∀ c : ℕ → Bool, ∃ a d : ℕ, 0 < d ∧\n  a + (k-1)*d < N ∧ ∀ i < k, c (a+i*d) = c a}\nlet lower (d : ℕ) := sInf {k : ℕ | 2 ≤ k ∧ d ≤ (w k)^2}\n(∀ f : ℕ → ℕ, (∀ d, 0 < d → 0 < f d) →\n  (forces f ↔ ∀ D : ℕ, ∃ N : ℕ, count f D N = 0)) ∧\n(∀ f : ℕ → ℕ, (∀ d, 0 < d → 0 < f d) → forces f →\n  ∃ g : ℕ → ℕ, forces g ∧ (∀ d, f d ≤ g d) ∧ Set.Infinite {d | f d < g d}) ∧\n(forces lower ∧ Monotone lower ∧ Tendsto lower atTop atTop) ∧\n(∀ ε : ℝ, 0 < ε → ∃ c : ℤ → Bool, ∀ᶠ d : ℕ in atTop,\n  ∀ k : ℕ, run c d k → (k : ℝ) ≤ (1+ε) * Real.logb 2 d)\n)",
+  "source": "https://www.erdosproblems.com/187",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
