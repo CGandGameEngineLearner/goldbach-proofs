@@ -1,0 +1,18 @@
+{
+ "id": "L-goldbach-psi-lower-log-window",
+ "statement": "∀ (x1 : ℝ), (10 : ℝ) ^ (19 : ℕ) ≤ x1 → Real.log x1 ≤ (1500 : ℝ) → (750 : ℝ) ≤ Real.log x1 → -(875e-9 * x1 / Real.log x1) ≤ Chebyshev.psi x1 - x1",
+ "plain_statement": {
+  "zh": "修正版 · 对数窗口内的 ψ 下界 · 对 log x ∈ [750, 1500] 的实数 x，ψ(x) ≥ x − 8.75e-7·x/log x。",
+  "en": "Corrected · psi lower bound in the logarithmic window · For real x with log x in [750,1500], psi(x) >= x - 8.75e-7*x/log x."
+ },
+ "brief": {
+  "zh": "原题 cut-476cdad0 同时假设 10^19 ≤ x1 与 x1 ≤ 10^6，前提不可满足；这里删掉那个不可能的常数上界。",
+  "en": "The original cut-476cdad0 assumed both 10^19 <= x1 and x1 <= 10^6, an unsatisfiable premise; this removes the impossible constant ceiling."
+ },
+ "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/",
+ "program": "foundation",
+ "role": "lemma",
+ "parallel": true,
+ "depends_on": [],
+ "imports": []
+}
