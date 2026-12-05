@@ -39038,6 +39038,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p531",
+        "plain_statement": {
+          "zh": "Erdős #531 · 两色有限和数的双指数下界与指数塔上界",
+          "en": "Erdős #531 · Double-exponential lower and tower upper bounds for two-colour Folkman numbers"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/531 。两色有限和数的双指数下界与指数塔上界。 要求所有非空子集和都在所染区间内且同色。上界中的塔由 2 与 3 交替构成。F(1)=1，F(2)=9。",
+          "en": "Let $F(k)$ be the minimal $N$ such that if we two-colour $\\{1,\\ldots,N\\}$ there is a set $A$ of size $k$ such that all subset sums $\\sum_{a\\in S}a$ (for $\\emptyset\\neq S\\subseteq A$) are monochromatic. Estimate $F(k)$. Original question: https://www.erdosproblems.com/531 All nonempty subset sums must remain in the coloured interval and have one common colour. The upper estimate uses an alternating tower of twos and threes. The two smallest thresholds are one and nine."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet forces (k n : ℕ) : Prop := ∀ f : ℕ → Bool, ∃ A : Finset ℕ,\n  A ⊆ Finset.Icc 1 n ∧ A.card = k ∧ ∃ col : Bool, ∀ B ∈ A.powerset,\n    B.Nonempty → (∑ x ∈ B, x) ≤ n ∧ f (∑ x ∈ B, x) = col\nlet T (i : ℕ) : ℕ := ((fun x : ℕ => 2 ^ (3 ^ x))^[i]) 1\nIsLeast {n : ℕ | forces 1 n} 1 ∧ IsLeast {n : ℕ | forces 2 n} 9 ∧\n∀ k : ℕ, 2 ≤ k → ∃ N : ℕ, IsLeast {n | forces k n} N ∧\n  (2 : ℝ) ^ (((2 : ℝ) ^ (k-1)) / (k : ℝ)) ≤ (N : ℝ) ∧ N ≤ 2 ^ T (2*(k-1))\n)",
+        "source": "https://www.erdosproblems.com/531",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P531.lean",
+        "module": "Conjectures.Erdos.P531",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p535",
         "statement": "letI := Classical.propDecidable;\nopen ArithmeticFunction in\nopen Filter Real in\nopen scoped omega Omega in\nlet f (r N : ℕ) : ℕ :=\n  sSup {k : ℕ | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧\n    (∀ S ⊆ A, S.card = r →\n      ¬ (∃ d, (S : Set ℕ).Pairwise fun a b => Nat.gcd a b = d)) ∧\n    A.card = k};\n∀ r ≥ 3, ∃ c > (0 : ℝ),\n    ∀ᶠ (N : ℕ) in atTop,\n      (f r N : ℝ) ≤ (N : ℝ) ^ (c / log (log (N : ℝ)))",
         "plain_statement": {
@@ -44264,6 +44284,12 @@
             "id": "L-erdos-p530",
             "zh": "Erdős #530 · 实数集内最大西顿子集的渐近大小",
             "en": "Erdős #530 · Asymptotic size of guaranteed Sidon subsets of real sets",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p531",
+            "zh": "Erdős #531 · 两色有限和数的双指数下界与指数塔上界",
+            "en": "Erdős #531 · Double-exponential lower and tower upper bounds for two-colour Folkman numbers",
             "route_source": "problems"
           },
           {
