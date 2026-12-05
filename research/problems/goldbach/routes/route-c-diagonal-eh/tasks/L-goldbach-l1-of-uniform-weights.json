@@ -1,0 +1,17 @@
+{
+ "id": "L-goldbach-l1-of-uniform-weights",
+ "statement": "∀ (ι : Type) [Fintype ι] [DecidableEq ι] (Δ : ι → ℝ) (ε : ℝ), (∀ (c : ι → ℝ), (∀ i, |c i| ≤ 1) → |(∑ i, c i * Δ i)| ≤ ε) → (∑ i, |Δ i|) ≤ ε",
+ "plain_statement": {
+  "zh": "若对一切 |c_i| ≤ 1 的权重都有带符号界，则 L1 聚合也满足同一界（取 c_i 为 Δ_i 的符号）。",
+  "en": "If a signed bound holds uniformly over all weights bounded by 1, then the L1 aggregate satisfies the same bound (take c_i to be the sign of Δ_i)."
+ },
+ "brief": {
+  "zh": "反向等价：L1 界与「所有有界权重下的带符号界」是同一件事；这正是权类缺口的精确表述。",
+  "en": "The converse equivalence: the L1 bound is the same as a signed bound uniform over all bounded weights; this is the precise form of the weight-class gap."
+ },
+ "program": "foundation",
+ "imports": [],
+ "source": "https://arxiv.org/abs/2005.03811",
+ "track": "route-c-diagonal-eh",
+ "role": "lemma"
+}

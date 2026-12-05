@@ -1,0 +1,12 @@
+{
+ "id": "route-c-diagonal-eh",
+ "title": {
+  "en": "Route C: diagonal L1 character-sum reduction",
+  "zh": "路线 C：对角 L1 特征和约简"
+ },
+ "description": {
+  "en": "Conditional route to binary Goldbach via Huang–Li (arXiv:2005.03811): EH(N^{1/2+η})(log N)^{12+ε} together with EH_μ(N^{1/2−η}), and Cantarini's diagonal weakening (arXiv:2607.09110, Theorem 7). The initial tasks formalize the L1-versus-signed weight-class gap; the remaining analytic inputs (an L1-over-q bound for Lambda at level 1/2+η with constants independent of the class, and an unweighted translation-consistent N/log^A bound for the twisted side) are documented in the accompanying note and are not yet tasks.",
+  "zh": "经 Huang–Li（arXiv:2005.03811）的条件式路线：EH(N^{1/2+η})(log N)^{12+ε} 与 EH_μ(N^{1/2−η})，以及 Cantarini 的对角弱化（arXiv:2607.09110，定理 7）。首批任务把 L1 与带符号的权类差别形式化；剩余解析输入（Lambda 侧 level 1/2+η 的 L1-over-q 估计，常数与剩余类无关；扭转侧无权重、平移一致的 N/log^A 估计）写在配套笔记里，暂不作为任务。"
+ },
+ "feeds": []
+}
