@@ -40598,6 +40598,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p709",
+        "plain_statement": {
+          "zh": "Erdős #709 · 连续整数区间中不同倍数代表的最优倍率",
+          "en": "Erdős #709 · Optimal interval multipliers for distinct representatives among multiples"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/709 。连续整数区间中不同倍数代表的最优倍率。 倍率取实数，区间长度取至少该倍率乘最大元素的整数。声明同时给出 f(1)=1、f(2)=2 以及两个渐近界。",
+          "en": "Let $f(n)$ be minimal such that, for any $A=\\{a_1,\\ldots,a_n\\}\\subseteq [2,\\infty)\\cap\\mathbb{N}$ of size $n$, in any interval $I$ of $f(n)\\max(A)$ consecutive integers there exist distinct $x_1,\\ldots,x_n\\in I$ such that $a_i\\mid x_i$.Obtain good bounds for $f(n)$, or even an asymptotic formula. Original question: https://www.erdosproblems.com/709 Multipliers are real and lengths are integers at least the multiplier times the largest input. The statement includes exact values for one and two divisors and two asymptotic bounds."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet admissible (n : ℕ) (c : ℝ) : Prop :=\n  ∀ A : Finset ℕ, A.card = n → (∀ a ∈ A, 2 ≤ a) →\n    ∀ start len : ℕ, c * ((A.sup id : ℕ) : ℝ) ≤ (len : ℝ) →\n      ∃ pick : ℕ → ℕ, Set.InjOn pick (A : Set ℕ) ∧\n        ∀ a ∈ A, pick a ∈ Finset.Icc (start+1) (start+len) ∧ a ∣ pick a\nlet f (n : ℕ) := sInf {c : ℝ | admissible n c}\nf 1 = 1 ∧ f 2 = 2 ∧\n∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∀ᶠ n : ℕ in atTop,\n  a * (Real.log n / Real.log (Real.log n)) ≤ f n ∧ f n ≤ b * Real.sqrt n\n)",
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/709.lean",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P709.lean",
+        "module": "Conjectures.Erdos.P709",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p711",
         "plain_statement": {
           "zh": "Erdős #711 · 容纳不同倍数的最短区间",
@@ -44732,6 +44752,12 @@
             "id": "L-erdos-p708",
             "zh": "Erdős #708 · 区间内整除乘积所需的元素数",
             "en": "Erdős #708 · The number of selected interval elements needed for divisibility of products",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p709",
+            "zh": "Erdős #709 · 连续整数区间中不同倍数代表的最优倍率",
+            "en": "Erdős #709 · Optimal interval multipliers for distinct representatives among multiples",
             "route_source": "problems"
           },
           {
