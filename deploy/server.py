@@ -2482,6 +2482,7 @@ class Handler(BaseHTTPRequestHandler):
                     "/api/desk/publication-window",
                     "/api/desk/kernel-verified",
                     "/api/desk/diagnostic",
+                    "/api/desk/supersede",
                     "/api/desk/moderation-event",
                     "/api/desk/published",
                 } and slug == "goldbach":
@@ -2491,6 +2492,9 @@ class Handler(BaseHTTPRequestHandler):
                 status, result = desk.dispatch(path, body, self.headers, str(self.client_ip()), raw)
                 if path == "/api/desk/published" and status == 200:
                     invalidate_desk_cache(desk, verdicts=True)
+                elif status == 200 and path == "/api/desk/supersede" and result.get("released"):
+                    invalidate_desk_cache(desk)
+                    CLAIM_COUNTS_CACHE.pop(desk, None)
                 elif status == 200 and path in {"/api/desk/display-register", "/api/desk/display-renew"} and result.get("credited_now"):
                     invalidate_desk_cache(desk)
                 elif status in (200, 201) and path in {

@@ -13,7 +13,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from event_jobs import enqueue_delivery, initialize, sync_reward_intake
+from event_jobs import enqueue_delivery, initialize, record_job_metadata, sync_reward_intake
 from desk_verdict import signed_request
 from github_app import GitHubApp, RateLimited
 
@@ -143,6 +143,13 @@ with closing(sqlite3.connect(env["GOLDBACH_CI_DATABASE"], timeout=15)) as db:
         if not queued:
             # The desk has reconfirmed that this pre-cutover submission is still unclaimed.
             with db:
+                old_row = db.execute(
+                    """SELECT id FROM ci_jobs
+                       WHERE kind='authoritative' AND pr=? AND sha=? AND trigger=? AND id<?
+                         AND NOT EXISTS (SELECT 1 FROM jenkins_dispatches WHERE job_id=ci_jobs.id)
+                         AND NOT EXISTS (SELECT 1 FROM desk_runs WHERE job_id=ci_jobs.id)""",
+                    (pr, head, str(comment), first_formal_job),
+                ).fetchone()
                 queued = db.execute(
                     """UPDATE ci_jobs SET id=max(?, (SELECT coalesce(max(id),0)+1 FROM ci_jobs))
                        WHERE kind='authoritative' AND pr=? AND sha=? AND trigger=? AND id<?
@@ -150,6 +157,22 @@ with closing(sqlite3.connect(env["GOLDBACH_CI_DATABASE"], timeout=15)) as db:
                          AND NOT EXISTS (SELECT 1 FROM desk_runs WHERE job_id=ci_jobs.id)""",
                     (first_formal_job, pr, head, str(comment), first_formal_job),
                 ).rowcount
+                if queued:
+                    new_row = db.execute(
+                        "SELECT id FROM ci_jobs WHERE kind='authoritative' AND pr=? AND sha=? AND trigger=?",
+                        (pr, head, str(comment)),
+                    ).fetchone()
+                    if old_row is not None and new_row is not None and old_row[0] != new_row[0]:
+                        db.execute("DELETE FROM ci_job_metadata WHERE job_id=?", (old_row[0],))
+                    if new_row is not None:
+                        record_job_metadata(db, new_row[0], handle=pull["user"]["login"], gap=gap)
+                else:
+                    existing_row = db.execute(
+                        "SELECT id FROM ci_jobs WHERE kind='authoritative' AND pr=? AND sha=? AND trigger=?",
+                        (pr, head, str(comment)),
+                    ).fetchone()
+                    if existing_row is not None:
+                        record_job_metadata(db, existing_row[0], handle=pull["user"]["login"], gap=gap)
         dispatched.add(pr)
         if queued:
             print(f"Queued PR {pr} for {gap}")

@@ -296,6 +296,10 @@ def finalize(db, root, submissions, job, observed, tables):
     build, result = dispatch or (None, None)
     pending = private_dir(root / ".pending") / str(job)
     outcome = payload.get("verdict") or ("REFUSED" if refusal else None)
+    if result == "SUPERSEDED" and not outcome and run is None:
+        if pending.is_dir():
+            shutil.rmtree(pending)
+        return True
     if result not in TERMINAL and (dispatch or not outcome):
         return False
     if outcome == "ACCEPTED" or (not outcome and not run and result == "SUCCESS"):

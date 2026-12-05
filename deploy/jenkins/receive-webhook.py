@@ -19,6 +19,7 @@ from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import desk_outbox
 import event_jobs
 
 REPOSITORY = "CGandGameEngineLearner/goldbach-proofs"
@@ -404,6 +405,37 @@ class Receiver(BaseHTTPRequestHandler):
             if (stage_dir / "proof.kproof").exists():
                 os.chmod(stage_dir / "proof.kproof", 0o600)
             os.chmod(stage_dir / "ticket.json", 0o600)
+            already_dead = False
+            if not final_dir.exists():
+                try:
+                    with closing(sqlite3.connect(self.server.database, timeout=15)) as probe_db:
+                        if (
+                            probe_db.execute(
+                                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='jenkins_dispatches'"
+                            ).fetchone()
+                            and probe_db.execute(
+                                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='ci_jobs'"
+                            ).fetchone()
+                        ):
+                            has_sup = probe_db.execute(
+                                """SELECT 1 FROM ci_jobs j JOIN jenkins_dispatches d ON d.job_id = j.id
+                                   WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ?
+                                     AND d.result = 'SUPERSEDED' LIMIT 1""",
+                                (submission_id,),
+                            ).fetchone() is not None
+                            if has_sup:
+                                already_dead = not event_jobs.head_has_active_job(probe_db, 0, submission_id)
+                except sqlite3.Error as error:
+                    logging.warning("Submission supersede check failed: %s", error)
+                    self.respond_json(503, {"error": "queue_unavailable"})
+                    return
+            if already_dead:
+                self.respond_json(409, {
+                    "error": "submission_superseded",
+                    "accepted": False,
+                    "submission_id": submission_id,
+                })
+                return
             if not final_dir.exists():
                 try:
                     stage_dir.rename(final_dir)
@@ -418,17 +450,52 @@ class Receiver(BaseHTTPRequestHandler):
             if stage_dir.exists():
                 shutil.rmtree(stage_dir, ignore_errors=True)
 
+        accepted = True
         try:
             with closing(sqlite3.connect(self.server.database, timeout=15)) as db:
                 event_jobs.initialize(db)
                 with db:
+                    if not db.in_transaction:
+                        db.execute("BEGIN IMMEDIATE")
                     db.execute(
                         """INSERT OR IGNORE INTO ci_jobs
                            (kind, sha, pr, trigger, source_delivery)
                            VALUES ('authoritative', ?, 0, ?, ?)""",
                         (submission_id, trigger, f"upload:{submission_id}"),
                     )
-                    if isinstance(ticket.get("gap"), str):
+                    job_row = db.execute(
+                        "SELECT id FROM ci_jobs WHERE kind='authoritative' AND sha=? AND pr=0 AND trigger=?",
+                        (submission_id, trigger),
+                    ).fetchone()
+                    if job_row is None:
+                        accepted = False
+                    else:
+                        if db.execute(
+                            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='jenkins_dispatches'"
+                        ).fetchone():
+                            disp = db.execute(
+                                "SELECT result FROM jenkins_dispatches WHERE job_id=?",
+                                (job_row[0],),
+                            ).fetchone()
+                            if disp is not None and disp[0] == "SUPERSEDED":
+                                if not event_jobs.head_has_active_job(db, 0, submission_id):
+                                    accepted = False
+                    if not accepted:
+                        # Only reclaim final_dir if scheduled 24h GC already pruned this head (pruned=1)
+                        # and all GC safety checks still pass (preserving the full 24h retention window).
+                        desk_outbox.try_reclaim_superseded_dir(db, submissions_dir, submission_id)
+                    if accepted:
+                        event_jobs.record_job_metadata(
+                            db,
+                            job_row[0],
+                            handle=ticket.get("handle", ""),
+                            gap=ticket.get("gap", ""),
+                            task_kind=ticket.get("kind", ""),
+                            module=ticket.get("module", ""),
+                            statement_sha256=ticket.get("statement_sha256", ""),
+                            shared=ticket.get("shared_rewards") is True,
+                        )
+                    if accepted and isinstance(ticket.get("gap"), str):
                         received = event_jobs.intake_time(db)
                         db.execute("""INSERT INTO reward_intake(submission,gap,source_sha256,received_at,shared,job_id)
                             SELECT ?,?,?,?,?,id FROM ci_jobs WHERE kind='authoritative' AND sha=? AND pr=0 AND trigger=?
@@ -437,6 +504,14 @@ class Receiver(BaseHTTPRequestHandler):
         except sqlite3.Error as error:
             logging.warning("Submission job enqueue failed: %s", error)
             self.respond_json(503, {"error": "queue_unavailable"})
+            return
+
+        if not accepted:
+            self.respond_json(409, {
+                "error": "submission_superseded",
+                "accepted": False,
+                "submission_id": submission_id,
+            })
             return
 
         self.respond_json(202, {

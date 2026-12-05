@@ -4,19 +4,23 @@ import argparse
 import json
 import logging
 import os
+import re
+import shutil
 import sqlite3
 import time
 from contextlib import closing
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 
-from desk_verdict import send_verdict, signed_post
-from event_jobs import desk_run_id, intake_time
+from desk_verdict import report_diagnostic, report_superseded, send_verdict, signed_post
+from event_jobs import desk_run_id, ensure_superseded_table, head_has_active_job, intake_time
 import failure_archive
 
 
 ACTIVE_HEARTBEAT_TTL = 120
 MAX_SHARED_RETRIES = 3
+SUBMISSION_SHA = re.compile(r"[0-9a-f]{40}", re.ASCII)
+SUPERSEDED_GC_MIN_AGE = 24 * 3600
 
 
 def initialize(db):
@@ -26,6 +30,7 @@ def initialize(db):
         delivered INTEGER NOT NULL DEFAULT 0, error TEXT,
         PRIMARY KEY (run, attempt)
     )""")
+    ensure_superseded_table(db)
 
 
 def mark_active_job(db, job_id, *, now=None):
@@ -225,18 +230,364 @@ def drain(db, url, secret):
                           WHERE run=? AND attempt=?""", (int(time.time()) + delay, message, run, attempt))
 
 
+def reconcile_superseded(db, url, secret):
+    """Notify Desk of queue-superseded private submissions so their unstarted leases are released."""
+    if not db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='jenkins_dispatch_superseded'"
+    ).fetchone():
+        return
+    ensure_superseded_table(db)
+    now = int(time.time())
+    desk_base = url.removesuffix("/api/verdict") + "/api/desk"
+    rows = db.execute(
+        """SELECT old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+                  task_kind, module, statement_sha256,
+                  retries, diag_sent
+           FROM jenkins_dispatch_superseded
+           WHERE notified = 0 AND retry_at <= ?
+           ORDER BY old_job_id LIMIT 20""",
+        (now,),
+    ).fetchall()
+    for (
+        old_job_id, new_job_id, pr, old_head, new_head, handle, gap,
+        task_kind, module, statement_sha256,
+        retries, diag_sent,
+    ) in rows:
+        # Only private bundles (pr == 0) with full target identity have immutable leases safe to release at Desk.
+        if (
+            pr != 0
+            or not handle
+            or not gap
+            or not task_kind
+            or not module
+            or not statement_sha256
+            or old_head == new_head
+            or not SUBMISSION_SHA.fullmatch(old_head)
+            or head_has_active_job(db, pr, old_head)
+        ):
+            with db:
+                db.execute(
+                    "UPDATE jenkins_dispatch_superseded SET notified=1, protected=1, error=NULL WHERE old_job_id=?",
+                    (old_job_id,),
+                )
+            continue
+        note = f"Superseded in CI queue by newer submission {new_head[:12]} (job {new_job_id})."
+        try:
+            reply = report_superseded(
+                desk_base, secret,
+                pr=pr, gap=gap, head=old_head, handle=handle,
+                superseded_head=new_head, diagnostic=note,
+                task_kind=task_kind, module=module, statement_sha256=statement_sha256,
+            )
+        except HTTPError as error:
+            if error.code == 404:
+                # Older Desk without /api/desk/supersede: send diagnostic once and retry supersede after upgrade.
+                new_diag_sent = diag_sent
+                if not diag_sent:
+                    try:
+                        report_diagnostic(desk_base, secret, gap=gap, head=old_head, diagnostic=note)
+                        new_diag_sent = 1
+                    except (HTTPError, URLError, TimeoutError, RuntimeError, ValueError):
+                        pass
+                delay = min(300, 30 * 2 ** min(retries, 4))
+                with db:
+                    db.execute(
+                        """UPDATE jenkins_dispatch_superseded
+                           SET retries=retries+1, retry_at=?, diag_sent=?, error='HTTP 404'
+                           WHERE old_job_id=?""",
+                        (int(time.time()) + delay, new_diag_sent, old_job_id),
+                    )
+                continue
+            retry_after = error.headers.get("Retry-After", "") if error.headers else ""
+            delay = min(3600, 30 * 2 ** min(retries, 7))
+            if retry_after.isdecimal():
+                delay = max(delay, int(retry_after))
+            with db:
+                db.execute(
+                    """UPDATE jenkins_dispatch_superseded
+                       SET retries=retries+1, retry_at=?, error=?
+                       WHERE old_job_id=?""",
+                    (int(time.time()) + delay, f"HTTP {error.code}", old_job_id),
+                )
+            continue
+        except (URLError, TimeoutError, RuntimeError, ValueError) as error:
+            delay = min(3600, 30 * 2 ** min(retries, 7))
+            with db:
+                db.execute(
+                    """UPDATE jenkins_dispatch_superseded
+                       SET retries=retries+1, retry_at=?, error=?
+                       WHERE old_job_id=?""",
+                    (int(time.time()) + delay, type(error).__name__, old_job_id),
+                )
+            continue
+        # Fail closed unless Desk explicitly confirms stored=True and boolean protected=False.
+        if not isinstance(reply, dict) or reply.get("stored") is not True:
+            delay = min(3600, 30 * 2 ** min(retries, 7))
+            with db:
+                db.execute(
+                    """UPDATE jenkins_dispatch_superseded
+                       SET retries=retries+1, retry_at=?, error='invalid_reply'
+                       WHERE old_job_id=?""",
+                    (int(time.time()) + delay, old_job_id),
+                )
+            continue
+        is_protected = 0 if reply.get("protected") is False else 1
+        with db:
+            db.execute(
+                """UPDATE jenkins_dispatch_superseded
+                   SET notified=1, protected=?, error=NULL WHERE old_job_id=?""",
+                (is_protected, old_job_id),
+            )
+
+
+def _ticket_marks_shared_or_unreadable(entry):
+    """Return True unless ticket.json exists, matches this submission_id, and explicitly is not shared."""
+    ticket_path = entry / "ticket.json"
+    try:
+        if ticket_path.is_symlink():
+            return True
+        parsed = json.loads(ticket_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return True
+    if not isinstance(parsed, dict) or parsed.get("submission_id") != entry.name:
+        return True
+    return bool(parsed.get("shared_rewards"))
+
+
+def _submission_safe_to_prune(db, head, tables):
+    """Return True only for purely-superseded, Desk-confirmed unprotected, unshared private bundles."""
+    if (
+        "ci_jobs" not in tables
+        or "jenkins_dispatches" not in tables
+        or "jenkins_dispatch_superseded" not in tables
+    ):
+        return False
+    has_superseded = db.execute(
+        """SELECT 1 FROM ci_jobs j
+           JOIN jenkins_dispatches d ON d.job_id = j.id
+           WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = ? AND d.result = 'SUPERSEDED'
+           LIMIT 1""",
+        (head,),
+    ).fetchone() is not None
+    if not has_superseded:
+        return False
+    has_other = db.execute(
+        """SELECT 1 FROM ci_jobs j
+           LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
+           WHERE j.pr = 0 AND j.sha = ? AND COALESCE(d.result, '') != 'SUPERSEDED'
+           LIMIT 1""",
+        (head,),
+    ).fetchone() is not None
+    if has_other:
+        return False
+    has_settled = db.execute(
+        """SELECT 1 FROM jenkins_dispatch_superseded
+           WHERE old_head = ? AND notified = 1 AND protected = 0
+           LIMIT 1""",
+        (head,),
+    ).fetchone() is not None
+    if not has_settled:
+        return False
+    blocked = db.execute(
+        """SELECT 1 FROM jenkins_dispatch_superseded
+           WHERE old_head = ? AND (notified = 0 OR protected = 1)
+           LIMIT 1""",
+        (head,),
+    ).fetchone() is not None
+    if blocked:
+        return False
+    if "desk_runs" in tables and db.execute(
+        "SELECT 1 FROM ci_jobs j JOIN desk_runs r ON r.job_id = j.id WHERE j.pr = 0 AND j.sha = ? LIMIT 1",
+        (head,),
+    ).fetchone() is not None:
+        return False
+    if "reward_intake" in tables and db.execute(
+        "SELECT 1 FROM reward_intake WHERE submission = ? AND shared = 1 LIMIT 1",
+        (head,),
+    ).fetchone() is not None:
+        return False
+    if "ci_job_metadata" in tables and db.execute(
+        """SELECT 1 FROM ci_jobs j JOIN ci_job_metadata m ON m.job_id = j.id
+           WHERE j.pr = 0 AND j.sha = ? AND m.shared = 1 LIMIT 1""",
+        (head,),
+    ).fetchone() is not None:
+        return False
+    if "failure_archive_queue" in tables and db.execute(
+        "SELECT 1 FROM ci_jobs j JOIN failure_archive_queue q ON q.job_id = j.id WHERE j.pr = 0 AND j.sha = ? AND q.done = 0 LIMIT 1",
+        (head,),
+    ).fetchone() is not None:
+        return False
+    if "proof_merges" in tables and db.execute(
+        """SELECT 1 FROM ci_jobs j JOIN proof_merges m ON m.job_id = j.id
+           WHERE j.pr = 0 AND j.sha = ? AND m.state NOT IN ('merged', 'skipped') LIMIT 1""",
+        (head,),
+    ).fetchone() is not None:
+        return False
+    if "active_formal_jobs" in tables and db.execute(
+        "SELECT 1 FROM ci_jobs j JOIN active_formal_jobs a ON a.job_id = j.id WHERE j.pr = 0 AND j.sha = ? LIMIT 1",
+        (head,),
+    ).fetchone() is not None:
+        return False
+    return True
+
+
+def _atomic_remove_submission_dir(entry):
+    """Move a verified dead submission dir to a .trash- sibling before rmtree so partial I/O errors
+    never leave a half-deleted <sha> directory missing ticket.json.
+
+    Returns True if entry was removed from its live <sha> path, False if rename failed.
+    """
+    trash = entry.parent / f".trash-{entry.name[:12]}-{os.getpid()}-{time.monotonic_ns()}"
+    try:
+        entry.rename(trash)
+    except FileNotFoundError:
+        return False
+    except OSError as error:
+        logging.warning("Could not stage superseded submission %s for removal: %s", entry.name, error)
+        return False
+    try:
+        shutil.rmtree(trash)
+    except FileNotFoundError:
+        pass
+    except OSError as error:
+        logging.warning("Deferred cleanup of trashed submission %s: %s", trash.name, error)
+    return True
+
+
+def _sweep_trashed_submissions(root, *, max_delete=50):
+    """Best-effort retry cleanup for .trash-* directories whose earlier rmtree hit an I/O error."""
+    swept = 0
+    try:
+        entries = sorted(root.iterdir(), key=lambda p: p.name)
+    except OSError:
+        return 0
+    for entry in entries:
+        if swept >= max_delete:
+            break
+        if not entry.name.startswith(".trash-") or entry.is_symlink():
+            continue
+        try:
+            if not entry.is_dir():
+                continue
+            shutil.rmtree(entry)
+            swept += 1
+        except FileNotFoundError:
+            continue
+        except OSError as error:
+            logging.warning("Could not sweep trashed submission %s: %s", entry.name, error)
+    return swept
+
+
+def try_reclaim_superseded_dir(db, submissions_dir, head):
+    """Inside the caller's BEGIN IMMEDIATE transaction, atomically reclaim submissions/<head>
+    ONLY if scheduled 24h GC already pruned this head (pruned=1) and all GC safety checks still pass.
+    Never shortens the 24h retention window for an original bundle that GC has not pruned."""
+    if not submissions_dir or not isinstance(head, str) or not SUBMISSION_SHA.fullmatch(head):
+        return False
+    entry = Path(submissions_dir) / head
+    if entry.is_symlink() or not entry.is_dir():
+        return False
+    if _ticket_marks_shared_or_unreadable(entry):
+        return False
+    live_tables = {
+        row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+    }
+    if not _submission_safe_to_prune(db, head, live_tables):
+        return False
+    was_pruned = db.execute(
+        """SELECT 1 FROM jenkins_dispatch_superseded
+           WHERE old_head = ? AND notified = 1 AND protected = 0 AND pruned = 1
+           LIMIT 1""",
+        (head,),
+    ).fetchone() is not None
+    has_unpruned = db.execute(
+        "SELECT 1 FROM jenkins_dispatch_superseded WHERE old_head = ? AND pruned = 0 LIMIT 1",
+        (head,),
+    ).fetchone() is not None
+    if not was_pruned or has_unpruned:
+        return False
+    return _atomic_remove_submission_dir(entry)
+
+
+def prune_stale_submissions(db, submissions_dir, *, min_age_seconds=SUPERSEDED_GC_MIN_AGE, max_delete=50, now=None):
+    """Age-based GC for old, Desk-confirmed, purely-superseded private submission directories."""
+    if not submissions_dir or db.in_transaction:
+        return 0
+    root = Path(submissions_dir)
+    if root.is_symlink() or not root.is_dir():
+        return 0
+    _sweep_trashed_submissions(root, max_delete=max_delete)
+    tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+    if (
+        "ci_jobs" not in tables
+        or "jenkins_dispatches" not in tables
+        or "jenkins_dispatch_superseded" not in tables
+    ):
+        return 0
+    ensure_superseded_table(db)
+    timestamp = time.time() if now is None else float(now)
+    removed = 0
+    try:
+        entries = sorted(root.iterdir(), key=lambda p: p.name)
+    except OSError:
+        return 0
+    for entry in entries:
+        if removed >= max_delete:
+            break
+        if not SUBMISSION_SHA.fullmatch(entry.name) or entry.is_symlink():
+            continue
+        try:
+            if not entry.is_dir():
+                continue
+            mtime = entry.stat().st_mtime
+            for child_name in ("proof.lean", "proof.kproof", "ticket.json"):
+                child = entry / child_name
+                if child.exists() and not child.is_symlink():
+                    mtime = max(mtime, child.stat().st_mtime)
+        except OSError:
+            continue
+        if timestamp - mtime < min_age_seconds:
+            continue
+        if _ticket_marks_shared_or_unreadable(entry):
+            continue
+        # Serialize final DB safety check and directory removal under BEGIN IMMEDIATE so concurrent
+        # heartbeats (mark_active_job) or merge/archive records cannot slip in before removal.
+        with db:
+            if not db.in_transaction:
+                db.execute("BEGIN IMMEDIATE")
+            live_tables = {
+                row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            }
+            if not _submission_safe_to_prune(db, entry.name, live_tables):
+                continue
+            if _atomic_remove_submission_dir(entry):
+                db.execute(
+                    """UPDATE jenkins_dispatch_superseded
+                       SET pruned = 1
+                       WHERE old_head = ? AND notified = 1 AND protected = 0""",
+                    (entry.name,),
+                )
+                removed += 1
+    return removed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", required=True, type=Path)
     parser.add_argument("--verdict-url", required=True)
     parser.add_argument("--secret-file", required=True, type=Path)
     args = parser.parse_args()
+    submissions_dir = os.environ.get(
+        "GOLDBACH_SUBMISSIONS_DIR", str(args.database.resolve().with_name("submissions"))
+    )
     with closing(sqlite3.connect(args.database.resolve().as_uri() + "?mode=rw", uri=True, timeout=15)) as db:
         initialize(db)
         enqueue_runner_failures(db, int(time.time() - 3 * 3600) * 1_000_000)
-        drain(db, args.verdict_url, args.secret_file.read_bytes().strip())
-        failure_archive.archived_action(failure_archive.reconcile, db, os.environ.get(
-            "GOLDBACH_SUBMISSIONS_DIR", str(args.database.resolve().with_name("submissions"))))
+        secret = args.secret_file.read_bytes().strip()
+        drain(db, args.verdict_url, secret)
+        reconcile_superseded(db, args.verdict_url, secret)
+        failure_archive.archived_action(failure_archive.reconcile, db, submissions_dir)
+        prune_stale_submissions(db, submissions_dir)
 
 
 if __name__ == "__main__":

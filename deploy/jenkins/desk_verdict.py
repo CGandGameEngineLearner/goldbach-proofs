@@ -135,6 +135,27 @@ def report_diagnostic(url, secret, *, gap, head, diagnostic, run_id=None):
     return signed_request(url.rstrip("/") + "/diagnostic", secret, payload)
 
 
+def report_superseded(url, secret, *, pr, gap, head, handle, superseded_head,
+                      diagnostic=None, task_kind="", module="", statement_sha256=""):
+    body = {
+        "pr": pr,
+        "gap": gap,
+        "head": head,
+        "handle": handle,
+        "superseded_head": superseded_head,
+    }
+    if diagnostic is not None:
+        body["diagnostic"] = str(diagnostic)[:8000]
+    if task_kind:
+        body["kind"] = task_kind
+    if module:
+        body["module"] = module
+    if statement_sha256:
+        body["statement_sha256"] = statement_sha256
+    payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
+    return signed_request(url.rstrip("/") + "/supersede", secret, payload)
+
+
 def report_moderation(url, secret, *, kind, handle, github_uid=None, run_id=None, gap=None, head=None, detail=""):
     body = {"kind": kind, "handle": handle, "detail": str(detail)[:1000]}
     if github_uid is not None:

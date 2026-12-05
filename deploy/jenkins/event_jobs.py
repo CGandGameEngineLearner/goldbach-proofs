@@ -9,6 +9,7 @@ from urllib.error import HTTPError
 from event_routes import route
 
 SHA = re.compile(r"[0-9a-f]{40}")
+COMMENT_GAP = re.compile(r"/goldbach-check\s+(L-[a-z0-9]+(?:-[a-z0-9]+)*)")
 
 
 def initialize(db):
@@ -25,6 +26,15 @@ def initialize(db):
             source_delivery TEXT NOT NULL,
             UNIQUE(kind, sha, pr, trigger)
         );
+        CREATE TABLE IF NOT EXISTS ci_job_metadata (
+            job_id INTEGER PRIMARY KEY,
+            handle TEXT NOT NULL,
+            gap TEXT NOT NULL,
+            task_kind TEXT NOT NULL DEFAULT '',
+            module TEXT NOT NULL DEFAULT '',
+            statement_sha256 TEXT NOT NULL DEFAULT '',
+            shared INTEGER
+        );
         CREATE TABLE IF NOT EXISTS reward_intake (
             seq INTEGER PRIMARY KEY AUTOINCREMENT, submission TEXT NOT NULL UNIQUE, gap TEXT NOT NULL,
             source_sha256 TEXT NOT NULL, received_at INTEGER NOT NULL, job_id INTEGER NOT NULL UNIQUE,
@@ -36,6 +46,69 @@ def initialize(db):
         CREATE TABLE IF NOT EXISTS intake_clock (id INTEGER PRIMARY KEY CHECK(id=1), stamp INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS desk_runs (job_id INTEGER PRIMARY KEY, run_id INTEGER UNIQUE NOT NULL);
     """)
+    ensure_superseded_resurrection_guard(db)
+
+
+def ensure_superseded_table(db):
+    """Ensure jenkins_dispatch_superseded and the monotonic resurrection guard trigger exist."""
+    db.execute("""CREATE TABLE IF NOT EXISTS jenkins_dispatch_superseded (
+        old_job_id INTEGER PRIMARY KEY, new_job_id INTEGER NOT NULL,
+        pr INTEGER NOT NULL, old_head TEXT NOT NULL, new_head TEXT NOT NULL,
+        handle TEXT NOT NULL, gap TEXT NOT NULL,
+        task_kind TEXT NOT NULL DEFAULT '', module TEXT NOT NULL DEFAULT '',
+        statement_sha256 TEXT NOT NULL DEFAULT '',
+        retries INTEGER NOT NULL DEFAULT 0, retry_at INTEGER NOT NULL DEFAULT 0,
+        notified INTEGER NOT NULL DEFAULT 0,
+        protected INTEGER NOT NULL DEFAULT 1, diag_sent INTEGER NOT NULL DEFAULT 0,
+        pruned INTEGER NOT NULL DEFAULT 0,
+        error TEXT
+    )""")
+    ensure_superseded_resurrection_guard(db)
+
+
+def head_has_active_job(db, pr, head):
+    """Return True if any non-terminal authoritative job still owns (pr, head)."""
+    tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+    if "ci_jobs" not in tables:
+        return False
+    if "jenkins_dispatches" in tables:
+        row = db.execute(
+            """SELECT 1 FROM ci_jobs j
+               LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
+               WHERE j.kind = 'authoritative' AND j.pr = ? AND j.sha = ?
+                 AND d.result IS NULL
+               LIMIT 1""",
+            (pr, head),
+        ).fetchone()
+    else:
+        row = db.execute(
+            "SELECT 1 FROM ci_jobs WHERE kind='authoritative' AND pr=? AND sha=? LIMIT 1",
+            (pr, head),
+        ).fetchone()
+    return row is not None
+
+
+def ensure_superseded_resurrection_guard(db):
+    """Prevent a dead SUPERSEDED private submission_id from resurrecting in ci_jobs."""
+    tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+    if "ci_jobs" not in tables or "jenkins_dispatches" not in tables:
+        return
+    db.execute("""CREATE TRIGGER IF NOT EXISTS prevent_superseded_bundle_resurrection
+        BEFORE INSERT ON ci_jobs
+        WHEN NEW.kind = 'authoritative' AND NEW.pr = 0
+          AND EXISTS (
+              SELECT 1 FROM ci_jobs j
+              JOIN jenkins_dispatches d ON d.job_id = j.id
+              WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = NEW.sha AND d.result = 'SUPERSEDED'
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM ci_jobs j
+              LEFT JOIN jenkins_dispatches d ON d.job_id = j.id
+              WHERE j.kind = 'authoritative' AND j.pr = 0 AND j.sha = NEW.sha AND d.result IS NULL
+          )
+        BEGIN
+            SELECT RAISE(IGNORE);
+        END""")
 
 
 def intake_time(db):
@@ -113,6 +186,43 @@ def sync_reward_intake(db, post):
         raise ValueError("Desk did not acknowledge intake cutoff")
 
 
+def record_job_metadata(db, job_id, *, handle, gap, task_kind="", module="", statement_sha256="", shared=None):
+    """Persist verified submitter/target metadata alongside a queued ci_jobs row."""
+    if not isinstance(handle, str) or not handle.strip() or not isinstance(gap, str) or not gap.strip():
+        return
+    shared_val = None if shared is None else (1 if shared else 0)
+    db.execute(
+        """INSERT OR REPLACE INTO ci_job_metadata
+           (job_id, handle, gap, task_kind, module, statement_sha256, shared)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        (
+            job_id,
+            handle.strip(),
+            gap.strip(),
+            task_kind.strip() if isinstance(task_kind, str) else "",
+            module.strip() if isinstance(module, str) else "",
+            statement_sha256.strip() if isinstance(statement_sha256, str) else "",
+            shared_val,
+        ),
+    )
+
+
+def _extract_comment_metadata(payload):
+    if not isinstance(payload, dict):
+        return None, None
+    comment = payload.get("comment") if isinstance(payload.get("comment"), dict) else {}
+    issue = payload.get("issue") if isinstance(payload.get("issue"), dict) else {}
+    comment_user = comment.get("user") if isinstance(comment.get("user"), dict) else {}
+    issue_user = issue.get("user") if isinstance(issue.get("user"), dict) else {}
+    login = comment_user.get("login") or issue_user.get("login")
+    if not isinstance(login, str) or not login.strip():
+        return None, None
+    body = comment.get("body")
+    match = COMMENT_GAP.fullmatch(body.strip()) if isinstance(body, str) else None
+    gap = match.group(1) if match is not None else None
+    return login.strip(), gap
+
+
 def enqueue_delivery(db, delivery_id, event, payload, changed_paths, *,
                      comment_head=None, grh_enabled=True):
     """The consumer supplies API-verified changed paths and the current comment PR head."""
@@ -146,6 +256,15 @@ def enqueue_delivery(db, delivery_id, event, payload, changed_paths, *,
                 (kind, sha, pr, trigger, delivery_id),
             )
             count += result.rowcount
+            if kind == "authoritative":
+                handle, gap = _extract_comment_metadata(payload)
+                if handle and gap:
+                    row = db.execute(
+                        "SELECT id FROM ci_jobs WHERE kind=? AND sha=? AND pr=? AND trigger=?",
+                        (kind, sha, pr, trigger),
+                    ).fetchone()
+                    if row is not None:
+                        record_job_metadata(db, row[0], handle=handle, gap=gap)
         return count
 
 
