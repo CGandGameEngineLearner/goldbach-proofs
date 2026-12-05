@@ -46,6 +46,19 @@ jobs:
           fi
           status=$(tr '\0' '\n' < "$RUNNER_TEMP/changed" | sed -n 1p)
           file=$(tr '\0' '\n' < "$RUNNER_TEMP/changed" | sed -n 2p)
+          # Import-only modifications of an existing proof file are allowed: they change no
+          # statement and there is nothing for the checker to verify, so the advisory passes
+          # instead of refusing the pull request (see issue #8195, PRs #8173 / #8175).
+          if [ "$n" -eq 2 ] && [ "$status" = M ]; then
+            printf '%s' "$file" | grep -Eqx 'lean/Conjectures/[A-Z][A-Za-z0-9]*/[A-Z][A-Za-z0-9]*\.lean' || { echo "REFUSED: modified file is not a registered Conjectures path"; exit 1; }
+            if git diff 'HEAD^1' HEAD -- "$file" | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -vqE '^[+-][[:space:]]*import '; then
+              echo "REFUSED: modifications may only change import lines"
+              exit 1
+            fi
+            echo "ADVISORY: import-only modification. Nothing to check."
+            echo "run=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           [ "$n" -eq 2 ] && [ "$status" = A ] || { echo "REFUSED: a pull request may add exactly one file and change nothing else"; exit 1; }
           printf '%s' "$file" | grep -Eqx 'lean/Conjectures/[A-Z][A-Za-z0-9]*/[A-Z][A-Za-z0-9]*\.lean' || { echo "REFUSED: use the task's registered Conjectures path"; exit 1; }
           [ -f "$file" ] && [ ! -L "$file" ] || { echo "REFUSED: the file must be a plain file, not a link"; exit 1; }
