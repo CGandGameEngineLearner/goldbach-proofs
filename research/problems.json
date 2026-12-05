@@ -39658,6 +39658,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p611",
+        "plain_statement": {
+          "zh": "Erdős #611 · 极大团的顶点横截数及强制阈值",
+          "en": "Erdős #611 · Vertex transversals of maximal cliques and their forcing thresholds"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/611 。极大团的顶点横截数及强制阈值。 候选给出有限集合族公式与门槛的上下估计。对于固定正比例的极大团，横截数是否为次线性，以及相应阈值的次线性上界，仍待证明。",
+          "en": "For a graph $G$ let $\\tau(G)$ denote the minimal number of vertices that include at least one from each maximal clique of $G$ (sometimes called the clique transversal number).Is it true that if all maximal cliques in $G$ have at least $cn$ vertices then $\\tau(G)=o_c(n)$?Similarly, estimate for $c>0$ the minimal $k_c(n)$ such that if every maximal clique in $G$ has at least $k_c(n)$ vertices then $\\tau(G)<(1-c)n$. Original question: https://www.erdosproblems.com/611 A finite set-family formula and quantitative bounds describe the threshold. The sublinear transversal conclusion and corresponding sublinear threshold remain open."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet family (n : ℕ) := Finset (Finset (Fin n))\nlet maxcl {n : ℕ} (G : SimpleGraph (Fin n)) : family n :=\n  (Finset.univ : Finset (Finset (Fin n))).filter (fun S => S.Nonempty ∧ G.IsClique (↑S) ∧\n    ∀ v : Fin n, v ∉ S → ¬G.IsClique (↑(insert v S)))\nlet tau {n : ℕ} (H : family n) := sInf {t : ℕ | ∃ T : Finset (Fin n),\n  T.card = t ∧ ∀ E ∈ H, (T ∩ E).Nonempty}\nlet threshold (c : ℝ) (n : ℕ) := sInf {k : ℕ | ∀ G : SimpleGraph (Fin n),\n  (∀ E ∈ maxcl G, k ≤ E.card) → (tau (maxcl G) : ℝ) < (1-c)*n}\nlet conform {n : ℕ} (H : family n) := (∀ v : Fin n, ∃ E ∈ H, v ∈ E) ∧\n  (∀ E ∈ H, E.Nonempty) ∧ (∀ A ∈ H, ∀ B ∈ H, A ⊆ B → A = B) ∧\n  ∀ A ∈ H, ∀ B ∈ H, ∀ C ∈ H, ∃ D ∈ H, (A ∩ B) ∪ (A ∩ C) ∪ (B ∩ C) ⊆ D\nlet value (c : ℝ) (n : ℕ) :=\n  1 + ((Finset.univ : Finset (family n)).filter (fun H => conform H ∧\n    ∀ S ∈ (Finset.univ : Finset (Fin n)).powersetCard (⌊c*n⌋₊+1),\n      ∃ E ∈ H, E ⊆ S)).sup (fun H => (Finset.range (n+1) |>.filter (fun t => ∀ E ∈ H, t < E.card)).card)\n(∀ c : ℝ, 0 < c → ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∀ G : SimpleGraph (Fin n),\n  (∀ E ∈ maxcl G, c*n ≤ E.card) → (tau (maxcl G) : ℝ) ≤ ε*n) ∧\n(∀ c : ℝ, 0 < c → c < 1 →\n  (∀ n : ℕ, 0 < n → threshold c n = value c n) ∧\n  (∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, (threshold c n : ℝ) ≤ (c^2+ε)*n) ∧\n  Tendsto (fun n : ℕ => (threshold c n : ℝ)/n) atTop (nhds 0) ∧\n  (∀ a : ℝ, 0 < a → a < Real.log 2 / 2 → ∀ᶠ n : ℕ in atTop,\n    Real.exp (a*Real.log n/Real.log (Real.log n)) ≤ threshold c n)) ∧\n(∀ c : ℝ, 1 ≤ c → ∀ n : ℕ, 0 < n → threshold c n = n+1)\n)",
+        "source": "https://doi.org/10.1016/0012-365X(92)90681-5",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P611.lean",
+        "module": "Conjectures.Erdos.P611",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p617",
         "plain_statement": {
           "zh": "Erdős #617 · 完全图边染色中的缺色子集",
@@ -44450,6 +44470,12 @@
             "id": "L-erdos-p61",
             "zh": "Erdős #61 · 禁诱导子图与多项式规模的齐次集",
             "en": "Erdős #61 · Polynomial homogeneous sets in graphs forbidding an induced subgraph",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p611",
+            "zh": "Erdős #611 · 极大团的顶点横截数及强制阈值",
+            "en": "Erdős #611 · Vertex transversals of maximal cliques and their forcing thresholds",
             "route_source": "problems"
           },
           {
