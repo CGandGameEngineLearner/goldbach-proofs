@@ -539,6 +539,9 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
         result = _compile_lean(flags, source, out, seconds, threads,
                                on_container=on_container, cancelled=cancelled,
                                retry_budget=submission_budget.retry if submission else None)
+        if result.returncode == 1 and (suspect := dependency_conflict(result.stdout, source, dependencies)):
+            if conflict := confirm_conflict(suspect):
+                raise conflict
         if submission and result.returncode != 0:
             logging.warning("Submission compilation exited %s for %s: %s",
                             result.returncode, source, _diagnostic_excerpt(result.stdout, 800))
@@ -550,9 +553,6 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
                 raise ProofRejected("REJECTED (fsize): Lean compilation exceeded the 512 MiB output file limit")
             out_stripped = (result.stdout or "").lstrip()
             is_docker_err = out_stripped.startswith(("docker:", "Error response from daemon:", "Unable to find image"))
-            if result.returncode == 1 and (suspect := dependency_conflict(result.stdout, source, dependencies)):
-                if conflict := confirm_conflict(suspect):
-                    raise conflict
             if result.returncode == 1 and re.search(
                     rf"^/input/{re.escape(source)}:[0-9]+:[0-9]+: error(?:\[[^]]+\])?:",
                     result.stdout or "", re.MULTILINE):
