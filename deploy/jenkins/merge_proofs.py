@@ -29,7 +29,7 @@ from github_revision import REPO, SHA, pull_request
 from kernel_replay_cache import inherit_proof_generation
 from proof_blob import MAX_PROOF_BYTES, proof_blob
 from proof_git import MainMoved, ProofGit, git_blob
-from verdict_manifest import GRH_MODULE, GRH_SRC, MODULE, PROOF_MODULE, module_path
+from verdict_manifest import GRH_MODULE, GRH_SRC, MODULE, PROOF_MODULE, cut_goal_text, module_path
 
 CONTENTS_WRITE = {"contents": "write", "pull_requests": "read", "checks": "write"}
 TRUST_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml", "CheckLemma.lean")
@@ -162,7 +162,7 @@ def resolve_record_target(record, base):
         if kind == "refute":
             expected = f"¬ ({statement})"
         elif kind == "cut":
-            expected = " → ".join(f"({x})" for x in [*record["manifest"]["children"], statement])
+            expected = cut_goal_text(record["manifest"]["children"], statement)
         else:
             expected = statement
         if (gap["id"] != record["lemma_id"] or (module and gap["module"] != module)

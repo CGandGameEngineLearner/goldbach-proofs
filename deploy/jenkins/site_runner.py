@@ -474,6 +474,11 @@ def check_formal(job_id):
 
 def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s:%(name)s:%(message)s")
+    if os.environ.get("GOLDBACH_SOURCE_JUDGE") in {"leck", "compare"}:
+        from leck_authority import check_release
+        bundle = Path(os.environ["GOLDBACH_LECK_BUNDLE"]).resolve(strict=True)
+        identity = check_release(TRUSTED_BASE.resolve(strict=True) / "lean", bundle)
+        logging.info("Validated source judge admission %s before opening the runner socket", identity)
     with RunnerServer(str(SOCKET), Handler) as server:
         os.chown(SOCKET, 0, 1000)
         SOCKET.chmod(0o660)

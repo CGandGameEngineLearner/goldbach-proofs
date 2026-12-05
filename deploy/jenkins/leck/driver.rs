@@ -2,8 +2,8 @@
 use anyhow::{Context, Result, ensure};
 use clap::Parser;
 use leck::{
-    Inputs, InspectionResult, PinnedImports, PreparedModules, Session, SessionConfig, TargetReplay,
-    VerifyRequest,
+    GoalLimits, Inputs, InspectionResult, PinnedImports, PreparedModules, Session, SessionConfig,
+    TargetReplay, VerifyRequest,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -55,6 +55,8 @@ struct Submission {
     id: String,
     theorem: String,
     kind: Kind,
+    #[serde(default)]
+    goal_limits: GoalLimits,
 }
 
 fn verify_request(inputs: PreparedModules, args: &Args) -> VerifyRequest {
@@ -87,6 +89,8 @@ fn judge(
     );
     let statement = fs::read_to_string(args.input_dir.join("expected"))?;
     let goal_started = Instant::now();
+    // Each request can reuse the same worker; restore the default for the next default request.
+    session.set_goal_limits(sub.goal_limits)?;
     let parent = match session.prepare_goal(&statement) {
         Ok(goal) => goal,
         Err(error) => return Ok(incomplete("goal", "reference_goal_error", &error)),
@@ -116,11 +120,12 @@ fn judge(
     let effective = match sub.kind {
         Kind::Check | Kind::Refute => None,
         Kind::Reduce => {
-            policy["statement"] = json!(statement);
+            let inspection_input =
+                json!({"statement": statement, "limits": parent.source().limits});
             let inspected = checked.theorem(&sub.theorem).inspect_with(
                 "goldbach.premises/v1",
                 &parent,
-                &policy,
+                &inspection_input,
             )?;
             let premises: Vec<String> = match &inspected.result {
                 InspectionResult::Inspected { value } => serde_json::from_value(value.clone())?,
@@ -134,12 +139,8 @@ fn judge(
                 (2..=4).contains(&premises.len()),
                 "invalid inspected premise count"
             );
-            let effective = premises
-                .iter()
-                .chain(std::iter::once(&statement))
-                .map(|p| format!("({p})"))
-                .collect::<Vec<_>>()
-                .join(" → ");
+            let effective = parent.source().implication_text(&premises);
+            policy["children"] = json!(premises);
             inspection = Some(inspected);
             match checked.prepare_goal(&effective) {
                 Ok(goal) => Some(goal),

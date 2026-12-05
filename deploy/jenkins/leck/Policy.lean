@@ -24,28 +24,23 @@ private unsafe def validateFoundation : IO UInt32 := do
   | .ok _ => return 0
   | .error r => emitResult r
 
-private unsafe def reduction (v : Leck.VerifiedModule) (thm : TheoremVal) (original : Leck.Goal)
-    (stmtEnv : Environment) : IO (Except String (Array (Expr × String))) := do
-  unless original.levels.length == thm.levelParams.length do
-    return .error (refusal "statement" "universe arity differs")
-  -- CheckLemma elaborates the catalogue statement as a theorem. Lean applies letToHave
-  -- to theorem headers, while Leck freezes an axiom header. Match the theorem's structural
-  -- representation for reduceShape without changing the frozen goal or the submitted type.
-  let header ← runMetaIn stmtEnv (Meta.letToHave original.type)
-  let recorded := header.instantiateLevelParams original.levels (thm.levelParams.map mkLevelParam)
-  let others := v.input.constants.filter (·.name != v.name)
-  let extras ← if others.any (fun c => v.name.isPrefixOf c.name) then do
-    let imported ← importModules #[{module := v.name}] {} (loadExts := false)
-    try pure (others.filterMap fun c => if generatedFor imported v.name c then none else some c.name)
-    finally imported.freeRegions
-  else pure (others.map (·.name))
-  let checked := fun n => (v.env.find? n).filter fun c => !c.isUnsafe && !c.isPartial
-  let result ← reduceShape stmtEnv (some extras) v.foundation.toKernelEnv checked v.name thm recorded
-  return result.mapError fun (cls, msg) => refusal cls msg
-
 private unsafe def premises (v : Leck.VerifiedModule) (thm : TheoremVal)
-    (parent : Leck.Goal) (_ : Json) : IO (Except String Json) := do
-  return (← reduction v thm parent (← v.goalEnvironment)).map (fun cs => toJson (cs.map (·.2)))
+    (parent : Leck.Goal) (request : Json) : IO (Except String Json) := do
+  let stmtEnv ← v.goalEnvironment
+  let limits ← IO.ofExcept (request.getObjValAs? Leck.GoalLimits "limits")
+  let mut opts := childPpOptions
+  if let some n := limits.maxHeartbeats then opts := Lean.maxHeartbeats.set opts n
+  if let some n := limits.maxRecDepth then opts := Lean.maxRecDepth.set opts n
+  let header ← if thm.type.getUsedConstants.any (v.name.isPrefixOf ·) then do
+    let source ← IO.ofExcept (request.getObjValAs? String "statement")
+    readCutHeader stmtEnv v.name source opts
+  else pure { levels := parent.levels, type := ← runMetaIn stmtEnv (Meta.letToHave parent.type) opts }
+  let others := v.input.constants.filter (·.name != v.name)
+  let extras := cutExtras v.foundation v.name others
+  let raw := others.foldl (fun (m : NameMap ConstantInfo) c => m.insert c.name c) {}
+  let checked := fun n => (v.env.find? n).filter fun c => !c.isUnsafe && !c.isPartial
+  let result ← reduceShape stmtEnv (some extras) v.foundation.toKernelEnv checked raw.find? v.name thm header
+  return (result.map (fun r => toJson (r.children.map (·.2)))).mapError fun (cls, msg) => refusal cls msg
 
 /-- Goldbach owns namespace restrictions, its axiom allowlist, reduction rules and receipts.
     Leck supplies the actual theorem, exact axiom set, frozen proposition and kernel witness. -/
@@ -68,24 +63,14 @@ unsafe def judge (v : Leck.VerifiedModule) (thm : TheoremVal) (goal : Leck.Goal)
   let extra := axs.filter (!allowedAxioms.contains ·)
   unless extra.isEmpty do return .error (refusal "axiom" s!"unapproved axioms {extra.toList}")
   if goal.levels.length != thm.levelParams.length then return .error (refusal "statement" "universe arity differs")
-  let mut children : Array (Expr × String) := #[]
-  if kind == "reduce" then
-    let stmtEnv ← v.goalEnvironment
-    let source ← IO.ofExcept (request.getObjValAs? String "statement")
-    let original ← Leck.prepareGoal stmtEnv source
-    unless original.levels.length == thm.levelParams.length do return .error (refusal "statement" "universe arity differs")
-    let recorded := original.type.instantiateLevelParams original.levels (thm.levelParams.map mkLevelParam)
-    match ← reduction v thm original stmtEnv with
-    | .error why => return .error why
-    | .ok cs => children := cs
-    let expected := children.foldr (fun (t, _) b => mkForall `h .default t b) recorded
-    match Leck.matchesGoal v.env thm { original with levels := thm.levelParams, type := expected } with
-    | .ok true => pure ()
-    | .ok false => return .error (refusal "statement" "theorem differs from catalogue judgment")
-    | .error e => throw <| IO.userError (← (e.toMessageData {}).toString)
   let mut lines := #[]
-  if kind == "reduce" then lines := lines.push s!"CHILDREN {children.size}"
-  for h : i in [0:children.size] do lines := lines.push s!"CHILD {i+1} {children[i].2}"
+  if kind == "reduce" then
+    -- The trusted driver carries the inspector's result into this kernel-checked implication.
+    -- The receipt reader compares all of these strings against the separate inspection witness.
+    let children ← IO.ofExcept (request.getObjValAs? (Array String) "children")
+    unless 2 ≤ children.size && children.size ≤ 4 do throw <| IO.userError "invalid inspection result"
+    lines := lines.push s!"CHILDREN {children.size}"
+    for h : i in [0:children.size] do lines := lines.push s!"CHILD {i+1} {children[i]}"
   lines := lines.push s!"MODULES {" ".intercalate (names.toList.map toString)}"
   let defs := v.foundation.header.moduleNames.filter isDefs
   lines := lines.push s!"DEFS {" ".intercalate (defs.toList.map toString)}"

@@ -121,6 +121,17 @@ def load_authority(project, bundle, marker=None):
     return record, release
 
 
+def check_release(project, bundle):
+    """Check the installed controller, publisher inputs and native bundle against one admission."""
+    project = project.resolve(strict=True)
+    record, release = load_authority(project, bundle)
+    if sources(project, project.parent / "deploy/jenkins") != release["sources"]:
+        raise ValueError("Snapshot policy sources differ from the admitted bundle")
+    if {n: file_digest(bundle / n).hex() for n in NATIVE} != release["binaries"]:
+        raise ValueError("Native judge binaries differ from the admitted bundle")
+    return authority_id(record)
+
+
 def publication_files(manifest, base):
     """Publication of old receipts keeps its original checks. Bind new ones to the active authority."""
     if "source_judge" not in manifest:
@@ -143,12 +154,16 @@ def publication_files(manifest, base):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="op", required=True)
-    for cmd, names in (("seal", ("repo", "bundle")), ("admit", ("project", "toolchain", "bundle", "output"))):
+    for cmd, names in (("seal", ("repo", "bundle")), ("admit", ("project", "toolchain", "bundle", "output")),
+                       ("check", ("project", "bundle"))):
         parser = sub.add_parser(cmd)
         for name in names:
             parser.add_argument(name, type=Path)
     args = vars(p.parse_args())
-    if args.pop("op") == "seal":
+    op = args.pop("op")
+    if op == "seal":
         seal(**args)
+    elif op == "check":
+        print(check_release(**args))
     else:
         print(admit(**args))
