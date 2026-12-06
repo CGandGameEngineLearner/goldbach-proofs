@@ -20,7 +20,7 @@ from pathlib import Path
 from threading import BoundedSemaphore, Lock, Thread
 from urllib.parse import parse_qs, urlsplit
 
-from desk import Desk, QUEUE_BATCH, erdos_numbered_questions, erdos_tasks, canonical_handle, model_catalog_payload
+from desk import Desk, QUEUE_BATCH, WINNER_ORDER, erdos_numbered_questions, erdos_tasks, canonical_handle, model_catalog_payload
 from desk import WORKBENCH_WINDOW
 from github_identity import GithubDeviceAuth, GithubProofError
 import reductions
@@ -535,12 +535,12 @@ def share_recent_lemmas(desk, handle, lang, limit=3):
     """The contributor's most recent first acceptances and re-verified proofs, with published briefs."""
     now = int(time.time())
     with desk.transaction() as conn:
-        rows = conn.execute("""
+        rows = conn.execute(f"""
             WITH accepted AS (
                 SELECT gap, handle, finished_at, COALESCE(points, 1) AS points,
                        ROW_NUMBER() OVER (
                            PARTITION BY COALESCE(target, goldbach_leases.gap)
-                           ORDER BY COALESCE(kernel_verified_at, finished_at), finished_at, run_id
+                           ORDER BY {WINNER_ORDER}
                        ) AS position
                 FROM goldbach_leases LEFT JOIN goldbach_resolution_targets USING (gap)
                 WHERE reward_pool_id IS NULL AND kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL AND finished_at <= ?
