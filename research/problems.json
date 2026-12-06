@@ -36038,6 +36038,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p122",
+        "plain_statement": {
+          "zh": "Erdős #122 · 算术函数平移后在短区间内的聚集与窗宽条件",
+          "en": "Erdős #122 · Short-interval concentration of shifted arithmetic functions under explicit width conventions"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/122 。算术函数平移后在短区间内的聚集与窗宽条件。 待数学审核：题库对所有窗宽量化。候选声明分别刻画任意正窗宽、整数起点上取整值的正窗宽、以及趋于无穷的正窗宽。1997 年原文第 155–156 页另外引入正常阶尺度和存在的区间，两者的量词和增长条件有差别；审核须确认采用的版本。",
+          "en": "For which number theoretic functions $f$ is it true that, for any $F(n)$ such that $F(n)/f(n)\\to 0$ for almost all $n$, there are infinitely many $x$ such that\\[\\frac{\\#\\{ n\\in \\mathbb{N} : n+f(n)\\in (x,x+F(x))\\}}{F(x)}\\to \\infty?\\] Original question: https://www.erdosproblems.com/122 Review the width convention against the archived original pp. 155–156. This candidate characterizes the bank’s universal quantifier for positive real widths, widths integral at integer starts, and diverging widths. The printed historical discussion introduces a separate growth scale and an existential family of intervals."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet negligible (P : ℕ → Prop) := Tendsto (fun N : ℕ =>\n  (((Finset.Icc 1 N).filter P).card : ℝ) / N) atTop (nhds 0)\nlet small (f : ℕ → ℕ) (F : ℝ → ℝ) := ∀ r : ℕ, 0 < r →\n  negligible (fun n => (f n : ℝ) ≤ (r : ℝ) * F n)\nlet hits (f : ℕ → ℕ) (x w : ℝ) :=\n  ((Finset.Icc 1 ⌈x+w⌉₊).filter (fun n => x < (n+f n : ℕ) ∧ ((n+f n : ℕ) : ℝ) < x+w)).card\nlet peaks (f : ℕ → ℕ) (F : ℝ → ℝ) := ∀ B N : ℕ, ∃ x : ℝ, (N : ℝ) ≤ x ∧\n  (B : ℝ) * F x < hits f x (F x)\nlet universal (f : ℕ → ℕ) (allowed : (ℝ → ℝ) → Prop) :=\n  ∀ F : ℝ → ℝ, (∀ x : ℝ, 0 < F x) → small f F → allowed F → peaks f F\nlet richWindows (f : ℕ → ℕ) := ∀ B : ℕ, 3 ≤ B → ∃ j r : ℕ, 0 < j ∧ 0 < r ∧\n  ¬ negligible (fun x => ∀ t : ℕ, j ≤ t → r*t ≤ f x → B*t < hits f x t)\n∀ f : ℕ → ℕ,\n  (universal f (fun _ => True) ↔ ¬negligible (fun n => f n = 0)) ∧\n  (universal f (fun F => ∀ n : ℕ, ∃ t : ℕ, F n = t) ↔\n    ∃ M : ℕ, ¬negligible (fun n => f n ≤ M)) ∧\n  (universal f (fun F => Tendsto F atTop atTop) ↔ richWindows f)\n)",
+        "source": "https://web.archive.org/web/20231014023058/https://www.thebookshelf.auckland.ac.nz/docs/NZJMaths/nzjmaths026/nzjmaths026-02-001.pdf",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P122.lean",
+        "module": "Conjectures.Erdos.P122",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p1220",
         "plain_statement": {
           "zh": "Erdős #1220 · 双重可数幂条件下奇异基数的二元划分关系",
@@ -43364,6 +43384,12 @@
             "id": "L-erdos-p1218",
             "zh": "Erdős #1218 · 广义连续统假设下的三元组负划分关系",
             "en": "Erdős #1218 · A negative triple partition relation under GCH",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p122",
+            "zh": "Erdős #122 · 算术函数平移后在短区间内的聚集与窗宽条件",
+            "en": "Erdős #122 · Short-interval concentration of shifted arithmetic functions under explicit width conventions",
             "route_source": "problems"
           },
           {
