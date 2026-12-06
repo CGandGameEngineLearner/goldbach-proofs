@@ -28499,6 +28499,28 @@
       "route_source": "rough-fifth-parity"
     },
     {
+      "id": "L-goldbach-red-team-a-damped-bridge-identity",
+      "statement": "∀ (C : Finset ℕ) (N : ℕ), (∀ p ∈ C, 1 < N - p ∧ N - p < (N - p).minFac ^ 5) → (256 : ℝ) * (∑ p ∈ C, (-1/4 : ℝ) ^ (N - p).primeFactorsList.length) = -24 * (C.card : ℝ) + 40 * (∑ p ∈ C, (-1 : ℝ) ^ (N - p).primeFactorsList.length) + 60 * ((C.filter (fun p => (N - p).primeFactorsList.length = 3)).card : ℝ) - 15 * ((C.filter (fun p => (N - p).primeFactorsList.length = 4)).card : ℝ)",
+      "plain_statement": {
+        "zh": "红队 A · 五次根阻尼矩与 Liouville 的精确桥接恒等式",
+        "en": "Red A · Exact bridge identity between the fifth-root damped moment and Liouville"
+      },
+      "imports": [],
+      "program": "correlation",
+      "brief": {
+        "zh": "待证。在父题 L-goldbach-red-team-a-rough-fifth-composite-mass 的同一候选集上（1 < N−p 且 N−p < minFac⁵，故 Ω(N−p) ∈ {1,2,3,4}），把阻尼矩 256·(−1/4)^Ω 精确写成总量、Liouville 符号和、三因子计数与四因子计数的线性组合：256·Σ(−1/4)^Ω = −24|C| + 40λ_C + 60c₃ − 15c₄。逐项只需验证 Ω=1,2,3,4 四个值，再对有限集求和；不依赖任何未证解析输入。父题 brief 明说“更细的因子盒和阻尼矩仍可辨别该模型”，本条即该阻尼矩的精确桥接，可直接供父题消费。",
+        "en": "To prove. On the same candidate set as the parent L-goldbach-red-team-a-rough-fifth-composite-mass (1 < N-p and N-p < minFac^5, hence Omega(N-p) in {1,2,3,4}), rewrite the damped moment 256*(-1/4)^Omega exactly as a linear combination of total mass, the Liouville sum, the three-factor count and the four-factor count: 256*sum (-1/4)^Omega = -24|C| + 40*lambda_C + 60*c3 - 15*c4. Termwise only the four values Omega=1,2,3,4 need checking, then sum over the finite set; no unproved analytic input is used. The parent brief states that finer factor data and damped moments can still distinguish the model; this lemma is exactly that bridge and is ready for the parent to consume."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "parallel": true,
+      "track": "rough-fifth-parity",
+      "role": "lemma",
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.RedTeamADampedBridgeIdentity",
+      "file": "lean/Conjectures/Goldbach/RedTeamADampedBridgeIdentity.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-red-team-a-liouville-family-shadow",
       "statement": "by\n  classical\n  exact\n    let prog := fun (l u q r : ℕ) => (Finset.Icc l u).filter (fun p => p % q = r)\n    let powerTest := fun (n d p : ℕ) (useMu : Bool) (t : ℝ) =>\n      let m := (n-p)/d^2\n      if useMu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n      else (-t) ^ ArithmeticFunction.cardFactors m\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ p ∈ U, n-p ∉ U) ∧\n          (∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n            let err := |2 * ((U ∩ prog l u q r).card:ℝ) - ((E ∩ prog l u q r).card:ℝ)|\n            err ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ p ∈ E, Nat.Prime p) →\n                err ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))) ∧\n          ((∀ p ∈ E, Nat.Prime p) →\n            ∀ l u q d r : ℕ, l ≤ u → u ≤ n → 0 < q → 0 < d →\n              (q:ℝ) ≤ Real.log ((n:ℝ)+2) → (d:ℝ) ≤ Real.log ((n:ℝ)+2) → r < q →\n              ∀ t : ℝ, 0 ≤ t → t ≤ 1 → ∀ useMu : Bool,\n                let T := E.filter (fun p => l < p ∧ p ≤ u ∧ p < n ∧ p % q = r ∧ d^2 ∣ n-p)\n                |∑ p ∈ T, (2*(if p ∈ U then (1:ℝ) else 0)-1)*powerTest n d p useMu t|\n                  ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))",
       "plain_statement": {
