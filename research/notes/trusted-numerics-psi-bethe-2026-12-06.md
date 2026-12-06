@@ -147,3 +147,45 @@ table axioms.
 3. The AP-ψ bundle already has 17 compiled pool proofs in the audit repository;
    the 57-task psi coverage (121,137 points) compiles against this table per that
    repository's `COVERAGE.tsv`.
+
+## Appendix: provenance chain and hashes
+
+### Primary sources
+
+| input | source | locally fetched artefact | SHA-256 |
+| --- | --- | --- | --- |
+| psi `0.94 sqrt x` table | Buethe, Math. Comp. 87 (2018) 1991-2009, Table 1 | `goldbach-proofs-resources/buthe-table1-audit` `table1.tsv` | `0af0cde7b659164dcc019f51bb014d0fc858020afbf14994756f72055a2829d0` |
+| row coverage evidence | same audit repository | `lean/COVERAGE.tsv` (57 compiled tasks, 121,137 pts) | `0599ef7e807cd5127a688afd6d412965e2d72d1ac29983baa585aba0ffd023ba` |
+| psi relative table | Broadbent-Kadiri-Lumley-Ng-Wilk, Math. Comp. 90 (2021) 2281-2315, Table 8 | transcription cross-checked against `teal-sea/zeta-lab` `hunts/robin_tfree/bound.py` | `79e8ee4d510bd6d09860051e48b63caa50fb39d03ac32c51553b70577ecfa465` |
+| BMOR Theorem 1.1 / Theorem 1.9 | Bennett-Martin-O'Bryant-Rechnitzer, Illinois J. Math. 62 (2018) 427-532, arXiv:1802.00085v3 | arXiv source, `EBPAP.tex` | `2a709b83d08cd74d4385cccd4cf373ab449725a6219178e146954a44159e752f` |
+
+The `EBPAP.tex` hash is byte-identical to the copy independently audited in
+`goldbach-proofs-resources/goldbach-desk-index` (`references/trusted-inputs/VERIFICATION.md`
+records the same SHA-256), so the (1.18) quote used for the Theorem 1.9 range fix is
+against the same artefact.
+
+### Verbatim (1.18), from `EBPAP.tex` (equation label `x2 definition`)
+
+```
+x_2(q) = 10^12                         if q = 1
+       = x_2(q/2)                      if q = 2 (mod 4)
+       = 4 * 10^13                     if q in {3,4,5}
+       = 10^13                         if 5 < q <= 100,  q not 2 mod 4
+       = 10^12                         if 100 < q <= 10^4, q not 2 mod 4
+       = 10^11                         if 10^4 < q <= 10^5, q not 2 mod 4
+```
+
+This is why `bmobr_thm1_9_blanket` carries `hqx : q <= 100 or x <= 10^12`: for
+`100 < q <= 105` the theorem only covers `x <= 10^12`.
+
+### Independent verification chain
+
+* yanshiqwq: Buthe Table 1 rows 31/31 match the paper; BKLNW Table 8 rows match;
+  BMOBR statement matches (1.10)/(1.11).
+* HymnOfLight: independent psi computation; `sup |(t - psi t)/sqrt t| = 0.851783662`
+  on `(11, 1e6]` at `t = 17`; exact violation set below `11`; row audit for rows 1-5.
+* freedom-winds: separate Windows node rebuild and consumer end-to-end build.
+* wufanghan703-commits: clean-worktree rebuild of the five modules, verbatim table
+  comparison, and the Theorem 1.9 `x_2(q)` range correction fixed in this branch.
+* YUANZHI2009: independent consumer build of `L-goldbach-cut-dc953309...` (EXIT=0).
+
