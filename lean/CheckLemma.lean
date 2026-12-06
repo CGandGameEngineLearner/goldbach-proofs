@@ -1039,9 +1039,48 @@ unsafe def verifyLoaded (ctx : StmtContext) (mod : Name) (stmt kind : String)
     return (1, out ++ rej)
   let some rec := stmtEnv'.find? `ResearchChecker.recorded
     | return formatReject "statement" "the recorded statement did not produce a declaration"
+  -- A recorded statement can contain `let rec`, whose elaboration creates
+  -- auxiliary declarations under `ResearchChecker.recorded.*`.  They are
+  -- produced from the recorded text alone, so they cannot be injected by the
+  -- submitting file.  Replay exactly that delta through the kernel and let the
+  -- statement walk use the kernel-checked copies.  Everything else is still
+  -- restricted to the pinned library and the definitions root.
+  let mut baseWalk : Walk := {}
+  for c in rec.type.getUsedConstantsAsSet do
+    baseWalk := ((walk (fun n => if (libEnv.find? n).isSome then checked n else none) c).run baseWalk).2
+  let mut deltaMap : Std.HashMap Name ConstantInfo := {}
+  let mut frontier : Array Name := baseWalk.missing
+  let mut frontierIdx : Nat := 0
+  while frontierIdx < frontier.size do
+    let n := frontier[frontierIdx]!
+    frontierIdx := frontierIdx + 1
+    let generated := n.toString.startsWith "ResearchChecker.recorded."
+    if generated && !deltaMap.contains n then
+      match stmtEnv'.find? n with
+      | some ci =>
+        deltaMap := deltaMap.insert n ci
+        for c in ci.getUsedConstantsAsSet do
+          if (libEnv.find? c).isNone && c.toString.startsWith "ResearchChecker.recorded." then
+            frontier := frontier.push c
+      | none => pure ()
+  let deltaConsts ← try
+      checkedDelta libEnv deltaMap
+    catch e =>
+      return formatReject "statement" s!"the statement's generated declarations were refused by the kernel: {e}"
+  let stmtKenv ← try
+      restoreDelta libEnv deltaConsts
+    catch e =>
+      return formatReject "statement" s!"the statement's generated declarations could not be restored in the kernel: {e}"
+  let kenvStmt ← try
+      restoreDelta kenv deltaConsts
+    catch e =>
+      return formatReject "statement" s!"the statement's generated declarations could not be restored in the proof kernel: {e}"
+  let checkedStmt (n : Name) : Option ConstantInfo :=
+    if deltaMap.contains n then stmtKenv.find? n
+    else if (libEnv.find? n).isSome then checked n else none
   let mut sw : Walk := {}
   for c in rec.type.getUsedConstantsAsSet do
-    sw := ((walk (fun n => if (libEnv.find? n).isSome then checked n else none) c).run sw).2
+    sw := ((walk checkedStmt c).run sw).2
   unless sw.missing.isEmpty do
     return formatReject "statement" s!"the recorded statement rests on declarations that are not in the pinned library or the definitions root as the kernel accepted them: {sw.missing.toList}. Write it as one term that needs no auxiliary declaration"
   unless rec.levelParams.length == thm.levelParams.length do
@@ -1058,7 +1097,7 @@ unsafe def verifyLoaded (ctx : StmtContext) (mod : Name) (stmt kind : String)
       goal := cs.foldr (fun (t, _) b => mkForall `h .default t b) recorded
   let witness := Declaration.thmDecl {
     name := `ResearchChecker.witness, levelParams := thm.levelParams, type := goal, value := mkConst mod us }
-  match kenv.addDeclCore 0 0 witness (cancelTk? := none) with
+  match kenvStmt.addDeclCore 0 0 witness (cancelTk? := none) with
   | .ok _ => pure ()
   | .error ex =>
     let what := if kind == "refute" then "the negation of the recorded statement" else "the recorded statement"
