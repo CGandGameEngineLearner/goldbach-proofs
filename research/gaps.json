@@ -13701,8 +13701,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.RedCircleLogarithmicShell",
       "file": "lean/Conjectures/Goldbach/RedCircleLogarithmicShell.lean",
+      "module": "Conjectures.Goldbach.RedCircleLogarithmicShell",
       "track": "arc-budget",
       "route_source": "arc-budget"
     },
@@ -16015,8 +16015,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.ExceptionLocalizedSquareRoot",
       "file": "lean/Conjectures/Goldbach/ExceptionLocalizedSquareRoot.lean",
+      "module": "Conjectures.Goldbach.ExceptionLocalizedSquareRoot",
       "track": "exceptions",
       "route_source": "exceptions"
     },
@@ -18376,8 +18376,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.FareyCenteredDivisorVariance",
       "file": "lean/Conjectures/Goldbach/FareyCenteredDivisorVariance.lean",
+      "module": "Conjectures.Goldbach.FareyCenteredDivisorVariance",
       "track": "farey-inverse-sieve",
       "route_source": "farey-inverse-sieve"
     },
@@ -21382,8 +21382,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.Type2B22IntermediatePrimeGap",
       "file": "lean/Conjectures/Goldbach/Type2B22IntermediatePrimeGap.lean",
+      "module": "Conjectures.Goldbach.Type2B22IntermediatePrimeGap",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -22497,8 +22497,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.LinnikFiveShortShapedEnergy",
       "file": "lean/Conjectures/Goldbach/LinnikFiveShortShapedEnergy.lean",
+      "module": "Conjectures.Goldbach.LinnikFiveShortShapedEnergy",
       "track": "linnik-all-range",
       "route_source": "linnik-all-range"
     },
@@ -23648,7 +23648,10 @@
         "L-goldbach-chowla-minor-arc-determinant-form"
       ],
       "role": "target",
-      "imports": [],
+      "imports": [
+        "Conjectures.Goldbach.ChowlaMajorArcBilinearForm",
+        "Conjectures.Goldbach.ChowlaMinorArcDeterminantForm"
+      ],
       "file": "lean/Conjectures/Goldbach/ChowlaReflectedTypeIiBilinear.lean",
       "module": "Conjectures.Goldbach.ChowlaReflectedTypeIiBilinear",
       "track": "liouville-dilation",
@@ -28462,8 +28465,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.RedARoughFactorFiberShadow",
       "file": "lean/Conjectures/Goldbach/RedARoughFactorFiberShadow.lean",
+      "module": "Conjectures.Goldbach.RedARoughFactorFiberShadow",
       "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },
@@ -28716,8 +28719,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.RoughMobiusLeastFactorStrip",
       "file": "lean/Conjectures/Goldbach/RoughMobiusLeastFactorStrip.lean",
+      "module": "Conjectures.Goldbach.RoughMobiusLeastFactorStrip",
       "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },
@@ -28747,8 +28750,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.RoughMobiusSixthPrefix",
       "file": "lean/Conjectures/Goldbach/RoughMobiusSixthPrefix.lean",
+      "module": "Conjectures.Goldbach.RoughMobiusSixthPrefix",
       "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },

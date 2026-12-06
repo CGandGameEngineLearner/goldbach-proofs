@@ -11,7 +11,10 @@
     "L-neg-moments-dirichlet-guinand-weil-inequality",
     "L-neg-moments-single-modulus-hybrid-moment"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.NegMoments.EulerDivisorWeightSqAndR",
+    "Conjectures.NegMoments.DirichletGuinandWeilInequality"
+  ],
   "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/lean/MertensRH/APTransition.lean",
   "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∃ C K x0 : ℝ, 0 < C ∧ 0 < K ∧ Real.exp 2 ≤ x0 ∧ ∀ x : ℝ, x0 ≤ x → ∀ q a : ℕ, 1 ≤ q → (q : ℝ) ≤ Real.sqrt x → Nat.Coprime a q → let bound : ℝ := min (1 + x / (q : ℝ)) (min (Real.sqrt x * Real.exp (C * Real.sqrt (Real.log x) / Real.log (Real.log x))) (Real.sqrt x * (Real.log x) ^ (5 / 4 : ℝ) * Real.exp (C * Real.log x / Real.log (2 * (q : ℝ))))); |∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % q = a % q), (ArithmeticFunction.moebius n : ℝ)| ≤ K * bound ∧ |∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % q = a % q), (ArithmeticFunction.liouville n : ℝ)| ≤ K * bound",
   "plain_statement": {
