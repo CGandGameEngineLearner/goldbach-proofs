@@ -26,7 +26,13 @@ result and decides four things:
    library and the definitions root (`ResearchSupport.Defs` and the modules under it) and nothing else
    of this project, whatever the lemma file imports. So nothing the lemma file or any helper
    module declares (an instance, a notation, a macro) can change what the text means, and a
-   statement can only speak of the pinned library and the definitions root. The kernel then
+   statement can only speak of the pinned library and the definitions root. Lean itself may have
+   to write auxiliary declarations while it elaborates the recorded text: a `match`, for example,
+   can become a helper such as `ResearchChecker.recorded.match_1`, and a `let rec` likewise. Those
+   declarations are generated from the frozen text alone — nothing of the submission reaches this
+   elaboration — so they are collected and expanded definitionally (the same `expandCutAux` used
+   for registered cut headers) before the scope walk: the statement still speaks only of the
+   pinned library and the definitions root as one term. The kernel then
    checks that the theorem is a proof of that statement (of its negation for `refute`), in an
    environment that extends the one the statement was read in.
 
@@ -1138,7 +1144,17 @@ private unsafe def judgmentHeader (stmtEnv : Environment) (mod : Name) (stmt kin
     return .error (1, errors.toArray ++ rej)
   let some rec := env.find? `ResearchChecker.recorded
     | return .error (formatReject "statement" "the recorded statement did not produce a declaration")
-  return .ok ⟨rec.levelParams, rec.type, {}⟩
+  -- Lean's own elaborator introduces auxiliary declarations for constructs such as `match` and
+  -- `let rec`. They are generated from the frozen text alone (nothing of the submission reaches
+  -- this elaboration), so they are collected here and definitionally expanded before the scope
+  -- walk: the statement still speaks only of the pinned library and the definitions root as one
+  -- term. This mirrors the portable-goal expansion of the Leck engine (its `prepareGoal`), and the
+  -- same expansion runs for registered cut headers in `readCutHeader`.
+  let header := `ResearchChecker.recorded
+  let base := stmtEnv.toKernelEnv
+  let auxiliaries := env.toKernelEnv.constants.foldStage2 (fun (acc : NameMap ConstantInfo) n c =>
+    if n != header && (base.find? n).isNone then acc.insert n c else acc) {}
+  return .ok ⟨rec.levelParams, rec.type, auxiliaries⟩
 
 unsafe def verifyLoaded (ctx : StmtContext) (mod : Name) (stmt kind : String)
     (projectModules : Array Name) (defsModules : Array Name)
