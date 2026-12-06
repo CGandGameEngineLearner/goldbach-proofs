@@ -23,7 +23,8 @@ PORT = 18443
 URL = f"https://localhost:{PORT}"
 MODULES = (
     "server.py", "desk.py", "reductions.py", "landau.py", "presence.py",
-    "zhihu_oauth.py", "github_identity.py", "sponsors.py",
+    "zhihu_oauth.py", "github_identity.py", "sponsors.py", "qr.py", "sponsor_storage.py",
+    "public_storage.py", "site_assets.py", "image_cdn.py", "publish_assets.py",
 )
 
 
@@ -62,7 +63,7 @@ def sync_app(root):
     for path in source.iterdir():
         if path.is_file() and path.suffix in {".html", ".js", ".css", ".svg", ".png", ".jpg", ".webp"}:
             files[path.name] = path
-    for name in ("china-apnic.txt", "model-aliases.json"):
+    for name in ("china-apnic.txt", "model-aliases.json", "published-images.json", "qr-invites.json"):
         files[name] = source / name
     for path in source.glob("join*.txt"):
         files[path.name] = path
@@ -140,6 +141,8 @@ def ensure_port_free():
 
 def serve(root, python, no_browser):
     env = os.environ.copy()
+    for name in ("OSS_ACCESS_KEY_ID", "OSS_ACCESS_KEY_SECRET", "OSS_SESSION_TOKEN", "GOLDBACH_OSS_ECS_ROLE"):
+        env.pop(name, None)
     secret = (root / "credentials" / "webhook").read_text(encoding="ascii").strip()
     env.update(
         CREDENTIALS_DIRECTORY=str(root / "credentials"),
@@ -153,7 +156,7 @@ def serve(root, python, no_browser):
     with logfile.open("a", encoding="utf-8") as output:
         process = subprocess.Popen(
             [str(python), "-B", "-u", "-c",
-             f"import server; server.Server(('127.0.0.1', {PORT}), server.Handler).serve_forever()"],
+             f"import server; server.serve({PORT}, sync_logos=False)"],
             cwd=root / "app", env=env, stdout=output, stderr=subprocess.STDOUT,
         )
         try:

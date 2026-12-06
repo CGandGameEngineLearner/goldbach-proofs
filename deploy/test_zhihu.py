@@ -143,6 +143,66 @@ class ZhihuLinkTests(unittest.TestCase):
                 return fields
         self.fail(f"Missing review form for submission {ident}")
 
+    def test_logged_in_upload_review_cdn_publication_and_withdrawal(self):
+        from PIL import Image
+        import sponsors
+
+        flow = sponsors.sponsor_storage
+        self.enterContext(patch.dict("os.environ", GOLDBACH_UPLOADS_CDN="1",
+                                     GOLDBACH_INITIAL_ADMIN_PROFILE="https://www.zhihu.com/people/site-admin"))
+        cloud = self.enterContext(patch.object(flow, "public_storage", autospec=True))
+        origin = "https://cdn.example.org"
+        cloud.storage_target.return_value = ("test-site", "cn-beijing", origin)
+        cloud.cdn_url.side_effect = lambda key: f"{origin}/{key}"
+        owner, token = self.login()
+        image = io.BytesIO()
+        Image.new("RGB", (28, 14), "green").save(image, "JPEG")
+        fields = {"csrf": token, "name": "Test Lab", "logo": image.getvalue()}
+        path = sponsors.DESK
+
+        def sync():
+            return flow.sync_batch(self.app.db, sponsors.render_public_logo)
+
+        def wall():
+            return sponsors.wall(self.app.db, "zh", "../")
+
+        self.assertEqual(self.request("POST", path + "/upload", fields)[0], 403)
+        self.assertEqual(self.request("POST", path + "/upload", fields, owner)[0], 303)
+        self.assertEqual(self.request("GET", path + "/preview/1", {}, owner)[0], 200)
+        self.assertEqual(self.request("GET", path + "/preview/1")[0], 403)
+        self.assertEqual(sync(), 0)
+        cloud.put_object.assert_not_called()
+        self.assertEqual(self.request("POST", path + "/review", {"csrf": token, "id": "1", "decision": "approved"}, owner)[0], 403)
+        self.exchange.reset_mock()
+        self.exchange.return_value.update(subject="456", profile_url="https://www.zhihu.com/people/site-admin")
+        admin, _ = self.login()
+
+        def decide(action):
+            fields = {**self.review_form(admin, 1), "decision": action}
+            return self.request("POST", path + "/review", fields, admin)[0]
+
+        self.assertEqual(decide("approved"), 303)
+        key = "uploads/sponsors/1-1.png"
+        cloud.verify_object.side_effect = TimeoutError("CDN has not returned the file")
+        self.assertEqual(sync(), 1)
+        self.assertIn("../sponsors/logo/1-1.png", wall())
+        uploaded_key, normalized, mime, _ = cloud.put_object.call_args.args
+        self.assertEqual((uploaded_key, normalized[:8], mime), (key, b"\x89PNG\r\n\x1a\n", "image/png"))
+        cloud.verify_object.side_effect = None
+        with closing(sqlite3.connect(self.app.db)) as db, db:
+            db.execute("UPDATE sponsor_cdn_objects SET retry_after=0")
+        self.assertEqual(sync(), 1)
+        cloud.put_object.assert_called_once()
+        cloud.verify_object.assert_called_with(key, normalized, mime)
+        self.assertIn(origin + "/" + key, wall())
+        self.assertEqual(decide("withdrawn"), 303)
+        self.assertNotIn(key, wall())
+        self.assertIsNone(sponsors.public_logo_record(self.app.db, 1, 1))
+        self.assertEqual(sync(), 1)
+        cloud.delete_object.assert_called_once_with(key)
+        cloud.refresh_object.assert_called_once_with(key)
+        self.assertEqual(sync(), 0)
+
     def test_sponsor_moderation_and_authenticated_header(self):
         from PIL import Image
         import sponsors

@@ -1,0 +1,2 @@
+-r requirements-cdn.txt
+Pillow>=12,<13

@@ -2465,9 +2465,10 @@ document.addEventListener('visibilitychange', () => {
 })();
 
 (() => {
-  const scriptSrc = document.currentScript?.src;
-  if (!scriptSrc) return;
-  const endpoint = new URL('api/track', scriptSrc);
+  const script = document.currentScript;
+  if (!script?.src) return;
+  const siteScript = new URL(script.dataset.siteScript || script.src, document.baseURI);
+  const endpoint = new URL('api/track', siteScript);
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[data-click-track]');
     if (!link) return;
