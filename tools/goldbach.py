@@ -2028,7 +2028,7 @@ def main():
             parser.error("Provide a valid problem slug and a positive limit.")
         try:
             tasks = list_tasks(args.problem, args.limit)
-        except urllib.error.URLError as error:
+        except (OSError, ValueError) as error:
             parser.exit(1, f"Could not read the {args.problem} task desk: {error}\n")
         print(json.dumps(tasks, ensure_ascii=False))
         return
