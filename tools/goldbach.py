@@ -168,6 +168,33 @@ def local_model_catalog(query="", provider="", offset=0, limit=30):
     return model_catalog_payload((), query=query, provider=provider, offset=offset, limit=limit)
 
 
+def _validate_model_catalog(payload):
+    """Check the response fields consumed by the CLI before accepting it as remote data."""
+    if not isinstance(payload, dict) or not isinstance(payload.get("models"), list):
+        raise ValueError("Invalid model catalog: expected an object with a models list")
+    for section, string_fields in (("models", ("id", "provider")),
+                                   ("observed", ("id", "provider")),
+                                   ("providers", ("name",))):
+        rows = payload.get(section, [])
+        if not isinstance(rows, list):
+            raise ValueError(f"Invalid model catalog: {section} must be a list")
+        for row in rows:
+            if not isinstance(row, dict) or any(not isinstance(row.get(key), str) for key in string_fields):
+                raise ValueError(f"Invalid model catalog: malformed {section} entry")
+            if section == "observed" and not {"accepted", "points"}.issubset(row):
+                raise ValueError("Invalid model catalog: observed entry lacks contribution counts")
+            if section == "providers":
+                orgs = row.get("orgs", [])
+                if not isinstance(orgs, list) or any(not isinstance(org, str) for org in orgs):
+                    raise ValueError("Invalid model catalog: provider orgs must be a list of strings")
+    if "has_more" in payload and not isinstance(payload["has_more"], bool):
+        raise ValueError("Invalid model catalog: has_more must be a boolean")
+    for key, minimum in (("offset", 0), ("limit", 1)):
+        if key in payload and (type(payload[key]) is not int or payload[key] < minimum):
+            raise ValueError(f"Invalid model catalog: {key} must be an integer >= {minimum}")
+    return payload
+
+
 def fetch_models(problem="goldbach", query="", provider="", offset=0, limit=30, offline=False):
     """Fetch standardized model choices from the live desk API, falling back offline if needed."""
     if offline:
@@ -188,14 +215,15 @@ def fetch_models(problem="goldbach", query="", provider="", offset=0, limit=30, 
             raw = response.read()
             if response.headers.get("Content-Encoding", "").lower() == "gzip":
                 raw = gzip.decompress(raw)
-            return json.loads(raw), "remote"
+            return _validate_model_catalog(json.loads(raw)), "remote"
     except (urllib.error.URLError, urllib.error.HTTPError, OSError, ValueError) as exc:
         try:
             payload = local_model_catalog(query=query, provider=provider, offset=offset, limit=limit)
-            print(f"Note: could not reach {SITE}{prefix}/api/models ({exc}); using local catalog.", file=sys.stderr)
+            print(f"Note: could not load {SITE}{prefix}/api/models ({exc}); using local catalog.", file=sys.stderr)
             return payload, "local"
-        except Exception:
-            raise SystemExit(f"Could not fetch model list from desk: {exc}") from None
+        except Exception as local_error:
+            raise SystemExit(f"Could not fetch model list from desk: {exc}; "
+                             f"local catalog also failed: {local_error}") from None
 
 
 def print_models(payload, *, as_json=False, providers_only=False):
