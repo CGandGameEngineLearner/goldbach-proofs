@@ -1,14 +1,5 @@
 import CircleFixedTarget.CatalogueInterface
-import CircleFixedTarget.B22Exact
 import CircleFixedTarget.LocalEstimates
-import CircleFixedTarget.B22Determinant
-import Conjectures.Goldbach.B22CoreWindowEnergy
-import Conjectures.Goldbach.B22MoebiusCentering
-import Conjectures.Goldbach.B22FixedTargetProgression
-import Conjectures.Goldbach.B22ProgressionPoisson
-import Conjectures.Goldbach.B22RamanujanSwitch
-import Conjectures.Goldbach.B22EisensteinLocalAlgebra
-import Conjectures.Goldbach.B22DensityExponents
 
 #print axioms CircleFixedTarget.b11_catalogue_bridge
 #print axioms CircleFixedTarget.b12_catalogue_bridge
@@ -16,8 +7,6 @@ import Conjectures.Goldbach.B22DensityExponents
 #print axioms CircleFixedTarget.b22_catalogue_bridge
 #print axioms CircleFixedTarget.b23_catalogue_bridge
 #print axioms CircleFixedTarget.b33_catalogue_bridge
-#print axioms CircleFixedTarget.b22_recovery_from_exact
-#print axioms CircleFixedTarget.b22_recovery_from_exact_pilot
 #print axioms CircleFixedTarget.tilted_cauchy
 #print axioms CircleFixedTarget.exact_window_bound
 #print axioms CircleFixedTarget.exact_window_rate
@@ -27,5 +16,4 @@ import Conjectures.Goldbach.B22DensityExponents
 #print axioms CircleFixedTarget.b22_first_regrouping
 #print axioms CircleFixedTarget.b22_second_regrouping
 #print axioms CircleFixedTarget.b22_scale_overlap
-#print axioms CircleFixedTarget.b22_gamma0_fixed_target
 #print axioms CircleFixedTarget.b33_tenth_exponent

@@ -38,7 +38,7 @@ CERTIFICATES = (
     "B23Trusted",
     "B22Exact",
     "CatalogueInterface",
-    "Audit",
+    "AuditB22",
 )
 IMPORT = re.compile(r"^(?:(?:public|meta)\s+)*import\s+([^\s]+)", re.MULTILINE)
 
@@ -79,6 +79,23 @@ def build_trusted(module, seen, env):
     build(module, LEAN, env)
 
 
+def check_literal_recoveries(env):
+    source = CHECKPOINT / "CircleFixedTarget" / "Audit.lean"
+    lines = [source.read_text(encoding="utf-8"), "open Finset MeasureTheory", "set_option autoImplicit false"]
+    plans = CHECKPOINT.parent.parent / "change-sets"
+    for plan_file in sorted(plans.glob("circle-fixed-target-b*.json")):
+        plan = json.loads(plan_file.read_text(encoding="utf-8"))
+        bridge_id = plan["links"][0]["bridge"]
+        statement = next(task["statement"] for task in plan["tasks"] if task["id"] == bridge_id)
+        cell = plan_file.stem.rsplit("-", 1)[-1]
+        lines.append(f"example : ({statement}) := CircleFixedTarget.{cell}_catalogue_bridge")
+    literal = OUTPUT / "LiteralRecoveries.lean"
+    literal.write_text("\n\n".join(lines) + "\n", encoding="utf-8")
+    print("Checking literal catalogue recovery types", flush=True)
+    subprocess.run(["lean", "-j", "1", "-DmaxHeartbeats=4000000", str(literal)],
+                   cwd=LEAN, env=env, check=True)
+
+
 def main():
     manifest = json.loads((LEAN / "lake-manifest.json").read_text(encoding="utf-8"))
     package_root = LEAN / manifest["packagesDir"]
@@ -102,6 +119,7 @@ def main():
         build(f"Conjectures.Goldbach.{module}", CHECKPOINT, env)
     for module in CERTIFICATES:
         build(f"CircleFixedTarget.{module}", CHECKPOINT, env)
+    check_literal_recoveries(env)
 
 
 if __name__ == "__main__":

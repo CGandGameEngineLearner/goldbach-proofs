@@ -40,4 +40,4 @@ python research/checkpoint/circle-fixed-target/verify_plans.py
 python research/build_catalogue.py
 ~~~
 
-固定工具链为 Lean 4.36.0，Mathlib 固定在仓库清单的版本。复现脚本串行编译，并把检查点产物放在 lean/.lake/circle-fixed-target/。最后一份 [Audit.lean](CircleFixedTarget/Audit.lean) 输出公理依赖。可给 verify_plans.py 传入 --snapshot FILE，核对六个父题的在线哈希、开放状态、候选题面和无环依赖。
+固定工具链为 Lean 4.36.0，Mathlib 固定在仓库清单的版本。复现脚本串行编译，并把检查点产物放在 lean/.lake/circle-fixed-target/。[Audit.lean](CircleFixedTarget/Audit.lean) 和 [AuditB22.lean](CircleFixedTarget/AuditB22.lean) 输出公理依赖。复现脚本最后从六份变更集逐字读取桥接类型，让 Lean 检查对应证明。可给 verify_plans.py 传入 --snapshot FILE，核对六个父题的在线哈希、开放状态、候选题面和无环依赖。
