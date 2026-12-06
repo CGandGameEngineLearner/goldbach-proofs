@@ -39718,6 +39718,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p626",
+        "plain_statement": {
+          "zh": "Erdős #626 · 固定色数的围长极限与固定围长的色数指数",
+          "en": "Erdős #626 · Girth limits at fixed chromatic number and chromatic exponents at fixed girth"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/626 。固定色数的围长极限与固定围长的色数指数。 第一问保留固定色数 k≥4 的极限存在性；第二问对每个 m 同时给出极限目标。奇数 m≥3 取 Erdős 提出的 2/(m+1)；偶数 m≥4 的候选由短圈对独立集的 Ramsey 数级数确定，其数值待研究。即使已知上极限，仍须证明整列收敛。",
+          "en": "Let $k\\geq 4$ and $g_k(n)$ denote the largest $m$ such that there is a graph on $n$ vertices with chromatic number $k$ and girth $>m$ (i.e. contains no cycle of length $\\leq m$). Does\\[\\lim_{n\\to \\infty}\\frac{g_k(n)}{\\log n}\\]exist?Conversely, if $h^{(m)}(n)$ is the maximal chromatic number of a graph on $n$ vertices with girth $>m$ then does\\[\\lim_{n\\to \\infty}\\frac{\\log h^{(m)}(n)}{\\log n}\\]exist, and what is its value? Original question: https://www.erdosproblems.com/626 The first part asks for convergence at each fixed chromatic number k≥4. The second includes every girth cutoff m. Odd cutoffs m≥3 use Erdős’s proposed exponent; the even-cutoff expression uses the convergence exponent of a series of finite Ramsey numbers, with its numerical evaluation open. The upper limit alone is insufficient."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet g (k n : ℕ) := sSup {r : ℕ | ∃ G : SimpleGraph (Fin n),\n  G.chromaticNumber = k ∧ (r : ℕ∞) < G.egirth}\nlet h (m n : ℕ) := sSup {k : ℕ | ∃ G : SimpleGraph (Fin n),\n  (m : ℕ∞) < G.egirth ∧ G.chromaticNumber = k}\nlet R (m t : ℕ) := ((Finset.range ((t+1).choose 2)).filter (fun n =>\n  ∃ G : SimpleGraph (Fin n), (m : ℕ∞) < G.egirth ∧ Gᶜ.CliqueFree t)).card\nlet beta (m : ℕ) := sInf {s : ℝ | 0 ≤ s ∧\n  Summable (fun j : ℕ => (R m (2^j) : ℝ) / (2 : ℝ)^(s * (j : ℝ)))}\nlet value (m : ℕ) : ℝ := if m ≤ 2 then 1 else\n  if Odd m then 2 / ((m : ℝ)+1) else 1 - 1 / beta m\n(∀ k : ℕ, 4 ≤ k → ∃ L : ℝ,\n  1 / (4 * Real.log k) ≤ L ∧ L ≤ 2 / Real.log ((k : ℝ)-2) ∧\n  Tendsto (fun n : ℕ => (g k n : ℝ) / Real.log n) atTop (nhds L)) ∧\n(∀ m t : ℕ, 3 ≤ m → 1 ≤ t → IsLeast\n  {n : ℕ | ∀ G : SimpleGraph (Fin n), (m : ℕ∞) < G.egirth → ¬Gᶜ.CliqueFree t} (R m t)) ∧\n(∀ m : ℕ, 3 ≤ m → 1 ≤ beta m ∧ beta m ≤ 2 ∧\n  limsup (fun n : ℕ => Real.log (h m n : ℝ) / Real.log n) atTop = 1 - 1 / beta m) ∧\n(∀ m : ℕ, Tendsto (fun n : ℕ => Real.log (h m n : ℝ) / Real.log n)\n  atTop (nhds (value m))) ∧\n(∀ m : ℕ, 4 ≤ m → Even m → 2 / ((m : ℝ)+2) ≤ value m ∧ value m ≤ 2 / (m : ℝ))\n)",
+        "source": "https://www.cambridge.org/core/journals/canadian-journal-of-mathematics/article/graph-theory-and-probability/154EF813293BC7D0652C4CBCD9D18E84",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P626.lean",
+        "module": "Conjectures.Erdos.P626",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p627",
         "statement": "letI := Classical.propDecidable;\nopen Filter SimpleGraph in\nopen scoped Topology Asymptotics in\nlet maxChromaticCliqueRatio (n : ℕ) : ℝ :=\n  ⨆ G : SimpleGraph (Fin n), (G.chromaticNumber.toNat : ℝ) / (G.cliqueNum : ℝ);\n∃ L : ℝ, Tendsto (fun n : ℕ ↦ maxChromaticCliqueRatio n / ((n : ℝ) / Real.logb 2 n ^ 2))\n      atTop (𝓝 L)",
         "plain_statement": {
@@ -44468,6 +44488,12 @@
             "id": "L-erdos-p624",
             "zh": "Erdős #624 · 集合族实现的交集模式",
             "en": "Erdős #624 · Main statement (erdos_624)",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p626",
+            "zh": "Erdős #626 · 固定色数的围长极限与固定围长的色数指数",
+            "en": "Erdős #626 · Girth limits at fixed chromatic number and chromatic exponents at fixed girth",
             "route_source": "problems"
           },
           {
