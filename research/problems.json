@@ -48829,21 +48829,21 @@
   },
   "neg-moments": {
     "title": {
-      "zh": "临界负矩与莫比乌斯和",
-      "en": "Critical negative moments and Möbius sums"
+      "zh": "黎曼猜想与莫比乌斯随机游走",
+      "en": "Riemann hypothesis and Möbius random walks"
     },
     "question": {
-      "zh": "能否在 RH / Dirichlet GRH 下闭合 ζ 与 L(s, χ) 的临界端点负矩，并端到端形式化 Mertens 函数、全模数 AP、BDH 方差与一致指数和的新纪录界？",
-      "en": "Can we close the critical-endpoint negative moments of ζ and L(s, χ) under RH / Dirichlet GRH and formally verify the resulting record bounds for Mertens sums, all-modulus APs, BDH variance, and uniform exponential sums?"
+      "zh": "如果黎曼猜想成立，按素因子个数奇偶交替取 ±1 的莫比乌斯函数，究竟能抵消得有多接近「公平抛硬币」？",
+      "en": "Assuming the Riemann hypothesis, how closely do the ±1 signs of the Möbius and Liouville functions cancel like a fair coin flip?"
     },
-    "formula": "I_{-1/2}(η,T) ≍ η^{-1/4},  |M(x)| ≪ √x exp(C√log x / log log x),  sup_α |T_μ(x,α)| ≪ x^{3/4}(log x)^{3/4}",
+    "formula": "|M(x)| = |∑_{n≤x} μ(n)| ≪ √x exp(C√log x / log log x),   sup_α |∑_{n≤x} μ(n)e(nα)| ≪ x^{3/4}(log x)^{3/4}",
     "summary": {
-      "zh": "四条路线 24 题（含 12 道零 RH/GRH 依赖的纯 Mathlib 基础题）。先闭合无条件解析底座与显式公式，再推进二分停止树临界负矩，最终闭合定理 1.1–1.7 的六大主目标。",
-      "en": "24 tasks across 4 routes (including 12 unconditional pure-Mathlib foundation tasks). Close the unconditional analytic core and Guinand–Weil explicit inequalities, advance to halving stopping-tree critical moments, and close the six flagship targets of Theorems 1.1–1.7."
+      "zh": "把每个无平方因子整数按素因子个数的奇偶标为 ±1，累加起来就是 Mertens 函数 M(x)；「M(x) 按 √x 附近波动」正是黎曼猜想的经典等价命题。本分站拆出 4 条路线 24 题，专门驯服 ζ 与 Dirichlet L 函数极小值造成的「临界负矩」尖峰，在 Lean 4 中端到端核验 Mertens/Liouville 和、全模等差数列与一致指数和的一组新纪录界。",
+      "en": "Labeling squarefree integers by ±1 according to the parity of their prime factors yields the Mertens sum M(x), whose square-root cancellation is famously equivalent to the Riemann hypothesis. Across 4 routes and 24 pure-Mathlib tasks, this desk tames extreme small values (critical negative moments) of ζ and Dirichlet L-functions to formally verify record RH/GRH bounds for M(x), Liouville sums, all-modulus arithmetic progressions, and uniform exponential sums."
     },
     "background": {
-      "zh": "上游仓库 Visio-Vanitas/neg-moments-grh 已在 Lean 4.36.0 + Mathlib fc4f59e5 下以零 sorry 核验 49 个文件 / 213 条核心代数与组合定理，并把全部剩余经典解析输入暴露为显式接口。本分站将这些解析缺口与主定理改写为纯 Mathlib 冻结陈述，覆盖临界端点 k=1/2（补全 BFH 2026）、RH 下 Mertens 界（超越 Balazard–de Roton 2010 与 BFH 2026）、GRH 下全模数 AP（超越 Ye 2014）与一致指数和（超越 Baker–Harman 1991）。",
-      "en": "The upstream companion Visio-Vanitas/neg-moments-grh already formalizes 49 files / 213 core algebraic and combinatorial theorems with zero sorry under Lean 4.36.0 + Mathlib fc4f59e5, exposing all remaining classical analytic inputs as typed interfaces. This desk translates those gaps and the six flagship targets into self-contained pure-Mathlib frozen statements surpassing BFH (2026), Balazard–de Roton (2010), Ye (2014), and Baker–Harman (1991)."
+      "zh": "黎曼猜想断言 M(x) = O(x^{1/2+ε})，但把 x^ε 压到多细一直是指数级难题：2010 年 Balazard–de Roton 给出 √x exp(C(log x)^{1/2}(log log x)^{5/2+ε})，2026 年 Bui–Florea–Heycock 将指数压至 (log x / log log x)^{1/2}。上游仓库 Visio-Vanitas/neg-moments-grh 已在 Lean 4.36.0 + Mathlib fc4f59e5 下以零 sorry 核验 49 个文件 / 213 条代数与组合定理；本分站将其余经典解析缺口与定理 1.1–1.7 的六大主目标改写为独立纯 Mathlib 题目，把 M(x) 指数继续推进 √(log log x) 因子，同时在 GRH 下把等差数列与一致指数和推至新界（超越 Ye 2014 与 Baker–Harman 1991）。",
+      "en": "While RH is equivalent to M(x) = O(x^{1/2+ε}), sharpening the subpolynomial factor is notoriously hard: Balazard–de Roton (2010) obtained √x exp(C(log x)^{1/2}(log log x)^{5/2+ε}), and Bui–Florea–Heycock (2026) improved the exponent to (log x / log log x)^{1/2}. Building on the 49-file / 213-theorem Lean 4.36.0 algebraic core in Visio-Vanitas/neg-moments-grh, this desk translates the remaining classical analytic gaps and six flagship targets (Theorems 1.1–1.7) into self-contained pure-Mathlib tasks, saving another √(log log x) factor in the Mertens exponent under RH and sharpening all-modulus APs and uniform exponential sums under GRH beyond Ye (2014) and Baker–Harman (1991)."
     },
     "materials": [
       {
@@ -49525,11 +49525,11 @@
       {
         "en": [
           "Unconditional analytic and combinatorial core",
-          "Nine unconditional pure-Mathlib lemmas requiring neither RH nor GRH: Euler–Maclaurin disk remainder, primitive character Gram identity, Fejér hybrid identity, Beurling–Selberg entire majorant, Euler divisor weights, rational-arc twisted weights, imprimitive Gauss-sum stratification, synchronized stopping-tree block algebra, and BDH regrouping."
+          "Unconditional foundations requiring neither RH nor GRH: carve a zero-free disk around s = 1, establish primitive-character Gram and Fejér hybrid mean-square identities, and prove nine pure-Mathlib lemmas covering Beurling–Selberg majorants, Euler divisor weights, rational-arc weights, Gauss-sum stratification, stopping-tree algebra, and BDH regrouping."
         ],
         "zh": [
           "无条件解析与组合底座",
-          "零 RH/GRH 依赖的 9 道纯 Mathlib 基础引理：Euler–Maclaurin 盘界、本原特征 Gram、Fejér 混合均值、Beurling–Selberg 整函数优控、欧拉除子权、有理弧扭曲权、非本原高斯和分层、同步停止树块代数与 BDH 分组重排。"
+          "这一步不假设黎曼猜想，先把所有无条件成立的工具打牢：在 s = 1 附近划出无零点圆盘，建立特征正交与 Fejér 窗均方恒等式，并完成 Beurling–Selberg 整函数优控、欧拉除子权、有理弧扭曲权、高斯和分层、停止树块代数与 BDH 分组重排等 9 道纯 Mathlib 基础引理。"
         ],
         "tasks": [
           {
@@ -49591,12 +49591,12 @@
       },
       {
         "en": [
-          "Guinand–Weil explicit inequality and truncated Perron",
-          "Unconditional truncated Perron formula for generalized Möbius sums and unit-normalized Guinand–Weil explicit inequalities for ζ(s) under RH and primitive L(s, χ) under Dirichlet GRH."
+          "Bridging primes and zeros: Guinand–Weil and truncated Perron",
+          "Translate arithmetic sums into complex-plane integrals and bound small values of ζ and L(s, χ) by short prime sums: the unconditional truncated Perron formula for generalized Möbius functions, together with unit-normalized Guinand–Weil explicit inequalities under RH and Dirichlet GRH."
         ],
         "zh": [
-          "显式公式与截断 Perron 底座",
-          "截断 Perron 实幂公式（无条件）及 RH/Dirichlet GRH 下 ζ(s) 与非主本原 L(s, χ) 的单位归一化 Guinand–Weil 显式不等式。"
+          "素数与零点的桥梁：显式公式与截断 Perron",
+          "把整数求和翻译成复平面上的 ζ 与 L 函数积分，再把「L 函数有多小」转化为对其素数和的精确控制：包含无条件广义莫比乌斯截断 Perron 公式，以及 RH / Dirichlet GRH 下 ζ(s) 与本原 L(s, χ) 的单位归一化 Guinand–Weil 显式不等式。"
         ],
         "tasks": [
           {
@@ -49628,12 +49628,12 @@
       },
       {
         "en": [
-          "Stopping-tree negative moments and critical endpoints",
-          "Unconditional tilted-Hoeffding moment bound for the halving stopping tree, single-line and single-modulus hybrid negative moments, and the critical-endpoint targets k=1/2 (RH) and all-conductor k=1 (Dirichlet GRH)."
+          "Taming extreme small values: stopping trees and critical negative moments",
+          "Near-zeros on tiny sets can blow up inverse powers (negative moments) of L-functions. Using a halving stopping tree and tilted Hoeffding bounds across prime scales, this route establishes single-line and density-free single-modulus hybrid bounds and targets the sharp critical endpoints k = 1/2 (RH) and all-conductor k = 1 (Dirichlet GRH)."
         ],
         "zh": [
-          "停止树负矩与临界端点目标",
-          "二分停止树倾斜 Hoeffding 矩界（无条件）、单线负矩、单模数混合负矩，以及临界端点 k=1/2（RH）与全导子 k=1（Dirichlet GRH）尖锐负矩目标定理。"
+          "驯服极小值尖峰：二分停止树与临界负矩",
+          "当 L 函数在极小测度的集合上贴近零点时，它的倒数幂（负矩）会被剧烈放大。本路线通过二分停止树与倾斜 Hoeffding 矩界逐级切分素数块，证明单线与单模无密度损失混合负矩，并直指临界端点 k = 1/2（RH）与全导子 k = 1（Dirichlet GRH）两大尖锐负矩定理。"
         ],
         "tasks": [
           {
@@ -49671,12 +49671,12 @@
       },
       {
         "en": [
-          "Contour shifts and Mertens / AP / exponential-sum closures",
-          "Unconditional oscillatory Mellin kernel decay, unweighted ζ-shift good height, and end-to-end target theorems for Mertens/Liouville sums (RH), all-modulus AP Möbius sums, uncentered BDH variance, and uniform exponential sums (Dirichlet GRH)."
+          "Headline closures: Mertens, arithmetic progressions, variance, and exponential sums",
+          "Convert critical negative moments into four flagship arithmetic bounds: unconditional oscillatory Mellin decay and unweighted good heights, leading to end-to-end Lean 4 closures for Mertens/Liouville sums (RH) and all-modulus APs, uncentered BDH variance, and uniform exponential sums (Dirichlet GRH)."
         ],
         "zh": [
-          "围道移动与莫比乌斯/指数和主定理闭合",
-          "振荡 Mellin 核衰减（无条件）、无权 ζ 移位好高度，以及 RH 下 Mertens/Liouville 和、Dirichlet GRH 下全模数 AP 莫比乌斯和、BDH 方差与一致指数和的端到端目标定理。"
+          "四大经典应用闭环：Mertens、等差数列、方差与指数和",
+          "将临界负矩转化为四个经典的算术主定理：包括无条件振荡 Mellin 核衰减与无权好高度选择，以及 RH 下 Mertens / Liouville 新纪录界、Dirichlet GRH 下全模数等差数列、非中心 BDH 方差与全频率一致指数和的端到端 Lean 4 闭合。"
         ],
         "tasks": [
           {
@@ -49722,21 +49722,21 @@
   },
   "sieve-parity": {
     "title": {
-      "zh": "陈氏筛法、自守色散与单点奇偶壁垒",
-      "en": "Chen sieves, automorphic dispersion, and single-target parity barriers"
+      "zh": "哥德巴赫 1+1 的奇偶壁垒与陈氏筛法",
+      "en": "Goldbach 1+1 parity barriers and Chen sieves"
     },
     "question": {
-      "zh": "能否从 Kloosterman 初等 Weil 界与固定级 Kuznetsov 几何边出发，端到端形式化光滑移动余数分布水平新纪录（107/189 与 139/228）、单点双线性反射 Chowla 与单点 Type-I 清零 / 奇偶容量壁垒？",
-      "en": "Can we formally close the smooth-moving level-of-distribution records (107/189 and 139/228), single-target bilinear reflected Chowla, and single-target Type-I clearance / parity capacity barriers starting from elementary Weil Kloosterman bounds and fixed-level Kuznetsov geometric estimates?"
+      "zh": "陈景润早在 1973 年就证明了「1+2」，为什么跨越最后一步到哥德巴赫「1+1」卡住了半个世纪？素数筛法的分布水平与奇偶壁垒究竟能推进和刻画到哪里？",
+      "en": "Why has the parity barrier blocked the final step from Chen’s 1+2 (1973) to Strong Goldbach 1+1 for over fifty years, and how far can sieve levels of distribution and single-target obstructions be pushed?"
     },
-    "formula": "θ_Gold = 107/189,  D⁺ = 7/12,  θ_twf = 139/228,  ‖S(m,n;c)‖ ≤ τ(c)√((m,n,c)c),  K ≪ H(log log H)²/(log H)³",
+    "formula": "N = p₁ + p₂  vs.  N = p + P₂;   θ_Gold = 107/189 > 249/448,   θ_twf = 139/228 > 3/5",
     "summary": {
-      "zh": "四条路线 17 题（含 14 道零 RH/GRH 依赖的无条件纯 Mathlib 题）。从 Kloosterman 扭转 CRT 与 Bombieri–Stepanov 初等 Weil 界起步，经 Hecke 裂分、旧形式正交与 Petersson/Kuznetsov 几何边，直抵光滑移动余数新世界纪录、单点 Titchmarsh/Ford 及单点 Type-I 清零与 Beurling 容量壁垒。",
-      "en": "17 tasks across 4 routes (including 14 unconditional pure-Mathlib tasks). Build from Kloosterman CRT and Bombieri–Stepanov elementary Weil bounds through Hecke splitting, oldform Gram floors, and Petersson/Kuznetsov geometric envelopes to smooth-moving dispersion records, single-target Titchmarsh/Ford, and Part-III Type-I clearance & Beurling capacity obstructions."
+      "zh": "本题组直接服务于哥德巴赫猜想（1+1），聚焦陈氏筛法面对的核心障碍——传统筛法天然分不清奇数个与偶数个素因子的「奇偶壁垒」。四条路线共 17 题（14 题无条件）：一边从 Kloosterman 和与自守谱工具出发，把光滑移动余数素数分布水平推至 107/189 与 139/228 两项无条件新纪录；另一边把单点 Type-I 清零极限与 Beurling 奇偶反模型精确地写进 Lean 4。",
+      "en": "Directly supporting the Strong Goldbach (1+1) program, this desk addresses the central obstacle behind Chen’s 1+2: the parity barrier, where classical sieves cannot distinguish an odd from an even number of prime factors. Across 4 routes and 17 tasks (14 unconditional), it builds from Kloosterman sums and automorphic trace bounds to formalize new unconditional smooth-moving distribution records (107/189 and 139/228), single-target shifted-prime bounds, and sharp Type-I clearance and Beurling parity obstructions in Lean 4."
     },
     "background": {
-      "zh": "上游配套仓库 Visio-Vanitas/goldbach-sieve-parity-toolkit（commit 45d84ca，Apache-2.0，Lean 4.36.0 + Mathlib fc4f59e5）已以零 sorry、标准三公理形式化 49 个文件 / 6,645 条本地定理（覆盖任意长度 D⁺(7/12) 尖锐极限、零 z₀ 有符号陈氏权 W̃_Chen、零松弛 6P₁ 对偶、5 行除数 Hecke 平方四阶矩、单点突破 H/log²H 的双线性反射 Chowla 1A/1B，以及参数化自守谱接口 AutomorphicInterfaces.lean），并附 14 套零依赖 Python/C++ 证书。本分站将剩余自守谱输入、光滑移位色散主目标、ZArith 2A/2B.1 解析输入以及 Part III 的 Type-I 清零与容量壁垒全部改写为纯 Mathlib 冻结命题（明确声明本分站未证明强哥德巴赫 1+1，奇偶壁垒仍在）。",
-      "en": "The upstream companion Visio-Vanitas/goldbach-sieve-parity-toolkit (commit 45d84ca, Apache-2.0, Lean 4.36.0 + Mathlib fc4f59e5) already verifies 49 files / 6,645 standard-axiom theorems with zero sorry (covering arbitrary-length sharp D⁺(7/12), zero-z₀ signed Chen weight W̃_Chen, zero-slack 6P₁ duals, the 5-line divisor Hecke-squaring fourth moment, end-to-end single-H reflected Chowla 1A/1B below H/log²H, and parameterized AutomorphicInterfaces.lean) plus 14 zero-dependency Python/C++ suites. This desk decomposes the remaining automorphic/dispersion inputs, ZArith 2A/2B.1 closures, and Part-III Type-I clearance & capacity barriers into 17 pure-Mathlib tasks (explicitly noting net distance to Strong Goldbach 1+1 remains 0)."
+      "zh": "Selberg 在上世纪中叶揭示了筛法奇偶壁垒：单靠整除信息无法区分素数（1 个素因子）与半素数（2 个素因子），因此陈景润 1973 年停在 N = p + P₂。上游仓库 Visio-Vanitas/goldbach-sieve-parity-toolkit（Apache-2.0，Lean 4.36.0 + Mathlib fc4f59e5）已零 sorry 核验 49 个文件 / 6,645 条基础定理；本分站将其余 17 项核心谱输入、分布水平世界纪录（超越 Assing–Blomer–Li 249/448、Maynard 3/5 与 Lichtman 153/256）及奇偶容量反例改写为独立纯 Mathlib 题目。本分站明确不声称证明强哥德巴赫 1+1，且这 17 题完结后不再扩编，后续 1+1 拆题统一归入 goldbach 主站路线。",
+      "en": "Selberg’s parity barrier explains why divisor information alone cannot separate primes from semiprimes, halting Chen’s 1973 theorem at N = p + P₂. Building on the 49-file / 6,645-theorem Lean 4.36.0 toolkit Visio-Vanitas/goldbach-sieve-parity-toolkit, this self-contained 17-task desk translates the remaining Kloosterman/automorphic bounds, smooth-moving distribution records (surpassing Assing–Blomer–Li 249/448, Maynard 3/5, and Lichtman 153/256), and parity capacity obstructions into pure-Mathlib tasks. It explicitly does not claim Strong Goldbach 1+1; once these 17 tasks finish, all further 1+1 sieve and parity routes will live directly under the main goldbach desk."
     },
     "materials": [
       {
@@ -49758,12 +49758,12 @@
     "roadmap": [
       {
         "en": [
-          "Kloosterman sums and elementary Weil bounds",
-          "Five unconditional pure-Mathlib foundation tasks: twisted CRT multiplicativity of Kloosterman sums, prime-modulus Weil bound via Bombieri–Stepanov, prime-power stationary-phase lifting, general-modulus Weil bound, and Kuznetsov Bessel transform decay."
+          "Oscillatory arithmetic foundations: Kloosterman sums and Weil bounds",
+          "Controlling prime distribution beyond square-root cancellation relies on bounding modular reciprocal exponential sums (Kloosterman sums). These five unconditional pure-Mathlib tasks build the chain from scratch: twisted CRT multiplicativity, prime-modulus Weil bounds via Bombieri–Stepanov, prime-power stationary phase, general-modulus Weil–Estermann bounds, and Kuznetsov Bessel transform decay."
         ],
         "zh": [
-          "Kloosterman 和与初等 Weil 界",
-          "零 RH/GRH 依赖的 5 道纯 Mathlib 基础题：Kloosterman 和的扭转 CRT 乘性、Bombieri–Stepanov 初等素数模 Weil 界、素数幂静止相界、一般模完整 Weil 界，以及 Kuznetsov 贝塞尔核的精确衰减界。"
+          "算术振荡的基石：Kloosterman 和与初等 Weil 界",
+          "研究素数在等差数列中如何避免共振，底层都要控制模倒数构成的振荡指数和（Kloosterman 和）。这 5 道零 RH/GRH 依赖的纯 Mathlib 题从零搭起完整链条：互素模扭转 CRT 乘性、Bombieri–Stepanov 初等素数模 Weil 界、素数幂静止相界、一般模完整 Weil 界，以及 Kuznetsov 贝塞尔变换核的精确衰减。"
         ],
         "tasks": [
           {
@@ -49801,12 +49801,12 @@
       },
       {
         "en": [
-          "Hecke multiplicativity, oldform orthogonality, and trace-formula geometric bounds",
-          "Four unconditional core tasks: Hecke multiplicative Möbius splitting and squaring, squarefree oldform Gram spectral floor, holomorphic Petersson Kloosterman tail envelope, and the coprime fixed-level Kuznetsov geometric-side second-moment envelope."
+          "Automorphic spectrum to sieve errors: Hecke splitting, oldforms, and trace bounds",
+          "Automorphic spectral theory converts bilinear sieve errors into orthogonality of Hecke eigenvalues. These four unconditional tasks establish the spectral backbone: Hecke multiplicative Möbius splitting and squaring, squarefree oldform Gram spectral floors, holomorphic Petersson Kloosterman tail envelopes, and coprime fixed-level Kuznetsov geometric second-moment bounds."
         ],
         "zh": [
-          "Hecke 乘性、旧形式正交与谱迹几何边",
-          "零 RH/GRH 依赖的 4 道核心题：Hecke 乘性裂分与平方恒等式、无平方因子旧形式 Gram 矩阵谱下界、全纯 Petersson 迹公式 Kloosterman 尾项包络，以及互素固定级 Kuznetsov 几何边二阶矩界。"
+          "从自守谱到筛法误差：Hecke 裂分、旧形式与迹公式",
+          "自守形式谱理论把双线性算术误差转化为模形式特征值（Hecke 本征值）的正交分析。这 4 道无条件核心题给出完整谱底座：Hecke 乘性裂分与平方恒等式、无平方因子旧形式 Gram 矩阵谱下界、全纯 Petersson 迹公式 Kloosterman 尾项包络，以及互素固定级 Kuznetsov 几何边二阶矩界。"
         ],
         "tasks": [
           {
@@ -49838,24 +49838,24 @@
       },
       {
         "en": [
-          "Smooth-moving dispersion records and single-target bilinear reflected Chowla",
-          "Four flagship targets: unconditional smooth-moving dispersion records 107/189 (2-wf, beating ABL 249/448 and Zhu 505/896) and 139/228 (triply wf, beating Maynard 3/5 and Lichtman 153/256), plus GRH closures of single-target signed k-fold Goldbach–Titchmarsh (2A) and multiplicity-weighted Ford divisor parity (Cor 2B.1)."
+          "Prime distribution records and single-target shifted-prime cancellation",
+          "How large a modulus a sieve can resolve (the level of distribution θ) governs its power. These four flagship targets unconditionally push smooth-moving prime levels of distribution to 107/189 (beating ABL 249/448 and Zhu 505/896) and 139/228 (beating Maynard 3/5 and Lichtman 153/256), while closing single-target signed k-fold Goldbach–Titchmarsh sums and Ford divisor parity under GRH."
         ],
         "zh": [
-          "光滑移位色散世界纪录与单点双线性反射 Chowla",
-          "4 道旗舰主目标：光滑移动余数 2-良可分 107/189（超越 ABL 249/448 与 Zhu 505/896）与三可分 139/228（超越 Maynard 3/5 与 Lichtman 153/256）两项无条件世界纪录，以及 GRH 下单点有符号 k 重 Goldbach–Titchmarsh（2A）与 Ford 除数奇偶性（Cor 2B.1）闭合。"
+          "素数分布水平新纪录与单点移位素数抵消",
+          "筛法能看清多大模数的素数分布（分布水平 θ），直接决定陈氏筛法的威力。这 4 道旗舰主目标一方面无条件刷新光滑移动余数分布水平至 107/189（超越 ABL 249/448 与 Zhu 505/896）和 139/228（超越 Maynard 3/5 与 Lichtman 153/256），另一方面在 GRH 下闭合单个目标偶数上的有符号 k 重 Goldbach–Titchmarsh 除数和与 Ford 除数奇偶抵消。"
         ],
         "tasks": [
           {
             "id": "L-sieve-parity-ford-divisor-parity-grh-closure",
-            "zh": "主目标（Z-ARITH-K 推论 2B.1）· GRH 下单点移位素数 Ford 中段除数重数奇偶抵消",
-            "en": "Target (Z-ARITH-K Corollary 2B.1) · Multiplicity-weighted Ford divisor parity for shifted primes under GRH",
+            "zh": "主目标 · GRH 下单点移位素数 Ford 中段除数重数的奇偶抵消",
+            "en": "Target · Multiplicity-weighted Ford divisor parity for shifted primes at a single even target under GRH",
             "route_source": "03-smooth-dispersion-and-zarith"
           },
           {
             "id": "L-sieve-parity-signed-titchmarsh-grh-closure",
-            "zh": "主目标（Z-ARITH-K 定理 2A）· GRH 下单点有符号 k 重 Goldbach–Titchmarsh 除数和界",
-            "en": "Target (Z-ARITH-K Theorem 2A) · Single-H signed k-fold Goldbach–Titchmarsh bound under Dirichlet GRH",
+            "zh": "主目标 · GRH 下单点有符号 k 重 Goldbach–Titchmarsh 除数和界",
+            "en": "Target · Single-target signed k-fold Goldbach–Titchmarsh divisor bound under Dirichlet GRH",
             "route_source": "03-smooth-dispersion-and-zarith"
           },
           {
@@ -49875,36 +49875,36 @@
       },
       {
         "en": [
-          "Single-target Type-I clearance and parity capacity barriers",
-          "Formalizing Part III of the upstream toolkit in Lean 4 (3 unconditional + 1 GRH): unconditional double-large-sieve all-even Type-I clearance (Z9), GRH real-Chen HB3 Type-I closure (W18), unconditional Beurling sparse-swap capacity obstruction (U4 B1–B3), and the pure-prime 2 vs 4/3 cap split with free-b(1) primorial refutation."
+          "Mapping the parity barrier: single-target Type-I clearance and Beurling obstructions",
+          "Progress on Strong Goldbach 1+1 requires knowing both which error terms are completely cleared and which models provoke an unconditional obstruction. These four tasks (three unconditional) formalize double-large-sieve Type-I clearance for all even N, GRH real-Chen Type-I closure up to all θ < 1, unconditional Beurling sparse-swap capacity obstructions, and the pure-prime 2 vs 4/3 cap split with primorial convolution refutation."
         ],
         "zh": [
-          "单点 Type-I 清零与奇偶容量壁垒",
-          "将上游工具包 Part III 的 4 项核心定理全面 Lean 4 化（含 3 道无条件题）：无条件双大筛全偶数 Type-I 清零（Z9）、GRH 下真实 Rosser–Iwaniec 陈氏权 HB3 Type-I 闭合（W18）、Beurling 稀疏合数替换无条件容量矛盾（U4 B1–B3），以及纯素数重加权 2 vs 4/3 劈裂与自由 b(1) 卷积归零反例。"
+          "看清奇偶壁垒的边界：单点 Type-I 清零与 Beurling 反模型",
+          "推进哥德巴赫 1+1 既要知道「哪些误差项已经彻底打穿」，也要知道「哪种模型本身注定跨不过壁垒」。这 4 道题（3 题无条件）分别形式化：无条件全偶数双大筛 Type-I 误差清零、GRH 下真实陈氏权至全指数 θ < 1 的 Type-I 闭合、Beurling 稀疏合数替换反模型的无条件容量矛盾，以及纯素数重加权 2 vs 4/3 劈裂与卷积归零反例。"
         ],
         "tasks": [
           {
             "id": "L-sieve-parity-u4-beurling-capacity-obstruction",
-            "zh": "主目标（Wave-20 U4 定理 B1–B3）· Beurling 0–1 稀疏合数替换反模型的无条件容量矛盾定理",
-            "en": "Target (Wave-20 U4 Theorems B1–B3) · Unconditional capacity obstruction for 0–1 sparse Beurling prime swaps",
+            "zh": "主目标 · Beurling 0–1 稀疏合数替换反模型的无条件奇偶容量矛盾定理",
+            "en": "Target · Unconditional parity capacity obstruction for 0–1 sparse Beurling prime-swap models",
             "route_source": "04-type1-clearance-and-capacity"
           },
           {
             "id": "L-sieve-parity-u4-pure-prime-cap-split",
-            "zh": "纯素数重加权容量不等式与自由 b(1) 素数阶乘卷积比归零引理（Wave-20 U4 4A & C3）",
-            "en": "Pure-prime reweighting cap bounds and free-b(1) convolution ratio vanishing lemma (Wave-20 U4 4A & C3)",
+            "zh": "纯素数重加权容量 2 vs 4/3 劈裂不等式与自由权素数阶乘卷积归零引理",
+            "en": "Pure-prime reweighting 2 vs 4/3 capacity split and free-weight primorial convolution vanishing lemma",
             "route_source": "04-type1-clearance-and-capacity"
           },
           {
             "id": "L-sieve-parity-w18-real-chen-hb3-type1-closure",
-            "zh": "主目标（Wave-18 Eq. (9)）· GRH 下单点真实陈氏权（至任意 D = H^θ, θ < 1）HB3 Type-I 完整闭合",
-            "en": "Target (Wave-18 Eq. 9) · GRH closure of real-Chen HB3 Type-I sums up to D = H^θ (all θ < 1)",
+            "zh": "主目标 · GRH 下单点真实陈氏权（至任意 D = H^θ, θ < 1）的 Type-I 误差完整闭合",
+            "en": "Target · GRH closure of real-Chen Type-I sieve sums at a single target up to all D = H^θ (θ < 1)",
             "route_source": "04-type1-clearance-and-capacity"
           },
           {
             "id": "L-sieve-parity-z9-unconditional-type1-clearance",
-            "zh": "主目标（Track Z9 定理 Z9-1）· 无条件全偶数双大筛 Type-I 双中心方差清零定理",
-            "en": "Target (Track Z9 Theorem Z9-1) · Unconditional double-large-sieve Type-I clearance for all even N",
+            "zh": "主目标 · 无条件全偶数双大筛 Type-I 双中心方差清零定理",
+            "en": "Target · Unconditional double-large-sieve Type-I clearance for every even target N",
             "route_source": "04-type1-clearance-and-capacity"
           }
         ],
@@ -50149,8 +50149,8 @@
         "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/ZArith/SignedTitchmarshFord.lean",
         "statement": "letI := Classical.propDecidable; (∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∀ (ε : ℝ), 0 < ε → ε < 1 → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 2 ≤ H0 ∧ ∀ H : ℕ, Even H → H0 ≤ (H : ℝ) → let tauMid (n : ℕ) : ℕ := (n.divisors.filter (fun d => Real.sqrt (H : ℝ) ≤ (d : ℝ) ∧ (d : ℝ) ≤ 2 * Real.sqrt (H : ℝ))).card; |∑ p ∈ (Finset.Ioo 1 H).filter Nat.Prime, (ArithmeticFunction.moebius (H - p) : ℝ) * (tauMid (H - p) : ℝ)| ≤ C * (((Finset.Ioo 1 H).filter Nat.Prime).card : ℝ) / (Real.log (H : ℝ)) ^ (1 - ε)",
         "plain_statement": {
-          "zh": "主目标（Z-ARITH-K 推论 2B.1）· GRH 下单点移位素数 Ford 中段除数重数奇偶抵消",
-          "en": "Target (Z-ARITH-K Corollary 2B.1) · Multiplicity-weighted Ford divisor parity for shifted primes under GRH"
+          "zh": "主目标 · GRH 下单点移位素数 Ford 中段除数重数的奇偶抵消",
+          "en": "Target · Multiplicity-weighted Ford divisor parity for shifted primes at a single even target under GRH"
         },
         "brief": {
           "zh": "消解上游 `ZArith.FordAnalyticInput` 的完整 GRH 闭合目标：证明对单个固定偶数 `H`，中段除数重数加权移位莫比乌斯和满足 `|∑_{p<H} μ(H-p) τ_{[√H,2√H]}(H-p)| ≪ π_<(H)/(log H)^{1-ε}`（远超 Ford 2008 经典的 `(log H)^{-δ}` 密度尺度）。思路：把 `d ∈ [√H, 2√H]` 写成 `H - p = d m`（`m ~ √H`），展开 `μ(d m) = μ(d) μ(m) 1_{(d,m)=1}` 并经由上游 `ford_dyadic_reduction` 对接带除数权的窄窗 2B 估计与互素恢复。本陈述显式保留 Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌上游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
@@ -50176,8 +50176,8 @@
         "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/ZArith/SignedTitchmarshFord.lean",
         "statement": "letI := Classical.propDecidable; (∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∀ (k : ℕ) (ε : ℝ), 1 ≤ k → 0 < ε → ε < 1 → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 2 ≤ H0 ∧ ∀ H : ℕ, Even H → H0 ≤ (H : ℝ) → let tauK : ℕ → ℕ := Nat.rec (motive := fun _ => ℕ → ℕ) (fun n => if n = 1 then 1 else 0) (fun _ prev n => ∑ d ∈ n.divisors, prev (n / d)) k; |∑ p ∈ (Finset.Ioo 1 H).filter Nat.Prime, (ArithmeticFunction.moebius (H - p) : ℝ) * ((tauK (H - p) : ℕ) : ℝ)| ≤ C * (H : ℝ) * (Real.log (H : ℝ)) ^ (((k : ℝ) / 2) - 2 + ε) ∧ |∑ p ∈ (Finset.Ioo 1 H).filter Nat.Prime, (ArithmeticFunction.liouville (H - p) : ℝ) * ((tauK (H - p) : ℕ) : ℝ)| ≤ C * (H : ℝ) * (Real.log (H : ℝ)) ^ (((k : ℝ) / 2) - 2 + ε)",
         "plain_statement": {
-          "zh": "主目标（Z-ARITH-K 定理 2A）· GRH 下单点有符号 k 重 Goldbach–Titchmarsh 除数和界",
-          "en": "Target (Z-ARITH-K Theorem 2A) · Single-H signed k-fold Goldbach–Titchmarsh bound under Dirichlet GRH"
+          "zh": "主目标 · GRH 下单点有符号 k 重 Goldbach–Titchmarsh 除数和界",
+          "en": "Target · Single-target signed k-fold Goldbach–Titchmarsh divisor bound under Dirichlet GRH"
         },
         "brief": {
           "zh": "消解上游 `ZArith.TitchmarshAnalyticInput` 的完整 GRH 闭合目标：在单个固定偶数 `H` 上对任意 `k ≥ 1` 证得 `∑_{p<H} g(H-p) τ_k(H-p) ≪ H (log H)^{k/2 - 2 + ε}`（相对平凡主项 `H (log H)^{k - 2}` 节省 `k/2` 整幂对数！）。思路：复用上游 `ZArith/SignedTitchmarshFord.lean` 已证的例外集幂集分解，补齐互素 Bombieri–Vinogradov、Selberg/Brun 多变量例外集界与典型部分的双线性反射 Chowla 归约（可复用站内已验 `SharpMultiplicativeLargeSieve` 与 `ChowlaTypicalMoebiusCancellation`）。本陈述显式保留 Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌上游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
@@ -50254,8 +50254,8 @@
         "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w20_u4_capacity.py",
         "statement": "letI := Classical.propDecidable; ∀ (C0 : ℝ), 0 ≤ C0 → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 4 ≤ H0 ∧ ∀ (H : ℕ) (D_H A_H : Finset ℕ), Even H → H0 ≤ (H : ℝ) → (∀ p ∈ D_H, p.Prime ∧ p < H) → (∀ a ∈ A_H, 2 ≤ a ∧ a < H ∧ ¬ a.Prime) → D_H.card = A_H.card → (let S : Finset ℕ := ((Finset.Ioo 1 H).filter Nat.Prime \\ D_H) ∪ A_H; ∀ x ∈ S, ∀ y ∈ S, x + y ≠ H) → (∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), (q : ℝ) ≤ Real.sqrt (H : ℝ) → ‖(∑ a ∈ A_H, χ (a : ZMod q)) - (∑ p ∈ D_H, χ (p : ZMod q))‖ ≤ Real.sqrt (H : ℝ) * (Real.log (H : ℝ)) ^ C0) → (D_H.card : ℝ) ≤ C * (H : ℝ) * (Real.log (Real.log (H : ℝ))) ^ 2 / (Real.log (H : ℝ)) ^ 3",
         "plain_statement": {
-          "zh": "主目标（Wave-20 U4 定理 B1–B3）· Beurling 0–1 稀疏合数替换反模型的无条件容量矛盾定理",
-          "en": "Target (Wave-20 U4 Theorems B1–B3) · Unconditional capacity obstruction for 0–1 sparse Beurling prime swaps"
+          "zh": "主目标 · Beurling 0–1 稀疏合数替换反模型的无条件奇偶容量矛盾定理",
+          "en": "Target · Unconditional parity capacity obstruction for 0–1 sparse Beurling prime-swap models"
         },
         "brief": {
           "zh": "无条件（零 GRH！）单点奇偶障碍主定理，将上游 `verify_w20_u4_capacity.py`（Section 4B）Lean 4 化：即使一个 0–1 稀疏合数替换 `S = (ℙ_{<H} \\ D_H) ∪ A_H` 消灭了全部 `p + q = H` 素数对且通过直至 `q ≤ √H` 全部 Dirichlet 特征的平方根检验 `B ≤ √H (log H)^{C₀}`，二维 Selberg 上界筛仍无条件强迫交换规模 `K = |D_H| ≪ H (log log H)² / (log H)³ = o(H / log² H)`——超粗糙合数池容量先天缺一个 `log H` 因子！思路：取截断 `y = (log H)^{C₀ + 4}`，将 `A_H` 分为含 `≤ y` 小素因子部分（借模 `p ≤ y` 特征差受 `π(y)(4B + log H)/log(H/2)` 控制）与 `y`-粗糙合数部分（受二维 Selberg 上界筛 `≪ S'_H H (1 + log(√H/y))/L³` 控制）。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
@@ -50277,8 +50277,8 @@
         "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w20_u4_capacity.py",
         "statement": "letI := Classical.propDecidable; ∀ (H : ℕ) (w : ℕ → ℝ) (M : ℝ), Even H → 4 ≤ H → 0 ≤ M → (∀ p : ℕ, p.Prime → p < H → 0 ≤ w p ∧ w p ≤ M) → (∀ p : ℕ, p.Prime → p < H → (H - p).Prime → w p = 0) → let P := (Finset.Ioo 1 H).filter Nat.Prime; let G := P.filter (fun p => (H - p).Prime); let P_lo := P.filter (fun p => 2 * p ≤ H); let G_lo := G.filter (fun p => 2 * p ≤ H); (∑ p ∈ P, w p * Real.log (p : ℝ) ≤ M * ((∑ p ∈ P, Real.log (p : ℝ)) - ∑ p ∈ G, Real.log (p : ℝ))) ∧ (∑ p ∈ P_lo, w p * Real.log (p : ℝ) ≤ M * ((∑ p ∈ P_lo, Real.log (p : ℝ)) - ∑ p ∈ G_lo, Real.log (p : ℝ))) ∧ (∀ ε : ℝ, 0 < ε → ∃ D : ℕ, 2 ≤ D ∧ ∃ b : ℕ → ℝ, (∀ d : ℕ, 1 ≤ d → d ≤ D → 0 ≤ b d) ∧ b 1 > 0 ∧ (∑ p ∈ (Finset.Icc 1 D).filter Nat.Prime, b p) ≤ ε * (∑ d ∈ Finset.Icc 1 D, b d))",
         "plain_statement": {
-          "zh": "纯素数重加权容量不等式与自由 b(1) 素数阶乘卷积比归零引理（Wave-20 U4 4A & C3）",
-          "en": "Pure-prime reweighting cap bounds and free-b(1) convolution ratio vanishing lemma (Wave-20 U4 4A & C3)"
+          "zh": "纯素数重加权容量 2 vs 4/3 劈裂不等式与自由权素数阶乘卷积归零引理",
+          "en": "Pure-prime reweighting 2 vs 4/3 capacity split and free-weight primorial convolution vanishing lemma"
         },
         "brief": {
           "zh": "无条件纯 Mathlib 引理（对应上游 `verify_w20_u4_capacity.py` Section 4A & 4C）：前两项给出零哥德巴赫纯素数重加权在全窗与下半窗上的精确对偶上界（配 Selberg 平方筛即立推 `M_min ≥ (1 - θ/2)⁻¹ → 2` 对称/半窗 vs `M_min ≥ (1 - θ/4)⁻¹ → 4/3` 自由全窗的精确劈裂）；第三项证出一旦放开 `b(1) > 0`，素数质量与全除数质量之比可任意趋近于 `0`（由非负凸差或 `b_d = (μ * log^k)(d)` 在素数阶乘子列上实现）。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
@@ -50304,8 +50304,8 @@
         "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w18_hb3_typeI.py",
         "statement": "letI := Classical.propDecidable; (∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∀ (θ ε : ℝ), 0 < θ → θ < 1 → 0 < ε → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 2 ≤ H0 ∧ ∀ (H : ℕ) (z D : ℝ) (c : ℕ → ℝ), Even H → H0 ≤ (H : ℝ) → 1 ≤ z → z ≤ (H : ℝ) ^ (1 / 3 : ℝ) → 1 ≤ D → D ≤ (H : ℝ) ^ θ → (∀ r : ℕ, 1 ≤ r → |c r| ≤ (H : ℝ) ^ (ε / 4)) → let W (m : ℕ) : ℝ := ∑ r ∈ (Finset.Icc 1 ⌊D⌋₊).filter (fun r => r ∣ m), c r; |∑ n ∈ Finset.Icc 1 ⌊z⌋₊, (ArithmeticFunction.moebius n : ℝ) * Real.log (n : ℝ) * W (H - n) * (ArithmeticFunction.liouville (H - n) : ℝ)| ≤ C * (H : ℝ) ^ (1 / 2 + ε) * (z + Real.sqrt D)",
         "plain_statement": {
-          "zh": "主目标（Wave-18 Eq. (9)）· GRH 下单点真实陈氏权（至任意 D = H^θ, θ < 1）HB3 Type-I 完整闭合",
-          "en": "Target (Wave-18 Eq. 9) · GRH closure of real-Chen HB3 Type-I sums up to D = H^θ (all θ < 1)"
+          "zh": "主目标 · GRH 下单点真实陈氏权（至任意 D = H^θ, θ < 1）的 Type-I 误差完整闭合",
+          "en": "Target · GRH closure of real-Chen Type-I sieve sums at a single target up to all D = H^θ (θ < 1)"
         },
         "brief": {
           "zh": "将上游 `verify_w18_hb3_typeI.py` 的核心 GRH 正定理 Lean 4 化：对单个固定大偶数 `H`、任意 `z ≤ H^{1/3}` 以及任意至多 `D = H^θ`（`θ < 1`，覆盖真实 Rosser–Iwaniec 陈氏层级 `D = H^{3/5}`，此时给出 `H^{5/6+ε} ≪ H/log H`）的除数权，彻底闭合整个 HB3 Type-I 项。思路：利用完全乘性拆开 `λ(H - n) = λ(r) λ((H - n)/r)`，按 `g = gcd(r, H)` 精确分层，以特征正交切换至 `L(s, χ)⁻¹` 的 Perron 围道移至 `Re s = 1/2 + δ`，联合原特征乘性大筛（可复用 `SharpMultiplicativeLargeSieve`）即可得出 `H^{1/2+ε}(z + √D)`。本陈述显式保留 Dirichlet GRH 前提；生产环境已开放 `grh_show_term`（可 `import Main` 使用），直接把该前提作为假设证明可同时无损回灌上游形式化仓库。 可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
@@ -50329,8 +50329,8 @@
         "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_z9_typeI_clearance.py",
         "statement": "letI := Classical.propDecidable; ∀ (δ A C_coef : ℝ) (k : ℕ), 0 < δ → δ < 1 / 2 → 0 < A → 0 ≤ C_coef → ∃ B K N0 : ℝ, 0 < B ∧ 0 < K ∧ Real.exp 2 ≤ N0 ∧ ∀ (N M L : ℕ) (c : ℕ → ℝ), Even N → N0 ≤ (N : ℝ) → (N : ℝ) ^ δ ≤ (M : ℝ) → (N : ℝ) ^ δ ≤ (L : ℝ) → (M : ℝ) * (L : ℝ) ≤ (N : ℝ) / 4 → (∀ r : ℕ, 1 ≤ r → |c r| ≤ ((Nat.divisors r).card : ℝ) ^ k * (Real.log (N : ℝ)) ^ C_coef) → let D : ℕ := ⌊Real.sqrt ((M * L : ℕ) : ℝ) / (Real.log (N : ℝ)) ^ B⌋₊; let A_D (m n : ℕ) : ℝ := ∑ r ∈ (Finset.Icc 1 D).filter (fun r => r ∣ (N - m * n)), c r; let μM : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), ∑ n ∈ Finset.Ioc L (2 * L), A_D m n) / ((M * L : ℕ) : ℝ); let muN (n : ℕ) : ℝ := (ArithmeticFunction.moebius n : ℝ); let colMean (n : ℕ) : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), A_D m n) / (M : ℝ); let rowMean (m : ℕ) : ℝ := (∑ n ∈ Finset.Ioc L (2 * L), A_D m n) / (L : ℝ); (∑ m ∈ Finset.Ioc M (2 * M), (∑ n ∈ Finset.Ioc L (2 * L), (A_D m n - rowMean m - colMean n + μM) * muN n) ^ 2) / (M : ℝ) ≤ K * ((L : ℝ) ^ 2) / (Real.log (N : ℝ)) ^ A",
         "plain_statement": {
-          "zh": "主目标（Track Z9 定理 Z9-1）· 无条件全偶数双大筛 Type-I 双中心方差清零定理",
-          "en": "Target (Track Z9 Theorem Z9-1) · Unconditional double-large-sieve Type-I clearance for all even N"
+          "zh": "主目标 · 无条件全偶数双大筛 Type-I 双中心方差清零定理",
+          "en": "Target · Unconditional double-large-sieve Type-I clearance for every even target N"
         },
         "brief": {
           "zh": "完全无条件（零 GRH！）核心主目标，将上游 `verify_z9_typeI_clearance.py` 对应的解析定理全面 Lean 4 化：对所有大偶数 `N`（含非互素 `gcd(r,N)>1` 精确分层）及任意幂次盒 `M, L ≥ N^δ, M L ≤ N/4`，把全部截断除数 Type-I 矩阵 `A_D(m,n)`（至 `D ≤ √(ML)/(log N)^B`）的双中心化行和方差压至 `O(L² / (log N)^A)`，彻底清零 Type-I，只留 6 变量纯 Type-II 硬核。思路：Hölder 化一次矩 + 除数截断 + 精确 `(a,b,t,P)` 非互素分层 + 双本原乘法大筛（可直接复用站内已验 `SharpMultiplicativeLargeSieve`）+ 缺素因子一致 Siegel–Walfisz。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
