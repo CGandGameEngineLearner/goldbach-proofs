@@ -21031,6 +21031,175 @@
       "route_source": "frontier-moment-antispike"
     },
     {
+      "id": "L-goldbach-b11-deep-far-cofactors",
+      "plain_statement": {
+        "zh": "B11 远长因子的深次弧余项",
+        "en": "B11 deep minor far-cofactor residual"
+      },
+      "brief": {
+        "zh": "在严格超过同一间距阈值的区域保留原目标相位。将已控低频与自然高度的剩余频率分别核算。",
+        "en": "Retain the target phase above the same threshold. Account for the controlled low frequencies and the remainder at natural height."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => Int.natAbs (((r.1 / r.2.1 : ℕ) : ℤ) - ((t.1 / t.2.1 : ℕ) : ℤ)) ≤ ⌊(n : ℝ) ^ (23 / 32 : ℝ)⌋₊\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (U n) (B₁ n), ∑ t ∈ A n (U n) (B₁ n),\n        if ¬ selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b1-b1",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
+      "file": "lean/Conjectures/Goldbach/B11DeepFarCofactors.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix",
+      "imports": []
+    },
+    {
+      "id": "L-goldbach-b11-deep-near-cofactors",
+      "plain_statement": {
+        "zh": "B11 近长因子的深次弧余项",
+        "en": "B11 deep minor near-cofactor residual"
+      },
+      "brief": {
+        "zh": "保留冻结第一带的 Möbius 与 von Mangoldt 权。先控制间距不超过 n^(23/32) 的精确加和，再核对同一区域的宽弧修正。",
+        "en": "Keep the first-band weights. Control the exact near-gap coefficient up to n^(23/32) and the wide-arc correction on that same set."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => Int.natAbs (((r.1 / r.2.1 : ℕ) : ℤ) - ((t.1 / t.2.1 : ℕ) : ℤ)) ≤ ⌊(n : ℝ) ^ (23 / 32 : ℝ)⌋₊\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (U n) (B₁ n), ∑ t ∈ A n (U n) (B₁ n),\n        if selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b1-b1",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
+      "file": "lean/Conjectures/Goldbach/B11DeepNearCofactors.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix",
+      "imports": []
+    },
+    {
+      "id": "L-goldbach-b12-secondary-vaughan-bilateral",
+      "plain_statement": {
+        "zh": "B12 双侧二次 Vaughan 余项",
+        "en": "B12 bilateral secondary Vaughan residual"
+      },
+      "brief": {
+        "zh": "只在两侧替换长权为二次 Vaughan 余项，两份冻结短权和逐偶数的目标都保留。",
+        "en": "Take the secondary Vaughan remainder on both long sides and retain both frozen short weights and the individual even target."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let S := fun (n : ℕ) (v : ℕ → ℝ) (t : ℝ) =>\n      ∑ k ∈ Finset.range (n + 1), (v k : ℂ) * E ((k : ℝ) * t)\n    let J := fun (n : ℕ) (u v : ℕ → ℝ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => S n u x * S n v x * E (-(n : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let coeff := fun (n lo hi : ℕ) (v : ℕ → ℝ) (m : ℕ) =>\n      ∑ a ∈ m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a),\n        (∑ d ∈ a.divisors.filter (fun d => U n < d), μ d) * v (m / a)\n    let M := (ArithmeticFunction.moebius : ArithmeticFunction ℝ)\n    let mangoldt : ArithmeticFunction ℝ := ArithmeticFunction.vonMangoldt\n    let zeta : ArithmeticFunction ℝ := (ArithmeticFunction.zeta : ArithmeticFunction ℝ)\n    let trunc : ArithmeticFunction ℝ → ℕ → ArithmeticFunction ℝ := fun f D =>\n      ⟨fun k => if k ≤ D then f k else 0, by simp⟩\n    let L := fun n : ℕ =>\n      (show ArithmeticFunction ℝ from\n        trunc M (U n) * ArithmeticFunction.log - (trunc M (U n) * trunc mangoldt (U n)) * zeta +\n          trunc mangoldt (U n))\n    let R := fun n : ℕ =>\n      (show ArithmeticFunction ℝ from\n        (M - trunc M (U n)) * (mangoldt - trunc mangoldt (U n)) * zeta)\n    let F := fun n : ℕ => J n (coeff n (U n) (B₁ n) (R n)) (coeff n (B₁ n) (B₂ n) (R n))\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b1-b2",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
+      "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanBilateral.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix",
+      "imports": []
+    },
+    {
+      "id": "L-goldbach-b12-secondary-vaughan-mixed",
+      "plain_statement": {
+        "zh": "B12 二次 Vaughan 混合项",
+        "en": "B12 mixed terms after secondary Vaughan"
+      },
+      "brief": {
+        "zh": "冻结短权和角域。统一估计含新 Type-I 权或短 Λ 截断的混合项，包括宽弧修正。",
+        "en": "Freeze the short weights and arc mask. Control the mixed terms containing the new Type-I weight or short Λ truncation, including the wide-arc correction."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let S := fun (n : ℕ) (v : ℕ → ℝ) (t : ℝ) =>\n      ∑ k ∈ Finset.range (n + 1), (v k : ℂ) * E ((k : ℝ) * t)\n    let J := fun (n : ℕ) (u v : ℕ → ℝ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => S n u x * S n v x * E (-(n : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let coeff := fun (n lo hi : ℕ) (v : ℕ → ℝ) (m : ℕ) =>\n      ∑ a ∈ m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a),\n        (∑ d ∈ a.divisors.filter (fun d => U n < d), μ d) * v (m / a)\n    let M := (ArithmeticFunction.moebius : ArithmeticFunction ℝ)\n    let mangoldt : ArithmeticFunction ℝ := ArithmeticFunction.vonMangoldt\n    let zeta : ArithmeticFunction ℝ := (ArithmeticFunction.zeta : ArithmeticFunction ℝ)\n    let trunc : ArithmeticFunction ℝ → ℕ → ArithmeticFunction ℝ := fun f D =>\n      ⟨fun k => if k ≤ D then f k else 0, by simp⟩\n    let L := fun n : ℕ =>\n      (show ArithmeticFunction ℝ from\n        trunc M (U n) * ArithmeticFunction.log - (trunc M (U n) * trunc mangoldt (U n)) * zeta +\n          trunc mangoldt (U n))\n    let R := fun n : ℕ =>\n      (show ArithmeticFunction ℝ from\n        (M - trunc M (U n)) * (mangoldt - trunc mangoldt (U n)) * zeta)\n    let F := fun n : ℕ => J n (coeff n (U n) (B₁ n) (L n)) (coeff n (B₁ n) (B₂ n) Λ) +\n      J n (coeff n (U n) (B₁ n) (R n)) (coeff n (B₁ n) (B₂ n) (L n))\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b1-b2",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
+      "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanMixed.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix",
+      "imports": []
+    },
+    {
+      "id": "L-goldbach-b13-nondividing-residue-inner",
+      "plain_statement": {
+        "zh": "B13 已核验余数归约的内区偏差",
+        "en": "B13 inner discrepancy of the checked residue reduction"
+      },
+      "brief": {
+        "zh": "保留已核验非整除余数归约的两个内区词。估计各窗口带符号误差的总和。",
+        "en": "Keep the two inner terms of the checked nondividing residue reduction and bound their signed sum."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\n        let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t))\n        let Q := fun n : ℕ => (Nat.log 2 (n+2))^2\n        let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊\n        let H := fun n : ℕ => 256 * Q₁ n * Q n\n        let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}\n        let Λ := ArithmeticFunction.vonMangoldt\n        let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n        let U := fun n : ℕ => ⌊(n:ℝ)^(1/16:ℝ)⌋₊\n        let B₁ := fun n : ℕ => ⌊(n:ℝ)^(1/4:ℝ)⌋₊\n        let B₂ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊\n        let B₃ := fun n : ℕ => ⌊(n:ℝ)^(2/3:ℝ)⌋₊\n        let τ₁ := fun (n m : ℕ) => ∑ a ∈ (Nat.divisors m).filter (fun a => U n < a ∧ a ≤ B₁ n ∧ U n < m / a), (∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d) * Λ (m / a)\n        let τ₃ := fun (n m : ℕ) => ∑ a ∈ (Nat.divisors m).filter (fun a => B₂ n < a ∧ a ≤ B₃ n ∧ U n < m / a), (∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d) * Λ (m / a)\n        let Jdeep := fun (n : ℕ) (u v : ℕ → ℝ) => intervalIntegral (fun t => (wideArcs n)ᶜ.indicator (fun x => S n u x * S n v x * E (-(n:ℝ)*x)) t) (0:ℝ) 1 MeasureTheory.volume\n        let M := (ArithmeticFunction.moebius : ArithmeticFunction ℝ)\n        let truncate : ArithmeticFunction ℝ → ℕ → ArithmeticFunction ℝ := fun f H => ⟨fun m => if m ≤ H then f m else 0, by simp⟩\n        let PL := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 96 : ℝ)⌋₊\n        let PR := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 256 : ℝ)⌋₊\n        let K := fun n : ℕ => ⌊(n : ℝ) ^ (33 / 64 : ℝ)⌋₊\n        let Lcap := fun n : ℕ => ⌊(n : ℝ) ^ (3 / 10 : ℝ)⌋₊\n        let split := fun n : ℕ => ⌊(n : ℝ) ^ (7 / 12 : ℝ)⌋₊\n        let stepCap := fun n : ℕ => U n * ⌊(n : ℝ) ^ (111 / 256 : ℝ)⌋₊\n        let F := fun (P : ℕ) => ((M - truncate M P) * (Λ - truncate Λ P) : ArithmeticFunction ℝ)\n        let u := fun i : ℕ × ℕ => i.1 * i.2\n        let vl := fun j : (Σ _ : ℕ, ℕ) => j.2 * j.1\n        let vh := fun j : (Σ _ : ℕ, ℕ × ℕ) => j.1 * j.2.1 * j.2.2\n        let X := fun n : ℕ => (((Finset.Ioc (U n) (B₁ n) ×ˢ Finset.Icc 1 n).filter (fun i => Lcap n < u i)).filter (fun i => u i ≤ n))\n        let Y := fun n : ℕ => (Finset.Ioc (U n) (min n (K n))).sigma (fun b => Finset.Icc 1 (min (U n) (n / b)))\n        let Z := fun n : ℕ => ((Finset.Icc 1 (U n)).sigma (fun d => Finset.Ioc (B₂ n / d) (min (split n / d) (n / (K n + 1) / d)) ×ˢ Finset.Icc 1 n)).filter (fun j => vh j ≤ n)\n        let geo := fun (g a b : ℕ) (t : ℝ) => ∑ s ∈ Finset.Ioc a b, E (((g * s : ℕ) : ℝ) * t)\n        let integral := fun (n g h a b c d : ℕ) => (let e := g.gcd h; let A := max (a : ℤ) (((n : ℤ) - (h : ℤ)*d - 1)/(g : ℤ)); let B := min (b : ℤ) (((n : ℤ) - (h : ℤ)*((c : ℤ)+1))/(g : ℤ)); let m : ℤ := (h/e : ℕ); let z := ((n/e : ℕ) : ℤ) * Nat.gcdA (g/e) (h/e) % m; let volume : ℝ := if e ∣ n then ((max 0 (B-A) : ℤ) : ℝ)/((h/e : ℕ) : ℝ) else 0; let discrepancy : ℝ := if e ∣ n then (if A ≤ B then ((((A-z) % m : ℤ) : ℝ) - (((B-z) % m : ℤ) : ℝ))/(m : ℝ) else 0) else 0; (discrepancy : ℂ) + ((volume : ℂ) - (intervalIntegral (fun x => (wideArcs n).indicator (fun t => E (((-(n : ℤ)) : ℝ) * t) * (geo g a b t * geo h c d t)) x) (0 : ℝ) 1 MeasureTheory.volume)))\n        let w := fun (n : ℕ) (i : ℕ × ℕ) => ((∑ d ∈ (Nat.divisors i.1).filter (fun d => U n < d), μ d : ℝ) : ℂ) * (F (PL n) i.2 : ℂ)\n        let errorPart := fun (n g h a b c d : ℕ) => (let e := g.gcd h; let A := max (a : ℤ) (((n : ℤ) - (h : ℤ)*d - 1)/(g : ℤ)); let B := min (b : ℤ) (((n : ℤ) - (h : ℤ)*((c : ℤ)+1))/(g : ℤ)); let m : ℤ := (h/e : ℕ); let z := ((n/e : ℕ) : ℤ) * Nat.gcdA (g/e) (h/e) % m; if e ∣ n then (if A ≤ B then ((((A-z) % m : ℤ) : ℝ) - (((B-z) % m : ℤ) : ℝ))/(m : ℝ) else 0) else 0)\n        let expandedCap := fun n : ℕ => ⌊(n : ℝ)^(511/768 : ℝ)⌋₊\n        let inside := fun (n u v : ℕ) =>\n          stepCap n^2 < u*v ∧ u.gcd v ≤ stepCap n\n        let outside := fun (n u v : ℕ) =>\n          (stepCap n^2 < u*v ∧ u.gcd v ≤ stepCap n) ∧ ¬(u ≤ expandedCap n ∧ v ≤ expandedCap n)\n        let insideLow := fun n : ℕ =>\n          ∑ i ∈ (X n).filter (fun i => u i ≤ expandedCap n),\n          ∑ j ∈ ((Y n).filter (fun j => ¬j.1 ∣ n)).filter (fun j => vl j ≤ expandedCap n),\n            @ite ℂ (inside n (u i) (vl j)) (Classical.propDecidable _) (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n              (errorPart n (u i) (vl j) 0 (n/u i) 0 (min (B₃ n/j.2) (n/vl j)) : ℂ)) 0\n        let insideHigh := fun n : ℕ =>\n          ∑ i ∈ (X n).filter (fun i => u i ≤ expandedCap n),\n          ∑ j ∈ (Z n).filter (fun j => vh j ≤ expandedCap n),\n            @ite ℂ (inside n (u i) (vh j)) (Classical.propDecidable _) (w n i*((-(μ j.1 : ℂ))*(F (PR n) j.2.2 : ℂ))*\n              (errorPart n (u i) (vh j) 0 (n/u i) (K n/j.2.2) (n/vh j) : ℂ)) 0\n        let outsideLow := fun n : ℕ =>\n          ∑ i ∈ X n, ∑ j ∈ (Y n).filter (fun j => ¬j.1 ∣ n),\n            @ite ℂ (outside n (u i) (vl j)) (Classical.propDecidable _) (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n              integral n (u i) (vl j) 0 (n/u i) 0 (min (B₃ n/j.2) (n/vl j))) 0\n        let outsideHigh := fun n : ℕ =>\n          ∑ i ∈ X n, ∑ j ∈ Z n,\n            @ite ℂ (outside n (u i) (vh j)) (Classical.propDecidable _) (w n i*((-(μ j.1 : ℂ))*(F (PR n) j.2.2 : ℂ))*\n              integral n (u i) (vh j) 0 (n/u i) (K n/j.2.2) (n/vh j)) 0\n    let F := fun n : ℕ => insideLow n + insideHigh n\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "depends_on": [
+        "L-goldbach-b13-nondividing-residue-reduction"
+      ],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b1-b3",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "imports": [
+        "Conjectures.Goldbach.B13NondividingResidueReduction"
+      ],
+      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
+      "file": "lean/Conjectures/Goldbach/B13NondividingResidueInner.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
+      "id": "L-goldbach-b13-nondividing-residue-outer",
+      "plain_statement": {
+        "zh": "B13 已核验余数归约的外区偏差",
+        "en": "B13 outer discrepancy of the checked residue reduction"
+      },
+      "brief": {
+        "zh": "至少一边超过原归约的内区上界。此处积分保留连续项及宽弧修正。",
+        "en": "At least one progression scale exceeds the checked inner cap. The outer term retains the continuous part and the wide-arc correction."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\n        let S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (u k:ℂ)*E ((k:ℝ)*t))\n        let Q := fun n : ℕ => (Nat.log 2 (n+2))^2\n        let Q₁ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊\n        let H := fun n : ℕ => 256 * Q₁ n * Q n\n        let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q₁ n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (H n:ℝ)/((q:ℝ)*(n:ℝ))}\n        let Λ := ArithmeticFunction.vonMangoldt\n        let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n        let U := fun n : ℕ => ⌊(n:ℝ)^(1/16:ℝ)⌋₊\n        let B₁ := fun n : ℕ => ⌊(n:ℝ)^(1/4:ℝ)⌋₊\n        let B₂ := fun n : ℕ => ⌊(n:ℝ)^(1/3:ℝ)⌋₊\n        let B₃ := fun n : ℕ => ⌊(n:ℝ)^(2/3:ℝ)⌋₊\n        let τ₁ := fun (n m : ℕ) => ∑ a ∈ (Nat.divisors m).filter (fun a => U n < a ∧ a ≤ B₁ n ∧ U n < m / a), (∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d) * Λ (m / a)\n        let τ₃ := fun (n m : ℕ) => ∑ a ∈ (Nat.divisors m).filter (fun a => B₂ n < a ∧ a ≤ B₃ n ∧ U n < m / a), (∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d) * Λ (m / a)\n        let Jdeep := fun (n : ℕ) (u v : ℕ → ℝ) => intervalIntegral (fun t => (wideArcs n)ᶜ.indicator (fun x => S n u x * S n v x * E (-(n:ℝ)*x)) t) (0:ℝ) 1 MeasureTheory.volume\n        let M := (ArithmeticFunction.moebius : ArithmeticFunction ℝ)\n        let truncate : ArithmeticFunction ℝ → ℕ → ArithmeticFunction ℝ := fun f H => ⟨fun m => if m ≤ H then f m else 0, by simp⟩\n        let PL := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 96 : ℝ)⌋₊\n        let PR := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 256 : ℝ)⌋₊\n        let K := fun n : ℕ => ⌊(n : ℝ) ^ (33 / 64 : ℝ)⌋₊\n        let Lcap := fun n : ℕ => ⌊(n : ℝ) ^ (3 / 10 : ℝ)⌋₊\n        let split := fun n : ℕ => ⌊(n : ℝ) ^ (7 / 12 : ℝ)⌋₊\n        let stepCap := fun n : ℕ => U n * ⌊(n : ℝ) ^ (111 / 256 : ℝ)⌋₊\n        let F := fun (P : ℕ) => ((M - truncate M P) * (Λ - truncate Λ P) : ArithmeticFunction ℝ)\n        let u := fun i : ℕ × ℕ => i.1 * i.2\n        let vl := fun j : (Σ _ : ℕ, ℕ) => j.2 * j.1\n        let vh := fun j : (Σ _ : ℕ, ℕ × ℕ) => j.1 * j.2.1 * j.2.2\n        let X := fun n : ℕ => (((Finset.Ioc (U n) (B₁ n) ×ˢ Finset.Icc 1 n).filter (fun i => Lcap n < u i)).filter (fun i => u i ≤ n))\n        let Y := fun n : ℕ => (Finset.Ioc (U n) (min n (K n))).sigma (fun b => Finset.Icc 1 (min (U n) (n / b)))\n        let Z := fun n : ℕ => ((Finset.Icc 1 (U n)).sigma (fun d => Finset.Ioc (B₂ n / d) (min (split n / d) (n / (K n + 1) / d)) ×ˢ Finset.Icc 1 n)).filter (fun j => vh j ≤ n)\n        let geo := fun (g a b : ℕ) (t : ℝ) => ∑ s ∈ Finset.Ioc a b, E (((g * s : ℕ) : ℝ) * t)\n        let integral := fun (n g h a b c d : ℕ) => (let e := g.gcd h; let A := max (a : ℤ) (((n : ℤ) - (h : ℤ)*d - 1)/(g : ℤ)); let B := min (b : ℤ) (((n : ℤ) - (h : ℤ)*((c : ℤ)+1))/(g : ℤ)); let m : ℤ := (h/e : ℕ); let z := ((n/e : ℕ) : ℤ) * Nat.gcdA (g/e) (h/e) % m; let volume : ℝ := if e ∣ n then ((max 0 (B-A) : ℤ) : ℝ)/((h/e : ℕ) : ℝ) else 0; let discrepancy : ℝ := if e ∣ n then (if A ≤ B then ((((A-z) % m : ℤ) : ℝ) - (((B-z) % m : ℤ) : ℝ))/(m : ℝ) else 0) else 0; (discrepancy : ℂ) + ((volume : ℂ) - (intervalIntegral (fun x => (wideArcs n).indicator (fun t => E (((-(n : ℤ)) : ℝ) * t) * (geo g a b t * geo h c d t)) x) (0 : ℝ) 1 MeasureTheory.volume)))\n        let w := fun (n : ℕ) (i : ℕ × ℕ) => ((∑ d ∈ (Nat.divisors i.1).filter (fun d => U n < d), μ d : ℝ) : ℂ) * (F (PL n) i.2 : ℂ)\n        let errorPart := fun (n g h a b c d : ℕ) => (let e := g.gcd h; let A := max (a : ℤ) (((n : ℤ) - (h : ℤ)*d - 1)/(g : ℤ)); let B := min (b : ℤ) (((n : ℤ) - (h : ℤ)*((c : ℤ)+1))/(g : ℤ)); let m : ℤ := (h/e : ℕ); let z := ((n/e : ℕ) : ℤ) * Nat.gcdA (g/e) (h/e) % m; if e ∣ n then (if A ≤ B then ((((A-z) % m : ℤ) : ℝ) - (((B-z) % m : ℤ) : ℝ))/(m : ℝ) else 0) else 0)\n        let expandedCap := fun n : ℕ => ⌊(n : ℝ)^(511/768 : ℝ)⌋₊\n        let inside := fun (n u v : ℕ) =>\n          stepCap n^2 < u*v ∧ u.gcd v ≤ stepCap n\n        let outside := fun (n u v : ℕ) =>\n          (stepCap n^2 < u*v ∧ u.gcd v ≤ stepCap n) ∧ ¬(u ≤ expandedCap n ∧ v ≤ expandedCap n)\n        let insideLow := fun n : ℕ =>\n          ∑ i ∈ (X n).filter (fun i => u i ≤ expandedCap n),\n          ∑ j ∈ ((Y n).filter (fun j => ¬j.1 ∣ n)).filter (fun j => vl j ≤ expandedCap n),\n            @ite ℂ (inside n (u i) (vl j)) (Classical.propDecidable _) (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n              (errorPart n (u i) (vl j) 0 (n/u i) 0 (min (B₃ n/j.2) (n/vl j)) : ℂ)) 0\n        let insideHigh := fun n : ℕ =>\n          ∑ i ∈ (X n).filter (fun i => u i ≤ expandedCap n),\n          ∑ j ∈ (Z n).filter (fun j => vh j ≤ expandedCap n),\n            @ite ℂ (inside n (u i) (vh j)) (Classical.propDecidable _) (w n i*((-(μ j.1 : ℂ))*(F (PR n) j.2.2 : ℂ))*\n              (errorPart n (u i) (vh j) 0 (n/u i) (K n/j.2.2) (n/vh j) : ℂ)) 0\n        let outsideLow := fun n : ℕ =>\n          ∑ i ∈ X n, ∑ j ∈ (Y n).filter (fun j => ¬j.1 ∣ n),\n            @ite ℂ (outside n (u i) (vl j)) (Classical.propDecidable _) (w n i*((-(μ j.2 : ℂ))*(Λ j.1 : ℂ))*\n              integral n (u i) (vl j) 0 (n/u i) 0 (min (B₃ n/j.2) (n/vl j))) 0\n        let outsideHigh := fun n : ℕ =>\n          ∑ i ∈ X n, ∑ j ∈ Z n,\n            @ite ℂ (outside n (u i) (vh j)) (Classical.propDecidable _) (w n i*((-(μ j.1 : ℂ))*(F (PR n) j.2.2 : ℂ))*\n              integral n (u i) (vh j) 0 (n/u i) (K n/j.2.2) (n/vh j)) 0\n    let F := fun n : ℕ => outsideLow n + outsideHigh n\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "depends_on": [
+        "L-goldbach-b13-nondividing-residue-reduction"
+      ],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b1-b3",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "imports": [
+        "Conjectures.Goldbach.B13NondividingResidueReduction"
+      ],
+      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
+      "file": "lean/Conjectures/Goldbach/B13NondividingResidueOuter.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
+      "id": "L-goldbach-b22-balanced-short-factor-residual",
+      "plain_statement": {
+        "zh": "B22 同尺度短因子的带符号余项",
+        "en": "B22 signed residual for comparable short factors"
+      },
+      "brief": {
+        "zh": "取短尺度比至多 exp((1+log n)^(3/50))。可先用局部窗口及粗合数代换，最后在原冻结深弧精确核内合计。",
+        "en": "Take the short-factor ratio at most exp((1+log n)^(3/50)). Use local window bounds or rough-composite replacements and return the estimate to the frozen deep-minor kernel."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => (max r.2.1 t.2.1 : ℝ) ≤ Real.exp ((1 + Real.log n) ^ (3 / 50 : ℝ)) * (min r.2.1 t.2.1 : ℝ)\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (B₁ n) (B₂ n), ∑ t ∈ A n (B₁ n) (B₂ n),\n        if selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b2-b2",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
+      "file": "lean/Conjectures/Goldbach/B22BalancedShortFactorResidual.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix",
+      "imports": []
+    },
+    {
       "id": "L-goldbach-b22-extended-exterior-reduction",
       "statement": "let Q := fun n : ℕ => ⌊(n : ℝ)^(1/3 : ℝ)⌋₊;\nlet H : ℕ → ℕ := fun n => 256 * Q n * (Nat.log 2 (n+2))^2;\nlet B := fun n : ℕ => max (Q n) ⌊(n : ℝ)^(5/12 : ℝ)⌋₊;\nlet L := fun n : ℕ => 1 + Real.log (n : ℝ);\nlet M := fun n : ℕ => max (B n) ⌊(n : ℝ) / ((H n : ℝ) * (L n)^6)⌋₊;\nlet U := fun n : ℕ => ⌊(n : ℝ)^(1/16 : ℝ)⌋₊;\nlet A := fun n : ℕ => ⌊(n : ℝ)^(1/4 : ℝ)⌋₊;\nlet w := fun n m : ℕ =>\n  ∑ a ∈ m.divisors.filter (fun a => A n < a ∧ a ≤ Q n ∧ U n < m/a),\n    (∑ d ∈ a.divisors.filter (fun d => U n < d),\n      ((ArithmeticFunction.moebius d : ℤ) : ℝ)) * ArithmeticFunction.vonMangoldt (m/a);\nlet v := fun n m : ℕ => if ⌊(n : ℝ)/(L n)^12⌋₊ < m then w n m else 0;\nlet E := fun x : ℝ => Complex.exp (((2*Real.pi*x : ℝ) : ℂ)*Complex.I);\nlet S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) =>\n  ∑ k ∈ Finset.range (n+1), (u k : ℂ) * E ((k : ℝ)*t);\nlet W := fun n D : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ D ∧ a ≤ q ∧\n  Nat.Coprime a q ∧ |t-(a : ℝ)/(q : ℝ)| ≤ (H n : ℝ)/((q : ℝ)*(n : ℝ))};\nlet J := fun (n D : ℕ) (u : ℕ → ℝ) =>\n  intervalIntegral ((W n D)ᶜ.indicator fun t => S n u t * S n u t * E (-(n : ℝ)*t))\n    (0 : ℝ) 1 MeasureTheory.volume;\n∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n  ∀ D : ℕ, B n ≤ D → D ≤ M n →\n    ‖J n (Q n) (w n) - J n D (w n)‖ + ‖J n D (w n) - J n D (v n)‖ ≤ e * (n : ℝ)",
       "plain_statement": {
@@ -21057,6 +21226,29 @@
       "route_source": "frontier-type2-dyadic-matrix"
     },
     {
+      "id": "L-goldbach-b22-separated-short-factor-residual",
+      "plain_statement": {
+        "zh": "B22 分离短尺度的带符号余项",
+        "en": "B22 signed residual for separated short factors"
+      },
+      "brief": {
+        "zh": "取严格超过同一短尺度比分界的部分。在同一个偶数上保留双边 Möbius 权与宽弧修正。",
+        "en": "Take the strict complement of the comparable-scale cutoff and retain both short weights and the wide-arc correction on each even target."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => (max r.2.1 t.2.1 : ℝ) ≤ Real.exp ((1 + Real.log n) ^ (3 / 50 : ℝ)) * (min r.2.1 t.2.1 : ℝ)\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (B₁ n) (B₂ n), ∑ t ∈ A n (B₁ n) (B₂ n),\n        if ¬ selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b2-b2",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
+      "file": "lean/Conjectures/Goldbach/B22SeparatedShortFactorResidual.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix",
+      "imports": []
+    },
+    {
       "id": "L-goldbach-b22-terminal-prime-reduction",
       "statement": "let Q := fun n : ℕ => ⌊(n : ℝ)^(1/3 : ℝ)⌋₊;\nlet H : ℕ → ℕ := fun n => 256 * Q n * (Nat.log 2 (n+2))^2;\nlet B := fun n : ℕ => max (Q n) ⌊(n : ℝ)^(5/12 : ℝ)⌋₊;\nlet L := fun n : ℕ => 1 + Real.log (n : ℝ);\nlet M := fun n : ℕ => max (B n) ⌊(n : ℝ) / ((H n : ℝ) * (L n)^6)⌋₊;\nlet D₄ := fun n : ℕ => max (B n) ⌊(n : ℝ) / ((H n : ℝ) * (L n)^4)⌋₊;\nlet Qmax := fun n : ℕ => max 1 ⌈(n : ℝ) / (H n : ℝ)⌉₊;\nlet U := fun n : ℕ => ⌊(n : ℝ)^(1/16 : ℝ)⌋₊;\nlet A := fun n : ℕ => ⌊(n : ℝ)^(1/4 : ℝ)⌋₊;\nlet c := fun n a : ℕ => ∑ d ∈ a.divisors.filter (fun d => U n < d),\n  ((ArithmeticFunction.moebius d : ℤ) : ℝ);\nlet w := fun n m : ℕ => ∑ a ∈ m.divisors.filter (fun a => A n < a ∧ a ≤ Q n ∧ U n < m/a),\n  c n a * ArithmeticFunction.vonMangoldt (m/a);\nlet v := fun n m : ℕ => if ⌊(n : ℝ)/(L n)^12⌋₊ < m then w n m else 0;\nlet p := fun n m : ℕ => if ⌊(n : ℝ)/(L n)^12⌋₊ < m then\n  ∑ a ∈ m.divisors.filter (fun a => A n < a ∧ a ≤ Q n ∧ U n < m/a),\n    c n a * (if n.sqrt < m/a then (if (m/a).Prime then Real.log ((m/a : ℕ) : ℝ) else 0) else 0)\n  else 0;\nlet E := fun x : ℝ => Complex.exp (((2*Real.pi*x : ℝ) : ℂ)*Complex.I);\nlet S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) =>\n  ∑ k ∈ Finset.range (n+1), (u k : ℂ) * E ((k : ℝ)*t);\nlet W := fun n D : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ D ∧ a ≤ q ∧\n  Nat.Coprime a q ∧ |t-(a : ℝ)/(q : ℝ)| ≤ (H n : ℝ)/((q : ℝ)*(n : ℝ))};\nlet G := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, M n < q ∧ q ≤ Qmax n ∧ a < q ∧\n  Nat.Coprime a q ∧ (n : ℝ)^(1/24 : ℝ) < (q.gcd n : ℝ) ∧\n  |t-(a : ℝ)/(q : ℝ)| ≤ (H n : ℝ)/((q : ℝ)*(n : ℝ))};\nlet J := fun (n : ℕ) (s : Set ℝ) (u : ℕ → ℝ) =>\n  intervalIntegral (s.indicator fun t => S n u t * S n u t * E (-(n : ℝ)*t))\n    (0 : ℝ) 1 MeasureTheory.volume;\nlet R := fun n : ℕ => J n (W n (M n))ᶜ (v n);\nlet T := fun n : ℕ => J n (((W n (M n))ᶜ \\ G n) \\ W n (D₄ n)) (p n);\n∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n  ∀ D : ℕ, B n ≤ D → D ≤ D₄ n →\n    ‖J n (W n (Q n))ᶜ (w n) - J n (W n D)ᶜ (w n)‖ +\n      ‖J n (W n D)ᶜ (w n) - J n (W n D)ᶜ (v n)‖ + ‖R n - T n‖ ≤ e * (n : ℝ)",
       "plain_statement": {
@@ -21081,6 +21273,79 @@
       "file": "lean/Conjectures/Goldbach/B22TerminalPrimeReduction.lean",
       "module": "Conjectures.Goldbach.B22TerminalPrimeReduction",
       "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
+      "id": "L-goldbach-b23-long-step-residual",
+      "plain_statement": {
+        "zh": "B23 超过已核验截点的长步长余项",
+        "en": "B23 long-step residual beyond the checked cap"
+      },
+      "brief": {
+        "zh": "第三带按短 Möbius 除子 d 与长因子 ℓ 的乘积截取。保留 dℓ 严格超过已核验短步长上界的所有项。",
+        "en": "Keep the strict complement dℓ > cap of the accepted short-step estimate on the third-band side."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let S := fun (n : ℕ) (v : ℕ → ℝ) (t : ℝ) =>\n      ∑ k ∈ Finset.range (n + 1), (v k : ℂ) * E ((k : ℝ) * t)\n    let J := fun (n : ℕ) (u v : ℕ → ℝ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => S n u x * S n v x * E (-(n : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let coeff := fun (n lo hi : ℕ) (v : ℕ → ℝ) (m : ℕ) =>\n      ∑ a ∈ m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a),\n        (∑ d ∈ a.divisors.filter (fun d => U n < d), μ d) * v (m / a)\n    let cap := fun n : ℕ => U n * ⌊(n : ℝ) ^ (111 / 256 : ℝ)⌋₊\n    let R := fun n m : ℕ =>\n      ∑ a ∈ m.divisors.filter (fun a => B₂ n < a ∧ U n < m / a),\n        ∑ d ∈ a.divisors.filter (fun d => d ≤ U n ∧ cap n < d * (m / a) ∧ a ≤ B₃ n),\n          -μ d * Λ (m / a)\n    let F := fun n : ℕ => J n (coeff n (B₁ n) (B₂ n) Λ) (R n)\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "depends_on": [
+        "L-goldbach-frontier-type2-b2-b3-short-step"
+      ],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b2-b3",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "imports": [
+        "Conjectures.Goldbach.FrontierType2B2B3ShortStep"
+      ],
+      "module": "Conjectures.Goldbach.B23LongStepResidual",
+      "file": "lean/Conjectures/Goldbach/B23LongStepResidual.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
+      "id": "L-goldbach-b33-large-marker-signed-residual",
+      "plain_statement": {
+        "zh": "B33 其余长因子的单侧余项",
+        "en": "B33 one-sided residual on the remaining markers"
+      },
+      "brief": {
+        "zh": "在小标记区域的严格补集估计带符号和。局部单位类十阶矩只提供中间方块的预算。",
+        "en": "Control the signed sum on the exact complement of the small-marker region. A ten-moment estimate on units only supplies the budget for the middle box."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => min (r.1 / r.2.1) (t.1 / t.2.1) ≤ ⌊(n : ℝ) ^ (7 / 16 : ℝ)⌋₊ ∨\n      max (r.1 / r.2.1) (t.1 / t.2.1) ≤ ⌊(n : ℝ) ^ (59 / 128 : ℝ)⌋₊\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (B₂ n) (B₃ n), ∑ t ∈ A n (B₂ n) (B₃ n),\n        if ¬ selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      -(e * (n : ℝ)) ≤ (F n).re",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b3-b3-parity",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
+      "file": "lean/Conjectures/Goldbach/B33LargeMarkerSignedResidual.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix",
+      "imports": []
+    },
+    {
+      "id": "L-goldbach-b33-small-marker-signed-residual",
+      "plain_statement": {
+        "zh": "B33 含小长因子的单侧余项",
+        "en": "B33 one-sided small-marker residual"
+      },
+      "brief": {
+        "zh": "分支是一边至多 n^(7/16) 或两边都至多 n^(59/128)。保留冻结下界的负侧量词和宽弧修正。",
+        "en": "The union has one marker at most n^(7/16) or both at most n^(59/128). Preserve the original lower-bound quantifier and the wide-arc correction."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => min (r.1 / r.2.1) (t.1 / t.2.1) ≤ ⌊(n : ℝ) ^ (7 / 16 : ℝ)⌋₊ ∨\n      max (r.1 / r.2.1) (t.1 / t.2.1) ≤ ⌊(n : ℝ) ^ (59 / 128 : ℝ)⌋₊\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (B₂ n) (B₃ n), ∑ t ∈ A n (B₂ n) (B₃ n),\n        if selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      -(e * (n : ℝ)) ≤ (F n).re",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-frontier-type2-b3-b3-parity",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
+      "file": "lean/Conjectures/Goldbach/B33SmallMarkerSignedResidual.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix",
+      "imports": []
     },
     {
       "id": "L-goldbach-blue-type2-b2-b3-root-step",
