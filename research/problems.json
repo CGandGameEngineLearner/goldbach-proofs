@@ -49970,7 +49970,8 @@
           "L-sieve-parity-kloosterman-prime-power-weil"
         ],
         "imports": [
-          "Conjectures.SieveParity.KloostermanCrtMultiplicativity"
+          "Conjectures.SieveParity.KloostermanCrtMultiplicativity",
+          "Conjectures.SieveParity.KloostermanPrimePowerWeil"
         ],
         "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
         "statement": "∀ (c m n : ℕ), 1 ≤ c → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ‖kl m n c‖ ≤ ((Nat.divisors c).card : ℝ) * Real.sqrt ((Nat.gcd (Nat.gcd m n) c : ℝ) * (c : ℝ))",
