@@ -13701,8 +13701,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.RedCircleLogarithmicShell",
       "file": "lean/Conjectures/Goldbach/RedCircleLogarithmicShell.lean",
+      "module": "Conjectures.Goldbach.RedCircleLogarithmicShell",
       "track": "arc-budget",
       "route_source": "arc-budget"
     },
@@ -16015,8 +16015,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.ExceptionLocalizedSquareRoot",
       "file": "lean/Conjectures/Goldbach/ExceptionLocalizedSquareRoot.lean",
+      "module": "Conjectures.Goldbach.ExceptionLocalizedSquareRoot",
       "track": "exceptions",
       "route_source": "exceptions"
     },
@@ -18376,8 +18376,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.FareyCenteredDivisorVariance",
       "file": "lean/Conjectures/Goldbach/FareyCenteredDivisorVariance.lean",
+      "module": "Conjectures.Goldbach.FareyCenteredDivisorVariance",
       "track": "farey-inverse-sieve",
       "route_source": "farey-inverse-sieve"
     },
@@ -21382,8 +21382,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.Type2B22IntermediatePrimeGap",
       "file": "lean/Conjectures/Goldbach/Type2B22IntermediatePrimeGap.lean",
+      "module": "Conjectures.Goldbach.Type2B22IntermediatePrimeGap",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -22497,8 +22497,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.LinnikFiveShortShapedEnergy",
       "file": "lean/Conjectures/Goldbach/LinnikFiveShortShapedEnergy.lean",
+      "module": "Conjectures.Goldbach.LinnikFiveShortShapedEnergy",
       "track": "linnik-all-range",
       "route_source": "linnik-all-range"
     },
@@ -23648,7 +23648,10 @@
         "L-goldbach-chowla-minor-arc-determinant-form"
       ],
       "role": "target",
-      "imports": [],
+      "imports": [
+        "Conjectures.Goldbach.ChowlaMajorArcBilinearForm",
+        "Conjectures.Goldbach.ChowlaMinorArcDeterminantForm"
+      ],
       "file": "lean/Conjectures/Goldbach/ChowlaReflectedTypeIiBilinear.lean",
       "module": "Conjectures.Goldbach.ChowlaReflectedTypeIiBilinear",
       "track": "liouville-dilation",
@@ -28025,6 +28028,72 @@
       "route_source": "rh-moving-weights"
     },
     {
+      "id": "L-goldbach-blue-chen-budget-prime-extraction",
+      "statement": "∀ (s : Finset ℕ) (val : ℕ → ℕ) (w : ℕ → ℝ) (z₀ : ℕ) (B : ℝ),\n    0 < B →\n    (∀ i ∈ s, w i ≤ if Nat.Prime (val i) ∧ z₀ ≤ val i then (1:ℝ) else 0) →\n    B ≤ ∑ i ∈ s, w i →\n    ∃ i ∈ s, Nat.Prime (val i) ∧ z₀ ≤ val i",
+      "plain_statement": {
+        "zh": "蓝队 · 正预算配合逐点特征函数界必抽出一个合格素数",
+        "en": "Blue · A positive budget under a pointwise indicator bound forces one qualifying prime"
+      },
+      "imports": [],
+      "program": "correlation",
+      "brief": {
+        "zh": "待证。设 0 < B 且 B ≤ ∑_{i∈s} w i，而每个 w i ≤ 1[val i 是素数且 val i ≥ z₀]。证明存在 i ∈ s 使 val i 是素数且 val i ≥ z₀。这是把筛法预算转成素数存在性的抽取引理：若所有项都不合格，则每项 w i ≤ 0，总和 ≤ 0，与 B > 0 矛盾。",
+        "en": "To prove. Let 0 < B and B ≤ ∑_{i∈s} w i, with each w i ≤ 1[val i prime and val i ≥ z₀]. Show some i ∈ s has val i prime and val i ≥ z₀. This is the extraction lemma turning a sieve budget into prime existence: if every term failed the test then each w i ≤ 0, so the total is ≤ 0, contradicting B > 0."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "parallel": true,
+      "track": "rough-fifth-parity",
+      "role": "lemma",
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BlueChenBudgetPrimeExtraction",
+      "file": "lean/Conjectures/Goldbach/BlueChenBudgetPrimeExtraction.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-blue-damped-moment-pointwise-floor",
+      "statement": "∀ k : ℕ, 3 ≤ k → -(1/64 : ℝ) ≤ (-1/4 : ℝ)^k",
+      "plain_statement": {
+        "zh": "蓝队 · 阻尼矩的逐点下界",
+        "en": "Blue · Pointwise floor for the damped moment"
+      },
+      "imports": [],
+      "program": "correlation",
+      "brief": {
+        "zh": "待证。对每个 k ≥ 3，证明 (−1/4)^k ≥ −1/64。这是阻尼 Liouville 矩分解的逐点界：|(-1/4)^k| = (1/4)^k ≤ (1/4)^3 = 1/64，故每项不低于 −1/64。它给出阻尼和的平凡下界，是把素数项与合数项分开计数的前提。",
+        "en": "To prove. For every k ≥ 3, show (−1/4)^k ≥ −1/64. This is the pointwise bound behind the damped Liouville moment decomposition: |(-1/4)^k| = (1/4)^k ≤ (1/4)^3 = 1/64, so no term drops below −1/64. It gives the trivial floor of the damped sum and is the prerequisite for counting prime and composite terms separately."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "parallel": true,
+      "track": "rough-fifth-parity",
+      "role": "lemma",
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BlueDampedMomentPointwiseFloor",
+      "file": "lean/Conjectures/Goldbach/BlueDampedMomentPointwiseFloor.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-blue-damped-moment-two-class-floor",
+      "statement": "∀ (C A B : Finset ℕ) (f : ℕ → ℕ),\n    A ∪ B = C → Disjoint A B →\n    (∀ p ∈ A, f p = 1) →\n    (∀ p ∈ B, 3 ≤ f p) →\n    -(1/4 : ℝ) * (A.card : ℝ) - (1/64 : ℝ) * (B.card : ℝ)\n      ≤ ∑ p ∈ C, (-1/4 : ℝ)^(f p)",
+      "plain_statement": {
+        "zh": "蓝队 · 两类划分下的阻尼矩总下界",
+        "en": "Blue · Total floor for the damped moment over a two-class partition"
+      },
+      "imports": [],
+      "program": "correlation",
+      "brief": {
+        "zh": "待证。设 A ∪ B = C 且 A、B 不交，f 在 A 上取 1、在 B 上 ≥ 3。证明 ∑_{p∈C} (−1/4)^{f p} ≥ −|A|/4 − |B|/64。这是把上一题的逐点界按两类求和：A 上每项恰为 −1/4，B 上每项不低于 −1/64。",
+        "en": "To prove. Let A ∪ B = C with A and B disjoint, f equal to 1 on A and at least 3 on B. Show ∑_{p∈C} (−1/4)^{f p} ≥ −|A|/4 − |B|/64. This sums the previous pointwise bound over the two classes: each term on A is exactly −1/4 and each term on B is at least −1/64."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "parallel": true,
+      "track": "rough-fifth-parity",
+      "role": "lemma",
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BlueDampedMomentTwoClassFloor",
+      "file": "lean/Conjectures/Goldbach/BlueDampedMomentTwoClassFloor.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-blue-dyadic-rough-damped-margin",
       "statement": "by\n  classical\n  exact\n    ∃ δ : ℝ, 0 < δ ∧ ∃ k₀ : ℕ, ∀ k ≥ k₀,\n      let N : ℕ := 2^k\n      let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧\n      1 < N-p ∧ N < (N-p).minFac^5)\n      (∑ p ∈ C, (-1/4 : ℝ)^ArithmeticFunction.cardFactors (N-p))\n        ≤ -(1/64+δ)*(C.card : ℝ)",
       "plain_statement": {
@@ -28437,6 +28506,72 @@
       "route_source": "rough-fifth-parity"
     },
     {
+      "id": "L-goldbach-red-a-chen-l1-positive-part-identity",
+      "statement": "∀ S : Finset ℕ, ∀ W : ℕ → ℝ,\n    ∑ p ∈ S, |W p| = 2 * (∑ p ∈ S, max (W p) 0) - ∑ p ∈ S, W p",
+      "plain_statement": {
+        "zh": "红队 · L1 范数与有符号总变差之间的精确换算恒等式",
+        "en": "Red · Exact identity converting the L1 norm into the signed total variation"
+      },
+      "imports": [],
+      "program": "correlation",
+      "brief": {
+        "zh": "待证。对任意有限集 S 与 W : ℕ → ℝ，证明 ∑_{p∈S} |W p| = 2·∑_{p∈S} max(W p) 0 − ∑_{p∈S} W p。这是逐点恒等式 |x| = 2·max(x,0) − x 对有限和的推广，给出总变差与有符号质量之间的无损换算，用于把 L1 预算改写成正部预算减去总有符号质量。",
+        "en": "To prove. For any finite S and W : ℕ → ℝ, show ∑_{p∈S} |W p| = 2·∑_{p∈S} max(W p) 0 − ∑_{p∈S} W p. This is the finite-sum form of the pointwise identity |x| = 2·max(x,0) − x, giving a lossless conversion between total variation and signed mass, used to rewrite an L1 budget as a positive-part budget minus the total signed mass."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "parallel": true,
+      "track": "rough-fifth-parity",
+      "role": "lemma",
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.RedAChenL1PositivePartIdentity",
+      "file": "lean/Conjectures/Goldbach/RedAChenL1PositivePartIdentity.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-red-a-chen-positive-part-cap",
+      "statement": "∀ S C : Finset ℕ, C ⊆ S → ∀ W : ℕ → ℝ,\n    (∀ p ∈ S, W p ≤ if p ∈ C then (1:ℝ) else 0) →\n    ∑ p ∈ S, max (W p) 0 ≤ (C.card : ℝ)",
+      "plain_statement": {
+        "zh": "红队 · 有符号 Chen 筛权的正部质量同样被候选集基数控制",
+        "en": "Red · The positive part of a signed Chen sieve weight is also bounded by the candidate count"
+      },
+      "imports": [],
+      "program": "correlation",
+      "brief": {
+        "zh": "待证。在与上一题相同的逐点假设下，证明 ∑_{p∈S} max(W p) 0 ≤ |C|。正部质量是把有符号权转成非负预算的中间量；由于逐点界同时给出 W p ≤ 1[p ∈ C] 与 0 ≤ 1[p ∈ C]，max(W p) 0 也被同一特征函数控制，故正部不超过 |C|。",
+        "en": "To prove. Under the same pointwise hypothesis, show ∑_{p∈S} max(W p) 0 ≤ |C|. The positive-part mass is the intermediate quantity that turns a signed weight into a non-negative budget; because the pointwise bound gives both W p ≤ 1[p ∈ C] and 0 ≤ 1[p ∈ C], max(W p) 0 is controlled by the same indicator, so the positive part does not exceed |C|."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "parallel": true,
+      "track": "rough-fifth-parity",
+      "role": "lemma",
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.RedAChenPositivePartCap",
+      "file": "lean/Conjectures/Goldbach/RedAChenPositivePartCap.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-red-a-chen-signed-mass-cap",
+      "statement": "∀ S C : Finset ℕ, C ⊆ S → ∀ W : ℕ → ℝ,\n    (∀ p ∈ S, W p ≤ if p ∈ C then (1:ℝ) else 0) →\n    ∑ p ∈ S, W p ≤ (C.card : ℝ)",
+      "plain_statement": {
+        "zh": "红队 · 有符号 Chen 筛权的总质量被候选集基数控制",
+        "en": "Red · Signed Chen sieve weight has total mass bounded by the candidate count"
+      },
+      "imports": [],
+      "program": "correlation",
+      "brief": {
+        "zh": "待证。设 C ⊆ S 为有限集，W : ℕ → ℝ 满足逐点界 W p ≤ 1[p ∈ C]。证明 ∑_{p∈S} W p ≤ |C|。这是把线性下界筛的有符号权（W⁻ 可为负）压到候选集基数上的最基本一步：逐项用特征函数控制后求和，右侧和式恰为 |C|。",
+        "en": "To prove. Let C ⊆ S be finite and W : ℕ → ℝ satisfy the pointwise bound W p ≤ 1[p ∈ C]. Show ∑_{p∈S} W p ≤ |C|. This is the basic step that pushes a signed lower-bound sieve weight (W⁻ may be negative) down to the candidate count: control term by term by the indicator, then sum, and the right-hand sum is exactly |C|."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "parallel": true,
+      "track": "rough-fifth-parity",
+      "role": "lemma",
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.RedAChenSignedMassCap",
+      "file": "lean/Conjectures/Goldbach/RedAChenSignedMassCap.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-red-a-rough-factor-fiber-shadow",
       "statement": "by\n  classical\n  exact\n    let prog := fun (l u q r : ℕ) => (Finset.Icc l u).filter (fun p => p % q = r)\n    let powerTest := fun (n d p : ℕ) (useMu : Bool) (t : ℝ) =>\n      let m := (n-p)/d^2\n      if useMu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n      else (-t) ^ ArithmeticFunction.cardFactors m\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ p ∈ U, n-p ∉ U) ∧\n          (∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n            let err := |2 * ((U ∩ prog l u q r).card:ℝ) - ((E ∩ prog l u q r).card:ℝ)|\n            err ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ p ∈ E, Nat.Prime p) →\n                err ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))) ∧\n          ((∀ p ∈ E, Nat.Prime p) →\n            ∀ l u q a z j : ℕ, l ≤ u → u ≤ n → 0 < q → (q : ℝ) ≤ Real.log (n+2 : ℕ) →\n              a < q → j ≤ 4 →\n              let B := (E ∩ prog l u q a).filter (fun p => n < 3*p ∧ 3*p < 2*n ∧\n                n < (n-p).minFac^5 ∧ (n-p).minFac ≤ z ∧ Squarefree (n-p) ∧\n                ArithmeticFunction.cardFactors (n-p) = j)\n              |2*((U ∩ B).card : ℝ) - (B.card : ℝ)| ≤\n                C*(n : ℝ)^(1/4 : ℝ)/(Real.log n)^(1/8 : ℝ)) ∧\n          ((∀ p ∈ E, Nat.Prime p) →\n            ∀ l u q d r : ℕ, l ≤ u → u ≤ n → 0 < q → 0 < d →\n              (q:ℝ) ≤ Real.log ((n:ℝ)+2) → (d:ℝ) ≤ Real.log ((n:ℝ)+2) → r < q →\n              ∀ t : ℝ, 0 ≤ t → t ≤ 1 → ∀ useMu : Bool,\n                let T := E.filter (fun p => l < p ∧ p ≤ u ∧ p < n ∧ p % q = r ∧ d^2 ∣ n-p)\n                |∑ p ∈ T, (2*(if p ∈ U then (1:ℝ) else 0)-1)*powerTest n d p useMu t|\n                  ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))",
       "plain_statement": {
@@ -28462,8 +28597,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.RedARoughFactorFiberShadow",
       "file": "lean/Conjectures/Goldbach/RedARoughFactorFiberShadow.lean",
+      "module": "Conjectures.Goldbach.RedARoughFactorFiberShadow",
       "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },
@@ -28716,8 +28851,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.RoughMobiusLeastFactorStrip",
       "file": "lean/Conjectures/Goldbach/RoughMobiusLeastFactorStrip.lean",
+      "module": "Conjectures.Goldbach.RoughMobiusLeastFactorStrip",
       "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },
@@ -28747,8 +28882,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.RoughMobiusSixthPrefix",
       "file": "lean/Conjectures/Goldbach/RoughMobiusSixthPrefix.lean",
+      "module": "Conjectures.Goldbach.RoughMobiusSixthPrefix",
       "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },

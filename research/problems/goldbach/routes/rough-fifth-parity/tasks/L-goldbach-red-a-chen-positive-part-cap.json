@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-red-a-chen-positive-part-cap",
+  "statement": "∀ S C : Finset ℕ, C ⊆ S → ∀ W : ℕ → ℝ,\n    (∀ p ∈ S, W p ≤ if p ∈ C then (1:ℝ) else 0) →\n    ∑ p ∈ S, max (W p) 0 ≤ (C.card : ℝ)",
+  "plain_statement": {
+    "zh": "红队 · 有符号 Chen 筛权的正部质量同样被候选集基数控制",
+    "en": "Red · The positive part of a signed Chen sieve weight is also bounded by the candidate count"
+  },
+  "imports": [],
+  "program": "correlation",
+  "brief": {
+    "zh": "待证。在与上一题相同的逐点假设下，证明 ∑_{p∈S} max(W p) 0 ≤ |C|。正部质量是把有符号权转成非负预算的中间量；由于逐点界同时给出 W p ≤ 1[p ∈ C] 与 0 ≤ 1[p ∈ C]，max(W p) 0 也被同一特征函数控制，故正部不超过 |C|。",
+    "en": "To prove. Under the same pointwise hypothesis, show ∑_{p∈S} max(W p) 0 ≤ |C|. The positive-part mass is the intermediate quantity that turns a signed weight into a non-negative budget; because the pointwise bound gives both W p ≤ 1[p ∈ C] and 0 ≤ 1[p ∈ C], max(W p) 0 is controlled by the same indicator, so the positive part does not exceed |C|."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+  "parallel": true,
+  "track": "rough-fifth-parity",
+  "role": "lemma",
+  "depends_on": []
+}

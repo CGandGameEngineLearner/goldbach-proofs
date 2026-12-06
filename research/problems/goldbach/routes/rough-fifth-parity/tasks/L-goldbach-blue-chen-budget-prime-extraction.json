@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-blue-chen-budget-prime-extraction",
+  "statement": "∀ (s : Finset ℕ) (val : ℕ → ℕ) (w : ℕ → ℝ) (z₀ : ℕ) (B : ℝ),\n    0 < B →\n    (∀ i ∈ s, w i ≤ if Nat.Prime (val i) ∧ z₀ ≤ val i then (1:ℝ) else 0) →\n    B ≤ ∑ i ∈ s, w i →\n    ∃ i ∈ s, Nat.Prime (val i) ∧ z₀ ≤ val i",
+  "plain_statement": {
+    "zh": "蓝队 · 正预算配合逐点特征函数界必抽出一个合格素数",
+    "en": "Blue · A positive budget under a pointwise indicator bound forces one qualifying prime"
+  },
+  "imports": [],
+  "program": "correlation",
+  "brief": {
+    "zh": "待证。设 0 < B 且 B ≤ ∑_{i∈s} w i，而每个 w i ≤ 1[val i 是素数且 val i ≥ z₀]。证明存在 i ∈ s 使 val i 是素数且 val i ≥ z₀。这是把筛法预算转成素数存在性的抽取引理：若所有项都不合格，则每项 w i ≤ 0，总和 ≤ 0，与 B > 0 矛盾。",
+    "en": "To prove. Let 0 < B and B ≤ ∑_{i∈s} w i, with each w i ≤ 1[val i prime and val i ≥ z₀]. Show some i ∈ s has val i prime and val i ≥ z₀. This is the extraction lemma turning a sieve budget into prime existence: if every term failed the test then each w i ≤ 0, so the total is ≤ 0, contradicting B > 0."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+  "parallel": true,
+  "track": "rough-fifth-parity",
+  "role": "lemma",
+  "depends_on": []
+}

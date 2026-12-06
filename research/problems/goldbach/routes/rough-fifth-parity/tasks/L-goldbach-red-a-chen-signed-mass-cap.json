@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-red-a-chen-signed-mass-cap",
+  "statement": "∀ S C : Finset ℕ, C ⊆ S → ∀ W : ℕ → ℝ,\n    (∀ p ∈ S, W p ≤ if p ∈ C then (1:ℝ) else 0) →\n    ∑ p ∈ S, W p ≤ (C.card : ℝ)",
+  "plain_statement": {
+    "zh": "红队 · 有符号 Chen 筛权的总质量被候选集基数控制",
+    "en": "Red · Signed Chen sieve weight has total mass bounded by the candidate count"
+  },
+  "imports": [],
+  "program": "correlation",
+  "brief": {
+    "zh": "待证。设 C ⊆ S 为有限集，W : ℕ → ℝ 满足逐点界 W p ≤ 1[p ∈ C]。证明 ∑_{p∈S} W p ≤ |C|。这是把线性下界筛的有符号权（W⁻ 可为负）压到候选集基数上的最基本一步：逐项用特征函数控制后求和，右侧和式恰为 |C|。",
+    "en": "To prove. Let C ⊆ S be finite and W : ℕ → ℝ satisfy the pointwise bound W p ≤ 1[p ∈ C]. Show ∑_{p∈S} W p ≤ |C|. This is the basic step that pushes a signed lower-bound sieve weight (W⁻ may be negative) down to the candidate count: control term by term by the indicator, then sum, and the right-hand sum is exactly |C|."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+  "parallel": true,
+  "track": "rough-fifth-parity",
+  "role": "lemma",
+  "depends_on": []
+}

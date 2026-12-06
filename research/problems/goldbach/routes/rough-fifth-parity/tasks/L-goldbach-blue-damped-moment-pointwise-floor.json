@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-blue-damped-moment-pointwise-floor",
+  "statement": "∀ k : ℕ, 3 ≤ k → -(1/64 : ℝ) ≤ (-1/4 : ℝ)^k",
+  "plain_statement": {
+    "zh": "蓝队 · 阻尼矩的逐点下界",
+    "en": "Blue · Pointwise floor for the damped moment"
+  },
+  "imports": [],
+  "program": "correlation",
+  "brief": {
+    "zh": "待证。对每个 k ≥ 3，证明 (−1/4)^k ≥ −1/64。这是阻尼 Liouville 矩分解的逐点界：|(-1/4)^k| = (1/4)^k ≤ (1/4)^3 = 1/64，故每项不低于 −1/64。它给出阻尼和的平凡下界，是把素数项与合数项分开计数的前提。",
+    "en": "To prove. For every k ≥ 3, show (−1/4)^k ≥ −1/64. This is the pointwise bound behind the damped Liouville moment decomposition: |(-1/4)^k| = (1/4)^k ≤ (1/4)^3 = 1/64, so no term drops below −1/64. It gives the trivial floor of the damped sum and is the prerequisite for counting prime and composite terms separately."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+  "parallel": true,
+  "track": "rough-fifth-parity",
+  "role": "lemma",
+  "depends_on": []
+}
