@@ -12,7 +12,9 @@
     "L-neg-moments-critical-endpoint-dirichlet-moment"
   ],
   "imports": [
-    "Conjectures.Goldbach.SharpMultiplicativeLargeSieve"
+    "Conjectures.Goldbach.SharpMultiplicativeLargeSieve",
+    "Conjectures.NegMoments.EulerDivisorWeightSqAndR",
+    "Conjectures.NegMoments.BdhSmoothShortRegrouping"
   ],
   "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
   "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∀ δ : ℝ, 0 < δ → δ < 1 / 2 → ∃ C K x0 : ℝ, 0 < C ∧ 0 < K ∧ Real.exp 2 ≤ x0 ∧ ∀ x : ℝ, x0 ≤ x → let Q : ℝ := x ^ δ; (∑ q ∈ Finset.Ioc ⌊Q / 2⌋₊ ⌊Q⌋₊, ∑ a ∈ (Finset.range q).filter (fun a => Nat.Coprime a q), (∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % q = a % q), (ArithmeticFunction.moebius n : ℝ)) ^ 2) ≤ K * Q * x * Real.exp (C * (Real.log x) ^ (1 / 2 - δ) / Real.log (Real.log x)) ∧ (∑ q ∈ Finset.Ioc ⌊Q / 2⌋₊ ⌊Q⌋₊, ∑ a ∈ (Finset.range q).filter (fun a => Nat.Coprime a q), (∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % q = a % q), (ArithmeticFunction.liouville n : ℝ)) ^ 2) ≤ K * Q * x * Real.exp (C * (Real.log x) ^ (1 / 2 - δ) / Real.log (Real.log x))",
