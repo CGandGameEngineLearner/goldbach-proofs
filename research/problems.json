@@ -42518,6 +42518,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p959",
+        "plain_statement": {
+          "zh": "Erdős #959 · 平面点集相邻距离重数的最大差",
+          "en": "Erdős #959 · Extremal gaps between consecutive planar distance multiplicities"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/959 。平面点集相邻距离重数的最大差。 按距离出现次数排序，最大化同一点集上相邻两项之差。首差的候选双边估计中，格点尺度上界仍是猜想。另列无条件的 4/3 次方上界以及一般排名的构造下界。",
+          "en": "Let $A\\subset \\mathbb{R}^2$ be a set of size $n$ and let $\\{d_1,\\ldots,d_k\\}$ be the set of distinct distances determined by $A$. Let $f(d)$ be the number of times the distance $d$ is determined, and suppose the $d_i$ are ordered such that\\[f(d_1)\\geq f(d_2)\\geq \\cdots \\geq f(d_k).\\]Estimate\\[\\max (f(d_1)-f(d_2)),\\]where the maximum is taken over all $A$ of size $n$. Original question: https://www.erdosproblems.com/959 Maximize consecutive multiplicity gaps on a single point set. The lattice-scale upper side of the proposed first-gap estimate is conjectural. Separate clauses give the unconditional 4/3-power ceiling and constructive lower bounds for other ranks."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet edges (n : ℕ) := (Finset.univ : Finset (Fin n × Fin n)).filter (fun e => e.1 < e.2)\nlet d2 {n : ℕ} (P : Fin n → ℝ × ℝ) (e : Fin n × Fin n) :=\n  ((P e.1).1-(P e.2).1)^2 + ((P e.1).2-(P e.2).2)^2\nlet ds {n : ℕ} (P : Fin n → ℝ × ℝ) := (edges n).image (d2 P)\nlet rank {n : ℕ} (P : Fin n → ℝ × ℝ) (r : ℕ) :=\n  ((Finset.Icc 1 (n.choose 2)).filter (fun s =>\n    r ≤ ((ds P).filter (fun x => s ≤ ((edges n).filter (fun e => d2 P e = x)).card)).card)).card\nlet gap (n r : ℕ) := sSup {g : ℕ | ∃ P : Fin n → ℝ × ℝ, Function.Injective P ∧\n  r+1 ≤ (ds P).card ∧ g = rank P r - rank P (r+1)}\n(gap 4 1 = 4) ∧\n(∀ n r : ℕ, 0 < r → r+1 ≤ n.choose 2 → r*(gap n r + 1)+1 ≤ n.choose 2) ∧\n(∀ n r : ℕ, 0 < r → 4 ≤ n/r → gap (n/r) 1 ≤ gap n r) ∧\n(∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ r : ℕ, 1 ≤ r → (r:ℝ) ≤ Real.log n →\n  (n:ℝ)^(1+c/Real.log (Real.log n)) / r ≤ (gap n r : ℝ)) ∧\n(∃ K : ℝ, 0 < K ∧ ∀ᶠ n : ℕ in atTop, ∀ r : ℕ, 1 ≤ r →\n  (gap n r : ℝ) ≤ K*(n:ℝ)^((4:ℝ)/3)) ∧\n(∃ c C : ℝ, 0 < c ∧ c ≤ C ∧ ∀ᶠ n : ℕ in atTop,\n  (n:ℝ)^(1+c/Real.log (Real.log n)) ≤ (gap n 1 : ℝ) ∧\n  (gap n 1 : ℝ) ≤ (n:ℝ)^(1+C/Real.log (Real.log n)))\n)",
+        "source": "https://arxiv.org/abs/2505.04283",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P959.lean",
+        "module": "Conjectures.Erdos.P959",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p961",
         "plain_statement": {
           "zh": "Erdős #961 · 连续光滑整数段的长度阈值",
@@ -45308,6 +45328,12 @@
             "id": "L-erdos-p955",
             "zh": "Erdős #955 · 真约数和映射下零密度集的原像",
             "en": "Erdős #955 · Preimages of density-zero sets under the proper divisor sum",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p959",
+            "zh": "Erdős #959 · 平面点集相邻距离重数的最大差",
+            "en": "Erdős #959 · Extremal gaps between consecutive planar distance multiplicities",
             "route_source": "problems"
           },
           {
