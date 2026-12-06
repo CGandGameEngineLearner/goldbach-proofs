@@ -12,7 +12,12 @@
     "L-neg-moments-halving-tree-tilted-hoeffding",
     "L-neg-moments-short-window-stopping-algebra"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.NegMoments.FejerFourierHybridIdentity",
+    "Conjectures.NegMoments.ZetaGuinandWeilInequality",
+    "Conjectures.NegMoments.HalvingTreeTiltedHoeffding",
+    "Conjectures.NegMoments.ShortWindowStoppingAlgebra"
+  ],
   "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
   "statement": "open MeasureTheory in RiemannHypothesis → ∀ c : ℝ, 0 < c → ∃ c1 c2 T0 : ℝ, 0 < c1 ∧ 0 < c2 ∧ 10 ≤ T0 ∧ ∀ T η : ℝ, T0 ≤ T → c / Real.log T ≤ η → η ≤ 1 / 4 → c1 * η ^ (-(1 / 4 : ℝ)) ≤ (∫ t in Set.Icc T (2 * T), ‖riemannZeta ((1 / 2 + η : ℝ) + (t : ℂ) * Complex.I)‖ ^ (-(1 : ℝ))) / T ∧ (∫ t in Set.Icc T (2 * T), ‖riemannZeta ((1 / 2 + η : ℝ) + (t : ℂ) * Complex.I)‖ ^ (-(1 : ℝ))) / T ≤ c2 * η ^ (-(1 / 4 : ℝ))",
   "plain_statement": {

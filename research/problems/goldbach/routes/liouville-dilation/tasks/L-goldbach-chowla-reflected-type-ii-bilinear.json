@@ -17,5 +17,8 @@
     "L-goldbach-chowla-minor-arc-determinant-form"
   ],
   "role": "target",
-  "imports": []
+  "imports": [
+    "Conjectures.Goldbach.ChowlaMajorArcBilinearForm",
+    "Conjectures.Goldbach.ChowlaMinorArcDeterminantForm"
+  ]
 }
