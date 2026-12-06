@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-blue-liouville-loglog-rough",
+  "statement": "by\n  classical\n  exact\n    ∀ κ : ℝ, 0 < κ → κ < 1 → ∃ K c : ℝ, 0 < K ∧ 0 < c ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let P := (Finset.range (N-1)).filter Nat.Prime\n    let z := κ*Real.log (Real.log N)\n    let Q : ℕ := ∏ p ∈ (Finset.range N).filter (fun p : ℕ => p.Prime ∧ (p:ℝ) < z), p\n    let A := P.filter (fun p => (N-p).Coprime Q)\n    |∑ p ∈ A, (ArithmeticFunction.liouville (N-p):ℝ)| ≤ K*N/(Real.log N)^(1+1/2560:ℝ) ∧ c*N/(Real.log N*Real.log z) ≤ (A.card:ℝ)",
+  "plain_statement": {
+    "zh": "蓝队 · 双对数粗筛后的逐目标奇偶平衡",
+    "en": "Blue · Pointwise parity balance after log-log rough sieving"
+  },
+  "brief": {
+    "zh": "使用小模数 Liouville 界和素数定理控制 Q 与容斥项数，质量用小模数素数分布。先独立交付全窗 t=1 的目标。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Use the small-modulus Liouville estimate and the prime number theorem to bound the modulus and the number of inclusion-exclusion terms. Prove the mass bound by prime distribution in small moduli. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-red-a-chen-weight-total-variation",
+  "statement": "by\n  classical\n  exact\n    ∀ S C : Finset ℕ, C ⊆ S → ∀ W : ℕ → ℝ, (∀ p ∈ S, W p ≤ if p ∈ C then (1:ℝ) else 0) →\n    ∑ p ∈ S, |W p| ≤ 2*(C.card:ℝ)-∑ p ∈ S, W p",
+  "plain_statement": {
+    "zh": "红队 A · 有号 Chen 权的总变差预算",
+    "en": "Red A · Total variation budget for signed Chen weights"
+  },
+  "brief": {
+    "zh": "W≤粗筛指示时成立。要得量级仍须给质量上下界。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+    "en": "Use the upper bound by the rough indicator. The size estimate also needs bounds on the mass. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "challenge_only": false,
+  "claims_closed": false
+}

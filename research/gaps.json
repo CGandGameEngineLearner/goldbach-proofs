@@ -13701,8 +13701,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.RedCircleLogarithmicShell",
       "file": "lean/Conjectures/Goldbach/RedCircleLogarithmicShell.lean",
+      "module": "Conjectures.Goldbach.RedCircleLogarithmicShell",
       "track": "arc-budget",
       "route_source": "arc-budget"
     },
@@ -16015,8 +16015,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.ExceptionLocalizedSquareRoot",
       "file": "lean/Conjectures/Goldbach/ExceptionLocalizedSquareRoot.lean",
+      "module": "Conjectures.Goldbach.ExceptionLocalizedSquareRoot",
       "track": "exceptions",
       "route_source": "exceptions"
     },
@@ -18376,8 +18376,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.FareyCenteredDivisorVariance",
       "file": "lean/Conjectures/Goldbach/FareyCenteredDivisorVariance.lean",
+      "module": "Conjectures.Goldbach.FareyCenteredDivisorVariance",
       "track": "farey-inverse-sieve",
       "route_source": "farey-inverse-sieve"
     },
@@ -21382,8 +21382,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.Type2B22IntermediatePrimeGap",
       "file": "lean/Conjectures/Goldbach/Type2B22IntermediatePrimeGap.lean",
+      "module": "Conjectures.Goldbach.Type2B22IntermediatePrimeGap",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -22497,8 +22497,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.LinnikFiveShortShapedEnergy",
       "file": "lean/Conjectures/Goldbach/LinnikFiveShortShapedEnergy.lean",
+      "module": "Conjectures.Goldbach.LinnikFiveShortShapedEnergy",
       "track": "linnik-all-range",
       "route_source": "linnik-all-range"
     },
@@ -23648,7 +23648,10 @@
         "L-goldbach-chowla-minor-arc-determinant-form"
       ],
       "role": "target",
-      "imports": [],
+      "imports": [
+        "Conjectures.Goldbach.ChowlaMajorArcBilinearForm",
+        "Conjectures.Goldbach.ChowlaMinorArcDeterminantForm"
+      ],
       "file": "lean/Conjectures/Goldbach/ChowlaReflectedTypeIiBilinear.lean",
       "module": "Conjectures.Goldbach.ChowlaReflectedTypeIiBilinear",
       "track": "liouville-dilation",
@@ -28025,6 +28028,31 @@
       "route_source": "rh-moving-weights"
     },
     {
+      "id": "L-goldbach-blue-chen-divisor-coeff-bound",
+      "statement": "by\n  classical\n  exact\n    ∀ d z₀ z₁ K : ℕ, 0 < d → 2 ≤ z₀ → z₀ ≤ z₁ → d < z₀^(K+1) →\n    ∀ a : ℕ → ℝ, ∀ b : ℕ → ℕ → ℝ, (∀ e, |a e| ≤ 1) → (∀ q e, |b q e| ≤ 1) →\n    |a d-(1/2:ℝ)*∑ q ∈ d.primeFactors.filter (fun q => z₀ ≤ q ∧ q < z₁), b q (d/q)| ≤ 1+(K:ℝ)/2",
+      "plain_statement": {
+        "zh": "蓝队 · Chen 展开系数的统一上界",
+        "en": "Blue · Uniform bound for Chen divisor coefficients"
+      },
+      "brief": {
+        "zh": "带中不同素因子数至多 K。用于模系数总变差，分解性另需验证。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "At most K distinct band primes divide d. Use this coefficient bound for the divisor sum. Factorability requires a separate input. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "role": "target",
+      "imports": [],
+      "challenge_only": false,
+      "claims_closed": false,
+      "file": "lean/Conjectures/Goldbach/BlueChenDivisorCoeffBound.lean",
+      "module": "Conjectures.Goldbach.BlueChenDivisorCoeffBound",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-blue-dyadic-rough-damped-margin",
       "statement": "by\n  classical\n  exact\n    ∃ δ : ℝ, 0 < δ ∧ ∃ k₀ : ℕ, ∀ k ≥ k₀,\n      let N : ℕ := 2^k\n      let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧\n      1 < N-p ∧ N < (N-p).minFac^5)\n      (∑ p ∈ C, (-1/4 : ℝ)^ArithmeticFunction.cardFactors (N-p))\n        ≤ -(1/64+δ)*(C.card : ℝ)",
       "plain_statement": {
@@ -28053,6 +28081,31 @@
       ],
       "file": "lean/Conjectures/Goldbach/BlueDyadicRoughDampedMargin.lean",
       "module": "Conjectures.Goldbach.BlueDyadicRoughDampedMargin",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-blue-liouville-loglog-rough",
+      "statement": "by\n  classical\n  exact\n    ∀ κ : ℝ, 0 < κ → κ < 1 → ∃ K c : ℝ, 0 < K ∧ 0 < c ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n    let P := (Finset.range (N-1)).filter Nat.Prime\n    let z := κ*Real.log (Real.log N)\n    let Q : ℕ := ∏ p ∈ (Finset.range N).filter (fun p : ℕ => p.Prime ∧ (p:ℝ) < z), p\n    let A := P.filter (fun p => (N-p).Coprime Q)\n    |∑ p ∈ A, (ArithmeticFunction.liouville (N-p):ℝ)| ≤ K*N/(Real.log N)^(1+1/2560:ℝ) ∧ c*N/(Real.log N*Real.log z) ≤ (A.card:ℝ)",
+      "plain_statement": {
+        "zh": "蓝队 · 双对数粗筛后的逐目标奇偶平衡",
+        "en": "Blue · Pointwise parity balance after log-log rough sieving"
+      },
+      "brief": {
+        "zh": "使用小模数 Liouville 界和素数定理控制 Q 与容斥项数，质量用小模数素数分布。先独立交付全窗 t=1 的目标。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Use the small-modulus Liouville estimate and the prime number theorem to bound the modulus and the number of inclusion-exclusion terms. Prove the mass bound by prime distribution in small moduli. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8212",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "role": "target",
+      "imports": [],
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.BlueLiouvilleLoglogRough",
+      "file": "lean/Conjectures/Goldbach/BlueLiouvilleLoglogRough.lean",
       "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },
@@ -28437,6 +28490,56 @@
       "route_source": "rough-fifth-parity"
     },
     {
+      "id": "L-goldbach-red-a-chen-nonnegative-budget",
+      "statement": "by\n  classical\n  exact\n    ∀ θ θsw M : ℝ, 0 < θ → 0 < θsw → 2/θ ≤ M → (2/θsw)*(M/2-1) < M/2 → 2*θ+θsw > 2",
+      "plain_statement": {
+        "zh": "红队 A · 非负平滑权的双分布水平障碍",
+        "en": "Red A · Distribution-level obstruction for the nonnegative budget"
+      },
+      "brief": {
+        "zh": "明确两条预算前提。θsw=θ 才推出 θ>2/3。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Keep both budget hypotheses. The equal-level special case gives θ>2/3. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "role": "target",
+      "imports": [],
+      "challenge_only": false,
+      "claims_closed": false,
+      "file": "lean/Conjectures/Goldbach/RedAChenNonnegativeBudget.lean",
+      "module": "Conjectures.Goldbach.RedAChenNonnegativeBudget",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-red-a-chen-weight-total-variation",
+      "statement": "by\n  classical\n  exact\n    ∀ S C : Finset ℕ, C ⊆ S → ∀ W : ℕ → ℝ, (∀ p ∈ S, W p ≤ if p ∈ C then (1:ℝ) else 0) →\n    ∑ p ∈ S, |W p| ≤ 2*(C.card:ℝ)-∑ p ∈ S, W p",
+      "plain_statement": {
+        "zh": "红队 A · 有号 Chen 权的总变差预算",
+        "en": "Red A · Total variation budget for signed Chen weights"
+      },
+      "brief": {
+        "zh": "W≤粗筛指示时成立。要得量级仍须给质量上下界。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Use the upper bound by the rough indicator. The size estimate also needs bounds on the mass. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8232",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "role": "target",
+      "imports": [],
+      "challenge_only": false,
+      "claims_closed": false,
+      "file": "lean/Conjectures/Goldbach/RedAChenWeightTotalVariation.lean",
+      "module": "Conjectures.Goldbach.RedAChenWeightTotalVariation",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-red-a-rough-factor-fiber-shadow",
       "statement": "by\n  classical\n  exact\n    let prog := fun (l u q r : ℕ) => (Finset.Icc l u).filter (fun p => p % q = r)\n    let powerTest := fun (n d p : ℕ) (useMu : Bool) (t : ℝ) =>\n      let m := (n-p)/d^2\n      if useMu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n      else (-t) ^ ArithmeticFunction.cardFactors m\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ E : Finset ℕ, E ⊆ Finset.range (n+1) →\n        ∃ U : Finset ℕ, U ⊆ E ∧ (∀ p ∈ U, n-p ∉ U) ∧\n          (∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n            let err := |2 * ((U ∩ prog l u q r).card:ℝ) - ((E ∩ prog l u q r).card:ℝ)|\n            err ≤ C*(n:ℝ)^(1/4:ℝ) ∧\n              ((∀ p ∈ E, Nat.Prime p) →\n                err ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))) ∧\n          ((∀ p ∈ E, Nat.Prime p) →\n            ∀ l u q a z j : ℕ, l ≤ u → u ≤ n → 0 < q → (q : ℝ) ≤ Real.log (n+2 : ℕ) →\n              a < q → j ≤ 4 →\n              let B := (E ∩ prog l u q a).filter (fun p => n < 3*p ∧ 3*p < 2*n ∧\n                n < (n-p).minFac^5 ∧ (n-p).minFac ≤ z ∧ Squarefree (n-p) ∧\n                ArithmeticFunction.cardFactors (n-p) = j)\n              |2*((U ∩ B).card : ℝ) - (B.card : ℝ)| ≤\n                C*(n : ℝ)^(1/4 : ℝ)/(Real.log n)^(1/8 : ℝ)) ∧\n          ((∀ p ∈ E, Nat.Prime p) →\n            ∀ l u q d r : ℕ, l ≤ u → u ≤ n → 0 < q → 0 < d →\n              (q:ℝ) ≤ Real.log ((n:ℝ)+2) → (d:ℝ) ≤ Real.log ((n:ℝ)+2) → r < q →\n              ∀ t : ℝ, 0 ≤ t → t ≤ 1 → ∀ useMu : Bool,\n                let T := E.filter (fun p => l < p ∧ p ≤ u ∧ p < n ∧ p % q = r ∧ d^2 ∣ n-p)\n                |∑ p ∈ T, (2*(if p ∈ U then (1:ℝ) else 0)-1)*powerTest n d p useMu t|\n                  ≤ C*(n:ℝ)^(1/4:ℝ)/(Real.log n)^(1/8:ℝ))",
       "plain_statement": {
@@ -28462,8 +28565,33 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.RedARoughFactorFiberShadow",
       "file": "lean/Conjectures/Goldbach/RedARoughFactorFiberShadow.lean",
+      "module": "Conjectures.Goldbach.RedARoughFactorFiberShadow",
+      "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-red-a-rough-semiprime-average",
+      "statement": "by\n  classical\n  exact\n    ∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, 4 ≤ X₀ ∧ ∀ X ≥ X₀,\n    let T := fun N j : ℕ => (((Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5 ∧ ArithmeticFunction.cardFactors (N-p)=j)).card : ℝ)\n    |(∑ N ∈ (Finset.Ioc X (2*X)).filter (fun m : ℕ => Even m), (T N 2 - T N 1)) - ((Real.log 4-1)/2)*(X:ℝ)^2/(Real.log X)^2| ≤ ε*(X:ℝ)^2/(Real.log X)^2",
+      "plain_statement": {
+        "zh": "红队 A · 中央粗筛半素数与素数的平均差",
+        "en": "Red A · Average semiprime excess over primes in the central rough set"
+      },
+      "brief": {
+        "zh": "交换到 (p,b) 的中央区域，面积 X²/2。半素数最小因子积分 log 4，单列平方。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 32 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+        "en": "Switch the sum to the central region in (p,b), of area X²/2. The least-factor integral is log 4. Treat squares separately. Find verified modules across desks in the registry. Import each on its own line. The limit is 32 direct and transitive community modules. https://jenkins-hook.goldbach.tech/verified-imports.json"
+      },
+      "source": "https://www.goldbach.tech/api/task?lemma=L-goldbach-red-team-a-rough-fifth-composite-mass",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "role": "target",
+      "imports": [],
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RedARoughSemiprimeAverage",
+      "file": "lean/Conjectures/Goldbach/RedARoughSemiprimeAverage.lean",
       "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },
@@ -28716,8 +28844,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.RoughMobiusLeastFactorStrip",
       "file": "lean/Conjectures/Goldbach/RoughMobiusLeastFactorStrip.lean",
+      "module": "Conjectures.Goldbach.RoughMobiusLeastFactorStrip",
       "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },
@@ -28747,8 +28875,8 @@
       ],
       "challenge_only": false,
       "claims_closed": false,
-      "module": "Conjectures.Goldbach.RoughMobiusSixthPrefix",
       "file": "lean/Conjectures/Goldbach/RoughMobiusSixthPrefix.lean",
+      "module": "Conjectures.Goldbach.RoughMobiusSixthPrefix",
       "track": "rough-fifth-parity",
       "route_source": "rough-fifth-parity"
     },
