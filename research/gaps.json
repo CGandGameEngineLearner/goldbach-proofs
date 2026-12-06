@@ -15535,6 +15535,28 @@
       "route_source": "exceptions"
     },
     {
+      "id": "L-goldbach-chen-short-target-window-from-right-eighth",
+      "statement": "(∃ (x1 : ℝ), (0 : ℝ) < x1 ∧ x1 < (1 : ℝ) ∧ ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → ∀ (x5 : ℕ), x3 ≤ x5 ^ (2 : ℕ) → x5 ≤ x3 → ↑{x8 ∈ Finset.Icc (x3 + (3 : ℕ) * x5 / (4 : ℕ) + (1 : ℕ)) (x3 + (7 : ℕ) * x5 / (8 : ℕ)) | x8 % (6 : ℕ) = (4 : ℕ) ∧ ¬∃ x9 ∈ Finset.range (x8 + (1 : ℕ)), (Nat.Prime x9 ∧ (x9 + (2 : ℕ)).primeFactorsList.length ≤ (2 : ℕ)) ∧ Nat.Prime (x8 - x9) ∧ (x8 - x9 + (2 : ℕ)).primeFactorsList.length ≤ (2 : ℕ)}.card ≤ (1 / 8 : ℝ) * ↑x5 ^ ((1 : ℝ) - x1)) → (by\n  classical\n  let chen := fun p : ℕ => Nat.Prime p ∧ (p+2).primeFactorsList.length ≤ 2\n  let good := fun n : ℕ => ∃ p q : ℕ, chen p ∧ chen q ∧ p+q=n\n  exact ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∃ T : ℕ, ∀ X : ℕ, T ≤ X → ∀ H : ℕ, X ≤ H^2 → H ≤ X →\n    (((Finset.Icc X (X+H)).filter (fun n => n%6=4 ∧ ¬good n)).card:ℝ) ≤ (H:ℝ)^(1-δ))",
+      "plain_statement": {
+        "zh": "条件归约：若右八分之一窗 [X+⌊3H/4⌋+1, X+⌊7H/8⌋]（X ≤ H²、H ≤ X）上模 6 余 4 且无双陈表示的数至多 H^(1−σ)/8 个，则整窗 [X, X+H] 上这样的数至多 H^(1−δ) 个，即路线目标 L-goldbach-chen-short-target-window 成立。",
+        "en": "Conditional reduction: if the right-eighth window [X+⌊3H/4⌋+1, X+⌊7H/8⌋] (X ≤ H², H ≤ X) contains at most H^(1−σ)/8 integers n ≡ 4 (mod 6) with no two-Chen representation, then the full window [X, X+H] contains at most H^(1−δ) of them, which is the route target L-goldbach-chen-short-target-window."
+      },
+      "brief": {
+        "zh": "前提逐字是已发布拆题前提 L-goldbach-cut-d7d0f5c543d7a4b7315b7ae8 的冻结命题（Cut90f9a9b237a5081da46c5905 的结论）。证明只用初等计数。对充分大的 m 取 H = 8(2m+1)、X = m²−12m−7，右八分之一窗恰为平方块 [m², (m+1)²−1]，于是每块至多 3m^(1−σ) 个例外。整窗 [X, X+H] 只碰到指标在 ⌊√X⌋ 与 2⌊√X⌋ 之间的块，块数乘以 ⌊√X⌋ 至多为 H 的常数倍，求和后取 δ = σ/4 并抬高阈值吸收常数。两种例外写法（p ∈ range(n+1) 且 n−p 为陈素数；存在 p+q=n）等价，因为 p ≤ n 时自然数减法不截断。结论的逆向不在本题内。 证明文件里可把结论中的 `n%6` 写成 `n % 6`，两者解析为同一表达式。",
+        "en": "The hypothesis is verbatim the frozen statement of the published cut premise L-goldbach-cut-d7d0f5c543d7a4b7315b7ae8 (the conclusion of Cut90f9a9b237a5081da46c5905). The proof is elementary counting. For large m take H = 8(2m+1) and X = m²−12m−7; the right-eighth window is then exactly the square block [m², (m+1)²−1], so each block holds at most 3m^(1−σ) exceptions. A full window [X, X+H] meets only blocks with index between ⌊√X⌋ and 2⌊√X⌋, and their number times ⌊√X⌋ is at most a constant multiple of H; sum, take δ = σ/4 and raise the threshold to absorb the constant. The two ways of writing an exception (p in range(n+1) with n−p a Chen prime, versus p+q=n) agree because truncated subtraction is exact for p ≤ n. The converse is not part of this task. In the proof file the conclusion's `n%6` may be written `n % 6`; both parse to the same expression."
+      },
+      "program": "exceptions",
+      "depends_on": [],
+      "imports": [],
+      "parallel": true,
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e55f64b25c0c67ffaa128397db985d1e37bb21a8/lean/Conjectures/Cuts/Cut90f9a9b237a5081da46c5905.lean",
+      "track": "exceptions",
+      "role": "conditional",
+      "module": "Conjectures.Goldbach.ChenShortTargetWindowFromRightEighth",
+      "file": "lean/Conjectures/Goldbach/ChenShortTargetWindowFromRightEighth.lean",
+      "route_source": "exceptions"
+    },
+    {
       "id": "L-goldbach-chen-short-target-window",
       "statement": "by\n  classical\n  let chen := fun p : ℕ => Nat.Prime p ∧ (p+2).primeFactorsList.length ≤ 2\n  let good := fun n : ℕ => ∃ p q : ℕ, chen p ∧ chen q ∧ p+q=n\n  exact ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∃ T : ℕ, ∀ X : ℕ, T ≤ X → ∀ H : ℕ, X ≤ H^2 → H ≤ X →\n    (((Finset.Icc X (X+H)).filter (fun n => n%6=4 ∧ ¬good n)).card:ℝ) ≤ (H:ℝ)^(1-δ)",
       "plain_statement": {
