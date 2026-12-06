@@ -30,15 +30,20 @@ import ResearchSupport.Numerics.ApPsiBmor
 
 namespace ResearchSupport.Numerics
 
-/-- Bennett-Martin-O'Bryant-Rechnitzer, Theorem 1.9 (psi part), on the pool's
-small-modulus range: for `3 <= q <= 105`, `gcd(a, q) = 1`, `1 <= x <= 10^13`,
+/-- Bennett-Martin-O'Bryant-Rechnitzer, Theorem 1.9 (psi part) on the pool's
+small-modulus range: for `3 <= q <= 105`, `gcd(a, q) = 1`, `1 <= x <= 10^13`, and
+`q <= 100 or x <= 10^12`, we have
 `|psi(x; q, a) - x / phi(q)| <= 1.745 * sqrt(x)`.
 
-This is the paper's `max_{1 <= y <= x} |psi(y;q,a) - y/phi(q)| <= 1.745 sqrt(x)`
-evaluated at `y = x`, using `x_2(q) >= 10^13` on this range. -/
+Faithfulness: the paper's (1.18) gives `x_2(q) = 10^13` for `5 < q <= 100`
+(q not 2 mod 4), `x_2(q) = 4*10^13` for `q in {3,4,5}`, and
+`x_2(q) = 10^12` for `100 < q <= 10^4`; hence the disjunct
+`q <= 100 or x <= 10^12` is exactly the region the theorem covers here, and the
+pointwise form at `y = x` follows from the paper's `max_{1 <= y <= x}`. -/
 axiom bmobr_thm1_9_blanket (q a : ℕ) (x : ℝ)
     (hq3 : 3 ≤ q) (hq105 : q ≤ 105) (ha : a.Coprime q)
-    (hx1 : (1 : ℝ) ≤ x) (hx : x ≤ (10 : ℝ) ^ (13 : ℕ)) :
+    (hx1 : (1 : ℝ) ≤ x) (hx : x ≤ (10 : ℝ) ^ (13 : ℕ))
+    (hqx : q ≤ 100 ∨ x ≤ (10 : ℝ) ^ (12 : ℕ)) :
     |psiAP x q a - x / (q.totient : ℝ)| ≤ 1.745 * Real.sqrt x
 
 end ResearchSupport.Numerics
