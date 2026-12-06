@@ -50205,7 +50205,8 @@
         ],
         "imports": [
           "Conjectures.SieveParity.HeckeMobiusSplittingAndSquaring",
-          "Conjectures.SieveParity.OldformGramSpectralFloor"
+          "Conjectures.SieveParity.OldformGramSpectralFloor",
+          "Conjectures.SieveParity.KuznetsovGeometricSecondMoment"
         ],
         "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/SmoothMovingHeckeShift.lean",
         "statement": "letI := Classical.propDecidable; ∀ (ε A : ℝ), 0 < ε → 0 < A → ∃ (η C x0 : ℝ), 0 < η ∧ 0 < C ∧ Real.exp 2 ≤ x0 ∧ ∀ (x : ℝ), x0 ≤ x → ∀ (a : ℕ), 1 ≤ a → (a : ℝ) ≤ x → (∀ p ∈ a.primeFactors, (p : ℝ) ≤ x ^ η) → ∀ (D₁ D₂ : ℝ) (α β : ℕ → ℝ), 1 ≤ D₁ → 1 ≤ D₂ → D₁ * D₂ ≤ x ^ ((107 : ℝ) / 189 - ε) → (∀ d : ℕ, |α d| ≤ 1) → (∀ d : ℕ, |β d| ≤ 1) → |∑ d₁ ∈ Finset.Icc 1 ⌊D₁⌋₊, ∑ d₂ ∈ Finset.Icc 1 ⌊D₂⌋₊, if Nat.Coprime (d₁ * d₂) a then α d₁ * β d₂ * ((∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % (d₁ * d₂) = a % (d₁ * d₂)), ArithmeticFunction.vonMangoldt n) - x / (Nat.totient (d₁ * d₂) : ℝ)) else 0| ≤ C * x / (Real.log x) ^ A",
