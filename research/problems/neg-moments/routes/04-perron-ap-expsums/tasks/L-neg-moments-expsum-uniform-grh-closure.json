@@ -17,7 +17,8 @@
     "Conjectures.NegMoments.RationalArcTwistedWeight",
     "Conjectures.NegMoments.ImprimitiveGaussGcdSplit",
     "Conjectures.NegMoments.OscillatoryMellinKernelDecay",
-    "Conjectures.NegMoments.DirichletGuinandWeilInequality"
+    "Conjectures.NegMoments.DirichletGuinandWeilInequality",
+    "Conjectures.NegMoments.SingleModulusHybridMoment"
   ],
   "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
   "statement": "(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∃ C x0 : ℝ, 0 < C ∧ Real.exp 2 ≤ x0 ∧ ∀ x α : ℝ, x0 ≤ x → ‖∑ n ∈ Finset.Icc 1 ⌊x⌋₊, ((ArithmeticFunction.moebius n : ℝ) : ℂ) * Complex.exp (2 * Real.pi * Complex.I * (((n : ℝ) * α : ℝ) : ℂ))‖ ≤ C * x ^ (3 / 4 : ℝ) * (Real.log x) ^ (3 / 4 : ℝ) ∧ ‖∑ n ∈ Finset.Icc 1 ⌊x⌋₊, ((ArithmeticFunction.liouville n : ℝ) : ℂ) * Complex.exp (2 * Real.pi * Complex.I * (((n : ℝ) * α : ℝ) : ℂ))‖ ≤ C * x ^ (3 / 4 : ℝ) * (Real.log x) ^ (3 / 4 : ℝ)",
