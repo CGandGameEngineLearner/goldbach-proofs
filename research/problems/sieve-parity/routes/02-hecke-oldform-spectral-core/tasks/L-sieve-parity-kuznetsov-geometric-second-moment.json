@@ -9,7 +9,8 @@
     "L-sieve-parity-bessel-kuznetsov-transform-decay"
   ],
   "imports": [
-    "Conjectures.SieveParity.BesselKuznetsovTransformDecay"
+    "Conjectures.SieveParity.BesselKuznetsovTransformDecay",
+    "Conjectures.SieveParity.KloostermanGeneralWeilBound"
   ],
   "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
   "statement": "∀ (Φ : ℝ → ℝ) (C₁ C₂ : ℝ), 0 < C₁ → 0 < C₂ → (∀ y : ℝ, 0 < y → y ≤ 1 → |Φ y| ≤ C₁ * y ^ 2) → (∀ y : ℝ, 1 ≤ y → |Φ y| ≤ C₂ * y ^ (-(1 / 2 : ℝ))) → ∃ C : ℝ, 0 < C ∧ ∀ (q m : ℕ), 1 ≤ q → 1 ≤ m → Nat.Coprime m q → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ∑' r : ℕ, (if r = 0 then (0 : ℝ) else (‖kl m m (r * q)‖ / ((r * q : ℕ) : ℝ)) * |Φ (4 * Real.pi * (m : ℝ) / ((r * q : ℕ) : ℝ))|) ≤ C * ((Nat.divisors q).card : ℝ) * ((Nat.divisors m).card : ℝ) * (1 + Real.sqrt (m : ℝ) / (q : ℝ)) * (Real.log (2 + ((q * m : ℕ) : ℝ))) ^ 2",
