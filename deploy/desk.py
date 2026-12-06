@@ -44,6 +44,14 @@ _RECOVER_FAILURES = []
 FLEET_ACTIVE_LIMIT = 128
 QUEUE_BATCH = 16
 QUEUE_RETRY_SECONDS = 15 * 60
+# Forward-only cutoff (2026-12-06T12:00:00Z) so same-second ACCEPTED ties break by earlier
+# submitted_at without retroactively altering already-settled historical leaderboards (#8158).
+TIEBREAK_BY_SUBMITTED_AT_SINCE = 1_796_558_400
+WINNER_ORDER = (
+    "COALESCE(kernel_verified_at, finished_at), finished_at, "
+    f"CASE WHEN finished_at >= {TIEBREAK_BY_SUBMITTED_AT_SINCE} "
+    "THEN COALESCE(submitted_at, finished_at) ELSE 0 END, run_id"
+)
 HANDLE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.ASCII)
 HEAD = re.compile(r"[0-9a-f]{40}", re.ASCII)
 SHA256_HEX = re.compile(r"[0-9a-f]{64}", re.ASCII)
@@ -3277,7 +3285,7 @@ class Desk:
                 SELECT model, harness, pr, head, finished_at, COALESCE(points, 1) AS points,
                        ROW_NUMBER() OVER (
                            PARTITION BY COALESCE(target, goldbach_leases.gap)
-                           ORDER BY COALESCE(kernel_verified_at, finished_at), finished_at, run_id
+                           ORDER BY {WINNER_ORDER}
                        ) AS position
                 FROM goldbach_leases LEFT JOIN goldbach_resolution_targets USING (gap)
                 WHERE reward_pool_id IS NULL AND kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL AND finished_at <= ?
@@ -3393,12 +3401,12 @@ class Desk:
                 interrupted += 1
 
         target = self.refutation_targets.get(gap_id, gap_id)
-        winner = conn.execute("""
+        winner = conn.execute(f"""
             SELECT COALESCE(points, 1) AS points
             FROM goldbach_leases LEFT JOIN goldbach_resolution_targets USING (gap)
             WHERE reward_pool_id IS NULL AND kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL
               AND finished_at <= ? AND COALESCE(target, goldbach_leases.gap) = ?
-            ORDER BY COALESCE(kernel_verified_at, finished_at), finished_at, run_id
+            ORDER BY {WINNER_ORDER}
             LIMIT 1
         """, (now, target)).fetchone()
         settled_points = int(winner["points"]) if winner is not None else None
@@ -3523,7 +3531,7 @@ class Desk:
                         SELECT gap, handle, finished_at, COALESCE(points, 1) AS points,
                                ROW_NUMBER() OVER (
                                    PARTITION BY COALESCE(target, goldbach_leases.gap)
-                                   ORDER BY COALESCE(kernel_verified_at, finished_at), finished_at, run_id
+                                   ORDER BY {WINNER_ORDER}
                                ) AS position
                         FROM goldbach_leases LEFT JOIN goldbach_resolution_targets USING (gap)
                         WHERE reward_pool_id IS NULL AND kind != 'cut' AND verdict = 'ACCEPTED' AND run_id IS NOT NULL AND finished_at <= ?
