@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p1013",
+  "plain_statement": {
+    "zh": "Erdős #1013 · 无三角形图最小染色阶数的 Ramsey 数渐近公式和相邻项比值",
+    "en": "Erdős #1013 · A Ramsey-number asymptotic for the minimum triangle-free chromatic order and its consecutive ratios"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/1013 。无三角形图最小染色阶数的 Ramsey 数渐近公式和相邻项比值。 候选公式取满足 R(3,t+1)>(k−1)t+1 的最小正整数 t，令 H(k)=(k−1)t+1。R 为普通 Ramsey 数，声明给出计算这一判据的有限容斥和。拟验收 h₃(k)/H(k)→1 及 h₃(k+1)/h₃(k)→1。首个等价是待审猜测，已知的单侧界不足以证明它。",
+    "en": "Let $h_3(k)$ be the minimal $n$ such that there exists a triangle-free graph on $n$ vertices with chromatic number $k$. Find an asymptotic for $h_3(k)$, and also prove\\[\\lim_{k\\to \\infty}\\frac{h_3(k+1)}{h_3(k)}=1.\\] Original question: https://www.erdosproblems.com/1013 Find the first positive t with R(3,t+1)>(k−1)t+1, and set H(k)=(k−1)t+1. The displayed finite count evaluates the test without chromatic data. Both h₃(k)/H(k)→1 and h₃(k+1)/h₃(k)→1 are proposed research targets. The former is a candidate equivalence, beyond the one-sided independence bound."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet h (k : ℕ) := sInf {n : ℕ | ∃ G : SimpleGraph (Fin n),\n  G.CliqueFree 3 ∧ G.chromaticNumber = k}\nlet R (t : ℕ) := sInf {n : ℕ | ∀ G : SimpleGraph (Fin n), ¬G.CliqueFree 3 ∨ ¬Gᶜ.CliqueFree t}\nlet count (n t : ℕ) : ℤ :=\n  let vertices := Finset.range n\n  let pairs (S : Finset ℕ) := (S ×ˢ S).filter (fun e => e.1 < e.2)\n  ∑ A ∈ (vertices.powersetCard 3).powerset, ∑ B ∈ (vertices.powersetCard (t+1)).powerset,\n    let present := A.biUnion pairs\n    let absent := B.biUnion pairs\n    if Disjoint present absent then\n      (-1 : ℤ)^(A.card+B.card) * 2^(n.choose 2 - (present ∪ absent).card)\n    else 0\nlet order (k t : ℕ) := (k-1)*t+1\nlet first (k : ℕ) := sInf {t : ℕ | 1 ≤ t ∧ 0 < count (order k t) t}\nlet estimate (k : ℕ) := order k (first k)\n(∀ n t : ℕ, 0 < count n t ↔ n < R (t+1)) ∧\n(∀ k : ℕ, 1 ≤ k → IsLeast {t : ℕ | 1 ≤ t ∧ order k t < R (t+1)} (first k) ∧\n  h k ≤ estimate k) ∧\nTendsto (fun k : ℕ => (h k : ℝ) / estimate k) atTop (nhds 1) ∧\nTendsto (fun k : ℕ => (h (k+1) : ℝ) / h k) atTop (nhds 1) ∧\n(∀ C : ℝ, 0 < C →\n  Tendsto (fun t : ℕ => (R t : ℝ) * Real.log t / (t : ℝ)^2) atTop (nhds C) →\n  Tendsto (fun k : ℕ => (h k : ℝ) / ((k : ℝ)^2 * Real.log k)) atTop (nhds (1/C)))\n)",
+  "source": "https://users.renyi.hu/~p_erdos/1971-25.pdf#page=2",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
