@@ -46,6 +46,21 @@ class FrontierTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "catalogue differ"):
             self.review()
 
+    def test_settled_unproved_tasks_are_not_open_parents_or_consumers(self):
+        child = {"id": self.child, "statement": "A", "plain_statement": {"zh": "A"}}
+        self.gaps.append(child)
+        self.gaps[0]["depends_on"] = [self.child]
+        self.snapshot["gaps"].append({**child, "proved": False})
+        for verdict in ({"resolved": True}, {"cut_reason": "settled"}):
+            with self.subTest(verdict=verdict):
+                self.snapshot["gaps"][0] = {**self.gaps[0], "proved": False, **verdict}
+                frontier = prepare(self.gaps, self.snapshot)
+                self.assertEqual(frontier["open"], 1)
+                self.assertEqual([g["id"] for g in frontier["candidates"]], [self.child])
+                self.assertEqual(frontier["candidates"][0]["open_consumers"], [])
+                with self.assertRaisesRegex(ValueError, "open proposition"):
+                    self.review()
+
     def test_already_accepted_parent(self):
         self.snapshot["gaps"][0]["proved"] = True
         self.assertEqual(prepare(self.gaps, self.snapshot)["open"], 0)
