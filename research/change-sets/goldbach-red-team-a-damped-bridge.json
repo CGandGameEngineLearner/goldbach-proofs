@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "26fd7c598d81c9d739285c93a7e487e9aa6a2631",
+  "request_id": "goldbach-red-team-a-damped-bridge",
+  "parent": {
+    "id": "L-goldbach-red-team-a-rough-fifth-composite-mass",
+    "statement_sha256": "0b9a46bf9d974fde17ef3cd408aacd09923211be875f8afa5ca966d5cadb1f89"
+  },
+  "motivation": {
+    "zh": "父题 L-goldbach-red-team-a-rough-fifth-composite-mass 要把候选集的质权总质量下界压住，其证明提示的最后一步是“更细的因子盒和阻尼矩仍可辨别该模型”，但父题 depends_on 只有 rough-fifth-mass / rough-fifth-square-error / rough-fifth-bridge，三者都不含阻尼矩 256·(−1/4)^Ω 与 |C|、λ_C、c₃、c₄ 之间的精确关系。本变更集把这一步拆成一条可单独核验的输入引理：在父题同一候选集（1 < N−p 且 N−p < minFac⁵，故 Ω ∈ {1,2,3,4}）上，把阻尼矩精确写成总量、Liouville 符号和、三因子计数与四因子计数的线性组合。",
+    "en": "The parent L-goldbach-red-team-a-rough-fifth-composite-mass must bound the total prime-mass weight on its candidate set; the last step of its proof hint is that 'finer factor data and damped moments can still distinguish the weights'. But the parent's depends_on lists only rough-fifth-mass / rough-fifth-square-error / rough-fifth-bridge, none of which contains an exact relation between the damped moment 256*(-1/4)^Omega and |C|, lambda_C, c3, c4. This change set splits that step into one separately checkable input lemma: on the same candidate set as the parent (1 < N-p and N-p < minFac^5, hence Omega in {1,2,3,4}), it rewrites the damped moment exactly as a linear combination of total mass, the Liouville sum, the three-factor count and the four-factor count."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-red-team-a-damped-bridge-identity",
+      "statement": "∀ (C : Finset ℕ) (N : ℕ), (∀ p ∈ C, 1 < N - p ∧ N - p < (N - p).minFac ^ 5) → (256 : ℝ) * (∑ p ∈ C, (-1/4 : ℝ) ^ (N - p).primeFactorsList.length) = -24 * (C.card : ℝ) + 40 * (∑ p ∈ C, (-1 : ℝ) ^ (N - p).primeFactorsList.length) + 60 * ((C.filter (fun p => (N - p).primeFactorsList.length = 3)).card : ℝ) - 15 * ((C.filter (fun p => (N - p).primeFactorsList.length = 4)).card : ℝ)",
+      "plain_statement": {
+        "zh": "红队 A · 五次根阻尼矩与 Liouville 的精确桥接恒等式",
+        "en": "Red A · Exact bridge identity between the fifth-root damped moment and Liouville"
+      },
+      "brief": {
+        "zh": "待证。在父题 L-goldbach-red-team-a-rough-fifth-composite-mass 的同一候选集上（1 < N−p 且 N−p < minFac⁵，故 Ω(N−p) ∈ {1,2,3,4}），把阻尼矩 256·(−1/4)^Ω 精确写成总量、Liouville 符号和、三因子计数与四因子计数的线性组合：256·Σ(−1/4)^Ω = −24|C| + 40λ_C + 60c₃ − 15c₄。逐项只需验证 Ω=1,2,3,4 四个值，再对有限集求和；不依赖任何未证解析输入。父题 brief 明说“更细的因子盒和阻尼矩仍可辨别该模型”，本条即该阻尼矩的精确桥接，可直接供父题消费。",
+        "en": "To prove. On the same candidate set as the parent L-goldbach-red-team-a-rough-fifth-composite-mass (1 < N-p and N-p < minFac^5, hence Omega(N-p) in {1,2,3,4}), rewrite the damped moment 256*(-1/4)^Omega exactly as a linear combination of total mass, the Liouville sum, the three-factor count and the four-factor count: 256*sum (-1/4)^Omega = -24|C| + 40*lambda_C + 60*c3 - 15*c4. Termwise only the four values Omega=1,2,3,4 need checking, then sum over the finite set; no unproved analytic input is used. The parent brief states that finer factor data and damped moments can still distinguish the model; this lemma is exactly that bridge and is ready for the parent to consume."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-red-team-a-damped-bridge-identity"
+      ],
+      "output": "L-goldbach-red-team-a-rough-fifth-composite-mass",
+      "explanation": {
+        "zh": "本条输入形式化父题证明提示中的阻尼矩判别那一步：在 Ω ∈ {1,2,3,4} 的候选集上，256·Σ(−1/4)^Ω = −24|C| + 40λ_C + 60c₃ − 15c₄。系数由 Ω=1,2,3,4 四值（−64、+16、−4、+1）逐一核对得到，再对有限集求和。父题用这条恒等式把阻尼矩读数换成它已记录的三个统计量（总量、Liouville 和、三/四因子计数），从而在权重被替换后仍能辨别模型；阻尼矩的解析估计、δ > 0 的改进与 Buchstab 分解仍留在父题。",
+        "en": "This input formalises the damped-moment discrimination step of the parent's proof hint: on a candidate set with Omega in {1,2,3,4}, 256*sum (-1/4)^Omega = -24|C| + 40*lambda_C + 60*c3 - 15*c4. The coefficients come from checking the four values Omega = 1,2,3,4 (-64, +16, -4, +1) and then summing over the finite set. The parent uses this identity to turn the damped-moment reading into three statistics it already records (total mass, the Liouville sum, and the three- and four-factor counts), so the model stays distinguishable after the weights are replaced. The analytic estimate of the damped moment, the delta > 0 improvement and the Buchstab decomposition stay in the parent."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "纯陈述输入引理，不依赖任何自定义定义；陈述可逐字冻结并独立机检。它只覆盖父题提示中初等的常数桥接一步，不降低父题本身的难度。",
+    "en": "A pure-statement input lemma with no custom definitions; its statement can be frozen verbatim and machine-checked independently. It covers only the elementary constant-bridge step in the parent's hint and does not lower the parent's own difficulty."
+  }
+}
