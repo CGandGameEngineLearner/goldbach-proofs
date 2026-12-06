@@ -12,7 +12,12 @@
     "L-neg-moments-halving-tree-tilted-hoeffding",
     "L-neg-moments-short-window-stopping-algebra"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.NegMoments.FejerFourierHybridIdentity",
+    "Conjectures.NegMoments.DirichletGuinandWeilInequality",
+    "Conjectures.NegMoments.HalvingTreeTiltedHoeffding",
+    "Conjectures.NegMoments.ShortWindowStoppingAlgebra"
+  ],
   "source": "https://github.com/Visio-Vanitas/neg-moments-grh/blob/57f15d8/paper/main.pdf",
   "statement": "open MeasureTheory in letI := Classical.propDecidable; (∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) → ∀ r θ c : ℝ, 0 < θ → θ ≤ 1 → 0 < r → r ≤ θ → 0 < c → ∃ C D0 : ℝ, 0 < C ∧ Real.exp 100 ≤ D0 ∧ ∀ (q : ℕ) [NeZero q] (T b η : ℝ), 3 ≤ q → 10 ≤ T → 1 ≤ b → b ≤ T → let prims := (Finset.univ : Finset (DirichletCharacter ℂ q)).filter (·.IsPrimitive); 0 < prims.card → D0 ≤ Real.log ((q : ℝ) * b) → θ * Real.log ((q : ℝ) * T) ≤ Real.log ((q : ℝ) * b) → c / Real.log ((q : ℝ) * T) ≤ η → η ≤ 1 / 4 → (1 / (b * (prims.card : ℝ))) * (∑ χ ∈ prims, ∫ t in Set.Icc T (T + b), ‖(DirichletCharacter.LFunction χ ((1 / 2 + η : ℝ) + (t : ℂ) * Complex.I))⁻¹‖ ^ r) ≤ C * η ^ (-(r ^ 2 / 4)) ∧ (1 / (b * (prims.card : ℝ))) * (∑ χ ∈ prims, ∫ t in Set.Icc T (T + b), ‖DirichletCharacter.LFunction (χ ^ 2) (2 * ((1 / 2 + η : ℝ) + (t : ℂ) * Complex.I)) / DirichletCharacter.LFunction χ ((1 / 2 + η : ℝ) + (t : ℂ) * Complex.I)‖ ^ r) ≤ C * η ^ (-(r ^ 2 / 4))",
   "plain_statement": {
