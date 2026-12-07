@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-mertens-mid-range-lower-split-assembly",
+  "statement": "(let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ (11 : ℕ) → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, (10 : ℝ) ^ (11 : ℕ) < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)))",
+  "plain_statement": {
+    "zh": "组合引理：将 (exp(10), 10¹¹] 与 (10¹¹, 10¹²] 两条下界合并为 (exp(10), 10¹²] 下界。",
+    "en": "Assembly lemma: combining the (exp(10), 10^11] and (10^11, 10^12] lower bounds yields the full (exp(10), 10^12] lower bound."
+  },
+  "brief": {
+    "zh": "对 x 按 x ≤ 10¹¹ 做一次 le_or_lt / by_cases 分类即完成，无新增数学内容。",
+    "en": "Direct case split on x <= 10^11; no new analytic content."
+  },
+  "program": "foundation",
+  "depends_on": [
+    "L-goldbach-mertens-mid-range-lower-1e11",
+    "L-goldbach-mertens-mid-range-lower-1e11-1e12"
+  ],
+  "imports": [],
+  "parallel": true,
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/explicit-sieve-analytic-inputs/route.json",
+  "track": "explicit-sieve-analytic-inputs",
+  "role": "conditional"
+}

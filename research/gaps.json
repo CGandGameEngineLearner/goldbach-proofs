@@ -17639,6 +17639,83 @@
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
+      "id": "L-goldbach-mertens-mid-range-lower-1e11-1e12",
+      "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, (10 : ℝ) ^ (11 : ℕ) < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))",
+      "plain_statement": {
+        "zh": "中段 Mertens 倒数素数和在 (10¹¹, 10¹²] 上的单侧下界：log log x + M₀ − 2.964×10⁻⁶ / log x ≤ ∑_{p < x} 1/p。",
+        "en": "One-sided lower bound for the Mertens reciprocal prime sum on (10^11, 10^12]: log log x + M0 - 2.964e-6 / log x <= sum_{p < x} 1/p."
+      },
+      "brief": {
+        "zh": "该区间无法靠低高度认证零点覆盖，可进一步按 [10¹¹, 10¹²] 切分为 ~24–48 段并行推进（对应 Discussion #7341 中的 SWAR 块筛与 ψ(x) 段间拼接）。",
+        "en": "Beyond the low-zero reach of a single <= 2 MiB file; ready for further subdivision into ~24-48 parallel sub-intervals (matching Discussion #7341 SWAR sieving and Chebyshev block concatenation)."
+      },
+      "program": "foundation",
+      "depends_on": [
+        "L-goldbach-mertens-abel-bridge"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.MertensAbelBridge"
+      ],
+      "parallel": true,
+      "source": "https://arxiv.org/abs/2207.09452",
+      "track": "explicit-sieve-analytic-inputs",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.MertensMidRangeLower1e11Part1e12",
+      "file": "lean/Conjectures/Goldbach/MertensMidRangeLower1e11Part1e12.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-mid-range-lower-1e11",
+      "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ (11 : ℕ) → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))",
+      "plain_statement": {
+        "zh": "中段 Mertens 倒数素数和在 (exp(10), 10¹¹] 上的单侧下界：log log x + M₀ − 2.964×10⁻⁶ / log x ≤ ∑_{p < x} 1/p。",
+        "en": "One-sided lower bound for the Mertens reciprocal prime sum on (exp(10), 10^11]: log log x + M0 - 2.964e-6 / log x <= sum_{p < x} 1/p."
+      },
+      "brief": {
+        "zh": "由 Task0d103f76（至 10⁸）、Task13c79ee6（至 10⁹）与 ZetaTruncatedExplicitPsi 平滑显式公式配 [10⁹, 10¹¹] 的 ψ(x) 界及 [√n, 10⁸] 上 ∑1/p² 的初等 Abel 下界与 [31622, 160000] 紧致素数平方证书在单文件（≤ 15 个传递社区依赖）内直接闭合。",
+        "en": "Closes in a single file (<= 15 transitive community imports) from Task0d103f76 (up to 10^8), Task13c79ee6 (up to 10^9), and smoothed ZetaTruncatedExplicitPsi combined with verified [10^9, 10^11] psi bounds and a compact prime-square + Abel lower bound on (sqrt n, 10^8]."
+      },
+      "program": "foundation",
+      "depends_on": [
+        "L-goldbach-mertens-abel-bridge"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.MertensAbelBridge"
+      ],
+      "parallel": true,
+      "source": "https://arxiv.org/abs/2207.09452",
+      "track": "explicit-sieve-analytic-inputs",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.MertensMidRangeLower1e11",
+      "file": "lean/Conjectures/Goldbach/MertensMidRangeLower1e11.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-mid-range-lower-split-assembly",
+      "statement": "(let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ (11 : ℕ) → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, (10 : ℝ) ^ (11 : ℕ) < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)))",
+      "plain_statement": {
+        "zh": "组合引理：将 (exp(10), 10¹¹] 与 (10¹¹, 10¹²] 两条下界合并为 (exp(10), 10¹²] 下界。",
+        "en": "Assembly lemma: combining the (exp(10), 10^11] and (10^11, 10^12] lower bounds yields the full (exp(10), 10^12] lower bound."
+      },
+      "brief": {
+        "zh": "对 x 按 x ≤ 10¹¹ 做一次 le_or_lt / by_cases 分类即完成，无新增数学内容。",
+        "en": "Direct case split on x <= 10^11; no new analytic content."
+      },
+      "program": "foundation",
+      "depends_on": [
+        "L-goldbach-mertens-mid-range-lower-1e11",
+        "L-goldbach-mertens-mid-range-lower-1e11-1e12"
+      ],
+      "imports": [],
+      "parallel": true,
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/explicit-sieve-analytic-inputs/route.json",
+      "track": "explicit-sieve-analytic-inputs",
+      "role": "conditional",
+      "module": "Conjectures.Goldbach.MertensMidRangeLowerSplitAssembly",
+      "file": "lean/Conjectures/Goldbach/MertensMidRangeLowerSplitAssembly.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
       "id": "L-goldbach-mertens-mid-range-lower",
       "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))",
       "plain_statement": {
@@ -17662,6 +17739,83 @@
       "role": "lemma",
       "file": "lean/Conjectures/Goldbach/MertensMidRangeLower.lean",
       "module": "Conjectures.Goldbach.MertensMidRangeLower",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-mid-range-upper-1e11-1e12",
+      "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, (10 : ℝ) ^ (11 : ℕ) < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)",
+      "plain_statement": {
+        "zh": "中段 Mertens 倒数素数和在 (10¹¹, 10¹²] 上的单侧上界：∑_{p < x} 1/p ≤ log log x + M₀ + 2 / (√x log x)。",
+        "en": "One-sided upper bound for the Mertens reciprocal prime sum on (10^11, 10^12]: sum_{p < x} 1/p <= log log x + M0 + 2 / (sqrt x * log x)."
+      },
+      "brief": {
+        "zh": "对应 Discussion #7341 中按 ~24–48 块切分 [10¹¹, 10¹²] 做 ψ(x) / θ(x) 上界的并行子区间。",
+        "en": "Target interval for ~24-48 block SWAR / Chebyshev subdivision as outlined in Discussion #7341."
+      },
+      "program": "foundation",
+      "depends_on": [
+        "L-goldbach-mertens-abel-bridge"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.MertensAbelBridge"
+      ],
+      "parallel": true,
+      "source": "https://arxiv.org/abs/2207.09452",
+      "track": "explicit-sieve-analytic-inputs",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.MertensMidRangeUpper1e11Part1e12",
+      "file": "lean/Conjectures/Goldbach/MertensMidRangeUpper1e11Part1e12.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-mid-range-upper-1e11",
+      "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ (11 : ℕ) → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)",
+      "plain_statement": {
+        "zh": "中段 Mertens 倒数素数和在 (exp(10), 10¹¹] 上的单侧上界：∑_{p < x} 1/p ≤ log log x + M₀ + 2 / (√x log x)。",
+        "en": "One-sided upper bound for the Mertens reciprocal prime sum on (exp(10), 10^11]: sum_{p < x} 1/p <= log log x + M0 + 2 / (sqrt x * log x)."
+      },
+      "brief": {
+        "zh": "复用 Taska1a3ec15（至 10⁸）与 Goldbach8333 的单侧 Laplace–Abel–奇数幂和框架（补充 [10¹⁰, 10¹¹] 单盒极值校验 totalCoeff ≤ 1.955 < 2），传递社区依赖 14 ≤ 16，可直接提交闭合。",
+        "en": "Directly extends Taska1a3ec15 + Goldbach8333's Laplace-Abel-oddTail framework from 10^10 to 10^11 (adding a single numerical box on [10^10, 10^11] with totalCoeff <= 1.955 < 2), using 14 <= 16 transitive community imports."
+      },
+      "program": "foundation",
+      "depends_on": [
+        "L-goldbach-mertens-abel-bridge"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.MertensAbelBridge"
+      ],
+      "parallel": true,
+      "source": "https://arxiv.org/abs/2207.09452",
+      "track": "explicit-sieve-analytic-inputs",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.MertensMidRangeUpper1e11",
+      "file": "lean/Conjectures/Goldbach/MertensMidRangeUpper1e11.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-mid-range-upper-split-assembly",
+      "statement": "(let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ (11 : ℕ) → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, (10 : ℝ) ^ (11 : ℕ) < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x))",
+      "plain_statement": {
+        "zh": "组合引理：将 (exp(10), 10¹¹] 与 (10¹¹, 10¹²] 两条上界合并为 (exp(10), 10¹²] 上界。",
+        "en": "Assembly lemma: combining the (exp(10), 10^11] and (10^11, 10^12] upper bounds yields the full (exp(10), 10^12] upper bound."
+      },
+      "brief": {
+        "zh": "对 x 按 x ≤ 10¹¹ 做一次分类讨论即得父题，无新增数学内容。",
+        "en": "Direct case split on x <= 10^11; no new analytic content."
+      },
+      "program": "foundation",
+      "depends_on": [
+        "L-goldbach-mertens-mid-range-upper-1e11",
+        "L-goldbach-mertens-mid-range-upper-1e11-1e12"
+      ],
+      "imports": [],
+      "parallel": true,
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/explicit-sieve-analytic-inputs/route.json",
+      "track": "explicit-sieve-analytic-inputs",
+      "role": "conditional",
+      "module": "Conjectures.Goldbach.MertensMidRangeUpperSplitAssembly",
+      "file": "lean/Conjectures/Goldbach/MertensMidRangeUpperSplitAssembly.lean",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
