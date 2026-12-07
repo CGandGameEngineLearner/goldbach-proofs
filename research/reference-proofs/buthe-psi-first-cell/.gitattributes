@@ -1,0 +1,2 @@
+# Source hashes cover the original Lean bytes, including each file's line endings.
+*.lean -text whitespace=cr-at-eol
