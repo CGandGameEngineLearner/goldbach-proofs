@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p169",
+  "plain_statement": {
+    "zh": "Erdős #169 · 无等差数列集合的倒数和与范德瓦尔登数",
+    "en": "Erdős #169 · Reciprocal mass of progression-free sets and van der Waerden numbers"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/169 。无等差数列集合的倒数和与范德瓦尔登数。 用有限无等差数列集合的最大基数给出倒数和的双边级数估计；另问与二色范德瓦尔登数对数的比值是否趋于无穷。此比值极限仍待证明。",
+    "en": "Let $k\\geq 3$ and $f(k)$ be the supremum of $\\sum_{n\\in A}\\frac{1}{n}$ as $A$ ranges over all sets of positive integers which do not contain a $k$-term arithmetic progression. Estimate $f(k)$. Is\\[\\lim_{k\\to \\infty}\\frac{f(k)}{\\log W(k)}=\\infty\\]where $W(k)$ is the van der Waerden number? Original question: https://www.erdosproblems.com/169 Finite unweighted progression-free cardinalities give a two-sided series estimate. The proposed divergence relative to the logarithm of the two-colour van der Waerden number remains open."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet free (k : ℕ) (A : Set ℕ) := ¬∃ a d : ℕ, 0 < d ∧ ∀ i < k, a+i*d ∈ A\nlet mass (A : Set ℕ) : ENNReal := ∑' n : ℕ, if n ∈ A then (n : ENNReal)⁻¹ else 0\nlet f (k : ℕ) := sSup {v : ENNReal | ∃ A : Set ℕ, 0 ∉ A ∧ free k A ∧ mass A = v}\nlet r (k N : ℕ) : ℕ := ((((Finset.range N).powerset).filter\n  (fun S : Finset ℕ => free k (↑S : Set ℕ))).sup Finset.card)\nlet series (k : ℕ) : ENNReal := ∑' j : ℕ, (r k (3^j) : ENNReal) / (3:ENNReal)^j\nlet W (k : ℕ) := sInf {N : ℕ | ∀ col : Fin N → Bool, ∃ a d : ℕ, 0 < d ∧\n  ∃ b : Bool, ∀ i < k, ∃ h : a+i*d < N, col ⟨a+i*d,h⟩ = b}\n(∀ k : ℕ, 3 ≤ k → series k / 3 ≤ f k ∧ f k ≤ (3/2 : ENNReal)*series k) ∧\n(∀ k : ℕ, 3 ≤ k → (f k < ⊤ ↔\n  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ A : Set ℕ, 0 ∉ A → free k A →\n    (∀ a ∈ A, N ≤ a) → mass A < ENNReal.ofReal ε)) ∧\n(∀ ε : ℝ, 0 < ε → ∀ᶠ k : ℕ in atTop, ENNReal.ofReal ((1-ε)*k*Real.log k) ≤ f k) ∧\n(∀ B : ℝ, 0 < B → ∀ᶠ k : ℕ in atTop, ENNReal.ofReal (B*Real.log (W k)) ≤ f k)\n)",
+  "source": "https://www.erdosproblems.com/169",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
