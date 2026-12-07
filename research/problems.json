@@ -40938,6 +40938,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p766",
+        "plain_statement": {
+          "zh": "Erdős #766 · 固定禁图与可变禁图的边数阈值",
+          "en": "Erdős #766 · Edge thresholds for a fixed forbidden graph and a forbidden family"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/766 。固定禁图与可变禁图的边数阈值。 分别表述固定禁图的最小极值数和原论文允许图型随宿主变化的阈值。给出整个区间的幂次估计、稀疏区间的多路径图上界以及端点的完全二分图刻画；固定禁图的最终严格单调性仍待证明。",
+          "en": "Let $f(n;k,l)=\\min \\mathrm{ex}(n;G)$, where $G$ ranges over all graphs with $k$ vertices and $l$ edges.Give good estimates for $f(n;k,l)$ in the range $k<l\\leq k^2/4$. For fixed $k$ and large $n$ is $f(n;k,l)$ a strictly monotone function of $l$? Original question: https://www.erdosproblems.com/766 The fixed forbidden graph and host-dependent pattern have separate quantifiers. The proposal covers the full range, a theta-graph upper bound in the sparse range, and the balanced complete-bipartite endpoint. Eventual strictness for the fixed-pattern minimum remains open."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet fixed (n k l : ℕ) := sInf {v : ℕ | ∃ H : SimpleGraph (Fin k),\n  H.edgeSet.ncard = l ∧ v = SimpleGraph.extremalNumber n H}\nlet anyGraph (n k l : ℕ) := sInf {m : ℕ | ∀ G : SimpleGraph (Fin n), G.edgeSet.ncard = m →\n  ∃ H : SimpleGraph (Fin k), H.edgeSet.ncard = l ∧ Nonempty (H.Copy G)}\nlet side (k l : ℕ) := sInf {s : ℕ | 0 < s ∧ s ≤ k/2 ∧ l ≤ s*(k-s)}\n(∀ k l : ℕ, k < l → l ≤ k^2/4 →\n  ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,\n    c*(n:ℝ)^(2-((k:ℝ)-2)/((l:ℝ)-1)) ≤ anyGraph n k l ∧\n    anyGraph n k l ≤ fixed n k l + 1 ∧\n    ((fixed n k l : ℝ)+1) ≤ C*(n:ℝ)^(2-1/(side k l : ℝ))) ∧\n(∀ k l : ℕ, k < l → l ≤ 2*k-4 →\n  let r := (k-2)/(l-k+2)+1\n  ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,\n    ((fixed n k l : ℝ)+1) ≤ C*(n:ℝ)^(1+1/(r:ℝ))) ∧\n(∀ k : ℕ, 5 ≤ k → ∀ᶠ n : ℕ in atTop,\n  let l := k^2/4\n  let b := SimpleGraph.extremalNumber n (completeBipartiteGraph (Fin (k/2)) (Fin (k-k/2)))\n  fixed n k l = b ∧ b ≤ 2*(anyGraph n k l - 1)) ∧\n(∀ n k : ℕ, k ≤ n → StrictMonoOn (anyGraph n k) (Set.Icc 0 (k.choose 2))) ∧\n(∀ k : ℕ, ∀ᶠ n : ℕ in atTop, StrictMonoOn (fixed n k) (Set.Ioc k (k^2/4)))\n)",
+        "source": "https://www.erdosproblems.com/766",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P766.lean",
+        "module": "Conjectures.Erdos.P766",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p768",
         "statement": "open Filter Asymptotics in\nlet HasErdos768Property (n : ℕ) : Prop :=\n  ∀ p, p.Prime → p ∣ n → ∃ d, d ∣ n ∧ 1 < d ∧ d % p = 1;\nlet erdos768Count (N : ℕ) : ℕ := (by\n  classical\n  exact ((Finset.Icc 1 N).filter HasErdos768Property).card);\nlet erdos768Density (N : ℕ) : ℝ :=\n  (erdos768Count N : ℝ) / (N : ℝ);\nlet erdos768Scale (N : ℕ) : ℝ :=\n  Real.sqrt (Real.log (N : ℝ)) * Real.log (Real.log (N : ℝ));\n∃ c > 0, ∃ error : ℕ → ℝ,\n    error =o[atTop] (fun _ ↦ (1 : ℝ)) ∧ ∀ᶠ N in atTop,\n      erdos768Density N = Real.exp (-(c + error N) * erdos768Scale N)",
         "plain_statement": {
@@ -44834,6 +44854,12 @@
             "id": "L-erdos-p761",
             "zh": "Erdős #761 · 色数、余色数与定向图的无环着色",
             "en": "Erdős #761 · Chromatic and cochromatic thresholds for acyclic oriented colourings",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p766",
+            "zh": "Erdős #766 · 固定禁图与可变禁图的边数阈值",
+            "en": "Erdős #766 · Edge thresholds for a fixed forbidden graph and a forbidden family",
             "route_source": "problems"
           },
           {
