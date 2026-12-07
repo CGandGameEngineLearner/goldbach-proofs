@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p404",
+  "plain_statement": {
+    "zh": "Erdős #404 · 互异阶乘和的素数整除指数与无穷序列",
+    "en": "Erdős #404 · Prime valuations of distinct factorial sums and infinite sequences"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/404 。互异阶乘和的素数整除指数与无穷序列。 逐个模数的有限余数计算判定可达指数，并在每个 p 进剩余类内给出可写出精确上界的子类。f(2,2)=254；固定一对参数能否出现无穷序列仍为候选结论。",
+    "en": "For which integers $a\\geq 1$ and primes $p$ is there a finite upper bound on those $k$ such that there are $a=a_1<\\cdots<a_n$ with\\[p^k \\mid (a_1!+\\cdots+a_n!)?\\]If $f(a,p)$ is the greatest such $k$, how does this function behave?Is there a prime $p$ and an infinite sequence $a_1<a_2<\\cdots$ such that if $p^{m_k}$ is the highest power of $p$ dividing $\\sum_{i\\leq k}a_i!$ then $m_k\\to \\infty$? Original question: https://www.erdosproblems.com/404 Finite residue computations decide each exponent and an exact formula applies on subfamilies of every p-adic residue class. The proposal includes f(2,2)=254. Existence of an infinite sequence for a single fixed pair remains open."
+  },
+  "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet attain (a p k : ℕ) := ∃ S : Finset ℕ, a ∈ S ∧ (∀ i ∈ S, a ≤ i) ∧\n  p^k ∣ ∑ i ∈ S, i.factorial\nlet bounded (a p : ℕ) := ∃ h : ℕ, IsGreatest {k | attain a p k} h\nlet residues (a p k : ℕ) : Finset ℕ :=\n  ((List.range (p*k)).filter (fun i => a < i)).foldl\n    (fun (D : Finset ℕ) i => D ∪ D.image (fun s => (s+i.factorial) % p^k))\n    {a.factorial % p^k}\nlet branch (a p : ℕ) := ∃ b : ℕ → ℕ, b 0 = a ∧ StrictMono b ∧\n  Tendsto (fun k : ℕ => (∑ i ∈ Finset.range (k+1), (b i).factorial).factorization p) atTop atTop\nlet z (t : ℕ) (S : Finset ℕ) : ℤ :=\n  1 + ∑ i ∈ S, ∏ j ∈ Finset.range i, ((j:ℤ)+1-(t:ℤ))\n(∀ a p : ℕ, 0 < a → Nat.Prime p →\n  (∀ k : ℕ, attain a p k ↔ 0 ∈ residues a p k) ∧\n  (bounded a p ↔ ∃ k : ℕ, 0 ∉ residues a p k) ∧\n  (∀ h : ℕ, IsGreatest {k | attain a p k} h ↔\n    (0 ∈ residues a p h ∧ 0 ∉ residues a p (h+1))) ∧\n  (branch a p ↔ ¬bounded a p)) ∧\n(∀ a p t M : ℕ, 0 < a → Nat.Prime p → 3 ≤ t → t.factorial < p^M → p^M ∣ a+t →\n  IsGreatest {k | attain a p k} (a.factorial.factorization p +\n    ((Finset.Icc 1 (t-1)).powerset.sup (fun S => (z t S).natAbs.factorization p)))) ∧\n(∀ p d b : ℕ, Nat.Prime p → ∃ M u : ℕ, d ≤ M ∧ u % p^d = b % p^d ∧\n  ∀ a : ℕ, 0 < a → a % p^M = u % p^M → bounded a p) ∧\n(∀ a p : ℕ, 0 < a → Nat.Prime p → p ∣ a+1 →\n  IsGreatest {k | attain a p k} (a.factorial.factorization p)) ∧\n(∀ a p m : ℕ, 0 < a → Nat.Prime p → p^m ∣ a+2 → attain a p (a.factorial.factorization p + m)) ∧\nIsGreatest {k | attain 2 2 k} 254 ∧\n(∃ a p : ℕ, 0 < a ∧ Nat.Prime p ∧ branch a p)\n)",
+  "source": "https://www.erdosproblems.com/404",
+  "program": "foundation",
+  "parallel": true,
+  "imports": []
+}
