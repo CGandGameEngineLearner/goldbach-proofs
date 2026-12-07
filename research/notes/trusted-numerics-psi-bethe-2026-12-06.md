@@ -189,3 +189,30 @@ This is why `bmobr_thm1_9_blanket` carries `hqx : q <= 100 or x <= 10^12`: for
   comparison, and the Theorem 1.9 `x_2(q)` range correction fixed in this branch.
 * YUANZHI2009: independent consumer build of `L-goldbach-cut-dc953309...` (EXIT=0).
 
+## Appendix 2: per-modulus BMOR Theorem 1.1 constants (`BmorPerQ`)
+
+BMOR publish the exact per-modulus constants in the data files linked from Theorem 1.1
+(`http://www.nt.math.ubc.ca/BeMaObRe/`, `c-psi-theta-pi/c_all_rounded.txt` and
+`x-psi-theta-pi/x0-all-xm-xe.txt`). The module `ResearchSupport/Numerics/BmorPerQ.lean`
+transcribes the 103 rows for `3 <= q <= 105`, rounding `c_psi(q)` up by one ulp:
+
+* `max c_psi(q) = 9592/10^7` (q=104, after the upward rounding);
+* `max x_psi(q) = 1,333,804,249` (q=5).
+
+Data-file SHA-256 (fetched 2026-12-08):
+`c_all_rounded.txt` = `ce5d67887f3e95a4b76b5cfcf9037187c0399357d6848a2f24e65cadf03f443c`,
+`x0-all-xm-xe.txt` = `022e8bbda7f3cbce9b2950e40450c37dbf6d34f9457f8a70ef57ad0d0366c0c3`.
+
+Two derived bounds replace the blanket Theorems for the range they cover:
+
+* `psiAP_log_bound_840`: `|psi(x;q,a) - x/phi(q)| <= x/(840 log x)` for `x >= 2e9`
+  (since `9600/10^7 < 1/840` and `x_psi(q) <= 2e9`);
+* `psiAP_log_bound_1680`: `|psi(x;q,a) - x/phi(q)| <= x/(840 log(2x))` for `x >= 4e9`
+  (the `log x/(840 log 2x)` factor is at least `0.0011543` there, above `0.0009592`).
+
+The second bound closes the frozen cut `L-goldbach-cut-af9de710fbe2647053d3ac17`
+(3,999 points) unconditionally: no GRH, no interval certificate, and no extension of the
+paper's (1.18). The proof was accepted by the local authoritative checker with
+`axioms [propext, Classical.choice, Quot.sound, ResearchSupport.Numerics.bmor_psi_per_q_small]`
+(kernel re-checked 36 constants).
+
