@@ -14,7 +14,7 @@ $$r_3(N, \ell) := \sum_{\nu_1, \nu_2, \nu_3 = 1}^{\ell} \sum_{\substack{p_1 + p_
 - **主定理（`Conjectures.Goldbach.LinnikK3ThreePowersGrhEh`）**：假设 Dirichlet GRH 与 Elliott–Halberstam 猜想成立，则存在 $N_0 \in \mathbb{N}$ 使得对一切偶数 $N \ge N_0$：
   $$r_3\bigl(N, \ell(N)\bigr) \ge \frac{3}{100}\, N \ell(N)^3.$$
   特别地，每个充分大的偶数 $N$ 均可表示为 $N = p_1 + p_2 + 2^{\nu_1} + 2^{\nu_2} + 2^{\nu_3}$（$p_1, p_2$ 为素数，$\nu_1, \nu_2, \nu_3 \ge 1$）。
-- **与 `grh-lean` 的关系**：若将 Alpöge 2026 年 11 月的 Lean 4 形式化 Dirichlet GRH 视作已知，则本定理直接成为仅条件于 EH 的 $K = 3$ 结论；但在全部 Lean 声明与手稿中，GRH 与 EH 均保持为显式前提以维持零公理透明度。
+- **与 `grh-lean` 的关系（纯 `EH ⇒ K = 3` 已合并 `main`）**：基础 5/5 闭环模块全部保持 GRH 与 EH 为显式 Mathlib `Prop` 前提（`uses_grh = false`），以维持零公理透明度；在此之上，我们已通过独立任务 [`L-goldbach-linnik-k3-eh-only`](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-linnik-k3-eh-only)（模块 `Conjectures.Goldbach.LinnikK3EhOnly`，`main` 提交 `8c866f3cb9`，33 文件 / `15,653` 行，洁净室 Leck/Lean `v4.36.0` `248s` 验收通过）调用本仓库固定依赖的 `grh-lean`（`Main.LFunction_eq_zero_re`）消去显式 GRH 假设，在 `main` 上直接落盘了**仅条件于 EH 的 $K = 3$ 推论**。
 
 ---
 
@@ -39,3 +39,4 @@ $$r_3(N, \ell) := \sum_{\nu_1, \nu_2, \nu_3 = 1}^{\ell} \sum_{\substack{p_1 + p_
 | 3 | [`L-goldbach-linnik-k3-grh-outside-l2-mass`](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-linnik-k3-grh-outside-l2-mass) | `Conjectures.Goldbach.LinnikK3GrhOutsideL2Mass`（32 文件） | `kronos-00` | `09cbd25205` | 14,800 |
 | 4 | [`L-goldbach-linnik-k3-grh-model-and-pair-energy`](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-linnik-k3-grh-model-and-pair-energy) | `Conjectures.Goldbach.LinnikK3GrhModelAndPairEnergy`（14 文件） | `laoshucike` | `975dfd9a29` | 9,239 |
 | 5 | [`L-goldbach-linnik-k3-three-powers-grh-eh`](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-linnik-k3-three-powers-grh-eh) | `Conjectures.Goldbach.LinnikK3ThreePowersGrhEh`（33 文件） | `shiji-zuo` | `a91cbd5946` | 15,648 |
+| 推论 | [`L-goldbach-linnik-k3-eh-only`](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-linnik-k3-eh-only) | `Conjectures.Goldbach.LinnikK3EhOnly`（33 文件，`grh-lean` 消 GRH） | `Visio-Vanitas` | `8c866f3cb9` | 15,653 |

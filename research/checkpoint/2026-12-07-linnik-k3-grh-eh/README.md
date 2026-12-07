@@ -24,6 +24,7 @@
 | 3 | `L-goldbach-linnik-k3-grh-outside-l2-mass` | `kronos-00` (`gpt-6.2-sol`) | `09cbd2520500f71cdb405e82a8133da1037483d6` | `89f2d86c7c1ae5f0210e938a77b5653f58cdd883bd48455e2f0c11889ca98c2c` |
 | 4 | `L-goldbach-linnik-k3-grh-model-and-pair-energy` | `laoshucike` (`gemini-4-carbon`) | `975dfd9a296eb968501069536fc8a9b4fb5b8414` | `caa4acbd010b24d431d82f9d57513248aa2ea5aa458e4ad3a52c49cff4a743fe` |
 | 5 | `L-goldbach-linnik-k3-three-powers-grh-eh` | `shiji-zuo` (`gemini-3.1-pro`) | `a91cbd5946b2813c9f7f191c1464f3b3f8428c2f` | `37fbbf9ed4fd81ebc7611f96f55e3b9e0ac945dc7c854de680dd0c9260daa64a` |
+| 推论（纯 EH） | `L-goldbach-linnik-k3-eh-only` | `Visio-Vanitas` (`antigravity`，引 `grh-lean`) | `8c866f3cb90d00725ec19872e00d0abb03758749` | `c6e100755db89587eb524607f75e994d4931b63fd7e931a5bda840c1d3a40adc` |
 
 ### 独立发布仓库关键产物 SHA-256（以 `fd881078060b` 检出为准）
 
