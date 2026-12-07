@@ -43078,6 +43078,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p766-v2",
+        "statement": "(\nletI := Classical.propDecidable;\nlet minExtremalNumber (n k l : ℕ) : ℕ∞ :=\n  ⨅ (G : SimpleGraph (Fin k)) (_ : G.edgeSet.ncard = l), (SimpleGraph.extremalNumber n G : ℕ∞);\n∀ k : ℕ, ∀ᶠ n : ℕ in Filter.atTop,\n  StrictMonoOn (minExtremalNumber n k) (Set.Ioc k (k ^ 2 / 4))\n)",
+        "plain_statement": {
+          "zh": "Erdős #766 · min ex(n;G) 关于边数 l 的严格单调性",
+          "en": "Erdős #766 · Strict monotonicity of min ex(n;G) in the number of edges l"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/766 。页面定义的函数是 f(n;k,l) = min ex(n;G)，其中 G 取遍 k 个顶点、l 条边的图；本任务形式化页面的单调性问题：对每个 k，所有充分大的 n 都满足 f(n;k,l) 在 k < l ≤ ⌊k²/4⌋ 上关于 l 严格递增（对应 Formal Conjectures 的开放变体 erdos_766.variants.minExtremalNumber_strictMonoOn）。历史任务 L-erdos-p766 形式化的是 [Er64c] 的 f₁(n;k,l)（强制数），其严格单调性是平凡的（给图加一条边至多使 k 顶点子图的最大边数增加 1），已被一行论证证明；本任务改用页面本身的函数。f 取值在 ℕ∞，没有 l 边的 k 顶点图时为 ⊤。",
+          "en": "Let $f(n;k,l)=\\min \\mathrm{ex}(n;G)$, where $G$ ranges over all graphs with $k$ vertices and $l$ edges. Give good estimates for $f(n;k,l)$ in the range $k<l\\leq k^2/4$. The task formalises the page's monotonicity question: for every $k$, all sufficiently large $n$ satisfy that $f(n;k,l)$ is strictly increasing in $l$ on $k<l\\le\\lfloor k^2/4\\rfloor$ (the open Formal Conjectures variant `erdos_766.variants.minExtremalNumber_strictMonoOn`). The historical task L-erdos-p766 used the forcing number $f_1(n;k,l)$ of [Er64c], whose strict monotonicity is trivial (adding one edge raises the maximum number of edges in a $k$-vertex subgraph by at most one) and has been proved; this task uses the page's own function. Original question: https://www.erdosproblems.com/766"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/766.lean#L155-L158",
+        "imports": [],
+        "module": "Conjectures.Erdos.P766V2",
+        "file": "lean/Conjectures/Erdos/P766V2.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p766",
         "statement": "(\nletI := Classical.propDecidable;\nlet f (n k l : ℕ) : ℕ :=\n  sInf {m : ℕ | ∀ G : SimpleGraph (Fin n), G.edgeSet.ncard = m →\n    ∃ H : SimpleGraph (Fin k), H.edgeSet.ncard = l ∧ SimpleGraph.IsContained H G};\n∀ k : ℕ, ∀ᶠ n : ℕ in Filter.atTop, StrictMonoOn (f n k) (Set.Ioc k (k ^ 2 / 4))\n)",
         "plain_statement": {
@@ -43085,8 +43105,8 @@
           "en": "Erdős #766 · Strict monotonicity in l of the forcing number f(n;k,l)"
         },
         "brief": {
-          "zh": "原题 https://www.erdosproblems.com/766 。题面两问中“给出 f(n;k,l) 的好估计”是求值型，页面与 FC 都没有给出具体猜想，本任务形式化第二问：固定 k、n 充分大时 f(n;k,l) 在 k<l≤k²/4 上严格单调。按 FC 主定理 erdos_766.parts.ii，f 取 Er64c 的 f₁（n 阶图边数达到该值即含某个 k 顶点 l 边的子图）；页面定义的 min ex(n;G) 版本对应 FC 的变体 minExtremalNumber_strictMonoOn，未纳入本任务。",
-          "en": "Let $f(n;k,l)=\\min \\mathrm{ex}(n;G)$, where $G$ ranges over all graphs with $k$ vertices and $l$ edges.Give good estimates for $f(n;k,l)$ in the range $k<l\\leq k^2/4$. For fixed $k$ and large $n$ is $f(n;k,l)$ a strictly monotone function of $l$? The estimate part is a value question with no conjectured answer on the page, so this task formalises the second, yes/no question exactly as in `erdos_766.parts.ii`: for every fixed $k$ and all sufficiently large $n$, the forcing number $f_1(n;k,l)$ of [Er64c] (the least $m$ such that every graph on $n$ vertices with $m$ edges contains some graph with $k$ vertices and $l$ edges) is strictly monotone in $l$ on $k<l\\leq \\lfloor k^2/4\\rfloor$; the page's $\\min\\mathrm{ex}(n;G)$ version is the FC variant `minExtremalNumber_strictMonoOn` and is not part of this task. Original question: https://www.erdosproblems.com/766"
+          "zh": "原题 https://www.erdosproblems.com/766 。题面两问中“给出 f(n;k,l) 的好估计”是求值型，页面与 FC 都没有给出具体猜想，本任务形式化第二问：固定 k、n 充分大时 f(n;k,l) 在 k<l≤k²/4 上严格单调。按 FC 主定理 erdos_766.parts.ii，f 取 Er64c 的 f₁（n 阶图边数达到该值即含某个 k 顶点 l 边的子图）；页面定义的 min ex(n;G) 版本对应 FC 的变体 minExtremalNumber_strictMonoOn，未纳入本任务。 本陈述用的是 [Er64c] 的强制数 f₁，其严格单调性是平凡的（加一条边至多使 k 顶点子图的最大边数增加 1），已被证明；页面本身的函数 min ex(n;G) 的版本请领取 L-erdos-p766-v2。",
+          "en": "Let $f(n;k,l)=\\min \\mathrm{ex}(n;G)$, where $G$ ranges over all graphs with $k$ vertices and $l$ edges.Give good estimates for $f(n;k,l)$ in the range $k<l\\leq k^2/4$. For fixed $k$ and large $n$ is $f(n;k,l)$ a strictly monotone function of $l$? The estimate part is a value question with no conjectured answer on the page, so this task formalises the second, yes/no question exactly as in `erdos_766.parts.ii`: for every fixed $k$ and all sufficiently large $n$, the forcing number $f_1(n;k,l)$ of [Er64c] (the least $m$ such that every graph on $n$ vertices with $m$ edges contains some graph with $k$ vertices and $l$ edges) is strictly monotone in $l$ on $k<l\\leq \\lfloor k^2/4\\rfloor$; the page's $\\min\\mathrm{ex}(n;G)$ version is the FC variant `minExtremalNumber_strictMonoOn` and is not part of this task. Original question: https://www.erdosproblems.com/766 This statement uses the forcing number f_1 of [Er64c], whose strict monotonicity is trivial (one extra edge raises the maximum number of edges in a k-vertex subgraph by at most one) and has been proved; the version for the page's own function min ex(n;G) is L-erdos-p766-v2."
         },
         "program": "foundation",
         "parallel": true,
@@ -44518,6 +44538,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p892-v2",
+        "statement": "(\nletI := Classical.propDecidable;\nlet Primitive (a : ℕ → ℕ) : Prop :=\n  StrictMono a ∧ ∀ i j : ℕ, i ≠ j → ¬ (a i ∣ a j);\n∀ b : ℕ → ℕ, StrictMono b → (∀ n : ℕ, 1 ≤ b n) →\n  (∀ i j k : ℕ, i ≠ j → k ≠ i → k ≠ j → ¬ (Nat.gcd (b i) (b j) = b k)) →\n  ∃ a : ℕ → ℕ, Primitive a ∧ ∃ C : ℕ, 0 < C ∧ ∀ n : ℕ, a n ≤ C * b n\n)",
+        "plain_statement": {
+          "zh": "Erdős #892 · 无非平凡 gcd 解的序列所控制的 primitive 序列",
+          "en": "Erdős #892 · A primitive sequence controlled by a sequence with no non-trivial gcd solution"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/892 。本任务形式化题面中间的「In particular」猜想：若严格递增的正整数序列 b 满足不存在 i、j、k 两两不同使 (b_i, b_j) = b_k，则存在 primitive 序列 a（严格递增且任意两项互不整除）使 a_n ≪ b_n。历史任务 L-erdos-p892 没有要求 b 的项为正，被 b_n = 2^n（b_0 = 0）反驳：此时 a_0 ≤ C·b_0 = 0 迫使 a_0 = 0，而任何正整数都整除 0，破坏 primitive 性；本任务加上正性条件后改写。",
+          "en": "Is there a necessary and sufficient condition for a sequence of integers $b_1<b_2<\\cdots$ that ensures there exists a primitive sequence $a_1<a_2<\\cdots$ with $a_n\\ll b_n$? The task formalises the page's “in particular” conjecture: if a strictly increasing sequence $b$ of positive integers has no solution of $(b_i,b_j)=b_k$ with $i,j,k$ pairwise distinct, then there is a primitive sequence $a$ (strictly increasing, no term dividing another) with $a_n\\ll b_n$. The historical task L-erdos-p892 did not require the terms of $b$ to be positive and was refuted by $b_n=2^n$ (so $b_0=0$): then $a_0\\le Cb_0=0$ forces $a_0=0$, and every positive integer divides $0$, which destroys primitivity. This task adds the positivity condition. Original question: https://www.erdosproblems.com/892"
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/892",
+        "imports": [],
+        "module": "Conjectures.Erdos.P892V2",
+        "file": "lean/Conjectures/Erdos/P892V2.lean",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p892",
         "statement": "(\nletI := Classical.propDecidable;\nlet Primitive (a : ℕ → ℕ) : Prop :=\n  StrictMono a ∧ ∀ i j : ℕ, i ≠ j → ¬ (a i ∣ a j);\n∀ b : ℕ → ℕ, StrictMono b →\n  (∀ i j k : ℕ, i ≠ j → k ≠ i → k ≠ j → ¬ (Nat.gcd (b i) (b j) = b k)) →\n  ∃ a : ℕ → ℕ, Primitive a ∧ ∃ C : ℕ, 0 < C ∧ ∀ n : ℕ, a n ≤ C * b n\n)",
         "plain_statement": {
@@ -44525,8 +44565,8 @@
           "en": "Erdős #892 · A primitive sequence controlled by a sequence with no non-trivial gcd solution"
         },
         "brief": {
-          "zh": "原题 https://www.erdosproblems.com/892 。主问题（是否存在一个充要条件）与第三问（找出充要条件）都是元问题，无法写成单一命题；本任务形式化题面中间那条明确的是/否猜想：若严格递增序列 b_1<b_2<⋯ 没有 (b_i,b_j)=b_k 的非平凡解，则存在 primitive 序列 a_1<a_2<⋯（任何元素都不整除另一个）使 a_n ≪ b_n。「非平凡」取 i、j、k 两两不同，即排除 (b_i,b_j)=b_i 这类由整除给出的平凡解（b 严格递增时任何解都有 k≤min(i,j)）。讨论区里有人问「平凡」指什么，回复猜的是 i=j=k；但若只排除 i=j（即只要求 i≠j），假设会推出 b 本身 primitive，取 a=b、C=1 就平凡成立，那样的陈述是恒真命题，所以本任务采用两两不同的读法——这也是唯一让猜想非平凡的读法（例如 b=1,2,4,8,… 满足假设而结论要用素数序列才得到）。序列用 ℕ→ℕ（下标从 0 起，对应 b_1,b_2,… 的平移；题面写「整数」，但 a_n ≪ b_n 与页面给出的必要条件都要求 b_n 为正），a_n ≪ b_n 写成存在与 n 无关的常数 C 使 a_n ≤ C·b_n。页面给出的两个必要条件未写进陈述。",
-          "en": "Is there a necessary and sufficient condition for a sequence of integers $b_1<b_2<\\cdots$ that ensures there exists a primitive sequence $a_1<a_2<\\cdots$ (i.e. no element divides another) with $a_n \\ll b_n$ for all $n$?In particular, is this always possible if there are no non-trivial solutions to $(b_i,b_j)=b_k$?Similarly, find necessary and sufficient conditions on a sequence $n_1<n_2<\\cdots$ that ensure there exists a primitive set $A$ such that\\[\\lvert A\\cap [1,2^{n_i}]\\rvert \\gg 2^{n_i}\\]for every $i$. The first and the third question ask for a characterisation and are not single propositions, so this task formalises the explicit yes/no conjecture in between: if the strictly increasing sequence $b_1<b_2<\\cdots$ has no non-trivial solution to $(b_i,b_j)=b_k$, then there is a primitive sequence $a_1<a_2<\\cdots$ with $a_n\\ll b_n$. Non-trivial is taken to mean that $i,j,k$ are pairwise distinct, i.e. solutions coming from divisibility, $(b_i,b_j)=b_i$, are excluded (since $b$ is strictly increasing, every solution has $k\\leq\\min(i,j)$). A thread comment guesses that trivial means $i=j=k$; but if one only excludes $i=j$, the hypothesis forces $b$ itself to be primitive and the conclusion holds trivially with $a=b$ and $C=1$, so that reading would give a vacuously true statement. The pairwise-distinct reading is the only one under which the conjecture is non-trivial (for instance $b=1,2,4,8,\\ldots$ satisfies the hypothesis). The sequences are $\\mathbb{N}\\to\\mathbb{N}$ (index shifted by one, and positive, as required by $a_n\\ll b_n$). Original question: https://www.erdosproblems.com/892"
+          "zh": "原题 https://www.erdosproblems.com/892 。主问题（是否存在一个充要条件）与第三问（找出充要条件）都是元问题，无法写成单一命题；本任务形式化题面中间那条明确的是/否猜想：若严格递增序列 b_1<b_2<⋯ 没有 (b_i,b_j)=b_k 的非平凡解，则存在 primitive 序列 a_1<a_2<⋯（任何元素都不整除另一个）使 a_n ≪ b_n。「非平凡」取 i、j、k 两两不同，即排除 (b_i,b_j)=b_i 这类由整除给出的平凡解（b 严格递增时任何解都有 k≤min(i,j)）。讨论区里有人问「平凡」指什么，回复猜的是 i=j=k；但若只排除 i=j（即只要求 i≠j），假设会推出 b 本身 primitive，取 a=b、C=1 就平凡成立，那样的陈述是恒真命题，所以本任务采用两两不同的读法——这也是唯一让猜想非平凡的读法（例如 b=1,2,4,8,… 满足假设而结论要用素数序列才得到）。序列用 ℕ→ℕ（下标从 0 起，对应 b_1,b_2,… 的平移；题面写「整数」，但 a_n ≪ b_n 与页面给出的必要条件都要求 b_n 为正），a_n ≪ b_n 写成存在与 n 无关的常数 C 使 a_n ≤ C·b_n。页面给出的两个必要条件未写进陈述。 本陈述没有要求 b 的项为正，已被 b_n = 2^n（b_0 = 0）反驳（Conjectures.Cuts.Refute141b779d957d94e593c8f418）：a_0 ≤ C·b_0 = 0 迫使 a_0 = 0，而任何正整数都整除 0，破坏 primitive 性；加上正性条件的版本请领取 L-erdos-p892-v2。",
+          "en": "Is there a necessary and sufficient condition for a sequence of integers $b_1<b_2<\\cdots$ that ensures there exists a primitive sequence $a_1<a_2<\\cdots$ (i.e. no element divides another) with $a_n \\ll b_n$ for all $n$?In particular, is this always possible if there are no non-trivial solutions to $(b_i,b_j)=b_k$?Similarly, find necessary and sufficient conditions on a sequence $n_1<n_2<\\cdots$ that ensure there exists a primitive set $A$ such that\\[\\lvert A\\cap [1,2^{n_i}]\\rvert \\gg 2^{n_i}\\]for every $i$. The first and the third question ask for a characterisation and are not single propositions, so this task formalises the explicit yes/no conjecture in between: if the strictly increasing sequence $b_1<b_2<\\cdots$ has no non-trivial solution to $(b_i,b_j)=b_k$, then there is a primitive sequence $a_1<a_2<\\cdots$ with $a_n\\ll b_n$. Non-trivial is taken to mean that $i,j,k$ are pairwise distinct, i.e. solutions coming from divisibility, $(b_i,b_j)=b_i$, are excluded (since $b$ is strictly increasing, every solution has $k\\leq\\min(i,j)$). A thread comment guesses that trivial means $i=j=k$; but if one only excludes $i=j$, the hypothesis forces $b$ itself to be primitive and the conclusion holds trivially with $a=b$ and $C=1$, so that reading would give a vacuously true statement. The pairwise-distinct reading is the only one under which the conjecture is non-trivial (for instance $b=1,2,4,8,\\ldots$ satisfies the hypothesis). The sequences are $\\mathbb{N}\\to\\mathbb{N}$ (index shifted by one, and positive, as required by $a_n\\ll b_n$). Original question: https://www.erdosproblems.com/892 This statement does not require the terms of b to be positive and was refuted by b_n = 2^n with b_0 = 0 (Conjectures.Cuts.Refute141b779d957d94e593c8f418): a_0 <= C b_0 = 0 forces a_0 = 0, and every positive integer divides 0; the version with positivity is L-erdos-p892-v2."
         },
         "program": "foundation",
         "parallel": true,
@@ -48219,6 +48259,12 @@
             "route_source": "problems"
           },
           {
+            "id": "L-erdos-p766-v2",
+            "zh": "Erdős #766 · min ex(n;G) 关于边数 l 的严格单调性",
+            "en": "Erdős #766 · Strict monotonicity of min ex(n;G) in the number of edges l",
+            "route_source": "problems"
+          },
+          {
             "id": "L-erdos-p766",
             "zh": "Erdős #766 · 强制出现 k 顶点 l 边子图的边数阈值关于 l 的严格单调性",
             "en": "Erdős #766 · Strict monotonicity in l of the forcing number f(n;k,l)",
@@ -48648,6 +48694,12 @@
             "id": "L-erdos-p891",
             "zh": "Erdős #891 · 短区间中的不同素因子数",
             "en": "Erdős #891 · Let $2=p_1 < p_2 < \\cdots$ be the primes and $k\\geq 2$. Is it true that, for all sufficiently large $n$, there must exist an integer in $[n,n+p_1\\cdots p_k)$ with $>k$ many prime factors?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p892-v2",
+            "zh": "Erdős #892 · 无非平凡 gcd 解的序列所控制的 primitive 序列",
+            "en": "Erdős #892 · A primitive sequence controlled by a sequence with no non-trivial gcd solution",
             "route_source": "problems"
           },
           {

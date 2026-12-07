@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p892-v2",
+  "statement": "(\nletI := Classical.propDecidable;\nlet Primitive (a : ℕ → ℕ) : Prop :=\n  StrictMono a ∧ ∀ i j : ℕ, i ≠ j → ¬ (a i ∣ a j);\n∀ b : ℕ → ℕ, StrictMono b → (∀ n : ℕ, 1 ≤ b n) →\n  (∀ i j k : ℕ, i ≠ j → k ≠ i → k ≠ j → ¬ (Nat.gcd (b i) (b j) = b k)) →\n  ∃ a : ℕ → ℕ, Primitive a ∧ ∃ C : ℕ, 0 < C ∧ ∀ n : ℕ, a n ≤ C * b n\n)",
+  "plain_statement": {
+    "zh": "Erdős #892 · 无非平凡 gcd 解的序列所控制的 primitive 序列",
+    "en": "Erdős #892 · A primitive sequence controlled by a sequence with no non-trivial gcd solution"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/892 。本任务形式化题面中间的「In particular」猜想：若严格递增的正整数序列 b 满足不存在 i、j、k 两两不同使 (b_i, b_j) = b_k，则存在 primitive 序列 a（严格递增且任意两项互不整除）使 a_n ≪ b_n。历史任务 L-erdos-p892 没有要求 b 的项为正，被 b_n = 2^n（b_0 = 0）反驳：此时 a_0 ≤ C·b_0 = 0 迫使 a_0 = 0，而任何正整数都整除 0，破坏 primitive 性；本任务加上正性条件后改写。",
+    "en": "Is there a necessary and sufficient condition for a sequence of integers $b_1<b_2<\\cdots$ that ensures there exists a primitive sequence $a_1<a_2<\\cdots$ with $a_n\\ll b_n$? The task formalises the page's “in particular” conjecture: if a strictly increasing sequence $b$ of positive integers has no solution of $(b_i,b_j)=b_k$ with $i,j,k$ pairwise distinct, then there is a primitive sequence $a$ (strictly increasing, no term dividing another) with $a_n\\ll b_n$. The historical task L-erdos-p892 did not require the terms of $b$ to be positive and was refuted by $b_n=2^n$ (so $b_0=0$): then $a_0\\le Cb_0=0$ forces $a_0=0$, and every positive integer divides $0$, which destroys primitivity. This task adds the positivity condition. Original question: https://www.erdosproblems.com/892"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/892",
+  "imports": []
+}
