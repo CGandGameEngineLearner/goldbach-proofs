@@ -38178,6 +38178,26 @@
         "route_source": "problems"
       },
       {
+        "id": "L-erdos-p409",
+        "plain_statement": {
+          "zh": "Erdős #409 · 欧拉函数加一迭代到达素数的步数与密度",
+          "en": "Erdős #409 · Stopping times and prime basin densities for the totient-plus-one map"
+        },
+        "brief": {
+          "zh": "原题 https://www.erdosproblems.com/409 。欧拉函数加一迭代到达素数的步数与密度。 候选声明给出首达步数、平方根上界以及大量素数恰有两个起点的判据。所有固定素数的起点集均有限是待审核的猜想，它蕴含原题询问的自然密度为零。",
+          "en": "How many iterations of $n\\mapsto \\phi(n)+1$ are needed before a prime is reached? Can infinitely many $n$ reach the same prime? What is the density of $n$ which reach any fixed prime? Original question: https://www.erdosproblems.com/409 The candidate gives the stopping time, a square-root bound, and a criterion for a two-point basin. Finiteness of every fixed prime basin remains conjectural and implies the proposed natural density zero."
+        },
+        "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet T (n : ℕ) := n.totient+1\nlet limitPrime (p n : ℕ) := 0 < n ∧ ∃ j : ℕ, (T^[j]) n = p\nlet steps (n : ℕ) := ((Finset.range (4*Nat.sqrt n+4)).filter\n  (fun i => ¬Nat.Prime ((T^[i]) n))).card\nlet basin (p : ℕ) := {n : ℕ | limitPrime p n}\n(∀ n : ℕ, 0 < n → IsLeast {j : ℕ | Nat.Prime ((T^[j]) n)} (steps n)) ∧\n(∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, (steps n : ℝ) ≤ (1+ε)*Real.sqrt n) ∧\n(steps 2548851069 = 67) ∧\n(∀ p : ℕ, Nat.Prime p → 3 < p → p % 4 = 3 →\n  ((basin p = ({p, 2*p} : Set ℕ)) ↔\n    ¬∃ q e : ℕ, Nat.Prime q ∧ 2 ≤ e ∧ p = q^(e-1)*(q-1)+1)) ∧\n(∀ᶠ N : ℕ in atTop,\n  (((Finset.Icc 1 N).filter (fun p => Nat.Prime p ∧ p % 4 = 3 ∧\n    basin p ≠ ({p,2*p} : Set ℕ))).card : ℝ) ≤ 4*Real.sqrt N) ∧\n(∀ p : ℕ, Nat.Prime p → (basin p).Finite) ∧\n(∀ p : ℕ, Nat.Prime p → Tendsto\n  (fun N : ℕ => (((Finset.Icc 1 N).filter (fun n => limitPrime p n)).card : ℝ) / N)\n  atTop (nhds 0))\n)",
+        "source": "https://oeis.org/A229487",
+        "program": "foundation",
+        "parallel": true,
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P409.lean",
+        "module": "Conjectures.Erdos.P409",
+        "track": "problems",
+        "route_source": "problems"
+      },
+      {
         "id": "L-erdos-p41",
         "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ A : Set ℕ, A.Infinite →\n (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A, ∀ e ∈ A, ∀ f ∈ A,\n a ≤ b → b ≤ c → d ≤ e → e ≤ f → a+b+c = d+e+f → a=d ∧ b=e ∧ c=f) →\n ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n > N,\n (((Finset.Icc 1 n).filter (fun a => a ∈ A)).card : ℝ) < ε * (n : ℝ)^((1 : ℝ)/3)\n)",
         "plain_statement": {
@@ -44006,6 +44026,12 @@
             "id": "L-erdos-p406",
             "zh": "Erdős #406 · 二的幂的三进制数位",
             "en": "Erdős #406 · Is it true that there are only finitely many powers of $2$ which have only the digits $0$ and $1$ when written in base $3$?",
+            "route_source": "problems"
+          },
+          {
+            "id": "L-erdos-p409",
+            "zh": "Erdős #409 · 欧拉函数加一迭代到达素数的步数与密度",
+            "en": "Erdős #409 · Stopping times and prime basin densities for the totient-plus-one map",
             "route_source": "problems"
           },
           {
