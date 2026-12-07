@@ -1,0 +1,2978 @@
+--- a/OAI/NumberTheory/DirichletL/ChineseRemainder/AdditiveCharacters.lean
++++ b/OAI/NumberTheory/DirichletL/ChineseRemainder/AdditiveCharacters.lean
+@@ -360,7 +360,7 @@
+   have H : ∀ n : ℕ, ∀ x, rank x = n → energy x ≤ mass x := by
+     intro n
+     induction n using Nat.strong_induction_on with
+-    | h n ih =>
++    | ind n ih =>
+       intro x hx
+       by_cases hn : n = 0
+       · exact hterminal x (hx.trans hn)
+@@ -413,19 +413,17 @@
+           _ ≤ K n * z ^ n :=
+             mul_le_mul_of_nonneg_right hstep (pow_nonneg (le_of_lt hz0) n)
+           _ ≤ K 0 := ih
+-  have h3001 := hbound 3001
+-  have hpow : z ^ 3000 < z ^ 3001 := by
+-    calc
+-      z ^ 3000 = z ^ 3000 * 1 := by ring
+-      _ < z ^ 3000 * z :=
+-        mul_lt_mul_of_pos_left hz (pow_pos hz0 _)
+-      _ = z ^ 3001 := by ring
+-  have hlt : K 3001 * z ^ 3001 < z ^ 3001 :=
+-    lt_of_le_of_lt (h3001.trans hK0) hpow
+-  by_contra h
+-  have hge : 1 ≤ K 3001 := le_of_not_gt h
+-  nlinarith [mul_nonneg (sub_nonneg.mpr hge)
+-    (le_of_lt (pow_pos hz0 3001))]
++  have aux (n : ℕ) (h0 : K 0 ≤ z ^ n) : K (n + 1) < 1 := by
++    have hp : 0 < z ^ n := pow_pos hz0 _
++    have hsmall : z ^ n < z ^ (n + 1) := by
++      rw [pow_succ]
++      simpa only [mul_one] using mul_lt_mul_of_pos_left hz hp
++    have hlt := lt_of_le_of_lt ((hbound (n + 1)).trans h0) hsmall
++    by_contra h
++    have hle := mul_le_mul_of_nonneg_right (le_of_not_gt h) (pow_nonneg hz0.le (n + 1))
++    rw [one_mul] at hle
++    exact (not_lt_of_ge hle) hlt
++  exact aux 3000 hK0
+ 
+ end ShortDraftDescent
+ 
+@@ -603,3 +601,6 @@
+ end ShortDraftTrace
+ 
+ end OAI
++
++
++
+--- a/OAI/NumberTheory/DirichletL/ChineseRemainder/FrequencyLifts.lean
++++ b/OAI/NumberTheory/DirichletL/ChineseRemainder/FrequencyLifts.lean
+@@ -373,11 +373,12 @@
+   exact FiniteRayExpansion.norm_char_le_one _ _
+ 
+ lemma twoSupplement_norm (n:Eis) : ‖twoSupplement n‖≤1 := by
+-  change ‖cubicTwoSupplement n^2*quadraticTwoSupplement n‖≤1
+-  rw [norm_mul,norm_pow]
+-  apply (mul_le_of_le_one_left (norm_nonneg _)
+-    _).trans (InitialMeanSquare.normCharacter_norm_le_one _ n)
+-  exact pow_le_one₀ (norm_nonneg _) (cubicTwoSupplement_norm n)
++  have h : ‖cubicTwoSupplement n^2*quadraticTwoSupplement n‖≤1 := by
++    rw [norm_mul,norm_pow]
++    apply (mul_le_of_le_one_left (norm_nonneg _)
++      _).trans (InitialMeanSquare.normCharacter_norm_le_one _ n)
++    exact pow_le_one₀ (norm_nonneg _) (cubicTwoSupplement_norm n)
++  simpa only [twoSupplement, MonoidHom.mul_apply, MonoidHom.pow_apply] using h
+ 
+ lemma cubicTwoSupplement_periodic (x y:Eis) (hxy:x-y∈Ideal.span {(8:Eis)}) :
+     cubicTwoSupplement x=cubicTwoSupplement y := by
+--- a/OAI/NumberTheory/DirichletL/CubicSieve/CanonicalLogEnergy.lean
++++ b/OAI/NumberTheory/DirichletL/CubicSieve/CanonicalLogEnergy.lean
+@@ -207,7 +207,7 @@
+       ring
+     _ = _ := by
+       rw [hsep]
+-      congr 1
++      refine congrArg (fun v : ℂ => ((B*Real.sqrt ell : ℝ) : ℂ)⁻¹ * v) ?_
+       apply integral_congr_ae
+       filter_upwards [] with ξ
+       rw [reopenedCanonicalRow_integrand p hp hcop hg]
+--- a/OAI/NumberTheory/DirichletL/CubicSieve/ConjugateProfiles.lean
++++ b/OAI/NumberTheory/DirichletL/CubicSieve/ConjugateProfiles.lean
+@@ -267,7 +267,7 @@
+         m r c d e k (-k) lengthScale := by
+   dsimp only
+   simp only [secondTotalWeight, mul_assoc]
+-  congr 1
++  apply congrArg (fun w : ℂ => secondRayCoefficient z * w)
+   exact weighted_secondChildKernelPair_congr_off_common p hp hcop hg hinj hpr G E hEG F V
+     (secondRayMinus Ψ₁ z) (secondRayPlus Ψ₂ z) m c d k (-k) K lengthScale hKL
+ 
+@@ -729,7 +729,7 @@
+ 
+ lemma card_quotient_lambda_pow (n : ℕ) :
+     Nat.card (O ⧸ Ideal.span {lambda^n})=3^n := by
+-  change Ideal.absNorm (Ideal.span {lambda^n})=3^n
++  rw [← Ideal.absNorm_eq_natCard (Ideal.span {lambda^n})]
+   rw [← Ideal.span_singleton_pow,map_pow,absNorm_span_lambda]
+ 
+ theorem card_admissible_lambda_pow_mul (n : ℕ) (m : O)
+--- a/OAI/NumberTheory/DirichletL/CubicSieve/CutoffOrders.lean
++++ b/OAI/NumberTheory/DirichletL/CubicSieve/CutoffOrders.lean
+@@ -254,6 +254,14 @@
+ 
+ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+ 
++private theorem ground_state_line_deriv (F : E → ℝ) (x v : E)
++    (hF : DifferentiableAt ℝ F x)
++    (hc : HasDerivAt (fun t : ℝ => x+t•v) v 0) :
++    HasDerivAt (fun t : ℝ => F (x+t•v)) (fderiv ℝ F x v) 0 := by
++  have hh : HasFDerivAt F (fderiv ℝ F x) (x+(0:ℝ)•v) := by
++    simpa only [zero_smul, add_zero] using hF.hasFDerivAt
++  simpa only [Function.comp_def] using! hh.comp_hasDerivAt 0 hc
++
+ theorem ground_state_test_fderiv (f : E → ℂ) (u : E → ℝ) (x v : E)
+     (hf : DifferentiableAt ℝ f x) (hu : DifferentiableAt ℝ u x) (hux : u x ≠ 0) :
+     fderiv ℝ (fun y => ‖f y‖^2/u y) x v =
+@@ -272,11 +280,7 @@
+   have hq := hfc.norm_sq.div huc hzero
+   have hdiff : DifferentiableAt ℝ (fun y => ‖f y‖^2/u y) x := by
+     simpa only [div_eq_mul_inv,Pi.mul_apply,Pi.inv_apply] using! (hf.norm_sq (𝕜 := ℂ)).mul (hu.inv hux)
+-  have hqc : HasDerivAt (fun t : ℝ => ‖f (x+t•v)‖^2/u (x+t•v))
+-      (fderiv ℝ (fun y => ‖f y‖^2/u y) x v) 0 := by
+-    have hh : HasFDerivAt (fun y => ‖f y‖^2/u y)
+-        (fderiv ℝ (fun y => ‖f y‖^2/u y) x) (x+(0:ℝ)•v) := by simpa using hdiff.hasFDerivAt
+-    simpa only [Function.comp_def] using! hh.comp_hasDerivAt 0 hc
++  have hqc := ground_state_line_deriv (fun y => ‖f y‖^2/u y) x v hdiff hc
+   have he := hqc.unique hq
+   simpa only [zero_smul,add_zero,real_inner_eq_re_inner ℂ,RCLike.inner_apply',RCLike.re_to_complex] using he
+ 
+--- a/OAI/NumberTheory/DirichletL/CubicSieve/FirstPassage.lean
++++ b/OAI/NumberTheory/DirichletL/CubicSieve/FirstPassage.lean
+@@ -655,16 +655,17 @@
+       Real.sqrt (secondChildEnergy p hp hcop hg F Ψ₁ Ψ₂ m r c d e k₁ k₂ H₁ true) *
+         Real.sqrt (secondChildEnergy p hp hcop hg F Ψ₁ Ψ₂ m r c d e k₁ k₂ H₂ false) := by
+   rw [secondSeparatedPair_eq_children p hp hcop hg hinj hpr]
+-  have h := DescentWeightedCauchy.weighted_cauchy F.powerset
+-    (secondCommonWeight p hp hcop hg Ψ₁ Ψ₂ m r c d e k₁ k₂)
+-    (fun V => secondChildSum p hp hcop hg F V Ψ₂ m r c d e k₂ H₂)
+-    (fun V => secondChildSum p hp hcop hg F V Ψ₁ m r c d e k₁ H₁)
+-  simp only [secondChildEnergy, ite_true, Bool.false_eq_true, ite_false]
+-  convert h using 1
+-  · congr 2
+-    funext V
+-    ring
+-  · ring
++  let w : Finset ι → ℂ := secondCommonWeight p hp hcop hg Ψ₁ Ψ₂ m r c d e k₁ k₂
++  let u : Finset ι → ℂ := fun V => secondChildSum p hp hcop hg F V Ψ₂ m r c d e k₂ H₂
++  let v : Finset ι → ℂ := fun V => secondChildSum p hp hcop hg F V Ψ₁ m r c d e k₁ H₁
++  change ‖∑ V ∈ F.powerset, w V * star (v V) * u V‖ ≤
++    Real.sqrt (∑ V ∈ F.powerset, ‖w V‖ * ‖v V‖ ^ 2) *
++      Real.sqrt (∑ V ∈ F.powerset, ‖w V‖ * ‖u V‖ ^ 2)
++  have hsum : (∑ V ∈ F.powerset, w V * star (v V) * u V) =
++      ∑ V ∈ F.powerset, w V * u V * star (v V) := by
++    exact Finset.sum_congr rfl (fun V _ => mul_right_comm (w V) (star (v V)) (u V))
++  rw [hsum, mul_comm]
++  exact DescentWeightedCauchy.weighted_cauchy F.powerset w u v
+ 
+ end SecondPassArithmetic
+ 
+--- a/OAI/NumberTheory/DirichletL/CubicSieve/FrequencyBlocks.lean
++++ b/OAI/NumberTheory/DirichletL/CubicSieve/FrequencyBlocks.lean
+@@ -107,11 +107,15 @@
+   intro G hG
+   change secondOverlapBlock p hp hg hinj F G Ψ m c d H W Y = _
+   rw [secondOverlapBlock_eq_modes p hp hg hinj F G Ψ m c d H W Y hY]
+-  congr 1
++  let a : ℂ := ↑(‖secondInputCoefficient p hg Ψ m c d (fun _ => 1) G‖ ^ 2)
++  apply congrArg (fun z : ℂ => a * z)
+   rw [← Finset.sum_coe_sort (s := G.powerset)]
+   apply Finset.sum_congr rfl
+   intro E hE
+-  congr 1
++  let w : ℂ :=
++    (UniqueFactorizationMonoid.moebius (∏ i ∈ E.val, Ideal.span {p i}) : ℂ) /
++      (‖eisEmbedding (primeSubsetGenerator (fun i => Ideal.span {p i}) E.val)‖ ^ 2 : ℝ)
++  apply congrArg (fun z : ℂ => w * z)
+   apply tsum_congr
+   intro k
+   exact residualSecondMode_eq_frequencyKernel p hp hg hinj F G E.val
+@@ -473,9 +477,9 @@
+ omit [DecidableEq ι] [∀ (i : ι), (span {p i}).IsMaximal] in
+ theorem actualSecondLabel_span
+     (B C E V : Finset ι) (v₁ v₂ : ι → ℕ) (ε₁ ε₂ : ι → Bool) :
+-    Ideal.span {primeSubsetGenerator (fun i => Ideal.span {p i}) C *
++    Ideal.span ({(primeSubsetGenerator (fun i => Ideal.span {p i}) C *
+       jLabel p B (fun i => v₁ i + v₂ i) ε₁ ε₂ *
+-      primeSubsetGenerator (fun i => Ideal.span {p i}) E * (∏ i ∈ V, p i)} =
++      primeSubsetGenerator (fun i => Ideal.span {p i}) E * (∏ i ∈ V, p i))} : Set O) =
+       actualSecondLabel p B C E V v₁ v₂ ε₁ ε₂ := by
+   simp only [actualSecondLabel, ← Ideal.span_singleton_mul_span_singleton,
+     primeSubsetGenerator, ConcretePrimeRowBridge.span_idealGenerator,
+--- a/OAI/NumberTheory/DirichletL/CubicSieve/GlobalEncoding.lean
++++ b/OAI/NumberTheory/DirichletL/CubicSieve/GlobalEncoding.lean
+@@ -499,8 +499,8 @@
+     x.cube.leftExponent x.cube.rightExponent x.cube.leftBit x.cube.rightBit x.source.frequency
+ 
+ def globalSecondFixedTriple (x : GlobalSecondData ι) : Ideal O × Ideal O × Ideal O :=
+-  (Ideal.span {b0Label p x.cube.support
+-    (fun i => x.cube.leftExponent i+x.cube.rightExponent i) x.cube.leftBit x.cube.rightBit},
++  (Ideal.span ({(b0Label p x.cube.support
++    (fun i => x.cube.leftExponent i+x.cube.rightExponent i) x.cube.leftBit x.cube.rightBit)} : Set O),
+    ∏ i ∈ x.firstCommon,Ideal.span {p i},
+    ∏ i ∈ x.source.sourceCommon\x.source.divisor,Ideal.span {p i})
+ 
+--- a/OAI/NumberTheory/DirichletL/CubicSieve/LogSeparation.lean
++++ b/OAI/NumberTheory/DirichletL/CubicSieve/LogSeparation.lean
+@@ -380,7 +380,8 @@
+   rw [outsideCanonicalRow_cube_split S D hbad hSp Ψ m f z W hWc b X H₀ hX hW hD]
+   rw [large_cube_sum_finite S D hSp Ψ (m*excludedGenerator S) f z
+     (fun P hP=>P.mul_mem_left m (excludedGenerator_mem S hP)) W hWc b X H₀ hX hW hD]
+-  congr 1
++  refine congrArg (fun v : ℂ =>
++    shortCompletedSum (rowTwist Ψ (m*excludedGenerator S) f z) W X H₀ + v) ?_
+   apply Finset.sum_congr rfl
+   intro B hB
+   have hB0 : B≠0 := outsideIdealsUpTo_ne_bot S D B hB
+@@ -421,16 +422,24 @@
+ 
+ theorem cubeWeight_norm_le (Ψ : ActualEisensteinCubic.O →* ℂ) (hΨ : ∀z,‖Ψ z‖≤1) (B : Ideal ActualEisensteinCubic.O) :
+     ‖cubeWeight Ψ B‖ ≤ 1/(Ideal.absNorm B:ℝ) := by
++  let a : ℂ := FiniteGaussPhase.angularFactor (primaryGenerator B)
++  let b : ℂ := Ψ (primaryGenerator B)
++  let n : ℕ := Ideal.absNorm B
+   have hang : ‖FiniteGaussPhase.angularFactor (primaryGenerator B)‖ ≤ 1 := by
+     by_cases hz : primaryGenerator B=0
+     · simp [hz,FiniteGaussPhase.angularFactor]
+     · exact (FiniteGaussPhase.norm_angularFactor _ hz).le
+-  change ‖star (FiniteGaussPhase.angularFactor (primaryGenerator B))^3*
+-    Ψ (primaryGenerator B)^3/(Ideal.absNorm B:ℂ)‖ ≤ _
+-  rw [norm_div,norm_mul,norm_pow,norm_pow,norm_star,Complex.norm_natCast]
+-  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+-  exact (mul_le_of_le_one_left (by positivity)
+-    (pow_le_one₀ (norm_nonneg _) hang)).trans (pow_le_one₀ (norm_nonneg _) (hΨ _))
++  have hFactors : ‖star a ^ 3 * b ^ 3 / (n : ℂ)‖ ≤ 1 / (n : ℝ) := by
++    rw [norm_div,norm_mul,norm_pow,norm_pow,norm_star,Complex.norm_natCast]
++    apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg n)
++    have ha : ‖a‖ ≤ 1 := hang
++    have hb : ‖b‖ ≤ 1 := hΨ (primaryGenerator B)
++    have h1 : ‖a‖ ^ 3 ≤ 1 := by
++      simpa only [one_pow] using pow_le_pow_left₀ (norm_nonneg a) ha 3
++    have h2 : ‖b‖ ^ 3 ≤ 1 := by
++      simpa only [one_pow] using pow_le_pow_left₀ (norm_nonneg b) hb 3
++    exact mul_le_one₀ h1 (by positivity) h2
++  simpa only [cubeWeight, MonoidHom.coe_mk, OneHom.coe_mk, a, b, n] using hFactors
+ 
+ def cubePhase (Ψ : ActualEisensteinCubic.O →* ℂ) (B : Ideal ActualEisensteinCubic.O) : ℂ :=
+   (Ideal.absNorm B:ℂ)*cubeWeight Ψ B
+--- a/OAI/NumberTheory/DirichletL/CubicSieve/RadialProfiles.lean
++++ b/OAI/NumberTheory/DirichletL/CubicSieve/RadialProfiles.lean
+@@ -382,24 +382,48 @@
+     (∫p,star (f p)*(∂_{u} g) p)=-∫p,star ((∂_{u} f) p)*g p :=
+   SchwartzMap.integral_bilinear_lineDerivOp_right_eq_neg_left f g complexHermitianBilin u
+ 
++lemma schwartz_hermitian_integral_sum_right (v : Fin 3 → 𝓢(EuclideanSpatial,ℂ))
++    (g : 𝓢(EuclideanSpatial,ℂ)) (u : Fin 3 → EuclideanSpatial) :
++    (∫ p, ∑ j : Fin 3, star (v j p) * (∂_{u j} g) p) =
++      ∑ j : Fin 3, ∫ p, star (v j p) * (∂_{u j} g) p := by
++  let F : Fin 3 → EuclideanSpatial → ℂ := fun j p => star (v j p) * (∂_{u j} g) p
++  have hF (j : Fin 3) : Integrable (F j) volume :=
++    schwartz_hermitian_integrable (v j) (∂_{u j} g)
++  exact integral_finsetSum Finset.univ (f := F) (fun j _ => hF j)
++
++lemma schwartz_hermitian_integral_sum_left (v : Fin 3 → 𝓢(EuclideanSpatial,ℂ))
++    (g : 𝓢(EuclideanSpatial,ℂ)) (u : Fin 3 → EuclideanSpatial) :
++    (∫ p, ∑ j : Fin 3, star ((∂_{u j} (v j)) p) * g p) =
++      ∑ j : Fin 3, ∫ p, star ((∂_{u j} (v j)) p) * g p := by
++  let F : Fin 3 → EuclideanSpatial → ℂ := fun j p => star ((∂_{u j} (v j)) p) * g p
++  have hF (j : Fin 3) : Integrable (F j) volume :=
++    schwartz_hermitian_integrable (∂_{u j} (v j)) g
++  exact integral_finsetSum Finset.univ (f := F) (fun j _ => hF j)
++
++lemma schwartz_hermitian_finite_green (v : Fin 3 → 𝓢(EuclideanSpatial,ℂ))
++    (g : 𝓢(EuclideanSpatial,ℂ)) (u : Fin 3 → EuclideanSpatial) :
++    (∫ p, ∑ j : Fin 3, star (v j p) * (∂_{u j} g) p) =
++      ∫ p, star ((-∑ j : Fin 3, ∂_{u j} (v j)) p) * g p := by
++  have hfirst := schwartz_hermitian_integral_sum_right v g u
++  have hsecond := schwartz_hermitian_integral_sum_left v g u
++  have hmiddle : (∑ j : Fin 3, ∫ p, star (v j p) * (∂_{u j} g) p) =
++      -(∑ j : Fin 3, ∫ p, star ((∂_{u j} (v j)) p) * g p) := by
++    simp only [schwartz_hermitian_lineGreen, Finset.sum_neg_distrib]
++  have hend : -(∫ p, ∑ j : Fin 3, star ((∂_{u j} (v j)) p) * g p) =
++      ∫ p, star ((-∑ j : Fin 3, ∂_{u j} (v j)) p) * g p := by
++    rw [←integral_neg]
++    apply integral_congr_ae
++    exact Eventually.of_forall (fun p => by
++      simp only [_root_.neg_apply,_root_.sum_apply,star_neg,star_sum, Finset.sum_mul,neg_mul])
++  exact hfirst.trans (hmiddle.trans ((congrArg Neg.neg hsecond.symm).trans hend))
++
+ lemma upperWeighted_green (f g : 𝓢(EuclideanSpatial,ℂ))
+     (hcompact : HasCompactSupport f) (hpos : tsupport f⊆euclideanUpperHalf) :
+     (∫p,∑j : Fin 3,star (upperWeightedPartial f hcompact hpos j p)*
+       (∂_{euclideanCoordinateVector j} g) p)=
+       ∫p,star (upperWeightedDivergence f hcompact hpos p)*g p := by
+-  calc
+-    _ = ∑j : Fin 3,∫p,star (upperWeightedPartial f hcompact hpos j p)*
+-        (∂_{euclideanCoordinateVector j} g) p :=
+-      integral_finsetSum _ (fun j hj => schwartz_hermitian_integrable _ _)
+-    _ = -∑j : Fin 3,∫p,star ((∂_{euclideanCoordinateVector j}
+-        (upperWeightedPartial f hcompact hpos j)) p)*g p := by
+-      simp only [schwartz_hermitian_lineGreen,Finset.sum_neg_distrib]
+-    _ = _ := by
+-      rw [←integral_finsetSum _ (fun j hj => schwartz_hermitian_integrable _ _),←integral_neg]
+-      apply integral_congr_ae
+-      exact Eventually.of_forall (fun p => by
+-        simp only [upperWeightedDivergence,_root_.neg_apply,_root_.sum_apply,star_neg,star_sum,
+-          Finset.sum_mul,neg_mul])
++  simpa only [upperWeightedDivergence] using
++    schwartz_hermitian_finite_green (upperWeightedPartial f hcompact hpos) g euclideanCoordinateVector
+ 
+ def upperPositiveLaplacian (f : 𝓢(EuclideanSpatial,ℂ)) (p : EuclideanSpatial) : ℂ :=
+   -(p 2:ℂ)^2*(∑j : Fin 3,(∂_{euclideanCoordinateVector j} (∂_{euclideanCoordinateVector j} f)) p)+
+--- a/OAI/NumberTheory/DirichletL/CubicSieve/RayExpansion.lean
++++ b/OAI/NumberTheory/DirichletL/CubicSieve/RayExpansion.lean
+@@ -192,8 +192,8 @@
+       ring
+     · simp [hd]
+   rw [hsum]
+-  congr 1
+-  exact FirstCauchyArithmetic.quadratic_phase_reindex_to_ideal_rows p hp hinj hg hc R A C h
++  exact congrArg (fun x : ℂ => cubeBaseFactor p hp hg B v ε₁ ε₂ d h * x)
++    (FirstCauchyArithmetic.quadratic_phase_reindex_to_ideal_rows p hp hinj hg hc R A C h)
+ 
+ end
+ 
+@@ -670,3 +670,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/CubicSieve/ResidualSectors.lean
++++ b/OAI/NumberTheory/DirichletL/CubicSieve/ResidualSectors.lean
+@@ -603,7 +603,7 @@
+     (hu : ∀ (u : Oˣ) (z : O), f (u.val * z) = f z) :
+     (∑' z : O, f z) = (6 : ℂ) * ∑' I : NonzeroIdeal, f (idealGenerator I.val) := by
+   have he : (∑' z : NonzeroElement, f z.val) = ∑' z : O, f z := by
+-    apply tsum_subtype_eq_of_support_subset
++    apply tsum_subtype_eq_of_support_subset (f := f) (s := {z : O | z ≠ 0})
+     intro z hz
+     exact fun hz0 => hz (hz0 ▸ h0)
+   rw [← he]
+--- a/OAI/NumberTheory/DirichletL/CubicSieve/RowCaps.lean
++++ b/OAI/NumberTheory/DirichletL/CubicSieve/RowCaps.lean
+@@ -278,8 +278,7 @@
+ 
+ theorem rootCard_eq_sqrt_absNorm (P : Ideal O) [P.IsMaximal] :
+     rootCard (O ⧸ P)=Real.sqrt (Ideal.absNorm P:ℝ) := by
+-  rw [rootCard,←Nat.card_eq_fintype_card]
+-  rfl
++  rw [rootCard, ← Nat.card_eq_fintype_card, ← Ideal.absNorm_eq_natCard P]
+ 
+ def exceptionalSize {ι : Type*} [Fintype ι] (P : ι→Ideal O)
+     [∀i,(P i).IsMaximal] (e : ι→Fin 3) : ℝ :=
+@@ -471,8 +470,8 @@
+ 
+ lemma spatialHorizontal_contDiff : ContDiff ℝ ∞ spatialHorizontal := by
+   unfold spatialHorizontal
+-  exact (Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ ℝ 0)).add
+-    ((Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ ℝ 1)).mul contDiff_const)
++  exact (Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ (fun _ : Fin 3 => ℝ) 0)).add
++    ((Complex.ofRealCLM.contDiff.comp (contDiff_apply ℝ (fun _ : Fin 3 => ℝ) 1)).mul contDiff_const)
+ 
+ lemma mobiusSpatialDenominator_contDiff (g : SL(2,ℂ)) : ContDiff ℝ ∞ (mobiusSpatialDenominator g) := by
+   unfold mobiusSpatialDenominator
+@@ -484,7 +483,7 @@
+     (g 1 0*spatialHorizontal p+g 1 1).re*(g 1 0*spatialHorizontal p+g 1 1).re+
+     (g 1 0*spatialHorizontal p+g 1 1).im*(g 1 0*spatialHorizontal p+g 1 1).im+
+     Complex.normSq (g 1 0)*(p 2)^2)
+-  exact ((hre.mul hre).add (him.mul him)).add (contDiff_const.mul ((contDiff_apply ℝ ℝ 2).pow 2))
++  exact ((hre.mul hre).add (him.mul him)).add (contDiff_const.mul ((contDiff_apply ℝ (fun _ : Fin 3 => ℝ) 2).pow 2))
+ 
+ lemma mobiusSpatial_contDiffAt (g : SL(2,ℂ)) (p : SpatialCoordinates) (hp : 0<p 2) :
+     ContDiffAt ℝ ∞ (mobiusSpatial g) p := by
+@@ -499,7 +498,7 @@
+       (contDiffAt_const.mul hz).add contDiffAt_const
+     have hc := Complex.conjCLE.contDiff.contDiffAt.comp p hcz
+     have hv : ContDiffAt ℝ ∞ (fun p : SpatialCoordinates => (p 2:ℂ)) p :=
+-      Complex.ofRealCLM.contDiff.contDiffAt.comp p (contDiff_apply ℝ ℝ 2).contDiffAt
++      Complex.ofRealCLM.contDiff.contDiffAt.comp p (contDiff_apply ℝ (fun _ : Fin 3 => ℝ) 2).contDiffAt
+     exact (((contDiffAt_const.mul hz).add contDiffAt_const).mul hc).add
+       (contDiffAt_const.mul (hv.pow 2))
+   have hh : ContDiffAt ℝ ∞ (mobiusSpatialHorizontal g) p :=
+--- a/OAI/NumberTheory/DirichletL/Cusp/ResiduePhases.lean
++++ b/OAI/NumberTheory/DirichletL/Cusp/ResiduePhases.lean
+@@ -128,11 +128,11 @@
+     (eisEmbedding_ne_zero hc0) (eisEmbedding_ne_zero hr) hbez
+   simp only [ramifiedEmbedding_traceLambda] at hs
+   rw [hs,←A4BadPhase_eq c0 hc0 d U x]
+-  congr 1
++  apply congrArg (fun z : ℂ => A4BadPhase c0 hc0 d U x * z)
+   have he : ShortDraftTrace.breveE (eisEmbedding (-d*w*x)/(eisLam*eisEmbedding (∏i,p i)))=
+       quotientTrace (∏i,p i) hr (Ideal.Quotient.mk _ (-d*w*x)) := by
+     simp only [quotientTrace,eisTraceModChar,traceModChar_mk]
+-    congr 1
++    apply congrArg ShortDraftTrace.breveE
+     rw [mul_comm eisLam]
+   rw [he,addChar_finite_crt_factor (fun i=>Eis⧸Ideal.span {p i})
+     (productElementCRT p hcop)]
+--- a/OAI/NumberTheory/DirichletL/Cusp/WeylRepresentatives.lean
++++ b/OAI/NumberTheory/DirichletL/Cusp/WeylRepresentatives.lean
+@@ -539,7 +539,9 @@
+   rw [(s.datum g hc).smoothedKernel_fixed_array,s.datum_heightScale]
+   have hi:(s.datum g hc).index=s.index:=rfl
+   simp only [hi,←pow_mul,show (2:ℕ)*2=4 by norm_num]
+-  congr 1
++  apply congrArg (fun z : ℂ =>
++    (fixedRadialCoefficientScalar * ((s.datum g hc).multiplier *
++      ((‖eisEmbedding (((g : SL(2,Eis))*H) 1 0)‖^2 : ℝ) : ℂ))) * z)
+   apply tsum_congr
+   intro p
+   have hp:=s.datum_additive_phase g hc (cuspFrequency (thetaFullFrequency p))
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/AffineCuspFourier.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/AffineCuspFourier.lean
+@@ -448,8 +448,7 @@
+   split_ifs with hψ
+   · rw [AddChar.sum_eq_card_of_eq_one hψ]
+     congr 1
+-    change (Fintype.card (Eis⧸Ideal.span {q}):ℂ)=(Nat.card (Eis⧸Ideal.span {q}):ℂ)
+-    rw [Nat.card_eq_fintype_card]
++    rw [Ideal.absNorm_eq_natCard, Nat.card_eq_fintype_card]
+   · rw [AddChar.sum_eq_zero_of_ne_one hψ,zero_mul]
+ 
+ end
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/ArbitraryCuspPullback.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/ArbitraryCuspPullback.lean
+@@ -387,19 +387,19 @@
+     ((arbitraryCusp_smul_measurePreserving M a b).quasiMeasurePreserving.ae_eq_comp (h1.trans h2))
+ 
+ lemma arbitraryCusp_quasiMeasurePreserving (M : SL(2,ℂ)) (a b : ℝ) (ha : 0<a) :
+-    Measure.QuasiMeasurePreserving
++    QuasiMeasurePreserving
+       (fun w => integralOrbitProjection globalKubotaKernel (M • w))
+       (hyperbolicVolume.restrict (cuspPeriodStrip a b))
+       (integralQuotientVolume globalKubotaKernel) := by
+-  have hcompact : Measure.QuasiMeasurePreserving (integralOrbitProjection globalKubotaKernel)
++  have hcompact : QuasiMeasurePreserving (integralOrbitProjection globalKubotaKernel)
+       (hyperbolicVolume.restrict (arbitraryCuspCompact M a b))
+       (integralQuotientVolume globalKubotaKernel) :=
+-    ⟨measurable_integralOrbitProjection _,Measure.absolutelyContinuous_of_le_smul
++    ⟨(measurable_integralOrbitProjection _).aemeasurable,Measure.absolutelyContinuous_of_le_smul
+       (kernelCompactMultiplicity_spec _ (arbitraryCuspCompact_isCompact M a b ha))⟩
+-  have himage : Measure.QuasiMeasurePreserving (integralOrbitProjection globalKubotaKernel)
++  have himage : QuasiMeasurePreserving (integralOrbitProjection globalKubotaKernel)
+       (hyperbolicVolume.restrict ((M • ·) '' cuspPeriodStrip a b))
+       (integralQuotientVolume globalKubotaKernel) :=
+-    ⟨hcompact.measurable,((Measure.absolutelyContinuous_of_le_smul
++    ⟨(measurable_integralOrbitProjection _).aemeasurable,((Measure.absolutelyContinuous_of_le_smul
+       (arbitraryCusp_image_restrict_le M a b ha)).map
+         (measurable_integralOrbitProjection _)).trans hcompact.absolutelyContinuous⟩
+   exact himage.comp (arbitraryCusp_smul_measurePreserving M a b).quasiMeasurePreserving
+@@ -447,7 +447,10 @@
+       (hyperbolicVolume.restrict (cuspPeriodStrip a b)) := by
+   let := cuspPeriodStripFiniteVolume a b ha
+   apply MemLp.of_bound (arbitraryCuspWeightedPhase_continuous ρ freq).star.aestronglyMeasurable ‖ρ‖
+-  exact Eventually.of_forall (fun w => by rw [norm_star];exact arbitraryCuspWeightedPhase_bound ρ freq w)
++  exact Eventually.of_forall (fun w => by
++    change ‖star (arbitraryCuspWeightedPhase ρ freq w)‖ ≤ ‖ρ‖
++    rw [norm_star]
++    exact arbitraryCuspWeightedPhase_bound ρ freq w)
+ 
+ def arbitraryCuspFourierTestL2 (a b : ℝ) (ha : 0<a)
+     (ρ : BoundedContinuousFunction ℝ ℂ) (freq : ℂ) : CuspHeightStripL2 a b :=
+@@ -619,9 +622,13 @@
+     intro s hs
+     exact kernelLocalCorrectedSeed_analyticAt_nonreal S hS c d (by linarith) hcd s
+       (by linarith [hs.1]) hs.2.ne'
+-  have hV : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hV : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have he : (kernelLocalCorrectedSeed S hS a b (by linarith) hab)
+       =ᶠ[𝓝 (5+Complex.I:ℂ)] (kernelLocalCorrectedSeed S hS c d (by linarith) hcd) := by
+     filter_upwards [hV.mem_nhds (by norm_num)] with s hs
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/BarrierPotential.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/BarrierPotential.lean
+@@ -213,8 +213,9 @@
+   apply continuous_const.add
+   exact (kernelQuotientBarrierDefect_continuous a b ha hab).div
+     (kernelQuotientBarrier_continuous a b ha.le hab) (fun q => by
+-      have hq := kernelQuotientBarrier_one_le a b ha.le hab q
+-      linarith)
++      have hq : 0 < kernelQuotientBarrier a b q :=
++        lt_of_lt_of_le zero_lt_one (kernelQuotientBarrier_one_le a b ha.le hab q)
++      exact ne_of_gt hq)
+ 
+ lemma kernelBarrierPotential_equation (a b : ℝ) (ha : 1<a) (hab : a<b)
+     (p : EuclideanSpatial) (hp : 0<p 2) :
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/BesselDerivatives.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/BesselDerivatives.lean
+@@ -445,9 +445,13 @@
+     ((convex_Ioi (1:ℝ)).linear_preimage Complex.reCLM.toLinearMap).inter
+       ((convex_Ioi (0:ℝ)).linear_preimage Complex.imCLM.toLinearMap)
+   have hstart:(5+Complex.I:ℂ)∈D:=by norm_num [D]
+-  have hopen:IsOpen {s:ℂ|4<s.re ∧ 0<s.im}:=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen:IsOpen {s:ℂ|4<s.re ∧ 0<s.im}:=by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hev:f=ᶠ[𝓝 (5+Complex.I:ℂ)]g:=by
+     filter_upwards [hopen.mem_nhds (by norm_num)] with s hs
+     dsimp only [f,g,T,H]
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/BesselMellinTransform.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/BesselMellinTransform.lean
+@@ -309,8 +309,7 @@
+     Nat.card (conductorReduction a b).toAddMonoidHom.ker=Ideal.absNorm (Ideal.span {b}):=by
+   have hc:=card_ring_eq_card_mul_kernel (conductorReduction a b)
+     (conductorReduction_surjective a b)
+-  change Ideal.absNorm (Ideal.span {a*b})=
+-    Ideal.absNorm (Ideal.span {a})*Nat.card (conductorReduction a b).toAddMonoidHom.ker at hc
++  rw [← Ideal.absNorm_eq_natCard, ← Ideal.absNorm_eq_natCard] at hc
+   conv_lhs at hc => rw [←Ideal.span_singleton_mul_span_singleton,map_mul]
+   have hpos:0<Ideal.absNorm (Ideal.span {a}):=by
+     apply Nat.pos_iff_ne_zero.mpr
+@@ -340,7 +339,7 @@
+     quotientTrace a ha (Ideal.Quotient.mk _ k*Ideal.Quotient.mk _ d)
+   rw [←map_mul,←map_mul,quotientTrace_mk,quotientTrace_mk]
+   simp only [residueAdditive,cuspFrequency,map_mul,map_one,map_ofNat]
+-  congr 1
++  apply congrArg ShortDraftTrace.breveE
+   have hae:=eisEmbedding_ne_zero ha
+   have hbe:=eisEmbedding_ne_zero hb
+   field_simp
+@@ -556,7 +555,7 @@
+   split_ifs with he
+   · rw [(primeCubicMulChar_pow_eq_one p hp hprimary e).mpr he,gaussSum_one_one,
+       Nat.card_units,Nat.cast_sub (Nat.succ_le_of_lt Nat.card_pos),Nat.cast_one]
+-    rfl
++    rw [Ideal.absNorm_eq_natCard]
+   · exact gaussSum_one_right (fun hχ=>he ((primeCubicMulChar_pow_eq_one p hp hprimary e).mp hχ))
+ 
+ theorem primeCubicGauss_trivial_nonzero (p:Eis) (hp:Prime p) (hprimary:lambda^2∣p-1)
+@@ -591,7 +590,7 @@
+   have hm:=MulChar.val_neg_one_eq_one_of_odd_order (by decide:Odd 3)
+     (primeCubicMulChar_cube p hp hprimary)
+   rw [hm,one_mul] at he
+-  change _=(Nat.card (Eis⧸Ideal.span {p}):ℂ)
++  rw [Ideal.absNorm_eq_natCard]
+   simpa only [primeCubicGauss_eq_gaussSum,pow_one,Nat.reduceSub,
+     Nat.card_eq_fintype_card] using he
+ 
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/CompactEnergyFamilies.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/CompactEnergyFamilies.lean
+@@ -233,12 +233,12 @@
+ 
+ def kernelMassRestriction (K : Set KernelQuotient) (hK : MeasurableSet K)
+     (f : KernelQuotientL2) : KernelQuotientL2 :=
+-  ((Lp.memLp f).indicator hK).toLp (K.indicator f)
++  ((Lp.memLp f).indicator hK.nullMeasurableSet).toLp (K.indicator f)
+ 
+ lemma kernelMassRestriction_coe (K : Set KernelQuotient) (hK : MeasurableSet K)
+     (f : KernelQuotientL2) :
+     (kernelMassRestriction K hK f : KernelQuotient→ℂ)=ᵐ[integralQuotientVolume globalKubotaKernel]
+-      K.indicator f := ((Lp.memLp f).indicator hK).coeFn_toLp
++      K.indicator f := ((Lp.memLp f).indicator hK.nullMeasurableSet).coeFn_toLp
+ 
+ def kernelMassRestrictionLinear (K : Set KernelQuotient) (hK : MeasurableSet K) :
+     KernelQuotientL2→ₗ[ℂ]KernelQuotientL2 where
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/ConjugateCuspProfiles.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/ConjugateCuspProfiles.lean
+@@ -163,10 +163,12 @@
+ 
+ lemma schlafliBesselK_cubic_derivative_continuousAt (x : ℝ) (hx : 0<x) :
+     ContinuousAt schlafliBesselK_cubic_derivative x := by
++  have hhalf : (x / 2 : ℝ) ≠ 0 := ne_of_gt (half_pos hx)
++  have hcont : ContinuousAt (fun y : ℝ => y / 2) x := continuousAt_id.div_const 2
+   have hp4 : ContinuousAt (fun y : ℝ=>(y/2)^(-(4:ℝ)/3)) x :=
+-    (continuousAt_id.div_const 2).rpow_const (Or.inl (by positivity))
++    hcont.rpow_const (Or.inl hhalf)
+   have hp1 : ContinuousAt (fun y : ℝ=>(y/2)^(-(1:ℝ)/3)) x :=
+-    (continuousAt_id.div_const 2).rpow_const (Or.inl (by positivity))
++    hcont.rpow_const (Or.inl hhalf)
+   have hI := (cubicBesselIntegral_hasDerivAt x hx).continuousAt
+   have hD := cubicBesselIntegralDeriv_continuousAt x hx
+   apply Complex.continuous_ofReal.continuousAt.comp
+@@ -257,7 +259,7 @@
+     fun_prop
+ 
+ lemma cuspSpatialOutput_contDiff : ContDiff ℝ 1 cuspSpatialOutput :=
+-  (contDiff_apply ℝ ℝ 2).prodMk (spatialHorizontal_contDiff.of_le (by simp))
++  (contDiff_apply ℝ (fun _ : Fin 3 => ℝ) 2).prodMk (spatialHorizontal_contDiff.of_le (by simp))
+ 
+ lemma cuspSpatialInput_horizontal (q : ℝ × ℂ) : spatialHorizontal (cuspSpatialInput q)=q.2 :=
+   Complex.re_add_im q.2
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/ConjugateLevelAction.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/ConjugateLevelAction.lean
+@@ -292,9 +292,13 @@
+       cuspUpperParameterRegion := by
+     intro s hs
+     exact (hc s hs).const_smul (c := complexCharacter M)
+-  have hV : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hV : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hevent : (fun s => kernelLevelPullback M (kernelEisensteinL2Correction a b ha hab s))
+       =ᶠ[𝓝 (5+Complex.I:ℂ)] (fun s => complexCharacter M • kernelEisensteinL2Correction a b ha hab s) := by
+     filter_upwards [hV.mem_nhds (by norm_num)] with s hs
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/ConstantTermSupport.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/ConstantTermSupport.lean
+@@ -117,7 +117,7 @@
+     obtain ⟨b,hfactor,hpb⟩ := (FiniteMultiplicity.of_prime_left hp hc).exists_eq_pow_mul_and_not_dvd
+     have hd := constant_coefficient_primary_prime_exponent c p b (multiplicity p c)
+       hc hlevel hp hprimary hpb hfactor hA
+-    have hcount := multiplicity_eq_count_normalizedFactors hprime.irreducible hc
++    have hcount := multiplicity_eq_count_normalizedFactors (b := c) hprime.irreducible
+     rw [normalize_normalized_factor q hmem] at hcount
+     rw [← hcount,← multiplicity_eq_of_associated_left hqp]
+     exact hd
+@@ -519,7 +519,7 @@
+   change (∑' lengthScale : GoodIdeal, f lengthScale.val) = ∑' lengthScale : Ideal O, f lengthScale
+   have hsub : (∑' lengthScale : GoodIdeal, f lengthScale.val) =
+       ∑' lengthScale : Ideal O, ({lengthScale : Ideal O | primaryGenerator lengthScale ≠ 0} : Set (Ideal O)).indicator f lengthScale :=
+-    tsum_subtype _ f
++    _root_.tsum_subtype {I : Ideal O | primaryGenerator I ≠ 0} f
+   rw [hsub]
+   apply tsum_congr
+   intro lengthScale
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/CorrespondenceEnergy.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/CorrespondenceEnergy.lean
+@@ -517,7 +517,7 @@
+       (∫z in periodDomain,term r z)=∫z in periodDomain,f z*ShortDraftTrace.breveE (-cuspFrequency (h*p^3)*z):=
+     period_fourier_fractional_translation f hfperiod (p^3) (pow_ne_zero 3 hp) h _
+   have hcard:(Nat.card (Eis⧸Ideal.span {p^3}):ℂ)=(Ideal.absNorm (Ideal.span {p}):ℂ)^3:=by
+-    change (Ideal.absNorm (Ideal.span {p^3}):ℂ)=_
++    rw [← Ideal.absNorm_eq_natCard]
+     rw [←Ideal.span_singleton_pow,map_pow,Nat.cast_pow]
+   have hqN:Ideal.absNorm (Ideal.span {p})≠0:=
+     (Ideal.absNorm_ne_zero_iff _).mpr (finite_quotient_span hp)
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/CorrespondencePullback.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/CorrespondencePullback.lean
+@@ -85,9 +85,9 @@
+ 
+ lemma integralCoverMap_quasiMeasurePreserving {H K : Subgroup (SL(2,ActualEisensteinCubic.O))}
+     (hHK : H≤K) (hK : K≤CubicKubota.levelThree) [H.IsFiniteRelIndex K] :
+-    Measure.QuasiMeasurePreserving (integralCoverMap hHK)
++    QuasiMeasurePreserving (integralCoverMap hHK)
+       (integralQuotientVolume H) (integralQuotientVolume K) := by
+-  refine ⟨integralCoverMap_measurable hHK,?_⟩
++  refine ⟨(integralCoverMap_measurable hHK).aemeasurable,?_⟩
+   rw [integralCoverMap_measure hHK hK]
+   exact Measure.smul_absolutelyContinuous
+ 
+@@ -478,9 +478,13 @@
+     intro i hi
+     exact ((hc i s hs.1).mul (translatedCuspFamily_analyticAt_nonreal (3*index i)
+       oppositeSource 2 3 (by norm_num) (by norm_num) s hs.1.ne' hs.2.ne')).mul (hE i s hs.1)
+-  have hopen:IsOpen {s:ℂ|4<s.re∧0<s.im}:=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen:IsOpen {s:ℂ|4<s.re∧0<s.im}:=by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hev:(fun s=>f s*D s)=ᶠ[𝓝 (5+Complex.I:ℂ)]
+       (fun s=>∑i,coefficient i s*G i s*E i s):=by
+     filter_upwards [hopen.mem_nhds (by norm_num)] with s hs
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/CorrespondenceTests.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/CorrespondenceTests.lean
+@@ -560,7 +560,7 @@
+       _≤∑' (_:Eis⧸Ideal.span {p^3}),B:=(Summable.of_finite).tsum_le_tsum hf Summable.of_finite
+       _=_:=by
+         rw [tsum_const,nsmul_eq_mul]
+-        change (Ideal.absNorm (Ideal.span {p^3}):ℝ)*B=_
++        rw [← Ideal.absNorm_eq_natCard]
+         rw [←Ideal.span_singleton_pow,map_pow,Nat.cast_pow]
+   rw [norm_mul,norm_pow,norm_inv,Complex.norm_natCast]
+   calc
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/CuspAverage.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/CuspAverage.lean
+@@ -146,9 +146,13 @@
+           (Or.inl (by norm_num))).sub_const 1
+     exact hp.mul (baseOutgoingConstant_analyticAt s hs.1 hs.2)
+   have hstart : (5+Complex.I:ℂ)∈domain := by norm_num [domain]
+-  have hopen : IsOpen {s:ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen : IsOpen {s:ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hevent : (fun s=>2*translatedCuspFamily 0 oppositeSource 2 3 (by norm_num) (by norm_num) s)
+       =ᶠ[𝓝 (5+Complex.I:ℂ)] (fun s=>((3:ℂ)^(3*s-3)-1)*baseOutgoingConstant s) := by
+     filter_upwards [hopen.mem_nhds (by norm_num)] with s hs
+@@ -287,9 +291,13 @@
+   have hg : AnalyticOnNhd ℂ g domain := fun s hs=>
+     translatedCuspFamily_analyticAt_nonreal 0 N 2 3 (by norm_num) (by norm_num) s hs.1.ne' hs.2.ne'
+   have hstart : (5+Complex.I:ℂ)∈domain := by norm_num [domain]
+-  have hopen : IsOpen {s:ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen : IsOpen {s:ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hev : f=ᶠ[𝓝 (5+Complex.I:ℂ)]g := by
+     filter_upwards [hopen.mem_nhds (by norm_num)] with s hs
+     dsimp only [f,g]
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/CuspHeight.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/CuspHeight.lean
+@@ -392,7 +392,7 @@
+   induction x using Quotient.inductionOn with
+   | _ M =>
+     have hh : ContDiffAt ℝ ∞ (fun q => mobiusSpatial (integralComplexMatrix M) q 2) p :=
+-      (contDiff_apply ℝ ℝ 2).contDiffAt.comp p
++      (contDiff_apply ℝ (fun _ : Fin 3 => ℝ) 2).contDiffAt.comp p
+         (mobiusSpatial_contDiffAt _ p (hyperbolicSpatialChart_target_positive hp))
+     apply hh.congr_of_eventuallyEq
+     filter_upwards [hyperbolicSpatialChart.open_target.mem_nhds hp] with q hq
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/CuspResidues.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/CuspResidues.lean
+@@ -104,8 +104,10 @@
+ def cuspPeriodRegion : Set HyperbolicSpace :=
+   {w | hyperbolicHorizontal w∈periodDomain ∧ 1<hyperbolicHeight w}
+ 
+-lemma cuspPeriodRegion_measurable : MeasurableSet cuspPeriodRegion :=
+-  (periodDomain_measurable.preimage hyperbolicHorizontal_continuous.measurable).inter
++lemma cuspPeriodRegion_measurable : MeasurableSet cuspPeriodRegion := by
++  change MeasurableSet (hyperbolicHorizontal ⁻¹' periodDomain ∩
++    hyperbolicHeight ⁻¹' Set.Ioi (1 : ℝ))
++  exact (periodDomain_measurable.preimage hyperbolicHorizontal_continuous.measurable).inter
+     (measurableSet_Ioi.preimage hyperbolicHeight_continuous.measurable)
+ 
+ lemma kernelProjection_cuspPeriodRegion_injective :
+@@ -596,9 +598,13 @@
+ 
+ def cuspUpperParameterRegion : Set ℂ := {s | (4/3:ℝ)<s.re ∧ 0<s.im}
+ 
+-lemma cuspUpperParameterRegion_isOpen : IsOpen cuspUpperParameterRegion :=
+-  (isOpen_lt continuous_const Complex.continuous_re).inter
+-    (isOpen_lt continuous_const Complex.continuous_im)
++lemma cuspUpperParameterRegion_isOpen : IsOpen cuspUpperParameterRegion := by
++  have hr : IsOpen {s : ℂ | (4/3 : ℝ) < s.re} :=
++    isOpen_lt continuous_const Complex.continuous_re
++  have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++    isOpen_lt continuous_const Complex.continuous_im
++  change IsOpen ({s : ℂ | (4/3 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++  exact hr.inter hi
+ 
+ lemma cuspUpperParameterRegion_convex : Convex ℝ cuspUpperParameterRegion :=
+   ((convex_Ioi (4/3:ℝ)).linear_preimage Complex.reCLM.toLinearMap).inter
+@@ -622,9 +628,13 @@
+     exact kernelCuspAverageFamily_analyticAt_nonreal a b ha hab s (by linarith [hs.1]) hs.2.ne'
+   have hstart : (5+Complex.I:ℂ)∈cuspUpperParameterRegion := by
+     norm_num [cuspUpperParameterRegion]
+-  have hV : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hV : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hevent : kernelCuspAverageFamily a b ha hab =ᶠ[𝓝 (5+Complex.I:ℂ)] cuspConstantAverage := by
+     filter_upwards [hV.mem_nhds (by norm_num)] with s hs
+     exact (hoverlap s hs.1 hs.2).trans (hyperbolicEisenstein_cusp_average_eq s (by linarith [hs.1]))
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/CutoffApproximation.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/CutoffApproximation.lean
+@@ -485,7 +485,10 @@
+   filter_upwards [hc hnear] with q hq
+   change (kernelExhaustionProfile n (kernelQuotientBarrier 2 3 (kernelEuclideanProjection q)):ℂ)*
+     kernelFunctionField f q=kernelFunctionField f q
+-  rw [kernelExhaustionProfile_one n _ hq.le]
++  have hq' : kernelQuotientBarrier 2 3 (kernelEuclideanProjection q) < (n : ℝ) + 1 := hq
++  have hone : kernelExhaustionProfile n (kernelQuotientBarrier 2 3 (kernelEuclideanProjection q)) = 1 :=
++    kernelExhaustionProfile_one n (kernelQuotientBarrier 2 3 (kernelEuclideanProjection q)) hq'.le
++  rw [hone]
+   simp
+ 
+ lemma kernelBoundedFunction_form_equation (f : KernelQuotient→ℂ)
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/EntireMellinProfile.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/EntireMellinProfile.lean
+@@ -323,7 +323,7 @@
+       ‖eisEmbedding (primaryGenerator J)‖*‖unramifiedResidualCoefficient (u.val*lambda^m)‖ := by
+   rw [unramifiedResidualCoefficient_primary_cube _ hJ (primaryGenerator_spec J hJ).2,norm_mul,
+     Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _)]
+-  congr 1
++  apply congrArg (fun x : ℝ => ‖eisEmbedding (primaryGenerator J)‖ * x)
+   rw [primaryGenerator_squarefree_support I hI hsq]
+   apply unramifiedResidualCoefficient_prime_product_norm
+   · exact fun P hP=>primaryPrime_isPrime_of_mem I P hI hP
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/FixedCuspArrays.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/FixedCuspArrays.lean
+@@ -178,7 +178,7 @@
+             (X*sourceCuspRadialLength (thetaFullFrequency p)/
+               (27*(sourceCuspScale (d h).index)^2*(d h).heightScale^2)) := by
+   rw [completedT_finite_smoothed_reflection Ψ hΨ Q hperiod c hc hcQ d hd W v0 v1 hv0 hWs hW X hX]
+-  congr 1
++  apply congrArg (fun z : ℂ => thetaDerivativeScalar⁻¹ * z)
+   apply Finset.sum_congr rfl
+   intro h hh
+   rw [(d h).smoothedKernel_full_index]
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/FourierCoefficients.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/FourierCoefficients.lean
+@@ -127,14 +127,14 @@
+     (∫ z in periodDomain,(∑' n : O,f (z+3*eisEmbedding n))*
+       ShortDraftTrace.breveE (-cuspFrequency h*z))=
+         ∫ z : ℂ,f z*ShortDraftTrace.breveE (-cuspFrequency h*z) := by
++  let g : ℂ → ℂ := fun z => f z * ShortDraftTrace.breveE (-cuspFrequency h * z)
++  have hg : Integrable g := trace_mul_integrable f hf (cuspFrequency h)
+   have heq : (fun z : ℂ => (∑' n : O,f (z+3*eisEmbedding n))*
+       ShortDraftTrace.breveE (-cuspFrequency h*z)) =
+-      (fun z : ℂ => ∑' n : O,f (z+3*eisEmbedding n)*
+-        ShortDraftTrace.breveE (-cuspFrequency h*(z+3*eisEmbedding n))) := by
++      (fun z : ℂ => ∑' n : O, g (z + 3 * eisEmbedding n)) := by
+     funext z
+-    simp only [cuspFrequency_negative_period,tsum_mul_right]
+-  rw [heq]
+-  exact integral_periodization _ (trace_mul_integrable f hf (cuspFrequency h))
++    simp only [g, cuspFrequency_negative_period, tsum_mul_right]
++  simpa only [← heq] using integral_periodization g hg
+ 
+ end
+ 
+@@ -146,13 +146,25 @@
+ 
+ lemma continuous_inverse_upper_operator (v : ℝ) (hv : 0 < v) :
+     Continuous (fun z : ℂ => rowOperator (upperSection z v hv)⁻¹) := by
++  let A : ℂ → Matrix (Fin 2) (Fin 2) ℂ := fun z =>
++    !![(Real.sqrt v : ℂ), z / (Real.sqrt v : ℂ); 0, (Real.sqrt v : ℂ)⁻¹]
++  have hA : Continuous A := by
++    apply continuous_matrix
++    intro i j
++    fin_cases i <;> fin_cases j
++    · change Continuous (fun _ : ℂ => (Real.sqrt v : ℂ))
++      exact continuous_const
++    · change Continuous (fun z : ℂ => z / (Real.sqrt v : ℂ))
++      exact continuous_id.div_const _
++    · change Continuous (fun _ : ℂ => (0 : ℂ))
++      exact continuous_const
++    · change Continuous (fun _ : ℂ => ((Real.sqrt v : ℂ)⁻¹))
++      exact continuous_const
+   apply continuous_clm_apply.mpr
+   intro u
+-  apply continuous_pi
+-  intro i
+-  simp only [rowOperator_apply,upperSection,
+-    Matrix.vecMul,dotProduct,Fin.sum_univ_two]
+-  fin_cases i <;> simp only [] <;> fun_prop
++  change Continuous (fun z : ℂ => Matrix.vecMul u (Matrix.adjugate (A z)))
++  have hu : Continuous (fun _ : ℂ => u) := continuous_const
++  exact hu.matrix_vecMul hA.matrix_adjugate
+ 
+ lemma continuous_upper_rowBound (v : ℝ) (hv : 0 < v) :
+     Continuous (fun z : ℂ => rowBound (upperSection z v hv)) :=
+@@ -180,8 +192,10 @@
+   apply Continuous.cpow
+   · apply Complex.continuous_ofReal.comp
+     apply continuous_const.div
+-    · unfold heightDenominator
+-      fun_prop
++    · change Continuous (fun z : ℂ =>
++        ‖embeddedRow x 0 * z + embeddedRow x 1‖ ^ 2 + ‖embeddedRow x 0‖ ^ 2 * v ^ 2)
++      exact (((continuous_const.mul continuous_id).add continuous_const).norm.pow 2).add
++        continuous_const
+     · intro z
+       exact (heightDenominator_pos z v hv _ (embeddedRow_ne_zero x)).ne'
+   · exact continuous_const
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/GaussFactorization.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/GaussFactorization.lean
+@@ -146,9 +146,13 @@
+ lemma continuedNonzeroScattering_eq_arithmetic_germ (h : ActualEisensteinCubic.O) (hh : h≠0)
+     (s : ℂ) (hs : 2<s.re) (hi : 0<s.im) :
+     continuedNonzeroScattering h =ᶠ[𝓝[≠] s] (fun w => scatteringCoefficient w h) := by
+-  have hopen : IsOpen {w : ℂ | 2<w.re ∧ 0<w.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen : IsOpen {w : ℂ | 2<w.re ∧ 0<w.im} := by
++    have hr : IsOpen {w : ℂ | (2 : ℝ) < w.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {w : ℂ | (0 : ℝ) < w.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({w : ℂ | (2 : ℝ) < w.re} ∩ {w : ℂ | (0 : ℝ) < w.im})
++    exact hr.inter hi
+   have hfull : ∀ᶠw : ℂ in 𝓝 s,2<w.re ∧ 0<w.im := hopen.mem_nhds ⟨hs,hi⟩
+   have hdomain : ∀ᶠw : ℂ in 𝓝[≠] s,2<w.re ∧ 0<w.im :=
+     hfull.filter_mono nhdsWithin_le_nhds
+@@ -204,9 +208,13 @@
+     exact (kernelCuspFourierFamily_analyticAt_nonreal h 2 3 (by norm_num) (by norm_num)
+       s hs.1.ne' hs.2.ne').mul (cuspWeightedWhittakerHeightFactor_analyticAt ρ h s hs.1)
+   have hstart : (5+Complex.I:ℂ)∈domain := by norm_num [domain]
+-  have hopen : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hevent : (fun s => kernelCuspWeightedFourierFamily ρ h s*cuspWhittakerHeightFactor s h)
+       =ᶠ[𝓝 (5+Complex.I:ℂ)]
+         (fun s => kernelCuspFourierFamily h 2 3 (by norm_num) (by norm_num) s*
+@@ -521,7 +529,7 @@
+   unfold arithmeticResidueSum
+   apply tsum_congr
+   intro r
+-  congr 1
++  apply congrArg (fun z : ℂ => eisEmbedding (symbol c (denominatorRep c r.1)) * z)
+   change residueAdditive h c (denominatorRep c r.1)=residueAdditive k c (denominatorRep c r.1)
+   rw [residueAdditive_swap h,residueAdditive_swap k]
+   exact residueAdditive_congr _ c h k hc hh
+@@ -556,12 +564,13 @@
+   unfold cubicUnitGaussSum
+   apply tsum_congr
+   intro r
+-  congr 1
++  apply congrArg (fun z : ℂ =>
++    eisEmbedding (symbol (GaussianShiftedPartition.representative b r.1) b) * z)
+   have he (u : Eis) : residueAdditive (3*u) b (GaussianShiftedPartition.representative b r.1)=
+       residueAdditive (3*GaussianShiftedPartition.representative b r.1) b u := by
+     unfold residueAdditive cuspFrequency
+     simp only [map_mul,map_ofNat]
+-    congr 1
++    apply congrArg ShortDraftTrace.breveE
+     ring
+   rw [he h,he k]
+   exact residueAdditive_three_congr _ b h k hb hh
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/HyperbolicSpace.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/HyperbolicSpace.lean
+@@ -572,8 +572,8 @@
+ lemma sourceFourierKernel_gamma_schlafli (s freq : ℂ) (hs : 1 < s.re) :
+     sourceFourierKernel s freq * Complex.Gamma s =
+       (Real.pi : ℂ)*schlafliIntegral (s-1) (4*Real.pi*‖freq‖) := by
+-  rw [sourceFourierKernel_gamma s freq hs]
+-  congr 1
++  rw [sourceFourierKernel_gamma s freq hs, schlafliIntegral]
++  apply congrArg (fun w : ℂ => (Real.pi : ℂ) * w)
+   apply setIntegral_congr_fun measurableSet_Ioi
+   intro t ht
+   rw [show s-2=(s-1)-1 by ring]
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/MeromorphicResolvent.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/MeromorphicResolvent.lean
+@@ -622,8 +622,11 @@
+   have happ := ((ContinuousLinearMap.apply ℂ KernelQuotientL2).analyticAt_bilinear
+     (kernelL2Defect a b ha hab (4/3),kernelRegularL2Resolvent (kernelEisensteinSpectralParameter (4/3)))).comp₂ hf hr
+   have hscalar : AnalyticAt ℂ (fun s : ℂ => (17/9)/(s-2/3)) (4/3:ℂ) := by
+-    apply AnalyticAt.div analyticAt_const (analyticAt_id.sub analyticAt_const)
+-    norm_num
++    have hc : AnalyticAt ℂ (fun _ : ℂ => (17/9 : ℂ)) (4/3 : ℂ) := analyticAt_const
++    have hd : AnalyticAt ℂ (fun s : ℂ => s - (2/3 : ℂ)) (4/3 : ℂ) :=
++      analyticAt_id.sub analyticAt_const
++    have hn : ((fun s : ℂ => s - (2/3 : ℂ)) (4/3 : ℂ)) ≠ 0 := by norm_num
++    exact hc.div hd hn
+   exact (hscalar.smul hp).add ((analyticAt_id.sub analyticAt_const).smul happ)
+ 
+ lemma kernelEisensteinCorrectionNumerator_eventually (a b : ℝ) (ha : 0<a) (hab : a<b) :
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/OppositeCusp.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/OppositeCusp.lean
+@@ -482,7 +482,7 @@
+     unramifiedCubicGaussSeries s (27*h)=unramifiedCubicGaussSeries s h:=by
+   apply tsum_congr
+   intro I
+-  congr 1
++  apply congrArg (fun z : ℂ => (Ideal.absNorm I.val : ℂ)^(-s) * z)
+   have hp:lambda^2∣primaryGenerator I.val-1:=(primaryGenerator_spec I.val I.2).2
+   simpa only [show (3:Eis)^3=27 by norm_num,mul_comm h 27] using
+     cubicUnitGaussSum_cube_shift h (primaryGenerator I.val) 3 I.2 hp
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/PrimeGaussFactors.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/PrimeGaussFactors.lean
+@@ -194,7 +194,7 @@
+     (hprimary:lambda^2∣p-1) (h:Eis) (hh:h≠0) (n:ℕ) :
+     sourceArithmeticResidue (h*p^n)=sourceArithmeticResidue (h*p^(n%3)) := by
+   induction n using Nat.strong_induction_on with
+-  | h n ih=>
++  | ind n ih=>
+     by_cases hn:n<3
+     · rw [Nat.mod_eq_of_lt hn]
+     · have hn3:3≤n:=by omega
+@@ -651,3 +651,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/PrimePowerGaussSums.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/PrimePowerGaussSums.lean
+@@ -121,7 +121,7 @@
+       unramifiedPrimeDeletedSeries p s (h*p^(n%3)):=by
+   apply tsum_congr
+   intro I
+-  congr 1
++  apply congrArg (fun z : ℂ => (Ideal.absNorm I.val.val : ℂ)^(-s) * z)
+   have he:p^n=p^(n%3)*(p^(n/3))^3:=by
+     rw [←pow_mul,←pow_add]
+     congr 1
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/PrimeRecurrence.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/PrimeRecurrence.lean
+@@ -200,11 +200,11 @@
+ 
+ lemma integralProjection_quasiMeasurePreserving (H:Subgroup (SL(2,Eis)))
+     (hH:H≤CubicKubota.levelThree) :
+-    Measure.QuasiMeasurePreserving (integralOrbitProjection H)
++    QuasiMeasurePreserving (integralOrbitProjection H)
+       hyperbolicVolume (integralQuotientVolume H) := by
+   let proj:=integralOrbitProjection H
+   have hp:Measurable proj:=measurable_integralOrbitProjection H
+-  refine ⟨hp,Measure.AbsolutelyContinuous.mk fun S hS hzero=>?_⟩
++  refine ⟨hp.aemeasurable,Measure.AbsolutelyContinuous.mk fun S hS hzero=>?_⟩
+   rw [Measure.map_apply hp hS]
+   have hd:hyperbolicVolume ((proj ⁻¹' S)∩hyperbolicFundamentalSet H)=0:=by
+     simpa only [integralQuotientVolume,proj,
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/RamifiedGaussSeries.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/RamifiedGaussSeries.lean
+@@ -512,7 +512,7 @@
+     unramifiedCubicGaussSeries s (-h)=unramifiedCubicGaussSeries s h := by
+   apply tsum_congr
+   intro I
+-  congr 1
++  apply congrArg (fun z : ℂ => (Ideal.absNorm I.1 : ℂ)^(-s) * z)
+   have hc : IsCoprime (primaryGenerator I.1) (-1:Eis):=⟨0,-1,by ring⟩
+   simpa only [show (-1:Eis)^3=-1 by ring,mul_neg_one] using cubicUnitGaussSum_cube_shift h (primaryGenerator I.1) (-1) I.2
+     (primaryGenerator_spec I.1 I.2).2 hc
+@@ -522,7 +522,7 @@
+       unramifiedCubicGaussSeries s (h*lambda^(n%3)) := by
+   apply tsum_congr
+   intro I
+-  congr 1
++  apply congrArg (fun z : ℂ => (Ideal.absNorm I.1 : ℂ)^(-s) * z)
+   have hp:lambda^2∣primaryGenerator I.1-1:=(primaryGenerator_spec I.1 I.2).2
+   have hl:IsCoprime lambda (primaryGenerator I.1):=
+     coprime_of_dvd_sub_one lambda _ ((show lambda∣lambda^2 from ⟨lambda,by ring⟩).trans hp)
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/RamifiedNormWeights.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/RamifiedNormWeights.lean
+@@ -128,6 +128,7 @@
+     obtain ⟨x,rfl⟩ := Ideal.Quotient.mk_surjective x
+     exact (Ideal.Quotient.isUnit_mk_pow_iff_isUnit_mk I (Nat.succ_ne_zero n)).symm
+   have h := card_units_mul_card_target f hf hu
++  rw [← Ideal.absNorm_eq_natCard I, ← Ideal.absNorm_eq_natCard (I ^ (n+1))] at h
+   change Ideal.absNorm I*idealTotient (I^(n+1))=
+     Ideal.absNorm (I^(n+1))*idealTotient I at h
+   rw [map_pow] at h
+@@ -232,6 +233,7 @@
+   let e : {r : O ⧸ I // Quotient.out r ∈ J} ≃ f.toAddMonoidHom.ker :=
+     Equiv.subtypeEquivRight hpred
+   have hcard := card_ring_eq_card_mul_kernel f hf
++  rw [← Ideal.absNorm_eq_natCard I, ← Ideal.absNorm_eq_natCard J] at hcard
+   have hJ : J ≠ 0 := fun h => hI (le_antisymm (h ▸ hIJ) bot_le)
+   have hnJ : (Ideal.absNorm J:ℂ) ≠ 0 :=
+     Nat.cast_ne_zero.mpr (Ideal.absNorm_eq_zero_iff.not.mpr hJ)
+@@ -356,14 +358,17 @@
+ 
+ theorem unramifiedMobiusSeries_mul_zeta (s : ℂ) (hs : 1<s.re) :
+     unramifiedMobiusSeries s*unramifiedIdealZeta s=1 := by
++  let f : Ideal O → ℂ := fun I => (moebius I : ℂ) * unramifiedNormWeight s I
++  let g : Ideal O → ℂ := unramifiedNormWeight s
+   let F : Ideal O × Ideal O → ℂ := fun p =>
+     (moebius p.1:ℂ)*unramifiedNormWeight s (p.1*p.2)
+-  have hprod := (moebius_unramifiedNormWeight_summable_norm s hs).mul_norm
+-    (unramifiedNormWeight_summable_norm s hs)
++  have hf : Summable (fun I => ‖f I‖) := moebius_unramifiedNormWeight_summable_norm s hs
++  have hg : Summable (fun I => ‖g I‖) := unramifiedNormWeight_summable_norm s hs
++  have hprod := hf.mul_norm hg
+   have hF : Summable F := by
+     apply hprod.of_norm.congr
+     intro p
+-    dsimp only [F]
++    dsimp only [F, f, g]
+     rw [map_mul]
+     ring
+   have hfiber (B : Ideal O) : (∑' p : MulFiber B,F p.1)=if B=1 then 1 else 0 := by
+@@ -386,17 +391,11 @@
+   change HasSum (fun B : Ideal O => ∑' p : MulFiber B,F p.1) (∑' p,F p) at hsum
+   simp_rw [hfiber] at hsum
+   have hFone : (∑' p,F p)=1 := by simpa using hsum.tsum_eq.symm
+-  calc
+-    _ = ∑' p : Ideal O × Ideal O,
+-        ((moebius p.1:ℂ)*unramifiedNormWeight s p.1)*unramifiedNormWeight s p.2 :=
+-      tsum_mul_tsum_of_summable_norm (moebius_unramifiedNormWeight_summable_norm s hs)
+-        (unramifiedNormWeight_summable_norm s hs)
+-    _ = ∑' p,F p := by
+-      apply tsum_congr
+-      intro p
+-      simp only [F,map_mul]
+-      ring
+-    _ = 1 := hFone
++  change (∑' I, f I) * (∑' I, g I) = 1
++  rw [tsum_mul_tsum_of_summable_norm hf hg, ← hFone]
++  apply tsum_congr
++  intro p
++  simp only [F, f, g, map_mul, mul_assoc]
+ 
+ theorem unramifiedIdealZeta_ne_zero (s : ℂ) (hs : 1<s.re) : unramifiedIdealZeta s ≠ 0 := by
+   intro hz
+@@ -505,6 +504,7 @@
+ lemma idealTotient_le_absNorm (I : Ideal O) (hI : I ≠ 0) :
+     idealTotient I ≤ Ideal.absNorm I := by
+   let : Finite (O ⧸ I) := I.finiteQuotientOfFreeOfNeBot hI
++  rw [Ideal.absNorm_eq_natCard]
+   change Nat.card (O ⧸ I)ˣ ≤ Nat.card (O ⧸ I)
+   exact Nat.card_le_card_of_injective (Units.val : (O ⧸ I)ˣ → O ⧸ I) Units.val_injective
+ 
+@@ -565,7 +565,8 @@
+   have hp : Summable F := hp0.congr hterm
+   have he : (∑' lengthScale : {lengthScale : Ideal O // Supported lengthScale}, originalPairLow I J W M K lengthScale.val) =
+       ∑' lengthScale : Ideal O, originalPairLow I J W M K lengthScale := by
+-    apply tsum_subtype_eq_of_support_subset
++    apply tsum_subtype_eq_of_support_subset (f := originalPairLow I J W M K)
++      (s := {lengthScale : Ideal O | Supported lengthScale})
+     intro lengthScale hL
+     by_contra hs
+     change ¬Supported lengthScale at hs
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/RamifiedSixBranches.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/RamifiedSixBranches.lean
+@@ -90,7 +90,9 @@
+     (ρ:BoundedContinuousFunction ℝ ℂ) (freq s:ℂ) (hs:1<s.re) :
+     AnalyticAt ℂ (arbitraryIntervalWhittaker a b ρ freq) s := by
+   apply Complex.analyticAt_iff_eventually_differentiableAt.mpr
+-  filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs] with w hw
++  have hopen : IsOpen {w : ℂ | (1 : ℝ) < w.re} :=
++    isOpen_lt continuous_const Complex.continuous_re
++  filter_upwards [hopen.mem_nhds hs] with w hw
+   exact cuspWeightedWhittakerInterval_differentiableAt ρ a b ha freq w hw
+ 
+ lemma ramifiedSource_height_fourier_average (side:Bool) (h:Eis)
+@@ -322,14 +324,14 @@
+         rw [Subgroup.relIndex,Subgroup.index,Nat.card_eq_fintype_card]
+       rw [hcard,kernelCorrespondenceFunction_lift]
+       simp only [Complex.re_sum,Complex.ofReal_re]
+-      congr 1
++      apply congrArg (fun v : ℝ => (H.relIndex globalKubotaKernel : ℝ) * v)
+       apply Finset.sum_congr rfl
+       intro q _
+       rw [coverEnergyDensity_comp (A q) _ p (hyperbolicHeight_pos w) (hFd q)]
+       change coverEnergyDensity (kernelTestField f) (euclideanAction (A q) p)=
+         kernelTestEnergyDensity f (A q•w)
+       rw [kernelTestEnergyDensity_eq_cover]
+-      congr 1
++      apply congrArg (coverEnergyDensity (kernelTestField f))
+       dsimp [p,euclideanAction]
+       rw [euclideanToHyperbolic_coordinates]
+ 
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/RamifiedTransform.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/RamifiedTransform.lean
+@@ -330,7 +330,7 @@
+     (hprimary:lambda^2∣p-1) (h:Eis) (_hh:h≠0) (n:ℕ) :
+     unramifiedGaussResidue (h*p^n)=unramifiedGaussResidue (h*p^(n%3)) := by
+   induction n using Nat.strong_induction_on with
+-  | h n ih=>
++  | ind n ih=>
+     by_cases hn:n<3
+     · rw [Nat.mod_eq_of_lt hn]
+     · have hn3:3≤n:=by omega
+@@ -627,3 +627,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/RamifiedValuation.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/RamifiedValuation.lean
+@@ -117,7 +117,7 @@
+     rcases hp.dvd_mul.mp hd with hd|hd
+     · exact hp.not_isUnit (((ramified_primary_coprime u m p hps.2.2.2).of_mul_left_right).symm.isUnit_of_dvd hd)
+     · exact hpd hd
+-  have hcount:=multiplicity_eq_count_normalizedFactors hprime.irreducible hI0
++  have hcount := multiplicity_eq_count_normalizedFactors (b := I) hprime.irreducible
+   rw [normalize_normalized_factor P hP] at hcount
+   intro hc
+   have hm:(multiplicity P I)%3=2:=by rwa [hcount]
+@@ -295,7 +295,7 @@
+   rw [sourceResidualFourierCoefficient_primary_cube _ hJ (primaryGenerator_spec J hJ).2 _
+     (mul_ne_zero (ramifiedElement_ne_zero u m) hI),norm_mul,
+     Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (norm_nonneg _)]
+-  congr 1
++  apply congrArg (fun x : ℝ => ‖eisEmbedding (primaryGenerator J)‖ * x)
+   rw [primaryGenerator_squarefree_support I hI hsq]
+   apply sourceResidualFourierCoefficient_prime_product_norm
+   · exact fun P hP=>primaryPrime_isPrime_of_mem I P hI hP
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/ResidualCuspDecay.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/ResidualCuspDecay.lean
+@@ -670,7 +670,7 @@
+     unramifiedPrimeDeletedSeries p s (h*p^3)=unramifiedPrimeDeletedSeries p s h:=by
+   apply tsum_congr
+   intro I
+-  congr 1
++  apply congrArg (fun z : ℂ => (Ideal.absNorm I.val.val : ℂ)^(-s) * z)
+   exact cubicUnitGaussSum_cube_shift h _ p I.val.2
+     (primaryGenerator_spec I.val.val I.val.2).2 (primeDeleted_generator_coprime p hp I).symm
+ 
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/ResidualFourierBounds.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/ResidualFourierBounds.lean
+@@ -89,7 +89,10 @@
+       (hyperbolicVolume.restrict (cuspPeriodStrip a b)) := by
+   let := cuspPeriodStripFiniteVolume a b ha
+   apply MemLp.of_bound (cuspWeightedFourierPhase_continuous ρ h).star.aestronglyMeasurable ‖ρ‖
+-  exact Eventually.of_forall (fun w => by rw [norm_star]; exact cuspWeightedFourierPhase_bound ρ h w)
++  exact Eventually.of_forall (fun w => by
++    change ‖star (cuspWeightedFourierPhase ρ h w)‖ ≤ ‖ρ‖
++    rw [norm_star]
++    exact cuspWeightedFourierPhase_bound ρ h w)
+ 
+ def cuspHeightFourierTestL2 (a b : ℝ) (ha : 0<a)
+     (ρ : BoundedContinuousFunction ℝ ℂ) (h : ActualEisensteinCubic.O) : CuspHeightStripL2 a b :=
+@@ -256,9 +259,13 @@
+     exact (kernelCuspFourierFamily_analyticAt_nonreal h 2 3 (by norm_num) (by norm_num)
+       s hs.1.ne' hs.2.ne').mul (cuspIntervalWhittakerHeightFactor_analyticAt a b ha ρ h s hs.1)
+   have hstart : (5+Complex.I:ℂ)∈domain := by norm_num [domain]
+-  have hopen : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hevent : (fun s => kernelCuspHeightFourierFamily a b ha ρ h s*cuspWhittakerHeightFactor s h)
+       =ᶠ[𝓝 (5+Complex.I:ℂ)]
+         (fun s => kernelCuspFourierFamily h 2 3 (by norm_num) (by norm_num) s*
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/ResidualFourierExpansion.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/ResidualFourierExpansion.lean
+@@ -368,11 +368,11 @@
+ open Finset AddChar MulChar EisensteinEmbedding
+ 
+ lemma kernelProjection_quasiMeasurePreserving :
+-    Measure.QuasiMeasurePreserving (integralOrbitProjection globalKubotaKernel)
++    QuasiMeasurePreserving (integralOrbitProjection globalKubotaKernel)
+       hyperbolicVolume (integralQuotientVolume globalKubotaKernel) := by
+   let proj := integralOrbitProjection globalKubotaKernel
+   have hp : Measurable proj := measurable_integralOrbitProjection _
+-  refine ⟨hp,Measure.AbsolutelyContinuous.mk fun S hS hzero => ?_⟩
++  refine ⟨hp.aemeasurable,Measure.AbsolutelyContinuous.mk fun S hS hzero => ?_⟩
+   rw [Measure.map_apply hp hS]
+   have hd : hyperbolicVolume ((proj ⁻¹' S)∩hyperbolicFundamentalSet globalKubotaKernel)=0 := by
+     simpa only [integralQuotientVolume,proj,
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/ResidualFourierSeries.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/ResidualFourierSeries.lean
+@@ -606,9 +606,13 @@
+       ((compactHeightMellin_analyticAt a b ha ρ _).comp_of_eq
+         (analyticAt_id.neg.sub analyticAt_const) rfl)
+   have hstart : (5+Complex.I:ℂ)∈domain := by norm_num [domain]
+-  have hopen : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hevent : (fun s => weightedOutgoingConstant a b ha ρ s*cuspScatterHeightFactor s)
+       =ᶠ[𝓝 (5+Complex.I:ℂ)]
+         (fun s => baseOutgoingConstant s*compactHeightMellin a b ρ (-s-1)) := by
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/ScatteringCoefficients.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/ScatteringCoefficients.lean
+@@ -346,7 +346,9 @@
+       (fun w => ∫v in Set.Icc (5:ℝ) 6,(v:ℂ)^(-w-1)*sourceFourierKernel w (freq*v)) s := by
+   have he : (fun w => ∫v in Set.Icc (5:ℝ) 6,(v:ℂ)^(-w-1)*sourceFourierKernel w (freq*v))
+       =ᶠ[𝓝 s](fun w => ∫p,whittakerIntegrand freq w p∂whittakerProductVolume) := by
+-    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs] with w hw
++    have hopen : IsOpen {w : ℂ | (1 : ℝ) < w.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    filter_upwards [hopen.mem_nhds hs] with w hw
+     exact (whittakerProduct_eq_average freq w hw).symm
+   exact (whittakerProduct_differentiableAt freq s hs).congr_of_eventuallyEq he
+ 
+@@ -463,7 +465,9 @@
+     MemLp (fun w => star (cuspFourierPhase h w)) 2
+       (hyperbolicVolume.restrict (cuspPeriodStrip 5 6)) := by
+   apply MemLp.of_bound (cuspFourierPhase_continuous h).star.aestronglyMeasurable 1
+-  exact Eventually.of_forall (fun w => by rw [norm_star,cuspFourierPhase_norm])
++  exact Eventually.of_forall (fun w => by
++    change ‖star (cuspFourierPhase h w)‖ ≤ 1
++    rw [norm_star,cuspFourierPhase_norm])
+ 
+ def cuspFourierTestL2 (h : ActualEisensteinCubic.O) : CuspStripL2 :=
+   (cuspFourierTest_memLp h).toLp (fun w => star (cuspFourierPhase h w))
+@@ -667,7 +671,6 @@
+   apply (integral_pos_iff_support_of_nonneg_ae ?_ hi.re).mpr
+   · have heq : Function.support (fun t => RCLike.re (f t))=ᵐ[volume.restrict (Set.Ioi (0:ℝ))] Set.univ := by
+       filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+-      apply propext
+       simp only [Function.mem_support,Set.mem_univ,iff_true]
+       exact (hp t ht).ne'
+     rw [measure_congr heq,Measure.restrict_apply_univ]
+@@ -715,7 +718,6 @@
+   apply (integral_pos_iff_support_of_nonneg_ae ?_ hi.re).mpr
+   · have heq : Function.support (fun v => RCLike.re (f v))=ᵐ[volume.restrict (Set.Icc (5:ℝ) 6)] Set.univ := by
+       filter_upwards [ae_restrict_mem measurableSet_Icc] with v hv
+-      apply propext
+       simp only [Function.mem_support,Set.mem_univ,iff_true]
+       exact (hp v hv).ne'
+     rw [measure_congr heq,Measure.restrict_apply_univ]
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/SeedHeight.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/SeedHeight.lean
+@@ -377,7 +377,7 @@
+ lemma regularSpatialHeight_contDiff (deltaLoss : ℝ) : ContDiff ℝ ∞ (regularSpatialHeight deltaLoss) := by
+   unfold regularSpatialHeight
+   exact contDiff_const.mul (ConcreteCompactWeight.positiveExtension_smooth.comp
+-    ((contDiff_apply ℝ ℝ 2).div_const deltaLoss))
++    ((contDiff_apply ℝ (fun _ : Fin 3 => ℝ) 2).div_const deltaLoss))
+ 
+ lemma regularSpatialHeight_eq (deltaLoss : ℝ) (hδ : 0<deltaLoss) (p : SpatialCoordinates) (hp : deltaLoss≤p 2) :
+     regularSpatialHeight deltaLoss p=p 2 := by
+@@ -391,8 +391,12 @@
+ lemma regularRowDenominator_contDiff (deltaLoss : ℝ) :
+     ContDiff ℝ ∞ (fun p : (Fin 2→ℂ)×SpatialCoordinates =>
+       heightDenominator (spatialHorizontal p.2) (regularSpatialHeight deltaLoss p.2) p.1) := by
+-  have hc (j : Fin 2) : ContDiff ℝ ∞ (fun p : (Fin 2→ℂ)×SpatialCoordinates => p.1 j) :=
+-    (contDiff_apply ℝ ℂ j).comp contDiff_fst
++  have hc (j : Fin 2) : ContDiff ℝ ∞ (fun p : (Fin 2→ℂ)×SpatialCoordinates => p.1 j) := by
++    have he : ContDiff ℝ ∞ (fun f : Fin 2 → ℂ => f j) :=
++      contDiff_apply ℝ (fun _ : Fin 2 => ℂ) j
++    have hf : ContDiff ℝ ∞ (Prod.fst : (Fin 2 → ℂ) × SpatialCoordinates → (Fin 2 → ℂ)) :=
++      contDiff_fst
++    exact he.comp hf
+   have hz := spatialHorizontal_contDiff.comp (contDiff_snd (E := Fin 2→ℂ))
+   have hv := (regularSpatialHeight_contDiff deltaLoss).comp (contDiff_snd (E := Fin 2→ℂ))
+   have hw := ((hc 0).mul hz).add (hc 1)
+@@ -402,6 +406,18 @@
+     ((((Complex.reCLM.contDiff.comp (hc 0)).mul (Complex.reCLM.contDiff.comp (hc 0))).add
+       ((Complex.imCLM.contDiff.comp (hc 0)).mul (Complex.imCLM.contDiff.comp (hc 0)))).mul (hv.pow 2))
+ 
++private lemma regular_logRatioPower_contDiffAt {E : Type*}
++    [NormedAddCommGroup E] [NormedSpace ℝ E] (s : ℂ) (f g : E → ℝ) (x : E)
++    (hf : ContDiffAt ℝ ∞ f x) (hg : ContDiffAt ℝ ∞ g x)
++    (hf0 : f x ≠ 0) (hg0 : g x ≠ 0) :
++    ContDiffAt ℝ ∞ (fun y => logRatioPower s (f y) (g y)) x := by
++  have hl : ContDiffAt ℝ ∞ (fun y => Real.log (f y) - Real.log (g y)) x :=
++    (hf.log hf0).sub (hg.log hg0)
++  have hc : ContDiffAt ℝ ∞ (fun y => ((Real.log (f y) - Real.log (g y) : ℝ) : ℂ)) x :=
++    Complex.ofRealCLM.contDiff.contDiffAt.comp x hl
++  have hs : ContDiffAt ℝ ∞ (fun _ : E => s) x := contDiffAt_const
++  simpa only [logRatioPower] using (hs.mul hc).cexp
++
+ lemma regularRowKernel_contDiffAt (s : ℂ) (deltaLoss : ℝ) (hδ : 0<deltaLoss)
+     (u : Fin 2→ℂ) (hu : u≠0) (p : SpatialCoordinates) :
+     ContDiffAt ℝ ∞ (Function.uncurry (regularRowKernel s deltaLoss)) (u,p) := by
+@@ -410,8 +426,20 @@
+   have hD := (regularRowDenominator_contDiff deltaLoss).contDiffAt (x := (u,p))
+   have hv0 := regularSpatialHeight_pos deltaLoss hδ p
+   have hD0 := heightDenominator_pos (spatialHorizontal p) (regularSpatialHeight deltaLoss p) hv0 u hu
+-  have hl := (hv.contDiffAt.log hv0.ne').sub (hD.log hD0.ne')
+-  exact (contDiffAt_const.mul (Complex.ofRealCLM.contDiff.contDiffAt.comp (u,p) hl)).cexp
++  have h := regular_logRatioPower_contDiffAt s
++    (fun q : (Fin 2→ℂ)×SpatialCoordinates => regularSpatialHeight deltaLoss q.2)
++    (fun q : (Fin 2→ℂ)×SpatialCoordinates =>
++      heightDenominator (spatialHorizontal q.2) (regularSpatialHeight deltaLoss q.2) q.1)
++    (u,p) hv.contDiffAt hD hv0.ne' hD0.ne'
++  have heq : (fun q : (Fin 2→ℂ)×SpatialCoordinates =>
++      logRatioPower s (regularSpatialHeight deltaLoss q.2)
++        (heightDenominator (spatialHorizontal q.2) (regularSpatialHeight deltaLoss q.2) q.1)) =
++      Function.uncurry (regularRowKernel s deltaLoss) := by
++    funext q
++    cases q
++    rfl
++  rw [←heq]
++  exact h
+ 
+ lemma heightDenominator_real_smul (z : ℂ) (v r : ℝ) (u : Fin 2→ℂ) :
+     heightDenominator z v (r•u)=r^2*heightDenominator z v u := by
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/SmoothTests.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/SmoothTests.lean
+@@ -138,7 +138,8 @@
+ open scoped BigOperators Classical Topology ContDiff Manifold ENNReal NNReal
+ 
+ def kernelSmoothTests : Submodule ℂ (KernelQuotient→ℂ) where
+-  carrier f := ContMDiff 𝓘(ℝ,SpatialCoordinates) 𝓘(ℝ,ℂ) ∞ f ∧ HasCompactSupport f
++  carrier := {f : KernelQuotient → ℂ |
++    ContMDiff 𝓘(ℝ,SpatialCoordinates) 𝓘(ℝ,ℂ) ∞ f ∧ HasCompactSupport f}
+   zero_mem' := ⟨contMDiff_const,HasCompactSupport.zero⟩
+   add_mem' hf hg := ⟨hf.1.add hg.1,hf.2.add hg.2⟩
+   smul_mem' c f hf := by
+@@ -549,9 +550,9 @@
+     Ideal.span {primeProduct p x.support x.rightExponent}
+ 
+ def cubeParityKey (x : CubeCoordinates ι) : Ideal O × Ideal O :=
+-  (Ideal.span {squarefreeLabel p x.support (fun i => x.leftExponent i+x.rightExponent i)},
+-   Ideal.span {b0Label p x.support (fun i => x.leftExponent i+x.rightExponent i) x.leftBit x.rightBit*
+-     j2Label p x.support (fun i => x.leftExponent i+x.rightExponent i) x.leftBit x.rightBit})
++  (Ideal.span ({(squarefreeLabel p x.support (fun i => x.leftExponent i+x.rightExponent i))} : Set O),
++   Ideal.span ({(b0Label p x.support (fun i => x.leftExponent i+x.rightExponent i) x.leftBit x.rightBit *
++     j2Label p x.support (fun i => x.leftExponent i+x.rightExponent i) x.leftBit x.rightBit)} : Set O))
+ 
+ def cubeDivisorKey (x : CubeCoordinates ι) : Fin 3 → Ideal O :=
+   ![Ideal.span {primeProduct p x.support x.leftExponent},
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/SourceBesselExpansion.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/SourceBesselExpansion.lean
+@@ -132,9 +132,13 @@
+     (translatedCuspFamily_analyticAt_nonreal h oppositeSource 2 3 (by norm_num) (by norm_num) s hs.1.ne' hs.2.ne').mul
+       (cuspIntervalWhittakerHeightFactor_analyticAt a b ha ρ h s hs.1)
+   have hstart : (5+Complex.I:ℂ)∈domain := by norm_num [domain]
+-  have hopen : IsOpen {s:ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen : IsOpen {s:ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hev : (fun s=>translatedHeightFamily a b ha ρ h oppositeSource s*cuspWhittakerHeightFactor s h)
+       =ᶠ[𝓝 (5+Complex.I:ℂ)] (fun s=>translatedCuspFamily h oppositeSource 2 3 (by norm_num) (by norm_num) s*
+         cuspIntervalWhittakerHeightFactor a b ρ s h) := by
+@@ -234,9 +238,13 @@
+   have hg : AnalyticOnNhd ℂ g domain := fun s hs=>analyticAt_const.mul
+     (translatedHeightFamily_analyticAt a b ha ρ h N s hs.1.ne' hs.2.ne')
+   have hstart : (5+Complex.I:ℂ)∈domain := by norm_num [domain]
+-  have hopen : IsOpen {s:ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen : IsOpen {s:ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hev : f=ᶠ[𝓝 (5+Complex.I:ℂ)]g := by
+     filter_upwards [hopen.mem_nhds (by norm_num)] with s hs
+     dsimp only [f,g]
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/SourceCuspKernels.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/SourceCuspKernels.lean
+@@ -518,7 +518,7 @@
+       simpa only [Complex.ofReal_neg,Complex.ofReal_one] using hshift
+     _=(1/(2*Real.pi):ℂ)*∫t:ℝ,
+         besselSmoothingIntegrand (completedBesselProfile Ψ q) q (Vstar W) X ((-1:ℂ)+(-t)*Complex.I):=by
+-      congr 1
++      apply congrArg (fun z : ℂ => (1/(2*Real.pi):ℂ) * z)
+       simpa only [Complex.ofReal_neg] using
+         (integral_neg_eq_self (fun t:ℝ=>
+           besselSmoothingIntegrand (completedBesselProfile Ψ q) q (Vstar W) X
+@@ -529,12 +529,12 @@
+       ring
+     _=(A*((Q*(q/d)^2:ℝ):ℂ))*(∑'i,a i*paperKernel (Vstar W) (c*r i)):=by rw [hk]
+     _=_:=by
+-      push_cast
+-      congr 1
+-      · ring
++      apply congrArg₂ (fun x y : ℂ => x * y)
++      · push_cast; ring
+       · apply tsum_congr
+         intro i
+-        congr 2
++        apply congrArg (fun z : ℂ => a i * z)
++        apply congrArg (paperKernel (Vstar W))
+         dsimp [c]
+         ring
+ 
+@@ -586,7 +586,7 @@
+   calc
+     _=(1/(2*Real.pi):ℂ)*∫t:ℝ,
+         besselSmoothingIntegrand F q V X ((-1:ℂ)+(-t)*Complex.I):=by
+-      congr 1
++      apply congrArg (fun z : ℂ => (1/(2*Real.pi):ℂ) * z)
+       simpa only [Complex.ofReal_neg] using
+         (integral_neg_eq_self (fun t:ℝ=>
+           besselSmoothingIntegrand F q V X ((-1:ℂ)+t*Complex.I)) volume).symm
+@@ -596,12 +596,12 @@
+       ring
+     _=(A*((Q*(q/d)^2:ℝ):ℂ))*(∑'i,a i*paperKernel V (c*r i)):=by rw [hk]
+     _=_:=by
+-      push_cast
+-      congr 1
+-      · ring
++      apply congrArg₂ (fun x y : ℂ => x * y)
++      · push_cast; ring
+       · apply tsum_congr
+         intro i
+-        congr 2
++        apply congrArg (fun z : ℂ => a i * z)
++        apply congrArg (paperKernel V)
+         dsimp [c]
+         ring
+ 
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/SourceMellinInversion.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/SourceMellinInversion.lean
+@@ -130,22 +130,50 @@
+ open Filter MeasureTheory
+ open scoped Classical BigOperators Topology FourierTransform SchwartzMap ContDiff
+ 
++private lemma schwartz_fourier_vertical_integrable (f : 𝓢(ℝ,ℂ)) :
++    Integrable (fun t : ℝ => (𝓕 f) (t / (2 * Real.pi))) := by
++  simpa only [div_eq_mul_inv] using
++    (𝓕 f).integrable.comp_mul_right' (inv_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero))
++
++private lemma compactMellin_vertical_of_schwartz (V : ℝ → ℂ) (σ : ℝ)
++    (f : 𝓢(ℝ,ℂ)) (hf : (f : ℝ → ℂ) = CubicReflectionKernel.mellinLogFamily V σ) :
++    Complex.VerticalIntegrable (mellin V) σ := by
++  change Integrable (fun t : ℝ => mellin V ((σ : ℂ) + t * Complex.I))
++  simpa only [CubicReflectionKernel.mellin_eq_logFamily_fourier,
++    SchwartzMap.fourier_coe,hf] using schwartz_fourier_vertical_integrable f
++
++private lemma exists_schwartz_of_compact_contDiff (g : ℝ → ℂ)
++    (hg : HasCompactSupport g) (hd : ContDiff ℝ ∞ g) :
++    ∃ f : 𝓢(ℝ,ℂ), (f : ℝ → ℂ) = g :=
++  ⟨hg.toSchwartzMap hd, rfl⟩
++
++private lemma compactMellin_logFamily_compact (V : ℝ → ℂ) (a b : ℝ) (ha : 0 < a)
++    (hsupp : Function.support V ⊆ Set.Icc a b) (σ : ℝ) :
++    HasCompactSupport (CubicReflectionKernel.mellinLogFamily V σ) :=
++  HasCompactSupport.of_support_subset_isCompact isCompact_Icc
++    (CubicReflectionKernel.mellinLogFamily_support V a b ha hsupp σ)
++
++private lemma contDiff_section_of_uncurry (F : ℝ → ℝ → ℂ) (σ : ℝ)
++    (hF : ContDiff ℝ ∞ (Function.uncurry F)) : ContDiff ℝ ∞ (F σ) := by
++  have hp : ContDiff ℝ ∞ (fun t : ℝ => (σ,t)) := contDiff_const.prodMk contDiff_id
++  have hh := hF.comp hp
++  have he : (Function.uncurry F) ∘ (fun t : ℝ => (σ,t)) = F σ := by
++    funext t
++    rfl
++  rw [← he]
++  exact hh
++
++private lemma compactMellin_logFamily_smooth (V : ℝ → ℂ) (hV : ContDiff ℝ ∞ V) (σ : ℝ) :
++    ContDiff ℝ ∞ (CubicReflectionKernel.mellinLogFamily V σ) :=
++  contDiff_section_of_uncurry (CubicReflectionKernel.mellinLogFamily V) σ
++    (CubicReflectionKernel.mellinLogFamily_smooth V hV)
++
+ lemma compactMellin_vertical_integrable (V : ℝ→ℂ) (a b : ℝ) (ha : 0<a)
+     (hsupp : Function.support V⊆Set.Icc a b) (hV : ContDiff ℝ ∞ V) (σ : ℝ) :
+     Complex.VerticalIntegrable (mellin V) σ := by
+-  have hc : HasCompactSupport (CubicReflectionKernel.mellinLogFamily V σ) :=
+-    HasCompactSupport.of_support_subset_isCompact isCompact_Icc
+-      (CubicReflectionKernel.mellinLogFamily_support V a b ha hsupp σ)
+-  have hd : ContDiff ℝ ∞ (CubicReflectionKernel.mellinLogFamily V σ) :=
+-    (CubicReflectionKernel.mellinLogFamily_smooth V hV).comp (contDiff_const.prodMk contDiff_id)
+-  let f : 𝓢(ℝ,ℂ) := hc.toSchwartzMap hd
+-  have hf : Integrable (fun t : ℝ=>(𝓕 f) (t/(2*Real.pi))) := by
+-    simpa only [div_eq_mul_inv] using
+-      (𝓕 f).integrable.comp_mul_right' (inv_ne_zero (mul_ne_zero (by norm_num) Real.pi_ne_zero))
+-  change Integrable (fun t : ℝ=>mellin V ((σ:ℂ)+t*Complex.I))
+-  have hfcoe : (f:ℝ→ℂ)=CubicReflectionKernel.mellinLogFamily V σ := rfl
+-  simpa only [CubicReflectionKernel.mellin_eq_logFamily_fourier,
+-    SchwartzMap.fourier_coe,hfcoe] using hf
++  obtain ⟨f, hfcoe⟩ := exists_schwartz_of_compact_contDiff _
++    (compactMellin_logFamily_compact V a b ha hsupp σ) (compactMellin_logFamily_smooth V hV σ)
++  exact compactMellin_vertical_of_schwartz V σ f hfcoe
+ 
+ theorem compactMellin_inversion (V : ℝ→ℂ) (a b : ℝ) (ha : 0<a)
+     (hsupp : Function.support V⊆Set.Icc a b) (hV : ContDiff ℝ ∞ V)
+@@ -318,21 +346,14 @@
+ 
+ lemma cubeWeight_norm_le_one (Ψ : ActualEisensteinCubic.O→*ℂ) (hΨ : ∀a,‖Ψ a‖≤1) (I : Ideal ActualEisensteinCubic.O) :
+     ‖cubeWeight Ψ I‖≤1 := by
++  have hw := OAI.CanonicalRowCompletion.cubeWeight_norm_le Ψ hΨ I
+   by_cases hI : I=0
+-  · subst I; simp
++  · have hn : (Ideal.absNorm I : ℝ) = 0 := by simp [hI]
++    rw [hn, div_zero] at hw
++    exact hw.trans zero_le_one
+   have hN : (1:ℝ)≤(Ideal.absNorm I:ℝ) := by
+     exact_mod_cast Nat.one_le_iff_ne_zero.mpr (fun h=>hI (Ideal.absNorm_eq_zero_iff.mp h))
+-  have hn : 0<(Ideal.absNorm I:ℝ) := lt_of_lt_of_le zero_lt_one hN
+-  change ‖star (FiniteGaussPhase.angularFactor (primaryGenerator I))^3*
+-    Ψ (primaryGenerator I)^3/(Ideal.absNorm I:ℂ)‖≤1
+-  rw [norm_div,norm_mul,norm_pow,norm_star,norm_pow,Complex.norm_natCast]
+-  apply (div_le_one hn).mpr
+-  apply le_trans _ hN
+-  calc
+-    _≤(1:ℝ)*1 := mul_le_mul
+-      (pow_le_one₀ (norm_nonneg _) (angularFactor_norm_le_one _))
+-      (pow_le_one₀ (norm_nonneg _) (hΨ _)) (pow_nonneg (norm_nonneg _) _) zero_le_one
+-    _=1 := one_mul _
++  exact hw.trans ((div_le_one (lt_of_lt_of_le zero_lt_one hN)).mpr hN)
+ 
+ end
+ 
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/SourceProjection.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/SourceProjection.lean
+@@ -166,8 +166,7 @@
+     Nat.card (ramifiedReduction u n hn).toAddMonoidHom.ker=3^(n-2) := by
+   have hc:=card_ring_eq_card_mul_kernel (ramifiedReduction u n hn)
+     (ramifiedReduction_surjective u n hn)
+-  change Ideal.absNorm (Ideal.span {u.val*lambda^n})=
+-    Ideal.absNorm (Ideal.span {(3:Eis)})*Nat.card (ramifiedReduction u n hn).toAddMonoidHom.ker at hc
++  rw [← Ideal.absNorm_eq_natCard, ← Ideal.absNorm_eq_natCard] at hc
+   rw [ramifiedElement_absNorm,three_absNorm] at hc
+   have hn':n=2+(n-2):=by omega
+   have hp:(3:ℕ)^n=9*3^(n-2):=by
+@@ -269,7 +268,7 @@
+   let:Fintype (Eis⧸Ideal.span {(3:Eis)}):=Fintype.ofFinite _
+   have hcard:(Fintype.card (Eis⧸Ideal.span {(3:Eis)}):ℂ)=9:=by
+     have hh:=three_absNorm
+-    change Nat.card (Eis⧸Ideal.span {(3:Eis)})=9 at hh
++    rw [Ideal.absNorm_eq_natCard] at hh
+     exact_mod_cast (show Fintype.card (Eis⧸Ideal.span {(3:Eis)})=9 by
+       simpa only [Nat.card_eq_fintype_card] using hh)
+   have he:ramifiedNineSum k u n=residueAdditive k 3 1*
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/SquarefreeCoefficients.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/SquarefreeCoefficients.lean
+@@ -174,7 +174,7 @@
+     rw [Ideal.dvd_iff_le,←hps.2.2.1,←(primaryGenerator_spec J hgJ).1,
+       Ideal.span_singleton_le_span_singleton]
+     exact hd
+-  have hcount:=multiplicity_eq_count_normalizedFactors hprime.irreducible hI0
++  have hcount := multiplicity_eq_count_normalizedFactors (b := I) hprime.irreducible
+   rw [normalize_normalized_factor P hP] at hcount
+   intro hc
+   have hm:(multiplicity P I)%3=2:=by rwa [hcount]
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/TranslatedFourierResidues.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/TranslatedFourierResidues.lean
+@@ -95,12 +95,15 @@
+     rw [hp,cuspFrequency_negative_period]
+   have he (z:ℂ) : f (z+b)*ShortDraftTrace.breveE (-cuspFrequency h*z)=
+       ShortDraftTrace.breveE (cuspFrequency h*b)*g (b+z) := by
++    have hphase : ShortDraftTrace.breveE (cuspFrequency h*b) *
++        ShortDraftTrace.breveE (-cuspFrequency h*(b+z)) =
++          ShortDraftTrace.breveE (-cuspFrequency h*z) := by
++      rw [←AddChar.map_add_eq_mul]
++      apply congrArg ShortDraftTrace.breveE
++      ring
+     dsimp only [g]
+-    rw [mul_left_comm,←AddChar.map_add_eq_mul]
+-    congr 1
+-    · rw [add_comm]
+-    · congr 1
+-      ring
++    rw [add_comm z b, ←hphase]
++    ring
+   simp_rw [he]
+   rw [integral_const_mul,period_integral_translation g hg b]
+ 
+@@ -152,9 +155,13 @@
+   have hg : AnalyticOnNhd ℂ g domain := fun s hs=>analyticAt_const.mul
+     (translatedCuspFamily_analyticAt_nonreal h N 2 3 (by norm_num) (by norm_num) s hs.1.ne' hs.2.ne')
+   have hstart : (5+Complex.I:ℂ)∈domain := by norm_num [domain]
+-  have hopen : IsOpen {s:ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen : IsOpen {s:ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hev : f=ᶠ[𝓝 (5+Complex.I:ℂ)]g := by
+     filter_upwards [hopen.mem_nhds (by norm_num)] with s hs
+     dsimp only [f,g]
+@@ -322,9 +329,13 @@
+       (by norm_num) (by norm_num) s hs.1.ne' hs.2.ne').mul
+       (cuspWhittakerHeightFactor_analyticAt h s hs.1)
+   have hstart : (5+Complex.I:ℂ)∈domain := by norm_num [domain]
+-  have hopen : IsOpen {s:ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen : IsOpen {s:ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hev : (fun s=>translatedCuspFamily h oppositeSource 2 3 (by norm_num) (by norm_num) s*
+       cuspWhittakerHeightFactor s (3*(9*h)))=ᶠ[𝓝 (5+Complex.I:ℂ)]
+       (fun s=>translatedCuspFamily (3*(9*h)) oppositeSource 2 3 (by norm_num) (by norm_num) s*
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/VariationalLaplacian.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/VariationalLaplacian.lean
+@@ -235,7 +235,6 @@
+       exact hbu.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hSK.measure_lt_top)
+     have heq : euclideanToHyperbolic ⁻¹' K=ᵐ[hyperbolicEuclideanVolume]S := by
+       filter_upwards [hyperbolicEuclideanVolume_ae_positive] with p hp
+-      apply propext
+       constructor
+       · intro h
+         exact ⟨euclideanToHyperbolic p,h,hyperbolicEuclideanCoordinates_toHyperbolic p hp⟩
+--- a/OAI/NumberTheory/DirichletL/Eisenstein/WhittakerContinuation.lean
++++ b/OAI/NumberTheory/DirichletL/Eisenstein/WhittakerContinuation.lean
+@@ -173,9 +173,13 @@
+     exact (analyticAt_const.mul (scatteringCoefficient_analyticOnNhd h s hs.1)).mul
+       (cuspWhittakerHeightFactor_analyticAt h s (by linarith [hs.1]))
+   have hstart : (5+Complex.I:ℂ)∈domain := by norm_num [domain]
+-  have hopen : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} :=
+-    (isOpen_lt continuous_const Complex.continuous_re).inter
+-      (isOpen_lt continuous_const Complex.continuous_im)
++  have hopen : IsOpen {s : ℂ | 4<s.re ∧ 0<s.im} := by
++    have hr : IsOpen {s : ℂ | (4 : ℝ) < s.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    have hi : IsOpen {s : ℂ | (0 : ℝ) < s.im} :=
++      isOpen_lt continuous_const Complex.continuous_im
++    change IsOpen ({s : ℂ | (4 : ℝ) < s.re} ∩ {s : ℂ | (0 : ℝ) < s.im})
++    exact hr.inter hi
+   have hevent : (kernelCuspFourierFamily h 2 3 (by norm_num) (by norm_num))
+       =ᶠ[𝓝 (5+Complex.I:ℂ)]
+         (fun s => ((9*Real.sqrt 3/2:ℝ):ℂ)*scatteringCoefficient s h*cuspWhittakerHeightFactor s h) := by
+@@ -274,7 +278,9 @@
+       (fun w => ∫v in Set.Icc (5:ℝ) 6,ρ v*(v:ℂ)^(-w-1)*sourceFourierKernel w (freq*v)) s := by
+   have he : (fun w => ∫v in Set.Icc (5:ℝ) 6,ρ v*(v:ℂ)^(-w-1)*sourceFourierKernel w (freq*v))
+       =ᶠ[𝓝 s](fun w => ∫p : ℝ × ℂ,ρ p.1*whittakerIntegrand freq w p∂whittakerProductVolume) := by
+-    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs] with w hw
++    have hopen : IsOpen {w : ℂ | (1 : ℝ) < w.re} :=
++      isOpen_lt continuous_const Complex.continuous_re
++    filter_upwards [hopen.mem_nhds hs] with w hw
+     exact (weightedWhittakerProduct_eq_average ρ freq w hw).symm
+   exact (weightedWhittakerProduct_differentiableAt ρ freq s hs).congr_of_eventuallyEq he
+ 
+@@ -480,7 +486,9 @@
+   have hd := ((differentiableAt_id.add_const (1:ℂ)).const_cpow (Or.inl hc)).mul
+     (scaledWhittakerProduct_differentiableAt (volume.restrict (Set.Icc a b)) ρ (5/a) (freq/(5/a:ℝ)) s hs)
+   apply hd.congr_of_eventuallyEq
+-  filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs] with w hw
++  have hopen : IsOpen {w : ℂ | (1 : ℝ) < w.re} :=
++    isOpen_lt continuous_const Complex.continuous_re
++  filter_upwards [hopen.mem_nhds hs] with w hw
+   exact (scaledWhittakerProduct_eq_average ρ a b ha freq w hw).symm
+ 
+ end
+@@ -507,7 +515,10 @@
+     MemLp (fun w => star (cuspWeightedFourierPhase ρ h w)) 2
+       (hyperbolicVolume.restrict (cuspPeriodStrip 5 6)) := by
+   apply MemLp.of_bound (cuspWeightedFourierPhase_continuous ρ h).star.aestronglyMeasurable ‖ρ‖
+-  exact Eventually.of_forall (fun w => by rw [norm_star]; exact cuspWeightedFourierPhase_bound ρ h w)
++  exact Eventually.of_forall (fun w => by
++    change ‖star (cuspWeightedFourierPhase ρ h w)‖ ≤ ‖ρ‖
++    rw [norm_star]
++    exact cuspWeightedFourierPhase_bound ρ h w)
+ 
+ def cuspWeightedFourierTestL2 (ρ : BoundedContinuousFunction ℝ ℂ) (h : ActualEisensteinCubic.O) : CuspStripL2 :=
+   (cuspWeightedFourierTest_memLp ρ h).toLp (fun w => star (cuspWeightedFourierPhase ρ h w))
+--- a/OAI/NumberTheory/DirichletL/Fourier/TupleWeights.lean
++++ b/OAI/NumberTheory/DirichletL/Fourier/TupleWeights.lean
+@@ -83,23 +83,31 @@
+       tripleCoefficient b₁ b₂ b₃ (t₁,t₂,t₃) * F i (t₁,t₂,t₃)) =
+     ∫ t₁ : ℝ, ∫ t₂ : ℝ, ∫ t₃ : ℝ,
+       tripleCoefficient b₁ b₂ b₃ (t₁,t₂,t₃) * (∑ i ∈ s, F i (t₁,t₂,t₃)) := by
+-  have hc : Continuous (fun q => ∑ i ∈ s, F i q) := continuous_finsetSum _ hF
+-  have hb (q : Frequency) : ‖∑ i ∈ s, F i q‖ ≤ ∑ i ∈ s, M i :=
++  let C : Frequency → ℂ := tripleCoefficient b₁ b₂ b₃
++  let B : Frequency → ℂ := fun q => ∑ i ∈ s, F i q
++  let g : α → Frequency → ℂ := fun i q => C q * F i q
++  let f : Frequency → ℂ := fun q => C q * B q
++  change (∑ i ∈ s, ∫ t₁ : ℝ, ∫ t₂ : ℝ, ∫ t₃ : ℝ, g i (t₁,t₂,t₃)) =
++    ∫ t₁ : ℝ, ∫ t₂ : ℝ, ∫ t₃ : ℝ, f (t₁,t₂,t₃)
++  have hc : Continuous B := continuous_finsetSum s hF
++  have hb (q : Frequency) : ‖B q‖ ≤ ∑ i ∈ s, M i :=
+     (norm_sum_le _ _).trans (Finset.sum_le_sum (fun i hi => hM i hi q))
+-  have hi (i : α) (hi : i ∈ s) := tripleCoefficient_bounded_integrable b₁ b₂ b₃ (F i) (hF i hi) (M i) (hM i hi)
+-  have hs := tripleCoefficient_bounded_integrable b₁ b₂ b₃ (fun q => ∑ i ∈ s, F i q) hc _ hb
++  have hi (i : α) (hi : i ∈ s) : Integrable (g i) :=
++    tripleCoefficient_bounded_integrable b₁ b₂ b₃ (F i) (hF i hi) (M i) (hM i hi)
++  have hs : Integrable f :=
++    tripleCoefficient_bounded_integrable b₁ b₂ b₃ B hc _ hb
+   calc
+-    _ = ∑ i ∈ s, ∫ q : Frequency, tripleCoefficient b₁ b₂ b₃ q * F i q := by
++    _ = ∑ i ∈ s, ∫ q : Frequency, g i q := by
+       apply Finset.sum_congr rfl
+       intro i hmem
+-      exact nested_eq_integral _ (hi i hmem)
++      exact nested_eq_integral (g i) (hi i hmem)
+         (tripleCoefficient_slice_integrable b₁ b₂ b₃ (F i) (hF i hmem) (M i) (hM i hmem))
+-    _ = ∫ q : Frequency, ∑ i ∈ s, tripleCoefficient b₁ b₂ b₃ q * F i q :=
++    _ = ∫ q : Frequency, ∑ i ∈ s, g i q :=
+       (integral_finsetSum s hi).symm
+-    _ = ∫ q : Frequency, tripleCoefficient b₁ b₂ b₃ q * (∑ i ∈ s, F i q) := by
+-      simp only [Finset.mul_sum]
+-    _ = _ := (nested_eq_integral _ hs
+-      (tripleCoefficient_slice_integrable b₁ b₂ b₃ (fun q => ∑ i ∈ s, F i q) hc _ hb)).symm
++    _ = ∫ q : Frequency, f q := by
++      simp only [g, f, B, Finset.mul_sum]
++    _ = _ := (nested_eq_integral f hs
++      (tripleCoefficient_slice_integrable b₁ b₂ b₃ B hc _ hb)).symm
+ 
+ end JointLogSeparation
+ 
+--- a/OAI/NumberTheory/DirichletL/GaussSum/ActiveReindexing.lean
++++ b/OAI/NumberTheory/DirichletL/GaussSum/ActiveReindexing.lean
+@@ -408,11 +408,13 @@
+ lemma activeModelPrimeEquiv_span
+     (P:PrimeIndex (rowResidualPart J.val (maskIdeal q m F)) ⊕
+       FreeReflection.reflectionActivePool R (maskIdeal q m F) (freeConductor q) e) :
+-    Ideal.span {freePrimaryPrime (data q m hm rows R F hF hrows v J).movingIdeal (freeConductor q)
+-      (activeModelPrimeEquiv q hq m hm rows R F hR hF hrows v e J P).val}=
++    Ideal.span (Set.singleton (freePrimaryPrime (data q m hm rows R F hF hrows v J).movingIdeal (freeConductor q)
++      (activeModelPrimeEquiv q hq m hm rows R F hR hF hrows v e J P).val))=
+       Sum.elim Subtype.val Subtype.val P := by
+-  rw [freePrimaryPrime_span _ _ (data q m hm rows R F hF hrows v J).movingSupported]
+-  exact activeModelPrimeEquiv_prime_val q hq m hm rows R F hR hF hrows v e J P
++  have hspan := freePrimaryPrime_span (data q m hm rows R F hF hrows v J).movingIdeal
++    (freeConductor q) (data q m hm rows R F hF hrows v J).movingSupported
++    (activeModelPrimeEquiv q hq m hm rows R F hR hF hrows v e J P).val
++  exact hspan.trans (activeModelPrimeEquiv_prime_val q hq m hm rows R F hR hF hrows v e J P)
+ 
+ lemma activeModelPrimeEquiv_exponent
+     (P:PrimeIndex (rowResidualPart J.val (maskIdeal q m F)) ⊕
+--- a/OAI/NumberTheory/DirichletL/GaussSum/CompletedDyadicRows.lean
++++ b/OAI/NumberTheory/DirichletL/GaussSum/CompletedDyadicRows.lean
+@@ -85,7 +85,7 @@
+   · simp [h]
+   have hn1 : 1<n := lt_of_le_of_ne hn (Ne.symm h)
+   have hl : 0<Nat.clog 2 n := Nat.clog_pos (by norm_num) hn1
+-  have hp := Nat.pow_pred_clog_lt_self (by norm_num : 1<2) hn1
++  have hp := Nat.pow_pred_clog_lt_self 2 hn1
+   have he : (Nat.clog 2 n).pred+1=Nat.clog 2 n := Nat.succ_pred_eq_of_pos hl
+   calc
+     _ = 2^(Nat.clog 2 n).pred*2 := by rw [←he,pow_succ]; rfl
+--- a/OAI/NumberTheory/DirichletL/GaussSum/LocalProductAssembly.lean
++++ b/OAI/NumberTheory/DirichletL/GaussSum/LocalProductAssembly.lean
+@@ -193,6 +193,11 @@
+ namespace AnalyticBridge
+ open scoped FourierTransform SchwartzMap
+ 
++private theorem integral_mul_left_middle (p q : ℝ → ℂ) (c : ℂ) :
++    (∫ t : ℝ, p t * (c * q t)) = c * (∫ t : ℝ, p t * q t) := by
++  rw [← integral_const_mul]
++  exact integral_congr_ae (Filter.Eventually.of_forall fun t => mul_left_comm (p t) c (q t))
++
+ theorem bounded_separated_double_integrable
+     {Ω : Type*} (S : Finset Ω)
+     (g₁ g₂ : 𝓢(ℝ, ℂ)) (u v : Ω → ℝ → ℂ)
+@@ -231,17 +236,8 @@
+     exact hb₂.mul_bdd hmeas (Filter.Eventually.of_forall hbound)
+   · intro ω hω
+     let Cv : ℂ := ∫ t₂ : ℝ, (𝓕 g₂) t₂ * v ω t₂
+-    have hfactor (t₁ : ℝ) :
+-        (∫ t₂ : ℝ,
+-          (𝓕 g₂) t₂ * (u ω t₁ * v ω t₂)) = u ω t₁ * Cv := by
+-      calc
+-        (∫ t₂ : ℝ,
+-          (𝓕 g₂) t₂ * (u ω t₁ * v ω t₂)) =
+-            ∫ t₂ : ℝ, u ω t₁ * ((𝓕 g₂) t₂ * v ω t₂) := by
+-          apply integral_congr_ae
+-          filter_upwards [] with t₂
+-          ring
+-        _ = u ω t₁ * Cv := by rw [integral_const_mul]
++    have hfactor (t₁ : ℝ) :=
++      integral_mul_left_middle (fun t₂ => (𝓕 g₂) t₂) (v ω) (u ω t₁)
+     obtain ⟨Mu, hMu⟩ := hubdd ω hω
+     have hmeas : AEStronglyMeasurable
+         (fun t₁ : ℝ => u ω t₁ * Cv) volume :=
+@@ -587,3 +583,5 @@
+ end
+ 
+ end OAI
++
++
+--- a/OAI/NumberTheory/DirichletL/GaussSum/MixedConversion.lean
++++ b/OAI/NumberTheory/DirichletL/GaussSum/MixedConversion.lean
+@@ -666,9 +666,11 @@
+   have h2 := pow_le_pow_left₀ (by positivity : 0 ≤ K * (1 + q)) h1 2
+   have h3 : K * (1 + q) ^ 2 ≤ K ^ 2 * (1 + q) ^ 2 := by
+     nlinarith [sq_nonneg (1 + q)]
+-  apply (div_le_div_iff₀ (by positivity : 0 < (1 + K * q) ^ 2)
+-    (by positivity : 0 < (1 + q) ^ 2)).mpr
+-  nlinarith
++  have h4 : K ^ 2 * (1 + q) ^ 2 ≤ (4 : ℝ) * (1 + K * q) ^ 2 := by
++    simpa only [mul_pow, show (2 : ℝ) ^ 2 = 4 by norm_num] using h2
++  rw [← div_eq_mul_inv, ← div_eq_mul_inv]
++  exact (div_le_div_iff₀ (by positivity : 0 < (1 + K * q) ^ 2)
++    (by positivity : 0 < (1 + q) ^ 2)).mpr (h3.trans h4)
+ 
+ theorem lattice_profile_nonzero_scaled_bound
+     (F : ℝ → ℂ) (B : ℝ) (hB : 0 ≤ B)
+@@ -717,7 +719,7 @@
+         (hsub.mul_left K).tsum_le_tsum hp (hc.mul_left (4 * B))
+       _ = (4 * B) * ∑' h : {h : O // h ≠ 0}, ((1 + ‖eisEmbedding h.val‖ ^ 2) ^ 2)⁻¹ := tsum_mul_left
+       _ ≤ (4 * B) * eisensteinCauchyMass := mul_le_mul_of_nonneg_left
+-        (eisensteinCauchyMass_subtype (fun h : O => h ≠ 0)) (by positivity)
++        (eisensteinCauchyMass_subtype {h : O | h ≠ 0}) (by positivity)
+       _ ≤ _ := by nlinarith [sq_nonneg (1 + Real.pi)]
+ 
+ theorem paperRadialFourier_nonzero_lattice_uniform :
+@@ -741,3 +743,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/GaussSum/QuadraticNormalization.lean
++++ b/OAI/NumberTheory/DirichletL/GaussSum/QuadraticNormalization.lean
+@@ -297,21 +297,18 @@
+   simpa [fourier_eval_zero] using
+     SchwartzMap.tsum_eq_tsum_fourier f 0
+ 
++private theorem schwartz_tensor_factorization (f g : 𝓢(ℝ, ℂ)) :
++    (∑' z : ℤ × ℤ, f (z.1 : ℝ) * g (z.2 : ℝ)) =
++      (∑' m : ℤ, f (m : ℝ)) * (∑' n : ℤ, g (n : ℝ)) :=
++  (tsum_mul_tsum_of_summable_norm
++    (schwartz_int_norm_summable f) (schwartz_int_norm_summable g)).symm
++
+ theorem tensor_poisson (f g : 𝓢(ℝ, ℂ)) :
+     (∑' z : ℤ × ℤ, f (z.1 : ℝ) * g (z.2 : ℝ)) =
+       ∑' z : ℤ × ℤ, (𝓕 f) (z.1 : ℝ) * (𝓕 g) (z.2 : ℝ) := by
+-  calc
+-    (∑' z : ℤ × ℤ, f (z.1 : ℝ) * g (z.2 : ℝ)) =
+-        (∑' m : ℤ, f (m : ℝ)) * (∑' n : ℤ, g (n : ℝ)) :=
+-      (tsum_mul_tsum_of_summable_norm
+-        (schwartz_int_norm_summable f) (schwartz_int_norm_summable g)).symm
+-    _ = (∑' m : ℤ, (𝓕 f) (m : ℝ)) * (∑' n : ℤ, (𝓕 g) (n : ℝ)) :=
+-      congrArg₂ (· * ·) (schwartz_int_poisson f) (schwartz_int_poisson g)
+-    _ = ∑' z : ℤ × ℤ, (𝓕 f) (z.1 : ℝ) * (𝓕 g) (z.2 : ℝ) :=
+-      tsum_mul_tsum_of_summable_norm
+-        (schwartz_int_norm_summable (𝓕 f))
+-        (schwartz_int_norm_summable (𝓕 g))
+-  rfl
++  have hf := schwartz_tensor_factorization f g
++  have hfg := schwartz_tensor_factorization (𝓕 f) (𝓕 g)
++  rw [hf, hfg, schwartz_int_poisson f, schwartz_int_poisson g]
+ 
+ private theorem gauss_int_summable {a : ℂ} (ha : 0 < a.re) :
+     Summable (fun n : ℤ => Complex.exp (-((Real.pi : ℂ) * a) * (n : ℂ) ^ 2)) := by
+@@ -571,10 +568,8 @@
+     _ = (1 / (t : ℂ) ^ (1 / 2 : ℂ)) *
+           (∑' k : ℤ, (1 / ((((3 * t) / 4 : ℝ) : ℂ)) ^ (1 / 2 : ℂ)) *
+             ∑' l : ℤ, dualTerm t (k,l)) := by
+-      congr 1
+-      apply tsum_congr
+-      intro k
+-      exact second_poisson_slice ht k
++      exact congrArg (fun x : ℂ => (1 / (t : ℂ) ^ (1 / 2 : ℂ)) * x)
++        (tsum_congr (fun k : ℤ => second_poisson_slice ht k))
+     _ = (1 / (t : ℂ) ^ (1 / 2 : ℂ)) *
+           (1 / ((((3 * t) / 4 : ℝ) : ℂ)) ^ (1 / 2 : ℂ)) *
+           ∑' k : ℤ, ∑' l : ℤ, dualTerm t (k,l) := by
+@@ -636,3 +631,5 @@
+ end
+ 
+ end OAI
++
++
+--- a/OAI/NumberTheory/DirichletL/GaussSum/ReflectionBrackets.lean
++++ b/OAI/NumberTheory/DirichletL/GaussSum/ReflectionBrackets.lean
+@@ -154,7 +154,7 @@
+ theorem rootCard_span (p : O) [(Ideal.span {p}).IsMaximal] :
+     rootCard (O ⧸ Ideal.span {p}) = ‖ConcreteTraceCRT.eisEmbedding p‖ := by
+   rw [rootCard, ← Nat.card_eq_fintype_card]
+-  change Real.sqrt (Ideal.absNorm (Ideal.span {p}) : ℝ) = _
++  rw [← Ideal.absNorm_eq_natCard (Ideal.span {p})]
+   rw [← eisEmbedding_norm_sq_eq_absNorm_span, Real.sqrt_sq (norm_nonneg _)]
+ 
+ end
+@@ -642,3 +642,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/GaussSum/ReflectionPool.lean
++++ b/OAI/NumberTheory/DirichletL/GaussSum/ReflectionPool.lean
+@@ -567,11 +567,17 @@
+     W lo hi hlo hsupp hW X hX
+   change (∑v,weight v*(d v).smoothedKernel W X)=_
+   rw [hcol]
+-  congr 1
++  apply congrArg (fun z : ℂ => fixedRadialCoefficientScalar * z)
+   apply tsum_congr
+   intro t
+   simp only [sourceCuspScale,Matrix.cons_val_zero,Complex.ofReal_one,div_one,one_pow,mul_one]
+-  congr 1
++  apply congrArg (fun z : ℂ =>
++    ((fixedConjugateCuspArray 0 t.1 t.2.1 t.2.2.1.val t.2.2.2.val *
++      sourceFrequencyAngle (thetaFullFrequency t)) /
++      ((ramifiedScale 1 completedRamifiedStep t.2.1 *
++        Real.sqrt (Ideal.absNorm t.2.2.1.val : ℝ) * (Ideal.absNorm t.2.2.2.val : ℝ) : ℝ) : ℂ)) *
++    CubicReflectionKernel.paperKernel (Vstar W)
++      (X * sourceCuspRadialLength (thetaFullFrequency t) / (27 * Q^2)) * z)
+   let x:=ramifiedTraceLambda*thetaFullFrequency t
+   have hlocal:=principal_stratum_multiplier p hp hcop hg hchar c0 U w x hc0 hr hbez
+     g hC hA hD σ ε hfreq hε j hj
+--- a/OAI/NumberTheory/DirichletL/GaussSum/SexticRadialPoisson.lean
++++ b/OAI/NumberTheory/DirichletL/GaussSum/SexticRadialPoisson.lean
+@@ -307,7 +307,7 @@
+ theorem paperFourier_eq_standard (f : ℂ → ℂ) (u : ℂ) :
+     paperFourier f u = (2 / Real.sqrt 3 : ℝ) • 𝓕 f (paperFrequency u) := by
+   unfold paperFourier
+-  congr 1
++  refine congrArg (fun w : ℂ => (2 / Real.sqrt 3 : ℝ) • w) ?_
+   rw [Real.fourier_eq]
+   apply integral_congr_ae
+   filter_upwards [] with z
+@@ -359,22 +359,19 @@
+       (2 / Real.sqrt 3 : ℝ) • ∑' p : ℤ × ℤ,
+         A (dualFrequencyEquiv p) *
+           (𝓕 f) (explicitDualFrequency (eisEmbedding c) p) := by
+-    calc
+-      _ = ∑' p : ℤ × ℤ, A (dualFrequencyEquiv p) *
+-          paperFourier f (eisEmbedding (dualFrequencyEquiv p) / eisEmbedding c) :=
+-        (dualFrequencyEquiv.tsum_eq _).symm
+-      _ = ∑' p : ℤ × ℤ, (2 / Real.sqrt 3 : ℝ) •
+-          (A (dualFrequencyEquiv p) *
+-            (𝓕 f) (explicitDualFrequency (eisEmbedding c) p)) := by
+-        apply tsum_congr
+-        intro p
+-        rw [paperFourier_eq_standard, ← explicitDualFrequency_eq_paperFrequency]
+-        change A (dualFrequencyEquiv p) *
+-          ((2 / Real.sqrt 3 : ℝ) • (𝓕 f) (explicitDualFrequency (eisEmbedding c) p)) = _
+-        simp only [Algebra.smul_def]
+-        ring
+-      _ = _ := tsum_const_smul'' _
+-    rfl
++    let B : O → ℂ := fun h => A h * paperFourier f (eisEmbedding h / eisEmbedding c)
++    let C : ℤ × ℤ → ℂ := fun p =>
++      A (dualFrequencyEquiv p) * (𝓕 f) (explicitDualFrequency (eisEmbedding c) p)
++    let D : ℝ := 2 / Real.sqrt 3
++    have hreindex : (∑' h : O, B h) = ∑' p : ℤ × ℤ, B (dualFrequencyEquiv p) :=
++      (dualFrequencyEquiv.tsum_eq B).symm
++    have hp (p : ℤ × ℤ) : B (dualFrequencyEquiv p) = D • C p := by
++      dsimp only [B, C, D]
++      rw [paperFourier_eq_standard, ← explicitDualFrequency_eq_paperFrequency]
++      simp only [SchwartzMap.fourier_coe, Algebra.smul_def]
++      ring
++    refine hreindex.trans ((tsum_congr hp).trans ?_)
++    exact tsum_const_smul'' D
+   have hp := actual_eisenstein_poisson_explicit f c hc P
+   simp_rw [explicitDualFrequency_phase] at hp
+   change _ = (1 / ‖eisEmbedding c‖ ^ 2 : ℝ) •
+@@ -854,3 +851,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/GaussSum/ThetaLocalRows.lean
++++ b/OAI/NumberTheory/DirichletL/GaussSum/ThetaLocalRows.lean
+@@ -211,7 +211,7 @@
+         ∑' y : O, actualVariableDualKernel a b η y := by
+   dsimp only
+   rw [actual_oscillatory_poisson a b hc η hη]
+-  congr 1
++  refine congrArg (fun w : ℂ => (1 / ((OscSpecial.R η (a : ℝ) (b : ℝ) : ℂ) ^ (1 / 2 : ℂ))) * w) ?_
+   apply tsum_congr
+   intro y
+   unfold actualVariableDualKernel
+@@ -587,3 +587,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/MeanSquare/SourceRemainders.lean
++++ b/OAI/NumberTheory/DirichletL/MeanSquare/SourceRemainders.lean
+@@ -582,7 +582,7 @@
+     intro a b hab
+     exact Subtype.ext (congrArg (fun x:large=>x.val) hab)
+   have hrad := EisensteinSchwartzPoisson.paperRadialFourier_lattice_summable_norm W scale hscale
+-  have hmajor := (hrad.subtype small).mul_left c
++  have hmajor := (hrad.subtype (fun z : O => z ∈ small)).mul_left c
+   have hpnt (h:small) :
+       ‖canonicalPairMode p hp hcop hg N P B v ε₁ ε₂ C₁ C₂ W V₁ V₂ X₁ X₂ K d h.val‖≤
+       c*‖paperRadialFourier W (scale*‖eisEmbedding h.val‖^2)‖ :=
+@@ -595,8 +595,8 @@
+       hsmall.tsum_le_tsum hpnt hmajor
+     _ = c*∑'h:small,‖paperRadialFourier W (scale*‖eisEmbedding h.val‖^2)‖ := tsum_mul_left
+     _ ≤ c*∑'h:large,‖paperRadialFourier W (scale*‖eisEmbedding h.val‖^2)‖ :=
+-      mul_le_mul_of_nonneg_left ((hrad.subtype small).tsum_le_tsum_of_inj f hfi
+-        (fun _ _=>norm_nonneg _) (fun _=>le_rfl) (hrad.subtype large)) hc0
++      mul_le_mul_of_nonneg_left ((hrad.subtype (fun z : O => z ∈ small)).tsum_le_tsum_of_inj f hfi
++        (fun _ _=>norm_nonneg _) (fun _=>le_rfl) (hrad.subtype (fun z : O => z ∈ large))) hc0
+     _ ≤ _ := mul_le_mul_of_nonneg_left (hb W scale H hscale hH) hc0
+ 
+ end
+--- a/OAI/NumberTheory/DirichletL/Mellin/CompactWeights.lean
++++ b/OAI/NumberTheory/DirichletL/Mellin/CompactWeights.lean
+@@ -287,11 +287,14 @@
+         positiveExtension_eq y (le_of_lt (lt_of_not_ge hy1))
+       simp [weightedBump, hgy, Complex.cpow_neg_one, smul_eq_mul,
+         div_eq_mul_inv, mul_comm]
+-  rw [setIntegral_congr_fun measurableSet_Ioi (fun y hy => hpoint y hy)]
+-  rw [integral_complex_ofReal]
+-  congr 1
+-  exact setIntegral_eq_integral_of_forall_compl_eq_zero (fun y hy => by
+-    exact weightedBump_eq_zero_of_nonpos y (le_of_not_gt hy))
++  have hEq :
++      (∫ y in Set.Ioi (0 : ℝ), (y : ℂ) ^ ((0 : ℂ) - 1) • (bump y : ℂ)) =
++        ∫ y in Set.Ioi (0 : ℝ), (weightedBump y : ℂ) :=
++    setIntegral_congr_fun measurableSet_Ioi (fun y hy => hpoint y (Set.mem_Ioi.mp hy))
++  rw [hEq, integral_complex_ofReal]
++  apply congrArg Complex.ofReal
++  exact setIntegral_eq_integral_of_forall_compl_eq_zero (fun y hy =>
++    weightedBump_eq_zero_of_nonpos y (le_of_not_gt (fun h => hy (Set.mem_Ioi.mpr h))))
+ 
+ theorem weight_mellin_ne_zero (ρ : ℂ) : mellin (weight ρ) ρ ≠ 0 := by
+   rw [weight_mellin_eq_bump, mellin_bump_zero_eq_integral_weightedBump]
+@@ -519,3 +522,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/Mellin/LogProfiles.lean
++++ b/OAI/NumberTheory/DirichletL/Mellin/LogProfiles.lean
+@@ -840,6 +840,7 @@
+         (2 ^ (volume : Measure ℝ).integrablePower *
+           ∫ t : ℝ, (1 + ‖t‖) ^ (-(volume : Measure ℝ).integrablePower : ℝ)) * C := rfl
+ 
++set_option maxHeartbeats 3000000 in
+ theorem uniform_fourier_coefficient_moment
+     (g : 𝓢(ℝ, ℂ)) (J : ℕ) (S C : ℝ)
+     (hS : 0 ≤ S) (hC : 0 ≤ C)
+@@ -859,25 +860,23 @@
+   let p := (volume : Measure ℝ).integrablePower
+   let V : ℝ := 2 ^ p * ∫ t : ℝ, (1 + ‖t‖) ^ (-(p : ℝ))
+   let K := J + p
++  let A : ℝ := (SchwartzMap.seminorm ℝ 0 0) (𝓕 g)
++  let B : ℝ := (SchwartzMap.seminorm ℝ K 0) (𝓕 g)
+   have hV : 0 ≤ V := by dsimp [V]; positivity
+-  have hfourier_zero := uniform_fourier_seminorm_transfer g 0 S C hS hC
+-    (by intro i hi; exact hsource i (by omega))
+-  have hfourier_K := uniform_fourier_seminorm_transfer g K S C hS hC
+-    (by intro i hi; exact hsource i (by simpa [K, p] using hi))
+-  have hmoment := fourier_coefficient_moment g J
+-  calc
+-    S * (∫ t : ℝ, ‖t‖ ^ J * ‖(𝓕 g) t‖) ≤
+-        S * (V * ((SchwartzMap.seminorm ℝ 0 0) (𝓕 g) +
+-          (SchwartzMap.seminorm ℝ K 0) (𝓕 g))) :=
+-      mul_le_mul_of_nonneg_left (by simpa [V, K, p] using hmoment) hS
+-    _ = V * (S * (SchwartzMap.seminorm ℝ 0 0) (𝓕 g) +
+-        S * (SchwartzMap.seminorm ℝ K 0) (𝓕 g)) := by ring
+-    _ ≤ V * ((2 : ℝ) ^ 0 * (0 + 1) * V * C +
+-        (2 : ℝ) ^ K * (K + 1) * V * C) := by
+-      apply mul_le_mul_of_nonneg_left _ hV
+-      exact add_le_add (by simpa [V] using hfourier_zero)
+-        (by simpa [K, V] using hfourier_K)
+-    _ = _ := by simp [V, K, p, Nat.cast_add]
++  have h0 : S * A ≤ (2 : ℝ) ^ 0 * (0 + 1) * V * C :=
++    uniform_fourier_seminorm_transfer g 0 S C hS hC
++      (fun i hi => hsource i (hi.trans (Nat.zero_le _)))
++  have hK : S * B ≤ (2 : ℝ) ^ K * (K + 1) * V * C :=
++    uniform_fourier_seminorm_transfer g K S C hS hC hsource
++  have hm : (∫ t : ℝ, ‖t‖ ^ J * ‖(𝓕 g) t‖) ≤ V * (A + B) :=
++    fourier_coefficient_moment g J
++  have result : S * (∫ t : ℝ, ‖t‖ ^ J * ‖(𝓕 g) t‖) ≤
++      V * ((2 : ℝ) ^ 0 * (0 + 1) * V * C +
++        (2 : ℝ) ^ K * (K + 1) * V * C) := calc
++    _ ≤ S * (V * (A + B)) := mul_le_mul_of_nonneg_left hm hS
++    _ = V * (S * A + S * B) := by rw [mul_left_comm S V, mul_add]
++    _ ≤ _ := mul_le_mul_of_nonneg_left (add_le_add h0 hK) hV
++  simpa only [V, K, p, Nat.cast_add] using result
+ 
+ noncomputable def profileDerivativeConstant (n : ℕ) (H CW CF : ℝ) : ℝ :=
+   ∑ i ∈ Finset.range (n + 1),
+@@ -1518,3 +1517,6 @@
+ end FourierBridge
+ 
+ end OAI
++
++
++
+--- a/OAI/NumberTheory/DirichletL/Mellin/ReflectedKernel.lean
++++ b/OAI/NumberTheory/DirichletL/Mellin/ReflectedKernel.lean
+@@ -117,38 +117,37 @@
+     have := momentScale_nonneg
+     positivity, ?_⟩
+   intro logSource y
++  let g : SchwartzMap ℝ ℂ := 𝓕 logSource
++  let V : ℝ := s.sup (schwartzSeminormFamily ℝ ℝ ℂ) logSource
++  let A : ℝ := SchwartzMap.seminorm ℝ 0 0 g
++  let B : ℝ := SchwartzMap.seminorm ℝ m 0 g
++  let R : ℝ := S.sup (schwartzSeminormFamily ℝ ℝ ℂ) g
+   have h0' : schwartzSeminormFamily ℝ ℝ ℂ (0, 0) ≤
+       S.sup (schwartzSeminormFamily ℝ ℝ ℂ) :=
+     Finset.le_sup (f := schwartzSeminormFamily ℝ ℝ ℂ) (by simp [S])
+   have hm' : schwartzSeminormFamily ℝ ℝ ℂ (m, 0) ≤
+       S.sup (schwartzSeminormFamily ℝ ℝ ℂ) :=
+     Finset.le_sup (f := schwartzSeminormFamily ℝ ℝ ℂ) (by simp [S])
+-  have h0 := Seminorm.le_def.mp h0' (𝓕 logSource)
+-  have hm := Seminorm.le_def.mp hm' (𝓕 logSource)
+-  change SchwartzMap.seminorm ℝ 0 0 (𝓕 logSource) ≤ _ at h0
+-  change SchwartzMap.seminorm ℝ m 0 (𝓕 logSource) ≤ _ at hm
+-  have hs := hbound logSource
+-  change S.sup (schwartzSeminormFamily ℝ ℝ ℂ) (𝓕 logSource) ≤ _ at hs
+-  have hsum : SchwartzMap.seminorm ℝ 0 0 (𝓕 logSource) + SchwartzMap.seminorm ℝ m 0 (𝓕 logSource) ≤
+-      2 * C * s.sup (schwartzSeminormFamily ℝ ℝ ℂ) logSource := by linarith
+-  have hmoment := FourierBridge.fourier_coefficient_moment logSource j
+-  change (∫ u : ℝ, ‖u‖ ^ j * ‖(𝓕 logSource) u‖) ≤ momentScale *
+-    (SchwartzMap.seminorm ℝ 0 0 (𝓕 logSource) + SchwartzMap.seminorm ℝ m 0 (𝓕 logSource)) at hmoment
++  have h0 : A ≤ R := Seminorm.le_def.mp h0' g
++  have hm : B ≤ R := Seminorm.le_def.mp hm' g
++  have hs : R ≤ C * V := hbound logSource
++  have hsum : A + B ≤ 2 * C * V := by
++    calc
++      _ ≤ C * V + C * V := add_le_add (h0.trans hs) (hm.trans hs)
++      _ = _ := by rw [← two_mul, mul_assoc]
++  have hmoment : (∫ u : ℝ, ‖u‖ ^ j * ‖g u‖) ≤ momentScale * (A + B) :=
++    FourierBridge.fourier_coefficient_moment logSource j
++  have hV : 0 ≤ V := by dsimp [V]; positivity
+   calc
+-    _ ≤ (2 * Real.pi) ^ j * ∫ u : ℝ, ‖u‖ ^ j * ‖(𝓕 logSource) u‖ :=
++    _ ≤ (2 * Real.pi) ^ j * ∫ u : ℝ, ‖u‖ ^ j * ‖g u‖ :=
+       reflectedLogProfile_deriv_bound logSource j y
+-    _ ≤ (2 * Real.pi) ^ j * (momentScale *
+-        (2 * C * s.sup (schwartzSeminormFamily ℝ ℝ ℂ) logSource)) := by
+-      exact mul_le_mul_of_nonneg_left
++    _ ≤ (2 * Real.pi) ^ j * (momentScale * (2 * C * V)) :=
++      mul_le_mul_of_nonneg_left
+         (hmoment.trans (mul_le_mul_of_nonneg_left hsum momentScale_nonneg)) (by positivity)
+-    _ ≤ _ := by
+-      have hpos : 0 ≤ 2 * C * s.sup (schwartzSeminormFamily ℝ ℝ ℂ) logSource := by positivity
+-      calc
+-        _ ≤ (2 * Real.pi) ^ j * ((momentScale + 1) *
+-            (2 * C * s.sup (schwartzSeminormFamily ℝ ℝ ℂ) logSource)) :=
+-          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+-            (le_add_of_nonneg_right zero_le_one) hpos) (by positivity)
+-        _ = _ := by ring
++    _ ≤ (2 * Real.pi) ^ j * ((momentScale + 1) * (2 * C * V)) :=
++      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
++        (le_add_of_nonneg_right zero_le_one) (by positivity)) (by positivity)
++    _ = _ := by change _ = (2 * Real.pi) ^ j * (momentScale + 1) * (2 * C) * V; ring
+ 
+ end
+ 
+@@ -618,3 +617,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/Poisson/BinaryGaussian.lean
++++ b/OAI/NumberTheory/DirichletL/Poisson/BinaryGaussian.lean
+@@ -198,10 +198,8 @@
+     _ = (1 / a ^ (1 / 2 : ℂ)) *
+           (∑' k : ℤ, (1 / (schur a b d) ^ (1 / 2 : ℂ)) *
+             ∑' l : ℤ, dualGaussian a b d (k,l)) := by
+-      congr 1
+-      apply tsum_congr
+-      intro k
+-      exact second_poisson_slice hδ k
++      exact congrArg (fun w : ℂ => (1 / a ^ (1 / 2 : ℂ)) * w)
++        (tsum_congr (fun k : ℤ => second_poisson_slice hδ k))
+     _ = (1 / a ^ (1 / 2 : ℂ)) *
+           (1 / (schur a b d) ^ (1 / 2 : ℂ)) *
+           (∑' k : ℤ, ∑' l : ℤ, dualGaussian a b d (k,l)) := by
+@@ -210,7 +208,10 @@
+     _ = (1 / a ^ (1 / 2 : ℂ)) *
+           (1 / (schur a b d) ^ (1 / 2 : ℂ)) *
+           ∑' z : ℤ × ℤ, dualGaussian a b d z := by
+-      rw [hD.tsum_prod]
++      have hprod : (∑' z : ℤ × ℤ, dualGaussian a b d z) =
++          ∑' k : ℤ, ∑' l : ℤ, dualGaussian a b d (k, l) := hD.tsum_prod
++      exact congrArg (fun w : ℂ =>
++        (1 / a ^ (1 / 2 : ℂ)) * (1 / (schur a b d) ^ (1 / 2 : ℂ)) * w) hprod.symm
+ 
+ end RankTwoComplex
+ 
+@@ -405,10 +406,8 @@
+     _ = (1 / a ^ (1 / 2 : ℂ)) *
+           (∑' k : ℤ, (1 / (schur a b d) ^ (1 / 2 : ℂ)) *
+             ∑' l : ℤ, dualGaussian a b d u v (k,l)) := by
+-      congr 1
+-      apply tsum_congr
+-      intro k
+-      exact second_poisson_slice hδ k
++      exact congrArg (fun w : ℂ => (1 / a ^ (1 / 2 : ℂ)) * w)
++        (tsum_congr (fun k : ℤ => second_poisson_slice hδ k))
+     _ = (1 / a ^ (1 / 2 : ℂ)) *
+           (1 / (schur a b d) ^ (1 / 2 : ℂ)) *
+           (∑' k : ℤ, ∑' l : ℤ, dualGaussian a b d u v (k,l)) := by
+@@ -417,7 +416,10 @@
+     _ = (1 / a ^ (1 / 2 : ℂ)) *
+           (1 / (schur a b d) ^ (1 / 2 : ℂ)) *
+           ∑' z : ℤ × ℤ, dualGaussian a b d u v z := by
+-      rw [hD.tsum_prod]
++      have hprod : (∑' z : ℤ × ℤ, dualGaussian a b d u v z) =
++          ∑' k : ℤ, ∑' l : ℤ, dualGaussian a b d u v (k, l) := hD.tsum_prod
++      exact congrArg (fun w : ℂ =>
++        (1 / a ^ (1 / 2 : ℂ)) * (1 / (schur a b d) ^ (1 / 2 : ℂ)) * w) hprod.symm
+ 
+ end RankTwoAffine
+ 
+@@ -738,13 +740,13 @@
+     _ = pref * (∑' z : ℤ × ℤ,
+           RankTwoPoisson.eisGauss (4 / (3 * t)) (z.1,-z.2) *
+             dualPhase z.1 z.2 x y) := by
+-      congr 1
+-      apply tsum_congr
+-      intro z
+-      exact shifted_dual_term ht x y z.1 z.2
++      exact congrArg (fun w : ℂ => pref * w)
++        (tsum_congr (fun z : ℤ × ℤ => shifted_dual_term ht x y z.1 z.2))
+ 
+ end RankTwoEisShift
+ 
+ end
+ 
+ end OAI
++
++
+--- a/OAI/NumberTheory/DirichletL/Poisson/GaussianMoments.lean
++++ b/OAI/NumberTheory/DirichletL/Poisson/GaussianMoments.lean
+@@ -182,11 +182,11 @@
+       rw [hqb] at hqb0
+       exact hr.ne_zero hqb0
+     have hpa : Prime a := by
+-      apply Ideal.prime_of_irreducible_absNorm_span ha0
++      apply Ideal.prime_of_irreducible_absNorm_span
+       rw [← qNat_eq_absNorm_span, hqa]
+       exact hr.prime.irreducible
+     have hpb : Prime b := by
+-      apply Ideal.prime_of_irreducible_absNorm_span hb0
++      apply Ideal.prime_of_irreducible_absNorm_span
+       rw [← qNat_eq_absNorm_span, hqb]
+       exact hr.prime.irreducible
+     exact ⟨a, b, ha0, hb0, hab, hqa, hqb,
+@@ -577,3 +577,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/Poisson/PrincipalTruncation.lean
++++ b/OAI/NumberTheory/DirichletL/Poisson/PrincipalTruncation.lean
+@@ -367,19 +367,17 @@
+       ∫ t₁ : ℝ, ∫ t₂ : ℝ, ∫ t₃ : ℝ,
+         P * logPhase t₁ s₁ * logPhase t₂ s₂ * logPhase t₃ s₃ *
+           ((𝓕 A₁) t₁ * (𝓕 A₂) t₂ * b t₃) := by
++  let f₁ : ℝ → ℂ := fun t => logPhase t s₁ * (𝓕 A₁) t
++  let f₂ : ℝ → ℂ := fun t => logPhase t s₂ * (𝓕 A₂) t
++  let f₃ : ℝ → ℂ := fun t => P * logPhase t s₃ * b t
++  have h₁ : (∫ t, f₁ t) = A₁ s₁ := (schwartz_phase_inversion A₁ s₁).symm
++  have h₂ : (∫ t, f₂ t) = A₂ s₂ := (schwartz_phase_inversion A₂ s₂).symm
++  have h₃ : P * F = ∫ t, f₃ t := hr
+   calc
+-    _ = A₁ s₁ * A₂ s₂ * (P * F) := by ring
+-    _ = (∫ t : ℝ, logPhase t s₁ * (𝓕 A₁) t) *
+-        (∫ t : ℝ, logPhase t s₂ * (𝓕 A₂) t) *
+-        (∫ t : ℝ, P * logPhase t s₃ * b t) := by
+-      rw [← schwartz_phase_inversion, ← schwartz_phase_inversion, ← hr]
+-    _ = ∫ t₁ : ℝ, ∫ t₂ : ℝ, ∫ t₃ : ℝ,
+-        (logPhase t₁ s₁ * (𝓕 A₁) t₁) * (logPhase t₂ s₂ * (𝓕 A₂) t₂) *
+-          (P * logPhase t₃ s₃ * b t₃) := by
+-      exact product_three_integrals
+-        (fun t : ℝ => logPhase t s₁ * (𝓕 A₁) t)
+-        (fun t : ℝ => logPhase t s₂ * (𝓕 A₂) t)
+-        (fun t : ℝ => P * logPhase t s₃ * b t)
++    _ = A₁ s₁ * A₂ s₂ * (P * F) := by ac_rfl
++    _ = (∫ t, f₁ t) * (∫ t, f₂ t) * (∫ t, f₃ t) := by rw [h₁, h₂, ← h₃]
++    _ = ∫ t₁, ∫ t₂, ∫ t₃, f₁ t₁ * f₂ t₂ * f₃ t₃ :=
++      product_three_integrals f₁ f₂ f₃
+     _ = _ := by
+       apply integral_congr_ae
+       filter_upwards [] with t₁
+@@ -387,7 +385,8 @@
+       filter_upwards [] with t₂
+       apply integral_congr_ae
+       filter_upwards [] with t₃
+-      ring
++      dsimp only [f₁, f₂, f₃]
++      ac_rfl
+ 
+ theorem joint_separation_envelope {ι : Type*} [Fintype ι]
+     (A₁ A₂ W : 𝓢(ℝ, ℂ)) (V : ι → ℝ → ℂ) (a₁ a₂ a₃ M : ι → ℝ)
+--- a/OAI/NumberTheory/DirichletL/Poisson/QuadraticProfiles.lean
++++ b/OAI/NumberTheory/DirichletL/Poisson/QuadraticProfiles.lean
+@@ -519,7 +519,7 @@
+   apply continuous_finsetSum
+   intro U hU
+   have h := cubeCoreCoefficient_continuous p hp hcop hg B v ε₁ ε₂ negative C V y (D ∪ U)
+-  fun_prop
++  exact (continuous_const.mul ((continuous_const.mul h).mul continuous_const)).mul continuous_const
+ 
+ theorem dilatedCoreRow_uniform_bound (z : O) :
+     ∃ M : ℝ, 0 ≤ M ∧ ∀ t,
+@@ -665,3 +665,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/Poisson/RadialFourier.lean
++++ b/OAI/NumberTheory/DirichletL/Poisson/RadialFourier.lean
+@@ -498,7 +498,7 @@
+ 
+ theorem eisensteinCauchyMass_subtype (S : Set O) :
+     (∑' h : S, ((1 + ‖eisEmbedding h.val‖ ^ 2) ^ 2)⁻¹) ≤ eisensteinCauchyMass := by
+-  exact (eisenstein_cauchy_summable.subtype S).tsum_le_tsum_of_inj
++  exact (eisenstein_cauchy_summable.subtype (fun x : O => x ∈ S)).tsum_le_tsum_of_inj
+     Subtype.val Subtype.val_injective (fun _ _ => by positivity) (fun _ => le_rfl)
+     eisenstein_cauchy_summable
+ 
+@@ -566,7 +566,7 @@
+       (norm_nonneg _) h.property (hb W _ (by positivity))
+   have hmajor : Summable (fun h : S => (B / D) *
+       ((1 + ‖eisEmbedding h.val‖ ^ 2) ^ 2)⁻¹) :=
+-    (eisenstein_cauchy_summable.subtype S).mul_left (B / D)
++    (eisenstein_cauchy_summable.subtype (fun x : O => x ∈ S)).mul_left (B / D)
+   have hs : Summable (fun h : S =>
+       ‖paperRadialFourier W (K * ‖eisEmbedding h.val‖ ^ 2)‖) :=
+     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hp hmajor
+@@ -623,3 +623,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/PrimeRows/RationalApproximation.lean
++++ b/OAI/NumberTheory/DirichletL/PrimeRows/RationalApproximation.lean
+@@ -571,7 +571,8 @@
+     have hr : 0 < r η a b := by
+       unfold r
+       positivity
+-    exact div_pos (mul_pos hη hq) (mul_pos (by norm_num) hr)
++    have hfour : (0 : ℝ) < 4 := by positivity
++    exact div_pos (mul_pos hη hq) (mul_pos hfour hr)
+ 
+ theorem abel_mass_dual_scale (a b : ℝ) (hq : 0 < q a b)
+     (F : ℝ → ℂ) (L : ℂ)
+@@ -612,3 +613,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/QuadraticSieve/CoefficientCancellation.lean
++++ b/OAI/NumberTheory/DirichletL/QuadraticSieve/CoefficientCancellation.lean
+@@ -202,7 +202,7 @@
+         canonicalSextic (Ideal.span {p i}) (hg i)
+           (Ideal.Quotient.mk (Ideal.span {p i}) (-1 : O)) * star (localG (p i) (hp i) (hg i)) := by
+       rw [hCC, one_pow, one_mul]
+-      congr 1
++      refine congrArg (fun w : ℂ => C ^ 3 * w) ?_
+       exact Finset.prod_congr rfl (fun i _ => (local_coefficient_cancel (p i) (hp i) (hg i) (hc i) (hpr i)).2)
+     _ = _ := by rw [Finset.prod_mul_distrib]; ring
+ 
+@@ -613,7 +613,7 @@
+   have hzero : F 0 = 0 := by simp only [F, finiteSexticRow_zero, star_zero, zero_mul]
+   have heq : (∑' h : O, F h) = ∑' h : {h : O // h ≠ 0}, F h := by
+     symm
+-    apply tsum_subtype_eq_of_support_subset
++    apply tsum_subtype_eq_of_support_subset (f := F) (s := {h : O | h ≠ 0})
+     intro h hh
+       hz
+     subst h
+@@ -685,3 +685,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/QuadraticSieve/CuspCoercivity.lean
++++ b/OAI/NumberTheory/DirichletL/QuadraticSieve/CuspCoercivity.lean
+@@ -579,16 +579,20 @@
+   change ((M:ℂ)/(‖eisEmbedding (primaryGenerator Q*primaryGenerator T)‖:ℂ))*_ =
+     ((M:ℂ)/(Real.sqrt ((Ideal.absNorm Q:ℝ)*(Ideal.absNorm T:ℝ)):ℂ))*_
+   rw [hn]
+-  congr 1
++  let prefactor : ℂ := (M : ℂ) / (Real.sqrt ((Ideal.absNorm Q : ℝ) * (Ideal.absNorm T : ℝ)) : ℂ)
++  apply congrArg (fun w : ℂ => prefactor * w)
+   rw [← commonMask_subset_sum_eq_divisors D]
+   apply Finset.sum_congr rfl
+   intro E hE
+   simp only [Real.sq_sqrt hnonneg,primeSubsetGenerator,unrestrictedPairCharacter,
+     idealGenerator_norm_sq,Complex.ofReal_natCast]
+-  congr 1
++  let q : Ideal O := ∏ P ∈ E, P.val
++  let weight : ℂ := (UniqueFactorizationMonoid.moebius q : ℂ) *
++    (quadraticRow Q (idealGenerator q) * quadraticRow T (idealGenerator q)) / (Ideal.absNorm q : ℂ)
++  apply congrArg (fun w : ℂ => weight * w)
+   apply tsum_congr
+   intro B
+-  congr 2
++  apply congrArg (fun w : ℝ => unrestrictedPairCharacter Q T B.val * paperRadialFourier W w)
+   ring
+ 
+ theorem originalPairDualKernel_eq_divisors
+--- a/OAI/NumberTheory/DirichletL/QuadraticSieve/DyadicColumns.lean
++++ b/OAI/NumberTheory/DirichletL/QuadraticSieve/DyadicColumns.lean
+@@ -282,7 +282,7 @@
+     calc
+       _ = ∑' I : NonzeroIdeal,fullIdealWeight s I.1 := by
+         symm
+-        apply tsum_subtype_eq_of_support_subset
++        apply tsum_subtype_eq_of_support_subset (f := fullIdealWeight s) (s := {I : Ideal O | I ≠ 0})
+         intro I hI
+         change I ≠ 0
+         intro hz
+@@ -436,8 +436,9 @@
+     Tendsto (fun x : ℝ => 3*x-3) (𝓝[>] ((4:ℝ)/3)) (𝓝[>] (1:ℝ)) := by
+   apply tendsto_nhdsWithin_iff.mpr
+   constructor
+-  · apply ((continuous_const.mul continuous_id).sub continuous_const).tendsto' _ _ (by norm_num)
+-      |>.mono_left nhdsWithin_le_nhds
++  · have hc : Continuous (fun x : ℝ => 3 * x - 3) :=
++      (continuous_const.mul continuous_id).sub continuous_const
++    exact (hc.tendsto' (4 / 3) 1 (by norm_num)).mono_left nhdsWithin_le_nhds
+   · filter_upwards [self_mem_nhdsWithin] with x hx
+     simp only [Set.mem_Ioi] at hx ⊢
+     linarith
+@@ -567,9 +568,9 @@
+     paperRadialFourier W (t * (Ideal.absNorm lengthScale : ℝ))
+   have hs : Summable (fun lengthScale : NonzeroIdeal => F lengthScale.val) := canonical_pair_ideal_fourier_summable I J W t ht
+   have hl : Summable (fun lengthScale : NonzeroIdeal => if (Ideal.absNorm (squarefreePart lengthScale.val) : ℝ) ≤ K then F lengthScale.val else 0) :=
+-    hs.indicator _
++    hs.indicator {lengthScale : NonzeroIdeal | (Ideal.absNorm (squarefreePart lengthScale.val) : ℝ) ≤ K}
+   have hh : Summable (fun lengthScale : NonzeroIdeal => if K < (Ideal.absNorm (squarefreePart lengthScale.val) : ℝ) then F lengthScale.val else 0) :=
+-    hs.indicator _
++    hs.indicator {lengthScale : NonzeroIdeal | K < (Ideal.absNorm (squarefreePart lengthScale.val) : ℝ)}
+   have htail : (∑' lengthScale : NonzeroIdeal, if K < (Ideal.absNorm (squarefreePart lengthScale.val) : ℝ) then F lengthScale.val else 0) =
+       dualSquarefreeTail I J W t K := by
+     have hleft : (∑' lengthScale : NonzeroIdeal, if K < (Ideal.absNorm (squarefreePart lengthScale.val) : ℝ) then F lengthScale.val else 0) =
+@@ -579,7 +580,8 @@
+         (fun lengthScale : Ideal O => if K < (Ideal.absNorm (squarefreePart lengthScale) : ℝ) then F lengthScale else 0)
+     have hright : (∑' lengthScale : {lengthScale : Ideal O // lengthScale ≠ 0 ∧ K < (Ideal.absNorm (squarefreePart lengthScale) : ℝ)}, F lengthScale.val) =
+         ∑' lengthScale : Ideal O, ({lengthScale : Ideal O | lengthScale ≠ 0 ∧ K < (Ideal.absNorm (squarefreePart lengthScale) : ℝ)} : Set (Ideal O)).indicator F lengthScale :=
+-      tsum_subtype _ _
++      _root_.tsum_subtype {lengthScale : Ideal O | lengthScale ≠ 0 ∧
++        K < (Ideal.absNorm (squarefreePart lengthScale) : ℝ)} F
+     change _ = ∑' lengthScale : {lengthScale : Ideal O // lengthScale ≠ 0 ∧ K < (Ideal.absNorm (squarefreePart lengthScale) : ℝ)}, F lengthScale.val
+     rw [hleft, hright]
+     apply tsum_congr
+@@ -608,7 +610,8 @@
+       (idealZeroMask I (idealGenerator p.1.val) * idealZeroMask J (idealGenerator p.1.val)) *
+       unrestrictedPairCharacter I J p.2.val * paperRadialFourier W
+         (t * ((Ideal.absNorm p.1.val : ℝ) ^ 2 * (Ideal.absNorm p.2.val : ℝ))) else 0
+-  have hg : Summable G := (canonical_pair_ideal_fourier_summable I J W t ht).indicator _
++  have hg : Summable G := (canonical_pair_ideal_fourier_summable I J W t ht).indicator
++    {lengthScale : NonzeroIdeal | (Ideal.absNorm (squarefreePart lengthScale.val) : ℝ) ≤ K}
+   have hterm (p : NonzeroIdeal × {B : Ideal O // Squarefree B}) : G (decompositionEquiv.symm p) = F p := by
+     change (if (Ideal.absNorm (squarefreePart (p.1.val ^ 2 * p.2.val)) : ℝ) ≤ K then
+       unrestrictedPairCharacter I J (p.1.val ^ 2 * p.2.val) *
+--- a/OAI/NumberTheory/DirichletL/QuadraticSieve/IdealQuotients.lean
++++ b/OAI/NumberTheory/DirichletL/QuadraticSieve/IdealQuotients.lean
+@@ -577,7 +577,9 @@
+     Continuous (fun t => rayIdealRow p hg F (C t) negative χ D h) := by
+   simp only [rayIdealRow, ConcretePrimeRowBridge.conjugateIdealRowSum,
+     ConcretePrimeRowBridge.mobiusIdealColumn]
+-  fun_prop
++  apply continuous_finsetSum
++  intro I _
++  exact (continuous_const.mul (continuous_const.mul (hC _))).mul continuous_const
+ 
+ private theorem rayIdealRow_uniform_bound {ι : Type*} [DecidableEq ι] (p : ι → O)
+     [∀ i, (Ideal.span {p i}).IsMaximal] (hg : ∀ i, lambda ∉ Ideal.span {p i})
+@@ -715,3 +717,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/QuadraticSieve/MaskedPrincipalBounds.lean
++++ b/OAI/NumberTheory/DirichletL/QuadraticSieve/MaskedPrincipalBounds.lean
+@@ -313,7 +313,7 @@
+   have h : ∀ n : ℕ, ∀ x, rank x = n → energy x ≤ mass x := by
+     intro n
+     induction n using Nat.strong_induction_on with
+-    | h n ih =>
++    | ind n ih =>
+       intro x hx
+       by_cases hn : n = 0
+       · exact hterminal x (hx.trans hn)
+@@ -639,3 +639,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/QuadraticSieve/PrimePools.lean
++++ b/OAI/NumberTheory/DirichletL/QuadraticSieve/PrimePools.lean
+@@ -626,16 +626,16 @@
+       simp only [secondOverlapBlock, hterm, Finset.mul_sum]
+     _ = a * ∑ S ∈ (F \ G).powerset, ∑ E ∈ G.powerset,
+         ∑ T ∈ (F \ G).powerset, w E * ∑' k : O, f E S T k := by
+-      congr 1
++      apply congrArg (fun z : ℂ => a * z)
+       apply Finset.sum_congr rfl
+       intro S hS
+       rw [Finset.sum_comm]
+     _ = a * ∑ E ∈ G.powerset, ∑ S ∈ (F \ G).powerset,
+         ∑ T ∈ (F \ G).powerset, w E * ∑' k : O, f E S T k := by
+-      congr 1
++      apply congrArg (fun z : ℂ => a * z)
+       rw [Finset.sum_comm]
+     _ = _ := by
+-      congr 1
++      apply congrArg (fun z : ℂ => a * z)
+       apply Finset.sum_congr rfl
+       intro E hE
+       rw [residualSecondMode_tsum p hp hg hinj F G Ψ Ψ m c d
+--- a/OAI/NumberTheory/DirichletL/QuadraticSieve/PrincipalTruncation.lean
++++ b/OAI/NumberTheory/DirichletL/QuadraticSieve/PrincipalTruncation.lean
+@@ -124,7 +124,7 @@
+         rw [jointMask_generator I J hI hJ]
+         by_cases hA : Supported A.val <;> simp [hA, F]
+       _ = ∑' A : Ideal O, F A := by
+-        apply tsum_subtype_eq_of_support_subset
++        apply tsum_subtype_eq_of_support_subset (f := F) (s := {A : Ideal O | A ≠ 0})
+         intro A hA
+           hz
+         subst A
+@@ -137,7 +137,7 @@
+             apply tsum_congr
+             intro A
+             rfl
+-          _ = _ := (_root_.tsum_subtype _ _).symm
++          _ = _ := (_root_.tsum_subtype {A : Ideal O | Supported A} _).symm
+   rw [hid] at he
+   exact he
+ 
+@@ -362,7 +362,7 @@
+       (activeGaussRowFactor_norm_le_one p hp hg hinj hc T S e k.val)
+   have hmajor : Summable (fun k : tailSet =>
+       c * ‖EisensteinSchwartzPoisson.paperRadialFourier W (scale * ‖eisEmbedding k.val‖^2)‖) :=
+-    ((EisensteinSchwartzPoisson.paperRadialFourier_lattice_summable_norm W scale hscale).subtype tailSet).mul_left c
++    ((EisensteinSchwartzPoisson.paperRadialFourier_lattice_summable_norm W scale hscale).subtype (fun z : O => z ∈ tailSet)).mul_left c
+   have hsmall : Summable (fun k : tailSet => ‖secondPairRadialMode p hp hg hinj S T e k.val W Y‖) :=
+     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hpnt hmajor
+   calc
+@@ -615,10 +615,10 @@
+   have hs := secondPairRadialMode_summable_norm p hp hg hinj hc S T e he W Y hY
+   calc
+     _ ≤ ∑' k : small, ‖secondPairRadialMode p hp hg hinj S T e k.val W Y‖ :=
+-      norm_tsum_le_tsum_norm (hs.subtype small)
++      norm_tsum_le_tsum_norm (hs.subtype (fun z : O => z ∈ small))
+     _ ≤ ∑' k : large, ‖secondPairRadialMode p hp hg hinj S T e k.val W Y‖ :=
+-      (hs.subtype small).tsum_le_tsum_of_inj f hi (fun _ _ => norm_nonneg _) (fun _ => le_rfl)
+-        (hs.subtype large)
++      (hs.subtype (fun z : O => z ∈ small)).tsum_le_tsum_of_inj f hi (fun _ _ => norm_nonneg _) (fun _ => le_rfl)
++        (hs.subtype (fun z : O => z ∈ large))
+     _ ≤ _ := hb S T e he W Y H hY hH
+ 
+ end SecondPassArithmetic
+--- a/OAI/NumberTheory/DirichletL/QuadraticSieve/ProductColumns.lean
++++ b/OAI/NumberTheory/DirichletL/QuadraticSieve/ProductColumns.lean
+@@ -210,19 +210,25 @@
+ 
+ theorem cube_inverse_weight_norm (Ψ : O →* ℂ) (hΨ : ∀z,‖Ψ z‖≤1) (H : Ideal O) :
+     ‖(UniqueFactorizationMonoid.moebius H:ℂ)*cubeWeight Ψ H‖≤1/(Ideal.absNorm H:ℝ) := by
++  let a : ℂ := FiniteGaussPhase.angularFactor (primaryGenerator H)
++  let b : ℂ := Ψ (primaryGenerator H)
++  let n : ℕ := Ideal.absNorm H
+   have hang : ‖FiniteGaussPhase.angularFactor (primaryGenerator H)‖≤1 := by
+     by_cases hz : primaryGenerator H=0
+     · simp [hz,FiniteGaussPhase.angularFactor]
+     · exact (FiniteGaussPhase.norm_angularFactor _ hz).le
+-  have hw : ‖cubeWeight Ψ H‖≤1/(Ideal.absNorm H:ℝ) := by
+-    change ‖star (FiniteGaussPhase.angularFactor (primaryGenerator H))^3*Ψ (primaryGenerator H)^3/(Ideal.absNorm H:ℂ)‖≤_
++  have hFactors : ‖star a ^ 3 * b ^ 3 / (n : ℂ)‖ ≤ 1 / (n : ℝ) := by
+     rw [norm_div,norm_mul,norm_pow,norm_pow,norm_star,Complex.norm_natCast]
+-    apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+-    have h1 : ‖FiniteGaussPhase.angularFactor (primaryGenerator H)‖^3≤1 := by
+-      simpa only [one_pow] using pow_le_pow_left₀ (norm_nonneg _) hang 3
+-    have h2 : ‖Ψ (primaryGenerator H)‖^3≤1 := by
+-      simpa only [one_pow] using pow_le_pow_left₀ (norm_nonneg _) (hΨ _) 3
+-    nlinarith [pow_nonneg (norm_nonneg (Ψ (primaryGenerator H))) 3]
++    apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg n)
++    have ha : ‖a‖ ≤ 1 := hang
++    have hb : ‖b‖ ≤ 1 := hΨ (primaryGenerator H)
++    have h1 : ‖a‖ ^ 3 ≤ 1 := by
++      simpa only [one_pow] using pow_le_pow_left₀ (norm_nonneg a) ha 3
++    have h2 : ‖b‖ ^ 3 ≤ 1 := by
++      simpa only [one_pow] using pow_le_pow_left₀ (norm_nonneg b) hb 3
++    exact mul_le_one₀ h1 (by positivity) h2
++  have hw : ‖cubeWeight Ψ H‖ ≤ 1 / (Ideal.absNorm H : ℝ) := by
++    simpa only [cubeWeight, MonoidHom.coe_mk, OneHom.coe_mk, a, b, n] using hFactors
+   rw [norm_mul]
+   exact (mul_le_of_le_one_left (norm_nonneg _) (QuadraticInitialBound.norm_ideal_moebius_le_one H)).trans hw
+ 
+--- a/OAI/NumberTheory/DirichletL/QuadraticSieve/RetainedDualBounds.lean
++++ b/OAI/NumberTheory/DirichletL/QuadraticSieve/RetainedDualBounds.lean
+@@ -630,18 +630,22 @@
+ theorem highKernelNorm_le_squarePart_sum (M N K : ℝ) :
+     highKernelNorm M N K ≤
+       ∑ A ∈ highSquareParts M K, sieveNorm (M/(Ideal.absNorm A : ℝ)^2) N := by
+-  apply FiniteSieveOperator.squared_norm_le_of_energy _ _
+-    (Finset.sum_nonneg fun A _ => sieveNorm_nonneg _ _)
++  let R := highKernelRange M K
++  let D := highSquareParts M K
++  let c : Ideal O → ℝ := fun A => sieveNorm (M / (Ideal.absNorm A : ℝ)^2) N
++  have hc : 0 ≤ ∑ A ∈ D, c A := Finset.sum_nonneg (fun A _ => sieveNorm_nonneg _ _)
++  refine FiniteSieveOperator.squared_norm_le_of_energy (highKernelMatrix M N K) _ hc ?_
+   intro a
+-  simp only [highKernelMatrix]
+-  rw [Finset.sum_coe_sort (highKernelRange M K)
+-    (fun I : Ideal O => ‖∑ J : idealRange N, quadraticRow J.val (primaryGenerator I) * a J‖^2)]
+-  have hmaps : ∀ I ∈ highKernelRange M K, squarePart I ∈ highSquareParts M K :=
++  let energy : Ideal O → ℝ := fun I =>
++    ‖∑ J : idealRange N, quadraticRow J.val (primaryGenerator I) * a J‖^2
++  let total : ℝ := ∑ J : idealRange N, ‖a J‖^2
++  change (∑ I : R, energy I.val) ≤ (∑ A ∈ D, c A) * total
++  rw [Finset.sum_coe_sort R energy]
++  have hmaps : ∀ I ∈ R, squarePart I ∈ D :=
+     fun I hI => Finset.mem_image_of_mem squarePart hI
+   rw [← Finset.sum_fiberwise_of_maps_to hmaps]
+   calc
+-    _ ≤ ∑ A ∈ highSquareParts M K,
+-        sieveNorm (M/(Ideal.absNorm A : ℝ)^2) N * ∑ J, ‖a J‖^2 := by
++    _ ≤ ∑ A ∈ D, c A * total := by
+       apply Finset.sum_le_sum
+       intro A hA
+       exact highSquarePartFiber_energy M N K A a
+--- a/OAI/NumberTheory/DirichletL/QuadraticSieve/SquareParts.lean
++++ b/OAI/NumberTheory/DirichletL/QuadraticSieve/SquareParts.lean
+@@ -251,11 +251,13 @@
+ 
+ theorem originalPairLow_summable (I J : Ideal O) (W : 𝓢(ℝ, ℂ)) (M K : ℝ) (hM : 0 < M) :
+     Summable (originalPairLow I J W M K) :=
+-  (originalPairSource_summable I J W M hM).indicator _
++  (originalPairSource_summable I J W M hM).indicator
++    {lengthScale : Ideal O | (Ideal.absNorm (squarefreePart lengthScale) : ℝ) ≤ K}
+ 
+ theorem originalPairHigh_summable (I J : Ideal O) (W : 𝓢(ℝ, ℂ)) (M K : ℝ) (hM : 0 < M) :
+     Summable (originalPairHigh I J W M K) :=
+-  (originalPairSource_summable I J W M hM).indicator _
++  (originalPairSource_summable I J W M hM).indicator
++    {lengthScale : Ideal O | K < (Ideal.absNorm (squarefreePart lengthScale) : ℝ)}
+ 
+ theorem originalPairHigh_eq_source_sub_low (I J : Ideal O) (W : 𝓢(ℝ, ℂ))
+     (M K : ℝ) (hM : 0 < M) :
+--- a/OAI/NumberTheory/DirichletL/QuadraticSieve/UniformTailBounds.lean
++++ b/OAI/NumberTheory/DirichletL/QuadraticSieve/UniformTailBounds.lean
+@@ -171,7 +171,7 @@
+       (activeGaussRowFactor_norm_le_one p hp hg hinj hc T S e k.val)
+   have hmajor : Summable (fun k : tailSet =>
+       c * ‖EisensteinSchwartzPoisson.paperRadialFourier W (scale * ‖eisEmbedding k.val‖^2)‖) :=
+-    ((EisensteinSchwartzPoisson.paperRadialFourier_lattice_summable_norm W scale hscale).subtype tailSet).mul_left c
++    ((EisensteinSchwartzPoisson.paperRadialFourier_lattice_summable_norm W scale hscale).subtype (fun z : O => z ∈ tailSet)).mul_left c
+   have hsmall : Summable (fun k : tailSet => ‖secondPairRadialMode p hp hg hinj S T e k.val W Y‖) :=
+     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hpnt hmajor
+   calc
+@@ -214,10 +214,10 @@
+   have hs := secondPairRadialMode_summable_norm p hp hg hinj hc S T e he W Y hY
+   calc
+     _ ≤ ∑' k : small, ‖secondPairRadialMode p hp hg hinj S T e k.val W Y‖ :=
+-      norm_tsum_le_tsum_norm (hs.subtype small)
++      norm_tsum_le_tsum_norm (hs.subtype (fun z : O => z ∈ small))
+     _ ≤ ∑' k : large, ‖secondPairRadialMode p hp hg hinj S T e k.val W Y‖ :=
+-      (hs.subtype small).tsum_le_tsum_of_inj f hi (fun _ _ => norm_nonneg _) (fun _ => le_rfl)
+-        (hs.subtype large)
++      (hs.subtype (fun z : O => z ∈ small)).tsum_le_tsum_of_inj f hi (fun _ _ => norm_nonneg _) (fun _ => le_rfl)
++        (hs.subtype (fun z : O => z ∈ large))
+     _ ≤ _ := hb S T e he W Y H hY hH
+ 
+ theorem full_uniform_residualSecondMode_tail_bound (A : ℕ) :
+--- a/OAI/NumberTheory/DirichletL/Reciprocity/CubicJacobi.lean
++++ b/OAI/NumberTheory/DirichletL/Reciprocity/CubicJacobi.lean
+@@ -336,7 +336,7 @@
+     (Ideal.subset_span (by simp []))
+ 
+ theorem twoIdeal_card : Nat.card (O ⧸ cubicTwoIdeal) = 4 := by
+-  change Ideal.absNorm cubicTwoIdeal = 4
++  rw [← Ideal.absNorm_eq_natCard cubicTwoIdeal]
+   rw [cubicTwoIdeal, ← qNat_eq_absNorm_span]
+   rw [show (-2 : O) = ActualEisensteinCoordinates.eval (-2) 0 by
+     simp [ActualEisensteinCoordinates.eval]]
+@@ -344,7 +344,8 @@
+   rw [ShortDraftLatticeCount.coords_eval]
+   norm_num [ShortDraftLatticeCount.q]
+ 
+-theorem sevenIdeal_card : Nat.card (O ⧸ sevenIdeal) = 7 := sevenIdeal_norm
++theorem sevenIdeal_card : Nat.card (O ⧸ sevenIdeal) = 7 :=
++  (Ideal.absNorm_eq_natCard sevenIdeal).symm.trans sevenIdeal_norm
+ 
+ theorem cubicValue_lambda_two :
+     cubicChar cubicTwoIdeal cubicTwoIdeal_good (Ideal.Quotient.mk cubicTwoIdeal lambda) =
+@@ -415,7 +416,7 @@
+       omega ^ ((2 * A - B) % 3).toNat := by
+   have hn : (Nat.card (O ⧸ P) : ℤ) =
+       (1 + 3 * A)^2 - (1 + 3 * A)*(3 * B) + (3 * B)^2 := by
+-    change (Ideal.absNorm P : ℤ) = _
++    rw [← Ideal.absNorm_eq_natCard P]
+     rw [hP, ← qNat_eq_absNorm_span]
+     unfold ShortDraftLatticeCount.qNat
+     rw [Int.toNat_of_nonneg (ShortDraftLatticeCount.qO_nonneg _)]
+@@ -767,3 +768,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/Reciprocity/KubotaCharacter.lean
++++ b/OAI/NumberTheory/DirichletL/Reciprocity/KubotaCharacter.lean
+@@ -185,7 +185,7 @@
+   simp [levelThreeConjugate,mul_assoc]
+ 
+ def characterConjugationStabilizer : Subgroup (SL(2,ActualEisensteinCubic.O)) where
+-  carrier g := ∀M : levelThree,value (levelThreeConjugate g M)=value M
++  carrier := {g | ∀M : levelThree,value (levelThreeConjugate g M)=value M}
+   one_mem' M := by rw [levelThreeConjugate_one]
+   mul_mem' hg hh M := by rw [levelThreeConjugate_mul,hg,hh]
+   inv_mem' {g} hg M := by
+@@ -304,7 +304,7 @@
+ theorem rational_symbol_eq_one (n : ℕ) (hn : ¬3∣n) (m : ℕ) (hmn : Nat.Coprime m n) :
+     symbol (m:ActualEisensteinCubic.O) (n:ActualEisensteinCubic.O)=1 := by
+   induction n using Nat.strong_induction_on generalizing m with
+-  | h n ih =>
++  | ind n ih =>
+     by_cases hn1 : n=1
+     · subst n
+       simpa only [Nat.cast_one] using symbol_one (m:ActualEisensteinCubic.O)
+@@ -312,7 +312,7 @@
+     have hsmall : ∀r : ℕ,r<n → Nat.Coprime r n → symbol (r:ActualEisensteinCubic.O) (n:ActualEisensteinCubic.O)=1 := by
+       intro r
+       induction r using Nat.strong_induction_on with
+-      | h r ihr =>
++      | ind r ihr =>
+         intro hrn hcop
+         by_cases hr0 : r=0
+         · subst r
+@@ -409,7 +409,7 @@
+ open ActualEisensteinCubic
+ 
+ def levelTwo : Subgroup (SL(2,ActualEisensteinCubic.O)) where
+-  carrier g := ∃n : levelThree,∃r : SL(2,ℤ),(n:SL(2,ActualEisensteinCubic.O))*rationalEmbedding r=g
++  carrier := {g | ∃n : levelThree,∃r : SL(2,ℤ),(n:SL(2,ActualEisensteinCubic.O))*rationalEmbedding r=g}
+   one_mem' := ⟨1,1,by simp⟩
+   mul_mem' := by
+     rintro g h ⟨n,r,rfl⟩ ⟨m,s,rfl⟩
+@@ -595,13 +595,13 @@
+   exact hfirst.trans hsecond
+ 
+ lemma kernelCuspHeight_quasiMeasurePreserving (a b : ℝ) (ha : 0<a) :
+-    Measure.QuasiMeasurePreserving (integralOrbitProjection globalKubotaKernel)
++    QuasiMeasurePreserving (integralOrbitProjection globalKubotaKernel)
+       (hyperbolicVolume.restrict (cuspPeriodStrip a b)) (integralQuotientVolume globalKubotaKernel) := by
+-  have hcompact : Measure.QuasiMeasurePreserving (integralOrbitProjection globalKubotaKernel)
++  have hcompact : QuasiMeasurePreserving (integralOrbitProjection globalKubotaKernel)
+       (hyperbolicVolume.restrict (cuspHeightCompact a b)) (integralQuotientVolume globalKubotaKernel) :=
+-    ⟨measurable_integralOrbitProjection _,
++    ⟨(measurable_integralOrbitProjection _).aemeasurable,
+       Measure.absolutelyContinuous_of_le_smul (kernelCompactMultiplicity_spec _ (cuspHeightCompact_isCompact a b ha))⟩
+-  exact ⟨hcompact.measurable,
++  exact ⟨(measurable_integralOrbitProjection _).aemeasurable,
+     ((Measure.absolutelyContinuous_of_le_smul (cuspStrip_restrict_le_compact a b ha)).map
+       (measurable_integralOrbitProjection _)).trans hcompact.absolutelyContinuous⟩
+ 
+@@ -689,3 +689,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/Reciprocity/RamifiedCuspPhases.lean
++++ b/OAI/NumberTheory/DirichletL/Reciprocity/RamifiedCuspPhases.lean
+@@ -154,7 +154,7 @@
+     _ = (Nat.card (Eis⧸Ideal.span {p^3}):ℂ)*w 0 := by
+       rw [tsum_const,nsmul_eq_mul]
+     _ = _ := by
+-      change (Ideal.absNorm (Ideal.span {p^3}):ℂ)*w 0 = _
++      rw [← Ideal.absNorm_eq_natCard (Ideal.span {p ^ 3})]
+       rw [←Ideal.span_singleton_pow,map_pow,Nat.cast_pow]
+       ring
+ 
+@@ -641,8 +641,7 @@
+   change (∑'r:Eis⧸Ideal.span {q},∑'n:((Ideal.Quotient.mk (Ideal.span {q})) ⁻¹' {r}),I n.val)=_
+   simp only [hinner,tsum_fintype,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
+   congr 1
+-  change (Fintype.card (Eis⧸Ideal.span {q}):ℂ)=(Nat.card (Eis⧸Ideal.span {q}):ℂ)
+-  rw [Nat.card_eq_fintype_card]
++  rw [Ideal.absNorm_eq_natCard, Nat.card_eq_fintype_card]
+ 
+ lemma finite_index_period_lintegral (q:Eis) (hq:q≠0) (f:ℂ→ℝ≥0∞) :
+     (∑'n:Eis,∫⁻z in periodDomain,f (z+3*eisEmbedding n/eisEmbedding q))=
+@@ -671,8 +670,7 @@
+   rw [←ENNReal.tsum_fiberwise I (Ideal.Quotient.mk (Ideal.span {q}))]
+   simp only [hinner,tsum_fintype,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
+   congr 1
+-  change (Fintype.card (Eis⧸Ideal.span {q}):ℝ≥0∞)=(Nat.card (Eis⧸Ideal.span {q}):ℝ≥0∞)
+-  rw [Nat.card_eq_fintype_card]
++  rw [Ideal.absNorm_eq_natCard, Nat.card_eq_fintype_card]
+ 
+ lemma finite_index_period_integrals_summable (q:Eis) (hq:q≠0) (f:ℂ→ℂ) (hf:Integrable f) :
+     Summable (fun n:Eis=>∫z in periodDomain,f (z+3*eisEmbedding n/eisEmbedding q)) := by
+@@ -693,3 +691,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/Reciprocity/RamifiedSymbol.lean
++++ b/OAI/NumberTheory/DirichletL/Reciprocity/RamifiedSymbol.lean
+@@ -719,7 +719,10 @@
+         (M * ‖eisEmbedding h‖ ^ 2 / n E)‖ ≤ B / (1 + M / n E) ^ (A + 1) := by
+     have hscale : 1 ≤ M / n E := (le_div_iff₀ (hn E)).mpr (by simpa using (hnN E hE).trans hsize)
+     have h := hb W (M / n E) hscale
+-    convert h using 1 ; congr 2 ; funext z ; congr 2 ; ring
++    have harg (z : O) : M * ‖eisEmbedding z‖ ^ 2 / n E =
++        (M / n E) * ‖eisEmbedding z‖ ^ 2 := by ring
++    simp_rw [harg]
++    exact h
+   let f := fun E : Finset α =>
+     ((UniqueFactorizationMonoid.moebius (∏ i ∈ E, P i) : ℂ) /
+       (Ideal.absNorm (∏ i ∈ E, P i) : ℂ)) *
+@@ -756,3 +759,4 @@
+ end
+ 
+ end OAI
++
+--- a/OAI/NumberTheory/DirichletL/RowCompletion/BranchDecoding.lean
++++ b/OAI/NumberTheory/DirichletL/RowCompletion/BranchDecoding.lean
+@@ -263,8 +263,8 @@
+   let E:=selectedActiveEquiv (splitIndex q hq m hm rows R F hR hF hrows v J) B
+   let j:A→ℕ:=fun P=>(UniqueFactorizationMonoid.normalizedFactors lengthScale).count P.val.val.val%6
+   let : ∀P:sourcePrimeSet q hq m hm rows R F hR hF hrows v B J,
+-      (Ideal.span {freePrimaryPrime (data q m hm rows R F hF hrows v J).movingIdeal
+-        (CanonicalCoefficientClass.fixedBaseConductor q*Ideal.span {(72:Eis)}) P.val}:Ideal Eis).IsMaximal:=
++      (Ideal.span (Set.singleton (freePrimaryPrime (data q m hm rows R F hF hrows v J).movingIdeal
++        (CanonicalCoefficientClass.fixedBaseConductor q*Ideal.span {(72:Eis)}) P.val)):Ideal Eis).IsMaximal:=
+     fun P=>freePrimaryPrime_maximal _ _ (data q m hm rows R F hF hrows v J).movingSupported P.val
+   have hjres (P:PrimeIndex (rowResidualPart J.val (maskIdeal q m F))) : j (E (Sum.inl P))=1:=by
+     change (UniqueFactorizationMonoid.normalizedFactors lengthScale).count
+@@ -547,8 +547,8 @@
+   let Em:=activeModelPrimeEquiv q hq m hm rows R F hR hF hrows v e J
+   let Es:=selectedActiveEquiv (splitIndex q hq m hm rows R F hR hF hrows v J) (reflectionSixSupport e)
+   let labels:=fun b:reflectionSixSupport e=>reflectionSixLabel (e b.val)
+-  let : ∀P:A,(Ideal.span {freePrimaryPrime D.movingIdeal (CanonicalCoefficientClass.fixedBaseConductor q*
+-      Ideal.span {(72:Eis)}) P.val}:Ideal Eis).IsMaximal:=
++  let : ∀P:A,(Ideal.span (Set.singleton (freePrimaryPrime D.movingIdeal (CanonicalCoefficientClass.fixedBaseConductor q*
++      Ideal.span {(72:Eis)}) P.val)):Ideal Eis).IsMaximal:=
+     fun P=>freePrimaryPrime_maximal _ _ D.movingSupported P.val
+   let hp:=fun P:A=>freePrimaryPrime_ne_zero _ _ D.movingSupported P.val
+   let hg:=fun P:A=>freePrimaryPrime_good _ _ D.movingSupported P.val
+--- a/OAI/NumberTheory/DirichletL/RowCompletion/ControlledPrimeStrata.lean
++++ b/OAI/NumberTheory/DirichletL/RowCompletion/ControlledPrimeStrata.lean
+@@ -301,13 +301,15 @@
+       eisLam^2*∑i,eisEmbedding (D.lift v i)/eisEmbedding (p i))=
+       -cuspFrequency n*(eisEmbedding a0/eisEmbedding c0)+
+         ∑i,-cuspFrequency n*(eisLam^2*eisEmbedding (D.lift v i)/eisEmbedding (p i)):=by
+-    simp only [Finset.mul_sum,neg_mul,mul_add]
+-    congr 1
++    rw [mul_add,Finset.mul_sum]
++    apply congrArg (fun z : ℂ => (-cuspFrequency n) * (eisEmbedding a0 / eisEmbedding c0) + z)
++    rw [Finset.mul_sum]
+     apply Finset.sum_congr rfl
+     intro i hi
+     ring
+   rw [he,AddChar.map_add_eq_mul,breveE_finset_sum]
+-  congr 1
++  apply congrArg (fun z : ℂ =>
++    ShortDraftTrace.breveE (-cuspFrequency n * (eisEmbedding a0 / eisEmbedding c0)) * z)
+   apply Finset.prod_congr rfl
+   intro i hi
+   rw [theta_lifted_phase,D.lift_residue]
+--- a/OAI/NumberTheory/DirichletL/RowCompletion/ReflectedFibers.lean
++++ b/OAI/NumberTheory/DirichletL/RowCompletion/ReflectedFibers.lean
+@@ -260,8 +260,8 @@
+   let A:=sourcePrimeSet q hq m hm rows R F hR hF hrows v B J
+   let G:=fixedFourierGeometry (reflectionConductor q) (reflectionConductor_ne_zero q hq) h
+   letI : ∀P:sourcePrimeSet q hq m hm rows R F hR hF hrows v B J,
+-      (Ideal.span {freePrimaryPrime (data q m hm rows R F hF hrows v J).movingIdeal
+-        (CanonicalCoefficientClass.fixedBaseConductor q*Ideal.span {(72:Eis)}) P.val}:Ideal Eis).IsMaximal:=
++      (Ideal.span (Set.singleton (freePrimaryPrime (data q m hm rows R F hF hrows v J).movingIdeal
++        (CanonicalCoefficientClass.fixedBaseConductor q*Ideal.span {(72:Eis)}) P.val)):Ideal Eis).IsMaximal:=
+     fun P=>freePrimaryPrime_maximal _ _ (data q m hm rows R F hF hrows v J).movingSupported P.val
+   exact @ControlledStratumArithmetic.smoothedValue A (Finset.Subtype.fintype A)
+     _ _ _ _ _ (sourceStratum q hq m hm rows R F hR hF hrows v h B J) _
+@@ -274,8 +274,10 @@
+ 
+ private lemma finset_union_image_decidableEq_eq {α β : Type*} (d₁ d₂ : DecidableEq β)
+     (t : Finset β) (f : α → β) (s : Finset α) :
+-    @Union.union (Finset β) (@Finset.instUnion β d₁) t (@Finset.image α β d₁ f s) =
+-      @Union.union (Finset β) (@Finset.instUnion β d₂) t (@Finset.image α β d₂ f s) := by
++    (letI : DecidableEq β := d₁
++     t ∪ s.image f) =
++      (letI : DecidableEq β := d₂
++       t ∪ s.image f) := by
+   cases Subsingleton.elim d₁ d₂
+   rfl
+ 
+@@ -296,12 +298,12 @@
+               sourceStratumValue q hq m hm rows R F hR hF hrows v h B J W X := by
+   let D:=data q m hm rows R F hF hrows v J
+   let : ∀P:FreePrimeIndex D.movingIdeal (CanonicalCoefficientClass.fixedBaseConductor q*Ideal.span {(72:Eis)}),
+-      (Ideal.span {freePrimaryPrime D.movingIdeal
+-        (CanonicalCoefficientClass.fixedBaseConductor q*Ideal.span {(72:Eis)}) P}:Ideal Eis).IsMaximal:=
++      (Ideal.span (Set.singleton (freePrimaryPrime D.movingIdeal
++        (CanonicalCoefficientClass.fixedBaseConductor q*Ideal.span {(72:Eis)}) P)):Ideal Eis).IsMaximal:=
+     freePrimaryPrime_maximal D.movingIdeal _ D.movingSupported
+   let (A:Finset (FreePrimeIndex D.movingIdeal (freeConductor q))) :
+-      ∀P:A,(Ideal.span {freePrimaryPrime D.movingIdeal
+-        (CanonicalCoefficientClass.fixedBaseConductor q*Ideal.span {(72:Eis)}) P.val}:Ideal Eis).IsMaximal:=
++      ∀P:A,(Ideal.span (Set.singleton (freePrimaryPrime D.movingIdeal
++        (CanonicalCoefficientClass.fixedBaseConductor q*Ideal.span {(72:Eis)}) P.val)):Ideal Eis).IsMaximal:=
+     fun P=>freePrimaryPrime_maximal D.movingIdeal _ D.movingSupported P.val
+   have hJ:J.val≠0:=hrows J.val (Finset.mem_filter.mp J.property).1
+   have hz:Ideal.span {v.val*ConcretePrimeRowBridge.idealGenerator J.val}=J.val:=by
+@@ -641,8 +643,8 @@
+   let G:=fixedFourierGeometry (reflectionConductor q) (reflectionConductor_ne_zero q hq) h
+   let E:=selectedActiveEquiv (splitIndex q hq m hm rows R F hR hF hrows v J) B
+   letI : ∀P:sourcePrimeSet q hq m hm rows R F hR hF hrows v B J,
+-      (Ideal.span {freePrimaryPrime (data q m hm rows R F hF hrows v J).movingIdeal
+-        (CanonicalCoefficientClass.fixedBaseConductor q*Ideal.span {(72:Eis)}) P.val}:Ideal Eis).IsMaximal:=
++      (Ideal.span (Set.singleton (freePrimaryPrime (data q m hm rows R F hF hrows v J).movingIdeal
++        (CanonicalCoefficientClass.fixedBaseConductor q*Ideal.span {(72:Eis)}) P.val)):Ideal Eis).IsMaximal:=
+     fun P=>freePrimaryPrime_maximal _ _ (data q m hm rows R F hF hrows v J).movingSupported P.val
+   exact ∑'x:ℕ×NonzeroDualIdeal×NonzeroDualIdeal,
+     @FixedFourierGeometry.stratumBranchTerm _ _ G A (Finset.Subtype.fintype A) _ _
