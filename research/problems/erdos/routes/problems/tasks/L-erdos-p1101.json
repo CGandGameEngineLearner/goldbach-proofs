@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1101",
   "plain_statement": {
-    "zh": "Erdős #1101 · 无给定因子数列的间隙与两种增长速度",
-    "en": "Erdős #1101 · Gaps in sifted sequences for polynomial and subexponential moduli"
+    "zh": "【难度：研究级】Erdős #1101 · 无给定因子数列的间隙与两种增长速度",
+    "en": "[Difficulty: research-level] Erdős #1101 · Gaps in sifted sequences for polynomial and subexponential moduli"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1101 。无给定因子数列的间隙与两种增长速度。",

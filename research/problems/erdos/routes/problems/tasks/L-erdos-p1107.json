@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1107",
   "plain_statement": {
-    "zh": "Erdős #1107 · 用至多 r 加一项幂满数表示大整数",
-    "en": "Erdős #1107 · Representing large integers by at most r plus one powerful summands"
+    "zh": "【难度：研究级】Erdős #1107 · 用至多 r 加一项幂满数表示大整数",
+    "en": "[Difficulty: research-level] Erdős #1107 · Representing large integers by at most r plus one powerful summands"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1107 。用至多 r 加一项幂满数表示大整数。",

@@ -2,8 +2,8 @@
   "id": "L-erdos-p810",
   "statement": "letI := Classical.propDecidable;\nopen Filter in\nlet PairwiseDistinct4 {α : Type _} (a b c d : α) : Prop :=\n  a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d;\nlet IsC4 {n : ℕ} (G : SimpleGraph (Fin n)) (a b c d : Fin n) : Prop :=\n  PairwiseDistinct4 a b c d ∧\n    G.Adj a b ∧ G.Adj b c ∧ G.Adj c d ∧ G.Adj d a;\nlet C4RainbowColoring {n : ℕ} (G : SimpleGraph (Fin n))\n    (color : Fin n → Fin n → Fin n) : Prop :=\n  (∀ a b, G.Adj a b → color a b = color b a) ∧\n    ∀ a b c d, IsC4 G a b c d →\n      PairwiseDistinct4 (color a b) (color b c) (color c d) (color d a);\n∃ ε > 0, ∀ᶠ n in atTop,\n    ∃ G : SimpleGraph (Fin n), ∃ color : Fin n → Fin n → Fin n,\n      ε * (n : ℝ) ^ 2 ≤ (G.edgeSet.ncard : ℝ) ∧ C4RainbowColoring G color",
   "plain_statement": {
-    "zh": "Erdős #810 · 稠密图的结构",
-    "en": "Erdős #810 · Main statement (erdos_810)"
+    "zh": "【难度：研究级】Erdős #810 · 稠密图的结构",
+    "en": "[Difficulty: research-level] Erdős #810 · Main statement (erdos_810)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/810 。固定来源中的 erdos_810 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p87",
   "plain_statement": {
-    "zh": "Erdős #87 · 色数与图的对角 Ramsey 数",
-    "en": "Erdős #87 · Chromatic number and diagonal graph Ramsey numbers"
+    "zh": "【难度：研究级】Erdős #87 · 色数与图的对角 Ramsey 数",
+    "en": "[Difficulty: research-level] Erdős #87 · Chromatic number and diagonal graph Ramsey numbers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/87 。色数与图的对角 Ramsey 数。",

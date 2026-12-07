@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p417",
   "plain_statement": {
-    "zh": "Erdős #417 · 两种欧拉函数值计数之比",
-    "en": "Erdős #417 · Ratio of two counts of distinct totient values"
+    "zh": "【难度：研究级】Erdős #417 · 两种欧拉函数值计数之比",
+    "en": "[Difficulty: research-level] Erdős #417 · Ratio of two counts of distinct totient values"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/417 。两种欧拉函数值计数之比。",

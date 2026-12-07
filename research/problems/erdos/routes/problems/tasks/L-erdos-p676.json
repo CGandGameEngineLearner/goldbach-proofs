@@ -2,8 +2,8 @@
   "id": "L-erdos-p676",
   "statement": "open Filter in\n∀ᶠ n in atTop,\n    ∃ a p b : ℕ, p.Prime ∧ 1 ≤ a ∧ b < p ∧ n = a * p ^ 2 + b",
   "plain_statement": {
-    "zh": "Erdős #676 · 平方素因子与短余项",
-    "en": "Erdős #676 · Is every sufficiently large integer of the form $ap^2+b$ for some prime $p$ and integers $a \\geq 1$ and $0 \\leq b < p$?"
+    "zh": "【难度：研究级】Erdős #676 · 平方素因子与短余项",
+    "en": "[Difficulty: research-level] Erdős #676 · Is every sufficiently large integer of the form $ap^2+b$ for some prime $p$ and integers $a \\geq 1$ and $0 \\leq b < p$?"
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_676。参与者按领取回执中的完整声明作答。",

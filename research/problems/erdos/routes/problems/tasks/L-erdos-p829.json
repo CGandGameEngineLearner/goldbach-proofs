@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p829",
   "plain_statement": {
-    "zh": "Erdős #829 · 两个立方数的加法表示数",
-    "en": "Erdős #829 · The number of representations as a sum of two cubes"
+    "zh": "【难度：研究级】Erdős #829 · 两个立方数的加法表示数",
+    "en": "[Difficulty: research-level] Erdős #829 · The number of representations as a sum of two cubes"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/829 。两个立方数的加法表示数。",

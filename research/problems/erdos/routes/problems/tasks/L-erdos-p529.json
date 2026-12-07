@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p529",
   "plain_statement": {
-    "zh": "Erdős #529 · 自避格路的平均末端距离",
-    "en": "Erdős #529 · Mean end-to-end distance of self-avoiding lattice walks"
+    "zh": "【难度：研究级】Erdős #529 · 自避格路的平均末端距离",
+    "en": "[Difficulty: research-level] Erdős #529 · Mean end-to-end distance of self-avoiding lattice walks"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/529 。自避格路的平均末端距离。",

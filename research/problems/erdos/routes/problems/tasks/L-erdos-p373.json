@@ -2,8 +2,8 @@
   "id": "L-erdos-p373",
   "statement": "letI := Classical.propDecidable;\nopen scoped Nat in\nlet S : Set (ℕ × List ℕ) :=\n  {(n, l) | n ! = (l.map Nat.factorial).prod ∧ l.Pairwise (· ≥ ·)\n    ∧ l.headI < (n - 1 : ℕ) ∧ ∀ a ∈ l, 1 < a };\nS.Finite",
   "plain_statement": {
-    "zh": "Erdős #373 · 阶乘的阶乘乘积分解",
-    "en": "Erdős #373 · Show that the equation `n!=a_1!a_2!···a_k!`, with `n−1 > a_1 ≥ a_2 ≥ ··· ≥ a_k`, has only finitely many solutions."
+    "zh": "【难度：研究级】Erdős #373 · 阶乘的阶乘乘积分解",
+    "en": "[Difficulty: research-level] Erdős #373 · Show that the equation `n!=a_1!a_2!···a_k!`, with `n−1 > a_1 ≥ a_2 ≥ ··· ≥ a_k`, has only finitely many solutions."
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/373 。固定来源中的 erdos_373 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

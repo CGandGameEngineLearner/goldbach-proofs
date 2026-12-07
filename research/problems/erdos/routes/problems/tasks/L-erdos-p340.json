@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p340",
   "plain_statement": {
-    "zh": "Erdős #340 · 贪心西顿序列计数函数的增长指数",
-    "en": "Erdős #340 · The growth exponent of the greedy Sidon counting function"
+    "zh": "【难度：研究级】Erdős #340 · 贪心西顿序列计数函数的增长指数",
+    "en": "[Difficulty: research-level] Erdős #340 · The growth exponent of the greedy Sidon counting function"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/340 。贪心西顿序列计数函数的增长指数。",

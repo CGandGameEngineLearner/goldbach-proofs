@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p530",
   "plain_statement": {
-    "zh": "Erdős #530 · 实数集内最大西顿子集的渐近大小",
-    "en": "Erdős #530 · Asymptotic size of guaranteed Sidon subsets of real sets"
+    "zh": "【难度：研究级】Erdős #530 · 实数集内最大西顿子集的渐近大小",
+    "en": "[Difficulty: research-level] Erdős #530 · Asymptotic size of guaranteed Sidon subsets of real sets"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/530 。实数集内最大西顿子集的渐近大小。",

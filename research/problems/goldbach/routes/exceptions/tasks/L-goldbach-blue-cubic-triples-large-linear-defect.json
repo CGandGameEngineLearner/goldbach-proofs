@@ -2,8 +2,8 @@
   "id": "L-goldbach-blue-cubic-triples-large-linear-defect",
   "statement": "by\n  classical\n  exact ∀ P : Polynomial ℤ, P.natDegree = 3 → ∀ ε : ℝ, 0 < ε →\n    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 M →\n      let wt := fun (x : Fin 3 → (↥A)) => ∑ i, P.eval ((x i : ℕ) : ℤ)\n      let lin := fun (x : Fin 3 → (↥A)) => ∑ i, ((x i : ℕ) : ℤ)\n      let triples := (Finset.univ : Finset ((Fin 3 → (↥A)) × (Fin 3 → (↥A))))\n      ((triples.filter (fun z => wt z.1 = wt z.2 ∧\n        (∀ i j, z.1 i ≠ z.2 j) ∧ (M : ℝ)^(1/4 : ℝ) <\n          ((lin z.1 - lin z.2).natAbs : ℝ))).card : ℝ) ≤\n        C * (M : ℝ)^(1/4 + ε) * (A.card : ℝ)^3",
   "plain_statement": {
-    "zh": "蓝队 · 控制大指标和差的三次等和三元组",
-    "en": "Blue · Bound cubic triple collisions with large differences of index sums"
+    "zh": "【难度：研究级】蓝队 · 控制大指标和差的三次等和三元组",
+    "en": "[Difficulty: research-level] Blue · Bound cubic triple collisions with large differences of index sums"
   },
   "brief": {
     "zh": "固定整系数三次多项式 P 与任意 A⊆[1,M]。两组有序三元组的 P 值等和、无共享指标，且指标和差的绝对值大于 M^(1/4)。将其计数压到 C M^(1/4+ε)|A|³。平移并缩放去掉二次项。用三对和的乘积恒等式，将两边乘积之差写成指标和差 h 与一个二次式的乘积，再研究跨 h 的约数平均。 Hughes–Wooley 定理 4.1 与除数四阶矩插值得到 Oε(M^(1/2+ε)|A|³)，直接使用非零差值纤维也给 Oε(M^ε|A|⁴)。用已证固定指标和差界支付 O(M^(1/4)) 个小差切片，用 #4392 的二元碰撞界支付共享指标，即得全六阶矩 Oε(M^(1/4+ε)|A|³)。结合两条旧界，当 |A|≥M^(1/4+η) 且 η>0 固定时取得幂节省。代入 Althöfer 等的式 (4.7)，取 q=6、b=1/4，三次目标无加数限制的例外指数由 5/8 降到 7/12。父题还需去掉 M^(1/4) 并处理更高次数。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",

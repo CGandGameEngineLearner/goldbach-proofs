@@ -2,8 +2,8 @@
   "id": "L-erdos-p813",
   "statement": "open Filter Asymptotics in\nlet EverySevenHasTriangle {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=\n  ∀ S : Finset (Fin n), S.card = 7 → ∃ t ⊆ S, G.IsNClique 3 t;\nlet h (n : ℕ) : ℕ :=\n  sInf {k : ℕ | ∃ G : SimpleGraph (Fin n), EverySevenHasTriangle G ∧ G.cliqueNum = k};\n∃ c₁ > (0 : ℝ), ∃ c₂ > (0 : ℝ),\n      (fun n : ℕ ↦ (n : ℝ) ^ (1 / 3 + c₁ : ℝ)) =O[atTop] (fun n ↦ (h n : ℝ)) ∧\n        (fun n : ℕ ↦ (h n : ℝ)) =O[atTop] (fun n : ℕ ↦ (n : ℝ) ^ (1 / 2 - c₂ : ℝ))",
   "plain_statement": {
-    "zh": "Erdős #813 · 局部三角形条件下的团数",
-    "en": "Erdős #813 · Main statement erdos_813"
+    "zh": "【难度：研究级】Erdős #813 · 局部三角形条件下的团数",
+    "en": "[Difficulty: research-level] Erdős #813 · Main statement erdos_813"
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_813。参与者按领取回执中的完整声明作答。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p954",
   "plain_statement": {
-    "zh": "Erdős #954 · 罗森序列的二元和计数误差",
-    "en": "Erdős #954 · Pair-sum counting errors for Rosen’s sequence"
+    "zh": "【难度：研究级】Erdős #954 · 罗森序列的二元和计数误差",
+    "en": "[Difficulty: research-level] Erdős #954 · Pair-sum counting errors for Rosen’s sequence"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/954 。罗森序列的二元和计数误差。",

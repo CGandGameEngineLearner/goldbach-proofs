@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p86",
   "plain_statement": {
-    "zh": "Erdős #86 · 超立方体稠密子图中的四圈",
-    "en": "Erdős #86 · Four-cycles in dense hypercube subgraphs"
+    "zh": "【难度：研究级】Erdős #86 · 超立方体稠密子图中的四圈",
+    "en": "[Difficulty: research-level] Erdős #86 · Four-cycles in dense hypercube subgraphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/86 。超立方体稠密子图中的四圈。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p929",
   "plain_statement": {
-    "zh": "Erdős #929 · 由小素因子覆盖整段整数的阈值",
-    "en": "Erdős #929 · Small prime divisor threshold for blocks of consecutive integers"
+    "zh": "【难度：研究级】Erdős #929 · 由小素因子覆盖整段整数的阈值",
+    "en": "[Difficulty: research-level] Erdős #929 · Small prime divisor threshold for blocks of consecutive integers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/929 。由小素因子覆盖整段整数的阈值。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p137",
   "plain_statement": {
-    "zh": "Erdős #137 · 连续正整数之积能否为强数",
-    "en": "Erdős #137 · Powerful products of consecutive positive integers"
+    "zh": "【难度：研究级】Erdős #137 · 连续正整数之积能否为强数",
+    "en": "[Difficulty: research-level] Erdős #137 · Powerful products of consecutive positive integers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/137 。连续正整数之积能否为强数。",

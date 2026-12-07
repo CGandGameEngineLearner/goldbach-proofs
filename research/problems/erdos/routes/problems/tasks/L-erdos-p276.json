@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p276",
   "plain_statement": {
-    "zh": "Erdős #276 · 全由合数组成的卢卡斯型序列",
-    "en": "Erdős #276 · Lucas sequences consisting entirely of composites"
+    "zh": "【难度：研究级】Erdős #276 · 全由合数组成的卢卡斯型序列",
+    "en": "[Difficulty: research-level] Erdős #276 · Lucas sequences consisting entirely of composites"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/276 。全由合数组成的卢卡斯型序列。",

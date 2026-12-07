@@ -2,8 +2,8 @@
   "id": "L-erdos-p9",
   "statement": "(\nletI := Classical.propDecidable;\nlet exceptional := fun m : ℕ => Odd m ∧ ¬ ∃ p k l : ℕ, Nat.Prime p ∧ m = p + 2^k + 2^l;\n∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, ∃ n : ℕ, N < n ∧\n  δ * (n : ℝ) ≤ (((Finset.Icc 1 n).filter exceptional).card : ℝ)\n)",
   "plain_statement": {
-    "zh": "Erdős #9 · 不能表示为素数加两个二次幂的奇数的上密度",
-    "en": "Erdős #9 · Upper density of odd exceptions to a prime plus two powers of two"
+    "zh": "【难度：研究级】Erdős #9 · 不能表示为素数加两个二次幂的奇数的上密度",
+    "en": "[Difficulty: research-level] Erdős #9 · Upper density of odd exceptions to a prime plus two powers of two"
   },
   "brief": {
     "zh": "问是否存在固定的正比例，使任意大的初始区间中都有达到该比例的例外数。例外数是不能写成一个素数与两个二次幂之和的正奇数。",

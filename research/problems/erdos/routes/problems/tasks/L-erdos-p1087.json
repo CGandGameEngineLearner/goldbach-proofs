@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1087",
   "plain_statement": {
-    "zh": "Erdős #1087 · 平面点集内有重复距离的四元组",
-    "en": "Erdős #1087 · Four-point subsets with repeated distances in the plane"
+    "zh": "【难度：研究级】Erdős #1087 · 平面点集内有重复距离的四元组",
+    "en": "[Difficulty: research-level] Erdős #1087 · Four-point subsets with repeated distances in the plane"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1087 。平面点集内有重复距离的四元组。",

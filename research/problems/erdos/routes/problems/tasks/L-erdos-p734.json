@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p734",
   "plain_statement": {
-    "zh": "Erdős #734 · 限制同尺寸区组数的成对平衡设计",
-    "en": "Erdős #734 · Pairwise balanced designs with bounded block-size multiplicities"
+    "zh": "【难度：研究级】Erdős #734 · 限制同尺寸区组数的成对平衡设计",
+    "en": "[Difficulty: research-level] Erdős #734 · Pairwise balanced designs with bounded block-size multiplicities"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/734 。限制同尺寸区组数的成对平衡设计。",

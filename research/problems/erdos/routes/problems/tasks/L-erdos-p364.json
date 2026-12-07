@@ -2,8 +2,8 @@
   "id": "L-erdos-p364",
   "statement": "(\nletI := Classical.propDecidable;\nopen Nat in\nlet Powerful (n : ℕ) : Prop := ∀ p ∈ n.primeFactors, p^2 ∣ n;\n¬ ∃ (n : ℕ), Powerful n ∧ Powerful (n + 1) ∧ Powerful (n + 2)\n)",
   "plain_statement": {
-    "zh": "Erdős #364 · 三个连续强幂数",
-    "en": "Erdős #364 · There is no consecutive triple of powerful numbers."
+    "zh": "【难度：研究级】Erdős #364 · 三个连续强幂数",
+    "en": "[Difficulty: research-level] Erdős #364 · There is no consecutive triple of powerful numbers."
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/364 。请按固定来源的量词和条件完成主命题。",

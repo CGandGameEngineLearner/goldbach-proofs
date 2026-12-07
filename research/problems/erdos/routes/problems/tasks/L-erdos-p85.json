@@ -2,8 +2,8 @@
   "id": "L-erdos-p85",
   "statement": "(\nletI := Classical.propDecidable;\nopen SimpleGraph Finset Filter in\nlet f (n : ℕ) : ℕ :=\n  open scoped Classical in\n  sInf {k : ℕ | ∀ (G : SimpleGraph (Fin n)), G.minDegree ≥ k → (cycleGraph 4) ⊑ G};\n∀ᶠ n in atTop, f n ≤ f (n + 1)\n)",
   "plain_statement": {
-    "zh": "Erdős #85 · 最小度条件下的图极值函数",
-    "en": "Erdős #85 · Is it true that, for all large $n$, $f(n + 1) \\ge f(n)$?"
+    "zh": "【难度：研究级】Erdős #85 · 最小度条件下的图极值函数",
+    "en": "[Difficulty: research-level] Erdős #85 · Is it true that, for all large $n$, $f(n + 1) \\ge f(n)$?"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/85 。请按固定来源的量词和条件完成主命题。",

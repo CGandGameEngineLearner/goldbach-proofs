@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1073",
   "plain_statement": {
-    "zh": "Erdős #1073 · 整除阶乘加一的合数计数",
-    "en": "Erdős #1073 · Counting composite divisors of factorials plus one"
+    "zh": "【难度：研究级】Erdős #1073 · 整除阶乘加一的合数计数",
+    "en": "[Difficulty: research-level] Erdős #1073 · Counting composite divisors of factorials plus one"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1073 。整除阶乘加一的合数计数。",

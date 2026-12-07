@@ -1,8 +1,8 @@
 {
   "id": "L-goldbach-b12-secondary-vaughan-bilateral",
   "plain_statement": {
-    "zh": "B12 双侧二次 Vaughan 余项",
-    "en": "B12 bilateral secondary Vaughan residual"
+    "zh": "【难度：研究级】B12 双侧二次 Vaughan 余项",
+    "en": "[Difficulty: research-level] B12 bilateral secondary Vaughan residual"
   },
   "brief": {
     "zh": "只在两侧替换长权为二次 Vaughan 余项，两份冻结短权和逐偶数的目标都保留。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p562",
   "plain_statement": {
-    "zh": "Erdős #562 · 一致超图 Ramsey 数的迭代对数",
-    "en": "Erdős #562 · Iterated logarithms of uniform hypergraph Ramsey numbers"
+    "zh": "【难度：研究级】Erdős #562 · 一致超图 Ramsey 数的迭代对数",
+    "en": "[Difficulty: research-level] Erdős #562 · Iterated logarithms of uniform hypergraph Ramsey numbers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/562 。一致超图 Ramsey 数的迭代对数。",

@@ -2,8 +2,8 @@
   "id": "L-erdos-p693",
   "statement": "open Filter in\nlet divisorWindowSet (k n : ℕ) : Finset ℕ :=\n  (Finset.Icc n (n ^ k)).filter fun x ↦\n    ((Finset.Ioo n (2 * n)).filter fun d ↦ d ∣ x).Nonempty;\nlet ConsecutiveIn (A : Finset ℕ) (x y : ℕ) : Prop :=\n  x ∈ A ∧ y ∈ A ∧ x < y ∧\n    ∀ z, z ∈ A → x < z → z < y → False;\nlet MaxGapAtMost (A : Finset ℕ) (B : ℝ) : Prop :=\n  ∀ x y, ConsecutiveIn A x y → (y - x : ℝ) ≤ B;\n∃ C : ℕ, ∀ k ≥ 2, ∀ᶠ n in atTop,\n    MaxGapAtMost (divisorWindowSet k n) ((Real.log (n : ℝ)) ^ C)",
   "plain_statement": {
-    "zh": "Erdős #693 · 约数窗口的最大间隔",
-    "en": "Erdős #693 · Main statement erdos_693"
+    "zh": "【难度：研究级】Erdős #693 · 约数窗口的最大间隔",
+    "en": "[Difficulty: research-level] Erdős #693 · Main statement erdos_693"
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_693。参与者按领取回执中的完整声明作答。",

@@ -2,8 +2,8 @@
   "id": "L-erdos-p820-v2",
   "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet H (n : ℕ) := sInf {l : ℕ | ∃ k : ℕ, 2 ≤ k ∧ k<l ∧ Nat.Coprime (k^n-1) (l^n-1)};\nlet K (n : ℕ) := sInf {k : ℕ | 2 ≤ k ∧ Nat.Coprime (k^n-1) (2^n-1)};\nlet bound (n : ℕ) (c : ℝ) := Real.exp ((n : ℝ)^(c/Real.log (Real.log n)));\n{n : ℕ | H n=3}.Infinite ∧\n  (∃ c > (0 : ℝ), ∀ ε > (0 : ℝ), (∃ᶠ n : ℕ in atTop, bound n (c-ε) < H n) ∧\n    ∀ᶠ n : ℕ in atTop, (H n : ℝ) < bound n (c+ε)) ∧\n  (∃ c > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ᶠ n : ℕ in atTop, (K n : ℝ) < bound n (c+ε))\n)",
   "plain_statement": {
-    "zh": "Erdős #820 · 互素幂差的最小底数及其增长界",
-    "en": "Erdős #820 · Least bases for coprime shifted powers and their growth bounds"
+    "zh": "【难度：研究级】Erdős #820 · 互素幂差的最小底数及其增长界",
+    "en": "[Difficulty: research-level] Erdős #820 · Least bases for coprime shifted powers and their growth bounds"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/820 。互素幂差的最小底数及其增长界。历史任务 L-erdos-p820 仍保留其原声明。",

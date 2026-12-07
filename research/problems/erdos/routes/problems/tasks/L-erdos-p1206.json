@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1206",
   "plain_statement": {
-    "zh": "Erdős #1206 · 有限立方数列和正密度立方子列中的西顿集",
-    "en": "Erdős #1206 · Sidon subsets of finite cube sequences and cubes of positive-density sets"
+    "zh": "【难度：研究级】Erdős #1206 · 有限立方数列和正密度立方子列中的西顿集",
+    "en": "[Difficulty: research-level] Erdős #1206 · Sidon subsets of finite cube sequences and cubes of positive-density sets"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1206 。有限立方数列和正密度立方子列中的西顿集。",

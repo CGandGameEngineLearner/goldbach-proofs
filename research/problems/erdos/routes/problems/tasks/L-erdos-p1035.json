@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1035",
   "plain_statement": {
-    "zh": "Erdős #1035 · 高最小度图中的超立方体",
-    "en": "Erdős #1035 · Hypercubes in graphs of high minimum degree"
+    "zh": "【难度：研究级】Erdős #1035 · 高最小度图中的超立方体",
+    "en": "[Difficulty: research-level] Erdős #1035 · Hypercubes in graphs of high minimum degree"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1035 。高最小度图中的超立方体。",

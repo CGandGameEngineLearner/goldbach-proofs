@@ -2,8 +2,8 @@
   "id": "L-erdos-p114",
   "statement": "letI := Classical.propDecidable;\nopen Polynomial MeasureTheory Filter in\nlet lemniscate (p : ℂ[X]) : Set ℂ := {z | ‖p.eval z‖ = 1};\nlet lemniscateLength (p : ℂ[X]) : ENNReal := μH[1] (lemniscate p);\n∀ n : ℕ, 1 ≤ n → ∀ p : ℂ[X], p.Monic → p.natDegree = n →\n      lemniscateLength p ≤ lemniscateLength (X ^ n - 1)",
   "plain_statement": {
-    "zh": "Erdős #114 · 首一多项式的等模曲线",
-    "en": "Erdős #114 · Main statement (erdos_114)"
+    "zh": "【难度：研究级】Erdős #114 · 首一多项式的等模曲线",
+    "en": "[Difficulty: research-level] Erdős #114 · Main statement (erdos_114)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/114 。固定来源中的 erdos_114 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

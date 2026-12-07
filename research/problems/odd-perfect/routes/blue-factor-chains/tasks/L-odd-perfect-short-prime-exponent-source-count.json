@@ -2,8 +2,8 @@
   "id": "L-odd-perfect-short-prime-exponent-source-count",
   "statement": "by\n  classical\n  exact\n    let sigma := fun m : ℕ => m.divisors.sum id\n    let incoming := fun (n q : ℕ) => n.primeFactors.filter fun p =>\n      p ≠ q ∧ q ∣ sigma (p ^ n.factorization p)\n    let degree := fun (p q : ℕ) => orderOf (p : ZMod q)\n    let sources := fun (l n : ℕ) =>\n      n.primeFactors.filter fun p => l ∣ n.factorization p + 1\n    let targets := fun (l n : ℕ) => n.primeFactors.filter fun q =>\n      ∃ p ∈ sources l n, q ∣ sigma (p ^ (l - 1))\n    ∀ l : ℕ, l.Prime → 2 < l → ∃ K : ℕ, 0 < K ∧\n      ∀ n : ℕ, Odd n → n.Perfect → (sources l n).card ≤ K * ((targets l n).card + 1)",
   "plain_statement": {
-    "zh": "蓝队 · 短素数指数的源素因子能否按目标数线性计数？",
-    "en": "Blue · Count sources with a short prime divisor of the exponent index"
+    "zh": "【难度：研究级】蓝队 · 短素数指数的源素因子能否按目标数线性计数？",
+    "en": "[Difficulty: research-level] Blue · Count sources with a short prime divisor of the exponent index"
   },
   "brief": {
     "zh": "固定奇素数 ℓ。取所有 ℓ∣aₚ+1 的源 p，记 U_ℓ 为这些源的 Φ_ℓ(p) 的不同素因子并集。求源的总数 ≤K_ℓ(1+|U_ℓ|)。在圆分域中先用两条共轭 p−ζ、p−ζ² 写成 S 单位方程，再保留同一奇完全数的赋值容量和各行的原始除数。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",

@@ -2,8 +2,8 @@
   "id": "L-erdos-p383",
   "statement": "letI := Classical.propDecidable;\n∀ k, {p : ℕ | p.Prime ∧ Nat.maxPrimeFac (∏ i ∈ Finset.Icc 0 k, (p ^ 2 + i)) = p}.Infinite",
   "plain_statement": {
-    "zh": "Erdős #383 · 连续整数乘积的最大素因子",
-    "en": "Erdős #383 · Is it true that for every $k$ there are infinitely many primes $p$ such that the largest prime divisor of $$ \\prod_{i = 0}^k (p ^ 2 + i) $$ is $p$?"
+    "zh": "【难度：研究级】Erdős #383 · 连续整数乘积的最大素因子",
+    "en": "[Difficulty: research-level] Erdős #383 · Is it true that for every $k$ there are infinitely many primes $p$ such that the largest prime divisor of $$ \\prod_{i = 0}^k (p ^ 2 + i) $$ is $p$?"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/383 。固定来源中的 erdos_383 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

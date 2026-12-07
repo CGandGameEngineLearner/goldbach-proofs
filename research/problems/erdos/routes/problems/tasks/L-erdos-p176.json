@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p176",
   "plain_statement": {
-    "zh": "Erdős #176 · 二着色中等差数列差异的三个指数上界",
-    "en": "Erdős #176 · Three exponential bounds for discrepancy on arithmetic progressions"
+    "zh": "【难度：研究级】Erdős #176 · 二着色中等差数列差异的三个指数上界",
+    "en": "[Difficulty: research-level] Erdős #176 · Three exponential bounds for discrepancy on arithmetic progressions"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/176 。二着色中等差数列差异的三个指数上界。 偏差目标 ck 在 c>1 时无法达到；声明还包括 0<c≤1、常数 2 和 √k 的指数界。",

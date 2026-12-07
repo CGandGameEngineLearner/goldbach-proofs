@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p357",
   "plain_statement": {
-    "zh": "Erdős #357 · 不同连续区间和所允许的序列长度",
-    "en": "Erdős #357 · Lengths of increasing sequences with distinct interval sums"
+    "zh": "【难度：研究级】Erdős #357 · 不同连续区间和所允许的序列长度",
+    "en": "[Difficulty: research-level] Erdős #357 · Lengths of increasing sequences with distinct interval sums"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/357 。不同连续区间和所允许的序列长度。",

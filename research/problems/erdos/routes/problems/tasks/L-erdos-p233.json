@@ -2,8 +2,8 @@
   "id": "L-erdos-p233",
   "statement": "open Filter Real in\nlet primeGap (n : ℕ) : ℕ := (n + 1).nth Nat.Prime - n.nth Nat.Prime;\n(fun N => ((∑ n ∈ Finset.range N, (primeGap n) ^ 2) : ℝ)) =O[atTop] fun N => N * (log N)^2",
   "plain_statement": {
-    "zh": "Erdős #233 · 素数间隔平方和",
-    "en": "Erdős #233 · A conjecture by Heath-Brown: The sum of squares of the first $N$ gaps between consecutive primes behaves like $N * (log N)^2$."
+    "zh": "【难度：研究级】Erdős #233 · 素数间隔平方和",
+    "en": "[Difficulty: research-level] Erdős #233 · A conjecture by Heath-Brown: The sum of squares of the first $N$ gaps between consecutive primes behaves like $N * (log N)^2$."
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_233。参与者按领取回执中的完整声明作答。",

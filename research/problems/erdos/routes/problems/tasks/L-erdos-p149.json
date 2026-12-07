@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p149",
   "plain_statement": {
-    "zh": "Erdős #149 · 图的强边色数与最大度",
-    "en": "Erdős #149 · Strong edge coloring and maximum degree"
+    "zh": "【难度：研究级】Erdős #149 · 图的强边色数与最大度",
+    "en": "[Difficulty: research-level] Erdős #149 · Strong edge coloring and maximum degree"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/149 。图的强边色数与最大度。",

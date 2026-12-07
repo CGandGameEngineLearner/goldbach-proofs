@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p679",
   "plain_statement": {
-    "zh": "Erdős #679 · 向后平移的素因子个数",
-    "en": "Erdős #679 · Distinct prime factors of backward shifts"
+    "zh": "【难度：研究级】Erdős #679 · 向后平移的素因子个数",
+    "en": "[Difficulty: research-level] Erdős #679 · Distinct prime factors of backward shifts"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/679 。向后平移的素因子个数。",

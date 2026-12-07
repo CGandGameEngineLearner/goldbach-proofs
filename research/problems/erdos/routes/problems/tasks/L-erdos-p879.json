@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p879",
   "plain_statement": {
-    "zh": "Erdős #879 · 两两互素子集的最大和与素因子数",
-    "en": "Erdős #879 · Maximum sums of pairwise coprime sets and prime factors of their elements"
+    "zh": "【难度：研究级】Erdős #879 · 两两互素子集的最大和与素因子数",
+    "en": "[Difficulty: research-level] Erdős #879 · Maximum sums of pairwise coprime sets and prime factors of their elements"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/879 。两两互素子集的最大和与素因子数。",

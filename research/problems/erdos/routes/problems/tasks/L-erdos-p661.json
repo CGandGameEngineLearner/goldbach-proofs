@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p661",
   "plain_statement": {
-    "zh": "Erdős #661 · 两个等大平面点集之间的不同距离数",
-    "en": "Erdős #661 · Distinct cross-distances between equally large planar sets"
+    "zh": "【难度：研究级】Erdős #661 · 两个等大平面点集之间的不同距离数",
+    "en": "[Difficulty: research-level] Erdős #661 · Distinct cross-distances between equally large planar sets"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/661 。两个等大平面点集之间的不同距离数。",

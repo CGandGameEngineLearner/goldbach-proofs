@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1072",
   "plain_statement": {
-    "zh": "Erdős #1072 · 使阶乘余负一的最小指标",
-    "en": "Erdős #1072 · First factorial congruent to minus one modulo a prime"
+    "zh": "【难度：研究级】Erdős #1072 · 使阶乘余负一的最小指标",
+    "en": "[Difficulty: research-level] Erdős #1072 · First factorial congruent to minus one modulo a prime"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1072 。使阶乘余负一的最小指标。",

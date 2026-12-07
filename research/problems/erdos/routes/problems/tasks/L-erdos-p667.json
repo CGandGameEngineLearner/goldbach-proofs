@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p667",
   "plain_statement": {
-    "zh": "Erdős #667 · 局部边数条件下的团增长指数",
-    "en": "Erdős #667 · Clique growth exponents under local edge constraints"
+    "zh": "【难度：研究级】Erdős #667 · 局部边数条件下的团增长指数",
+    "en": "[Difficulty: research-level] Erdős #667 · Clique growth exponents under local edge constraints"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/667 。局部边数条件下的团增长指数。",

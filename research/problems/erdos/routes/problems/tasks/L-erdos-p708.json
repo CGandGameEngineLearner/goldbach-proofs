@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p708",
   "plain_statement": {
-    "zh": "Erdős #708 · 区间内整除乘积所需的元素数",
-    "en": "Erdős #708 · The number of selected interval elements needed for divisibility of products"
+    "zh": "【难度：研究级】Erdős #708 · 区间内整除乘积所需的元素数",
+    "en": "[Difficulty: research-level] Erdős #708 · The number of selected interval elements needed for divisibility of products"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/708 。区间内整除乘积所需的元素数。 原文求最多要选多少个元素。若逐字要求对所有输入恰选同一个数，长度 n+1 的短区间与其他需要 (2−o(1))n 个元素的例子相冲突。声明同时包含这个区别与两个原猜想的上界。",

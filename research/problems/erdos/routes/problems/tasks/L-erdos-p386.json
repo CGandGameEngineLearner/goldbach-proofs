@@ -2,8 +2,8 @@
   "id": "L-erdos-p386",
   "statement": "letI := Classical.propDecidable;\nopen Nat in\n∃ᶠ n in .atTop, ∃ k ≥ 2,\n      k ≤ n - 2 ∧ ∃ p q : ℕ, n.choose k = ∏ i ∈ .Ico p q, nth Nat.Prime i",
   "plain_statement": {
-    "zh": "Erdős #386 · 连续素数乘积与二项式系数",
-    "en": "Erdős #386 · Main statement (erdos_386)"
+    "zh": "【难度：研究级】Erdős #386 · 连续素数乘积与二项式系数",
+    "en": "[Difficulty: research-level] Erdős #386 · Main statement (erdos_386)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/386 。固定来源中的 erdos_386 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

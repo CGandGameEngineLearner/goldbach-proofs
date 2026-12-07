@@ -1,8 +1,8 @@
 {
   "id": "L-goldbach-b13-nondividing-residue-inner",
   "plain_statement": {
-    "zh": "B13 已核验余数归约的内区偏差",
-    "en": "B13 inner discrepancy of the checked residue reduction"
+    "zh": "【难度：研究级】B13 已核验余数归约的内区偏差",
+    "en": "[Difficulty: research-level] B13 inner discrepancy of the checked residue reduction"
   },
   "brief": {
     "zh": "保留已核验非整除余数归约的两个内区词。估计各窗口带符号误差的总和。",

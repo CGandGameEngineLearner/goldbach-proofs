@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p919",
   "plain_statement": {
-    "zh": "Erdős #919 · 序数平方上子图的色数",
-    "en": "Erdős #919 · Chromatic cardinals on the square of the second uncountable ordinal"
+    "zh": "【难度：研究级】Erdős #919 · 序数平方上子图的色数",
+    "en": "[Difficulty: research-level] Erdős #919 · Chromatic cardinals on the square of the second uncountable ordinal"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/919 。序数平方上子图的色数。",

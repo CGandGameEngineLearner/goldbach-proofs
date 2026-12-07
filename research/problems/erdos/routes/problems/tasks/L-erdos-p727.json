@@ -2,8 +2,8 @@
   "id": "L-erdos-p727",
   "statement": "letI := Classical.propDecidable;\nopen scoped Nat in\n∀ k ≥ 2,\n    Set.Infinite {n : ℕ | (Nat.factorial (n + k)) ^ 2 ∣ Nat.factorial (2 * n)}",
   "plain_statement": {
-    "zh": "Erdős #727 · 阶乘平方的整除性",
-    "en": "Erdős #727 · Let $k ≥ 2$. Does $((n+k)!)^2∣(2n)!$ hold for infinitely many $n$?"
+    "zh": "【难度：研究级】Erdős #727 · 阶乘平方的整除性",
+    "en": "[Difficulty: research-level] Erdős #727 · Let $k ≥ 2$. Does $((n+k)!)^2∣(2n)!$ hold for infinitely many $n$?"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/727 。固定来源中的 erdos_727 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

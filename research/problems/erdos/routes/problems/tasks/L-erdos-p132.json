@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p132",
   "plain_statement": {
-    "zh": "Erdős #132 · 出现至多 n 次的平面距离",
-    "en": "Erdős #132 · Planar distances of multiplicity at most n"
+    "zh": "【难度：研究级】Erdős #132 · 出现至多 n 次的平面距离",
+    "en": "[Difficulty: research-level] Erdős #132 · Planar distances of multiplicity at most n"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/132 。出现至多 n 次的平面距离。",

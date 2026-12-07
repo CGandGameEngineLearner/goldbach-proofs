@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1106",
   "plain_statement": {
-    "zh": "Erdős #1106 · 整数分拆数乘积的素因子",
-    "en": "Erdős #1106 · Prime factors of products of partition numbers"
+    "zh": "【难度：研究级】Erdős #1106 · 整数分拆数乘积的素因子",
+    "en": "[Difficulty: research-level] Erdős #1106 · Prime factors of products of partition numbers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1106 。整数分拆数乘积的素因子。",

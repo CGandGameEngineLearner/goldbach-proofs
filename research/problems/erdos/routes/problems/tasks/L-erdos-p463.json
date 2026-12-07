@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p463",
   "plain_statement": {
-    "zh": "Erdős #463 · 最小素因子给出的合数区间",
-    "en": "Erdős #463 · Intervals for composites determined by their least prime factor"
+    "zh": "【难度：研究级】Erdős #463 · 最小素因子给出的合数区间",
+    "en": "[Difficulty: research-level] Erdős #463 · Intervals for composites determined by their least prime factor"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/463 。最小素因子给出的合数区间。",

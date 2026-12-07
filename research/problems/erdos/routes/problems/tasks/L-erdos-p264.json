@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p264",
   "plain_statement": {
-    "zh": "Erdős #264 · 有界整数扰动后的倒数和",
-    "en": "Erdős #264 · Reciprocal sums after bounded integer perturbations"
+    "zh": "【难度：研究级】Erdős #264 · 有界整数扰动后的倒数和",
+    "en": "[Difficulty: research-level] Erdős #264 · Reciprocal sums after bounded integer perturbations"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/264 。有界整数扰动后的倒数和。",

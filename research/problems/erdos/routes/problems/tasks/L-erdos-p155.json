@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p155",
   "plain_statement": {
-    "zh": "Erdős #155 · 最大 Sidon 集大小的增量",
-    "en": "Erdős #155 · Increments in maximum Sidon set size"
+    "zh": "【难度：研究级】Erdős #155 · 最大 Sidon 集大小的增量",
+    "en": "[Difficulty: research-level] Erdős #155 · Increments in maximum Sidon set size"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/155 。最大 Sidon 集大小的增量。",

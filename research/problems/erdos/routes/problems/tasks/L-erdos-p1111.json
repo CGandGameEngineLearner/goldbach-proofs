@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1111",
   "plain_statement": {
-    "zh": "Erdős #1111 · 无跨边的高色数顶点集",
-    "en": "Erdős #1111 · Anticomplete vertex sets of high chromatic number"
+    "zh": "【难度：研究级】Erdős #1111 · 无跨边的高色数顶点集",
+    "en": "[Difficulty: research-level] Erdős #1111 · Anticomplete vertex sets of high chromatic number"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1111 。无跨边的高色数顶点集。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p736",
   "plain_statement": {
-    "zh": "Erdős #736 · 具有指定色数及有限子图的图",
-    "en": "Erdős #736 · Prescribed chromatic cardinal with restricted finite subgraphs"
+    "zh": "【难度：研究级】Erdős #736 · 具有指定色数及有限子图的图",
+    "en": "[Difficulty: research-level] Erdős #736 · Prescribed chromatic cardinal with restricted finite subgraphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/736 。具有指定色数及有限子图的图。",

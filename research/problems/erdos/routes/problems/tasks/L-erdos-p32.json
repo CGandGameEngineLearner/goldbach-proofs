@@ -2,8 +2,8 @@
   "id": "L-erdos-p32",
   "statement": "(\nletI := Classical.propDecidable;\nopen scoped Nat in\nopen Filter Set Asymptotics in\nlet IsAdditiveComplementToPrimes (A : Set ℕ) : Prop :=\n  ∀ᶠ n in atTop, ∃ p, p.Prime ∧ ∃ a ∈ A, n = p + a;\n∃ A : Set ℕ,\n    IsAdditiveComplementToPrimes A ∧\n    (fun N => (((Finset.Icc 1 N).filter (· ∈ A)).card : ℝ)) =o[atTop]\n      fun N => (Real.log N) ^ 2\n)",
   "plain_statement": {
-    "zh": "Erdős #32 · 素数的稀疏加法补集",
-    "en": "Erdős #32 · erdos_32"
+    "zh": "【难度：研究级】Erdős #32 · 素数的稀疏加法补集",
+    "en": "[Difficulty: research-level] Erdős #32 · erdos_32"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/32 。请按固定来源的量词和条件完成主命题。 本任务保留第一问的历史记录。完整原题请领取 L-erdos-p32-v2。",

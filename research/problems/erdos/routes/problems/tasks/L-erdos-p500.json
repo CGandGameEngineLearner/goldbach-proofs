@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p500",
   "plain_statement": {
-    "zh": "Erdős #500 · 四点完全三元超图的精确图兰数猜想",
-    "en": "Erdős #500 · Turán's exact three-part formula for the tetrahedron"
+    "zh": "【难度：研究级】Erdős #500 · 四点完全三元超图的精确图兰数猜想",
+    "en": "[Difficulty: research-level] Erdős #500 · Turán's exact three-part formula for the tetrahedron"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/500 。四点完全三元超图的精确图兰数猜想。",

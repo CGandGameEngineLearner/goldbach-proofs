@@ -2,8 +2,8 @@
   "id": "L-erdos-p212",
   "statement": "letI := Classical.propDecidable;\n∃ u : Set ℂ, Dense u ∧ u.Pairwise fun c₁ c₂ => dist c₁ c₂ ∈ Set.range Rat.cast",
   "plain_statement": {
-    "zh": "Erdős #212 · 平面上的稠密有理距离集",
-    "en": "Erdős #212 · Is there a dense subset of ℝ^2 such that all pairwise distances are rational?"
+    "zh": "【难度：研究级】Erdős #212 · 平面上的稠密有理距离集",
+    "en": "[Difficulty: research-level] Erdős #212 · Is there a dense subset of ℝ^2 such that all pairwise distances are rational?"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/212 。固定来源中的 erdos_212 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

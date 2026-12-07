@@ -1,8 +1,8 @@
 {
   "id": "L-goldbach-b13-nondividing-residue-outer",
   "plain_statement": {
-    "zh": "B13 已核验余数归约的外区偏差",
-    "en": "B13 outer discrepancy of the checked residue reduction"
+    "zh": "【难度：研究级】B13 已核验余数归约的外区偏差",
+    "en": "[Difficulty: research-level] B13 outer discrepancy of the checked residue reduction"
   },
   "brief": {
     "zh": "至少一边超过原归约的内区上界。此处积分保留连续项及宽弧修正。",

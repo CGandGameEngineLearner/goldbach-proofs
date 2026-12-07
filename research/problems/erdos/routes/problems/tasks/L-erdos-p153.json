@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p153",
   "plain_statement": {
-    "zh": "Erdős #153 · Sidon 和集中相邻元素的均方间隔",
-    "en": "Erdős #153 · Mean squared gaps in Sidon sumsets"
+    "zh": "【难度：研究级】Erdős #153 · Sidon 和集中相邻元素的均方间隔",
+    "en": "[Difficulty: research-level] Erdős #153 · Mean squared gaps in Sidon sumsets"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/153 。Sidon 和集中相邻元素的均方间隔。",

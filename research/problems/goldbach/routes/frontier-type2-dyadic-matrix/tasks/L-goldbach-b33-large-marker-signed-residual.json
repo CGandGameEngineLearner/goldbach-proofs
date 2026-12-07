@@ -1,8 +1,8 @@
 {
   "id": "L-goldbach-b33-large-marker-signed-residual",
   "plain_statement": {
-    "zh": "B33 其余长因子的单侧余项",
-    "en": "B33 one-sided residual on the remaining markers"
+    "zh": "【难度：研究级】B33 其余长因子的单侧余项",
+    "en": "[Difficulty: research-level] B33 one-sided residual on the remaining markers"
   },
   "brief": {
     "zh": "在小标记区域的严格补集估计带符号和。局部单位类十阶矩只提供中间方块的预算。",

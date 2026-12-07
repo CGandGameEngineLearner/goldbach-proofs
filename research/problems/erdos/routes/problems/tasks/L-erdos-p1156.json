@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1156",
   "plain_statement": {
-    "zh": "Erdős #1156 · 随机图色数的集中与反集中",
-    "en": "Erdős #1156 · Concentration and anticoncentration of random graph chromatic numbers"
+    "zh": "【难度：研究级】Erdős #1156 · 随机图色数的集中与反集中",
+    "en": "[Difficulty: research-level] Erdős #1156 · Concentration and anticoncentration of random graph chromatic numbers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1156 。随机图色数的集中与反集中。",

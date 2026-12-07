@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p828",
   "plain_statement": {
-    "zh": "Erdős #828 · 欧拉函数整除平移整数",
-    "en": "Erdős #828 · Totients dividing translated integers"
+    "zh": "【难度：研究级】Erdős #828 · 欧拉函数整除平移整数",
+    "en": "[Difficulty: research-level] Erdős #828 · Totients dividing translated integers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/828 。欧拉函数整除平移整数。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p890",
   "plain_statement": {
-    "zh": "Erdős #890 · 相邻整数的素因子个数的极限",
-    "en": "Erdős #890 · Extremal limits of prime-factor counts on consecutive integers"
+    "zh": "【难度：研究级】Erdős #890 · 相邻整数的素因子个数的极限",
+    "en": "[Difficulty: research-level] Erdős #890 · Extremal limits of prime-factor counts on consecutive integers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/890 。相邻整数的素因子个数的极限。",

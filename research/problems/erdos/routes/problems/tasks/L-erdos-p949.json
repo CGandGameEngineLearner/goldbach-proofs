@@ -2,8 +2,8 @@
   "id": "L-erdos-p949",
   "statement": "letI := Classical.propDecidable;\nopen Cardinal Filter in\nopen scoped Pointwise Topology in\n∀ S : Set ℝ, (∀ a ∈ S, ∀ b ∈ S, a + b ∉ S) → ∃ A ⊆ Sᶜ, #A = 𝔠 ∧ A + A ⊆ Sᶜ",
   "plain_statement": {
-    "zh": "Erdős #949 · 无和集与实数子集",
-    "en": "Erdős #949 · Let $S \\subseteq \\mathbb{R}$ be a set containing no solutions to $a + b = c$. Must there be a set $A \\subseteq \\mathbb{R} \\setminus S$ of cardinality continuum such that $A + A \\subseteq \\mathbb{R}\\setminus S$?"
+    "zh": "【难度：研究级】Erdős #949 · 无和集与实数子集",
+    "en": "[Difficulty: research-level] Erdős #949 · Let $S \\subseteq \\mathbb{R}$ be a set containing no solutions to $a + b = c$. Must there be a set $A \\subseteq \\mathbb{R} \\setminus S$ of cardinality continuum such that $A + A \\subseteq \\mathbb{R}\\setminus S$?"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/949 。固定来源中的 erdos_949 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

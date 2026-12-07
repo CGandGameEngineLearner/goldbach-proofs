@@ -2,8 +2,8 @@
   "id": "L-erdos-p454",
   "statement": "open Filter in\nlet f (n : ℕ) : ℕ :=\n  if n ≤ 1 then 0 else ⨅ i : {i : Fin n // 0 < (i : ℕ)}, (n + i).nth Prime + (n - i).nth Prime;\nlimsup (fun n => (f n - 2 * n.nth Prime : ℕ∞)) atTop = ⊤",
   "plain_statement": {
-    "zh": "Erdős #454 · 素数序列上的上极限",
-    "en": "Erdős #454 · Is it true that `limsup (fun n => (f n - 2 * n.nth Prime : ℕ∞)) atTop = ⊤`?"
+    "zh": "【难度：研究级】Erdős #454 · 素数序列上的上极限",
+    "en": "[Difficulty: research-level] Erdős #454 · Is it true that `limsup (fun n => (f n - 2 * n.nth Prime : ℕ∞)) atTop = ⊤`?"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/454 。固定来源中的 erdos_454 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

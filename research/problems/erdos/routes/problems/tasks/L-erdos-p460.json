@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p460",
   "plain_statement": {
-    "zh": "Erdős #460 · 互素差贪心序列的三个倒数和",
-    "en": "Erdős #460 · Three reciprocal sums of the greedy coprime-difference sequence"
+    "zh": "【难度：研究级】Erdős #460 · 互素差贪心序列的三个倒数和",
+    "en": "[Difficulty: research-level] Erdős #460 · Three reciprocal sums of the greedy coprime-difference sequence"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/460 。互素差贪心序列的三个倒数和。",

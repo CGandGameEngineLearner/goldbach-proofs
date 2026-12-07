@@ -2,8 +2,8 @@
   "id": "L-erdos-p311",
   "statement": "letI := Classical.propDecidable;\nopen Finset Filter Topology in\nlet delta (N : ℕ) : ℝ :=\n  sInf {x : ℝ | x ≠ 0 ∧ ∃ A ⊆ Icc 1 N, x = |1 - ∑ n ∈ A, (1 : ℝ) / n|};\n∃ c ∈ Set.Ioo (0 : ℝ) 1,\n      Tendsto (fun N : ℕ => -Real.log (delta N) / N) atTop (𝓝 c)",
   "plain_statement": {
-    "zh": "Erdős #311 · 埃及分数逼近一的最小误差",
-    "en": "Erdős #311 · Main statement (erdos_311)"
+    "zh": "【难度：研究级】Erdős #311 · 埃及分数逼近一的最小误差",
+    "en": "[Difficulty: research-level] Erdős #311 · Main statement (erdos_311)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/311 。固定来源中的 erdos_311 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",
