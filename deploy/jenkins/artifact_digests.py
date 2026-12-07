@@ -48,26 +48,30 @@ def atomic_write(path, data, stamp=None):
 
 def stored_digest(stored, stream, *, known=None):
     """Read/backfill a digest for this open controller file, never for sandbox output."""
+    getxattr = getattr(os, "getxattr", None)
+    can_stamp = getxattr is not None and hasattr(os, "setxattr")
     sidecar = stored.parent / "sha256" / (stored.name + ".sha256")
     st = os.fstat(stream.fileno())
     identity = canonical_json([*file_identity(st), st.st_ctime_ns]) + b":"
-    if known is None:
+    if known is None and can_stamp:
         try:
             with sidecar.open("rb") as meta:
                 data = meta.read(65)
                 if (re.fullmatch(b"[0-9a-f]{64}", data)
-                        and os.getxattr(meta.fileno(), STAMP) == identity + data):
+                        and getxattr(meta.fileno(), STAMP) == identity + data):
                     return bytes.fromhex(data.decode("ascii"))
         except OSError:
             pass
+    if known is None:
         known = sha256_file(stream)
         stream.seek(0)
-    data = known.hex().encode("ascii")
-    try:
-        atomic_write(sidecar, data, identity + data)
-    except OSError:
-        # Read-only caches and filesystems without user xattrs still verify from bytes.
-        pass
+    if can_stamp:
+        data = known.hex().encode("ascii")
+        try:
+            atomic_write(sidecar, data, identity + data)
+        except OSError:
+            # Read-only caches and filesystems without user xattrs still verify from bytes.
+            pass
     return known
 
 
