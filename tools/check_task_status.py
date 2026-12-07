@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Report whether a task ID is already proved, using only the local checkout.
+"""Report whether a task ID is proved or refuted, using only the local checkout.
 
 ``verified-imports.json`` does not list every module that exists on ``main``, so
 the trusted-import index cannot be used to decide whether a task is still open.
 The checkout can: a task counts as solved exactly when its assigned module file
-is present.
+is present. A published refutation also closes the task, but is not a proof.
 
 * a named task (``L-goldbach-...``) is solved when the ``file`` recorded for it
   in ``research/gaps.json`` exists;
 * a cut-generated task (``L-<problem>-cut-<24 hex>``) is content addressed, so
   its module is ``Conjectures.Cuts.Task<24 hex>`` and it is solved when
   ``lean/Conjectures/Cuts/Task<24 hex>.lean`` exists (``Cut<24 hex>.lean`` is the
-  reduction that introduced it).
+  reduction that introduced it);
+* a task is refuted when its published ``Refute<key>.lean`` module exists.
+  The refutation key is the first 24 hexadecimal digits of SHA-256 of the
+  full task ID, not the suffix of a cut-generated task.
 
 Usage
 -----
@@ -22,13 +25,14 @@ Usage
 ``--from-tasks`` reads a saved ``python tools/goldbach.py tasks`` payload (an
 object with a ``tasks`` array).  Nothing here touches the network.
 
-The exit code is 1 when at least one requested task is already solved, so a
-caller can filter a candidate list and re-ask.
+The exit code is 1 when at least one requested task is proved or refuted,
+so a caller can filter a candidate list and re-ask.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -60,31 +64,41 @@ def cut_module_paths(repo: str, key: str):
 
 
 def task_status(repo: str, ident: str, registry: dict) -> dict:
-    """Decide whether ``ident`` is already solved in this checkout."""
-    match = CUT_ID.match(ident)
+    """Decide whether ``ident`` is proved or refuted in this checkout."""
+    match = CUT_ID.fullmatch(ident)
+    gap = registry.get(ident)
+    if match or gap is not None:
+        # Match Desk.direct_task: refutations hash the complete ID, not the
+        # statement or the cut-generated task's existing hash suffix.
+        key = hashlib.sha256(ident.encode("utf-8")).hexdigest()[:24]
+        stem = "Refute" + key
+        refute_file = os.path.join(repo, "lean", "Conjectures", "Cuts", stem + ".lean")
+        if os.path.isfile(refute_file):
+            return {"id": ident, "solved": False, "refuted": True,
+                    "file": refute_file, "module": "Conjectures.Cuts." + stem,
+                    "reason": "refutation module present"}
     if match:
         key = match.group("key")
         task_file, cut_file = cut_module_paths(repo, key)
         if os.path.isfile(task_file):
-            return {"id": ident, "solved": True, "file": task_file,
+            return {"id": ident, "solved": True, "refuted": False, "file": task_file,
                     "module": "Conjectures.Cuts.Task" + key,
                     "reason": "proof module present"}
         if os.path.isfile(cut_file):
-            return {"id": ident, "solved": False, "file": cut_file,
+            return {"id": ident, "solved": False, "refuted": False, "file": cut_file,
                     "module": "Conjectures.Cuts.Cut" + key,
                     "reason": "reduction present, premise still open"}
-        return {"id": ident, "solved": False, "file": None, "module": None,
+        return {"id": ident, "solved": False, "refuted": False, "file": None, "module": None,
                 "reason": "no module for this content-addressed id"}
-    gap = registry.get(ident)
     if gap is None:
-        return {"id": ident, "solved": False, "file": None, "module": None,
+        return {"id": ident, "solved": False, "refuted": False, "file": None, "module": None,
                 "reason": "absent from the checkout registry"}
     relative = gap.get("file") or ""
     absolute = os.path.join(repo, relative) if relative else ""
-    return {"id": ident, "solved": bool(absolute) and os.path.isfile(absolute),
+    solved = bool(absolute) and os.path.isfile(absolute)
+    return {"id": ident, "solved": solved, "refuted": False,
             "file": relative or None, "module": gap.get("module"),
-            "reason": "module file present" if absolute and os.path.isfile(absolute)
-                      else "module file missing"}
+            "reason": "module file present" if solved else "module file missing"}
 
 
 def ids_from_tasks(path: str):
@@ -120,17 +134,20 @@ def main() -> int:
     report = [task_status(args.repo, ident, registry) for ident in ids]
 
     solved = [item for item in report if item["solved"]]
+    refuted = [item for item in report if item["refuted"]]
     for item in report:
-        if args.only_open and item["solved"]:
+        if args.only_open and (item["solved"] or item["refuted"]):
             continue
-        verdict = "SOLVED" if item["solved"] else "open  "
+        verdict = "SOLVED" if item["solved"] else "REFUTED" if item["refuted"] else "open  "
         print(f"{verdict}  {item['id']}  ({item['reason']})")
     print(f"\n{len(solved)} of {len(report)} already solved")
+    if refuted:
+        print(f"{len(refuted)} of {len(report)} refuted")
     if args.json_path:
         with open(args.json_path, "w", encoding="utf-8") as stream:
             json.dump(report, stream, ensure_ascii=False, indent=1)
         print(f"report written to {args.json_path}")
-    return 1 if solved else 0
+    return 1 if solved or refuted else 0
 
 
 if __name__ == "__main__":
