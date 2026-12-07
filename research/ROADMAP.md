@@ -8,6 +8,8 @@
 
 2026-11-28 · [中间命题提交稿：GRH 下全范围显式 1+1 例外集（$C = 16$）、短区间（$C_1 = 8$）与 Linnik 二幂偏移表示（$K = 18$）](checkpoint/2026-11-28-one-plus-one-grh/proof.md)（提交者：千早爱音 / Visio-Vanitas）。在 GRH + $E(4\cdot 10^{18})=0$ 下给出全体 $X\ge 4$ 的 $E(X)\le 16\sqrt{X}(\log X)^3$（v2 4-adic 壳层，较 v1 `12731` 压缩 795.7×）、短区间 $[X, X+8(\log X)^2]$（高区仅需 RH，较 v1 `6281` 压缩 785.1×，优于 Chirre–Hagen 2026 的 `123` 达 15.4×）及全范围 $K=18$ Linnik–Goldbach（较 v1 `22` 压缩 4 个二幂，$\forall N\ge 40$ 精确 18 个正指数幂 / $\forall N\ge 4$ 至多 18 个正指数幂，纯有效渐近 GRH 推进至 $K=6$，其中 $[40, 1.2089\cdot 10^{24}]$ 二进制桥梁已在 Lean `v4.36.0` 无条件证完），全部零浮点、零黑箱缓冲并经三内核 `comparator` 复核。[源码快照与复核指南](checkpoint/2026-11-28-one-plus-one-grh/README.md)
 
+2026-12-02 · [外部进展与 Lean 4 (`v4.36.0`) 形式化汇总：`nisbenz/goldbach-grh-lean`（实 Mathlib 例外集主引擎、`ProthLadder1e22`、5 轮奇偶屏障、Bost–Arakelov 归约、RH 短区间、一致主弧 $L^2$ 上界与零点对 $\Gamma$ 核）](checkpoint/2026-12-02-goldbach-grh-lean/proof.md)（提交者：`nisbenz`，延续 PR `#7068`）。汇总上游 [`nisbenz/goldbach-grh-lean@06abbc6b`](https://github.com/nisbenz/goldbach-grh-lean/tree/06abbc6bee89b90a5b76ee52a9ce27caf7d64153) 与本站同版本 Lean `v4.36.0` / Mathlib `fc4f59e5` 下新增的 15 个严格核验模块（1,781 条内核常数，零 `sorry`、零 `native_decide`、仅标准公理）：包括四模块实 Mathlib 组合 `BinaryExceptionalFull`、`ProthLadder1e22`（$4\cdot 10^{18}\to 10^{22}$）、`B-003` 五轮奇偶/Liouville/双线性屏障、`ArakelovBostGoldbach`、`PostGrhShortIntervalGoldbach`、`PostGrhMinorArcL2Wall`（对任意 $Q\ge 1$ 成立的 $\frac{15}{16}N\log N+15N$ 主弧 $L^2$ 上界）、`ZeroPairGammaKernel` 与 `MeanSquareMomentWall`；逐点强哥德巴赫依然开放。[源码快照与复核指南](checkpoint/2026-12-02-goldbach-grh-lean/README.md)
+
 对每个偶数 $n\ge4$，要证明存在素数 $p,q$ 使 $p+q=n$。取素数权 $w(p)=\log p$，非素数处令 $w=0$。定义 $R(n)=\sum_{p=0}^n w(p)w(n-p)$。每项非负，每个真正的素数对贡献严格正值，故目标精确地等价于 $R(n)>0$。这给出了所有分析任务共用的终点。[强哥德巴赫命题](strong-goldbach.lean)
 
 ## Liouville 任务拆解 #1 / Liouville tasks #1
