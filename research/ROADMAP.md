@@ -52,6 +52,7 @@ Group A asks which proof strategies can distinguish zero from positive binary ma
 | \([C+1572866,C+1835008]\) | 待验收的独立区块 / Registered separate block. [F07](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-1835008) |
 | \([C+1835010,C+2097152]\) | 待验收的独立区块 / Registered separate block. [F08](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-2097152) |
 | \([C+2097154,C+2359296]\) | 待验收的独立区块 / Registered separate block. [F10](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-2359296) |
+| \([C+2359298,C+2621440]\) | 待验收的独立区块 / Registered separate block. [F11](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-2621440) |
 
 按本表，连续覆盖到 \(B=C+32768\)，下一处缺口是 \(C+32770\)。已核验的阈值桥要求同一个 \(B\) 两侧分别有有限正性和逐偶数的主、次弧不等式。以当前记录的 \(B\) 交接时，解析估计须从 \(C+32770\) 起覆盖所有偶数。另行追踪的 \(p+P_2\) 指素数加一个不小于 2 且按重数计至多有两个素因子的整数。FR-9018 仍是指定子域 \(D_*\) 的加权筛挑战，进度单列。 [阈值桥](https://www.goldbach.tech/?lemma=L-goldbach-effective-arc-endpoint-bridge) · [FR-9018](https://www.goldbach.tech/?lemma=L-goldbach-finite-weighted-sieve-two-factor-dstar)
 

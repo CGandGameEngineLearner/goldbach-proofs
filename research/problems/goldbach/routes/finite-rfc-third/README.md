@@ -84,6 +84,16 @@ python3 -B research/problems/goldbach/routes/finite-rfc-third/replay262144.py --
 python3 -B research/problems/goldbach/routes/finite-rfc-third/replay2359296.py --pairs /tmp/f10_pairs.csv
 ~~~
 
+## Next separate block: through 2621440
+
+`L-goldbach-finite-post-boundary-through-2621440` 把独立区块记录从 \(C+2359296\) 推进到 \(C+2621440\)。打包筛推进到除数 \(2..1626\)、窗宽 \(2647000<1627^2\)，使补数 \(q=a+2359298+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<2647000\) 复合则最小素因子 \(<1627\)，故 \(\le 1626\) 且在除数表中」。
+
+92 个锚点中 91 个继承自已核验模块：F10 的完整偏移池（本身含 F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F10 模块的 `anchors_prime` 在 import 链上传递复用，无需新证书。继承池漏掉 2 个目标，由 1 个新锚点（奇偏移 \(8853\)，\(C-a\) 为素数）补齐，附全新 Lucas 证书（\(p-1\) 完全分解由试验除法加 Pollard rho 产生，回放脚本独立复算 4 个分解）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 5b84a9c25b26626971f669f36df802d4b2c4cc5dd024d8f1d08711562e47dd4c。[任务](tasks/L-goldbach-finite-post-boundary-through-2621440.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough2621440.lean) · [回放](replay2621440.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay2621440.py --pairs /tmp/f11_pairs.csv
+~~~
+
 ## Rough remainder wheel
 
 F04–F07 对应 FR-9003 至 FR-9006。模 \(W=30030\) 的十二个基类由 FR-8002 覆盖。对每类保留十六个同余的素数。它们分别在从 17 到 73 的十五个素模上有互不相同的余数。最大发现值为 \(B=19\,495\,926\,503\)。对于给定偶数 \(n\ge B+2\)，先取满足 \((n-b,W)=1\) 的基类。每个额外素数至多消去该类的一个候选，剩下的候选给出 \(2\le n-p\) 且每个素因子至少为 79。通过投影纤维大小合并该表，所需枚举范围为模 \(W\) 的 15,015 个偶余类。候选表的 SHA-256 为 d57127f950d88c642bba0788c71d8c462343550505ce7330899c74cc8b328355。[候选表](wheel.csv) · [FR-8002](https://www.movan.tech/goldbach/?lemma=L-goldbach-finite-wheel-unit-base)

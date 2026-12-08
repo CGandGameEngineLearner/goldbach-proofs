@@ -19800,8 +19800,8 @@
       "imports": [
         "Conjectures.Goldbach.FinitePostBoundaryThrough524288"
       ],
-      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough1048576",
       "file": "lean/Conjectures/Goldbach/FinitePostBoundaryThrough1048576.lean",
+      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough1048576",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19826,8 +19826,8 @@
       "imports": [
         "Conjectures.Goldbach.FinitePostBoundaryThrough1048576"
       ],
-      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough1310720",
       "file": "lean/Conjectures/Goldbach/FinitePostBoundaryThrough1310720.lean",
+      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough1310720",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19852,8 +19852,8 @@
       "imports": [
         "Conjectures.Goldbach.FinitePostBoundaryThrough1310720"
       ],
-      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough1572864",
       "file": "lean/Conjectures/Goldbach/FinitePostBoundaryThrough1572864.lean",
+      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough1572864",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19878,8 +19878,8 @@
       "imports": [
         "Conjectures.Goldbach.FinitePostBoundaryThrough1572864"
       ],
-      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough1835008",
       "file": "lean/Conjectures/Goldbach/FinitePostBoundaryThrough1835008.lean",
+      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough1835008",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19904,8 +19904,8 @@
       "imports": [
         "Conjectures.Goldbach.FinitePostBoundaryThrough1835008"
       ],
-      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough2097152",
       "file": "lean/Conjectures/Goldbach/FinitePostBoundaryThrough2097152.lean",
+      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough2097152",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19930,8 +19930,8 @@
       "imports": [
         "Conjectures.Goldbach.FinitePostBoundaryThrough2097152"
       ],
-      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough2359296",
       "file": "lean/Conjectures/Goldbach/FinitePostBoundaryThrough2359296.lean",
+      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough2359296",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -19957,8 +19957,34 @@
       "imports": [
         "Conjectures.Goldbach.FinitePostBoundaryThrough524288"
       ],
-      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough262144",
       "file": "lean/Conjectures/Goldbach/FinitePostBoundaryThrough262144.lean",
+      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough262144",
+      "track": "finite-rfc-third",
+      "route_source": "finite-rfc-third"
+    },
+    {
+      "id": "L-goldbach-finite-post-boundary-through-2621440",
+      "statement": "∀ n : ℕ, 4 * 10^18 + 2359298 ≤ n → n < 4 * 10^18 + 2621442 → 2 ∣ n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = n",
+      "plain_statement": {
+        "zh": "在 C+2359298 至 C+2621440 的 131,072 个偶数上验证哥德巴赫，C=4·10¹⁸",
+        "en": "Verify Goldbach for the 131,072 even numbers at offsets 2359298 to 2621440 above 4·10¹⁸"
+      },
+      "brief": {
+        "zh": "待验收。独立区块记录从 C+2359296 推进到 C+2621440。打包筛推进到除数 2..1626、窗宽 2647000（< 1627²）。92 个锚点中 91 个继承 F10 的完整偏移池（含 F08/F04/F05/F06/F07 偏移与 F02 中 ≤18249 的 21 个偏移，经 F10 的 anchors_prime 传递复用）；新锚点仅 8853 一个（覆盖继承池漏掉的 2 个目标），附全新 Lucas 证书。内核 decide 复核全部周期掩码、目标位图与锚点界。回放脚本独立复算 4 个 p−1 分解并核对 SHA-256 见证表。[回放](replay2621440.py)",
+        "en": "Open. The separate-block record extends from C+2359296 to C+2621440. The packed sieve runs through divisor 1626 over width 2647000 (< 1627^2). Of the 92 anchors, 91 are inherited (the complete F10 offset pool, itself containing the F08, F04, F05, F06 and F07 offsets and the 21 F02 offsets at most 18249), reusing primality through the imported anchors_prime theorem; only one fresh anchor (8853) covers the two targets the inherited pool misses, with a fresh Lucas chain. The kernel re-checks every period mask, the target bitmap and the anchor bound. A standalone replay re-derives 4 factorisations of p-1 and matches the SHA-256 witness table. [Replay](replay2621440.py)"
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/README.md",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-finite-post-boundary-through-2359296"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.FinitePostBoundaryThrough2359296"
+      ],
+      "file": "lean/Conjectures/Goldbach/FinitePostBoundaryThrough2621440.lean",
+      "module": "Conjectures.Goldbach.FinitePostBoundaryThrough2621440",
       "track": "finite-rfc-third",
       "route_source": "finite-rfc-third"
     },
@@ -21230,8 +21256,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepFarCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21253,8 +21279,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepNearCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21276,8 +21302,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanBilateral.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21299,8 +21325,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanMixed.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21327,8 +21353,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueInner.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21354,8 +21380,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueOuter.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21376,8 +21402,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22BalancedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21425,8 +21451,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22SeparatedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21479,8 +21505,8 @@
       "imports": [
         "Conjectures.Goldbach.FrontierType2B2B3ShortStep"
       ],
-      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "file": "lean/Conjectures/Goldbach/B23LongStepResidual.lean",
+      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21501,8 +21527,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33LargeMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21524,8 +21550,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33SmallMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
