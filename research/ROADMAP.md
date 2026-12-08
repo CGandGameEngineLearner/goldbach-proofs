@@ -36,14 +36,21 @@ Group A asks which proof strategies can distinguish zero from positive binary ma
 
 ### 有限覆盖记录 / Finite coverage record
 
-快照日期 / Snapshot date **2026-11-29**。令 / Let \(C=4\cdot10^{18}\)。区间只计偶数，端点均包含。All ranges below are inclusive and count even integers only.
+快照日期 / Snapshot date **2026-12-09**。令 / Let \(C=4\cdot10^{18}\)。区间只计偶数，端点均包含。All ranges below are inclusive and count even integers only.
 
 | 范围 / Range | 真素数对证据 / Prime-pair evidence |
 | --- | --- |
 | \([4,C]\) | 已发表的计算验证 / Published computational verification. [原论文 / Paper](https://sweet.ua.pt/tos/bib/4.12.html) |
 | \([C+2,C+128]\) | 已核验 Lean 见证 / Accepted Lean witnesses. [FR-8001](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-prime-block) |
 | \([C+130,C+32768]\) | 已核验 Lean 见证 / Accepted Lean witnesses. [FR-9002](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-32768) |
+| \([C+32770,C+262144]\) | 待验收的空洞区块 / Registered hole block. [F09](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-262144) |
 | \([C+262146,C+524288]\) | 已核验的独立区块 / Accepted separate block. [F02](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-524288) |
+| \([C+524290,C+786432]\) | 已核验的独立区块 / Accepted separate block. [F03](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-786432) |
+| \([C+786434,C+1048576]\) | 待验收的独立区块 / Registered separate block. [F04](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-1048576) |
+| \([C+1048578,C+1310720]\) | 待验收的独立区块 / Registered separate block. [F05](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-1310720) |
+| \([C+1310722,C+1572864]\) | 待验收的独立区块 / Registered separate block. [F06](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-1572864) |
+| \([C+1572866,C+1835008]\) | 待验收的独立区块 / Registered separate block. [F07](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-1835008) |
+| \([C+1835010,C+2097152]\) | 待验收的独立区块 / Registered separate block. [F08](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-2097152) |
 
 按本表，连续覆盖到 \(B=C+32768\)，下一处缺口是 \(C+32770\)。已核验的阈值桥要求同一个 \(B\) 两侧分别有有限正性和逐偶数的主、次弧不等式。以当前记录的 \(B\) 交接时，解析估计须从 \(C+32770\) 起覆盖所有偶数。另行追踪的 \(p+P_2\) 指素数加一个不小于 2 且按重数计至多有两个素因子的整数。FR-9018 仍是指定子域 \(D_*\) 的加权筛挑战，进度单列。 [阈值桥](https://www.goldbach.tech/?lemma=L-goldbach-effective-arc-endpoint-bridge) · [FR-9018](https://www.goldbach.tech/?lemma=L-goldbach-finite-weighted-sieve-two-factor-dstar)
 
