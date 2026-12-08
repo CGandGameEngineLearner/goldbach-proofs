@@ -21047,8 +21047,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepFarCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21070,8 +21070,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepNearCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21093,8 +21093,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanBilateral.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21116,8 +21116,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanMixed.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21144,8 +21144,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueInner.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21171,8 +21171,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueOuter.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21193,8 +21193,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22BalancedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21242,8 +21242,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22SeparatedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21296,8 +21296,8 @@
       "imports": [
         "Conjectures.Goldbach.FrontierType2B2B3ShortStep"
       ],
-      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "file": "lean/Conjectures/Goldbach/B23LongStepResidual.lean",
+      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21318,8 +21318,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33LargeMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21341,8 +21341,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33SmallMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -27161,6 +27161,29 @@
       "role": "lemma",
       "module": "Conjectures.Goldbach.CellLpDualCertificate",
       "file": "lean/Conjectures/Goldbach/CellLpDualCertificate.lean",
+      "route_source": "representations"
+    },
+    {
+      "id": "L-goldbach-cofactor-prime-divisor-criterion",
+      "statement": "∀ (d q n p : ℕ), Nat.Prime q → ¬ q ∣ d → n = d * q → Nat.Prime p →\n  (p ∣ n ↔ p ∣ d ∨ p = q)",
+      "plain_statement": {
+        "zh": "余因子之素因子判据：n = d·q（q 为素数且 q 不整除 d）时，素数 p 整除 n 当且仅当 p 整除 d 或 p = q",
+        "en": "Prime-divisor criterion for the cofactor: if n = d*q with q prime and q not dividing d, then a prime p divides n iff p divides d or p = q"
+      },
+      "brief": {
+        "zh": "出处：Chris Karalis 与 Robert Cleveland，《The number of prime factors of N−p and of p+2》，Zenodo v4（第四版），2026-12-07，DOI 10.5281/zenodo.24925633，https://zenodo.org/records/24925633 ，CC BY 4.0。该文之权重族在处理 n = d₀q（q 大于 x 的二分之一次方为素数、d₀ 不超过 x 的五分之一次方）时，需要把关于 n 的素因子陈述化为关于 d₀ 的陈述（例如「n 平方自由且恰含 j 个素因子」由「d₀ 平方自由且恰含 j−1 个素因子」推出）。本题给出该化归所依据的纯算术事实：n 的素因子恰为 d₀ 的素因子再添上 q 这一个，且 q 不在 d₀ 中。\n\n本命题不是任何既有站方题之拆解件：它不含权重族的具体定义、不含链与二进系统、不含典型性或任何筛法装置，也不含那些题本身的结论；它自足地只依赖 Mathlib 常量。\n\n证明要点：p 整除 d·q 且 p 为素数，故 p 整除 d 或 p 整除 q（欧几里得引理）；后者由 p、q 同为素数得 p = q。反向由「p 整除 d 则 p 整除 d·q」与「p = q 则 q 整除 d·q」立得。",
+        "en": "Source: Chris Karalis and Robert Cleveland, \"The number of prime factors of N-p and of p+2\", Zenodo v4 (fourth version), 7 December 2026, DOI 10.5281/zenodo.24925633, https://zenodo.org/records/24925633 , CC BY 4.0. When the weight families of that work treat n = d0*q with q > x^(1/2) prime and d0 <= x^(1/5), they must reduce statements about the prime divisors of n to statements about d0 (for instance, \"n is squarefree with exactly j prime factors\" from \"d0 is squarefree with exactly j-1 prime factors\"). This task gives the purely arithmetic fact that reduction rests on: the prime divisors of n are exactly the prime divisors of d0 together with q, and q does not divide d0.\n\nThis is not a decomposition of any existing station task: it carries no weight family definition, no chains, no dyadic system, no typicality condition and no sieve apparatus, and it does not contain the conclusions of those tasks; it is self-contained and uses only Mathlib constants.\n\nProof: p divides d*q and p is prime, so p divides d or p divides q (Euclid's lemma); in the second case p = q because both are prime. The converse is immediate from p divides d implying p divides d*q, and from p = q implying q divides d*q."
+      },
+      "source": "https://zenodo.org/records/24925633",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "track": "representations",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.CofactorPrimeDivisorCriterion",
+      "file": "lean/Conjectures/Goldbach/CofactorPrimeDivisorCriterion.lean",
       "route_source": "representations"
     },
     {
