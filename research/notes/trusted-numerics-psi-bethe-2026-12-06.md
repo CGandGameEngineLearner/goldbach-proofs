@@ -210,9 +210,11 @@ Two derived bounds replace the blanket Theorems for the range they cover:
 * `psiAP_log_bound_1680`: `|psi(x;q,a) - x/phi(q)| <= x/(840 log(2x))` for `x >= 4e9`
   (the `log x/(840 log 2x)` factor is at least `0.0011543` there, above `0.0009592`).
 
-The second bound closes the frozen cut `L-goldbach-cut-af9de710fbe2647053d3ac17`
-(3,999 points) unconditionally: no GRH, no interval certificate, and no extension of the
-paper's (1.18). The proof was accepted by the local authoritative checker with
+The second bound reduces the frozen cut `L-goldbach-cut-af9de710fbe2647053d3ac17` to it
+unconditionally: no GRH, no interval certificate, and no extension of the paper's (1.18).
+That task has since been verified by another contributor (`psyear`, commit `9017c2b23`,
+multi-file proof), so this module no longer needs to serve as its consumer; it is kept as
+the minimal-trusted-input demonstration and for the `x/(840 log x)` family. The proof was accepted by the local authoritative checker with
 `axioms [propext, Classical.choice, Quot.sound, ResearchSupport.Numerics.bmor_psi_per_q_small]`
 (kernel re-checked 36 constants).
 
