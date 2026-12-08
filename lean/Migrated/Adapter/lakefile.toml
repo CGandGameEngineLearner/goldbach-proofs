@@ -24,7 +24,7 @@ path = "../calr3/ternary-goldbach"
 
 [[require]]
 name = "RSBounds"
-path = "../calr3/ternary-goldbach/.lake/packages/RSBounds"
+path = "../garald1/RSBounds"
 
 [[require]]
 name = "BuchstabSwitchingK2"
