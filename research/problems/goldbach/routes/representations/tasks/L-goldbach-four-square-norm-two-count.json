@@ -1,0 +1,20 @@
+{
+ "id": "L-goldbach-four-square-norm-two-count",
+ "statement": "let Box : Finset (ℤ × ℤ × ℤ × ℤ) := Finset.product (Finset.Icc (-1) 1) (Finset.product (Finset.Icc (-1) 1) (Finset.product (Finset.Icc (-1) 1) (Finset.Icc (-1) 1))); let D : Finset (Fin 4 × Fin 4 × ℤ × ℤ) := Finset.product (Finset.univ : Finset (Fin 4)) (Finset.product (Finset.univ : Finset (Fin 4)) (Finset.product ({-1, 1} : Finset ℤ) ({-1, 1} : Finset ℤ))); let g : (Fin 4 × Fin 4 × ℤ × ℤ) → (Fin 4 → ℤ) := fun p k => if k = p.1 then p.2.2.1 else if k = p.2.1 then p.2.2.2 else 0; let Sol : Finset (ℤ × ℤ × ℤ × ℤ) := Box.filter (fun t => t.1 ^ 2 + t.2.1 ^ 2 + t.2.2.1 ^ 2 + t.2.2.2 ^ 2 = 2); let SP : Finset (ℤ × ℤ × ℤ × ℤ) := Finset.image (fun p => (g p 0, g p 1, g p 2, g p 3)) (D.filter (fun p => p.1 < p.2.1)); Sol.card = 24 ∧ SP.card = 24 ∧ Sol = SP ∧ (∀ (a b c d : ℤ), a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 = 2 → (a, b, c, d) ∈ Sol)",
+ "plain_statement": {
+  "zh": "表示数路线 · 四平方和为 2 的整数四元组恰有 24 个，且恰为 (1, 1, 0, 0) 的带符号置换（6 个位置组合 × 4 个符号号）",
+  "en": "Representations route · Exactly 24 integer quadruples have four-square sum 2, and they are exactly the signed permutations of (1, 1, 0, 0) (6 position choices × 4 sign choices)"
+ },
+ "brief": {
+  "zh": "① 原型出处：Jacobi 四平方定理 r₄(n) = 8·Σ_{d|n, 4∤d} d 给出 r₄(2) = 24；本条把这一计数改写成 Finset 语言：Sol 是 [-1,1]⁴ 中平方和为 2 的解集，SP 是带符号置换集，D 的 6 个位置对 × 4 个符号号正是 (1,1,0,0) 的带符号置换。② 为何非平凡：Sol.card = 24 不是定义即真，需穷举 81 个盒元素（或借 r₄(2) = 24 的论证）；Sol = SP 还要求证明盒内「平方和为 2」⟺「恰有两个坐标非零」⟺「恰两坐标为 ±1、其余为 0」，这需要按坐标分类的论证而非定义。③ 为何不为假：0 个非零坐标给出平方和 0，1 个或 3 个给出 1 或 3，4 个给出 4，均不等于 2；只有恰 2 个非零坐标才给出 2，故解数必为 24 而非 23 或其它值。",
+  "en": "① Prototype: Jacobi's four-square theorem r₄(n) = 8·Σ_{d|n, 4∤d} d gives r₄(2) = 24; this task restates that count in Finset language, with Sol the solutions in [-1,1]⁴ and SP the signed permutations, D indexing the 6 position pairs times 4 sign choices of (1,1,0,0). ② Non-trivial: Sol.card = 24 is not true by definition and needs the 81 box elements enumerated (or the r₄(2) argument); Sol = SP additionally needs the coordinate-wise classification that a four-square sum of 2 forces exactly two entries of absolute value one. ③ Not false: zero nonzero entries give sum 0, one or three give 1 or 3, four give 4, so only exactly two nonzero entries can give 2, and the count is forced to be 24."
+ },
+ "source": "https://en.wikipedia.org/wiki/Jacobi%27s_four-square_theorem",
+ "program": "correlation",
+ "parallel": true,
+ "assumptions": [],
+ "depends_on": [],
+  "role": "lemma",
+ "track": "representations",
+ "imports": []
+}
