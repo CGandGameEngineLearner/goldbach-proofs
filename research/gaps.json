@@ -21047,8 +21047,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepFarCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21070,8 +21070,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepNearCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21093,8 +21093,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanBilateral.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21116,8 +21116,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanMixed.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21144,8 +21144,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueInner.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21171,8 +21171,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueOuter.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21193,8 +21193,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22BalancedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21242,8 +21242,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22SeparatedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21296,8 +21296,8 @@
       "imports": [
         "Conjectures.Goldbach.FrontierType2B2B3ShortStep"
       ],
-      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "file": "lean/Conjectures/Goldbach/B23LongStepResidual.lean",
+      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21318,8 +21318,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33LargeMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21341,8 +21341,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33SmallMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -28182,6 +28182,29 @@
       "role": "lemma",
       "module": "Conjectures.Goldbach.SwitchingSieveEdgeIntegrals",
       "file": "lean/Conjectures/Goldbach/SwitchingSieveEdgeIntegrals.lean",
+      "route_source": "representations"
+    },
+    {
+      "id": "L-goldbach-weight-term-finite-criterion",
+      "statement": "∀ (B Q : ℝ) (m : ℕ),\n  0 ≤ B → 0 ≤ Q → B < Q →\n  ((Finset.range (m + 1)).filter (fun d : ℕ =>\n    1 ≤ d ∧ (d : ℝ) ≤ B ∧ d ∣ m ∧ Nat.Prime (m / d) ∧ Q < ((m / d : ℕ) : ℝ))).card ≤ 1",
+      "plain_statement": {
+        "zh": "小因子乘大素数分解之有限判据：在 d ≤ B < Q < m/d 的分离区间内，整除 m 且 m/d 为素数之 d 至多一个",
+        "en": "Finite criterion for the small-factor times large-prime decomposition: in the separated regime d <= B < Q < m/d, at most one divisor d of m has m/d prime"
+      },
+      "brief": {
+        "zh": "出处：Chris Karalis 与 Robert Cleveland，《The number of prime factors of N−p and of p+2》，Zenodo v4（第四版），2026-12-07，DOI 10.5281/zenodo.24925633，https://zenodo.org/records/24925633 ，CC BY 4.0。该文之权重族（其 (5.1)、(5.2) 两式与 Lemma 5.1 第 34 页，以及嵌套族 Definition 10.2 与 Lemma 10.3 第 52–53 页）在把 c_J(dq) = c*_J(d) 写成对 d ≤ m 的有限和时，明确用到「因 d < x^(1/2) < q，故分解唯一」这一步；本题形式化并证明的正是该步所依赖的纯算术事实。\n\n本命题不是任何既有站方题之拆解件：它是一条独立的初等命题（欧几里得引理加乘法消去），不含权重族、二进系统、典型性或任何筛法装置，也不含那些题本身的结论；它自足地只依赖 Mathlib 常量。\n\n证明要点：若 d₁·q₁ = d₂·q₂ 且 d₁、d₂ ≤ B < Q < q₁、q₂，q₁、q₂ 为素数，则 q₁ ∣ d₂·q₂，故 q₁ ∣ d₂ 或 q₁ ∣ q₂；前者与 0 < d₂ ≤ B < Q < q₁ 矛盾；后者由 q₁、q₂ 同为素数得 q₁ = q₂，再由乘法消去得 d₁ = d₂。有限判据形式用 Finset.card_le_one：对同一 m，被加项集合「d ≤ m 且 d ∣ m 且 m/d 为素数且 d ≤ B 且 m/d > Q」之基数至多一。\n\n与站方 -v2 题之关系：站方 L-goldbach-kc-omega-weight-indicator-v2（7 分）与 L-goldbach-kc-omega-nested-weight-v2（7 分）以「d < x^(1/2) < q ⇒ 分解唯一」为其权重定义之根据；本题是该根据的自足形式化，可作前置引理使用，但本身不含它们的结论。",
+        "en": "Source: Chris Karalis and Robert Cleveland, \"The number of prime factors of N-p and of p+2\", Zenodo v4 (fourth version), 7 December 2026, DOI 10.5281/zenodo.24925633, https://zenodo.org/records/24925633 , CC BY 4.0. The weight families of that work (its equations (5.1) and (5.2) with Lemma 5.1 on p. 34, and the nested family Definition 10.2 with Lemma 10.3 on pp. 52-53) write c_J(dq) = c*_J(d) as a finite sum over d <= m, and they do so using exactly the step \"the factorisation is unique because d < x^(1/2) < q\". This task formalises and proves the purely arithmetic fact that step rests on.\n\nThis is not a decomposition of any existing station task: it is an independent elementary proposition (Euclid's lemma plus cancellation). It carries no weight family, no dyadic system, no typicality condition and no sieve apparatus, and it does not contain the conclusions of those tasks; it is self-contained and uses only Mathlib constants.\n\nProof: if d1 * q1 = d2 * q2 with d1, d2 <= B < Q < q1, q2 and q1, q2 prime, then q1 divides d2 * q2, so q1 divides d2 or q1 divides q2; the former contradicts 0 < d2 <= B < Q < q1, and the latter gives q1 = q2 because both are prime; cancellation then gives d1 = d2. The finite criterion form uses Finset.card_le_one: for a fixed m the set of d with d <= m, d divides m, m/d prime, d <= B and m/d > Q has at most one element.\n\nRelation to the station -v2 tasks: the station tasks L-goldbach-kc-omega-weight-indicator-v2 (7 points) and L-goldbach-kc-omega-nested-weight-v2 (7 points) rest their weight definitions on the uniqueness of the decomposition d < x^(1/2) < q; this task is the self-contained formalisation of that premise and may be used as a preceding lemma, but it does not contain their conclusions."
+      },
+      "source": "https://zenodo.org/records/24925633",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "track": "representations",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.WeightTermFiniteCriterion",
+      "file": "lean/Conjectures/Goldbach/WeightTermFiniteCriterion.lean",
       "route_source": "representations"
     },
     {
