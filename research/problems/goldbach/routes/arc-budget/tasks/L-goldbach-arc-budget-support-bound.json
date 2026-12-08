@@ -1,0 +1,22 @@
+{
+ "id": "L-goldbach-arc-budget-support-bound",
+ "statement": "∀ (N : ℕ) (w : ℕ → ℝ) (S : Finset ℕ) (K : ℕ) (B : ℝ),\n  0 ≤ B → (∀ n, |w n| ≤ B) → S ⊆ Finset.range N →\n  (∀ n ∈ Finset.range N, w n ≠ 0 → n ∈ S) → S.card ≤ K →\n  |∑ n ∈ Finset.range N, w n| ≤ (K : ℝ) * B",
+ "plain_statement": {
+  "zh": "弧预算之有限记账形式：若权 w 在 [0,N) 上处处绝对值不超过 B，且其非零支撑被一个不超过 K 个元素的集合 S 覆盖，则 w 在 [0,N) 上的加权和之绝对值不超过 K·B。",
+  "en": "Finite bookkeeping form of the arc budget: if a weight w satisfies |w n| ≤ B on [0,N) and its nonzero support is covered by a set S of at most K elements, then the absolute value of the sum of w over [0,N) is at most K·B."
+ },
+ "brief": {
+  "zh": "出处与动机：弧预算与次弧记账的基本手法是把一个区间上的加权和按「有多少个弧真正贡献」与「每个弧最多贡献多少」两项分开估计，本条给出这一手法在纯有限形式下的精确陈述与证明。证明结构：先由三角不等式把和的绝对值压到绝对值之和；再由「S 覆盖 w 在 [0,N) 上的非零支撑」得 ∑_{n<N} |w n| = ∑_{n∈S} |w n|——这是关键一步，因为在 S 之外的那些 n 上 w n 必为 0，故 S 之外的项对和没有贡献；再用 |w n| ≤ B 把每项压到 B，得 ∑_{n∈S} |w n| ≤ |S|·B；最后由 |S| ≤ K 与 B ≥ 0 得 |S|·B ≤ K·B。忠实性检查：题面对 N、w、S、K、B 作全称量化，量词次序与记账式陈述一致；S 作为外给数据出现而不写成 filter，是为了避免在实数上引入可判定性实例，题面因此不依赖任何经典选择；假设「S ⊆ [0,N)」与「n ∈ [0,N) 且 w n ≠ 0 ⟹ n ∈ S」合起来恰好刻画「S 覆盖支撑」，未对结论作任何加强，也没有断言等号成立之条件。为何不平凡：结论不是恒等式——若不先证「支撑之外各项为零」，则把和换成 S 上的和这一步不成立；若不要求 B ≥ 0，则由 |S| ≤ K 推出 |S|·B ≤ K·B 会反向；这两步都是记账中真正需要验证的地方。若把 S 换成「支撑本身」，结论退化为 |Σ w| ≤ |支撑|·B，此时题面即给出该常见估计的上界版本。为何不为假：取 N = 3、w = (1, 1, 0)、S = {0,1}、K = 2、B = 1，则左端为 2，右端为 2，等号成立；取 w = (1, −1, 0)、S = {0,1}、K = 2、B = 1，则左端为 0、右端为 2，严格不等；两例显示界是紧的且可被达到，故题面既不为假也不是可改进的粗界。题面只依赖 Mathlib 的 Finset 求和、三角不等式与子集上的求和等式，不含测度、积分、实分析或任何外部前提。",
+  "en": "Source and motivation: the basic device of arc budgets and sub-arc accounting is to split the estimate of a sum over an interval into two factors, how many arcs actually contribute and how much each arc can contribute; this task gives that device in a purely finite form, with a complete proof. Structure: first the triangle inequality pushes the absolute value of the sum below the sum of absolute values; then the hypothesis that S covers the nonzero support of w on [0,N) gives ∑_{n<N} |w n| = ∑_{n∈S} |w n| — this is the crucial step, since every n outside S has w n = 0 and therefore contributes nothing; then |w n| ≤ B pushes each term to B, giving ∑_{n∈S} |w n| ≤ |S|·B; finally |S| ≤ K together with B ≥ 0 gives |S|·B ≤ K·B. Faithfulness: the statement quantifies over N, w, S, K and B with the quantifier order of the bookkeeping formulation; S is given as data rather than written as a filter, so that no decidability instance on the reals is introduced and the statement does not depend on any classical choice; the hypotheses S ⊆ [0,N) and 'n ∈ [0,N) and w n ≠ 0 implies n ∈ S' together say exactly that S covers the support, nothing is strengthened, and no equality condition is asserted. Why not trivially true: the conclusion is not an identity — without first proving that every term outside the support vanishes, replacing the sum over [0,N) by the sum over S would be unjustified; and without B ≥ 0 the implication from |S| ≤ K to |S|·B ≤ K·B would go the wrong way. Both steps are exactly what has to be checked in the accounting. Taking S to be the support itself recovers the usual estimate |Σ w| ≤ |support|·B as a special case. Why not false: with N = 3, w = (1,1,0), S = {0,1}, K = 2 and B = 1 the left side is 2 and the right side is 2, so equality holds; with w = (1,−1,0), S = {0,1}, K = 2 and B = 1 the left side is 0 and the right side is 2, so the inequality is strict. Both examples show the bound is attained, hence the statement is neither false nor a slack bound. The statement depends only on Mathlib Finset sums, the triangle inequality and the subset-sum identity; it involves no measure, integral, real analysis or external hypothesis."
+ },
+ "source": "https://www.goldbach.tech/?lemma=L-goldbach-lipschitz-goldbach-counterexample",
+ "program": "foundation",
+ "parallel": true,
+ "assumptions": [],
+ "depends_on": [],
+ "imports": [],
+ "track": "arc-budget",
+ "role": "lemma",
+ "module": "Conjectures.Goldbach.ArcBudgetSupportBound",
+ "file": "lean/Conjectures/Goldbach/ArcBudgetSupportBound.lean"
+}
