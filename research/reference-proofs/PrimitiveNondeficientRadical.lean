@@ -5,8 +5,9 @@ import Mathlib
 
 The even case follows Zelinsky, JIS 29 (2026), Proposition 6. For odd numbers,
 a hypothetical failure forces a short interval for an integer involving the
-radical and its totient. The last section rules out both prime supports left
-by the external finite enumeration through seven distinct prime factors.
+radical and its totient. We rule out the two candidate prime supports from the
+finite enumeration through seven distinct prime factors. The five-prime case
+is completely proved in Lean, including its finite enumeration.
 -/
 
 
@@ -438,3 +439,210 @@ theorem seven_prime_support (n : ℕ) (hn : 0<n)
   · decide
 
 end OddPerfectResearch.PrimitiveRadical.CandidateWitness
+
+/-! ## The complete case of five distinct prime factors -/
+
+namespace OddPerfectResearch.PrimitiveRadical.Five
+
+private def ratio (q : ℕ) : ℚ := q / ((q-1 : ℕ) : ℚ)
+
+private theorem ratio_le {q r : ℕ} (hq : 2 ≤ q) (hr : q ≤ r) : ratio r ≤ ratio q := by
+  have hq0 : (0 : ℚ) < (q-1 : ℕ) := by exact_mod_cast (show 0 < q-1 by omega)
+  have hr0 : (0 : ℚ) < (r-1 : ℕ) := by exact_mod_cast (show 0 < r-1 by omega)
+  apply (div_le_div_iff₀ hr0 hq0).mpr
+  rw [Nat.cast_sub (by omega : 1 ≤ q), Nat.cast_sub (by omega : 1 ≤ r), Nat.cast_one]
+  have hr' : (q:ℚ) ≤ r := by exact_mod_cast hr
+  nlinarith
+
+private theorem cap {a b c d e : ℕ} (A B C D E : ℕ)
+    (hbase : 2 ≤ A ∧ 2 ≤ B ∧ 2 ≤ C ∧ 2 ≤ D ∧ 2 ≤ E)
+    (hbound : A ≤ a ∧ B ≤ b ∧ C ≤ c ∧ D ≤ d ∧ E ≤ e)
+    (hvalue : ratio A * ratio B * ratio C * ratio D * ratio E ≤ 2)
+    (hactual : 2 < ratio a * ratio b * ratio c * ratio d * ratio e) : False := by
+  obtain ⟨hA,hB,hC,hD,hE⟩ := hbase
+  obtain ⟨ha,hb,hc,hd,he⟩ := hbound
+  have hpos (q : ℕ) : 0 ≤ ratio q := by dsimp [ratio]; positivity
+  have hAB := mul_le_mul (ratio_le hA ha) (ratio_le hB hb) (hpos b) (hpos A)
+  have hAB0 := mul_nonneg (hpos A) (hpos B)
+  have hABC := mul_le_mul hAB (ratio_le hC hc) (hpos c) hAB0
+  have hABC0 := mul_nonneg hAB0 (hpos C)
+  have hABCD := mul_le_mul hABC (ratio_le hD hd) (hpos d) hABC0
+  exact (not_lt_of_ge hvalue) (hactual.trans_le
+    (mul_le_mul hABCD (ratio_le hE he) (hpos e) (mul_nonneg hABC0 (hpos D))))
+
+private def tailValue (b c d g : ℕ) : ℕ :=
+  let P := 3*b*c
+  let D := 4*(b-1)*(c-1)
+  (D*(d-1)-g)/(D*(d-1)-P*d)
+
+private def tailLimit (b c : ℕ) : ℕ :=
+  let P := 3*b*c
+  let D := 4*(b-1)*(c-1)
+  2*D/(D-P)+1
+
+private def passes (q : ℕ) : Prop := (3 ∣ q → q=3) ∧ (5 ∣ q → q=5) ∧ (13 ∣ q → q=13)
+
+private instance (q : ℕ) : Decidable (passes q) := by unfold passes; infer_instance
+
+private theorem passes_of_prime {q : ℕ} (hq : q.Prime) : passes q := by
+  have h (p : ℕ) (hh : p≠1) (hd : p∣q) : q=p := ((Nat.dvd_prime hq).mp hd).resolve_left hh |>.symm
+  exact ⟨h 3 (by decide), h 5 (by decide), h 13 (by decide)⟩
+
+private def completes (b c d g : ℕ) : Prop :=
+  let e := tailValue b c d g
+  c<d ∧ d<e ∧ 3*b*c*d*e = 4*(b-1)*(c-1)*(d-1)*(e-1)+g ∧ passes d ∧ passes e
+
+private instance (b c d g : ℕ) : Decidable (completes b c d g) := by unfold completes; infer_instance
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 2500000 in
+private theorem finite_tails : ∀ b ∈ ([5,7,11] : List ℕ), ∀ c ∈ List.range 47,
+    b<c → c.Prime → ∀ d ∈ List.range (tailLimit b c), ∀ g ∈ ([1,3] : List ℕ),
+      ¬ completes b c d g := by
+  intro b hb c hc hbc hcp
+  have hc47 := List.mem_range.mp hc
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+  rcases hb with rfl | rfl | rfl <;> interval_cases c <;>
+    first | omega | (exfalso; exact (by decide : ¬ Nat.Prime _) hcp) | decide +kernel
+
+/-- The strict integer gap both bounds the penultimate prime and determines
+the last one by division. -/
+private theorem recover_tail (P D d e g : ℕ) (hg : 0 < g) (hgp : g<D*(d-1))
+    (hd : 0 < d) (hde : d<e) (hgap : P*d*e = D*(d-1)*(e-1)+g) :
+    d < 2*D/(D-P)+1 ∧ e = (D*(d-1)-g)/(D*(d-1)-P*d) := by
+  let m := D*(d-1)
+  have hm : m+D = D*d := by
+    change D*(d-1)+D=D*d
+    calc _ = D*((d-1)+1) := by ring
+         _ = _ := by rw [Nat.sub_add_cancel hd]
+  have hepos : 0 < e := by omega
+  have he1 : m*(e-1)+m = m*e := by
+    calc _ = m*((e-1)+1) := by ring
+         _ = _ := by rw [Nat.sub_add_cancel hepos]
+  change P*d*e = m*(e-1)+g at hgap
+  change g < m at hgp
+  have hpm : P*d < m := by
+    by_contra! h
+    have hh := Nat.mul_le_mul_right e h
+    omega
+  let v := m-P*d
+  have hv : 0 < v := Nat.sub_pos_of_lt hpm
+  have hve : v*e=m-g := by dsimp [v]; rw [Nat.sub_mul]; omega
+  have hPD : P < D := by
+    by_contra! h
+    have hh := Nat.mul_le_mul_right d h
+    omega
+  have hvD : v < D := by
+    by_contra! h
+    have hh := Nat.mul_le_mul_right d h
+    have hi := Nat.mul_lt_mul_of_pos_left hde hv
+    omega
+  have hrel : (D-P)*d = v+D := by rw [Nat.sub_mul]; dsimp [v]; omega
+  constructor
+  · have hlt : d*(D-P) ≤ 2*D := by rw [Nat.mul_comm, hrel]; omega
+    have := (Nat.le_div_iff_mul_le (Nat.sub_pos_of_lt hPD)).mpr hlt
+    omega
+  · change e = (m-g)/v
+    rw [← hve, Nat.mul_div_cancel_left e hv]
+
+private theorem first_two_odd_gap {x y : ℕ} (hx : Odd x) (hy : Odd y) (h : x<y) : x+2≤y := by
+  obtain ⟨i,hi⟩ := hx
+  obtain ⟨j,hj⟩ := hy
+  omega
+
+private theorem possible_second {b : ℕ} (hp : b.Prime) (hb : 3<b) (hB : b<13) :
+    b ∈ ([5,7,11] : List ℕ) := by
+  interval_cases b <;> first | decide | norm_num at hp
+
+private theorem impossible_five (a b c d e : ℕ)
+    (pa : a.Prime) (pb : b.Prime) (pc : c.Prime) (pd : d.Prime) (pe : e.Prime)
+    (oa : Odd a) (ob : Odd b) (oc : Odd c) (od : Odd d) (oe : Odd e)
+    (ab : a<b) (bc : b<c) (cd : c<d) (de : d<e)
+    (excess : 2*((a-1)*(b-1)*(c-1)*(d-1)*(e-1)) < a*b*c*d*e)
+    (small : 2*(a*b*c*d*e - 2*((a-1)*(b-1)*(c-1)*(d-1)*(e-1))) < 4+a)
+    (oddGap : Odd (a*b*c*d*e - 2*((a-1)*(b-1)*(c-1)*(d-1)*(e-1)))) : False := by
+  have ha := Nat.sub_pos_of_lt pa.one_lt
+  have hb := Nat.sub_pos_of_lt pb.one_lt
+  have hc := Nat.sub_pos_of_lt pc.one_lt
+  have hd := Nat.sub_pos_of_lt pd.one_lt
+  have he := Nat.sub_pos_of_lt pe.one_lt
+  have hactual : 2 < ratio a * ratio b * ratio c * ratio d * ratio e := by
+    simp only [ratio, div_mul_div_comm]
+    apply (lt_div_iff₀ (by positivity)).mpr
+    exact_mod_cast excess
+  have hab := first_two_odd_gap oa ob ab
+  have hbc := first_two_odd_gap ob oc bc
+  have hcd := first_two_odd_gap oc od cd
+  have hde := first_two_odd_gap od oe de
+  have h3 : a=3 := by
+    by_contra h
+    have h5 : 5≤a := by
+      have h2 := pa.two_le
+      obtain ⟨i,hi⟩ := oa
+      omega
+    exact cap 5 7 9 11 13 (by decide) (by omega) (by norm_num [ratio]) hactual
+  subst a
+  have hb13 : b<13 := by
+    by_contra! h
+    exact cap 3 13 15 17 19 (by decide) (by omega) (by norm_num [ratio]) hactual
+  have hc47 : c<47 := by
+    by_contra! h
+    exact cap 3 5 47 49 51 (by decide) (by omega) (by norm_num [ratio]) hactual
+  let g := 3*b*c*d*e - 2*((3-1)*(b-1)*(c-1)*(d-1)*(e-1))
+  have hg : 0 < g := Nat.sub_pos_of_lt excess
+  change 2*g < 4+3 at small
+  change Odd g at oddGap
+  have hg3 : g≤3 := by omega
+  have hglist : g ∈ ([1,3] : List ℕ) := by
+    obtain ⟨t,ht⟩ := oddGap
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    omega
+  have hm : g < 4*(b-1)*(c-1)*(d-1) := by
+    have hpos : 0 < (b-1)*(c-1)*(d-1) := by positivity
+    nlinarith only [hg3,hpos]
+  have hgap : 3*b*c*d*e = 4*(b-1)*(c-1)*(d-1)*(e-1)+g := by
+    have htotal := Nat.sub_add_cancel excess.le
+    change g + 2*((3-1)*(b-1)*(c-1)*(d-1)*(e-1)) = _ at htotal
+    rw [← htotal]
+    norm_num
+    ring
+  obtain ⟨hdBound,heq⟩ := recover_tail (3*b*c) (4*(b-1)*(c-1)) d e g hg hm pd.pos de hgap
+  have hcomp : completes b c d g := by
+    change c<d ∧ d<tailValue b c d g ∧ _
+    change e = tailValue b c d g at heq
+    rw [←heq]
+    exact ⟨cd,de,hgap,passes_of_prime pd,passes_of_prime pe⟩
+  exact finite_tails b (possible_second pb ab hb13) c (List.mem_range.mpr hc47) bc pc d
+    (List.mem_range.mpr hdBound) g hglist hcomp
+
+/-- Every primitive nondeficient number with five distinct prime factors has
+a shifted prime-power component strictly below twice its radical. -/
+theorem five_prime_case (n : ℕ) (hn : 0 < n) (hcard : n.primeFactors.card = 5)
+    (hnd : 2*n ≤ n.divisors.sum id)
+    (hprimitive : ∀ d : ℕ, d ∣ n → d<n → d.divisors.sum id < 2*d) :
+    ∃ p ∈ n.primeFactors, p^(n.factorization p+1) < 2*n.primeFactors.prod id := by
+  classical
+  rcases Nat.even_or_odd n with heven | hodd
+  · exact even_case n hn (even_iff_two_dvd.mp heven) hnd hprimitive
+  by_contra! hall
+  let f := n.primeFactors.orderEmbOfFin hcard
+  have hf (i : Fin 5) : f i ∈ n.primeFactors := n.primeFactors.orderEmbOfFin_mem hcard i
+  have hp (i : Fin 5) : (f i).Prime := Nat.prime_of_mem_primeFactors (hf i)
+  have ho (i : Fin 5) : Odd (f i) := hodd.of_dvd_nat (Nat.dvd_of_mem_primeFactors (hf i))
+  have hprod (u : ℕ → ℕ) : n.primeFactors.prod u =
+      u (f 0) * u (f 1) * u (f 2) * u (f 3) * u (f 4) := by
+    calc
+      _ = (Finset.univ.image f).prod u := by rw [n.primeFactors.image_orderEmbOfFin_univ hcard]
+      _ = ∏ i : Fin 5, u (f i) := Finset.prod_image (fun _ _ _ _ h => f.injective h)
+      _ = _ := by simp [Fin.prod_univ_succ, mul_assoc]
+  have hR := hprod id
+  have hF := hprod (fun q => q-1)
+  obtain ⟨hgap,hbound⟩ := counterexample_gap n (f 0) hn (hf 0) hnd hprimitive hall
+  have hoddgap := odd_radical_gap n hodd hgap
+  rw [hR,hF] at hgap hbound hoddgap
+  rw [hcard] at hbound
+  exact impossible_five (f 0) (f 1) (f 2) (f 3) (f 4) (hp 0) (hp 1) (hp 2) (hp 3) (hp 4)
+    (ho 0) (ho 1) (ho 2) (ho 3) (ho 4) (f.strictMono (by decide)) (f.strictMono (by decide))
+    (f.strictMono (by decide)) (f.strictMono (by decide)) hgap hbound hoddgap
+
+end OddPerfectResearch.PrimitiveRadical.Five
