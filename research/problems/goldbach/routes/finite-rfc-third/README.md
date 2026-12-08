@@ -64,6 +64,16 @@ python3 -B research/problems/goldbach/routes/finite-rfc-third/replay1835008.py -
 python3 -B research/problems/goldbach/routes/finite-rfc-third/replay2097152.py --pairs /tmp/f08_pairs.csv
 ~~~
 
+## Coverage hole: through 262144
+
+\L-goldbach-finite-post-boundary-through-262144\ 填补 FR-9002（右端 \(C+32768\)）与独立区块 F02（左端 \(C+262146\)）之间的覆盖空洞 \([C+32770, C+262144]\)（114,688 个偶数），验收后独立区块记录自 \(C+2\) 起连续。打包筛用除数 \(2..713\)、窗宽 \(508000<714^2\)，使补数 \(q=a+32770+2k\) 落窗；\survivors_prime\ 的复合数论证随之改为「\(q<508000\) 复合则最小素因子 \(<714\)，故 \(\le 713\) 且在除数表中」。
+
+68 个锚点全部继承自已核验的 F02 模块（完整偏移池，\(\le 245771\)），素性经 F02 的 \nchors_prime\ 经内核复核的成员表传递复用，无需任何新证书——F02 池恰好覆盖空洞的全部目标（回放独立复筛确认 0 个漏失）。目标位图与周期掩码仍由内核 \decide +kernel\ 复核。回放生成的 114,688 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 f264a67b12be0a4f5145a467771892f48947c735f5db78993b7397a10f456324。[任务](tasks/L-goldbach-finite-post-boundary-through-262144.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough262144.lean) · [回放](replay262144.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay262144.py --pairs /tmp/f09_pairs.csv
+~~~
+
 ## Rough remainder wheel
 
 F04–F07 对应 FR-9003 至 FR-9006。模 \(W=30030\) 的十二个基类由 FR-8002 覆盖。对每类保留十六个同余的素数。它们分别在从 17 到 73 的十五个素模上有互不相同的余数。最大发现值为 \(B=19\,495\,926\,503\)。对于给定偶数 \(n\ge B+2\)，先取满足 \((n-b,W)=1\) 的基类。每个额外素数至多消去该类的一个候选，剩下的候选给出 \(2\le n-p\) 且每个素因子至少为 79。通过投影纤维大小合并该表，所需枚举范围为模 \(W\) 的 15,015 个偶余类。候选表的 SHA-256 为 d57127f950d88c642bba0788c71d8c462343550505ce7330899c74cc8b328355。[候选表](wheel.csv) · [FR-8002](https://www.movan.tech/goldbach/?lemma=L-goldbach-finite-wheel-unit-base)

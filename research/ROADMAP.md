@@ -43,6 +43,7 @@ Group A asks which proof strategies can distinguish zero from positive binary ma
 | \([4,C]\) | 已发表的计算验证 / Published computational verification. [原论文 / Paper](https://sweet.ua.pt/tos/bib/4.12.html) |
 | \([C+2,C+128]\) | 已核验 Lean 见证 / Accepted Lean witnesses. [FR-8001](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-prime-block) |
 | \([C+130,C+32768]\) | 已核验 Lean 见证 / Accepted Lean witnesses. [FR-9002](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-32768) |
+| \([C+32770,C+262144]\) | 待验收的空洞区块 / Registered hole block. [F09](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-262144) |
 | \([C+262146,C+524288]\) | 已核验的独立区块 / Accepted separate block. [F02](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-524288) |
 | \([C+524290,C+786432]\) | 已核验的独立区块 / Accepted separate block. [F03](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-786432) |
 | \([C+786434,C+1048576]\) | 待验收的独立区块 / Registered separate block. [F04](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-1048576) |
