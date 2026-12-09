@@ -112,3 +112,7 @@ Lean 4.36.0 已逐项核验 `BinomialWindow.IntervalDensity.uniform_interval_bou
 ## 精确的斐波那契计数
 
 当 $k=1$、$R\ge1$ 时，初始区间 $0\le n<2^R$ 中两种最小清分母不同的位置数恰为 $F_{R+1}$。这是所有同长整数区间所能达到的最大值。对所有固定的 $k\ge1$，初始区间 $[0,H)$ 中也至少有常数倍的 $H^{\log_2\varphi}$ 个不同位置，其中 $\varphi=(1+\sqrt5)/2$。对 $k=1$ 的任意起点，上界有相同的幂指数。[计数证明](../reference-proofs/binomial-window/FibonacciLower.md) · [数值复算](../reference-proofs/binomial-window/verify_fibonacci.py) · [公理检查](../reference-proofs/binomial-window/AuditOptimalWindow.lean)
+
+## 窗口长度增大时的指数
+
+每个奇素数 $p<2k$ 都给出一族初始区间中的差异位置，指数为 $\log_p((p+1)/2)$。对 $k\ge3$ 选取 Bertrand 定理给出的素数，推出对所有充分大的 $H$，$N_k(0,H)\gg_k H^{1-\log 2/\log k}$。结合前面的任意起点上界，最佳可节省的幂指数随 $k$ 增长的量级为 $1/\log k$。无进位数字计数及尾界出自 Pomerance 等人的已有工作，此处将它们用于强弱两种清分母不同的位置。[证明及原始来源](../reference-proofs/binomial-window/OddPrimeLower.md) · [数值核验](../reference-proofs/binomial-window/verify_prime_patterns.py)

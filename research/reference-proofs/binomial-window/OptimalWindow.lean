@@ -1867,3 +1867,230 @@ theorem unit_interval_power_upper (a H : ℕ) (hH : 0<H) :
     _ ≤ _ := mul_le_mul_of_nonneg_left hpow Real.goldenRatio_pos.le
 
 end BinomialWindow.BinaryDisagreement
+
+namespace BinomialWindow.OddPrimeDisagreement
+
+open Finset IntervalDensity SharpCarry
+
+private def digitSum (p n : ℕ) := (Nat.digits p n).sum
+
+private theorem sum_glue {p x r : ℕ} (hp : 1 < p) (hx : x<p^r) (y : ℕ) :
+    digitSum p (x+p^r*y)=digitSum p x+digitSum p y := by
+  by_cases hy : y=0
+  · simp [hy,digitSum]
+  let d := (Nat.digits p x).length
+  have hd : d ≤ r := (Nat.digits_length_le_iff hp x).mpr hx
+  have h := Nat.digits_append_zeroes_append_digits (b:=p) (k:=r-d) (m:=y) (n:=x) hp (Nat.pos_of_ne_zero hy)
+  rw [show (Nat.digits p x).length+(r-d)=r by change d+(r-d)=r; omega] at h
+  simpa [digitSum] using (congrArg List.sum h).symm
+
+private theorem low_digit_double {p : ℕ} (hp : 1<p) (ds : List ℕ) (hd : ∀ x∈ds, 2*x<p) :
+    digitSum p (2*Nat.ofDigits p ds)=2*digitSum p (Nat.ofDigits p ds) := by
+  have hrep (D : List ℕ) : 2*Nat.ofDigits p D=Nat.ofDigits p (D.map (2*·)) := by
+    induction D with
+    | nil => simp [Nat.ofDigits]
+    | cons d ds ih => simp only [Nat.ofDigits,List.map_cons,Nat.cast_id]; rw [← ih]; ring
+  have hsum (D : List ℕ) : (D.map (2*·)).sum=2*D.sum := by
+    induction D with
+    | nil => simp
+    | cons d ds ih => simp [ih,mul_add]
+  have hs (D : List ℕ) (hD : ∀ d∈D,d<p) : digitSum p (Nat.ofDigits p D)=D.sum :=
+    Nat.sum_digits_ofDigits_eq_sum (l:=D.length) hp ⟨rfl,hD⟩
+  rw [hrep,hs (ds.map (2*·)) (by intro a ha; obtain ⟨d,hd',rfl⟩ := List.mem_map.mp ha; exact hd d hd'),
+    hs ds (fun d h => by have := hd d h; omega),hsum]
+
+private theorem central_digits {p : ℕ} (hp : p.Prime) (n : ℕ) :
+    (p-1)*n.centralBinom.factorization p = digitSum p n+digitSum p n-digitSum p (2*n) := by
+  let _ : Fact p.Prime := ⟨hp⟩
+  simpa only [digitSum,Nat.centralBinom_eq_two_mul_choose,two_mul,Nat.factorization_def _ hp] using
+    (sub_one_mul_multiplicity_choose_eq_sub_sum_digits' (p:=p) (n:=n) (k:=n))
+
+private theorem central_glue {p r x y : ℕ} (hp : p.Prime) (hx : 2*x<p^r)
+    (hy : digitSum p (2*y)=2*digitSum p y) :
+    (x+p^r*y).centralBinom.factorization p=x.centralBinom.factorization p := by
+  apply Nat.eq_of_mul_eq_mul_left (show 0<p-1 by have := hp.two_le; omega)
+  rw [central_digits hp,central_digits hp,sum_glue hp.one_lt (show x<p^r by omega),
+    show 2*(x+p^r*y)=2*x+p^r*(2*y) by ring, sum_glue hp.one_lt hx,hy]
+  omega
+
+private theorem val_glue {p r x : ℕ} (hp : p.Prime) (hx : x<p^r) (hpos : 0<x) (y : ℕ) :
+    (x+p^r*y).factorization p=x.factorization p := by
+  let e := x.factorization p
+  have hd : p^e ∣ x := (hp.pow_dvd_iff_le_factorization hpos.ne').mpr le_rfl
+  have he : e<r := (Nat.pow_lt_pow_iff_right hp.one_lt).mp ((Nat.le_of_dvd hpos hd).trans_lt hx)
+  have hpos' : x+p^r*y≠0 := by omega
+  have hpower (t : ℕ) (ht : t≤r) : p^t∣p^r*y := dvd_mul_of_dvd_left (Nat.pow_dvd_pow p ht) y
+  have hlo := (hp.pow_dvd_iff_le_factorization hpos').mp (Nat.dvd_add hd (hpower e he.le))
+  apply le_antisymm _ hlo
+  by_contra! h
+  have hdiv : p^(e+1)∣x+p^r*y := (hp.pow_dvd_iff_le_factorization hpos').mpr h
+  have hnot := (hp.pow_dvd_iff_le_factorization hpos.ne').mp ((Nat.dvd_add_iff_left (hpower (e+1) (by omega))).mpr hdiv)
+  change e+1≤e at hnot
+  omega
+
+private theorem stable {p r n k h : ℕ} (hp : p.Prime) (hx : 2*(n+k)<p^r)
+    (hy : digitSum p (2*h)=2*digitSum p h) :
+    (strong (n+p^r*h) k).factorization p=(strong n k).factorization p ∧
+      (weak (n+p^r*h) k).factorization p=(weak n k).factorization p := by
+  have ha : (block (n+p^r*h) k).factorization p=(block n k).factorization p := by
+    unfold block
+    rw [Nat.factorization_prod (fun i _ => (show n+p^r*h+i+1≠0 by omega)),
+      Nat.factorization_prod (fun i _ => (show n+i+1≠0 by omega)), Finset.sum_apply', Finset.sum_apply']
+    apply Finset.sum_congr rfl
+    intro i hi
+    have hi := mem_range.mp hi
+    rw [show n+p^r*h+i+1=(n+i+1)+p^r*h by ring]
+    exact val_glue hp (by omega) (by omega) h
+  have ho : (oddBlock (n+p^r*h) k).factorization p=(oddBlock n k).factorization p := by
+    unfold oddBlock
+    rw [Nat.factorization_prod (fun i _ => (show 2*(n+p^r*h+i)+1≠0 by omega)),
+      Nat.factorization_prod (fun i _ => (show 2*(n+i)+1≠0 by omega)), Finset.sum_apply',Finset.sum_apply']
+    apply Finset.sum_congr rfl
+    intro i hi
+    have hi := mem_range.mp hi
+    rw [show 2*(n+p^r*h+i)+1=(2*(n+i)+1)+p^r*(2*h) by ring]
+    exact val_glue hp (by omega) (by omega) (2*h)
+  have hq : (numerator (n+p^r*h) k).factorization p=(numerator n k).factorization p := by
+    unfold numerator
+    simp only [Nat.factorization_mul (pow_ne_zero _ (by decide : (2:ℕ)≠0)) (oddBlock_pos _ _).ne',Finsupp.add_apply,ho]
+  have hc : (n+p^r*h+k).centralBinom.factorization p=(n+k).centralBinom.factorization p := by
+    rw [show n+p^r*h+k=(n+k)+p^r*h by ring]
+    exact central_glue hp hx hy
+  constructor
+  · simp only [strong,SharpCarry.factorial_shortage,shortage_v (mul_pos (block_pos _ _) (numerator_pos _ _))
+      (Nat.centralBinom_pos _),Nat.factorization_mul (block_pos _ _).ne' (numerator_pos _ _).ne',Finsupp.add_apply,ha,hq,hc]
+  · simp only [weak,← block_desc,shortage_v (block_pos _ _) (Nat.centralBinom_pos _),ha,hc]
+
+private theorem initial {p k : ℕ} (hp : p.Prime) (ho : Odd p) (hpk : p<2*k) :
+    ∃ n : ℕ, (strong n k).factorization p ≠ (weak n k).factorization p := by
+  have hk : 0<k := by omega
+  obtain ⟨d,hd⟩ := ho
+  have hi : d<k := by omega
+  have hdist : distance d 0=p := by unfold distance Nat.dist; omega
+  have hdv := Finset.dvd_prod_of_mem (fun i => distance i 0) (mem_range.mpr hi)
+  change distance d 0 ∣ column k 0 at hdv
+  rw [hdist] at hdv
+  have hpos := (hp.dvd_iff_one_le_factorization (column_positive k 0).ne').mp hdv
+  obtain ⟨n,hn⟩ := attain_column (j:=0) hk hp ⟨d,hd⟩
+  have he : 0<exponent k 0 p := by simp [exponent]; omega
+  refine ⟨n,?_⟩
+  rw [strong,weak,SharpCarry.factorial_shortage,← block_desc,hn]
+  omega
+
+/-- Every odd prime p < 2k supplies ((p+1)/2)^R distinct disagreements on a fixed shifted
+sequence of p-adic scales. The same L works for every number of free digits R. -/
+theorem prime_power_count_lower (k p : ℕ) (hp : p.Prime) (ho : Odd p) (hpk : p<2*k) :
+    ∃ L : ℕ, ∀ R : ℕ, ((p+1)/2)^R ≤ intervalCount k 0 (p^(L+R)) := by
+  obtain ⟨n,hn⟩ := initial hp ho hpk
+  let L := 2*(n+k)+1
+  have hlt : 2*(n+k)<p^L := (show 2*(n+k)<L by dsimp [L]; omega).trans (Nat.lt_pow_self hp.one_lt)
+  have hP : 0<p^L := pow_pos hp.pos _
+  let b := (p+1)/2
+  obtain ⟨d,hd⟩ := ho
+  have h2 := hp.two_le
+  have hb : 1<b := by dsimp [b]; omega
+  have hbp : b≤p := by dsimp [b]; omega
+  refine ⟨L,?_⟩
+  intro R
+  have hmem (D : List ℕ) (hD : D∈List.fixedLengthDigits hb R) : D∈List.fixedLengthDigits hp.one_lt R := by
+    obtain ⟨hm,hds⟩ := (List.mem_fixedLengthDigits_iff hb).mp hD
+    exact (List.mem_fixedLengthDigits_iff hp.one_lt).mpr ⟨hm,fun x hx => (hds x hx).trans_le hbp⟩
+  rw [← List.card_fixedLengthDigits hb R]
+  unfold intervalCount
+  apply Finset.card_le_card_of_injOn (fun D : List ℕ => n+p^L*Nat.ofDigits p D)
+  · intro D hD
+    have hh := mem_range.mp ((Nat.bijOn_ofDigits' hp.one_lt R).1 (hmem D hD))
+    have hl := (List.mem_fixedLengthDigits_iff hb).mp hD
+    have hdouble := low_digit_double hp.one_lt D (fun x h => by have := hl.2 x h; dsimp [b] at this; omega)
+    have hstable := stable hp hlt hdouble
+    apply mem_filter.mpr
+    constructor
+    · apply mem_range.mpr
+      change n+p^L*Nat.ofDigits p D<p^(L+R)
+      rw [pow_add p L R]
+      have ha := Nat.mul_le_mul_left (p^L) (show Nat.ofDigits p D+1≤p^R by omega)
+      rw [mul_add,mul_one] at ha
+      omega
+    · simp only [zero_add]
+      intro he
+      apply hn
+      exact hstable.1.symm.trans ((congrArg (fun x : ℕ => x.factorization p) he).trans hstable.2)
+  · intro D hD E hE h
+    apply (Nat.bijOn_ofDigits' hp.one_lt R).2.1 (hmem D hD) (hmem E hE)
+    change n+p^L*Nat.ofDigits p D=n+p^L*Nat.ofDigits p E at h
+    exact Nat.eq_of_mul_eq_mul_left hP (Nat.add_left_cancel h)
+
+/-- The base-p low-digit construction gives a real-power lower bound for every long prefix. -/
+theorem prime_prefix_power_lower (k p : ℕ) (hp : p.Prime) (ho : Odd p) (hpk : p<2*k) :
+    ∃ L : ℕ, ∀ H : ℕ, p^L≤H →
+      (H:ℝ)^(Real.log (((p+1)/2:ℕ):ℝ)/Real.log (p:ℝ)) ≤
+        (((p+1)/2:ℕ):ℝ)^(L+1)*(intervalCount k 0 H:ℝ) := by
+  obtain ⟨L,hL⟩ := prime_power_count_lower k p hp ho hpk
+  let b := (p+1)/2
+  have hp2 := hp.two_le
+  obtain ⟨j,hj⟩ := ho
+  have hbn : 1<b := by dsimp [b]; omega
+  have hb : 1<(b:ℝ) := by exact_mod_cast hbn
+  have hpr : 1<(p:ℝ) := by exact_mod_cast hp.one_lt
+  have hpl := Real.log_pos hpr
+  have hbpos : 0<(b:ℝ) := by linarith
+  have hppos : 0<(p:ℝ) := by linarith
+  let A := Real.log (b:ℝ)/Real.log (p:ℝ)
+  have hA : 0<A := div_pos (Real.log_pos hb) hpl
+  have hbase : (p:ℝ)^A=(b:ℝ) := by
+    rw [Real.rpow_def_of_pos hppos]
+    dsimp [A]
+    rw [show Real.log (p:ℝ)*(Real.log (b:ℝ)/Real.log (p:ℝ))=Real.log (b:ℝ) by field_simp [hpl.ne'], Real.exp_log hbpos]
+  refine ⟨L,?_⟩
+  intro H hH
+  let d := Nat.log p H
+  let R := d-L
+  have hpos : 0<H := (pow_pos hp.pos L).trans_le hH
+  have hld : L≤d := (Nat.le_log_iff_pow_le hp.one_lt hpos.ne').mpr hH
+  have he : L+R=d := by dsimp [R]; omega
+  have hsmall : p^(L+R)≤H := by rw [he]; exact Nat.pow_log_le_self p hpos.ne'
+  have hm : intervalCount k 0 (p^(L+R)) ≤ intervalCount k 0 H :=
+    Finset.card_le_card (Finset.filter_subset_filter _ (Finset.range_mono hsmall))
+  have hc := (hL R).trans hm
+  have hbig : H<p^(d+1) := Nat.lt_pow_of_log_lt hp.one_lt (by dsimp [d]; omega)
+  have hreal : ((p:ℝ)^(d+1))^A=(b:ℝ)^(d+1) := by
+    rw [← Real.rpow_natCast,← Real.rpow_mul hppos.le,mul_comm,Real.rpow_mul hppos.le,hbase,Real.rpow_natCast]
+  calc
+    _ ≤ ((p:ℝ)^(d+1))^A := (Real.rpow_lt_rpow (by positivity) (by exact_mod_cast hbig) hA).le
+    _ = (b:ℝ)^(L+1)*(b:ℝ)^R := by rw [hreal,← pow_add,show L+1+R=d+1 by omega]
+    _ ≤ _ := mul_le_mul_of_nonneg_left (by exact_mod_cast hc) (pow_nonneg hbpos.le _)
+
+/-- Uniform upper bounds for the number of discrepancies can save at most O(1/log k) in the
+exponent. Here the lower bound holds on every sufficiently long prefix for every k ≥ 3. -/
+theorem logarithmic_exponent_lower (k : ℕ) (hk : 3≤k) :
+    ∃ C : ℝ, 0<C ∧ ∃ H₀ : ℕ, ∀ H : ℕ, H₀≤H →
+      (H:ℝ)^(1-Real.log 2/Real.log (k:ℝ)) ≤ C*(intervalCount k 0 H:ℝ) := by
+  obtain ⟨p,hp,hlo,hhi⟩ := Nat.exists_prime_lt_and_le_two_mul (k-1) (by omega)
+  have hkp : k≤p := by omega
+  have hpk : p<2*k := by omega
+  have hodd := hp.odd_of_ne_two (by omega)
+  obtain ⟨L,hL⟩ := prime_prefix_power_lower k p hp hodd hpk
+  let b := (p+1)/2
+  have hb' : 1≤b := by dsimp [b]; omega
+  have hb : 0<(b:ℝ) := by exact_mod_cast (show 0<b by omega)
+  have hpr : 1<(p:ℝ) := by exact_mod_cast hp.one_lt
+  have hkr : 1<(k:ℝ) := by exact_mod_cast (show 1<k by omega)
+  have hkpr : (k:ℝ)≤(p:ℝ) := by exact_mod_cast hkp
+  have hpr0 : 0<(p:ℝ) := by linarith
+  have hkr0 : 0<(k:ℝ) := by linarith
+  have hlp := Real.log_pos hpr
+  have hlk := Real.log_pos hkr
+  have hbs : (p:ℝ)≤2*(b:ℝ) := by exact_mod_cast (show p≤2*b by dsimp [b]; omega)
+  have hlogs := Real.log_le_log hpr0 hbs
+  rw [Real.log_mul (by norm_num) hb.ne'] at hlogs
+  have hex : 1-Real.log 2/Real.log (k:ℝ) ≤ Real.log (b:ℝ)/Real.log (p:ℝ) := by
+    calc
+      _ ≤ 1-Real.log 2/Real.log (p:ℝ) := sub_le_sub_left
+        (div_le_div_of_nonneg_left (Real.log_nonneg (by norm_num)) hlk (Real.log_le_log hkr0 hkpr)) _
+      _ ≤ _ := (le_div_iff₀ hlp).mpr (by rw [sub_mul,one_mul,div_mul_cancel₀ _ hlp.ne']; linarith)
+  refine ⟨(b:ℝ)^(L+1),pow_pos hb _,p^L,?_⟩
+  intro H hH
+  have hpos := (pow_pos hp.pos L).trans_le hH
+  exact (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (show 1≤H by omega)) hex).trans (hL H hH)
+
+end BinomialWindow.OddPrimeDisagreement

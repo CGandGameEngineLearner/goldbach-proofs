@@ -7,3 +7,6 @@ import OptimalWindow
 #print axioms BinomialWindow.BinaryDisagreement.dyadic_fibonacci_lower
 #print axioms BinomialWindow.BinaryDisagreement.prefix_power_lower
 #print axioms BinomialWindow.BinaryDisagreement.unit_interval_power_upper
+#print axioms BinomialWindow.OddPrimeDisagreement.prime_power_count_lower
+#print axioms BinomialWindow.OddPrimeDisagreement.prime_prefix_power_lower
+#print axioms BinomialWindow.OddPrimeDisagreement.logarithmic_exponent_lower
