@@ -1,6 +1,6 @@
 # Erdős 第 963 题的渐近式与有限规模归约
 
-对有限实数集 $S$，令 $D(S)$ 为其子集中所有子集和互异者的最大大小。令 $f(n)$ 为所有 $n$ 元实数集的 $D(S)$ 的最小值。登记题要求 $f(n)/\log_2 n\to1$，同时要求每个 $n\ge1$ 都有 $f(n)\ge\lfloor\log_2 n\rfloor$。下文证明第一项，给出整条冻结命题的二次幂规模归约，并在新的一档证明 $f(n)\ge6$ 对所有 $n\ge64$ 成立。[登记题](https://www.goldbach.tech/problems/erdos/api/task?lemma=L-erdos-p963)
+对有限实数集 $S$，令 $D(S)$ 为其子集中所有子集和互异者的最大大小。令 $f(n)$ 为所有 $n$ 元实数集的 $D(S)$ 的最小值。登记题要求 $f(n)/\log_2 n\to1$，同时要求每个 $n\ge1$ 都有 $f(n)\ge\lfloor\log_2 n\rfloor$。下文证明第一项，给出整条冻结命题的二次幂规模归约，并在新的一档证明 $f(n)\ge6$ 对所有 $n\ge62$ 成立。[登记题](https://www.goldbach.tech/problems/erdos/api/task?lemma=L-erdos-p963)
 
 ## 渐近式
 
@@ -16,11 +16,17 @@ $$
 
 整条登记命题等价于下述断言。对于每个 $k\ge0$，任意 $2^k$ 元实数集都有一个 $k$ 元子集，其所有子集和互异。正向在 $n=2^k$ 处应用精确下界。反向在任意 $n\ge1$ 元集合中取一个 $2^{\lfloor\log_2 n\rfloor}$ 元子集，并使用 $D$ 对包含关系的单调性。`frozen_iff_dyadic` 左端保留完整登记字符串，其 UTF-8 SHA-256 为 `4254a088cbcfe8ce29ea76fd0f1d5e083a86486ce43b450564413a1235aeb671`。
 
-## 64 个实数必含六个子集和互异的数
+## 任意 62 个实数都含六个子集和互异的数
 
-十八个不同的正奇数必含六个数，其 64 个子集和互异。给这十八个整数各自选择正负号后，按模 16 的四个剩余类分类。一个假设的反例最终要求相邻两类各有七个点，后一类必须是六角形及其中心的平移。前一类中的七点产生至少六个不同的正差，而后一类中的两个四点组只允许最多五种共同的正差，得到矛盾。[十八点证明](../reference-proofs/erdos-963/OddEighteen.md) · [Plasma 的八点和十四点仿射定理](https://erdosproblems.ai/wiki/research/erdos_963/affine_fourteen)
+任意十七个不同的正奇数中都能选出六个数，使其 64 个子集和两两不同。先改变各数的符号，将其分配到模 16 的四个剩余类。相邻两类分别有七点时，六角形及其中心给出互相冲突的正差界。十七点的证明还须排除相邻两类各有六点和七点的两种次序，两个方向分别有独立的计算。[十八点证明](../reference-proofs/erdos-963/OddEighteen.md) · [十七点证明](../reference-proofs/erdos-963/OddSeventeen.md) · [六点在前](../reference-proofs/erdos-963/SixBeforeHexagon.md) · [七点在前](../reference-proofs/erdos-963/HexagonBeforeSix.md)
 
-结合 Plasma 的正整数四维上界 14，一个没有六元解的正整数集在去除公因子 2 后，至多有 17 个奇数和 14 个偶数。因此正数总数至多 31，回复原实数的正负号和零后至多 63。由此得到 $f(n)\ge6$ 对每个 $n\ge64$ 成立，猜想中的下界 $f(n)\ge\lfloor\log_2 n\rfloor$ 已覆盖至 127。这个新档的依据是完整的数学证明，现有 Lean 核验的渐近式和二次幂等价见前两节。[正数上界与整数模型](https://erdosproblems.ai/wiki/research/erdos_963/proof_sketch)
+无六元解的正整数集合除以公共的二次幂后，至多有 16 个奇数。任一偶数耗散子集可以追加一个奇数，故偶数部分的耗散维数至多为四。Plasma 的相应上界是 14 个正数。因此每个无六元解的正数集至多有 30 项。将整数模型分为正数、负数和零可得，对于任意 $n\ge62$ 都有 $f(n)\ge6$，逐点猜想下界已覆盖至 $127$。同一十七点界还把 Plasma 的内在秩结果从秩亏至多三推广到至多四。[整数模型及四维的 14 点界](https://erdosproblems.ai/wiki/research/erdos_963/proof_sketch) · [内在秩推论](../reference-proofs/erdos-963/IntrinsicRankDefectFour.md)
+
+Lean 已验证实数与整数在每个基数和目标维数上的双向规约、两个相邻剩余类的六元见证、占用数的有限分类，以及八点中取仿射耗散五点和七点例外的六角形分类。在十七点的整体论证中，这些引理通过上面的数学证明相连。[整数与实数规约](../reference-proofs/erdos-963/Erdos963SixtyFour.lean) · [相邻类及占用数](../reference-proofs/erdos-963/AdjacentClassesReplay.md) · [仿射引理](../reference-proofs/erdos-963/OrderedAffine.md)
+
+## 任意 136 个实数都含七个子集和互异的数
+
+在下一档，按模 16 的四个剩余类分析正奇数，利用相邻剩余类的五点表示和共同三元和界，得到没有七元解的正奇数集至多有 37 项。偶数部分至多有 30 项，故任意无七元解的实数集至多有 135 项。这也证明了原逐点下界在 $136\le n\le255$ 上成立；$128\le n\le135$ 仍待处理。[七元数学证明](../reference-proofs/erdos-963/SevenBound.md) · [占用数短程序](../reference-proofs/erdos-963/seven_occupancy.py)
 
 ## 64 元集的有限模型
 
@@ -42,7 +48,7 @@ lake env sh -eu -c '
   out=$1
   refs=../research/reference-proofs/erdos-963
   export LEAN_PATH="$out:$LEAN_PATH"
-  for name in Erdos963NearLog Erdos963Dyadic ShortRelationTransfer
+  for name in Erdos963NearLog Erdos963Dyadic ShortRelationTransfer Erdos963SixtyFour OddOccupancy Erdos963AdjacentClasses AuditErdos963AdjacentClasses Erdos963OrderedAffine
   do
     lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false --root="$refs" \
       -o "$out/$name.olean" "$refs/$name.lean"
