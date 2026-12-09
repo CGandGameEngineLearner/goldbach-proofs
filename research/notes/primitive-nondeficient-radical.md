@@ -147,3 +147,28 @@ $$(tq-B)(tr-B)=AB-t.$$
 $$q=101551=173\cdot587,\qquad r=32494700159999=7\cdot4642100022857.$$
 
 在仓库根目录运行 `python3 research/reference-proofs/primitive-radical/eight_factors_without_five.py`。脚本复用已有枚举器的确定性 Miller–Rabin 与 Pocklington 素性验证，并对每个因子分解复乘。此次分解输入和返回素因子的最大位数均为 66。[八因子复算脚本](../reference-proofs/primitive-radical/eight_factors_without_five.py) [因子认证代码](../reference-proofs/primitive-radical/enumerate_supports.py)
+
+## 八因子反例的第三小素因子
+
+若恰有八个不同素因子的原始非亏数构成反例，它的前三个素因子只能是 $(3,5,17)$ 或 $(3,5,19)$。这里继续使用已证的间隙界和独立整数枚举。
+
+上一节已将反例限于 $15$ 的奇倍数，且 $7,11,13$ 都不整除 $n$。设第三小素因子为 $c$，于是 $c\ge17$。由 $0<2\Delta<10$ 和奇偶性，$\Delta$ 只能是 $1$ 或 $3$。因为 $3\mid R$，且除 $3$ 之外的每个素因子 $p$ 都满足 $p-1\equiv0$ 或 $1\pmod3$，所以 $F\equiv0$ 或 $2\pmod3$，进而 $\Delta\not\equiv1\pmod3$。因此 $\Delta=3$。对首项 $3,5$ 之后的六个素因子 $p_i$ 有
+
+$$15\prod_{i=1}^6p_i-16\prod_{i=1}^6(p_i-1)=3.$$
+
+前缀枚举取初值 $A=15,B=16$。每个真前缀均须满足 $A<B$ 和 $\gcd(A,B)\mid3$。与上一节相同，尚有 $m$ 项可选时，下一项满足 $B(p-1)^m<Ap^m$，故 $p<mB/(B-A)$。特别地 $c<96$。穷举 $c\ge23$ 的情形时，程序从每个允许的 $23\le c<96$ 调用原有前缀生成器。对六素数前缀，除以 $d=\gcd(A,B)$，记 $a=A/d,b=B/d,g=3/d,t=b-a$。若末两项是 $q<r$，其有序正因子对满足
+
+$$(tq-b)(tr-b)=ab-gt.$$
+
+程序认证右侧的完整素因子分解，逐一恢复满足整除与次序条件的末对，并复核原等式。六素数前缀与候选数如下。
+
+| 第三小素因子 | 末对方程数 | 有序整数候选 | 素数末对 |
+| --- | ---: | ---: | ---: |
+| $23$ | 162,379 | 8 | 0 |
+| $29$ | 46,680 | 4 | 0 |
+| $37,43,47,53,59,67,73,79$ | 6,603 | 0 | 0 |
+| 总计 | 215,662 | 12 | 0 |
+
+十二个整数候选中，两组由因子 $3$ 排除，九组由因子 $5$ 排除，一组由因子 $17$ 排除。每个因子都严格小于对应的 $q$ 或 $r$。分解输入的最大位数为 84，认证的素因子的最大位数为 82。由此排除所有 $c\ge23$，余下 $17,19$ 两种可能。运行 `python3 research/reference-proofs/primitive-radical/eight_factors_large_third.py` 可重放并列出十二组候选及各自的合数证据。[枚举与逐对认证](../reference-proofs/primitive-radical/eight_factors_large_third.py)
+
+记剩余五个素因子的乘积为 $M$，其中最小者为 $p_4$。若 $c=17$，则 $255M-256\varphi(M)=3$，故 $M\equiv-3\pmod{256}$，且上述前缀界给出 $256<p_4<1280$。若 $c=19$，除以 $3$ 后得 $95M-96\varphi(M)=1$，故 $M\equiv-1\pmod{96}$，且 $96<p_4<480$。这两种分支仍待排除。
