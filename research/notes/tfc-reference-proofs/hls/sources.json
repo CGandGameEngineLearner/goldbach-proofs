@@ -1,0 +1,567 @@
+[
+  {
+    "module": "TauCeti.Analysis.Normed.Module.Basic",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/Normed/Module/Basic.lean",
+    "sha256": "8c99eba8363420270af32df251f00e20a943939fef194420bcfb227b61516ab4",
+    "bytes": 8646,
+    "imports": [
+      "Mathlib.Analysis.Normed.Module.Basic"
+    ],
+    "implicit_ends": 0
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Function.L1Space.Integrable",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Function/L1Space/Integrable.lean",
+    "sha256": "b466b4436d3cacb51eba113d017521ca4e5b85283b19d8e1c87c098ad0d0ffe4",
+    "bytes": 11692,
+    "imports": [
+      "Mathlib.MeasureTheory.Function.L1Space.Integrable",
+      "Mathlib.MeasureTheory.Integral.Bochner.Basic",
+      "Mathlib.MeasureTheory.Integral.Bochner.Set",
+      "Mathlib.Tactic.NormNum",
+      "TauCeti.Analysis.Normed.Module.Basic"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Function.LpSeminorm.Lintegral",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Function/LpSeminorm/Lintegral.lean",
+    "sha256": "635737a6d39f65251ede351a7bc6122ac0452429f68b5e4b3d710671e981deb0",
+    "bytes": 8992,
+    "imports": [
+      "Mathlib.MeasureTheory.Function.LpSeminorm.Defs",
+      "Mathlib.MeasureTheory.Function.LpSeminorm.Basic"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Function.Lp.LIntegralRpow",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Function/Lp/LIntegralRpow.lean",
+    "sha256": "2d92734f11bdb63140e1e5cbbff817686855eae48ae1a9388336e51560767e6b",
+    "bytes": 12749,
+    "imports": [
+      "Mathlib.MeasureTheory.Function.LpSeminorm.Basic",
+      "Mathlib.Analysis.SpecialFunctions.Pow.Continuity",
+      "Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp",
+      "TauCeti.MeasureTheory.Function.LpSeminorm.Lintegral"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Function.Lp.LinearIsometry",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Function/Lp/LinearIsometry.lean",
+    "sha256": "37e567bd383c07c99b381c50f2d0fa4ea8a99ad4e784ed7e9bf1068205c04ca2",
+    "bytes": 11892,
+    "imports": [
+      "Mathlib.MeasureTheory.Function.LpSpace.Basic",
+      "Mathlib.MeasureTheory.Function.LpSpace.Indicator",
+      "Mathlib.MeasureTheory.Function.SimpleFuncDenseLp"
+    ],
+    "implicit_ends": 2
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Function.Lp.Basic",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Function/Lp/Basic.lean",
+    "sha256": "00c9bb06e71949493aab1022b546bf41434fbf61bc751ec405ea67a71d0179d4",
+    "bytes": 12676,
+    "imports": [
+      "Mathlib.Analysis.RCLike.Basic",
+      "Mathlib.MeasureTheory.Function.LpSpace.Basic",
+      "TauCeti.MeasureTheory.Function.Lp.LinearIsometry"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.Data.ENNReal.Inv",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Data/ENNReal/Inv.lean",
+    "sha256": "e84c192a9099ef72a30697d2af038e289f67fa163f05c4386e21878004fe962d",
+    "bytes": 11034,
+    "imports": [
+      "Mathlib.Basic.ENNReal.Inv",
+      "Mathlib.Algebra.Order.Group.Indicator",
+      "Mathlib.Tactic.Linarith",
+      "Mathlib.Tactic.FieldSimp"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Function/LpSeminorm/AddMeasure.lean",
+    "sha256": "11b44ca6a41d20b4714cae2cc7b4d09063becb7062d38428fcb559f2d2e8febe",
+    "bytes": 10955,
+    "imports": [
+      "Mathlib.MeasureTheory.Function.LpSeminorm.Basic",
+      "Mathlib.Analysis.MeanInequalitiesPow",
+      "TauCeti.Data.ENNReal.Inv"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Function.Lp.Norm",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Function/Lp/Norm.lean",
+    "sha256": "5de19d7b5e1af11d1f1fd3b218d554bcd71a9bbe17cd9ce55a52331d4003a113",
+    "bytes": 36744,
+    "imports": [
+      "Mathlib.Analysis.Normed.Operator.NormedSpace",
+      "Mathlib.MeasureTheory.Integral.Bochner.Basic",
+      "Mathlib.MeasureTheory.Function.LpOrder",
+      "Mathlib.MeasureTheory.Function.LpSpace.Basic",
+      "Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp",
+      "Mathlib.MeasureTheory.Integral.IntegrableOn",
+      "Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm",
+      "Mathlib.MeasureTheory.Measure.OpenPos",
+      "TauCeti.MeasureTheory.Function.Lp.Basic",
+      "Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap",
+      "Mathlib.MeasureTheory.Integral.Bochner.Set",
+      "TauCeti.Data.ENNReal.Inv",
+      "TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.Analysis.SpecialFunctions.Sqrt",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/SpecialFunctions/Sqrt.lean",
+    "sha256": "82d6218cc69c3fb9afe915686ab59668ef77fd633b436be93519cd211528982a",
+    "bytes": 13886,
+    "imports": [
+      "Mathlib.Analysis.SpecialFunctions.Sqrt",
+      "Mathlib.Analysis.Calculus.Deriv.Add",
+      "Mathlib.Tactic.FieldSimp",
+      "Mathlib.Analysis.MeanInequalitiesPow"
+    ],
+    "implicit_ends": 0
+  },
+  {
+    "module": "TauCeti.Topology.Algebra.Support",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Topology/Algebra/Support.lean",
+    "sha256": "21fd3e97345f06dab397f3233b7037a0870ddc0cd1ae056821a9a651a30b25e0",
+    "bytes": 7753,
+    "imports": [
+      "Mathlib.Topology.Algebra.Group.Basic",
+      "Mathlib.Topology.Algebra.Support"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Function.LocallyIntegrable",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Function/LocallyIntegrable.lean",
+    "sha256": "4a78e81b433be71dfa4e0ec47e9c0d95369c3fa34f81fd3605da218f7218df08",
+    "bytes": 43276,
+    "imports": [
+      "Mathlib.Analysis.InnerProductSpace.LinearMap",
+      "Mathlib.MeasureTheory.Function.LocallyIntegrable",
+      "Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue",
+      "Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar",
+      "Mathlib.MeasureTheory.Group.Measure",
+      "Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym",
+      "Mathlib.MeasureTheory.Measure.Haar.Unique",
+      "Mathlib.Tactic.Linarith",
+      "Mathlib.Topology.Separation.Regular",
+      "TauCeti.Topology.Algebra.Support"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Integral.Bochner.Basic",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/Bochner/Basic.lean",
+    "sha256": "5147b6fe3892e084fb315f09f6d7a51458d25553bc6574aec2684d006a6b9cb6",
+    "bytes": 62395,
+    "imports": [
+      "Mathlib.MeasureTheory.Integral.Bochner.Set",
+      "Mathlib.MeasureTheory.Measure.Lebesgue.Basic",
+      "Mathlib.Algebra.Polynomial.Roots",
+      "TauCeti.Analysis.SpecialFunctions.Sqrt",
+      "Mathlib.Analysis.Convex.Integral",
+      "Mathlib.Analysis.Convex.Mul",
+      "Mathlib.MeasureTheory.Measure.Haar.Unique",
+      "Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap",
+      "Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm",
+      "TauCeti.MeasureTheory.Function.LocallyIntegrable",
+      "TauCeti.Analysis.Normed.Module.Basic"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.Analysis.Convex.Continuous",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/Convex/Continuous.lean",
+    "sha256": "19265f8d3d61c89744d4b472073165ba9d900ff5e3c251591070b103e46c4cda",
+    "bytes": 1918,
+    "imports": [
+      "Mathlib.Analysis.Convex.Continuous",
+      "Mathlib.Tactic.Linarith"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Integral.Average",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/Average.lean",
+    "sha256": "58e874db4648c6927ad8bd58d88889e23f6c78431f17ea346496070cf32c3e7c",
+    "bytes": 70145,
+    "imports": [
+      "Mathlib.Analysis.Normed.Lp.ProdLp",
+      "Mathlib.MeasureTheory.Function.L2Space",
+      "Mathlib.MeasureTheory.Integral.Average",
+      "TauCeti.MeasureTheory.Function.L1Space.Integrable",
+      "TauCeti.MeasureTheory.Function.Lp.LIntegralRpow",
+      "TauCeti.MeasureTheory.Function.Lp.Norm",
+      "TauCeti.MeasureTheory.Integral.Bochner.Basic",
+      "TauCeti.Analysis.Convex.Continuous",
+      "Mathlib.Analysis.Convex.Integral",
+      "Mathlib.MeasureTheory.Integral.DominatedConvergence"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.Analysis.SpecialFunctions.Pow.Integral",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/SpecialFunctions/Pow/Integral.lean",
+    "sha256": "0e5fb1ef146e0c038cd3b6e1f536eb1ded0a46363813e19a998634caae693c15",
+    "bytes": 42697,
+    "imports": [
+      "Mathlib.Analysis.Calculus.ContDiff.Defs",
+      "Mathlib.Analysis.Calculus.Deriv.Basic",
+      "Mathlib.Analysis.SpecialFunctions.Pow.Integral",
+      "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals",
+      "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+      "TauCeti.MeasureTheory.Integral.Average"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Integral.PiSystem",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/PiSystem.lean",
+    "sha256": "430c2e3f29085b074a6ad2b05aa4ff82dd682d7ab995ddf15f716d3eb5328414",
+    "bytes": 3695,
+    "imports": [
+      "Mathlib.MeasureTheory.Integral.Bochner.Set",
+      "Mathlib.MeasureTheory.PiSystem",
+      "Mathlib.MeasureTheory.Function.AEEqOfIntegral"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Integral.Prod",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/Prod.lean",
+    "sha256": "33a68ffba6427981520cf539c32b388672fb4a0856c62becd9e0dd61b5860bc8",
+    "bytes": 18060,
+    "imports": [
+      "Mathlib.MeasureTheory.Integral.Prod",
+      "Mathlib.Probability.ConditionalProbability",
+      "TauCeti.MeasureTheory.Integral.PiSystem"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Integral.Marcinkiewicz.Basic",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/Marcinkiewicz/Basic.lean",
+    "sha256": "311834326f5f2830606f058becedb17268e84befc0a4b986118e2e86c0e39799",
+    "bytes": 22178,
+    "imports": [
+      "TauCeti.Analysis.SpecialFunctions.Pow.Integral",
+      "Mathlib.MeasureTheory.Function.LpSeminorm.Defs",
+      "TauCeti.MeasureTheory.Integral.Prod"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Covering.Vitali",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Covering/Vitali.lean",
+    "sha256": "b35c0d51e99c0897596cb201171be858cde65d3a4482c14cfdfe2dd8138470d5",
+    "bytes": 7103,
+    "imports": [
+      "Mathlib.MeasureTheory.Covering.Vitali",
+      "Mathlib.MeasureTheory.Integral.Lebesgue.Countable",
+      "Mathlib.MeasureTheory.Constructions.BorelSpace.Metric"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Integral.Lebesgue.Truncation",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/Lebesgue/Truncation.lean",
+    "sha256": "aea702c88a9d8d9c3f4b1856c69fabc925904b61a78e2856e7268201c5146803",
+    "bytes": 11575,
+    "imports": [
+      "Mathlib.Analysis.Normed.Group.Basic",
+      "Mathlib.Analysis.SpecialFunctions.Pow.NNReal",
+      "Mathlib.MeasureTheory.Integral.Lebesgue.Add",
+      "Mathlib.Analysis.SpecialFunctions.Pow.Continuity",
+      "Mathlib.MeasureTheory.Function.SpecialFunctions.Basic"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.Analysis.SpecialFunctions.Pow.Real",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/SpecialFunctions/Pow/Real.lean",
+    "sha256": "c55e84179ba906b5cdfae21766772c4b544ccf9b476471e32cda36c1367c04e1",
+    "bytes": 30376,
+    "imports": [
+      "Mathlib.Analysis.SpecialFunctions.Pow.Real",
+      "Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics",
+      "TauCeti.Analysis.SpecialFunctions.Sqrt"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.Analysis.SpecialFunctions.Pow.NNReal",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/SpecialFunctions/Pow/NNReal.lean",
+    "sha256": "a21aca881f05c33790fbbf9207f8b2e64bbe1239eada094144ec5785f329ea5e",
+    "bytes": 28646,
+    "imports": [
+      "Mathlib.Analysis.SpecialFunctions.Pow.NNReal",
+      "Mathlib.Analysis.SpecialFunctions.Pow.Continuity",
+      "TauCeti.Analysis.SpecialFunctions.Pow.Real"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.Algebra.Order.Ring.Abs",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Algebra/Order/Ring/Abs.lean",
+    "sha256": "844ad7319e89980c001fd33fc5314aa3a83a374c33722bd4276258aeb7479dda",
+    "bytes": 2349,
+    "imports": [
+      "Mathlib.Algebra.Order.Ring.Abs",
+      "Mathlib.Tactic.GCongr",
+      "Mathlib.Tactic.Linarith",
+      "Mathlib.Tactic.Ring"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.Analysis.Normed.Module.RCLike.Real",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/Normed/Module/RCLike/Real.lean",
+    "sha256": "8b9d1356a6ec1fd82f4f03e9f57dcb09bd7b395a50c3cbde7b435fd5982896ba",
+    "bytes": 3418,
+    "imports": [
+      "Mathlib.Analysis.Normed.Module.RCLike.Real",
+      "TauCeti.Algebra.Order.Ring.Abs",
+      "Mathlib.Tactic.Linarith",
+      "Mathlib.Tactic.NormNum"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.Analysis.Normed.Module.Ball",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/Normed/Module/Ball.lean",
+    "sha256": "67896311e262562941b986ea61bf15a1d0598c7ce9139dbc98353f7c2c5eb63b",
+    "bytes": 22564,
+    "imports": [
+      "Mathlib.Analysis.Normed.Group.AddTorsor",
+      "Mathlib.Analysis.Normed.Group.BallSphere",
+      "Mathlib.Analysis.Normed.Module.Basic",
+      "Mathlib.Analysis.Normed.Module.Ball.Pointwise",
+      "Mathlib.LinearAlgebra.Span.Defs",
+      "TauCeti.Analysis.Normed.Module.RCLike.Real",
+      "Mathlib.Tactic.Module",
+      "Mathlib.Topology.Algebra.Module.Equiv.Basic",
+      "Mathlib.Topology.Instances.Nat"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Integral.MaximalFunction",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/MaximalFunction.lean",
+    "sha256": "a10f17bcf78c315f43c5e1b3284ae545a77ec050ddd695063365ce4c67d78516",
+    "bytes": 63313,
+    "imports": [
+      "Mathlib.MeasureTheory.Function.LpSeminorm.Basic",
+      "Mathlib.MeasureTheory.Integral.Average",
+      "Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar",
+      "Mathlib.Topology.Semicontinuity.Defs",
+      "TauCeti.MeasureTheory.Integral.Marcinkiewicz.Basic",
+      "Mathlib.MeasureTheory.Constructions.BorelSpace.Order",
+      "TauCeti.MeasureTheory.Covering.Vitali",
+      "TauCeti.MeasureTheory.Integral.Lebesgue.Truncation",
+      "TauCeti.Analysis.SpecialFunctions.Pow.NNReal",
+      "TauCeti.MeasureTheory.Integral.Average",
+      "TauCeti.Analysis.Normed.Module.Ball"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Measure.Haar.Unique",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Measure/Haar/Unique.lean",
+    "sha256": "49855fb9f530be972335af21d80b693caee5df2c1ee37c5a8519576fb2a1b7be",
+    "bytes": 6053,
+    "imports": [
+      "Mathlib.MeasureTheory.Measure.Haar.Unique"
+    ],
+    "implicit_ends": 0
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Measure.OpenPos",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Measure/OpenPos.lean",
+    "sha256": "a160c5ac6c6225559685c2a45ee5cb69d9a35f292164f1ccfaf8e509d56d2ad9",
+    "bytes": 10415,
+    "imports": [
+      "Mathlib.MeasureTheory.Measure.OpenPos"
+    ],
+    "implicit_ends": 0
+  },
+  {
+    "module": "TauCeti.RingTheory.Norm.RCLike",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/RingTheory/Norm/RCLike.lean",
+    "sha256": "1e7589a3dd23b13114f3485298aab5322c2bbbdd1902066fa791296fadd762dd",
+    "bytes": 2158,
+    "imports": [
+      "Mathlib.Analysis.RCLike.Basic",
+      "Mathlib.RingTheory.Norm.Basic"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Measure.Haar.NormedSpace",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Measure/Haar/NormedSpace.lean",
+    "sha256": "3b6981c6df496d2374a999110572160f4632c4971cce07b80cb6b2436a8a6b42",
+    "bytes": 45978,
+    "imports": [
+      "Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp",
+      "Mathlib.MeasureTheory.Integral.Bochner.Basic",
+      "Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar",
+      "Mathlib.Analysis.Calculus.Deriv.Basic",
+      "Mathlib.Topology.Algebra.ContinuousAffineMap",
+      "Mathlib.Analysis.Calculus.Deriv.Mul",
+      "Mathlib.Analysis.Calculus.Deriv.Pow",
+      "TauCeti.MeasureTheory.Function.Lp.Norm",
+      "TauCeti.MeasureTheory.Measure.Haar.Unique",
+      "Mathlib.MeasureTheory.Measure.Prod",
+      "Mathlib.MeasureTheory.Group.Integral",
+      "Mathlib.MeasureTheory.Measure.Haar.NormedSpace",
+      "Mathlib.MeasureTheory.Measure.Real",
+      "Mathlib.RingTheory.Norm.Transitivity",
+      "TauCeti.MeasureTheory.Measure.OpenPos",
+      "TauCeti.RingTheory.Norm.RCLike"
+    ],
+    "implicit_ends": 0
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Integral.NormRpow",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/NormRpow.lean",
+    "sha256": "021a99c06bede6be16ca5e44b6f004c03250b5ccaac94a31983ee2edd063b3d3",
+    "bytes": 24888,
+    "imports": [
+      "Mathlib.Analysis.SpecialFunctions.Pow.Integral",
+      "Mathlib.Analysis.SpecialFunctions.ImproperIntegrals",
+      "Mathlib.MeasureTheory.Constructions.HaarToSphere",
+      "Mathlib.MeasureTheory.Function.LpSeminorm.SMul",
+      "Mathlib.MeasureTheory.Function.L1Space.Integrable",
+      "Mathlib.Analysis.SpecialFunctions.Integrals.Basic",
+      "Mathlib.LinearAlgebra.Complex.FiniteDimensional",
+      "TauCeti.Analysis.SpecialFunctions.Pow.NNReal",
+      "TauCeti.MeasureTheory.Measure.Haar.NormedSpace"
+    ],
+    "implicit_ends": 2
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Integral.MeanInequalities",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/MeanInequalities.lean",
+    "sha256": "64dfca3e3ecc943dbf233e69277b6717d43eaaa1ef068d2807e72bf3ce2c7edc",
+    "bytes": 13148,
+    "imports": [
+      "Mathlib.Analysis.InnerProductSpace.Basic",
+      "Mathlib.Analysis.SpecialFunctions.Pow.NNReal",
+      "Mathlib.MeasureTheory.Integral.Bochner.Basic",
+      "Mathlib.MeasureTheory.Integral.Lebesgue.Basic",
+      "Mathlib.Basic.Real.ConjExponents",
+      "Mathlib.MeasureTheory.Function.LpSeminorm.Basic",
+      "Mathlib.MeasureTheory.Function.SpecialFunctions.Basic",
+      "Mathlib.MeasureTheory.Integral.IntegrableOn",
+      "Mathlib.MeasureTheory.Integral.MeanInequalities"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Measure.Typeclasses.Finite",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Measure/Typeclasses/Finite.lean",
+    "sha256": "00102a07cfcb3b43e7862008bb66f1f2214e5d62bb5b0053ad987fc165391326",
+    "bytes": 4280,
+    "imports": [
+      "Mathlib.MeasureTheory.Measure.Typeclasses.Finite"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Measure.Prod",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Measure/Prod.lean",
+    "sha256": "aa92acd78b9dad9530ff8b66b737c0acf56e2a6e6a99e4846ba42c70ac7774c9",
+    "bytes": 25356,
+    "imports": [
+      "Mathlib.MeasureTheory.Group.Arithmetic",
+      "Mathlib.MeasureTheory.Constructions.Pi",
+      "Mathlib.MeasureTheory.Measure.Prod",
+      "Mathlib.MeasureTheory.Measure.Real",
+      "Mathlib.MeasureTheory.Measure.WithDensity",
+      "Mathlib.Topology.EMetricSpace.Defs",
+      "TauCeti.MeasureTheory.Measure.Typeclasses.Finite"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Integral.SchurTest",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/SchurTest.lean",
+    "sha256": "0c5cfcc395fb7b3768fe571b723d5261e912ffb813072a3ad03ac4eea6a1ebbd",
+    "bytes": 17276,
+    "imports": [
+      "Mathlib.Analysis.SpecialFunctions.Pow.NNReal",
+      "Mathlib.Basic.ENNReal.Holder",
+      "Mathlib.MeasureTheory.Function.LpSeminorm.Basic",
+      "Mathlib.MeasureTheory.Measure.Prod",
+      "Mathlib.MeasureTheory.Function.SpecialFunctions.Basic",
+      "TauCeti.Data.ENNReal.Inv",
+      "TauCeti.MeasureTheory.Integral.MeanInequalities",
+      "TauCeti.MeasureTheory.Measure.Prod"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.Topology.MetricSpace.Pseudo.Defs",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Topology/MetricSpace/Pseudo/Defs.lean",
+    "sha256": "472c44f78d0b3e3b14d1ac97c71fc7da8f8176356784e01f7c4815633c41cafa",
+    "bytes": 4569,
+    "imports": [
+      "Mathlib.Topology.MetricSpace.Pseudo.Defs",
+      "Mathlib.Topology.Instances.Real.Lemmas",
+      "Mathlib.Tactic.Linarith",
+      "Mathlib.Tactic.Positivity"
+    ],
+    "implicit_ends": 1
+  },
+  {
+    "module": "TauCeti.MeasureTheory.Integral.RieszPotential",
+    "url": "https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/MeasureTheory/Integral/RieszPotential.lean",
+    "sha256": "b3ae6430a919ed0dd9a647b91bf6c6adaea1b65a63e2f745dc85c652d2eb928c",
+    "bytes": 53997,
+    "imports": [
+      "TauCeti.MeasureTheory.Integral.MaximalFunction",
+      "TauCeti.MeasureTheory.Integral.NormRpow",
+      "Mathlib.MeasureTheory.Function.LpSeminorm.Defs",
+      "Mathlib.MeasureTheory.Function.SpecialFunctions.Basic",
+      "Mathlib.MeasureTheory.Integral.Prod",
+      "Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar",
+      "TauCeti.Analysis.SpecialFunctions.Pow.NNReal",
+      "TauCeti.MeasureTheory.Integral.SchurTest",
+      "TauCeti.Topology.MetricSpace.Pseudo.Defs"
+    ],
+    "implicit_ends": 2
+  },
+  {
+    "module": "PaperLib.Analysis.FractionalSobolev.RieszChoquard",
+    "url": "https://github.com/google-deepmind/formal-papers/blob/1f9698d635a985adb2b99fce567c82f6671734b1/PaperLib/Analysis/FractionalSobolev/RieszChoquard.lean",
+    "sha256": "0be55d78f3cd3a8daba6d15eadc07eb065e5d3b6b9fb7cce57c406df7b16c22e",
+    "bytes": 57776,
+    "imports": [
+      "Mathlib.Analysis.Calculus.ContDiff.Defs",
+      "Mathlib.Analysis.SpecialFunctions.Gamma.Basic",
+      "Mathlib.MeasureTheory.Function.LpSpace.Basic",
+      "Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic",
+      "TauCeti.MeasureTheory.Integral.RieszPotential",
+      "Mathlib.Analysis.Calculus.ContDiff.Operations",
+      "Mathlib.Analysis.Calculus.FDeriv.Bilinear",
+      "Mathlib.Analysis.SpecialFunctions.Pow.Deriv",
+      "Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp",
+      "Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus",
+      "Mathlib.MeasureTheory.Integral.Prod",
+      "Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls",
+      "TauCeti.MeasureTheory.Integral.NormRpow"
+    ],
+    "implicit_ends": 2
+  }
+]

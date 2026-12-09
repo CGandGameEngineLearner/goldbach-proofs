@@ -1,0 +1,14 @@
+{
+  "source_modules": 533,
+  "lean": "leanprover/lean4:v4.32.1",
+  "mathlib": "520045ab14e26149ee970e2e617ca04b09bde5d6",
+  "archive": "TFC-lean-4.32.1-source.zip",
+  "archive_sha256": "b1f082414b94cc6c0210d0cf51048eb5cbfed47415b2aca43a0674907a70a9e0",
+  "archive_bytes": 1685832,
+  "templates": [
+    "lean-toolchain",
+    "lakefile.toml",
+    "TFC.lean"
+  ],
+  "status": "EXACT_HISTORICAL_MODULES; generated build configuration not replayed"
+}
