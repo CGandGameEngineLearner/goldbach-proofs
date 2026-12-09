@@ -21047,8 +21047,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepFarCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21070,8 +21070,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepNearCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21093,8 +21093,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanBilateral.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21116,8 +21116,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanMixed.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21144,8 +21144,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueInner.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21171,8 +21171,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueOuter.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21193,8 +21193,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22BalancedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21242,8 +21242,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22SeparatedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21296,8 +21296,8 @@
       "imports": [
         "Conjectures.Goldbach.FrontierType2B2B3ShortStep"
       ],
-      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "file": "lean/Conjectures/Goldbach/B23LongStepResidual.lean",
+      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21318,8 +21318,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33LargeMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21341,8 +21341,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33SmallMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -22318,6 +22318,32 @@
       "file": "lean/Conjectures/Goldbach/LiLiuWindowSignedObstruction.lean",
       "module": "Conjectures.Goldbach.LiLiuWindowSignedObstruction",
       "track": "li-liu-spectral",
+      "route_source": "li-liu-spectral"
+    },
+    {
+      "id": "L-goldbach-lipschitz-prime-norm-split-finite-criterion",
+      "statement": "(∀ a b c d : ℤ,\n  (∃ k : ℤ, a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 = 2 * k + 1) →\n  ((∃ p q : ℤ × ℤ × ℤ × ℤ, p + q = (a, b, c, d) ∧\n      (p.1 ^ 2 + p.2.1 ^ 2 + p.2.2.1 ^ 2 + p.2.2.2 ^ 2).natAbs.Prime ∧\n      (q.1 ^ 2 + q.2.1 ^ 2 + q.2.2.1 ^ 2 + q.2.2.2 ^ 2).natAbs.Prime)\n    ↔\n    (∃ u : ℤ × ℤ × ℤ × ℤ,\n      u.1 ^ 2 + u.2.1 ^ 2 + u.2.2.1 ^ 2 + u.2.2.2 ^ 2 = 2 ∧\n      (((a - u.1) ^ 2 + (b - u.2.1) ^ 2 + (c - u.2.2.1) ^ 2\n        + (d - u.2.2.2) ^ 2 : ℤ)).natAbs.Prime)))",
+      "plain_statement": {
+        "zh": "奇范数四元数 w 的素范数分裂存在充要判据：w 可写成两个素范数之和，当且仅当存在一个平方和恰为 2 的整四元组 u，使 w 减去 u 的平方和是素数。判据不要求坐标非负，并给出正向构造：候选取到即得分裂。",
+        "en": "A necessary-and-sufficient criterion for a prime-norm split of an odd-norm quaternion w: w is a sum of two prime norms if and only if there is an integer quadruple u whose squared norm is exactly 2 and whose complement w - u has prime squared norm. The criterion does not assume nonnegative coordinates and gives a constructive direction: a candidate yields a split."
+      },
+      "brief": {
+        "zh": "设 p + q = w 且两者的平方和皆为素，则 p 的平方和加 q 的平方和等于 w 的平方和减去 2 倍内积，为奇数，故其一为偶数；偶的素数只能是 2，即它是平方和为 2 的候选，另一半的平方和于是仍为素。反向由取 p = u、q = w - u 立得：u 的平方和为 2 是素数，w - u 的平方和按假设为素。与同族题 L-goldbach-lipschitz-nonneg-split-criterion（同一批提交，PR 已开、尚未合并）相比，本条是它的严格加强：那条只给出否定方向且要求坐标非负，本条给出充要判据、去掉坐标非负约束，并补上正向构造方向。其数学意义是把一次分裂搜索化归为有限次素性检验，因为平方和为 2 的整四元组只有有限多个（恰有 24 个，即两个坐标为正负一、其余为零）。题面只依赖 Mathlib 的整数四元组与素数常量，判定由 Lean 内核承担。同族已证题 L-goldbach-li-liu-spectral-zero-free-factor 提供四元数算术的既有语境。",
+        "en": "If p + q = w with both squared norms prime, then the squared norm of p plus that of q equals the squared norm of w minus twice the pairing, hence is odd, so one of them is even; an even prime is 2, so that one is a candidate of squared norm 2 and the other squared norm is still prime. The converse follows by taking p = u and q = w - u, since the squared norm of u is the prime 2 and that of w - u is prime by hypothesis. Compared with the sibling L-goldbach-lipschitz-nonneg-split-criterion (same batch, PR opened, not yet merged), this task is a strict strengthening: that one gives only the negative direction and assumes nonnegative coordinates, while this one gives an equivalence, drops the nonnegativity constraint and adds the constructive direction. Its mathematical value is that a split search is reduced to finitely many primality tests, because there are only finitely many integer quadruples of squared norm 2 (exactly 24, namely two coordinates equal to plus or minus one and the rest zero). The statement depends only on Mathlib integer quadruple and prime constants; the decision is carried by the Lean kernel. The proved sibling L-goldbach-li-liu-spectral-zero-free-factor supplies the existing quaternion-arithmetic context."
+      },
+      "program": "foundation",
+      "imports": [
+        "Conjectures.Goldbach.LiLiuSpectralZeroFreeFactor"
+      ],
+      "parallel": true,
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-lipschitz-goldbach-counterexample",
+      "track": "li-liu-spectral",
+      "role": "lemma",
+      "depends_on": [
+        "L-goldbach-li-liu-spectral-zero-free-factor"
+      ],
+      "module": "Conjectures.Goldbach.LipschitzPrimeNormSplitFiniteCriterion",
+      "file": "lean/Conjectures/Goldbach/LipschitzPrimeNormSplitFiniteCriterion.lean",
       "route_source": "li-liu-spectral"
     },
     {
