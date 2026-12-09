@@ -76,6 +76,11 @@ def check():
         sums = {sum(subset) for size in range(6) for subset in combinations(five,size)}
         if len(sums) == 32:
             raise ArithmeticError("The seven-point example contained a dissociated five-set")
+    positive = [1,2,3,4,5,6,7,8,9,10,12,13,15]
+    for five in combinations(positive,5):
+        sums = {sum(subset) for size in range(6) for subset in combinations(five,size)}
+        if len(sums) == 32:
+            raise ArithmeticError("A five-set in the thirteen-point example was dissociated")
     clauses = [tuple(row for quad in combinations(five,4) for row in relations(quad))
                for five in combinations(range(8),5)]
     counts = dict(splits=0, order=0, parity=0)

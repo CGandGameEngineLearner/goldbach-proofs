@@ -36,7 +36,7 @@ Lean 已验证实数与整数在每个基数和目标维数上的双向规约、
 
 任意八个不同的正奇数中都有五个，其 32 个子集和互异。七个连续正奇数 $1,3,5,7,9,11,13$ 则没有这样的五元组。因此，维数至多四的正奇数集恰好最多有七项。证明把有序八元组的 56 个五元组化成整系数方程的有限分支，对正间隙和整数整除两项条件逐一核对。配套 Python 程序仅使用标准库，覆盖任意大小的输入。[数学证明与整数证书](../reference-proofs/erdos-963/EightOdd.md) · [复算程序](../reference-proofs/erdos-963/check_eight_odd.py)
 
-结合 Plasma 的正数三维上界 6 以及本稿已证的奇数界 16 和 33，正数维数为四、五、六时的大小上界分别为 13、29、62。因此每 28 个实数含五元耗散子集，每 60 个含六元，每 126 个含七元。Lean 已完整核验七个正数中必有普通耗散四元组及六正数的匹配下例。对仿射耗散，五元和六元的实数门槛又分别恰为 8 和 14；八个实数中还总有两个总和不同的仿射耗散五元组。[普通耗散的三维界](../reference-proofs/erdos-963/Erdos963OrdinarySeven.lean) · [仿射门槛](../reference-proofs/erdos-963/Erdos963ExactThresholds.lean) · [异总和五元组](../reference-proofs/erdos-963/Erdos963RealFiveTotals.lean)
+结合 Plasma 的正数三维上界 6 以及本稿已证的奇数界 16 和 33，正数维数为四、五、六时的大小上界分别为 13、29、62。因此每 28 个实数含五元耗散子集，每 60 个含六元，每 126 个含七元。五元组的门槛 28 精确可达：对 $P=\{1,2,3,4,5,6,7,8,9,10,12,13,15\}$ 的 1,287 个五子集逐一核对，$P\cup(-P)\cup\{0\}$ 的 27 个实数中没有耗散五元组。[27 点例子与 28 点定理](../reference-proofs/erdos-963/EightOdd.md) Lean 已完整核验七个正数中必有普通耗散四元组及六正数的匹配下例。对仿射耗散，五元和六元的实数门槛又分别恰为 8 和 14；八个实数中还总有两个总和不同的仿射耗散五元组。[普通耗散的三维界](../reference-proofs/erdos-963/Erdos963OrdinarySeven.lean) · [仿射门槛](../reference-proofs/erdos-963/Erdos963ExactThresholds.lean) · [异总和五元组](../reference-proofs/erdos-963/Erdos963RealFiveTotals.lean)
 
 ## 64 元集的有限模型
 
@@ -65,7 +65,7 @@ lake env sh -eu -c '
     AuditErdos963SuccessorBounds Erdos963ParityLift Erdos963OrdinarySigns Erdos963OrdinarySeven \
     Erdos963SharpThresholds Erdos963ExactThresholds Erdos963UnitGrowth Erdos963EightAffineTotals \
     Erdos963RealFiveTotals Erdos963EightTotalsObstruction Erdos963PredecessorEight \
-    OrdinaryOddNine CommonTripleFiveExtremal
+    OrdinaryOddNine CommonTripleFiveExtremal Erdos963EightOddTransfer Erdos963RealCutoffs Erdos963PredecessorSharp
   do
     lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false --root="$refs" \
       -o "$out/$name.olean" "$refs/$name.lean"
