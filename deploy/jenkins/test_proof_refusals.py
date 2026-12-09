@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from threading import Event
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 from urllib.error import HTTPError
 
 from build_checks import enqueue_formal_checks, refusal_summary
@@ -21,6 +21,25 @@ from verify_proof import ProofCancelled, ProofRejected, verifier_manifest
 
 
 class ProofRefusalTests(unittest.TestCase):
+    def test_jenkins_retries_the_socket_before_sending_and_never_resends_after_eof(self):
+        pipeline = Path(__file__).with_name("Jenkinsfile.formal-isolated").read_text()
+        script = pipeline.split("python3 - <<'PY'\n", 1)[1].split("\nPY", 1)[0].replace(r"\\n", r"\n")
+        for answer in (b"0\n", b""):
+            with self.subTest(response=answer):
+                offline, connected = MagicMock(), MagicMock()
+                offline.connect.side_effect = ConnectionRefusedError()
+                connected.makefile.return_value = io.BytesIO(answer)
+                with patch("socket.socket", side_effect=[offline, connected]) as sockets, patch("time.sleep"), \
+                        patch.dict("os.environ", CI_JOB_ID="123"), patch("builtins.print"):
+                    if answer:
+                        exec(compile(script, "Jenkinsfile", "exec"), {})
+                    else:
+                        with self.assertRaisesRegex(SystemExit, "could not be checked"):
+                            exec(compile(script, "Jenkinsfile", "exec"), {})
+                self.assertEqual(sockets.call_count, 2)
+                offline.sendall.assert_not_called()
+                connected.sendall.assert_called_once_with(b"formal 123 keepalive\n")
+
     def test_reconcile_failed_runner_then_publish_distinct_check(self):
         with tempfile.TemporaryDirectory() as directory, sqlite3.connect(":memory:") as jobs:
             jobs.executescript("""
@@ -473,7 +492,7 @@ class ProofRefusalTests(unittest.TestCase):
                 patch.object(verify_proof.subprocess, "run", side_effect=run):
             out = Path(directory) / "build"
             out.mkdir()
-            result = verify_proof._compile_lean([], "Demo.lean", out, 60, 16, capture=True)
+            result = verify_proof._compile_lean([], "Demo.lean", out, 60, 16)
         self.assertEqual(threads, ["--threads=16", "--threads=1"])
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, "error: detail \ufffd")
@@ -488,13 +507,16 @@ class ProofRefusalTests(unittest.TestCase):
             (0, None, 180, None, 16, "accepted"),
             (137, True, 180, 0, 16, "accepted"),
             (137, True, 180, 137, 16, "memory"),
+            (137, True, 180, 137, 6, "unconfirmed"),
             (137, True, 180, 1, 16, "compile"),
-            (137, True, 3600, None, 16, "timeout"),
+            (137, True, 3191, 0, 16, "accepted"),
             (137, True, 180, None, 16, "cancelled"),
-            (137, False, 180, None, 16, "memory"),
+            (137, False, 180, None, 16, "unconfirmed"),
             (124, None, 3600, None, 16, "timeout"),
             (1, None, 5, None, 16, "compile"),
-            (137, None, 180, None, 6, "memory"),
+            (137, True, 180, 0, 6, "accepted"),
+            (134, None, 180, 0, 16, "accepted"),
+            (134, None, 180, 134, 6, "thread"),
         ]
         for first, oom, elapsed, retry, cpus, outcome in cases:
             with self.subTest(case=(first, oom, elapsed, retry, cpus, outcome)), tempfile.TemporaryDirectory() as folder:
@@ -513,9 +535,12 @@ class ProofRefusalTests(unittest.TestCase):
                         count = next(a for a in cmd if a.startswith("--threads="))
                         budget = int(cmd[cmd.index("--kill-after=10") + 1])
                         self.assertEqual(cmd[cmd.index("--memory") + 1], "48g")
-                        self.assertEqual("--rm" in cmd, count != "--threads=16")
+                        self.assertNotIn("--rm", cmd)
+                        self.assertEqual(cmd[cmd.index("--pids-limit") + 1], "512")
                         attempts.append((count, budget, cmd[cmd.index("--name") + 1]))
                         rc = first if len(attempts) == 1 else retry
+                        if rc == 134:
+                            stdout = "failed to create thread: Resource temporarily unavailable"
                         # An interrupted compile may already have written its output.
                         with output.open("xb") as f:
                             f.write(b"partial" if rc else b"complete")
@@ -523,7 +548,8 @@ class ProofRefusalTests(unittest.TestCase):
                     elif cmd[:2] == ["docker", "inspect"]:
                         self.assertIn("{{.State.OOMKilled}}", cmd)
                         inspected.append(cmd[-1])
-                        stdout = "true" if oom else "false"
+                        confirmed = oom and not (outcome == "unconfirmed" and len(inspected) == 2)
+                        stdout = "true" if confirmed else "false"
                         if outcome == "cancelled":
                             cancelled.set()
                     elif cmd[:2] == ["docker", "rm"]:
@@ -550,15 +576,61 @@ class ProofRefusalTests(unittest.TestCase):
                     elif outcome == "cancelled":
                         with self.assertRaises(ProofCancelled):
                             verify()
+                    elif outcome in {"unconfirmed", "thread"}:
+                        with self.assertRaises(verify_proof.CompilerUnavailable):
+                            verify()
                     else:
                         with self.assertRaisesRegex(ProofRejected, rf"REJECTED \({outcome}\)"):
                             verify()
 
                 expected = [(f"--threads={cpus}", 3600)]
                 if retry is not None:
-                    expected.append(("--threads=1", 3600 - elapsed))
+                    expected.append(("--threads=1", 3600))
                     self.assertNotEqual(attempts[0][2], attempts[1][2])
                 self.assertEqual([(t, s) for t, s, _ in attempts], expected)
-                self.assertEqual(inspected, [attempts[0][2]] if oom is not None else [])
-                self.assertEqual(removed, [attempts[0][2]] if cpus == 16 else [])
+                self.assertEqual(inspected, [a[2] for a, rc in zip(attempts, (first, retry)) if rc == 137])
+                self.assertEqual(removed, [a[2] for a in attempts])
                 self.assertEqual(validated, [b"complete"] if outcome == "accepted" else [])
+
+    def test_single_thread_stack_recovery_and_second_abort(self):
+        import verify_proof
+
+        overflow = subprocess.CompletedProcess([], 134, "Stack overflow detected. Aborting.")
+        ok = subprocess.CompletedProcess([], 0, "")
+        for final in (ok, overflow):
+            with self.subTest(exit=final.returncode), tempfile.TemporaryDirectory() as temporary:
+                out = Path(temporary) / "out"
+                out.mkdir()
+                results = [(overflow, None), (final, None)]
+                with patch.object(verify_proof, "_run_container", side_effect=results) as run, patch("os.chown"):
+                    if final.returncode:
+                        with self.assertRaisesRegex(verify_proof.CompilerUnavailable, "400000 KiB"):
+                            verify_proof._compile_lean([], "Demo.lean", out, 600, 1)
+                    else:
+                        self.assertEqual(verify_proof._compile_lean([], "Demo.lean", out, 600, 1), ok)
+                self.assertEqual(run.call_count, 2)
+                for invocation, size in zip(run.call_args_list, (65536, 400000)):
+                    self.assertIn(f"--tstack={size}", invocation.args[1])
+                    self.assertIn("--threads=1", invocation.args[1])
+
+    def test_bundle_recovery_refunds_failed_attempts_only_up_to_one_shared_hour(self):
+        import verify_proof
+
+        budget = verify_proof.SubmissionCompileBudget(0, 3600)
+        with patch.object(verify_proof.time, "monotonic", side_effect=[3000, 4500, 7100]):
+            self.assertEqual(budget.retry(3600, 3600), 3600)
+            self.assertEqual(budget.deadline, 6600)
+            self.assertEqual(budget.retry(6600, 3400), 2700)
+            self.assertEqual(budget.deadline, 7200)
+            self.assertEqual(budget.retry(7200, 1000), 100)
+            self.assertEqual(budget.deadline, 7200)
+
+    def test_dependency_conflict_requires_distinct_admitted_owners_in_a_real_header_diagnostic(self):
+        from verify_proof import dependency_conflict
+
+        a, b = "Conjectures.Cuts.Left", "Conjectures.Cuts.Right"
+        message = f"/input/Test.lean:1:0: error: import {a} failed, environment already contains 'shared' from {b}"
+        self.assertEqual(dependency_conflict(message, "Test.lean", [a, b]).modules, (a, b))
+        for other in (message.replace("1:0:", "3:0:"), message.replace(b, a), message.replace("/input/", "/other/")):
+            self.assertIsNone(dependency_conflict(other, "Test.lean", [a, b]))
+        self.assertIsNone(dependency_conflict(message, "Test.lean", [a]))

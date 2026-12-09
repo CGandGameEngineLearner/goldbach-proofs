@@ -75,14 +75,28 @@ def source_bytes(path):
         return data
 
 
-def private_text(value):
+def private_text(value, limit=16000):
+    if limit <= 0:
+        return ""
     if isinstance(value, bytes):
         value = value.decode("utf-8", errors="replace")
-    text = str(value or "")[-16000:]
+    text = str(value or "")
     text = re.sub(r"(?i)(?:bearer|basic)\s+[A-Za-z0-9+_./=:-]+", "[credential removed]", text)
     text = re.sub(r"(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]+", "[credential removed]", text)
     text = re.sub(r"(https?://)[^\s/@]+:[^\s/@]+@", r"\1[credential removed]@", text)
-    return "".join(c for c in text if c.isprintable() or c in "\n\t")
+    text = "".join(c for c in text if c.isprintable() or c in "\n\t")
+    if len(text) <= limit:
+        return text
+    # Lean often prints many linter warnings after its first error.
+    first = re.search(r"(?m)^[^\n]*?\.lean:\d+:\d+:\s*error(?:\([^)\n]*\)|\[[^]\n]*\])?:", text)
+    start = first.start() if first else 0
+    separator = "\n[output truncated]\n"
+    if limit < len(separator) + 3:
+        return text[start:start + limit]
+    tail = (limit - len(separator)) // 3
+    if start and len(text) - start <= limit:
+        return text[start:]
+    return text[start:start + limit - len(separator) - tail] + separator + text[-tail:]
 
 
 def diagnostic(error):
@@ -105,8 +119,8 @@ def archived_action(operation, *args):
 
 
 class Evidence:
-    def __init__(self, root, job, pr, head):
-        self.path = root / ".pending" / str(job)
+    def __init__(self, root, job, pr, head, dispatch=0):
+        self.path = root / ".pending" / (f"{job}-q{dispatch}" if dispatch else str(job))
         self.job = job
         self.original_saved = False
         self.data = {"schema": 1, "job_id": job, "pr": pr, "head": head, "started_at": stamp(time.time())}
@@ -224,7 +238,7 @@ def compile_attempt(run, source, threads, seconds, tstack_kib):
     note("compile_start", source=str(source), threads=threads, seconds=seconds, tstack_kib=tstack_kib)
     result, oom = run(threads, seconds)
     note("compile_exit", source=str(source), threads=threads, exit=result.returncode,
-         oom_killed=oom if threads == 16 else None, elapsed=round(time.monotonic() - started, 3),
+         oom_killed=oom, elapsed=round(time.monotonic() - started, 3),
          diagnostic=private_text(result.stdout) if result.returncode else "")
     return result, oom
 
@@ -252,23 +266,70 @@ def setup(db):
         db.execute("""CREATE TABLE IF NOT EXISTS failure_archive_queue (
                    job_id INTEGER PRIMARY KEY, observed_at INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0)""")
         db.execute("CREATE INDEX IF NOT EXISTS failure_archive_pending ON failure_archive_queue(job_id) WHERE done=0")
-        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='jenkins_dispatches'").fetchone():
-            return
-        # Also cover a runner killed between writing its source and reporting a verdict,
-        # and a dispatch cancelled before a runner was assigned. The normal dispatcher owns this table.
-        for suffix, event in (("insert", "INSERT"), ("result", "UPDATE OF result")):
-            db.execute(f"""CREATE TRIGGER IF NOT EXISTS queue_failure_archive_{suffix}
-                AFTER {event} ON jenkins_dispatches WHEN NEW.result IN {TERMINAL}
-                AND EXISTS(SELECT 1 FROM ci_jobs WHERE id=NEW.job_id AND kind='authoritative')
-                BEGIN INSERT OR IGNORE INTO failure_archive_queue(job_id,observed_at)
-                      VALUES(NEW.job_id,unixepoch()); END""")
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        db.execute("""CREATE TABLE IF NOT EXISTS failure_archive_attempts (
+                job_id INTEGER NOT NULL, dispatch INTEGER NOT NULL, observed_at INTEGER NOT NULL,
+                build INTEGER, result TEXT, run_id INTEGER, receipt TEXT, done INTEGER NOT NULL DEFAULT 0,
+                version INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(job_id,dispatch))""")
+        db.execute("CREATE TABLE IF NOT EXISTS failure_archive_migrations(version INTEGER PRIMARY KEY)")
+        if db.execute("INSERT OR IGNORE INTO failure_archive_migrations VALUES(2)").rowcount:
+            db.execute("UPDATE failure_archive_queue SET done=0 WHERE done=1")
+        if "jenkins_dispatches" in tables:
+            for suffix, event in (("insert", "INSERT"), ("result", "UPDATE OF result")):
+                db.execute(f"""CREATE TRIGGER IF NOT EXISTS archive_dispatch_v2_{suffix}
+                    AFTER {event} ON jenkins_dispatches WHEN NEW.result IN {TERMINAL}
+                    AND EXISTS(SELECT 1 FROM ci_jobs WHERE id=NEW.job_id AND kind='authoritative')
+                    BEGIN
+                      INSERT INTO failure_archive_attempts(job_id,dispatch,observed_at,build,result)
+                      VALUES(NEW.job_id,coalesce(NEW.queue_id,0),unixepoch(),NEW.build_number,NEW.result)
+                      ON CONFLICT(job_id,dispatch) DO UPDATE SET build=coalesce(excluded.build,build),
+                          result=excluded.result,done=0,version=version+1;
+                      INSERT INTO failure_archive_queue(job_id,observed_at) VALUES(NEW.job_id,unixepoch())
+                      ON CONFLICT(job_id) DO UPDATE SET done=0;
+                    END""")
+        if {"desk_outbox", "desk_runs"}.issubset(tables):
+            for suffix, event in (("insert", "INSERT"), ("update", "UPDATE OF payload")):
+                db.execute(f"""CREATE TRIGGER IF NOT EXISTS archive_receipt_v2_{suffix}
+                    AFTER {event} ON desk_outbox WHEN NEW.attempt=1
+                    BEGIN
+                      UPDATE failure_archive_attempts SET done=0,version=version+1
+                        WHERE job_id=(SELECT job_id FROM desk_runs WHERE run_id=NEW.run)
+                          AND (run_id=NEW.run OR run_id IS NULL);
+                      UPDATE failure_archive_queue SET done=0
+                        WHERE job_id=(SELECT job_id FROM desk_runs WHERE run_id=NEW.run);
+                    END""")
 
 
-def queue(db, job):
-    setup(db)
+def dispatch_state(db, job):
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='jenkins_dispatches'").fetchone():
+        row = db.execute("SELECT coalesce(queue_id,0),build_number,result FROM jenkins_dispatches WHERE job_id=?",
+                         (job,)).fetchone()
+        if row:
+            return tuple(row)
+    return 0, None, None
+
+
+def queue(db, job, dispatch):
+    now = int(time.time())
+    current, build, result = dispatch_state(db, job)
+    run = None
+    receipt = None
+    if current != dispatch:
+        build, result = None, None
+    else:
+        row = db.execute("SELECT run_id FROM desk_runs WHERE job_id=?", (job,)).fetchone()
+        run = row[0] if row else None
+        if run:
+            row = db.execute("SELECT json_extract(payload,'$.verdict') FROM desk_outbox WHERE run=? AND attempt=1",
+                             (run,)).fetchone()
+            receipt = row[0] if row else None
     with db:
-        db.execute("INSERT OR IGNORE INTO failure_archive_queue(job_id,observed_at) VALUES(?,?)",
-                   (job, int(time.time())))
+        db.execute("""INSERT INTO failure_archive_attempts(job_id,dispatch,observed_at,build,result,run_id,receipt)
+                      VALUES(?,?,?,?,?,?,?) ON CONFLICT(job_id,dispatch) DO UPDATE SET
+                      run_id=coalesce(run_id,excluded.run_id),receipt=coalesce(excluded.receipt,receipt),
+                      done=0,version=version+1""", (job, dispatch, now, build, result, run, receipt))
+        db.execute("""INSERT INTO failure_archive_queue(job_id,observed_at) VALUES(?,?)
+                      ON CONFLICT(job_id) DO UPDATE SET done=0""", (job, now))
 
 
 def bundle_path(submissions, pr, head):
@@ -284,8 +345,9 @@ def capture(db, job, pr, head, work, base, toolchain, submissions):
         yield
         return
     root = Path(location)
-    evidence = Evidence(root, job, pr, head)
     archived_action(setup, db)
+    dispatch = (archived_action(dispatch_state, db, job) or (0, None, None))[0]
+    evidence = Evidence(root, job, pr, head, dispatch)
     archived_action(evidence.open, root, base, toolchain, bundle_path(submissions, pr, head))
     token = CURRENT.set(evidence)
     fields = {}
@@ -298,10 +360,10 @@ def capture(db, job, pr, head, work, base, toolchain, submissions):
         archived_action(evidence.prepared, work)
         archived_action(evidence.end, fields)
         CURRENT.reset(token)
-        archived_action(queue, db, job)
+        archived_action(queue, db, job, dispatch)
 
 
-def finalize(db, root, submissions, job, observed, tables):
+def finalize(db, root, submissions, job, observed, tables, dispatch, build, result, run, outcome):
     row = db.execute("SELECT pr,sha FROM ci_jobs WHERE id=? AND kind='authoritative'", (job,)).fetchone()
     if row is None:
         return True
@@ -309,34 +371,68 @@ def finalize(db, root, submissions, job, observed, tables):
             "SELECT 1 FROM active_formal_jobs WHERE job_id=? AND heartbeat_at>?", (job, time.time()-120)).fetchone():
         return False
     pr, head = row
-    run_row = db.execute("SELECT run_id FROM desk_runs WHERE job_id=?", (job,)).fetchone()
-    run = run_row[0] if run_row else None
-    receipt = db.execute("SELECT payload FROM desk_outbox WHERE run=? AND attempt=1", (run,)).fetchone() if run else None
-    payload = json.loads(receipt[0]) if receipt else {}
-    refusal = db.execute("SELECT reason FROM proof_refusals WHERE job_id=?", (job,)).fetchone() if "proof_refusals" in tables else None
-    dispatch = (db.execute("SELECT build_number,result FROM jenkins_dispatches WHERE job_id=?", (job,)).fetchone()
-                if "jenkins_dispatches" in tables else None)
-    build, result = dispatch or (None, None)
-    pending = private_dir(root / ".pending") / str(job)
-    outcome = payload.get("verdict") or ("REFUSED" if refusal else None)
+    current = dispatch_state(db, job)
+    if dispatch == 0 and build is None and current[0]:
+        # Jenkins assigned an id after the runner captured its source. Let that
+        # dispatch pick up the unnumbered pending directory and track its verdict.
+        queue(db, job, current[0])
+        return True
+    if dispatch == current[0]:
+        build, result = current[1:]
+        if run is None:
+            run_row = db.execute("SELECT run_id FROM desk_runs WHERE job_id=?", (job,)).fetchone()
+            run = run_row[0] if run_row else None
+            if run:
+                with db:
+                    db.execute("UPDATE failure_archive_attempts SET run_id=? WHERE job_id=? AND dispatch=?",
+                               (run, job, dispatch))
+        if run:
+            receipt = db.execute("SELECT json_extract(payload,'$.verdict') FROM desk_outbox WHERE run=? AND attempt=1",
+                                 (run,)).fetchone()
+            if receipt:
+                outcome = receipt[0]
+    refusal = None
+    if dispatch == current[0] and "proof_refusals" in tables:
+        refusal = db.execute("SELECT reason FROM proof_refusals WHERE job_id=?", (job,)).fetchone()
+    evidence = Evidence(root, job, pr, head, dispatch)
+    private_dir(root / ".pending")
+    pending = evidence.path
+    legacy = root / ".pending" / str(job)
+    if dispatch and not pending.exists() and legacy.is_dir() and dispatch == current[0]:
+        # The old collector, or a runner started before its queue id was known.
+        pending = evidence.path = legacy
+    outcome = outcome or ("REFUSED" if refusal else None)
     if result == "SUPERSEDED" and not outcome and run is None:
         if pending.is_dir():
             shutil.rmtree(pending)
         return True
-    if result not in TERMINAL and (dispatch or not outcome):
+    if result not in TERMINAL and (dispatch or build is not None or not outcome):
         return False
+    hour = datetime.fromtimestamp(observed, LOCAL_TIME)
+    hour_dir = root / hour.strftime("%Y-%m-%d") / hour.strftime("%H")
+    dest = hour_dir / f"job-{job}"
+    if (dest / "failure.json").is_file():
+        archived = json.loads((dest / "failure.json").read_bytes())
+        if archived.get("jenkins_dispatch", dispatch) != dispatch or archived.get("jenkins_build") != build:
+            dest = dest.with_name(f"job-{job}-q{dispatch}")
+    if (dest / "failure.json").is_file():
+        archived = json.loads((dest / "failure.json").read_bytes())
+        if (outcome and run and (archived.get("run_id") == run or (archived.get("run_id") is None and build is not None))
+                and archived["verdict"] not in ("ACCEPTED", "REJECTED", "REFUSED", outcome)):
+            archived.update(verdict=outcome, run_id=run, run_attempt=1)
+            if archived.get("reason", "").startswith("Formal result: "):
+                archived["reason"] = f"Formal result: {outcome}"
+            save(dest / "failure.json", archived)
+        return True
     if outcome == "ACCEPTED" or (not outcome and not run and result == "SUCCESS"):
         if pending.is_dir():
             shutil.rmtree(pending)
         return True
-    hour = datetime.fromtimestamp(observed, LOCAL_TIME)
-    dest = private_dir(private_dir(root / hour.strftime("%Y-%m-%d")) / hour.strftime("%H")) / f"job-{job}"
-    if (dest / "failure.json").is_file():
-        return True
+    private_dir(hour_dir.parent)
+    private_dir(hour_dir)
     private_dir(pending)
     ctx = pending / "context.json"
     data = json.loads(ctx.read_bytes()) if ctx.is_file() else {"schema": 1, "job_id": job, "pr": pr, "head": head}
-    evidence = Evidence(root, job, pr, head)
     evidence.data = data
     evidence.original_saved = (pending / "proof.lean").is_file() or (pending / "manifest.json").is_file()
     bundle = bundle_path(submissions, pr, head)
@@ -346,7 +442,7 @@ def finalize(db, root, submissions, job, observed, tables):
         saved = source_bytes(pending / "proof.lean")
         data["source_sha256"] = hashlib.sha256(saved).hexdigest()
         data["source_bytes"] = len(saved)
-    data.update(run_id=run, run_attempt=1 if run else None, jenkins_build=build, jenkins_result=result,
+    data.update(run_id=run, run_attempt=1 if run else None, jenkins_build=build, jenkins_dispatch=dispatch, jenkins_result=result,
                 verdict=outcome or ("NO_VERDICT" if result == "SUCCESS" else result),
                 archived_at=stamp(time.time()), observed_at=stamp(observed))
     data["source_status"] = "saved" if evidence.original_saved else "unavailable"
@@ -372,6 +468,28 @@ def reconcile(db, submissions):
     setup(db)
     tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     for job, observed in db.execute("SELECT job_id,observed_at FROM failure_archive_queue WHERE done=0 ORDER BY job_id").fetchall():
-        if archived_action(finalize, db, root, submissions, job, observed, tables):
+        # Import a legacy queue row lazily with its original hour. New attempts are
+        # registered by the runner or terminal Jenkins trigger before reconciliation.
+        if not db.execute("SELECT 1 FROM failure_archive_attempts WHERE job_id=?", (job,)).fetchone():
+            dispatch, build, result = dispatch_state(db, job)
+            legacy_context = root / ".pending" / str(job) / "context.json"
+            if legacy_context.is_file():
+                try:
+                    recorded = json.loads(legacy_context.read_bytes())
+                    if ended := recorded.get("finished_at"):
+                        observed = int(datetime.fromisoformat(ended).timestamp())
+                except (OSError, TypeError, ValueError):
+                    LOG.warning("Using queue observation time for legacy job %d", job)
             with db:
-                db.execute("UPDATE failure_archive_queue SET done=1 WHERE job_id=?", (job,))
+                db.execute("""INSERT OR IGNORE INTO failure_archive_attempts(job_id,dispatch,observed_at,build,result)
+                              VALUES(?,?,?,?,?)""", (job, dispatch, observed, build, result))
+        attempts = db.execute("""SELECT dispatch,observed_at,build,result,run_id,receipt,version FROM failure_archive_attempts
+                                 WHERE job_id=? AND done=0 ORDER BY observed_at,dispatch""", (job,)).fetchall()
+        for dispatch, when, build, result, run, outcome, version in attempts:
+            if archived_action(finalize, db, root, submissions, job, when, tables, dispatch, build, result, run, outcome):
+                with db:
+                    db.execute("""UPDATE failure_archive_attempts SET done=1
+                                  WHERE job_id=? AND dispatch=? AND version=?""", (job, dispatch, version))
+        with db:
+            db.execute("""UPDATE failure_archive_queue SET done=1 WHERE job_id=? AND NOT EXISTS
+                          (SELECT 1 FROM failure_archive_attempts WHERE job_id=? AND done=0)""", (job, job))
