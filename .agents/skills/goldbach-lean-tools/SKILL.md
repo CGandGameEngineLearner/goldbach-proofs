@@ -105,6 +105,8 @@ python .agents/skills/goldbach-lean-tools/scripts/verify_tool.py Conjectures.Gol
 
 ## 8. 提交与推送（不破坏用户工作树）
 
+本节的直接推送步骤面向有主仓写权限的维护者。外部贡献者请参照[第 9 节](#9-外部贡献者申请工具审核)。
+
 1. `git fetch origin main`，看 `git rev-list --left-right --count HEAD...origin/main`。
 2. 若本地分支落后或工作区有其他未提交改动，**不要** `pull`/`rebase`/`stash` 用户的树。改用临时 worktree：
    ```sh
@@ -122,3 +124,12 @@ python .agents/skills/goldbach-lean-tools/scripts/verify_tool.py Conjectures.Gol
    “untracked working tree files would be overwritten” 挡住；文件进入 `main` 后，线上其他用户可 import
    仍需平台把模块纳入受信快照 / `verified-imports.json`。
 6. 若本次写出的纯 Mathlib 通用工具、前沿方法或工程脚本离开单题仍具社区复用价值，完成主仓任务后**主动向人类申请**将其按 `CONTRIBUTING.md` 同步提交 PR 至 `https://github.com/Crescent12138/goldbach-grh-circle-toolkit`（仅提交纯 Mathlib/通用基础设施，不泄露未验收任务，提交前跑通 `main_guard.py`、`check_tool_catalog.py`、`unittest` 及 `verify.py`）。
+
+## 9. 外部贡献者申请工具审核
+
+1. 从主仓当前 `main` 建立功能分支，提交独立 Lean 工具和第 7 节的双语说明。运行第 5 节的验证命令，保存实际输出。
+2. 在自己的 GitHub fork 推送该分支，向主仓 `main` 发 PR。打开 PR 前核对差异只包含这次的模块与说明。
+3. 在 Discussions 申请工具审核，附 PR、主定理、社区依赖数以及编译、守卫、公理审计和用法示例的结果。可参照[独立工具审核申请 #6876](https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/6876)。
+4. 如果多文件工具 PR 收到 `Proof PR must change exactly one file`，把报错和本地验证结果补到审核申请，说明 PR 同时含独立模块和双语说明，请维护者确认审核流程。审核时保留双语说明。合入后在[受信模块索引](https://www.goldbach.tech/verified-imports.json)确认模块何时可供线上导入。
+
+See [review request #6876](https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/6876) for an example. Open a focused PR from a fork with your tool and bilingual note, then link the PR and verification results in Discussions. If the single-file proof check rejects the tool PR, include that diagnostic in the review request so a maintainer can confirm the tool-review route.
