@@ -212,9 +212,79 @@ theorem cofinal_exact_chen_with_quadratic_summands (N : ℕ) :
   intro p q hPrime hRem hSum
   exact chen_rational_multiple_eight_nonrational (n:=8*(r:ℤ)) ⟨r,rfl⟩ hPrime hRem hSum
 
+/-! ## The three even residue classes with rational witnesses -/
+
+def RationalExactChenAt (n : ℕ) : Prop :=
+  ∃ p a b : ℕ, Prime (p:R) ∧ Prime (a:R) ∧ Prime (b:R) ∧ n=p+a*b
+
+private theorem inert_nat {n : ℕ} (hp : n.Prime) (hm : n%8=3 ∨ n%8=5) : Prime (n:R) := by
+  apply (Conjectures.Goldbach.Zsqrt2PrimeNormCriterion _).mpr
+  refine .inr ⟨n,hp,hm,?_⟩
+  simp [Zsqrtd.norm_def,Int.natAbs_mul,pow_two]
+
+theorem RationalExactChenAt.chenAt {n : ℕ} (hc : RationalExactChenAt n) : ChenAt (n:R) := by
+  obtain ⟨p,a,b,hp,ha,hb,hn⟩ := hc
+  exact ⟨(p:R),(a:R)*(b:R),hp,.inr ⟨(a:R),(b:R),ha,hb,rfl⟩,by rw [hn]; push_cast; rfl⟩
+
+set_option maxRecDepth 8000 in
+private theorem common_offset {p b : ℕ} (hp : p.Prime) (hr : p%8=3 ∨ p%8=5)
+    (hb : b=3 ∨ b=5) : TernaryAt ((p+3*b:ℕ):R) ∧ RationalExactChenAt (p+3*b) := by
+  let x : R := ⟨2,1⟩
+  let y : R := ⟨3*(b:ℤ)-2,-1⟩
+  have hp' := inert_nat hp hr
+  have h3 := inert_nat (n:=3) (by decide) (by decide)
+  have hb' : Prime (b:R) := by
+    rcases hb with rfl | rfl <;> exact inert_nat (by decide) (by decide)
+  have tp : TotallyPositive (p:R) := by
+    have hpos : (0:ℤ)<p := by exact_mod_cast hp.pos
+    exact ⟨by simpa using hpos,by simpa [Zsqrtd.norm_def] using mul_pos hpos hpos⟩
+  have hx : Prime x := (Conjectures.Goldbach.Zsqrt2PrimeNormCriterion x).mpr (.inl (by decide))
+  have hy : Prime y ∧ TotallyPositive y := by
+    rcases hb with rfl | rfl <;> exact
+      ⟨(Conjectures.Goldbach.Zsqrt2PrimeNormCriterion _).mpr (.inl (by decide)),
+        ⟨by decide,by decide⟩⟩
+  refine ⟨⟨(p:R),x,y,hp',hx,hy.1,tp,⟨by decide,by decide⟩,hy.2,?_⟩,
+    ⟨p,3,b,hp',h3,hb',rfl⟩⟩
+  ext <;> simp [x,y]
+
+private theorem cofinal_offset (r b : ℕ) (hr : r=3 ∨ r=5) (hb : b=3 ∨ b=5) (N : ℕ) :
+    ∃ n : ℕ, N<n ∧ n%8=(r+3*b)%8 ∧ TernaryAt (n:R) ∧ RationalExactChenAt n := by
+  have hcop : r.Coprime 8 := by rcases hr with rfl | rfl <;> decide
+  obtain ⟨p,hN,hp,hm⟩ := Nat.forall_exists_prime_gt_and_modEq N (q:=8) (a:=r) (by decide) hcop
+  have hlt : r<8 := by omega
+  have hmod : p%8=r := by simpa only [Nat.mod_eq_of_lt hlt] using (show p%8=r%8 from hm)
+  obtain ⟨ht,hc⟩ := common_offset hp (by omega) hb
+  refine ⟨p+3*b,by omega,?_,ht,hc⟩
+  exact hm.add_right _
+
+/-- For the four even residues modulo eight, precisely 2, 4 and 6 support
+arbitrarily large targets with a positive ternary representation and an exact
+Chen representation in which the first summand and both factors are rational
+positive primes in ℤ[√2]. The impossibility in the zero class even holds when
+the factors of the rational remainder are allowed to be quadratic. -/
+theorem cofinal_even_rational_classes (c : ℕ) (hlt : c<8) (he : 2∣c) :
+    (∀ N : ℕ, ∃ n : ℕ, N<n ∧ n%8=c ∧ TernaryAt (n:R) ∧ RationalExactChenAt n) ↔
+      c=2 ∨ c=4 ∨ c=6 := by
+  constructor
+  · intro hw
+    have hnonzero : c≠0 := by
+      rintro rfl
+      obtain ⟨n,_,hmod,_,p,a,b,hp,ha,hb,hn⟩ := hw 0
+      have h8 : (8:ℤ)∣(n:ℤ) := by exact_mod_cast (Nat.dvd_of_mod_eq_zero hmod)
+      have hsum : ((n:ℤ):R)=(p:R)+(a:R)*(b:R) := by rw [hn]; push_cast; rfl
+      have hquadratic := chen_rational_multiple_eight_nonrational h8 hp
+        (.inr ⟨(a:R),(b:R),ha,hb,rfl⟩) hsum
+      exact hquadratic.1 (by simp)
+    omega
+  · rintro (rfl | rfl | rfl) N
+    · exact cofinal_offset 3 5 (.inl rfl) (.inr rfl) N
+    · exact cofinal_offset 3 3 (.inl rfl) (.inl rfl) N
+    · exact cofinal_offset 5 3 (.inr rfl) (.inl rfl) N
+
 #print axioms chen_rational_multiple_eight_nonrational
 #print axioms positive_semiprime_mul_of_prime_plus_unit
 #print axioms cofinal_positive_chen_multiples_eight
 #print axioms cofinal_exact_chen_with_quadratic_summands
+#print axioms cofinal_even_rational_classes
 
 end Zsqrt2GoldbachEvidence

@@ -18,6 +18,18 @@ $$ 8r = ru + r v . $$
 
 Here $ru$ is a prime associate of $r$ and $rv$ is the product of the two totally positive primes $r,v$. Their $\sqrt2$ coefficients are $-2r$ and $2r$. Dirichlet's theorem supplies arbitrarily large $r$ in the class 3 modulo 8. More generally, multiplying a totally positive unit-plus-prime representation by a totally positive prime gives an exact two-factor Chen representation. [Pinned Dirichlet theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/PrimesInAP.lean)
 
+## Which even rational residue classes admit rational witnesses?
+
+Among the even classes modulo 8, exactly 2, 4 and 6 contain arbitrarily large targets with both a totally positive ternary representation and an exact Chen representation using rational prime elements for the first summand and both factors. The construction uses the following fixed remainders.
+
+| Target modulo 8 | Rational prime $p$ modulo 8 | Target | Exact factorization | Binary decomposition of the remainder |
+| --- | --- | --- | --- | --- |
+| 2 | 3 | $p+15$ | $3\cdot5$ | $(2+\sqrt2)+(13-\sqrt2)$ |
+| 4 | 3 | $p+9$ | $3\cdot3$ | $(2+\sqrt2)+(7-\sqrt2)$ |
+| 6 | 5 | $p+9$ | $3\cdot3$ | $(2+\sqrt2)+(7-\sqrt2)$ |
+
+The two nonramified quadratic summands in the table have norms 167 and 47. The zero class is excluded by the necessary condition above even when the prime factors of the rational remainder may belong to the entire ring.
+
 ## Replay
 
 The sole import is `Zsqrt2FiniteTernaryAndChen`. Build its compiled interface as in `Mitsui.md`, then run from the repository's `lean` directory
@@ -27,4 +39,4 @@ lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false \
   ../research/reference-proofs/zsqrt2-goldbach/Zsqrt2ChenMultiplesOfEight.lean
 ```
 
-The four axiom audits report only `propext`, `Classical.choice` and `Quot.sound` under Lean 4.36.0. The obstruction and the construction use the project's algebraic results and Mathlib's Dirichlet theorem.
+The five axiom audits report only `propext`, `Classical.choice` and `Quot.sound` under Lean 4.36.0. The obstruction and the construction use the project's algebraic results and Mathlib's Dirichlet theorem.
