@@ -87,3 +87,31 @@ $$(tq-D)(tr-D)=DP-t\Delta.$$
 在仓库根目录运行 `python3 research/reference-proofs/primitive-radical/enumerate_supports.py`。脚本需要 Python 3.10 及以上和 GNU `factor`。程序复算表中所有行。至多七个不同素因子的统一定理由 Lean 独立核验。六因子程序访问 237 个前缀，每个前缀检查两个末对方程。Lean 的界直接排除了首项为 5 的前缀 $(5,7,11,13)$，以及要求 $23<e<24$ 的前缀 $(3,11,17,23)$，因此 Lean 表含 235 个前缀。七因子脚本逐一检查允许的奇数差及末对整因子方程，所得唯一候选满足 $\Delta=3$。Lean 的逐项亏量界也排除了这一支撑。[枚举脚本](../reference-proofs/primitive-radical/enumerate_supports.py)
 
 程序复乘每个返回的分解并检验各因子。小于 $2^{64}$ 的素性判定使用前十二个素数基的确定性 Miller–Rabin 检验。较大输出另用 $n-1$ 的完整分解检查 Pocklington 证书，任何无法认证的分解都终止运行。本次输入及返回素因子的最大位数均为 68。[Sorenson 与 Webster，Math. Comp. 86 (2017)](https://doi.org/10.1090/mcom/3134)
+
+## 任意素因子数的子集判据与八因子情形
+
+设 $n$ 为原始非亏正整数。若其素因子中存在集合 $S$，满足 $|S|\le 7$ 且 $\prod_{q\in S}q>2\prod_{q\in S}(q-1)$，则某个 $p\mid n$ 满足 $p^{v_p(n)+1}<2\operatorname{rad}(n)$。这里 $n$ 的不同素因子总数可以任意。证明对每个 $q\in S$ 取满足 $q^a\ge 2\prod_{r\in S}r$ 的最小素数幂，检验去掉一个指定素因子后的丰度乘积。该乘积判据在扩充素因子集合时仍然成立。若 $S$ 恰有七个奇素数，结论仅需 $n$ 的每个真因子都亏。[子集判据的 Lean 证明](../reference-proofs/PrimitiveRadicalExtensions.lean)
+
+若 $n$ 恰有八个不同素因子，任何反例都是奇数，且必须满足下列两种整除条件之一。同时，素因子集合的每个真子集 $T$ 都须满足 $\prod_{q\in T}q\le2\prod_{q\in T}(q-1)$。
+
+- $15\mid n$，且 $7,11,13$ 都不整除 $n$。
+- $21\mid n$，且 $5\nmid n$。
+
+因此所有不被 $3$ 整除、至多含八个不同素因子的原始非亏数均满足猜想。上述两种八因子分支的统一结论仍待证明。[八因子定理与反例必要条件](../reference-proofs/PrimitiveRadicalExtensions.lean)
+
+从仓库的 `lean` 目录依次编译两个文件，即可复核上述扩展。临时目录接收编译产物。
+
+```sh
+refs=../research/reference-proofs
+out=$(mktemp -d)
+lake env sh -eu -c '
+  refs=$1
+  out=$2
+  export LEAN_PATH="$out:$LEAN_PATH"
+  for name in PrimitiveNondeficientRadical PrimitiveRadicalExtensions
+  do
+    lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false --root="$refs" \
+      -o "$out/$name.olean" "$refs/$name.lean"
+  done
+' sh "$refs" "$out"
+```
