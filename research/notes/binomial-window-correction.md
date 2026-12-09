@@ -88,7 +88,23 @@ Lean defines $H_k$ by taking the row and column products in the matrix with entr
 | 5 | 28,576,800 | 28,576,800 |
 | 6 | 34,577,928,000 | 172,889,640,000 |
 
-Pomerance's 2015 Theorem 4 compares translates of the single-shift sets up to a set of density zero. The research note L23 establishes density-zero symmetric difference for the two product-window witness sets and already identifies the matching local tests above $2k$. Pomerance's later Theorem 1 proves a density-one statement for the first power of the forward product $\prod_{i=1}^k(n+i)$ on a growing range of $k$. The squared forward product is the one that occurs in problem 727. Infinitude for arbitrary fixed $k$ and unconditional witnesses for every terminal window remain open. [Pomerance, 2015](https://math.dartmouth.edu/~carlp/amm2015.pdf) · [Product-window density comparison L23](https://erdosproblems.ai/wiki/theory/number_theory/L23_central_binomial_product_density) · [Pomerance, Remarks on the middle binomial coefficient](https://math.dartmouth.edu/~carlp/binomint.pdf).
+Pomerance's 2015 Theorem 4 compares translates of the single-shift sets up to a set of density zero. The research note L23 establishes density-zero symmetric difference for the two product-window witness sets and already identifies the matching local tests above $2k$. Pomerance's later Theorem 1 proves a density-one statement for the first power of the forward product $\prod_{i=1}^k(n+i)$ on a growing range of $k$. The squared forward product is the one that occurs in problem 727. Infinitude for arbitrary fixed $k$ and unconditional witnesses for every terminal window remain open. [Pomerance, 2015](https://math.dartmouth.edu/~carlp/amm2015.pdf) · [Product-window density comparison L23](https://erdosproblems.ai/wiki/theory/number_theory/L23_central_binomial_product_density) · [Pomerance, Remarks on the middle binomial coefficient](https://math.colgate.edu/~integers/aa47/aa47.pdf).
 
+## 任意区间中的分母差异
 
-From the repository root, run `python3 research/reference-proofs/binomial-window/verify_correction.py`. In the `lean/` directory, run `lake env lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false ../research/reference-proofs/binomial-window/OptimalWindow.lean` to check the formal statements against the locked Mathlib. Project contribution by Hachiwii with Codex. [Formal proof](../reference-proofs/binomial-window/OptimalWindow.lean)
+沿用 $m=n+k$、$C_m=\binom{2m}{m}$。记 $w_k(n)$ 为使 $(m)_k\mid wC_m$ 的最小正整数，$s_k(n)$ 为使 $(m!)^2\mid s(2n)!$ 的最小正整数。对每个固定 $k\ge1$、任意起点 $a\ge0$ 和长度 $H\ge1$，有
+
+\[
+\#\{a\le n<a+H:s_k(n)\ne w_k(n)\}\le C_k H^{1-\delta_k},\qquad
+\delta_k=\min\left\{\frac1{12},\frac{\log(6/5)-(\log 2)/6}{\log(2k)}\right\}>0.
+\]
+
+Lean 证明给出可取的常数 $C_k=3\sum_{p\le 2k,\ p\text{ 素}}(2+k(3^{k v_p(k!)}+1))$，与区间起点、长度都无关。该计数包括两边整除条件同时失败、但最小分母乘子有差异的位置，因此也给出两个见证集合对称差的上界。
+
+若两种乘子有差异，前面的逐素数比较给出一个 $p\le2k$，使 $v_p(C_n)<2v_p(\prod_{i=1}^k(n+i))$。在进位少的情形，每个达到 $\lceil p/2\rceil$ 的低位都强制一次进位，可按完整剩余类对低位的权重精确求和。在连乘的赋值大的情形，取赋值最高的一项，其余各项的赋值由它们与该项之差控制。这样两部分的计数都与区间位置无关。
+
+L23 的双极限论证给出见证集合对称差的零自然密度，先固定低位截止数也可推出零上 Banach 密度。Pomerance 2015 年第 643 页包含单因子平方的密度比较，2026 年论文处理随下标增长的一次正向连乘。Sothanaphan 关于 #728 的引理 6、8–12 与 15 给出进位及高素数幂的相关估计。本次加入的是固定 $k$ 的全体最小分母乘子之间、对任意起点一致的显式幂次误差。 [L23](https://erdosproblems.ai/wiki/theory/number_theory/L23_central_binomial_product_density/_proof) · [Pomerance 2015](https://math.dartmouth.edu/~carlp/amm2015.pdf) · [Pomerance 2026](https://math.colgate.edu/~integers/aa47/aa47.pdf) · [Sothanaphan](https://arxiv.org/html/2601.07421v5)
+
+Lean 4.36.0 已逐项核验 `BinomialWindow.IntervalDensity.uniform_interval_bound`、`savingExponent_pos` 与 `savingExponent_eq`。它们的公理依赖均为 `propext`、`Classical.choice` 和 `Quot.sound`。
+
+[一致区间界的完整推导](../reference-proofs/binomial-window/UniformIntervalBound.md)

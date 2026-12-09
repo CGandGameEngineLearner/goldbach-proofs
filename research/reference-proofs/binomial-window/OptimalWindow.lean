@@ -1002,3 +1002,553 @@ theorem progression_witness_iff {n k : ℕ} (hk : 0 < k)
     hs _ _ hd (Nat.centralBinom_pos _), progression_shortages hk hM]
 
 end BinomialWindow.SharpCarry
+
+
+namespace BinomialWindow.IntervalDigits
+
+open Finset
+
+def high (p d : ℕ) : ℕ := if p ≤ 2*d then 1 else 0
+
+def digits (p : ℕ) : ℕ → ℕ → ℕ
+  | 0, _ => 0
+  | r+1,n => high p (n%p) + digits p r (n/p)
+
+def weight (p r n : ℕ) := 2^(r-digits p r n)
+
+private theorem high_le_one (p d : ℕ) : high p d ≤ 1 := by unfold high; split <;> omega
+
+theorem digits_le (p r n : ℕ) : digits p r n ≤ r := by
+  induction r generalizing n with
+  | zero => simp [digits]
+  | succ r ih =>
+    rw [digits]
+    have := ih (n/p)
+    have := high_le_one p (n%p)
+    omega
+
+theorem digits_sum (p r n : ℕ) :
+    digits p r n = ∑ e ∈ range r, high p (n / p^e % p) := by
+  induction r generalizing n with
+  | zero => simp [digits]
+  | succ r ih =>
+    rw [digits, ih, Finset.sum_range_succ']
+    simp [Nat.div_div_eq_div_mul, pow_succ', add_comm]
+
+private theorem digit_mod {p a b r e : ℕ} (he : e < r) (h : a ≡ b [MOD p^r]) :
+    a / p^e % p = b / p^e % p := by
+  have hm := h.of_dvd (Nat.pow_dvd_pow p (show e+1 ≤ r by omega))
+  change a % p^(e+1) = b % p^(e+1) at hm
+  rw [pow_succ] at hm
+  simpa only [Nat.mod_mul_right_div_self] using congrArg (fun x => x / p^e) hm
+
+theorem digits_mod {p a b r : ℕ} (h : a ≡ b [MOD p^r]) :
+    digits p r a = digits p r b := by
+  rw [digits_sum, digits_sum]
+  exact Finset.sum_congr rfl fun e he => congrArg (high p) (digit_mod (Finset.mem_range.mp he) h)
+
+private theorem high_forces_carry (p e n : ℕ) :
+    high p (n / p^e % p) ≤ SharpCarry.carry (p^(e+1)) n := by
+  unfold high SharpCarry.carry
+  split_ifs with h1 h2 h2
+  all_goals try omega
+  have h := Nat.mul_le_mul_left (p^e) h1
+  rw [Nat.mod_pow_succ, pow_succ] at h2
+  exfalso
+  apply h2
+  calc
+    _ ≤ p^e*(2*(n / p^e % p)) := h
+    _ = 2*(p^e*(n / p^e % p)) := by ring
+    _ ≤ _ := Nat.mul_le_mul_left 2 (Nat.le_add_left _ _)
+
+theorem digits_le_central (p : ℕ) (hp : p.Prime) (r n : ℕ) :
+    digits p r n ≤ n.centralBinom.factorization p := by
+  let b := max r (Nat.log p (n+n)) + 1
+  have hlog : Nat.log p (n+n) < b := by dsimp [b]; omega
+  rw [digits_sum, Nat.centralBinom_eq_two_mul_choose, two_mul, Nat.factorization_choose' hp hlog]
+  have hc : #{e ∈ Ico 1 b | p^e ≤ n%p^e+n%p^e} =
+      ∑ e ∈ Ico 1 b, SharpCarry.carry (p^e) n := by
+    simp only [SharpCarry.carry, two_mul, Finset.sum_boole, Nat.cast_id]
+  rw [hc]
+  calc
+    _ ≤ ∑ e ∈ range r, SharpCarry.carry (p^(e+1)) n :=
+      Finset.sum_le_sum fun e _ => high_forces_carry p e n
+    _ = ∑ e ∈ Ico 1 (r+1), SharpCarry.carry (p^e) n := by
+      rw [Finset.sum_Ico_eq_sum_range]
+      simp [add_comm]
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (by
+      intro e he
+      have he := Finset.mem_Ico.mp he
+      exact Finset.mem_Ico.mpr ⟨he.1,by dsimp [b]; omega⟩) (fun _ _ _ => Nat.zero_le _)
+
+private theorem weight_succ (p r n : ℕ) :
+    weight p (r+1) n = (if p ≤ 2*(n%p) then 1 else 2) * weight p r (n/p) := by
+  have hd := digits_le p r (n/p)
+  unfold weight
+  rw [digits]
+  by_cases h : p ≤ 2*(n%p)
+  · simp [high, h, show r+1 - (1 + digits p r (n/p)) = r-digits p r (n/p) by omega]
+  · simp only [high, ite_eq_right h, zero_add, show r+1-digits p r (n/p)=(r-digits p r (n/p))+1 by omega, pow_succ]
+    exact mul_comm _ _
+
+theorem sum_range_blocks (f : ℕ → ℕ) (a q : ℕ) :
+    ∑ x ∈ range (a*q), f x = ∑ j ∈ range a, ∑ i ∈ range q, f (j*q+i) := by
+  induction a with
+  | zero => simp
+  | succ a ih => rw [Nat.succ_mul, Finset.sum_range_add, Finset.sum_range_succ, ih]
+
+private theorem sum_low_digit_weights (p : ℕ) :
+    (∑ d ∈ range p, (if p ≤ 2*d then 1 else 2 : ℕ)) = p+(p+1)/2 := by
+  let h := (p+1)/2
+  have hh : h ≤ p := by dsimp [h]; omega
+  have low : (∑ d ∈ range h, (if p ≤ 2*d then 1 else 2 : ℕ)) = 2*h := by
+    calc
+      _ = ∑ _ ∈ range h, 2 := by
+        apply Finset.sum_congr rfl
+        intro u hu
+        have hu := Finset.mem_range.mp hu
+        have hn : ¬ p ≤ 2*u := by dsimp [h] at hu; omega
+        simp [hn]
+      _ = _ := by simp [mul_comm]
+  have upper : (∑ d ∈ range (p-h), (if p ≤ 2*(h+d) then 1 else 2 : ℕ)) = p-h := by
+    calc
+      _ = ∑ _ ∈ range (p-h), 1 := by
+        apply Finset.sum_congr rfl
+        intro u _
+        have hn : p ≤ 2*(h+u) := by dsimp [h]; omega
+        simp [hn]
+      _ = _ := by simp
+  have ht := Finset.sum_range_add (fun d => (if p ≤ 2*d then 1 else 2 : ℕ)) h (p-h)
+  rw [show h+(p-h)=p by omega, low, upper] at ht
+  rw [ht]
+  dsimp [h] at *
+  omega
+
+/-- The exact weighted count of all strings of low p-adic digits. -/
+theorem weight_sum (p r : ℕ) (hp : 0 < p) :
+    ∑ x ∈ range (p^r), weight p r x = (p+(p+1)/2)^r := by
+  induction r with
+  | zero => simp [weight, digits]
+  | succ r ih =>
+    rw [pow_succ, sum_range_blocks]
+    have hs (j : ℕ) : (∑ i ∈ range p, weight p (r+1) (j*p+i)) =
+        (p+(p+1)/2) * weight p r j := by
+      calc
+        _ = ∑ i ∈ range p, (if p ≤ 2*i then 1 else 2) * weight p r j := by
+          apply Finset.sum_congr rfl
+          intro i hi
+          have hi := Finset.mem_range.mp hi
+          rw [weight_succ, Nat.mul_comm j p, Nat.mul_add_mod_self_left, Nat.mod_eq_of_lt hi, Nat.mul_add_div hp,
+            Nat.div_eq_of_lt hi, add_zero]
+        _ = _ := by rw [← Finset.sum_mul, sum_low_digit_weights]
+    simp only [hs]
+    rw [← Finset.mul_sum, ih, pow_succ, mul_comm]
+
+private theorem sum_full_period (f : ℕ → ℕ) (q : ℕ) (h : ∀ i, f (i+q) = f i) (a : ℕ) :
+    (∑ i ∈ range q, f (a+i)) = ∑ i ∈ range q, f i := by
+  induction a with
+  | zero => simp
+  | succ a ih =>
+    have h1 := Finset.sum_range_succ (fun i => f (a+i)) q
+    have h2 := Finset.sum_range_succ' (fun i => f (a+i)) q
+    rw [h a, ih] at h1
+    have h3 : (∑ x ∈ range q, f (a+(x+1))) = ∑ x ∈ range q, f (a+1+x) :=
+      Finset.sum_congr rfl (fun i _ => by rw [show a+(i+1)=a+1+i by omega])
+    rw [h3] at h2
+    simp only [add_zero] at h2
+    omega
+
+/-- A prefix interval is bounded by whole residue periods, independently of its left endpoint. -/
+theorem periodic_interval_bound (f : ℕ → ℕ) {q : ℕ} (hq : 0 < q) (hf : ∀ i, f (i+q) = f i)
+    (a H : ℕ) :
+    (∑ i ∈ range H, f (a+i)) ≤ (H/q+1) * ∑ i ∈ range q, f i := by
+  have htop : H ≤ (H/q+1)*q := by
+    have h := Nat.div_add_mod' H q
+    have hh := Nat.mod_lt H hq
+    rw [add_mul, one_mul]
+    omega
+  calc
+    _ ≤ ∑ i ∈ range ((H/q+1)*q), f (a+i) :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono htop) (fun _ _ _ => Nat.zero_le _)
+    _ = ∑ j ∈ range (H/q+1), ∑ i ∈ range q, f ((a+j*q)+i) := by
+      rw [sum_range_blocks]
+      simp only [Nat.add_assoc]
+    _ = _ := by simp only [sum_full_period f q hf, Finset.sum_const, card_range, nsmul_eq_mul, Nat.cast_id]
+
+/-- Markov's elementary counting bound for any interval and any low-carry threshold. -/
+theorem few_carries (p : ℕ) (hp : p.Prime) (a H d B : ℕ) :
+    #{i ∈ range H | (a+i).centralBinom.factorization p ≤ B} * 2^(d-B) ≤
+      (H/p^d+1)*(p+(p+1)/2)^d := by
+  let s := (range H).filter fun i => (a+i).centralBinom.factorization p ≤ B
+  have hper (i : ℕ) : weight p d (i+p^d) = weight p d i := by
+    unfold weight
+    rw [digits_mod (show i+p^d ≡ i [MOD p^d] by simp [Nat.ModEq])]
+  have hl : s.card * 2^(d-B) ≤ ∑ i ∈ s, weight p d (a+i) := by
+    simpa only [nsmul_eq_mul, Nat.cast_id] using Finset.card_nsmul_le_sum s (fun i => weight p d (a+i)) (2^(d-B))
+      (fun i hi => Nat.pow_le_pow_right (by decide : 0 < 2)
+        (Nat.sub_le_sub_left ((digits_le_central p hp d (a+i)).trans (Finset.mem_filter.mp hi).2) d))
+  have hfull := periodic_interval_bound (weight p d) (pow_pos hp.pos _) hper a H
+  rw [weight_sum p d hp.pos] at hfull
+  exact hl.trans ((Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+    (fun _ _ _ => Nat.zero_le _)).trans hfull)
+
+/-- A residue class contributes at most one point per full period plus one. -/
+theorem multiples_in_interval (q : ℕ) (hq : 0 < q) (a H : ℕ) :
+    #{i ∈ range H | q ∣ a+i} ≤ H/q+1 := by
+  let f (i : ℕ) : ℕ := if q ∣ i then 1 else 0
+  have hper (i : ℕ) : f (i+q) = f i := by
+    have he : q ∣ i+q ↔ q ∣ i := (Nat.dvd_add_iff_left (dvd_refl q)).symm
+    simp only [f,he]
+  have hset : (range q).filter (fun i => q ∣ i) = {0} := by
+    ext i
+    simp only [mem_filter, mem_range, mem_singleton]
+    constructor
+    · rintro ⟨hi, hd⟩
+      by_contra! h
+      exact (not_le_of_gt hi) (Nat.le_of_dvd (Nat.pos_of_ne_zero h) hd)
+    · rintro rfl
+      exact ⟨hq, dvd_zero _⟩
+  have hs := periodic_interval_bound f hq hper a H
+  simpa only [f, Finset.sum_boole, Nat.cast_id, hset, card_singleton, mul_one] using hs
+
+end BinomialWindow.IntervalDigits
+
+
+namespace BinomialWindow.IntervalDensity
+
+open Finset IntervalDigits
+
+private theorem block_upper {n k p : ℕ} (hk : 0 < k) (hp : p.Prime) :
+    ∃ i ∈ range k, (block n k).factorization p ≤ (n+i+1).factorization p + k*k.factorial.factorization p := by
+  obtain ⟨i, hi, hmax⟩ := (range k).exists_max_image (fun i => (n+i+1).factorization p)
+    ⟨0, Finset.mem_range.mpr hk⟩
+  refine ⟨i,hi,?_⟩
+  have hv (j : ℕ) (hj : j ∈ range k) (hne : j ≠ i) :
+      (n+j+1).factorization p ≤ k.factorial.factorization p := by
+    let q := p^((n+j+1).factorization p)
+    have ha : q ∣ n+j+1 := (hp.pow_dvd_iff_le_factorization (by omega)).mpr le_rfl
+    have hb : q ∣ n+i+1 := (hp.pow_dvd_iff_le_factorization (by omega)).mpr (hmax j hj)
+    have hi := Finset.mem_range.mp hi
+    have hj := Finset.mem_range.mp hj
+    apply (hp.pow_dvd_iff_le_factorization (Nat.factorial_ne_zero k)).mp
+    rcases lt_or_gt_of_ne hne with h | h
+    · have hd := Nat.dvd_sub hb ha
+      rw [show n+i+1-(n+j+1) = i-j by omega] at hd
+      exact hd.trans (Nat.dvd_factorial (by omega) (by omega))
+    · have hd := Nat.dvd_sub ha hb
+      rw [show n+j+1-(n+i+1) = j-i by omega] at hd
+      exact hd.trans (Nat.dvd_factorial (by omega) (by omega))
+  have hs : (∑ j ∈ range k, (n+j+1).factorization p) ≤
+      ∑ j ∈ range k, ((if j=i then (n+i+1).factorization p else 0) + k.factorial.factorization p) := by
+    apply Finset.sum_le_sum
+    intro j hj
+    by_cases h : j=i
+    · simp [h]
+    · simpa [h] using hv j hj h
+  unfold block
+  rw [Nat.factorization_prod (fun j _ => (show n+j+1 ≠ 0 by omega)), Finset.sum_apply']
+  simpa only [Finset.sum_add_distrib, Finset.sum_ite_eq', hi, ite_true,
+    Finset.sum_const, card_range, nsmul_eq_mul, Nat.cast_id] using hs
+
+theorem local_split {k p : ℕ} (hk : 0 < k) (hp : p.Prime) (a H L : ℕ) :
+    #{j ∈ range H | (a+j).centralBinom.factorization p < 2*(block (a+j) k).factorization p} ≤
+    #{j ∈ range H | (a+j).centralBinom.factorization p ≤ 2*L} +
+      k*(H/p^(L - k*k.factorial.factorization p)+1) := by
+  let s := (range H).filter fun j => (a+j).centralBinom.factorization p ≤ 2*L
+  let q := p^(L-k*k.factorial.factorization p)
+  let S (i : ℕ) := (range H).filter fun j => q ∣ (a+i+1)+j
+  have hs : (range H).filter (fun j => (a+j).centralBinom.factorization p < 2*(block (a+j) k).factorization p)
+      ⊆ s ∪ (range k).biUnion S := by
+    intro j hj
+    obtain ⟨hj, hx⟩ := Finset.mem_filter.mp hj
+    by_cases h : (a+j).centralBinom.factorization p ≤ 2*L
+    · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hj,h⟩)
+    · obtain ⟨i, hi, hv⟩ := block_upper (n := a+j) hk hp
+      have hd : q ∣ a+j+i+1 := (hp.pow_dvd_iff_le_factorization (by omega)).mpr (by omega)
+      rw [show a+j+i+1=(a+i+1)+j by omega] at hd
+      exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨i,hi,Finset.mem_filter.mpr ⟨hj,hd⟩⟩)
+  have hq : 0 < q := pow_pos hp.pos _
+  have hc : ((range k).biUnion S).card ≤ k*(H/q+1) := by
+    calc
+      _ ≤ ∑ i ∈ range k, (S i).card := Finset.card_biUnion_le
+      _ ≤ ∑ _ ∈ range k, (H/q+1) :=
+        Finset.sum_le_sum fun i _ => multiples_in_interval q hq (a+i+1) H
+      _ = _ := by simp
+  exact (Finset.card_le_card hs).trans ((Finset.card_union_le _ _).trans (Nat.add_le_add_left hc s.card))
+
+private theorem window_desc (n k : ℕ) : block n k = (n+k).descFactorial k := by
+  have hb (j : ℕ) : n.factorial * block n j = (n+j).factorial := by
+    induction j with
+    | zero => simp [block]
+    | succ j ih =>
+      rw [show block n (j+1) = block n j * (n+j+1) from prod_range_succ _ _, ← mul_assoc, ih,
+        show n+(j+1)=n+j+1 by omega, Nat.factorial_succ, mul_comm]
+  apply Nat.eq_of_mul_eq_mul_left (Nat.factorial_pos n)
+  rw [hb]
+  simpa only [Nat.add_sub_cancel] using
+    (Nat.factorial_mul_descFactorial (show k ≤ n+k by omega)).symm
+
+private theorem denom_pos {d c : ℕ} (hd : 0 < d) : 0 < shortage d c :=
+  Nat.div_pos (Nat.gcd_le_left c hd) (Nat.gcd_pos_of_pos_left c hd)
+
+private theorem denom_valuation {d c : ℕ} (hd : 0 < d) (hc : 0 < c) (p : ℕ) :
+    (shortage d c).factorization p = d.factorization p - c.factorization p := by
+  rw [shortage, Nat.factorization_div (Nat.gcd_dvd_left d c), Nat.factorization_gcd hd.ne' hc.ne',
+    Finsupp.tsub_apply, Finsupp.inf_apply]
+  omega
+
+def strong (n k : ℕ) := shortage ((n+k).factorial^2) (2*n).factorial
+def weak (n k : ℕ) := shortage ((n+k).descFactorial k) (n+k).centralBinom
+
+theorem witness_prime {n k : ℕ} (hk : 0 < k) (hm : strong n k ≠ weak n k) :
+    ∃ p ∈ (range (2*k+1)).filter Nat.Prime,
+      n.centralBinom.factorization p < 2*(block n k).factorization p := by
+  by_contra! hf
+  apply hm
+  have hA : 0 < block n k := prod_pos fun _ _ => by omega
+  have hO : 0 < oddBlock n k := prod_pos fun _ _ => by omega
+  have hQ : 0 < numerator n k := mul_pos (by positivity) hO
+  have hB := Nat.centralBinom_pos (n+k)
+  have hC := Nat.centralBinom_pos n
+  have hD : 0 < (n+k).descFactorial k := window_desc n k ▸ hA
+  unfold strong weak
+  apply Nat.eq_of_factorization_eq (denom_pos (pow_pos (Nat.factorial_pos _) 2)).ne' (denom_pos hD).ne'
+  intro p
+  by_cases hp : p.Prime
+  · by_cases hle : p ≤ 2*k
+    · have hx := hf p (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),hp⟩)
+      have he := congrArg (fun x : ℕ => x.factorization p) (shift_identity n k)
+      simp only [Nat.factorization_mul hA.ne' hB.ne', Nat.factorization_mul hQ.ne' hC.ne', Finsupp.add_apply] at he
+      rw [SharpCarry.factorial_shortage, ← window_desc, denom_valuation (mul_pos hA hQ) hB,
+        denom_valuation hA hB, Nat.factorization_mul hA.ne' hQ.ne', Finsupp.add_apply]
+      omega
+    · exact SharpCarry.valuation_equal_above hk hp (by omega) n
+  · rw [Nat.factorization_eq_zero_of_not_prime _ hp, Nat.factorization_eq_zero_of_not_prime _ hp]
+
+/-- Number of unequal denominator multipliers in the H consecutive arguments a,...,a+H-1. -/
+def intervalCount (k a H : ℕ) : ℕ := #{i ∈ range H | strong (a+i) k ≠ weak (a+i) k}
+
+end BinomialWindow.IntervalDensity
+
+
+namespace BinomialWindow.IntervalDensity
+
+open Finset IntervalDigits
+
+/-- Reciprocal of the twelfth power of the one-digit upper bound on the weighted tail. -/
+noncomputable def rateBase : ℝ := 2^10*(3/5:ℝ)^12
+
+private theorem base_limits : 2 ≤ rateBase ∧ rateBase ≤ 3 := by norm_num [rateBase]
+
+private theorem low_scaled_real {p : ℕ} (hp : p.Prime) (a H L : ℕ) (hl : p^(12*L) ≤ H)
+    (b : ℝ) (hb : 0 ≤ b) (hbr : b ≤ rateBase) :
+    (#{i ∈ range H | (a+i).centralBinom.factorization p ≤ 2*L} : ℝ) * b^L ≤ 2*H := by
+  let f := p+(p+1)/2
+  let q := p^(12*L)
+  let X := #{i ∈ range H | (a+i).centralBinom.factorization p ≤ 2*L}
+  have hp2 := hp.two_le
+  have hf₀ : 3*f ≤ 5*p := by dsimp [f]; omega
+  have hf : (f:ℝ) ≤ (5/3)*(p:ℝ) := by
+    have h : 3*(f:ℝ) ≤ 5*(p:ℝ) := by exact_mod_cast hf₀
+    linarith
+  have hs : (f:ℝ)^12*b ≤ (2:ℝ)^10*(p:ℝ)^12 := by
+    calc
+      _ ≤ ((5/3:ℝ)*(p:ℝ))^12*rateBase :=
+        mul_le_mul (pow_le_pow_left₀ (by positivity) hf _) hbr hb (by positivity)
+      _ = _ := by unfold rateBase; ring
+  have hsp := pow_le_pow_left₀ (by positivity : 0 ≤ (f:ℝ)^12*b) hs L
+  simp only [mul_pow, ← pow_mul] at hsp
+  have hlow := few_carries p hp a H (12*L) (2*L)
+  change X*2^(12*L-2*L) ≤ (H/q+1)*f^(12*L) at hlow
+  rw [show 12*L-2*L=10*L by omega] at hlow
+  have hcast : (X:ℝ)*(2:ℝ)^(10*L) ≤ ((H/q+1:ℕ):ℝ)*(f:ℝ)^(12*L) := by exact_mod_cast hlow
+  have haux : (X:ℝ)*b^L ≤ ((H/q+1:ℕ):ℝ)*(q:ℝ) := by
+    apply le_of_mul_le_mul_right (a := (2:ℝ)^(10*L))
+    · calc
+        _ = ((X:ℝ)*(2:ℝ)^(10*L))*b^L := by ring
+        _ ≤ (((H/q+1:ℕ):ℝ)*(f:ℝ)^(12*L))*b^L :=
+          mul_le_mul_of_nonneg_right hcast (pow_nonneg hb _)
+        _ = ((H/q+1:ℕ):ℝ)*((f:ℝ)^(12*L)*b^L) := by ring
+        _ ≤ ((H/q+1:ℕ):ℝ)*((2:ℝ)^(10*L)*(p:ℝ)^(12*L)) :=
+          mul_le_mul_of_nonneg_left hsp (by positivity)
+        _ = _ := by dsimp [q]; push_cast; ring
+    · positivity
+  have hquo : (H/q+1)*q ≤ 2*H := by
+    have hd := Nat.div_mul_le_self H q
+    change q ≤ H at hl
+    rw [add_mul,one_mul]
+    omega
+  exact haux.trans (by exact_mod_cast hquo)
+
+private theorem local_scaled_real {k p : ℕ} (hk : 0 < k) (hp : p.Prime) (a H L : ℕ)
+    (hl : p^(12*L) ≤ H) (b : ℝ) (hb : 1 ≤ b) (hbr : b ≤ rateBase) (hbp : b ≤ (p:ℝ)) :
+    (#{j ∈ range H | (a+j).centralBinom.factorization p < 2*(block (a+j) k).factorization p} : ℝ)*b^L ≤
+      (2+k*((3:ℝ)^(k*k.factorial.factorization p)+1))*H := by
+  let c := k*k.factorial.factorization p
+  let q := p^(L-c)
+  have hb0 : 0 ≤ b := by linarith
+  have hbase : b^L ≤ (3:ℝ)^c*(q:ℝ) := by
+    calc
+      _ ≤ b^(c+(L-c)) := pow_le_pow_right₀ hb (by omega)
+      _ = b^c*b^(L-c) := pow_add _ _ _
+      _ ≤ (3:ℝ)^c*(p:ℝ)^(L-c) :=
+        mul_le_mul (pow_le_pow_left₀ hb0 (hbr.trans base_limits.2) _) (pow_le_pow_left₀ hb0 hbp _)
+          (pow_nonneg hb0 _) (by positivity)
+      _ = _ := by dsimp [q]; push_cast; rfl
+  have hpl : p^L ≤ H := (Nat.pow_le_pow_right hp.pos (by omega : L ≤ 12*L)).trans hl
+  have hsmall : b^L ≤ (H:ℝ) := (pow_le_pow_left₀ hb0 hbp _).trans (by exact_mod_cast hpl)
+  have hdiv : ((H/q:ℕ):ℝ)*(q:ℝ) ≤ H := by exact_mod_cast Nat.div_mul_le_self H q
+  have htail : ((H/q+1:ℕ):ℝ)*b^L ≤ (H:ℝ)*((3:ℝ)^c+1) := by
+    push_cast
+    calc
+      _ = ((H/q:ℕ):ℝ)*b^L+b^L := by ring
+      _ ≤ ((H/q:ℕ):ℝ)*((3:ℝ)^c*(q:ℝ))+(H:ℝ) := add_le_add
+        (mul_le_mul_of_nonneg_left hbase (by positivity)) hsmall
+      _ = (((H/q:ℕ):ℝ)*(q:ℝ))*(3:ℝ)^c+(H:ℝ) := by ring
+      _ ≤ (H:ℝ)*(3:ℝ)^c+(H:ℝ) := by gcongr
+      _ = _ := by ring
+  have hm := local_split hk hp a H L
+  let X := #{j ∈ range H | (a+j).centralBinom.factorization p < 2*(block (a+j) k).factorization p}
+  let Y := #{i ∈ range H | (a+i).centralBinom.factorization p ≤ 2*L}
+  have hc : (X:ℝ) ≤ (Y:ℝ)+(k:ℝ)*((H/q+1:ℕ):ℝ) := by exact_mod_cast hm
+  have hlow := low_scaled_real hp a H L hl b hb0 hbr
+  change (Y:ℝ)*b^L ≤ 2*(H:ℝ) at hlow
+  change (X:ℝ)*b^L ≤ _
+  calc
+    _ ≤ ((Y:ℝ)+(k:ℝ)*((H/q+1:ℕ):ℝ))*b^L := mul_le_mul_of_nonneg_right hc (pow_nonneg hb0 _)
+    _ = (Y:ℝ)*b^L+(k:ℝ)*(((H/q+1:ℕ):ℝ)*b^L) := by ring
+    _ ≤ 2*(H:ℝ)+(k:ℝ)*((H:ℝ)*((3:ℝ)^c+1)) := add_le_add hlow (mul_le_mul_of_nonneg_left htail (by positivity))
+    _ = _ := by dsimp [c]; ring
+
+private theorem floor_scale (p H : ℕ) (hp : 1 < p) (hH : 0 < H)
+    (b e : ℝ) (hb : 1 < b) (he : 0 < e) (hemu : e ≤ Real.log b/(12*Real.log (p:ℝ))) :
+    (H:ℝ)^e ≤ b*b^(Nat.log p H/12) := by
+  let L := Nat.log p H/12
+  have hp' : 1 < (p:ℝ) := by exact_mod_cast hp
+  have hp0 : 0 < (p:ℝ) := by linarith
+  have hpL : Real.log (p:ℝ) ≠ 0 := (Real.log_pos hp').ne'
+  have hb0 : 0 < b := by linarith
+  have hbL := Real.log_pos hb
+  have hbig : H < p^(12*(L+1)) := Nat.lt_pow_of_log_lt hp (by dsimp [L]; omega)
+  have hH' : (H:ℝ) < (p:ℝ)^(12*(L+1)) := by exact_mod_cast hbig
+  let g := Real.log b/(12*Real.log (p:ℝ))
+  have hg : 0 < g := he.trans_le hemu
+  have hbase : (p:ℝ)^(Real.log b / Real.log (p:ℝ)) = b := by
+    rw [Real.rpow_def_of_pos hp0, show Real.log (p:ℝ)*(Real.log b/Real.log (p:ℝ))=Real.log b by
+      field_simp [hpL], Real.exp_log hb0]
+  have hge : ((p:ℝ)^(12*(L+1)))^g = b^(L+1) := by
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hp0.le]
+    have heq : ((12*(L+1):ℕ):ℝ)*g = (Real.log b/Real.log (p:ℝ))*((L+1:ℕ):ℝ) := by
+      dsimp [g]
+      push_cast
+      field_simp [hpL]
+    rw [heq, Real.rpow_mul hp0.le, hbase, Real.rpow_natCast]
+  calc
+    _ ≤ (H:ℝ)^g := Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (show 1 ≤ H by omega)) hemu
+    _ ≤ ((p:ℝ)^(12*(L+1)))^g := (Real.rpow_lt_rpow (by positivity) hH' hg).le
+    _ = _ := by rw [hge, pow_succ, mul_comm]
+
+/-- Explicit exponent for the full weighted proof. -/
+noncomputable def savingExponent (k : ℕ) : ℝ := min (1/12) (Real.log rateBase/(12*Real.log (2*k)))
+
+theorem savingExponent_pos {k : ℕ} (hk : 0 < k) : 0 < savingExponent k := by
+  have hb : 1 < rateBase := by have := base_limits.1; linarith
+  have h : 1 < 2*(k:ℝ) := by exact_mod_cast (show 1<2*k by omega)
+  exact lt_min (by norm_num) (div_pos (Real.log_pos hb) (mul_pos (by norm_num) (Real.log_pos h)))
+
+/-- Uniform power saving for the squared and first-power clearing denominators. -/
+theorem uniform_interval_bound (k : ℕ) (hk : 0 < k) (a H : ℕ) (hH : 0 < H) :
+    (intervalCount k a H : ℝ) ≤
+      (∑ p ∈ (range (2*k+1)).filter Nat.Prime, (3:ℝ)*(2+k*((3:ℝ)^(k*k.factorial.factorization p)+1))) *
+        (H:ℝ)^(1-savingExponent k) := by
+  let ps := (range (2*k+1)).filter Nat.Prime
+  let s (p : ℕ) := (range H).filter fun j =>
+    (a+j).centralBinom.factorization p < 2*(block (a+j) k).factorization p
+  have hsub : (range H).filter (fun i => strong (a+i) k ≠ weak (a+i) k) ⊆ ps.biUnion s := by
+    intro j hj
+    obtain ⟨hj, hh⟩ := Finset.mem_filter.mp hj
+    obtain ⟨p,hp,hbad⟩ := witness_prime hk hh
+    exact Finset.mem_biUnion.mpr ⟨p,hp,Finset.mem_filter.mpr ⟨hj,hbad⟩⟩
+  have hcard : intervalCount k a H ≤ ∑ p ∈ ps, (s p).card :=
+    (Finset.card_le_card hsub).trans Finset.card_biUnion_le
+  have hHR : 0 < (H:ℝ) := by exact_mod_cast hH
+  have hpow : (H:ℝ)^(1-savingExponent k)*(H:ℝ)^(savingExponent k) = H := by
+    rw [← Real.rpow_add hHR, sub_add_cancel, Real.rpow_one]
+  have hlocal (p : ℕ) (hp : p ∈ ps) : ((s p).card:ℝ)*(H:ℝ)^(savingExponent k) ≤
+      (3:ℝ)*(2+k*((3:ℝ)^(k*k.factorial.factorization p)+1))*H := by
+    obtain ⟨hp',hprime⟩ := Finset.mem_filter.mp hp
+    have hpk : p ≤ 2*k := by have := Finset.mem_range.mp hp'; omega
+    have hp2 := hprime.two_le
+    let L := Nat.log p H/12
+    let b : ℝ := if p=2 then 2 else rateBase
+    have br : b ≤ rateBase := by dsimp [b]; split <;> first | exact base_limits.1 | rfl
+    have b1 : 1 < b := by dsimp [b]; split <;> have := base_limits.1 <;> linarith
+    have b3 : b ≤ 3 := br.trans base_limits.2
+    have bp : b ≤ (p:ℝ) := by
+      dsimp [b]
+      split_ifs with he
+      · simp [he]
+      · have h : 3 ≤ p := by omega
+        exact base_limits.2.trans (by exact_mod_cast h)
+    have es : savingExponent k ≤ Real.log b/(12*Real.log (p:ℝ)) := by
+      by_cases he : p = 2
+      · subst p
+        have hb : b=2 := by simp [b]
+        rw [hb]
+        have hlog : Real.log 2 ≠ 0 := (Real.log_pos (by norm_num : (1:ℝ)<2)).ne'
+        have ht : Real.log 2/(12*Real.log 2)=1/12 := by field_simp
+        change savingExponent k ≤ Real.log 2/(12*Real.log 2)
+        rw [ht, savingExponent]
+        exact min_le_left _ _
+      · have hb : b=rateBase := by simp [b,he]
+        rw [hb, savingExponent]
+        apply (min_le_right (1/12:ℝ) _).trans
+        have hp0 : 1 < (p:ℝ) := by exact_mod_cast hprime.one_lt
+        have hpp : (p:ℝ) ≤ 2*(k:ℝ) := by exact_mod_cast hpk
+        refine div_le_div_of_nonneg_left ?_ (mul_pos (by norm_num) (Real.log_pos hp0)) ?_
+        · exact Real.log_nonneg (by have := base_limits.1; linarith)
+        · exact mul_le_mul_of_nonneg_left (Real.log_le_log (by linarith) hpp) (by norm_num)
+    have hl : p^(12*L) ≤ H := (Nat.pow_le_pow_right hprime.pos
+      (show 12*L ≤ Nat.log p H by dsimp [L]; omega)).trans (Nat.pow_log_le_self _ hH.ne')
+    have hscale := floor_scale p H hprime.one_lt hH b (savingExponent k) b1 (savingExponent_pos hk) es
+    have hcount := local_scaled_real hk hprime a H L hl b b1.le br bp
+    change ((s p).card:ℝ)*b^L ≤ _ at hcount
+    change (H:ℝ)^(savingExponent k) ≤ b*b^L at hscale
+    calc
+      _ ≤ ((s p).card:ℝ)*(b*b^L) := mul_le_mul_of_nonneg_left hscale (by positivity)
+      _ = b*(((s p).card:ℝ)*b^L) := by ring
+      _ ≤ 3*((2+k*((3:ℝ)^(k*k.factorial.factorization p)+1))*H) :=
+        mul_le_mul b3 hcount (by positivity) (by norm_num)
+      _ = _ := by ring
+  let C := ∑ p ∈ ps, (3:ℝ)*(2+k*((3:ℝ)^(k*k.factorial.factorization p)+1))
+  have hi : (intervalCount k a H:ℝ) ≤ ∑ p ∈ ps, ((s p).card:ℝ) := by exact_mod_cast hcard
+  have htot : (intervalCount k a H:ℝ)*(H:ℝ)^(savingExponent k) ≤ C*(H:ℝ) := by
+    calc
+      _ ≤ (∑ p ∈ ps, ((s p).card:ℝ))*(H:ℝ)^(savingExponent k) :=
+        mul_le_mul_of_nonneg_right hi (Real.rpow_nonneg hHR.le _)
+      _ = _ := Finset.sum_mul _ _ _
+      _ ≤ ∑ p ∈ ps, ((3:ℝ)*(2+k*((3:ℝ)^(k*k.factorial.factorization p)+1)))*(H:ℝ) :=
+        Finset.sum_le_sum hlocal
+      _ = _ := (Finset.sum_mul _ _ _).symm
+  apply le_of_mul_le_mul_right (a := (H:ℝ)^(savingExponent k))
+  · change _ ≤ (C*(H:ℝ)^(1-savingExponent k))*(H:ℝ)^(savingExponent k)
+    rwa [mul_assoc C _ _,hpow]
+  · exact Real.rpow_pos_of_pos hHR _
+
+theorem savingExponent_eq (k : ℕ) (hk : 0<k) :
+    savingExponent k = min (1/12) ((Real.log (6/5)-Real.log 2/6)/Real.log (2*k)) := by
+  have hkl : Real.log (2*(k:ℝ)) ≠ 0 := (Real.log_pos
+    (by exact_mod_cast (show 1 < 2*k by omega))).ne'
+  have h6 : Real.log 6 = Real.log 2 + Real.log 3 := by
+    rw [← Real.log_mul (by norm_num) (by norm_num)]; norm_num
+  have hl : Real.log rateBase = 12*Real.log (6/5)-2*Real.log 2 := by
+    unfold rateBase
+    rw [Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow,
+      Real.log_div (by norm_num) (by norm_num), Real.log_div (by norm_num) (by norm_num), h6]
+    ring
+  rw [savingExponent, hl]
+  congr 1
+  field_simp [hkl]
+  ring
+
+end BinomialWindow.IntervalDensity
