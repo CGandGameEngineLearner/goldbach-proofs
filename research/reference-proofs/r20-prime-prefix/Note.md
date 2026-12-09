@@ -27,6 +27,18 @@ For an odd target $p$, try odd primes $a\le p/3$. If $p+a$ has a central represe
 
 This proves downward relations on a tail. To control the finitely many earlier affine deviations inside a sufficiently large $L_m$, take $L=\bigcup_m L_m$, the integer span of the unrestricted binary rows. The coordinate classes in $\mathbb Z^{\mathbb N}/L$ satisfy all the binary relations. The project's all-odd-primes interpolation theorem therefore puts each $u_p$ in $L$. For a *fixed* finite prefix, a maximum over the individual certificate cutoffs captures all those deviations in one $L_m$. Apply this to the finite exceptions to downward descent and continue by induction. The collective cutoff can exceed the largest prime in the exceptional prefix. [Global interpolation](../../../lean/Conjectures/Goldbach/R20RingAffineAllOddPrimes.lean) · [Underlying proof and attributions](../../../lean/Conjectures/Goldbach/OddPrimeInterpolation.lean)
 
+## Finite maps and the number of possible failures
+
+For $m\ge5$, test maps $g:A_m\to H$ into any abelian group that respect every equal pair sum inside $A_m$. `R20Local.interpolates_iff` proves that every such $g$ is affine through $g(3)$ and $g(5)$ exactly when all the vectors $u_p$ for $p\in A_m$ lie in $L_m$. The reverse implication uses the quotient by the **finite** lattice. Thus local interpolation holds on every sufficiently large prefix, and requiring it on *every* prefix is equivalent to the frozen all-cutoffs rank assertion. `R20Prefix.all_ranks_iff_kataiPhong` also retains the 2015 conjecture's allowance for the prime 2. Parity and the strict inequalities eliminate that possibility.
+
+Write $F_X$ for the primes $7\le p\le X$ without downward descent. For each $p\in F_X$ and odd prime $q<p$, the positive even difference $p-q$ has not occurred at any earlier prime endpoint. Otherwise the two pairs producing the same difference would give downward descent at $p$. Hence all the half-differences so obtained are distinct positive integers at most $\lfloor(X-3)/2\rfloor$. This gives an elementary bound at each cutoff, including those below the unknown asymptotic threshold,
+
+$$
+\sum_{p\in F_X}(\pi(p)-2)\le\left\lfloor\frac{X-3}{2}\right\rfloor.
+$$
+
+For $Y\ge3$, at most $\lfloor (Y-2)/(\pi(Y)-1)\rfloor$ primes of $(Y,2Y]$ can fail. Both floor bounds and the difference injection are kernel-checked in `R20PrimePrefixConsequences.lean`.
+
 ## Finite certificates
 
 A direct base check supplies downward relations for all odd $7\le p\le83$. Every even difference $0\le d\le2048$ admits an odd prime $a\le79$ with $a+d$ prime. Once an odd target $p$ is above a certified prime $q>79$ with $p-q\le2048$, use $p+a=q+(a+p-q)$, with both terms on the right smaller than $p$. A list of 491 prime anchors covers every odd target through one million. The rank formula then holds at prime and composite cutoffs throughout this range.
@@ -35,7 +47,7 @@ For a larger prime $p$, one can instead choose its immediate predecessor $q$. Ol
 
 ## Replay
 
-The proof uses the repository's Lean 4.36.0 and Mathlib `fc4f59e5`. From `lean/`, build the project inputs, then compile the two adjacent reference files in order.
+The proof uses the repository's Lean 4.36.0 and Mathlib `fc4f59e5`. From `lean/`, build the project inputs, then compile the reference files in order.
 
 ```sh
 lake build +Conjectures.Goldbach.CentralGoldbachDyadic +Conjectures.Goldbach.R20RingAffineAllOddPrimes
@@ -44,7 +56,7 @@ lake env sh -eu -c '
   out=$1
   refs=../research/reference-proofs/r20-prime-prefix
   export LEAN_PATH="$out:$LEAN_PATH"
-  for name in R20PrimePrefixRank R20PrimePrefixFinite
+  for name in R20PrimePrefixRank R20PrimePrefixFinite R20PrimePrefixConsequences
   do
     lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false --root="$refs" \
       -o "$out/$name.olean" "$refs/$name.lean"
