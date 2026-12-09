@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-finite-post-boundary-through-9961472",
+  "statement": "∀ n : ℕ, 4 * 10^18 + 9699330 ≤ n → n < 4 * 10^18 + 9961474 → 2 ∣ n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = n",
+  "plain_statement": {
+    "zh": "在 C+9699330 至 C+9961472 的 131,072 个偶数上验证哥德巴赫，C=4·10¹⁸",
+    "en": "Verify Goldbach for the 131,072 even numbers at offsets 9699330 to 9961472 above 4·10¹⁸"
+  },
+  "brief": {
+    "zh": "待验收。独立区块记录从 C+9699328 推进到 C+9961472。打包筛推进到除数 2..3162、窗宽 9980000（< 3163²）。113 个锚点全部继承 F38 的完整偏移池，0 个新锚点——继承池恰好覆盖本块全部 131,072 个目标（回放独立复筛确认 0 个漏失）。沿用 F37 起的闭包纪律：本模块仅依赖 F02 模块（闭包 1），21 个属于 F02 池的锚点仍委托其 anchors_prime，其余 92 个锚点沿用 F37 折叠时新推导的 Lucas 见证链（内核逐一复核）；锚点界收紧为 a ≤ 18249。内核 decide 复核全部周期掩码、目标位图与锚点界。回放脚本独立复核全部 92 条链并核对 SHA-256 见证表。[回放](replay9961472.py)",
+    "en": "Open. The separate-block record extends from C+9699328 to C+9961472. The packed sieve runs through divisor 3162 over width 9980000 (< 3163^2). All 113 anchors are the complete F38 offset pool, with no fresh anchor - the inherited pool happens to cover every one of the 131,072 targets (the replay re-screens independently and confirms 0 misses). The module keeps the closure discipline of F37 on, depending only on the F02 module (closure 1): the 21 anchors that lie in the F02 offset pool keep delegating primality to its anchors_prime theorem, while the other 92 anchors reuse the Lucas witness chains re-derived at the F37 fold, kernel-checked one by one by primality; the anchor bound is tightened to a ≤ 18249. The kernel re-checks every period mask, the target bitmap and the anchor bound. A standalone replay re-checks all 92 witness chains and matches the SHA-256 witness table. [Replay](replay9961472.py)"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/README.md",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-finite-post-boundary-through-9699328"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.FinitePostBoundaryThrough524288"
+  ]
+}
