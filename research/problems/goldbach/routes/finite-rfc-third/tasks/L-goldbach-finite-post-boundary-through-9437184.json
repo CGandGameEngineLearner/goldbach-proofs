@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-finite-post-boundary-through-9437184",
+  "statement": "∀ n : ℕ, 4 * 10^18 + 9175042 ≤ n → n < 4 * 10^18 + 9437186 → 2 ∣ n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = n",
+  "plain_statement": {
+    "zh": "在 C+9175042 至 C+9437184 的 131,072 个偶数上验证哥德巴赫，C=4·10¹⁸",
+    "en": "Verify Goldbach for the 131,072 even numbers at offsets 9175042 to 9437184 above 4·10¹⁸"
+  },
+  "brief": {
+    "zh": "待验收。独立区块记录从 C+9175040 推进到 C+9437184。打包筛推进到除数 2..3078、窗宽 9460000（< 3079²）。113 个锚点全部继承 F36 的完整偏移池，0 个新锚点。闭包重构：F04–F36 线性依赖链已达社区闭包上限 32，本模块把偏移池折叠为自包含文件，仅依赖 F02 模块（闭包降为 1）——21 个属于 F02 池的锚点仍委托其 anchors_prime，其余 92 个锚点带本模块新推导的 Lucas 见证链（内核逐一复核）。内核 decide 复核全部周期掩码、目标位图与锚点界。回放脚本独立复核全部 92 条链并核对 SHA-256 见证表。[回放](replay9437184.py)",
+    "en": "Open. The separate-block record extends from C+9175040 to C+9437184. The packed sieve runs through divisor 3078 over width 9460000 (< 3079^2). All 113 anchors are the complete F36 offset pool, with no fresh anchor. Closure refactor: the F04-F36 linear dependency chain had reached the 32-module community closure limit, so this module folds the offset pool into one self-contained file depending only on the F02 module (closure 1): the 21 anchors that lie in the F02 offset pool keep delegating primality to its anchors_prime theorem, while the other 92 anchors carry locally re-derived Lucas witness chains kernel-checked by primality. The kernel re-checks every period mask, the target bitmap and the anchor bound. A standalone replay re-checks all 92 witness chains and matches the SHA-256 witness table. [Replay](replay9437184.py)"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/README.md",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-finite-post-boundary-through-9175040"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.FinitePostBoundaryThrough524288"
+  ]
+}
