@@ -32,6 +32,12 @@ Lean 已验证实数与整数在每个基数和目标维数上的双向规约、
 
 上述 128 点结论有完整的数学证明和三份精确复算程序。Lean 核验了任意整数或实数的八取五、十四取六仿射结论，五/六点共同三元和的锐界，后继剩余类的集合表示，以及把正奇数界与正数界推到任意实数的通用定理。全部步骤尚未连成一个无外部数学输入的 128 点 Lean 定理。[实数仿射引理](../reference-proofs/erdos-963/Erdos963RealAffine.lean) · [后继类重放](../reference-proofs/erdos-963/SuccessorReplay.md) · [奇偶规约](../reference-proofs/erdos-963/Erdos963ParityLift.lean)
 
+## 八个正奇数的精确门槛
+
+任意八个不同的正奇数中都有五个，其 32 个子集和互异。七个连续正奇数 $1,3,5,7,9,11,13$ 则没有这样的五元组。因此，维数至多四的正奇数集恰好最多有七项。证明把有序八元组的 56 个五元组化成整系数方程的有限分支，对正间隙和整数整除两项条件逐一核对。配套 Python 程序仅使用标准库，覆盖任意大小的输入。[数学证明与整数证书](../reference-proofs/erdos-963/EightOdd.md) · [复算程序](../reference-proofs/erdos-963/check_eight_odd.py)
+
+结合 Plasma 的正数三维上界 6 以及本稿已证的奇数界 16 和 33，正数维数为四、五、六时的大小上界分别为 13、29、62。因此每 28 个实数含五元耗散子集，每 60 个含六元，每 126 个含七元。Lean 已完整核验七个正数中必有普通耗散四元组及六正数的匹配下例。对仿射耗散，五元和六元的实数门槛又分别恰为 8 和 14；八个实数中还总有两个总和不同的仿射耗散五元组。[普通耗散的三维界](../reference-proofs/erdos-963/Erdos963OrdinarySeven.lean) · [仿射门槛](../reference-proofs/erdos-963/Erdos963ExactThresholds.lean) · [异总和五元组](../reference-proofs/erdos-963/Erdos963RealFiveTotals.lean)
+
 ## 64 元集的有限模型
 
 对任意给定的 $k$，完整数学稿给出显式有限的整数和有限域判定。Plasma 的小维数论证涵盖了 $n\le63$。在下一档 $n=64$，以下三个断言等价。
@@ -56,7 +62,10 @@ lake env sh -eu -c '
     Erdos963Fourteen Erdos963RealAffine Erdos963AffineGrowth Erdos963AffineResidue \
     CommonTripleIntersections IntegerBinaryFibers Erdos963NineAffineTotals \
     SuccessorRepresentation SingleOppositeBound ReverseHexagonCases Erdos963SuccessorBounds \
-    AuditErdos963SuccessorBounds Erdos963ParityLift
+    AuditErdos963SuccessorBounds Erdos963ParityLift Erdos963OrdinarySigns Erdos963OrdinarySeven \
+    Erdos963SharpThresholds Erdos963ExactThresholds Erdos963UnitGrowth Erdos963EightAffineTotals \
+    Erdos963RealFiveTotals Erdos963EightTotalsObstruction Erdos963PredecessorEight \
+    OrdinaryOddNine CommonTripleFiveExtremal
   do
     lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false --root="$refs" \
       -o "$out/$name.olean" "$refs/$name.lean"
