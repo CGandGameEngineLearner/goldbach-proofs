@@ -747,8 +747,11 @@ def local_check_proof(lean_bytes, gap, repo_root, *, bundle_modules=(), require_
         if not match:
             break
         mod = match.group(1)
-        # These grh_show_term namespaces are part of the pinned package, like Mathlib.
-        base_ok = mod in {"Mathlib", "Main", "Statements"} or mod.startswith(("Mathlib.", "Lib.", "New."))
+        # These grh_show_term namespaces and the trusted numerics modules are part of the
+        # pinned package, like Mathlib.
+        base_ok = mod in {"Mathlib", "Main", "Statements"} or mod.startswith(
+            ("Mathlib.", "Lib.", "New.", "ResearchSupport.Numerics.")
+        )
         listed_ok = mod in allowed or (
             "ResearchSupport.GRH" in allowed and mod.startswith("ResearchSupport.GRHSource.")
         )

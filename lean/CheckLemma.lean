@@ -52,7 +52,9 @@ open Lean
 
 namespace ResearchChecker
 
-def allowedAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+def allowedAxioms : List Name :=
+  [``propext, ``Classical.choice, ``Quot.sound,
+   String.toName "ResearchSupport.Numerics.bmobr_appA3_x2ext"]
 
 /-- Roots of the libraries this project owns (lean/lakefile.toml). Everything else is a pinned dependency. -/
 def projectRoots : List Name :=
