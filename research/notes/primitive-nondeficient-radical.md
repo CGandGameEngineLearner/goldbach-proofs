@@ -97,7 +97,7 @@ $$(tq-D)(tr-D)=DP-t\Delta.$$
 - $15\mid n$，且 $7,11,13$ 都不整除 $n$。
 - $21\mid n$，且 $5\nmid n$。
 
-因此所有不被 $3$ 整除、至多含八个不同素因子的原始非亏数均满足猜想。上述两种八因子分支的统一结论仍待证明。[八因子定理与反例必要条件](../reference-proofs/PrimitiveRadicalExtensions.lean)
+因此所有不被 $3$ 整除、至多含八个不同素因子的原始非亏数均满足猜想。下节的独立整数证明排除第二种八因子分支。[八因子定理与反例必要条件](../reference-proofs/PrimitiveRadicalExtensions.lean)
 
 从仓库的 `lean` 目录依次编译两个文件，即可复核上述扩展。临时目录接收编译产物。
 
@@ -115,3 +115,35 @@ lake env sh -eu -c '
   done
 ' sh "$refs" "$out"
 ```
+
+## 八因子且 $21\mid n$、$5\nmid n$ 的整数证明
+
+对于恰有八个不同素因子的原始非亏正整数，这一分支满足小分量结论。以下推导使用 Lean 已证的必要间隙界，末对整数等式的穷举由 Python 和 GNU `factor` 完成。结合八因子 Lean 定理，剩余反例须为 $15$ 的奇倍数，且 $7,11,13$ 都不整除它。[八因子 Lean 定理](../reference-proofs/PrimitiveRadicalExtensions.lean)
+
+设 $n$ 为反例。偶数情形已解决，故可将八个素因子写成 $3,7,p_1,\ldots,p_6$，其中 $7<p_1<\cdots<p_6$。记 $R=\operatorname{rad}(n)$、$F=\varphi(R)$、$\Delta=R-2F$。必要界给出 $0<2\Delta<8-1+3=10$。由于 $3\mid R$，且 $7-1$ 是 $F$ 的因子，故 $3\mid\Delta$，从而 $\Delta=3$。除以 $3$ 得
+
+$$7\prod_{i=1}^6p_i-8\prod_{i=1}^6(p_i-1)=1.$$
+
+对已选的 $p_i$ 置 $A=7\prod p_i$、$B=8\prod(p_i-1)$，初值为 $7,8$。如果还剩 $m\ge1$ 个素数，则 $A<B$。否则，剩余素数之积至少比其各减一后的乘积大 $1$，上式左侧就至少为 $B\ge8$。又有 $\gcd(A,B)=1$，因为这个公因数整除等式右侧的 $1$。
+
+设下一项为 $p$，且选入后至少还保留一个素数。新前缀仍须满足 $Ap<B(p-1)$。另一方面，剩余各素数 $s\ge p$ 都有 $s/(s-1)\le p/(p-1)$，从而 $B(p-1)^m<Ap^m$。利用 $p^m-(p-1)^m\le mp^{m-1}$，得到
+
+$$\frac{B}{B-A}<p<\frac{mB}{B-A}.$$
+
+在此区间内按升序取大于前一项的奇素数，保留满足新前缀互素条件的分支。若某个 $p$ 已使 $B(p-1)^m\ge Ap^m$，则所有更大的 $p$ 也满足此不等式。程序用这一单调性提前结束该层。
+
+余下两项 $q<r$ 时记 $t=B-A$。此时 $tq>B$，并有
+
+$$(tq-B)(tr-B)=AB-t.$$
+
+逐一取右侧的正因子对 $u<v$，检查 $(u+B)/t$、$(v+B)/t$ 都是整数，且前者大于前缀末项。每个可能的 $q,r$ 都对应其中一对。程序也直接复核 $Aqr-B(q-1)(r-1)=1$。末对的整数上界仍超过前缀末项的六素数前缀共 15,712 个。
+
+| 总体第三小素因子 $p_1$ | 11 | 13 | 17 | 19 | 23 | 31 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 六素数前缀数 | 11,259 | 2,706 | 1,294 | 404 | 43 | 6 |
+
+唯一的有序整数末对来自前缀 $(3,7,11,41,79,1283)$。它给出 $A=319984049$、$B=319987200$、$t=3151$、$AB-t=102390799884169649$，相应的因子对为 $(1,AB-t)$。恢复出的两数均为合数，具体为
+
+$$q=101551=173\cdot587,\qquad r=32494700159999=7\cdot4642100022857.$$
+
+在仓库根目录运行 `python3 research/reference-proofs/primitive-radical/eight_factors_without_five.py`。脚本复用已有枚举器的确定性 Miller–Rabin 与 Pocklington 素性验证，并对每个因子分解复乘。此次分解输入和返回素因子的最大位数均为 66。[八因子复算脚本](../reference-proofs/primitive-radical/eight_factors_without_five.py) [因子认证代码](../reference-proofs/primitive-radical/enumerate_supports.py)
