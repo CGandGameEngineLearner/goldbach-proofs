@@ -1,6 +1,6 @@
 # 原始非亏数的小素数幂分量
 
-若正整数 $n$ 满足 $\sigma(n)\ge2n$，且每个真因子 $d$ 均满足 $\sigma(d)<2d$，则称 $n$ 为原始非亏数。登记题 `L-odd-perfect-blue-primitive-component-radical` 要求找到素因子 $p\mid n$ 使 $p^{v_p(n)+1}<2\operatorname{rad}(n)$。Zelinsky 猜想 1 提出此界，引理 4 处理有三或四个不同素因子的奇数，命题 6 处理偶数。本文将奇数的核验范围延伸至七个不同素因子，素因子的大小与指数均可任意。统一定理 `at_most_six_prime_case` 已在 Lean 内核中核验，涵盖零至六个不同素因子。七因子情形由整数程序穷尽素因子集合，再由 Lean 证明排除候选集合的所有指数组合。[Zelinsky，JIS 29 (2026)，Article 26.4.3](https://cs.uwaterloo.ca/journals/JIS/VOL29/Zelinsky/zel14.pdf)
+若正整数 $n$ 满足 $\sigma(n)\ge2n$，且每个真因子 $d$ 均满足 $\sigma(d)<2d$，则称 $n$ 为原始非亏数。登记题 `L-odd-perfect-blue-primitive-component-radical` 要求找到素因子 $p\mid n$ 使 $p^{v_p(n)+1}<2\operatorname{rad}(n)$。Zelinsky 猜想 1 提出此界，引理 4 处理有三或四个不同素因子的奇数，命题 6 处理偶数。本文将奇数的核验范围延伸至七个不同素因子，素因子的大小与指数均可任意。统一定理 `at_most_seven_prime_case` 涵盖零至七个不同素因子，所有支撑和指数均由 Lean 内核证明。[Zelinsky，JIS 29 (2026)，Article 26.4.3](https://cs.uwaterloo.ca/journals/JIS/VOL29/Zelinsky/zel14.pdf)
 
 ## 必要条件
 
@@ -38,7 +38,29 @@ $$\left\lfloor\frac{D}{D-P}\right\rfloor<e<1+\left\lfloor\frac{2D}{D-P}\right\rf
 
 Lean 证明这组范围内所有允许的前缀恰与内置表一致，共 235 个。它在每个前缀下枚举奇数 $e$，分别代入两种 $\Delta$，检查最后一项的严格次序、整数恒等式与必要素性条件。每个内核归约块至多含 256 个索引。若 $3,5,7,29,233,9241$ 之一整除末两项中的一个素数，则该数必须等于这个因子。唯一通过上述条件的候选支撑是 $\{3,5,17,257,117163,148727\}$，再由 `six_prime_support` 排除。[Lean 参考证明](../reference-proofs/PrimitiveNondeficientRadical.lean)
 
-## 可复算的支撑枚举
+## 七个不同素因子的完整 Lean 证明
+
+若奇数 $n$ 不被 $3$ 整除，七个素因子的升序列表至少从 $5$ 开始。若前六项不全是 $5,7,11,13,17,19$，七项逐项至少为 $5,7,11,13,17,23,29$。此时 $\prod p/(p-1)<2$。若前六项恰好如此，则 $\Delta=1658880-42265p_7$，没有整数 $p_7$ 使 $0<2\Delta<11$。
+
+若 $3\mid n$，则 $\Delta\in\{1,3\}$。除 $3$ 外的每个素因子都满足 $p-1\equiv0$ 或 $1\pmod3$，故 $F\equiv0$ 或 $2\pmod3$。由 $3\mid R$ 得 $\Delta\ne1$，只剩 $\Delta=3$。
+
+写 $S=\{3,b,c,d,e,q,r\}$，按升序排列。取前五项的乘积 $P=3bcde$，令 $D=4(b-1)(c-1)(d-1)(e-1)$、$t=D-P$ 和 $N=DP-3t$。前缀须同时满足丰度上界、严格亏量条件与 $\gcd(P,D)\mid3$，而 $q$ 在 $D/t<q<1+\lfloor2D/t\rfloor$ 内。整因子方程给出 $r=(D+N/(tq-D))/t$。在 $tq>D$ 的范围，该表达式随 $q$ 增加而不增。Lean 的前缀覆盖证明和证书包含 21,483 个五素数前缀。
+
+对每个 $p\in S$ 置 $W_p=p^{v_p(n)+1}$、$u_p=R/W_p$。在假设的反例中 $W_p\ge2R$。对任意 $j\in S$，从真因子 $n/j$ 的严格亏量可推出
+
+$$3=\Delta<\sum_{p\in S}u_p+(j-1)u_j.$$
+
+若奇数 $q$ 落在一个区间内，末项公式便给出 $r$ 的区间，并进而给出 $R_{\min}\le R\le R_{\max}$。若某个素因子落在 $[l,h]$ 中，则取使 $h^k\ge2R_{\min}$ 的最小 $k\ge2$，得到 $W_p\ge l^k$。程序以 $1/1024$ 为单位取整数上界
+
+$$1024u_p\le B_p=\min\left(512,1+\left\lfloor\frac{1024R_{\max}}{l^k}\right\rfloor\right).$$
+
+若某个 $j$ 满足 $\sum B_p+(h_j-1)B_j\le3072$，整段区间便被原始性排除。剩余区间继续对半细分，至多 32 个索引时直接核对整数等式、次序和必要的素性条件。这个筛查对素因子的大小及指数均无先验上限。[Lean 参考证明](../reference-proofs/PrimitiveNondeficientRadical.lean)
+
+Lean 将 248 组 $(b,c,d)$ 的第五项候选按整数区间分成 1,266 片，其中 1,247 片含有前缀，合计 21,483 行。用相同区间规则独立复算，倒数第二项有 4,822,625,214 个初始奇数位置。误差界用 126,976 个区间覆盖其中 4,822,319,068 个位置，余下 306,146 个逐点代入末对方程。满足该方程和严格次序的 25 对整数中，每对都有一项含非平凡因子。
+
+例如前五项为 $3,5,17,257,65537$ 时，倒数第二个素数的界仍允许约 21 亿个奇数。对该前缀也可直接验证 $(q-2^{32})(r-2^{32})=3^5\cdot75912527034627919$。后一个因子的 Lucas 素性证书由 Lean 核验，且它超过左侧的较小因子，所以只须考察 $q-2^{32}=3^i$、$0\le i\le5$。六对候选每对均有一项为合数。
+
+## 独立整数枚举的复算
 
 以递增顺序选择奇素数，取 $p_1=\min S$。已选前缀的素数乘积记作 $P$，令 $D=2\varphi(P)$。每个真前缀均满足 $P<D$。事实上，添入素数 $r$ 后，差额变成 $r(P-D)+D$。正的前缀差将保持为正，并使最终差额至少达到最大素因子，违反 $2\Delta<k-1+p_1$。相等由奇偶性排除。
 
@@ -58,10 +80,10 @@ $$(tq-D)(tr-D)=DP-t\Delta.$$
 | 6 | 474 | $3,5,17,257,117163,148727$ |
 | 7 | 76,513 | $3,5,17,353,929,104499937,418600093$ |
 
-最后两组都有 $\Delta=3$。对每个 $p\in S$，取满足 $p^{e_p+1}\ge2R$ 的最小正整数 $e_p$，并置 $n_0=\prod_{p\in S}p^{e_p}$。任何假想反例 $n$ 均为 $n_0$ 的倍数。两组都有 $\sigma(n_0/3)>2(n_0/3)$，故都含有非亏真因子 $n_0/3$。`six_prime_support` 和 `seven_prime_support` 在 Lean 中验证了这两个排除结论，对所有指数组合均适用。偶数的 `even_case` 以 $p=2$ 给出见证。奇数有至少八个不同素因子的情形仍待证明。
+最后两组都有 $\Delta=3$。对每个 $p\in S$，取满足 $p^{e_p+1}\ge2R$ 的最小正整数 $e_p$，并置 $n_0=\prod_{p\in S}p^{e_p}$。任何假想反例 $n$ 均为 $n_0$ 的倍数。两组都有 $\sigma(n_0/3)>2(n_0/3)$，故都含有非亏真因子 $n_0/3$。`six_prime_support` 和 `seven_prime_support` 在 Lean 中验证了这两个排除结论，对所有指数组合均适用。偶数的 `even_case` 以 $p=2$ 给出见证。对含有至少八个不同素因子的任意奇数，统一结论仍待证明。
 
 ## 复算
 
-在仓库根目录运行 `python3 research/reference-proofs/primitive-radical/enumerate_supports.py`。脚本需要 Python 3.10 及以上和 GNU `factor`。程序复算表中所有行。零至六个不同素因子的统一定理以及五、六因子两个单独的定理均由 Lean 独立核验。六因子程序访问 237 个前缀，每个前缀检查两个末对方程。Lean 的界直接排除了首项为 5 的前缀 $(5,7,11,13)$，以及要求 $23<e<24$ 的前缀 $(3,11,17,23)$，因此 Lean 表含 235 个前缀。七因子支撑的完备性来自程序枚举，其候选对任意指数的排除已在 Lean 中证明。[枚举脚本](../reference-proofs/primitive-radical/enumerate_supports.py)
+在仓库根目录运行 `python3 research/reference-proofs/primitive-radical/enumerate_supports.py`。脚本需要 Python 3.10 及以上和 GNU `factor`。程序复算表中所有行。至多七个不同素因子的统一定理由 Lean 独立核验。六因子程序访问 237 个前缀，每个前缀检查两个末对方程。Lean 的界直接排除了首项为 5 的前缀 $(5,7,11,13)$，以及要求 $23<e<24$ 的前缀 $(3,11,17,23)$，因此 Lean 表含 235 个前缀。七因子脚本逐一检查允许的奇数差及末对整因子方程，所得唯一候选满足 $\Delta=3$。Lean 的逐项亏量界也排除了这一支撑。[枚举脚本](../reference-proofs/primitive-radical/enumerate_supports.py)
 
 程序复乘每个返回的分解并检验各因子。小于 $2^{64}$ 的素性判定使用前十二个素数基的确定性 Miller–Rabin 检验。较大输出另用 $n-1$ 的完整分解检查 Pocklington 证书，任何无法认证的分解都终止运行。本次输入及返回素因子的最大位数均为 68。[Sorenson 与 Webster，Math. Comp. 86 (2017)](https://doi.org/10.1090/mcom/3134)
