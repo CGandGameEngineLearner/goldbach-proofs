@@ -24,9 +24,13 @@ $$
 
 Lean 已验证实数与整数在每个基数和目标维数上的双向规约、两个相邻剩余类的六元见证、占用数的有限分类，以及八点中取仿射耗散五点和七点例外的六角形分类。在十七点的整体论证中，这些引理通过上面的数学证明相连。[整数与实数规约](../reference-proofs/erdos-963/Erdos963SixtyFour.lean) · [相邻类及占用数](../reference-proofs/erdos-963/AdjacentClassesReplay.md) · [仿射引理](../reference-proofs/erdos-963/OrderedAffine.md)
 
-## 任意 136 个实数都含七个子集和互异的数
+## 任意 128 个实数都含七个子集和互异的数
 
-在下一档，按模 16 的四个剩余类分析正奇数，利用相邻剩余类的五点表示和共同三元和界，得到没有七元解的正奇数集至多有 37 项。偶数部分至多有 30 项，故任意无七元解的实数集至多有 135 项。这也证明了原逐点下界在 $136\le n\le255$ 上成立；$128\le n\le135$ 仍待处理。[七元数学证明](../reference-proofs/erdos-963/SevenBound.md) · [占用数短程序](../reference-proofs/erdos-963/seven_occupancy.py)
+一个正奇数集若没有七元耗散子集，至多含 33 个数。证明按模 16 的四个符号类分别处理。四类均非空时，有限占用表只有 $(5,8,11,10)$ 能达到 34；相邻八点和十一点两部分对同一四元组给出矛盾的平行四边形条件。证明另行覆盖含空类的情形。程序只需整数和有理数运算。Plasma 的八点、十四点以及七点六角形仿射结果给出所用的基础界。[33 个正奇数界](../reference-proofs/erdos-963/thirty-three-odd/OddThirtyThree.md) · [四类占用核查](../reference-proofs/erdos-963/thirty-three-odd/four_cells_final.py) · [Plasma 的十四点证明](https://erdosproblems.ai/wiki/research/erdos_963/affine_fourteen)
+
+结合偶数部分至多 30 项，所得正数上界为 63，实数上界为 127。因此每 128 个不同实数必含七元耗散子集，逐点猜想下界 $f(n)\ge\lfloor\log_2 n\rfloor$ 已连续覆盖 $1\le n\le255$。下一档从 256 个实数中取八个数。此前 136 点的较短论证亦保留可供比较。[较短的 136 点证明](../reference-proofs/erdos-963/SevenBound.md)
+
+上述 128 点结论有完整的数学证明和三份精确复算程序。Lean 核验了任意整数或实数的八取五、十四取六仿射结论，五/六点共同三元和的锐界，后继剩余类的集合表示，以及把正奇数界与正数界推到任意实数的通用定理。全部步骤尚未连成一个无外部数学输入的 128 点 Lean 定理。[实数仿射引理](../reference-proofs/erdos-963/Erdos963RealAffine.lean) · [后继类重放](../reference-proofs/erdos-963/SuccessorReplay.md) · [奇偶规约](../reference-proofs/erdos-963/Erdos963ParityLift.lean)
 
 ## 64 元集的有限模型
 
@@ -48,7 +52,11 @@ lake env sh -eu -c '
   out=$1
   refs=../research/reference-proofs/erdos-963
   export LEAN_PATH="$out:$LEAN_PATH"
-  for name in Erdos963NearLog Erdos963Dyadic ShortRelationTransfer Erdos963SixtyFour OddOccupancy Erdos963AdjacentClasses AuditErdos963AdjacentClasses Erdos963OrderedAffine
+  for name in Erdos963NearLog Erdos963Dyadic ShortRelationTransfer Erdos963SixtyFour OddOccupancy Erdos963AdjacentClasses AuditErdos963AdjacentClasses Erdos963OrderedAffine \
+    Erdos963Fourteen Erdos963RealAffine Erdos963AffineGrowth Erdos963AffineResidue \
+    CommonTripleIntersections IntegerBinaryFibers Erdos963NineAffineTotals \
+    SuccessorRepresentation SingleOppositeBound ReverseHexagonCases Erdos963SuccessorBounds \
+    AuditErdos963SuccessorBounds Erdos963ParityLift
   do
     lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false --root="$refs" \
       -o "$out/$name.olean" "$refs/$name.lean"
