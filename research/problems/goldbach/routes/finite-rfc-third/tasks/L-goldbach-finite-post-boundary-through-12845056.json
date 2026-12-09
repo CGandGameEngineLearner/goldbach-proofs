@@ -17,6 +17,7 @@
     "L-goldbach-finite-post-boundary-through-12582912"
   ],
   "imports": [
-    "Conjectures.Goldbach.FinitePostBoundaryThrough524288"
+    "Conjectures.Goldbach.FinitePostBoundaryThrough524288",
+    "Conjectures.Goldbach.FinitePostBoundaryThrough12582912"
   ]
 }
