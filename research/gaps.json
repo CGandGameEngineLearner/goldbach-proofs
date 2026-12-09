@@ -21047,8 +21047,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepFarCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21070,8 +21070,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepNearCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21093,8 +21093,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanBilateral.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21116,8 +21116,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanMixed.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21144,8 +21144,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueInner.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21171,8 +21171,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueOuter.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21193,8 +21193,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22BalancedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21242,8 +21242,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22SeparatedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21296,8 +21296,8 @@
       "imports": [
         "Conjectures.Goldbach.FrontierType2B2B3ShortStep"
       ],
-      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "file": "lean/Conjectures/Goldbach/B23LongStepResidual.lean",
+      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21318,8 +21318,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33LargeMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21341,8 +21341,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33SmallMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -28182,6 +28182,29 @@
       "role": "lemma",
       "module": "Conjectures.Goldbach.SwitchingSieveEdgeIntegrals",
       "file": "lean/Conjectures/Goldbach/SwitchingSieveEdgeIntegrals.lean",
+      "route_source": "representations"
+    },
+    {
+      "id": "L-goldbach-weight-sum-binary",
+      "statement": "∀ (B Q : ℝ) (m : ℕ) (c : ℕ → ℝ),\n  0 ≤ B → 0 ≤ Q → B < Q →\n  (∀ d ∈ (Finset.range (m + 1)).filter (fun d : ℕ =>\n      1 ≤ d ∧ (d : ℝ) ≤ B ∧ d ∣ m ∧ Nat.Prime (m / d) ∧ Q < ((m / d : ℕ) : ℝ)),\n    c d = 0 ∨ c d = 1) →\n  (∑ d ∈ (Finset.range (m + 1)).filter (fun d : ℕ =>\n      1 ≤ d ∧ (d : ℝ) ≤ B ∧ d ∣ m ∧ Nat.Prime (m / d) ∧ Q < ((m / d : ℕ) : ℝ)), c d) = 0 ∨\n  (∑ d ∈ (Finset.range (m + 1)).filter (fun d : ℕ =>\n      1 ≤ d ∧ (d : ℝ) ≤ B ∧ d ∣ m ∧ Nat.Prime (m / d) ∧ Q < ((m / d : ℕ) : ℝ)), c d) = 1",
+      "plain_statement": {
+        "zh": "权重和只取 0 与 1：当可加因子集合至多一元时，取值于 0 或 1 的被加项之有限和只能是 0 或 1",
+        "en": "The weight sum is binary: when the admissible-factor set has at most one element, a finite sum of terms valued in {0,1} equals 0 or 1"
+      },
+      "brief": {
+        "zh": "出处：Chris Karalis 与 Robert Cleveland，《The number of prime factors of N−p and of p+2》，Zenodo v4（第四版），2026-12-07，DOI 10.5281/zenodo.24925633，https://zenodo.org/records/24925633 ，CC BY 4.0。该文之权重族把 W(n) 写成对可加因子 d 的有限和 W(n) = Σ_J Σ_{a∈A_J, a∣n} c_J(n/a)，其中每个被加项是示性函数（取值 0 或 1），而其主结论形如 「W(n) ∈ {0,1}」（Lemma 5.1 第 34 页第 (i) 款、Lemma 10.3 第 52–53 页第 (i) 款）。本题证明其算术前提：只要可加因子集合至多含一个元素，则这个有限和至多一项非零，因而和只能是 0 或 1。\n\n本命题不是任何既有站方题之拆解件：它不含权重族的具体定义、不含链与二进系统、不含典型性或任何筛法装置，也不含那些题本身的结论；它自足地只依赖 Mathlib 常量。\n\n证明要点：若可加集合为空则和为 0。若非空，取 d 属于该集合；由该集合基数至多一（本题文件内已自证）得该集合等于 {d}，于是和即为 c d，而 c d 取值 0 或 1。\n\n与同族已开之题的关系：站方题 L-goldbach-weight-term-finite-criterion（PR 已开）证明「可加因子集合至多一元」；本题把该事实推进为「有限和只取 0 与 1」，是权重族第 (i) 款结论的算术前身。本题文件自足，不依赖该题之模块。",
+        "en": "Source: Chris Karalis and Robert Cleveland, \"The number of prime factors of N-p and of p+2\", Zenodo v4 (fourth version), 7 December 2026, DOI 10.5281/zenodo.24925633, https://zenodo.org/records/24925633 , CC BY 4.0. The weight families of that work write W(n) as a finite sum over admissible factors, W(n) = sum_J sum_{a in A_J, a|n} c_J(n/a), where every term is an indicator function taking the values 0 or 1, and their main conclusions read W(n) in {0,1} (Lemma 5.1 (i), p. 34; Lemma 10.3 (i), pp. 52-53). This task proves the arithmetic premise: as soon as the admissible-factor set has at most one element, the finite sum has at most one nonzero term, so the sum can only be 0 or 1.\n\nThis is not a decomposition of any existing station task: it carries no weight family definition, no chains, no dyadic system, no typicality condition and no sieve apparatus, and it does not contain the conclusions of those tasks; it is self-contained and uses only Mathlib constants.\n\nProof: if the admissible set is empty the sum is 0. Otherwise take d in the set; since the set has at most one element (reproved inside this file), the set equals {d}, so the sum is c d, which is 0 or 1.\n\nRelation to the sibling task: the station task L-goldbach-weight-term-finite-criterion (PR already opened) proves that the admissible-factor set has at most one element; this task advances that fact to the statement that the finite sum takes only the values 0 and 1, which is the arithmetic precursor of part (i) of the weight lemmas. This file is self-contained and does not depend on that module."
+      },
+      "source": "https://zenodo.org/records/24925633",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "track": "representations",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.WeightSumBinary",
+      "file": "lean/Conjectures/Goldbach/WeightSumBinary.lean",
       "route_source": "representations"
     },
     {
