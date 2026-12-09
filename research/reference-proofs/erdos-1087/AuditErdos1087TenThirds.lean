@@ -1,0 +1,5 @@
+import Erdos1087TenThirds
+
+#print axioms Erdos1087Scope.isosceles_seven_thirds
+#print axioms Erdos1087Scope.upper_ten_thirds
+#print axioms Erdos1087Scope.frozen_iff_exponent_below_one_third

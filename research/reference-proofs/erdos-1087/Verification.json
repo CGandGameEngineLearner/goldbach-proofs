@@ -1,0 +1,61 @@
+{
+  "task": "L-erdos-p1087",
+  "frozen_statement_sha256": "9bfa0f91a5a1923623cc050c00be91e90188a4f0cf2ea642447da9687012a5a3",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "checked_files": {
+    "Erdos1087Equivalence.lean": {
+      "sha256": "a4c98935394f76385b8714601cac74416241cb5e254a6365cb0530b359f425e9",
+      "lines": 5931,
+      "bytes": 272730,
+      "exit": 0,
+      "warnings": 0
+    },
+    "Erdos1087TenThirds.lean": {
+      "sha256": "4a2d2b1d79096a99896c15d7aa1f62797380e9650fe8ddd5403a77e6a17093e1",
+      "lines": 406,
+      "bytes": 17316,
+      "exit": 0,
+      "warnings": 0
+    },
+    "AuditErdos1087Equivalence.lean": {
+      "sha256": "726c3683dde58123dedadd6cca0e273d41dbb3912fd9711d3e406e4fc7b2cf38",
+      "lines": 10,
+      "bytes": 437,
+      "exit": 0,
+      "warnings": 0,
+      "audited_theorems": [
+        "Erdos1087Scope.lower_from",
+        "Erdos1087Scope.upper_all",
+        "Erdos1087Scope.isosceles_extensions",
+        "Erdos1087Scope.degenerateCount_le_iso_disjoint",
+        "Erdos1087Scope.equal_distance_energy",
+        "Erdos1087Scope.disjointCount_nearly_cubic",
+        "Erdos1087Scope.frozen_iff_two_incidence_bounds",
+        "Erdos1087Scope.frozen_iff_isosceles"
+      ],
+      "axioms_for_each_theorem": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    "AuditErdos1087TenThirds.lean": {
+      "sha256": "dfeae32adc7a9eec90916b37603f94d5ae3b8ed0982031ff3cfbd610558d2e63",
+      "lines": 5,
+      "bytes": 190,
+      "exit": 0,
+      "warnings": 0,
+      "audited_theorems": [
+        "Erdos1087Scope.isosceles_seven_thirds",
+        "Erdos1087Scope.upper_ten_thirds",
+        "Erdos1087Scope.frozen_iff_exponent_below_one_third"
+      ],
+      "axioms_for_each_theorem": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  }
+}
