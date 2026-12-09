@@ -21047,8 +21047,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepFarCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21070,8 +21070,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepNearCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21093,8 +21093,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanBilateral.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21116,8 +21116,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanMixed.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21144,8 +21144,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueInner.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21171,8 +21171,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueOuter.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21193,8 +21193,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22BalancedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21242,8 +21242,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22SeparatedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21296,8 +21296,8 @@
       "imports": [
         "Conjectures.Goldbach.FrontierType2B2B3ShortStep"
       ],
-      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "file": "lean/Conjectures/Goldbach/B23LongStepResidual.lean",
+      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21318,8 +21318,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33LargeMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21341,8 +21341,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33SmallMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -28004,6 +28004,29 @@
       "imports": [],
       "module": "Conjectures.Goldbach.PrimeModFourPartition",
       "file": "lean/Conjectures/Goldbach/PrimeModFourPartition.lean",
+      "route_source": "representations"
+    },
+    {
+      "id": "L-goldbach-prime-trial-division-criterion",
+      "statement": "∀ (n : ℕ), 2 ≤ n →\n  (Nat.Prime n ↔ ∀ d : ℕ, 2 ≤ d → d * d ≤ n → ¬ (d ∣ n))",
+      "plain_statement": {
+        "zh": "试除法素性判据：对每个 n ≥ 2，n 为素数当且仅当不存在 d 满足 2 ≤ d、d·d ≤ n 且 d 整除 n。",
+        "en": "Trial-division primality criterion: for every n ≥ 2, n is prime if and only if there is no d with 2 ≤ d, d·d ≤ n and d dividing n."
+      },
+      "brief": {
+        "zh": "出处与动机：社区把素范数分裂等搜索化归为有限次素性检验，而每一次素性检验本身也需要一个有限判据；本题给出其中最基本的一条——只需检验不超过平方根的因子。正向（素数无小因子）：若 n 为素数且 d 整除 n，则由素数的因子刻画得 d = 1 或 d = n；d ≥ 2 排除前者，而 d = n 与 d·d ≤ n 在 n ≥ 2 时矛盾（2n ≤ n·n ≤ n 不成立），故无此 d。反向（合数必有小因子）：若 n ≥ 2 不是素数，则存在真因子 m（m 整除 n、m ≠ 1、m ≠ n）；写 n = m·k，由 m ≠ 1 与 m ≠ 0 得 m ≥ 2，由 n ≠ m 得 k ≥ 2；取 d = min(m,k)，则 d ≥ 2、d 整除 n，且 d·d ≤ m·k = n，故 d 即为所需的小因子。忠实性检查：题面对所有 n ≥ 2 作全称量化，量词次序与判据的通常陈述一致；d·d ≤ n 用乘法而非实数平方根表述，故不引入任何实数或解析对象；界 d ≤ √n 与 d·d ≤ n 在自然数上等价，题面未作任何加强，也未断言判据对 n = 0、1 成立。为何不平凡：反向不是恒等式——必须先由非素性取到真因子，再证该因子与商都至少为 2，最后用 min 的乘法单调性把 d·d 压到 m·k；正向亦需把「因子只能是 1 或自身」与「d·d ≤ n」这两个条件正面冲突。若只证正向，则判据只是必要条件，不能用来判定素性；故两向并证。为何不为假：对 n = 4，d = 2 满足 2·2 ≤ 4 且整除，故 4 被判为合数；对 n = 9，d = 3 同理；对素数 n = 7，任何满足 2 ≤ d 且 d·d ≤ 7 的 d 只能是 2，而 2 不整除 7，故 7 被判为素数；判据在可计算范围内与实际素性完全一致，故题面不为假。题面只依赖 Mathlib 的自然数整除、素数刻画与 min 的单调性，不含测度、积分、实分析或任何外部前提。",
+        "en": "Source and motivation: the community reduces searches such as the prime-norm split to finitely many primality tests, and each primality test itself needs a finite criterion; this task gives the most basic one — it suffices to test divisors up to the square root. Forward (a prime has no small divisor): if n is prime and d divides n, then the divisor characterisation of primes gives d = 1 or d = n; d ≥ 2 excludes the former, and d = n together with d·d ≤ n is impossible for n ≥ 2 (2n ≤ n·n ≤ n fails), so no such d exists. Backward (a composite has a small divisor): if n ≥ 2 is not prime, there is a proper divisor m (m divides n, m ≠ 1, m ≠ n); writing n = m·k, m ≠ 1 and m ≠ 0 give m ≥ 2 and n ≠ m gives k ≥ 2; taking d = min(m,k) yields d ≥ 2, d divides n, and d·d ≤ m·k = n, so d is the required small divisor. Faithfulness: the statement quantifies over all n ≥ 2 with the quantifier order of the usual formulation; the bound is written as d·d ≤ n rather than with a real square root, so no real or analytic object is introduced; d ≤ √n and d·d ≤ n are equivalent over the natural numbers, nothing is strengthened, and no claim is made for n = 0 or n = 1. Why not trivially true: the backward direction is not an identity — one must first extract a proper divisor from non-primality, then show that both the divisor and the cofactor are at least 2, and finally use monotonicity of multiplication on min to push d·d below m·k; the forward direction likewise has to make the divisor characterisation collide with d·d ≤ n. Proving only the forward direction would give a necessary condition rather than a criterion, so both directions are proved. Why not false: for n = 4 the divisor d = 2 satisfies 2·2 ≤ 4 and divides 4, so 4 is correctly classified as composite; for n = 9 the divisor d = 3 works likewise; for the prime n = 7 the only d with 2 ≤ d and d·d ≤ 7 is d = 2, which does not divide 7, so 7 is classified as prime; the criterion agrees with actual primality throughout the computable range, so the statement is not false. The statement depends only on Mathlib natural-number divisibility, the characterisation of primes and monotonicity of min; it involves no measure, integral, real analysis or external hypothesis."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-lipschitz-goldbach-counterexample",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "track": "representations",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.PrimeTrialDivisionCriterion",
+      "file": "lean/Conjectures/Goldbach/PrimeTrialDivisionCriterion.lean",
       "route_source": "representations"
     },
     {
