@@ -4,6 +4,15 @@ import Conjectures.Goldbach.ShortProgressionsMeanTheta
 import Conjectures.Goldbach.FareyCubeSqrtDensityRatio
 import Conjectures.Goldbach.VinogradovThreePrimes
 
+/-!
+# Möbius cancellation in a fixed odd square layer
+
+`SquareLayers.transfer` reduces the prime sum to von Mangoldt mass.
+Vaughan's identity separates the Type I progression estimates from the Type II
+rectangle estimate. The moment and operator estimates below prove the rectangle
+saving for `K = 15200`. The final theorem assembles these reductions in order.
+-/
+
 /- The multiple-prime argument follows the strategy of Guangshi Lü, Zhiwei Wang and Jie Wu,
    On the Hardy–Littlewood–Chowla Conjecture (arXiv 2610.20242v2, CC BY 4.0).
    The estimates below retain the fixed odd square layer and its residue condition.
@@ -11,7 +20,7 @@ import Conjectures.Goldbach.VinogradovThreePrimes
 
 /- Finite Vaughan identity and coefficient bounds adapted from the locked
    Conjectures.Goldbach.RoughFifthMass, OAI.LargePrimeGaps (Apache-2.0). -/
-namespace LayerVaughan
+namespace OAI.LargePrimeGaps
 noncomputable def arithmeticCutoff (T : ℕ) (f : ArithmeticFunction ℝ) : ArithmeticFunction ℝ :=
   ⟨fun n => if n≤T then f n else 0,by simp⟩
 
@@ -71,7 +80,7 @@ theorem vaughanSecondCoefficient_zero_of_le {U n : ℕ} (hn : n≤U) :
     (Nat.mem_divisors.mp hd).1
   exact ite_eq_right (by omega)
 
-end LayerVaughan
+end OAI.LargePrimeGaps
 
 open Filter Asymptotics ArithmeticFunction
 namespace SquareLayers
@@ -143,55 +152,6 @@ open Filter ArithmeticFunction
 open scoped Topology
 
 namespace SquareLayers
-theorem coarse (d : ℕ) (hd : Odd d) (ε : ℝ) (he : ((d^2).totient : ℝ)⁻¹ < ε) :
-    ∃ N : ℕ, ∀ x : ℕ, N ≤ x →
-      let P := (Finset.Icc 1 x).filter Nat.Prime
-      |∑ p ∈ P.filter (fun p => d^2 ∣ p+2), (moebius ((p+2)/d^2) : ℝ)| ≤ ε * P.card := by
-  classical
-  let q := d^2
-  have : NeZero q := ⟨pow_ne_zero _ (by obtain ⟨k,hk⟩ := hd; omega)⟩
-  let a := (-(2 : ZMod q)).val
-  have hu : IsUnit (2 : ZMod q) := by
-    simpa using (ZMod.isUnit_iff_coprime 2 q).2 ((show Odd (d^2) from hd.pow).coprime_two_left)
-  have ha : a.Coprime q := by
-    rw [← ZMod.isUnit_iff_coprime]
-    simpa [a] using hu.neg
-  have hmod (p : ℕ) : q ∣ p+2 ↔ p ≡ a [MOD q] := by
-    rw [← ZMod.natCast_eq_zero_iff, ← ZMod.natCast_eq_natCast_iff]
-    simp only [a, ZMod.natCast_zmod_val, Nat.cast_add, Nat.cast_ofNat]
-    exact add_eq_zero_iff_eq_neg
-  let P (x : ℝ) := (Finset.Ioc 0 ⌊x⌋₊).filter Nat.Prime
-  let A (x : ℝ) := (P x).filter (fun p => q ∣ p+2)
-  have hpnt : Tendsto (fun x : ℝ => ((P x).card : ℝ)*Real.log x/x) atTop (𝓝 1) := by
-    simpa [P, Nat.ModEq, Nat.mod_one] using Nat.tendsto_card_prime_modEq_mul_log_div_atTop (q := 1) (a := 0) (by decide)
-  have hap : Tendsto (fun x : ℝ => ((A x).card : ℝ)*Real.log x/x) atTop (𝓝 (q.totient : ℝ)⁻¹) := by
-    simpa [P,A,Finset.filter_filter,hmod] using Nat.tendsto_card_prime_modEq_mul_log_div_atTop ha
-  have drop := (hap.sub (hpnt.const_mul ε)).eventually_lt_const (show (q.totient : ℝ)⁻¹-ε*1 < 0 by simpa using he)
-  obtain ⟨N,hN⟩ := eventually_atTop.mp ((tendsto_natCast_atTop_atTop (R := ℝ)).eventually drop)
-  refine ⟨max N 2, ?_⟩
-  intro x hx
-  have hx2 : 2 ≤ x := by omega
-  have hX : 0 < (x:ℝ) := by exact_mod_cast (show 0 < x by omega)
-  have hL : 0 < Real.log (x:ℝ) := Real.log_pos (by exact_mod_cast (show 1 < x by omega))
-  have hbound := hN x (by omega)
-  change (A x).card * Real.log x / x - ε * ((P x).card * Real.log x / x) < 0 at hbound
-  have hr : ((A x).card : ℝ) < ε * ((P x).card : ℝ) := by
-    field_simp [hX.ne'] at hbound
-    apply (mul_lt_mul_iff_of_pos_left hL).mp
-    linarith [hbound]
-  have hI : Finset.Icc 1 x = Finset.Ioc 0 x := by ext; simp; omega
-  simp only [hI]
-  have hnorm : |∑ p ∈ A x, (moebius ((p+2)/q) : ℝ)| ≤ ((A x).card : ℝ) := by
-    calc
-      _ ≤ ∑ p ∈ A x, |(moebius ((p+2)/q) : ℝ)| := Finset.abs_sum_le_sum_abs ..
-      _ ≤ ∑ _ ∈ A x, (1:ℝ) := Finset.sum_le_sum fun n _ => by
-        rcases moebius_eq_or ((n+2)/q) with h|h|h <;> simp [h]
-      _ = _ := by simp
-  simpa [A,P,q] using hnorm.trans hr.le
-end SquareLayers
-
-
-namespace SquareLayers
 noncomputable def affineSum (D x : ℕ) : ℝ :=
   ∑ m ∈ (Finset.range ((x+2)/D+1)).filter (fun m => 3 ≤ D*m),
     (moebius m : ℝ) * vonMangoldt (D*m-2)
@@ -237,7 +197,6 @@ theorem mass_reindex (d x : ℕ) (hd : 0 < d) :
         simp [f,Nat.mul_div_cancel' (Finset.mem_filter.mp hn).2]
 
 end SquareLayers
-
 
 namespace SquareLayers
 theorem sum_blocks (F : ℕ → ℝ)
@@ -332,7 +291,8 @@ theorem rough_block_error (d Z n : ℕ) (hd : 0 < d) (hZ : Z ≤ n/2) :
 end SquareLayers
 
 namespace SquareLayers
-open Finset LayerVaughan
+open Finset
+open OAI.LargePrimeGaps (arithmeticCutoff arithmeticCutoff_apply vaughanSecondCoefficient vaughan_identity)
 noncomputable def firstTerm (V : ℕ) : ArithmeticFunction ℝ :=
   arithmeticCutoff V (moebius : ArithmeticFunction ℝ) * ArithmeticFunction.log
 noncomputable def secondTerm (U V : ℕ) : ArithmeticFunction ℝ :=
@@ -380,148 +340,11 @@ theorem blocks_from_vaughan (d : ℕ) (hd : 0 < d)
   linarith
 end SquareLayers
 
-namespace SquareLayers
-open Finset LayerVaughan
-noncomputable def typeII (D Z n U V : ℕ) : ℝ :=
-  ∑ p ∈ ((Ioc 0 n) ×ˢ (Ioc 0 n)).filter
-      (fun p => n/2 < p.1*p.2 ∧ p.1*p.2 ≤ n ∧ V < p.1 ∧ U < p.2),
-    layerWeight D (p.1*p.2) * ((moebius p.1:ℝ)*rough Z p.1) *
-      (vaughanSecondCoefficient U p.2*rough Z p.2)
-
-theorem block_third_eq (D Z n U V : ℕ) : block D Z n (thirdTerm U V) = typeII D Z n U V := by
-  classical
-  let S := ((Ioc 0 n) ×ˢ (Ioc 0 n)).filter (fun p : ℕ × ℕ => p.1*p.2 ∈ Ioc (n/2) n)
-  let f := fun p : ℕ × ℕ => layerWeight D (p.1*p.2) *
-    (((moebius : ArithmeticFunction ℝ)-arithmeticCutoff V moebius) p.1*rough Z p.1) *
-    (vaughanSecondCoefficient U p.2*rough Z p.2)
-  have hsf (k : ℕ) (hk : k ∈ Ioc (n/2) n) :
-      S.filter (fun p => p.1*p.2 = k) = k.divisorsAntidiagonal := by
-    ext p
-    have hk0 : k ≠ 0 := by have := (mem_Ioc.mp hk).1; omega
-    simp only [S,mem_filter,mem_product,Nat.mem_divisorsAntidiagonal]
-    constructor
-    · intro h; exact ⟨h.2,hk0⟩
-    · rintro ⟨h,_⟩
-      have hp : 0 < p.1*p.2 := by rw [h]; omega
-      have hx := Nat.pos_of_mul_pos_right hp
-      have hy := Nat.pos_of_mul_pos_left hp
-      have hkn := (mem_Ioc.mp hk).2
-      exact ⟨⟨⟨mem_Ioc.mpr ⟨hx,(Nat.le_mul_of_pos_right _ hy).trans (h ▸ hkn)⟩,
-        mem_Ioc.mpr ⟨hy,(Nat.le_mul_of_pos_left _ hx).trans (h ▸ hkn)⟩⟩,h ▸ hk⟩,h⟩
-  calc
-    _ = ∑ k ∈ Ioc (n/2) n, ∑ p ∈ S.filter (fun p => p.1*p.2=k), f p := by
-      unfold block
-      apply sum_congr rfl; intro k hk
-      rw [hsf k hk,thirdTerm,ArithmeticFunction.mul_apply,mul_sum]
-      apply sum_congr rfl; intro p hp
-      obtain ⟨he,_⟩ := Nat.mem_divisorsAntidiagonal.mp hp
-      rw [←he,rough_mul]
-      unfold f
-      ring
-    _ = ∑ p ∈ S, f p := sum_fiberwise_of_maps_to (fun p hp => (mem_filter.mp hp).2) f
-    _ = _ := by
-      unfold typeII
-      simp only [S,sum_filter]
-      apply sum_congr rfl; intro p _
-      dsimp [f]
-      simp only [mem_Ioc]
-      by_cases ha : p.1 ≤ V <;> by_cases hb : p.2 ≤ U
-      · simp [ha,not_lt_of_ge ha]
-      · simp [ha,not_lt_of_ge ha]
-      · simp [vaughanSecondCoefficient_zero_of_le hb,not_lt_of_ge hb]
-      · simp [ha,lt_of_not_ge ha,lt_of_not_ge hb]
-end SquareLayers
-
 open Finset ArithmeticFunction
 open scoped Classical
 namespace LayersExtract
 def divisorsIn (P : Finset ℕ) (m : ℕ) := P.filter fun p => p ∣ m
-theorem prime_mul (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime) {a : ℕ} (ha : a ∈ P) (m : ℕ) :
-    divisorsIn P (a*m) = insert a (divisorsIn P m) := by
-  ext p
-  simp only [divisorsIn,mem_filter,mem_insert]
-  constructor
-  · rintro ⟨h,h'⟩
-    rcases (hp p h).dvd_mul.mp h' with h'|h'
-    · exact Or.inl (((Nat.prime_dvd_prime_iff_eq (hp p h) (hp a ha)).mp h'))
-    · exact Or.inr ⟨h,h'⟩
-  · rintro (rfl|⟨h,h'⟩)
-    · exact ⟨ha,dvd_mul_right ..⟩
-    · exact ⟨h,dvd_mul_of_dvd_right h' _⟩
-noncomputable def openPrime (P : Finset ℕ) (w : ℕ → ℝ) (m : ℕ) :=
-  ∑ a ∈ divisorsIn P m, w (m/a) / (1+((divisorsIn P (m/a)).card:ℝ))
-theorem contraction (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime) (w : ℕ → ℝ)
-    (hw : ∀ n, |w n| ≤ 1) (m : ℕ) : |openPrime P w m| ≤ 1 := by
-  classical
-  let S := divisorsIn P m
-  by_cases hn : S.Nonempty
-  · have hSp : 0 < (S.card:ℝ) := by exact_mod_cast card_pos.mpr hn
-    apply (abs_sum_le_sum_abs ..).trans
-    calc
-      _ ≤ ∑ _ ∈ S, 1/(S.card:ℝ) := by
-        apply sum_le_sum; intro p hm
-        obtain ⟨hP,hd⟩ := mem_filter.mp hm
-        have he := prime_mul P hp hP (m/p)
-        rw [Nat.mul_div_cancel' hd] at he
-        have hs : S.card ≤ (divisorsIn P (m/p)).card+1 := by
-          change (divisorsIn P m).card ≤ _
-          rw [he]; exact card_insert_le ..
-        rw [abs_div,abs_of_pos (by positivity : (0:ℝ)<1+((divisorsIn P (m/p)).card:ℝ))]
-        exact div_le_div₀ zero_le_one (hw _) hSp (by exact_mod_cast (Nat.add_comm _ 1 ▸ hs : S.card ≤ 1+_))
-      _ = _ := by simp [hSp.ne',div_eq_mul_inv]
-  · simp [openPrime,show divisorsIn P m=∅ from not_nonempty_iff_eq_empty.mp hn]
 
-def clean (P : Finset ℕ) (m : ℕ) := ∀ p ∈ P, ¬p^2 ∣ m
-noncomputable def present (P : Finset ℕ) (m : ℕ) : ℝ := if (divisorsIn P m).Nonempty then 1 else 0
-
-theorem extract_clean (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime) (m : ℕ) (hc : clean P m)
-    (v : ℕ → ℝ) (hv : ∀ p ∈ divisorsIn P m, v (m/p) = v m) :
-    -openPrime P (fun h => (moebius h:ℝ)*v h) m = (moebius m:ℝ)*v m*present P m := by
-  classical
-  let S := divisorsIn P m
-  by_cases hn : S.Nonempty
-  · have hSp : (S.card:ℝ) ≠ 0 := by exact_mod_cast (card_pos.mpr hn).ne'
-    have he (p : ℕ) (hh : p ∈ S) : (moebius (m/p):ℝ)*v (m/p)/(1+((divisorsIn P (m/p)).card:ℝ)) =
-        -((moebius m:ℝ)*v m)/(S.card:ℝ) := by
-      obtain ⟨hP,hd⟩ := mem_filter.mp hh
-      have hpc := hp p hP
-      have hpm : ¬p ∣ m/p := fun h => hc p hP (by
-        rw [sq,←Nat.mul_div_cancel' hd]; exact Nat.mul_dvd_mul_left p h)
-      have hcop := hpc.coprime_iff_not_dvd.mpr hpm
-      have hμ := isMultiplicative_moebius.map_mul_of_coprime hcop
-      rw [Nat.mul_div_cancel' hd,moebius_apply_prime hpc,neg_one_mul] at hμ
-      have hs := prime_mul P hp hP (m/p)
-      rw [Nat.mul_div_cancel' hd] at hs
-      have hs' : S.card=(divisorsIn P (m/p)).card+1 := by
-        change (divisorsIn P m).card=_
-        have hnot : p ∉ divisorsIn P (m/p) := fun h => hpm (mem_filter.mp h).2
-        rw [hs,card_insert_of_notMem hnot]
-      have hμ' : (moebius (m/p):ℝ)= -(moebius m:ℝ) := by exact_mod_cast (show moebius (m/p) = -moebius m by omega)
-      rw [hμ',hv _ hh,hs',Nat.cast_add,Nat.cast_one,add_comm (1:ℝ),neg_mul]
-    unfold openPrime present
-    rw [ite_eq_left hn,mul_one]
-    change -(∑ a ∈ S,_) = _
-    rw [sum_congr rfl he,sum_const,nsmul_eq_mul]
-    field_simp
-  · have hem : S=∅ := not_nonempty_iff_eq_empty.mp hn
-    simp [openPrime,present,show divisorsIn P m=∅ from hem]
-
-theorem extract_error (P : Finset ℕ) (hp : ∀ p ∈ P, p.Prime) (m : ℕ)
-    (v : ℕ → ℝ) (hv : ∀ n, |v n| ≤ 1) (hinv : ∀ p ∈ divisorsIn P m, v (m/p)=v m) :
-    |(moebius m:ℝ)*v m*present P m + openPrime P (fun h => (moebius h:ℝ)*v h) m| ≤
-      (if clean P m then 0 else 1) := by
-  classical
-  by_cases hc : clean P m
-  · rw [ite_eq_left hc,←extract_clean P hp m hc v hinv,neg_add_cancel,abs_zero]
-  · have hμ : moebius m=0 := moebius_eq_zero_of_not_squarefree (by
-      intro hs
-      exact hc (fun p h => by simpa [sq] using Nat.squarefree_iff_prime_squarefree.mp hs p (hp _ h)))
-    simp only [hμ,Int.cast_zero,zero_mul,zero_add,ite_eq_right hc]
-    apply contraction P hp _ _ m
-    intro n
-    rw [abs_mul]
-    have h₁ : |(moebius n:ℝ)| ≤ 1 := by exact_mod_cast abs_moebius_le_one (n:=n)
-    simpa using mul_le_mul h₁ (hv _) (abs_nonneg _) zero_le_one
 end LayersExtract
 
 open Filter Finset ArithmeticFunction
@@ -600,251 +423,27 @@ theorem bad_weight (R n : ℕ) (hR : 0 < R) :
   apply sq_sum_le_card_mul_sum_sq.trans
   apply mul_le_mul hc _ (sum_nonneg fun _ _ => sq_nonneg _) (by positivity)
   exact (sum_le_sum_of_subset_of_nonneg (filter_subset ..) (fun _ _ _ => sq_nonneg _)).trans hm
-open LayerVaughan LayersExtract
-theorem third_bound (U V k : ℕ) : |thirdTerm U V k| ≤ (k.divisors.card:ℝ)*Real.log k := by
-  rw [thirdTerm,ArithmeticFunction.mul_apply,Nat.sum_divisorsAntidiagonal (fun a b => ((moebius:ArithmeticFunction ℝ)-arithmeticCutoff V moebius) a * vaughanSecondCoefficient U b)]
-  apply (abs_sum_le_sum_abs ..).trans
-  calc
-    _ ≤ ∑ _ ∈ k.divisors, Real.log k := by
-      apply sum_le_sum; intro a ha
-      have hk := Nat.pos_of_ne_zero (Nat.mem_divisors.mp ha).2
-      have ha0 := Nat.pos_of_mem_divisors ha
-      have hb0 := Nat.div_pos (Nat.le_of_dvd hk (Nat.mem_divisors.mp ha).1) ha0
-      have hμ : |(moebius a:ℝ)| ≤ 1 := by exact_mod_cast abs_moebius_le_one (n:=a)
-      have hf : |((moebius:ArithmeticFunction ℝ)-arithmeticCutoff V moebius) a| ≤ 1 := by
-        change |(moebius a:ℝ)-(if a≤V then (moebius a:ℝ) else 0)| ≤ 1
-        split <;> simp_all
-      rw [abs_mul,abs_of_nonneg (vaughanSecondCoefficient_nonneg ..)]
-      apply (mul_le_of_le_one_left (vaughanSecondCoefficient_nonneg ..) hf).trans
-      apply (vaughanSecondCoefficient_le_log ..).trans
-      exact Real.log_le_log (by exact_mod_cast hb0) (by exact_mod_cast Nat.div_le_self k a)
-    _ = _ := by simp [nsmul_eq_mul]
-
-noncomputable def missed (P : Finset ℕ) (D k : ℕ) := 1 - present P ((k+2)/D)
-noncomputable def opened (P : Finset ℕ) (D k : ℕ) : ℝ :=
-  if D ∣ k+2 then -openPrime P (fun h => (moebius h:ℝ)) ((k+2)/D) else 0
-theorem open_layer (P : Finset ℕ) (D R n k : ℕ) (hk : k ≤ n)
-    (hp : ∀ p ∈ P, p.Prime ∧ R<p) :
-    |layerWeight D k - (layerWeight D k * missed P D k + opened P D k)| ≤
-      if k+2 ∈ bad R (n+2) then 1 else 0 := by
-  by_cases hd : D ∣ k+2
-  · let m := (k+2)/D
-    have hh := extract_error P (fun p h => (hp p h).1) m (fun _ => 1)
-      (fun _ => by norm_num) (fun _ _ => rfl)
-    simp only [mul_one] at hh
-    simp only [opened,layerWeight,ite_eq_left hd,missed]
-    rw [show (moebius m:ℝ)-((moebius m:ℝ)*(1-present P m)+ -openPrime P _ m) =
-      (moebius m:ℝ)*present P m + openPrime P (fun h => (moebius h:ℝ)) m by ring]
-    apply hh.trans
-    by_cases hc : clean P m
-    · simp only [ite_eq_left hc]; split <;> norm_num
-    · have hh' := Classical.not_forall.mp hc
-      obtain ⟨p,hh'⟩ := hh'
-      obtain ⟨hP,hp'⟩ := Classical.not_imp.mp hh'
-      have hs : p^2 ∣ k+2 := by
-        rw [←Nat.mul_div_cancel' hd]; exact dvd_mul_of_dvd_right (not_not.mp hp') _
-      rw [ite_eq_right hc,ite_eq_left (mem_bad_of_large_square (by omega) (by omega) (hp _ hP).2 hs)]
-  · simp only [opened,layerWeight,ite_eq_right hd,zero_mul,zero_add,sub_zero,abs_zero]; split <;> norm_num
+open LayersExtract
 
 noncomputable def blockAux (W : ℕ → ℝ) (Z n : ℕ) (F : ℕ → ℝ) :=
   ∑ k ∈ Ioc (n/2) n, W k * rough Z k * F k
 
-theorem third_error (P : Finset ℕ) (D R Z n U V : ℕ) (hR : 0<R)
-    (hp : ∀ p ∈ P, p.Prime ∧ R<p) (hn : 2≤n) :
-    |block D Z n (thirdTerm U V) -
-     (blockAux (fun k => layerWeight D k * missed P D k) Z n (thirdTerm U V) +
-      blockAux (opened P D) Z n (thirdTerm U V))| ≤
-       Real.log n * Real.sqrt ((((n:ℝ)+2)/R) * (n*(1+Real.log n)^3)) := by
-  let S := (Ioc 0 n).filter fun k => k+2 ∈ bad R (n+2)
-  have hL : 0 ≤ Real.log n := Real.log_nonneg (by exact_mod_cast (show 1≤n by omega))
-  rw [block,blockAux,blockAux,←sum_add_distrib,←sum_sub_distrib]
-  apply (abs_sum_le_sum_abs ..).trans
-  calc
-    _ ≤ ∑ k ∈ Ioc (n/2) n, if k+2 ∈ bad R (n+2) then (k.divisors.card:ℝ)*Real.log n else 0 := by
-      apply sum_le_sum; intro k hk
-      have hkn := (mem_Ioc.mp hk).2
-      have hk0 := (Nat.zero_le (n/2)).trans_lt (mem_Ioc.mp hk).1
-      have he := open_layer P D R n k hkn hp
-      have hf := (third_bound U V k).trans (mul_le_mul_of_nonneg_left
-        (Real.log_le_log (by exact_mod_cast hk0 : (0:ℝ)<k) (by exact_mod_cast hkn : (k:ℝ)≤n)) (Nat.cast_nonneg _))
-      rw [show layerWeight D k * rough Z k * thirdTerm U V k -
-        (layerWeight D k * missed P D k * rough Z k * thirdTerm U V k +
-        opened P D k * rough Z k * thirdTerm U V k) =
-        (layerWeight D k - (layerWeight D k*missed P D k + opened P D k)) * rough Z k * thirdTerm U V k by ring,
-        abs_mul,abs_mul]
-      have hr : |rough Z k| ≤ 1 := by unfold rough; split <;> norm_num
-      have h := mul_le_mul (mul_le_mul he hr (abs_nonneg _) (by split <;> norm_num)) hf (abs_nonneg _) (by split <;> norm_num)
-      split <;> rename_i hh <;> simpa [hh] using h
-    _ ≤ ∑ k ∈ Ioc 0 n, if k+2 ∈ bad R (n+2) then (k.divisors.card:ℝ)*Real.log n else 0 := by
-      apply sum_le_sum_of_subset_of_nonneg
-      · intro k hk; exact mem_Ioc.mpr ⟨(Nat.zero_le _).trans_lt (mem_Ioc.mp hk).1,(mem_Ioc.mp hk).2⟩
-      · intro _ _ _; split <;> positivity
-    _ ≤ _ := by
-      rw [←sum_filter,←sum_mul,mul_comm _ (Real.log n)]
-      apply mul_le_mul_of_nonneg_left _ hL
-      exact Real.le_sqrt_of_sq_le (bad_weight R n hR)
 end SquareLayers
 
 open Finset ArithmeticFunction Filter
 open scoped Classical
 namespace SquareLayers
-open LayersExtract LayerVaughan
-noncomputable def cofactor (P : Finset ℕ) (h : ℕ) : ℝ := -(moebius h:ℝ)/(1+(divisorsIn P h).card)
-theorem cofactor_le (P : Finset ℕ) (h : ℕ) : |cofactor P h| ≤ 1 := by
-  have hμ : |(moebius h:ℝ)| ≤ 1 := by exact_mod_cast abs_moebius_le_one (n:=h)
-  rw [cofactor,abs_div,abs_neg,abs_of_pos (by positivity : (0:ℝ)<1+((divisorsIn P h).card:ℝ))]
-  apply (div_le_iff₀ (by positivity)).mpr; linarith [Nat.cast_nonneg (α:=ℝ) (divisorsIn P h).card]
+open LayersExtract
+
 noncomputable def row (P : Finset ℕ) (Z n U V j : ℕ) : ℝ :=
   ∑ k ∈ Ioc (n/2) n, (∑ a ∈ P, if a*j=k+2 then (1:ℝ) else 0) * (rough Z k * thirdTerm U V k)
 
-noncomputable def piece (P A : Finset ℕ) (D k : ℕ) : ℝ := if D ∣ k+2 then
-  ∑ a ∈ A, if a ∣ (k+2)/D then cofactor P ((k+2)/D/a) else 0 else 0
-
-theorem piece_rows (P A : Finset ℕ) (D R Z n U V : ℕ) (hD : 0 < D) (hR : 0 < R)
-    (ha : ∀ a ∈ A, R ≤ a) :
-    blockAux (piece P A D) Z n (thirdTerm U V) =
-      ∑ h ∈ range ((n+2)/R/D+1), cofactor P h * row A Z n U V (D*h) := by
-  classical
-  let H := (n+2)/R/D
-  let I := range (H+1)
-  have hs (k a : ℕ) (hk : k ≤ n) (hp : a ∈ A) :
-      (∑ h ∈ I, cofactor P h * (if a*(D*h)=k+2 then (1:ℝ) else 0)) =
-      if D ∣ k+2 ∧ a ∣ (k+2)/D then cofactor P ((k+2)/D/a) else 0 := by
-    have hap := hR.trans_le (ha a hp)
-    have hkey (h : ℕ) (he : a*(D*h)=k+2) : D ∣ k+2 ∧ a ∣ (k+2)/D ∧ (k+2)/D/a=h := by
-      rw [←he,show a*(D*h)=D*(a*h) by ring,Nat.mul_div_cancel_left _ hD,Nat.mul_div_cancel_left _ hap]
-      exact ⟨dvd_mul_right ..,dvd_mul_right ..,rfl⟩
-    by_cases hh : D ∣ k+2 ∧ a ∣ (k+2)/D
-    · rw [ite_eq_left hh]
-      let h := (k+2)/D/a
-      have he : a*(D*h)=k+2 := by
-        rw [mul_left_comm, Nat.mul_div_cancel' hh.2,Nat.mul_div_cancel' hh.1]
-      have hle : h ≤ H := by
-        apply (Nat.le_div_iff_mul_le hD).mpr
-        apply (Nat.le_div_iff_mul_le hR).mpr
-        have h' := Nat.mul_le_mul_left (h*D) (ha a hp)
-        calc
-          _ ≤ h*D*a := h'
-          _ = k+2 := by rw [←he]; ring
-          _ ≤ _ := by omega
-      rw [sum_eq_single h]
-      · simp [he,h]
-      · intro l _ hl
-        rw [ite_eq_right (fun hl' => hl (hkey l hl').2.2.symm),mul_zero]
-      · intro hn; exact False.elim (hn (mem_range.mpr (Nat.lt_succ_of_le hle)))
-    · rw [ite_eq_right hh]
-      apply sum_eq_zero; intro h _
-      rw [ite_eq_right (fun he => hh ⟨(hkey h he).1,(hkey h he).2.1⟩),mul_zero]
-  have hpoint (k : ℕ) (hk : k ≤ n) : piece P A D k =
-      ∑ h ∈ I, cofactor P h * ∑ a ∈ A, if a*(D*h)=k+2 then (1:ℝ) else 0 := by
-    simp_rw [mul_sum]; rw [sum_comm, sum_congr rfl (hs k · hk ·)]
-    by_cases hd : D ∣ k+2
-    · simp [piece,hd]
-    · simp [piece,hd]
-  unfold blockAux row
-  simp_rw [mul_sum]; rw [sum_comm]
-  apply sum_congr rfl; intro k hk
-  rw [hpoint k (mem_Ioc.mp hk).2,mul_assoc,sum_mul]
-  apply sum_congr rfl; intro h _; ring
-
-noncomputable def energy (A : Finset ℕ) (R Z n U V : ℕ) : ℝ :=
-  ∑ j ∈ range ((n+2)/R+1), (row A Z n U V j)^2
-
-theorem piece_energy (P A : Finset ℕ) (D R Z n U V : ℕ) (hD : 0 < D) (hR : 0 < R)
-    (ha : ∀ a ∈ A, R ≤ a) :
-    |blockAux (piece P A D) Z n (thirdTerm U V)| ≤
-      Real.sqrt (((((n+2)/R/D+1:ℕ):ℝ)) * energy A R Z n U V) := by
-  rw [piece_rows P A D R Z n U V hD hR ha]
-  let H := (n+2)/R
-  let J := range (H/D+1)
-  have hm : J.image (fun h => D*h) ⊆ range (H+1) := by
-    intro a hi; obtain ⟨h,hh,rfl⟩ := mem_image.mp hi
-    have hle := (Nat.le_div_iff_mul_le hD).mp (Nat.le_of_lt_succ (mem_range.mp hh))
-    exact mem_range.mpr (Nat.lt_succ_of_le (by simpa [mul_comm] using hle))
-  apply (abs_sum_le_sum_abs ..).trans
-  apply le_trans (sum_le_sum (fun h (_ : h ∈ J) => (abs_mul ..).le.trans
-    (mul_le_of_le_one_left (abs_nonneg _) (cofactor_le P h))))
-  apply Real.le_sqrt_of_sq_le
-  apply sq_sum_le_card_mul_sum_sq.trans
-  simp only [sq_abs]
-  rw [show J.card=H/D+1 from card_range _]
-  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
-  unfold energy
-  have hinj : Function.Injective (fun h : ℕ => D*h) := fun _ _ hh => Nat.eq_of_mul_eq_mul_left hD hh
-  rw [←sum_image (f:=fun j => (row A Z n U V j)^2) hinj.injOn]
-  exact sum_le_sum_of_subset_of_nonneg hm (fun _ _ _ => sq_nonneg _)
 end SquareLayers
 
 open Filter Finset ArithmeticFunction
 open scoped Classical
 namespace SquareLayers
-open LayersExtract LayerVaughan
-def bin (P : Finset ℕ) (j : ℕ) := P.filter fun a => Nat.log 2 a=j
-noncomputable def binCost (P : Finset ℕ) (D Z n U V : ℕ) : ℝ :=
-  ∑ j ∈ P.image (Nat.log 2), Real.sqrt (((((n+2)/(2^j)/D+1:ℕ):ℝ)) * energy (bin P j) (2^j) Z n U V)
-
-theorem all_bins (P : Finset ℕ) (D Z n U V : ℕ) (hD : 0<D) (hp : ∀ a ∈ P, 0<a) :
-    |blockAux (opened P D) Z n (thirdTerm U V)| ≤ binCost P D Z n U V := by
-  classical
-  have hs (k : ℕ) : opened P D k = ∑ j ∈ P.image (Nat.log 2), piece P (bin P j) D k := by
-    by_cases hd : D ∣ k+2
-    · simp only [piece,ite_eq_left hd,bin]
-      rw [sum_fiberwise_of_maps_to (fun a (hh : a ∈ P) => mem_image_of_mem _ hh)]
-      unfold opened openPrime divisorsIn
-      rw [ite_eq_left hd,sum_filter,←sum_neg_distrib]
-      apply sum_congr rfl; intro a _
-      by_cases ha : a ∣ (k+2)/D <;> simp [ha,cofactor,divisorsIn,neg_div]
-    · simp [opened,piece,hd]
-  unfold blockAux binCost
-  simp_rw [hs,sum_mul]
-  rw [sum_comm]
-  apply (abs_sum_le_sum_abs ..).trans
-  apply sum_le_sum; intro j _
-  apply piece_energy P (bin P j) D (2^j) Z n U V hD (by positivity)
-  intro a ha
-  obtain ⟨h,he⟩ := mem_filter.mp ha
-  rw [←he]
-  exact Nat.pow_log_le_self _ (hp a h).ne'
-
-noncomputable def base (P : Finset ℕ) (D Z n U V : ℕ) :=
-  blockAux (fun k => layerWeight D k * missed P D k) Z n vonMangoldt +
-    blockAux (fun k => layerWeight D k * present P ((k+2)/D)) Z n
-      (fun k => firstTerm V k - secondTerm U V k)
-
-theorem majorize (P : Finset ℕ) (D R Z n U V : ℕ) (hD : 0<D) (hR : 0<R)
-    (hp : ∀ p ∈ P, p.Prime ∧ R<p) (hn : 2≤n) (hU : U≤n/2) :
-    |block D Z n (firstTerm V) - block D Z n (secondTerm U V) + typeII D Z n U V| ≤
-      |base P D Z n U V| + binCost P D Z n U V +
-      Real.log n * Real.sqrt ((((n:ℝ)+2)/R) * (n*(1+Real.log n)^3)) := by
-  rw [←block_third_eq]
-  let F := block D Z n (firstTerm V)-block D Z n (secondTerm U V)+block D Z n (thirdTerm U V)
-  let O := blockAux (opened P D) Z n (thirdTerm U V)
-  let A := base P D Z n U V
-  have he : F - (A+O) = block D Z n (thirdTerm U V) -
-      (blockAux (fun k => layerWeight D k*missed P D k) Z n (thirdTerm U V)+O) := by
-    unfold F A base blockAux block
-    simp only [←sum_sub_distrib,←sum_add_distrib] 
-    unfold O blockAux
-    simp only [←sum_sub_distrib,←sum_add_distrib]
-    apply sum_congr rfl; intro k hk
-    have h := congrArg (fun f : ArithmeticFunction ℝ => f k) (vaughan_identity U V)
-    have hk' := (mem_Ioc.mp hk).1
-    have hcut : arithmeticCutoff U vonMangoldt k = 0 := by simp [arithmeticCutoff_apply,show ¬ k ≤ U by omega]
-    change vonMangoldt k = arithmeticCutoff U vonMangoldt k + firstTerm V k - secondTerm U V k +
-      ((((moebius : ArithmeticFunction ℝ) - arithmeticCutoff V moebius) *
-        (vonMangoldt-arithmeticCutoff U vonMangoldt)* zeta : ArithmeticFunction ℝ) k) at h
-    rw [hcut,zero_add,mul_assoc] at h
-    change vonMangoldt k = firstTerm V k - secondTerm U V k + thirdTerm U V k at h
-    rw [h]; unfold missed; ring
-  have hE := third_error P D R Z n U V hR hp hn
-  change |block D Z n (thirdTerm U V) - (_+O)| ≤ _ at hE
-  rw [←he] at hE
-  have ho := all_bins P D Z n U V hD (fun a ha => (hp a ha).1.pos)
-  change |O| ≤ _ at ho
-  change |F| ≤ |A|+_+_
-  calc
-    _ = |(F-(A+O))+(A+O)| := by rw [sub_add_cancel]
-    _ ≤ _ := (abs_add_le ..).trans (by linarith [abs_add_le A O])
+open LayersExtract
 
 noncomputable def lowCut (n : ℕ) := ⌈(1+Real.log n)^8⌉₊
 theorem collision_negligible (δ : ℝ) (hδ : 0<δ) :
@@ -872,13 +471,11 @@ theorem collision_negligible (δ : ℝ) (hδ : 0<δ) :
 end SquareLayers
 
 /-!
-Unconditional short-divisor limit for twin primes, TP-0035.
-The prime progression estimates reuse OpenAI's PrimeGaps sources and the
+The prime progression estimates used here come from the unconditional short-divisor limit
+for twin primes (TP-0035). They reuse OpenAI's PrimeGaps sources and the
 project port by DFQDZZ, as identified below. The finite convolution and
 moment lemmas are adapted from SaladDay's hard-cutoff proof, project PR 2836,
 blob efec7cd55880f73ecf34c278b4ab18c646a9fb0c, under Apache License 2.0.
-The dyadic quotient estimate, quantitative Mertens bound, and their use in
-the weighted short-interval limit were written for this task.
 -/
 
 /-! Sources and licenses
@@ -906,7 +503,6 @@ open Filter
 open Set Filter MeasureTheory
 
 open scoped Topology ContDiff
-
 
 def divisorMultiplicity (k n : ℕ) : ℕ := (ArithmeticFunction.zeta ^ k) n
 
@@ -1002,7 +598,6 @@ open Set Filter MeasureTheory
 
 open scoped Topology ContDiff
 
-
 noncomputable def endpointError (x : ℝ) (q : ℕ) : NNReal :=
   (Finset.range q).sup fun c => if Nat.Coprime c q then
     NNReal.mk (|residuePrefix ArithmeticFunction.vonMangoldt ⌊x⌋₊ q c - x/q.totient|)
@@ -1050,8 +645,6 @@ open Asymptotics
 
 open Asymptotics
 
-open Asymptotics
-
 open scoped Classical
 
 open scoped ContDiff
@@ -1059,7 +652,6 @@ open scoped ContDiff
 open Topology
 
 open scoped Convolution ContDiff Pointwise
-
 
 noncomputable def characterMeanError (x : ℝ) (q : ℕ) : ℝ :=
   (∑ χ : DirichletCharacter ℂ q, ‖primeCharacterError x χ‖)/(q.totient:ℝ)
@@ -1255,66 +847,6 @@ theorem endpointErrors_le_primitive_weighted_sum (x : ℝ) (Q : ℕ) :
             (Nat.cast_nonneg _)
         _ = _ := by simp [mul_assoc]
 
-noncomputable def arithmeticCutoff (T : ℕ) (f : ArithmeticFunction ℝ) : ArithmeticFunction ℝ :=
-  ⟨fun n => if n≤T then f n else 0,by simp⟩
-
-@[simp] theorem arithmeticCutoff_apply (T n : ℕ) (f : ArithmeticFunction ℝ) :
-    arithmeticCutoff T f n=if n≤T then f n else 0 := rfl
-
-theorem vaughan_identity (U V : ℕ) :
-    ArithmeticFunction.vonMangoldt =
-      arithmeticCutoff U ArithmeticFunction.vonMangoldt+
-      arithmeticCutoff V (ArithmeticFunction.moebius:ArithmeticFunction ℝ)*ArithmeticFunction.log-
-      arithmeticCutoff V (ArithmeticFunction.moebius:ArithmeticFunction ℝ)*
-        arithmeticCutoff U ArithmeticFunction.vonMangoldt*(ArithmeticFunction.zeta:ArithmeticFunction ℝ)+
-      ((ArithmeticFunction.moebius:ArithmeticFunction ℝ)-arithmeticCutoff V ArithmeticFunction.moebius)*
-        (ArithmeticFunction.vonMangoldt-arithmeticCutoff U ArithmeticFunction.vonMangoldt)*
-        (ArithmeticFunction.zeta:ArithmeticFunction ℝ) := by
-  rw [←ArithmeticFunction.vonMangoldt_mul_zeta]
-  have hmu : (ArithmeticFunction.moebius:ArithmeticFunction ℝ)*ArithmeticFunction.zeta=1 :=
-    ArithmeticFunction.coe_moebius_mul_coe_zeta
-  linear_combination
-    (arithmeticCutoff U ArithmeticFunction.vonMangoldt-ArithmeticFunction.vonMangoldt)*hmu
-
-noncomputable def vaughanSecondCoefficient (U : ℕ) : ArithmeticFunction ℝ :=
-  (ArithmeticFunction.vonMangoldt-arithmeticCutoff U ArithmeticFunction.vonMangoldt)*
-    (ArithmeticFunction.zeta:ArithmeticFunction ℝ)
-
-theorem vaughanSecondCoefficient_eq (U n : ℕ) :
-    vaughanSecondCoefficient U n=
-      ∑ d∈n.divisors,if U<d then ArithmeticFunction.vonMangoldt d else 0 := by
-  rw [vaughanSecondCoefficient,ArithmeticFunction.coe_mul_zeta_apply]
-  apply Finset.sum_congr rfl
-  intro d _
-  change ArithmeticFunction.vonMangoldt d-(if d≤U then ArithmeticFunction.vonMangoldt d else 0)=_
-  by_cases hd : d≤U
-  · simp [hd,not_lt_of_ge hd]
-  · simp [hd,lt_of_not_ge hd]
-
-theorem vaughanSecondCoefficient_nonneg (U n : ℕ) :
-    0≤vaughanSecondCoefficient U n := by
-  rw [vaughanSecondCoefficient_eq]
-  exact Finset.sum_nonneg (fun _ _ => by split_ifs <;> positivity)
-
-theorem vaughanSecondCoefficient_le_log (U n : ℕ) :
-    vaughanSecondCoefficient U n≤Real.log n := by
-  rw [vaughanSecondCoefficient_eq,←ArithmeticFunction.vonMangoldt_sum]
-  apply Finset.sum_le_sum
-  intro d _
-  split_ifs
-  · rfl
-  · exact ArithmeticFunction.vonMangoldt_nonneg
-
-theorem vaughanSecondCoefficient_zero_of_le {U n : ℕ} (hn : n≤U) :
-    vaughanSecondCoefficient U n=0 := by
-  rw [vaughanSecondCoefficient_eq]
-  apply Finset.sum_eq_zero
-  intro d hd
-  have hdle := Nat.le_of_dvd (Nat.pos_of_ne_zero (Nat.mem_divisors.mp hd).2)
-    (Nat.mem_divisors.mp hd).1
-  exact ite_eq_right (by omega)
-
-
 end LargePrimeGaps
 end OAI
 
@@ -1334,8 +866,6 @@ open Asymptotics
 
 open Asymptotics
 
-open Asymptotics
-
 open scoped Classical
 
 open scoped ContDiff
@@ -1345,7 +875,6 @@ open Topology
 open scoped Convolution ContDiff Pointwise
 
 open scoped ComplexConjugate
-
 
 theorem symmetric_kernel_quadratic_le {ι : Type*} (s : Finset ι) (a : ι→ℝ)
     (w : ι→ι→ℝ) (hw : ∀ i∈s,∀ j∈s,0≤w i j)
@@ -1751,7 +1280,6 @@ theorem rational_additive_large_sieve (s : Finset ℚ) {Q : ℕ} (hQ : 0<Q)
       (hs r hr).2.2 (hs t ht).2.2 m) N a
   simpa only [Nat.cast_pow] using h
 
-
 end LargePrimeGaps
 end OAI
 
@@ -1771,8 +1299,6 @@ open Asymptotics
 
 open Asymptotics
 
-open Asymptotics
-
 open scoped Classical
 
 open scoped ContDiff
@@ -1782,7 +1308,6 @@ open Topology
 open scoped Convolution ContDiff Pointwise
 
 open scoped ComplexConjugate
-
 
 theorem conj_stdAddChar {q : ℕ} [NeZero q] (a : ZMod q) :
     conj (ZMod.stdAddChar a)=ZMod.stdAddChar (-a) := by
@@ -2182,7 +1707,6 @@ theorem primitive_polya_vinogradov {q : ℕ} (hq : 1<q) {χ : DirichletCharacter
   rw [he] at hnorm
   exact (mul_le_mul_iff_right₀ hpos).mp hnorm
 
-
 end LargePrimeGaps
 end OAI
 
@@ -2202,8 +1726,6 @@ open Asymptotics
 
 open Asymptotics
 
-open Asymptotics
-
 open scoped Classical
 
 open scoped ContDiff
@@ -2213,7 +1735,6 @@ open Topology
 open scoped Convolution ContDiff Pointwise
 
 open scoped ComplexConjugate
-
 
 theorem monotone_weighted_prefix_bound (g : ℕ→ℂ) (w : ℕ→ℝ) (hw : Monotone w)
     (hw0 : 0≤w 0) {B : ℝ} (hB : 0≤B) (N : ℕ)
@@ -2565,7 +2086,7 @@ theorem arithmeticCharacterSum_convolution {q : ℕ} (X : ℕ)
 @[simp] theorem arithmeticCharacterSum_add {q : ℕ} (X : ℕ)
     (f g : ArithmeticFunction ℝ) (χ : DirichletCharacter ℂ q) :
     arithmeticCharacterSum X (f+g) χ=arithmeticCharacterSum X f χ+arithmeticCharacterSum X g χ := by
-  simp [arithmeticCharacterSum,ArithmeticFunction.add_apply,add_mul,Finset.sum_add_distrib]
+  simp [arithmeticCharacterSum,add_mul,Finset.sum_add_distrib]
 
 @[simp] theorem arithmeticCharacterSum_sub {q : ℕ} (X : ℕ)
     (f g : ArithmeticFunction ℝ) (χ : DirichletCharacter ℂ q) :
@@ -2589,7 +2110,6 @@ theorem vaughan_character_identity {q : ℕ} (X U V : ℕ) (χ : DirichletCharac
   have h:=congrArg (fun f=>arithmeticCharacterSum X f χ) (vaughan_identity U V)
   simpa only [arithmeticCharacterSum_add,arithmeticCharacterSum_sub,vaughanSecondCoefficient,mul_assoc] using h
 
-
 end LargePrimeGaps
 end OAI
 
@@ -2609,8 +2129,6 @@ open Asymptotics
 
 open Asymptotics
 
-open Asymptotics
-
 open scoped Classical
 
 open scoped ContDiff
@@ -2620,7 +2138,6 @@ open Topology
 open scoped Convolution ContDiff Pointwise
 
 open scoped ComplexConjugate
-
 
 theorem sequenceSize_le_of_norm_le {N : ℕ} (a : Fin N→ℂ) {A : ℝ}
     (hA : 0 ≤ A) (ha : ∀ n,‖a n‖ ≤ A) : sequenceSize a ≤ Real.sqrt N*A := by
@@ -3056,7 +2573,6 @@ theorem vaughan_typeII_dyadic {q : ℕ} (X U V k : ℕ) (hk : X+1 ≤ 2^k)
     · simp [hm,lt_of_not_ge hm]
   rw [hf]
 
-
 end LargePrimeGaps
 end OAI
 
@@ -3076,8 +2592,6 @@ open Asymptotics
 
 open Asymptotics
 
-open Asymptotics
-
 open scoped Classical
 
 open scoped ContDiff
@@ -3087,7 +2601,6 @@ open Topology
 open scoped Convolution ContDiff Pointwise
 
 open scoped ComplexConjugate
-
 
 theorem primitiveCharacterMean_sum {ι : Type*} (Q : ℕ) (s : Finset ι)
     (f : ι→(q:Fin Q)→DirichletCharacter ℂ (q.val+1)→ℝ) :
@@ -3543,7 +3056,6 @@ theorem vaughanBilinearBound_doubling (Q X T D : ℕ) (hD : 1 ≤ D) (hQ : 2*D �
       field_simp
       ring
 
-
 end LargePrimeGaps
 end OAI
 
@@ -3563,8 +3075,6 @@ open Asymptotics
 
 open Asymptotics
 
-open Asymptotics
-
 open scoped Classical
 
 open scoped ContDiff
@@ -3574,7 +3084,6 @@ open Topology
 open scoped Convolution ContDiff Pointwise
 
 open scoped ComplexConjugate
-
 
 theorem conductor_doubling_error_le (Q X T k D : ℕ) (hD : 1 ≤ D)
     (hQ : 2*D ≤ Q) (hk : X+1 ≤ 2^k) :
@@ -4000,7 +3509,6 @@ theorem highConductorBlockBound_log_le {Q X T R k : ℕ} {A : ℝ}
   change _ ≤ 8000*x*L^(-A-3)
   nlinarith [mul_pos hx (Real.rpow_pos_of_pos hL0 (-A-3))]
 
-
 end LargePrimeGaps
 end OAI
 
@@ -4020,8 +3528,6 @@ open Asymptotics
 
 open Asymptotics
 
-open Asymptotics
-
 open scoped Classical
 
 open scoped ContDiff
@@ -4033,7 +3539,6 @@ open scoped Convolution ContDiff Pointwise
 open scoped ComplexConjugate
 
 open Filter Topology
-
 
 theorem exists_vaughan_log_parameters {A : ℝ} (hA : 0 < A) {X : ℕ}
     (hX : 16 ≤ X) (hL : 2 ≤ Real.log (X:ℝ))
@@ -4323,7 +3828,6 @@ namespace OAI.LargePrimeGaps
 theorem roughFifthBV : BombieriVinogradov := bombieriVinogradov_of_siegelWalfisz siegelWalfisz
 end OAI.LargePrimeGaps
 
-
 namespace OAI.LargePrimeGaps
 open Filter
 
@@ -4358,8 +3862,6 @@ namespace LayersAvoid
 noncomputable def occ (P : Finset ℕ) (k : ℕ) : ℝ := ((LayersExtract.divisorsIn P (k+2)).card:ℝ)
 noncomputable def mass (N d : ℕ) : ℝ :=
   ∑ k ∈ Ioc 0 N, if d ∣ k+2 then vonMangoldt k else 0
-noncomputable def avoid (P : Finset ℕ) (N : ℕ) : ℝ :=
-  ∑ k ∈ Ioc 0 N, if occ P k=0 then vonMangoldt k else 0
 noncomputable def density (d : ℕ) : ℝ := (d.totient:ℝ)⁻¹
 theorem occ_sum (P : Finset ℕ) (k : ℕ) : occ P k = ∑ p ∈ P, if p ∣ k+2 then (1:ℝ) else 0 := by
   rw [←sum_filter]; simp [occ,LayersExtract.divisorsIn]
@@ -4422,57 +3924,6 @@ theorem ordered_error (P : Finset ℕ) (N : ℕ) (E : ℕ → ℝ) (hE : ∀ d, 
       ∑ p ∈ P,∑ q ∈ P,if p<q then E (p*q) else 0 := sum_comm
   linarith
 
-theorem avoidance (P : Finset ℕ) (N Q : ℕ) (E : ℕ → ℝ) (hE : ∀ d,0≤E d)
-    (hp : ∀ p ∈ P,p.Prime) (hQ : ∀ p ∈ P, ∀ q ∈ P,p*q≤Q) (h1 : 1≤Q)
-    (h : ∀ d ∈ Icc 1 Q, Odd d → |mass N d-N*density d| ≤ E d) (ho : ∀ p ∈ P, Odd p) :
-    let V := ∑ p ∈ P,density p
-    V^2*avoid P N ≤ N*V+(V^2+2*V+3)*∑ d ∈ Icc 1 Q,E d := by
-  classical
-  let V := ∑ p ∈ P,density p
-  let err := ∑ d ∈ Icc 1 Q,E d
-  have hV : 0≤V := sum_nonneg fun _ _ => inv_nonneg.mpr (Nat.cast_nonneg _)
-  have hs₀ := abs_le.mp (h 1 (mem_Icc.mpr ⟨le_rfl,h1⟩) (by decide)); simp [density] at hs₀
-  have hPE (p : ℕ) (hh : p ∈ P) : p ∈ Icc 1 Q :=
-    mem_Icc.mpr ⟨(hp _ hh).pos,(Nat.le_mul_of_pos_right _ (hp _ hh).pos).trans (hQ _ hh _ hh)⟩
-  have h₁ : N*V-err ≤ ∑ p ∈ P,mass N p := by
-    have hsum := sum_le_sum (s:=P) fun p hh => (abs_le.mp (h p (hPE p hh) (ho p hh))).1
-    have herr := sum_le_sum_of_subset_of_nonneg (fun p hh => hPE p hh) (fun p _ _ => hE p)
-    simp only [sum_sub_distrib,sum_neg_distrib,←mul_sum] at hsum
-    dsimp [V,err]; linarith
-  have h₂ : (∑ p ∈ P,∑ q ∈ P,mass N (p.lcm q)) ≤ N*(V^2+V)+3*err := by
-    let D (p q : ℕ) := density p*density q + if p=q then density p else 0
-    have hg (p) (hh : p ∈ P) (q) (hh' : q ∈ P) : mass N (p.lcm q) ≤ N*D p q + E (p.lcm q) := by
-      have hpos := Nat.lcm_pos (hp p hh).pos (hp q hh').pos
-      have hdiv := Nat.lcm_dvd (dvd_mul_right p q) (dvd_mul_left q p)
-      have hodd := Odd.of_dvd_nat ((ho _ hh).mul (ho _ hh')) hdiv
-      have he' := (abs_le.mp (h _ (mem_Icc.mpr ⟨hpos,(Nat.le_of_dvd (Nat.mul_pos (hp p hh).pos (hp q hh').pos) hdiv).trans (hQ p hh q hh')⟩) hodd)).2
-      have hm : density (p.lcm q) ≤ D p q := by
-        by_cases he : p=q
-        · subst q; simp [D]; unfold density; positivity
-        · have hc := (Nat.coprime_primes (hp p hh) (hp q hh')).mpr he
-          simp [D,he,hc.lcm_eq_mul,density,Nat.totient_mul hc,mul_comm]
-      linarith [mul_le_mul_of_nonneg_left hm (Nat.cast_nonneg (α:=ℝ) N)]
-    have hh := sum_le_sum (s:=P) fun p hh => sum_le_sum (s:=P) (hg p hh)
-    simp only [sum_add_distrib,←mul_sum] at hh
-    have hdiag (p) (hh : p ∈ P) : ∑ q ∈ P,D p q = density p*V+density p := by
-      simp [D,sum_add_distrib,←mul_sum,V,hh]
-    rw [sum_congr rfl hdiag,sum_add_distrib,←sum_mul] at hh
-    have ho' := ordered_error P Q E hE hp hQ
-    dsimp [V,err] at *; nlinarith
-  have hu : E 1 ≤ err := single_le_sum (fun d _ => hE d) (mem_Icc.mpr ⟨le_rfl,h1⟩)
-  have hm : V^2*avoid P N ≤ ∑ k ∈ Ioc 0 N,vonMangoldt k*(occ P k-V)^2 := by
-    unfold avoid; rw [mul_sum]; apply sum_le_sum; intro k _
-    split <;> rename_i he
-    · rw [he]; ring_nf; rfl
-    · simp only [mul_zero]; positivity
-  have iden : (∑ k ∈ Ioc 0 N,vonMangoldt k*(occ P k-V)^2) =
-    (∑ p ∈ P,∑ q ∈ P,mass N (p.lcm q)) - 2*V*(∑ p ∈ P,mass N p)+V^2*mass N 1 := by
-    rw [←first,←second,mass]; simp only [one_dvd,↓reduceIte,mul_sum,←sum_sub_distrib,←sum_add_distrib]
-    apply sum_congr rfl; intro _ _; ring
-  rw [iden] at hm
-  change V^2*avoid P N ≤ _
-  nlinarith only [hm,h₂,mul_le_mul_of_nonneg_left h₁ (by positivity : 0≤2*V),
-    mul_le_mul_of_nonneg_left (show mass N 1 ≤ N+err by linarith) (sq_nonneg V)]
 end LayersAvoid
 
 open Finset Filter
@@ -4520,44 +3971,6 @@ theorem cuts :
     change (2:ℝ)*L^((19:ℝ)/100) ≤ L*(1/4)
     nlinarith only [he,mul_le_mul_of_nonneg_left hl (Real.rpow_pos_of_pos hLp ((19:ℝ)/100)).le]
 
-theorem reciprocal :
-    Tendsto (fun n : ℕ => ∑ p ∈ band n,density p) atTop atTop := by
-  obtain ⟨C,hC,h⟩ := mertensSecond
-  have hL := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
-  have hl := Real.tendsto_log_atTop.comp hL
-  apply tendsto_atTop.mpr; intro b
-  filter_upwards [hl.eventually_ge_atTop ((b+2*C)/(8/100)),hL.eventually_ge_atTop (2:ℝ)] with n hh hn
-  let L := Real.log n
-  change 2 ≤ L at hn
-  have hLp : 0<L := by linarith
-  have h1 : 1 ≤ L := by linarith
-  have hE (a : ℝ) (ha : 0 ≤ a) : 2 ≤ edge a n :=
-    (by have := Real.add_one_le_exp (1:ℝ); linarith : (2:ℝ) ≤ Real.exp 1).trans
-      (Real.exp_le_exp.mpr (Real.one_le_rpow h1 ha))
-  have hbnd (a : ℝ) (ha : 0 ≤ a) :
-      |primeReciprocalSum ⌊edge a n⌋₊-(a*Real.log L + mertensSecondConstant)| ≤ C := by
-    have hb := h (edge a n) (hE a ha)
-    simp only [edge,Real.log_exp] at hb
-    change |primeReciprocalSum ⌊edge a n⌋₊-(Real.log (L^a)+mertensSecondConstant)| ≤ C/L^a at hb
-    rw [Real.log_rpow hLp] at hb
-    exact hb.trans (div_le_self hC.le (Real.one_le_rpow h1 ha))
-  have hle : lo n ≤ hi n := Nat.floor_mono (Real.exp_le_exp.mpr (Real.rpow_le_rpow_of_exponent_le h1 (by norm_num)))
-  have hsub : primesUpTo (lo n) ⊆ primesUpTo (hi n) := fun p hp =>
-    mem_primesUpTo.mpr ⟨(mem_primesUpTo.mp hp).1,(mem_primesUpTo.mp hp).2.trans hle⟩
-  have hs : band n = primesUpTo (hi n) \ primesUpTo (lo n) := by
-    apply Finset.ext; intro p; simp only [band,mem_filter,mem_Ioc,Finset.mem_sdiff,mem_primesUpTo]; by_cases hp : p.Prime <;> simp [hp] <;> omega
-  have he : ∑ p ∈ band n, (1:ℝ)/p = primeReciprocalSum (hi n)-primeReciprocalSum (lo n) := by
-    rw [hs]; exact eq_sub_of_add_eq (sum_sdiff hsub)
-  have hd (p : ℕ) (hp : p ∈ band n) : (1:ℝ)/p ≤ density p := by
-    have hpr := (mem_filter.mp hp).2
-    rw [density,one_div]; exact inv_anti₀ (by exact_mod_cast Nat.totient_pos.mpr hpr.pos)
-      (by exact_mod_cast Nat.totient_le p)
-  apply le_trans _ (sum_le_sum hd)
-  rw [he]
-  have ha := (abs_le.mp (hbnd (11/100) (by norm_num))).2
-  have hb := (abs_le.mp (hbnd (19/100) (by norm_num))).1
-  change (b+2*C)/(8/100) ≤ Real.log L at hh
-  dsimp only [hi,lo]; linarith
 end LayersBand
 
 open Finset Filter ArithmeticFunction
@@ -4587,89 +4000,6 @@ theorem ap (N d : ℕ) (hd : 0 < d) (ho : Odd d) :
   rw [hmass,density,←div_eq_mul_inv]
   exact endpointClassError_le N hc hh
 
-theorem negligible (δ : ℝ) (hδ : 0<δ) :
-    ∀ᶠ n : ℕ in atTop, avoid (band n) n ≤ δ*n := by
-  obtain ⟨C,hC,hB⟩ := roughFifthBVSubHalf (1/4) 1 (by norm_num) (by norm_num)
-  have ht := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
-  filter_upwards [cuts, reciprocal.eventually_ge_atTop (max 1 (2/δ)),
-    (tendsto_natCast_atTop_atTop (R:=ℝ)).eventually hB,ht.eventually_ge_atTop (max 2 (12*C/δ)),
-    eventually_ge_atTop 2] with n hcut hv hB hL hn
-  let P := band n
-  let V := ∑ p ∈ P,density p
-  let Q := ⌊(n:ℝ)^((1:ℝ)/4)⌋₊
-  let E := fun q : ℕ => (endpointError n q:ℝ)
-  change max 1 (2/δ) ≤ V at hv
-  change max 2 (12*C/δ) ≤ Real.log n at hL
-  have hv1 := (le_max_left ..).trans hv
-  have hvδ := (div_le_iff₀ hδ).mp ((le_max_right ..).trans hv)
-  have hLδ := (div_le_iff₀ hδ).mp ((le_max_right ..).trans hL)
-  have hL2 := (le_max_left ..).trans hL
-  have hLpos : 0 < Real.log n := by linarith
-  have hsmall : 2 ≤ lo n := by
-    apply le_trans _ hcut.1
-    have hh := Nat.le_ceil ((1+Real.log n)^8)
-    change 2 ≤ ⌈(1+Real.log n)^8⌉₊
-    have h8 := pow_le_pow_left₀ (by norm_num : (0:ℝ)≤2) (by linarith : (2:ℝ)≤1+Real.log n) 8
-    exact_mod_cast (show (2:ℝ) ≤ ⌈(1+Real.log n)^8⌉₊ by linarith)
-  have hp (p : ℕ) (h : p ∈ P) := (mem_filter.mp h).2
-  have ho (p : ℕ) (h : p ∈ P) : Odd p := (hp p h).odd_of_ne_two (by
-    have hh := (mem_Ioc.mp (mem_filter.mp h).1).1; omega)
-  have hn1 : (1:ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
-  have hQ : 1 ≤ Q := Nat.le_floor (by simpa using (Real.one_le_rpow hn1 (by norm_num : (0:ℝ)≤1/4)))
-  have hh := avoidance P n Q E (fun d => (endpointError n d).coe_nonneg) hp (fun p hp q hq =>
-    (Nat.mul_le_mul (mem_Ioc.mp (mem_filter.mp hp).1).2 (mem_Ioc.mp (mem_filter.mp hq).1).2).trans
-      (by simpa [sq,Q] using hcut.2)) hQ (fun d hd hodd => ap n d (mem_Icc.mp hd).1 hodd) ho
-  change V^2*avoid P n ≤ n*V+(V^2+2*V+3)*(∑ d ∈ Icc 1 Q,E d) at hh
-  change (∑ d ∈ Icc 1 Q,E d) ≤ C*n*(Real.log n)^(-(1:ℝ)) at hB
-  rw [Real.rpow_neg_one,←div_eq_mul_inv] at hB
-  have hBC : C*n/Real.log n ≤ (δ/12)*n := by
-    apply (div_le_iff₀ hLpos).mpr
-    nlinarith only [mul_le_mul_of_nonneg_right hLδ (Nat.cast_nonneg (α:=ℝ) n)]
-  have he := hB.trans hBC
-  have hpoly : V^2+2*V+3 ≤ 6*V^2 := by nlinarith [sq_nonneg (V-1),mul_nonneg (sub_nonneg.mpr hv1) (by linarith : 0 ≤ V)]
-  have h₁ : (n:ℝ)*V ≤ V^2*((δ/2)*n) := by
-    nlinarith only [mul_le_mul_of_nonneg_right hvδ (by positivity : 0 ≤ (n:ℝ)*V)]
-  have h₂ := mul_le_mul hpoly he (sum_nonneg fun d _ => (endpointError n d).coe_nonneg) (by positivity)
-  exact (le_of_mul_le_mul_left (a:=V^2) (by nlinarith only [hh,h₁,h₂]) (by positivity))
-
-theorem missed_le (P : Finset ℕ) (D Z n : ℕ) (hp : ∀ p ∈ P, p.Prime ∧ D<p) :
-    |blockAux (fun k => layerWeight D k * missed P D k) Z n vonMangoldt| ≤ avoid P n := by
-  unfold blockAux avoid
-  apply (abs_sum_le_sum_abs ..).trans
-  apply le_trans _ (sum_le_sum_of_subset_of_nonneg (s:=Ioc (n/2) n) (t:=Ioc 0 n) (f:=fun k => if occ P k=0 then (vonMangoldt k:ℝ) else 0)
-    (Ioc_subset_Ioc_left (Nat.zero_le _)) (fun k _ _ => by split <;> positivity))
-  apply sum_le_sum
-  intro k _
-  have hr : |rough Z k|≤1 := by unfold rough; split <;> norm_num
-  by_cases hd : D ∣ k+2
-  · have he : divisorsIn P ((k+2)/D) = divisorsIn P (k+2) := by
-      ext p
-      simp only [divisorsIn,mem_filter]
-      apply and_congr_right; intro hP
-      have hcop := (hp p hP).1
-      have hnd : ¬ p ∣ D := by
-        intro hh; have hD : D ≠ 0 := by rintro rfl; simp at hd
-        exact (hp p hP).2.not_ge (Nat.le_of_dvd (Nat.pos_of_ne_zero hD) hh)
-      conv_rhs => rw [←Nat.mul_div_cancel' hd]
-      exact ⟨fun h => dvd_mul_of_dvd_right h _, fun h => (hcop.dvd_mul.mp h).resolve_left hnd⟩
-    simp only [missed, present, he]
-    by_cases hn : (divisorsIn P (k+2)).Nonempty
-    · have hh : occ P k ≠ 0 := by unfold occ; exact_mod_cast (card_pos.mpr hn).ne'
-      simp [hn,hh]
-    · have hh : occ P k = 0 := by simp [occ,not_nonempty_iff_eq_empty.mp hn]
-      simp only [ite_eq_right hn,sub_zero,mul_one,hh,↓reduceIte,abs_mul,abs_of_nonneg vonMangoldt_nonneg]
-      exact mul_le_of_le_one_left vonMangoldt_nonneg (by simpa using mul_le_mul (abs_layerWeight_le D k) hr (abs_nonneg _) zero_le_one)
-  · simp only [layerWeight,ite_eq_right hd,zero_mul,abs_zero]; split <;> positivity
-theorem missed_negligible (D : ℕ) (Z : ℕ → ℕ) (δ : ℝ) (hδ : 0<δ) :
-    ∀ᶠ n : ℕ in atTop, |blockAux (fun k => layerWeight D k * missed (band n) D k)
-        (Z n) n vonMangoldt| ≤ δ*n := by
-  have hlog := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
-  have hlo : Tendsto lo atTop atTop := tendsto_nat_floor_atTop.comp (Real.tendsto_exp_atTop.comp
-    ((tendsto_rpow_atTop (by norm_num : (0:ℝ)<11/100)).comp hlog))
-  filter_upwards [hlo.eventually_ge_atTop D, negligible δ hδ] with n hn h
-  apply le_trans (missed_le _ _ _ _ _) h
-  intro p hp
-  exact ⟨(mem_filter.mp hp).2,hn.trans_lt (mem_Ioc.mp (mem_filter.mp hp).1).1⟩
 end LayersMissing
 
 open Finset Filter ArithmeticFunction
@@ -4722,54 +4052,6 @@ theorem variance (P : Finset ℕ) (N Q : ℕ) (E : ℕ → ℝ) (hE : ∀ d,0≤
   rw [iden]
   nlinarith only [h₂,mul_le_mul_of_nonneg_left h₁ (by positivity : 0≤2*V),
     mul_le_mul_of_nonneg_left (show mass N 1 ≤ N+err by linarith) (sq_nonneg V)]
-theorem variance_negligible (δ : ℝ) (hδ : 0<δ) :
-    ∀ᶠ n : ℕ in atTop, (∑ k ∈ Ioc 0 n,vonMangoldt k*(occ (band n) k-(∑ p ∈ band n,density p))^2) ≤ (∑ p ∈ band n,density p)^2*(δ*n) := by
-  obtain ⟨C,hC,hB⟩ := roughFifthBVSubHalf (1/4) 1 (by norm_num) (by norm_num)
-  have ht := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
-  filter_upwards [cuts, reciprocal.eventually_ge_atTop (max 1 (2/δ)),
-    (tendsto_natCast_atTop_atTop (R:=ℝ)).eventually hB,ht.eventually_ge_atTop (max 2 (12*C/δ)),
-    eventually_ge_atTop 2] with n hcut hv hB hL hn
-  let P := band n
-  let V := ∑ p ∈ P,density p
-  let Q := ⌊(n:ℝ)^((1:ℝ)/4)⌋₊
-  let E := fun q : ℕ => (endpointError n q:ℝ)
-  change max 1 (2/δ) ≤ V at hv
-  change max 2 (12*C/δ) ≤ Real.log n at hL
-  have hv1 := (le_max_left ..).trans hv
-  have hvδ := (div_le_iff₀ hδ).mp ((le_max_right ..).trans hv)
-  have hLδ := (div_le_iff₀ hδ).mp ((le_max_right ..).trans hL)
-  have hL2 := (le_max_left ..).trans hL
-  have hLpos : 0 < Real.log n := by linarith
-  have hsmall : 2 ≤ lo n := by
-    apply le_trans _ hcut.1
-    have hh := Nat.le_ceil ((1+Real.log n)^8)
-    change 2 ≤ ⌈(1+Real.log n)^8⌉₊
-    have h8 := pow_le_pow_left₀ (by norm_num : (0:ℝ)≤2) (by linarith : (2:ℝ)≤1+Real.log n) 8
-    exact_mod_cast (show (2:ℝ) ≤ ⌈(1+Real.log n)^8⌉₊ by linarith)
-  have hp (p : ℕ) (h : p ∈ P) := (mem_filter.mp h).2
-  have ho (p : ℕ) (h : p ∈ P) : Odd p := (hp p h).odd_of_ne_two (by
-    have hh := (mem_Ioc.mp (mem_filter.mp h).1).1; omega)
-  have hn1 : (1:ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
-  have hQ : 1 ≤ Q := Nat.le_floor (by simpa using (Real.one_le_rpow hn1 (by norm_num : (0:ℝ)≤1/4)))
-  have hh := variance P n Q E (fun d => (endpointError n d).coe_nonneg) hp (fun p hp q hq =>
-    (Nat.mul_le_mul (mem_Ioc.mp (mem_filter.mp hp).1).2 (mem_Ioc.mp (mem_filter.mp hq).1).2).trans
-      (by simpa [sq,Q] using hcut.2)) hQ (fun d hd hodd => ap n d (mem_Icc.mp hd).1 hodd) ho
-  change (∑ k ∈ Ioc 0 n,vonMangoldt k*(occ P k-V)^2) ≤ n*V+(V^2+2*V+3)*(∑ d ∈ Icc 1 Q,E d) at hh
-  change (∑ d ∈ Icc 1 Q,E d) ≤ C*n*(Real.log n)^(-(1:ℝ)) at hB
-  rw [Real.rpow_neg_one,←div_eq_mul_inv] at hB
-  have hBC : C*n/Real.log n ≤ (δ/12)*n := by
-    apply (div_le_iff₀ hLpos).mpr
-    nlinarith only [mul_le_mul_of_nonneg_right hLδ (Nat.cast_nonneg (α:=ℝ) n)]
-  have he := hB.trans hBC
-  have hpoly : V^2+2*V+3 ≤ 6*V^2 := by nlinarith [sq_nonneg (V-1),mul_nonneg (sub_nonneg.mpr hv1) (by linarith : 0 ≤ V)]
-  have h₁ : (n:ℝ)*V ≤ V^2*((δ/2)*n) := by
-    nlinarith only [mul_le_mul_of_nonneg_right hvδ (by positivity : 0 ≤ (n:ℝ)*V)]
-  have h₂ := mul_le_mul hpoly he (sum_nonneg fun d _ => (endpointError n d).coe_nonneg) (by positivity)
-  change _ ≤ V^2*(δ*n)
-  nlinarith only [hh,h₁,h₂]
-
-noncomputable def V (n : ℕ) := ∑ p ∈ band n,density p
-noncomputable def linear (n k : ℕ) := occ (band n) k / V n
 
 theorem mass_bound : ∀ᶠ n : ℕ in atTop, (∑ k ∈ Ioc 0 n, (vonMangoldt k:ℝ)) ≤ 8*n := by
   filter_upwards with n
@@ -4777,24 +4059,6 @@ theorem mass_bound : ∀ᶠ n : ℕ in atTop, (∑ k ∈ Ioc 0 n, (vonMangoldt k
   simpa [Chebyshev.psi] using hh.trans (mul_le_mul_of_nonneg_right
     (by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<4)] : Real.log 4+4≤8) (Nat.cast_nonneg _))
 
-theorem linear_L1 (δ : ℝ) (hδ : 0<δ) :
-    ∀ᶠ n : ℕ in atTop, (∑ k ∈ Ioc 0 n, vonMangoldt k*|1-linear n k|) ≤ δ*n := by
-  filter_upwards [variance_negligible (δ^2/8) (by positivity),mass_bound,
-    reciprocal.eventually_ge_atTop 1] with n hv hm hV
-  have hpos : 0<V n := zero_lt_one.trans_le hV
-  let f := fun k : ℕ => Real.sqrt (vonMangoldt k)
-  let g := fun k : ℕ => f k * |1-linear n k|
-  have hf (k : ℕ) : (f k)^2=vonMangoldt k := Real.sq_sqrt vonMangoldt_nonneg
-  have h₁ (k : ℕ) : f k*g k=vonMangoldt k*|1-linear n k| := by dsimp [g]; rw [←mul_assoc,←sq,hf]
-  have h₂ (k : ℕ) : (g k)^2=vonMangoldt k*(occ (band n) k - V n)^2/(V n)^2 := by
-    dsimp [g]; rw [mul_pow,hf,sq_abs,linear]; field_simp; ring
-  have hc := sum_mul_sq_le_sq_mul_sq (Ioc 0 n) f g
-  simp_rw [h₁,hf,h₂] at hc
-  rw [←sum_div] at hc
-  have hv' : (∑ k ∈ Ioc 0 n,vonMangoldt k*(occ (band n) k-V n)^2)/(V n)^2 ≤ δ^2/8*n :=
-    (div_le_iff₀ (sq_pos_of_pos hpos)).mpr (by simpa only [V,mul_comm] using hv)
-  have h := hc.trans (mul_le_mul hm hv' (by positivity) (by positivity))
-  nlinarith only [h,show 0≤δ*n by positivity,sq_nonneg ((∑ k ∈ Ioc 0 n,vonMangoldt k*|1-linear n k|)-δ*n)]
 end LayersLinear
 
 open Finset Filter ArithmeticFunction
@@ -4804,128 +4068,18 @@ open LayersExtract LayersLinear LayersBand LayersAvoid SquareLayers
 noncomputable def simple (P : Finset ℕ) (m : ℕ) : ℝ :=
   ∑ a ∈ divisorsIn P m, -(moebius (m/a):ℝ)
 
-theorem point (P : Finset ℕ) (m : ℕ) (hP : ∀ p ∈ P,p.Prime) :
-    |(moebius m:ℝ)*(divisorsIn P m).card - simple P m| ≤ if clean P m then 0 else 1 := by
-  classical
-  by_cases hc : clean P m
-  · have he (p : ℕ) (hh : p ∈ divisorsIn P m) : -(moebius (m/p):ℝ)=(moebius m:ℝ) := by
-      obtain ⟨hp,hd⟩ := mem_filter.mp hh
-      have hnd : ¬p ∣ m/p := fun h => hc p hp (by rw [sq,←Nat.mul_div_cancel' hd]; exact Nat.mul_dvd_mul_left p h)
-      have hh := isMultiplicative_moebius.map_mul_of_coprime ((hP p hp).coprime_iff_not_dvd.mpr hnd)
-      rw [Nat.mul_div_cancel' hd,moebius_apply_prime (hP p hp),neg_one_mul] at hh
-      exact_mod_cast hh.symm
-    simp [simple,sum_congr rfl he,hc,mul_comm]
-  · obtain ⟨p,hp,hd⟩ : ∃ p ∈ P,p^2 ∣ m := by simpa [clean] using hc
-    have hzero (t : ℕ) (h : p^2 ∣ t) : moebius t=0 :=
-      moebius_eq_zero_of_not_squarefree fun hs => Nat.squarefree_iff_prime_squarefree.mp hs p (hP p hp) (by simpa [sq] using h)
-    have he (q : ℕ) (hq : q ∈ divisorsIn P m) (hne : q≠p) : -(moebius (m/q):ℝ)=0 := by
-      obtain ⟨hQ,hdiv⟩ := mem_filter.mp hq
-      have hcop := ((Nat.coprime_primes (hP p hp) (hP q hQ)).mpr hne.symm).pow_left 2
-      have hdiv' : p^2 ∣ q*(m/q) := by rwa [Nat.mul_div_cancel' hdiv]
-      rw [hzero _ (hcop.dvd_of_dvd_mul_left hdiv')]; simp
-    have hp' : p ∈ divisorsIn P m := mem_filter.mpr ⟨hp,(dvd_pow_self p (by decide : 2≠0)).trans hd⟩
-    rw [ite_eq_right hc,hzero m hd,Int.cast_zero,zero_mul,zero_sub,abs_neg,simple,sum_eq_single p he
-      (fun h => False.elim (h hp')),abs_neg]
-    exact_mod_cast abs_moebius_le_one (n:=m/p)
-
 noncomputable def W (P : Finset ℕ) (D k : ℕ) := if D ∣ k+2 then simple P ((k+2)/D) else 0
 
-theorem layer (P : Finset ℕ) (D R n k : ℕ) (hk : k≤n)
-    (hP : ∀ p ∈ P,p.Prime ∧ max D R<p) :
-    |layerWeight D k * occ P k - W P D k| ≤
-      if k+2 ∈ bad R (n+2) then 1 else 0 := by
-  by_cases hd : D ∣ k+2
-  · have he : divisorsIn P ((k+2)/D) = divisorsIn P (k+2) := by
-      ext p; simp only [divisorsIn,mem_filter]; apply and_congr_right; intro h
-      have hnd : ¬p ∣ D := by
-        intro hh; have hD : D ≠ 0 := by rintro rfl; simp at hd
-        exact (lt_of_le_of_lt (le_max_left ..) (hP p h).2).not_ge (Nat.le_of_dvd (Nat.pos_of_ne_zero hD) hh)
-      conv_rhs => rw [←Nat.mul_div_cancel' hd]
-      exact ⟨fun h => dvd_mul_of_dvd_right h _, fun hh => ((hP p h).1.dvd_mul.mp hh).resolve_left hnd⟩
-    rw [layerWeight,W,ite_eq_left hd,ite_eq_left hd,occ,←he]
-    apply (point P _ (fun p h => (hP p h).1)).trans
-    by_cases hc : clean P ((k+2)/D)
-    · rw [ite_eq_left hc]; split <;> norm_num
-    · obtain ⟨p,hp,hs⟩ : ∃ p ∈ P,p^2 ∣ (k+2)/D := by simpa [clean] using hc
-      have hh : p^2 ∣ k+2 := by rw [←Nat.mul_div_cancel' hd]; exact dvd_mul_of_dvd_right hs _
-      rw [ite_eq_right hc,ite_eq_left (mem_bad_of_large_square (by omega) (by omega) ((le_max_right ..).trans_lt (hP p hp).2) hh)]
-  · simp only [W,layerWeight,ite_eq_right hd,zero_mul,sub_zero,abs_zero]; split <;> norm_num
 end LayersSimple
 
 open Finset Filter ArithmeticFunction
 open scoped Classical
-namespace LayersSimple
-open LayersLinear LayersBand LayersAvoid SquareLayers
-theorem transfer_error (D Z n R : ℕ) (hn : 2≤n) (hR : 0<R) (hV : 1≤V n)
-    (hp : ∀ p ∈ band n,p.Prime ∧ max D R<p) :
-    |block D Z n vonMangoldt - blockAux (W (band n) D) Z n vonMangoldt / V n| ≤
-      (∑ k ∈ Ioc 0 n,vonMangoldt k*|1-linear n k|) +
-        Real.log n * Real.sqrt ((((n:ℝ)+2)/R) * (n*(1+Real.log n)^3)) := by
-  let B := bad R (n+2)
-  let F := fun k : ℕ => layerWeight D k
-  let G := W (band n) D
-  have hVp : 0<V n := zero_lt_one.trans_le hV
-  have hL : 0≤Real.log n := Real.log_nonneg (by exact_mod_cast (show 1≤n by omega))
-  have hterm (k : ℕ) (hk : k ∈ Ioc (n/2) n) :
-      |F k*rough Z k*vonMangoldt k - G k*rough Z k*vonMangoldt k/V n| ≤
-      vonMangoldt k*|1-linear n k|+
-        (if k+2 ∈ B then (k.divisors.card:ℝ) * Real.log n else 0) := by
-    have hk0 := (Nat.zero_le _).trans_lt (mem_Ioc.mp hk).1
-    have hkpos : 0<(k:ℝ) := by exact_mod_cast hk0
-    let C : ℝ := if k+2 ∈ B then 1 else 0
-    have hC : 0≤C := by dsimp [C]; split <;> norm_num
-    have he := layer (band n) D R n k (mem_Ioc.mp hk).2 hp
-    change |F k*occ (band n) k-G k| ≤ C at he
-    have h' : |F k-G k/V n| ≤ |1-linear n k|+C := by
-      rw [show F k-G k/V n=F k*(1-linear n k)+(F k*occ (band n) k-G k)/V n by unfold linear; ring]
-      apply (abs_add_le ..).trans
-      rw [abs_mul,abs_div,abs_of_pos hVp]
-      apply add_le_add (mul_le_of_le_one_left (abs_nonneg _) (abs_layerWeight_le ..))
-        ((div_le_iff₀ hVp).mpr (he.trans (le_mul_of_one_le_right hC hV)))
-    have hr : |rough Z k|≤1 := by unfold rough; split <;> norm_num
-    have hΛ : vonMangoldt k ≤ (k.divisors.card:ℝ)*Real.log n := by
-      apply vonMangoldt_le_log.trans
-      have hkn : (k:ℝ) ≤ n := by exact_mod_cast (mem_Ioc.mp hk).2
-      apply (Real.log_le_log hkpos hkn).trans
-      apply le_mul_of_one_le_left hL
-      exact_mod_cast (card_pos.mpr ⟨1,Nat.one_mem_divisors.mpr hk0.ne'⟩)
-    rw [show F k*rough Z k*vonMangoldt k-G k*rough Z k*vonMangoldt k/V n=
-      (F k-G k/V n)*rough Z k*vonMangoldt k by ring,abs_mul,abs_mul,abs_of_nonneg vonMangoldt_nonneg]
-    apply (mul_le_mul_of_nonneg_right ((mul_le_of_le_one_right (abs_nonneg _) hr).trans h') vonMangoldt_nonneg).trans
-    by_cases hb : k+2 ∈ B <;> simp [C,hb,add_mul,mul_comm] <;> linarith
-  unfold block blockAux
-  rw [sum_div,←sum_sub_distrib]
-  apply (abs_sum_le_sum_abs ..).trans
-  apply (sum_le_sum hterm).trans
-  rw [sum_add_distrib]
-  apply add_le_add (sum_le_sum_of_subset_of_nonneg (Ioc_subset_Ioc_left (Nat.zero_le _))
-    (fun _ _ _ => by positivity))
-  apply (sum_le_sum_of_subset_of_nonneg (t:=Ioc 0 n) (Ioc_subset_Ioc_left (Nat.zero_le _))
-    (fun _ _ _ => by split <;> positivity)).trans
-  rw [←sum_filter,←sum_mul,mul_comm]
-  exact mul_le_mul_of_nonneg_left (Real.le_sqrt_of_sq_le (bad_weight R n hR)) hL
-
-theorem transfer_small (D : ℕ) (Z : ℕ → ℕ) (δ : ℝ) (hδ : 0<δ) :
-    ∀ᶠ n : ℕ in atTop, |block D (Z n) n vonMangoldt -
-      blockAux (W (band n) D) (Z n) n vonMangoldt / V n| ≤ δ*n := by
-  have hlog := Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
-  have hlo : Tendsto lo atTop atTop := tendsto_nat_floor_atTop.comp (Real.tendsto_exp_atTop.comp
-    ((tendsto_rpow_atTop (by norm_num : (0:ℝ)<11/100)).comp hlog))
-  filter_upwards [cuts,hlo.eventually_ge_atTop D,reciprocal.eventually_ge_atTop 1,
-    collision_negligible (δ/2) (by positivity),linear_L1 (δ/2) (by positivity),
-    eventually_ge_atTop 2] with n hcuts hD hV hc hl hn
-  have hnreal : (1:ℝ) ≤ n := by exact_mod_cast (show 1≤n by omega)
-  have hL := Real.log_nonneg hnreal
-  have hR : 0<lowCut n := Nat.ceil_pos.mpr (pow_pos (by linarith) _)
-  have he := transfer_error D (Z n) n (lowCut n) hn hR hV (fun p hp =>
-    ⟨(mem_filter.mp hp).2,(max_le hD hcuts.1).trans_lt (mem_Ioc.mp (mem_filter.mp hp).1).1⟩)
-  linarith
-end LayersSimple
 
 open Finset ArithmeticFunction Filter
 open scoped Classical
 namespace LayersSimple
-open SquareLayers LayersExtract LayerVaughan
+open SquareLayers LayersExtract
+open OAI.LargePrimeGaps (arithmeticCutoff arithmeticCutoff_apply vaughan_identity)
 noncomputable def muNeg (h : ℕ) := -(moebius h:ℝ)
 theorem muNeg_le (h : ℕ) : |muNeg h|≤1 := by
   rw [muNeg,abs_neg]; exact_mod_cast abs_moebius_le_one (n:=h)
@@ -4979,50 +4133,6 @@ theorem plain_rows (A : Finset ℕ) (D R Z n U V : ℕ) (hD : 0 < D) (hR : 0 < R
   rw [hpoint k (mem_Ioc.mp hk).2,mul_assoc,sum_mul]
   apply sum_congr rfl; intro h _; ring
 
-theorem plain_energy (A : Finset ℕ) (D R Z n U V : ℕ) (hD : 0 < D) (hR : 0 < R)
-    (ha : ∀ a ∈ A, R ≤ a) :
-    |blockAux (plainPiece A D) Z n (thirdTerm U V)| ≤
-      Real.sqrt (((((n+2)/R/D+1:ℕ):ℝ)) * energy A R Z n U V) := by
-  rw [plain_rows A D R Z n U V hD hR ha]
-  let H := (n+2)/R
-  let J := range (H/D+1)
-  have hm : J.image (fun h => D*h) ⊆ range (H+1) := by
-    intro a hi; obtain ⟨h,hh,rfl⟩ := mem_image.mp hi
-    have hle := (Nat.le_div_iff_mul_le hD).mp (Nat.le_of_lt_succ (mem_range.mp hh))
-    exact mem_range.mpr (Nat.lt_succ_of_le (by simpa [mul_comm] using hle))
-  apply (abs_sum_le_sum_abs ..).trans
-  apply le_trans (sum_le_sum (fun h (_ : h ∈ J) => (abs_mul ..).le.trans
-    (mul_le_of_le_one_left (abs_nonneg _) (muNeg_le h))))
-  apply Real.le_sqrt_of_sq_le
-  apply sq_sum_le_card_mul_sum_sq.trans
-  simp only [sq_abs]
-  rw [show J.card=H/D+1 from card_range _]
-  apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
-  unfold energy
-  have hinj : Function.Injective (fun h : ℕ => D*h) := fun _ _ hh => Nat.eq_of_mul_eq_mul_left hD hh
-  rw [←sum_image (f:=fun j => (row A Z n U V j)^2) hinj.injOn]
-  exact sum_le_sum_of_subset_of_nonneg hm (fun _ _ _ => sq_nonneg _)
-theorem plain_bins (P : Finset ℕ) (D Z n U V : ℕ) (hD : 0<D) (hp : ∀ a ∈ P, 0<a) :
-    |blockAux (W P D) Z n (thirdTerm U V)| ≤ binCost P D Z n U V := by
-  classical
-  have hs (k : ℕ) : W P D k = ∑ j ∈ P.image (Nat.log 2), plainPiece (bin P j) D k := by
-    by_cases hd : D ∣ k+2
-    · simp only [plainPiece,ite_eq_left hd,bin]
-      rw [sum_fiberwise_of_maps_to (fun a (hh : a ∈ P) => mem_image_of_mem _ hh)]
-      unfold W simple divisorsIn
-      rw [ite_eq_left hd,sum_filter]; rfl
-    · simp [W,plainPiece,hd]
-  unfold blockAux binCost
-  simp_rw [hs,sum_mul]
-  rw [sum_comm]
-  apply (abs_sum_le_sum_abs ..).trans
-  apply sum_le_sum; intro j _
-  apply plain_energy (bin P j) D (2^j) Z n U V hD (by positivity)
-  intro a ha
-  obtain ⟨h,he⟩ := mem_filter.mp ha
-  rw [←he]
-  exact Nat.pow_log_le_self _ (hp a h).ne'
-
 theorem plain_decompose (w : ℕ → ℝ) (Z n U V : ℕ) (hU : U ≤ n/2) :
     blockAux w Z n vonMangoldt =
     blockAux w Z n (firstTerm V) - blockAux w Z n (secondTerm U V) + blockAux w Z n (thirdTerm U V) := by
@@ -5041,7 +4151,6 @@ theorem plain_decompose (w : ℕ → ℝ) (Z n U V : ℕ) (hU : U ≤ n/2) :
   ring
 
 end LayersSimple
-
 
 namespace ShiftedLayers
 theorem residue_support (D M t : ℕ) (hr : Nat.Coprime t M) :
@@ -5066,11 +4175,6 @@ theorem odd_typeI (q : ℕ) (hq : Odd q) : (q+2).Coprime (2*q) := by
   exact ⟨(hq.add_even (by decide : Even 2)).coprime_two_right,
     Nat.coprime_self_add_left.mpr hq.coprime_two_left⟩
 
-theorem auxiliary_support {d n p : ℕ} (hd : d^2 ∣ n) (hp : p.Prime) (hl : ¬ p ∣ d) :
-    p ∣ n / d^2 ↔ p ∣ n := by
-  have h : ¬ p ∣ d^2 := fun h => hl (hp.dvd_of_dvd_pow h)
-  conv_rhs => rw [← Nat.mul_div_cancel' hd]
-  exact ⟨fun hj => dvd_mul_of_dvd_right hj _, fun hj => (hp.dvd_mul.mp hj).resolve_left h⟩
 end ShiftedLayers
 
 open Finset ArithmeticFunction Filter
@@ -5150,7 +4254,8 @@ end LayersAPCut
 open Finset ArithmeticFunction Filter
 open scoped Classical
 namespace LayersTypeICuts
-open SquareLayers LayersSimple LayersAPCut LayerVaughan
+open SquareLayers LayersSimple LayersAPCut
+open OAI.LargePrimeGaps (arithmeticCutoff)
 theorem odd_mod (m k : ℕ) (hm : Odd m) :
     (Odd k ∧ m ∣ k) ↔ k ≡ m [MOD 2*m] := by
   constructor
@@ -5231,13 +4336,14 @@ end LayersTypeICuts
 open Finset Filter ArithmeticFunction
 open scoped Classical
 namespace LayersTypeICuts
-open LayersSimple SquareLayers LayersAPCut LayerVaughan
+open LayersSimple SquareLayers LayersAPCut
+open OAI.LargePrimeGaps (arithmeticCutoff arithmeticCutoff_apply)
 noncomputable def S (P : Finset ℕ) (D Z l u q : ℕ) :=
   ∑ r ∈ Z.factorial.divisors, (moebius r:ℝ)*primitiveCut P D l u (q.lcm r)
 noncomputable def b (P : Finset ℕ) (D Z q k : ℕ) :=
   if q ∣ k then W P D k * rough Z k else 0
 
-theorem abel (l n : ℕ) (w f : ℕ → ℝ) :
+private theorem sum_Ioc_by_parts {R : Type*} [CommRing R] (l n : ℕ) (w f : ℕ → R) :
     (∑ k ∈ Ioc l n,w k*f k) = w n*(∑ k ∈ Ioc l n,f k) -
       ∑ t ∈ Ico l n,(w (t+1)-w t)*(∑ k ∈ Ioc l t,f k) := by
   have hprefix (t : ℕ) (ht : t ∈ Ico l n) :
@@ -5255,6 +4361,11 @@ theorem abel (l n : ℕ) (w f : ℕ → ℝ) :
       ext t; simp only [mem_filter,mem_Ico]; have := (mem_Ioc.mp hk).1; omega
     rw [he,sum_Ico_sub _ (mem_Ioc.mp hk).2]
   rw [hh]; ring
+
+theorem abel (l n : ℕ) (w f : ℕ → ℝ) :
+    (∑ k ∈ Ioc l n,w k*f k) = w n*(∑ k ∈ Ioc l n,f k) -
+      ∑ t ∈ Ico l n,(w (t+1)-w t)*(∑ k ∈ Ioc l t,f k) :=
+  sum_Ioc_by_parts l n w f
 
 theorem first_expand (P : Finset ℕ) (D Z n V : ℕ) :
     blockAux (W P D) Z n (firstTerm V) =
@@ -5371,7 +4482,8 @@ end LayersTypeICuts
 open Finset ArithmeticFunction
 open scoped Classical
 namespace LayersFullRow
-open SquareLayers LayerVaughan
+open SquareLayers
+open OAI.LargePrimeGaps (arithmeticCutoff vaughanSecondCoefficient vaughanSecondCoefficient_zero_of_le)
 noncomputable def explicitRow (A : Finset ℕ) (j Z n U V : ℕ) : ℝ :=
   ∑ p ∈ ((Ioc 0 n) ×ˢ (Ioc 0 n)).filter
       (fun p => n/2 < p.1*p.2 ∧ p.1*p.2 ≤ n ∧ V < p.1 ∧ U < p.2),
@@ -5421,11 +4533,6 @@ theorem row_formula (A : Finset ℕ) (j Z n U V : ℕ) : row A Z n U V j = expli
       · simp [vaughanSecondCoefficient_zero_of_le hb,not_lt_of_ge hb]
       · simp [ha,lt_of_not_ge ha,lt_of_not_ge hb]
 
-noncomputable def cost (P : Finset ℕ) (D Z n U V : ℕ) :=
-  ∑ i ∈ P.image (Nat.log 2),Real.sqrt (((((n+2)/(2^i)/D+1:ℕ):ℝ)) *
-    ∑ j ∈ range ((n+2)/(2^i)+1),(explicitRow (bin P i) j Z n U V)^2)
-theorem cost_eq (P : Finset ℕ) (D Z n U V : ℕ) : binCost P D Z n U V=cost P D Z n U V := by
-  simp only [binCost,energy,row_formula,cost]
 end LayersFullRow
 
 open Finset ArithmeticFunction Filter
@@ -5469,14 +4576,6 @@ theorem weight (P : Finset ℕ) (D k : ℕ) : |W P D k| ≤ multiplicity P D k :
   · simp only [atom,ite_eq_left h,abs_neg]; exact_mod_cast abs_moebius_le_one (n:=(k+2)/(D*p))
   · simp [atom,h]
 
-theorem cut_error (P : Finset ℕ) (D Z l u q R : ℕ) (hZ : 2≤Z) :
-    |(∑ r ∈ Z.factorial.divisors, (moebius r:ℝ)*LayersTypeICuts.primitiveCut P D l u (q.lcm r)) -
-       (∑ k ∈ (Ioc l u).filter (fun k => q ∣ k), W P D k*(trunc (hits Z k) R:ℝ))| ≤
-       ∑ k ∈ (Ioc l u).filter (fun k => q ∣ k),multiplicity P D k*((hits Z k).choose (R+1):ℝ) := by
-  rw [←LayersTypeICuts.sifted_cut _ _ _ _ _ _ hZ,←sum_filter,←sum_sub_distrib]
-  apply (abs_sum_le_sum_abs ..).trans; apply sum_le_sum; intro k _
-  rw [←mul_sub,abs_mul]
-  exact mul_le_mul (weight ..) (point ..) (abs_nonneg _) ((abs_nonneg _).trans (weight ..))
 end LayersTruncated
 
 open Finset
@@ -5537,31 +4636,11 @@ theorem mult_le (P : Finset ℕ) (D k : ℕ) (hP : ∀ p ∈ P,p.Prime) :
   exact (by simpa using hprod : 2^(k+2).primeFactors.card ≤ ∏ p ∈ (k+2).primeFactors,p).trans
     (Nat.le_of_dvd (by omega) (Nat.prod_primeFactors_dvd _))
 
-theorem tail (P : Finset ℕ) (D Z l u q R : ℕ) (hZ : 2≤Z) (hP : ∀ p ∈ P,p.Prime)
-    (hq : q.Coprime Z.factorial) :
-    |LayersTypeICuts.S P D Z l u q -
-       (∑ k ∈ (Ioc l u).filter (fun k => q ∣ k), W P D k*(trunc (hits Z k) R:ℝ))| ≤
-       Nat.log 2 (u+2) * ((∑ T ∈ Z.factorial.primeFactors.powersetCard (R+1),
-           u/(q*(∏ p ∈ T,p)) : ℕ):ℝ) := by
-  apply (cut_error P D Z l u q R hZ).trans
-  rw [←rank_count _ _ _ _ hq,Nat.cast_sum,mul_sum]
-  apply (sum_le_sum (g:=fun k => (Nat.log 2 (u+2):ℝ)*((hits Z k).choose (R+1):ℝ)) _).trans
-  · apply sum_le_sum_of_subset_of_nonneg (filter_subset_filter _ (Ioc_subset_Ioc_left (Nat.zero_le l)))
-    intro _ _ _; positivity
-  · intro k hk; apply mul_le_mul_of_nonneg_right _ (Nat.cast_nonneg _)
-    exact (mult_le P D k hP).trans (Nat.cast_le.mpr (Nat.log_mono_right (by have := (mem_Ioc.mp (mem_filter.mp hk).1).2; omega)))
 end LayersTruncated
 
-
 /-!
-# Lower bound for the initial Farey sieve (HD-8011)
-
-We partition the odd sieving primes into blocks with adjacent square-root
-cutoffs. An even Bonferroni expansion and the first omitted term in one block
-at a time give a lower sieve. A fixed exponential tilt controls the sum of
-the first omitted factorial tails for ranks growing with U and the block index.
-Squarefree intersection counts and an explicit support bound pay for rounding.
-The proof compares both losses with the terminal product at sqrt(n).
+The finite sieve estimates below come from the lower bound for the initial
+Farey sieve (HD-8011).
 
 The finite upper expansions and the elementary Legendre identities adapt
 material by Sushaan Kandukoori (copyright 2026, Apache-2.0):
@@ -5569,28 +4648,11 @@ material by Sushaan Kandukoori (copyright 2026, Apache-2.0):
 The full-window intersection count, the terminal floor, and real-product
 comparison helpers are reused from this project's Apache-2.0 sources
 FareyFullSieveRemainder, FareySieveTerminalFloor and FareySieveCutoffRatio.
-The final statement is the frozen task statement.
 -/
 
 /- Adapted from ErdosStraus/Estimates/BrunHooley.lean (Apache-2.0),
    sushaan-k/erdos-straus-lean, revision f6c99eaaca6ec7a7226a7a16bef1cd2b09e36660.
    This excerpt retains the finite combinatorial identities and omits the progression application. -/
-
-lemma fareyProdLe {ι : Type*} {s : Finset ι} {f g : ι → ℝ}
-    (hf0 : ∀ i ∈ s, 0 ≤ f i) (hfg : ∀ i ∈ s, f i ≤ g i) :
-    ∏ i ∈ s, f i ≤ ∏ i ∈ s, g i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha, Finset.prod_insert ha]
-    have h1 : ∏ i ∈ s, f i ≤ ∏ i ∈ s, g i :=
-      ih (fun i hi => hf0 i (by simp [hi])) (fun i hi => hfg i (by simp [hi]))
-    have h2 : (0:ℝ) ≤ ∏ i ∈ s, f i := Finset.prod_nonneg (fun i hi => hf0 i (by simp [hi]))
-    have h3 : f a ≤ g a := hfg a (by simp)
-    have h4 : (0:ℝ) ≤ f a := hf0 a (by simp)
-    have h5 : (0:ℝ) ≤ g a := le_trans h4 h3
-    exact mul_le_mul h3 h1 h2 h5
 
 lemma fareyProdOne {ι : Type*} {s : Finset ι} {f : ι → ℝ}
     (h0 : ∀ i ∈ s, 0 ≤ f i) (h1 : ∀ i ∈ s, f i ≤ 1) : ∏ i ∈ s, f i ≤ 1 := by
@@ -5609,20 +4671,6 @@ lemma fareyProdOne {ι : Type*} {s : Finset ι} {f : ι → ℝ}
 namespace ErdosStraus.RoughEstimates
 
 open scoped BigOperators
-
-section
-
-open scoped Classical
-
-variable {ι α : Type*} [DecidableEq ι] [DecidableEq α]
-
-/-- The number of `n ∈ A` with `hit i n` for every `i ∈ u`. -/
-noncomputable def intersectionCount (A : Finset α) (hit : ι → α → Prop)
-    (u : Finset ι) : ℝ := by
-  classical
-  exact ((A.filter (fun n => ∀ i ∈ u, hit i n)).card : ℝ)
-
-end
 
 /-! ## Bonferroni inequalities -/
 
@@ -5878,19 +4926,6 @@ theorem odd_error (P : Finset ℕ) (D Z l u q R : ℕ) (hZ : 2≤Z) :
     · simpa [hk] using point Z k R
     · rw [LayersTypeICuts.rough_expansion _ _ hZ,ite_eq_right hk,ite_eq_right hk]; simp
   exact mul_le_mul (weight ..) hh (abs_nonneg _) ((abs_nonneg _).trans (weight ..))
-theorem odd_tail (P : Finset ℕ) (D Z l u q R : ℕ) (hZ : 2≤Z) (hP : ∀ p ∈ P,p.Prime)
-    (hq : q.Coprime Z.factorial) :
-    |LayersTypeICuts.S P D Z l u q -
-       (∑ k ∈ (Ioc l u).filter (fun k => q ∣ k), W P D k*(if Odd k then (trunc (hits Z k) R:ℝ) else 0))| ≤
-       Nat.log 2 (u+2) * ((∑ T ∈ Z.factorial.primeFactors.powersetCard (R+1),
-           u/(q*(∏ p ∈ T,p)) : ℕ):ℝ) := by
-  apply (odd_error P D Z l u q R hZ).trans
-  rw [←rank_count _ _ _ _ hq,Nat.cast_sum,mul_sum]
-  apply (sum_le_sum (g:=fun k => (Nat.log 2 (u+2):ℝ)*((hits Z k).choose (R+1):ℝ)) _).trans
-  · apply sum_le_sum_of_subset_of_nonneg (filter_subset_filter _ (Ioc_subset_Ioc_left (Nat.zero_le l)))
-    intro _ _ _; positivity
-  · intro k hk; apply mul_le_mul_of_nonneg_right _ (Nat.cast_nonneg _)
-    exact (mult_le P D k hP).trans (Nat.cast_le.mpr (Nat.log_mono_right (by have := (mem_Ioc.mp (mem_filter.mp hk).1).2; omega)))
 end LayersTruncated
 
 open Finset ArithmeticFunction Filter
@@ -5947,7 +4982,7 @@ theorem cut_short (P : Finset ℕ) (D Z l u q R : ℕ) (hq : q.Coprime Z.factori
   all_goals first | apply sum_congr rfl | symm; apply sum_eq_zero
   all_goals intro T hT; have hc := hq.of_dvd_right (value_dvd hT)
   all_goals have hh : q*value T ∣ k ↔ q ∣ k ∧ value T ∣ k := ⟨fun h => ⟨(dvd_mul_right ..).trans h,(dvd_mul_left ..).trans h⟩,fun h => hc.mul_dvd_of_dvd_of_dvd h.1 h.2⟩
-  all_goals by_cases ht : value T ∣ k <;> simp [ho,hqk,ht,hh,mul_comm]
+  all_goals by_cases ht : value T ∣ k <;> simp [hqk,ht,hh,mul_comm]
 end LayersShort
 
 open Finset Filter ArithmeticFunction
@@ -5993,36 +5028,6 @@ theorem primitive_le (P : Finset ℕ) (D l u n m : ℕ) (hD : 0<D) (hp : ∀ p �
     · rw [hh.1 hc,abs_zero]; positivity
   · rw [primitiveCut,ite_eq_right hm,abs_zero]; positivity
 
-theorem B_le (P : Finset ℕ) (D Z n q R : ℕ) (hD : 0<D) (hZ : 2≤Z) (hp : ∀ p ∈ P,p.Prime) :
-    B P D Z n q ≤ (∑ T ∈ small Z R,∑ p ∈ P,2*(error ((n+2)/(D*p)) (2*(q*value T)):ℝ)) +
-      Nat.log 2 (n+2) * ((n:ℝ)/q * (∑ p ∈ Z.factorial.primeFactors,(p:ℝ)⁻¹)^(R+1)/(R+1).factorial) := by
-  let rhs := (∑ T ∈ small Z R,∑ p ∈ P,2*(error ((n+2)/(D*p)) (2*(q*value T)):ℝ)) +
-      Nat.log 2 (n+2) * ((n:ℝ)/q * (∑ p ∈ Z.factorial.primeFactors,(p:ℝ)⁻¹)^(R+1)/(R+1).factorial)
-  have hpos : 0≤rhs := by dsimp [rhs]; positivity
-  change B P D Z n q ≤ (⟨rhs,hpos⟩:NNReal).val
-  unfold B; apply NNReal.coe_le_coe.mpr; apply Finset.sup_le; intro t ht
-  change |S P D Z (n/2) t q| ≤ rhs
-  have ht := (mem_Icc.mp ht).2
-  by_cases hq : q.Coprime Z.factorial
-  · have he := odd_tail P D Z (n/2) t q R hZ hp hq
-    rw [cut_short _ _ _ _ _ _ _ hq] at he
-    have hg := abs_add_le (S P D Z (n/2) t q - ∑ T ∈ small Z R,(-1:ℝ)^T.card*primitiveCut P D (n/2) t (q*value T)) (∑ T ∈ small Z R,(-1:ℝ)^T.card*primitiveCut P D (n/2) t (q*value T))
-    rw [sub_add_cancel] at hg
-    have hh : |∑ T ∈ small Z R,(-1:ℝ)^T.card*primitiveCut P D (n/2) t (q*value T)| ≤ ∑ T ∈ small Z R,∑ p ∈ P,2*(error ((n+2)/(D*p)) (2*(q*value T)):ℝ) := by
-      apply (abs_sum_le_sum_abs ..).trans; apply sum_le_sum; intro T _
-      rw [abs_mul,abs_pow,abs_neg,abs_one,one_pow,one_mul]
-      exact primitive_le P D (n/2) t n _ hD (fun p h => (hp p h).pos) (Nat.div_le_self ..) ht
-    have hf := floor_bound Z t q (R+1)
-    have hfloor := mul_le_mul (Nat.cast_le.mpr (Nat.log_mono_right (Nat.add_le_add_right ht 2)) : (Nat.log 2 (t+2):ℝ)≤Nat.log 2 (n+2)) hf (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-    have hratio : (t:ℝ)/q ≤ (n:ℝ)/q := by gcongr
-    dsimp only [rhs]; apply hg.trans ((add_le_add (he.trans hfloor) hh).trans _)
-    rw [add_comm]; gcongr
-  · have hz : S P D Z (n/2) t q=0 := by
-      unfold S; rw [←sifted_cut _ _ _ _ _ _ hZ]; apply sum_eq_zero; intro k _
-      by_cases hd : q ∣ k
-      · simp [hd,rough,show ¬k.Coprime Z.factorial from fun h => hq (h.of_dvd_left hd)]
-      · simp [hd]
-    rw [hz,abs_zero]; exact hpos
 end LayersBVTarget
 
 open Finset ArithmeticFunction Filter
@@ -6167,110 +5172,15 @@ theorem ranges (D : ℕ) :
     apply Real.exp_le_exp.mpr
     change Real.log D+(L n)^((19:ℝ)/100)≤L n*(1/100)
     linarith
-theorem Y_range (D : ℕ) (hD : 0<D) :
-    ∀ᶠ n : ℕ in atTop, ∀ p ∈ band n,
-      let Y := (n+2)/(D*p)
-      (n:ℝ)^((97:ℝ)/100) ≤ Y ∧ (2*((U n)*(U n)*(Z n)^R n):ℕ) ≤ (Y:ℝ)^((9:ℝ)/20) := by
-  have ht := tendsto_natCast_atTop_atTop (R:=ℝ)
-  filter_upwards [ranges D,eventually_ge_atTop 10,ht.eventually (power 2 (97/100) (99/100) (by norm_num)),
-    ht.eventually (power 2 (41/100) ((97/100)*(9/20)) (by norm_num))] with n hh hn h₁ h₂
-  intro p hp
-  have hp0 := (mem_filter.mp hp).2.pos
-  let Y := (n+2)/(D*p)
-  have hnn : 1≤(n:ℝ) := by exact_mod_cast (show 1≤n by omega)
-  have hn0 : (0:ℝ)<n := zero_lt_one.trans_le hnn
-  have hDp : (D*p:ℕ)≤(n:ℝ)^((1:ℝ)/100) := by
-    push_cast
-    exact (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (mem_Ioc.mp (mem_filter.mp hp).1).2) (Nat.cast_nonneg _)).trans hh.2
-  have hY : (n:ℝ)^((97:ℝ)/100)≤Y := by
-    have hlt : n < (Y+1)*(D*p) := Nat.lt_of_le_of_lt (by omega : n≤n+2) (by simpa [Y,Nat.mul_comm] using Nat.lt_mul_div_succ (n+2) (Nat.mul_pos hD hp0))
-    have hlt' : (n:ℝ)<(Y+1)*(D*p:ℕ) := by exact_mod_cast hlt
-    have he : (n:ℝ)^((99:ℝ)/100)*(n:ℝ)^((1:ℝ)/100)=n := by rw [←Real.rpow_add hn0]; norm_num
-    have hlt'' := hlt'.trans_le (mul_le_mul_of_nonneg_left hDp (by positivity))
-    nth_rw 1 [←he] at hlt''
-    have hy := (mul_lt_mul_iff_left₀ (Real.rpow_pos_of_pos hn0 ((1:ℝ)/100))).mp hlt''
-    have h1 := Real.one_le_rpow hnn (by norm_num : (0:ℝ)≤97/100)
-    change 2*(n:ℝ)^((97:ℝ)/100)≤(n:ℝ)^((99:ℝ)/100) at h₁
-    linarith
-  refine ⟨hY,?_⟩
-  have hu := (upper n hn).1
-  have hh' := mul_le_mul (mul_le_mul hu hu (Nat.cast_nonneg _) (Real.rpow_pos_of_pos hn0 _).le) hh.1
-    (Nat.cast_nonneg _) (by positivity)
-  push_cast at hh' ⊢
-  rw [←Real.rpow_add hn0,←Real.rpow_add hn0,show (1:ℝ)/5+1/5+1/100=41/100 by norm_num] at hh'
-  apply (mul_le_mul_of_nonneg_left hh' (by norm_num : (0:ℝ)≤2)).trans
-  apply h₂.trans
-  rw [Real.rpow_mul hn0.le]; exact Real.rpow_le_rpow (Real.rpow_pos_of_pos hn0 _).le hY (by norm_num)
 end LayersScale
 
 open Finset Filter ArithmeticFunction
 open scoped Classical
-namespace LayersBudget
-open LayersShort LayersTypeICuts LayersTruncated LayersSimple LayersAPCut SquareLayers LayersScale LayersBVTarget LayersBand
-theorem factor_tail :
-    ∀ᶠ n : ℕ in atTop, (∑ p ∈ (Z n).factorial.primeFactors,(p:ℝ)⁻¹)^(R n+1)/
-      ((R n+1).factorial:ℝ) ≤ 1/(1+L n)^8 := by
-  have hlog := (isLittleO_log_rpow_atTop (by norm_num : (0:ℝ)<1/2)).bound (by norm_num : (0:ℝ)<1/100)
-  filter_upwards [eventually_ge_atTop 10,log_top.eventually_ge_atTop (2:ℝ),
-    log_top.eventually (power 16 (24/100) (1/2) (by norm_num)),log_top.eventually hlog,
-    ((tendsto_rpow_atTop (by norm_num : (0:ℝ)<1/2)).comp log_top).eventually_ge_atTop 100] with n hn hL hh hlog hb
-  let H := ∑ p ∈ (Z n).factorial.primeFactors,(p:ℝ)⁻¹
-  let k := R n+1
-  let l := L n
-  change 2≤l at hL
-  change 16*l^((24:ℝ)/100)≤l^((1:ℝ)/2) at hh
-  change 100≤l^((1:ℝ)/2) at hb
-  have h1 : 1≤l := by linarith
-  have hp : 0<l := by linarith
-  have hZ := (LayersTypeICuts.parameters n hn).1
-  have hH : H≤1+l^((24:ℝ)/100) := by
-    have hsub : (Z n).factorial.primeFactors ⊆ Icc 1 (Z n) := fun p h =>
-      mem_Icc.mpr ⟨(Nat.prime_of_mem_primeFactors h).pos,(Nat.prime_of_mem_primeFactors h).dvd_factorial.mp (Nat.dvd_of_mem_primeFactors h)⟩
-    apply (sum_le_sum_of_subset_of_nonneg hsub (fun p _ _ => inv_nonneg.mpr (Nat.cast_nonneg p))).trans
-    have he : (∑ p ∈ Icc 1 (Z n),(p:ℝ)⁻¹) = (harmonic (Z n):ℝ) := by simp [harmonic_eq_sum_Icc]
-    rw [he]; apply (harmonic_le_one_add_log _).trans
-    exact add_le_add_right ((Real.log_le_iff_le_exp (by exact_mod_cast (show 0<Z n by change 2≤Z n at hZ; omega))).mpr (LayersScale.upper n hn).2) 1
-  have hH0 : 0≤H := sum_nonneg fun p _ => inv_nonneg.mpr (Nat.cast_nonneg p)
-  have hk : l^((1:ℝ)/2) ≤ (k:ℝ) := (Nat.le_ceil _).trans (by dsimp [k,R,l]; push_cast; linarith)
-  have hlog' : Real.log l ≤ (1/100)*l^((1:ℝ)/2) := by
-    change ‖Real.log l‖≤1/100*‖l^((1:ℝ)/2)‖ at hlog
-    simpa only [Real.norm_eq_abs,abs_of_nonneg (Real.log_nonneg h1),abs_of_nonneg (Real.rpow_pos_of_pos hp _).le] using hlog
-  have hlog2 : Real.log (1+l)≤1+Real.log l := by
-    apply (Real.log_le_log (by linarith) (by linarith : 1+l≤2*l)).trans
-    rw [Real.log_mul (by norm_num) hp.ne']; linarith [Real.log_two_lt_d9]
-  have hh' : 2*H-(k:ℝ)*Real.log 2 ≤ -(8*Real.log (1+l)) := by
-    have hhalf : 1/2≤Real.log 2 := by linarith [Real.log_two_gt_d9]
-    linarith [mul_le_mul_of_nonneg_left hhalf (Nat.cast_nonneg (α:=ℝ) k)]
-  change H^k/(k.factorial:ℝ)≤1/(1+l)^8
-  calc
-    _ ≤ Real.exp (2*H)/(2:ℝ)^k := by
-      apply (le_div_iff₀ (by positivity)).mpr
-      convert Real.pow_div_factorial_le_exp (2*H) (mul_nonneg (by norm_num) hH0) k using 1; rw [mul_pow]; ring
-    _ = Real.exp (2*H-(k:ℝ)*Real.log 2) := by rw [Real.exp_sub,Real.exp_nat_mul,Real.exp_log (by norm_num : (0:ℝ)<2)]
-    _ ≤ Real.exp (-(8*Real.log (1+l))) := Real.exp_le_exp.mpr hh'
-    _ = _ := by rw [Real.exp_neg,show (8:ℝ)=((8:ℕ):ℝ) by norm_num,Real.exp_nat_mul,Real.exp_log (by positivity),one_div]
-
-theorem combined (P : Finset ℕ) (D Z n Q R : ℕ) (hD : 0<D) (hZ : 2≤Z) (hp : ∀ p ∈ P,p.Prime)
-    (hcut : ∀ p ∈ P,Q*Z^R≤(n+2)/(D*p)) :
-    (∑ q ∈ Icc 1 Q,B P D Z n q) ≤
-      (∑ p ∈ P,2*Real.sqrt (2*((n+2)/(D*p):ℕ)*(harmonic (Q*Z^R):ℝ)^4*
-        total ((n+2)/(D*p)) (2*(Q*Z^R)))) +
-      (Nat.log 2 (n+2):ℝ)*n*((∑ p ∈ Z.factorial.primeFactors,(p:ℝ)⁻¹)^(R+1)/(R+1).factorial)*(harmonic Q:ℝ) := by
-  apply (sum_le_sum (fun q _ => B_le P D Z n q R hD hZ hp)).trans
-  rw [sum_add_distrib]; apply add_le_add
-  · simp_rw [sum_comm (s:=small Z R) (t:=P)]; rw [sum_comm]
-    apply sum_le_sum; intro p h
-    simp_rw [←mul_sum]; apply mul_le_mul_of_nonneg_left _ (by norm_num)
-    exact (group Q Z R (by omega) (fun m => (error ((n+2)/(D*p)) (2*m):ℝ)) (fun _ => NNReal.coe_nonneg _)).trans (weighted _ _ (hcut _ h))
-  · have he (q : ℕ) : (Nat.log 2 (n+2):ℝ)*(n/q*((∑ p ∈ Z.factorial.primeFactors,(p:ℝ)⁻¹)^(R+1))/(R+1).factorial) =
-        ((Nat.log 2 (n+2):ℝ)*n*((∑ p ∈ Z.factorial.primeFactors,(p:ℝ)⁻¹)^(R+1)/(R+1).factorial))*(q:ℝ)⁻¹ := by ring
-    simp_rw [he]; rw [←mul_sum]; simp [harmonic_eq_sum_Icc]
-end LayersBudget
 
 open Finset Filter ArithmeticFunction
 open scoped Classical
 namespace LayersConditional
-open LayersScale LayersBudget LayersBand LayersBVTarget LayersTypeICuts LayersTruncated SquareLayers
+open LayersScale LayersBand LayersBVTarget LayersTypeICuts LayersTruncated SquareLayers
 def MobiusBV : Prop := ∀ᶠ Y : ℕ in atTop,
   total Y ⌊(Y:ℝ)^((9:ℝ)/20)⌋₊ ≤ (Y:ℝ)/(1+Real.log Y)^12
 theorem total_mono (Y : ℕ) {K M : ℕ} (h : K≤M) : total Y K ≤ total Y M :=
@@ -6289,96 +5199,7 @@ theorem root_saving (Y K : ℕ) (hY : 1≤Y) (hK : K≤Y)
   have he : (2*(Y:ℝ)*l^4*(Y/l^12)) ≤ (2*Y/l^4)^2 := by field_simp; nlinarith [sq_nonneg (Y:ℝ)]
   have hr := Real.sqrt_le_iff.mpr ⟨(by positivity : 0≤2*Y/l^4),ha.trans he⟩
   change _ ≤ 4*Y/l^4; exact (mul_le_mul_of_nonneg_left hr (by norm_num : (0:ℝ)≤2)).trans_eq (by ring)
-theorem denominator (D : ℕ) (hD : 0<D) (H : MobiusBV) :
-    ∀ᶠ n : ℕ in atTop, ∀ p ∈ band n,
-      let Y := (n+2)/(D*p)
-      let K := U n * U n * Z n ^ R n
-      K≤Y ∧ 2*Real.sqrt (2*(Y:ℝ)*(harmonic K:ℝ)^4*total Y (2*K)) ≤
-        64*Y/(1+L n)^4 := by
-  obtain ⟨N,hN⟩ := eventually_atTop.mp H
-  have ht := (tendsto_rpow_atTop (by norm_num : (0:ℝ)<97/100)).comp (tendsto_natCast_atTop_atTop (R:=ℝ))
-  filter_upwards [Y_range D hD,ht.eventually_ge_atTop ((max N 1:ℕ):ℝ),eventually_ge_atTop 10] with n hy hN' hn
-  intro p hp
-  let Y := (n+2)/(D*p)
-  let K := U n*U n*Z n^R n
-  obtain ⟨hl,hu⟩ := hy p hp
-  change (n:ℝ)^((97:ℝ)/100)≤(Y:ℝ) at hl
-  change (2*K:ℕ) ≤ (Y:ℝ)^((9:ℝ)/20) at hu
-  have hNY : max N 1≤Y := by exact_mod_cast hN'.trans hl
-  have hY := (le_max_right ..).trans hNY
-  have hY1 : 1≤(Y:ℝ) := by exact_mod_cast hY
-  have hK : K≤Y := by
-    have hh := hu.trans ((Real.rpow_le_rpow_of_exponent_le hY1 (by norm_num : (9:ℝ)/20≤1)).trans_eq (Real.rpow_one _))
-    have : 2*K≤Y := by exact_mod_cast hh
-    omega
-  refine ⟨hK,(root_saving Y K hY hK ((total_mono _ (Nat.le_floor hu)).trans (hN _ ((le_max_left ..).trans hNY)))).trans ?_⟩
-  have hn0 : (0:ℝ)<n := by exact_mod_cast (show 0<n by omega)
-  have hlog := Real.log_le_log (Real.rpow_pos_of_pos hn0 _) hl
-  rw [Real.log_rpow hn0] at hlog
-  have hLn := OAI.LargePrimeGaps.log_nat_nonneg n
-  have hLy := OAI.LargePrimeGaps.log_nat_nonneg Y
-  have hh : 1+L n≤2*(1+Real.log Y) := by dsimp [L]; linarith
-  have hh' := pow_le_pow_left₀ (by dsimp [L]; positivity : 0≤1+L n) hh 4
-  have hln0 : 0<1+L n := by unfold L; positivity
-  apply (div_le_div_iff₀ (pow_pos (by linarith) 4) (pow_pos hln0 4)).mpr
-  nlinarith only [mul_le_mul_of_nonneg_left hh' (by positivity : 0≤4*(Y:ℝ))]
-theorem typeI (D : ℕ) (hD : 0<D) (H : MobiusBV) (δ : ℝ) (hδ : 0<δ) :
-    ∀ᶠ n : ℕ in atTop, 3*L n*(∑ q ∈ Icc 1 (U n*U n),B (band n) D (Z n) n q) /
-      LayersLinear.V n ≤ δ*n := by
-  filter_upwards [denominator D hD H,factor_tail,reciprocal.eventually_ge_atTop 1,
-    log_top.eventually_ge_atTop (max 2 (500/δ)),eventually_ge_atTop 10] with n hy ht hv hl hn
-  let l := 1+L n
-  let Q := U n*U n
-  let V := LayersLinear.V n
-  have hL := (le_max_left ..).trans hl
-  have hδL := (div_le_iff₀ hδ).mp ((le_max_right ..).trans hl)
-  have hl1 : 1≤l := by dsimp [l]; linarith
-  have hl0 : 0<l := zero_lt_one.trans_le hl1
-  have hV : 1≤V := hv
-  have hVp : 0<V := zero_lt_one.trans_le hV
-  have hn' : (10:ℝ)≤n := by exact_mod_cast hn
-  obtain ⟨hZ,hU,hQ⟩ := LayersTypeICuts.parameters n hn
-  have hh := combined (band n) D (Z n) n Q (R n) hD hZ (fun _ h => (mem_filter.mp h).2) (fun p hp => (hy p hp).1)
-  have hsum : (∑ p ∈ band n, ((n+2)/(D*p):ℕ):ℝ) ≤ (n+2)*V := by
-    change _ ≤ ((n:ℝ)+2)*∑ p ∈ band n,LayersAvoid.density p
-    rw [mul_sum]; apply sum_le_sum; intro p h
-    have hp := (mem_filter.mp h).2
-    have hp' : (0:ℝ)<p := by exact_mod_cast hp.pos
-    have hD' : (1:ℝ)≤D := by exact_mod_cast hD
-    apply Nat.cast_div_le.trans; push_cast
-    rw [LayersAvoid.density,←div_eq_mul_inv]
-    apply div_le_div_of_nonneg_left (by positivity) (by exact_mod_cast Nat.totient_pos.mpr hp.pos)
-    exact (Nat.cast_le.mpr (Nat.totient_le p)).trans (le_mul_of_one_le_left hp'.le hD')
-  have hs := sum_le_sum (s:=band n) (fun p hp => (hy p hp).2)
-  rw [←sum_div,←mul_sum (a:=(64:ℝ))] at hs
-  have hH : (harmonic Q:ℝ)≤l := (harmonic_le_one_add_log Q).trans (add_le_add_right
-    (OAI.LargePrimeGaps.log_nat_monotone hQ) 1)
-  have hbin : (Nat.log 2 (n+2):ℝ)≤4*l := by
-    apply (Real.natLog_le_logb ..).trans
-    rw [Real.logb,div_le_iff₀ (by positivity)]
-    have hx : (0:ℝ)<n := by linarith
-    have hx' := Real.log_le_log (by positivity : (0:ℝ)<((n+2:ℕ):ℝ)) (y:=(2:ℝ)*n) (by push_cast; linarith)
-    rw [Real.log_mul (by norm_num) hx.ne'] at hx'
-    push_cast at hx' ⊢; unfold l L; nlinarith [Real.log_two_gt_d9,Real.log_two_lt_d9,
-      mul_le_mul_of_nonneg_left (show (1:ℝ)/2 ≤ Real.log 2 by linarith [Real.log_two_gt_d9]) (show 0≤Real.log n by exact OAI.LargePrimeGaps.log_nat_nonneg _)]
-  have htail := mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_right hbin (Nat.cast_nonneg (α:=ℝ) n)) ht
-    (by positivity) (by positivity)) hH (OAI.LargePrimeGaps.harmonic_real_nonneg _) (by positivity)
-  have hmain := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hsum (by norm_num : (0:ℝ)≤64)) (pow_nonneg hl0.le 4)
-  rw [←mul_assoc 64] at hmain
-  have hcap : (∑ q ∈ Icc 1 Q,B (band n) D (Z n) n q) ≤ 140*n*V/l^2 := by
-    apply hh.trans; apply (add_le_add (hs.trans hmain) htail).trans
-    change 64*((n:ℝ)+2)*V/l^4+4*l*n*(1/l^8)*l ≤ _
-    field_simp; have h₂ : 1≤l^2 := one_le_pow₀ hl1; have h₆ : 1≤l^6 := one_le_pow₀ hl1
-    have h4 : 1≤V*l^4 := one_le_mul_of_one_le_of_one_le hV (one_le_pow₀ hl1)
-    have hA : ((n:ℝ)+2)*V*l^2 ≤ (2*n)*V*l^2 := by gcongr; linarith
-    have hB := mul_le_mul_of_nonneg_left h₂ (by positivity : 0≤(n:ℝ)*V*l^2)
-    have hC := mul_le_mul_of_nonneg_left h4 (Nat.cast_nonneg (α:=ℝ) n)
-    nlinarith only [hA,hB,hC,show 0≤(n:ℝ)*V*l^4 by positivity]
-  apply (div_le_iff₀ hVp).mpr
-  apply (mul_le_mul_of_nonneg_left hcap (by linarith : 0≤3*L n)).trans
-  field_simp; dsimp [l]; nlinarith only [hδL,mul_le_mul_of_nonneg_right hδL (by linarith : 0≤L n),hδ.le]
 end LayersConditional
-
 
 section
 open Filter
@@ -6445,15 +5266,6 @@ theorem timesLog_mobius :
   exact eq_neg_of_add_eq_zero_left hz
 
  
-set_option maxHeartbeats 13000000 in
-theorem log_mobius_prefix (X : ℕ) :
-    (∑ d ∈ Ioc 0 X, (μ d:ℝ)*Real.log d) =
-     -(∑ d ∈ Ioc 0 X, (μ d:ℝ)*Chebyshev.psi ((X/d:ℕ):ℝ)) := by
-  change (∑ d ∈ Ioc 0 X, timesLog (μ : ArithmeticFunction ℝ) d) = _
-  rw [timesLog_mobius]
-  simp only [neg_apply, sum_neg_distrib, neg_inj]
-  rw [ArithmeticFunction.sum_Ioc_mul_eq_sum_sum]
-  simp [Chebyshev.psi]
 
 end
 
@@ -7656,7 +6468,7 @@ noncomputable def mask (e : ℕ) (a : ArithmeticFunction ℝ) : ArithmeticFuncti
 theorem mask_mul (e : ℕ) (a b : ArithmeticFunction ℝ) : mask e (a*b)=mask e a*mask e b := by
   ext n
   change (if n.Coprime e then (a*b) n else 0)=_
-  simp only [ArithmeticFunction.mul_apply,←sum_ite_irrel, sum_const_zero]
+  simp only [ArithmeticFunction.mul_apply]
   by_cases he : n.Coprime e
   · rw [ite_eq_left he]; apply sum_congr rfl; intro p hp
     have hh := (Nat.mem_divisorsAntidiagonal.mp hp).1
@@ -7927,7 +6739,7 @@ theorem interval (e : ℕ) (he0 : e≠0) (Q X T k R : ℕ) (hR : 1 ≤ R)
     unfold primitiveCharacterMean; rw [sum_div]
     apply (sum_congr rfl _).le; intro q _
     rw [mul_div_assoc,sum_div,mul_sum,mul_sum]
-    apply sum_congr rfl; intro χ _; by_cases hq : 1<q.val+1 <;> simp [hq] <;> ring
+    apply sum_congr rfl; intro χ _; by_cases hq : 1<q.val+1 <;> simp [hq]
 
 theorem doubling (e : ℕ) (he0 : e≠0) (Q X T k D : ℕ) (hD : 1 ≤ D)
     (hQ : 2*D ≤ Q) (hT : 8≤T) (hX : 8≤X) (hk : X+1 ≤ 2^k) :
@@ -8013,7 +6825,7 @@ theorem orth (X q : ℕ) (hq : 0<q) : (endpoint X q:ℝ) ≤
       apply sum_congr rfl; intro n _
       have hterm (χ : DirichletCharacter ℂ q) :
           χ (c:ZMod q)⁻¹*((moebius n:ℂ)*χ (n:ZMod q)) =
-          (χ (c:ZMod q)⁻¹*χ (n:ZMod q))*(moebius n:ℂ) := by push_cast; ring
+          (χ (c:ZMod q)⁻¹*χ (n:ZMod q))*(moebius n:ℂ) := by ring
       rw [sum_congr rfl (fun χ _ => hterm χ),←sum_mul,DirichletCharacter.sum_char_inv_mul_char_eq ℂ hu]
       by_cases h : (c:ZMod q)=(n:ZMod q) <;> simp [h,eq_comm]
     have hbound : ‖∑ χ,A χ‖ ≤ ∑ χ : DirichletCharacter ℂ q,‖arithmeticCharacterSum X moebius χ‖ :=
@@ -8591,7 +7403,7 @@ theorem mobiusBV : MobiusBV := by
   have hp13 : 1≤l^13 := one_le_pow₀ hl1
   calc
     _ = (Y:ℝ)/l^36+4*Y/l^23+Y/l^24 := by field_simp; ring
-    _ ≤ (Y:ℝ)/l^23+4*Y/l^23+Y/l^23 := by gcongr <;> first | decide | exact hl1
+    _ ≤ (Y:ℝ)/l^23+4*Y/l^23+Y/l^23 := by gcongr <;> decide
     _ = 6*Y/l^23 := by ring
     _ ≤ Y/(2*l)^12 := by field_simp; linarith only [hp11]
     _ ≤ _ := by gcongr; linarith
@@ -8602,127 +7414,7 @@ open Finset ArithmeticFunction
 open scoped Classical
 namespace LayersClosedRows
 open LayersFullRow SquareLayers
-theorem cost_le_one (P : Finset ℕ) (D Z n U V : ℕ) :
-    cost P D Z n U V ≤ cost P 1 Z n U V := by
-  unfold cost
-  apply sum_le_sum
-  intro i _
-  apply Real.sqrt_le_sqrt
-  apply mul_le_mul_of_nonneg_right _ (sum_nonneg (fun _ _ => sq_nonneg _))
-  exact_mod_cast (by simpa using Nat.succ_le_succ (Nat.div_le_self ((n+2)/2^i) D) :
-    (n+2)/2^i/D+1 ≤ (n+2)/2^i/1+1)
 
-noncomputable def entry (a j Z n U V : ℕ) : ℝ :=
-  if a*j-2 ∈ Ioc (n/2) n ∧ 2 ≤ a*j then rough Z (a*j-2) * thirdTerm U V (a*j-2) else 0
-
-theorem as_entries (A : Finset ℕ) (j Z n U V : ℕ) :
-    explicitRow A j Z n U V = ∑ a ∈ A, entry a j Z n U V := by
-  classical
-  rw [←row_formula,row]
-  simp_rw [sum_mul]
-  rw [sum_comm]
-  apply sum_congr rfl
-  intro a _
-  unfold entry
-  split_ifs with h
-  · rw [sum_eq_single (a*j-2)]
-    · rw [ite_eq_left (show a*j=a*j-2+2 by omega),one_mul]
-    · intro k _ hk
-      simp [show a*j≠k+2 by omega]
-    · exact fun hn => False.elim (hn h.1)
-  · apply sum_eq_zero
-    intro k hk
-    simp [show a*j≠k+2 by rintro he; apply h; simpa [he] using hk]
-
-theorem correlation (A J : Finset ℕ) (Z n U V : ℕ) :
-    ∑ j ∈ J, (explicitRow A j Z n U V)^2 =
-      ∑ a ∈ A, ∑ b ∈ A, ∑ j ∈ J, entry a j Z n U V * entry b j Z n U V := by
-  simp_rw [as_entries,pow_two,sum_mul,mul_sum]
-  rw [sum_comm]
-  exact sum_congr rfl (fun _ _ => sum_comm)
-theorem diagonal (A J : Finset ℕ) (Z n U V : ℕ) (hP : ∀ a ∈ A, a.Prime) :
-    ∑ a ∈ A, ∑ j ∈ J, (entry a j Z n U V)^2 ≤
-      (Nat.log 2 (n+2):ℝ) * ((n:ℝ)*(1+Real.log n)^3) * (Real.log n)^2 := by
-  classical
-  let I := Ioc (n/2) n
-  let w := fun k => (rough Z k * thirdTerm U V k)^2
-  have ha (a : ℕ) (ha : a ∈ A) :
-      ∑ j ∈ J, (entry a j Z n U V)^2 ≤ ∑ k ∈ I, (if a ∣ k+2 then (1:ℝ) else 0)*w k := by
-    let S := J.filter (fun j => a*j-2 ∈ I ∧ 2≤a*j)
-    let f := fun j : ℕ => a*j-2
-    have hinj : Set.InjOn f S := by
-      intro j hj l hl hh
-      have h1 := (mem_filter.mp hj).2.2
-      have h2 := (mem_filter.mp hl).2.2
-      apply Nat.eq_of_mul_eq_mul_left (hP a ha).pos
-      dsimp [f] at hh; omega
-    calc
-      _ = ∑ j ∈ S, w (f j) := by
-        rw [sum_filter]; apply sum_congr rfl; intro j _
-        dsimp [entry,I,w,f]; split_ifs <;> simp
-      _ = ∑ k ∈ S.image f, (if a ∣ k+2 then (1:ℝ) else 0)*w k := by
-        rw [sum_image hinj]; apply sum_congr rfl; intro j hj
-        have h2 := (mem_filter.mp hj).2.2
-        have he : f j+2=a*j := by dsimp [f]; omega
-        rw [he,ite_eq_left (dvd_mul_right a j),one_mul]
-      _ ≤ _ := by
-        apply sum_le_sum_of_subset_of_nonneg
-        · intro k hk; obtain ⟨j,hj,rfl⟩ := mem_image.mp hk; exact (mem_filter.mp hj).2.1
-        · intro k _ _; dsimp [w]; split <;> positivity
-  apply (sum_le_sum ha).trans
-  rw [sum_comm]
-  calc
-    _ ≤ ∑ k ∈ I, (Nat.log 2 (n+2):ℝ) * ((k.divisors.card:ℝ)^2 * (Real.log n)^2) := by
-      apply sum_le_sum; intro k hk
-      rw [←sum_mul]
-      have hm := LayersTruncated.mult_le A 1 k hP
-      simp only [LayersTruncated.multiplicity,one_mul] at hm
-      have hkn := (mem_Ioc.mp hk).2
-      have hlog := Nat.log_mono_right (b:=2) (Nat.add_le_add_right hkn 2)
-      apply mul_le_mul (hm.trans (by exact_mod_cast hlog)) _ (sq_nonneg _) (by positivity)
-      have ht := (third_bound U V k).trans (mul_le_mul_of_nonneg_left
-        (OAI.LargePrimeGaps.log_nat_monotone hkn) (Nat.cast_nonneg _))
-      have hr : |rough Z k|≤1 := by unfold rough; split <;> norm_num
-      have hb := (mul_le_mul hr ht (abs_nonneg _) zero_le_one)
-      rw [one_mul,←abs_mul] at hb
-      simpa only [w,sq_abs,mul_pow] using (pow_le_pow_left₀ (abs_nonneg _) hb 2)
-    _ ≤ _ := by
-      simp_rw [←mul_assoc]; rw [←sum_mul,←mul_sum]
-      apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
-      rw [mul_assoc]
-      apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
-      exact (sum_le_sum_of_subset_of_nonneg (Ioc_subset_Ioc_left (Nat.zero_le _)) (fun _ _ _ => sq_nonneg _)).trans
-        (OAI.Problem337.DivisorSquareMean.sum_card_divisors_sq_le_log n)
-noncomputable def diag (A J : Finset ℕ) (Z n U V : ℕ) : ℝ :=
-  ∑ a ∈ A, ∑ j ∈ J, (entry a j Z n U V)^2
-noncomputable def off (A J : Finset ℕ) (Z n U V : ℕ) : ℝ :=
-  ∑ a ∈ A, ∑ b ∈ A.erase a, ∑ j ∈ J, entry a j Z n U V * entry b j Z n U V
-theorem split_energy (A J : Finset ℕ) (Z n U V : ℕ) :
-    ∑ j ∈ J, (explicitRow A j Z n U V)^2 = diag A J Z n U V + off A J Z n U V := by
-  rw [correlation,diag,off,←sum_add_distrib]
-  apply sum_congr rfl; intro a ha
-  simp only [pow_two]
-  exact (add_sum_erase A _ ha).symm
-noncomputable def rootSum (f : Finset ℕ → Finset ℕ → ℕ → ℕ → ℕ → ℕ → ℝ)
-    (P : Finset ℕ) (Z n U V : ℕ) :=
-  ∑ i ∈ P.image (Nat.log 2), let H := (n+2)/2^i+1
-    Real.sqrt ((H:ℝ) * f (bin P i) (range H) Z n U V)
-
-theorem sqrt_add (x y : ℝ) : Real.sqrt (x+y) ≤ Real.sqrt x+Real.sqrt y := by
-  have h (z : ℝ) : z ≤ Real.sqrt z ^ 2 := by
-    by_cases hz : 0≤z
-    · rw [Real.sq_sqrt hz]
-    · exact (le_of_not_ge hz).trans (sq_nonneg _)
-  apply Real.sqrt_le_iff.mpr ⟨by positivity,?_⟩
-  nlinarith only [h x,h y,mul_nonneg (Real.sqrt_nonneg x) (Real.sqrt_nonneg y)]
-
-theorem cost_split (P : Finset ℕ) (Z n U V : ℕ) :
-    cost P 1 Z n U V ≤ rootSum diag P Z n U V + rootSum off P Z n U V := by
-  unfold cost rootSum
-  rw [←sum_add_distrib]
-  apply sum_le_sum; intro i hi
-  simp only [Nat.div_one,split_energy,mul_add]
-  exact sqrt_add ..
 open Filter LayersBand
 theorem log_bound (n : ℕ) (hn : 2≤n) :
     (Nat.log 2 (n+2):ℝ) ≤ 4*(1+Real.log n) := by
@@ -8734,71 +7426,6 @@ theorem log_bound (n : ℕ) (hn : 2≤n) :
   norm_num only [Nat.cast_ofNat] at *
   nlinarith only [h,Real.log_two_lt_d9,Real.log_two_gt_d9,
     mul_nonneg (OAI.LargePrimeGaps.log_nat_nonneg n) (show 0≤Real.log 2-1/2 by linarith [Real.log_two_gt_d9])]
-theorem diag_total (n Z U V : ℕ) (hn : 2≤n) (hlo : lowCut n ≤ lo n) (hhi : hi n ≤ n) :
-    rootSum diag (band n) Z n U V ≤ 40*n := by
-  classical
-  let l := 1+Real.log n
-  have hl : 1≤l := by dsimp [l]; linarith [OAI.LargePrimeGaps.log_nat_nonneg n]
-  have hl0 : 0<l := by linarith
-  have hn0 : 0<(n:ℝ) := by exact_mod_cast (show 0<n by omega)
-  let S := (band n).image (Nat.log 2)
-  have hs : S ⊆ range (Nat.log 2 (n+2)+1) := by
-    intro i hi'; obtain ⟨p,hp,rfl⟩ := mem_image.mp hi'
-    exact mem_range.mpr (Nat.lt_succ_of_le (Nat.log_mono_right (by
-      have := (mem_Ioc.mp (mem_filter.mp hp).1).2; omega)))
-  have hcard : (S.card:ℝ) ≤ 5*l := by
-    have h := Nat.cast_le (α:=ℝ).mpr (card_le_card hs)
-    rw [card_range,Nat.cast_add,Nat.cast_one] at h
-    linarith [log_bound n hn]
-  have hterm (i : ℕ) (hi' : i ∈ S) :
-      Real.sqrt ((((n+2)/2^i+1:ℕ):ℝ)*diag (bin (band n) i) (range ((n+2)/2^i+1)) Z n U V) ≤ 8*n/l := by
-    obtain ⟨p,hp,hpi⟩ := mem_image.mp hi'
-    obtain ⟨hpI,hpP⟩ := mem_filter.mp hp
-    obtain ⟨hpL,hpH⟩ := mem_Ioc.mp hpI
-    let R := 2^i
-    have hR : 0 < (R:ℝ) := by dsimp [R]; positivity
-    have hsmall : (R:ℝ)≤n := by
-      exact_mod_cast (show R≤n by simpa [R,←hpi] using (Nat.pow_log_le_self 2 hpP.ne_zero).trans (hpH.trans hhi))
-    have hbig : l^8 ≤ 2*(R:ℝ) := by
-      have h' := Nat.lt_pow_succ_log_self (by decide : 1<2) p
-      rw [hpi,pow_succ] at h'
-      have h'' : lowCut n ≤ R*2 := by omega
-      exact (Nat.le_ceil _).trans (by exact_mod_cast (by simpa [mul_comm] using h'' : lowCut n ≤ 2*R))
-    have hH : ((((n+2)/2^i+1:ℕ):ℝ)) ≤ 6*n/l^8 := by
-      have h : (((n+2)/R:ℕ):ℝ) ≤ ((n:ℝ)+2)/R := by simpa using (Nat.cast_div_le : (((n+2)/R:ℕ):ℝ) ≤ ((n+2:ℕ):ℝ)/R)
-      rw [Nat.cast_add,Nat.cast_one]; apply (le_div_iff₀ (pow_pos hl0 _)).mpr
-      apply (mul_le_mul_of_nonneg_left hbig (by positivity : 0≤(((n+2)/R:ℕ):ℝ)+1)).trans
-      have hv := (le_div_iff₀ hR).mp h
-      nlinarith only [hv,hsmall,show (2:ℝ)≤n by exact_mod_cast hn]
-    have hdiag := diagonal (bin (band n) i) (range ((n+2)/2^i+1)) Z n U V
-      (fun a ha => (mem_filter.mp (mem_filter.mp ha).1).2)
-    have hd : diag (bin (band n) i) (range ((n+2)/2^i+1)) Z n U V ≤ 4*n*l^6 := by
-      apply hdiag.trans
-      have hlog : (Real.log n)^2 ≤ l^2 := pow_le_pow_left₀ (OAI.LargePrimeGaps.log_nat_nonneg _) (by dsimp [l]; linarith) 2
-      calc
-        _ ≤ (4*l)*(n*l^3)*l^2 := mul_le_mul (mul_le_mul_of_nonneg_right (log_bound n hn) (by positivity)) hlog (sq_nonneg _) (by positivity)
-        _ = _ := by ring
-    apply Real.sqrt_le_iff.mpr ⟨by positivity,?_⟩
-    apply (mul_le_mul hH hd (sum_nonneg fun _ _ => sum_nonneg fun _ _ => sq_nonneg _) (by positivity)).trans
-    field_simp; nlinarith only [mul_nonneg (sq_nonneg (n:ℝ)) (pow_nonneg hl0.le 8)]
-  apply (sum_le_sum hterm).trans
-  rw [sum_const,nsmul_eq_mul]
-  apply (mul_le_mul_of_nonneg_right hcard (by positivity : 0 ≤ 8*(n:ℝ)/l)).trans
-  apply le_of_eq; field_simp; ring
-theorem diag_saving (δ : ℝ) (hδ : 0<δ) :
-    ∀ᶠ n : ℕ in atTop, ∀ Z U V : ℕ, rootSum diag (band n) Z n U V / LayersLinear.V n ≤ δ*n := by
-  filter_upwards [cuts,LayersScale.ranges 1,reciprocal.eventually_ge_atTop (40/δ),eventually_ge_atTop 2] with n hc hr hv hn
-  intro Z U V
-  change 40/δ ≤ LayersLinear.V n at hv
-  have hv0 : 0<LayersLinear.V n := (div_pos (by norm_num) hδ).trans_le hv
-  have hhi : hi n ≤ n := by
-    apply Nat.cast_le (α:=ℝ).mp
-    exact (by simpa using hr.2 : (hi n:ℝ)≤(n:ℝ)^((1:ℝ)/100)).trans (by
-      simpa using Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (show 1≤n by omega) : (1:ℝ)≤n) (by norm_num : (1:ℝ)/100 ≤ 1))
-  apply (div_le_iff₀ hv0).mpr
-  apply (diag_total n Z U V hn hc.1 hhi).trans
-  have h40 := (div_le_iff₀ hδ).mp hv
-  nlinarith only [mul_le_mul_of_nonneg_right h40 (Nat.cast_nonneg (α:=ℝ) n)]
 end LayersClosedRows
 end
 
@@ -8806,53 +7433,6 @@ section
 open Finset Filter ArithmeticFunction LayersClosedRows SquareLayers
 open scoped Classical
 namespace LayersDet
-noncomputable def w (Z U V k : ℕ) : ℝ := rough Z k * thirdTerm U V k
-theorem entry_delta (a j Z n U V : ℕ) : entry a j Z n U V =
-    ∑ k ∈ Ioc (n/2) n, if a*j=k+2 then w Z U V k else 0 := by
-  unfold entry
-  split_ifs with h
-  · rw [sum_eq_single (a*j-2)]
-    · rw [ite_eq_left (show a*j=a*j-2+2 by omega)]; rfl
-    · intro k _ hk; exact ite_eq_right (by omega)
-    · exact fun hh => False.elim (hh h.1)
-  · symm; apply sum_eq_zero; intro k hk
-    exact ite_eq_right (by rintro he; apply h; simpa [he] using hk)
-theorem single_pair (a b R k l n : ℕ) (ha : 0<a) (hR : 0<R) (hRa : R≤a) (hk : k≤n)
-    (hab : a.Coprime b) (u v : ℝ) :
-    (∑ j ∈ range ((n+2)/R+1), (if a*j=k+2 then u else 0)*(if b*j=l+2 then v else 0)) =
-      if b*(k+2)=a*(l+2) then u*v else 0 := by
-  classical
-  split_ifs with he
-  · have had : a ∣ k+2 := hab.dvd_of_dvd_mul_left (he ▸ dvd_mul_right a (l+2))
-    let j := (k+2)/a
-    have haj : a*j=k+2 := Nat.mul_div_cancel' had
-    have hbj : b*j=l+2 := by
-      apply Nat.eq_of_mul_eq_mul_left ha
-      rw [←he,←haj]; ring
-    have hj : j≤(n+2)/R := (Nat.le_div_iff_mul_le hR).mpr (by
-      calc
-        _ ≤ j*a := Nat.mul_le_mul_left _ hRa
-        _ = k+2 := by rw [mul_comm,haj]
-        _ ≤ _ := by omega)
-    rw [sum_eq_single j]
-    · simp only [haj,hbj,ite_true]
-    · intro j' _ hn
-      rw [ite_eq_right (show a*j'≠k+2 from fun h => hn (Nat.eq_of_mul_eq_mul_left ha (h.trans haj.symm))),zero_mul]
-    · exact fun hh => False.elim (hh (mem_range.mpr (Nat.lt_succ_of_le hj)))
-  · apply sum_eq_zero; intro j _
-    split_ifs with h1 h2
-    · exfalso; apply he; rw [←h1,←h2]; ring
-    all_goals simp
-noncomputable def pair (a b Z n U V : ℕ) : ℝ :=
-  ∑ k ∈ Ioc (n/2) n, ∑ l ∈ Ioc (n/2) n, if b*(k+2)=a*(l+2) then w Z U V k*w Z U V l else 0
-
-theorem pair_eq (a b R Z n U V : ℕ) (ha : 0<a) (hR : 0<R) (hRa : R≤a) (hab : a.Coprime b) :
-    ∑ j ∈ range ((n+2)/R+1), entry a j Z n U V * entry b j Z n U V = pair a b Z n U V := by
-  unfold pair
-  simp_rw [entry_delta,sum_mul,mul_sum]
-  rw [sum_comm]; apply sum_congr rfl; intro k hk
-  rw [sum_comm]; apply sum_congr rfl; intro l _
-  exact single_pair a b R k l n ha hR hRa (mem_Ioc.mp hk).2 hab _ _
 
 theorem det_iff (a b k l : ℕ) : b*(k+2)=a*(l+2) ↔
     (b:ℤ)*k-(a:ℤ)*l=2*((a:ℤ)-b) := by
@@ -8861,143 +7441,12 @@ theorem det_iff (a b k l : ℕ) : b*(k+2)=a*(l+2) ↔
     linarith only [he]
   · intro h; have he : (b:ℤ)*(k+2)=(a:ℤ)*(l+2) := by linarith only [h]
     exact_mod_cast he
-theorem off_eq (P : Finset ℕ) (i Z n U V : ℕ) (hp : ∀ p ∈ P,p.Prime) :
-    off (bin P i) (range ((n+2)/2^i+1)) Z n U V =
-      ∑ a ∈ bin P i, ∑ b ∈ (bin P i).erase a, pair a b Z n U V := by
-  unfold off
-  apply sum_congr rfl; intro a ha
-  apply sum_congr rfl; intro b hb
-  obtain ⟨hba,hb⟩ := mem_erase.mp hb
-  obtain ⟨hap,hai⟩ := mem_filter.mp ha
-  have h1 := hp a hap
-  have h2 := hp b (mem_filter.mp hb).1
-  apply pair_eq _ _ _ _ _ _ _ h1.pos (by positivity)
-  · rw [←hai]; exact Nat.pow_log_le_self _ h1.ne_zero
-  · exact (Nat.coprime_primes h1 h2).mpr (Ne.symm hba)
 end LayersDet
 end
 
 section
 open Finset ArithmeticFunction B13MobiusCoprimePrefix Filter ShortAPMobiusRiesz
 open scoped Classical
-namespace LayersRoughMellin
-theorem rough_prefix {q : ℕ} (χ : DirichletCharacter ℂ q) (t : ℝ) (Z X : ℕ) :
-    (∑ n ∈ (Ioc 0 X).filter (fun n => n.Coprime Z.factorial), osc χ t n) =
-    ∑ b ∈ (Ioc 0 X).filter (smoothSupport Z.factorial), twist χ t b *
-      ∑ m ∈ Ioc 0 (X/b), osc χ t m := by
-  classical
-  let F : ArithmeticFunction ℂ := ⟨osc χ t,by simp [osc_eq]⟩
-  let B : ArithmeticFunction ℂ := ⟨fun b => (smoothWeight Z.factorial b : ℂ)*twist χ t b,by simp⟩
-  have h (n : ℕ) : (B*F) n = (coprimeMobius Z.factorial n:ℂ)*twist χ t n := by
-    rw [coprimeMobius_eq_convolution,mul_comm (moebius:ArithmeticFunction ℤ) (smoothWeight _)]
-    simp only [ArithmeticFunction.mul_apply,Int.cast_sum,Int.cast_mul,sum_mul]
-    apply sum_congr rfl
-    intro p hp
-    change (smoothWeight Z.factorial p.1:ℂ)*twist χ t p.1 * osc χ t p.2 = _
-    rw [osc_eq,← (Nat.mem_divisorsAntidiagonal.mp hp).1,twist_mul]
-    ring
-  calc
-    _ = ∑ n ∈ Ioc 0 X, (B*F) n := by
-      simp only [h,sum_filter,coprimeMobius_apply,osc_eq]
-      apply sum_congr rfl
-      intro k _
-      split_ifs <;> simp
-    _ = _ := by
-      rw [sum_Ioc_mul_eq_sum_sum,sum_filter]
-      apply sum_congr rfl
-      intro b hb
-      change ((smoothWeight Z.factorial b : ℂ)*twist χ t b)*_ = _
-      rw [smoothWeight_apply _ _ (mem_Ioc.mp hb).1.ne']
-      split_ifs <;> simp [F]
-
-theorem high_interval (p U : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ F : ℕ, ∀ᶠ x : ℝ in atTop, ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
-      (t a b : ℝ), (q:ℝ) ≤ 2*(Real.log x)^U → (Real.log x)^F ≤ |t| → |t| ≤ x →
-      x^ε ≤ a → a ≤ b → b ≤ 4*x →
-      ‖∑ n ∈ Ioc ⌊a⌋₊ ⌊b⌋₊, osc χ t n‖ ≤ (a+b)/(Real.log x)^p := by
-  obtain ⟨F,hF⟩ := ShortAPMobiusHighPrefix.high_prefix p U hε
-  refine ⟨F,?_⟩
-  filter_upwards [hF] with x hx
-  intro q _ χ t a b hq ht ht' hax hab hbx
-  have hsplit : Ioc 0 ⌊b⌋₊ = Ioc 0 ⌊a⌋₊ ∪ Ioc ⌊a⌋₊ ⌊b⌋₊ := by
-    have := Nat.floor_mono hab; ext; simp; omega
-  have hd : Disjoint (Ioc 0 ⌊a⌋₊) (Ioc ⌊a⌋₊ ⌊b⌋₊) := by
-    apply disjoint_left.mpr; intro i hi hi'; exact (not_lt_of_ge (mem_Ioc.mp hi).2) (mem_Ioc.mp hi').1
-  have he : (∑ n ∈ Ioc ⌊a⌋₊ ⌊b⌋₊, osc χ t n) =
-      (∑ n ∈ Ioc 0 ⌊b⌋₊, osc χ t n) - ∑ n ∈ Ioc 0 ⌊a⌋₊, osc χ t n := by
-    rw [hsplit,sum_union hd,add_sub_cancel_left]
-  rw [he,add_div,add_comm]
-  exact (norm_sub_le ..).trans (add_le_add (hx q χ t b hq ht ht' (hax.trans hab) hbx) (hx q χ t a hq ht ht' hax (hab.trans hbx)))
-end LayersRoughMellin
-namespace LayersRoughMellin
-private theorem twist_norm {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (t : ℝ)
-    (n : ℕ) (hn : 0 < n) : ‖twist χ t n‖ ≤ 1 := by
-  rw [twist,norm_div,Complex.norm_natCast_cpow_of_pos hn]
-  simpa using χ.norm_le_one (n : ZMod q)
-
-theorem rough_from_prefix {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (t x ε : ℝ) (p Z X : ℕ) (hx : 2 ≤ x) (hX : (X:ℝ) ≤ 4*x)
-    (h : ∀ y : ℝ, x^ε ≤ y → y ≤ 4*x → ‖∑ n ∈ Ioc 0 ⌊y⌋₊, osc χ t n‖ ≤ y/(Real.log x)^p) :
-      ‖∑ n ∈ (Ioc 0 X).filter (fun n => n.Coprime Z.factorial), osc χ t n‖ ≤
-      (X:ℝ)*(harmonic X : ℝ)/(Real.log x)^p +
-      X*∑ b ∈ (Ioc 0 X).filter (fun b => smoothSupport Z.factorial b ∧ (X:ℝ)/b < x^ε), (1:ℝ)/b := by
-  classical
-  let D := (Real.log x)^p
-  have hD : 0 < D := pow_pos (Real.log_pos (by linarith)) p
-  let I := (Ioc 0 X).filter (smoothSupport Z.factorial)
-  let f := fun b : ℕ => ∑ m ∈ Ioc 0 (X/b), osc χ t m
-  have hb0 {b : ℕ} (hb : b ∈ I) : 0 < b := (mem_Ioc.mp (mem_filter.mp hb).1).1
-  have hbound (b : ℕ) (hb : b ∈ I) : ‖twist χ t b*f b‖ ≤
-      ((X:ℝ)/b)/D + (if (X:ℝ)/b < x^ε then (X:ℝ)/b else 0) := by
-    rw [norm_mul]
-    apply (mul_le_of_le_one_left (norm_nonneg _) (twist_norm χ t b (hb0 hb))).trans
-    have hb1 : (1:ℝ) ≤ b := by exact_mod_cast hb0 hb
-    have hbpos : (0:ℝ) < b := by linarith
-    have hcast : ((X/b:ℕ):ℝ) ≤ X/(b:ℝ) := Nat.cast_div_le
-    by_cases hlow : (X:ℝ)/b < x^ε
-    · rw [ite_eq_left hlow]
-      apply le_trans _ (le_add_of_nonneg_left (div_nonneg (div_nonneg (Nat.cast_nonneg X) hbpos.le) hD.le))
-      apply le_trans _ hcast
-      calc
-        _ ≤ ∑ m ∈ Ioc 0 (X/b), ‖osc χ t m‖ := norm_sum_le ..
-        _ ≤ ∑ _ ∈ Ioc 0 (X/b), (1:ℝ) := sum_le_sum fun m _ => ShortAPMobiusRiesz.norm_osc χ t m
-        _ = _ := by simp
-    · rw [ite_eq_right hlow,add_zero]
-      have hh := h ((X:ℝ)/b) (le_of_not_gt hlow)
-        ((div_le_self (Nat.cast_nonneg X) hb1).trans hX)
-      simpa only [f,D,Nat.floor_div_natCast,Nat.floor_natCast] using hh
-  rw [rough_prefix]
-  calc
-    _ ≤ ∑ b ∈ I, ‖twist χ t b * f b‖ := norm_sum_le ..
-    _ ≤ ∑ b ∈ I, (((X:ℝ)/b)/D + (if (X:ℝ)/b < x^ε then (X:ℝ)/b else 0)) :=
-      sum_le_sum hbound
-    _ = (X:ℝ)*(∑ b ∈ I, (1:ℝ)/b)/D +
-        X*∑ b ∈ I.filter (fun b : ℕ => (X:ℝ)/b < x^ε), (1:ℝ)/b := by
-      simp only [sum_add_distrib,sum_div,mul_sum,sum_filter,mul_ite,mul_zero,mul_one_div]
-    _ ≤ _ := by
-      have hi : (∑ b ∈ I, (1:ℝ)/b) ≤ (harmonic X:ℝ) := by
-        rw [harmonic_eq_sum_Icc,Rat.cast_sum]
-        simp only [Rat.cast_inv,Rat.cast_natCast,one_div]
-        apply sum_le_sum_of_subset_of_nonneg _ (fun _ _ _ => by positivity)
-        intro b hb
-        exact mem_Icc.mpr (mem_Ioc.mp (mem_filter.mp hb).1)
-      simp only [I,filter_filter]
-      exact add_le_add (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hi (Nat.cast_nonneg X)) hD.le) le_rfl
-
-theorem rough_high (p U : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ F : ℕ, ∀ᶠ x : ℝ in atTop, ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
-      (t : ℝ) (Z X : ℕ), (q:ℝ) ≤ 2*(Real.log x)^U → (Real.log x)^F ≤ |t| → |t| ≤ x →
-      (X:ℝ) ≤ 4*x →
-      ‖∑ n ∈ (Ioc 0 X).filter (fun n => n.Coprime Z.factorial), osc χ t n‖ ≤
-      (X:ℝ)*(harmonic X : ℝ)/(Real.log x)^p +
-      X*∑ b ∈ (Ioc 0 X).filter (fun b => smoothSupport Z.factorial b ∧ (X:ℝ)/b < x^ε), (1:ℝ)/b := by
-  classical
-  obtain ⟨F,hF⟩ := ShortAPMobiusHighPrefix.high_prefix p U hε
-  refine ⟨F,?_⟩
-  filter_upwards [hF,eventually_ge_atTop (2:ℝ)] with x h hx
-  intro q _ χ t Z X hq ht ht' hX
-  exact rough_from_prefix χ t x ε p Z X hx hX (fun y => h q χ t y hq ht ht')
-end LayersRoughMellin
 namespace LayersRoughMellin
 noncomputable def rankinC : ℝ := (1-(2:ℝ)^(-(1/2:ℝ)))⁻¹ * Real.exp 1
 
@@ -9111,42 +7560,6 @@ theorem rankin_saving (p : ℕ) {ε : ℝ} (hε : 0 < ε) :
   apply (Real.exp_le_exp.mpr hcalc).trans_eq
   rw [Real.exp_neg,←Real.log_pow,Real.exp_log (pow_pos hL0 _),one_div]
 
-theorem rough_high_saving (p U : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ F : ℕ, ∀ᶠ x : ℝ in atTop, ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
-      (t : ℝ) (Z X : ℕ), (q:ℝ) ≤ 2*(Real.log x)^U → (Real.log x)^F ≤ |t| → |t| ≤ x →
-      x^(2*ε) ≤ (X:ℝ) → (X:ℝ) ≤ 4*x → Real.log Z ≤ (Real.log x)^((1:ℝ)/3) →
-      ‖∑ n ∈ (Ioc 0 X).filter (fun n => n.Coprime Z.factorial), osc χ t n‖ ≤ 5*X/(Real.log x)^p := by
-  classical
-  obtain ⟨F,h⟩ := rough_high (p+1) U hε
-  refine ⟨F,?_⟩
-  filter_upwards [h,rankin_saving p hε, Real.tendsto_log_atTop.eventually_ge_atTop (2:ℝ),
-    eventually_ge_atTop (2:ℝ)] with x hh hr hL hx
-  intro q _ χ t Z X hq ht ht' hX hX' hz
-  have hx0 : 0 < x := by linarith
-  have hL0 : 0 < Real.log x := by linarith
-  have hy := Real.rpow_pos_of_pos hx0 ε
-  have hX0 : 0 < (X:ℝ) := (Real.rpow_pos_of_pos hx0 _).trans_le hX
-  have hH : (harmonic X:ℝ) ≤ 4*Real.log x := by
-    have h₁ := harmonic_le_one_add_log X
-    have h₂ := Real.log_le_log hX0 hX'
-    rw [Real.log_mul (by norm_num) hx0.ne'] at h₂
-    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<4)]
-  apply (hh q χ t Z X hq ht ht' hX').trans
-  have htail : (∑ b ∈ (Ioc 0 X).filter (fun b => smoothSupport Z.factorial b ∧ (X:ℝ)/b < x^ε), (1:ℝ)/b) ≤
-      1/(Real.log x)^p := by
-    apply le_trans _ (hr Z X hz)
-    apply sum_le_sum_of_subset_of_nonneg _ (fun _ _ _ => by positivity)
-    intro b hb
-    obtain ⟨hi,hs,hm⟩ := mem_filter.mp hb
-    have hbpos : 0 < (b:ℝ) := by exact_mod_cast (mem_Ioc.mp hi).1
-    have hm' := (div_lt_iff₀ hbpos).mp hm
-    rw [two_mul,Real.rpow_add hx0] at hX
-    exact mem_filter.mpr ⟨hi,hs,le_of_lt ((mul_lt_mul_iff_right₀ hy).mp (hX.trans_lt hm'))⟩
-  calc
-    _ ≤ X*(4*Real.log x)/(Real.log x)^(p+1) + X*(1/(Real.log x)^p) := by
-      exact add_le_add (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hH hX0.le) (pow_pos hL0 _).le)
-        (mul_le_mul_of_nonneg_left htail hX0.le)
-    _ = _ := by rw [pow_succ]; field_simp; ring
 end LayersRoughMellin
 end
 
@@ -9185,7 +7598,7 @@ theorem rough_all (p U : ℕ) {ε : ℝ} (hε : 0 < ε) :
     simp only [Int.cast_natCast] at he
     simp only [osc,ShortAPSmallConductorMobius.mobiusTwist,he]
   rw [heq]
-  have hh' := rough_from_prefix χ.primitiveCharacter t x ε (p+1) Z X hx hX' (by
+  have hh' := LayersMuLow.mask_from_prefix χ.primitiveCharacter t x ε (p+1) Z.factorial X hx hX' (by
     intro y hy hy'
     rcases le_total |t| ((Real.log x)^F) with ht | ht
     · exact hl _ _ t y χ.primitiveCharacter_isPrimitive hc ht hy
@@ -9235,7 +7648,6 @@ theorem rough_interval (p U R : ℕ) (hR : 0 < R) {δ : ℝ} (hδ : 0 < δ) :
     rw [←Real.rpow_natCast,←Real.rpow_mul hx0.le]
     congr 1
     dsimp [ε]; field_simp
-    <;> ring
   have hbound (k : ℕ) (hk : M ≤ k) (hk' : k ≤ 2*M) :
       ‖∑ n ∈ (Ioc 0 k).filter (fun n => n.Coprime Z.factorial), osc χ t n‖ ≤ 10*M/(Real.log x)^p := by
     have hMk : (M:ℝ) ≤ k := by exact_mod_cast hk
@@ -9258,69 +7670,6 @@ end LayersRoughMellin
 end
 
 section
-open Finset ArithmeticFunction Filter ShortAPMobiusRiesz ShortAPSmallConductorMobius
-open scoped Classical
-namespace LayersRational
-theorem unit_class {q : ℕ} [NeZero q] (S : Finset ℕ) (u : ZMod q) (hu : IsUnit u) (F : ℕ → ℂ)
-    (B : ℝ) (h : ∀ χ : DirichletCharacter ℂ q, ‖∑ k ∈ S,F k*χ (k:ZMod q)‖ ≤ B) :
-    ‖∑ k ∈ S.filter (fun k : ℕ => (k:ZMod q)=u), F k‖ ≤ B := by
-  let T := fun χ : DirichletCharacter ℂ q => χ u⁻¹ * ∑ k ∈ S,F k*χ (k:ZMod q)
-  have hid : ∑ χ,T χ=(q.totient:ℂ)*∑ k ∈ S.filter (fun k : ℕ => (k:ZMod q)=u), F k := by
-    dsimp [T]; simp_rw [mul_sum]; rw [sum_comm,sum_filter]
-    apply sum_congr rfl; intro k _
-    have ht (χ : DirichletCharacter ℂ q) :
-        χ u⁻¹*(F k*χ (k:ZMod q))=(χ u⁻¹*χ (k:ZMod q))*F k := by ring
-    rw [sum_congr rfl (fun χ _ => ht χ),←sum_mul,DirichletCharacter.sum_char_inv_mul_char_eq ℂ hu]
-    by_cases he : u=(k:ZMod q)
-    · rw [ite_eq_left he,ite_eq_left he.symm]
-    · rw [ite_eq_right he,ite_eq_right (Ne.symm he),zero_mul]
-  have hc : Fintype.card (DirichletCharacter ℂ q)=q.totient := by
-    simpa only [Nat.card_eq_fintype_card] using DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q
-  have hnorm : ‖∑ χ,T χ‖ ≤ (q.totient:ℝ)*B := by
-    apply (norm_sum_le ..).trans
-    calc
-      _ ≤ ∑ _χ : DirichletCharacter ℂ q,B := by
-        apply sum_le_sum; intro χ _
-        dsimp [T]; rw [norm_mul]; exact (mul_le_of_le_one_left (norm_nonneg _) (χ.norm_le_one _)).trans (h χ)
-      _ = _ := by simp [hc]
-  rw [hid,norm_mul,Complex.norm_natCast] at hnorm
-  exact le_of_mul_le_mul_left hnorm (by exact_mod_cast Nat.totient_pos.mpr (NeZero.pos q) : (0:ℝ)<q.totient)
-
-theorem periodic {q : ℕ} [NeZero q] (Z a b : ℕ) (hqZ : q≤Z) (g : ZMod q → ℂ)
-    (hg : ∀ u,‖g u‖≤1) (B : ℝ) (hB : 0≤B)
-    (h : ∀ χ : DirichletCharacter ℂ q, ‖∑ k ∈ (Ioc a b).filter (fun k => k.Coprime Z.factorial), osc χ 0 k‖≤B) :
-    ‖∑ k ∈ (Ioc a b).filter (fun k => k.Coprime Z.factorial), g (k:ZMod q)*(moebius k:ℂ)‖≤(q:ℝ)*B := by
-  classical
-  let S := (Ioc a b).filter (fun k => k.Coprime Z.factorial)
-  have hχ (χ : DirichletCharacter ℂ q) : ‖∑ k ∈ S,(moebius k:ℂ)*χ (k:ZMod q)‖≤B := by
-    simpa [osc,mobiusTwist,S] using h χ
-  have hclass (u : ZMod q) : ‖∑ k ∈ S.filter (fun k : ℕ => (k:ZMod q)=u), (moebius k:ℂ)‖≤B := by
-    by_cases hu : IsUnit u
-    · exact unit_class S u hu _ B hχ
-    · have he : S.filter (fun k : ℕ => (k:ZMod q)=u)=∅ := by
-        apply eq_empty_iff_forall_notMem.mpr; intro k hk
-        obtain ⟨hs,rfl⟩ := mem_filter.mp hk
-        apply hu
-        exact (ZMod.isUnit_iff_coprime k q).mpr ((mem_filter.mp hs).2.of_dvd_right (Nat.dvd_factorial (NeZero.pos q) hqZ))
-      simpa [he] using hB
-  have he : (∑ k ∈ S,g (k:ZMod q)*(moebius k:ℂ)) =
-      ∑ u : ZMod q,g u * ∑ k ∈ S.filter (fun k : ℕ => (k:ZMod q)=u),(moebius k:ℂ) := by
-    symm
-    calc
-      _ = ∑ u : ZMod q,∑ k ∈ S.filter (fun k : ℕ => (k:ZMod q)=u),g (k:ZMod q)*(moebius k:ℂ) := by
-        apply sum_congr rfl; intro u _
-        rw [mul_sum]; apply sum_congr rfl; intro k hk; rw [(mem_filter.mp hk).2]
-      _ = _ := sum_fiberwise_of_maps_to (fun _ _ => mem_univ _) _
-  change ‖∑ k ∈ S,_‖≤_; rw [he]; apply (norm_sum_le ..).trans
-  calc
-    _ ≤ ∑ _u : ZMod q,B := by
-      apply sum_le_sum; intro u _; rw [norm_mul]
-      exact (mul_le_of_le_one_left (norm_nonneg _) (hg _)).trans (hclass u)
-    _ = _ := by simp
-end LayersRational
-end
-
-section
 open Finset Filter ArithmeticFunction
 open scoped Classical
 namespace LayersAddArc
@@ -9328,22 +7677,8 @@ namespace LayersAddArc
 noncomputable section
 theorem abel (l n : ℕ) (w f : ℕ → ℂ) :
     (∑ k ∈ Ioc l n,w k*f k) = w n*(∑ k ∈ Ioc l n,f k) -
-      ∑ t ∈ Ico l n,(w (t+1)-w t)*(∑ k ∈ Ioc l t,f k) := by
-  have hprefix (t : ℕ) (ht : t ∈ Ico l n) :
-      (∑ k ∈ Ioc l t,f k)=∑ k ∈ Ioc l n,if k≤t then f k else 0 := by
-    rw [←sum_filter]
-    congr 1; ext k; simp only [mem_filter,mem_Ioc]
-    have := (mem_Ico.mp ht).2; omega
-  rw [sum_congr rfl (fun t h => congrArg ((w (t+1)-w t)*·) (hprefix t h))]
-  simp_rw [mul_sum]; rw [sum_comm,←sum_sub_distrib]
-  apply sum_congr rfl; intro k hk
-  have hh : (∑ t ∈ Ico l n,(w (t+1)-w t)*(if k≤t then f k else 0)) =
-      (w n-w k)*f k := by
-    simp_rw [mul_ite,mul_zero]; rw [←sum_filter,←sum_mul]
-    have he : (Ico l n).filter (fun t => k≤t) = Ico k n := by
-      ext t; simp only [mem_filter,mem_Ico]; have := (mem_Ioc.mp hk).1; omega
-    rw [he,sum_Ico_sub _ (mem_Ioc.mp hk).2]
-  rw [hh]; ring
+      ∑ t ∈ Ico l n,(w (t+1)-w t)*(∑ k ∈ Ioc l t,f k) :=
+  LayersTypeICuts.sum_Ioc_by_parts l n w f
 
 def phase (x : ℝ) : ℂ := Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)
 
@@ -9355,16 +7690,6 @@ theorem phase_add (x y : ℝ) : phase (x + y) = phase x * phase y := by
   ring
 
 theorem norm_phase (x : ℝ) : ‖phase x‖ = 1 := Complex.norm_exp_ofReal_mul_I _
-
-theorem phase_step (k : ℕ) (β : ℝ) :
-    ‖phase (((k + 1 : ℕ) : ℝ) * β) - phase ((k : ℝ) * β)‖ ≤ 2 * Real.pi * |β| := by
-  have shift : ((k + 1 : ℕ) : ℝ) * β = k * β + β := by push_cast; ring
-  rw [shift, phase_add, ← mul_sub_one, norm_mul, norm_phase, one_mul]
-  unfold phase
-  rw [mul_comm _ Complex.I]
-  calc
-    _ ≤ ‖2 * Real.pi * β‖ := Real.norm_exp_I_mul_ofReal_sub_one_le
-    _ = _ := by rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * Real.pi)]
 
 theorem phase_nat (k : ℕ) : phase (k : ℝ) = 1 := by
   unfold phase
@@ -9384,297 +7709,8 @@ theorem phase_modulo {q : ℕ} (hq : 0 < q) (k a : ℕ) :
     field_simp
   rw [harg, phase_add, phase_nat, mul_one]
 
-theorem abel_bound (a b : ℕ) (η : ℝ) (F : ℕ → ℂ) (B : ℝ) (hB : 0≤B)
-    (hab : a≤b) (hF : ∀ t ∈ Icc a b, ‖∑ k ∈ Ioc a t,F k‖≤B) :
-    ‖∑ k ∈ Ioc a b,phase (k*η)*F k‖≤B*(1+2*Real.pi*b*|η|) := by
-  rw [abel]
-  apply (norm_sub_le ..).trans
-  rw [norm_mul,norm_phase,one_mul]
-  have ht : ‖∑ t ∈ Ico a b,(phase ((t+1:ℕ)*η)-phase (t*η))*(∑ k ∈ Ioc a t,F k)‖ ≤
-      b*(2*Real.pi*|η| *B) := by
-    apply (norm_sum_le ..).trans
-    calc
-      _ ≤ ∑ _t ∈ Ico a b,2*Real.pi*|η| *B := by
-        apply sum_le_sum; intro t ht; rw [norm_mul]
-        exact mul_le_mul (phase_step t η) (hF _ (mem_Icc.mpr ⟨(mem_Ico.mp ht).1,(mem_Ico.mp ht).2.le⟩))
-          (norm_nonneg _) (by positivity)
-      _ ≤ _ := by simp only [sum_const,nsmul_eq_mul,Nat.card_Ico]; gcongr; exact Nat.sub_le .. 
-  apply (add_le_add (hF b (mem_Icc.mpr ⟨hab,le_rfl⟩)) ht).trans_eq; ring
-
-set_option maxHeartbeats 1800000 in
-theorem arc (p u : ℕ) (d : ℝ) (hd : 0<d) :
-    ∀ᶠ x : ℝ in atTop, ∀ (q h Z M a b : ℕ) [NeZero q] (η : ℝ),
-      (q:ℝ)≤2*(Real.log x)^u → q≤Z → x^d≤(M:ℝ) → M≤a → a≤b → b≤2*M → (M:ℝ)≤2*x →
-      Real.log Z≤(Real.log x)^((1:ℝ)/3) →
-      ‖∑ k ∈ (Ioc a b).filter (fun k => k.Coprime Z.factorial),
-        phase (k*((h:ℝ)/q+η))*(moebius k:ℂ)‖ ≤
-        ((q:ℝ)*(20*M/(Real.log x)^p))*(1+2*Real.pi*b*|η|) := by
-  filter_upwards [LayersRoughMellin.rough_interval p u 1 (by decide) hd,eventually_ge_atTop (2:ℝ)] with x hh hx
-  intro q h Z M a b _ η hq hqZ hM hMa hab hb hM' hz
-  let g := fun t : ZMod q => phase ((t.val:ℝ)*((h:ℝ)/q))
-  let F := fun k : ℕ => if k.Coprime Z.factorial then g (k:ZMod q)*(moebius k:ℂ) else 0
-  have hB : 0≤20*(M:ℝ)/(Real.log x)^p := by have := Real.log_nonneg (by linarith : 1≤x); positivity
-  have hf (t : ℕ) (ht : t ∈ Icc a b) :
-      ‖∑ k ∈ Ioc a t,F k‖ ≤ (q:ℝ)*(20*M/(Real.log x)^p) := by
-    change ‖∑ k ∈ Ioc a t,if k.Coprime Z.factorial then _ else _‖ ≤ _
-    rw [←sum_filter]
-    apply LayersRational.periodic Z a t hqZ g (fun t => (norm_phase _).le) _ hB
-    intro χ; exact hh q χ 0 Z M a t hq hqZ (by simp;linarith) hM hMa (mem_Icc.mp ht).1 ((mem_Icc.mp ht).2.trans hb) hM' hz
-  apply le_trans _ (abel_bound a b η F _ (mul_nonneg (Nat.cast_nonneg _) hB) hab hf)
-  apply le_of_eq; congr 1; rw [sum_filter]
-  apply sum_congr rfl; intro k _
-  by_cases hc : k.Coprime Z.factorial
-  · simp only [F,g,ite_eq_left hc,ZMod.val_natCast,mul_add,phase_add]
-    rw [phase_modulo (NeZero.pos q)]; ring
-  · simp [F,hc]
 end
 end LayersAddArc
-end
-
-section
-open Finset Filter ArithmeticFunction SquareLayers LayerVaughan LayersDet LayersAddArc
-open scoped Classical
-namespace LayersFreq
-noncomputable def wave (Z n U V : ℕ) (θ : ℝ) : ℂ :=
-  ∑ k ∈ Ioc (n/2) n, phase (k*θ)*(w Z U V k:ℂ)
-def leftEnd (n t V : ℕ) := max V ((n/2)/t)
-noncomputable def inner (Z n V t : ℕ) (θ : ℝ) : ℂ :=
-  ∑ k ∈ (Ioc (leftEnd n t V) (n/t)).filter (fun k => k.Coprime Z.factorial),
-    phase (k*(t*θ))*(moebius k:ℂ)
-noncomputable def coeff (U Z t : ℕ) : ℂ := ↑(vaughanSecondCoefficient U t * rough Z t)
-theorem wave_eq (Z n U V : ℕ) (θ : ℝ) :
-    wave Z n U V θ = ∑ t ∈ Ioc 0 n, coeff U Z t * inner Z n V t θ := by
-  classical
-  let S := ((Ioc 0 n) ×ˢ (Ioc 0 n)).filter (fun p : ℕ×ℕ => p.1*p.2 ∈ Ioc (n/2) n)
-  let g := fun p : ℕ×ℕ => phase ((p.1:ℝ)*(p.2*θ))*
-    (((((moebius:ArithmeticFunction ℝ)-arithmeticCutoff V moebius) p.1)*rough Z p.1:ℝ):ℂ)*coeff U Z p.2
-  have hs (k : ℕ) (hk : k ∈ Ioc (n/2) n) : S.filter (fun p => p.1*p.2=k)=k.divisorsAntidiagonal := by
-    ext p
-    have hk0 : k≠0 := by have := (mem_Ioc.mp hk).1; omega
-    simp only [S,mem_filter,mem_product,Nat.mem_divisorsAntidiagonal]
-    constructor
-    · intro h; exact ⟨h.2,hk0⟩
-    · rintro ⟨h,_⟩
-      have hp : 0<p.1*p.2 := by rw [h]; omega
-      have hx := Nat.pos_of_mul_pos_right hp
-      have hy := Nat.pos_of_mul_pos_left hp
-      exact ⟨⟨⟨mem_Ioc.mpr ⟨hx,(Nat.le_mul_of_pos_right _ hy).trans (h ▸ (mem_Ioc.mp hk).2)⟩,
-        mem_Ioc.mpr ⟨hy,(Nat.le_mul_of_pos_left _ hx).trans (h ▸ (mem_Ioc.mp hk).2)⟩⟩,h ▸ hk⟩,h⟩
-  calc
-    _ = ∑ k ∈ Ioc (n/2) n,∑ p ∈ S.filter (fun p => p.1*p.2=k),g p := by
-      unfold wave
-      apply sum_congr rfl; intro k hk
-      rw [hs k hk,w,thirdTerm,ArithmeticFunction.mul_apply,Complex.ofReal_mul,Complex.ofReal_sum,mul_sum,mul_sum]
-      apply sum_congr rfl; intro p hp
-      obtain ⟨he,_⟩ := Nat.mem_divisorsAntidiagonal.mp hp
-      rw [←he,rough_mul]; unfold g coeff; push_cast; ring_nf
-    _ = ∑ p ∈ S,g p := sum_fiberwise_of_maps_to (fun p hp => (mem_filter.mp hp).2) g
-    _ = _ := by
-      unfold S
-      rw [sum_filter,Finset.sum_product,sum_comm]
-      apply sum_congr rfl; intro t ht
-      unfold inner
-      rw [sum_filter,mul_sum]
-      have hit : Ioc (leftEnd n t V) (n/t) = (Ioc 0 n).filter (fun m => m*t ∈ Ioc (n/2) n ∧ V < m) := by
-        ext m; simp only [mem_filter,mem_Ioc,leftEnd,max_lt_iff,Nat.div_lt_iff_lt_mul (mem_Ioc.mp ht).1,Nat.le_div_iff_mul_le (mem_Ioc.mp ht).1]
-        have h := Nat.le_mul_of_pos_right m (mem_Ioc.mp ht).1; omega
-      rw [hit,sum_filter]; apply sum_congr rfl; intro m _
-      dsimp only [g]
-      by_cases hI : m*t ∈ Ioc (n/2) n <;> by_cases hV : m≤V <;> by_cases hc : m.Coprime Z.factorial <;>
-        simp [hI,hV,not_lt.mpr, hc,rough] <;> try ring
-      simp [hc,lt_of_not_ge hV] <;> push_cast <;> try ring
-      split_ifs <;> first | contradiction | push_cast; ring
-theorem coeff_le (U Z t n : ℕ) (ht : t≤n) : ‖coeff U Z t‖ ≤ Real.log n := by
-  unfold coeff
-  rw [Complex.norm_real,Real.norm_eq_abs,abs_mul,abs_of_nonneg (vaughanSecondCoefficient_nonneg ..)]
-  have hr : |rough Z t|≤1 := by unfold rough; split <;> norm_num
-  exact ((mul_le_of_le_one_right (vaughanSecondCoefficient_nonneg ..) hr).trans
-    (vaughanSecondCoefficient_le_log ..)).trans (OAI.LargePrimeGaps.log_nat_monotone ht)
-end LayersFreq
-namespace LayersFreq
-theorem inner_bound (p u : ℕ) :
-    ∀ᶠ x : ℝ in atTop, ∀ (q h Z n V t : ℕ) [NeZero q] (η : ℝ),
-      (q:ℝ)≤2*(Real.log x)^u → q≤Z → x^((1:ℝ)/10) ≤ (V:ℝ) → 0<t → (n:ℝ)≤2*x →
-      Real.log Z≤(Real.log x)^((1:ℝ)/3) →
-      ‖inner Z n V t ((h:ℝ)/q+η)‖ ≤
-        (q:ℝ)*(21*((n/t:ℕ):ℝ)/(Real.log x)^p)*(1+2*Real.pi*n*|η|) := by
-  have hcut := (isLittleO_log_rpow_rpow_atTop (p:ℝ) (by norm_num : (0:ℝ)<1/10)).bound (by norm_num : (0:ℝ)<1)
-  filter_upwards [arc p u (1/10) (by norm_num),hcut,eventually_ge_atTop (2:ℝ)] with x hh hxL hx
-  intro q h Z n V t _ η hq hqZ hV ht hn hz
-  let a := leftEnd n t V
-  let b := n/t
-  have hL : 0<Real.log x := Real.log_pos (by linarith)
-  have hLp : (Real.log x)^p≤x^((1:ℝ)/10) := by
-    simpa only [Real.rpow_natCast,Real.norm_eq_abs,abs_of_nonneg (pow_pos hL _).le,
-      abs_of_nonneg (Real.rpow_nonneg (by linarith : 0≤x) _),one_mul] using hxL
-  have hM : x^((1:ℝ)/10)≤(a:ℝ) := hV.trans (Nat.cast_le.mpr (le_max_left ..))
-  by_cases hab : a≤b
-  · have hb2 : b≤2*a+1 := by
-      have ht' : (n/2)/t = b/2 := by rw [Nat.div_div_eq_div_mul,Nat.div_div_eq_div_mul,mul_comm 2 t]
-      have hle : b/2 ≤ a := ht' ▸ (le_max_right V ((n/2)/t))
-      omega
-    have hθ : (t:ℝ)*((h:ℝ)/q+η)=((t*h:ℕ):ℝ)/q+t*η := by push_cast; ring
-    let c := min b (2*a)
-    let f := fun k : ℕ => phase (k*(((t*h:ℕ):ℝ)/q+t*η))*(moebius k:ℂ)
-    let S := fun j => (Ioc a j).filter (fun k => k.Coprime Z.factorial)
-    have harg : (a:ℝ)≤2*x := (Nat.cast_le.mpr (hab.trans (Nat.div_le_self ..))).trans hn
-    have hc : ‖∑ k ∈ S c,f k‖ ≤ (q:ℝ)*(20*a/(Real.log x)^p)*(1+2*Real.pi*c*|t*η|) :=
-      hh q (t*h) Z a a c (t*η) hq hqZ hM le_rfl (le_min hab (by omega)) (min_le_right ..) harg hz
-    have hdiff : ‖∑ k ∈ S b,f k‖≤ ‖∑ k ∈ S c,f k‖+1 := by
-      by_cases he : b≤2*a
-      · have he' : c=b := min_eq_left he; rw [he']; linarith
-      · have he' : b=c+1 := by dsimp [c]; omega
-        have heq : (∑ k ∈ S b,f k) = (∑ k ∈ S c,f k) + if b.Coprime Z.factorial then f b else 0 := by
-          unfold S; simp only [sum_filter]; conv_lhs => rw [he',sum_Ioc_succ_top (by dsimp [c];omega)]
-          rw [←he']
-        rw [heq]; apply (norm_add_le ..).trans; gcongr
-        split <;> simp only [f,norm_mul,norm_phase,one_mul,norm_zero,zero_le_one]
-        exact_mod_cast (show |(moebius b:ℤ)|≤1 from abs_moebius_le_one)
-    have hct : (c:ℝ)*t≤n := by exact_mod_cast ((Nat.mul_le_mul_right t (min_le_left b (2*a))).trans (Nat.div_mul_le_self n t))
-    have heta : 1+2*Real.pi*c*|t*η| ≤ 1+2*Real.pi*n*|η| := by
-      rw [abs_mul,abs_of_nonneg (Nat.cast_nonneg t)]
-      nlinarith only [mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hct (show 0≤2*Real.pi by positivity)) (abs_nonneg η)]
-    have hB : 1≤(b:ℝ)/(Real.log x)^p := (one_le_div (pow_pos hL _)).mpr (hLp.trans (hM.trans (Nat.cast_le.mpr hab)))
-    have hq1 : (1:ℝ)≤q := by exact_mod_cast NeZero.pos q
-    have hex : 1 ≤ (q:ℝ)*((b:ℝ)/(Real.log x)^p)*(1+2*Real.pi*n*|η|) :=
-      one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hq1 hB) (by linarith [show 0≤2*Real.pi*n*|η| by positivity])
-    unfold inner; rw [hθ]
-    apply hdiff.trans
-    have hc' := hc.trans (mul_le_mul (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (Nat.cast_le.mpr hab) (by norm_num : (0:ℝ)≤20)) (pow_pos hL _).le) (Nat.cast_nonneg q)) heta (by positivity) (by positivity))
-    change _≤(q:ℝ)*(21*(b:ℝ)/(Real.log x)^p)*(1+2*Real.pi*n*|η|)
-    calc
-      _ ≤ _ := add_le_add hc' hex
-      _ = _ := by ring
-  · unfold inner
-    rw [Ioc_eq_empty_of_le (le_of_not_ge hab),filter_empty,sum_empty,norm_zero]
-    positivity
-end LayersFreq
-end
-
-section
-open Finset Filter ArithmeticFunction LayersFreq
-open scoped Classical
-namespace LayersWaveSave
-theorem harmonic_floor (n : ℕ) : (∑ t ∈ Ioc 0 n,((n/t:ℕ):ℝ)) ≤ n*(1+Real.log n) := by
-  have he : Ioc 0 n=Icc 1 n := by ext; simp; omega
-  rw [he]
-  calc
-    _ ≤ ∑ t ∈ Icc 1 n, (n:ℝ)/t := sum_le_sum (fun _ _ => Nat.cast_div_le)
-    _ = (n:ℝ)*(harmonic n:ℝ) := by simp only [div_eq_mul_inv,mul_sum,harmonic_eq_sum_Icc,Rat.cast_sum,Rat.cast_inv,Rat.cast_natCast]
-    _ ≤ _ := mul_le_mul_of_nonneg_left (harmonic_le_one_add_log n) (Nat.cast_nonneg _)
-
-theorem saving (k u : ℕ) :
-    ∀ᶠ n : ℕ in atTop, ∀ (q h Z U V : ℕ) [NeZero q] (η : ℝ), (q:ℝ)≤(Real.log n)^u →
-      q≤Z → (n:ℝ)^((1:ℝ)/10)≤V → Real.log Z≤(Real.log n)^((1:ℝ)/3) →
-      (n:ℝ)*|η| ≤ (Real.log n)^u →
-      ‖wave Z n U V ((h:ℝ)/q+η)‖ ≤ (n:ℝ)/(Real.log n)^k := by
-  let p := k+u+u+3
-  filter_upwards [(tendsto_natCast_atTop_atTop (R:=ℝ)).eventually (inner_bound p u),
-    LayersScale.log_top.eventually_ge_atTop (1000:ℝ)] with n hh hbig
-  intro q h Z U V _ η hq hqZ hV hz hη
-  let L := Real.log n
-  have hl : 1000≤L := hbig
-  have hp : 0<L := by linarith
-  have h1 : 1≤L := by linarith
-  have hu : 1≤L^u := one_le_pow₀ h1
-  have he : 1+2*Real.pi*n*|η| ≤ 10*L^u := by
-    change (n:ℝ)*|η|≤L^u at hη
-    have := mul_le_mul (show 2*Real.pi≤8 by linarith [Real.pi_lt_four]) hη (by positivity : 0≤(n:ℝ)*|η|) (by norm_num)
-    linarith only [this,hu] <;> nlinarith
-  rw [wave_eq]
-  apply (norm_sum_le ..).trans
-  calc
-    _ ≤ ∑ t ∈ Ioc 0 n,(210*L*L^u*L^u/L^p)*((n/t:ℕ):ℝ) := by
-      apply sum_le_sum; intro t ht
-      have h := hh q h Z n V t η (hq.trans (by dsimp [L] at *; linarith [pow_pos hp u])) hqZ hV (mem_Ioc.mp ht).1 (by linarith [Nat.cast_nonneg (α:=ℝ) n]) hz
-      rw [norm_mul]
-      apply (mul_le_mul (coeff_le U Z t n (mem_Ioc.mp ht).2) h (norm_nonneg _) hp.le).trans
-      calc
-        _ ≤ L*((L^u)*(21*((n/t:ℕ):ℝ)/L^p)*(10*L^u)) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul (mul_le_mul_of_nonneg_right hq (by positivity)) he (by positivity) (by positivity)) hp.le
-        _ = _ := by ring
-    _ ≤ (210*L*L^u*L^u/L^p)*((n:ℝ)*(1+L)) := by
-      rw [←mul_sum]; exact mul_le_mul_of_nonneg_left (harmonic_floor n) (by positivity)
-    _ ≤ (210*L*L^u*L^u/L^p)*((n:ℝ)*(2*L)) := by gcongr; linarith
-    _ ≤ _ := by
-      change _≤(n:ℝ)/L^k
-      dsimp [p]; rw [pow_add,pow_add,pow_add]
-      field_simp
-      nlinarith only [mul_nonneg (Nat.cast_nonneg (α:=ℝ) n) (show 0≤L-420 by linarith),
-        mul_nonneg (mul_nonneg (Nat.cast_nonneg (α:=ℝ) n) (sq_nonneg L)) (show 0≤L-420 by linarith)]
-end LayersWaveSave
-end
-
-section
-open Filter LayersScale
-namespace LayersArcParameters
-theorem scales (A : ℕ) :
-    ∀ᶠ n : ℕ in atTop, (n:ℝ)^((1:ℝ)/10)≤U n ∧ Real.log (Z n)≤(Real.log n)^((1:ℝ)/3) ∧
-      ∀ q : ℕ, (q:ℝ)≤(Real.log n)^A → q≤Z n := by
-  let t := tendsto_natCast_atTop_atTop (R:=ℝ)
-  have hlog := (isLittleO_log_rpow_atTop (by norm_num : (0:ℝ)<12/100)).bound
-    (show 0<(1:ℝ)/((A:ℝ)+1) by positivity)
-  have hsmall := (isLittleO_log_rpow_rpow_atTop (A:ℝ) (by norm_num : (0:ℝ)<3/4)).bound (by norm_num : (0:ℝ)<1)
-  filter_upwards [eventually_ge_atTop 10,log_top.eventually_ge_atTop (10:ℝ),t.eventually (power 3 (3/4) 1 (by norm_num)),
-    t.eventually (power 2 (1/10) (3/20) (by norm_num)),log_top.eventually (power 2 (1/2) 1 (by norm_num)),
-    log_top.eventually hlog,t.eventually hsmall] with n hn hl h₃ h₂ h₄ hh hs
-  let l := Real.log n
-  have hl10 : 10≤l := hl
-  have hl0 : 0<l := by linarith
-  have hl1 : 1≤l := by linarith
-  have hn1 : (1:ℝ)≤n := by exact_mod_cast (show 1≤n by omega)
-  have hn0 := zero_lt_one.trans_le hn1
-  have he : (n:ℝ)^((3:ℝ)/4)≤x n := by
-    have hn3 : n ≤ 3*(n/2) := by omega
-    have hn3' : (n:ℝ) ≤ 3*x n := by unfold x; exact_mod_cast hn3
-    change 3*(n:ℝ)^((3:ℝ)/4) ≤ (n:ℝ)^((1:ℝ)) at h₃; rw [Real.rpow_one] at h₃; linarith
-  have hx1 := (Real.one_le_rpow hn1 (by norm_num : (0:ℝ)≤3/4)).trans he
-  have hu : 2*(n:ℝ)^((1:ℝ)/10)≤(x n)^((1:ℝ)/5) := by
-    apply h₂.trans
-    change (n:ℝ)^((3:ℝ)/20) ≤ _
-    rw [show (3:ℝ)/20=(3/4)*(1/5) by norm_num,Real.rpow_mul hn0.le]
-    exact Real.rpow_le_rpow (by positivity) he (by norm_num)
-  have hU : (n:ℝ)^((1:ℝ)/10)≤U n := by
-    have h1 := Real.one_le_rpow hn1 (by norm_num : (0:ℝ)≤1/10)
-    unfold U
-    rw [Nat.cast_min]; apply le_min
-    · apply (by linarith : (n:ℝ)^((1:ℝ)/10)≤(x n)^((1:ℝ)/5)).trans
-      simpa [x] using Real.rpow_le_rpow_of_exponent_le hx1 (by norm_num : (1:ℝ)/5≤1)
-    · linarith [Nat.lt_floor_add_one ((x n)^((1:ℝ)/5))]
-  have hzlog : Real.log (Z n) ≤ l^((1:ℝ)/3) := by
-    obtain ⟨hz,_⟩ := LayersTypeICuts.parameters n hn
-    have hz0 : (0:ℝ)<Z n := by change 2≤Z n at hz; exact_mod_cast (show 0<Z n by omega)
-    apply ((Real.log_le_iff_le_exp hz0).mpr (upper n hn).2).trans
-    exact Real.rpow_le_rpow_of_exponent_le hl1 (by norm_num)
-  refine ⟨hU,hzlog,?_⟩
-  intro q hq
-  change (q:ℝ) ≤ l^A at hq
-  apply le_min
-  · apply Nat.cast_le (α:=ℝ).mp
-    apply hq.trans (le_trans _ he)
-    change ‖l^(A:ℝ)‖ ≤ 1*‖(n:ℝ)^((3:ℝ)/4)‖ at hs
-    simpa only [Real.rpow_natCast,Real.norm_eq_abs,abs_of_nonneg (pow_pos hl0 _).le,
-      abs_of_nonneg (Real.rpow_pos_of_pos hn0 _).le,one_mul] using hs
-  · apply Nat.le_floor
-    apply hq.trans
-    have hlogx := Real.log_le_log (Real.rpow_pos_of_pos hn0 (3/4)) he
-    rw [Real.log_rpow hn0] at hlogx
-    have hle : l^((1:ℝ)/2) ≤ Real.log (x n) := by
-      change 2*l^((1:ℝ)/2) ≤ l^(1:ℝ) at h₄
-      rw [Real.rpow_one] at h₄; dsimp only [l] at *; linarith
-    have hh' : Real.log l ≤ (1/((A:ℝ)+1))*l^((12:ℝ)/100) := by
-      change ‖Real.log l‖ ≤ (1/((A:ℝ)+1))*‖l^((12:ℝ)/100)‖ at hh
-      simpa only [Real.norm_eq_abs,abs_of_nonneg (Real.log_nonneg hl1),abs_of_nonneg (Real.rpow_pos_of_pos hl0 _).le] using hh
-    rw [one_div,←div_eq_inv_mul] at hh'
-    have hprod := (le_div_iff₀ (by positivity : (0:ℝ)<(A:ℝ)+1)).mp hh'
-    rw [←Real.rpow_natCast,Real.rpow_def_of_pos hl0]
-    apply Real.exp_le_exp.mpr
-    calc
-      _ ≤ l^((12:ℝ)/100) := by linarith [Real.log_nonneg hl1]
-      _ = (l^((1:ℝ)/2))^((24:ℝ)/100) := by rw [←Real.rpow_mul hl0.le]; norm_num
-      _ ≤ _ := Real.rpow_le_rpow (by positivity) hle (by norm_num)
-end LayersArcParameters
 end
 
 section
@@ -9696,1225 +7732,8 @@ theorem orth {H : ℕ} [NeZero H] (k l : ℕ) (hk : k<H) (hl : l<H) :
   · rw [he]; simp [AddChar.map_zero_eq_one]
   · exact AddChar.sum_eq_zero_of_ne_one (ZMod.isPrimitive_stdAddChar H (sub_ne_zero.mpr (fun e => he (eqn.mp e))))
 
-noncomputable def polynomial {H : ℕ} [NeZero H] (S : Finset ℕ) (w : ℕ → ℝ) (a : ℕ) (t : ZMod H) :=
-  ∑ k ∈ S,(w k:ℂ)*tr t (a*(k+2))
-theorem inversion {H : ℕ} [NeZero H] (S : Finset ℕ) (w : ℕ → ℝ) (a b : ℕ)
-    (ha : ∀ k ∈ S,a*(k+2)<H) (hb : ∀ k ∈ S,b*(k+2)<H) :
-    (∑ t : ZMod H,polynomial S w b t*conj (polynomial S w a t)) =
-      (H:ℂ)*(∑ k ∈ S,∑ l ∈ S,if b*(k+2)=a*(l+2) then (w k:ℂ)*w l else 0) := by
-  unfold polynomial
-  simp only [map_sum,map_mul,Complex.conj_ofReal]
-  simp_rw [sum_mul]
-  simp_rw [mul_sum]
-  rw [sum_comm]
-  apply sum_congr rfl; intro k hk
-  rw [sum_comm]; apply sum_congr rfl; intro l hl
-  have h (t : ZMod H) : (w k:ℂ)*tr t (b*(k+2))*((w l:ℂ)*conj (tr t (a*(l+2)))) =
-      ((w k:ℂ)*w l)*(tr t (b*(k+2))*conj (tr t (a*(l+2)))) := by ring
-  rw [sum_congr rfl (fun t _ => h t),←mul_sum,orth _ _ (hb _ hk) (ha _ hl)]
-  split <;> ring
 end LayersDiscrete
 end
-
-section
-open Finset
-open scoped Classical
-namespace LayersArcGrid
-def box (H Q q h : ℕ) : Finset (ZMod H) :=
-  let c := H*h/q
-  ((Icc (c-Q) (c+Q)).filter (fun t => t<H)).image (fun t : ℕ => (t:ZMod H))
-noncomputable def major (H Q : ℕ) : Finset (ZMod H) :=
-  (Icc 1 Q).biUnion (fun q => (range (q+1)).biUnion (box H Q q))
-theorem card (H Q : ℕ) : (major H Q).card ≤ (Q+1)^2*(2*Q+1) := by
-  classical
-  have hb (q h : ℕ) : (box H Q q h).card≤2*Q+1 := by
-    apply card_image_le.trans ((card_filter_le ..).trans _)
-    rw [Nat.card_Icc]; omega
-  unfold major
-  apply card_biUnion_le.trans
-  calc
-    _ ≤ ∑ _q ∈ Icc 1 Q,(Q+1)*(2*Q+1) := by
-      apply sum_le_sum; intro q hq
-      apply card_biUnion_le.trans
-      apply (sum_le_sum (s:=range (q+1)) (fun i _ => hb q i)).trans
-      simp only [sum_const,nsmul_eq_mul,card_range]
-      gcongr; simpa using Nat.succ_le_succ (mem_Icc.mp hq).2
-    _ ≤ _ := by
-      simp only [sum_const,nsmul_eq_mul,Nat.card_Icc,Nat.add_sub_cancel]
-      rw [←mul_assoc,pow_two]; simp only [Nat.cast_id]; gcongr <;> omega
-theorem approx {H Q : ℕ} [NeZero H] {t : ZMod H} (ht : t ∈ major H Q) :
-    ∃ q ∈ Icc 1 Q, ∃ h : ℕ, |(t.val:ℝ)/H-(h:ℝ)/q|≤((Q:ℝ)+1)/H := by
-  obtain ⟨q,hq,ht⟩ := mem_biUnion.mp ht
-  obtain ⟨h,_,ht⟩ := mem_biUnion.mp ht
-  obtain ⟨j,hj,rfl⟩ := mem_image.mp ht
-  obtain ⟨hj,hjH⟩ := mem_filter.mp hj
-  obtain ⟨hj₁,hj₂⟩ := mem_Icc.mp hj
-  refine ⟨q,hq,h,?_⟩
-  rw [ZMod.val_natCast_of_lt hjH]
-  have hq0 := (mem_Icc.mp hq).1
-  have hqr : (0:ℝ)<q := by exact_mod_cast hq0
-  have hHr : (0:ℝ)<H := by exact_mod_cast NeZero.pos H
-  let c := H*h/q
-  have hc : (c:ℝ) ≤ (H:ℝ)*h/q := by
-    simpa [c] using (Nat.cast_div_le : ((H*h/q:ℕ):ℝ)≤((H*h:ℕ):ℝ)/q)
-  have hcl : (H:ℝ)*h/q < (c:ℝ)+1 := by
-    apply (div_lt_iff₀ hqr).mpr
-    have hh : H*h<(c+1)*q := (Nat.div_lt_iff_lt_mul hq0).mp (Nat.lt_succ_self c)
-    exact_mod_cast hh
-  have h₁ : (c:ℝ) ≤ j+Q := by exact_mod_cast (show c≤j+Q by omega)
-  have h₂ : (j:ℝ) ≤ c+Q := by exact_mod_cast hj₂
-  rw [show (j:ℝ)/H-(h:ℝ)/q=((j:ℝ)-(H:ℝ)*h/q)/H by field_simp <;> ring,
-    abs_div,abs_of_pos hHr]
-  apply div_le_div_of_nonneg_right _ hHr.le
-  exact abs_le.mpr ⟨by linarith,by linarith⟩
-end LayersArcGrid
-end
-
-section
-open Finset ArithmeticFunction Filter SquareLayers LayersClosedRows LayersDet LayersBand
-open scoped Classical
-namespace LayersNear
-def related (K a b : ℕ) : Prop := a ≠ b ∧ a ≤ b+K ∧ b ≤ a+K
-instance (K a b : ℕ) : Decidable (related K a b) := inferInstanceAs (Decidable (_ ∧ _ ∧ _))
-theorem related_symm (K a b : ℕ) : related K a b ↔ related K b a := by
-  unfold related; tauto
-theorem degree (A : Finset ℕ) (a K : ℕ) :
-    (A.filter (related K a)).card≤2*K+1 := by
-  have h : A.filter (related K a) ⊆ Icc (a-K) (a+K) := by
-    intro b hb; have hb' := (mem_filter.mp hb).2
-    exact mem_Icc.mpr ⟨Nat.sub_le_of_le_add hb'.2.1,hb'.2.2⟩
-  apply (card_le_card h).trans; rw [Nat.card_Icc]; omega
-/- Finite symmetric graph bound from Conjectures.Goldbach.FactorBoxDeterminantEnergy. -/
-private theorem graphBound {α : Type*} (F : Finset α) (R : α → α → Prop)
-    [DecidableRel R] (hsym : ∀ x y, R x y ↔ R y x) (w : α → ℝ) (k : ℕ)
-    (degree : ∀ x ∈ F, (F.filter (R x)).card ≤ k) :
-    |∑ x ∈ F, ∑ y ∈ F.filter (R x), w x*w y| ≤ k * ∑ x ∈ F, (w x)^2 := by
-  classical
-  have swap : (∑ x ∈ F, ∑ y ∈ F.filter (R x), (w y)^2) =
-      ∑ x ∈ F, ∑ _y ∈ F.filter (R x), (w x)^2 := by
-    simp only [Finset.sum_filter]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro x hx
-    apply Finset.sum_congr rfl
-    intro y hy
-    by_cases h : R x y
-    · simp [h, (hsym x y).mp h]
-    · simp [h, (hsym y x).not.mpr h]
-  have mass : (∑ x ∈ F, ∑ _y ∈ F.filter (R x), (w x)^2) ≤ k * ∑ x ∈ F, (w x)^2 := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_le_sum
-    intro x hx
-    simp only [Finset.sum_const,nsmul_eq_mul]
-    gcongr
-    exact_mod_cast degree x hx
-  have hpoint (x y : α) : |w x*w y| ≤ ((w x)^2 + (w y)^2)/2 := by
-    rw [abs_mul]; nlinarith [sq_nonneg (|w x|-|w y|),sq_abs (w x),sq_abs (w y)]
-  calc
-    _ ≤ ∑ x ∈ F, ∑ y ∈ F.filter (R x), |w x*w y| :=
-      (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun _ _ => Finset.abs_sum_le_sum_abs _ _)
-    _ ≤ ∑ x ∈ F, ∑ y ∈ F.filter (R x), ((w x)^2 + (w y)^2)/2 :=
-      Finset.sum_le_sum fun x _ => Finset.sum_le_sum fun y _ => hpoint x y
-    _ ≤ _ := by
-      simp only [← Finset.sum_div,Finset.sum_add_distrib]
-      rw [swap]
-      linarith
-
-noncomputable def nearPhysical (K : ℕ) (A J : Finset ℕ) (Z n U V : ℕ) : ℝ :=
-  ∑ a ∈ A,∑ b ∈ A.filter (related K a),∑ j ∈ J, entry a j Z n U V * entry b j Z n U V
-theorem physical_bound (K : ℕ) (A J : Finset ℕ) (Z n U V : ℕ) :
-    |nearPhysical K A J Z n U V| ≤ (2*K+1:ℕ)*diag A J Z n U V := by
-  unfold nearPhysical LayersClosedRows.diag
-  simp_rw [sum_comm (s:=A.filter _) (t:=J)]
-  rw [sum_comm (s:=A) (t:=J),sum_comm (s:=A) (t:=J),mul_sum]
-  apply (abs_sum_le_sum_abs ..).trans
-  apply sum_le_sum; intro j _
-  exact graphBound A (related K) (related_symm K) (fun a => entry a j Z n U V) (2*K+1) (fun a _ => degree A a K)
-
-noncomputable def width (R n : ℕ) := R/⌈(1+Real.log n)^8⌉₊
-theorem near_bound (n i Z U V : ℕ) (hn : 2≤n) (hi' : i ∈ (band n).image (Nat.log 2))
-    (hlo : lowCut n ≤ lo n) :
-    |nearPhysical (width (2^i) n) (bin (band n) i) (range ((n+2)/2^i+1)) Z n U V| ≤
-      16*(n:ℝ)*(2^i)/(1+Real.log n)^2 := by
-  let l := 1+Real.log n
-  have hlog := OAI.LargePrimeGaps.log_nat_nonneg n
-  have hl : 1≤l := by dsimp [l]; linarith
-  have hp : 0<l := by linarith
-  obtain ⟨p,hm,hpi⟩ := mem_image.mp hi'
-  have hP := (mem_Ioc.mp (mem_filter.mp hm).1).1
-  have h' := Nat.lt_pow_succ_log_self (by decide : 1<2) p
-  rw [hpi,pow_succ] at h'
-  let R := 2^i
-  have hbig : l^8 ≤ 2*(R:ℝ) := by
-    apply (Nat.le_ceil _).trans
-    exact_mod_cast (by change lowCut n ≤ 2*R; omega : ⌈l^8⌉₊≤2*R)
-  have hK : (width R n:ℝ)≤R/l^8 := by
-    apply (Nat.cast_div_le : ((R/⌈l^8⌉₊:ℕ):ℝ)≤(R:ℝ)/⌈l^8⌉₊).trans
-    exact div_le_div_of_nonneg_left (Nat.cast_nonneg R) (pow_pos hp _) (Nat.le_ceil _)
-  have hd := diagonal (bin (band n) i) (range ((n+2)/2^i+1)) Z n U V
-    (fun p h => (mem_filter.mp (mem_filter.mp h).1).2)
-  have hd' : diag (bin (band n) i) (range ((n+2)/2^i+1)) Z n U V ≤ 4*n*l^6 := by
-    apply hd.trans
-    calc
-      _ ≤ (4*l)*(n*l^3)*l^2 := mul_le_mul (mul_le_mul_of_nonneg_right (log_bound n hn) (by positivity))
-        (pow_le_pow_left₀ hlog (by dsimp [l];linarith) _) (sq_nonneg _) (by positivity)
-      _ = _ := by ring
-  have hdeg : ((2*width R n+1:ℕ):ℝ) ≤ 4*R/l^8 := by
-    push_cast; apply (le_div_iff₀ (pow_pos hp 8)).mpr
-    nlinarith only [(le_div_iff₀ (pow_pos hp 8)).mp hK,hbig]
-  apply (physical_bound ..).trans
-  apply (mul_le_mul hdeg hd' (sum_nonneg fun _ _ => sum_nonneg fun _ _ => sq_nonneg _) (by positivity)).trans_eq
-  change (4*(R:ℝ)/l^8)*(4*n*l^6)=16*(n:ℝ)*2^i/l^2
-  rw [show (2:ℝ)^i=(R:ℝ) by simp [R]]
-  field_simp; ring
-def far (A : Finset ℕ) (K a : ℕ) := (A.erase a).filter (fun b => ¬related K a b)
-theorem far_mem {A : Finset ℕ} {K a b : ℕ} (hb : b ∈ far A K a) : b ∈ A :=
-  (mem_erase.mp (mem_filter.mp hb).1).2
-noncomputable def nearRoot (P : Finset ℕ) (Z n U V : ℕ) :=
-  ∑ i ∈ P.image (Nat.log 2), let R := 2^i; let H := (n+2)/R+1
-    Real.sqrt ((H:ℝ)*nearPhysical (width R n) (bin P i) (range H) Z n U V)
-theorem off_decompose (P : Finset ℕ) (i n Z U V : ℕ) (hp : ∀ a ∈ P,a.Prime) :
-    let R := 2^i
-    let A := bin P i
-    let J := range ((n+2)/R+1)
-    off A J Z n U V = nearPhysical (width R n) A J Z n U V+
-      ∑ a ∈ A,∑ b ∈ far A (width R n) a,pair a b Z n U V := by
-  dsimp only
-  unfold off nearPhysical far
-  rw [←sum_add_distrib]; apply sum_congr rfl; intro a ha
-  let A := bin P i
-  let K := width (2^i) n
-  have hs : A.filter (related K a)=(A.erase a).filter (related K a) := by
-    ext b; simp only [mem_filter,mem_erase]; constructor
-    · intro h; exact ⟨⟨Ne.symm h.2.1,h.1⟩,h.2⟩
-    · tauto
-  rw [hs]
-  have hpair (b : ℕ) (hb : b∈(A.erase a).filter (fun b => ¬related K a b)) :
-      pair a b Z n U V = ∑ j ∈ range ((n+2)/2^i+1),entry a j Z n U V * entry b j Z n U V := by
-    obtain ⟨hne,hm⟩ := mem_erase.mp (mem_filter.mp hb).1
-    have h1 := hp a (mem_filter.mp ha).1
-    have h2 := hp b (mem_filter.mp hm).1
-    symm; apply pair_eq _ _ _ _ _ _ _ h1.pos (by positivity)
-    · rw [←(mem_filter.mp ha).2]; exact Nat.pow_log_le_self _ h1.ne_zero
-    · exact (Nat.coprime_primes h1 h2).mpr (Ne.symm hne)
-  rw [sum_congr rfl hpair,sum_filter_add_sum_filter_not]
-open LayersScale
-theorem near_saving (δ : ℝ) (hδ : 0<δ) :
-    ∀ᶠ n : ℕ in atTop, nearRoot (band n) (Z n) n (U n) (U n) / LayersLinear.V n ≤ δ*n := by
-  filter_upwards [cuts,LayersScale.ranges 1,LayersBand.reciprocal.eventually_ge_atTop (40/δ),
-    eventually_ge_atTop 2] with n hpart hr hv hn
-  let l := 1+Real.log n
-  have h1 : 1≤l := by dsimp [l]; linarith [OAI.LargePrimeGaps.log_nat_nonneg n]
-  have hlp : 0<l := by linarith
-  have hn0 : 0<(n:ℝ) := by exact_mod_cast (show 0<n by omega)
-  have hv' : 0<LayersLinear.V n := (div_pos (by norm_num) hδ).trans_le hv
-  have hhi : hi n ≤ n := by
-    apply Nat.cast_le (α:=ℝ).mp
-    exact (by simpa using hr.2 : (hi n:ℝ)≤(n:ℝ)^((1:ℝ)/100)).trans (by
-      simpa using Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (show 1≤n by omega) : (1:ℝ)≤n) (by norm_num : (1:ℝ)/100≤1))
-  let I := (band n).image (Nat.log 2)
-  have hs : I⊆range (Nat.log 2 (n+2)+1) := by
-    intro i hi'; obtain ⟨p,hp,rfl⟩ := mem_image.mp hi'
-    exact mem_range.mpr (Nat.lt_succ_of_le (Nat.log_mono_right (by
-      have := (mem_Ioc.mp (mem_filter.mp hp).1).2; omega)))
-  have hcard : (I.card:ℝ) ≤ 5*l := by
-    have h := Nat.cast_le (α:=ℝ).mpr (card_le_card hs)
-    rw [card_range,Nat.cast_add,Nat.cast_one] at h; linarith [log_bound n hn]
-  have hb : nearRoot (band n) (Z n) n (U n) (U n) ≤ 40*n := by
-    unfold nearRoot
-    calc
-      _ ≤ ∑ _i ∈ I,(8*(n:ℝ)/l) := by
-        apply sum_le_sum; intro i hi'
-        have hnear := near_bound n i (Z n) (U n) (U n) hn hi' hpart.1
-        obtain ⟨p,hp,hpi⟩ := mem_image.mp hi'
-        let R := 2^i
-        have hR : (0:ℝ)<R := by dsimp [R]; positivity
-        have hRn : R≤n := by
-          dsimp only [R]; rw [←hpi]; exact (Nat.pow_log_le_self 2 (mem_filter.mp hp).2.ne_zero).trans ((mem_Ioc.mp (mem_filter.mp hp).1).2.trans hhi)
-        have hrow : (((n+2)/R+1:ℕ):ℝ) ≤ 4*n/R := by
-          have h := (Nat.cast_div_le : (((n+2)/R:ℕ):ℝ)≤((n+2:ℕ):ℝ)/R)
-          rw [Nat.cast_add,Nat.cast_one]; apply (le_div_iff₀ hR).mpr
-          have h' := (le_div_iff₀ hR).mp h
-          push_cast at h'; nlinarith only [h',show (R:ℝ)≤n by exact_mod_cast hRn,show (2:ℝ)≤n by exact_mod_cast hn]
-        apply Real.sqrt_le_iff.mpr ⟨by positivity,?_⟩
-        have hh := mul_le_mul_of_nonneg_left ((le_abs_self _).trans hnear) (Nat.cast_nonneg (α:=ℝ) ((n+2)/R+1))
-        apply hh.trans; apply (mul_le_mul_of_nonneg_right hrow (by positivity)).trans
-        change 4*(n:ℝ)/R * (16*(n:ℝ)*2^i/l^2) ≤ _
-        rw [show (2:ℝ)^i=(R:ℝ) by simp [R]]; apply le_of_eq; field_simp; ring
-      _ ≤ _ := by
-        rw [sum_const,nsmul_eq_mul]
-        apply (mul_le_mul_of_nonneg_right hcard (by positivity : 0≤8*(n:ℝ)/l)).trans
-        apply le_of_eq; field_simp; ring
-  apply (div_le_iff₀ hv').mpr; apply hb.trans
-  change 40/δ≤LayersLinear.V n at hv
-  nlinarith only [mul_le_mul_of_nonneg_right ((div_le_iff₀ hδ).mp hv) hn0.le]
-end LayersNear
-end
-
-section
-open Finset Filter ArithmeticFunction LayersDiscrete LayersFreq LayersDet LayersClosedRows SquareLayers LayersAddArc
-open scoped Classical ComplexConjugate
-namespace LayersFarOff
-open LayersNear
-def H (R n : ℕ) := 4*R*(n+2)+1
-instance (R n : ℕ) : NeZero (H R n) := ⟨Nat.succ_ne_zero _⟩
-noncomputable def poly {R n : ℕ} (Z U V b : ℕ) (t : ZMod (H R n)) :=
-  polynomial (Ioc (n/2) n) (w Z U V) b t
-noncomputable def edges {R n : ℕ} (A : Finset ℕ) (Z U V : ℕ) (t : ZMod (H R n)) :=
-  ∑ a ∈ A, ∑ b ∈ far A (width R n) a, poly Z U V b t * conj (poly Z U V a t)
-noncomputable def part (A : Finset ℕ) (R n Z U V : ℕ) (S : Finset (ZMod (H R n))) : ℝ :=
-  (∑ t ∈ S, edges A Z U V t).re / H R n
-noncomputable def arcRoot (P : Finset ℕ) (Z n U V Q : ℕ) (major : Bool) :=
-  ∑ i ∈ P.image (Nat.log 2), let R := 2^i
-    let S := LayersArcGrid.major (H R n) Q
-    Real.sqrt ((((n+2)/R+1:ℕ):ℝ)*part (bin P i) R n Z U V (if major then S else Sᶜ))
-theorem bin_lt {P : Finset ℕ} {i a : ℕ} (ha : a ∈ bin P i) : a<2*(2^i) := by
-  have hi := (mem_filter.mp ha).2
-  simpa [hi,pow_succ,mul_comm] using (Nat.lt_pow_succ_log_self (by decide : 1<2) a)
-theorem whole (P : Finset ℕ) (i n Z U V : ℕ) :
-    part (bin P i) (2^i) n Z U V univ = ∑ a ∈ bin P i,∑ b ∈ far (bin P i) (width (2^i) n) a,pair a b Z n U V := by
-  let A := bin P i
-  let R := 2^i
-  have hH (a : ℕ) (ha : a ∈ A) (k : ℕ) (hk : k ∈ Ioc (n/2) n) : a*(k+2)<H R n := by
-    have h := Nat.mul_le_mul (bin_lt ha).le (Nat.add_le_add_right (mem_Ioc.mp hk).2 2)
-    dsimp [H,R]; nlinarith only [h,Nat.zero_le (2^i*(n+2))]
-  have hx (a b : ℕ) (ha : a∈A) (hb : b∈A) :
-      ∑ t : ZMod (H R n),poly Z U V b t*conj (poly Z U V a t) = (H R n:ℂ)*(pair a b Z n U V:ℂ) := by
-    simpa only [poly,pair,Complex.ofReal_sum,apply_ite,Complex.ofReal_mul,Complex.ofReal_zero] using
-      (inversion (H:=H R n) (Ioc (n/2) n) (w Z U V) a b (hH a ha) (hH b hb))
-  have hs : ∑ t : ZMod (H R n),edges A Z U V t = (H R n:ℂ)*((∑ a ∈ A,∑ b ∈ far A (width R n) a,pair a b Z n U V:ℝ):ℂ) := by
-    simp only [edges,Complex.ofReal_sum,mul_sum]
-    rw [sum_comm]; apply sum_congr rfl; intro a ha
-    rw [sum_comm]; apply sum_congr rfl; intro b hb
-    exact hx a b ha (far_mem hb)
-  unfold part; change _ / (H R n:ℝ) = _
-  rw [hs]
-  let r : ℝ := ∑ a ∈ A,∑ b ∈ far A (width R n) a,pair a b Z n U V
-  change (Complex.ofReal (H R n) * Complex.ofReal r).re / (H R n:ℝ) = r
-  rw [←Complex.ofReal_mul,Complex.ofReal_re,mul_div_cancel_left₀ _ (by exact_mod_cast (NeZero.ne (H R n)))]
-theorem off_split (P : Finset ℕ) (Z n U V Q : ℕ) (hp : ∀ a ∈ P,a.Prime) :
-    rootSum off P Z n U V ≤ nearRoot P Z n U V + (arcRoot P Z n U V Q true + arcRoot P Z n U V Q false) := by
-  unfold rootSum nearRoot arcRoot
-  rw [←sum_add_distrib,←sum_add_distrib]
-  apply sum_le_sum; intro i _
-  simp only [Bool.true_eq,ite_true,Bool.false_eq_true,ite_false]
-  rw [off_decompose P i n Z U V hp,←whole P i n Z U V]
-  let S := LayersArcGrid.major (H (2^i) n) Q
-  have he : part (bin P i) (2^i) n Z U V univ=part (bin P i) (2^i) n Z U V S+part (bin P i) (2^i) n Z U V Sᶜ := by
-    unfold part; rw [←add_div,←Complex.add_re,sum_add_sum_compl]
-  rw [he,mul_add,mul_add]
-  exact (sqrt_add ..).trans (add_le_add le_rfl (sqrt_add ..))
-theorem tr_phase {m : ℕ} [NeZero m] (t : ZMod m) (k : ℕ) :
-    tr t k = phase ((k:ℝ)*(t.val:ℝ)/m) := by
-  have hc := ZMod.stdAddChar_coe (N:=m) ((k*t.val:ℕ):ℤ)
-  push_cast at hc
-  unfold tr phase; rw [←ZMod.natCast_zmod_val t] at *; simp only [ZMod.val_natCast_of_lt (ZMod.val_lt t)] at *
-  rw [hc]; push_cast; congr 1; ring
-theorem poly_eq {R n : ℕ} (Z U V b : ℕ) (t : ZMod (H R n)) :
-    poly Z U V b t = phase (2*(b:ℝ)*t.val/(H R n)) *
-      wave Z n U V ((b:ℝ)*(t.val/(H R n))) := by
-  unfold poly polynomial wave; rw [mul_sum]
-  apply sum_congr rfl; intro k _
-  rw [tr_phase,show ((b*(k+2):ℕ):ℝ)*t.val/(H R n) =
-    2*(b:ℝ)*t.val/(H R n)+k*((b:ℝ)*(t.val/(H R n))) by push_cast;ring,phase_add]
-  ring
-end LayersFarOff
-end
-
-section
-open Finset Filter ArithmeticFunction LayersFreq LayersDet LayersClosedRows SquareLayers LayersAddArc
-open LayersNear LayersFarOff LayersScale LayersBand
-open scoped Classical ComplexConjugate
-namespace LayersFarMajor
-theorem part_bound (A : Finset ℕ) (R n Z U V : ℕ) (S : Finset (ZMod (H R n))) (B : ℝ) (hB : 0≤B)
-    (h : ∀ t ∈ S, ∀ a ∈ A,‖poly Z U V a t‖≤B) :
-    part A R n Z U V S ≤ (S.card:ℝ)*((A.card:ℝ)^2*B^2)/H R n := by
-  unfold part
-  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
-  apply (Complex.re_le_norm _).trans ((norm_sum_le ..).trans _)
-  have hedge (t : ZMod (H R n)) (ht : t∈S) : ‖edges A Z U V t‖≤(A.card:ℝ)^2*B^2 := by
-    apply (norm_sum_le ..).trans
-    calc
-      _ ≤ ∑ _a ∈ A,(A.card:ℝ)*B^2 := by
-        apply sum_le_sum; intro a ha
-        apply (norm_sum_le ..).trans
-        calc
-          _ ≤ ∑ _b ∈ far A (width R n) a,B^2 := by
-            apply sum_le_sum; intro b hb; rw [norm_mul,Complex.norm_conj,pow_two]
-            exact mul_le_mul (h t ht b (far_mem hb)) (h t ht a ha) (norm_nonneg _) hB
-          _ ≤ _ := by
-            simp only [sum_const,nsmul_eq_mul]
-            exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (card_le_card (fun _ hb => far_mem hb))) (sq_nonneg _)
-      _ = _ := by simp [pow_two,mul_assoc]
-  exact (sum_le_sum hedge).trans_eq (by simp)
-
-noncomputable def Q (u n : ℕ) := ⌊(Real.log n)^u⌋₊
-theorem major_bin (u : ℕ) :
-    ∀ᶠ n : ℕ in atTop, ∀ i : ℕ,
-      part (bin (band n) i) (2^i) n (Z n) (U n) (U n) (LayersArcGrid.major (H (2^i) n) (Q u n)) ≤
-        (n:ℝ)*(2^i)/(1+Real.log n)^2 := by
-  let k := 3*u+4
-  filter_upwards [LayersWaveSave.saving k u,LayersArcParameters.scales u,
-    log_top.eventually_ge_atTop (1000:ℝ),eventually_ge_atTop 2] with n hw hscale hl hn
-  intro i
-  let l := Real.log n
-  have hl' : 1000≤l := hl
-  have hlp : 0<l := by linarith
-  have hl1 : 1≤l := by linarith
-  have hlU : 1≤l^u := one_le_pow₀ hl1
-  let R := 2^i
-  let A := bin (band n) i
-  let T := H R n
-  let S := LayersArcGrid.major T (Q u n)
-  have hQ : (Q u n:ℝ)≤l^u := Nat.floor_le (pow_nonneg hlp.le _)
-  have hR : (0:ℝ)<R := by dsimp [R]; positivity
-  have hT : (0:ℝ)<T := by exact_mod_cast NeZero.pos T
-  have hn' : (0:ℝ)<n := by exact_mod_cast (show 0<n by omega)
-  have hT' : 4*(R:ℝ)*n ≤ T := by dsimp [T,H]; push_cast; nlinarith only [hR]
-  have hpt (t : ZMod T) (ht : t∈S) (a : ℕ) (ha : a∈A) :
-      ‖poly (Z n) (U n) (U n) a t‖ ≤ (n:ℝ)/l^k := by
-    obtain ⟨q,hq,h,hη⟩ := LayersArcGrid.approx ht
-    have hq0 := (mem_Icc.mp hq).1
-    letI : NeZero q := ⟨by omega⟩
-    have hql : (q:ℝ)≤l^u := (Nat.cast_le.mpr (mem_Icc.mp hq).2).trans hQ
-    let η := (t.val:ℝ)/T-(h:ℝ)/q
-    have ha' : (a:ℝ)≤2*R := by exact_mod_cast (bin_lt ha).le
-    have hη' : (n:ℝ)*|(a:ℝ)*η| ≤ l^u := by
-      rw [abs_mul,abs_of_nonneg (Nat.cast_nonneg a)]
-      calc
-        _ ≤ (n:ℝ)*((2*R)*(((Q u n:ℝ)+1)/T)) := mul_le_mul_of_nonneg_left (mul_le_mul ha' hη (abs_nonneg _) (by positivity)) hn'.le
-        _ ≤ l^u := by
-          rw [←mul_div_assoc,←mul_div_assoc,div_le_iff₀ hT]
-          have h1 := mul_le_mul_of_nonneg_left (show (Q u n:ℝ)+1≤2*l^u by linarith) (mul_nonneg hn'.le (show (0:ℝ)≤2*R by positivity))
-          have h2 := mul_le_mul_of_nonneg_left hT' (pow_nonneg hlp.le u)
-          nlinarith only [h1,h2]
-    rw [poly_eq,norm_mul,norm_phase,one_mul]
-    have he : (a:ℝ)*((t.val:ℝ)/T)=((a*h:ℕ):ℝ)/q+a*η := by dsimp [η]; push_cast; ring
-    change ‖wave (Z n) n (U n) (U n) ((a:ℝ)*((t.val:ℝ)/T))‖≤_
-    rw [he]; exact hw q (a*h) (Z n) (U n) (U n) (a*η) hql (hscale.2.2 q hql) hscale.1 hscale.2.1 hη'
-  have hA : (A.card:ℝ)≤2*R := by
-    have h : A⊆range (2*R) := fun a ha => mem_range.mpr (bin_lt ha)
-    exact_mod_cast (by simpa using card_le_card h : A.card≤2*R)
-  have hS : (S.card:ℝ)≤12*l^(3*u) := by
-    have h := Nat.cast_le (α:=ℝ).mpr (LayersArcGrid.card T (Q u n))
-    push_cast at h; apply h.trans
-    calc
-      _ ≤ (2*l^u)^2*(3*l^u) := by gcongr <;> linarith
-      _ = _ := by rw [Nat.mul_comm 3 u,pow_mul]; ring
-  have hh := part_bound A R n (Z n) (U n) (U n) S _ (div_nonneg hn'.le (pow_pos hlp _).le) hpt
-  apply hh.trans
-  rw [show (2:ℝ)^i=(R:ℝ) by dsimp [R]; push_cast; rfl]
-  change _ ≤ (n:ℝ)*R/(1+l)^2
-  apply (div_le_div_of_nonneg_right (mul_le_mul hS
-    (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (Nat.cast_nonneg _) hA 2) (sq_nonneg _))
-    (by positivity) (by positivity)) hT.le).trans
-  have hpow : l^(3*u) ≤ l^k := pow_le_pow_right₀ hl1 (by dsimp [k]; omega)
-  have hk : 48*(1+l)^2 ≤ l^k := by
-    have h4 := pow_le_pow_right₀ hl1 (show 4≤k by dsimp [k]; omega)
-    apply le_trans _ h4
-    have h2 : (1+l)^2≤(2*l)^2 := pow_le_pow_left₀ (by linarith) (by linarith) 2
-    nlinarith only [h2,mul_nonneg (show 0≤l^2-192 by nlinarith only [hl',sq_nonneg (l-1000)]) (sq_nonneg l)]
-  rw [div_le_div_iff₀ hT (sq_pos_of_pos (by linarith))]
-  calc
-    _ ≤ 12*l^k*((2*R)^2*((n:ℝ)/l^k)^2)*(1+l)^2 := by gcongr
-    _ ≤ (n:ℝ)*R*(4*R*n) := by
-      have h := mul_le_mul_of_nonneg_left hk (show 0≤(n:ℝ)^2*(R:ℝ)^2 by positivity)
-      field_simp; nlinarith only [hk,pow_nonneg hlp.le k]
-    _ ≤ _ := mul_le_mul_of_nonneg_left hT' (by positivity)
-end LayersFarMajor
-namespace LayersFarMajor
-theorem major_saving (u : ℕ) (δ : ℝ) (hδ : 0<δ) :
-    ∀ᶠ n : ℕ in atTop, arcRoot (band n) (Z n) n (U n) (U n) (Q u n) true / LayersLinear.V n ≤ δ*n := by
-  filter_upwards [major_bin u,LayersScale.ranges 1,LayersBand.reciprocal.eventually_ge_atTop (10/δ),
-    eventually_ge_atTop 2] with n hpart hr hv hn
-  let l := 1+Real.log n
-  have h1 : 1≤l := by dsimp [l]; linarith [OAI.LargePrimeGaps.log_nat_nonneg n]
-  have hlp : 0<l := by linarith
-  have hn0 : 0<(n:ℝ) := by exact_mod_cast (show 0<n by omega)
-  have hv' : 0<LayersLinear.V n := (div_pos (by norm_num) hδ).trans_le hv
-  have hhi : hi n ≤ n := by
-    apply Nat.cast_le (α:=ℝ).mp
-    exact (by simpa using hr.2 : (hi n:ℝ)≤(n:ℝ)^((1:ℝ)/100)).trans (by
-      simpa using Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (show 1≤n by omega) : (1:ℝ)≤n) (by norm_num : (1:ℝ)/100≤1))
-  let I := (band n).image (Nat.log 2)
-  have hs : I⊆range (Nat.log 2 (n+2)+1) := by
-    intro i hi'; obtain ⟨p,hp,rfl⟩ := mem_image.mp hi'
-    exact mem_range.mpr (Nat.lt_succ_of_le (Nat.log_mono_right (by
-      have := (mem_Ioc.mp (mem_filter.mp hp).1).2; omega)))
-  have hcard : (I.card:ℝ) ≤ 5*l := by
-    have h := Nat.cast_le (α:=ℝ).mpr (card_le_card hs)
-    rw [card_range,Nat.cast_add,Nat.cast_one] at h; linarith [log_bound n hn]
-  have hb : arcRoot (band n) (Z n) n (U n) (U n) (Q u n) true ≤ 10*n := by
-    unfold arcRoot; simp only [ite_true]
-    calc
-      _ ≤ ∑ _i ∈ I,(2*(n:ℝ)/l) := by
-        apply sum_le_sum; intro i hi'
-        obtain ⟨p,hp,hpi⟩ := mem_image.mp hi'
-        let R := 2^i
-        have hR : (0:ℝ)<R := by dsimp [R]; positivity
-        have hRn : R≤n := by
-          dsimp only [R]; rw [←hpi]; exact (Nat.pow_log_le_self 2 (mem_filter.mp hp).2.ne_zero).trans ((mem_Ioc.mp (mem_filter.mp hp).1).2.trans hhi)
-        have hrow : (((n+2)/R+1:ℕ):ℝ) ≤ 4*n/R := by
-          have h := (Nat.cast_div_le : (((n+2)/R:ℕ):ℝ)≤((n+2:ℕ):ℝ)/R)
-          rw [Nat.cast_add,Nat.cast_one]; apply (le_div_iff₀ hR).mpr
-          have h' := (le_div_iff₀ hR).mp h
-          push_cast at h'; nlinarith only [h',show (R:ℝ)≤n by exact_mod_cast hRn,show (2:ℝ)≤n by exact_mod_cast hn]
-        apply Real.sqrt_le_iff.mpr ⟨by positivity,?_⟩
-        have hh := mul_le_mul_of_nonneg_left (hpart i) (Nat.cast_nonneg (α:=ℝ) ((n+2)/R+1))
-        apply hh.trans; apply (mul_le_mul_of_nonneg_right hrow (by positivity)).trans
-        change 4*(n:ℝ)/R * ((n:ℝ)*2^i/l^2) ≤ _
-        rw [show (2:ℝ)^i=(R:ℝ) by simp [R]]; apply le_of_eq; field_simp; ring
-      _ ≤ _ := by
-        rw [sum_const,nsmul_eq_mul]
-        apply (mul_le_mul_of_nonneg_right hcard (by positivity : 0≤2*(n:ℝ)/l)).trans
-        apply le_of_eq; field_simp; ring
-  apply (div_le_iff₀ hv').mpr; apply hb.trans
-  change 10/δ≤LayersLinear.V n at hv
-  nlinarith only [mul_le_mul_of_nonneg_right ((div_le_iff₀ hδ).mp hv) hn0.le]
-end LayersFarMajor
-end
-
-section
-open Finset Filter SquareLayers LayersScale LayersBand
-open scoped Classical
-namespace LayersPrimitive
-theorem sizes : ∀ᶠ n : ℕ in atTop, 2*hi n ≤ Z n := by
-  let t := tendsto_natCast_atTop_atTop (R:=ℝ)
-  filter_upwards [eventually_ge_atTop 12,log_top.eventually_ge_atTop (20:ℝ),
-    log_top.eventually (power 4 (19/100) (24/100) (by norm_num)),log_top.eventually (power 4 (19/100) 1 (by norm_num))] with n hn hl h₁ h₂
-  let l := Real.log n
-  have hl' : 20≤l := hl
-  have hlp : 0<l := by linarith
-  have hl1 : 1≤l := by linarith
-  have hx1 : 1≤x n := by unfold x;exact_mod_cast (show 1≤n/2 by omega)
-  have hnx : (n:ℝ)≤3*x n := by unfold x;exact_mod_cast (show n≤3*(n/2) by omega)
-  have hxl : l/2≤Real.log (x n) := by
-    have h := Real.log_le_log (show (0:ℝ)<n by exact_mod_cast (show 0<n by omega)) hnx
-    rw [Real.log_mul (by norm_num) (by linarith)] at h
-    have hh := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<3)
-    dsimp [l] at *; linarith
-  have hpow : l^((24:ℝ)/100)≤2*(Real.log (x n))^((24:ℝ)/100) := by
-    have hh := Real.rpow_le_rpow (by linarith : 0≤l) (by linarith : l≤2*Real.log (x n)) (by norm_num : (0:ℝ)≤24/100)
-    rw [Real.mul_rpow (by norm_num : (0:ℝ)≤2) (Real.log_nonneg hx1)] at hh
-    apply hh.trans (mul_le_mul_of_nonneg_right _ (Real.rpow_nonneg (Real.log_nonneg hx1) _))
-    simpa using Real.rpow_le_rpow_of_exponent_le (by norm_num : (1:ℝ)≤2) (by norm_num : (24:ℝ)/100≤1)
-  have hbase := Real.one_le_rpow hl1 (by norm_num : (0:ℝ)≤19/100)
-  have hlog2 : Real.log 2≤1 := by linarith [Real.log_two_lt_d9]
-  have hhi : (hi n:ℝ)≤Real.exp (l^((19:ℝ)/100)) := Nat.floor_le (Real.exp_pos _).le
-  have hg : 2*(hi n:ℝ)≤Real.exp ((Real.log (x n))^((24:ℝ)/100)) := by
-    apply (mul_le_mul_of_nonneg_left hhi (by norm_num : (0:ℝ)≤2)).trans
-    rw [←Real.exp_log (by norm_num : (0:ℝ)<2),←Real.exp_add]; apply Real.exp_le_exp.mpr
-    change 4*l^((19:ℝ)/100)≤l^((24:ℝ)/100) at h₁
-    linarith
-  have hx : Real.exp ((Real.log (x n))^((24:ℝ)/100)) ≤ x n := by
-    rw [←Real.exp_log (by linarith : 0<x n)] at ⊢
-    nth_rw 1 [Real.log_exp]
-    apply Real.exp_le_exp.mpr
-    apply Real.rpow_le_self_of_one_le (by linarith : 1≤Real.log (x n)) (by norm_num)
-  unfold Z; apply le_min
-  · exact_mod_cast (hg.trans hx : 2*(hi n:ℝ)≤((n/2:ℕ):ℝ))
-  · exact Nat.le_floor (by simpa using hg)
-theorem shared {k l Z a b : ℕ} (hk : k.Coprime Z.factorial) (h : b*(k+2)=a*(l+2))
-    (hab : a≠b) (hsize : 2*max a b ≤ Z) : k.Coprime l := by
-  apply Nat.coprime_of_dvd
-  intro p hP hpk hpl
-  have hd : (p:ℤ) ∣ (b:ℤ)*k-a*l := dvd_sub (dvd_mul_of_dvd_right (by exact_mod_cast hpk) _)
-    (dvd_mul_of_dvd_right (by exact_mod_cast hpl) _)
-  rw [(LayersDet.det_iff a b k l).mp h] at hd
-  have hh := Int.natAbs_dvd_natAbs.mpr hd
-  simp only [Int.natAbs_mul,Int.natAbs_natCast] at hh
-  have hne : (a:ℤ)-(b:ℤ)≠0 := sub_ne_zero.mpr (by exact_mod_cast hab)
-  have hle := Nat.le_of_dvd (Nat.mul_pos (by decide : 0<(2:ℤ).natAbs) (Int.natAbs_pos.mpr hne)) hh
-  have hdist : ((a:ℤ)-(b:ℤ)).natAbs ≤ max a b := by omega
-  have hpZ : p≤Z := hle.trans ((Nat.mul_le_mul_left 2 hdist).trans hsize)
-  exact Nat.not_coprime_of_dvd_of_dvd hP.one_lt hpk (Nat.dvd_factorial hP.pos hpZ) hk
-end LayersPrimitive
-end
-
-section
-open Finset ArithmeticFunction SquareLayers LayersDet LayersFarOff LayersDiscrete
-open scoped Classical ComplexConjugate
-namespace LayersCentered
-
-noncomputable def spectral {h : ℕ} [NeZero h] (S : Finset (ZMod h)) (x y : ℕ) : ℝ :=
-  (∑ t ∈ S,tr t x * conj (tr t y)).re/h
-
-theorem complementary {h : ℕ} [NeZero h] (S : Finset (ZMod h)) {x y : ℕ} (hx : x<h) (hy : y<h) :
-    spectral Sᶜ x y = (if x=y then 1 else 0) - spectral S x y := by
-  have eq : spectral S x y + spectral Sᶜ x y = (if x=y then 1 else 0) := by
-    unfold spectral
-    rw [←add_div,←Complex.add_re,sum_add_sum_compl,orth x y hx hy]
-    split <;> simp [NeZero.ne h]
-  linarith
-
-theorem one_edge {R n : ℕ} (Z U V a b : ℕ) (S : Finset (ZMod (H R n))) :
-    (∑ t ∈ S,poly Z U V b t * conj (poly Z U V a t)).re/H R n =
-      ∑ k ∈ Ioc (n/2) n, ∑ l ∈ Ioc (n/2) n,
-        w Z U V k*w Z U V l*spectral S (b*(k+2)) (a*(l+2)) := by
-  let W := w Z U V
-  let K := Ioc (n/2) n
-  have ee : (∑ t ∈ S,poly Z U V b t * conj (poly Z U V a t)) =
-      ∑ k ∈ K,∑ l ∈ K, ((W k*W l:ℝ):ℂ)*(∑ t ∈ S,tr t (b*(k+2))*conj (tr t (a*(l+2)))) := by
-    unfold poly polynomial
-    simp only [map_sum,map_mul,Complex.conj_ofReal]
-    simp_rw [sum_mul,mul_sum]
-    rw [sum_comm]
-    apply sum_congr rfl; intro k _
-    rw [sum_comm]; apply sum_congr rfl; intro l _
-    apply sum_congr rfl; intro t _
-    dsimp [W]; push_cast; ring
-  rw [ee]
-  simp only [Complex.re_sum,Complex.re_ofReal_mul,Finset.sum_div,spectral,mul_div_assoc,W,K]
-
-theorem part_kernel (A : Finset ℕ) (R n Z U V : ℕ) (S : Finset (ZMod (H R n))) :
-    part A R n Z U V S =
-      ∑ a ∈ A,∑ b ∈ LayersNear.far A (LayersNear.width R n) a,
-      ∑ k ∈ Ioc (n/2) n,∑ l ∈ Ioc (n/2) n,
-        w Z U V k*w Z U V l*spectral S (b*(k+2)) (a*(l+2)) := by
-  unfold part edges
-  rw [sum_comm]
-  simp only [Complex.re_sum,Finset.sum_div]
-  apply sum_congr rfl; intro a _
-  rw [sum_comm]
-  apply sum_congr rfl; intro b _
-  simpa only [Complex.re_sum,Finset.sum_div] using one_edge Z U V a b S
-
-end LayersCentered
-end
-
-section
-open Finset
-open scoped Classical
-namespace LayersCenteredGroup
-noncomputable def box (P : Finset ℕ) (i n : ℕ) (f : ℕ→ℕ→ℕ→ℕ→ℝ) :=
-  ∑ a ∈ SquareLayers.bin P i,∑ b ∈ LayersNear.far (SquareLayers.bin P i) (LayersNear.width (2^i) n) a,
-  ∑ k ∈ Ioc (n/2) n,∑ l ∈ Ioc (n/2) n,f a b k l
-
-end LayersCenteredGroup
-end
-
-section
-open Finset ArithmeticFunction LayersDiscrete LayersDet LayersFarOff LayersCentered SquareLayers
-open scoped Classical ComplexConjugate
-namespace LayersSharedBound
-
-def interval (n : ℕ) := Ioc (n/2) n
-def badPairs (Z n : ℕ) := ((interval n) ×ˢ (interval n)).filter fun p =>
-  p.1.Coprime Z.factorial ∧ p.2.Coprime Z.factorial ∧ ¬p.1.Coprime p.2
-
-private theorem tailRecip (R : ℕ) (hR : 0 < R) (L : ℕ) :
-    ∑ i ∈ range L, (1:ℝ) / ((R:ℝ)+i+1)^2 ≤ 1/(R:ℝ) - 1/((R:ℝ)+L) := by
-  induction L with
-  | zero => simp
-  | succ L ih =>
-    rw [sum_range_succ, Nat.cast_succ]
-    have h : 0 < (R:ℝ) + L := by positivity
-    have hstep : (1:ℝ) / ((R:ℝ)+L+1)^2 ≤ 1/((R:ℝ)+L) - 1/((R:ℝ)+L+1) := by
-      generalize hh : (R:ℝ) + L = z at *
-      field_simp
-      nlinarith
-    rw [← add_assoc]
-    linarith
-
-theorem count (Z n : ℕ) (hZ : 0<Z) : ((badPairs Z n).card:ℝ) ≤ (n:ℝ)^2/Z := by
-  classical
-  let B := fun d => (Ioc 0 n).filter (fun k => d ∣ k)
-  have hs : badPairs Z n ⊆ (range (n+1)).biUnion (fun j => B (Z+j+1) ×ˢ B (Z+j+1)) := by
-    intro p hp
-    obtain ⟨hI,hk,_,hc⟩ := mem_filter.mp hp
-    obtain ⟨hkn,hln⟩ := mem_product.mp hI
-    obtain ⟨q,hq,hqk,hql⟩ := Nat.Prime.not_coprime_iff_dvd.mp hc
-    have hqZ : Z<q := by
-      by_contra! hh
-      exact Nat.not_coprime_of_dvd_of_dvd hq.one_lt hqk (Nat.dvd_factorial hq.pos hh) hk
-    have hkn' := mem_Ioc.mp hkn
-    have hln' := mem_Ioc.mp hln
-    have hq' := Nat.le_of_dvd (by omega : 0<p.1) hqk
-    refine mem_biUnion.mpr ⟨q-Z-1,mem_range.mpr (by omega),?_⟩
-    rw [show Z+(q-Z-1)+1=q by omega]
-    exact mem_product.mpr ⟨mem_filter.mpr ⟨mem_Ioc.mpr ⟨by omega,hkn'.2⟩,hqk⟩,
-      mem_filter.mpr ⟨mem_Ioc.mpr ⟨by omega,hln'.2⟩,hql⟩⟩
-  have hc := (card_le_card hs).trans card_biUnion_le
-  simp only [card_product,B,Nat.Ioc_filter_dvd_card_eq_div] at hc
-  have hh := Nat.cast_le (α:=ℝ).mpr hc
-  push_cast at hh
-  refine hh.trans ?_
-  calc
-    _ ≤ ∑ j ∈ range (n+1),(n:ℝ)^2*(1/((Z:ℝ)+j+1)^2) := by
-      apply sum_le_sum; intro j _
-      have h := Nat.cast_div_le (α:=ℝ) (m:=n) (n:=Z+j+1)
-      push_cast at h
-      have hh := mul_self_le_mul_self (Nat.cast_nonneg _) h
-      exact hh.trans_eq (by rw [←sq,div_pow,mul_one_div])
-    _ ≤ _ := by
-      rw [←mul_sum]
-      have ht := tailRecip Z hZ (n+1)
-      have h := ht.trans (sub_le_self _ (by positivity))
-      simpa only [mul_one_div] using mul_le_mul_of_nonneg_left h (sq_nonneg (n:ℝ))
-
-noncomputable def env (n k : ℕ) : ℝ := k.divisors.card * Real.log n
-theorem env_nonneg (n k : ℕ) : 0≤env n k :=
-  mul_nonneg (Nat.cast_nonneg _) (OAI.LargePrimeGaps.log_nat_nonneg n)
-
-theorem weight_bound {n k : ℕ} (hk : k≤n) (Z U V : ℕ) : |w Z U V k|≤env n k := by
-  have hr : |rough Z k|≤1 := by unfold rough; split <;> norm_num
-  have ht := (SquareLayers.third_bound U V k).trans (mul_le_mul_of_nonneg_left
-    (OAI.LargePrimeGaps.log_nat_monotone hk) (Nat.cast_nonneg _))
-  simpa only [w,abs_mul,one_mul,env] using mul_le_mul hr ht (abs_nonneg _) zero_le_one
-
-theorem second (n : ℕ) : ∑ k ∈ interval n,(env n k)^2 ≤
-    (n:ℝ)*(1+Real.log n)^3*(Real.log n)^2 := by
-  simp only [env,mul_pow,←sum_mul]
-  apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
-  exact (sum_le_sum_of_subset_of_nonneg (Ioc_subset_Ioc_left (Nat.zero_le _))
-      (fun _ _ _ => sq_nonneg _)).trans (OAI.Problem337.DivisorSquareMean.sum_card_divisors_sq_le_log n)
-
-theorem abs_mass (Z n : ℕ) (hZ : 0<Z) :
-    ∑ p ∈ badPairs Z n,env n p.1 * env n p.2 ≤
-      ((n:ℝ)/Real.sqrt Z)*((n:ℝ)*(1+Real.log n)^3*(Real.log n)^2) := by
-  let E := (n:ℝ)*(1+Real.log n)^3*(Real.log n)^2
-  have hE : 0≤E := by dsimp [E]; positivity [OAI.LargePrimeGaps.log_nat_nonneg n]
-  have hsq : ∑ p ∈ badPairs Z n,(env n p.1 * env n p.2)^2 ≤ E^2 := by
-    apply (sum_le_sum_of_subset_of_nonneg (filter_subset ..) (fun _ _ _ => sq_nonneg _)).trans
-    simp only [Finset.sum_product,mul_pow,←mul_sum,←sum_mul]
-    simpa [pow_two,E] using mul_self_le_mul_self (sum_nonneg fun _ _ => sq_nonneg _) (second n)
-  have h := sq_sum_le_card_mul_sum_sq (s:=badPairs Z n) (f:=fun p => env n p.1*env n p.2) (α:=ℝ)
-  have hx := h.trans (mul_le_mul (count Z n hZ) hsq (sum_nonneg fun _ _ => sq_nonneg _) (by positivity))
-  have hz : 0≤(Z:ℝ) := Nat.cast_nonneg _
-  have hle : (∑ p ∈ badPairs Z n,env n p.1*env n p.2)^2 ≤ ((n:ℝ)/Real.sqrt Z*E)^2 := by
-    simpa only [mul_pow,div_pow,Real.sq_sqrt hz] using hx
-  exact le_of_sq_le_sq hle (mul_nonneg (by positivity) hE)
-
-theorem spectral_abs {R n : ℕ} (S : Finset (ZMod (H R n))) (x y : ℕ) :
-    |spectral S x y| ≤ (S.card:ℝ)/H R n := by
-  rw [spectral,abs_div,abs_of_nonneg (Nat.cast_nonneg (α:=ℝ) (H R n))]
-  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
-  refine (Complex.abs_re_le_norm _).trans ((norm_sum_le ..).trans ?_)
-  have ht (t : ZMod (H R n)) (k : ℕ) : ‖tr t k‖=1 := by
-    rw [LayersFarOff.tr_phase,LayersAddArc.norm_phase]
-  simp [norm_mul,ht]
-
-end LayersSharedBound
-end
-
-section
-open Finset Filter ArithmeticFunction LayersDiscrete LayersDet LayersFarOff LayersCentered LayersSharedBound SquareLayers
-open scoped Classical ComplexConjugate
-namespace LayersSharedSaving
-
-noncomputable def restricted {R n : ℕ} (a b Z U V : ℕ) (S : Finset (ZMod (H R n))) (F : Finset (ℕ×ℕ)) :=
-  ∑ p ∈ F,w Z U V p.1*w Z U V p.2*spectral S (b*(p.1+2)) (a*(p.2+2))
-
-noncomputable def badSum (P : Finset ℕ) (i n Z U V : ℕ) (S : Finset (ZMod (H (2^i) n))) :=
-  ∑ a ∈ bin P i, ∑ b ∈ LayersNear.far (bin P i) (LayersNear.width (2^i) n) a,
-    restricted a b Z U V S (badPairs Z n)
-
-noncomputable def goodSum (P : Finset ℕ) (i n Z U V : ℕ) (S : Finset (ZMod (H (2^i) n))) :=
-  ∑ a ∈ bin P i, ∑ b ∈ LayersNear.far (bin P i) (LayersNear.width (2^i) n) a,
-    restricted a b Z U V S (((interval n) ×ˢ (interval n)).filter fun p => p.1.Coprime p.2)
-
-theorem decompose (P : Finset ℕ) (i n Z U V : ℕ) (S : Finset (ZMod (H (2^i) n)))
-    (hZ : ∀ a ∈ bin P i, 2*a≤Z) :
-    part (bin P i) (2^i) n Z U V Sᶜ = goodSum P i n Z U V Sᶜ - badSum P i n Z U V S := by
-  rw [part_kernel]
-  unfold goodSum badSum
-  simp only [←sum_sub_distrib]
-  apply sum_congr rfl; intro a ha
-  apply sum_congr rfl; intro b hb
-  have hb' := LayersNear.far_mem hb
-  have hne : a≠b := (mem_erase.mp (mem_filter.mp hb).1).1.symm
-  have hz : 2*max a b≤Z := by rcases le_total a b with h|h <;> simp [max_eq_right,max_eq_left,h,hZ a ha,hZ b hb']
-  unfold restricted badPairs
-  simp only [sum_filter,Finset.sum_product,interval,←sum_sub_distrib]
-  apply sum_congr rfl; intro k hk
-  apply sum_congr rfl; intro l hl
-  by_cases hc : k.Coprime l
-  · simp [hc]
-  by_cases hk' : k.Coprime Z.factorial
-  · by_cases hl' : l.Coprime Z.factorial
-    · have hno : b*(k+2)≠a*(l+2) := fun he => hc (LayersPrimitive.shared hk' he hne hz)
-      have below (c j : ℕ) (hc : c∈bin P i) (hj : j∈Ioc (n/2) n) : c*(j+2)<H (2^i) n := by
-        have h := Nat.mul_le_mul (bin_lt hc).le (Nat.add_le_add_right (mem_Ioc.mp hj).2 2)
-        unfold H; nlinarith only [h,Nat.zero_le (2^i*(n+2))]
-      rw [complementary S (below b k hb' hk) (below a l ha hl)]
-      simp [hc,hk',hl',hno]
-    · simp [hc,hl',w,rough]
-  · simp [hc,hk',w,rough]
-
-theorem edge_bound {R n : ℕ} (a b Z U V : ℕ) (S : Finset (ZMod (H R n))) (hZ : 0<Z) :
-    |restricted a b Z U V S (badPairs Z n)| ≤ (S.card:ℝ)/H R n *
-      (((n:ℝ)/Real.sqrt Z)*((n:ℝ)*(1+Real.log n)^3*(Real.log n)^2)) := by
-  unfold restricted
-  apply (abs_sum_le_sum_abs ..).trans
-  apply le_trans _ (mul_le_mul_of_nonneg_left (abs_mass Z n hZ) (by positivity : 0≤(S.card:ℝ)/H R n))
-  rw [mul_sum]
-  apply sum_le_sum; intro p hp
-  obtain ⟨hk,hl⟩ := mem_product.mp (mem_filter.mp hp).1
-  rw [abs_mul,abs_mul,mul_comm ((S.card:ℝ)/H R n)]
-  exact mul_le_mul (mul_le_mul (weight_bound (mem_Ioc.mp hk).2 ..) (weight_bound (mem_Ioc.mp hl).2 ..)
-    (abs_nonneg _) (env_nonneg ..)) (spectral_abs ..) (abs_nonneg _) (mul_nonneg (env_nonneg ..) (env_nonneg ..))
-
-theorem bin_bound (P : Finset ℕ) (i n Z U V : ℕ) (S : Finset (ZMod (H (2^i) n))) (hn : 0<n) (hz : 0<Z) :
-    |badSum P i n Z U V S| ≤ ((n:ℝ)*(2^i)) * ((S.card:ℝ)*(1+Real.log n)^5/Real.sqrt Z) := by
-  let R : ℕ := 2^i
-  let A := bin P i
-  let B := (S.card:ℝ)/H R n * (((n:ℝ)/Real.sqrt Z)*((n:ℝ)*(1+Real.log n)^3*(Real.log n)^2))
-  have hl := OAI.LargePrimeGaps.log_nat_nonneg n
-  have hB : 0≤B := by dsimp [B]; positivity
-  have hA : (A.card:ℝ)≤2*R := by
-    have he : A⊆range (2*R) := fun a ha => mem_range.mpr (bin_lt ha)
-    exact_mod_cast (by simpa using card_le_card he : A.card≤2*R)
-  have he : |badSum P i n Z U V S| ≤ (2*R:ℝ)^2*B := by
-    unfold badSum
-    apply (abs_sum_le_sum_abs ..).trans
-    calc
-      _ ≤ ∑ _a ∈ A, (2*R:ℝ)*B := by
-        apply sum_le_sum; intro a _
-        apply (abs_sum_le_sum_abs ..).trans
-        apply (sum_le_sum (fun b _ => edge_bound a b Z U V S hz)).trans
-        simp only [sum_const,nsmul_eq_mul]
-        apply mul_le_mul_of_nonneg_right _ hB
-        exact (Nat.cast_le.mpr (card_le_card (fun b hb => LayersNear.far_mem hb))).trans hA
-      _ ≤ _ := by
-        simp only [sum_const,nsmul_eq_mul,pow_two]
-        exact (mul_le_mul_of_nonneg_right hA (mul_nonneg (by positivity) hB)).trans_eq (by ring)
-  have hn' : 0<(n:ℝ) := Nat.cast_pos.mpr hn
-  have hR : 0<(R:ℝ) := by dsimp [R]; positivity
-  have hT : 4*(R:ℝ)*n ≤ H R n := by dsimp [H]; push_cast; nlinarith only [hR]
-  have hT' : 0<(H R n:ℝ) := by exact_mod_cast NeZero.pos (H R n)
-  have hs : 0<Real.sqrt (Z:ℝ) := Real.sqrt_pos.mpr (Nat.cast_pos.mpr hz)
-  have heR : (2:ℝ)^i=(R:ℝ) := by dsimp [R]; push_cast; rfl
-  apply he.trans
-  rw [heR]
-  dsimp only [B]
-  have ht := div_le_div_of_nonneg_right (show (4*(R:ℝ)*n)≤H R n from hT) hT'.le
-  rw [div_self hT'.ne'] at ht
-  calc
-    _ = (4*R*n/(H R n:ℝ)) * ((n:ℝ)*R*((S.card:ℝ)*(1+Real.log n)^3*(Real.log n)^2/Real.sqrt Z)) := by ring
-    _ ≤ (n:ℝ)*R*((S.card:ℝ)*(1+Real.log n)^3*(Real.log n)^2/Real.sqrt Z) := mul_le_of_le_one_left (by positivity) ht
-    _ ≤ _ := by
-      rw [show (1+Real.log n)^5=(1+Real.log n)^3*(1+Real.log n)^2 by ring,←mul_assoc (S.card:ℝ)]
-      gcongr <;> linarith
-
-end LayersSharedSaving
-end
-
-section
-open Finset Filter LayersFarOff LayersFarMajor LayersScale LayersBand LayersSharedSaving SquareLayers
-open scoped Classical
-namespace LayersSharedPoly
-
-theorem grows (s : ℕ) : ∀ᶠ n : ℕ in atTop,(1+Real.log n)^s ≤ Real.sqrt (Z n) := by
-  filter_upwards [LayersArcParameters.scales (4*s+1),log_top.eventually_ge_atTop (2:ℝ)] with n hh hl
-  let l := Real.log n
-  have hl2 : 2≤l := hl
-  have hl1 : 1≤l := by linarith
-  have h1 : 1≤l^(4*s) := one_le_pow₀ hl1
-  have hq : (⌈l^(4*s)⌉₊:ℝ)≤l^(4*s+1) := by
-    have h := Nat.ceil_lt_add_one (by positivity : 0≤l^(4*s))
-    rw [pow_succ]; nlinarith only [h,h1,mul_nonneg (by linarith : 0≤l-2) (by linarith : 0≤l^(4*s)-1),hl2]
-  have hd : l^(4*s) ≤ (Z n:ℝ) := (Nat.le_ceil _).trans (Nat.cast_le.mpr (hh.2.2 _ hq))
-  apply Real.le_sqrt_of_sq_le
-  calc
-    ((1+l)^s)^2 ≤ ((l^2)^s)^2 := by
-      apply pow_le_pow_left₀ (by positivity); apply pow_le_pow_left₀ (by positivity)
-      nlinarith [sq_nonneg (l-2)]
-    _ = l^(4*s) := by rw [←pow_mul,←pow_mul]; congr 1; omega
-    _ ≤ _ := hd
-
-theorem saving (A u : ℕ) : ∀ᶠ n : ℕ in atTop, ∀ i : ℕ,
-    |badSum (band n) i n (Z n) (U n) (U n) (LayersArcGrid.major (H (2^i) n) (Q u n))| ≤
-      (n:ℝ)*(2^i)/(1+Real.log n)^A := by
-  filter_upwards [grows (3*u+5+A+1),log_top.eventually_ge_atTop (12:ℝ),
-    eventually_ge_atTop 10] with n hh hl hn
-  intro i
-  let l := 1+Real.log n
-  have hl12 : 12≤l := by dsimp [l]; change 12≤Real.log n at hl; linarith
-  have h1 : 1≤l := by linarith
-  have hp : 0<l := by linarith
-  have hz := (LayersTypeICuts.parameters n hn).1
-  change 2≤Z n at hz
-  let S := LayersArcGrid.major (H (2^i) n) (Q u n)
-  have hq : (Q u n:ℝ)≤l^u := (Nat.floor_le (pow_nonneg (OAI.LargePrimeGaps.log_nat_nonneg n) _)).trans
-    (pow_le_pow_left₀ (OAI.LargePrimeGaps.log_nat_nonneg n) (by dsimp [l]; linarith) _)
-  have hs : (S.card:ℝ)≤12*l^(3*u) := by
-    have h := Nat.cast_le (α:=ℝ).mpr (LayersArcGrid.card (H (2^i) n) (Q u n))
-    push_cast at h
-    apply h.trans
-    have h2 : 1≤l^u := one_le_pow₀ h1
-    calc
-      _ ≤ (2*l^u)^2*(3*l^u) := by gcongr <;> linarith
-      _ = _ := by rw [Nat.mul_comm 3 u,pow_mul]; ring
-  have hab : (S.card:ℝ)*l^5*l^A ≤ Real.sqrt (Z n) := by
-    apply le_trans _ hh
-    calc
-      _ ≤ 12*l^(3*u)*l^5*l^A := by gcongr
-      _ ≤ l^(3*u+5+A)*l := by simp only [pow_add]; nlinarith only [mul_le_mul_of_nonneg_right hl12 (by positivity : 0≤l^(3*u)*l^5*l^A)]
-      _ = _ := by rw [pow_succ]
-  have hsqrt : 0<Real.sqrt (Z n:ℝ) := Real.sqrt_pos.mpr (Nat.cast_pos.mpr (by omega))
-  have hrate : (S.card:ℝ)*l^5/Real.sqrt (Z n) ≤ 1/l^A := by
-    rw [div_le_div_iff₀ hsqrt (pow_pos hp _),one_mul]; exact hab
-  exact (bin_bound (band n) i n (Z n) (U n) (U n) S (by omega) (by omega)).trans
-    (by simpa only [mul_one_div] using mul_le_mul_of_nonneg_left hrate (by positivity : 0≤(n:ℝ)*(2^i)))
-
-end LayersSharedPoly
-end
-
-section
-open Finset ArithmeticFunction SquareLayers LayerVaughan LayersDet
-open scoped Classical
-namespace LayersToggle
-
-theorem tail {h p : ℕ} (hp : p.Prime) (hd : p∣h) (V : ℕ) :
-    (∑ d ∈ h.divisors, if V<d then (moebius d:ℝ) else 0) =
-      -(∑ d ∈ h.divisors, if ¬p∣d ∧ d≤V ∧ V<p*d then (moebius d:ℝ) else 0) := by
-  let B := h.divisors.filter (fun d => ¬p∣d)
-  let D := h.divisors.filter (fun d => p∣d)
-  let f := fun d => if V<d then (moebius d:ℝ) else 0
-  let G := B.image (p*·)
-  have hG : G⊆D := by
-    intro x hx
-    obtain ⟨d,hd',rfl⟩ := mem_image.mp hx
-    obtain ⟨hh,hn⟩ := mem_filter.mp hd'
-    have hc := hp.coprime_iff_not_dvd.mpr hn
-    exact mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨hc.mul_dvd_of_dvd_of_dvd hd (Nat.dvd_of_mem_divisors hh),
-      (Nat.mem_divisors.mp hh).2⟩,dvd_mul_right ..⟩
-  have hinj : Function.Injective (p*·) := fun _ _ e => Nat.eq_of_mul_eq_mul_left hp.pos e
-  have hg : ∑ d ∈ D,f d = ∑ d ∈ B,f (p*d) := by
-    rw [←sum_image hinj.injOn]
-    symm; apply sum_subset hG; intro x hx hn
-    obtain ⟨hx,dp⟩ := mem_filter.mp hx
-    obtain ⟨d,rfl⟩ := dp
-    have hpd : p∣d := by
-      by_contra ne
-      apply hn
-      exact mem_image.mpr ⟨d,mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨dvd_trans (dvd_mul_left d p) (Nat.dvd_of_mem_divisors hx),
-        (Nat.mem_divisors.mp hx).2⟩,ne⟩,rfl⟩
-    have ns : ¬Squarefree (p*d) := fun sf => hp.coprime_iff_not_dvd.mp (Nat.coprime_of_squarefree_mul sf) hpd
-    simp [f,moebius_eq_zero_of_not_squarefree ns]
-  have split := sum_filter_add_sum_filter_not h.divisors (fun d => p∣d) f
-  change (∑ d ∈ D,f d)+(∑ d ∈ B,f d) = ∑ d ∈ h.divisors,f d at split
-  change (∑ d ∈ h.divisors,f d)=_
-  rw [←split,hg,←sum_add_distrib,←sum_neg_distrib]
-  unfold B; rw [sum_filter]
-  apply sum_congr rfl; intro d _
-  by_cases hn : p∣d
-  · simp [hn]
-  rw [ite_eq_left hn]
-  all_goals try simp [f,hn,isMultiplicative_moebius.map_mul_of_coprime (hp.coprime_iff_not_dvd.mpr hn),moebius_apply_prime hp]
-  all_goals
-    have hle := Nat.le_mul_of_pos_left d hp.pos
-    split_ifs <;> first | omega | ring
-
-noncomputable def marked (V h : ℕ) (d : ℕ) : ℝ :=
-  if 1<h ∧ ¬h.minFac∣d ∧ d≤V ∧ V<h.minFac*d then (moebius d:ℝ) else 0
-
-theorem cofactor (h V : ℕ) (hV : 1≤V) :
-    (∑ d ∈ h.divisors,if V<d then (moebius d:ℝ) else 0) = -∑ d ∈ h.divisors,marked V h d := by
-  by_cases hh : 1<h
-  · simpa only [marked,hh,true_and] using tail (Nat.minFac_prime (by omega : h≠1)) (Nat.minFac_dvd h) V
-  · have : h=0 ∨ h=1 := by omega
-    rcases this with rfl|rfl <;> simp [marked,not_lt.mpr hV]
-
-theorem real_weight (Z U V k : ℕ) (hV : 1≤V) :
-    w Z U V k = -(rough Z k * ∑ z ∈ k.divisorsAntidiagonal,
-      (if U<z.1 then vonMangoldt z.1 else 0) * ∑ d ∈ z.2.divisors,marked V z.2 d) := by
-  let a := (moebius:ArithmeticFunction ℝ)-arithmeticCutoff V moebius
-  let b := vonMangoldt-arithmeticCutoff U vonMangoldt
-  have ha (m : ℕ) : a m = if V < m then (moebius m:ℝ) else 0 := by
-    by_cases h : m≤V <;> simp [a,h,arithmeticCutoff_apply,not_lt.mpr,lt_of_not_ge]
-  have hb (m : ℕ) : b m = if U < m then vonMangoldt m else 0 := by
-    by_cases h : m≤U <;> simp [b,h,arithmeticCutoff_apply,not_lt.mpr,lt_of_not_ge]
-  change rough Z k * ((a*(b*zeta)) k) = _
-  rw [mul_left_comm a b,ArithmeticFunction.mul_apply,←mul_neg,←sum_neg_distrib]
-  congr 1
-  apply sum_congr rfl; intro z _
-  rw [coe_mul_zeta_apply,hb]
-  simp_rw [ha]
-  rw [cofactor z.2 V hV,mul_neg]
-
-end LayersToggle
-end
-
-section
-open Finset Filter ArithmeticFunction SquareLayers LayerVaughan LayersDet LayersToggle LayersFarOff LayersCentered
-open LayersCenteredGroup LayersSharedBound LayersSharedSaving
-open scoped Classical
-namespace LayersShortSign
-noncomputable def piece (U V : ℕ) (z : ℕ×ℕ) (d : ℕ) : ℝ :=
-  if d ∈ z.2.divisors ∧ 1<z.2 ∧ ¬z.2.minFac∣d ∧ d≤V ∧ V<z.2.minFac*d ∧ U<z.1 then vonMangoldt z.1 else 0
-noncomputable def short (Z U V k d : ℕ) : ℝ :=
-  rough Z k * ∑ z ∈ k.divisorsAntidiagonal,piece U V z d
-
-theorem one_leg (Z U V k : ℕ) (hV : 1≤V) :
-    w Z U V k = -(∑ d ∈ range (V+1),(moebius d:ℝ)*short Z U V k d) := by
-  rw [real_weight Z U V k hV]; congr 1
-  have h (z : ℕ×ℕ) : (if U<z.1 then vonMangoldt z.1 else 0)*(∑ d ∈ z.2.divisors,marked V z.2 d) =
-      ∑ d ∈ range (V+1),(moebius d:ℝ)*piece U V z d := by
-    let D := z.2.divisors.filter (fun d => d≤V)
-    have hs : D ⊆ range (V+1) := fun d hd => mem_range.mpr (Nat.lt_succ_of_le (mem_filter.mp hd).2)
-    have e : ∑ d ∈ z.2.divisors,marked V z.2 d = ∑ d ∈ D,marked V z.2 d := by
-      symm; apply sum_subset (filter_subset ..); intro d hd hn
-      have ht : ¬d≤V := fun he => hn (mem_filter.mpr ⟨hd,he⟩)
-      simp [marked,ht]
-    rw [e,mul_sum,←sum_subset hs (f:=fun d => (moebius d:ℝ)*piece U V z d) (by
-      intro d hd hn
-      have he : d≤V := Nat.le_of_lt_succ (mem_range.mp hd)
-      have hm : d∉z.2.divisors := fun hh => hn (mem_filter.mpr ⟨hh,he⟩)
-      simp [piece,hm])]
-    apply sum_congr rfl;intro d hd
-    obtain ⟨hm,hV'⟩ := mem_filter.mp hd
-    unfold marked piece
-    split_ifs <;> simp_all <;> ring
-  simp_rw [h]
-  rw [sum_comm,mul_sum]
-  apply sum_congr rfl;intro d _
-  simp only [short, mul_left_comm (rough Z k),←mul_sum]
-
-theorem zero_of_not_dvd {Z U V k d : ℕ} (hd : ¬d∣k) : short Z U V k d=0 := by
-  unfold short; rw [sum_eq_zero,mul_zero]
-  intro z hz
-  have e := (Nat.mem_divisorsAntidiagonal.mp hz).1
-  have h : d∉z.2.divisors := fun hh => hd (e ▸ dvd_trans (Nat.dvd_of_mem_divisors hh) (dvd_mul_left z.2 z.1))
-  simp [piece,h]
-
-noncomputable def mass (Z U V k l t : ℕ) :=
-  ∑ p ∈ ((range (V+1)) ×ˢ (range (V+1))).filter (fun p : ℕ×ℕ => p.1*p.2=t),
-    short Z U V k p.1*short Z U V l p.2
-
-theorem pair_eq {Z U V k l : ℕ} (hV : 1≤V) (hc : k.Coprime l) :
-    w Z U V k*w Z U V l=∑ t ∈ range (V*V+1),(moebius t:ℝ)*mass Z U V k l t := by
-  rw [one_leg _ _ _ _ hV,one_leg _ _ _ _ hV,neg_mul_neg]
-  let F := range (V+1) ×ˢ range (V+1)
-  let term := fun p : ℕ×ℕ => short Z U V k p.1*short Z U V l p.2
-  calc
-    _ = ∑ p ∈ F,(moebius (p.1*p.2):ℝ)*term p := by
-      simp only [F,sum_product,sum_mul,mul_sum]
-      rw [sum_comm]
-      apply sum_congr rfl; intro d hd
-      apply sum_congr rfl; intro e he
-      dsimp [term]
-      by_cases hk : d∣k
-      · by_cases hl : e∣l
-        · rw [isMultiplicative_moebius.map_mul_of_coprime ((hc.of_dvd_left hk).of_dvd_right hl)]
-          push_cast;ring
-        · simp [zero_of_not_dvd hl]
-      · simp [zero_of_not_dvd hk]
-    _ = _ := by
-      symm
-      unfold mass
-      simp_rw [mul_sum]
-      calc
-        _ = ∑ t ∈ range (V*V+1),∑ p ∈ F.filter (fun p => p.1*p.2=t),(moebius (p.1*p.2):ℝ)*term p := by
-          apply sum_congr rfl;intro t _
-          apply sum_congr rfl;intro p hp
-          rw [(mem_filter.mp hp).2]
-        _ = _ := sum_fiberwise_of_maps_to (fun p hp => mem_range.mpr (Nat.lt_succ_of_le
-          (Nat.mul_le_mul (Nat.le_of_lt_succ (mem_range.mp (mem_product.mp hp).1))
-            (Nat.le_of_lt_succ (mem_range.mp (mem_product.mp hp).2))))) _
-
-noncomputable def coef (P : Finset ℕ) (i n Z U V : ℕ) (S : Finset (ZMod (H (2^i) n))) (t : ℕ) :=
-  LayersCenteredGroup.box P i n fun a b k l => if k.Coprime l then mass Z U V k l t *
-    ((if b*(k+2)=a*(l+2) then 1 else 0)- spectral S (b*(k+2)) (a*(l+2))) else 0
-theorem signed (P : Finset ℕ) (i n Z U V : ℕ) (S : Finset (ZMod (H (2^i) n))) (hV : 1≤V) :
-    goodSum P i n Z U V Sᶜ = ∑ t ∈ range (V*V+1),(moebius t:ℝ)*coef P i n Z U V S t := by
-  unfold goodSum restricted coef LayersCenteredGroup.box
-  simp only [sum_filter,Finset.sum_product,interval]
-  simp_rw [mul_sum]
-  rw [sum_comm (s:=range (V*V+1))]
-  apply sum_congr rfl; intro a ha
-  rw [sum_comm (s:=range (V*V+1))]
-  apply sum_congr rfl; intro b hb
-  rw [sum_comm (s:=range (V*V+1))]
-  apply sum_congr rfl; intro k hk
-  rw [sum_comm (s:=range (V*V+1))]
-  apply sum_congr rfl; intro l hl
-  by_cases hc : k.Coprime l
-  · simp only [Prod.fst,Prod.snd,if_pos hc]
-    have below (c j : ℕ) (hc : c∈bin P i) (hj : j∈Ioc (n/2) n) : c*(j+2)<H (2^i) n := by
-      have h := Nat.mul_le_mul (bin_lt hc).le (Nat.add_le_add_right (mem_Ioc.mp hj).2 2)
-      unfold H; nlinarith only [h,Nat.zero_le (2^i*(n+2))]
-    rw [complementary S (below b k (LayersNear.far_mem hb) hk) (below a l ha hl),
-      pair_eq hV hc,sum_mul]
-    apply sum_congr rfl; intro t _
-    ring
-  · simp [hc]
-
-end LayersShortSign
-end
-
-section
-open Finset Filter ArithmeticFunction SquareLayers LayersShortSign LayersScale LayersBand LayersFarMajor LayersFarOff
-open scoped Classical
-namespace LayersMarkedRoot
-noncomputable def original (n i : ℕ) :=
-  part (bin (band n) i) (2^i) n (Z n) (U n) (U n) (LayersArcGrid.major (H (2^i) n) (Q 32 n))ᶜ
-noncomputable def energy (n i : ℕ) := ∑ t ∈ range (U n*U n+1),(moebius t:ℝ)*
-  coef (band n) i n (Z n) (U n) (U n) (LayersArcGrid.major (H (2^i) n) (Q 32 n)) t
-noncomputable def roots (n : ℕ) :=
-  ∑ i ∈ (band n).image (Nat.log 2), Real.sqrt ((((n+2)/2^i+1:ℕ):ℝ)*energy n i)
-
-theorem approx (A : ℕ) : ∀ᶠ n : ℕ in atTop,∀ i : ℕ,
-    |original n i-energy n i| ≤ (n:ℝ)*2^i/(1+Real.log n)^A := by
-  filter_upwards [LayersSharedPoly.saving A 32,LayersPrimitive.sizes,eventually_ge_atTop 10] with n hh hz hn
-  intro i
-  have hZ (a : ℕ) (ha : a∈bin (band n) i) : 2*a≤Z n :=
-    (Nat.mul_le_mul_left 2 (mem_Ioc.mp (mem_filter.mp (mem_filter.mp ha).1).1).2).trans hz
-  rw [original,LayersSharedSaving.decompose _ _ _ _ _ _ _ hZ,signed (band n) i n (Z n) (U n) (U n) _ (LayersTypeICuts.parameters n hn).2.1]
-  unfold energy
-  simpa only [sub_sub_cancel_left,abs_neg] using hh i
-
-private theorem root_dist (x y : ℝ) : |Real.sqrt x-Real.sqrt y|≤Real.sqrt |x-y| := by
-  have le (a b : ℝ) : Real.sqrt a-Real.sqrt b≤Real.sqrt |a-b| := by
-    have h := LayersClosedRows.sqrt_add b |a-b|
-    have hh : a≤b+|a-b| := by linarith [le_abs_self (a-b)]
-    linarith only [Real.sqrt_le_sqrt hh,h]
-  apply abs_le.mpr
-  exact ⟨by linarith [show Real.sqrt y-Real.sqrt x≤Real.sqrt |x-y| by simpa [abs_sub_comm y x] using le y x],le x y⟩
-
-theorem transfer (ε : ℝ) (hε : 0<ε) :
-    ∀ᶠ n : ℕ in atTop, |arcRoot (band n) (Z n) n (U n) (U n) (Q 32 n) false - roots n| /
-      LayersLinear.V n ≤ ε*n := by
-  filter_upwards [approx 2,LayersPrimitive.sizes,LayersBand.reciprocal.eventually_ge_atTop (10/ε),
-    eventually_ge_atTop 2] with n hh hz hv hn
-  let l := 1+Real.log n
-  have h1 : 1≤l := by dsimp [l]; linarith [OAI.LargePrimeGaps.log_nat_nonneg n]
-  have hlp : 0<l := by linarith
-  have hn0 : 0<(n:ℝ) := by exact_mod_cast (show 0<n by omega)
-  have hhi : hi n≤n := by have ht : Z n≤n/2 := min_le_left ..; omega
-  let I := (band n).image (Nat.log 2)
-  have hs : I⊆range (Nat.log 2 (n+2)+1) := by
-    intro i hi'; obtain ⟨p,hp,rfl⟩ := mem_image.mp hi'
-    exact mem_range.mpr (Nat.lt_succ_of_le (Nat.log_mono_right (by
-      have := (mem_Ioc.mp (mem_filter.mp hp).1).2; omega)))
-  have hcard : (I.card:ℝ)≤5*l := by
-    have h := Nat.cast_le (α:=ℝ).mpr (card_le_card hs)
-    rw [card_range,Nat.cast_add,Nat.cast_one] at h
-    linarith [LayersClosedRows.log_bound n hn]
-  apply (div_le_iff₀ ((div_pos (by norm_num) hε).trans_le hv)).mpr
-  apply le_trans _ (show 10*n ≤ ε*n*LayersLinear.V n by
-    change 10/ε≤LayersLinear.V n at hv
-    nlinarith only [mul_le_mul_of_nonneg_right ((div_le_iff₀ hε).mp hv) hn0.le])
-  unfold arcRoot roots
-  simp only [Bool.false_eq_true,ite_false,←sum_sub_distrib]
-  apply (abs_sum_le_sum_abs ..).trans
-  calc
-    _ ≤ ∑ _i ∈ I,2*(n:ℝ)/l := by
-      apply sum_le_sum; intro i hi'
-      obtain ⟨p,hp,hpi⟩ := mem_image.mp hi'
-      let R := 2^i
-      have hR : (0:ℝ)<R := by dsimp [R]; positivity
-      have hRn : R≤n := by
-        dsimp only [R]; rw [←hpi]; exact (Nat.pow_log_le_self 2 (mem_filter.mp hp).2.ne_zero).trans ((mem_Ioc.mp (mem_filter.mp hp).1).2.trans hhi)
-      have hrow : (((n+2)/R+1:ℕ):ℝ) ≤ 4*n/R := by
-        have h := (Nat.cast_div_le : (((n+2)/R:ℕ):ℝ)≤((n+2:ℕ):ℝ)/R)
-        rw [Nat.cast_add,Nat.cast_one]; apply (le_div_iff₀ hR).mpr
-        have h' := (le_div_iff₀ hR).mp h
-        push_cast at h'; nlinarith only [h',show (R:ℝ)≤n by exact_mod_cast hRn,show (2:ℝ)≤n by exact_mod_cast hn]
-      apply (root_dist ..).trans
-      rw [←mul_sub,abs_mul,abs_of_nonneg (Nat.cast_nonneg _)]
-      apply Real.sqrt_le_iff.mpr ⟨by positivity,?_⟩
-      apply (mul_le_mul hrow (hh i) (abs_nonneg _) (by positivity)).trans
-      rw [show (2:ℝ)^i=(R:ℝ) by simp [R]]
-      apply le_of_eq; change 4*(n:ℝ)/R*(n*R/l^2)=(2*n/l)^2; field_simp; ring
-    _ ≤ _ := by
-      rw [sum_const,nsmul_eq_mul]
-      apply (mul_le_mul_of_nonneg_right hcard (by positivity : 0≤2*(n:ℝ)/l)).trans
-      apply le_of_eq; field_simp; ring
-end LayersMarkedRoot
-end
-
-theorem LayersSingleRoute_from_marked
-    (hmarked : ∀ δ : ℝ, 0 < δ → ∀ᶠ n : ℕ in atTop, LayersMarkedRoot.roots n / LayersLinear.V n ≤ δ*n) : (by
-  classical
-  exact ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →
-    let P := (Finset.Icc 1 x).filter Nat.Prime
-    |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ)) := by
-  classical
-  intro d hd ε hε
-  by_cases hsize : ((d^2).totient : ℝ)⁻¹ < ε
-  · exact SquareLayers.coarse d hd ε hsize
-  · apply SquareLayers.transfer d _ ε hε
-    have hdpos : 0 < d := by obtain ⟨k,hk⟩ := hd; omega
-    let x := fun n : ℕ => (↑(n/2) : ℝ)
-    let U := fun n => min (n/2) ⌊(x n)^((1:ℝ)/5)⌋₊
-    let Z := fun n => min (n/2) ⌊Real.exp ((Real.log (x n))^((24:ℝ)/100))⌋₊
-    have hs := SquareLayers.blocks_from_vaughan d hdpos Z U U
-      (fun _ => min_le_left ..) (fun _ => min_le_left ..) (by
-        intro δ hδ
-        let w := fun n => LayersSimple.W (LayersBand.band n) (d^2)
-        let T := fun n : ℕ => SquareLayers.blockAux (w n) (Z n) n (SquareLayers.firstTerm (U n)) -
-          SquareLayers.blockAux (w n) (Z n) n (SquareLayers.secondTerm (U n) (U n))
-        have hcore : ∀ᶠ n : ℕ in atTop, (3*Real.log n*(∑ q ∈ Finset.Icc 1 (U n*U n),
-            LayersTypeICuts.B (LayersBand.band n) (d^2) (Z n) n q) +
-            LayersFullRow.cost (LayersBand.band n) (d^2) (Z n) n (U n) (U n)) /
-            LayersLinear.V n ≤ (δ/2)*n := by
-          have hI := LayersConditional.typeI (d^2) (pow_pos hdpos _) LayersGrid.mobiusBV (δ/4) (by positivity)
-          suffices h : ∀ᶠ n : ℕ in atTop, LayersFullRow.cost (LayersBand.band n) (d^2) (Z n) n (U n) (U n) /
-                LayersLinear.V n ≤ (δ/4)*n by
-            filter_upwards [hI,h] with n hI hII
-            change 3*Real.log n*(∑ q ∈ Finset.Icc 1 (U n*U n),LayersTypeICuts.B
-              (LayersBand.band n) (d^2) (Z n) n q)/LayersLinear.V n ≤ (δ/4)*n at hI
-            rw [add_div]; linarith
-          suffices hOne : ∀ᶠ n : ℕ in atTop, LayersFullRow.cost (LayersBand.band n) 1 (Z n) n (U n) (U n) /
-                LayersLinear.V n ≤ (δ/4)*n by
-            filter_upwards [hOne, LayersBand.reciprocal.eventually_ge_atTop 1] with n hOne hV
-            exact (div_le_div_of_nonneg_right (LayersClosedRows.cost_le_one _ _ _ _ _ _) (zero_le_one.trans hV)).trans hOne
-          have hDiag := LayersClosedRows.diag_saving (δ/8) (by positivity)
-          suffices hOff : ∀ᶠ n : ℕ in atTop,
-              LayersClosedRows.rootSum LayersClosedRows.off (LayersBand.band n) (Z n) n (U n) (U n) /
-              LayersLinear.V n ≤ (δ/8)*n by
-            filter_upwards [hOff,hDiag,LayersBand.reciprocal.eventually_ge_atTop 1] with n ho hg hv
-            have hh := div_le_div_of_nonneg_right (LayersClosedRows.cost_split (LayersBand.band n)
-              (Z n) n (U n) (U n)) (show 0 ≤ LayersLinear.V n from zero_le_one.trans hv)
-            rw [add_div] at hh
-            linarith only [hh,ho,hg (Z n) (U n) (U n)]
-          have hNear := LayersNear.near_saving (δ/24) (by positivity)
-          have hMaj := LayersFarMajor.major_saving 32 (δ/24) (by positivity)
-          suffices hMin : ∀ᶠ n : ℕ in atTop,
-              LayersFarOff.arcRoot (LayersBand.band n) (Z n) n (U n) (U n) (LayersFarMajor.Q 32 n) false /
-                LayersLinear.V n ≤ (δ/24)*n by
-            filter_upwards [hMin,hMaj,hNear,LayersBand.reciprocal.eventually_ge_atTop 1] with n hMin hMaj hNear hv
-            have hh := div_le_div_of_nonneg_right (LayersFarOff.off_split (LayersBand.band n)
-              (Z n) n (U n) (U n) (LayersFarMajor.Q 32 n) (fun _ hp => (Finset.mem_filter.mp hp).2))
-              (show 0 ≤ LayersLinear.V n from zero_le_one.trans hv)
-            rw [add_div,add_div] at hh
-            change LayersNear.nearRoot _ (Z n) n (U n) (U n) / LayersLinear.V n ≤ (δ/24)*n at hNear
-            change LayersFarOff.arcRoot _ (Z n) n (U n) (U n) _ true / LayersLinear.V n ≤ (δ/24)*n at hMaj
-            linarith only [hh,hNear,hMaj,hMin]
-          have hx := LayersMarkedRoot.transfer (δ/48) (by positivity)
-          suffices hShort : ∀ᶠ n : ℕ in atTop,
-              LayersMarkedRoot.roots n / LayersLinear.V n ≤ (δ/48)*n by
-            filter_upwards [hShort,hx,LayersBand.reciprocal.eventually_ge_atTop 1] with n hs he hv
-            have h := div_le_div_of_nonneg_right (le_abs_self
-              (LayersFarOff.arcRoot (LayersBand.band n) (Z n) n (U n) (U n) (LayersFarMajor.Q 32 n) false -
-                LayersMarkedRoot.roots n)) (show 0≤LayersLinear.V n from zero_le_one.trans hv)
-            rw [sub_div] at h
-            have hle := h.trans he
-            linarith only [hle,hs]
-          exact hmarked (δ/48) (by positivity)
-        filter_upwards [hcore,LayersSimple.transfer_small (d^2) Z (δ/2) (by positivity),
-          LayersBand.reciprocal.eventually_ge_atTop 1,eventually_ge_atTop 10] with n hc he hV hn
-        have hVp : 0 < LayersLinear.V n := zero_lt_one.trans_le hV
-        obtain ⟨hZ,hU,hU₂⟩ := LayersTypeICuts.parameters n hn
-        have hI := LayersTypeICuts.both_bound (LayersBand.band n) (d^2) (Z n) n (U n) hZ hU hU₂
-        rw [←LayersFullRow.cost_eq] at hc
-        rw [←SquareLayers.block_decompose _ _ _ _ _ (min_le_left ..)]
-        have hb := LayersSimple.plain_bins (LayersBand.band n) (d^2) (Z n) n (U n) (U n)
-          (pow_pos hdpos _) (fun a ha => (Finset.mem_filter.mp ha).2.pos)
-        have ht := abs_add_le (T n) (SquareLayers.blockAux (w n) (Z n) n (SquareLayers.thirdTerm (U n) (U n)))
-        have hb' : |SquareLayers.blockAux (w n) (Z n) n ArithmeticFunction.vonMangoldt / LayersLinear.V n| ≤ (δ/2)*n := by
-          rw [abs_div,abs_of_pos hVp,LayersSimple.plain_decompose (w n) (Z n) n (U n) (U n) (min_le_left ..)]
-          apply le_trans (div_le_div_of_nonneg_right (ht.trans (add_le_add hI hb)) hVp.le) hc
-        have hh := abs_add_le (SquareLayers.block (d^2) (Z n) n ArithmeticFunction.vonMangoldt -
-          SquareLayers.blockAux (w n) (Z n) n ArithmeticFunction.vonMangoldt / LayersLinear.V n)
-          (SquareLayers.blockAux (w n) (Z n) n ArithmeticFunction.vonMangoldt / LayersLinear.V n)
-        rw [sub_add_cancel] at hh
-        dsimp only [w] at *; linarith)
-    apply (SquareLayers.sum_blocks _ hs).congr' _ Filter.EventuallyEq.rfl
-    filter_upwards with x
-    rw [← SquareLayers.mass_reindex d _ hdpos]
-    simp [SquareLayers.mass]
 
 section
 open Finset Filter ArithmeticFunction
@@ -11851,76 +8670,6 @@ theorem third_split (D : ℕ) : ∀ᶠ n : ℕ in atTop,
     simp_rw [LayersAPCut.expand]; rw [boxes,sum_biUnion (by simpa using hd)]
   unfold blockAux; simp_rw [he,sum_mul]; rw [sum_comm]
 
-noncomputable def cost (n : ℕ) (t : Fin K → Fin b) := LayersFullRow.cost (box K b n t) 1 (Z n) n (U n) (U n)
-
-theorem third_bound (D : ℕ) (hD : 0<D) : ∀ᶠ n : ℕ in atTop,
-    |blockAux (W (products (family K b n)) D) (Z n) n (thirdTerm (U n) (U n))| ≤ ∑ t,cost K b n t := by
-  filter_upwards [third_split K b D] with n he
-  rw [he]; apply (abs_sum_le_sum_abs ..).trans; apply sum_le_sum; intro t _
-  have h := plain_bins (box K b n t) D (Z n) n (U n) (U n) hD (fun a ha =>
-    product_pos (P:=fun i => cell K b n i (t i)) (fun i p hp => (mem_filter.mp hp).2) ha)
-  rw [LayersFullRow.cost_eq] at h
-  exact h.trans (LayersClosedRows.cost_le_one ..)
-
-theorem dyadic (hcost : ∀ b : ℕ,∀ t : Fin K → Fin b,∀ η : ℝ,0<η →
-    ∀ᶠ n : ℕ in atTop,cost K b n t ≤ η*n) (D : ℕ) (hD : 0<D) (δ : ℝ) (hδ : 0<δ) :
-    ∀ᶠ n : ℕ in atTop,|block D (Z n) n vonMangoldt| ≤ δ*n := by
-  let η := δ/3
-  have hη : 0<η := by dsimp [η]; positivity
-  let threshold := Scheme.need (Fin K) (η/2)
-  let b := ⌈4*threshold⌉₊
-  let F := scheme K b
-  have hbig : F.Large threshold := by
-    have h := Nat.le_ceil (4*threshold)
-    exact (large K b).mono fun n hn i => (show threshold≤(b:ℝ)/4 by dsimp [b]; linarith).trans (hn i)
-  have h1 : F.Large 1 := hbig.mono (fun n h i => (le_max_left ..).trans (h i))
-  let N : ℝ := Fintype.card (Fin K → Fin b)
-  have hN : 0≤N := Nat.cast_nonneg _
-  have hC (t : Fin K → Fin b) := hcost b t (η/(1+N)) (by positivity)
-  filter_upwards [LayersSchemeTransfer.transfer F D hD Z η hη hbig,LayersSchemeTypeI.typeI F D hD h1 η hη,
-    third_bound K b D hD,Filter.eventually_all.mpr hC,F.substantial h1,eventually_ge_atTop 10]
-    with n hT hI hthird hc hvol hn
-  let A := products (F.P n)
-  let V := volume (F.P n)
-  let f := blockAux (W A D) (Z n) n
-  have hV : 1≤V := hvol
-  have hv := zero_lt_one.trans_le hV
-  obtain ⟨hz,hu,hu₂⟩ := LayersTypeICuts.parameters n hn
-  have hfirst := LayersTypeICuts.both_bound A D (Z n) n (U n) hz hu hu₂
-  have hsum : (∑ t,cost K b n t) ≤ η*n := by
-    apply (sum_le_sum fun t _ => hc t).trans
-    simp only [sum_const,nsmul_eq_mul,card_univ]
-    change N*(η/(1+N)*n)≤η*n
-    apply (le_of_eq (by ring : N*(η/(1+N)*n)=(N/(1+N))*(η*n))).trans
-    exact mul_le_of_le_one_left (by positivity) ((div_le_one (by positivity)).mpr (by linarith))
-  have hthird' : |f (thirdTerm (U n) (U n))|/V ≤ η*n :=
-    (div_le_self (abs_nonneg _) hV).trans (hthird.trans hsum)
-  have hsum := (abs_add_le (f (firstTerm (U n))-f (secondTerm (U n) (U n))) (f (thirdTerm (U n) (U n)))).trans
-    (add_le_add hfirst le_rfl)
-  rw [←plain_decompose (W A D) (Z n) n (U n) (U n) (show U n≤n/2 from min_le_left ..)] at hsum
-  have hdiv := div_le_div_of_nonneg_right hsum hv.le
-  rw [add_div] at hdiv
-  have hd := abs_add_le (block D (Z n) n vonMangoldt-sign (Fin K)*f vonMangoldt/V) (sign (Fin K)*f vonMangoldt/V)
-  rw [sub_add_cancel,abs_div,abs_mul,sign_abs,one_mul,abs_of_pos hv] at hd
-  change |block D (Z n) n vonMangoldt-sign (Fin K)*f vonMangoldt/V| ≤ η*n at hT
-  change 3*Real.log n*(∑ q ∈ Icc 1 (U n*U n),LayersTypeICuts.B A D (Z n) n q)/V≤η*n at hI
-  dsimp only [η] at hI hT hthird'
-  linarith
-
-theorem target (hcost : ∀ b : ℕ,∀ t : Fin K → Fin b,∀ η : ℝ,0<η →
-    ∀ᶠ n : ℕ in atTop,cost K b n t ≤ η*n) :
-    ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →
-      let P := (Finset.Icc 1 x).filter Nat.Prime
-      |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ) := by
-  intro d hd ε hε
-  have hdpos : 0<d := by obtain ⟨k,h⟩ := hd; omega
-  apply SquareLayers.transfer d _ ε hε
-  have hs := blocks_from_vaughan d hdpos Z U U (fun _ => min_le_left ..) (fun _ => min_le_left ..) (by
-    intro δ hδ
-    filter_upwards [dyadic K hcost (d^2) (pow_pos hdpos _) δ hδ] with n h
-    rwa [←block_decompose (d^2) (Z n) n (U n) (U n) (show U n≤n/2 from min_le_left ..)])
-  apply (sum_blocks _ hs).congr' _ Filter.EventuallyEq.rfl
-  filter_upwards with x; rw [←mass_reindex d _ hdpos]; simp [SquareLayers.mass]
 end LayersNarrowRoot
 end
 
@@ -12141,13 +8890,6 @@ theorem cost_small (b : ℕ) (t : Fin K → Fin b) (hE : ∀ᶠ n : ℕ in atTop
     5*L*(2*n/L^3) = 10*n/L^2 := by field_simp; ring
     _ ≤ δ*n := (div_le_iff₀ (pow_pos hp _)).mpr (by nlinarith only [mul_le_mul_of_nonneg_right h2 (Nat.cast_nonneg (α:=ℝ) n)])
 
-theorem from_energy (hK : 0<K) (hE : ∀ b : ℕ, ∀ t : Fin K → Fin b,∀ᶠ n : ℕ in atTop,
-    ∀ i ∈ range (Nat.log 2 (n+2)+1),E K b n t i≤n*(2:ℝ)^i/(1+Real.log n)^6) :
-    ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →
-      let P := (Finset.Icc 1 x).filter Nat.Prime
-      |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ) :=
-  target K hK (fun b t => cost_small K b t (hE b t))
-
 end LayersSmoothProduct
 end
 
@@ -12353,7 +9095,6 @@ theorem cutoff_eq_zero {x h t : ℝ} (hh : 0 ≤ h) (ht : x + h ≤ t) : cutoff 
   rw [max_eq_right (sub_nonpos.mpr ht), max_eq_right (by linarith : x - t ≤ 0)]
   simp
 
-
 end
 end LayersUnitMellin
 end
@@ -12414,22 +9155,6 @@ theorem cut_sum (l u : ℕ) (hl : 0<l) (hlu : l≤u) (S : Finset (ℕ×ℕ)) (hS
     _ = _ := by
       rw [cut_product l u p.1 p.2 hl hlu (hS p hp).1 (hS p hp).2 hσ]
       simp_rw [mul_assoc (C p),integral_const_mul]; simp only [Algebra.smul_def]; ring
-
-theorem actual_row (A : Finset ℕ) (j Z n U V : ℕ) (hn : 2≤n) {σ : ℝ} (hσ : 0<σ) :
-    let S := ((Finset.Ioc 0 n) ×ˢ (Finset.Ioc 0 n)).filter (fun p : ℕ×ℕ => V<p.1 ∧ U<p.2)
-    let c := fun p : ℕ×ℕ => ((∑ a ∈ A, if a*j=p.1*p.2+2 then (1:ℝ) else 0) *
-       ((moebius p.1:ℝ)*SquareLayers.rough Z p.1) * (LayerVaughan.vaughanSecondCoefficient U p.2*SquareLayers.rough Z p.2):ℂ)
-    (LayersFullRow.explicitRow A j Z n U V:ℂ) =
-      (1/(2*Real.pi)) • ∫ v : ℝ,(∑ p ∈ S,c p*(tilt σ v p.1*tilt σ v p.2))*bandKernel (n/2) n σ v := by
-  intro S c
-  rw [←cut_sum (n/2) n (by omega) (Nat.div_le_self ..) S (fun p hp => by
-    obtain ⟨hm,hn⟩ := mem_product.mp (mem_filter.mp hp).1
-    exact ⟨(mem_Ioc.mp hm).1,(mem_Ioc.mp hn).1⟩) c hσ]
-  have he : S.filter (fun p => p.1*p.2∈Finset.Ioc (n/2) n) =
-      ((Finset.Ioc 0 n) ×ˢ (Finset.Ioc 0 n)).filter (fun p : ℕ×ℕ => n/2<p.1*p.2 ∧ p.1*p.2≤n ∧ V<p.1 ∧ U<p.2) := by
-    ext p; simp only [S,mem_filter,mem_Ioc]; tauto
-  rw [he,LayersFullRow.explicitRow,Complex.ofReal_sum]; apply sum_congr rfl; intro p _
-  simp [c,Complex.ofReal_mul]
 
 end LayersMellinLegs
 end
@@ -12618,7 +9343,7 @@ noncomputable def coefficient (A : Finset ℕ) (i Z n U : ℕ) (g : ℕ → ℝ)
   ∑ j ∈ J i n,g j*∑ a ∈ A,w i a*
     ((if a*j=p.1*p.2+2 then (1:ℝ) else 0)*
       ((moebius p.1:ℝ)*SquareLayers.rough Z p.1)*
-      (LayerVaughan.vaughanSecondCoefficient U p.2*SquareLayers.rough Z p.2))
+      (OAI.LargePrimeGaps.vaughanSecondCoefficient U p.2*SquareLayers.rough Z p.2))
 
 theorem pairing (A : Finset ℕ) (i Z n U : ℕ) (g : ℕ → ℝ) :
     (∑ j ∈ J i n,g j*yrow A i Z n U U j) =
@@ -12644,10 +9369,10 @@ theorem coefficient_bound (A : Finset ℕ) (i Z n U : ℕ) (g : ℕ → ℝ) (hg
   have ha : (A.card:ℝ)≤C := (Nat.cast_le.mpr hA).trans (by dsimp [C]; push_cast; linarith)
   have hp (p : ℕ×ℕ) (hp : p∈legs n U) : |coefficient A i Z n U g p|≤C^3 := by
     have hn := (mem_Ioc.mp (mem_product.mp hp).2).2
-    have hc : |LayerVaughan.vaughanSecondCoefficient U p.2*SquareLayers.rough Z p.2|≤C := by
-      rw [abs_mul,abs_of_nonneg (LayerVaughan.vaughanSecondCoefficient_nonneg ..)]
-      exact (mul_le_of_le_one_right (LayerVaughan.vaughanSecondCoefficient_nonneg ..) (hr _)).trans
-        ((LayerVaughan.vaughanSecondCoefficient_le_log ..).trans ((OAI.LargePrimeGaps.log_nat_monotone hn).trans hL))
+    have hc : |OAI.LargePrimeGaps.vaughanSecondCoefficient U p.2*SquareLayers.rough Z p.2|≤C := by
+      rw [abs_mul,abs_of_nonneg (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg ..)]
+      exact (mul_le_of_le_one_right (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg ..) (hr _)).trans
+        ((OAI.LargePrimeGaps.vaughanSecondCoefficient_le_log ..).trans ((OAI.LargePrimeGaps.log_nat_monotone hn).trans hL))
     apply (abs_sum_le_sum_abs ..).trans
     apply (sum_le_sum (g:=fun _ => (A.card:ℝ)*C) _).trans
     · simp only [sum_const,nsmul_eq_mul]; exact (mul_le_mul hj (mul_le_mul_of_nonneg_right ha (by dsimp [C]; positivity))
@@ -12840,11 +9565,6 @@ theorem energy_of_rect (K : ℕ) (h : Saving K) (b : ℕ) (t : Fin K → Fin b) 
   rw [Real.sq_sqrt (show 0≤E K b n t i from sum_nonneg fun _ _ => sq_nonneg _),div_pow,show r^2=(n:ℝ)*2^i from Real.sq_sqrt (by positivity)] at he
   exact he.trans_eq (by dsimp [L]; ring)
 
-theorem frozen (K : ℕ) (hK : 0<K) (h : Saving K) :
-    ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →
-      let P := (Finset.Icc 1 x).filter Nat.Prime
-      |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ) :=
-  from_energy K hK (energy_of_rect K h)
 end LayersRectangle
 end
 
@@ -12857,7 +9577,7 @@ open LayersSmoothProduct
 noncomputable def α (Z : ℕ) (σ v : ℝ) (m : ℕ) : ℂ :=
   (((moebius m:ℝ)*SquareLayers.rough Z m:ℝ):ℂ)*tilt σ v m
 noncomputable def β (Z U : ℕ) (σ v : ℝ) (m : ℕ) : ℂ :=
-  ((LayerVaughan.vaughanSecondCoefficient U m*SquareLayers.rough Z m:ℝ):ℂ)*tilt σ v m
+  ((OAI.LargePrimeGaps.vaughanSecondCoefficient U m*SquareLayers.rough Z m:ℝ):ℂ)*tilt σ v m
 noncomputable def row (A : Finset ℕ) (i Z n U : ℕ) (s : ℕ×ℕ) (j : ℕ) (v : ℝ) : ℂ :=
   ∑ p ∈ rect n U s,∑ a ∈ A,if a*j=p.1*p.2+2 then (w i a:ℂ)*α Z (σ n) v p.1*β Z U (σ n) v p.2 else 0
 noncomputable def moment (A : Finset ℕ) (i Z n U : ℕ) (s : ℕ×ℕ) (v : ℝ) :=
@@ -12898,11 +9618,6 @@ theorem saving (K : ℕ) (h : MomentSaving K) : Saving K := by
   apply (h i hi v hv s hs).trans_eq
   rw [div_pow,Real.sq_sqrt (by positivity)]; ring
 
-theorem frozen (K : ℕ) (hK : 0<K) (h : MomentSaving K) :
-    ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →
-      let P := (Finset.Icc 1 x).filter Nat.Prime
-      |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ) :=
-  LayersRectangle.frozen K hK (saving K h)
 end LayersPaperMoment
 end
 
@@ -12924,7 +9639,7 @@ theorem count (k n : ℕ) (hn : 0<n) : (tuples k n).card = divisorMultiplicity k
   | zero =>
     by_cases he : n=1
     · subst n; simp [tuples,divisorMultiplicity]
-    · simp [tuples,divisorMultiplicity,he,Ne.symm he,ArithmeticFunction.one_apply]
+    · simp [tuples,divisorMultiplicity,he,Ne.symm he]
   | succ k ih =>
     rw [divisorMultiplicity_succ]
     have he : (tuples (k+1) n).card = (n.divisors.sigma fun d => tuples k d).card := by
@@ -13129,12 +9844,12 @@ theorem cell_abs (i Z n U : ℕ) (hn : 0<n) (s : ℕ×ℕ) (v : ℝ) (a j : ℕ)
     _ ≤ ∑ _p∈S,Real.log n := by
       apply sum_le_sum; intro p hp; obtain ⟨hm,hk,hkn,_⟩ := data p hp
       have hα : ‖α Z (σ n) v p.1‖≤1 := by
-        simp only [α,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_mul]
+        simp only [α,norm_mul,Complex.norm_real,Real.norm_eq_abs]
         exact mul_le_one₀ (mul_le_one₀ (hμ _) (abs_nonneg _) (hr _)) (norm_nonneg _) (ht _ hm)
       have hβ : ‖β Z U (σ n) v p.2‖≤Real.log n := by
-        simp only [β,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_mul,abs_of_nonneg (LayerVaughan.vaughanSecondCoefficient_nonneg U p.2)]
-        apply (mul_le_of_le_one_right (mul_nonneg (LayerVaughan.vaughanSecondCoefficient_nonneg ..) (abs_nonneg _)) (ht _ hk)).trans
-        exact (mul_le_of_le_one_right (LayerVaughan.vaughanSecondCoefficient_nonneg ..) (hr _)).trans ((LayerVaughan.vaughanSecondCoefficient_le_log ..).trans (OAI.LargePrimeGaps.log_nat_monotone hkn))
+        simp only [β,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg U p.2)]
+        apply (mul_le_of_le_one_right (mul_nonneg (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg ..) (abs_nonneg _)) (ht _ hk)).trans
+        exact (mul_le_of_le_one_right (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg ..) (hr _)).trans ((OAI.LargePrimeGaps.vaughanSecondCoefficient_le_log ..).trans (OAI.LargePrimeGaps.log_nat_monotone hkn))
       simp only [norm_mul]
       exact (mul_le_of_le_one_left (norm_nonneg _) (mul_le_one₀ hw (norm_nonneg _) hα)).trans hβ
     _ ≤ _ := by
@@ -13175,19 +9890,6 @@ section
 open Finset
 open scoped Classical ComplexConjugate
 namespace LayersPaperShared
-private theorem tailRecip (R : ℕ) (hR : 0 < R) (L : ℕ) :
-    ∑ i ∈ range L, (1:ℝ) / ((R:ℝ)+i+1)^2 ≤ 1/(R:ℝ) - 1/((R:ℝ)+L) := by
-  induction L with
-  | zero => simp
-  | succ L ih =>
-    rw [sum_range_succ, Nat.cast_succ]
-    have h : 0 < (R:ℝ) + L := by positivity
-    have hstep : (1:ℝ) / ((R:ℝ)+L+1)^2 ≤ 1/((R:ℝ)+L) - 1/((R:ℝ)+L+1) := by
-      generalize hh : (R:ℝ) + L = z at *
-      field_simp
-      nlinarith
-    rw [← add_assoc]
-    linarith
 
 def bad (A : Finset ℕ) := (A ×ˢ A).filter fun ab => ¬ab.1.Coprime ab.2
 theorem count (Z n : ℕ) (hZ : 0<Z) (A : Finset ℕ) (hA : A ⊆ Ioc 0 n)
@@ -13221,7 +9923,7 @@ theorem count (Z n : ℕ) (hZ : 0<Z) (A : Finset ℕ) (hA : A ⊆ Ioc 0 n)
       exact hh.trans_eq (by rw [←sq,div_pow,mul_one_div])
     _ ≤ _ := by
       rw [←mul_sum]
-      have ht := tailRecip Z hZ (n+1)
+      have ht := SquareLayers.tail_recip Z hZ (n+1)
       have h := ht.trans (sub_le_self _ (by positivity))
       simpa only [mul_one_div] using mul_le_mul_of_nonneg_left h (sq_nonneg (n:ℝ))
 
@@ -13497,11 +10199,6 @@ theorem transfer (K : ℕ) (h : Saving K) : MomentSaving K := by
   apply hr.trans
   apply (add_le_add (hd i hi v hv s hs) (he i _ _ s v)).trans_eq
   simp only [div_mul_eq_div_div]; ring
-theorem frozen (K : ℕ) (hK : 0<K) (h : Saving K) :
-    ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →
-      let P := (Finset.Icc 1 x).filter Nat.Prime
-      |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ) :=
-  LayersPaperMoment.frozen K hK (transfer K h)
 end LayersPaperDeterminant
 end
 
@@ -13538,16 +10235,6 @@ theorem rough_of_coeff {i Z n U a : ℕ} {v : ℝ} {p : ℕ×ℕ} (hp : coeff i 
   constructor <;> by_contra h
   · exact hp (by simp [coeff,α,SquareLayers.rough,h])
   · exact hp (by simp [coeff,β,SquareLayers.rough,h])
-theorem both {i Z n U a b D : ℕ} {v : ℝ} {p q : ℕ×ℕ}
-    (hp : coeff i Z n U v a p≠0) (hq : coeff i Z n U v b q≠0)
-    (hb : 1<b) (hab : a.Coprime b) (hbZ : smooth Z b) (hD : smooth Z D)
-    (hsize : (det a b p q).natAbs≤Z) :
-    (D*(b*p.1)).Coprime q.2 ∧ (D*(a*q.1)).Coprime p.2 := by
-  have h₁ := rough_of_coeff hp; have h₂ := rough_of_coeff hq
-  have h := nonzero p q hb hab.symm hbZ h₂.1 h₂.2
-  have eq₁ : ((b*p.1:ℕ):ℤ)*p.2-((a*q.1:ℕ):ℤ)*q.2=det a b p q := by simp [det]; ring
-  have eq₂ : ((a*q.1:ℕ):ℤ)*q.2-((b*p.1:ℕ):ℤ)*p.2= -det a b p q := by simp [det]; ring
-  exact ⟨primitive hD h₂.2 (by rwa [eq₁]) (by rwa [eq₁]),primitive (u:=q.2) (y:=b*p.1) hD h₁.2 (by rw [eq₂]; exact neg_ne_zero.mpr h) (by rwa [eq₂,Int.natAbs_neg])⟩
 open LayersBand LayersScale LayersFamily LayersNarrow LayersNarrowRoot
 theorem cap (K : ℕ) : ∀ᶠ n : ℕ in atTop, (hi n)^K ≤ Z n := by
   let t := tendsto_natCast_atTop_atTop (R:=ℝ)
@@ -13576,7 +10263,7 @@ theorem cap (K : ℕ) : ∀ᶠ n : ℕ in atTop, (hi n)^K ≤ Z n := by
     apply (pow_le_pow_left₀ (Nat.cast_nonneg _) hhi K).trans
     rw [←Real.exp_nat_mul]; apply Real.exp_le_exp.mpr
     change (2*K:ℝ)*l^((19:ℝ)/100)≤l^((24:ℝ)/100) at h₁
-    push_cast; linarith
+    linarith
   have hx : Real.exp ((Real.log (x n))^((24:ℝ)/100)) ≤ x n := by
     rw [←Real.exp_log (by linarith : 0<x n)] at ⊢
     nth_rw 1 [Real.log_exp]
@@ -13907,12 +10594,12 @@ theorem group_abs (i Z n U a : ℕ) (hn : 0<n) (s : ℕ×ℕ) (v : ℝ) (k : ℕ
     _ ≤ ∑ _p∈S,Real.log n := by
       apply sum_le_sum; intro p hp; obtain ⟨hm,hk,hkn,_⟩ := data p hp
       have hα : ‖α Z (σ n) v p.1‖≤1 := by
-        simp only [α,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_mul]
+        simp only [α,norm_mul,Complex.norm_real,Real.norm_eq_abs]
         exact mul_le_one₀ (mul_le_one₀ (hμ _) (abs_nonneg _) (hr _)) (norm_nonneg _) (ht _ hm)
       have hβ : ‖β Z U (σ n) v p.2‖≤Real.log n := by
-        simp only [β,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_mul,abs_of_nonneg (LayerVaughan.vaughanSecondCoefficient_nonneg U p.2)]
-        apply (mul_le_of_le_one_right (mul_nonneg (LayerVaughan.vaughanSecondCoefficient_nonneg ..) (abs_nonneg _)) (ht _ hk)).trans
-        exact (mul_le_of_le_one_right (LayerVaughan.vaughanSecondCoefficient_nonneg ..) (hr _)).trans ((LayerVaughan.vaughanSecondCoefficient_le_log ..).trans (OAI.LargePrimeGaps.log_nat_monotone hkn))
+        simp only [β,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg U p.2)]
+        apply (mul_le_of_le_one_right (mul_nonneg (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg ..) (abs_nonneg _)) (ht _ hk)).trans
+        exact (mul_le_of_le_one_right (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg ..) (hr _)).trans ((OAI.LargePrimeGaps.vaughanSecondCoefficient_le_log ..).trans (OAI.LargePrimeGaps.log_nat_monotone hkn))
       simp only [coeff,norm_mul]
       exact (mul_le_of_le_one_left (norm_nonneg _) (mul_le_one₀ hw (norm_nonneg _) hα)).trans hβ
     _ ≤ _ := by
@@ -14043,7 +10730,7 @@ theorem main_bound (i Q Z n U a b : ℕ) (s : ℕ×ℕ) (v : ℝ) (hs : s∈Laye
       have hlog' : 0≤Real.log (4*(n:ℝ)) := by exact_mod_cast OAI.LargePrimeGaps.log_nat_nonneg (4*n)
       have hsmall : Real.log n≤l := by dsimp [l]; linarith
       push_cast at hlog
-      gcongr <;> first | assumption | positivity | linarith
+      gcongr
     _ = 33792*(n:ℝ)*l^5*(Q:ℝ)^3/2^i := by ring
     _ ≤ _ := by change _≤40000*(n:ℝ)*l^5*(Q:ℝ)^3/2^i; gcongr <;> norm_num
 end LayersPaperArcs
@@ -14147,11 +10834,6 @@ theorem transfer (K u : ℕ) (h : Saving K u) : LayersPaperDeterminant.Saving K 
   rw [mul_comm (8:ℝ),div_mul_eq_div_div] at h₂ h₃
   rw [mul_comm (2:ℝ) ((1+Real.log n)^16),div_mul_eq_div_div]
   linarith only [h₁,h₂,h₃,h₄,h₅,h₆]
-theorem frozen (K u : ℕ) (hK : 0<K) (h : Saving K u) :
-    ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →
-      let P := (Finset.Icc 1 x).filter Nat.Prime
-      |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ) :=
-  LayersPaperDeterminant.frozen K hK (transfer K u h)
 end LayersPaperCenter
 end
 
@@ -14241,17 +10923,8 @@ end RiemannGaussian.DerivativePowerExponents
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.DerivativeRecursionBudget
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.DerivativeRecursionBudget
 noncomputable section
@@ -14331,17 +11004,8 @@ end RiemannGaussian.DerivativeRecursionBudget
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.AnalyticDerivativeCutoff
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.AnalyticDerivativeCutoff
 noncomputable section
@@ -14435,17 +11099,8 @@ end RiemannGaussian.AnalyticDerivativeCutoff
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.DerivativePowerEnvelope
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.DerivativePowerEnvelope
 noncomputable section
@@ -14525,17 +11180,8 @@ end RiemannGaussian.DerivativePowerEnvelope
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.FiniteLagPowerBounds
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.FiniteLagPowerBounds
 noncomputable section
@@ -14633,17 +11279,8 @@ end RiemannGaussian.FiniteLagPowerBounds
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.DerivativePowerStep
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.DerivativePowerStep
 noncomputable section
@@ -14790,17 +11427,8 @@ end RiemannGaussian.DerivativePowerStep
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.ZetaPrimeGram
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 open Complex ComplexConjugate Matrix
 open scoped Classical Topology ComplexOrder
@@ -14818,17 +11446,8 @@ end RiemannGaussian
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.ZetaPrimeMomentEnvelope
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 open Complex Filter Topology
 open scoped Classical
@@ -14839,95 +11458,14 @@ noncomputable section
 
 def zetaPrimeExpWeight (σ : ℝ) (m : ℕ) : ℝ := Real.exp (-σ * Real.log m)
 
-theorem norm_zetaPrimeFeature (s : ℂ) (m : ℕ) :
-    ‖zetaPrimeFeature s m‖ = zetaPrimeExpWeight s.re m := by
-  simp only [zetaPrimeFeature, zetaPrimeExpWeight, Complex.norm_exp, Complex.neg_re,
-    Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero, neg_mul]
-
 end
 
 end RiemannGaussian
 
 end
 
-
--- Sidon.NumberTheory.RiemannGaussian.DirichletDyadicBlocks
-section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
-
-namespace RiemannGaussian.DirichletDyadicBlocks
-noncomputable section
-open scoped Classical
-
-def positivePrefix (s : ℂ) (M : ℕ) : ℂ :=
-  ∑ n ∈ Finset.Ico 1 M, zetaPrimeFeature s n
-
-def block (s : ℂ) (j : ℕ) : ℂ :=
-  ∑ n ∈ Finset.range (2 ^ j), zetaPrimeFeature s (2 ^ j + n)
-
-theorem feature_eq_cpow (s : ℂ) {n : ℕ} (hn : 0 < n) :
-    zetaPrimeFeature s n = (n : ℂ) ^ (-s) := by
-  rw [zetaPrimeFeature, Complex.cpow_def_of_ne_zero (Nat.cast_ne_zero.mpr hn.ne'),
-    ← Complex.natCast_log]
-  congr 1
-  ring
-
-theorem feature_mul (s : ℂ) {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
-    zetaPrimeFeature s (m * n) = zetaPrimeFeature s m * zetaPrimeFeature s n := by
-  unfold zetaPrimeFeature
-  rw [Nat.cast_mul, Real.log_mul (by exact_mod_cast hm.ne') (by exact_mod_cast hn.ne'),
-    Complex.ofReal_add, mul_add, neg_add, Complex.exp_add]
-
-theorem weight_eq_rpow (σ : ℝ) {n : ℕ} (hn : 0 < n) :
-    zetaPrimeExpWeight σ n = (n : ℝ) ^ (-σ) := by
-  rw [zetaPrimeExpWeight, Real.rpow_def_of_pos (by exact_mod_cast hn)]
-  congr 1
-  ring
-
-theorem prefix_succ (s : ℂ) {M : ℕ} (hM : 1 ≤ M) :
-    positivePrefix s (M + 1) = positivePrefix s M + zetaPrimeFeature s M :=
-  Finset.sum_Ico_succ_top hM _
-
-theorem block_eq_Ico (s : ℂ) (j : ℕ) :
-    block s j = ∑ n ∈ Finset.Ico (2 ^ j) (2 ^ (j + 1)), zetaPrimeFeature s n := by
-  rw [Finset.sum_Ico_eq_sum_range]
-  have he : 2 ^ (j + 1) - 2 ^ j = 2 ^ j := by rw [pow_succ]; omega
-  rw [he]
-  rfl
-
-theorem prefix_pow_two (s : ℂ) (J : ℕ) :
-    positivePrefix s (2 ^ J) = ∑ j ∈ Finset.range J, block s j := by
-  induction J with
-  | zero => simp [positivePrefix]
-  | succ J ih =>
-    rw [Finset.sum_range_succ, ← ih, block_eq_Ico]
-    exact (Finset.sum_Ico_consecutive _ (one_le_pow₀ (by norm_num))
-      (by rw [pow_succ]; omega)).symm
-
-
-end
-end RiemannGaussian.DirichletDyadicBlocks
-
-end
-
-
 -- Sidon.NumberTheory.RiemannGaussian.PhaseIncrementInverse
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.PhaseIncrementInverse
 noncomputable section
@@ -15039,17 +11577,8 @@ end RiemannGaussian.PhaseIncrementInverse
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.FiniteKuzminLandau
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.FiniteKuzminLandau
 noncomputable section
@@ -15174,17 +11703,8 @@ end RiemannGaussian.FiniteKuzminLandau
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.FiniteAbelVariation
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.FiniteAbelVariation
 noncomputable section
@@ -15246,17 +11766,8 @@ end RiemannGaussian.FiniteAbelVariation
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.LogarithmicShiftPhase
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.LogarithmicShiftPhase
 noncomputable section
@@ -15273,17 +11784,8 @@ end RiemannGaussian.LogarithmicShiftPhase
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.FiniteKuzminLandauPeriodic
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.FiniteKuzminLandauPeriodic
 noncomputable section
@@ -15379,17 +11881,8 @@ end RiemannGaussian.FiniteKuzminLandauPeriodic
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.MonotonePhaseBlocks
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.MonotonePhaseBlocks
 noncomputable section
@@ -15485,17 +11978,8 @@ end RiemannGaussian.MonotonePhaseBlocks
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.FiniteResonancePartition
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.FiniteResonancePartition
 noncomputable section
@@ -15601,17 +12085,8 @@ end RiemannGaussian.FiniteResonancePartition
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.DiscreteSecondDerivativeTest
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.DiscreteSecondDerivativeTest
 noncomputable section
@@ -15694,17 +12169,8 @@ end RiemannGaussian.DiscreteSecondDerivativeTest
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.SecondDerivativeIncrements
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.SecondDerivativeIncrements
 noncomputable section
@@ -15771,17 +12237,8 @@ end RiemannGaussian.SecondDerivativeIncrements
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.SecondDerivativeTest
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.SecondDerivativeTest
 noncomputable section
@@ -15835,68 +12292,8 @@ end RiemannGaussian.SecondDerivativeTest
 
 end
 
-
--- Sidon.NumberTheory.RiemannGaussian.LogarithmicSecondDerivativeTest
-section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
-
-namespace RiemannGaussian.LogarithmicSecondDerivativeTest
-noncomputable section
-open RiemannGaussian.PhaseIncrementInverse RiemannGaussian.LogarithmicShiftPhase
-theorem hasDerivAt_first (t : ℝ) {x : ℝ} (hx : 0 < x) :
-    HasDerivAt (fun y : ℝ ↦ -t / y) (t / x ^ 2) x := by
-  convert! (hasDerivAt_const x (-t)).div (hasDerivAt_id x) hx.ne' using 1
-  simp only [zero_mul, mul_one, zero_sub, neg_neg, id_eq]
-
-theorem curvature_bounds {t x X : ℝ} (ht : 0 ≤ t) (hX : 0 < X)
-    (hl : X ≤ x) (hu : x ≤ 2 * X) :
-    t / (4 * X ^ 2) ≤ t / x ^ 2 ∧ t / x ^ 2 ≤ t / X ^ 2 := by
-  have hx : 0 < x := hX.trans_le hl
-  have hlo : X ^ 2 ≤ x ^ 2 := sq_le_sq₀ hX.le hx.le |>.mpr hl
-  have hhi : x ^ 2 ≤ 4 * X ^ 2 := by nlinarith
-  exact ⟨div_le_div_of_nonneg_left ht (sq_pos_of_pos hx) hhi,
-    div_le_div_of_nonneg_left ht (sq_pos_of_pos hX) hlo⟩
-
-theorem square_root_bound {t X a : ℝ} (ht : 0 < t) (hX : 0 < X)
-    (ha : X ≤ a) (N : ℕ) (hb : a + N ≤ 2 * X) (htX : t ≤ 4 * X ^ 2) :
-    ‖∑ n ∈ Finset.range N, rotation (phase t (a + n))‖ ≤
-      (4 * N * Real.sqrt (t / (4 * X ^ 2)) / (2 * Real.pi) +
-        2 / Real.sqrt (t / (4 * X ^ 2))) * (3 + 2 * Real.pi) := by
-  have hdom {x : ℝ} (hx : x ∈ Set.Icc a (a + N)) :
-      0 < x ∧ X ≤ x ∧ x ≤ 2 * X := ⟨hX.trans_le (ha.trans hx.1), ha.trans hx.1, hx.2.trans hb⟩
-  have he : 4 * (t / (4 * X ^ 2)) = t / X ^ 2 := by ring
-  apply SecondDerivativeTest.square_root_bound (phase t) (fun x ↦ -t / x)
-    (fun x ↦ t / x ^ 2) a N (by positivity)
-    ((div_le_one (by positivity : 0 < 4 * X ^ 2)).mpr htX) (by norm_num)
-    (fun _ hx ↦ hasDerivAt_phase t (hdom hx).1)
-    (fun _ hx ↦ hasDerivAt_first t (hdom hx).1)
-  intro x hx
-  rw [he]
-  exact curvature_bounds ht.le hX (hdom hx).2.1 (hdom hx).2.2
-
-end
-end RiemannGaussian.LogarithmicSecondDerivativeTest
-
-end
-
-
 -- Sidon.NumberTheory.RiemannGaussian.ZetaFiniteDifferencing
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.ZetaFiniteDifferencing
 noncomputable section
@@ -15915,17 +12312,8 @@ end RiemannGaussian.ZetaFiniteDifferencing
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.DirichletSecondDerivativeBound
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.DirichletSecondDerivativeBound
 noncomputable section
@@ -15938,70 +12326,13 @@ theorem damping_antitoneOn {σ : ℝ} (hσ : 0 ≤ σ) :
   exact Real.exp_le_exp.mpr
     (mul_le_mul_of_nonpos_left (Real.log_le_log hx hxy) (neg_nonpos.mpr hσ))
 
-theorem damped_bound {σ t X a : ℝ} (hσ : 0 ≤ σ) (ht : 0 < t) (hX : 0 < X)
-    (ha : X ≤ a) (N : ℕ) (hb : a + N ≤ 2 * X) (htX : t ≤ 4 * X ^ 2) :
-    ‖∑ n ∈ Finset.range N,
-      (Real.exp (-σ * Real.log (a + n)) : ℂ) * rotation (phase t (a + n))‖ ≤
-        ((4 * N * Real.sqrt (t / (4 * X ^ 2)) / (2 * Real.pi) +
-          2 / Real.sqrt (t / (4 * X ^ 2))) * (3 + 2 * Real.pi)) *
-            Real.exp (-σ * Real.log a) := by
-  cases N with
-  | zero =>
-    simp only [Finset.range_zero, Finset.sum_empty, norm_zero]
-    positivity
-  | succ N =>
-    have hw : ∀ n ≤ N, 0 ≤ Real.exp (-σ * Real.log (a + n)) :=
-      fun _ _ ↦ (Real.exp_pos _).le
-    have hm : AntitoneOn (fun n : ℕ ↦ Real.exp (-σ * Real.log (a + n)))
-        (Set.Icc 0 N) := by
-      intro i _ j _ hij
-      apply damping_antitoneOn hσ
-      · change 0 < a + (i : ℝ)
-        linarith [Nat.cast_nonneg (α := ℝ) i]
-      · change 0 < a + (j : ℝ)
-        linarith [Nat.cast_nonneg (α := ℝ) j]
-      · have hijR : (i : ℝ) ≤ j := by exact_mod_cast hij
-        linarith
-    have hp (n : ℕ) (hn : n ≤ N) :
-        ‖∑ k ∈ Finset.range (n + 1), rotation (phase t (a + k))‖ ≤
-          (4 * (N + 1 : ℕ) * Real.sqrt (t / (4 * X ^ 2)) / (2 * Real.pi) +
-            2 / Real.sqrt (t / (4 * X ^ 2))) * (3 + 2 * Real.pi) := by
-      have hb' : a + (n + 1 : ℕ) ≤ 2 * X := by
-        have hnn : (n : ℝ) ≤ N := by exact_mod_cast hn
-        push_cast at hb ⊢
-        linarith
-      apply (LogarithmicSecondDerivativeTest.square_root_bound ht hX ha (n + 1) hb' htX).trans
-      gcongr
-    simpa only [Nat.cast_zero, add_zero, Nat.succ_eq_add_one] using
-      FiniteAbelVariation.decreasing_bound (fun n ↦ Real.exp (-σ * Real.log (a + n)))
-        (fun n ↦ rotation (phase t (a + n))) N hw hm hp
-
-theorem feature_bound {s : ℂ} (hσ : 0 ≤ s.re) (ht : 0 < s.im)
-    {X : ℝ} (hX : 0 < X) (a N : ℕ) (ha : X ≤ (a : ℝ))
-    (hb : (a : ℝ) + N ≤ 2 * X) (htX : s.im ≤ 4 * X ^ 2) :
-    ‖∑ n ∈ Finset.range N, zetaPrimeFeature s (a + n)‖ ≤
-      ((4 * N * Real.sqrt (s.im / (4 * X ^ 2)) / (2 * Real.pi) +
-        2 / Real.sqrt (s.im / (4 * X ^ 2))) * (3 + 2 * Real.pi)) *
-          zetaPrimeExpWeight s.re a := by
-  simpa only [ZetaFiniteDifferencing.feature_polar, zetaPrimeExpWeight, Nat.cast_add,
-    PhaseIncrementInverse.rotation] using damped_bound hσ ht hX ha N hb htX
-
 end
 end RiemannGaussian.DirichletSecondDerivativeBound
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.FiniteDiscreteSobolev
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 open Complex
 open scoped Classical ComplexConjugate
@@ -16024,17 +12355,8 @@ end RiemannGaussian
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.FiniteShiftCorrelation
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.FiniteShiftCorrelation
 noncomputable section
@@ -16179,17 +12501,8 @@ end RiemannGaussian.FiniteShiftCorrelation
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.FiniteVanDerCorput
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.FiniteVanDerCorput
 noncomputable section
@@ -16278,17 +12591,8 @@ end RiemannGaussian.FiniteVanDerCorput
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.FiniteVanDerCorputPhase
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.FiniteVanDerCorputPhase
 noncomputable section
@@ -16400,17 +12704,8 @@ end RiemannGaussian.FiniteVanDerCorputPhase
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.NatPhaseDifferencing
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.NatPhaseDifferencing
 noncomputable section
@@ -16459,17 +12754,8 @@ end RiemannGaussian.NatPhaseDifferencing
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.ShiftedDerivativeFamily
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.ShiftedDerivativeFamily
 noncomputable section
@@ -16521,17 +12807,8 @@ end RiemannGaussian.ShiftedDerivativeFamily
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.HigherDerivativeTest
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.HigherDerivativeTest
 noncomputable section
@@ -16628,17 +12905,8 @@ end RiemannGaussian.HigherDerivativeTest
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.PhaseConjugation
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.PhaseConjugation
 noncomputable section
@@ -16675,17 +12943,8 @@ end RiemannGaussian.PhaseConjugation
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.LogarithmicDerivativeFamily
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.LogarithmicDerivativeFamily
 noncomputable section
@@ -16760,17 +13019,8 @@ end RiemannGaussian.LogarithmicDerivativeFamily
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.HigherLogarithmicDerivativeBound
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.HigherLogarithmicDerivativeBound
 noncomputable section
@@ -16801,17 +13051,8 @@ end RiemannGaussian.HigherLogarithmicDerivativeBound
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.DirichletHigherDerivativeBound
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.DirichletHigherDerivativeBound
 noncomputable section
@@ -16870,116 +13111,8 @@ end RiemannGaussian.DirichletHigherDerivativeBound
 
 end
 
-
--- Sidon.NumberTheory.RiemannGaussian.DirichletPowerParameters
-section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
-
-namespace RiemannGaussian.DirichletPowerParameters
-noncomputable section
-open RiemannGaussian.DerivativePowerExponents
-def line (k : ℕ) : ℝ := 1 - ((k : ℝ) + 2) * alpha k
-
-def slope (k : ℕ) : ℝ := 2 * ((k : ℝ) + 2) * alpha k - amp k
-
-def transition (k : ℕ) : ℝ := 1 / ((k : ℝ) + amp k)
-
-theorem denominator_ge_order (k : ℕ) : (k : ℝ) + 2 ≤ (2 : ℝ) ^ (k + 2) - 2 := by
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    rw [show k + 1 + 2 = (k + 2) + 1 by omega, pow_succ]
-    push_cast
-    nlinarith [Nat.cast_nonneg (α := ℝ) k]
-
-theorem order_mul_alpha_le_one (k : ℕ) : ((k : ℝ) + 2) * alpha k ≤ 1 := by
-  have hd := denominator_ge_two k
-  unfold alpha
-  rw [mul_one_div]
-  apply (div_le_one (by linarith)).mpr
-  exact denominator_ge_order k
-
-theorem line_nonneg (k : ℕ) : 0 ≤ line k := by
-  unfold line
-  linarith [order_mul_alpha_le_one k]
-
-theorem line_lt_one (k : ℕ) : line k < 1 := by
-  unfold line
-  have hp : 0 < ((k : ℝ) + 2) * alpha k := mul_pos (by positivity) (alpha_pos k)
-  linarith
-
-theorem half_le_line_succ (k : ℕ) : 1 / 2 ≤ line (k + 1) := by
-  have hb : ∀ j : ℕ, 2 * ((j : ℝ) + 3) + 2 ≤ (2 : ℝ) ^ (j + 3) := by
-    intro j
-    induction j with
-    | zero => norm_num
-    | succ j ih =>
-      rw [show j + 1 + 3 = (j + 3) + 1 by omega, pow_succ]
-      push_cast
-      nlinarith [Nat.cast_nonneg (α := ℝ) j]
-  have hd := denominator_ge_two (k + 1)
-  have h : ((k : ℝ) + 3) * alpha (k + 1) ≤ 1 / 2 := by
-    unfold alpha
-    rw [mul_one_div]
-    apply (div_le_iff₀ (by linarith)).mpr
-    have h := hb k
-    rw [show k + 1 + 2 = k + 3 by omega]
-    linarith
-  unfold line
-  push_cast
-  linarith
-
-theorem amp_alpha_identity (k : ℕ) : amp k * (1 + 2 * alpha k) = 4 * alpha k := by
-  have hp : (2 : ℝ) ^ k ≠ 0 := by positivity
-  have hd := denominator_ge_two k
-  have hP : 1 ≤ (2 : ℝ) ^ k := one_le_pow₀ (by norm_num)
-  have hD : -2 + (2 : ℝ) ^ k * 4 ≠ 0 := by nlinarith
-  unfold amp alpha
-  rw [pow_add]
-  norm_num
-  field_simp
-  ring_nf
-  field_simp
-  ring
-
-theorem slope_eq (k : ℕ) : slope k = 2 * alpha k * ((k : ℝ) + amp k) := by
-  unfold slope
-  nlinarith [amp_alpha_identity k]
-
-theorem slope_pos (k : ℕ) : 0 < slope k := by
-  rw [slope_eq]
-  have hp := amp_pos k
-  have ha := alpha_pos k
-  positivity
-
-theorem transition_balance (k : ℕ) : transition k * slope k = 2 * alpha k := by
-  rw [transition, slope_eq]
-  have hp : (k : ℝ) + amp k ≠ 0 := ne_of_gt (by have h := amp_pos k; positivity)
-  field_simp
-
-end
-end RiemannGaussian.DirichletPowerParameters
-
-end
-
-
 -- Sidon.NumberTheory.RiemannGaussian.UniformDerivativePowerBound
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.UniformDerivativePowerBound
 noncomputable section
@@ -17022,17 +13155,8 @@ end RiemannGaussian.UniformDerivativePowerBound
 
 end
 
-
 -- Sidon.NumberTheory.RiemannGaussian.UniformDirichletPowerBound
 section
-
-/-
-Copyright (c) 2026 David Sanftenberg. All rights reserved.
-Released under Apache 2.0 license as described in LICENSES/Apache-2.0.txt.
-Authors: David Sanftenberg
--/
-/- Adapted from dbsanfte/RiemannGaussian; provenance and modifications are
-recorded in docs/rg-extraction-manifest.json. -/
 
 namespace RiemannGaussian.UniformDirichletPowerBound
 noncomputable section
@@ -17086,7 +13210,6 @@ end
 end RiemannGaussian.UniformDirichletPowerBound
 
 end
-
 
 -- TH8000DerivativeTools
 section
@@ -17170,7 +13293,6 @@ end
 end RiemannGaussian.FirstDerivativeTest
 
 end
-
 
 end
 section
@@ -18122,35 +14244,6 @@ theorem alpha_norm {q : ℕ} (χ : DirichletCharacter ℂ q) (Z : ℕ) (v : ℝ)
     exact norm_mobiusTwist_le_one χ k
   · simp
 
-theorem alpha_osc {q : ℕ} (χ : DirichletCharacter ℂ q) (Z M : ℕ) (t v : ℝ) :
-    sample M (alpha χ Z v) t =
-      ∑ k ∈ (Ioc M (2*M)).filter (fun k => k.Coprime Z.factorial), osc χ (-(v+t)) k := by
-  rw [sample_interval,sum_filter]
-  apply sum_congr rfl
-  intro k hk
-  have hk0 := (Nat.zero_le M).trans_lt (mem_Ioc.mp hk).1
-  by_cases h : k.Coprime Z.factorial
-  · simp only [alpha,ite_eq_left h,osc,div_eq_mul_inv,mul_assoc]
-    congr 1
-    rw [term,term,←Complex.exp_add,Complex.cpow_def_of_ne_zero (by exact_mod_cast hk0.ne'),←Complex.exp_neg]
-    congr 1
-    rw [←Complex.ofReal_natCast k,←Complex.ofReal_log (Nat.cast_nonneg k)]
-    push_cast
-    ring
-  · simp [alpha,h]
-
-theorem alpha_saving (p U R : ℕ) (hR : 0 < R) {δ : ℝ} (hδ : 0 < δ) :
-    ∀ᶠ x : ℝ in atTop, ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
-      (t v : ℝ) (Z M : ℕ), (q:ℝ) ≤ 2*(Real.log x)^U → q ≤ Z → |v+t| ≤ x^R →
-      x^δ ≤ (M:ℝ) → (M:ℝ) ≤ 2*x → Real.log Z ≤ (Real.log x)^((1:ℝ)/3) →
-      ‖sample M (alpha χ Z v) t‖/(M:ℝ) ≤ 20/(Real.log x)^p := by
-  filter_upwards [LayersRoughMellin.rough_interval p U R hR hδ,eventually_ge_atTop (1:ℝ)] with x hh hx
-  intro q _ χ t v Z M hq hqZ ht hM hM' hz
-  have hm := (Real.rpow_pos_of_pos (zero_lt_one.trans_le hx) δ).trans_le hM
-  rw [alpha_osc,div_le_iff₀ hm]
-  simpa only [abs_neg,mul_div_right_comm, mul_comm (M:ℝ) (20/(Real.log x)^p)] using
-    hh q χ (-(v+t)) Z M M (2*M) hq hqZ (by simpa only [abs_neg] using ht) hM le_rfl (by omega) le_rfl hM' hz
-
 theorem sample_cont (N : ℕ) (w : ℕ → ℂ) : Continuous (sample N w) := by
   unfold sample term; fun_prop
 
@@ -18194,71 +14287,6 @@ theorem normsq_mean (M N T : ℕ) (hT : 0 < T) (w v : ℕ → ℂ) (Y : ℝ) (hY
   rw [intervalIntegral.integral_div]
   exact div_le_div_of_nonneg_right (sample_mean M N T hT w v Y hY hw hv) (sq_nonneg _)
 
-theorem mixed (c A δ : ℝ) (hc : 1 ≤ c) (hA : 0 ≤ A) (hδ : 0 < δ) (p U R : ℕ) (hR : 0 < R) :
-    ∀ᶠ x : ℝ in atTop, ∀ (B T M N Z q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
-      (P : Finset ℕ) (w v : ℕ → ℂ) (W Y u : ℝ),
-      0 < B → 2*B ≤ T → 1 ≤ W → W ≤ (Real.log x)^A →
-      (Real.log x)^((1:ℝ)/10) ≤ c*Real.log (2*B) → Real.log B ≤ c*(Real.log x)^((1:ℝ)/5) →
-      Real.log T ≤ 2*Real.log x → (∀ k ∈ P, k.Prime) → (∀ k ∈ P, k ≤ 2*B) →
-      P.card ≤ 2*B → (∀ k ∈ P, ‖w k‖ ≤ 1) → 0 ≤ Y → (∀ k ∈ Ioc N (2*N), ‖v k‖ ≤ Y) →
-      (q:ℝ) ≤ 2*(Real.log x)^U → q ≤ Z → |u|+T ≤ x^R → x^δ ≤ (M:ℝ) → (M:ℝ) ≤ 2*x →
-      Real.log Z ≤ (Real.log x)^((1:ℝ)/3) → 0 < N → δ*Real.log x ≤ Real.log N → 2*(T:ℝ) ≤ (N:ℝ)^11 →
-      (∫ t in -(T:ℝ)..(T:ℝ), normSq (primePoly P w t) B *
-        normSq (sample M (alpha χ Z u) t) M * normSq (sample N v t) N) ≤
-        (1/W)^2 * meanCost M N T Y +
-          (2*(20/(Real.log x)^p))^2 * (2*(3+LayersGram.C+8*Real.pi*(1+11*Real.log N))*Y^2) := by
-  classical
-  filter_upwards [Real.tendsto_log_atTop.eventually (LayersCells.sparse_cells c A δ hc hA hδ),
-    alpha_saving p U R hR hδ, Real.tendsto_log_atTop.eventually_ge_atTop (1:ℝ)] with x hs hm hL
-  intro B T M N Z q _ χ P w v W Y u hB hBT hW hWA hLP hBP hTP hp hcap hcard hw hY hv hq hqZ hu hM hM' hz hN hN' hdiam
-  have hT : 0 < T := by omega
-  have hBr : 0 < (B:ℝ) := by exact_mod_cast hB
-  have hWr : 0 < W := by linarith
-  have h₂ (t : ℝ) : ‖primePoly P w t‖/(B:ℝ) ≤ 2 := by
-    apply (div_le_iff₀ hBr).mpr
-    apply (norm_sum_le ..).trans
-    calc
-      _ ≤ ∑ _ : P, (1:ℝ) := by
-        apply sum_le_sum; intro k _
-        rw [norm_mul,show ‖LayersPrimeMoment.phase t k‖ = 1 from Complex.norm_exp_ofReal_mul_I _,mul_one]
-        exact hw _ k.2
-      _ ≤ _ := by simpa using (show (P.card:ℝ) ≤ 2*B by exact_mod_cast hcard)
-  let F := fun t => normSq (primePoly P w t) B
-  let G := fun t => normSq (sample M (alpha χ Z u) t) M
-  let H := fun t => normSq (sample N v t) N
-  have hFc : Continuous F := by unfold F normSq primePoly LayersPrimeMoment.phase; fun_prop
-  have hGc : Continuous G := (((sample_cont ..).norm).div_const _).pow 2
-  have hHc : Continuous H := (((sample_cont ..).norm).div_const _).pow 2
-  let D := (2*(20/(Real.log x)^p))^2
-  obtain ⟨J,g,hJ,hj,hg,hint⟩ := LayersCells.split_integral F G H hFc hGc hHc (fun _ => sq_nonneg _)
-    (fun _ => sq_nonneg _) (fun _ => sq_nonneg _) (-(T:ℝ)) (2*T) ((1/W)^2) D (sq_nonneg _) (sq_nonneg _) (by
-      intro t ht
-      have htt : |t| ≤ T := abs_le.mpr ⟨ht.1,by have := ht.2; push_cast at this; linarith⟩
-      have htt' := (abs_add_le u t).trans ((add_le_add le_rfl htt).trans hu)
-      have h := mul_le_mul (h₂ t) (hm q χ t u Z M hq hqZ htt' hM hM' hz) (by positivity) (by norm_num)
-      dsimp only [F,G,normSq,D]; rw [←mul_pow]; exact pow_le_pow_left₀ (by positivity) h 2)
-  have hcell (j : ℕ) (hj' : j ∈ J) (t : ℝ) (ht : t ∈ Set.Icc (-(T:ℝ)+j) (-(T:ℝ)+j+1)) : |t| ≤ T := by
-    have h := mem_range.mp (hJ hj')
-    have h' : (j:ℝ)+1 ≤ 2*T := by exact_mod_cast h
-    apply abs_le.mpr; constructor <;> linarith [ht.1,ht.2,Nat.cast_nonneg (α:=ℝ) j]
-  have hsum := hs B T N P w v J (-(T:ℝ)) W Y g hB hBT hW hWA hLP hBP hTP hp hcap hcard hw (by
-    intro j h
-    obtain ⟨t,ht,htt⟩ := hj _ h
-    refine ⟨t,ht,hcell _ h _ ht,?_⟩
-    change (1/W)^2 < (‖primePoly P w t‖/(B:ℝ))^2 at htt
-    have h' : 1/W ≤ ‖primePoly P w t‖/(B:ℝ) := by
-      by_contra! hn
-      exact (not_lt_of_ge (pow_le_pow_left₀ (by positivity) hn.le 2)) htt
-    calc
-      _ = (1/W)*(B:ℝ) := by ring
-      _ ≤ _ := (le_div_iff₀ hBr).mp h') hg (by
-      intro j h k h'
-      exact ((abs_sub (g j) (g k))).trans (by linarith [hcell _ h _ (hg _ h),hcell _ h' _ (hg _ h')])) hN hN'
-    (fun i hi => hv _ (mem_Ioc.mpr (by omega)))
-  have hend : -(T:ℝ)+(2*T:ℕ)=T := by push_cast; ring
-  rw [hend] at hint
-  exact hint.trans (add_le_add (mul_le_mul_of_nonneg_left (normsq_mean M N T hT _ _ Y hY
-    (fun k _ => alpha_norm χ Z u k) hv) (sq_nonneg _)) (mul_le_mul_of_nonneg_left hsum (sq_nonneg _)))
 end LayersMixed
 end
 section
@@ -18293,53 +14321,6 @@ theorem finite_mean (M N T : ℕ) (Y L : ℝ) (b c : ℕ) (hM : 0<M) (hN : 0<N)
       apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
       exact (mul_comm ..).le.trans (mul_le_mul_of_nonneg_left (by linarith) (by positivity))
 
-theorem mean_saving (d : ℝ) (hd : 0<d) (b c k uF rF : ℕ) (hr : 0<rF) :
-    ∀ᶠ x : ℝ in atTop, ∀ (B T M N Z q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q)
-      (P : Finset ℕ) (w v : ℕ → ℂ) (Y u : ℝ),
-      0<B → 2*B≤T → (Real.log x)^((1:ℝ)/10) ≤ 4*Real.log (2*B) →
-      Real.log B ≤ 4*(Real.log x)^((1:ℝ)/5) → Real.log T ≤ 2*Real.log x →
-      (∀ a ∈ P,a.Prime) → (∀ a ∈ P,a≤2*B) → P.card≤2*B → (∀ a ∈ P,‖w a‖≤1) →
-      0≤Y → Y≤(Real.log x)^c → (∀ a ∈ Ioc N (2*N),‖v a‖≤Y) →
-      (q:ℝ)≤2*(Real.log x)^uF → q≤Z → |u|+T≤x^rF → x^d≤(M:ℝ) → (M:ℝ)≤2*x →
-      Real.log Z≤(Real.log x)^((1:ℝ)/3) → 0<N → d*Real.log x≤Real.log N →
-      2*(T:ℝ)≤(N:ℝ)^11 → (T:ℝ)≤M*N*(Real.log x)^b →
-      Real.log (4*M*N:ℕ)≤4*Real.log x → Real.log N≤2*Real.log x →
-      (∫ t in -(T:ℝ)..(T:ℝ), normSq (primePoly P w t) B *
-        normSq (sample M (alpha χ Z u) t) M * normSq (sample N v t) N) ≤ 1/(Real.log x)^k := by
-  let s := b+c*2+k+10
-  filter_upwards [mixed 4 (s:ℝ) d (by norm_num) (Nat.cast_nonneg _) hd s uF rF hr,
-    Real.tendsto_log_atTop.eventually_ge_atTop (1000000*(1+LayersGram.C)),
-    eventually_ge_atTop (1:ℝ)] with x hmix hL hx
-  intro B T M N Z q _ χ P w v Y u hB hBT hLP hBP hTP hp hcap hcard hw hY hY' hv hq hqZ hu hM hM' hz hN hN' hdiam hT hlog hln
-  let L := Real.log x
-  have hc := LayersGram.C_nonneg
-  have hl : 1000000≤L := by dsimp only [L]; linarith
-  have h1 : 1≤L := by linarith
-  have hpos : 0<L := by linarith
-  have hmp : 0<M := Nat.cast_pos.mp ((Real.rpow_pos_of_pos (zero_lt_one.trans_le hx) _).trans_le hM)
-  have hh := hmix B T M N Z q χ P w v (L^s) Y u hB hBT (one_le_pow₀ h1) (by rw [Real.rpow_natCast])
-    hLP hBP hTP hp hcap hcard hw hY hv hq hqZ hu hM hM' hz hN hN' hdiam
-  apply hh.trans
-  have hm := finite_mean M N T Y L b c hmp hN hl hT hlog hY hY'
-  have hfactor : 2*(3+LayersGram.C+8*Real.pi*(1+11*Real.log N))*Y^2 ≤ L^(c*2+2) := by
-    have hcoef : 2*(3+LayersGram.C+8*Real.pi*(1+11*Real.log N)) ≤ L^2 := by
-      have hg : 8*Real.pi*(1+11*Real.log N) ≤ 32*(1+22*L) := by
-        apply mul_le_mul (by linarith [Real.pi_lt_four]) (by dsimp only [L]; linarith) (by linarith [Real.log_nonneg (show (1:ℝ)≤N by exact_mod_cast hN)]) (by norm_num)
-      nlinarith only [hg,hL,hl,hc,mul_nonneg (show 0≤L-1000000 by linarith) hpos.le,show 0≤L by positivity]
-    rw [pow_add,pow_mul, mul_comm ((L^c)^2)]
-    exact mul_le_mul hcoef (pow_le_pow_left₀ hY hY' 2) (sq_nonneg _) (sq_nonneg _)
-  change (1/L^s)^2 * _ + (2*(20/L^s))^2 * _ ≤ 1/L^k
-  calc
-    _ ≤ (1/L^s)^2 * L^(b+c*2+4) + (2*(20/L^s))^2 * L^(c*2+2) := by
-      exact add_le_add (mul_le_mul_of_nonneg_left hm (sq_nonneg _)) (mul_le_mul_of_nonneg_left hfactor (sq_nonneg _))
-    _ ≤ (1/L^s)^2 * L^s + (2*(20/L^s))^2 * L^s := by
-      gcongr <;> first | exact h1 | dsimp [s]; omega
-    _ = 1601/L^s := by field_simp; ring
-    _ ≤ _ := by
-      rw [div_le_div_iff₀ (pow_pos hpos _) (pow_pos hpos _),one_mul]
-      have h := pow_le_pow_right₀ h1 (show k+1 ≤ s by dsimp [s]; omega)
-      rw [pow_succ] at h
-      nlinarith only [h,mul_nonneg (pow_nonneg hpos.le k) (show 0≤L-1601 by linarith)]
 end LayersMajorPower
 end
 section
@@ -18516,7 +14497,7 @@ theorem mean_saving (d : ℝ) (hd : 0<d) (b c k uF rF : ℕ) (hr : 0<rF) :
     _ ≤ (1/L^s)^2 * L^(b+c*2+4) + (2*(20/L^s))^2 * L^(c*2+2) := by
       exact add_le_add (mul_le_mul_of_nonneg_left hm (sq_nonneg _)) (mul_le_mul_of_nonneg_left hfactor (sq_nonneg _))
     _ ≤ (1/L^s)^2 * L^s + (2*(20/L^s))^2 * L^s := by
-      gcongr <;> first | exact h1 | dsimp [s]; omega
+      gcongr <;> (dsimp [s]; omega)
     _ = 1601/L^s := by field_simp; ring
     _ ≤ _ := by
       rw [div_le_div_iff₀ (pow_pos hpos _) (pow_pos hpos _),one_mul]
@@ -18543,7 +14524,7 @@ theorem chars {q : ℕ} [NeZero q] (r : ZMod q) (hr : IsUnit r) (Z a b : ℕ) (v
       simp_rw [eqn]; rw [←sum_mul,DirichletCharacter.sum_char_inv_mul_char_eq ℂ hr]
       by_cases hh : (k:ZMod q)=r
       · simp [leg,hk,hz,hh,e]
-      · simp [leg,hk,hz,hh,Ne.symm hh]
+      · simp [leg,hk,hh,Ne.symm hh]
     · simp [leg,cut,alpha,hk,hz]
   · simp [cut,leg,hk]
 theorem vanish {q : ℕ} [NeZero q] (r : ZMod q) (hr : ¬IsUnit r) (Z a b : ℕ) (hqZ : q≤Z) (v σ : ℝ) : leg r Z a b v σ=0 := by
@@ -18699,34 +14680,6 @@ theorem mass (S : Finset ℕ) (Y a b : ℕ) (hY : 0<Y) (ha : Y≤a) (hb : Y≤b)
   simp only [←sum_div,sum_add_distrib] at hx
   rw [hh] at hx; linarith only [hx,half a b ha,half b a hb]
 open LayersPaperSmoothed LayersMellinEnergy
-theorem bound (i Z n U a b Y : ℕ) (hn : 0<n) (s : ℕ×ℕ) (hs : s∈indices n U) (hU : 1≤U)
-    (v : ℝ) (W : ℕ→ℕ→ℂ) (C : ℝ) (hC : 0≤C) (hY : 0<Y) (ha : Y≤a) (hb : Y≤b)
-    (hw : ∀ k l, ‖W k l‖ ≤ (if close Y a b k l then C else 0)) :
-    ‖pairForm i Z n U a b s v W‖≤
-      C*(Real.log n)^2*(513*((4*n:ℕ):ℝ)*(1+Real.log (4*n:ℕ))^3) := by
-  let S := Ioc 0 (4*n)
-  let f := fun k : ℕ => (k.divisors.card:ℝ)
-  let B := C*(Real.log n)^2
-  have hB : 0≤B := mul_nonneg hC (sq_nonneg _)
-  rw [reindex _ _ _ _ _ _ _ hs hU]
-  apply (norm_sum_le _ _).trans
-  calc
-    _ ≤ ∑ k∈S, B*∑ l∈S.filter (close Y a b k),f k*f l := by
-      apply sum_le_sum; intro k hk
-      apply (norm_sum_le _ _).trans; rw [mul_sum,sum_filter]
-      apply sum_le_sum; intro l hl
-      simp only [norm_mul,Complex.norm_conj]
-      by_cases h : close Y a b k l
-      · have hw' := hw k l; simp [h] at hw'
-        apply (mul_le_mul (mul_le_mul (group_abs i Z n U a hn s v k) (group_abs i Z n U b hn s v l) (norm_nonneg _) (mul_nonneg (Nat.cast_nonneg _) (OAI.LargePrimeGaps.log_nat_nonneg _))) hw' (norm_nonneg _) (by positivity [OAI.LargePrimeGaps.log_nat_nonneg n])).trans_eq
-        simp [h,f,B]; ring
-      · have hw' := hw k l; simp [h] at hw'; simp [h,hw']
-    _ ≤ _ := by
-      rw [←mul_sum]
-      apply mul_le_mul_of_nonneg_left _ hB
-      exact (mass S Y a b hY ha hb f).trans (by
-        rw [mul_assoc]
-        exact mul_le_mul_of_nonneg_left (OAI.Problem337.DivisorSquareMean.sum_card_divisors_sq_le_log (4*n)) (by norm_num))
 end LayersPaperWideKernel
 end
 section
@@ -18928,7 +14881,7 @@ theorem alpha_leg {q : ℕ} (r : ZMod q) (Z a b : ℕ) (σ v : ℝ) (k : ℕ) :
   · have hk' := (Nat.zero_le a).trans_lt (mem_Ioc.mp hk).1
     unfold leg LayersPaperMoment.α SquareLayers.rough
     rw [tilt_eq hk']
-    split_ifs <;> simp_all only [and_self,true_and,and_true,and_false,false_and,Complex.ofReal_mul,Complex.ofReal_intCast,Complex.ofReal_one,Complex.ofReal_zero,mul_one,mul_zero,zero_mul] <;> first | tauto | ring
+    split_ifs <;> simp_all only [and_self,true_and,and_true,and_false,Complex.ofReal_intCast,Complex.ofReal_zero,mul_one,mul_zero,zero_mul] <;> first | tauto | ring
   · simp [leg,hk]
 noncomputable def betaLeg {q : ℕ} (r : ZMod q) (Z U a b : ℕ) (σ v : ℝ) (k : ℕ) : ℂ :=
   if k∈Ioc a b ∧ (k:ZMod q)=r then LayersPaperMoment.β Z U σ v k else 0
@@ -18938,9 +14891,9 @@ theorem beta_norm {q : ℕ} (r : ZMod q) (Z U a b n : ℕ) (σ v : ℝ) (hσ : 0
   · have hk := (Nat.zero_le a).trans_lt (mem_Ioc.mp h.1).1
     have ht : ‖tilt σ v k‖≤1 := by rw [norm_tilt hk]; exact Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast hk) (neg_nonpos.mpr hσ)
     have hr : |SquareLayers.rough Z k|≤1 := by unfold SquareLayers.rough; split <;> norm_num
-    simp only [LayersPaperMoment.β,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_mul,abs_of_nonneg (LayerVaughan.vaughanSecondCoefficient_nonneg U k)]
-    exact (mul_le_of_le_one_right (mul_nonneg (LayerVaughan.vaughanSecondCoefficient_nonneg ..) (abs_nonneg _)) ht).trans
-      ((mul_le_of_le_one_right (LayerVaughan.vaughanSecondCoefficient_nonneg ..) hr).trans ((LayerVaughan.vaughanSecondCoefficient_le_log ..).trans (OAI.LargePrimeGaps.log_nat_monotone ((mem_Ioc.mp h.1).2.trans hb))))
+    simp only [LayersPaperMoment.β,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg U k)]
+    exact (mul_le_of_le_one_right (mul_nonneg (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg ..) (abs_nonneg _)) ht).trans
+      ((mul_le_of_le_one_right (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg ..) hr).trans ((OAI.LargePrimeGaps.vaughanSecondCoefficient_le_log ..).trans (OAI.LargePrimeGaps.log_nat_monotone ((mem_Ioc.mp h.1).2.trans hb))))
   · simpa using OAI.LargePrimeGaps.log_nat_nonneg n
 noncomputable def primeLeg (P : Finset ℕ) (w : ℕ→ℂ) (t : ℝ) := ∑ p : P,w p*term t p
 theorem prime_conj (P : Finset ℕ) (w : ℕ→ℂ) (t : ℝ) :
@@ -18954,17 +14907,6 @@ theorem prime_conj (P : Finset ℕ) (w : ℕ→ℂ) (t : ℝ) :
 noncomputable def boxLeg {q : ℕ} (r s : ZMod q) (P : Finset ℕ) (w : ℕ→ℂ)
     (Z U M N a b c d : ℕ) (σ v t : ℝ) :=
   primeLeg P w t * sample M (leg r Z a b (-v) σ) t * sample N (betaLeg s Z U c d σ v) t
-theorem expand {q : ℕ} (r s : ZMod q) (P : Finset ℕ) (w : ℕ→ℂ)
-    (Z U M N a b c d : ℕ) (σ v t : ℝ) (ha : M≤a) (hb : b≤2*M) (hc : N≤c) (hd : d≤2*N) :
-    boxLeg r s P w Z U M N a b c d σ v t =
-      (∑ p : P,w p*term t p) *
-      (∑ k∈(Ioc a b).filter (fun k : ℕ => (k:ZMod q)=r),LayersPaperMoment.α Z σ v k*term t k) *
-      (∑ k∈(Ioc c d).filter (fun k : ℕ => (k:ZMod q)=s),LayersPaperMoment.β Z U σ v k*term t k) := by
-  have sets (B a b : ℕ) (z : ZMod q) (ha : B≤a) (hb : b≤2*B) :
-      (Ioc B (2*B)).filter (fun k => k∈Ioc a b ∧ (k:ZMod q)=z) =
-      (Ioc a b).filter (fun k : ℕ => (k:ZMod q)=z) := by
-    ext k; simp only [mem_filter,mem_Ioc]; constructor <;> rintro ⟨h,h'⟩ <;> first | exact h' | exact ⟨⟨by omega,by omega⟩,h,h'⟩
-  simp only [boxLeg,primeLeg,sample_interval,alpha_leg,betaLeg,ite_mul,zero_mul,←sum_filter,sets M a b r ha hb,sets N c d s hc hd]
 theorem mean (d : ℝ) (hd : 0<d) (b c k uF rF : ℕ) (hr : 0<rF) :
     ∀ᶠ x : ℝ in atTop, ∀ (B T M N Z q : ℕ) [NeZero q] (r s : ZMod q)
       (P : Finset ℕ) (w : ℕ → ℂ) (u σ : ℝ) (lo hi U a z n : ℕ),
@@ -19259,7 +15201,7 @@ theorem bound : ∃ A C : ℝ,0≤A ∧ 0≤C ∧ ∀ {Y X H a b k l : ℕ} (v :
   have hx : 0<(X:ℝ) := by exact_mod_cast hX
   have hy : 0<(Y:ℝ) := by exact_mod_cast hY
   have e : (X:ℝ)*(input Y X b k-input Y X a l)=(argument a b k l:ℝ)/Y := by
-    unfold input argument; push_cast; field_simp <;> ring
+    unfold input argument; push_cast; field_simp
   have hc : |(argument a b k l:ℝ)/Y|≤256 ↔ LayersPaperWideKernel.close Y a b k l := by
     rw [abs_div,abs_of_pos hy,div_le_iff₀ hy,abs_le]
     unfold argument LayersPaperWideKernel.close; push_cast
@@ -19435,7 +15377,7 @@ theorem growth (D : ℝ) (hd : 0<D) (j : ℕ) : ∀ᶠ n : ℕ in atTop,D*(1+Rea
   rw [Real.rpow_natCast,Real.rpow_one,Real.norm_of_nonneg (Nat.cast_nonneg _),Real.norm_of_nonneg (pow_nonneg (zero_le_one.trans hL) _)] at hh
   calc
     _ ≤ D*(2*Real.log n)^j := by gcongr; linarith
-    _ ≤ _ := by rw [mul_pow,←mul_assoc]; apply (mul_le_mul_of_nonneg_left hh (by positivity : 0≤D*2^j)).trans_eq; field_simp <;> ring
+    _ ≤ _ := by rw [mul_pow,←mul_assoc]; apply (mul_le_mul_of_nonneg_left hh (by positivity : 0≤D*2^j)).trans_eq; field_simp
 theorem finite (A C L X H Q n Y : ℝ) (u : ℕ) (hA : 0≤A) (hC : 0≤C)
     (hL : 1≤L) (hQ : 0≤Q) (hq : Q≤L^u) (hn : 0≤n) (hY : 0<Y)
     (hH : 10^14*(A+C+20)*L^(4*u+21)≤H) (hX : 10^14*(A+C+20)*L^(4*u+21)≤X) :
@@ -19561,11 +15503,6 @@ theorem transfer (K u : ℕ) (h : Saving K u) : LayersPaperCenter.Saving K u := 
   rw [show ∀ x a : ℝ,3*x/(32*a)=3*(x/(32*a)) by intros; ring] at h₁
   rw [show ∀ x a : ℝ,x/(8*a)=4*(x/(32*a)) by intros; ring]
   linarith only [h₁,h₂,h₃]
-theorem frozen (K u : ℕ) (hk : 0<K) (h : Saving K u) :
-    ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →
-      let P := (Finset.Icc 1 x).filter Nat.Prime
-      |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ) :=
-  LayersPaperCenter.frozen K u hk (transfer K u h)
 end LayersPaperMeshRoot
 end
 
@@ -20022,7 +15959,7 @@ theorem saving (K u r k : ℕ) (hk : 0<K) : ∀ᶠ n : ℕ in atTop,∀ s∈indi
     calc
       _ ≤ (8*4)*(4+1)*(5*S)*(L^2*(4*X*(5*L)^3))*X := by
         have hj : S+4*X≤5*S := by change X≤S at hS; linarith
-        gcongr <;> first | exact Real.pi_lt_four.le | assumption | positivity
+        gcongr <;> exact Real.pi_lt_four.le
       _ ≤ _ := by nlinarith only [mul_nonneg (by positivity : 0≤S) (by positivity : 0≤L^5*X^2)]
   have main := hm (poly f n s) (poly g n s) R S d (T e n (scale s)) _ E hR (hX'.trans_le hS)
     (by change |d|≤S*L^u at hd; linarith only [hd'.1,hab]) (by linarith only [hd'.2,hab]) hE hmid hmid'
@@ -20130,7 +16067,7 @@ theorem saving (K u r k : ℕ) (hk : 0<K) : ∀ᶠ n : ℕ in atTop,∀ s∈indi
   apply (mul_le_mul_of_nonneg_left (hm s hs f g hf hg S (S*v) hS hS' hd) (by positivity : 0≤(normalizer f s:ℝ)*(normalizer g s:ℝ))).trans_eq
   unfold normalizer; change _= _*_*X/_
   rw [show ∀ d : Data K, (∏ i,d.B i)*(2^s.1*2^s.2)=(∏ i,d.B i)*scale s by intro; rfl]
-  push_cast; dsimp [X,scale] at *; push_cast at *; field_simp <;> ring
+  push_cast; dsimp [X,scale] at *; push_cast at *; field_simp
 end LayersPaperBoxPair
 end
 
@@ -20203,7 +16140,7 @@ theorem absorb {K n A B C D E F : ℕ} (f g : Data K) (s : ℕ×ℕ) (c v T : �
   apply sum_congr rfl; intro p hp; apply sum_congr rfl; intro q hq
   obtain ⟨h1,h2,h3⟩ := pos hp hP; obtain ⟨h4,h5,h6⟩ := pos hq hQ
   simp only [summand,coeff_twist f n p _ _ _ _ h2 h3,coeff_twist g n q _ _ _ _ h5 h6,LayersPaperTilts.zero,
-    map_mul,conj_tilt _ h4,conj_tilt _ (Nat.mul_pos h5 h6),neg_neg,masks,mul_one]
+    map_mul,conj_tilt _ h4,conj_tilt _ (Nat.mul_pos h5 h6),neg_neg,mul_one]
   ring
 end LayersPaperThreeCuts
 end
@@ -20382,7 +16319,7 @@ theorem key_mem {K q n : ℕ} [NeZero q] (z : Row K) (hz : ∀ i,z.1 i≤n) : ke
   apply mem_product.mpr; refine ⟨Fintype.mem_piFinset.mpr (fun i => mem_product.mpr ⟨?_,mem_univ _⟩),by simp⟩
   exact mem_range.mpr (Nat.lt_succ_of_le (Nat.log_mono_right (b:=2) ((Nat.sub_le (z.1 i) 1).trans (hz i))))
 theorem key_card (K q n : ℕ) [NeZero q] : (keySet K q n).card=((Nat.log 2 n+1)*q)^K*q^2 := by
-  simp [keySet,Fintype.card_piFinset,ZMod.card,sq,mul_assoc]
+  simp [keySet,Fintype.card_piFinset,ZMod.card,sq]
 noncomputable def data {K q : ℕ} (P : Fin K→Finset ℕ) (k : Key K q) (n : ℕ) (s : ℕ×ℕ) (σ v : ℝ) : Data K :=
   { P := fun i => (P i).filter (fun p => (Nat.log 2 (p-1),(p:ZMod q))=k.1 i)
     w := fun _ _ => 1
@@ -20447,7 +16384,7 @@ theorem coeff_eq {K q : ℕ} (P : Fin K→Finset ℕ) (k : Key K q) (n : ℕ) (s
   simp only [coeff,data,prod_const_one,one_mul,alpha_leg,betaLeg,ok,raw]
   by_cases h : z.2.1∈Ioc (max (2^s.1) (U n)) (min (2*2^s.1) n) ∧ (z.2.1:ZMod q)=k.2.1 <;>
     by_cases h' : z.2.2∈Ioc (max (2^s.2) (U n)) (min (2*2^s.2) n) ∧ (z.2.2:ZMod q)=k.2.2 <;>
-    simp only [h,h',and_self,true_and,false_and,and_true,and_false,ite_true,ite_false,mul_zero,zero_mul] <;> split_ifs <;> first | rfl | tauto | simp_all
+    simp only [h,h',and_self,true_and,and_true,and_false,ite_true,ite_false,zero_mul] <;> split_ifs <;> first | rfl | tauto | simp_all
 theorem reindex {K q n : ℕ} (P : Fin K→Finset ℕ) (k l : Key K q) (s : ℕ×ℕ) (σ v : ℝ) (hU : 1≤U n) (F : Row K→Row K→ℂ) :
     (∑ z∈(domain P n s).filter (fun z => key q z=k),∑ w∈(domain P n s).filter (fun w => key q w=l),
       raw n σ v z*conj (raw n σ v w)*F z w)=
@@ -20677,7 +16614,7 @@ theorem decomp {K q n Y H : ℕ} [NeZero (2*q)] (P : Fin K→Finset ℕ) (s : �
   apply sum_congr rfl; intro e he
   congr 1; ext p
   have hj := (mem_product.mp (mem_product.mp he).2).2
-  simp only [S,support,group,mem_filter,mem_product,tagger,Prod.mk.injEq]
+  simp only [S,support,group,mem_filter,mem_product,tagger]
   constructor
   · rintro ⟨⟨⟨hz,_⟩,hw,_⟩,hh⟩
     obtain ⟨ha,hb,hj⟩ := Prod.ext_iff.mp hh |>.imp_right Prod.ext_iff.mp
@@ -20908,11 +16845,6 @@ theorem transfer (K u : ℕ) (hk : 0<K) (h : Saving K u) : LayersPaperMeshRoot.S
   filter_upwards [h b t,smallMesh K b u hk t] with n hm hw i hi v hv s hs
   apply (add_le_add (hm i hi v hv s hs) (hw i hi s hs v hv)).trans_eq
   simp only [div_eq_mul_inv,mul_inv_rev]; ring
-theorem frozen (K u : ℕ) (hk : 0<K) (h : Saving K u) :
-    ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →
-      let P := (Finset.Icc 1 x).filter Nat.Prime
-      |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ) :=
-  LayersPaperMeshRoot.frozen K u hk (transfer K u hk h)
 end LayersPaperMinorRoot
 end
 
@@ -21096,7 +17028,7 @@ theorem trivial (A B : ℕ) (u w : ℕ×ℕ→ℂ) (θ c d e f : ℝ) :
   let T := box A B
   have bound (g : ℕ×ℕ→ℂ) : (∑ i∈T,‖g i‖)≤Real.sqrt (A*B:ℕ)*energy A B g := by
     have hh := sum_mul_sq_le_sq_mul_sq T (fun _ => (1:ℝ)) (fun i => ‖g i‖)
-    simp only [one_mul,one_pow,sum_const,card_product,card_range,nsmul_eq_mul,mul_one] at hh
+    simp only [one_mul,one_pow,sum_const,nsmul_eq_mul,mul_one] at hh
     have he : energy A B g^2=(∑ i∈T,‖g i‖^2) := Real.sq_sqrt (sum_nonneg fun _ _ => sq_nonneg _)
     have hc : T.card=A*B := by simp [T,LayersMinor.box]
     rw [hc] at hh
@@ -21775,123 +17707,6 @@ end
 
 section
 open Finset
-namespace LayersPaperOddBox
-open LayersPaperLatticeReduction LayersPaperLatticeBasis LayersPaperLatticeBox LayersPaperMinorEntry
-def ordinate (a k : ℕ) : ℤ := ((k:ℤ)-a)/2
-theorem twice (a k : ℕ) (ha : Odd a) (hk : Odd k) : 2*ordinate a k=(k:ℤ)-a := by
-  obtain ⟨i,hi⟩ := ha; obtain ⟨j,hj⟩ := hk
-  unfold ordinate; omega
-theorem determinant (a b k l : ℕ) (ha : Odd a) (hb : Odd b) (hk : Odd k) (hl : Odd l) :
-    (a:ℤ)*ordinate b l-ordinate a k*b=half a b k l := by
-  have e : 2*((a:ℤ)*ordinate b l-ordinate a k*b)= -LayersPaperArcs.argument a b k l := by
-    unfold LayersPaperArcs.argument
-    linear_combination (a:ℤ)*twice b l hb hl-(b:ℤ)*twice a k ha hk
-  unfold half; omega
-def index (g : Basis) (r s a k : ℕ) :=
-  (code r (first g a (ordinate a k)),code s (second g a (ordinate a k)))
-theorem faithful (g : Basis) (r s a k b l : ℕ) (ha : Odd a) (hb : Odd b) (hk : Odd k) (hl : Odd l)
-    (hx : |first g a (ordinate a k)| ≤ r) (hy : |second g a (ordinate a k)| ≤ s)
-    (hx' : |first g b (ordinate b l)| ≤ r) (hy' : |second g b (ordinate b l)| ≤ s)
-    (eq : index g r s a k=index g r s b l) : a=b ∧ k=l := by
-  have h₁ := congrArg Prod.fst eq
-  have h₂ := congrArg Prod.snd eq
-  have e₁ : first g a (ordinate a k)=first g b (ordinate b l) := by
-    rw [←(decode _ _ hx).2,←(decode _ _ hx').2]; exact congrArg (fun z : ℕ => -(r:ℤ)+z) h₁
-  have e₂ : second g a (ordinate a k)=second g b (ordinate b l) := by
-    rw [←(decode _ _ hy).2,←(decode _ _ hy').2]; exact congrArg (fun z : ℕ => -(s:ℤ)+z) h₂
-  have h := coordinates g a (ordinate a k); rw [e₁,e₂] at h
-  have h' := coordinates g b (ordinate b l)
-  have h₃ := twice a k ha hk; have h₄ := twice b l hb hl
-  omega
-end LayersPaperOddBox
-end
-
-section
-namespace LayersPaperSharedBox
-open LayersPaperLatticeReduction LayersPaperLatticeBasis LayersPaperLatticeBox
-def abscissa (g : Basis) (D x y : ℤ) := -(second g x y / D)
-theorem multiple (g : Basis) {D x : ℤ} (hu : D∣g.q) (hx : D∣x) (y : ℤ) :
-    D∣second g x y := dvd_sub (dvd_mul_of_dvd_left hu _) (dvd_mul_of_dvd_right hx _)
-theorem projected (g : Basis) {D x : ℤ} (hu : D∣g.q) (hx : D∣x) (y : ℤ) :
-    D*abscissa g D x y= -second g x y := by
-  unfold abscissa; rw [mul_neg,Int.mul_ediv_cancel' (multiple g hu hx y)]
-theorem row (g : Basis) {D x : ℤ} (hu : D∣g.q) (hx : D∣x) (y : ℤ) (hu0 : g.q≠0) :
-    (first g x y:ℝ)-((g.c:ℝ)*D/g.q)*(abscissa g D x y:ℝ)=(x:ℝ)/g.q := by
-  have h := (coordinates g x y).1
-  have e := projected g hu hx y
-  have e' : g.q*first g x y-g.c*(D*abscissa g D x y)=x := by rw [e]; linarith
-  have e'' := congrArg (fun z : ℤ => (z:ℝ)) e'; push_cast at e''
-  field_simp; linear_combination e''
-theorem area (g : Basis) {D x x' : ℤ} (hu : D∣g.q) (hx : D∣x) (hx' : D∣x') (y y' : ℤ) :
-    D*(abscissa g D x y*first g x' y'-first g x y*abscissa g D x' y')=x*y'-y*x' := by
-  have e := projected g hu hx y
-  have e' := projected g hu hx' y'
-  linear_combination first g x' y'*e-first g x y*e'+det_eq g x y x' y'
-theorem actual (g : Basis) (D a b m n m' n' : ℕ) (hu : (D:ℤ)∣g.q) (hD : 0<D)
-    (hP : Odd (D*b*m)) (hQ : Odd (D*a*m')) (hn : Odd n) (hn' : Odd n') :
-    let x := D*b*m; let z := D*a*m'
-    let y := -LayersPaperOddBox.ordinate x n'; let w := -LayersPaperOddBox.ordinate z n
-    abscissa g D x y*first g z w-first g x y*abscissa g D z w=LayersPaperMinorEntry.half a b (m*n) (m'*n') := by
-  dsimp only
-  let x := D*b*m; let z := D*a*m'
-  let y := -LayersPaperOddBox.ordinate x n'; let w := -LayersPaperOddBox.ordinate z n
-  have hx : (D:ℤ)∣(x:ℤ) := by use (b:ℤ)*m; dsimp [x]; push_cast; ring
-  have hz : (D:ℤ)∣(z:ℤ) := by use (a:ℤ)*m'; dsimp [z]; push_cast; ring
-  have hp := LayersPaperOddBox.twice x n' hP hn'
-  have hq := LayersPaperOddBox.twice z n hQ hn
-  let t := abscissa g D x y*first g z w-first g x y*abscissa g D z w
-  have h := area g hu hx hz y w
-  change (D:ℤ)*t=_ at h
-  have e : (D:ℤ)*(2*t)=(D:ℤ)*(-LayersPaperArcs.argument a b (m*n) (m'*n')) := by
-    dsimp [y,w] at h
-    unfold LayersPaperArcs.argument
-    dsimp [x,z] at h hp hq; push_cast at h hp hq ⊢
-    linear_combination 2*h-(D:ℤ)*b*m*hq+(D:ℤ)*a*m'*hp
-  have hh := mul_left_cancel₀ (by exact_mod_cast hD.ne' : (D:ℤ)≠0) e
-  change t= -LayersPaperArcs.argument a b (m*n) (m'*n') / 2
-  omega
-end LayersPaperSharedBox
-end
-
-section
-open Finset
-namespace LayersPaperSharedPacking
-open LayersPaperLatticeReduction LayersPaperLatticeBasis LayersPaperLatticeBox LayersPaperSharedBox
-theorem uniform (g : Basis) (D : ℤ) (Y H T : ℝ) (hY : 1≤Y) (hH : 1≤H) (hT : 1≤T)
-    (hs : T≤Real.sqrt Y) (h0 : g.q≠0) (hu : D∣g.q)
-    (hn : ∀ q : ℕ, 0<q → (q:ℝ)≤T → ∀ p : ℤ, T/Y≤|(q:ℝ)*(-((g.c:ℝ)*D/g.q))-p|) :
-    ∃ r s : ℕ, ∃ I : ℤ→ℤ→ℕ×ℕ,
-      T ≤ min ((2*r+1:ℕ):ℝ) ((2*s+1:ℕ):ℝ) ∧
-      Y≤((2*r+1:ℕ):ℝ)*(2*s+1:ℕ) ∧ ((2*r+1:ℕ):ℝ)*(2*s+1:ℕ)≤500*H^2*Y ∧
-      ∀ x y : ℤ, D∣x → |(abscissa g D x y:ℝ)/Y|≤H → |(x:ℝ)/g.q|≤H →
-      I x y∈LayersMinor.box (2*r+1) (2*s+1) ∧
-      ∀ z w : ℤ, D∣z → |(abscissa g D z w:ℝ)/Y|≤H → |(z:ℝ)/g.q|≤H →
-      D*LayersPaperEdge.det (-r) (-s) (-r) (-s) (I x y) (I z w)=x*w-y*z := by
-  let α := -((g.c:ℝ)*D/g.q)
-  obtain ⟨b,hL,ht,hh,hc⟩ := basis Y α T hY (zero_lt_one.trans_le hT) hn
-  let L := len Y α b.q b.p
-  let r := radius (10*H/L); let s := radius (2*Y*H*L)
-  let X := abscissa g D; let V := first g
-  let I := fun x y => (code r (first b (X x y) (V x y)),code s (second b (X x y) (V x y)))
-  have box (x y : ℤ) (hx : D∣x) (h₁ : |(X x y:ℝ)/Y|≤H) (h₂ : |(x:ℝ)/g.q|≤H) :=
-    pack b Y α H L (zero_lt_one.trans_le hY) (zero_lt_one.trans_le hH) hL rfl hc (X x y) (V x y) h₁
-      (by simpa [X,V,α,←sub_eq_add_neg,neg_mul, row g hu hx y h0] using h₂)
-  have v := sides Y H L T hY hH hL hT ht hh hs
-  refine ⟨r,s,I,v.1,v.2.1,v.2.2,?_⟩
-  intro x y hx h₁ h₂
-  obtain ⟨hi,hf,hv⟩ := box x y hx h₁ h₂
-  refine ⟨hi,?_⟩
-  intro z w hz h₃ h₄
-  obtain ⟨_,hf',hv'⟩ := box z w hz h₃ h₄
-  unfold LayersPaperEdge.det
-  change D*((-(r:ℤ)+(I x y).1)*(-(s:ℤ)+(I z w).2)-(-(s:ℤ)+(I x y).2)*(-(r:ℤ)+(I z w).1))=_
-  rw [hf,hv,hf',hv',det_eq]
-  exact area g hu hx hz y w
-end LayersPaperSharedPacking
-end
-
-section
-open Finset
 open scoped Classical ComplexConjugate
 namespace LayersPaperCollision
 noncomputable def form (F : Finset ℕ) (W : ℕ→ℕ→ℂ) (f g : ℕ→ℂ) :=
@@ -22012,53 +17827,6 @@ open Finset
 open scoped Classical ComplexConjugate
 namespace LayersPaperWalkEdge
 open LayersPaperCollision LayersPaperLists LayersPaperListWeight
-theorem walk_bound (F P : Finset ℕ) (ν : ℕ→ℝ) (hν : ∀ p∈P,0≤ν p) (hm : ∑ p∈P,ν p=1)
-    (l r : ℕ→ℕ) (W : ℕ→ℕ→ℂ) (C : ℝ) (h : Bound F W C) (J : ℕ) (S : Finset ℕ) :
-    Bound F (fun b a => (walk P ν (S∪{l b,r a}) J:ℂ)*W b a) C := by
-  induction J generalizing S with
-  | zero => simpa [walk] using h
-  | succ J ih =>
-    intro f g hf hg
-    let f' := fun p b => if p=l b then 0 else f b
-    let g' := fun p a => if p=r a then 0 else g a
-    let V := fun p b a => (walk P ν (insert p S∪{l b,r a}) J:ℂ)*W b a
-    have eq : form F (fun b a => (walk P ν (S∪{l b,r a}) (J+1):ℂ)*W b a) f g=
-        ∑ p∈P\S,(ν p:ℂ)*form F (V p) (f' p) (g' p) := by
-      unfold form
-      simp only [mul_sum]
-      rw [sum_comm (s:=P\S) (t:=F)]
-      apply sum_congr rfl; intro b _
-      rw [sum_comm (s:=P\S) (t:=F)]
-      apply sum_congr rfl; intro a _
-      have sets : P\(S∪{l b,r a})=(P\S).filter (fun p => p≠l b ∧ p≠r a) := by ext p; simp; tauto
-      simp only [walk,Complex.ofReal_sum,Complex.ofReal_mul,sum_mul,sets,sum_filter]
-      apply sum_congr rfl; intro p _
-      by_cases hl : p=l b <;> by_cases hr : p=r a <;> simp [hl,hr,f',g',V,insert_union,Finset.insert_comm] <;> ring
-    have hC : 0≤C := (norm_nonneg _).trans (h (fun _ => 0) (fun _ => 0) (by simp) (by simp))
-    have hp (p : ℕ) : ‖form F (V p) (f' p) (g' p)‖≤C := by
-      apply ih (insert p S)
-      · intro b hb; dsimp [f']; split <;> simp_all
-      · intro a ha; dsimp [g']; split <;> simp_all
-    rw [eq]; apply (norm_sum_le ..).trans
-    calc
-      _ ≤ ∑ p∈P\S,ν p*C := by
-        apply sum_le_sum; intro p hp'; rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (hν _ (mem_sdiff.mp hp').1)]
-        exact mul_le_mul_of_nonneg_left (hp p) (hν _ (mem_sdiff.mp hp').1)
-      _ ≤ C := by
-        rw [←sum_mul]; exact mul_le_of_le_one_left hC ((sum_le_sum_of_subset_of_nonneg sdiff_subset (fun p hp _ => hν p hp)).trans_eq hm)
-theorem real_weight {K : ℕ} (P : Fin K→Finset ℕ) (hp : ∀ i,0<∑ p∈P i,(1:ℝ)/p)
-    (J : ℕ) (F : Finset ℕ) (W : ℕ→ℕ→ℂ) (C : ℝ) (h : Bound F W C) :
-    Bound F (fun b a => (weight P b a J:ℂ)*W b a) C := by
-  let w := fun (i : Fin K) b a => walk (P i) (atom (P i)) {pick P b i,pick P a i} J
-  have step (S : Finset (Fin K)) :
-      Bound F (fun b a => (∏ i∈S,(w i b a:ℂ))*W b a) C := by
-    induction S using Finset.induction_on with
-    | empty => simpa using h
-    | @insert i S hi ih =>
-      have hh := walk_bound F (P i) (atom (P i)) (fun p _ => by unfold atom; positivity [hp i]) (atom_sum _ (hp i))
-        (fun b => pick P b i) (fun a => pick P a i) _ C ih J ∅
-      simpa [prod_insert hi,w,mul_assoc] using hh
-  simpa [weight,w] using step univ
 theorem coordinates {K : ℕ} (P : Fin K→Finset ℕ) (hp : ∀ i,∀ p∈P i,Nat.Prime p)
     (hs : ∀ i j,i≠j → Disjoint (P i) (P j)) {a b : ℕ}
     (ha : a∈LayersFamilyOpen.products P) (hb : b∈LayersFamilyOpen.products P) :
@@ -22083,39 +17851,8 @@ open scoped Classical ComplexConjugate
 namespace LayersPaperStateMass
 open LayersPaperMoment LayersPaperDeterminant LayersSmoothProduct LayersPaperPrimitive LayersMellinBounds
 def core (Z x : ℕ) := x / x.gcd Z.factorial
-theorem factor {Z c m : ℕ} (hs : Squarefree c) (hc : smooth Z c) (hm : m.Coprime Z.factorial) :
-    core Z (c*m)=m := by
-  have hd : c∣Z.factorial := by
-    conv_lhs => rw [←Nat.prod_primeFactors_of_squarefree hs]
-    apply (Nat.prod_primeFactors_dvd_iff (Nat.factorial_ne_zero _)).mpr
-    intro p hp
-    have h := Nat.mem_primeFactors.mp hp
-    exact Nat.mem_primeFactors.mpr ⟨h.1,Nat.dvd_factorial h.1.pos (hc _ h.1 h.2.1),Nat.factorial_ne_zero _⟩
-  unfold core; rw [Nat.mul_comm c m,Nat.gcd_mul_of_coprime_of_dvd hm hd,Nat.mul_div_cancel _ (Nat.pos_of_dvd_of_pos hd (Nat.factorial_pos _))]
 noncomputable def state (Z U : ℕ) (σ v : ℝ) (x y : ℕ) :=
   conj (α Z σ v (core Z x))*β Z U σ v y
-theorem cross (i Z n U D a b : ℕ) (p q : ℕ×ℕ) (v : ℝ)
-    (hs : Squarefree (D*b)) (hs' : Squarefree (D*a)) (hc : smooth Z (D*b)) (hc' : smooth Z (D*a))
-    (hp : p.1.Coprime Z.factorial) (hq : q.1.Coprime Z.factorial) :
-    coeff i Z n U v a p*conj (coeff i Z n U v b q)=
-      (w i a:ℂ)*(w i b:ℂ)*conj (state Z U (LayersMellinBounds.σ n) v (D*b*p.1) q.2)*
-        state Z U (LayersMellinBounds.σ n) v (D*a*q.1) p.2 := by
-  simp only [coeff,state,factor hs hc hp,factor hs' hc' hq,map_mul,Complex.conj_conj,Complex.conj_ofReal]
-  ring
-theorem mass {ι : Type*} [Fintype ι] [DecidableEq ι] (P : ι→Finset ℕ) (X : ℕ)
-    (hV : ∀ i,0<∑ p∈P i,(1:ℝ)/p) :
-    (∑ z∈Fintype.piFinset P, (X/(∏ i,z i):ℕ)*(∏ i,(∑ p∈P i,(1:ℝ)/p)⁻¹:ℝ))≤X := by
-  let v := fun i => (∑ p∈P i,(1:ℝ)/p)⁻¹
-  have hprod : 0≤∏ i,v i := prod_nonneg (fun i _ => inv_nonneg.mpr (hV i).le)
-  calc
-    _ ≤ ∑ z∈Fintype.piFinset P,(X:ℝ)/(∏ i,z i:ℕ)*(∏ i,v i) := by
-      apply sum_le_sum; intro z _; exact mul_le_mul_of_nonneg_right Nat.cast_div_le hprod
-    _ = (X:ℝ)*∏ i,∑ p∈P i,(1/(p:ℝ))*v i := by
-      rw [prod_univ_sum,mul_sum]; apply sum_congr rfl; intro z _
-      rw [prod_mul_distrib,Nat.cast_prod,div_eq_mul_inv,←prod_inv_distrib]; simp [one_div,mul_assoc]
-    _ = X := by
-      have h (i : ι) : ∑ p∈P i,(1/(p:ℝ))*v i=1 := by rw [←sum_mul]; exact mul_inv_cancel₀ (hV i).ne'
-      simp only [h,prod_const_one,mul_one]
 end LayersPaperStateMass
 end
 
@@ -22166,7 +17903,7 @@ theorem pair (D i Q Z n U a b : ℕ) (v : ℝ) (s : ℕ×ℕ)
   rw [←hk]
   have he : det a b p q=argument a b (mulIndex p) (mulIndex q) := rfl
   rw [he]
-  split <;> rename_i ht <;> simp [ht,mul_sub]
+  split <;> rename_i ht <;> simp [mul_sub]
 end LayersPaperFrozenEdge
 end
 
@@ -22303,12 +18040,6 @@ theorem exact_sum (K b u : ℕ) (hk : 0<K) (t : Fin K→Fin b) :
   obtain ⟨hda,hdb⟩ := LayersPaperTrailDivisor.endpoints P (Z n) (fun j p hp => ⟨(data j p hp).1,(data j p hp).2.2⟩)
     (fun j k h => (apart j k h).mono (sub' j) (sub' k)) ha hb hw
   rw [pair _ _ _ _ _ _ _ _ _ _ hdb hda (LayersTypeICuts.parameters n (by omega)).1 hq hY la.2.le lb.2.le (inp _ ha).1 (inp _ hb).1]
-def Saving (K u : ℕ) : Prop := ∀ b : ℕ,∀ t : Fin K→Fin b,∀ᶠ n : ℕ in atTop,
-    ∀ i∈range (Nat.log 2 (n+2)+1),∀ v : ℝ, |v|≤((n:ℝ)+3)^10 → ∀ s∈LayersMellinEnergy.indices n (U n),
-    ‖lifted K b n t i (Q u n) s v‖≤((n:ℝ)*2^i)/(16*(1+Real.log n)^16)
-theorem transfer {K u : ℕ} (hk : 0<K) (h : Saving K u) : LayersPaperMinorRoot.Saving K u := by
-  intro b t; filter_upwards [exact_sum K b u hk t,h b t] with n he hs i hi v hv s h
-  rw [he]; exact hs i hi v hv s h
 end LayersPaperTrailRoot
 end
 
@@ -22627,31 +18358,6 @@ theorem exists_frame (u v : ℤ) (hu : 0<u) (h : IsCoprime u v) : Nonempty (Fram
   have hh := Int.emod_add_mul_ediv (-c) u
   change (-c)%u + u*k= -c at hh
   rw [show (-c)%u= -c-u*k by omega]; nlinarith only [h]
-def first {u v : ℤ} (g : Frame u v) (x y : ℤ) := g.d*x-g.c*y
-def height (u v x y : ℤ) := (v*x-u*y)/2
-theorem twice (u v x y : ℤ) (hu : Odd u) (hv : Odd v) (hx : Odd x) (hy : Odd y) :
-    2*height u v x y=v*x-u*y := by
-  obtain ⟨i,rfl⟩ := hu; obtain ⟨j,rfl⟩ := hv; obtain ⟨k,rfl⟩ := hx; obtain ⟨l,rfl⟩ := hy
-  unfold height; ring_nf; omega
-theorem reconstruct {u v x y : ℤ} (g : Frame u v) (hu : Odd u) (hv : Odd v) (hx : Odd x) (hy : Odd y) :
-    u*first g x y-2*g.c*height u v x y=x ∧ v*first g x y-2*g.d*height u v x y=y := by
-  have hp := twice u v x y hu hv hx hy
-  unfold first; constructor
-  · linear_combination x*g.det-g.c*hp
-  · linear_combination y*g.det-g.d*hp
-theorem line {u v x y : ℤ} (g : Frame u v) (hu : Odd u) (hv : Odd v) (hx : Odd x) (hy : Odd y) (p : ℕ) :
-    (p:ℤ)∣x ↔ (u:ZMod p)*(first g x y:ℤ)-2*(g.c:ZMod p)*(height u v x y:ℤ)=0 := by
-  rw [←ZMod.intCast_zmod_eq_zero_iff_dvd]
-  have hh := congrArg (fun z : ℤ => (z:ZMod p)) (reconstruct g hu hv hx hy).1
-  push_cast at hh
-  rw [hh]
-theorem transformed {u v x y a b : ℤ} (hu : Odd u) (hv : Odd v) (hx : Odd x) (hy : Odd y) (Y Q : ℕ) :
-    (u*y-v*x=2*(a-b) ↔ height u v x y=b-a) ∧
-    LayersPaperArcs.arc Y Q (u*y-v*x+2*(b-a))=reducedArc Y Q (b-a-height u v x y) := by
-  have h := twice u v x y hu hv hx hy
-  constructor
-  · omega
-  · rw [show u*y-v*x+2*(b-a)=2*(b-a-height u v x y) by omega,halve]
 end LayersPaperRelative
 end
 
@@ -22792,7 +18498,7 @@ theorem eval_count {q : ℕ} [NeZero q] (S : Finset (ZMod q×ZMod q)) (A B : ℤ
   have hh (z : ZMod q×ZMod q) : (if (A:ZMod q)+i=z.1 then (1:ℂ) else 0)*(if (B:ZMod q)+j=z.2 then 1 else 0) = if z=v then 1 else 0 := by
     rcases z with ⟨x,y⟩
     by_cases h : (A:ZMod q)+i=x <;> by_cases h' : (B:ZMod q)+j=y <;> simp [v,Prod.ext_iff,h,h'] <;> grind
-  simp only [hh,sum_ite_eq',one_ne_zero,ite_eq_left_iff]; rfl
+  simp only [hh,sum_ite_eq']; rfl
 theorem member {s u : ℕ} [NeZero s] [NeZero u] (x y e c : ℤ)
     (he : IsCoprime e ((s:ℤ)*u)) :
     ((x:ZMod (Q s u 1)),(y:ZMod (Q s u 1)))∈pairs (Nat.coprime_one_right (s*u)) (c:ZMod s) 0 0 e ↔
@@ -22802,7 +18508,7 @@ theorem member {s u : ℕ} [NeZero s] [NeZero u] (x y e c : ℤ)
   have hh := mem_pairs (Nat.coprime_one_right (s*u)) (c:ZMod s) 0 0 e hu ((x:ZMod (Q s u 1)),(y:ZMod (Q s u 1)))
   dsimp only at hh
   rw [hh]
-  simp only [map_intCast,Prod.fst_intCast,Prod.snd_intCast,Subsingleton.elim (α:=ZMod 1) _ 0,true_and]
+  simp only [map_intCast,Prod.fst_intCast,Subsingleton.elim (α:=ZMod 1) _ 0,true_and]
   rw [ZMod.intCast_eq_intCast_iff,←Int.cast_mul,ZMod.intCast_eq_intCast_iff,Nat.cast_mul]
 end LayersPaperFrameBox
 end
@@ -22817,7 +18523,7 @@ theorem mult (S : ℕ) : (kernel S).IsMultiplicative := by
   intro a b hab
   change (if (a*b).Coprime S then ((a*b:ℕ):ℚ)⁻¹ else 0)=(if a.Coprime S then (a:ℚ)⁻¹ else 0)*(if b.Coprime S then (b:ℚ)⁻¹ else 0)
   simp only [Nat.coprime_mul_iff_left]
-  split_ifs <;> first | (exfalso; tauto) | simp only [Nat.cast_mul,mul_inv_rev,mul_zero,zero_mul,mul_comm]
+  split_ifs <;> first | (exfalso; tauto) | simp only [Nat.cast_mul,mul_inv_rev,mul_zero,mul_comm]
 def localMass (S u : ℕ) : ℚ := ∏ p∈u.primeFactors \ S.primeFactors,(1-(p:ℚ)⁻¹)
 theorem expand (S u : ℕ) (hS : 0<S) (hu : 0<u) : localMass S u =
     ∑ d∈u.divisors,(moebius d:ℚ)*kernel S d := by
@@ -23245,20 +18951,10 @@ noncomputable def join (A : ∀ i,Frame (ZMod (p i))) : Frame (R p) :=
 noncomputable def crt : Frame (R p) ≃ (∀ i,Frame (ZMod (p i))) where
   toFun := split p hc
   invFun := join p hc
-  left_inv A := by cases A; congr <;> simp [split,join,-ZMod.prodEquivPi_apply]
-  right_inv A := by funext i; cases h : A i; congr <;> simp [split,join,←h]
+  left_inv A := by cases A; simp [split,join,-ZMod.prodEquivPi_apply]
+  right_inv A := by funext i; cases h : A i; simp [split,join,←h]
 variable [∀ i,Fact (p i).Prime]
 noncomputable def frameType : Fintype (Frame (R p)) := Fintype.ofEquiv _ (crt p hc).symm
-theorem average (W : ∀ i,Option (ZMod (p i))→ℂ) :
-    letI := frameType p hc
-    (∑ A : Frame (R p),∏ i,W i (coords (split p hc A i)).1)/(Fintype.card (Frame (R p)):ℂ)=
-      ∏ i,(∑ l : Option (ZMod (p i)),W i l)/((p i:ℂ)+1) := by
-  letI := frameType p hc
-  have he := (crt p hc).sum_comp (fun f => ∏ i,W i (coords (f i)).1)
-  have hh := Fintype.card_congr (crt p hc)
-  change (∑ A : Frame (R p),(fun f : ∀ i,Frame (ZMod (p i)) => ∏ i,W i (coords (f i)).1) ((crt p hc) A))/_=_
-  rw [he,hh,Fintype.card_pi,Nat.cast_prod,←Fintype.prod_sum (fun i (x : Frame (ZMod (p i))) => W i (coords x).1),←prod_div_distrib]
-  exact prod_congr rfl fun i _ => expectation (p i) (W i)
 end LayersPaperLineProduct
 end
 
@@ -23318,133 +19014,7 @@ theorem matrix : ∃ C : ℝ,0<C ∧ ∀ a b S : ℕ,[NeZero S] → 0<a → a≤
     push_cast; simp only [ZMod.natCast_zmod_val]; linear_combination -M.det
   have hm := h a b S _ _ _ _ ha hab eq A I B J r hr hI
   convert hm using 3 <;> first | rfl | ring
-theorem boxes (P : Finset ℕ) (hp : ∀ p∈P,Nat.Prime p) :
-    letI (i : P) : Fact (Nat.Prime (i:ℕ)) := ⟨hp i i.2⟩
-    letI : Fintype (Frame (ZMod (modprod P))) := frameType (fun i : P => (i:ℕ)) (cop P hp)
-    letI : NeZero (modprod P) := ⟨(prod_pos (fun (i : P) _ => (hp i i.2).pos)).ne'⟩
-    ∃ C : ℝ,0<C ∧ ∀ a b : ℕ,0<a → a≤b → ∀ (A I : ℕ→ℕ) (B : ℤ) (J : ℕ) (r : ℝ), |r|≤1 →
-    (∀ u∈Ioc a b,I u≤u ∧ |(I u:ℝ)-r*u|≤1) → ∀ W : (i : P)→Option (ZMod (i:ℕ))→ℂ,
-    let wt := fun (M : Frame (ZMod (modprod P))) => ∏ i,W i (coords (split (fun j : P => (j:ℕ)) (cop P hp) M i)).1
-    ‖(∑ M,wt M*bucket (modprod P) a b M A I B J)-
-      (r:ℂ)*J*((b:ℂ)-a)/riemannZeta 2*(∏ i,(∑ l,W i l)/((i:ℕ)+1:ℂ))‖≤
-      (∑ M,‖wt M‖)*err C a b (modprod P) J := by
-  letI (i : P) : Fact (Nat.Prime (i:ℕ)) := ⟨hp i i.2⟩
-  letI : Fintype (Frame (ZMod (modprod P))) := frameType (fun i : P => (i:ℕ)) (cop P hp)
-  letI : NeZero (modprod P) := ⟨(prod_pos (fun (i : P) _ => (hp i i.2).pos)).ne'⟩
-  obtain ⟨C,hC,h⟩ := matrix
-  refine ⟨C,hC,?_⟩; intro a b ha hab A I B J r hr hI W
-  let S := modprod P
-  let wt := fun (M : Frame (ZMod S)) => ∏ i,W i (coords (split _ (cop P hp) M i)).1
-  let N : ℂ := Fintype.card (Frame (ZMod S))
-  let m := (r:ℂ)*J*((b:ℂ)-a)/(S:ℂ)^3*value S
-  have dn := density P hp
-  have ha' := average (fun j : P => (j:ℕ)) (cop P hp) W
-  change (∑ M,wt M)/N=_ at ha'
-  change N/(S:ℂ)^3*value S*riemannZeta 2=1 at dn
-  have hN : N≠0 := by intro hn; simp [hn] at dn
-  have hζ : riemannZeta 2≠0 := by intro hz; simp [hz] at dn
-  have main : (∑ M,wt M*m)=(r:ℂ)*J*((b:ℂ)-a)/riemannZeta 2*(∏ i,(∑ l,W i l)/((i:ℕ)+1:ℂ)) := by
-    rw [←sum_mul,←ha']; dsimp [m]; field_simp [hζ,hN] at dn ⊢
-    linear_combination (∑ M,wt M)*(r:ℂ)*J*((b:ℂ)-a)*dn
-  change ‖(∑ M,wt M*_)-_‖≤_
-  rw [←main,←sum_sub_distrib]
-  apply (norm_sum_le ..).trans
-  rw [sum_mul]; apply sum_le_sum; intro M _
-  rw [←mul_sub,norm_mul]
-  exact mul_le_mul_of_nonneg_left (h a b S ha hab M A I B J r hr hI) (norm_nonneg _)
 end LayersPaperFrameTransfer
-end
-
-section
-open Finset LayersPaperFrameRow
-open scoped Classical
-namespace LayersPaperBadFrame
-def hit (u : ℕ) (c v : ℤ) : ℝ := if c*v ≡ -1 [ZMOD (u:ℤ)] then 1 else 0
-theorem box (u : ℕ) (A B : ℤ) (I J : ℕ) :
-    (∑ i∈range I,∑ j∈range J,hit u (A+i) (B+j))=(points 1 u 0 0 0 A B I J).re := by
-  unfold points hit
-  simp [Complex.re_sum,Int.modEq_one]
-theorem upper : ∃ C : ℝ, 0<C ∧ ∀ u : ℕ,[NeZero u] → ∀ A B : ℤ,∀ I J : ℕ,
-    (∑ i∈range I,∑ j∈range J,hit u (A+i) (B+j))≤
-      (I:ℝ)*J/u+C*(u:ℝ)^((3:ℝ)/4)*(1+((I:ℝ)+J)/u) := by
-  obtain ⟨C,hC,h⟩ := LayersPaperFrameError.error
-  refine ⟨C,hC,?_⟩; intro u _ A B I J
-  have e := h 1 u 0 0 0 A B I J (Int.modEq_one ..)
-  simp only [Nat.cast_one,one_mul,one_pow,mul_one] at e
-  let m : ℂ := (I:ℂ)*J*u*(LayersPaperPositionAverage.localMass 1 u:ℂ)/(u:ℂ)^2
-  have em : m=(I:ℂ)*J/u*(LayersPaperPositionAverage.localMass 1 u:ℂ) := by
-    dsimp [m]; field_simp
-  have mnorm : ‖m‖≤(I:ℝ)*J/u := by
-    rw [em,norm_mul,norm_div,norm_mul,Complex.norm_natCast,Complex.norm_natCast,Complex.norm_natCast]
-    exact mul_le_of_le_one_right (by positivity) (LayersPaperMassEstimate.unit 1 u)
-  rw [box]
-  have he := (Complex.re_le_norm (points 1 u 0 0 0 A B I J-m)).trans e
-  rw [Complex.sub_re] at he
-  linarith [Complex.re_le_norm m]
-def exceptional (u d W c : ℕ) := ∃ p : ℤ, |(d:ℤ)*c-p*u|≤W
-def start (u d W p : ℕ) : ℤ := ((p:ℤ)*u-W)/d
-def width (d W : ℕ) := 2*W/d+2
-theorem cover {u d W c : ℕ} (hd : 0<d) (hc : c<u) (hW : W<u)
-    (h : exceptional u d W c) :
-    ∃ p∈range (d+1), ∃ i∈range (width d W), start u d W p+i=c := by
-  obtain ⟨p,hp⟩ := h
-  have hz := abs_le.mp hp
-  have hu : 0<(u:ℤ) := by exact_mod_cast Nat.zero_lt_of_lt hc
-  have hc' : (c:ℤ)<u := by exact_mod_cast hc
-  have hw : (W:ℤ)<u := by exact_mod_cast hW
-  have hd' : 0<(d:ℤ) := by exact_mod_cast hd
-  have hp0 : 0≤p := by
-    by_contra! hh
-    have e := mul_le_mul_of_nonneg_right (show p≤ -1 by omega) hu.le
-    nlinarith only [e,hz.2,hw,mul_nonneg hd'.le (Int.natCast_nonneg c)]
-  have hpd : p≤d := by
-    by_contra! hh
-    have e := mul_le_mul_of_nonneg_right (show (d:ℤ)+1≤p by omega) hu.le
-    nlinarith only [e,hz.1,hw,mul_le_mul_of_nonneg_left hc'.le hd'.le]
-  let A := start u d W p.toNat
-  have he : (p.toNat:ℤ)=p := Int.toNat_of_nonneg hp0
-  have eq : ((p:ℤ)*u-W)%d + (d:ℤ)*A=p*u-W := by simpa [A,start,he] using Int.emod_add_mul_ediv (p*u-W) (d:ℤ)
-  have hr := Int.emod_nonneg (p*u-W) hd'.ne'
-  have hr' := Int.emod_lt_of_pos (p*u-W) hd'
-  have hA : A≤c := by
-    by_contra! hh
-    have e := mul_le_mul_of_nonneg_left (show (c:ℤ)+1≤A by omega) hd'.le
-    nlinarith only [e,eq,hr,hz.1,hd']
-  have hI : (c:ℤ)-A<(width d W:ℤ) := by
-    unfold width; push_cast
-    have er := Int.emod_add_mul_ediv (2*(W:ℤ)) (d:ℤ)
-    have er' := Int.emod_lt_of_pos (2*(W:ℤ)) hd'
-    by_contra! hh
-    have e := mul_le_mul_of_nonneg_left hh hd'.le
-    nlinarith only [e,eq,hr',hz.2,er,er']
-  refine ⟨p.toNat,mem_range.mpr (by omega),(c-A).toNat,mem_range.mpr (by omega),?_⟩
-  change A+_=_
-  omega
-theorem exceptional_count : ∃ C : ℝ,0<C ∧ ∀ u d W J : ℕ,[NeZero u] → 0<d → W<u → ∀ B : ℤ,
-    (∑ c∈(range u).filter (exceptional u d W), ∑ j∈range J,hit u c (B+j))≤
-      (d+1:ℕ)*((width d W:ℝ)*J/u+C*(u:ℝ)^((3:ℝ)/4)*(1+((width d W:ℝ)+J)/u)) := by
-  obtain ⟨C,hC,hbox⟩ := upper
-  refine ⟨C,hC,?_⟩; intro u d W J _ hd hW B
-  let S := (range u).filter (exceptional u d W)
-  let f := fun c : ℤ => ∑ j∈range J,hit u c (B+j)
-  have hf (c) : 0≤f c := sum_nonneg fun j _ => by unfold hit; split <;> norm_num
-  let T := range (d+1) ×ˢ range (width d W)
-  let g := fun t : ℕ×ℕ => start u d W t.1+t.2
-  have inc : S.image (fun c : ℕ => (c:ℤ))⊆T.image g := by
-    intro x hx
-    obtain ⟨c,hc,rfl⟩ := mem_image.mp hx
-    obtain ⟨p,hp,i,hi,he⟩ := cover hd (mem_range.mp (mem_filter.mp hc).1) hW (mem_filter.mp hc).2
-    exact mem_image.mpr ⟨(p,i),mem_product.mpr ⟨hp,hi⟩,he⟩
-  have hm : (∑ c∈S,f c)≤∑ t∈T,f (g t) := by
-    calc
-      _ = ∑ x∈S.image (fun c : ℕ => (c:ℤ)),f x := (sum_image (fun a _ b _ h => by exact_mod_cast h)).symm
-      _ ≤ ∑ x∈T.image g,f x := sum_le_sum_of_subset_of_nonneg inc (fun x _ _ => hf x)
-      _ ≤ _ := sum_image_le_of_nonneg (fun _ _ => hf _)
-  apply hm.trans
-  rw [sum_product]
-  apply (sum_le_sum (fun p _ => hbox u (start u d W p) B (width d W) J)).trans_eq
-  simp [mul_add]
-end LayersPaperBadFrame
 end
 
 section
@@ -23517,50 +19087,9 @@ theorem unique (P : Fin K→Finset ℕ) (hpr : ∀ i,∀ p∈P i,Nat.Prime p)
   have eq := Nat.eq_of_mul_eq_mul_left hpos ((recovery z h).trans (by rw [e]; exact (recovery z h').symm))
   have ch (h : Fin K→Fin (J+1)) : (fun i => z i (h i))∈choices P := Fintype.mem_piFinset.mpr fun i => hz i _
   exact funext (fun i => hinj i (congrFun (modulus_inj hpr hs (ch h) (ch h') eq) i))
-theorem gain (S : Finset (Fin K→Fin (J+1))) (hu : ∀ a∈S,∀ b∈S,a=b) :
-    (∑ _h∈S,(1:ℝ)/(J+1)^K)≤1/(J+1:ℝ)^K := by
-  have hc := card_le_one.mpr hu
-  rw [sum_const,nsmul_eq_mul]
-  exact mul_le_of_le_one_left (by positivity) (by exact_mod_cast hc)
 end LayersPaperOmission
 end
 
-end
-
-section
-open Finset
-open scoped Classical
-namespace LayersPaperMemoryGain
-open LayersPaperLocalLines LayersPaperRemembered LayersPaperOmission
-variable {K J p : ℕ} [Fact p.Prime]
-def admissible (z : Fin K→Fin (J+1)→ℕ) (A : Frame (ZMod p)) (l : Option (ZMod p))
-    (E : Finset ℕ) (T : ℕ) (r H : ℝ) (f : Fin K→Fin (J+1)) : Prop :=
-  ∃ Z∈E,Z.Coprime (allProd z) ∧ ∃ h : ℤ,
-    let k : ℤ := allProd z-(p:ℤ)*(retained z f*Z:ℕ)*T
-    test l (A.u*h+A.c*k) (A.v*h+A.d*k)=0 ∧ |(h:ℝ)+(k:ℝ)*r|≤H
-theorem gain (P : Fin K→Finset ℕ) (hpr : ∀ i,∀ a∈P i,Nat.Prime a)
-    (hs : ∀ i j,i≠j → Disjoint (P i) (P j)) (z : Fin K→Fin (J+1)→ℕ)
-    (hz : ∀ i j,z i j∈P i) (hinj : ∀ i,Function.Injective (z i))
-    (A : Frame (ZMod p)) (l : Option (ZMod p)) (E : Finset ℕ) (T : ℕ) (r H δ : ℝ)
-    (h0 : ¬p∣allProd z) (hδ : 2*H/(p:ℝ)<δ)
-    (sep : ∀ f f',∀ Z∈E,∀ Z'∈E,Z.Coprime (allProd z) → Z'.Coprime (allProd z) →
-      retained z f*Z≠retained z f'*Z' → ∀ w : ℤ,δ≤|(((retained z f*Z:ℕ):ℤ)-(retained z f'*Z':ℕ))*(T:ℝ)*r-w|) :
-    (∑ _f∈univ.filter (admissible z A l E T r H),(1:ℝ)/(J+1)^K)≤1/(J+1:ℝ)^K := by
-  apply LayersPaperOmission.gain
-  intro f hf f' hf'
-  obtain ⟨Z,hE,hZ,h,hh,hr⟩ := (mem_filter.mp hf).2
-  obtain ⟨Z',hE',hZ',h',hh',hr'⟩ := (mem_filter.mp hf').2
-  let B := allProd z
-  let m := retained z f*Z; let m' := retained z f'*Z'
-  let k : ℤ := (B:ℤ)-(p:ℤ)*m*T
-  let k' : ℤ := (B:ℤ)-(p:ℤ)*m'*T
-  have reduce (n : ℕ) : (((B:ℤ)-(p:ℤ)*n*T:ℤ):ZMod p)=(B:ZMod p) := by push_cast; simp
-  have hr₁ : h ≡ h' [ZMOD (p:ℤ)] := fixed_residue A l (k:=k) (k':=k')
-    ((reduce _).trans (reduce _).symm) ((reduce _).trans_ne (fun he => h0 ((ZMod.natCast_eq_zero_iff ..).mp he))) hh hh'
-  have e := LayersPaperRemembered.unique (Fact.out : Nat.Prime p).pos (B:ℤ) T r m m' h h' hr₁ H δ hr hr' hδ
-    (fun hne w => by simpa [m,m'] using sep f f' Z hE Z' hE' hZ hZ' (by exact_mod_cast hne) w)
-  exact LayersPaperOmission.unique P hpr hs z hz hinj f f' Z Z' hZ hZ' (by exact_mod_cast e)
-end LayersPaperMemoryGain
 end
 
 section
@@ -23678,7 +19207,7 @@ section
 open Finset Filter MeasureTheory
 open scoped Classical ENNReal
 namespace LayersPaperGoodMemory
-open LayersPaperLowerProducts LayersPaperBadArcs LayersPaperListWeight LayersPaperMemoryGain LayersPaperOmission LayersPaperLocalLines
+open LayersPaperLowerProducts LayersPaperBadArcs LayersPaperListWeight LayersPaperOmission LayersPaperLocalLines
 theorem separated (S : Finset ℕ) (T : ℕ) (δ r : ℝ) (good : (r:LayersPaperBadArcs.Circle)∉bad S T δ)
     (m m' : ℕ) (hm : m∈S) (hm' : m'∈S) (hne : m≠m') (w : ℤ) :
     δ≤|((m:ℝ)-m')*T*r-w| := by
@@ -23690,26 +19219,6 @@ theorem separated (S : Finset ℕ) (T : ℕ) (δ r : ℝ) (good : (r:LayersPaper
   simp only [inv_one,one_mul] at hi
   have ht := hi.le.trans (round_le ((k:ℝ)*r) w)
   simpa [k] using ht
-theorem gain {K b : ℕ} (t : Fin K→Fin b) (n : ℕ) (i : Fin K)
-    (z : Fin K→Fin (length n+1)→ℕ) (p : ℕ) [Fact p.Prime]
-    (hp : p∈profile K b n t i) (pr : ∀ j,∀ q∈profile K b n t j,Nat.Prime q)
-    (apart : ∀ i j,i≠j → Disjoint (profile K b n t i) (profile K b n t j))
-    (hz : ∀ i j,z i j∈profile K b n t i) (hinj : ∀ i,Function.Injective (z i))
-    (A : Frame (ZMod p)) (l : Option (ZMod p)) (T : ℕ) (r : ℝ)
-    (h0 : ¬p∣allProd z)
-    (good : (r:LayersPaperBadArcs.Circle)∉bad (possibilities t n i z) T (100*Real.exp (-scale t n i))) :
-    (∑ _f∈univ.filter (admissible z A l (small t n i) T r 16),(1:ℝ)/(length n+1)^K)≤1/(length n+1:ℝ)^K := by
-  apply LayersPaperMemoryGain.gain _ pr apart z hz hinj A l (small t n i) T r 16 (100*Real.exp (-scale t n i)) h0
-  · have hp' : Real.exp (scale t n i)<(p:ℝ) := by
-      simpa [LayersNarrow.edgeN,scale,indexExp] using ((Nat.floor_lt (Real.exp_pos _).le).mp (mem_Ioc.mp (mem_filter.mp hp).1).1)
-    rw [Real.exp_neg]
-    have h := one_div_le_one_div_of_le (Real.exp_pos _) hp'.le
-    rw [one_div,one_div] at h
-    rw [div_eq_mul_inv]; nlinarith only [h,inv_pos.mpr (Real.exp_pos (scale t n i))]
-  · intro f f' Z hZ Z' hZ' _ _ hne w
-    have mem (g : Fin K→Fin (length n+1)) (x : ℕ) (hx : x∈small t n i) : retained z g*x∈possibilities t n i z :=
-      mem_image.mpr ⟨(g,x),mem_product.mpr ⟨mem_univ _,hx⟩,rfl⟩
-    simpa using separated _ T _ r good _ _ (mem f Z hZ) (mem f' Z' hZ') hne w
 end LayersPaperGoodMemory
 end
 
@@ -23748,105 +19257,6 @@ theorem weighted {K b : ℕ} (t : Fin K→Fin b) (i : Fin K) :
       ENNReal.ofReal_pow (Nat.cast_nonneg _),ENNReal.ofReal_natCast] using e
   exact (ENNReal.mul_le_mul_iff_right hε ENNReal.ofReal_ne_top).mp (h.trans hr)
 end LayersPaperMemoryMeasure
-end
-
-section
-open Finset
-open scoped Classical
-namespace LayersPaperMemoryBox
-open LayersPaperLocalLines
-theorem thin {p : ℕ} [Fact p.Prime] (A B : ℕ) (a b c : ZMod p) (hn : a≠0 ∨ b≠0) :
-    let S := (LayersMinor.box A B).filter (fun z => a*z.1+b*z.2=c)
-    (S.card:ℝ)≤(A:ℝ)*B/p+max (A:ℝ) (B:ℝ) := by
-  let S := (LayersMinor.box A B).filter (fun z => a*z.1+b*z.2=c)
-  have data {z : ℕ×ℕ} (h : z∈S) : z.1<A ∧ z.2<B ∧ a*z.1+b*z.2=c := by
-    obtain ⟨hm,he⟩ := mem_filter.mp h
-    exact ⟨mem_range.mp (mem_product.mp hm).1,mem_range.mp (mem_product.mp hm).2,he⟩
-  have recover {i j : ℕ} (hi : i/p=j/p) (he : (i:ZMod p)=(j:ZMod p)) : i=j := by
-    have h := (ZMod.natCast_eq_natCast_iff ..).mp he
-    have h' := Nat.div_add_mod i p; rw [hi,h] at h'; exact h'.symm.trans (Nat.div_add_mod j p)
-  rcases hn with ha|hb
-  · let T := range (A/p+1) ×ˢ range B
-    have bound : S.card≤T.card := by
-      apply card_le_card_of_injOn (fun (z : ℕ×ℕ) => (z.1/p,z.2))
-      · intro z hz; have h := data hz
-        exact mem_product.mpr ⟨mem_range.mpr (Nat.lt_succ_of_le (Nat.div_le_div_right h.1.le)),mem_range.mpr h.2.1⟩
-      · intro x hx y hy h
-        have h₁ := congrArg Prod.fst h
-        have h₂ : x.2=y.2 := by have e := congrArg Prod.snd h; exact e
-        apply Prod.ext _ h₂; apply recover h₁; apply mul_left_cancel₀ ha
-        have h := (data hx).2.2.trans (data hy).2.2.symm; rwa [h₂,add_left_inj] at h
-    have h := Nat.cast_le (α:=ℝ).mpr bound
-    simp only [T,card_product,card_range,Nat.cast_mul,Nat.cast_add,Nat.cast_one] at h
-    apply h.trans
-    have e := mul_le_mul_of_nonneg_right (Nat.cast_div_le (α:=ℝ) (m:=A) (n:=p)) (Nat.cast_nonneg (α:=ℝ) B)
-    linarith only [e,le_max_right (A:ℝ) (B:ℝ),show (A:ℝ)/p*B=A*B/p by ring]
-  · let T := range A ×ˢ range (B/p+1)
-    have bound : S.card≤T.card := by
-      apply card_le_card_of_injOn (fun (z : ℕ×ℕ) => (z.1,z.2/p))
-      · intro z hz; have h := data hz
-        exact mem_product.mpr ⟨mem_range.mpr h.1,mem_range.mpr (Nat.lt_succ_of_le (Nat.div_le_div_right h.2.1.le))⟩
-      · intro x hx y hy h
-        have h₁ : x.1=y.1 := by have e := congrArg Prod.fst h; exact e
-        have h₂ := congrArg Prod.snd h
-        apply Prod.ext h₁; apply recover h₂; apply mul_left_cancel₀ hb
-        have h := (data hx).2.2.trans (data hy).2.2.symm; rwa [h₁,add_right_inj] at h
-    have h := Nat.cast_le (α:=ℝ).mpr bound
-    simp only [T,card_product,card_range,Nat.cast_mul,Nat.cast_add,Nat.cast_one] at h
-    apply h.trans
-    have e := mul_le_mul_of_nonneg_left (Nat.cast_div_le (α:=ℝ) (m:=B) (n:=p)) (Nat.cast_nonneg (α:=ℝ) A)
-    linarith only [e,le_max_left (A:ℝ) (B:ℝ),show (A:ℝ)*(B/p)=A*B/p by ring]
-end LayersPaperMemoryBox
-end
-
-section
-open Finset Filter
-open scoped Classical
-namespace LayersPaperMemoryArc
-open LayersPaperLatticeReduction LayersPaperLocalLines LayersPaperParityArc
-def row₁ (g h : Basis) (D : ℤ) := -D*g.c*h.q+g.q*h.p
-def row₂ (g h : Basis) (D : ℤ) := -D*g.c*h.c+g.q*h.d
-def col₁ (g h : Basis) (D : ℤ) := -D*g.d*h.q+g.p*h.p
-def col₂ (g h : Basis) (D : ℤ) := -D*g.d*h.c+g.p*h.d
-theorem det (g h : Basis) (D : ℤ) :
-    row₁ g h D*col₂ g h D-row₂ g h D*col₁ g h D=D := by
-  unfold row₁ row₂ col₁ col₂
-  linear_combination D*(h.q*h.d-h.p*h.c)*g.det+D*h.det
-theorem nonzero {p : ℕ} [Fact p.Prime] (g h : Basis) (D : ℤ) (hp : ¬(p:ℤ)∣D) (l : Option (ZMod p)) :
-    test l (row₁ g h D:ZMod p) (col₁ g h D:ZMod p)≠0 ∨
-    test l (row₂ g h D:ZMod p) (col₂ g h D:ZMod p)≠0 := by
-  have e := congrArg (fun z : ℤ => (z:ZMod p)) (det g h D)
-  have hn : (D:ZMod p)≠0 := fun hz => hp ((ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp hz)
-  push_cast at e
-  by_contra! hz; apply hn
-  rcases hz with ⟨h₁,h₂⟩; cases l with
-  | none => simp [test] at h₁ h₂; simpa [h₁,h₂] using e.symm
-  | some t => simp [test] at h₁ h₂; linear_combination -e+(col₂ g h D:ZMod p)*h₁-(col₁ g h D:ZMod p)*h₂
-theorem sum {p : ℕ} [Fact p.Prime] (A B Y Q : ℕ) (hY : 0<Y) (H T : ℝ) (hT : 0<T)
-    (hm : T ≤ min (A:ℝ) (B:ℝ)) (hvol : (A:ℝ)*B≤H*Y) (g h : Basis) (D : ℤ) (hp : ¬(p:ℤ)∣D)
-    (l : Option (ZMod p)) (c : ZMod p) (f : ℕ×ℕ→ℤ) :
-    let a := test l (row₁ g h D:ZMod p) (col₁ g h D:ZMod p)
-    let b := test l (row₂ g h D:ZMod p) (col₂ g h D:ZMod p)
-    (∑ j∈(LayersMinor.box A B).filter (fun j => a*j.1+b*j.2=c),‖reducedArc Y Q (f j)‖)≤
-      4*(Q:ℝ)^3*H*((p:ℝ)⁻¹+T⁻¹) := by
-  intro a b
-  let S := (LayersMinor.box A B).filter (fun j => a*j.1+b*j.2=c)
-  have hc := LayersPaperMemoryBox.thin A B a b c (nonzero g h D hp l)
-  have hmax : max (A:ℝ) B≤(A:ℝ)*B/T := by
-    rw [le_div_iff₀ hT,max_mul_of_nonneg _ _ hT.le]
-    exact max_le (mul_le_mul_of_nonneg_left (hm.trans (min_le_right ..)) (Nat.cast_nonneg _))
-      ((mul_le_mul_of_nonneg_left (hm.trans (min_le_left ..)) (Nat.cast_nonneg _)).trans_eq (mul_comm ..))
-  have hcard : (S.card:ℝ)≤H*Y*((p:ℝ)⁻¹+T⁻¹) := by
-    apply hc.trans ((add_le_add_right hmax _).trans _)
-    rw [div_eq_mul_inv,div_eq_mul_inv,←mul_add]
-    exact mul_le_mul_of_nonneg_right hvol (by positivity)
-  apply (sum_le_sum (g:=fun _ => 4*(Q:ℝ)^3/Y) (fun j _ => by rw [←halve]; exact LayersPaperArcs.arc_norm _ _ _)).trans
-  rw [sum_const,nsmul_eq_mul]
-  apply (mul_le_mul_of_nonneg_right hcard (by positivity : 0≤4*(Q:ℝ)^3/Y)).trans_eq
-  have hy : (Y:ℝ)≠0 := by exact_mod_cast hY.ne'
-  field_simp
-  <;> ring
-end LayersPaperMemoryArc
 end
 
 section
@@ -23944,14 +19354,6 @@ theorem interpolate {ι : Type*} (s : Finset ι) (f : ι→E) (A : E→L[ℂ]E) 
         rw [←pow_mul,←mul_assoc,←pow_succ]
         have hp : 0<2^k := by positivity
         congr 2; omega
-theorem trace {ι κ : Type*} (s : Finset ι) (S : ι→Finset κ) (u : κ→E) (w : κ→ℂ) (A : E→L[ℂ]E)
-    (D : ℝ) (hD : ∀ j∈s,(∑ x∈S j,‖w x‖^2)≤D) :
-    energy s (fun j => A (∑ x∈S j,w x • u x))≤ D*∑ j∈s,∑ x∈S j,‖A (u x)‖^2 := by
-  rw [mul_sum]; apply sum_le_sum; intro j hj
-  simp only [map_sum,map_smul]
-  apply (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le ..) 2).trans
-  simp only [norm_smul]
-  exact (sum_mul_sq_le_sq_mul_sq ..).trans (mul_le_mul_of_nonneg_right (hD j hj) (sum_nonneg fun _ _ => sq_nonneg _))
 end LayersPaperMomentTrace
 end
 
@@ -23977,18 +19379,10 @@ noncomputable def ordered (J : ℕ) (P S : Finset ℕ) :=
 theorem mem_ordered {P S : Finset ℕ} {J : ℕ} (z : Fin J→ℕ) :
     z∈ordered J P S ↔ List.ofFn z∈trails P S J := by
   rw [mem_trails]; simp only [ordered,mem_filter,Fintype.mem_piFinset,Finset.mem_sdiff,List.length_ofFn,
-    true_and,List.nodup_ofFn,List.mem_ofFn,Set.mem_range,forall_exists_index]
+    true_and,List.nodup_ofFn,List.mem_ofFn,forall_exists_index]
   constructor
   · rintro ⟨h,hi⟩; exact ⟨hi,fun _ j he => he ▸ h j⟩
   · rintro ⟨hi,h⟩; exact ⟨fun j => h _ j rfl,hi⟩
-theorem trails_eq (J : ℕ) (P S : Finset ℕ) : trails P S J=(ordered J P S).image List.ofFn := by
-  ext w; constructor
-  · intro hw
-    have h := (support hw).1
-    let f := fun i : Fin J => w.get (i.cast h.symm)
-    have eq : List.ofFn f=w := by subst J; exact List.ofFn_get w
-    exact mem_image.mpr ⟨f,(mem_ordered _).mpr (eq ▸ hw),eq⟩
-  · rintro hw; obtain ⟨z,hz,rfl⟩ := mem_image.mp hw; exact (mem_ordered _).mp hz
 theorem uniform {K J : ℕ} (P : Fin K→Finset ℕ) (b a : ℕ) (G : (Fin K→List ℕ)→ℂ) :
     (∑ w∈families P b a J,G w)=
       ∑ z∈Fintype.piFinset (fun i => ordered J (P i) {pick P b i,pick P a i}),G (fun i => List.ofFn (z i)) := by
@@ -24094,7 +19488,7 @@ theorem sum {K J} (P : Fin K→Finset ℕ) (hp : ∀ i,∀ p∈P i,Nat.Prime p)
     obtain ⟨ha,hb⟩ := mem_product.mp (mem_filter.mp hab).1
     have e₁ := (pick_ok P (hA ha)).2
     have e₂ := (pick_ok P (hA hb)).2
-    cases s; simp_all [read,build,head,tail,cons]; rfl
+    cases s; simp_all [read,build,head,cons]; rfl
   · intro xy h; exact (down P hp hd A xy h).2
   · intros; rfl
 end LayersPaperTupleEdges
@@ -24176,47 +19570,7 @@ theorem average (P : Fin K→Finset ℕ) (A : Finset ℕ) (W : Tuple K J × Tupl
   simp only [pull,sum_const,card_univ,Fintype.card_fun,Fintype.card_fin,nsmul_eq_mul]
   push_cast
   field_simp
-  <;> ring
 end LayersPaperRandomHead
-end
-
-section
-open Finset
-open scoped Classical
-namespace LayersPaperHeadFiber
-open LayersPaperRandomHead LayersPaperTupleEdges
-variable {K J : ℕ} {P : Fin K→Finset ℕ} {A : Finset ℕ}
-theorem missing (hp : ∀ i,∀ p∈P i,Nat.Prime p) {xy : Tuple K J × Tuple K J}
-    (he : xy∈edges P J A) (i : Fin K) (j : Fin (J+1)) :
-    xy.1 i j ∉ Set.range (xy.2 i) ↔ j=0 := by
-  obtain ⟨hm,ht,ha⟩ := mem_filter.mp he
-  obtain ⟨hx,hy⟩ := mem_product.mp hm
-  have hinj := (mem_filter.mp (Fintype.mem_piFinset.mp hx i)).2
-  have hprime := hp i _ (mem_sdiff.mp (Fintype.mem_piFinset.mp (mem_filter.mp (Fintype.mem_piFinset.mp hx i)).1 0)).1
-  have heads : xy.1 i 0≠xy.2 i 0 := by
-    intro h
-    have dv₁ : xy.1 i 0∣head xy.1 := dvd_prod_of_mem _ (mem_univ i)
-    have dv₂ : xy.2 i 0∣head xy.2 := dvd_prod_of_mem _ (mem_univ i)
-    exact (Nat.Prime.not_dvd_one hprime) (by
-      exact dvd_trans (Nat.dvd_gcd (show xy.1 i 0∣head xy.2 from h ▸ dv₂) dv₁) (dvd_of_eq (mem_filter.mp ha).2.gcd_eq_one))
-  have eq (k : Fin J) : xy.1 i k.succ=xy.2 i k.succ := congrFun (congrFun ht i) k
-  refine Fin.cases ?_ (fun k => ?_) j
-  · simp only [iff_true]; rintro ⟨l,hl⟩
-    refine Fin.cases (fun h => heads h.symm) (fun k h => Fin.succ_ne_zero k (hinj ((eq k).trans h))) l hl
-  · simp [Fin.succ_ne_zero,Set.mem_range,show ∃ a,xy.2 i a=xy.1 i k.succ from ⟨k.succ,(eq k).symm⟩]
-theorem identify (hp : ∀ i,∀ p∈P i,Nat.Prime p) {f g : Fin K→Fin (J+1)}
-    {xy : Tuple K J × Tuple K J} (he : xy∈shifted P A f g) (i : Fin K) (j : Fin (J+1)) :
-    xy.1 i j ∉ Set.range (xy.2 i) ↔ j=f i := by
-  obtain ⟨uv,hu,rfl⟩ := mem_image.mp he
-  have ran : Set.range ((move f g uv).2 i)=Set.range (uv.2 i) := by
-    ext a; constructor
-    · rintro ⟨l,rfl⟩; exact ⟨Equiv.swap 0 (g i) l,rfl⟩
-    · rintro ⟨l,rfl⟩; exact ⟨Equiv.swap 0 (g i) l,by simp [move,rotate]⟩
-  rw [ran]
-  change uv.1 i (Equiv.swap 0 (f i) j)∉_ ↔ _
-  rw [missing hp hu]
-  exact ⟨fun h => by simpa using congrArg (Equiv.swap 0 (f i)) h,fun h => by simp [h]⟩
-end LayersPaperHeadFiber
 end
 
 section
@@ -24243,7 +19597,7 @@ theorem identity {K J : ℕ} (P : Fin K→Finset ℕ) (hp : ∀ i,∀ p∈P i,Na
   obtain ⟨ha,hb⟩ := mem_product.mp (mem_filter.mp hab).1
   have e₁ := (pick_ok P (hA ha)).2
   have e₂ := (pick_ok P (hA hb)).2
-  simp [W,LayersPaperTupleEdges.read,build,head,LayersPaperTupleEdges.tail,LayersPaperTupleEdges.cons,e₁,e₂]
+  simp [W,LayersPaperTupleEdges.read,build,head,LayersPaperTupleEdges.cons,e₁,e₂]
   rfl
 end LayersPaperEdgeAverage
 end
@@ -24280,40 +19634,7 @@ open scoped Classical ComplexConjugate
 namespace LayersPaperSymmetric
 open LayersPaperTupleEdges
 variable {K J : ℕ}
-abbrev GroupRows (K J : ℕ) := Fin K → Equiv.Perm (Fin (J+1))
-def permute (g : GroupRows K J) (x : Tuple K J) : Tuple K J := fun i j => x i (g i j)
 noncomputable def mean {G : Type*} [Fintype G] (f : G→ℂ) := (∑ g,f g)/(Fintype.card G:ℂ)
-theorem mean_equiv {G : Type*} [Fintype G] (e : Equiv.Perm G) (f : G→ℂ) :
-    mean (fun g => f (e g))=mean f := by unfold mean; rw [Equiv.sum_comp e f]
-theorem mean_const {G : Type*} [Fintype G] [Nonempty G] (x : ℂ) : mean (fun _ : G => x)=x := by
-  have h : (Fintype.card G:ℂ)≠0 := by exact_mod_cast Fintype.card_ne_zero
-  simp [mean,h]
-noncomputable def symm (F : Tuple K J→ℂ) (x : Tuple K J) := mean fun g : GroupRows K J => F (permute g x)
-theorem invariant (F : Tuple K J→ℂ) (g : GroupRows K J) (x : Tuple K J) :
-    symm F (permute g x)=symm F x :=
-  mean_equiv (Equiv.mulLeft g) (fun b => F (permute b x))
-theorem projection (F : Tuple K J→ℂ) (x : Tuple K J) : symm (symm F) x=symm F x := by
-  change mean (fun g : GroupRows K J => symm F (permute g x))=_
-  simp only [invariant,mean_const]
-def slots (g : GroupRows K J) := fun i => g i 0
-theorem uniform (F : (Fin K→Fin (J+1))→ℂ) :
-    mean (fun g : GroupRows K J => F (slots g))=mean F := by
-  let M := fun h : Fin K→Fin (J+1) => mean (fun g : GroupRows K J => F (fun i => g i (h i)))
-  have eq (h : Fin K→Fin (J+1)) : M h=mean (fun g : GroupRows K J => F (slots g)) :=
-    mean_equiv (Equiv.mulRight (fun i => Equiv.swap 0 (h i) : GroupRows K J))
-      (fun g => F (slots g)) |> fun he => by
-        convert he using 2
-        funext g; congr 1
-  have other (g : GroupRows K J) : mean (fun h : Fin K→Fin (J+1) => F (fun i => g i (h i)))=mean F :=
-    mean_equiv (Equiv.piCongrRight g) F
-  calc
-    _ = mean M := by simp only [funext eq,mean_const]
-    _ = mean (fun g : GroupRows K J => mean (fun h : Fin K→Fin (J+1) => F (fun i => g i (h i)))) := by
-      unfold M mean
-      simp_rw [←sum_div]
-      rw [sum_comm]
-      ring
-    _ = mean F := by simp only [funext other,mean_const]
 end LayersPaperSymmetric
 end
 
@@ -24321,129 +19642,14 @@ section
 open Finset
 open scoped Classical
 namespace LayersPaperPhysicalMemory
-open LayersPaperLocalLines LayersPaperLatticeBasis LayersPaperLatticeReduction LayersPaperOmission LayersPaperMemoryGain
-open LayersPaperOddBox LayersPaperArcs
+open LayersPaperLocalLines LayersPaperLatticeBasis LayersPaperLatticeReduction LayersPaperOmission
+open LayersPaperArcs
 def modFrame (g : Basis) (p : ℕ) : Frame (ZMod p) :=
   ⟨g.q,g.c,g.p,g.d,by
     have he := congrArg (fun x : ℤ => (x:ZMod p)) g.det
     push_cast at he
     linear_combination he⟩
-theorem witness {K J : ℕ} (z : Fin K→Fin (J+1)→ℕ) (f : Fin K→Fin (J+1)) (p E T m m' n n' : ℕ) [Fact p.Prime]
-    (small : Finset ℕ) (hE : E∈small) (hcop : E.Coprime (allProd z))
-    (g : Basis)
-    (b a D : ℕ) (hD : D=retained z f) (hb : D*b=allProd z) (ha : a=p*E*T)
-    (hg : g.q=(D*b*m:ℕ)) (hg' : g.p= -ordinate (D*b*m) n')
-    (h₁ : Odd (D*b*m)) (h₂ : Odd (D*a*m')) (h₃ : Odd n) (h₄ : Odd n')
-    (hdiag : argument a b (m*n) (m'*n')=2*((a:ℤ)-b))
-    (hpos : 0<g.q) (hsize : D*a*m'≤16*(D*b*m)) :
-    let h := first g (D*a*m':ℕ) (-ordinate (D*a*m') n)
-    let k : ℤ := (allProd z:ℤ)-(p:ℤ)*(retained z f*E:ℕ)*T
-    second g (D*a*m':ℕ) (-ordinate (D*a*m') n)=k ∧
-      test (some (0:ZMod p)) ((modFrame g p).u*h+(modFrame g p).c*k)
-        ((modFrame g p).v*h+(modFrame g p).d*k)=0 ∧ |(h:ℝ)+(k:ℝ)*((g.c:ℝ)/g.q)|≤16 := by
-  let x : ℤ := (D*a*m':ℕ)
-  let y := -ordinate (D*a*m') n
-  let h := first g x y
-  let k : ℤ := allProd z-(p:ℤ)*(retained z f*E:ℕ)*T
-  have eq : second g x y=k := by
-    have t₁ := twice (D*b*m) n' h₁ h₄
-    have t₂ := twice (D*a*m') n h₂ h₃
-    dsimp [second,x,y,k]; rw [hg,hg',←hb,←hD]
-    unfold argument at hdiag
-    push_cast at *
-    have ae : (a:ℤ)=(p:ℤ)*E*T := by exact_mod_cast ha
-    apply mul_left_cancel₀ (show (2:ℤ)≠0 by decide)
-    linear_combination (D:ℤ)*a*m'*t₁-(D:ℤ)*b*m*t₂-D*hdiag-2*D*ae
-  have recon := (LayersPaperLatticeBasis.coordinates g x y).1
-  change g.q*h+g.c*second g x y=x at recon
-  rw [eq] at recon
-  refine ⟨eq,?_,?_⟩
-  · change (g.q:ZMod p)*h+(g.c:ZMod p)*k+0*_=0
-    have e := congrArg (fun a : ℤ => (a:ZMod p)) recon
-    simp only [Int.cast_add,Int.cast_mul] at e
-    rw [zero_mul,add_zero,e]
-    simp [x,ha]
-  · have e := congrArg (fun a : ℤ => (a:ℝ)) recon
-    push_cast at e
-    have hq : 0<(g.q:ℝ) := by exact_mod_cast hpos
-    change |(h:ℝ)+(k:ℝ)*(g.c/g.q)|≤16
-    rw [show (h:ℝ)+(k:ℝ)*(g.c/g.q)=(x:ℝ)/g.q by field_simp;linear_combination e]
-    rw [abs_of_nonneg (div_nonneg (by dsimp [x]; positivity) hq.le),div_le_iff₀ hq,hg]
-    dsimp [x]
-    exact_mod_cast hsize
-theorem step {K J : ℕ} (z : Fin K→Fin (J+1)→ℕ) (f : Fin K→Fin (J+1)) (p E T m m' n n' : ℕ) [Fact p.Prime]
-    (small : Finset ℕ) (hE : E∈small) (hcop : E.Coprime (allProd z))
-    (g : Basis)
-    (b a D : ℕ) (hD : D=retained z f) (hb : D*b=allProd z) (ha : a=p*E*T)
-    (hg : g.q=(D*b*m:ℕ)) (hg' : g.p= -ordinate (D*b*m) n')
-    (h₁ : Odd (D*b*m)) (h₂ : Odd (D*a*m')) (h₃ : Odd n) (h₄ : Odd n')
-    (hdiag : argument a b (m*n) (m'*n')=2*((a:ℤ)-b))
-    (hpos : 0<g.q) (hsize : D*a*m'≤16*(D*b*m)) :
-    admissible z (modFrame g p) (some 0) small T ((g.c:ℝ)/g.q) 16 f := by
-  exact ⟨E,hE,hcop,_,(witness z f p E T m m' n n' small hE hcop g b a D hD hb ha hg hg' h₁ h₂ h₃ h₄ hdiag hpos hsize).2⟩
 end LayersPaperPhysicalMemory
-end
-
-section
-open Finset
-open scoped Classical
-namespace LayersPaperReturn
-open LayersPaperLocalLines LayersPaperLatticeReduction LayersPaperOmission LayersPaperGram LayersRectangle
-open LayersPaperPhysicalMemory LayersPaperLowerProducts LayersPaperListWeight LayersPaperBadArcs LayersPaperOddBox LayersPaperArcs
-theorem leg {N U i : ℕ} {s : ℕ×ℕ} {A : Finset ℕ} {m n m' n' a b D : ℕ}
-    (hU : 1≤U) (h₁ : (m,n)∈rect N U s) (h₂ : (m',n')∈rect N U s)
-    (ha : a∈live A i) (hb : b∈live A i) : D*a*m'≤16*(D*b*m) := by
-  obtain ⟨h₁,t₁⟩ := mem_filter.mp h₁; obtain ⟨h₂,t₂⟩ := mem_filter.mp h₂
-  have hl := (mem_Ioc.mp (mem_product.mp h₁).1).1
-  have hl' := (mem_Ioc.mp (mem_product.mp h₂).1).1
-  have hm := tag_range m (by omega)
-  have hm' := tag_range m' (by omega)
-  have he := congrArg Prod.fst (t₂.trans t₁.symm)
-  change Nat.log 2 (m'-1)=Nat.log 2 (m-1) at he
-  rw [he] at hm'
-  have hle : m'≤2*m := hm'.2.trans (by omega)
-  have hab : a≤4*b := (limits ha).2.le.trans (Nat.mul_le_mul_left _ (limits hb).1.le)
-  calc
-    _ ≤ D*(4*b)*(2*m) := Nat.mul_le_mul (Nat.mul_le_mul_left _ hab) hle
-    _ = 8*(D*b*m) := by ring
-    _ ≤ 16*(D*b*m) := Nat.mul_le_mul_right _ (by decide)
-def event {K B : ℕ} (t : Fin K→Fin B) (N U i : ℕ) (s : ℕ×ℕ) (A : Finset ℕ) (j : Fin K)
-    (z : Fin K→Fin (length N+1)→ℕ) (p T m n' : ℕ) (g : Basis) (f : Fin K→Fin (length N+1)) : Prop :=
-  let D := retained z f
-  let b := LayersFamily.modulus fun i => z i (f i)
-  ∃ E∈small t N j,∃ m' n : ℕ, let a := p*E*T
-    (a,b)∈pairs (live A i) ∧ Squarefree (D*a) ∧
-    (m,n)∈rect N U s ∧ (m',n')∈rect N U s ∧
-    Odd (D*b*m) ∧ Odd (D*a*m') ∧ Odd n ∧ Odd n' ∧
-    argument a b (m*n) (m'*n')=2*((a:ℤ)-b) ∧
-    g.q=(D*b*m:ℕ) ∧ g.p= -ordinate (D*b*m) n'
-theorem gain {K B : ℕ} (t : Fin K→Fin B) (N U i : ℕ) (s : ℕ×ℕ) (A : Finset ℕ) (j : Fin K)
-    (z : Fin K→Fin (length N+1)→ℕ) (p T m n' : ℕ) [Fact p.Prime] (g : Basis)
-    (hU : 1≤U) (hq : 0<g.q) (hp : p∈profile K B N t j)
-    (pr : ∀ i,∀ q∈profile K B N t i,Nat.Prime q) (apart : ∀ i j,i≠j→Disjoint (profile K B N t i) (profile K B N t j))
-    (hz : ∀ i j,z i j∈profile K B N t i) (hinj : ∀ i,Function.Injective (z i))
-    (good : (((g.c:ℝ)/g.q:ℝ):LayersPaperBadArcs.Circle)∉bad (possibilities t N j z) T (100*Real.exp (-scale t N j))) :
-    (∑ _f∈univ.filter (event t N U i s A j z p T m n' g),(1:ℝ)/(length N+1)^K)≤1/(length N+1:ℝ)^K := by
-  classical
-  let S := univ.filter (event t N U i s A j z p T m n' g)
-  by_cases hS : S.Nonempty
-  · have row (f) (hf : f∈S) :
-        ¬p∣allProd z ∧ LayersPaperMemoryGain.admissible z (modFrame g p) (some 0) (small t N j) T ((g.c:ℝ)/g.q) 16 f := by
-      obtain ⟨E,hE,m',n,hab,hs,h₁,h₂,o₁,o₂,o₃,o₄,hdiag,hg,hg'⟩ := (mem_filter.mp hf).2
-      let D := retained z f; let b := LayersFamily.modulus fun i => z i (f i)
-      have eq : D*b=allProd z := recovery z f
-      have cop := (Nat.coprime_of_squarefree_mul hs).symm.mul_right (mem_filter.mp hab).2
-      rw [eq] at cop
-      have cp := cop.coprime_dvd_left (show p∣p*E*T by exact dvd_mul_of_dvd_left (dvd_mul_right ..) _)
-      have cE := cop.coprime_dvd_left (show E∣p*E*T by exact dvd_mul_of_dvd_left (dvd_mul_left ..) _)
-      have bounds := mem_product.mp (mem_filter.mp hab).1
-      exact ⟨(Nat.Prime.coprime_iff_not_dvd (Fact.out : p.Prime)).mp cp,
-        step z f p E T m m' n n' _ hE cE g b _ D rfl eq rfl hg hg' o₁ o₂ o₃ o₄ hdiag hq (leg hU h₁ h₂ bounds.1 bounds.2)⟩
-    refine le_trans ?_ (LayersPaperGoodMemory.gain t N j z p hp pr apart hz hinj (modFrame g p) (some 0) T _ (row _ hS.choose_spec).1 good)
-    exact sum_le_sum_of_subset_of_nonneg (fun x hx => mem_filter.mpr ⟨mem_univ _,(row x hx).2⟩) (fun _ _ _ => by positivity)
-  · change (∑ _f∈S,_)≤_
-    rw [not_nonempty_iff_eq_empty.mp hS,sum_empty]; positivity
-end LayersPaperReturn
 end
 
 section
@@ -24493,127 +19699,6 @@ theorem unique (t : Fin K→Fin B) (N : ℕ) (j : Fin K) (z : Fin K→Fin (lengt
   exact ⟨rfl,rfl,sub_eq_zero.mp (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs dv small)⟩
 end LayersPaperReturnWitness
 end
-
-section
-open Finset
-open scoped Classical
-namespace LayersPaperReturnCount
-open LayersPaperLatticeBasis LayersPaperLatticeReduction LayersPaperLocalLines LayersPaperReturnWitness LayersPaperOddBox LayersPaperOmission
-open LayersPaperLowerProducts LayersPaperListWeight LayersPaperPhysicalMemory
-variable {K B : ℕ}
-abbrev Entry (K J : ℕ) := (Fin K→Fin (J+1)) × ℕ × ℕ × ℕ
-def pos {J : ℕ} (z : Fin K→Fin (J+1)→ℕ) (p T : ℕ) (e : Entry K J) : ℕ :=
-  retained z e.1*(p*e.2.1*T)*e.2.2.1
-def y {J : ℕ} (z : Fin K→Fin (J+1)→ℕ) (p T : ℕ) (e : Entry K J) : ℤ :=
-  -ordinate (pos z p T e) e.2.2.2
-theorem bound (t : Fin K→Fin B) (N : ℕ) (j : Fin K) (z : Fin K→Fin (length N+1)→ℕ)
-    (p T : ℕ) [Fact p.Prime] (g : Basis) (hT : 0<T)
-    (pr : ∀ i,∀ q∈profile K B N t i,Nat.Prime q) (apart : ∀ i j,i≠j→Disjoint (profile K B N t i) (profile K B N t j))
-    (hz : ∀ i j,z i j∈profile K B N t i) (hinj : ∀ i,Function.Injective (z i))
-    (h0 : ¬p∣allProd z) (h32 : 32<p) (hδ : 2*16/(p:ℝ)<100*Real.exp (-scale t N j))
-    (good : (((g.c:ℝ)/g.q:ℝ):LayersPaperBadArcs.Circle)∉LayersPaperBadArcs.bad (possibilities t N j z) T (100*Real.exp (-scale t N j)))
-    (S : Finset (Entry K (length N)))
-    (hi : ∀ e∈S, e.2.1∈small t N j ∧ e.2.1.Coprime (allProd z) ∧ Odd (pos z p T e) ∧ Odd e.2.2.2 ∧
-      second g (pos z p T e) (y z p T e)=offset z p T e.2.1 e.1 ∧
-      accepts z p T (modFrame g p) (some 0) ((g.c:ℝ)/g.q) e.1 e.2.1 (first g (pos z p T e) (y z p T e))) :
-    S.card≤1 := by
-  apply card_le_one.mpr
-  rintro ⟨f,E,m,n⟩ he ⟨f',E',m',n'⟩ he'
-  obtain ⟨hE,hc,ho,hn,he₁,ha⟩ := hi _ he
-  obtain ⟨hE',hc',ho',hn',he₂,hb⟩ := hi _ he'
-  obtain ⟨hf,hEE,hh⟩ := LayersPaperReturnWitness.unique t N j z p T (modFrame g p) (some 0) _ pr apart hz hinj h0 h32 hδ good hE hE' hc hc' ha hb
-  dsimp only at hf hEE; subst f'; subst E'
-  have hk := he₁.trans he₂.symm
-  let X := fun m => retained z f*(p*E*T)*m
-  have resolve (x y x' y' : ℤ) (h₁ : first g x y=first g x' y') (h₂ : second g x y=second g x' y') : x=x' ∧ y=y' := by
-    have e := coordinates g x y
-    rw [h₁,h₂] at e
-    have e' := coordinates g x' y'
-    exact ⟨e.1.symm.trans e'.1,e.2.symm.trans e'.2⟩
-  obtain ⟨ex,ey⟩ := resolve _ _ _ _ hh hk
-  have ex' : X m=X m' := by exact_mod_cast ex
-  have hD : 0<retained z f := prod_pos fun i _ => prod_pos fun k _ => (pr i _ (hz i k)).pos
-  have hEpos : 0<E := (mem_Icc.mp hE).1
-  have hm : m=m' := Nat.eq_of_mul_eq_mul_left (Nat.mul_pos hD (Nat.mul_pos (Nat.mul_pos (Fact.out : Nat.Prime p).pos hEpos) hT)) ex'
-  subst m'
-  have eq : -ordinate (X m) n= -ordinate (X m) n' := ey
-  have a := twice (X m) n ho hn; have b := twice (X m) n' ho' hn'
-  have nn : n=n' := by omega
-  simp [nn]
-end LayersPaperReturnCount
-end
-
-section
-open Finset
-open scoped Classical
-namespace LayersPaperReturnRow
-open LayersPaperLatticeReduction LayersPaperLatticeBasis LayersPaperReturnCount LayersPaperReturnWitness LayersPaperGoodMemory
-open LayersPaperOmission LayersPaperPhysicalMemory LayersPaperOddBox LayersPaperGram LayersPaperListWeight LayersPaperLowerProducts
-open LayersRectangle LayersPaperArcs LayersPaperBadArcs
-variable {K B : ℕ}
-def valid (t : Fin K→Fin B) (N U i : ℕ) (s : ℕ×ℕ) (A : Finset ℕ) (j : Fin K)
-    (z : Fin K→Fin (length N+1)→ℕ) (p T m n' : ℕ) (g : Basis) (e : Entry K (length N)) : Prop :=
-  let D := retained z e.1
-  let b := LayersFamily.modulus fun i => z i (e.1 i)
-  let a := p*e.2.1*T
-  e.2.1∈small t N j ∧ (a,b)∈pairs (live A i) ∧ Squarefree (D*a) ∧
-    (m,e.2.2.2)∈rect N U s ∧ (e.2.2.1,n')∈rect N U s ∧
-    Odd (D*b*m) ∧ Odd (pos z p T e) ∧ Odd e.2.2.2 ∧ Odd n' ∧
-    argument a b (m*e.2.2.2) (e.2.2.1*n')=2*((a:ℤ)-b) ∧ g.q=(D*b*m:ℕ) ∧ g.p= -ordinate (D*b*m) n'
-theorem data {t : Fin K→Fin B} {N U i : ℕ} {s : ℕ×ℕ} {A : Finset ℕ} {j : Fin K}
-    {z : Fin K→Fin (length N+1)→ℕ} {p T m n' : ℕ} [Fact p.Prime] {g : Basis} (hq : 0<g.q) (hU : 1≤U)
-    {e : Entry K (length N)} (h : valid t N U i s A j z p T m n' g e) :
-    ¬p∣allProd z ∧ e.2.1∈small t N j ∧ e.2.1.Coprime (allProd z) ∧ Odd (pos z p T e) ∧ Odd e.2.2.2 ∧
-      second g (pos z p T e) (y z p T e)=offset z p T e.2.1 e.1 ∧
-      accepts z p T (modFrame g p) (some 0) ((g.c:ℝ)/g.q) e.1 e.2.1 (first g (pos z p T e) (y z p T e)) := by
-  obtain ⟨hE,hab,hs,h₁,h₂,o₁,o₂,o₃,o₄,hdiag,hg,hg'⟩ := h
-  let D := retained z e.1; let b := LayersFamily.modulus fun i => z i (e.1 i)
-  have eq : D*b=allProd z := recovery z e.1
-  have cop := (Nat.coprime_of_squarefree_mul hs).symm.mul_right (mem_filter.mp hab).2
-  rw [eq] at cop
-  have cp := cop.coprime_dvd_left (show p∣p*e.2.1*T by exact dvd_mul_of_dvd_left (dvd_mul_right ..) _)
-  have cE := cop.coprime_dvd_left (show e.2.1∣p*e.2.1*T by exact dvd_mul_of_dvd_left (dvd_mul_left ..) _)
-  have bounds := mem_product.mp (mem_filter.mp hab).1
-  exact ⟨(Nat.Prime.coprime_iff_not_dvd (Fact.out : p.Prime)).mp cp,hE,cE,o₂,o₃,
-    witness z e.1 p e.2.1 T m e.2.2.1 e.2.2.2 n' _ hE cE g b _ D rfl eq rfl hg hg' o₁ o₂ o₃ o₄ hdiag hq (LayersPaperReturn.leg hU h₁ h₂ bounds.1 bounds.2)⟩
-theorem row (t : Fin K→Fin B) (N U i : ℕ) (s : ℕ×ℕ) (A : Finset ℕ) (j : Fin K)
-    (z : Fin K→Fin (length N+1)→ℕ) (p T m n' : ℕ) [Fact p.Prime] (g : Basis)
-    (hU : 1≤U) (hq : 0<g.q) (hT : 0<T) (h32 : 32<p) (hp : p∈profile K B N t j)
-    (pr : ∀ i,∀ q∈profile K B N t i,Nat.Prime q) (apart : ∀ i j,i≠j→Disjoint (profile K B N t i) (profile K B N t j))
-    (hz : ∀ i j,z i j∈profile K B N t i) (hinj : ∀ i,Function.Injective (z i))
-    (good : (((g.c:ℝ)/g.q:ℝ):LayersPaperBadArcs.Circle)∉bad (possibilities t N j z) T (100*Real.exp (-scale t N j)))
-    (S : Finset (Entry K (length N))) :
-    ((S.filter (valid t N U i s A j z p T m n' g)).card:ℝ)/(length N+1)^K≤1/(length N+1:ℝ)^K := by
-  let R := S.filter (valid t N U i s A j z p T m n' g)
-  have hδ : 2*16/(p:ℝ)<100*Real.exp (-scale t N j) := by
-    have h : Real.exp (scale t N j)<(p:ℝ) := by
-      simpa [LayersNarrow.edgeN,scale,indexExp] using ((Nat.floor_lt (Real.exp_pos _).le).mp (mem_Ioc.mp (mem_filter.mp hp).1).1)
-    rw [Real.exp_neg,div_eq_mul_inv]
-    have hh := one_div_le_one_div_of_le (Real.exp_pos _) h.le
-    rw [one_div,one_div] at hh
-    nlinarith only [hh,inv_pos.mpr (Real.exp_pos (scale t N j))]
-  have hr : R.card≤1 := by
-    by_cases h : R.Nonempty
-    · have wf (e) (he : e∈R) := data hq hU (mem_filter.mp he).2
-      exact bound t N j z p T g hT pr apart hz hinj (wf _ h.choose_spec).1 h32 hδ good R (fun e he => (wf _ he).2)
-    · simp [not_nonempty_iff_eq_empty.mp h]
-  exact div_le_div_of_nonneg_right (by exact_mod_cast hr) (by positivity)
-end LayersPaperReturnRow
-end
-
-section
-open Filter Finset
-namespace LayersPaperUniformSaving
-open LayersPaperUniformRoot LayersPaperCenter LayersScale
-def Saving (K u : ℕ) : Prop := ∀ b : ℕ,∀ t : Fin K→Fin b,∀ᶠ n : ℕ in atTop,
-    ∀ i∈range (Nat.log 2 (n+2)+1),∀ v : ℝ, |v|≤((n:ℝ)+3)^10 → ∀ s∈LayersMellinEnergy.indices n (U n),
-    ‖momentEntry n t i (Q u n) s v‖≤((n:ℝ)*2^i)/(16*(1+Real.log n)^16)
-theorem transfer {K u : ℕ} (hk : 0<K) (h : Saving K u) : LayersPaperMinorRoot.Saving K u := by
-  intro b t; filter_upwards [exact_entry u hk t,h b t] with n he hs i hi v hv s h
-  rw [he]; exact hs i hi v hv s h
-end LayersPaperUniformSaving
-end
-
 
 section
 open Finset Complex
@@ -24876,7 +19961,7 @@ theorem single (P : Finset ℕ) (w : List ℕ) :
   | nil => simp [mass]
   | cons a w ih =>
     change atom P a*mass (atom P) w=_
-    simp [ih,atom,one_div,div_eq_mul_inv,pow_succ,mul_assoc,mul_comm,mul_left_comm]
+    simp [ih,atom,div_eq_mul_inv,pow_succ,mul_assoc,mul_comm,mul_left_comm]
 theorem weight {K J : ℕ} (P : Fin K→Finset ℕ) (w : Fin K→List ℕ) (hw : ∀ i,(w i).length=J) :
     prob P w=(divisor w:ℝ)⁻¹*(vol P)⁻¹^J := by
   simp [prob,single,hw,divisor,vol,prod_mul_distrib,prod_inv_distrib,prod_pow]
@@ -25043,22 +20128,6 @@ noncomputable def outer {K b : ℕ} (n : ℕ) (t : Fin K→Fin b) (l : ℕ) : �
 noncomputable def avgDen (K J : ℕ) : ℝ := ((J+1:ℝ)^K)^2
 noncomputable def operator {K b : ℕ} (n : ℕ) (t : Fin K→Fin b) (i q l : ℕ) (s : ℕ×ℕ) (S : Finset (Choice K (length n))) :=
   ((outer n t l*avgDen K (length n):ℝ):ℂ)⁻¹ • block n t i q l s S
-theorem actual_edge {K b : ℕ} (n : ℕ) (t : Fin K→Fin b) (i q l : ℕ) (e : Choice K (length n)) (x y : ℕ×ℕ)
-    (hv : vol (profile K b n t)≠0) :
-    let r := LayersPaperTupleEdges.read (moved e)
-    ((outer n t l*avgDen K (length n):ℝ):ℂ)⁻¹ * kernel n t i q e x y =
-      (((vol (profile K b n t))⁻¹*((2:ℝ)^l/(divisorOf e:ℝ))/avgDen K (length n):ℝ):ℂ)*
-      (LayersSmoothProduct.w i r.1.1:ℂ)*(LayersSmoothProduct.w i r.1.2:ℂ)*
-        LayersPaperPhysicalRect.geo (2^i) q r.1.1 r.1.2 (divisorOf e) x y := by
-  dsimp only
-  unfold kernel
-  dsimp only
-  rw [normalization (J:=length n) _ _ (fun _ => List.length_ofFn) hv (pow_ne_zero l (by decide : (2:ℕ)≠0))]
-  unfold outer divisorOf
-  push_cast
-  have hc : (vol (profile K b n t):ℂ)≠0 := by exact_mod_cast hv
-  field_simp
-  <;> ring
 theorem frozen {K b : ℕ} (u : ℕ) (hk : 0<K) (t : Fin K→Fin b) :
     ∀ᶠ n : ℕ in atTop,∀ i s v,
     let S := choices (profile K b n t) (length n) (live (box K b n t) i)
@@ -25075,24 +20144,6 @@ theorem frozen {K b : ℕ} (u : ℕ) (hk : 0<K) (t : Fin K→Fin b) :
   unfold avgDen;push_cast;field_simp
 end LayersPaperNormalizedBlock
 end
-
-section
-open Filter Finset
-namespace LayersPaperNormalizedBlock
-open LayersPaperGram LayersPaperPhysicalSlice LayersScale LayersNarrowRoot LayersFamily LayersPaperListWeight LayersPaperCenter LayersPaperSliceOperator LayersBand
-def Saving (K u : ℕ) : Prop := ∀ b : ℕ,∀ t : Fin K→Fin b,∀ᶠ n : ℕ in atTop,
-    ∀ i∈range (Nat.log 2 (n+2)+1),∀ v : ℝ,|v|≤((n:ℝ)+3)^10 → ∀ s∈LayersMellinEnergy.indices n (U n),
-    let S := choices (profile K b n t) (length n) (live (box K b n t) i)
-    ‖∑ l∈S.image level,
-      let E := S.filter (fun e => level e=l)
-      let f := vec n t i l s v E
-      (outer n t l:ℂ)*inner ℂ f (operator n t i (Q u n) l s E f)‖≤((n:ℝ)*2^i)/(16*(1+Real.log n)^16)
-theorem saving {K u : ℕ} (hk : 0<K) (h : Saving K u) : LayersPaperMinorRoot.Saving K u := by
-  intro b t;filter_upwards [frozen u hk t,h b t] with n he hs i hi v hv s h
-  rw [he];exact hs i hi v hv s h
-end LayersPaperNormalizedBlock
-end
-
 
 section
 open Finset Complex
@@ -25117,43 +20168,9 @@ theorem pair (f g : ι→ℂ) :
 noncomputable def energy (f : ι→ℂ) : ℝ := ∑ i,‖f i‖^2
 theorem variance (f : ι→ℂ) : energy f=Fintype.card ι*‖mean f‖^2+energy (fluct f) := by
   have h := congrArg Complex.re (pair f f)
-  simp only [mul_assoc,Complex.conj_mul',←Complex.ofReal_mul,Nat.cast_ofNat,Complex.re_sum,Complex.ofReal_re] at h
+  simp only [mul_assoc,Complex.conj_mul',Complex.re_sum] at h
   simpa [energy,←Complex.ofReal_pow,Complex.mul_re] using h
-theorem mean_bound (f : ι→ℂ) : (Fintype.card ι:ℝ)*‖mean f‖^2≤energy f := by
-  rw [variance f]; exact le_add_of_nonneg_right (sum_nonneg fun _ _ => sq_nonneg _)
 end LayersPaperLineSplit
-end
-
-section
-open Finset Complex
-open scoped Classical
-namespace LayersPaperLineDamping
-open LayersPaperLineSplit LayersPaperSymmetric
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-noncomputable def damp (l : ι) (f : ι→ℂ) (i : ι) := if i=l then (4:ℂ)⁻¹*f i else f i
-theorem exact_loss (l : ι) (f : ι→ℂ) : energy (damp l f)=energy f-15/16*‖f l‖^2 := by
-  unfold energy
-  rw [←sum_erase_add _ _ (mem_univ l),←sum_erase_add (univ:Finset ι) (fun i => ‖f i‖^2) (mem_univ l)]
-  have h : (∑ i∈univ.erase l,‖damp l f i‖^2)=∑ i∈univ.erase l,‖f i‖^2 := sum_congr rfl fun i hi => by simp [damp,(mem_erase.mp hi).1]
-  rw [h]; simp [damp,norm_mul];ring
-theorem normalized (l : ι) (f : ι→ℂ) :
-    (Fintype.card ι:ℝ)*‖mean (damp l f)‖^2 + energy (fluct (damp l f))+
-      3*‖fluct (damp l f) l‖^2 ≤ (1+6/(Fintype.card ι:ℝ))*energy f := by
-  rw [←variance,exact_loss]
-  have hm := mean_bound (damp l f)
-  rw [exact_loss] at hm
-  have q : (0:ℝ)<Fintype.card ι := by exact_mod_cast Fintype.card_pos
-  have hm' : ‖mean (damp l f)‖^2≤energy f/(Fintype.card ι:ℝ) := (le_div_iff₀ q).mpr (by nlinarith only [hm,sq_nonneg ‖f l‖])
-  have ht := norm_sub_le (damp l f l) (mean (damp l f))
-  change ‖fluct (damp l f) l‖≤_ at ht
-  simp only [damp,ite_true,norm_mul,norm_inv] at ht
-  norm_num at ht
-  have hs := pow_le_pow_left₀ (norm_nonneg _) ht 2
-  have help := sq_nonneg (‖f l‖/4-‖mean (damp l f)‖)
-  have eq : (6/(Fintype.card ι:ℝ))*energy f=6*(energy f/Fintype.card ι) := by ring
-  rw [add_mul,one_mul,eq]
-  nlinarith only [hs,help,hm',sq_nonneg ‖f l‖]
-end LayersPaperLineDamping
 end
 
 section
@@ -25178,34 +20195,7 @@ noncomputable def edge (a b s t : Option ι) : ℂ :=
   | some i,none,none,some j | none,some i,some j,none => if i=j then unitMass ι else 0
   | some i,some j,none,none => if i=j then unitMass ι else 0
   | _,_,_,_ => 0
-theorem contract (a b : Option ι) (f g : ι→ℂ) :
-    unitMass ι*(∑ x,allow a x*allow b x*conj (f x)*g x)=
-    ∑ s,∑ t,edge a b s t*conj (component a s f)*component b t g := by
-  classical
-  have h : (Fintype.card ι:ℂ)≠0 := by exact_mod_cast Fintype.card_ne_zero
-  cases a with
-  | none =>
-    cases b with
-    | none =>
-      simp only [allow,Option.isNone_none,true_or,ite_true,one_mul,Fintype.sum_option,edge,component]
-      simp only [ite_mul,zero_mul,mul_ite,mul_zero,sum_ite_eq,sum_ite_eq',mem_univ,ite_true,sum_const_zero,add_zero,zero_add,one_mul]
-      rw [pair, mul_add,mul_sum]
-      simp_rw [←mul_assoc]
-      simp [unitMass,h,←mul_assoc]
-    | some b =>
-      simp [allow,Fintype.sum_option,component,edge,ite_mul,mul_ite,fluct,map_sub];ring
-  | some a =>
-    cases b with
-    | none => simp [allow,Fintype.sum_option,component,edge,ite_mul,mul_ite,fluct,map_sub];ring
-    | some b =>
-      by_cases he : a=b
-      · subst b; simp [allow,Fintype.sum_option,component,edge,ite_mul,mul_ite,mul_assoc]
-      · simp [allow,Fintype.sum_option,component,edge,ite_mul,mul_ite,he]
 def delta (x j : ι) : ℂ := if j=x then 1 else 0
-theorem entry (a b : Option ι) (x y : ι) :
-    (∑ s,∑ t,edge a b s t*conj (component a s (delta x))*component b t (delta y))=
-    if x=y then unitMass ι*allow a x*allow b x else 0 := by
-  rw [←contract]; by_cases he : x=y <;> simp_all [delta,mul_ite,ite_mul,mul_assoc,eq_comm]
 end LayersPaperLineEdge
 end
 
@@ -25218,132 +20208,8 @@ variable {I : Type*} [Fintype I] [DecidableEq I] {L : I→Type*}
 variable [∀ i,Fintype (L i)] [∀ i,DecidableEq (L i)] [∀ i,Nonempty (L i)]
 abbrev Tags (L : I→Type*) := ∀ i,Option (L i)
 noncomputable def coeff (a s : Tags L) (x : ∀ i,L i) := ∏ i,component (a i) (s i) (delta (x i))
-noncomputable def matrix (a b s t : Tags L) := ∏ i,edge (a i) (b i) (s i) (t i)
-noncomputable def density (a b : Tags L) (x : ∀ i,L i) := ∏ i,unitMass (L i)*allow (a i) (x i)*allow (b i) (x i)
-theorem entryProd (a b : Tags L) (x y : ∀ i,L i) :
-    (∑ s,∑ t,matrix a b s t*conj (coeff a s x)*coeff b t y)=if x=y then density a b x else 0 := by
-  classical
-  let H (i : I) (s t : Option (L i)) := edge (a i) (b i) s t*conj (component (a i) s (delta (x i)))*component (b i) t (delta (y i))
-  have combine : (∏ i,∑ s,∑ t,H i s t)=∑ s : Tags L,∑ t : Tags L,∏ i,H i (s i) (t i) := by
-    rw [Fintype.prod_sum]; apply sum_congr rfl; intro s _; exact Fintype.prod_sum ..
-  simp only [matrix,coeff,map_prod,←prod_mul_distrib]
-  change (∑ s : Tags L,∑ t : Tags L,∏ i,H i (s i) (t i))=_
-  rw [←combine]; simp_rw [H,entry]
-  by_cases h : x=y
-  · subst y; simp [density]
-  · obtain ⟨i,hi⟩ := Function.ne_iff.mp h
-    rw [if_neg h]; exact prod_eq_zero (mem_univ i) (if_neg hi)
 noncomputable def liftVec (a s : Tags L) (F : (∀ i,L i)→ℂ) := ∑ x,coeff a s x*F x
-theorem exact_form (a b : Tags L) (F G : (∀ i,L i)→ℂ) :
-    (∑ s,∑ t,matrix a b s t*conj (liftVec a s F)*liftVec b t G)=
-    ∑ x,density a b x*conj (F x)*G x := by
-  classical
-  unfold liftVec
-  simp only [map_sum,map_mul,mul_sum,sum_mul]
-  conv_lhs => enter [2,s]; rw [sum_comm]; enter [2,y]; rw [sum_comm]
-  rw [sum_comm]
-  apply sum_congr rfl; intro y _
-  conv_lhs => enter [2,s]; rw [sum_comm]
-  rw [sum_comm]
-  have each (x : ∀ i,L i) : (∑ s,∑ t,matrix a b s t*(conj (coeff a s x)*conj (F x))*(coeff b t y*G y))=
-      (if x=y then density a b x else 0)*conj (F x)*G y := by
-    rw [←entryProd, sum_mul,sum_mul]; apply sum_congr rfl; intro s _
-    rw [sum_mul,sum_mul]; apply sum_congr rfl; intro t _;ring
-  conv_lhs => enter [2,t]; rw [sum_comm]
-  rw [sum_comm]
-  conv_lhs => enter [2,x]; rw [sum_comm]
-  simp_rw [each]; simp [ite_mul]
 end LayersPaperTensorEdge
-end
-
-section
-open Finset
-open scoped Classical
-namespace LayersPaperSievedFrames
-open ErdosStraus.RoughEstimates
-variable {ι α β : Type*} [DecidableEq ι]
-noncomputable def value (A : Finset α) (w : α→ℝ) (P : Finset ι) (H : α→ι→ℝ) :=
-  ∑ x∈A,w x*∏ p∈P,(1-H x p)
-noncomputable def moment (A : Finset α) (w : α→ℝ) (S : Finset ι) (H : α→ι→ℝ) :=
-  ∑ x∈A,w x*∏ p∈S,H x p
-noncomputable def rank (A : Finset α) (w : α→ℝ) (P : Finset ι) (H : α→ι→ℝ) (k : ℕ) :=
-  ∑ S∈P.powersetCard k,moment A w S H
-noncomputable def trunc (A : Finset α) (w : α→ℝ) (P : Finset ι) (H : α→ι→ℝ) (k : ℕ) :=
-  ∑ j∈range (k+1),(-1:ℝ)^j*rank A w P H j
-theorem rank_eq (A : Finset α) (w : α→ℝ) (P : Finset ι) (H : α→ι→ℝ) (k : ℕ) :
-    rank A w P H k=∑ x∈A,w x*elementary P (H x) k := by
-  simp only [rank,moment,elementary,mul_sum];rw [sum_comm]
-theorem trunc_err (A : Finset α) (w : α→ℝ) (P : Finset ι) (H : α→ι→ℝ) (k : ℕ)
-    (hw : ∀ x∈A,0≤w x) (hH : ∀ x∈A,∀ p∈P,0≤H x p ∧ H x p≤1) :
-    |trunc A w P H k-value A w P H|≤rank A w P H (k+1) := by
-  have e : trunc A w P H k=∑ x∈A,w x*truncation P (H x) k := by
-    simp only [trunc,rank_eq,truncation,mul_sum];rw [sum_comm]
-    apply sum_congr rfl;intro x _;apply sum_congr rfl;intros;ring
-  rw [e,value,←sum_sub_distrib,rank_eq]
-  apply (abs_sum_le_sum_abs ..).trans; apply sum_le_sum; intro x hx
-  rw [←mul_sub,abs_mul,abs_of_nonneg (hw x hx)]
-  apply mul_le_mul_of_nonneg_left _ (hw x hx)
-  obtain ⟨h₁,h₂⟩ := bonferroni P (H x) (hH x hx) k
-  rwa [←abs_of_nonneg h₁,abs_mul,abs_pow,abs_neg,abs_one,one_pow,one_mul] at h₂
-theorem transfer (A : Finset α) (w : α→ℝ) (B : Finset β) (v : β→ℝ) (P : Finset ι)
-    (H : α→ι→ℝ) (G : β→ι→ℝ) (k : ℕ) (loss : Finset ι→ℝ) (h : ι→ℝ)
-    (hw : ∀ x∈A,0≤w x) (hv : ∀ x∈B,0≤v x)
-    (hH : ∀ x∈A,∀ p∈P,0≤H x p ∧ H x p≤1) (hG : ∀ x∈B,∀ p∈P,0≤G x p ∧ G x p≤1)
-    (hl : ∀ S⊆P,S.card≤k+1 → |moment A w S H-moment B v S G|≤loss S)
-    (hh : ∀ p∈P,0≤h p) (hideal : ∀ S∈P.powersetCard (k+1), moment B v S G≤∏ p∈S,h p) :
-    |value A w P H-value B v P G|≤
-    (∑ j∈range (k+2),∑ S∈P.powersetCard j,loss S)+2*(∑ p∈P,h p)^(k+1)/(k+1).factorial := by
-  let E := fun j => ∑ S∈P.powersetCard j,loss S
-  have r (j : ℕ) (hj : j≤k+1) : |rank A w P H j-rank B v P G j|≤E j := by
-    unfold rank;rw [←sum_sub_distrib];apply (abs_sum_le_sum_abs ..).trans
-    exact sum_le_sum (fun S hS => hl S (mem_powersetCard.mp hS).1 ((mem_powersetCard.mp hS).2.le.trans hj))
-  have tt : |trunc A w P H k-trunc B v P G k|≤∑ j∈range (k+1),E j := by
-    unfold trunc;rw [←sum_sub_distrib];apply (abs_sum_le_sum_abs ..).trans
-    apply sum_le_sum;intro j hj
-    simpa only [←mul_sub,abs_mul,abs_pow,abs_neg,abs_one,one_pow,one_mul] using r j (Nat.le_of_lt (mem_range.mp hj))
-  have rb : rank B v P G (k+1)≤(∑ p∈P,h p)^(k+1)/(k+1).factorial :=
-    (sum_le_sum hideal).trans (elementary_le_sum_pow_div_factorial P h hh _)
-  have ra := (le_abs_self _).trans (r (k+1) le_rfl)
-  have tA := trunc_err A w P H k hw hH
-  have tB := trunc_err B v P G k hv hG
-  have a := abs_sub_le (value A w P H) (trunc A w P H k) (value B v P G)
-  have b := abs_sub_le (trunc A w P H k) (trunc B v P G k) (value B v P G)
-  rw [abs_sub_comm (trunc A w P H k) (value A w P H)] at tA
-  change _≤(∑ j∈range (k+1+1),E j)+_
-  rw [sum_range_succ,mul_div_assoc]
-  linarith only [a,b,tA,tB,ra,rb,tt]
-end LayersPaperSievedFrames
-end
-
-section
-open Finset Filter
-open scoped Classical
-namespace LayersPaperLineBudget
-open LayersNarrow LayersPaperListWeight ErdosStraus.PrimeEstimates.Mertens
-theorem product {K B : ℕ} (t : Fin K→Fin B) (c : ℝ) (hc : 0≤c) :
-    ∀ᶠ n : ℕ in atTop,∀ S⊆univ.biUnion (profile K B n t), (∏ p∈S, (1+c/((p:ℝ)+1)))≤Real.exp (c*K) := by
-  have upper (i : Fin K) := reciprocal_upper (exponent (idx K B i (t i))) ((by norm_num : (0:ℝ)<11/100).trans (exponent_bounds _).1)
-  filter_upwards [Filter.eventually_all.mpr upper,cells_apart K B] with n hn hap S hs
-  let P := profile K B n t
-  have add (p : ℕ) (hp : p∈univ.biUnion P) : c/((p:ℝ)+1)≤c/p := by
-    obtain ⟨i,_,hi⟩ := mem_biUnion.mp hp
-    have hpr : Nat.Prime p := (mem_filter.mp hi).2
-    exact div_le_div_of_nonneg_left hc (by exact_mod_cast hpr.pos) (by linarith)
-  calc
-    _ ≤ ∏ p∈S,Real.exp (c/((p:ℝ)+1)) := by
-      apply Finset.prod_le_prod₀ (fun _ _ => by positivity) (fun p _ => by simpa [add_comm] using Real.add_one_le_exp (c/((p:ℝ)+1)))
-    _ = Real.exp (∑ p∈S,c/((p:ℝ)+1)) := by rw [Real.exp_sum]
-    _ ≤ _ := by
-      apply Real.exp_le_exp.mpr
-      calc
-        _ ≤ ∑ p∈univ.biUnion P,c/p := (sum_le_sum (fun p hp => add p (hs hp))).trans (sum_le_sum_of_subset_of_nonneg hs (fun _ _ _ => by positivity))
-        _ = ∑ i,∑ p∈P i,c/p := sum_biUnion (fun i _ j _ hij => hap i (t i) j (t j) (fun he => hij (congrArg Prod.fst he)))
-        _ ≤ ∑ _i : Fin K,c*1 := by
-          apply sum_le_sum;intro i _
-          simp_rw [div_eq_mul_one_div c,←mul_sum]
-          exact mul_le_mul_of_nonneg_left (hn i) hc
-        _ = _ := by simp [mul_comm]
-end LayersPaperLineBudget
 end
 
 section
@@ -25367,14 +20233,14 @@ theorem binary {X Y Z W : Type*} [Fintype X] [Fintype Y] [Fintype Z] [Fintype W]
   rw [Fintype.sum_prod_type,Fintype.sum_prod_type]
   simp only [e]
   calc
-    _ = ∑ w,s w*(∑ y,v y*‖act A (T w) y‖^2) := by rw [sum_comm];simp [mul_sum,mul_left_comm,mul_assoc,mul_comm]
+    _ = ∑ w,s w*(∑ y,v y*‖act A (T w) y‖^2) := by rw [sum_comm];simp [mul_sum,mul_left_comm,mul_assoc]
     _ ≤ ∑ w,s w*(C*mass u (T w)) := sum_le_sum fun w _ => mul_le_mul_of_nonneg_left (ha (T w)) (hs w)
     _ = C*∑ x,u x*mass s (act B (fun z => F (x,z))) := by
-      simp only [mass,T,mul_sum];rw [sum_comm];simp [mul_left_comm,mul_comm,mul_assoc]
+      simp only [mass,T,mul_sum];rw [sum_comm];simp [mul_left_comm]
     _ ≤ C*∑ x,u x*(D*mass r (fun z => F (x,z))) := by
       apply mul_le_mul_of_nonneg_left _ hc
       exact sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (hb _) (hu x)
-    _ = _ := by simp [mass,mul_sum,mul_left_comm,mul_assoc,mul_comm]
+    _ = _ := by simp [mass,mul_sum,mul_left_comm,mul_assoc]
 theorem equivBound {X Y Z W : Type*} [Fintype X] [Fintype Y] [Fintype Z] [Fintype W]
     (ex : X ≃ Z) (ey : Y ≃ W) (A : W→Z→ℂ) (u : Z→ℝ) (v : W→ℝ) (C : ℝ)
     (h : Bound (fun y x => A (ey y) (ex x)) (u ∘ ex) (v ∘ ey) C) : Bound A u v C := by
@@ -25406,317 +20272,11 @@ end
 
 section
 open Finset Complex
-open scoped Classical
-namespace LayersPaperDampedTensor
-open LayersPaperLineEdge LayersPaperLineSplit LayersPaperLineDamping LayersPaperTensorNorm LayersPaperSymmetric
-variable {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
-noncomputable def coef (l : ι) (t : Option ι) (x : ι) : ℂ :=
-  let d := if x=l then (4:ℂ)⁻¹ else 1
-  match t with
-  | none => unitMass ι*d
-  | some j => (if j=l then 2 else 1)*((if j=x then 1 else 0)-unitMass ι)*d
-noncomputable def outMass : Option ι→ℝ | none=>Fintype.card ι | some _=>1
-theorem eval (l : ι) (F : ι→ℂ) :
-    act (coef l) F none=mean (damp l F) ∧ ∀ j,act (coef l) F (some j)=(if j=l then (2:ℂ) else 1)*fluct (damp l F) j := by
-  have hh (x : ι) : (if x=l then (4:ℂ)⁻¹ else 1)*F x=damp l F x := by by_cases h : x=l <;> simp [damp,h]
-  constructor
-  · simp only [act,coef,mul_assoc,hh,←mul_sum,unitMass,mean,div_eq_inv_mul]
-  · intro j
-    simp only [act,coef,mul_assoc,hh,←mul_sum]
-    congr 1
-    simp only [sub_mul,sum_sub_distrib,ite_mul,one_mul,zero_mul,sum_ite_eq,mem_univ,ite_true,←mul_sum]
-    simp [fluct,mean,unitMass,div_eq_inv_mul]
-theorem one (l : ι) : Bound (coef l) (fun _ => 1) outMass (1+6/(Fintype.card ι:ℝ)) := by
-  intro F
-  obtain ⟨h,hs⟩ := eval l F
-  unfold mass;rw [Fintype.sum_option];simp only [outMass,h,hs,one_mul,norm_mul,mul_pow]
-  have split (i : ι) (r : ℝ) : ‖if i=l then (2:ℂ) else 1‖^2*r=r+(if i=l then 3*r else 0) := by
-    by_cases h : i=l <;> simp [h] <;> ring
-  simp_rw [split,sum_add_distrib,sum_ite_eq',mem_univ,ite_true]
-  simpa [energy,add_assoc] using normalized l F
-theorem many {k : ℕ} (L : Fin k→Type*) [∀ i,Fintype (L i)] [∀ i,Nonempty (L i)] [∀ i,DecidableEq (L i)]
-    (l : ∀ i,L i) :
-    Bound (fun (s : ∀ i,Option (L i)) (x : ∀ i,L i) => ∏ i,coef (l i) (s i) (x i)) (fun _ => 1)
-      (fun s => ∏ i,outMass (s i)) (∏ i,(1+6/(Fintype.card (L i):ℝ))) := by
-  simpa using LayersPaperTensorNorm.many k L (fun i => Option (L i)) (fun i => coef (l i)) (fun _ _ => (1:ℝ))
-    (fun _ => outMass) _ (by intros;positivity) (fun _ y => by cases y <;> simp [outMass]) (by intros;positivity) (fun i => one (l i))
-end LayersPaperDampedTensor
-end
-
-section
-open Finset Filter Complex
-open scoped Classical
-namespace LayersPaperProfileTensor
-open LayersPaperDampedTensor LayersPaperTensorNorm LayersPaperListWeight
-theorem bound {K B : ℕ} (t : Fin K→Fin B) :
-    ∀ᶠ n : ℕ in atTop,∀ S⊆univ.biUnion (profile K B n t),
-    let e := S.equivFin.symm
-    ∀ h : ∀ p∈S,Nat.Prime p,
-    letI (i : Fin S.card) : NeZero ((e i):ℕ) := ⟨(h _ (e i).2).ne_zero⟩
-    let L := fun i : Fin S.card => Option (ZMod ((e i):ℕ))
-    ∀ l : ∀ i,L i,Bound (fun (s : ∀ i,Option (L i)) (x : ∀ i,L i) => ∏ i,coef (l i) (s i) (x i))
-      (fun _ => 1) (fun s => ∏ i,outMass (s i)) (Real.exp (6*K)) := by
-  filter_upwards [LayersPaperLineBudget.product t 6 (by norm_num)] with n hh S hS
-  let e := S.equivFin.symm
-  dsimp only
-  intro hp
-  letI (i : Fin S.card) : NeZero ((e i):ℕ) := ⟨(hp _ (e i).2).ne_zero⟩
-  let L := fun i : Fin S.card => Option (ZMod ((e i):ℕ))
-  intro l F
-  apply (LayersPaperDampedTensor.many L l F).trans
-  apply mul_le_mul_of_nonneg_right _ (sum_nonneg fun _ _ => by positivity)
-  have he := Equiv.prod_comp e (fun x : S => (1+6/((x:ℝ)+1):ℝ))
-  have hc (i) : Fintype.card (L i)=((e i):ℕ)+1 := by simp [L]
-  simp_rw [hc,Nat.cast_add,Nat.cast_one]
-  exact (he.trans (Finset.prod_attach S (fun p : ℕ => 1+6/((p:ℝ)+1)))).le.trans (hh S hS)
-end LayersPaperProfileTensor
-end
-
-section
-open Finset Complex
-open scoped Classical ComplexConjugate
-namespace LayersPaperLineSynthesis
-open LayersPaperLineSplit LayersPaperLineDamping LayersPaperSymmetric
-variable {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
-noncomputable def boost (l : ι) (b : ι→ℂ) (i : ι) := if i=l then 2*b i else b i
-noncomputable def synth (l : ι) (a : ℂ) (b : ι→ℂ) (i : ι) := a+fluct (boost l b) i
-noncomputable def cost (a : ℂ) (b : ι→ℂ) := (Fintype.card ι:ℝ)*‖a‖^2+energy b
-theorem boost_mass (l : ι) (b : ι→ℂ) : energy (boost l b)=energy b+3*‖b l‖^2 := by
-  unfold energy
-  rw [←sum_erase_add _ _ (mem_univ l),←sum_erase_add (univ:Finset ι) (fun i => ‖b i‖^2) (mem_univ l)]
-  have h : (∑ i∈univ.erase l,‖boost l b i‖^2)=∑ i∈univ.erase l,‖b i‖^2 := sum_congr rfl fun i hi => by simp [boost,(mem_erase.mp hi).1]
-  rw [h];simp [boost,norm_mul];ring
-theorem synth_energy (l : ι) (a : ℂ) (b : ι→ℂ) : energy (synth l a b)=
-    (Fintype.card ι:ℝ)*‖a‖^2+energy (boost l b)-(Fintype.card ι:ℝ)*‖mean (boost l b)‖^2 := by
-  have hq : (Fintype.card ι:ℂ)≠0 := by exact_mod_cast Fintype.card_ne_zero
-  have h : mean (synth l a b)=a := by simp [mean,synth,sum_add_distrib,total]
-  have hc : fluct (synth l a b)=fluct (boost l b) := by ext i; simp [fluct,h,synth,mean,sum_add_distrib,sum_sub_distrib] <;> field_simp <;> ring
-  have e := variance (synth l a b); rw [h,hc] at e; linarith only [e,variance (boost l b)]
-theorem slack (l : ι) (a : ℂ) (b : ι→ℂ) (hq : 16≤Fintype.card ι) :
-    energy (damp l (synth l a b))≤(1+16/(Fintype.card ι:ℝ))*cost a b := by
-  let A := ‖a‖; let X := ‖synth l a b l‖; let M := ‖mean (boost l b)‖; let V := ‖b l‖
-  have hx : 2*V≤X+A+M := by
-    have e : 2*b l=synth l a b l-a+mean (boost l b) := by simp [synth,fluct,boost]
-    have h := (norm_add_le (synth l a b l-a) (mean (boost l b))).trans (add_le_add (norm_sub_le ..) le_rfl)
-    rw [←e,norm_mul] at h
-    simpa [V,X,A,M] using h
-  have hV : 0≤V := norm_nonneg _
-  have e := pow_le_pow_left₀ (mul_nonneg (by norm_num : (0:ℝ)≤2) hV) hx 2
-  have small : 3*V^2≤15/16*X^2+16*(A^2+M^2) := by
-    nlinarith only [e,sq_nonneg (X-4*(A+M)),sq_nonneg (A-M),sq_nonneg A,sq_nonneg M]
-  let q : ℝ := Fintype.card ι
-  have hq' : 16≤q := by dsimp [q]; exact_mod_cast hq
-  have qpos : 0<q := by linarith
-  have epos : 0≤energy b := sum_nonneg fun _ _ => sq_nonneg _
-  rw [exact_loss,synth_energy,boost_mass]
-  change q*A^2+(energy b+3*V^2)-q*M^2-15/16*X^2≤(1+16/q)*(q*A^2+energy b)
-  have e' : (16/q)*(q*A^2)=16*A^2 := by field_simp
-  rw [add_mul,one_mul,mul_add,e']
-  nlinarith only [small,mul_le_mul_of_nonneg_right hq' (sq_nonneg M),mul_nonneg (show 0≤16/q by positivity) epos]
-end LayersPaperLineSynthesis
-end
-
-section
-open Finset Complex
-open scoped Classical ComplexConjugate
-namespace LayersPaperMarkedPair
-open LayersPaperLineSynthesis LayersPaperLineSplit LayersPaperLineDamping LayersPaperSymmetric
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-noncomputable def mark (l : ι) (c : ℝ) (a : ℂ) (b : ι→ℂ) (i : ι) := a+(c:ℂ)*fluct (boost l b) i
-noncomputable def form (l : ι) (c d : ℝ) (a a' : ℂ) (b b' : ι→ℂ) :=
-  ∑ i∈univ.erase l,conj (mark l c a b i)*mark l d a' b' i
-theorem difference (l : ι) (c d : ℝ) (h : c*d=1) (a a' : ℂ) (b b' : ι→ℂ) :
-    form l c d a a' b b'-form l 1 1 a a' b b'=
-      -(d-1:ℂ)*conj a*fluct (boost l b') l-(c-1:ℂ)*conj (fluct (boost l b) l)*a' := by
-  have sum₁ (b : ι→ℂ) : (∑ i∈univ.erase l,fluct (boost l b) i)= -fluct (boost l b) l := by
-    have e := sum_erase_add (univ:Finset ι) (fun i => fluct (boost l b) i) (mem_univ l)
-    rw [total] at e;linear_combination e
-  have sum₂ := congrArg (starRingEnd ℂ) (sum₁ b)
-  simp only [map_sum,map_neg] at sum₂
-  have hc : (c:ℂ)*d=1 := by exact_mod_cast h
-  unfold form;rw [←sum_sub_distrib]
-  calc
-    _ = ∑ i∈univ.erase l, ((d-1:ℂ)*conj a*fluct (boost l b') i+
-            (c-1:ℂ)*conj (fluct (boost l b) i)*a') := by
-      apply sum_congr rfl;intro i _;simp only [mark,map_add,map_mul,Complex.conj_ofReal,Complex.ofReal_one,one_mul]
-      linear_combination conj (fluct (boost l b) i)*fluct (boost l b') i*hc
-    _ = _ := by rw [sum_add_distrib,←mul_sum,←sum_mul,←mul_sum,sum₁,sum₂];ring
-theorem zero_mark (l : ι) (a a' : ℂ) (b b' : ι→ℂ) :
-    2*‖form l 1 1 a a' b b'‖≤energy (damp l (synth l a b))+energy (damp l (synth l a' b'))-
-      (‖synth l a b l‖^2+‖synth l a' b' l‖^2)/16 := by
-  let f := synth l a b;let g := synth l a' b'
-  have e : form l 1 1 a a' b b'=∑ i∈univ.erase l,conj (f i)*g i := by simp [form,mark,f,g,synth]
-  have u (v : ι→ℂ) : (∑ i∈univ.erase l,‖v i‖^2)=energy v-‖v l‖^2 := by
-    have h := sum_erase_add (univ:Finset ι) (fun i => ‖v i‖^2) (mem_univ l)
-    unfold energy;linarith only [h]
-  rw [e,exact_loss,exact_loss]
-  have bound := mul_le_mul_of_nonneg_left (norm_sum_le (univ.erase l) (fun i => conj (f i)*g i)) (by norm_num : (0:ℝ)≤2)
-  rw [mul_sum] at bound
-  have point (i : ι) : 2*‖conj (f i)*g i‖≤‖f i‖^2+‖g i‖^2 := by rw [norm_mul,Complex.norm_conj];nlinarith [sq_nonneg (‖f i‖-‖g i‖)]
-  have h := bound.trans (sum_le_sum fun i _ => point i)
-  rw [sum_add_distrib,u,u] at h
-  change _≤energy f-15/16*‖f l‖^2+(energy g-15/16*‖g l‖^2)-(‖f l‖^2+‖g l‖^2)/16
-  linarith only [h]
-end LayersPaperMarkedPair
-end
-
-section
-open Finset Complex
-open scoped Classical ComplexConjugate
-namespace LayersPaperMarkedBound
-open LayersPaperMarkedPair LayersPaperLineSynthesis LayersPaperLineSplit LayersPaperLineDamping
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-theorem bilinear (l : ι) (c d : ℝ) (h : c*d=1) (hc : |c-1|≤1) (hd : |d-1|≤1)
-    (a a' : ℂ) (b b' : ι→ℂ) (hq : 16≤Fintype.card ι) :
-    2*‖form l c d a a' b b'‖ ≤ (1+34/(Fintype.card ι:ℝ))*(cost a b+cost a' b') := by
-  let X := ‖synth l a b l‖;let Y := ‖synth l a' b' l‖
-  have fluctBound (u : ℂ) (v : ι→ℂ) : ‖fluct (boost l v) l‖≤‖synth l u v l‖+‖u‖ := by
-    have e : fluct (boost l v) l=synth l u v l-u := by simp [synth]
-    simpa only [e] using norm_sub_le (synth l u v l) u
-  have co (c : ℝ) (hh : |c-1|≤1) : ‖(c-1:ℂ)‖≤1 := by simpa [←Complex.ofReal_one,←Complex.ofReal_sub] using hh
-  have de := difference l c d h a a' b b'
-  have dn := norm_sub_le (-(d-1:ℂ)*conj a*fluct (boost l b') l) ((c-1:ℂ)*conj (fluct (boost l b) l)*a')
-  rw [←de] at dn
-  simp only [norm_mul,norm_neg,Complex.norm_conj] at dn
-  have bd : ‖form l c d a a' b b'-form l 1 1 a a' b b'‖≤‖a‖*(Y+‖a'‖)+(X+‖a‖)*‖a'‖ := by
-    apply dn.trans; apply add_le_add
-    · apply mul_le_mul _ (fluctBound ..) (norm_nonneg _) (norm_nonneg _)
-      simpa using mul_le_mul_of_nonneg_right (co d hd) (norm_nonneg a)
-    · apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
-      exact (mul_le_of_le_one_left (norm_nonneg _) (co c hc)).trans (fluctBound ..)
-  have err : 2*‖form l c d a a' b b'-form l 1 1 a a' b b'‖≤(X^2+Y^2)/16+18*(‖a‖^2+‖a'‖^2) := by
-    nlinarith only [bd,sq_nonneg (Y/4-4*‖a‖),sq_nonneg (X/4-4*‖a'‖),sq_nonneg (‖a‖-‖a'‖)]
-  have tri := (norm_add_le (form l c d a a' b b'-form l 1 1 a a' b b') (form l 1 1 a a' b b'))
-  rw [sub_add_cancel] at tri
-  have base := zero_mark l a a' b b'
-  change _≤_-(X^2+Y^2)/16 at base
-  have hq' : (0:ℝ)<Fintype.card ι := by exact_mod_cast Fintype.card_pos
-  have cheap (u : ℂ) (v : ι→ℂ) : ‖u‖^2≤cost u v/(Fintype.card ι:ℝ) := by
-    apply (le_div_iff₀ hq').mpr
-    have pos : 0≤energy v := sum_nonneg fun _ _ => sq_nonneg _
-    dsimp [cost];linarith
-  have s₁ := slack l a b hq; have s₂ := slack l a' b' hq; have p₁ := cheap a b; have p₂ := cheap a' b'
-  simp only [div_eq_mul_inv] at s₁ s₂ p₁ p₂ ⊢
-  linarith only [tri,err,base,s₁,s₂,p₁,p₂]
-end LayersPaperMarkedBound
-end
-
-section
-open Finset
-open scoped Classical ComplexConjugate
-namespace LayersPaperHardMask
-open LayersPaperFrozenEdge LayersPaperLocalLines LayersPaperLatticeBasis LayersPaperLatticeReduction
-open LayersPaperPhysicalMemory LayersPaperOmission
-def hit (p : ℕ) (x : ℤ) : Prop := (p:ℤ)∣x
-theorem pattern (Z U c x y : ℕ) (σ v : ℝ) (h : endpoint Z U σ v c x y≠0)
-    {p : ℕ} (hp : Nat.Prime p) (hz : p≤Z) : p∣x ↔ p∣c := by
-  have e : x.gcd Z.factorial=c := by by_contra hh; simp [endpoint,hh] at h
-  rw [←e];exact ⟨fun hx => Nat.dvd_gcd hx (Nat.dvd_factorial hp.pos hz),fun hg => dvd_trans hg (Nat.gcd_dvd_left ..)⟩
-noncomputable def mask (P : Finset ℕ) (c x : ℕ) : ℂ := if ∀ p∈P,(p∣x ↔ p∣c) then 1 else 0
-theorem keep (P : Finset ℕ) (Z U c x y : ℕ) (σ v : ℝ) (hp : ∀ p∈P,Nat.Prime p ∧ p≤Z) :
-    mask P c x*endpoint Z U σ v c x y=endpoint Z U σ v c x y := by
-  by_cases h : endpoint Z U σ v c x y=0
-  · simp [h]
-  · have e := fun p (hm : p∈P) => pattern Z U c x y σ v h (hp p hm).1 (hp p hm).2
-    rw [mask,if_pos e,one_mul]
-theorem line (g : Basis) (h k : ℤ) (p : ℕ) [Fact p.Prime] :
-    (p:ℤ)∣g.q*h+g.c*k ↔ test (coords (modFrame g p)).1 (h:ZMod p) (k:ZMod p)=0 := by
-  rw [←ZMod.intCast_zmod_eq_zero_iff_dvd,←line_iff];push_cast;rfl
-theorem invariant (P : Finset ℕ) (D i Q Z n U a b : ℕ) (v : ℝ) (p q : ℕ×ℕ) (hp : ∀ r∈P,Nat.Prime r ∧ r≤Z) :
-    conj (mask P (D*b) (D*b*p.1))*mask P (D*a) (D*a*q.1)*edgeTerm D i Q Z n U a b v p q=
-      edgeTerm D i Q Z n U a b v p q := by
-  unfold edgeTerm
-  let x := endpoint Z U (LayersMellinBounds.σ n) v (D*b) (D*b*p.1) q.2
-  let y := endpoint Z U (LayersMellinBounds.σ n) v (D*a) (D*a*q.1) p.2
-  have hx := congrArg (starRingEnd ℂ) (keep P Z U (D*b) (D*b*p.1) q.2 (LayersMellinBounds.σ n) v hp)
-  rw [map_mul] at hx
-  have hy := keep P Z U (D*a) (D*a*q.1) p.2 (LayersMellinBounds.σ n) v hp
-  linear_combination (norm := (dsimp [x,y];ring)) (LayersSmoothProduct.w i a:ℂ)*(LayersSmoothProduct.w i b:ℂ)*LayersPaperMinorEntry.centered (2^i) Q a b (LayersPaperSmoothed.mulIndex p) (LayersPaperSmoothed.mulIndex q)*
-    ((mask P (D*a) (D*a*q.1))*y*hx+conj x*hy)
-end LayersPaperHardMask
-end
-
-section
-open Finset Complex
-open scoped Classical ComplexConjugate
-namespace LayersPaperMarkedMatrix
-open LayersPaperMarkedPair LayersPaperMarkedBound LayersPaperLineSynthesis LayersPaperLineSplit LayersPaperTensorNorm LayersPaperDampedTensor LayersPaperSymmetric LayersPaperLineEdge
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-noncomputable def reg (l : ι) (c : ℝ) (i : ι) : Option ι→ℂ
-  | none => 1
-  | some j => (c:ℂ)*((if j=i then 1 else 0)-unitMass ι)*(if j=l then 2 else 1)
-theorem action (l : ι) (c : ℝ) (F : Option ι→ℂ) (i : ι) :
-    act (reg l c) F i=mark l c (F none) (fun j => F (some j)) i := by
-  simp only [act,Fintype.sum_option,reg,one_mul,mark]
-  congr 1
-  let b := fun j => F (some j)
-  have hb (j : ι) : (if j=l then (2:ℂ) else 1)*F (some j)=boost l b j := by by_cases h : j=l <;>simp [h,b,boost]
-  simp only [mul_assoc,hb,←mul_sum,sub_mul,sum_sub_distrib,ite_mul,one_mul,zero_mul,sum_ite_eq',mem_univ,ite_true]
-  simp [fluct,mean,unitMass,div_eq_inv_mul,←mul_sum,b]
-noncomputable def matrix (l : ι) (c d : ℝ) (s t : Option ι) : ℂ :=
-  (outMass s:ℂ)⁻¹*∑ j∈univ.erase l,conj (reg l c j s)*reg l d j t
-theorem repr (l : ι) (c d : ℝ) (F G : Option ι→ℂ) :
-    (∑ s,(outMass s:ℂ)*conj (F s)*act (matrix l c d) G s)=
-      form l c d (F none) (G none) (fun j => F (some j)) (fun j => G (some j)) := by
-  have hu (s : Option ι) : (outMass s:ℂ)≠0 := by cases s <;> simp [outMass,Fintype.card_ne_zero]
-  unfold form
-  simp_rw [←action]
-  unfold act matrix
-  simp only [map_sum,map_mul,mul_sum,sum_mul]
-  conv_lhs => enter [2,s];rw [sum_comm]
-  rw [sum_comm]
-  apply sum_congr rfl;intro j _
-  conv_rhs => rw [sum_comm]
-  apply sum_congr rfl;intro s _
-  apply sum_congr rfl;intro t _
-  field_simp [hu]
-theorem normBound (l : ι) (c d : ℝ) (h : c*d=1) (hc : |c-1|≤1) (hd : |d-1|≤1) (hq : 16≤Fintype.card ι) :
-    Bound (matrix l c d) outMass outMass ((1+34/(Fintype.card ι:ℝ))^2) := by
-  let C : ℝ := 1+34/(Fintype.card ι:ℝ)
-  have hp : 0<C := by dsimp [C];positivity
-  have bound (F G : Option ι→ℂ) :
-      2*‖∑ s,(outMass s:ℂ)*conj (F s)*act (matrix l c d) G s‖≤C*(mass outMass F+mass outMass G) := by
-    rw [repr];simpa [C,mass,cost,energy,Fintype.sum_option,outMass] using bilinear l c d h hc hd (F none) (G none) (fun j => F (some j)) (fun j => G (some j)) hq
-  intro G
-  let F := act (matrix l c d) G
-  have he (s) : act (matrix l c d) (fun j => (C:ℂ)*G j) s=C*F s := by
-    simp [act,F,mul_sum,mul_add,mul_left_comm]
-  have hb := bound F (fun j => (C:ℂ)*G j)
-  simp_rw [he] at hb
-  have ident : (∑ s,(outMass s:ℂ)*conj (F s)*((C:ℂ)*F s))=((C*mass outMass F:ℝ):ℂ) := by
-    simp only [mass,Complex.ofReal_mul,Complex.ofReal_sum,Complex.ofReal_pow,mul_sum]
-    apply sum_congr rfl;intro s _
-    rw [show (outMass s:ℂ)*conj (F s)*((C:ℂ)*F s)=(C:ℂ)*((outMass s:ℂ)*(conj (F s)*F s)) by ring,Complex.conj_mul']
-  have eF : 0 ≤ mass outMass F := sum_nonneg fun s _ => mul_nonneg (by cases s <;> simp [outMass]) (sq_nonneg _)
-  have eG : mass outMass (fun j => (C:ℂ)*G j)=C^2*mass outMass G := by simp [mass,norm_mul,mul_pow,abs_of_pos hp,mul_sum,mul_add,mul_left_comm]
-  rw [ident,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (mul_nonneg hp.le eF),eG] at hb
-  apply (mul_le_mul_iff_right₀ hp).mp
-  change C*mass outMass F≤C*(C^2*mass outMass G)
-  linarith only [hb]
-end LayersPaperMarkedMatrix
-end
-
-section
-open Finset Complex
 open scoped Classical ComplexConjugate
 namespace LayersPaperFiniteMemory
 open LayersPaperLineSplit LayersPaperLineEdge LayersPaperTensorEdge LayersPaperSymmetric
 variable {I : Type*} [Fintype I] [DecidableEq I] {L : I→Type*} [∀ i,Fintype (L i)] [∀ i,DecidableEq (L i)] [∀ i,Nonempty (L i)]
 def occupied (s : Tags L) := univ.filter fun i => (s i).isSome
-theorem site {ι : Type*} [Fintype ι] [DecidableEq ι] (a b s t : Option ι)
-    (h : edge a b s t≠0) (ht : t.isSome) (hs : ¬s.isSome) : a.isSome ∧ ¬b.isSome := by
-  cases a <;> cases b <;> cases s <;> cases t <;> simp_all [edge]
-theorem support {a b s t : Tags L} (h : LayersPaperTensorEdge.matrix a b s t≠0) :
-    occupied t⊆occupied s ∪ (occupied a \ occupied b) := by
-  intro i hi
-  by_cases hs : i∈occupied s
-  · exact mem_union_left _ hs
-  have nz : edge (a i) (b i) (s i) (t i)≠0 := fun hh => h (prod_eq_zero (mem_univ i) hh)
-  have e := site _ _ _ _ nz (mem_filter.mp hi).2 (fun he => hs (mem_filter.mpr ⟨mem_univ _,he⟩))
-  exact mem_union_right _ (mem_sdiff.mpr ⟨mem_filter.mpr ⟨mem_univ _,e.1⟩,fun h => e.2 (mem_filter.mp h).2⟩)
-theorem count {a b s t : Tags L} (h : LayersPaperTensorEdge.matrix a b s t≠0) :
-    (occupied t).card≤(occupied s).card+(occupied a \ occupied b).card :=
-  (card_le_card (support h)).trans (card_union_le ..)
 theorem proj_site {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (f : ι→ℂ) :
     mean (fluct f)=0 ∧ fluct (fluct f)=fluct f := by
   have e : mean (fluct f)=0 := by simp only [mean,total,zero_div]
@@ -25734,16 +20294,6 @@ theorem projection_support {a s t : Tags L} (h : (∏ i,project (a i) (s i) (t i
   have siteP (a s t : Option (L i)) (hp : project a s t≠0) : (s.isSome=true ↔ t.isSome=true) := by
     cases a <;> cases s <;> cases t <;> simp_all [project]
   exact siteP _ _ _ nz
-theorem path {X : Type*} (mem : X→Tags L) (step : X→X→Prop) (K : ℕ)
-    (rule : ∀ x y,step x y → (occupied (mem y)).card≤(occupied (mem x)).card+K)
-    (x : ℕ→X) (h0 : occupied (mem (x 0))=∅) (R : ℕ) (walk : ∀ j<R,step (x j) (x (j+1))) :
-    (occupied (mem (x R))).card≤R*K := by
-  induction R with
-  | zero => simp [h0]
-  | succ R ih =>
-    apply (rule _ _ (walk R (by omega))).trans
-    rw [Nat.succ_mul]
-    exact Nat.add_le_add_right (ih (fun j hj => walk j (by omega))) _
 end LayersPaperFiniteMemory
 end
 
@@ -25782,7 +20332,7 @@ theorem contraction (a : Option ι) : Bound (project a) (wt a) (wt a) 1 := by
   cases a with
   | none =>
     have hm : mean (evalAt none F)=F none := by simpa [act,project,Fintype.sum_option,component] using proj (ι:=ι) none F none
-    simp only [component,hm,wt,Option.isSome_none,Option.isSome_some,false_or,true_or,ite_true,ite_false,one_mul]
+    simp only [component,hm,wt,Option.isSome_none,Option.isSome_some]
     have ef : fluct (evalAt none F)=fluct (fun j => F (some j)) := by
       funext i;change evalAt none F i-mean (evalAt none F)=_;rw [hm];simp [evalAt]
     rw [ef,←mul_sum,←mul_sum]
@@ -25827,7 +20377,7 @@ theorem transport (a b : Option ι) (f : ι→ℂ) (s : Option ι) :
       have eq (i : ι) : act (next none (some l)) (fun t => component (some l) t f) (some i)=if l=i then f l else 0 := by simp [act,Fintype.sum_option,next,component,ite_mul]
       change _=act _ _ none+fluct _ j
       simp only [fluct,eq,mean,sum_ite_eq,mem_univ,ite_true]
-      simp [act,Fintype.sum_option,next,component,allow,unitMass,div_eq_inv_mul,mul_ite,ite_mul]
+      simp [act,Fintype.sum_option,next,component,allow,unitMass,div_eq_inv_mul,ite_mul]
       by_cases h : l=j <;> simp_all [eq_comm]
   | some l =>
     cases s with
@@ -25837,7 +20387,7 @@ theorem transport (a b : Option ι) (f : ι→ℂ) (s : Option ι) :
       | none =>
         simp [component,allow,act,evalAt,Fintype.sum_option,next,ite_mul,reconstruct]
       | some u =>
-        by_cases h : u=l <;>simp_all [component,allow,act,evalAt,Fintype.sum_option,next,eq_comm,ite_mul]
+        by_cases h : u=l <;>simp_all [component,allow,act,evalAt,Fintype.sum_option,next,eq_comm]
 theorem entry (a b s : Option ι) (x : ι) :
     (∑ r,∑ t,project a s r*next a b r t*component b t (delta x))=allow b x*component a s (delta x) := by
   have e := transport a b (delta x) s
@@ -25882,7 +20432,7 @@ noncomputable def model (a : Z→Tags L) (A : Z→Z→ℂ) (F : Z→Tags L→ℂ
 noncomputable def lift (a : Z→Tags L) (F : Z→(∀ i,L i)→ℂ) (z : Z) (s : Tags L) := liftVec (a z) s (F z)
 theorem one (a : Z→Tags L) (A : Z→Z→ℂ) (F : Z→(∀ i,L i)→ℂ) : lift a (physical a A F)=model a A (lift a F) := by
   funext z s
-  simp only [lift,physical,model,←stepVec,liftVec,mul_sum]
+  simp only [lift,physical,model,liftVec,mul_sum]
   rw [sum_comm]
   apply sum_congr rfl;intro y _
   change _=A z y*act _ (act _ (fun t => liftVec (a y) t (F y))) s
@@ -25993,11 +20543,6 @@ theorem diff {K J} {x y : Tuple K J} (ht : tail x=tail y) :
     refine Fin.cases (fun he => mem_image.mpr ⟨i,mem_univ _,he⟩) (fun j he => ?_) j hj
     exact (hx (mem_image.mpr ⟨(i,j.succ),mem_univ _,(congrFun (congrFun ht i) j).trans he⟩)).elim
   exact (card_le_card inc).trans (card_image_le.trans (by simp))
-theorem actual {K J : ℕ} (P : Fin K→Finset ℕ) (A : Finset ℕ) (f g : Fin K→Fin (J+1))
-    {xy : Tuple K J × Tuple K J} (h : xy∈shifted P A f g) : (factors xy.2 \ factors xy.1).card≤K := by
-  obtain ⟨e,he,rfl⟩ := mem_image.mp h
-  change (factors (rotate g e.2) \ factors (rotate f e.1)).card≤K
-  rw [rotated,rotated];exact diff (mem_filter.mp he).2.1
 end LayersPaperActiveLines
 end
 
@@ -26039,24 +20584,6 @@ theorem weighted {p : ℕ} [Fact p.Prime] (Z : Finset (ZMod p×ZMod p))
   · rw [not_nonempty_iff_eq_empty.mp he]
     have h : (p:ℂ)+1≠0 := by exact_mod_cast Nat.succ_ne_zero p
     simp [residueMass,permits,Fintype.card_option,ZMod.card,h]
-def zNZ {k : Type*} [Zero k] (S : Finset (k×k)) : Prop := ∀ z∈S,z.1≠0 ∨ z.2≠0
-theorem path_boxes (P : Finset ℕ) (hp : ∀ p∈P,Nat.Prime p) :
-    letI (i : P) : Fact (Nat.Prime (i:ℕ)) := ⟨hp i i.2⟩
-    letI : Fintype (Frame (ZMod (modprod P))) := frameType (fun i : P => (i:ℕ)) (cop P hp)
-    letI : NeZero (modprod P) := ⟨(prod_pos (fun (i : P) _ => (hp i i.2).pos)).ne'⟩
-    ∃ C : ℝ,0<C ∧ ∀ a b : ℕ,0<a → a≤b → ∀ (A I : ℕ→ℕ) (B : ℤ) (J : ℕ) (r : ℝ), |r|≤1 →
-    (∀ u∈Ioc a b,I u≤u ∧ |(I u:ℝ)-r*u|≤1) → ∀ Z : (i:P)→Finset (ZMod (i:ℕ)×ZMod (i:ℕ)),
-    (∀ i,zNZ (Z i)) →
-    let wt := fun (M : Frame (ZMod (modprod P))) => ∏ i,permits (Z i) (coords (split (fun j : P => (j:ℕ)) (cop P hp) M i)).1
-    ‖(∑ M,wt M*bucket (modprod P) a b M A I B J)-(r:ℂ)*J*((b:ℂ)-a)/riemannZeta 2*(∏ i,residueMass (Z i))‖≤
-      (∑ M,‖wt M‖)*err C a b (modprod P) J := by
-  letI (i : P) : Fact (Nat.Prime (i:ℕ)) := ⟨hp i i.2⟩
-  letI : Fintype (Frame (ZMod (modprod P))) := frameType (fun i : P => (i:ℕ)) (cop P hp)
-  letI : NeZero (modprod P) := ⟨(prod_pos (fun (i : P) _ => (hp i i.2).pos)).ne'⟩
-  obtain ⟨C,hC,H⟩ := boxes P hp
-  refine ⟨C,hC,?_⟩
-  intro a b ha hab A I B J r hr hi Z hZ
-  simpa only [weighted _ (hZ _)] using H a b ha hab A I B J r hr hi (fun i => permits (Z i))
 end LayersPaperPathFrames
 end
 
@@ -26065,41 +20592,6 @@ open Finset
 open scoped Classical
 namespace LayersPaperUniformFrames
 open LayersPaperFrameTransfer LayersPaperPathFrames LayersPaperLocalLines LayersPaperLineDensity LayersPaperLineProduct LayersPaperEulerMass
-theorem boxes : ∃ C : ℝ,0<C ∧ ∀ (P : Finset ℕ) (hp : ∀ p∈P,Nat.Prime p),
-    letI (i : P) : Fact (Nat.Prime (i:ℕ)) := ⟨hp i i.2⟩
-    letI : Fintype (Frame (ZMod (modprod P))) := frameType (fun i : P => (i:ℕ)) (cop P hp)
-    letI : NeZero (modprod P) := ⟨(prod_pos (fun (i : P) _ => (hp i i.2).pos)).ne'⟩
-    ∀ a b : ℕ,0<a → a≤b → ∀ (A I : ℕ→ℕ) (B : ℤ) (J : ℕ) (r : ℝ), |r|≤1 →
-    (∀ u∈Ioc a b,I u≤u ∧ |(I u:ℝ)-r*u|≤1) → ∀ W : (i : P)→Option (ZMod (i:ℕ))→ℂ,
-    let wt := fun (M : Frame (ZMod (modprod P))) => ∏ i,W i (coords (split (fun j : P => (j:ℕ)) (cop P hp) M i)).1
-    ‖(∑ M,wt M*bucket (modprod P) a b M A I B J)-
-      (r:ℂ)*J*((b:ℂ)-a)/riemannZeta 2*(∏ i,(∑ l,W i l)/((i:ℕ)+1:ℂ))‖≤
-      (∑ M,‖wt M‖)*err C a b (modprod P) J := by
-  obtain ⟨C,hC,h⟩ := LayersPaperFrameTransfer.matrix
-  refine ⟨C,hC,?_⟩;intro P hp
-  letI (i : P) : Fact (Nat.Prime (i:ℕ)) := ⟨hp i i.2⟩
-  letI : Fintype (Frame (ZMod (modprod P))) := frameType (fun i : P => (i:ℕ)) (cop P hp)
-  letI : NeZero (modprod P) := ⟨(prod_pos (fun (i : P) _ => (hp i i.2).pos)).ne'⟩
-  intro a b ha hab A I B J r hr hI W
-  let S := modprod P
-  let wt := fun (M : Frame (ZMod S)) => ∏ i,W i (coords (split _ (cop P hp) M i)).1
-  let N : ℂ := Fintype.card (Frame (ZMod S))
-  let m := (r:ℂ)*J*((b:ℂ)-a)/(S:ℂ)^3*value S
-  have dn := density P hp
-  have ha' := average (fun j : P => (j:ℕ)) (cop P hp) W
-  change (∑ M,wt M)/N=_ at ha'
-  change N/(S:ℂ)^3*value S*riemannZeta 2=1 at dn
-  have hN : N≠0 := by intro hn; simp [hn] at dn
-  have hζ : riemannZeta 2≠0 := by intro hz; simp [hz] at dn
-  have main : (∑ M,wt M*m)=(r:ℂ)*J*((b:ℂ)-a)/riemannZeta 2*(∏ i,(∑ l,W i l)/((i:ℕ)+1:ℂ)) := by
-    rw [←sum_mul,←ha']; dsimp [m]; field_simp [hζ,hN] at dn ⊢
-    linear_combination (∑ M,wt M)*(r:ℂ)*J*((b:ℂ)-a)*dn
-  change ‖(∑ M,wt M*_)-_‖≤_
-  rw [←main,←sum_sub_distrib]
-  apply (norm_sum_le ..).trans
-  rw [sum_mul]; apply sum_le_sum; intro M _
-  rw [←mul_sub,norm_mul]
-  exact mul_le_mul_of_nonneg_left (h a b S ha hab M A I B J r hr hI) (norm_nonneg _)
 theorem frame_card (S : ℕ) [NeZero S] [Fintype (Frame (ZMod S))] : Fintype.card (Frame (ZMod S))≤S^4 := by
   let f := fun x : Frame (ZMod S) => ((x.u,x.c),(x.v,x.d))
   have h : Function.Injective f := by
@@ -26107,34 +20599,6 @@ theorem frame_card (S : ℕ) [NeZero S] [Fintype (Frame (ZMod S))] : Fintype.car
     simpa [f,and_assoc] using h
   have eq : Fintype.card ((ZMod S×ZMod S)×(ZMod S×ZMod S))=S^4 := by simp [Fintype.card_prod,ZMod.card];ring
   exact (Fintype.card_le_of_injective f h).trans_eq eq
-theorem path_boxes : ∃ C : ℝ,0<C ∧ ∀ (P : Finset ℕ) (hp : ∀ p∈P,Nat.Prime p),
-    letI (i : P) : Fact (Nat.Prime (i:ℕ)) := ⟨hp i i.2⟩
-    letI : Fintype (Frame (ZMod (modprod P))) := frameType (fun i : P => (i:ℕ)) (cop P hp)
-    letI : NeZero (modprod P) := ⟨(prod_pos (fun (i : P) _ => (hp i i.2).pos)).ne'⟩
-    ∀ a b : ℕ,0<a → a≤b → ∀ (A I : ℕ→ℕ) (B : ℤ) (J : ℕ) (r : ℝ), |r|≤1 →
-    (∀ u∈Ioc a b,I u≤u ∧ |(I u:ℝ)-r*u|≤1) → ∀ Z : (i:P)→Finset (ZMod (i:ℕ)×ZMod (i:ℕ)),
-    (∀ i,zNZ (Z i)) →
-    let wt := fun (M : Frame (ZMod (modprod P))) => ∏ i,permits (Z i) (coords (split (fun j : P => (j:ℕ)) (cop P hp) M i)).1
-    ‖(∑ M,wt M*bucket (modprod P) a b M A I B J)-(r:ℂ)*J*((b:ℂ)-a)/riemannZeta 2*(∏ i,residueMass (Z i))‖≤
-      ((modprod P:ℝ)^4)*err C a b (modprod P) J := by
-  obtain ⟨C,hC,H⟩ := boxes
-  refine ⟨C,hC,?_⟩;intro P hp
-  letI (i : P) : Fact (Nat.Prime (i:ℕ)) := ⟨hp i i.2⟩
-  letI : Fintype (Frame (ZMod (modprod P))) := frameType (fun i : P => (i:ℕ)) (cop P hp)
-  letI : NeZero (modprod P) := ⟨(prod_pos (fun (i : P) _ => (hp i i.2).pos)).ne'⟩
-  intro a b ha hab A I B J r hr hi Z hZ
-  have e := H P hp a b ha hab A I B J r hr hi (fun i => permits (Z i))
-  simp only [weighted _ (hZ _)] at e
-  apply e.trans
-  have hbpos : 0<(harmonic b:ℝ) := by exact_mod_cast harmonic_pos (ha.trans_le hab).ne'
-  apply mul_le_mul_of_nonneg_right _ (by unfold err;positivity)
-  calc
-    _ ≤ ∑ _ : Frame (ZMod (modprod P)),(1:ℝ) := by
-      apply sum_le_sum;intro M _;rw [norm_prod]
-      apply prod_le_one₀ (fun _ _ => norm_nonneg _) (fun i _ => by unfold permits;split <;> simp)
-    _ ≤ _ := by
-      simp only [sum_const,card_univ,nsmul_eq_mul,mul_one]
-      exact_mod_cast frame_card (modprod P)
 end LayersPaperUniformFrames
 end
 
@@ -26198,29 +20662,7 @@ section
 open Finset
 open scoped Classical
 namespace LayersPaperShortAxis
-open LayersPaperOddBox LayersPaperLocalLines LayersPaperPositionWindow LayersPaperPhysicalRect
-def first (swap : Bool) (x : ℕ×ℕ) := if swap then (x.2:ℤ) else (x.1:ℤ)
-def second (x : ℕ×ℕ) := -ordinate x.1 x.2
-def horizontal (swap : Bool) (u v : ℤ) := if swap then u+2*v else u
-def vertical (swap : Bool) (u v : ℤ) := if swap then u else u-2*v
-theorem recover (swap : Bool) (x : ℕ×ℕ) (hx : Odd x.1) (hy : Odd x.2) :
-    horizontal swap (first swap x) (second x)=x.1 ∧ vertical swap (first swap x) (second x)=x.2 := by
-  have e := twice x.1 x.2 hx hy
-  cases swap <;> simp [horizontal,vertical,first,second] <;> omega
-theorem det (sw : Bool) (x y : ℕ×ℕ) (h : Odd x.1 ∧ Odd x.2) (h' : Odd y.1 ∧ Odd y.2) :
-    2*(first sw x*second y-second x*first sw y)= -((x.1:ℤ)*y.2-x.2*y.1) := by
-  have a := twice x.1 x.2 h.1 h.2;have b := twice y.1 y.2 h'.1 h'.2
-  cases sw <;> simp only [first,second,Bool.false_eq_true,ite_false,ite_true] <;>
-    first | linear_combination (x.1:ℤ)*(-b)+(y.1:ℤ)*a | linear_combination (x.2:ℤ)*(-b)+(y.2:ℤ)*a
-theorem primitive (sw : Bool) (x : ℕ×ℕ) (h : Odd x.1 ∧ Odd x.2) (hc : x.1.Coprime x.2) :
-    IsCoprime (first sw x) (second x) := by
-  obtain ⟨a,b,he⟩ := (Int.isCoprime_iff_gcd_eq_one.mpr (show Int.gcd (x.1:ℤ) x.2=1 by simpa using hc.gcd_eq_one) : IsCoprime (x.1:ℤ) (x.2:ℤ))
-  have recov := recover sw x h.1 h.2
-  cases sw
-  · refine ⟨a+b,-2*b,?_⟩;simp only [first,Bool.false_eq_true,ite_false,horizontal,vertical] at recov ⊢
-    linear_combination he+b*recov.2
-  · refine ⟨a+b,2*a,?_⟩;simp only [first,ite_true,horizontal,vertical] at recov ⊢
-    linear_combination he+a*recov.1
+open LayersPaperLocalLines LayersPaperPositionWindow LayersPaperPhysicalRect
 def shear {k : Type*} [CommRing k] (b : k) (M : Frame k) : Frame k :=
   ⟨M.u+b*M.v,M.c+b*M.d,M.v,M.d,by linear_combination M.det⟩
 def shearEquiv {k : Type*} [CommRing k] (b : k) : Equiv.Perm (Frame k) where
@@ -26228,28 +20670,6 @@ def shearEquiv {k : Type*} [CommRing k] (b : k) : Equiv.Perm (Frame k) where
   invFun := shear (-b)
   left_inv M := by cases M; simp [shear]
   right_inv M := by cases M; simp [shear]
-theorem mass {p : ℕ} [Fact p.Prime] (sw : Bool) (W : Option (ZMod p)→ℂ) :
-    (∑ M : Frame (ZMod p), W (coords (shear (if sw then 2 else 0) M)).1)/(Fintype.card (Frame (ZMod p)):ℂ)=
-    (∑ l,W l)/((p:ℂ)+1) := by
-  change (∑ M,W (coords (shearEquiv (if sw then 2 else 0) M)).1)/_=_
-  rw [Equiv.sum_comp (shearEquiv _) (fun M => W (coords M).1),expectation]
-theorem bounds {D i n U : ℕ} {s : ℕ×ℕ} (hU : 1≤U) {x : ℕ×ℕ} (hx : x∈window D i n U s)
-    (h : Odd x.1 ∧ Odd x.2) :
-    let X := width D i s; let N := 2^s.2;let sw := decide (N<X)
-    (min X N:ℤ)<first sw x ∧ first sw x≤16*min (X:ℤ) N ∧ |second x|≤16*max (X:ℤ) N := by
-  obtain ⟨hu,hv⟩ := mem_product.mp hx
-  obtain ⟨hl,hh⟩ := mem_Ioc.mp hu
-  obtain ⟨hb,ht⟩ := mem_filter.mp hv
-  have vh := LayersRectangle.tag_range x.2 (by have := (mem_Ioc.mp hb).1;omega)
-  rw [ht] at vh
-  have a := twice x.1 x.2 h.1 h.2
-  have hp : ((2^s.2 : ℕ):ℤ) = (2:ℤ)^s.2 := by norm_cast
-  dsimp only; unfold first second
-  by_cases sw : 2^s.2<width D i s
-  · have hs : (2:ℤ)^s.2 < (width D i s:ℤ) := by exact_mod_cast sw
-    simp [sw,hs.le,min_eq_right hs.le,max_eq_left hs.le,abs_le] <;> omega
-  · have hs : (width D i s:ℤ) ≤ (2:ℤ)^s.2 := by exact_mod_cast Nat.le_of_not_lt sw
-    simp [sw,hs,min_eq_left hs,max_eq_right hs,abs_le] <;> omega
 end LayersPaperShortAxis
 end
 
@@ -26268,95 +20688,14 @@ theorem increment (r : ℝ) (z w : ZPoint) (hz : 1/16≤tau r z) (hw : 1/16≤ta
   rw [eq,abs_div,abs_of_pos hp,div_le_iff₀ hp]
   have hk := mul_le_mul hz hw (by norm_num : (0:ℝ)≤1/16) (by linarith)
   nlinarith [mul_nonneg (abs_nonneg (area z w:ℝ) |>.trans h) (show 0≤tau r z*tau r w-1/256 by linarith)]
-theorem path (z : ℕ→ZPoint) (r H : ℝ) (k : ℕ) (hroot : z 0=(1,0)) (hr : |r|≤1)
-    (hw : ∀ j≤k,1/16≤tau r (z j) ∧ tau r (z j)≤16)
-    (he : ∀ j<k,|(area (z j) (z (j+1)):ℝ)|≤H) :
-    |((z k).2:ℝ)|≤4096*k*H ∧ |((z k).1:ℝ)|≤16+4096*k*H := by
-  have drift (j : ℕ) (hj : j≤k) : |slope r (z j)|≤256*j*H := by
-    induction j with
-    | zero => simp [hroot,slope]
-    | succ j ih =>
-      have hi := ih (by omega)
-      have hd := increment r _ _ (hw j (by omega)).1 (hw _ hj).1 H (he j (by omega))
-      have ht := abs_add_le (slope r (z (j+1))-slope r (z j)) (slope r (z j))
-      rw [sub_add_cancel] at ht;push_cast;nlinarith
-  have hk := hw k le_rfl
-  have ht : 0<tau r (z k) := by linarith
-  have hy : |((z k).2:ℝ)|≤4096*k*H := by
-    have e := drift k le_rfl
-    rw [slope,abs_div,abs_of_pos ht,div_le_iff₀ ht] at e
-    have hpos := (abs_nonneg _).trans (drift k le_rfl)
-    nlinarith [mul_le_mul_of_nonneg_left hk.2 hpos]
-  refine ⟨hy,?_⟩
-  have e : ((z k).1:ℝ)=tau r (z k)-r*(z k).2 := by simp [tau]
-  rw [e]; refine (abs_sub _ _).trans ?_
-  rw [abs_of_pos ht,abs_mul]
-  linarith [mul_le_mul_of_nonneg_right hr (abs_nonneg ((z k).2:ℝ))]
 end LayersPaperPathHeight
 end
 
 section
 open Finset
 open scoped Classical
-namespace LayersPaperFareyCells
-def code (B : ℕ) (x : ℕ×ℕ) := B^2*x.2/x.1
-def cell (B H : ℕ) (x : ℕ×ℕ) := code B x/H
-theorem same {x y : ℕ×ℕ} (hx : 0<x.1) (hc : x.1.Coprime x.2) (hc' : y.1.Coprime y.2)
-    (h : x.1*y.2=y.1*x.2) : x=y := by
-  have hl : x.1∣y.1 := hc.dvd_of_dvd_mul_right (h ▸ dvd_mul_right ..)
-  have hr : y.1∣x.1 := hc'.dvd_of_dvd_mul_right (h.symm ▸ dvd_mul_right ..)
-  have e := Nat.dvd_antisymm hl hr
-  exact Prod.ext e (Nat.eq_of_mul_eq_mul_left hx (by rw [←e] at h;exact h.symm))
-theorem strict {B : ℕ} {x y : ℕ×ℕ} (hx : 0<x.1) (hy : 0<y.1) (hb : x.1≤B) (hb' : y.1≤B)
-    (h : x.2*y.1<y.2*x.1) : code B x<code B y := by
-  have hr := Nat.mul_le_mul hb hb'
-  have hd := Nat.mul_le_mul_left (B^2) (show x.2*y.1+1≤y.2*x.1 by omega)
-  have he := Nat.div_mul_le_self (B^2*x.2) x.1
-  apply Nat.succ_le_iff.mp
-  apply (Nat.le_div_iff_mul_le hy).mpr
-  apply Nat.le_of_mul_le_mul_left (c:=x.1) _ hx
-  unfold code
-  nlinarith only [Nat.mul_le_mul_right y.1 he,hd,hr]
-theorem faithful {B : ℕ} {x y : ℕ×ℕ} (hx : 0<x.1) (hy : 0<y.1) (hb : x.1≤B) (hb' : y.1≤B)
-    (hc : x.1.Coprime x.2) (hc' : y.1.Coprime y.2) (h : code B x=code B y) : x=y := by
-  rcases lt_trichotomy (x.2*y.1) (y.2*x.1) with hh|hh|hh
-  · exact (h.not_lt (strict hx hy hb hb' hh)).elim
-  · exact same hx hc hc' (by simpa only [mul_comm] using hh.symm)
-  · exact (h.symm.not_lt (strict hy hx hb' hb hh)).elim
-theorem count (B H j : ℕ) (hH : 0<H) (S : Finset (ℕ×ℕ))
-    (hs : ∀ x∈S,0<x.1 ∧ x.1≤B ∧ x.1.Coprime x.2 ∧ cell B H x=j) : S.card≤H := by
-  let f := fun x : ℕ×ℕ => Nat.mod (code B x) H
-  have hg : Set.InjOn f S := by
-    intro x hx y hy e
-    obtain ⟨px,bx,cx,ex⟩ := hs x hx;obtain ⟨py,by',cy,ey⟩ := hs y hy
-    apply faithful px py bx by' cx cy
-    have d := ex.trans ey.symm
-    unfold cell at d;change code B x ≡ code B y [MOD H] at e;unfold Nat.ModEq at e
-    have h₁ := Nat.mod_add_div (code B x) H;have h₂ := Nat.mod_add_div (code B y) H
-    rw [d,e] at h₁;omega
-  have hsub : S.image f⊆range H := by
-    intro z hz;obtain ⟨x,_,rfl⟩ := mem_image.mp hz;exact mem_range.mpr (Nat.mod_lt _ hH)
-  rw [←card_image_of_injOn hg]
-  exact (card_le_card hsub).trans_eq (card_range _)
-theorem neighbor {B H : ℕ} {x y : ℕ×ℕ} (hx : 0<x.1) (hy : 0<y.1)
-    (hs : B^2≤256*(x.1*y.1)) (hd : x.2*y.1≤y.2*x.1+H) :
-    cell B (256*H+1) x≤cell B (256*H+1) y+1 := by
-  have lo := Nat.div_mul_le_self (B^2*x.2) x.1
-  have up := Nat.lt_mul_div_succ (B^2*y.2) hy
-  have h : code B x≤code B y+(256*H+1) := by
-    apply Nat.le_of_mul_le_mul_left (c:=x.1*y.1) _ (Nat.mul_pos hx hy)
-    unfold code
-    nlinarith only [Nat.mul_le_mul_right y.1 lo,Nat.mul_lt_mul_of_pos_left up hx,Nat.mul_le_mul_left (B^2) hd,Nat.mul_le_mul_right H hs]
-  apply (Nat.div_le_div_right (c:=256*H+1) h).trans_eq
-  simp [cell,Nat.add_div_right]
-end LayersPaperFareyCells
-end
-
-section
-open Finset
-open scoped Classical
 namespace LayersPaperEdgeCells
-open LayersPaperPhysicalRect LayersPaperPathHeight LayersPaperFareyCells
+open LayersPaperPhysicalRect LayersPaperPathHeight
 def raw (x y : ℕ×ℕ) : ℤ := (x.1:ℤ)*y.2-x.2*y.1
 theorem support {Y Q a b D : ℕ} (hY : 0<Y) (hD : 0<D) {x y : ℕ×ℕ} (hn : geo Y Q a b D x y≠0) :
     |raw x y|≤(D:ℤ)*(16*Y+3) := by
@@ -26378,21 +20717,6 @@ theorem support {Y Q a b D : ℕ} (hY : 0<Y) (hD : 0<D) {x y : ℕ×ℕ} (hn : g
   have h₂ := Int.emod_lt_of_pos (raw x y) hd
   rw [abs_le] at hm ⊢
   constructor <;> nlinarith [mul_le_mul_of_nonneg_left hm.1 hd.le,mul_le_mul_of_nonneg_left hm.2 hd.le]
-theorem adjacent {Y Q a b D X d₀ : ℕ} (hY : 0<Y) (hD : 0<D) (hd : D≤2*d₀)
-    {x y : ℕ×ℕ} (hx : X<x.1) (hy : X<y.1) (he : geo Y Q a b D x y≠0) :
-    let H := 2*d₀*(16*Y+3)
-    cell (16*X) (256*H+1) x ≤ cell (16*X) (256*H+1) y+1 ∧
-      cell (16*X) (256*H+1) y ≤ cell (16*X) (256*H+1) x+1 := by
-  dsimp only
-  have hl := abs_le.mp (support hY hD he)
-  have hh := Nat.mul_le_mul_right (16*Y+3) hd
-  have bound : (16*X)^2≤256*(x.1*y.1) := by nlinarith only [Nat.mul_le_mul hx.le hy.le]
-  have hn : (16*X)^2≤256*(y.1*x.1) := by rwa [Nat.mul_comm y.1]
-  constructor
-  · apply neighbor (by omega) (by omega) bound
-    exact_mod_cast (show (x.2:ℤ)*y.1≤y.2*x.1+(2*d₀)*(16*Y+3) by unfold raw at hl;push_cast at *;nlinarith)
-  · apply neighbor (by omega) (by omega) hn
-    exact_mod_cast (show (y.2:ℤ)*x.1≤x.2*y.1+(2*d₀)*(16*Y+3) by unfold raw at hl;push_cast at *;nlinarith)
 end LayersPaperEdgeCells
 end
 
@@ -26439,51 +20763,6 @@ theorem count {K J : ℕ} (P : Fin K→Finset ℕ) (T : Finset (Tuple K J)) (hT 
     _ ≤ ∑ z∈allTuples P J,(B:ℝ)*V.card*(allProd z:ℝ)⁻¹ := sum_le_sum_of_subset_of_nonneg hT (fun _ _ _ => by positivity)
     _ = _ := by rw [←mul_sum,total]
 end LayersPaperTupleMass
-end
-
-section
-open Finset
-open scoped Classical
-namespace LayersPaperShearedFrames
-open LayersPaperFrameTransfer LayersPaperPathFrames LayersPaperLocalLines LayersPaperLineDensity LayersPaperLineProduct LayersPaperEulerMass
-theorem boxes : ∃ C : ℝ,0<C ∧ ∀ (P : Finset ℕ) (hp : ∀ p∈P,Nat.Prime p),
-    letI (i : P) : Fact (Nat.Prime (i:ℕ)) := ⟨hp i i.2⟩
-    letI : Fintype (Frame (ZMod (modprod P))) := frameType (fun i : P => (i:ℕ)) (cop P hp)
-    letI : NeZero (modprod P) := ⟨(prod_pos (fun (i : P) _ => (hp i i.2).pos)).ne'⟩
-    ∀ a b : ℕ,0<a → a≤b → ∀ (A I : ℕ→ℕ) (B : ℤ) (J : ℕ) (r : ℝ), |r|≤1 →
-    (∀ u∈Ioc a b,I u≤u ∧ |(I u:ℝ)-r*u|≤1) → ∀ (sw : Bool) (W : (i : P)→Option (ZMod (i:ℕ))→ℂ),
-    let wt := fun (M : Frame (ZMod (modprod P))) => ∏ i,W i (coords (split (fun j : P => (j:ℕ)) (cop P hp) (LayersPaperShortAxis.shear (if sw then 2 else 0) M) i)).1
-    ‖(∑ M,wt M*bucket (modprod P) a b M A I B J)-
-      (r:ℂ)*J*((b:ℂ)-a)/riemannZeta 2*(∏ i,(∑ l,W i l)/((i:ℕ)+1:ℂ))‖≤
-      (∑ M,‖wt M‖)*err C a b (modprod P) J := by
-  obtain ⟨C,hC,h⟩ := LayersPaperFrameTransfer.matrix
-  refine ⟨C,hC,?_⟩;intro P hp
-  letI (i : P) : Fact (Nat.Prime (i:ℕ)) := ⟨hp i i.2⟩
-  letI : Fintype (Frame (ZMod (modprod P))) := frameType (fun i : P => (i:ℕ)) (cop P hp)
-  letI : NeZero (modprod P) := ⟨(prod_pos (fun (i : P) _ => (hp i i.2).pos)).ne'⟩
-  intro a b ha hab A I B J r hr hI sw W
-  let S := modprod P
-  let wt := fun (M : Frame (ZMod S)) => ∏ i,W i (coords (split _ (cop P hp) (LayersPaperShortAxis.shear (if sw then 2 else 0) M) i)).1
-  let N : ℂ := Fintype.card (Frame (ZMod S))
-  let m := (r:ℂ)*J*((b:ℂ)-a)/(S:ℂ)^3*value S
-  have dn := density P hp
-  have ha' := average (fun j : P => (j:ℕ)) (cop P hp) W
-  let f := fun (M : Frame (ZMod S)) => ∏ i,W i (coords (split _ (cop P hp) M i)).1
-  have move : (∑ M,wt M)=∑ M,f M := Equiv.sum_comp (LayersPaperShortAxis.shearEquiv (if sw then 2 else 0)) f
-  have avg : (∑ M,wt M)/N=_ := move ▸ ha' 
-  change N/(S:ℂ)^3*value S*riemannZeta 2=1 at dn
-  have hN : N≠0 := by intro hn; simp [hn] at dn
-  have hζ : riemannZeta 2≠0 := by intro hz; simp [hz] at dn
-  have main : (∑ M,wt M*m)=(r:ℂ)*J*((b:ℂ)-a)/riemannZeta 2*(∏ i,(∑ l,W i l)/((i:ℕ)+1:ℂ)) := by
-    rw [←sum_mul,←avg]; dsimp [m]; field_simp [hζ,hN] at dn ⊢
-    linear_combination (∑ M,wt M)*(r:ℂ)*J*((b:ℂ)-a)*dn
-  change ‖(∑ M,wt M*_)-_‖≤_
-  rw [←main,←sum_sub_distrib]
-  apply (norm_sum_le ..).trans
-  rw [sum_mul]; apply sum_le_sum; intro M _
-  rw [←mul_sub,norm_mul]
-  exact mul_le_mul_of_nonneg_left (h a b S ha hab M A I B J r hr hI) (norm_nonneg _)
-end LayersPaperShearedFrames
 end
 
 section
@@ -26789,7 +21068,7 @@ theorem pair {Z U Y Q a b D : ℕ} (σ v : ℝ) (hZ : 2≤Z) (hY : 0<Y) (hcap : 
   obtain ⟨hm,hy⟩ := rough σ v h₁ hp;obtain ⟨hm',hy'⟩ := rough σ v h₂ hq
   let Δ := LayersPaperDeterminant.det a b (p.1,q.2) (q.1,p.2)
   have dne : Δ≠0 := nonzero _ _ hb hab.symm hbs hm' hy
-  have eq : raw (embed (D*b) p) (embed (D*a) q)=(D:ℤ)*Δ := by unfold raw embed Δ LayersPaperDeterminant.det;dsimp;push_cast;ring
+  have eq : raw (embed (D*b) p) (embed (D*a) q)=(D:ℤ)*Δ := by unfold raw embed Δ LayersPaperDeterminant.det;dsimp;ring
   have bd := support hY hD he;rw [eq,abs_mul,abs_of_pos (by exact_mod_cast hD : 0<(D:ℤ))] at bd
   have bnd := le_of_mul_le_mul_left bd (by exact_mod_cast hD : 0<(D:ℤ))
   have small : Δ.natAbs≤Z := by
@@ -27081,7 +21360,7 @@ open LayersPaperTupleEdges LayersPaperOmission LayersPaperGram LayersPaperPhysic
 def join {K J : ℕ} (e : Tuple K J × Tuple K J) : Tuple K (J+1) :=
   fun i => Fin.cons (e.2 i 0) (e.1 i)
 theorem product {K J : ℕ} (e : Tuple K J × Tuple K J) : allProd (join e)=head e.2*allProd e.1 := by
-  simp only [allProd,join,Fin.prod_univ_succ,mul_assoc,Fin.cons_zero,Fin.cons_succ,head,LayersFamily.modulus,←prod_mul_distrib]
+  simp only [allProd,join,Fin.prod_univ_succ,Fin.cons_zero,Fin.cons_succ,head,LayersFamily.modulus,←prod_mul_distrib]
 theorem mem {K J : ℕ} {P : Fin K→Finset ℕ} {A : Finset ℕ} {e : Tuple K J × Tuple K J} (he : e∈edges P J A) : join e∈allTuples P (J+1) := by
   obtain ⟨⟨h₁,h₂⟩,_,_⟩ := (show (e.1∈tuples P J ∧ e.2∈tuples P J) ∧ _ from ⟨mem_product.mp (mem_filter.mp he).1,(mem_filter.mp he).2⟩)
   have row (z : Tuple K J) (hz : z∈tuples P J) (i : Fin K) (j : Fin (J+1)) :
@@ -27145,101 +21424,7 @@ open scoped Classical
 namespace LayersPaperJointLines
 open LayersPaperPhysical LayersPaperTupleEdges LayersPaperPathFrames LayersPaperLineLattice LayersPaperPathHeight LayersPaperJointMass LayersPaperOmission
 def reduce (p : ℕ) (x : ZPoint) : ZMod p×ZMod p := (x.1,x.2)
-noncomputable def demands (p : ℕ) (L R : Finset ℕ) (x y : ZPoint) : Finset (ZMod p×ZMod p) :=
-  (if p∈L then {reduce p x} else ∅) ∪ (if p∈R then {reduce p y} else ∅)
-theorem localNorm (p : ℕ) [Fact p.Prime] (L R : Finset ℕ) (x y : ZPoint) (hp : p∈L∪R) :
-    ‖residueMass (demands p L R x y)‖≤(p:ℝ)⁻¹ := by
-  have ne : (demands p L R x y).Nonempty := by
-    rcases mem_union.mp hp with h|h
-    · exact ⟨_,mem_union_left _ (by simp [h] : reduce p x∈(if p∈L then {reduce p x} else ∅))⟩
-    · exact ⟨_,mem_union_right _ (by simp [h] : reduce p y∈(if p∈R then {reduce p y} else ∅))⟩
-  rw [residueMass,if_pos ne]
-  split
-  · rw [norm_inv,←Complex.ofReal_natCast,←Complex.ofReal_one,←Complex.ofReal_add,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (by positivity)]
-    simpa only [one_div] using one_div_le_one_div_of_le (by exact_mod_cast (Fact.out : Nat.Prime p).pos) (by linarith : (p:ℝ)≤p+1)
-  · simp
-theorem bound {K J : ℕ} {P : Fin K→Finset ℕ} {A : Finset ℕ} (pr : ∀ i,∀ p∈P i,p.Prime)
-    (dis : ∀ i j,i≠j→Disjoint (P i) (P j)) {e : Tuple K J × Tuple K J} (he : e∈edges P J A) (x y : ZPoint) :
-    let H := factors e.1∪factors e.2
-    letI (p : H) : Fact (Nat.Prime (p:ℕ)) := ⟨by
-      have hs := (support pr dis (distinct pr he)).1
-      rw [factors_join he] at hs
-      exact (Nat.mem_primeFactors.mp (hs.symm ▸ p.2 : (p:ℕ)∈(allProd (join e)).primeFactors)).1⟩
-    ‖∏ p : H,residueMass (demands (p:ℕ) (factors e.1) (factors e.2) x y)‖ ≤ ((head e.2:ℝ)*(allProd e.1:ℝ))⁻¹ := by
-  let H := factors e.1 ∪ factors e.2
-  letI (p : H) : Fact (Nat.Prime (p:ℕ)) := ⟨(Nat.mem_primeFactors.mp (by rw [(support pr dis (distinct pr he)).1,factors_join he];exact p.2 : (p:ℕ)∈(allProd (join e)).primeFactors)).1⟩
-  dsimp only;rw [norm_prod]
-  apply (prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun (p : H) _ => localNorm (p:ℕ) (factors e.1) (factors e.2) x y p.2)).trans_eq
-  have eq := (support pr dis (distinct pr he)).1
-  rw [factors_join he] at eq
-  have hp := Nat.prod_primeFactors_of_squarefree (support pr dis (distinct pr he)).2.2
-  rw [eq,product] at hp
-  rw [prod_inv_distrib,←Nat.cast_prod]
-  congr 1
-  exact_mod_cast (prod_coe_sort H id).trans hp
 end LayersPaperJointLines
-end
-
-section
-open Finset MeasureTheory Filter
-open scoped Classical ENNReal
-namespace LayersPaperExceptionalRow
-open LayersPaperAllExceptions LayersPaperTupleEdges LayersPaperPhysical LayersPaperJointMass LayersPaperJointLines
-open LayersPaperPathFrames LayersPaperListWeight LayersPaperDivisorWeight LayersPaperAbsoluteRow LayersPaperPathHeight LayersBand LayersPaperCenter LayersPaperOmission
-noncomputable def prob {K J : ℕ} (e : Tuple K J × Tuple K J) (x y : ZPoint) : ℝ :=
-  let H := factors e.1∪factors e.2
-  if h : ∀ p∈H,p.Prime then
-    letI (p : H) : Fact (Nat.Prime (p:ℕ)) := ⟨h p p.2⟩
-    ‖∏ p : H,residueMass (demands (p:ℕ) (factors e.1) (factors e.2) x y)‖
-  else 0
-theorem prob_le {K J : ℕ} {P : Fin K→Finset ℕ} {A : Finset ℕ} (pr : ∀ i,∀ p∈P i,p.Prime)
-    (dis : ∀ i j,i≠j→Disjoint (P i) (P j)) {e : Tuple K J × Tuple K J} (he : e∈edges P J A) (x y : ZPoint) :
-    prob e x y≤((head e.2:ℝ)*(allProd e.1:ℝ))⁻¹ := by
-  unfold prob;dsimp only;split
-  · exact bound pr dis he x y
-  · positivity
-noncomputable def row {K J : ℕ} (e : Tuple K J × Tuple K J) (Y Q D : ℕ) (S : Finset ZPoint) :=
-  ∑ z∈S,prob e (1,0) z*‖kernel Y Q (head e.2) (head e.1) (z.2/D)‖
-theorem row_le {K J : ℕ} {P : Fin K→Finset ℕ} {A : Finset ℕ} (pr : ∀ i,∀ p∈P i,p.Prime)
-    (dis : ∀ i j,i≠j→Disjoint (P i) (P j)) {e : Tuple K J × Tuple K J} (he : e∈edges P J A)
-    {Y Q D : ℕ} (hY : 0<Y) (hD : 0<D) (r : ℝ) (S : Finset ZPoint) (hs : ∀ z∈S,(D:ℤ)∣z.2 ∧ |(z.1:ℝ)+r*z.2|≤16) :
-    row e Y Q D S≤((head e.2:ℝ)*(allProd e.1:ℝ))⁻¹*(33+2244*(Q:ℝ)^3) := by
-  unfold row;apply (sum_le_sum (fun z _ => mul_le_mul_of_nonneg_right (prob_le pr dis he (1,0) z) (norm_nonneg _))).trans
-  rw [←mul_sum];exact mul_le_mul_of_nonneg_left (LayersPaperAbsoluteRow.sum _ _ _ _ _ hY hD r S hs) (by positivity)
-theorem integral {K b : ℕ} (t : Fin K→Fin b) (u a : ℕ) :
-    ∀ᶠ n : ℕ in atTop,∀ (Y : ℕ),0<Y → lo n≤4*Y → ∀ (A : Finset ℕ)
-      (D : (Tuple K (length n) × Tuple K (length n))→ℕ)
-      (S : (Tuple K (length n) × Tuple K (length n))→LayersPaperBadArcs.Circle→Finset ZPoint) (r : LayersPaperBadArcs.Circle→ℝ),
-    let P := profile K b n t;let Q₀ := Q u n
-    (∀ e∈edges P (length n) A,0<D e) →
-    (∀ e∈edges P (length n) A,∀ v,∀ z∈S e v,(D e:ℤ)∣z.2 ∧ |(z.1:ℝ)+r v*z.2|≤16) →
-    (∑ e∈edges P (length n) A,∫⁻ v in allBad t n Y Q₀ e.1,ENNReal.ofReal (row e Y Q₀ (D e) (S e v)))≤
-      ENNReal.ofReal (vol P^(length n+2)*(33+2244*(Q₀:ℝ)^3)*((1+K*2^K:ℕ):ℝ)/(Real.log n)^a) := by
-  filter_upwards [size t u a,(LayersNarrow.scheme K b).subset,(LayersNarrow.scheme K b).apart] with n hbad sub apart Y hY hl A D S r _P _Q hD hS
-  let P := profile K b n t
-  have sub' (j : Fin K) : P j⊆(LayersNarrow.scheme K b).P n j := fun p hp => mem_biUnion.mpr ⟨_,mem_univ _,hp⟩
-  have pr (i : Fin K) (p : ℕ) (h : p∈P i) := (mem_filter.mp (sub i (sub' i h))).2
-  have dis (i j : Fin K) (h : i≠j) := (apart i j h).mono (sub' i) (sub' j)
-  let B := (((1+K*2^K:ℕ):ℝ)/(Real.log n)^a)
-  let C := 33+2244*(Q u n:ℝ)^3
-  let m := fun (e : Tuple K (length n) × Tuple K (length n)) => ((head e.2:ℝ)*(allProd e.1:ℝ))⁻¹
-  have hb : 0≤B := by unfold B;positivity [OAI.LargePrimeGaps.log_nat_nonneg n]
-  have hc : 0≤C := by unfold C;positivity
-  have one (e : Tuple K (length n) × Tuple K (length n)) (he : e∈edges P (length n) A) :
-      (∫⁻ v in allBad t n Y (Q u n) e.1, ENNReal.ofReal (row e Y (Q u n) (D e) (S e v)))≤ENNReal.ofReal (m e*C*B) := by
-    have hz := (mem_product.mp (mem_filter.mp he).1).1
-    have hp (f) : 0<retained e.1 f := prod_pos (fun i _ => prod_pos (fun j _ => (pr i _ (mem_sdiff.mp (Fintype.mem_piFinset.mp (mem_filter.mp (Fintype.mem_piFinset.mp hz i)).1 j)).1).pos))
-    have hr := hbad e.1 hp Y hY hl
-    rw [ENNReal.ofReal_mul (by unfold m;positivity : 0 ≤ m e*C)]
-    apply (lintegral_mono (fun v => ENNReal.ofReal_le_ofReal (row_le pr dis he hY (hD e he) (r v) _ (hS e he v)))).trans
-    simpa only [lintegral_const,Measure.restrict_apply_univ] using mul_le_mul_of_nonneg_left hr (show 0≤ENNReal.ofReal (m e*C) from bot_le)
-  apply (sum_le_sum one).trans
-  rw [←ENNReal.ofReal_sum_of_nonneg (fun e _ => by unfold m;positivity)]
-  apply ENNReal.ofReal_le_ofReal
-  rw [←sum_mul,←sum_mul]
-  apply (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (total P A) hc) hb).trans_eq
-  dsimp [B,C];ring
-end LayersPaperExceptionalRow
 end
 
 section
@@ -27342,14 +21527,6 @@ theorem compressed {K b : ℕ} (t : Fin K→Fin b) :
   obtain ⟨h₁,h₂⟩ := he hx hy hk
   simp only [h₁,h₂,true_and]
   split <;> ring
-theorem actual_moment {K b : ℕ} (n : ℕ) (t : Fin K→Fin b) (i Q l : ℕ) (s : ℕ×ℕ) (S : Finset (Choice K (length n)))
-    (keep : labels S × boxAt l i n (U n) s → Bool) :
-    let M := matrix n t i Q l s S keep
-    let μ := fun (j : labels S × boxAt l i n (U n) s) => if allProd j.1.val∣j.2.val.1 then (1:ℂ) else 0
-    energy univ (fun x => power (op M) (depth n) (atPos Prod.snd μ x))=(∑ j,
-      ∑ p : Fin (word M (depth n+1)).length → labels S × boxAt l i n (U n) s,
-      term (fun h => if h.2=j.2 then μ h else 0) (word M (depth n+1)) j p*conj (μ j)).re := by
-  exact closed _ Prod.snd _ _
 end LayersPaperPhysicalPaths
 end
 
@@ -27529,8 +21706,8 @@ def dilate (t : kˣ) (A : Frame k) : Frame k :=
 def scale (t : kˣ) : Equiv.Perm (Frame k) where
   toFun := dilate t
   invFun := dilate t⁻¹
-  left_inv A := by cases A;simp [dilate,←mul_assoc]
-  right_inv A := by cases A;simp [dilate,←mul_assoc]
+  left_inv A := by cases A;simp [dilate]
+  right_inv A := by cases A;simp [dilate]
 def action (sw : Bool) (t : kˣ) : Equiv.Perm (Frame k) := (if sw then spin else Equiv.refl _).trans (scale t)
 theorem avg {p : ℕ} [Fact p.Prime] (sw : Bool) (t : (ZMod p)ˣ) (W : Option (ZMod p)→ℂ) :
     (∑ M : Frame (ZMod p),W (LayersPaperLocalLines.coords (action sw t M)).1)/(Fintype.card (Frame (ZMod p)):ℂ)=
@@ -27579,7 +21756,7 @@ noncomputable def actual (p : ℕ) (sw : Bool) (S : Finset ZPoint) (g : Basis) :
 theorem eval (p : ℕ) [Fact p.Prime] (sw : Bool) (S : Finset ZPoint) (g : Basis) :
     localWeight p sw S (modFrame g p)=actual p sw S g := by
   by_cases h : p=2
-  · subst p;simp [localWeight,actual,modFrame,ZMod.intCast_zmod_eq_zero_iff_dvd,←Int.even_iff,Int.not_even_iff_odd,Int.odd_iff]
+  · subst p;simp [localWeight,actual,modFrame,ZMod.intCast_zmod_eq_zero_iff_dvd,Int.odd_iff]
   · have atLine (z : ZPoint) := horizontal sw g z (unit p h sw) rfl
     simp only [localWeight,dif_neg h,actual,if_neg h,permits,nzset,forall_mem_image]
     simp only [LayersPaperJointLines.reduce,←atLine]
@@ -27675,8 +21852,6 @@ namespace LayersPaperSignedPath
 open LayersPaperRootChart LayersPaperPathHeight LayersPaperPathMasks LayersPaperPathSample LayersPaperLatticeReduction
 noncomputable def phys (Y Q a b D : ℕ) (x y : ZPoint) : ℂ :=
   LayersPaperAbsoluteRow.kernel Y Q a b (-(area x y/(D:ℤ))/2)
-theorem physical (Y Q a b D : ℕ) (x y : ℕ×ℕ) :
-    phys Y Q a b D (x.1,x.2) (y.1,y.2) = LayersPaperPhysicalRect.geo Y Q a b D x y := rfl
 theorem real_edge (sw : Bool) (g : Basis) (Y Q a b D : ℕ) (z w : ZPoint)
     (ho : Odd D) (hz : (D:ℤ)∣(rawPoint sw g z).1) (hw : (D:ℤ)∣(rawPoint sw g w).1) :
     phys Y Q a b D (rawPoint sw g z) (rawPoint sw g w)=
@@ -27692,18 +21867,6 @@ theorem real_edge (sw : Bool) (g : Basis) (Y Q a b D : ℕ) (z w : ZPoint)
   congr 1;omega
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
 noncomputable def signed (adj : Bool) (v : ℂ) := if adj then conj v else v
-theorem path (sw : Bool) (g : Basis) (m : ι→ℕ) (z : ι→ZPoint)
-    (src dst : κ→ι) (Y Q : ℕ) (a b D : κ→ℕ) (adj : κ→Bool) (w : κ→ℂ)
-    (ho : ∀ k,Odd (D k)) (hd : ∀ k,D k∣m (src k) ∧ D k∣m (dst k)) :
-    mask sw m z g * (∏ k,signed (adj k) (w k * phys Y Q (a k) (b k) (D k)
-        (rawPoint sw g (z (src k))) (rawPoint sw g (z (dst k))))) =
-    (∏ k,signed (adj k) (w k * LayersPaperAbsoluteRow.kernel Y Q (a k) (b k) (area (z (src k)) (z (dst k))/(D k:ℤ)))) * mask sw m z g := by
-  unfold mask;split
-  · rename_i h
-    rw [one_mul,mul_one];apply prod_congr rfl;intro k _
-    rw [real_edge _ _ _ _ _ _ _ _ _ (ho k) ((Int.natCast_dvd_natCast.mpr (hd k).1).trans (h.2.2 _))
-        ((Int.natCast_dvd_natCast.mpr (hd k).2).trans (h.2.2 _))]
-  · simp
 noncomputable def density (m : ι→ℕ) (z : ι→ZPoint) : ℂ :=
   letI (p : primes m) : Fact (Nat.Prime (p:ℕ)) := ⟨prime_mem m p.2⟩
   ∏ p : primes m,localMass (p:ℕ) (visits m z p)
@@ -27762,7 +21925,7 @@ theorem complement_at (sw : Bool) (g h : Basis) (z : ZPoint)
 theorem rootRatio (sw : Bool) (g : Basis) (hq : g.q≠0) (z : ZPoint) :
     (g.q:ℝ)*tau ((sign sw:ℝ)*g.c/g.q) z=((orderedPoint sw g z).1:ℝ) := by
   have H : (g.q:ℝ)≠0 := by exact_mod_cast hq
-  unfold tau orderedPoint;push_cast;field_simp <;> ring
+  unfold tau orderedPoint;push_cast;field_simp
 theorem change (sw : Bool) (g h : Basis) (hg : g.q≠0) (hh : h.q≠0) (z : ZPoint)
     (hx : orderedPoint sw g z=anchor h) :
     let r := (sign sw:ℝ)*g.c/g.q
@@ -27884,12 +22047,6 @@ theorem left_inverse (sw : Bool) (g : Basis) (z : ZPoint) :
   · dsimp only;rw [show g.q*(g.p*z.1+g.d*(sign sw*z.2))-g.p*(g.q*z.1+g.c*(sign sw*z.2))=
           sign sw*z.2 by linear_combination (sign sw*z.2)*g.det]
     exact Int.mul_ediv_cancel_left _ (by cases sw <;> decide : sign sw≠0)
-def chart (sw : Bool) (g : Basis) (hq : Odd g.q) (hp : Odd g.p) :
-    {z : ZPoint // localEligible z} ≃ {x : ZPoint // eligible x} where
-  toFun z := ⟨rawPoint sw g z, (admissible sw g hq hp z).mpr z.2⟩
-  invFun x := ⟨relative sw g x,(admissible sw g hq hp _).mp (by rw [recover sw g hq hp _ ⟨x.2.1,x.2.2.1⟩]; exact x.2)⟩
-  left_inv z := Subtype.ext (left_inverse ..)
-  right_inv x := Subtype.ext (recover sw g hq hp _ ⟨x.2.1,x.2.2.1⟩)
 end LayersPaperPrimitiveChart
 end
 
@@ -27955,7 +22112,7 @@ theorem thick_volume (A : Finset Test) (S : Set LayersPaperBadArcs.Circle) (hS :
     · exact Or.inl hx
     · right
       have fail : ¬∀ a∈A,(x∈arc a.1 a.2 ↔ y∈arc a.1 a.2) := fun e => hx ((hS x y e).mpr hy)
-      simp only [not_forall,Classical.not_imp] at fail
+      simp only [not_forall] at fail
       obtain ⟨a,ha,hn⟩ := fail
       have hz : a.1≠0 := by intro e;apply hn;simp [arc,e]
       exact Set.mem_iUnion.mpr ⟨a,Set.mem_iUnion.mpr ⟨mem_filter.mpr ⟨ha,hz⟩,changed _ _ _ hd hn⟩⟩
@@ -28267,7 +22424,7 @@ theorem countCell : ∃ C : ℝ, 0<C ∧ ∀ (m : Bool→ℕ), (∀ i,Squarefree
   rw [cell_hits _ _ _ _ _ _ _ _ _ hM]
   apply (Complex.re_le_norm _).trans
   apply (norm_le_norm_add_norm_sub' _ _).trans (add_le_add _ h)
-  simp only [norm_mul,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (by positivity : 0≤1/(M:ℝ)),Complex.norm_natCast]
+  simp only [norm_mul,norm_div,Complex.norm_real,Real.norm_eq_abs,Complex.norm_natCast]
   have hb : ‖(b:ℂ)-a‖=(b:ℝ)-a := by
     rw [←Complex.ofReal_natCast,←Complex.ofReal_natCast,←Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (by exact sub_nonneg.mpr (Nat.cast_le.mpr hab))]
   rw [hb]
@@ -28441,7 +22598,7 @@ theorem saving (t : Fin K→Fin b) (u a₀ : ℕ) :
   rw [eq]
   have cc : G.card≤M := (card_le_card hG).trans_eq (card_range M)
   have sz : 0 ≤ size a b' J := by unfold LayersPaperCountRow.size;positivity [Nat.cast_le (α:=ℝ).mpr hab]
-  gcongr <;> first | exact q | exact_mod_cast cc | positivity
+  gcongr
 end LayersPaperIntegerEdges
 end
 
@@ -28461,7 +22618,7 @@ theorem word_turn {Z : Type*} (M : Mat Z) (k : ℕ) : word M k=(turns k).map (tu
   | succ k ih =>
     rw [word,turns,ih,List.map_append,List.map_map,←List.map_reverse,List.map_map]
     congr 1;apply List.map_congr_left;intro d _
-    cases d <;> simp [turn,Function.comp_def]
+    cases d <;> simp [turn]
 theorem length (k : ℕ) : (turns k).length=2^k := by
   have h := len (0 : Mat Unit) k
   simpa [word_turn] using h
@@ -28473,7 +22630,7 @@ theorem entry (src dst : E→T) (w : E→X→X→ℂ) {N : ℕ} (d : Fin N→Boo
     (v : Fin (N+1)→T×X) (i : Fin N) :
     turn (LayersPaperPhysicalMatrix.matrix univ src dst w) (d i) (v i.castSucc) (v i.succ) =
       ∑ e,factor src dst w (d i) (v (fromIndex (d i) i)) (v (toIndex (d i) i)) e := by
-  cases h : d i <;> simp [turn,fromIndex,toIndex,factor,LayersPaperPhysicalMatrix.matrix,signed,Matrix.conjTranspose_apply,map_sum,apply_ite]
+  cases h : d i <;> simp [turn,fromIndex,toIndex,factor,LayersPaperPhysicalMatrix.matrix,signed,Matrix.conjTranspose_apply,apply_ite]
 theorem factors (src dst : E→T) (w : E→X→X→ℂ) {N : ℕ} (d : Fin N→Bool) (v : Fin (N+1)→T×X) :
     (∏ i,turn (LayersPaperPhysicalMatrix.matrix univ src dst w) (d i) (v i.castSucc) (v i.succ))=
       ∑ es : Fin N→E, ∏ i,factor src dst w (d i) (v (fromIndex (d i) i)) (v (toIndex (d i) i)) (es i) := by
@@ -28487,7 +22644,7 @@ theorem product (L : List (Mat Z)) (f : Z→ℂ) (v : Fin (L.length+1)→Z) :
   | cons M L ih =>
     change _=(∏ i : Fin (L.length+1), ((M::L).get i) (v i.castSucc) (v i.succ))*_
     rw [Fin.prod_univ_succ (fun i : Fin (L.length+1) => ((M::L).get i) (v i.castSucc) (v i.succ))]
-    simp only [term,List.getElem_cons_zero,Fin.val_zero,List.length_cons,Fin.castSucc_zero]
+    simp only [term,List.length_cons,Fin.castSucc_zero]
     rw [ih (fun j => v j.succ)]
     rw [←mul_assoc];rfl
 end LayersPaperMomentWord
@@ -29121,7 +23278,7 @@ theorem term {k : ℕ} (hk : 0<k) (loc : X→ZPoint) (inj : Function.Injective l
     have hd (j) : (m (u j).1:ℤ)∣(loc (u j).2).1 := (h.2 j).2.1
     by_cases hc : (u (Fin.last k)).2=(u 0).2
     · have eq : (v (Fin.last k)).2=(v 0).2 := congrArg loc hc
-      rw [closedTerm,if_pos ⟨eq,h⟩];simp only [endpoint,if_pos hc,mu,if_pos (hd _),map_one,one_mul,mul_one]
+      rw [closedTerm,if_pos ⟨eq,h⟩];simp only [endpoint,if_pos hc,mu,if_pos (hd _),map_one,mul_one]
     · have ne : (v (Fin.last k)).2≠(v 0).2 := fun e => hc (inj e)
       rw [closedTerm,if_neg (fun e => ne e.1)];simp [endpoint,hc]
   · rw [if_neg h,zero_mul,closedTerm,if_neg (fun e => h e.2)]
@@ -29368,7 +23525,7 @@ theorem lower {P : Fin K→Finset ℕ} (H : ℕ) (hH : 4≤H) (hP : ∀ i,(1/4:�
     exact_mod_cast this.trans (powers K J H (by omega)).1
   have hp := pow_le_pow_left₀ (by positivity : (0:ℝ)≤(1/4:ℝ)^K) hV (J+2)
   apply le_trans _ (mul_le_mul he hp (by positivity) (by positivity : 0≤(bound K J H:ℝ)))
-  simp [←mul_pow]
+  simp []
 theorem inputs (t : Fin K→Fin b) : ∀ᶠ n : ℕ in atTop,
     4≤hi n ∧ (∀ i,profile K b n t i⊆Icc 1 (hi n)) ∧ (∀ i,∀ E∈small t n i,E≤hi n) ∧
     1≤(bound K (length n) (hi n):ℝ)*(vol (profile K b n t))^(length n+2) := by
@@ -29477,7 +23634,7 @@ theorem saving {K b : ℕ} (t : Fin K→Fin b) (u w : ℕ) : ∀ᶠ n : ℕ in a
     have h₁ := mul_le_mul cc hmarg non (by positivity : 0 ≤ 4554*(X^u)^3)
     change c*margin t n Y H m u v ≤ 4554*(X^u)^3*(A₀/X^v) at h₁
     apply (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h₁ hsz) hV).trans_eq
-    dsimp only [v];rw [pow_add,Nat.mul_comm 3 u,pow_mul];field_simp <;> ring
+    dsimp only [v];rw [pow_add,Nat.mul_comm 3 u,pow_mul];field_simp
   let E := c*l*m*(C*(2*l)^6)
   have hc' : h*E*X^w ≤ (n:ℝ)^((1:ℝ)/32) := by
     convert hc Y hH hy using 1 <;> dsimp [h,c,l,m,E,H,J',q,X] <;> ring
@@ -29539,7 +23696,7 @@ theorem matrix_eq (n : ℕ) (t : Fin K→Fin b) (i q l : ℕ) (s : ℕ×ℕ) (S 
     (LayersPaperPrimitiveEdge.admissible y.val ∧ keep (dest e) (loc y)) ∧
     allProd e.val.2.2.1∣x.val.1 ∧ allProd e.val.2.2.2∣y.val.1
   · obtain ⟨⟨hx,hk⟩,⟨hy,hk'⟩,dx,dy⟩ := h
-    simp only [hx,hk,hy,hk',dx,dy,true_and,and_true,ite_true]
+    simp only [hx,hk,hy,hk',dx,dy,and_true,ite_true]
     change _=scalar n t i l e.val*LayersPaperPhysicalRect.geo _ _ _ _ _ _ _
     unfold kernel scalar left right;dsimp only [LayersPaperTupleEdges.read];ring
   · have h' : ¬((LayersPaperPrimitiveEdge.admissible x.val ∧ allProd e.val.2.2.1∣x.val.1 ∧ keep (source e) (loc x)) ∧
@@ -29749,7 +23906,7 @@ theorem arc_iff (m : ℤ) (δ x : ℝ) : (x:LayersPaperBadArcs.Circle)∈arc m �
   rw [dist_zero_right,show m • (x:LayersPaperBadArcs.Circle)=((m*x:ℝ):LayersPaperBadArcs.Circle) by
     rw [←zsmul_eq_mul,QuotientAddGroup.mk_zsmul]]
   rw [AddCircle.norm_eq' 1 (by norm_num : (0:ℝ)<1)]
-  simp only [inv_one,div_one,one_mul,mul_one]
+  simp only [inv_one,one_mul]
   exact ⟨fun h => ⟨round ((m:ℝ)*x),h⟩,fun ⟨j,h⟩ => (round_le _ j).trans h⟩
 noncomputable def centers (g : Basis) (s : ℝ) (m : ℤ) :=
   let c := round ((m:ℝ)*ratio s g)
@@ -29798,7 +23955,6 @@ theorem det (X : ℕ) (x y : ℕ×ℕ) (hx : 0<x.1) (hy : 0<y.1) :
     (coord X y-coord X x)*((x.1:ℝ)*y.1)=(16*(X:ℝ))^2*(area (embed x) (embed y):ℝ) := by
   unfold coord area embed;push_cast
   field_simp [(by exact_mod_cast hx.ne' : (x.1:ℝ)≠0),(by exact_mod_cast hy.ne' : (y.1:ℝ)≠0)]
-  <;> ring
 theorem parallel (x y : ℕ×ℕ) (hx : 0<x.1) (cx : x.1.Coprime x.2) (cy : y.1.Coprime y.2)
     (eq : area (embed x) (embed y)=0) : x=y := by
   have e : x.1*y.2=x.2*y.1 := by
@@ -29996,7 +24152,6 @@ namespace LayersPaperBadPerm
 open LayersPaperTupleEdges LayersPaperOmission LayersPaperRandomHead LayersPaperLowerProducts LayersPaperAllExceptions LayersPaperFreeMeasure LayersPaperListWeight
 variable {K J b : ℕ}
 noncomputable def shift (g f : Fin K → Fin (J+1)) := fun i => Equiv.swap 0 (g i) (f i)
-theorem twice' (g f : Fin K → Fin (J+1)) : shift g (shift g f)=f := by funext i;simp [shift]
 theorem retain (z : Tuple K J) (g f : Fin K→Fin (J+1)) : retained (rotate g z) f=retained z (shift g f) := by
   unfold retained
   apply prod_congr rfl;intro i _
@@ -30085,7 +24240,7 @@ theorem conjugate (Y Q : ℕ) (j : ℤ) : conj (reducedArc Y Q j)=reducedArc Y Q
   unfold reducedArc
   simp only [map_mul,map_div₀,map_one,map_natCast,map_sum,LayersPaperMeshTransfer.conj_phase,Int.cast_neg,mul_neg,neg_div]
   rw [←intervalIntegral.intervalIntegral_conj]
-  simp only [LayersPaperMeshTransfer.conj_phase,neg_div]
+  simp only [LayersPaperMeshTransfer.conj_phase]
 theorem kernel_rev (Y Q a b : ℕ) (j : ℤ) : kernel Y Q b a (-j)=conj (kernel Y Q a b j) := by
   unfold kernel
   have delta : (if -j=(a:ℤ)-b then (1:ℂ) else 0)=(if j=(b:ℤ)-a then 1 else 0) := by
@@ -30174,12 +24329,12 @@ theorem bounded {K b : ℕ} {n : ℕ} (hn : 0<n) (t : Fin K→Fin b) (s : ℕ×�
       have hμ (m : ℕ) : |(moebius m:ℝ)|≤1 := by exact_mod_cast abs_moebius_le_one (n:=m)
       have hrough (m : ℕ) : |SquareLayers.rough (Z n) m|≤1 := by unfold SquareLayers.rough;split <;> norm_num
       have hα : ‖α (Z n) (σ n) v (core (Z n) x.1)‖≤1 := by
-        simp only [α,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_mul]
+        simp only [α,norm_mul,Complex.norm_real,Real.norm_eq_abs]
         exact mul_le_one₀ (mul_le_one₀ (hμ _) (abs_nonneg _) (hrough _)) (norm_nonneg _) (ht _ hm)
       apply (mul_le_of_le_one_left (norm_nonneg _) hα).trans
-      simp only [β,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_mul,abs_of_nonneg (LayerVaughan.vaughanSecondCoefficient_nonneg ..)]
-      apply (mul_le_of_le_one_right (mul_nonneg (LayerVaughan.vaughanSecondCoefficient_nonneg ..) (abs_nonneg _)) (ht _ hk)).trans
-      exact (mul_le_of_le_one_right (LayerVaughan.vaughanSecondCoefficient_nonneg ..) (hrough _)).trans ((LayerVaughan.vaughanSecondCoefficient_le_log ..).trans (OAI.LargePrimeGaps.log_nat_monotone hk'))
+      simp only [β,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg ..)]
+      apply (mul_le_of_le_one_right (mul_nonneg (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg ..) (abs_nonneg _)) (ht _ hk)).trans
+      exact (mul_le_of_le_one_right (OAI.LargePrimeGaps.vaughanSecondCoefficient_nonneg ..) (hrough _)).trans ((OAI.LargePrimeGaps.vaughanSecondCoefficient_le_log ..).trans (OAI.LargePrimeGaps.log_nat_monotone hk'))
     · simpa using OAI.LargePrimeGaps.log_nat_nonneg n
   · simpa using OAI.LargePrimeGaps.log_nat_nonneg n
 theorem decompose {K b : ℕ} (n : ℕ) (t : Fin K→Fin b) (i l : ℕ) (s : ℕ×ℕ) (v : ℝ) (S : Finset (LayersPaperPhysicalSlice.Choice K (length n))) :
@@ -30231,7 +24386,7 @@ theorem loss {n : ℕ} (hn : 0<n) (t : Fin K→Fin b) (i q l : ℕ) (s : ℕ×�
   by_cases hit : valid m (fun _ _ => True) (source e,loc x) ∧ valid m (fun _ _ => True) (dest e,loc y)
   · by_cases keep : P (source e) (loc x) ∧ P (dest e) (loc y)
     · have ok : valid m P (source e,loc x) ∧ valid m P (dest e,loc y) := ⟨⟨hit.1.1,hit.1.2.1,keep.1⟩,hit.2.1,hit.2.2.1,keep.2⟩
-      simp only [F,LayersPaperClosedFactors.weight,hit,ok,ite_true,sub_self,mul_zero,norm_zero,P,m] at *
+      simp only [F,LayersPaperClosedFactors.weight,hit,ok,sub_self,mul_zero,norm_zero,P,m] at *
       positivity
     · have no : ¬(valid m P (source e,loc x) ∧ valid m P (dest e,loc y)) := fun h => keep ⟨h.1.2.2,h.2.2.2⟩
       have bad : slopeAt sw (loc x)∈allBad t n (2^i) q z.1 ∨ slopeAt sw (loc y)∈allBad t n (2^i) q z.2 := by
@@ -30322,7 +24477,7 @@ theorem scalar_le {n : ℕ} (t : Fin K→Fin b) (i l : ℕ) (e : Choice K (lengt
   apply (mul_le_of_le_one_right (mul_nonneg (norm_nonneg _) (norm_nonneg _)) (ev _)).trans
   apply (mul_le_of_le_one_right (norm_nonneg _) (ev _)).trans
   rw [norm_mul,norm_inv,Complex.norm_real,Complex.norm_real,Real.norm_eq_abs,Real.norm_eq_abs,prob',abs_of_pos (mul_pos hp hp'),abs_of_nonneg (by positivity)]
-  have eq : (outer n t l*den)⁻¹*(outer n t l*V⁻¹*((2^l:ℕ)/(divisorOf e:ℝ)))=(V*den)⁻¹*((2^l:ℕ)/(divisorOf e:ℝ)) := by field_simp [hp.ne',hp'.ne',hv.ne'] <;> ring
+  have eq : (outer n t l*den)⁻¹*(outer n t l*V⁻¹*((2^l:ℕ)/(divisorOf e:ℝ)))=(V*den)⁻¹*((2^l:ℕ)/(divisorOf e:ℝ)) := by field_simp [hp.ne',hp'.ne',hv.ne']
   exact eq.trans_le (mul_le_of_le_one_right (by positivity) bound)
 end LayersPaperMaskedForm
 end
@@ -30460,7 +24615,7 @@ theorem error {K b : ℕ} (hk : 0<K) (t : Fin K→Fin b) (u h : ℕ) : ∀ᶠ n 
         change V^2/(2:ℝ)^l*V⁻¹^(length n+1)*(L^2*(V*den)⁻¹*(2*den)*(C K*(2^l*2^i*n:ℕ)*V^(length n+2)/L^(h+2)))=_
         push_cast
         rw [pow_add L h 2,show length n+2=(length n+1)+1 by omega,pow_succ V (length n+1),inv_pow]
-        field_simp [Vpos.ne',dp.ne',Lp.ne'] <;> ring
+        field_simp [Vpos.ne',dp.ne',Lp.ne']
       _ ≤ _ := mul_le_of_le_one_left (by positivity [Cpos K]) vz
   · have hE : A=∅ := not_nonempty_iff_eq_empty.mp ha
     have emp : S=∅ := by
@@ -30895,7 +25050,7 @@ noncomputable def rescale (m : ℕ→ℝ) (f : ZPoint→ℕ→ℂ) (x : ZPoint) 
 theorem energy (S : Finset ZPoint) (F : Finset ℕ) (m : ℕ→ℝ) (hm : ∀ a∈F,0 ≤ m a) (f : ZPoint→ℕ→ℂ) :
     (∑ x∈S,∑ a∈F,‖rescale m f x a‖^2)=∑ x∈S,∑ a∈F,m a*‖f x a‖^2 := by
   apply sum_congr rfl;intro x _;apply sum_congr rfl;intro a ha
-  simp [rescale,norm_mul,mul_pow,Real.sq_sqrt (hm a ha),abs_of_nonneg (Real.sqrt_nonneg _)]
+  simp [rescale,mul_pow,Real.sq_sqrt (hm a ha),abs_of_nonneg (Real.sqrt_nonneg _)]
 theorem cancel {Y Q : ℕ} (hy : 0<Y) (D : ℤ) (S : Finset ZPoint) (F : Finset ℕ) (m : ℕ→ℝ)
     (hm : ∀ a∈F,0 ≤ m a) (hY : ∀ a∈F,(Y:ℝ)*m a≤1) (keep : ℕ→ℕ→Prop) (f h : ZPoint→ℕ→ℂ)
     (B : ℝ) (saving : Bound F (fun b a => if keep b a then localEntry Q Y D S (rescale m f) (rescale m h) b a else 0) B) :
@@ -31081,7 +25236,7 @@ theorem arc {D p Y : ℕ} [Fact p.Prime] (hd : 0<D) (hy : 0<Y) (cop : p.Coprime 
   have hc := count hd cop g r l S t₀ hs
   apply (sum_le_sum (g:=fun _ => 4*(Q:ℝ)^3/Y) (fun x _ => by rw [←halve];exact LayersPaperArcs.arc_norm ..)).trans
   rw [sum_const,nsmul_eq_mul]
-  exact (mul_le_mul_of_nonneg_right hc (by positivity : 0≤4*(Q:ℝ)^3/Y)).trans_eq (by field_simp <;> ring)
+  exact (mul_le_mul_of_nonneg_right hc (by positivity : 0≤4*(Q:ℝ)^3/Y)).trans_eq (by field_simp)
 end LayersPaperReturnArc
 end
 
@@ -31194,7 +25349,7 @@ theorem average {K b : ℕ} (t : Fin K→Fin b) (n Y Q : ℕ) (j : Fin K) (U : F
     _ ≤ ∑ T∈F,w T*(1/M+(if Bad T then 33*Real.exp (X/16) else 0)) :=
       sum_le_sum fun T _ => mul_le_mul_of_nonneg_left (bound T) ENNReal.toReal_nonneg
     _ = 1/M+(∑ T∈F.filter Bad,w T)*(33*Real.exp (X/16)) := by
-      simp only [mul_add,sum_add_distrib,←sum_mul,total,one_mul,Finset.sum_filter,mul_ite,ite_mul,zero_mul,mul_zero]
+      simp only [mul_add,sum_add_distrib,←sum_mul,total,one_mul,Finset.sum_filter,mul_ite,mul_zero]
       rw [sum_mul];simp only [ite_mul,zero_mul]
     _ ≤ 1/M+Real.exp (-X/4)*(33*Real.exp (X/16)) := by gcongr
     _ = _ := by rw [mul_left_comm,←Real.exp_add];congr 3 <;> ring
@@ -31389,7 +25544,7 @@ theorem total {p₀ Y Q : ℕ} (hy : 0<Y) (hmin : 0<p₀)
         rw [not_nonempty_iff_eq_empty.mp emp,sum_empty];unfold freeWeight M B;positivity
     _ = (∑ v∈V,freeWeight I v)*B := by
       rw [sum_product];simp only [sum_const,card_univ,Fintype.card_fun,Fintype.card_fin,nsmul_eq_mul,←sum_mul,←sum_div]
-      unfold M;push_cast;field_simp <;> ring
+      unfold M;push_cast;field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_right (mass I P mem H hH cap prob) (by unfold B;positivity)
 end LayersPaperRememberedArcs
 end
@@ -31538,14 +25693,6 @@ open Finset Filter
 open scoped Classical
 namespace LayersPaperReturnBudget
 open LayersPaperPathBudget LayersPaperMemoryScale LayersPaperLowerProducts LayersPaperListWeight LayersPaperCenter LayersBand LayersScale
-theorem memory (K : ℕ) : ∀ᶠ n : ℕ in atTop,((1+2*LayersPaperPathBudget.R n*K:ℕ):ℝ)≤(Real.log n)^2 := by
-  filter_upwards [LayersPaperPathBudget.bounds,log_top.eventually_ge_atTop (2*(K:ℝ)+2)] with n h big
-  let L := Real.log n
-  change 2*(K:ℝ)+2≤L at big
-  have one : 1≤L := by linarith [Nat.cast_nonneg (α:=ℝ) K]
-  have hR : (LayersPaperPathBudget.R n:ℝ)≤L := h.1.trans (Real.sqrt_le_self_iff.mpr (Or.inr one))
-  push_cast;change 1+2*_*_≤L^2
-  nlinarith only [mul_le_mul_of_nonneg_right hR (Nat.cast_nonneg (α:=ℝ) K),mul_le_mul_of_nonneg_right big (zero_le_one.trans one),one]
 theorem tail {K b : ℕ} (t : Fin K→Fin b) (j : Fin K) (a : ℕ) :
     ∀ᶠ n : ℕ in atTop,33*Real.exp (-(3*scale t n j)/16)≤1/(Real.log n)^a := by
   filter_upwards [decay t j (2*a) (33^2) (by norm_num),log_top.eventually_ge_atTop 1] with n h hl
@@ -31599,23 +25746,7 @@ theorem reverses (a b s t : Option ι) :
     (wt a s:ℂ)*next a b s t=(wt b t:ℂ)*next b a t s := by
   rw [LayersPaperBareLine.normalize,LayersPaperBareLine.normalize];cases a <;> cases b <;> cases s <;> cases t <;> simp [LayersPaperLineEdge.edge,eq_comm]
 def fresh (a b s : Option ι) := a.isNone ∧ b.isSome ∧ s.isNone
-theorem factor (a b s t : Option ι) (h : next a b s t≠0) :
-    next a b s t=(if fresh a b s then (Fintype.card ι:ℂ)⁻¹ else 1) := by
-  cases a <;> cases b <;> cases s <;> cases t <;> simp_all [fresh,next,LayersPaperLineEdge.unitMass]
-theorem uniqueTag (a b s t u : Option ι) (h : next a b s t≠0) (h' : next a b s u≠0)
-    (same : t.isSome=u.isSome) : t=u := by
-  cases a <;> cases b <;> cases s <;> cases t <;> cases u <;> simp_all [next]
 variable {P : Type*} [Fintype P] [DecidableEq P] {L : P→Type*} [∀ p,Fintype (L p)] [∀ p,DecidableEq (L p)] [∀ p,Nonempty (L p)]
-theorem atom (a b s t : Tags L) (hn : jump a b s t≠0) :
-    jump a b s t=∏ p∈(univ.filter fun i => fresh (a i) (b i) (s i)),((Fintype.card (L p):ℂ))⁻¹ := by
-  rw [prod_filter];apply prod_congr rfl
-  intro p _;exact factor _ _ _ _ (fun h => hn (prod_eq_zero (mem_univ p) h))
-theorem determined (a b s t u : Tags L) (h : jump a b s t≠0) (h' : jump a b s u≠0) (same : occupied t=occupied u) : t=u := by
-  funext p
-  have B : (t p).isSome=true ↔ (u p).isSome=true := by
-    simpa [occupied] using (show p∈occupied t ↔ p∈occupied u by rw [same])
-  apply uniqueTag _ _ _ _ _ (fun eq => h (prod_eq_zero (mem_univ p) eq)) (fun eq => h' (prod_eq_zero (mem_univ p) eq))
-  exact Bool.eq_iff_iff.mpr B
 theorem balance (a b s t : Tags L) :
     ((∏ p,wt (a p) (s p):ℝ):ℂ)*jump a b s t=((∏ p,wt (b p) (t p):ℝ):ℂ)*jump b a t s := by
   push_cast;unfold jump;rw [←prod_mul_distrib,←prod_mul_distrib];exact prod_congr rfl fun _ _ => reverses .. 
@@ -31671,13 +25802,6 @@ theorem exact (sw : Bool) (l i n U : ℕ) (s : ℕ×ℕ) (hu : 1≤U) (x : ZPoin
   have ints (a b : ℕ) (v : ℤ) : inside a b v ↔ (a:ℤ)<v ∧ v≤b := by
     unfold inside;constructor <;> rintro ⟨h₁,h₂⟩ <;> exact ⟨by exact_mod_cast h₁,by exact_mod_cast h₂⟩
   cases sw <;> simp only [bounds,order,Bool.false_eq_true,ite_false,ite_true,ints,X,lower,upper] <;> tauto
-theorem frame (sw : Bool) (l i n U : ℕ) (s : ℕ×ℕ) (hu : 1≤U) (g : Basis) (hp : g.q≠0) (z : ZPoint) :
-    rawPoint sw g z∈univ.image (loc (W:=boxAt l i n U s)) ↔
-    let e := bounds sw l i n U s
-    let h := tau (realSlope sw g) z
-    inside e.1.1 e.1.2 (g.q*h) ∧ inside e.2.1 e.2.2 (g.p*h+(sign sw:ℝ)*z.2/g.q) := by
-  obtain ⟨a,b⟩ := coords sw g z hp
-  rw [exact sw l i n U s hu, a,b];rfl
 end LayersPaperFrameWindow
 end
 
@@ -31720,7 +25844,7 @@ theorem count {M : ℕ} (hm : 0<M) (N : ℕ) (A c E : ℝ) (ha : 1/32≤A) (he :
   have rangeF (j) (h : j∈near N M A c E) : |f j|≤32*E := by
     have lo := (mem_filter.mp h).2
     rw [le_div_iff₀ mp] at lo
-    have eq : f j*A=(center M j*A-c)*M := by unfold f center;field_simp <;> ring
+    have eq : f j*A=(center M j*A-c)*M := by unfold f center;field_simp
     have cap : |f j| * A≤E := by rw [←abs_of_pos ap,←abs_mul,eq,abs_mul,abs_of_pos mp];exact lo
     nlinarith only [mul_le_mul_of_nonneg_left ha (abs_nonneg (f j)),cap]
   have sep (x y : ℕ) (hne : x≠y) : 1≤|f x-f y| := by
@@ -32197,7 +26321,7 @@ theorem dom {a b J M i : ℕ} (B : ℤ) {k : ℕ} (sw : Bool) (m : Fin k→ℕ) 
     apply sum_le_sum;intro c _
     apply (norm_sum_le ..).trans
     apply sum_le_sum;intro j _
-    simp only [id_eq,Nat.cast_zero,zero_add]
+    simp only [Nat.cast_zero,zero_add]
     split
     · rename_i hd
       generalize LayersPaperIntegerFrames.frame u (c:ℤ) (B+j) hd = g
@@ -32213,22 +26337,6 @@ theorem dom {a b J M i : ℕ} (B : ℤ) {k : ℕ} (sw : Bool) (m : Fin k→ℕ) 
     unfold count;rw [eq]
     simp [LayersPaperIntegerBox.sample]
 
-theorem change {k : ℕ} (sw : Bool) (m : Fin k→ℕ) (z : Fin k→ZPoint)
-    (a b J M : ℕ) (B : ℤ) (G : Finset ℕ) (hg : G⊆range M)
-    (P : LayersPaperLatticeReduction.Basis→Prop) (Q : ℕ→Prop)
-    (same : ∀ i∈range M,i∉G → ∀ g,LayersPaperRootCount.slope g∈cell M i → (P g ↔ Q i)) :
-    ‖∑ i∈range M,count a b B J (fun g => (bit (P g)-bit (Q i))*mask sw m z g) (cell M i)‖ ≤
-      population sw m z a b J M B G := by
-  apply (norm_sum_le ..).trans
-  apply le_trans (sum_le_sum (fun i hi => dom B sw m z P (Q i) (i∈G) (same i hi))) 
-  let F (i : ℕ) := hits a b B J (fun g => LayersPaperRootCount.slope g∈cell M i ∧ maskOk sw m z g)
-  let f (i : ℕ) := if i∈G then F i else 0
-  have cut := sum_subset (f:=f) hg (fun i _ hi => by simp [f,hi])
-  apply le_of_eq
-  calc
-    _ = ∑ i∈range M,f i := sum_congr rfl (fun i _ => by by_cases h : i∈G <;> simp [f,F,h])
-    _ = ∑ i∈G,f i := cut.symm
-    _ = ∑ i∈G,F i := sum_congr rfl (fun i hi => by simp [f,hi])
 end LayersPaperWordTransfer
 end
 
@@ -32319,7 +26427,7 @@ noncomputable def bucket (u v : ℕ) (F : Basis→ℂ) (S : Set ℝ) :=
 
 theorem axisSum {E : Type*} [AddCommMonoid E] (B T : ℕ) (h : B≤T) (f : ℕ→E) :
     (∑ j∈range (T-B),f (B+1+j))=∑ v∈Ioc B T,f v := by
-  apply sum_bij' (fun j _ => B+1+j) (fun v _ => v-(B+1)) <;> simp only [mem_range,mem_Ioc] <;> intros <;> first | trivial | omega | rfl
+  apply sum_bij' (fun j _ => B+1+j) (fun v _ => v-(B+1)) <;> simp only [mem_range,mem_Ioc] <;> intros <;> first | trivial | omega
 
 theorem rectangle (a b B T : ℕ) (le : B≤T) (F : Basis→ℂ) (S : Set ℝ) :
     count a b (B+1:ℕ) (T-B) F S=∑ u∈Ioc a b,∑ v∈Ioc B T,bucket u v F S := by
@@ -32404,7 +26512,7 @@ theorem size {M X Y : ℕ} (G : Finset ℕ) (hg : G⊆range M) (F L : ℕ→Fins
     apply sum_congr rfl;intro i hi
     rw [card_filter]
     apply sum_congr rfl;intro p hp
-    simp [mem_filter,grid,mem_product,mem_range.mp hi,mem_product.mp hp,hi,hp]
+    simp [mem_filter,mem_product,hi,hp]
   change (W.card:ℝ)≤_
   rw [eq,Nat.cast_sum]
   calc
@@ -32415,7 +26523,7 @@ theorem size {M X Y : ℕ} (G : Finset ℕ) (hg : G⊆range M) (F L : ℕ→Fins
       apply cap.trans
       have a := mul_le_mul_of_nonneg_right (af i hi) (Nat.cast_nonneg (α:=ℝ) Y)
       have b := mul_le_mul_of_nonneg_left (bl i hi) (Nat.cast_nonneg (α:=ℝ) X)
-      split_ifs <;> push_cast <;> linarith
+      split_ifs <;> linarith
     _ = _ := by
       rw [sum_add_distrib,←sum_filter]
       simp [filter_mem_eq_inter,inter_eq_right.mpr hg,mul_assoc,mul_add]
@@ -32879,9 +26987,9 @@ theorem point (l i n U : ℕ) (s : ℕ×ℕ) (hu : 1≤U) (g : Basis) (hq : 0<g.
     rw [←one g hq j p l i n U s hu S m (src ∘ es) (dst ∘ es) d Y Q (a ∘ es) (b ∘ es) (D ∘ es) (c ∘ es)]
   by_cases hit : root sw g∈W
   · by_cases odd : Odd g.q ∧ Odd g.p
-    · simp only [if_pos hit,value,if_pos odd,LayersPaperLocalMoment.sum,re_sum,hit,odd,true_and,ite_true,sw,W]
-    · simp only [if_pos hit,value,if_neg odd,hit,odd,true_and,ite_true,ite_false,zero_re,sum_const_zero,sw,W]
-  · simp only [if_neg hit,hit,false_and,ite_false,zero_re,sum_const_zero,sw,W]
+    · simp only [value,LayersPaperLocalMoment.sum,re_sum,hit,odd,true_and,ite_true,sw,W]
+    · simp only [value,hit,odd,true_and,ite_true,ite_false,zero_re,sum_const_zero,sw,W]
+  · simp only [hit,false_and,ite_false,zero_re,sum_const_zero,sw,W]
 
 theorem read (a b J : ℕ) (B : ℤ) (c : ℂ) (f : Basis→ℂ) :
     visit a b B J (fun g => (c*f g).re)=(c*count a b B J f Set.univ).re := by
@@ -33378,7 +27486,7 @@ theorem finite {X A B M C G d Z : ℝ} (hx : 1≤X) (ha : X^512≤A) (hb : 0≤B
   have inv : d⁻¹≤1 := inv_le_one_of_one_le₀ hd
   have main : G*M^2*(4*A*B*(M^3)⁻¹*Z*d⁻¹)*X^4 ≤ (4*G*Z)*(A*B) := by
     calc
-      _ = (4*G*Z)*(A*B)*(X^4/M*d⁻¹) := by field_simp <;> ring
+      _ = (4*G*Z)*(A*B)*(X^4/M*d⁻¹) := by field_simp
       _ ≤ _ := mul_le_of_le_one_right (by positivity) (mul_le_one₀ ((div_le_one mp).mpr hm) (by positivity) inv)
   have err := mul_le_mul_of_nonneg_left small (by positivity : 0≤225*C*d^6*B)
   rw [le_div_iff₀ (pow_pos xp _)]
@@ -33402,7 +27510,7 @@ theorem coefficient_le (v : Word T (k+1)) (src dst : Fin k→T) (d : Fin k→Boo
     rw [norm_prod]
     apply (prod_le_prod₀ (g:=fun _ => C*(1+4*(Q:ℝ)^3/Y)) (fun _ _ => norm_nonneg _) _).trans_eq (by simp)
     intro i _
-    have eq (z : ℂ) : ‖signed (d i) z‖=‖z‖ := by cases h : d i <;> simp [signed,h]
+    have eq (z : ℂ) : ‖signed (d i) z‖=‖z‖ := by cases h : d i <;> simp [signed]
     rw [eq,norm_mul]
     refine mul_le_mul (cb i) ((LayersPaperAbsoluteRow.scalar ..).trans ?_) (norm_nonneg _) hc
     split <;> linarith
@@ -33773,13 +27881,14 @@ theorem dims (K u : ℕ) : ∀ᶠ n : ℕ in atTop,
   have hQ : 2*(1+L)^(u+1)≤(B K n:ℝ) := (mul_le_mul_of_nonneg_right (by linarith [Nat.cast_nonneg (α:=ℝ) K,show (0:ℝ)≤4^K by positivity] : (2:ℝ)≤20000+4^K+K+10) (by positivity)).trans hh
   have ls := e.trans hh
   have mono := mul_le_mul_of_nonneg_left h (by positivity : (0:ℝ)≤20000+4^K+K+10)
-  refine ⟨?_,?_,?_,?_,?_,?_,?_⟩ <;> first | exact_mod_cast (show (20000:ℝ)≤B K n by nlinarith only [mono,ls,Nat.cast_nonneg (α:=ℝ) K,show (0:ℝ)≤4^K by positivity]) | skip
-  all_goals first | exact_mod_cast (show (4:ℝ)^K≤B K n by nlinarith only [mono,ls,Nat.cast_nonneg (α:=ℝ) K]) | skip
-  all_goals first | exact_mod_cast (show (K:ℝ)+1≤B K n by nlinarith only [mono,ls,show (0:ℝ)≤4^K by positivity]) | skip
-  all_goals first | exact_mod_cast (show (length n:ℝ)+1≤B K n by linarith only [j,low,hQ,h]) | skip
-  all_goals first | exact_mod_cast (show 2*(LayersPaperPathBudget.R n:ℝ)+1≤B K n by linarith only [rr,low,hQ]) | skip
-  all_goals first | exact_mod_cast (show (LayersPaperCenter.Q u n:ℝ)+1≤B K n by linarith only [qq,q,hQ,low,h]) | skip
-  linarith only [low,hQ,h]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact_mod_cast (show (20000:ℝ)≤B K n by nlinarith only [mono,ls,Nat.cast_nonneg (α:=ℝ) K,show (0:ℝ)≤4^K by positivity])
+  · exact_mod_cast (show (4:ℝ)^K≤B K n by nlinarith only [mono,ls,Nat.cast_nonneg (α:=ℝ) K])
+  · exact_mod_cast (show (K:ℝ)+1≤B K n by nlinarith only [mono,ls,show (0:ℝ)≤4^K by positivity])
+  · exact_mod_cast (show (length n:ℝ)+1≤B K n by linarith only [j,low,hQ,h])
+  · exact_mod_cast (show 2*(LayersPaperPathBudget.R n:ℝ)+1≤B K n by linarith only [rr,low,hQ])
+  · exact_mod_cast (show (LayersPaperCenter.Q u n:ℝ)+1≤B K n by linarith only [qq,q,hQ,low,h])
+  · linarith only [low,hQ,h]
 end LayersPaperParameterEnvelope
 end
 
@@ -34065,9 +28174,9 @@ theorem finish {a z X B T W V L : ℝ} {j k : ℕ} (ha : 0≤a) (haz : a≤z) (h
   have p : 0<(L^20)^k := by positivity
   rw [inv_pow]
   calc
-    _ = (2*T*W^k*(L^20)^k*a)/(2*X^3*(L^20)^k) := by field_simp <;> ring
+    _ = (2*T*W^k*(L^20)^k*a)/(2*X^3*(L^20)^k) := by field_simp
     _ ≤ (V^j*X^3*z)/(2*X^3*(L^20)^k) := div_le_div_of_nonneg_right (mul_le_mul h haz ha (by positivity)) (by positivity)
-    _ = _ := by field_simp <;> ring
+    _ = _ := by field_simp
 theorem estimate {K b : ℕ} (hk : 0<K) (t : Fin K→Fin b) (u : ℕ) : ∀ᶠ n : ℕ in atTop,
     ∀ i (s : ℕ×ℕ),s∈LayersMellinEnergy.indices n (U n) →
     let T := choices (profile K b n t) (length n) (live (box K b n t) i)
@@ -34294,7 +28403,7 @@ theorem profile_tags {P : Finset ℕ} [∀ p:P,Fact (p:ℕ).Prime] (m n : ℕ) (
     change (∏ p:P,_) = _
     trans ∏ p∈P,w p
     · rw [←prod_coe_sort P w];apply prod_congr rfl;intro p _
-      by_cases pm : (p:ℕ)∈m.primeFactors <;> by_cases pn : (p:ℕ)∈n.primeFactors <;> simp [a,b,tag,w,H',pm,pn]
+      by_cases pm : (p:ℕ)∈m.primeFactors <;> by_cases pn : (p:ℕ)∈n.primeFactors <;> simp [a,b,tag,w,H']
     · dsimp only [w];rw [←prod_filter];congr 1;ext p
       exact mem_filter.trans (and_iff_right_of_imp (fun h => (union_subset hm hn) h))
 theorem actual {K b : ℕ} (t : Fin K→Fin b) : ∀ᶠ n : ℕ in atTop,
@@ -34401,7 +28510,7 @@ theorem supports {K b : ℕ} (t : Fin K→Fin b) : ∀ᶠ n : ℕ in atTop,∀ A
     change p∈(univ.filter _) ↔ _
     rw [mem_filter,and_iff_right (mem_univ _)]
     change (if (p:ℕ)∈(allProd z.1.val).primeFactors then some _ else none).isSome = true ↔ _
-    split <;> simp_all only [Option.isSome_some,Option.isSome_none,Bool.false_eq_true, true_iff, false_iff, not_false_eq_true]
+    split <;> simp_all only [Option.isSome_some,Option.isSome_none,Bool.false_eq_true]
   have transfer (z y : Vertex (labels S)) (h : (factors y.1.val \ factors z.1.val).card≤K) :
       (occupied (tags y) \ occupied (tags z)).card≤K := by
     let W := occupied (tags y) \ occupied (tags z)
@@ -34630,7 +28739,7 @@ theorem unnormalize (Y q : ℕ) (D : ℤ) (S : Finset ZPoint) (F : Finset ℕ) (
     rw [norm_scale,sqr,←div_eq_inv_mul,div_le_one ep];exact h
   have z := unit _ _ (bound f fbound) (bound h hbound)
   rw [scale_form,norm_mul,norm_pow,norm_real,Real.norm_eq_abs,abs_of_pos rp,sqr,←div_eq_inv_mul,div_le_iff₀ ep] at z
-  exact z.trans_eq (by unfold E ef eh;field_simp <;> ring)
+  exact z.trans_eq (by unfold E ef eh;field_simp)
 theorem nearby {r : ℝ} {Y Q D a b : ℕ} {x y : ZPoint} (hy : 0<Y) (hd : 0<D)
     (hx : 1/16≤tau r x) (hy' : 1/16≤tau r y) (div : (D:ℤ)∣area x y)
     (ne : kernel Y Q a b (area x y/(D:ℤ))≠0) : |patch r D Y x-patch r D Y y|≤2049 := by
@@ -34959,7 +29068,7 @@ theorem one (a b s : Option ι) :
     (∑ t,‖next a b s t‖)≤(if a.isSome ∧ b.isNone then (2:ℝ) else 1)*
       (if fresh a b s then (Fintype.card ι:ℝ)⁻¹ else 1) := by
   cases a <;> cases b <;> cases s <;>
-    simp [Fintype.sum_option,next,fresh,LayersPaperLineEdge.unitMass,apply_ite,Complex.norm_natCast]
+    simp [Fintype.sum_option,next,fresh,LayersPaperLineEdge.unitMass,apply_ite]
   all_goals try norm_num
   all_goals split <;> norm_num
 variable {P : Type*} [Fintype P] [DecidableEq P] {L : P→Type*} [∀ p,Fintype (L p)] [∀ p,DecidableEq (L p)] [∀ p,Nonempty (L p)]
@@ -35011,11 +29120,6 @@ theorem fresh (a : Z→Tags L) (B : Z→Z→ℂ) (F G : Z→Tags L→ℂ) :
   simp only [sector,Fintype.sum_prod_type,hit,not_not,coeff]
   apply sum_congr rfl;intro z _;apply sum_congr rfl;intro s _;apply sum_congr rfl;intro y _;apply sum_congr rfl;intro t _
   split <;> ring
-theorem reverse (a : Z→Tags L) (B : Z→Z→ℂ) (v u : Node Z L) :
-    ‖coeff a B v u‖=‖coeff a (fun x y => B y x) u v‖ := by
-  unfold coeff
-  rw [show (weight (a v.1) v.2:ℂ)*jump (a v.1) (a u.1) v.2 u.2 = _ from balance ..]
-  rfl
 end LayersPaperSplitForm
 end
 
@@ -35075,7 +29179,7 @@ theorem head_tail (x : Tuple K J) : retained x zeros=LayersPaperTrails.divisor (
   · intros;rfl
 theorem retained_eq (f : Fin K→Fin (J+1)) (x : Tuple K J) :
     retained x f=LayersPaperTrails.divisor (fun j => List.ofFn (tail (rotate f x) j)) := by
-  rw [←head_tail,LayersPaperBadPerm.retain];congr 1 <;> funext i <;> simp [LayersPaperBadPerm.shift,zeros]
+  rw [←head_tail,LayersPaperBadPerm.retain];congr 1
 noncomputable def code (e : Choice K J) := (e.1,fun i => (moved e).2 i 0)
 theorem rebuild {P : Fin K→Finset ℕ} {A : Finset ℕ} (e : Choice K J)
     (h : moved e∈edges P J A) :
@@ -35359,7 +29463,7 @@ theorem marked {v : Fin K→ℕ} (hv : ∀ i,v i∈P i) (s : Tag P) (i : Fin K) 
     v i∈memory s i ↔ (s (embed v hv i)).isSome := by
   exact ⟨fun h => ((mem_filter.mp h).2.choose_spec),fun h => mem_filter.mpr ⟨hv i,(embed v hv i).property,h⟩⟩
 theorem tags_some (m : ℕ) (x : ZPoint) (p : pool P) : (tags m x p).isSome ↔ p.val∈m.primeFactors := by
-  simp [tags,tag,ite_apply,apply_ite]
+  simp [tags,tag,apply_ite]
 theorem fresh_prod {v : Fin K→ℕ} (hv : ∀ i,v i∈P i) (sep : ∀ i j,i≠j→Disjoint (P i) (P j))
     (m n : ℕ) (x y : ZPoint) (s : Tag P) (dif : n.primeFactors \ m.primeFactors=univ.image v) :
     (∏ p∈univ.filter (fun p : pool P => fresh (tags m x p) (tags n y p) (s p)),((Fintype.card (Option (ZMod p.val)):ℝ))⁻¹)
@@ -35451,7 +29555,7 @@ theorem saving (t : Fin K→Fin b) (k : ℕ) : ∀ᶠ n : ℕ in atTop,∀ Y D (
       apply sum_congr rfl;intro y _
       by_cases dv : (D:ℤ)∣area x y
       · rw [if_pos dv];apply sum_congr rfl;intro b hb;apply sum_congr rfl;intro a ha
-        by_cases kt : keep b a <;> simp_all only [w,dv,true_and,hf b hb,hf a ha,LayersPaperWalkEdge.coordinates P pr sep (sub hb) (sub ha),show (∀ i,pick P b i≠pick P a i) ↔ keep b a from Iff.rfl,ite_true,ite_false]
+        by_cases kt : keep b a <;> simp_all only [w,true_and,hf b hb,hf a ha,LayersPaperWalkEdge.coordinates P pr sep (sub hb) (sub ha),show (∀ i,pick P b i≠pick P a i) ↔ keep b a from Iff.rfl,ite_true,ite_false]
       · simp [w,dv]
   have en (v : ZPoint→ℕ→ℂ) : energy V F m v≤energy X F factor v := by
     unfold energy
@@ -35929,7 +30033,7 @@ noncomputable def kernel (t : Fin K→Fin b) (n i q l M : ℕ) (s : ℕ×ℕ) (h
 theorem adj (t : Fin K→Fin b) (n i q l M : ℕ) (s : ℕ×ℕ) (h : Index) (S : Finset (Choice K (length n))) (X : Finset ZPoint) (z y : Pos S X) :
     kernel t n i q l M s h S X true z y=conj (kernel t n i q l M s h S X false y z) := by
   classical
-  by_cases hz : LayersPaperGridRow.eligible n t i q l M s S h (geom z) <;> by_cases hy : LayersPaperGridRow.eligible n t i q l M s S h (geom y) <;> simp only [kernel,LayersPaperGatedWalk.restrict,hz,hy,and_true,and_false,false_and,true_and,ite_true,ite_false,(starRingEnd ℂ).map_zero]
+  by_cases hz : LayersPaperGridRow.eligible n t i q l M s S h (geom z) <;> by_cases hy : LayersPaperGridRow.eligible n t i q l M s S h (geom y) <;> simp only [kernel,LayersPaperGatedWalk.restrict,hz,hy,and_true,and_false,ite_true,ite_false,(starRingEnd ℂ).map_zero]
   simp only [LayersPaperRelativeMatrix.entry,Bool.false_eq_true,ite_true,ite_false,map_sum]
   apply sum_congr rfl;intro e _
   by_cases he : source e=(geom y).1 ∧ dest e=(geom z).1 <;> simp [LayersPaperMomentWord.factor,he,LayersPaperSignedPath.signed]
@@ -36263,7 +30367,6 @@ namespace LayersPaperDetailedBalance
 open LayersPaperMatrixStep LayersPaperWeightedRow LayersPaperGridRow LayersPaperNewHeads LayersPaperSplitForm LayersPaperJumpRow LayersPaperModelWalk LayersPaperFreshMemory LayersPaperRelativeMatrix LayersPaperStepRoot LayersPaperFrozenCells LayersPaperPhysicalSlice LayersPaperSliceOperator LayersPaperFrozenWindow LayersPaperPathHeight LayersPaperListWeight LayersPaperOmission LayersPaperFrozenMoment LayersPaperTupleEdges LayersPaperRandomHead LayersPaperBadCompression LayersPaperMomentWord LayersPaperCubeWeight LayersPaperModelLattice LayersPaperDivisorWeight LayersPaperReverseEdge LayersPaperFreshDivisor LayersPaperCenter
 variable {K J b : ℕ}
 def flip (e : Choice K J) : Choice K J := (e.2.1,e.1,e.2.2.swap)
-theorem movedFlip (e : Choice K J) : moved (flip e)=(moved e).swap := rfl
 theorem pool_iff (P : Fin K→Finset ℕ) (A : Finset ℕ) (e : Choice K J) :
     e∈choices P J A ↔ moved e∈edges P J A := by
   constructor
@@ -36508,7 +30611,7 @@ theorem bound (t : Fin K→Fin b) (hk : 100*(148+4)≤K) : ∀ᶠ n : ℕ in atT
           change (if hit a v u then _ else 0)=(if true=true → ¬avoid v.2 (a u.1) then ‖LayersPaperSplitForm.coeff a B v u‖ else 0)
           by_cases h : avoid v.2 (a u.1) <;> simp [hit,h]
         rw [eq]
-        simp only [ite_true,Bool.true_eq] at r
+        simp only [ite_true] at r
         apply r.trans
         change W*_*_*θ≤C*W
         rw [mul_comm C W, mul_assoc W,mul_assoc W];exact mul_le_mul_of_nonneg_left (by simpa only [mul_assoc] using scr) wp
@@ -36572,7 +30675,20 @@ theorem Conjectures.Goldbach.ShiftedPrimeSquareLayers : (by
   exact ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →
     let P := (Finset.Icc 1 x).filter Nat.Prime
     |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ)) := by
-  suffices h : ∃ K u : ℕ, 0<K ∧ LayersPaperStepRoot.Saving K u by
-    obtain ⟨K, u, hpos, hK⟩ := h
-    exact LayersPaperMinorRoot.frozen K u hpos (LayersPaperPrimitiveRoot.sufficient hpos (LayersPaperGoodRoot.sufficient hpos (LayersPaperGoodMoment.sufficient hpos (LayersPaperOperatorRoot.sufficient (LayersPaperModelOnly.sufficient hpos (LayersPaperStepRoot.sufficient hK))))))
-  exact ⟨15200,28,by decide,LayersPaperFinalStep.saving (by decide)⟩
+  let K : ℕ := 15200
+  have hK : 0 < K := by decide
+  have rectangles : LayersRectangle.Saving K := by
+    apply LayersPaperMoment.saving K
+    apply LayersPaperDeterminant.transfer K
+    apply LayersPaperCenter.transfer K 28
+    apply LayersPaperMeshRoot.transfer K 28
+    apply LayersPaperMinorRoot.transfer K 28 hK
+    apply LayersPaperPrimitiveRoot.sufficient hK
+    apply LayersPaperGoodRoot.sufficient hK
+    apply LayersPaperGoodMoment.sufficient hK
+    apply LayersPaperOperatorRoot.sufficient
+    apply LayersPaperModelOnly.sufficient hK
+    apply LayersPaperStepRoot.sufficient
+    exact LayersPaperFinalStep.saving (by decide)
+  exact LayersSmoothProduct.target K hK fun b t =>
+    LayersSmoothProduct.cost_small K b t (LayersRectangle.energy_of_rect K rectangles b t)
