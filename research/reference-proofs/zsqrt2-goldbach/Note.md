@@ -2,7 +2,7 @@
 
 Every totally positive $z\in\mathbb Z[\sqrt2]$ with $37\le N(z)\le400$ is a sum of three totally positive prime elements. The rational integer $6$, of norm 36, has no such representation. Thus **37 is the least threshold for targets of norm at most 400**. A second theorem gives rational even targets of arbitrarily large norm satisfying both the ternary and Chen conclusions. [Lean proof](Zsqrt2FiniteTernaryAndChen.lean)
 
-The project tasks are `L-goldbach-zsqrt2-totally-positive-ternary` (statement SHA-256 `20ad7f7cd272999a3326ff3010dceaae2ce04b9e4b6f9196413253c01419ba66`) and `L-goldbach-zsqrt2-chen-type` (`f564d45d5099e7a3679598465b388eb4331583d52e1dc1ec70f7f03eea830fd6`). Write $z=a+b\sqrt2$ and $N(z)=a^2-2b^2$. The registered condition for total positivity is $a>0$ and $N(z)>0$. The ternary task covers both parities. The Chen task requires $\sqrt2\mid z$ and a representation $z=p+q$ with $p$ prime and $q$ a unit or the product of two prime elements. The uniform ternary assertion beyond norm 400 and the uniform Chen assertion remain open.
+The project tasks are `L-goldbach-zsqrt2-totally-positive-ternary` (statement SHA-256 `20ad7f7cd272999a3326ff3010dceaae2ce04b9e4b6f9196413253c01419ba66`) and `L-goldbach-zsqrt2-chen-type` (`f564d45d5099e7a3679598465b388eb4331583d52e1dc1ec70f7f03eea830fd6`). Write $z=a+b\sqrt2$ and $N(z)=a^2-2b^2$. The registered condition for total positivity is $a>0$ and $N(z)>0$. The ternary task covers both parities. The Chen task requires $\sqrt2\mid z$ and a representation $z=p+q$ with $p$ prime and $q$ a unit or the product of two prime elements. Mitsui’s odd-target theorem and the even exceptional-set estimate give further coverage beyond norm 400. Uniform ternary coverage for sufficiently large even targets and the uniform Chen assertion remain open. [Analytic results and density proof](Mitsui.md)
 
 ## From a norm bound to a finite certificate
 
@@ -34,3 +34,7 @@ lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false \
 ```
 
 The five `#print axioms` checks cover the global necessary threshold, the finite range, its sharpness, the unbounded exact-factor family, and its implication for both registered conclusions. Each reports only `propext`, `Classical.choice` and `Quot.sound` under Lean 4.36.0.
+
+## Multiples of eight
+
+Every Chen representation of a rational target divisible by 8 requires a nonzero $\sqrt2$ coefficient in both summands. The appendix constructs such representations with an exact two-factor remainder on an unbounded family. [Proof and verification](Chen.md)
