@@ -21047,8 +21047,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepFarCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21070,8 +21070,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepNearCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21093,8 +21093,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanBilateral.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21116,8 +21116,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanMixed.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21144,8 +21144,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueInner.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21171,8 +21171,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueOuter.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21193,8 +21193,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22BalancedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21242,8 +21242,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22SeparatedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21296,8 +21296,8 @@
       "imports": [
         "Conjectures.Goldbach.FrontierType2B2B3ShortStep"
       ],
-      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "file": "lean/Conjectures/Goldbach/B23LongStepResidual.lean",
+      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21318,8 +21318,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33LargeMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21341,8 +21341,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33SmallMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -29019,6 +29019,56 @@
       "file": "lean/Conjectures/Goldbach/RoughMobiusSixthPrefix.lean",
       "module": "Conjectures.Goldbach.RoughMobiusSixthPrefix",
       "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-rough-moebius-slab-prime-error",
+      "statement": "∃ A : ℕ, 3 ≤ A ∧ ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      ∀ s : ℕ, s.Prime → ¬ s ∣ N → s ^ 5 ≤ N → N < s ^ 6 →\n        |(∑ b ∈ (Finset.Icc (N / (3 * s) + 1) ((2 * N - 1) / (3 * s))).filter (fun b => s < b.minFac),\n            (ArithmeticFunction.moebius b : ℝ) * (if (N - s * b).Prime then (1 : ℝ) else 0))\n          - ((s : ℝ) / (((s : ℝ) - 1) * Real.log (N : ℝ))) *\n            (∑ b ∈ (Finset.Icc (N / (3 * s) + 1) ((2 * N - 1) / (3 * s))).filter (fun b => s < b.minFac),\n              (ArithmeticFunction.moebius b : ℝ))| ≤\n          C * (N : ℝ) / ((s : ℝ) * (Real.log (N : ℝ)) ^ A)",
+      "plain_statement": {
+        "zh": "对充分大的偶数 N 与满足 s∤N、s⁵ ≤ N < s⁶ 的素数 s，证明 μ 加权的素数计数 Σ_b μ(b)·[N−sb 素数] 与主项 (s/(s−1))/log N · Σ_b μ(b) 之差至多 C·N/(s·(log N)^A)，其中 A ≥ 3。",
+        "en": "For all sufficiently large even N and every prime s with s ∤ N and s⁵ ≤ N < s⁶, prove that the μ-weighted prime count Σ_b μ(b)·[N − sb prime] differs from its main term (s/(s−1))/log N · Σ_b μ(b) by at most C·N/(s·(log N)^A) with A ≥ 3."
+      },
+      "brief": {
+        "zh": "待证；若成立，与 L-goldbach-rough-moebius-slab-sign 合用即可把父题每一层的负部压到 C·N/(s·(log N)³)。主项取 κ=(s/(s−1))/log N，即模 s 剩余类上的素数密度；相对平凡界 |E| ≲ N/(s·(log N)²) 只需一个对数因子的节省。数值检验（N=2²⁴/s=17、2²⁴/s=23、2²⁶/s=23、2³⁴/s=71、2³⁴/s=107）：实测 |A_s − κ·M_s| 相对 N/(s·(log N)³) 的隐含常数 C 分别为 0.10、0.53、0.25、0.10、0.32，均小于 1。s∣N 已排除（此时 N−sb 被 s 整除且大于 s，纤维为空，由父题自行处理）。形状上这是 Shifted Möbius Elliott–Halberstam 猜想在固定剩余类上的特例，该猜想仍公开标注为 open；无条件最接近的工具是 Pliego–Wang（arXiv:2610.11487）：H ≥ x^{0.58+ε} 时 |Σ_{x<n≤x+H} μ(n)e(nα)| ≪ H(log x)^{−1/3+ε}，非主弧时 |Σ Λ(n)e(nα)| ≪ H(log x)^{−A}，本条薄片长度 ≈ N^{4/5} 落在其区间内。攻击切入口：把素性指示按圆法或 Vaughan 恒等式展开成双线性型，再用模 s 的色散/Type-II 估计控制 μ 权重；仓库已有 FrontierType2* 与 VaughanHighExactSplit 等已核验模块可参考。",
+        "en": "To prove; if true, together with L-goldbach-rough-moebius-slab-sign it pushes the negative part of every layer of the parent down to C·N/(s·(log N)³). The main term is κ=(s/(s−1))/log N, the prime density in a residue class modulo s; relative to the trivial bound |E| ≲ N/(s·(log N)²) only one logarithmic factor of saving is needed. Numerical check (N=2²⁴/s=17, 2²⁴/s=23, 2²⁶/s=23, 2³⁴/s=71, 2³⁴/s=107): the implied constant C of |A_s − κ·M_s| relative to N/(s·(log N)³) is 0.10, 0.53, 0.25, 0.10, 0.32 respectively, all below 1. The case s∣N is excluded (then N−sb is divisible by s and larger than s, so the fibre is empty and the parent handles it). In shape this is the fixed-residue-class case of the Shifted Möbius Elliott–Halberstam conjecture, which is still publicly listed as open; the closest unconditional tool is Pliego–Wang (arXiv:2610.11487): for H ≥ x^{0.58+ε}, |Σ_{x<n≤x+H} μ(n)e(nα)| ≪ H(log x)^{−1/3+ε}, and off the major arcs |Σ Λ(n)e(nα)| ≪ H(log x)^{−A}; the slab length here is ≈ N^{4/5}, inside that range. Attack route: expand the primality indicator into bilinear forms by the circle method or Vaughan identity, then control the μ weight with dispersion/Type-II estimates at modulus s; verified modules such as FrontierType2* and VaughanHighExactSplit are available for reference."
+      },
+      "source": "https://arxiv.org/abs/2610.11487",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "role": "lemma",
+      "imports": [],
+      "track": "rough-fifth-parity",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RoughMoebiusSlabPrimeError",
+      "file": "lean/Conjectures/Goldbach/RoughMoebiusSlabPrimeError.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-rough-moebius-slab-sign",
+      "statement": "∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∀ s : ℕ, s.Prime → s ^ 5 ≤ N → N < s ^ 6 →\n      (∑ b ∈ (Finset.Icc (N / (3 * s) + 1) ((2 * N - 1) / (3 * s))).filter (fun b => s < b.minFac),\n        (ArithmeticFunction.moebius b : ℝ)) ≤ 0",
+      "plain_statement": {
+        "zh": "对充分大的偶数 N 与满足 s⁵ ≤ N < s⁶ 的素数 s，证明薄片 N/(3s) < b < 2N/(3s) 内所有最小素因子大于 s 的整数 b 的 Möbius 和 ≤ 0。",
+        "en": "For all sufficiently large even N and every prime s with s⁵ ≤ N < s⁶, prove that the Möbius sum over integers b in the slab N/(3s) < b < 2N/(3s) whose least prime factor exceeds s is at most 0."
+      },
+      "brief": {
+        "zh": "待证；若成立，父题 L-goldbach-rough-mobius-least-factor-strip 的逐 s 负部即可从按 p 求和换成按粗糙商 b 求和并带上符号。写 N−p=s·b，纤维上 μ(N−p)=−μ(b)（见 PR #8310 登记的 L-goldbach-moebius-least-factor-fibre），每层负部为 −Σ_b μ(b)·[N−sb 素数]；本条只负责纯算术的符号 Σ_b μ(b) ≤ 0。已穷举验证：约 2640 万个 (N,s)（s ≤ 17 取遍全部偶数 N，s = 19、23、29、31 抽样）全部严格为负，零例外；另在 s = 71、107（N = 2³⁴）上精确计算 M_s = −154148、−242142，同样为负（s ≥ 37 目前只有这两个精确点）。文献：Alladi 1982（J. Number Theory 14, 86–98）研究 M(x,y)=Σ_{p(n)>y,n≤x} μ(n) 并给出 M(x,y) ~ x ρ′(α)/log y；arXiv:2611.41891 定理 1.1 给出 1.9 ≤ y ≤ x 的定量界 M(x,y) = x ρ′(α)/log y + y/log y + r，|r| ≤ C·x/(log y)²。本条是两端之差；按 N=2³⁴、s=71 的实测 |M_s| = 154148，信号比该误差界（x₁/(log y)² ≈ 4.4×10⁶）小约 29 倍，需二阶估计或直接按薄片论证。攻击切入口：薄片内 ω(b) ≤ 4，按 k=1..4 拆成四族素数元组和，比较 R₂+R₄ 与 R₁+R₃。假设说明：Even N 不是多余假设——穷举只覆盖偶数 N，去掉后奇数 N 没有实测支撑；误差条 (B) 更必须有它（奇数 N 时 s ≥ 3 且 b 为奇数，故 N−sb 是大于 2 的偶数，A_s 恒为 0 而主项 κ·M_s 非零，命题会假）。",
+        "en": "To prove; if true, the per-s negative part of the parent L-goldbach-rough-mobius-least-factor-strip can be reindexed from p to the rough cofactor b and carries a sign. Write N−p=s·b; on the fibre μ(N−p)=−μ(b) (see L-goldbach-moebius-least-factor-fibre, registered in PR #8310), so the negative part of a layer is −Σ_b μ(b)·[N−sb prime]; this task supplies only the arithmetic sign Σ_b μ(b) ≤ 0. Exhaustively checked: about 26.4 million pairs (N,s) (all even N for s ≤ 17, sampled for s = 19, 23, 29, 31) are strictly negative, with no exception; at s = 71 and 107 (N = 2³⁴) the exact values are M_s = −154148 and −242142, also negative (for s ≥ 37 these two are currently the only exact points). Literature: Alladi 1982 (J. Number Theory 14, 86–98) studies M(x,y)=Σ_{p(n)>y,n≤x} μ(n) with M(x,y) ~ x ρ′(α)/log y; arXiv:2611.41891 Theorem 1.1 gives the quantitative bound M(x,y) = x ρ′(α)/log y + y/log y + r with |r| ≤ C·x/(log y)² for 1.9 ≤ y ≤ x. The present statement is a difference of two such sums; with the measured |M_s| = 154148 at N=2³⁴, s=71, the signal is about 29 times smaller than that error bound (x₁/(log y)² ≈ 4.4×10⁶), so a second-order estimate or a direct slab argument is required. Attack route: ω(b) ≤ 4 on the slab, split into the four prime-tuple families k=1..4 and compare R₂+R₄ with R₁+R₃. Hypothesis note: Even N is not superfluous — the sweep covers even N only, so dropping it would leave odd N unsupported; the error task (B) requires it outright (for odd N one has s ≥ 3 and b odd, so N−sb is an even number greater than 2, A_s vanishes identically while the main term κ·M_s does not, and the statement would be false)."
+      },
+      "source": "https://arxiv.org/abs/2611.41891",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "role": "lemma",
+      "imports": [],
+      "track": "rough-fifth-parity",
+      "challenge_only": false,
+      "claims_closed": false,
+      "module": "Conjectures.Goldbach.RoughMoebiusSlabSign",
+      "file": "lean/Conjectures/Goldbach/RoughMoebiusSlabSign.lean",
       "route_source": "rough-fifth-parity"
     },
     {
