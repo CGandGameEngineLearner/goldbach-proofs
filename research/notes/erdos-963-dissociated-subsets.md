@@ -65,7 +65,7 @@ lake env sh -eu -c '
     AuditErdos963SuccessorBounds Erdos963ParityLift Erdos963OrdinarySigns Erdos963OrdinarySeven \
     Erdos963SharpThresholds Erdos963ExactThresholds Erdos963UnitGrowth Erdos963EightAffineTotals \
     Erdos963RealFiveTotals Erdos963EightTotalsObstruction Erdos963PredecessorEight \
-    OrdinaryOddNine CommonTripleFiveExtremal Erdos963EightOddTransfer Erdos963RealCutoffs Erdos963PredecessorSharp
+    OrdinaryOddNine CommonTripleFiveExtremal Erdos963EightOddTransfer Erdos963RealCutoffs Erdos963PredecessorSharp Erdos963OrdinaryThirteen
   do
     lean -j1 -DautoImplicit=false -DrelaxedAutoImplicit=false --root="$refs" \
       -o "$out/$name.olean" "$refs/$name.lean"
