@@ -1,6 +1,6 @@
 # 原始非亏数的小素数幂分量
 
-若正整数 $n$ 满足 $\sigma(n)\ge2n$，且每个真因子 $d$ 均满足 $\sigma(d)<2d$，则称 $n$ 为原始非亏数。登记题 `L-odd-perfect-blue-primitive-component-radical` 要求找到素因子 $p\mid n$ 使 $p^{v_p(n)+1}<2\operatorname{rad}(n)$。Zelinsky 猜想 1 提出此界，引理 4 处理有三或四个不同素因子的奇数，命题 6 处理偶数。本文将奇数的核验范围延伸至七个不同素因子，素因子的大小与指数均可任意。五因子的全部证明已在 Lean 内核中核验，六、七因子的支撑穷尽使用可复算的整数程序。[Zelinsky，JIS 29 (2026)，Article 26.4.3](https://cs.uwaterloo.ca/journals/JIS/VOL29/Zelinsky/zel14.pdf)
+若正整数 $n$ 满足 $\sigma(n)\ge2n$，且每个真因子 $d$ 均满足 $\sigma(d)<2d$，则称 $n$ 为原始非亏数。登记题 `L-odd-perfect-blue-primitive-component-radical` 要求找到素因子 $p\mid n$ 使 $p^{v_p(n)+1}<2\operatorname{rad}(n)$。Zelinsky 猜想 1 提出此界，引理 4 处理有三或四个不同素因子的奇数，命题 6 处理偶数。本文将奇数的核验范围延伸至七个不同素因子，素因子的大小与指数均可任意。统一定理 `at_most_six_prime_case` 已在 Lean 内核中核验，涵盖零至六个不同素因子。七因子情形由整数程序穷尽素因子集合，再由 Lean 证明排除候选集合的所有指数组合。[Zelinsky，JIS 29 (2026)，Article 26.4.3](https://cs.uwaterloo.ca/journals/JIS/VOL29/Zelinsky/zel14.pdf)
 
 ## 必要条件
 
@@ -9,6 +9,14 @@
 $$0<2\Delta<k-1+p.$$
 
 下界来自 $2\le\sigma(n)/n<R/F$。上界使用真因子 $n/p$ 的丰度乘积。在该乘积中，去掉一个 $p$ 后，修正项 $p^{-v_p(n)}$ 至多为 $p/(2R)$，其余各项 $q^{-v_q(n)-1}$ 至多为 $1/(2R)$。由 $\prod(1-x_i)\ge1-\sum x_i$ 及 $\sigma(n/p)/(n/p)<2$ 得上式。对于奇数 $n$，$\Delta$ 必为奇数。参考文件的 `counterexample_gap` 从原题的约数和假设推出双边不等式，`odd_radical_gap` 给出奇偶性。[Lean 参考证明](../reference-proofs/PrimitiveNondeficientRadical.lean)
+
+## 至多四个不同素因子
+
+Zelinsky 的引理 4 已证明恰有三个或四个不同素因子的奇数情形。这里给出这两种情形的独立 Lean 证明，并将零、一个和两个素因子的边界纳入统一定理。整数 $1$ 不满足非亏条件。对于只有一个或两个奇素因子的数，极限丰度分别至多为 $3/2$、$(3/2)(5/4)=15/8$，均小于二。[Zelinsky，引理 4](https://cs.uwaterloo.ca/journals/JIS/VOL29/Zelinsky/zel14.pdf)
+
+设素因子按升序排列。三因子时，若最小素因子至少为 $5$，则 $5,7,9$ 的丰度上界已小于二。首项为 $3$ 时，若第二项至少为 $7$，则 $3,7,9$ 的上界也小于二。因此头两项是 $3,5$。差为正奇数且 $2\Delta<5$，故 $\Delta=1$。第三项必须等于 $15$，与素性矛盾。
+
+四因子时同样得出首项为 $3$、第二项 $b\in\{5,7\}$，且 $\Delta=1$。若 $b=7$，则等式 $21cd=24(c-1)(d-1)+1$ 模三矛盾。若 $b=5$，则 $(c-16)(d-16)=239$，且 $16<c<33$。因为 $239$ 为素数，只能 $c=17$、$d=255$，再次与素性矛盾。这些结论均直接从原始非亏数的约数和条件推出。
 
 ## 五个不同素因子的完整 Lean 证明
 
@@ -19,6 +27,16 @@ $$0<2\Delta<k-1+p.$$
 $$d<1+\left\lfloor\frac{2D}{D-P}\right\rfloor,\qquad e=\frac{m-\Delta}{m-Pd}.$$
 
 内核在此范围内检查次序与整数恒等式，并利用素数性质，若 $3,5,13$ 之一整除 $d$ 或 $e$，则该数等于它的这个素因子。这些条件已排除所有五因子候选。[Lean 参考证明](../reference-proofs/PrimitiveNondeficientRadical.lean)
+
+## 六个不同素因子的完整 Lean 证明
+
+`Six.six_prime_case` 同样对每个恰有六个不同素因子的原始非亏正整数给出素数见证。设奇反例的素因子为 $a<b<c<d<e<f$。利用 $p/(p-1)$ 的单调性与相邻奇数至少相差二，可得 $a=3$，$b\in\{5,7,11,13\}$，$c<61$。第一步用到 $9$ 和 $15$ 为合数，故若 $a\ge5$，六个素因子逐项至少为 $5,7,11,13,17,19$，相应的极限丰度小于二。此时的差界给出 $\Delta\in\{1,3\}$。
+
+记 $P_0=3bc$，$D_0=4(b-1)(c-1)$。因为 $\Delta<D_0$，六因子乘积恒等式推出 $P_0<D_0$。将最后三项的丰度都换为 $d/(d-1)$ 可得 $D_0(d-1)^3<P_0d^3$，展开后给出 $d<1+\lfloor3D_0/(D_0-P_0)\rfloor$。再记 $P=P_0d$、$D=D_0(d-1)$、$m=D(e-1)$。由 $(m-Pe)f=m-\Delta$、$e<f$ 及 $\Delta<m$ 可得 $P<D$、$0<m-Pe<D$，故
+
+$$\left\lfloor\frac{D}{D-P}\right\rfloor<e<1+\left\lfloor\frac{2D}{D-P}\right\rfloor,\qquad f=\frac{m-\Delta}{m-Pe}.$$
+
+Lean 证明这组范围内所有允许的前缀恰与内置表一致，共 235 个。它在每个前缀下枚举奇数 $e$，分别代入两种 $\Delta$，检查最后一项的严格次序、整数恒等式与必要素性条件。每个内核归约块至多含 256 个索引。若 $3,5,7,29,233,9241$ 之一整除末两项中的一个素数，则该数必须等于这个因子。唯一通过上述条件的候选支撑是 $\{3,5,17,257,117163,148727\}$，再由 `six_prime_support` 排除。[Lean 参考证明](../reference-proofs/PrimitiveNondeficientRadical.lean)
 
 ## 可复算的支撑枚举
 
@@ -44,6 +62,6 @@ $$(tq-D)(tr-D)=DP-t\Delta.$$
 
 ## 复算
 
-在仓库根目录运行 `python3 research/reference-proofs/primitive-radical/enumerate_supports.py`。脚本需要 Python 3.10 及以上和 GNU `factor`。程序复算表中所有行。五因子的完整定理另由 Lean 独立核验。六、七因子支撑的完备性来自此枚举，两个候选对任意指数的排除均已在 Lean 中证明。[枚举脚本](../reference-proofs/primitive-radical/enumerate_supports.py)
+在仓库根目录运行 `python3 research/reference-proofs/primitive-radical/enumerate_supports.py`。脚本需要 Python 3.10 及以上和 GNU `factor`。程序复算表中所有行。零至六个不同素因子的统一定理以及五、六因子两个单独的定理均由 Lean 独立核验。六因子程序访问 237 个前缀，每个前缀检查两个末对方程。Lean 的界直接排除了首项为 5 的前缀 $(5,7,11,13)$，以及要求 $23<e<24$ 的前缀 $(3,11,17,23)$，因此 Lean 表含 235 个前缀。七因子支撑的完备性来自程序枚举，其候选对任意指数的排除已在 Lean 中证明。[枚举脚本](../reference-proofs/primitive-radical/enumerate_supports.py)
 
 程序复乘每个返回的分解并检验各因子。小于 $2^{64}$ 的素性判定使用前十二个素数基的确定性 Miller–Rabin 检验。较大输出另用 $n-1$ 的完整分解检查 Pocklington 证书，任何无法认证的分解都终止运行。本次输入及返回素因子的最大位数均为 68。[Sorenson 与 Webster，Math. Comp. 86 (2017)](https://doi.org/10.1090/mcom/3134)
