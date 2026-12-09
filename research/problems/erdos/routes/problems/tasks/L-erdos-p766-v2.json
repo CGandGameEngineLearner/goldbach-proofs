@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p766-v2",
+  "statement": "(\nletI := Classical.propDecidable;\nlet minExtremalNumber (n k l : ℕ) : ℕ∞ :=\n  ⨅ (G : SimpleGraph (Fin k)) (_ : G.edgeSet.ncard = l), (SimpleGraph.extremalNumber n G : ℕ∞);\n∀ k : ℕ, ∀ᶠ n : ℕ in Filter.atTop,\n  StrictMonoOn (minExtremalNumber n k) (Set.Ioc k (k ^ 2 / 4))\n)",
+  "plain_statement": {
+    "zh": "Erdős #766 · min ex(n;G) 关于边数 l 的严格单调性",
+    "en": "Erdős #766 · Strict monotonicity of min ex(n;G) in the number of edges l"
+  },
+  "brief": {
+    "zh": "原题 https://www.erdosproblems.com/766 。页面定义的函数是 f(n;k,l) = min ex(n;G)，其中 G 取遍 k 个顶点、l 条边的图；本任务形式化页面的单调性问题：对每个 k，所有充分大的 n 都满足 f(n;k,l) 在 k < l ≤ ⌊k²/4⌋ 上关于 l 严格递增（对应 Formal Conjectures 的开放变体 erdos_766.variants.minExtremalNumber_strictMonoOn）。历史任务 L-erdos-p766 形式化的是 [Er64c] 的 f₁(n;k,l)（强制数），其严格单调性是平凡的（给图加一条边至多使 k 顶点子图的最大边数增加 1），已被一行论证证明；本任务改用页面本身的函数。f 取值在 ℕ∞，没有 l 边的 k 顶点图时为 ⊤。",
+    "en": "Let $f(n;k,l)=\\min \\mathrm{ex}(n;G)$, where $G$ ranges over all graphs with $k$ vertices and $l$ edges. Give good estimates for $f(n;k,l)$ in the range $k<l\\leq k^2/4$. The task formalises the page's monotonicity question: for every $k$, all sufficiently large $n$ satisfy that $f(n;k,l)$ is strictly increasing in $l$ on $k<l\\le\\lfloor k^2/4\\rfloor$ (the open Formal Conjectures variant `erdos_766.variants.minExtremalNumber_strictMonoOn`). The historical task L-erdos-p766 used the forcing number $f_1(n;k,l)$ of [Er64c], whose strict monotonicity is trivial (adding one edge raises the maximum number of edges in a $k$-vertex subgraph by at most one) and has been proved; this task uses the page's own function. Original question: https://www.erdosproblems.com/766"
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://github.com/google-deepmind/formal-conjectures/blob/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5/FormalConjectures/ErdosProblems/766.lean#L155-L158",
+  "imports": []
+}
