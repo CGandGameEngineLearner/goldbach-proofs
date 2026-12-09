@@ -1552,3 +1552,318 @@ theorem savingExponent_eq (k : ℕ) (hk : 0<k) :
   ring
 
 end BinomialWindow.IntervalDensity
+
+namespace BinomialWindow.BinaryDisagreement
+
+open Finset IntervalDensity
+
+private def ones (n : ℕ) : ℕ := (Nat.digits 2 n).sum
+
+private theorem central_ones (n : ℕ) : n.centralBinom.factorization 2 = ones n := by
+  have h := congrArg (fun x : ℕ => x.factorization 2) (central_factorial n)
+  simp only [Nat.factorization_mul (pow_ne_zero 2 (Nat.factorial_ne_zero _))
+    (Nat.centralBinom_pos _).ne', Nat.factorization_pow, Finsupp.add_apply, Finsupp.smul_apply,
+    smul_eq_mul, Nat.factorization_factorial_mul Nat.prime_two] at h
+  have hL := Nat.sub_one_mul_factorization_factorial (n:=n) Nat.prime_two
+  have hle := Nat.digit_sum_le 2 n
+  simp only [Nat.reduceSub, one_mul] at hL
+  unfold ones
+  omega
+
+private theorem ones_glue {x y r : ℕ} (hx : x < 2^r) (hy : 0 < y) :
+    ones (x+2^r*y) = ones x+ones y := by
+  let d := (Nat.digits 2 x).length
+  have hd : d ≤ r := (Nat.digits_length_le_iff (by decide) x).mpr hx
+  have h := Nat.digits_append_zeroes_append_digits (b:=2) (k:=r-d) (m:=y) (n:=x) (by decide) hy
+  rw [show (Nat.digits 2 x).length+(r-d)=r by change d+(r-d)=r; omega] at h
+  simpa [ones] using (congrArg List.sum h).symm
+
+/-- At 2, the two clearing multipliers differ exactly when the binomial valuation is too small. -/
+theorem two_diff_iff {n k : ℕ} (hk : 0<k) :
+    (strong n k).factorization 2 ≠ (weak n k).factorization 2 ↔
+      (n+k).centralBinom.factorization 2 < (block n k).factorization 2+k := by
+  rw [strong, weak, SharpCarry.factorial_shortage, ← block_desc, shortage_v (mul_pos (block_pos _ _)
+    (numerator_pos _ _)) (Nat.centralBinom_pos _), shortage_v (block_pos _ _) (Nat.centralBinom_pos _),
+    Nat.factorization_mul (block_pos _ _).ne' (numerator_pos _ _).ne', Finsupp.add_apply, SharpCarry.numerator_two]
+  omega
+
+private def mark (m : ℕ) : ℕ := if ones m ≤ m.factorization 2 then 1 else 0
+
+private theorem one_iff (n : ℕ) : strong n 1 ≠ weak n 1 ↔ ones (n+1) ≤ (n+1).factorization 2 := by
+  have ht := two_diff_iff (n:=n) (k:=1) (by decide)
+  rw [central_ones] at ht
+  have ha : block n 1=n+1 := by simp [block]
+  rw [ha] at ht
+  constructor
+  · intro h
+    by_contra! hbad
+    apply h
+    apply Nat.eq_of_factorization_eq (shortage_pos (pow_pos (Nat.factorial_pos _) 2)).ne'
+      (shortage_pos (show 0<(n+1).descFactorial 1 by simp)).ne'
+    intro p
+    by_cases h2 : p=2
+    · subst p
+      by_contra hneq
+      have := ht.mp hneq
+      omega
+    · by_cases hp : p.Prime
+      · exact SharpCarry.valuation_equal_above (by decide : 0<1) hp (by have := hp.two_le; omega) n
+      · rw [Nat.factorization_eq_zero_of_not_prime _ hp, Nat.factorization_eq_zero_of_not_prime _ hp]
+  · intro h he
+    exact ht.mpr (by omega) (congrArg (fun x : ℕ => x.factorization 2) he)
+
+private theorem mark_zero : mark 0 = 1 := by decide +kernel
+
+private theorem mark_pow {r : ℕ} (hr : 0<r) : mark (2^r) = 1 := by
+  have hg := ones_glue (x:=0) (y:=1) (r:=r) (pow_pos (by decide) _) (by decide)
+  have h : ones (2^r)=1 := by simpa only [zero_add,mul_one,show ones 0=0 by decide,show ones 1=1 by decide] using hg
+  simp only [mark,h,Nat.factorization_pow_self Nat.prime_two,ite_eq_left (by omega : 1≤r)]
+
+private theorem mark_odd (j : ℕ) : mark (2*j+1) = 0 := by
+  have h := (Nat.prime_two.dvd_iff_one_le_factorization (Nat.centralBinom_pos (2*j+1)).ne').mp
+    (Nat.two_dvd_centralBinom_of_one_le (by omega : 0<2*j+1))
+  rw [central_ones] at h
+  have hv : (2*j+1).factorization 2=0 := Nat.factorization_eq_zero_of_not_dvd (by omega)
+  simp only [mark,hv,ite_eq_right (by omega : ¬ ones (2*j+1) ≤ 0)]
+
+private theorem val_prefix {r j : ℕ} (a : ℕ) (hj : j<2^r) (hpos : 0<j) :
+    (2^r*a+j).factorization 2 = j.factorization 2 := by
+  let e := j.factorization 2
+  have hd : 2^e ∣ j := (Nat.prime_two.pow_dvd_iff_le_factorization hpos.ne').mpr le_rfl
+  have he : e<r := by
+    by_contra! h
+    exact (not_le_of_gt hj) ((Nat.pow_le_pow_right (by decide : 0<2) h).trans (Nat.le_of_dvd hpos hd))
+  have hs : 2^r*a+j ≠ 0 := by omega
+  have hpower (t : ℕ) (ht : t ≤ r) : 2^t ∣ 2^r*a := dvd_mul_of_dvd_left (Nat.pow_dvd_pow 2 ht) a
+  have hl := (Nat.prime_two.pow_dvd_iff_le_factorization hs).mp (Nat.dvd_add (hpower e he.le) hd)
+  apply le_antisymm _ hl
+  by_contra! h
+  have hd' : 2^(e+1) ∣ 2^r*a+j := (Nat.prime_two.pow_dvd_iff_le_factorization hs).mpr h
+  have h' := (Nat.prime_two.pow_dvd_iff_le_factorization hpos.ne').mp
+    ((Nat.dvd_add_iff_right (hpower (e+1) (by omega))).mpr hd')
+  change e+1≤e at h'
+  omega
+
+private theorem mark_upper_even {r j : ℕ} (hj : j<2^r) : mark (2^(r+1)+2*j)=mark j := by
+  by_cases hz : j=0
+  · simpa only [hz,mul_zero,add_zero,mark_zero] using (mark_pow (show 0<r+1 by omega))
+  have hpos : 0<j := Nat.pos_of_ne_zero hz
+  have hzero : ones 0=0 := by decide
+  have hone : ones 1=1 := by decide
+  have hbin := ones_glue (x:=j) (y:=1) (r:=r) hj (by decide)
+  have hdouble := ones_glue (x:=0) (r:=1) (y:=2^r+j) (by decide) (by omega)
+  rw [mul_one,add_comm j] at hbin
+  simp only [zero_add,pow_one,hzero] at hdouble
+  have hs : 2^(r+1)+2*j=2*(2^r+j) := by ring
+  have hs1 : ones (2^(r+1)+2*j)=ones j+1 := by rw [hs,hdouble,hbin,hone]
+  have hv : (2^(r+1)+2*j).factorization 2=1+j.factorization 2 := by
+    rw [hs,Nat.factorization_mul (by decide) (by omega), Finsupp.add_apply,
+      Nat.prime_two.factorization_self, show (2^r+j).factorization 2=j.factorization 2 by simpa only [mul_one] using val_prefix 1 hj hpos]
+  have hc : ones j+1 ≤ 1+j.factorization 2 ↔ ones j ≤ j.factorization 2 := by omega
+  simp only [mark,hs1,hv,hc]
+
+private def count (r : ℕ) := ∑ m ∈ range (2^r), mark m
+
+private theorem count_rec (r : ℕ) : count (r+2)=count (r+1)+count r := by
+  unfold count
+  rw [show 2^(r+2)=2^(r+1)+2^(r+1) by ring, Finset.sum_range_add]
+  apply congrArg (_+·)
+  calc
+    _ = ∑ j ∈ range (2^r), ∑ i ∈ range 2, mark (2^(r+1)+(j*2+i)) := by
+      apply (IntervalDigits.sum_range_blocks (fun j => mark (2^(r+1)+j)) (2^r) 2)
+    _ = _ := by
+      apply sum_congr rfl
+      intro j hj
+      simp only [sum_range_succ,sum_range_zero,zero_add,add_zero]
+      rw [show 2^(r+1)+(j*2+1) = 2*(2^r+j)+1 by ring,mark_odd,add_zero,
+        show j*2=2*j by omega,mark_upper_even (mem_range.mp hj)]
+
+private theorem count_fib (r : ℕ) : count r=Nat.fib (r+1) := by
+  induction r using Nat.twoStepInduction with
+  | zero => decide +kernel
+  | one => decide +kernel
+  | more r ih1 ih2 =>
+    rw [count_rec, ih1, ih2]
+    exact (add_comm _ _).trans (Nat.fib_add_two (n:=r+1)).symm
+
+/-- The exact disagreement count at window length one on every nontrivial dyadic prefix. -/
+theorem unit_dyadic_fibonacci (r : ℕ) (hr : 0<r) :
+    intervalCount 1 0 (2^r)=Nat.fib (r+1) := by
+  have hshift (n : ℕ) : (if strong n 1 ≠ weak n 1 then 1 else 0 : ℕ) = mark (n+1) := by
+    simp only [mark,one_iff]
+  have he : intervalCount 1 0 (2^r)=∑ n ∈ range (2^r), mark (n+1) := by
+    calc
+      _ = ∑ n ∈ range (2^r), (if strong n 1 ≠ weak n 1 then 1 else 0 : ℕ) := by
+        simp only [intervalCount,Finset.sum_boole,Nat.cast_id,zero_add]
+      _ = _ := Finset.sum_congr rfl fun n _ => hshift n
+  rw [he, ← count_fib, count]
+  have ha := Finset.sum_range_succ mark (2^r)
+  have hb := Finset.sum_range_succ' mark (2^r)
+  rw [mark_pow hr] at ha
+  rw [mark_zero] at hb
+  omega
+
+private theorem scaled_disagreement {k l m : ℕ} (hk : 0<k) (hl : k-1<2^l) (hm : 0 < m)
+    (hgood : ones m ≤ m.factorization 2) : strong (2^l*m-1) k ≠ weak (2^l*m-1) k := by
+  let n := 2^l*m-1
+  have hprod : 0<2^l*m := mul_pos (pow_pos (by decide) _) hm
+  have he : n+1=2^l*m := by dsimp [n]; omega
+  have hd : 2^l*m ∣ block n k := by
+    rw [← he]
+    simpa only [block,add_zero] using (Finset.dvd_prod_of_mem (fun i => n+i+1) (mem_range.mpr hk : 0∈range k))
+  have hv := (Nat.factorization_le_iff_dvd hprod.ne' (block_pos n k).ne').mpr hd 2
+  rw [Nat.factorization_mul (pow_ne_zero _ (by decide)) hm.ne', Finsupp.add_apply,
+    Nat.factorization_pow_self Nat.prime_two] at hv
+  have hx : n+k = (k-1)+2^l*m := by dsimp [n]; omega
+  have hsum := ones_glue hl hm
+  have hle := Nat.digit_sum_le 2 (k-1)
+  change ones (k-1) ≤ k-1 at hle
+  have hbad : (n+k).centralBinom.factorization 2 < (block n k).factorization 2+k := by
+    rw [central_ones,hx,hsum]
+    omega
+  intro h
+  exact (two_diff_iff hk).mpr hbad (congrArg (fun x : ℕ => x.factorization 2) h)
+
+/-- Every fixed window contains at least Fibonacci many disagreements on its dyadic prefixes. -/
+theorem dyadic_fibonacci_lower (k l r : ℕ) (hk : 0<k) (hl : k-1<2^l) (hr : 0<r) :
+    Nat.fib (r+1) ≤ intervalCount k 0 (2^(r+l)) := by
+  rw [← unit_dyadic_fibonacci r hr]
+  unfold intervalCount
+  apply Finset.card_le_card_of_injOn (fun n => 2^l*(n+1)-1)
+  · intro n hn
+    obtain ⟨hn,hbad⟩ := mem_filter.mp hn
+    have hj := mem_range.mp hn
+    simp only [zero_add] at hbad
+    have hprod : 0<2^l*(n+1) := by positivity
+    have hle : 2^l*(n+1) ≤ 2^l*2^r := Nat.mul_le_mul_left _ (by omega)
+    apply mem_filter.mpr
+    refine ⟨mem_range.mpr ?_,?_⟩
+    · change 2^l*(n+1)-1 < 2^(r+l)
+      rw [pow_add,mul_comm (2^r)]
+      omega
+    · simpa only [zero_add] using scaled_disagreement hk hl (show 0<n+1 by omega) ((one_iff n).mp hbad)
+  · intro n _ j _ h
+    have hpos : 0<2^l := by positivity
+    have hn : 1 ≤ 2^l*(n+1) := Nat.mul_pos hpos (Nat.succ_pos n)
+    have hj : 1 ≤ 2^l*(j+1) := Nat.mul_pos hpos (Nat.succ_pos j)
+    change 2^l*(n+1)-1=2^l*(j+1)-1 at h
+    have he := congrArg (fun z : ℕ => z+1) h
+    change 2^l*(n+1)-1+1=2^l*(j+1)-1+1 at he
+    rw [Nat.sub_add_cancel hn,Nat.sub_add_cancel hj] at he
+    exact Nat.succ.inj (Nat.eq_of_mul_eq_mul_left hpos he)
+
+private theorem fib_lower (r : ℕ) : Real.goldenRatio^r ≤ (Nat.fib (r+2) : ℝ) := by
+  induction r using Nat.twoStepInduction with
+  | zero => norm_num [Nat.fib]
+  | one => simpa only [pow_one,show Nat.fib (1+2)=2 by decide,Nat.cast_ofNat] using Real.goldenRatio_lt_two.le
+  | more r ih1 ih2 =>
+    have h := Real.goldenRatio_pow_sub_goldenRatio_pow r
+    rw [Nat.fib_add_two (n:=r+2),Nat.cast_add]
+    change Real.goldenRatio^(r+2) ≤ (Nat.fib (r+2):ℝ)+(Nat.fib (r+1+2):ℝ)
+    linarith
+
+/-- Prefixes of every sufficiently large length have a uniform-in-length lower bound. -/
+theorem prefix_power_lower (k l H : ℕ) (hk : 0 < k) (hl : k-1 < 2^l) (hH : 2^(l+1) ≤ H) :
+    (H:ℝ)^(Real.log Real.goldenRatio/Real.log 2) ≤
+      Real.goldenRatio^(l+2)*(intervalCount k 0 H:ℝ) := by
+  let d := Nat.log 2 H
+  have hposH : 0<H := (pow_pos (by decide) _).trans_le hH
+  have hd : l+1 ≤ d := (Nat.le_log_iff_pow_le (by decide) hposH.ne').mpr hH
+  let r := d-l
+  have hr : 0<r := by dsimp [r]; omega
+  have he : r+l=d := by dsimp [r]; omega
+  have hshort : 2^(r+l) ≤ H := by rw [he]; exact Nat.pow_log_le_self _ hposH.ne'
+  have hmon : intervalCount k 0 (2^(r+l)) ≤ intervalCount k 0 H :=
+    Finset.card_le_card (Finset.filter_subset_filter _ (Finset.range_mono hshort))
+  have hcount : Nat.fib (r+1) ≤ intervalCount k 0 H := (dyadic_fibonacci_lower k l r hk hl hr).trans hmon
+  have hg := fib_lower (r-1)
+  rw [show r-1+2=r+1 by omega] at hg
+  have hbig : H < 2^(d+1) := Nat.lt_pow_of_log_lt (by decide) (by dsimp [d]; omega)
+  let A := Real.log Real.goldenRatio/Real.log 2
+  have hA : 0<A := div_pos (Real.log_pos Real.one_lt_goldenRatio) (Real.log_pos (by norm_num))
+  have h2 : (2:ℝ)^A = Real.goldenRatio := by
+    rw [Real.rpow_def_of_pos (by norm_num)]
+    dsimp [A]
+    rw [show Real.log 2*(Real.log Real.goldenRatio/Real.log 2)=Real.log Real.goldenRatio by
+      field_simp [ne_of_gt (Real.log_pos (by norm_num : (1:ℝ)<2))],Real.exp_log Real.goldenRatio_pos]
+  have hpow : ((2:ℝ)^(d+1))^A=Real.goldenRatio^(d+1) := by
+    rw [← Real.rpow_natCast,← Real.rpow_mul (by norm_num),mul_comm,Real.rpow_mul (by norm_num),h2,Real.rpow_natCast]
+  calc
+    _ ≤ ((2:ℝ)^(d+1))^A := (Real.rpow_lt_rpow (by positivity) (by exact_mod_cast hbig) hA).le
+    _ = Real.goldenRatio^(l+2)*Real.goldenRatio^(r-1) := by
+      rw [hpow,← pow_add,show l+2+(r-1)=d+1 by omega]
+    _ ≤ _ := mul_le_mul_of_nonneg_left (hg.trans (by exact_mod_cast hcount)) (pow_nonneg Real.goldenRatio_pos.le _)
+
+private theorem mark_remainder (m r : ℕ) : mark m ≤ mark (m%2^r) := by
+  have hq : 0<2^r := by positivity
+  have hj := Nat.mod_lt m hq
+  by_cases hz : m%2^r=0
+  · rw [hz,mark_zero]
+    unfold mark
+    split <;> omega
+  by_cases hy : m/2^r=0
+  · have he := Nat.mod_add_div m (2^r)
+    rw [hy,mul_zero,add_zero] at he
+    rw [he]
+  have hs := ones_glue (r:=r) hj (Nat.pos_of_ne_zero hy)
+  rw [Nat.mod_add_div] at hs
+  have hv := val_prefix (m/2^r) hj (Nat.pos_of_ne_zero hz)
+  rw [add_comm (2^r*(m/2^r)),Nat.mod_add_div] at hv
+  unfold mark
+  split_ifs <;> omega
+
+private theorem count_as_sum (a H : ℕ) : intervalCount 1 a H=∑ i ∈ range H, mark (a+1+i) := by
+  calc
+    _ = ∑ i ∈ range H, (if strong (a+i) 1 ≠ weak (a+i) 1 then 1 else 0 : ℕ) := by
+      simp only [intervalCount,Finset.sum_boole,Nat.cast_id]
+    _ = _ := by
+      apply sum_congr rfl
+      intro i _
+      simp only [mark,one_iff,show a+1+i=a+i+1 by omega]
+
+/-- No translated interval of dyadic length has more disagreements than the initial one for r ≥ 1. -/
+theorem unit_dyadic_upper (a r : ℕ) : intervalCount 1 a (2^r) ≤ Nat.fib (r+1) := by
+  rw [count_as_sum,← count_fib,count]
+  let f (m : ℕ) := mark (m%2^r)
+  have hp (i : ℕ) : f (i+2^r)=f i := by simp [f]
+  calc
+    _ ≤ ∑ i ∈ range (2^r), f (a+1+i) := Finset.sum_le_sum fun i _ => mark_remainder (a+1+i) r
+    _ = ∑ i ∈ range (2^r), f i := IntervalDigits.sum_full_period f (2^r) hp (a+1)
+    _ = _ := Finset.sum_congr rfl fun i hi => by simp [f,Nat.mod_eq_of_lt (mem_range.mp hi)]
+
+private theorem fib_upper (r : ℕ) : (Nat.fib (r+1) : ℝ) ≤ Real.goldenRatio^r := by
+  induction r using Nat.twoStepInduction with
+  | zero => norm_num [Nat.fib]
+  | one => simpa only [pow_one,show Nat.fib (1+1)=1 by decide,Nat.cast_one] using Real.one_lt_goldenRatio.le
+  | more r ih1 ih2 =>
+    have h := Real.goldenRatio_pow_sub_goldenRatio_pow r
+    rw [show r+2+1=(r+1)+2 by omega,Nat.fib_add_two (n:=r+1),Nat.cast_add]
+    linarith
+
+/-- Sharp growth exponent for the maximum unit-window disagreement count over all initial points. -/
+theorem unit_interval_power_upper (a H : ℕ) (hH : 0<H) :
+    (intervalCount 1 a H:ℝ) ≤ Real.goldenRatio*(H:ℝ)^(Real.log Real.goldenRatio / Real.log 2) := by
+  let r := Nat.log 2 H
+  have hlt : H<2^(r+1) := Nat.lt_pow_of_log_lt (by decide) (by dsimp [r]; omega)
+  have hlow : 2^r ≤ H := Nat.pow_log_le_self 2 hH.ne'
+  have hmon : intervalCount 1 a H ≤ intervalCount 1 a (2^(r+1)) :=
+    Finset.card_le_card (Finset.filter_subset_filter _ (Finset.range_mono hlt.le))
+  have hcount := hmon.trans (unit_dyadic_upper a (r+1))
+  have hf := fib_upper (r+1)
+  let A := Real.log Real.goldenRatio/Real.log 2
+  have hA : 0<A := div_pos (Real.log_pos Real.one_lt_goldenRatio) (Real.log_pos (by norm_num))
+  have h2 : (2:ℝ)^A = Real.goldenRatio := by
+    rw [Real.rpow_def_of_pos (by norm_num)]
+    dsimp [A]
+    rw [show Real.log 2*(Real.log Real.goldenRatio/Real.log 2)=Real.log Real.goldenRatio by
+      field_simp [ne_of_gt (Real.log_pos (by norm_num : (1:ℝ)<2))],Real.exp_log Real.goldenRatio_pos]
+  have hpow : Real.goldenRatio^r ≤ (H:ℝ)^A := by
+    have hle : ((2:ℝ)^r)^A ≤ (H:ℝ)^A := Real.rpow_le_rpow (by positivity) (by exact_mod_cast hlow) hA.le
+    rwa [← Real.rpow_natCast,← Real.rpow_mul (by norm_num),mul_comm,Real.rpow_mul (by norm_num),h2,Real.rpow_natCast] at hle
+  calc
+    _ ≤ (Nat.fib (r+1+1):ℝ) := by exact_mod_cast hcount
+    _ ≤ Real.goldenRatio^(r+1) := hf
+    _ = Real.goldenRatio*Real.goldenRatio^r := pow_succ' _ _
+    _ ≤ _ := mul_le_mul_of_nonneg_left hpow Real.goldenRatio_pos.le
+
+end BinomialWindow.BinaryDisagreement

@@ -1,0 +1,9 @@
+import OptimalWindow
+
+#print axioms BinomialWindow.IntervalDensity.uniform_interval_bound
+#print axioms BinomialWindow.BinaryDisagreement.two_diff_iff
+#print axioms BinomialWindow.BinaryDisagreement.unit_dyadic_fibonacci
+#print axioms BinomialWindow.BinaryDisagreement.unit_dyadic_upper
+#print axioms BinomialWindow.BinaryDisagreement.dyadic_fibonacci_lower
+#print axioms BinomialWindow.BinaryDisagreement.prefix_power_lower
+#print axioms BinomialWindow.BinaryDisagreement.unit_interval_power_upper

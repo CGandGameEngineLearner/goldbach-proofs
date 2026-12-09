@@ -108,3 +108,7 @@ L23 的双极限论证给出见证集合对称差的零自然密度，先固定�
 Lean 4.36.0 已逐项核验 `BinomialWindow.IntervalDensity.uniform_interval_bound`、`savingExponent_pos` 与 `savingExponent_eq`。它们的公理依赖均为 `propext`、`Classical.choice` 和 `Quot.sound`。
 
 [一致区间界的完整推导](../reference-proofs/binomial-window/UniformIntervalBound.md)
+
+## 精确的斐波那契计数
+
+当 $k=1$、$R\ge1$ 时，初始区间 $0\le n<2^R$ 中两种最小清分母不同的位置数恰为 $F_{R+1}$。这是所有同长整数区间所能达到的最大值。对所有固定的 $k\ge1$，初始区间 $[0,H)$ 中也至少有常数倍的 $H^{\log_2\varphi}$ 个不同位置，其中 $\varphi=(1+\sqrt5)/2$。对 $k=1$ 的任意起点，上界有相同的幂指数。[计数证明](../reference-proofs/binomial-window/FibonacciLower.md) · [数值复算](../reference-proofs/binomial-window/verify_fibonacci.py) · [公理检查](../reference-proofs/binomial-window/AuditOptimalWindow.lean)
