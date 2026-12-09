@@ -325,8 +325,11 @@ theorem octaveKernel_hasDerivAt (H : ℕ) (t : ℝ) :
   have ha : HasDerivAt (fun y : ℝ => a * y) a t := hasDerivAt_const_mul a
   simpa only [neg_mul, mul_comm (Real.sin (a * t)) a] using ha.cos
 
-theorem octaveKernelPrime_abs (H : ℕ) {t : ℝ} (ht : 0 ≤ t) :
-    |octaveKernelPrime H t| ≤ 4 * Real.pi ^ 2 * (H : ℝ) ^ 3 * t := by
+/-- The derivative grows at most linearly away from any common zero of the octave sines. -/
+theorem octaveKernelPrime_abs_at (H : ℕ) (b : ℝ)
+    (hb : ∀ h ∈ Finset.Ioc (H / 2) H, Real.sin (2 * Real.pi * (h : ℝ) * b) = 0)
+    (t : ℝ) :
+    |octaveKernelPrime H t| ≤ 4 * Real.pi ^ 2 * (H : ℝ) ^ 3 * |t-b| := by
   let S := Finset.Ioc (H / 2) H
   let B : ℝ := 2 * Real.pi * H
   have hB : 0 ≤ B := by dsimp [B]; positivity
@@ -334,29 +337,34 @@ theorem octaveKernelPrime_abs (H : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     exact_mod_cast (show S.card ≤ H by simp [S])
   have hterm (h : ℕ) (hh : h ∈ S) :
       |-(2 * Real.pi * (h : ℝ)) * Real.sin (2 * Real.pi * (h : ℝ) * t)| ≤
-        B * (B * t) := by
+        B * (B * |t-b|) := by
     let a : ℝ := 2 * Real.pi * h
     have ha : 0 ≤ a := by dsimp [a]; positivity
     have hhR : (h : ℝ) ≤ H := by exact_mod_cast (Finset.mem_Ioc.mp hh).2
     have haB : a ≤ B :=
       mul_le_mul_of_nonneg_left hhR (by positivity : (0 : ℝ) ≤ 2 * Real.pi)
-    have hsin : |Real.sin (a * t)| ≤ a * t :=
-      Real.abs_sin_le_abs.trans_eq (abs_of_nonneg (mul_nonneg ha ht))
+    have hsin := Real.abs_sin_sub_sin_le (a*t) (a*b)
+    rw [show Real.sin (a*b) = 0 from hb h hh, sub_zero, ← mul_sub, abs_mul, abs_of_nonneg ha] at hsin
     change |(-a) * Real.sin (a * t)| ≤ _
     rw [abs_mul, abs_neg, abs_of_nonneg ha]
     calc
-      a * |Real.sin (a * t)| ≤ a * (a * t) := mul_le_mul_of_nonneg_left hsin ha
-      _ ≤ B * (B * t) :=
-        mul_le_mul haB (mul_le_mul_of_nonneg_right haB ht) (mul_nonneg ha ht) hB
+      a * |Real.sin (a * t)| ≤ a * (a * |t-b|) := mul_le_mul_of_nonneg_left hsin ha
+      _ ≤ B * (B * |t-b|) :=
+        mul_le_mul haB (mul_le_mul_of_nonneg_right haB (abs_nonneg _)) (mul_nonneg ha (abs_nonneg _)) hB
   calc
     |octaveKernelPrime H t| ≤ ∑ h ∈ S,
         |-(2 * Real.pi * (h : ℝ)) * Real.sin (2 * Real.pi * (h : ℝ) * t)| :=
       Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _h ∈ S, B * (B * t) := Finset.sum_le_sum hterm
-    _ = (S.card : ℝ) * (B * (B * t)) := by simp
-    _ ≤ (H : ℝ) * (B * (B * t)) :=
-      mul_le_mul_of_nonneg_right hcard (mul_nonneg hB (mul_nonneg hB ht))
-    _ = 4 * Real.pi ^ 2 * (H : ℝ) ^ 3 * t := by dsimp [B]; ring
+    _ ≤ ∑ _h ∈ S, B * (B * |t-b|) := Finset.sum_le_sum hterm
+    _ = (S.card : ℝ) * (B * (B * |t-b|)) := by simp
+    _ ≤ (H : ℝ) * (B * (B * |t-b|)) :=
+      mul_le_mul_of_nonneg_right hcard (mul_nonneg hB (mul_nonneg hB (abs_nonneg _)))
+    _ = 4 * Real.pi ^ 2 * (H : ℝ) ^ 3 * |t-b| := by dsimp [B]; ring
+
+theorem octaveKernelPrime_abs (H : ℕ) {t : ℝ} (ht : 0 ≤ t) :
+    |octaveKernelPrime H t| ≤ 4 * Real.pi ^ 2 * (H : ℝ) ^ 3 * t := by
+  simpa only [sub_zero, abs_of_nonneg ht] using
+    octaveKernelPrime_abs_at H 0 (by intro h _; simp) t
 
 /-- One-sided arc packing, with the basepoint at zero and omitted from the count. -/
 theorem one_sided_packing (S : Finset ℝ) (δ : ℝ) :
@@ -526,14 +534,18 @@ def frequencyCutoff (P : ℕ) : ℕ := Nat.sqrt (Nat.sqrt (2 * P))
 
 noncomputable def shortRadius (x : ℝ) : ℝ := x ^ (-(1 : ℝ) / 3) / Real.log x
 
-theorem frequencyCutoff_cube (P : ℕ) :
-    (frequencyCutoff P : ℝ) ^ 3 ≤ 2 * (P : ℝ) ^ (3/4 : ℝ) := by
+theorem frequencyCutoff_fourth (P : ℕ) :
+    (frequencyCutoff P : ℝ)^4 ≤ 2*(P : ℝ) := by
   have hnat : (frequencyCutoff P) ^ 4 ≤ 2 * P := by
     calc
       (frequencyCutoff P) ^ 4 = ((frequencyCutoff P) ^ 2) ^ 2 := by ring
       _ ≤ (Nat.sqrt (2 * P)) ^ 2 := Nat.pow_le_pow_left (Nat.sqrt_le' _) 2
       _ ≤ 2 * P := Nat.sqrt_le' _
-  have hreal : (frequencyCutoff P : ℝ) ^ 4 ≤ 2 * (P : ℝ) := by exact_mod_cast hnat
+  exact_mod_cast hnat
+
+theorem frequencyCutoff_cube (P : ℕ) :
+    (frequencyCutoff P : ℝ) ^ 3 ≤ 2 * (P : ℝ) ^ (3/4 : ℝ) := by
+  have hreal := frequencyCutoff_fourth P
   have htwo : (2 : ℝ) ^ (3/4 : ℝ) ≤ 2 := by
     calc
       _ ≤ (2 : ℝ) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
@@ -660,7 +672,7 @@ theorem discrepancy_eq (P : ℕ) (t : ℝ) :
   intro q _
   ring
 
-private theorem mem_node {P : ℕ} {a : ℕ × ℕ} :
+theorem mem_node {P : ℕ} {a : ℕ × ℕ} :
     a ∈ nodes P ↔ a.1 ∈ primes P ∧ a.2 ∈ roots a.1 := by
   simp only [nodes, Finset.mem_filter]
   constructor
@@ -671,20 +683,20 @@ private theorem mem_node {P : ℕ} {a : ℕ × ℕ} :
     have hrootBound := Finset.mem_range.mp (Finset.mem_filter.mp hr).1
     exact ⟨Finset.mem_product.mpr ⟨hp, Finset.mem_range.mpr (lt_of_lt_of_le hrootBound hprimeBound)⟩,hr⟩
 
-private theorem sum_nodes (P : ℕ) (f : ℕ × ℕ → ℝ) :
+theorem sum_nodes (P : ℕ) (f : ℕ × ℕ → ℝ) :
     ∑ a ∈ nodes P, f a = ∑ p ∈ primes P, ∑ r ∈ roots p, f (p,r) :=
   Finset.sum_finset_product (nodes P) (primes P) roots (fun _ => mem_node)
 
-private theorem wt_nonneg {P p : ℕ} (hp : p ∈ primes P) : 0 ≤ weight p :=
+theorem wt_nonneg {P p : ℕ} (hp : p ∈ primes P) : 0 ≤ weight p :=
   Real.log_nonneg (by exact_mod_cast (Finset.mem_filter.mp hp).2.one_le)
 
-private theorem wt_upper {P p : ℕ} (hp : p ∈ primes P) :
+theorem wt_upper {P p : ℕ} (hp : p ∈ primes P) :
     weight p ≤ Real.log (2*(P : ℝ)) := by
   have pp := (Finset.mem_filter.mp hp).2
   exact Real.log_le_log (by exact_mod_cast pp.pos)
     (by exact_mod_cast (Finset.mem_Ioc.mp (Finset.mem_filter.mp hp).1).2)
 
-private theorem node_separation {P : ℕ} {a b : ℕ × ℕ} (ha : a ∈ nodes P)
+theorem node_separation {P : ℕ} {a b : ℕ × ℕ} (ha : a ∈ nodes P)
     (hb : b ∈ nodes P) (hne : a ≠ b) :
     (1 : ℝ) / (2*(P : ℝ)) ≤ circleDistance (phase a) (phase b) := by
   rcases a with ⟨p,r⟩
@@ -796,14 +808,14 @@ private theorem mass_reindex (P : ℕ) (t : ℝ) :
         simp
       · simp [h]
 
-private theorem actual_nonneg (P : ℕ) (t : ℝ) : 0 ≤ actualMass P t := by
+theorem actual_nonneg (P : ℕ) (t : ℝ) : 0 ≤ actualMass P t := by
   rw [mass_reindex]
   apply Finset.sum_nonneg
   intro a ha
   apply mul_nonneg (wt_nonneg (mem_node.mp ha).1)
   exact Finset.sum_nonneg fun b hb => wt_nonneg (mem_node.mp (Finset.mem_filter.mp hb).1).1
 
-private theorem total_node_weight (P : ℕ) :
+theorem total_node_weight (P : ℕ) :
     ∑ a ∈ nodes P, weight a.1 ≤ 4*(P:ℝ)*Real.log 2 := by
   rw [sum_nodes]
   calc
@@ -817,7 +829,7 @@ private theorem total_node_weight (P : ℕ) :
       mul_le_mul_of_nonneg_left (QuadraticPrimeRootWeights.prime_log_sum P) (by norm_num)
     _ = _ := by ring
 
-private theorem actual_upper {P : ℕ} (hP : 2 ≤ P) {t : ℝ} (ht : 0 ≤ t) :
+theorem actual_upper {P : ℕ} (hP : 2 ≤ P) {t : ℝ} (ht : 0 ≤ t) :
     actualMass P t ≤ (16 * Real.log 2 * (P:ℝ)^2 * Real.log (2*(P:ℝ))) * t := by
   have hPR : (2:ℝ) ≤ P := by exact_mod_cast hP
   have hl : 0 ≤ Real.log (2*(P:ℝ)) := Real.log_nonneg (by linarith)

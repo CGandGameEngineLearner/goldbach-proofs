@@ -31,3 +31,44 @@ $$A(t)=\sum_{p\ne q}w_pw_q\sum_{r\in R_p,\ s\in R_q}\mathbf1_{d(r/p,s/q)\le t},\
 $$|F(t)|\le16(\log2)P^2\log(2P)\, t.$$
 
 对 $K_H(t)=\sum_{H/2<h\le H}\cos(2\pi ht)$，正弦界给出 $|K'_H(t)|\le4\pi^2 H^3t$。两式相乘后积分，使用 $T^3=P^{-1}(\log P)^{-3}$ 即得短段估计。`prime_root_short_integral` 对 $P\ge2$ 给出数值常数，`radius_within_frozen` 验证 $P\ge16$ 时的区间包含关系。
+
+## 上半频段的交叉和
+
+令 $v_{p,h}=w_p\sum_{r\in R_p}\cos(2\pi hr/p)$，$O(P)=\sum_{H/2<h\le H}\sum_{p\ne q}v_{p,h}v_{q,h}$。上式沿用有序素数对。完整平方和与 $O(P)$ 相差非负的对角和 $\sum_{h,p}v_{p,h}^2$，对 $P\ge2$ 有
+
+$$0\le\sum_{h,p}v_{p,h}^2\le 8PH\log2\log(2P)\le6912\,P^{7/4}/(\log P)^2.$$
+
+在半圆上定义 $W_R=\sum_{p\ne q}w_pw_q|R_p||R_q|$，$F_R(t)=A(t)-2tW_R$。本节每对根扣除一次线性项。前一节的近对登记命题每对素数扣除一次，两者的中心量分别为 $W_R$ 和 $W$。项目已证明每个完整根集的正弦和为零，因此 $v_{p,h}v_{q,h}$ 可以写为角差的余弦和。在 $[0,1/2]$ 上，各正频率余弦的积分为零。按根对距离逐项积分，得到精确等式 $O(P)=-\int_0^{1/2}F_R(t)K'_H(t)\,dt$。[项目已有的根相位实性定理](../../lean/Conjectures/QuadraticPrimes/LeventRootPhaseReality.lean)
+
+对固定根 $x$，满足 $d(x,y)>1/2-u$ 的根 $y$ 落在以 $x\pm1/2$ 为中心、长度均为 $2u$ 的两个区间里。圆周分离给出总数上界 $2+8Pu$。结合根权总和至多 $4P\log2$ 及核导数在 $0,1/2$ 处同时消失，可得 $P\ge2$ 时两端各满足
+
+$$\int_0^T|F_R K'_H|\,dt,\quad \int_{1/2-T}^{1/2}|F_R K'_H|\,dt
+\le4608\,P^{7/4}/(\log P)^2.$$
+
+因此 $O(P)$ 与 $-\int_T^{1/2-T}F_R K'_H$ 的绝对差至多为 $9216P^{7/4}/(\log P)^2$。当 $P\ge128$，$T\le1/2-T$。定理 `frozen_offDiagonal_iff_retained` 把异素数频段登记原文与该中段的同尺度有号上界做成等价式。中段估计仍待证明。贡献账号为 Hachiwii，Lean 证明由 Codex 协助完成。[频段参考证明](../reference-proofs/QuadraticPrimeRootOctave.lean)
+
+### 登记文本的核对
+
+异素数频段 `L-quadratic-primes-prime-root-upper-octave-off-diagonal` 的 `prepare` 陈述 SHA-256 为 `14b649fd80eefdf7db1ef45d265c37f5fa147831c77118fe8c80f6e859fe2ca1`，参考证明逐字嵌入。完整平方和 `L-quadratic-primes-prime-root-upper-octave` 陈述的 SHA-256 为 `6deb0859395fbbd5006732814ba45063ad0a991d337234d54496e868e048edb8`。将官方 `prepare` 输出中的 `template` 字段原样写入文件，其 SHA-256 为 `200ae9456c1389c2c116b05bba80198d3745be1d38c98b05430d56bdf2103a10`。Lean 4.36.0 在该模板第 15 行第 15 列报告 `Function expected`，并在第 18 行第 64 列报告 `expected ';' or line break`。原因是平方和的缩进比前一条 `let H := …` 多两个空格，导致 Lean 把平方和读成了自然数 $H$ 的函数实参。仅将这两个前导空格删除，保留空行、量词和全部算式后，模板即可通过陈述解析。定理 `upperOctave_iff_retained` 采用这份对齐版本。
+
+### 双文件复核
+
+在已安装仓库锁定版 Lean、Mathlib 的检出目录运行以下命令。它先核验并加载项目已有的根相位定理，再依次编译两个参考文件，所有新对象写入同一临时目录。
+
+```sh
+cd lean
+proof_objects=$(mktemp -d)
+lake env sh -eu -c '
+  out=$1
+  refs=../research/reference-proofs
+  export LEAN_PATH="$out:$LEAN_PATH"
+  mkdir -p "$out/Conjectures/QuadraticPrimes"
+  lean -DautoImplicit=false -DrelaxedAutoImplicit=false --root=. \
+    -o "$out/Conjectures/QuadraticPrimes/LeventRootPhaseReality.olean" \
+    Conjectures/QuadraticPrimes/LeventRootPhaseReality.lean
+  lean -DautoImplicit=false -DrelaxedAutoImplicit=false --root="$refs" \
+    -o "$out/QuadraticPrimeRootNearPairs.olean" "$refs/QuadraticPrimeRootNearPairs.lean"
+  lean -DautoImplicit=false -DrelaxedAutoImplicit=false --root="$refs" \
+    -o "$out/QuadraticPrimeRootOctave.olean" "$refs/QuadraticPrimeRootOctave.lean"
+' sh "$proof_objects"
+```
