@@ -739,6 +739,30 @@ class GraphStructure(AuditCase):
         self.assertEqual(caught.exception.code, 2)
         self.assertIn("must be a JSON list", caught.exception.message)
 
+    def test_non_string_gaps_statement_fails_closed(self):
+        cases = (
+            ("list-entry-list", {"gaps": [{"id": "L-goldbach-root", "statement": ["root"]}]}),
+            ("list-entry-object", {"gaps": [{"id": "L-goldbach-root", "statement": {"text": "root"}}]}),
+            ("mapping-list", {"L-goldbach-root": {"statement": ["root"]}}),
+            ("mapping-object", {"L-goldbach-root": {"statement": {"text": "root"}}}),
+        )
+        for label, catalogue in cases:
+            with self.subTest(catalogue=label):
+                gaps = self.write_gaps(catalogue)
+                with self.assertRaises(tool.SystemExitWith) as caught:
+                    tool.main(["--db", str(self.dir / "unused.sqlite3"), "--gaps", str(gaps)])
+                self.assertEqual(caught.exception.code, 2)
+                self.assertIn("non-string statement", caught.exception.message)
+
+    def test_minimal_catalogue_without_statement_remains_valid(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        gaps = self.write_gaps({"gaps": [{"id": "L-goldbach-root"}]})
+        code, found, report, output = self.run_json(path, "--gaps", str(gaps))
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("descriptor_json", found)
+        self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 6})
+
 
 class StateConsistency(AuditCase):
     def test_unknown_state_and_reason_pairs(self):
@@ -925,6 +949,22 @@ class Identity(AuditCase):
         # the remaining graph is still audited: healthy tasks keep their provenance verdict
         self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 6})
 
+    def test_non_object_descriptor_is_reported_and_partial(self):
+        for label, value in (("null", None), ("list", []), ("number", 1), ("string", "text")):
+            with self.subTest(descriptor=label):
+                path, fix = self.fresh_fixture(f"descriptor-{label}.sqlite3")
+                fix.healthy()
+                fix.conn.execute("INSERT INTO cut_tasks VALUES (?,?)",
+                                 (cut_id(f"nonobject {label}"), json.dumps(value)))
+                fix.conn.commit()
+                code, found, report, output = self.run_json(path)
+                self.assertEqual(code, 1, output)
+                self.assertIn("descriptor_json", found)
+                alert = next(alert for alert in report["alerts"] if alert["rule"] == "descriptor_json")
+                self.assertIn("not a JSON object", alert["detail"])
+                # the remaining graph is still audited
+                self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 6})
+
     def test_id_digest_binding(self):
         path, fix = self.fixture()
         fix.healthy()
@@ -1027,6 +1067,27 @@ class Provenance(AuditCase):
                 self.assertEqual(code, 1, output)
                 self.assertIn("provenance_inconsistent", found)
                 self.assertIn(message, output)
+                self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 5})
+
+    def test_non_integer_origin_run_is_reported_without_crashing(self):
+        cases = (
+            ("string", "1"),
+            ("bool", True),
+            ("list", [1]),
+            ("object", {"run": 1}),
+            ("null", None),
+            ("float", 1.0),
+        )
+        for label, value in cases:
+            with self.subTest(run=label):
+                path, fix = self.fresh_fixture(f"origin-run-{label}.sqlite3")
+                ids = fix.healthy()
+                self.edit_origin(fix, ids["g1"], run=value)
+                fix.conn.commit()
+                code, found, report, output = self.run_json(path, "--include-provenance")
+                self.assertEqual(code, 1, output)
+                self.assertIn("provenance_inconsistent", found)
+                self.assertIn("cut_origin run is not an integer", output)
                 self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 5})
 
     def test_route_parent_anchor_is_checked_against_the_origin_reduction(self):

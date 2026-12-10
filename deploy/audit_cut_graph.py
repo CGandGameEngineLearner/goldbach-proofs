@@ -190,6 +190,8 @@ def load_gaps(path):
         for gap in entries:
             if not isinstance(gap, dict) or not isinstance(gap.get("id"), str) or not gap["id"]:
                 raise SystemExitWith(2, "--gaps entries must be objects with a non-empty string id")
+            if "statement" in gap and not isinstance(gap["statement"], str):
+                raise SystemExitWith(2, f"--gaps entry {gap['id']!r} has a non-string statement")
             if gap["id"] in catalogue:
                 raise SystemExitWith(2, f"--gaps contains duplicate id {gap['id']!r}")
             catalogue[gap["id"]] = gap
@@ -200,6 +202,8 @@ def load_gaps(path):
                 raise SystemExitWith(2, "--gaps mappings must map task ids to objects")
             if "id" in gap and gap["id"] != key:
                 raise SystemExitWith(2, f"--gaps entry id {gap['id']!r} does not match key {key!r}")
+            if "statement" in gap and not isinstance(gap["statement"], str):
+                raise SystemExitWith(2, f"--gaps entry {key!r} has a non-string statement")
         return entries
     raise SystemExitWith(2, '--gaps must be a JSON object keyed by task id, or {"gaps": [...]}')
 
@@ -648,6 +652,8 @@ def audit_provenance(audit):
                 # The relation to verify is the one register() wrote: the origin
                 # run's reduction parent contributes its own route_parent (or id)
                 # as the anchor, not necessarily itself (nested cuts inherit).
+                # Only a real int may key audit.runs; JSON arrays/objects are
+                # unhashable and must have been rejected above.
                 reduction = audit.runs.get(origin_run) if type(origin_run) is int else None
                 if reduction is None:
                     problems.append("origin run has no reduction")
@@ -799,10 +805,19 @@ def audit_graph(audit, conn, counts):
         audit.cut_ids.add(task_id)
         counts["cut_tasks"] += 1
         try:
-            audit.descriptors[task_id] = json.loads(body)
-        except ValueError:
+            data = json.loads(body)
+        except (TypeError, ValueError):
             audit.descriptors[task_id] = None
             audit.alert("descriptor_json", "error", "descriptor is not valid JSON", task=task_id)
+        else:
+            if isinstance(data, dict):
+                audit.descriptors[task_id] = data
+            else:
+                # Keep the partial-audit policy: a non-object descriptor is a
+                # malformed task, not an audit-wide failure, and downstream
+                # checks must not receive a list/scalar as a mapping.
+                audit.descriptors[task_id] = None
+                audit.alert("descriptor_json", "error", "descriptor is not a JSON object", task=task_id)
     audit_states(audit, conn, counts)
     audit_premises(audit, conn, counts)
     audit_adoption(audit)
