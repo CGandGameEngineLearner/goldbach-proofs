@@ -199,6 +199,9 @@ class ProbeGenerationTests(unittest.TestCase):
             self.assertIn("set_option relaxedAutoImplicit false", text)
             iff_text = info["iff"]["path"].read_text(encoding="utf-8")
             self.assertIn("simp_all [adv_left, adv_right]", iff_text)
+            # The compiled proof's axiom set is checked, not just the tactic
+            # exit status: admit compiles without Lean's sorry warning.
+            self.assertIn("#print axioms adv_iff", iff_text)
             # pair key is content-derived and stable
             self.assertEqual(info["key"], lean_probe.pair_key(self.STATEMENT,
                                                               "∀ m : ℕ, m + 0 = m"))
@@ -215,6 +218,12 @@ class ProbeGenerationTests(unittest.TestCase):
         self.assertEqual(lean_probe.check_proof_embeddable(proof), proof)
         with self.assertRaises(lean_probe.UnsafeEmbedding):
             lean_probe.check_proof_embeddable("intro h -- hide the rest")
+
+    def test_native_oracles_are_refused_in_user_proofs(self):
+        # Not plain kernel proofs, and banned by the production guard too.
+        for bad in ("native_decide", "bv_decide", "by sorry"):
+            with self.assertRaises(lean_probe.UnsafeEmbedding, msg=bad):
+                lean_probe.check_proof_embeddable(bad)
 
     def test_unsafe_embeddings_refused(self):
         for bad in (
@@ -457,6 +466,7 @@ class ProbePipelineTests(unittest.TestCase):
             text = (probe_dir / result["artifact"]).read_text(encoding="utf-8")
             self.assertIn("theorem adv_iff : adv_left ↔ adv_right := by", text)
             self.assertIn(proof, text)
+            self.assertIn("#print axioms adv_iff", text)
             self.assertEqual(runner.call_count, 1)
 
     def test_sorry_in_user_proof_is_refused_before_lean(self):
@@ -499,6 +509,23 @@ class RunProbeFailureTests(unittest.TestCase):
 
         result = lean_probe.run_probe(["lean", "x"], "x", 5, sandbox=BrokenSandbox())
         self.assertEqual(result["reason"], "sandbox-failed")
+
+    def test_sorryax_in_the_axiom_set_is_not_a_verified_proof(self):
+        # `admit` compiles with exit 0 and no syntax-based sorry warning; the
+        # axiom print is what catches it.
+        script = [sys.executable, "-c",
+                  "print(\"'adv_iff' depends on axioms: [sorryAx]\")\n"
+                  "print(\"'adv_iff' does not depend on any axioms\")"]
+        result = lean_probe.run_probe(script, "unused", 30)
+        self.assertEqual(result["outcome"], "sorry")
+        self.assertEqual(result["reason"], "sorry-detected")
+
+    def test_axiom_free_proof_is_ok(self):
+        script = [sys.executable, "-c",
+                  "print(\"'adv_iff' depends on axioms: [propext, "
+                  "Classical.choice, Quot.sound]\")"]
+        result = lean_probe.run_probe(script, "unused", 30)
+        self.assertEqual(result["outcome"], "ok")
 
 
 class ExpectationTests(unittest.TestCase):

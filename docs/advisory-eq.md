@@ -231,18 +231,27 @@ theorem adv_iff : adv_left ↔ adv_right := by
   constructor
   · intro h; first | exact h | simp_all [adv_left, adv_right]
   · intro h; first | exact h | simp_all [adv_left, adv_right]
+
+#print axioms adv_iff
 ```
 
 This fixed, bounded script is the **entire** layer-3 searcher (PROBE_VERSION
-`1.2.0`): it is not a general Lean proof search and makes no claim to find
+`1.2.1`): it is not a general Lean proof search and makes no claim to find
 all provable equivalences. Anything it finds is compiled to a proof term and
 kernel-checked by `lean` itself; tactic success, parser success or a heuristic
 match alone never yields `iff-proved`. The generated `.lean` file is the
-replayable artifact (`lake env lean <file>` under the pinned toolchain). A
-maintainer may also supply a candidate proof per pair via the manifest
-(`iff_proof`); it goes through the same kernel check, is labelled
-`user-supplied, kernel-checked` in the report, and a proof that only closes
-the goal via `sorry`/`admit` is rejected as `sorry-detected`.
+replayable artifact (`lake env lean <file>` under the pinned toolchain).
+
+The trailing `#print axioms adv_iff` is part of the verdict: Lean's
+syntax-based linter can miss `admit` (it compiles without the
+`declaration uses 'sorry'` warning), but the compiled proof's axiom set then
+contains `sorryAx`, and the probe is reported as `sorry-detected` instead of
+`iff-proved`. A maintainer-supplied `iff_proof` goes through exactly the same
+file shape, kernel check and axiom-set check; it is labelled
+`user-supplied, kernel-checked` only when both pass. Comment markers,
+`sorry`, `native_decide` and `bv_decide` are refused as input (the native
+oracles are not plain kernel proofs and are banned by the production guard
+as well).
 
 Failure taxonomy (all `unknown`, never `not-equivalent`):
 
@@ -253,7 +262,7 @@ Failure taxonomy (all `unknown`, never `not-equivalent`):
 | layer 3: statements elaborated, bounded searcher found nothing | `probe-failed` |
 | `maxHeartbeats` / `maxRecDepth` exhausted | `resource-limit` |
 | subprocess timeout / signal kill | `timeout` (`subprocess-timeout` / `signal-kill` in the probe detail) |
-| `sorry`/`admit` warning on an exit-0 probe | `sorry-detected` |
+| `sorryAx` in the compiled proof's axiom set (or a sorry warning) | `sorry-detected` |
 | input refused before Lean starts | `unsafe-embedding` |
 | sandbox could not apply mounts/limits, or the Lean command could not start | `sandbox-failed` / `tool-unavailable` |
 | `--max-pairs` cap | `skipped-cap` |
@@ -291,8 +300,8 @@ known code-execution directives are refused → `unknown` / `unsafe-embedding`,
 never executed or repaired). These checks are defense in depth; the OS
 sandbox in §3 is the security boundary and is mandatory for manifest probes.
 A user-supplied `iff_proof` is a tactic script (code by design): it may be
-multi-line, is checked only for comment markers/`sorry`, and runs inside the
-same sandbox:
+multi-line, is checked for comment markers/`sorry`/native oracles and runs
+inside the same sandbox; its compiled axiom set must be `sorryAx`-free:
 
 ```json
 {
@@ -376,10 +385,10 @@ report records what actually happened on the last run.
 | 18 | `∃ x, x=0 ∧ x=1` vs `∃ z, z=0 ∧ z=1` (alpha control) | ok | ok | `defeq` |
 | 19 | `∃ x, x=0 ∧ x=1` vs `(∃ x, x=0) ∧ (∃ x, x=1)` | failed (`not-defeq`) | failed | `unknown:not-defeq` (witness scope changed) |
 | 20 | conclusion-only witness: free `x`, added in-scope constraint, exact copy | failed/refused | failed | `parse-failed` / `not-defeq` / `exact` (per pair) |
-| 21 | `(1 : ℕ) + (2 : ℤ) = 3` (ill-typed) | failed | failed | `unknown:parse-failed` |
+| 21 | `Nat.succ True = 0` (ill-typed application) | failed | failed | `unknown:parse-failed` |
 | 22 | `Real.sqrt 4 = 2` with imports `[Init]` | failed | failed | `unknown:parse-failed` |
 | 23 | 64 nested applications, `maxRecDepth 32` | failed | failed | `unknown:resource-limit` |
-| 24 | user `iff_proof: "admit"` | — (user proof) | sorry | `unknown:sorry-detected` |
+| 24 | user `iff_proof: "admit"` | — (user proof) | sorryAx in axiom set | `unknown:sorry-detected` |
 
 Cases 12–17 are adversarial embedding probes: the input layer must refuse them
 before Lean starts, so they need no toolchain. Their mere presence in the
@@ -392,7 +401,8 @@ statement and the same binder name; 18 is a pure alpha-rename and must be
 independent ones: false vs true) and must stay `unknown`. 20 models the cut
 structure itself (parent = conclusion with an ∃-witness): a premise that tries
 to borrow the conclusion's witness is a free variable and fails elaboration,
-a premise that drops the witness conjunct is weaker, and a byte-identical
+a premise that adds an extra constraint inside the shared witness scope
+(`x = 0 ∧ x = 1`) is false while the parent is true, and a byte-identical
 repeat is settled at `exact` without probing.
 
 Case 06 also demonstrates the documented digit-mask conflation (`n ≥ 0` /
@@ -438,9 +448,10 @@ Tests and what they need:
   `production_runs` validation, probe-file generation (verbatim embedding,
   `autoImplicit false`, per-pair expectations), classification (`not-defeq`,
   `resource-limit`, timeout), infrastructure failures (`tool-unavailable`,
-  `sandbox-failed`, exit 125), `defeq`-artifact capture, user-proof embedding
-  and `sorry` refusal, cache invalidation on every version change, and the
-  report's production-record section.
+  `sandbox-failed`, exit 125), `defeq`-artifact capture, user-proof embedding,
+  the kernel axiom-set (`sorryAx`) check, native-oracle refusal, cache
+  invalidation on every version change, and the report's production-record
+  section.
 - `deploy/advisory_eq/test_advisory_eq_sandbox.py` — adversarial sandbox
   integration tests (host-home canary, SSH paths, environment inheritance,
   network, write containment, path traversal/symlink escape, output bounding,

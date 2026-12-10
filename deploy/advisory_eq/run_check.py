@@ -401,6 +401,9 @@ def _user_iff_file(imports, stmt_i, stmt_j, proof, probe_cfg):
     lines.append("theorem adv_iff : adv_left ↔ adv_right := by")
     for proof_line in proof.splitlines() or ["sorry"]:
         lines.append(f"  {proof_line}")
+    # The kernel axiom set is part of the verdict: `admit` compiles without
+    # Lean's syntax-based sorry warning, but leaves sorryAx in this list.
+    lines += ["", "#print axioms adv_iff"]
     return "\n".join(lines) + "\n", spans, probe_line
 
 

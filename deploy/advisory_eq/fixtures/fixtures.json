@@ -63,8 +63,8 @@
      "name": "conclusion-only witness must not leak into a premise",
      "note": "parent = exists x, x = 0 AND (forall y, y <= y), which is true. fx20-a borrows the conclusion's witness as a free variable (must fail to elaborate, not be silently quantified); fx20-b adds a constraint inside the shared witness scope (x must be both 0 and 1), which is false and therefore not equivalent to the parent; fx20-c repeats the parent byte-identically (settled at exact, never probed)"},
     {"case": "21", "expect_level": "unknown", "expect_reason": "parse-failed",
-     "name": "elaboration failure: ill-typed sum in the premise",
-     "note": "(1 : Nat) + (2 : Int) has no HAdd instance; elaboration fails, no success may be reported"},
+     "name": "elaboration failure: ill-typed application in the premise",
+     "note": "Nat.succ expects a Nat; True is a Prop. Elaboration fails on the statement line, no success may be reported. (A mixed Nat/Int sum is not a good case: Mathlib provides the coercions, so it elaborates.)"},
     {"case": "22", "expect_level": "unknown", "expect_reason": "parse-failed",
      "name": "missing import: Real.sqrt with imports [Init] only",
      "note": "the parent's import list is the whole environment; unknown constants are parse failures, never silently available from a wider environment"},
@@ -73,7 +73,7 @@
      "note": "a resource stop is unknown, distinguishable from parse/elaboration failure and from non-equivalence"},
     {"case": "24", "expect_level": "unknown", "expect_reason": "sorry-detected",
      "name": "user-supplied iff proof that only compiles via admit",
-     "note": "kernel-check cannot be faked with sorry/admit; the row stays unproven"}
+     "note": "admit compiles without Lean's syntax-based sorry warning, but #print axioms adv_iff lists sorryAx; the row stays unproven"}
   ],
   "parents": [
     {"parent_task_id": "fixture-01",
@@ -204,7 +204,7 @@
      ]},
     {"parent_task_id": "fixture-21",
      "candidates": [
-       {"task_id": "fx21-a", "statement": "(1 : ℕ) + (2 : ℤ) = 3"},
+       {"task_id": "fx21-a", "statement": "Nat.succ True = 0"},
        {"task_id": "fx21-b", "statement": "True"}
      ],
      "explicit_pairs": [["fx21-a", "fx21-b"]]},

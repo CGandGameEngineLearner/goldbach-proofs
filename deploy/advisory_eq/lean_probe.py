@@ -190,11 +190,16 @@ def check_proof_embeddable(proof):
     Proof scripts are deliberately code (that is what a proof is) and are
     multi-line; they are allowed only because manifest probes require the OS
     sandbox. Comment markers are refused so a proof cannot hide the rest of
-    the generated file, and `sorry` because it would fake a kernel check.
+    the generated file, `sorry` because the syntax linter would not see it
+    through macros, and the native evaluation oracles because they are not
+    plain kernel proofs (the production guard bans them too). `admit` is
+    deliberately not banned here: it compiles without Lean's syntax-based
+    sorry warning, but the generated file also runs `#print axioms adv_iff`,
+    and any proof depending on `sorryAx` is rejected as sorry-detected.
     """
     if not proof.strip():
         raise UnsafeEmbedding("blank")
-    for banned in ("--", "/-", "sorry"):
+    for banned in ("--", "/-", "sorry", "native_decide", "bv_decide"):
         if banned in proof:
             raise UnsafeEmbedding(f"contains {banned!r}")
     return proof
@@ -257,6 +262,8 @@ def _iff_probe(imports, statement_i, statement_j, max_heartbeats, max_rec_depth)
         "    first",
         "    | exact h",
         "    | simp_all [adv_left, adv_right]",
+        "",
+        "#print axioms adv_iff",
     ]
     probe_line = physical + 2  # the `theorem adv_iff ...` line
     return "\n".join(lines) + "\n", spans, probe_line
@@ -378,7 +385,10 @@ def run_probe(lean_cmd, probe_path, timeout_seconds, cwd=None, sandbox=None):
                 "output": sanitize_output(output), "sandbox": sandbox_mode,
                 "duration_s": duration}
     if code == 0:
-        if "declaration uses 'sorry'" in output:
+        # `#print axioms adv_iff` makes the compiled proof's axiom set
+        # observable. `sorryAx` there means the goal was closed by
+        # sorry/admit even when Lean's syntax-based linter stayed silent.
+        if "declaration uses 'sorry'" in output or "sorryAx" in output:
             return {"outcome": "sorry", "reason": "sorry-detected", "exit_code": 0,
                     "output": sanitize_output(output), "sandbox": sandbox_mode,
                     "duration_s": duration}
