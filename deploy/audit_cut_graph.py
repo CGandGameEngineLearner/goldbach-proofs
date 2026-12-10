@@ -168,8 +168,10 @@ def check_schema(conn):
 
 
 def load_gaps(path):
-    if not path:
+    if path is None:
         return {}
+    if not path:
+        raise SystemExitWith(2, "--gaps path must not be empty")
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:

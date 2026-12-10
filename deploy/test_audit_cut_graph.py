@@ -9,6 +9,8 @@ byte-for-byte identical, so several suites hash the file before and after.
 import hashlib
 import json
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -762,6 +764,71 @@ class GraphStructure(AuditCase):
         self.assertEqual(code, 0, output)
         self.assertNotIn("descriptor_json", found)
         self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 6})
+
+
+class GapsPathHandling(AuditCase):
+    """--gaps must distinguish an absent catalogue from a supplied one."""
+
+    def static_fixture(self):
+        path, fix = self.fixture("gaps.sqlite3")
+        fix.lease(54, "L-goldbach-root")
+        fix.reduction(54, "L-goldbach-root")
+        fix.premise(54, 0, "L-goldbach-static-a")
+        fix.premise(54, 1, "L-goldbach-static-b")
+        fix.conn.commit()
+        return path
+
+    def run_cli(self, *args):
+        return subprocess.run(
+            [sys.executable, "-m", "deploy.audit_cut_graph", *args],
+            cwd=ROOT, capture_output=True, text=True)
+
+    def test_without_gaps_no_catalogue_is_supplied(self):
+        path = self.static_fixture()
+        code, found, report, output = self.run_json(path)
+        self.assertEqual(code, 0, output)
+        self.assertFalse(report["static_catalogue_supplied"])
+        self.assertIn("parent_unverified", found)
+        self.assertIn("premise_child_unverified", found)
+        self.assertNotIn("parent_unknown", found)
+        self.assertNotIn("premise_child_missing", found)
+
+    def test_empty_catalogue_file_is_a_supplied_empty_catalogue(self):
+        path = self.static_fixture()
+        code, found, report, output = self.run_json(path, "--gaps", str(self.write_gaps({})))
+        self.assertEqual(code, 1, output)
+        self.assertTrue(report["static_catalogue_supplied"])
+        self.assertIn("parent_unknown", found)
+        self.assertIn("premise_child_missing", found)
+        self.assertNotIn("parent_unverified", found)
+        self.assertNotIn("premise_child_unverified", found)
+
+    def test_nonempty_catalogue_file_is_loaded(self):
+        path = self.static_fixture()
+        gaps = self.write_gaps({"gaps": [
+            {"id": "L-goldbach-root", "statement": "root"},
+            {"id": "L-goldbach-static-a", "statement": "a"},
+            {"id": "L-goldbach-static-b", "statement": "b"},
+        ]})
+        code, found, report, output = self.run_json(path, "--gaps", str(gaps))
+        self.assertEqual(code, 0, output)
+        self.assertTrue(report["static_catalogue_supplied"])
+        self.assertNotIn("parent_unknown", found)
+        self.assertNotIn("premise_child_missing", found)
+        self.assertNotIn("parent_unverified", found)
+        self.assertNotIn("premise_child_unverified", found)
+
+    def test_empty_gaps_path_is_rejected_with_exit_code_two(self):
+        path = self.static_fixture()
+        done = self.run_cli("--db", str(path), "--gaps", "")
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("--gaps path must not be empty", done.stderr)
+
+    def test_missing_gaps_file_still_fails_closed(self):
+        path = self.static_fixture()
+        done = self.run_cli("--db", str(path), "--gaps", str(self.dir / "no-such-gaps.json"))
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("--gaps file unreadable", done.stderr)
 
 
 class StateConsistency(AuditCase):
