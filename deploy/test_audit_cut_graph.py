@@ -15,9 +15,11 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 from deploy.reductions import SCHEMA, digest
 from deploy import audit_cut_graph as tool
+from deploy import reductions
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = "goldbach"
@@ -96,10 +98,10 @@ class Fixture:
             self.conn.close()
             self.conn = None
 
-    def task(self, statement, *, task_id=None, origin_run=None, origin_head=HEAD_A,
-             route_parent="L-goldbach-root"):
+    def task(self, statement, *, task_id=None, origin_run=None, origin_position=1,
+             origin_head=HEAD_A, route_parent="L-goldbach-root"):
         task_id = task_id or cut_id(statement)
-        data = descriptor(statement, origin_run, 0, route_parent=route_parent)
+        data = descriptor(statement, origin_run, origin_position, route_parent=route_parent)
         if origin_run is None:
             data.pop("cut_origin")
         else:
@@ -107,19 +109,13 @@ class Fixture:
         self.conn.execute("INSERT INTO cut_tasks VALUES (?,?)", (task_id, json.dumps(data)))
         return task_id
 
-    def sync_origins(self):
-        """Fill each descriptor's cut_origin run/position from the premise row that adopted it."""
-        for task_id, body in self.conn.execute("SELECT id, descriptor FROM cut_tasks").fetchall():
-            data = json.loads(body)
-            if "cut_origin" not in data:
-                continue
-            row = self.conn.execute(
-                "SELECT run, position FROM cut_premises WHERE child=? ORDER BY run, position LIMIT 1",
-                (task_id,)).fetchone()
-            if row:
-                data["cut_origin"]["run"], data["cut_origin"]["position"] = row
-                self.conn.execute("UPDATE cut_tasks SET descriptor=? WHERE id=?",
-                                  (json.dumps(data), task_id))
+    def allow_duplicate_positions(self):
+        """Model a corrupted snapshot whose cut_premises table lacks the production primary key."""
+        self.conn.executescript("""
+            DROP TABLE cut_premises;
+            CREATE TABLE cut_premises (run INTEGER NOT NULL, position INTEGER NOT NULL, child TEXT NOT NULL,
+                                       UNIQUE(run, child));
+        """)
 
     def lease(self, run, gap, *, kind="cut", verdict="ACCEPTED", head=HEAD_A, pr=PR, handle=HANDLE,
               finished_at=None, published_sha=None):
@@ -161,23 +157,26 @@ class Fixture:
 
     def healthy(self):
         """Root cut (live), grandchild cut (live), and a completed cut with a frozen assembly."""
-        plan = [("c1", 1), ("c2", 1), ("g1", 2), ("g2", 2), ("k1", 3), ("k2", 3)]
-        statements = {key: f"{key} statement" for key, _ in plan}
-        ids = {key: self.task(statements[key], origin_run=run) for key, run in plan}
+        # reductions.register() numbers cut_origin.position from 1 while
+        # cut_premises.position starts at 0, so every fixture row records both.
+        plan = [("c1", 1, 1), ("c2", 1, 2), ("g1", 2, 1), ("g2", 2, 2), ("k1", 3, 1), ("k2", 3, 2)]
+        statements = {key: f"{key} statement" for key, _, _ in plan}
+        ids = {key: self.task(statements[key], origin_run=run, origin_position=position)
+               for key, run, position in plan}
         for key in ids:
             self.opening(ids[key])
         self.lease(1, "L-goldbach-root")
         self.reduction(1, "L-goldbach-root")
-        self.premise(1, 1, ids["c1"])
-        self.premise(1, 2, ids["c2"])
+        self.premise(1, 0, ids["c1"])
+        self.premise(1, 1, ids["c2"])
         self.lease(2, ids["c1"])
         self.reduction(2, ids["c1"])
-        self.premise(2, 1, ids["g1"])
-        self.premise(2, 2, ids["g2"])
+        self.premise(2, 0, ids["g1"])
+        self.premise(2, 1, ids["g2"])
         self.lease(3, ids["c2"])
         self.reduction(3, ids["c2"], state="completed")
-        self.premise(3, 1, ids["k1"])
-        self.premise(3, 2, ids["k2"])
+        self.premise(3, 0, ids["k1"])
+        self.premise(3, 1, ids["k2"])
         self.verdict(101, ids["k1"], module="Conjectures.K1", source="k1 source")
         self.verdict(102, ids["k2"], module="Conjectures.K2", source="k2 source")
         self.verdict(3, ids["c2"], kind="cut")
@@ -185,7 +184,6 @@ class Fixture:
             {"gap": ids["k1"], "run": 101, "module": "Conjectures.K1", "sha256": digest("k1 source")},
             {"gap": ids["k2"], "run": 102, "module": "Conjectures.K2", "sha256": digest("k2 source")},
         ])
-        self.sync_origins()
         self.conn.commit()
         return ids
 
@@ -239,6 +237,19 @@ class AuditCase(unittest.TestCase):
         gaps.write_text(json.dumps(data), encoding="utf-8")
         return gaps
 
+    def fresh_fixture(self, name="desk.sqlite3"):
+        """Close the previous fixture before opening another one in the same test."""
+        if getattr(self, "_fix", None) is not None:
+            self._fix.close()
+            self._fix = None
+        return self.fixture(name)
+
+    def edit_origin(self, fix, task_id, **fields):
+        data = json.loads(fix.conn.execute(
+            "SELECT descriptor FROM cut_tasks WHERE id=?", (task_id,)).fetchone()[0])
+        data["cut_origin"].update(fields)
+        fix.conn.execute("UPDATE cut_tasks SET descriptor=? WHERE id=?", (json.dumps(data), task_id))
+
 
 class HealthyGraph(AuditCase):
     def test_clean_exit_with_by_design_info(self):
@@ -254,6 +265,63 @@ class HealthyGraph(AuditCase):
         self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 6})
         self.assertEqual(report["counts"]["live_depth"], 2)
         self.assertEqual(report["counts"]["static_root_parents"], 3)
+
+
+class ProductionShape(AuditCase):
+    """Rows exactly as reductions.register() writes them: origin 1-based, premises 0-based."""
+
+    def test_two_three_and_four_premise_cuts_are_clean(self):
+        path, fix = self.fixture()
+        run = 0
+        for size in (2, 3, 4):
+            run += 1
+            children = [fix.task(f"shape {size} child {slot}", origin_run=run, origin_position=slot + 1)
+                        for slot in range(size)]
+            for child in children:
+                fix.opening(child)
+            fix.lease(run, "L-goldbach-root")
+            fix.reduction(run, "L-goldbach-root")
+            for slot, child in enumerate(children):
+                fix.premise(run, slot, child)
+        fix.conn.commit()
+        code, found, report, output = self.run_json(
+            path, "--gaps", str(self.write_minimal_gaps()), "--include-provenance")
+        self.assertEqual(code, 0, output)
+        self.assertEqual(report["provenance_complete"], {"tasks": 9, "complete": 9})
+        self.assertEqual(report["provenance_unverified"], 0)
+        for rule in ("premise_count", "premise_positions", "premise_position_type",
+                     "provenance_inconsistent"):
+            self.assertNotIn(rule, found, output)
+
+
+class ProductionWriter(AuditCase):
+    """Cross-check the hand-written fixture shape against the real register()."""
+
+    def test_register_writes_one_based_origins_and_zero_based_premises(self):
+        path, fix = self.fixture()
+        parent = {"id": "L-goldbach-root", "statement": "root", "depth": 0}
+        gaps = {parent["id"]: parent}
+        lease = {"run_id": 7, "pr": PR, "head": HEAD_A,
+                 "target_module": "Conjectures.Fixtures", "finished_at": 1000}
+        children = ["registered child a", "registered child b", "registered child c"]
+        with patch.object(reductions, "cuts_enabled", return_value=True):
+            reductions.register(fix.conn, parent, lease, children, gaps, SLUG, set(), set())
+        fix.lease(7, "L-goldbach-root")
+        fix.conn.commit()
+
+        stored = [row[0] for row in fix.conn.execute(
+            "SELECT position FROM cut_premises WHERE run=7 ORDER BY position")]
+        self.assertEqual(stored, [0, 1, 2])
+        origins = [json.loads(body)["cut_origin"]["position"] for _, body in fix.conn.execute(
+            "SELECT id, descriptor FROM cut_tasks ORDER BY rowid")]
+        self.assertEqual(origins, [1, 2, 3])
+
+        code, found, report, output = self.run_json(
+            path, "--gaps", str(self.write_minimal_gaps()), "--include-provenance")
+        self.assertEqual(code, 0, output)
+        self.assertEqual(report["provenance_complete"], {"tasks": 3, "complete": 3})
+        self.assertNotIn("premise_positions", found)
+        self.assertNotIn("provenance_inconsistent", found)
 
 
 class ReadOnlyGuarantee(AuditCase):
@@ -321,10 +389,9 @@ class GraphStructure(AuditCase):
         fix.healthy()
         ghost = fix.task("ghost statement", origin_run=9)
         fix.reduction(9, "L-goldbach-root")
-        fix.premise(9, 1, ghost)
-        fix.premise(9, 2, "L-goldbach-cut-" + digest(SLUG + "\nphantom")[:24])
+        fix.premise(9, 0, ghost)
+        fix.premise(9, 1, "L-goldbach-cut-" + digest(SLUG + "\nphantom")[:24])
         fix.lease(9, "L-goldbach-root")
-        fix.sync_origins()
         fix.conn.commit()
         self.assert_codes(path, "premise_child_missing")
 
@@ -332,7 +399,7 @@ class GraphStructure(AuditCase):
         path, fix = self.fixture()
         fix.healthy()
         some_task = next(iter(fix.conn.execute("SELECT id FROM cut_tasks")))[0]
-        fix.premise(999, 1, some_task)
+        fix.premise(999, 0, some_task)
         fix.conn.commit()
         self.assert_codes(path, "orphan_premises_run")
 
@@ -348,26 +415,72 @@ class GraphStructure(AuditCase):
     def test_positions_must_be_contiguous(self):
         path, fix = self.fixture()
         fix.healthy()
-        a, b = fix.task("posA", origin_run=5), fix.task("posB", origin_run=5)
+        a, b = fix.task("posA", origin_run=5), fix.task("posB", origin_run=5, origin_position=3)
         fix.lease(5, "L-goldbach-root")
         fix.reduction(5, "L-goldbach-root")
-        fix.premise(5, 1, a)
-        fix.premise(5, 3, b)
-        fix.sync_origins()
+        fix.premise(5, 0, a)
+        fix.premise(5, 2, b)
         fix.conn.commit()
         self.assert_codes(path, "premise_positions")
 
+    def test_one_based_premise_positions_are_rejected(self):
+        # The fixture bug this regression covers: register() writes 0..N-1, so 1..N is corrupt.
+        path, fix = self.fixture()
+        a = fix.task("onebased A", origin_run=60, origin_position=1)
+        b = fix.task("onebased B", origin_run=60, origin_position=2)
+        fix.opening(a)
+        fix.opening(b)
+        fix.lease(60, "L-goldbach-root")
+        fix.reduction(60, "L-goldbach-root")
+        fix.premise(60, 1, a)
+        fix.premise(60, 2, b)
+        fix.conn.commit()
+        code, found, report, output = self.run_json(path)
+        self.assertEqual(code, 1, output)
+        alert = next(alert for alert in report["alerts"] if alert["rule"] == "premise_positions")
+        self.assertIn("contiguous from 0", alert["detail"])
+
+    def test_non_integer_premise_position_is_rejected(self):
+        path, fix = self.fixture()
+        a = fix.task("floatpos A", origin_run=61, origin_position=1)
+        b = fix.task("floatpos B", origin_run=61, origin_position=2)
+        fix.opening(a)
+        fix.opening(b)
+        fix.lease(61, "L-goldbach-root")
+        fix.reduction(61, "L-goldbach-root")
+        fix.premise(61, 0.5, a)
+        fix.premise(61, 1, b)
+        fix.conn.commit()
+        self.assert_codes(path, "premise_position_type")
+
+    def test_duplicate_premise_positions_are_rejected(self):
+        # The production PRIMARY KEY prevents this; a corrupted snapshot must still be reported.
+        path, fix = self.fixture()
+        fix.allow_duplicate_positions()
+        a = fix.task("duppos A", origin_run=62, origin_position=1)
+        b = fix.task("duppos B", origin_run=62, origin_position=1)
+        fix.opening(a)
+        fix.opening(b)
+        fix.lease(62, "L-goldbach-root")
+        fix.reduction(62, "L-goldbach-root")
+        fix.premise(62, 0, a)
+        fix.premise(62, 0, b)
+        fix.conn.commit()
+        code, found, report, output = self.run_json(path)
+        self.assertEqual(code, 1, output)
+        alert = next(alert for alert in report["alerts"] if alert["rule"] == "premise_positions")
+        self.assertIn("unique", alert["detail"])
+
     def test_duplicate_child_set_live_is_error(self):
         path, fix = self.fixture()
-        a, b = fix.task("dupA", origin_run=1), fix.task("dupB", origin_run=1)
+        a, b = fix.task("dupA", origin_run=1), fix.task("dupB", origin_run=1, origin_position=2)
         for run in (1, 2):
             fix.lease(run, "L-goldbach-root")
             fix.reduction(run, "L-goldbach-root")
-            fix.premise(run, 1, a)
-            fix.premise(run, 2, b)
+            fix.premise(run, 0, a)
+            fix.premise(run, 1, b)
         fix.opening(a)
         fix.opening(b)
-        fix.sync_origins()
         fix.conn.commit()
         self.assert_codes(path, "duplicate_childset_live")
 
@@ -376,12 +489,12 @@ class GraphStructure(AuditCase):
         a, b = fix.task("dupS1"), fix.task("dupS2")
         fix.lease(1, "L-goldbach-root", finished_at=900)
         fix.reduction(1, "L-goldbach-root", state="superseded")
-        fix.premise(1, 1, a)
-        fix.premise(1, 2, b)
+        fix.premise(1, 0, a)
+        fix.premise(1, 1, b)
         fix.lease(2, "L-goldbach-root", finished_at=901)
         fix.reduction(2, "L-goldbach-root")
-        fix.premise(2, 1, a)
-        fix.premise(2, 2, b)
+        fix.premise(2, 0, a)
+        fix.premise(2, 1, b)
         fix.opening(a)
         fix.opening(b)
         fix.conn.commit()
@@ -393,12 +506,12 @@ class GraphStructure(AuditCase):
         filler1, filler2 = fix.task("cycFiller1"), fix.task("cycFiller2")
         fix.lease(1, a)
         fix.reduction(1, a)
-        fix.premise(1, 1, b)
-        fix.premise(1, 2, filler1)
+        fix.premise(1, 0, b)
+        fix.premise(1, 1, filler1)
         fix.lease(2, b)
         fix.reduction(2, b)
-        fix.premise(2, 1, a)
-        fix.premise(2, 2, filler2)
+        fix.premise(2, 0, a)
+        fix.premise(2, 1, filler2)
         for task in (a, b, filler1, filler2):
             fix.opening(task)
         fix.conn.commit()
@@ -408,32 +521,31 @@ class GraphStructure(AuditCase):
         path, fix = self.fixture()
         parent = "L-goldbach-root"
         for run in range(1, 10):
-            filler = fix.task(f"depth filler {run}", origin_run=run)
+            filler = fix.task(f"depth filler {run}", origin_run=run, origin_position=2)
             first = fix.task(f"depth node {run}", origin_run=run)
             fix.lease(run, parent)
             fix.reduction(run, parent)
-            fix.premise(run, 1, first)
-            fix.premise(run, 2, filler)
+            fix.premise(run, 0, first)
+            fix.premise(run, 1, filler)
             fix.opening(filler)
             fix.opening(first)
             parent = first
-        fix.sync_origins()
-        fix.conn.commit()
+            fix.conn.commit()
         report = self.assert_codes(path, "depth_exceeded")
         self.assertGreater(report["counts"]["live_depth"], 8)
 
     def test_live_count_exceeded(self):
         path, fix = self.fixture()
         for run in range(1, 5):
-            a, b = fix.task(f"live{run}a", origin_run=run), fix.task(f"live{run}b", origin_run=run)
+            a, b = fix.task(f"live{run}a", origin_run=run), fix.task(
+                f"live{run}b", origin_run=run, origin_position=2)
             fix.lease(run, "L-goldbach-root")
             fix.reduction(run, "L-goldbach-root")
-            fix.premise(run, 1, a)
-            fix.premise(run, 2, b)
+            fix.premise(run, 0, a)
+            fix.premise(run, 1, b)
             fix.opening(a)
             fix.opening(b)
-        fix.sync_origins()
-        fix.conn.commit()
+            fix.conn.commit()
         self.assert_codes(path, "live_count_exceeded")
 
     def test_parent_unknown_with_gaps(self):
@@ -451,8 +563,8 @@ class GraphStructure(AuditCase):
         fix.reduction(47, "L-goldbach-root")
         static_child = "L-goldbach-static-child"
         other_child = "L-goldbach-static-other"
-        fix.premise(47, 1, static_child)
-        fix.premise(47, 2, other_child)
+        fix.premise(47, 0, static_child)
+        fix.premise(47, 1, other_child)
         fix.conn.commit()
         code, found, report, output = self.run_json(path)
         self.assertEqual(code, 0, output)
@@ -468,8 +580,8 @@ class GraphStructure(AuditCase):
         other_child = "L-goldbach-static-other"
         fix.lease(43, "L-goldbach-root")
         fix.reduction(43, "L-goldbach-root")
-        fix.premise(43, 1, static_child)
-        fix.premise(43, 2, other_child)
+        fix.premise(43, 0, static_child)
+        fix.premise(43, 1, other_child)
         fix.conn.commit()
         gaps = self.dir / "gaps.json"
         gaps.write_text(json.dumps({"gaps": [
@@ -488,8 +600,8 @@ class GraphStructure(AuditCase):
         other_child = "L-goldbach-static-other"
         fix.lease(44, "L-goldbach-root")
         fix.reduction(44, "L-goldbach-root")
-        fix.premise(44, 1, static_child)
-        fix.premise(44, 2, other_child)
+        fix.premise(44, 0, static_child)
+        fix.premise(44, 1, other_child)
         fix.conn.commit()
         code, found, report, output = self.run_json(path)
         self.assertEqual(code, 0, output)
@@ -504,8 +616,8 @@ class GraphStructure(AuditCase):
         other_child = "L-goldbach-static-other"
         fix.lease(45, "L-goldbach-root")
         fix.reduction(45, "L-goldbach-root")
-        fix.premise(45, 1, ghost)
-        fix.premise(45, 2, other_child)
+        fix.premise(45, 0, ghost)
+        fix.premise(45, 1, other_child)
         fix.conn.commit()
         gaps = self.dir / "gaps.json"
         gaps.write_text(json.dumps({"gaps": [
@@ -522,8 +634,8 @@ class GraphStructure(AuditCase):
         dynamic = ids["c1"]
         fix.lease(46, "L-goldbach-root")
         fix.reduction(46, "L-goldbach-root")
-        fix.premise(46, 1, dynamic)
-        fix.premise(46, 2, "L-goldbach-cut-" + "0" * 24)
+        fix.premise(46, 0, dynamic)
+        fix.premise(46, 1, "L-goldbach-cut-" + "0" * 24)
         fix.conn.commit()
         code, found, report, output = self.run_json(path, "--gaps", str(self.write_minimal_gaps()))
         self.assertEqual(code, 1, output)
@@ -538,8 +650,8 @@ class GraphStructure(AuditCase):
         static_child, other_child = "L-goldbach-static-a", "L-goldbach-static-b"
         fix.lease(48, "L-goldbach-root")
         fix.reduction(48, "L-goldbach-root")
-        fix.premise(48, 1, static_child)
-        fix.premise(48, 2, other_child)
+        fix.premise(48, 0, static_child)
+        fix.premise(48, 1, other_child)
         fix.conn.commit()
         code, found, report, output = self.run_json(path, "--gaps", str(self.write_gaps({})))
         self.assertEqual(code, 1, output)
@@ -554,8 +666,8 @@ class GraphStructure(AuditCase):
         static_child, other_child = "L-goldbach-static-a", "L-goldbach-static-b"
         fix.lease(49, "L-goldbach-root")
         fix.reduction(49, "L-goldbach-root")
-        fix.premise(49, 1, static_child)
-        fix.premise(49, 2, other_child)
+        fix.premise(49, 0, static_child)
+        fix.premise(49, 1, other_child)
         fix.conn.commit()
         code, found, report, output = self.run_json(path, "--gaps", str(self.write_gaps({"gaps": []})))
         self.assertEqual(code, 1, output)
@@ -570,8 +682,8 @@ class GraphStructure(AuditCase):
         static_child, other_child = "L-goldbach-static-a", "L-goldbach-static-b"
         fix.lease(50, "L-goldbach-not-listed")
         fix.reduction(50, "L-goldbach-not-listed")
-        fix.premise(50, 1, static_child)
-        fix.premise(50, 2, other_child)
+        fix.premise(50, 0, static_child)
+        fix.premise(50, 1, other_child)
         fix.conn.commit()
         gaps = self.write_gaps({"gaps": [{"id": "L-goldbach-root", "statement": "root"}]})
         code, found, report, output = self.run_json(path, "--gaps", str(gaps))
@@ -586,8 +698,8 @@ class GraphStructure(AuditCase):
         static_child, other_child = "L-goldbach-static-a", "L-goldbach-static-b"
         fix.lease(51, "L-goldbach-root")
         fix.reduction(51, "L-goldbach-root")
-        fix.premise(51, 1, static_child)
-        fix.premise(51, 2, other_child)
+        fix.premise(51, 0, static_child)
+        fix.premise(51, 1, other_child)
         fix.conn.commit()
         gaps = self.write_gaps({"gaps": [
             {"id": "L-goldbach-root", "statement": "root"},
@@ -605,8 +717,8 @@ class GraphStructure(AuditCase):
         path, fix = self.fixture()
         fix.lease(52, "L-goldbach-root")
         fix.reduction(52, "L-goldbach-root")
-        fix.premise(52, 1, "L-goldbach-static-a")
-        fix.premise(52, 2, "L-goldbach-static-b")
+        fix.premise(52, 0, "L-goldbach-static-a")
+        fix.premise(52, 1, "L-goldbach-static-b")
         fix.conn.commit()
         gaps = self.write_gaps({"gaps": [{"statement": "no id"}]})
         with self.assertRaises(tool.SystemExitWith) as caught:
@@ -618,8 +730,8 @@ class GraphStructure(AuditCase):
         path, fix = self.fixture()
         fix.lease(53, "L-goldbach-root")
         fix.reduction(53, "L-goldbach-root")
-        fix.premise(53, 1, "L-goldbach-static-a")
-        fix.premise(53, 2, "L-goldbach-static-b")
+        fix.premise(53, 0, "L-goldbach-static-a")
+        fix.premise(53, 1, "L-goldbach-static-b")
         fix.conn.commit()
         gaps = self.write_gaps({"gaps": {"L-goldbach-root": {"statement": "root"}}})
         with self.assertRaises(tool.SystemExitWith) as caught:
@@ -632,18 +744,17 @@ class StateConsistency(AuditCase):
     def test_unknown_state_and_reason_pairs(self):
         path, fix = self.fixture()
         fix.healthy()
-        a, b = fix.task("stA", origin_run=10), fix.task("stB", origin_run=10)
+        a, b = fix.task("stA", origin_run=10), fix.task("stB", origin_run=10, origin_position=2)
         fix.lease(10, "L-goldbach-root")
         fix.reduction(10, "L-goldbach-root", state="weird")
-        fix.premise(10, 1, a)
-        fix.premise(10, 2, b)
+        fix.premise(10, 0, a)
+        fix.premise(10, 1, b)
         fix.lease(11, "L-goldbach-root")
         fix.reduction(11, "L-goldbach-root", reason="duplicate_cut")  # live row carrying a reason
-        fix.premise(11, 1, a)
-        fix.premise(11, 2, b)
+        fix.premise(11, 0, a)
+        fix.premise(11, 1, b)
         fix.lease(12, "L-goldbach-root")
         fix.reduction(12, "L-goldbach-root", state="surplus")  # surplus without a reason
-        fix.sync_origins()
         fix.conn.commit()
         self.assert_codes(path, "unknown_state", "reason_state_mismatch")
 
@@ -653,8 +764,8 @@ class StateConsistency(AuditCase):
         a, b = fix.task("surpA"), fix.task("surpB")
         fix.lease(13, "L-goldbach-root")
         fix.reduction(13, "L-goldbach-root", state="surplus", reason="duplicate_cut")
-        fix.premise(13, 1, a)
-        fix.premise(13, 2, b)
+        fix.premise(13, 0, a)
+        fix.premise(13, 1, b)
         fix.conn.commit()
         self.assert_codes(path, "surplus_with_premises")
 
@@ -676,8 +787,8 @@ class StateConsistency(AuditCase):
         a, b = fix.task("regRefA"), fix.task("regRefB")
         fix.lease(15, "L-goldbach-root")
         fix.reduction(15, "L-goldbach-root", state="refuted", reason="premise_refuted")
-        fix.premise(15, 1, a)
-        fix.premise(15, 2, b)
+        fix.premise(15, 0, a)
+        fix.premise(15, 1, b)
         fix.conn.commit()
         self.assert_codes(path, "refuted_registration_with_premises")
 
@@ -689,8 +800,8 @@ class StateConsistency(AuditCase):
         a, b = fix.task("settleRefA"), fix.task("settleRefB")
         fix.lease(16, "L-goldbach-root")
         fix.reduction(16, "L-goldbach-root", state="refuted")
-        fix.premise(16, 1, a)
-        fix.premise(16, 2, b)
+        fix.premise(16, 0, a)
+        fix.premise(16, 1, b)
         fix.opening(a)
         fix.opening(b)
         fix.conn.commit()
@@ -705,7 +816,7 @@ class StateConsistency(AuditCase):
         a = fix.task("settleBrokenA")
         fix.lease(17, "L-goldbach-root")
         fix.reduction(17, "L-goldbach-root", state="refuted")
-        fix.premise(17, 1, a)
+        fix.premise(17, 0, a)
         fix.opening(a)
         fix.conn.commit()
         self.assert_codes(path, "premise_count")
@@ -745,7 +856,6 @@ class StateConsistency(AuditCase):
         fix.reduction(23, wrong, state="completed")
         fix.assembly(wrong, 23, "asmW statement", [],
                      module=tool.ASSEMBLY_MODULE + "0" * 24)  # module not derived from the plan hash
-        fix.sync_origins()
         fix.conn.commit()
         self.assert_codes(path, "assembly_certificate")
 
@@ -757,7 +867,6 @@ class StateConsistency(AuditCase):
         fix.lease(24, wrong)
         fix.reduction(24, wrong, state="completed")
         fix.assembly(wrong, 24, "a different statement", [])
-        fix.sync_origins()
         fix.conn.commit()
         self.assert_codes(path, "assembly_statement")
 
@@ -772,7 +881,6 @@ class StateConsistency(AuditCase):
             {"gap": "L-goldbach-cut-" + digest(SLUG + "\nnope")[:24], "run": 999,
              "module": "Conjectures.Nope", "sha256": digest("x")},
         ])
-        fix.sync_origins()
         fix.conn.commit()
         self.assert_codes(path, "assembly_premise_gaps", "assembly_premise_proof")
 
@@ -781,12 +889,12 @@ class StateConsistency(AuditCase):
         fix.healthy()
         a, b = fix.task("leaseA"), fix.task("leaseB")
         fix.reduction(30, "L-goldbach-root")  # no lease at all
-        fix.premise(30, 1, a)
-        fix.premise(30, 2, b)
+        fix.premise(30, 0, a)
+        fix.premise(30, 1, b)
         fix.lease(31, "L-goldbach-somewhere-else", kind="prove")  # wrong kind and gap
         fix.reduction(31, "L-goldbach-root")
-        fix.premise(31, 1, a)
-        fix.premise(31, 2, b)
+        fix.premise(31, 0, a)
+        fix.premise(31, 1, b)
         fix.conn.commit()
         self.assert_codes(path, "lease_missing", "lease_kind_mismatch", "lease_gap_mismatch")
 
@@ -797,8 +905,8 @@ class StateConsistency(AuditCase):
         fix.lease(40, a, kind="refute")
         fix.lease(41, "L-goldbach-root")
         fix.reduction(41, "L-goldbach-root")
-        fix.premise(41, 1, a)
-        fix.premise(41, 2, b)
+        fix.premise(41, 0, a)
+        fix.premise(41, 1, b)
         fix.opening(a)
         fix.opening(b)
         fix.conn.commit()
@@ -876,13 +984,50 @@ class Provenance(AuditCase):
         path, fix = self.fixture()
         fix.healthy()
         g1 = cut_id("g1 statement")
-        data = json.loads(fix.conn.execute("SELECT descriptor FROM cut_tasks WHERE id=?", (g1,)).fetchone()[0])
-        data["cut_origin"]["position"] = 7
-        fix.conn.execute("UPDATE cut_tasks SET descriptor=? WHERE id=?", (json.dumps(data), g1))
+        self.edit_origin(fix, g1, position=7)
         fix.conn.commit()
-        code, found, _, _ = self.run_json(path, "--include-provenance")
+        code, found, _, output = self.run_json(path, "--include-provenance")
         self.assertEqual(code, 1)
         self.assertIn("provenance_inconsistent", found)
+        self.assertIn("out of range", output)
+
+    def test_origin_position_off_by_one_is_reported(self):
+        # g1 is cut_premises.position 0 and g2 is position 1. Recording the
+        # unshifted 0-based value (or shifting the other way) must be an error.
+        for key, wrong in (("g1", 2), ("g2", 1)):
+            with self.subTest(task=key, position=wrong):
+                path, fix = self.fresh_fixture(f"offbyone-{key}.sqlite3")
+                ids = fix.healthy()
+                self.edit_origin(fix, ids[key], position=wrong)
+                fix.conn.commit()
+                code, found, report, output = self.run_json(
+                    path, "--gaps", str(self.write_minimal_gaps()), "--include-provenance")
+                self.assertEqual(code, 1, output)
+                self.assertIn("provenance_inconsistent", found)
+                self.assertIn("do not match cut_premises", output)
+                self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 5})
+
+    def test_invalid_origin_positions_are_reported(self):
+        cases = (
+            ("bool", True, "not an integer"),
+            ("float", 1.5, "not an integer"),
+            ("string", "1", "not an integer"),
+            ("zero", 0, "positive integer"),
+            ("negative", -1, "positive integer"),
+            ("out_of_range", 3, "out of range"),
+        )
+        for label, value, message in cases:
+            with self.subTest(position=label):
+                path, fix = self.fresh_fixture(f"origin-{label}.sqlite3")
+                ids = fix.healthy()
+                self.edit_origin(fix, ids["g1"], position=value)
+                fix.conn.commit()
+                code, found, report, output = self.run_json(
+                    path, "--gaps", str(self.write_minimal_gaps()), "--include-provenance")
+                self.assertEqual(code, 1, output)
+                self.assertIn("provenance_inconsistent", found)
+                self.assertIn(message, output)
+                self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 5})
 
     def test_route_parent_anchor_is_checked_against_the_origin_reduction(self):
         # healthy(): c2 is cut from c1, and register() makes c2 inherit c1's
@@ -965,9 +1110,8 @@ class Provenance(AuditCase):
         fix.opening(task)
         fix.lease(90, "L-goldbach-segment")
         fix.reduction(90, "L-goldbach-segment")
-        fix.premise(90, 1, task)
-        fix.premise(90, 2, ids["c1"])
-        fix.sync_origins()
+        fix.premise(90, 0, task)
+        fix.premise(90, 1, ids["c1"])
         fix.conn.commit()
         gaps = self.dir / "gaps.json"
         gaps.write_text(json.dumps({"gaps": [
@@ -984,14 +1128,14 @@ class Provenance(AuditCase):
     def route_fixture(self, route_parent):
         path, fix = self.fixture()
         task = fix.task("route target statement", origin_run=60, route_parent=route_parent)
-        other = fix.task("route other statement", origin_run=60, route_parent=route_parent)
+        other = fix.task("route other statement", origin_run=60, origin_position=2,
+                         route_parent=route_parent)
         fix.opening(task)
         fix.opening(other)
         fix.lease(60, "L-goldbach-segment")
         fix.reduction(60, "L-goldbach-segment")
-        fix.premise(60, 1, task)
-        fix.premise(60, 2, other)
-        fix.sync_origins()
+        fix.premise(60, 0, task)
+        fix.premise(60, 1, other)
         fix.conn.commit()
         return path, fix, task, other
 
@@ -1138,7 +1282,7 @@ class Scale(AuditCase):
                     openings.append((task_id, 1000))
                 reductions_rows.append((run, parent, "Conjectures.Fixtures", "live", None))
                 leases.append((run, parent))
-                for slot, task_id in enumerate(ids, 1):
+                for slot, task_id in enumerate(ids):
                     premises.append((run, slot, task_id))
                 parent = ids[0]
         fix.conn.executemany("INSERT INTO cut_tasks VALUES (?,?)", tasks)

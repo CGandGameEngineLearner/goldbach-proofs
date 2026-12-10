@@ -4,17 +4,17 @@
 Audits cut_tasks, reductions, cut_premises, assembled_proofs and the lease rows
 they must agree with, entirely through a read-only SQLite connection
 (file:...?mode=ro plus PRAGMA query_only). The tool never migrates, repairs or
-writes anything, and it never reads auth material: token hashes, IP keys and
-private diagnostics are not part of any SELECT. Contributor handles, PR
-numbers and head SHAs are provenance fields: they *are* selected in every mode
-so cut_origin consistency can be checked, but only --include-provenance prints
-them.
+writes anything, and it never reads auth material: token hashes, IP keys,
+GitHub UIDs and private diagnostics are not part of any SELECT. Contributor
+handles are not selected either. PR numbers and head SHAs are provenance
+fields: they *are* selected in every mode so cut_origin consistency can be
+checked, but only --include-provenance prints them.
 
 Default output is sanitized: task IDs, run IDs, state/reason, child IDs, depth
-and consistency alerts only. Contributor handles, PR numbers, head SHAs and raw
-cut_origin JSON require --include-provenance; even then no auth secret is
-emitted. On a live desk the database runs in WAL mode -- SQLite may create or
-rewrite the -wal/-shm sidecars even through a read-only connection, so an audit
+and consistency alerts only. PR numbers, head SHAs and raw cut_origin JSON
+require --include-provenance; even then no auth secret or handle is emitted.
+On a live desk the database runs in WAL mode -- SQLite may create or rewrite
+the -wal/-shm sidecars even through a read-only connection, so an audit
 of a live WAL database is refused. Audit a copied snapshot (.db together with
 -wal/-shm) or a plain-journal database instead.
 
@@ -173,7 +173,7 @@ def load_gaps(path):
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise SystemExitWith(2, f"--gaps file unreadable: {exc}")
+        raise SystemExitWith(2, f"--gaps file unreadable: {exc}") from exc
     if isinstance(data, list):
         entries = data
     elif isinstance(data, dict):
@@ -240,7 +240,7 @@ def audit_premises(audit, conn, counts):
         counts["cut_premises"] += 1
     audit.premises = premises
 
-    for run, items in premises.items():
+    for run, _items in premises.items():
         if run not in audit.runs:
             audit.alert("orphan_premises_run", "error", "premises reference a run with no reductions row", run=run)
     for run, row in audit.runs.items():
@@ -266,9 +266,19 @@ def audit_premises(audit, conn, counts):
         if not 2 <= len(items) <= 4:
             audit.alert("premise_count", "error", "adopted cuts carry 2-4 premises",
                         run=run, parent=row["parent"], count=len(items))
-        elif [position for position, _ in items] != list(range(1, len(items) + 1)):
-            audit.alert("premise_positions", "error", "positions must be contiguous from 1",
-                        run=run, parent=row["parent"])
+        else:
+            positions = [position for position, _ in items]
+            # register() stores cut_premises with enumerate(tasks), so positions
+            # run 0..N-1. cut_origin.position is separately 1-based.
+            if any(type(position) is not int for position in positions):
+                audit.alert("premise_position_type", "error", "premise positions must be integers",
+                            run=run, parent=row["parent"])
+            elif len(set(positions)) != len(positions):
+                audit.alert("premise_positions", "error", "premise positions must be unique",
+                            run=run, parent=row["parent"])
+            elif positions != list(range(len(items))):
+                audit.alert("premise_positions", "error", "positions must be contiguous from 0",
+                            run=run, parent=row["parent"])
         for _, child in items:
             status = audit.reference(child)
             if status == "missing":
@@ -298,7 +308,7 @@ def audit_adoption(audit):
         by_ids = {}
         for run, ids, state in runs:
             by_ids.setdefault(tuple(ids), []).append((run, state))
-        for ids, adopters in by_ids.items():
+        for _ids, adopters in by_ids.items():
             if len(adopters) < 2:
                 continue
             live = [run for run, state in adopters if state == "live"]
@@ -425,7 +435,7 @@ def audit_leases(audit, conn, counts):
     audit.leases = leases
 
     refuted_gaps = set()
-    for run, lease in leases.items():
+    for _run, lease in leases.items():
         if lease["kind"] == "refute" and lease["verdict"] == "ACCEPTED":
             refuted_gaps.add(lease["gap"])
     audit.refuted_gaps = refuted_gaps
@@ -594,12 +604,31 @@ def audit_provenance(audit):
         if not isinstance(origin, dict) or not {"run", "pr", "head", "position", "contributor_wording"} <= set(origin):
             problems.append("cut_origin missing or malformed")
         else:
-            lease = audit.leases.get(origin.get("run"))
-            placed = any(run == origin.get("run") and position == origin.get("position")
-                         and child == task_id for run, items in audit.premises.items()
-                         for position, child in items)
-            if not placed:
-                problems.append("cut_origin run/position do not match cut_premises")
+            origin_run = origin.get("run")
+            position = origin.get("position")
+            if type(origin_run) is not int:
+                problems.append("cut_origin run is not an integer")
+                lease = None
+            else:
+                lease = audit.leases.get(origin_run)
+            if type(position) is not int:
+                # bool subclasses int, so isinstance() would accept JSON true.
+                problems.append("cut_origin position is not an integer")
+            elif position <= 0:
+                problems.append("cut_origin position must be a positive integer")
+            elif type(origin_run) is int:
+                items = audit.premises.get(origin_run, [])
+                shifted = position - 1
+                # register() writes cut_origin.position as 1-based and
+                # cut_premises.position as 0-based; compare the shifted value.
+                if not any(shifted == db_position and child == task_id
+                           for db_position, child in items):
+                    numeric = [db_position for db_position, _ in items
+                               if type(db_position) is int]
+                    if not numeric or shifted > max(numeric):
+                        problems.append("cut_origin position is out of range for its run")
+                    else:
+                        problems.append("cut_origin run/position do not match cut_premises")
             if lease is None:
                 problems.append("origin run has no lease")
             else:
@@ -619,7 +648,7 @@ def audit_provenance(audit):
                 # The relation to verify is the one register() wrote: the origin
                 # run's reduction parent contributes its own route_parent (or id)
                 # as the anchor, not necessarily itself (nested cuts inherit).
-                reduction = audit.runs.get(origin.get("run"))
+                reduction = audit.runs.get(origin_run) if type(origin_run) is int else None
                 if reduction is None:
                     problems.append("origin run has no reduction")
                 else:
@@ -719,7 +748,7 @@ def main(argv=None):
                                      "an empty supplied catalogue means no static id exists")
     parser.add_argument("--json", action="store_true", help="machine-readable report on stdout")
     parser.add_argument("--include-provenance", action="store_true",
-                        help="show handle/pr/head provenance; auth material is never read either way")
+                        help="show pr/head provenance; handles and auth material are never read either way")
     parser.add_argument("--output", help="write the report to this explicit path (outside the repository)")
     parser.add_argument("--max-alerts", type=int, default=500, help="maximum alerts printed (default 500)")
     args = parser.parse_args(argv)
@@ -749,7 +778,7 @@ def main(argv=None):
         with conn:
             audit_graph(audit, conn, counts)
     except sqlite3.Error as exc:
-        raise SystemExitWith(2, f"database error while auditing: {exc}")
+        raise SystemExitWith(2, f"database error while auditing: {exc}") from exc
     finally:
         conn.close()
 
