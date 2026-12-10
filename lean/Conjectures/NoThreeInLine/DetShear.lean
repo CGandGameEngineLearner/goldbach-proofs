@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Tactic.Ring
 
 theorem Conjectures.NoThreeInLine.DetShear :
     ∀ x y u v t:ℤ, x*(v+t*u)-(y+t*x)*u=x*v-y*u := by
