@@ -20,10 +20,21 @@ Schema "advisory-eq/manifest@1":
       ],
       "candidates": [                       # required, >= 1; the cut premises to review
         {"task_id": "L-...", "statement": "C1"}
+      ],
+      "production_runs": [                  # optional, restated verbatim; never recomputed
+        {"run_id": 123, "state": "surplus", "reason": "duplicate_cut",
+         "premise_task_ids": ["L-...", "L-..."]}
       ]
     }
   ]
 }
+
+`production_runs` is how a desk dump can carry production's *own* recorded cut
+outcomes into the report (for example `reason: duplicate_cut`). The tool does
+not recompute or approximate those decisions: the register() logic stays the
+only authority, and these records are rendered in a separate, clearly
+non-Lean report section. Omitting the field means "no production data",
+never "no duplicate".
 """
 
 import json
@@ -32,7 +43,11 @@ import re
 from . import MANIFEST_SCHEMA
 
 _ID_RE = re.compile(r"\A[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z")
+# Production ledger labels (state/reason) are short machine strings; never
+# free text, never contributor data.
+_LABEL_RE = re.compile(r"\A[A-Za-z0-9_.-]{1,64}\Z")
 MAX_STATEMENT_LENGTH = 2000  # mirrors register()/validate_children
+MAX_PRODUCTION_RUNS = 50
 
 
 class ManifestError(ValueError):
@@ -58,6 +73,43 @@ def _validate_entry(entry, where):
     if not isinstance(entry, dict):
         raise ManifestError(f"{where}: entry must be an object")
     return entry
+
+
+def _validate_production_runs(group, where):
+    """Optional verbatim production records; validated, never interpreted.
+
+    The advisory tool must not re-derive production's duplicate_cut decision,
+    so this validator deliberately accepts only the record shape it will
+    restate: a run id plus production's own machine labels and premise task
+    ids. Any free-form or contributor text is rejected.
+    """
+    runs = group.get("production_runs")
+    if runs is None:
+        return
+    if not isinstance(runs, list):
+        raise ManifestError(f"{where}.production_runs must be a list")
+    if len(runs) > MAX_PRODUCTION_RUNS:
+        raise ManifestError(
+            f"{where}.production_runs has more than {MAX_PRODUCTION_RUNS} entries")
+    for pos, run in enumerate(runs, 1):
+        rwhere = f"{where}.production_runs[{pos - 1}]"
+        _validate_entry(run, rwhere)
+        run_id = run.get("run_id")
+        if not isinstance(run_id, int) or isinstance(run_id, bool) or run_id < 0:
+            raise ManifestError(f"{rwhere}.run_id must be a non-negative integer")
+        for key in ("state", "reason"):
+            value = run.get(key)
+            if value is not None and (not isinstance(value, str)
+                                      or not _LABEL_RE.match(value)):
+                raise ManifestError(f"{rwhere}.{key} must be a short machine label")
+        ids = run.get("premise_task_ids")
+        if ids is not None:
+            if not isinstance(ids, list):
+                raise ManifestError(f"{rwhere}.premise_task_ids must be a list")
+            if len(ids) > 8:
+                raise ManifestError(f"{rwhere}.premise_task_ids has too many ids")
+            for idpos, task_id in enumerate(ids, 1):
+                _validate_id(task_id, f"{rwhere}.premise_task_ids[{idpos - 1}]")
 
 
 def _validate_grouping(group, where):
@@ -148,6 +200,7 @@ def parse_manifest(doc, source="<manifest>"):
                         _validate_id(anc.get("task_id"), f"{awhere}.task_id")
                         _validate_statement(anc.get("statement"), f"{awhere}.statement")
         _validate_grouping(parent, where)
+        _validate_production_runs(parent, where)
     return doc
 
 
@@ -163,6 +216,13 @@ def iter_statements(doc):
             yield cand["task_id"], cand["statement"]
 
 
+def iter_production_runs(doc):
+    """Yield (parent_task_id, production run record) pairs verbatim."""
+    for parent in doc["parents"]:
+        for run in parent.get("production_runs") or []:
+            yield parent["parent_task_id"], run
+
+
 def load_fixture_manifest():
     """The built-in fixture matrix as a manifest document (see fixtures/)."""
     from pathlib import Path
@@ -174,12 +234,34 @@ def load_fixture_manifest():
 
 
 def fixture_expectations(doc):
-    """Extract {case: {level, reason}} from the fixture document, if present."""
+    """Extract {case: {level, reason, pairs}} from the fixture document.
+
+    A case may state a single `expect_level` (any row under the case parent
+    matches) or explicit `expect_pairs`, which pins one expectation to each
+    unordered task-id pair -- needed when a case deliberately mixes outcomes
+    (e.g. an exact duplicate and a scope-changing pair under one parent).
+    """
     out = {}
     for fixture in doc.get("fixtures", []):
-        if "expect_level" in fixture:
-            out[fixture["case"]] = {
-                "level": fixture["expect_level"],
-                "reason": fixture.get("expect_reason"),
-            }
+        case = fixture["case"]
+        entry = {"level": fixture.get("expect_level"),
+                 "reason": fixture.get("expect_reason"),
+                 "pairs": []}
+        for pos, want in enumerate(fixture.get("expect_pairs") or [], 1):
+            if not isinstance(want, dict):
+                raise ManifestError(
+                    f"fixtures[{case}].expect_pairs[{pos - 1}] must be an object")
+            ids = want.get("ids")
+            if not isinstance(ids, list) or len(ids) != 2 \
+                    or any(not isinstance(v, str) for v in ids):
+                raise ManifestError(
+                    f"fixtures[{case}].expect_pairs[{pos - 1}].ids must be [id, id]")
+            level = want.get("level")
+            if not isinstance(level, str) or not level:
+                raise ManifestError(
+                    f"fixtures[{case}].expect_pairs[{pos - 1}].level is required")
+            entry["pairs"].append({"ids": ids, "level": level,
+                                   "reason": want.get("reason")})
+        if entry["level"] or entry["pairs"]:
+            out[case] = entry
     return out

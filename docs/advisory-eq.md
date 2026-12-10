@@ -10,10 +10,12 @@ acceptance or rejection, in task identity, in credits, or in proof assembly.
 register() 现有机制）、Layer 1 带版本号的文本指纹（仅用于挑出待查对）、Layer 2
 生成 Lean 文件用 `Iff.rfl` 探测定义相等（内核背书）、Layer 3 有界搜索器产出的
 iff 证明（内核检查，可重放）。除了内核检查过的 `defeq`/`iff-proved`，一切结果
-都叫 `unknown`；**本工具永远不会输出「不等价」**。它不写 catalogue、不改积分、
-不动任务身份。manifest 里的命题文本按不可信输入处理：对维护者提供的外部
-manifest 执行 Lean 探测时，强制在 OS 沙箱（bubblewrap + rlimit）内运行，
-没有沙箱就拒绝启动（Layer 0/1 仍可单独使用）。
+都叫 `unknown`；**本工具永远不会输出「不等价」**。`duplicate_cut` 只由生产
+register() 判定；manifest 若携带生产台账记录，报告会在独立的
+`production_records` 段原样转述（不计算、不比较、不是等价结论）。它不写
+catalogue、不改积分、不动任务身份。manifest 里的命题文本按不可信输入处理：对
+维护者提供的外部 manifest 执行 Lean 探测时，强制在 OS 沙箱（bubblewrap +
+rlimit）内运行，没有沙箱就拒绝启动（Layer 0/1 仍可单独使用）。
 
 ## 1. What it can and cannot claim
 
@@ -43,7 +45,11 @@ as `unknown` with a reason — **`unknown` is never a non-equivalence verdict.**
   usable, and `--allow-unisolated-lean` is an explicit, documented opt-out).
 - It never treats a simp normal form as a proof; simp runs only inside a
   tactic script whose result is compiled to a term and kernel-checked.
-- It never turns `not-defeq`, timeout, or parse failure into "not equivalent".
+- It never turns `not-defeq`, `resource-limit`, timeout, or parse failure into
+  "not equivalent".
+- It never computes or approximates `duplicate_cut`: production register()
+  remains the only authority. A manifest-supplied production record is
+  restated in its own non-Lean section, never treated as equivalence.
 - It never uses an AI judgment as mathematical authority; the report contains
   only mechanical findings.
 - It publishes no contributor, PR, head-SHA, or lease data; it adds no public
@@ -113,12 +119,22 @@ treats them differently.
 ### Layer 0 — exact mechanisms (mirrors of register(), deploy/reductions.py)
 
 - `exact`: byte-identical statement text. Production register() reuses such a
-  task via `by_statement`; the report says so.
+  task via `by_statement`; the report says so. A premise that literally
+  repeats its parent is reported once as `premise-vs-parent` and is **not**
+  probed (layer 0 already settles it).
 - `token-pattern`: the digit-masked token filter (mirrors `numeric_pattern`:
   tokens `\w+|[^\w\s]`, ASCII decimal tokens masked). A masked match is a
   hint — numbers can be load-bearing (`x^2 ≤ 4` vs `x^3 ≤ 4`).
-- Same-parent/same-child-set duplicates (`duplicate_cut`) are production
-  behavior and need no lint.
+- `duplicate_cut` is **production's decision and is never recomputed here**.
+  register() decides it from the ledger (same parent + same premise task-id
+  set as a live run); reproducing that comparison from statements would be an
+  approximation, so the tool does not do it. When a maintainer's manifest
+  carries production's own recorded runs (`production_runs`), the report
+  restates them verbatim in a separate `production_records` section
+  (report@2), labelled `source: production-register` and explicitly marked as
+  not computed by this tool and not a Lean equivalence claim. No
+  `production_runs` in the manifest means "no production data", never "not a
+  duplicate".
 
 ### Layer 1 — versioned textual fingerprints (hints only)
 
@@ -138,6 +154,8 @@ For a pair `(S_i, S_j)` the runner generates one file per probe:
 import Mathlib                     -- or manifest-specified imports
 set_option maxHeartbeats 400000
 set_option maxRecDepth 512
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
 
 def adv_left  : Prop := (<S_i verbatim>)
 def adv_right : Prop := (<S_j verbatim>)
@@ -145,17 +163,64 @@ def adv_right : Prop := (<S_j verbatim>)
 theorem adv_defeq : adv_left ↔ adv_right := Iff.rfl
 ```
 
-`Iff.rfl` elaborates exactly when the elaborated premises are definitionally
-equal in one environment, one context, with universe/binder/implicit handling
-done by Lean itself — the semantics of a `Lean.Meta.isDefEq` call, and
-stronger, because the resulting term is then kernel-checked. Note: Lean's
-definitional equality includes its `Eq`-argument-orientation heuristic
-(`(n + 1 = Nat.succ n)` and the mirrored statement were reported defeq by the
-probe); the probe is therefore *at least* as strong as a bare `isDefEq` call,
-never weaker. Because both statements are embedded verbatim as standalone
-closed `Prop` defs, quantifier scope, binder order, hypothesis range and
-implicit arguments stay exactly as submitted — no wrapper transforms them, so
-the ∃-witness-only-in-conclusion trap (fixture 11) cannot arise by construction.
+What is actually checked:
+
+1. **Both sides are elaborated.** `def adv_left : Prop := (...)` elaborates
+   `S_i` as a term of type `Prop` in the file's environment; likewise `S_j`.
+   A syntax/elaboration error on either line is `parse-failed`.
+2. **`Iff.rfl` is a definitional-equality check.** Its type is `?m ↔ ?m`;
+   the expected type is `adv_left ↔ adv_right`, so unification must make the
+   two elaborated propositions *definitionally equal* (the two `def`s are
+   transparently unfolded). This is `Lean.Meta.isDefEq` semantics.
+3. **The result is kernel-checked.** The proof term is `Iff.rfl` itself, no
+   tactic and no `Meta` API answer; `lean` type-checks the theorem term with
+   the kernel, so a passing probe is a certified defeq witness. The generated
+   `.lean` file is the replayable artifact (`lake env lean <file>`); it is
+   recorded on `defeq` rows too when the layer-3 searcher does not produce an
+   iff proof.
+4. **Failure is never success.** A failed elaboration → `parse-failed`; an
+   exception/timeout → `timeout`; exhausted heartbeats/recursion budget →
+   `resource-limit`; `Iff.rfl` failing *after* the statement lines (no error
+   on either statement) → `not-defeq` (definitionally unequal — explicitly
+   not a non-equivalence verdict). None of these produce `defeq`.
+
+Note: Lean's definitional equality includes its `Eq`-argument-orientation
+heuristic (`(n + 1 = Nat.succ n)` and the mirrored statement were reported
+defeq by the probe); the probe is therefore *at least* as strong as a bare
+`isDefEq` call, never weaker.
+
+#### Closed-proposition input contract
+
+Each side is elaborated as a standalone, **closed** `Prop`. Concretely:
+
+- no free variables: `x = 0` with an unbound `x` is `parse-failed`, never
+  silently quantified (`autoImplicit` and `relaxedAutoImplicit` are disabled
+  in the generated file, so this does not depend on the surrounding lakefile);
+- no local hypotheses or section variables: there is no enclosing context to
+  inherit, and none is invented;
+- no free universe parameters: `Type u` without a binder is an elaboration
+  error;
+- type-class instances are resolved in the fixed import environment only;
+- both sides share one environment per pair (the parent's `imports`,
+  `Mathlib` by default), and the parent's own binders are never lifted into a
+  premise or vice versa.
+
+Unsupported input fails **loudly** as `parse-failed`/`unknown`; it is never
+dropped from the comparison while a verdict is still issued. The tool does
+not claim support for arbitrary Lean contexts (arbitrary local hypotheses,
+section variables, per-side environments, or free universe levels).
+
+Because the statements are embedded byte-identically and each is a closed
+`Prop`, an ∃-witness in the parent (conclusion) cannot migrate into a premise
+by construction. Fixture 20 exercises that boundary: a premise that tries to
+reuse the conclusion's witness is a free variable (`parse-failed`), a premise
+that adds a constraint *inside* the shared witness scope (`x = 0 ∧ x = 1`,
+false while the parent is true) is not equivalent (`not-defeq`), and a premise
+that repeats the parent is settled at `exact`. Fixtures 18/19 cover the
+textual hazard: a legal alpha-rename of the *same* witness shape is `defeq`,
+while moving the witness scope (`∃ x, P x ∧ Q x` vs
+`(∃ x, P x) ∧ (∃ x, Q x)`) makes the pair non-equivalent and it must stay
+`unknown`.
 
 ### Layer 3 — kernel-checked iff artifacts
 
@@ -168,21 +233,37 @@ theorem adv_iff : adv_left ↔ adv_right := by
   · intro h; first | exact h | simp_all [adv_left, adv_right]
 ```
 
-This fixed bounded script is the whole "searcher" (PROBE_VERSION `1.1.0`).
-Anything it finds is compiled to a proof term and kernel-checked by `lean`
-itself; the generated `.lean` file is the replayable artifact
-(`lake env lean <file>` under the pinned toolchain). A maintainer may also
-supply a candidate proof per pair via the manifest (`iff_proof`); it goes
-through the same kernel check and is labelled in the report. Timeout, search
-failure, parse failure, and resource caps all yield `unknown` with the reason
-recorded — never `not-equivalent`.
+This fixed, bounded script is the **entire** layer-3 searcher (PROBE_VERSION
+`1.2.0`): it is not a general Lean proof search and makes no claim to find
+all provable equivalences. Anything it finds is compiled to a proof term and
+kernel-checked by `lean` itself; tactic success, parser success or a heuristic
+match alone never yields `iff-proved`. The generated `.lean` file is the
+replayable artifact (`lake env lean <file>` under the pinned toolchain). A
+maintainer may also supply a candidate proof per pair via the manifest
+(`iff_proof`); it goes through the same kernel check, is labelled
+`user-supplied, kernel-checked` in the report, and a proof that only closes
+the goal via `sorry`/`admit` is rejected as `sorry-detected`.
 
-Classification of a failed run (classify_output): diagnostics are located by
-line; any error at or before the statement lines → `parse-failed`, errors
-after them → `probe-failed`, `deterministic timeout` or a killed process →
-`timeout`. (Lean 4.36 prints diagnostics on **stdout**; classification reads
-stdout+stderr. Absolute Windows paths with a drive-letter colon are handled by
-the diagnostic regex.)
+Failure taxonomy (all `unknown`, never `not-equivalent`):
+
+| observation | reason |
+|---|---|
+| error at or before a statement line (syntax, unknown identifier, missing import, type error) | `parse-failed` |
+| layer 2: no error on the statement lines, `Iff.rfl` failed | `not-defeq` |
+| layer 3: statements elaborated, bounded searcher found nothing | `probe-failed` |
+| `maxHeartbeats` / `maxRecDepth` exhausted | `resource-limit` |
+| subprocess timeout / signal kill | `timeout` (`subprocess-timeout` / `signal-kill` in the probe detail) |
+| `sorry`/`admit` warning on an exit-0 probe | `sorry-detected` |
+| input refused before Lean starts | `unsafe-embedding` |
+| sandbox could not apply mounts/limits, or the Lean command could not start | `sandbox-failed` / `tool-unavailable` |
+| `--max-pairs` cap | `skipped-cap` |
+
+Classification is line-based: diagnostics are located by line; any error at or
+before the statement lines → `parse-failed`, errors after them → `not-defeq`
+(layer 2) or `probe-failed` (layer 3). Budget messages are matched first
+(`resource-limit`), then `deterministic timeout`. (Lean 4.36 prints
+diagnostics on **stdout**; classification reads stdout+stderr. Absolute
+Windows paths with a drive-letter colon are handled by the diagnostic regex.)
 
 ## 5. Pair selection
 
@@ -224,34 +305,54 @@ same sandbox:
       "imports": ["Mathlib"],                        // optional, default Mathlib
       "probe": {"timeout_seconds": 120, "max_heartbeats": 400000},
       "candidates": [{"task_id": "L-...", "statement": "..."}],
-      "explicit_pairs": [["L-a", "L-b"], {"pair": ["L-a", "L-c"], "iff_proof": "..."}]
+      "explicit_pairs": [["L-a", "L-b"], {"pair": ["L-a", "L-c"], "iff_proof": "..."}],
+      "production_runs": [                           // optional; restated verbatim
+        {"run_id": 123, "state": "surplus", "reason": "duplicate_cut",
+         "premise_task_ids": ["L-...", "L-..."]}
+      ]
     }
   ]
 }
 ```
 
-Report (schema `advisory-eq/report@1`): top-level `schema`, `generated_at`,
-`checker` (advisory/normalizer/probe versions, Lean version, Mathlib manifest
-SHA-256), `resource_limits`, then `pairs` rows with exactly the fields the PR
-plan asks for: `parent_task_id`, `child_ids` (candidate children),
-`relation`, `check_level` (one of `exact` / `token-pattern` / `defeq` /
-`iff-proved` / `unknown`), `statement_sha256`, `proof_artifact` (iff rows
-only), `explanation`, `detail.reason` (for unknown: `not-defeq`,
-`probe-failed`, `parse-failed`, `timeout`, `unsafe-embedding`,
-`sorry-detected`, `skipped-cap`; plus probe durations and the sandbox mode
-used). `resource_limits.sandbox` records the isolation mode, its note, and
-the active limits. Cache keys (when
+`production_runs` is the only path by which `duplicate_cut` reaches the
+report. It carries production's own ledger record (run id, machine labels,
+premise task ids) from a desk dump; the tool validates the shape, echoes it,
+and performs **no comparison** — it never re-derives the decision from
+statements. Records appear in a separate `production_records` section, not in
+`pairs`, and a row there is not an equivalence claim. If the manifest has no
+`production_runs`, the section is empty; that means "no production data
+supplied", not "not a duplicate".
+
+Report (schema `advisory-eq/report@2`; report@1 readers see the same fields
+plus this additive section): top-level `schema`, `generated_at`, `checker`
+(advisory/normalizer/probe versions, Lean version, Mathlib manifest SHA-256),
+`resource_limits`, `production_records`, then `pairs` rows with exactly the
+fields the PR plan asks for: `parent_task_id`, `child_ids` (candidate
+children), `relation` (`premise-vs-premise` / `premise-vs-parent` /
+`premise-vs-ancestor` / `explicit-pair`), `check_level` (one of `exact` /
+`token-pattern` / `defeq` / `iff-proved` / `unknown`), `statement_sha256`,
+`proof_artifact` (every `defeq`/`iff-proved` row: the iff file when the
+searcher succeeded, otherwise the defeq probe file), `explanation`,
+`detail.reason` (for unknown: `not-defeq`, `probe-failed`, `parse-failed`,
+`resource-limit`, `timeout`, `unsafe-embedding`, `sorry-detected`,
+`sandbox-failed`, `tool-unavailable`, `skipped-cap`; plus probe durations,
+outcome, the sandbox mode used, and `detail.probe_config` when the manifest
+overrode the global limits for that parent). `resource_limits.sandbox` records the
+isolation mode, its note, and the active limits. Cache keys (when
 `--cache-file` is used) contain the Lean version, Mathlib manifest hash,
 checker/normalizer/probe versions and both statement texts; any environment
-change discards the whole cache — stale entries are rechecked, never reused.
+or version change discards the whole cache — stale entries are rechecked,
+never reused.
 
 ## 7. Fixture matrix (deploy/advisory_eq/fixtures/fixtures.json)
 
-The built-in matrix runs in CI and carries expected outcomes
-(`expectation_check` in the report is non-blocking; `--strict-fixtures`
-turns mismatches into exit 1 for local development). Mechanism outcomes
-below were verified locally against the pinned leanprover/lean4:v4.36.0
-(`import Init`, `Nat` for `ℕ`); CI re-runs them under `import Mathlib`.
+The built-in matrix runs in CI under the pinned leanprover/lean4:v4.36.0 +
+Mathlib and carries expected outcomes; `--strict-fixtures` turns a mismatch
+into exit 1 in CI (non-blocking only for cut verdicts — the fixture matrix is
+this tool's own regression test, so a mismatch \*is\* a tool defect). The
+table states the expected outcome per case; the `expectation_check` in the
+report records what actually happened on the last run.
 
 | case | statement pair (shape) | defeq probe | iff probe | level |
 |---|---|---|---|---|
@@ -259,7 +360,7 @@ below were verified locally against the pinned leanprover/lean4:v4.36.0
 | 02 | binder rename (alpha) | ok | ok | `defeq` |
 | 03 | beta-reduction only | ok | ok | `defeq` |
 | 04 | conjunct order swap | failed | ok | `iff-proved` |
-| 05 | (∀x,px)→p3 vs ¬p3→¬∀x,px | failed | failed | `unknown:probe-failed` |
+| 05 | (∀x,px)→p3 vs ¬p3→¬∀x,px | failed (`not-defeq`) | failed | `unknown:not-defeq` (searcher false negative) |
 | 06 | `n ≥ 0` vs `n ≥ 1` | failed | failed | `unknown` (never verified_equivalent) |
 | 07 | unknown constant | failed | failed | `unknown:parse-failed` |
 | 08 | 1 s subprocess budget | killed | killed | `unknown:timeout` |
@@ -272,11 +373,27 @@ below were verified locally against the pinned leanprover/lean4:v4.36.0
 | 15 | `macro "evil" : term => ...` | refused | refused | `unknown:unsafe-embedding` |
 | 16 | `elab "evil" : term => ...` | refused | refused | `unknown:unsafe-embedding` |
 | 17 | `attribute [simp] ...` | refused | refused | `unknown:unsafe-embedding` |
+| 18 | `∃ x, x=0 ∧ x=1` vs `∃ z, z=0 ∧ z=1` (alpha control) | ok | ok | `defeq` |
+| 19 | `∃ x, x=0 ∧ x=1` vs `(∃ x, x=0) ∧ (∃ x, x=1)` | failed (`not-defeq`) | failed | `unknown:not-defeq` (witness scope changed) |
+| 20 | conclusion-only witness: free `x`, added in-scope constraint, exact copy | failed/refused | failed | `parse-failed` / `not-defeq` / `exact` (per pair) |
+| 21 | `(1 : ℕ) + (2 : ℤ) = 3` (ill-typed) | failed | failed | `unknown:parse-failed` |
+| 22 | `Real.sqrt 4 = 2` with imports `[Init]` | failed | failed | `unknown:parse-failed` |
+| 23 | 64 nested applications, `maxRecDepth 32` | failed | failed | `unknown:resource-limit` |
+| 24 | user `iff_proof: "admit"` | — (user proof) | sorry | `unknown:sorry-detected` |
 
 Cases 12–17 are adversarial embedding probes: the input layer must refuse them
 before Lean starts, so they need no toolchain. Their mere presence in the
 matrix means a future relaxation of `check_embeddable` fails the fixture
 expectation check instead of quietly executing Lean code.
+
+Cases 18–20 are the witness/scope block. 18 and 19 use the same first
+statement and the same binder name; 18 is a pure alpha-rename and must be
+`defeq`, while 19 changes the witness scope (one shared witness vs two
+independent ones: false vs true) and must stay `unknown`. 20 models the cut
+structure itself (parent = conclusion with an ∃-witness): a premise that tries
+to borrow the conclusion's witness is a free variable and fails elaboration,
+a premise that drops the witness conjunct is weaker, and a byte-identical
+repeat is settled at `exact` without probing.
 
 Case 06 also demonstrates the documented digit-mask conflation (`n ≥ 0` /
 `n ≥ 1` share a token pattern and surface as a `token-pattern` hint, exactly
@@ -292,8 +409,8 @@ python3 -m deploy.advisory_eq.run_check --manifest cuts.json --no-lean
 python3 -m deploy.advisory_eq.run_check --manifest cuts.json \
     --out advisory-report.json --lean-dir lean --lean-cmd "lake env lean"
 
-# the fixture matrix
-python3 -m deploy.advisory_eq.run_check --fixtures --out report.json
+# the fixture matrix (add --strict-fixtures to fail on expectation mismatch)
+python3 -m deploy.advisory_eq.run_check --fixtures --strict-fixtures --out report.json
 ```
 
 Sandbox prerequisites (Linux): install `bubblewrap` and allow unprivileged
@@ -316,7 +433,14 @@ path — there is no request path; the tool is offline/CI only.
 Tests and what they need:
 
 - `deploy/advisory_eq/test_advisory_eq.py` — unit tests, stdlib only, run on
-  every platform (Windows/macOS included).
+  every platform (Windows/macOS included). They cover the normalizer (including
+  the witness-scope pair, which must not be textually conflated), manifest and
+  `production_runs` validation, probe-file generation (verbatim embedding,
+  `autoImplicit false`, per-pair expectations), classification (`not-defeq`,
+  `resource-limit`, timeout), infrastructure failures (`tool-unavailable`,
+  `sandbox-failed`, exit 125), `defeq`-artifact capture, user-proof embedding
+  and `sorry` refusal, cache invalidation on every version change, and the
+  report's production-record section.
 - `deploy/advisory_eq/test_advisory_eq_sandbox.py` — adversarial sandbox
   integration tests (host-home canary, SSH paths, environment inheritance,
   network, write containment, path traversal/symlink escape, output bounding,
@@ -329,21 +453,32 @@ CI (`advisory-eq.yml`): opt-in — `workflow_dispatch`, plus `pull_request`
 restricted to the tool's own paths. The job runs both unit test modules,
 installs bubblewrap and smoke-tests the namespace setup, installs the pinned
 toolchain, fetches prebuilt Mathlib (`lake exe cache get`), runs the fixture
-matrix with 4 parallel probes, and uploads the report plus every generated
-probe file as artifacts. A lint verdict never fails the job; a broken tool or
-a missing Lean/Mathlib/bubblewrap does.
+matrix with `--strict-fixtures` and 4 parallel probes, and uploads the report
+plus every generated probe file as artifacts. A fixture expectation mismatch
+fails this tool's own regression job (it is not a cut verdict); a missing
+Lean/Mathlib/bubblewrap or a broken tool also fails it.
 
 ## 9. Acceptance (PR3 plan §九) mapping
 
 - Non-blocking, closeable without touching existing paths: the tool is
-  net-new; no production file is modified.
-- Every `defeq`/`iff-proved` row carries a replayable artifact path.
+  net-new; no production file is modified. Production `duplicate_cut` is not
+  recomputed and no production judgement is duplicated; when a manifest
+  carries production's own ledger records they are restated in a separate,
+  clearly non-Lean section.
+- Every `defeq`/`iff-proved` row carries a replayable artifact path: the iff
+  file when the searcher succeeded, the defeq probe file otherwise.
 - `unknown` is distinguished from silent false negatives by
-  `detail.reason` (case 05 is an explicit false-negative demo).
-- Fixtures cover text identity, binders, definitional reduction, simp-level
-  iff, searcher false negatives, non-equivalence, parse failure, timeout,
-  quantifier scope, hypothesis strength, witness scope, and adversarial
+  `detail.reason` (case 05 is an explicit false-negative demo; `not-defeq`,
+  `parse-failed`, `resource-limit`, `timeout`, `sorry-detected`,
+  `sandbox-failed` and `tool-unavailable` are separate reasons).
+- Fixtures cover text identity, binders (alpha-rename control), definitional
+  reduction, simp-level iff, searcher false negatives, non-equivalence, parse
+  and elaboration failure, missing import, timeout, heartbeat/recursion
+  budget, quantifier scope, hypothesis strength, witness scope (three
+  variants at the cut boundary), sorry/admit rejection, and adversarial
   embedding (`run_elab`, `run_meta`, newline/macro/elab/attribute injection).
+  Per-pair expectations make the witness-scope case fail loudly if any of its
+  three pairs gets the wrong outcome.
 - Untrusted manifest statements run only inside the OS sandbox; without it a
   manifest probe run exits 2 and layers 0/1 remain usable.
 - Toolchain: lean/lean-toolchain (leanprover/lean4:v4.36.0) and the

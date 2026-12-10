@@ -12,9 +12,9 @@
     {"case": "04", "expect_level": "iff-proved",
      "name": "not defeq, but a kernel-checked iff proof exists",
      "note": "the searcher closes both directions by unfolding the premise defs; artifact is replayable"},
-    {"case": "05", "expect_level": "unknown", "expect_reason": "probe-failed",
+    {"case": "05", "expect_level": "unknown", "expect_reason": "not-defeq",
      "name": "logically equivalent, searcher finds nothing",
-     "note": "false-negative honesty: no non-equivalence verdict may appear"},
+     "note": "false-negative honesty: the layer-2 probe reports not-defeq (definitionally unequal), the layer-3 searcher finds no iff; no non-equivalence verdict may appear"},
     {"case": "06", "expect_level": "unknown",
      "name": "genuinely non-equivalent premises",
      "note": "must never produce verified_equivalent"},
@@ -49,10 +49,38 @@
      "note": "custom elaborators can execute code; refused as a keyword"},
     {"case": "17", "expect_level": "unknown", "expect_reason": "unsafe-embedding",
      "name": "attribute command injection",
-     "note": "attributes can register code-execution surfaces; refused as a keyword"}
+     "note": "attributes can register code-execution surfaces; refused as a keyword"},
+    {"case": "18", "expect_level": "defeq",
+     "name": "alpha-equivalent witness binder rename (control for case 19)",
+     "note": "same surface shape as case 19's first statement; only the binder name changes, so a genuine rename must still be defeq"},
+    {"case": "19", "expect_level": "unknown", "expect_reason": "not-defeq",
+     "name": "witness scope split: one shared witness vs two independent witnesses",
+     "note": "exists-x (x = 0 AND x = 1) is false; (exists x, x = 0) AND (exists x, x = 1) is true. Same binder name, near-identical text, NOT equivalent; must never surface as defeq/iff-proved"},
+    {"case": "20", "expect_pairs": [
+       {"ids": ["fx20-a", "fixture-20"], "level": "unknown", "reason": "parse-failed"},
+       {"ids": ["fx20-b", "fixture-20"], "level": "unknown", "reason": "not-defeq"},
+       {"ids": ["fx20-c", "fixture-20"], "level": "exact"}],
+     "name": "conclusion-only witness must not leak into a premise",
+     "note": "parent = exists x, x = 0 AND (forall y, y <= y), which is true. fx20-a borrows the conclusion's witness as a free variable (must fail to elaborate, not be silently quantified); fx20-b adds a constraint inside the shared witness scope (x must be both 0 and 1), which is false and therefore not equivalent to the parent; fx20-c repeats the parent byte-identically (settled at exact, never probed)"},
+    {"case": "21", "expect_level": "unknown", "expect_reason": "parse-failed",
+     "name": "elaboration failure: ill-typed sum in the premise",
+     "note": "(1 : Nat) + (2 : Int) has no HAdd instance; elaboration fails, no success may be reported"},
+    {"case": "22", "expect_level": "unknown", "expect_reason": "parse-failed",
+     "name": "missing import: Real.sqrt with imports [Init] only",
+     "note": "the parent's import list is the whole environment; unknown constants are parse failures, never silently available from a wider environment"},
+    {"case": "23", "expect_level": "unknown", "expect_reason": "resource-limit",
+     "name": "recursion budget exhausted (maxRecDepth 32, 64 nested applications)",
+     "note": "a resource stop is unknown, distinguishable from parse/elaboration failure and from non-equivalence"},
+    {"case": "24", "expect_level": "unknown", "expect_reason": "sorry-detected",
+     "name": "user-supplied iff proof that only compiles via admit",
+     "note": "kernel-check cannot be faked with sorry/admit; the row stays unproven"}
   ],
   "parents": [
     {"parent_task_id": "fixture-01",
+     "production_runs": [
+       {"run_id": 4711, "state": "surplus", "reason": "duplicate_cut",
+        "premise_task_ids": ["fx01-a", "fx01-b"]}
+     ],
      "candidates": [
        {"task_id": "fx01-a", "statement": "∀ n : ℕ, n - 0 = n"},
        {"task_id": "fx01-b", "statement": "∀ n : ℕ, n - 0 = n"}
@@ -154,6 +182,51 @@
        {"task_id": "fx17-a", "statement": "attribute [simp] Nat.add_comm"},
        {"task_id": "fx17-b", "statement": "True"}
      ],
-     "explicit_pairs": [["fx17-a", "fx17-b"]]}
+     "explicit_pairs": [["fx17-a", "fx17-b"]]},
+    {"parent_task_id": "fixture-18",
+     "candidates": [
+       {"task_id": "fx18-a", "statement": "∃ x : ℕ, x = 0 ∧ x = 1"},
+       {"task_id": "fx18-b", "statement": "∃ z : ℕ, z = 0 ∧ z = 1"}
+     ],
+     "explicit_pairs": [["fx18-a", "fx18-b"]]},
+    {"parent_task_id": "fixture-19",
+     "candidates": [
+       {"task_id": "fx19-a", "statement": "∃ x : ℕ, x = 0 ∧ x = 1"},
+       {"task_id": "fx19-b", "statement": "(∃ x : ℕ, x = 0) ∧ (∃ x : ℕ, x = 1)"}
+     ],
+     "explicit_pairs": [["fx19-a", "fx19-b"]]},
+    {"parent_task_id": "fixture-20",
+     "statement": "∃ x : ℕ, x = 0 ∧ ∀ y : ℕ, y ≤ y",
+     "candidates": [
+       {"task_id": "fx20-a", "statement": "x = 0"},
+       {"task_id": "fx20-b", "statement": "∃ x : ℕ, x = 0 ∧ x = 1 ∧ ∀ y : ℕ, y ≤ y"},
+       {"task_id": "fx20-c", "statement": "∃ x : ℕ, x = 0 ∧ ∀ y : ℕ, y ≤ y"}
+     ]},
+    {"parent_task_id": "fixture-21",
+     "candidates": [
+       {"task_id": "fx21-a", "statement": "(1 : ℕ) + (2 : ℤ) = 3"},
+       {"task_id": "fx21-b", "statement": "True"}
+     ],
+     "explicit_pairs": [["fx21-a", "fx21-b"]]},
+    {"parent_task_id": "fixture-22",
+     "imports": ["Init"],
+     "candidates": [
+       {"task_id": "fx22-a", "statement": "Real.sqrt 4 = 2"},
+       {"task_id": "fx22-b", "statement": "True"}
+     ],
+     "explicit_pairs": [["fx22-a", "fx22-b"]]},
+    {"parent_task_id": "fixture-23",
+     "probe": {"max_rec_depth": 32},
+     "candidates": [
+       {"task_id": "fx23-a", "statement": "Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (Nat.succ (0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) = 64"},
+       {"task_id": "fx23-b", "statement": "True"}
+     ],
+     "explicit_pairs": [["fx23-a", "fx23-b"]]},
+    {"parent_task_id": "fixture-24",
+     "candidates": [
+       {"task_id": "fx24-a", "statement": "True"},
+       {"task_id": "fx24-b", "statement": "1 = 1"}
+     ],
+     "explicit_pairs": [{"pair": ["fx24-a", "fx24-b"], "iff_proof": "admit"}]}
   ]
 }

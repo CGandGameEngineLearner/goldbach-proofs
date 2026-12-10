@@ -25,21 +25,32 @@ merely a meta answer. The layer 3 script is the whole bounded searcher: any
 proof it finds is compiled to a term and kernel-checked by `lean` itself, so
 `iff-proved` always carries a replayable artifact.
 
-Statements are embedded verbatim, never rewritten: no normalization, no
-skolemization, no binder lifting, so quantifier scope, implicit arguments and
-hypothesis ranges stay exactly as submitted. The embedding rules are defense
-in depth, not a security boundary: statements must be single-line, may not
-carry comment markers, `sorry`, attributes or any known Lean command keyword
-as a token, and are wrapped in parentheses in the generated `def`. Text that
-fails these checks is reported as `unknown` with reason `unsafe-embedding`
-rather than executed or repaired. Because term elaboration, macros and
-syntax extensions can still execute code, untrusted manifests additionally
-require the OS sandbox (sandbox.py); see sandbox.resolve_probe_policy.
+Input contract: each side is a **closed** proposition. Probe files set
+`autoImplicit false` and `relaxedAutoImplicit false`, so an unknown
+identifier cannot silently become an implicitly quantified variable: it is an
+elaboration error (`parse-failed`) instead of a different proposition. There
+are no local hypotheses, section variables or free universe parameters to
+carry over; both sides are elaborated in the same fixed environment (the
+parent's import list, Mathlib by default). Statements are embedded verbatim,
+never rewritten: no normalization, no skolemization, no binder lifting, so
+quantifier scope, implicit arguments and hypothesis ranges stay exactly as
+submitted. The embedding rules are defense in depth, not a security boundary:
+statements must be single-line, may not carry comment markers, `sorry`,
+attributes or any known Lean command keyword as a token, and are wrapped in
+parentheses in the generated `def`. Text that fails these checks is reported
+as `unknown` with reason `unsafe-embedding` rather than executed or repaired.
+Because term elaboration, macros and syntax extensions can still execute
+code, untrusted manifests additionally require the OS sandbox (sandbox.py);
+see sandbox.resolve_probe_policy.
 
 A probe file whose statement lines fail to elaborate yields `parse-failed`;
-that is an `unknown` subclass, not a non-equivalence verdict. There is no
-outcome anywhere in this module that reports statements as not equivalent:
-`not-defeq` and `probe-failed` are recorded as reasons, never as levels.
+that is an `unknown` subclass, not a non-equivalence verdict. A layer-2 probe
+whose *statements* elaborate but whose `Iff.rfl` check fails yields
+`not-defeq`: the premises are not definitionally equal, which says nothing
+about logical equivalence. There is no outcome anywhere in this module that
+reports statements as not equivalent; `not-defeq`, `probe-failed`,
+`resource-limit` and the timeout/infrastructure reasons are reasons, never
+levels.
 """
 
 import hashlib
@@ -87,13 +98,28 @@ _TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_']*|#[A-Za-z_][A-Za-z0-9_]*")
 
 # Lean prints diagnostics as `<file>:<line>:<col>: severity: ...` on stdout
 # (stderr stays empty on the platforms we target). The file may be an absolute
-# Windows path, so the match must tolerate `D:` before the location.
-_DIAG_LOC = re.compile(r"^.*?:(\d+):\d+: ", re.MULTILINE)
+# Windows path, so the match must tolerate `D:` before the location. Only
+# `error` diagnostics count for classification: a warning on a statement line
+# (e.g. `declaration uses 'sorry'`) must not turn a post-statement failure
+# into `parse-failed`.
+_DIAG_LOC = re.compile(r"^.*?:(\d+):\d+: error", re.MULTILINE)
 
 # Output cap for one probe result. Lean diagnostics are bounded by this; a
 # huge output is truncated with a marker so a probe cannot make the report
 # unbounded.
 MAX_OUTPUT_CHARS = 4000
+
+# Lean messages for budget exhaustion. They are checked before line-based
+# classification: a heartbeat/recursion stop is a resource verdict, not a
+# parse failure, and never an equivalence conclusion.
+RESOURCE_MARKERS = (
+    "maximum heartbeats",
+    "maximum recursion depth",
+)
+
+# Exit code used by the sandbox wrapper when it cannot apply a limit. It is
+# an infrastructure failure, not a Lean verdict.
+SANDBOX_FAILURE_CODE = 125
 
 
 def sanitize_output(output, max_chars=MAX_OUTPUT_CHARS):
@@ -182,6 +208,12 @@ def _prelude(imports, max_heartbeats, max_rec_depth, tag):
     lines += [
         f"set_option maxHeartbeats {max_heartbeats}",
         f"set_option maxRecDepth {max_rec_depth}",
+        # Closed-proposition contract: an unknown identifier must be an
+        # elaboration error, never an implicitly quantified variable. Without
+        # these two options a typo or a free variable can silently change the
+        # proposition that is compared.
+        "set_option autoImplicit false",
+        "set_option relaxedAutoImplicit false",
         "",
     ]
     return lines, len(lines)
@@ -252,20 +284,36 @@ def write_probes(directory, imports, statement_i, statement_j,
     return out
 
 
-def classify_output(output, spans, probe_line):
+def classify_output(output, spans, probe_line, kind="iff"):
     """Map lean diagnostics onto a reason for a failed probe.
 
-    Returns one of: `parse-failed` (an error at or before the statement lines:
-    bad premise text, unknown import), `probe-failed` (errors only in the
-    theorem/tactic part), `timeout` (deterministic timeout message).
+    Returns one of:
+
+    * ``resource-limit`` — maxHeartbeats/maxRecDepth budget exhausted;
+    * ``parse-failed`` — an error at or before the statement lines (bad
+      premise text, unknown identifier, missing import, type error while
+      elaborating the proposition);
+    * ``not-defeq`` — only for a layer-2 probe: both statements elaborated but
+      ``Iff.rfl`` failed, i.e. the elaborated propositions are not
+      definitionally equal. This is **not** a non-equivalence verdict;
+    * ``probe-failed`` — for a layer-3 probe, errors only in the theorem/tactic
+      part (the bounded searcher found nothing);
+    * ``timeout`` — deterministic timeout message (the subprocess timeout is
+      classified by the caller from the process outcome).
+
+    ``probe_line`` is accepted for call-site compatibility; classification is
+    based on the statement spans and the error text.
     """
+    for marker in RESOURCE_MARKERS:
+        if marker in output:
+            return "resource-limit"
     if "deterministic timeout" in output:
         return "timeout"
     error_lines = {int(m.group(1)) for m in _DIAG_LOC.finditer(output)}
     last_statement_line = max(end for _, end in spans)
     if any(n <= last_statement_line for n in error_lines):
         return "parse-failed"
-    return "probe-failed"
+    return "not-defeq" if kind == "defeq" else "probe-failed"
 
 
 # Historical name kept as an alias so callers reading the API surface stay honest
@@ -285,7 +333,17 @@ def run_probe(lean_cmd, probe_path, timeout_seconds, cwd=None, sandbox=None):
     sandbox_mode = sandbox.name if sandbox is not None else "none"
     argv = [*lean_cmd, str(probe_path)]
     if sandbox is not None:
-        argv = sandbox.command(argv, cwd=cwd, cpu_seconds=timeout_seconds)
+        try:
+            argv = sandbox.command(argv, cwd=cwd, cpu_seconds=timeout_seconds)
+        except (OSError, RuntimeError) as exc:
+            # sandbox.SandboxUnavailable is a RuntimeError: a missing mount or
+            # an unusable toolchain is an infrastructure failure, never a
+            # Lean verdict.
+            return {"outcome": "failed", "reason": "sandbox-failed",
+                    "exit_code": None,
+                    "output": sanitize_output(f"{exc.__class__.__name__}: {exc}"),
+                    "sandbox": sandbox_mode,
+                    "duration_s": round(time.monotonic() - started, 2)}
     try:
         proc = subprocess.run(
             argv,
@@ -304,7 +362,21 @@ def run_probe(lean_cmd, probe_path, timeout_seconds, cwd=None, sandbox=None):
                 "exit_code": None, "output": sanitize_output(partial_text),
                 "sandbox": sandbox_mode,
                 "duration_s": round(time.monotonic() - started, 2)}
+    except OSError as exc:
+        # The probe command itself could not be started (missing lean/lake,
+        # missing shell). Report it as infrastructure, never as a verdict.
+        return {"outcome": "failed", "reason": "tool-unavailable",
+                "exit_code": None,
+                "output": sanitize_output(f"{exc.__class__.__name__}: {exc}"),
+                "sandbox": sandbox_mode,
+                "duration_s": round(time.monotonic() - started, 2)}
     duration = round(time.monotonic() - started, 2)
+    if code == SANDBOX_FAILURE_CODE and sandbox is not None \
+            and "advisory-eq:" in output:
+        # The rlimit/cgroup wrapper failed closed: no Lean verdict exists.
+        return {"outcome": "failed", "reason": "sandbox-failed", "exit_code": code,
+                "output": sanitize_output(output), "sandbox": sandbox_mode,
+                "duration_s": duration}
     if code == 0:
         if "declaration uses 'sorry'" in output:
             return {"outcome": "sorry", "reason": "sorry-detected", "exit_code": 0,

@@ -461,7 +461,7 @@ class NoLeanWorkflowTests(unittest.TestCase):
                              "statement": "True",
                              "candidates": [
                                  {"task_id": "L-x-1",
-                                  "statement": "True"}]}],
+                                  "statement": "1 = 1"}]}],
             }), encoding="utf-8")
             out = Path(tmp) / "report.json"
             run_check.run([

@@ -1,4 +1,4 @@
-"""Advisory report assembly (schema advisory-eq/report@1).
+"""Advisory report assembly (schema advisory-eq/report@2).
 
 Report vocabulary. `check_level` is exactly one of:
 
@@ -12,13 +12,24 @@ Report vocabulary. `check_level` is exactly one of:
                  equivalence, replayable from the referenced .lean file
   unknown        everything else; `detail.reason` says why: not-defeq (layer 2
                  probe failed -- NOT a non-equivalence verdict), probe-failed
-                 (searcher found nothing), parse-failed, timeout,
-                 unsafe-embedding, sorry-detected, skipped-cap
+                 (searcher found nothing), parse-failed, resource-limit,
+                 timeout, unsafe-embedding, sorry-detected, sandbox-failed,
+                 tool-unavailable, skipped-cap
 
 Levels are per pair. For a pair that passes both layer 2 and layer 3 the level
-is `defeq` and the iff artifact is still referenced. Reports contain task ids
-and statements only; no contributor, PR, head or lease data. Reports are not
-written to the catalogue and never influence cut acceptance.
+is `defeq` and the iff artifact is still referenced; a `defeq` row whose layer
+3 searcher found nothing references the defeq probe file instead, so every
+kernel-verified row is replayable.
+
+Production records (`production_records`, new in report@2) are a separate,
+clearly non-Lean section. A manifest may carry production's own recorded cut
+outcomes (e.g. `reason: duplicate_cut`, exported from the desk's reductions
+ledger); the tool restates them verbatim and never computes or approximates
+`duplicate_cut` itself. A production record is not an equivalence claim.
+
+Reports contain task ids, statements and production run ids only; no
+contributor, PR, head or lease data. Reports are not written to the catalogue
+and never influence cut acceptance.
 """
 
 import datetime as _dt
@@ -52,8 +63,36 @@ def make_report_header(env, limits):
             "Advisory only. Not part of register(); never blocks a cut; never "
             "merges or rewrites tasks; never reports non-equivalence. "
             "verified equivalence claims are exactly the kernel-checked "
-            "defeq/iff-proved rows, replayable from their proof_artifact."
+            "defeq/iff-proved rows, replayable from their proof_artifact. "
+            "production_records restate production's own ledger entries; they "
+            "are not computed by this tool and are not equivalence claims."
         ),
+    }
+
+
+PRODUCTION_RECORD_NOTE = (
+    "restated from the production reductions ledger supplied by the manifest; "
+    "NOT computed or approximated by this tool, and NOT a Lean equivalence "
+    "claim. The authoritative duplicate_cut decision remains register()'s "
+    "(same parent + same premise task-id set as a live run)."
+)
+
+
+def production_record(parent_id, run):
+    """One row in the report's non-Lean production_records section.
+
+    The record is echoed verbatim; the tool performs no comparison here. A
+    manifest that does not carry production data produces no rows, which is
+    why absence of a `duplicate_cut` record never means "not a duplicate".
+    """
+    return {
+        "parent_task_id": parent_id,
+        "run_id": run.get("run_id"),
+        "state": run.get("state"),
+        "reason": run.get("reason"),
+        "premise_task_ids": list(run.get("premise_task_ids") or []),
+        "source": "production-register",
+        "note": PRODUCTION_RECORD_NOTE,
     }
 
 
@@ -114,15 +153,21 @@ _EXPLAIN = {
 }
 
 _REASONS = {
-    "not-defeq": ("defeq probe failed: the elaborated premises are not definitionally equal; "
-                  "they may still be logically equivalent"),
+    "not-defeq": ("defeq probe failed with no error on the statement lines: the propositions are "
+                  "not definitionally equal; they may still be logically equivalent"),
     "probe-failed": ("bounded searcher did not find an iff proof; nothing concluded either way"),
     "parse-failed": ("premise text failed to elaborate in the pinned environment (unknown "
-                     "constant, missing import, or unsafe text); nothing concluded"),
+                     "identifier, missing import, type error, or unsafe text); nothing concluded"),
+    "resource-limit": ("probe exhausted its heartbeat/recursion budget; rerun with higher limits "
+                       "(the pair stays unchecked, not non-equivalent)"),
     "timeout": "probe exceeded its time/heartbeat budget; rerun with higher limits",
     "unsafe-embedding": ("premise text was refused (multi-line input, comment markers, sorry, "
                          "attributes, or a Lean command keyword); nothing was executed"),
-    "sorry-detected": "probe compiled only by way of `sorry`; treated as unproven",
+    "sorry-detected": "probe compiled only by way of `sorry`/`admit`; treated as unproven",
+    "sandbox-failed": ("the probe sandbox could not apply its mounts or limits; infrastructure "
+                       "failure, no Lean verdict"),
+    "tool-unavailable": ("the configured Lean command could not be started; infrastructure "
+                         "failure, no Lean verdict"),
     "skipped-cap": "pair not checked: resource cap or manifest opt-out",
     "subprocess-timeout": "probe process was killed at the configured timeout",
     "signal-kill": "probe process was killed by a signal",
@@ -156,6 +201,11 @@ def render_text(report, max_rows=40):
     for row in rows:
         counts[row["check_level"]] = counts.get(row["check_level"], 0) + 1
     lines.append(f"  pairs: {len(rows)} " + " ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    records = report.get("production_records") or []
+    if records:
+        duplicates = sum(1 for record in records if record.get("reason") == "duplicate_cut")
+        lines.append(f"  production records: {len(records)} "
+                     f"(duplicate_cut={duplicates}); restated, not computed by this tool")
     for row in rows[:max_rows]:
         artifact = f" artifact={row['proof_artifact']}" if row["proof_artifact"] else ""
         reason = row.get("detail", {}).get("reason", "")

@@ -41,16 +41,30 @@ TIMEOUT_REASONS = {"timeout", "subprocess-timeout", "signal-kill"}
 # Layer 0 / layer 1 hint rows
 # --------------------------------------------------------------------------- #
 
-def _hint_row(parent_id, ids, statements, level):
+def _hint_row(parent_id, ids, statements, level, relation):
     return {
         "parent_task_id": parent_id,
-        "relation": "premise-vs-premise",
+        "relation": relation,
         "child_ids": list(ids),
         "check_level": level,
         "statement_sha256": [report_mod.statement_digest(statements[i]) for i in ids],
         "proof_artifact": None,
         "explanation": report_mod._EXPLAIN[level],
     }
+
+
+def _relation_for(ids, parent_id, ancestor_ids):
+    """Name the relation a hint group expresses.
+
+    Ids come from candidates, ancestors and the parent itself (a premise equal
+    to its parent is a finding too), so an exact group is not always
+    premise-vs-premise.
+    """
+    if parent_id in ids:
+        return "premise-vs-parent"
+    if any(item_id in ancestor_ids for item_id in ids):
+        return "premise-vs-ancestor"
+    return "premise-vs-premise"
 
 
 def _parent_of(doc):
@@ -78,6 +92,9 @@ def collect_hints(doc):
     all_items = list(manifest_mod.iter_statements(doc))
     by_id = {item_id: text for item_id, text in all_items}
     parent_of = _parent_of(doc)
+    ancestor_ids = {anc["task_id"]
+                    for parent in doc["parents"]
+                    for anc in parent.get("ancestors") or []}
 
     # Layer 0: byte-identical statement text (register() by_statement semantics).
     raw_groups = {}
@@ -87,7 +104,9 @@ def collect_hints(doc):
     for _digest, ids in sorted(raw_groups.items()):
         if len(ids) < 2:
             continue
-        rows.append(_hint_row(_common_parent(parent_of, ids), ids, by_id, "exact"))
+        parent_id = _common_parent(parent_of, ids)
+        rows.append(_hint_row(parent_id, ids, by_id, "exact",
+                              _relation_for(ids, parent_id, ancestor_ids)))
         exact_done.update(ids)
 
     # Layer 1 (and the masked layer 0 variant) over the remainder, grouped
@@ -97,7 +116,8 @@ def collect_hints(doc):
     mask_groups = fingerprints.group_by_token_pattern(remaining)
     for _fp, ids in sorted(mask_groups.items()):
         for parent_id, member_ids in _split_by_parent(parent_of, ids):
-            rows.append(_hint_row(parent_id, member_ids, by_id, "token-pattern"))
+            rows.append(_hint_row(parent_id, member_ids, by_id, "token-pattern",
+                                  _relation_for(member_ids, parent_id, ancestor_ids)))
         _enqueue_pairs(probe_pairs, ids)
     # Textual-fingerprint matches are hints only; they never become a level.
     for _fp, ids in sorted(fp_groups.items()):
@@ -172,6 +192,15 @@ def collect_lean_pairs(doc):
                 "iff_proof": entry.get("iff_proof"),
             })
     return pairs
+
+
+def _probeable_pairs(pairs):
+    """Drop byte-identical pairs: layer 0 already settled them at `exact`.
+
+    They are reported by the hint rows; probing them could only restate
+    `Iff.rfl` and would list the same pair twice.
+    """
+    return [pair for pair in pairs if pair["statements"][0] != pair["statements"][1]]
 
 
 # --------------------------------------------------------------------------- #
@@ -303,15 +332,22 @@ def _probe_pair(pair, args, env, cache, probe_dir, probe_sandbox):
 
     defeq = lean_probe.run_probe(env.lean_cmd, info["defeq"]["path"], timeout,
                                  cwd=env.lean_dir, sandbox=probe_sandbox)
-    if defeq["outcome"] == "failed":
+    if defeq["outcome"] == "failed" and not defeq.get("reason"):
+        # A layer-2 failure after the statements elaborated is a precise
+        # not-defeq observation, not a generic probe failure.
         defeq["reason"] = lean_probe.classify_output(
-            defeq["output"], info["defeq"]["statement_spans"], info["defeq"]["probe_line"])
+            defeq["output"], info["defeq"]["statement_spans"],
+            info["defeq"]["probe_line"], kind="defeq")
     iff = lean_probe.run_probe(env.lean_cmd, info["iff"]["path"], timeout,
                                cwd=env.lean_dir, sandbox=probe_sandbox)
     artifact = None
     if iff["outcome"] == "ok":
         artifact = _artifact_relpath(info["iff"]["path"], probe_dir)
-    if iff["outcome"] == "failed":
+    if artifact is None and defeq["outcome"] == "ok":
+        # Every verified row must be replayable: when the bounded searcher did
+        # not produce an iff proof, the defeq probe itself is the artifact.
+        artifact = _artifact_relpath(info["defeq"]["path"], probe_dir)
+    if iff["outcome"] == "failed" and not iff.get("reason"):
         iff["reason"] = lean_probe.classify_output(
             iff["output"], info["iff"]["statement_spans"], info["iff"]["probe_line"])
     cache.put(cache_key, {"defeq": defeq, "iff": iff, "artifact": artifact})
@@ -344,7 +380,7 @@ def _user_iff_probe(pair, args, env, cache, probe_dir, probe_sandbox):
                  "sandbox": probe_sandbox.name if probe_sandbox else "none"}, cache_key)
     result = lean_probe.run_probe(env.lean_cmd, path, timeout, cwd=env.lean_dir,
                                   sandbox=probe_sandbox)
-    if result["outcome"] == "failed":
+    if result["outcome"] == "failed" and not result.get("reason"):
         result["reason"] = lean_probe.classify_output(result["output"], spans, probe_line)
     if result["outcome"] == "ok":
         result["artifact"] = _artifact_relpath(path, probe_dir)
@@ -393,9 +429,11 @@ def run(argv=None):
         "max_heartbeats": lean_probe.DEFAULT_MAX_HEARTBEATS,
         "max_rec_depth": lean_probe.DEFAULT_MAX_REC_DEPTH,
     }
+    production_records = [report_mod.production_record(parent_id, run)
+                          for parent_id, run in manifest_mod.iter_production_runs(doc)]
     report = {**report_mod.make_report_header(
         env.as_dict() if env else {"lean_version": "not-run (layers 0/1 only)"},
-        limits), "pairs": []}
+        limits), "production_records": production_records, "pairs": []}
 
     hint_rows, hint_pair_ids = collect_hints(doc)
     report["pairs"].extend(hint_rows)
@@ -427,6 +465,10 @@ def run(argv=None):
     }
 
     lean_pairs = collect_lean_pairs(doc)
+    # Byte-identical pairs are settled at layer 0 by the hint rows above; they
+    # are never probed (a probe could only restate `Iff.rfl`). This also keeps
+    # a premise that literally repeats its parent from showing twice.
+    lean_pairs = _probeable_pairs(lean_pairs)
     # Hint-group pairs join the lean stage, deduped against manifest pairs.
     stmt_by_id = {item_id: text for item_id, text in manifest_mod.iter_statements(doc)}
     relation_of = {}
@@ -478,7 +520,14 @@ def run(argv=None):
                 pair["parent_task_id"], pair["relation"], pair["ids"][0], pair["ids"][1],
                 level, reason, pair["statements"][0], pair["statements"][1],
                 artifact=iff.get("artifact"))
-            row.setdefault("detail", {})["iff_proof"] = "user-supplied, kernel-checked"
+            detail = row.setdefault("detail", {})
+            detail["iff_proof"] = ("user-supplied, kernel-checked"
+                                   if iff["outcome"] == "ok"
+                                   else "user-supplied, rejected by the kernel check")
+            detail["iff_probe"] = {"outcome": iff["outcome"],
+                                   "duration_s": iff.get("duration_s")}
+            if iff["outcome"] not in ("ok", "skipped") and iff.get("output"):
+                detail["iff_probe"]["output"] = iff["output"][-1200:]
         else:
             level, reason = report_mod.pair_level(defeq, iff)
             if reason == "probe-failed" and defeq and defeq.get("reason"):
@@ -488,6 +537,10 @@ def run(argv=None):
                 level, reason, pair["statements"][0], pair["statements"][1],
                 artifact=artifact)
             extra = {}
+            if pair.get("probe"):
+                # The manifest may override the global defaults per parent;
+                # echo the effective override so the row is self-describing.
+                extra["probe_config"] = dict(pair["probe"])
             for label, result in (("defeq_probe", defeq), ("iff_probe", iff)):
                 if result and result.get("outcome"):
                     extra[label] = {"outcome": result["outcome"],
@@ -513,27 +566,48 @@ def run(argv=None):
 
 
 def _check_expectations(fixture_doc, report):
-    """Non-blocking comparison of fixture expectations with achieved levels."""
+    """Non-blocking comparison of fixture expectations with achieved levels.
+
+    A case either names one expected level (any row under its parent may
+    match) or pins expectations per unordered task-id pair. The per-pair form
+    is required when one parent intentionally mixes outcomes, e.g. the
+    witness-scope fixture (exact duplicate, weaker premise, free-variable
+    premise) -- "some row was unknown" would not prove anything there.
+    """
     expectations = manifest_mod.fixture_expectations(fixture_doc)
     mismatches, passed = [], 0
+
+    def reason_of(row):
+        reason = row.get("detail", {}).get("reason")
+        return "timeout" if reason in TIMEOUT_REASONS else reason
+
+    def matches(row, want_level, want_reason):
+        if row["check_level"] != want_level:
+            return False
+        return not want_reason or reason_of(row) == want_reason
+
     for case, expected in sorted(expectations.items()):
         parent_id = f"fixture-{case}"
         rows = [row for row in report["pairs"]
                 if row["parent_task_id"] == parent_id]
+        if expected["pairs"]:
+            for want in expected["pairs"]:
+                want_ids = sorted(want["ids"])
+                got = [row for row in rows if sorted(row["child_ids"]) == want_ids]
+                if any(matches(row, want["level"], want.get("reason")) for row in got):
+                    passed += 1
+                else:
+                    mismatches.append({
+                        "case": case,
+                        "pair": want_ids,
+                        "expected": want["level"]
+                        + (f":{want['reason']}" if want.get("reason") else ""),
+                        "got": [f"{row['check_level']}:{reason_of(row)}" for row in got]
+                        or ["none"],
+                    })
+            continue
         want_level, want_reason = expected["level"], expected.get("reason")
-
-        def matches(row):
-            if row["check_level"] != want_level:
-                return False
-            if not want_reason:
-                return True
-            reason = row.get("detail", {}).get("reason")
-            if reason in TIMEOUT_REASONS:
-                reason = "timeout"
-            return reason == want_reason
-
-        got = [row for row in rows if matches(row)]
-        if got:
+        if any(matches(row, want_level, want_reason) for row in rows):
             passed += 1
         else:
             mismatches.append({

@@ -96,11 +96,17 @@ jobs:
       - name: Run the fixture matrix through all four layers
         run: |
           set -u
-          # A lint verdict (including fixture mismatches) must never fail the
-          # job; only a broken tool or missing Lean/Mathlib may.
+          # The fixture matrix is this tool's own regression test: --strict-fixtures
+          # makes an expectation mismatch exit 1, because a mismatch means the
+          # tool (or the pinned toolchain's behaviour) regressed. It is still
+          # not a cut verdict: no row here ever accepts or rejects a cut, and
+          # the real proof checker (advisory.yml from the base branch) is
+          # untouched. Only a broken tool or a missing Lean/Mathlib/bubblewrap
+          # can fail this job.
           set +e
           python3 -m deploy.advisory_eq.run_check \
             --fixtures \
+            --strict-fixtures \
             --out advisory-report.json \
             --probe-dir advisory-probes \
             --lean-dir lean \
