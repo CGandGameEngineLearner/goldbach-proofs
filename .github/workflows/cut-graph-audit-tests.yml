@@ -31,9 +31,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      # On the default branch only the workflow file exists; the tool itself ships on its
+      # feature branch, so skip when the audited module is not present on this ref.
       - name: Run the audit tool unit tests
+        if: ${{ hashFiles('deploy/audit_cut_graph.py') != '' }}
         run: python -m unittest deploy.test_audit_cut_graph -v
       - name: Read-only smoke check through the module CLI
+        if: ${{ hashFiles('deploy/audit_cut_graph.py') != '' }}
         run: |
           python - <<'PY'
           import hashlib, os, subprocess, sys, tempfile

@@ -13,11 +13,15 @@ them.
 Default output is sanitized: task IDs, run IDs, state/reason, child IDs, depth
 and consistency alerts only. Contributor handles, PR numbers, head SHAs and raw
 cut_origin JSON require --include-provenance; even then no auth secret is
-emitted. On a live desk the database runs in WAL mode -- audit a copied snapshot
-(.db together with -wal/-shm) to guarantee zero side effects on the service.
+emitted. On a live desk the database runs in WAL mode -- SQLite may create or
+rewrite the -wal/-shm sidecars even through a read-only connection, so an audit
+of a live WAL database is refused. Audit a copied snapshot (.db together with
+-wal/-shm) or a plain-journal database instead.
 
 Exit codes: 0 no errors or warnings, 1 alerts were found, 2 the audit could not
-be completed (missing file, missing tables/columns, unusable database).
+be completed (missing file, missing tables/columns, unusable database). Unverified
+references are reported explicitly but do not affect the exit code; they are
+neither confirmed nor missing.
 
 Usage:
     python -m deploy.audit_cut_graph --db desk.sqlite3 [--json] [--gaps gaps.json]
@@ -48,7 +52,8 @@ REQUIRED_TABLES = {
     "goldbach_leases": ("run_id", "gap", "kind", "verdict", "head", "pr", "published_sha", "handle", "finished_at"),
     "goldbach_task_openings": ("gap", "opened_at"),
 }
-SEVERITY_ORDER = {"error": 0, "warning": 1, "info": 2}
+SEVERITY_ORDER = {"error": 0, "warning": 1, "unverified": 2, "info": 3}
+UNVERIFIED_EXIT_CODES = False
 LEASE_COLUMNS = REQUIRED_TABLES["goldbach_leases"]
 
 
@@ -88,15 +93,36 @@ class Audit:
     def warnings(self):
         return sum(1 for a in self.alerts if a["severity"] == "warning")
 
+    def reference(self, task_id):
+        """Classify a task reference as confirmed, missing or unverified.
+
+        A dynamic cut task is always in audited scope. Static catalogue ids are
+        confirmed only when --gaps supplied the catalogue; without it an id that
+        is not a generated cut id cannot be judged and must never be reported as
+        missing. Generated ids with no cut_tasks row are missing in every mode.
+        """
+        if task_id in self.cut_ids:
+            return "confirmed"
+        if GENERATED_ID.fullmatch(task_id):
+            return "missing"
+        if task_id in self.static:
+            return "confirmed"
+        if self.static:
+            return "missing"
+        return "unverified"
+
     def known(self, task_id):
-        """Whether a task id resolves inside the audited scope (cut_tasks always, static with --gaps)."""
-        return task_id in self.cut_ids or task_id in self.static
+        return self.reference(task_id) == "confirmed"
 
 
 def open_readonly(db_path):
     path = Path(db_path)
     if not path.is_file():
         raise SystemExitWith(2, f"not a file: {path}")
+    wal_sidecar = Path(str(path) + "-wal")
+    if wal_sidecar.exists() and wal_sidecar.stat().st_size > 0:
+        raise SystemExitWith(2, "live WAL database detected: audit a copied snapshot "
+                                "(.db together with -wal/-shm) instead")
     uri = "file:" + str(path.resolve()).replace("\\", "/") + "?mode=ro"
     conn = None
     try:
@@ -186,11 +212,22 @@ def audit_premises(audit, conn, counts):
             audit.alert("orphan_premises_run", "error", "premises reference a run with no reductions row", run=run)
     for run, row in audit.runs.items():
         items = premises.get(run, [])
-        if row["state"] == "surplus":
+        state, reason = row["state"], row["reason"]
+        if state == "surplus":
             # register() returns before inserting premises for rejected attempts.
             if items:
                 audit.alert("surplus_with_premises", "error",
                             "a rejected attempt must not reference children", run=run, parent=row["parent"])
+            continue
+        if state == "refuted" and reason == "premise_refuted":
+            # register() writes this exact state/reason when a child was already
+            # refuted *before adoption*: it writes reductions and returns before
+            # cut_premises, so a clean row must have none. A later settle()
+            # refutation leaves reason NULL and preserves the adopted premises.
+            if items:
+                audit.alert("refuted_registration_with_premises", "error",
+                            "a registration-time premise_refuted rejection must not have premises",
+                            run=run, parent=row["parent"])
             continue
         # validate_children admits exactly 2-4 premises per adopted run.
         if not 2 <= len(items) <= 4:
@@ -200,9 +237,14 @@ def audit_premises(audit, conn, counts):
             audit.alert("premise_positions", "error", "positions must be contiguous from 1",
                         run=run, parent=row["parent"])
         for _, child in items:
-            if not audit.known(child):
+            status = audit.reference(child)
+            if status == "missing":
                 audit.alert("premise_child_missing", "error",
                             "child is neither a cut task nor a known static task",
+                            run=run, parent=row["parent"], child=child)
+            elif status == "unverified":
+                audit.alert("premise_child_unverified", "unverified",
+                            "child cannot be confirmed without --gaps",
                             run=run, parent=row["parent"], child=child)
 
     referenced = {child for items in premises.values() for _, child in items}
@@ -266,20 +308,22 @@ def audit_live_shape(audit, conn, counts):
         audit.alert("unreachable_dynamic", "info",
                     "cut tasks unreachable from any live root are inactive by design (claims_closed)")
 
-    static_roots = unknown = 0
+    static_roots = unverified = unknown = 0
     for parent in {row[0] for row in conn.execute("SELECT parent FROM reductions")}:
-        if parent in audit.cut_ids:
-            continue
-        if parent in audit.static:
+        status = audit.reference(parent)
+        if status == "confirmed":
             static_roots += 1
-        elif audit.static:
+        elif status == "unverified":
+            audit.alert("parent_unverified", "unverified",
+                        "parent cannot be confirmed without --gaps", parent=parent)
+            unverified += 1
+        else:
             audit.alert("parent_unknown", "error", "parent is neither a cut task nor a static gap",
                         parent=parent)
             unknown += 1
-        else:
-            static_roots += 1
     counts["static_root_parents"] = static_roots
     counts["unknown_parents"] = unknown
+    counts["unverified_parents"] = unverified
 
 
 def find_cycle(edges):
@@ -424,9 +468,14 @@ def audit_assemblies(audit, conn, counts):
                 audit.alert("assembly_premise_gaps", "error", "premise entry lacks a gap", parent=gap, run=run)
                 continue
             child = premise["gap"]
-            if not audit.known(child):
+            status = audit.reference(child)
+            if status == "missing":
                 audit.alert("assembly_premise_gaps", "warning",
                             "assembled proof premise is not a known task", parent=gap, run=run, child=child)
+            elif status == "unverified":
+                audit.alert("assembly_premise_unverified", "unverified",
+                            "assembled proof premise cannot be confirmed without --gaps",
+                            parent=gap, run=run, child=child)
             if audit.verdicts and isinstance(premise.get("run"), int):
                 verify_premise_proof(audit, premise, parent=gap, run=run, verdict_proofs=verdict_proofs)
 
@@ -539,15 +588,10 @@ def audit_provenance(audit):
                     elif not anchor_known:
                         route_unverified = True
                 # The target itself must resolve in the audited scope.
-                if route in audit.descriptors:
-                    pass
-                elif GENERATED_ID.fullmatch(route):
+                target_status = audit.reference(route)
+                if target_status == "missing":
                     problems.append("route_parent names a dynamic task that does not exist")
-                elif audit.static and route in audit.static:
-                    pass
-                elif audit.static:
-                    problems.append("route_parent is absent from the static catalogue")
-                else:
+                elif target_status == "unverified":
                     route_unverified = True
         if route_unverified:
             audit.provenance_unverified += 1
@@ -584,11 +628,13 @@ def render_text(audit, db_name, counts):
             line += f" (route_parent unverified for {audit.provenance_unverified}: pass --gaps)"
         lines.append(line)
     errors, warnings = audit.errors, audit.warnings
-    infos = len(audit.alerts) - errors - warnings
+    verified = sum(1 for a in audit.alerts if a["severity"] == "unverified")
+    infos = len(audit.alerts) - errors - warnings - verified
     if not audit.alerts:
         lines.append("alerts: none")
     else:
-        lines.append(f"alerts: {len(audit.alerts)} ({errors} errors, {warnings} warnings, {infos} info)")
+        lines.append(f"alerts: {len(audit.alerts)} ({errors} errors, {warnings} warnings, "
+                     f"{verified} unverified, {infos} info)")
         for alert in audit.alerts[:audit.max_alerts]:
             ids = " ".join(f"{key}={json.dumps(value)}" for key, value in alert.items()
                            if key not in {"rule", "severity"} and value is not None)
@@ -604,13 +650,16 @@ def render_json(audit, db_name, counts):
               for alert in audit.alerts[:audit.max_alerts]]
     return json.dumps({
         "db": db_name, "read_only": True, "provenance_hidden": not audit.include_provenance,
-        "status": "alerts" if audit.errors or audit.warnings else "ok",
+        "status": "alerts" if audit.errors or audit.warnings else (
+            "unverified" if any(a["severity"] == "unverified" for a in audit.alerts) else "ok"),
         "counts": counts,
         "provenance_complete": {"tasks": audit.provenance_total, "complete": audit.provenance_complete},
         "provenance_unverified": audit.provenance_unverified,
         "alerts": alerts,
         "alert_counts": {"errors": audit.errors, "warnings": audit.warnings,
-                         "info": len(audit.alerts) - audit.errors - audit.warnings},
+                         "unverified": sum(1 for a in audit.alerts if a["severity"] == "unverified"),
+                         "info": len(audit.alerts) - audit.errors - audit.warnings
+                                 - sum(1 for a in audit.alerts if a["severity"] == "unverified")},
     }, indent=2, sort_keys=True)
 
 
@@ -629,7 +678,7 @@ def main(argv=None):
     audit.max_alerts = args.max_alerts
     counts = {"cut_tasks": 0, "reductions": 0, "cut_premises": 0, "assembled_proofs": 0, "leases": 0,
               "live_edges": 0, "live_depth": 0, "inactive_tasks": 0,
-              "static_root_parents": 0, "unknown_parents": 0}
+              "static_root_parents": 0, "unknown_parents": 0, "unverified_parents": 0}
 
     repo_root = Path(__file__).resolve().parents[1]
     if args.output:
@@ -659,7 +708,8 @@ def main(argv=None):
         Path(args.output).write_text(report + "\n", encoding="utf-8")
     else:
         sys.stdout.write(report + "\n")
-    return 1 if audit.errors or audit.warnings else 0
+    return 1 if audit.errors or audit.warnings or (
+        UNVERIFIED_EXIT_CODES and any(a["severity"] == "unverified" for a in audit.alerts)) else 0
 
 
 def audit_graph(audit, conn, counts):

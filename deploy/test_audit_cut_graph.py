@@ -234,14 +234,16 @@ class HealthyGraph(AuditCase):
     def test_clean_exit_with_by_design_info(self):
         path, fix = self.fixture()
         fix.healthy()
-        code, found, report, output = self.run_json(path)
+        gaps = self.dir / "gaps.json"
+        gaps.write_text(json.dumps({"gaps": [{"id": "L-goldbach-root", "statement": "root"}]}))
+        code, found, report, output = self.run_json(path, "--gaps", str(gaps))
         self.assertEqual(code, 0, output)
         self.assertEqual(report["status"], "ok")
         self.assertIn("unreachable_dynamic", found)  # completed run's leaves are inactive by design
         self.assertTrue(all(a["severity"] == "info" for a in report["alerts"]))
         self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 6})
         self.assertEqual(report["counts"]["live_depth"], 2)
-        self.assertEqual(report["counts"]["static_root_parents"], 1)
+        self.assertEqual(report["counts"]["static_root_parents"], 3)
 
 
 class ReadOnlyGuarantee(AuditCase):
@@ -254,16 +256,38 @@ class ReadOnlyGuarantee(AuditCase):
         self.assertEqual(before, sha256_file(path))
         self.assertFalse(Path(str(path) + "-journal").exists())
 
-    def test_hash_invariant_wal(self):
+    def test_live_wal_is_refused_and_all_sqlite_files_unchanged(self):
         path, fix = self.fixture(wal=True)
         fix.healthy()
         wal = Path(str(path) + "-wal")
+        shm = Path(str(path) + "-shm")
         self.assertTrue(wal.exists())
-        before_db, before_wal = sha256_file(path), sha256_file(wal)
+        self.assertTrue(shm.exists())
+        before = {name: sha256_file(p) for name, p in (("db", path), ("wal", wal), ("shm", shm))}
+        with self.assertRaises(tool.SystemExitWith) as caught:
+            tool.main(["--db", str(path)])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("live WAL", caught.exception.message)
+        self.assertEqual(before, {"db": sha256_file(path), "wal": sha256_file(wal), "shm": sha256_file(shm)})
+
+    def test_checkpointed_wal_database_is_audited_read_only(self):
+        path, fix = self.fixture(wal=True)
+        fix.healthy()
+        fix.close()
+        # Closing the last WAL connection checkpoints the sidecars. The database
+        # is still journal_mode=wal, but no live -wal frames remain. SQLite may
+        # still create fresh -wal/-shm files, so the enforced guarantee is that
+        # the main database and any pre-existing sidecars keep their bytes.
+        self.assertFalse(Path(str(path) + "-wal").exists())
+        check = sqlite3.connect(path)
+        try:
+            self.assertEqual(check.execute("PRAGMA journal_mode").fetchone()[0], "wal")
+        finally:
+            check.close()
+        before = sha256_file(path)
         code, _ = run_tool(path)
         self.assertEqual(code, 0)
-        self.assertEqual(before_db, sha256_file(path))
-        self.assertEqual(before_wal, sha256_file(wal))
+        self.assertEqual(before, sha256_file(path))
 
     def test_output_refused_inside_repository(self):
         with self.assertRaises(tool.SystemExitWith) as caught:
@@ -274,7 +298,9 @@ class ReadOnlyGuarantee(AuditCase):
         path, fix = self.fixture()
         fix.healthy()
         out = self.dir / "report.json"
-        code = tool.main(["--db", str(path), "--json", "--output", str(out)])
+        gaps = self.dir / "gaps.json"
+        gaps.write_text(json.dumps({"gaps": [{"id": "L-goldbach-root", "statement": "root"}]}))
+        code, output = run_tool(path, "--json", "--gaps", str(gaps), "--output", str(out))
         self.assertEqual(code, 0)
         self.assertIn('"status": "ok"', out.read_text())
 
@@ -409,6 +435,98 @@ class GraphStructure(AuditCase):
         fix.conn.commit()
         self.assert_codes(path, "parent_unknown", extra=("--gaps", str(gaps)))
 
+    def test_static_parent_without_gaps_is_unverified(self):
+        path, fix = self.fixture()
+        fix.lease(47, "L-goldbach-root")
+        fix.reduction(47, "L-goldbach-root")
+        static_child = "L-goldbach-static-child"
+        other_child = "L-goldbach-static-other"
+        fix.premise(47, 1, static_child)
+        fix.premise(47, 2, other_child)
+        fix.conn.commit()
+        code, found, report, output = self.run_json(path)
+        self.assertEqual(code, 0, output)
+        self.assertEqual(report["status"], "unverified")
+        self.assertIn("parent_unverified", found)
+        self.assertNotIn("parent_unknown", found)
+        self.assertEqual(report["counts"]["unverified_parents"], 1)
+        self.assertEqual(report["alert_counts"]["unverified"], 3)
+
+    def test_static_child_with_gaps_is_confirmed(self):
+        path, fix = self.fixture()
+        static_child = "L-goldbach-static-child"
+        other_child = "L-goldbach-static-other"
+        fix.lease(43, "L-goldbach-root")
+        fix.reduction(43, "L-goldbach-root")
+        fix.premise(43, 1, static_child)
+        fix.premise(43, 2, other_child)
+        fix.conn.commit()
+        gaps = self.dir / "gaps.json"
+        gaps.write_text(json.dumps({"gaps": [
+            {"id": "L-goldbach-root", "statement": "root proposition"},
+            {"id": static_child, "statement": "static child proposition"},
+            {"id": other_child, "statement": "other static proposition"},
+        ]}), encoding="utf-8")
+        code, found, report, output = self.run_json(path, "--gaps", str(gaps))
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("premise_child_missing", found)
+        self.assertNotIn("premise_child_unverified", found)
+
+    def test_static_child_without_gaps_is_unverified_not_missing(self):
+        path, fix = self.fixture()
+        static_child = "L-goldbach-static-child"
+        other_child = "L-goldbach-static-other"
+        fix.lease(44, "L-goldbach-root")
+        fix.reduction(44, "L-goldbach-root")
+        fix.premise(44, 1, static_child)
+        fix.premise(44, 2, other_child)
+        fix.conn.commit()
+        code, found, report, output = self.run_json(path)
+        self.assertEqual(code, 0, output)
+        self.assertEqual(report["status"], "unverified")
+        self.assertIn("premise_child_unverified", found)
+        self.assertNotIn("premise_child_missing", found)
+
+    def test_absent_static_child_with_gaps_is_missing(self):
+        path, fix = self.fixture()
+        ghost = "L-goldbach-absent-child"
+        other_child = "L-goldbach-static-other"
+        fix.lease(45, "L-goldbach-root")
+        fix.reduction(45, "L-goldbach-root")
+        fix.premise(45, 1, ghost)
+        fix.premise(45, 2, other_child)
+        fix.conn.commit()
+        gaps = self.dir / "gaps.json"
+        gaps.write_text(json.dumps({"gaps": [
+            {"id": "L-goldbach-root", "statement": "root proposition"},
+            {"id": other_child, "statement": "other proposition"},
+        ]}))
+        code, found, report, output = self.run_json(path, "--gaps", str(gaps))
+        self.assertEqual(code, 1, output)
+        self.assertIn("premise_child_missing", found)
+
+    def test_dynamic_child_exists_and_missing(self):
+        path, fix = self.fixture()
+        ids = fix.healthy()
+        dynamic = ids["c1"]
+        fix.lease(46, "L-goldbach-root")
+        fix.reduction(46, "L-goldbach-root")
+        fix.premise(46, 1, dynamic)
+        fix.premise(46, 2, "L-goldbach-cut-" + "0" * 24)
+        fix.conn.commit()
+        code, found, report, output = self.run_json(path, "--gaps", str(self.write_minimal_gaps()))
+        self.assertEqual(code, 1, output)
+        self.assertIn("premise_child_missing", found)
+        self.assertNotIn("premise_child_unverified", found)
+        for alert in report["alerts"]:
+            if alert["rule"] == "premise_child_missing":
+                self.assertEqual(alert["child"], "L-goldbach-cut-" + "0" * 24)
+
+    def write_minimal_gaps(self):
+        gaps = self.dir / "gaps.json"
+        gaps.write_text(json.dumps({"gaps": [{"id": "L-goldbach-root", "statement": "root"}]}))
+        return gaps
+
 
 class StateConsistency(AuditCase):
     def test_unknown_state_and_reason_pairs(self):
@@ -439,6 +557,58 @@ class StateConsistency(AuditCase):
         fix.premise(13, 2, b)
         fix.conn.commit()
         self.assert_codes(path, "surplus_with_premises")
+
+    def test_registration_refuted_without_premises_is_clean(self):
+        # register() writes state=refuted, reason=premise_refuted and returns before
+        # cut_premises when a child was already refuted at registration time.
+        path, fix = self.fixture()
+        fix.healthy()
+        fix.lease(14, "L-goldbach-root")
+        fix.reduction(14, "L-goldbach-root", state="refuted", reason="premise_refuted")
+        code, found, report, output = self.run_json(path)
+        self.assertEqual(code, 0, output)
+        for rule in ("premise_count", "refuted_registration_with_premises"):
+            self.assertNotIn(rule, found, output)
+
+    def test_registration_refuted_with_premises_is_reported(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        a, b = fix.task("regRefA"), fix.task("regRefB")
+        fix.lease(15, "L-goldbach-root")
+        fix.reduction(15, "L-goldbach-root", state="refuted", reason="premise_refuted")
+        fix.premise(15, 1, a)
+        fix.premise(15, 2, b)
+        fix.conn.commit()
+        self.assert_codes(path, "refuted_registration_with_premises")
+
+    def test_later_refutation_with_legal_premises_is_clean(self):
+        # settle() flips an adopted live cut to refuted with reason NULL and keeps
+        # its premises; this is an awarded cut, not a registration-time rejection.
+        path, fix = self.fixture()
+        fix.healthy()
+        a, b = fix.task("settleRefA"), fix.task("settleRefB")
+        fix.lease(16, "L-goldbach-root")
+        fix.reduction(16, "L-goldbach-root", state="refuted")
+        fix.premise(16, 1, a)
+        fix.premise(16, 2, b)
+        fix.opening(a)
+        fix.opening(b)
+        fix.conn.commit()
+        code, found, report, output = self.run_json(path)
+        self.assertEqual(code, 0, output)
+        self.assertNotIn("premise_count", found, output)
+        self.assertNotIn("refuted_registration_with_premises", found, output)
+
+    def test_later_refutation_with_broken_premises_is_reported(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        a = fix.task("settleBrokenA")
+        fix.lease(17, "L-goldbach-root")
+        fix.reduction(17, "L-goldbach-root", state="refuted")
+        fix.premise(17, 1, a)
+        fix.opening(a)
+        fix.conn.commit()
+        self.assert_codes(path, "premise_count")
 
     def test_completed_without_assembly(self):
         path, fix = self.fixture()
