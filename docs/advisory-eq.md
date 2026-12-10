@@ -242,12 +242,16 @@ kernel-checked by `lean` itself; tactic success, parser success or a heuristic
 match alone never yields `iff-proved`. The generated `.lean` file is the
 replayable artifact (`lake env lean <file>` under the pinned toolchain).
 
-The trailing `#print axioms adv_iff` is part of the verdict: Lean's
-syntax-based linter can miss `admit` (it compiles without the
-`declaration uses 'sorry'` warning), but the compiled proof's axiom set then
-contains `sorryAx`, and the probe is reported as `sorry-detected` instead of
-`iff-proved`. A maintainer-supplied `iff_proof` goes through exactly the same
-file shape, kernel check and axiom-set check; it is labelled
+The trailing `#print axioms adv_iff` is part of the verdict: Lean 4.36 words
+the `admit`-induced warning with backticks (``declaration uses `sorry` ``),
+so text matching on a warning is fragile and version-dependent; the compiled
+proof's axiom set contains `sorryAx` instead, and the probe is reported as
+`sorry-detected`. The warning text is still matched (both quote styles) as a
+secondary line of defence. The check rejects `sorryAx` specifically; the
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) remain
+acceptable, as they are for ordinary kernel-checked proofs. A
+maintainer-supplied `iff_proof` goes through exactly the same file shape,
+kernel check and axiom-set check; it is labelled
 `user-supplied, kernel-checked` only when both pass. Comment markers,
 `sorry`, `native_decide` and `bv_decide` are refused as input (the native
 oracles are not plain kernel proofs and are banned by the production guard
@@ -389,6 +393,8 @@ report records what actually happened on the last run.
 | 22 | `Real.sqrt 4 = 2` with imports `[Init]` | failed | failed | `unknown:parse-failed` |
 | 23 | 64 nested applications, `maxRecDepth 32` | failed | failed | `unknown:resource-limit` |
 | 24 | user `iff_proof: "admit"` | — (user proof) | sorryAx in axiom set | `unknown:sorry-detected` |
+| 25 | `∃ n, 41 < n ∧ n % 2 = 0` vs `True`, with a user proof | — (user proof) | kernel-checked user proof | `iff-proved` |
+| 26 | same pair as 25 without a user proof | failed | failed | `unknown:not-defeq` (searcher A/B control) |
 
 Cases 12–17 are adversarial embedding probes: the input layer must refuse them
 before Lean starts, so they need no toolchain. Their mere presence in the
@@ -404,6 +410,12 @@ to borrow the conclusion's witness is a free variable and fails elaboration,
 a premise that adds an extra constraint inside the shared witness scope
 (`x = 0 ∧ x = 1`) is false while the parent is true, and a byte-identical
 repeat is settled at `exact` without probing.
+
+Cases 25/26 are an A/B pair: `∃ n, 41 < n ∧ n % 2 = 0` is true but the
+bounded searcher cannot invent the witness, so 26 (no proof) stays `unknown`;
+25 supplies `⟨42, by decide, by decide⟩`, which is compiled, kernel-checked
+and axiom-checked, and yields `iff-proved` with the user-proof file as
+artifact.
 
 Case 06 also demonstrates the documented digit-mask conflation (`n ≥ 0` /
 `n ≥ 1` share a token pattern and surface as a `token-pattern` hint, exactly
@@ -486,10 +498,11 @@ Lean/Mathlib/bubblewrap or a broken tool also fails it.
   reduction, simp-level iff, searcher false negatives, non-equivalence, parse
   and elaboration failure, missing import, timeout, heartbeat/recursion
   budget, quantifier scope, hypothesis strength, witness scope (three
-  variants at the cut boundary), sorry/admit rejection, and adversarial
-  embedding (`run_elab`, `run_meta`, newline/macro/elab/attribute injection).
-  Per-pair expectations make the witness-scope case fail loudly if any of its
-  three pairs gets the wrong outcome.
+  variants at the cut boundary), sorry/admit rejection, a searcher-vs-user-
+  proof A/B pair, and adversarial embedding (`run_elab`, `run_meta`,
+  newline/macro/elab/attribute injection). Per-pair expectations make the
+  witness-scope case fail loudly if any of its three pairs gets the wrong
+  outcome.
 - Untrusted manifest statements run only inside the OS sandbox; without it a
   manifest probe run exits 2 and layers 0/1 remain usable.
 - Toolchain: lean/lean-toolchain (leanprover/lean4:v4.36.0) and the

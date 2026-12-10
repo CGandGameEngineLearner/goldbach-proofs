@@ -73,7 +73,13 @@
      "note": "a resource stop is unknown, distinguishable from parse/elaboration failure and from non-equivalence"},
     {"case": "24", "expect_level": "unknown", "expect_reason": "sorry-detected",
      "name": "user-supplied iff proof that only compiles via admit",
-     "note": "admit compiles without Lean's syntax-based sorry warning, but #print axioms adv_iff lists sorryAx; the row stays unproven"}
+     "note": "Lean 4.36 formats admit's sorry warning with backticks; #print axioms adv_iff lists sorryAx, the authoritative detection, so the row stays unproven"},
+    {"case": "25", "expect_level": "iff-proved",
+     "name": "logical equivalence that needs a witness the searcher cannot guess",
+     "note": "exists n, 41 < n AND n % 2 = 0 is true (42), but the fixed searcher script cannot invent the witness; the user-supplied proof provides it with kernel-checked decide proofs. Case 26 is the same pair without a proof"},
+    {"case": "26", "expect_level": "unknown", "expect_reason": "not-defeq",
+     "name": "same pair as 25 without a user proof (searcher A/B control)",
+     "note": "the bounded searcher finds nothing; the row stays unknown and is not a non-equivalence verdict (the pair is in fact equivalent, which case 25 proves)"}
   ],
   "parents": [
     {"parent_task_id": "fixture-01",
@@ -227,6 +233,19 @@
        {"task_id": "fx24-a", "statement": "True"},
        {"task_id": "fx24-b", "statement": "1 = 1"}
      ],
-     "explicit_pairs": [{"pair": ["fx24-a", "fx24-b"], "iff_proof": "admit"}]}
+     "explicit_pairs": [{"pair": ["fx24-a", "fx24-b"], "iff_proof": "admit"}]},
+    {"parent_task_id": "fixture-25",
+     "candidates": [
+       {"task_id": "fx25-a", "statement": "∃ n : ℕ, 41 < n ∧ n % 2 = 0"},
+       {"task_id": "fx25-b", "statement": "True"}
+     ],
+     "explicit_pairs": [{"pair": ["fx25-a", "fx25-b"],
+                         "iff_proof": "exact ⟨fun _ => trivial, fun _ => ⟨42, by decide, by decide⟩⟩"}]},
+    {"parent_task_id": "fixture-26",
+     "candidates": [
+       {"task_id": "fx26-a", "statement": "∃ n : ℕ, 41 < n ∧ n % 2 = 0"},
+       {"task_id": "fx26-b", "statement": "True"}
+     ],
+     "explicit_pairs": [["fx26-a", "fx26-b"]]}
   ]
 }

@@ -22,8 +22,12 @@ definitionally equal (Lean.Meta.isDefEq semantics: same environment, same
 context, both statements elaborated as standalone Props), and because the
 resulting term is then kernel-checked it is a certified defeq witness, not
 merely a meta answer. The layer 3 script is the whole bounded searcher: any
-proof it finds is compiled to a term and kernel-checked by `lean` itself, so
-`iff-proved` always carries a replayable artifact.
+proof it finds is compiled to a term and kernel-checked by `lean` itself, and
+the file ends with `#print axioms adv_iff`, so a proof whose compiled axiom
+set contains `sorryAx` (e.g. via `admit`) is rejected as `sorry-detected`.
+The axiom set, not the warning wording, is the authoritative check (Lean
+4.36 formats the `admit` warning with backticks). `iff-proved` therefore
+always carries a replayable artifact and a sorry-free axiom set.
 
 Input contract: each side is a **closed** proposition. Probe files set
 `autoImplicit false` and `relaxedAutoImplicit false`, so an unknown
@@ -121,6 +125,11 @@ RESOURCE_MARKERS = (
 # an infrastructure failure, not a Lean verdict.
 SANDBOX_FAILURE_CODE = 125
 
+# Lean 4.36 prints `declaration uses `sorry`` with backticks; older releases
+# used ASCII quotes. The axiom-set check below is the authoritative detector
+# (it also catches `admit`), this regex keeps the historical warning path.
+SORRY_WARNING = re.compile(r"declaration uses [`']sorry[`']")
+
 
 def sanitize_output(output, max_chars=MAX_OUTPUT_CHARS):
     """Bound and scrub a probe's captured output before it reaches a report.
@@ -193,9 +202,10 @@ def check_proof_embeddable(proof):
     the generated file, `sorry` because the syntax linter would not see it
     through macros, and the native evaluation oracles because they are not
     plain kernel proofs (the production guard bans them too). `admit` is
-    deliberately not banned here: it compiles without Lean's syntax-based
-    sorry warning, but the generated file also runs `#print axioms adv_iff`,
-    and any proof depending on `sorryAx` is rejected as sorry-detected.
+    deliberately not banned here: it does emit a sorry warning, but the
+    wording/quoting of that warning has changed between Lean releases, so the
+    generated file also runs `#print axioms adv_iff` and any proof depending
+    on `sorryAx` is rejected as sorry-detected regardless of the message.
     """
     if not proof.strip():
         raise UnsafeEmbedding("blank")
@@ -388,7 +398,7 @@ def run_probe(lean_cmd, probe_path, timeout_seconds, cwd=None, sandbox=None):
         # `#print axioms adv_iff` makes the compiled proof's axiom set
         # observable. `sorryAx` there means the goal was closed by
         # sorry/admit even when Lean's syntax-based linter stayed silent.
-        if "declaration uses 'sorry'" in output or "sorryAx" in output:
+        if "sorryAx" in output or SORRY_WARNING.search(output):
             return {"outcome": "sorry", "reason": "sorry-detected", "exit_code": 0,
                     "output": sanitize_output(output), "sandbox": sandbox_mode,
                     "duration_s": duration}

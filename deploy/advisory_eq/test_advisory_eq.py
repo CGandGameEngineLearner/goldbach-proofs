@@ -143,7 +143,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_fixture_manifest_parses(self):
         doc, _ = manifest_mod.load_fixture_manifest()
-        self.assertEqual(len(doc["parents"]), 24)
+        self.assertEqual(len(doc["parents"]), 26)
 
     def test_adversarial_fixtures_are_refused_before_lean(self):
         doc, _ = manifest_mod.load_fixture_manifest()
@@ -511,14 +511,23 @@ class RunProbeFailureTests(unittest.TestCase):
         self.assertEqual(result["reason"], "sandbox-failed")
 
     def test_sorryax_in_the_axiom_set_is_not_a_verified_proof(self):
-        # `admit` compiles with exit 0 and no syntax-based sorry warning; the
-        # axiom print is what catches it.
+        # `admit` produces a sorry warning with backticks in Lean 4.36 and
+        # `sorryAx` in the axiom print; either signal must reject it.
         script = [sys.executable, "-c",
                   "print(\"'adv_iff' depends on axioms: [sorryAx]\")\n"
                   "print(\"'adv_iff' does not depend on any axioms\")"]
         result = lean_probe.run_probe(script, "unused", 30)
         self.assertEqual(result["outcome"], "sorry")
         self.assertEqual(result["reason"], "sorry-detected")
+
+    def test_sorry_warning_is_matched_in_both_quote_styles(self):
+        for message in (
+            "p.lean:11:8: warning: declaration uses `sorry`",
+            "p.lean:11:8: warning: declaration uses 'sorry'",
+        ):
+            script = [sys.executable, "-c", f"print({message!r})"]
+            result = lean_probe.run_probe(script, "unused", 30)
+            self.assertEqual(result["outcome"], "sorry", msg=message)
 
     def test_axiom_free_proof_is_ok(self):
         script = [sys.executable, "-c",
