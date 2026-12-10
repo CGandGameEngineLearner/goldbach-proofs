@@ -46,15 +46,18 @@ REQUIRED_TABLES = {
     "cut_premises": ("run", "position", "child"),
     "assembled_proofs": ("gap", "run", "certificate"),
     # Only these lease columns are ever selected; token_hash, ip_key, github_uid
-    # and private_diagnostic stay unread in every mode. head/pr/handle are
-    # provenance: always read for cut_origin consistency, printed only with
-    # --include-provenance.
-    "goldbach_leases": ("run_id", "gap", "kind", "verdict", "head", "pr", "published_sha", "handle", "finished_at"),
+    # and private_diagnostic stay unread in every mode. head/pr are provenance:
+    # always read for cut_origin consistency, printed only with
+    # --include-provenance. published_sha is optional so pre-publication
+    # snapshots keep working; when present it carries the merge commit that
+    # record_published() may store instead of overwriting head.
+    "goldbach_leases": ("run_id", "gap", "kind", "verdict", "head", "pr"),
     "goldbach_task_openings": ("gap", "opened_at"),
 }
 SEVERITY_ORDER = {"error": 0, "warning": 1, "unverified": 2, "info": 3}
 UNVERIFIED_EXIT_CODES = False
-LEASE_COLUMNS = REQUIRED_TABLES["goldbach_leases"]
+LEASE_COLUMNS = ("run_id", "gap", "kind", "verdict", "head", "pr")
+OPTIONAL_LEASE_COLUMNS = ("published_sha",)
 
 
 class SystemExitWith(Exception):
@@ -64,14 +67,18 @@ class SystemExitWith(Exception):
 
 
 class Audit:
-    def __init__(self, static, include_provenance):
+    def __init__(self, static, include_provenance, *, static_catalogue_supplied=False):
         self.static = static or {}
+        # A supplied-but-empty catalogue is different from no catalogue at all:
+        # the former can prove a static id is missing, the latter cannot.
+        self.static_catalogue_supplied = bool(static_catalogue_supplied)
         self.static_statements = {entry.get("statement") for entry in self.static.values()
                                   if isinstance(entry, dict)}
         self.include_provenance = include_provenance
         self.max_alerts = 500
         self.alerts = []
         self.cut_ids = set()
+        self.lease_columns = set()
         self.runs, self.premises, self.leases = {}, {}, {}
         self.verdicts = None
         self.provenance_total = 0
@@ -97,9 +104,10 @@ class Audit:
         """Classify a task reference as confirmed, missing or unverified.
 
         A dynamic cut task is always in audited scope. Static catalogue ids are
-        confirmed only when --gaps supplied the catalogue; without it an id that
-        is not a generated cut id cannot be judged and must never be reported as
-        missing. Generated ids with no cut_tasks row are missing in every mode.
+        confirmed only when a supplied catalogue contains them; when a catalogue
+        was supplied, an absent static id is missing (an empty catalogue means
+        no static id exists), otherwise the id is unverified. Generated ids with
+        no cut_tasks row are missing in every mode.
         """
         if task_id in self.cut_ids:
             return "confirmed"
@@ -107,7 +115,7 @@ class Audit:
             return "missing"
         if task_id in self.static:
             return "confirmed"
-        if self.static:
+        if self.static_catalogue_supplied:
             return "missing"
         return "unverified"
 
@@ -137,6 +145,10 @@ def open_readonly(db_path):
     return conn
 
 
+def table_columns(conn, table):
+    return {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+
+
 def check_schema(conn):
     tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     missing = []
@@ -144,7 +156,7 @@ def check_schema(conn):
         if table not in tables:
             missing.append(table)
             continue
-        present = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        present = table_columns(conn, table)
         absent = [column for column in columns if column not in present]
         if absent:
             raise SystemExitWith(2, f"table {table} is missing columns: {', '.join(absent)}")
@@ -152,8 +164,7 @@ def check_schema(conn):
         raise SystemExitWith(2, f"database is missing cut graph tables: {', '.join(missing)}")
     if "verdicts" not in tables:
         return False
-    present = {row[1] for row in conn.execute("PRAGMA table_info(verdicts)")}
-    return {"run_id", "body"} <= present
+    return {"run_id", "body"} <= table_columns(conn, "verdicts")
 
 
 def load_gaps(path):
@@ -163,12 +174,34 @@ def load_gaps(path):
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise SystemExitWith(2, f"--gaps file unreadable: {exc}")
-    entries = data["gaps"] if isinstance(data, dict) and isinstance(data.get("gaps"), list) else data
-    if isinstance(entries, list):
-        entries = {gap["id"]: gap for gap in entries if isinstance(gap, dict) and "id" in gap}
-    if not isinstance(entries, dict):
+    if isinstance(data, list):
+        entries = data
+    elif isinstance(data, dict):
+        if "gaps" in data:
+            entries = data["gaps"]
+            if not isinstance(entries, list):
+                raise SystemExitWith(2, '--gaps "gaps" must be a JSON list')
+        else:
+            entries = data
+    else:
         raise SystemExitWith(2, '--gaps must be a JSON object keyed by task id, or {"gaps": [...]}')
-    return entries
+    if isinstance(entries, list):
+        catalogue = {}
+        for gap in entries:
+            if not isinstance(gap, dict) or not isinstance(gap.get("id"), str) or not gap["id"]:
+                raise SystemExitWith(2, "--gaps entries must be objects with a non-empty string id")
+            if gap["id"] in catalogue:
+                raise SystemExitWith(2, f"--gaps contains duplicate id {gap['id']!r}")
+            catalogue[gap["id"]] = gap
+        return catalogue
+    if isinstance(entries, dict):
+        for key, gap in entries.items():
+            if not isinstance(key, str) or not key or not isinstance(gap, dict):
+                raise SystemExitWith(2, "--gaps mappings must map task ids to objects")
+            if "id" in gap and gap["id"] != key:
+                raise SystemExitWith(2, f"--gaps entry id {gap['id']!r} does not match key {key!r}")
+        return entries
+    raise SystemExitWith(2, '--gaps must be a JSON object keyed by task id, or {"gaps": [...]}')
 
 
 def audit_states(audit, conn, counts):
@@ -383,7 +416,10 @@ def audit_openings(audit, conn):
 
 def audit_leases(audit, conn, counts):
     leases = {}
-    for row in conn.execute(f"SELECT {', '.join(LEASE_COLUMNS)} FROM goldbach_leases WHERE run_id IS NOT NULL"):
+    columns = list(LEASE_COLUMNS)
+    if "published_sha" in audit.lease_columns:
+        columns.extend(OPTIONAL_LEASE_COLUMNS)
+    for row in conn.execute(f"SELECT {', '.join(columns)} FROM goldbach_leases WHERE run_id IS NOT NULL"):
         leases[row["run_id"]] = dict(row)
         counts["leases"] += 1
     audit.leases = leases
@@ -529,21 +565,21 @@ def _route_anchor(audit, parent_id):
 
     register() stores ``parent.get("route_parent", parent["id"])`` on every new
     child, so the anchor is the parent's own route_parent when it has one, and
-    the parent id otherwise. Returns (anchor, verified); verified is False when
-    the parent is neither a dynamic task nor a static entry known to this run
-    (no --gaps catalogue), which is "cannot verify", not "mismatch".
+    the parent id otherwise. Returns (anchor, status) where status is the same
+    confirmed/missing/unverified classification used for every task reference.
     """
     body = audit.descriptors.get(parent_id)
     if isinstance(body, dict):
         anchor = body.get("route_parent")
-        return (anchor if isinstance(anchor, str) and anchor else parent_id), True
-    if audit.static:
+        return (anchor if isinstance(anchor, str) and anchor else parent_id), "confirmed"
+    status = audit.reference(parent_id)
+    if status == "confirmed":
         entry = audit.static.get(parent_id)
         if isinstance(entry, dict):
             anchor = entry.get("route_parent")
-            return (anchor if isinstance(anchor, str) and anchor else parent_id), True
-        return None, False
-    return None, False
+            return (anchor if isinstance(anchor, str) and anchor else parent_id), "confirmed"
+        return None, "unverified"
+    return None, status
 
 
 def audit_provenance(audit):
@@ -567,7 +603,12 @@ def audit_provenance(audit):
             if lease is None:
                 problems.append("origin run has no lease")
             else:
-                if lease["head"] != origin.get("head"):
+                # record_published() stores the merge commit in published_sha and
+                # may leave the registered head untouched when another accepted
+                # lease already owns that (pr, head). The origin descriptor is
+                # updated to the published commit, so compare against it first.
+                expected_head = lease.get("published_sha") or lease["head"]
+                if expected_head != origin.get("head"):
                     problems.append("head disagrees with the lease")
                 if lease["pr"] != origin.get("pr"):
                     problems.append("pr disagrees with the lease")
@@ -582,15 +623,20 @@ def audit_provenance(audit):
                 if reduction is None:
                     problems.append("origin run has no reduction")
                 else:
-                    anchor, anchor_known = _route_anchor(audit, reduction["parent"])
-                    if anchor_known and anchor != route:
+                    anchor, anchor_status = _route_anchor(audit, reduction["parent"])
+                    if anchor_status == "confirmed" and anchor != route:
                         problems.append("route_parent disagrees with the route anchor of the origin reduction parent")
-                    elif not anchor_known:
+                    elif anchor_status == "missing":
+                        problems.append("origin reduction parent is absent from the audited scope")
+                    elif anchor_status == "unverified":
                         route_unverified = True
                 # The target itself must resolve in the audited scope.
                 target_status = audit.reference(route)
                 if target_status == "missing":
-                    problems.append("route_parent names a dynamic task that does not exist")
+                    if GENERATED_ID.fullmatch(route):
+                        problems.append("route_parent names a dynamic task that does not exist")
+                    else:
+                        problems.append("route_parent is absent from the static catalogue")
                 elif target_status == "unverified":
                     route_unverified = True
         if route_unverified:
@@ -617,6 +663,8 @@ def render_text(audit, db_name, counts):
     lines = [f"cut graph audit: {db_name}",
              "mode: read-only (mode=ro, query_only)  provenance: "
              + ("shown" if audit.include_provenance else "hidden"),
+             "catalogue: " + ("supplied" if audit.static_catalogue_supplied else "absent")
+             + f" ({len(audit.static)} entries)",
              f"tables: {counts['cut_tasks']} cut_tasks, {counts['reductions']} reductions, "
              f"{counts['cut_premises']} cut_premises, {counts['assembled_proofs']} assembled_proofs, "
              f"{counts['leases']} leases",
@@ -650,6 +698,7 @@ def render_json(audit, db_name, counts):
               for alert in audit.alerts[:audit.max_alerts]]
     return json.dumps({
         "db": db_name, "read_only": True, "provenance_hidden": not audit.include_provenance,
+        "static_catalogue_supplied": audit.static_catalogue_supplied,
         "status": "alerts" if audit.errors or audit.warnings else (
             "unverified" if any(a["severity"] == "unverified" for a in audit.alerts) else "ok"),
         "counts": counts,
@@ -666,7 +715,8 @@ def render_json(audit, db_name, counts):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Read-only audit of a desk's persisted cut graph.")
     parser.add_argument("--db", required=True, help="path to the desk SQLite file (opened read-only)")
-    parser.add_argument("--gaps", help="optional static catalogue JSON for cross-checking roots and children")
+    parser.add_argument("--gaps", help="optional static catalogue JSON for cross-checking roots and children; "
+                                     "an empty supplied catalogue means no static id exists")
     parser.add_argument("--json", action="store_true", help="machine-readable report on stdout")
     parser.add_argument("--include-provenance", action="store_true",
                         help="show handle/pr/head provenance; auth material is never read either way")
@@ -674,7 +724,8 @@ def main(argv=None):
     parser.add_argument("--max-alerts", type=int, default=500, help="maximum alerts printed (default 500)")
     args = parser.parse_args(argv)
 
-    audit = Audit(load_gaps(args.gaps), args.include_provenance)
+    audit = Audit(load_gaps(args.gaps), args.include_provenance,
+                  static_catalogue_supplied=args.gaps is not None)
     audit.max_alerts = args.max_alerts
     counts = {"cut_tasks": 0, "reductions": 0, "cut_premises": 0, "assembled_proofs": 0, "leases": 0,
               "live_edges": 0, "live_depth": 0, "inactive_tasks": 0,
@@ -692,6 +743,7 @@ def main(argv=None):
     conn = open_readonly(args.db)
     try:
         audit.verdicts = check_schema(conn)
+        audit.lease_columns = table_columns(conn, "goldbach_leases")
         if not audit.verdicts:
             audit.alert("verdicts_absent", "info", "verdicts table unavailable; premise proof cross-checks skipped")
         with conn:

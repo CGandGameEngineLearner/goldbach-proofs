@@ -122,14 +122,14 @@ class Fixture:
                                   (json.dumps(data), task_id))
 
     def lease(self, run, gap, *, kind="cut", verdict="ACCEPTED", head=HEAD_A, pr=PR, handle=HANDLE,
-              finished_at=None):
+              finished_at=None, published_sha=None):
         finished_at = 1000 + run if finished_at is None else finished_at
         i = run
         self.conn.execute(LEASE_INSERT, (
             f"tokhash-secret-{i}", gap, digest(gap), handle, "192.0.2.7", 900 + i, 800 + i, 700 + i,
             pr, head, 600 + i, run, 500 + i, None, None, finished_at, verdict, kind,
             "Conjectures.Fixtures." + str(gap), 400 + i, "unknown", "unknown", "unknown", 0, 1,
-            12345 + i, None, None, None, "diag-secret", None))
+            12345 + i, None, None, None, "diag-secret", published_sha))
         return run
 
     def reduction(self, run, parent, state="live", reason=None):
@@ -228,6 +228,16 @@ class AuditCase(unittest.TestCase):
         for rule in rules:
             self.assertIn(rule, found, output)
         return report
+
+    def write_minimal_gaps(self):
+        gaps = self.dir / "gaps.json"
+        gaps.write_text(json.dumps({"gaps": [{"id": "L-goldbach-root", "statement": "root"}]}))
+        return gaps
+
+    def write_gaps(self, data):
+        gaps = self.dir / "gaps.json"
+        gaps.write_text(json.dumps(data), encoding="utf-8")
+        return gaps
 
 
 class HealthyGraph(AuditCase):
@@ -484,6 +494,7 @@ class GraphStructure(AuditCase):
         code, found, report, output = self.run_json(path)
         self.assertEqual(code, 0, output)
         self.assertEqual(report["status"], "unverified")
+        self.assertFalse(report["static_catalogue_supplied"])
         self.assertIn("premise_child_unverified", found)
         self.assertNotIn("premise_child_missing", found)
 
@@ -522,10 +533,99 @@ class GraphStructure(AuditCase):
             if alert["rule"] == "premise_child_missing":
                 self.assertEqual(alert["child"], "L-goldbach-cut-" + "0" * 24)
 
-    def write_minimal_gaps(self):
-        gaps = self.dir / "gaps.json"
-        gaps.write_text(json.dumps({"gaps": [{"id": "L-goldbach-root", "statement": "root"}]}))
-        return gaps
+    def test_empty_object_catalogue_makes_static_parent_and_children_missing(self):
+        path, fix = self.fixture()
+        static_child, other_child = "L-goldbach-static-a", "L-goldbach-static-b"
+        fix.lease(48, "L-goldbach-root")
+        fix.reduction(48, "L-goldbach-root")
+        fix.premise(48, 1, static_child)
+        fix.premise(48, 2, other_child)
+        fix.conn.commit()
+        code, found, report, output = self.run_json(path, "--gaps", str(self.write_gaps({})))
+        self.assertEqual(code, 1, output)
+        self.assertTrue(report["static_catalogue_supplied"])
+        self.assertIn("parent_unknown", found)
+        self.assertIn("premise_child_missing", found)
+        self.assertNotIn("parent_unverified", found)
+        self.assertNotIn("premise_child_unverified", found)
+
+    def test_empty_gaps_list_catalogue_makes_static_parent_and_children_missing(self):
+        path, fix = self.fixture()
+        static_child, other_child = "L-goldbach-static-a", "L-goldbach-static-b"
+        fix.lease(49, "L-goldbach-root")
+        fix.reduction(49, "L-goldbach-root")
+        fix.premise(49, 1, static_child)
+        fix.premise(49, 2, other_child)
+        fix.conn.commit()
+        code, found, report, output = self.run_json(path, "--gaps", str(self.write_gaps({"gaps": []})))
+        self.assertEqual(code, 1, output)
+        self.assertTrue(report["static_catalogue_supplied"])
+        self.assertIn("parent_unknown", found)
+        self.assertIn("premise_child_missing", found)
+        self.assertNotIn("parent_unverified", found)
+        self.assertNotIn("premise_child_unverified", found)
+
+    def test_nonempty_catalogue_without_target_ids_makes_references_missing(self):
+        path, fix = self.fixture()
+        static_child, other_child = "L-goldbach-static-a", "L-goldbach-static-b"
+        fix.lease(50, "L-goldbach-not-listed")
+        fix.reduction(50, "L-goldbach-not-listed")
+        fix.premise(50, 1, static_child)
+        fix.premise(50, 2, other_child)
+        fix.conn.commit()
+        gaps = self.write_gaps({"gaps": [{"id": "L-goldbach-root", "statement": "root"}]})
+        code, found, report, output = self.run_json(path, "--gaps", str(gaps))
+        self.assertEqual(code, 1, output)
+        self.assertTrue(report["static_catalogue_supplied"])
+        self.assertIn("parent_unknown", found)
+        self.assertIn("premise_child_missing", found)
+        self.assertNotIn("premise_child_unverified", found)
+
+    def test_nonempty_catalogue_confirms_static_parent_and_children(self):
+        path, fix = self.fixture()
+        static_child, other_child = "L-goldbach-static-a", "L-goldbach-static-b"
+        fix.lease(51, "L-goldbach-root")
+        fix.reduction(51, "L-goldbach-root")
+        fix.premise(51, 1, static_child)
+        fix.premise(51, 2, other_child)
+        fix.conn.commit()
+        gaps = self.write_gaps({"gaps": [
+            {"id": "L-goldbach-root", "statement": "root"},
+            {"id": static_child, "statement": "a"},
+            {"id": other_child, "statement": "b"},
+        ]})
+        code, found, report, output = self.run_json(path, "--gaps", str(gaps))
+        self.assertEqual(code, 0, output)
+        self.assertTrue(report["static_catalogue_supplied"])
+        self.assertNotIn("parent_unknown", found)
+        self.assertNotIn("premise_child_missing", found)
+        self.assertNotIn("premise_child_unverified", found)
+
+    def test_malformed_gaps_entry_fails_closed(self):
+        path, fix = self.fixture()
+        fix.lease(52, "L-goldbach-root")
+        fix.reduction(52, "L-goldbach-root")
+        fix.premise(52, 1, "L-goldbach-static-a")
+        fix.premise(52, 2, "L-goldbach-static-b")
+        fix.conn.commit()
+        gaps = self.write_gaps({"gaps": [{"statement": "no id"}]})
+        with self.assertRaises(tool.SystemExitWith) as caught:
+            tool.main(["--db", str(path), "--gaps", str(gaps)])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("non-empty string id", caught.exception.message)
+
+    def test_malformed_gaps_container_fails_closed(self):
+        path, fix = self.fixture()
+        fix.lease(53, "L-goldbach-root")
+        fix.reduction(53, "L-goldbach-root")
+        fix.premise(53, 1, "L-goldbach-static-a")
+        fix.premise(53, 2, "L-goldbach-static-b")
+        fix.conn.commit()
+        gaps = self.write_gaps({"gaps": {"L-goldbach-root": {"statement": "root"}}})
+        with self.assertRaises(tool.SystemExitWith) as caught:
+            tool.main(["--db", str(path), "--gaps", str(gaps)])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("must be a JSON list", caught.exception.message)
 
 
 class StateConsistency(AuditCase):
@@ -880,6 +980,110 @@ class Provenance(AuditCase):
         self.assertEqual(report["provenance_complete"], {"tasks": 7, "complete": 7})
         self.assertEqual(report["provenance_unverified"], 0)
         self.assertNotIn("provenance_unverified", found)
+
+    def route_fixture(self, route_parent):
+        path, fix = self.fixture()
+        task = fix.task("route target statement", origin_run=60, route_parent=route_parent)
+        other = fix.task("route other statement", origin_run=60, route_parent=route_parent)
+        fix.opening(task)
+        fix.opening(other)
+        fix.lease(60, "L-goldbach-segment")
+        fix.reduction(60, "L-goldbach-segment")
+        fix.premise(60, 1, task)
+        fix.premise(60, 2, other)
+        fix.sync_origins()
+        fix.conn.commit()
+        return path, fix, task, other
+
+    def test_static_route_parent_without_gaps_is_unverified(self):
+        path, fix, task, other = self.route_fixture("L-goldbach-static-route")
+        code, found, report, output = self.run_json(path)
+        self.assertEqual(code, 0, output)
+        self.assertFalse(report["static_catalogue_supplied"])
+        self.assertGreaterEqual(report["provenance_unverified"], 1)
+        self.assertNotIn("provenance_inconsistent", found)
+
+    def test_static_route_parent_in_empty_object_catalogue_is_missing(self):
+        path, fix, task, other = self.route_fixture("L-goldbach-static-route")
+        code, found, report, output = self.run_json(
+            path, "--gaps", str(self.write_gaps({})), "--include-provenance")
+        self.assertEqual(code, 1, output)
+        self.assertTrue(report["static_catalogue_supplied"])
+        self.assertIn("provenance_inconsistent", found)
+        self.assertIn("route_parent is absent from the static catalogue", output)
+
+    def test_static_route_parent_in_empty_list_catalogue_is_missing(self):
+        path, fix, task, other = self.route_fixture("L-goldbach-static-route")
+        code, found, report, output = self.run_json(
+            path, "--gaps", str(self.write_gaps({"gaps": []})), "--include-provenance")
+        self.assertEqual(code, 1, output)
+        self.assertTrue(report["static_catalogue_supplied"])
+        self.assertIn("provenance_inconsistent", found)
+        self.assertIn("route_parent is absent from the static catalogue", output)
+
+    def test_static_route_parent_absent_from_nonempty_catalogue_is_missing(self):
+        path, fix, task, other = self.route_fixture("L-goldbach-static-route")
+        gaps = self.write_gaps({"gaps": [
+            {"id": "L-goldbach-root", "statement": "root"},
+            {"id": "L-goldbach-segment", "route_parent": "L-goldbach-static-route",
+             "statement": "segment"},
+        ]})
+        code, found, report, output = self.run_json(path, "--gaps", str(gaps), "--include-provenance")
+        self.assertEqual(code, 1, output)
+        self.assertIn("provenance_inconsistent", found)
+        self.assertIn("route_parent is absent from the static catalogue", output)
+        self.assertEqual(report["provenance_complete"], {"tasks": 2, "complete": 0})
+
+    def test_static_route_parent_present_in_catalogue_is_confirmed(self):
+        path, fix, task, other = self.route_fixture("L-goldbach-static-route")
+        gaps = self.write_gaps({"gaps": [
+            {"id": "L-goldbach-root", "statement": "root"},
+            {"id": "L-goldbach-segment", "route_parent": "L-goldbach-static-route",
+             "statement": "segment"},
+            {"id": "L-goldbach-static-route", "statement": "route target"},
+        ]})
+        code, found, report, output = self.run_json(path, "--gaps", str(gaps))
+        self.assertEqual(code, 0, output)
+        self.assertEqual(report["provenance_complete"], {"tasks": 2, "complete": 2})
+        self.assertEqual(report["provenance_unverified"], 0)
+
+    def test_published_sha_is_the_provenance_head(self):
+        # record_published() may store the merge commit in published_sha while
+        # keeping a previously registered head when another lease owns (pr, head).
+        path, fix = self.fixture()
+        ids = fix.healthy()
+        published = "e" * 40
+        fix.conn.execute("UPDATE goldbach_leases SET published_sha=? WHERE run_id=2", (published,))
+        for key in ("g1", "g2"):
+            data = json.loads(fix.conn.execute(
+                "SELECT descriptor FROM cut_tasks WHERE id=?", (ids[key],)).fetchone()[0])
+            data["cut_origin"]["head"] = published
+            fix.conn.execute("UPDATE cut_tasks SET descriptor=? WHERE id=?", (json.dumps(data), ids[key]))
+        fix.conn.commit()
+        code, found, report, output = self.run_json(path, "--gaps", str(self.write_minimal_gaps()))
+        self.assertEqual(code, 0, output)
+        self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 6})
+
+    def test_published_sha_does_not_mask_a_stale_origin_head(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        fix.conn.execute("UPDATE goldbach_leases SET published_sha=? WHERE run_id=2", ("e" * 40,))
+        fix.conn.commit()
+        code, found, report, output = self.run_json(
+            path, "--gaps", str(self.write_minimal_gaps()), "--include-provenance")
+        self.assertEqual(code, 1, output)
+        self.assertIn("provenance_inconsistent", found)
+        self.assertIn("head disagrees with the lease", output)
+        self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 4})
+
+    def test_old_schema_without_published_sha_remains_auditable(self):
+        path, fix = self.fixture()
+        fix.healthy()
+        fix.conn.execute("ALTER TABLE goldbach_leases DROP COLUMN published_sha")
+        fix.conn.commit()
+        code, found, report, output = self.run_json(path, "--gaps", str(self.write_minimal_gaps()))
+        self.assertEqual(code, 0, output)
+        self.assertEqual(report["provenance_complete"], {"tasks": 6, "complete": 6})
 
 
 class FailClosed(AuditCase):
