@@ -717,6 +717,13 @@ BUNDLE_MAGIC = b"GBDL\x01"
 
 
 MAX_PROOF_BYTES = 2 * 1024 * 1024
+# Proof-folder limits. Numeric-certificate proofs (kernel-checked coverage certificates) must be split into many
+# small files because the kernel keeps large intermediate values alive within one file; they may opt in to the
+# larger certificate limits with `submit --certificate-bundle`. Per-file limits are unchanged.
+MAX_BUNDLE_FILES = 64
+MAX_BUNDLE_BYTES = 8 * 1024 * 1024
+CERTIFICATE_BUNDLE_FILES = 192
+CERTIFICATE_BUNDLE_BYTES = 16 * 1024 * 1024
 
 
 def local_check_proof(lean_bytes, gap, repo_root, *, bundle_modules=(), require_theorem=True):
@@ -788,7 +795,7 @@ def local_check_proof(lean_bytes, gap, repo_root, *, bundle_modules=(), require_
         raise SystemExit("REFUSED: the file holds no theorem declaration.")
 
 
-def read_submission_sources(repo_root, base, head, gap, kind):
+def read_submission_sources(repo_root, base, head, gap, kind, *, certificate_bundle=False):
     raw = subprocess.check_output([
         "git", "diff", "--raw", "--no-renames", "--no-abbrev", "--ignore-submodules=none",
         "-z", base, head, "--",
@@ -800,8 +807,11 @@ def read_submission_sources(repo_root, base, head, gap, kind):
         source = (repo_root / entry).read_bytes()
         local_check_proof(source, gap, repo_root)
         return {entry: source}
-    if kind != "prove" or entry not in changes or not 2 <= len(changes) <= 64:
-        raise SystemExit("The task branch must add the assigned Lean file and up to 63 helper files.")
+    max_files = CERTIFICATE_BUNDLE_FILES if certificate_bundle else MAX_BUNDLE_FILES
+    max_bytes = CERTIFICATE_BUNDLE_BYTES if certificate_bundle else MAX_BUNDLE_BYTES
+    if kind != "prove" or entry not in changes or not 2 <= len(changes) <= max_files:
+        raise SystemExit(f"The task branch must add the assigned Lean file and up to {max_files - 1} helper files"
+                         + ("." if certificate_bundle else " (numeric-certificate proofs: see --certificate-bundle)."))
     prefix = entry.removesuffix(".lean") + "/"
     for path, (_, mode, _, _, status) in changes.items():
         if (mode != "100644" or status != "A" or (path != entry and not path.startswith(prefix))
@@ -815,7 +825,7 @@ def read_submission_sources(repo_root, base, head, gap, kind):
         blob = changes[path][3]
         size = int(subprocess.check_output(["git", "cat-file", "-s", blob], cwd=repo_root))
         total += size
-        if not 1 <= size <= MAX_PROOF_BYTES or total > 8 * 1024 * 1024:
+        if not 1 <= size <= MAX_PROOF_BYTES or total > max_bytes:
             raise SystemExit(f"Proof folder exceeds source size limits or contains an empty file: {path}")
         source = subprocess.check_output(["git", "cat-file", "blob", blob], cwd=repo_root)
         local_check_proof(source, gap, repo_root, bundle_modules=modules, require_theorem=path == entry)
@@ -1580,7 +1590,8 @@ def open_pr(state):
                         "--title", title, "--body-file", str(path)], check=True)
 
 
-def submit_private(path, state, agent, *, no_kproof=False, gist=None, challenge_token=None, expires_at=None):
+def submit_private(path, state, agent, *, no_kproof=False, gist=None, challenge_token=None, expires_at=None,
+                   certificate_bundle=False):
     problem = state.get("problem", "goldbach")
     status_command = "python tools/goldbach.py status"
     if state.get("direct"):
@@ -1594,7 +1605,8 @@ def submit_private(path, state, agent, *, no_kproof=False, gist=None, challenge_
         raise SystemExit("Commit the assigned proof file and leave the task checkout clean.")
     head = command("git", "rev-parse", "HEAD")
     repo_root = Path(command("git", "rev-parse", "--show-toplevel"))
-    sources = read_submission_sources(repo_root, state["base"], head, state["gap"], state.get("kind", "prove"))
+    sources = read_submission_sources(repo_root, state["base"], head, state["gap"], state.get("kind", "prove"),
+                                      certificate_bundle=certificate_bundle)
     lean_bytes = sources[state["gap"]["file"]]
     files = []
     if len(sources) > 1:
@@ -2146,6 +2158,9 @@ def main():
     submission.add_argument("--harness-version", default="unknown", help="tool version, when known")
     submission.add_argument("--force-model", action="store_true", help="bypass local --model format lint checks")
     submission.add_argument("--no-kproof", action="store_true", help="skip local Lean KProof export and submit source-only")
+    submission.add_argument("--certificate-bundle", action="store_true",
+                            help="numeric-certificate proof folder: allow up to 191 helper files and 16 MiB in total "
+                                 "(per-file limits unchanged)")
     submission.add_argument("--gist", help=argparse.SUPPRESS)
     submission.add_argument("--challenge", help=argparse.SUPPRESS)
     submission.add_argument("--expires", type=int, help=argparse.SUPPRESS)
@@ -2336,6 +2351,7 @@ def main():
             submit_private(
                 path, state, agent,
                 no_kproof=args.no_kproof,
+                certificate_bundle=args.certificate_bundle,
                 gist=args.gist,
                 challenge_token=args.challenge,
                 expires_at=args.expires,
