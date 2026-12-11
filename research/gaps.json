@@ -21226,6 +21226,56 @@
       "route_source": "frontier-type2-dyadic-matrix"
     },
     {
+      "id": "L-goldbach-b22-separated-dyadic-exceptional-saving",
+      "plain_statement": {
+        "zh": "B22 异尺度大值偶数的逐目标节省",
+        "en": "B22 separated pointwise saving on large-value even targets"
+      },
+      "brief": {
+        "zh": "在足够大的二进区间 [X,2X] 内，只对原异尺度系数已经达到 X/(1+log X) 的偶数证明统一的逐目标节省。",
+        "en": "In sufficiently large dyadic intervals [X,2X], obtain uniform pointwise saving on the even targets whose frozen separated coefficient reaches X/(1+log X)."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => (max r.2.1 t.2.1 : ℝ) ≤ Real.exp ((1 + Real.log n) ^ (3 / 50 : ℝ)) * (min r.2.1 t.2.1 : ℝ)\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (B₁ n) (B₂ n), ∑ t ∈ A n (B₁ n) (B₂ n),\n        if ¬ selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    let bad := fun X : ℕ =>\n      ((Finset.Icc X (2 * X)).filter Even).filter fun n =>\n        (X : ℝ) / (1 + Real.log (X : ℝ)) ≤ ‖F n‖\n    ∀ e : ℝ, 0 < e → ∃ X₀ : ℕ, ∀ k n : ℕ, X₀ ≤ 2 ^ k →\n      n ∈ bad (2 ^ k) → ‖F n‖ ≤ e * (n : ℝ)",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-b22-separated-short-factor-residual",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "file": "lean/Conjectures/Goldbach/B22SeparatedDyadicExceptionalSaving.lean",
+      "module": "Conjectures.Goldbach.B22SeparatedDyadicExceptionalSaving",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix",
+      "imports": []
+    },
+    {
+      "id": "L-goldbach-b22-separated-mean-square",
+      "plain_statement": {
+        "zh": "B22 原异尺度系数的均方与大值目标",
+        "en": "B22 separated mean square and large values"
+      },
+      "brief": {
+        "zh": "保留原双边权、严格异尺度门和宽弧补集。在充分大的 [X,2X] 上，对任意目标子集给出无条件均方界及相应的对数阈值例外数。",
+        "en": "Keep the frozen weights, strict scale cutoff, and wide-arc complement. Bound the mean square and the large-value count at every fixed logarithmic threshold on any subset of a sufficiently large target interval."
+      },
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n lo hi : ℕ) => (Finset.range (n + 1)).sigma fun m =>\n      (m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a)).sigma fun a =>\n        a.divisors.filter fun d => d ≤ U n\n    let I := fun (n : ℕ) (h : ℤ) =>\n      intervalIntegral (fun t => (W n)ᶜ.indicator (fun x => E ((h : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    let weight := fun (r : Σ _ : ℕ, Σ _ : ℕ, ℕ) => -μ r.2.2 * Λ (r.1 / r.2.1)\n    let selected := fun (n : ℕ) (r t : Σ _ : ℕ, Σ _ : ℕ, ℕ) => (max r.2.1 t.2.1 : ℝ) ≤ Real.exp ((1 + Real.log n) ^ (3 / 50 : ℝ)) * (min r.2.1 t.2.1 : ℝ)\n    let F := fun n : ℕ =>\n      ∑ r ∈ A n (B₁ n) (B₂ n), ∑ t ∈ A n (B₁ n) (B₂ n),\n        if ¬ selected n r t then\n          (weight r : ℂ) * (weight t : ℂ) * I n ((r.1 : ℤ) + t.1 - n)\n        else 0\n    ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      ∀ T ⊆ Finset.Icc X (2 * X),\n        (∑ n ∈ T, ‖F n‖ ^ 2) ≤ C * (X : ℝ) ^ (8 / 3 : ℝ) * (1 + Real.log (X : ℝ)) ^ 111 ∧\n        ∀ J : ℕ, ((T.filter fun n => (X : ℝ) / (1 + Real.log (X : ℝ)) ^ J ≤ ‖F n‖).card : ℝ) ≤\n          C * (X : ℝ) ^ (2 / 3 : ℝ) * (1 + Real.log (X : ℝ)) ^ (111 + 2 * J)",
+      "depends_on": [
+        "L-goldbach-b13-bilateral-vaughan-reduction"
+      ],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-b22-separated-short-factor-residual",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "imports": [
+        "Conjectures.Goldbach.B13BilateralVaughanReduction"
+      ],
+      "file": "lean/Conjectures/Goldbach/B22SeparatedMeanSquare.lean",
+      "module": "Conjectures.Goldbach.B22SeparatedMeanSquare",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
       "id": "L-goldbach-b22-separated-short-factor-residual",
       "plain_statement": {
         "zh": "B22 分离短尺度的带符号余项",
@@ -21667,6 +21717,29 @@
       "route_source": "frontier-type2-dyadic-matrix"
     },
     {
+      "id": "L-goldbach-short-modular-dilation-lift",
+      "plain_statement": {
+        "zh": "窄窗模伸缩的整数提升与唯一性",
+        "en": "Exact and unique lifts of modular dilations in short windows"
+      },
+      "brief": {
+        "zh": "固定整数线性目标后，将模伸缩提升为精确的整数平移。误差窗由模数除以公因子决定，更窄的窗给出原有序对的唯一性。",
+        "en": "Lift a modular dilation to an exact integer translation at a fixed linear target. The window is controlled by the modulus divided by the common factor, and a finer window gives uniqueness."
+      },
+      "statement": "(∀ q c a u l p p' w j : ℤ,\n  0 < q → a * p + u * l = c * q → u * p' - w * p = q * j →\n  (a * (p' - p) + (w - u) * l).natAbs < (q / (Int.gcd u q : ℤ)).natAbs →\n  (a * p' + w * l = c * q ∧ c * (p' - p) = j * l ∧ c * (w - u) = -(j * a)) ∧\n  (c ≠ 0 → (c * (p' - p)).natAbs < l.natAbs → j = 0 ∧ p' = p ∧ w = u)) ∧\n(∀ q a u l p p' w : ℤ,\n  0 < q → a * p + u * l = q → Int.ModEq q (w * p) (u * p') →\n  (a * (p' - p) + (w - u) * l).natAbs < (q / (Int.gcd u q : ℤ)).natAbs →\n  ∃ j : ℤ, a * p' + w * l = q ∧ p' = p + j * l ∧ w = u - j * a)",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-b22-separated-short-factor-residual",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "imports": [],
+      "file": "lean/Conjectures/Goldbach/ShortModularDilationLift.lean",
+      "module": "Conjectures.Goldbach.ShortModularDilationLift",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
       "id": "L-goldbach-type2-b22-intermediate-prime-gap",
       "statement": "by\n  classical\n  exact\n    let e := fun t : ℝ => Complex.exp (((2*Real.pi*t : ℝ) : ℂ)*Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ)^(1/16 : ℝ)⌋₊\n    let L := fun n : ℕ => ⌊(n : ℝ)^(1/4 : ℝ)⌋₊\n    let B := fun n : ℕ => ⌊(n : ℝ)^(1/3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B n * (Nat.log 2 (n+2))^2\n    let wide := fun n : ℕ => {t : ℝ | ∃ q a : ℕ,\n      1 ≤ q ∧ q ≤ B n ∧ a ≤ q ∧ Nat.Coprime a q ∧\n        |t-(a : ℝ)/q| ≤ (H n : ℝ)/((q : ℝ)*n)}\n    let P := fun n : ℕ => (Finset.range (n+1)).filter (fun p => n.sqrt < p ∧ Nat.Prime p)\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let C := fun n p a : ℕ =>\n      if L n < a ∧ U n < p ∧ a*p ≤ n\n      then (((∑ d ∈ a.divisors.filter (fun d => U n < d), μ d) * Real.log p : ℝ) : ℂ)\n      else 0\n    let R := fun n p : ℕ => fun t : ℝ =>\n      ∑ a ∈ Finset.range (B n+1), C n p a * e ((a : ℝ)*p*t)\n    ∃ K : ℝ, 0 < K ∧ ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      ∀ D : ℕ, 1 ≤ D → D ≤ ⌊(n : ℝ)^(2/5 : ℝ)⌋₊ →\n        let A := ((P n).product (P n)).filter (fun pq : ℕ × ℕ =>\n          pq.1 ≠ pq.2 ∧ |(pq.1 : ℤ)-pq.2| ≤ D)\n        ‖∫ t in (Set.Icc (0 : ℝ) 1 ∩ wide n),\n          (∑ pq ∈ A, R n pq.1 t * R n pq.2 t) * e (-(n : ℝ)*t)‖ ≤\n            K*(2*(D : ℝ)+1)*(n : ℝ)^(19/32 : ℝ)",
       "plain_statement": {
@@ -21818,6 +21891,29 @@
       ],
       "file": "lean/Conjectures/Goldbach/Type2SixCellLossTail.lean",
       "module": "Conjectures.Goldbach.Type2SixCellLossTail",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
+      "id": "L-goldbach-weighted-character-joint-product-moment",
+      "plain_statement": {
+        "zh": "长短复权特征和的联合乘积二阶矩",
+        "en": "Weighted joint product moment of two character sums"
+      },
+      "brief": {
+        "zh": "长短变量都是模 q 的单位。乘积窗宽小于 q 时，特征二阶矩精确等于整数乘积能量。一般窗口的误差由长窗、乘积窗及短轴权控制。",
+        "en": "Assume both finite sets consist of units modulo q. A product span smaller than q gives exact equality with integer product energy. In a wider window the error is bounded in terms of the two spans and the weights."
+      },
+      "statement": "by\n  classical\n  exact\n    let moment := fun (q : ℕ) (X U : Finset ℤ) (f g : ℤ → ℂ) =>\n      (∑ χ : DirichletCharacter ℂ q,\n        ‖∑ x ∈ X, f x * χ (x : ZMod q)‖ ^ 2 *\n          ‖∑ u ∈ U, g u * χ (u : ZMod q)‖ ^ 2) / (q.totient : ℝ)\n    let energy := fun (X U : Finset ℤ) (f g : ℤ → ℂ) =>\n      ∑ z ∈ (U ×ˢ X).image (fun p => p.1 * p.2),\n        ‖∑ p ∈ (U ×ˢ X).filter (fun p => p.1 * p.2 = z), f p.2 * g p.1‖ ^ 2\n    ∀ (q : ℕ), 0 < q → ∀ (X U : Finset ℤ) (f g : ℤ → ℂ),\n      (∀ x ∈ X, IsUnit (x : ZMod q)) → (∀ u ∈ U, IsUnit (u : ZMod q)) →\n      ((∀ u ∈ U, ∀ v ∈ U, ∀ x ∈ X, ∀ y ∈ X, |u * x - v * y| < (q : ℤ)) →\n        moment q X U f g = energy X U f g) ∧\n      (∀ (B L Y H : ℤ) (M : ℝ), 0 < B → B ≤ Y → 0 ≤ H → 0 ≤ M →\n        (∀ x ∈ X, L ≤ x ∧ x < L + Y) → (∀ u ∈ U, B ≤ u) →\n        (∀ u ∈ U, ∀ v ∈ U, ∀ x ∈ X, ∀ y ∈ X, |u * x - v * y| ≤ H) →\n        (∀ x ∈ X, ‖f x‖ ≤ M) →\n        |moment q X U f g - energy X U f g| ≤\n          (4 * H * Y / ((q : ℝ) * B)) * M ^ 2 * (∑ u ∈ U, ‖g u‖) ^ 2)",
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-b22-separated-short-factor-residual",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "role": "lemma",
+      "imports": [],
+      "file": "lean/Conjectures/Goldbach/WeightedCharacterJointProductMoment.lean",
+      "module": "Conjectures.Goldbach.WeightedCharacterJointProductMoment",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
