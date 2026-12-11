@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-finite-post-boundary-through-12582912",
+  "statement": "∀ n : ℕ, 4 * 10^18 + 12320770 ≤ n → n < 4 * 10^18 + 12582914 → 2 ∣ n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = n",
+  "plain_statement": {
+    "zh": "在 C+12320770 至 C+12582912 的 131,072 个偶数上验证哥德巴赫，C=4·10¹⁸",
+    "en": "Verify Goldbach for the 131,072 even numbers at offsets 12320770 to 12582912 above 4·10¹⁸"
+  },
+  "brief": {
+    "zh": "待验收。独立区块记录从 C+12320768 推进到 C+12582912（右端恰为 12320768+262144，块长恒为 131,072 个偶数）。打包筛推进到除数 2..3556、窗宽 12610000（< 3557²）。123 个锚点 = 121 个继承 F48 的完整偏移池 + 2 个新锚点（6041、13431，覆盖继承池漏掉的 4 个目标，回放独立复筛确认）。沿用 F37 起的闭包纪律：本模块仅依赖 F02 模块（闭包 1），21 个属于 F02 池的锚点仍委托其 anchors_prime，其余 102 个锚点沿用折叠结构的本地 Lucas 见证链（内核逐一复核，其中 6041、13431 为本块新推导）；锚点界为 a ≤ 27087（= 窗宽−1−块右端）。内核 decide 复核全部周期掩码、目标位图与锚点界。回放脚本独立复核全部 102 条链并核对 SHA-256 见证表。[回放](replay12582912.py)",
+    "en": "Open. The separate-block record extends from C+12320768 to C+12582912 (right end exactly 12320768+262144; every block carries 131,072 even numbers). The packed sieve runs through divisor 3556 over width 12610000 (< 3557^2). The 123 anchors are the complete F48 offset pool plus 2 fresh anchors (6041 and 13431) that cover the 4 targets missed by the inherited pool (the replay re-screens independently and confirms the misses and the fixes). The module keeps the closure discipline of F37 on, depending only on the F02 module (closure 1): the 21 anchors that lie in the F02 offset pool keep delegating primality to its anchors_prime theorem, while the other 102 anchors carry local Lucas witness chains kernel-checked one by one by primality (the chains for 6041 and 13431 were newly derived at F49); the anchor bound is a <= 27087 (= width - 1 - block end). The kernel re-checks every period mask, the target bitmap and the anchor bound. A standalone replay re-checks all 102 witness chains and matches the SHA-256 witness table. [Replay](replay12582912.py)"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/README.md",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-finite-post-boundary-through-12320768"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.FinitePostBoundaryThrough524288"
+  ]
+}
