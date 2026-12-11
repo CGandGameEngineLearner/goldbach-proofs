@@ -1,0 +1,22 @@
+{
+ "id": "L-goldbach-rough-moebius-slab-prime-error",
+ "statement": "∃ A : ℕ, 3 ≤ A ∧ ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      ∀ s : ℕ, s.Prime → ¬ s ∣ N → s ^ 5 ≤ N → N < s ^ 6 →\n        |(∑ b ∈ (Finset.Icc (N / (3 * s) + 1) ((2 * N - 1) / (3 * s))).filter (fun b => s < b.minFac),\n            (ArithmeticFunction.moebius b : ℝ) * (if (N - s * b).Prime then (1 : ℝ) else 0))\n          - ((s : ℝ) / (((s : ℝ) - 1) * Real.log (N : ℝ))) *\n            (∑ b ∈ (Finset.Icc (N / (3 * s) + 1) ((2 * N - 1) / (3 * s))).filter (fun b => s < b.minFac),\n              (ArithmeticFunction.moebius b : ℝ))| ≤\n          C * (N : ℝ) / ((s : ℝ) * (Real.log (N : ℝ)) ^ A)",
+ "plain_statement": {
+  "zh": "对充分大的偶数 N 与满足 s∤N、s⁵ ≤ N < s⁶ 的素数 s，证明 μ 加权的素数计数 Σ_b μ(b)·[N−sb 素数] 与主项 (s/(s−1))/log N · Σ_b μ(b) 之差至多 C·N/(s·(log N)^A)，其中 A ≥ 3。",
+  "en": "For all sufficiently large even N and every prime s with s ∤ N and s⁵ ≤ N < s⁶, prove that the μ-weighted prime count Σ_b μ(b)·[N − sb prime] differs from its main term (s/(s−1))/log N · Σ_b μ(b) by at most C·N/(s·(log N)^A) with A ≥ 3."
+ },
+ "brief": {
+  "zh": "待证；若成立，与 L-goldbach-rough-moebius-slab-sign 合用即可把父题每一层的负部压到 C·N/(s·(log N)³)。主项取 κ=(s/(s−1))/log N，即模 s 剩余类上的素数密度；相对平凡界 |E| ≲ N/(s·(log N)²) 只需一个对数因子的节省。数值检验（N=2²⁴/s=17、2²⁴/s=23、2²⁶/s=23、2³⁴/s=71、2³⁴/s=107）：实测 |A_s − κ·M_s| 相对 N/(s·(log N)³) 的隐含常数 C 分别为 0.10、0.53、0.25、0.10、0.32，均小于 1。s∣N 已排除（此时 N−sb 被 s 整除且大于 s，纤维为空，由父题自行处理）。形状上这是 Shifted Möbius Elliott–Halberstam 猜想在固定剩余类上的特例，该猜想仍公开标注为 open；无条件最接近的工具是 Pliego–Wang（arXiv:2610.11487）：H ≥ x^{0.58+ε} 时 |Σ_{x<n≤x+H} μ(n)e(nα)| ≪ H(log x)^{−1/3+ε}，非主弧时 |Σ Λ(n)e(nα)| ≪ H(log x)^{−A}，本条薄片长度 ≈ N^{4/5} 落在其区间内。攻击切入口：把素性指示按圆法或 Vaughan 恒等式展开成双线性型，再用模 s 的色散/Type-II 估计控制 μ 权重；仓库已有 FrontierType2* 与 VaughanHighExactSplit 等已核验模块可参考。",
+  "en": "To prove; if true, together with L-goldbach-rough-moebius-slab-sign it pushes the negative part of every layer of the parent down to C·N/(s·(log N)³). The main term is κ=(s/(s−1))/log N, the prime density in a residue class modulo s; relative to the trivial bound |E| ≲ N/(s·(log N)²) only one logarithmic factor of saving is needed. Numerical check (N=2²⁴/s=17, 2²⁴/s=23, 2²⁶/s=23, 2³⁴/s=71, 2³⁴/s=107): the implied constant C of |A_s − κ·M_s| relative to N/(s·(log N)³) is 0.10, 0.53, 0.25, 0.10, 0.32 respectively, all below 1. The case s∣N is excluded (then N−sb is divisible by s and larger than s, so the fibre is empty and the parent handles it). In shape this is the fixed-residue-class case of the Shifted Möbius Elliott–Halberstam conjecture, which is still publicly listed as open; the closest unconditional tool is Pliego–Wang (arXiv:2610.11487): for H ≥ x^{0.58+ε}, |Σ_{x<n≤x+H} μ(n)e(nα)| ≪ H(log x)^{−1/3+ε}, and off the major arcs |Σ Λ(n)e(nα)| ≪ H(log x)^{−A}; the slab length here is ≈ N^{4/5}, inside that range. Attack route: expand the primality indicator into bilinear forms by the circle method or Vaughan identity, then control the μ weight with dispersion/Type-II estimates at modulus s; verified modules such as FrontierType2* and VaughanHighExactSplit are available for reference."
+ },
+ "source": "https://arxiv.org/abs/2610.11487",
+ "program": "correlation",
+ "parallel": true,
+ "assumptions": [],
+ "depends_on": [],
+ "role": "lemma",
+ "imports": [],
+ "track": "rough-fifth-parity",
+ "challenge_only": false,
+ "claims_closed": false
+}

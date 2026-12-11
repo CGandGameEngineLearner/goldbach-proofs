@@ -1,0 +1,22 @@
+{
+ "id": "L-goldbach-rough-moebius-slab-sign",
+ "statement": "∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∀ s : ℕ, s.Prime → s ^ 5 ≤ N → N < s ^ 6 →\n      (∑ b ∈ (Finset.Icc (N / (3 * s) + 1) ((2 * N - 1) / (3 * s))).filter (fun b => s < b.minFac),\n        (ArithmeticFunction.moebius b : ℝ)) ≤ 0",
+ "plain_statement": {
+  "zh": "对充分大的偶数 N 与满足 s⁵ ≤ N < s⁶ 的素数 s，证明薄片 N/(3s) < b < 2N/(3s) 内所有最小素因子大于 s 的整数 b 的 Möbius 和 ≤ 0。",
+  "en": "For all sufficiently large even N and every prime s with s⁵ ≤ N < s⁶, prove that the Möbius sum over integers b in the slab N/(3s) < b < 2N/(3s) whose least prime factor exceeds s is at most 0."
+ },
+ "brief": {
+  "zh": "待证；若成立，父题 L-goldbach-rough-mobius-least-factor-strip 的逐 s 负部即可从按 p 求和换成按粗糙商 b 求和并带上符号。写 N−p=s·b，纤维上 μ(N−p)=−μ(b)（见 PR #8310 登记的 L-goldbach-moebius-least-factor-fibre），每层负部为 −Σ_b μ(b)·[N−sb 素数]；本条只负责纯算术的符号 Σ_b μ(b) ≤ 0。已穷举验证：约 2640 万个 (N,s)（s ≤ 17 取遍全部偶数 N，s = 19、23、29、31 抽样）全部严格为负，零例外；另在 s = 71、107（N = 2³⁴）上精确计算 M_s = −154148、−242142，同样为负（s ≥ 37 目前只有这两个精确点）。文献：Alladi 1982（J. Number Theory 14, 86–98）研究 M(x,y)=Σ_{p(n)>y,n≤x} μ(n) 并给出 M(x,y) ~ x ρ′(α)/log y；arXiv:2611.41891 定理 1.1 给出 1.9 ≤ y ≤ x 的定量界 M(x,y) = x ρ′(α)/log y + y/log y + r，|r| ≤ C·x/(log y)²。本条是两端之差；按 N=2³⁴、s=71 的实测 |M_s| = 154148，信号比该误差界（x₁/(log y)² ≈ 4.4×10⁶）小约 29 倍，需二阶估计或直接按薄片论证。攻击切入口：薄片内 ω(b) ≤ 4，按 k=1..4 拆成四族素数元组和，比较 R₂+R₄ 与 R₁+R₃。假设说明：Even N 不是多余假设——穷举只覆盖偶数 N，去掉后奇数 N 没有实测支撑；误差条 (B) 更必须有它（奇数 N 时 s ≥ 3 且 b 为奇数，故 N−sb 是大于 2 的偶数，A_s 恒为 0 而主项 κ·M_s 非零，命题会假）。",
+  "en": "To prove; if true, the per-s negative part of the parent L-goldbach-rough-mobius-least-factor-strip can be reindexed from p to the rough cofactor b and carries a sign. Write N−p=s·b; on the fibre μ(N−p)=−μ(b) (see L-goldbach-moebius-least-factor-fibre, registered in PR #8310), so the negative part of a layer is −Σ_b μ(b)·[N−sb prime]; this task supplies only the arithmetic sign Σ_b μ(b) ≤ 0. Exhaustively checked: about 26.4 million pairs (N,s) (all even N for s ≤ 17, sampled for s = 19, 23, 29, 31) are strictly negative, with no exception; at s = 71 and 107 (N = 2³⁴) the exact values are M_s = −154148 and −242142, also negative (for s ≥ 37 these two are currently the only exact points). Literature: Alladi 1982 (J. Number Theory 14, 86–98) studies M(x,y)=Σ_{p(n)>y,n≤x} μ(n) with M(x,y) ~ x ρ′(α)/log y; arXiv:2611.41891 Theorem 1.1 gives the quantitative bound M(x,y) = x ρ′(α)/log y + y/log y + r with |r| ≤ C·x/(log y)² for 1.9 ≤ y ≤ x. The present statement is a difference of two such sums; with the measured |M_s| = 154148 at N=2³⁴, s=71, the signal is about 29 times smaller than that error bound (x₁/(log y)² ≈ 4.4×10⁶), so a second-order estimate or a direct slab argument is required. Attack route: ω(b) ≤ 4 on the slab, split into the four prime-tuple families k=1..4 and compare R₂+R₄ with R₁+R₃. Hypothesis note: Even N is not superfluous — the sweep covers even N only, so dropping it would leave odd N unsupported; the error task (B) requires it outright (for odd N one has s ≥ 3 and b odd, so N−sb is an even number greater than 2, A_s vanishes identically while the main term κ·M_s does not, and the statement would be false)."
+ },
+ "source": "https://arxiv.org/abs/2611.41891",
+ "program": "correlation",
+ "parallel": true,
+ "assumptions": [],
+ "depends_on": [],
+ "role": "lemma",
+ "imports": [],
+ "track": "rough-fifth-parity",
+ "challenge_only": false,
+ "claims_closed": false
+}
