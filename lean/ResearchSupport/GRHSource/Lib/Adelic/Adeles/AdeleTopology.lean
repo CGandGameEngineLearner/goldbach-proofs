@@ -1,5 +1,17 @@
+/-
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Levent Alpöge, Luke Sernau, Anthropic contributors
+-/
+
+import Mathlib.RingTheory.Henselian
+import Mathlib.Topology.Algebra.Group.SubmonoidClosure
+import Mathlib.Topology.Algebra.Valued.LocallyCompact
+import Mathlib.Topology.UniformSpace.Uniformizable
 import ResearchSupport.GRHSource.Lib.Adelic.Adeles.CoprimeValuation
 import ResearchSupport.GRHSource.Lib.General.Analysis.OstrowskiTaussky
+
+-- Adapted for Lean Pool from lsernau/grh-lean, compact edition (72fead1).
 
 /-! Part of: Adeles of a number field: base change, discreteness and compact quotient, modulus
 (known result; see Lib.Adelic.Adeles.IdeleHilbert90).
@@ -7,10 +19,12 @@ import ResearchSupport.GRHSource.Lib.General.Analysis.OstrowskiTaussky
 This file: Topology of completions and finite adeles: local compactness, density of field,
 conjugation. -/
 
+@[expose] public section
+
+namespace GRH
+
 open Nat Set Fact IsIntegralClosure IsLocalRing NumberField RestrictedProduct Valued WithZero
   WithZeroTopology IsDedekindDomain.HeightOneSpectrum integer
-
-attribute [-simp] multiplicity_eq_one_of_not_finiteMultiplicity
 
 variable {E : Type*} [Field E] [NumberField E] (w : FinPlace E) (x : 𝔸f E) {a : 𝓞 E}
 
@@ -28,17 +42,24 @@ lemma isOpen_v_lt γ : IsOpen {x : LocField w | v x < γ} := isOpen_lt continuou
 lemma exists_int_approx (x : LocInt w) n : ∃ a : 𝓞 E, v (algebraMap E _ a - x.1) < exp n := by
   have ⟨y, hy, h⟩ := (w.denseRange_algebraMap E).exists_mem_open (((isOpen_v_lt w (exp n)).preimage
     (continuous_sub_right ↑x)).inter (isOpen_integer _)) ⟨x, by aesop⟩
-  peel w.exists_valuation_sub_lt_of_integer ((v_algebraMap_eq_valuation _).ge.trans h) (expEquiv _)
-  simpa using v.map_add_lt ((v_algebraMap_eq_valuation _).substr this) hy
+  obtain ⟨a, close⟩ :=
+    w.exists_valuation_sub_lt_of_integer ((v_algebraMap_eq_valuation _).ge.trans h) (expEquiv _)
+  exact ⟨a, by simpa using v.map_add_lt ((v_algebraMap_eq_valuation _).substr close) hy⟩
 
 lemma algebraMap_ResField_surjective : (⇑(algebraMap (𝓞 E) (ResField w))).Surjective := Quot.ind
     (exists_int_approx w · 0 |>.imp fun _ ↦ residue_eq_iff_valuation_sub_lt_one.2)
 
-lemma card_ResField : .card (ResField w) = w.q := card_congr
-    (RingHom.quotientKerEquivOfSurjective (algebraMap_ResField_surjective w)).1 ▸ by rcongr; simp
+lemma card_ResField : .card (ResField w) = w.q := by
+  have kernel : RingHom.ker (algebraMap (𝓞 E) (ResField w)) = w.asIdeal := by
+    ext a
+    exact algebraMap_ResField_eq_zero
+  calc
+    _ = Nat.card (𝓞 E ⧸ RingHom.ker (algebraMap (𝓞 E) (ResField w))) :=
+      (card_congr (RingHom.quotientKerEquivOfSurjective (algebraMap_ResField_surjective w)).1).symm
+    _ = _ := by rw [kernel, ← Ideal.absNorm_eq_natCard]
 
 instance instFiniteResField : Finite (ResField w) :=
-  finite_of_card_ne_zero (by simp [card_ResField])
+  finite_of_card_ne_zero (by rw [card_ResField]; exact (zero_lt_one.trans w.one_lt_q).ne')
 
 instance : ProperSpace (LocField w) :=
     properSpace_iff_completeSpace_and_isDiscreteValuationRing_integer_and_finite_residueField.2
@@ -57,17 +78,28 @@ deriving instance PolishSpace for LocField
 instance (priority := low) : Countable E := (integralBasis E).1.injective.countable
 
 instance : Countable (FinPlace E) := .of_preimage_singleton
-    (Ideal.finite_setOfPred_absNorm_eq · |>.countable.preimage asIdeal_injective)
+    (Ring.HasFiniteQuotients.finite_absNorm_eq · |>.countable.preimage asIdeal_injective)
 
 instance : Fact (∀ w : FinPlace E, IsOpen (LocInt w).carrier) := ⟨(isOpen_integer <| LocField ·)⟩
 
 deriving instance T0Space, LocallyCompactSpace for 𝔸f E
 
-lemma isCompact_Ô :
-    IsCompact (Ô E : Set (𝔸f E)) := (Set.ext fun _ ↦ mem_Ô).substr ((range_structureMap ..).subst
-    (isCompact_range (X := ∀ w, LocInt w) isEmbedding_structureMap.continuous))
+lemma isCompact_Ô : IsCompact (Ô E : Set (𝔸f E)) := by
+  let embed : (∀ w : FinPlace E, LocInt w) → 𝔸f E :=
+    structureMap (fun w ↦ LocField w) (fun w ↦ LocInt w) Filter.cofinite
+  let : ∀ w : FinPlace E, CompactSpace (LocInt w) := compactSpace_LocInt
+  have compact := isCompact_range (f := embed) isEmbedding_structureMap.continuous
+  have range_eq : Set.range embed = (Ô E : Set (𝔸f E)) := by
+    change Set.range (structureMap _ _ _) = _
+    rw [range_structureMap]
+    exact Set.ext fun _ ↦ mem_Ô.symm
+  rwa [range_eq] at compact
 
-lemma isOpen_Ô : IsOpen (Ô E : Set (𝔸f E)) := (Set.ext fun _ ↦ mem_Ô).substr (isOpen_forall_mem out)
+lemma isOpen_Ô : IsOpen (Ô E : Set (𝔸f E)) := by
+  have openSet : IsOpen {a : 𝔸f E | ∀ w : FinPlace E, a w ∈ LocInt w} := isOpen_forall_mem out
+  convert openSet using 1
+  ext x
+  exact mem_Ô
 
 @[fun_prop] lemma continuous_evalAt : Continuous (evalAt w) := continuous_eval w
 
@@ -118,12 +150,14 @@ element of O_E (Chinese remainder theorem). -/
 lemma exists_dvd_sub_algebraMap (h : a ≠ 0) x : ∃ b,
   algebraMap _ (Ô E) a ∣ algebraMap (𝓞 E) _ b - x := by
   choose c A using (exists_int_approx _ ⟨_, mem_Ô.1 x.2 ·⟩ _)
-  peel IsDedekindDomain.exists_forall_sub_mem_ideal (s := (Ideal.finite_factors (I := .span {a})
-    (by simpa)).toFinset) asIdeal _ (by simp [prime]) (by grind +extAll) (c ·)
+  obtain ⟨b, hb⟩ := IsDedekindDomain.exists_forall_sub_mem_ideal
+    (s := (Ideal.finite_factors (I := .span {a}) (by simpa)).toFinset)
+    asIdeal _ (by simp [prime]) (by grind +extAll) (c ·)
+  refine ⟨b, ?_⟩
   simpa [dvd_def, Subtype.ext_iff, exists_eq_mul_iff_v_le, intValuation_eq_exp_neg_multiplicity, h,
     valuation_of_algebraMap] using! fun w ↦
     v.map_add_le (A w).le ((v_algebraMap_eq_intValuation (_ - _)).substr
-    ((intValuation_le_pow_iff_mem ..).2 (by_cases (this w)
+    ((intValuation_le_pow_iff_mem ..).2 (by_cases (hb w)
       (by simp_all [multiplicity_eq_zero_of_not_dvd]))))
 
 lemma dense_Ô : DenseRange (algebraMap (𝓞 E) (Ô E)) := fun x ↦ by
@@ -159,3 +193,5 @@ instance : ContinuousStar (𝔸f E) := ⟨continuous_adeleMap _⟩
 @[simp] lemma star_toAdele [PlaceEmbedding E] : star (toAdele x) = star x := by aesop
 
 lemma star_mem_Ô {x} (h : x ∈ Ô E) : star x ∈ Ô E := by simp_all [mem_Ô]
+
+end GRH

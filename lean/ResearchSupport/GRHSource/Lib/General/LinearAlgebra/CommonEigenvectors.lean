@@ -85,9 +85,19 @@ lemma exists_homogenization {ι R N} [CommRing R] {F} (c : @MvPolynomial.IsHomog
 variable {k : Type*} {W ι} [Field k] [IsAlgClosed k] [AddCommGroup W] [Module k W] (φ : ι → End k W)
   {S : Submodule k W} [Module.Finite k S]
 
+private lemma exists_max_image_finite {α β : Type*} [LinearOrder β] {P : α → Prop}
+    (hfin : Set.Finite {x | P x}) (hne : ∃ x, P x) (g : α → β) :
+    ∃ x, P x ∧ ∀ y, P y → g y ≤ g x := by
+  classical
+  haveI : Fintype {x // P x} := hfin.fintype
+  haveI : Nonempty {x // P x} := hne.elim fun x hx => ⟨⟨x, hx⟩⟩
+  obtain ⟨x, -, hmax⟩ := Finset.exists_max_image (Finset.univ : Finset {x // P x})
+    (fun z : {x // P x} => g z.1) Finset.univ_nonempty
+  exact ⟨x.1, x.2, fun y hy => hmax ⟨y, hy⟩ (Finset.mem_univ _)⟩
+
 lemma exists_antitone_of_swap {α N} [LinearOrder α] (f : Fin N → α) (P : Equiv.Perm _ → _)
     (h0 : ∃ σ, P σ) (h : ∀ σ i j, i ⋖ j → f (σ i) < f (σ j) → P σ → P (σ * .swap i j)) :
-    ∃ σ, P σ ∧ Antitone (f ∘ σ) := (Set.exists_max_image P (toLex <| f ∘ ·) Subtype.finite h0).imp
+    ∃ σ, P σ ∧ Antitone (f ∘ σ) := (exists_max_image_finite (P := P) Subtype.finite h0 (toLex <| f ∘ ·)).imp
     fun σ ⟨M, m⟩ ↦ ⟨M, (antitone_iff_forall_covBy _).2 fun i _ c ↦ not_lt.1
     (h σ _ _ c · M |> m _ |>.not_gt ⟨i, by simp_all [Equiv.swap_apply_def]; grind [CovBy]⟩)⟩
 

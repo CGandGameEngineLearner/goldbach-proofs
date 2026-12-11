@@ -1,4 +1,14 @@
+/-
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Levent Alpöge, Luke Sernau, Anthropic contributors
+-/
+
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
+import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
 import ResearchSupport.GRHSource.Lib.GaloisRep.Pseudocharacter.SemisimpleReps
+
+-- Adapted for Lean Pool from lsernau/grh-lean, compact edition (72fead1).
 
 /-! Known result: pseudocharacters, Brauer–Nesbitt, Clifford, and the fact that compact subgroups of
 GL_n stabilise a lattice. The hypothesis of `exists_rep_of_pseudo` asks for all polynomial
@@ -15,6 +25,10 @@ characteristic zero. Functions obeying all trace identities are traces of semisi
 representations. det(1 - cN) as product over eigenvalues. A vanishing finite sum descends along a
 map, weighted by fibre sizes. -/
 
+@[expose] public section
+
+namespace GRH
+
 section
 
 variable {k G m : Type} [Field k] [Group G] [Fintype m] (μ : G →* kˣ) (R : G →* GL m k)
@@ -25,7 +39,17 @@ noncomputable abbrev twistByChar := MonoidHom.mk' (fun g ↦ μ g • R g) (by a
         smul_mul_smul))
 
 lemma IsTraceNondeg.twist {R : G →* GL m k} (h : IsTraceNondeg R) μ :
-  IsTraceNondeg (twistByChar μ R) := by simp_all [IsTraceNondeg, Submodule.mem_span, Units.smul_def]
+  IsTraceNondeg (twistByChar μ R) := by
+  intro x hx traceZero
+  apply h x
+  · apply (Submodule.span_le.mpr ?_) hx
+    rintro _ ⟨g, rfl⟩
+    change (μ g : k) • (R g).1 ∈ _
+    exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self g))
+  · intro g
+    have scaled : (μ g : k) * (x * (R g).1).trace = 0 := by
+      simpa [twistByChar, Units.smul_def, Matrix.mul_smul] using traceZero g
+    exact (mul_eq_zero.mp scaled).resolve_left (Units.ne_zero (μ g))
 
 /-- Over algebraically closed k of characteristic 0, let r₀, r₁ be semisimple of rank n+t with
 tr r₀ − Σψ₀ⱼ = tr r₁ − Σψ₁ⱼ, no character ψ₀ᵢ being a ψ₁ⱼ. Then some semisimple s of rank n
@@ -106,11 +130,25 @@ lemma isApproximatingMonoid_of_mem_closure (hf : f ≠ 0) (h : f ∈ uniformClos
   ∀ i, T (y i) = p.2 i • y i) → p ∈ N := (Function.ne_iff.1 hf).elim fun z (o : _ ≠ 0) ↦ by
   choose s a y b using Subtype.forall'.1 (by
     simpa [mem_span_set', mem_uniformClosure, ↓← Pi.sub_apply] using smul_mem _ (f z)⁻¹ h)
-  refine ⟨s, _, .topologicalClosure ⟨⟨_, (·.rec fun T _ ↦ .imp' (· * T) (by simp_all [mul_smul]))⟩,
-    .intro 1 (by simp)⟩, ⟨isClosed_closure, tendstoUniformly_iff.2 (eventually_lt_atBot ⟨·, ·⟩
+  let operators : Submonoid (K × ((Σ η, Fin (s η)) → K)) :=
+    { carrier := {p | ∃ T : End K (ι → K), (∀ u r, (∀ x, ‖u x‖ ≤ r) → ∀ x, ‖T u x‖ ≤ r) ∧
+        T f = p.1 • f ∧ ∀ i, T (y i.1 i.2) = p.2 i • y i.1 i.2}
+      one_mem' := ⟨1, by simp⟩
+      mul_mem' := by
+        rintro p q ⟨T, hT, hf, hy⟩ ⟨U, hU, h'f, h'y⟩
+        refine ⟨T * U, fun u r hu ↦ hT _ r (hU _ r hu), ?_, ?_⟩
+        · change T (U f) = (p.1 * q.1) • f
+          rw [h'f, map_smul, hf, smul_comm q.1 p.1, mul_smul]
+        · intro i
+          change T (U (y i.1 i.2)) = (p.2 i * q.2 i) • (y i.1 i.2 : ι → K)
+          rw [h'y, map_smul, hy, smul_comm (q.2 i) (p.2 i), mul_smul] }
+  refine ⟨s, _, operators.topologicalClosure,
+    ⟨isClosed_closure, tendstoUniformly_iff.2 (eventually_lt_atBot ⟨·, ·⟩
     |>.mono fun η e p ↦ (le_on_closure (by rintro q ⟨T, t, _, v⟩; simpa [v ⟨η, _⟩, *,
     ← dist_eq_norm, mul_comm, ← mul_assoc] using t _ _ (b η) z) ?_ ?_ p.2).trans_lt e)⟩,
-    (·.rec y), subset_closure⟩ <;> fun_prop
+    (fun i : Σ η, Fin (s η) ↦ y i.1 i.2), fun p hp ↦
+      (subset_closure : operators.carrier ⊆ closure operators.carrier) hp⟩ <;>
+    fun_prop
 
 attribute [local simp] Multiset.esymm det_apply DFunLike.ext_iff Finsupp.sum lift_apply
   Function.comp_def mul_assoc Prod.fst_prod Prod.snd_prod eval_monomial mul_sum Finsupp.prod
@@ -131,8 +169,11 @@ lemma eval_newtonPoly (s : Multiset k) : ∀ j, eval (fun m ↦ (s.map (· ^ m))
   j := have (a : k) p j : ∀ m, eval (fun m ↦ a ^ m + p m) (newtonPoly j.succ m) = eval p (newtonPoly
     j.succ m + j • a • newtonPoly j m + a ^ m • newtonPoly j 1) ∧ (newtonPoly j.succ
     m).constantCoeff = (0 : k) := by induction j with (simp_all [newtonPoly]; grind)
-  by induction s using Multiset.induction with rintro ⟨⟩ <;> simp! [*, this 0 0, newtonPoly.eq_1 0,
-    Multiset.sum_map_mul_left, Multiset.powersetCard_zero_right] <;> ring
+  by
+    induction s using Multiset.induction <;> rintro (_ | j) <;>
+      simp! [*, this 0 0, newtonPoly.eq_1 0, Multiset.sum_map_mul_left,
+        Multiset.powersetCard_zero_right]
+    ring
 
 /-- Pseudo-representations (Procesi, Taylor): over an algebraically closed field k of characteristic
 0, a function T: G → k satisfying every polynomial identity that holds among traces of homomorphisms
@@ -148,26 +189,57 @@ lemma exists_rep_of_pseudo [IsAlgClosed k] [CharZero k] {T} (h : ∀ B, (∀ x :
   have : I.IsTwoSided := ⟨by aesop⟩
   let τ : _ ⧸ I →ₗ[k] _ := liftQ _ t (mul_one · ▸ congr($(·) 1))
   have hN l : ∀ x, (∀ m, x ^ m.succ = l ^ m • x) → ∃ j : ℕ, τ x = j * l := mk_surjective.forall.2
-    fun x _ ↦ have e j : ∀ m, (newtonPoly j.succ m.succ).eval (τ <| x ^ ·) =
-      l ^ m * ∏ i ∈ range (j + 1), (τ x - i * l) := by induction j with simp_all [newtonPoly,
-      prod_range_succ] <;> grind [‹∀ _, _› 0]
-    by grind [e (Fintype.card n) 0 ▸ eval_rename (x ^ ·) t _ ▸ h _ (by simp [eval_rename,
-      eval_newtonPoly, trace_pow_eq_sum_roots, card_roots_eq_natDegree]), prod_eq_zero_iff]
+    fun x hx ↦
+      let a := Ideal.Quotient.mk I x
+      let values (m : ℕ) := τ (a ^ m)
+      have sequence (m : ℕ) : values m.succ = l ^ m * τ a := by
+        change τ (a ^ m.succ) = _
+        rw [hx m, map_smul, smul_eq_mul]
+      have e j : ∀ m, (newtonPoly j.succ m.succ).eval values =
+          l ^ m * ∏ i ∈ range (j + 1), (τ a - i * l) := by
+        induction j with
+        | zero =>
+          intro m
+          change eval values (X m.succ * 1 - (0 : ℕ) • 1) = _
+          simp [sequence]
+        | succ j ih =>
+          intro m
+          change eval values (X m.succ * newtonPoly j.succ 1 -
+            j.succ • newtonPoly j.succ (m.succ + 1)) = _
+          simp only [map_sub, map_mul, eval_X, nsmul_eq_mul]
+          rw [sequence, ih 0, ih m.succ, prod_range_succ]
+          simp only [pow_zero, one_mul, pow_succ, Nat.cast_succ, map_add, map_one, map_natCast]
+          simp only [prod_range_succ]
+          push_cast
+          ring
+      by
+        grind [e (Fintype.card n) 0 ▸ eval_rename (x ^ ·) t _ ▸ h _ (by
+          simp [eval_rename, eval_newtonPoly, trace_pow_eq_sum_roots, card_roots_eq_natDegree]),
+          prod_eq_zero_iff]
   have : Module.Finite k (_ ⧸ I) :=
     rank_lt_aleph0_iff.1 (.trans' Cardinal.natCast_lt_aleph0 (not_le.1
     ((le_rank_iff.trans mk_surjective.comp_left.exists).not.2 (·.rec fun (s : Fin (Module.finrank k
     (Matrix n n k) + 1) → _) l ↦ minors_eq_zero_iff.1 (fun b ↦
     by simpa using! h (of (X <| s · * b ·))ᵀ.det (by simpa using! minors_eq_zero_iff.2 (mt
-    (·.of_comp (pi (traceLinearMap n k k ∘ₗ mulRight k ·)) |>.fintype_card_le_finrank) (by simpa
-    using .refl)) <| · ∘ b)) ((l.map' _ (ker_liftQ_eq_bot' _ _ rfl)).map' (ltoFun ..)
+    (·.of_comp (pi (traceLinearMap n k k ∘ₗ mulRight k ·)) |>.fintype_card_le_finrank)
+      (by simp)) <| · ∘ b)) ((l.map' _ (ker_liftQ_eq_bot' _ _ rfl)).map' (ltoFun ..)
       (by aesop))))))
-  choose _ _ _ s f _ u _ using exists_wedderburn (k := k) ((mk I).1.comp (of ..))
+  choose size dim dim_nonzero s f matrix_nonzero u f_apply using
+    exists_wedderburn (k := k) ((mk I).1.comp (of ..))
     (.id G) (mk_surjective.forall.2 fun x _ _ ↦ eq_zero_iff_mem.2 (by
     ext; simpa using! hN 0 ↑(x * _) (by cases · with simp_all [pow_succ', ← mul_assoc])))
-  peel exists_rep_of_trace u (τ ∘ₗ f) (by simpa using fun x y ↦ (f x).ind₂ c (f y)) (by
-    simpa using hN 1 _ <| by simp [isIdempotentElem_map_piMatrixUnit f · |>.pow_succ_eq])
-      (by simpa using! (h (X 1 - ∑ _ : n, 1):))
-  simp_all; show t _ = _; aesop
+  obtain ⟨representation, nondegenerate, eqTrace⟩ :=
+    exists_rep_of_trace u (τ ∘ₗ f) (by simpa using fun x y ↦ (f x).ind₂ c (f y)) (by
+      simpa using hN 1 _ <| by simp [isIdempotentElem_map_piMatrixUnit f · |>.pow_succ_eq])
+        (by simpa using! (h (X 1 - ∑ _ : n, 1):))
+  refine ⟨representation, nondegenerate, ?_⟩
+  intro g
+  rw [eqTrace, LinearMap.comp_apply]
+  change τ (f (s g)) = T g
+  rw [f_apply]
+  change τ (Ideal.Quotient.mk I (MonoidAlgebra.of k G g)) = T g
+  change t (MonoidAlgebra.of k G g) = T g
+  simp [t]
 
 /-- Given `IsApproximatingMonoid` s c N and continuous r_x, suppose for each g a proper filter on N
 has first coordinate eventually in a complete L, second tending to (tr r_x(g))_x. Then (tr R(g), (tr
@@ -194,5 +266,30 @@ lemma finsum_image_eq_zero_of_fibers {T C S} (hS : S.Finite) ψ {G : T → ℂ} 
   C → ℂ} {D} (h₀ : ∑ᶠ t ∈ S, G t =
   0) (hN : ∀ t ∈ S, F (ψ t) / Nat.card {s ∈ S | ψ s = ψ t} = G t / D) : ∑ᶠ c ∈ ψ '' S, F c = 0 := by
   lift S to Finset T using hS; rw_mod_cast [finsum_mem_finset_eq_sum] at *
-  rw [S.sum_image', ← S.sum_div, h₀, zero_div D]
-  intros; rw [Finset.sum_eq_card_nsmul, nsmul_eq_mul, mul_div_cancel₀] <;> simp_all [← hN]; tauto
+  have fiberCard (t : T) :
+      Nat.card {s : T | s ∈ (S : Set T) ∧ ψ s = ψ t} =
+        (S.filter (fun j ↦ ψ j = ψ t)).card := by
+    have equality : {s : T | s ∈ (S : Set T) ∧ ψ s = ψ t} =
+        (S.filter (fun j ↦ ψ j = ψ t) : Set T) := by
+      ext j
+      simp
+    rw [equality]
+    exact Set.ncard_coe_finset _
+  have fibers (t : T) (ht : t ∈ S) :
+      F (ψ t) / (S.filter (fun j ↦ ψ j = ψ t)).card = G t / D := by
+    convert hN t ht using 2
+    exact congrArg ((↑) : ℕ → ℂ) (fiberCard t).symm
+  rw [S.sum_image' (fun j ↦ G j / D), ← S.sum_div, h₀, zero_div D]
+  intro i hi
+  have nonempty : (S.filter (fun j ↦ ψ j = ψ i)).Nonempty :=
+    ⟨i, Finset.mem_filter.mpr ⟨hi, rfl⟩⟩
+  have nonzero : ((S.filter (fun j ↦ ψ j = ψ i)).card : ℂ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Finset.card_ne_zero.mpr nonempty)
+  rw [Finset.sum_eq_card_nsmul (b := F (ψ i) / (S.filter (fun j ↦ ψ j = ψ i)).card),
+    nsmul_eq_mul, mul_div_cancel₀ _ nonzero]
+  intro j hj
+  rcases Finset.mem_filter.mp hj with ⟨hj, eq⟩
+  simpa only [eq] using (fibers j hj).symm
+
+end GRH
+
