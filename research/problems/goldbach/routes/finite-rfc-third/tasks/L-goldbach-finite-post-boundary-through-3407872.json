@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-finite-post-boundary-through-3407872",
+  "statement": "∀ n : ℕ, 4 * 10^18 + 3145730 ≤ n → n < 4 * 10^18 + 3407874 → 2 ∣ n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = n",
+  "plain_statement": {
+    "zh": "在 C+3145730 至 C+3407872 的 131,072 个偶数上验证哥德巴赫，C=4·10¹⁸",
+    "en": "Verify Goldbach for the 131,072 even numbers at offsets 3145730 to 3407872 above 4·10¹⁸"
+  },
+  "brief": {
+    "zh": "待验收。独立区块记录从 C+3145728 推进到 C+3407872。打包筛推进到除数 2..1860、窗宽 3435000（< 1861²）。97 个锚点中 96 个继承 F13 的完整偏移池（含 F12/F11/F10/F08/F04/F05/F06/F07 偏移与 F02 的 21 个 ≤18249 偏移，经 F13 的 anchors_prime 传递复用）；新锚点 1 个（1223，覆盖继承池漏掉的 1 个目标），附全新 Lucas 证书。内核 decide 复核全部周期掩码、目标位图与锚点界。回放脚本独立复算 5 个 p−1 分解并核对 SHA-256 见证表。[回放](replay3407872.py)",
+    "en": "Open. The separate-block record extends from C+3145728 to C+3407872. The packed sieve runs through divisor 1860 over width 3435000 (< 1861^2). Of the 97 anchors, 96 are inherited (the complete F13 offset pool, itself containing the F12, F11, F10, F08, F04, F05, F06 and F07 offsets and the 21 F02 offsets at most 18249), reusing primality through the imported anchors_prime theorem; one fresh anchor (1223) covers the single target the inherited pool misses, with a fresh Lucas chain. The kernel re-checks every period mask, the target bitmap and the anchor bound. A standalone replay re-derives 5 factorisations of p-1 and matches the SHA-256 witness table. [Replay](replay3407872.py)"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/README.md",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-finite-post-boundary-through-3145728"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.FinitePostBoundaryThrough3145728"
+  ]
+}
