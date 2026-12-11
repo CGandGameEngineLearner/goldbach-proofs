@@ -1,0 +1,25 @@
+{
+  "id": "L-sieve-parity-moving-residue-kloosterman-envelope",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-sieve-parity-kloosterman-general-weil-bound",
+    "L-sieve-parity-bessel-kuznetsov-transform-decay"
+  ],
+  "imports": [
+    "Conjectures.SieveParity.KloostermanGeneralWeilBound",
+    "Conjectures.SieveParity.BesselKuznetsovTransformDecay"
+  ],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
+  "statement": "∀ (Φ : ℝ → ℝ) (C₁ C₂ : ℝ), 0 < C₁ → 0 < C₂ → (∀ y : ℝ, 0 < y → y ≤ 1 → |Φ y| ≤ C₁ * y ^ 2) → (∀ y : ℝ, 1 ≤ y → |Φ y| ≤ C₂ * y ^ (-(1 / 2 : ℝ))) → ∃ C : ℝ, 0 < C ∧ ∀ (q m n : ℕ), 1 ≤ q → 1 ≤ m → 1 ≤ n → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ∑' r : ℕ, (if r = 0 then (0 : ℝ) else (‖kl m n (r * q)‖ / ((r * q : ℕ) : ℝ)) * |Φ (4 * Real.pi * Real.sqrt ((m * n : ℕ) : ℝ) / ((r * q : ℕ) : ℝ))|) ≤ C * ((Nat.divisors q).card : ℝ) * ((Nat.divisors (Nat.gcd m n)).card : ℝ) * (1 + ((m * n : ℕ) : ℝ) ^ (1 / 4 : ℝ) / (q : ℝ)) * (Real.log (2 + ((q * m * n : ℕ) : ℝ))) ^ 2",
+  "plain_statement": {
+    "zh": "移动余数（m ≠ n）且无互素假设的固定级 Kuznetsov 几何边 Kloosterman 和包络界",
+    "en": "Fixed-level Kuznetsov geometric-side Kloosterman envelope for the moving residue (m ≠ n) without coprimality hypotheses"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 解析引理。色散法在固定级 q 上套 Kuznetsov 公式时，几何边出现的是 S(m,n;rq) 而非对角 S(m,m;rq)：第二个频率就是移动余数 a（可与 q 互素但远大于 q），第一个频率 h 也不必与 q 互素。本题在完全去掉互素假设的前提下给出定量包络 Σ_r ‖S(m,n;rq)‖/(rq)·|Φ(4π√(mn)/(rq))| ≪ τ(q)τ((m,n))(1+(mn)^{1/4}/q)log²(2+qmn)，并在 m=n、(m,q)=1 时精确退化回已证的 `L-sieve-parity-kuznetsov-geometric-second-moment`（同样的 τ(q)τ(m)(1+√m/q)log² 界）。攻击方法：代入已证的一般模 Weil 界 ‖S(m,n;rq)‖ ≤ τ(rq)√((m,n,rq)rq)，用 (m,n,rq) ∣ (m,n) 拆出 √(m,n)；对 √((m,n,r)) 用除数开关 √((m,n,r)) ≤ Σ_{d|(m,n), d|r}√d 把它吸收进 τ((m,n))（关键恒等式 Σ_{d|g}τ(d)/√d ≪ τ(g)），再在 rq = 4π√(mn) 处切分：小 y 段用 |Φ(y)| ≤ C₁y² 得到绝对收敛尾，大 y 段用 |Φ(y)| ≤ C₂y^{-1/2} 抵消 1/√(rq)，两段都给出 (mn)^{1/4}/q，再用 Σ_{r≤R}τ(rq) ≪ τ(q)R log R 收口。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib analytic lemma. When the dispersion method applies the Kuznetsov formula at fixed level q, the geometric side contains S(m,n;rq), not the diagonal S(m,m;rq): the second frequency is the moving residue a (coprime to q but possibly much larger than q) and the first frequency h need not be coprime to q. This task proves the quantitative envelope Σ_r ‖S(m,n;rq)‖/(rq)·|Φ(4π√(mn)/(rq))| ≪ τ(q)τ((m,n))(1+(mn)^{1/4}/q)log²(2+qmn) with no coprimality assumption at all, and for m=n with (m,q)=1 it specializes exactly to the already verified `L-sieve-parity-kuznetsov-geometric-second-moment` (same τ(q)τ(m)(1+√m/q)log² bound). Attack: substitute the verified general-modulus Weil bound ‖S(m,n;rq)‖ ≤ τ(rq)√((m,n,rq)rq) and use (m,n,rq) ∣ (m,n); absorb √((m,n,r)) into τ((m,n)) by the divisor switch √((m,n,r)) ≤ Σ_{d|(m,n), d|r}√d (key estimate Σ_{d|g}τ(d)/√d ≪ τ(g)); split at rq = 4π√(mn), using |Φ(y)| ≤ C₁y² for the absolutely convergent tail and |Φ(y)| ≤ C₂y^{-1/2} in the bulk to cancel 1/√(rq); both pieces give (mn)^{1/4}/q, and Σ_{r≤R}τ(rq) ≪ τ(q)R log R closes the sum. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}
