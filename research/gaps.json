@@ -28294,6 +28294,50 @@
       "route_source": "rh-moving-weights"
     },
     {
+      "id": "L-goldbach-blue-damped-moment-pointwise-floor",
+      "statement": "∀ k : ℕ, 2 ≤ k → -(1/64 : ℝ) ≤ (-1/4 : ℝ)^k",
+      "plain_statement": {
+        "zh": "蓝队 · 阻尼矩的逐点下界（k ≥ 2）",
+        "en": "Blue · Pointwise floor for the damped moment (k >= 2)"
+      },
+      "imports": [],
+      "program": "correlation",
+      "brief": {
+        "zh": "待证。对每个 k ≥ 2，证明 (−1/4)^k ≥ −1/64。这是阻尼 Liouville 矩分解的逐点界：|(-1/4)^k| = (1/4)^k ≤ (1/4)^3 = 1/64（k ≥ 3），而 k = 2 时 (−1/4)^2 = 1/16 ≥ −1/64。常数 −1/64 在 k ≥ 2 口径下已最优：k = 3 处取等，k = 1 处结论为假。父题 L-goldbach-blue-dyadic-rough-damped-margin 的候选集满足 Ω(N−p) ∈ {1,2,3,4}，因此必须覆盖 Ω = 2。",
+        "en": "To prove. For every k >= 2, show (-1/4)^k >= -1/64. This is the pointwise bound behind the damped Liouville moment decomposition: |(-1/4)^k| = (1/4)^k <= (1/4)^3 = 1/64 for k >= 3, while at k = 2 one has (-1/4)^2 = 1/16 >= -1/64. The constant -1/64 is optimal for k >= 2: equality holds at k = 3 and the claim fails at k = 1. The parent task L-goldbach-blue-dyadic-rough-damped-margin has Omega(N-p) in {1,2,3,4} on its candidate set, so Omega = 2 must be covered."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "parallel": true,
+      "track": "rough-fifth-parity",
+      "role": "lemma",
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BlueDampedMomentPointwiseFloor",
+      "file": "lean/Conjectures/Goldbach/BlueDampedMomentPointwiseFloor.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-blue-damped-moment-two-class-floor",
+      "statement": "∀ (C A B : Finset ℕ) (f : ℕ → ℕ),\n    A ∪ B = C → Disjoint A B →\n    (∀ p ∈ A, f p = 1) →\n    (∀ p ∈ B, 2 ≤ f p) →\n    -(1/4 : ℝ) * (A.card : ℝ) - (1/64 : ℝ) * (B.card : ℝ)\n      ≤ ∑ p ∈ C, (-1/4 : ℝ)^(f p)",
+      "plain_statement": {
+        "zh": "蓝队 · 两类划分下的阻尼矩总下界（B 上只需 f ≥ 2）",
+        "en": "Blue · Total floor for the damped moment over a two-class partition (only f >= 2 on B)"
+      },
+      "imports": [],
+      "program": "correlation",
+      "brief": {
+        "zh": "待证。设 A ∪ B = C 且 A、B 不交，f 在 A 上取 1、在 B 上 ≥ 2。证明 ∑_{p∈C} (−1/4)^{f p} ≥ −|A|/4 − |B|/64。这是把逐点界按两类求和：A 上每项恰为 −1/4，B 上每项不低于 −1/64。界在 A = {0}、B = {1}、f 0 = 1、f 1 = 3 时取等。",
+        "en": "To prove. Let A ∪ B = C with A and B disjoint, f equal to 1 on A and at least 2 on B. Show sum over p in C of (-1/4)^(f p) >= -|A|/4 - |B|/64. This sums the pointwise bound over the two classes: each term on A is exactly -1/4 and each term on B is at least -1/64. Equality holds at A = {0}, B = {1}, f 0 = 1, f 1 = 3."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "parallel": true,
+      "track": "rough-fifth-parity",
+      "role": "lemma",
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BlueDampedMomentTwoClassFloor",
+      "file": "lean/Conjectures/Goldbach/BlueDampedMomentTwoClassFloor.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-blue-dyadic-rough-damped-margin",
       "statement": "by\n  classical\n  exact\n    ∃ δ : ℝ, 0 < δ ∧ ∃ k₀ : ℕ, ∀ k ≥ k₀,\n      let N : ℕ := 2^k\n      let C := (Finset.range N).filter (fun p => p.Prime ∧ N < 3*p ∧ 3*p < 2*N ∧\n      1 < N-p ∧ N < (N-p).minFac^5)\n      (∑ p ∈ C, (-1/4 : ℝ)^ArithmeticFunction.cardFactors (N-p))\n        ≤ -(1/64+δ)*(C.card : ℝ)",
       "plain_statement": {

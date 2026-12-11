@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-blue-damped-moment-pointwise-floor",
+  "statement": "∀ k : ℕ, 2 ≤ k → -(1/64 : ℝ) ≤ (-1/4 : ℝ)^k",
+  "plain_statement": {
+    "zh": "蓝队 · 阻尼矩的逐点下界（k ≥ 2）",
+    "en": "Blue · Pointwise floor for the damped moment (k >= 2)"
+  },
+  "imports": [],
+  "program": "correlation",
+  "brief": {
+    "zh": "待证。对每个 k ≥ 2，证明 (−1/4)^k ≥ −1/64。这是阻尼 Liouville 矩分解的逐点界：|(-1/4)^k| = (1/4)^k ≤ (1/4)^3 = 1/64（k ≥ 3），而 k = 2 时 (−1/4)^2 = 1/16 ≥ −1/64。常数 −1/64 在 k ≥ 2 口径下已最优：k = 3 处取等，k = 1 处结论为假。父题 L-goldbach-blue-dyadic-rough-damped-margin 的候选集满足 Ω(N−p) ∈ {1,2,3,4}，因此必须覆盖 Ω = 2。",
+    "en": "To prove. For every k >= 2, show (-1/4)^k >= -1/64. This is the pointwise bound behind the damped Liouville moment decomposition: |(-1/4)^k| = (1/4)^k <= (1/4)^3 = 1/64 for k >= 3, while at k = 2 one has (-1/4)^2 = 1/16 >= -1/64. The constant -1/64 is optimal for k >= 2: equality holds at k = 3 and the claim fails at k = 1. The parent task L-goldbach-blue-dyadic-rough-damped-margin has Omega(N-p) in {1,2,3,4} on its candidate set, so Omega = 2 must be covered."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+  "parallel": true,
+  "track": "rough-fifth-parity",
+  "role": "lemma",
+  "depends_on": []
+}
