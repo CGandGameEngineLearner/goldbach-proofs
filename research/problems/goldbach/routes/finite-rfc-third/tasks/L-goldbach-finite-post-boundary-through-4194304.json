@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-finite-post-boundary-through-4194304",
+  "statement": "∀ n : ℕ, 4 * 10^18 + 3932162 ≤ n → n < 4 * 10^18 + 4194306 → 2 ∣ n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = n",
+  "plain_statement": {
+    "zh": "在 C+3932162 至 C+4194304 的 131,072 个偶数上验证哥德巴赫，C=4·10¹⁸",
+    "en": "Verify Goldbach for the 131,072 even numbers at offsets 3932162 to 4194304 above 4·10¹⁸"
+  },
+  "brief": {
+    "zh": "待验收。独立区块记录从 C+3932160 推进到 C+4194304。打包筛推进到除数 2..2052、窗宽 4214000（< 2053²）。98 个锚点全部继承 F16 的完整偏移池（含 F15/F14/F13/F12/F11/F10/F08/F04/F05/F06/F07 偏移与 F02 的 21 个 ≤18249 偏移，经 F16 的 anchors_prime 传递复用）；0 个新锚点、0 个新 Lucas 证书——F16 池恰好覆盖本块全部 131,072 个目标（回放独立复筛确认 0 个漏失）。内核 decide 复核全部周期掩码、目标位图与锚点界。回放脚本独立复核锚点池素性并核对 SHA-256 见证表。[回放](replay4194304.py)",
+    "en": "Open. The separate-block record extends from C+3932160 to C+4194304. The packed sieve runs through divisor 2052 over width 4214000 (< 2053^2). All 98 anchors are inherited (the complete F16 offset pool, itself containing the F15, F14, F13, F12, F11, F10, F08, F04, F05, F06 and F07 offsets and the 21 F02 offsets at most 18249), reusing primality through the imported anchors_prime theorem; no fresh anchors and no fresh Lucas certificates are needed, since the F16 pool already covers every target of the block (confirmed by an independent replay sieve). The kernel re-checks every period mask, the target bitmap and the anchor bound. A standalone replay re-checks anchor primality and matches the SHA-256 witness table. [Replay](replay4194304.py)"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/README.md",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-finite-post-boundary-through-3932160"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.FinitePostBoundaryThrough3932160"
+  ]
+}
