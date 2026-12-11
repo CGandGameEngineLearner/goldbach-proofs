@@ -1,0 +1,31 @@
+{
+  "id": "L-goldbach-blue-dyadic-prime-complement-quarter",
+  "statement": "let C := fun N : ℕ => (Finset.range N).filter (fun p => Nat.Prime p ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5); ∃ k₀ : ℕ, ∀ k ≥ k₀, 50 * ((C (2^k)).filter (fun p => Nat.Prime (2^k - p))).card ≥ 13 * (C (2^k)).card",
+  "plain_statement": {
+    "zh": "蓝队 · 二次幂中央粗筛中至少约四分之一的候选带素补",
+    "en": "Blue · At least about a quarter of the central rough candidates at powers of two carry a prime complement"
+  },
+  "brief": {
+    "zh": "待证。取 N=2^k 与中央五次根粗筛候选集 C（p 素数，N<3p<2N，1<N−p，N<(N−p).minFac^5）。要求存在 k₀，使所有 k≥k₀ 的 C 中补数 N−p 为素数者至少占 13/50（= 1/4 + 1/100）份额。这是冻结命题 L-goldbach-blue-dyadic-rough-damped-margin 的奇偶含量：阻尼裕度与 20·a₁+5·a₃+(15/4)·a₄ ≥ (5+64δ)·|C| 等价，其中 a₁ 是素补层；故 a₁ ≥ (1/4+16δ/5)·|C| 即足以给出裕度。之所以要求 13/50 而不是恰好 1/4：恰好 |C|/4 只给出 δ=0（无严格裕度），需要固定比例的超出量才换来 δ>0。观测份额约 0.388（N=10^6 时的份额表），13/50 落在观测值之内且留有余地。期望份额应由经典的逐个偶数 Goldbach 下界 r(N) ≫ N/log²N 给出，但归一化到 |C| 后常数差约两个数量级：现有已证装置只给 ≳0.0029·D(N)·N/log²N 且只对几乎所有 N 成立（BalancedRoughSmallFactorException 的例外集、BlueBalancedRoughLocalSecondMoment 的二阶矩），候选集规模上界只有 BlueRoughFifthUpperMass 的 K=4114。需要的突破是 2^k 中央窗内 Goldbach 表示数的定量下界，或等价的「粗糙候选中素补占比」下界；若能给出偶数 N 的一般形式，本题同样被清空。可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+    "en": "To prove. Set N=2^k and use the central fifth-root rough candidate set C (p prime, N<3p<2N, 1<N-p, N<(N-p).minFac^5). Require one k0 such that for every k>=k0 at least 13/50 (= 1/4 + 1/100) of C has a prime complement N-p. This is the parity content of the frozen proposition L-goldbach-blue-dyadic-rough-damped-margin: the damped margin is equivalent to 20*a1+5*a3+(15/4)*a4 >= (5+64*delta)*|C| with a1 the prime-complement layer, so a1 >= (1/4+16*delta/5)*|C| already delivers the margin. The threshold is 13/50 rather than exactly 1/4 because exactly |C|/4 only yields delta=0; a fixed relative surplus is what turns the margin into a strict delta>0. The observed share is about 0.388 (share table at N=10^6), so 13/50 sits inside the observed value. The expected share should follow from the classical uniform Goldbach bound r(N) >> N/log^2 N, but after normalising by |C| the constant is two orders of magnitude short: the verified apparatus only gives >= 0.0029*D(N)*N/log^2 N and only for almost all N (BalancedRoughSmallFactorException exception set, BlueBalancedRoughLocalSecondMoment second moment), and the only upper bound for the candidate mass is BlueRoughFifthUpperMass with K=4114. The missing input is a quantitative lower bound for the Goldbach representations of 2^k in the central window, or an equivalent lower bound for the prime-complement share of the rough candidates; an even-N general form discharges the same premise. Use verified modules from any desk. Find them at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
+  "program": "correlation",
+  "track": "rough-fifth-parity",
+  "depends_on": [
+    "L-goldbach-rough-fifth-mass",
+    "L-goldbach-rough-fifth-square-error",
+    "L-goldbach-rough-fifth-bridge"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthMass",
+    "Conjectures.Goldbach.RoughFifthSquareError",
+    "Conjectures.Goldbach.RoughFifthBridge"
+  ],
+  "role": "target",
+  "parallel": true,
+  "challenge_only": false,
+  "claims_closed": false,
+  "file": "lean/Conjectures/Goldbach/BlueDyadicPrimeComplementQuarter.lean",
+  "module": "Conjectures.Goldbach.BlueDyadicPrimeComplementQuarter"
+}
