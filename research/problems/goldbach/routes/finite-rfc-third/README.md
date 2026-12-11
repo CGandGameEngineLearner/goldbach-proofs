@@ -14,6 +14,226 @@ F01–F03 对应 FR-9001、FR-9002。对 \(C-4095\le p<C+32768\) 的大素数锚
 python3 -B research/problems/goldbach/routes/finite-rfc-third/replay.py
 ~~~
 
+## Next separate block: through 1048576
+
+`L-goldbach-finite-post-boundary-through-1048576` 把独立区块记录从 \(C+786432\) 推进到 \(C+1048576\)（下一个二幂边界）。F03 的打包筛窗在右端已经用尽：最大小侧补数 \(245771+524290+262142=1032203\) 距窗宽 \(1032204\) 仅余 1，而新块的最小补数 \(786435\) 已在旧窗之外。新模块把小因子筛推进到除数 \(2..1032\)、窗宽 \(1067008<1033^2\)，使补数 \(q=a+786434+2k\) 重新落窗；`survivors_prime` 的复合数论证随之改为「\(q<1067008\) 复合则最小素因子 \(<1033\)，故 \(\le 1031\le 1032\) 且在除数表中」。
+
+58 个新锚点是奇偏移 \(a\le 18249\) 且 \(C-a\) 为素数者，由对 131,072 个目标的贪心集覆盖选出，全部附 Lucas 证书（\(p-1\) 完全分解与本原根由 SymPy 产生，299 个分解另经标准库 Pollard rho 独立复算）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 4d60f219479b2d7f5e8b7f83534e6dd47fa4f7436709ba059bd719ccbbc8d240。[任务](tasks/L-goldbach-finite-post-boundary-through-1048576.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough1048576.lean) · [回放](replay1048576.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay1048576.py --pairs /tmp/f04_pairs.csv
+~~~
+
+## Next separate block: through 1310720
+
+`L-goldbach-finite-post-boundary-through-1310720` 把独立区块记录从 \(C+1048576\) 推进到 \(C+1310720\)（下一个二幂边界）。打包筛推进到除数 \(2..1152\)、窗宽 \(1329152<1153^2\)，使补数 \(q=a+1048578+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<1329152\) 复合则最小素因子 \(<1153\)，故 \(\le 1152\) 且在除数表中」。
+
+79 个锚点中 76 个继承自已核验模块：F04 的全部 58 个偏移，加上 F02 的 68 个偏移中 \(\le 18249\) 的 21 个（去重后），素性经两模块的 `anchors_prime` 在 import 链上传递复用，无需新证书。继承池漏掉 8 个目标，由 3 个新锚点（奇偏移 \(1877,4551,9197\)，\(C-a\) 为素数）经贪心补齐，全部附全新 Lucas 证书（\(p-1\) 完全分解由试验除法加 Pollard rho 产生，回放脚本独立复算 21 个分解）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 fe149a06ba5559e6f612d16380ce4aee6f44820548bd5c1557125af8d846985c。[任务](tasks/L-goldbach-finite-post-boundary-through-1310720.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough1310720.lean) · [回放](replay1310720.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay1310720.py --pairs /tmp/f05_pairs.csv
+~~~
+
+## Next separate block: through 1572864
+
+`L-goldbach-finite-post-boundary-through-1572864` 把独立区块记录从 \(C+1310720\) 推进到 \(C+1572864\)（宽度 262144 的下一块）。打包筛推进到除数 \(2..1276\)、窗宽 \(1592000<1277^2\)，使补数 \(q=a+1310722+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<1592000\) 复合则最小素因子 \(<1277\)，故 \(\le 1276\) 且在除数表中」。
+
+82 个锚点中 79 个继承自已核验模块：F05 的完整偏移池（含 F04 的全部 58 个偏移与 F02 的 68 个偏移中 \(\le 18249\) 的 21 个），素性经 F05 模块的 `anchors_prime` 在 import 链上传递复用，无需新证书。继承池漏掉 5 个目标，由 3 个新锚点（奇偏移 \(651,1197,12971\)，\(C-a\) 为素数）经贪心补齐，全部附全新 Lucas 证书（\(p-1\) 完全分解由试验除法加 Pollard rho 产生，回放脚本独立复算 18 个分解）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 9dd9e0753b447ef5440623c987ac63bd89420a4829ead784b3a1112172b77eed。[任务](tasks/L-goldbach-finite-post-boundary-through-1572864.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough1572864.lean) · [回放](replay1572864.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay1572864.py --pairs /tmp/f06_pairs.csv
+~~~
+
+## Next separate block: through 1835008
+
+`L-goldbach-finite-post-boundary-through-1835008` 把独立区块记录从 \(C+1572864\) 推进到 \(C+1835008\)（宽度 262144 的下一块）。打包筛推进到除数 \(2..1362\)、窗宽 \(1856000<1363^2\)，使补数 \(q=a+1572866+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<1856000\) 复合则最小素因子 \(<1363\)，故 \(\le 1362\) 且在除数表中」。
+
+85 个锚点中 82 个继承自已核验模块：F06 的完整偏移池（含 F04/F05 的全部偏移与 F02 的 68 个偏移中 \(\le 18249\) 的 21 个），素性经 F06 模块的 `anchors_prime` 在 import 链上传递复用，无需新证书。继承池漏掉 5 个目标，由 3 个新锚点（奇偏移 \(117,209,419\)，\(C-a\) 为素数）经贪心补齐，全部附全新 Lucas 证书（\(p-1\) 完全分解由试验除法加 Pollard rho 产生，回放脚本独立复算 17 个分解）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 c150af116ff55d2ff631e594bd95c4aa03f5b12b37f922a6c2b951464423a957。[任务](tasks/L-goldbach-finite-post-boundary-through-1835008.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough1835008.lean) · [回放](replay1835008.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay1835008.py --pairs /tmp/f07_pairs.csv
+~~~
+
+## Next separate block: through 2097152
+
+`L-goldbach-finite-post-boundary-through-2097152` 把独立区块记录从 \(C+1835008\) 推进到 \(C+2097152\)（下一个二幂边界 \(2^{21}\)）。打包筛推进到除数 \(2..1454\)、窗宽 \(2116000<1455^2\)，使补数 \(q=a+1835010+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<2116000\) 复合则最小素因子 \(<1455\)，故 \(\le 1454\) 且在除数表中」。
+
+88 个锚点中 85 个继承自已核验模块：F07 的完整偏移池（含 F04/F05/F06 的全部偏移与 F02 的 68 个偏移中 \(\le 18249\) 的 21 个），素性经 F07 模块的 `anchors_prime` 在 import 链上传递复用，无需新证书。继承池漏掉 6 个目标，由 3 个新锚点（奇偏移 \(239,1367,1461\)，\(C-a\) 为素数）经贪心补齐，全部附全新 Lucas 证书（\(p-1\) 完全分解由试验除法加 Pollard rho 产生，回放脚本独立复算 21 个分解）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 c74b2c1840f9c33daa182f9ce2d0f0e459815c78de6dfd0b84f0ccd0f39e6731。[任务](tasks/L-goldbach-finite-post-boundary-through-2097152.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough2097152.lean) · [回放](replay2097152.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay2097152.py --pairs /tmp/f08_pairs.csv
+~~~
+
+## Coverage hole: through 262144
+
+\L-goldbach-finite-post-boundary-through-262144\ 填补 FR-9002（右端 \(C+32768\)）与独立区块 F02（左端 \(C+262146\)）之间的覆盖空洞 \([C+32770, C+262144]\)（114,688 个偶数），验收后独立区块记录自 \(C+2\) 起连续。打包筛用除数 \(2..713\)、窗宽 \(508000<714^2\)，使补数 \(q=a+32770+2k\) 落窗；\survivors_prime\ 的复合数论证随之改为「\(q<508000\) 复合则最小素因子 \(<714\)，故 \(\le 713\) 且在除数表中」。
+
+68 个锚点全部继承自已核验的 F02 模块（完整偏移池，\(\le 245771\)），素性经 F02 的 \nchors_prime\ 经内核复核的成员表传递复用，无需任何新证书——F02 池恰好覆盖空洞的全部目标（回放独立复筛确认 0 个漏失）。目标位图与周期掩码仍由内核 \decide +kernel\ 复核。回放生成的 114,688 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 f264a67b12be0a4f5145a467771892f48947c735f5db78993b7397a10f456324。[任务](tasks/L-goldbach-finite-post-boundary-through-262144.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough262144.lean) · [回放](replay262144.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay262144.py --pairs /tmp/f09_pairs.csv
+~~~
+
+## Next separate block: through 2359296
+
+`L-goldbach-finite-post-boundary-through-2359296` 把独立区块记录从 \(C+2097152\) 推进到 \(C+2359296\)。打包筛推进到除数 \(2..1542\)、窗宽 \(2380000<1543^2\)，使补数 \(q=a+2097154+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<2380000\) 复合则最小素因子 \(<1543\)，故 \(\le 1542\) 且在除数表中」。
+
+91 个锚点中 88 个继承自已核验模块：F08 的完整偏移池（含 F04/F05/F06/F07 的全部偏移与 F02 的 68 个偏移中 \(\le 18249\) 的 21 个），素性经 F08 模块的 `anchors_prime` 在 import 链上传递复用，无需新证书。继承池漏掉 6 个目标，由 3 个新锚点（奇偏移 \(491,1451,4557\)，\(C-a\) 为素数）经贪心补齐，全部附全新 Lucas 证书（\(p-1\) 完全分解由试验除法加 Pollard rho 产生，回放脚本独立复算 15 个分解）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 ed873225f0678a2bc260d8dbcd836fab0547812c48bd3d2365e88cb87074952c。[任务](tasks/L-goldbach-finite-post-boundary-through-2359296.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough2359296.lean) · [回放](replay2359296.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay2359296.py --pairs /tmp/f10_pairs.csv
+~~~
+
+## Next separate block: through 2621440
+
+`L-goldbach-finite-post-boundary-through-2621440` 把独立区块记录从 \(C+2359296\) 推进到 \(C+2621440\)。打包筛推进到除数 \(2..1626\)、窗宽 \(2647000<1627^2\)，使补数 \(q=a+2359298+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<2647000\) 复合则最小素因子 \(<1627\)，故 \(\le 1626\) 且在除数表中」。
+
+92 个锚点中 91 个继承自已核验模块：F10 的完整偏移池（本身含 F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F10 模块的 `anchors_prime` 在 import 链上传递复用，无需新证书。继承池漏掉 2 个目标，由 1 个新锚点（奇偏移 \(8853\)，\(C-a\) 为素数）补齐，附全新 Lucas 证书（\(p-1\) 完全分解由试验除法加 Pollard rho 产生，回放脚本独立复算 4 个分解）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 5b84a9c25b26626971f669f36df802d4b2c4cc5dd024d8f1d08711562e47dd4c。[任务](tasks/L-goldbach-finite-post-boundary-through-2621440.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough2621440.lean) · [回放](replay2621440.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay2621440.py --pairs /tmp/f11_pairs.csv
+~~~
+
+## Next separate block: through 2883584
+
+`L-goldbach-finite-post-boundary-through-2883584` 把独立区块记录从 \(C+2621440\) 推进到 \(C+2883584\)。打包筛推进到除数 \(2..1708\)、窗宽 \(2910000<1709^2\)，使补数 \(q=a+2621442+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<2910000\) 复合则最小素因子 \(<1709\)，故 \(\le 1708\) 且在除数表中」。
+
+94 个锚点中 92 个继承自已核验模块：F11 的完整偏移池（本身含 F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F11 模块的 `anchors_prime` 在 import 链上传递复用，无需新证书。继承池漏掉 2 个目标，由 2 个新锚点（奇偏移 \(309\)、\(503\)，\(C-a\) 为素数）各补 1 个，附全新 Lucas 证书（\(p-1\) 完全分解由试验除法加 Pollard rho 产生，回放脚本独立复算 11 个分解）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 83c511f3d808e94fd7bbe1e934c4c470914463ec963eb8415127a5c3eb0d47fa。[任务](tasks/L-goldbach-finite-post-boundary-through-2883584.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough2883584.lean) · [回放](replay2883584.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay2883584.py --pairs /tmp/f12_pairs.csv
+~~~
+
+## Next separate block: through 3145728
+
+`L-goldbach-finite-post-boundary-through-3145728` 把独立区块记录从 \(C+2883584\) 推进到 \(C+3145728\)。打包筛推进到除数 \(2..1782\)、窗宽 \(3170000<1783^2\)，使补数 \(q=a+2883586+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<3170000\) 复合则最小素因子 \(<1783\)，故 \(\le 1782\) 且在除数表中」。
+
+96 个锚点中 94 个继承自已核验模块：F12 的完整偏移池（本身含 F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F12 模块的 `anchors_prime` 在 import 链上传递复用，无需新证书。继承池漏掉 5 个目标，由 2 个新锚点（奇偏移 \(3159\)、\(4781\)，\(C-a\) 为素数）补足（分别覆盖 3 个与 2 个），附全新 Lucas 证书（\(p-1\) 完全分解由试验除法加 Pollard rho 产生，回放脚本独立复算 10 个分解）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 b996097ea8e6e4d266fabb26fb305b5cbad4382fb52bc11b1ef97887d24c922a。[任务](tasks/L-goldbach-finite-post-boundary-through-3145728.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough3145728.lean) · [回放](replay3145728.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay3145728.py --pairs /tmp/f13_pairs.csv
+~~~
+
+## Next separate block: through 3407872
+
+`L-goldbach-finite-post-boundary-through-3407872` 把独立区块记录从 \(C+3145728\) 推进到 \(C+3407872\)。打包筛推进到除数 \(2..1860\)、窗宽 \(3435000<1861^2\)，使补数 \(q=a+3145730+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<3435000\) 复合则最小素因子 \(<1861\)，故 \(\le 1860\) 且在除数表中」。
+
+97 个锚点中 96 个继承自已核验模块：F13 的完整偏移池（本身含 F12/F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F13 模块的 `anchors_prime` 在 import 链上传递复用，无需新证书。继承池漏掉 1 个目标，由 1 个新锚点（奇偏移 \(1223\)，\(C-a\) 为素数）补足，附全新 Lucas 证书（\(p-1\) 完全分解由试验除法加 Pollard rho 产生，回放脚本独立复算 5 个分解）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 1743486d45697441d3fb85edf90d2c13bc214235733e34c63cee9f57545e0dc0。[任务](tasks/L-goldbach-finite-post-boundary-through-3407872.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough3407872.lean) · [回放](replay3407872.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay3407872.py --pairs /tmp/f14_pairs.csv
+~~~
+
+## Next separate block: through 3670016
+
+`L-goldbach-finite-post-boundary-through-3670016` 把独立区块记录从 \(C+3407872\) 推进到 \(C+3670016\)。打包筛推进到除数 \(2..1932\)、窗宽 \(3696000<1933^2\)，使补数 \(q=a+3407874+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<3696000\) 复合则最小素因子 \(<1933\)，故 \(\le 1932\) 且在除数表中」。
+
+98 个锚点中 97 个继承自已核验模块：F14 的完整偏移池（本身含 F13/F12/F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F14 模块的 `anchors_prime` 在 import 链上传递复用，无需新证书。继承池漏掉 2 个目标，由 1 个新锚点（奇偏移 \(4179\)，\(C-a\) 为素数）补足，附全新 Lucas 证书（\(p-1\) 完全分解由试验除法加 Pollard rho 产生，回放脚本独立复算 5 个分解）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 c328be7f755693ad5d2c372161eee01186b9c4a176a4c4ecfde74075a78b8c87。[任务](tasks/L-goldbach-finite-post-boundary-through-3670016.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough3670016.lean) · [回放](replay3670016.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay3670016.py --pairs /tmp/f15_pairs.csv
+~~~
+
+## Next separate block: through 3932160
+
+`L-goldbach-finite-post-boundary-through-3932160` 把独立区块记录从 \(C+3670016\) 推进到 \(C+3932160\)。打包筛推进到除数 \(2..1992\)、窗宽 \(3960000<1993^2\)，使补数 \(q=a+3670018+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<3960000\) 复合则最小素因子 \(<1993\)，故 \(\le 1992\) 且在除数表中」。
+
+98 个锚点全部继承自已核验的 F15 模块（完整偏移池，本身含 F14/F13/F12/F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F15 模块的 `anchors_prime` 在 import 链上传递复用，无需任何新证书——F15 池恰好覆盖本块全部 131,072 个目标（回放独立复筛确认 0 个漏失）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 b3dbec9cdcb3f9c8426fe71dadaa3fccb34c622ea8606a82ae1e93d45514ec2e。[任务](tasks/L-goldbach-finite-post-boundary-through-3932160.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough3932160.lean) · [回放](replay3932160.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay3932160.py --pairs /tmp/f16_pairs.csv
+~~~
+
+## Next separate block: through 4194304
+
+`L-goldbach-finite-post-boundary-through-4194304` 把独立区块记录从 \(C+3932160\) 推进到 \(C+4194304\)。打包筛推进到除数 \(2..2052\)、窗宽 \(4214000<2053^2\)，使补数 \(q=a+3932162+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<4214000\) 复合则最小素因子 \(<2053\)，故 \(\le 2052\) 且在除数表中」。
+
+98 个锚点全部继承自已核验的 F16 模块（完整偏移池，本身含 F15/F14/F13/F12/F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F16 模块的 `anchors_prime` 在 import 链上传递复用，无需任何新证书——F16 池恰好覆盖本块全部 131,072 个目标（回放独立复筛确认 0 个漏失）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 46b097ddd958c043ead1fe2f7f0d01608049d1db76771dcaf6c6a4c5a6dcf9e7。[任务](tasks/L-goldbach-finite-post-boundary-through-4194304.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough4194304.lean) · [回放](replay4194304.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay4194304.py --pairs /tmp/f17_pairs.csv
+~~~
+
+## Next separate block: through 4456448
+
+`L-goldbach-finite-post-boundary-through-4456448` 把独立区块记录从 \(C+4194304\) 推进到 \(C+4456448\)。打包筛推进到除数 \(2..2128\)、窗宽 \(4475000<2129^2\)，使补数 \(q=a+4194306+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<4475000\) 复合则最小素因子 \(<2129\)，故 \(\le 2128\) 且在除数表中」。
+
+100 个锚点中 98 个继承自已核验的 F17 模块（完整偏移池，本身含 F16/F15/F14/F13/F12/F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F17 模块的 `anchors_prime` 在 import 链上传递复用；另有 2 个新锚点（113、1167，`4\cdot10^{18}-a` 为素数）覆盖继承池漏掉的 2 个目标，各带全新 Lucas 见证链。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 95c7b4b75989bc700422d89246f789e5fbc5f47fcf2dc885781a633d9d764c1f。[任务](tasks/L-goldbach-finite-post-boundary-through-4456448.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough4456448.lean) · [回放](replay4456448.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay4456448.py --pairs /tmp/f18_pairs.csv
+~~~
+
+## Next separate block: through 4718592
+
+`L-goldbach-finite-post-boundary-through-4718592` 把独立区块记录从 \(C+4456448\) 推进到 \(C+4718592\)。打包筛推进到除数 \(2..2178\)、窗宽 \(4737000<2179^2\)，使补数 \(q=a+4456450+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<4737000\) 复合则最小素因子 \(<2179\)，故 \(\le 2178\) 且在除数表中」。
+
+100 个锚点全部继承自已核验的 F18 模块（完整偏移池，本身含 F17/F16/F15/F14/F13/F12/F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F18 模块的 `anchors_prime` 在 import 链上传递复用，无需任何新证书——F18 池恰好覆盖本块全部 131,072 个目标（回放独立复筛确认 0 个漏失）。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 83a7801d60dff2bffbf0a77bc78b995b812acb274dd6fc94838d9d8b1ec2bed0。[任务](tasks/L-goldbach-finite-post-boundary-through-4718592.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough4718592.lean) · [回放](replay4718592.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay4718592.py --pairs /tmp/f19_pairs.csv
+~~~
+
+## Next separate block: through 4980736
+
+`L-goldbach-finite-post-boundary-through-4980736` 把独立区块记录从 \(C+4718592\) 推进到 \(C+4980736\)。打包筛推进到除数 \(2..2236\)、窗宽 \(5000000<2237^2\)，使补数 \(q=a+4718594+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<5000000\) 复合则最小素因子 \(<2237\)，故 \(\le 2236\) 且在除数表中」。
+
+101 个锚点中 100 个继承自已核验的 F19 模块（完整偏移池，本身含 F18/F17/F16/F15/F14/F13/F12/F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F19 模块的 `anchors_prime` 在 import 链上传递复用；继承池恰好漏掉 2 个目标，由 1 个新锚点 1311（\(C-1311\) 素，带 5 段 Lucas 见证链）补齐。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 ecc9ca220d82eac4d258a103035edf2ce1646228523879d3d06983cece6b046c。[任务](tasks/L-goldbach-finite-post-boundary-through-4980736.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough4980736.lean) · [回放](replay4980736.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay4980736.py --pairs /tmp/f20_pairs.csv
+~~~
+
+## Next separate block: through 5242880
+
+`L-goldbach-finite-post-boundary-through-5242880` 把独立区块记录从 \(C+4980736\) 推进到 \(C+5242880\)。打包筛推进到除数 \(2..2296\)、窗宽 \(5270000<2297^2\)，使补数 \(q=a+4980738+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<5270000\) 复合则最小素因子 \(<2297\)，故 \(\le 2296\) 且在除数表中」。
+
+102 个锚点中 101 个继承自已核验的 F20 模块（完整偏移池，本身含 F19/F18/F17/F16/F15/F14/F13/F12/F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F20 模块的 `anchors_prime` 在 import 链上传递复用；继承池恰好漏掉 1 个目标，由 1 个新锚点 777（\(C-777\) 素，带 5 段 Lucas 见证链）补齐。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 3dcbc51a6b01123e113df2bbf7ef918885e61ac4bb2f927b91dae588c7f436ed。[任务](tasks/L-goldbach-finite-post-boundary-through-5242880.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough5242880.lean) · [回放](replay5242880.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay5242880.py --pairs /tmp/f21_pairs.csv
+~~~
+
+## Next separate block: through 5505024
+
+`L-goldbach-finite-post-boundary-through-5505024` 把独立区块记录从 \(C+5242880\) 推进到 \(C+5505024\)。打包筛推进到除数 \(2..2350\)、窗宽 \(5525000<2351^2\)，使补数 \(q=a+5242882+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<5525000\) 复合则最小素因子 \(<2351\)，故 \(\le 2350\) 且在除数表中」。
+
+105 个锚点中 102 个继承自已核验的 F21 模块（完整偏移池，本身含 F20/F19/F18/F17/F16/F15/F14/F13/F12/F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F21 模块的 `anchors_prime` 在 import 链上传递复用；继承池漏掉 4 个目标，由 3 个新锚点 509、1059、3041（\(C-a\) 素，分别带 7、5、4 段 Lucas 见证链）补齐。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 42e36abfab25cc92d4aaede3af86fe47f6a331b3814bc38b90cc10e65a3e3588。[任务](tasks/L-goldbach-finite-post-boundary-through-5505024.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough5505024.lean) · [回放](replay5505024.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay5505024.py --pairs /tmp/f22_pairs.csv
+~~~
+
+## Next separate block: through 5767168
+
+`L-goldbach-finite-post-boundary-through-5767168` 把独立区块记录从 \(C+5505024\) 推进到 \(C+5767168\)。打包筛推进到除数 \(2..2410\)、窗宽 \(5790000<2411^2\)，使补数 \(q=a+5505026+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<5790000\) 复合则最小素因子 \(<2411\)，故 \(\le 2410\) 且在除数表中」。
+
+106 个锚点中 105 个继承自已核验的 F22 模块（完整偏移池，本身含 F21/F20/F19/F18/F17/F16/F15/F14/F13/F12/F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F22 模块的 `anchors_prime` 在 import 链上传递复用；继承池漏掉 1 个目标，由 1 个新锚点 1133（\(C-a\) 素，带 4 段 Lucas 见证链）补齐。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 4dfe8b8c9eed0b4b8f956dc24cda8a54530614d4aef13fc5a6061ba12035a770。[任务](tasks/L-goldbach-finite-post-boundary-through-5767168.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough5767168.lean) · [回放](replay5767168.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay5767168.py --pairs /tmp/f23_pairs.csv
+~~~
+
+## Next separate block: through 6029312
+
+`L-goldbach-finite-post-boundary-through-6029312` 把独立区块记录从 \(C+5767168\) 推进到 \(C+6029312\)。打包筛推进到除数 \(2..2466\)、窗宽 \(6050000<2467^2\)，使补数 \(q=a+5767170+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<6050000\) 复合则最小素因子 \(<2467\)，故 \(\le 2466\) 且在除数表中」。
+
+107 个锚点中 106 个继承自已核验的 F23 模块（完整偏移池，本身含 F22/F21/F20/F19/F18/F17/F16/F15/F14/F13/F12/F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F23 模块的 `anchors_prime` 在 import 链上传递复用；继承池漏掉 1 个目标，由 1 个新锚点 449（\(C-a\) 素，带 5 段 Lucas 见证链）补齐。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 0e3a722052df4dfa7b91e358bcfb2289b3c9b04e0d717431a8460a2d4202cbf5。[任务](tasks/L-goldbach-finite-post-boundary-through-6029312.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough6029312.lean) · [回放](replay6029312.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay6029312.py --pairs /tmp/f24_pairs.csv
+~~~
+
+## Next separate block: through 6291456
+
+`L-goldbach-finite-post-boundary-through-6291456` 把独立区块记录从 \(C+6029312\) 推进到 \(C+6291456\)。打包筛推进到除数 \(2..2520\)、窗宽 \(6310000<2521^2\)，使补数 \(q=a+6029314+2k\) 落窗；`survivors_prime` 的复合数论证随之改为「\(q<6310000\) 复合则最小素因子 \(<2521\)，故 \(\le 2520\) 且在除数表中」。
+
+108 个锚点中 107 个继承自已核验的 F24 模块（完整偏移池，本身含 F23/F22/F21/F20/F19/F18/F17/F16/F15/F14/F13/F12/F11/F10/F08/F04/F05/F06/F07 的全部偏移与 F02 的 21 个 \(\le 18249\) 偏移），素性经 F24 模块的 `anchors_prime` 在 import 链上传递复用；继承池漏掉 1 个目标，由 1 个新锚点 1829（\(C-a\) 素，带 3 段 Lucas 见证链）补齐。目标位图与周期掩码仍由内核 `decide +kernel` 复核。锚链复用 F02 模块的通用位图引理（`lowMask`、`advances`、`unionBy`、`period`）。回放生成的 131,072 行 \(n,p,q\) 使用十进制和 LF，SHA-256 为 91c179bb74d3cd268fbb9e4edb9e73eb0c998f909f669bbe2d1363106d058814。[任务](tasks/L-goldbach-finite-post-boundary-through-6291456.json) · [模块](../../../../../lean/Conjectures/Goldbach/FinitePostBoundaryThrough6291456.lean) · [回放](replay6291456.py)
+
+~~~sh
+python3 -B research/problems/goldbach/routes/finite-rfc-third/replay6291456.py --pairs /tmp/f25_pairs.csv
+~~~
+
 ## Rough remainder wheel
 
 F04–F07 对应 FR-9003 至 FR-9006。模 \(W=30030\) 的十二个基类由 FR-8002 覆盖。对每类保留十六个同余的素数。它们分别在从 17 到 73 的十五个素模上有互不相同的余数。最大发现值为 \(B=19\,495\,926\,503\)。对于给定偶数 \(n\ge B+2\)，先取满足 \((n-b,W)=1\) 的基类。每个额外素数至多消去该类的一个候选，剩下的候选给出 \(2\le n-p\) 且每个素因子至少为 79。通过投影纤维大小合并该表，所需枚举范围为模 \(W\) 的 15,015 个偶余类。候选表的 SHA-256 为 d57127f950d88c642bba0788c71d8c462343550505ce7330899c74cc8b328355。[候选表](wheel.csv) · [FR-8002](https://www.movan.tech/goldbach/?lemma=L-goldbach-finite-wheel-unit-base)
