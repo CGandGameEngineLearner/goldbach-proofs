@@ -126,7 +126,7 @@
     }
   },
   {
-    "id": "L-goldbach-port-binary-polynomial-liouville-bounded-square-divisor-expansion",
+    "id": "L-goldbach-port-binary-poly-liouville-square-divisor",
     "desk": "goldbach",
     "route": "liouville-dilation",
     "program": "foundation",
@@ -144,7 +144,7 @@
     }
   },
   {
-    "id": "L-goldbach-port-binary-polynomial-compatible-tuple-lcm-degree-budget",
+    "id": "L-goldbach-port-binary-poly-tuple-lcm-degree-budget",
     "desk": "goldbach",
     "route": "liouville-dilation",
     "program": "foundation",
@@ -162,7 +162,7 @@
     }
   },
   {
-    "id": "L-goldbach-port-binary-polynomial-liouville-crt-degree-weight-sum",
+    "id": "L-goldbach-port-binary-poly-liouville-crt-degree-weight-sum",
     "desk": "goldbach",
     "route": "liouville-dilation",
     "program": "foundation",
