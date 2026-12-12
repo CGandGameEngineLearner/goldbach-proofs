@@ -1,0 +1,20 @@
+{
+ "id": "L-goldbach-red-team-b-mod3-kernel",
+ "statement": "by\n  classical\n  exact\n    (∀ L : ℕ, 15 ≤ L →\n      let S : Finset (Finset ℕ) := (Finset.Icc 1 L).powersetCard 5\n      let F : ℕ → Finset (Finset ℕ) :=\n        fun r => S.filter (fun J => (∑ j ∈ J, 2 ^ j) % 3 = r % 3)\n      ∀ r : ℕ, r ≤ 2 →\n        39 * ((F r).card : ℚ) ≥ 10 * ((L.choose 5 : ℕ) : ℚ) ∧\n        39 * (F r).card ≥ 10 * L.choose 5) ∧\n    (∀ L : ℕ,\n      let D : Finset ℕ :=\n        ((Finset.Icc 1 L).powersetCard 5).image (fun J => ∑ j ∈ J, 2 ^ j)\n      D.card = ((Finset.Icc 1 L).powersetCard 5).card)",
+ "plain_statement": {
+  "zh": "红队 B · 互异五幂短位移的模三局部密度引擎：每个模 3 余类至少含十分之三十九份额的五元组，且余类 0 的密度以十六分之五为上确界",
+  "en": "Red B · Mod-three local density engine for distinct five-power short shifts: every residue class holds at least ten thirty-ninths of the five-element subsets, and the density of class zero has five sixteenths as its supremum"
+ },
+ "brief": {
+  "zh": "本任务是红队 B 五幂短位移一阶矩的组合侧内核。取 L=⌊log₂N/20⌋，从 [1,L] 选五个互异指数，其 2 的幂和落在任一模 3 余类的五元组个数不少于 10·C(L,5)/39（阈值 L ≥ 15）；余类 1、2 另给 11·C(L,5)/32 的下界。此外，互异指数的 2 的幂和两两不同，故位移像集的基数等于五元子集数；余类 0 的密度以 5/16 为上确界（任何有限 L 都严格小于）。\n\n数学依据：2^j 模 3 只依赖 j 的奇偶，故五元组的幂和模 3 由其中奇元素的个数唯一决定；余类 0（奇元素 1 或 4 个）、余类 1（2 或 5 个）、余类 2（0 或 3 个）的闭式给出精确占比，化简后得到七条因子化恒等式：16A−C(2h,5)=−h(h−1)(h−2)(4h+3)/3、39A−10C(2h,5)=h(h−1)(h−2)(h−8)(7h+3)/12、32B−11C(2h,5)=h(h−1)(h−2)(4h+3)/3，以及奇数窗的对应四条。\n\n解析用途：奇异级数在素数 3 处的因子是全部因子中最大的一个（hw(3)=1，对比 hw(5)=hw(15)=1/3、hw(7)=hw(21)=1/5、hw(35)=hw(105)=1/15），故本结论给出奇异因子一阶矩的增益下界：Σ_{d∈D} localMass(N−d) ≥ |D| + #{d∈D : d ≡ N (mod 3)} ≥ (1+10/39)|D| = (49/39)|D|。互异核在全族 s|105 上的增益为 γ(L)：在 28 ≤ L ≤ 480 上逐点穷举验证 γ(L) > 7/5，区间最小值在 L=28 处取到（γ=2065207/1474200），L=480 时 γ=18607469011/12996570006，渐近趋向有序族地板 356651/248832 = 1 + 107819/248832（γ 不单调，每 4 步锯齿）。\n\n本任务只用 Mathlib，不依赖任何社区模块，也不依赖任何关于零点分布的假设。",
+  "en": "This task is the combinatorial core of the Red B first moment over five-power short shifts. Fix L=floor(log₂N/20). The number of five-element subsets of [1,L] whose sum of powers of two falls in any given residue class modulo three is at least 10·C(L,5)/39 (for L ≥ 15); the classes one and two satisfy the sharper bound 11·C(L,5)/32. Moreover the power sums of distinct exponents are pairwise different, so the shift image has as many elements as there are five-element subsets; the density of class zero has five sixteenths as its supremum, approached but never attained at finite L.\n\nMathematical basis: 2^j modulo three depends only on the parity of j, so the power sum of a five-element subset modulo three is determined by how many of its exponents are odd. The closed forms for the three classes give exact proportions, and clearing denominators yields seven factorised identities: 16A−C(2h,5)=−h(h−1)(h−2)(4h+3)/3, 39A−10C(2h,5)=h(h−1)(h−2)(h−8)(7h+3)/12, 32B−11C(2h,5)=h(h−1)(h−2)(4h+3)/3, and the four corresponding ones for odd windows.\n\nAnalytic use: the factor of the singular series at the prime three is the largest of all (hw(3)=1, against hw(5)=hw(15)=1/3, hw(7)=hw(21)=1/5, hw(35)=hw(105)=1/15), so this result gives a lower bound for the singular factor first moment: Σ_{d∈D} localMass(N−d) ≥ |D| + #{d∈D : d ≡ N (mod 3)} ≥ (1+10/39)|D| = (49/39)|D|. The measured gain of the distinct kernel over the whole family s|105 is γ(L); it exceeds 7/5 for every 28 ≤ L ≤ 480, checked point by point; the minimum of that range is attained at L=28 (γ=2065207/1474200), γ=18607469011/12996570006 at L=480, and γ is not monotone (it oscillates with period 4), tending to the ordered-family floor 356651/248832 = 1 + 107819/248832.\n\nThis task uses Mathlib only. It depends on no community module and on no assumption about zero distributions."
+ },
+ "source": "https://arxiv.org/html/2610.15784v1#S7",
+ "program": "correlation",
+ "parallel": true,
+ "depends_on": [],
+ "imports": [],
+ "role": "target",
+ "challenge_only": false,
+ "claims_closed": false
+}
