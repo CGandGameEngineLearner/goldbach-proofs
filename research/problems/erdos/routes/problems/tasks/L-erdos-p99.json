@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p99",
   "plain_statement": {
-    "zh": "Erdős #99 · 最小直径点集中的单位等边三角形",
-    "en": "Erdős #99 · Unit equilateral triangles in diameter minimizers"
+    "zh": "【难度：研究级】Erdős #99 · 最小直径点集中的单位等边三角形",
+    "en": "[Difficulty: research-level] Erdős #99 · Unit equilateral triangles in diameter minimizers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/99 。最小直径点集中的单位等边三角形。",

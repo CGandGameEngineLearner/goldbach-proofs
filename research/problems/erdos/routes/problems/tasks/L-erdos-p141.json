@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p141",
   "plain_statement": {
-    "zh": "Erdős #141 · 成等差数列的连续素数",
-    "en": "Erdős #141 · Consecutive primes in arithmetic progression"
+    "zh": "【难度：研究级】Erdős #141 · 成等差数列的连续素数",
+    "en": "[Difficulty: research-level] Erdős #141 · Consecutive primes in arithmetic progression"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/141 。成等差数列的连续素数。",

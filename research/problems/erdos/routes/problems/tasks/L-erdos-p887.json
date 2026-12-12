@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p887",
   "plain_statement": {
-    "zh": "Erdős #887 · 平方根右侧短区间中的约数",
-    "en": "Erdős #887 · Divisors in a short interval above the square root"
+    "zh": "【难度：研究级】Erdős #887 · 平方根右侧短区间中的约数",
+    "en": "[Difficulty: research-level] Erdős #887 · Divisors in a short interval above the square root"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/887 。平方根右侧短区间中的约数。",

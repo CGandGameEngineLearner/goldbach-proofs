@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p870",
   "plain_statement": {
-    "zh": "Erdős #870 · 表示数充足的加法基中的极小基",
-    "en": "Erdős #870 · Minimal bases inside additive bases with many representations"
+    "zh": "【难度：研究级】Erdős #870 · 表示数充足的加法基中的极小基",
+    "en": "[Difficulty: research-level] Erdős #870 · Minimal bases inside additive bases with many representations"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/870 。表示数充足的加法基中的极小基。",

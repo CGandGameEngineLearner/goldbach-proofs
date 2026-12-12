@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1200",
   "plain_statement": {
-    "zh": "Erdős #1200 · 倒数和有界的素数模覆盖",
-    "en": "Erdős #1200 · Prime modulus coverings with bounded reciprocal sum"
+    "zh": "【难度：研究级】Erdős #1200 · 倒数和有界的素数模覆盖",
+    "en": "[Difficulty: research-level] Erdős #1200 · Prime modulus coverings with bounded reciprocal sum"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1200 。倒数和有界的素数模覆盖。",

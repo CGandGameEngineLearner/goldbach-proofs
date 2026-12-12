@@ -2,8 +2,8 @@
   "id": "L-erdos-p317-v2",
   "statement": "(\nopen scoped Classical in\nletI := Classical.propDecidable;\nopen Filter in\nlet allowed {n : ℕ} (δ : Fin n → ℚ) := ∀ i : Fin n, δ i = -1 ∨ δ i = 0 ∨ δ i = 1;\nlet size {n : ℕ} (δ : Fin n → ℚ) := |∑ i : Fin n, δ i / (i.val+1 : ℚ)|;\n(∃ c > (0 : ℝ), ∀ n : ℕ, 1 ≤ n → ∃ δ : Fin n → ℚ, allowed δ ∧\n  0 < size δ ∧ (size δ : ℝ) < c/2^n) ∧\n  ∀ᶠ n : ℕ in atTop, ∀ δ : Fin n → ℚ, allowed δ → size δ ≠ 0 →\n    (1 : ℚ) / ((Finset.Icc 1 n).lcm id) < size δ\n)",
   "plain_statement": {
-    "zh": "Erdős #317 · 有符号单位分数和的上下界",
-    "en": "Erdős #317 · Upper and lower bounds on nonzero signed sums of unit fractions"
+    "zh": "【难度：研究级】Erdős #317 · 有符号单位分数和的上下界",
+    "en": "[Difficulty: research-level] Erdős #317 · Upper and lower bounds on nonzero signed sums of unit fractions"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/317 。有符号单位分数和的上下界。历史任务 L-erdos-p317 仍保留其原声明。",

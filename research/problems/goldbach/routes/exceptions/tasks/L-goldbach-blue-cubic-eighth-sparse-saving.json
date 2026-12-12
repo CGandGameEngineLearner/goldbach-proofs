@@ -2,8 +2,8 @@
   "id": "L-goldbach-blue-cubic-eighth-sparse-saving",
   "statement": "by\n  classical\n  exact ∀ P : Polynomial ℤ, P.natDegree = 3 → ∀ ε : ℝ, 0 < ε →\n    ∃ C : ℝ, 0 < C ∧ ∀ M : ℕ, 2 ≤ M → ∀ A : Finset ℕ, A ⊆ Finset.Icc 1 M →\n      let Z : ℝ := A.card\n      let K := fun t : ℝ => ∑ n ∈ A, Complex.exp\n        (2 * (Real.pi : ℂ) * Complex.I * ((P.eval (n : ℤ) : ℤ) : ℂ) * (t : ℂ))\n      intervalIntegral (fun t : ℝ => ‖K t‖^8) 0 1 MeasureTheory.volume ≤\n        C * (M : ℝ)^ε * ((M : ℝ)^(7/8 : ℝ) * Z^4 + Z^5)",
   "plain_statement": {
-    "zh": "蓝队 · 在稀疏三次指标子集上改进八阶矩",
-    "en": "Blue · Improve the eighth moment on sparse sets of cubic indices"
+    "zh": "【难度：研究级】蓝队 · 在稀疏三次指标子集上改进八阶矩",
+    "en": "[Difficulty: research-level] Blue · Improve the eighth moment on sparse sets of cubic indices"
   },
   "brief": {
     "zh": "对固定整系数三次多项式和任意 A⊂[1,M]，令 Z=|A|。求八阶矩上界 Cε M^ε(M^(7/8) Z⁴+Z⁵)。按八元组跨度分离簇集和长间隔。使用已证的三对变量固定线性差估计处理能去掉一对的切片，再尝试在其余切片按线性差获得平均节省。 Z≤M 给回 Hughes–Wooley 定理 4.1 的三次特例。在 Althöfer–Chen–Perelli–Pintz 定理 1 的实际例外集上，Z≪M^(5/8+ε) 先使 Z⁵ 可并入第一项，再把式 (4.7) 的 b 从 1 改为 7/8。原文其余输入给三次指标例外数 O(M^(19/32+ε))。中央短加数窗另需原权的主弧与次弧估计。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",

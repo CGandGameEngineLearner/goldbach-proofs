@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p197",
   "plain_statement": {
-    "zh": "Erdős #197 · 避开单调等差三元组的自然数划分",
-    "en": "Erdős #197 · Partitioning the naturals into orderings avoiding monotone progressions"
+    "zh": "【难度：研究级】Erdős #197 · 避开单调等差三元组的自然数划分",
+    "en": "[Difficulty: research-level] Erdős #197 · Partitioning the naturals into orderings avoiding monotone progressions"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/197 。避开单调等差三元组的自然数划分。",

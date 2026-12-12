@@ -2,8 +2,8 @@
   "id": "L-erdos-p430",
   "statement": "open Filter in\nlet terms (n : ℕ) : Finset ℕ := (Finset.Ioo 1 n).filter fun m => ∀ p ∈ m.primeFactors, n - m < p;\n∀ᶠ n in atTop, ¬ ∀ m ∈ terms n, m.Prime",
   "plain_statement": {
-    "zh": "Erdős #430 · 贪心构造的递减整数列",
-    "en": "Erdős #430 · Main statement erdos_430"
+    "zh": "【难度：研究级】Erdős #430 · 贪心构造的递减整数列",
+    "en": "[Difficulty: research-level] Erdős #430 · Main statement erdos_430"
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_430。参与者按领取回执中的完整声明作答。",

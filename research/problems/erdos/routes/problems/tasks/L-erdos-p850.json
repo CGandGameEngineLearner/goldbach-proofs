@@ -2,8 +2,8 @@
   "id": "L-erdos-p850",
   "statement": "letI := Classical.propDecidable;\n∃ x y : ℕ, x ≠ y ∧ x.primeFactors = y.primeFactors\n      ∧ (x + 1).primeFactors = (y + 1).primeFactors\n      ∧ (x + 2).primeFactors = (y + 2).primeFactors",
   "plain_statement": {
-    "zh": "Erdős #850 · 连续整数的素因子集合",
-    "en": "Erdős #850 · Can there exist two distinct integers $x$ and $y$ such that $x,y$ have the same prime factors, $x+1,y+1$ have the same prime factors, and $x+2,y+2$ also have the same prime factors?"
+    "zh": "【难度：研究级】Erdős #850 · 连续整数的素因子集合",
+    "en": "[Difficulty: research-level] Erdős #850 · Can there exist two distinct integers $x$ and $y$ such that $x,y$ have the same prime factors, $x+1,y+1$ have the same prime factors, and $x+2,y+2$ also have the same prime factors?"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/850 。固定来源中的 erdos_850 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

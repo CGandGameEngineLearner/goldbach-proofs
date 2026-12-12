@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p943",
   "plain_statement": {
-    "zh": "Erdős #943 · 两个强数的加法表示数",
-    "en": "Erdős #943 · Counting additive representations by two powerful numbers"
+    "zh": "【难度：研究级】Erdős #943 · 两个强数的加法表示数",
+    "en": "[Difficulty: research-level] Erdős #943 · Counting additive representations by two powerful numbers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/943 。两个强数的加法表示数。",

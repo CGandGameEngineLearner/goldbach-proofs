@@ -2,8 +2,8 @@
   "id": "L-erdos-p128",
   "statement": "letI := Classical.propDecidable;\n∀ (V : Type) [Fintype V] (G : SimpleGraph V),\n      (∀ V' : Set V, 2 * V'.ncard + 1 ≥ Fintype.card V →\n        50 * (G.induce V').edgeSet.ncard > Fintype.card V ^ 2) → ¬ G.CliqueFree 3",
   "plain_statement": {
-    "zh": "Erdős #128 · 大诱导子图的边数与三角形",
-    "en": "Erdős #128 · Let G be a graph with n vertices such that every induced subgraph on ≥ $n/2$ vertices has more than $n^2/50$ edges. Must G contain a triangle?"
+    "zh": "【难度：研究级】Erdős #128 · 大诱导子图的边数与三角形",
+    "en": "[Difficulty: research-level] Erdős #128 · Let G be a graph with n vertices such that every induced subgraph on ≥ $n/2$ vertices has more than $n^2/50$ edges. Must G contain a triangle?"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/128 。固定来源中的 erdos_128 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

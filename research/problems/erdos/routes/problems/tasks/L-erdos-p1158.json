@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1158",
   "plain_statement": {
-    "zh": "Erdős #1158 · 禁完全多部一致超图的极值下界",
-    "en": "Erdős #1158 · Extremal lower bounds for complete multipartite uniform hypergraphs"
+    "zh": "【难度：研究级】Erdős #1158 · 禁完全多部一致超图的极值下界",
+    "en": "[Difficulty: research-level] Erdős #1158 · Extremal lower bounds for complete multipartite uniform hypergraphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1158 。禁完全多部一致超图的极值下界。",

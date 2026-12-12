@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p545",
   "plain_statement": {
-    "zh": "Erdős #545 · 给定边数的图的最大 Ramsey 数",
-    "en": "Erdős #545 · Maximizing diagonal Ramsey numbers at fixed edge count"
+    "zh": "【难度：研究级】Erdős #545 · 给定边数的图的最大 Ramsey 数",
+    "en": "[Difficulty: research-level] Erdős #545 · Maximizing diagonal Ramsey numbers at fixed edge count"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/545 。给定边数的图的最大 Ramsey 数。",

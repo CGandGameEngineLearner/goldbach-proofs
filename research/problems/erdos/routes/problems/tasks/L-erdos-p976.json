@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p976",
   "plain_statement": {
-    "zh": "Erdős #976 · 不可约整系数多项式值的最大素因子",
-    "en": "Erdős #976 · Largest prime divisors of values of irreducible integer polynomials"
+    "zh": "【难度：研究级】Erdős #976 · 不可约整系数多项式值的最大素因子",
+    "en": "[Difficulty: research-level] Erdős #976 · Largest prime divisors of values of irreducible integer polynomials"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/976 。不可约整系数多项式值的最大素因子。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p413",
   "plain_statement": {
-    "zh": "Erdős #413 · 由不同素因子个数决定的整数屏障",
-    "en": "Erdős #413 · Barrier integers for the number of distinct prime factors"
+    "zh": "【难度：研究级】Erdős #413 · 由不同素因子个数决定的整数屏障",
+    "en": "[Difficulty: research-level] Erdős #413 · Barrier integers for the number of distinct prime factors"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/413 。由不同素因子个数决定的整数屏障。",

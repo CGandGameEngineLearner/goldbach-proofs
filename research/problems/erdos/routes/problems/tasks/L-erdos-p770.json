@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p770",
   "plain_statement": {
-    "zh": "Erdős #770 · 幂差公因数首次消失的密度和增长",
-    "en": "Erdős #770 · Density and growth of the first jointly coprime shifted powers"
+    "zh": "【难度：研究级】Erdős #770 · 幂差公因数首次消失的密度和增长",
+    "en": "[Difficulty: research-level] Erdős #770 · Density and growth of the first jointly coprime shifted powers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/770 。幂差公因数首次消失的密度和增长。 取所有幂差的最大公约数。第二问冻结为下极限并非无穷大这一猜测，与原作者预期 h(n)=3 无穷多次一致。",

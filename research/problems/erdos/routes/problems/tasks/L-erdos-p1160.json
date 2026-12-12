@@ -2,8 +2,8 @@
   "id": "L-erdos-p1160",
   "statement": "open Filter in\nlet g (n : ℕ) : ℕ :=\n  (Quotient.mk (CategoryTheory.isIsomorphicSetoid FiniteGrp.{0}) ''\n    {G : FiniteGrp.{0} | Nat.card G = n}).ncard;\n∀ n m : ℕ, 0 < n → n ≤ 2 ^ m → g n ≤ g (2 ^ m)",
   "plain_statement": {
-    "zh": "Erdős #1160 · 给定阶数的有限群计数",
-    "en": "Erdős #1160 · Main statement erdos_1160"
+    "zh": "【难度：研究级】Erdős #1160 · 给定阶数的有限群计数",
+    "en": "[Difficulty: research-level] Erdős #1160 · Main statement erdos_1160"
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_1160。参与者按领取回执中的完整声明作答。",

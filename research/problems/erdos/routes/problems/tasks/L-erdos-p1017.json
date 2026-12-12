@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1017",
   "plain_statement": {
-    "zh": "Erdős #1017 · 稠密图的团边划分渐近式",
-    "en": "Erdős #1017 · Asymptotics for clique partitions of dense graphs"
+    "zh": "【难度：研究级】Erdős #1017 · 稠密图的团边划分渐近式",
+    "en": "[Difficulty: research-level] Erdős #1017 · Asymptotics for clique partitions of dense graphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1017 。稠密图的团边划分渐近式。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p400",
   "plain_statement": {
-    "zh": "Erdős #400 · 阶乘乘积整除的平均值与典型值",
-    "en": "Erdős #400 · Mean and normal order for factorial product divisibility"
+    "zh": "【难度：研究级】Erdős #400 · 阶乘乘积整除的平均值与典型值",
+    "en": "[Difficulty: research-level] Erdős #400 · Mean and normal order for factorial product divisibility"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/400 。阶乘乘积整除的平均值与典型值。",

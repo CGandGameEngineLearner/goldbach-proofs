@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p859",
   "plain_statement": {
-    "zh": "Erdős #859 · 由不同约数之和表示给定整数的密度",
-    "en": "Erdős #859 · Density of representations as sums of distinct divisors"
+    "zh": "【难度：研究级】Erdős #859 · 由不同约数之和表示给定整数的密度",
+    "en": "[Difficulty: research-level] Erdős #859 · Density of representations as sums of distinct divisors"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/859 。由不同约数之和表示给定整数的密度。",

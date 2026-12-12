@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p385",
   "plain_statement": {
-    "zh": "Erdős #385 · 合数加最小素因子的最大值",
-    "en": "Erdős #385 · Maximum of a composite plus its smallest prime factor"
+    "zh": "【难度：研究级】Erdős #385 · 合数加最小素因子的最大值",
+    "en": "[Difficulty: research-level] Erdős #385 · Maximum of a composite plus its smallest prime factor"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/385 。合数加最小素因子的最大值。",

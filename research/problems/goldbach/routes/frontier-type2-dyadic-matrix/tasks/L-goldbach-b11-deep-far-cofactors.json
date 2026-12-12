@@ -1,8 +1,8 @@
 {
   "id": "L-goldbach-b11-deep-far-cofactors",
   "plain_statement": {
-    "zh": "B11 远长因子的深次弧余项",
-    "en": "B11 deep minor far-cofactor residual"
+    "zh": "【难度：研究级】B11 远长因子的深次弧余项",
+    "en": "[Difficulty: research-level] B11 deep minor far-cofactor residual"
   },
   "brief": {
     "zh": "在严格超过同一间距阈值的区域保留原目标相位。将已控低频与自然高度的剩余频率分别核算。",

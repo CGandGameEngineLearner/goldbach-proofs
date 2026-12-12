@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p688",
   "plain_statement": {
-    "zh": "Erdős #688 · 覆盖初始区间所需的素数模数范围",
-    "en": "Erdős #688 · Exponent cutoff for prime residue coverings of initial intervals"
+    "zh": "【难度：研究级】Erdős #688 · 覆盖初始区间所需的素数模数范围",
+    "en": "[Difficulty: research-level] Erdős #688 · Exponent cutoff for prime residue coverings of initial intervals"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/688 。覆盖初始区间所需的素数模数范围。",

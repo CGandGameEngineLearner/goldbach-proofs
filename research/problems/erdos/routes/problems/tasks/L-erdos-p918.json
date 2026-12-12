@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p918",
   "plain_statement": {
-    "zh": "Erdős #918 · 不可数图的局部与整体色数",
-    "en": "Erdős #918 · Local and global chromatic cardinals of uncountable graphs"
+    "zh": "【难度：研究级】Erdős #918 · 不可数图的局部与整体色数",
+    "en": "[Difficulty: research-level] Erdős #918 · Local and global chromatic cardinals of uncountable graphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/918 。不可数图的局部与整体色数。",

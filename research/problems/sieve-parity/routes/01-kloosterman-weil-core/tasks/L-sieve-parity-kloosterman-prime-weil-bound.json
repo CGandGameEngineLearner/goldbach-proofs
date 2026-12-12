@@ -9,8 +9,8 @@
   "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/AutomorphicInterfaces.lean",
   "statement": "∀ (p m n : ℕ), p.Prime → (¬ (p ∣ m) ∨ ¬ (p ∣ n)) → let kl (a b q : ℕ) : ℂ := if hq : q = 0 then 0 else let _ : NeZero q := ⟨hq⟩; ∑ x : (ZMod q)ˣ, Complex.exp ((2 * (Real.pi : ℂ) * Complex.I) * (((a * (x : ZMod q).val + b * ((x⁻¹ : (ZMod q)ˣ) : ZMod q).val : ℕ) : ℂ) / (q : ℂ))); ‖kl m n p‖ ≤ 2 * Real.sqrt (p : ℝ)",
   "plain_statement": {
-    "zh": "素数模 Kloosterman 和的 Weil 界 ‖S(m, n; p)‖ ≤ 2√p（Bombieri–Stepanov 初等路线）",
-    "en": "Weil bound ‖S(m, n; p)‖ ≤ 2√p for prime-modulus Kloosterman sums (Bombieri–Stepanov method)"
+    "zh": "【难度：研究级】素数模 Kloosterman 和的 Weil 界 ‖S(m, n; p)‖ ≤ 2√p（Bombieri–Stepanov 初等路线）",
+    "en": "[Difficulty: research-level] Weil bound ‖S(m, n; p)‖ ≤ 2√p for prime-modulus Kloosterman sums (Bombieri–Stepanov method)"
   },
   "brief": {
     "zh": "无条件纯 Mathlib 硬核引理（素数模 Weil 界，消解 `WeilKloostermanInput` 的核心瓶颈）。推荐完全绕开平展上同调，采用 Stepanov (1972) / Bombieri (1974) 初等辅助多项式法：先处理退化情形（`p ∣ m` 或 `p ∣ n` 时退化为 Ramanujan 和 `-1`），对 `p ∤ m n` 将 `S(m,n;p)` 与 Artin–Schreier 曲线 `y^p - y = m x + n x⁻¹` 上 `𝔽_{p^r}` 点数联系，在有限域上构造高重数零点辅助多项式，经 Hasse 导数估计 Frobenius 幂次迹并取 `r → ∞` 即得 `|S(m,n;p)| ≤ 2√p`。直接服务 `L-sieve-parity-kloosterman-general-weil-bound`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",

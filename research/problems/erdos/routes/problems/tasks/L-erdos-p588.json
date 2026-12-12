@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p588",
   "plain_statement": {
-    "zh": "Erdős #588 · 共线点数有界时的富直线数",
-    "en": "Erdős #588 · Rich lines with a bound on collinear points"
+    "zh": "【难度：研究级】Erdős #588 · 共线点数有界时的富直线数",
+    "en": "[Difficulty: research-level] Erdős #588 · Rich lines with a bound on collinear points"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/588 。共线点数有界时的富直线数。",

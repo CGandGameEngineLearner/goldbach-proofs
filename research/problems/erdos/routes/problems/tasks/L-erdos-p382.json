@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p382",
   "plain_statement": {
-    "zh": "Erdős #382 · 区间乘积中最大素因子重复出现",
-    "en": "Erdős #382 · Repeated largest prime factors in interval products"
+    "zh": "【难度：研究级】Erdős #382 · 区间乘积中最大素因子重复出现",
+    "en": "[Difficulty: research-level] Erdős #382 · Repeated largest prime factors in interval products"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/382 。区间乘积中最大素因子重复出现。",

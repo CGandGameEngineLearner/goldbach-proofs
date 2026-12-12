@@ -1,8 +1,8 @@
 {
   "id": "L-goldbach-b23-long-step-residual",
   "plain_statement": {
-    "zh": "B23 超过已核验截点的长步长余项",
-    "en": "B23 long-step residual beyond the checked cap"
+    "zh": "【难度：研究级】B23 超过已核验截点的长步长余项",
+    "en": "[Difficulty: research-level] B23 long-step residual beyond the checked cap"
   },
   "brief": {
     "zh": "第三带按短 Möbius 除子 d 与长因子 ℓ 的乘积截取。保留 dℓ 严格超过已核验短步长上界的所有项。",

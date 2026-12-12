@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1135",
   "plain_statement": {
-    "zh": "Erdős #1135 · 加速考拉兹迭代到达一",
-    "en": "Erdős #1135 · Reaching one under the accelerated Collatz map"
+    "zh": "【难度：研究级】Erdős #1135 · 加速考拉兹迭代到达一",
+    "en": "[Difficulty: research-level] Erdős #1135 · Reaching one under the accelerated Collatz map"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1135 。加速考拉兹迭代到达一。",

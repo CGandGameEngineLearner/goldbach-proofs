@@ -2,8 +2,8 @@
   "id": "L-twin-primes-balanced-switch-band-0568",
   "statement": "letI := Classical.propDecidable;\nlet C₂ : ℝ := ∏' ℓ : Nat.Primes, if 2 < ℓ.1 then 1 - 1 / ((ℓ.1 : ℝ) - 1)^2 else 1;\nlet M : ℕ → ℝ := fun X => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2;\n∀ ε : ℝ, 0 < ε → ∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X : ℕ, X₀ ≤ X →\n  (((((Finset.range (X + 1)).product (Finset.range (X + 1))).filter fun rq =>\n    let r := rq.1; let q := rq.2;\n    r.Prime ∧ q.Prime ∧ r < q ∧ (r * q - 2).Prime ∧\n      X < 2 * (r * q) ∧ r * q ≤ X ∧ X^9 ≤ r^20 ∧ r^100 ≤ X^49).card : ℝ)\n    ≤ ((71 : ℝ) / 125 + ε) * M X / 2)",
   "plain_statement": {
-    "zh": "将近平方根一个乘积带的切换损失降到 0.568 M(X)/2",
-    "en": "Reduce the switched loss on one near-square-root product band to 0.568 M(X)/2"
+    "zh": "【难度：研究级】将近平方根一个乘积带的切换损失降到 0.568 M(X)/2",
+    "en": "[Difficulty: research-level] Reduce the switched loss on one near-square-root product band to 0.568 M(X)/2"
   },
   "brief": {
     "zh": "待证。只计 X/2<rq≤X、X^(9/20)≤r≤X^(49/100) 且 rq-2 为素数的有序对。第 3.5 节的已知水平预算约为 0.606536 M(X)/2。可对实际上筛权在 X^0.57 水平做色散估计，也可证明同一集合的直接上界。用 0.568 替换这一带的旧预算后，Li II 普通计数留下超过 0.001 M(X) 的 (1-1.700) 候选。",

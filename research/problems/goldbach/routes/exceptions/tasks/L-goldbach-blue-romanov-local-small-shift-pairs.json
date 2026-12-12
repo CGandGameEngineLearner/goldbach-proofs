@@ -2,8 +2,8 @@
   "id": "L-goldbach-blue-romanov-local-small-shift-pairs",
   "statement": "by\n  classical\n  exact ∀ ε : ℝ, 0 < ε → ∃ T : ℕ, ∀ X H : ℕ, T ≤ X → X ≤ H^2 → H ≤ X →\n    let K := Nat.log 2 H - 2\n    let R := fun n : ℕ => ((Finset.Icc 1 K).filter (fun j => Nat.Prime (n - 2^j))).card\n    (∑ n ∈ (Finset.Ico X (X + H)).filter Odd, (R n * (R n - 1) : ℕ) : ℝ) ≤\n      (4 + ε) * (H : ℝ) * (K * (K - 1) : ℕ) / (Real.log (X : ℝ))^2",
   "plain_statement": {
-    "zh": "蓝队 · 改进 Romanov 短窗中小二幂移位的碰撞上界",
-    "en": "Blue · Improve the Romanov pair bound for small powers of two in short windows"
+    "zh": "【难度：研究级】蓝队 · 改进 Romanov 短窗中小二幂移位的碰撞上界",
+    "en": "[Difficulty: research-level] Blue · Improve the Romanov pair bound for small powers of two in short windows"
   },
   "brief": {
     "zh": "对每个长度 H≥√X 的窗口，令 K=⌊log₂H⌋−2，只计指数不超过 K 的两种不同表示。所有移位至多 H/4。把不同指数对重排成在同一短窗内的真正素数对，再按间隔模小素数的阶分组。待证上界为 (4+ε)HK(K−1)/log²X。 Johnston–Trudgian v2 式 (12)、(17) 与 §4.1 的全局非对角常数是 C₀C₁R₀≈8.67，按 H/log²X 及指数对数归一。取 H=X 后只漏常数个最高指数。一对中有这些指数的项由标准短窗上界筛支付 O(H log log X/log X)。对二进窗口求和并加该节的一阶矩，恢复旧全局二阶矩，且把非对角常数降到 4。对父题，在 H≈√X 时，该项至多 (1/log²2+o(1))H。把它加到对角和至少一侧移位超过 H/4 的剩余项，即可继续对照 13H 二阶矩预算。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",

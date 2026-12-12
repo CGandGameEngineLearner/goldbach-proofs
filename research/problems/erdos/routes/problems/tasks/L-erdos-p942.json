@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p942",
   "plain_statement": {
-    "zh": "Erdős #942 · 相邻平方数之间强幂数个数的极大增长",
-    "en": "Erdős #942 · Maximal growth of powerful number counts between squares"
+    "zh": "【难度：研究级】Erdős #942 · 相邻平方数之间强幂数个数的极大增长",
+    "en": "[Difficulty: research-level] Erdős #942 · Maximal growth of powerful number counts between squares"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/942 。相邻平方数之间强幂数个数的极大增长。",

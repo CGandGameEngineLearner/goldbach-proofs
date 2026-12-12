@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p853",
   "plain_statement": {
-    "zh": "Erdős #853 · 尚未出现的最小偶素数间隔",
-    "en": "Erdős #853 · The least unobserved even prime gap"
+    "zh": "【难度：研究级】Erdős #853 · 尚未出现的最小偶素数间隔",
+    "en": "[Difficulty: research-level] Erdős #853 · The least unobserved even prime gap"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/853 。尚未出现的最小偶素数间隔。",

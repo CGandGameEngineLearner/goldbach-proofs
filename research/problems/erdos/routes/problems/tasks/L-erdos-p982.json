@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p982",
   "plain_statement": {
-    "zh": "Erdős #982 · 凸多边形的逐点距离数",
-    "en": "Erdős #982 · Pinned distinct distances in convex polygons"
+    "zh": "【难度：研究级】Erdős #982 · 凸多边形的逐点距离数",
+    "en": "[Difficulty: research-level] Erdős #982 · Pinned distinct distances in convex polygons"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/982 。凸多边形的逐点距离数。",

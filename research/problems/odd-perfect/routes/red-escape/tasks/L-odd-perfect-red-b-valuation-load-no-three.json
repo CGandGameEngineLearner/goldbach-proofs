@@ -2,8 +2,8 @@
   "id": "L-odd-perfect-red-b-valuation-load-no-three",
   "statement": "by\n  classical\n  exact\n    ∀ n : ℕ, Odd n → n.Perfect → ¬ 3 ∣ n →\n      11 * n.primeFactors.card ≤ 4 * (∑ p ∈ n.primeFactors, n.factorization p) + 8",
   "plain_statement": {
-    "zh": "红队 B · 无 3 的真奇完全数必须承担的总赋值负荷",
-    "en": "Red Team B · Required valuation load for odd perfect numbers coprime to three"
+    "zh": "【难度：研究级】红队 B · 无 3 的真奇完全数必须承担的总赋值负荷",
+    "en": "[Difficulty: research-level] Red Team B · Required valuation load for odd perfect numbers coprime to three"
   },
   "brief": {
     "zh": "若 3∤n 且 n 是奇完全数，证明 4Ω(n)+8≥11ω(n)。用 σ(p²) 的三个素因子碰撞、σ(p⁴) 的重边与欧拉因子供给，收紧两种计数在同一靶素数上的组合。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",

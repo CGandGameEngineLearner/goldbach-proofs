@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p687",
   "plain_statement": {
-    "zh": "Erdős #687 · 小素数同余类覆盖的最大初始区间",
-    "en": "Erdős #687 · Longest initial interval covered by small prime residue classes"
+    "zh": "【难度：研究级】Erdős #687 · 小素数同余类覆盖的最大初始区间",
+    "en": "[Difficulty: research-level] Erdős #687 · Longest initial interval covered by small prime residue classes"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/687 。小素数同余类覆盖的最大初始区间。",

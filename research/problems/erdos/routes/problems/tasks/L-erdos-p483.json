@@ -2,8 +2,8 @@
   "id": "L-erdos-p483",
   "statement": "(\nlet HasTriple {k N : ℕ} (χ : Fin N → Fin k) : Prop :=\n  ∃ a b c : Fin N, (a.val + 1) + (b.val + 1) = c.val + 1 ∧\n    χ a = χ b ∧ χ b = χ c;\nlet Forces (k N : ℕ) : Prop := ∀ χ : Fin N → Fin k, HasTriple χ;\n∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, 0 < k →\n      ∃ N : ℕ, (N : ℝ) < C ^ k ∧ Forces k N\n)",
   "plain_statement": {
-    "zh": "Erdős #483 · 舒尔数的增长",
-    "en": "Erdős #483 · Main statement erdos_483"
+    "zh": "【难度：研究级】Erdős #483 · 舒尔数的增长",
+    "en": "[Difficulty: research-level] Erdős #483 · Main statement erdos_483"
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_483。参与者按领取回执中的完整声明作答。",

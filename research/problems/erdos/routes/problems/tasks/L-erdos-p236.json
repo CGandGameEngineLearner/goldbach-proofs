@@ -2,8 +2,8 @@
   "id": "L-erdos-p236",
   "statement": "open Filter Asymptotics in\nlet f (n : ℕ) : ℕ :=\n  ((List.range (Nat.log2 n + 1)).filter (fun k => Nat.Prime (n - 2^k))).length;\n(fun n => (f n : ℝ)) =o[atTop] (fun n => Real.log (n : ℝ))",
   "plain_statement": {
-    "zh": "Erdős #236 · 素数加二的幂的表示数",
-    "en": "Erdős #236 · Let $f(n)$ count the number of solutions to $n=p+2^k$ for prime $p$ and $k\\geq 0$. Show that $f(n)=o(\\log n)$."
+    "zh": "【难度：研究级】Erdős #236 · 素数加二的幂的表示数",
+    "en": "[Difficulty: research-level] Erdős #236 · Let $f(n)$ count the number of solutions to $n=p+2^k$ for prime $p$ and $k\\geq 0$. Show that $f(n)=o(\\log n)$."
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/236 。固定来源中的 erdos_236 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

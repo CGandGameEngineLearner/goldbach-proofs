@@ -2,8 +2,8 @@
   "id": "L-erdos-p423",
   "statement": "open Finset BigOperators Filter Asymptotics in\nlet IsConsecutiveBlockSum (a : ℕ → ℕ) (k : ℕ) (m : ℕ) : Prop :=\n  ∃ i j : ℕ, 1 ≤ i ∧ i + 1 ≤ j ∧ j + 1 ≤ k ∧\n    m = ∑ l ∈ Finset.Icc i j, a l;\nlet IsHofstadterSeq (a : ℕ → ℕ) : Prop :=\n  a 1 = 1 ∧ a 2 = 2 ∧\n  ∀ k : ℕ, 3 ≤ k →\n    IsConsecutiveBlockSum a k (a k) ∧\n    a (k - 1) < a k ∧\n    ∀ m : ℕ, a (k - 1) < m → m < a k → ¬IsConsecutiveBlockSum a k m;\n∀ a : ℕ → ℕ, IsHofstadterSeq a →\n    (fun n : ℕ => (a n : ℝ) - n) =o[atTop] (fun n : ℕ => (n : ℝ))",
   "plain_statement": {
-    "zh": "Erdős #423 · 递推数列中的连续项之和",
-    "en": "Erdős #423 · Main statement erdos_423"
+    "zh": "【难度：研究级】Erdős #423 · 递推数列中的连续项之和",
+    "en": "[Difficulty: research-level] Erdős #423 · Main statement erdos_423"
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_423。参与者按领取回执中的完整声明作答。",

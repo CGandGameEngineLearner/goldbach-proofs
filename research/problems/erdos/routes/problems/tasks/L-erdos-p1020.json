@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1020",
   "plain_statement": {
-    "zh": "Erdős #1020 · 不含给定匹配的一致超图极值",
-    "en": "Erdős #1020 · Extremal size of uniform hypergraphs with bounded matching number"
+    "zh": "【难度：研究级】Erdős #1020 · 不含给定匹配的一致超图极值",
+    "en": "[Difficulty: research-level] Erdős #1020 · Extremal size of uniform hypergraphs with bounded matching number"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1020 。不含给定匹配的一致超图极值。",

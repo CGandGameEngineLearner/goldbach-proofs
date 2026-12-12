@@ -2,8 +2,8 @@
   "id": "L-quadratic-primes-red-b-separated-almost-prime-mass",
   "statement": "by\n  classical\n  exact\n    let F := fun k : ℕ => 4*k^2 + 1\n    let H := fun x : ℕ => x / (Nat.log 2 (2 + x))^2\n    ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ x z : ℕ, N ≤ x →\n      4*x^2 + 1 ≤ z^3 → (z-1)^3 < 4*x^2 + 1 →\n      c * (x : ℝ) / Real.log (x : ℝ) ≤\n        (((Finset.Ioc (x/2) x).filter fun k =>\n          (F k).Prime ∨\n            ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 2*z < p ∧ p < q ∧\n              H x < q-p ∧ F k = p*q).card : ℝ)",
   "plain_statement": {
-    "zh": "红队 B · 素数值有限时分离半素数的正质量",
-    "en": "Red Team B · Force mass in the separated semiprime band if prime values stop"
+    "zh": "【难度：研究级】红队 B · 素数值有限时分离半素数的正质量",
+    "en": "[Difficulty: research-level] Red Team B · Force mass in the separated semiprime band if prime values stop"
   },
   "brief": {
     "zh": "在 x/2<k≤x 上取 F(k)=4k²+1。令 z 为 F(x) 立方根的上取整，H=x/(⌊log₂(2+x)⌋²) 向下取整。证明素数值和 F(k)=pq、2z<p<q、q−p>H 的真双素数值合计至少 c x/log x。可尝试估计线性下筛权在 D=x^(4/3+η) 层的带符号余项，使 log D/log z>2，再用已证边带与近等计数扣除两类损失。可跨题引用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块名，每个模块在文件顶部单独 import。社区模块及其间接依赖合计最多 16 个。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",

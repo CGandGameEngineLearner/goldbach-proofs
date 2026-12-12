@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p19",
   "plain_statement": {
-    "zh": "Erdős #19 · 边不交完全图之并的着色",
-    "en": "Erdős #19 · Coloring unions of edge-disjoint complete graphs"
+    "zh": "【难度：研究级】Erdős #19 · 边不交完全图之并的着色",
+    "en": "[Difficulty: research-level] Erdős #19 · Coloring unions of edge-disjoint complete graphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/19 。边不交完全图之并的着色。",

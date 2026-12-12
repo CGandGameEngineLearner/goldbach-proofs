@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p412",
   "plain_statement": {
-    "zh": "Erdős #412 · 约数和迭代轨道的交点",
-    "en": "Erdős #412 · Intersections of divisor-sum orbits"
+    "zh": "【难度：研究级】Erdős #412 · 约数和迭代轨道的交点",
+    "en": "[Difficulty: research-level] Erdős #412 · Intersections of divisor-sum orbits"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/412 。约数和迭代轨道的交点。",

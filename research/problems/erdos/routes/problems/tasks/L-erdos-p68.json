@@ -2,8 +2,8 @@
   "id": "L-erdos-p68",
   "statement": "letI := Classical.propDecidable;\nIrrational (∑' n : ℕ, 1 / ((n + 2).factorial - 1 : ℝ))",
   "plain_statement": {
-    "zh": "Erdős #68 · 阶乘减一的倒数和",
-    "en": "Erdős #68 · Is $$\\sum_{n=2}^\\infty \\frac{1}{n!-1}$$ irrational?"
+    "zh": "【难度：研究级】Erdős #68 · 阶乘减一的倒数和",
+    "en": "[Difficulty: research-level] Erdős #68 · Is $$\\sum_{n=2}^\\infty \\frac{1}{n!-1}$$ irrational?"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/68 。固定来源中的 erdos_68 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

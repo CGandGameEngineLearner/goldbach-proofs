@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p274",
   "plain_statement": {
-    "zh": "Erdős #274 · 以不同大小的陪集完全覆盖群",
-    "en": "Erdős #274 · Exact covers of groups by cosets of distinct sizes"
+    "zh": "【难度：研究级】Erdős #274 · 以不同大小的陪集完全覆盖群",
+    "en": "[Difficulty: research-level] Erdős #274 · Exact covers of groups by cosets of distinct sizes"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/274 。以不同大小的陪集完全覆盖群。",

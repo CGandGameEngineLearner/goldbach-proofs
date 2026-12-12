@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p273",
   "plain_statement": {
-    "zh": "Erdős #273 · 模数为素数减一的覆盖系",
-    "en": "Erdős #273 · Covering systems with shifted prime moduli"
+    "zh": "【难度：研究级】Erdős #273 · 模数为素数减一的覆盖系",
+    "en": "[Difficulty: research-level] Erdős #273 · Covering systems with shifted prime moduli"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/273 。模数为素数减一的覆盖系。",

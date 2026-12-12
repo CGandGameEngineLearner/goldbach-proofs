@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1204",
   "plain_statement": {
-    "zh": "Erdős #1204 · 可容许整数列末项与平均值的渐近量",
-    "en": "Erdős #1204 · Asymptotic diameter and mean of admissible integer tuples"
+    "zh": "【难度：研究级】Erdős #1204 · 可容许整数列末项与平均值的渐近量",
+    "en": "[Difficulty: research-level] Erdős #1204 · Asymptotic diameter and mean of admissible integer tuples"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1204 。可容许整数列末项与平均值的渐近量。",

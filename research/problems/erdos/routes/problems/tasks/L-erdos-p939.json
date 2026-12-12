@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p939",
   "plain_statement": {
-    "zh": "Erdős #939 · 互素强幂数之和及三强幂数三元组",
-    "en": "Erdős #939 · Coprime sums of powerful numbers and triples of 3-powerful numbers"
+    "zh": "【难度：研究级】Erdős #939 · 互素强幂数之和及三强幂数三元组",
+    "en": "[Difficulty: research-level] Erdős #939 · Coprime sums of powerful numbers and triples of 3-powerful numbers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/939 。互素强幂数之和及三强幂数三元组。 多个加数互素指整体最大公约数为 1；加数取互异正整数。第二问包含 r≥6 时有无穷多解，给出普遍有限性的否定。",

@@ -2,8 +2,8 @@
   "id": "L-erdos-p647",
   "statement": "letI := Classical.propDecidable;\nopen Filter ArithmeticFunction.sigma in\n∃ n > 24, ⨆ m : Fin n, m + σ 0 m ≤ n + 2",
   "plain_statement": {
-    "zh": "Erdős #647 · 整数加约数个数的最大值",
-    "en": "Erdős #647 · Let $\\tau(n)$ count the number of divisors of $n$. Is there some $n > 24$ such that $$ \\max_{m < n}(m + \\tau(m)) \\leq n + 2? $$"
+    "zh": "【难度：研究级】Erdős #647 · 整数加约数个数的最大值",
+    "en": "[Difficulty: research-level] Erdős #647 · Let $\\tau(n)$ count the number of divisors of $n$. Is there some $n > 24$ such that $$ \\max_{m < n}(m + \\tau(m)) \\leq n + 2? $$"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/647 。固定来源中的 erdos_647 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

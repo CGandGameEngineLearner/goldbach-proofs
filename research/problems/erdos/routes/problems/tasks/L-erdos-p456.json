@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p456",
   "plain_statement": {
-    "zh": "Erdős #456 · 两个由欧拉函数和同余定义的极小数",
-    "en": "Erdős #456 · Least totient multiples and primes in an arithmetic progression"
+    "zh": "【难度：研究级】Erdős #456 · 两个由欧拉函数和同余定义的极小数",
+    "en": "[Difficulty: research-level] Erdős #456 · Least totient multiples and primes in an arithmetic progression"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/456 。两个由欧拉函数和同余定义的极小数。",

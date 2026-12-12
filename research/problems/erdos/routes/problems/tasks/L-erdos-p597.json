@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p597",
   "plain_statement": {
-    "zh": "Erdős #597 · 无限序数图的二色划分关系",
-    "en": "Erdős #597 · An ordinal Ramsey relation for graphs avoiding two forbidden subgraphs"
+    "zh": "【难度：研究级】Erdős #597 · 无限序数图的二色划分关系",
+    "en": "[Difficulty: research-level] Erdős #597 · An ordinal Ramsey relation for graphs avoiding two forbidden subgraphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/597 。无限序数图的二色划分关系。",

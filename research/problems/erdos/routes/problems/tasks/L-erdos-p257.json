@@ -2,8 +2,8 @@
   "id": "L-erdos-p257",
   "statement": "letI := Classical.propDecidable;\n∀ (A : Set ℕ), A.Infinite →\n    Irrational (∑' n : A, (1 : ℝ) / (2 ^ n.1 - 1))",
   "plain_statement": {
-    "zh": "Erdős #257 · 梅森数倒数的无穷子级数",
-    "en": "Erdős #257 · Let $A\\subseteq\\mathbb{N}$ be an infinite set. Is $$ \\sum_{n\\in A} \\frac{1}{2^n - 1} $$ irrational?"
+    "zh": "【难度：研究级】Erdős #257 · 梅森数倒数的无穷子级数",
+    "en": "[Difficulty: research-level] Erdős #257 · Let $A\\subseteq\\mathbb{N}$ be an infinite set. Is $$ \\sum_{n\\in A} \\frac{1}{2^n - 1} $$ irrational?"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/257 。固定来源中的 erdos_257 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

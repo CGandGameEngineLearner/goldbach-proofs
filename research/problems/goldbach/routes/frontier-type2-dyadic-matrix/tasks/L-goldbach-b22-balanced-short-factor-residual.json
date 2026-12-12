@@ -1,8 +1,8 @@
 {
   "id": "L-goldbach-b22-balanced-short-factor-residual",
   "plain_statement": {
-    "zh": "B22 同尺度短因子的带符号余项",
-    "en": "B22 signed residual for comparable short factors"
+    "zh": "【难度：研究级】B22 同尺度短因子的带符号余项",
+    "en": "[Difficulty: research-level] B22 signed residual for comparable short factors"
   },
   "brief": {
     "zh": "取短尺度比至多 exp((1+log n)^(3/50))。可先用局部窗口及粗合数代换，最后在原冻结深弧精确核内合计。",

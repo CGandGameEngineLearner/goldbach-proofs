@@ -2,8 +2,8 @@
   "id": "L-erdos-p461",
   "statement": "let smoothComponent (t n : ℕ) : ℕ :=\n  (n.primeFactorsList.filter (· < t)).prod;\nlet f (n t : ℕ) : ℕ :=\n  ((Finset.Icc (n + 1) (n + t)).image (smoothComponent t)).card;\n∃ c : ℝ, 0 < c ∧ ∀ n t : ℕ, c * (t : ℝ) ≤ (f n t : ℝ)",
   "plain_statement": {
-    "zh": "Erdős #461 · 整数的平滑部分",
-    "en": "Erdős #461 · Main statement (erdos_461)"
+    "zh": "【难度：研究级】Erdős #461 · 整数的平滑部分",
+    "en": "[Difficulty: research-level] Erdős #461 · Main statement (erdos_461)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/461 。固定来源中的 erdos_461 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p208",
   "plain_statement": {
-    "zh": "Erdős #208 · 相邻无平方因子数间距的两种上界",
-    "en": "Erdős #208 · Two bounds for gaps between squarefree numbers"
+    "zh": "【难度：研究级】Erdős #208 · 相邻无平方因子数间距的两种上界",
+    "en": "[Difficulty: research-level] Erdős #208 · Two bounds for gaps between squarefree numbers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/208 。相邻无平方因子数间距的两种上界。",

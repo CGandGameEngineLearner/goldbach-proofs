@@ -2,8 +2,8 @@
   "id": "L-erdos-p5",
   "statement": "open Filter MeasureTheory Real Set in\nopen scoped Topology in\nlet primeGap (n : ℕ) : ℕ := (n + 1).nth Nat.Prime - n.nth Nat.Prime;\nlet normalizedGap (n : ℕ) : ℝ := primeGap n / log n;\n∀ C : ℝ, 0 ≤ C →\n    ∃ n : ℕ → ℕ, StrictMono n ∧ Tendsto (fun i => normalizedGap (n i)) atTop (𝓝 C)",
   "plain_statement": {
-    "zh": "Erdős #5 · 归一化素数间隔的极限点",
-    "en": "Erdős #5 · Main statement erdos_5"
+    "zh": "【难度：研究级】Erdős #5 · 归一化素数间隔的极限点",
+    "en": "[Difficulty: research-level] Erdős #5 · Main statement erdos_5"
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_5。参与者按领取回执中的完整声明作答。",

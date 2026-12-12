@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1109",
   "plain_statement": {
-    "zh": "Erdős #1109 · 两两和无平方因子的集合的极值大小",
-    "en": "Erdős #1109 · Largest sets with squarefree pair sums"
+    "zh": "【难度：研究级】Erdős #1109 · 两两和无平方因子的集合的极值大小",
+    "en": "[Difficulty: research-level] Erdős #1109 · Largest sets with squarefree pair sums"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1109 。两两和无平方因子的集合的极值大小。",

@@ -2,8 +2,8 @@
   "id": "L-quadratic-primes-red-b-split-semiprime-mass",
   "statement": "by\n  classical\n  exact\n    let F := fun k : ℕ => 4*k^2+1\n    let split := fun p : ℕ => ((Finset.range p).filter\n      (fun a => (a^3+1)%p=(4*a)%p)).card=3\n    ∃ c : ℝ, 0<c ∧ ∃ X₀ : ℕ, 3≤X₀ ∧ ∀ X≥X₀, ∀ mark : Bool,\n      c*(X : ℝ)/Real.log X ≤\n        (((Finset.Ioc (X/2) X).filter (fun k => (F k).Prime ∨\n          ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p<q ∧ F k=p*q ∧ p≠229 ∧\n            (if mark then split p else ¬split p))).card : ℝ)",
   "plain_statement": {
-    "zh": "红队 B · 在同一个窗检验两种 Frobenius 类型的实际半素数",
-    "en": "Red B · Test both Frobenius types of genuine semiprimes in one window"
+    "zh": "【难度：研究级】红队 B · 在同一个窗检验两种 Frobenius 类型的实际半素数",
+    "en": "[Difficulty: research-level] Red B · Test both Frobenius types of genuine semiprimes in one window"
   },
   "brief": {
     "zh": "Iwaniec 的二次几乎素数下界对 4k²+1 给 Ω≤2 的计数。遗忘任一标志并取二倍窗即可恢复相应累计下界。两个标志共享同一窗口与常数，按较小素因子在 x³−4x+1 上的分裂型区分。若素数值有限，充分大窗中每个标志都必须提供 cX/log X 个真正半素数。可在切换上筛里保留立方域的标志，分别支付另外一类。要进到分离父题还须控制 p≤2z 及小间距的质量。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",

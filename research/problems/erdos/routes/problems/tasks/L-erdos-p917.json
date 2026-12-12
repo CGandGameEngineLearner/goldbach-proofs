@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p917",
   "plain_statement": {
-    "zh": "Erdős #917 · 删边临界图最大边数的三个渐近问题",
-    "en": "Erdős #917 · Three asymptotic questions on the maximum size of edge-critical graphs"
+    "zh": "【难度：研究级】Erdős #917 · 删边临界图最大边数的三个渐近问题",
+    "en": "[Difficulty: research-level] Erdős #917 · Three asymptotic questions on the maximum size of edge-critical graphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/917 。删边临界图最大边数的三个渐近问题。",

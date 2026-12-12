@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p738",
   "plain_statement": {
-    "zh": "Erdős #738 · 三角形自由无限色数图的诱导子树",
-    "en": "Erdős #738 · Induced trees in triangle-free graphs of infinite chromatic number"
+    "zh": "【难度：研究级】Erdős #738 · 三角形自由无限色数图的诱导子树",
+    "en": "[Difficulty: research-level] Erdős #738 · Induced trees in triangle-free graphs of infinite chromatic number"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/738 。三角形自由无限色数图的诱导子树。",

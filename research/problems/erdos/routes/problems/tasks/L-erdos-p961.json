@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p961",
   "plain_statement": {
-    "zh": "Erdős #961 · 连续光滑整数段的长度阈值",
-    "en": "Erdős #961 · Lengths of runs of consecutive smooth integers"
+    "zh": "【难度：研究级】Erdős #961 · 连续光滑整数段的长度阈值",
+    "en": "[Difficulty: research-level] Erdős #961 · Lengths of runs of consecutive smooth integers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/961 。连续光滑整数段的长度阈值。",
