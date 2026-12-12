@@ -62,6 +62,19 @@ The frozen propositions below are in [ParallelWave.lean](ParallelWave.lean). Eac
 | [Classify squarefree complements with at most three distinct prime factors](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-section4-squarefree-three-factor-classification) | [Source](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture/blob/e4aa0464dba2d3c313ac80a23d45e551191ef868/section-4/zenodo-v1-numeric-lean/lean/Section4/ArithmeticSieve.lean#L166) |
 | [Recognize repeated-prime corrections by factorization exponents](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-section4-repeated-prime-factorization) | [Source](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture/blob/e4aa0464dba2d3c313ac80a23d45e551191ef868/section-4/zenodo-v1-numeric-lean/lean/Section4/ArithmeticSieve.lean#L68) |
 
+## Analytic estimates and sieve integrals
+
+The frozen propositions in [AnalyticWave.lean](AnalyticWave.lean) keep the original analytic hypotheses and constants.
+
+| Port | Pinned Lean source |
+|---|---|
+| [Reciprocal scaling identity for sieve profiles. On an interval avoiding zero, express the scaled profile's endpoint difference as an inverse-square weighted integral of the delayed profile](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-scaled-sieve-profile-integral) | [Source](https://github.com/WestriverOfJLU/goldbach-1745928/blob/70e18424dccaf9bf10046fb1056d89d5220acc25/Goldbach1745928/SieveCalculus.lean#L32) |
+| [Inverse-square upper tail bound for a difference of sieve profiles. Bound the later difference explicitly using its starting value, monotonicity and the stated delay differential equation](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-sieve-profile-inverse-square-tail) | [Source](https://github.com/WestriverOfJLU/goldbach-1745928/blob/70e18424dccaf9bf10046fb1056d89d5220acc25/Goldbach1745928/SieveCalculus.lean#L47) |
+| [Explicit tail bound for squarefree gcd divisors. Bound the mass of large squarefree gcd divisors to control the large-gcd error in reflected sums](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-corradi-squarefree-gcd-tail) | [Source](https://github.com/Goldbach-Proofs/binary-goldbach-chowla/blob/631ef17a1a11c6d78557cf7d6fc6f5f2a9eeae6e/Conjectures/Goldbach/ChowlaTypicalLiouvilleCancellation.lean#L255) |
+| [Explicit Rankin bound for a smooth reciprocal tail. For positive integers with prime factors at most z, retain the original constants and cutoffs in a reciprocal-tail upper bound used in smooth–rough decompositions](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-corradi-rankin-smooth-tail) | [Source](https://github.com/Goldbach-Proofs/binary-goldbach-chowla/blob/631ef17a1a11c6d78557cf7d6fc6f5f2a9eeae6e/Conjectures/Goldbach/ChowlaTypicalLiouvilleCancellation.lean#L614) |
+| [Nonprincipal Dirichlet L-function norm in the positive half-plane](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-dirichlet-lfunction-half-plane-norm) | [Source](https://github.com/Nero-17/goldbach-below-two/blob/42aa1e5976dce65dc63631490c0f67958089c104/lean/GoldbachBelowTwo/Distribution/RoughSWProof/Contour/PartialSummation.lean#L127) |
+| [Weighted coprime progression discrepancy from nonprincipal sums](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-nonprincipal-weighted-ap-discrepancy) | [Source](https://github.com/Nero-17/goldbach-below-two/blob/42aa1e5976dce65dc63631490c0f67958089c104/lean/GoldbachBelowTwo/Distribution/RoughSWProof/Orthogonality.lean#L95) |
+
 ## Pinned source inventory
 
 Use `upstreams.json` to populate a directory of Git checkouts named by its `checkout` fields. The index reads the recorded commits directly, so checkout branch changes do not affect the result. It scans the paper-specific trees listed in the manifest and omits unrelated branches, external dependencies, and finite-range checkpoints that duplicate the active sources.
