@@ -31888,8 +31888,8 @@
         "en": "Frontier 2: Ten-cell dyadic Type-II × Type-II bilinear conjecture matrix"
       },
       "description": {
-        "zh": "十格 Type-II 双线性估计给出深次弧输入。可从已核验的 B22 归约 L-goldbach-type2-fixed-target-reciprocal-error 入手。它以 O(n^(125/128)) 的误差把原项缩到远素因子对的加权逆元和与同一批因子对的宽弧积分之差。当前各格的裁决请见题目列表。",
-        "en": "Ten Type-II bilinear estimates supply the deep minor-arc input. The verified B22 reduction L-goldbach-type2-fixed-target-reciprocal-error isolates a weighted reciprocal sum over distant prime-factor pairs minus the wide-arc integral over the same pairs, with error O(n^(125/128)). See the tasks below for the current verdicts on individual cells."
+        "zh": "十格 Type-II 双线性估计给出深次弧输入。可从已核验的 B22 归约 L-goldbach-type2-fixed-target-reciprocal-error 入手。它以 O(n^(125/128)) 的误差把原项缩到远素因子对的加权逆元和与同一批因子对的宽弧积分之差。当前各格的裁决请见题目列表。 B23 已验收 L-goldbach-frontier-type2-b2-b3-short-step，涵盖右侧 db≤U⌊n^(111/256)⌋。逐点瓶颈是对每个充分大的偶数，在同一原权和次弧上把其余步长的有符号积分控制为 o(n)。全带与短窗的书面二阶矩估计给出例外集界。",
+        "en": "Ten Type-II bilinear estimates supply the deep minor-arc input. The verified B22 reduction L-goldbach-type2-fixed-target-reciprocal-error isolates a weighted reciprocal sum over distant prime-factor pairs minus the wide-arc integral over the same pairs, with error O(n^(125/128)). See the tasks below for the current verdicts on individual cells. The verified B23 input L-goldbach-frontier-type2-b2-b3-short-step handles right-hand steps db≤U⌊n^(111/256)⌋. The pointwise bottleneck is an o(n) bound for the signed integral with the remaining steps for every sufficiently large even target, using the original weights and arcs. The written full-band and short-window mean-square estimates bound exceptional sets."
       },
       "feeds": [
         "frontier-medium-arc-scales",
