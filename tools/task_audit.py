@@ -42,7 +42,30 @@ from pathlib import Path
 DEFAULT_PROBLEM = "goldbach"
 DEFAULT_REPO = Path(__file__).resolve().parent.parent
 CUTS = Path("lean") / "Conjectures" / "Cuts"
-THEOREM_RE = re.compile(r"^theorem\s+(\S+)", re.MULTILINE)
+# Identifier characters from Lean 4.36's isIdFirst / isIdRest.
+LEAN_LETTER = (r"A-Za-z_À-ÖØ-öø-ſα-κμ-ωΑ-Ο\u03a1-\u03a2Τ-Ωϊ-ϻ"
+               r"\u1f00-\u1ffe\u2100-\u214f\U0001d49c-\U0001d59f")
+LEAN_IDENT_REST = rf"{LEAN_LETTER}0-9'!?₀-₉ₐ-ₜᵢ-ᵪⱼ"
+ESCAPED_IDENT = r"«[^»]*»"
+IDENT_COMPONENT = rf"(?:[{LEAN_LETTER}][{LEAN_IDENT_REST}]*|{ESCAPED_IDENT})"
+QUALIFIED_IDENT = rf"{IDENT_COMPONENT}(?:\.{IDENT_COMPONENT})*"
+COMMAND_RE = re.compile(
+    rf"^(?P<indent>[ \t]*)(?:theorem\s+(?P<name>{QUALIFIED_IDENT})"
+    r"|(?:(?:noncomputable|public)[ \t]+)*(?P<scope>namespace|section|mutual|end)(?=\s|$))",
+    re.MULTILINE)
+SCOPE_NAME = re.compile(rf"\s+({QUALIFIED_IDENT})")
+# These declarations bound the proof search even when they are not audit targets.
+OTHER_DECLARATION = re.compile(
+    r"^[ \t]*(?:(?:public|private|protected|noncomputable|nonrec|unsafe|partial|local|scoped)[ \t]+)*"
+    r"(?:def|abbrev|opaque|axiom|theorem|lemma|example|instance|inductive|structure|class)(?=\s|$)",
+    re.MULTILINE)
+# An apostrophe after an identifier is part of its spelling.
+CHAR_LITERAL = (rf"(?<![{LEAN_IDENT_REST}])'"
+                r"(?:[^'\\\r\n]|\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[^\r\n]))'")
+LEXICAL_SPAN = re.compile(rf'{ESCAPED_IDENT}|{CHAR_LITERAL}|/-|--[^\n]*|"(?:\\.|[^"\\])*"', re.DOTALL)
+BLOCK_DELIMITER = re.compile(r"/-|-/")
+# Match the longer ASCII operator before its bind-arrow prefix.
+HEADER_TOKEN = re.compile(rf":=|←|<->|<-|=>|(?<![|<])\|(?![|>])|[()\[\]{{}}λ]|\.?{QUALIFIED_IDENT}")
 DIGIT = re.compile(r"\d+(?:\.\d+)?(?:e-?\d+)?")
 # A binder starts with an identifier, never with a quantifier or a parenthesis
 # (``∀ (x : ℝ), …`` and ``(x : ℝ)`` both contain " : " but are not binders).
@@ -64,13 +87,72 @@ DUPLICATE = "duplicate_premise"
 
 
 
-def _strip_outer(text: str):
+def _syntax_text(text: str):
+    """Mask literals and comments and keep quoted names opaque at the same offsets."""
+    parts = []
+    start = 0
+    while token := LEXICAL_SPAN.search(text, start):
+        end = token.end()
+        if token.group() == "/-":
+            depth = 1
+            for delimiter in BLOCK_DELIMITER.finditer(text, end):
+                depth += 1 if delimiter.group() == "/-" else -1
+                if depth == 0:
+                    end = delimiter.end()
+                    break
+            else:
+                end = len(text)
+        parts.append(text[start:token.start()])
+        span = text[token.start():end]
+        if span.startswith("«"):
+            parts.append("«" + "_" * (len(span) - 2) + "»")
+        else:
+            parts.append(re.sub(r"[^\r\n]", " ", span))
+        start = end
+    return "".join(parts) + text[start:]
+
+
+def _theorem_declarations(text: str, syntax: str):
+    """Yield explicit theorem headers and their names in the current namespace."""
+    # A dotted scope name opens one scope per component. Sections and mutual
+    # blocks contribute nothing to the namespace used for declaration names.
+    scopes: list[str | None] = []
+    for command in COMMAND_RE.finditer(syntax):
+        scope = command.group("scope")
+        if scope:
+            start = end = command.end()
+            argument = None if scope == "mutual" else SCOPE_NAME.match(syntax, end)
+            if argument:
+                # Lean requires a scope name to start to the right of its command.
+                # Looking ahead leaves a following indented command in the scan.
+                column = argument.start(1) - syntax.rfind("\n", 0, argument.start(1)) - 1
+                if column > len(command.group("indent")):
+                    start, end = argument.span(1)
+        else:
+            start, end = command.span("name")
+        # A dot inside «…» belongs to that component of the original name.
+        parts = [p.removeprefix("«").removesuffix("»")
+                 for p in re.findall(IDENT_COMPONENT, text[start:end])]
+        if scope == "namespace":
+            scopes.extend(parts)
+        elif scope in ("section", "mutual"):
+            scopes.extend([None] * (len(parts) or 1))
+        elif scope == "end":
+            del scopes[-(len(parts) or 1):]
+        elif parts[0] == "_root_":
+            yield command, parts[1:]
+        else:
+            yield command, [s for s in scopes if s is not None] + parts
+
+
+def _strip_outer(text: str, *, mask_non_code: bool = False):
     """Drop one or more parentheses that wrap the *whole* text."""
     text = text.strip()
     while text.startswith("(") and text.endswith(")"):
         depth = 0
         wraps = True
-        for i, char in enumerate(text):
+        syntax = _syntax_text(text) if mask_non_code else text
+        for i, char in enumerate(syntax):
             if char == "(":
                 depth += 1
             elif char == ")":
@@ -84,9 +166,45 @@ def _strip_outer(text: str):
     return text
 
 
-def parse_theorem(text: str):
-    """Return ``(name, hypotheses, conclusion)`` for the first theorem in ``text``.
+def _proof_start(syntax: str, start: int, end: int):
+    """Locate the declaration's ``:=`` outside binders and local definitions."""
+    depth = 0
+    bindings = []
+    for token in HEADER_TOKEN.finditer(syntax, start, end):
+        value = token.group()
+        if value in ("(", "[", "{"):
+            depth += 1
+        elif value in (")", "]", "}"):
+            depth -= 1
+        elif depth == 0:
+            if value in ("let", "letI", "have", "haveI"):
+                bindings.append("signature")
+            elif value in (":=", "←", "<-"):
+                if bindings:
+                    bindings.pop()
+                elif value == ":=":
+                    return token.start()
+            elif bindings:
+                # An equation arm supplies the binding's value with ``| ... =>``.
+                # A match or lambda in the signature can also contain those tokens.
+                if value in ("match", "fun", "λ"):
+                    bindings[-1] = "term"
+                elif value == "|" and bindings[-1] == "signature":
+                    bindings[-1] = "pattern"
+                elif value == "=>" and bindings[-1] == "pattern":
+                    bindings.pop()
+    return None
 
+
+def parse_theorem(text: str, stem: str | None = None, *, allow_missing_conclusion: bool = False):
+    """Return ``(name, hypotheses, conclusion)`` for the module's theorem.
+
+    When supplied, ``stem`` identifies the registered declaration. Without it,
+    the first theorem is used, as for legacy single-declaration cut files.
+    This scans line-start commands and explicit type headers. Declaration
+    macros and comments between binders are outside the supported header format.
+    With ``allow_missing_conclusion``, complete binders can be returned with an
+    empty conclusion when the proof separator cannot be located.
     Binders are the consecutive parenthesised groups after the theorem name; the
     conclusion is everything after the following ``:``.  Reading the conclusion
     as "the last depth-0 group" is wrong whenever the type is not parenthesised
@@ -94,44 +212,54 @@ def parse_theorem(text: str):
     statement.  ``hypotheses`` keeps the binder name (``"h1 : ..."``);
     :func:`statement_type` drops it.
     """
-    match = THEOREM_RE.search(text)
-    if not match:
+    syntax = _syntax_text(text)
+    declarations = list(_theorem_declarations(text, syntax))
+    if not declarations:
         return None
-    by = text.find(":= by", match.end())
-    if by < 0:
-        return None
-    region = text[match.end():by]
+    match, _ = declarations[0]
+    # A standalone cut can have a handwritten name. Proven Task modules use
+    # the registered module name, sometimes shortened inside its namespace.
+    if stem and (stem.startswith("Task") or len(declarations) > 1):
+        qualified = ["Conjectures", "Cuts", stem]
+        targets = [m for m, name in declarations if name == qualified]
+        if len(targets) != 1:
+            return None
+        match = targets[0]
+    next_command = COMMAND_RE.search(syntax, match.end())
+    end = next_command.start() if next_command else len(text)
+    if next_declaration := OTHER_DECLARATION.search(syntax, match.end(), end):
+        end = next_declaration.start()
     hypotheses = []
-    i = 0
+    i = match.end()
     while True:
-        while i < len(region) and region[i] in " \n\t\r":
+        while i < end and text[i] in " \n\t\r":
             i += 1
-        if i >= len(region) or region[i] not in "({[":
+        if i >= end or text[i] not in "({[":
             break
-        opener = region[i]
+        opener = text[i]
         closer = {"(": ")", "{": "}", "[": "]"}[opener]
         depth = 0
         j = i
-        while j < len(region):
-            if region[j] == opener:
+        while j < end:
+            if syntax[j] == opener:
                 depth += 1
-            elif region[j] == closer:
+            elif syntax[j] == closer:
                 depth -= 1
                 if depth == 0:
                     break
             j += 1
-        if j >= len(region) or depth != 0:
+        if j >= end or depth != 0:
             return None
-        hypotheses.append(region[i + 1:j])
+        hypotheses.append(text[i + 1:j])
         i = j + 1
-    while i < len(region) and region[i] in " \n\t\r":
-        i += 1
-    if i >= len(region) or region[i] != ":":
+    if i >= end or text[i] != ":" or text.startswith(":=", i):
         return None
-    conclusion = _strip_outer(region[i + 1:])
-    if not conclusion:
+    start = i + 1
+    proof = _proof_start(syntax, start, end)
+    conclusion = "" if proof is None else _strip_outer(text[start:proof], mask_non_code=True)
+    if not conclusion and not (allow_missing_conclusion and hypotheses):
         return None
-    return match.group(1), hypotheses, conclusion
+    return text[match.start("name"):match.end("name")], hypotheses, conclusion
 
 
 def statement_type(binder: str):
@@ -207,7 +335,7 @@ def build_index(repo: Path, problem: str = DEFAULT_PROBLEM):
             text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
         except (OSError, UnicodeDecodeError):
             continue
-        parsed = parse_theorem(text)
+        parsed = parse_theorem(text, path.stem, allow_missing_conclusion=True)
         if parsed is None:
             continue
         name, hypotheses, conclusion = parsed
@@ -329,7 +457,7 @@ def analyze_cuts(repo: Path, problem: str = DEFAULT_PROBLEM):
             text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
         except (OSError, UnicodeDecodeError):
             continue
-        parsed = parse_theorem(text)
+        parsed = parse_theorem(text, path.stem)
         if parsed is None:
             continue
         name, hypotheses, conclusion = parsed
