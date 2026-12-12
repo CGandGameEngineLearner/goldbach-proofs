@@ -22,7 +22,7 @@
         "formalization/verification/independent-audit/final-comparison.json": "e184effac7368eda0ce2f47d25be08ab3603169931e72fe77a70d8074c777d00"
       },
       "absent_at_revision": {
-        "formalization/ConditionalGoldbach/Proofs/WeakS.lean": "The Proofs subtree was enumerated in full at this revision (248 .lean files, truncated:false) and has no WeakS.lean; the single-file contents endpoint returns 404. The registered sha256 above is therefore not reproducible. final-comparison.json does match its registered sha256."
+        "formalization/ConditionalGoldbach/Proofs/WeakS.lean": "The Proofs subtree was enumerated in full at this revision (248 .lean files, truncated:false) and has no WeakS.lean; the single-file contents endpoint returns 404. No public copy was found either: the repository has two forks and neither carries the file on a public branch (the only WeakS.lean on a public branch is a reviewer-side reconstruction, not the registered bytes), and a GitHub code search for goldbach_of_weakS returns zero results. The registered sha256 above is therefore not reproducible. final-comparison.json does match its registered sha256."
       },
       "verify": "cd conditional-goldbach-lean/formalization && python3 scripts/verify_project.py"
     },
