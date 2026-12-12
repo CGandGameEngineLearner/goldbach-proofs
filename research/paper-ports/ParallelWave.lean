@@ -99,11 +99,11 @@ def Section4SquarefreeThreeFactorClassification : Prop :=
         ∃ q r s : ℕ, q.Prime ∧ r.Prime ∧ s.Prime ∧
           q ≠ r ∧ q ≠ s ∧ r ≠ s ∧ m = q * r * s
 
-def Section4RepeatedPrimeFactorization : Prop :=
+def Section4RepeatedPrimeFactorizationNonzero : Prop :=
   by
     classical
     exact ∀ (z : ℝ) (m q : ℕ), m ≠ 0 →
-      q ∈ m.primeFactors.filter (fun (p : ℕ) => z < (p : ℝ) ∧ p ^ 2 ∣ m) ↔
-        q.Prime ∧ z < (q : ℝ) ∧ 2 ≤ m.factorization q
+      (q ∈ m.primeFactors.filter (fun (p : ℕ) => z < (p : ℝ) ∧ p ^ 2 ∣ m) ↔
+        q.Prime ∧ z < (q : ℝ) ∧ 2 ≤ m.factorization q)
 
 end GoldbachPaperPorts
