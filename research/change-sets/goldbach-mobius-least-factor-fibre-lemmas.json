@@ -1,0 +1,61 @@
+{
+ "version": 1,
+ "problem": "goldbach",
+ "base_revision": "68ab4893a98d739cb51ca2e0334f6c9daa233919",
+ "request_id": "goldbach-mobius-least-factor-fibre-lemmas",
+ "parent": {
+  "id": "L-goldbach-rough-mobius-least-factor-strip"
+ },
+ "motivation": {
+  "zh": "父题按最小素因子 s 分层，其冻结命题的左边是「按 p 求和」；而所有可用的上界筛都作用在商 b=(N−p)/s 上。这两条题交付的正是从 p 到 b 的换元，是父题接上筛法估计的唯一入口，也是它当前卡住的那一步。",
+  "en": "The parent is stratified by the least prime factor s and its frozen left-hand side sums over p, while every available upper-bound sieve acts on the cofactor b=(N−p)/s. These two tasks deliver exactly that change of variable, the only entry point for a sieve estimate at the parent's current bottleneck."
+ },
+ "tasks": [
+  {
+   "id": "L-goldbach-moebius-least-factor-fibre",
+   "statement": "∀ {N p s : ℕ}, s.Prime → (N - p).minFac = s → Squarefree (N - p) → ArithmeticFunction.moebius (N - p) = - ArithmeticFunction.moebius ((N - p) / s)",
+   "plain_statement": {
+    "zh": "最小素因子纤维上的 Möbius 化约",
+    "en": "Möbius reduction on a least-prime-factor fibre"
+   },
+   "brief": {
+    "zh": "待证；若成立，父题 L-goldbach-rough-mobius-least-factor-strip 的归约才能起步。写 N−p=s·b（s=minFac(N−p)）。平方自由排除 s∣b，故 μ(N−p)=−μ(b)，把纤维上的 Möbius 值降到商上。Mathlib 只有 Möbius 的乘性与 minFac 的基本性质，没有这条纤维化约；仓库已核验模块中也没有。下游：换元题 L-goldbach-least-factor-fibre-reindex 直接以它为前提。攻击切入口：minFac_dvd 给出 s∣N−p，再用 squarefree_iff_prime_squarefree 排除 s²∣N−p。",
+    "en": "To prove; if true, the reduction of the parent L-goldbach-rough-mobius-least-factor-strip can start. Write N−p=s·b with s=minFac(N−p). Squarefreeness excludes s∣b, hence μ(N−p)=−μ(b), reducing the fibre value to the cofactor. Mathlib has only the multiplicativity of μ and basic minFac facts; neither it nor the verified modules of this repository contain this fibre reduction. Downstream: L-goldbach-least-factor-fibre-reindex takes it as its premise. Attack route: minFac_dvd gives s∣N−p, and squarefree_iff_prime_squarefree rules out s²∣N−p."
+   },
+   "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8305",
+   "program": "correlation",
+   "parallel": true,
+   "depends_on": [],
+   "route": "rough-fifth-parity",
+   "assumptions": []
+  },
+  {
+   "id": "L-goldbach-least-factor-fibre-reindex",
+   "statement": "∀ (N s : ℕ) (A : Finset ℕ), s.Prime → (∀ p ∈ A, (N - p).minFac = s) → (∀ p ∈ A, Squarefree (N - p)) → (∀ p ∈ A, p < N) → ∑ p ∈ A, (ArithmeticFunction.moebius (N - p) : ℝ) = - ∑ b ∈ A.image (fun p => (N - p) / s), (ArithmeticFunction.moebius b : ℝ)",
+   "plain_statement": {
+    "zh": "最小素因子纤维上的 Möbius 和换元",
+    "en": "Reindexing a Möbius sum along a least-prime-factor fibre"
+   },
+   "brief": {
+    "zh": "待证；若成立，父题 L-goldbach-rough-mobius-least-factor-strip 的左边就从「按 p 求和」变成「按商 b 求和」，这是接上筛法估计的唯一入口——父题目前正卡在这里：它的冻结命题按 p 分层，而所有可用的上界筛都作用在 b 上。已有可复用输入：Mathlib 的 Möbius 乘性（isMultiplicative_moebius.map_mul_of_coprime）与 Finset.sum_image；仓库内无同类换元。攻击切入口：先证纤维上 μ(N−p)=−μ((N−p)/s)（本批另一题），再证 p↦(N−p)/s 在纤维上单射，最后用 sum_image 收口。",
+    "en": "To prove; if true, the left-hand side of the parent L-goldbach-rough-mobius-least-factor-strip changes from a sum over p into a sum over the cofactor b, the only entry point for a sieve estimate — the parent is currently blocked exactly here: its frozen statement is stratified by p while every available upper-bound sieve acts on b. Reusable inputs: multiplicativity of μ (isMultiplicative_moebius.map_mul_of_coprime) and Finset.sum_image; the repository has no such reindexing. Attack route: first the fibre identity μ(N−p)=−μ((N−p)/s), then injectivity of p↦(N−p)/s on the fibre, then sum_image."
+   },
+   "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8305",
+   "program": "correlation",
+   "parallel": true,
+   "depends_on": [],
+   "route": "rough-fifth-parity",
+   "assumptions": []
+  }
+ ],
+ "links": [
+  {
+   "kind": "input",
+   "target": "L-goldbach-rough-mobius-least-factor-strip"
+  }
+ ],
+ "route_note": {
+  "zh": "两条均为纯陈述引理，只使用 Mathlib 现成记号，无自定义定义；陈述可逐字冻结并独立机检。原提交的另四条（μ 的乘性两例、商粗糙性、纤维单射）属于同一证明链的内部步骤，按发题标准「薄接口不得单独发题」并入这两条的组合证明，不再单独计分。",
+  "en": "Both are pure-statement lemmas using only existing Mathlib notation, no custom definitions; the statements freeze verbatim and check independently. The other four originally submitted (two multiplicativity cases, cofactor roughness, fibre injectivity) are internal steps of the same chain and are folded into these two combination proofs rather than scored separately."
+ }
+}

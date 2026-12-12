@@ -21047,8 +21047,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepFarCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepFarCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21070,8 +21070,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "file": "lean/Conjectures/Goldbach/B11DeepNearCofactors.lean",
+      "module": "Conjectures.Goldbach.B11DeepNearCofactors",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21093,8 +21093,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanBilateral.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanBilateral",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21116,8 +21116,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "file": "lean/Conjectures/Goldbach/B12SecondaryVaughanMixed.lean",
+      "module": "Conjectures.Goldbach.B12SecondaryVaughanMixed",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21144,8 +21144,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueInner.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueInner",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21171,8 +21171,8 @@
       "imports": [
         "Conjectures.Goldbach.B13NondividingResidueReduction"
       ],
-      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "file": "lean/Conjectures/Goldbach/B13NondividingResidueOuter.lean",
+      "module": "Conjectures.Goldbach.B13NondividingResidueOuter",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21193,8 +21193,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22BalancedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22BalancedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21344,8 +21344,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "file": "lean/Conjectures/Goldbach/B22SeparatedShortFactorResidual.lean",
+      "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21444,8 +21444,8 @@
       "imports": [
         "Conjectures.Goldbach.FrontierType2B2B3ShortStep"
       ],
-      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "file": "lean/Conjectures/Goldbach/B23LongStepResidual.lean",
+      "module": "Conjectures.Goldbach.B23LongStepResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix"
     },
@@ -21466,8 +21466,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33LargeMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33LargeMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -21489,8 +21489,8 @@
       "parallel": true,
       "assumptions": [],
       "role": "lemma",
-      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "file": "lean/Conjectures/Goldbach/B33SmallMarkerSignedResidual.lean",
+      "module": "Conjectures.Goldbach.B33SmallMarkerSignedResidual",
       "track": "frontier-type2-dyadic-matrix",
       "route_source": "frontier-type2-dyadic-matrix",
       "imports": []
@@ -28762,6 +28762,28 @@
       "route_source": "rough-fifth-parity"
     },
     {
+      "id": "L-goldbach-least-factor-fibre-reindex",
+      "statement": "∀ (N s : ℕ) (A : Finset ℕ), s.Prime → (∀ p ∈ A, (N - p).minFac = s) → (∀ p ∈ A, Squarefree (N - p)) → (∀ p ∈ A, p < N) → ∑ p ∈ A, (ArithmeticFunction.moebius (N - p) : ℝ) = - ∑ b ∈ A.image (fun p => (N - p) / s), (ArithmeticFunction.moebius b : ℝ)",
+      "plain_statement": {
+        "zh": "最小素因子纤维上的 Möbius 和换元",
+        "en": "Reindexing a Möbius sum along a least-prime-factor fibre"
+      },
+      "imports": [],
+      "program": "correlation",
+      "brief": {
+        "zh": "待证；若成立，父题 L-goldbach-rough-mobius-least-factor-strip 的左边就从「按 p 求和」变成「按商 b 求和」，这是接上筛法估计的唯一入口——父题目前正卡在这里：它的冻结命题按 p 分层，而所有可用的上界筛都作用在 b 上。已有可复用输入：Mathlib 的 Möbius 乘性（isMultiplicative_moebius.map_mul_of_coprime）与 Finset.sum_image；仓库内无同类换元。攻击切入口：先证纤维上 μ(N−p)=−μ((N−p)/s)（本批另一题），再证 p↦(N−p)/s 在纤维上单射，最后用 sum_image 收口。",
+        "en": "To prove; if true, the left-hand side of the parent L-goldbach-rough-mobius-least-factor-strip changes from a sum over p into a sum over the cofactor b, the only entry point for a sieve estimate — the parent is currently blocked exactly here: its frozen statement is stratified by p while every available upper-bound sieve acts on b. Reusable inputs: multiplicativity of μ (isMultiplicative_moebius.map_mul_of_coprime) and Finset.sum_image; the repository has no such reindexing. Attack route: first the fibre identity μ(N−p)=−μ((N−p)/s), then injectivity of p↦(N−p)/s on the fibre, then sum_image."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8305",
+      "parallel": true,
+      "track": "rough-fifth-parity",
+      "role": "lemma",
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.LeastFactorFibreReindex",
+      "file": "lean/Conjectures/Goldbach/LeastFactorFibreReindex.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-liouville-red2-missed-target",
       "statement": "by\n  classical\n  exact\n    let scale := fun X : ℕ => (((Finset.range X).filter Nat.Prime).card : ℝ) / Real.log (Real.log ((X : ℝ) + 16))\n    let pass := fun (X : ℕ) (w : ℕ → ℝ) (mu : Bool) (E : ℝ) =>\n      ∀ l u : ℕ, l ≤ u → u ≤ X → ∀ q d : ℕ, 0 < q → 0 < d →\n        (q : ℝ) ≤ Real.log ((X : ℝ) + 2) → (d : ℝ) ≤ Real.log ((X : ℝ) + 2) →\n        ∀ r : ℕ, r < q → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n          let value := fun n : ℕ => X - n\n          let S := (Finset.Ioc l u).filter (fun n => n.Prime ∧ n < X ∧ n % q = r ∧ d^2 ∣ value n)\n          |∑ n ∈ S, w n * (let m := value n / d^2\n            if mu then (ArithmeticFunction.moebius m : ℝ) * t ^ ArithmeticFunction.cardFactors m\n            else (-t) ^ ArithmeticFunction.cardFactors m)| ≤ E\n    ∀ N : ℕ, 4 ≤ N → Even N →\n      (∀ p : ℕ, p < N → p.Prime → ¬(N-p).Prime) →\n      ¬ (∀ b : Bool, pass N (fun _ => 1) b (scale N))",
       "plain_statement": {
@@ -28853,6 +28875,28 @@
       "file": "lean/Conjectures/Goldbach/MoebiusGoldbachComplement.lean",
       "module": "Conjectures.Goldbach.MoebiusGoldbachComplement",
       "track": "rough-fifth-parity",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-moebius-least-factor-fibre",
+      "statement": "∀ {N p s : ℕ}, s.Prime → (N - p).minFac = s → Squarefree (N - p) → ArithmeticFunction.moebius (N - p) = - ArithmeticFunction.moebius ((N - p) / s)",
+      "plain_statement": {
+        "zh": "最小素因子纤维上的 Möbius 化约",
+        "en": "Möbius reduction on a least-prime-factor fibre"
+      },
+      "imports": [],
+      "program": "correlation",
+      "brief": {
+        "zh": "待证；若成立，父题 L-goldbach-rough-mobius-least-factor-strip 的归约才能起步。写 N−p=s·b（s=minFac(N−p)）。平方自由排除 s∣b，故 μ(N−p)=−μ(b)，把纤维上的 Möbius 值降到商上。Mathlib 只有 Möbius 的乘性与 minFac 的基本性质，没有这条纤维化约；仓库已核验模块中也没有。下游：换元题 L-goldbach-least-factor-fibre-reindex 直接以它为前提。攻击切入口：minFac_dvd 给出 s∣N−p，再用 squarefree_iff_prime_squarefree 排除 s²∣N−p。",
+        "en": "To prove; if true, the reduction of the parent L-goldbach-rough-mobius-least-factor-strip can start. Write N−p=s·b with s=minFac(N−p). Squarefreeness excludes s∣b, hence μ(N−p)=−μ(b), reducing the fibre value to the cofactor. Mathlib has only the multiplicativity of μ and basic minFac facts; neither it nor the verified modules of this repository contain this fibre reduction. Downstream: L-goldbach-least-factor-fibre-reindex takes it as its premise. Attack route: minFac_dvd gives s∣N−p, and squarefree_iff_prime_squarefree rules out s²∣N−p."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8305",
+      "parallel": true,
+      "track": "rough-fifth-parity",
+      "role": "lemma",
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.MoebiusLeastFactorFibre",
+      "file": "lean/Conjectures/Goldbach/MoebiusLeastFactorFibre.lean",
       "route_source": "rough-fifth-parity"
     },
     {
