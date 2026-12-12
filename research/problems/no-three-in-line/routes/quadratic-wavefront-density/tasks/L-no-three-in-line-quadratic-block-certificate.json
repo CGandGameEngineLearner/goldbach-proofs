@@ -1,0 +1,18 @@
+{
+  "id": "L-no-three-in-line-quadratic-block-certificate",
+  "statement": "by\n  classical\n  exact\n    ∃ m d : ℕ, 0 < m ∧ 0 < d ∧ ∃ W : ℕ → ℕ → ℕ,\n    let ρ := fun x y : ℝ =>\n      ∑ i : Fin m, ∑ j : Fin m,\n        if (i.val : ℝ)/m ≤ x ∧ x < ((i.val : ℝ)+1)/m ∧\n           (j.val : ℝ)/m ≤ y ∧ y < ((j.val : ℝ)+1)/m\n        then (W i.val j.val : ℝ)/d else (0 : ℝ)\n    let chord := fun x y a b : ℝ =>\n      ∫ t in (-1 : ℝ)..1,\n        if (1-x)^2 + (1-y)^2 ≤ (1-(x+a*t))^2 + (1-(y+b*t))^2\n        then ρ (x+a*t) (y+b*t) else 0\n    let J := fun x y : ℝ =>\n      ∫ u in (-1 : ℝ)..1, (chord x y 1 u)^2 + (chord x y u 1)^2\n    (∀ i < m, ∀ j < m, W i j = W j i ∧ W i j ≤ 7*d) ∧\n    153*d*m*m < 100 * (∑ i ∈ Finset.range m, ∑ j ∈ Finset.range m, W i j) ∧\n    (∀ a b x y : ℤ, (a ≠ 0 ∨ b ≠ 0) → ∀ T : Finset ℤ,\n      (∀ t ∈ T, 0 ≤ x+a*t ∧ x+a*t < m ∧ 0 ≤ y+b*t ∧ y+b*t < m) →\n      100 * (∑ t ∈ T, W (x+a*t).toNat (y+b*t).toNat) ≤\n        (if max a.natAbs b.natAbs ≤ 3 then 199 else 99)*m*d) ∧\n    (∀ x ∈ Set.Icc (0:ℝ) 1, ∀ y ∈ Set.Icc (0:ℝ) 1, 6000 * J x y ≤ 1997 * Real.pi^2)",
+  "plain_statement": {
+    "zh": "是否存在对称非负有理方阵，平均值严格大于 1.53，单格值至多 7，满足指定的离散直线容量限制，且二次波前的遮挡积分在整个单位正方形上满足 3J/π² ≤ 0.9985？",
+    "en": "Does a symmetric nonnegative rational square array of mean strictly above 1.53 and entries at most 7 satisfy the stated discrete line capacities and the uniform quadratic wavefront bound 3J/π² ≤ 0.9985 on the entire unit square?"
+  },
+  "brief": {
+    "zh": "把方阵等分铺在单位正方形上。J 对两种主轴的斜率积分，弦上只计到右上角的距离不小于根点距离的部分。任意非零整数步长的直线段按阵阶归一化，步长最大坐标绝对值至多 3 时容量为 1.99，更大时为 0.99。该证书把更高密度构造所需的几何条件与随机扫描分析分开。参考 Prellberg 的 arXiv:2612.12629 第 2、4 节及 DualverseAI 的二次波前预印本。文献的数值报告仍需形式核查。",
+    "en": "Use a uniform partition of the unit square. J integrates squared earlier chord loads in two slope charts, including ties in distance from the northeast corner. For every nonzero integer step the sum divided by the array side is at most 1.99 for max-norm at most 3, and 0.99 otherwise. This separates the geometric input for denser constructions from the stochastic sweep. See Prellberg, arXiv:2612.12629, sections 2 and 4, and the DualverseAI preprint. Reported computational bounds require formal verification."
+  },
+  "source": "https://github.com/dualverse-ai/no-three-in-line/tree/53b516c93f73d6bdb3aa526f8ba5f0d11290e069/lower-bound-1.53002",
+  "program": "correlation",
+  "imports": [],
+  "depends_on": [],
+  "parallel": true,
+  "challenge_only": true
+}

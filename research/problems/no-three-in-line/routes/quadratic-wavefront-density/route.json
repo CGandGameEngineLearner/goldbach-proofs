@@ -1,0 +1,11 @@
+{
+  "id": "quadratic-wavefront-density",
+  "title": {
+    "zh": "二次波前法的可达密度与上限",
+    "en": "Attainable density and limits of the quadratic wavefront"
+  },
+  "description": {
+    "zh": "对同一种按到右上角距离从大到小扫描的规则，分别研究能达到的密度和这种规则本身的限制。两题独立。方法的上限只约束满足给定条件的权重表，原点阵问题能否达到 2n 仍是另一问题。",
+    "en": "For the sweep in decreasing distance from the northeast corner, study both feasible densities and a ceiling on this criterion. The questions are independent. The ceiling concerns admissible tables only and leaves the 2n question for arbitrary point sets open."
+  }
+}
