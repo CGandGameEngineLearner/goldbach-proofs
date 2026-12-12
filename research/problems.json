@@ -20058,6 +20058,29 @@
         "route_source": "submit-an-unconditional-exponent"
       },
       {
+        "id": "L-quadratic-primes-lpf-next-increment",
+        "statement": "∀ B : ℕ, ∃ n p : ℕ, B < n ∧ Nat.Prime p ∧ p ∣ n ^ 2 + 1 ∧ n ^ 53 < p ^ 40",
+        "plain_statement": {
+          "zh": "对任意界 B，存在 n > B，使 n² + 1 有素因子 p > n^1.325。",
+          "en": "For every bound B there is an n > B such that n² + 1 has a prime divisor p > n^1.325."
+        },
+        "brief": {
+          "zh": "在已核验的 1.324 记录之上继续提高指数。重新核对区间质量预算的各项上界，再证明指数 1.325 下存在无穷多个见证。",
+          "en": "Raise the exponent beyond the verified 1.324 record. Recheck each upper bound in the block mass budget, then prove unbounded witnesses at exponent 1.325."
+        },
+        "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/296e17ee1c154f04a8a328becdc5c4cc077a65a0/lean/Conjectures/QuadraticPrimes/LpfNext/MassReduction.lean",
+        "program": "correlation",
+        "imports": [],
+        "parallel": true,
+        "lpf_exponent": "1.325",
+        "depends_on": [],
+        "challenge_only": true,
+        "module": "Conjectures.QuadraticPrimes.LpfNextIncrement",
+        "file": "lean/Conjectures/QuadraticPrimes/LpfNextIncrement.lean",
+        "track": "submit-an-unconditional-exponent",
+        "route_source": "submit-an-unconditional-exponent"
+      },
+      {
         "id": "L-quadratic-primes-red-a-forced-composite-large-factor",
         "statement": "∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X : ℕ, X₀ ≤ X →\n  ∀ d r : ℕ, 1 ≤ d → (d : ℝ) ≤ Real.log (2 + (X : ℝ)) →\n    r < d^2 → d^2 ∣ r^2 + 1 →\n    ∃ n p : ℕ, X < n ∧ n ≤ 2 * X ∧ Odd n ∧ n % (d^2) = r ∧\n      p.Prime ∧ p ∣ n^2 + 1 ∧ n^1323 < p^1000",
         "plain_statement": {
@@ -20227,6 +20250,12 @@
             "id": "L-quadratic-primes-lpf-linear",
             "zh": "对任意自然数 B，存在 n > B，使 n² + 1 有一个大于 n 的素因子。",
             "en": "For every natural number B there is an n > B such that n² + 1 has a prime divisor greater than n.",
+            "route_source": "submit-an-unconditional-exponent"
+          },
+          {
+            "id": "L-quadratic-primes-lpf-next-increment",
+            "zh": "对任意界 B，存在 n > B，使 n² + 1 有素因子 p > n^1.325。",
+            "en": "For every bound B there is an n > B such that n² + 1 has a prime divisor p > n^1.325.",
             "route_source": "submit-an-unconditional-exponent"
           },
           {
