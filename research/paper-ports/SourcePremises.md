@@ -13,3 +13,16 @@ Use this guide with the [fixed source inventory](upstreams.json) and the [port t
 | Chowla over characteristic two, Hexagon 2612.01205 | Uniform correlation bounds concern polynomial rings over finite fields of characteristic two. The reflected binary Möbius result also uses polynomial targets. | Preserve the field, degree, shift and uniformity restrictions. Any use for integer Goldbach would need a separate transfer theorem that preserves the relevant prime-pair information. [Pinned library and results](https://github.com/CappuChira/fq-char2-full-chowla-collapse/tree/03a02ca52a0803bdcc7486e4851c4c78e078e468/lean) |
 
 The integer binary Goldbach target is a representation as two primes for every even integer at least four. Prime-plus-almost-prime, prime pairs in short intervals, exceptional-set estimates, sums augmented with powers of two, and correlation bounds each provide a distinct intermediate result.
+
+
+## Finite Chen sieve checkpoint
+
+The assembly bands are `[60,62]` and `[249/4,65]`. Whole-row acceptance for rows 75 and 76 covers the middle of the first band. The frozen task therefore asks for the actual-score margin on `[60,121/2]`, `[123/2,62]` and `[249/4,65]` under the original GRH hypotheses.
+
+| Rows | Outstanding inputs in the partial checkpoint |
+|---|---|
+| 74 and 77 | The remaining finite or spectral branches and whole-row replay. Row 74 Sub8 already has a checked spectral root. |
+| 79–81 | The cap337 roots and transfer of a verified window to the final definitions, the p367 census certificate, and outstanding cap373 components and gates. |
+| 82–85 | The remaining numerical leaves, census inputs and regions, followed by their original row assemblies. |
+
+The row 82 and 84 band sources use the real-to-integer marked-prime scan. The two scan and reciprocal-enclosure ports support those rows. The single row 74 block-assembly port captures the 24 blocks of 16 finite indices consumed by the checked spectral component. Each still needs the corresponding bounds or certificates to prove a missing row. [Pinned checkpoint](https://github.com/Nero-17/Improved-sieve-for-the-finite-range-of-the-1-plus-2-Goldbach-problem/blob/7403b9ed8d6842ffe3c2a7c703322b8fec0f0d6b/lean-section4-low/checkpoints/2026-12-07/partial/README.md)
