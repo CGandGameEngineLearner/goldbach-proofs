@@ -14,6 +14,16 @@ Use this guide with the [fixed source inventory](upstreams.json) and the [port t
 
 The integer binary Goldbach target is a representation as two primes for every even integer at least four. Prime-plus-almost-prime, prime pairs in short intervals, exceptional-set estimates, sums augmented with powers of two, and correlation bounds each provide a distinct intermediate result.
 
+The [finite Chen and Zenodo certificate audit](CertificateAvailability.zh.md) identifies source, compiled objects and missing proof inputs separately. The [Corrádi and Chowla source audit](CorrelationSourceAudit.md) records dependency packaging and the missing integer prime-pair bridges.
+
+## Inputs required by the paper versions
+
+- Wang's published version uses `b = 93241 / 125000 = 0.745928`. The existing excluded-semiprime task uses `b = 37301 / 50000 = 0.74602`. Decreasing the exponent permits more excluded factors with `q^b < r ≤ q`, so the refined representation still requires the refined bound. Lean verified equivalence between the new frozen proposition and the exact excluded-semiprime input of the source refinement, with coefficient `678273257 / 10^8` multiplying `log(1/b)`. [Paper v1](https://arxiv.org/html/2612.04863v1) · [Pinned refined input](https://github.com/WestriverOfJLU/goldbach-1745928/blob/70e18424dccaf9bf10046fb1056d89d5220acc25/Goldbach1745928/RefinedBound.lean#L60-L64)
+- Linnik's high-range Lean input is the existence of the eighteen-power representation. The paper derives it from a strict inequality for the weighted second moment and a reflection bound. The new proposition transcribes equations (1.6)–(1.10) on a unit interval and uses `Nat.log 2 (N / 8)` for the integer binary length. The link from that moment statement to the existing Lean representation input remains a separate formalization obligation. [Paper v1](https://arxiv.org/html/2611.38910v1#S1.SS3) · [Pinned high-range Lean input](https://github.com/Visio-Vanitas/buchstab-switching/blob/a477ae933c0384b8a8318d1736e60fd07f865898/1%2B1/OnePlusOne/External/Premises.lean#L44)
+- The threshold Chen shifted-prime conclusion at `b = 18/25` follows in Lean 4.36.0 from the two frozen Wu and Wei task types. The checked application of the pinned `shift_two` wrapper uses only `propext`, `Classical.choice` and `Quot.sound`. Wu's eventual lower count uses coefficient `1104/1000`; Wei's eventual wedge upper count uses `(327/100) * log(1/b) + ε` for every positive `ε`. The paper's `b = 0.699998` version requires the separate stronger lower-count input cited in the source notes. [Pinned premise structure](https://github.com/Nero-17/goldbach-below-two/blob/42aa1e5976dce65dc63631490c0f67958089c104/lean/GoldbachBelowTwo/External/Premises.lean#L83-L108) · [Pinned shift assembly](https://github.com/Nero-17/goldbach-below-two/blob/42aa1e5976dce65dc63631490c0f67958089c104/lean/GoldbachBelowTwo/Main/ShiftTwo.lean#L52-L85)
+
+The two new statements are in [PublishedVersionWave.lean](PublishedVersionWave.lean) with [task records](published-version-tasks.json).
+
 
 ## Finite Chen sieve checkpoint
 
