@@ -53446,6 +53446,12 @@
         ],
         "tasks": [
           {
+            "id": "L-sieve-parity-u4-beurling-capacity-obstruction-v2",
+            "zh": "主目标（Wave-20 U4 定理 B1–B3，v2 修正版）· Beurling 0–1 稀疏合数替换反模型的无条件容量矛盾定理",
+            "en": "Target (Wave-20 U4 Theorems B1–B3, v2) · Unconditional capacity obstruction for 0–1 sparse Beurling prime swaps",
+            "route_source": "04-type1-clearance-and-capacity"
+          },
+          {
             "id": "L-sieve-parity-u4-beurling-capacity-obstruction",
             "zh": "主目标（Wave-20 U4 定理 B1–B3）· Beurling 0–1 稀疏合数替换反模型的无条件容量矛盾定理",
             "en": "Target (Wave-20 U4 Theorems B1–B3) · Unconditional capacity obstruction for 0–1 sparse Beurling prime swaps",
@@ -53811,6 +53817,29 @@
         "route_source": "03-smooth-dispersion-and-zarith"
       },
       {
+        "id": "L-sieve-parity-u4-beurling-capacity-obstruction-v2",
+        "program": "foundation",
+        "role": "target",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w20_u4_capacity.py",
+        "statement": "letI := Classical.propDecidable; ∀ (C0 : ℝ), 0 ≤ C0 → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 4 ≤ H0 ∧ ∀ (H : ℕ) (D_H A_H : Finset ℕ), Even H → H0 ≤ (H : ℝ) → (∀ p ∈ D_H, p.Prime ∧ p < H ∧ (H - p).Prime) → (∀ a ∈ A_H, 2 ≤ a ∧ a < H ∧ ¬ a.Prime) → D_H.card = A_H.card → (let S : Finset ℕ := ((Finset.Ioo 1 H).filter Nat.Prime \\ D_H) ∪ A_H; ∀ x ∈ S, ∀ y ∈ S, x + y ≠ H) → (∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), (q : ℝ) ≤ Real.sqrt (H : ℝ) → ‖(∑ a ∈ A_H, χ (a : ZMod q)) - (∑ p ∈ D_H, χ (p : ZMod q))‖ ≤ Real.sqrt (H : ℝ) * (Real.log (H : ℝ)) ^ C0) → (D_H.card : ℝ) ≤ C * (H : ℝ) * (Real.log (Real.log (H : ℝ))) ^ 2 / (Real.log (H : ℝ)) ^ 3",
+        "plain_statement": {
+          "zh": "主目标（Wave-20 U4 定理 B1–B3，v2 修正版）· Beurling 0–1 稀疏合数替换反模型的无条件容量矛盾定理",
+          "en": "Target (Wave-20 U4 Theorems B1–B3, v2) · Unconditional capacity obstruction for 0–1 sparse Beurling prime swaps"
+        },
+        "brief": {
+          "zh": "修正版主目标（替代已停发且遗漏 `(H - p).Prime` 前提的 L-sieve-parity-u4-beurling-capacity-obstruction）：补回上游 `verify_w20_u4_capacity.py`（Section 4B）中对被删素数集 `D_H` 的哥德巴赫配对条件 `∀ p ∈ D_H, (H - p).Prime`。在此条件下定理真正无条件成立：取截断 `y = √H / (log H)^{C₀ + 4}`，对每个素数 `p ≤ y`，由模 `p` 特征正交性结合 `#{q ∈ D_H : p ∣ q} ≤ 1` 与 `#{q ∈ D_H : p ∣ (H - q)} ≤ 1` 得 `#{a ∈ A_H : p ∣ a ∨ p ∣ (H - a)} ≤ 2B + 2`，从而小因子部分总计 `≤ π(y)(2B + 2) ≪ H / (log H)⁵`；余下 `a` 与 `H - a` 均 `y`-粗糙的合数必为半素数 `a = p₁ p₂`（`y < p₁ ≤ √H`），对每个 `p₁` 套用二维 Selberg 上界筛并对 `1/p₁` 求和即得 `|D_H| ≪ S(H) · H · (log log H) / (log H)³ ≪ H (log log H)² / (log H)³`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+          "en": "Repaired flagship target superseding L-sieve-parity-u4-beurling-capacity-obstruction (which omitted the Goldbach-deletion hypothesis `∀ p ∈ D_H, (H - p).Prime` from `verify_w20_u4_capacity.py`). With `(H - p).Prime` restored, the capacity bound holds genuinely unconditionally: split `A_H` at `y = √H / (log H)^{C₀ + 4}`. For every prime `p ≤ y`, mod-`p` character orthogonality together with `#{q ∈ D_H : p ∣ q} ≤ 1` and `#{q ∈ D_H : p ∣ (H - q)} ≤ 1` bounds `#{a ∈ A_H : p ∣ a ∨ p ∣ (H - a)} ≤ 2B + 2`, so the small-factor part is `≤ π(y)(2B + 2) ≪ H / (log H)⁵`. Every remaining composite `a ∈ A_H` has both `a` and `H - a` `y`-rough, hence `a = p₁ p₂` with `y < p₁ ≤ √H`; applying a 2D Selberg upper sieve to `(n, H - p₁ n)` for each `p₁` and summing `1/p₁` over `(y, √H]` yields `|D_H| ≪ S(H) H (log log H) / (log H)³ ≪ H (log log H)² / (log H)³`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+        },
+        "module": "Conjectures.SieveParity.U4BeurlingCapacityObstructionV2",
+        "file": "lean/Conjectures/SieveParity/U4BeurlingCapacityObstructionV2.lean",
+        "track": "04-type1-clearance-and-capacity",
+        "route_source": "04-type1-clearance-and-capacity"
+      },
+      {
         "id": "L-sieve-parity-u4-beurling-capacity-obstruction",
         "program": "foundation",
         "role": "target",
@@ -53825,9 +53854,10 @@
           "en": "Target (Wave-20 U4 Theorems B1–B3) · Unconditional capacity obstruction for 0–1 sparse Beurling prime swaps"
         },
         "brief": {
-          "zh": "无条件（零 GRH！）单点奇偶障碍主定理，将上游 `verify_w20_u4_capacity.py`（Section 4B）Lean 4 化：即使一个 0–1 稀疏合数替换 `S = (ℙ_{<H} \\ D_H) ∪ A_H` 消灭了全部 `p + q = H` 素数对且通过直至 `q ≤ √H` 全部 Dirichlet 特征的平方根检验 `B ≤ √H (log H)^{C₀}`，二维 Selberg 上界筛仍无条件强迫交换规模 `K = |D_H| ≪ H (log log H)² / (log H)³ = o(H / log² H)`——超粗糙合数池容量先天缺一个 `log H` 因子！思路：取截断 `y = (log H)^{C₀ + 4}`，将 `A_H` 分为含 `≤ y` 小素因子部分（借模 `p ≤ y` 特征差受 `π(y)(4B + log H)/log(H/2)` 控制）与 `y`-粗糙合数部分（受二维 Selberg 上界筛 `≪ S'_H H (1 + log(√H/y))/L³` 控制）。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
-          "en": "Unconditional (zero GRH!) single-target parity obstruction formalizing Wave-20 U4 Section 4B (`verify_w20_u4_capacity.py`): even if a 0–1 sparse composite swap `S = (ℙ_{<H} \\ D_H) ∪ A_H` kills all Goldbach pairs summing to `H` while passing square-root character tests `≤ √H (log H)^{C₀}` for all `q ≤ √H`, a 2D Selberg upper sieve unconditionally forces `|D_H| ≪ H (log log H)² / (log H)³ = o(H / log² H)` (the ultra-rough composite pool lacks a full `log H` factor!). Attack: split `A_H` at `y = (log H)^{C₀ + 4}` into small-factor composites (bounded via mod-`p` characters) and `y`-rough composites (bounded by a 2D Selberg upper sieve). Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+          "zh": "无条件（零 GRH！）单点奇偶障碍主定理，将上游 `verify_w20_u4_capacity.py`（Section 4B）Lean 4 化：即使一个 0–1 稀疏合数替换 `S = (ℙ_{<H} \\ D_H) ∪ A_H` 消灭了全部 `p + q = H` 素数对且通过直至 `q ≤ √H` 全部 Dirichlet 特征的平方根检验 `B ≤ √H (log H)^{C₀}`，二维 Selberg 上界筛仍无条件强迫交换规模 `K = |D_H| ≪ H (log log H)² / (log H)³ = o(H / log² H)`——超粗糙合数池容量先天缺一个 `log H` 因子！思路：取截断 `y = (log H)^{C₀ + 4}`，将 `A_H` 分为含 `≤ y` 小素因子部分（借模 `p ≤ y` 特征差受 `π(y)(4B + log H)/log(H/2)` 控制）与 `y`-粗糙合数部分（受二维 Selberg 上界筛 `≪ S'_H H (1 + log(√H/y))/L³` 控制）。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。 [已停止派发：原冻结题面遗漏了上游 `verify_w20_u4_capacity.py` 中的哥德巴赫删除前提 `∀ p ∈ D_H, (H - p).Prime`，导致既不能用局部特征正交性推出 `H - a` 粗糙（仅由 `a` 粗糙池容量可达 `≍ H (log log H) / (log H)²`，不排除哥德巴赫反例则无法无条件证明），又因 1D Selberg 筛强迫 `r₀(H) ≪ S(H) H / ((log H)² log log H)` 而在 Hardy–Littlewood 猜想下空真（无法证伪）。补回 `∀ p ∈ D_H, (H - p).Prime` 的修正版本请改做 L-sieve-parity-u4-beurling-capacity-obstruction-v2。]",
+          "en": "Unconditional (zero GRH!) single-target parity obstruction formalizing Wave-20 U4 Section 4B (`verify_w20_u4_capacity.py`): even if a 0–1 sparse composite swap `S = (ℙ_{<H} \\ D_H) ∪ A_H` kills all Goldbach pairs summing to `H` while passing square-root character tests `≤ √H (log H)^{C₀}` for all `q ≤ √H`, a 2D Selberg upper sieve unconditionally forces `|D_H| ≪ H (log log H)² / (log H)³ = o(H / log² H)` (the ultra-rough composite pool lacks a full `log H` factor!). Attack: split `A_H` at `y = (log H)^{C₀ + 4}` into small-factor composites (bounded via mod-`p` characters) and `y`-rough composites (bounded by a 2D Selberg upper sieve). Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules). [Claims closed: the frozen statement omitted the Goldbach-deletion hypothesis `∀ p ∈ D_H, (H - p).Prime` from `verify_w20_u4_capacity.py`. Without it, mod-`p` character orthogonality cannot force `H - a` to be rough (leaving a `y`-rough semiprime pool of size `≍ H (log log H) / (log H)²` whenever `r₀(H) = 0`), while a 1D Selberg sieve forces `r₀(H) ≪ S(H) H / ((log H)² log log H)` so the statement is vacuously true under Hardy–Littlewood Goldbach and cannot be refuted. For the repaired statement with `(H - p).Prime` restored, work on L-sieve-parity-u4-beurling-capacity-obstruction-v2.]"
         },
+        "claims_closed": true,
         "file": "lean/Conjectures/SieveParity/U4BeurlingCapacityObstruction.lean",
         "module": "Conjectures.SieveParity.U4BeurlingCapacityObstruction",
         "track": "04-type1-clearance-and-capacity",
@@ -59390,8 +59420,8 @@
           "en": "For every field of characteristic zero, prove that a bivariate polynomial map with a unit Jacobian determinant has a polynomial inverse on both sides. Both equalities use polynomial substitution. The proposition matches the two-variable goal in Formal Conjectures."
         },
         "statement": "by\n  classical\n  exact\n    ∀ {k : Type} [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    ∀ F : Fin 2 → A, IsUnit (J (F 0) (F 1)) → Inv F",
-        "module": "Conjectures.PlanarJacobian.Conjecture",
         "file": "lean/Conjectures/PlanarJacobian/Conjecture.lean",
+        "module": "Conjectures.PlanarJacobian.Conjecture",
         "track": "00-parent",
         "route_source": "00-parent"
       },
@@ -59413,8 +59443,8 @@
           "en": "Subtract the value at the origin and multiply by the inverse derivative matrix there. Show that this fixes the origin, gives identity linear part and determinant one, and preserves invertibility."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    let Normal : (Fin 2 → A) → Prop := fun F =>\n      (∀ i, MvPolynomial.constantCoeff (F i) = 0) ∧\n      (∀ i j, MvPolynomial.constantCoeff (MvPolynomial.pderiv j (F i)) =\n        if i = j then 1 else 0)\n    ∀ F : Fin 2 → A, IsUnit (J (F 0) (F 1)) →\n    let M : Matrix (Fin 2) (Fin 2) k :=\n      fun i j => MvPolynomial.constantCoeff (MvPolynomial.pderiv j (F i))\n    let N : Fin 2 → A := fun i =>\n      Finset.univ.sum (fun j : Fin 2 => MvPolynomial.C ((M⁻¹) i j) *\n        (F j - MvPolynomial.C (MvPolynomial.constantCoeff (F j))))\n    Normal N ∧ J (N 0) (N 1) = 1 ∧ (Inv N ↔ Inv F)",
-        "module": "Conjectures.PlanarJacobian.AffineNormalization",
         "file": "lean/Conjectures/PlanarJacobian/AffineNormalization.lean",
+        "module": "Conjectures.PlanarJacobian.AffineNormalization",
         "track": "01-algebra",
         "route_source": "01-algebra"
       },
@@ -59436,8 +59466,8 @@
           "en": "If P extends to a polynomial coordinate system, show that every Keller companion Q gives a polynomial automorphism. In those coordinates the derivative of the second component in y is a nonzero constant."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    ∀ P Q T : A, Inv ![P, T] → IsUnit (J P Q) → Inv ![P, Q]",
-        "module": "Conjectures.PlanarJacobian.CoordinateComponent",
         "file": "lean/Conjectures/PlanarJacobian/CoordinateComponent.lean",
+        "module": "Conjectures.PlanarJacobian.CoordinateComponent",
         "track": "01-algebra",
         "route_source": "01-algebra"
       },
@@ -59461,8 +59491,8 @@
           "en": "Choose the nonzero scalar from the top forms. Prove exact preservation of the determinant and equivalence of invertibility after one shear. Each further reduction requires the new degrees to divide."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    ∀ P Q : A,\n    let m := P.totalDegree\n    let n := Q.totalDegree\n    0 < m → m ≤ n → 2 < m + n → m ∣ n → IsUnit (J P Q) →\n    ∃ c : k, c ≠ 0 ∧\n      let Q' := Q - MvPolynomial.C c * P ^ (n / m)\n      Q'.totalDegree < n ∧ J P Q' = J P Q ∧ (Inv ![P, Q'] ↔ Inv ![P, Q])",
-        "module": "Conjectures.PlanarJacobian.DegreeLoweringShear",
         "file": "lean/Conjectures/PlanarJacobian/DegreeLoweringShear.lean",
+        "module": "Conjectures.PlanarJacobian.DegreeLoweringShear",
         "track": "01-algebra",
         "route_source": "01-algebra"
       },
@@ -59484,8 +59514,8 @@
           "en": "Keep both scalar factors in the original field. Use Euler's formula, dehomogenization and unique factorization in the bivariate polynomial ring."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    ∀ (P Q : A) (m n : ℕ), 0 < m → 0 < n →\n    P ≠ 0 → Q ≠ 0 → P.IsHomogeneous m → Q.IsHomogeneous n → J P Q = 0 →\n    ∃ (H : A) (a b : k), H ≠ 0 ∧ H.IsHomogeneous (Nat.gcd m n) ∧\n      a ≠ 0 ∧ b ≠ 0 ∧ P = MvPolynomial.C a * H ^ (m / Nat.gcd m n) ∧\n      Q = MvPolynomial.C b * H ^ (n / Nat.gcd m n)",
-        "module": "Conjectures.PlanarJacobian.HomogeneousCommonPower",
         "file": "lean/Conjectures/PlanarJacobian/HomogeneousCommonPower.lean",
+        "module": "Conjectures.PlanarJacobian.HomogeneousCommonPower",
         "track": "01-algebra",
         "route_source": "01-algebra"
       },
@@ -59507,8 +59537,8 @@
           "en": "Use the degree of an inverse over the larger field to write a one-sided identity as a finite linear system over the base field. Descend its solution and use uniqueness over the larger field to obtain the other identity."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k K : Type*) [Field k] [Field K] (f : k →+* K),\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    let B := MvPolynomial (Fin 2) K\n    let Y : Fin 2 → B := MvPolynomial.X\n    let InvK : (Fin 2 → B) → Prop := fun F =>\n      ∃ G : Fin 2 → B,\n        (fun i => MvPolynomial.bind₁ F (G i)) = Y ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = Y\n    ∀ F : Fin 2 → A, Inv F ↔ InvK (fun i => MvPolynomial.map f (F i))",
-        "module": "Conjectures.PlanarJacobian.InverseDescent",
         "file": "lean/Conjectures/PlanarJacobian/InverseDescent.lean",
+        "module": "Conjectures.PlanarJacobian.InverseDescent",
         "track": "01-algebra",
         "route_source": "01-algebra"
       },
@@ -59532,8 +59562,8 @@
           "en": "Only the first component has a degree bound. The Keller condition rules out critical points. Use the rank of the quadratic Hessian to show that the component is a polynomial coordinate."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    ∀ P Q : A, P.totalDegree ≤ 2 → IsUnit (J P Q) → Inv ![P, Q]",
-        "module": "Conjectures.PlanarJacobian.QuadraticComponent",
         "file": "lean/Conjectures/PlanarJacobian/QuadraticComponent.lean",
+        "module": "Conjectures.PlanarJacobian.QuadraticComponent",
         "track": "01-algebra",
         "route_source": "01-algebra"
       },
@@ -59555,8 +59585,8 @@
           "en": "Keep all terms of maximal weight and compare the specified weight in the Jacobian. For two monomial leading forms this forces the exponent determinant to vanish."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    ∀ (P Q : A) (w : Fin 2 → ℕ), (∀ i, 0 < w i) → IsUnit (J P Q) →\n    let m := MvPolynomial.weightedTotalDegree w P\n    let n := MvPolynomial.weightedTotalDegree w Q\n    w 0 + w 1 < m + n →\n      J (MvPolynomial.weightedHomogeneousComponent w m P)\n        (MvPolynomial.weightedHomogeneousComponent w n Q) = 0",
-        "module": "Conjectures.PlanarJacobian.WeightedLeadingBracket",
         "file": "lean/Conjectures/PlanarJacobian/WeightedLeadingBracket.lean",
+        "module": "Conjectures.PlanarJacobian.WeightedLeadingBracket",
         "track": "01-algebra",
         "route_source": "01-algebra"
       },
@@ -59578,8 +59608,8 @@
           "en": "Compare the homogeneous parts in degrees h through 6h. Prove both implications between determinant one and the six equations."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    ∀ (h : ℕ) (U V W : Fin 2 → A), 0 < h →\n    (∀ i, (U i).IsHomogeneous (1 + h) ∧ (V i).IsHomogeneous (1 + 2 * h) ∧\n      (W i).IsHomogeneous (1 + 3 * h)) →\n    let F : Fin 2 → A := fun i => X i + U i + V i + W i\n    let div : (Fin 2 → A) → A := fun H =>\n      MvPolynomial.pderiv 0 (H 0) + MvPolynomial.pderiv 1 (H 1)\n    let mixed : (Fin 2 → A) → (Fin 2 → A) → A := fun S T =>\n      J (S 0) (T 1) + J (T 0) (S 1)\n    J (F 0) (F 1) = 1 ↔\n      div U = 0 ∧ div V + J (U 0) (U 1) = 0 ∧ div W + mixed U V = 0 ∧\n      J (V 0) (V 1) + mixed U W = 0 ∧ mixed V W = 0 ∧ J (W 0) (W 1) = 0",
-        "module": "Conjectures.PlanarJacobian.ThreeLayerEquations",
         "file": "lean/Conjectures/PlanarJacobian/ThreeLayerEquations.lean",
+        "module": "Conjectures.PlanarJacobian.ThreeLayerEquations",
         "track": "02-sparse",
         "route_source": "02-sparse"
       },
@@ -59601,8 +59631,8 @@
           "en": "Use the six equations to prove invertibility within this family. The composition of two shears (x+y², y+(x+y²)²) is an example for h=1."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    ∀ (h : ℕ) (U V W : Fin 2 → A), 0 < h →\n    (∀ i, (U i).IsHomogeneous (1 + h) ∧ (V i).IsHomogeneous (1 + 2 * h) ∧\n      (W i).IsHomogeneous (1 + 3 * h)) →\n    let F : Fin 2 → A := fun i => X i + U i + V i + W i\n    J (F 0) (F 1) = 1 → Inv F",
-        "module": "Conjectures.PlanarJacobian.ThreeLayerInverse",
         "file": "lean/Conjectures/PlanarJacobian/ThreeLayerInverse.lean",
+        "module": "Conjectures.PlanarJacobian.ThreeLayerInverse",
         "track": "02-sparse",
         "route_source": "02-sparse"
       },
@@ -59626,8 +59656,8 @@
           "en": "Separate the divergence, layer determinants and mixed determinant by degree. Prove that both nonlinear layers lie in a common shear direction. Either layer may vanish."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    ∀ (m n : ℕ) (U V : Fin 2 → A), 2 ≤ m → m < n → n ≠ 2 * m - 1 →\n    (∀ i, (U i).IsHomogeneous m ∧ (V i).IsHomogeneous n) →\n    let F : Fin 2 → A := fun i => X i + U i + V i\n    J (F 0) (F 1) = 1 →\n    let G : Fin 2 → A := fun i => X i - U i - V i\n    (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n    (fun i => MvPolynomial.bind₁ G (F i)) = X ∧\n      ∃ (v l : Fin 2 → k) (a b : k),\n        v ≠ 0 ∧ l ≠ 0 ∧ l 0 * v 0 + l 1 * v 1 = 0 ∧\n        let L := MvPolynomial.C (l 0) * X 0 + MvPolynomial.C (l 1) * X 1\n        ∀ i, U i + V i = MvPolynomial.C (v i) *\n          (MvPolynomial.C a * L ^ m + MvPolynomial.C b * L ^ n)",
-        "module": "Conjectures.PlanarJacobian.TwoLayersDistinctWeights",
         "file": "lean/Conjectures/PlanarJacobian/TwoLayersDistinctWeights.lean",
+        "module": "Conjectures.PlanarJacobian.TwoLayersDistinctWeights",
         "track": "02-sparse",
         "route_source": "02-sparse"
       },
@@ -59651,8 +59681,8 @@
           "en": "When n=2m−1, the divergence of the higher layer and the determinant of the lower layer have the same degree. Use the rank-one direction of the top layer and gcd(m,2m−1)=1 to construct the two-sided inverse."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    ∀ (m n : ℕ) (U V : Fin 2 → A), 2 ≤ m → m < n → n = 2 * m - 1 →\n    (∀ i, (U i).IsHomogeneous m ∧ (V i).IsHomogeneous n) →\n    let F : Fin 2 → A := fun i => X i + U i + V i\n    J (F 0) (F 1) = 1 →\n    let G : Fin 2 → A := fun i => X i - U i - V i\n    (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n    (fun i => MvPolynomial.bind₁ G (F i)) = X ∧\n      ∃ (v l : Fin 2 → k) (a b : k),\n        v ≠ 0 ∧ l ≠ 0 ∧ l 0 * v 0 + l 1 * v 1 = 0 ∧\n        let L := MvPolynomial.C (l 0) * X 0 + MvPolynomial.C (l 1) * X 1\n        ∀ i, U i + V i = MvPolynomial.C (v i) *\n          (MvPolynomial.C a * L ^ m + MvPolynomial.C b * L ^ n)",
-        "module": "Conjectures.PlanarJacobian.TwoLayersResonant",
         "file": "lean/Conjectures/PlanarJacobian/TwoLayersResonant.lean",
+        "module": "Conjectures.PlanarJacobian.TwoLayersResonant",
         "track": "02-sparse",
         "route_source": "02-sparse"
       },
@@ -59674,8 +59704,8 @@
           "en": "For D≥1 define the rational coefficient ring. The generators are all coefficients of the Jacobian difference and the two collision equations. Prove that the ideal contains one exactly when no normalized collision exists over any field of characteristic zero at this degree bound."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (D : ℕ), 1 ≤ D →\n    let E := {e : Fin (D + 1) × Fin (D + 1) //\n      2 ≤ e.1.val + e.2.val ∧ e.1.val + e.2.val ≤ D}\n    let R := MvPolynomial (Fin 2 × E) ℚ\n    let A := MvPolynomial (Fin 2) R\n    let F : Fin 2 → A := fun i => MvPolynomial.X i +\n      Finset.univ.sum (fun e : E =>\n        MvPolynomial.C (MvPolynomial.X (i, e) : R) *\n          MvPolynomial.X (0 : Fin 2) ^ e.val.1.val * MvPolynomial.X (1 : Fin 2) ^ e.val.2.val)\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let I : Ideal R := Ideal.span (\n      ({MvPolynomial.eval (![1, 0] : Fin 2 → R) (F 0),\n        MvPolynomial.eval (![1, 0] : Fin 2 → R) (F 1)} : Set R) ∪\n      Set.range (fun a : Fin 2 →₀ ℕ => (J (F 0) (F 1) - 1).coeff a))\n    ((1 : R) ∈ I ↔\n      ∀ (k : Type) [Field k] [CharZero k],\n        let A := MvPolynomial (Fin 2) k\n        let J : A → A → A := fun P Q =>\n          MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n            MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n        let Normal : (Fin 2 → A) → Prop := fun G =>\n          (∀ i, MvPolynomial.constantCoeff (G i) = 0) ∧\n          (∀ i j, MvPolynomial.constantCoeff (MvPolynomial.pderiv j (G i)) =\n            if i = j then 1 else 0)\n        ∀ G : Fin 2 → A, (∀ i, (G i).totalDegree ≤ D) → Normal G →\n          J (G 0) (G 1) = 1 → (fun i => MvPolynomial.eval (![1, 0] : Fin 2 → k) (G i)) ≠ 0)",
-        "module": "Conjectures.PlanarJacobian.BoundedCollisionIdeal",
         "file": "lean/Conjectures/PlanarJacobian/BoundedCollisionIdeal.lean",
+        "module": "Conjectures.PlanarJacobian.BoundedCollisionIdeal",
         "track": "03-certificates",
         "route_source": "03-certificates"
       },
@@ -59700,8 +59730,8 @@
           "en": "Assume the one-line theorem as an explicit local hypothesis. Preserve the total degree bound and prove that existence of a counterexample is equivalent to existence of a normalized Keller map that vanishes at the fixed points."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k] [IsAlgClosed k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    let Normal : (Fin 2 → A) → Prop := fun F =>\n      (∀ i, MvPolynomial.constantCoeff (F i) = 0) ∧\n      (∀ i j, MvPolynomial.constantCoeff (MvPolynomial.pderiv j (F i)) =\n        if i = j then 1 else 0)\n    let Eval : (Fin 2 → A) → (Fin 2 → k) → (Fin 2 → k) :=\n      fun F a i => MvPolynomial.eval a (F i)\n    let Along : (Fin 2 → A) → (Fin 2 → k) → (Fin 2 → k) → k → Fin 2 → k :=\n      fun F a v t i => MvPolynomial.eval (fun j => a j + t * v j) (F i)\n    let LineCriterion : Prop := ∀ (F : Fin 2 → A) (a v : Fin 2 → k),\n      v ≠ 0 → IsUnit (J (F 0) (F 1)) → Function.Injective (Along F a v) → Inv F\n    LineCriterion → ∀ D : ℕ,\n    ((∃ F : Fin 2 → A, (∀ i, (F i).totalDegree ≤ D) ∧ IsUnit (J (F 0) (F 1)) ∧ ¬ Inv F) ↔\n      ∃ F : Fin 2 → A, (∀ i, (F i).totalDegree ≤ D) ∧ Normal F ∧\n        J (F 0) (F 1) = 1 ∧ Eval F (![1, 0] : Fin 2 → k) = 0)",
-        "module": "Conjectures.PlanarJacobian.CollisionNormalization",
         "file": "lean/Conjectures/PlanarJacobian/CollisionNormalization.lean",
+        "module": "Conjectures.PlanarJacobian.CollisionNormalization",
         "track": "03-certificates",
         "route_source": "03-certificates"
       },
@@ -59723,8 +59753,8 @@
           "en": "Starting with the identity, B r cancels errors in degrees 2 through r+1. Use the bound on inverse degree in one direction and compare all coefficients of the composition in the other."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    let Normal : (Fin 2 → A) → Prop := fun F =>\n      (∀ i, MvPolynomial.constantCoeff (F i) = 0) ∧\n      (∀ i j, MvPolynomial.constantCoeff (MvPolynomial.pderiv j (F i)) =\n        if i = j then 1 else 0)\n    ∀ (D : ℕ) (F : Fin 2 → A), 1 ≤ D → Normal F →\n    (∀ i, (F i).totalDegree ≤ D) →\n    let B : ℕ → (Fin 2 → A) := Nat.rec\n      (motive := fun _ => Fin 2 → A) X (fun n G i =>\n        G i - MvPolynomial.homogeneousComponent (n + 2)\n          (MvPolynomial.bind₁ G (F i - X i)))\n    (Inv F ↔ ∀ j : ℕ, D < j → j ≤ D ^ 2 → ∀ i,\n        MvPolynomial.homogeneousComponent j (B (D ^ 2 - 1) i) = 0)",
-        "module": "Conjectures.PlanarJacobian.FiniteInverseTest",
         "file": "lean/Conjectures/PlanarJacobian/FiniteInverseTest.lean",
+        "module": "Conjectures.PlanarJacobian.FiniteInverseTest",
         "track": "03-certificates",
         "route_source": "03-certificates"
       },
@@ -59746,8 +59776,8 @@
           "en": "For a line in a Keller map over an algebraically closed field of characteristic zero, the diagonal values of the divided differences are directional derivatives. Use the weak Nullstellensatz to obtain a unit ideal certificate."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k] [IsAlgClosed k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let restrict : (Fin 2 → k) → (Fin 2 → k) → A → Polynomial k := fun a v P =>\n      MvPolynomial.eval₂ Polynomial.C\n        (fun i => Polynomial.C (a i) + Polynomial.C (v i) * Polynomial.X) P\n    let diff : Polynomial k → A := fun p =>\n      p.support.sum (fun n => (Finset.range n).sum (fun i =>\n        MvPolynomial.C (p.coeff n) * X 0 ^ i * X 1 ^ (n - 1 - i)))\n    let Along : (Fin 2 → A) → (Fin 2 → k) → (Fin 2 → k) → k → Fin 2 → k :=\n      fun F a v t i => MvPolynomial.eval (fun j => a j + t * v j) (F i)\n    ∀ (F : Fin 2 → A) (a v : Fin 2 → k), v ≠ 0 → IsUnit (J (F 0) (F 1)) →\n    (Function.Injective (Along F a v) ↔\n      ∃ U V : A, U * diff (restrict a v (F 0)) + V * diff (restrict a v (F 1)) = 1)",
-        "module": "Conjectures.PlanarJacobian.LineBezout",
         "file": "lean/Conjectures/PlanarJacobian/LineBezout.lean",
+        "module": "Conjectures.PlanarJacobian.LineBezout",
         "track": "03-certificates",
         "route_source": "03-certificates"
       },
@@ -59769,8 +59799,8 @@
           "en": "Check D=2 for the universal collision ideal. For P=x+ax²+bxy+cy² and Q=y+dx²+exy+fy², combine the x and x² coefficients of J−1 with P(1,0) and Q(1,0) to express one."
         },
         "statement": "by\n  classical\n  exact\n    let D : ℕ := 2\n    let E := {e : Fin (D + 1) × Fin (D + 1) //\n      2 ≤ e.1.val + e.2.val ∧ e.1.val + e.2.val ≤ D}\n    let R := MvPolynomial (Fin 2 × E) ℚ\n    let A := MvPolynomial (Fin 2) R\n    let F : Fin 2 → A := fun i => MvPolynomial.X i +\n      Finset.univ.sum (fun e : E =>\n        MvPolynomial.C (MvPolynomial.X (i, e) : R) *\n          MvPolynomial.X (0 : Fin 2) ^ e.val.1.val * MvPolynomial.X (1 : Fin 2) ^ e.val.2.val)\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let I : Ideal R := Ideal.span (\n      ({MvPolynomial.eval (![1, 0] : Fin 2 → R) (F 0),\n        MvPolynomial.eval (![1, 0] : Fin 2 → R) (F 1)} : Set R) ∪\n      Set.range (fun a : Fin 2 →₀ ℕ => (J (F 0) (F 1) - 1).coeff a))\n    (1 : R) ∈ I",
-        "module": "Conjectures.PlanarJacobian.QuadraticCollisionCertificate",
         "file": "lean/Conjectures/PlanarJacobian/QuadraticCollisionCertificate.lean",
+        "module": "Conjectures.PlanarJacobian.QuadraticCollisionCertificate",
         "track": "03-certificates",
         "route_source": "03-certificates"
       },
@@ -59792,8 +59822,8 @@
           "en": "Over an algebraically closed field of characteristic zero, prove that injectivity on one affine line forces a two-sided polynomial inverse. This task formalizes the literature theorem."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k] [IsAlgClosed k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    let Along : (Fin 2 → A) → (Fin 2 → k) → (Fin 2 → k) → k → Fin 2 → k :=\n      fun F a v t i => MvPolynomial.eval (fun j => a j + t * v j) (F i)\n    let LineCriterion : Prop := ∀ (F : Fin 2 → A) (a v : Fin 2 → k),\n      v ≠ 0 → IsUnit (J (F 0) (F 1)) → Function.Injective (Along F a v) → Inv F\n    LineCriterion",
-        "module": "Conjectures.PlanarJacobian.SingleLineTheorem",
         "file": "lean/Conjectures/PlanarJacobian/SingleLineTheorem.lean",
+        "module": "Conjectures.PlanarJacobian.SingleLineTheorem",
         "track": "03-certificates",
         "route_source": "03-certificates"
       },
@@ -59815,8 +59845,8 @@
           "en": "Every nonzero tangent vector to a fiber of P has a nonzero image under dQ. This supplies the unramified condition along the affine part of the preimage of a target line."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    ∀ (P Q : A) (a v : Fin 2 → k), IsUnit (J P Q) → v ≠ 0 →\n    let D : A → k := fun H =>\n      MvPolynomial.eval a (MvPolynomial.pderiv 0 H) * v 0 +\n      MvPolynomial.eval a (MvPolynomial.pderiv 1 H) * v 1\n    D P = 0 → D Q ≠ 0",
-        "module": "Conjectures.PlanarJacobian.FiberUnramifiedTangent",
         "file": "lean/Conjectures/PlanarJacobian/FiberUnramifiedTangent.lean",
+        "module": "Conjectures.PlanarJacobian.FiberUnramifiedTangent",
         "track": "04-fibers",
         "route_source": "04-fibers"
       },
@@ -59841,8 +59871,8 @@
           "en": "Given degree d≥3, genus g, and the ramification indices at poles and missing points with finite values, use the explicit Riemann–Hurwitz and pole multiplicity identities to compute the finite-value contribution and find an index greater than one."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (d p q g : ℕ) (pole : Fin p → ℤ) (finite : Fin q → ℤ),\n      3 ≤ d → 1 ≤ p → (∀ i, 1 ≤ pole i) → (∀ i, 1 ≤ finite i) →\n      Finset.univ.sum pole = (d : ℤ) →\n      Finset.univ.sum (fun i => pole i - 1) + Finset.univ.sum (fun i => finite i - 1) =\n        2 * (d : ℤ) + 2 * (g : ℤ) - 2 →\n      Finset.univ.sum (fun i => finite i - 1) = (d : ℤ) + (p : ℤ) + 2 * (g : ℤ) - 2 ∧\n        ∃ i, 1 < finite i",
-        "module": "Conjectures.PlanarJacobian.FiniteValueRamification",
         "file": "lean/Conjectures/PlanarJacobian/FiniteValueRamification.lean",
+        "module": "Conjectures.PlanarJacobian.FiniteValueRamification",
         "track": "04-fibers",
         "route_source": "04-fibers"
       },
@@ -59864,8 +59894,8 @@
           "en": "Use the explicit inputs from Riemann–Hurwitz, the sum of indices over poles, and the missing points with finite values. Derive d=2−r+Σe. If there are no missing points with finite values, show r=d=1."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (d p q : ℕ) (pole : Fin p → ℤ) (finite : Fin q → ℤ),\n      1 ≤ d → 1 ≤ p → (∀ i, 1 ≤ pole i) → (∀ i, 1 ≤ finite i) →\n      Finset.univ.sum pole = (d : ℤ) →\n      Finset.univ.sum (fun i => pole i - 1) + Finset.univ.sum (fun i => finite i - 1) = 2 * (d : ℤ) - 2 →\n      (d : ℤ) = 2 - ((p + q : ℕ) : ℤ) + Finset.univ.sum finite ∧\n        (q = 0 → d = 1 ∧ p = 1)",
-        "module": "Conjectures.PlanarJacobian.RationalFiberRamification",
         "file": "lean/Conjectures/PlanarJacobian/RationalFiberRamification.lean",
+        "module": "Conjectures.PlanarJacobian.RationalFiberRamification",
         "track": "04-fibers",
         "route_source": "04-fibers"
       },
@@ -59889,8 +59919,8 @@
           "en": "A proper complex Keller map is a finite unramified covering of the complex plane squared. The one-line theorem then supplies an inverse. Show that a noninvertible map has source points whose norms tend to infinity while their images converge."
         },
         "statement": "by\n  classical\n  exact\n    let k := ℂ\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    let Eval : (Fin 2 → A) → (Fin 2 → k) → (Fin 2 → k) :=\n      fun F a i => MvPolynomial.eval a (F i)\n    let Along : (Fin 2 → A) → (Fin 2 → k) → (Fin 2 → k) → k → Fin 2 → k :=\n      fun F a v t i => MvPolynomial.eval (fun j => a j + t * v j) (F i)\n    let LineCriterion : Prop := ∀ (F : Fin 2 → A) (a v : Fin 2 → k),\n      v ≠ 0 → IsUnit (J (F 0) (F 1)) → Function.Injective (Along F a v) → Inv F\n    LineCriterion → ∀ F : Fin 2 → A, IsUnit (J (F 0) (F 1)) → ¬ Inv F →\n    ∃ (w : Fin 2 → k) (z : ℕ → Fin 2 → k),\n      Filter.Tendsto (fun n => ‖z n‖) Filter.atTop Filter.atTop ∧\n      Filter.Tendsto (fun n => Eval F (z n)) Filter.atTop (nhds w)",
-        "module": "Conjectures.PlanarJacobian.EscapeToInfinity",
         "file": "lean/Conjectures/PlanarJacobian/EscapeToInfinity.lean",
+        "module": "Conjectures.PlanarJacobian.EscapeToInfinity",
         "track": "05-red-shape",
         "route_source": "05-red-shape"
       },
@@ -59912,8 +59942,8 @@
           "en": "Use the fraction field of the bivariate polynomial ring and the intermediate field generated by the outputs. Extensions of degrees one and two are Galois in characteristic zero, so the theorem rules out both general fiber degrees."
         },
         "statement": "by\n  classical\n  exact\n    let k := ℂ\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    let L := FractionRing A\n    ∀ F : Fin 2 → A, IsUnit (J (F 0) (F 1)) →\n    let B : IntermediateField k L := IntermediateField.adjoin k\n      (Set.range (fun i : Fin 2 => algebraMap A L (F i)))\n    IsGalois B L → Inv F",
-        "module": "Conjectures.PlanarJacobian.GaloisCase",
         "file": "lean/Conjectures/PlanarJacobian/GaloisCase.lean",
+        "module": "Conjectures.PlanarJacobian.GaloisCase",
         "track": "05-red-shape",
         "route_source": "05-red-shape"
       },
@@ -59937,8 +59967,8 @@
           "en": "Assume Campbell's theorem locally. A counterexample with a finite function field extension must have a non-Galois extension of degree at least three."
         },
         "statement": "by\n  classical\n  exact\n    let k := ℂ\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    let L := FractionRing A\n    let imageField : (Fin 2 → A) → IntermediateField k L := fun F =>\n      IntermediateField.adjoin k (Set.range (fun i : Fin 2 => algebraMap A L (F i)))\n    (∀ F : Fin 2 → A, IsUnit (J (F 0) (F 1)) →\n      IsGalois (imageField F) L → Inv F) →\n    ∀ F : Fin 2 → A, IsUnit (J (F 0) (F 1)) → ¬ Inv F →\n      ∀ [FiniteDimensional (imageField F) L],\n        ¬ IsGalois (imageField F) L ∧ 3 ≤ Module.finrank (imageField F) L",
-        "module": "Conjectures.PlanarJacobian.GenericDegreeAtLeastThree",
         "file": "lean/Conjectures/PlanarJacobian/GenericDegreeAtLeastThree.lean",
+        "module": "Conjectures.PlanarJacobian.GenericDegreeAtLeastThree",
         "track": "05-red-shape",
         "route_source": "05-red-shape"
       },
@@ -59963,8 +59993,8 @@
           "en": "Assume the low-degree component theorem and the one-step shear lemma explicitly. Minimize the degree sum among counterexamples, then order the components to obtain 3≤m<n and m∤n."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    let Bad : A → A → Prop := fun P Q => IsUnit (J P Q) ∧ ¬ Inv ![P, Q]\n    (∀ P Q : A, P.totalDegree ≤ 2 → IsUnit (J P Q) → Inv ![P, Q]) →\n    (∀ P Q : A, Bad P Q → P.totalDegree ≤ Q.totalDegree →\n      2 < P.totalDegree + Q.totalDegree → P.totalDegree ∣ Q.totalDegree →\n      ∃ Q' : A, Bad P Q' ∧ Q'.totalDegree < Q.totalDegree) →\n    (∃ P Q : A, Bad P Q) →\n    ∃ P Q : A, Bad P Q ∧ 3 ≤ P.totalDegree ∧ P.totalDegree < Q.totalDegree ∧\n      ¬ P.totalDegree ∣ Q.totalDegree ∧\n      (∀ U V : A, Bad U V → P.totalDegree + Q.totalDegree ≤ U.totalDegree + V.totalDegree)",
-        "module": "Conjectures.PlanarJacobian.MinimalDegreePair",
         "file": "lean/Conjectures/PlanarJacobian/MinimalDegreePair.lean",
+        "module": "Conjectures.PlanarJacobian.MinimalDegreePair",
         "track": "05-red-shape",
         "route_source": "05-red-shape"
       },
@@ -59986,8 +60016,8 @@
           "en": "When both degrees exceed one, formalize the Newton polygon homothety theorem. Use the coprime reduced degree ratio to show that the common scaled polygon has lattice vertices. For degrees (72,108) the factors are two and three."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    ∀ P Q : A, 1 < P.totalDegree → 1 < Q.totalDegree → IsUnit (J P Q) →\n    let N₀ : A → Set (ℚ × ℚ) := fun H =>\n      convexHull ℚ (insert (0, 0)\n        ((fun e : Fin 2 →₀ ℕ => ((e 0 : ℚ), (e 1 : ℚ))) '' (H.support : Set _)))\n    let g := Nat.gcd P.totalDegree Q.totalDegree\n    ∃ S : Finset (ℕ × ℕ),\n      let poly : ℕ → Set (ℚ × ℚ) := fun d =>\n        convexHull ℚ ((fun e : ℕ × ℕ =>\n          (((d * e.1 : ℕ) : ℚ), ((d * e.2 : ℕ) : ℚ))) '' (S : Set _))\n      N₀ P = poly (P.totalDegree / g) ∧ N₀ Q = poly (Q.totalDegree / g)",
-        "module": "Conjectures.PlanarJacobian.NewtonLatticeHomothety",
         "file": "lean/Conjectures/PlanarJacobian/NewtonLatticeHomothety.lean",
+        "module": "Conjectures.PlanarJacobian.NewtonLatticeHomothety",
         "track": "05-red-shape",
         "route_source": "05-red-shape"
       },
@@ -60009,8 +60039,8 @@
           "en": "If each output has the same integer weight as its corresponding input coordinate, prove invertibility. In the mixed-sign case use u=xᵇyᵃ and compare the highest term of AB+buA′B+auAB′."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    ∀ (w : Fin 2 → ℤ) (F : Fin 2 → A), w ≠ 0 →\n    (∀ i, MvPolynomial.IsWeightedHomogeneous w (F i) (w i)) →\n    IsUnit (J (F 0) (F 1)) → Inv F",
-        "module": "Conjectures.PlanarJacobian.NoDiagonalGrading",
         "file": "lean/Conjectures/PlanarJacobian/NoDiagonalGrading.lean",
+        "module": "Conjectures.PlanarJacobian.NoDiagonalGrading",
         "track": "05-red-shape",
         "route_source": "05-red-shape"
       },
@@ -60034,8 +60064,8 @@
           "en": "Assume the one-line theorem locally. Show that a noninvertible Keller map has a collision on every line and every nonzero output combination has degree at least two along the line. For a constant restriction, use the derivative of an independent component."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k] [IsAlgClosed k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    let restrict : (Fin 2 → k) → (Fin 2 → k) → A → Polynomial k := fun a v P =>\n      MvPolynomial.eval₂ Polynomial.C\n        (fun i => Polynomial.C (a i) + Polynomial.C (v i) * Polynomial.X) P\n    let Along : (Fin 2 → A) → (Fin 2 → k) → (Fin 2 → k) → k → Fin 2 → k :=\n      fun F a v t i => MvPolynomial.eval (fun j => a j + t * v j) (F i)\n    let LineCriterion : Prop := ∀ (F : Fin 2 → A) (a v : Fin 2 → k),\n      v ≠ 0 → IsUnit (J (F 0) (F 1)) → Function.Injective (Along F a v) → Inv F\n    LineCriterion → ∀ (F : Fin 2 → A) (a v : Fin 2 → k), v ≠ 0 →\n      IsUnit (J (F 0) (F 1)) → ¬ Inv F →\n      (∃ s t : k, s ≠ t ∧ Along F a v s = Along F a v t) ∧\n      (∀ a₀ a₁ : k, a₀ ≠ 0 ∨ a₁ ≠ 0 →\n        2 ≤ (restrict a v (MvPolynomial.C a₀ * F 0 + MvPolynomial.C a₁ * F 1)).natDegree)",
-        "module": "Conjectures.PlanarJacobian.NoLinearRestriction",
         "file": "lean/Conjectures/PlanarJacobian/NoLinearRestriction.lean",
+        "module": "Conjectures.PlanarJacobian.NoLinearRestriction",
         "track": "05-red-shape",
         "route_source": "05-red-shape"
       },
@@ -60057,8 +60087,8 @@
           "en": "When the origin and the first basis vector both map to zero, both restrictions to their axis have the factor x(1−x). Write those restrictions and prove that their derivative and the transverse first coefficient have determinant one."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let restrict : (Fin 2 → k) → (Fin 2 → k) → A → Polynomial k := fun a v P =>\n      MvPolynomial.eval₂ Polynomial.C\n        (fun i => Polynomial.C (a i) + Polynomial.C (v i) * Polynomial.X) P\n    let Normal : (Fin 2 → A) → Prop := fun F =>\n      (∀ i, MvPolynomial.constantCoeff (F i) = 0) ∧\n      (∀ i j, MvPolynomial.constantCoeff (MvPolynomial.pderiv j (F i)) =\n        if i = j then 1 else 0)\n    let Eval : (Fin 2 → A) → (Fin 2 → k) → (Fin 2 → k) :=\n      fun F a i => MvPolynomial.eval a (F i)\n    ∀ F : Fin 2 → A, Normal F → J (F 0) (F 1) = 1 → Eval F ![1, 0] = 0 →\n    let ax := restrict (![0, 0] : Fin 2 → k) (![1, 0] : Fin 2 → k)\n    let B : Fin 2 → Polynomial k := fun i => ax (MvPolynomial.pderiv 1 (F i))\n    let t : Polynomial k := Polynomial.X\n    ∃ U : Fin 2 → Polynomial k,\n      (∀ i, ax (F i) = t * (1 - t) * U i) ∧\n      (fun i => (U i).eval 0) = (![1, 0] : Fin 2 → k) ∧\n      (fun i => (B i).eval 0) = (![0, 1] : Fin 2 → k) ∧\n      (ax (F 0)).derivative * B 1 - (ax (F 1)).derivative * B 0 = 1",
-        "module": "Conjectures.PlanarJacobian.NormalizedAxisShape",
         "file": "lean/Conjectures/PlanarJacobian/NormalizedAxisShape.lean",
+        "module": "Conjectures.PlanarJacobian.NormalizedAxisShape",
         "track": "05-red-shape",
         "route_source": "05-red-shape"
       },
@@ -60080,8 +60110,8 @@
           "en": "For a nonlinear part in a fixed direction v, determinant one makes the directional derivative of the scalar amplitude H vanish. Prove translation invariance along v and construct the two-sided inverse."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    ∀ (v : Fin 2 → k) (H : A),\n    let F : Fin 2 → A := fun i => X i + MvPolynomial.C (v i) * H\n    let G : Fin 2 → A := fun i => X i - MvPolynomial.C (v i) * H\n    J (F 0) (F 1) = 1 →\n    (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n      (fun i => MvPolynomial.bind₁ G (F i)) = X",
-        "module": "Conjectures.PlanarJacobian.RankOneNonlinearity",
         "file": "lean/Conjectures/PlanarJacobian/RankOneNonlinearity.lean",
+        "module": "Conjectures.PlanarJacobian.RankOneNonlinearity",
         "track": "05-red-shape",
         "route_source": "05-red-shape"
       },
@@ -60103,8 +60133,8 @@
           "en": "Use the fixed three-variable map G and endpoints (1,0,1) and (0,3,−71). Prove that every injective affine plane parametrization through the endpoints followed by a rank-two affine target projection has nonconstant planar Jacobian."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let A3 := MvPolynomial (Fin 3) k\n    let X3 : Fin 3 → A3 := MvPolynomial.X\n    let x := X3 0\n    let y := X3 1\n    let z := X3 2\n    let h := 1 + 2 * x * y\n    let G : Fin 3 → A3 := ![\n      h ^ 3 * z + 4 * y ^ 2 * h * (2 + 3 * x * y),\n      y + 3 * x * h ^ 2 * z + 12 * x * y ^ 2 * (2 + 3 * x * y),\n      -x + 3 * x ^ 2 * y + x ^ 3 * z]\n    let pull : (Fin 3 → A) → A3 → A := fun S P =>\n      MvPolynomial.bind₁ (fun i => MvPolynomial.bind₁ S (G i)) P\n    ∀ (S : Fin 3 → A) (U V : A3),\n      (∀ i, (S i).totalDegree ≤ 1) →\n      Function.Injective (fun a : Fin 2 → k => fun i => MvPolynomial.eval a (S i)) →\n      (∃ a : Fin 2 → k, (fun i => MvPolynomial.eval a (S i)) = (![1, 0, 1] : Fin 3 → k)) →\n      (∃ b : Fin 2 → k, (fun i => MvPolynomial.eval b (S i)) = (![0, 3, -71] : Fin 3 → k)) →\n      U.totalDegree ≤ 1 → V.totalDegree ≤ 1 →\n      Function.Surjective (fun a : Fin 3 → k => (MvPolynomial.eval a U, MvPolynomial.eval a V)) →\n      ∀ c : k, J (pull S U) (pull S V) ≠ MvPolynomial.C c",
-        "module": "Conjectures.PlanarJacobian.AffineSectionAudit",
         "file": "lean/Conjectures/PlanarJacobian/AffineSectionAudit.lean",
+        "module": "Conjectures.PlanarJacobian.AffineSectionAudit",
         "track": "06-red-sections",
         "route_source": "06-red-sections"
       },
@@ -60126,8 +60156,8 @@
           "en": "Set z=φ(x,y), with degree at most two and values 1 and −71 at (1,0) and (0,3). Prove that no affine target projection gives a nonzero constant Jacobian on the graph. The eleven evaluation points supply a rational unit ideal to certify."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let A3 := MvPolynomial (Fin 3) k\n    let X3 : Fin 3 → A3 := MvPolynomial.X\n    let x := X3 0\n    let y := X3 1\n    let z := X3 2\n    let h := 1 + 2 * x * y\n    let G : Fin 3 → A3 := ![\n      h ^ 3 * z + 4 * y ^ 2 * h * (2 + 3 * x * y),\n      y + 3 * x * h ^ 2 * z + 12 * x * y ^ 2 * (2 + 3 * x * y),\n      -x + 3 * x ^ 2 * y + x ^ 3 * z]\n    let pull : (Fin 3 → A) → A3 → A := fun S P =>\n      MvPolynomial.bind₁ (fun i => MvPolynomial.bind₁ S (G i)) P\n    ∀ (φ : A) (U V : A3), φ.totalDegree ≤ 2 →\n      MvPolynomial.eval (![1, 0] : Fin 2 → k) φ = 1 →\n      MvPolynomial.eval (![0, 3] : Fin 2 → k) φ = -71 →\n      U.totalDegree ≤ 1 → V.totalDegree ≤ 1 →\n      ∀ c : k, c ≠ 0 → J (pull ![X 0, X 1, φ] U) (pull ![X 0, X 1, φ] V) ≠\n        MvPolynomial.C c",
-        "module": "Conjectures.PlanarJacobian.QuadraticGraphAudit",
         "file": "lean/Conjectures/PlanarJacobian/QuadraticGraphAudit.lean",
+        "module": "Conjectures.PlanarJacobian.QuadraticGraphAudit",
         "track": "06-red-sections",
         "route_source": "06-red-sections"
       },
@@ -60149,8 +60179,8 @@
           "en": "Compute the determinant from the fixed integer formula. Verify determinant one and that both (1,0,1) and (0,3,−71) map to (1,3,0). Both section tasks use this formula."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let A3 := MvPolynomial (Fin 3) k\n    let X3 : Fin 3 → A3 := MvPolynomial.X\n    let x := X3 0\n    let y := X3 1\n    let z := X3 2\n    let h := 1 + 2 * x * y\n    let G : Fin 3 → A3 := ![\n      h ^ 3 * z + 4 * y ^ 2 * h * (2 + 3 * x * y),\n      y + 3 * x * h ^ 2 * z + 12 * x * y ^ 2 * (2 + 3 * x * y),\n      -x + 3 * x ^ 2 * y + x ^ 3 * z]\n    Matrix.det (Matrix.of (fun i j : Fin 3 => MvPolynomial.pderiv j (G i))) = 1 ∧\n    (fun i => MvPolynomial.eval (![1, 0, 1] : Fin 3 → k) (G i)) = ![1, 3, 0] ∧\n    (fun i => MvPolynomial.eval (![0, 3, -71] : Fin 3 → k) (G i)) = ![1, 3, 0]",
-        "module": "Conjectures.PlanarJacobian.ThreeVariableCollision",
         "file": "lean/Conjectures/PlanarJacobian/ThreeVariableCollision.lean",
+        "module": "Conjectures.PlanarJacobian.ThreeVariableCollision",
         "track": "06-red-sections",
         "route_source": "06-red-sections"
       },
@@ -60172,8 +60202,8 @@
           "en": "For both branches, verify the bounded lattice rectangles and every listed vertex. Prove that coefficient vanishing outside each bounded lattice polygon, nonzero coefficients at all its vertices, and the coefficient equations for J−x² are equivalent to the exact Newton polygons and Jacobian."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let eOf : ℕ × ℕ → Fin 2 →₀ ℕ := fun e =>\n      Finsupp.single 0 e.1 + Finsupp.single 1 e.2\n    let hull : List (ℤ × ℕ) → Set (ℚ × ℚ) := fun vertices =>\n      convexHull ℚ ((fun e : ℤ × ℕ => ((e.1 : ℚ), (e.2 : ℚ))) '' {e | e ∈ vertices})\n    let N : A → Set (ℚ × ℚ) := fun P =>\n      convexHull ℚ ((fun e : Fin 2 →₀ ℕ => ((e 0 : ℚ), (e 1 : ℚ))) '' (P.support : Set _))\n    ∀ (b : Bool) (P Q : A),\n    let Vp : List (ℤ × ℕ) := if b then [(0, 0), (1, 0), (8, 14), (8, 16), (0, 8)] else [(0, 0), (1, 0), (8, 14), (8, 16)]\n    let Vq : List (ℤ × ℕ) := if b then [(0, 0), (2, 1), (12, 21), (12, 24), (0, 12)] else [(0, 0), (2, 1), (12, 21), (12, 24)]\n    let Enc : A → ℕ → ℕ → List (ℤ × ℕ) → Prop := fun F a c vv =>\n      (∀ e ∈ F.support, e 0 ≤ a ∧ e 1 ≤ c ∧\n        ((e 0 : ℚ), (e 1 : ℚ)) ∈ hull vv) ∧\n      (∀ v ∈ vv, F.coeff (eOf (v.1.toNat, v.2)) ≠ 0)\n    let D := J P Q - X 0 ^ 2\n    (N P = hull Vp ∧ N Q = hull Vq ∧ J P Q = X 0 ^ 2) ↔\n      Enc P 8 16 Vp ∧ Enc Q 12 24 Vq ∧\n        ∀ (i : Fin 20) (j : Fin 40),\n          D.coeff (eOf (i.val, j.val)) = 0",
-        "module": "Conjectures.PlanarJacobian.BranchCoefficientEncoding",
         "file": "lean/Conjectures/PlanarJacobian/BranchCoefficientEncoding.lean",
+        "module": "Conjectures.PlanarJacobian.BranchCoefficientEncoding",
         "track": "07-audit",
         "route_source": "07-audit"
       },
@@ -60195,8 +60225,8 @@
           "en": "Independently audit the §6 bounds, the proportionality 10f₂=25f₁, the primitive normal, and the weight equality. Enumerate the two surviving endpoints (4,1) and (2,1). The first endpoint requires the polynomial constraints."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (r s f₁ f₂ : ℕ), s < r → r < 10 →\n      2 ≤ f₁ → f₁ < 10 → 10 * f₂ = 25 * f₁ →\n      let g := Nat.gcd (f₁ - 1) (f₂ - 1)\n      let ρ : ℤ := ((f₂ - 1) / g : ℕ)\n      let σ : ℤ := -(((f₁ - 1) / g : ℕ) : ℤ)\n      ρ ≤ 10 → ρ * (r : ℤ) + σ * (s : ℤ) = 10 * ρ + 25 * σ →\n        (r, s, ρ, σ) = (4, 1, 4, -1) ∨ (r, s, ρ, σ) = (2, 1, 3, -1)",
-        "module": "Conjectures.PlanarJacobian.Corner10Part25Arithmetic",
         "file": "lean/Conjectures/PlanarJacobian/Corner10Part25Arithmetic.lean",
+        "module": "Conjectures.PlanarJacobian.Corner10Part25Arithmetic",
         "track": "07-audit",
         "route_source": "07-audit"
       },
@@ -60220,8 +60250,8 @@
           "en": "This audits the remaining start-edge candidate. For coprime m,n>1, the standard pair has the indicated degree ratios and its maximal-x face for P is above the diagonal. Check the edge with normal (4,−1) and scaled endpoints (4,1), (10,25), by tracing its successor corners or excluding it directly."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k] [IsAlgClosed k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    let eOf : ℕ × ℕ → Fin 2 →₀ ℕ := fun e =>\n      Finsupp.single 0 e.1 + Finsupp.single 1 e.2\n    let wt : (Fin 2 → ℤ) → (Fin 2 →₀ ℕ) → ℤ := fun w e =>\n      w 0 * (e 0 : ℤ) + w 1 * (e 1 : ℤ)\n    let edge : A → (Fin 2 → ℤ) → ℤ → (ℕ × ℕ) → (ℕ × ℕ) → Prop :=\n      fun P w d a b =>\n        eOf a ∈ P.support ∧ eOf b ∈ P.support ∧\n        wt w (eOf a) = d ∧ wt w (eOf b) = d ∧\n        ∀ e ∈ P.support, wt w e ≤ d ∧ (wt w e = d → a.2 ≤ e 1 ∧ e 1 ≤ b.2)\n    ∀ (P Q : A) (m n : ℕ), 1 < m → 1 < n → Nat.Coprime m n →\n      IsUnit (J P Q) → ¬ Inv ![P, Q] → P.totalDegree * n = Q.totalDegree * m →\n      MvPolynomial.weightedTotalDegree ![1, 0] P * n =\n        MvPolynomial.weightedTotalDegree ![1, 0] Q * m →\n      (∀ e ∈ P.support, e 0 = MvPolynomial.weightedTotalDegree ![1, 0] P → e 0 < e 1) →\n      edge P ![4, -1] (15 * (m : ℤ)) (4*m, m) (10*m, 25*m) →\n      edge Q ![4, -1] (15 * (n : ℤ)) (4*n, n) (10*n, 25*n) → False",
-        "module": "Conjectures.PlanarJacobian.Corner10Part25RemainingBranch",
         "file": "lean/Conjectures/PlanarJacobian/Corner10Part25RemainingBranch.lean",
+        "module": "Conjectures.PlanarJacobian.Corner10Part25RemainingBranch",
         "track": "07-audit",
         "route_source": "07-audit"
       },
@@ -60243,8 +60273,8 @@
           "en": "Audit Theorem 2.1 case by case. Starting from a Keller pair with maximum degree below 125, prove invertibility or the listed degree pair up to order."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k] [IsAlgClosed k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    ∀ P Q : A, IsUnit (J P Q) → max P.totalDegree Q.totalDegree < 125 → ¬ Inv ![P, Q] →\n      (P.totalDegree, Q.totalDegree) = (72, 108) ∨\n      (P.totalDegree, Q.totalDegree) = (108, 72)",
-        "module": "Conjectures.PlanarJacobian.DegreeWindowClassification",
         "file": "lean/Conjectures/PlanarJacobian/DegreeWindowClassification.lean",
+        "module": "Conjectures.PlanarJacobian.DegreeWindowClassification",
         "track": "07-audit",
         "route_source": "07-audit"
       },
@@ -60266,8 +60296,8 @@
           "en": "Independently check the exclusion of the (9,24) case and the reduction of the (8,28) case. A hypothetical counterexample of degrees (72,108) must give one of the exact support polygons of Proposition 4.3, with Jacobian x². Laurent substitutions are permitted on the way to the final nonnegative supports."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k] [IsAlgClosed k],\n    let A := MvPolynomial (Fin 2) k\n    let X : Fin 2 → A := MvPolynomial.X\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let Inv : (Fin 2 → A) → Prop := fun F =>\n      ∃ G : Fin 2 → A,\n        (fun i => MvPolynomial.bind₁ F (G i)) = X ∧\n        (fun i => MvPolynomial.bind₁ G (F i)) = X\n    let hull : List (ℤ × ℕ) → Set (ℚ × ℚ) := fun vertices =>\n      convexHull ℚ ((fun e : ℤ × ℕ => ((e.1 : ℚ), (e.2 : ℚ))) '' {e | e ∈ vertices})\n    let N : A → Set (ℚ × ℚ) := fun P =>\n      convexHull ℚ ((fun e : Fin 2 →₀ ℕ => ((e 0 : ℚ), (e 1 : ℚ))) '' (P.support : Set _))\n    ∀ U V : A, U.totalDegree = 72 → V.totalDegree = 108 →\n      IsUnit (J U V) → ¬ Inv ![U, V] →\n      ∃ P Q : A, J P Q = X 0 ^ 2 ∧\n        ((N P = hull [(0, 0), (1, 0), (8, 14), (8, 16), (0, 8)] ∧ N Q = hull [(0, 0), (2, 1), (12, 21), (12, 24), (0, 12)]) ∨ (N P = hull [(0, 0), (1, 0), (8, 14), (8, 16)] ∧ N Q = hull [(0, 0), (2, 1), (12, 21), (12, 24)]))",
-        "module": "Conjectures.PlanarJacobian.DegreeWindowReduction",
         "file": "lean/Conjectures/PlanarJacobian/DegreeWindowReduction.lean",
+        "module": "Conjectures.PlanarJacobian.DegreeWindowReduction",
         "track": "07-audit",
         "route_source": "07-audit"
       },
@@ -60289,8 +60319,8 @@
           "en": "Audit the instance (2,1) of Proposition 3.29. Derive strict growth of x−y along a chain from the normal directions in Definition 3.15. The initial point (t,0) has t≥1, so the proposed endpoint forces an empty chain and a contradiction in y."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (n : ℕ) (C : ℕ → ℕ × ℕ) (ρ τ : ℕ → ℤ),\n      0 < (C 0).1 → (C 0).2 = 0 →\n      (∀ i < n, 0 < ρ i ∧ ρ i < τ i ∧ (C i).2 < (C (i+1)).2 ∧\n        ρ i * ((C i).1 : ℤ) - τ i * ((C i).2 : ℤ) =\n          ρ i * ((C (i+1)).1 : ℤ) - τ i * ((C (i+1)).2 : ℤ)) →\n      C n ≠ (2, 1)",
-        "module": "Conjectures.PlanarJacobian.LastLowerCorner2Part1",
         "file": "lean/Conjectures/PlanarJacobian/LastLowerCorner2Part1.lean",
+        "module": "Conjectures.PlanarJacobian.LastLowerCorner2Part1",
         "track": "07-audit",
         "route_source": "07-audit"
       },
@@ -60312,8 +60342,8 @@
           "en": "Audit the last step of Proposition 4.3. Exponents (i,j) map bijectively to (4j−i,j) and applying the rule twice is the identity. Check the chain rule coefficientwise."
         },
         "statement": "by\n  classical\n  exact\n    ∀ (k : Type*) [Field k] [CharZero k],\n    let L := AddMonoidAlgebra k (ℤ × ℕ)\n    let dx : L → L := fun F => (F.coeff).sum (fun e c =>\n      AddMonoidAlgebra.single (e.1 - 1, e.2) ((e.1 : k) * c))\n    let dy : L → L := fun F => (F.coeff).sum (fun e c =>\n      AddMonoidAlgebra.single (e.1, e.2 - 1) ((e.2 : k) * c))\n    let J : L → L → L := fun F G => dx F * dy G - dy F * dx G\n    let φ : L → L := fun F => (F.coeff).sum (fun e c =>\n      AddMonoidAlgebra.single (-e.1 + 4 * (e.2 : ℤ), e.2) c)\n    (∀ (F : L) (i : ℤ) (j : ℕ),\n      (φ F).coeff (4 * (j : ℤ) - i, j) = F.coeff (i, j)) ∧\n    (∀ F : L, φ (φ F) = F) ∧\n    (∀ F G : L, J (φ F) (φ G) =\n      -(AddMonoidAlgebra.single (2, 0) (1 : k)) * φ (J F G))",
-        "module": "Conjectures.PlanarJacobian.LaurentWindowSubstitution",
         "file": "lean/Conjectures/PlanarJacobian/LaurentWindowSubstitution.lean",
+        "module": "Conjectures.PlanarJacobian.LaurentWindowSubstitution",
         "track": "07-audit",
         "route_source": "07-audit"
       },
@@ -60335,8 +60365,8 @@
           "en": "Audit branch 1 of Proposition 4.3. Include one variable per lattice point, invert the product of all vertex coefficients, and include every coefficient of J−x². Supply a verifiable unit-ideal certificate over ℚ for the claim in v0.38."
         },
         "statement": "by\n  classical\n  exact\n    let eOf : ℕ × ℕ → Fin 2 →₀ ℕ := fun e =>\n      Finsupp.single 0 e.1 + Finsupp.single 1 e.2\n    let Vp : List (ℕ × ℕ) := [(0, 0), (1, 0), (8, 14), (8, 16), (0, 8)]\n    let Vq : List (ℕ × ℕ) := [(0, 0), (2, 1), (12, 21), (12, 24), (0, 12)]\n    let point : ℕ × ℕ → ℚ × ℚ := fun e => ((e.1 : ℚ), (e.2 : ℚ))\n    let poly : List (ℕ × ℕ) → Set (ℚ × ℚ) := fun vertices =>\n      convexHull ℚ (point '' {e | e ∈ vertices})\n    let Ep := {e : Fin 9 × Fin 17 // point (e.1.val, e.2.val) ∈ poly Vp}\n    let Eq := {e : Fin 13 × Fin 25 // point (e.1.val, e.2.val) ∈ poly Vq}\n    let R := MvPolynomial ((Ep ⊕ Eq) ⊕ Unit) ℚ\n    let A := MvPolynomial (Fin 2) R\n    let P : A := Finset.univ.sum (fun e : Ep =>\n      MvPolynomial.monomial (eOf (e.val.1.val, e.val.2.val))\n        (MvPolynomial.X (Sum.inl (Sum.inl e)) : R))\n    let Q : A := Finset.univ.sum (fun e : Eq =>\n      MvPolynomial.monomial (eOf (e.val.1.val, e.val.2.val))\n        (MvPolynomial.X (Sum.inl (Sum.inr e)) : R))\n    let vprod := (Vp.map (fun e => P.coeff (eOf e))).prod *\n      (Vq.map (fun e => Q.coeff (eOf e))).prod\n    let z : R := MvPolynomial.X (Sum.inr ())\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let difference := J P Q - (MvPolynomial.X (0 : Fin 2) : A) ^ 2\n    let I : Ideal R := Ideal.span\n      (({z * vprod - 1} : Set R) ∪\n        Set.range (fun e : Fin 2 →₀ ℕ => difference.coeff e))\n    (1 : R) ∈ I",
-        "module": "Conjectures.PlanarJacobian.WindowBranch1Certificate",
         "file": "lean/Conjectures/PlanarJacobian/WindowBranch1Certificate.lean",
+        "module": "Conjectures.PlanarJacobian.WindowBranch1Certificate",
         "track": "07-audit",
         "route_source": "07-audit"
       },
@@ -60358,8 +60388,8 @@
           "en": "Audit branch 2 of Proposition 4.3. Include one variable per lattice point, invert the product of all vertex coefficients, and include every coefficient of J−x². Supply a verifiable unit-ideal certificate over ℚ for the claim in v0.38."
         },
         "statement": "by\n  classical\n  exact\n    let eOf : ℕ × ℕ → Fin 2 →₀ ℕ := fun e =>\n      Finsupp.single 0 e.1 + Finsupp.single 1 e.2\n    let Vp : List (ℕ × ℕ) := [(0, 0), (1, 0), (8, 14), (8, 16)]\n    let Vq : List (ℕ × ℕ) := [(0, 0), (2, 1), (12, 21), (12, 24)]\n    let point : ℕ × ℕ → ℚ × ℚ := fun e => ((e.1 : ℚ), (e.2 : ℚ))\n    let poly : List (ℕ × ℕ) → Set (ℚ × ℚ) := fun vertices =>\n      convexHull ℚ (point '' {e | e ∈ vertices})\n    let Ep := {e : Fin 9 × Fin 17 // point (e.1.val, e.2.val) ∈ poly Vp}\n    let Eq := {e : Fin 13 × Fin 25 // point (e.1.val, e.2.val) ∈ poly Vq}\n    let R := MvPolynomial ((Ep ⊕ Eq) ⊕ Unit) ℚ\n    let A := MvPolynomial (Fin 2) R\n    let P : A := Finset.univ.sum (fun e : Ep =>\n      MvPolynomial.monomial (eOf (e.val.1.val, e.val.2.val))\n        (MvPolynomial.X (Sum.inl (Sum.inl e)) : R))\n    let Q : A := Finset.univ.sum (fun e : Eq =>\n      MvPolynomial.monomial (eOf (e.val.1.val, e.val.2.val))\n        (MvPolynomial.X (Sum.inl (Sum.inr e)) : R))\n    let vprod := (Vp.map (fun e => P.coeff (eOf e))).prod *\n      (Vq.map (fun e => Q.coeff (eOf e))).prod\n    let z : R := MvPolynomial.X (Sum.inr ())\n    let J : A → A → A := fun P Q =>\n      MvPolynomial.pderiv 0 P * MvPolynomial.pderiv 1 Q -\n        MvPolynomial.pderiv 1 P * MvPolynomial.pderiv 0 Q\n    let difference := J P Q - (MvPolynomial.X (0 : Fin 2) : A) ^ 2\n    let I : Ideal R := Ideal.span\n      (({z * vprod - 1} : Set R) ∪\n        Set.range (fun e : Fin 2 →₀ ℕ => difference.coeff e))\n    (1 : R) ∈ I",
-        "module": "Conjectures.PlanarJacobian.WindowBranch2Certificate",
         "file": "lean/Conjectures/PlanarJacobian/WindowBranch2Certificate.lean",
+        "module": "Conjectures.PlanarJacobian.WindowBranch2Certificate",
         "track": "07-audit",
         "route_source": "07-audit"
       }
