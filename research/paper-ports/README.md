@@ -62,7 +62,7 @@ The frozen propositions below are in [ParallelWave.lean](ParallelWave.lean). Eac
 | [Pointwise switching bound for finite Chen complements](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-pointwise-chen-switch) | [Source](https://github.com/Nero-17/Improved-sieve-for-the-finite-range-of-the-1-plus-2-Goldbach-problem/blob/7403b9ed8d6842ffe3c2a7c703322b8fec0f0d6b/lean-section4-middle-high/src/ChenSections/LowerCounting.lean#L236) |
 | [Harmonic-weighted divisor moments for all natural orders](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-harmonic-divisor-moment) | [Source](https://github.com/Nero-17/goldbach-below-two/blob/42aa1e5976dce65dc63631490c0f67958089c104/lean/GoldbachBelowTwo/Distribution/R2/KernelReduction/ShortAPDivisor.lean#L101) |
 | [Classify squarefree complements with at most three distinct prime factors](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-section4-squarefree-three-factor-classification) | [Source](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture/blob/e4aa0464dba2d3c313ac80a23d45e551191ef868/section-4/zenodo-v1-numeric-lean/lean/Section4/ArithmeticSieve.lean#L166) |
-| [Recognize repeated-prime corrections by factorization exponents](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-section4-repeated-prime-factorization) | [Source](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture/blob/e4aa0464dba2d3c313ac80a23d45e551191ef868/section-4/zenodo-v1-numeric-lean/lean/Section4/ArithmeticSieve.lean#L68) |
+| Recognize repeated-prime corrections by factorization exponents for nonzero inputs. The corrected task is `L-goldbach-port-section4-repeated-prime-factorization-nonzero`. The old task parsed the nonzero hypothesis inside the left side of the equivalence and has a [formal counterexample](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e29e2af90a/lean/Conjectures/Cuts/Refutef9530b9c033941aa74e18550.lean#L8). | [Source](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture/blob/e4aa0464dba2d3c313ac80a23d45e551191ef868/section-4/zenodo-v1-numeric-lean/lean/Section4/ArithmeticSieve.lean#L68) |
 
 ## Analytic estimates and sieve integrals
 
@@ -237,6 +237,21 @@ The frozen types in [PrerequisitesWave.lean](PrerequisitesWave.lean) include a s
 | Directed exponential endpoint floor | Certify the integer endpoints of finite Chen's prime-marker windows | [OrdinaryDirectedExp.lean](https://github.com/Nero-17/Improved-sieve-for-the-finite-range-of-the-1-plus-2-Goldbach-problem/blob/7403b9ed8d6842ffe3c2a7c703322b8fec0f0d6b/lean-section4-middle-high/src/OrdinaryDirectedExp.lean#L33-L49) |
 | Wang's per-occupation asymptotic upper bound | Isolate the prime-count comparison needed by the high-rank correction | [ExactGridCertificate.lean](https://github.com/WestriverOfJLU/goldbach-1745928/blob/70e18424dccaf9bf10046fb1056d89d5220acc25/Goldbach1745928/ExactGridCertificate.lean#L54-L57) |
 | Compatible square-divisor tuple cardinality | Supply the fixed-shift Liouville proof with a finite-field counting bound | [Part28a1LiouvilleDecomp.lean](https://github.com/CappuChira/fq-char2-full-chowla-collapse/blob/14025b636c5397ba9719350473e1b0e2361b17de/lean/Char2Chowla/Part28a1LiouvilleDecomp.lean#L495) |
+
+## Reusable sieve and reflected-correlation tools
+
+[ReusableToolsWave.lean](ReusableToolsWave.lean) freezes Corrádi's Liouville and Möbius bounds over all sufficiently large targets, Wang's exact factorial multiplicity for one squarefree remainder, and the Section 4 cast of an integer certificate margin into a positive real margin. The [task records](reusable-tools-tasks.json) also include the corrected repeated-prime factorization criterion. The two Corrádi ports use the source proof's vendored Dirichlet GRH theorem, whose dependencies were checked with `#print axioms`. Their quantifier includes both odd and even targets.
+
+## Submitted records awaiting public confirmation
+
+The four files below preserve the exact statements sent to the publisher and their original task IDs. The last job readback was queued. Verify the original jobs and match the statement hashes against the public catalogue before retrying a missing task.
+
+| Submitted batch | Tasks |
+|---|---:|
+| [Analytic premises](submitted/analytic-premises-wave.json) | 11 |
+| [Intervals](submitted/intervals-wave.json) | 8 |
+| [Proof interfaces](submitted/proof-interfaces-wave.json) | 10 |
+| [Certified handoffs](submitted/handoffs-wave.json) | 11 |
 
 ## Pinned source inventory
 
