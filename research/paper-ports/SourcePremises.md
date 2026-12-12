@@ -26,3 +26,10 @@ The assembly bands are `[60,62]` and `[249/4,65]`. Whole-row acceptance for rows
 | 82–85 | The remaining numerical leaves, census inputs and regions, followed by their original row assemblies. |
 
 The row 82 and 84 band sources use the real-to-integer marked-prime scan. The two scan and reciprocal-enclosure ports support those rows. The single row 74 block-assembly port captures the 24 blocks of 16 finite indices consumed by the checked spectral component. Each still needs the corresponding bounds or certificates to prove a missing row. [Pinned checkpoint](https://github.com/Nero-17/Improved-sieve-for-the-finite-range-of-the-1-plus-2-Goldbach-problem/blob/7403b9ed8d6842ffe3c2a7c703322b8fec0f0d6b/lean-section4-low/checkpoints/2026-12-07/partial/README.md)
+
+
+## Zenodo Section 4 certificate boundary
+
+The Lean certificate enumerates 2,019 cells with checked interval coverage and recorded margins. The repository overview reports 2,020 cells for the paper, so a port should use the specific table of the version it cites. [Lean cell count](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture/blob/e4aa0464dba2d3c313ac80a23d45e551191ef868/section-4/zenodo-v1-numeric-lean/lean/Section4/CertificateResults.lean#L18) · [Paper overview](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture/blob/e4aa0464dba2d3c313ac80a23d45e551191ef868/README.md)
+
+The concrete Section 4 wrapper takes the cell cutoffs and their size condition, a lower bound for the actual weighted ordinary sum, and an upper bound for the unwanted triple sum. These analytic fields connect the recorded budgets to the exact Proposition 4.1 target. The odd-prime mask identity supports that connection while preserving the original sieve weights. [Concrete analytic interface](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture/blob/e4aa0464dba2d3c313ac80a23d45e551191ef868/section-4/zenodo-v1-numeric-lean/lean/Section4/Concrete.lean#L68) · [Frozen target](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture/blob/e4aa0464dba2d3c313ac80a23d45e551191ef868/section-4/zenodo-v1-numeric-lean/lean/Section4/Final.lean#L44)
