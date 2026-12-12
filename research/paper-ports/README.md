@@ -11,10 +11,21 @@ Run the target project's Lean toolchain on the proposition files in this directo
 | [Paper](https://arxiv.org/abs/2612.02559) · [pinned Lean source](https://github.com/Nero-17/Improved-sieve-for-the-finite-range-of-the-1-plus-2-Goldbach-problem/blob/7403b9ed8d6842ffe3c2a7c703322b8fec0f0d6b/FiniteRange.lean) | [L-goldbach-port-sieve-interval-table-soundness](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-sieve-interval-table-soundness) | 4.36.0 | The checked row data and the full analytic finite-range estimate have different proof dependencies. |
 | [Paper](https://arxiv.org/abs/2612.04463) · [pinned Lean source](https://github.com/Nero-17/goldbach-below-two/blob/42aa1e5976dce65dc63631490c0f67958089c104/lean/GoldbachBelowTwo/AllEvenExcl/FiniteCells/QuadFiber.lean) | [L-goldbach-port-quadratic-fiber-layer-cake](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-quadratic-fiber-layer-cake) | 4.36.0 | The upstream headline wrappers retain analytic hypotheses. This port uses the independently proved layer-cake identity. |
 | [Paper](https://zenodo.org/records/24603388) · [pinned Lean source](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture/blob/e4aa0464dba2d3c313ac80a23d45e551191ef868/section-4/zenodo-v1-numeric-lean/lean/Section4/ArithmeticSieve.lean) | [L-goldbach-port-ordinary-sieve-positive-support](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-ordinary-sieve-positive-support) | 4.30.0 (Section 4 supplement); 4.35.0 (Sections 2–3) | The pinned upstream revision includes a later Section 4 Lean supplement. The port is a local arithmetic result. |
-| [Paper](https://hexagonmath.org/2612.01196v1) · [pinned Lean source](https://github.com/Goldbach-Proofs/binary-goldbach-chowla/blob/631ef17a1a11c6d78557cf7d6fc6f5f2a9eeae6e/Conjectures/Goldbach/KcTargetThm15TwoLiouvilleAllN.lean) | [L-goldbach-port-corradi-reflected-three-way](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-corradi-reflected-three-way) | 4.36.0 | The integer reflected Liouville and Möbius headline tasks already exist in this repository's task catalogue. |
+| [Paper](https://hexagonmath.org/2612.01196v1) · [pinned Lean source](https://github.com/Goldbach-Proofs/binary-goldbach-chowla/blob/631ef17a1a11c6d78557cf7d6fc6f5f2a9eeae6e/Conjectures/Goldbach/KcTargetThm15TwoLiouvilleAllN.lean) | [L-goldbach-port-corradi-reflected-three-way](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-corradi-reflected-three-way) | 4.36.0 | The original catalogue correlation tasks cover even targets. The standalone `AllN` ports include all sufficiently large natural targets. |
 | [Paper](https://hexagonmath.org/2612.01205v1) · [pinned Lean source](https://github.com/CappuChira/fq-char2-full-chowla-collapse/blob/03a02ca52a0803bdcc7486e4851c4c78e078e468/lean/Char2Chowla/Part12DoubleFrobeniusAndCRTPlancherel.lean) | [L-goldbach-port-char-two-frobenius-cubic-trace](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-char-two-frobenius-cubic-trace) | 4.36.0 | The finite-field comparison tools live over characteristic two and keep that hypothesis. |
 
 The [upstream scope and premise audit](SourcePremises.md) lists the exact domains, analytic hypotheses and published checkpoint gaps for all seven sources.
+
+### Upstream Mathlib locks
+
+| Lean project at the cited revision | Mathlib commit |
+|---|---|
+| Linnik `1+1`, finite Chen `lean-section4-middle-high`, threshold Chen, Corrádi, and Chowla at both recorded revisions | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` |
+| Wang | `e4c91783ca8e6a7c693ae624ade32fd22d4e43c1` |
+| Global Chen Sections 2–3 | `56a005855ea17e0b0958f73ec801ae140b0a1679` |
+| Global Chen Section 4 supplement | `c5ea00351c28e24afc9f0f84379aa41082b1188f` |
+
+These locks come from the adjacent `lake-manifest.json` files at the cited source revisions. The separate finite Chen `lean-section4-low` tree at its pinned revision has source and checkpoint receipts but no standalone toolchain or Lake manifest at its root. Platform proof submissions use the platform's [own pinned toolchain and Mathlib](../../AGENTS.md).
 
 ## Existing reusable results
 
@@ -252,6 +263,14 @@ The four files below preserve the exact statements sent to the publisher and the
 | [Intervals](submitted/intervals-wave.json) | 8 |
 | [Proof interfaces](submitted/proof-interfaces-wave.json) | 10 |
 | [Certified handoffs](submitted/handoffs-wave.json) | 11 |
+
+Run the read-only public catalogue comparison from the repository root.
+
+```sh
+python research/paper-ports/reconcile_catalogue.py
+```
+
+The report matches IDs and SHA-256 hashes for [historical task statements](historical-task-hashes.json), submitted batches and prepared task records. It includes public proof and refutation statuses, and flags statements with the same hash under another ID. An absent row means the task was absent from the cited public catalogue revision. Check the original publisher job before resubmitting it. If the endpoint is unavailable, the command reports the failure and leaves every public status unverified.
 
 ## Pinned source inventory
 
