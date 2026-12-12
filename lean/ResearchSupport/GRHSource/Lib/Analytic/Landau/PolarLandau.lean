@@ -1,4 +1,20 @@
+/-
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Levent Alpöge, Luke Sernau, Anthropic contributors
+-/
+
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.Complex.HalfPlane
+import Mathlib.Analysis.Complex.TaylorSeries
+import Mathlib.Analysis.Meromorphic.Order
+import Mathlib.NumberTheory.LSeries.Nonvanishing
+import Mathlib.Probability.Moments.ComplexMGF
 import ResearchSupport.GRHSource.Lib.General.NumberTheory.QuadFieldSplitting
+
+-- Adapted for Lean Pool from lsernau/grh-lean, compact edition (72fead1).
+-- `tendsto_sub_mul_logDeriv_entireL` adapts `AnalyticAt.tendsto_mul_logDeriv_simple_zero` from
+-- `Mathlib/Analysis/Calculus/LogDeriv.lean`.
 
 /-! Known result: Landau's lemma on Dirichlet integrals of one sign. The form here allows real
 simple poles of non-negative residue. It concludes that no pole lies right of the exponent of the
@@ -8,6 +24,10 @@ one-sided bound. Source: Montgomery and Vaughan, Multiplicative Number Theory I,
 This file: Landau's lemma for one-sided bounds; Laplace transforms of
 powers; logarithmic derivatives of
 L-functions. -/
+
+@[expose] public section
+
+namespace GRH
 
 open ArithmeticFunction DirichletCharacter Complex Set Filter MeasureTheory Metric ProbabilityTheory
   Nat Topology ComplexOrder AnalyticOnNhd Real Calc
@@ -44,10 +64,14 @@ lemma integrableOn_laplace_of_abs_le {C} (m : Measurable E) (h : ∀ v ≥ 0, |E
 
 /-- Laplace transform of a power: for complex s with re s > 0 and every natural number k, ∫₀^∞
 t^k e^{−st} dt = k!/s^{k+1}. -/
-lemma laplace_pow (h : (-s).re < 0) k : ∫ t : ℝ in Ioi 0, t ^ k * exp (-s * t) = k ! / s ^ (k + 1)
-  := (iteratedDeriv_complexMGF (interior_maximal (@integrableOn_exp_mul_Ioi · · 0) isOpen_Iio h) _ ▸
-  EqOn.iteratedDeriv_of_isOpen (@integral_exp_mul_complex_Ioi · · 0) (isOpen_re_lt 0) k h).trans (by
- simp [neg_div, iteratedDeriv_eq_iterate, zpow_sub₀ (h.ne ∘ congr rfl), neg_pow s, pow_succ, field])
+lemma laplace_pow (h : (-s).re < 0) k : ∫ t : ℝ in Ioi 0, t ^ k * exp (-s * t) = k ! / s ^ (k + 1) := by
+  have hmem : (-s).re ∈ interior (integrableExpSet (fun x : ℝ => x) (volume.restrict (Ioi (0:ℝ)))) :=
+    interior_maximal (t := Iio (0:ℝ))
+      (s := integrableExpSet (fun x : ℝ => x) (volume.restrict (Ioi (0:ℝ))))
+      (@integrableOn_exp_mul_Ioi · · 0) isOpen_Iio h
+  refine (iteratedDeriv_complexMGF hmem k ▸
+  EqOn.iteratedDeriv_of_isOpen (@integral_exp_mul_complex_Ioi · · 0) (isOpen_re_lt 0) k h).trans ?_
+  simp [neg_div, iteratedDeriv_eq_iterate, zpow_sub₀ (h.ne ∘ congr rfl), neg_pow s, pow_succ, field]
 
 @[fun_prop] lemma analyticAt_entireL s : AnalyticAt ℂ (entireL χ) s := Differentiable.analyticAt (by
   grind [entireL, differentiable_LFunctionTrivChar₁, differentiable_LFunction]) s
@@ -81,6 +105,8 @@ lemma summable_taylor_of_removable {Ψ ε} {a z : ℂ} σ (D :
   ((differentiableOn_dslope (isOpen_ball.mem_nhds u.2.1)).2 D.differentiableOn) u.2.2
   ).summable.congr (by erw [(eqOn_dslope_sub_smul ..).iteratedDeriv_of_isOpen isOpen_ne · u.1])
 
+set_option maxHeartbeats 1000000 in
+set_option maxSynthPendingDepth 3 in
 /-- Landau's lemma. Let E satisfy `IsPolar` with residues r, and let β > 0. If re r(x) ≥ 0 for
 all real x > β and E(v) ≤ e^{(β−1)v} for large v, then r(ρ) = 0 whenever re ρ > β.
 
@@ -99,24 +125,52 @@ lemma IsPolar.landau {r} (h : IsPolar E r) {β : ℝ} (hβ : 0 < β) (hr : ∀ x
       integral_congr_ae ?q ▸ by simp [integral_sub i j, integral_exp_mul_complex_Ioi, w]; grind)⟩
     filter_upwards [ae_restrict_mem (by simp)] with v u
     rw [coe_toNNReal, abs_of_pos u]
-    simp [sub_mul, mul_assoc, ← Complex.exp_add]; rfl
-    cases le_total Y v <;> [grw [hY, sub_mul, Real.exp_sub]; grw [le_of_abs_le (hC ..),
-      ← one_le_exp]] <;> simp [field, *, u.out.le] <;> bound
+    · simp [sub_mul, mul_assoc, ← Complex.exp_add]; rfl
+    cases le_total Y v with
+    | inl large =>
+      grw [hY v large, sub_mul, Real.exp_sub]
+      · simp only [one_mul, isUnit_iff_ne_zero, ne_eq, Real.exp_ne_zero, not_false_eq_true,
+          IsUnit.div_mul_cancel, sub_nonneg, fieldLe]
+        bound
+    | inr small =>
+      grw [le_of_abs_le (hC ..), ← one_le_exp]
+      · simp only [mul_one, sub_nonneg, fieldLe]
+        bound
+      · simp only [mul_nonneg_iff_of_pos_left, u.out.le, hβ]
+      · simp only [ge_iff_le, u.out.le]
   have H ρ u := ((ContinuousWithinAt.tendsto (by fun_prop (disch := aesop))).sub (h ρ
     (hβ.trans u))).congr fun z ↦ (.symm (mul_sub ..) : _ = _ * Ψ z)
   obtain ⟨a, ha⟩ := exists_isLUB (Sᶜ.insert_nonempty β) ⟨2 + β, (by grind [e ⟨·, 0⟩])⟩
-  obtain ⟨A, T⟩ := interior_maximal (fun x ↦ (·.not_ge.imp_symm (ha.1 <| .inr ·))) isOpen_Ioi,
-    ((hasDerivAt_id' a).ofReal_comp.tendsto_nhdsNE one_ne_zero).mono_left (nhdsGT_le_nhdsNE a)
-  obtain ⟨N : Meromorphic Ψ, G⟩ := fun _ ↦ by fun_prop, analyticOnNhd_complexMGF.mono (@A ·.re)
-  have I {ρ} hρ := eventuallyEq_iff_sub.2 <| meromorphicOrderAt_eq_top_iff.1 <| ((
-   N.meromorphicOn.fun_sub G.meromorphicOn).meromorphicOrderAt_ne_top_of_isPreconnected (x := ρ)
-   (convex_halfSpace_re_gt a).isPreconnected hρ (by grind : a < re ⟨a ⊔ β + 3, 0⟩)).mtr <|
-   meromorphicOrderAt_eq_top_iff.2 (mem_nhdsWithin.2 ⟨_, isOpen_re_gt (2 + β), by clear hr; grind⟩)
+  have A : Ioi a ⊆ interior S := interior_maximal (fun x hx ↦
+    notMem_compl_iff.mp (fun h ↦ hx.not_ge (ha.1 (Or.inr h)))) isOpen_Ioi
+  have T := ((hasDerivAt_id' a).ofReal_comp.tendsto_nhdsNE one_ne_zero).mono_left
+    (nhdsGT_le_nhdsNE a)
+  have N : Meromorphic Ψ := by fun_prop
+  have G : AnalyticOnNhd ℂ (complexMGF (-|·|) μ) {z : ℂ | a < z.re} :=
+    analyticOnNhd_complexMGF.mono fun z hz ↦ A hz
+  have I {ρ} (hρ : a < ρ.re) : Ψ =ᶠ[𝓝[≠] ρ] complexMGF (-|·|) μ := by
+    have hf' : MeromorphicOn (fun z : ℂ ↦ Ψ z - complexMGF (-|·|) μ z) {z : ℂ | a < z.re} :=
+      N.meromorphicOn.fun_sub G.meromorphicOn
+    have hzero : ∀ᶠ z in 𝓝[≠] (⟨a ⊔ β + 3, 0⟩ : ℂ), Ψ z - complexMGF (-|·|) μ z = 0 := by
+      refine mem_nhdsWithin.2 ⟨_, isOpen_re_gt (2 + β), ?_⟩
+      refine ⟨?_, ?_⟩
+      · change 2 + β < max a β + 3
+        linarith [le_max_right a β]
+      · intro z hz
+        have hz' : 2 + β < z.re := hz.1
+        exact sub_eq_zero.mpr (e z (by linarith) (by linarith)).2.symm
+    have hfp : meromorphicOrderAt (fun z : ℂ ↦ Ψ z - complexMGF (-|·|) μ z) ⟨a ⊔ β + 3, 0⟩ = ⊤ :=
+      meromorphicOrderAt_eq_top_iff.2 hzero
+    have hmem : (⟨a ⊔ β + 3, 0⟩ : ℂ) ∈ {z : ℂ | a < z.re} := by
+      simp only [mem_ofPred_eq]
+      linarith [le_sup_left (a := a) (b := β)]
+    exact eventuallyEq_iff_sub.2 (meromorphicOrderAt_eq_top_iff.1 (hf'.meromorphicOrderAt_eq_top_of_isPreconnected
+      (convex_halfSpace_re_gt a).isPreconnected hmem hρ hfp))
   obtain rfl | p := (ha.1 (.inl rfl)).eq_or_lt
-  simpa using tendsto_nhds_unique ((H ρ hρ).congr' (I hρ).mul_left)
-    (tendsto_inf_left (.mul (.sub_const le_rfl ρ) (G _ hρ).continuousAt))
+  · simpa using tendsto_nhds_unique ((H ρ hρ).congr' (I hρ).mul_left)
+      (tendsto_inf_left (.mul (.sub_const le_rfl ρ) (G _ hρ).continuousAt))
   have J := (T.eventually (N a).eventually_analyticAt).mp (mem_inf_of_right
-    fun z u B ↦ (B.frequently_eq_iff_eventually_eq (G _ u)).1 (I u).frequently)
+    fun z u B ↦ (B.frequently_eq_iff_eventually_eq (G _ u)).1 (I (ρ := ↑z) u).frequently)
   obtain ⟨ε, o, D⟩ := (MeromorphicAt.analyticAt (by fun_prop) (continuousWithinAt_compl_self.1
     ((H a p).trans_eq congr(𝓝 $((ge_of_tendsto ((H a p).comp T) (J.mp (mem_inf_of_right fun z u B ↦
     by simp [B.self_of_nhds, complexMGF_ofReal, mul_nonneg, u.out.le, mgf_nonneg]))).eq_of_not_lt'
@@ -128,9 +182,25 @@ lemma IsPolar.landau {r} (h : IsPolar E r) {β : ℝ} (hβ : 0 < β) (hr : ∀ x
    fun k ↦ ?_)).trans_lt
     ((summable_taylor_of_removable σ (D.mono (ball_half_subset ↑z ?_)) ?_).mapL reCLM
    ).tsum_ofReal_lt_top).trans_le' <| lintegral_mono fun y ↦ ((NormedSpace.exp_series_hasSum_exp'
-   (𝕂 := ℝ) ((σ - z) * -|y|)).mul_right (z * -|y|).exp).tsum_eq.trans ?_ ▸ enorm_tsum_le_tsum_enorm⟩
-  rw [EventuallyEq.iteratedDeriv_eq k J, iteratedDeriv_complexMGF]
-  simp_rw [← integral_smul, smul_eq_mul, ← ofReal_natCast, mul_pow, mul_assoc]
-  rw_mod_cast [← ofReal_integral_norm_eq_lintegral_enorm (by fun_prop)]
-  all_goals simp [← mul_pow, ← mul_assoc, ← neg_mul, dist_eq_norm, ← ofReal_sub,
-    ← exp_eq_exp_ℝ, ← Real.exp_add]; clear e H; grind
+   (𝕂 := ℝ) ((σ - z) * -|y|)).mul_right (z * -|y|).exp).tsum_eq.trans ?_ ▸ eNorm_tsum_le_tsum_eNorm⟩
+  · rw [EventuallyEq.iteratedDeriv_eq k J, iteratedDeriv_complexMGF]
+    · simp_rw [← integral_smul, smul_eq_mul, ← ofReal_natCast, mul_pow, mul_assoc]
+      rw_mod_cast [← ofReal_integral_norm_eq_lintegral_eNorm (by fun_prop)]
+      simp only [mul_neg, ← neg_mul, ← mul_assoc, ← mul_pow, neg_sub, norm_mul, norm_inv,
+        RCLike.norm_natCast, norm_pow, norm_eq_abs, abs_abs, abs_exp, reCLM_apply, ofReal_re]
+      clear e H
+      grind
+    · simp only [ofReal_re]
+      clear e H
+      grind
+  · simp only [mem_ball, dist_eq_norm, ← ofReal_sub, norm_real, norm_eq_abs]
+    clear e H
+    grind
+  · simp only [ne_eq, ofReal_inj, mem_ball, dist_eq_norm, ← ofReal_sub, norm_real, norm_eq_abs]
+    clear e H
+    grind
+  · simp only [mul_neg, ← neg_mul, neg_sub, ← exp_eq_exp_ℝ, ← Real.exp_add, exp_eq_exp]
+    clear e H
+    grind
+
+end GRH

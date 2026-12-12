@@ -44,8 +44,9 @@ lemma isLocallyConstant_smul x : IsLocallyConstant (· • x : Γ → Ω) :=
   @.of_discrete _ _ _ (QuotientGroup.discreteTopology (G.6 x)) (ofQuotientStabilizer Γ x)
 
 /-- For x in Ω and any property P, the set of g in Γ such that gx has P is closed. -/
-lemma isClosed_setOf_smul x (P : Ω → _) : IsClosed {g : Γ | P (g • x)} :=
-  ⟨isLocallyConstant_smul x Pᶜ⟩
+lemma isClosed_setOf_smul x (P : Ω → Prop) : IsClosed {g : Γ | P (g • x)} := by
+  have h : IsLocallyConstant (fun g : Γ => P (g • x)) := (isLocallyConstant_smul x).comp P
+  simpa using h.isClosed_fiber True
 
 variable {Γ' L Ω'} [Group Γ'] [TopologicalSpace Γ'] [Field L] [Field Ω'] [Algebra L Ω']
   [MulSemiringAction Γ' Ω'] (j : Ω →+* Ω')
