@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-finite-post-boundary-through-262144",
+  "statement": "∀ n : ℕ, 4 * 10^18 + 32770 ≤ n → n < 4 * 10^18 + 262146 → 2 ∣ n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = n",
+  "plain_statement": {
+    "zh": "在 C+32770 至 C+262144 的 114,688 个偶数上验证哥德巴赫，C=4·10¹⁸",
+    "en": "Verify Goldbach for the 114,688 even numbers at offsets 32770 to 262144 above 4·10¹⁸"
+  },
+  "brief": {
+    "zh": "待验收。填补 FR-9002（右端 C+32768）与独立区块 F02（左端 C+262146）之间的覆盖空洞 [C+32770, C+262144]，使独立区块记录从 C+2 起连续。打包筛用除数 2..713、窗宽 508000（< 714²）。68 个锚点全部继承 F02 的完整偏移池（≤245771，经 F02 的 anchors_prime 传递复用），无需新证书：F02 池已覆盖空洞的全部 114,688 个目标。内核 decide 复核全部周期掩码、目标位图与锚点界。回放脚本独立复筛并核对 SHA-256 见证表。[回放](replay262144.py)",
+    "en": "Open. Fills the coverage hole [C+32770, C+262144] between FR-9002 (right end C+32768) and the separate block F02 (left end C+262146), making the separate-block record continuous from C+2. The packed sieve runs through divisor 713 over width 508000 (< 714^2). All 68 anchors are inherited (the complete F02 offset pool, at most 245771), reusing primality through the imported anchors_prime theorem; no fresh certificates are needed because the F02 pool already covers every target of the hole. The kernel re-checks every period mask, the target bitmap and the anchor bound. A standalone replay re-sieves the interval and matches the SHA-256 witness table. [Replay](replay262144.py)"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/README.md",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-finite-post-boundary-through-32768",
+    "L-goldbach-finite-post-boundary-through-524288"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.FinitePostBoundaryThrough524288"
+  ]
+}
