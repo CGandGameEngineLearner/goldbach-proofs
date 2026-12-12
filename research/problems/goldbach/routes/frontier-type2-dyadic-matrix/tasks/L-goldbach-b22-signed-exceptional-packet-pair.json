@@ -1,0 +1,17 @@
+{
+  "id": "L-goldbach-b22-signed-exceptional-packet-pair",
+  "plain_statement": {
+    "zh": "B22 固定目标的带符号例外双包界",
+    "en": "Fixed-target signed exceptional packet-pair bound for B22"
+  },
+  "brief": {
+    "zh": "在原负频相位下，对二进区间内真实公共倍数模数的双特征分子求和。给出显式局部包振幅上界后，以真实乘积特征的导子给出统一总界。不预设 Gauss 抵消，也不证明整个 W 或 V−W。",
+    "en": "Sum the product of two numerator characters with the actual negative target phase over common-multiple moduli in a dyadic window. The only analytic input is a displayed envelope for the packet coefficient; the finite sum bound uses the true product-character conductor. This does not prove the whole wide term or its discrepancy."
+  },
+  "statement": "∀ (f₁ f₂ : ℕ) (χ₁ : DirichletCharacter ℂ f₁) (χ₂ : DirichletCharacter ℂ f₂),\n      let D := Nat.lcm f₁ f₂\n      let f := (χ₁.mul χ₂).conductor\n      let numerator := fun (n s : ℕ) =>\n        if h : 0 < s then\n          letI : NeZero s := ⟨h.ne'⟩\n          ∑ r : ZMod s, (if r.val.Coprime s then χ₁ (r.val : ZMod f₁) *\n            χ₂ (r.val : ZMod f₂) else 0) * ZMod.stdAddChar (-(n : ZMod s) * r)\n        else 0\n      ∀ (n S : ℕ), 0 < n → 0 < f₁ → 0 < f₂ → 0 < S →\n      ∀ (C G : ℝ), 0 ≤ C → 0 < G → Real.sqrt f₁ * Real.sqrt f₂ * G ≤ S →\n      ∀ (J : Finset ℕ), (∀ k ∈ J, S ≤ k * D ∧ k * D ≤ 2 * S) →\n      ∀ (b : ℕ → ℂ),\n        (∀ k ∈ J, ‖b k‖ * ((k * D : ℕ) : ℝ)^2 * (k * D).divisors.card ≤\n          C * Real.sqrt f₁ * Real.sqrt f₂) →\n        ‖∑ k ∈ J, b k * numerator n (k * D)‖ ≤\n          (2 * C * n.divisors.card) / (G * Real.sqrt f)",
+  "depends_on": [],
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/3cc7f19e203c760a5821ff97b399827cc0467297/lean/Conjectures/Goldbach/Type2FixedTargetReciprocalError.lean#L2378-L2380",
+  "program": "correlation",
+  "parallel": true,
+  "role": "lemma"
+}
