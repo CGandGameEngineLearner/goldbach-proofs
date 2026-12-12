@@ -35,6 +35,18 @@ Run the target project's Lean toolchain on the proposition files in this directo
 | [Chen count from signed sieve weights](https://www.goldbach.tech/?lemma=L-goldbach-port-chen-signed-weight-count) | [Source](https://github.com/Nero-17/goldbach-below-two/blob/42aa1e5976dce65dc63631490c0f67958089c104/lean/GoldbachBelowTwo/Main/SignedThreshold.lean) |
 | [Conditional all-range assembly for eighteen-power Linnik](https://www.goldbach.tech/?lemma=L-goldbach-port-linnik-eighteen-all-range-assembly) | [Source](https://github.com/Visio-Vanitas/buchstab-switching/blob/a477ae933c0384b8a8318d1736e60fd07f865898/1+1/OnePlusOne/Linnik/Reduction.lean) |
 
+## Additional port tasks from the inventory
+
+| Port | Pinned Lean source |
+|---|---|
+| [L-goldbach-port-finite-sieve-price-tables](https://www.goldbach.tech/?lemma=L-goldbach-port-finite-sieve-price-tables) | [Source](https://github.com/Nero-17/Improved-sieve-for-the-finite-range-of-the-1-plus-2-Goldbach-problem/blob/7403b9ed8d6842ffe3c2a7c703322b8fec0f0d6b/FiniteRange.lean) |
+| [L-goldbach-port-char-two-monic-frobenius-bijection](https://www.goldbach.tech/?lemma=L-goldbach-port-char-two-monic-frobenius-bijection) | [Source](https://github.com/CappuChira/fq-char2-full-chowla-collapse/blob/14025b636c5397ba9719350473e1b0e2361b17de/lean/Char2Chowla/Part16EndToEndFullSpaceChowla.lean) |
+| [L-goldbach-port-polynomial-frequency-fiber-cardinality](https://www.goldbach.tech/?lemma=L-goldbach-port-polynomial-frequency-fiber-cardinality) | [Source](https://github.com/CappuChira/fq-char2-full-chowla-collapse/blob/14025b636c5397ba9719350473e1b0e2361b17de/lean/Char2Chowla/Part12DoubleFrobeniusAndCRTPlancherel.lean) |
+| [L-goldbach-port-switched-triple-factorization](https://www.goldbach.tech/?lemma=L-goldbach-port-switched-triple-factorization) | [Source](https://github.com/Nero-17/Improved-sieve-for-the-finite-range-of-the-1-plus-2-Goldbach-problem/blob/7403b9ed8d6842ffe3c2a7c703322b8fec0f0d6b/lean-section4-middle-high/src/ChenSections/LowerCounting.lean#L197) |
+| [L-goldbach-port-concrete-chen-prime-deduction](https://www.goldbach.tech/?lemma=L-goldbach-port-concrete-chen-prime-deduction) | [Source](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture/blob/e4aa0464dba2d3c313ac80a23d45e551191ef868/section-4/zenodo-v1-numeric-lean/lean/Section4/ArithmeticSieve.lean#L280) |
+| [L-goldbach-port-modulus-three-bin-factorization](https://www.goldbach.tech/?lemma=L-goldbach-port-modulus-three-bin-factorization) | [Source](https://github.com/WestriverOfJLU/goldbach-1745928/blob/70e18424dccaf9bf10046fb1056d89d5220acc25/Goldbach1745928/ModulusFactorization.lean#L124) |
+| [L-goldbach-port-odd-double-harmonic-denominator](https://www.goldbach.tech/?lemma=L-goldbach-port-odd-double-harmonic-denominator) | [Source](https://github.com/Nero-17/goldbach-below-two/blob/42aa1e5976dce65dc63631490c0f67958089c104/lean/GoldbachBelowTwo/Analytic/AllEvenOddHarmonic.lean#L201) |
+
 ## Pinned source inventory
 
 Use `upstreams.json` to populate a directory of Git checkouts named by its `checkout` fields. The index reads the recorded commits directly, so checkout branch changes do not affect the result. It scans the paper-specific trees listed in the manifest and omits unrelated branches, external dependencies, and finite-range checkpoints that duplicate the active sources.
