@@ -24,6 +24,10 @@ export const GAP_RE = /^L-[a-z0-9]+(-[a-z0-9]+)*$/;
 // Challenge.lean (the sorry-bearing comparator file) is not a module of the package.
 export const GRH_SRC = 'Migrated/lsernau/grh-lean/grh_show_term/src';
 export const GRH_MODULE_RE = /^(?:(?:Lib|New)(\.[A-Za-z][A-Za-z0-9_]*)+|Main|Statements)$/;
+// Trusted numerical inputs pinned in the base tree (BMOBR small-x explicit bounds).
+// They are base modules compiled in the base step; the axioms they carry are named in
+// lean/CheckLemma.lean's allowedAxioms.
+export const TRUSTED_NUMERICS_RE = /^ResearchSupport\.Numerics\.[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)*$/;
 export const MODULE_RE = /^(?:(?:ResearchSupport|Conjectures)(\.[A-Za-z][A-Za-z0-9_]*)+|(?:Lib|New)(\.[A-Za-z][A-Za-z0-9_]*)+|Main|Statements)$/;
 export const MAX_BYTES = 2 * 1024 * 1024;
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -97,7 +101,7 @@ export function checkImports(bytes, allowed, requireTheorem = true, target) {
     const m = /^import ([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)*)[ \t]*$/.exec(l);
     if (!m) break;
     const name = m[1];
-    if (!(name === 'Mathlib' || name.startsWith('Mathlib.') || ok.has(name) || GRH_MODULE_RE.test(name) || (ok.has('ResearchSupport.GRH') && name.startsWith('ResearchSupport.GRHSource.')))) refuse(`line ${i + 1}: import ${name} is not allowed (only Mathlib, the GRH modules and the modules the gap lists)`);
+    if (!(name === 'Mathlib' || name.startsWith('Mathlib.') || ok.has(name) || GRH_MODULE_RE.test(name) || TRUSTED_NUMERICS_RE.test(name) || (ok.has('ResearchSupport.GRH') && name.startsWith('ResearchSupport.GRHSource.')))) refuse(`line ${i + 1}: import ${name} is not allowed (only Mathlib, the GRH modules and the modules the gap lists)`);
     seen.push(name);
   }
   for (; i < lines.length; i += 1) {
