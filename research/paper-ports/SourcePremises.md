@@ -40,3 +40,15 @@ The concrete Section 4 wrapper takes the cell cutoffs and their size condition, 
 A Lean 4.36.0 compatibility check applied the fixed upstream representation theorem to the three frozen task types together. The resulting implication uses only `propext`, `Classical.choice` and `Quot.sound`. It yields, for all sufficiently large even `N`, a prime `p` and a prime `q` with `N = p + r*q`, where `r` is 1 or prime and `r^50000 ≤ q^37301`.
 
 The three estimates are the [signed-weight lower input](https://www.goldbach.tech/?lemma=L-goldbach-port-wang-signed-weight-asymptotic-premise), [high-rank correction upper input](https://www.goldbach.tech/?lemma=L-goldbach-port-wang-high-rank-correction-asymptotic-premise) and [excluded-semiprime upper input](https://www.goldbach.tech/?lemma=L-goldbach-port-wang-excluded-semiprime-asymptotic-premise). The [truncation reduction](https://www.goldbach.tech/?lemma=L-goldbach-port-wang-excluded-semiprime-truncation-reduction) reduces the excluded-semiprime input to the large-product contribution. The three estimates remain the inputs to the checked implication. [Pinned assembly theorem](https://github.com/WestriverOfJLU/goldbach-1745928/blob/70e18424dccaf9bf10046fb1056d89d5220acc25/Goldbach1745928/Reduction.lean#L169)
+
+
+## Linnik assembly from the frozen inputs
+
+The pinned entry point builds with Lean 4.36.0 and the project's Mathlib. The four frozen tasks construct `OnePlusOnePremises` in Lean. The shell adapter checks equality of the two finite exceptional counts before translating the four-adic estimate.
+
+With that bundle, the source produces the exceptional-set bound and the two eighteen-power variants under its Dirichlet nonvanishing hypothesis. Its short-interval theorem uses RH and the same bundle. The Lean check of this implication uses `propext`, `Classical.choice` and `Quot.sound`. [Pinned entry point](https://github.com/Visio-Vanitas/buchstab-switching/blob/a477ae933c0384b8a8318d1736e60fd07f865898/1%2B1/OnePlusOne/Main.lean)
+
+- [Finite empirical base](https://www.goldbach.tech/?lemma=L-goldbach-port-linnik-empirical-goldbach-base-certificate)
+- [Four-adic shell bound](https://www.goldbach.tech/?lemma=L-goldbach-port-linnik-fouradic-laplace-analytic-premise)
+- [Fejér short-interval input](https://www.goldbach.tech/?lemma=L-goldbach-port-linnik-fejer-short-interval-analytic-premise)
+- [Eighteen-power input above the bridge](https://www.goldbach.tech/?lemma=L-goldbach-port-linnik-eighteen-above-bridge-analytic-premise)
