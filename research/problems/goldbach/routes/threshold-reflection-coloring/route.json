@@ -1,0 +1,14 @@
+{
+  "id": "threshold-reflection-coloring",
+  "title": {
+    "zh": "统一阈值反射染色",
+    "en": "General Threshold Reflection Coloring"
+  },
+  "description": {
+    "zh": "研究反射互斥子集在同余窗口中的计数偏差，以及在素数集合上进一步按任意实值系数的符号和大小筛选后，同一子集还能保证的偏差界。",
+    "en": "Study the discrepancy of reflection-free subsets in congruence windows, including the bounds one subset can satisfy after each prime window is filtered by the sign and magnitude of arbitrary real coefficients."
+  },
+  "feeds": [
+    "theta-reflection"
+  ]
+}
