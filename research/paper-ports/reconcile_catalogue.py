@@ -79,7 +79,7 @@ def reconcile(manifest, catalogue):
             row.update(
                 url=f"https://www.goldbach.tech/?lang=zh&lemma={task_id}",
                 public_statement_sha256=task["statement_sha256"],
-                **{key: task[key] for key in ("proved", "resolved", "refuted", "claims_closed")},
+                **{key: task.get(key) for key in ("proved", "resolved", "refuted", "claims_closed")},
             )
         rows.append(row)
     return {
