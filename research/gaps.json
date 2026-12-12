@@ -22052,6 +22052,28 @@
       "imports": []
     },
     {
+      "id": "L-goldbach-b22-signed-exceptional-packet-pair",
+      "plain_statement": {
+        "zh": "B22 固定目标的带符号例外双包界",
+        "en": "Fixed-target signed exceptional packet-pair bound for B22"
+      },
+      "brief": {
+        "zh": "在原负频相位下，对二进区间内真实公共倍数模数的双特征分子求和。给出显式局部包振幅上界后，以真实乘积特征的导子给出统一总界。不预设 Gauss 抵消，也不证明整个 W 或 V−W。",
+        "en": "Sum the product of two numerator characters with the actual negative target phase over common-multiple moduli in a dyadic window. The only analytic input is a displayed envelope for the packet coefficient; the finite sum bound uses the true product-character conductor. This does not prove the whole wide term or its discrepancy."
+      },
+      "statement": "∀ (f₁ f₂ : ℕ) (χ₁ : DirichletCharacter ℂ f₁) (χ₂ : DirichletCharacter ℂ f₂),\n      let D := Nat.lcm f₁ f₂\n      let f := (χ₁.mul χ₂).conductor\n      let numerator := fun (n s : ℕ) =>\n        if h : 0 < s then\n          letI : NeZero s := ⟨h.ne'⟩\n          ∑ r : ZMod s, (if r.val.Coprime s then χ₁ (r.val : ZMod f₁) *\n            χ₂ (r.val : ZMod f₂) else 0) * ZMod.stdAddChar (-(n : ZMod s) * r)\n        else 0\n      ∀ (n S : ℕ), 0 < n → 0 < f₁ → 0 < f₂ → 0 < S →\n      ∀ (C G : ℝ), 0 ≤ C → 0 < G → Real.sqrt f₁ * Real.sqrt f₂ * G ≤ S →\n      ∀ (J : Finset ℕ), (∀ k ∈ J, S ≤ k * D ∧ k * D ≤ 2 * S) →\n      ∀ (b : ℕ → ℂ),\n        (∀ k ∈ J, ‖b k‖ * ((k * D : ℕ) : ℝ)^2 * (k * D).divisors.card ≤\n          C * Real.sqrt f₁ * Real.sqrt f₂) →\n        ‖∑ k ∈ J, b k * numerator n (k * D)‖ ≤\n          (2 * C * n.divisors.card) / (G * Real.sqrt f)",
+      "depends_on": [],
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/3cc7f19e203c760a5821ff97b399827cc0467297/lean/Conjectures/Goldbach/Type2FixedTargetReciprocalError.lean#L2378-L2380",
+      "program": "correlation",
+      "parallel": true,
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.B22SignedExceptionalPacketPair",
+      "file": "lean/Conjectures/Goldbach/B22SignedExceptionalPacketPair.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix",
+      "imports": []
+    },
+    {
       "id": "L-goldbach-b22-terminal-prime-reduction",
       "statement": "let Q := fun n : ℕ => ⌊(n : ℝ)^(1/3 : ℝ)⌋₊;\nlet H : ℕ → ℕ := fun n => 256 * Q n * (Nat.log 2 (n+2))^2;\nlet B := fun n : ℕ => max (Q n) ⌊(n : ℝ)^(5/12 : ℝ)⌋₊;\nlet L := fun n : ℕ => 1 + Real.log (n : ℝ);\nlet M := fun n : ℕ => max (B n) ⌊(n : ℝ) / ((H n : ℝ) * (L n)^6)⌋₊;\nlet D₄ := fun n : ℕ => max (B n) ⌊(n : ℝ) / ((H n : ℝ) * (L n)^4)⌋₊;\nlet Qmax := fun n : ℕ => max 1 ⌈(n : ℝ) / (H n : ℝ)⌉₊;\nlet U := fun n : ℕ => ⌊(n : ℝ)^(1/16 : ℝ)⌋₊;\nlet A := fun n : ℕ => ⌊(n : ℝ)^(1/4 : ℝ)⌋₊;\nlet c := fun n a : ℕ => ∑ d ∈ a.divisors.filter (fun d => U n < d),\n  ((ArithmeticFunction.moebius d : ℤ) : ℝ);\nlet w := fun n m : ℕ => ∑ a ∈ m.divisors.filter (fun a => A n < a ∧ a ≤ Q n ∧ U n < m/a),\n  c n a * ArithmeticFunction.vonMangoldt (m/a);\nlet v := fun n m : ℕ => if ⌊(n : ℝ)/(L n)^12⌋₊ < m then w n m else 0;\nlet p := fun n m : ℕ => if ⌊(n : ℝ)/(L n)^12⌋₊ < m then\n  ∑ a ∈ m.divisors.filter (fun a => A n < a ∧ a ≤ Q n ∧ U n < m/a),\n    c n a * (if n.sqrt < m/a then (if (m/a).Prime then Real.log ((m/a : ℕ) : ℝ) else 0) else 0)\n  else 0;\nlet E := fun x : ℝ => Complex.exp (((2*Real.pi*x : ℝ) : ℂ)*Complex.I);\nlet S := fun (n : ℕ) (u : ℕ → ℝ) (t : ℝ) =>\n  ∑ k ∈ Finset.range (n+1), (u k : ℂ) * E ((k : ℝ)*t);\nlet W := fun n D : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ D ∧ a ≤ q ∧\n  Nat.Coprime a q ∧ |t-(a : ℝ)/(q : ℝ)| ≤ (H n : ℝ)/((q : ℝ)*(n : ℝ))};\nlet G := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, M n < q ∧ q ≤ Qmax n ∧ a < q ∧\n  Nat.Coprime a q ∧ (n : ℝ)^(1/24 : ℝ) < (q.gcd n : ℝ) ∧\n  |t-(a : ℝ)/(q : ℝ)| ≤ (H n : ℝ)/((q : ℝ)*(n : ℝ))};\nlet J := fun (n : ℕ) (s : Set ℝ) (u : ℕ → ℝ) =>\n  intervalIntegral (s.indicator fun t => S n u t * S n u t * E (-(n : ℝ)*t))\n    (0 : ℝ) 1 MeasureTheory.volume;\nlet R := fun n : ℕ => J n (W n (M n))ᶜ (v n);\nlet T := fun n : ℕ => J n (((W n (M n))ᶜ \\ G n) \\ W n (D₄ n)) (p n);\n∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n  ∀ D : ℕ, B n ≤ D → D ≤ D₄ n →\n    ‖J n (W n (Q n))ᶜ (w n) - J n (W n D)ᶜ (w n)‖ +\n      ‖J n (W n D)ᶜ (w n) - J n (W n D)ᶜ (v n)‖ + ‖R n - T n‖ ≤ e * (n : ℝ)",
       "plain_statement": {
