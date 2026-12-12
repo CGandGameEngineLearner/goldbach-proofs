@@ -228,6 +228,16 @@ The frozen types in [PrerequisitesWave.lean](PrerequisitesWave.lean) include a s
 | [Degree budget for an lcm of a compatible tuple of square divisors. The total factor degree is at most the monic lcm degree plus the pairwise shift-overlap budget](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-binary-polynomial-compatible-tuple-lcm-degree-budget) | [Source](https://github.com/CappuChira/fq-char2-full-chowla-collapse/blob/14025b636c5397ba9719350473e1b0e2361b17de/lean/Char2Chowla/Part28a1LiouvilleDecomp.lean#L405) |
 | [Summable CRT degree weights in the fixed-shift Liouville proof. For fixed tuple length and shift-overlap budget, all finite sums over lcm degree share a positive upper bound](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-port-binary-polynomial-liouville-crt-degree-weight-sum) | [Source](https://github.com/CappuChira/fq-char2-full-chowla-collapse/blob/14025b636c5397ba9719350473e1b0e2361b17de/lean/Char2Chowla/Part28cCompleteLiouvilleChowla.lean#L177) |
 
+## Endpoint certificates and refined counts
+
+[CertificateAndCountingWave.lean](CertificateAndCountingWave.lean) freezes three independent propositions. [Task records](certificate-and-counting-tasks.json) give the proof instructions and downstream uses.
+
+| Proposition | Downstream use | Pinned statement |
+|---|---|---|
+| Directed exponential endpoint floor | Certify the integer endpoints of finite Chen's prime-marker windows | [OrdinaryDirectedExp.lean](https://github.com/Nero-17/Improved-sieve-for-the-finite-range-of-the-1-plus-2-Goldbach-problem/blob/7403b9ed8d6842ffe3c2a7c703322b8fec0f0d6b/lean-section4-middle-high/src/OrdinaryDirectedExp.lean#L33-L49) |
+| Wang's per-occupation asymptotic upper bound | Isolate the prime-count comparison needed by the high-rank correction | [ExactGridCertificate.lean](https://github.com/WestriverOfJLU/goldbach-1745928/blob/70e18424dccaf9bf10046fb1056d89d5220acc25/Goldbach1745928/ExactGridCertificate.lean#L54-L57) |
+| Compatible square-divisor tuple cardinality | Supply the fixed-shift Liouville proof with a finite-field counting bound | [Part28a1LiouvilleDecomp.lean](https://github.com/CappuChira/fq-char2-full-chowla-collapse/blob/14025b636c5397ba9719350473e1b0e2361b17de/lean/Char2Chowla/Part28a1LiouvilleDecomp.lean#L495) |
+
 ## Pinned source inventory
 
 Use `upstreams.json` to populate a directory of Git checkouts named by its `checkout` fields. The index reads the recorded commits directly, so checkout branch changes do not affect the result. It scans the paper-specific trees listed in the manifest and omits unrelated branches, external dependencies, and finite-range checkpoints that duplicate the active sources.
@@ -237,3 +247,16 @@ python research/paper-ports/inventory.py /path/to/upstreams /path/to/output
 ```
 
 The output contains one tab-separated file per source, with the source path, line, declaration kind, and name. [Inventory counts](inventory-summary.json) cover named public theorem and lemma candidates found by the source scanner. Lean-generated declarations and unnamed examples are outside this inventory. Candidate counts include repeated names in distinct components and declarations that may already exist in Mathlib or the platform. Proof verification and mathematical deduplication happen when a candidate is turned into an import task.
+
+## Kernel dependency inventory
+
+Build [KernelInventory.lean](KernelInventory.lean) with the same Lean toolchain as the upstream project and put its `.olean` on the Lean search path. Import the compiled upstream entry module and run the command from a separate driver file.
+
+```lean
+import Goldbach1745928.RoughSquareRemoval
+import KernelInventory
+
+#paper_port_snapshot "Goldbach1745928" "wang-rough-square.jsonl"
+```
+
+The module prefix selects declarations in the compiled import closure. Each JSON line contains the kernel name, pretty-printed Lean type, direct type and available body dependencies, and transitive axiom dependencies. A null body dependency list indicates that the environment exposes no body. The `usesSorry` flag follows `sorryAx` transitively. Review the entire `axioms` list together with the statement's proof hypotheses when deciding whether a result can serve as a Goldbach proof tool. The output can include Lean-generated public declarations and covers the modules that the driver actually imports.
