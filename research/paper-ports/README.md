@@ -34,3 +34,13 @@ Run the target project's Lean toolchain on the proposition files in this directo
 | [Exact retained margins for the quadratic Chen sieve](https://www.goldbach.tech/?lemma=L-goldbach-port-chen-quadratic-retained-margins) | [Source](https://github.com/WestriverOfJLU/goldbach-1745928/blob/70e18424dccaf9bf10046fb1056d89d5220acc25/Goldbach1745928/RefinedBound.lean) |
 | [Chen count from signed sieve weights](https://www.goldbach.tech/?lemma=L-goldbach-port-chen-signed-weight-count) | [Source](https://github.com/Nero-17/goldbach-below-two/blob/42aa1e5976dce65dc63631490c0f67958089c104/lean/GoldbachBelowTwo/Main/SignedThreshold.lean) |
 | [Conditional all-range assembly for eighteen-power Linnik](https://www.goldbach.tech/?lemma=L-goldbach-port-linnik-eighteen-all-range-assembly) | [Source](https://github.com/Visio-Vanitas/buchstab-switching/blob/a477ae933c0384b8a8318d1736e60fd07f865898/1+1/OnePlusOne/Linnik/Reduction.lean) |
+
+## Pinned source inventory
+
+Use `upstreams.json` to populate a directory of Git checkouts named by its `checkout` fields. The index reads the recorded commits directly, so checkout branch changes do not affect the result. It scans the paper-specific trees listed in the manifest and omits unrelated branches, external dependencies, and finite-range checkpoints that duplicate the active sources.
+
+```sh
+python research/paper-ports/inventory.py /path/to/upstreams /path/to/output
+```
+
+The output contains one tab-separated file per source, with the source path, line, declaration kind, and name. [Inventory counts](inventory-summary.json) cover named public theorem and lemma candidates found by the source scanner. Lean-generated declarations and unnamed examples are outside this inventory. Candidate counts include repeated names in distinct components and declarations that may already exist in Mathlib or the platform. Proof verification and mathematical deduplication happen when a candidate is turned into an import task.
