@@ -1,0 +1,11 @@
+{
+  "id": "free-order-block-sweeps",
+  "title": {
+    "zh": "任意扫描顺序下的分块权重上限",
+    "en": "Limits of block weights under arbitrary sweep orders"
+  },
+  "description": {
+    "zh": "同一张权重表放大到不同网格后，每个网格都可重新选择扫描顺序。研究先行共线点对风险和四类直线容量共同允许的平均权重，以判断单靠换序能否让这一构造逼近每行两点的目标。",
+    "en": "A fixed weight table can be enlarged onto many grids, with a new sweep order on each grid. How close can its mean get to two under the earlier-pair risk bound and four families of line caps?"
+  }
+}
