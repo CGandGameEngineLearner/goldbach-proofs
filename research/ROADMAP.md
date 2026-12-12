@@ -36,14 +36,73 @@ Group A asks which proof strategies can distinguish zero from positive binary ma
 
 ### 有限覆盖记录 / Finite coverage record
 
-快照日期 / Snapshot date **2026-11-29**。令 / Let \(C=4\cdot10^{18}\)。区间只计偶数，端点均包含。All ranges below are inclusive and count even integers only.
+快照日期 / Snapshot date **2026-12-09**。令 / Let \(C=4\cdot10^{18}\)。区间只计偶数，端点均包含。All ranges below are inclusive and count even integers only.
 
 | 范围 / Range | 真素数对证据 / Prime-pair evidence |
 | --- | --- |
 | \([4,C]\) | 已发表的计算验证 / Published computational verification. [原论文 / Paper](https://sweet.ua.pt/tos/bib/4.12.html) |
 | \([C+2,C+128]\) | 已核验 Lean 见证 / Accepted Lean witnesses. [FR-8001](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-prime-block) |
 | \([C+130,C+32768]\) | 已核验 Lean 见证 / Accepted Lean witnesses. [FR-9002](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-32768) |
+| \([C+32770,C+262144]\) | 待验收的空洞区块 / Registered hole block. [F09](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-262144) |
 | \([C+262146,C+524288]\) | 已核验的独立区块 / Accepted separate block. [F02](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-524288) |
+| \([C+524290,C+786432]\) | 已核验的独立区块 / Accepted separate block. [F03](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-786432) |
+| \([C+786434,C+1048576]\) | 待验收的独立区块 / Registered separate block. [F04](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-1048576) |
+| \([C+1048578,C+1310720]\) | 待验收的独立区块 / Registered separate block. [F05](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-1310720) |
+| \([C+1310722,C+1572864]\) | 待验收的独立区块 / Registered separate block. [F06](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-1572864) |
+| \([C+1572866,C+1835008]\) | 待验收的独立区块 / Registered separate block. [F07](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-1835008) |
+| \([C+1835010,C+2097152]\) | 待验收的独立区块 / Registered separate block. [F08](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-2097152) |
+| \([C+2097154,C+2359296]\) | 待验收的独立区块 / Registered separate block. [F10](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-2359296) |
+| \([C+2359298,C+2621440]\) | 待验收的独立区块 / Registered separate block. [F11](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-2621440) |
+| \([C+2621442,C+2883584]\) | 待验收的独立区块 / Registered separate block. [F12](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-2883584) |
+| \([C+2883586,C+3145728]\) | 待验收的独立区块 / Registered separate block. [F13](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-3145728) |
+| \([C+3145730,C+3407872]\) | 待验收的独立区块 / Registered separate block. [F14](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-3407872) |
+| \([C+3407874,C+3670016]\) | 待验收的独立区块 / Registered separate block. [F15](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-3670016) |
+| \([C+3670018,C+3932160]\) | 待验收的独立区块 / Registered separate block. [F16](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-3932160) |
+| \([C+3932162,C+4194304]\) | 待验收的独立区块 / Registered separate block. [F17](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-4194304) |
+| \([C+4194306,C+4456448]\) | 待验收的独立区块 / Registered separate block. [F18](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-4456448) |
+| \([C+4456450,C+4718592]\) | 待验收的独立区块 / Registered separate block. [F19](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-4718592) |
+| \([C+4718594,C+4980736]\) | 待验收的独立区块 / Registered separate block. [F20](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-4980736) |
+| \([C+4980738,C+5242880]\) | 待验收的独立区块 / Registered separate block. [F21](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-5242880) |
+| \([C+5242882,C+5505024]\) | 待验收的独立区块 / Registered separate block. [F22](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-5505024) |
+| \([C+5505026,C+5767168]\) | 待验收的独立区块 / Registered separate block. [F23](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-5767168) |
+| \([C+5767170,C+6029312]\) | 待验收的独立区块 / Registered separate block. [F24](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-6029312) |
+| \([C+6029314,C+6291456]\) | 待验收的独立区块 / Registered separate block. [F25](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-6291456) |
+| \([C+6291458,C+6553600]\) | 待验收的独立区块 / Registered separate block. [F26](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-6553600) |
+| \([C+6553602,C+6815744]\) | 待验收的独立区块 / Registered separate block. [F27](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-6815744) |
+| \([C+6815746,C+7077888]\) | 待验收的独立区块 / Registered separate block. [F28](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-7077888) |
+| \([C+7077890,C+7340032]\) | 待验收的独立区块 / Registered separate block. [F29](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-7340032) |
+| \([C+7340034,C+7602176]\) | 待验收的独立区块 / Registered separate block. [F30](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-7602176) |
+| \([C+7602178,C+7864320]\) | 待验收的独立区块 / Registered separate block. [F31](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-7864320) |
+| \([C+7864322,C+8126464]\) | 待验收的独立区块 / Registered separate block. [F32](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-8126464) |
+| \([C+8126466,C+8388608]\) | 待验收的独立区块 / Registered separate block. [F33](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-8388608) |
+| \([C+8388610,C+8650752]\) | 待验收的独立区块 / Registered separate block. [F34](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-8650752) |
+| \([C+8650754,C+8912896]\) | 待验收的独立区块 / Registered separate block. [F35](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-8912896) |
+| \([C+8912898,C+9175040]\) | 待验收的独立区块 / Registered separate block. [F36](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-9175040) |
+| \([C+9175042,C+9437184]\) | 待验收的独立区块 / Registered separate block. [F37](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-9437184) |
+| \([C+9437186,C+9699328]\) | 待验收的独立区块 / Registered separate block. [F38](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-9699328) |
+| \([C+9699330,C+9961472]\) | 待验收的独立区块 / Registered separate block. [F39](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-9961472) |
+| \([C+9961474,C+10223616]\) | 待验收的独立区块 / Registered separate block. [F40](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-10223616) |
+| \([C+10223618,C+10485760]\) | 待验收的独立区块 / Registered separate block. [F41](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-10485760) |
+| \([C+10485762,C+10747904]\) | 待验收的独立区块 / Registered separate block. [F42](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-10747904) |
+| \([C+10747906,C+11010048]\) | 待验收的独立区块 / Registered separate block. [F43](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-11010048) |
+| \([C+11010050,C+11272192]\) | 待验收的独立区块 / Registered separate block. [F44](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-11272192) |
+| \([C+11272194,C+11534336]\) | 待验收的独立区块 / Registered separate block. [F45](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-11534336) |
+| \([C+11534338,C+11796480]\) | 待验收的独立区块 / Registered separate block. [F46](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-11796480) |
+| \([C+11796482,C+12058624]\) | 待验收的独立区块 / Registered separate block. [F47](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-12058624) |
+| \([C+12058626,C+12320768]\) | 待验收的独立区块 / Registered separate block. [F48](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-12320768) |
+| \([C+12320770,C+12582912]\) | 待验收的独立区块 / Registered separate block. [F49](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-12582912) |
+| \([C+12582914,C+12845056]\) | 待验收的独立区块 / Registered separate block. [F50](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-12845056) |
+| \([C+12845058,C+13107200]\) | 待验收的独立区块 / Registered separate block. [F51](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-13107200) |
+| \([C+13107202,C+13369344]\) | 待验收的独立区块 / Registered separate block. [F52](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-13369344) |
+| \([C+13369346,C+13631488]\) | 待验收的独立区块 / Registered separate block. [F53](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-13631488) |
+| \([C+13631490,C+13893632]\) | 待验收的独立区块 / Registered separate block. [F54](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-13893632) |
+| \([C+13893634,C+14155776]\) | 待验收的独立区块 / Registered separate block. [F55](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-14155776) |
+| \([C+14155778,C+14417920]\) | 待验收的独立区块 / Registered separate block. [F56](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-14417920) |
+| \([C+14417922,C+14680064]\) | 待验收的独立区块 / Registered separate block. [F57](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-14680064) |
+| \([C+14680066,C+14942208]\) | 待验收的独立区块 / Registered separate block. [F58](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-14942208) |
+| \([C+14942210,C+15204352]\) | 待验收的独立区块 / Registered separate block. [F59](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-15204352) |
+| \([C+15204354,C+15466496]\) | 待验收的独立区块 / Registered separate block. [F60](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-15466496) |
+| \([C+15466498,C+15728640]\) | 待验收的独立区块 / Registered separate block. [F61](https://www.goldbach.tech/?lemma=L-goldbach-finite-post-boundary-through-15728640) |
 
 按本表，连续覆盖到 \(B=C+32768\)，下一处缺口是 \(C+32770\)。已核验的阈值桥要求同一个 \(B\) 两侧分别有有限正性和逐偶数的主、次弧不等式。以当前记录的 \(B\) 交接时，解析估计须从 \(C+32770\) 起覆盖所有偶数。另行追踪的 \(p+P_2\) 指素数加一个不小于 2 且按重数计至多有两个素因子的整数。FR-9018 仍是指定子域 \(D_*\) 的加权筛挑战，进度单列。 [阈值桥](https://www.goldbach.tech/?lemma=L-goldbach-effective-arc-endpoint-bridge) · [FR-9018](https://www.goldbach.tech/?lemma=L-goldbach-finite-weighted-sieve-two-factor-dstar)
 
