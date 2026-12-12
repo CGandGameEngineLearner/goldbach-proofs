@@ -74,6 +74,8 @@ The challenge tasks keep one prime in the square-root band. They ask for a power
 | 原组及命题 | 新任务实际能给什么 | 尚缺的结论或复用方式 |
 | --- | --- | --- |
 | A · `binary-pointwise-positivity`、`dyadic-correlation-floor`、`arc-minor-saving`、`bulk-signed-floor`、`frontier-spatial-diag-series-margin` | 保留全称目标、二倍区间线性下界及三种次弧表述。 | 首项等价于全体强哥德巴赫。其余按各自冻结量词涉及充分大偶数，通往主线的定量要求见原桥。 |
+
+2026-12-12 · [研究提案：E05 双边局部筛的 33 位短窗口](checkpoint/2026-12-12-local33/README.md)。仅讨论模 105 的存活候选，不断言素性。
 | B · `frontier-type2-` 的 b1-b1、b1-b2、b1-b3、b2-b2、b2-b3、b3-b3-parity | FW-8001 用 $m=ab$ 展开真实 Möbius–Mangoldt 权。FW-8002 对 $ar+bs=n$ 取 $g=(a,b)$，消去不相容的因子对，将其余项化到模 $b/g$ 的单一余类。 | FW-8005 用真实第三带权从全圆系数扣除宽弧，供比较 GSP 的中央窗、互素条件和乘积截断。前五格需复范数 $o(n)$，(3,3) 仅需实部单侧界。 |
 | B · `frontier-antispike-shift-transfer` | 冻结声明容许零核。FW-8003 证明质量为一的偶移核若满足原预算，其支撑至少为 $4n^{2/3+\eta}/e^2$。FW-8004 提取同一遮罩与截断下的偶移平均。 | 几何核与原有频率衰减界配合，仍需控制从窗口回到指定 $n$ 的单侧损失。 |
 | C · `frontier-no-siegel-zero`、`frontier-skirt-medium-moduli` | CW-8001 算出 $d\mid n$ 时二次特征乘积和为 $\chi(-1)\varphi(d)$。CW-8002 算素导子 $p\nmid n$ 时的 Jacobi 和。CW-8005 的单零点增量适用于靠近 1 的实零点。SI-8003 给对称裙边的积分核。 | 取样时无 Siegel 零点的原冻结声明已有 ACCEPTED。有限反射项可供裙边模型使用，零点振幅、真实素数和与模型的残差、其余交叉项均另需估计。中模裙边是已证 `frontier-medium-assembly-bridge` 的一条原前提。[无实零点任务的核验记录](https://github.com/CGandGameEngineLearner/goldbach-proofs/actions/runs/45673658084) |
