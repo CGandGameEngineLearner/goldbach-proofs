@@ -2,7 +2,7 @@
 
 This directory records frozen proposition types, pinned upstream Lean source, and the public tasks that accept each port. These proposition definitions are checkable without importing an upstream project. A proof becomes a reusable project theorem once the corresponding submission passes the repository and platform checks.
 
-Run the target project's Lean toolchain on the two proposition files in this directory. For a submission, use the task's assigned module under `lean/Conjectures/Goldbach`, preserve the theorem's statement, run `#print axioms`, and follow the upstream source licence and attribution requirements.
+Run the target project's Lean toolchain on the proposition files in this directory. For a submission, use the task's assigned module under `lean/Conjectures/Goldbach`, preserve the theorem's statement, run `#print axioms`, and follow the upstream source licence and attribution requirements.
 
 | Source | Port | Upstream Lean | Scope |
 |---|---|---|---|
@@ -31,3 +31,6 @@ Run the target project's Lean toolchain on the two proposition files in this dir
 | [Signed sieve deduction after charging triple terms](https://www.goldbach.tech/?lemma=L-goldbach-port-signed-weight-triple-deduction) | [Source](https://github.com/Our-Proof/The-global-1-plus-2-Goldbach-conjecture/blob/e4aa0464dba2d3c313ac80a23d45e551191ef868/section-4/zenodo-v1-numeric-lean/lean/Section4/WeightedComparison.lean) |
 | [Three-level Buchstab expansion on a labelled sieve set, with strict cutoffs and repeated values on distinct labels](https://www.goldbach.tech/?lemma=L-goldbach-port-labelled-three-mark-buchstab) | [Source](https://github.com/WestriverOfJLU/goldbach-1745928/blob/70e18424dccaf9bf10046fb1056d89d5220acc25/Goldbach1745928/Buchstab.lean#L123) |
 | [Exact Euler-product identity for Chen's sieve volume and singular factor, retaining the strict cutoff and the above-cutoff bad-prime factors](https://www.goldbach.tech/?lemma=L-goldbach-port-chen-sieve-euler-product-identity) | [Source](https://github.com/Nero-17/goldbach-below-two/blob/42aa1e5976dce65dc63631490c0f67958089c104/lean/GoldbachBelowTwo/Distribution/TransferEuler/Inputs/ProductIdentity.lean#L70) |
+| [Exact retained margins for the quadratic Chen sieve](https://www.goldbach.tech/?lemma=L-goldbach-port-chen-quadratic-retained-margins) | [Source](https://github.com/WestriverOfJLU/goldbach-1745928/blob/70e18424dccaf9bf10046fb1056d89d5220acc25/Goldbach1745928/RefinedBound.lean) |
+| [Chen count from signed sieve weights](https://www.goldbach.tech/?lemma=L-goldbach-port-chen-signed-weight-count) | [Source](https://github.com/Nero-17/goldbach-below-two/blob/42aa1e5976dce65dc63631490c0f67958089c104/lean/GoldbachBelowTwo/Main/SignedThreshold.lean) |
+| [Conditional all-range assembly for eighteen-power Linnik](https://www.goldbach.tech/?lemma=L-goldbach-port-linnik-eighteen-all-range-assembly) | [Source](https://github.com/Visio-Vanitas/buchstab-switching/blob/a477ae933c0384b8a8318d1736e60fd07f865898/1+1/OnePlusOne/Linnik/Reduction.lean) |
