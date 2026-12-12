@@ -52,3 +52,20 @@ With that bundle, the source produces the exceptional-set bound and the two eigh
 - [Four-adic shell bound](https://www.goldbach.tech/?lemma=L-goldbach-port-linnik-fouradic-laplace-analytic-premise)
 - [Fejér short-interval input](https://www.goldbach.tech/?lemma=L-goldbach-port-linnik-fejer-short-interval-analytic-premise)
 - [Eighteen-power input above the bridge](https://www.goldbach.tech/?lemma=L-goldbach-port-linnik-eighteen-above-bridge-analytic-premise)
+
+
+## Wang signed-weight inputs
+
+Seven task records cover the eleven exact fields of the pinned `weightedLower_of_sieveBounds` theorem. Each bound retains its source endpoint, weight, sieve cutoff and quantifier over sufficiently large even targets. The two grouped tasks use separate eventual thresholds for each constituent estimate.
+
+| Fields | Frozen input |
+|---|---|
+| S1 | [First-cutoff unmarked count lower bound](https://www.goldbach.tech/?lemma=L-goldbach-port-wang-sieve-s1-base-count-lower-premise) |
+| S2 | [Second-cutoff unmarked count lower bound](https://www.goldbach.tech/?lemma=L-goldbach-port-wang-sieve-s2-second-cutoff-base-lower) |
+| S3 | [Single-mark count upper bound with the original saving](https://www.goldbach.tech/?lemma=L-goldbach-port-wang-sieve-s3-single-mark-upper-premise) |
+| S4–S6 | [Three adjacent single-mark count upper bounds](https://www.goldbach.tech/?lemma=L-goldbach-port-wang-sieve-s4-s5-s6-single-mark-upper-premises) |
+| S7 | [C-band single-mark count upper bound](https://www.goldbach.tech/?lemma=L-goldbach-port-wang-sieve-s7-third-band-single-mark-upper) |
+| S8–S10 | [Three pair-mark count lower bounds](https://www.goldbach.tech/?lemma=L-goldbach-port-wang-sieve-s8-s10-pair-mark-lower-bounds) |
+| SBB | [Same-band unordered pair count lower bound](https://www.goldbach.tech/?lemma=L-goldbach-port-wang-sieve-sbb-same-band-pair-lower-premise) |
+
+The Lean 4.36.0 assembly check compared each frozen type with its exact field, applied the upstream reduction, and weakened the checked lower constant `520025515 / 100000000` to `520024 / 100000`. The resulting implication depends only on `propext`, `Classical.choice` and `Quot.sound`. The eleven analytic inequalities remain the assumptions of that implication. [Pinned field assembly](https://github.com/WestriverOfJLU/goldbach-1745928/blob/70e18424dccaf9bf10046fb1056d89d5220acc25/Goldbach1745928/RoughSquareRemoval.lean#L260)
