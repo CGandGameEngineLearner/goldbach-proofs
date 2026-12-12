@@ -39,3 +39,29 @@ class RouteSourcesTest(unittest.TestCase):
             save(task, {**data, "statement": "False"})
             with self.assertRaisesRegex(ValueError, "Frozen statement"):
                 build(root)
+
+    def test_new_tasks_follow_the_published_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def save(name, data):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(json.dumps(data), encoding="utf8")
+
+            save("gaps.json", {"gaps": [], "tracks": []})
+            save("problems.json", {})
+            name = {"zh": "Route", "en": "Route"}
+            folder = "problems/goldbach/routes/sample"
+            save(folder + "/route.json", dict(id="sample", title=name, description=name, feeds=[]))
+            task = dict(statement="True", brief=name, plain_statement=name)
+            save(folder + "/tasks/L-goldbach-zeta.json", dict(id="L-goldbach-zeta", **task))
+            published = build(root)["gaps.json"]
+            save("gaps.json", published)
+            save(folder + "/tasks/L-goldbach-alpha.json", dict(id="L-goldbach-alpha", **task))
+
+            candidate = build(root)["gaps.json"]
+            self.assertEqual(candidate["gaps"][:1], published["gaps"])
+            self.assertEqual(candidate["gaps"][1]["id"], "L-goldbach-alpha")
+            save("gaps.json", candidate)
+            self.assertEqual(build(root)["gaps.json"], candidate)

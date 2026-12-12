@@ -43,6 +43,10 @@ def build(root):
     gold = read(root / "gaps.json")
     others = read(root / "problems.json")
     desks = {"goldbach": gold, **others}
+    existing_order = {
+        slug: {gap["id"]: i for i, gap in enumerate(desk["gaps"])}
+        for slug, desk in desks.items()
+    }
     seen = set()
     old_statements = {}
     old_locations = {}
@@ -132,7 +136,10 @@ def build(root):
             raise ValueError("Proof file is inside another task's auxiliary directory")
         if len(paths) != len(locations):
             raise ValueError(f"Conflicting proof {key} in the catalogue")
-    for desk in desks.values():
+    for slug, desk in desks.items():
+        order = existing_order[slug]
+        # The published catalogue is an append-only list of tasks.
+        desk["gaps"].sort(key=lambda gap: order.get(gap["id"], len(order)))
         ids = {g["id"] for g in desk["gaps"]}
         graph = TopologicalSorter()
         for g in desk["gaps"]:
