@@ -278,7 +278,7 @@ Run the read-only public catalogue comparison from the repository root.
 python research/paper-ports/reconcile_catalogue.py
 ```
 
-The report matches IDs and SHA-256 hashes for [historical task statements](historical-task-hashes.json), submitted batches and prepared task records. It includes public proof and refutation statuses, and flags statements with the same hash under another ID. An absent row means the task was absent from the cited public catalogue revision. Check the original publisher job before resubmitting it. If the endpoint is unavailable, the command reports the failure and leaves every public status unverified.
+The report matches IDs and SHA-256 hashes for [historical task statements](historical-task-hashes.json), submitted batches and prepared task records. It includes the proof and refutation flags returned by the public catalogue and reports unavailable flags as null. It flags statements with the same hash under another ID. An absent row means the task was absent from the cited public catalogue revision. Check the original publisher job before resubmitting it. If the endpoint is unavailable, the command reports the failure and leaves every public status unverified.
 
 ## Pinned source inventory
 
