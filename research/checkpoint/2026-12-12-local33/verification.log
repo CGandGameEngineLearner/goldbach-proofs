@@ -1,0 +1,37 @@
+Local24 best class over 11025: 2:596 3:3012 4:4570 5:2310 6:513 7:24
+32 total hits over 11025: 2:8 3:560 4:1796 5:2768 6:1530 7:604 8:712 9:1088 10:722 11:516 12:388 13:182 14:86 15:52 16:11 17:2
+33 best class over 11025: 3:456 4:1664 5:4386 6:2936 7:1233 8:326 9:24
+Sharpness: p=115 q=177 [14, 17, 32] [(143, 149), (149, 143), (179, 113)]
+E05 33 best class over 132300: 3:5472 4:19968 5:52632 6:35232 7:14796 8:3912 9:288
+E05 sharpness: n=374 s=1 a=31 [14, 17, 32] [(181, 193), (193, 181), (253, 121)]
+Independent arithmetic tests: PASS
+$ lean --version
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+exit 0
+SHA256 Local33.lean 9ac416730b601a743bab5578d5bf8f80aaa0029a5f18ae9a28a7bd19d3858f70
+$ lean -DwarningAsError=true -o Local33.olean Local33.lean
+'Local33.noSeparate32' depends on axioms: [propext, Quot.sound]
+'Local33.window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Local33.unordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Local33.tight' does not depend on any axioms
+'Local33.tightSwap' does not depend on any axioms
+'Local33.last' does not depend on any axioms
+exit 0
+$ leanchecker Local33
+exit 0
+SHA256 E05Short.lean c8b7fb0634cd4c2963dd0a3c0f876272d796e040de229c093fc651a62b079fdd
+$ lean -DwarningAsError=true -o E05Short.olean E05Short.lean
+'Local33.e05short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Local33.cmSharp' does not depend on any axioms
+'Local33.cmLast' does not depend on any axioms
+exit 0
+$ leanchecker E05Short
+exit 0
+SHA256 Residues.lean d283d134b6c55390347c9d0d02c03a771b26be91c9c4bf63dd936c856e5abcf4
+$ lean -DwarningAsError=true -o Residues.olean Residues.lean
+'Local33.passOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Local33.e05Units' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+$ leanchecker Residues
+exit 0
+Fresh builds and leanchecker replays: PASS
