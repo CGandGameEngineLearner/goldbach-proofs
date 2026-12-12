@@ -253,6 +253,14 @@ The frozen types in [PrerequisitesWave.lean](PrerequisitesWave.lean) include a s
 
 [ReusableToolsWave.lean](ReusableToolsWave.lean) freezes Corrádi's Liouville and Möbius bounds over all sufficiently large targets, Wang's exact factorial multiplicity for one squarefree remainder, and the Section 4 cast of an integer certificate margin into a positive real margin. The [task records](reusable-tools-tasks.json) also include the corrected repeated-prime factorization criterion. The two Corrádi ports use the source proof's vendored Dirichlet GRH theorem, whose dependencies were checked with `#print axioms`. Their quantifier includes both odd and even targets.
 
+## Finite cutoff and exact arithmetic
+
+[FiniteBoundaryWave.lean](FiniteBoundaryWave.lean) and its [task records](finite-boundary-tasks.json) contain four ports.
+
+- The dyadic rational logarithm bounds combine the two enclosures for `log 2` and `log (n / 2 ^ k)`. The strict inequality `42.83 < log (4 * 10 ^ 18)` uses that construction at eight terms. Monotonicity then puts every natural number above the binary verification cutoff inside the lower endpoint of the logarithmic sieve range. [Directed logarithm](https://github.com/Nero-17/Improved-sieve-for-the-finite-range-of-the-1-plus-2-Goldbach-problem/blob/7403b9ed8d6842ffe3c2a7c703322b8fec0f0d6b/lean-section4-middle-high/src/OrdinaryDirectedLog.lean#L89-L113) · [Cutoff and handoff](https://github.com/Nero-17/Improved-sieve-for-the-finite-range-of-the-1-plus-2-Goldbach-problem/blob/7403b9ed8d6842ffe3c2a7c703322b8fec0f0d6b/lean-section4-middle-high/src/SprintGlobal.lean#L48-L95)
+- Wang's duplicate-free occupation list covers all five-component vectors of total rank 3–11. The correction uses the coverage to include each admissible remainder and the uniqueness to turn the list sum into a finite-set sum. [Enumeration](https://github.com/WestriverOfJLU/goldbach-1745928/blob/70e18424dccaf9bf10046fb1056d89d5220acc25/Goldbach1745928/ExactGridOccupations.lean#L129-L159)
+- The odd Frobenius coordinate of a product of binary polynomials is the sum of the two cross-products. This identity simplifies the square-dilated local phase used by the fixed-shift Chowla proof. [Odd product identity](https://github.com/CappuChira/fq-char2-full-chowla-collapse/blob/14025b636c5397ba9719350473e1b0e2361b17de/lean/Char2Chowla/Part28b1DilatedLocalEngine.lean#L150)
+
 ## Submitted records awaiting public confirmation
 
 The four files below preserve the exact statements sent to the publisher and their original task IDs. The last job readback was queued. Verify the original jobs and match the statement hashes against the public catalogue before retrying a missing task.
