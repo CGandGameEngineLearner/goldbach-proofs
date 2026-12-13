@@ -31294,6 +31294,29 @@
       "route_source": "small-field-polynomial-goldbach"
     },
     {
+      "id": "L-goldbach-ff17-hankel-subsets",
+      "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] (d : ℕ) (x : Fin d → K),\n    let D := fun I : Finset (Fin d) =>\n      ∏ i ∈ I, ∏ j ∈ I.filter (fun j => j < i), (x i - x j)^2\n    ∀ (w : Fin d → K) (l : ℕ), l ≤ d →\n      Matrix.det (Matrix.of (fun i j : Fin l =>\n        ∑ k : Fin d, w k * x k ^ (i.val + j.val))) =\n        ∑ I ∈ (Finset.univ : Finset (Fin d)).powersetCard l, (∏ k ∈ I, w k) * D I",
+      "plain_statement": {
+        "zh": "Hankel 子集展开。任意域 K 上 d 个点 x 及权 w，0≤l≤d，D(I) 为子集内两两差的平方之积。不假设点互异。证明$\\det(\\sum_k w_k x_k^{i+j})_{i,j<l}=\\sum_{|I|=l}D(I)\\prod_{k\\in I}w_k$。",
+        "en": "Hankel expansion over any field. For d points x with weights w and 0≤l≤d, write D(I) for the product of squared pair differences. Repeated points allowed. Prove $\\det(\\sum_k w_k x_k^{i+j})_{i,j<l}=\\sum_{|I|=l}D(I)\\prod_{k\\in I}w_k$."
+      },
+      "brief": {
+        "zh": "有限域多项式，补全论文证明。第 34 页 §17 第二个等式的 Cauchy–Binet 步骤。将矩阵写成 Vandermonde、权对角阵与转置的乘积。建议按列多线性展开，重复指标项为零，其余按像集分组，保序枚举与置换拆开，符号生成第二个行列式。l=0 两侧为 1。所链旧题仅供比较，在特征三不可除以 l!。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-goldbach-ff17-hankel-subsets → L-goldbach-ff17-ternary-minors\nOurGoldbachProofs · Uniform twin primes and binary Goldbach over small finite fields in all characteristics, and fixed-q=3 Hankel spectral bounds · III(c) pp.2–3, §17 p.34\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L2056-L2066\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.pdf#page=34\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/MANUSCRIPT.md#L238-L250\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L170-L193\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.pdf#page=3\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/a446a62012732c5832b33227e512c2cc30dd1002/lean/Conjectures/Goldbach/HeineAndreiefVandermondeDet.lean#L75-L84\nMathlib · Matrix.det_vandermonde, Matrix.det_apply, Finset.mem_powersetCard\nlean/Conjectures/Goldbach/Ff17HankelSubsets.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ff17HankelSubsets : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] (d : ℕ) (x : Fin d → K),\n    let D := fun I : Finset (Fin d) =>\n      ∏ i ∈ I, ∏ j ∈ I.filter (fun j => j < i), (x i - x j)^2\n    ∀ (w : Fin d → K) (l : ℕ), l ≤ d →\n      Matrix.det (Matrix.of (fun i j : Fin l =>\n        ∑ k : Fin d, w k * x k ^ (i.val + j.val))) =\n        ∑ I ∈ (Finset.univ : Finset (Fin d)).powersetCard l, (∏ k ∈ I, w k) * D I\n)",
+        "en": "Finite-field polynomials, complete the paper proof. p.34 §17 Cauchy–Binet step. Factor as a Vandermonde matrix times diagonal weights times its transpose. Suggest expanding by multilinearity in columns. Repeated indices vanish. Group injections by image, splitting the ordered enumeration from a permutation. Its sign gives the second determinant. Both sides are 1 at l=0. The linked complex identity is for comparison. Do not divide by l! in characteristic three. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-goldbach-ff17-hankel-subsets → L-goldbach-ff17-ternary-minors\nOurGoldbachProofs · Uniform twin primes and binary Goldbach over small finite fields in all characteristics, and fixed-q=3 Hankel spectral bounds · III(c) pp.2–3, §17 p.34\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L2056-L2066\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.pdf#page=34\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/MANUSCRIPT.md#L238-L250\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L170-L193\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.pdf#page=3\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/a446a62012732c5832b33227e512c2cc30dd1002/lean/Conjectures/Goldbach/HeineAndreiefVandermondeDet.lean#L75-L84\nMathlib · Matrix.det_vandermonde, Matrix.det_apply, Finset.mem_powersetCard\nlean/Conjectures/Goldbach/Ff17HankelSubsets.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ff17HankelSubsets : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] (d : ℕ) (x : Fin d → K),\n    let D := fun I : Finset (Fin d) =>\n      ∏ i ∈ I, ∏ j ∈ I.filter (fun j => j < i), (x i - x j)^2\n    ∀ (w : Fin d → K) (l : ℕ), l ≤ d →\n      Matrix.det (Matrix.of (fun i j : Fin l =>\n        ∑ k : Fin d, w k * x k ^ (i.val + j.val))) =\n        ∑ I ∈ (Finset.univ : Finset (Fin d)).powersetCard l, (∏ k ∈ I, w k) * D I\n)"
+      },
+      "depends_on": [],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L2056-L2066",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 59,
+      "module": "Conjectures.Goldbach.Ff17HankelSubsets",
+      "file": "lean/Conjectures/Goldbach/Ff17HankelSubsets.lean",
+      "track": "small-field-polynomial-goldbach",
+      "route_source": "small-field-polynomial-goldbach"
+    },
+    {
       "id": "L-goldbach-ff17-hayes-rh",
       "statement": "by\n  classical\n  exact\n    let F := Polynomial (ZMod 2)\n    let mon := fun (k : ℕ) (v : Fin k → ZMod 2) =>\n      (Polynomial.X : F)^k + ∑ i : Fin k, Polynomial.C (v i) * Polynomial.X^(i.val)\n    let top := fun (f : F) (i : ℕ) => if i ≤ f.natDegree then f.coeff (f.natDegree-i) else 0\n    ∃ C : ℝ, 0 < C ∧ ∀ (g : F), g ≠ 0 → ∀ a l : ℕ,\n      let r := g.natDegree + a\n      1 ≤ l → r ≤ l → ∀ f : F → ℂ, (∀ x, ‖f x‖ ≤ 1) →\n      (∀ x, ¬ IsCoprime x g → f x = 0) →\n      (∀ x y : F, x ≠ 0 → y ≠ 0 → g ∣ x-y → (∀ i, 1 ≤ i → i ≤ a → top x i = top y i) → f x = f y) →\n      (∀ x y, x ≠ 0 → y ≠ 0 → f (x*y) = f x * f y) →\n      (∑ v : Fin r → ZMod 2, f (mon r v)) = 0 →\n      ‖∑ v : Fin l → ZMod 2, if Irreducible (mon l v) then (l : ℂ) * f (mon l v) else 0‖ ≤\n        C * (l : ℝ) * Real.sqrt ((2 : ℝ)^l)",
       "plain_statement": {
@@ -31410,6 +31433,55 @@
       "points_base": 19,
       "file": "lean/Conjectures/Goldbach/Ff17ProductFloor.lean",
       "module": "Conjectures.Goldbach.Ff17ProductFloor",
+      "track": "small-field-polynomial-goldbach",
+      "route_source": "small-field-polynomial-goldbach"
+    },
+    {
+      "id": "L-goldbach-ff17-root-complement",
+      "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] (d : ℕ) (x : Fin d → K),\n    let D := fun I : Finset (Fin d) =>\n      ∏ i ∈ I, ∏ j ∈ I.filter (fun j => j < i), (x i - x j)^2\n    Function.Injective x →\n    let P : Polynomial K := ∏ i : Fin d, (Polynomial.X - Polynomial.C (x i))\n    ∀ I : Finset (Fin d),\n      D I / (∏ i ∈ I, P.derivative.eval (x i)^2) = D Iᶜ / D Finset.univ",
+      "plain_statement": {
+        "zh": "互补根集。任意域 K、自然数 d、互异点 xᵢ，令 P 为以这些点为根的首一 d 次多项式，D(I) 为 I 中两两差的平方之积。每个子集 I 满足$\\frac{D(I)}{\\prod_{i\\in I}P\\prime(x_i)^2}=\\frac{D(I^c)}{D(\\mathrm{all})}$。",
+        "en": "Complementary roots. For d distinct points over any field, let P be their monic degree d polynomial and D(I) the product of squared differences over pairs in I. For every subset prove $\\frac{D(I)}{\\prod_{i\\in I}P\\prime(x_i)^2}=\\frac{D(I^c)}{D(\\mathrm{all})}$."
+      },
+      "brief": {
+        "zh": "有限域多项式，补全论文证明。第 34 页 §17 首个等式。展开导数，在根处仅余对应因子求导的一项。分离 I 内、补集内及交叉差，平方消去方向符号。内部每对在导数乘积出现两次，交叉各一次。用单射证明各分母非零，含空集与全集。原稿的 F 为首一，不能去掉首一条件再沿用原式。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-goldbach-ff17-root-complement → L-goldbach-ff17-ternary-minors\nOurGoldbachProofs · Uniform twin primes and binary Goldbach over small finite fields in all characteristics, and fixed-q=3 Hankel spectral bounds · III(c) pp.2–3, §17 p.34\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L2056-L2066\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.pdf#page=34\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/MANUSCRIPT.md#L238-L250\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L170-L193\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.pdf#page=3\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nMathlib · Polynomial.derivative_prod, Polynomial.eval_prod, Finset.prod_compl_mul_prod\nlean/Conjectures/Goldbach/Ff17RootComplement.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ff17RootComplement : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] (d : ℕ) (x : Fin d → K),\n    let D := fun I : Finset (Fin d) =>\n      ∏ i ∈ I, ∏ j ∈ I.filter (fun j => j < i), (x i - x j)^2\n    Function.Injective x →\n    let P : Polynomial K := ∏ i : Fin d, (Polynomial.X - Polynomial.C (x i))\n    ∀ I : Finset (Fin d),\n      D I / (∏ i ∈ I, P.derivative.eval (x i)^2) = D Iᶜ / D Finset.univ\n)",
+        "en": "Finite-field polynomials, complete the paper proof. p.34 §17 first identity. Expand the derivative at a root, leaving one term. Separate within-set, complementary and crossing differences. Squaring removes orientation. Each internal pair occurs twice in the derivative product and each crossing pair once. Use injectivity to clear denominators. Include empty and full sets. Monicity matters. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-goldbach-ff17-root-complement → L-goldbach-ff17-ternary-minors\nOurGoldbachProofs · Uniform twin primes and binary Goldbach over small finite fields in all characteristics, and fixed-q=3 Hankel spectral bounds · III(c) pp.2–3, §17 p.34\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L2056-L2066\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.pdf#page=34\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/MANUSCRIPT.md#L238-L250\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L170-L193\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.pdf#page=3\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nMathlib · Polynomial.derivative_prod, Polynomial.eval_prod, Finset.prod_compl_mul_prod\nlean/Conjectures/Goldbach/Ff17RootComplement.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ff17RootComplement : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] (d : ℕ) (x : Fin d → K),\n    let D := fun I : Finset (Fin d) =>\n      ∏ i ∈ I, ∏ j ∈ I.filter (fun j => j < i), (x i - x j)^2\n    Function.Injective x →\n    let P : Polynomial K := ∏ i : Fin d, (Polynomial.X - Polynomial.C (x i))\n    ∀ I : Finset (Fin d),\n      D I / (∏ i ∈ I, P.derivative.eval (x i)^2) = D Iᶜ / D Finset.univ\n)"
+      },
+      "depends_on": [],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L2056-L2066",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 19,
+      "module": "Conjectures.Goldbach.Ff17RootComplement",
+      "file": "lean/Conjectures/Goldbach/Ff17RootComplement.lean",
+      "track": "small-field-polynomial-goldbach",
+      "route_source": "small-field-polynomial-goldbach"
+    },
+    {
+      "id": "L-goldbach-ff17-ternary-minors",
+      "statement": "by\n  classical\n  exact\n    ∀ F : Polynomial (ZMod 3), F.Monic → Squarefree F →\n    ∀ l : ℕ, 1 ≤ l → l < F.natDegree →\n    let K := AlgebraicClosure (ZMod 3)\n    let P := F.map (algebraMap (ZMod 3) K)\n    let roots := P.roots.toFinset\n    let B := fun (n : ℕ) (w : K → K) =>\n      Matrix.det (Matrix.of (fun i j : Fin n =>\n        ∑ x ∈ roots, w x * x ^ (i.val + j.val)))\n    let f := algebraMap (ZMod 3) K\n    ∃ a b c : ZMod 3,\n      f a = B (F.natDegree-l) (fun _ => 1) ∧\n      f b = B F.natDegree (fun _ => 1) ∧\n      f c = B l (fun x => (P.derivative.eval x ^ 2)⁻¹) ∧\n      legendreSym 3 a.val * legendreSym 3 b.val = legendreSym 3 c.val",
+      "plain_statement": {
+        "zh": "定理 III(c) 的行列式恒等式。三元域上首一无重根多项式 F，次数 d，1≤l<d。对根幂和 S 与按导数平方倒数加权的根幂和 Y，证明三个行列式均降至三元域，且$\\chi_3(\\det S_{d-l})\\chi_3(\\det S_d)=\\chi_3(\\det Y_l)$。",
+        "en": "Theorem III(c), determinant identity. For monic squarefree F over the ternary field, degree d and 1≤l<d, let S be root power sums and Y the sums weighted by inverse squared derivatives. Descend all three determinants and prove $\\chi_3(\\det S_{d-l})\\chi_3(\\det S_d)=\\chi_3(\\det Y_l)$."
+      },
+      "brief": {
+        "zh": "有限域多项式，补全论文证明。第 2–3 页定义与第 34 页 §17。F′/F 部分分式给出幂和。建议以 Frobenius 置换根证明矩阵元在基域。用两前题展开 Y 并取补集，得 det(Y)·det(S_d)=det(S_{d−l})。判别式非零，二次特征的平方为 1，允许小子式为零。恒等式不依赖 d 偶性，原文 d=2h。独立随机矩期望另证。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-goldbach-ff17-root-complement, L-goldbach-ff17-hankel-subsets → L-goldbach-ff17-ternary-minors → III(c)\nOurGoldbachProofs · Uniform twin primes and binary Goldbach over small finite fields in all characteristics, and fixed-q=3 Hankel spectral bounds · III(c) pp.2–3, §17 p.34\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L2056-L2066\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.pdf#page=34\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/MANUSCRIPT.md#L238-L250\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L170-L193\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.pdf#page=3\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nMathlib · Polynomial.mem_roots, Polynomial.Monic.map, legendreSym.mul\nlean/Conjectures/Goldbach/Ff17TernaryMinors.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ff17TernaryMinors : (\nby\n  classical\n  exact\n    ∀ F : Polynomial (ZMod 3), F.Monic → Squarefree F →\n    ∀ l : ℕ, 1 ≤ l → l < F.natDegree →\n    let K := AlgebraicClosure (ZMod 3)\n    let P := F.map (algebraMap (ZMod 3) K)\n    let roots := P.roots.toFinset\n    let B := fun (n : ℕ) (w : K → K) =>\n      Matrix.det (Matrix.of (fun i j : Fin n =>\n        ∑ x ∈ roots, w x * x ^ (i.val + j.val)))\n    let f := algebraMap (ZMod 3) K\n    ∃ a b c : ZMod 3,\n      f a = B (F.natDegree-l) (fun _ => 1) ∧\n      f b = B F.natDegree (fun _ => 1) ∧\n      f c = B l (fun x => (P.derivative.eval x ^ 2)⁻¹) ∧\n      legendreSym 3 a.val * legendreSym 3 b.val = legendreSym 3 c.val\n)",
+        "en": "Finite-field polynomials, complete the paper proof. pp.2–3 and p.34 §17. Partial fractions of F′/F give power sums. Suggest descending entries via Frobenius permuting roots. Apply both preceding results and complement subsets to obtain det(Y) det(S_d)=det(S_{d−l}). The discriminant is nonzero so its quadratic character squares to one. Allow vanishing smaller minors. Even degree is unnecessary here and d=2h recovers the paper. The random moment mean is separate. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-goldbach-ff17-root-complement, L-goldbach-ff17-hankel-subsets → L-goldbach-ff17-ternary-minors → III(c)\nOurGoldbachProofs · Uniform twin primes and binary Goldbach over small finite fields in all characteristics, and fixed-q=3 Hankel spectral bounds · III(c) pp.2–3, §17 p.34\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L2056-L2066\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.pdf#page=34\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/MANUSCRIPT.md#L238-L250\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L170-L193\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.pdf#page=3\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nMathlib · Polynomial.mem_roots, Polynomial.Monic.map, legendreSym.mul\nlean/Conjectures/Goldbach/Ff17TernaryMinors.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ff17TernaryMinors : (\nby\n  classical\n  exact\n    ∀ F : Polynomial (ZMod 3), F.Monic → Squarefree F →\n    ∀ l : ℕ, 1 ≤ l → l < F.natDegree →\n    let K := AlgebraicClosure (ZMod 3)\n    let P := F.map (algebraMap (ZMod 3) K)\n    let roots := P.roots.toFinset\n    let B := fun (n : ℕ) (w : K → K) =>\n      Matrix.det (Matrix.of (fun i j : Fin n =>\n        ∑ x ∈ roots, w x * x ^ (i.val + j.val)))\n    let f := algebraMap (ZMod 3) K\n    ∃ a b c : ZMod 3,\n      f a = B (F.natDegree-l) (fun _ => 1) ∧\n      f b = B F.natDegree (fun _ => 1) ∧\n      f c = B l (fun x => (P.derivative.eval x ^ 2)⁻¹) ∧\n      legendreSym 3 a.val * legendreSym 3 b.val = legendreSym 3 c.val\n)"
+      },
+      "depends_on": [
+        "L-goldbach-ff17-root-complement",
+        "L-goldbach-ff17-hankel-subsets"
+      ],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/17-small-q-fq-twin-primes-and-goldbach/paper/main.tex#L2056-L2066",
+      "role": "target",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 62,
+      "module": "Conjectures.Goldbach.Ff17TernaryMinors",
+      "file": "lean/Conjectures/Goldbach/Ff17TernaryMinors.lean",
       "track": "small-field-polynomial-goldbach",
       "route_source": "small-field-polynomial-goldbach"
     },
@@ -31875,8 +31947,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 62,
-      "module": "Conjectures.Goldbach.Tp18FourierDivisors",
       "file": "lean/Conjectures/Goldbach/Tp18FourierDivisors.lean",
+      "module": "Conjectures.Goldbach.Tp18FourierDivisors",
       "track": "thin-prime-goldbach-exceptions",
       "route_source": "thin-prime-goldbach-exceptions"
     },
@@ -31900,8 +31972,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 20,
-      "module": "Conjectures.Goldbach.Tp18GoodPrimeError",
       "file": "lean/Conjectures/Goldbach/Tp18GoodPrimeError.lean",
+      "module": "Conjectures.Goldbach.Tp18GoodPrimeError",
       "track": "thin-prime-goldbach-exceptions",
       "route_source": "thin-prime-goldbach-exceptions"
     },
@@ -31978,8 +32050,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 62,
-      "module": "Conjectures.Goldbach.Tp18SeriesFloor",
       "file": "lean/Conjectures/Goldbach/Tp18SeriesFloor.lean",
+      "module": "Conjectures.Goldbach.Tp18SeriesFloor",
       "track": "thin-prime-goldbach-exceptions",
       "route_source": "thin-prime-goldbach-exceptions"
     },
@@ -32007,8 +32079,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 62,
-      "module": "Conjectures.Goldbach.Tp18SeriesTail",
       "file": "lean/Conjectures/Goldbach/Tp18SeriesTail.lean",
+      "module": "Conjectures.Goldbach.Tp18SeriesTail",
       "track": "thin-prime-goldbach-exceptions",
       "route_source": "thin-prime-goldbach-exceptions"
     },
