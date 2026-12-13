@@ -1,0 +1,12 @@
+{
+  "id": "matrix-prime-determinants",
+  "title": {
+    "zh": "正整数矩阵的素行列式拆分",
+    "en": "Prime determinant decompositions of positive integer matrices"
+  },
+  "description": {
+    "zh": "研究二阶正整数矩阵何时能写成两个正整数矩阵之和，且两个加数的行列式均为正素数。",
+    "en": "Determine when a positive integer matrix of order two is a sum of two entrywise positive integer matrices with positive prime determinants."
+  },
+  "feeds": []
+}
