@@ -14,7 +14,10 @@
     "L-erdos-skolem-active-index",
     "L-erdos-skolem-common-index"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.Erdos.SkolemMergedTail",
+    "Conjectures.Erdos.SkolemCommonIndex"
+  ],
   "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L360-L386",
   "role": "target",
   "program": "foundation",
