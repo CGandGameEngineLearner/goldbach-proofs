@@ -34911,7 +34911,8 @@
           "L-erdos-merel-torsion-exact-image"
         ],
         "imports": [
-          "Conjectures.Erdos.MerelTorsionExactImage"
+          "Conjectures.Erdos.MerelTorsionExactImage",
+          "Conjectures.Erdos.MerelProjectorImage"
         ],
         "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1985-L2000",
         "role": "target",
@@ -35065,7 +35066,9 @@
           "L-erdos-merel-projector-base-change",
           "L-erdos-merel-projector-torsion"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.MerelProjectorBaseChange"
+        ],
         "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1985-L2000",
         "role": "target",
         "program": "foundation",
@@ -36414,8 +36417,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 20,
-        "module": "Conjectures.Erdos.Ms19FieldCost",
         "file": "lean/Conjectures/Erdos/Ms19FieldCost.lean",
+        "module": "Conjectures.Erdos.Ms19FieldCost",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -36460,8 +36463,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.Erdos.Ms19HeightDenominator",
         "file": "lean/Conjectures/Erdos/Ms19HeightDenominator.lean",
+        "module": "Conjectures.Erdos.Ms19HeightDenominator",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -36489,6 +36492,29 @@
         "route_source": "morton-silverman-1d"
       },
       {
+        "id": "L-erdos-ms19-height-polynomial",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ L : ℝ, 0 ≤ L → ∀ x : K,\n    Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ L →\n    ∃ P : Polynomial ℤ, P ≠ 0 ∧ P.natDegree ≤ D ∧\n      P.eval₂ (Int.castRingHom K) x = 0 ∧\n      ∀ j : ℕ, |(P.coeff j : ℝ)| ≤ (2 : ℝ)^D * Real.exp (D * L)",
+        "plain_statement": {
+          "zh": "§4 第五步 · 小高度点的整多项式。数域 K 次数至多 D，点 x 的绝对对数高度至多 L≥0。构造次数至多 D 的非零整系数消去多项式，各系数绝对值至多 2ᴰ exp(DL)。",
+          "en": "§4 step 5 · For x of absolute logarithmic height at most L≥0 in a number field of degree at most D, find a nonzero integral polynomial vanishing at x of degree at most D with coefficients bounded in modulus by 2ᴰ exp(DL)."
+        },
+        "brief": {
+          "zh": "论文证明补全，算术动力系统。第 8 页第五步取 L=bH₀。原文用本原极小多项式及 Mahler 测度，未单列引文。建议在 ℚ(x) 中令 e 为次数，证明首项绝对值乘各根模与 1 的较大者之积为 exp(eh(x))。通过初等对称和逐项估计，项数至多 2ᵉ。须证明绝对高度换域不变，含非整点的有限处贡献和 x=0。前一清分母界单独使用会损失指数。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ms19-height-polynomial → L-erdos-ms19-northcott-code\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §§1,3,4 → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L494-L499\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L275-L275\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cb7a1ac6f393973db1033722edb9914c8878828e/lean/Conjectures/Erdos/Ms19MahlerVandermondeDiscriminantAndNorthcottCount.lean#L89-L374\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L21-L39\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L546-L557\nMathlib · Height.logHeight₁_eq_logHeight, Polynomial.eval_map, Real.log_exp\nlean/Conjectures/Erdos/Ms19HeightPolynomial.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19HeightPolynomial : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ L : ℝ, 0 ≤ L → ∀ x : K,\n    Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ L →\n    ∃ P : Polynomial ℤ, P ≠ 0 ∧ P.natDegree ≤ D ∧\n      P.eval₂ (Int.castRingHom K) x = 0 ∧\n      ∀ j : ℕ, |(P.coeff j : ℝ)| ≤ (2 : ℝ)^D * Real.exp (D * L)\n)",
+          "en": "Arithmetic dynamics, complete the paper proof. p.8 step 5 takes L=bH₀ and uses the primitive minimal polynomial and Mahler measure without a separate citation. Suggested proof in ℚ(x) of degree e. Derive the leading modulus times the product of max(1,root modulus) as exp(eh(x)), including finite places and height invariance. Expand elementary symmetric sums with at most 2ᵉ terms. Include zero. Clearing denominators alone loses the exponent. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ms19-height-polynomial → L-erdos-ms19-northcott-code\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §§1,3,4 → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L494-L499\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L275-L275\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cb7a1ac6f393973db1033722edb9914c8878828e/lean/Conjectures/Erdos/Ms19MahlerVandermondeDiscriminantAndNorthcottCount.lean#L89-L374\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L21-L39\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L546-L557\nMathlib · Height.logHeight₁_eq_logHeight, Polynomial.eval_map, Real.log_exp\nlean/Conjectures/Erdos/Ms19HeightPolynomial.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19HeightPolynomial : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ L : ℝ, 0 ≤ L → ∀ x : K,\n    Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ L →\n    ∃ P : Polynomial ℤ, P ≠ 0 ∧ P.natDegree ≤ D ∧\n      P.eval₂ (Int.castRingHom K) x = 0 ∧\n      ∀ j : ℕ, |(P.coeff j : ℝ)| ≤ (2 : ℝ)^D * Real.exp (D * L)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L494-L499",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.Ms19HeightPolynomial",
+        "file": "lean/Conjectures/Erdos/Ms19HeightPolynomial.lean",
+        "track": "morton-silverman-1d",
+        "route_source": "morton-silverman-1d"
+      },
+      {
         "id": "L-erdos-ms19-height-upper",
         "statement": "by\n  classical\n  exact\n  ∀ (d : ℕ), 2 ≤ d → ∀ (K : Type) [Field K] [NumberField K],\n  let C := Fin 2 × Fin (d+1) → K\n  let lift : Option K → Fin 2 → K := fun x => Option.elim x ![1,0] (fun z => ![z,1])\n  let proj := fun v : Fin 2 → K => if v 1 = 0 then (none : Option K) else some (v 0 / v 1)\n  let eval := fun (A : C) (v : Fin 2 → K) (i : Fin 2) =>\n    ∑ j : Fin (d+1), A (i,j) * v 0 ^ j.val * v 1 ^ (d-j.val)\n  let good := fun A : C => ∀ x y : AlgebraicClosure K, x ≠ 0 ∨ y ≠ 0 →\n    ∃ i : Fin 2, (∑ j : Fin (d+1), algebraMap K (AlgebraicClosure K) (A (i,j)) *\n      x ^ j.val * y ^ (d-j.val)) ≠ 0\n  let act := fun (A : C) (x : Option K) => proj (eval A (lift x))\n  let h := fun x : Option K => Height.logHeight (lift x) / (Module.finrank ℚ K : ℝ)\n  let ht := fun A : C => Height.logHeight A / (Module.finrank ℚ K : ℝ)\n  ∀ F : C, good F →\n  let f := act F\n  ∀ x : Option K, h (f x) ≤ d * h x + ht F + Real.log (d+1 : ℝ)",
         "plain_statement": {
@@ -36508,6 +36534,54 @@
         "points_base": 19,
         "file": "lean/Conjectures/Erdos/Ms19HeightUpper.lean",
         "module": "Conjectures.Erdos.Ms19HeightUpper",
+        "track": "morton-silverman-1d",
+        "route_source": "morton-silverman-1d"
+      },
+      {
+        "id": "L-erdos-ms19-minimum-frame",
+        "statement": "by\n  classical\n  exact\n  ∀ d : ℕ, 2 ≤ d →\n  ∀ (K : Type) [Field K] [NumberField K],\n  let C := Fin 2 × Fin (d+1) → K\n  let lift : Option K → Fin 2 → K := fun x => Option.elim x ![1,0] (fun z => ![z,1])\n  let proj := fun v : Fin 2 → K => if v 1 = 0 then (none : Option K) else some (v 0 / v 1)\n  let eval := fun (A : C) (v : Fin 2 → K) (i : Fin 2) =>\n    ∑ j : Fin (d+1), A (i,j) * v 0 ^ j.val * v 1 ^ (d-j.val)\n  let good := fun A : C => ∀ x y : AlgebraicClosure K, x ≠ 0 ∨ y ≠ 0 →\n    ∃ i : Fin 2, (∑ j : Fin (d+1), algebraMap K (AlgebraicClosure K) (A (i,j)) *\n      x ^ j.val * y ^ (d-j.val)) ≠ 0\n  let act := fun (A : C) (x : Option K) => proj (eval A (lift x))\n  let h := fun x : Option K => Height.logHeight (lift x) / (Module.finrank ℚ K : ℝ)\n  let ht := fun A : C => Height.logHeight A / (Module.finrank ℚ K : ℝ)\n  ∀ F : C, good F →\n  let f := act F\n  let H := 1 + sInf {r : ℝ | ∃ G : C, good G ∧ ht G = r ∧\n    ∃ M : Matrix (Fin 2) (Fin 2) K, M.det ≠ 0 ∧\n    ∀ x : Option K, act G (proj (M.mulVec (lift x))) = proj (M.mulVec (lift (f x)))}\n  ∃ G : C, good G ∧ H = 1 + ht G ∧\n    ∃ M : Matrix (Fin 2) (Fin 2) K, M.det ≠ 0 ∧\n    ∀ x : Option K, act G (proj (M.mulVec (lift x))) = proj (M.mulVec (lift (f x)))",
+        "plain_statement": {
+          "zh": "§1 式 (1) · 极小坐标架。任意次数 d≥2 的无公共射影零点齐次对 F 在数域 K 上存在同样无基点的 K 共轭代表 G 和可逆换元矩阵，使 H 等于 1 加 G 的绝对系数高度。",
+          "en": "§1 (1) · Minimum frame. For every degree d≥2 basepoint-free homogeneous pair F over a number field K, attain H as one plus the absolute coefficient height of a basepoint-free K-conjugate G with an invertible matrix witnessing conjugacy."
+        },
+        "brief": {
+          "zh": "论文证明补全，算术动力系统。第 1 页式 (1) 至第 4 页第三节用 Northcott。中文稿第 18 行应限制共轭代表的系数高度，勿假设换元矩阵高度受限。建议用恒等矩阵证明非空，取非零系数归一化。由各处最大值控制每项比值高度，逐项用 Northcott 得到高度不超过原代表的有限归一化列表。取最小高度并核对原下确界。无需计算极小化子。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ms19-minimum-frame → L-erdos-ms19-small-points\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §§1,3,4 → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L64-L72\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L14-L18\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L243-L249\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L21-L39\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L546-L557\nMathlib · Height.logHeight_smul_eq_logHeight, Height.logHeight₁_eq_logHeight, Finset.exists_min_image, Northcott.finite_le\nlean/Conjectures/Erdos/Ms19MinimumFrame.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19MinimumFrame : (\nby\n  classical\n  exact\n  ∀ d : ℕ, 2 ≤ d →\n  ∀ (K : Type) [Field K] [NumberField K],\n  let C := Fin 2 × Fin (d+1) → K\n  let lift : Option K → Fin 2 → K := fun x => Option.elim x ![1,0] (fun z => ![z,1])\n  let proj := fun v : Fin 2 → K => if v 1 = 0 then (none : Option K) else some (v 0 / v 1)\n  let eval := fun (A : C) (v : Fin 2 → K) (i : Fin 2) =>\n    ∑ j : Fin (d+1), A (i,j) * v 0 ^ j.val * v 1 ^ (d-j.val)\n  let good := fun A : C => ∀ x y : AlgebraicClosure K, x ≠ 0 ∨ y ≠ 0 →\n    ∃ i : Fin 2, (∑ j : Fin (d+1), algebraMap K (AlgebraicClosure K) (A (i,j)) *\n      x ^ j.val * y ^ (d-j.val)) ≠ 0\n  let act := fun (A : C) (x : Option K) => proj (eval A (lift x))\n  let h := fun x : Option K => Height.logHeight (lift x) / (Module.finrank ℚ K : ℝ)\n  let ht := fun A : C => Height.logHeight A / (Module.finrank ℚ K : ℝ)\n  ∀ F : C, good F →\n  let f := act F\n  let H := 1 + sInf {r : ℝ | ∃ G : C, good G ∧ ht G = r ∧\n    ∃ M : Matrix (Fin 2) (Fin 2) K, M.det ≠ 0 ∧\n    ∀ x : Option K, act G (proj (M.mulVec (lift x))) = proj (M.mulVec (lift (f x)))}\n  ∃ G : C, good G ∧ H = 1 + ht G ∧\n    ∃ M : Matrix (Fin 2) (Fin 2) K, M.det ≠ 0 ∧\n    ∀ x : Option K, act G (proj (M.mulVec (lift x))) = proj (M.mulVec (lift (f x)))\n)",
+          "en": "Arithmetic dynamics, complete the paper proof. pp.1,4 (1) and §3 use Northcott. Bound conjugate coefficient heights, with no bound on the matrix despite line 18 of the notes. Suggest using the identity for nonemptiness and normalizing at a nonzero coefficient. Local maxima bound every ratio height. Northcott gives finitely many normalized lists below the original cap. Identify their minimum with the infimum. No effective minimizer required. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ms19-minimum-frame → L-erdos-ms19-small-points\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §§1,3,4 → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L64-L72\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L14-L18\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L243-L249\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L21-L39\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L546-L557\nMathlib · Height.logHeight_smul_eq_logHeight, Height.logHeight₁_eq_logHeight, Finset.exists_min_image, Northcott.finite_le\nlean/Conjectures/Erdos/Ms19MinimumFrame.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19MinimumFrame : (\nby\n  classical\n  exact\n  ∀ d : ℕ, 2 ≤ d →\n  ∀ (K : Type) [Field K] [NumberField K],\n  let C := Fin 2 × Fin (d+1) → K\n  let lift : Option K → Fin 2 → K := fun x => Option.elim x ![1,0] (fun z => ![z,1])\n  let proj := fun v : Fin 2 → K => if v 1 = 0 then (none : Option K) else some (v 0 / v 1)\n  let eval := fun (A : C) (v : Fin 2 → K) (i : Fin 2) =>\n    ∑ j : Fin (d+1), A (i,j) * v 0 ^ j.val * v 1 ^ (d-j.val)\n  let good := fun A : C => ∀ x y : AlgebraicClosure K, x ≠ 0 ∨ y ≠ 0 →\n    ∃ i : Fin 2, (∑ j : Fin (d+1), algebraMap K (AlgebraicClosure K) (A (i,j)) *\n      x ^ j.val * y ^ (d-j.val)) ≠ 0\n  let act := fun (A : C) (x : Option K) => proj (eval A (lift x))\n  let h := fun x : Option K => Height.logHeight (lift x) / (Module.finrank ℚ K : ℝ)\n  let ht := fun A : C => Height.logHeight A / (Module.finrank ℚ K : ℝ)\n  ∀ F : C, good F →\n  let f := act F\n  let H := 1 + sInf {r : ℝ | ∃ G : C, good G ∧ ht G = r ∧\n    ∃ M : Matrix (Fin 2) (Fin 2) K, M.det ≠ 0 ∧\n    ∀ x : Option K, act G (proj (M.mulVec (lift x))) = proj (M.mulVec (lift (f x)))}\n  ∃ G : C, good G ∧ H = 1 + ht G ∧\n    ∃ M : Matrix (Fin 2) (Fin 2) K, M.det ≠ 0 ∧\n    ∀ x : Option K, act G (proj (M.mulVec (lift x))) = proj (M.mulVec (lift (f x)))\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L64-L72",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 18,
+        "module": "Conjectures.Erdos.Ms19MinimumFrame",
+        "file": "lean/Conjectures/Erdos/Ms19MinimumFrame.lean",
+        "track": "morton-silverman-1d",
+        "route_source": "morton-silverman-1d"
+      },
+      {
+        "id": "L-erdos-ms19-northcott-code",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ L : ℝ, 0 ≤ L → ∀ U : ℕ, (2 : ℝ)^D * Real.exp (D * L) < (U : ℝ) →\n    ∀ S : Finset (Option K),\n    (∀ x : K, some x ∈ S → Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ L) →\n    Nonempty (↥S ↪ Option ((Fin (D + 1) → Fin (2 * U + 1)) × Fin D))",
+        "plain_statement": {
+          "zh": "§4 第五步 · Northcott 编码。数域次数至多 D，有限射影点集的有限坐标高度至多 L≥0，整数 U 严格超过 2ᴰ exp(DL)。构造单射到 D+1 项系数表与根序号的组合，另留无穷远点。",
+          "en": "§4 step 5 · Encode any finite projective set over a number field of degree at most D with affine heights at most L≥0. For integer U above 2ᴰ exp(DL), inject into lists of D+1 coefficients in [−U,U] paired with a root index below D, plus infinity."
+        },
+        "brief": {
+          "zh": "论文证明补全，算术动力系统。第 8 页第五步补零并排除零多项式。建议为每个有限点选前题多项式，平移系数至 0 至 2U。由表恢复多项式，在 K 中对不同根固定编号，次数界确保够用。编号须仅依赖多项式。无穷远单独编码。旧计数模块假定单射，本题须构造，得到 1+D(2U+1)^(D+1) 的界。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-ms19-height-polynomial → L-erdos-ms19-northcott-code → L-erdos-ms19-small-points\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §§1,3,4 → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L494-L499\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L275-L275\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cb7a1ac6f393973db1033722edb9914c8878828e/lean/Conjectures/Erdos/Ms19MahlerVandermondeDiscriminantAndNorthcottCount.lean#L89-L374\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L21-L39\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L546-L557\nMathlib · Polynomial.card_roots', Polynomial.mem_roots, Polynomial.coeff_eq_zero_of_natDegree_lt\nlean/Conjectures/Erdos/Ms19NorthcottCode.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19NorthcottCode : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ L : ℝ, 0 ≤ L → ∀ U : ℕ, (2 : ℝ)^D * Real.exp (D * L) < (U : ℝ) →\n    ∀ S : Finset (Option K),\n    (∀ x : K, some x ∈ S → Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ L) →\n    Nonempty (↥S ↪ Option ((Fin (D + 1) → Fin (2 * U + 1)) × Fin D))\n)",
+          "en": "Arithmetic dynamics, complete the paper proof. p.8 step 5 pads by zeros and excludes the zero polynomial. Suggest choosing the preceding witness per affine point and shifting coefficients by U. Recover the polynomial from its padded coefficients. Index distinct K-roots once per polynomial using its degree bound, reserving none for infinity. Construct the injection assumed in the earlier count to obtain 1+D(2U+1)^(D+1). Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-ms19-height-polynomial → L-erdos-ms19-northcott-code → L-erdos-ms19-small-points\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §§1,3,4 → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L494-L499\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L275-L275\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cb7a1ac6f393973db1033722edb9914c8878828e/lean/Conjectures/Erdos/Ms19MahlerVandermondeDiscriminantAndNorthcottCount.lean#L89-L374\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L21-L39\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L546-L557\nMathlib · Polynomial.card_roots', Polynomial.mem_roots, Polynomial.coeff_eq_zero_of_natDegree_lt\nlean/Conjectures/Erdos/Ms19NorthcottCode.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19NorthcottCode : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ L : ℝ, 0 ≤ L → ∀ U : ℕ, (2 : ℝ)^D * Real.exp (D * L) < (U : ℝ) →\n    ∀ S : Finset (Option K),\n    (∀ x : K, some x ∈ S → Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ L) →\n    Nonempty (↥S ↪ Option ((Fin (D + 1) → Fin (2 * U + 1)) × Fin D))\n)"
+        },
+        "depends_on": [
+          "L-erdos-ms19-height-polynomial"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L494-L499",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "module": "Conjectures.Erdos.Ms19NorthcottCode",
+        "file": "lean/Conjectures/Erdos/Ms19NorthcottCode.lean",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -36581,8 +36655,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.Erdos.Ms19ShortGenerators",
         "file": "lean/Conjectures/Erdos/Ms19ShortGenerators.lean",
+        "module": "Conjectures.Erdos.Ms19ShortGenerators",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -49135,9 +49209,27 @@
             "route_source": "morton-silverman-1d"
           },
           {
+            "id": "L-erdos-ms19-height-polynomial",
+            "zh": "§4 第五步 · 小高度点的整多项式。数域 K 次数至多 D，点 x 的绝对对数高度至多 L≥0。构造次数至多 D 的非零整系数消去多项式，各系数绝对值至多 2ᴰ exp(DL)。",
+            "en": "§4 step 5 · For x of absolute logarithmic height at most L≥0 in a number field of degree at most D, find a nonzero integral polynomial vanishing at x of degree at most D with coefficients bounded in modulus by 2ᴰ exp(DL).",
+            "route_source": "morton-silverman-1d"
+          },
+          {
             "id": "L-erdos-ms19-height-upper",
             "zh": "引理 2 · 数域高度上界。任意 d≥2、数域 K、代数闭包上无公共射影零点的二元 d 次齐次对 F，对每个 K 有理点（含无穷远点）证明 h(fx)≤dh(x)+h(F)+log(d+1)。使用除以数域次数的绝对对数高度。",
             "en": "Lemma 2 · Upper height estimate. For every d≥2, number field K and pair of binary forms of degree d without common projective zero over the algebraic closure, prove h(fx)≤dh(x)+h(F)+log(d+1) for every rational point including infinity, using absolute logarithmic heights.",
+            "route_source": "morton-silverman-1d"
+          },
+          {
+            "id": "L-erdos-ms19-minimum-frame",
+            "zh": "§1 式 (1) · 极小坐标架。任意次数 d≥2 的无公共射影零点齐次对 F 在数域 K 上存在同样无基点的 K 共轭代表 G 和可逆换元矩阵，使 H 等于 1 加 G 的绝对系数高度。",
+            "en": "§1 (1) · Minimum frame. For every degree d≥2 basepoint-free homogeneous pair F over a number field K, attain H as one plus the absolute coefficient height of a basepoint-free K-conjugate G with an invertible matrix witnessing conjugacy.",
+            "route_source": "morton-silverman-1d"
+          },
+          {
+            "id": "L-erdos-ms19-northcott-code",
+            "zh": "§4 第五步 · Northcott 编码。数域次数至多 D，有限射影点集的有限坐标高度至多 L≥0，整数 U 严格超过 2ᴰ exp(DL)。构造单射到 D+1 项系数表与根序号的组合，另留无穷远点。",
+            "en": "§4 step 5 · Encode any finite projective set over a number field of degree at most D with affine heights at most L≥0. For integer U above 2ᴰ exp(DL), inject into lists of D+1 coefficients in [−U,U] paired with a root index below D, plus infinity.",
             "route_source": "morton-silverman-1d"
           },
           {

@@ -15,7 +15,8 @@
     "L-erdos-merel-torsion-exact-image"
   ],
   "imports": [
-    "Conjectures.Erdos.MerelTorsionExactImage"
+    "Conjectures.Erdos.MerelTorsionExactImage",
+    "Conjectures.Erdos.MerelProjectorImage"
   ],
   "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1985-L2000",
   "role": "target",
