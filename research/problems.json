@@ -34370,6 +34370,79 @@
         "route_source": "all-g-merel"
       },
       {
+        "id": "L-erdos-merel-geometric-torsion",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    let q : O := CategoryTheory.Over.mk (AlgebraicGeometry.Spec.map\n      (CommRingCat.ofHom (algebraMap K (AlgebraicClosure K))))\n    letI : AddCommGroup (H q X) := G q\n    Set.encard {x : H q X | n • x = 0} = ((n ^ (2*g) : ℕ) : ENat)",
+        "plain_statement": {
+          "zh": "定理 6.6 几何核。对每个数域上的任意正维阿贝尔簇和 n≥1，证明代数闭包上的 n 扭点恰有 n 的 2g 次方个。以点函子的自然交换群律表示簇。",
+          "en": "Theorem 6.6, geometric kernel. For every positive-dimensional abelian variety over a number field and n≥1, prove that exactly n to the power 2g geometric points are killed by n. Use the natural abelian group law on the point functor."
+        },
+        "brief": {
+          "zh": "外部工具移植。按 Stacks 39.9.8–9 将自然群律表示为态射。用对称充足线丛的拉回算乘 n 的次数，并证有限平坦、特征零下 étale。识别零纤维的几何点。不得把核阶作为参数。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-merel-geometric-torsion → L-erdos-merel-rational-kernel\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1970-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nStacks Project §39.9 · https://stacks.math.columbia.edu/tag/0BF9\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nMathlib · AlgebraicGeometry.Spec.map\nlean/Conjectures/Erdos/MerelGeometricTorsion.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelGeometricTorsion : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    let q : O := CategoryTheory.Over.mk (AlgebraicGeometry.Spec.map\n      (CommRingCat.ofHom (algebraMap K (AlgebraicClosure K))))\n    letI : AddCommGroup (H q X) := G q\n    Set.encard {x : H q X | n • x = 0} = ((n ^ (2*g) : ℕ) : ENat)\n)",
+          "en": "Port Stacks 39.9.8–9. Represent the natural law by morphisms. Pull back a symmetric ample bundle to compute the degree of multiplication by n, prove finite flatness and étaleness in characteristic zero, and identify geometric points of the zero fibre. Do not assume the order. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-merel-geometric-torsion → L-erdos-merel-rational-kernel\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1970-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nStacks Project §39.9 · https://stacks.math.columbia.edu/tag/0BF9\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nMathlib · AlgebraicGeometry.Spec.map\nlean/Conjectures/Erdos/MerelGeometricTorsion.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelGeometricTorsion : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    let q : O := CategoryTheory.Over.mk (AlgebraicGeometry.Spec.map\n      (CommRingCat.ofHom (algebraMap K (AlgebraicClosure K))))\n    letI : AddCommGroup (H q X) := G q\n    Set.encard {x : H q X | n • x = 0} = ((n ^ (2*g) : ℕ) : ENat)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1970-L1978",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "file": "lean/Conjectures/Erdos/MerelGeometricTorsion.lean",
+        "module": "Conjectures.Erdos.MerelGeometricTorsion",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
+        "id": "L-erdos-merel-lattice-descent",
+        "statement": "by\n  classical\n  exact\n    ∀ (Γ M : Type) [Group Γ] [AddCommGroup M] [Module ℤ M]\n      [Module.Free ℤ M] [Module.Finite ℤ M] (ρ : Γ →* (M ≃ₗ[ℤ] M)),\n    (Set.range ρ).Finite →\n    ∀ γ : Γ, (∀ x : M, ∃ y : M, ρ γ x - x = (3 : ℤ) • y) → ρ γ = 1",
+        "plain_statement": {
+          "zh": "Silverberg 下降的格步骤。任意有限秩自由整格及有限像群作用，每个模三逐点平凡的作用元素在原格上就是恒等。作用群本身可无限。",
+          "en": "Lattice step in Silverberg descent. For a finite-image action on a finite rank free integral lattice, every element acting trivially modulo three acts identically. The acting group may be infinite."
+        },
+        "brief": {
+          "zh": "从像有限得到矩阵有限阶。选整基，逐列把差写成三的倍数，调用已验收的整数矩阵引理再由基外延。自同态差经乘三分解仍需几何证明。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-merel-lattice-descent → L-erdos-merel-all-dimensions\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1898-L1909\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nL-erdos-merel2d-minkowski-mod5-and-local-torsion-bound\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ca6394dabcc47eab9085e214bb4e40a751f25c92/lean/Conjectures/Erdos/Merel2dMinkowskiMod5AndLocalTorsionBound.lean#L240-L249\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L2501-L2503\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L595-L611\nMathlib · LinearMap.toMatrix\nlean/Conjectures/Erdos/MerelLatticeDescent.lean\nimport Mathlib\nimport Conjectures.Erdos.Merel2dMinkowskiMod5AndLocalTorsionBound\ntheorem Conjectures.Erdos.MerelLatticeDescent : (\nby\n  classical\n  exact\n    ∀ (Γ M : Type) [Group Γ] [AddCommGroup M] [Module ℤ M]\n      [Module.Free ℤ M] [Module.Finite ℤ M] (ρ : Γ →* (M ≃ₗ[ℤ] M)),\n    (Set.range ρ).Finite →\n    ∀ γ : Γ, (∀ x : M, ∃ y : M, ρ γ x - x = (3 : ℤ) • y) → ρ γ = 1\n)",
+          "en": "Finite image gives finite order. Choose an integral basis and take coordinates of the difference columnwise. Apply the verified integral matrix lemma and basis extensionality. Geometric factorization through multiplication by three remains separate. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-merel-lattice-descent → L-erdos-merel-all-dimensions\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1898-L1909\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nL-erdos-merel2d-minkowski-mod5-and-local-torsion-bound\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ca6394dabcc47eab9085e214bb4e40a751f25c92/lean/Conjectures/Erdos/Merel2dMinkowskiMod5AndLocalTorsionBound.lean#L240-L249\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L2501-L2503\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L595-L611\nMathlib · LinearMap.toMatrix\nlean/Conjectures/Erdos/MerelLatticeDescent.lean\nimport Mathlib\nimport Conjectures.Erdos.Merel2dMinkowskiMod5AndLocalTorsionBound\ntheorem Conjectures.Erdos.MerelLatticeDescent : (\nby\n  classical\n  exact\n    ∀ (Γ M : Type) [Group Γ] [AddCommGroup M] [Module ℤ M]\n      [Module.Free ℤ M] [Module.Finite ℤ M] (ρ : Γ →* (M ≃ₗ[ℤ] M)),\n    (Set.range ρ).Finite →\n    ∀ γ : Γ, (∀ x : M, ∃ y : M, ρ γ x - x = (3 : ℤ) • y) → ρ γ = 1\n)"
+        },
+        "depends_on": [],
+        "imports": [
+          "Conjectures.Erdos.Merel2dMinkowskiMod5AndLocalTorsionBound"
+        ],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1898-L1909",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 18,
+        "file": "lean/Conjectures/Erdos/MerelLatticeDescent.lean",
+        "module": "Conjectures.Erdos.MerelLatticeDescent",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
+        "id": "L-erdos-merel-level-field-degree",
+        "statement": "by\n  classical\n  exact\n    ∀ (K L : Type) [Field K] [Field L] [NumberField K] [NumberField L]\n      [Algebra K L] [IsGalois K L] (p m : ℕ) [Fact (Nat.Prime p)], 1 ≤ m →\n    ∀ ρ : (L ≃ₐ[K] L) →* Matrix.GeneralLinearGroup (Fin m) (ZMod p),\n    let k := IntermediateField.fixedField ρ.ker\n    Module.finrank ℚ k ∣ Module.finrank ℚ K * ∏ i : Fin m, (p^m - p^(i : ℕ))",
+        "plain_statement": {
+          "zh": "层结构域次数。任意数域有限 Galois 扩张和 m 维模素数表示，证明核的固定域绝对次数整除基域次数与一般线性群阶公式的乘积。用于三阶、五阶层结构。",
+          "en": "Level-field degree. For any finite Galois extension of number fields and m-dimensional representation modulo a prime, prove that the absolute degree of the field fixed by the kernel divides the base degree times the explicit linear group order. Apply at levels three and five."
+        },
+        "brief": {
+          "zh": "用 Galois 对应和塔公式消去核的阶。商群同构于像，对像用 Lagrange 定理，导入已有群阶公式。此步从给定表示开始，构造扭点表示另列。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-merel-level-field-degree → L-erdos-merel-all-dimensions\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1898-L1915\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nL-erdos-ms15-gl-fq-cardinality-adelic-coset-index-and-zarhin-mass\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/f8399f59a81724bd1d8fad048f7229b4203838ab/lean/Conjectures/Erdos/Ms15GlFqCardinalityAdelicCosetIndexAndZarhinMass.lean#L3-L8\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L2501-L2503\nMathlib · IntermediateField.finrank_fixedField_eq_card\nlean/Conjectures/Erdos/MerelLevelFieldDegree.lean\nimport Mathlib\nimport Conjectures.Erdos.Ms15GlFqCardinalityAdelicCosetIndexAndZarhinMass\ntheorem Conjectures.Erdos.MerelLevelFieldDegree : (\nby\n  classical\n  exact\n    ∀ (K L : Type) [Field K] [Field L] [NumberField K] [NumberField L]\n      [Algebra K L] [IsGalois K L] (p m : ℕ) [Fact (Nat.Prime p)], 1 ≤ m →\n    ∀ ρ : (L ≃ₐ[K] L) →* Matrix.GeneralLinearGroup (Fin m) (ZMod p),\n    let k := IntermediateField.fixedField ρ.ker\n    Module.finrank ℚ k ∣ Module.finrank ℚ K * ∏ i : Fin m, (p^m - p^(i : ℕ))\n)",
+          "en": "Use Galois correspondence and tower degrees to cancel the kernel order. Identify the quotient with the image and apply Lagrange and the verified group order. Constructing the torsion representation is separate. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-merel-level-field-degree → L-erdos-merel-all-dimensions\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1898-L1915\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nL-erdos-ms15-gl-fq-cardinality-adelic-coset-index-and-zarhin-mass\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/f8399f59a81724bd1d8fad048f7229b4203838ab/lean/Conjectures/Erdos/Ms15GlFqCardinalityAdelicCosetIndexAndZarhinMass.lean#L3-L8\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L2501-L2503\nMathlib · IntermediateField.finrank_fixedField_eq_card\nlean/Conjectures/Erdos/MerelLevelFieldDegree.lean\nimport Mathlib\nimport Conjectures.Erdos.Ms15GlFqCardinalityAdelicCosetIndexAndZarhinMass\ntheorem Conjectures.Erdos.MerelLevelFieldDegree : (\nby\n  classical\n  exact\n    ∀ (K L : Type) [Field K] [Field L] [NumberField K] [NumberField L]\n      [Algebra K L] [IsGalois K L] (p m : ℕ) [Fact (Nat.Prime p)], 1 ≤ m →\n    ∀ ρ : (L ≃ₐ[K] L) →* Matrix.GeneralLinearGroup (Fin m) (ZMod p),\n    let k := IntermediateField.fixedField ρ.ker\n    Module.finrank ℚ k ∣ Module.finrank ℚ K * ∏ i : Fin m, (p^m - p^(i : ℕ))\n)"
+        },
+        "depends_on": [],
+        "imports": [
+          "Conjectures.Erdos.Ms15GlFqCardinalityAdelicCosetIndexAndZarhinMass"
+        ],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1898-L1915",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 18,
+        "file": "lean/Conjectures/Erdos/MerelLevelFieldDegree.lean",
+        "module": "Conjectures.Erdos.MerelLevelFieldDegree",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
         "id": "L-erdos-merel-matrix-unit-rows",
         "statement": "∀ (m : ℕ) [NeZero m] (V : Type) [AddCommGroup V] (L : AddSubgroup (Fin m → V)), (∀ x ∈ L, ∀ i j : Fin m, Pi.single i (x j) ∈ L) → ∃ N : AddSubgroup V, L = AddSubgroup.pi Set.univ (fun _ => N)",
         "plain_statement": {
@@ -34388,6 +34461,54 @@
         "points_base": 4,
         "file": "lean/Conjectures/Erdos/MerelMatrixUnitRows.lean",
         "module": "Conjectures.Erdos.MerelMatrixUnitRows",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
+        "id": "L-erdos-merel-rational-kernel",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H pt X) := G pt\n    Set.encard {x : H pt X | n • x = 0} ≤ ((n ^ (2*g) : ℕ) : ENat)",
+        "plain_statement": {
+          "zh": "定理 6.6 有理核。任意数域上 g≥1 维阿贝尔簇及 n≥1，证明 K 有理 n 扭点至多 n 的 2g 次方个。该估计供统一指数转基数使用。",
+          "en": "Theorem 6.6, rational kernel. For every g-dimensional abelian variety over a number field K and g,n≥1 bound the number of K-rational n-torsion points by n to the power 2g. This converts a uniform exponent into a cardinality bound."
+        },
+        "brief": {
+          "zh": "沿代数闭包的谱到基点预合成，以自然性证明保持倍点。用域嵌入的忠实平坦下降或仿射图证明点映射单射，限制到核后用前题。勿假定所有几何点都在 K 上。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-merel-geometric-torsion → L-erdos-merel-rational-kernel → L-erdos-merel-all-dimensions\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1970-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nStacks Project §39.9 · https://stacks.math.columbia.edu/tag/0BF9\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nMathlib · Set.encard_le_encard_of_injOn\nlean/Conjectures/Erdos/MerelRationalKernel.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelRationalKernel : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H pt X) := G pt\n    Set.encard {x : H pt X | n • x = 0} ≤ ((n ^ (2*g) : ℕ) : ENat)\n)",
+          "en": "Precompose with the spectrum of the algebraic closure. Use naturality for multiples and faithful flatness or affine charts for injectivity. Restrict to the kernel and invoke the geometric count. Descent of every geometric point is unnecessary. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-merel-geometric-torsion → L-erdos-merel-rational-kernel → L-erdos-merel-all-dimensions\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1970-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nStacks Project §39.9 · https://stacks.math.columbia.edu/tag/0BF9\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nMathlib · Set.encard_le_encard_of_injOn\nlean/Conjectures/Erdos/MerelRationalKernel.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelRationalKernel : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H pt X) := G pt\n    Set.encard {x : H pt X | n • x = 0} ≤ ((n ^ (2*g) : ℕ) : ENat)\n)"
+        },
+        "depends_on": [
+          "L-erdos-merel-geometric-torsion"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1970-L1978",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "file": "lean/Conjectures/Erdos/MerelRationalKernel.lean",
+        "module": "Conjectures.Erdos.MerelRationalKernel",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
+        "id": "L-erdos-merel-toric-action",
+        "statement": "by\n  classical\n  exact\n    ∀ (D V : Type) [DivisionRing D] [Algebra ℚ D] [FiniteDimensional ℚ D]\n      [AddCommGroup V] [Module ℚ V] [FiniteDimensional ℚ V],\n    ∀ φ : MulOpposite D →ₐ[ℚ] Module.End ℚ V,\n    Module.finrank ℚ D ∣ Module.finrank ℚ V",
+        "plain_statement": {
+          "zh": "引理 6.5 环面秩。任意有限维有理除代数 D 的反代数通过含幺代数同态作用在有限维有理空间 V 上，证明 D 的有理维数整除 V 的有理维数。允许零空间和非交换乘法。",
+          "en": "Lemma 6.5, toric rank. For any finite-dimensional rational division algebra D whose opposite acts by a unital algebra map on a finite-dimensional rational vector space V, prove the rational dimension of D divides that of V. Include zero V and noncommutative D."
+        },
+        "brief": {
+          "zh": "由同态构造反代数上的左模，以保标量性核对有理数标量塔。使用除环上的自由基及维数乘法，最后用取反线性等价。几何作用来源并未假设为整除性。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-merel-toric-action → L-erdos-merel-all-dimensions\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1920-L1946\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MaximalCMAndInduction.lean#L66-L110\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L421-L425\nMathlib · Module.finrank_mul_finrank\nlean/Conjectures/Erdos/MerelToricAction.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelToricAction : (\nby\n  classical\n  exact\n    ∀ (D V : Type) [DivisionRing D] [Algebra ℚ D] [FiniteDimensional ℚ D]\n      [AddCommGroup V] [Module ℚ V] [FiniteDimensional ℚ V],\n    ∀ φ : MulOpposite D →ₐ[ℚ] Module.End ℚ V,\n    Module.finrank ℚ D ∣ Module.finrank ℚ V\n)",
+          "en": "Use the map to define a left module over the opposite. Check scalar compatibility, use a division-ring basis and tower dimensions, then identify opposite dimensions. Constructing the geometric action remains separate. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-merel-toric-action → L-erdos-merel-all-dimensions\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1920-L1946\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MaximalCMAndInduction.lean#L66-L110\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L421-L425\nMathlib · Module.finrank_mul_finrank\nlean/Conjectures/Erdos/MerelToricAction.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelToricAction : (\nby\n  classical\n  exact\n    ∀ (D V : Type) [DivisionRing D] [Algebra ℚ D] [FiniteDimensional ℚ D]\n      [AddCommGroup V] [Module ℚ V] [FiniteDimensional ℚ V],\n    ∀ φ : MulOpposite D →ₐ[ℚ] Module.End ℚ V,\n    Module.finrank ℚ D ∣ Module.finrank ℚ V\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1920-L1946",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 18,
+        "file": "lean/Conjectures/Erdos/MerelToricAction.lean",
+        "module": "Conjectures.Erdos.MerelToricAction",
         "track": "all-g-merel",
         "route_source": "all-g-merel"
       },
@@ -34411,6 +34532,29 @@
         "points_base": 5,
         "file": "lean/Conjectures/Erdos/MerelTorsionExactImage.lean",
         "module": "Conjectures.Erdos.MerelTorsionExactImage",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
+        "id": "L-erdos-merel-two-reductions",
+        "statement": "by\n  classical\n  exact\n    ∀ (G H J : Type) [AddCommGroup G] [AddCommGroup H] [AddCommGroup J]\n      [Finite H] [Finite J] (f : G →+ H) (h : G →+ J),\n    (∀ x, IsOfFinAddOrder x → Nat.Coprime (addOrderOf x) 2 → f x = 0 → x = 0) →\n    (∀ x, IsOfFinAddOrder x → Nat.Coprime (addOrderOf x) 3 → h x = 0 → x = 0) →\n    Set.encard {x : G | IsOfFinAddOrder x} ≤ ((Nat.card H * Nat.card J : ℕ) : ENat)",
+        "plain_statement": {
+          "zh": "引理 6.5 两处约化。交换群映至两个有限交换群，两个核分别无阶与 2、3 互素的非零扭点。证明原群扭点数至多两目标群阶之积，不预设扭子群有限。",
+          "en": "Lemma 6.5, two reductions. Two homomorphisms to finite abelian groups kill no nonzero torsion of order prime to 2 and 3 respectively. Bound the torsion cardinality by the product of target orders without assuming finiteness of the torsion subgroup."
+        },
+        "brief": {
+          "zh": "对共同核中有限阶元素分离阶的 2 幂部分，先用第一映射消去奇数部分，再用第二映射。对差应用，得扭点到直积的单射。有限 étale 特化单射属于上游输入。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-merel-two-reductions → L-erdos-merel-all-dimensions\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1952-L1964\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MaximalCMAndInduction.lean#L66-L110\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L421-L425\nClark–Xarles · https://www.cambridge.org/core/product/identifier/S0008414X00019647/type/journal_article\nMathlib · addOrderOf_dvd_iff_nsmul_eq_zero\nlean/Conjectures/Erdos/MerelTwoReductions.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelTwoReductions : (\nby\n  classical\n  exact\n    ∀ (G H J : Type) [AddCommGroup G] [AddCommGroup H] [AddCommGroup J]\n      [Finite H] [Finite J] (f : G →+ H) (h : G →+ J),\n    (∀ x, IsOfFinAddOrder x → Nat.Coprime (addOrderOf x) 2 → f x = 0 → x = 0) →\n    (∀ x, IsOfFinAddOrder x → Nat.Coprime (addOrderOf x) 3 → h x = 0 → x = 0) →\n    Set.encard {x : G | IsOfFinAddOrder x} ≤ ((Nat.card H * Nat.card J : ℕ) : ENat)\n)",
+          "en": "Split the order of a torsion element in both kernels into a power of two and an odd part. Use the first map to remove the odd part and the second to finish. Apply to differences to inject into the product. Prime-to-characteristic specialization remains an input. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-merel-two-reductions → L-erdos-merel-all-dimensions\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1952-L1964\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MaximalCMAndInduction.lean#L66-L110\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L421-L425\nClark–Xarles · https://www.cambridge.org/core/product/identifier/S0008414X00019647/type/journal_article\nMathlib · addOrderOf_dvd_iff_nsmul_eq_zero\nlean/Conjectures/Erdos/MerelTwoReductions.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelTwoReductions : (\nby\n  classical\n  exact\n    ∀ (G H J : Type) [AddCommGroup G] [AddCommGroup H] [AddCommGroup J]\n      [Finite H] [Finite J] (f : G →+ H) (h : G →+ J),\n    (∀ x, IsOfFinAddOrder x → Nat.Coprime (addOrderOf x) 2 → f x = 0 → x = 0) →\n    (∀ x, IsOfFinAddOrder x → Nat.Coprime (addOrderOf x) 3 → h x = 0 → x = 0) →\n    Set.encard {x : G | IsOfFinAddOrder x} ≤ ((Nat.card H * Nat.card J : ℕ) : ENat)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1952-L1964",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 18,
+        "file": "lean/Conjectures/Erdos/MerelTwoReductions.lean",
+        "module": "Conjectures.Erdos.MerelTwoReductions",
         "track": "all-g-merel",
         "route_source": "all-g-merel"
       },
@@ -34764,7 +34908,8 @@
           "L-erdos-skolem-radical-lift"
         ],
         "imports": [
-          "Conjectures.Erdos.SkolemRadicalLift"
+          "Conjectures.Erdos.SkolemRadicalLift",
+          "Conjectures.Erdos.SkolemDifferentDivisibility"
         ],
         "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L463-L469",
         "role": "lemma",
@@ -35046,8 +35191,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 19,
-        "module": "Conjectures.Erdos.Ms19ContactVector",
         "file": "lean/Conjectures/Erdos/Ms19ContactVector.lean",
+        "module": "Conjectures.Erdos.Ms19ContactVector",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -35075,8 +35220,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 20,
-        "module": "Conjectures.Erdos.Ms19CountExtension",
         "file": "lean/Conjectures/Erdos/Ms19CountExtension.lean",
+        "module": "Conjectures.Erdos.Ms19CountExtension",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -35098,8 +35243,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 18,
-        "module": "Conjectures.Erdos.Ms19GeneratedField",
         "file": "lean/Conjectures/Erdos/Ms19GeneratedField.lean",
+        "module": "Conjectures.Erdos.Ms19GeneratedField",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -35192,8 +35337,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 56,
-        "module": "Conjectures.Erdos.Ms19SegreVojtaInput",
         "file": "lean/Conjectures/Erdos/Ms19SegreVojtaInput.lean",
+        "module": "Conjectures.Erdos.Ms19SegreVojtaInput",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -46811,15 +46956,51 @@
             "route_source": "all-g-merel"
           },
           {
+            "id": "L-erdos-merel-geometric-torsion",
+            "zh": "定理 6.6 几何核。对每个数域上的任意正维阿贝尔簇和 n≥1，证明代数闭包上的 n 扭点恰有 n 的 2g 次方个。以点函子的自然交换群律表示簇。",
+            "en": "Theorem 6.6, geometric kernel. For every positive-dimensional abelian variety over a number field and n≥1, prove that exactly n to the power 2g geometric points are killed by n. Use the natural abelian group law on the point functor.",
+            "route_source": "all-g-merel"
+          },
+          {
+            "id": "L-erdos-merel-lattice-descent",
+            "zh": "Silverberg 下降的格步骤。任意有限秩自由整格及有限像群作用，每个模三逐点平凡的作用元素在原格上就是恒等。作用群本身可无限。",
+            "en": "Lattice step in Silverberg descent. For a finite-image action on a finite rank free integral lattice, every element acting trivially modulo three acts identically. The acting group may be infinite.",
+            "route_source": "all-g-merel"
+          },
+          {
+            "id": "L-erdos-merel-level-field-degree",
+            "zh": "层结构域次数。任意数域有限 Galois 扩张和 m 维模素数表示，证明核的固定域绝对次数整除基域次数与一般线性群阶公式的乘积。用于三阶、五阶层结构。",
+            "en": "Level-field degree. For any finite Galois extension of number fields and m-dimensional representation modulo a prime, prove that the absolute degree of the field fixed by the kernel divides the base degree times the explicit linear group order. Apply at levels three and five.",
+            "route_source": "all-g-merel"
+          },
+          {
             "id": "L-erdos-merel-matrix-unit-rows",
             "zh": "引理 5.3 · 矩阵单位不变的加法子群分解为相同行的直积 · 任取正整数 m、加法交换群 V 和 V 的 m 重直积的加法子群 L。若把任一成员的任一行单独移至任一位置并将其余行置零仍在 L，证明存在同一子群 N 使 L 等于 N 的 m 重直积。",
             "en": "Lemma 5.3 · A subgroup stable under matrix units is a product of identical rows · For any positive m, abelian group V and additive subgroup L of V to the mth power, assume any single row of a member can be placed at any position with zeros elsewhere in L. Prove L is the product of m copies of one subgroup N.",
             "route_source": "all-g-merel"
           },
           {
+            "id": "L-erdos-merel-rational-kernel",
+            "zh": "定理 6.6 有理核。任意数域上 g≥1 维阿贝尔簇及 n≥1，证明 K 有理 n 扭点至多 n 的 2g 次方个。该估计供统一指数转基数使用。",
+            "en": "Theorem 6.6, rational kernel. For every g-dimensional abelian variety over a number field K and g,n≥1 bound the number of K-rational n-torsion points by n to the power 2g. This converts a uniform exponent into a cardinality bound.",
+            "route_source": "all-g-merel"
+          },
+          {
+            "id": "L-erdos-merel-toric-action",
+            "zh": "引理 6.5 环面秩。任意有限维有理除代数 D 的反代数通过含幺代数同态作用在有限维有理空间 V 上，证明 D 的有理维数整除 V 的有理维数。允许零空间和非交换乘法。",
+            "en": "Lemma 6.5, toric rank. For any finite-dimensional rational division algebra D whose opposite acts by a unital algebra map on a finite-dimensional rational vector space V, prove the rational dimension of D divides that of V. Include zero V and noncommutative D.",
+            "route_source": "all-g-merel"
+          },
+          {
             "id": "L-erdos-merel-torsion-exact-image",
             "zh": "定理 6.6 非单情形 · 扭子群短正合列计数。任意交换加法群同态 f，令 T 为定义域的扭子群。若核在 T 中至多 a 元、T 的像至多 b 元，证明 T 至多 ab 元。无需环境群有限。",
             "en": "Theorem 6.6, nonsimple case · Counting torsion in an exact sequence. For any additive homomorphism of abelian groups let T be torsion in the domain. If its intersection with the kernel has at most a elements and its image at most b, prove that T has at most ab elements, without assuming finite ambient groups.",
+            "route_source": "all-g-merel"
+          },
+          {
+            "id": "L-erdos-merel-two-reductions",
+            "zh": "引理 6.5 两处约化。交换群映至两个有限交换群，两个核分别无阶与 2、3 互素的非零扭点。证明原群扭点数至多两目标群阶之积，不预设扭子群有限。",
+            "en": "Lemma 6.5, two reductions. Two homomorphisms to finite abelian groups kill no nonzero torsion of order prime to 2 and 3 respectively. Bound the torsion cardinality by the product of target orders without assuming finiteness of the torsion subgroup.",
             "route_source": "all-g-merel"
           }
         ],
