@@ -34975,6 +34975,178 @@
         "route_source": "morton-silverman-1d"
       },
       {
+        "id": "L-erdos-cn1084-capacity",
+        "statement": "by\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let R := fun m : ℕ => ((m : ℝ)^(1/(d : ℝ)) - 1)/2\n    ∀ m : ℕ, 1 ≤ m → ∀ (A : Finset E), sep A → ∀ z : E,\n      (A.filter (fun x => dist x z ≤ R m)).card ≤ m",
+        "plain_statement": {
+          "zh": "窗口容量。维数 d≥2，任意 m≥1、任意单位分离有限点集与任意窗口中心，证明半径 (m^(1/d)−1)/2 的闭球最多包含 m 个点。",
+          "en": "Window capacity. For every dimension d≥2, integer m≥1 and unit-separated finite set, any closed ball of radius (m^(1/d)−1)/2 contains at most m centers."
+        },
+        "brief": {
+          "zh": "按第 3 页在各点放开半径 1/2 球，用三角不等式得到互不相交并包含于放大窗口。比较体积，约去正的单位球体积。m=1 时窗口为单点。 先读原文。仅 PDF，无 TeX、中文稿或配套 Lean。旧题仅供比较。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-cn1084-capacity → L-erdos-cn1084-internal, L-erdos-cn1084-deletion\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=3\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · MeasureTheory.measureReal_mono\nlean/Conjectures/Erdos/Cn1084Capacity.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084Capacity : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let R := fun m : ℕ => ((m : ℝ)^(1/(d : ℝ)) - 1)/2\n    ∀ m : ℕ, 1 ≤ m → ∀ (A : Finset E), sep A → ∀ z : E,\n      (A.filter (fun x => dist x z ≤ R m)).card ≤ m\n)",
+          "en": "Use open half-balls as on p. 3. The triangle inequality gives disjointness and inclusion in the enlarged window. Cancel the positive unit volume. At m=1 the window is a singleton. Read the PDF. No TeX, Chinese notes or companion Lean. The old task is for comparison. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-cn1084-capacity → L-erdos-cn1084-internal, L-erdos-cn1084-deletion\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=3\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · MeasureTheory.measureReal_mono\nlean/Conjectures/Erdos/Cn1084Capacity.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084Capacity : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let R := fun m : ℕ => ((m : ℝ)^(1/(d : ℝ)) - 1)/2\n    ∀ m : ℕ, 1 ≤ m → ∀ (A : Finset E), sep A → ∀ z : E,\n      (A.filter (fun x => dist x z ≤ R m)).card ≤ m\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=3",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 20,
+        "module": "Conjectures.Erdos.Cn1084Capacity",
+        "file": "lean/Conjectures/Erdos/Cn1084Capacity.lean",
+        "track": "neroli-contact-numbers",
+        "route_source": "neroli-contact-numbers"
+      },
+      {
+        "id": "L-erdos-cn1084-deletion",
+        "statement": "by\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let e := fun A : Finset E => ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card / 2\n    let δ := fun m : ℕ => 4 * Real.sqrt d * (m : ℝ)^(-1/(d : ℝ))\n    ∀ (A : Finset E), A.Nonempty → sep A → ∀ m : ℕ, 1 ≤ m →\n      ∃ B : Finset E, B ⊆ A ∧ B.Nonempty ∧ B.card ≤ m ∧\n        ((e A : ℝ) - e (A \\ B)) * A.card ≤ (1 + δ m) * (e A : ℝ) * B.card",
+        "plain_statement": {
+          "zh": "式 (2.1) 的低代价删除。任意非空单位分离点集 A、维数 d≥2、m≥1，删去 1 至 m 个点，使每删一点的平均接触损失至多为原每点接触数的 1+4√d m^(−1/d) 倍。",
+          "en": "Low-cost deletion for (2.1). For a nonempty separated set A in dimension d≥2 and m≥1, delete between one and m points with average loss per deletion at most 1+4√d m^(−1/d) times the original contacts per point."
+        },
+        "brief": {
+          "zh": "按第 4 页将触及窗口的边用两球并集计权。容斥后由透镜下界得上界，取非空窗口的最小比值。删除时内部边只算一次。m=1 删除最小度点。 先读原文。仅 PDF，无 TeX、中文稿或配套 Lean。旧题仅供比较。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-cn1084-capacity, L-erdos-cn1084-lens → L-erdos-cn1084-deletion → L-erdos-cn1084-increments\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · MeasureTheory.integral_finsetSum\nlean/Conjectures/Erdos/Cn1084Deletion.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084Deletion : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let e := fun A : Finset E => ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card / 2\n    let δ := fun m : ℕ => 4 * Real.sqrt d * (m : ℝ)^(-1/(d : ℝ))\n    ∀ (A : Finset E), A.Nonempty → sep A → ∀ m : ℕ, 1 ≤ m →\n      ∃ B : Finset E, B ⊆ A ∧ B.Nonempty ∧ B.card ≤ m ∧\n        ((e A : ℝ) - e (A \\ B)) * A.card ≤ (1 + δ m) * (e A : ℝ) * B.card\n)",
+          "en": "Weight incident edges by the union on p. 4. Apply inclusion-exclusion and the lens bound. Minimize over nonempty windows. Count internal edges once. At m=1 delete a minimum-degree point. Read the PDF. No TeX, Chinese notes or companion Lean. The old task is for comparison. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-cn1084-capacity, L-erdos-cn1084-lens → L-erdos-cn1084-deletion → L-erdos-cn1084-increments\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · MeasureTheory.integral_finsetSum\nlean/Conjectures/Erdos/Cn1084Deletion.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084Deletion : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let e := fun A : Finset E => ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card / 2\n    let δ := fun m : ℕ => 4 * Real.sqrt d * (m : ℝ)^(-1/(d : ℝ))\n    ∀ (A : Finset E), A.Nonempty → sep A → ∀ m : ℕ, 1 ≤ m →\n      ∃ B : Finset E, B ⊆ A ∧ B.Nonempty ∧ B.card ≤ m ∧\n        ((e A : ℝ) - e (A \\ B)) * A.card ≤ (1 + δ m) * (e A : ℝ) * B.card\n)"
+        },
+        "depends_on": [
+          "L-erdos-cn1084-capacity",
+          "L-erdos-cn1084-lens"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=4",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 23,
+        "module": "Conjectures.Erdos.Cn1084Deletion",
+        "file": "lean/Conjectures/Erdos/Cn1084Deletion.lean",
+        "track": "neroli-contact-numbers",
+        "route_source": "neroli-contact-numbers"
+      },
+      {
+        "id": "L-erdos-cn1084-increments",
+        "statement": "by\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let e := fun A : Finset E => ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card / 2\n    let f := fun n : ℕ => sSup {k : ℕ | ∃ A : Finset E, A.card = n ∧ sep A ∧ e A = k}\n    let β := sSup {b : ℝ | ∃ n : ℕ, 0 < n ∧ b = (f n : ℝ) / n}\n    ∀ N m : ℕ, 1 ≤ m →\n      |(f (N+m) : ℝ) - (f N : ℝ) - β*m| ≤\n        (4 * (d : ℝ) * Real.sqrt d / (d - 1 : ℝ)) * β * (m : ℝ)^(1 - 1/(d : ℝ))",
+        "plain_statement": {
+          "zh": "定理 2.1 最终装配。所有维数 d≥2、任意起点 N≥0 与增量 m≥1，证明 f(N+m)−f(N) 与 βm 的绝对偏差至多 4d√d/(d−1) 乘 βm^(1−1/d)。",
+          "en": "Theorem 2.1 assembly. For every d≥2, starting size N≥0 and increment m≥1 bound the absolute deviation of f(N+m)−f(N) from βm by 4d√d/(d−1) times βm^(1−1/d)."
+        },
+        "brief": {
+          "zh": "第 3–4 页对 m 强归纳。建议以单调损失 δ 替换精确交叠。下界取 j≤m 中最大密度再对原点集取上确界，结合超可加性。上界从极值集低价删除 j 点。两端以最后 j 项覆盖损失，最后用幂和。 先读原文。仅 PDF，无 TeX、中文稿或配套 Lean。旧题仅供比较。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-cn1084-packing, L-erdos-cn1084-internal, L-erdos-cn1084-deletion, L-erdos-cn1084-power-sum → L-erdos-cn1084-increments → Theorem 2.1\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=3\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · csSup_le · Real.rpow_le_rpow_of_exponent_le\nlean/Conjectures/Erdos/Cn1084Increments.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084Increments : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let e := fun A : Finset E => ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card / 2\n    let f := fun n : ℕ => sSup {k : ℕ | ∃ A : Finset E, A.card = n ∧ sep A ∧ e A = k}\n    let β := sSup {b : ℝ | ∃ n : ℕ, 0 < n ∧ b = (f n : ℝ) / n}\n    ∀ N m : ℕ, 1 ≤ m →\n      |(f (N+m) : ℝ) - (f N : ℝ) - β*m| ≤\n        (4 * (d : ℝ) * Real.sqrt d / (d - 1 : ℝ)) * β * (m : ℝ)^(1 - 1/(d : ℝ))\n)",
+          "en": "Use strong induction on m from pp. 3–4 with monotone loss δ. For the lower bound maximize density through m before taking the packing supremum and use superadditivity. Delete j points from a maximizer for the upper bound. Charge the last j terms and apply the power sum. Read the PDF. No TeX, Chinese notes or companion Lean. The old task is for comparison. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-cn1084-packing, L-erdos-cn1084-internal, L-erdos-cn1084-deletion, L-erdos-cn1084-power-sum → L-erdos-cn1084-increments → Theorem 2.1\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=3\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · csSup_le · Real.rpow_le_rpow_of_exponent_le\nlean/Conjectures/Erdos/Cn1084Increments.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084Increments : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let e := fun A : Finset E => ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card / 2\n    let f := fun n : ℕ => sSup {k : ℕ | ∃ A : Finset E, A.card = n ∧ sep A ∧ e A = k}\n    let β := sSup {b : ℝ | ∃ n : ℕ, 0 < n ∧ b = (f n : ℝ) / n}\n    ∀ N m : ℕ, 1 ≤ m →\n      |(f (N+m) : ℝ) - (f N : ℝ) - β*m| ≤\n        (4 * (d : ℝ) * Real.sqrt d / (d - 1 : ℝ)) * β * (m : ℝ)^(1 - 1/(d : ℝ))\n)"
+        },
+        "depends_on": [
+          "L-erdos-cn1084-packing",
+          "L-erdos-cn1084-internal",
+          "L-erdos-cn1084-deletion",
+          "L-erdos-cn1084-power-sum"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=3",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 62,
+        "module": "Conjectures.Erdos.Cn1084Increments",
+        "file": "lean/Conjectures/Erdos/Cn1084Increments.lean",
+        "track": "neroli-contact-numbers",
+        "route_source": "neroli-contact-numbers"
+      },
+      {
+        "id": "L-erdos-cn1084-internal",
+        "statement": "by\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let e := fun A : Finset E => ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card / 2\n    let δ := fun m : ℕ => 4 * Real.sqrt d * (m : ℝ)^(-1/(d : ℝ))\n    ∀ (A : Finset E), A.Nonempty → sep A → ∀ m : ℕ, 1 ≤ m →\n      ∃ B : Finset E, B ⊆ A ∧ B.Nonempty ∧ B.card ≤ m ∧\n        (1 - δ m) * (e A : ℝ) * B.card ≤ (e B : ℝ) * A.card",
+        "plain_statement": {
+          "zh": "式 (2.1) 的内部接触抽取。任意非空单位分离点集 A、维数 d≥2、m≥1，找非空子集 B，大小至多 m，每点接触数至少为 A 的 1−4√d m^(−1/d) 倍。",
+          "en": "Internal extraction for (2.1). In dimension d≥2, given a nonempty separated set A and m≥1, find a nonempty subset of size at most m retaining at least 1−4√d m^(−1/d) times its contacts per point."
+        },
+        "brief": {
+          "zh": "第 3 页在平移变量上积分。点计数的权为窗口体积，内部边的权为两窗交集体积。建议直接代入透镜下界，以有限种子集的最大比值避免空窗。m=1 取单点。 先读原文。仅 PDF，无 TeX、中文稿或配套 Lean。旧题仅供比较。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-cn1084-capacity, L-erdos-cn1084-lens → L-erdos-cn1084-internal → L-erdos-cn1084-increments\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=3\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · MeasureTheory.integral_finsetSum\nlean/Conjectures/Erdos/Cn1084Internal.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084Internal : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let e := fun A : Finset E => ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card / 2\n    let δ := fun m : ℕ => 4 * Real.sqrt d * (m : ℝ)^(-1/(d : ℝ))\n    ∀ (A : Finset E), A.Nonempty → sep A → ∀ m : ℕ, 1 ≤ m →\n      ∃ B : Finset E, B ⊆ A ∧ B.Nonempty ∧ B.card ≤ m ∧\n        (1 - δ m) * (e A : ℝ) * B.card ≤ (e B : ℝ) * A.card\n)",
+          "en": "Integrate over translations on p. 3. Each point receives the window volume, each internal edge the overlap. Insert the lens bound directly and maximize over nonempty subsets to avoid empty windows. Use one point at m=1. Read the PDF. No TeX, Chinese notes or companion Lean. The old task is for comparison. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-cn1084-capacity, L-erdos-cn1084-lens → L-erdos-cn1084-internal → L-erdos-cn1084-increments\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=3\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · MeasureTheory.integral_finsetSum\nlean/Conjectures/Erdos/Cn1084Internal.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084Internal : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let e := fun A : Finset E => ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card / 2\n    let δ := fun m : ℕ => 4 * Real.sqrt d * (m : ℝ)^(-1/(d : ℝ))\n    ∀ (A : Finset E), A.Nonempty → sep A → ∀ m : ℕ, 1 ≤ m →\n      ∃ B : Finset E, B ⊆ A ∧ B.Nonempty ∧ B.card ≤ m ∧\n        (1 - δ m) * (e A : ℝ) * B.card ≤ (e B : ℝ) * A.card\n)"
+        },
+        "depends_on": [
+          "L-erdos-cn1084-capacity",
+          "L-erdos-cn1084-lens"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=3",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 23,
+        "module": "Conjectures.Erdos.Cn1084Internal",
+        "file": "lean/Conjectures/Erdos/Cn1084Internal.lean",
+        "track": "neroli-contact-numbers",
+        "route_source": "neroli-contact-numbers"
+      },
+      {
+        "id": "L-erdos-cn1084-lens",
+        "statement": "by\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let R := fun m : ℕ => ((m : ℝ)^(1/(d : ℝ)) - 1)/2\n    let δ := fun m : ℕ => 4 * Real.sqrt d * (m : ℝ)^(-1/(d : ℝ))\n    ∀ m : ℕ, 2 ≤ m → ∀ x y : E, dist x y = 1 →\n      let B := fun z : E => Metric.closedBall z (R m)\n      (1 - δ m) * MeasureTheory.volume.real (B x) ≤\n        MeasureTheory.volume.real (B x ∩ B y)",
+        "plain_statement": {
+          "zh": "透镜体积。维数 d≥2，m≥2，两个窗口的中心相距 1。证明交集体积至少为单窗体积乘 1−4√d m^(−1/d)。",
+          "en": "Lens volume. For dimensions d≥2 and m≥2 take windows with centers one unit apart. Bound their intersection volume below by the single volume times 1−4√d m^(−1/d)."
+        },
+        "brief": {
+          "zh": "第 4 页沿位移方向切片，每条纤维至多损失单位长度。按 Gamma 积分 Cauchy–Schwarz 界相邻维单位球体积比。m^(1/d)≥2 时半径至少为该幂的四分之一，否则用非负性。 先读原文。仅 PDF，无 TeX、中文稿或配套 Lean。旧题仅供比较。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-cn1084-lens → L-erdos-cn1084-internal, L-erdos-cn1084-deletion\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · MeasureTheory.measureReal_mono\nlean/Conjectures/Erdos/Cn1084Lens.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084Lens : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let R := fun m : ℕ => ((m : ℝ)^(1/(d : ℝ)) - 1)/2\n    let δ := fun m : ℕ => 4 * Real.sqrt d * (m : ℝ)^(-1/(d : ℝ))\n    ∀ m : ℕ, 2 ≤ m → ∀ x y : E, dist x y = 1 →\n      let B := fun z : E => Metric.closedBall z (R m)\n      (1 - δ m) * MeasureTheory.volume.real (B x) ≤\n        MeasureTheory.volume.real (B x ∩ B y)\n)",
+          "en": "Slice parallel to displacement as on p. 4. Lose at most one unit per fiber. Bound consecutive ball volumes by Cauchy–Schwarz in the gamma integral. For m^(1/d)≥2 use R ≥ m^(1/d)/4, otherwise use nonnegativity. Read the PDF. No TeX, Chinese notes or companion Lean. The old task is for comparison. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-cn1084-lens → L-erdos-cn1084-internal, L-erdos-cn1084-deletion\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · MeasureTheory.measureReal_mono\nlean/Conjectures/Erdos/Cn1084Lens.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084Lens : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let R := fun m : ℕ => ((m : ℝ)^(1/(d : ℝ)) - 1)/2\n    let δ := fun m : ℕ => 4 * Real.sqrt d * (m : ℝ)^(-1/(d : ℝ))\n    ∀ m : ℕ, 2 ≤ m → ∀ x y : E, dist x y = 1 →\n      let B := fun z : E => Metric.closedBall z (R m)\n      (1 - δ m) * MeasureTheory.volume.real (B x) ≤\n        MeasureTheory.volume.real (B x ∩ B y)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=4",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 62,
+        "module": "Conjectures.Erdos.Cn1084Lens",
+        "file": "lean/Conjectures/Erdos/Cn1084Lens.lean",
+        "track": "neroli-contact-numbers",
+        "route_source": "neroli-contact-numbers"
+      },
+      {
+        "id": "L-erdos-cn1084-packing",
+        "statement": "by\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let e := fun A : Finset E => ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card / 2\n    let f := fun n : ℕ => sSup {k : ℕ | ∃ A : Finset E, A.card = n ∧ sep A ∧ e A = k}\n    let β := sSup {b : ℝ | ∃ n : ℕ, 0 < n ∧ b = (f n : ℝ) / n}\n    (∀ n, ∃ A : Finset E, A.card = n ∧ sep A ∧ e A = f n) ∧\n    (∀ n m, f n + f m ≤ f (n+m)) ∧\n    (∀ n, (f n : ℝ) ≤ β * n) ∧ 0 ≤ β ∧ β ≤ (3 : ℝ)^d",
+        "plain_statement": {
+          "zh": "接触数极值与超可加性。维数 d≥2，对任意非负点数，证明单位分离点集的最大接触数能取到，且 f(n+m)≥f(n)+f(m)。证明每个 f(n)≤βn 及 0≤β≤3^d。",
+          "en": "Extremizers and superadditivity. In dimension d≥2 show the contact maximum is attained at every cardinality, f(n+m)≥f(n)+f(m), f(n)≤βn and 0≤β≤3^d."
+        },
+        "brief": {
+          "zh": "第 2 页定义 1.1 用无序对，先用交换对合说明有序计数恰为两倍。点数固定时由整数有界取最大。分离两组平移副本。用邻点半径 1/2 球与半径 3/2 球比较体积。 先读原文。仅 PDF，无 TeX、中文稿或配套 Lean。旧题仅供比较。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-cn1084-packing → L-erdos-cn1084-increments\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=2\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · le_csSup · csSup_le\nlean/Conjectures/Erdos/Cn1084Packing.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084Packing : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let e := fun A : Finset E => ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card / 2\n    let f := fun n : ℕ => sSup {k : ℕ | ∃ A : Finset E, A.card = n ∧ sep A ∧ e A = k}\n    let β := sSup {b : ℝ | ∃ n : ℕ, 0 < n ∧ b = (f n : ℝ) / n}\n    (∀ n, ∃ A : Finset E, A.card = n ∧ sep A ∧ e A = f n) ∧\n    (∀ n m, f n + f m ≤ f (n+m)) ∧\n    (∀ n, (f n : ℝ) ≤ β * n) ∧ 0 ≤ β ∧ β ≤ (3 : ℝ)^d\n)",
+          "en": "At Definition 1.1 halve ordered pairs via the swap involution. Attain the bounded integer maximum and place translated copies far apart. Compare disjoint half-balls at neighbors with a ball of radius 3/2. Read the PDF. No TeX, Chinese notes or companion Lean. The old task is for comparison. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-cn1084-packing → L-erdos-cn1084-increments\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=2\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · le_csSup · csSup_le\nlean/Conjectures/Erdos/Cn1084Packing.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084Packing : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    let E := EuclideanSpace ℝ (Fin d)\n    let sep := fun A : Finset E => ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 1 ≤ dist x y\n    let e := fun A : Finset E => ((A ×ˢ A).filter (fun p => dist p.1 p.2 = 1)).card / 2\n    let f := fun n : ℕ => sSup {k : ℕ | ∃ A : Finset E, A.card = n ∧ sep A ∧ e A = k}\n    let β := sSup {b : ℝ | ∃ n : ℕ, 0 < n ∧ b = (f n : ℝ) / n}\n    (∀ n, ∃ A : Finset E, A.card = n ∧ sep A ∧ e A = f n) ∧\n    (∀ n m, f n + f m ≤ f (n+m)) ∧\n    (∀ n, (f n : ℝ) ≤ β * n) ∧ 0 ≤ β ∧ β ≤ (3 : ℝ)^d\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=2",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 22,
+        "module": "Conjectures.Erdos.Cn1084Packing",
+        "file": "lean/Conjectures/Erdos/Cn1084Packing.lean",
+        "track": "neroli-contact-numbers",
+        "route_source": "neroli-contact-numbers"
+      },
+      {
+        "id": "L-erdos-cn1084-power-sum",
+        "statement": "by\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    ∀ m : ℕ, 1 ≤ m →\n      (∑ i ∈ Finset.Icc 1 m, (i : ℝ)^(-1/(d : ℝ))) ≤\n        (d : ℝ) / (d - 1 : ℝ) * (m : ℝ)^(1 - 1/(d : ℝ))",
+        "plain_statement": {
+          "zh": "增量误差的幂和。对所有整数 d≥2、m≥1，证明从 1 到 m 的 i^(−1/d) 之和至多 d/(d−1) 乘 m^(1−1/d)。",
+          "en": "Power sum for the increment error. For integers d≥2 and m≥1, bound the sum of i^(−1/d) from 1 through m by d/(d−1) times m^(1−1/d)."
+        },
+        "brief": {
+          "zh": "第 4 页最后一步用递减函数积分比较。建议逐区间对原函数应用凹性或均值定理，单列 i=1，再望远镜求和。指数在实数域计算。 先读原文。仅 PDF，无 TeX、中文稿或配套 Lean。旧题仅供比较。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-cn1084-power-sum → L-erdos-cn1084-increments\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · Finset.sum_le_sum\nlean/Conjectures/Erdos/Cn1084PowerSum.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084PowerSum : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    ∀ m : ℕ, 1 ≤ m →\n      (∑ i ∈ Finset.Icc 1 m, (i : ℝ)^(-1/(d : ℝ))) ≤\n        (d : ℝ) / (d - 1 : ℝ) * (m : ℝ)^(1 - 1/(d : ℝ))\n)",
+          "en": "Use the decreasing integral comparison on p. 4. Alternatively use concavity or the mean-value theorem on each interval, isolate i=1 and telescope. Use real exponents throughout. Read the PDF. No TeX, Chinese notes or companion Lean. The old task is for comparison. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-cn1084-power-sum → L-erdos-cn1084-increments\nZiyu Neroli · Contact numbers of congruent balls in high dimensions · Def. 1.1, Thm. 2.1, (2.1) · pp. 2–4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=4\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/commit/ee2ee21bd4c36ef7533072a0280c80b0212f4bea\nhttps://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/README.md#L6-L10\nL-erdos-p1084 · https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/894441ffbd1a27655683d3111b9ef38fc1902cd4/lean/Conjectures/Erdos/P1084.lean#L6440-L6460\nMathlib · Finset.sum_le_sum\nlean/Conjectures/Erdos/Cn1084PowerSum.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Cn1084PowerSum : (\nby\n  classical\n  exact\n    ∀ d : ℕ, 2 ≤ d →\n    ∀ m : ℕ, 1 ≤ m →\n      (∑ i ∈ Finset.Icc 1 m, (i : ℝ)^(-1/(d : ℝ))) ≤\n        (d : ℝ) / (d - 1 : ℝ) * (m : ℝ)^(1 - 1/(d : ℝ))\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=4",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "module": "Conjectures.Erdos.Cn1084PowerSum",
+        "file": "lean/Conjectures/Erdos/Cn1084PowerSum.lean",
+        "track": "neroli-contact-numbers",
+        "route_source": "neroli-contact-numbers"
+      },
+      {
         "id": "L-erdos-p1210-window-envelope",
         "statement": "∃ e : ℕ → ℝ, (∀ m, 0 ≤ e m) ∧ Summable e ∧ ∀ (n : ℕ) (A : Finset ℕ), (∀ a ∈ A, 1 ≤ a ∧ a < n) → (∀ a ∈ A, ∀ b ∈ A, a ≠ b → Nat.Coprime a b) → ∀ m : ℕ, 1 ≤ m → m < n - 1 → (((A ∩ Finset.Ico (n - m) n).card : ℝ) - (((Finset.range (m + 1)).filter Nat.Prime).card : ℝ)) ≤ (m : ℝ) * ((m : ℝ) + 1) * e m",
         "plain_statement": {
@@ -46543,6 +46715,61 @@
           }
         ],
         "route_source": "morton-silverman-1d"
+      },
+      {
+        "en": [
+          "Contact numbers of congruent balls in high dimensions",
+          "Ziyu Neroli on Erdős 1084. Prove the uniform increment bound of Theorem 2.1 via translated windows."
+        ],
+        "zh": [
+          "高维等球堆积的接触数",
+          "Ziyu Neroli 的 Erdős 1084 加强版。以平移窗口证明定理 2.1 的一致增量界。"
+        ],
+        "tasks": [
+          {
+            "id": "L-erdos-cn1084-capacity",
+            "zh": "窗口容量。维数 d≥2，任意 m≥1、任意单位分离有限点集与任意窗口中心，证明半径 (m^(1/d)−1)/2 的闭球最多包含 m 个点。",
+            "en": "Window capacity. For every dimension d≥2, integer m≥1 and unit-separated finite set, any closed ball of radius (m^(1/d)−1)/2 contains at most m centers.",
+            "route_source": "neroli-contact-numbers"
+          },
+          {
+            "id": "L-erdos-cn1084-deletion",
+            "zh": "式 (2.1) 的低代价删除。任意非空单位分离点集 A、维数 d≥2、m≥1，删去 1 至 m 个点，使每删一点的平均接触损失至多为原每点接触数的 1+4√d m^(−1/d) 倍。",
+            "en": "Low-cost deletion for (2.1). For a nonempty separated set A in dimension d≥2 and m≥1, delete between one and m points with average loss per deletion at most 1+4√d m^(−1/d) times the original contacts per point.",
+            "route_source": "neroli-contact-numbers"
+          },
+          {
+            "id": "L-erdos-cn1084-increments",
+            "zh": "定理 2.1 最终装配。所有维数 d≥2、任意起点 N≥0 与增量 m≥1，证明 f(N+m)−f(N) 与 βm 的绝对偏差至多 4d√d/(d−1) 乘 βm^(1−1/d)。",
+            "en": "Theorem 2.1 assembly. For every d≥2, starting size N≥0 and increment m≥1 bound the absolute deviation of f(N+m)−f(N) from βm by 4d√d/(d−1) times βm^(1−1/d).",
+            "route_source": "neroli-contact-numbers"
+          },
+          {
+            "id": "L-erdos-cn1084-internal",
+            "zh": "式 (2.1) 的内部接触抽取。任意非空单位分离点集 A、维数 d≥2、m≥1，找非空子集 B，大小至多 m，每点接触数至少为 A 的 1−4√d m^(−1/d) 倍。",
+            "en": "Internal extraction for (2.1). In dimension d≥2, given a nonempty separated set A and m≥1, find a nonempty subset of size at most m retaining at least 1−4√d m^(−1/d) times its contacts per point.",
+            "route_source": "neroli-contact-numbers"
+          },
+          {
+            "id": "L-erdos-cn1084-lens",
+            "zh": "透镜体积。维数 d≥2，m≥2，两个窗口的中心相距 1。证明交集体积至少为单窗体积乘 1−4√d m^(−1/d)。",
+            "en": "Lens volume. For dimensions d≥2 and m≥2 take windows with centers one unit apart. Bound their intersection volume below by the single volume times 1−4√d m^(−1/d).",
+            "route_source": "neroli-contact-numbers"
+          },
+          {
+            "id": "L-erdos-cn1084-packing",
+            "zh": "接触数极值与超可加性。维数 d≥2，对任意非负点数，证明单位分离点集的最大接触数能取到，且 f(n+m)≥f(n)+f(m)。证明每个 f(n)≤βn 及 0≤β≤3^d。",
+            "en": "Extremizers and superadditivity. In dimension d≥2 show the contact maximum is attained at every cardinality, f(n+m)≥f(n)+f(m), f(n)≤βn and 0≤β≤3^d.",
+            "route_source": "neroli-contact-numbers"
+          },
+          {
+            "id": "L-erdos-cn1084-power-sum",
+            "zh": "增量误差的幂和。对所有整数 d≥2、m≥1，证明从 1 到 m 的 i^(−1/d) 之和至多 d/(d−1) 乘 m^(1−1/d)。",
+            "en": "Power sum for the increment error. For integers d≥2 and m≥1, bound the sum of i^(−1/d) from 1 through m by d/(d−1) times m^(1−1/d).",
+            "route_source": "neroli-contact-numbers"
+          }
+        ],
+        "route_source": "neroli-contact-numbers"
       },
       {
         "en": [
