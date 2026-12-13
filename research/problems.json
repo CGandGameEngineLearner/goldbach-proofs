@@ -36405,8 +36405,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 18,
-        "module": "Conjectures.Erdos.Ms19AnchorFrame",
         "file": "lean/Conjectures/Erdos/Ms19AnchorFrame.lean",
+        "module": "Conjectures.Erdos.Ms19AnchorFrame",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -36456,8 +36456,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 18,
-        "module": "Conjectures.Erdos.Ms19ContactCollision",
         "file": "lean/Conjectures/Erdos/Ms19ContactCollision.lean",
+        "module": "Conjectures.Erdos.Ms19ContactCollision",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -36512,6 +36512,29 @@
         "points_base": 20,
         "file": "lean/Conjectures/Erdos/Ms19CountExtension.lean",
         "module": "Conjectures.Erdos.Ms19CountExtension",
+        "track": "morton-silverman-1d",
+        "route_source": "morton-silverman-1d"
+      },
+      {
+        "id": "L-erdos-ms19-determinant-defect",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (I : Type) [Fintype I] (z : I → K) (n : ℕ), 1 ≤ n →\n    ∀ M : Matrix (Fin n) (Fin n) K, M.det ≠ 0 →\n    (∀ i j, M i j = 0 ∨ ∃ k, M i j = z k) →\n    ∃ S : Finset (NumberField.FinitePlace K),\n      (∀ w, w ∈ S ↔ ∃ k, w M.det < (w (z k)) ^ n) ∧\n      (∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ)) ≤\n        n * Height.logHeight z + (Module.finrank ℚ K : ℝ) * Real.log (n.factorial : ℝ)",
+        "plain_statement": {
+          "zh": "引理 2 式 (7) · 任意数域 K，有限系数表 z，n≥1，非奇异 n 阶矩阵 M 每项为零或表中元素。证明满足某个 k 有 w(det M)<w(zₖ)ⁿ 的有限处构成有限集，素理想范数的对数和至多 n logHeight(z)+[K:ℚ] log(n!)。",
+          "en": "Lemma 2 (7) · Over any number field K take a finite table z and an invertible n by n matrix M with entries zero or from z, n≥1. Places w with w(det M)<w(zₖ)ⁿ for some k form a finite set. Bound the sum of log ideal norms by n logHeight(z)+[K:ℚ] log(n!)."
+        },
+        "brief": {
+          "zh": "算术动力系统，补全论文证明。第 4 页式 (7) 第二项，中文稿 123–130 行。建议推广到任意矩阵。取局部最大系数，有限处用超度量控制行列式，在严格损失处用离散赋值得至少一份 log Norm。对非零系数与行列式用有限支撑。无穷处按置换展开付 n!，复处保留重数。乘积公式消去行列式。此处高度未除域次数。取 n=2d，以 CobaltHeight.matval 和 detGood 实例化。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ms19-determinant-defect → L-erdos-ms19-small-points\nL-erdos-ms19-reduction-test · L-erdos-ms19-height-lower · L-erdos-ms19-local-pair-cost\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §3 Lemma 2 (7) → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L249-L283\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L104-L130\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L18-L25\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7fb183b83f356d3962f823aeae98acb8c2b89b/lean/Conjectures/Erdos/Ms19HeightLower.lean#L86-L153\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Completion/FinitePlace.lean#L290-L380\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/8faa07c77ebbdbd98a323b838b1eaacf59f5fdcd/research/reference-proofs/Ms19BadReduction.lean#L1-L82\nMathlib · Matrix.det_apply, NumberField.FinitePlace.hasFiniteMulSupport, NumberField.FinitePlace.norm_embedding_eq, Height.logHeight_eq_log_mulHeight\nlean/Conjectures/Erdos/Ms19DeterminantDefect.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19DeterminantDefect : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (I : Type) [Fintype I] (z : I → K) (n : ℕ), 1 ≤ n →\n    ∀ M : Matrix (Fin n) (Fin n) K, M.det ≠ 0 →\n    (∀ i j, M i j = 0 ∨ ∃ k, M i j = z k) →\n    ∃ S : Finset (NumberField.FinitePlace K),\n      (∀ w, w ∈ S ↔ ∃ k, w M.det < (w (z k)) ^ n) ∧\n      (∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ)) ≤\n        n * Height.logHeight z + (Module.finrank ℚ K : ℝ) * Real.log (n.factorial : ℝ)\n)",
+          "en": "Arithmetic dynamics, complete the paper proof. p.4 second part of (7), notes L123–130. Suggested generalization to matrices. At finite places maximize the coefficient norm, use ultrametricity and charge at least log Norm by discreteness for strict loss. Use finite support for nonzero coefficients and determinant. Pay n! by permutation expansion at infinity with complex multiplicities. Cancel the determinant by the product formula. Height here is unnormalized. Apply with n=2d using CobaltHeight.matval and detGood. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ms19-determinant-defect → L-erdos-ms19-small-points\nL-erdos-ms19-reduction-test · L-erdos-ms19-height-lower · L-erdos-ms19-local-pair-cost\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §3 Lemma 2 (7) → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L249-L283\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L104-L130\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L18-L25\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7fb183b83f356d3962f823aeae98acb8c2b89b/lean/Conjectures/Erdos/Ms19HeightLower.lean#L86-L153\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Completion/FinitePlace.lean#L290-L380\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/8faa07c77ebbdbd98a323b838b1eaacf59f5fdcd/research/reference-proofs/Ms19BadReduction.lean#L1-L82\nMathlib · Matrix.det_apply, NumberField.FinitePlace.hasFiniteMulSupport, NumberField.FinitePlace.norm_embedding_eq, Height.logHeight_eq_log_mulHeight\nlean/Conjectures/Erdos/Ms19DeterminantDefect.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19DeterminantDefect : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (I : Type) [Fintype I] (z : I → K) (n : ℕ), 1 ≤ n →\n    ∀ M : Matrix (Fin n) (Fin n) K, M.det ≠ 0 →\n    (∀ i j, M i j = 0 ∨ ∃ k, M i j = z k) →\n    ∃ S : Finset (NumberField.FinitePlace K),\n      (∀ w, w ∈ S ↔ ∃ k, w M.det < (w (z k)) ^ n) ∧\n      (∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ)) ≤\n        n * Height.logHeight z + (Module.finrank ℚ K : ℝ) * Real.log (n.factorial : ℝ)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L249-L283",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 56,
+        "module": "Conjectures.Erdos.Ms19DeterminantDefect",
+        "file": "lean/Conjectures/Erdos/Ms19DeterminantDefect.lean",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -36728,8 +36751,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 56,
-        "module": "Conjectures.Erdos.Ms19LocalPairCost",
         "file": "lean/Conjectures/Erdos/Ms19LocalPairCost.lean",
+        "module": "Conjectures.Erdos.Ms19LocalPairCost",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -36828,6 +36851,29 @@
         "points_base": 19,
         "file": "lean/Conjectures/Erdos/Ms19ProjectiveFiber.lean",
         "module": "Conjectures.Erdos.Ms19ProjectiveFiber",
+        "track": "morton-silverman-1d",
+        "route_source": "morton-silverman-1d"
+      },
+      {
+        "id": "L-erdos-ms19-reduction-test",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ d : ℕ, 2 ≤ d →\n    ∀ F : Fin 2 × Fin (d+1) → K, F ≠ 0 →\n    let poly := fun i : Fin 2 => ∑ j : Fin (d+1), Polynomial.C (F (i,j)) * Polynomial.X ^ j.val\n    let R := (Polynomial.sylvester (poly 0) (poly 1) d d).det\n    ∀ w : NumberField.FinitePlace K,\n    ((∃ i, w R < (w (F i)) ^ (d+d)) ↔ (\n    let V := (w.maximalIdeal.valuation K).valuationSubring\n    let k := IsLocalRing.ResidueField V\n    ∃ (a : K) (G : Fin 2 × Fin (d+1) → V), a ≠ 0 ∧\n      (∀ i, (G i : K) = a * F i) ∧ (∃ i, IsUnit (G i)) ∧\n      ∃ x y : AlgebraicClosure k, (x ≠ 0 ∨ y ≠ 0) ∧\n        ∀ i : Fin 2, (∑ j : Fin (d+1),\n          algebraMap k (AlgebraicClosure k) (IsLocalRing.residue V (G (i,j))) *\n          x ^ j.val * y ^ (d-j.val)) = 0))",
+        "plain_statement": {
+          "zh": "引理 2 式 (7) · 任意数域 K、次数 d≥2 的非零二元齐次对 F、有限处 w，证明 Sylvester 行列式绝对值小于某系数绝对值的 2d 次幂，当且仅当某局部本原提升的约化在剩余域代数闭包上有公共射影零点。",
+          "en": "Lemma 2 (7) · For any nonzero pair F of binary forms of degree d≥2 over a number field and any finite place w, the Sylvester determinant norm is below some coefficient norm to power 2d iff a locally primitive lift has a common projective zero over the algebraic closure of the residue field."
+        },
+        "brief": {
+          "zh": "算术动力系统，补全论文证明。第 4 页式 (7) 第二项，中文稿 123–130 行。取最大范数系数的逆作局部缩放，至少一项为单位。行列式按 2d 次齐次缩放，约化与行列式相容。模极大理想为零等价于公共几何零点。分仿射根与两首项同时消失的无穷远根，保留次数上限 d。反向任一本原提升均可。不要假设两个形式各自非零或约化后仍满次。参考 CobaltHeight.detGood，须处理正特征。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ms19-reduction-test → L-erdos-ms19-small-points\nL-erdos-ms19-determinant-defect · L-erdos-ms19-height-lower · L-erdos-ms19-local-pair-cost\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §3 Lemma 2 (7) → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L249-L283\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L104-L130\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L18-L25\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7fb183b83f356d3962f823aeae98acb8c2b89b/lean/Conjectures/Erdos/Ms19HeightLower.lean#L86-L153\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Completion/FinitePlace.lean#L290-L380\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/8faa07c77ebbdbd98a323b838b1eaacf59f5fdcd/research/reference-proofs/Ms19BadReduction.lean#L1-L82\nMathlib · Polynomial.sylvester_map_map, Matrix.det_smul, IsLocalRing.residue, IsLocalRing.residue_eq_zero_iff\nlean/Conjectures/Erdos/Ms19ReductionTest.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19ReductionTest : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ d : ℕ, 2 ≤ d →\n    ∀ F : Fin 2 × Fin (d+1) → K, F ≠ 0 →\n    let poly := fun i : Fin 2 => ∑ j : Fin (d+1), Polynomial.C (F (i,j)) * Polynomial.X ^ j.val\n    let R := (Polynomial.sylvester (poly 0) (poly 1) d d).det\n    ∀ w : NumberField.FinitePlace K,\n    ((∃ i, w R < (w (F i)) ^ (d+d)) ↔ (\n    let V := (w.maximalIdeal.valuation K).valuationSubring\n    let k := IsLocalRing.ResidueField V\n    ∃ (a : K) (G : Fin 2 × Fin (d+1) → V), a ≠ 0 ∧\n      (∀ i, (G i : K) = a * F i) ∧ (∃ i, IsUnit (G i)) ∧\n      ∃ x y : AlgebraicClosure k, (x ≠ 0 ∨ y ≠ 0) ∧\n        ∀ i : Fin 2, (∑ j : Fin (d+1),\n          algebraMap k (AlgebraicClosure k) (IsLocalRing.residue V (G (i,j))) *\n          x ^ j.val * y ^ (d-j.val)) = 0))\n)",
+          "en": "Arithmetic dynamics, complete the paper proof. p.4 second part of (7), notes L123–130. Scale by the inverse of a largest coefficient locally to get a unit entry. The determinant scales in degree 2d and commutes with reduction. Relate vanishing modulo the maximal ideal to a common geometric root. Include infinity when both leading terms vanish. Keep the degree parameter d. Conversely use any primitive lift. Allow a zero form and degree drops. Adapt CobaltHeight.detGood to positive characteristic. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ms19-reduction-test → L-erdos-ms19-small-points\nL-erdos-ms19-determinant-defect · L-erdos-ms19-height-lower · L-erdos-ms19-local-pair-cost\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §3 Lemma 2 (7) → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L249-L283\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L104-L130\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L18-L25\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7fb183b83f356d3962f823aeae98acb8c2b89b/lean/Conjectures/Erdos/Ms19HeightLower.lean#L86-L153\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Completion/FinitePlace.lean#L290-L380\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/8faa07c77ebbdbd98a323b838b1eaacf59f5fdcd/research/reference-proofs/Ms19BadReduction.lean#L1-L82\nMathlib · Polynomial.sylvester_map_map, Matrix.det_smul, IsLocalRing.residue, IsLocalRing.residue_eq_zero_iff\nlean/Conjectures/Erdos/Ms19ReductionTest.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19ReductionTest : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ d : ℕ, 2 ≤ d →\n    ∀ F : Fin 2 × Fin (d+1) → K, F ≠ 0 →\n    let poly := fun i : Fin 2 => ∑ j : Fin (d+1), Polynomial.C (F (i,j)) * Polynomial.X ^ j.val\n    let R := (Polynomial.sylvester (poly 0) (poly 1) d d).det\n    ∀ w : NumberField.FinitePlace K,\n    ((∃ i, w R < (w (F i)) ^ (d+d)) ↔ (\n    let V := (w.maximalIdeal.valuation K).valuationSubring\n    let k := IsLocalRing.ResidueField V\n    ∃ (a : K) (G : Fin 2 × Fin (d+1) → V), a ≠ 0 ∧\n      (∀ i, (G i : K) = a * F i) ∧ (∃ i, IsUnit (G i)) ∧\n      ∃ x y : AlgebraicClosure k, (x ≠ 0 ∨ y ≠ 0) ∧\n        ∀ i : Fin 2, (∑ j : Fin (d+1),\n          algebraMap k (AlgebraicClosure k) (IsLocalRing.residue V (G (i,j))) *\n          x ^ j.val * y ^ (d-j.val)) = 0))\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L249-L283",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 56,
+        "module": "Conjectures.Erdos.Ms19ReductionTest",
+        "file": "lean/Conjectures/Erdos/Ms19ReductionTest.lean",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -49436,6 +49482,12 @@
             "route_source": "morton-silverman-1d"
           },
           {
+            "id": "L-erdos-ms19-determinant-defect",
+            "zh": "引理 2 式 (7) · 任意数域 K，有限系数表 z，n≥1，非奇异 n 阶矩阵 M 每项为零或表中元素。证明满足某个 k 有 w(det M)<w(zₖ)ⁿ 的有限处构成有限集，素理想范数的对数和至多 n logHeight(z)+[K:ℚ] log(n!)。",
+            "en": "Lemma 2 (7) · Over any number field K take a finite table z and an invertible n by n matrix M with entries zero or from z, n≥1. Places w with w(det M)<w(zₖ)ⁿ for some k form a finite set. Bound the sum of log ideal norms by n logHeight(z)+[K:ℚ] log(n!).",
+            "route_source": "morton-silverman-1d"
+          },
+          {
             "id": "L-erdos-ms19-field-cost",
             "zh": "引理 3 · 生成域判别式。数域 K 次数至多 D，b,H≥1。任意有限 T⊂K 的各元素绝对对数高度若至多 bH，证明 E=ℚ(T) 的归一化对数判别式至多 C(D,b)H，与集合大小无关。 短生成组逐项乘非零整数仍分离嵌入。复用 Skolem 整元组定理，取 k=D 和 R=exp(2DbH)。展开对数并用 3log D≤4log(D+1) 比较常数。旧 MS19 定理将本原元及判别式估计作为参数。不得对冗余基域 K 收费。",
             "en": "Lemma 3 · Field discriminant. For degree ≤D, b,H≥1 and finite T of absolute logarithmic heights ≤bH, bound the normalized log discriminant of ℚ(T) by the explicit C(D,b)H independently of |T|.",
@@ -49511,6 +49563,12 @@
             "id": "L-erdos-ms19-projective-fiber",
             "zh": "引理 5 · 数域 K 上次数 d≥2、无几何基点的齐次对所给射影映射 f，对任意 y 和有限集 S，若 f(S)⊆{y}，则 |S|≤d，包括无穷远点。",
             "en": "Lemma 5 · A degree d≥2 homogeneous pair without geometric base points over a number field K gives a projective map f. For any y and finite S mapping into {y}, prove |S|≤d, including infinity.",
+            "route_source": "morton-silverman-1d"
+          },
+          {
+            "id": "L-erdos-ms19-reduction-test",
+            "zh": "引理 2 式 (7) · 任意数域 K、次数 d≥2 的非零二元齐次对 F、有限处 w，证明 Sylvester 行列式绝对值小于某系数绝对值的 2d 次幂，当且仅当某局部本原提升的约化在剩余域代数闭包上有公共射影零点。",
+            "en": "Lemma 2 (7) · For any nonzero pair F of binary forms of degree d≥2 over a number field and any finite place w, the Sylvester determinant norm is below some coefficient norm to power 2d iff a locally primitive lift has a common projective zero over the algebraic closure of the residue field.",
             "route_source": "morton-silverman-1d"
           },
           {
