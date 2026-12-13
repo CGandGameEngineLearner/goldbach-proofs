@@ -14,7 +14,8 @@
     "L-erdos-skolem-radical-descent"
   ],
   "imports": [
-    "Conjectures.Goldbach.Schmidt1972SubspaceSimultaneousApproximation"
+    "Conjectures.Goldbach.Schmidt1972SubspaceSimultaneousApproximation",
+    "Conjectures.Erdos.SkolemRadicalDescent"
   ],
   "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L449-L471",
   "role": "target",

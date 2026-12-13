@@ -15,7 +15,9 @@
     "L-erdos-skolem-radical-descent"
   ],
   "imports": [
-    "Conjectures.Goldbach.Schmidt1972SubspaceSimultaneousApproximation"
+    "Conjectures.Goldbach.Schmidt1972SubspaceSimultaneousApproximation",
+    "Conjectures.Erdos.Ms19ContactVector",
+    "Conjectures.Erdos.SkolemRadicalDescent"
   ],
   "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L132-L164",
   "role": "lemma",
