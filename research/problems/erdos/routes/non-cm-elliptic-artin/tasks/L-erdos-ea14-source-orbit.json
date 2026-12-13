@@ -12,7 +12,9 @@
   "depends_on": [
     "L-erdos-ea14-primary-basis"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.Erdos.Ea14PrimaryBasis"
+  ],
   "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L64-L81",
   "role": "lemma",
   "program": "foundation",

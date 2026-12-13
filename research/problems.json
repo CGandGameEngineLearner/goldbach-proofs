@@ -34867,6 +34867,29 @@
         "route_source": "general-skolem-1934"
       },
       {
+        "id": "L-erdos-skolem-active-subsum",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] (s : ℕ) (x : Fin s → K),\n    (∑ i, x i) = 0 → (∃ i, x i ≠ 0) →\n    ∃ m : ℕ, 2 ≤ m ∧ m ≤ s ∧ ∃ f : Fin m ↪ Fin s,\n      (∀ i, x (f i) ≠ 0) ∧ (∑ i, x (f i)) = 0 ∧\n      ∀ I : Finset (Fin m), I.Nonempty → I ≠ Finset.univ → (∑ i ∈ I, x (f i)) ≠ 0",
+        "plain_statement": {
+          "zh": "任意域的有限零和若有非零项，存在至少两项的单射重编号零和，项皆非零且无非空真零子和。",
+          "en": "From any finite zero sum over a field containing a nonzero term extract an injectively reindexed zero sum of at least two nonzero terms without a nonempty proper vanishing subsum."
+        },
+        "brief": {
+          "zh": "§5.1 第6页和 §7.1 第8页。先去掉当前为零的项，非空支撑总和仍零。建议取基数最小非空零子和，排除单点，再用等价重编号，把真子集拉回以证极小。 §7.1 p.8 · 手稿 (16) · $h=H/[K:ℚ]$，H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-skolem-active-subsum → L-erdos-skolem-orbit-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L518\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L382-L387\nMathlib · Finset.equivFin\nlean/Conjectures/Erdos/SkolemActiveSubsum.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemActiveSubsum : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] (s : ℕ) (x : Fin s → K),\n    (∑ i, x i) = 0 → (∃ i, x i ≠ 0) →\n    ∃ m : ℕ, 2 ≤ m ∧ m ≤ s ∧ ∃ f : Fin m ↪ Fin s,\n      (∀ i, x (f i) ≠ 0) ∧ (∑ i, x (f i)) = 0 ∧\n      ∀ I : Finset (Fin m), I.Nonempty → I ≠ Finset.univ → (∑ i ∈ I, x (f i)) ≠ 0\n)",
+          "en": "§5.1 p.6 and §7.1 p.8. Filter current zeros before minimizing. The remaining nonempty support sums to zero. Minimize cardinality, exclude singletons, reindex by equivalence and transport any proper witness back. §7.1 p.8 · Notes (16) · $h=H/[K:ℚ]$ with Lean log height H. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-skolem-active-subsum → L-erdos-skolem-orbit-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L518\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L382-L387\nMathlib · Finset.equivFin\nlean/Conjectures/Erdos/SkolemActiveSubsum.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemActiveSubsum : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] (s : ℕ) (x : Fin s → K),\n    (∑ i, x i) = 0 → (∃ i, x i ≠ 0) →\n    ∃ m : ℕ, 2 ≤ m ∧ m ≤ s ∧ ∃ f : Fin m ↪ Fin s,\n      (∀ i, x (f i) ≠ 0) ∧ (∑ i, x (f i)) = 0 ∧\n      ∀ I : Finset (Fin m), I.Nonempty → I ≠ Finset.univ → (∑ i ∈ I, x (f i)) ≠ 0\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L518",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "module": "Conjectures.Erdos.SkolemActiveSubsum",
+        "file": "lean/Conjectures/Erdos/SkolemActiveSubsum.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
         "id": "L-erdos-skolem-common-index",
         "statement": "∃ C : ℕ → ℕ, Computable C ∧\n  ∀ (k : ℕ), 1 ≤ k →\n  let L := (Finset.Icc 1 (2 * (Nat.factorial k)^2)).lcm id\n  ∀ (c : Fin k → ℤ) (u : ℕ → ℤ),\n  (∀ n : ℕ, u (n+k) = ∑ i : Fin k, c i * u (n+i.val)) →\n  ∀ M : ℕ, 2 ≤ M → (∀ i, (c i).natAbs ≤ M) → (∀ i < k, (u i).natAbs ≤ M) →\n  ∀ r : ℕ, r < L → ∀ s : ℕ, 1 ≤ s → s ≤ k →\n  ∀ (α : Fin s → ℂ) (P : Fin s → Polynomial ℂ),\n  (\n    (∀ i, α i ≠ 0) ∧\n    (∀ i j, i ≠ j → ∀ q : ℕ, 1 ≤ q → (α i)^q ≠ (α j)^q) ∧\n    (∀ i, P i ≠ 0 ∧ (P i).natDegree < k) ∧\n    ∀ n : ℕ, (u (k+r+L*n) : ℂ) = ∑ i : Fin s, (P i).eval (n : ℂ) * (α i)^n) →\n  ∀ n : ℕ, (∀ i, (P i).eval (n : ℂ) = 0) → k+r+L*n ≤ (M+1)^(C k)",
         "plain_statement": {
@@ -35044,6 +35067,77 @@
         "route_source": "general-skolem-1934"
       },
       {
+        "id": "L-erdos-skolem-eval-height",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (d n : ℕ) (P : Polynomial K), P.natDegree ≤ d →\n    let c := fun j : Option (Fin (d+1)) => j.elim (1 : K) (fun i => P.coeff i.val)\n    Height.logHeight₁ (P.eval (n : K)) ≤ Height.logHeight c +\n      (Module.finrank ℚ K : ℝ) * (Real.log ((d : ℝ)+1) + d * Real.log ((n : ℝ)+2))",
+        "plain_statement": {
+          "zh": "数域多项式次数至多 d，在自然数 n 的未归一化值高度至多添加一坐标的系数射影高度加域次数乘 $\\log(d+1)+d\\log(n+2)$。",
+          "en": "Bound the unnormalized height at natural n for degree at most d by projective coefficient height with an extra one plus the field degree times $\\log(d+1)+d\\log(n+2)$."
+        },
+        "brief": {
+          "zh": "§5.2 下界式第二行。补零到 d 次，有限位用超度量和自然数局部值至多一，无穷位用 d+1 项三角界。按重数求和。附加一坐标同时覆盖零多项式与常数。 §5.2 p.6 · 手稿 (16) · $h=H/[K:ℚ]$，H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-skolem-eval-height → L-erdos-skolem-active-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L389-L398\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=6\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Height.logHeight₁_eq\nlean/Conjectures/Erdos/SkolemEvalHeight.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemEvalHeight : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (d n : ℕ) (P : Polynomial K), P.natDegree ≤ d →\n    let c := fun j : Option (Fin (d+1)) => j.elim (1 : K) (fun i => P.coeff i.val)\n    Height.logHeight₁ (P.eval (n : K)) ≤ Height.logHeight c +\n      (Module.finrank ℚ K : ℝ) * (Real.log ((d : ℝ)+1) + d * Real.log ((n : ℝ)+2))\n)",
+          "en": "Second line of the lower estimate. Pad through degree d. At finite places use ultrametricity and integral inputs, at infinity the triangle bound with d+1 terms. Sum with multiplicity. The extra one covers constants and zero. §5.2 p.6 · Notes (16) · $h=H/[K:ℚ]$ with Lean log height H. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-skolem-eval-height → L-erdos-skolem-active-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L389-L398\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=6\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Height.logHeight₁_eq\nlean/Conjectures/Erdos/SkolemEvalHeight.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemEvalHeight : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (d n : ℕ) (P : Polynomial K), P.natDegree ≤ d →\n    let c := fun j : Option (Fin (d+1)) => j.elim (1 : K) (fun i => P.coeff i.val)\n    Height.logHeight₁ (P.eval (n : K)) ≤ Height.logHeight c +\n      (Module.finrank ℚ K : ℝ) * (Real.log ((d : ℝ)+1) + d * Real.log ((n : ℝ)+2))\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L389-L398",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 56,
+        "module": "Conjectures.Erdos.SkolemEvalHeight",
+        "file": "lean/Conjectures/Erdos/SkolemEvalHeight.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-explicit-height-gap",
+        "statement": "by\n  classical\n  exact\n    ∀ D : ℕ, 1 ≤ D →\n    ∀ (K : Type) [Field K] [NumberField K],\n    Module.finrank ℚ K ≤ D →\n    ∀ x : K, x ≠ 0 → (∀ q : ℕ, 1 ≤ q → x^q ≠ 1) →\n    let N := D * (2 * 6^D + 1)^(D+1)\n    (Module.finrank ℚ K : ℝ) ≤ (N : ℝ) * Height.logHeight₁ x",
+        "plain_statement": {
+          "zh": "对次数至多正整数 D 的数域，非零非扭元的归一化高度至少 $1/N$，其中 $N=D(2·6^D+1)^{D+1}$。",
+          "en": "In fields of degree at most positive D every nonzero nontorsion element has normalized height at least $1/N$ for $N=D(2·6^D+1)^{D+1}$."
+        },
+        "brief": {
+          "zh": "原稿枚举后认证正下界。建议加强为显式值。若严格小于该界，零到 N 次幂皆高至多一，按前题用 D+1 个系数编码。每个非零多项式至多 D 个根，抽屉原理给出重复幂，约去非零因子即矛盾。 §7.1 p.8 · 手稿 (16) · $h=H/[K:ℚ]$，H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-skolem-height-one-polynomial → L-erdos-skolem-explicit-height-gap → L-erdos-skolem-orbit-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L522-L527\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L389-L412\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L859-L860\nMathlib · Height.logHeight₁_pow\nlean/Conjectures/Erdos/SkolemExplicitHeightGap.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemExplicitHeightGap : (\nby\n  classical\n  exact\n    ∀ D : ℕ, 1 ≤ D →\n    ∀ (K : Type) [Field K] [NumberField K],\n    Module.finrank ℚ K ≤ D →\n    ∀ x : K, x ≠ 0 → (∀ q : ℕ, 1 ≤ q → x^q ≠ 1) →\n    let N := D * (2 * 6^D + 1)^(D+1)\n    (Module.finrank ℚ K : ℝ) ≤ (N : ℝ) * Height.logHeight₁ x\n)",
+          "en": "The paper certifies minima after enumeration. Suggested explicit refinement. Below the bound, powers zero through N have height at most one. Encode each annihilator by D+1 coefficients. At most D roots per nonzero polynomial force a repeated power, contradicting nontorsion after cancellation. §7.1 p.8 · Notes (16) · $h=H/[K:ℚ]$ with Lean log height H. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-skolem-height-one-polynomial → L-erdos-skolem-explicit-height-gap → L-erdos-skolem-orbit-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L522-L527\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L389-L412\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L859-L860\nMathlib · Height.logHeight₁_pow\nlean/Conjectures/Erdos/SkolemExplicitHeightGap.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemExplicitHeightGap : (\nby\n  classical\n  exact\n    ∀ D : ℕ, 1 ≤ D →\n    ∀ (K : Type) [Field K] [NumberField K],\n    Module.finrank ℚ K ≤ D →\n    ∀ x : K, x ≠ 0 → (∀ q : ℕ, 1 ≤ q → x^q ≠ 1) →\n    let N := D * (2 * 6^D + 1)^(D+1)\n    (Module.finrank ℚ K : ℝ) ≤ (N : ℝ) * Height.logHeight₁ x\n)"
+        },
+        "depends_on": [
+          "L-erdos-skolem-height-one-polynomial"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L522-L527",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 20,
+        "module": "Conjectures.Erdos.SkolemExplicitHeightGap",
+        "file": "lean/Conjectures/Erdos/SkolemExplicitHeightGap.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-height-one-polynomial",
+        "statement": "by\n  classical\n  exact\n    ∀ D : ℕ, 1 ≤ D →\n    ∀ (K : Type) [Field K] [NumberField K],\n    Module.finrank ℚ K ≤ D →\n    ∀ x : K, Height.logHeight₁ x ≤ (Module.finrank ℚ K : ℝ) →\n    ∃ P : Polynomial ℤ, P ≠ 0 ∧ P.natDegree ≤ D ∧ Polynomial.aeval x P = 0 ∧\n      ∀ j : ℕ, (P.coeff j).natAbs ≤ 6^D",
+        "plain_statement": {
+          "zh": "数域次数至多 D 且归一化高度至多一的元素，有次数至多 D 的非零整系数零化多项式，各系数绝对值至多 $6^D$。",
+          "en": "Every element of normalized height at most one in a field of degree at most D admits a nonzero integral annihilator of degree at most D with coefficients bounded by $6^D$."
+        },
+        "brief": {
+          "zh": "§5.2 第6页及 §7.1 第8页。取本原最小多项式，用 [6] 的 Mahler 公式及基本对称式界得到 $2^D e^D$。须证明从环境域除以次数后的高度与生成域一致，不能假设首一整系数。零取 X。 §5.2 p.6 · 手稿 (16) · $h=H/[K:ℚ]$，H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-skolem-height-one-polynomial → L-erdos-skolem-explicit-height-gap\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L403-L412\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=6\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L389-L412\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L859-L860\nMathlib · Polynomial.aeval, Height.logHeight₁_eq\nlean/Conjectures/Erdos/SkolemHeightOnePolynomial.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemHeightOnePolynomial : (\nby\n  classical\n  exact\n    ∀ D : ℕ, 1 ≤ D →\n    ∀ (K : Type) [Field K] [NumberField K],\n    Module.finrank ℚ K ≤ D →\n    ∀ x : K, Height.logHeight₁ x ≤ (Module.finrank ℚ K : ℝ) →\n    ∃ P : Polynomial ℤ, P ≠ 0 ∧ P.natDegree ≤ D ∧ Polynomial.aeval x P = 0 ∧\n      ∀ j : ℕ, (P.coeff j).natAbs ≤ 6^D\n)",
+          "en": "§5.2 p.6 and §7.1 p.8. Use the primitive minimal polynomial, Mahler formula [6] and elementary symmetric sums to obtain $2^D e^D$. Prove normalized height invariance under extension. Do not assume integral monicity. Use X at zero. §5.2 p.6 · Notes (16) · $h=H/[K:ℚ]$ with Lean log height H. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-skolem-height-one-polynomial → L-erdos-skolem-explicit-height-gap\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L403-L412\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=6\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L389-L412\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L859-L860\nMathlib · Polynomial.aeval, Height.logHeight₁_eq\nlean/Conjectures/Erdos/SkolemHeightOnePolynomial.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemHeightOnePolynomial : (\nby\n  classical\n  exact\n    ∀ D : ℕ, 1 ≤ D →\n    ∀ (K : Type) [Field K] [NumberField K],\n    Module.finrank ℚ K ≤ D →\n    ∀ x : K, Height.logHeight₁ x ≤ (Module.finrank ℚ K : ℝ) →\n    ∃ P : Polynomial ℤ, P ≠ 0 ∧ P.natDegree ≤ D ∧ Polynomial.aeval x P = 0 ∧\n      ∀ j : ℕ, (P.coeff j).natAbs ≤ 6^D\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L403-L412",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.SkolemHeightOnePolynomial",
+        "file": "lean/Conjectures/Erdos/SkolemHeightOnePolynomial.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
         "id": "L-erdos-skolem-merged-tail",
         "statement": "∀ (k : ℕ), 1 ≤ k →\n  let L := (Finset.Icc 1 (2 * (Nat.factorial k)^2)).lcm id\n  ∀ (c : Fin k → ℤ) (u : ℕ → ℤ),\n  (∀ n : ℕ, u (n+k) = ∑ i : Fin k, c i * u (n+i.val)) →\n  ∀ r : ℕ, r < L → ∃ s : ℕ, s ≤ k ∧\n  ∃ (α : Fin s → ℂ) (P : Fin s → Polynomial ℂ),\n    (∀ i, α i ≠ 0) ∧\n    (∀ i j, i ≠ j → ∀ q : ℕ, 1 ≤ q → (α i)^q ≠ (α j)^q) ∧\n    (∀ i, P i ≠ 0 ∧ (P i).natDegree < k) ∧\n    ∀ n : ℕ, (u (k+r+L*n) : ℂ) = ∑ i : Fin s, (P i).eval (n : ℂ) * (α i)^n",
         "plain_statement": {
@@ -35063,6 +35157,82 @@
         "points_base": 62,
         "file": "lean/Conjectures/Erdos/SkolemMergedTail.lean",
         "module": "Conjectures.Erdos.SkolemMergedTail",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-nonunit-mass",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ x : K, x ≠ 0 → ∀ S : Finset (NumberField.FinitePlace K),\n    (∀ w ∈ S, w x ≠ 1) →\n    (∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ)) ≤ 2 * Height.logHeight₁ x",
+        "plain_statement": {
+          "zh": "任意数域非零元的任一有限非单位素位子集，其对数范数和至多两倍未归一化高度。",
+          "en": "For any nonzero number field element, the sum of log norms on any finite subset of its nonunit places is at most twice its unnormalized height."
+        },
+        "brief": {
+          "zh": "原稿两种符号分别计数。建议清分母后相减整元赋值，非零整数阶绝对值至少一。按绝对值大于或小于一拆分，各用原元或逆元的正对数和控制。勿漏分母。 §7.1 p.8 · 手稿 (16) · $h=H/[K:ℚ]$，H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-skolem-nonunit-mass → L-erdos-skolem-orbit-contact\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L521\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · NumberField.FinitePlace.apply_mul_absNorm_pow_eq_one, Height.logHeight₁_inv\nlean/Conjectures/Erdos/SkolemNonunitMass.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemNonunitMass : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ x : K, x ≠ 0 → ∀ S : Finset (NumberField.FinitePlace K),\n    (∀ w ∈ S, w x ≠ 1) →\n    (∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ)) ≤ 2 * Height.logHeight₁ x\n)",
+          "en": "Count both signs as in the paper. Clear denominators and subtract integral orders. A nonzero order has magnitude at least one. Split above and below one, charge the positive logs to the element and its inverse respectively. §7.1 p.8 · Notes (16) · $h=H/[K:ℚ]$ with Lean log height H. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-skolem-nonunit-mass → L-erdos-skolem-orbit-contact\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L521\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · NumberField.FinitePlace.apply_mul_absNorm_pow_eq_one, Height.logHeight₁_inv\nlean/Conjectures/Erdos/SkolemNonunitMass.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemNonunitMass : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ x : K, x ≠ 0 → ∀ S : Finset (NumberField.FinitePlace K),\n    (∀ w ∈ S, w x ≠ 1) →\n    (∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ)) ≤ 2 * Height.logHeight₁ x\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L521",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.SkolemNonunitMass",
+        "file": "lean/Conjectures/Erdos/SkolemNonunitMass.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-orbit-contact",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m n : ℕ) (a b : Fin m → K), (∀ i, a i ≠ 0 ∧ b i ≠ 0) →\n    let y := fun i => b i * (a i)^n\n    ∀ S : Finset (NumberField.FinitePlace K),\n    (∀ w ∈ S, ∃ i j, w (y i) ≠ w (y j)) →\n    (∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ)) ≤\n      2 * ∑ i, (Height.logHeight₁ (a i) + Height.logHeight₁ (b i))",
+        "plain_statement": {
+          "zh": "数域上任意非零底和非零系数，轨道各项绝对值不全相等的任意有限素位集，其对数范数和至多底与系数未归一化高度总和的两倍，与指数无关。",
+          "en": "For nonzero bases and coefficients over a number field, bound any finite contact mass by twice their total unnormalized heights, uniformly in the natural exponent."
+        },
+        "brief": {
+          "zh": "原稿接触估计，取系数为当前多项式值。若所有因子皆单位，则所有项局部值为一。建议按非单位因子覆盖给定集合，利用权非负允许重复，逐个应用前题。指数为零也成立。 §7.1 p.8 · 手稿 (16) · $h=H/[K:ℚ]$，H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-skolem-nonunit-mass → L-erdos-skolem-orbit-contact → L-erdos-skolem-orbit-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L521\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Height.logHeight₁_eq\nlean/Conjectures/Erdos/SkolemOrbitContact.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemOrbitContact : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m n : ℕ) (a b : Fin m → K), (∀ i, a i ≠ 0 ∧ b i ≠ 0) →\n    let y := fun i => b i * (a i)^n\n    ∀ S : Finset (NumberField.FinitePlace K),\n    (∀ w ∈ S, ∃ i j, w (y i) ≠ w (y j)) →\n    (∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ)) ≤\n      2 * ∑ i, (Height.logHeight₁ (a i) + Height.logHeight₁ (b i))\n)",
+          "en": "Specialize the paper to current polynomial values. All unit factors give equal local values. Cover contacts by restricted nonunit sets, allow overlaps by nonnegative weights and sum the scalar estimates. Include exponent zero. §7.1 p.8 · Notes (16) · $h=H/[K:ℚ]$ with Lean log height H. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-skolem-nonunit-mass → L-erdos-skolem-orbit-contact → L-erdos-skolem-orbit-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L521\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Height.logHeight₁_eq\nlean/Conjectures/Erdos/SkolemOrbitContact.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemOrbitContact : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m n : ℕ) (a b : Fin m → K), (∀ i, a i ≠ 0 ∧ b i ≠ 0) →\n    let y := fun i => b i * (a i)^n\n    ∀ S : Finset (NumberField.FinitePlace K),\n    (∀ w ∈ S, ∃ i j, w (y i) ≠ w (y j)) →\n    (∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ)) ≤\n      2 * ∑ i, (Height.logHeight₁ (a i) + Height.logHeight₁ (b i))\n)"
+        },
+        "depends_on": [
+          "L-erdos-skolem-nonunit-mass"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L521",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 20,
+        "module": "Conjectures.Erdos.SkolemOrbitContact",
+        "file": "lean/Conjectures/Erdos/SkolemOrbitContact.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-orbit-index",
+        "statement": "by\n  classical\n  exact\n    ∃ C : ℕ × ℕ → ℕ, Computable C ∧\n    ∀ D : ℕ, 1 ≤ D →\n    ∀ (K : Type) [Field K] [NumberField K],\n    Module.finrank ℚ K ≤ D →\n    ∀ (s n : ℕ) (a b : Fin s → K), (∀ i, a i ≠ 0) →\n    (∀ i j, i ≠ j → ∀ q : ℕ, 1 ≤ q → (a i)^q ≠ (a j)^q) →\n    (∑ i, b i * (a i)^n) = 0 → (∃ i, b i ≠ 0) →\n    (n : ℝ) ≤ (C (s,D) : ℝ) *\n      (1 + (Real.log |(NumberField.discr K : ℝ)| +\n        ∑ i, (Height.logHeight₁ (a i) + Height.logHeight₁ (b i))) / (Module.finrank ℚ K : ℝ))",
+        "plain_statement": {
+          "zh": "存在只依赖项数与域次数上界的可计算自然数常数。非零底两两比值非扭且系数不全零时，每个零点满足 $n\\le C(s,D)(1+(\\log|d_K|+\\sum_i(H(a_i)+H(b_i)))/[K:ℚ])$，H 是未归一化对数高度。",
+          "en": "A computable factor depending only on arity and degree bound controls every zero index for nonzero bases with pairwise nontorsion ratios and coefficients not all zero. Multiply by one plus normalized log discriminant and total normalized input heights."
+        },
+        "brief": {
+          "zh": "建议截取原稿代入多项式前的一步。先提取极小子和，再用定理2和接触界。§5.2 第6页比较任意两项之比给出指数乘高度下界，扣除两系数高度。对二至 s 项取可计算最大值，用显式间隙吸收，零或一项无解。尚须另证递推输入界。 §7.1 p.8 · 手稿 (16) · $h=H/[K:ℚ]$，H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-skolem-orbit-contact, L-erdos-skolem-explicit-height-gap, L-erdos-skolem-active-subsum, L-erdos-skolem-uniform-radical → L-erdos-skolem-orbit-index → L-erdos-skolem-active-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L529-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L389-L412\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L90-L104\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e82e4fd1c25c2446c2280f2997d26344f28dffe3/lean/Conjectures/Erdos/SkolemKroneckerHeightStoppingThreshold.lean#L8\nMathlib · Height.logHeight_comp_le, Height.logHeight₁_pow\nlean/Conjectures/Erdos/SkolemOrbitIndex.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemOrbitIndex : (\nby\n  classical\n  exact\n    ∃ C : ℕ × ℕ → ℕ, Computable C ∧\n    ∀ D : ℕ, 1 ≤ D →\n    ∀ (K : Type) [Field K] [NumberField K],\n    Module.finrank ℚ K ≤ D →\n    ∀ (s n : ℕ) (a b : Fin s → K), (∀ i, a i ≠ 0) →\n    (∀ i j, i ≠ j → ∀ q : ℕ, 1 ≤ q → (a i)^q ≠ (a j)^q) →\n    (∑ i, b i * (a i)^n) = 0 → (∃ i, b i ≠ 0) →\n    (n : ℝ) ≤ (C (s,D) : ℝ) *\n      (1 + (Real.log |(NumberField.discr K : ℝ)| +\n        ∑ i, (Height.logHeight₁ (a i) + Height.logHeight₁ (b i))) / (Module.finrank ℚ K : ℝ))\n)",
+          "en": "Suggested intermediate before polynomial substitution. Extract a minimal sum and use Theorem 2 with the contact bound. Compare two coordinates (§5.2 p.6) to bound exponent times the gap less two coefficient heights. Take computable maxima over arities two through s and multiply by N. Smaller arities are vacuous. Recurrence input estimates remain separate. §7.1 p.8 · Notes (16) · $h=H/[K:ℚ]$ with Lean log height H. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-skolem-orbit-contact, L-erdos-skolem-explicit-height-gap, L-erdos-skolem-active-subsum, L-erdos-skolem-uniform-radical → L-erdos-skolem-orbit-index → L-erdos-skolem-active-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L529-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L410-L442\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=8\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L516-L544\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L389-L412\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L90-L104\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e82e4fd1c25c2446c2280f2997d26344f28dffe3/lean/Conjectures/Erdos/SkolemKroneckerHeightStoppingThreshold.lean#L8\nMathlib · Height.logHeight_comp_le, Height.logHeight₁_pow\nlean/Conjectures/Erdos/SkolemOrbitIndex.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemOrbitIndex : (\nby\n  classical\n  exact\n    ∃ C : ℕ × ℕ → ℕ, Computable C ∧\n    ∀ D : ℕ, 1 ≤ D →\n    ∀ (K : Type) [Field K] [NumberField K],\n    Module.finrank ℚ K ≤ D →\n    ∀ (s n : ℕ) (a b : Fin s → K), (∀ i, a i ≠ 0) →\n    (∀ i j, i ≠ j → ∀ q : ℕ, 1 ≤ q → (a i)^q ≠ (a j)^q) →\n    (∑ i, b i * (a i)^n) = 0 → (∃ i, b i ≠ 0) →\n    (n : ℝ) ≤ (C (s,D) : ℝ) *\n      (1 + (Real.log |(NumberField.discr K : ℝ)| +\n        ∑ i, (Height.logHeight₁ (a i) + Height.logHeight₁ (b i))) / (Module.finrank ℚ K : ℝ))\n)"
+        },
+        "depends_on": [
+          "L-erdos-skolem-orbit-contact",
+          "L-erdos-skolem-explicit-height-gap",
+          "L-erdos-skolem-active-subsum",
+          "L-erdos-skolem-uniform-radical"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L529-L544",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 62,
+        "module": "Conjectures.Erdos.SkolemOrbitIndex",
+        "file": "lean/Conjectures/Erdos/SkolemOrbitIndex.lean",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35618,7 +35788,9 @@
           "L-erdos-ea14-copy-weight",
           "L-erdos-ea14-fixed-test"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.Ea14FixedTest"
+        ],
         "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L64-L86",
         "role": "target",
         "program": "foundation",
@@ -35643,7 +35815,9 @@
         "depends_on": [
           "L-erdos-ea14-dual-surjections"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.Ea14DualSurjections"
+        ],
         "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L69-L75",
         "role": "lemma",
         "program": "foundation",
@@ -35932,7 +36106,9 @@
         "depends_on": [
           "L-erdos-ea14-primary-basis"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.Ea14PrimaryBasis"
+        ],
         "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L64-L81",
         "role": "lemma",
         "program": "foundation",
@@ -47520,6 +47696,12 @@
             "route_source": "general-skolem-1934"
           },
           {
+            "id": "L-erdos-skolem-active-subsum",
+            "zh": "任意域的有限零和若有非零项，存在至少两项的单射重编号零和，项皆非零且无非空真零子和。",
+            "en": "From any finite zero sum over a field containing a nonzero term extract an injectively reindexed zero sum of at least two nonzero terms without a nonempty proper vanishing subsum.",
+            "route_source": "general-skolem-1934"
+          },
+          {
             "id": "L-erdos-skolem-common-index",
             "zh": "§7.2 补充归约 · 远端公共根。对 k 阶整数递推及非空合并表示，计算只依赖 k 的指数 C，使所有多项式同时取零值的原始下标 j≤(M+1)^C(k)。这是建议的粗界，M≥2 界住初值和系数的绝对值。",
             "en": "§7.2 supplementary reduction · Distant common roots. For a nonempty merged representation of an order k integer recurrence compute an exponent C from k alone bounding every common-root index j by (M+1)^C(k), where M≥2 bounds the initial values and coefficients in modulus. This is a proposed coarse bound.",
@@ -47562,9 +47744,45 @@
             "route_source": "general-skolem-1934"
           },
           {
+            "id": "L-erdos-skolem-eval-height",
+            "zh": "数域多项式次数至多 d，在自然数 n 的未归一化值高度至多添加一坐标的系数射影高度加域次数乘 $\\log(d+1)+d\\log(n+2)$。",
+            "en": "Bound the unnormalized height at natural n for degree at most d by projective coefficient height with an extra one plus the field degree times $\\log(d+1)+d\\log(n+2)$.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-explicit-height-gap",
+            "zh": "对次数至多正整数 D 的数域，非零非扭元的归一化高度至少 $1/N$，其中 $N=D(2·6^D+1)^{D+1}$。",
+            "en": "In fields of degree at most positive D every nonzero nontorsion element has normalized height at least $1/N$ for $N=D(2·6^D+1)^{D+1}$.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-height-one-polynomial",
+            "zh": "数域次数至多 D 且归一化高度至多一的元素，有次数至多 D 的非零整系数零化多项式，各系数绝对值至多 $6^D$。",
+            "en": "Every element of normalized height at most one in a field of degree at most D admits a nonzero integral annihilator of degree at most D with coefficients bounded by $6^D$.",
+            "route_source": "general-skolem-1934"
+          },
+          {
             "id": "L-erdos-skolem-merged-tail",
             "zh": "式 (5.1) · 整数递推尾部合并。设 k≥1，L 为从 1 至 2(k!)² 的最小公倍数。每个 r<L 上，将 u(k+r+Ln) 表为至多 k 项复指数多项式和，次数均小于 k，底为非零数且不同底的比不是单位根。允许空和。",
             "en": "Equation (5.1) · Merge the tail of any integer recurrence of order k≥1. Let L be the lcm through 2(k!)². On every class r<L express u(k+r+Ln) using at most k nonzero complex polynomial coefficients of degree below k and nonzero bases whose distinct ratios are never roots of unity. Allow an empty sum.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-nonunit-mass",
+            "zh": "任意数域非零元的任一有限非单位素位子集，其对数范数和至多两倍未归一化高度。",
+            "en": "For any nonzero number field element, the sum of log norms on any finite subset of its nonunit places is at most twice its unnormalized height.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-orbit-contact",
+            "zh": "数域上任意非零底和非零系数，轨道各项绝对值不全相等的任意有限素位集，其对数范数和至多底与系数未归一化高度总和的两倍，与指数无关。",
+            "en": "For nonzero bases and coefficients over a number field, bound any finite contact mass by twice their total unnormalized heights, uniformly in the natural exponent.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-orbit-index",
+            "zh": "存在只依赖项数与域次数上界的可计算自然数常数。非零底两两比值非扭且系数不全零时，每个零点满足 $n\\le C(s,D)(1+(\\log|d_K|+\\sum_i(H(a_i)+H(b_i)))/[K:ℚ])$，H 是未归一化对数高度。",
+            "en": "A computable factor depending only on arity and degree bound controls every zero index for nonzero bases with pairwise nontorsion ratios and coefficients not all zero. Multiply by one plus normalized log discriminant and total normalized input heights.",
             "route_source": "general-skolem-1934"
           },
           {
