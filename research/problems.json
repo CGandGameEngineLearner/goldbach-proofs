@@ -35580,6 +35580,126 @@
         "route_source": "neroli-contact-numbers"
       },
       {
+        "id": "L-erdos-ea14-mobius-recovery",
+        "statement": "by\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    letI := Fintype.ofFinite (Subgroup G)\n    letI : LocallyFiniteOrder (Subgroup G) :=\n      LocallyFiniteOrder.ofFiniteIcc (fun _ _ => Set.toFinite _)\n    ∀ f : Subgroup G → ℂ,\n    let a := fun A : Subgroup G => ∑ B : Subgroup G, if B ≤ A then\n      IncidenceAlgebra.mu ℂ B A * f B else 0\n    ∀ H : Subgroup G, (∑ B : Subgroup G, if B ≤ H then a B else 0) = f H",
+        "plain_statement": {
+          "zh": "附录 B.3 子群反演。有限交换群上对每个子群任赋复数值，按子群格 Möbius 函数定义系数。证明在任何 H 内把系数按实际子群求和恰得 H 的值。",
+          "en": "Appendix B.3, subgroup inversion. Assign arbitrary complex values to the subgroups of a finite abelian group. Form coefficients with the subgroup lattice Möbius function. Recover the value at every H by summing coefficients over the actual subgroups inside H."
+        },
+        "brief": {
+          "zh": "展开双重和交换次序。固定底层子群后中间子群遍历闭区间，直接调用 Mathlib 的区间消去式。仅在同构不变时才按类型合并。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ea14-mobius-recovery → L-erdos-ea14-quotient-majorant\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.3 pp. 22–23\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L121-L127\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · IncidenceAlgebra.sum_Icc_mu_right\nlean/Conjectures/Erdos/Ea14MobiusRecovery.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14MobiusRecovery : (\nby\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    letI := Fintype.ofFinite (Subgroup G)\n    letI : LocallyFiniteOrder (Subgroup G) :=\n      LocallyFiniteOrder.ofFiniteIcc (fun _ _ => Set.toFinite _)\n    ∀ f : Subgroup G → ℂ,\n    let a := fun A : Subgroup G => ∑ B : Subgroup G, if B ≤ A then\n      IncidenceAlgebra.mu ℂ B A * f B else 0\n    ∀ H : Subgroup G, (∑ B : Subgroup G, if B ≤ H then a B else 0) = f H\n)",
+          "en": "Expand the double sum and exchange summation. Intermediate subgroups form a closed interval for each fixed bottom subgroup. Apply interval cancellation from Mathlib. Regroup by type only for invariant tests. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ea14-mobius-recovery → L-erdos-ea14-quotient-majorant\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.3 pp. 22–23\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L121-L127\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · IncidenceAlgebra.sum_Icc_mu_right\nlean/Conjectures/Erdos/Ea14MobiusRecovery.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14MobiusRecovery : (\nby\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    letI := Fintype.ofFinite (Subgroup G)\n    letI : LocallyFiniteOrder (Subgroup G) :=\n      LocallyFiniteOrder.ofFiniteIcc (fun _ _ => Set.toFinite _)\n    ∀ f : Subgroup G → ℂ,\n    let a := fun A : Subgroup G => ∑ B : Subgroup G, if B ≤ A then\n      IncidenceAlgebra.mu ℂ B A * f B else 0\n    ∀ H : Subgroup G, (∑ B : Subgroup G, if B ≤ H then a B else 0) = f H\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L121-L127",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 5,
+        "module": "Conjectures.Erdos.Ea14MobiusRecovery",
+        "file": "lean/Conjectures/Erdos/Ea14MobiusRecovery.lean",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-quotient-majorant",
+        "statement": "by\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    letI := Fintype.ofFinite (Subgroup G)\n    letI : LocallyFiniteOrder (Subgroup G) :=\n      LocallyFiniteOrder.ofFiniteIcc (fun _ _ => Set.toFinite _)\n    ∀ f : Subgroup G → ℂ,\n    let a := fun A : Subgroup G => ∑ B : Subgroup G, if B ≤ A then\n      IncidenceAlgebra.mu ℂ B A * f B else 0\n    (∀ B, ‖f B‖ ≤ 1) →\n    ∀ T : ℝ, 1 ≤ T →\n    ‖f ⊤ - ∑ B : Subgroup G, if (Nat.card B : ℝ) ≤ T then a B else 0‖ ≤\n      (if ∃ p : ℕ, p.Prime ∧ p ∣ Nat.card G ∧ T^2 < (p : ℝ) then (2 : ℝ) else 0) +\n      ∑ A : Subgroup G, if T < (Nat.card A : ℝ) ∧ (Nat.card A : ℝ) ≤ T^2 then\n        2 + ∑ B : Subgroup G, if B ≤ A then ‖a B‖ else 0\n      else 0",
+        "plain_statement": {
+          "zh": "定理 E 的逐点截断界。任意有限交换群、实数 T≥1 和模至多一的复测试函数，证明 B.3 的完整主控不等式。保留大素因子指示项及窗口内每个实际子群的权重。",
+          "en": "Pointwise truncation in Theorem E. For any finite abelian group, real T≥1 and complex test of modulus at most one, prove the B.3 majorant with its large-prime indicator and one weighted term per actual window subgroup."
+        },
+        "brief": {
+          "zh": "按光滑部分的阶分类。大时用扩张和计数；小时截断即在光滑部分求值。若它是真子群，大素因子触发指示项或给出窗口中的素数阶子群。此有限步骤无解析假设，总定理仍需 B.1。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-ea14-smooth-part, L-erdos-ea14-window-extension, L-erdos-ea14-mobius-recovery, L-erdos-ea14-window-charge → L-erdos-ea14-quotient-majorant → Theorem E · B.3 L186–209\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.3 pp. 22–23\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L169-L184\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · exists_prime_orderOf_dvd_card\nlean/Conjectures/Erdos/Ea14QuotientMajorant.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14QuotientMajorant : (\nby\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    letI := Fintype.ofFinite (Subgroup G)\n    letI : LocallyFiniteOrder (Subgroup G) :=\n      LocallyFiniteOrder.ofFiniteIcc (fun _ _ => Set.toFinite _)\n    ∀ f : Subgroup G → ℂ,\n    let a := fun A : Subgroup G => ∑ B : Subgroup G, if B ≤ A then\n      IncidenceAlgebra.mu ℂ B A * f B else 0\n    (∀ B, ‖f B‖ ≤ 1) →\n    ∀ T : ℝ, 1 ≤ T →\n    ‖f ⊤ - ∑ B : Subgroup G, if (Nat.card B : ℝ) ≤ T then a B else 0‖ ≤\n      (if ∃ p : ℕ, p.Prime ∧ p ∣ Nat.card G ∧ T^2 < (p : ℝ) then (2 : ℝ) else 0) +\n      ∑ A : Subgroup G, if T < (Nat.card A : ℝ) ∧ (Nat.card A : ℝ) ≤ T^2 then\n        2 + ∑ B : Subgroup G, if B ≤ A then ‖a B‖ else 0\n      else 0\n)",
+          "en": "Split on smooth part size. Use extension and counting in the large case and inversion on the smooth part otherwise. For a proper part a prime triggers the indicator or gives a window subgroup. The full theorem still requires B.1. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-ea14-smooth-part, L-erdos-ea14-window-extension, L-erdos-ea14-mobius-recovery, L-erdos-ea14-window-charge → L-erdos-ea14-quotient-majorant → Theorem E · B.3 L186–209\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.3 pp. 22–23\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L169-L184\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · exists_prime_orderOf_dvd_card\nlean/Conjectures/Erdos/Ea14QuotientMajorant.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14QuotientMajorant : (\nby\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    letI := Fintype.ofFinite (Subgroup G)\n    letI : LocallyFiniteOrder (Subgroup G) :=\n      LocallyFiniteOrder.ofFiniteIcc (fun _ _ => Set.toFinite _)\n    ∀ f : Subgroup G → ℂ,\n    let a := fun A : Subgroup G => ∑ B : Subgroup G, if B ≤ A then\n      IncidenceAlgebra.mu ℂ B A * f B else 0\n    (∀ B, ‖f B‖ ≤ 1) →\n    ∀ T : ℝ, 1 ≤ T →\n    ‖f ⊤ - ∑ B : Subgroup G, if (Nat.card B : ℝ) ≤ T then a B else 0‖ ≤\n      (if ∃ p : ℕ, p.Prime ∧ p ∣ Nat.card G ∧ T^2 < (p : ℝ) then (2 : ℝ) else 0) +\n      ∑ A : Subgroup G, if T < (Nat.card A : ℝ) ∧ (Nat.card A : ℝ) ≤ T^2 then\n        2 + ∑ B : Subgroup G, if B ≤ A then ‖a B‖ else 0\n      else 0\n)"
+        },
+        "depends_on": [
+          "L-erdos-ea14-smooth-part",
+          "L-erdos-ea14-window-extension",
+          "L-erdos-ea14-mobius-recovery",
+          "L-erdos-ea14-window-charge"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L169-L184",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 62,
+        "module": "Conjectures.Erdos.Ea14QuotientMajorant",
+        "file": "lean/Conjectures/Erdos/Ea14QuotientMajorant.lean",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-smooth-part",
+        "statement": "by\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    ∀ T : ℝ, 1 ≤ T →\n    ∃ H : Subgroup G,\n    (∀ B : Subgroup G, B ≤ H ↔ (∀ p : ℕ, p.Prime → p ∣ Nat.card B → (p : ℝ) ≤ T)) ∧\n    (H ≠ ⊤ → ∃ p : ℕ, p.Prime ∧ p ∣ Nat.card G ∧ T < (p : ℝ))",
+        "plain_statement": {
+          "zh": "附录 B.3 光滑部分。任意有限交换群 G 和实数 T≥1，构造子群 H，其子群恰为 G 中阶的所有素因子至多 T 的子群。若 H 真，找出群阶的大于 T 的素因子。",
+          "en": "Appendix B.3, smooth part. For a finite abelian G and real T≥1 construct H containing precisely the subgroups whose orders have all prime factors at most T. If H is proper, exhibit a prime divisor of the group order above T."
+        },
+        "brief": {
+          "zh": "按原文取小素数对应的主分量之积。也可选阶最大的光滑子群，用交换性下两子群之积的阶整除两阶之积证明极大性。若全群光滑则 H 为全群。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ea14-smooth-part → L-erdos-ea14-quotient-majorant\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.3 pp. 22–23\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L176-L184\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · Subgroup.card_dvd_of_le\nlean/Conjectures/Erdos/Ea14SmoothPart.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14SmoothPart : (\nby\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    ∀ T : ℝ, 1 ≤ T →\n    ∃ H : Subgroup G,\n    (∀ B : Subgroup G, B ≤ H ↔ (∀ p : ℕ, p.Prime → p ∣ Nat.card B → (p : ℝ) ≤ T)) ∧\n    (H ≠ ⊤ → ∃ p : ℕ, p.Prime ∧ p ∣ Nat.card G ∧ T < (p : ℝ))\n)",
+          "en": "Take the product of the primary components at small primes. Alternatively maximize smooth subgroup order and use divisibility of the order of a join by the product in an abelian group. If G is smooth, H equals G. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ea14-smooth-part → L-erdos-ea14-quotient-majorant\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.3 pp. 22–23\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L176-L184\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · Subgroup.card_dvd_of_le\nlean/Conjectures/Erdos/Ea14SmoothPart.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14SmoothPart : (\nby\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    ∀ T : ℝ, 1 ≤ T →\n    ∃ H : Subgroup G,\n    (∀ B : Subgroup G, B ≤ H ↔ (∀ p : ℕ, p.Prime → p ∣ Nat.card B → (p : ℝ) ≤ T)) ∧\n    (H ≠ ⊤ → ∃ p : ℕ, p.Prime ∧ p ∣ Nat.card G ∧ T < (p : ℝ))\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L176-L184",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "module": "Conjectures.Erdos.Ea14SmoothPart",
+        "file": "lean/Conjectures/Erdos/Ea14SmoothPart.lean",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-window-charge",
+        "statement": "by\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    letI := Fintype.ofFinite (Subgroup G)\n    ∀ T : ℝ, 1 ≤ T →\n    (∀ B : Subgroup G, (Nat.card B : ℝ) ≤ T →\n      ∃ A : Subgroup G, B ≤ A ∧ T < (Nat.card A : ℝ) ∧ (Nat.card A : ℝ) ≤ T^2) →\n    ∀ a : Subgroup G → ℂ,\n    1 + ‖∑ B : Subgroup G, if (Nat.card B : ℝ) ≤ T then a B else 0‖ ≤\n      ∑ A : Subgroup G, if T < (Nat.card A : ℝ) ∧ (Nat.card A : ℝ) ≤ T^2 then\n        2 + ∑ B : Subgroup G, if B ≤ A then ‖a B‖ else 0\n      else 0",
+        "plain_statement": {
+          "zh": "附录 B.3 大光滑部分的计数。若每个小子群都能扩到 (T,T²] 窗口，对任意复系数证明小子群和的范数加一由各窗口子群的二加内部绝对值和所控制。",
+          "en": "Appendix B.3, large smooth part. When every small subgroup extends to the window (T,T²], bound one plus the norm of the small subgroup sum for any complex coefficients by the sum over window subgroups of two plus their internal absolute sums."
+        },
+        "brief": {
+          "zh": "先取三角不等式，再交换包含关联的两个有限和。每个小子群至少出现一次，平凡子群保证窗口非空。不得按子群阶去重。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ea14-window-charge → L-erdos-ea14-quotient-majorant\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.3 pp. 22–23\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L169-L181\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · Finset.sum_comm\nlean/Conjectures/Erdos/Ea14WindowCharge.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14WindowCharge : (\nby\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    letI := Fintype.ofFinite (Subgroup G)\n    ∀ T : ℝ, 1 ≤ T →\n    (∀ B : Subgroup G, (Nat.card B : ℝ) ≤ T →\n      ∃ A : Subgroup G, B ≤ A ∧ T < (Nat.card A : ℝ) ∧ (Nat.card A : ℝ) ≤ T^2) →\n    ∀ a : Subgroup G → ℂ,\n    1 + ‖∑ B : Subgroup G, if (Nat.card B : ℝ) ≤ T then a B else 0‖ ≤\n      ∑ A : Subgroup G, if T < (Nat.card A : ℝ) ∧ (Nat.card A : ℝ) ≤ T^2 then\n        2 + ∑ B : Subgroup G, if B ≤ A then ‖a B‖ else 0\n      else 0\n)",
+          "en": "Use the triangle inequality and interchange the two finite sums over containment. Each small subgroup occurs at least once. The trivial subgroup ensures a nonempty window. Do not deduplicate by order. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ea14-window-charge → L-erdos-ea14-quotient-majorant\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.3 pp. 22–23\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L169-L181\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · Finset.sum_comm\nlean/Conjectures/Erdos/Ea14WindowCharge.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14WindowCharge : (\nby\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    letI := Fintype.ofFinite (Subgroup G)\n    ∀ T : ℝ, 1 ≤ T →\n    (∀ B : Subgroup G, (Nat.card B : ℝ) ≤ T →\n      ∃ A : Subgroup G, B ≤ A ∧ T < (Nat.card A : ℝ) ∧ (Nat.card A : ℝ) ≤ T^2) →\n    ∀ a : Subgroup G → ℂ,\n    1 + ‖∑ B : Subgroup G, if (Nat.card B : ℝ) ≤ T then a B else 0‖ ≤\n      ∑ A : Subgroup G, if T < (Nat.card A : ℝ) ∧ (Nat.card A : ℝ) ≤ T^2 then\n        2 + ∑ B : Subgroup G, if B ≤ A then ‖a B‖ else 0\n      else 0\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L169-L181",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "module": "Conjectures.Erdos.Ea14WindowCharge",
+        "file": "lean/Conjectures/Erdos/Ea14WindowCharge.lean",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-window-extension",
+        "statement": "by\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    ∀ T : ℝ, 1 ≤ T →\n    ∀ H : Subgroup G, T < (Nat.card H : ℝ) →\n    (∀ p : ℕ, p.Prime → p ∣ Nat.card H → (p : ℝ) ≤ T) →\n    ∀ B : Subgroup G, B ≤ H → (Nat.card B : ℝ) ≤ T →\n    ∃ A : Subgroup G, B ≤ A ∧ A ≤ H ∧ T < (Nat.card A : ℝ) ∧ (Nat.card A : ℝ) ≤ T^2",
+        "plain_statement": {
+          "zh": "附录 B.3 扩张引理。有限交换群中，若 H 的阶大于实数 T≥1，全部素因子不超过 T，则 H 内每个阶至多 T 的子群 B 都包含于 H 内某个阶在 (T,T²] 的子群中。",
+          "en": "Appendix B.3, extension. If H in a finite abelian group has order above real T≥1 and no prime factor above T, extend any subgroup B of H of order at most T to a subgroup inside H with order in (T,T²]."
+        },
+        "brief": {
+          "zh": "在 B 与 H 之间选阶不超过 T 的最大阶子群。商非平凡，用 Cauchy 定理选素数阶子群并拉回。新阶等于原阶乘这个素数，核对两个端点。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ea14-window-extension → L-erdos-ea14-quotient-majorant\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.3 pp. 22–23\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L176-L181\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · exists_prime_orderOf_dvd_card\nlean/Conjectures/Erdos/Ea14WindowExtension.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14WindowExtension : (\nby\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    ∀ T : ℝ, 1 ≤ T →\n    ∀ H : Subgroup G, T < (Nat.card H : ℝ) →\n    (∀ p : ℕ, p.Prime → p ∣ Nat.card H → (p : ℝ) ≤ T) →\n    ∀ B : Subgroup G, B ≤ H → (Nat.card B : ℝ) ≤ T →\n    ∃ A : Subgroup G, B ≤ A ∧ A ≤ H ∧ T < (Nat.card A : ℝ) ∧ (Nat.card A : ℝ) ≤ T^2\n)",
+          "en": "Maximize order under the cap between B and H. In the nontrivial quotient choose a prime-order subgroup by Cauchy and pull it back. The new order is multiplied by that prime. Check both endpoints. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ea14-window-extension → L-erdos-ea14-quotient-majorant\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.3 pp. 22–23\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L176-L181\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · exists_prime_orderOf_dvd_card\nlean/Conjectures/Erdos/Ea14WindowExtension.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14WindowExtension : (\nby\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    ∀ T : ℝ, 1 ≤ T →\n    ∀ H : Subgroup G, T < (Nat.card H : ℝ) →\n    (∀ p : ℕ, p.Prime → p ∣ Nat.card H → (p : ℝ) ≤ T) →\n    ∀ B : Subgroup G, B ≤ H → (Nat.card B : ℝ) ≤ T →\n    ∃ A : Subgroup G, B ≤ A ∧ A ≤ H ∧ T < (Nat.card A : ℝ) ∧ (Nat.card A : ℝ) ≤ T^2\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L176-L181",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "module": "Conjectures.Erdos.Ea14WindowExtension",
+        "file": "lean/Conjectures/Erdos/Ea14WindowExtension.lean",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
         "id": "L-erdos-p1210-window-envelope",
         "statement": "∃ e : ℕ → ℝ, (∀ m, 0 ≤ e m) ∧ Summable e ∧ ∀ (n : ℕ) (A : Finset ℕ), (∀ a ∈ A, 1 ≤ a ∧ a < n) → (∀ a ∈ A, ∀ b ∈ A, a ≠ b → Nat.Coprime a b) → ∀ m : ℕ, 1 ≤ m → m < n - 1 → (((A ∩ Finset.Ico (n - m) n).card : ℝ) - (((Finset.range (m + 1)).filter Nat.Prime).card : ℝ)) ≤ (m : ℝ) * ((m : ℝ) + 1) * e m",
         "plain_statement": {
@@ -47305,6 +47425,49 @@
           }
         ],
         "route_source": "neroli-contact-numbers"
+      },
+      {
+        "en": [
+          "Non-CM elliptic Artin densities and reduction quotients",
+          "Study generating densities, the rank-six criterion and finite point sets. Appendix B treats the full quotient law in rank at least seven under the uniform Dedekind prime-ideal estimate."
+        ],
+        "zh": [
+          "非 CM 椭圆曲线 Artin 密度与约化商群",
+          "研究生成密度、秩六判据和有限点集。附录 B 讨论秩至少七时整个约化商群的分布，定理 E 保留统一 Dedekind 素理想估计。"
+        ],
+        "tasks": [
+          {
+            "id": "L-erdos-ea14-mobius-recovery",
+            "zh": "附录 B.3 子群反演。有限交换群上对每个子群任赋复数值，按子群格 Möbius 函数定义系数。证明在任何 H 内把系数按实际子群求和恰得 H 的值。",
+            "en": "Appendix B.3, subgroup inversion. Assign arbitrary complex values to the subgroups of a finite abelian group. Form coefficients with the subgroup lattice Möbius function. Recover the value at every H by summing coefficients over the actual subgroups inside H.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
+            "id": "L-erdos-ea14-quotient-majorant",
+            "zh": "定理 E 的逐点截断界。任意有限交换群、实数 T≥1 和模至多一的复测试函数，证明 B.3 的完整主控不等式。保留大素因子指示项及窗口内每个实际子群的权重。",
+            "en": "Pointwise truncation in Theorem E. For any finite abelian group, real T≥1 and complex test of modulus at most one, prove the B.3 majorant with its large-prime indicator and one weighted term per actual window subgroup.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
+            "id": "L-erdos-ea14-smooth-part",
+            "zh": "附录 B.3 光滑部分。任意有限交换群 G 和实数 T≥1，构造子群 H，其子群恰为 G 中阶的所有素因子至多 T 的子群。若 H 真，找出群阶的大于 T 的素因子。",
+            "en": "Appendix B.3, smooth part. For a finite abelian G and real T≥1 construct H containing precisely the subgroups whose orders have all prime factors at most T. If H is proper, exhibit a prime divisor of the group order above T.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
+            "id": "L-erdos-ea14-window-charge",
+            "zh": "附录 B.3 大光滑部分的计数。若每个小子群都能扩到 (T,T²] 窗口，对任意复系数证明小子群和的范数加一由各窗口子群的二加内部绝对值和所控制。",
+            "en": "Appendix B.3, large smooth part. When every small subgroup extends to the window (T,T²], bound one plus the norm of the small subgroup sum for any complex coefficients by the sum over window subgroups of two plus their internal absolute sums.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
+            "id": "L-erdos-ea14-window-extension",
+            "zh": "附录 B.3 扩张引理。有限交换群中，若 H 的阶大于实数 T≥1，全部素因子不超过 T，则 H 内每个阶至多 T 的子群 B 都包含于 H 内某个阶在 (T,T²] 的子群中。",
+            "en": "Appendix B.3, extension. If H in a finite abelian group has order above real T≥1 and no prime factor above T, extend any subgroup B of H of order at most T to a subgroup inside H with order in (T,T²].",
+            "route_source": "non-cm-elliptic-artin"
+          }
+        ],
+        "route_source": "non-cm-elliptic-artin"
       },
       {
         "en": [
