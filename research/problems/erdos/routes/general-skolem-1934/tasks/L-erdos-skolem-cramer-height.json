@@ -12,7 +12,9 @@
   "depends_on": [
     "L-erdos-skolem-integral-determinant"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.Erdos.SkolemIntegralDeterminant"
+  ],
   "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L508-L513",
   "role": "lemma",
   "program": "foundation",

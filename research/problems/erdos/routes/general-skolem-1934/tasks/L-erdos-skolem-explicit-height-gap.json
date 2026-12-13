@@ -12,7 +12,9 @@
   "depends_on": [
     "L-erdos-skolem-height-one-polynomial"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.Erdos.SkolemHeightOnePolynomial"
+  ],
   "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L522-L527",
   "role": "lemma",
   "program": "foundation",
