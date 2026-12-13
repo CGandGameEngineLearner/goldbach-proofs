@@ -15,7 +15,10 @@
     "L-erdos-skolem-active-subsum",
     "L-erdos-skolem-uniform-radical"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.Erdos.SkolemOrbitContact",
+    "Conjectures.Erdos.SkolemActiveSubsum"
+  ],
   "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L529-L544",
   "role": "target",
   "program": "foundation",
