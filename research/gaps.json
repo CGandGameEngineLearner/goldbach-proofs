@@ -31170,8 +31170,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 17,
-      "module": "Conjectures.Goldbach.Ff17Exceptions",
       "file": "lean/Conjectures/Goldbach/Ff17Exceptions.lean",
+      "module": "Conjectures.Goldbach.Ff17Exceptions",
       "track": "small-field-polynomial-goldbach",
       "route_source": "small-field-polynomial-goldbach"
     },
@@ -31193,8 +31193,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 59,
-      "module": "Conjectures.Goldbach.Ff17HayesRh",
       "file": "lean/Conjectures/Goldbach/Ff17HayesRh.lean",
+      "module": "Conjectures.Goldbach.Ff17HayesRh",
       "track": "small-field-polynomial-goldbach",
       "route_source": "small-field-polynomial-goldbach"
     },
@@ -31218,8 +31218,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 62,
-      "module": "Conjectures.Goldbach.Ff17HayesTest",
       "file": "lean/Conjectures/Goldbach/Ff17HayesTest.lean",
+      "module": "Conjectures.Goldbach.Ff17HayesTest",
       "track": "small-field-polynomial-goldbach",
       "route_source": "small-field-polynomial-goldbach"
     },
@@ -31244,8 +31244,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 62,
-      "module": "Conjectures.Goldbach.Ff17MeanSquare",
       "file": "lean/Conjectures/Goldbach/Ff17MeanSquare.lean",
+      "module": "Conjectures.Goldbach.Ff17MeanSquare",
       "track": "small-field-polynomial-goldbach",
       "route_source": "small-field-polynomial-goldbach"
     },
@@ -31267,8 +31267,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 19,
-      "module": "Conjectures.Goldbach.Ff17Parseval",
       "file": "lean/Conjectures/Goldbach/Ff17Parseval.lean",
+      "module": "Conjectures.Goldbach.Ff17Parseval",
       "track": "small-field-polynomial-goldbach",
       "route_source": "small-field-polynomial-goldbach"
     },
@@ -31290,8 +31290,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 19,
-      "module": "Conjectures.Goldbach.Ff17ProductFloor",
       "file": "lean/Conjectures/Goldbach/Ff17ProductFloor.lean",
+      "module": "Conjectures.Goldbach.Ff17ProductFloor",
       "track": "small-field-polynomial-goldbach",
       "route_source": "small-field-polynomial-goldbach"
     },
@@ -31316,8 +31316,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 17,
-      "module": "Conjectures.Goldbach.Ff17TruncatedSeries",
       "file": "lean/Conjectures/Goldbach/Ff17TruncatedSeries.lean",
+      "module": "Conjectures.Goldbach.Ff17TruncatedSeries",
       "track": "small-field-polynomial-goldbach",
       "route_source": "small-field-polynomial-goldbach"
     },
@@ -31339,8 +31339,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 19,
-      "module": "Conjectures.Goldbach.Ff17WeightedProduct",
       "file": "lean/Conjectures/Goldbach/Ff17WeightedProduct.lean",
+      "module": "Conjectures.Goldbach.Ff17WeightedProduct",
       "track": "small-field-polynomial-goldbach",
       "route_source": "small-field-polynomial-goldbach"
     },
@@ -31639,6 +31639,205 @@
       "module": "Conjectures.Goldbach.U1nLorentzReflection",
       "file": "lean/Conjectures/Goldbach/U1nLorentzReflection.lean",
       "route_source": "theta-reflection"
+    },
+    {
+      "id": "L-goldbach-tp18-admissibility",
+      "statement": "by\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    ∀ (j : Bool) (N : ℤ),\n      ((∀ m : ℕ, 0 < m → 0 < G m j N) ↔\n      (0 < G 8 j N ∧ ∀ p : ℕ, p.Prime → 2 < p → (p : ℤ) ∣ 3*c*d → 0 < G p j N))",
+      "plain_statement": {
+        "zh": "局部可容许性的有限判据。对互素正系数 c,d、任意整数目标和两种卷积，证明所有正模数的局部因子为正当且仅当模 8 与所有整除 3cd 的奇素数因子为正。 $G_8>0,\\quad G_p>0\\ (p>2,\\ p\\mid 3cd)$",
+        "en": "Finite admissibility criterion. For coprime positive c,d, integer targets and either convolution, prove positivity for every positive modulus iff it holds at eight and the odd prime divisors of 3cd. $G_8>0,\\quad G_p>0\\ (p>2,\\ p\\mid 3cd)$"
+      },
+      "brief": {
+        "zh": "第 4 页先排除有限坏素数。其余 p≥5 且 |t|<1，两个单位支撑覆盖全部和类。用素幂稳定与 CRT 合并。此题只证明局部正性，不断言存在素数表示。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。 F(u,v)=cu²+dv²，条件为 u 和 F 均为单位。 false 为混合，true 为双薄。\nL-goldbach-tp18-odd-factor, L-goldbach-tp18-dyadic-factor, L-goldbach-tp18-crt, L-goldbach-tp18-stability → L-goldbach-tp18-admissibility → I / II\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L250-L270\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · Nat.recOnMul\nlean/Conjectures/Goldbach/Tp18Admissibility.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18Admissibility : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    ∀ (j : Bool) (N : ℤ),\n      ((∀ m : ℕ, 0 < m → 0 < G m j N) ↔\n      (0 < G 8 j N ∧ ∀ p : ℕ, p.Prime → 2 < p → (p : ℤ) ∣ 3*c*d → 0 < G p j N))\n)",
+        "en": "Outside the exceptional primes p≥5 and |t|<1, so sums of units cover every residue. Combine prime-power stability and CRT. The conclusion is local positivity only, without asserting prime representations. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md. F(u,v)=cu²+dv², conditional on both u and F being units. False means mixed, true means double-thin.\nL-goldbach-tp18-odd-factor, L-goldbach-tp18-dyadic-factor, L-goldbach-tp18-crt, L-goldbach-tp18-stability → L-goldbach-tp18-admissibility → I / II\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L250-L270\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · Nat.recOnMul\nlean/Conjectures/Goldbach/Tp18Admissibility.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18Admissibility : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    ∀ (j : Bool) (N : ℤ),\n      ((∀ m : ℕ, 0 < m → 0 < G m j N) ↔\n      (0 < G 8 j N ∧ ∀ p : ℕ, p.Prime → 2 < p → (p : ℤ) ∣ 3*c*d → 0 < G p j N))\n)"
+      },
+      "depends_on": [
+        "L-goldbach-tp18-odd-factor",
+        "L-goldbach-tp18-dyadic-factor",
+        "L-goldbach-tp18-crt",
+        "L-goldbach-tp18-stability"
+      ],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L250-L270",
+      "role": "target",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 23,
+      "module": "Conjectures.Goldbach.Tp18Admissibility",
+      "file": "lean/Conjectures/Goldbach/Tp18Admissibility.lean",
+      "track": "thin-prime-goldbach-exceptions",
+      "route_source": "thin-prime-goldbach-exceptions"
+    },
+    {
+      "id": "L-goldbach-tp18-crt",
+      "statement": "by\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    ∀ (m n : ℕ), 0 < m → 0 < n → Nat.Coprime m n → ∀ (j : Bool) (N : ℤ),\n      G (m*n) j N = G m j N * G n j N",
+      "plain_statement": {
+        "zh": "局部因子的互素乘法性。对互素正整数系数、任意互素正模数 m,n 与整数目标 N，证明混合及双薄归一化卷积满足 G(mn)=G(m)G(n)。 $G_{mn}=G_m G_n$",
+        "en": "CRT multiplicativity. For coprime positive coefficients and any coprime positive moduli m,n, prove G(mn)=G(m)G(n) for the mixed and double-thin laws at every integer N. $G_{mn}=G_m G_n$"
+      },
+      "brief": {
+        "zh": "按第 3 页 CRT 分离两个坐标和单位条件，再分离归一化分母。最后对目标剩余类卷积重排。建议直接使用概率卷积，保留模数一。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。 F(u,v)=cu²+dv²，条件为 u 和 F 均为单位。 false 为混合，true 为双薄。\n∅ → L-goldbach-tp18-crt → L-goldbach-tp18-admissibility\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L216-L225\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=3\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · ZMod.chineseRemainder · Nat.totient_mul\nlean/Conjectures/Goldbach/Tp18Crt.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18Crt : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    ∀ (m n : ℕ), 0 < m → 0 < n → Nat.Coprime m n → ∀ (j : Bool) (N : ℤ),\n      G (m*n) j N = G m j N * G n j N\n)",
+        "en": "Use CRT as on p. 3 for both coordinates and unit conditions. Factor the normalizer and reindex the target convolution. Work directly with probabilities and include modulus one. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md. F(u,v)=cu²+dv², conditional on both u and F being units. False means mixed, true means double-thin.\n∅ → L-goldbach-tp18-crt → L-goldbach-tp18-admissibility\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L216-L225\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=3\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · ZMod.chineseRemainder · Nat.totient_mul\nlean/Conjectures/Goldbach/Tp18Crt.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18Crt : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    ∀ (m n : ℕ), 0 < m → 0 < n → Nat.Coprime m n → ∀ (j : Bool) (N : ℤ),\n      G (m*n) j N = G m j N * G n j N\n)"
+      },
+      "depends_on": [],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L216-L225",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 59,
+      "module": "Conjectures.Goldbach.Tp18Crt",
+      "file": "lean/Conjectures/Goldbach/Tp18Crt.lean",
+      "track": "thin-prime-goldbach-exceptions",
+      "route_source": "thin-prime-goldbach-exceptions"
+    },
+    {
+      "id": "L-goldbach-tp18-dyadic-factor",
+      "statement": "by\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    let I := fun (a b : ℤ) => if Int.ModEq 8 a b then (1 : ℚ) else 0\n    let r := fun a : ℤ => if Even c then I a (c+d)\n      else (I a c + I a (c + if Odd d then 4 else d))/2\n    ∀ N : ℤ, G 8 false N = (if Even N then 2 else 0) ∧\n      G 8 true N = 8 * ∑ a ∈ Finset.range 8, r a * r (N-a)",
+      "plain_statement": {
+        "zh": "模 8 局部因子。对互素正整数 c,d 和任意整数 N，证明混合因子为偶数指示函数的两倍，双薄因子为模 8 原子分布自卷积的八倍。 $G_8=8(r*r)(N)\\ (j=2)$",
+        "en": "Factor at eight. For coprime positive c,d and every integer N, show the mixed factor is twice the parity indicator for even targets and the double-thin factor is eight times the atom convolution. $G_8=8(r*r)(N)\\ (j=2)$"
+      },
+      "brief": {
+        "zh": "用第 4 页的原子表。混合时第二项只检测奇偶性，核对总质量一。双薄时直接卷积，不要把两个重合的原子视为不同剩余类。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。 F(u,v)=cu²+dv²，条件为 u 和 F 均为单位。 false 为混合，true 为双薄。\nL-goldbach-tp18-dyadic-law → L-goldbach-tp18-dyadic-factor → L-goldbach-tp18-admissibility\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L245-L249\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · Finset.sum_congr\nlean/Conjectures/Goldbach/Tp18DyadicFactor.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18DyadicFactor : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    let I := fun (a b : ℤ) => if Int.ModEq 8 a b then (1 : ℚ) else 0\n    let r := fun a : ℤ => if Even c then I a (c+d)\n      else (I a c + I a (c + if Odd d then 4 else d))/2\n    ∀ N : ℤ, G 8 false N = (if Even N then 2 else 0) ∧\n      G 8 true N = 8 * ∑ a ∈ Finset.range 8, r a * r (N-a)\n)",
+        "en": "Insert the atomic law on p. 4. For mixed inputs test parity and show total mass one. For double-thin inputs convolve directly without treating equal atoms as distinct residues. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md. F(u,v)=cu²+dv², conditional on both u and F being units. False means mixed, true means double-thin.\nL-goldbach-tp18-dyadic-law → L-goldbach-tp18-dyadic-factor → L-goldbach-tp18-admissibility\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L245-L249\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · Finset.sum_congr\nlean/Conjectures/Goldbach/Tp18DyadicFactor.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18DyadicFactor : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    let I := fun (a b : ℤ) => if Int.ModEq 8 a b then (1 : ℚ) else 0\n    let r := fun a : ℤ => if Even c then I a (c+d)\n      else (I a c + I a (c + if Odd d then 4 else d))/2\n    ∀ N : ℤ, G 8 false N = (if Even N then 2 else 0) ∧\n      G 8 true N = 8 * ∑ a ∈ Finset.range 8, r a * r (N-a)\n)"
+      },
+      "depends_on": [
+        "L-goldbach-tp18-dyadic-law"
+      ],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L245-L249",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 20,
+      "module": "Conjectures.Goldbach.Tp18DyadicFactor",
+      "file": "lean/Conjectures/Goldbach/Tp18DyadicFactor.lean",
+      "track": "thin-prime-goldbach-exceptions",
+      "route_source": "thin-prime-goldbach-exceptions"
+    },
+    {
+      "id": "L-goldbach-tp18-dyadic-law",
+      "statement": "by\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let I := fun (a b : ℤ) => if Int.ModEq 8 a b then (1 : ℚ) else 0\n    let r := fun a : ℤ => if Even c then I a (c+d)\n      else (I a c + I a (c + if Odd d then 4 else d))/2\n    ∀ (e : ℕ), 3 ≤ e → ∀ a : ℤ, R (2^e) a = r a / (2 : ℚ)^(e-3)",
+      "plain_statement": {
+        "zh": "二进条件分布。互素正整数 c,d 和 e≥3。对全部整数 a，证明模 2^e 的条件质量等于模 8 质量除以 2^(e−3)。两支同余时要累加质量。 $R_{2^e}(a)=2^{3-e}r(a)$",
+        "en": "Dyadic law. For coprime positive c,d and e≥3, show that every residue has mass equal to its mod-eight mass divided by 2^(e−3). Add coinciding atoms. $R_{2^e}(a)=2^{3-e}r(a)$"
+      },
+      "brief": {
+        "zh": "第 4 页固定一个坐标，按奇偶性选择可逆的奇系数。证明每个模 8 余 1 的奇数恰有四个平方根，再数另一个坐标并归一化。d 被 8 整除时两支重合。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。 F(u,v)=cu²+dv²，条件为 u 和 F 均为单位。\n∅ → L-goldbach-tp18-dyadic-law → L-goldbach-tp18-dyadic-factor, L-goldbach-tp18-stability\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L245-L249\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · Int.ModEq.trans\nlean/Conjectures/Goldbach/Tp18DyadicLaw.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18DyadicLaw : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let I := fun (a b : ℤ) => if Int.ModEq 8 a b then (1 : ℚ) else 0\n    let r := fun a : ℤ => if Even c then I a (c+d)\n      else (I a c + I a (c + if Odd d then 4 else d))/2\n    ∀ (e : ℕ), 3 ≤ e → ∀ a : ℤ, R (2^e) a = r a / (2 : ℚ)^(e-3)\n)",
+        "en": "Fix one coordinate as on p. 4 and use the odd coefficient. Prove the four-root rule for residues one modulo eight. Count the other coordinate and normalize. The two atoms coincide when eight divides d. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md. F(u,v)=cu²+dv², conditional on both u and F being units.\n∅ → L-goldbach-tp18-dyadic-law → L-goldbach-tp18-dyadic-factor, L-goldbach-tp18-stability\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L245-L249\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · Int.ModEq.trans\nlean/Conjectures/Goldbach/Tp18DyadicLaw.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18DyadicLaw : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let I := fun (a b : ℤ) => if Int.ModEq 8 a b then (1 : ℚ) else 0\n    let r := fun a : ℤ => if Even c then I a (c+d)\n      else (I a c + I a (c + if Odd d then 4 else d))/2\n    ∀ (e : ℕ), 3 ≤ e → ∀ a : ℤ, R (2^e) a = r a / (2 : ℚ)^(e-3)\n)"
+      },
+      "depends_on": [],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L245-L249",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 62,
+      "module": "Conjectures.Goldbach.Tp18DyadicLaw",
+      "file": "lean/Conjectures/Goldbach/Tp18DyadicLaw.lean",
+      "track": "thin-prime-goldbach-exceptions",
+      "route_source": "thin-prime-goldbach-exceptions"
+    },
+    {
+      "id": "L-goldbach-tp18-jacobi",
+      "statement": "by\n  classical\n  exact\n    ∀ (p : ℕ) [Fact p.Prime], 2 < p →\n    ∀ (t s : ℚ) (N : ℤ),\n      let D := fun (t : ℚ) (a : ℤ) => if (p : ℤ) ∣ a then 0 else 1 + t * legendreSym p a\n      (∑ a ∈ Finset.range p, D t a * D s (N-a)) =\n        if (p : ℤ) ∣ N then ((p : ℚ)-1)*(1+t*s*legendreSym p (-1))\n        else (p : ℚ)-2-(t+s)*legendreSym p N-t*s*legendreSym p (-1)",
+      "plain_statement": {
+        "zh": "奇素数上的二次特征卷积。任给有理参数 t,s 和整数 N，将两个在非单位处为零的线性特征权卷积，分别求 p 整除与不整除 N 时的精确值。 $D_t(a)=\\mathbf1_{p\\nmid a}(1+t\\lambda_p(a))$",
+        "en": "Quadratic character convolution. For any odd prime, rational parameters t,s and integer target N, evaluate the convolution of the two unit-supported linear weights in the two divisibility cases. $D_t(a)=\\mathbf1_{p\\nmid a}(1+t\\lambda_p(a))$"
+      },
+      "brief": {
+        "zh": "按第 4 页展开常数、线性和二次项。N 非零时删去两个剩余类，每个线性和等于负的目标符号。用双曲线计数得二次项。N 为零时只删一个类。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-goldbach-tp18-jacobi → L-goldbach-tp18-odd-factor\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L239-L245\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · legendreSym.mul\nlean/Conjectures/Goldbach/Tp18Jacobi.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18Jacobi : (\nby\n  classical\n  exact\n    ∀ (p : ℕ) [Fact p.Prime], 2 < p →\n    ∀ (t s : ℚ) (N : ℤ),\n      let D := fun (t : ℚ) (a : ℤ) => if (p : ℤ) ∣ a then 0 else 1 + t * legendreSym p a\n      (∑ a ∈ Finset.range p, D t a * D s (N-a)) =\n        if (p : ℤ) ∣ N then ((p : ℚ)-1)*(1+t*s*legendreSym p (-1))\n        else (p : ℚ)-2-(t+s)*legendreSym p N-t*s*legendreSym p (-1)\n)",
+        "en": "Expand constant, linear and quadratic terms on p. 4. For nonzero targets omit two residues. Each linear sum equals the negative target character. Count a hyperbola for the quadratic term. Omit only one residue at zero. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-goldbach-tp18-jacobi → L-goldbach-tp18-odd-factor\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L239-L245\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · legendreSym.mul\nlean/Conjectures/Goldbach/Tp18Jacobi.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18Jacobi : (\nby\n  classical\n  exact\n    ∀ (p : ℕ) [Fact p.Prime], 2 < p →\n    ∀ (t s : ℚ) (N : ℤ),\n      let D := fun (t : ℚ) (a : ℤ) => if (p : ℤ) ∣ a then 0 else 1 + t * legendreSym p a\n      (∑ a ∈ Finset.range p, D t a * D s (N-a)) =\n        if (p : ℤ) ∣ N then ((p : ℚ)-1)*(1+t*s*legendreSym p (-1))\n        else (p : ℚ)-2-(t+s)*legendreSym p N-t*s*legendreSym p (-1)\n)"
+      },
+      "depends_on": [],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L239-L245",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 19,
+      "module": "Conjectures.Goldbach.Tp18Jacobi",
+      "file": "lean/Conjectures/Goldbach/Tp18Jacobi.lean",
+      "track": "thin-prime-goldbach-exceptions",
+      "route_source": "thin-prime-goldbach-exceptions"
+    },
+    {
+      "id": "L-goldbach-tp18-odd-factor",
+      "statement": "by\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    ∀ (p : ℕ) [Fact p.Prime], 2 < p →\n    let t : ℚ := if (p : ℤ) ∣ d then legendreSym p c else if (p : ℤ) ∣ c then legendreSym p d\n      else -(legendreSym p d : ℚ) / ((p : ℚ)-1-legendreSym p (-c*d))\n    ∀ (j : Bool) (N : ℤ),\n      let s : ℚ := if j then t else 0\n      G p j N = if (p : ℤ) ∣ N then (p : ℚ)*(1+t*s*legendreSym p (-1))/((p : ℚ)-1)\n        else (p : ℚ)*((p : ℚ)-2-(t+s)*legendreSym p N-t*s*legendreSym p (-1))/((p : ℚ)-1)^2",
+      "plain_statement": {
+        "zh": "奇局部因子。对互素正整数 c,d、奇素数 p 和整数 N，证明 j=false 混合或 j=true 双薄的 p 倍概率卷积等于式 (1.1)，包括 p 整除 N。 $G_p=p(R_p*V_p)(N)$",
+        "en": "Odd local factor. For coprime positive c,d, odd p and integer N, prove the mixed (false) and double-thin (true) formulas in notebook (1.1), including p dividing N. $G_p=p(R_p*V_p)(N)$"
+      },
+      "brief": {
+        "zh": "代入归一化单位分布。混合的第二参数取零，双薄取 t。应用特征卷积，在零剩余类只保留一项 p−1 的分母。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。 F(u,v)=cu²+dv²，条件为 u 和 F 均为单位。 false 为混合，true 为双薄。\nL-goldbach-tp18-unit-law, L-goldbach-tp18-jacobi → L-goldbach-tp18-odd-factor → L-goldbach-tp18-admissibility\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L235-L245\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · Nat.totient_prime\nlean/Conjectures/Goldbach/Tp18OddFactor.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18OddFactor : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    ∀ (p : ℕ) [Fact p.Prime], 2 < p →\n    let t : ℚ := if (p : ℤ) ∣ d then legendreSym p c else if (p : ℤ) ∣ c then legendreSym p d\n      else -(legendreSym p d : ℚ) / ((p : ℚ)-1-legendreSym p (-c*d))\n    ∀ (j : Bool) (N : ℤ),\n      let s : ℚ := if j then t else 0\n      G p j N = if (p : ℤ) ∣ N then (p : ℚ)*(1+t*s*legendreSym p (-1))/((p : ℚ)-1)\n        else (p : ℚ)*((p : ℚ)-2-(t+s)*legendreSym p N-t*s*legendreSym p (-1))/((p : ℚ)-1)^2\n)",
+        "en": "Insert the normalized unit law. Set the second parameter to zero for mixed inputs and t for double-thin inputs. Apply the character convolution and cancel one factor p−1 only at zero. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md. F(u,v)=cu²+dv², conditional on both u and F being units. False means mixed, true means double-thin.\nL-goldbach-tp18-unit-law, L-goldbach-tp18-jacobi → L-goldbach-tp18-odd-factor → L-goldbach-tp18-admissibility\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L235-L245\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · Nat.totient_prime\nlean/Conjectures/Goldbach/Tp18OddFactor.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18OddFactor : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    ∀ (p : ℕ) [Fact p.Prime], 2 < p →\n    let t : ℚ := if (p : ℤ) ∣ d then legendreSym p c else if (p : ℤ) ∣ c then legendreSym p d\n      else -(legendreSym p d : ℚ) / ((p : ℚ)-1-legendreSym p (-c*d))\n    ∀ (j : Bool) (N : ℤ),\n      let s : ℚ := if j then t else 0\n      G p j N = if (p : ℤ) ∣ N then (p : ℚ)*(1+t*s*legendreSym p (-1))/((p : ℚ)-1)\n        else (p : ℚ)*((p : ℚ)-2-(t+s)*legendreSym p N-t*s*legendreSym p (-1))/((p : ℚ)-1)^2\n)"
+      },
+      "depends_on": [
+        "L-goldbach-tp18-unit-law",
+        "L-goldbach-tp18-jacobi"
+      ],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L235-L245",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 20,
+      "module": "Conjectures.Goldbach.Tp18OddFactor",
+      "file": "lean/Conjectures/Goldbach/Tp18OddFactor.lean",
+      "track": "thin-prime-goldbach-exceptions",
+      "route_source": "thin-prime-goldbach-exceptions"
+    },
+    {
+      "id": "L-goldbach-tp18-stability",
+      "statement": "by\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    ∀ (j : Bool) (N : ℤ),\n      (∀ (p : ℕ), p.Prime → 2 < p → ∀ e : ℕ, 1 ≤ e → G (p^e) j N = G p j N) ∧\n      (∀ e : ℕ, 3 ≤ e → G (2^e) j N = G 8 j N) ∧\n      (0 < G 8 j N → 0 < G 2 j N ∧ 0 < G 4 j N)",
+      "plain_statement": {
+        "zh": "素数幂稳定性。对两种卷积和任意整数目标，证明奇素数幂因子稳定于第一层，二次幂稳定于第三层。另证模 8 正性推出模 2 与模 4 正性。 $G_{p^e}=G_p\\ (p>2),\\quad G_{2^{e+2}}=G_8\\ (e\\ge1)$",
+        "en": "Prime-power stability. For both convolutions and any integer target, prove stabilization at the first odd level and the third binary level. Project positivity from eight to two and four. $G_{p^e}=G_p\\ (p>2),\\quad G_{2^{e+2}}=G_8\\ (e\\ge1)$"
+      },
+      "brief": {
+        "zh": "将卷积按低层剩余类分组。两项的均匀提升因子由纤维大小和模数前因子抵消。低于模 8 时直接约化一个正权见证，不假定低层也均匀。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。 F(u,v)=cu²+dv²，条件为 u 和 F 均为单位。 false 为混合，true 为双薄。\nL-goldbach-tp18-unit-law, L-goldbach-tp18-dyadic-law → L-goldbach-tp18-stability → L-goldbach-tp18-admissibility\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L235-L249\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · Finset.sum_mul\nlean/Conjectures/Goldbach/Tp18Stability.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18Stability : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    ∀ (j : Bool) (N : ℤ),\n      (∀ (p : ℕ), p.Prime → 2 < p → ∀ e : ℕ, 1 ≤ e → G (p^e) j N = G p j N) ∧\n      (∀ e : ℕ, 3 ≤ e → G (2^e) j N = G 8 j N) ∧\n      (0 < G 8 j N → 0 < G 2 j N ∧ 0 < G 4 j N)\n)",
+        "en": "Group by base residues. Fiber size and modulus cancel both uniform lift factors. Below eight reduce a positive witness directly without assuming uniformity at lower levels. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md. F(u,v)=cu²+dv², conditional on both u and F being units. False means mixed, true means double-thin.\nL-goldbach-tp18-unit-law, L-goldbach-tp18-dyadic-law → L-goldbach-tp18-stability → L-goldbach-tp18-admissibility\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L235-L249\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=4\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nMathlib · Finset.sum_mul\nlean/Conjectures/Goldbach/Tp18Stability.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Tp18Stability : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    let G := fun (m : ℕ) (j : Bool) (N : ℤ) =>\n      (m : ℚ) * ∑ a ∈ Finset.range m, R m a *\n        (if j then R m (N-a) else if Int.gcd (N-a) m = 1 then 1/(Nat.totient m : ℚ) else 0)\n    ∀ (j : Bool) (N : ℤ),\n      (∀ (p : ℕ), p.Prime → 2 < p → ∀ e : ℕ, 1 ≤ e → G (p^e) j N = G p j N) ∧\n      (∀ e : ℕ, 3 ≤ e → G (2^e) j N = G 8 j N) ∧\n      (0 < G 8 j N → 0 < G 2 j N ∧ 0 < G 4 j N)\n)"
+      },
+      "depends_on": [
+        "L-goldbach-tp18-unit-law",
+        "L-goldbach-tp18-dyadic-law"
+      ],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L235-L249",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 62,
+      "module": "Conjectures.Goldbach.Tp18Stability",
+      "file": "lean/Conjectures/Goldbach/Tp18Stability.lean",
+      "track": "thin-prime-goldbach-exceptions",
+      "route_source": "thin-prime-goldbach-exceptions"
+    },
+    {
+      "id": "L-goldbach-tp18-unit-law",
+      "statement": "by\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    ∀ (p : ℕ) [Fact p.Prime], 2 < p →\n    let t : ℚ := if (p : ℤ) ∣ d then legendreSym p c else if (p : ℤ) ∣ c then legendreSym p d\n      else -(legendreSym p d : ℚ) / ((p : ℚ)-1-legendreSym p (-c*d))\n    ∀ (e : ℕ), 1 ≤ e → ∀ a : ℤ,\n      R (p^e) a = if (p : ℤ) ∣ a then 0 else\n        (1 + t * legendreSym p a) / (((p : ℚ)-1) * (p : ℚ)^(e-1))",
+      "plain_statement": {
+        "zh": "奇素数幂的单位条件分布。互素正整数 c,d，奇素数 p，任意 e≥1。对所有整数 a，证明筛去非单位后的二次型值分布是模 p 分布的均匀提升，坏素数亦须覆盖。 $R_{p^e}(a)=\\mathbf1_{p\\nmid a}(1+t_p\\lambda_p(a))/(p^{e-1}(p-1))$",
+        "en": "Odd unit law. For coprime positive c,d, odd prime p and e≥1, derive the conditional distribution of the diagonal form at every integer residue as a uniform lift, including primes dividing a coefficient. $R_{p^e}(a)=\\mathbf1_{p\\nmid a}(1+t_p\\lambda_p(a))/(p^{e-1}(p-1))$"
+      },
+      "brief": {
+        "zh": "按第 12 篇式 (4) 的已验收计数先分 p 整除 d、整除 c 或都不整除。对单位 a 求和消去符号项，证明分母非零，再归一化。非单位由定义处理。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。 F(u,v)=cu²+dv²，条件为 u 和 F 均为单位。\n∅ → L-goldbach-tp18-unit-law → L-goldbach-tp18-odd-factor, L-goldbach-tp18-stability\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L227-L238\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=3\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/12-fouvry-iwaniec-bombieri-vinogradov-and-artin/paper/main.tex#L193-L208\nL-quadratic-primes-fi-diagonal-form-local-and-classes\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/d53c4331a3c812fed12fc41e74b4d8584fe9e5bc/lean/Conjectures/QuadraticPrimes/FiDiagonalFormLocalAndClasses.lean#L459-L548\nMathlib · legendreSym.mul\nlean/Conjectures/Goldbach/Tp18UnitLaw.lean\nimport Mathlib\nimport Conjectures.QuadraticPrimes.FiDiagonalFormLocalAndClasses\ntheorem Conjectures.Goldbach.Tp18UnitLaw : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    ∀ (p : ℕ) [Fact p.Prime], 2 < p →\n    let t : ℚ := if (p : ℤ) ∣ d then legendreSym p c else if (p : ℤ) ∣ c then legendreSym p d\n      else -(legendreSym p d : ℚ) / ((p : ℚ)-1-legendreSym p (-c*d))\n    ∀ (e : ℕ), 1 ≤ e → ∀ a : ℤ,\n      R (p^e) a = if (p : ℤ) ∣ a then 0 else\n        (1 + t * legendreSym p a) / (((p : ℚ)-1) * (p : ℚ)^(e-1))\n)",
+        "en": "Use the verified counts behind paper 12, (4). Split divisibility of d, c or neither. Sum over units to cancel the character, prove the denominator positive and normalize. Nonunits vanish by definition. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md. F(u,v)=cu²+dv², conditional on both u and F being units.\n∅ → L-goldbach-tp18-unit-law → L-goldbach-tp18-odd-factor, L-goldbach-tp18-stability\nOurGoldbachProofs · Thin-prime binary Goldbach, fixed-q and integer exceptional sets, and ultra-sparse additive targets · §2, pp. 3–4 · I–II\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L227-L238\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/MANUSCRIPT.md#L83-L97\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.pdf#page=3\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bd270f1b1b037fb824e8dc8c6bcb3d0a45837619\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/12-fouvry-iwaniec-bombieri-vinogradov-and-artin/paper/main.tex#L193-L208\nL-quadratic-primes-fi-diagonal-form-local-and-classes\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/d53c4331a3c812fed12fc41e74b4d8584fe9e5bc/lean/Conjectures/QuadraticPrimes/FiDiagonalFormLocalAndClasses.lean#L459-L548\nMathlib · legendreSym.mul\nlean/Conjectures/Goldbach/Tp18UnitLaw.lean\nimport Mathlib\nimport Conjectures.QuadraticPrimes.FiDiagonalFormLocalAndClasses\ntheorem Conjectures.Goldbach.Tp18UnitLaw : (\nby\n  classical\n  exact\n    ∀ c d : ℤ, 0 < c → 0 < d → Int.gcd c d = 1 →\n    let S := fun (m : ℕ) (a : ℤ) =>\n      (((Finset.range m) ×ˢ (Finset.range m)).filter (fun x =>\n        Nat.Coprime x.1 m ∧ Int.ModEq (m : ℤ) (c*x.1^2 + d*x.2^2) a)).card\n    let w := fun (m : ℕ) (a : ℤ) => if Int.gcd a m = 1 then (S m a : ℚ) else 0\n    let R := fun (m : ℕ) (a : ℤ) => w m a / (∑ x ∈ Finset.range m, w m x)\n    ∀ (p : ℕ) [Fact p.Prime], 2 < p →\n    let t : ℚ := if (p : ℤ) ∣ d then legendreSym p c else if (p : ℤ) ∣ c then legendreSym p d\n      else -(legendreSym p d : ℚ) / ((p : ℚ)-1-legendreSym p (-c*d))\n    ∀ (e : ℕ), 1 ≤ e → ∀ a : ℤ,\n      R (p^e) a = if (p : ℤ) ∣ a then 0 else\n        (1 + t * legendreSym p a) / (((p : ℚ)-1) * (p : ℚ)^(e-1))\n)"
+      },
+      "depends_on": [],
+      "imports": [
+        "Conjectures.QuadraticPrimes.FiDiagonalFormLocalAndClasses"
+      ],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/18-thin-prime-and-fixed-q-goldbach-exceptional-sets/paper/main.tex#L227-L238",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 20,
+      "module": "Conjectures.Goldbach.Tp18UnitLaw",
+      "file": "lean/Conjectures/Goldbach/Tp18UnitLaw.lean",
+      "track": "thin-prime-goldbach-exceptions",
+      "route_source": "thin-prime-goldbach-exceptions"
     },
     {
       "id": "L-goldbach-type2-corner-fejer-square",
@@ -32992,6 +33191,19 @@
       },
       "feeds": [],
       "route_source": "small-field-polynomial-goldbach"
+    },
+    {
+      "id": "thin-prime-goldbach-exceptions",
+      "title": {
+        "zh": "薄素数二元 Goldbach 与例外集",
+        "en": "Thin-prime binary Goldbach and exceptional sets"
+      },
+      "description": {
+        "zh": "手稿 18。形式化定理 I、II 的共同局部分布、混合及双薄卷积、全模数可容许性。",
+        "en": "Manuscript 18. Local laws, mixed and double-thin convolution and admissibility for Theorems I and II."
+      },
+      "feeds": [],
+      "route_source": "thin-prime-goldbach-exceptions"
     },
     {
       "id": "type2-dyadic-corner",
