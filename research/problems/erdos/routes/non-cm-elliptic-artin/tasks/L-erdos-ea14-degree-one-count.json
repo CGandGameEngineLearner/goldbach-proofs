@@ -16,7 +16,8 @@
   ],
   "imports": [
     "Conjectures.Erdos.Ea14HigherNorms",
-    "Conjectures.Erdos.Ea14PrimePartialSum"
+    "Conjectures.Erdos.Ea14PrimePartialSum",
+    "Conjectures.Erdos.Ea14IdealPsi"
   ],
   "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L96-L120",
   "role": "target",

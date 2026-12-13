@@ -14,7 +14,8 @@
     "L-erdos-beal55-kummer-realization"
   ],
   "imports": [
-    "Conjectures.Erdos.Beal55KummerRealization"
+    "Conjectures.Erdos.Beal55KummerRealization",
+    "Conjectures.Erdos.Beal55SplitPrimeEstimate"
   ],
   "source": "https://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466",
   "role": "lemma",
