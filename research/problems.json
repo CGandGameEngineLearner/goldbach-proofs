@@ -17059,8 +17059,8 @@
         "role": "lemma",
         "parallel": true,
         "points_base": 20,
-        "module": "Conjectures.QuadraticPrimes.FiE1CircleParametrization",
         "file": "lean/Conjectures/QuadraticPrimes/FiE1CircleParametrization.lean",
+        "module": "Conjectures.QuadraticPrimes.FiE1CircleParametrization",
         "track": "fouvry-iwaniec-bv-artin",
         "route_source": "fouvry-iwaniec-bv-artin"
       },
@@ -17087,8 +17087,8 @@
         "role": "lemma",
         "parallel": true,
         "points_base": 20,
-        "module": "Conjectures.QuadraticPrimes.FiE1Correlation",
         "file": "lean/Conjectures/QuadraticPrimes/FiE1Correlation.lean",
+        "module": "Conjectures.QuadraticPrimes.FiE1Correlation",
         "track": "fouvry-iwaniec-bv-artin",
         "route_source": "fouvry-iwaniec-bv-artin"
       },
@@ -17110,8 +17110,8 @@
         "role": "lemma",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.QuadraticPrimes.FiE1MobiusTransfer",
         "file": "lean/Conjectures/QuadraticPrimes/FiE1MobiusTransfer.lean",
+        "module": "Conjectures.QuadraticPrimes.FiE1MobiusTransfer",
         "track": "fouvry-iwaniec-bv-artin",
         "route_source": "fouvry-iwaniec-bv-artin"
       },
@@ -17133,8 +17133,8 @@
         "role": "lemma",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.QuadraticPrimes.FiE1QuarticExceptions",
         "file": "lean/Conjectures/QuadraticPrimes/FiE1QuarticExceptions.lean",
+        "module": "Conjectures.QuadraticPrimes.FiE1QuarticExceptions",
         "track": "fouvry-iwaniec-bv-artin",
         "route_source": "fouvry-iwaniec-bv-artin"
       },
@@ -17156,8 +17156,8 @@
         "role": "lemma",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.QuadraticPrimes.FiE1WeilDegreeEight",
         "file": "lean/Conjectures/QuadraticPrimes/FiE1WeilDegreeEight.lean",
+        "module": "Conjectures.QuadraticPrimes.FiE1WeilDegreeEight",
         "track": "fouvry-iwaniec-bv-artin",
         "route_source": "fouvry-iwaniec-bv-artin"
       },
@@ -34321,6 +34321,31 @@
     ],
     "gaps": [
       {
+        "id": "L-erdos-merel-all-dimensions",
+        "statement": "by\n  classical\n  exact\n    ∀ g d : ℕ, 1 ≤ g → 1 ≤ d → ∃ B : ℕ, ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K ≤ d →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H pt X) := G pt\n    Set.encard {x : H pt X | IsOfFinAddOrder x} ≤ (B : ENat)",
+        "plain_statement": {
+          "zh": "定理 6.6 · 全维 Merel 主结论。每对正整数 g,d 有统一自然数 B，使次数至多 d 的任意数域 K 上每个 g 维阿贝尔簇的 K 有理扭点至多 B 个。极化、自同态环和约化类型不限。",
+          "en": "Theorem 6.6 · Uniform Merel bound in all dimensions. For each pair of positive integers g,d find a natural B bounding all K-rational torsion cardinalities of all g-dimensional abelian varieties over all number fields K of degree at most d. No restriction on polarization, endomorphism ring or reduction type."
+        },
+        "brief": {
+          "zh": "最终装配，现有 Lean 仅为条件归约。照 L1971–1983 对 g 强归纳，同时保留所有 d。几何单情形先作有界扩域，分别使用 §6.1 循环子群控制与 §6.2 潜在好约化界。L1984–2001 非单情形清幂等元分母，构造像和商，在扩张次数界下用归纳和前题相乘，对 1≤j<g 取最大。g=1 不走分裂分支。须落实 Laws、h4–h6 与弱 Lang 输入，不能把它们加到目标。先读原文和中文增补，按回执检查导入，缺口另报，不改声明，依 CONTRIBUTING.md 验证。\nMathlib · Set.encard_mono · addOrderOf_dvd_iff_nsmul_eq_zero\nAnon., Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 Theorem 6.6 · p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L2001\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L126-L134\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1687-L1707\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1896-L1965\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L505\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L89-L95\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L196-L212\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MaximalCMAndInduction.lean#L157-L170\nBombieri–Lang C(i) · https://github.com/openai/math\nL-erdos-merel-torsion-exact-image → L-erdos-merel-all-dimensions\nL-goldbach-ogp15-merel (g=2) · L-goldbach-anon15-size\nlean/Conjectures/Erdos/MerelAllDimensions.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelAllDimensions : (\nby\n  classical\n  exact\n    ∀ g d : ℕ, 1 ≤ g → 1 ≤ d → ∃ B : ℕ, ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K ≤ d →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H pt X) := G pt\n    Set.encard {x : H pt X | IsOfFinAddOrder x} ≤ (B : ENat)\n)",
+          "en": "Final assembly. Existing Lean assembly is conditional. Follow L1971–1983 by strong induction on g for all d simultaneously. After bounded base change use cyclic control in §6.1 and potential good reduction in §6.2 for the simple branches. At L1984–2001 clear idempotent denominators, construct image and quotient, use induction at the enlarged degree and multiply via the parent task. Maximize over 1≤j<g. No split branch for g=1. Discharge Laws, h4–h6 and the weak Lang input without adding assumptions.Read the paper and Chinese supplement. Verify imports from the receipt, report gaps, retain the signature and validate per CONTRIBUTING.md.\nMathlib · Set.encard_mono · addOrderOf_dvd_iff_nsmul_eq_zero\nAnon., Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 Theorem 6.6 · p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L2001\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L126-L134\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1687-L1707\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1896-L1965\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L505\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L89-L95\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L196-L212\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MaximalCMAndInduction.lean#L157-L170\nBombieri–Lang C(i) · https://github.com/openai/math\nL-erdos-merel-torsion-exact-image → L-erdos-merel-all-dimensions\nL-goldbach-ogp15-merel (g=2) · L-goldbach-anon15-size\nlean/Conjectures/Erdos/MerelAllDimensions.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelAllDimensions : (\nby\n  classical\n  exact\n    ∀ g d : ℕ, 1 ≤ g → 1 ≤ d → ∃ B : ℕ, ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K ≤ d →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H pt X) := G pt\n    Set.encard {x : H pt X | IsOfFinAddOrder x} ≤ (B : ENat)\n)"
+        },
+        "depends_on": [
+          "L-erdos-merel-torsion-exact-image"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L2001",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "file": "lean/Conjectures/Erdos/MerelAllDimensions.lean",
+        "module": "Conjectures.Erdos.MerelAllDimensions",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
         "id": "L-erdos-merel-central-full-intersection",
         "statement": "∀ (R K V : Type) [CommRing R] [IsDomain R] [IsNoetherianRing R] [Field K] [Algebra R K] [IsFractionRing R K] [AddCommGroup V] [Module R V] [Module K V] [IsScalarTower R K V] (B : Submodule R V) [Submodule.IsFullLattice K B] (W : Submodule K V), Submodule.IsFullLattice K (B.comap (W.subtype.restrictScalars R))",
         "plain_statement": {
@@ -34361,6 +34386,29 @@
         "points_base": 4,
         "file": "lean/Conjectures/Erdos/MerelMatrixUnitRows.lean",
         "module": "Conjectures.Erdos.MerelMatrixUnitRows",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
+        "id": "L-erdos-merel-torsion-exact-image",
+        "statement": "∀ (G H : Type) [AddCommGroup G] [AddCommGroup H] (f : G →+ H) (a b : ℕ),\n  let T := {x : G | IsOfFinAddOrder x}\n  (T ∩ (f.ker : Set G)).encard ≤ (a : ENat) →\n  (f '' T).encard ≤ (b : ENat) →\n  T.encard ≤ ((a*b : ℕ) : ENat)",
+        "plain_statement": {
+          "zh": "定理 6.6 非单情形 · 扭子群短正合列计数。任意交换加法群同态 f，令 T 为定义域的扭子群。若核在 T 中至多 a 元、T 的像至多 b 元，证明 T 至多 ab 元。无需环境群有限。",
+          "en": "Theorem 6.6, nonsimple case · Counting torsion in an exact sequence. For any additive homomorphism of abelian groups let T be torsion in the domain. If its intersection with the kernel has at most a elements and its image at most b, prove that T has at most ab elements, without assuming finite ambient groups."
+        },
+        "brief": {
+          "zh": "局部证明补全。原文第 23 页 L1984–2001 对 H 取商映射，末项只取像。建议逐个像选扭点代表，相减落入核与 T 的交集，建立到交集与像之积的单射，最后乘基数界。不得假定商簇所有有理点可提升。子簇与商的构造另需证明。先读原文和中文增补，按回执检查导入，缺口另报，不改声明，依 CONTRIBUTING.md 验证。\nMathlib · Set.encard_le_encard_of_injOn · Set.encard_prod\nAnon., Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 Theorem 6.6 · p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L2001\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L126-L134\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1687-L1707\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1896-L1965\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L505\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L89-L95\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L196-L212\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MaximalCMAndInduction.lean#L157-L170\nBombieri–Lang C(i) · https://github.com/openai/math\nL-erdos-merel-torsion-exact-image → L-erdos-merel-all-dimensions\nL-goldbach-ogp15-merel (g=2) · L-goldbach-anon15-size\nlean/Conjectures/Erdos/MerelTorsionExactImage.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelTorsionExactImage : (\n∀ (G H : Type) [AddCommGroup G] [AddCommGroup H] (f : G →+ H) (a b : ℕ),\n  let T := {x : G | IsOfFinAddOrder x}\n  (T ∩ (f.ker : Set G)).encard ≤ (a : ENat) →\n  (f '' T).encard ≤ (b : ENat) →\n  T.encard ≤ ((a*b : ℕ) : ENat)\n)",
+          "en": "Partial proof. On p. 23 L1984–2001 restrict the quotient map to H and use its image. Suggested Lean proof: choose a torsion representative of each image, subtract it to land in the kernel intersected with T, and inject into the product with the image. Multiply bounds. Never assume surjectivity on rational points. The subvariety and quotient constructions remain separate.Read the paper and Chinese supplement. Verify imports from the receipt, report gaps, retain the signature and validate per CONTRIBUTING.md.\nMathlib · Set.encard_le_encard_of_injOn · Set.encard_prod\nAnon., Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 Theorem 6.6 · p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L2001\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L126-L134\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1687-L1707\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1896-L1965\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L505\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L89-L95\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L196-L212\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MaximalCMAndInduction.lean#L157-L170\nBombieri–Lang C(i) · https://github.com/openai/math\nL-erdos-merel-torsion-exact-image → L-erdos-merel-all-dimensions\nL-goldbach-ogp15-merel (g=2) · L-goldbach-anon15-size\nlean/Conjectures/Erdos/MerelTorsionExactImage.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelTorsionExactImage : (\n∀ (G H : Type) [AddCommGroup G] [AddCommGroup H] (f : G →+ H) (a b : ℕ),\n  let T := {x : G | IsOfFinAddOrder x}\n  (T ∩ (f.ker : Set G)).encard ≤ (a : ENat) →\n  (f '' T).encard ≤ (b : ENat) →\n  T.encard ≤ ((a*b : ℕ) : ENat)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L2001",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 5,
+        "file": "lean/Conjectures/Erdos/MerelTorsionExactImage.lean",
+        "module": "Conjectures.Erdos.MerelTorsionExactImage",
         "track": "all-g-merel",
         "route_source": "all-g-merel"
       },
@@ -45737,6 +45785,12 @@
         ],
         "tasks": [
           {
+            "id": "L-erdos-merel-all-dimensions",
+            "zh": "定理 6.6 · 全维 Merel 主结论。每对正整数 g,d 有统一自然数 B，使次数至多 d 的任意数域 K 上每个 g 维阿贝尔簇的 K 有理扭点至多 B 个。极化、自同态环和约化类型不限。",
+            "en": "Theorem 6.6 · Uniform Merel bound in all dimensions. For each pair of positive integers g,d find a natural B bounding all K-rational torsion cardinalities of all g-dimensional abelian varieties over all number fields K of degree at most d. No restriction on polarization, endomorphism ring or reduction type.",
+            "route_source": "all-g-merel"
+          },
+          {
             "id": "L-erdos-merel-central-full-intersection",
             "zh": "引理 5.3 · 中心分式域子空间与满格的交仍为满格 · 设 R 是 Noether 整环，K 为其分式域，V 为相容的 K 向量空间，B 为 R 满格。对任意 K 子空间 W，证明 B 在 W 中的原像有限生成且张成 W，包括零子空间。",
             "en": "Lemma 5.3 · Fullness of the lattice cut out by a subspace over the center · For a Noetherian domain R with fraction field K, a compatible K-space V and a full R-lattice B, prove the preimage in every K-subspace W is finitely generated and spans W, including W = 0.",
@@ -45746,6 +45800,12 @@
             "id": "L-erdos-merel-matrix-unit-rows",
             "zh": "引理 5.3 · 矩阵单位不变的加法子群分解为相同行的直积 · 任取正整数 m、加法交换群 V 和 V 的 m 重直积的加法子群 L。若把任一成员的任一行单独移至任一位置并将其余行置零仍在 L，证明存在同一子群 N 使 L 等于 N 的 m 重直积。",
             "en": "Lemma 5.3 · A subgroup stable under matrix units is a product of identical rows · For any positive m, abelian group V and additive subgroup L of V to the mth power, assume any single row of a member can be placed at any position with zeros elsewhere in L. Prove L is the product of m copies of one subgroup N.",
+            "route_source": "all-g-merel"
+          },
+          {
+            "id": "L-erdos-merel-torsion-exact-image",
+            "zh": "定理 6.6 非单情形 · 扭子群短正合列计数。任意交换加法群同态 f，令 T 为定义域的扭子群。若核在 T 中至多 a 元、T 的像至多 b 元，证明 T 至多 ab 元。无需环境群有限。",
+            "en": "Theorem 6.6, nonsimple case · Counting torsion in an exact sequence. For any additive homomorphism of abelian groups let T be torsion in the domain. If its intersection with the kernel has at most a elements and its image at most b, prove that T has at most ab elements, without assuming finite ambient groups.",
             "route_source": "all-g-merel"
           }
         ],
