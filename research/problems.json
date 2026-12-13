@@ -34370,6 +34370,54 @@
         "route_source": "all-g-merel"
       },
       {
+        "id": "L-erdos-merel-etale-algebra",
+        "statement": "by\n  classical\n  exact\n    ∀ (F A : Type) [Field F] [IsAlgClosed F] [CommRing A] [Algebra F A]\n      [Module.Finite F A] [Algebra.Etale F A],\n    Set.encard (Set.univ : Set (A →ₐ[F] F)) = (Module.finrank F A : ENat)",
+        "plain_statement": {
+          "zh": "对代数闭域 F 上的任意有限 étale 交换代数 A，证明到 F 的 F 代数同态数等于其向量空间维数，允许零环。",
+          "en": "For every finite étale commutative algebra A over an algebraically closed field F, the number of F-algebra maps to F equals its vector space dimension, allowing the zero ring."
+        },
+        "brief": {
+          "zh": "建议移植 58.2.2 的有限情形。证明有限维约化 Artin 代数分裂为域的有限积，代数闭性使每个剩余域等于基域。由正交幂等元识别同态为坐标投影。空积无保一映射。 定理 6.6 使用的外部工具。原仓装配把指数转基数作为输入。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-merel-etale-algebra → L-erdos-merel-geometric-fiber\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://stacks.math.columbia.edu/tag/0BF9\nhttps://stacks.math.columbia.edu/tag/04JI\nMathlib · Algebra.Etale\nlean/Conjectures/Erdos/MerelEtaleAlgebra.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelEtaleAlgebra : (\nby\n  classical\n  exact\n    ∀ (F A : Type) [Field F] [IsAlgClosed F] [CommRing A] [Algebra F A]\n      [Module.Finite F A] [Algebra.Etale F A],\n    Set.encard (Set.univ : Set (A →ₐ[F] F)) = (Module.finrank F A : ENat)\n)",
+          "en": "Suggested finite case of 58.2.2. Show the reduced Artinian algebra splits as a finite product of fields. Algebraic closure identifies each residue field with the base. Use orthogonal idempotents to identify maps with projections. The empty product admits no unital map to F. External input to Theorem 6.6. The original assembly assumes the exponent-to-cardinality step. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-merel-etale-algebra → L-erdos-merel-geometric-fiber\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://stacks.math.columbia.edu/tag/0BF9\nhttps://stacks.math.columbia.edu/tag/04JI\nMathlib · Algebra.Etale\nlean/Conjectures/Erdos/MerelEtaleAlgebra.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelEtaleAlgebra : (\nby\n  classical\n  exact\n    ∀ (F A : Type) [Field F] [IsAlgClosed F] [CommRing A] [Algebra F A]\n      [Module.Finite F A] [Algebra.Etale F A],\n    Set.encard (Set.univ : Set (A →ₐ[F] F)) = (Module.finrank F A : ENat)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.MerelEtaleAlgebra",
+        "file": "lean/Conjectures/Erdos/MerelEtaleAlgebra.lean",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
+        "id": "L-erdos-merel-geometric-fiber",
+        "statement": "by\n  classical\n  exact\n    ∀ (F : Type) [Field F] [IsAlgClosed F],\n    let T := AlgebraicGeometry.Spec (CommRingCat.of F)\n    ∀ (X Y : AlgebraicGeometry.Scheme.{0}) (f : Quiver.Hom X Y),\n    AlgebraicGeometry.IsFinite f → AlgebraicGeometry.Etale f →\n    ∀ d : ℕ, (∀ y : Y, AlgebraicGeometry.Scheme.Hom.finrank f y = d) →\n    ∀ p : Quiver.Hom T Y,\n    Set.encard {x : Quiver.Hom T X | CategoryTheory.CategoryStruct.comp x f = p} = (d : ENat)",
+        "plain_statement": {
+          "zh": "任意秩恒为 d 的有限 étale 概形态射，对代数闭域谱给出的任意几何点，证明其提升集合基数恰为 d，包括空纤维。",
+          "en": "For any finite étale scheme morphism of constant rank d and any geometric point from an algebraically closed field, prove that the set of lifts has cardinality d, including the empty fiber."
+        },
+        "brief": {
+          "zh": "建议按 58.2.2 作基变换。拉回泛性质把提升等同于截面。拉回仍有限 étale，秩由基变换保持。将仿射截面化为基域代数同态，应用前题。这里计态射而非只数拓扑点。 定理 6.6 使用的外部工具。原仓装配把指数转基数作为输入。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-merel-etale-algebra → L-erdos-merel-geometric-fiber → L-erdos-merel-geometric-torsion\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://stacks.math.columbia.edu/tag/0BF9\nhttps://stacks.math.columbia.edu/tag/04JI\nMathlib · AlgebraicGeometry.Scheme.Hom.finrank_pullback_snd\nlean/Conjectures/Erdos/MerelGeometricFiber.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelGeometricFiber : (\nby\n  classical\n  exact\n    ∀ (F : Type) [Field F] [IsAlgClosed F],\n    let T := AlgebraicGeometry.Spec (CommRingCat.of F)\n    ∀ (X Y : AlgebraicGeometry.Scheme.{0}) (f : Quiver.Hom X Y),\n    AlgebraicGeometry.IsFinite f → AlgebraicGeometry.Etale f →\n    ∀ d : ℕ, (∀ y : Y, AlgebraicGeometry.Scheme.Hom.finrank f y = d) →\n    ∀ p : Quiver.Hom T Y,\n    Set.encard {x : Quiver.Hom T X | CategoryTheory.CategoryStruct.comp x f = p} = (d : ENat)\n)",
+          "en": "Suggested use of 58.2.2. Pull back to the geometric point. The universal property identifies lifts with sections. Finiteness, étaleness and rank survive base change. Convert affine sections into algebra maps and use the preceding count. Count morphisms, not just topological points. External input to Theorem 6.6. The original assembly assumes the exponent-to-cardinality step. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-merel-etale-algebra → L-erdos-merel-geometric-fiber → L-erdos-merel-geometric-torsion\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://stacks.math.columbia.edu/tag/0BF9\nhttps://stacks.math.columbia.edu/tag/04JI\nMathlib · AlgebraicGeometry.Scheme.Hom.finrank_pullback_snd\nlean/Conjectures/Erdos/MerelGeometricFiber.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelGeometricFiber : (\nby\n  classical\n  exact\n    ∀ (F : Type) [Field F] [IsAlgClosed F],\n    let T := AlgebraicGeometry.Spec (CommRingCat.of F)\n    ∀ (X Y : AlgebraicGeometry.Scheme.{0}) (f : Quiver.Hom X Y),\n    AlgebraicGeometry.IsFinite f → AlgebraicGeometry.Etale f →\n    ∀ d : ℕ, (∀ y : Y, AlgebraicGeometry.Scheme.Hom.finrank f y = d) →\n    ∀ p : Quiver.Hom T Y,\n    Set.encard {x : Quiver.Hom T X | CategoryTheory.CategoryStruct.comp x f = p} = (d : ENat)\n)"
+        },
+        "depends_on": [
+          "L-erdos-merel-etale-algebra"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.MerelGeometricFiber",
+        "file": "lean/Conjectures/Erdos/MerelGeometricFiber.lean",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
         "id": "L-erdos-merel-geometric-torsion",
         "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    let q : O := CategoryTheory.Over.mk (AlgebraicGeometry.Spec.map\n      (CommRingCat.ofHom (algebraMap K (AlgebraicClosure K))))\n    letI : AddCommGroup (H q X) := G q\n    Set.encard {x : H q X | n • x = 0} = ((n ^ (2*g) : ℕ) : ENat)",
         "plain_statement": {
@@ -34461,6 +34509,101 @@
         "points_base": 4,
         "file": "lean/Conjectures/Erdos/MerelMatrixUnitRows.lean",
         "module": "Conjectures.Erdos.MerelMatrixUnitRows",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
+        "id": "L-erdos-merel-mul-degree",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H X X) := G X\n    let f : H X X := n • (CategoryTheory.CategoryStruct.id X : H X X)\n    ∀ y : X.left, AlgebraicGeometry.Scheme.Hom.finrank f.left y = n^(2*g)",
+        "plain_statement": {
+          "zh": "对任意数域上的 g 维阿贝尔簇和正整数 n，乘法态射在目标每个点的局部秩都等于 $n^{2g}$。",
+          "en": "For any abelian variety of positive dimension g over a number field and positive n, the local rank of multiplication at every target point equals $n^{2g}$."
+        },
+        "brief": {
+          "zh": "外部引理 39.9.8 的次数部分。结合有限与 étale 得有限局部自由。按对称充足线丛的拉回计算最高次交数，应用投影公式，约去正的自交数。用连通性把一般点秩推广到每一点。不能用预期核阶。 定理 6.6 使用的外部工具。原仓装配把指数转基数作为输入。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-merel-mul-finite, L-erdos-merel-mul-etale → L-erdos-merel-mul-degree → L-erdos-merel-geometric-torsion\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://stacks.math.columbia.edu/tag/0BF9\nMathlib · AlgebraicGeometry.Scheme.Hom.finrank\nlean/Conjectures/Erdos/MerelMulDegree.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelMulDegree : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H X X) := G X\n    let f : H X X := n • (CategoryTheory.CategoryStruct.id X : H X X)\n    ∀ y : X.left, AlgebraicGeometry.Scheme.Hom.finrank f.left y = n^(2*g)\n)",
+          "en": "Degree in Lemma 39.9.8. Combine finiteness and étaleness for local freeness. Compute the top intersection after pulling back a symmetric ample bundle. Apply the projection formula and cancel its positive self-intersection. Extend generic rank by connectedness without assuming the kernel count. External input to Theorem 6.6. The original assembly assumes the exponent-to-cardinality step. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-merel-mul-finite, L-erdos-merel-mul-etale → L-erdos-merel-mul-degree → L-erdos-merel-geometric-torsion\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://stacks.math.columbia.edu/tag/0BF9\nMathlib · AlgebraicGeometry.Scheme.Hom.finrank\nlean/Conjectures/Erdos/MerelMulDegree.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelMulDegree : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H X X) := G X\n    let f : H X X := n • (CategoryTheory.CategoryStruct.id X : H X X)\n    ∀ y : X.left, AlgebraicGeometry.Scheme.Hom.finrank f.left y = n^(2*g)\n)"
+        },
+        "depends_on": [
+          "L-erdos-merel-mul-finite",
+          "L-erdos-merel-mul-etale"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 62,
+        "module": "Conjectures.Erdos.MerelMulDegree",
+        "file": "lean/Conjectures/Erdos/MerelMulDegree.lean",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
+        "id": "L-erdos-merel-mul-etale",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H X X) := G X\n    let f : H X X := n • (CategoryTheory.CategoryStruct.id X : H X X)\n    AlgebraicGeometry.Etale f.left",
+        "plain_statement": {
+          "zh": "任意正维数域阿贝尔簇及正整数 n，证明点函子给出的乘 n 态射是 étale。",
+          "en": "Prove that multiplication by every positive n on a positive-dimensional abelian variety over a number field is étale for the given functor of points."
+        },
+        "brief": {
+          "zh": "外部引理 39.9.9。由自然性恢复群概形结构。单位处微分为 n 倍恒等，在特征零可逆。利用光滑性与切空间判据，再在代数闭包上平移到所有几何点并下降。不得只检查有理点。 定理 6.6 使用的外部工具。原仓装配把指数转基数作为输入。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-merel-mul-etale → L-erdos-merel-mul-degree, L-erdos-merel-geometric-torsion\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://stacks.math.columbia.edu/tag/0BF9\nMathlib · AlgebraicGeometry.Etale\nlean/Conjectures/Erdos/MerelMulEtale.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelMulEtale : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H X X) := G X\n    let f : H X X := n • (CategoryTheory.CategoryStruct.id X : H X X)\n    AlgebraicGeometry.Etale f.left\n)",
+          "en": "Lemma 39.9.9. Recover the group scheme by naturality. At the identity the derivative is n times the identity, invertible in characteristic zero. Apply the smooth tangent criterion, translate to all geometric points over the algebraic closure and descend. Rational points alone do not suffice. External input to Theorem 6.6. The original assembly assumes the exponent-to-cardinality step. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-merel-mul-etale → L-erdos-merel-mul-degree, L-erdos-merel-geometric-torsion\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://stacks.math.columbia.edu/tag/0BF9\nMathlib · AlgebraicGeometry.Etale\nlean/Conjectures/Erdos/MerelMulEtale.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelMulEtale : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H X X) := G X\n    let f : H X X := n • (CategoryTheory.CategoryStruct.id X : H X X)\n    AlgebraicGeometry.Etale f.left\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.MerelMulEtale",
+        "file": "lean/Conjectures/Erdos/MerelMulEtale.lean",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
+        "id": "L-erdos-merel-mul-finite",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H X X) := G X\n    let f : H X X := n • (CategoryTheory.CategoryStruct.id X : H X X)\n    AlgebraicGeometry.IsFinite f.left",
+        "plain_statement": {
+          "zh": "数域上任意正维阿贝尔簇，点函子的自然加法给出的正整数倍态射是有限态射。",
+          "en": "On every positive-dimensional abelian variety over a number field, the positive multiplication map given by natural pointwise addition is finite."
+        },
+        "brief": {
+          "zh": "外部引理 39.9.8 的有限性部分。由自然性把恒等态射的 n 倍识别为乘法。构造对称充足线丛，用立方定理得拉回为平方指数张量幂。拉回充足排除正维纤维，再用固有且拟有限。不设核有限。 定理 6.6 使用的外部工具。原仓装配把指数转基数作为输入。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-merel-mul-finite → L-erdos-merel-mul-degree\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://stacks.math.columbia.edu/tag/0BF9\nMathlib · AlgebraicGeometry.IsFinite\nlean/Conjectures/Erdos/MerelMulFinite.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelMulFinite : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H X X) := G X\n    let f : H X X := n • (CategoryTheory.CategoryStruct.id X : H X X)\n    AlgebraicGeometry.IsFinite f.left\n)",
+          "en": "Finiteness in Lemma 39.9.8. Identify the multiple of the identity by naturality. Symmetrize an ample line bundle and use the cube theorem to pull it back to its tensor power of exponent n squared. Ampleness excludes positive dimensional fibers. Use proper quasi-finiteness. External input to Theorem 6.6. The original assembly assumes the exponent-to-cardinality step. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-merel-mul-finite → L-erdos-merel-mul-degree\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://stacks.math.columbia.edu/tag/0BF9\nMathlib · AlgebraicGeometry.IsFinite\nlean/Conjectures/Erdos/MerelMulFinite.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelMulFinite : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] (g n : ℕ), 1 ≤ g → 1 ≤ n →\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let O := CategoryTheory.Over S\n    let H := fun X Y : O => Quiver.Hom X Y\n    let m := fun {X Y Z : O} (f : H X Y) (g : H Y Z) => CategoryTheory.CategoryStruct.comp f g\n    let pt : O := CategoryTheory.Over.mk (CategoryTheory.CategoryStruct.id S)\n    let AV := fun (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)) =>\n      AlgebraicGeometry.IsProper X.hom ∧ AlgebraicGeometry.Smooth X.hom ∧ AlgebraicGeometry.GeometricallyConnected X.hom ∧\n      ∀ (Y Z : O) (f : H Y Z) (u v : H Z X), m f (@Add.add _ (G Z).toAdd u v) = @Add.add _ (G Y).toAdd (m f u) (m f v)\n    ∀ (X : O) (G : ∀ Y : O, AddCommGroup (H Y X)), AV X G →\n    topologicalKrullDim X.left = g →\n    letI : AddCommGroup (H X X) := G X\n    let f : H X X := n • (CategoryTheory.CategoryStruct.id X : H X X)\n    AlgebraicGeometry.IsFinite f.left\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.MerelMulFinite",
+        "file": "lean/Conjectures/Erdos/MerelMulFinite.lean",
+        "track": "all-g-merel",
+        "route_source": "all-g-merel"
+      },
+      {
+        "id": "L-erdos-merel-point-injection",
+        "statement": "by\n  classical\n  exact\n    ∀ (K L : Type) [Field K] [Field L] [Algebra K L],\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let T := AlgebraicGeometry.Spec (CommRingCat.of L)\n    let i : Quiver.Hom T S := AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap K L))\n    ∀ X : AlgebraicGeometry.Scheme.{0},\n    Function.Injective (fun p : Quiver.Hom S X => CategoryTheory.CategoryStruct.comp i p)",
+        "plain_statement": {
+          "zh": "对任意域扩张和任意概形 X，把 K 点沿扩张送到 L 点的映射是单射，无需假设 X 仿射或分离。",
+          "en": "For any field extension and any scheme X, extending K-points to L-points is injective without affineness or separatedness assumptions."
+        },
+        "brief": {
+          "zh": "建议用 §26.13 的点描述。扩张后相同先给出相同像点，再由域嵌入单射消去剩余域映射的后合成。或在共同仿射邻域做环同态消去。与加法自然性合用得到有理核上界。 定理 6.6 使用的外部工具。原仓装配把指数转基数作为输入。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-merel-point-injection → L-erdos-merel-rational-kernel\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://stacks.math.columbia.edu/tag/0BF9\nhttps://stacks.math.columbia.edu/tag/01J5\nMathlib · AlgebraicGeometry.Spec.map\nlean/Conjectures/Erdos/MerelPointInjection.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelPointInjection : (\nby\n  classical\n  exact\n    ∀ (K L : Type) [Field K] [Field L] [Algebra K L],\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let T := AlgebraicGeometry.Spec (CommRingCat.of L)\n    let i : Quiver.Hom T S := AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap K L))\n    ∀ X : AlgebraicGeometry.Scheme.{0},\n    Function.Injective (fun p : Quiver.Hom S X => CategoryTheory.CategoryStruct.comp i p)\n)",
+          "en": "Use the description in §26.13. Equality after extension gives a common image point. Cancel postcomposition on residue field maps by injectivity of the field inclusion. Alternatively work on a common affine neighborhood. Pair with naturality to bound the rational kernel. External input to Theorem 6.6. The original assembly assumes the exponent-to-cardinality step. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-merel-point-injection → L-erdos-merel-rational-kernel\nAnon. · Uniform Torsion on Abelian Varieties in All Dimensions and Galois-Stable Cyclic Subgroups · §6.2 p. 23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.pdf#page=23\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/MANUSCRIPT.md#L469-L492\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/lean/AllGMerel/MainAssembly.lean#L85-L88\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion\nhttps://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/commit/c5bfaeadb2f964384afb2da6b42a73a74d9769fa\nhttps://stacks.math.columbia.edu/tag/0BF9\nhttps://stacks.math.columbia.edu/tag/01J5\nMathlib · AlgebraicGeometry.Spec.map\nlean/Conjectures/Erdos/MerelPointInjection.lean\nimport Mathlib\ntheorem Conjectures.Erdos.MerelPointInjection : (\nby\n  classical\n  exact\n    ∀ (K L : Type) [Field K] [Field L] [Algebra K L],\n    let S := AlgebraicGeometry.Spec (CommRingCat.of K)\n    let T := AlgebraicGeometry.Spec (CommRingCat.of L)\n    let i : Quiver.Hom T S := AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap K L))\n    ∀ X : AlgebraicGeometry.Scheme.{0},\n    Function.Injective (fun p : Quiver.Hom S X => CategoryTheory.CategoryStruct.comp i p)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1966-L1978",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 18,
+        "module": "Conjectures.Erdos.MerelPointInjection",
+        "file": "lean/Conjectures/Erdos/MerelPointInjection.lean",
         "track": "all-g-merel",
         "route_source": "all-g-merel"
       },
@@ -35229,14 +35372,16 @@
           "L-erdos-skolem-sample-height",
           "L-erdos-skolem-coeff-vector"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.SkolemCoeffVector"
+        ],
         "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515",
         "role": "target",
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.SkolemInputCertificate",
         "file": "lean/Conjectures/Erdos/SkolemInputCertificate.lean",
+        "module": "Conjectures.Erdos.SkolemInputCertificate",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35258,8 +35403,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 19,
-        "module": "Conjectures.Erdos.SkolemInputEnvelope",
         "file": "lean/Conjectures/Erdos/SkolemInputEnvelope.lean",
+        "module": "Conjectures.Erdos.SkolemInputEnvelope",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35513,8 +35658,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 28,
-        "module": "Conjectures.Erdos.SkolemRootField",
         "file": "lean/Conjectures/Erdos/SkolemRootField.lean",
+        "module": "Conjectures.Erdos.SkolemRootField",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35540,8 +35685,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.SkolemSampleDescent",
         "file": "lean/Conjectures/Erdos/SkolemSampleDescent.lean",
+        "module": "Conjectures.Erdos.SkolemSampleDescent",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35597,8 +35742,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.SkolemTailSpectrum",
         "file": "lean/Conjectures/Erdos/SkolemTailSpectrum.lean",
+        "module": "Conjectures.Erdos.SkolemTailSpectrum",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35617,7 +35762,9 @@
           "L-erdos-skolem-grid-separator",
           "L-erdos-skolem-power-discriminant"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.SkolemGridSeparator"
+        ],
         "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L484-L496",
         "role": "target",
         "program": "foundation",
@@ -47865,6 +48012,18 @@
             "route_source": "all-g-merel"
           },
           {
+            "id": "L-erdos-merel-etale-algebra",
+            "zh": "对代数闭域 F 上的任意有限 étale 交换代数 A，证明到 F 的 F 代数同态数等于其向量空间维数，允许零环。",
+            "en": "For every finite étale commutative algebra A over an algebraically closed field F, the number of F-algebra maps to F equals its vector space dimension, allowing the zero ring.",
+            "route_source": "all-g-merel"
+          },
+          {
+            "id": "L-erdos-merel-geometric-fiber",
+            "zh": "任意秩恒为 d 的有限 étale 概形态射，对代数闭域谱给出的任意几何点，证明其提升集合基数恰为 d，包括空纤维。",
+            "en": "For any finite étale scheme morphism of constant rank d and any geometric point from an algebraically closed field, prove that the set of lifts has cardinality d, including the empty fiber.",
+            "route_source": "all-g-merel"
+          },
+          {
             "id": "L-erdos-merel-geometric-torsion",
             "zh": "定理 6.6 几何核。对每个数域上的任意正维阿贝尔簇和 n≥1，证明代数闭包上的 n 扭点恰有 n 的 2g 次方个。以点函子的自然交换群律表示簇。",
             "en": "Theorem 6.6, geometric kernel. For every positive-dimensional abelian variety over a number field and n≥1, prove that exactly n to the power 2g geometric points are killed by n. Use the natural abelian group law on the point functor.",
@@ -47886,6 +48045,30 @@
             "id": "L-erdos-merel-matrix-unit-rows",
             "zh": "引理 5.3 · 矩阵单位不变的加法子群分解为相同行的直积 · 任取正整数 m、加法交换群 V 和 V 的 m 重直积的加法子群 L。若把任一成员的任一行单独移至任一位置并将其余行置零仍在 L，证明存在同一子群 N 使 L 等于 N 的 m 重直积。",
             "en": "Lemma 5.3 · A subgroup stable under matrix units is a product of identical rows · For any positive m, abelian group V and additive subgroup L of V to the mth power, assume any single row of a member can be placed at any position with zeros elsewhere in L. Prove L is the product of m copies of one subgroup N.",
+            "route_source": "all-g-merel"
+          },
+          {
+            "id": "L-erdos-merel-mul-degree",
+            "zh": "对任意数域上的 g 维阿贝尔簇和正整数 n，乘法态射在目标每个点的局部秩都等于 $n^{2g}$。",
+            "en": "For any abelian variety of positive dimension g over a number field and positive n, the local rank of multiplication at every target point equals $n^{2g}$.",
+            "route_source": "all-g-merel"
+          },
+          {
+            "id": "L-erdos-merel-mul-etale",
+            "zh": "任意正维数域阿贝尔簇及正整数 n，证明点函子给出的乘 n 态射是 étale。",
+            "en": "Prove that multiplication by every positive n on a positive-dimensional abelian variety over a number field is étale for the given functor of points.",
+            "route_source": "all-g-merel"
+          },
+          {
+            "id": "L-erdos-merel-mul-finite",
+            "zh": "数域上任意正维阿贝尔簇，点函子的自然加法给出的正整数倍态射是有限态射。",
+            "en": "On every positive-dimensional abelian variety over a number field, the positive multiplication map given by natural pointwise addition is finite.",
+            "route_source": "all-g-merel"
+          },
+          {
+            "id": "L-erdos-merel-point-injection",
+            "zh": "对任意域扩张和任意概形 X，把 K 点沿扩张送到 L 点的映射是单射，无需假设 X 仿射或分离。",
+            "en": "For any field extension and any scheme X, extending K-points to L-points is injective without affineness or separatedness assumptions.",
             "route_source": "all-g-merel"
           },
           {
