@@ -34766,6 +34766,29 @@
         "route_source": "beal-theorems-and-closures"
       },
       {
+        "id": "L-erdos-beal55-ramified-count",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] (X : ℕ),\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    let S : Finset (Ideal (NumberField.RingOfIntegers K)) :=\n      (Ring.HasFiniteQuotients.finite_absNorm_le X).toFinset\n    let N := (S.filter (fun I => I ≠ ⊥ ∧ I.IsPrime ∧ I.absNorm.Prime)).card\n    let R := ((Finset.Icc 2 X).filter (fun p => p.Prime ∧ split p)).card\n    n * R ≤ N ∧ 2 ^ (N - n * R) ≤ (NumberField.discr K).natAbs",
+        "plain_statement": {
+          "zh": "Wave 14B 定理 2 · 分歧修正。对次数 n 的 Galois 数域，N 为 X 内一次素理想数，R 为完全分裂素数数。任意自然数 X 证明 nR≤N 且 $2^{N-nR}\\le |D_K|$。",
+          "en": "Wave 14B Theorem 2 · Ramification correction. For a Galois number field of degree n, let N count degree-one prime ideals and R completely split primes up to X. For all natural X prove nR≤N and $2^{N-nR}\\le |D_K|$."
+        },
+        "brief": {
+          "zh": "第 50 页完全分裂估计的辅助步骤。未分歧素数有一次位即完全分裂。其余一次位分歧指数至少二，故每个至少给不同理想一个素因子。取绝对范数，用互素乘积控制。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-beal55-ramified-count → L-erdos-beal55-split-prime-estimate\nAnon. · Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B Thm 2 p. 50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/DedekindDomain/Different.lean#L752-L758\nMathlib · NumberField.discr\nlean/Conjectures/Erdos/Beal55RamifiedCount.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55RamifiedCount : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] (X : ℕ),\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    let S : Finset (Ideal (NumberField.RingOfIntegers K)) :=\n      (Ring.HasFiniteQuotients.finite_absNorm_le X).toFinset\n    let N := (S.filter (fun I => I ≠ ⊥ ∧ I.IsPrime ∧ I.absNorm.Prime)).card\n    let R := ((Finset.Icc 2 X).filter (fun p => p.Prime ∧ split p)).card\n    n * R ≤ N ∧ 2 ^ (N - n * R) ≤ (NumberField.discr K).natAbs\n)",
+          "en": "Auxiliary step for the splitting estimate on p. 50. An unramified prime with a degree-one place splits completely. Every remaining such place has ramification index at least two, hence divides the different. Multiply coprime contributions and take norms. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-beal55-ramified-count → L-erdos-beal55-split-prime-estimate\nAnon. · Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B Thm 2 p. 50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/DedekindDomain/Different.lean#L752-L758\nMathlib · NumberField.discr\nlean/Conjectures/Erdos/Beal55RamifiedCount.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55RamifiedCount : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K] (X : ℕ),\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    let S : Finset (Ideal (NumberField.RingOfIntegers K)) :=\n      (Ring.HasFiniteQuotients.finite_absNorm_le X).toFinset\n    let N := (S.filter (fun I => I ≠ ⊥ ∧ I.IsPrime ∧ I.absNorm.Prime)).card\n    let R := ((Finset.Icc 2 X).filter (fun p => p.Prime ∧ split p)).card\n    n * R ≤ N ∧ 2 ^ (N - n * R) ≤ (NumberField.discr K).natAbs\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 56,
+        "file": "lean/Conjectures/Erdos/Beal55RamifiedCount.lean",
+        "module": "Conjectures.Erdos.Beal55RamifiedCount",
+        "track": "beal-theorems-and-closures",
+        "route_source": "beal-theorems-and-closures"
+      },
+      {
         "id": "L-erdos-beal55-small-loss",
         "statement": "by\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧\n      ∃ r : ℕ, bad p r ∧ (r : ℝ) ≤ Real.sqrt X / (Real.log X)^3)).card : ℝ) ≤\n      (1/24 + ε) * ((primes X).card : ℝ)",
         "plain_statement": {
@@ -34798,8 +34821,8 @@
           "en": "External estimate · For every finite Galois number field K and X≥100 bound the absolute error from π(X)/[K:ℚ] for completely split primes by C√X times the sum of log X and the log root discriminant. C is absolute."
         },
         "brief": {
-          "zh": "L461–463 的建议路线。移植所列 ERH 与 Grenié–Molteni 推论 1.2，从 ψ_K 经分部求和到素理想计数。去除高次幂与高剩余次数，分歧贡献用判别式控制。未分歧的一次素理想在 Galois 情形按域次数成组。对有理数域同样估计，消去主项。禁止新增公理。 先读第 50 页和中文增补。原有 Lean 装配仍假设密度输入。按回执核对导入，保持声明不变，缺口另报，依 CONTRIBUTING.md 核验。\n∅ → L-erdos-beal55-split-prime-estimate → L-erdos-beal55-four-splitting-counts\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L104-L107\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf\nGrenié–Molteni Cor. 1.2 (1.5) https://sites.unimi.it/molteni/research/papers-pdf/33-molteni-Explicit_versions_of_the_prime_ideal_theorem_for_Dedekind_zeta_functions_under_GRH.pdf#page=3\nMathlib · Ideal.absNorm · NumberField.discr\nlean/Conjectures/Erdos/Beal55SplitPrimeEstimate.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55SplitPrimeEstimate : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    ∃ C : ℝ, 0 < C ∧ ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K],\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    ∀ X : ℕ, 100 ≤ X →\n    |(((primes X).filter split).card : ℝ) - ((primes X).card : ℝ) / n| ≤\n      C * Real.sqrt X * (Real.log X + Real.log |(NumberField.discr K : ℝ)| / n)\n)",
-          "en": "Suggested route for L461–463. Port the cited ERH and Grenié–Molteni Corollary 1.2. Pass from ψ_K to prime ideals by partial summation. Remove higher powers and residue degrees, paying for ramification with the discriminant. Unramified degree-one primes occur in full sets in Galois fields. Compare with the rational case. Add no axioms. Read p. 50 and the Chinese supplement. The existing Lean assembly assumes a density input. Check imports against the receipt. Keep the signature, report gaps and verify per CONTRIBUTING.md.\n∅ → L-erdos-beal55-split-prime-estimate → L-erdos-beal55-four-splitting-counts\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L104-L107\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf\nGrenié–Molteni Cor. 1.2 (1.5) https://sites.unimi.it/molteni/research/papers-pdf/33-molteni-Explicit_versions_of_the_prime_ideal_theorem_for_Dedekind_zeta_functions_under_GRH.pdf#page=3\nMathlib · Ideal.absNorm · NumberField.discr\nlean/Conjectures/Erdos/Beal55SplitPrimeEstimate.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55SplitPrimeEstimate : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    ∃ C : ℝ, 0 < C ∧ ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K],\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    ∀ X : ℕ, 100 ≤ X →\n    |(((primes X).filter split).card : ℝ) - ((primes X).card : ℝ) / n| ≤\n      C * Real.sqrt X * (Real.log X + Real.log |(NumberField.discr K : ℝ)| / n)\n)"
+          "zh": "第 50 页 L461–463。建议先读中文增补，关注下列两题。一次素理想计数用于 K 与 ℚ，消去 Li 项。分歧修正控制剩余，除以域次数。Dedekind ERH 已验收，统一误差估计另题处理。核对受信导入，禁止增设假设，保留冻结声明，按 CONTRIBUTING.md 验证提交。\nL-erdos-ea14-degree-one-count · L-erdos-beal55-ramified-count\n∅ → L-erdos-beal55-split-prime-estimate → L-erdos-beal55-four-splitting-counts\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L104-L107\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf\nGrenié–Molteni Cor. 1.2 (1.5) https://sites.unimi.it/molteni/research/papers-pdf/33-molteni-Explicit_versions_of_the_prime_ideal_theorem_for_Dedekind_zeta_functions_under_GRH.pdf#page=3\nMathlib · Ideal.absNorm · NumberField.discr\nlean/Conjectures/Erdos/Beal55SplitPrimeEstimate.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55SplitPrimeEstimate : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    ∃ C : ℝ, 0 < C ∧ ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K],\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    ∀ X : ℕ, 100 ≤ X →\n    |(((primes X).filter split).card : ℝ) - ((primes X).card : ℝ) / n| ≤\n      C * Real.sqrt X * (Real.log X + Real.log |(NumberField.discr K : ℝ)| / n)\n)",
+          "en": "Read p. 50 L461–463 and the notes. Related work below. Apply degree-one counting to K and ℚ, cancel Li, correct for ramification and divide by degree. ERH is verified. Check imports, preserve hypotheses and validate per CONTRIBUTING.md.\nL-erdos-ea14-degree-one-count · L-erdos-beal55-ramified-count\n∅ → L-erdos-beal55-split-prime-estimate → L-erdos-beal55-four-splitting-counts\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L104-L107\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf\nGrenié–Molteni Cor. 1.2 (1.5) https://sites.unimi.it/molteni/research/papers-pdf/33-molteni-Explicit_versions_of_the_prime_ideal_theorem_for_Dedekind_zeta_functions_under_GRH.pdf#page=3\nMathlib · Ideal.absNorm · NumberField.discr\nlean/Conjectures/Erdos/Beal55SplitPrimeEstimate.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55SplitPrimeEstimate : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    ∃ C : ℝ, 0 < C ∧ ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K],\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    ∀ X : ℕ, 100 ≤ X →\n    |(((primes X).filter split).card : ℝ) - ((primes X).card : ℝ) / n| ≤\n      C * Real.sqrt X * (Real.log X + Real.log |(NumberField.discr K : ℝ)| / n)\n)"
         },
         "depends_on": [],
         "imports": [],
@@ -35601,8 +35624,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.Ea14AffineMass",
         "file": "lean/Conjectures/Erdos/Ea14AffineMass.lean",
+        "module": "Conjectures.Erdos.Ea14AffineMass",
         "track": "non-cm-elliptic-artin",
         "route_source": "non-cm-elliptic-artin"
       },
@@ -35626,8 +35649,35 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 20,
-        "module": "Conjectures.Erdos.Ea14CopyWeight",
         "file": "lean/Conjectures/Erdos/Ea14CopyWeight.lean",
+        "module": "Conjectures.Erdos.Ea14CopyWeight",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-degree-one-count",
+        "statement": "by\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧\n    ∀ (K : Type) [Field K] [NumberField K] (X : ℝ), 3 ≤ X →\n    let d := (Module.finrank ℚ K : ℝ)\n    let D := Real.log |(NumberField.discr K : ℝ)|\n    let S : Finset (Ideal (NumberField.RingOfIntegers K)) :=\n      (Ring.HasFiniteQuotients.finite_absNorm_le ⌊X⌋₊).toFinset\n    let P := S.filter (fun I => I ≠ ⊥ ∧ I.IsPrime)\n    let N := (P.filter (fun I => I.absNorm.Prime)).card\n    |(N : ℝ) - ∫ t in (2 : ℝ)..X, (Real.log t)⁻¹| ≤\n      C * Real.sqrt X * (D + d * Real.log (2*X))",
+        "plain_statement": {
+          "zh": "定理 E · 一次素理想计数。所有数域 K、实数 X≥3，范数为不超过 X 的有理素数的素理想个数与 Li(X) 之差，绝对值至多统一常数乘 √X(log|disc K|+[K:ℚ] log(2X))。",
+          "en": "Theorem E · Degree-one prime ideals. Uniformly for all number fields K and real X≥3 count prime ideals of rational prime norm at most X. Bound the absolute deviation from Li(X) by a universal constant times √X(log absolute discriminant plus degree times log(2X))."
+        },
+        "brief": {
+          "zh": "按范数归并一次素理想，每个权重至多域次数。合并前两题的绝对常数并放大 d、D，再调用分部求和。保留非正规中间域。也供 Beal 完全分裂计数复用。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-ea14-ideal-psi, L-erdos-ea14-higher-norms, L-erdos-ea14-prime-partial-sum → L-erdos-ea14-degree-one-count → L-erdos-beal55-split-prime-estimate\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 p. 22 (B.1)–(B.2)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L96-L120\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · Ring.HasFiniteQuotients.finite_absNorm_le\nlean/Conjectures/Erdos/Ea14DegreeOneCount.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14DegreeOneCount : (\nby\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧\n    ∀ (K : Type) [Field K] [NumberField K] (X : ℝ), 3 ≤ X →\n    let d := (Module.finrank ℚ K : ℝ)\n    let D := Real.log |(NumberField.discr K : ℝ)|\n    let S : Finset (Ideal (NumberField.RingOfIntegers K)) :=\n      (Ring.HasFiniteQuotients.finite_absNorm_le ⌊X⌋₊).toFinset\n    let P := S.filter (fun I => I ≠ ⊥ ∧ I.IsPrime)\n    let N := (P.filter (fun I => I.absNorm.Prime)).card\n    |(N : ℝ) - ∫ t in (2 : ℝ)..X, (Real.log t)⁻¹| ≤\n      C * Real.sqrt X * (D + d * Real.log (2*X))\n)",
+          "en": "Group degree-one ideals by norm. Each weight is at most the degree. Enlarge d,D by the combined absolute constants before partial summation. Include nonnormal fields. Also used for the Beal splitting count. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-ea14-ideal-psi, L-erdos-ea14-higher-norms, L-erdos-ea14-prime-partial-sum → L-erdos-ea14-degree-one-count → L-erdos-beal55-split-prime-estimate\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 p. 22 (B.1)–(B.2)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L96-L120\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · Ring.HasFiniteQuotients.finite_absNorm_le\nlean/Conjectures/Erdos/Ea14DegreeOneCount.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14DegreeOneCount : (\nby\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧\n    ∀ (K : Type) [Field K] [NumberField K] (X : ℝ), 3 ≤ X →\n    let d := (Module.finrank ℚ K : ℝ)\n    let D := Real.log |(NumberField.discr K : ℝ)|\n    let S : Finset (Ideal (NumberField.RingOfIntegers K)) :=\n      (Ring.HasFiniteQuotients.finite_absNorm_le ⌊X⌋₊).toFinset\n    let P := S.filter (fun I => I ≠ ⊥ ∧ I.IsPrime)\n    let N := (P.filter (fun I => I.absNorm.Prime)).card\n    |(N : ℝ) - ∫ t in (2 : ℝ)..X, (Real.log t)⁻¹| ≤\n      C * Real.sqrt X * (D + d * Real.log (2*X))\n)"
+        },
+        "depends_on": [
+          "L-erdos-ea14-ideal-psi",
+          "L-erdos-ea14-higher-norms",
+          "L-erdos-ea14-prime-partial-sum"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L96-L120",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 20,
+        "file": "lean/Conjectures/Erdos/Ea14DegreeOneCount.lean",
+        "module": "Conjectures.Erdos.Ea14DegreeOneCount",
         "track": "non-cm-elliptic-artin",
         "route_source": "non-cm-elliptic-artin"
       },
@@ -35649,8 +35699,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.Erdos.Ea14DualSurjections",
         "file": "lean/Conjectures/Erdos/Ea14DualSurjections.lean",
+        "module": "Conjectures.Erdos.Ea14DualSurjections",
         "track": "non-cm-elliptic-artin",
         "route_source": "non-cm-elliptic-artin"
       },
@@ -35672,8 +35722,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 19,
-        "module": "Conjectures.Erdos.Ea14FixedTest",
         "file": "lean/Conjectures/Erdos/Ea14FixedTest.lean",
+        "module": "Conjectures.Erdos.Ea14FixedTest",
         "track": "non-cm-elliptic-artin",
         "route_source": "non-cm-elliptic-artin"
       },
@@ -35695,8 +35745,56 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 56,
-        "module": "Conjectures.Erdos.Ea14FrobeniusQuotient",
         "file": "lean/Conjectures/Erdos/Ea14FrobeniusQuotient.lean",
+        "module": "Conjectures.Erdos.Ea14FrobeniusQuotient",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-higher-norms",
+        "statement": "by\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧\n    ∀ (K : Type) [Field K] [NumberField K] (X : ℝ), 3 ≤ X →\n    let d := (Module.finrank ℚ K : ℝ)\n    let S : Finset (Ideal (NumberField.RingOfIntegers K)) :=\n      (Ring.HasFiniteQuotients.finite_absNorm_le ⌊X⌋₊).toFinset\n    let P := S.filter (fun I => I ≠ ⊥ ∧ I.IsPrime)\n    let ψ := ∑ I ∈ P, ∑ j ∈ Finset.Icc 1 ⌊X⌋₊,\n      if I.absNorm ^ j ≤ ⌊X⌋₊ then Real.log (I.absNorm : ℝ) else 0\n    let θ := ∑ I ∈ P, if I.absNorm.Prime then Real.log (I.absNorm : ℝ) else 0\n    0 ≤ ψ - θ ∧ ψ - θ ≤ C * d * Real.sqrt X * Real.log (2*X)",
+        "plain_statement": {
+          "zh": "式 (B.1) 到 (B.2) · 高次项。任意数域和 X≥3，去除高次幂与高剩余次数后，证明损失非负且至多绝对常数乘域次数、X 的平方根及 log(2X) 之积。",
+          "en": "From (B.1) to (B.2) · Higher terms. For every number field and X≥3, discard higher powers and residue degrees above one. Bound the nonnegative loss by an absolute constant times degree times square root of X times log(2X)."
+        },
+        "brief": {
+          "zh": "按下方有理素数 p 分组。被删项满足 p²≤X，每个 p 上方素理想至多域次数个，每个理想的全部幂权重和至多 log X。一次项用范数为素数判别。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ea14-higher-norms → L-erdos-ea14-degree-one-count\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 p. 22 (B.1)–(B.2)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L107-L111\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · Ideal.absNorm\nlean/Conjectures/Erdos/Ea14HigherNorms.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14HigherNorms : (\nby\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧\n    ∀ (K : Type) [Field K] [NumberField K] (X : ℝ), 3 ≤ X →\n    let d := (Module.finrank ℚ K : ℝ)\n    let S : Finset (Ideal (NumberField.RingOfIntegers K)) :=\n      (Ring.HasFiniteQuotients.finite_absNorm_le ⌊X⌋₊).toFinset\n    let P := S.filter (fun I => I ≠ ⊥ ∧ I.IsPrime)\n    let ψ := ∑ I ∈ P, ∑ j ∈ Finset.Icc 1 ⌊X⌋₊,\n      if I.absNorm ^ j ≤ ⌊X⌋₊ then Real.log (I.absNorm : ℝ) else 0\n    let θ := ∑ I ∈ P, if I.absNorm.Prime then Real.log (I.absNorm : ℝ) else 0\n    0 ≤ ψ - θ ∧ ψ - θ ≤ C * d * Real.sqrt X * Real.log (2*X)\n)",
+          "en": "Group by the rational prime p below. Discarded terms require p squared at most X. At most the field degree many prime ideals lie above p. Their powers contribute at most log X per ideal. Recognize degree one by prime norm. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ea14-higher-norms → L-erdos-ea14-degree-one-count\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 p. 22 (B.1)–(B.2)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L107-L111\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · Ideal.absNorm\nlean/Conjectures/Erdos/Ea14HigherNorms.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14HigherNorms : (\nby\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧\n    ∀ (K : Type) [Field K] [NumberField K] (X : ℝ), 3 ≤ X →\n    let d := (Module.finrank ℚ K : ℝ)\n    let S : Finset (Ideal (NumberField.RingOfIntegers K)) :=\n      (Ring.HasFiniteQuotients.finite_absNorm_le ⌊X⌋₊).toFinset\n    let P := S.filter (fun I => I ≠ ⊥ ∧ I.IsPrime)\n    let ψ := ∑ I ∈ P, ∑ j ∈ Finset.Icc 1 ⌊X⌋₊,\n      if I.absNorm ^ j ≤ ⌊X⌋₊ then Real.log (I.absNorm : ℝ) else 0\n    let θ := ∑ I ∈ P, if I.absNorm.Prime then Real.log (I.absNorm : ℝ) else 0\n    0 ≤ ψ - θ ∧ ψ - θ ≤ C * d * Real.sqrt X * Real.log (2*X)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L107-L111",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "file": "lean/Conjectures/Erdos/Ea14HigherNorms.lean",
+        "module": "Conjectures.Erdos.Ea14HigherNorms",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-ideal-psi",
+        "statement": "by\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧\n    ∀ (K : Type) [Field K] [NumberField K] (X : ℝ), 3 ≤ X →\n    let d := (Module.finrank ℚ K : ℝ)\n    let D := Real.log |(NumberField.discr K : ℝ)|\n    let S : Finset (Ideal (NumberField.RingOfIntegers K)) :=\n      (Ring.HasFiniteQuotients.finite_absNorm_le ⌊X⌋₊).toFinset\n    let P := S.filter (fun I => I ≠ ⊥ ∧ I.IsPrime)\n    let ψ := ∑ I ∈ P, ∑ j ∈ Finset.Icc 1 ⌊X⌋₊,\n      if I.absNorm ^ j ≤ ⌊X⌋₊ then Real.log (I.absNorm : ℝ) else 0\n    |ψ - X| ≤ C * Real.sqrt X * (Real.log (2*X) * D + d * Real.log (2*X)^2)",
+        "plain_statement": {
+          "zh": "外部定理移植 · (B.1) 对所有数域和实数 X≥3，用绝对常数证明素理想幂加权和与 X 的误差界。保留判别式对数乘单对数与绝对次数乘双对数两项。",
+          "en": "External transfer · (B.1). For every number field and real X≥3 bound the weighted sum of prime ideal powers minus X in absolute value, uniformly with one absolute constant. Keep log discriminant times one logarithm and degree times the squared logarithm."
+        },
+        "brief": {
+          "zh": "用已验收的 Dedekind ERH。按 Grenié–Molteni 第 3 页推论 1.3 的证明移植显式公式、零点和与截断界，低阶项并入次数项。幂指数截到 X 的下取整已足够。不能把显式估计作为假设。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ea14-ideal-psi → L-erdos-ea14-degree-one-count\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 p. 22 (B.1)–(B.2)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L96-L101\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nGrenié–Molteni, Math. Comp. 85 (2016) · https://sites.unimi.it/molteni/research/papers-pdf/33-molteni-Explicit_versions_of_the_prime_ideal_theorem_for_Dedekind_zeta_functions_under_GRH.pdf#page=3\nL-goldbach-alpoge-extended-riemann-hypothesis\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/6e3380b7b7d3afe0fad2f9c2a97babd7076a4f2d/lean/Conjectures/Goldbach/AlpogeExtendedRiemannHypothesis.lean#L12-L35\nMathlib · NumberField.discr\nlean/Conjectures/Erdos/Ea14IdealPsi.lean\nimport Mathlib\nimport Conjectures.Goldbach.AlpogeExtendedRiemannHypothesis\ntheorem Conjectures.Erdos.Ea14IdealPsi : (\nby\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧\n    ∀ (K : Type) [Field K] [NumberField K] (X : ℝ), 3 ≤ X →\n    let d := (Module.finrank ℚ K : ℝ)\n    let D := Real.log |(NumberField.discr K : ℝ)|\n    let S : Finset (Ideal (NumberField.RingOfIntegers K)) :=\n      (Ring.HasFiniteQuotients.finite_absNorm_le ⌊X⌋₊).toFinset\n    let P := S.filter (fun I => I ≠ ⊥ ∧ I.IsPrime)\n    let ψ := ∑ I ∈ P, ∑ j ∈ Finset.Icc 1 ⌊X⌋₊,\n      if I.absNorm ^ j ≤ ⌊X⌋₊ then Real.log (I.absNorm : ℝ) else 0\n    |ψ - X| ≤ C * Real.sqrt X * (Real.log (2*X) * D + d * Real.log (2*X)^2)\n)",
+          "en": "Use verified Dedekind ERH. Port the explicit formula, zero sums and truncation behind Grenié–Molteni Cor. 1.3 p. 3. Absorb lower terms into the degree term. The exponent cap suffices since norms are at least two. Do not assume the estimate. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ea14-ideal-psi → L-erdos-ea14-degree-one-count\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 p. 22 (B.1)–(B.2)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L96-L101\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nGrenié–Molteni, Math. Comp. 85 (2016) · https://sites.unimi.it/molteni/research/papers-pdf/33-molteni-Explicit_versions_of_the_prime_ideal_theorem_for_Dedekind_zeta_functions_under_GRH.pdf#page=3\nL-goldbach-alpoge-extended-riemann-hypothesis\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/6e3380b7b7d3afe0fad2f9c2a97babd7076a4f2d/lean/Conjectures/Goldbach/AlpogeExtendedRiemannHypothesis.lean#L12-L35\nMathlib · NumberField.discr\nlean/Conjectures/Erdos/Ea14IdealPsi.lean\nimport Mathlib\nimport Conjectures.Goldbach.AlpogeExtendedRiemannHypothesis\ntheorem Conjectures.Erdos.Ea14IdealPsi : (\nby\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧\n    ∀ (K : Type) [Field K] [NumberField K] (X : ℝ), 3 ≤ X →\n    let d := (Module.finrank ℚ K : ℝ)\n    let D := Real.log |(NumberField.discr K : ℝ)|\n    let S : Finset (Ideal (NumberField.RingOfIntegers K)) :=\n      (Ring.HasFiniteQuotients.finite_absNorm_le ⌊X⌋₊).toFinset\n    let P := S.filter (fun I => I ≠ ⊥ ∧ I.IsPrime)\n    let ψ := ∑ I ∈ P, ∑ j ∈ Finset.Icc 1 ⌊X⌋₊,\n      if I.absNorm ^ j ≤ ⌊X⌋₊ then Real.log (I.absNorm : ℝ) else 0\n    |ψ - X| ≤ C * Real.sqrt X * (Real.log (2*X) * D + d * Real.log (2*X)^2)\n)"
+        },
+        "depends_on": [],
+        "imports": [
+          "Conjectures.Goldbach.AlpogeExtendedRiemannHypothesis"
+        ],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L96-L101",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "file": "lean/Conjectures/Erdos/Ea14IdealPsi.lean",
+        "module": "Conjectures.Erdos.Ea14IdealPsi",
         "track": "non-cm-elliptic-artin",
         "route_source": "non-cm-elliptic-artin"
       },
@@ -35741,8 +35839,31 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.Erdos.Ea14PrimaryBasis",
         "file": "lean/Conjectures/Erdos/Ea14PrimaryBasis.lean",
+        "module": "Conjectures.Erdos.Ea14PrimaryBasis",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-prime-partial-sum",
+        "statement": "by\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧\n    ∀ (a : ℕ → ℝ) (d D : ℝ), 1 ≤ d → 0 ≤ D → (∀ n, 0 ≤ a n ∧ a n ≤ d) →\n    (∀ x : ℝ, 3 ≤ x →\n      |(∑ n ∈ Finset.Icc 2 ⌊x⌋₊, a n * Real.log (n : ℝ)) - x| ≤\n        Real.sqrt x * (Real.log (2*x) * D + d * Real.log (2*x)^2)) →\n    ∀ X : ℝ, 3 ≤ X →\n    |(∑ n ∈ Finset.Icc 2 ⌊X⌋₊, a n) - ∫ t in (2 : ℝ)..X, (Real.log t)⁻¹| ≤\n      C * Real.sqrt X * (D + d * Real.log (2*X))",
+        "plain_statement": {
+          "zh": "分部求和工具。任意非负权 a≤d、d≥1、D≥0。若所有实数 x≥3 上对数加权和满足指定平方根误差界，证明去权后相对 Li 的误差至多绝对常数乘 √X(D+d log(2X))。",
+          "en": "Partial summation. For nonnegative weights at most d with d≥1,D≥0, assume the displayed square-root estimate on the log-weighted sum for every real x≥3. Prove the unweighted Li estimate with an absolute constant times √X(D+d log(2X))."
+        },
+        "brief": {
+          "zh": "对阶梯函数与 1/log t 作 Abel 分部求和。分离 [2,3]，在其余区间积分误差，主项与下端常数单列。保留任意实数上限，不额外假设单调权。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ea14-prime-partial-sum → L-erdos-ea14-degree-one-count\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 p. 22 (B.1)–(B.2)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L109-L116\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · intervalIntegral.integral_sub\nlean/Conjectures/Erdos/Ea14PrimePartialSum.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14PrimePartialSum : (\nby\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧\n    ∀ (a : ℕ → ℝ) (d D : ℝ), 1 ≤ d → 0 ≤ D → (∀ n, 0 ≤ a n ∧ a n ≤ d) →\n    (∀ x : ℝ, 3 ≤ x →\n      |(∑ n ∈ Finset.Icc 2 ⌊x⌋₊, a n * Real.log (n : ℝ)) - x| ≤\n        Real.sqrt x * (Real.log (2*x) * D + d * Real.log (2*x)^2)) →\n    ∀ X : ℝ, 3 ≤ X →\n    |(∑ n ∈ Finset.Icc 2 ⌊X⌋₊, a n) - ∫ t in (2 : ℝ)..X, (Real.log t)⁻¹| ≤\n      C * Real.sqrt X * (D + d * Real.log (2*X))\n)",
+          "en": "Apply Abel summation to the step function and reciprocal log. Isolate [2,3], integrate the error thereafter and track the lower endpoint separately. Preserve real cutoffs and allow nonmonotone weights. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ea14-prime-partial-sum → L-erdos-ea14-degree-one-count\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 p. 22 (B.1)–(B.2)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L109-L116\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · intervalIntegral.integral_sub\nlean/Conjectures/Erdos/Ea14PrimePartialSum.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14PrimePartialSum : (\nby\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧\n    ∀ (a : ℕ → ℝ) (d D : ℝ), 1 ≤ d → 0 ≤ D → (∀ n, 0 ≤ a n ∧ a n ≤ d) →\n    (∀ x : ℝ, 3 ≤ x →\n      |(∑ n ∈ Finset.Icc 2 ⌊x⌋₊, a n * Real.log (n : ℝ)) - x| ≤\n        Real.sqrt x * (Real.log (2*x) * D + d * Real.log (2*x)^2)) →\n    ∀ X : ℝ, 3 ≤ X →\n    |(∑ n ∈ Finset.Icc 2 ⌊X⌋₊, a n) - ∫ t in (2 : ℝ)..X, (Real.log t)⁻¹| ≤\n      C * Real.sqrt X * (D + d * Real.log (2*X))\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L109-L116",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "file": "lean/Conjectures/Erdos/Ea14PrimePartialSum.lean",
+        "module": "Conjectures.Erdos.Ea14PrimePartialSum",
         "track": "non-cm-elliptic-artin",
         "route_source": "non-cm-elliptic-artin"
       },
@@ -35817,8 +35938,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.Ea14SourceOrbit",
         "file": "lean/Conjectures/Erdos/Ea14SourceOrbit.lean",
+        "module": "Conjectures.Erdos.Ea14SourceOrbit",
         "track": "non-cm-elliptic-artin",
         "route_source": "non-cm-elliptic-artin"
       },
@@ -47362,6 +47483,12 @@
             "route_source": "beal-theorems-and-closures"
           },
           {
+            "id": "L-erdos-beal55-ramified-count",
+            "zh": "Wave 14B 定理 2 · 分歧修正。对次数 n 的 Galois 数域，N 为 X 内一次素理想数，R 为完全分裂素数数。任意自然数 X 证明 nR≤N 且 $2^{N-nR}\\le |D_K|$。",
+            "en": "Wave 14B Theorem 2 · Ramification correction. For a Galois number field of degree n, let N count degree-one prime ideals and R completely split primes up to X. For all natural X prove nR≤N and $2^{N-nR}\\le |D_K|$.",
+            "route_source": "beal-theorems-and-closures"
+          },
+          {
             "id": "L-erdos-beal55-small-loss",
             "zh": "定理 2 · 小素数段损失。只限模三为二、模五为二或三的素数 p≥7，存在素因子 r≥7、r≤√X/log³X 见证原根失败的 p 占所有素数的上密度至多 1/24。",
             "en": "Theorem 2 · Small witnesses. Among all primes up to X, the upper proportion of p≥7 in the selected classes modulo 3 and 5 with a witness 7≤r≤√X/log³X is at most 1/24.",
@@ -47618,6 +47745,12 @@
             "route_source": "non-cm-elliptic-artin"
           },
           {
+            "id": "L-erdos-ea14-degree-one-count",
+            "zh": "定理 E · 一次素理想计数。所有数域 K、实数 X≥3，范数为不超过 X 的有理素数的素理想个数与 Li(X) 之差，绝对值至多统一常数乘 √X(log|disc K|+[K:ℚ] log(2X))。",
+            "en": "Theorem E · Degree-one prime ideals. Uniformly for all number fields K and real X≥3 count prime ideals of rational prime norm at most X. Bound the absolute deviation from Li(X) by a universal constant times √X(log absolute discriminant plus degree times log(2X)).",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
             "id": "L-erdos-ea14-dual-surjections",
             "zh": "定理 E · 有限交换群对偶。对任意有限交换群 C、A，证明从 C 到 A 的满同态数等于从 A 到 C 的单同态数。不附加循环性或生成元数限制。",
             "en": "Theorem E · Finite abelian duality. For arbitrary finite abelian C and A, count surjective homomorphisms C to A by injective homomorphisms A to C. No cyclicity or generator cap is imposed.",
@@ -47636,6 +47769,18 @@
             "route_source": "non-cm-elliptic-artin"
           },
           {
+            "id": "L-erdos-ea14-higher-norms",
+            "zh": "式 (B.1) 到 (B.2) · 高次项。任意数域和 X≥3，去除高次幂与高剩余次数后，证明损失非负且至多绝对常数乘域次数、X 的平方根及 log(2X) 之积。",
+            "en": "From (B.1) to (B.2) · Higher terms. For every number field and X≥3, discard higher powers and residue degrees above one. Bound the nonnegative loss by an absolute constant times degree times square root of X times log(2X).",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
+            "id": "L-erdos-ea14-ideal-psi",
+            "zh": "外部定理移植 · (B.1) 对所有数域和实数 X≥3，用绝对常数证明素理想幂加权和与 X 的误差界。保留判别式对数乘单对数与绝对次数乘双对数两项。",
+            "en": "External transfer · (B.1). For every number field and real X≥3 bound the weighted sum of prime ideal powers minus X in absolute value, uniformly with one absolute constant. Keep log discriminant times one logarithm and degree times the squared logarithm.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
             "id": "L-erdos-ea14-mobius-recovery",
             "zh": "附录 B.3 子群反演。有限交换群上对每个子群任赋复数值，按子群格 Möbius 函数定义系数。证明在任何 H 内把系数按实际子群求和恰得 H 的值。",
             "en": "Appendix B.3, subgroup inversion. Assign arbitrary complex values to the subgroups of a finite abelian group. Form coefficients with the subgroup lattice Möbius function. Recover the value at every H by summing coefficients over the actual subgroups inside H.",
@@ -47645,6 +47790,12 @@
             "id": "L-erdos-ea14-primary-basis",
             "zh": "定理 E · 素幂层的基变换。任意素数 p、正整数 n、有限交换群 A，从 $V=(\\mathbb Z/p^n)^2$ 到 A 的任意两个满射 f、h 之间存在源自同构 e 使 f∘e=h。",
             "en": "Theorem E · Primary change of basis. For every prime p, n≥1 and finite abelian A, any two surjections f,h from $V=(\\mathbb Z/p^n)^2$ to A satisfy f∘e=h for some source automorphism e.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
+            "id": "L-erdos-ea14-prime-partial-sum",
+            "zh": "分部求和工具。任意非负权 a≤d、d≥1、D≥0。若所有实数 x≥3 上对数加权和满足指定平方根误差界，证明去权后相对 Li 的误差至多绝对常数乘 √X(D+d log(2X))。",
+            "en": "Partial summation. For nonnegative weights at most d with d≥1,D≥0, assume the displayed square-root estimate on the log-weighted sum for every real x≥3. Prove the unweighted Li estimate with an absolute constant times √X(D+d log(2X)).",
             "route_source": "non-cm-elliptic-artin"
           },
           {
