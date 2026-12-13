@@ -13,7 +13,9 @@
     "L-erdos-cn1084-capacity",
     "L-erdos-cn1084-lens"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.Erdos.Cn1084Lens"
+  ],
   "source": "https://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=3",
   "role": "lemma",
   "program": "foundation",

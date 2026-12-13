@@ -34749,6 +34749,101 @@
         "route_source": "general-skolem-1934"
       },
       {
+        "id": "L-erdos-skolem-contact-norm",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (S : Finset (NumberField.FinitePlace K)) (T : Finset (NumberField.FinitePlace L)),\n    (∀ w, w ∈ T ↔ ∃ v ∈ S, Ideal.comap\n      (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n      w.maximalIdeal.asIdeal = v.maximalIdeal.asIdeal) →\n    ((NumberField.discr K).natAbs * ∏ v ∈ S, v.maximalIdeal.asIdeal.absNorm)^(Module.finrank K L)\n      ∣ (NumberField.discr L).natAbs * ∏ w ∈ T, w.maximalIdeal.asIdeal.absNorm",
+        "plain_statement": {
+          "zh": "判别式与截断范数的整除式。任意数域扩张 L/K 及 S 上方全部素位 T，证明下方绝对判别式与素范数乘积的扩张次数次幂整除上方对应整数。",
+          "en": "Discriminant and truncated norm divisibility. For L/K and all places T above S, show the base absolute discriminant times the product of prime norms, raised to the relative degree, divides the corresponding integer upstairs."
+        },
+        "brief": {
+          "zh": "第 7 页用判别式传递。建议先对不同理想补偿式取绝对范数，代入无重乘积，换算整数环和域的相对秩，再乘下方判别式的相对次数次幂。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-skolem-different-divisibility, L-erdos-skolem-radical-lift → L-erdos-skolem-contact-norm → L-erdos-skolem-radical-descent\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L463-L469\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L874-L875\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/DedekindDomain/Different.lean#L752-L758\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Discriminant/Different.lean#L87-L98\nMathlib · Ideal.absNorm_algebraMap · NumberField.natAbs_discr_eq_absNorm_differentIdeal_mul_natAbs_discr_pow\nlean/Conjectures/Erdos/SkolemContactNorm.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemContactNorm : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (S : Finset (NumberField.FinitePlace K)) (T : Finset (NumberField.FinitePlace L)),\n    (∀ w, w ∈ T ↔ ∃ v ∈ S, Ideal.comap\n      (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n      w.maximalIdeal.asIdeal = v.maximalIdeal.asIdeal) →\n    ((NumberField.discr K).natAbs * ∏ v ∈ S, v.maximalIdeal.asIdeal.absNorm)^(Module.finrank K L)\n      ∣ (NumberField.discr L).natAbs * ∏ w ∈ T, w.maximalIdeal.asIdeal.absNorm\n)",
+          "en": "Use the tower identity on p. 7. Suggested integral proof: take ideal norms, substitute the reduced product, identify the two relative ranks, then multiply by the base discriminant power. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-skolem-different-divisibility, L-erdos-skolem-radical-lift → L-erdos-skolem-contact-norm → L-erdos-skolem-radical-descent\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L463-L469\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L874-L875\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/DedekindDomain/Different.lean#L752-L758\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Discriminant/Different.lean#L87-L98\nMathlib · Ideal.absNorm_algebraMap · NumberField.natAbs_discr_eq_absNorm_differentIdeal_mul_natAbs_discr_pow\nlean/Conjectures/Erdos/SkolemContactNorm.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemContactNorm : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (S : Finset (NumberField.FinitePlace K)) (T : Finset (NumberField.FinitePlace L)),\n    (∀ w, w ∈ T ↔ ∃ v ∈ S, Ideal.comap\n      (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n      w.maximalIdeal.asIdeal = v.maximalIdeal.asIdeal) →\n    ((NumberField.discr K).natAbs * ∏ v ∈ S, v.maximalIdeal.asIdeal.absNorm)^(Module.finrank K L)\n      ∣ (NumberField.discr L).natAbs * ∏ w ∈ T, w.maximalIdeal.asIdeal.absNorm\n)"
+        },
+        "depends_on": [
+          "L-erdos-skolem-different-divisibility",
+          "L-erdos-skolem-radical-lift"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L463-L469",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 62,
+        "module": "Conjectures.Erdos.SkolemContactNorm",
+        "file": "lean/Conjectures/Erdos/SkolemContactNorm.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-contact-restriction",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (m : ℕ) (y : Fin m → K), (∀ i, y i ≠ 0) →\n    ∀ (S : Finset (NumberField.FinitePlace K)) (T : Finset (NumberField.FinitePlace L)),\n    (∀ v, v ∈ S ↔ ∃ i j, v (y i) ≠ v (y j)) →\n    (∀ w, w ∈ T ↔ ∃ i j, w (algebraMap K L (y i)) ≠ w (algebraMap K L (y j))) →\n    (∀ w, w ∈ T ↔ ∃ v ∈ S, Ideal.comap\n      (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n      w.maximalIdeal.asIdeal = v.maximalIdeal.asIdeal)",
+        "plain_statement": {
+          "zh": "扩域下的接触集合。任意数域扩张 L/K，T 中的有限素位恰为收缩到 S 的素位。S 与 T 由同一非零坐标向量在两域的绝对值不等定义。",
+          "en": "Contact under extension. For every number field extension L/K the contacts upstairs are exactly the places contracting to contacts downstairs for the same tuple with all coordinates nonzero."
+        },
+        "brief": {
+          "zh": "第 7 页先确定哪些位接触。对坐标商清分母，使用上方赋值为下方赋值乘正分歧指数。只需判别赋值是否为零，不可将两域绝对值直接等同。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-skolem-contact-restriction → L-erdos-skolem-radical-descent\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L460-L467\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Completion/FinitePlace.lean#L332-L421\nMathlib · NumberField.FinitePlace.apply_mul_absNorm_pow_eq_one\nlean/Conjectures/Erdos/SkolemContactRestriction.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemContactRestriction : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (m : ℕ) (y : Fin m → K), (∀ i, y i ≠ 0) →\n    ∀ (S : Finset (NumberField.FinitePlace K)) (T : Finset (NumberField.FinitePlace L)),\n    (∀ v, v ∈ S ↔ ∃ i j, v (y i) ≠ v (y j)) →\n    (∀ w, w ∈ T ↔ ∃ i j, w (algebraMap K L (y i)) ≠ w (algebraMap K L (y j))) →\n    (∀ w, w ∈ T ↔ ∃ v ∈ S, Ideal.comap\n      (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n      w.maximalIdeal.asIdeal = v.maximalIdeal.asIdeal)\n)",
+          "en": "At p. 7 identify the places first. Clear denominators of coordinate ratios. Valuations upstairs scale by a positive ramification index. Preserve zero valuation without identifying absolute values across fields. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-skolem-contact-restriction → L-erdos-skolem-radical-descent\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L460-L467\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Completion/FinitePlace.lean#L332-L421\nMathlib · NumberField.FinitePlace.apply_mul_absNorm_pow_eq_one\nlean/Conjectures/Erdos/SkolemContactRestriction.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemContactRestriction : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (m : ℕ) (y : Fin m → K), (∀ i, y i ≠ 0) →\n    ∀ (S : Finset (NumberField.FinitePlace K)) (T : Finset (NumberField.FinitePlace L)),\n    (∀ v, v ∈ S ↔ ∃ i j, v (y i) ≠ v (y j)) →\n    (∀ w, w ∈ T ↔ ∃ i j, w (algebraMap K L (y i)) ≠ w (algebraMap K L (y j))) →\n    (∀ w, w ∈ T ↔ ∃ v ∈ S, Ideal.comap\n      (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n      w.maximalIdeal.asIdeal = v.maximalIdeal.asIdeal)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L460-L467",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.SkolemContactRestriction",
+        "file": "lean/Conjectures/Erdos/SkolemContactRestriction.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-contact-support",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m : ℕ) (y : Fin m → K), (∀ i, y i ≠ 0) →\n    ∃ S : Finset (NumberField.FinitePlace K),\n    (∀ v, v ∈ S ↔ ∃ i j, v (y i) ≠ v (y j))",
+        "plain_statement": {
+          "zh": "截断根基的有限支撑。任意数域 K、自然数 m 与非零坐标向量 y，构造恰好包含所有出现两坐标绝对值不同的有限素位的有限集合，允许空向量。",
+          "en": "Finite support of the truncated radical. For a number field K and a tuple of m nonzero coordinates, exhibit precisely the finite places where two absolute values differ. Include the empty tuple."
+        },
+        "brief": {
+          "zh": "按定义 R 只计有限位。取各坐标绝对值不等于一的支撑之并，再按存在坐标对筛选。不能把所有坐标同时缩放产生的素位计入。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-skolem-contact-support → L-erdos-skolem-point-field-transfer\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L89\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Completion/FinitePlace.lean#L332-L421\nMathlib · NumberField.FinitePlace.hasFiniteMulSupport\nlean/Conjectures/Erdos/SkolemContactSupport.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemContactSupport : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m : ℕ) (y : Fin m → K), (∀ i, y i ≠ 0) →\n    ∃ S : Finset (NumberField.FinitePlace K),\n    (∀ v, v ∈ S ↔ ∃ i j, v (y i) ≠ v (y j))\n)",
+          "en": "Unfold R. Take the union of the multiplicative supports of all coordinates, then filter for an unequal pair. Common scaling alone must not contribute a place. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-skolem-contact-support → L-erdos-skolem-point-field-transfer\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L89\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Completion/FinitePlace.lean#L332-L421\nMathlib · NumberField.FinitePlace.hasFiniteMulSupport\nlean/Conjectures/Erdos/SkolemContactSupport.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemContactSupport : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m : ℕ) (y : Fin m → K), (∀ i, y i ≠ 0) →\n    ∃ S : Finset (NumberField.FinitePlace K),\n    (∀ v, v ∈ S ↔ ∃ i j, v (y i) ≠ v (y j))\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L89",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "module": "Conjectures.Erdos.SkolemContactSupport",
+        "file": "lean/Conjectures/Erdos/SkolemContactSupport.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-different-divisibility",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ S : Finset (NumberField.FinitePlace K),\n    let I := ∏ v ∈ S, v.maximalIdeal.asIdeal\n    let J := I.map (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n    J ∣ differentIdeal (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L) * J.radical",
+        "plain_statement": {
+          "zh": "不同理想补偿。将 K 中任意有限素位集合的互异素理想乘积扩张成 L 中的 J，证明 $J\\mid \\mathfrak D_{L/K}\\sqrt J$。",
+          "en": "Different bound. Extend the product of distinct prime ideals of any finite set of places of K to J in L. Prove $J\\mid \\mathfrak D_{L/K}\\sqrt J$."
+        },
+        "brief": {
+          "zh": "按第 7 页对每个上方素理想分解。不同下方素理想的扩张互素。若局部重数为 e>0，Mathlib 的不同理想引理给出 e−1 次幂，根理想补一次。空积单列。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-skolem-different-divisibility → L-erdos-skolem-contact-norm\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L463-L469\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L874-L875\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/DedekindDomain/Different.lean#L752-L758\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Discriminant/Different.lean#L87-L98\nMathlib · pow_sub_one_dvd_differentIdeal\nlean/Conjectures/Erdos/SkolemDifferentDivisibility.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemDifferentDivisibility : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ S : Finset (NumberField.FinitePlace K),\n    let I := ∏ v ∈ S, v.maximalIdeal.asIdeal\n    let J := I.map (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n    J ∣ differentIdeal (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L) * J.radical\n)",
+          "en": "Factor upstairs as on p. 7. Extensions of distinct base primes are coprime. For local multiplicity e>0 use the different lemma for e−1 powers, with the radical supplying one more. Include the empty product. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-skolem-different-divisibility → L-erdos-skolem-contact-norm\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L463-L469\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L874-L875\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/DedekindDomain/Different.lean#L752-L758\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Discriminant/Different.lean#L87-L98\nMathlib · pow_sub_one_dvd_differentIdeal\nlean/Conjectures/Erdos/SkolemDifferentDivisibility.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemDifferentDivisibility : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ S : Finset (NumberField.FinitePlace K),\n    let I := ∏ v ∈ S, v.maximalIdeal.asIdeal\n    let J := I.map (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n    J ∣ differentIdeal (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L) * J.radical\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L463-L469",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.SkolemDifferentDivisibility",
+        "file": "lean/Conjectures/Erdos/SkolemDifferentDivisibility.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
         "id": "L-erdos-skolem-effective-period",
         "statement": "∃ C : ℕ → ℕ, Computable C ∧\n  ∀ (k : ℕ), 1 ≤ k →\n  let L := (Finset.Icc 1 (2 * (Nat.factorial k)^2)).lcm id\n  ∀ (c : Fin k → ℤ) (u : ℕ → ℤ),\n  (∀ n : ℕ, u (n+k) = ∑ i : Fin k, c i * u (n+i.val)) →\n  ∀ M : ℕ, 2 ≤ M → (∀ i, (c i).natAbs ≤ M) → (∀ i < k, (u i).natAbs ≤ M) →\n  ∀ j : ℕ, (M+1)^(C k) < j → (u j = 0 ↔ u (j+L) = 0)",
         "plain_statement": {
@@ -34798,6 +34893,83 @@
         "points_base": 62,
         "file": "lean/Conjectures/Erdos/SkolemMergedTail.lean",
         "module": "Conjectures.Erdos.SkolemMergedTail",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-point-field-transfer",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (m : ℕ) (y : Fin m → K), (∀ i, y i ≠ 0) →\n    ∀ A B : ℝ, 0 ≤ A →\n    (∀ S : Finset (NumberField.FinitePlace K),\n    (∀ v, v ∈ S ↔ ∃ i j, v (y i) ≠ v (y j)) →\n      Height.logHeight y / (Module.finrank ℚ K : ℝ) ≤ A *\n        ((Real.log |(NumberField.discr K : ℝ)| + ∑ v ∈ S, Real.log (v.maximalIdeal.asIdeal.absNorm : ℝ))\n          / (Module.finrank ℚ K : ℝ)) + B) →\n    ∃ T : Finset (NumberField.FinitePlace L),\n    (∀ w, w ∈ T ↔ ∃ i j, w (algebraMap K L (y i)) ≠ w (algebraMap K L (y j))) ∧\n      Height.logHeight (fun i => algebraMap K L (y i)) / (Module.finrank ℚ L : ℝ) ≤ A *\n        ((Real.log |(NumberField.discr L : ℝ)| + ∑ w ∈ T, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ))\n          / (Module.finrank ℚ L : ℝ)) + B",
+        "plain_statement": {
+          "zh": "点域高度界的扩域装配。固定非负斜率 A 和任意截距 B。给定 K 中该点的根基高度不等式，证明同一 A,B 对任意扩域 L 中该点仍成立，并给出上方精确接触集合。",
+          "en": "Point-field transfer. Given the radical height estimate at a tuple over K with nonnegative slope A and any intercept B, transfer the same constants to L and exhibit the exact upstairs contact set."
+        },
+        "brief": {
+          "zh": "按第 7 页先构造两域有限接触集合。复用 Schmidt 目录的高度扩域公式，除绝对次数后高度不变。再用斜率非负和判别式补偿。本题保留点域输入，不能替代有效 Vojta 或例外集递归。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-skolem-contact-support, L-erdos-skolem-radical-descent → L-erdos-skolem-point-field-transfer → L-erdos-skolem-uniform-radical\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L449-L471\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nL-goldbach-schmidt-1972-subspace-simultaneous-approximation\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/235a932db1a7808bff4448334668744100e18249/lean/Conjectures/Goldbach/Schmidt1972SubspaceSimultaneousApproximation/HeightExtension.lean#L162-L165\nMathlib · NumberField.finrank_nsmul_logHeight · Module.finrank_mul_finrank\nlean/Conjectures/Erdos/SkolemPointFieldTransfer.lean\nimport Mathlib\nimport Conjectures.Goldbach.Schmidt1972SubspaceSimultaneousApproximation\ntheorem Conjectures.Erdos.SkolemPointFieldTransfer : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (m : ℕ) (y : Fin m → K), (∀ i, y i ≠ 0) →\n    ∀ A B : ℝ, 0 ≤ A →\n    (∀ S : Finset (NumberField.FinitePlace K),\n    (∀ v, v ∈ S ↔ ∃ i j, v (y i) ≠ v (y j)) →\n      Height.logHeight y / (Module.finrank ℚ K : ℝ) ≤ A *\n        ((Real.log |(NumberField.discr K : ℝ)| + ∑ v ∈ S, Real.log (v.maximalIdeal.asIdeal.absNorm : ℝ))\n          / (Module.finrank ℚ K : ℝ)) + B) →\n    ∃ T : Finset (NumberField.FinitePlace L),\n    (∀ w, w ∈ T ↔ ∃ i j, w (algebraMap K L (y i)) ≠ w (algebraMap K L (y j))) ∧\n      Height.logHeight (fun i => algebraMap K L (y i)) / (Module.finrank ℚ L : ℝ) ≤ A *\n        ((Real.log |(NumberField.discr L : ℝ)| + ∑ w ∈ T, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ))\n          / (Module.finrank ℚ L : ℝ)) + B\n)",
+          "en": "Construct both contact sets on p. 7. Use the Schmidt height identity and divide by absolute degree. Apply nonnegative slope and discriminant compensation. The point-field bound remains an input. Effective Vojta and exceptional descent are separate. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-skolem-contact-support, L-erdos-skolem-radical-descent → L-erdos-skolem-point-field-transfer → L-erdos-skolem-uniform-radical\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L449-L471\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nL-goldbach-schmidt-1972-subspace-simultaneous-approximation\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/235a932db1a7808bff4448334668744100e18249/lean/Conjectures/Goldbach/Schmidt1972SubspaceSimultaneousApproximation/HeightExtension.lean#L162-L165\nMathlib · NumberField.finrank_nsmul_logHeight · Module.finrank_mul_finrank\nlean/Conjectures/Erdos/SkolemPointFieldTransfer.lean\nimport Mathlib\nimport Conjectures.Goldbach.Schmidt1972SubspaceSimultaneousApproximation\ntheorem Conjectures.Erdos.SkolemPointFieldTransfer : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (m : ℕ) (y : Fin m → K), (∀ i, y i ≠ 0) →\n    ∀ A B : ℝ, 0 ≤ A →\n    (∀ S : Finset (NumberField.FinitePlace K),\n    (∀ v, v ∈ S ↔ ∃ i j, v (y i) ≠ v (y j)) →\n      Height.logHeight y / (Module.finrank ℚ K : ℝ) ≤ A *\n        ((Real.log |(NumberField.discr K : ℝ)| + ∑ v ∈ S, Real.log (v.maximalIdeal.asIdeal.absNorm : ℝ))\n          / (Module.finrank ℚ K : ℝ)) + B) →\n    ∃ T : Finset (NumberField.FinitePlace L),\n    (∀ w, w ∈ T ↔ ∃ i j, w (algebraMap K L (y i)) ≠ w (algebraMap K L (y j))) ∧\n      Height.logHeight (fun i => algebraMap K L (y i)) / (Module.finrank ℚ L : ℝ) ≤ A *\n        ((Real.log |(NumberField.discr L : ℝ)| + ∑ w ∈ T, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ))\n          / (Module.finrank ℚ L : ℝ)) + B\n)"
+        },
+        "depends_on": [
+          "L-erdos-skolem-contact-support",
+          "L-erdos-skolem-radical-descent"
+        ],
+        "imports": [
+          "Conjectures.Goldbach.Schmidt1972SubspaceSimultaneousApproximation"
+        ],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L449-L471",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 20,
+        "module": "Conjectures.Erdos.SkolemPointFieldTransfer",
+        "file": "lean/Conjectures/Erdos/SkolemPointFieldTransfer.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-radical-descent",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (m : ℕ) (y : Fin m → K), (∀ i, y i ≠ 0) →\n    ∀ (S : Finset (NumberField.FinitePlace K)) (T : Finset (NumberField.FinitePlace L)),\n    (∀ v, v ∈ S ↔ ∃ i j, v (y i) ≠ v (y j)) →\n    (∀ w, w ∈ T ↔ ∃ i j, w (algebraMap K L (y i)) ≠ w (algebraMap K L (y j))) →\n    let d := (Module.finrank ℚ K : ℝ)\n    let e := (Module.finrank ℚ L : ℝ)\n    let R := (Real.log |(NumberField.discr K : ℝ)| +\n      ∑ v ∈ S, Real.log (v.maximalIdeal.asIdeal.absNorm : ℝ)) / d\n    let U := (Real.log |(NumberField.discr L : ℝ)| +\n      ∑ w ∈ T, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ)) / e\n    R ≤ U",
+        "plain_statement": {
+          "zh": "定理 2 的扩域不等式。对任意数域扩张 L/K 和非零坐标向量，证明 $d(K)+R_K(y)\\le d(L)+R_L(y)$。每个有限接触位计一次并除以相应绝对次数。",
+          "en": "Extension inequality for Theorem 2. For L/K and tuples with all coordinates nonzero prove $d(K)+R_K(y)\\le d(L)+R_L(y)$. Count each finite contact once and normalize by absolute degree."
+        },
+        "brief": {
+          "zh": "把原文局部次数公式改写为有限乘积。先证接触集合收缩，再用范数整除式得到正整数不等式。取对数并约去相对次数。根基单独可能下降。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-skolem-contact-restriction, L-erdos-skolem-contact-norm → L-erdos-skolem-radical-descent → L-erdos-skolem-point-field-transfer\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L460-L471\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L874-L875\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/DedekindDomain/Different.lean#L752-L758\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Discriminant/Different.lean#L87-L98\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/1cd655107c0eaa3952eb3704d63effb83278fce6/lean/Conjectures/EmberEdisonNumberTheory/OaiHigherAbcAffineNormalization/Unbounded_RadicalExtension.lean#L35-L49\nMathlib · Real.log_prod · Module.finrank_mul_finrank\nlean/Conjectures/Erdos/SkolemRadicalDescent.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemRadicalDescent : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (m : ℕ) (y : Fin m → K), (∀ i, y i ≠ 0) →\n    ∀ (S : Finset (NumberField.FinitePlace K)) (T : Finset (NumberField.FinitePlace L)),\n    (∀ v, v ∈ S ↔ ∃ i j, v (y i) ≠ v (y j)) →\n    (∀ w, w ∈ T ↔ ∃ i j, w (algebraMap K L (y i)) ≠ w (algebraMap K L (y j))) →\n    let d := (Module.finrank ℚ K : ℝ)\n    let e := (Module.finrank ℚ L : ℝ)\n    let R := (Real.log |(NumberField.discr K : ℝ)| +\n      ∑ v ∈ S, Real.log (v.maximalIdeal.asIdeal.absNorm : ℝ)) / d\n    let U := (Real.log |(NumberField.discr L : ℝ)| +\n      ∑ w ∈ T, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ)) / e\n    R ≤ U\n)",
+          "en": "Rewrite the local degree computation as finite products. Transport contact sets, apply norm divisibility and positivity, then take logarithms and cancel the relative degree. The radical alone may decrease. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-skolem-contact-restriction, L-erdos-skolem-contact-norm → L-erdos-skolem-radical-descent → L-erdos-skolem-point-field-transfer\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L460-L471\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L874-L875\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/DedekindDomain/Different.lean#L752-L758\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Discriminant/Different.lean#L87-L98\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/1cd655107c0eaa3952eb3704d63effb83278fce6/lean/Conjectures/EmberEdisonNumberTheory/OaiHigherAbcAffineNormalization/Unbounded_RadicalExtension.lean#L35-L49\nMathlib · Real.log_prod · Module.finrank_mul_finrank\nlean/Conjectures/Erdos/SkolemRadicalDescent.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemRadicalDescent : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (m : ℕ) (y : Fin m → K), (∀ i, y i ≠ 0) →\n    ∀ (S : Finset (NumberField.FinitePlace K)) (T : Finset (NumberField.FinitePlace L)),\n    (∀ v, v ∈ S ↔ ∃ i j, v (y i) ≠ v (y j)) →\n    (∀ w, w ∈ T ↔ ∃ i j, w (algebraMap K L (y i)) ≠ w (algebraMap K L (y j))) →\n    let d := (Module.finrank ℚ K : ℝ)\n    let e := (Module.finrank ℚ L : ℝ)\n    let R := (Real.log |(NumberField.discr K : ℝ)| +\n      ∑ v ∈ S, Real.log (v.maximalIdeal.asIdeal.absNorm : ℝ)) / d\n    let U := (Real.log |(NumberField.discr L : ℝ)| +\n      ∑ w ∈ T, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ)) / e\n    R ≤ U\n)"
+        },
+        "depends_on": [
+          "L-erdos-skolem-contact-restriction",
+          "L-erdos-skolem-contact-norm"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L460-L471",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 20,
+        "module": "Conjectures.Erdos.SkolemRadicalDescent",
+        "file": "lean/Conjectures/Erdos/SkolemRadicalDescent.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-radical-lift",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (S : Finset (NumberField.FinitePlace K)) (T : Finset (NumberField.FinitePlace L)),\n    (∀ w, w ∈ T ↔ ∃ v ∈ S, Ideal.comap\n      (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n      w.maximalIdeal.asIdeal = v.maximalIdeal.asIdeal) →\n    let I := ∏ v ∈ S, v.maximalIdeal.asIdeal\n    let J := I.map (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n    J.radical = ∏ w ∈ T, w.maximalIdeal.asIdeal",
+        "plain_statement": {
+          "zh": "上方素位的无重乘积。对任意有限 S 和恰含其上所有有限素位的 T，证明扩张理想 J 的根等于 T 对应的互异素理想之积。",
+          "en": "Reduced product upstairs. Given any finite set S and the finite set T of all places above it, identify the radical of the extended ideal J with the product of the primes of T, each once."
+        },
+        "brief": {
+          "zh": "把第 7 页每个位只计一次写成理想恒等式。以素理想包含关系刻画根，利用收缩与扩张的伴随及不同极大理想互素，最后由有限素位的单射去重。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-skolem-radical-lift → L-erdos-skolem-contact-norm\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L460-L467\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L874-L875\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/DedekindDomain/Different.lean#L752-L758\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Discriminant/Different.lean#L87-L98\nMathlib · NumberField.FinitePlace.maximalIdeal_injective\nlean/Conjectures/Erdos/SkolemRadicalLift.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemRadicalLift : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (S : Finset (NumberField.FinitePlace K)) (T : Finset (NumberField.FinitePlace L)),\n    (∀ w, w ∈ T ↔ ∃ v ∈ S, Ideal.comap\n      (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n      w.maximalIdeal.asIdeal = v.maximalIdeal.asIdeal) →\n    let I := ∏ v ∈ S, v.maximalIdeal.asIdeal\n    let J := I.map (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n    J.radical = ∏ w ∈ T, w.maximalIdeal.asIdeal\n)",
+          "en": "Express counting once on p. 7 as an ideal identity. Characterize the radical by prime containment, use the map-comap adjunction and comaximality, then injectivity of the finite-place correspondence. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-skolem-radical-lift → L-erdos-skolem-contact-norm\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms · §6 p. 7 · Theorem 2\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L460-L467\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L77-L97\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L397-L408\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L331-L345\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L874-L875\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/DedekindDomain/Different.lean#L752-L758\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/Discriminant/Different.lean#L87-L98\nMathlib · NumberField.FinitePlace.maximalIdeal_injective\nlean/Conjectures/Erdos/SkolemRadicalLift.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemRadicalLift : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (S : Finset (NumberField.FinitePlace K)) (T : Finset (NumberField.FinitePlace L)),\n    (∀ w, w ∈ T ↔ ∃ v ∈ S, Ideal.comap\n      (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n      w.maximalIdeal.asIdeal = v.maximalIdeal.asIdeal) →\n    let I := ∏ v ∈ S, v.maximalIdeal.asIdeal\n    let J := I.map (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n    J.radical = ∏ w ∈ T, w.maximalIdeal.asIdeal\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L460-L467",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.SkolemRadicalLift",
+        "file": "lean/Conjectures/Erdos/SkolemRadicalLift.lean",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -34992,8 +35164,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 20,
-        "module": "Conjectures.Erdos.Cn1084Capacity",
         "file": "lean/Conjectures/Erdos/Cn1084Capacity.lean",
+        "module": "Conjectures.Erdos.Cn1084Capacity",
         "track": "neroli-contact-numbers",
         "route_source": "neroli-contact-numbers"
       },
@@ -35012,14 +35184,16 @@
           "L-erdos-cn1084-capacity",
           "L-erdos-cn1084-lens"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.Cn1084Lens"
+        ],
         "source": "https://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=4",
         "role": "lemma",
         "program": "foundation",
         "parallel": true,
         "points_base": 23,
-        "module": "Conjectures.Erdos.Cn1084Deletion",
         "file": "lean/Conjectures/Erdos/Cn1084Deletion.lean",
+        "module": "Conjectures.Erdos.Cn1084Deletion",
         "track": "neroli-contact-numbers",
         "route_source": "neroli-contact-numbers"
       },
@@ -35040,14 +35214,16 @@
           "L-erdos-cn1084-deletion",
           "L-erdos-cn1084-power-sum"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.Cn1084PowerSum"
+        ],
         "source": "https://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=3",
         "role": "target",
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.Cn1084Increments",
         "file": "lean/Conjectures/Erdos/Cn1084Increments.lean",
+        "module": "Conjectures.Erdos.Cn1084Increments",
         "track": "neroli-contact-numbers",
         "route_source": "neroli-contact-numbers"
       },
@@ -35066,14 +35242,16 @@
           "L-erdos-cn1084-capacity",
           "L-erdos-cn1084-lens"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.Cn1084Lens"
+        ],
         "source": "https://github.com/OurGoldbachProofs/Our-Proof-Nero/blob/ee2ee21bd4c36ef7533072a0280c80b0212f4bea/Erd%C5%91s%20Problem%201084%EF%BC%9A%20Contact%20numbers%20of%20congruent%20balls%20in%20high%20dimensions/paper.pdf#page=3",
         "role": "lemma",
         "program": "foundation",
         "parallel": true,
         "points_base": 23,
-        "module": "Conjectures.Erdos.Cn1084Internal",
         "file": "lean/Conjectures/Erdos/Cn1084Internal.lean",
+        "module": "Conjectures.Erdos.Cn1084Internal",
         "track": "neroli-contact-numbers",
         "route_source": "neroli-contact-numbers"
       },
@@ -35095,8 +35273,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.Cn1084Lens",
         "file": "lean/Conjectures/Erdos/Cn1084Lens.lean",
+        "module": "Conjectures.Erdos.Cn1084Lens",
         "track": "neroli-contact-numbers",
         "route_source": "neroli-contact-numbers"
       },
@@ -35118,8 +35296,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 22,
-        "module": "Conjectures.Erdos.Cn1084Packing",
         "file": "lean/Conjectures/Erdos/Cn1084Packing.lean",
+        "module": "Conjectures.Erdos.Cn1084Packing",
         "track": "neroli-contact-numbers",
         "route_source": "neroli-contact-numbers"
       },
@@ -35141,8 +35319,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 19,
-        "module": "Conjectures.Erdos.Cn1084PowerSum",
         "file": "lean/Conjectures/Erdos/Cn1084PowerSum.lean",
+        "module": "Conjectures.Erdos.Cn1084PowerSum",
         "track": "neroli-contact-numbers",
         "route_source": "neroli-contact-numbers"
       },
@@ -46647,6 +46825,30 @@
             "route_source": "general-skolem-1934"
           },
           {
+            "id": "L-erdos-skolem-contact-norm",
+            "zh": "判别式与截断范数的整除式。任意数域扩张 L/K 及 S 上方全部素位 T，证明下方绝对判别式与素范数乘积的扩张次数次幂整除上方对应整数。",
+            "en": "Discriminant and truncated norm divisibility. For L/K and all places T above S, show the base absolute discriminant times the product of prime norms, raised to the relative degree, divides the corresponding integer upstairs.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-contact-restriction",
+            "zh": "扩域下的接触集合。任意数域扩张 L/K，T 中的有限素位恰为收缩到 S 的素位。S 与 T 由同一非零坐标向量在两域的绝对值不等定义。",
+            "en": "Contact under extension. For every number field extension L/K the contacts upstairs are exactly the places contracting to contacts downstairs for the same tuple with all coordinates nonzero.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-contact-support",
+            "zh": "截断根基的有限支撑。任意数域 K、自然数 m 与非零坐标向量 y，构造恰好包含所有出现两坐标绝对值不同的有限素位的有限集合，允许空向量。",
+            "en": "Finite support of the truncated radical. For a number field K and a tuple of m nonzero coordinates, exhibit precisely the finite places where two absolute values differ. Include the empty tuple.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-different-divisibility",
+            "zh": "不同理想补偿。将 K 中任意有限素位集合的互异素理想乘积扩张成 L 中的 J，证明 $J\\mid \\mathfrak D_{L/K}\\sqrt J$。",
+            "en": "Different bound. Extend the product of distinct prime ideals of any finite set of places of K to J in L. Prove $J\\mid \\mathfrak D_{L/K}\\sqrt J$.",
+            "route_source": "general-skolem-1934"
+          },
+          {
             "id": "L-erdos-skolem-effective-period",
             "zh": "定理 1 整数情形的有效尾周期 · 计算仅依赖阶数 k 的指数 C。初值和系数绝对值≤M、M≥2 时，所有 j>(M+1)^C(k) 都满足 u(j)=0 当且仅当 u(j+L)=0，L 为从 1 至 2(k!)² 的最小公倍数。",
             "en": "Effective tail period for Theorem 1 over integers. Compute C depending only on the order k. For coefficients and initial values bounded by M≥2 in modulus, every j>(M+1)^C(k) satisfies u(j)=0 iff u(j+L)=0, with L the lcm through 2(k!)².",
@@ -46656,6 +46858,24 @@
             "id": "L-erdos-skolem-merged-tail",
             "zh": "式 (5.1) · 整数递推尾部合并。设 k≥1，L 为从 1 至 2(k!)² 的最小公倍数。每个 r<L 上，将 u(k+r+Ln) 表为至多 k 项复指数多项式和，次数均小于 k，底为非零数且不同底的比不是单位根。允许空和。",
             "en": "Equation (5.1) · Merge the tail of any integer recurrence of order k≥1. Let L be the lcm through 2(k!)². On every class r<L express u(k+r+Ln) using at most k nonzero complex polynomial coefficients of degree below k and nonzero bases whose distinct ratios are never roots of unity. Allow an empty sum.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-point-field-transfer",
+            "zh": "点域高度界的扩域装配。固定非负斜率 A 和任意截距 B。给定 K 中该点的根基高度不等式，证明同一 A,B 对任意扩域 L 中该点仍成立，并给出上方精确接触集合。",
+            "en": "Point-field transfer. Given the radical height estimate at a tuple over K with nonnegative slope A and any intercept B, transfer the same constants to L and exhibit the exact upstairs contact set.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-radical-descent",
+            "zh": "定理 2 的扩域不等式。对任意数域扩张 L/K 和非零坐标向量，证明 $d(K)+R_K(y)\\le d(L)+R_L(y)$。每个有限接触位计一次并除以相应绝对次数。",
+            "en": "Extension inequality for Theorem 2. For L/K and tuples with all coordinates nonzero prove $d(K)+R_K(y)\\le d(L)+R_L(y)$. Count each finite contact once and normalize by absolute degree.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-radical-lift",
+            "zh": "上方素位的无重乘积。对任意有限 S 和恰含其上所有有限素位的 T，证明扩张理想 J 的根等于 T 对应的互异素理想之积。",
+            "en": "Reduced product upstairs. Given any finite set S and the finite set T of all places above it, identify the radical of the extended ideal J with the product of the primes of T, each once.",
             "route_source": "general-skolem-1934"
           },
           {
