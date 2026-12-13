@@ -35580,6 +35580,127 @@
         "route_source": "neroli-contact-numbers"
       },
       {
+        "id": "L-erdos-ea14-affine-mass",
+        "statement": "by\n  classical\n  exact\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    ∀ (M : ℕ) [NeZero M],\n    let V := Fin 2 → ZMod M\n    ∀ r : ℕ,\n    let Ω := (V ≃+ V) × (Fin r → V)\n    letI := Fintype.ofFinite Ω\n    let W := fun z : Ω =>\n      let g := z.1\n      let v := z.2\n      let D := AddSubgroup.closure (Set.range (fun x : V => g x - x) ∪ Set.range v)\n      let C := V ⧸ D\n      Nat.card {B : AddSubgroup C // Nonempty (B ≃+ A)}\n    (∃ f : V →+ A, Function.Surjective f) →\n    (Nat.card A ^ r * Nat.card (A ≃+ A)) * (∑ z : Ω, W z) = Nat.card Ω",
+        "plain_statement": {
+          "zh": "定理 E · 整仿射群的精确平均。对 M≥1、r≥0 和任意能由模 M 二维源满射到的有限交换群 A，逐个仿射元素统计其商中 A 的副本数，总和乘 $|A|^r|\\mathrm{Aut}(A)|$ 等于整群阶。",
+          "en": "Theorem E · Exact full affine average. For M≥1, r≥0 and a finite abelian quotient A of the rank-two source, sum the number of copies of A in each affine quotient. Multiplication by $|A|^r|\\mathrm{Aut}(A)|$ gives the full group order."
+        },
+        "brief": {
+          "zh": "组合传递性、不动点公式和对偶权重。由 Burnside 或稳定子双计数得总和。非负性给出有限指数子群上界，实际开像有限指数需另证。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-ea14-source-orbit, L-erdos-ea14-copy-weight, L-erdos-ea14-fixed-test → L-erdos-ea14-affine-mass → Theorem E · B.2 L94–120\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L64-L86\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=21\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group\nlean/Conjectures/Erdos/Ea14AffineMass.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14AffineMass : (\nby\n  classical\n  exact\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    ∀ (M : ℕ) [NeZero M],\n    let V := Fin 2 → ZMod M\n    ∀ r : ℕ,\n    let Ω := (V ≃+ V) × (Fin r → V)\n    letI := Fintype.ofFinite Ω\n    let W := fun z : Ω =>\n      let g := z.1\n      let v := z.2\n      let D := AddSubgroup.closure (Set.range (fun x : V => g x - x) ∪ Set.range v)\n      let C := V ⧸ D\n      Nat.card {B : AddSubgroup C // Nonempty (B ≃+ A)}\n    (∃ f : V →+ A, Function.Surjective f) →\n    (Nat.card A ^ r * Nat.card (A ≃+ A)) * (∑ z : Ω, W z) = Nat.card Ω\n)",
+          "en": "Combine transitivity, fixed points and dual weights using Burnside or stabilizer double counting. Positivity bounds a subgroup sum. Finite index of the adelic image remains separate. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-ea14-source-orbit, L-erdos-ea14-copy-weight, L-erdos-ea14-fixed-test → L-erdos-ea14-affine-mass → Theorem E · B.2 L94–120\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L64-L86\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=21\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group\nlean/Conjectures/Erdos/Ea14AffineMass.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14AffineMass : (\nby\n  classical\n  exact\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    ∀ (M : ℕ) [NeZero M],\n    let V := Fin 2 → ZMod M\n    ∀ r : ℕ,\n    let Ω := (V ≃+ V) × (Fin r → V)\n    letI := Fintype.ofFinite Ω\n    let W := fun z : Ω =>\n      let g := z.1\n      let v := z.2\n      let D := AddSubgroup.closure (Set.range (fun x : V => g x - x) ∪ Set.range v)\n      let C := V ⧸ D\n      Nat.card {B : AddSubgroup C // Nonempty (B ≃+ A)}\n    (∃ f : V →+ A, Function.Surjective f) →\n    (Nat.card A ^ r * Nat.card (A ≃+ A)) * (∑ z : Ω, W z) = Nat.card Ω\n)"
+        },
+        "depends_on": [
+          "L-erdos-ea14-source-orbit",
+          "L-erdos-ea14-copy-weight",
+          "L-erdos-ea14-fixed-test"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L64-L86",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 62,
+        "module": "Conjectures.Erdos.Ea14AffineMass",
+        "file": "lean/Conjectures/Erdos/Ea14AffineMass.lean",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-copy-weight",
+        "statement": "by\n  classical\n  exact\n    ∀ (C : Type) [AddCommGroup C] [Finite C],\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    Nat.card {f : C →+ A // Function.Surjective f} =\n      Nat.card (A ≃+ A) * Nat.card {B : AddSubgroup C // Nonempty (B ≃+ A)}",
+        "plain_statement": {
+          "zh": "定理 E · 商群权重。有限交换群 C 到 A 的满射数等于 A 的自同构群阶乘以 C 内与 A 同构的实际子群数。包括平凡群和不存在满射的情形。",
+          "en": "Theorem E · Quotient weight. For finite abelian C,A show that the surjection count equals the automorphism count of A times the number of actual subgroups of C isomorphic to A. Include trivial groups and empty surjection sets."
+        },
+        "brief": {
+          "zh": "复用对偶计数。把单射按像子群分纤维，每个非空纤维选一个同构，预合成给出与自同构群的双射。等阶不能代替同构。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-ea14-dual-surjections → L-erdos-ea14-copy-weight → L-erdos-ea14-affine-mass\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L69-L75\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=21\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · AddEquiv.ofBijective\nlean/Conjectures/Erdos/Ea14CopyWeight.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14CopyWeight : (\nby\n  classical\n  exact\n    ∀ (C : Type) [AddCommGroup C] [Finite C],\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    Nat.card {f : C →+ A // Function.Surjective f} =\n      Nat.card (A ≃+ A) * Nat.card {B : AddSubgroup C // Nonempty (B ≃+ A)}\n)",
+          "en": "Use the dual count. Partition injections by image. Choose one isomorphism per nonempty fibre and precompose with automorphisms to parametrize it bijectively. Retain isomorphism type, not just order. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-ea14-dual-surjections → L-erdos-ea14-copy-weight → L-erdos-ea14-affine-mass\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L69-L75\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=21\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · AddEquiv.ofBijective\nlean/Conjectures/Erdos/Ea14CopyWeight.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14CopyWeight : (\nby\n  classical\n  exact\n    ∀ (C : Type) [AddCommGroup C] [Finite C],\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    Nat.card {f : C →+ A // Function.Surjective f} =\n      Nat.card (A ≃+ A) * Nat.card {B : AddSubgroup C // Nonempty (B ≃+ A)}\n)"
+        },
+        "depends_on": [
+          "L-erdos-ea14-dual-surjections"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L69-L75",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 20,
+        "module": "Conjectures.Erdos.Ea14CopyWeight",
+        "file": "lean/Conjectures/Erdos/Ea14CopyWeight.lean",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-dual-surjections",
+        "statement": "by\n  classical\n  exact\n    ∀ (C : Type) [AddCommGroup C] [Finite C],\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    Nat.card {f : C →+ A // Function.Surjective f} =\n      Nat.card {f : A →+ C // Function.Injective f}",
+        "plain_statement": {
+          "zh": "定理 E · 有限交换群对偶。对任意有限交换群 C、A，证明从 C 到 A 的满同态数等于从 A 到 C 的单同态数。不附加循环性或生成元数限制。",
+          "en": "Theorem E · Finite abelian duality. For arbitrary finite abelian C and A, count surjective homomorphisms C to A by injective homomorphisms A to C. No cyclicity or generator cap is imposed."
+        },
+        "brief": {
+          "zh": "取复特征对偶，证明预合成把满射变为单射并由特征分离反推。用双对偶同构和有限交换群的非典范自对偶，避免指定典范配对。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ea14-dual-surjections → L-erdos-ea14-copy-weight\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L69-L75\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=21\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FiniteAbelian/Duality.lean#L81-L164\nMathlib · AddChar.doubleDualEquiv\nlean/Conjectures/Erdos/Ea14DualSurjections.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14DualSurjections : (\nby\n  classical\n  exact\n    ∀ (C : Type) [AddCommGroup C] [Finite C],\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    Nat.card {f : C →+ A // Function.Surjective f} =\n      Nat.card {f : A →+ C // Function.Injective f}\n)",
+          "en": "Dualize by complex characters. Use separation to detect surjectivity via injective pullback, then apply biduality and noncanonical self-duality. Do not assume a canonical pairing. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ea14-dual-surjections → L-erdos-ea14-copy-weight\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L69-L75\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=21\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FiniteAbelian/Duality.lean#L81-L164\nMathlib · AddChar.doubleDualEquiv\nlean/Conjectures/Erdos/Ea14DualSurjections.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14DualSurjections : (\nby\n  classical\n  exact\n    ∀ (C : Type) [AddCommGroup C] [Finite C],\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    Nat.card {f : C →+ A // Function.Surjective f} =\n      Nat.card {f : A →+ C // Function.Injective f}\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L69-L75",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.Ea14DualSurjections",
+        "file": "lean/Conjectures/Erdos/Ea14DualSurjections.lean",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-fixed-test",
+        "statement": "by\n  classical\n  exact\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    ∀ (V : Type) [AddCommGroup V] [Finite V] (r : ℕ) (g : V ≃+ V) (v : Fin r → V),\n    let D := AddSubgroup.closure (Set.range (fun x : V => g x - x) ∪ Set.range v)\n    let C := V ⧸ D\n    Nat.card {z : (V →+ A) × (Fin r → A) // Function.Surjective z.1 ∧\n      (∀ x, z.1 (g.symm x) = z.1 x) ∧\n      (∀ i, z.2 i + z.1 (g.symm (v i)) = z.2 i)} =\n      Nat.card A ^ r * Nat.card {f : C →+ A // Function.Surjective f}",
+        "plain_statement": {
+          "zh": "定理 E · 不动点计数。任意有限交换源 V 与目标 A，给定自同构 g 和 r 列 v，证明固定的满射与向量对数等于 $|A|^r$ 乘以由差向量与平移列生成的子群所定义的商到 A 的满射数。",
+          "en": "Theorem E · Fixed point count. For finite abelian V,A, an automorphism g and r columns v, count fixed surjection-vector pairs as $|A|^r$ times the surjections to A from V modulo the subgroup generated by differences and translation columns."
+        },
+        "brief": {
+          "zh": "第一坐标固定等价于消灭所有 gx−x。第二坐标固定等价于消灭平移列，向量自由。经商的泛性质构造双射并核对满射性。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ea14-fixed-test → L-erdos-ea14-affine-mass\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L64-L74\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=21\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · QuotientAddGroup.lift\nlean/Conjectures/Erdos/Ea14FixedTest.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14FixedTest : (\nby\n  classical\n  exact\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    ∀ (V : Type) [AddCommGroup V] [Finite V] (r : ℕ) (g : V ≃+ V) (v : Fin r → V),\n    let D := AddSubgroup.closure (Set.range (fun x : V => g x - x) ∪ Set.range v)\n    let C := V ⧸ D\n    Nat.card {z : (V →+ A) × (Fin r → A) // Function.Surjective z.1 ∧\n      (∀ x, z.1 (g.symm x) = z.1 x) ∧\n      (∀ i, z.2 i + z.1 (g.symm (v i)) = z.2 i)} =\n      Nat.card A ^ r * Nat.card {f : C →+ A // Function.Surjective f}\n)",
+          "en": "The first coordinate forces vanishing on gx−x. The second forces vanishing on the translation columns and leaves the vector free. Use quotient descent in both directions and check surjectivity. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ea14-fixed-test → L-erdos-ea14-affine-mass\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L64-L74\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=21\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · QuotientAddGroup.lift\nlean/Conjectures/Erdos/Ea14FixedTest.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14FixedTest : (\nby\n  classical\n  exact\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    ∀ (V : Type) [AddCommGroup V] [Finite V] (r : ℕ) (g : V ≃+ V) (v : Fin r → V),\n    let D := AddSubgroup.closure (Set.range (fun x : V => g x - x) ∪ Set.range v)\n    let C := V ⧸ D\n    Nat.card {z : (V →+ A) × (Fin r → A) // Function.Surjective z.1 ∧\n      (∀ x, z.1 (g.symm x) = z.1 x) ∧\n      (∀ i, z.2 i + z.1 (g.symm (v i)) = z.2 i)} =\n      Nat.card A ^ r * Nat.card {f : C →+ A // Function.Surjective f}\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L64-L74",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "module": "Conjectures.Erdos.Ea14FixedTest",
+        "file": "lean/Conjectures/Erdos/Ea14FixedTest.lean",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-frobenius-quotient",
+        "statement": "by\n  classical\n  exact\n    ∀ (X : Type) [AddCommGroup X] (F : X →+ X) (M : ℕ), 1 ≤ M →\n    Function.Surjective (fun y : X => M • y) →\n    let V := (nsmulAddMonoidHom (α := X) M).ker\n    Finite V → Finite F.ker →\n    let D := AddSubgroup.closure {v : V | ∃ w : V, F w = (v : X)}\n    ∃ f : F.ker →+ (V ⧸ D), Function.Surjective f ∧\n      (∀ x, f x = 0 ↔ ∃ y : F.ker, M • y = x) ∧\n      (∀ (x : F.ker) (y : X), M • y = (x : X) →\n        ∃ v : V, (v : X) = F y ∧ f x = QuotientAddGroup.mk v)",
+        "plain_statement": {
+          "zh": "定理 E · Frobenius 差的商映射。交换群 X 上乘 M 满射，F 表示 Frobenius 减恒等。若 M 扭点与 F 的核均有限，构造从 F 的核到 M 扭点模其 F 像的满射，核恰是固定点的 M 倍。",
+          "en": "Theorem E · Frobenius difference. In an abelian group X with surjective multiplication by M, let F stand for Frobenius minus identity. For finite M-torsion and finite kernel of F construct the surjection from this kernel to M-torsion modulo its F-image with kernel exactly the M-multiples of fixed points."
+        },
+        "brief": {
+          "zh": "对固定点选除点 y，把 Fy 取商。更换 y 只差 M 扭点。若像为零则校正提升为固定点。用两端有限群的核像公式得满射。曲线的好约化及扭点识别另证。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ea14-frobenius-quotient → Theorem E · B.2 L94–120\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L88-L93\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · nsmulAddMonoidHom\nlean/Conjectures/Erdos/Ea14FrobeniusQuotient.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14FrobeniusQuotient : (\nby\n  classical\n  exact\n    ∀ (X : Type) [AddCommGroup X] (F : X →+ X) (M : ℕ), 1 ≤ M →\n    Function.Surjective (fun y : X => M • y) →\n    let V := (nsmulAddMonoidHom (α := X) M).ker\n    Finite V → Finite F.ker →\n    let D := AddSubgroup.closure {v : V | ∃ w : V, F w = (v : X)}\n    ∃ f : F.ker →+ (V ⧸ D), Function.Surjective f ∧\n      (∀ x, f x = 0 ↔ ∃ y : F.ker, M • y = x) ∧\n      (∀ (x : F.ker) (y : X), M • y = (x : X) →\n        ∃ v : V, (v : X) = F y ∧ f x = QuotientAddGroup.mk v)\n)",
+          "en": "Lift a fixed point to a division point y and reduce Fy modulo the image on M-torsion. Adjust a lift when the class vanishes. Compare finite kernel and cokernel sizes for surjectivity. Geometric specialization is separate. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ea14-frobenius-quotient → Theorem E · B.2 L94–120\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L88-L93\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · nsmulAddMonoidHom\nlean/Conjectures/Erdos/Ea14FrobeniusQuotient.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14FrobeniusQuotient : (\nby\n  classical\n  exact\n    ∀ (X : Type) [AddCommGroup X] (F : X →+ X) (M : ℕ), 1 ≤ M →\n    Function.Surjective (fun y : X => M • y) →\n    let V := (nsmulAddMonoidHom (α := X) M).ker\n    Finite V → Finite F.ker →\n    let D := AddSubgroup.closure {v : V | ∃ w : V, F w = (v : X)}\n    ∃ f : F.ker →+ (V ⧸ D), Function.Surjective f ∧\n      (∀ x, f x = 0 ↔ ∃ y : F.ker, M • y = x) ∧\n      (∀ (x : F.ker) (y : X), M • y = (x : X) →\n        ∃ v : V, (v : X) = F y ∧ f x = QuotientAddGroup.mk v)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L88-L93",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 56,
+        "module": "Conjectures.Erdos.Ea14FrobeniusQuotient",
+        "file": "lean/Conjectures/Erdos/Ea14FrobeniusQuotient.lean",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
         "id": "L-erdos-ea14-mobius-recovery",
         "statement": "by\n  classical\n  exact\n    ∀ (G : Type) [CommGroup G] [Finite G],\n    letI := Fintype.ofFinite (Subgroup G)\n    letI : LocallyFiniteOrder (Subgroup G) :=\n      LocallyFiniteOrder.ofFiniteIcc (fun _ _ => Set.toFinite _)\n    ∀ f : Subgroup G → ℂ,\n    let a := fun A : Subgroup G => ∑ B : Subgroup G, if B ≤ A then\n      IncidenceAlgebra.mu ℂ B A * f B else 0\n    ∀ H : Subgroup G, (∑ B : Subgroup G, if B ≤ H then a B else 0) = f H",
         "plain_statement": {
@@ -35597,8 +35718,31 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 5,
-        "module": "Conjectures.Erdos.Ea14MobiusRecovery",
         "file": "lean/Conjectures/Erdos/Ea14MobiusRecovery.lean",
+        "module": "Conjectures.Erdos.Ea14MobiusRecovery",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-primary-basis",
+        "statement": "by\n  classical\n  exact\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    ∀ (p n : ℕ) [Fact (Nat.Prime p)], 1 ≤ n →\n    let V := Fin 2 → ZMod (p^n)\n    ∀ f h : V →+ A, Function.Surjective f → Function.Surjective h →\n    ∃ e : V ≃+ V, ∀ x, f (e x) = h x",
+        "plain_statement": {
+          "zh": "定理 E · 素幂层的基变换。任意素数 p、正整数 n、有限交换群 A，从 $V=(\\mathbb Z/p^n)^2$ 到 A 的任意两个满射 f、h 之间存在源自同构 e 使 f∘e=h。",
+          "en": "Theorem E · Primary change of basis. For every prime p, n≥1 and finite abelian A, any two surjections f,h from $V=(\\mathbb Z/p^n)^2$ to A satisfy f∘e=h for some source automorphism e."
+        },
+        "brief": {
+          "zh": "用初等因子分解固定目标生成元，分别提升到两组向量。模 p 后补基，消去多余生成元的像，再用模 p 可逆推出原环上可逆。包括平凡目标。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ea14-primary-basis → L-erdos-ea14-source-orbit\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L75-L80\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=21\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · ZMod\nlean/Conjectures/Erdos/Ea14PrimaryBasis.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14PrimaryBasis : (\nby\n  classical\n  exact\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    ∀ (p n : ℕ) [Fact (Nat.Prime p)], 1 ≤ n →\n    let V := Fin 2 → ZMod (p^n)\n    ∀ f h : V →+ A, Function.Surjective f → Function.Surjective h →\n    ∃ e : V ≃+ V, ∀ x, f (e x) = h x\n)",
+          "en": "Fix elementary divisor generators and lift them for both maps. Complete the reductions modulo p to bases, clear surplus images and lift invertibility. Include the trivial target. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ea14-primary-basis → L-erdos-ea14-source-orbit\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L75-L80\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=21\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · ZMod\nlean/Conjectures/Erdos/Ea14PrimaryBasis.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14PrimaryBasis : (\nby\n  classical\n  exact\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    ∀ (p n : ℕ) [Fact (Nat.Prime p)], 1 ≤ n →\n    let V := Fin 2 → ZMod (p^n)\n    ∀ f h : V →+ A, Function.Surjective f → Function.Surjective h →\n    ∃ e : V ≃+ V, ∀ x, f (e x) = h x\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L75-L80",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.Ea14PrimaryBasis",
+        "file": "lean/Conjectures/Erdos/Ea14PrimaryBasis.lean",
         "track": "non-cm-elliptic-artin",
         "route_source": "non-cm-elliptic-artin"
       },
@@ -35625,8 +35769,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.Ea14QuotientMajorant",
         "file": "lean/Conjectures/Erdos/Ea14QuotientMajorant.lean",
+        "module": "Conjectures.Erdos.Ea14QuotientMajorant",
         "track": "non-cm-elliptic-artin",
         "route_source": "non-cm-elliptic-artin"
       },
@@ -35648,8 +35792,33 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 19,
-        "module": "Conjectures.Erdos.Ea14SmoothPart",
         "file": "lean/Conjectures/Erdos/Ea14SmoothPart.lean",
+        "module": "Conjectures.Erdos.Ea14SmoothPart",
+        "track": "non-cm-elliptic-artin",
+        "route_source": "non-cm-elliptic-artin"
+      },
+      {
+        "id": "L-erdos-ea14-source-orbit",
+        "statement": "by\n  classical\n  exact\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    ∀ (M : ℕ) [NeZero M],\n    let V := Fin 2 → ZMod M\n    ∀ (r : ℕ) (f h : V →+ A), Function.Surjective f → Function.Surjective h →\n    ∀ b c : Fin r → A, ∃ (g : V ≃+ V) (v : Fin r → V),\n      (∀ x, f (g.symm x) = h x) ∧ (∀ i, b i + f (g.symm (v i)) = c i)",
+        "plain_statement": {
+          "zh": "定理 E · 有限层仿射作用传递性。对 M≥1、任意有限交换目标 A、任意列数 r 和两个满射配平移向量，构造源自同构与 r 个平移列，将第一对送到第二对。",
+          "en": "Theorem E · Affine transitivity. For M≥1, any finite abelian target A, any r and two surjections paired with vectors in A to the power r, construct a source automorphism and r translation columns carrying the first pair to the second."
+        },
+        "brief": {
+          "zh": "满射保证 M 消灭 A。按素幂拆开源和靶，调用前题并用中国剩余定理拼回，注意作用中出现逆。逐坐标提升向量差，允许 M=1 和 r=0。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-ea14-primary-basis → L-erdos-ea14-source-orbit → L-erdos-ea14-affine-mass\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L64-L81\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=21\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · ZMod.chineseRemainder\nlean/Conjectures/Erdos/Ea14SourceOrbit.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14SourceOrbit : (\nby\n  classical\n  exact\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    ∀ (M : ℕ) [NeZero M],\n    let V := Fin 2 → ZMod M\n    ∀ (r : ℕ) (f h : V →+ A), Function.Surjective f → Function.Surjective h →\n    ∀ b c : Fin r → A, ∃ (g : V ≃+ V) (v : Fin r → V),\n      (∀ x, f (g.symm x) = h x) ∧ (∀ i, b i + f (g.symm (v i)) = c i)\n)",
+          "en": "Surjectivity implies M kills A. Split both groups into primary parts, apply the basis lemma and recombine by CRT. Account for the inverse action and lift the differences coordinatewise. Include M=1 and r=0. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-ea14-primary-basis → L-erdos-ea14-source-orbit → L-erdos-ea14-affine-mass\nOurGoldbachProofs · Non-CM Elliptic Artin Densities, a Six-Dimensional Variational Criterion and Finite Sets of Primitive Points · Thm E, App. B.2 pp. 21–22\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L64-L81\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L15-L30\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/MANUSCRIPT.md#L1271-L1281\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.pdf#page=21\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/main.tex#L851\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/scripts/verify_full_quotient.js\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/75590405a91ea48d3ace18177d47649ecce30220\nMathlib · ZMod.chineseRemainder\nlean/Conjectures/Erdos/Ea14SourceOrbit.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ea14SourceOrbit : (\nby\n  classical\n  exact\n    ∀ (A : Type) [AddCommGroup A] [Finite A],\n    ∀ (M : ℕ) [NeZero M],\n    let V := Fin 2 → ZMod M\n    ∀ (r : ℕ) (f h : V →+ A), Function.Surjective f → Function.Surjective h →\n    ∀ b c : Fin r → A, ∃ (g : V ≃+ V) (v : Fin r → V),\n      (∀ x, f (g.symm x) = h x) ∧ (∀ i, b i + f (g.symm (v i)) = c i)\n)"
+        },
+        "depends_on": [
+          "L-erdos-ea14-primary-basis"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L64-L81",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 62,
+        "module": "Conjectures.Erdos.Ea14SourceOrbit",
+        "file": "lean/Conjectures/Erdos/Ea14SourceOrbit.lean",
         "track": "non-cm-elliptic-artin",
         "route_source": "non-cm-elliptic-artin"
       },
@@ -35671,8 +35840,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 19,
-        "module": "Conjectures.Erdos.Ea14WindowCharge",
         "file": "lean/Conjectures/Erdos/Ea14WindowCharge.lean",
+        "module": "Conjectures.Erdos.Ea14WindowCharge",
         "track": "non-cm-elliptic-artin",
         "route_source": "non-cm-elliptic-artin"
       },
@@ -35694,8 +35863,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 19,
-        "module": "Conjectures.Erdos.Ea14WindowExtension",
         "file": "lean/Conjectures/Erdos/Ea14WindowExtension.lean",
+        "module": "Conjectures.Erdos.Ea14WindowExtension",
         "track": "non-cm-elliptic-artin",
         "route_source": "non-cm-elliptic-artin"
       },
@@ -47437,9 +47606,45 @@
         ],
         "tasks": [
           {
+            "id": "L-erdos-ea14-affine-mass",
+            "zh": "定理 E · 整仿射群的精确平均。对 M≥1、r≥0 和任意能由模 M 二维源满射到的有限交换群 A，逐个仿射元素统计其商中 A 的副本数，总和乘 $|A|^r|\\mathrm{Aut}(A)|$ 等于整群阶。",
+            "en": "Theorem E · Exact full affine average. For M≥1, r≥0 and a finite abelian quotient A of the rank-two source, sum the number of copies of A in each affine quotient. Multiplication by $|A|^r|\\mathrm{Aut}(A)|$ gives the full group order.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
+            "id": "L-erdos-ea14-copy-weight",
+            "zh": "定理 E · 商群权重。有限交换群 C 到 A 的满射数等于 A 的自同构群阶乘以 C 内与 A 同构的实际子群数。包括平凡群和不存在满射的情形。",
+            "en": "Theorem E · Quotient weight. For finite abelian C,A show that the surjection count equals the automorphism count of A times the number of actual subgroups of C isomorphic to A. Include trivial groups and empty surjection sets.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
+            "id": "L-erdos-ea14-dual-surjections",
+            "zh": "定理 E · 有限交换群对偶。对任意有限交换群 C、A，证明从 C 到 A 的满同态数等于从 A 到 C 的单同态数。不附加循环性或生成元数限制。",
+            "en": "Theorem E · Finite abelian duality. For arbitrary finite abelian C and A, count surjective homomorphisms C to A by injective homomorphisms A to C. No cyclicity or generator cap is imposed.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
+            "id": "L-erdos-ea14-fixed-test",
+            "zh": "定理 E · 不动点计数。任意有限交换源 V 与目标 A，给定自同构 g 和 r 列 v，证明固定的满射与向量对数等于 $|A|^r$ 乘以由差向量与平移列生成的子群所定义的商到 A 的满射数。",
+            "en": "Theorem E · Fixed point count. For finite abelian V,A, an automorphism g and r columns v, count fixed surjection-vector pairs as $|A|^r$ times the surjections to A from V modulo the subgroup generated by differences and translation columns.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
+            "id": "L-erdos-ea14-frobenius-quotient",
+            "zh": "定理 E · Frobenius 差的商映射。交换群 X 上乘 M 满射，F 表示 Frobenius 减恒等。若 M 扭点与 F 的核均有限，构造从 F 的核到 M 扭点模其 F 像的满射，核恰是固定点的 M 倍。",
+            "en": "Theorem E · Frobenius difference. In an abelian group X with surjective multiplication by M, let F stand for Frobenius minus identity. For finite M-torsion and finite kernel of F construct the surjection from this kernel to M-torsion modulo its F-image with kernel exactly the M-multiples of fixed points.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
             "id": "L-erdos-ea14-mobius-recovery",
             "zh": "附录 B.3 子群反演。有限交换群上对每个子群任赋复数值，按子群格 Möbius 函数定义系数。证明在任何 H 内把系数按实际子群求和恰得 H 的值。",
             "en": "Appendix B.3, subgroup inversion. Assign arbitrary complex values to the subgroups of a finite abelian group. Form coefficients with the subgroup lattice Möbius function. Recover the value at every H by summing coefficients over the actual subgroups inside H.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
+            "id": "L-erdos-ea14-primary-basis",
+            "zh": "定理 E · 素幂层的基变换。任意素数 p、正整数 n、有限交换群 A，从 $V=(\\mathbb Z/p^n)^2$ 到 A 的任意两个满射 f、h 之间存在源自同构 e 使 f∘e=h。",
+            "en": "Theorem E · Primary change of basis. For every prime p, n≥1 and finite abelian A, any two surjections f,h from $V=(\\mathbb Z/p^n)^2$ to A satisfy f∘e=h for some source automorphism e.",
             "route_source": "non-cm-elliptic-artin"
           },
           {
@@ -47452,6 +47657,12 @@
             "id": "L-erdos-ea14-smooth-part",
             "zh": "附录 B.3 光滑部分。任意有限交换群 G 和实数 T≥1，构造子群 H，其子群恰为 G 中阶的所有素因子至多 T 的子群。若 H 真，找出群阶的大于 T 的素因子。",
             "en": "Appendix B.3, smooth part. For a finite abelian G and real T≥1 construct H containing precisely the subgroups whose orders have all prime factors at most T. If H is proper, exhibit a prime divisor of the group order above T.",
+            "route_source": "non-cm-elliptic-artin"
+          },
+          {
+            "id": "L-erdos-ea14-source-orbit",
+            "zh": "定理 E · 有限层仿射作用传递性。对 M≥1、任意有限交换目标 A、任意列数 r 和两个满射配平移向量，构造源自同构与 r 个平移列，将第一对送到第二对。",
+            "en": "Theorem E · Affine transitivity. For M≥1, any finite abelian target A, any r and two surjections paired with vectors in A to the power r, construct a source automorphism and r translation columns carrying the first pair to the second.",
             "route_source": "non-cm-elliptic-artin"
           },
           {
