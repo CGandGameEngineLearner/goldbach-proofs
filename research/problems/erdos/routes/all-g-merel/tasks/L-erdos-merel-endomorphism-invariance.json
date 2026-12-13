@@ -14,7 +14,8 @@
     "L-erdos-merel-lattice-descent"
   ],
   "imports": [
-    "Conjectures.Erdos.MerelLatticeDescent"
+    "Conjectures.Erdos.MerelLatticeDescent",
+    "Conjectures.Erdos.MerelGeometricFactor"
   ],
   "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1898-L1909",
   "role": "lemma",

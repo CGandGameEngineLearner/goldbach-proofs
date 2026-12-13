@@ -13,7 +13,9 @@
     "L-erdos-merel-geometric-detection",
     "L-erdos-merel-silverberg-field"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.Erdos.MerelGeometricDetection"
+  ],
   "source": "https://github.com/OurGoldbachProofs/abelian-surface-uniform-torsion/blob/06b888500756a25e94f4f8ad4b43a9bbd278800c/paper_yau_journal/main.tex#L1985-L1989",
   "role": "lemma",
   "program": "foundation",
