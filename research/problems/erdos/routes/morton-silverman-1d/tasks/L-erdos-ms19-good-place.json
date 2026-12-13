@@ -12,7 +12,9 @@
   "depends_on": [
     "L-erdos-ms19-basis-unit"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.Erdos.Ms19BasisUnit"
+  ],
   "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L356-L375",
   "role": "lemma",
   "program": "foundation",
