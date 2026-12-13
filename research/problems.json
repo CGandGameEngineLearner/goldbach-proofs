@@ -34415,6 +34415,253 @@
         "route_source": "all-g-merel"
       },
       {
+        "id": "L-erdos-beal55-baseline",
+        "statement": "by\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let digit := fun p : ℕ => (Nat.digits 2 ((p-1)/4)).sum % 2 = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    |((((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧ digit p)).card : ℝ) -\n      ((primes X).card : ℝ) / 8)| ≤ ε * ((primes X).card : ℝ)",
+        "plain_statement": {
+          "zh": "定理 2 · 预筛基准。统计 7≤p≤X、模三为二、模五为二或三且 ⌊(p−1)/4⌋ 二进制数字和为奇数的素数，证明占所有素数的比例趋于 1/8。",
+          "en": "Theorem 2 · Baseline. Among all primes up to X show that the proportion with p≥7, p≡2 mod 3, p≡2 or 3 mod 5 and odd binary digit sum of ⌊(p−1)/4⌋ tends to 1/8."
+        },
+        "brief": {
+          "zh": "L454–459。模 60 有四个允许的可逆类。奇素数低两位固定，右移两位的奇偶符号只差固定符号。用六十项 Fourier 反演消去符号和，固定模素数定理给每类 1/16，再取一半。 先读第 50 页和中文增补。原有 Lean 装配仍假设密度输入。按回执核对导入，保持声明不变，缺口另报，依 CONTRIBUTING.md 核验。\nL-erdos-beal55-digit-phase → L-erdos-beal55-baseline → L-erdos-beal55-prescreen-density\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\n[57] Theorem 1 (9) · Remark 2 · https://www.impan.pl/shop/publication/transaction/download/product/83070#page=6\nL-goldbach-mauduit-rivat-2010-sum-of-digits-primes-gelfond\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/73e254332169140bac5c85fd2201d687269638e1/lean/Conjectures/Goldbach/MauduitRivat2010SumOfDigitsPrimesGelfond.lean#L927-L940\nL-goldbach-siegel-walfisz-1936-primes-in-ap-log-power\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7e4646824f5da45cc64f743c9bc4d3d6ae67f9b2/lean/Conjectures/Goldbach/SiegelWalfisz1936PrimesInApLogPower.lean#L52-L88\nMathlib · Nat.digits · Complex.exp_add\nlean/Conjectures/Erdos/Beal55Baseline.lean\nimport Mathlib\nimport Conjectures.Goldbach.SiegelWalfisz1936PrimesInApLogPower\ntheorem Conjectures.Erdos.Beal55Baseline : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let digit := fun p : ℕ => (Nat.digits 2 ((p-1)/4)).sum % 2 = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    |((((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧ digit p)).card : ℝ) -\n      ((primes X).card : ℝ) / 8)| ≤ ε * ((primes X).card : ℝ)\n)",
+          "en": "L454–459. Four unit classes modulo 60 qualify. The last two bits are fixed in each, giving a fixed sign after the shift. Use finite Fourier inversion and the phase bound. Each class has proportion 1/16 by PNT in progressions. Halve the total. Read p. 50 and the Chinese supplement. The existing Lean assembly assumes a density input. Check imports against the receipt. Keep the signature, report gaps and verify per CONTRIBUTING.md.\nL-erdos-beal55-digit-phase → L-erdos-beal55-baseline → L-erdos-beal55-prescreen-density\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\n[57] Theorem 1 (9) · Remark 2 · https://www.impan.pl/shop/publication/transaction/download/product/83070#page=6\nL-goldbach-mauduit-rivat-2010-sum-of-digits-primes-gelfond\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/73e254332169140bac5c85fd2201d687269638e1/lean/Conjectures/Goldbach/MauduitRivat2010SumOfDigitsPrimesGelfond.lean#L927-L940\nL-goldbach-siegel-walfisz-1936-primes-in-ap-log-power\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/7e4646824f5da45cc64f743c9bc4d3d6ae67f9b2/lean/Conjectures/Goldbach/SiegelWalfisz1936PrimesInApLogPower.lean#L52-L88\nMathlib · Nat.digits · Complex.exp_add\nlean/Conjectures/Erdos/Beal55Baseline.lean\nimport Mathlib\nimport Conjectures.Goldbach.SiegelWalfisz1936PrimesInApLogPower\ntheorem Conjectures.Erdos.Beal55Baseline : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let digit := fun p : ℕ => (Nat.digits 2 ((p-1)/4)).sum % 2 = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    |((((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧ digit p)).card : ℝ) -\n      ((primes X).card : ℝ) / 8)| ≤ ε * ((primes X).card : ℝ)\n)"
+        },
+        "depends_on": [
+          "L-erdos-beal55-digit-phase"
+        ],
+        "imports": [
+          "Conjectures.Goldbach.SiegelWalfisz1936PrimesInApLogPower"
+        ],
+        "source": "https://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 20,
+        "module": "Conjectures.Erdos.Beal55Baseline",
+        "file": "lean/Conjectures/Erdos/Beal55Baseline.lean",
+        "track": "beal-theorems-and-closures",
+        "route_source": "beal-theorems-and-closures"
+      },
+      {
+        "id": "L-erdos-beal55-digit-phase",
+        "statement": "by\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    ∀ j : ℕ, j < 60 →\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    ‖∑ p ∈ primes X, (-1 : ℂ) ^ (Nat.digits 2 p).sum *\n      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((j : ℂ) * (p : ℂ) / 60))‖ ≤\n        ε * ((primes X).card : ℝ)",
+        "plain_statement": {
+          "zh": "外部定理移植 · 定理 2 的二进制数字和。对所有 0≤j<60，证明素数 p≤X 上二进制数字和奇偶符号乘 e(jp/60) 的和为 o(π(X))。",
+          "en": "External transfer for Theorem 2 · For each 0≤j<60 prove that the sum over primes p≤X of binary digit parity signs times e(jp/60) is o(π(X))."
+        },
+        "brief": {
+          "zh": "原文 L456–459。按文献 [57] 定理 1 式 (9) 与注 2，取 q=2、数字权 1/2 和相位 j/60。先去掉素数幂，再分部求和去掉对数权，用素数定理比较。旧题只给无相位分布。 先读第 50 页和中文增补。原有 Lean 装配仍假设密度输入。按回执核对导入，保持声明不变，缺口另报，依 CONTRIBUTING.md 核验。\n∅ → L-erdos-beal55-digit-phase → L-erdos-beal55-baseline\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\n[57] Theorem 1 (9) · Remark 2 · https://www.impan.pl/shop/publication/transaction/download/product/83070#page=6\nL-goldbach-mauduit-rivat-2010-sum-of-digits-primes-gelfond\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/73e254332169140bac5c85fd2201d687269638e1/lean/Conjectures/Goldbach/MauduitRivat2010SumOfDigitsPrimesGelfond.lean#L927-L940\nMathlib · Complex.exp_add · Nat.digits\nlean/Conjectures/Erdos/Beal55DigitPhase.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55DigitPhase : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    ∀ j : ℕ, j < 60 →\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    ‖∑ p ∈ primes X, (-1 : ℂ) ^ (Nat.digits 2 p).sum *\n      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((j : ℂ) * (p : ℂ) / 60))‖ ≤\n        ε * ((primes X).card : ℝ)\n)",
+          "en": "L456–459. Apply [57] Theorem 1 (9) and Remark 2 at base 2, digit weight 1/2 and phase j/60. Remove higher prime powers, use partial summation to remove log weights and compare via PNT. The older statement gives only unmodulated distribution. Read p. 50 and the Chinese supplement. The existing Lean assembly assumes a density input. Check imports against the receipt. Keep the signature, report gaps and verify per CONTRIBUTING.md.\n∅ → L-erdos-beal55-digit-phase → L-erdos-beal55-baseline\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\n[57] Theorem 1 (9) · Remark 2 · https://www.impan.pl/shop/publication/transaction/download/product/83070#page=6\nL-goldbach-mauduit-rivat-2010-sum-of-digits-primes-gelfond\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/73e254332169140bac5c85fd2201d687269638e1/lean/Conjectures/Goldbach/MauduitRivat2010SumOfDigitsPrimesGelfond.lean#L927-L940\nMathlib · Complex.exp_add · Nat.digits\nlean/Conjectures/Erdos/Beal55DigitPhase.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55DigitPhase : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    ∀ j : ℕ, j < 60 →\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    ‖∑ p ∈ primes X, (-1 : ℂ) ^ (Nat.digits 2 p).sum *\n      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((j : ℂ) * (p : ℂ) / 60))‖ ≤\n        ε * ((primes X).card : ℝ)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 53,
+        "module": "Conjectures.Erdos.Beal55DigitPhase",
+        "file": "lean/Conjectures/Erdos/Beal55DigitPhase.lean",
+        "track": "beal-theorems-and-closures",
+        "route_source": "beal-theorems-and-closures"
+      },
+      {
+        "id": "L-erdos-beal55-four-splitting-counts",
+        "statement": "by\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∃ C : ℝ, 0 < C ∧ ∀ X : ℕ, 100 ≤ X → ∀ r : ℕ, r.Prime → 7 ≤ r →\n    (r : ℝ) ≤ Real.sqrt X / (Real.log X)^3 → ∀ a b : Bool,\n    let S := (primes X).filter fun p => 7 ≤ p ∧ bad p r ∧\n      (a = true → p % 3 = 1) ∧ (b = true → p % 5 = 1 ∨ p % 5 = 4)\n    let d := (r : ℝ) * ((r : ℝ)-1) * (if a then 2 else 1) * (if b then 2 else 1)\n    |(S.card : ℝ) - ((primes X).card : ℝ) / d| ≤ C * Real.sqrt X * Real.log X",
+        "plain_statement": {
+          "zh": "定理 2 补全 · 小 r 的四种分裂计数。对 7≤r≤√X/log³X 的素数，统计 r 次幂障碍，任选是否附加模三、模五的平方条件。每加一个条件主项减半，误差统一为 O(√X log X)。",
+          "en": "Theorem 2 supplement · Four splitting counts for primes 7≤r≤√X/log³X. Count rth-power witnesses with optional square conditions modulo 3 and 5. Each condition halves the main term with a uniform O(√X log X) error."
+        },
+        "brief": {
+          "zh": "L459–463 的建议补证。代入前题四个数域，先按次数规范化判别式，再用 r≤√X/log³X 吸收对数。剔除 2、3、5 至多损失三项，常数须同时适用于四种选择。 先读第 50 页和中文增补。原有 Lean 装配仍假设密度输入。按回执核对导入，保持声明不变，缺口另报，依 CONTRIBUTING.md 核验。\nL-erdos-beal55-split-prime-estimate, L-erdos-beal55-kummer-realization → L-erdos-beal55-four-splitting-counts → L-erdos-beal55-small-loss\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L104-L107\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf\nGrenié–Molteni Cor. 1.2 (1.5) https://sites.unimi.it/molteni/research/papers-pdf/33-molteni-Explicit_versions_of_the_prime_ideal_theorem_for_Dedekind_zeta_functions_under_GRH.pdf#page=3\nMathlib · Ideal.absNorm · NumberField.discr\nlean/Conjectures/Erdos/Beal55FourSplittingCounts.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55FourSplittingCounts : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∃ C : ℝ, 0 < C ∧ ∀ X : ℕ, 100 ≤ X → ∀ r : ℕ, r.Prime → 7 ≤ r →\n    (r : ℝ) ≤ Real.sqrt X / (Real.log X)^3 → ∀ a b : Bool,\n    let S := (primes X).filter fun p => 7 ≤ p ∧ bad p r ∧\n      (a = true → p % 3 = 1) ∧ (b = true → p % 5 = 1 ∨ p % 5 = 4)\n    let d := (r : ℝ) * ((r : ℝ)-1) * (if a then 2 else 1) * (if b then 2 else 1)\n    |(S.card : ℝ) - ((primes X).card : ℝ) / d| ≤ C * Real.sqrt X * Real.log X\n)",
+          "en": "Suggested detail for L459–463. Substitute all four fields, normalize log discriminants by degree and absorb log r using the cutoff. Exclude 2,3,5 at cost at most three. Keep a single constant for all four choices. Read p. 50 and the Chinese supplement. The existing Lean assembly assumes a density input. Check imports against the receipt. Keep the signature, report gaps and verify per CONTRIBUTING.md.\nL-erdos-beal55-split-prime-estimate, L-erdos-beal55-kummer-realization → L-erdos-beal55-four-splitting-counts → L-erdos-beal55-small-loss\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L104-L107\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf\nGrenié–Molteni Cor. 1.2 (1.5) https://sites.unimi.it/molteni/research/papers-pdf/33-molteni-Explicit_versions_of_the_prime_ideal_theorem_for_Dedekind_zeta_functions_under_GRH.pdf#page=3\nMathlib · Ideal.absNorm · NumberField.discr\nlean/Conjectures/Erdos/Beal55FourSplittingCounts.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55FourSplittingCounts : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∃ C : ℝ, 0 < C ∧ ∀ X : ℕ, 100 ≤ X → ∀ r : ℕ, r.Prime → 7 ≤ r →\n    (r : ℝ) ≤ Real.sqrt X / (Real.log X)^3 → ∀ a b : Bool,\n    let S := (primes X).filter fun p => 7 ≤ p ∧ bad p r ∧\n      (a = true → p % 3 = 1) ∧ (b = true → p % 5 = 1 ∨ p % 5 = 4)\n    let d := (r : ℝ) * ((r : ℝ)-1) * (if a then 2 else 1) * (if b then 2 else 1)\n    |(S.card : ℝ) - ((primes X).card : ℝ) / d| ≤ C * Real.sqrt X * Real.log X\n)"
+        },
+        "depends_on": [
+          "L-erdos-beal55-split-prime-estimate",
+          "L-erdos-beal55-kummer-realization"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 20,
+        "module": "Conjectures.Erdos.Beal55FourSplittingCounts",
+        "file": "lean/Conjectures/Erdos/Beal55FourSplittingCounts.lean",
+        "track": "beal-theorems-and-closures",
+        "route_source": "beal-theorems-and-closures"
+      },
+      {
+        "id": "L-erdos-beal55-kummer-realization",
+        "statement": "by\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧ ∀ r : ℕ, r.Prime → 7 ≤ r → ∀ a b : Bool,\n    ∃ (K : Type) (_ : Field K) (_ : NumberField K) (_ : IsGalois ℚ K),\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    n = r * (r-1) * (if a then 2 else 1) * (if b then 2 else 1) ∧\n    Real.log |(NumberField.discr K : ℝ)| / n ≤ C * Real.log (5 * (r : ℝ)) ∧\n    ∀ p : ℕ, p.Prime → 7 ≤ p →\n      (split p ↔ r ∣ p-1 ∧ (5 : ZMod p) ^ ((p-1)/r) = 1 ∧\n        (a = true → p % 3 = 1) ∧ (b = true → p % 5 = 1 ∨ p % 5 = 4))",
+        "plain_statement": {
+          "zh": "定理 2 补证 · 对任意素数 r≥7 构造四个 Galois 数域，精确实现 r 次幂障碍和两个可选平方条件。次数为 r(r−1) 乘每个所选因子 2，根判别式对数至多 C log(5r)。",
+          "en": "Theorem 2 supplement · For each prime r≥7 realize the power obstruction and two optional square tests by four Galois fields. Require degree r(r−1) doubled for each selected test and log root discriminant ≤C log(5r)."
+        },
+        "brief": {
+          "zh": "L459–463 的建议补证。取 K_r=ℚ(ζ_r,5^(1/r))，按选择添 √−3、√5。用 5 处赋值给出 Kummer 次数，证明阿贝尔化只来自圆分子域，由导子互素得线性无交。用塔判别式与相对多项式判别式界，单列 p=r。 先读第 50 页和中文增补。原有 Lean 装配仍假设密度输入。按回执核对导入，保持声明不变，缺口另报，依 CONTRIBUTING.md 核验。\n∅ → L-erdos-beal55-kummer-realization → L-erdos-beal55-four-splitting-counts\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.tex#L2330-L2331\nMathlib · Module.finrank · NumberField.discr\nlean/Conjectures/Erdos/Beal55KummerRealization.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55KummerRealization : (\nby\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧ ∀ r : ℕ, r.Prime → 7 ≤ r → ∀ a b : Bool,\n    ∃ (K : Type) (_ : Field K) (_ : NumberField K) (_ : IsGalois ℚ K),\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    n = r * (r-1) * (if a then 2 else 1) * (if b then 2 else 1) ∧\n    Real.log |(NumberField.discr K : ℝ)| / n ≤ C * Real.log (5 * (r : ℝ)) ∧\n    ∀ p : ℕ, p.Prime → 7 ≤ p →\n      (split p ↔ r ∣ p-1 ∧ (5 : ZMod p) ^ ((p-1)/r) = 1 ∧\n        (a = true → p % 3 = 1) ∧ (b = true → p % 5 = 1 ∨ p % 5 = 4))\n)",
+          "en": "Suggested detail for L459–463. Adjoin optional √−3 and √5 to the rth cyclotomic field with an rth root of 5. Use valuation at 5 for the Kummer degree, identify the maximal abelian subfield and use coprime conductors for disjointness. Bound tower discriminants via relative polynomial discriminants. Handle p=r separately. Read p. 50 and the Chinese supplement. The existing Lean assembly assumes a density input. Check imports against the receipt. Keep the signature, report gaps and verify per CONTRIBUTING.md.\n∅ → L-erdos-beal55-kummer-realization → L-erdos-beal55-four-splitting-counts\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.tex#L2330-L2331\nMathlib · Module.finrank · NumberField.discr\nlean/Conjectures/Erdos/Beal55KummerRealization.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55KummerRealization : (\nby\n  classical\n  exact\n    ∃ C : ℝ, 0 < C ∧ ∀ r : ℕ, r.Prime → 7 ≤ r → ∀ a b : Bool,\n    ∃ (K : Type) (_ : Field K) (_ : NumberField K) (_ : IsGalois ℚ K),\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    n = r * (r-1) * (if a then 2 else 1) * (if b then 2 else 1) ∧\n    Real.log |(NumberField.discr K : ℝ)| / n ≤ C * Real.log (5 * (r : ℝ)) ∧\n    ∀ p : ℕ, p.Prime → 7 ≤ p →\n      (split p ↔ r ∣ p-1 ∧ (5 : ZMod p) ^ ((p-1)/r) = 1 ∧\n        (a = true → p % 3 = 1) ∧ (b = true → p % 5 = 1 ∨ p % 5 = 4))\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.Beal55KummerRealization",
+        "file": "lean/Conjectures/Erdos/Beal55KummerRealization.lean",
+        "track": "beal-theorems-and-closures",
+        "route_source": "beal-theorems-and-closures"
+      },
+      {
+        "id": "L-erdos-beal55-large-loss",
+        "statement": "by\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧\n      ∃ r : ℕ, bad p r ∧ Real.sqrt X * Real.log X < (r : ℝ))).card : ℝ) ≤\n      ε * ((primes X).card : ℝ)",
+        "plain_statement": {
+          "zh": "定理 2 · 大素数段损失。模三为二、模五为二或三且有 r>√X log X 见证原根失败的素数 p≤X 个数是 o(π(X))。",
+          "en": "Theorem 2 · Large witnesses. Among primes p≤X congruent to 2 mod 3 and 2 or 3 mod 5, show that those with an obstruction r>√X log X number o(π(X))."
+        },
+        "brief": {
+          "zh": "L464–466。取 k=(p−1)/r，得 1≤k≤√X/log X。每个 p 整除非零乘积 ∏(5^k−1)。用每个不同素因子至少贡献 log 2，乘积对数为 O(X/log²X)。 先读第 50 页和中文增补。原有 Lean 装配仍假设密度输入。按回执核对导入，保持声明不变，缺口另报，依 CONTRIBUTING.md 核验。\n∅ → L-erdos-beal55-large-loss → L-erdos-beal55-prescreen-density\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nMathlib · Nat.prime_of_mem_primeFactors · Real.sqrt_pos_of_pos\nlean/Conjectures/Erdos/Beal55LargeLoss.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55LargeLoss : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧\n      ∃ r : ℕ, bad p r ∧ Real.sqrt X * Real.log X < (r : ℝ))).card : ℝ) ≤\n      ε * ((primes X).card : ℝ)\n)",
+          "en": "L464–466. Write k=(p−1)/r so 1≤k≤√X/log X. Every p divides the nonzero product of 5^k−1. Each distinct prime contributes at least log 2 and the log product is O(X/log²X). Read p. 50 and the Chinese supplement. The existing Lean assembly assumes a density input. Check imports against the receipt. Keep the signature, report gaps and verify per CONTRIBUTING.md.\n∅ → L-erdos-beal55-large-loss → L-erdos-beal55-prescreen-density\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nMathlib · Nat.prime_of_mem_primeFactors · Real.sqrt_pos_of_pos\nlean/Conjectures/Erdos/Beal55LargeLoss.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55LargeLoss : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧\n      ∃ r : ℕ, bad p r ∧ Real.sqrt X * Real.log X < (r : ℝ))).card : ℝ) ≤\n      ε * ((primes X).card : ℝ)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 16,
+        "module": "Conjectures.Erdos.Beal55LargeLoss",
+        "file": "lean/Conjectures/Erdos/Beal55LargeLoss.lean",
+        "track": "beal-theorems-and-closures",
+        "route_source": "beal-theorems-and-closures"
+      },
+      {
+        "id": "L-erdos-beal55-middle-loss",
+        "statement": "by\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧\n      ∃ r : ℕ, bad p r ∧ Real.sqrt X / (Real.log X)^3 < (r : ℝ) ∧ (r : ℝ) ≤ Real.sqrt X * Real.log X)).card : ℝ) ≤\n      ε * ((primes X).card : ℝ)",
+        "plain_statement": {
+          "zh": "定理 2 · 中段损失。对给定的模三及模五剩余类，存在 √X/log³X<r≤√X log X 的素数见证、r 整除 p−1 且 5^((p−1)/r)≡1 mod p 的素数 p≤X 个数是 o(π(X))。",
+          "en": "Theorem 2 · Middle range. Count primes p≤X in the given residue classes admitting a prime witness √X/log³X<r≤√X log X dividing p−1 with 5^((p−1)/r)≡1 mod p. Prove the count is o(π(X))."
+        },
+        "brief": {
+          "zh": "L462–464。丢掉幂条件，按 p≡1 mod r 用 Brun–Titchmarsh。此段 log(X/r) 与 log X 同阶，按二进区间用素数计数上界求倒数和，损失 O(log log X/log X)。 先读第 50 页和中文增补。原有 Lean 装配仍假设密度输入。按回执核对导入，保持声明不变，缺口另报，依 CONTRIBUTING.md 核验。\n∅ → L-erdos-beal55-middle-loss → L-erdos-beal55-prescreen-density\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nMontgomery–Vaughan · https://www.cambridge.org/core/journals/mathematika/article/abs/large-sieve/2B0269C6D6662EED351C6C06AA8D62ED\nL-goldbach-montgomery-vaughan-1973-explicit-brun-titchmarsh\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/dc270625bacba570f5669cb3e4bb177ed6ee2bae/lean/Conjectures/Goldbach/MontgomeryVaughan1973ExplicitBrunTitchmarsh.lean#L10-L28\nMathlib · Finset.card_biUnion_le · Real.sqrt_pos_of_pos\nlean/Conjectures/Erdos/Beal55MiddleLoss.lean\nimport Mathlib\nimport Conjectures.Goldbach.MontgomeryVaughan1973ExplicitBrunTitchmarsh\ntheorem Conjectures.Erdos.Beal55MiddleLoss : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧\n      ∃ r : ℕ, bad p r ∧ Real.sqrt X / (Real.log X)^3 < (r : ℝ) ∧ (r : ℝ) ≤ Real.sqrt X * Real.log X)).card : ℝ) ≤\n      ε * ((primes X).card : ℝ)\n)",
+          "en": "L462–464. Drop the power condition and apply Brun–Titchmarsh to p≡1 mod r. Here log(X/r) is comparable to log X. Sum reciprocal primes over dyadic blocks using prime counting bounds for a loss O(log log X/log X). Read p. 50 and the Chinese supplement. The existing Lean assembly assumes a density input. Check imports against the receipt. Keep the signature, report gaps and verify per CONTRIBUTING.md.\n∅ → L-erdos-beal55-middle-loss → L-erdos-beal55-prescreen-density\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nMontgomery–Vaughan · https://www.cambridge.org/core/journals/mathematika/article/abs/large-sieve/2B0269C6D6662EED351C6C06AA8D62ED\nL-goldbach-montgomery-vaughan-1973-explicit-brun-titchmarsh\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/dc270625bacba570f5669cb3e4bb177ed6ee2bae/lean/Conjectures/Goldbach/MontgomeryVaughan1973ExplicitBrunTitchmarsh.lean#L10-L28\nMathlib · Finset.card_biUnion_le · Real.sqrt_pos_of_pos\nlean/Conjectures/Erdos/Beal55MiddleLoss.lean\nimport Mathlib\nimport Conjectures.Goldbach.MontgomeryVaughan1973ExplicitBrunTitchmarsh\ntheorem Conjectures.Erdos.Beal55MiddleLoss : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧\n      ∃ r : ℕ, bad p r ∧ Real.sqrt X / (Real.log X)^3 < (r : ℝ) ∧ (r : ℝ) ≤ Real.sqrt X * Real.log X)).card : ℝ) ≤\n      ε * ((primes X).card : ℝ)\n)"
+        },
+        "depends_on": [],
+        "imports": [
+          "Conjectures.Goldbach.MontgomeryVaughan1973ExplicitBrunTitchmarsh"
+        ],
+        "source": "https://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 53,
+        "module": "Conjectures.Erdos.Beal55MiddleLoss",
+        "file": "lean/Conjectures/Erdos/Beal55MiddleLoss.lean",
+        "track": "beal-theorems-and-closures",
+        "route_source": "beal-theorems-and-closures"
+      },
+      {
+        "id": "L-erdos-beal55-order-witness",
+        "statement": "∀ p : ℕ, Nat.Prime p → 7 ≤ p → p % 3 = 2 → (p % 5 = 2 ∨ p % 5 = 3) →\n  p % 24 ≠ 1 ∧ p % 24 ≠ 19 ∧\n  (orderOf (5 : ZMod p) ≠ p - 1 →\n    ∃ r : ℕ, Nat.Prime r ∧ 7 ≤ r ∧ r ∣ (p - 1) ∧\n      (5 : ZMod p) ^ ((p - 1) / r) = 1)",
+        "plain_statement": {
+          "zh": "定理 2 · 原根障碍见证。对 p≥7 的素数，模三为二且模五为二或三时排除模 24 的 1、19。若 5 不是原根，给出素数 r≥7 整除 p−1 且 5^((p−1)/r)≡1 mod p。",
+          "en": "Theorem 2 · For primes p≥7 congruent to 2 mod 3 and 2 or 3 mod 5 exclude 1,19 mod 24. If 5 is not primitive, exhibit a prime r≥7 dividing p−1 with 5^((p−1)/r)≡1 mod p."
+        },
+        "brief": {
+          "zh": "L454–461。模三、五条件排除 3、5 整除 p−1。用二次互反律和 Euler 判据排除指数商为偶数，再取该商的素因子。先证明 5 在模 p 下非零。 先读第 50 页和中文增补。原有 Lean 装配仍假设密度输入。按回执核对导入，保持声明不变，缺口另报，依 CONTRIBUTING.md 核验。\n∅ → L-erdos-beal55-order-witness → L-erdos-beal55-prescreen-density\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nMathlib · ZMod.orderOf_dvd_card_sub_one · orderOf_dvd_iff_pow_eq_one\nlean/Conjectures/Erdos/Beal55OrderWitness.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55OrderWitness : (\n∀ p : ℕ, Nat.Prime p → 7 ≤ p → p % 3 = 2 → (p % 5 = 2 ∨ p % 5 = 3) →\n  p % 24 ≠ 1 ∧ p % 24 ≠ 19 ∧\n  (orderOf (5 : ZMod p) ≠ p - 1 →\n    ∃ r : ℕ, Nat.Prime r ∧ 7 ≤ r ∧ r ∣ (p - 1) ∧\n      (5 : ZMod p) ^ ((p - 1) / r) = 1)\n)",
+          "en": "L454–461. Exclude 3,5 as divisors of p−1. Check 5 is nonzero, then use quadratic reciprocity and the Euler criterion to exclude even index. Take a prime divisor of the index. Read p. 50 and the Chinese supplement. The existing Lean assembly assumes a density input. Check imports against the receipt. Keep the signature, report gaps and verify per CONTRIBUTING.md.\n∅ → L-erdos-beal55-order-witness → L-erdos-beal55-prescreen-density\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nMathlib · ZMod.orderOf_dvd_card_sub_one · orderOf_dvd_iff_pow_eq_one\nlean/Conjectures/Erdos/Beal55OrderWitness.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55OrderWitness : (\n∀ p : ℕ, Nat.Prime p → 7 ≤ p → p % 3 = 2 → (p % 5 = 2 ∨ p % 5 = 3) →\n  p % 24 ≠ 1 ∧ p % 24 ≠ 19 ∧\n  (orderOf (5 : ZMod p) ≠ p - 1 →\n    ∃ r : ℕ, Nat.Prime r ∧ 7 ≤ r ∧ r ∣ (p - 1) ∧\n      (5 : ZMod p) ^ ((p - 1) / r) = 1)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "module": "Conjectures.Erdos.Beal55OrderWitness",
+        "file": "lean/Conjectures/Erdos/Beal55OrderWitness.lean",
+        "track": "beal-theorems-and-closures",
+        "route_source": "beal-theorems-and-closures"
+      },
+      {
+        "id": "L-erdos-beal55-prescreen-density",
+        "statement": "by\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let digit := fun p : ℕ => (Nat.digits 2 ((p-1)/4)).sum % 2 = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (1/12 - ε) * ((primes X).card : ℝ) ≤\n      (((primes X).filter (fun p => 7 ≤ p ∧ orderOf (5 : ZMod p) = p-1 ∧\n        p % 24 ≠ 1 ∧ p % 24 ≠ 19 ∧ digit p)).card : ℝ)",
+        "plain_statement": {
+          "zh": "定理 2 末句 · 证明素数 p≥7 中，5 为原根、模 24 不是 1 或 19、⌊(p−1)/4⌋ 二进制数字和为奇数者相对全体素数的自然下密度至少 1/12。未要求类数与非 Wieferich 条件。",
+          "en": "Theorem 2 final assertion · Prove lower natural density ≥1/12 among all primes for p≥7 with 5 primitive, p mod 24 outside 1,19 and odd binary digit sum of ⌊(p−1)/4⌋. This excludes the class-number and non-Wieferich tests."
+        },
+        "brief": {
+          "zh": "L454–466。基准集合中每个非原根都有见证，按两个阈值分成三段。用集合差与并集上界，四个误差各取 ε/4。只得预筛下密度，尚须另验类数奇性和非 Wieferich 条件才可用于无解结论。 先读第 50 页和中文增补。原有 Lean 装配仍假设密度输入。按回执核对导入，保持声明不变，缺口另报，依 CONTRIBUTING.md 核验。\nL-erdos-beal55-baseline, L-erdos-beal55-order-witness, L-erdos-beal55-small-loss, L-erdos-beal55-middle-loss, L-erdos-beal55-large-loss → L-erdos-beal55-prescreen-density → Theorem 2, L440–442\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nMathlib · Finset.card_union_le · Nat.digits\nlean/Conjectures/Erdos/Beal55PrescreenDensity.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55PrescreenDensity : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let digit := fun p : ℕ => (Nat.digits 2 ((p-1)/4)).sum % 2 = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (1/12 - ε) * ((primes X).card : ℝ) ≤\n      (((primes X).filter (fun p => 7 ≤ p ∧ orderOf (5 : ZMod p) = p-1 ∧\n        p % 24 ≠ 1 ∧ p % 24 ≠ 19 ∧ digit p)).card : ℝ)\n)",
+          "en": "L454–466. Each baseline failure has a witness in one of the three ranges. Use a set difference and union bounds with ε/4 for each error. Only the prescreen density follows. Odd class number and non-Wieferich tests are still needed for the Diophantine conclusion. Read p. 50 and the Chinese supplement. The existing Lean assembly assumes a density input. Check imports against the receipt. Keep the signature, report gaps and verify per CONTRIBUTING.md.\nL-erdos-beal55-baseline, L-erdos-beal55-order-witness, L-erdos-beal55-small-loss, L-erdos-beal55-middle-loss, L-erdos-beal55-large-loss → L-erdos-beal55-prescreen-density → Theorem 2, L440–442\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nMathlib · Finset.card_union_le · Nat.digits\nlean/Conjectures/Erdos/Beal55PrescreenDensity.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55PrescreenDensity : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let digit := fun p : ℕ => (Nat.digits 2 ((p-1)/4)).sum % 2 = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (1/12 - ε) * ((primes X).card : ℝ) ≤\n      (((primes X).filter (fun p => 7 ≤ p ∧ orderOf (5 : ZMod p) = p-1 ∧\n        p % 24 ≠ 1 ∧ p % 24 ≠ 19 ∧ digit p)).card : ℝ)\n)"
+        },
+        "depends_on": [
+          "L-erdos-beal55-baseline",
+          "L-erdos-beal55-order-witness",
+          "L-erdos-beal55-small-loss",
+          "L-erdos-beal55-middle-loss",
+          "L-erdos-beal55-large-loss"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 17,
+        "module": "Conjectures.Erdos.Beal55PrescreenDensity",
+        "file": "lean/Conjectures/Erdos/Beal55PrescreenDensity.lean",
+        "track": "beal-theorems-and-closures",
+        "route_source": "beal-theorems-and-closures"
+      },
+      {
+        "id": "L-erdos-beal55-small-loss",
+        "statement": "by\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧\n      ∃ r : ℕ, bad p r ∧ (r : ℝ) ≤ Real.sqrt X / (Real.log X)^3)).card : ℝ) ≤\n      (1/24 + ε) * ((primes X).card : ℝ)",
+        "plain_statement": {
+          "zh": "定理 2 · 小素数段损失。只限模三为二、模五为二或三的素数 p≥7，存在素因子 r≥7、r≤√X/log³X 见证原根失败的 p 占所有素数的上密度至多 1/24。",
+          "en": "Theorem 2 · Small witnesses. Among all primes up to X, the upper proportion of p≥7 in the selected classes modulo 3 and 5 with a witness 7≤r≤√X/log³X is at most 1/24."
+        },
+        "brief": {
+          "zh": "L459–466。对两项平方条件用容斥，主项系数 1−1/2−1/2+1/4。用并集上界求和，扩大至所有整数 r≥7 后望远镜求和。累计误差 O(X/log²X)，与 π(X) 比较。 先读第 50 页和中文增补。原有 Lean 装配仍假设密度输入。按回执核对导入，保持声明不变，缺口另报，依 CONTRIBUTING.md 核验。\nL-erdos-beal55-four-splitting-counts → L-erdos-beal55-small-loss → L-erdos-beal55-prescreen-density\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nMathlib · Finset.card_biUnion_le · Finset.sum_range_sub\nlean/Conjectures/Erdos/Beal55SmallLoss.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55SmallLoss : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧\n      ∃ r : ℕ, bad p r ∧ (r : ℝ) ≤ Real.sqrt X / (Real.log X)^3)).card : ℝ) ≤\n      (1/24 + ε) * ((primes X).card : ℝ)\n)",
+          "en": "L459–466. Use inclusion-exclusion on the two square tests giving 1−1/2−1/2+1/4. Union bound over witnesses and telescope over all integers r≥7. Accumulated error O(X/log²X) is negligible against π(X). Read p. 50 and the Chinese supplement. The existing Lean assembly assumes a density input. Check imports against the receipt. Keep the signature, report gaps and verify per CONTRIBUTING.md.\nL-erdos-beal55-four-splitting-counts → L-erdos-beal55-small-loss → L-erdos-beal55-prescreen-density\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nMathlib · Finset.card_biUnion_le · Finset.sum_range_sub\nlean/Conjectures/Erdos/Beal55SmallLoss.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55SmallLoss : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    let ok := fun p : ℕ => p % 3 = 2 ∧ (p % 5 = 2 ∨ p % 5 = 3)\n    let bad := fun (p r : ℕ) => r.Prime ∧ 7 ≤ r ∧ r ∣ p-1 ∧\n      (5 : ZMod p) ^ ((p-1)/r) = 1\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ X : ℕ, N ≤ X →\n    (((primes X).filter (fun p => 7 ≤ p ∧ ok p ∧\n      ∃ r : ℕ, bad p r ∧ (r : ℝ) ≤ Real.sqrt X / (Real.log X)^3)).card : ℝ) ≤\n      (1/24 + ε) * ((primes X).card : ℝ)\n)"
+        },
+        "depends_on": [
+          "L-erdos-beal55-four-splitting-counts"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 20,
+        "module": "Conjectures.Erdos.Beal55SmallLoss",
+        "file": "lean/Conjectures/Erdos/Beal55SmallLoss.lean",
+        "track": "beal-theorems-and-closures",
+        "route_source": "beal-theorems-and-closures"
+      },
+      {
+        "id": "L-erdos-beal55-split-prime-estimate",
+        "statement": "by\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    ∃ C : ℝ, 0 < C ∧ ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K],\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    ∀ X : ℕ, 100 ≤ X →\n    |(((primes X).filter split).card : ℝ) - ((primes X).card : ℝ) / n| ≤\n      C * Real.sqrt X * (Real.log X + Real.log |(NumberField.discr K : ℝ)| / n)",
+        "plain_statement": {
+          "zh": "外部估计移植 · 对所有有限 Galois 数域 K 和 X≥100，完全分裂素数个数与 π(X)/[K:ℚ] 之差的绝对值至多 C√X 乘以 log X 与根判别式对数之和。C 与域无关。",
+          "en": "External estimate · For every finite Galois number field K and X≥100 bound the absolute error from π(X)/[K:ℚ] for completely split primes by C√X times the sum of log X and the log root discriminant. C is absolute."
+        },
+        "brief": {
+          "zh": "L461–463 的建议路线。移植所列 ERH 与 Grenié–Molteni 推论 1.2，从 ψ_K 经分部求和到素理想计数。去除高次幂与高剩余次数，分歧贡献用判别式控制。未分歧的一次素理想在 Galois 情形按域次数成组。对有理数域同样估计，消去主项。禁止新增公理。 先读第 50 页和中文增补。原有 Lean 装配仍假设密度输入。按回执核对导入，保持声明不变，缺口另报，依 CONTRIBUTING.md 核验。\n∅ → L-erdos-beal55-split-prime-estimate → L-erdos-beal55-four-splitting-counts\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L104-L107\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf\nGrenié–Molteni Cor. 1.2 (1.5) https://sites.unimi.it/molteni/research/papers-pdf/33-molteni-Explicit_versions_of_the_prime_ideal_theorem_for_Dedekind_zeta_functions_under_GRH.pdf#page=3\nMathlib · Ideal.absNorm · NumberField.discr\nlean/Conjectures/Erdos/Beal55SplitPrimeEstimate.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55SplitPrimeEstimate : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    ∃ C : ℝ, 0 < C ∧ ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K],\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    ∀ X : ℕ, 100 ≤ X →\n    |(((primes X).filter split).card : ℝ) - ((primes X).card : ℝ) / n| ≤\n      C * Real.sqrt X * (Real.log X + Real.log |(NumberField.discr K : ℝ)| / n)\n)",
+          "en": "Suggested route for L461–463. Port the cited ERH and Grenié–Molteni Corollary 1.2. Pass from ψ_K to prime ideals by partial summation. Remove higher powers and residue degrees, paying for ramification with the discriminant. Unramified degree-one primes occur in full sets in Galois fields. Compare with the rational case. Add no axioms. Read p. 50 and the Chinese supplement. The existing Lean assembly assumes a density input. Check imports against the receipt. Keep the signature, report gaps and verify per CONTRIBUTING.md.\n∅ → L-erdos-beal55-split-prime-estimate → L-erdos-beal55-four-splitting-counts\nAnon., Uniform Residual Images, Length-Two Witt Vectors and Generalized Fermat Equations · Wave 14B, Theorem 2 · pp. 49–50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/main.pdf#page=50\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L432-L443\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/MANUSCRIPT.md#L323-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/commit/5073228e3ed992eb5c72bcc8ae4032803d03f48b\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/ThueMorse55p.lean#L296-L344\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/lean/BealWave14B/CommunityInterfaces.lean#L169-L175\nhttps://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/community_tasks/wave14b/Task05_ThueMorseArtinPrimeDensity.lean#L39-L61\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/build/main.tex#L104-L107\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf\nGrenié–Molteni Cor. 1.2 (1.5) https://sites.unimi.it/molteni/research/papers-pdf/33-molteni-Explicit_versions_of_the_prime_ideal_theorem_for_Dedekind_zeta_functions_under_GRH.pdf#page=3\nMathlib · Ideal.absNorm · NumberField.discr\nlean/Conjectures/Erdos/Beal55SplitPrimeEstimate.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Beal55SplitPrimeEstimate : (\nby\n  classical\n  exact\n    let primes := fun X : ℕ => (Finset.Icc 2 X).filter Nat.Prime\n    ∃ C : ℝ, 0 < C ∧ ∀ (K : Type) [Field K] [NumberField K] [IsGalois ℚ K],\n    let n := Module.finrank ℚ K\n    let split := fun p : ℕ => ∃ J : Fin n → Ideal (NumberField.RingOfIntegers K),\n      Function.Injective J ∧ ∀ i, (J i).IsPrime ∧ (J i).absNorm = p\n    ∀ X : ℕ, 100 ≤ X →\n    |(((primes X).filter split).card : ℝ) - ((primes X).card : ℝ) / n| ≤\n      C * Real.sqrt X * (Real.log X + Real.log |(NumberField.discr K : ℝ)| / n)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/beal-darmon-witt2-closures/blob/ce9656e2019f5da7479730cead8636c173e23d87/paper/part_wave14b.tex#L454-L466",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.Beal55SplitPrimeEstimate",
+        "file": "lean/Conjectures/Erdos/Beal55SplitPrimeEstimate.lean",
+        "track": "beal-theorems-and-closures",
+        "route_source": "beal-theorems-and-closures"
+      },
+      {
         "id": "L-erdos-skolem-active-index",
         "statement": "∃ C : ℕ → ℕ, Computable C ∧\n  ∀ (k : ℕ), 1 ≤ k →\n  let L := (Finset.Icc 1 (2 * (Nat.factorial k)^2)).lcm id\n  ∀ (c : Fin k → ℤ) (u : ℕ → ℤ),\n  (∀ n : ℕ, u (n+k) = ∑ i : Fin k, c i * u (n+i.val)) →\n  ∀ M : ℕ, 2 ≤ M → (∀ i, (c i).natAbs ≤ M) → (∀ i < k, (u i).natAbs ≤ M) →\n  ∀ r : ℕ, r < L → ∀ s : ℕ, 1 ≤ s → s ≤ k →\n  ∀ (α : Fin s → ℂ) (P : Fin s → Polynomial ℂ),\n  (\n    (∀ i, α i ≠ 0) ∧\n    (∀ i j, i ≠ j → ∀ q : ℕ, 1 ≤ q → (α i)^q ≠ (α j)^q) ∧\n    (∀ i, P i ≠ 0 ∧ (P i).natDegree < k) ∧\n    ∀ n : ℕ, (u (k+r+L*n) : ℂ) = ∑ i : Fin s, (P i).eval (n : ℂ) * (α i)^n) →\n  ∀ n : ℕ, u (k+r+L*n) = 0 → (∃ i, (P i).eval (n : ℂ) ≠ 0) →\n    ((k+r+L*n : ℕ) : ℝ) ≤ (C k : ℝ) * (1 + Real.log (M : ℝ))",
         "plain_statement": {
@@ -34436,8 +34683,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.SkolemActiveIndex",
         "file": "lean/Conjectures/Erdos/SkolemActiveIndex.lean",
+        "module": "Conjectures.Erdos.SkolemActiveIndex",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -34462,8 +34709,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.SkolemCommonIndex",
         "file": "lean/Conjectures/Erdos/SkolemCommonIndex.lean",
+        "module": "Conjectures.Erdos.SkolemCommonIndex",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -34512,8 +34759,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 20,
-        "module": "Conjectures.Erdos.SkolemEffectivePeriod",
         "file": "lean/Conjectures/Erdos/SkolemEffectivePeriod.lean",
+        "module": "Conjectures.Erdos.SkolemEffectivePeriod",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -34535,8 +34782,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.SkolemMergedTail",
         "file": "lean/Conjectures/Erdos/SkolemMergedTail.lean",
+        "module": "Conjectures.Erdos.SkolemMergedTail",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -34558,8 +34805,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.Erdos.SkolemUniformRadical",
         "file": "lean/Conjectures/Erdos/SkolemUniformRadical.lean",
+        "module": "Conjectures.Erdos.SkolemUniformRadical",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -34578,7 +34825,9 @@
           "L-erdos-ms19-height-upper",
           "L-erdos-ms19-height-lower"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.Ms19HeightUpper"
+        ],
         "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L241-L281",
         "role": "lemma",
         "program": "foundation",
@@ -46107,6 +46356,79 @@
           }
         ],
         "route_source": "all-g-merel"
+      },
+      {
+        "en": [
+          "Beal theorems and specific signatures",
+          "Verify arithmetic inputs for generalized Fermat equations and the lower density of prescreened primes for (5,5,p)."
+        ],
+        "zh": [
+          "Beal 相关定理与特定指数族",
+          "核对广义 Fermat 方程的算术输入，证明 (5,5,p) 的预筛素数下密度。"
+        ],
+        "tasks": [
+          {
+            "id": "L-erdos-beal55-baseline",
+            "zh": "定理 2 · 预筛基准。统计 7≤p≤X、模三为二、模五为二或三且 ⌊(p−1)/4⌋ 二进制数字和为奇数的素数，证明占所有素数的比例趋于 1/8。",
+            "en": "Theorem 2 · Baseline. Among all primes up to X show that the proportion with p≥7, p≡2 mod 3, p≡2 or 3 mod 5 and odd binary digit sum of ⌊(p−1)/4⌋ tends to 1/8.",
+            "route_source": "beal-theorems-and-closures"
+          },
+          {
+            "id": "L-erdos-beal55-digit-phase",
+            "zh": "外部定理移植 · 定理 2 的二进制数字和。对所有 0≤j<60，证明素数 p≤X 上二进制数字和奇偶符号乘 e(jp/60) 的和为 o(π(X))。",
+            "en": "External transfer for Theorem 2 · For each 0≤j<60 prove that the sum over primes p≤X of binary digit parity signs times e(jp/60) is o(π(X)).",
+            "route_source": "beal-theorems-and-closures"
+          },
+          {
+            "id": "L-erdos-beal55-four-splitting-counts",
+            "zh": "定理 2 补全 · 小 r 的四种分裂计数。对 7≤r≤√X/log³X 的素数，统计 r 次幂障碍，任选是否附加模三、模五的平方条件。每加一个条件主项减半，误差统一为 O(√X log X)。",
+            "en": "Theorem 2 supplement · Four splitting counts for primes 7≤r≤√X/log³X. Count rth-power witnesses with optional square conditions modulo 3 and 5. Each condition halves the main term with a uniform O(√X log X) error.",
+            "route_source": "beal-theorems-and-closures"
+          },
+          {
+            "id": "L-erdos-beal55-kummer-realization",
+            "zh": "定理 2 补证 · 对任意素数 r≥7 构造四个 Galois 数域，精确实现 r 次幂障碍和两个可选平方条件。次数为 r(r−1) 乘每个所选因子 2，根判别式对数至多 C log(5r)。",
+            "en": "Theorem 2 supplement · For each prime r≥7 realize the power obstruction and two optional square tests by four Galois fields. Require degree r(r−1) doubled for each selected test and log root discriminant ≤C log(5r).",
+            "route_source": "beal-theorems-and-closures"
+          },
+          {
+            "id": "L-erdos-beal55-large-loss",
+            "zh": "定理 2 · 大素数段损失。模三为二、模五为二或三且有 r>√X log X 见证原根失败的素数 p≤X 个数是 o(π(X))。",
+            "en": "Theorem 2 · Large witnesses. Among primes p≤X congruent to 2 mod 3 and 2 or 3 mod 5, show that those with an obstruction r>√X log X number o(π(X)).",
+            "route_source": "beal-theorems-and-closures"
+          },
+          {
+            "id": "L-erdos-beal55-middle-loss",
+            "zh": "定理 2 · 中段损失。对给定的模三及模五剩余类，存在 √X/log³X<r≤√X log X 的素数见证、r 整除 p−1 且 5^((p−1)/r)≡1 mod p 的素数 p≤X 个数是 o(π(X))。",
+            "en": "Theorem 2 · Middle range. Count primes p≤X in the given residue classes admitting a prime witness √X/log³X<r≤√X log X dividing p−1 with 5^((p−1)/r)≡1 mod p. Prove the count is o(π(X)).",
+            "route_source": "beal-theorems-and-closures"
+          },
+          {
+            "id": "L-erdos-beal55-order-witness",
+            "zh": "定理 2 · 原根障碍见证。对 p≥7 的素数，模三为二且模五为二或三时排除模 24 的 1、19。若 5 不是原根，给出素数 r≥7 整除 p−1 且 5^((p−1)/r)≡1 mod p。",
+            "en": "Theorem 2 · For primes p≥7 congruent to 2 mod 3 and 2 or 3 mod 5 exclude 1,19 mod 24. If 5 is not primitive, exhibit a prime r≥7 dividing p−1 with 5^((p−1)/r)≡1 mod p.",
+            "route_source": "beal-theorems-and-closures"
+          },
+          {
+            "id": "L-erdos-beal55-prescreen-density",
+            "zh": "定理 2 末句 · 证明素数 p≥7 中，5 为原根、模 24 不是 1 或 19、⌊(p−1)/4⌋ 二进制数字和为奇数者相对全体素数的自然下密度至少 1/12。未要求类数与非 Wieferich 条件。",
+            "en": "Theorem 2 final assertion · Prove lower natural density ≥1/12 among all primes for p≥7 with 5 primitive, p mod 24 outside 1,19 and odd binary digit sum of ⌊(p−1)/4⌋. This excludes the class-number and non-Wieferich tests.",
+            "route_source": "beal-theorems-and-closures"
+          },
+          {
+            "id": "L-erdos-beal55-small-loss",
+            "zh": "定理 2 · 小素数段损失。只限模三为二、模五为二或三的素数 p≥7，存在素因子 r≥7、r≤√X/log³X 见证原根失败的 p 占所有素数的上密度至多 1/24。",
+            "en": "Theorem 2 · Small witnesses. Among all primes up to X, the upper proportion of p≥7 in the selected classes modulo 3 and 5 with a witness 7≤r≤√X/log³X is at most 1/24.",
+            "route_source": "beal-theorems-and-closures"
+          },
+          {
+            "id": "L-erdos-beal55-split-prime-estimate",
+            "zh": "外部估计移植 · 对所有有限 Galois 数域 K 和 X≥100，完全分裂素数个数与 π(X)/[K:ℚ] 之差的绝对值至多 C√X 乘以 log X 与根判别式对数之和。C 与域无关。",
+            "en": "External estimate · For every finite Galois number field K and X≥100 bound the absolute error from π(X)/[K:ℚ] for completely split primes by C√X times the sum of log X and the log root discriminant. C is absolute.",
+            "route_source": "beal-theorems-and-closures"
+          }
+        ],
+        "route_source": "beal-theorems-and-closures"
       },
       {
         "en": [
