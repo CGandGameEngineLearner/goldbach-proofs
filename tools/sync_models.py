@@ -30,7 +30,7 @@ BEGIN_MARKER = "# BEGIN MODEL_CATALOG"
 END_MARKER = "# END MODEL_CATALOG"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/models"
 MODELS_DEV_URL = "https://models.dev/api.json"
-DEFAULT_STATUS_URL = "https://www.movan.tech/goldbach/api/status"
+DEFAULT_STATUS_URL = "https://www.goldbach.tech"
 
 
 def fetch_json(url):

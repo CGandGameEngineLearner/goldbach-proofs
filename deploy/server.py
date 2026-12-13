@@ -79,7 +79,7 @@ GAPS = GOLDBACH_CATALOGUE["gaps"]
 DESK = Desk(DB, GAPS, SECRET, OPENINGS)
 PROBLEM_FILE = CATALOGUE_ROOT / "problems.json"
 PROBLEMS = json.loads(PROBLEM_FILE.read_text(encoding="utf-8")) if PROBLEM_FILE.exists() else {}
-PUBLIC_SITE = "https://www.movan.tech/goldbach/"
+PUBLIC_SITE = "https://www.goldbach.tech/"
 problem_ids = set(gap["id"] for gap in GAPS)
 for slug, problem in PROBLEMS.items():
     if slug in {"goldbach", DB.stem} or not re.fullmatch(r"[a-z]+(?:-[a-z]+)*", slug):
@@ -2331,7 +2331,7 @@ class Handler(BaseHTTPRequestHandler):
                 ).replace(
                     "release --recover --problem goldbach", f"release --recover --problem {slug}"
                 )
-                instructions = instructions.replace("https://www.goldbach.tech/#records\n", "").replace(
+                instructions = instructions.replace(
                     PUBLIC_SITE + "#records", f"{PUBLIC_SITE}problems/{slug}/?lang={lang}#records"
                 )
                 content = f"{title}\n\n{introduction}\n\n{instructions}".encode()

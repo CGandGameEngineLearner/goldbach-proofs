@@ -43,7 +43,7 @@ def exponent_record(desk, conn):
                 "exponent": exponent,
                 "kind": "lean_accepted",
                 "source_url": (f"https://github.com/CGandGameEngineLearner/goldbach-proofs/actions/runs/{run}"
-                               if run is not None else "https://www.movan.tech/goldbach/problems/quadratic-primes/?lemma=" + gap["id"]),
+                               if run is not None else "https://www.goldbach.tech/problems/quadratic-primes/?lemma=" + gap["id"]),
             }
     current = BASELINE
     if verified and Fraction(verified["exponent"]) >= Fraction(BASELINE["exponent"]):

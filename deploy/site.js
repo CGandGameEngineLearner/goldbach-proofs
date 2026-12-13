@@ -6,7 +6,7 @@ const sourceOnlyPrompt = {
   en: 'If local Lean or its dependency cache is unavailable, use submit --no-kproof to upload the complete proof privately for standard verification.'
 }[lang];
 const topic = document.body.dataset.problem;
-const guideUrl = 'https://www.movan.tech/goldbach/' + (topic ? 'problems/' + topic + '/' : '') +
+const guideUrl = 'https://www.goldbach.tech/' + (topic ? 'problems/' + topic + '/' : '') +
   (lang === 'zh' ? 'join-zh.txt' : 'join.txt');
 const prepareCommand = 'python tools/goldbach.py prepare' + (topic ? ' --problem ' + topic : '');
 const claimCommand = 'python tools/goldbach.py claim' + (topic ? ' --problem ' + topic : '');
