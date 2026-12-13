@@ -22648,6 +22648,156 @@
       "route_source": "frontier-type2-dyadic-matrix"
     },
     {
+      "id": "L-goldbach-ge05-box-crt",
+      "statement": "by\n  classical\n  exact\n    let box := fun (d R : ℕ) (b : Fin d → ℤ) =>\n      Fintype.piFinset (fun i => Finset.Ico (b i) (b i + R))\n    let hit := fun (d : ℕ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)) (p : ℕ) (x : Fin d → ℤ) =>\n      (fun i => (x i : ZMod p)) ∈ E p\n    let μ := fun (d : ℕ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)) (p : ℕ) =>\n      ((E p).card : ℝ) / (p : ℝ)^d\n    ∀ d : ℕ, 1 ≤ d → ∀ (S : Finset ℕ) (R : ℕ) (b : Fin d → ℤ)\n      (E : ∀ p : ℕ, Finset (Fin d → ZMod p)), (∀ p ∈ S, p.Prime) →\n      let M := ∏ p ∈ S, p\n      M ≤ R →\n      |(((box d R b).filter (fun x => ∀ p ∈ S, hit d E p x)).card : ℝ) -\n        (R : ℝ)^d * ∏ p ∈ S, μ d E p| ≤\n        (2 : ℝ)^d * M * (R : ℝ)^(d-1)",
+      "plain_statement": {
+        "zh": "05 §2.1 格点计数的坐标版。任意正维数 d、边长 R 的整数半开盒和有限互异素数集 S，每个素数指定任意允许向量集。若素数乘积 M≤R，则同时命中数与 R^d 乘局部密度之积的差的绝对值至多 2^d M R^(d−1)。",
+        "en": "05 §2.1, coordinate count. For an integer half-open box of positive dimension d and side R, prescribe arbitrary sets of allowed vectors modulo each prime of a finite set S. If their modulus product M≤R, the count differs from volume times the product of local densities by at most 2^d M R^(d−1)."
+      },
+      "brief": {
+        "zh": "建议以整数 CRT 代替旋转理想格。每个允许组合对应一个模 M 向量。每坐标出现次数距 R/M 至多一，展开乘积误差并用 M^d 控制向量数。含负起点和空素数集。 先读原文及中文稿。分裂素数与坐标盒是建议路线。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-goldbach-ge05-box-crt → L-goldbach-ge05-box-sieve\nOurGoldbachProofs · Two-point Elliott correlations and local limits in the Gaussian integers · §3.2, Proposition 3.2 · pp. 7–10\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L208-L218\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L519-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L392-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L211-L225\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.pdf#page=5\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/660df1c83b6426e2448faa6ee05bb3072bdf743c\nMathlib · Int.card_Ico\nlean/Conjectures/Goldbach/Ge05BoxCrt.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ge05BoxCrt : (\nby\n  classical\n  exact\n    let box := fun (d R : ℕ) (b : Fin d → ℤ) =>\n      Fintype.piFinset (fun i => Finset.Ico (b i) (b i + R))\n    let hit := fun (d : ℕ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)) (p : ℕ) (x : Fin d → ℤ) =>\n      (fun i => (x i : ZMod p)) ∈ E p\n    let μ := fun (d : ℕ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)) (p : ℕ) =>\n      ((E p).card : ℝ) / (p : ℝ)^d\n    ∀ d : ℕ, 1 ≤ d → ∀ (S : Finset ℕ) (R : ℕ) (b : Fin d → ℤ)\n      (E : ∀ p : ℕ, Finset (Fin d → ZMod p)), (∀ p ∈ S, p.Prime) →\n      let M := ∏ p ∈ S, p\n      M ≤ R →\n      |(((box d R b).filter (fun x => ∀ p ∈ S, hit d E p x)).card : ℝ) -\n        (R : ℝ)^d * ∏ p ∈ S, μ d E p| ≤\n        (2 : ℝ)^d * M * (R : ℝ)^(d-1)\n)",
+        "en": "Use integer CRT in place of rotated ideal lattices. Each allowed pattern corresponds to one vector modulo M. Each coordinate count is within one of R/M. Expand the product error and use at most M^d vectors. Include negative origins and empty prime sets. Read the paper and notes. The split-prime coordinate approach is proposed. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-goldbach-ge05-box-crt → L-goldbach-ge05-box-sieve\nOurGoldbachProofs · Two-point Elliott correlations and local limits in the Gaussian integers · §3.2, Proposition 3.2 · pp. 7–10\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L208-L218\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L519-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L392-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L211-L225\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.pdf#page=5\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/660df1c83b6426e2448faa6ee05bb3072bdf743c\nMathlib · Int.card_Ico\nlean/Conjectures/Goldbach/Ge05BoxCrt.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ge05BoxCrt : (\nby\n  classical\n  exact\n    let box := fun (d R : ℕ) (b : Fin d → ℤ) =>\n      Fintype.piFinset (fun i => Finset.Ico (b i) (b i + R))\n    let hit := fun (d : ℕ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)) (p : ℕ) (x : Fin d → ℤ) =>\n      (fun i => (x i : ZMod p)) ∈ E p\n    let μ := fun (d : ℕ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)) (p : ℕ) =>\n      ((E p).card : ℝ) / (p : ℝ)^d\n    ∀ d : ℕ, 1 ≤ d → ∀ (S : Finset ℕ) (R : ℕ) (b : Fin d → ℤ)\n      (E : ∀ p : ℕ, Finset (Fin d → ZMod p)), (∀ p ∈ S, p.Prime) →\n      let M := ∏ p ∈ S, p\n      M ≤ R →\n      |(((box d R b).filter (fun x => ∀ p ∈ S, hit d E p x)).card : ℝ) -\n        (R : ℝ)^d * ∏ p ∈ S, μ d E p| ≤\n        (2 : ℝ)^d * M * (R : ℝ)^(d-1)\n)"
+      },
+      "depends_on": [],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L208-L218",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 19,
+      "module": "Conjectures.Goldbach.Ge05BoxCrt",
+      "file": "lean/Conjectures/Goldbach/Ge05BoxCrt.lean",
+      "track": "gaussian-two-point-elliott",
+      "route_source": "gaussian-two-point-elliott"
+    },
+    {
+      "id": "L-goldbach-ge05-box-sieve",
+      "statement": "by\n  classical\n  exact\n    let box := fun (d R : ℕ) (b : Fin d → ℤ) =>\n      Fintype.piFinset (fun i => Finset.Ico (b i) (b i + R))\n    let hit := fun (d : ℕ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)) (p : ℕ) (x : Fin d → ℤ) =>\n      (fun i => (x i : ZMod p)) ∈ E p\n    let μ := fun (d : ℕ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)) (p : ℕ) =>\n      ((E p).card : ℝ) / (p : ℝ)^d\n    ∀ d : ℕ, 1 ≤ d →\n    ∃ W₀ : ℕ, 3 ≤ W₀ ∧ ∀ W R : ℕ, W₀ ≤ W →\n      W ^ ⌈(Real.log (Real.log W))^2⌉₊ ≤ R →\n      ∀ (P : Finset ℕ) (b : Fin d → ℤ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)),\n      (∀ p ∈ P, p.Prime ∧ p ≤ W) →\n      (∑ p ∈ P, μ d E p) ≤ 10 * Real.log (Real.log W) →\n      (((box d R b).filter (fun x => ∀ p ∈ P, ¬ hit d E p x)).card : ℝ) ≤\n        (R : ℝ)^d * ((∏ p ∈ P, (1 - μ d E p)) + 1 / (Real.log W)^5)",
+      "plain_statement": {
+        "zh": "05 命题 3.2 的偶数阶上界筛。固定正维数 d，对充分大整数 W 和 R≥W^⌈(log log W)²⌉，给任意整数半开盒及任意不超过 W 的素数集。禁向量密度之和至多 10 log log W 时，全部避开者比例至多存活密度乘积加 (log W)^−5。",
+        "en": "05 Proposition 3.2, upper sieve. Fix d≥1. For sufficiently large integer W, R≥W^⌈(log log W)²⌉ and any integer half-open box of side R, take primes up to W with forbidden vector densities summing to at most 10 log log W. The avoiding fraction is at most the product of survival densities plus (log W)^−5."
+      },
+      "brief": {
+        "zh": "按原文取偶数阶截断。建议取 m=⌈500 log log W⌉，对每个盒点先作容斥，再用 CRT 引理。至多 W^(2m+1) 项，每项模数至多 W^(2m)。用边长余量和阶乘尾分别吸收一半误差。 先读原文及中文稿。分裂素数与坐标盒是建议路线。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-goldbach-ge05-box-crt → L-goldbach-ge05-box-sieve → L-goldbach-ge05-rough-forms\nOurGoldbachProofs · Two-point Elliott correlations and local limits in the Gaussian integers · §3.2, Proposition 3.2 · pp. 7–10\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L509-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L392-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L211-L225\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.pdf#page=9\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/660df1c83b6426e2448faa6ee05bb3072bdf743c\nL-goldbach-ms03-weighted-bonferroni-and-two-class-ap-sieve\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/01421ff0679e930bbe81898941f47be8ebfc29b7/lean/Conjectures/Goldbach/Ms03WeightedBonferroniAndTwoClassApSieve.lean#L369-L395\nMathlib · Finset.sum_filter\nlean/Conjectures/Goldbach/Ge05BoxSieve.lean\nimport Mathlib\nimport Conjectures.Goldbach.Ms03WeightedBonferroniAndTwoClassApSieve\ntheorem Conjectures.Goldbach.Ge05BoxSieve : (\nby\n  classical\n  exact\n    let box := fun (d R : ℕ) (b : Fin d → ℤ) =>\n      Fintype.piFinset (fun i => Finset.Ico (b i) (b i + R))\n    let hit := fun (d : ℕ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)) (p : ℕ) (x : Fin d → ℤ) =>\n      (fun i => (x i : ZMod p)) ∈ E p\n    let μ := fun (d : ℕ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)) (p : ℕ) =>\n      ((E p).card : ℝ) / (p : ℝ)^d\n    ∀ d : ℕ, 1 ≤ d →\n    ∃ W₀ : ℕ, 3 ≤ W₀ ∧ ∀ W R : ℕ, W₀ ≤ W →\n      W ^ ⌈(Real.log (Real.log W))^2⌉₊ ≤ R →\n      ∀ (P : Finset ℕ) (b : Fin d → ℤ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)),\n      (∀ p ∈ P, p.Prime ∧ p ≤ W) →\n      (∑ p ∈ P, μ d E p) ≤ 10 * Real.log (Real.log W) →\n      (((box d R b).filter (fun x => ∀ p ∈ P, ¬ hit d E p x)).card : ℝ) ≤\n        (R : ℝ)^d * ((∏ p ∈ P, (1 - μ d E p)) + 1 / (Real.log W)^5)\n)",
+        "en": "Follow the even truncation with m=⌈500 log log W⌉. Apply inclusion-exclusion at each point before CRT. There are at most W^(2m+1) terms with modulus at most W^(2m). Charge half the error each to rounding and the factorial tail. Read the paper and notes. The split-prime coordinate approach is proposed. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-goldbach-ge05-box-crt → L-goldbach-ge05-box-sieve → L-goldbach-ge05-rough-forms\nOurGoldbachProofs · Two-point Elliott correlations and local limits in the Gaussian integers · §3.2, Proposition 3.2 · pp. 7–10\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L509-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L392-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L211-L225\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.pdf#page=9\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/660df1c83b6426e2448faa6ee05bb3072bdf743c\nL-goldbach-ms03-weighted-bonferroni-and-two-class-ap-sieve\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/01421ff0679e930bbe81898941f47be8ebfc29b7/lean/Conjectures/Goldbach/Ms03WeightedBonferroniAndTwoClassApSieve.lean#L369-L395\nMathlib · Finset.sum_filter\nlean/Conjectures/Goldbach/Ge05BoxSieve.lean\nimport Mathlib\nimport Conjectures.Goldbach.Ms03WeightedBonferroniAndTwoClassApSieve\ntheorem Conjectures.Goldbach.Ge05BoxSieve : (\nby\n  classical\n  exact\n    let box := fun (d R : ℕ) (b : Fin d → ℤ) =>\n      Fintype.piFinset (fun i => Finset.Ico (b i) (b i + R))\n    let hit := fun (d : ℕ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)) (p : ℕ) (x : Fin d → ℤ) =>\n      (fun i => (x i : ZMod p)) ∈ E p\n    let μ := fun (d : ℕ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)) (p : ℕ) =>\n      ((E p).card : ℝ) / (p : ℝ)^d\n    ∀ d : ℕ, 1 ≤ d →\n    ∃ W₀ : ℕ, 3 ≤ W₀ ∧ ∀ W R : ℕ, W₀ ≤ W →\n      W ^ ⌈(Real.log (Real.log W))^2⌉₊ ≤ R →\n      ∀ (P : Finset ℕ) (b : Fin d → ℤ) (E : ∀ p : ℕ, Finset (Fin d → ZMod p)),\n      (∀ p ∈ P, p.Prime ∧ p ≤ W) →\n      (∑ p ∈ P, μ d E p) ≤ 10 * Real.log (Real.log W) →\n      (((box d R b).filter (fun x => ∀ p ∈ P, ¬ hit d E p x)).card : ℝ) ≤\n        (R : ℝ)^d * ((∏ p ∈ P, (1 - μ d E p)) + 1 / (Real.log W)^5)\n)"
+      },
+      "depends_on": [
+        "L-goldbach-ge05-box-crt"
+      ],
+      "imports": [
+        "Conjectures.Goldbach.Ms03WeightedBonferroniAndTwoClassApSieve"
+      ],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L509-L523",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 23,
+      "module": "Conjectures.Goldbach.Ge05BoxSieve",
+      "file": "lean/Conjectures/Goldbach/Ge05BoxSieve.lean",
+      "track": "gaussian-two-point-elliott",
+      "route_source": "gaussian-two-point-elliott"
+    },
+    {
+      "id": "L-goldbach-ge05-centered-local",
+      "statement": "by\n  classical\n  exact\n    (∀ (k : ℕ) (N_p : Fin k → ℝ) (hit : Fin k → Bool),\n      (∀ i : Fin k, 0 < N_p i) →\n      (Finset.univ : Finset (Fin k)).prod\n          (fun i => (if hit i then (1 : ℝ) else 0) - 1 / N_p i) =\n        ((Finset.univ : Finset (Fin k)).powerset).sum (fun I =>\n          ((-1 : ℝ) ^ I.card) * (1 / (I.prod N_p)) *\n            (((Finset.univ : Finset (Fin k)) \\ I).prod\n              (fun i => if hit i then (1 : ℝ) else 0)))) ∧\n    (let sgn_c : ℂ → ℂ := fun w => if w = 0 then 0 else w / (‖w‖ : ℂ)\n     ∀ u v : ℂ, star (sgn_c (u * v)) * u = (‖u‖ : ℂ) * star (sgn_c v)) ∧\n    (∀ (F : Type) [Field F] [Fintype F],\n      let q : ℤ := Fintype.card F\n      (((Finset.univ : Finset (F × F × F)).filter (fun t =>\n        t.1 ≠ 0 ∧ t.2.1 ≠ 0 ∧ t.2.2 ≠ 0 ∧ t.1 + t.2.1 - t.2.2 ≠ 0)).card : ℤ)\n        = (q - 1) * (q^2 - 3*q + 3))",
+      "plain_statement": {
+        "zh": "05 命题 3.2 的旧题修复。对任意有限正实权和命中向量展开中心化乘积，证明零点取零的复相位恒等式。对每个 q 元有限域，满足 x,y,z,x+y−z 均非零的三元组数在整数中等于 (q−1)(q²−3q+3)。",
+        "en": "05 Proposition 3.2, repair. Expand the centered product for any positive weights and hit indicators. Prove the complex sign identity with sign zero at zero. In any field of q elements count triples with x,y,z,x+y−z all nonzero. In integers the count is (q−1)(q²−3q+3)."
+      },
+      "brief": {
+        "zh": "旧题反证见下。自然数减法在 q=2 截断，现将基数转到整数，保留该域。用乘积减法公式展开，零值分支后用范数乘法。固定非零 x，分 y=−x 与其余情形计 z。原文仅需局部渐近，精确式是补强。 先读原文及中文稿。分裂素数与坐标盒是建议路线。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-goldbach-ge05-centered-local → L-goldbach-ge05-split-residues\nOurGoldbachProofs · Two-point Elliott correlations and local limits in the Gaussian integers · §3.2, Proposition 3.2 · pp. 7–10\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L377-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L508\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L392-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L167-L231\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/660df1c83b6426e2448faa6ee05bb3072bdf743c\nL-goldbach-ms05-centered-dilation-sign-and-four-form-survival\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/d93219ddb85e52936cd5409b3fefd8dad8199f16/lean/Conjectures/Cuts/Refute314019228eb3d5ac8f38ecf3.lean#L3-L30\nMathlib · Finset.prod_sub\nlean/Conjectures/Goldbach/Ge05CenteredLocal.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ge05CenteredLocal : (\nby\n  classical\n  exact\n    (∀ (k : ℕ) (N_p : Fin k → ℝ) (hit : Fin k → Bool),\n      (∀ i : Fin k, 0 < N_p i) →\n      (Finset.univ : Finset (Fin k)).prod\n          (fun i => (if hit i then (1 : ℝ) else 0) - 1 / N_p i) =\n        ((Finset.univ : Finset (Fin k)).powerset).sum (fun I =>\n          ((-1 : ℝ) ^ I.card) * (1 / (I.prod N_p)) *\n            (((Finset.univ : Finset (Fin k)) \\ I).prod\n              (fun i => if hit i then (1 : ℝ) else 0)))) ∧\n    (let sgn_c : ℂ → ℂ := fun w => if w = 0 then 0 else w / (‖w‖ : ℂ)\n     ∀ u v : ℂ, star (sgn_c (u * v)) * u = (‖u‖ : ℂ) * star (sgn_c v)) ∧\n    (∀ (F : Type) [Field F] [Fintype F],\n      let q : ℤ := Fintype.card F\n      (((Finset.univ : Finset (F × F × F)).filter (fun t =>\n        t.1 ≠ 0 ∧ t.2.1 ≠ 0 ∧ t.2.2 ≠ 0 ∧ t.1 + t.2.1 - t.2.2 ≠ 0)).card : ℤ)\n        = (q - 1) * (q^2 - 3*q + 3))\n)",
+        "en": "The archived refutation found truncated natural subtraction at q=2. Cast counts to integers and retain this field. Expand by the product difference formula. Handle zero signs before norm multiplicativity. Fix nonzero x and count z separately for y=−x and the other y. The exact identity strengthens the local asymptotic. Read the paper and notes. The split-prime coordinate approach is proposed. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-goldbach-ge05-centered-local → L-goldbach-ge05-split-residues\nOurGoldbachProofs · Two-point Elliott correlations and local limits in the Gaussian integers · §3.2, Proposition 3.2 · pp. 7–10\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L377-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L508\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L392-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L167-L231\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/660df1c83b6426e2448faa6ee05bb3072bdf743c\nL-goldbach-ms05-centered-dilation-sign-and-four-form-survival\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/d93219ddb85e52936cd5409b3fefd8dad8199f16/lean/Conjectures/Cuts/Refute314019228eb3d5ac8f38ecf3.lean#L3-L30\nMathlib · Finset.prod_sub\nlean/Conjectures/Goldbach/Ge05CenteredLocal.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ge05CenteredLocal : (\nby\n  classical\n  exact\n    (∀ (k : ℕ) (N_p : Fin k → ℝ) (hit : Fin k → Bool),\n      (∀ i : Fin k, 0 < N_p i) →\n      (Finset.univ : Finset (Fin k)).prod\n          (fun i => (if hit i then (1 : ℝ) else 0) - 1 / N_p i) =\n        ((Finset.univ : Finset (Fin k)).powerset).sum (fun I =>\n          ((-1 : ℝ) ^ I.card) * (1 / (I.prod N_p)) *\n            (((Finset.univ : Finset (Fin k)) \\ I).prod\n              (fun i => if hit i then (1 : ℝ) else 0)))) ∧\n    (let sgn_c : ℂ → ℂ := fun w => if w = 0 then 0 else w / (‖w‖ : ℂ)\n     ∀ u v : ℂ, star (sgn_c (u * v)) * u = (‖u‖ : ℂ) * star (sgn_c v)) ∧\n    (∀ (F : Type) [Field F] [Fintype F],\n      let q : ℤ := Fintype.card F\n      (((Finset.univ : Finset (F × F × F)).filter (fun t =>\n        t.1 ≠ 0 ∧ t.2.1 ≠ 0 ∧ t.2.2 ≠ 0 ∧ t.1 + t.2.1 - t.2.2 ≠ 0)).card : ℤ)\n        = (q - 1) * (q^2 - 3*q + 3))\n)"
+      },
+      "depends_on": [],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L377-L410",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 19,
+      "module": "Conjectures.Goldbach.Ge05CenteredLocal",
+      "file": "lean/Conjectures/Goldbach/Ge05CenteredLocal.lean",
+      "track": "gaussian-two-point-elliott",
+      "route_source": "gaussian-two-point-elliott"
+    },
+    {
+      "id": "L-goldbach-ge05-rough-forms",
+      "statement": "by\n  classical\n  exact\n    let P := fun W : ℕ => (Finset.Icc 2 W).filter (fun p => p.Prime ∧ p % 4 = 1)\n    let box := fun (d R : ℕ) (b : Fin d → ℤ) =>\n      Fintype.piFinset (fun i => Finset.Ico (b i) (b i + R))\n    let good := fun (p : ℕ) (x : Fin 6 → ZMod p) =>\n      let nz := fun a b : ZMod p => a^2 + b^2 ≠ 0\n      nz (x 0) (x 1) ∧ nz (x 2) (x 3) ∧ nz (x 4) (x 5) ∧\n      nz (x 0+x 2-x 4) (x 1+x 3-x 5)\n    ∃ C : ℝ, 0 < C ∧\n    ∃ W₀ : ℕ, 3 ≤ W₀ ∧ ∀ W R : ℕ, W₀ ≤ W →\n      W ^ ⌈(Real.log (Real.log W))^2⌉₊ ≤ R →\n      (∀ b : Fin 6 → ℤ,\n        (((box 6 R b).filter (fun x => ∀ p ∈ P W, good p (fun i => (x i : ZMod p)))).card : ℝ)\n        ≤ C * (R : ℝ)^6 / (Real.log W)^4) ∧\n      (∀ b : Fin 2 → ℤ,\n        (((box 2 R b).filter (fun x => ∀ p ∈ P W,\n          ((x 0 : ZMod p)^2 + (x 1 : ZMod p)^2) ≠ 0)).card : ℝ)\n        ≤ C * (R : ℝ)^2 / Real.log W)",
+      "plain_statement": {
+        "zh": "05 命题 3.2 粗糙格点计数。存在绝对 C>0，对所有充分大整数 W、R≥W^⌈(log log W)²⌉ 和任意整数起点，每边长 R 的三个半开方盒中，x,y,z,x+y−z 的范数均避开不超过 W 的模四余一素数的三元组至多 C R⁶/(log W)⁴。单盒单点至多 C R²/log W。",
+        "en": "05 Proposition 3.2, rough lattice counts. For absolute C>0, all sufficiently large integers W, R≥W^⌈(log log W)²⌉ and arbitrary integer origins, count triples in three half-open squares of side R whose norms at x,y,z,x+y−z avoid primes up to W congruent to one modulo four. Bound by C R⁶/(log W)⁴ and the one-point count by C R²/log W."
+      },
+      "brief": {
+        "zh": "局部装配。只筛分裂素数扩大允许集，仍足以作上界。四式局部禁密度为 8/p+O(1/p²)，单式为 2/p+O(1/p²)。代入分裂质量与偶数阶筛。这里闭合格点计数，尚需正交性和权重恢复才得到原文四阶矩。 先读原文及中文稿。分裂素数与坐标盒是建议路线。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-goldbach-ge05-split-prime-mass, L-goldbach-ge05-split-residues, L-goldbach-ge05-box-sieve → L-goldbach-ge05-rough-forms → L-goldbach-ogp05-disk-all\nOurGoldbachProofs · Two-point Elliott correlations and local limits in the Gaussian integers · §3.2, Proposition 3.2 · pp. 7–10\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L429-L451\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L392-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L211-L231\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.pdf#page=9\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/660df1c83b6426e2448faa6ee05bb3072bdf743c\nMathlib · Real.add_one_le_exp\nlean/Conjectures/Goldbach/Ge05RoughForms.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ge05RoughForms : (\nby\n  classical\n  exact\n    let P := fun W : ℕ => (Finset.Icc 2 W).filter (fun p => p.Prime ∧ p % 4 = 1)\n    let box := fun (d R : ℕ) (b : Fin d → ℤ) =>\n      Fintype.piFinset (fun i => Finset.Ico (b i) (b i + R))\n    let good := fun (p : ℕ) (x : Fin 6 → ZMod p) =>\n      let nz := fun a b : ZMod p => a^2 + b^2 ≠ 0\n      nz (x 0) (x 1) ∧ nz (x 2) (x 3) ∧ nz (x 4) (x 5) ∧\n      nz (x 0+x 2-x 4) (x 1+x 3-x 5)\n    ∃ C : ℝ, 0 < C ∧\n    ∃ W₀ : ℕ, 3 ≤ W₀ ∧ ∀ W R : ℕ, W₀ ≤ W →\n      W ^ ⌈(Real.log (Real.log W))^2⌉₊ ≤ R →\n      (∀ b : Fin 6 → ℤ,\n        (((box 6 R b).filter (fun x => ∀ p ∈ P W, good p (fun i => (x i : ZMod p)))).card : ℝ)\n        ≤ C * (R : ℝ)^6 / (Real.log W)^4) ∧\n      (∀ b : Fin 2 → ℤ,\n        (((box 2 R b).filter (fun x => ∀ p ∈ P W,\n          ((x 0 : ZMod p)^2 + (x 1 : ZMod p)^2) ≠ 0)).card : ℝ)\n        ≤ C * (R : ℝ)^2 / Real.log W)\n)",
+        "en": "Local assembly. Keeping only split primes enlarges the allowed set. Forbidden densities are 8/p+O(1/p²) for four forms and 2/p+O(1/p²) for one. Combine split mass and the even sieve. This closes the lattice count. Orthogonality and weight restoration are still needed for the fourth moment. Read the paper and notes. The split-prime coordinate approach is proposed. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-goldbach-ge05-split-prime-mass, L-goldbach-ge05-split-residues, L-goldbach-ge05-box-sieve → L-goldbach-ge05-rough-forms → L-goldbach-ogp05-disk-all\nOurGoldbachProofs · Two-point Elliott correlations and local limits in the Gaussian integers · §3.2, Proposition 3.2 · pp. 7–10\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L429-L451\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L392-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L211-L231\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.pdf#page=9\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/660df1c83b6426e2448faa6ee05bb3072bdf743c\nMathlib · Real.add_one_le_exp\nlean/Conjectures/Goldbach/Ge05RoughForms.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ge05RoughForms : (\nby\n  classical\n  exact\n    let P := fun W : ℕ => (Finset.Icc 2 W).filter (fun p => p.Prime ∧ p % 4 = 1)\n    let box := fun (d R : ℕ) (b : Fin d → ℤ) =>\n      Fintype.piFinset (fun i => Finset.Ico (b i) (b i + R))\n    let good := fun (p : ℕ) (x : Fin 6 → ZMod p) =>\n      let nz := fun a b : ZMod p => a^2 + b^2 ≠ 0\n      nz (x 0) (x 1) ∧ nz (x 2) (x 3) ∧ nz (x 4) (x 5) ∧\n      nz (x 0+x 2-x 4) (x 1+x 3-x 5)\n    ∃ C : ℝ, 0 < C ∧\n    ∃ W₀ : ℕ, 3 ≤ W₀ ∧ ∀ W R : ℕ, W₀ ≤ W →\n      W ^ ⌈(Real.log (Real.log W))^2⌉₊ ≤ R →\n      (∀ b : Fin 6 → ℤ,\n        (((box 6 R b).filter (fun x => ∀ p ∈ P W, good p (fun i => (x i : ZMod p)))).card : ℝ)\n        ≤ C * (R : ℝ)^6 / (Real.log W)^4) ∧\n      (∀ b : Fin 2 → ℤ,\n        (((box 2 R b).filter (fun x => ∀ p ∈ P W,\n          ((x 0 : ZMod p)^2 + (x 1 : ZMod p)^2) ≠ 0)).card : ℝ)\n        ≤ C * (R : ℝ)^2 / Real.log W)\n)"
+      },
+      "depends_on": [
+        "L-goldbach-ge05-split-prime-mass",
+        "L-goldbach-ge05-split-residues",
+        "L-goldbach-ge05-box-sieve"
+      ],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523",
+      "role": "target",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 20,
+      "module": "Conjectures.Goldbach.Ge05RoughForms",
+      "file": "lean/Conjectures/Goldbach/Ge05RoughForms.lean",
+      "track": "gaussian-two-point-elliott",
+      "route_source": "gaussian-two-point-elliott"
+    },
+    {
+      "id": "L-goldbach-ge05-split-prime-mass",
+      "statement": "by\n  classical\n  exact\n    let P := fun W : ℕ => (Finset.Icc 2 W).filter (fun p => p.Prime ∧ p % 4 = 1)\n    ∃ C : ℝ, 0 < C ∧ ∀ W : ℕ, 3 ≤ W →\n      |(∑ p ∈ P W, 2 / (p : ℝ)) - Real.log (Real.log W)| ≤ C",
+      "plain_statement": {
+        "zh": "05 §2.1 分裂素数质量。证明存在绝对 C>0，使每个整数 W≥3 上，所有不超过 W 且模四余一的素数的倒数和的两倍与 log log W 相差至多 C。",
+        "en": "05 §2.1, split-prime mass. Prove that an absolute C>0 bounds the difference in absolute value between log log W and twice the reciprocal sum of primes congruent to one modulo four up to W, for every integer W≥3."
+      },
+      "brief": {
+        "zh": "原文由 Mitsui 素元定理分部求和。建议改用有理素数 Mertens 与模四非主特征。取 s=1+1/log W，交错级数给出 L 值上下界，取 Euler 乘积对数后控制高次幂和截断两端。 先读原文及中文稿。分裂素数与坐标盒是建议路线。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-goldbach-ge05-split-prime-mass → L-goldbach-ge05-rough-forms\nOurGoldbachProofs · Two-point Elliott correlations and local limits in the Gaussian integers · §3.2, Proposition 3.2 · pp. 7–10\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L221-L237\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L509-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L1791-L1793\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L392-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L90-L119\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L211-L226\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.pdf#page=5\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/660df1c83b6426e2448faa6ee05bb3072bdf743c\nKai Thm. 1.2.1 · https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L1791-L1793\nGarcia–Lee · https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/04-numberfield-kubilius-and-2d-mrt/paper/main.tex#L1728-L1730\nDirichletCharacter.LFunction_apply_one_ne_zero · https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/Nonvanishing.lean#L391-L414\nL-goldbach-mertens-1874-three-prime-theorems\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ebd5618d9fd8abcd392ac52de7bcd4b8f2a1771d/lean/Conjectures/Goldbach/Mertens1874ThreePrimeTheorems.lean#L85-L97\nMathlib · Real.log_le_sub_one_of_pos\nlean/Conjectures/Goldbach/Ge05SplitPrimeMass.lean\nimport Mathlib\nimport Conjectures.Goldbach.Mertens1874ThreePrimeTheorems\ntheorem Conjectures.Goldbach.Ge05SplitPrimeMass : (\nby\n  classical\n  exact\n    let P := fun W : ℕ => (Finset.Icc 2 W).filter (fun p => p.Prime ∧ p % 4 = 1)\n    ∃ C : ℝ, 0 < C ∧ ∀ W : ℕ, 3 ≤ W →\n      |(∑ p ∈ P W, 2 / (p : ℝ)) - Real.log (Real.log W)| ≤ C\n)",
+        "en": "The paper uses Mitsui and partial summation. Alternatively combine Mertens with the nonprincipal character modulo four. Set s=1+1/log W, bound its L-value by alternating series, take Euler product logarithms and control prime powers and both cutoff errors. Read the paper and notes. The split-prime coordinate approach is proposed. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-goldbach-ge05-split-prime-mass → L-goldbach-ge05-rough-forms\nOurGoldbachProofs · Two-point Elliott correlations and local limits in the Gaussian integers · §3.2, Proposition 3.2 · pp. 7–10\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L221-L237\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L509-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L1791-L1793\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L392-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L90-L119\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L211-L226\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.pdf#page=5\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/660df1c83b6426e2448faa6ee05bb3072bdf743c\nKai Thm. 1.2.1 · https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L1791-L1793\nGarcia–Lee · https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/04-numberfield-kubilius-and-2d-mrt/paper/main.tex#L1728-L1730\nDirichletCharacter.LFunction_apply_one_ne_zero · https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/Nonvanishing.lean#L391-L414\nL-goldbach-mertens-1874-three-prime-theorems\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ebd5618d9fd8abcd392ac52de7bcd4b8f2a1771d/lean/Conjectures/Goldbach/Mertens1874ThreePrimeTheorems.lean#L85-L97\nMathlib · Real.log_le_sub_one_of_pos\nlean/Conjectures/Goldbach/Ge05SplitPrimeMass.lean\nimport Mathlib\nimport Conjectures.Goldbach.Mertens1874ThreePrimeTheorems\ntheorem Conjectures.Goldbach.Ge05SplitPrimeMass : (\nby\n  classical\n  exact\n    let P := fun W : ℕ => (Finset.Icc 2 W).filter (fun p => p.Prime ∧ p % 4 = 1)\n    ∃ C : ℝ, 0 < C ∧ ∀ W : ℕ, 3 ≤ W →\n      |(∑ p ∈ P W, 2 / (p : ℝ)) - Real.log (Real.log W)| ≤ C\n)"
+      },
+      "depends_on": [],
+      "imports": [
+        "Conjectures.Goldbach.Mertens1874ThreePrimeTheorems"
+      ],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L221-L237",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 22,
+      "module": "Conjectures.Goldbach.Ge05SplitPrimeMass",
+      "file": "lean/Conjectures/Goldbach/Ge05SplitPrimeMass.lean",
+      "track": "gaussian-two-point-elliott",
+      "route_source": "gaussian-two-point-elliott"
+    },
+    {
+      "id": "L-goldbach-ge05-split-residues",
+      "statement": "by\n  classical\n  exact\n    let good := fun (p : ℕ) (x : Fin 6 → ZMod p) =>\n      let nz := fun a b : ZMod p => a^2 + b^2 ≠ 0\n      nz (x 0) (x 1) ∧ nz (x 2) (x 3) ∧ nz (x 4) (x 5) ∧\n      nz (x 0+x 2-x 4) (x 1+x 3-x 5)\n    ∀ p : ℕ, p.Prime → p % 4 = 1 → ∀ [NeZero p],\n      let q : ℤ := p\n      (((Finset.univ : Finset (Fin 6 → ZMod p)).filter (good p)).card : ℤ)\n        = ((q-1)*(q^2-3*q+3))^2 ∧\n      (((Finset.univ : Finset (Fin 2 → ZMod p)).filter\n        (fun x => x 0 ^ 2 + x 1 ^ 2 ≠ 0)).card : ℤ) = (q-1)^2",
+      "plain_statement": {
+        "zh": "05 命题 3.2 分裂素数的局部密度。任取模四余一的素数 p，将六个剩余类坐标配为三点 x,y,z。若 x,y,z,x+y−z 的平方范数均非零，则三点配置恰有 ((p−1)(p²−3p+3))² 种，单点非零范数配置有 (p−1)² 种。",
+        "en": "05 Proposition 3.2, split local density. For each prime p congruent to one modulo four, pair six residues into x,y,z. Count triples for which all four squared norms at x,y,z,x+y−z are nonzero. The count is ((p−1)(p²−3p+3))², and the one-point count is (p−1)²."
+      },
+      "brief": {
+        "zh": "建议在模 p 下选取 −1 的平方根 i，用 (a+ib,a−ib) 作可逆线性换元。因 2i 可逆，四个范数非零等价于两组独立四式均非零。两组相乘。 先读原文及中文稿。分裂素数与坐标盒是建议路线。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-goldbach-ge05-centered-local → L-goldbach-ge05-split-residues → L-goldbach-ge05-rough-forms\nOurGoldbachProofs · Two-point Elliott correlations and local limits in the Gaussian integers · §3.2, Proposition 3.2 · pp. 7–10\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L508\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L392-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L211-L225\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.pdf#page=9\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/660df1c83b6426e2448faa6ee05bb3072bdf743c\nL-goldbach-ms05-centered-dilation-sign-and-four-form-survival\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/d93219ddb85e52936cd5409b3fefd8dad8199f16/lean/Conjectures/Cuts/Refute314019228eb3d5ac8f38ecf3.lean#L3-L30\nMathlib · ZMod.card\nlean/Conjectures/Goldbach/Ge05SplitResidues.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ge05SplitResidues : (\nby\n  classical\n  exact\n    let good := fun (p : ℕ) (x : Fin 6 → ZMod p) =>\n      let nz := fun a b : ZMod p => a^2 + b^2 ≠ 0\n      nz (x 0) (x 1) ∧ nz (x 2) (x 3) ∧ nz (x 4) (x 5) ∧\n      nz (x 0+x 2-x 4) (x 1+x 3-x 5)\n    ∀ p : ℕ, p.Prime → p % 4 = 1 → ∀ [NeZero p],\n      let q : ℤ := p\n      (((Finset.univ : Finset (Fin 6 → ZMod p)).filter (good p)).card : ℤ)\n        = ((q-1)*(q^2-3*q+3))^2 ∧\n      (((Finset.univ : Finset (Fin 2 → ZMod p)).filter\n        (fun x => x 0 ^ 2 + x 1 ^ 2 ≠ 0)).card : ℤ) = (q-1)^2\n)",
+        "en": "Choose a square root i of −1 modulo p. The transform (a+ib,a−ib) is invertible since 2i is a unit. Nonvanishing of all four norms becomes two independent four-form tests. Multiply the counts. Read the paper and notes. The split-prime coordinate approach is proposed. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-goldbach-ge05-centered-local → L-goldbach-ge05-split-residues → L-goldbach-ge05-rough-forms\nOurGoldbachProofs · Two-point Elliott correlations and local limits in the Gaussian integers · §3.2, Proposition 3.2 · pp. 7–10\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L508\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L392-L410\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L523\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/MANUSCRIPT.md#L211-L225\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.pdf#page=9\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/660df1c83b6426e2448faa6ee05bb3072bdf743c\nL-goldbach-ms05-centered-dilation-sign-and-four-form-survival\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/d93219ddb85e52936cd5409b3fefd8dad8199f16/lean/Conjectures/Cuts/Refute314019228eb3d5ac8f38ecf3.lean#L3-L30\nMathlib · ZMod.card\nlean/Conjectures/Goldbach/Ge05SplitResidues.lean\nimport Mathlib\ntheorem Conjectures.Goldbach.Ge05SplitResidues : (\nby\n  classical\n  exact\n    let good := fun (p : ℕ) (x : Fin 6 → ZMod p) =>\n      let nz := fun a b : ZMod p => a^2 + b^2 ≠ 0\n      nz (x 0) (x 1) ∧ nz (x 2) (x 3) ∧ nz (x 4) (x 5) ∧\n      nz (x 0+x 2-x 4) (x 1+x 3-x 5)\n    ∀ p : ℕ, p.Prime → p % 4 = 1 → ∀ [NeZero p],\n      let q : ℤ := p\n      (((Finset.univ : Finset (Fin 6 → ZMod p)).filter (good p)).card : ℤ)\n        = ((q-1)*(q^2-3*q+3))^2 ∧\n      (((Finset.univ : Finset (Fin 2 → ZMod p)).filter\n        (fun x => x 0 ^ 2 + x 1 ^ 2 ≠ 0)).card : ℤ) = (q-1)^2\n)"
+      },
+      "depends_on": [
+        "L-goldbach-ge05-centered-local"
+      ],
+      "imports": [],
+      "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/elliott-extensions/05-gaussian-two-point-elliott/paper/main.tex#L496-L508",
+      "role": "lemma",
+      "program": "foundation",
+      "parallel": true,
+      "points_base": 20,
+      "module": "Conjectures.Goldbach.Ge05SplitResidues",
+      "file": "lean/Conjectures/Goldbach/Ge05SplitResidues.lean",
+      "track": "gaussian-two-point-elliott",
+      "route_source": "gaussian-two-point-elliott"
+    },
+    {
       "id": "L-goldbach-u2-band-extraction",
       "statement": "by\n  classical\n  exact\n    let B := fun f : ℕ → ℂ => f 1 = 1 ∧ (∀ n, ‖f n‖ ≤ 1) ∧\n      ∀ m n : ℕ, Nat.Coprime m n → f (m*n) = f m * f n\n    let e := fun t : ℝ => Complex.exp (2 * Real.pi * Complex.I * t)\n    ∃ Y₀ : ℕ, 2 ≤ Y₀ ∧ ∀ X Y : ℕ, Y₀ ≤ Y → 2^(Y^100 : ℕ) ≤ X →\n    ∀ x H : ℕ, X ≤ x → x ≤ 2*X → 1 ≤ H → H ≤ X →\n    ∀ (f : ℕ → ℂ) (α : ℝ), B f →\n    (X : ℝ) / Y ≤ ‖∑ n ∈ Finset.Ioc x (x+H), f n * e (α*n)‖ →\n    ∃ A : ℕ, Y^190 ≤ A ∧ A^3 ≤ X ∧ ∃ u v : ℕ → ℂ,\n    (∀ a, ‖u a‖ ≤ 1) ∧ (∀ b, ‖v b‖ ≤ 1) ∧\n    (X : ℝ) / (Y : ℝ)^11 ≤\n      ‖∑ a ∈ Finset.Ioc A (2*A), ∑ b ∈ Finset.Icc 1 (3*X/A),\n        if x < a*b ∧ a*b ≤ x+H then u a * v b * e (α*(a*b : ℕ)) else 0‖",
       "plain_statement": {
@@ -22669,8 +22819,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 23,
-      "module": "Conjectures.Goldbach.U2BandExtraction",
       "file": "lean/Conjectures/Goldbach/U2BandExtraction.lean",
+      "module": "Conjectures.Goldbach.U2BandExtraction",
       "track": "higher-uniformity-multiplicative",
       "route_source": "higher-uniformity-multiplicative"
     },
@@ -22695,8 +22845,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 23,
-      "module": "Conjectures.Goldbach.U2BandSieve",
       "file": "lean/Conjectures/Goldbach/U2BandSieve.lean",
+      "module": "Conjectures.Goldbach.U2BandSieve",
       "track": "higher-uniformity-multiplicative",
       "route_source": "higher-uniformity-multiplicative"
     },
@@ -22718,8 +22868,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 22,
-      "module": "Conjectures.Goldbach.U2BilinearRational",
       "file": "lean/Conjectures/Goldbach/U2BilinearRational.lean",
+      "module": "Conjectures.Goldbach.U2BilinearRational",
       "track": "higher-uniformity-multiplicative",
       "route_source": "higher-uniformity-multiplicative"
     },
@@ -22750,8 +22900,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 20,
-      "module": "Conjectures.Goldbach.U2LinearInverse",
       "file": "lean/Conjectures/Goldbach/U2LinearInverse.lean",
+      "module": "Conjectures.Goldbach.U2LinearInverse",
       "track": "higher-uniformity-multiplicative",
       "route_source": "higher-uniformity-multiplicative"
     },
@@ -22773,8 +22923,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 19,
-      "module": "Conjectures.Goldbach.U2ProgressionRecovery",
       "file": "lean/Conjectures/Goldbach/U2ProgressionRecovery.lean",
+      "module": "Conjectures.Goldbach.U2ProgressionRecovery",
       "track": "higher-uniformity-multiplicative",
       "route_source": "higher-uniformity-multiplicative"
     },
@@ -22799,8 +22949,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 19,
-      "module": "Conjectures.Goldbach.U2WindowDistance",
       "file": "lean/Conjectures/Goldbach/U2WindowDistance.lean",
+      "module": "Conjectures.Goldbach.U2WindowDistance",
       "track": "higher-uniformity-multiplicative",
       "route_source": "higher-uniformity-multiplicative"
     },
@@ -22825,8 +22975,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 22,
-      "module": "Conjectures.Goldbach.U2WindowFrequency",
       "file": "lean/Conjectures/Goldbach/U2WindowFrequency.lean",
+      "module": "Conjectures.Goldbach.U2WindowFrequency",
       "track": "higher-uniformity-multiplicative",
       "route_source": "higher-uniformity-multiplicative"
     },
@@ -32470,6 +32620,19 @@
         "representations"
       ],
       "route_source": "finite-rfc-third"
+    },
+    {
+      "id": "gaussian-two-point-elliott",
+      "title": {
+        "zh": "高斯整数的二点 Elliott 相关与局部极限",
+        "en": "Gaussian two-point Elliott correlations and local limits"
+      },
+      "description": {
+        "zh": "手稿 05。修复中心化公式的局部计数，证明命题 3.2 所需的一式与四式粗糙点筛界。",
+        "en": "Manuscript 05. Repair the local count and prove the one-form and four-form rough-point sieve bounds used in Proposition 3.2."
+      },
+      "feeds": [],
+      "route_source": "gaussian-two-point-elliott"
     },
     {
       "id": "higher-uniformity-multiplicative",
