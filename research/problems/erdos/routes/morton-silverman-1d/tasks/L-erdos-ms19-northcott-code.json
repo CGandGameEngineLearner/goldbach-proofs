@@ -12,7 +12,9 @@
   "depends_on": [
     "L-erdos-ms19-height-polynomial"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.Erdos.Ms19HeightPolynomial"
+  ],
   "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L494-L499",
   "role": "lemma",
   "program": "foundation",
