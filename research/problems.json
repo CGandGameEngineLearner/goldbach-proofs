@@ -34763,14 +34763,16 @@
           "L-erdos-skolem-different-divisibility",
           "L-erdos-skolem-radical-lift"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.SkolemRadicalLift"
+        ],
         "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L463-L469",
         "role": "lemma",
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.SkolemContactNorm",
         "file": "lean/Conjectures/Erdos/SkolemContactNorm.lean",
+        "module": "Conjectures.Erdos.SkolemContactNorm",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -34792,8 +34794,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.Erdos.SkolemContactRestriction",
         "file": "lean/Conjectures/Erdos/SkolemContactRestriction.lean",
+        "module": "Conjectures.Erdos.SkolemContactRestriction",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -34815,8 +34817,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 19,
-        "module": "Conjectures.Erdos.SkolemContactSupport",
         "file": "lean/Conjectures/Erdos/SkolemContactSupport.lean",
+        "module": "Conjectures.Erdos.SkolemContactSupport",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -34838,8 +34840,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.Erdos.SkolemDifferentDivisibility",
         "file": "lean/Conjectures/Erdos/SkolemDifferentDivisibility.lean",
+        "module": "Conjectures.Erdos.SkolemDifferentDivisibility",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -34919,8 +34921,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 20,
-        "module": "Conjectures.Erdos.SkolemPointFieldTransfer",
         "file": "lean/Conjectures/Erdos/SkolemPointFieldTransfer.lean",
+        "module": "Conjectures.Erdos.SkolemPointFieldTransfer",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -34939,14 +34941,16 @@
           "L-erdos-skolem-contact-restriction",
           "L-erdos-skolem-contact-norm"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.SkolemContactRestriction"
+        ],
         "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L460-L471",
         "role": "lemma",
         "program": "foundation",
         "parallel": true,
         "points_base": 20,
-        "module": "Conjectures.Erdos.SkolemRadicalDescent",
         "file": "lean/Conjectures/Erdos/SkolemRadicalDescent.lean",
+        "module": "Conjectures.Erdos.SkolemRadicalDescent",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -34968,8 +34972,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.Erdos.SkolemRadicalLift",
         "file": "lean/Conjectures/Erdos/SkolemRadicalLift.lean",
+        "module": "Conjectures.Erdos.SkolemRadicalLift",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35021,6 +35025,81 @@
         "points_base": 20,
         "file": "lean/Conjectures/Erdos/Ms19CanonicalLimit.lean",
         "module": "Conjectures.Erdos.Ms19CanonicalLimit",
+        "track": "morton-silverman-1d",
+        "route_source": "morton-silverman-1d"
+      },
+      {
+        "id": "L-erdos-ms19-contact-vector",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m : ℕ) (t : Fin m → K), (∀ i, t i ≠ 0 ∧ t i ≠ 1) →\n    let y := fun j : Fin (m * 3) =>\n      let p := (finProdFinEquiv : Fin m × Fin 3 ≃ Fin (m * 3)).symm j\n      ![t p.1, t p.1 - 1, (1 : K)] p.2\n    (∀ j, y j ≠ 0) ∧\n    (∀ w : NumberField.FinitePlace K, (∃ i, w (t i) ≠ 1 ∨ w (t i - 1) < 1) ↔\n      (∃ j k, w (y j) ≠ w (y k)))",
+        "plain_statement": {
+          "zh": "式 (5) 联合接触位。对避开 0、1 的任意数域元组，将每项展开为三元组 (t,t−1,1)。证明坐标全非零，且每个有限位的边界接触等价于展开后有两坐标绝对值不同。",
+          "en": "Joint contact in (5). Expand each entry of a number-field tuple avoiding 0 and 1 into (t,t−1,1). Prove nonvanishing and identify contact at each finite place with unequal absolute values in the expansion."
+        },
+        "brief": {
+          "zh": "按 0、∞、1 分类。若 t 是单位，超度量性给出 |t−1|≤1。用末坐标 1 作比较，反向用无接触时全为单位。允许空元组。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ms19-contact-vector → L-erdos-ms19-count-extension\nOurGoldbachProofs, Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §1.1 pp. 2–3 (4)–(5)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L150-L164\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L37-L73\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=2\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nMathlib · finProdFinEquiv\nlean/Conjectures/Erdos/Ms19ContactVector.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19ContactVector : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m : ℕ) (t : Fin m → K), (∀ i, t i ≠ 0 ∧ t i ≠ 1) →\n    let y := fun j : Fin (m * 3) =>\n      let p := (finProdFinEquiv : Fin m × Fin 3 ≃ Fin (m * 3)).symm j\n      ![t p.1, t p.1 - 1, (1 : K)] p.2\n    (∀ j, y j ≠ 0) ∧\n    (∀ w : NumberField.FinitePlace K, (∃ i, w (t i) ≠ 1 ∨ w (t i - 1) < 1) ↔\n      (∃ j k, w (y j) ≠ w (y k)))\n)",
+          "en": "Separate zero, infinity and one. For a unit t the ultrametric bound gives |t−1|≤1. Compare with the last coordinate. Without contact all entries are units. Include empty tuples. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ms19-contact-vector → L-erdos-ms19-count-extension\nOurGoldbachProofs, Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §1.1 pp. 2–3 (4)–(5)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L150-L164\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L37-L73\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=2\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nMathlib · finProdFinEquiv\nlean/Conjectures/Erdos/Ms19ContactVector.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19ContactVector : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m : ℕ) (t : Fin m → K), (∀ i, t i ≠ 0 ∧ t i ≠ 1) →\n    let y := fun j : Fin (m * 3) =>\n      let p := (finProdFinEquiv : Fin m × Fin 3 ≃ Fin (m * 3)).symm j\n      ![t p.1, t p.1 - 1, (1 : K)] p.2\n    (∀ j, y j ≠ 0) ∧\n    (∀ w : NumberField.FinitePlace K, (∃ i, w (t i) ≠ 1 ∨ w (t i - 1) < 1) ↔\n      (∃ j k, w (y j) ≠ w (y k)))\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L150-L164",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "module": "Conjectures.Erdos.Ms19ContactVector",
+        "file": "lean/Conjectures/Erdos/Ms19ContactVector.lean",
+        "track": "morton-silverman-1d",
+        "route_source": "morton-silverman-1d"
+      },
+      {
+        "id": "L-erdos-ms19-count-extension",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (m : ℕ) (t : Fin m → K), (∀ i, t i ≠ 0 ∧ t i ≠ 1) →\n    ∀ C : ℝ,\n    (∃ S : Finset (NumberField.FinitePlace K),\n    (∀ w, w ∈ S ↔ ∃ i, w (t i) ≠ 1 ∨ w (t i - 1) < 1) ∧\n    (∑ i, Height.logHeight ![t i, (1 : K)] / (Module.finrank ℚ K : ℝ)) / 2 ≤\n      (Real.log |(NumberField.discr K : ℝ)| + ∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ))\n      / (Module.finrank ℚ K : ℝ) + C) →\n    let u := fun i => algebraMap K L (t i)\n    ∃ S : Finset (NumberField.FinitePlace L),\n    (∀ w, w ∈ S ↔ ∃ i, w (u i) ≠ 1 ∨ w (u i - 1) < 1) ∧\n    (∑ i, Height.logHeight ![u i, (1 : L)] / (Module.finrank ℚ L : ℝ)) / 2 ≤\n      (Real.log |(NumberField.discr L : ℝ)| + ∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ))\n      / (Module.finrank ℚ L : ℝ) + C",
+        "plain_statement": {
+          "zh": "由点域到扩域。任意数域扩张 L/K，若 K 中避开 0、1 的元组满足式 (5)，证明在 L 中同一常数仍有效。接触素位联合计一次，保留两个绝对判别式。",
+          "en": "Extension in (5). For any number-field extension L/K transfer the bound for a tuple avoiding 0 and 1 with unchanged constant, counting joint contacts once and retaining both discriminants."
+        },
+        "brief": {
+          "zh": "重用三元组和 Skolem 的有限支撑与判别式补偿。逐项用 Schmidt 高度扩域定理除以绝对次数，不能单独比较计数。此步保留下方不等式。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-ms19-contact-vector, L-erdos-skolem-contact-support, L-erdos-skolem-radical-descent → L-erdos-ms19-count-extension → L-erdos-ms19-vojta-product-count\nOurGoldbachProofs, Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §1.1 pp. 2–3 (4)–(5)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L132-L164\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L37-L73\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=2\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nL-goldbach-schmidt-1972-subspace-simultaneous-approximation\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/235a932db1a7808bff4448334668744100e18249/lean/Conjectures/Goldbach/Schmidt1972SubspaceSimultaneousApproximation/HeightExtension.lean#L162-L165\nMathlib · Module.finrank_mul_finrank · NumberField.finrank_nsmul_logHeight\nlean/Conjectures/Erdos/Ms19CountExtension.lean\nimport Mathlib\nimport Conjectures.Goldbach.Schmidt1972SubspaceSimultaneousApproximation\ntheorem Conjectures.Erdos.Ms19CountExtension : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (m : ℕ) (t : Fin m → K), (∀ i, t i ≠ 0 ∧ t i ≠ 1) →\n    ∀ C : ℝ,\n    (∃ S : Finset (NumberField.FinitePlace K),\n    (∀ w, w ∈ S ↔ ∃ i, w (t i) ≠ 1 ∨ w (t i - 1) < 1) ∧\n    (∑ i, Height.logHeight ![t i, (1 : K)] / (Module.finrank ℚ K : ℝ)) / 2 ≤\n      (Real.log |(NumberField.discr K : ℝ)| + ∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ))\n      / (Module.finrank ℚ K : ℝ) + C) →\n    let u := fun i => algebraMap K L (t i)\n    ∃ S : Finset (NumberField.FinitePlace L),\n    (∀ w, w ∈ S ↔ ∃ i, w (u i) ≠ 1 ∨ w (u i - 1) < 1) ∧\n    (∑ i, Height.logHeight ![u i, (1 : L)] / (Module.finrank ℚ L : ℝ)) / 2 ≤\n      (Real.log |(NumberField.discr L : ℝ)| + ∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ))\n      / (Module.finrank ℚ L : ℝ) + C\n)",
+          "en": "Use the triple encoding and Skolem support and discriminant lemmas. Normalize Schmidt height extension termwise by absolute degrees. Compare count plus discriminant. The downstairs bound remains a hypothesis. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-ms19-contact-vector, L-erdos-skolem-contact-support, L-erdos-skolem-radical-descent → L-erdos-ms19-count-extension → L-erdos-ms19-vojta-product-count\nOurGoldbachProofs, Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §1.1 pp. 2–3 (4)–(5)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L132-L164\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L37-L73\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=2\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nL-goldbach-schmidt-1972-subspace-simultaneous-approximation\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/235a932db1a7808bff4448334668744100e18249/lean/Conjectures/Goldbach/Schmidt1972SubspaceSimultaneousApproximation/HeightExtension.lean#L162-L165\nMathlib · Module.finrank_mul_finrank · NumberField.finrank_nsmul_logHeight\nlean/Conjectures/Erdos/Ms19CountExtension.lean\nimport Mathlib\nimport Conjectures.Goldbach.Schmidt1972SubspaceSimultaneousApproximation\ntheorem Conjectures.Erdos.Ms19CountExtension : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ (m : ℕ) (t : Fin m → K), (∀ i, t i ≠ 0 ∧ t i ≠ 1) →\n    ∀ C : ℝ,\n    (∃ S : Finset (NumberField.FinitePlace K),\n    (∀ w, w ∈ S ↔ ∃ i, w (t i) ≠ 1 ∨ w (t i - 1) < 1) ∧\n    (∑ i, Height.logHeight ![t i, (1 : K)] / (Module.finrank ℚ K : ℝ)) / 2 ≤\n      (Real.log |(NumberField.discr K : ℝ)| + ∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ))\n      / (Module.finrank ℚ K : ℝ) + C) →\n    let u := fun i => algebraMap K L (t i)\n    ∃ S : Finset (NumberField.FinitePlace L),\n    (∀ w, w ∈ S ↔ ∃ i, w (u i) ≠ 1 ∨ w (u i - 1) < 1) ∧\n    (∑ i, Height.logHeight ![u i, (1 : L)] / (Module.finrank ℚ L : ℝ)) / 2 ≤\n      (Real.log |(NumberField.discr L : ℝ)| + ∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ))\n      / (Module.finrank ℚ L : ℝ) + C\n)"
+        },
+        "depends_on": [
+          "L-erdos-ms19-contact-vector",
+          "L-erdos-skolem-contact-support",
+          "L-erdos-skolem-radical-descent"
+        ],
+        "imports": [
+          "Conjectures.Goldbach.Schmidt1972SubspaceSimultaneousApproximation"
+        ],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L132-L164",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 20,
+        "module": "Conjectures.Erdos.Ms19CountExtension",
+        "file": "lean/Conjectures/Erdos/Ms19CountExtension.lean",
+        "track": "morton-silverman-1d",
+        "route_source": "morton-silverman-1d"
+      },
+      {
+        "id": "L-erdos-ms19-generated-field",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m : ℕ) (t : Fin m → K), (∀ i, t i ≠ 0 ∧ t i ≠ 1) →\n    let F := IntermediateField.adjoin ℚ (Set.range t)\n    ∃ u : Fin m → F, (∀ i, (u i : K) = t i) ∧ (∀ i, u i ≠ 0 ∧ u i ≠ 1) ∧\n      IntermediateField.adjoin ℚ (Set.range u) = ⊤ ∧ Module.finrank ℚ F ≤ Module.finrank ℚ K ∧\n      (∀ P : MvPolynomial (Fin m) ℚ, (MvPolynomial.aeval u P : K) = MvPolynomial.aeval t P)",
+        "plain_statement": {
+          "zh": "式 (4) 点域。任意数域中避开 0、1 的元组可下降至坐标生成域。证明提升还原、仍生成全域、次数不增、坐标仍避开边界且所有有理多项式求值相容。",
+          "en": "Point field in (4). Descend a tuple avoiding 0 and 1 to the field generated by its entries. Prove recovery under inclusion, generation there, degree control, boundary avoidance and compatibility with all rational polynomial evaluations."
+        },
+        "brief": {
+          "zh": "将每个坐标连同属于生成域的证明打包。把内部生成子域映回原域，用最小性和单射性证为全域。对求值同态用生成元外延。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ms19-generated-field → L-erdos-ms19-vojta-product-count\nOurGoldbachProofs, Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §1.1 pp. 2–3 (4)–(5)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L118-L134\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L37-L73\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=2\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nMathlib · IntermediateField.adjoin_le_iff · MvPolynomial.aeval\nlean/Conjectures/Erdos/Ms19GeneratedField.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19GeneratedField : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m : ℕ) (t : Fin m → K), (∀ i, t i ≠ 0 ∧ t i ≠ 1) →\n    let F := IntermediateField.adjoin ℚ (Set.range t)\n    ∃ u : Fin m → F, (∀ i, (u i : K) = t i) ∧ (∀ i, u i ≠ 0 ∧ u i ≠ 1) ∧\n      IntermediateField.adjoin ℚ (Set.range u) = ⊤ ∧ Module.finrank ℚ F ≤ Module.finrank ℚ K ∧\n      (∀ P : MvPolynomial (Fin m) ℚ, (MvPolynomial.aeval u P : K) = MvPolynomial.aeval t P)\n)",
+          "en": "Package membership for each coordinate. Map the inner generated field back, use minimality and injectivity, then compare evaluation maps on generators. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ms19-generated-field → L-erdos-ms19-vojta-product-count\nOurGoldbachProofs, Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §1.1 pp. 2–3 (4)–(5)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L118-L134\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L37-L73\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=2\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nMathlib · IntermediateField.adjoin_le_iff · MvPolynomial.aeval\nlean/Conjectures/Erdos/Ms19GeneratedField.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19GeneratedField : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m : ℕ) (t : Fin m → K), (∀ i, t i ≠ 0 ∧ t i ≠ 1) →\n    let F := IntermediateField.adjoin ℚ (Set.range t)\n    ∃ u : Fin m → F, (∀ i, (u i : K) = t i) ∧ (∀ i, u i ≠ 0 ∧ u i ≠ 1) ∧\n      IntermediateField.adjoin ℚ (Set.range u) = ⊤ ∧ Module.finrank ℚ F ≤ Module.finrank ℚ K ∧\n      (∀ P : MvPolynomial (Fin m) ℚ, (MvPolynomial.aeval u P : K) = MvPolynomial.aeval t P)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L118-L134",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 18,
+        "module": "Conjectures.Erdos.Ms19GeneratedField",
+        "file": "lean/Conjectures/Erdos/Ms19GeneratedField.lean",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -35092,6 +35171,29 @@
         "points_base": 20,
         "file": "lean/Conjectures/Erdos/Ms19PreperiodicLang.lean",
         "module": "Conjectures.Erdos.Ms19PreperiodicLang",
+        "track": "morton-silverman-1d",
+        "route_source": "morton-silverman-1d"
+      },
+      {
+        "id": "L-erdos-ms19-segre-vojta-input",
+        "statement": "by\n  classical\n  exact\n    ∃ C B : ℕ × ℕ → ℕ, Computable C ∧ Computable B ∧\n    ∀ m D : ℕ, 1 ≤ m → 1 ≤ D →\n    ∃ Z : Finset (MvPolynomial (Fin m) ℚ), (∃ P ∈ Z, P ≠ 0) ∧\n    (∀ P ∈ Z, P.totalDegree ≤ B (m,D)) ∧\n    ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K ≤ D →\n    ∀ t : Fin m → K, IntermediateField.adjoin ℚ (Set.range t) = ⊤ →\n    (∀ i, t i ≠ 0 ∧ t i ≠ 1) → (∃ P ∈ Z, MvPolynomial.aeval t P ≠ 0) →\n    ∃ S : Finset (NumberField.FinitePlace K),\n    (∀ w, w ∈ S ↔ ∃ i, w (t i) ≠ 1 ∨ w (t i - 1) < 1) ∧\n    Height.logHeight (fun b : Fin m → Fin 2 => ∏ i, ![t i, (1 : K)] (b i))\n      / (Module.finrank ℚ K : ℝ) / 2 ≤\n      (Real.log |(NumberField.discr K : ℝ)| + ∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ))\n      / (Module.finrank ℚ K : ℝ) + (C (m,D) : ℝ)",
+        "plain_statement": {
+          "zh": "外部定理 A 的点域特化。每个 m,D≥1 计算常数和真例外集的方程次数上界。在次数≤D 且由元组生成的数域上，证明例外集外半个归一化 Segre 高度满足联合截断界。",
+          "en": "Point-field specialization of external Theorem A. For m,D≥1 compute a constant and degree cap for equations of a proper exceptional set. Bound half the normalized Segre height by discriminant, joint count and constant off this set over fields generated by the tuple of degree ≤D."
+        },
+        "brief": {
+          "zh": "移植文献 19，逐因子取 0、1、∞ 边界，两高度同取 Segre，误差系数取一半。把例外方程限制到仿射图，保留非零方程和有效次数界。恢复排除素位。解算器不是受信导入，不得假设其结论。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ms19-segre-vojta-input → L-erdos-ms19-vojta-product-count\nOurGoldbachProofs, Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §1.1 pp. 2–3 (4)–(5)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L107-L166\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L37-L73\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=2\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\n[19] Theorem A · https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L253-L266\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/paper.pdf\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/EffectiveVojta/SolverTheorems.lean#L368-L385\nMathlib · Height.logHeight_fun_prod_eq\nlean/Conjectures/Erdos/Ms19SegreVojtaInput.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19SegreVojtaInput : (\nby\n  classical\n  exact\n    ∃ C B : ℕ × ℕ → ℕ, Computable C ∧ Computable B ∧\n    ∀ m D : ℕ, 1 ≤ m → 1 ≤ D →\n    ∃ Z : Finset (MvPolynomial (Fin m) ℚ), (∃ P ∈ Z, P ≠ 0) ∧\n    (∀ P ∈ Z, P.totalDegree ≤ B (m,D)) ∧\n    ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K ≤ D →\n    ∀ t : Fin m → K, IntermediateField.adjoin ℚ (Set.range t) = ⊤ →\n    (∀ i, t i ≠ 0 ∧ t i ≠ 1) → (∃ P ∈ Z, MvPolynomial.aeval t P ≠ 0) →\n    ∃ S : Finset (NumberField.FinitePlace K),\n    (∀ w, w ∈ S ↔ ∃ i, w (t i) ≠ 1 ∨ w (t i - 1) < 1) ∧\n    Height.logHeight (fun b : Fin m → Fin 2 => ∏ i, ![t i, (1 : K)] (b i))\n      / (Module.finrank ℚ K : ℝ) / 2 ≤\n      (Real.log |(NumberField.discr K : ℝ)| + ∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ))\n      / (Module.finrank ℚ K : ℝ) + (C (m,D) : ℝ)\n)",
+          "en": "Port reference 19 with boundary 0,1,infinity per factor, both heights Segre and epsilon one half. Restrict equations to the affine chart, retaining a nonzero equation and effective degree bound. Restore excluded primes. The solver needs a port and cannot be assumed. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ms19-segre-vojta-input → L-erdos-ms19-vojta-product-count\nOurGoldbachProofs, Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §1.1 pp. 2–3 (4)–(5)\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L107-L166\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L37-L73\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=2\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\n[19] Theorem A · https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L253-L266\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/paper.pdf\nhttps://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/EffectiveVojta/SolverTheorems.lean#L368-L385\nMathlib · Height.logHeight_fun_prod_eq\nlean/Conjectures/Erdos/Ms19SegreVojtaInput.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19SegreVojtaInput : (\nby\n  classical\n  exact\n    ∃ C B : ℕ × ℕ → ℕ, Computable C ∧ Computable B ∧\n    ∀ m D : ℕ, 1 ≤ m → 1 ≤ D →\n    ∃ Z : Finset (MvPolynomial (Fin m) ℚ), (∃ P ∈ Z, P ≠ 0) ∧\n    (∀ P ∈ Z, P.totalDegree ≤ B (m,D)) ∧\n    ∀ (K : Type) [Field K] [NumberField K], Module.finrank ℚ K ≤ D →\n    ∀ t : Fin m → K, IntermediateField.adjoin ℚ (Set.range t) = ⊤ →\n    (∀ i, t i ≠ 0 ∧ t i ≠ 1) → (∃ P ∈ Z, MvPolynomial.aeval t P ≠ 0) →\n    ∃ S : Finset (NumberField.FinitePlace K),\n    (∀ w, w ∈ S ↔ ∃ i, w (t i) ≠ 1 ∨ w (t i - 1) < 1) ∧\n    Height.logHeight (fun b : Fin m → Fin 2 => ∏ i, ![t i, (1 : K)] (b i))\n      / (Module.finrank ℚ K : ℝ) / 2 ≤\n      (Real.log |(NumberField.discr K : ℝ)| + ∑ w ∈ S, Real.log (w.maximalIdeal.asIdeal.absNorm : ℝ))\n      / (Module.finrank ℚ K : ℝ) + (C (m,D) : ℝ)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L107-L166",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 56,
+        "module": "Conjectures.Erdos.Ms19SegreVojtaInput",
+        "file": "lean/Conjectures/Erdos/Ms19SegreVojtaInput.lean",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -46904,6 +47006,24 @@
             "route_source": "morton-silverman-1d"
           },
           {
+            "id": "L-erdos-ms19-contact-vector",
+            "zh": "式 (5) 联合接触位。对避开 0、1 的任意数域元组，将每项展开为三元组 (t,t−1,1)。证明坐标全非零，且每个有限位的边界接触等价于展开后有两坐标绝对值不同。",
+            "en": "Joint contact in (5). Expand each entry of a number-field tuple avoiding 0 and 1 into (t,t−1,1). Prove nonvanishing and identify contact at each finite place with unequal absolute values in the expansion.",
+            "route_source": "morton-silverman-1d"
+          },
+          {
+            "id": "L-erdos-ms19-count-extension",
+            "zh": "由点域到扩域。任意数域扩张 L/K，若 K 中避开 0、1 的元组满足式 (5)，证明在 L 中同一常数仍有效。接触素位联合计一次，保留两个绝对判别式。",
+            "en": "Extension in (5). For any number-field extension L/K transfer the bound for a tuple avoiding 0 and 1 with unchanged constant, counting joint contacts once and retaining both discriminants.",
+            "route_source": "morton-silverman-1d"
+          },
+          {
+            "id": "L-erdos-ms19-generated-field",
+            "zh": "式 (4) 点域。任意数域中避开 0、1 的元组可下降至坐标生成域。证明提升还原、仍生成全域、次数不增、坐标仍避开边界且所有有理多项式求值相容。",
+            "en": "Point field in (4). Descend a tuple avoiding 0 and 1 to the field generated by its entries. Prove recovery under inclusion, generation there, degree control, boundary avoidance and compatibility with all rational polynomial evaluations.",
+            "route_source": "morton-silverman-1d"
+          },
+          {
             "id": "L-erdos-ms19-height-lower",
             "zh": "引理 2 · 结式给出的反向高度界。对每个数域、d≥2、无公共几何零点的齐次对和每个射影点证明 dh(x)−h(fx)≤(2d−1)h(F)+log((2d)!)，包括极点和无穷远点，常数不依赖域。",
             "en": "Lemma 2 · Reverse height estimate by resultants. For every number field, d≥2, base-point-free homogeneous lift and rational projective point prove dh(x)−h(fx)≤(2d−1)h(F)+log((2d)!), uniformly including poles and infinity.",
@@ -46919,6 +47039,12 @@
             "id": "L-erdos-ms19-preperiodic-lang",
             "zh": "定理 1 式 (3) · 一维 Morton–Silverman 与动力 Lang。统一计算正整数 c(d,D)、B(d,D)，对所有次数≤D 的数域及所有 d≥2 次映射，有限前向轨道的有理点至多 B 个，每个无限轨道起点的规范高度严格大于 H_K(f)/(c dᴮ)。",
             "en": "Theorem 1 (3) · Morton–Silverman in dimension one and dynamical Lang. Compute c(d,D),B(d,D)>0 uniformly for all fields of degree ≤D and maps of degree d≥2. At most B rational points have finite orbit and each wandering point has canonical height strictly greater than H_K(f)/(c dᴮ).",
+            "route_source": "morton-silverman-1d"
+          },
+          {
+            "id": "L-erdos-ms19-segre-vojta-input",
+            "zh": "外部定理 A 的点域特化。每个 m,D≥1 计算常数和真例外集的方程次数上界。在次数≤D 且由元组生成的数域上，证明例外集外半个归一化 Segre 高度满足联合截断界。",
+            "en": "Point-field specialization of external Theorem A. For m,D≥1 compute a constant and degree cap for equations of a proper exceptional set. Bound half the normalized Segre height by discriminant, joint count and constant off this set over fields generated by the tuple of degree ≤D.",
             "route_source": "morton-silverman-1d"
           },
           {
