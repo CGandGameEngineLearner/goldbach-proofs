@@ -2,14 +2,14 @@
   "id": "L-erdos-p931-sublcm-deg5-6",
   "statement": "∀ (f g : Polynomial ℂ), f.natDegree = 5 → g.natDegree = 6 → ¬ (∀ z : ℂ, (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1) ↔ (g.eval z = -1 ∨ g.eval z = 0 ∨ g.eval z = 1))",
   "plain_statement": {
-    "zh": "Erdős #931 · 开放里程碑：消灭 (5, 6) 次 k=3 亚 LCM 多项式对",
-    "en": "Erdős #931 · Open milestone: eliminate (5, 6) degree pairs for k=3"
+    "zh": "Erdős #931 · 完整消灭 (5, 6) 次 k=3 亚 LCM 多项式对",
+    "en": "Erdős #931 · Complete elimination of (5, 6) degree pairs for k=3"
   },
   "brief": {
-    "zh": "ERD-931-F1（开放探索里程碑）。由临界因子主分歧缺陷不等式，(5, 6) 的全部可能解已收缩至无公共临界点、f^3 - f = c D_+^2 D_- (E₂ - E₁)(E₂ + 2E₁)(2E₂ + E₁) 且 deg E₁ ∈ {3, 4}；攻破此题可检验高次亚 LCM 的亏格/微分封闭机制。",
-    "en": "ERD-931-F1 (Open exploratory milestone). By the critical-factor master ramification inequality, any (5, 6) solution has zero common critical points, f^3 - f = c D_+^2 D_- (E₂ - E₁)(E₂ + 2E₁)(2E₂ + E₁), and deg E₁ ∈ {3, 4}; eliminating (5, 6) tests whether genus/differential obstructions scale into the high-ramification sub-LCM regime."
+    "zh": "ERD-931-S5。由主分歧缺陷不等式与普适下界 7L ≥ 2d₁+6 得 L = deg E₁ ∈ {3, 4}：L=4 由 (E₂+2E₁)(E₂-E₁) ∣ (f²-1) 8 行初等代数矛盾；L=3 中 f(0)=0 4 行导出 γ₀ = 3/4 ∉ {1/2, -1/4}，f(0)=±1 化为单参数 u ∈ ℂ* 后 (f²-1) mod (E₂+2E₁) 给出 3 个 Q[u] 多项式且精确 gcd ≡ 1。",
+    "en": "ERD-931-S5. The master ramification inequality and universal bound 7L ≥ 2d₁+6 force L = deg E₁ ∈ {3, 4}: L=4 is eliminated in 8 lines from (E₂+2E₁)(E₂-E₁) ∣ (f²-1); for L=3, f(0)=0 forces γ₀ = 3/4 ∉ {1/2, -1/4} in 4 lines, and f(0)=±1 reduces to a single parameter u ∈ ℂ* where the 3 remainder numerators of (f²-1) mod (E₂+2E₁) have exact Q[u]-GCD equal to 1."
   },
-  "program": "correlation",
+  "program": "foundation",
   "parallel": true,
   "source": "https://www.erdosproblems.com/931",
   "imports": []

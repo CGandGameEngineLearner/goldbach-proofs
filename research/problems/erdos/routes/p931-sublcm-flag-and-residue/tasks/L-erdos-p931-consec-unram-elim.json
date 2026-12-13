@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p931-consec-unram-elim",
+  "statement": "∀ (d : ℕ), 3 ≤ d → ∀ (f g : Polynomial ℂ), f.natDegree = d → g.natDegree = d + 1 → (∀ z : ℂ, (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1) ↔ (g.eval z = -1 ∨ g.eval z = 0 ∨ g.eval z = 1)) → ∀ (Z : Finset ℂ), (∀ z : ℂ, z ∈ Z ↔ (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1)) → d ≤ 5 * (3 * d - Z.card) + 5 ∧ Z.card < 3 * d",
+  "plain_statement": {
+    "zh": "Erdős #931 · 全部相邻高次族 (d, d+1) 的无分歧消灭与精确界 d ≤ 5 ram_f(Z) + 5",
+    "en": "Erdős #931 · Elimination of unramified consecutive-degree pairs (d, d+1) and bound d ≤ 5 ram_f(Z) + 5"
+  },
+  "brief": {
+    "zh": "ERD-931-S6。联立 u_{0,0} + 2 r_+(0) + r_-(0) = ram_f(Z) + 1 与 Vandermonde 关系 3 n_{0,0} = d - r_+(0) + r_-(0) 推出精确界 d ≤ 5 ram_f(Z) + 5；当 ram_f(Z) = 0 时迫使 d ≤ 5，结合 (3,4)、(4,5)、(5,6) 的消灭彻底清零全部无分歧相邻次数对。",
+    "en": "ERD-931-S6. Combining u_{0,0} + 2 r_+(0) + r_-(0) = ram_f(Z) + 1 with the Vandermonde identity 3 n_{0,0} = d - r_+(0) + r_-(0) proves d ≤ 5 ram_f(Z) + 5; when ram_f(Z) = 0 this forces d ≤ 5, eliminating all unramified consecutive-degree pairs via the (3,4), (4,5), and (5,6) closures."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/931",
+  "imports": []
+}
