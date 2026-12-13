@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "8305bf03775f07f2a25ef9eb0d6dbb834963a1e3",
+  "request_id": "general-threshold-reflection-coloring-20261209",
+  "parent": {
+    "id": "L-goldbach-red-team-a-hecke-progression-moments",
+    "statement_sha256": "89f85efe7a5be67e2cabeb5e8ec654e433ce72a39c07fc60f9f1bfb588eac025"
+  },
+  "motivation": {
+    "zh": "从 TH-8004 中提取可复用的组合输入。任意固定的实值系数决定两个嵌套阈值族，一个反射互斥子集同时控制它们在所有素数同余窗口中的偏差。",
+    "en": "Isolate a reusable combinatorial input for TH-8004. Any fixed sequence of real coefficients gives two nested threshold families. One reflection-free subset controls their discrepancies in every prime congruence window."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-general-threshold-reflection-coloring",
+      "statement": "∀ z : ℕ → ℝ,\n  ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n    ∀ E : Finset ℕ, E ⊆ Finset.range (n + 1) →\n      ∃ U : Finset ℕ, U ⊆ E ∧ (∀ p ∈ U, n - p ∉ U) ∧\n        ∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n          let P := (Finset.Icc l u).filter (fun p => p % q = r)\n          let A := E ∩ P\n          let err := |2 * ((U ∩ P).card : ℝ) - (A.card : ℝ)|\n          err ≤ C * (n : ℝ) ^ (1 / 4 : ℝ) ∧\n            ((∀ p ∈ E, Nat.Prime p) →\n              let D := C * (n : ℝ) ^ (1 / 4 : ℝ) / Real.log (n : ℝ) ^ (1 / 8 : ℝ)\n              ∀ t : ℝ, 0 ≤ t →\n                let Aneg := A.filter (fun p => z p < 0 ∧ t ≤ |z p|)\n                let Apos := A.filter (fun p => 0 ≤ z p ∧ t ≤ |z p|)\n                |2 * ((U ∩ Aneg).card : ℝ) - (Aneg.card : ℝ)| ≤ D ∧\n                  |2 * ((U ∩ Apos).card : ℝ) - (Apos.card : ℝ)| ≤ D)",
+      "plain_statement": {
+        "zh": "固定任意 z : ℕ → ℝ。存在 C > 0 和自然数 N₀ ≥ 4，使每个偶数 n ≥ N₀ 和每个 E ⊆ {0,…,n} 都有 U ⊆ E 满足 p ∈ U ⇒ n−p ∉ U。对任意自然数 0 ≤ l ≤ u ≤ n、q > 0、r < q，令 P = {p ∈ [l,u] : p mod q = r}、A = E ∩ P、d(B) = |2·#(U ∩ B)−#B|。同一个 U 满足所有窗口的 d(A) ≤ C n^(1/4)。若 E 全由素数组成，则对每个实数 t ≥ 0，A 中 z(p) < 0 且 |z(p)| ≥ t 的子集与 z(p) ≥ 0 且 |z(p)| ≥ t 的子集，各自的 d 均至多 C n^(1/4)/(log n)^(1/8)。C、N₀ 可依赖 z；U 可依赖 z、n、E。",
+        "en": "Fix any z : ℕ → ℝ. There exist C > 0 and a natural N₀ ≥ 4 such that every even n ≥ N₀ and every E ⊆ {0,…,n} admit U ⊆ E with n−p ∉ U for every p ∈ U. For natural 0 ≤ l ≤ u ≤ n, q > 0 and r < q, set P = {p in [l,u] : p mod q = r}, A = E ∩ P and d(B) = |2·#(U ∩ B)−#B|. The same U satisfies d(A) ≤ C n^(1/4) for all windows. If every element of E is prime, then for every real t ≥ 0 each of {p in A : z(p) < 0, |z(p)| ≥ t} and {p in A : z(p) ≥ 0, |z(p)| ≥ t} has d at most C n^(1/4)/(log n)^(1/8). C and N₀ may depend on z, and U may depend on z, n and E."
+      },
+      "brief": {
+        "zh": "取 z 恒为零、t = 0，非负类就是整个窗口，恢复已核验的反射几何计数界。对一般 z，依系数绝对值排序后，每个符号类的阈值集合都是前缀（同值同时纳入）。同一 U 要控制这些前缀与所有同余窗口的交。Matoušek–Spencer (1996) 引理 5.3 给出稀疏集合上普通等差数列的部分染色界；逐个阈值调用会产生不同的染色。本题将该同时性作为可单独核验的要求。它给 theta-reflection 路线提供组合输入；加权的增长阶 Hecke 矩还需要独立的系数估计。",
+        "en": "Taking z identically zero and t = 0 recovers the verified reflected count bound, since the nonnegative class then fills each window. For general z, each sign class gives prefixes in decreasing order of |z|, with ties retained together. A single U must control their intersections with all congruence windows. Lemma 5.3 of Matoušek–Spencer (1996) gives a partial coloring for ordinary arithmetic progressions on sparse sets; separate applications at each threshold can select different colorings. The new task makes the common coloring independently checkable. It supplies a combinatorial input to theta-reflection. Weighted Hecke moments of growing order still require a separate coefficient estimate."
+      },
+      "source": "https://math.nyu.edu/~spencer/papers/matousek.pdf",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-red-team-a-geometry-progression-shadow"
+      ],
+      "route": "threshold-reflection-coloring"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-general-threshold-reflection-coloring"
+      ],
+      "output": "L-goldbach-red-team-a-hecke-progression-moments",
+      "explanation": {
+        "zh": "把 z 取为父题定义的归一化 Hecke 系数，便得到同一个 U 在全部窗口的正、负系数各水平集上的计数界。要从这些界控制父题的加权增长阶矩，还需限制系数幂在相关范围的变差或控制其尾部。",
+        "en": "Specializing z to the parent's normalized Hecke coefficients gives one U with simultaneous bounds on both signs' level sets in every window. Passing to its weighted moments of growing order still requires a bound on the variation of the coefficient powers or on their tails."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "此路线提出一条无条件组合引理，供 theta-reflection 路线调用。任意系数函数上的结论可独立按其冻结声明验收。",
+    "en": "This route proposes an unconditional combinatorial lemma for theta-reflection. Its arbitrary-coefficient statement admits independent verification."
+  }
+}

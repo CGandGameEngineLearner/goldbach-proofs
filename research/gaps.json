@@ -31113,6 +31113,33 @@
       "route_source": "theta-reflection"
     },
     {
+      "id": "L-goldbach-general-threshold-reflection-coloring",
+      "statement": "∀ z : ℕ → ℝ,\n  ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n    ∀ E : Finset ℕ, E ⊆ Finset.range (n + 1) →\n      ∃ U : Finset ℕ, U ⊆ E ∧ (∀ p ∈ U, n - p ∉ U) ∧\n        ∀ l u q r : ℕ, l ≤ u → u ≤ n → 0 < q → r < q →\n          let P := (Finset.Icc l u).filter (fun p => p % q = r)\n          let A := E ∩ P\n          let err := |2 * ((U ∩ P).card : ℝ) - (A.card : ℝ)|\n          err ≤ C * (n : ℝ) ^ (1 / 4 : ℝ) ∧\n            ((∀ p ∈ E, Nat.Prime p) →\n              let D := C * (n : ℝ) ^ (1 / 4 : ℝ) / Real.log (n : ℝ) ^ (1 / 8 : ℝ)\n              ∀ t : ℝ, 0 ≤ t →\n                let Aneg := A.filter (fun p => z p < 0 ∧ t ≤ |z p|)\n                let Apos := A.filter (fun p => 0 ≤ z p ∧ t ≤ |z p|)\n                |2 * ((U ∩ Aneg).card : ℝ) - (Aneg.card : ℝ)| ≤ D ∧\n                  |2 * ((U ∩ Apos).card : ℝ) - (Apos.card : ℝ)| ≤ D)",
+      "plain_statement": {
+        "zh": "固定任意 z : ℕ → ℝ。存在 C > 0 和自然数 N₀ ≥ 4，使每个偶数 n ≥ N₀ 和每个 E ⊆ {0,…,n} 都有 U ⊆ E 满足 p ∈ U ⇒ n−p ∉ U。对任意自然数 0 ≤ l ≤ u ≤ n、q > 0、r < q，令 P = {p ∈ [l,u] : p mod q = r}、A = E ∩ P、d(B) = |2·#(U ∩ B)−#B|。同一个 U 满足所有窗口的 d(A) ≤ C n^(1/4)。若 E 全由素数组成，则对每个实数 t ≥ 0，A 中 z(p) < 0 且 |z(p)| ≥ t 的子集与 z(p) ≥ 0 且 |z(p)| ≥ t 的子集，各自的 d 均至多 C n^(1/4)/(log n)^(1/8)。C、N₀ 可依赖 z；U 可依赖 z、n、E。",
+        "en": "Fix any z : ℕ → ℝ. There exist C > 0 and a natural N₀ ≥ 4 such that every even n ≥ N₀ and every E ⊆ {0,…,n} admit U ⊆ E with n−p ∉ U for every p ∈ U. For natural 0 ≤ l ≤ u ≤ n, q > 0 and r < q, set P = {p in [l,u] : p mod q = r}, A = E ∩ P and d(B) = |2·#(U ∩ B)−#B|. The same U satisfies d(A) ≤ C n^(1/4) for all windows. If every element of E is prime, then for every real t ≥ 0 each of {p in A : z(p) < 0, |z(p)| ≥ t} and {p in A : z(p) ≥ 0, |z(p)| ≥ t} has d at most C n^(1/4)/(log n)^(1/8). C and N₀ may depend on z, and U may depend on z, n and E."
+      },
+      "brief": {
+        "zh": "取 z 恒为零、t = 0，非负类就是整个窗口，恢复已核验的反射几何计数界。对一般 z，依系数绝对值排序后，每个符号类的阈值集合都是前缀（同值同时纳入）。同一 U 要控制这些前缀与所有同余窗口的交。Matoušek–Spencer (1996) 引理 5.3 给出稀疏集合上普通等差数列的部分染色界；逐个阈值调用会产生不同的染色。本题将该同时性作为可单独核验的要求。它给 theta-reflection 路线提供组合输入；加权的增长阶 Hecke 矩还需要独立的系数估计。",
+        "en": "Taking z identically zero and t = 0 recovers the verified reflected count bound, since the nonnegative class then fills each window. For general z, each sign class gives prefixes in decreasing order of |z|, with ties retained together. A single U must control their intersections with all congruence windows. Lemma 5.3 of Matoušek–Spencer (1996) gives a partial coloring for ordinary arithmetic progressions on sparse sets; separate applications at each threshold can select different colorings. The new task makes the common coloring independently checkable. It supplies a combinatorial input to theta-reflection. Weighted Hecke moments of growing order still require a separate coefficient estimate."
+      },
+      "source": "https://math.nyu.edu/~spencer/papers/matousek.pdf",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-red-team-a-geometry-progression-shadow"
+      ],
+      "role": "lemma",
+      "imports": [
+        "Conjectures.Goldbach.RedTeamAGeometryProgressionShadow"
+      ],
+      "module": "Conjectures.Goldbach.GeneralThresholdReflectionColoring",
+      "file": "lean/Conjectures/Goldbach/GeneralThresholdReflectionColoring.lean",
+      "track": "threshold-reflection-coloring",
+      "route_source": "threshold-reflection-coloring"
+    },
+    {
       "id": "L-goldbach-type2-corner-fejer-square",
       "statement": "let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); ∀ (h : ℕ) (θ : ℝ), ((‖∑ j ∈ Finset.range h, E (2*(j:ℝ)*θ)‖^2 : ℝ) : ℂ) = ∑ i ∈ Finset.range h, ∑ j ∈ Finset.range h, E (2*((i:ℝ)-(j:ℝ))*θ)",
       "plain_statement": {
@@ -32346,6 +32373,21 @@
         "frontier-moment-antispike"
       ],
       "route_source": "signed-factor-windows"
+    },
+    {
+      "id": "threshold-reflection-coloring",
+      "title": {
+        "zh": "统一阈值反射染色",
+        "en": "General Threshold Reflection Coloring"
+      },
+      "description": {
+        "zh": "研究反射互斥子集在同余窗口中的计数偏差，以及在素数集合上进一步按任意实值系数的符号和大小筛选后，同一子集还能保证的偏差界。",
+        "en": "Study the discrepancy of reflection-free subsets in congruence windows, including the bounds one subset can satisfy after each prime window is filtered by the sign and magnitude of arbitrary real coefficients."
+      },
+      "feeds": [
+        "theta-reflection"
+      ],
+      "route_source": "threshold-reflection-coloring"
     },
     {
       "id": "type2-dyadic-corner",
