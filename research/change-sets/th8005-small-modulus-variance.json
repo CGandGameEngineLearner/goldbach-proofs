@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "399df3b05dafebf3ca5416b865f05cf5a212daba",
+  "request_id": "th8005-small-modulus-variance-v1",
+  "parent": {
+    "id": "L-goldbach-red-team-b-hecke-sign-fiber-variance",
+    "statement_sha256": "6ac850e5230c3806fbfc258f1cae6299cc39b3abee6f1020310f8f693654dd68"
+  },
+  "motivation": {
+    "zh": "TH-8005 在大模数区间上使用精确的剩余类长度。此提案把解析问题分为全局符号偏差和单个小模数区间上的中心化方差，两者都只在终点 n 取值。",
+    "en": "TH-8005 uses exact class sizes at large moduli. This proposal separates global sign bias from centered variance over one small-modulus interval. Both estimates use only the endpoint n."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-delta-sign-global-bias",
+      "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let w := fun p : ℕ =>\n      if Nat.Prime p then (if 0 ≤ tau p then Real.log p else -Real.log p) else 0\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      |∑ p ∈ Finset.range (n+1), w p| ≤ C*(n:ℝ)/(Real.log n)^2",
+      "plain_statement": {
+        "zh": "新路线 · Theta 反射 · TH-8010 · 控制 Δ 素数系数符号的全局对数加权偏差",
+        "en": "Theta reflection · TH-8010 · Bound the global log-weighted sign bias of Delta at primes"
+      },
+      "brief": {
+        "zh": "取 τ 为 Ramanujan Δ 函数的傅里叶系数。若 τ(p) ≥ 0，素数 p 的权为 log p，否则为 −log p。其余整数权为零。设 T(n) 为截至 n（含 n）的权重之和。求常数 C > 0 与 N₀ ≥ 4，使每个偶数 n ≥ N₀ 满足 |T(n)| ≤ C n/(log n)²。此题只控制全局和。TH-8011 单独处理剩余类间的波动。",
+        "en": "Let τ be the Fourier coefficients of Ramanujan’s Delta function. Give each prime p weight log p if τ(p) ≥ 0 and −log p otherwise. All other weights are zero. Let T(n) be the sum through n inclusive. Find C > 0 and N₀ ≥ 4 such that |T(n)| ≤ C n/(log n)² for every even n ≥ N₀. TH-8011 addresses the separate variation across residue classes."
+      },
+      "source": "https://arxiv.org/abs/2002.10450v5",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "theta-reflection",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-delta-sign-centered-band",
+      "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let w := fun p : ℕ =>\n      if Nat.Prime p then (if 0 ≤ tau p then Real.log p else -Real.log p) else 0\n    let F := fun (n d r : ℕ) => (Finset.range (n+1)).filter (fun k => k % d = r)\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      let R : ℕ := ⌈(Real.log n)^4 * Real.log (Real.log n)⌉₊\n      let T := ∑ p ∈ Finset.range (n+1), w p\n      (∑ d ∈ Finset.Ioc R (2*R), ∑ r ∈ Finset.range d,\n        ((∑ p ∈ F n d r, w p) -\n          (if Nat.Coprime r d then T/(d.totient:ℝ) else 0))^2)\n        ≤ C*(n:ℝ)^2/(Real.log n)^4",
+      "plain_statement": {
+        "zh": "新路线 · Theta 反射 · TH-8011 · 在单个小模数区间估计 Δ 符号和的中心化方差",
+        "en": "Theta reflection · TH-8011 · Bound the centered variance of Delta signs on one small-modulus interval"
+      },
+      "brief": {
+        "zh": "令 w(p) 在 τ(p) ≥ 0 的素数上为 log p，在 τ(p) < 0 的素数上为 −log p，其他整数上为零。取 T(n) = ∑_{p≤n} w(p)，R = ⌈(log n)⁴ log log n⌉。对 R < d ≤ 2R 及 0 ≤ r < d，计算截至 n 的 r 模 d 类权重和。若 (r,d)=1 则减去 T(n)/φ(d)，否则减去零。求 C > 0 与 N₀ ≥ 4，使对每个偶数 n ≥ N₀，这些差的平方总和至多为 C n²/(log n)⁴。T(n) 包括整除 d 的素数，且无须假设 TH-8010。",
+        "en": "Use w(p) = log p at primes with τ(p) ≥ 0 and −log p at primes with τ(p) < 0, with zero weight elsewhere. Put T(n) = ∑_{p≤n} w(p) and R = ⌈(log n)⁴ log log n⌉. For R < d ≤ 2R and 0 ≤ r < d, sum the weights through n in class r modulo d. Subtract T(n)/φ(d) when (r,d) = 1 and zero otherwise. Find C > 0 and N₀ ≥ 4 such that the sum of the squared differences is at most C n²/(log n)⁴ for every even n ≥ N₀. T(n) includes primes dividing d. No bound on T(n) is assumed."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/399df3b05dafebf3ca5416b865f05cf5a212daba/research/problems/goldbach/routes/theta-reflection/tasks/L-goldbach-red-team-b-hecke-sign-fiber-variance.json",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "theta-reflection",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-delta-sign-variance-transfer",
+      "statement": "(by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let w := fun p : ℕ =>\n      if Nat.Prime p then (if 0 ≤ tau p then Real.log p else -Real.log p) else 0\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      |∑ p ∈ Finset.range (n+1), w p| ≤ C*(n:ℝ)/(Real.log n)^2) → (by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let w := fun p : ℕ =>\n      if Nat.Prime p then (if 0 ≤ tau p then Real.log p else -Real.log p) else 0\n    let F := fun (n d r : ℕ) => (Finset.range (n+1)).filter (fun k => k % d = r)\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      let R : ℕ := ⌈(Real.log n)^4 * Real.log (Real.log n)⌉₊\n      let T := ∑ p ∈ Finset.range (n+1), w p\n      (∑ d ∈ Finset.Ioc R (2*R), ∑ r ∈ Finset.range d,\n        ((∑ p ∈ F n d r, w p) -\n          (if Nat.Coprime r d then T/(d.totient:ℝ) else 0))^2)\n        ≤ C*(n:ℝ)^2/(Real.log n)^4) → (by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let w := fun p : ℕ =>\n      if Nat.Prime p then (if 0 ≤ tau p then Real.log p else -Real.log p) else 0\n    let F := fun (n q r : ℕ) => (Finset.range (n+1)).filter (fun k => k%q=r)\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      let Q := n/(Nat.log 2 n)^8\n      (∑ q ∈ Finset.Ioc Q (2*Q), ∑ r ∈ Finset.range q,\n        (∑ p ∈ F n q r, w p)^2/((F n q r).card:ℝ))\n          ≤ C*(n:ℝ)*(Q:ℝ)/(Real.log n)^4)",
+      "plain_statement": {
+        "zh": "新路线 · Theta 反射 · TH-8012 · 由全局符号偏差和单个小模数区间的中心化方差推出 TH-8005",
+        "en": "Theta reflection · TH-8012 · Deduce TH-8005 from global sign bias and one centered variance bound"
+      },
+      "brief": {
+        "zh": "假设 TH-8010 和 TH-8011 各自成立，允许常数和起点不同。证明 TH-8005 的原命题。对每个充分大的偶数 n，令 Q = ⌊n/⌊log₂ n⌋⁸⌋。在 Q < q ≤ 2Q 上，对每个剩余类将有符号权重和的平方除以该类在 0 到 n 中的实际整数个数，再求总和，得到 O(nQ/(log n)⁴)。两个估计均为此蕴含式的显式前提。",
+        "en": "Assume TH-8010 and TH-8011 with independent constants and starting points. Prove the original TH-8005 conclusion. For each sufficiently large even n put Q = ⌊n/⌊log₂ n⌋⁸⌋. Over Q < q ≤ 2Q, divide each squared signed class sum by the actual number of integers from 0 to n in that class and bound the total by O(nQ/(log n)⁴). The two estimates are explicit hypotheses of this implication."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/399df3b05dafebf3ca5416b865f05cf5a212daba/research/problems/goldbach/routes/theta-reflection/tasks/L-goldbach-red-team-b-hecke-sign-fiber-variance.json",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [
+        "L-goldbach-coset-block-energy-rate"
+      ],
+      "route": "theta-reflection",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "sufficient_reduction",
+      "inputs": [
+        "L-goldbach-delta-sign-global-bias",
+        "L-goldbach-delta-sign-centered-band"
+      ],
+      "output": "L-goldbach-red-team-b-hecke-sign-fiber-variance",
+      "bridge": "L-goldbach-delta-sign-variance-transfer",
+      "explanation": {
+        "zh": "TH-8012 把 TH-8010 和 TH-8011 作为两个独立前提，结论逐字采用 TH-8005 的冻结命题。两项素数估计仍待证明。",
+        "en": "TH-8012 takes TH-8010 and TH-8011 as separate premises and concludes the frozen TH-8005 statement verbatim. Both prime estimates remain open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "沿用 theta-reflection 路线。TH-8007 和 TH-8008 分别研究短位移与长位移。TH-8009 控制各小模数的所有前缀。这里的两个新估计只涉及全局和以及一个模数区间上的均方。可独立核验条件蕴含式，无须预先解决这两个估计。",
+    "en": "This alternative on theta-reflection keeps TH-8007 and TH-8008 for short and long displacements and TH-8009 for uniform prefix bounds. The proposed estimates concern a global sum and a mean square over one interval of moduli. The conditional implication can be checked independently of either estimate."
+  }
+}

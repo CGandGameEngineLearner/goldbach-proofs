@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-delta-sign-centered-band",
+  "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let w := fun p : ℕ =>\n      if Nat.Prime p then (if 0 ≤ tau p then Real.log p else -Real.log p) else 0\n    let F := fun (n d r : ℕ) => (Finset.range (n+1)).filter (fun k => k % d = r)\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      let R : ℕ := ⌈(Real.log n)^4 * Real.log (Real.log n)⌉₊\n      let T := ∑ p ∈ Finset.range (n+1), w p\n      (∑ d ∈ Finset.Ioc R (2*R), ∑ r ∈ Finset.range d,\n        ((∑ p ∈ F n d r, w p) -\n          (if Nat.Coprime r d then T/(d.totient:ℝ) else 0))^2)\n        ≤ C*(n:ℝ)^2/(Real.log n)^4",
+  "plain_statement": {
+    "zh": "新路线 · Theta 反射 · TH-8011 · 在单个小模数区间估计 Δ 符号和的中心化方差",
+    "en": "Theta reflection · TH-8011 · Bound the centered variance of Delta signs on one small-modulus interval"
+  },
+  "brief": {
+    "zh": "令 w(p) 在 τ(p) ≥ 0 的素数上为 log p，在 τ(p) < 0 的素数上为 −log p，其他整数上为零。取 T(n) = ∑_{p≤n} w(p)，R = ⌈(log n)⁴ log log n⌉。对 R < d ≤ 2R 及 0 ≤ r < d，计算截至 n 的 r 模 d 类权重和。若 (r,d)=1 则减去 T(n)/φ(d)，否则减去零。求 C > 0 与 N₀ ≥ 4，使对每个偶数 n ≥ N₀，这些差的平方总和至多为 C n²/(log n)⁴。T(n) 包括整除 d 的素数，且无须假设 TH-8010。",
+    "en": "Use w(p) = log p at primes with τ(p) ≥ 0 and −log p at primes with τ(p) < 0, with zero weight elsewhere. Put T(n) = ∑_{p≤n} w(p) and R = ⌈(log n)⁴ log log n⌉. For R < d ≤ 2R and 0 ≤ r < d, sum the weights through n in class r modulo d. Subtract T(n)/φ(d) when (r,d) = 1 and zero otherwise. Find C > 0 and N₀ ≥ 4 such that the sum of the squared differences is at most C n²/(log n)⁴ for every even n ≥ N₀. T(n) includes primes dividing d. No bound on T(n) is assumed."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/399df3b05dafebf3ca5416b865f05cf5a212daba/research/problems/goldbach/routes/theta-reflection/tasks/L-goldbach-red-team-b-hecke-sign-fiber-variance.json",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": []
+}
