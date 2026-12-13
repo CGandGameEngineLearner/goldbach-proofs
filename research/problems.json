@@ -34416,8 +34416,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 56,
-        "module": "Conjectures.Erdos.MerelEndomorphismRank",
         "file": "lean/Conjectures/Erdos/MerelEndomorphismRank.lean",
+        "module": "Conjectures.Erdos.MerelEndomorphismRank",
         "track": "all-g-merel",
         "route_source": "all-g-merel"
       },
@@ -34689,8 +34689,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.MerelMaximalWeil",
         "file": "lean/Conjectures/Erdos/MerelMaximalWeil.lean",
+        "module": "Conjectures.Erdos.MerelMaximalWeil",
         "track": "all-g-merel",
         "route_source": "all-g-merel"
       },
@@ -35044,8 +35044,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 56,
-        "module": "Conjectures.Erdos.MerelSimpleStableCyclic",
         "file": "lean/Conjectures/Erdos/MerelSimpleStableCyclic.lean",
+        "module": "Conjectures.Erdos.MerelSimpleStableCyclic",
         "track": "all-g-merel",
         "route_source": "all-g-merel"
       },
@@ -36391,6 +36391,35 @@
         "route_source": "morton-silverman-1d"
       },
       {
+        "id": "L-erdos-ms19-field-cost",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ b H : ℝ, 1 ≤ b → 1 ≤ H → ∀ T : Finset K,\n    (∀ x ∈ T, Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ b * H) →\n    let E := IntermediateField.adjoin ℚ (T : Set K)\n    let L := (D : ℝ) * (b + 2 * Real.log (D + 1)) + Real.log (D + 1)\n    let C := ((D : ℝ) - 1) * (Real.log 2 + 2 * (D + 1) * L)\n    0 ≤ C ∧ Real.log |(NumberField.discr E : ℝ)| / (Module.finrank ℚ E : ℝ) ≤ C * H",
+        "plain_statement": {
+          "zh": "引理 3 · 生成域判别式。数域 K 次数至多 D，b,H≥1。任意有限 T⊂K 的各元素绝对对数高度若至多 bH，证明 E=ℚ(T) 的归一化对数判别式至多 C(D,b)H，与集合大小无关。 短生成组逐项乘非零整数仍分离嵌入。复用 Skolem 整元组定理，取 k=D 和 R=exp(2DbH)。展开对数并用 3log D≤4log(D+1) 比较常数。旧 MS19 定理将本原元及判别式估计作为参数。不得对冗余基域 K 收费。",
+          "en": "Lemma 3 · Field discriminant. For degree ≤D, b,H≥1 and finite T of absolute logarithmic heights ≤bH, bound the normalized log discriminant of ℚ(T) by the explicit C(D,b)H independently of |T|."
+        },
+        "brief": {
+          "zh": "论文证明补全，算术动力系统。短生成组逐项乘非零整数仍分离嵌入。复用 Skolem 整元组定理，取 k=D 和 R=exp(2DbH)。展开对数并用 3log D≤4log(D+1) 比较常数。旧 MS19 定理将本原元及判别式估计作为参数。不得对冗余基域 K 收费。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-ms19-short-generators, L-erdos-ms19-height-denominator, L-erdos-skolem-tuple-discriminant → L-erdos-ms19-field-cost → L-erdos-ms19-small-points\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §3 Lemma 3 p.5 → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L286-L319\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=5\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L131-L155\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L27-L35\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/MainAssembly.lean#L259-L290\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L468-L490\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L159-L168\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cb7a1ac6f393973db1033722edb9914c8878828e/lean/Conjectures/Erdos/Ms19MahlerVandermondeDiscriminantAndNorthcottCount.lean#L89-L374\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/2082859486f7f4e5279cd3ccba57afbb35ef0072/lean/Conjectures/Erdos/SkolemTupleDiscriminant.lean#L117-L180\nMathlib · NumberField.discr\nlean/Conjectures/Erdos/Ms19FieldCost.lean\nimport Mathlib\nimport Conjectures.Erdos.SkolemTupleDiscriminant\ntheorem Conjectures.Erdos.Ms19FieldCost : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ b H : ℝ, 1 ≤ b → 1 ≤ H → ∀ T : Finset K,\n    (∀ x ∈ T, Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ b * H) →\n    let E := IntermediateField.adjoin ℚ (T : Set K)\n    let L := (D : ℝ) * (b + 2 * Real.log (D + 1)) + Real.log (D + 1)\n    let C := ((D : ℝ) - 1) * (Real.log 2 + 2 * (D + 1) * L)\n    0 ≤ C ∧ Real.log |(NumberField.discr E : ℝ)| / (Module.finrank ℚ E : ℝ) ≤ C * H\n)",
+          "en": "Arithmetic dynamics, complete the paper proof. Scale each short generator by its own positive integer. Apply the Skolem tuple bound with k=D, R=exp(2DbH). Expand logs and use 3log D≤4log(D+1). The previous abstract MS19 statement assumes primitive and discriminant estimates. Charge only the generated field. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-ms19-short-generators, L-erdos-ms19-height-denominator, L-erdos-skolem-tuple-discriminant → L-erdos-ms19-field-cost → L-erdos-ms19-small-points\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §3 Lemma 3 p.5 → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L286-L319\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=5\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L131-L155\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L27-L35\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/MainAssembly.lean#L259-L290\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L468-L490\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L159-L168\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cb7a1ac6f393973db1033722edb9914c8878828e/lean/Conjectures/Erdos/Ms19MahlerVandermondeDiscriminantAndNorthcottCount.lean#L89-L374\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/2082859486f7f4e5279cd3ccba57afbb35ef0072/lean/Conjectures/Erdos/SkolemTupleDiscriminant.lean#L117-L180\nMathlib · NumberField.discr\nlean/Conjectures/Erdos/Ms19FieldCost.lean\nimport Mathlib\nimport Conjectures.Erdos.SkolemTupleDiscriminant\ntheorem Conjectures.Erdos.Ms19FieldCost : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ b H : ℝ, 1 ≤ b → 1 ≤ H → ∀ T : Finset K,\n    (∀ x ∈ T, Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ b * H) →\n    let E := IntermediateField.adjoin ℚ (T : Set K)\n    let L := (D : ℝ) * (b + 2 * Real.log (D + 1)) + Real.log (D + 1)\n    let C := ((D : ℝ) - 1) * (Real.log 2 + 2 * (D + 1) * L)\n    0 ≤ C ∧ Real.log |(NumberField.discr E : ℝ)| / (Module.finrank ℚ E : ℝ) ≤ C * H\n)"
+        },
+        "depends_on": [
+          "L-erdos-ms19-short-generators",
+          "L-erdos-ms19-height-denominator",
+          "L-erdos-skolem-tuple-discriminant"
+        ],
+        "imports": [
+          "Conjectures.Erdos.SkolemTupleDiscriminant"
+        ],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L286-L319",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 20,
+        "module": "Conjectures.Erdos.Ms19FieldCost",
+        "file": "lean/Conjectures/Erdos/Ms19FieldCost.lean",
+        "track": "morton-silverman-1d",
+        "route_source": "morton-silverman-1d"
+      },
+      {
         "id": "L-erdos-ms19-generated-field",
         "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (m : ℕ) (t : Fin m → K), (∀ i, t i ≠ 0 ∧ t i ≠ 1) →\n    let F := IntermediateField.adjoin ℚ (Set.range t)\n    ∃ u : Fin m → F, (∀ i, (u i : K) = t i) ∧ (∀ i, u i ≠ 0 ∧ u i ≠ 1) ∧\n      IntermediateField.adjoin ℚ (Set.range u) = ⊤ ∧ Module.finrank ℚ F ≤ Module.finrank ℚ K ∧\n      (∀ P : MvPolynomial (Fin m) ℚ, (MvPolynomial.aeval u P : K) = MvPolynomial.aeval t P)",
         "plain_statement": {
@@ -36410,6 +36439,29 @@
         "points_base": 18,
         "file": "lean/Conjectures/Erdos/Ms19GeneratedField.lean",
         "module": "Conjectures.Erdos.Ms19GeneratedField",
+        "track": "morton-silverman-1d",
+        "route_source": "morton-silverman-1d"
+      },
+      {
+        "id": "L-erdos-ms19-height-denominator",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ M : ℝ, 0 ≤ M → ∀ x : K,\n    Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ M →\n    ∃ n : ℕ, 1 ≤ n ∧ (n : ℝ) ≤ Real.exp (D * M) ∧\n      IsIntegral ℤ ((n : K) * x) ∧\n      ∀ σ : K →ₐ[ℚ] ℂ, ‖σ ((n : K) * x)‖ ≤ Real.exp (2 * D * M)",
+        "plain_statement": {
+          "zh": "引理 3 · 清分母。设数域 K 的次数至多 D，x 的绝对对数高度至多 M≥0。求正整数 n≤exp(DM)，使 nx 为代数整数，并且它的每个复共轭的模都至多 exp(2DM)。 将论文对本原元的清分母步骤用于每个输入。可取分母理想的绝对范数，先由有限处控制该范数并证明整性，再由无穷处控制单个共轭。也可证明原文所用 Mahler 公式。零元取 n=1。",
+          "en": "Lemma 3 · Denominators. For x of absolute logarithmic height ≤M in a number field of degree ≤D, find a positive integer n≤exp(DM) making nx integral with every conjugate bounded by exp(2DM)."
+        },
+        "brief": {
+          "zh": "论文证明补全，算术动力系统。将论文对本原元的清分母步骤用于每个输入。可取分母理想的绝对范数，先由有限处控制该范数并证明整性，再由无穷处控制单个共轭。也可证明原文所用 Mahler 公式。零元取 n=1。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ms19-height-denominator → L-erdos-ms19-field-cost\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §3 Lemma 3 p.5 → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L286-L319\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=5\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L131-L155\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L27-L35\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/MainAssembly.lean#L259-L290\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L468-L490\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L159-L168\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cb7a1ac6f393973db1033722edb9914c8878828e/lean/Conjectures/Erdos/Ms19MahlerVandermondeDiscriminantAndNorthcottCount.lean#L89-L374\nMathlib · Height.logHeight₁_eq_logHeight\nlean/Conjectures/Erdos/Ms19HeightDenominator.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19HeightDenominator : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ M : ℝ, 0 ≤ M → ∀ x : K,\n    Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ M →\n    ∃ n : ℕ, 1 ≤ n ∧ (n : ℝ) ≤ Real.exp (D * M) ∧\n      IsIntegral ℤ ((n : K) * x) ∧\n      ∀ σ : K →ₐ[ℚ] ℂ, ‖σ ((n : K) * x)‖ ≤ Real.exp (2 * D * M)\n)",
+          "en": "Arithmetic dynamics, complete the paper proof. Apply the denominator step to each generator. Bound the norm of its denominator ideal by the finite height factors, prove it clears denominators, then use the infinite factors for each conjugate. Alternatively prove the Mahler formula. Take n=1 at zero. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ms19-height-denominator → L-erdos-ms19-field-cost\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §3 Lemma 3 p.5 → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L286-L319\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=5\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L131-L155\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L27-L35\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/MainAssembly.lean#L259-L290\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L468-L490\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L159-L168\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cb7a1ac6f393973db1033722edb9914c8878828e/lean/Conjectures/Erdos/Ms19MahlerVandermondeDiscriminantAndNorthcottCount.lean#L89-L374\nMathlib · Height.logHeight₁_eq_logHeight\nlean/Conjectures/Erdos/Ms19HeightDenominator.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19HeightDenominator : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ M : ℝ, 0 ≤ M → ∀ x : K,\n    Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ M →\n    ∃ n : ℕ, 1 ≤ n ∧ (n : ℝ) ≤ Real.exp (D * M) ∧\n      IsIntegral ℤ ((n : K) * x) ∧\n      ∀ σ : K →ₐ[ℚ] ℂ, ‖σ ((n : K) * x)‖ ≤ Real.exp (2 * D * M)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L286-L319",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.Ms19HeightDenominator",
+        "file": "lean/Conjectures/Erdos/Ms19HeightDenominator.lean",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -36508,6 +36560,29 @@
         "points_base": 56,
         "file": "lean/Conjectures/Erdos/Ms19SegreVojtaInput.lean",
         "module": "Conjectures.Erdos.Ms19SegreVojtaInput",
+        "track": "morton-silverman-1d",
+        "route_source": "morton-silverman-1d"
+      },
+      {
+        "id": "L-erdos-ms19-short-generators",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ M : ℝ, 0 ≤ M → ∀ T : Finset K,\n    (∀ x ∈ T, Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ M) →\n    let E := IntermediateField.adjoin ℚ (T : Set K)\n    ∃ y : Fin D → E,\n      (∀ i, (y i : K) ∈ T ∨ y i = 0) ∧\n      (∀ i, Height.logHeight₁ (y i) / (Module.finrank ℚ E : ℝ) ≤ M) ∧\n      Function.Injective (fun σ : E →ₐ[ℚ] ℂ => fun i => σ (y i))",
+        "plain_statement": {
+          "zh": "引理 3 · 短生成组。设数域 K 次数至多 D，有限集 T 的绝对对数高度逐项至多 M≥0。在 E=ℚ(T) 内从 T 取至多 D 项，补零成 D 项，使其取值能区分 E 的所有复嵌入。 只在严格扩域时保留生成元，次数严格递增。用嵌入在生成集上的唯一性，按处在扩域中的局部次数求和，验证除以各自域次数后高度不变。空集对应有理数域。",
+          "en": "Lemma 3 · Short generators. Given a field K of degree at most D and a finite set T of absolute logarithmic heights at most M≥0, select at most D elements and pad by zeros to distinguish all complex embeddings of E=ℚ(T)."
+        },
+        "brief": {
+          "zh": "论文证明补全，算术动力系统。只在严格扩域时保留生成元，次数严格递增。用嵌入在生成集上的唯一性，按处在扩域中的局部次数求和，验证除以各自域次数后高度不变。空集对应有理数域。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-ms19-short-generators → L-erdos-ms19-field-cost\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §3 Lemma 3 p.5 → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L286-L319\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=5\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L131-L155\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L27-L35\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/MainAssembly.lean#L259-L290\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L468-L490\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L159-L168\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cb7a1ac6f393973db1033722edb9914c8878828e/lean/Conjectures/Erdos/Ms19MahlerVandermondeDiscriminantAndNorthcottCount.lean#L89-L374\nMathlib · IntermediateField.adjoin\nlean/Conjectures/Erdos/Ms19ShortGenerators.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19ShortGenerators : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ M : ℝ, 0 ≤ M → ∀ T : Finset K,\n    (∀ x ∈ T, Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ M) →\n    let E := IntermediateField.adjoin ℚ (T : Set K)\n    ∃ y : Fin D → E,\n      (∀ i, (y i : K) ∈ T ∨ y i = 0) ∧\n      (∀ i, Height.logHeight₁ (y i) / (Module.finrank ℚ E : ℝ) ≤ M) ∧\n      Function.Injective (fun σ : E →ₐ[ℚ] ℂ => fun i => σ (y i))\n)",
+          "en": "Arithmetic dynamics, complete the paper proof. Keep only strict extensions and use increasing degrees. Embeddings agree if they agree on generators. Sum local degrees over places to transport normalized height to E. Include empty T. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-ms19-short-generators → L-erdos-ms19-field-cost\nOurGoldbachProofs · Uniform Boundedness of Small Canonical-Height Points and Preperiodic Points on the Projective Line · §3 Lemma 3 p.5 → Theorem 1\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L286-L319\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.pdf#page=5\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/MANUSCRIPT.md#L131-L155\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/bbea0d894224cec55959a4116de15b8f31c7e33e\nhttps://github.com/OurGoldbachProofs/anon-manuscript\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/CommunityInterfaces.lean#L27-L35\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/lean/MortonSilverman1D/MainAssembly.lean#L259-L290\nhttps://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L468-L490\nhttps://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L159-L168\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cb7a1ac6f393973db1033722edb9914c8878828e/lean/Conjectures/Erdos/Ms19MahlerVandermondeDiscriminantAndNorthcottCount.lean#L89-L374\nMathlib · IntermediateField.adjoin\nlean/Conjectures/Erdos/Ms19ShortGenerators.lean\nimport Mathlib\ntheorem Conjectures.Erdos.Ms19ShortGenerators : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ D : ℕ, 1 ≤ D → Module.finrank ℚ K ≤ D →\n    ∀ M : ℝ, 0 ≤ M → ∀ T : Finset K,\n    (∀ x ∈ T, Height.logHeight₁ x / (Module.finrank ℚ K : ℝ) ≤ M) →\n    let E := IntermediateField.adjoin ℚ (T : Set K)\n    ∃ y : Fin D → E,\n      (∀ i, (y i : K) ∈ T ∨ y i = 0) ∧\n      (∀ i, Height.logHeight₁ (y i) / (Module.finrank ℚ E : ℝ) ≤ M) ∧\n      Function.Injective (fun σ : E →ₐ[ℚ] ℂ => fun i => σ (y i))\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L286-L319",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.Ms19ShortGenerators",
+        "file": "lean/Conjectures/Erdos/Ms19ShortGenerators.lean",
         "track": "morton-silverman-1d",
         "route_source": "morton-silverman-1d"
       },
@@ -49036,9 +49111,21 @@
             "route_source": "morton-silverman-1d"
           },
           {
+            "id": "L-erdos-ms19-field-cost",
+            "zh": "引理 3 · 生成域判别式。数域 K 次数至多 D，b,H≥1。任意有限 T⊂K 的各元素绝对对数高度若至多 bH，证明 E=ℚ(T) 的归一化对数判别式至多 C(D,b)H，与集合大小无关。 短生成组逐项乘非零整数仍分离嵌入。复用 Skolem 整元组定理，取 k=D 和 R=exp(2DbH)。展开对数并用 3log D≤4log(D+1) 比较常数。旧 MS19 定理将本原元及判别式估计作为参数。不得对冗余基域 K 收费。",
+            "en": "Lemma 3 · Field discriminant. For degree ≤D, b,H≥1 and finite T of absolute logarithmic heights ≤bH, bound the normalized log discriminant of ℚ(T) by the explicit C(D,b)H independently of |T|.",
+            "route_source": "morton-silverman-1d"
+          },
+          {
             "id": "L-erdos-ms19-generated-field",
             "zh": "式 (4) 点域。任意数域中避开 0、1 的元组可下降至坐标生成域。证明提升还原、仍生成全域、次数不增、坐标仍避开边界且所有有理多项式求值相容。",
             "en": "Point field in (4). Descend a tuple avoiding 0 and 1 to the field generated by its entries. Prove recovery under inclusion, generation there, degree control, boundary avoidance and compatibility with all rational polynomial evaluations.",
+            "route_source": "morton-silverman-1d"
+          },
+          {
+            "id": "L-erdos-ms19-height-denominator",
+            "zh": "引理 3 · 清分母。设数域 K 的次数至多 D，x 的绝对对数高度至多 M≥0。求正整数 n≤exp(DM)，使 nx 为代数整数，并且它的每个复共轭的模都至多 exp(2DM)。 将论文对本原元的清分母步骤用于每个输入。可取分母理想的绝对范数，先由有限处控制该范数并证明整性，再由无穷处控制单个共轭。也可证明原文所用 Mahler 公式。零元取 n=1。",
+            "en": "Lemma 3 · Denominators. For x of absolute logarithmic height ≤M in a number field of degree ≤D, find a positive integer n≤exp(DM) making nx integral with every conjugate bounded by exp(2DM).",
             "route_source": "morton-silverman-1d"
           },
           {
@@ -49063,6 +49150,12 @@
             "id": "L-erdos-ms19-segre-vojta-input",
             "zh": "外部定理 A 的点域特化。每个 m,D≥1 计算常数和真例外集的方程次数上界。在次数≤D 且由元组生成的数域上，证明例外集外半个归一化 Segre 高度满足联合截断界。",
             "en": "Point-field specialization of external Theorem A. For m,D≥1 compute a constant and degree cap for equations of a proper exceptional set. Bound half the normalized Segre height by discriminant, joint count and constant off this set over fields generated by the tuple of degree ≤D.",
+            "route_source": "morton-silverman-1d"
+          },
+          {
+            "id": "L-erdos-ms19-short-generators",
+            "zh": "引理 3 · 短生成组。设数域 K 次数至多 D，有限集 T 的绝对对数高度逐项至多 M≥0。在 E=ℚ(T) 内从 T 取至多 D 项，补零成 D 项，使其取值能区分 E 的所有复嵌入。 只在严格扩域时保留生成元，次数严格递增。用嵌入在生成集上的唯一性，按处在扩域中的局部次数求和，验证除以各自域次数后高度不变。空集对应有理数域。",
+            "en": "Lemma 3 · Short generators. Given a field K of degree at most D and a finite set T of absolute logarithmic heights at most M≥0, select at most D elements and pad by zeros to distinguish all complex embeddings of E=ℚ(T).",
             "route_source": "morton-silverman-1d"
           },
           {
