@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p931-sublcm-deg5-6",
+  "statement": "∀ (f g : Polynomial ℂ), f.natDegree = 5 → g.natDegree = 6 → ¬ (∀ z : ℂ, (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1) ↔ (g.eval z = -1 ∨ g.eval z = 0 ∨ g.eval z = 1))",
+  "plain_statement": {
+    "zh": "Erdős #931 · 开放里程碑：消灭 (5, 6) 次 k=3 亚 LCM 多项式对",
+    "en": "Erdős #931 · Open milestone: eliminate (5, 6) degree pairs for k=3"
+  },
+  "brief": {
+    "zh": "ERD-931-F1（开放探索里程碑）。由临界因子主分歧缺陷不等式，(5, 6) 的全部可能解已收缩至无公共临界点、f^3 - f = c D_+^2 D_- (E₂ - E₁)(E₂ + 2E₁)(2E₂ + E₁) 且 deg E₁ ∈ {3, 4}；攻破此题可检验高次亚 LCM 的亏格/微分封闭机制。",
+    "en": "ERD-931-F1 (Open exploratory milestone). By the critical-factor master ramification inequality, any (5, 6) solution has zero common critical points, f^3 - f = c D_+^2 D_- (E₂ - E₁)(E₂ + 2E₁)(2E₂ + E₁), and deg E₁ ∈ {3, 4}; eliminating (5, 6) tests whether genus/differential obstructions scale into the high-ramification sub-LCM regime."
+  },
+  "program": "correlation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/931",
+  "imports": []
+}

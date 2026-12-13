@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p931-chebyshev-kurtosis",
+  "statement": "∀ (d₁ d₂ : ℕ), 3 ≤ d₁ → d₁ < d₂ → Nat.Coprime d₁ d₂ → ∀ (B₀ : Finset ℝ), B₀.Nonempty → ∀ (a₁ δ₁ a₂ δ₂ : ℝ) (k₁ k₂ : ℕ), 3 ≤ k₁ → 3 ≤ k₂ → 0 < δ₁ → 0 < δ₂ → (∀ x : ℂ, (Polynomial.Chebyshev.T ℂ d₂).eval x ∈ (B₀.image (fun r : ℝ => (r : ℂ))) ↔ ∃ i ∈ Finset.range k₁, x = ((a₁ + (i : ℝ) * δ₁ : ℝ) : ℂ)) → ¬ (∀ y : ℂ, (Polynomial.Chebyshev.T ℂ d₁).eval y ∈ (B₀.image (fun r : ℝ => (r : ℂ))) ↔ ∃ j ∈ Finset.range k₂, y = ((a₂ + (j : ℝ) * δ₂ : ℝ) : ℂ))",
+  "plain_statement": {
+    "zh": "Erdős #931 · Chebyshev 预像峰度上界与双等差不可能性",
+    "en": "Erdős #931 · Kurtosis bound and Chebyshev double-AP impossibility"
+  },
+  "brief": {
+    "zh": "ERD-931-L3。对 d₂ ≥ 5 用 Vieta 公式证明 Chebyshev 原像 T_{d₂}^{-1}(B₀) 的中心化峰度恒 ≤ 3/2，而任意长度 k ≥ 4 的等差数列峰度 = 9/5 - 12/(5(k²-1)) ≥ 41/25 > 3/2（并对 (3,4) 与 k=3 逐项收口），彻底消灭全部 Chebyshev 双等差对。",
+    "en": "ERD-931-L3. For d₂ ≥ 5, use Vieta formulas to show the centered kurtosis of T_{d₂}^{-1}(B₀) is at most 3/2, whereas any k-term AP (k ≥ 4) has kurtosis 9/5 - 12/(5(k²-1)) ≥ 41/25 > 3/2 (with explicit closure of (3,4) and k=3), eliminating all Chebyshev double-AP pairs."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/931",
+  "imports": []
+}

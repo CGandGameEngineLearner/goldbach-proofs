@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p931-laurent-equal-poles",
+  "statement": "∀ (k : ℕ), 3 ≤ k → ∀ (p q : ℕ), 1 ≤ p → 1 ≤ q → ∀ (f g : Polynomial ℝ), f.natDegree = p + q → g.natDegree = p + q → f.coeff 0 ≠ 0 → g.coeff 0 ≠ 0 → (∀ z : ℂ, z ≠ 0 → ((∃ j ∈ Finset.Icc 1 k, (f.map (algebraMap ℝ ℂ)).eval z = -(j : ℂ) * z ^ q) ↔ (∃ j ∈ Finset.Icc 1 k, (g.map (algebraMap ℝ ℂ)).eval z = -(j : ℂ) * z ^ q))) → (g = f ∨ g = Polynomial.C (-((k + 1 : ℕ) : ℝ)) * Polynomial.X ^ q - f)",
+  "plain_statement": {
+    "zh": "Erdős #931 · 等极点阶实 Laurent 多项式的双迹 Cauchy–Schwarz 刚性",
+    "en": "Erdős #931 · Two-trace Cauchy–Schwarz rigidity for equal-pole-order real Laurent polynomials"
+  },
+  "brief": {
+    "zh": "ERD-931-C2-L1。对极点阶均为 (p, q) 的实 Laurent 多项式 F = f/z^q 与 G = g/z^q，考虑两条二次迹多项式 p₂(x) = ∑_{F(u)=x} (G(u) + (k+1)/2)² 与对偶迹 p̃₂(y)，由首项乘积的 Cauchy–Schwarz 不等式证明 G = F 或 G = -(k+1) - F。",
+    "en": "ERD-931-C2-L1. For real Laurent polynomials F = f/z^q and G = g/z^q of equal pole orders (p, q), apply Cauchy–Schwarz to the leading coefficients of the two quadratic trace polynomials p₂(x) = ∑_{F(u)=x} (G(u) + (k+1)/2)² and its dual p̃₂(y) to prove G = F or G = -(k+1) - F."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/931",
+  "imports": []
+}

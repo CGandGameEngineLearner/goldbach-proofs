@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p931-equal-deg-rigidity",
+  "statement": "∀ (k : ℕ), 2 ≤ k → ∀ (g₁ g₂ : Polynomial ℂ), 1 ≤ g₁.natDegree → g₁.natDegree = g₂.natDegree → (∀ z : ℂ, (∃ j ∈ Finset.Icc 1 k, g₁.eval z = -(j : ℂ)) ↔ (∃ j ∈ Finset.Icc 1 k, g₂.eval z = -(j : ℂ))) → (g₂ = g₁ ∨ g₂ = Polynomial.C (-((k + 1 : ℕ) : ℂ)) - g₁)",
+  "plain_statement": {
+    "zh": "Erdős #931 · 同次多项式等差预像刚性（5 行纤维平均引理）",
+    "en": "Erdős #931 · Equal-degree polynomial AP preimage rigidity"
+  },
+  "brief": {
+    "zh": "ERD-931-L1。利用线性迹多项式 S(y) = ∑_{g₁(t)=y} g₂(t) 在端点 -1, -k 处的极值取等与 Riemann-Hurwitz 计数，证明同次多项式共享 {-1, ..., -k} 原像必满足 g₂ = g₁ 或 g₂ = -(k+1) - g₁。",
+    "en": "ERD-931-L1. Use the linear trace polynomial S(y) = ∑_{g₁(t)=y} g₂(t) at the endpoints -1, -k together with Riemann-Hurwitz to prove that equal-degree polynomials sharing the preimage of {-1, ..., -k} satisfy g₂ = g₁ or g₂ = -(k+1) - g₁."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/931",
+  "imports": []
+}

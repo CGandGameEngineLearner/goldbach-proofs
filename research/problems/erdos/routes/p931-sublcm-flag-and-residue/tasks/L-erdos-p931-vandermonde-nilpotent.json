@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p931-vandermonde-nilpotent",
+  "statement": "∀ (k : ℕ), 3 ≤ k → ∀ (A : Fin k ↪ ℂ) (f g : Polynomial ℂ), 1 ≤ f.natDegree → f.natDegree < g.natDegree → (∀ z : ℂ, (∃ i : Fin k, f.eval z = A i) ↔ (∃ j : Fin k, g.eval z = A j)) → ∀ (Z : Finset ℂ), (∀ z : ℂ, z ∈ Z ↔ ∃ i : Fin k, f.eval z = A i) → (∑ z ∈ Z.filter (fun z => f.eval z = g.eval z), (g - Polynomial.C (g.eval z)).rootMultiplicity z) = g.natDegree",
+  "plain_statement": {
+    "zh": "Erdős #931 · 任意高次 Vandermonde 降次与对角重数迹 Tr(N) = d₂",
+    "en": "Erdős #931 · All-degree Vandermonde degree-drop and diagonal trace Tr(N) = d₂"
+  },
+  "brief": {
+    "zh": "ERD-931-S2。对任意 k ≥ 3、任意 k 元集 A ⊂ ℂ 与 1 ≤ d₁ < d₂，由 A_g(f^r) 的次数上界 ⌊r d₁ / d₂⌋ ≤ r - 1 证明 N^T 在 Vandermonde 基下上三角且对角元为 (d₂, 0, ..., 0)，推出 ∑_{a ∈ A} n_{a,a} = d₂。",
+    "en": "ERD-931-S2. For any k ≥ 3, any k-element A ⊂ ℂ, and 1 ≤ d₁ < d₂, the degree bound ⌊r d₁ / d₂⌋ ≤ r - 1 on A_g(f^r) forces N^T to be upper-triangular in the Vandermonde basis with diagonal (d₂, 0, ..., 0), yielding ∑_{a ∈ A} n_{a,a} = d₂."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/931",
+  "imports": []
+}

@@ -1,0 +1,11 @@
+{
+  "id": "p931-sublcm-flag-and-residue",
+  "title": {
+    "zh": "Erdős #931 · 亚 LCM 旗谱、临界因子留数比与前沿阶梯",
+    "en": "Erdős #931 · Sub-LCM flag spectrum, critical-factor residue ratios, and frontier ladder"
+  },
+  "description": {
+    "zh": "建立亚 LCM 旗谱马尔可夫迹、Vandermonde 降次与对角重数迹 Tr(N) = d₂、任意高次临界因子留数比定理及 k=3 低分歧禁止界，并将剩余高分歧亚 LCM 前沿切分为 (5,6) 与相邻次数族 (d, d+1) 等可独立攻关的阶梯子题。",
+    "en": "Establish the sub-LCM flag-spectrum Markov trace, Vandermonde degree-drop and diagonal trace Tr(N) = d₂, all-degree critical-factor residue-ratio bounds, and the k=3 low-ramification obstruction, while splitting the remaining sub-LCM frontier into concrete milestones including (5,6) and consecutive degrees (d, d+1)."
+  }
+}
