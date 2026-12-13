@@ -34884,8 +34884,31 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 19,
-        "module": "Conjectures.Erdos.SkolemActiveSubsum",
         "file": "lean/Conjectures/Erdos/SkolemActiveSubsum.lean",
+        "module": "Conjectures.Erdos.SkolemActiveSubsum",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-coeff-vector",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (k : ℕ) (P : Polynomial K),\n    let c := fun j : Option (Fin k) => j.elim (1 : K) (fun i => P.coeff i.val)\n    Height.logHeight c ≤ ∑ i : Fin k, Height.logHeight₁ (P.coeff i.val)",
+        "plain_statement": {
+          "zh": "任意数域多项式前 k 个系数添加坐标一后，射影对数高度至多这 k 个系数的未归一化标量高度和。包括 k 为零。",
+          "en": "For any polynomial over a number field, the projective log height of its first k coefficients with a unit coordinate is at most the sum of their unnormalized scalar heights, including k zero."
+        },
+        "brief": {
+          "zh": "原稿从单个系数过渡到求值常数。每一位上取一和各系数绝对值的最大值，其对数不超过正对数之和。建议先交换有限求和，再对非阿基米德位取有限支撑并。零系数贡献为零。 §7.1 p.7 · $h=H/[K:ℚ]$ · 手稿式 (16) 前的输入界。H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-skolem-coeff-vector → L-erdos-skolem-active-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L511-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Height.logHeight_eq_log_mulHeight, Height.logHeight₁_eq\nlean/Conjectures/Erdos/SkolemCoeffVector.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemCoeffVector : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (k : ℕ) (P : Polynomial K),\n    let c := fun j : Option (Fin k) => j.elim (1 : K) (fun i => P.coeff i.val)\n    Height.logHeight c ≤ ∑ i : Fin k, Height.logHeight₁ (P.coeff i.val)\n)",
+          "en": "The paper passes to the evaluation constant. Locally the log maximum with one is bounded by the sum of positive logs. Exchange finite sums and use the union of finite supports for nonarchimedean places. Zero coefficients contribute nothing. §7.1 p.7 · $h=H/[K:ℚ]$ · Input bounds before (16) in the notes. H denotes Lean log height. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-skolem-coeff-vector → L-erdos-skolem-active-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L511-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Height.logHeight_eq_log_mulHeight, Height.logHeight₁_eq\nlean/Conjectures/Erdos/SkolemCoeffVector.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemCoeffVector : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (k : ℕ) (P : Polynomial K),\n    let c := fun j : Option (Fin k) => j.elim (1 : K) (fun i => P.coeff i.val)\n    Height.logHeight c ≤ ∑ i : Fin k, Height.logHeight₁ (P.coeff i.val)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L511-L515",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 18,
+        "module": "Conjectures.Erdos.SkolemCoeffVector",
+        "file": "lean/Conjectures/Erdos/SkolemCoeffVector.lean",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35014,6 +35037,31 @@
         "route_source": "general-skolem-1934"
       },
       {
+        "id": "L-erdos-skolem-cramer-height",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (t : ℕ) (U : ℝ), 1 ≤ U → ∀ A : Matrix (Fin t) (Fin t) K,\n    (∀ i j, IsIntegral ℤ (A i j)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) i j, ‖σ (A i j)‖ ≤ U) →\n    A.det ≠ 0 → ∀ x : Fin t → K, (∀ i, IsIntegral ℤ (A.mulVec x i)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) i, ‖σ (A.mulVec x i)‖ ≤ U) →\n    ∀ i, Height.logHeight₁ (x i) ≤ 2 * (Module.finrank ℚ K : ℝ) * Real.log ((t.factorial : ℝ) * U^t)",
+        "plain_statement": {
+          "zh": "对数域中任意可逆 t 阶矩阵 A 和向量 x，若 A 与 Ax 的条目皆整且所有复像模至多 $U≥1$，则每个解坐标的未归一化高度至多域次数乘 $2\\log(t!U^t)$。",
+          "en": "For any invertible matrix A of size t over a number field and vector x, integral entries of A and Ax bounded by $U≥1$ at all embeddings give each solution coordinate unnormalized log height at most field degree times $2\\log(t!U^t)$."
+        },
+        "brief": {
+          "zh": "原稿用 Cramer 法则。逐列用右端替换，前题分别界替换后与原行列式。分母非零，取逆保持高度，再用乘法次可加性。分子为零时无需取其对数。 §7.1 p.7 · $h=H/[K:ℚ]$ · 手稿式 (16) 前的输入界。H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-skolem-integral-determinant → L-erdos-skolem-cramer-height → L-erdos-skolem-sample-height\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L508-L513\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Matrix.cramer_apply, Height.logHeight₁_inv\nlean/Conjectures/Erdos/SkolemCramerHeight.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemCramerHeight : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (t : ℕ) (U : ℝ), 1 ≤ U → ∀ A : Matrix (Fin t) (Fin t) K,\n    (∀ i j, IsIntegral ℤ (A i j)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) i j, ‖σ (A i j)‖ ≤ U) →\n    A.det ≠ 0 → ∀ x : Fin t → K, (∀ i, IsIntegral ℤ (A.mulVec x i)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) i, ‖σ (A.mulVec x i)‖ ≤ U) →\n    ∀ i, Height.logHeight₁ (x i) ≤ 2 * (Module.finrank ℚ K : ℝ) * Real.log ((t.factorial : ℝ) * U^t)\n)",
+          "en": "Apply Cramer as in the paper. Replace one column by the right side. Bound both determinants separately. Invert the nonzero denominator without changing its height, then use subadditivity for products. A zero numerator requires no logarithm of zero. §7.1 p.7 · $h=H/[K:ℚ]$ · Input bounds before (16) in the notes. H denotes Lean log height. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-skolem-integral-determinant → L-erdos-skolem-cramer-height → L-erdos-skolem-sample-height\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L508-L513\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Matrix.cramer_apply, Height.logHeight₁_inv\nlean/Conjectures/Erdos/SkolemCramerHeight.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemCramerHeight : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (t : ℕ) (U : ℝ), 1 ≤ U → ∀ A : Matrix (Fin t) (Fin t) K,\n    (∀ i j, IsIntegral ℤ (A i j)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) i j, ‖σ (A i j)‖ ≤ U) →\n    A.det ≠ 0 → ∀ x : Fin t → K, (∀ i, IsIntegral ℤ (A.mulVec x i)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) i, ‖σ (A.mulVec x i)‖ ≤ U) →\n    ∀ i, Height.logHeight₁ (x i) ≤ 2 * (Module.finrank ℚ K : ℝ) * Real.log ((t.factorial : ℝ) * U^t)\n)"
+        },
+        "depends_on": [
+          "L-erdos-skolem-integral-determinant"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L508-L513",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 62,
+        "module": "Conjectures.Erdos.SkolemCramerHeight",
+        "file": "lean/Conjectures/Erdos/SkolemCramerHeight.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
         "id": "L-erdos-skolem-different-divisibility",
         "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (L : Type) [Field L] [NumberField L] [Algebra K L],\n    ∀ S : Finset (NumberField.FinitePlace K),\n    let I := ∏ v ∈ S, v.maximalIdeal.asIdeal\n    let J := I.map (algebraMap (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L))\n    J ∣ differentIdeal (NumberField.RingOfIntegers K) (NumberField.RingOfIntegers L) * J.radical",
         "plain_statement": {
@@ -35084,8 +35132,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 56,
-        "module": "Conjectures.Erdos.SkolemEvalHeight",
         "file": "lean/Conjectures/Erdos/SkolemEvalHeight.lean",
+        "module": "Conjectures.Erdos.SkolemEvalHeight",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35109,8 +35157,31 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 20,
-        "module": "Conjectures.Erdos.SkolemExplicitHeightGap",
         "file": "lean/Conjectures/Erdos/SkolemExplicitHeightGap.lean",
+        "module": "Conjectures.Erdos.SkolemExplicitHeightGap",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-grid-separator",
+        "statement": "by\n  classical\n  exact\n    ∀ (k d : ℕ) (v : Fin d → Fin k → ℂ), Function.Injective v →\n    ∃ c : Fin k → ℕ, (∀ i, c i ≤ d^2) ∧\n      Function.Injective (fun j => ∑ i, (c i : ℂ) * v j i)",
+        "plain_statement": {
+          "zh": "对任意 d 个两两不同的 k 维复向量，可取各坐标在 $[0,d^2]$ 的整数向量，使与这 d 个向量的双线性点积互异。",
+          "en": "Separate d distinct complex k-vectors by a bilinear dot product with a single integer vector having entries in $[0,d^2]$."
+        },
+        "brief": {
+          "zh": "原文对嵌入像使用此计数。建议对每个不同的有序对选一个不同坐标。固定其余坐标，碰撞至多排除一个值。坏集并占比严格小于一。维数为零或至多一行时直接处理。 §7.1 p.7 · $h=H/[K:ℚ]$ · 手稿式 (16) 前的输入界。H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-skolem-grid-separator → L-erdos-skolem-tuple-discriminant\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L487-L491\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Finset.card_biUnion_le\nlean/Conjectures/Erdos/SkolemGridSeparator.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemGridSeparator : (\nby\n  classical\n  exact\n    ∀ (k d : ℕ) (v : Fin d → Fin k → ℂ), Function.Injective v →\n    ∃ c : Fin k → ℕ, (∀ i, c i ≤ d^2) ∧\n      Function.Injective (fun j => ∑ i, (c i : ℂ) * v j i)\n)",
+          "en": "The paper counts embedding images. For each ordered pair of different rows select a differing coordinate. Fix the others, losing at most one choice to equality. The union bound is strict. Handle empty dimension and at most one row directly. §7.1 p.7 · $h=H/[K:ℚ]$ · Input bounds before (16) in the notes. H denotes Lean log height. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-skolem-grid-separator → L-erdos-skolem-tuple-discriminant\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L487-L491\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Finset.card_biUnion_le\nlean/Conjectures/Erdos/SkolemGridSeparator.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemGridSeparator : (\nby\n  classical\n  exact\n    ∀ (k d : ℕ) (v : Fin d → Fin k → ℂ), Function.Injective v →\n    ∃ c : Fin k → ℕ, (∀ i, c i ≤ d^2) ∧\n      Function.Injective (fun j => ∑ i, (c i : ℂ) * v j i)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L487-L491",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 19,
+        "module": "Conjectures.Erdos.SkolemGridSeparator",
+        "file": "lean/Conjectures/Erdos/SkolemGridSeparator.lean",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35132,8 +35203,31 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.Erdos.SkolemHeightOnePolynomial",
         "file": "lean/Conjectures/Erdos/SkolemHeightOnePolynomial.lean",
+        "module": "Conjectures.Erdos.SkolemHeightOnePolynomial",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-integral-determinant",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (t : ℕ) (U : ℝ), 1 ≤ U → ∀ A : Matrix (Fin t) (Fin t) K,\n    (∀ i j, IsIntegral ℤ (A i j)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) i j, ‖σ (A i j)‖ ≤ U) →\n    Height.logHeight₁ A.det ≤ (Module.finrank ℚ K : ℝ) * Real.log ((t.factorial : ℝ) * U^t)",
+        "plain_statement": {
+          "zh": "数域上 t 阶代数整数矩阵的每个条目在每个复嵌入下模至多 $U≥1$ 时，行列式的未归一化对数高度至多域次数乘 $\\log(t!U^t)$。",
+          "en": "For a square matrix of size t with integral entries bounded by $U≥1$ at every complex embedding, the determinant has unnormalized log height at most field degree times $\\log(t!U^t)$."
+        },
+        "brief": {
+          "zh": "原稿 Cramer 估计的分子分母共用此步。建议按置换展开，证明整性以消去有限位，在每个嵌入下对 t! 项用三角界。按重数累加，涵盖零行列式和空矩阵。 §7.1 p.7 · $h=H/[K:ℚ]$ · 手稿式 (16) 前的输入界。H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-skolem-integral-determinant → L-erdos-skolem-cramer-height\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L503-L512\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Matrix.det_apply, Height.logHeight₁_eq\nlean/Conjectures/Erdos/SkolemIntegralDeterminant.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemIntegralDeterminant : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (t : ℕ) (U : ℝ), 1 ≤ U → ∀ A : Matrix (Fin t) (Fin t) K,\n    (∀ i j, IsIntegral ℤ (A i j)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) i j, ‖σ (A i j)‖ ≤ U) →\n    Height.logHeight₁ A.det ≤ (Module.finrank ℚ K : ℝ) * Real.log ((t.factorial : ℝ) * U^t)\n)",
+          "en": "This is the shared numerator and denominator step. Expand over permutations to prove integrality and remove finite places. Sum t! product bounds at each embedding and count with multiplicities. Include singular and empty matrices. §7.1 p.7 · $h=H/[K:ℚ]$ · Input bounds before (16) in the notes. H denotes Lean log height. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-skolem-integral-determinant → L-erdos-skolem-cramer-height\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L503-L512\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Matrix.det_apply, Height.logHeight₁_eq\nlean/Conjectures/Erdos/SkolemIntegralDeterminant.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemIntegralDeterminant : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (t : ℕ) (U : ℝ), 1 ≤ U → ∀ A : Matrix (Fin t) (Fin t) K,\n    (∀ i j, IsIntegral ℤ (A i j)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) i j, ‖σ (A i j)‖ ≤ U) →\n    Height.logHeight₁ A.det ≤ (Module.finrank ℚ K : ℝ) * Real.log ((t.factorial : ℝ) * U^t)\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L503-L512",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.SkolemIntegralDeterminant",
+        "file": "lean/Conjectures/Erdos/SkolemIntegralDeterminant.lean",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35178,8 +35272,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 59,
-        "module": "Conjectures.Erdos.SkolemNonunitMass",
         "file": "lean/Conjectures/Erdos/SkolemNonunitMass.lean",
+        "module": "Conjectures.Erdos.SkolemNonunitMass",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35203,8 +35297,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 20,
-        "module": "Conjectures.Erdos.SkolemOrbitContact",
         "file": "lean/Conjectures/Erdos/SkolemOrbitContact.lean",
+        "module": "Conjectures.Erdos.SkolemOrbitContact",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35231,8 +35325,8 @@
         "program": "foundation",
         "parallel": true,
         "points_base": 62,
-        "module": "Conjectures.Erdos.SkolemOrbitIndex",
         "file": "lean/Conjectures/Erdos/SkolemOrbitIndex.lean",
+        "module": "Conjectures.Erdos.SkolemOrbitIndex",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35262,6 +35356,29 @@
         "points_base": 20,
         "file": "lean/Conjectures/Erdos/SkolemPointFieldTransfer.lean",
         "module": "Conjectures.Erdos.SkolemPointFieldTransfer",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-power-discriminant",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (x : K) (R : ℝ), 1 ≤ R → IsIntegral ℤ x →\n    Function.Injective (fun σ : K →ₐ[ℚ] ℂ => σ x) →\n    (∀ σ : K →ₐ[ℚ] ℂ, ‖σ x‖ ≤ R) →\n    let d := Module.finrank ℚ K\n    |(NumberField.discr K : ℝ)| ≤ (2 * R)^(d*(d-1))",
+        "plain_statement": {
+          "zh": "若 d 次数域中整元 x 在所有复嵌入下的像互异且模至多 $R≥1$，则绝对域判别式至多 $(2R)^{d(d-1)}$。",
+          "en": "For an integral element separating all complex embeddings of a degree d field with image norms at most $R≥1$, bound the absolute field discriminant by $(2R)^{d(d-1)}$."
+        },
+        "brief": {
+          "zh": "原稿用幂基判别式。建议先用像互异证生成全域，再在整基下写出幂基变换矩阵。其非零整数行列式的平方至少一。用 Vandermonde 差积计有序对，次数一时为空积。勿假设整数环单生成。 §7.1 p.7 · $h=H/[K:ℚ]$ · 手稿式 (16) 前的输入界。H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\n∅ → L-erdos-skolem-power-discriminant → L-erdos-skolem-tuple-discriminant\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L490-L495\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Algebra.discr_powerBasis_eq_prod\nlean/Conjectures/Erdos/SkolemPowerDiscriminant.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemPowerDiscriminant : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (x : K) (R : ℝ), 1 ≤ R → IsIntegral ℤ x →\n    Function.Injective (fun σ : K →ₐ[ℚ] ℂ => σ x) →\n    (∀ σ : K →ₐ[ℚ] ℂ, ‖σ x‖ ≤ R) →\n    let d := Module.finrank ℚ K\n    |(NumberField.discr K : ℝ)| ≤ (2 * R)^(d*(d-1))\n)",
+          "en": "Use the power basis as in the paper. Distinct images give a field generator. The change matrix in an integral basis has nonzero integer determinant with square at least one. Bound each difference in the ordered product, empty in degree one. Monogeneity is unnecessary. §7.1 p.7 · $h=H/[K:ℚ]$ · Input bounds before (16) in the notes. H denotes Lean log height. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\n∅ → L-erdos-skolem-power-discriminant → L-erdos-skolem-tuple-discriminant\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L490-L495\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · Algebra.discr_powerBasis_eq_prod\nlean/Conjectures/Erdos/SkolemPowerDiscriminant.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemPowerDiscriminant : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (x : K) (R : ℝ), 1 ≤ R → IsIntegral ℤ x →\n    Function.Injective (fun σ : K →ₐ[ℚ] ℂ => σ x) →\n    (∀ σ : K →ₐ[ℚ] ℂ, ‖σ x‖ ≤ R) →\n    let d := Module.finrank ℚ K\n    |(NumberField.discr K : ℝ)| ≤ (2 * R)^(d*(d-1))\n)"
+        },
+        "depends_on": [],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L490-L495",
+        "role": "lemma",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 59,
+        "module": "Conjectures.Erdos.SkolemPowerDiscriminant",
+        "file": "lean/Conjectures/Erdos/SkolemPowerDiscriminant.lean",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35313,6 +35430,60 @@
         "points_base": 59,
         "file": "lean/Conjectures/Erdos/SkolemRadicalLift.lean",
         "module": "Conjectures.Erdos.SkolemRadicalLift",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-sample-height",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (s k : ℕ), 1 ≤ s → 1 ≤ k →\n    ∀ a : Fin s → K, Function.Injective a → (∀ i, a i ≠ 0) →\n    (∀ i, IsIntegral ℤ (a i)) →\n    ∀ P : Fin s → Polynomial K, (∀ i, (P i).natDegree < k) →\n    let t := s*k\n    let u := fun n : ℕ => ∑ i, (P i).eval (n : K) * (a i)^n\n    ∀ U : ℝ, 1 ≤ U →\n    (∀ n < t, IsIntegral ℤ (u n)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) n, n < t → ‖σ (u n)‖ ≤ U) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) (n j : ℕ), n < t → j < k →\n      ∀ i, ‖(n : ℂ)^j * (σ (a i))^n‖ ≤ U) →\n    ∀ i j, Height.logHeight₁ ((P i).coeff j) ≤ 2 * (Module.finrank ℚ K : ℝ) * Real.log ((t.factorial : ℝ) * U^t)",
+        "plain_statement": {
+          "zh": "对 s 个互异非零整底、次数小于 k 的数域多项式，令 $t=sk$。若前 t 个样值整，样值与采样矩阵条目的共轭模皆至多 $U≥1$，则各系数归一化高度至多 $2\\log(t!U^t)$。",
+          "en": "For s distinct nonzero integral bases and number field polynomials of degree below k put $t=sk$. Integral first t samples and a common conjugate bound $U≥1$ for samples and matrix entries imply normalized height at most $2\\log(t!U^t)$ for every coefficient."
+        },
+        "brief": {
+          "zh": "原稿用移位广义特征空间。建议将列标 (i,j) 重编号，核向量还原成多项式，调用已验收采样唯一性得可逆。展开求值以识别右端，套用 Cramer 题，超次数系数为零。保留原稿中 U 的验证给递推输入步骤。 §7.1 p.7 · $h=H/[K:ℚ]$ · 手稿式 (16) 前的输入界。H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-skolem-cramer-height, L-erdos-skolem-confluent-samples → L-erdos-skolem-sample-height → L-erdos-skolem-active-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L497-L513\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/feb9801be64fad58a2e5f16085a6caaf81428927/lean/Conjectures/Erdos/SkolemConfluentSamples.lean#L161-L168\nMathlib · Polynomial.as_sum_range_C_mul_X_pow\nlean/Conjectures/Erdos/SkolemSampleHeight.lean\nimport Mathlib\nimport Conjectures.Erdos.SkolemConfluentSamples\ntheorem Conjectures.Erdos.SkolemSampleHeight : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (s k : ℕ), 1 ≤ s → 1 ≤ k →\n    ∀ a : Fin s → K, Function.Injective a → (∀ i, a i ≠ 0) →\n    (∀ i, IsIntegral ℤ (a i)) →\n    ∀ P : Fin s → Polynomial K, (∀ i, (P i).natDegree < k) →\n    let t := s*k\n    let u := fun n : ℕ => ∑ i, (P i).eval (n : K) * (a i)^n\n    ∀ U : ℝ, 1 ≤ U →\n    (∀ n < t, IsIntegral ℤ (u n)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) n, n < t → ‖σ (u n)‖ ≤ U) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) (n j : ℕ), n < t → j < k →\n      ∀ i, ‖(n : ℂ)^j * (σ (a i))^n‖ ≤ U) →\n    ∀ i j, Height.logHeight₁ ((P i).coeff j) ≤ 2 * (Module.finrank ℚ K : ℝ) * Real.log ((t.factorial : ℝ) * U^t)\n)",
+          "en": "The paper uses generalized shift eigenspaces. Reindex columns (i,j), turn a kernel vector into polynomials and use verified sample uniqueness for invertibility. Expand evaluation, apply Cramer and handle out-of-range zeros. Verification of U for recurrence inputs remains separate. §7.1 p.7 · $h=H/[K:ℚ]$ · Input bounds before (16) in the notes. H denotes Lean log height. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-skolem-cramer-height, L-erdos-skolem-confluent-samples → L-erdos-skolem-sample-height → L-erdos-skolem-active-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L497-L513\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nhttps://github.com/CGandGameEngineLearner/goldbach-proofs/blob/feb9801be64fad58a2e5f16085a6caaf81428927/lean/Conjectures/Erdos/SkolemConfluentSamples.lean#L161-L168\nMathlib · Polynomial.as_sum_range_C_mul_X_pow\nlean/Conjectures/Erdos/SkolemSampleHeight.lean\nimport Mathlib\nimport Conjectures.Erdos.SkolemConfluentSamples\ntheorem Conjectures.Erdos.SkolemSampleHeight : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (s k : ℕ), 1 ≤ s → 1 ≤ k →\n    ∀ a : Fin s → K, Function.Injective a → (∀ i, a i ≠ 0) →\n    (∀ i, IsIntegral ℤ (a i)) →\n    ∀ P : Fin s → Polynomial K, (∀ i, (P i).natDegree < k) →\n    let t := s*k\n    let u := fun n : ℕ => ∑ i, (P i).eval (n : K) * (a i)^n\n    ∀ U : ℝ, 1 ≤ U →\n    (∀ n < t, IsIntegral ℤ (u n)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) n, n < t → ‖σ (u n)‖ ≤ U) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) (n j : ℕ), n < t → j < k →\n      ∀ i, ‖(n : ℂ)^j * (σ (a i))^n‖ ≤ U) →\n    ∀ i j, Height.logHeight₁ ((P i).coeff j) ≤ 2 * (Module.finrank ℚ K : ℝ) * Real.log ((t.factorial : ℝ) * U^t)\n)"
+        },
+        "depends_on": [
+          "L-erdos-skolem-cramer-height",
+          "L-erdos-skolem-confluent-samples"
+        ],
+        "imports": [
+          "Conjectures.Erdos.SkolemConfluentSamples"
+        ],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L497-L513",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 62,
+        "module": "Conjectures.Erdos.SkolemSampleHeight",
+        "file": "lean/Conjectures/Erdos/SkolemSampleHeight.lean",
+        "track": "general-skolem-1934",
+        "route_source": "general-skolem-1934"
+      },
+      {
+        "id": "L-erdos-skolem-tuple-discriminant",
+        "statement": "by\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (k D : ℕ), 1 ≤ k → Module.finrank ℚ K ≤ D →\n    ∀ (x : Fin k → K) (R : ℝ), 1 ≤ R → (∀ i, IsIntegral ℤ (x i)) →\n    Function.Injective (fun σ : K →ₐ[ℚ] ℂ => fun i => σ (x i)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) i, ‖σ (x i)‖ ≤ R) →\n    Real.log |(NumberField.discr K : ℝ)| / (Module.finrank ℚ K : ℝ) ≤\n      ((D : ℝ)-1) * Real.log (2 * k * (D : ℝ)^2 * R)",
+        "plain_statement": {
+          "zh": "次数至多 D 的数域有 k 个整元共同区分嵌入且共轭模至多 $R≥1$ 时，归一化对数判别式至多 $(D-1)\\log(2kD^2 R)$，其中 k 为正。",
+          "en": "Given k positive, k integral elements jointly separating embeddings with conjugates bounded by $R≥1$ in degree at most D give normalized log discriminant at most $(D-1)\\log(2kD^2 R)$."
+        },
+        "brief": {
+          "zh": "原稿取全部根和 $D=k!$。建议按实际次数枚举嵌入，用格点题得整线性组合，三角界给出共轭模上界。应用幂基题，取对数除实际次数后再放大为 D。允许根重复。 §7.1 p.7 · $h=H/[K:ℚ]$ · 手稿式 (16) 前的输入界。H 为 Lean 对数高度。 先读论文和中文稿。核对受信导入，保留冻结声明，不增设假设，缺口另报，依 CONTRIBUTING.md 本地验证提交。\nL-erdos-skolem-grid-separator, L-erdos-skolem-power-discriminant → L-erdos-skolem-tuple-discriminant → L-erdos-skolem-active-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L484-L496\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · NumberField.discr_ne_zero\nlean/Conjectures/Erdos/SkolemTupleDiscriminant.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemTupleDiscriminant : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (k D : ℕ), 1 ≤ k → Module.finrank ℚ K ≤ D →\n    ∀ (x : Fin k → K) (R : ℝ), 1 ≤ R → (∀ i, IsIntegral ℤ (x i)) →\n    Function.Injective (fun σ : K →ₐ[ℚ] ℂ => fun i => σ (x i)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) i, ‖σ (x i)‖ ≤ R) →\n    Real.log |(NumberField.discr K : ℝ)| / (Module.finrank ℚ K : ℝ) ≤\n      ((D : ℝ)-1) * Real.log (2 * k * (D : ℝ)^2 * R)\n)",
+          "en": "The paper uses all roots and $D=k!$. Enumerate embeddings by actual degree. Apply the grid lemma to get an integral combination and triangle-bound its images. Apply the power bound and divide the logarithm by actual degree before enlarging to D. Repeated roots are allowed. §7.1 p.7 · $h=H/[K:ℚ]$ · Input bounds before (16) in the notes. H denotes Lean log height. Read the paper and notes. Check trusted imports. Preserve the signature without extra hypotheses. Report gaps and validate per CONTRIBUTING.md.\nL-erdos-skolem-grid-separator, L-erdos-skolem-power-discriminant → L-erdos-skolem-tuple-discriminant → L-erdos-skolem-active-index\nAnon. · Effective Skolem–Mahler–Lech, polynomial time in fixed order, and positivity for recurrences with simple dominant terms\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L484-L496\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/MANUSCRIPT.md#L411-L427\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.pdf#page=7\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L483-L515\nhttps://github.com/OurGoldbachProofs/general-skolem-decidability\nhttps://github.com/OurGoldbachProofs/anon-manuscript/commit/74aa54e0574d09584e7b81efaf9a17de48e987e7\nMathlib · NumberField.discr_ne_zero\nlean/Conjectures/Erdos/SkolemTupleDiscriminant.lean\nimport Mathlib\ntheorem Conjectures.Erdos.SkolemTupleDiscriminant : (\nby\n  classical\n  exact\n    ∀ (K : Type) [Field K] [NumberField K],\n    ∀ (k D : ℕ), 1 ≤ k → Module.finrank ℚ K ≤ D →\n    ∀ (x : Fin k → K) (R : ℝ), 1 ≤ R → (∀ i, IsIntegral ℤ (x i)) →\n    Function.Injective (fun σ : K →ₐ[ℚ] ℂ => fun i => σ (x i)) →\n    (∀ (σ : K →ₐ[ℚ] ℂ) i, ‖σ (x i)‖ ≤ R) →\n    Real.log |(NumberField.discr K : ℝ)| / (Module.finrank ℚ K : ℝ) ≤\n      ((D : ℝ)-1) * Real.log (2 * k * (D : ℝ)^2 * R)\n)"
+        },
+        "depends_on": [
+          "L-erdos-skolem-grid-separator",
+          "L-erdos-skolem-power-discriminant"
+        ],
+        "imports": [],
+        "source": "https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/cb108ea1bd05e5d0bc59a58413bf486182ff970c/paper/main.tex#L484-L496",
+        "role": "target",
+        "program": "foundation",
+        "parallel": true,
+        "points_base": 62,
+        "module": "Conjectures.Erdos.SkolemTupleDiscriminant",
+        "file": "lean/Conjectures/Erdos/SkolemTupleDiscriminant.lean",
         "track": "general-skolem-1934",
         "route_source": "general-skolem-1934"
       },
@@ -35844,7 +36015,9 @@
           "L-erdos-ea14-higher-norms",
           "L-erdos-ea14-prime-partial-sum"
         ],
-        "imports": [],
+        "imports": [
+          "Conjectures.Erdos.Ea14HigherNorms"
+        ],
         "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/75590405a91ea48d3ace18177d47649ecce30220/14-non-cm-elliptic-artin-and-sharp-points/paper/full-quotient.tex#L96-L120",
         "role": "target",
         "program": "foundation",
@@ -47702,6 +47875,12 @@
             "route_source": "general-skolem-1934"
           },
           {
+            "id": "L-erdos-skolem-coeff-vector",
+            "zh": "任意数域多项式前 k 个系数添加坐标一后，射影对数高度至多这 k 个系数的未归一化标量高度和。包括 k 为零。",
+            "en": "For any polynomial over a number field, the projective log height of its first k coefficients with a unit coordinate is at most the sum of their unnormalized scalar heights, including k zero.",
+            "route_source": "general-skolem-1934"
+          },
+          {
             "id": "L-erdos-skolem-common-index",
             "zh": "§7.2 补充归约 · 远端公共根。对 k 阶整数递推及非空合并表示，计算只依赖 k 的指数 C，使所有多项式同时取零值的原始下标 j≤(M+1)^C(k)。这是建议的粗界，M≥2 界住初值和系数的绝对值。",
             "en": "§7.2 supplementary reduction · Distant common roots. For a nonempty merged representation of an order k integer recurrence compute an exponent C from k alone bounding every common-root index j by (M+1)^C(k), where M≥2 bounds the initial values and coefficients in modulus. This is a proposed coarse bound.",
@@ -47732,6 +47911,12 @@
             "route_source": "general-skolem-1934"
           },
           {
+            "id": "L-erdos-skolem-cramer-height",
+            "zh": "对数域中任意可逆 t 阶矩阵 A 和向量 x，若 A 与 Ax 的条目皆整且所有复像模至多 $U≥1$，则每个解坐标的未归一化高度至多域次数乘 $2\\log(t!U^t)$。",
+            "en": "For any invertible matrix A of size t over a number field and vector x, integral entries of A and Ax bounded by $U≥1$ at all embeddings give each solution coordinate unnormalized log height at most field degree times $2\\log(t!U^t)$.",
+            "route_source": "general-skolem-1934"
+          },
+          {
             "id": "L-erdos-skolem-different-divisibility",
             "zh": "不同理想补偿。将 K 中任意有限素位集合的互异素理想乘积扩张成 L 中的 J，证明 $J\\mid \\mathfrak D_{L/K}\\sqrt J$。",
             "en": "Different bound. Extend the product of distinct prime ideals of any finite set of places of K to J in L. Prove $J\\mid \\mathfrak D_{L/K}\\sqrt J$.",
@@ -47756,9 +47941,21 @@
             "route_source": "general-skolem-1934"
           },
           {
+            "id": "L-erdos-skolem-grid-separator",
+            "zh": "对任意 d 个两两不同的 k 维复向量，可取各坐标在 $[0,d^2]$ 的整数向量，使与这 d 个向量的双线性点积互异。",
+            "en": "Separate d distinct complex k-vectors by a bilinear dot product with a single integer vector having entries in $[0,d^2]$.",
+            "route_source": "general-skolem-1934"
+          },
+          {
             "id": "L-erdos-skolem-height-one-polynomial",
             "zh": "数域次数至多 D 且归一化高度至多一的元素，有次数至多 D 的非零整系数零化多项式，各系数绝对值至多 $6^D$。",
             "en": "Every element of normalized height at most one in a field of degree at most D admits a nonzero integral annihilator of degree at most D with coefficients bounded by $6^D$.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-integral-determinant",
+            "zh": "数域上 t 阶代数整数矩阵的每个条目在每个复嵌入下模至多 $U≥1$ 时，行列式的未归一化对数高度至多域次数乘 $\\log(t!U^t)$。",
+            "en": "For a square matrix of size t with integral entries bounded by $U≥1$ at every complex embedding, the determinant has unnormalized log height at most field degree times $\\log(t!U^t)$.",
             "route_source": "general-skolem-1934"
           },
           {
@@ -47792,6 +47989,12 @@
             "route_source": "general-skolem-1934"
           },
           {
+            "id": "L-erdos-skolem-power-discriminant",
+            "zh": "若 d 次数域中整元 x 在所有复嵌入下的像互异且模至多 $R≥1$，则绝对域判别式至多 $(2R)^{d(d-1)}$。",
+            "en": "For an integral element separating all complex embeddings of a degree d field with image norms at most $R≥1$, bound the absolute field discriminant by $(2R)^{d(d-1)}$.",
+            "route_source": "general-skolem-1934"
+          },
+          {
             "id": "L-erdos-skolem-radical-descent",
             "zh": "定理 2 的扩域不等式。对任意数域扩张 L/K 和非零坐标向量，证明 $d(K)+R_K(y)\\le d(L)+R_L(y)$。每个有限接触位计一次并除以相应绝对次数。",
             "en": "Extension inequality for Theorem 2. For L/K and tuples with all coordinates nonzero prove $d(K)+R_K(y)\\le d(L)+R_L(y)$. Count each finite contact once and normalize by absolute degree.",
@@ -47801,6 +48004,18 @@
             "id": "L-erdos-skolem-radical-lift",
             "zh": "上方素位的无重乘积。对任意有限 S 和恰含其上所有有限素位的 T，证明扩张理想 J 的根等于 T 对应的互异素理想之积。",
             "en": "Reduced product upstairs. Given any finite set S and the finite set T of all places above it, identify the radical of the extended ideal J with the product of the primes of T, each once.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-sample-height",
+            "zh": "对 s 个互异非零整底、次数小于 k 的数域多项式，令 $t=sk$。若前 t 个样值整，样值与采样矩阵条目的共轭模皆至多 $U≥1$，则各系数归一化高度至多 $2\\log(t!U^t)$。",
+            "en": "For s distinct nonzero integral bases and number field polynomials of degree below k put $t=sk$. Integral first t samples and a common conjugate bound $U≥1$ for samples and matrix entries imply normalized height at most $2\\log(t!U^t)$ for every coefficient.",
+            "route_source": "general-skolem-1934"
+          },
+          {
+            "id": "L-erdos-skolem-tuple-discriminant",
+            "zh": "次数至多 D 的数域有 k 个整元共同区分嵌入且共轭模至多 $R≥1$ 时，归一化对数判别式至多 $(D-1)\\log(2kD^2 R)$，其中 k 为正。",
+            "en": "Given k positive, k integral elements jointly separating embeddings with conjugates bounded by $R≥1$ in degree at most D give normalized log discriminant at most $(D-1)\\log(2kD^2 R)$.",
             "route_source": "general-skolem-1934"
           },
           {
