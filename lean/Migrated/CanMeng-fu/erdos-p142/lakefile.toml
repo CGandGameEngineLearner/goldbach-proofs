@@ -1,0 +1,29 @@
+name = "conjectures"
+defaultTargets = ["Conjectures"]
+
+# Mathlib is pinned to one commit (the v4.36.0 release). The Lean version in
+# lean-toolchain is the one that commit names. Change both together or neither.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "ProgressionsPort"
+globs = ["ProgressionsPort.+"]
+moreLeanArgs = ["-DautoImplicit=false", "-DrelaxedAutoImplicit=false", "--tstack=131072"]
+
+[[lean_lib]]
+name = "Conjectures"
+globs = ["Conjectures.+"]
+moreLeanArgs = ["-DautoImplicit=false", "-DrelaxedAutoImplicit=false", "--tstack=131072"]
+
+[[lean_lib]]
+name = "ResearchSupport"
+globs = ["ResearchSupport.+"]
+
+[[lean_lib]]
+name = "P142Checks"
+roots = ["OriginalGoal", "CheckOriginal", "CheckGoal", "ReciprocalBridge", "ReciprocalCheck"]
+globs = ["OriginalGoal", "CheckOriginal", "CheckGoal", "ReciprocalBridge", "ReciprocalCheck"]
+moreLeanArgs = ["-DautoImplicit=false", "-DrelaxedAutoImplicit=false", "--tstack=131072"]
