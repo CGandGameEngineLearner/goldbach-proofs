@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "0f0d9f4c53ae9a26c5d204dad027dff23cfce30e",
+  "request_id": "goldbach-rough-fifth-divisor-columns-v1",
+  "parent": {
+    "id": "L-goldbach-rough-fifth-liouville",
+    "statement_sha256": "d4a11bfa5a366a6ac93cb4b75955fc3c7aeccc510dd55eac774a22369521654c"
+  },
+  "motivation": {
+    "zh": "在中央五次根粗筛上量化单个及成对素因子整除列能恢复多少素数质量。",
+    "en": "Measure how much prime mass single and paired divisor columns recover on the central fifth-root support."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-rough-fifth-divisor-recovery",
+      "statement": "by\n  classical\n  exact\n    let ok := fun N m : ℕ =>\n      1 < m ∧ N < 3*m ∧ 3*m < 2*N ∧ (N-m).Prime ∧ N < m.minFac ^ 5\n    let H := fun (Y : Finset ℕ) (d : ℕ) => (Y.filter (fun m => d ∣ m)).card\n    let A := fun (Y : Finset ℕ) (u : ℕ) =>\n      ∑ d ∈ (Finset.Icc 2 u).filter Nat.Prime, H Y d\n    let B := fun (Y : Finset ℕ) (u : ℕ) =>\n      ∑ d ∈ (Finset.Icc 2 u).filter (fun d => Squarefree d ∧ d.primeFactors.card = 2), H Y d\n    let P := fun Y : Finset ℕ => (Y.filter Nat.Prime).card\n    let D := fun (Y : Finset ℕ) (i : ℕ) =>\n      (Y.filter (fun m => ¬ Squarefree m ∧ m.primeFactors.card = i)).card\n    ∀ N z : ℕ, 2 ≤ z → z^5 ≤ N →\n      ∀ Y : Finset ℕ, (∀ m ∈ Y, ok N m) →\n        let U := 2*N / (3*z)\n        6*Y.card + B Y U = 3*A Y U + 6*P Y + 3*D Y 1 + D Y 2",
+      "plain_statement": {
+        "zh": "对任意自然数 N,z 满足 2≤z 且 z⁵≤N，令 U=⌊2N/(3z)⌋。允许集为满足 m>1、N<3m<2N、N−m 为素数、minFac(m)⁵>N 的自然数的任意有限子集。H_d(Y) 数 Y 中 d 的倍数。A(u)、B(u) 分别把 H_d(Y) 对不超过 u 的素数、两个不同素数之积求和，每个模数计一次。对每个允许集 Y，设 P 是其中的素数个数，Dᵢ 数非平方自由且恰有 i 个不同素因子的元素。证明 6|Y|+B(U)=3A(U)+6P+3D₁+D₂。",
+        "en": "For all natural N,z with 2≤z and z⁵≤N let U=⌊2N/(3z)⌋. An admissible set is any finite set of naturals m>1 with N<3m<2N, N−m prime and minFac(m)⁵>N. H_d(Y) counts multiples of d in Y. A(u) and B(u) sum H_d(Y) over primes and over products of two distinct primes up to u, respectively, counting each modulus once. For every admissible Y let P count its primes and Dᵢ count its nonsquarefree elements with exactly i distinct prime divisors. Prove 6|Y|+B(U)=3A(U)+6P+3D₁+D₂."
+      },
+      "brief": {
+        "zh": "交换两次有限求和。每个真因子均可见，m 本身不可见。用不同素因子组成的二元子集计数，单列平方自由半素数。保留重复素因子带来的精确修正。",
+        "en": "Interchange the finite sums. Every proper divisor is visible and m itself is not. Count two-element subsets of the prime support, separating squarefree semiprimes. Retain the exact correction for repeated factors."
+      },
+      "source": "https://dlmf.nist.gov/24.5.E1",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-rough-fifth-divisor-tail",
+      "statement": "by\n  classical\n  exact\n    let ok := fun N m : ℕ =>\n      1 < m ∧ N < 3*m ∧ 3*m < 2*N ∧ (N-m).Prime ∧ N < m.minFac ^ 5\n    let H := fun (Y : Finset ℕ) (d : ℕ) => (Y.filter (fun m => d ∣ m)).card\n    let A := fun (Y : Finset ℕ) (u : ℕ) =>\n      ∑ d ∈ (Finset.Icc 2 u).filter Nat.Prime, H Y d\n    let B := fun (Y : Finset ℕ) (u : ℕ) =>\n      ∑ d ∈ (Finset.Icc 2 u).filter (fun d => Squarefree d ∧ d.primeFactors.card = 2), H Y d\n    ∀ N z Q : ℕ, 2 ≤ z → z^5 ≤ N →\n      ∀ Y : Finset ℕ, (∀ m ∈ Y, ok N m) →\n        let U := 2*N / (3*z)\n        Q ≤ U → 2*N ≤ 3*Q*z^2 →\n          A Y U + B Y U ≤ A Y Q + B Y Q +\n            ∑ p ∈ (Finset.Icc 2 U).filter (fun p => p.Prime ∧ 3*Q*p < 2*N), H Y p",
+      "plain_statement": {
+        "zh": "对任意自然数 N,z 满足 2≤z 且 z⁵≤N，令 U=⌊2N/(3z)⌋。允许集为满足 m>1、N<3m<2N、N−m 为素数、minFac(m)⁵>N 的自然数的任意有限子集。H_d(Y) 数 Y 中 d 的倍数。A(u)、B(u) 分别把 H_d(Y) 对不超过 u 的素数、两个不同素数之积求和，每个模数计一次。对每个允许集 Y 和每个自然数 Q≤U 满足 2N≤3Qz²，证明 A(U)+B(U)≤A(Q)+B(Q)+Σ H_p(Y)，末和取素数 p≤U 且 3Qp<2N。",
+        "en": "For all natural N,z with 2≤z and z⁵≤N let U=⌊2N/(3z)⌋. An admissible set is any finite set of naturals m>1 with N<3m<2N, N−m prime and minFac(m)⁵>N. H_d(Y) counts multiples of d in Y. A(u) and B(u) sum H_d(Y) over primes and over products of two distinct primes up to u, respectively, counting each modulus once. For every admissible Y and natural Q≤U with 2N≤3Qz² prove A(U)+B(U)≤A(Q)+B(Q)+Σ H_p(Y), summing over primes p≤U with 3Qp<2N."
+      },
+      "brief": {
+        "zh": "固定 m，将两个层中所有超过 Q 的已计除数 d 一起映到 m/d。商大于 1 且小于 z²，必须为素数。证明同一行中无重复收费。",
+        "en": "For each m map the counted divisors d above Q in both layers to m/d. The quotient lies strictly between 1 and z² and must be prime. Prove injectivity across both layers of a row."
+      },
+      "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Prime/Defs.lean",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-rough-fifth-prime-column-stability",
+      "statement": "by\n  classical\n  exact\n    let ok := fun N m : ℕ =>\n      1 < m ∧ N < 3*m ∧ 3*m < 2*N ∧ (N-m).Prime ∧ N < m.minFac ^ 5\n    let H := fun (Y : Finset ℕ) (d : ℕ) => (Y.filter (fun m => d ∣ m)).card\n    let P := fun Y : Finset ℕ => (Y.filter Nat.Prime).card\n    ∀ N z : ℕ, 2 ≤ z → z^5 ≤ N →\n      ∀ Y W : Finset ℕ, (∀ m ∈ Y ∪ W, ok N m ∧ Squarefree m) →\n        Y.card = W.card →\n        (∀ p : ℕ, p.Prime → 3*z*p ≤ 2*N → H Y p = H W p) →\n        P W < P Y →\n          let δ := P Y - P W\n          N^δ < 3^δ * 2^(Y.card - P Y)",
+      "plain_statement": {
+        "zh": "对任意自然数 N,z 满足 2≤z 且 z⁵≤N，令 U=⌊2N/(3z)⌋。允许集为满足 m>1、N<3m<2N、N−m 为素数、minFac(m)⁵>N 的自然数的任意有限子集。H_d(Y) 数 Y 中 d 的倍数。任取两个等势的平方自由允许集 Y,W，所有素数 p≤U 的 H_p 一致。若素数个数 P(Y)>P(W)，记 δ=P(Y)−P(W)，证明 N^δ<3^δ·2^(|Y|−P(Y))。",
+        "en": "For all natural N,z with 2≤z and z⁵≤N let U=⌊2N/(3z)⌋. An admissible set is any finite set of naturals m>1 with N<3m<2N, N−m prime and minFac(m)⁵>N. H_d(Y) counts multiples of d in Y. Take any two equal-size admissible sets Y,W of squarefree elements with matching H_p for every prime p≤U. If their prime counts satisfy P(Y)>P(W), put δ=P(Y)−P(W). Prove N^δ<3^δ·2^(|Y|−P(Y))."
+      },
+      "brief": {
+        "zh": "比较两侧所有合数的乘积。平方自由保证每个可见素数只按命中次数计幂。用严格中央窗口比较两侧因子个数，包含空积情形。",
+        "en": "Compare the products of the composites on each side. Squarefreeness makes each visible prime exponent equal to its column count. Use the strict window and handle empty products."
+      },
+      "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Squarefree.lean",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-rough-fifth-divisor-recovery"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "为同一候选集给出独立于 Liouville 和的计数恒等式，未控制该和。",
+        "en": "An alternative counting identity on the same candidates. It does not bound the Liouville sum."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-rough-fifth-divisor-tail"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "控制缩短模数范围的损失，未证明任何逐点消去。",
+        "en": "Bounds the cost of shortening the modulus range without asserting pointwise cancellation."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-rough-fifth-prime-column-stability"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "界定一阶数据可能隐藏的计数差，不证明完整集合有表示。",
+        "en": "Limits the discrepancy hidden by first-order data. No representation on the full set follows."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "沿用 rough-fifth-parity。三项有限引理可独立核验，不替换父题，不登记解析猜想。",
+    "en": "Extend rough-fifth-parity with three independent finite lemmas. Keep the parent unchanged and register no analytic conjecture."
+  }
+}
