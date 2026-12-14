@@ -56,19 +56,21 @@ The proposed targets bound triple products by three tenths of the common candida
 取任意自然数 $N,z$，其中 $2\le z,\ z^5\le N$。Y 是互补数 m 的任意有限集合，每个 m 满足
 
 ~~~math
-\begin{gathered}
-m>1,\quad N<3m<2N,\\[3pt]
-N-m\text{ 为素数},\quad \operatorname{minFac}(m)^5>N.
-\end{gathered}
+m\gt 1,\quad N\lt 3m\lt 2N,
+~~~
+
+~~~math
+N-m\text{ 为素数},\quad \mathrm{minFac}(m)^5\gt N.
 ~~~
 
 这与上文候选集合的子集经 $m=N-p$ 一一对应。无需假定 N 偶。记 $U=\lfloor 2N/(3z)\rfloor$， $`H_d=\#\{m\in Y:d\mid m\}`$， $P$ 为 Y 中素数个数， $D_i$ 为非平方自由且恰有 i 个不同素因子的元素个数， $D$ 为全部非平方自由元素数。定义
 
 ~~~math
-\begin{gathered}
-A(u)=\sum_{p\le u}H_p,\qquad B(u)=\sum_{p<q,\ pq\le u}H_{pq},\\[3pt]
+A(u)=\sum_{p\le u}H_p,\qquad B(u)=\sum_{p\lt q,\ pq\le u}H_{pq},
+~~~
+
+~~~math
 S(u)=6|Y|-3A(u)+B(u).
-\end{gathered}
 ~~~
 
 p、q 都是素数。每个模数只取一个目标余数 $N\bmod d$，不提供完整余数分布。
@@ -98,7 +100,7 @@ For the given natural Q, map each omitted modulus d of a row m to $m/d$. This qu
 若 Y、W 是同样大小的平方自由允许集，对所有素数 $p\le U$ 有 $H_p(Y)=H_p(W)$，且 $\delta=P(Y)-P(W)\gt 0$，则
 
 ~~~math
-N^\delta<3^\delta\,2^{|Y|-P(Y)}.
+N^\delta\lt 3^\delta\,2^{|Y|-P(Y)}.
 ~~~
 
 两侧合数的乘积相同，因为各素数的指数恰为可见列计数。令 $a=|Y|-P(Y)$，W 有 $a+\delta$ 个合数。故 $(N/3)^{a+\delta}\lt \prod_{m\in W,\ m\ {\rm composite}}m\le (2N/3)^a$。上界用非严格号兼容空积。
