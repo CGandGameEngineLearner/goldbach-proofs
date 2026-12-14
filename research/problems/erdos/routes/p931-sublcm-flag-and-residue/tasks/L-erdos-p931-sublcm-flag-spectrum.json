@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p931-sublcm-flag-spectrum",
+  "statement": "∀ (k₁ k₂ : ℕ), 1 ≤ k₁ → 1 ≤ k₂ → ∀ (A : Fin k₁ ↪ ℂ) (B : Fin k₂ ↪ ℂ) (f g : Polynomial ℂ), 1 ≤ f.natDegree → 1 ≤ g.natDegree → (∀ z : ℂ, (∃ i : Fin k₁, f.eval z = A i) ↔ (∃ j : Fin k₂, g.eval z = B j)) → ∀ (Z : Finset ℂ), (∀ z : ℂ, z ∈ Z ↔ ∃ i : Fin k₁, f.eval z = A i) → Z.card ≤ Nat.lcm f.natDegree g.natDegree → (∑ i : Fin k₁, ∑ j : Fin k₂, (∑ z ∈ Z.filter (fun z => f.eval z = A i ∧ g.eval z = B j), (f - Polynomial.C (A i)).rootMultiplicity z) * (∑ z ∈ Z.filter (fun z => f.eval z = A i ∧ g.eval z = B j), (g - Polynomial.C (B j)).rootMultiplicity z)) = f.natDegree * g.natDegree",
+  "plain_statement": {
+    "zh": "Erdős #931 · 亚 LCM 旗谱马尔可夫迹恒等式",
+    "en": "Erdős #931 · Sub-LCM flag-spectrum Markov trace identity"
+  },
+  "brief": {
+    "zh": "ERD-931-S1。在 |Z| ≤ LCM(deg f, deg g) 时，于 ℂ[t]/I_Z 的完全次数旗上将纤维平均算子 A_f, A_g 同时上三角化，推出重数矩阵 M, N 满足 ∑_{a,b} m_{a,b} n_{a,b} = d₁ d₂。",
+    "en": "ERD-931-S1. When |Z| ≤ LCM(deg f, deg g), simultaneously upper-triangularize the fiber-averaging operators A_f, A_g on the degree flag of ℂ[t]/I_Z to prove ∑_{a,b} m_{a,b} n_{a,b} = d₁ d₂."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/931",
+  "imports": []
+}

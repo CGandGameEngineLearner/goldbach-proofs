@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p931-coupled-belyi-rigidity",
+  "statement": "∀ (k₁ k₂ : ℕ), 2 ≤ k₁ → 2 ≤ k₂ → ∀ (A : Fin k₁ ↪ ℂ) (B : Fin k₂ ↪ ℂ) (f g df dg : Polynomial ℂ), 1 ≤ f.natDegree → f.natDegree ≤ g.natDegree → df.natDegree ≤ f.natDegree → dg.natDegree ≤ g.natDegree → (∀ z : ℂ, (∃ i : Fin k₁, f.eval z = A i) ↔ (∃ j : Fin k₂, g.eval z = B j)) → (∀ z : ℂ, (∃ i : Fin k₁, f.eval z = A i) → ∃ dz : ℂ, (Polynomial.X - Polynomial.C z) ^ ((f - Polynomial.C (f.eval z)).rootMultiplicity z) ∣ (df + Polynomial.C dz * f.derivative) ∧ (Polynomial.X - Polynomial.C z) ^ ((g - Polynomial.C (g.eval z)).rootMultiplicity z) ∣ (dg + Polynomial.C dz * g.derivative)) → df * g.derivative = dg * f.derivative",
+  "plain_statement": {
+    "zh": "Erdős #931 · 耦合预像模空间的广义 Belyi 无穷小刚性（全局 1-形式消失 df·g' = dg·f'）",
+    "en": "Erdős #931 · Generalized Belyi infinitesimal rigidity of coupled preimage moduli (df·g' = dg·f')"
+  },
+  "brief": {
+    "zh": "ERD-931-S7。对任意 k₁, k₂ ≥ 2 与任意有限集 A, B ⊂ ℂ，任意保分歧一阶变形 (df, dg) 对应的全局 1-形式 Ξ = df·g' - dg·f' 在每个 z ∈ Z 处阶数 ≥ e_f(z) + e_g(z) - 1，零点总重数严格超过次数 d₁ + d₂ - 1，故 Ξ ≡ 0 恒成立；由此无条件推出全部本原耦合预像模空间 0 维刚性并自动下降至 Q̄。",
+    "en": "ERD-931-S7. For all k₁, k₂ ≥ 2 and arbitrary finite sets A, B ⊂ ℂ, the global 1-form Ξ = df·g' - dg·f' of any equisingular first-order deformation vanishes to order ≥ e_f(z) + e_g(z) - 1 at every z ∈ Z, exceeding its degree d₁ + d₂ - 1 and forcing Ξ ≡ 0 identically; this unconditionally yields 0-dimensional rigidity and Q̄-descent for all primitive coupled preimage moduli."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/931",
+  "imports": []
+}

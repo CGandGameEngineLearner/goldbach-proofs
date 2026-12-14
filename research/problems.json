@@ -38475,6 +38475,246 @@
         "route_source": "p1210"
       },
       {
+        "id": "L-erdos-p931-chebyshev-kurtosis",
+        "statement": "∀ (d₁ d₂ : ℕ), 3 ≤ d₁ → d₁ < d₂ → Nat.Coprime d₁ d₂ → ∀ (B₀ : Finset ℝ), B₀.Nonempty → ∀ (a₁ δ₁ a₂ δ₂ : ℝ) (k₁ k₂ : ℕ), 3 ≤ k₁ → 3 ≤ k₂ → 0 < δ₁ → 0 < δ₂ → (∀ x : ℂ, (Polynomial.Chebyshev.T ℂ d₂).eval x ∈ (B₀.image (fun r : ℝ => (r : ℂ))) ↔ ∃ i ∈ Finset.range k₁, x = ((a₁ + (i : ℝ) * δ₁ : ℝ) : ℂ)) → ¬ (∀ y : ℂ, (Polynomial.Chebyshev.T ℂ d₁).eval y ∈ (B₀.image (fun r : ℝ => (r : ℂ))) ↔ ∃ j ∈ Finset.range k₂, y = ((a₂ + (j : ℝ) * δ₂ : ℝ) : ℂ))",
+        "plain_statement": {
+          "zh": "Erdős #931 · Chebyshev 预像峰度上界与双等差不可能性",
+          "en": "Erdős #931 · Kurtosis bound and Chebyshev double-AP impossibility"
+        },
+        "brief": {
+          "zh": "ERD-931-L3。对 d₂ ≥ 5 用 Vieta 公式证明 Chebyshev 原像 T_{d₂}^{-1}(B₀) 的中心化峰度恒 ≤ 3/2，而任意长度 k ≥ 4 的等差数列峰度 = 9/5 - 12/(5(k²-1)) ≥ 41/25 > 3/2（并对 (3,4) 与 k=3 逐项收口），彻底消灭全部 Chebyshev 双等差对。",
+          "en": "ERD-931-L3. For d₂ ≥ 5, use Vieta formulas to show the centered kurtosis of T_{d₂}^{-1}(B₀) is at most 3/2, whereas any k-term AP (k ≥ 4) has kurtosis 9/5 - 12/(5(k²-1)) ≥ 41/25 > 3/2 (with explicit closure of (3,4) and k=3), eliminating all Chebyshev double-AP pairs."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/931",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P931ChebyshevKurtosis.lean",
+        "module": "Conjectures.Erdos.P931ChebyshevKurtosis",
+        "track": "p931-fiber-and-kurtosis",
+        "route_source": "p931-fiber-and-kurtosis"
+      },
+      {
+        "id": "L-erdos-p931-divisible-deg-rigidity",
+        "statement": "∀ (k : ℕ), 3 ≤ k → ∀ (f g : Polynomial ℂ), 1 ≤ f.natDegree → f.natDegree ∣ g.natDegree → (∀ z : ℂ, (∃ j ∈ Finset.Icc 1 k, f.eval z = -(j : ℂ)) ↔ (∃ j ∈ Finset.Icc 1 k, g.eval z = -(j : ℂ))) → ∃ h : Polynomial ℂ, g = h.comp f",
+        "plain_statement": {
+          "zh": "Erdős #931 · 整除次数多项式的纤维平均分解刚性",
+          "en": "Erdős #931 · Fiber-average factorization for divisible-degree polynomials"
+        },
+        "brief": {
+          "zh": "ERD-931-L2。当 deg f ∣ deg g 时，考虑纤维平均多项式 h(x) = (1/d₁) ∑_{f(t)=x} g(t) 并比较其在等差端点与内部点的取值，证明 g 必可经由 f 复合分解（g = h ∘ f），直接消灭全部 d₁ ∣ d₂ 的本原曲线。",
+          "en": "ERD-931-L2. When deg f ∣ deg g, study the fiber-average polynomial h(x) = (1/d₁) ∑_{f(t)=x} g(t) on the AP endpoints and interior points to prove g = h ∘ f, eliminating all primitive curves with d₁ ∣ d₂."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/931",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P931DivisibleDegRigidity.lean",
+        "module": "Conjectures.Erdos.P931DivisibleDegRigidity",
+        "track": "p931-fiber-and-kurtosis",
+        "route_source": "p931-fiber-and-kurtosis"
+      },
+      {
+        "id": "L-erdos-p931-equal-deg-rigidity",
+        "statement": "∀ (k : ℕ), 2 ≤ k → ∀ (g₁ g₂ : Polynomial ℂ), 1 ≤ g₁.natDegree → g₁.natDegree = g₂.natDegree → (∀ z : ℂ, (∃ j ∈ Finset.Icc 1 k, g₁.eval z = -(j : ℂ)) ↔ (∃ j ∈ Finset.Icc 1 k, g₂.eval z = -(j : ℂ))) → (g₂ = g₁ ∨ g₂ = Polynomial.C (-((k + 1 : ℕ) : ℂ)) - g₁)",
+        "plain_statement": {
+          "zh": "Erdős #931 · 同次多项式等差预像刚性（5 行纤维平均引理）",
+          "en": "Erdős #931 · Equal-degree polynomial AP preimage rigidity"
+        },
+        "brief": {
+          "zh": "ERD-931-L1。利用线性迹多项式 S(y) = ∑_{g₁(t)=y} g₂(t) 在端点 -1, -k 处的极值取等与 Riemann-Hurwitz 计数，证明同次多项式共享 {-1, ..., -k} 原像必满足 g₂ = g₁ 或 g₂ = -(k+1) - g₁。",
+          "en": "ERD-931-L1. Use the linear trace polynomial S(y) = ∑_{g₁(t)=y} g₂(t) at the endpoints -1, -k together with Riemann-Hurwitz to prove that equal-degree polynomials sharing the preimage of {-1, ..., -k} satisfy g₂ = g₁ or g₂ = -(k+1) - g₁."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/931",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P931EqualDegRigidity.lean",
+        "module": "Conjectures.Erdos.P931EqualDegRigidity",
+        "track": "p931-fiber-and-kurtosis",
+        "route_source": "p931-fiber-and-kurtosis"
+      },
+      {
+        "id": "L-erdos-p931-laurent-equal-poles",
+        "statement": "∀ (k : ℕ), 3 ≤ k → ∀ (p q : ℕ), 1 ≤ p → 1 ≤ q → ∀ (f g : Polynomial ℝ), f.natDegree = p + q → g.natDegree = p + q → f.coeff 0 ≠ 0 → g.coeff 0 ≠ 0 → (∀ z : ℂ, z ≠ 0 → ((∃ j ∈ Finset.Icc 1 k, (f.map (algebraMap ℝ ℂ)).eval z = -(j : ℂ) * z ^ q) ↔ (∃ j ∈ Finset.Icc 1 k, (g.map (algebraMap ℝ ℂ)).eval z = -(j : ℂ) * z ^ q))) → (g = f ∨ g = Polynomial.C (-((k + 1 : ℕ) : ℝ)) * Polynomial.X ^ q - f)",
+        "plain_statement": {
+          "zh": "Erdős #931 · 等极点阶实 Laurent 多项式的双迹 Cauchy–Schwarz 刚性",
+          "en": "Erdős #931 · Two-trace Cauchy–Schwarz rigidity for equal-pole-order real Laurent polynomials"
+        },
+        "brief": {
+          "zh": "ERD-931-C2-L1。对极点阶均为 (p, q) 的实 Laurent 多项式 F = f/z^q 与 G = g/z^q，考虑两条二次迹多项式 p₂(x) = ∑_{F(u)=x} (G(u) + (k+1)/2)² 与对偶迹 p̃₂(y)，由首项乘积的 Cauchy–Schwarz 不等式证明 G = F 或 G = -(k+1) - F。",
+          "en": "ERD-931-C2-L1. For real Laurent polynomials F = f/z^q and G = g/z^q of equal pole orders (p, q), apply Cauchy–Schwarz to the leading coefficients of the two quadratic trace polynomials p₂(x) = ∑_{F(u)=x} (G(u) + (k+1)/2)² and its dual p̃₂(y) to prove G = F or G = -(k+1) - F."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/931",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P931LaurentEqualPoles.lean",
+        "module": "Conjectures.Erdos.P931LaurentEqualPoles",
+        "track": "p931-laurent-twotrace",
+        "route_source": "p931-laurent-twotrace"
+      },
+      {
+        "id": "L-erdos-p931-consec-unram-elim",
+        "statement": "∀ (d : ℕ), 3 ≤ d → ∀ (f g : Polynomial ℂ), f.natDegree = d → g.natDegree = d + 1 → (∀ z : ℂ, (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1) ↔ (g.eval z = -1 ∨ g.eval z = 0 ∨ g.eval z = 1)) → ∀ (Z : Finset ℂ), (∀ z : ℂ, z ∈ Z ↔ (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1)) → d ≤ 5 * (3 * d - Z.card) + 5 ∧ Z.card < 3 * d",
+        "plain_statement": {
+          "zh": "Erdős #931 · 全部相邻高次族 (d, d+1) 的无分歧消灭与精确界 d ≤ 5 ram_f(Z) + 5",
+          "en": "Erdős #931 · Elimination of unramified consecutive-degree pairs (d, d+1) and bound d ≤ 5 ram_f(Z) + 5"
+        },
+        "brief": {
+          "zh": "ERD-931-S6。联立 u_{0,0} + 2 r_+(0) + r_-(0) = ram_f(Z) + 1 与 Vandermonde 关系 3 n_{0,0} = d - r_+(0) + r_-(0) 推出精确界 d ≤ 5 ram_f(Z) + 5；当 ram_f(Z) = 0 时迫使 d ≤ 5，结合 (3,4)、(4,5)、(5,6) 的消灭彻底清零全部无分歧相邻次数对。",
+          "en": "ERD-931-S6. Combining u_{0,0} + 2 r_+(0) + r_-(0) = ram_f(Z) + 1 with the Vandermonde identity 3 n_{0,0} = d - r_+(0) + r_-(0) proves d ≤ 5 ram_f(Z) + 5; when ram_f(Z) = 0 this forces d ≤ 5, eliminating all unramified consecutive-degree pairs via the (3,4), (4,5), and (5,6) closures."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/931",
+        "imports": [],
+        "module": "Conjectures.Erdos.P931ConsecUnramElim",
+        "file": "lean/Conjectures/Erdos/P931ConsecUnramElim.lean",
+        "track": "p931-sublcm-flag-and-residue",
+        "route_source": "p931-sublcm-flag-and-residue"
+      },
+      {
+        "id": "L-erdos-p931-coupled-belyi-rigidity",
+        "statement": "∀ (k₁ k₂ : ℕ), 2 ≤ k₁ → 2 ≤ k₂ → ∀ (A : Fin k₁ ↪ ℂ) (B : Fin k₂ ↪ ℂ) (f g df dg : Polynomial ℂ), 1 ≤ f.natDegree → f.natDegree ≤ g.natDegree → df.natDegree ≤ f.natDegree → dg.natDegree ≤ g.natDegree → (∀ z : ℂ, (∃ i : Fin k₁, f.eval z = A i) ↔ (∃ j : Fin k₂, g.eval z = B j)) → (∀ z : ℂ, (∃ i : Fin k₁, f.eval z = A i) → ∃ dz : ℂ, (Polynomial.X - Polynomial.C z) ^ ((f - Polynomial.C (f.eval z)).rootMultiplicity z) ∣ (df + Polynomial.C dz * f.derivative) ∧ (Polynomial.X - Polynomial.C z) ^ ((g - Polynomial.C (g.eval z)).rootMultiplicity z) ∣ (dg + Polynomial.C dz * g.derivative)) → df * g.derivative = dg * f.derivative",
+        "plain_statement": {
+          "zh": "Erdős #931 · 耦合预像模空间的广义 Belyi 无穷小刚性（全局 1-形式消失 df·g' = dg·f'）",
+          "en": "Erdős #931 · Generalized Belyi infinitesimal rigidity of coupled preimage moduli (df·g' = dg·f')"
+        },
+        "brief": {
+          "zh": "ERD-931-S7。对任意 k₁, k₂ ≥ 2 与任意有限集 A, B ⊂ ℂ，任意保分歧一阶变形 (df, dg) 对应的全局 1-形式 Ξ = df·g' - dg·f' 在每个 z ∈ Z 处阶数 ≥ e_f(z) + e_g(z) - 1，零点总重数严格超过次数 d₁ + d₂ - 1，故 Ξ ≡ 0 恒成立；由此无条件推出全部本原耦合预像模空间 0 维刚性并自动下降至 Q̄。",
+          "en": "ERD-931-S7. For all k₁, k₂ ≥ 2 and arbitrary finite sets A, B ⊂ ℂ, the global 1-form Ξ = df·g' - dg·f' of any equisingular first-order deformation vanishes to order ≥ e_f(z) + e_g(z) - 1 at every z ∈ Z, exceeding its degree d₁ + d₂ - 1 and forcing Ξ ≡ 0 identically; this unconditionally yields 0-dimensional rigidity and Q̄-descent for all primitive coupled preimage moduli."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/931",
+        "imports": [],
+        "module": "Conjectures.Erdos.P931CoupledBelyiRigidity",
+        "file": "lean/Conjectures/Erdos/P931CoupledBelyiRigidity.lean",
+        "track": "p931-sublcm-flag-and-residue",
+        "route_source": "p931-sublcm-flag-and-residue"
+      },
+      {
+        "id": "L-erdos-p931-critical-residue-ratio",
+        "statement": "∀ (k : ℕ), 3 ≤ k → ∀ (A : Fin k ↪ ℂ) (f g : Polynomial ℂ), 1 ≤ f.natDegree → f.natDegree < g.natDegree → (∀ z : ℂ, (∃ i : Fin k, f.eval z = A i) ↔ (∃ j : Fin k, g.eval z = A j)) → ∀ (Z : Finset ℂ), (∀ z : ℂ, z ∈ Z ↔ ∃ i : Fin k, f.eval z = A i) → 2 * (∑ z ∈ Z.filter (fun z => f.eval z = g.eval z), ((g - Polynomial.C (g.eval z)).rootMultiplicity z - 1)) ≥ g.natDegree - f.natDegree + 1 + (∑ z ∈ Z.filter (fun z => f.eval z ≠ g.eval z), ((f - Polynomial.C (f.eval z)).rootMultiplicity z - 1))",
+        "plain_statement": {
+          "zh": "Erdős #931 · 任意高次临界因子留数比与普适对角分歧下界",
+          "en": "Erdős #931 · All-degree critical-factor residue-ratio and diagonal-ramification bound"
+        },
+        "brief": {
+          "zh": "ERD-931-S3。通过临界因子分解 f' = D_+ E₁, g' = D_- E₂ 与留数比多项式 Δ_γ = E₂ - γ E₁ 证明任意 γ ∈ ℂ* 的等比点数 ≤ d₁ - 1 - ram_f(Z)，联立 ERD-931-S2 (Tr(N) = d₂) 推出 2 ram_g(Z_diag) ≥ d₂ - d₁ + 1 + ram_f(Z \\ Z_diag)。",
+          "en": "ERD-931-S3. Via the critical-factor decomposition f' = D_+ E₁, g' = D_- E₂ and residue-ratio polynomial Δ_γ = E₂ - γ E₁, bound each ratio class by d₁ - 1 - ram_f(Z); combined with ERD-931-S2 (Tr(N) = d₂), deduce 2 ram_g(Z_diag) ≥ d₂ - d₁ + 1 + ram_f(Z \\ Z_diag)."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/931",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P931CriticalResidueRatio.lean",
+        "module": "Conjectures.Erdos.P931CriticalResidueRatio",
+        "track": "p931-sublcm-flag-and-residue",
+        "route_source": "p931-sublcm-flag-and-residue"
+      },
+      {
+        "id": "L-erdos-p931-k3-low-ram-obstruction",
+        "statement": "∀ (f g : Polynomial ℂ), 1 ≤ f.natDegree → f.natDegree < g.natDegree → (∀ z : ℂ, (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1) ↔ (g.eval z = -1 ∨ g.eval z = 0 ∨ g.eval z = 1)) → ∀ (Z : Finset ℂ), (∀ z : ℂ, z ∈ Z ↔ (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1)) → 14 * (3 * f.natDegree - Z.card) + 30 * (g.natDegree - f.natDegree) ≥ 2 * f.natDegree + 3",
+        "plain_statement": {
+          "zh": "Erdős #931 · k=3 任意高次低分歧禁止定理",
+          "en": "Erdős #931 · All-degree low-ramification obstruction for k=3"
+        },
+        "brief": {
+          "zh": "ERD-931-S4。对 A = B = {-1, 0, 1}，联立留数比上界（γ = 1）与 Vandermonde 等差关系 n_{0,-1} + n_{0,1} = 2 n_{0,0}，证明对任意 1 ≤ d₁ < d₂ 恒有 14 ram_f(Z) + 30(d₂ - d₁) ≥ 2 d₁ + 3，封杀全部低分歧近次数高次对。",
+          "en": "ERD-931-S4. For A = B = {-1, 0, 1}, combine the γ = 1 residue-ratio bound with the Vandermonde AP relation n_{0,-1} + n_{0,1} = 2 n_{0,0} to prove 14 ram_f(Z) + 30(d₂ - d₁) ≥ 2 d₁ + 3 for all 1 ≤ d₁ < d₂, ruling out all low-ramification close-degree pairs."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/931",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P931K3LowRamObstruction.lean",
+        "module": "Conjectures.Erdos.P931K3LowRamObstruction",
+        "track": "p931-sublcm-flag-and-residue",
+        "route_source": "p931-sublcm-flag-and-residue"
+      },
+      {
+        "id": "L-erdos-p931-sublcm-consec-deg",
+        "statement": "∀ (d : ℕ), 3 ≤ d → ∀ (f g : Polynomial ℂ), f.natDegree = d → g.natDegree = d + 1 → ¬ (∀ z : ℂ, (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1) ↔ (g.eval z = -1 ∨ g.eval z = 0 ∨ g.eval z = 1))",
+        "plain_statement": {
+          "zh": "Erdős #931 · 开放前沿：消灭全部相邻高次族 (d, d+1)（k=3）",
+          "en": "Erdős #931 · Open frontier: eliminate all consecutive-degree pairs (d, d+1) for k=3"
+        },
+        "brief": {
+          "zh": "ERD-931-F2（开放前沿）。对任意 d ≥ 3 与 d₂ = d + 1，主分歧缺陷不等式强制 min(e_f, e_g) = 1、max(e_f, e_g) ≤ 2、gcd(E₁, E₂) = 1、(2E₂ + E₁) ∣ f 与 (E₂ + 2E₁) ∣ g；完全消灭该无穷高次族是突破亚 LCM 障碍的核心试金石。",
+          "en": "ERD-931-F2 (Open frontier). For all d ≥ 3 and d₂ = d + 1, the master ramification inequality forces min(e_f, e_g) = 1, max(e_f, e_g) ≤ 2, gcd(E₁, E₂) = 1, (2E₂ + E₁) ∣ f, and (E₂ + 2E₁) ∣ g; eliminating this infinite family is a key benchmark for breaking the sub-LCM barrier."
+        },
+        "program": "correlation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/931",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P931SublcmConsecDeg.lean",
+        "module": "Conjectures.Erdos.P931SublcmConsecDeg",
+        "track": "p931-sublcm-flag-and-residue",
+        "route_source": "p931-sublcm-flag-and-residue"
+      },
+      {
+        "id": "L-erdos-p931-sublcm-deg5-6",
+        "statement": "∀ (f g : Polynomial ℂ), f.natDegree = 5 → g.natDegree = 6 → ¬ (∀ z : ℂ, (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1) ↔ (g.eval z = -1 ∨ g.eval z = 0 ∨ g.eval z = 1))",
+        "plain_statement": {
+          "zh": "Erdős #931 · 完整消灭 (5, 6) 次 k=3 亚 LCM 多项式对",
+          "en": "Erdős #931 · Complete elimination of (5, 6) degree pairs for k=3"
+        },
+        "brief": {
+          "zh": "ERD-931-S5。由主分歧缺陷不等式与普适下界 7L ≥ 2d₁+6 得 L = deg E₁ ∈ {3, 4}：L=4 由 (E₂+2E₁)(E₂-E₁) ∣ (f²-1) 8 行初等代数矛盾；L=3 中 f(0)=0 4 行导出 γ₀ = 3/4 ∉ {1/2, -1/4}，f(0)=±1 化为单参数 u ∈ ℂ* 后 (f²-1) mod (E₂+2E₁) 给出 3 个 Q[u] 多项式且精确 gcd ≡ 1。",
+          "en": "ERD-931-S5. The master ramification inequality and universal bound 7L ≥ 2d₁+6 force L = deg E₁ ∈ {3, 4}: L=4 is eliminated in 8 lines from (E₂+2E₁)(E₂-E₁) ∣ (f²-1); for L=3, f(0)=0 forces γ₀ = 3/4 ∉ {1/2, -1/4} in 4 lines, and f(0)=±1 reduces to a single parameter u ∈ ℂ* where the 3 remainder numerators of (f²-1) mod (E₂+2E₁) have exact Q[u]-GCD equal to 1."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/931",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P931SublcmDeg5Part6.lean",
+        "module": "Conjectures.Erdos.P931SublcmDeg5Part6",
+        "track": "p931-sublcm-flag-and-residue",
+        "route_source": "p931-sublcm-flag-and-residue"
+      },
+      {
+        "id": "L-erdos-p931-sublcm-flag-spectrum",
+        "statement": "∀ (k₁ k₂ : ℕ), 1 ≤ k₁ → 1 ≤ k₂ → ∀ (A : Fin k₁ ↪ ℂ) (B : Fin k₂ ↪ ℂ) (f g : Polynomial ℂ), 1 ≤ f.natDegree → 1 ≤ g.natDegree → (∀ z : ℂ, (∃ i : Fin k₁, f.eval z = A i) ↔ (∃ j : Fin k₂, g.eval z = B j)) → ∀ (Z : Finset ℂ), (∀ z : ℂ, z ∈ Z ↔ ∃ i : Fin k₁, f.eval z = A i) → Z.card ≤ Nat.lcm f.natDegree g.natDegree → (∑ i : Fin k₁, ∑ j : Fin k₂, (∑ z ∈ Z.filter (fun z => f.eval z = A i ∧ g.eval z = B j), (f - Polynomial.C (A i)).rootMultiplicity z) * (∑ z ∈ Z.filter (fun z => f.eval z = A i ∧ g.eval z = B j), (g - Polynomial.C (B j)).rootMultiplicity z)) = f.natDegree * g.natDegree",
+        "plain_statement": {
+          "zh": "Erdős #931 · 亚 LCM 旗谱马尔可夫迹恒等式",
+          "en": "Erdős #931 · Sub-LCM flag-spectrum Markov trace identity"
+        },
+        "brief": {
+          "zh": "ERD-931-S1。在 |Z| ≤ LCM(deg f, deg g) 时，于 ℂ[t]/I_Z 的完全次数旗上将纤维平均算子 A_f, A_g 同时上三角化，推出重数矩阵 M, N 满足 ∑_{a,b} m_{a,b} n_{a,b} = d₁ d₂。",
+          "en": "ERD-931-S1. When |Z| ≤ LCM(deg f, deg g), simultaneously upper-triangularize the fiber-averaging operators A_f, A_g on the degree flag of ℂ[t]/I_Z to prove ∑_{a,b} m_{a,b} n_{a,b} = d₁ d₂."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/931",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P931SublcmFlagSpectrum.lean",
+        "module": "Conjectures.Erdos.P931SublcmFlagSpectrum",
+        "track": "p931-sublcm-flag-and-residue",
+        "route_source": "p931-sublcm-flag-and-residue"
+      },
+      {
+        "id": "L-erdos-p931-vandermonde-nilpotent",
+        "statement": "∀ (k : ℕ), 3 ≤ k → ∀ (A : Fin k ↪ ℂ) (f g : Polynomial ℂ), 1 ≤ f.natDegree → f.natDegree < g.natDegree → (∀ z : ℂ, (∃ i : Fin k, f.eval z = A i) ↔ (∃ j : Fin k, g.eval z = A j)) → ∀ (Z : Finset ℂ), (∀ z : ℂ, z ∈ Z ↔ ∃ i : Fin k, f.eval z = A i) → (∑ z ∈ Z.filter (fun z => f.eval z = g.eval z), (g - Polynomial.C (g.eval z)).rootMultiplicity z) = g.natDegree",
+        "plain_statement": {
+          "zh": "Erdős #931 · 任意高次 Vandermonde 降次与对角重数迹 Tr(N) = d₂",
+          "en": "Erdős #931 · All-degree Vandermonde degree-drop and diagonal trace Tr(N) = d₂"
+        },
+        "brief": {
+          "zh": "ERD-931-S2。对任意 k ≥ 3、任意 k 元集 A ⊂ ℂ 与 1 ≤ d₁ < d₂，由 A_g(f^r) 的次数上界 ⌊r d₁ / d₂⌋ ≤ r - 1 证明 N^T 在 Vandermonde 基下上三角且对角元为 (d₂, 0, ..., 0)，推出 ∑_{a ∈ A} n_{a,a} = d₂。",
+          "en": "ERD-931-S2. For any k ≥ 3, any k-element A ⊂ ℂ, and 1 ≤ d₁ < d₂, the degree bound ⌊r d₁ / d₂⌋ ≤ r - 1 on A_g(f^r) forces N^T to be upper-triangular in the Vandermonde basis with diagonal (d₂, 0, ..., 0), yielding ∑_{a ∈ A} n_{a,a} = d₂."
+        },
+        "program": "foundation",
+        "parallel": true,
+        "source": "https://www.erdosproblems.com/931",
+        "imports": [],
+        "file": "lean/Conjectures/Erdos/P931VandermondeNilpotent.lean",
+        "module": "Conjectures.Erdos.P931VandermondeNilpotent",
+        "track": "p931-sublcm-flag-and-residue",
+        "route_source": "p931-sublcm-flag-and-residue"
+      },
+      {
         "id": "L-erdos-p10",
         "statement": "open Filter in\nlet sumPrimeAndTwoPows (k : ℕ) : Set ℕ :=\n  { p + (pows.map (2 ^ ·)).sum | (p : ℕ) (pows : Multiset ℕ) (_ : p.Prime)\n    (_ : pows.card ≤ k)};\n∃ k, ∀ᶠ n : ℕ in atTop, n ∈ sumPrimeAndTwoPows k",
         "plain_statement": {
@@ -50899,6 +51139,117 @@
       },
       {
         "en": [
+          "Erdős #931 · Fiber-average rigidity and Chebyshev kurtosis",
+          "Eliminate all equal- and divisible-degree polynomial pairs (d₁=d₂, d₁|d₂) via linear fiber averages, and close all super-LCM pairs via the centered kurtosis bound κ(T_n^{-1}(B₀)) ≤ 3/2 < 41/25 = κ(AP_k) with Pakovich (2008) and Ritt's Second Theorem."
+        ],
+        "zh": [
+          "Erdős #931 · 纤维平均刚性与 Chebyshev 峰度",
+          "通过线性纤维平均消灭全部同次与整除次数对（d₁=d₂, d₁|d₂），并通过中心化峰度上界 κ(T_n^{-1}(B₀)) ≤ 3/2 < 41/25 = κ(AP_k) 联合 Pakovich (2008) 与 Ritt 第二定理关闭全部超 LCM 情形。"
+        ],
+        "tasks": [
+          {
+            "id": "L-erdos-p931-chebyshev-kurtosis",
+            "zh": "Erdős #931 · Chebyshev 预像峰度上界与双等差不可能性",
+            "en": "Erdős #931 · Kurtosis bound and Chebyshev double-AP impossibility",
+            "route_source": "p931-fiber-and-kurtosis"
+          },
+          {
+            "id": "L-erdos-p931-divisible-deg-rigidity",
+            "zh": "Erdős #931 · 整除次数多项式的纤维平均分解刚性",
+            "en": "Erdős #931 · Fiber-average factorization for divisible-degree polynomials",
+            "route_source": "p931-fiber-and-kurtosis"
+          },
+          {
+            "id": "L-erdos-p931-equal-deg-rigidity",
+            "zh": "Erdős #931 · 同次多项式等差预像刚性（5 行纤维平均引理）",
+            "en": "Erdős #931 · Equal-degree polynomial AP preimage rigidity",
+            "route_source": "p931-fiber-and-kurtosis"
+          }
+        ],
+        "route_source": "p931-fiber-and-kurtosis"
+      },
+      {
+        "en": [
+          "Erdős #931 · Case II two-pole Laurent rigidity",
+          "For two-pole real Laurent curves arising from the 2D Vojta reduction, prove equal-pole-order rigidity via two quadratic trace polynomials and Cauchy–Schwarz, setting up extensions to proportional and unequal pole orders."
+        ],
+        "zh": [
+          "Erdős #931 · Case II 双极点 Laurent 刚性",
+          "针对二维 Vojta 归约中无穷远恰有 2 个极点的实 Laurent 曲线，利用双二次迹多项式与 Cauchy–Schwarz 不等式证明等极点阶情形的刚性定理，后续可扩展至比例极点阶与不等极点阶前沿。"
+        ],
+        "tasks": [
+          {
+            "id": "L-erdos-p931-laurent-equal-poles",
+            "zh": "Erdős #931 · 等极点阶实 Laurent 多项式的双迹 Cauchy–Schwarz 刚性",
+            "en": "Erdős #931 · Two-trace Cauchy–Schwarz rigidity for equal-pole-order real Laurent polynomials",
+            "route_source": "p931-laurent-twotrace"
+          }
+        ],
+        "route_source": "p931-laurent-twotrace"
+      },
+      {
+        "en": [
+          "Erdős #931 · Sub-LCM flag spectrum, critical-factor residue ratios, and generalized Belyi rigidity",
+          "Establish the sub-LCM flag-spectrum Markov trace, Vandermonde degree-drop and diagonal trace Tr(N) = d₂, all-degree critical-factor residue-ratio bounds, low-ramification and unramified consecutive-degree obstructions, complete elimination of (5,6), and generalized Belyi infinitesimal rigidity of coupled preimage moduli (global 1-form df·g' = dg·f'), isolating the remaining high-ramification frontier to consecutive degrees (d, d+1)."
+        ],
+        "zh": [
+          "Erdős #931 · 亚 LCM 旗谱、临界因子留数比与广义 Belyi 刚性",
+          "建立亚 LCM 旗谱马尔可夫迹、Vandermonde 降次与对角重数迹 Tr(N) = d₂、任意高次临界因子留数比定理、低分歧禁止界、无分歧相邻次数族消灭、(5,6) 完整消灭以及耦合预像模空间的广义 Belyi 无穷小刚性定理（全局 1-形式 df·g' = dg·f'），并将剩余高分歧亚 LCM 前沿隔离至相邻次数族 (d, d+1)。"
+        ],
+        "tasks": [
+          {
+            "id": "L-erdos-p931-consec-unram-elim",
+            "zh": "Erdős #931 · 全部相邻高次族 (d, d+1) 的无分歧消灭与精确界 d ≤ 5 ram_f(Z) + 5",
+            "en": "Erdős #931 · Elimination of unramified consecutive-degree pairs (d, d+1) and bound d ≤ 5 ram_f(Z) + 5",
+            "route_source": "p931-sublcm-flag-and-residue"
+          },
+          {
+            "id": "L-erdos-p931-coupled-belyi-rigidity",
+            "zh": "Erdős #931 · 耦合预像模空间的广义 Belyi 无穷小刚性（全局 1-形式消失 df·g' = dg·f'）",
+            "en": "Erdős #931 · Generalized Belyi infinitesimal rigidity of coupled preimage moduli (df·g' = dg·f')",
+            "route_source": "p931-sublcm-flag-and-residue"
+          },
+          {
+            "id": "L-erdos-p931-critical-residue-ratio",
+            "zh": "Erdős #931 · 任意高次临界因子留数比与普适对角分歧下界",
+            "en": "Erdős #931 · All-degree critical-factor residue-ratio and diagonal-ramification bound",
+            "route_source": "p931-sublcm-flag-and-residue"
+          },
+          {
+            "id": "L-erdos-p931-k3-low-ram-obstruction",
+            "zh": "Erdős #931 · k=3 任意高次低分歧禁止定理",
+            "en": "Erdős #931 · All-degree low-ramification obstruction for k=3",
+            "route_source": "p931-sublcm-flag-and-residue"
+          },
+          {
+            "id": "L-erdos-p931-sublcm-consec-deg",
+            "zh": "Erdős #931 · 开放前沿：消灭全部相邻高次族 (d, d+1)（k=3）",
+            "en": "Erdős #931 · Open frontier: eliminate all consecutive-degree pairs (d, d+1) for k=3",
+            "route_source": "p931-sublcm-flag-and-residue"
+          },
+          {
+            "id": "L-erdos-p931-sublcm-deg5-6",
+            "zh": "Erdős #931 · 完整消灭 (5, 6) 次 k=3 亚 LCM 多项式对",
+            "en": "Erdős #931 · Complete elimination of (5, 6) degree pairs for k=3",
+            "route_source": "p931-sublcm-flag-and-residue"
+          },
+          {
+            "id": "L-erdos-p931-sublcm-flag-spectrum",
+            "zh": "Erdős #931 · 亚 LCM 旗谱马尔可夫迹恒等式",
+            "en": "Erdős #931 · Sub-LCM flag-spectrum Markov trace identity",
+            "route_source": "p931-sublcm-flag-and-residue"
+          },
+          {
+            "id": "L-erdos-p931-vandermonde-nilpotent",
+            "zh": "Erdős #931 · 任意高次 Vandermonde 降次与对角重数迹 Tr(N) = d₂",
+            "en": "Erdős #931 · All-degree Vandermonde degree-drop and diagonal trace Tr(N) = d₂",
+            "route_source": "p931-sublcm-flag-and-residue"
+          }
+        ],
+        "route_source": "p931-sublcm-flag-and-residue"
+      },
+      {
+        "en": [
           "Independent problems",
           "Main statements indexed by their original Erdős problem numbers."
         ],
@@ -61221,7 +61572,9 @@
         "role": "lemma",
         "parallel": true,
         "assumptions": [],
-        "imports": [],
+        "imports": [
+          "Conjectures.Tfc.Tf027"
+        ],
         "track": "limit",
         "source": "https://doi.org/10.1112/jlms.70115",
         "depends_on": [
@@ -61400,7 +61753,10 @@
         "role": "lemma",
         "parallel": true,
         "assumptions": [],
-        "imports": [],
+        "imports": [
+          "Conjectures.Tfc.Tf029",
+          "Conjectures.Tfc.V2L1"
+        ],
         "track": "limit",
         "source": "https://doi.org/10.1112/jlms.70115",
         "depends_on": [

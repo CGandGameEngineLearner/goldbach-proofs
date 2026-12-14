@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p931-k3-low-ram-obstruction",
+  "statement": "∀ (f g : Polynomial ℂ), 1 ≤ f.natDegree → f.natDegree < g.natDegree → (∀ z : ℂ, (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1) ↔ (g.eval z = -1 ∨ g.eval z = 0 ∨ g.eval z = 1)) → ∀ (Z : Finset ℂ), (∀ z : ℂ, z ∈ Z ↔ (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1)) → 14 * (3 * f.natDegree - Z.card) + 30 * (g.natDegree - f.natDegree) ≥ 2 * f.natDegree + 3",
+  "plain_statement": {
+    "zh": "Erdős #931 · k=3 任意高次低分歧禁止定理",
+    "en": "Erdős #931 · All-degree low-ramification obstruction for k=3"
+  },
+  "brief": {
+    "zh": "ERD-931-S4。对 A = B = {-1, 0, 1}，联立留数比上界（γ = 1）与 Vandermonde 等差关系 n_{0,-1} + n_{0,1} = 2 n_{0,0}，证明对任意 1 ≤ d₁ < d₂ 恒有 14 ram_f(Z) + 30(d₂ - d₁) ≥ 2 d₁ + 3，封杀全部低分歧近次数高次对。",
+    "en": "ERD-931-S4. For A = B = {-1, 0, 1}, combine the γ = 1 residue-ratio bound with the Vandermonde AP relation n_{0,-1} + n_{0,1} = 2 n_{0,0} to prove 14 ram_f(Z) + 30(d₂ - d₁) ≥ 2 d₁ + 3 for all 1 ≤ d₁ < d₂, ruling out all low-ramification close-degree pairs."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/931",
+  "imports": []
+}

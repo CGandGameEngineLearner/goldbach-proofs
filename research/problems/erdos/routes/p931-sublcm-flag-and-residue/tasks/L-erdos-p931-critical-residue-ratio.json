@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p931-critical-residue-ratio",
+  "statement": "∀ (k : ℕ), 3 ≤ k → ∀ (A : Fin k ↪ ℂ) (f g : Polynomial ℂ), 1 ≤ f.natDegree → f.natDegree < g.natDegree → (∀ z : ℂ, (∃ i : Fin k, f.eval z = A i) ↔ (∃ j : Fin k, g.eval z = A j)) → ∀ (Z : Finset ℂ), (∀ z : ℂ, z ∈ Z ↔ ∃ i : Fin k, f.eval z = A i) → 2 * (∑ z ∈ Z.filter (fun z => f.eval z = g.eval z), ((g - Polynomial.C (g.eval z)).rootMultiplicity z - 1)) ≥ g.natDegree - f.natDegree + 1 + (∑ z ∈ Z.filter (fun z => f.eval z ≠ g.eval z), ((f - Polynomial.C (f.eval z)).rootMultiplicity z - 1))",
+  "plain_statement": {
+    "zh": "Erdős #931 · 任意高次临界因子留数比与普适对角分歧下界",
+    "en": "Erdős #931 · All-degree critical-factor residue-ratio and diagonal-ramification bound"
+  },
+  "brief": {
+    "zh": "ERD-931-S3。通过临界因子分解 f' = D_+ E₁, g' = D_- E₂ 与留数比多项式 Δ_γ = E₂ - γ E₁ 证明任意 γ ∈ ℂ* 的等比点数 ≤ d₁ - 1 - ram_f(Z)，联立 ERD-931-S2 (Tr(N) = d₂) 推出 2 ram_g(Z_diag) ≥ d₂ - d₁ + 1 + ram_f(Z \\ Z_diag)。",
+    "en": "ERD-931-S3. Via the critical-factor decomposition f' = D_+ E₁, g' = D_- E₂ and residue-ratio polynomial Δ_γ = E₂ - γ E₁, bound each ratio class by d₁ - 1 - ram_f(Z); combined with ERD-931-S2 (Tr(N) = d₂), deduce 2 ram_g(Z_diag) ≥ d₂ - d₁ + 1 + ram_f(Z \\ Z_diag)."
+  },
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/931",
+  "imports": []
+}

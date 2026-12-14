@@ -1,0 +1,11 @@
+{
+  "id": "p931-laurent-twotrace",
+  "title": {
+    "zh": "Erdős #931 · Case II 双极点 Laurent 刚性",
+    "en": "Erdős #931 · Case II two-pole Laurent rigidity"
+  },
+  "description": {
+    "zh": "针对二维 Vojta 归约中无穷远恰有 2 个极点的实 Laurent 曲线，利用双二次迹多项式与 Cauchy–Schwarz 不等式证明等极点阶情形的刚性定理，后续可扩展至比例极点阶与不等极点阶前沿。",
+    "en": "For two-pole real Laurent curves arising from the 2D Vojta reduction, prove equal-pole-order rigidity via two quadratic trace polynomials and Cauchy–Schwarz, setting up extensions to proportional and unequal pole orders."
+  }
+}

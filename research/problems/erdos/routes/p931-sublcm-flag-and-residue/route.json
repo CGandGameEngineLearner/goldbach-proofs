@@ -1,0 +1,11 @@
+{
+  "id": "p931-sublcm-flag-and-residue",
+  "title": {
+    "zh": "Erdős #931 · 亚 LCM 旗谱、临界因子留数比与广义 Belyi 刚性",
+    "en": "Erdős #931 · Sub-LCM flag spectrum, critical-factor residue ratios, and generalized Belyi rigidity"
+  },
+  "description": {
+    "zh": "建立亚 LCM 旗谱马尔可夫迹、Vandermonde 降次与对角重数迹 Tr(N) = d₂、任意高次临界因子留数比定理、低分歧禁止界、无分歧相邻次数族消灭、(5,6) 完整消灭以及耦合预像模空间的广义 Belyi 无穷小刚性定理（全局 1-形式 df·g' = dg·f'），并将剩余高分歧亚 LCM 前沿隔离至相邻次数族 (d, d+1)。",
+    "en": "Establish the sub-LCM flag-spectrum Markov trace, Vandermonde degree-drop and diagonal trace Tr(N) = d₂, all-degree critical-factor residue-ratio bounds, low-ramification and unramified consecutive-degree obstructions, complete elimination of (5,6), and generalized Belyi infinitesimal rigidity of coupled preimage moduli (global 1-form df·g' = dg·f'), isolating the remaining high-ramification frontier to consecutive degrees (d, d+1)."
+  }
+}

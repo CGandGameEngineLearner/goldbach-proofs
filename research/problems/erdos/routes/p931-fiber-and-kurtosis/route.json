@@ -1,0 +1,11 @@
+{
+  "id": "p931-fiber-and-kurtosis",
+  "title": {
+    "zh": "Erdős #931 · 纤维平均刚性与 Chebyshev 峰度",
+    "en": "Erdős #931 · Fiber-average rigidity and Chebyshev kurtosis"
+  },
+  "description": {
+    "zh": "通过线性纤维平均消灭全部同次与整除次数对（d₁=d₂, d₁|d₂），并通过中心化峰度上界 κ(T_n^{-1}(B₀)) ≤ 3/2 < 41/25 = κ(AP_k) 联合 Pakovich (2008) 与 Ritt 第二定理关闭全部超 LCM 情形。",
+    "en": "Eliminate all equal- and divisible-degree polynomial pairs (d₁=d₂, d₁|d₂) via linear fiber averages, and close all super-LCM pairs via the centered kurtosis bound κ(T_n^{-1}(B₀)) ≤ 3/2 < 41/25 = κ(AP_k) with Pakovich (2008) and Ritt's Second Theorem."
+  }
+}

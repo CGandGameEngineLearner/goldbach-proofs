@@ -1,0 +1,16 @@
+{
+  "id": "L-erdos-p931-sublcm-consec-deg",
+  "statement": "∀ (d : ℕ), 3 ≤ d → ∀ (f g : Polynomial ℂ), f.natDegree = d → g.natDegree = d + 1 → ¬ (∀ z : ℂ, (f.eval z = -1 ∨ f.eval z = 0 ∨ f.eval z = 1) ↔ (g.eval z = -1 ∨ g.eval z = 0 ∨ g.eval z = 1))",
+  "plain_statement": {
+    "zh": "Erdős #931 · 开放前沿：消灭全部相邻高次族 (d, d+1)（k=3）",
+    "en": "Erdős #931 · Open frontier: eliminate all consecutive-degree pairs (d, d+1) for k=3"
+  },
+  "brief": {
+    "zh": "ERD-931-F2（开放前沿）。对任意 d ≥ 3 与 d₂ = d + 1，主分歧缺陷不等式强制 min(e_f, e_g) = 1、max(e_f, e_g) ≤ 2、gcd(E₁, E₂) = 1、(2E₂ + E₁) ∣ f 与 (E₂ + 2E₁) ∣ g；完全消灭该无穷高次族是突破亚 LCM 障碍的核心试金石。",
+    "en": "ERD-931-F2 (Open frontier). For all d ≥ 3 and d₂ = d + 1, the master ramification inequality forces min(e_f, e_g) = 1, max(e_f, e_g) ≤ 2, gcd(E₁, E₂) = 1, (2E₂ + E₁) ∣ f, and (E₂ + 2E₁) ∣ g; eliminating this infinite family is a key benchmark for breaking the sub-LCM barrier."
+  },
+  "program": "correlation",
+  "parallel": true,
+  "source": "https://www.erdosproblems.com/931",
+  "imports": []
+}
