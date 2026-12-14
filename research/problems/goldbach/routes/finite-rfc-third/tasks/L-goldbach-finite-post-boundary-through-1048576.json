@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-finite-post-boundary-through-1048576",
+  "statement": "∀ n : ℕ, 4 * 10^18 + 786434 ≤ n → n < 4 * 10^18 + 1048578 → 2 ∣ n → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = n",
+  "plain_statement": {
+    "zh": "在 C+786434 至 C+1048576 的 131,072 个偶数上验证哥德巴赫，C=4·10¹⁸",
+    "en": "Verify Goldbach for the 131,072 even numbers at offsets 786434 to 1048576 above 4·10¹⁸"
+  },
+  "brief": {
+    "zh": "待验收。F03 的筛窗已在 C+786432 处用尽（最大小侧补数 1032203 距窗宽 1032204 仅 1），本块将打包筛推进到除数 2..1032、窗宽 1067008（< 1033²），使 q = a+786434+2k 的补数重新落窗。58 个新锚点（奇偏移 a ≤ 18249，C−a 为素数）由贪心集覆盖选出并全部附 Lucas 证书，锚链复用 F02 的通用位图引理。内核 decide 复核全部周期掩码、目标位图与锚点界。回放脚本独立复算 299 个 p−1 分解并核对 SHA-256 见证表。[回放](replay1048576.py)",
+    "en": "Open. The F03 sieve window is exhausted at C+786432 (largest small complement 1032203, one below the width 1032204). This block pushes the packed sieve to divisors 2..1032 and width 1067008 (< 1033^2), so complements q = a+786434+2k fit again. The 58 new anchors (odd offsets a ≤ 18249 with C−a prime) come from a greedy set cover and all carry fresh Lucas certificates; the chain reuses the generic bitmap lemmas from F02. The kernel re-checks every period mask, the target bitmap and the anchor bound. A standalone replay re-derives 299 factorisations of p−1 and matches the SHA-256 witness table. [Replay](replay1048576.py)"
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/finite-rfc-third/README.md",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [
+    "L-goldbach-finite-post-boundary-through-786432"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.FinitePostBoundaryThrough524288"
+  ]
+}
