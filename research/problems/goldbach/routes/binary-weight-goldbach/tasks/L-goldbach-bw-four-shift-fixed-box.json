@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-bw-four-shift-fixed-box",
+  "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let e : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    ∀ b : ℕ, 2 ≤ b → ∀ C : ℝ, (b : ℝ) ^ 2 ≤ C → ∃ C₁ c X₀ : ℝ, 0 < C₁ ∧ 0 < c ∧ 16 ≤ X₀ ∧\n      ∀ (X H : ℝ) (n t : ℕ) (m₀ : ℤ) (u : ℕ → ℤ) (i₁ i₂ j₁ j₂ : ℕ),\n        X₀ ≤ X → Real.sqrt X ≤ H → H ≤ C * X →\n        H / C ≤ (b : ℝ) ^ n → (b : ℝ) ^ n ≤ C * H →\n        t ≤ n → 4 ≤ min t (n - t) →\n        (∀ j ∈ Finset.Icc 1 n, 1 ≤ (u j).natAbs ∧ (u j).natAbs ≤ b - 1) →\n        2 ≤ i₁ → i₁ ≤ i₂ → i₂ ≤ Nat.floor (C * X) →\n        2 ≤ j₁ → j₁ ≤ j₂ → j₂ ≤ Nat.floor (C * X) →\n        ((i₂ - i₁ + 1 : ℕ) : ℝ) ≤ C * H → ((j₂ - j₁ + 1 : ℕ) : ℝ) ≤ C * H →\n        let I := Finset.Icc i₁ i₂\n        let J := Finset.Icc j₁ j₂\n        let Q : ℕ := Nat.floor (H ^ ((1 : ℝ) / 4))\n        let P_sum : Finset ℕ → ℝ → ℂ := fun S α =>\n          ∑ p ∈ S.filter Nat.Prime, (Real.log (p : ℝ) : ℂ) * e ((p : ℝ) * α)\n        let V_sum : Finset ℕ → ℝ → ℂ := fun S α => ∑ m ∈ S, e ((m : ℝ) * α)\n        let B₀ : ℝ → ℂ := fun α => ((H : ℂ)⁻¹) * (P_sum I α * P_sum J α -\n          ∑ q ∈ Finset.Icc 1 Q, (((ArithmeticFunction.moebius q : ℝ) ^ 2 /\n            ((Nat.totient q : ℝ) ^ 2)) : ℂ) *\n            ∑ a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),\n              V_sum I (α - (a : ℝ) / (q : ℝ)) * V_sum J (α - (a : ℝ) / (q : ℝ)))\n        let Δ : ℝ := Real.log (H / Real.sqrt X) / Real.log X\n        let ω : ℝ := if Δ = 0 then 0 else Δ / Real.log (2 / Δ)\n        (((Nat.choose n t : ℝ)⁻¹) * ∑ A ∈ (Finset.Icc 1 n).powersetCard t,\n          ‖MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))\n            (fun α => B₀ α * e (-(((m₀ + ∑ j ∈ A, u j * (b : ℤ) ^ j : ℤ) : ℝ) * α)))‖ ^ 2) ≤\n          C₁ * Real.exp (-c * (min t (n - t) : ℝ) * ω)",
+  "plain_statement": {
+    "zh": "在 Dirichlet GRH 下，对固定短区间 I, J 与最低 n 个数位（b^n ≍ H）恰改 t 位（r = min(t, n − t) ≥ 4），素数卷积误差傅里叶系数的球面均方满足 E_t[|B₀^(M)|²] ≪ exp(−c r ω)。",
+    "en": "Under Dirichlet GRH, for fixed intervals I, J and t flips among the lowest n digits (b^n ≍ H, r = min(t, n − t) ≥ 4), the spherical mean square of the convolution error satisfies E_t[|B₀^(M)|²] ≪ exp(−c r ω)."
+  },
+  "brief": {
+    "zh": "四平移核心引擎（对应手稿 §4.1 式 (20)）。令 K = B₀ * B₀~，利用四次权 ∫|K||W|⁴ ≤ E|A₀^(a_i+a_j−a_{i'}−a_{j'})|² ≪ 1 完全消去 L² 对数损失，并在 |W| > 1 − v 处用测度界收口。",
+    "en": "Four-shift core (manuscript §4.1 eq. (20)). Convolve K = B₀ * B₀~, use ∫|K||W|⁴ ≪ 1 to cancel all L² log-losses, and split at |W| ≤ 1 − v."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-four-shift",
+  "program": "correlation",
+  "depends_on": [
+    "L-goldbach-bw-hypergeom-fourier-decay",
+    "L-goldbach-bw-shift-singular-moments",
+    "L-goldbach-bw-short-prime-grh-approx"
+  ],
+  "role": "conditional",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}

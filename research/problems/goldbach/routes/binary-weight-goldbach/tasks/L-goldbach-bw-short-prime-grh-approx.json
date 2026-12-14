@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-bw-short-prime-grh-approx",
+  "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let e : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    let D : ℤ → ℝ := fun d =>\n      if d = 0 then 0\n      else ∏ l ∈ d.natAbs.primeFactors.filter (fun l => 2 < l), (1 + 1 / ((l : ℝ) - 2))\n    ∀ C : ℝ, 4 ≤ C → ∃ B C₁ X₀ : ℝ, 0 < B ∧ 0 < C₁ ∧ 16 ≤ X₀ ∧\n      ∀ X H : ℝ, X₀ ≤ X → Real.sqrt X ≤ H → H ≤ C * X →\n      ∀ i₁ i₂ j₁ j₂ : ℕ, 2 ≤ i₁ → i₁ ≤ i₂ → i₂ ≤ Nat.floor (C * X) →\n        2 ≤ j₁ → j₁ ≤ j₂ → j₂ ≤ Nat.floor (C * X) →\n        ((i₂ - i₁ + 1 : ℕ) : ℝ) ≤ C * H → ((j₂ - j₁ + 1 : ℕ) : ℝ) ≤ C * H →\n        let I := Finset.Icc i₁ i₂\n        let J := Finset.Icc j₁ j₂\n        let U : ℝ := H / Real.sqrt X\n        let Q : ℕ := Nat.floor (H ^ ((1 : ℝ) / 4))\n        let P_sum : Finset ℕ → ℝ → ℂ := fun S α =>\n          ∑ p ∈ S.filter Nat.Prime, (Real.log (p : ℝ) : ℂ) * e ((p : ℝ) * α)\n        let V_sum : Finset ℕ → ℝ → ℂ := fun S α => ∑ m ∈ S, e ((m : ℝ) * α)\n        let B₀ : ℝ → ℂ := fun α => ((H : ℂ)⁻¹) * (P_sum I α * P_sum J α -\n          ∑ q ∈ Finset.Icc 1 Q, (((ArithmeticFunction.moebius q : ℝ) ^ 2 /\n            ((Nat.totient q : ℝ) ^ 2)) : ℂ) *\n            ∑ a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),\n              V_sum I (α - (a : ℝ) / (q : ℝ)) * V_sum J (α - (a : ℝ) / (q : ℝ)))\n        let A_set : Finset ℕ → ℝ → ℝ := fun S α => (H⁻¹) * (‖P_sum S α‖ ^ 2 +\n          ∑ q ∈ Finset.Icc 1 Q, ((ArithmeticFunction.moebius q : ℝ) ^ 2 /\n            ((Nat.totient q : ℝ) ^ 2)) *\n            ∑ a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),\n              ‖V_sum S (α - (a : ℝ) / (q : ℝ))‖ ^ 2)\n        let A₀ : ℝ → ℝ := fun α => (A_set I α + A_set J α) / 2\n        (∀ α : ℝ, ‖B₀ α‖ ≤ C₁ * (Real.log X) ^ B * H / U) ∧\n        (∀ α : ℝ, ‖B₀ α‖ ≤ A₀ α) ∧\n        (‖MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))\n          (fun α => (A₀ α : ℂ))‖ ≤ C₁ * Real.log X) ∧\n        (∀ d : ℤ, d ≠ 0 → ‖MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))\n          (fun α => (A₀ α : ℂ) * e (-(d : ℝ) * α))‖ ≤ C₁ * D d)",
+  "plain_statement": {
+    "zh": "在 Dirichlet GRH 下，短区间素数卷积误差核 B_{I,J}(α) 满足一致 L^∞ 界 O((log X)^B H/U)，且存在非负控制函数 A₀ ≥ |B_{I,J}|，其零频傅里叶系数为 O(log X)、非零频系数受 O(D(d)) 控制。",
+    "en": "Under Dirichlet GRH, the short-interval prime convolution error kernel B_{I,J}(α) satisfies ‖B_{I,J}‖_∞ ≪ (log X)^B H/U and admits a nonnegative majorant A₀ ≥ |B_{I,J}| with A₀^(0) ≪ log X and |A₀^(d)| ≪ D(d) for d ≠ 0."
+  },
+  "brief": {
+    "zh": "GRH 条件引理（对应手稿引理 7–8）。沿 σ = 1/2 + 1/L 移动 Mellin 反演线得到短区间特征素数和渐近式，再由 Dirichlet 逼近与 Selberg 上界筛给出 L^∞ 界与非负优控核 A₀。",
+    "en": "GRH lemma (manuscript Lemmas 7–8). Shift the Mellin contour to 1/2 + 1/L for short-interval character sums, then combine Dirichlet approximation with Selberg's upper-bound sieve for L^∞ and A₀ bounds."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-short-grh",
+  "program": "grh",
+  "depends_on": [],
+  "role": "lemma",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}

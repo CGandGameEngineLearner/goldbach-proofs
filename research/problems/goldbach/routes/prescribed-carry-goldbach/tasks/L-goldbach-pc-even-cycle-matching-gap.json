@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-pc-even-cycle-matching-gap",
+  "statement": "by\n  classical\n  exact ∀ (r : ℕ), (hr : 2 ≤ r) → ∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧\n    ∀ (L : Fin (2 * r) → ℕ), (∀ i, 2 ≤ L i) → (∀ i j, L i ≤ L j + 1) →\n      let Ω : Finset (Fin (2 * r) → ℕ) := Fintype.piFinset (fun i => Finset.range (L i))\n      let P₁ : ((Fin (2 * r) → ℕ) → ℝ) → ((Fin (2 * r) → ℕ) → ℝ) := fun f x =>\n        let F := Ω.filter (fun y => ∀ i : Fin r,\n          y ⟨2 * i.1, by have := i.isLt; omega⟩ + y ⟨2 * i.1 + 1, by have := i.isLt; omega⟩ =\n          x ⟨2 * i.1, by have := i.isLt; omega⟩ + x ⟨2 * i.1 + 1, by have := i.isLt; omega⟩)\n        ((F.card : ℝ)⁻¹) * ∑ y ∈ F, f y\n      let P₂ : ((Fin (2 * r) → ℕ) → ℝ) → ((Fin (2 * r) → ℕ) → ℝ) := fun f x =>\n        let F := Ω.filter (fun y => ∀ i : Fin r,\n          y ⟨2 * i.1 + 1, by have := i.isLt; omega⟩ +\n            y ⟨Nat.mod (2 * i.1 + 2) (2 * r), Nat.mod_lt _ (by omega)⟩ =\n          x ⟨2 * i.1 + 1, by have := i.isLt; omega⟩ +\n            x ⟨Nat.mod (2 * i.1 + 2) (2 * r), Nat.mod_lt _ (by omega)⟩)\n        ((F.card : ℝ)⁻¹) * ∑ y ∈ F, f y\n      ∀ f : (Fin (2 * r) → ℕ) → ℝ,\n        (∀ S : ℕ, ∑ y ∈ Ω.filter (fun y => ∑ i : Fin (2 * r), y i = S), f y = 0) →\n        ∑ x ∈ Ω, (P₁ (P₂ f) x) ^ 2 ≤ lam ^ 2 * ∑ x ∈ Ω, (f x) ^ 2",
+  "plain_statement": {
+    "zh": "2r 长度偶环上两个交替完美匹配的条件期望算子 P₁, P₂ 满足与区间长度 L_i ≥ 2（max L_i − min L_i ≤ 1）及进制无关的一致范数收缩 ‖P₁ P₂ (I − Q₀)‖_{2→2} ≤ λ_r < 1。",
+    "en": "On a 2r-cycle with interval lengths L_i ≥ 2 (max L_i − min L_i ≤ 1), the alternating matching projections P₁, P₂ satisfy ‖P₁ P₂ (I − Q₀)‖_{2→2} ≤ λ_r < 1 uniformly in L_i."
+  },
+  "brief": {
+    "zh": "无条件马尔可夫引理（对应手稿引理 15）。大振幅情形通过实平均收缩与局部整数环流扰动给出一致性公共概率下界（Doeblin 条件），有界振幅情形利用左对齐路径连通性直接得证。",
+    "en": "Unconditional Markov lemma (manuscript Lemma 15). Establish a uniform Doeblin minorization using deterministic mean contraction and integer cycle-flow perturbations for large amplitude, and left-alignment for bounded amplitude."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-cycle-gap",
+  "program": "foundation",
+  "depends_on": [],
+  "role": "lemma",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}

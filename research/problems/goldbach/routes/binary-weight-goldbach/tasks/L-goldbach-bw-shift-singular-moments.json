@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-bw-shift-singular-moments",
+  "statement": "by\n  classical\n  exact let D : ℤ → ℝ := fun d =>\n    if d = 0 then 0\n    else ∏ l ∈ d.natAbs.primeFactors.filter (fun l => 2 < l), (1 + 1 / ((l : ℝ) - 2))\n  (∀ (b : ℕ), 2 ≤ b → ∀ δ a C₀ c₀ : ℝ, 0 < δ → δ ≤ 1 → 0 < a → 1 ≤ C₀ → 0 < c₀ →\n    ∃ K : ℝ, 0 < K ∧ ∀ (n : ℕ) (X : ℝ) (S : Finset ℕ) (d₀ : ℤ) (u : ℕ → ℤ),\n      1 ≤ n → 2 ≤ X → c₀ * Real.log X ≤ (n : ℝ) → (n : ℝ) ≤ C₀ * Real.log X →\n      S ⊆ Finset.Icc 1 n → δ * (n : ℝ) ≤ (S.card : ℝ) →\n      (∀ j ∈ S, 1 ≤ (u j).natAbs ∧ (u j).natAbs ≤ b - 1) →\n      (∀ j ∈ S, |(d₀ : ℝ) + (u j : ℝ) * (b : ℝ) ^ j| ≤ C₀ * X) →\n      ((S.card : ℝ)⁻¹) * ∑ j ∈ S, D (d₀ + u j * (b : ℤ) ^ j) ^ a ≤ K) ∧\n  (∀ b : ℕ, 2 ≤ b → ∃ K_b : ℝ, 0 < K_b ∧ ∀ (n : ℕ) (u : ℕ → ℤ), 1 ≤ n →\n    (∀ j ∈ Finset.Icc 1 n, 1 ≤ (u j).natAbs ∧ (u j).natAbs ≤ b - 1) →\n    ((((Finset.Icc 1 n ×ˢ Finset.Icc 1 n) ×ˢ (Finset.Icc 1 n ×ˢ Finset.Icc 1 n)).filter\n      (fun q => u q.1.1 * (b : ℤ) ^ q.1.1 + u q.1.2 * (b : ℤ) ^ q.1.2 =\n        u q.2.1 * (b : ℤ) ^ q.2.1 + u q.2.2 * (b : ℤ) ^ q.2.2)).card : ℝ) ≤ K_b * (n : ℝ) ^ 2)",
+  "plain_statement": {
+    "zh": "单数位平移算术因子 D(d₀ + u_j b^j) 的任意阶矩有界，以及四平移对角方程 u_i b^i + u_j b^j = u_{i'} b^{i'} + u_{j'} b^{j'} 的解数界 O_b(n²)。",
+    "en": "Boundedness of all fixed moments of the shift singular factor D(d₀ + u_j b^j) and the O_b(n²) diagonal bound for four-shift collisions u_i b^i + u_j b^j = u_{i'} b^{i'} + u_{j'} b^{j'}."
+  },
+  "brief": {
+    "zh": "无条件基础引理（对应手稿引理 6 与式 (13)）。按阶 ord_v b 二进分段，利用 v ∣ ∏_{i≤2R}(b^i − 1) 结合 Mertens 定理控制奇异因子矩；四平移碰撞由最高两指标差 O_b(1) 给出 n⁻² 概率。",
+    "en": "Unconditional lemma (manuscript Lemma 6 & eq. (13)). Group by multiplicative order ord_v b via v ∣ ∏_{i≤2R}(b^i − 1) and Mertens; bound four-shift collisions using dominance of the top two indices."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-shift-moments",
+  "program": "foundation",
+  "depends_on": [],
+  "role": "lemma",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}
