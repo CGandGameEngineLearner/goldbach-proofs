@@ -14,7 +14,11 @@
     "L-erdos-ms19-orbit-generator",
     "L-erdos-ms19-primitive-discriminant"
   ],
-  "imports": [],
+  "imports": [
+    "Conjectures.Erdos.Ms19OrbitRadius",
+    "Conjectures.Erdos.Ms19OrbitGenerator",
+    "Conjectures.Erdos.Ms19PrimitiveDiscriminant"
+  ],
   "source": "https://github.com/OurGoldbachProofs/anon-manuscript/blob/66d7489e5d813a3902999a437c9fa6b7950aa173/19-full-1d-morton-silverman-and-dynamical-lang/paper/main.tex#L1150-L1177",
   "role": "target",
   "program": "foundation",
