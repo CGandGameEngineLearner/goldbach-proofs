@@ -1,0 +1,27 @@
+# X2Ext numeric certificate: |phi*psi(x;q,a) - x|/(phi*sqrt x) on 1 <= x <= 12345000000000
+# tool: x2full4.exe (research/x2ext-sieve/x2full4.c), odd-only segmented bitset, per-thread bitsets, Kahan class sums
+# command: x2full4.exe -l 12345000000000 -s 8388608 -o full.log --ckpt full_state.bin --ckpt-every 256 --progress 256 -t 5
+# bound checked: every ratio <= 1.745 (global max 0.979747813 at q=48, a=11, n=10572348340283)
+# run: DONE limit=12345000000000 time=19716.3 jumps=424121860621 speed=3.350e+08/s
+# log sha256: df20a00225d4de44563df5d79d8c4549c039abe07d95d97e3cdcec51ed47321d
+QRESULT q=12 phi=4 maxr=0.862546299 class=7 argn=497673919 PASS=1
+QRESULT q=20 phi=8 maxr=0.772856870 class=9 argn=3965115689 PASS=1
+QRESULT q=24 phi=8 maxr=0.739122798 class=13 argn=1043937710653 PASS=1
+QRESULT q=28 phi=12 maxr=0.800093041 class=9 argn=1578243088361 PASS=1
+QRESULT q=36 phi=12 maxr=0.829221749 class=25 argn=7712501857 PASS=1
+QRESULT q=40 phi=16 maxr=0.861428285 class=9 argn=11393206154129 PASS=1
+QRESULT q=44 phi=20 maxr=0.870664330 class=13 argn=627782641 PASS=1
+QRESULT q=48 phi=16 maxr=0.979747813 class=11 argn=10572348340283 PASS=1
+QRESULT q=52 phi=24 maxr=0.837317379 class=33 argn=8785480009 PASS=1
+QRESULT q=56 phi=24 maxr=0.833853527 class=41 argn=126996281 PASS=1
+QRESULT q=60 phi=16 maxr=0.747918114 class=29 argn=3961737389 PASS=1
+QRESULT q=68 phi=32 maxr=0.829326012 class=41 argn=609141847637 PASS=1
+QRESULT q=72 phi=24 maxr=0.765296732 class=35 argn=1948571 PASS=1
+QRESULT q=76 phi=36 maxr=0.803748059 class=33 argn=18205152817 PASS=1
+QRESULT q=80 phi=32 maxr=0.772360302 class=33 argn=754461073 PASS=1
+QRESULT q=84 phi=24 maxr=0.805559228 class=79 argn=4091696779 PASS=1
+QRESULT q=88 phi=40 maxr=0.741507975 class=53 argn=7795735957 PASS=1
+QRESULT q=92 phi=44 maxr=0.711172768 class=59 argn=2842583 PASS=1
+QRESULT q=96 phi=32 maxr=0.742970179 class=35 argn=252864707 PASS=1
+QRESULT q=100 phi=40 maxr=0.811337009 class=39 argn=286087939 PASS=1
+QRESULT q=104 phi=48 maxr=0.765580752 class=9 argn=2998168273 PASS=1
