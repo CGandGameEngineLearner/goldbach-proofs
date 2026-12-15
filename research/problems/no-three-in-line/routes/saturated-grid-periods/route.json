@@ -1,0 +1,11 @@
+{
+  "id": "saturated-grid-periods",
+  "title": {
+    "zh": "满额构型的周期障碍",
+    "en": "Periodic obstructions for saturated grids"
+  },
+  "description": {
+    "zh": "在 n×n 整数网格中放置 2n 个无三点共线的点时，哪些跨余数位置的冲突无法避免？考察从 3 到 n 的每个周期，判断仅靠余数位置的行列式条件能否保证满额。",
+    "en": "When 2n points occupy an n×n integer grid with no three collinear, which conflicts between distinct residue classes are unavoidable? For every period from 3 to n, examine the limits of using determinants of residue triples to certify a construction."
+  }
+}
