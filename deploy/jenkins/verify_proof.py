@@ -1,5 +1,6 @@
 """Compile a prepared proof and verify its statement in a separate sandbox."""
 
+import hashlib
 import json
 import logging
 import os
@@ -22,10 +23,12 @@ from lean_dep_cache import (
     OUTSIDE_IMPORT, PinnedInputs, cached_export, compile_cached, compile_context, export_key, key as cache_key,
     kproof_suffix, migrated_export_key, pinned_scopes, store_cached,
 )
+from prepare_proof import guard
 from verdict_manifest import GRH_MODULE, MODULE, PROOF_MODULE, build_manifest, module_path, trusted_source
 
 PROOF_CPUS = 6
 LEAN_TSTACK_KB = 65536
+RECOVERY_TSTACK_KB = 400000
 COMPILER_SIGNAL_EXITS = {
     134: "SIGABRT",
     135: "SIGBUS",
@@ -63,13 +66,6 @@ TAMPER_KPROOF_REJECTIONS = (
 MALFORMED_KPROOF_PREFIX = "REJECTED (kproof): malformed kproof artifact:"
 
 
-def is_kproof_limit_fallback(reason):
-    text = str(reason or "").strip()
-    return text.startswith(MALFORMED_KPROOF_PREFIX) and (
-        "exceeds byte limit in kproof" in text or "exceeds limit" in text
-    )
-
-
 def classify_kproof_rejection(reason):
     text = str(reason or "").strip()
     if text.startswith(MALFORMED_KPROOF_PREFIX):
@@ -81,6 +77,42 @@ def classify_kproof_rejection(reason):
 
 class ProofRejected(ValueError):
     """The trusted verifier returned a proof rejection."""
+
+
+class CompilerUnavailable(subprocess.SubprocessError):
+    """The compiler could not produce a verdict for this source."""
+
+    def __init__(self, reason):
+        super().__init__(reason)
+        self.private_diagnostic = reason
+
+
+class DependencyConflict(CompilerUnavailable):
+    """Two admitted dependency modules cannot be imported in the same Lean environment."""
+
+    def __init__(self, first, second, declaration):
+        self.modules = (first, second)
+        super().__init__(f"Joint import failed: {first} and {second} both declare {declaration}")
+
+
+def dependency_conflict(output, source, dependencies, *, root="/input"):
+    # Only classify an import diagnostic at the start of the submitted file. Both
+    # owners must be in the guarded community closure, never auxiliary submission files.
+    match = re.search(rf"^{re.escape(root)}/{re.escape(source)}:1:0: error: import ([\w.]+) failed, "
+                      r"environment already contains '([^'\r\n]+)' from ([\w.]+)\s*$",
+                      output or "", re.MULTILINE)
+    if match and match[1] != match[3] and match[1] in dependencies and match[3] in dependencies:
+        return DependencyConflict(match[1], match[3], match[2])
+    return None
+
+
+def thread_exhausted(result):
+    return (result.returncode == 134 and
+            "failed to create thread: Resource temporarily unavailable" in (result.stdout or ""))
+
+
+def stack_exhausted(result):
+    return result.returncode == 134 and "Stack overflow detected. Aborting." in (result.stdout or "")
 
 
 class ProofCancelled(RuntimeError):
@@ -221,9 +253,8 @@ def stage_source_replay(store, staging, work, project, toolchain, compiled, depe
     return (None, 0) if wait else fallback
 
 
-def _sanitize_tail(text, limit=500):
-    cleaned = " ".join("".join(c if c.isprintable() else " " for c in (text or "")).split())
-    return cleaned[-limit:] if len(cleaned) > limit else cleaned
+def _diagnostic_excerpt(text, limit=500):
+    return " ".join(failure_archive.private_text(text, limit).split())
 
 
 def _run_container(flags, extra, *, capture=False, detect_oom=False, output_errors="strict",
@@ -233,7 +264,7 @@ def _run_container(flags, extra, *, capture=False, detect_oom=False, output_erro
     name = f"goldbach-verify-{secrets.token_hex(8)}"
     removal = [] if detect_oom else ["--rm"]
     cmd = ["docker", "run", *removal, "--name", name, *flags, *extra]
-    oom_killed = False
+    oom_killed = None
     with ExitStack() as cleanup:
         if on_container is not None:
             on_container(name, True)
@@ -248,39 +279,66 @@ def _run_container(flags, extra, *, capture=False, detect_oom=False, output_erro
         if detect_oom and result.returncode == 137:
             state = subprocess.run(["docker", "inspect", "--type", "container", "--format",
                                     "{{.State.OOMKilled}}", name], capture_output=True, text=True, timeout=15)
-            oom_killed = state.returncode == 0 and state.stdout.strip() == "true"
+            if state.returncode == 0 and state.stdout.strip() in {"true", "false"}:
+                oom_killed = state.stdout.strip() == "true"
     if cancelled is not None and cancelled.is_set():
         raise ProofCancelled("Proof verification cancelled by a newer pull request revision")
     return result, oom_killed
 
 
-def _compile_lean(flags, source, out, seconds, threads, *, capture=False, on_container=None, cancelled=None):
-    capture = capture or failure_archive.CURRENT.get() is not None
+class SubmissionCompileBudget:
+    """Share at most one recovery allowance across all sources in a submission."""
+
+    def __init__(self, started, seconds):
+        self.deadline = started + seconds
+        self.recovery_seconds = seconds
+
+    def retry(self, attempt_deadline, seconds):
+        now = time.monotonic()
+        elapsed = max(0.0, seconds - (attempt_deadline - now))
+        refund = min(self.recovery_seconds, elapsed)
+        self.recovery_seconds -= refund
+        self.deadline += refund
+        return min(seconds, int(attempt_deadline + refund - now))
+
+
+def _compile_lean(flags, source, out, seconds, threads, *, on_container=None, cancelled=None,
+                  retry_budget=None):
     artifact = Path(source).with_suffix(".olean").name
+    tstack = LEAN_TSTACK_KB
 
     def attempt(count, budget):
         # A killed compiler can end in the middle of a UTF-8 diagnostic. Its exit state still governs the retry.
         return _run_container(flags, [
             "--mount", f"type=bind,source={out},target=/output",
             "--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", str(budget),
-            "/toolchain/bin/lean", f"--threads={count}", f"--tstack={LEAN_TSTACK_KB}",
+            "/toolchain/bin/lean", f"--threads={count}", f"--tstack={tstack}",
             "--root=/input", "-o", f"/output/{artifact}", f"/input/{source}",
-        ], capture=capture, detect_oom=count == 16, output_errors="replace",
+        ], capture=True, detect_oom=True, output_errors="replace",
            on_container=on_container, cancelled=cancelled)
 
     deadline = time.monotonic() + seconds
-    result, oom_killed = failure_archive.compile_attempt(attempt, source, threads, seconds, LEAN_TSTACK_KB)
-    if oom_killed:
+    result, oom_killed = failure_archive.compile_attempt(attempt, source, threads, seconds, tstack)
+    overflow = stack_exhausted(result)
+    if overflow or (threads > 1 and (oom_killed is True or thread_exhausted(result))):
         # Previous modules have already been moved out. Drop all partial compiler output.
         shutil.rmtree(out)
         out.mkdir()
         os.chown(out, 1000, 1000)
-        remaining = int(deadline - time.monotonic())
+        remaining = retry_budget(deadline, seconds) if retry_budget else int(deadline - time.monotonic())
         if remaining < 1:
             return subprocess.CompletedProcess(result.args, 124, result.stdout, result.stderr)
-        logging.warning("Lean compilation of %s exhausted memory with %d threads. "
-                        "Retrying with 1 thread and %ds remaining", source, threads, remaining)
-        result, _ = failure_archive.compile_attempt(attempt, source, 1, remaining, LEAN_TSTACK_KB)
+        if overflow:
+            tstack = RECOVERY_TSTACK_KB
+        logging.warning("Lean %s exhausted %s; retrying with one thread, %d KiB stack and %ds",
+                        source, "stack" if overflow else "memory" if oom_killed else "threads", tstack, remaining)
+        result, oom_killed = failure_archive.compile_attempt(attempt, source, 1, remaining, tstack)
+    if thread_exhausted(result):
+        raise CompilerUnavailable("Lean could not create a compiler thread (EAGAIN)")
+    if stack_exhausted(result):
+        raise CompilerUnavailable(f"Lean exhausted its {tstack} KiB thread stack while compiling the source")
+    if result.returncode == 137 and oom_killed is not True:
+        raise CompilerUnavailable("Lean received SIGKILL; Docker did not confirm an out-of-memory kill")
     return result
 
 
@@ -293,7 +351,7 @@ def compiler_flags(project, toolchain, proof, compiled, lim):
     flags = [
         "--pull", "never", "--runtime", "runc",
         "--network", "none", "--read-only", "--cap-drop", "ALL",
-        "--security-opt", "no-new-privileges", "--pids-limit", "128",
+        "--security-opt", "no-new-privileges", "--pids-limit", "512",
         "--memory", lim.memory, "--memory-swap", lim.memory, "--cpus", str(lim.cpus),
         "--ulimit", "fsize=536870912:536870912", "--ulimit", "core=0:0", "--log-driver", "none",
         "--tmpfs", "/tmp:rw,nosuid,nodev,size=256m",
@@ -330,6 +388,80 @@ def compile_dependencies(dependencies, project, proof, compiled, pinned_inputs, 
         compiled_digests[name] = compile_cached(cache, name, keys[name], artifact,
                                               lambda: compile_module(source, lim.dependency_seconds, threads))
     return keys, compiled_digests
+
+
+def cut_peer_mounts(work, project, cache, stage, order, owned, dependencies):
+    pinned = PinnedInputs.read(project, stage, cache)
+    scopes = pinned_scopes(stage)
+    keys = {}
+    mounts = ["--mount", f"type=bind,source={stage},target=/peer-check,readonly"]
+    for n in order:
+        source = Path(module_path(n))
+        keys[n] = compiled_key(pinned, scopes[n], n, (project / source).read_bytes(), keys)
+        if n in dependencies:
+            continue
+        artifact = cache / (keys[n] + ".olean")
+        if not artifact.is_file():
+            return None
+        relative = source.with_suffix(".olean")
+        (stage / relative).parent.mkdir(parents=True, exist_ok=True)
+        (stage / relative).touch()
+        mounts += ["--mount", f"type=bind,source={artifact},target=/peer-check/{relative},readonly"]
+    # Lean selects a search root for the top-level Conjectures package.
+    # Expose the candidate, its dependencies and peers under one root.
+    for n in set(dependencies).union(owned):
+        relative = Path(module_path(n)).with_suffix(".olean")
+        (stage / relative).parent.mkdir(parents=True, exist_ok=True)
+        os.link(work / "compiled" / relative, stage / relative)
+    return mounts
+
+
+def check_cut_peers(work, project, cache, module, owned, dependencies, flags, run_sandbox):
+    hints = work / "cut-peers.json"
+    index = project.parent / "verified-imports.json"
+    if cache is None or not hints.is_file() or not index.is_file():
+        return
+    published = json.loads(index.read_bytes())
+    search_path = next(v.removeprefix("LEAN_PATH=") for v in flags if v.startswith("LEAN_PATH="))
+    deadline = time.monotonic() + 90
+    for group in json.loads(hints.read_bytes()):
+        peers = [n for n in dict.fromkeys(group) if n in published and n not in owned]
+        if not peers:
+            continue
+        remaining = int(deadline - time.monotonic())
+        if remaining < 1:
+            break
+        # A complete cut is always checked by the assembler. On intake, use
+        # published warm artifacts and keep the separate assembly environment
+        # out of both the source checker and the submission's signed manifest.
+        with tempfile.TemporaryDirectory(dir=work) as directory:
+            stage = Path(directory)
+            os.chown(stage, 1000, 1000)
+            (stage / "imports.json").write_text(json.dumps(peers))
+            for n in peers:
+                if hashlib.sha256((project / module_path(n)).read_bytes()).hexdigest() != published[n]:
+                    raise ValueError(f"Published source digest mismatch for {n}")
+            guard(project.parent, stage, "assembly-closure", "/base", "/input/imports.json",
+                  "lean/Conjectures/Cuts/CompositionProbe.lean", "/input", quiet=True, timeout=remaining)
+            order = (stage / "outside-build-order.txt").read_text().splitlines()
+            if len(order) > 128 or set(order).intersection(owned):
+                continue
+            mounts = cut_peer_mounts(work, project, cache, stage, order, owned, dependencies)
+            if mounts is None:
+                continue
+            remaining = int(deadline - time.monotonic())
+            if remaining < 1:
+                break
+            (stage / "Probe.lean").write_text("".join(f"import {n}\n" for n in [module, *peers]))
+            result = run_sandbox([*mounts, "--env", f"LEAN_PATH=/peer-check:{search_path}", "--entrypoint",
+                                  "/usr/bin/timeout", IMAGE, "--kill-after=5", str(remaining),
+                                  "/toolchain/bin/lean", "-j1", "/peer-check/Probe.lean"], capture=True)
+            if result.returncode:
+                owners = set(order).union(owned, dependencies)
+                conflict = dependency_conflict(result.stdout, "Probe.lean", owners, root="/peer-check")
+                if result.returncode == 1 and conflict and set(conflict.modules).intersection(owned):
+                    raise conflict
+                logging.info("Deferring joint import of %s to cut assembly (exit %d)", module, result.returncode)
 
 
 def verify(file, work, project, toolchain, ownership_check, *, on_container=None, cancelled=None,
@@ -386,17 +518,37 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     scopes = pinned_scopes(work)
     timeout_reason = f"REJECTED (timeout): Lean compilation exceeded the {lim.submission_seconds // 60}-minute time limit"
 
+    def confirm_conflict(suspect):
+        # Only attribute the failure to the platform if Lean also reports a collision
+        # on a controller-written import-only file, without evaluating the submission.
+        with tempfile.NamedTemporaryFile(dir=proof, prefix="GoldbachImports", suffix=".lean", mode="w") as probe:
+            probe.write("".join(f"import {name}\n" for name in suspect.modules))
+            probe.flush()
+            os.fchmod(probe.fileno(), 0o444)
+            name = Path(probe.name).name
+            result = run_sandbox(["--entrypoint", "/usr/bin/timeout", IMAGE, "--kill-after=10", "90",
+                                  "/toolchain/bin/lean", "-j1", "--root=/input", f"/input/{name}"], capture=True)
+            if result.returncode == 1:
+                return dependency_conflict(result.stdout, name, dependencies)
+            if result.returncode:
+                raise CompilerUnavailable("The independent verified-import check could not finish")
+            return None
+
     def compile_module(source, seconds, threads, *, submission=False):
         artifact = Path(source).with_suffix(".olean").name
-        result = _compile_lean(flags, source, out, seconds, threads, capture=submission,
-                               on_container=on_container, cancelled=cancelled)
+        result = _compile_lean(flags, source, out, seconds, threads,
+                               on_container=on_container, cancelled=cancelled,
+                               retry_budget=submission_budget.retry if submission else None)
+        if result.returncode == 1 and (suspect := dependency_conflict(result.stdout, source, dependencies)):
+            if conflict := confirm_conflict(suspect):
+                raise conflict
         if submission and result.returncode != 0:
             logging.warning("Submission compilation exited %s for %s: %s",
-                            result.returncode, source, _sanitize_tail(result.stdout, 800))
+                            result.returncode, source, _diagnostic_excerpt(result.stdout, 800))
             if result.returncode == 124:
                 raise ProofRejected(timeout_reason)
             if result.returncode == 137:
-                raise ProofRejected(f"REJECTED (memory): Lean compilation exceeded the {lim.memory} memory or time limit")
+                raise ProofRejected(f"REJECTED (memory): Docker reported OOMKilled with a {lim.memory} memory limit")
             if result.returncode == 153:
                 raise ProofRejected("REJECTED (fsize): Lean compilation exceeded the 512 MiB output file limit")
             out_stripped = (result.stdout or "").lstrip()
@@ -404,18 +556,20 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
             if result.returncode == 1 and re.search(
                     rf"^/input/{re.escape(source)}:[0-9]+:[0-9]+: error(?:\[[^]]+\])?:",
                     result.stdout or "", re.MULTILINE):
-                raise ProofRejected("Lean reported a compilation error in the submitted file")
+                error = ProofRejected("Lean reported a compilation error in the submitted file")
+                error.private_diagnostic = failure_archive.private_text(result.stdout, 2400)
+                raise error
             if result.returncode == 1 and not is_docker_err:
-                short = _sanitize_tail(result.stdout, 400)
+                short = _diagnostic_excerpt(result.stdout, 400)
                 detail = f": {short}" if short else ""
                 raise ProofRejected(f"REJECTED (compile): Lean exited with status 1{detail}")
             if result.returncode == 2 and not is_docker_err:
-                short = _sanitize_tail(result.stdout, 400)
+                short = _diagnostic_excerpt(result.stdout, 400)
                 detail = f": {short}" if short else ""
                 raise ProofRejected(f"REJECTED (compiler-abort): Lean exited with status 2{detail}")
             if result.returncode in COMPILER_SIGNAL_EXITS and not is_docker_err:
                 sig_name = COMPILER_SIGNAL_EXITS[result.returncode]
-                short = _sanitize_tail(result.stdout, 400)
+                short = _diagnostic_excerpt(result.stdout, 400)
                 detail = f": {short}" if short else ""
                 raise ProofRejected(
                     f"REJECTED (compiler-abort): Lean terminated by {sig_name} (exit {result.returncode}){detail}"
@@ -438,15 +592,15 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
     # read-only module tree until the dependency certifier has finished.
     leaf_scope = scopes.get(module)
     leaf_started = time.monotonic()
-    deadline = leaf_started + lim.submission_seconds
+    submission_budget = SubmissionCompileBudget(leaf_started, lim.submission_seconds)
     for name in order:
-        budget = int(deadline - time.monotonic()) if bundle else lim.submission_seconds
+        budget = int(submission_budget.deadline - time.monotonic()) if bundle else lim.submission_seconds
         if budget < 1:
             raise ProofRejected(timeout_reason)
         threads = min(lim.cpus, module_threads(scopes.get(name), lim.cpus))
         compile_module(module_path(name), budget, threads, submission=True)
     reference_started = time.monotonic()
-    if bundle and reference_started >= deadline:
+    if bundle and reference_started >= submission_budget.deadline:
         raise ProofRejected(timeout_reason)
     if engine != "checklemma":
         from leck_source import log_event
@@ -508,7 +662,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
             # A community delta may be unusable while the GRH-only path still works.
             logging.warning(
                 "Kernel cache --check-with-mixed returned 4 for %s (%.1fs), retrying --check-with-grh: %s",
-                module, time.monotonic() - started, _sanitize_tail(verification.stdout, 400),
+                module, time.monotonic() - started, _diagnostic_excerpt(verification.stdout, 400),
             )
             cached_args = ["--check-with-grh"]
             count = sum(bool(GRH_MODULE.fullmatch(n)) for n in replay_inputs.modules)
@@ -521,7 +675,7 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
                     logging.warning(
                         "Kernel cache %s unavailable for %s (rc=%s, %.1fs), falling back to full replay: %s",
                         cached_args, module, verification.returncode, cached_seconds,
-                        _sanitize_tail(verification.stdout, 500),
+                        _diagnostic_excerpt(verification.stdout, 500),
                     )
                 cached = verification
                 started = time.monotonic()
@@ -594,6 +748,12 @@ def verify(file, work, project, toolchain, ownership_check, *, on_container=None
                 observe(leck_shadow.decision(rejected=exc))
                 raise
             observe(leck_shadow.decision(manifest))
+    try:
+        check_cut_peers(work, project, cache, module, set(order), dependencies, flags, run_sandbox)
+    except DependencyConflict:
+        raise
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as err:
+        logging.warning("Cut peer import check deferred for %s: %s", module, type(err).__name__)
     if cache is not None and bundle:
         for name in order:
             source = Path(module_path(name))
@@ -735,7 +895,7 @@ class KProofWorker:
         cmd = [
             "docker", "run", "-i", "--rm", "--name", name, "--pull", "never", "--runtime", "runc",
             "--network", "none", "--read-only", "--cap-drop", "ALL",
-            "--security-opt", "no-new-privileges", "--pids-limit", "128",
+            "--security-opt", "no-new-privileges", "--pids-limit", "512",
             "--memory", memory, "--memory-swap", memory, "--cpus", str(cpus),
             "--ulimit", "core=0:0", "--log-driver", "none",
             "--tmpfs", "/tmp:rw,nosuid,nodev,size=128m",
@@ -783,7 +943,7 @@ class KProofWorker:
         compiler_flags = [
             "--pull", "never", "--runtime", "runc",
             "--network", "none", "--read-only", "--cap-drop", "ALL",
-            "--security-opt", "no-new-privileges", "--pids-limit", "128",
+            "--security-opt", "no-new-privileges", "--pids-limit", "512",
             "--memory", lim.memory, "--memory-swap", lim.memory, "--cpus", str(lim.cpus),
             "--ulimit", "fsize=536870912:536870912", "--ulimit", "core=0:0", "--log-driver", "none",
             "--tmpfs", "/tmp:rw,nosuid,nodev,size=256m",

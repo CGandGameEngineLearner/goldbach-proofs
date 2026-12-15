@@ -12,14 +12,25 @@ pipeline {
 import os
 import re
 import socket
+import time
 
 job = os.environ["CI_JOB_ID"]
 if not re.fullmatch(r"[1-9][0-9]{0,17}", job):
     raise SystemExit("Invalid formal proof job ID")
-with socket.socket(socket.AF_UNIX) as connection:
-    # Allow 16 dependency builds, the submission build, and the independent check.
-    connection.settimeout(17700)
-    connection.connect("/runner/runner.sock")
+# During a service restart the socket briefly disappears. Retry only before sending the job.
+deadline = time.monotonic() + 60
+while True:
+    connection = socket.socket(socket.AF_UNIX)
+    try:
+        connection.settimeout(17700)
+        connection.connect("/runner/runner.sock")
+        break
+    except (FileNotFoundError, ConnectionRefusedError):
+        connection.close()
+        if time.monotonic() >= deadline:
+            raise
+        time.sleep(1)
+with connection:
     connection.sendall(("formal " + job + " keepalive\\n").encode())
     with connection.makefile("rb") as response:
         while True:
@@ -32,6 +43,7 @@ if status == bytes([49, 10]):
 if status != bytes([48, 10]):
     raise SystemExit("Formal Lean proof could not be checked: " + repr(status))
 print("Formal Lean proof accepted for job " + job)
+PY
                 '''
             }
         }

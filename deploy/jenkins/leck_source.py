@@ -270,7 +270,7 @@ def command(name, project, compiled, toolchain, config, input_dir, scratch, root
                       *(["--readonly-imports", "/imports", "--snapshot-id", archive.name] if archive else []), "/store"]
     return ["docker", "run", "--rm", *(["-i"] if resident else []), "--name", name, "--pull", "never", "--runtime", "runc",
                "--network", "none", "--read-only", "--user", f"{JUDGE_UID}:{JUDGE_UID}", "--cap-drop", "ALL",
-               "--security-opt", "no-new-privileges", "--pids-limit", "128", "--cpus", str(config.jobs),
+               "--security-opt", "no-new-privileges", "--pids-limit", "512", "--cpus", str(config.jobs),
                "--memory", memory, "--memory-swap", memory, "--log-driver", "none", "--ulimit", "core=0:0",
                *mount(project, "/project"), *mount(compiled / "Conjectures", "/project/" + LIB + "/Conjectures"),
                *mount(toolchain, "/toolchain"), *mount(config.bundle, "/judge"), *mount(input_dir, "/request"),

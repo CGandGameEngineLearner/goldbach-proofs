@@ -157,7 +157,8 @@ test('closure: a community proof may import a proof from another desk', () => {
   }), 'Conjectures.Goldbach.Downstream', order);
   assert.deepEqual(order, [dependency, current]);
 });
-closureRefused('a listed module missing from the base', ['Conjectures.Goldbach.X9'], {}, 'not a plain file of the base tree');
+closureRefused('a requested module missing from the base', ['Conjectures.Goldbach.X9'], {},
+  'requested module Conjectures.Goldbach.X9, which is not a plain file of the base tree');
 closureRefused('a listed base module missing from the base', ['ResearchSupport.Sample.Nope'], {}, 'not a plain file of the base tree');
 closureRefused('a base module that imports an outside module', ['ResearchSupport.Sample.A'], { 'ResearchSupport.Sample.A': 'import ResearchSupport.Sample.B\n', 'ResearchSupport.Sample.B': '/- x -/ import Conjectures.Goldbach.X2\n', 'Conjectures.Goldbach.X2': proof(['Mathlib']) }, 'imports the outside-written');
 closureRefused('a base module behind an outside module that imports another outside module', ['Conjectures.Goldbach.X2'], { 'Conjectures.Goldbach.X2': proof(['ResearchSupport.Sample.B']), 'ResearchSupport.Sample.B': 'import Conjectures.Goldbach.X3\n', 'Conjectures.Goldbach.X3': proof([]) }, 'imports the outside-written');

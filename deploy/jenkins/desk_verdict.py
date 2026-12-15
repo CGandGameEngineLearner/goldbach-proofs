@@ -9,6 +9,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from verdict_manifest import PROOF_MODULE
+
 RETRY_HTTP_CODES = frozenset({502, 503, 504})
 REASON = re.compile(r"[a-z0-9_]{1,64}")
 VERDICT_LIMIT = 256 * 1024
@@ -73,9 +75,22 @@ def signed_post(url, secret, payload, expected):
         raise RuntimeError("Desk endpoint did not acknowledge the request")
 
 
-def _post_authorize(url, secret, payload):
+def _post_authorize(url, secret, payload, *, peer_file=None):
     try:
-        signed_post(url.rstrip("/") + "/authorize", secret, payload, {"authorized": True})
+        endpoint = url.rstrip("/") + "/authorize"
+        if peer_file is None:
+            signed_post(endpoint, secret, payload, {"authorized": True})
+            return
+        reply = signed_request(endpoint, secret, payload)
+        if not isinstance(reply, dict) or reply.get("authorized") is not True or reply.keys() - {"authorized", "cut_peers"}:
+            raise RuntimeError("Desk did not authorize this submission")
+        groups = reply.get("cut_peers", [])
+        if (not isinstance(groups, list) or len(groups) > 96 or
+                any(not isinstance(g, list) or len(g) > 97 or
+                    any(not isinstance(n, str) or not PROOF_MODULE.fullmatch(n) for n in g) for g in groups)):
+            raise RuntimeError("Desk returned invalid cut peer modules")
+        if groups:
+            peer_file.write_text(json.dumps(groups), encoding="ascii")
     except HTTPError as error:
         if error.code == 409:
             reason = "conflict"
@@ -108,7 +123,7 @@ def precheck(url, secret, *, pr, head, handle, gap, run_id):
     return True
 
 
-def authorize(url, secret, *, pr, head, handle, gap, run_id, statement, kind="prove", module=None):
+def authorize(url, secret, *, pr, head, handle, gap, run_id, statement, kind="prove", module=None, peer_file=None):
     payload = json.dumps({
         "pr": pr,
         "head": head,
@@ -116,8 +131,9 @@ def authorize(url, secret, *, pr, head, handle, gap, run_id, statement, kind="pr
         "gap": gap,
         "run_id": run_id, "kind": kind, "module": module,
         "statement_sha256": hashlib.sha256(statement).hexdigest(),
+        **({"include_cut_peers": True} if peer_file is not None else {}),
     }).encode()
-    _post_authorize(url, secret, payload)
+    _post_authorize(url, secret, payload, peer_file=peer_file)
 
 
 def send_verdict(url, secret, payload, *, intake_now=None):

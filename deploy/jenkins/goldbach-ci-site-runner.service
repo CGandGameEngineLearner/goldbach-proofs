@@ -7,7 +7,7 @@ Requires=docker.service
 Type=simple
 RuntimeDirectory=goldbach-ci-site
 RuntimeDirectoryMode=0755
-RuntimeDirectoryPreserve=restart
+RuntimeDirectoryPreserve=yes
 CacheDirectory=goldbach-lean-deps
 CacheDirectoryMode=0700
 Environment=GOLDBACH_LEAN_DEP_CACHE=/var/cache/goldbach-lean-deps
