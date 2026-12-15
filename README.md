@@ -2,9 +2,9 @@
 
 # 数学猜想协作平台 · Open Conjecture Platform
 
-[![Zenodo DOI](https://zenodo.org/badge/1468771757.svg)](https://doi.org/10.5281/zenodo.25247742)
+**[Zenodo 归档 / Zenodo Archive](https://zenodo.org/records/25247742)** · [![Zenodo DOI](https://zenodo.org/badge/1468771757.svg)](https://doi.org/10.5281/zenodo.25247742)
 
-**归档与引用 / Archive and citation**　引用整个项目请使用[全版本 DOI 10.5281/zenodo.25247742](https://doi.org/10.5281/zenodo.25247742)。每天北京时间 03:17 计划发布一次 [全仓库快照](https://github.com/CGandGameEngineLearner/goldbach-proofs/releases)，由 Zenodo 自动归档。快照包含 `main` 对应提交的全部源码、Lean 证明和研究清单。引用具体证明时，请在 [Zenodo](https://doi.org/10.5281/zenodo.25247742) 的 Versions 中选择对应日期，注明该版本的 DOI、任务 ID 和模块名。
+**归档与引用 / Archive and citation**　引用整个项目请使用[全版本 DOI 10.5281/zenodo.25247742](https://doi.org/10.5281/zenodo.25247742)。每天北京时间 03:17 计划发布一次 [全仓库快照](https://github.com/CGandGameEngineLearner/goldbach-proofs/releases)，由 Zenodo 自动归档。快照包含 `main` 对应提交的全部源码、Lean 证明和研究清单。引用具体证明时，请在 [Zenodo](https://zenodo.org/records/25247742) 的 Versions 中选择对应日期，注明该版本的 DOI、任务 ID 和模块名。
 
 Cite the project using [10.5281/zenodo.25247742](https://doi.org/10.5281/zenodo.25247742). Daily releases archive the full source tree of `main` on Zenodo. To cite a proof, use the DOI of the matching `daily-YYYY-MM-DD` version and include the task ID and Lean module.
 
