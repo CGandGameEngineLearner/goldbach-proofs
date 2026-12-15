@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "mols-ten",
+  "base_revision": "3929e29fc77c92ad39ccd2228e43ed890377a309",
+  "request_id": "mols-ten-uu-joint-arms-20261216",
+  "parent": {
+    "id": "L-mols-ten-uu-target-cyclic-one",
+    "statement_sha256": "8e12140cceced675ffa707fbf52fce8aa4505a34c870edab0a2c11829007c2d5"
+  },
+  "motivation": {
+    "zh": "仅检查三个远点匹配各自的合法性会漏掉四条线上未标记符号之间的冲突。把十二个三元组联立可以在尝试全阵补全前排除不相容的匹配。",
+    "en": "Testing the far matchings separately misses conflicts among unused symbols on different lines. Joint compatibility filters candidate matchings before full array completion."
+  },
+  "tasks": [
+    {
+      "id": "L-mols-ten-uu-joint-arm-compatibility",
+      "statement": "by\n  classical\n  let Lb := Fin 10\n  let Ax := Fin 3\n  let Pt := Lb × Lb\n  let Tab := Ax → Pt → Lb\n  let line := fun (s : Bool) (r : Lb) =>\n    (Finset.univ : Finset Pt).filter fun p => (if s then p.2 else p.1) = r\n  let onLine := fun (i : Fin 4) (p : Pt) =>\n    if i.val < 2 then p.1.val = i.val else p.2.val + 2 = i.val\n  let blk := fun (L : Tab) (p : Pt) => ∀ a, (L a p).val < 4\n  let far := fun (L : Tab) (p : Pt) => ∀ a, 4 ≤ (L a p).val\n  exact ∀ L : Tab,\n    ((∀ a : Ax, Function.Bijective (fun p : Pt => (p.1, L a p))) ∧\n     (∀ a : Ax, Function.Bijective (fun p : Pt => (p.2, L a p))) ∧\n     (∀ a b : Ax, a ≠ b → Function.Bijective (fun p : Pt => (L a p, L b p)))) →\n    (∀ p a b, a ≠ b → (L a p).val < 4 → (L b p).val < 4 → blk L p) →\n    (∀ s r, ((line s r).filter (blk L)).card =\n      if r.val < 2 then 3 else if r.val < 4 then 2 else 1) →\n    ∃ H : Fin 4 → Ax → Ax → Lb,\n      (∀ i a b, (H i a b).val < 4 ↔ a = b) ∧\n      (∀ i a b v, onLine i v → blk L v ∨ far L v → H i a b ≠ L b v) ∧\n      (∀ i a b e, a ≠ b → H i a e ≠ H i b e) ∧\n      (∀ i j a b d e, d ≠ e → H i a d = H j b d → H i a e = H j b e → i=j ∧ a=b) ∧\n      (∀ i a d e v, d ≠ e → far L v → H i a d = L d v → H i a e ≠ L e v) ∧\n      (∀ i b u, (∃ a, H i a b = u) ↔ ∀ v, onLine i v → blk L v ∨ far L v → L b v ≠ u)",
+      "plain_statement": {
+        "zh": "十阶三层正交阵中，把每层的 0 至 3 视为小符号。假设任两层同时小必然三层都小，且三层都小的格子在每一方向的十条线上的数量依次为 3、3、2、2、1、1、1、1、1、1。对首两行、首两列，同时补齐每线的三个单小格子，使各层缺失符号精确补齐，十二个三元组在任意两层上的投影互异，并且不与全大格子的投影重复。",
+        "en": "For three orthogonal Latin squares of order ten with the normalized UU profile, the twelve triples on the four lines meeting the block three times jointly fill the missing symbols. Their projections on any two coordinates are distinct and avoid those of the all-large cells."
+      },
+      "source": "https://www.goldbach.tech/problems/mols-ten/?lemma=L-mols-ten-uu-target-cyclic-one",
+      "program": "program-mols-ten-uu-complete-branch-elimination",
+      "route": "mols-ten-uu-complete-branch-elimination",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "brief": {
+        "zh": "沿用四阶子方的双优规范。前两行与前两列按此顺序编号。H i a b 是第 i 条线上唯一第 a 层小而其余两层大的格子在第 b 层的符号。要求同时满足缺失值覆盖、单线不重复、跨线配对不碰撞及避开全大格子的条件。条件只检验必要性。参照已验证的双优远图结构与未标记匹配律。",
+        "en": "Use the normalized order-four UU profile. Number the first two rows and then the first two columns. H i a b is the symbol on axis b at the cell of line i marked on axis a alone. Require exact coverage, distinct symbols on each line, pairwise compatibility across lines, and avoidance of all-large pairs. This is a necessary condition only. See the verified far structure and matching law."
+      }
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-mols-ten-uu-joint-arm-compatibility"
+      ],
+      "output": "L-mols-ten-uu-target-cyclic-one",
+      "explanation": {
+        "zh": "仅检查三个远点匹配各自的合法性会漏掉四条线上未标记符号之间的冲突。把十二个三元组联立可以在尝试全阵补全前排除不相容的匹配。",
+        "en": "Testing the far matchings separately misses conflicts among unused symbols on different lines. Joint compatibility filters candidate matchings before full array completion."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "可用于六种双优分支。仍需排除剩余候选或给出完整正交阵。结论没有预设任一分支不存在。",
+    "en": "This applies to all six normalized UU branches. Surviving candidates still require exclusion or completion. The lemma does not assume a negative answer for any branch."
+  }
+}
