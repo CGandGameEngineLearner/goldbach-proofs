@@ -1,0 +1,335 @@
+module
+
+public import EHP.Certificates.Generated.Quartic.S2P102.Chunk04
+public import EHP.Certificates.Generated.Trig.Table
+
+@[expose] public section
+
+open Inclusion
+
+namespace EHP.QuarticCertificates.S2P102
+
+set_option maxRecDepth 20000
+set_option maxHeartbeats 4000000
+
+def rectangle320 : GridRectangle := ⟨59, 60, 122, 124⟩
+
+theorem checked320 : quarticRectangleCheck TrigTable.entry input rectangle320 = true := by
+  decide +kernel
+
+def rectangle321 : GridRectangle := ⟨58, 59, 124, 126⟩
+
+theorem checked321 : quarticRectangleCheck TrigTable.entry input rectangle321 = true := by
+  decide +kernel
+
+def rectangle322 : GridRectangle := ⟨59, 60, 124, 126⟩
+
+theorem checked322 : quarticRectangleCheck TrigTable.entry input rectangle322 = true := by
+  decide +kernel
+
+def rectangle323 : GridRectangle := ⟨83, 84, 90, 92⟩
+
+theorem checked323 : quarticRectangleCheck TrigTable.entry input rectangle323 = true := by
+  decide +kernel
+
+def rectangle324 : GridRectangle := ⟨81, 82, 92, 94⟩
+
+theorem checked324 : quarticRectangleCheck TrigTable.entry input rectangle324 = true := by
+  decide +kernel
+
+def rectangle325 : GridRectangle := ⟨85, 86, 88, 90⟩
+
+theorem checked325 : quarticRectangleCheck TrigTable.entry input rectangle325 = true := by
+  decide +kernel
+
+def rectangle326 : GridRectangle := ⟨91, 92, 84, 86⟩
+
+theorem checked326 : quarticRectangleCheck TrigTable.entry input rectangle326 = true := by
+  decide +kernel
+
+def rectangle327 : GridRectangle := ⟨71, 72, 102, 104⟩
+
+theorem checked327 : quarticRectangleCheck TrigTable.entry input rectangle327 = true := by
+  decide +kernel
+
+def rectangle328 : GridRectangle := ⟨67, 68, 106, 108⟩
+
+theorem checked328 : quarticRectangleCheck TrigTable.entry input rectangle328 = true := by
+  decide +kernel
+
+def rectangle329 : GridRectangle := ⟨65, 66, 110, 112⟩
+
+theorem checked329 : quarticRectangleCheck TrigTable.entry input rectangle329 = true := by
+  decide +kernel
+
+def rectangle330 : GridRectangle := ⟨69, 70, 104, 106⟩
+
+theorem checked330 : quarticRectangleCheck TrigTable.entry input rectangle330 = true := by
+  decide +kernel
+
+def rectangle331 : GridRectangle := ⟨72, 73, 100, 102⟩
+
+theorem checked331 : quarticRectangleCheck TrigTable.entry input rectangle331 = true := by
+  decide +kernel
+
+def rectangle332 : GridRectangle := ⟨73, 74, 100, 102⟩
+
+theorem checked332 : quarticRectangleCheck TrigTable.entry input rectangle332 = true := by
+  decide +kernel
+
+def rectangle333 : GridRectangle := ⟨118, 119, 122, 124⟩
+
+theorem checked333 : quarticRectangleCheck TrigTable.entry input rectangle333 = true := by
+  decide +kernel
+
+def rectangle334 : GridRectangle := ⟨119, 120, 122, 124⟩
+
+theorem checked334 : quarticRectangleCheck TrigTable.entry input rectangle334 = true := by
+  decide +kernel
+
+def rectangle335 : GridRectangle := ⟨116, 117, 126, 128⟩
+
+theorem checked335 : quarticRectangleCheck TrigTable.entry input rectangle335 = true := by
+  decide +kernel
+
+def rectangle336 : GridRectangle := ⟨117, 118, 126, 128⟩
+
+theorem checked336 : quarticRectangleCheck TrigTable.entry input rectangle336 = true := by
+  decide +kernel
+
+def rectangle337 : GridRectangle := ⟨118, 119, 124, 126⟩
+
+theorem checked337 : quarticRectangleCheck TrigTable.entry input rectangle337 = true := by
+  decide +kernel
+
+def rectangle338 : GridRectangle := ⟨118, 119, 126, 128⟩
+
+theorem checked338 : quarticRectangleCheck TrigTable.entry input rectangle338 = true := by
+  decide +kernel
+
+def rectangle339 : GridRectangle := ⟨123, 124, 122, 124⟩
+
+theorem checked339 : quarticRectangleCheck TrigTable.entry input rectangle339 = true := by
+  decide +kernel
+
+def rectangle340 : GridRectangle := ⟨124, 125, 124, 126⟩
+
+theorem checked340 : quarticRectangleCheck TrigTable.entry input rectangle340 = true := by
+  decide +kernel
+
+def rectangle341 : GridRectangle := ⟨125, 126, 124, 126⟩
+
+theorem checked341 : quarticRectangleCheck TrigTable.entry input rectangle341 = true := by
+  decide +kernel
+
+def rectangle342 : GridRectangle := ⟨124, 125, 126, 128⟩
+
+theorem checked342 : quarticRectangleCheck TrigTable.entry input rectangle342 = true := by
+  decide +kernel
+
+def rectangle343 : GridRectangle := ⟨125, 126, 126, 128⟩
+
+theorem checked343 : quarticRectangleCheck TrigTable.entry input rectangle343 = true := by
+  decide +kernel
+
+def rectangle344 : GridRectangle := ⟨58, 59, 128, 130⟩
+
+theorem checked344 : quarticRectangleCheck TrigTable.entry input rectangle344 = true := by
+  decide +kernel
+
+def rectangle345 : GridRectangle := ⟨59, 60, 128, 130⟩
+
+theorem checked345 : quarticRectangleCheck TrigTable.entry input rectangle345 = true := by
+  decide +kernel
+
+def rectangle346 : GridRectangle := ⟨59, 60, 130, 132⟩
+
+theorem checked346 : quarticRectangleCheck TrigTable.entry input rectangle346 = true := by
+  decide +kernel
+
+def rectangle347 : GridRectangle := ⟨61, 62, 134, 136⟩
+
+theorem checked347 : quarticRectangleCheck TrigTable.entry input rectangle347 = true := by
+  decide +kernel
+
+def rectangle348 : GridRectangle := ⟨68, 69, 138, 140⟩
+
+theorem checked348 : quarticRectangleCheck TrigTable.entry input rectangle348 = true := by
+  decide +kernel
+
+def rectangle349 : GridRectangle := ⟨69, 70, 138, 140⟩
+
+theorem checked349 : quarticRectangleCheck TrigTable.entry input rectangle349 = true := by
+  decide +kernel
+
+def rectangle350 : GridRectangle := ⟨74, 75, 140, 142⟩
+
+theorem checked350 : quarticRectangleCheck TrigTable.entry input rectangle350 = true := by
+  decide +kernel
+
+def rectangle351 : GridRectangle := ⟨75, 76, 140, 142⟩
+
+theorem checked351 : quarticRectangleCheck TrigTable.entry input rectangle351 = true := by
+  decide +kernel
+
+def rectangle352 : GridRectangle := ⟨85, 86, 142, 144⟩
+
+theorem checked352 : quarticRectangleCheck TrigTable.entry input rectangle352 = true := by
+  decide +kernel
+
+def rectangle353 : GridRectangle := ⟨86, 87, 142, 144⟩
+
+theorem checked353 : quarticRectangleCheck TrigTable.entry input rectangle353 = true := by
+  decide +kernel
+
+def rectangle354 : GridRectangle := ⟨87, 88, 142, 144⟩
+
+theorem checked354 : quarticRectangleCheck TrigTable.entry input rectangle354 = true := by
+  decide +kernel
+
+def rectangle355 : GridRectangle := ⟨88, 89, 142, 144⟩
+
+theorem checked355 : quarticRectangleCheck TrigTable.entry input rectangle355 = true := by
+  decide +kernel
+
+def rectangle356 : GridRectangle := ⟨89, 90, 142, 144⟩
+
+theorem checked356 : quarticRectangleCheck TrigTable.entry input rectangle356 = true := by
+  decide +kernel
+
+def rectangle357 : GridRectangle := ⟨90, 91, 142, 144⟩
+
+theorem checked357 : quarticRectangleCheck TrigTable.entry input rectangle357 = true := by
+  decide +kernel
+
+def rectangle358 : GridRectangle := ⟨91, 92, 142, 144⟩
+
+theorem checked358 : quarticRectangleCheck TrigTable.entry input rectangle358 = true := by
+  decide +kernel
+
+def rectangle359 : GridRectangle := ⟨92, 93, 142, 144⟩
+
+theorem checked359 : quarticRectangleCheck TrigTable.entry input rectangle359 = true := by
+  decide +kernel
+
+def rectangle360 : GridRectangle := ⟨93, 94, 142, 144⟩
+
+theorem checked360 : quarticRectangleCheck TrigTable.entry input rectangle360 = true := by
+  decide +kernel
+
+def rectangle361 : GridRectangle := ⟨94, 95, 142, 144⟩
+
+theorem checked361 : quarticRectangleCheck TrigTable.entry input rectangle361 = true := by
+  decide +kernel
+
+def rectangle362 : GridRectangle := ⟨95, 96, 142, 144⟩
+
+theorem checked362 : quarticRectangleCheck TrigTable.entry input rectangle362 = true := by
+  decide +kernel
+
+def rectangle363 : GridRectangle := ⟨102, 103, 140, 142⟩
+
+theorem checked363 : quarticRectangleCheck TrigTable.entry input rectangle363 = true := by
+  decide +kernel
+
+def rectangle364 : GridRectangle := ⟨103, 104, 140, 142⟩
+
+theorem checked364 : quarticRectangleCheck TrigTable.entry input rectangle364 = true := by
+  decide +kernel
+
+def rectangle365 : GridRectangle := ⟨106, 107, 138, 140⟩
+
+theorem checked365 : quarticRectangleCheck TrigTable.entry input rectangle365 = true := by
+  decide +kernel
+
+def rectangle366 : GridRectangle := ⟨107, 108, 138, 140⟩
+
+theorem checked366 : quarticRectangleCheck TrigTable.entry input rectangle366 = true := by
+  decide +kernel
+
+def rectangle367 : GridRectangle := ⟨110, 111, 136, 138⟩
+
+theorem checked367 : quarticRectangleCheck TrigTable.entry input rectangle367 = true := by
+  decide +kernel
+
+def rectangle368 : GridRectangle := ⟨112, 113, 134, 136⟩
+
+theorem checked368 : quarticRectangleCheck TrigTable.entry input rectangle368 = true := by
+  decide +kernel
+
+def rectangle369 : GridRectangle := ⟨113, 114, 134, 136⟩
+
+theorem checked369 : quarticRectangleCheck TrigTable.entry input rectangle369 = true := by
+  decide +kernel
+
+def rectangle370 : GridRectangle := ⟨114, 115, 132, 134⟩
+
+theorem checked370 : quarticRectangleCheck TrigTable.entry input rectangle370 = true := by
+  decide +kernel
+
+def rectangle371 : GridRectangle := ⟨115, 116, 132, 134⟩
+
+theorem checked371 : quarticRectangleCheck TrigTable.entry input rectangle371 = true := by
+  decide +kernel
+
+def rectangle372 : GridRectangle := ⟨116, 117, 128, 130⟩
+
+theorem checked372 : quarticRectangleCheck TrigTable.entry input rectangle372 = true := by
+  decide +kernel
+
+def rectangle373 : GridRectangle := ⟨117, 118, 128, 130⟩
+
+theorem checked373 : quarticRectangleCheck TrigTable.entry input rectangle373 = true := by
+  decide +kernel
+
+def rectangle374 : GridRectangle := ⟨116, 117, 130, 132⟩
+
+theorem checked374 : quarticRectangleCheck TrigTable.entry input rectangle374 = true := by
+  decide +kernel
+
+def rectangle375 : GridRectangle := ⟨124, 125, 128, 130⟩
+
+theorem checked375 : quarticRectangleCheck TrigTable.entry input rectangle375 = true := by
+  decide +kernel
+
+def rectangle376 : GridRectangle := ⟨125, 126, 128, 130⟩
+
+theorem checked376 : quarticRectangleCheck TrigTable.entry input rectangle376 = true := by
+  decide +kernel
+
+def rectangle377 : GridRectangle := ⟨124, 125, 130, 132⟩
+
+theorem checked377 : quarticRectangleCheck TrigTable.entry input rectangle377 = true := by
+  decide +kernel
+
+def rectangle378 : GridRectangle := ⟨125, 126, 130, 132⟩
+
+theorem checked378 : quarticRectangleCheck TrigTable.entry input rectangle378 = true := by
+  decide +kernel
+
+def rectangle379 : GridRectangle := ⟨126, 127, 132, 134⟩
+
+theorem checked379 : quarticRectangleCheck TrigTable.entry input rectangle379 = true := by
+  decide +kernel
+
+def rectangle380 : GridRectangle := ⟨127, 128, 132, 134⟩
+
+theorem checked380 : quarticRectangleCheck TrigTable.entry input rectangle380 = true := by
+  decide +kernel
+
+def rectangle381 : GridRectangle := ⟨127, 128, 134, 136⟩
+
+theorem checked381 : quarticRectangleCheck TrigTable.entry input rectangle381 = true := by
+  decide +kernel
+
+def rectangle382 : GridRectangle := ⟨150, 151, 84, 86⟩
+
+theorem checked382 : quarticRectangleCheck TrigTable.entry input rectangle382 = true := by
+  decide +kernel
+
+def rectangle383 : GridRectangle := ⟨156, 157, 88, 90⟩
+
+theorem checked383 : quarticRectangleCheck TrigTable.entry input rectangle383 = true := by
+  decide +kernel
+
+end EHP.QuarticCertificates.S2P102

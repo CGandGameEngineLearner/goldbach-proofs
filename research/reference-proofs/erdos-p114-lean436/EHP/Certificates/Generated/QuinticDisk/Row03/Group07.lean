@@ -1,0 +1,71 @@
+module
+
+public import EHP.Certificates.QuinticDiskData
+
+@[expose] public section
+namespace EHP.Certificates.QuinticDisk
+
+set_option maxRecDepth 16000
+set_option maxHeartbeats 6000000
+
+theorem d03b0140 : Covered 3 284 ⟨96,128,⟨0,49152⟩,⟨0,49152⟩⟩ :=
+  ⟨(.imagPart (.imagPart (.realPart (.angle (.packed 464896 0 118784 0) (.packed 438272 114688 102400 0)) (.realPart (.packed 2843805483008 0 0 0) (.packed 3213290024960 0 0 0))) (.realPart (.realPart (.packed 481280 0 260096 0) (.packed 647168 0 0 0)) (.packed 712704 0 0 0))) (.realPart (.imagPart (.imagPart (.realPart (.packed 534528 0 350234 0) (.packed 684032 0 0 0)) (.realPart (.packed 534557 0 335941 0) (.packed 692224 0 0 0))) (.imagPart (.realPart (.angle (.packed 548915 0 442412 0) (.packed 579609 0 374867 0)) (.packed 700430 0 0 0)) (.realPart (.angle (.packed 544848 0 456771 0) (.packed 587825 0 352381 0)) (.packed 708645 0 0 0)))) (.packed 751624 0 0 0))), by decide +kernel⟩
+
+theorem d03b0141 : Covered 3 284 ⟨64,128,⟨0,49152⟩,⟨49152,98304⟩⟩ :=
+  ⟨(.imagPart (.realPart (.realPart (.angle (.packed 919693 0 0 0) (.packed 3565682808832 51200 0 0)) (.angle (.packed 1007778 0 0 0) (.packed 3909414391808 51200 0 0))) (.realPart (.angle (.packed 1087672 0 0 0) (.packed 4227346823168 57344 0 0)) (.angle (.packed 1165513 0 0 0) (.packed 4528082616320 0 0 0)))) (.realPart (.packed 940145 0 0 0) (.packed 1081534 0 0 0))), by decide +kernel⟩
+
+theorem d03b0142 : Covered 3 284 ⟨64,80,⟨49152,73728⟩,⟨0,24576⟩⟩ :=
+  ⟨(.realPart (.imagPart (.imagPart (.realPart (.packed 0 0 643072 0) (.packed 516260 0 571415 0)) (.angle (.packed 0 0 620563 0) (.realPart (.packed 0 0 671751 0) (.packed 546974 0 604191 0)))) (.imagPart (.imagPart (.realPart (.packed 0 0 700429 0) (.packed 524480 0 636964 0)) (.imagPart (.angle (.packed 0 0 673815 0) (.packed 0 0 659491 0)) (.angle (.packed 0 0 682009 0) (.packed 0 0 665637 0)))) (.imagPart (.angle (.packed 0 0 684062 0) (.packed 0 0 667690 0)) (.angle (.packed 0 0 698401 0) (.packed 0 0 679982 0))))) (.imagPart (.imagPart (.imagPart (.packed 682074 0 344178 0) (.packed 677991 0 362613 0)) (.imagPart (.angle (.packed 680043 0 456785 0) (.packed 700507 0 411754 0)) (.angle (.packed 675959 0 475220 0) (.packed 698471 0 428141 0)))) (.imagPart (.imagPart (.angle (.packed 669827 0 491607 0) (.packed 696434 0 446576 0)) (.angle (.packed 663696 0 510041 0) (.packed 694397 0 462963 0))) (.imagPart (.angle (.packed 655517 0 526428 0) (.packed 690312 0 481397 0)) (.angle (.packed 647339 0 542814 0) (.packed 686228 0 497783 0)))))), by decide +kernel⟩
+
+theorem d03b0143 : Covered 3 284 ⟨80,96,⟨49152,73728⟩,⟨0,24576⟩⟩ :=
+  ⟨(.imagPart (.realPart (.imagPart (.angle (.packed 452767 0 559137 0) (.packed 510076 0 538670 0)) (.imagPart (.packed 503961 0 573493 0) (.angle (.packed 503967 0 612394 0) (.packed 553092 0 591927 0)))) (.imagPart (.realPart (.packed 688209 0 389229 0) (.packed 763965 0 0 0)) (.realPart (.packed 686185 0 409724 0) (.packed 766033 0 0 0)))) (.realPart (.imagPart (.realPart (.angle (.packed 0 0 684061 0) (.packed 0 0 667690 0)) (.packed 555183 0 575564 0)) (.realPart (.angle (.packed 0 0 706598 0) (.packed 0 0 688180 0)) (.angle (.packed 530634 0 634945 0) (.packed 604320 0 608338 0)))) (.imagPart (.realPart (.angle (.packed 688249 0 512094 0) (.packed 714854 0 460922 0)) (.imagPart (.packed 788564 0 0 0) (.packed 790621 0 0 0))) (.realPart (.angle (.packed 682127 0 538726 0) (.packed 712826 0 487556 0)) (.imagPart (.packed 790630 0 0 0) (.angle (.packed 794729 0 409766 0) (.packed 815194 0 0 0))))))), by decide +kernel⟩
+
+theorem d03b0144 : Covered 3 284 ⟨64,96,⟨49152,73728⟩,⟨24576,49152⟩⟩ :=
+  ⟨(.imagPart (.imagPart (.packed 796758 0 0 0) (.angle (.packed 802912 0 0 0) (.packed 833599 0 0 0))) (.imagPart (.imagPart (.packed 815213 0 0 0) (.angle (.packed 821354 0 0 0) (.packed 854092 0 0 0))) (.angle (.imagPart (.packed 819316 0 0 0) (.imagPart (.packed 829555 0 0 0) (.packed 829560 0 0 0))) (.packed 839780 0 0 0)))), by decide +kernel⟩
+
+theorem d03b0145 : Covered 3 284 ⟨64,80,⟨73728,98304⟩,⟨0,12288⟩⟩ :=
+  ⟨(.imagPart (.imagPart (.imagPart (.angle (.packed 0 0 710693 0) (.packed 0 0 694322 0)) (.packed 0 0 700472 0)) (.imagPart (.packed 0 0 714811 0) (.packed 0 0 727103 0))) (.imagPart (.packed 0 0 729160 0) (.packed 0 0 753742 0))), by decide +kernel⟩
+
+theorem d03b0146 : Covered 3 284 ⟨64,80,⟨73728,98304⟩,⟨12288,24576⟩⟩ :=
+  ⟨(.imagPart (.imagPart (.realPart (.imagPart (.packed 618697 0 612434 0) (.packed 594142 0 624726 0)) (.angle (.packed 694454 0 540778 0) (.packed 735388 0 481419 0))) (.realPart (.angle (.imagPart (.packed 592097 0 673859 0) (.angle (.packed 569584 0 702524 0) (.packed 626898 0 690244 0))) (.imagPart (.packed 663737 0 647252 0) (.packed 653511 0 659543 0))) (.angle (.packed 669908 0 575597 0) (.packed 725171 0 520333 0)))) (.imagPart (.realPart (.angle (.imagPart (.angle (.packed 0 0 714814 0) (.packed 602342 0 704582 0)) (.realPart (.packed 0 0 745534 0) (.packed 614646 0 714826 0))) (.imagPart (.packed 639191 0 673882 0) (.packed 616682 0 686172 0))) (.imagPart (.angle (.packed 714949 0 622695 0) (.packed 759979 0 579712 0)) (.angle (.packed 704722 0 639080 0) (.packed 753845 0 596098 0)))) (.imagPart (.realPart (.angle (.imagPart (.packed 0 0 733257 0) (.packed 0 0 739403 0)) (.angle (.packed 604405 0 716883 0) (.packed 657624 0 704605 0))) (.angle (.packed 690401 0 653418 0) (.packed 749760 0 610435 0))) .outside))), by decide +kernel⟩
+
+theorem d03b0147 : Covered 3 284 ⟨80,96,⟨73728,86016⟩,⟨0,24576⟩⟩ :=
+  ⟨(.realPart (.imagPart (.realPart (.angle (.packed 0 0 731183 0) (.packed 0 0 710718 0)) (.imagPart (.packed 583873 0 641109 0) (.packed 563413 0 653402 0))) (.realPart (.angle (.packed 0 0 753719 0) (.packed 0 0 733254 0)) (.angle (.imagPart (.packed 565462 0 696392 0) (.angle (.packed 0 0 723010 0) (.packed 606407 0 712778 0))) (.angle (.packed 559322 0 673880 0) (.packed 610495 0 657505 0))))) (.imagPart (.realPart (.angle (.packed 671911 0 567406 0) (.packed 710798 0 512140 0)) (.imagPart (.angle (.packed 794738 0 434340 0) (.packed 817250 0 0 0)) (.angle (.packed 794746 0 454820 0) (.packed 819306 0 0 0)))) (.realPart (.angle (.packed 655553 0 594036 0) (.packed 706722 0 538771 0)) (.imagPart (.angle (.packed 794755 0 475300 0) (.packed 821362 0 0 0)) (.angle (.packed 794764 0 493732 0) (.angle (.packed 825462 0 0 0) (.packed 837742 0 0 0))))))), by decide +kernel⟩
+
+theorem d03b0148 : Covered 3 284 ⟨80,96,⟨86016,98304⟩,⟨0,24576⟩⟩ :=
+  ⟨(.realPart (.imagPart (.realPart (.packed 0 0 749649 0) (.angle (.imagPart (.angle (.packed 0 0 735301 0) (.packed 590039 0 723021 0)) (.angle (.packed 0 0 747593 0) (.packed 559343 0 735313 0))) (.imagPart (.packed 624840 0 694369 0) (.packed 612567 0 704613 0)))) (.imagPart (.angle (.imagPart (.packed 0 0 749650 0) (.packed 0 0 755795 0)) (.realPart (.packed 0 0 786510 0) (.packed 592105 0 714856 0))) .outside)) (.imagPart (.realPart (.imagPart (.packed 690368 0 581776 0) (.angle (.packed 694464 0 653425 0) (.packed 741541 0 610443 0))) (.imagPart (.angle (.packed 794773 0 512165 0) (.angle (.packed 825470 0 469179 0) (.packed 839797 0 0 0))) (.angle (.packed 792734 0 530598 0) (.angle (.packed 827526 0 491706 0) (.packed 841852 0 0 0))))) (.imagPart (.realPart (.angle (.packed 686284 0 665716 0) (.packed 739502 0 622734 0)) (.angle (.packed 790694 0 546982 0) (.realPart (.packed 825489 0 551085 0) (.packed 862342 0 0 0)))) .outside))), by decide +kernel⟩
+
+theorem d03b0149 : Covered 3 284 ⟨64,96,⟨73728,86016⟩,⟨24576,49152⟩⟩ :=
+  ⟨(.imagPart (.angle (.imagPart (.angle (.imagPart (.packed 833653 0 0 0) (.packed 831609 0 0 0)) (.packed 843886 0 0 0)) (.angle (.imagPart (.angle (.packed 833658 0 0 0) (.packed 845938 0 0 0)) (.angle (.imagPart (.packed 839801 0 0 0) (.packed 839803 0 0 0)) (.packed 843894 0 0 0))) (.packed 843895 0 0 0))) (.packed 839798 0 0 0)) (.angle (.realPart (.imagPart (.angle (.realPart (.packed 815250 0 446627 0) (.packed 886910 0 0 0)) (.angle (.packed 843900 0 0 0) (.packed 856179 0 0 0))) (.angle (.realPart (.packed 813211 0 475295 0) (.packed 884871 0 0 0)) (.imagPart (.packed 854143 0 0 0) (.packed 854147 0 0 0)))) (.packed 925831 0 0 0)) (.angle (.packed 843904 0 0 0) (.packed 868461 0 0 0)))), by decide +kernel⟩
+
+theorem d03b0150 : Covered 3 284 ⟨64,96,⟨86016,98304⟩,⟨24576,49152⟩⟩ :=
+  ⟨(.imagPart (.angle (.realPart (.imagPart (.angle (.realPart (.packed 809125 0 499868 0) (.packed 884879 0 0 0)) (.imagPart (.angle (.packed 856195 0 0 0) (.packed 868475 0 0 0)) (.imagPart (.packed 860294 0 0 0) (.packed 860296 0 0 0)))) (.angle (.realPart (.packed 805039 0 524442 0) (.angle (.packed 884883 0 0 0) (.packed 897162 0 0 0))) (.imagPart (.angle (.realPart (.packed 856203 0 510113 0) (.packed 921721 0 0 0)) (.packed 868482 0 0 0)) (.angle (.realPart (.packed 854159 0 520352 0) .outside) (.packed 868486 0 0 0))))) (.packed 923801 0 0 0)) (.imagPart (.packed 864389 0 0 0) (.angle (.packed 868486 0 0 0) (.packed 893044 0 0 0)))) .outside), by decide +kernel⟩
+
+theorem d03b0151 : Covered 3 284 ⟨96,112,⟨49152,73728⟩,⟨0,24576⟩⟩ :=
+  ⟨(.imagPart (.imagPart (.realPart (.packed 538734 0 469080 0) (.packed 722995 0 0 0)) (.realPart (.angle (.packed 536706 0 534605 0) (.packed 575595 0 499809 0)) (.packed 727111 0 0 0))) (.realPart (.imagPart (.realPart (.packed 495794 0 618572 0) (.packed 643192 0 497788 0)) (.imagPart (.angle (.packed 577684 0 600152 0) (.packed 616573 0 567404 0)) (.angle (.packed 571553 0 610398 0) (.packed 616583 0 575602 0)))) (.imagPart (.imagPart (.packed 753738 0 0 0) (.packed 755795 0 0 0)) (.imagPart (.angle (.packed 763990 0 0 0) (.packed 782408 0 0 0)) (.imagPart (.packed 772188 0 0 0) (.angle (.packed 778331 0 0 0) (.packed 796749 0 0 0))))))), by decide +kernel⟩
+
+theorem d03b0152 : Covered 3 284 ⟨112,128,⟨49152,73728⟩,⟨0,24576⟩⟩ :=
+  ⟨(.realPart (.imagPart (.imagPart (.angle (.packed 600131 0 444518 0) (.packed 620597 0 370829 0)) (.imagPart (.packed 628810 0 428170 0) (.angle (.packed 637007 0 508010 0) (.packed 657473 0 458885 0)))) (.imagPart (.realPart (.packed 602226 0 551029 0) (.angle (.packed 700493 0 452756 0) (.packed 720958 0 0 0))) (.realPart (.packed 604295 0 559239 0) (.angle (.packed 708702 0 450731 0) (.angle (.packed 735307 0 0 0) (.packed 745540 0 0 0)))))) (.imagPart (.packed 716850 0 0 0) (.imagPart (.packed 770107 0 0 0) (.packed 780362 0 0 0)))), by decide +kernel⟩
+
+theorem d03b0153 : Covered 3 284 ⟨96,128,⟨49152,73728⟩,⟨24576,49152⟩⟩ :=
+  ⟨(.imagPart (.packed 821296 0 0 0) (.packed 831574 0 0 0)), by decide +kernel⟩
+
+theorem d03b0154 : Covered 3 284 ⟨96,112,⟨73728,86016⟩,⟨0,24576⟩⟩ :=
+  ⟨(.realPart (.imagPart (.realPart (.imagPart (.packed 542909 0 673880 0) (.packed 520402 0 682077 0)) (.angle (.packed 645276 0 596081 0) (.packed 684163 0 546957 0))) (.realPart (.angle (.realPart (.packed 0 0 743498 0) (.packed 526561 0 706648 0)) (.angle (.packed 538830 0 696415 0) (.packed 590003 0 680040 0))) (.angle (.packed 637106 0 616571 0) (.packed 686229 0 563353 0)))) (.imagPart (.imagPart (.angle (.realPart (.packed 768103 0 487578 0) (.packed 837715 0 0 0)) (.packed 790615 0 0 0)) (.angle (.realPart (.packed 770159 0 497823 0) (.packed 839770 0 0 0)) (.packed 794719 0 0 0))) (.realPart (.imagPart (.angle (.packed 772215 0 510115 0) (.packed 798822 0 0 0)) (.angle (.packed 774271 0 520360 0) (.angle (.packed 802922 0 0 0) (.packed 815202 0 0 0)))) (.angle (.packed 823408 0 0 0) (.packed 847967 0 0 0))))), by decide +kernel⟩
+
+theorem d03b0155 : Covered 3 284 ⟨96,112,⟨86016,98304⟩,⟨0,24576⟩⟩ :=
+  ⟨(.realPart (.imagPart (.realPart (.angle (.imagPart (.angle (.packed 0 0 755789 0) (.packed 571596 0 743509 0)) (.angle (.packed 0 0 766033 0) (.packed 555229 0 753753 0))) (.imagPart (.packed 606396 0 714857 0) (.packed 600264 0 723053 0))) (.imagPart (.packed 673969 0 604311 0) (.angle (.packed 680113 0 669818 0) (.packed 725143 0 626835 0)))) (.imagPart (.realPart (.angle (.realPart (.packed 0 0 794707 0) (.packed 594142 0 761951 0)) (.packed 592085 0 731250 0)) (.angle (.packed 678075 0 680062 0) (.packed 727199 0 635032 0))) .outside)) (.imagPart (.realPart (.imagPart (.angle (.packed 776327 0 530604 0) (.angle (.packed 807025 0 491712 0) (.packed 819305 0 0 0))) (.angle (.packed 778383 0 542895 0) (.angle (.packed 811128 0 501956 0) (.packed 823407 0 0 0)))) (.imagPart (.packed 845941 0 0 0) (.packed 847996 0 0 0))) (.imagPart (.realPart (.angle (.packed 778390 0 555187 0) (.angle (.packed 813183 0 512200 0) (.packed 827510 0 0 0))) (.packed 850051 0 0 0)) .outside))), by decide +kernel⟩
+
+theorem d03b0156 : Covered 3 284 ⟨112,128,⟨73728,86016⟩,⟨0,24576⟩⟩ :=
+  ⟨(.imagPart (.realPart (.realPart (.angle (.packed 616595 0 626805 0) (.packed 657530 0 581775 0)) (.imagPart (.angle (.packed 739422 0 534676 0) (.packed 761935 0 0 0)) (.angle (.packed 743526 0 538780 0) (.packed 768086 0 0 0)))) (.packed 788569 0 0 0)) (.realPart (.realPart (.angle (.packed 616614 0 639106 0) (.packed 665737 0 589983 0)) (.imagPart (.angle (.packed 749677 0 544931 0) (.packed 774236 0 0 0)) (.angle (.packed 753780 0 549034 0) (.angle (.packed 780384 0 0 0) (.packed 792664 0 0 0))))) (.packed 798823 0 0 0))), by decide +kernel⟩
+
+theorem d03b0157 : Covered 3 284 ⟨112,128,⟨86016,98304⟩,⟨0,24576⟩⟩ :=
+  ⟨(.realPart (.imagPart (.realPart (.angle (.packed 614586 0 653454 0) (.packed 671896 0 596142 0)) (.imagPart (.angle (.packed 757883 0 555185 0) (.angle (.packed 786534 0 518339 0) (.packed 798814 0 0 0))) (.angle (.packed 759938 0 559288 0) (.angle (.packed 792684 0 518348 0) (.packed 804964 0 0 0))))) (.imagPart (.realPart (.angle (.packed 665773 0 696456 0) (.packed 712850 0 649378 0)) (.angle (.packed 764040 0 565439 0) (.angle (.packed 796786 0 516311 0) (.packed 811114 0 0 0)))) .outside)) (.imagPart (.angle (.packed 811120 0 0 0) (.packed 835678 0 0 0)) (.imagPart (.packed 835700 0 0 0) .outside))), by decide +kernel⟩
+
+theorem d03b0158 : Covered 3 284 ⟨96,128,⟨73728,98304⟩,⟨24576,49152⟩⟩ :=
+  ⟨(.imagPart (.packed 839802 0 0 0) (.imagPart (.packed 886904 0 0 0) .outside)), by decide +kernel⟩
+
+theorem d03b0159 : Covered 3 284 ⟨64,128,⟨49152,98304⟩,⟨49152,98304⟩⟩ :=
+  ⟨(.imagPart (.packed 948379 0 0 0) (.imagPart (.packed 997529 0 0 0) .outside)), by decide +kernel⟩
+
+end EHP.Certificates.QuinticDisk

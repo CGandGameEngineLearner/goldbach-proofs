@@ -1,0 +1,23 @@
+module
+
+public import EHP.Certificates.QuinticDiskData
+
+@[expose] public section
+namespace EHP.Certificates.QuinticDisk
+
+set_option maxRecDepth 16000
+set_option maxHeartbeats 6000000
+
+theorem d19b0260 : Covered 19 904 ⟨96,128,⟨24576,49152⟩,⟨73728,98304⟩⟩ :=
+  ⟨(.angle (.imagPart (.realPart (.angle (.packed 1349632 286720 290816 0) (.packed 1339392 303104 284672 0)) (.realPart (.angle (.packed 1409024 286720 176132 0) (.packed 1400832 303104 169991 0)) .outside)) (.realPart (.angle (.imagPart (.packed 1372160 286720 313344 0) (.packed 1382400 272384 286743 0)) (.imagPart (.packed 1366016 305152 303104 0) (.packed 1376256 288768 266273 0))) (.imagPart (.imagPart (.realPart (.angle (.packed 1431552 305152 233495 0) (.packed 1423360 325632 225307 0)) .outside) .outside) .outside))) (.imagPart (.realPart (.angle (.packed 1331200 319488 280576 0) (.packed 1318912 333824 276480 0)) (.realPart (.angle (.packed 1390592 319488 167944 0) (.packed 1378304 335872 169991 0)) .outside)) (.realPart (.angle (.angle (.packed 1361920 299008 247826 0) (.packed 1357824 305152 239637 0)) (.angle (.packed 1353728 313344 233496 0) (.imagPart (.packed 1349632 354304 329728 0) (.packed 1363968 339968 294933 0)))) (.imagPart (.imagPart (.realPart (.angle (.packed 1415168 342016 221213 0) (.packed 1404928 360448 221213 0)) .outside) .outside) .outside)))), by decide +kernel⟩
+
+theorem d19b0261 : Covered 19 904 ⟨64,96,⟨49152,98304⟩,⟨49152,98304⟩⟩ :=
+  ⟨(.imagPart (.realPart (.realPart (.angle (.packed 1236992 73728 526336 71680) (.packed 1245184 118784 466944 26624)) (.angle (.imagPart (.packed 1325056 118784 446464 0) (.packed 1331200 86016 458764 0)) (.imagPart (.packed 1327104 165888 391172 0) (.angle (.packed 1343488 143360 460814 0) (.packed 1345536 165888 426014 0))))) (.imagPart (.realPart (.angle (.angle (.imagPart (.packed 1398784 159744 370691 0) (.packed 1402880 143360 372759 0)) (.imagPart (.packed 1398784 186368 344081 0) (.realPart (.packed 1404928 167936 442368 0) .outside))) (.realPart (.angle (.packed 1396736 186368 366602 0) (.packed 1396736 208896 333849 0)) (.imagPart (.angle (.packed 1429504 215040 313375 0) (.angle (.packed 1429504 247808 333846 0) (.packed 1429504 258048 323612 0))) .outside))) .outside) .outside)) (.imagPart (.realPart (.realPart (.angle (.packed 1265664 0 628736 0) (.packed 1280000 86016 569361 0)) .outside) .outside) .outside)), by decide +kernel⟩
+
+theorem d19b0262 : Covered 19 904 ⟨96,128,⟨49152,98304⟩,⟨49152,73728⟩⟩ :=
+  ⟨(.imagPart (.angle (.realPart (.imagPart (.packed 1261568 202752 507904 0) (.packed 1275904 165888 503820 0)) (.imagPart (.angle (.packed 1333248 225280 409600 0) (.packed 1331200 245760 387081 0)) (.angle (.imagPart (.packed 1351680 212992 456724 0) (.packed 1357824 194560 450602 0)) (.imagPart (.packed 1351680 235520 430113 0) (.packed 1359872 217088 415804 0))))) (.imagPart (.angle (.realPart (.packed 1267712 258048 524288 0) (.packed 1327104 264192 360469 0)) (.realPart (.packed 1265664 278528 507904 0) (.packed 1320960 278528 331810 0))) (.realPart (.angle (.packed 1284096 219136 516105 0) (.packed 1284096 239616 489494 0)) (.angle (.imagPart (.packed 1349632 256000 401455 0) (.realPart (.packed 1359872 237568 487460 0) .outside)) (.imagPart (.packed 1347584 276480 370750 0) (.realPart (.packed 1357824 258048 460850 0) .outside)))))) (.imagPart (.realPart (.angle (.angle (.packed 1296384 143360 571412 0) (.packed 1300480 163840 538661 0)) (.angle (.packed 1302528 184320 501815 0) (.imagPart (.packed 1308672 229376 540714 0) (.packed 1318912 210944 530498 0)))) .outside) .outside)), by decide +kernel⟩
+
+theorem d19b0263 : Covered 19 904 ⟨96,128,⟨49152,98304⟩,⟨73728,98304⟩⟩ :=
+  ⟨(.imagPart (.imagPart (.realPart (.angle (.angle (.realPart (.imagPart (.packed 1394688 258048 378888 0) (.packed 1402880 239616 364579 0)) (.imagPart (.angle (.packed 1427456 268288 311329 0) (.packed 1425408 278528 299047 0)) .outside)) (.realPart (.imagPart (.packed 1390592 276480 360465 0) (.packed 1400832 260096 333874 0)) (.imagPart (.angle (.packed 1421312 286720 286765 0) (.packed 1419264 296960 274483 0)) .outside))) (.angle (.imagPart (.angle (.realPart (.packed 1388544 305152 385031 0) (.packed 1417216 305152 260153 0)) (.imagPart (.packed 1384448 327680 317473 0) (.packed 1390592 319488 292918 0))) (.realPart (.angle (.packed 1400832 288768 364581 0) (.packed 1396736 296960 352298 0)) .outside)) (.imagPart (.realPart (.packed 1378304 311296 321572 0) (.realPart (.angle (.packed 1411072 323584 317474 0) (.packed 1406976 331776 309286 0)) .outside)) (.realPart (.angle (.packed 1394688 305152 342063 0) (.packed 1392640 313344 329781 0)) .outside)))) .outside) .outside) .outside), by decide +kernel⟩
+
+end EHP.Certificates.QuinticDisk

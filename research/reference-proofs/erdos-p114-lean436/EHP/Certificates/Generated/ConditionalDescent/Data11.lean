@@ -1,0 +1,179 @@
+module
+
+public import EHP.Certificates.ConditionalMomentChain
+
+@[expose] public section
+namespace EHP.Certificates.ConditionalDescent
+
+set_option maxRecDepth 60000
+set_option maxHeartbeats 6000000
+
+def bounds11_6 : Array ℕ := #[100000000000000, 0, 117996673257194, 107301691315121, 101398976892462, 35454755775020]
+
+def band11_6_0 : DescentRadiusBand := ⟨25/32, 0, 1, 50549011/100000000⟩
+
+def band11_6_1 : DescentRadiusBand := ⟨51/64, 1/4, 131/192, 12658297/25000000⟩
+
+def band11_6_2 : DescentRadiusBand := ⟨13/16, 1/4, 257/384, 25358823/50000000⟩
+
+def band11_6_3 : DescentRadiusBand := ⟨53/64, 1/2, 31/48, 50802387/100000000⟩
+
+def band11_6_4 : DescentRadiusBand := ⟨55/64, 1/2, 119/192, 637159/1250000⟩
+
+def band11_6_5 : DescentRadiusBand := ⟨57/64, 1/2, 109/192, 255721/500000⟩
+
+def band11_6_6 : DescentRadiusBand := ⟨15/16, 1/2, 33/64, 25701797/50000000⟩
+
+def band11_6_7 : DescentRadiusBand := ⟨31/32, 1/2, 7/16, 51577989/100000000⟩
+
+def band11_6_8 : DescentRadiusBand := ⟨63/64, 3/4, 47/128, 1614551/3125000⟩
+
+def band11_6_9 : DescentRadiusBand := ⟨1, 3/4, 79/256, 12938393/25000000⟩
+
+def step11_6 : ConditionalDescentStep :=
+  ⟨6, 9072048919701/50000000000000, 505757547/500000000, bounds11_6, [band11_6_0, band11_6_1, band11_6_2, band11_6_3, band11_6_4, band11_6_5, band11_6_6, band11_6_7, band11_6_8, band11_6_9]⟩
+
+def bounds11_5 : Array ℕ := #[100000000000000, 0, 75546752874948, 50599147222494, 47006282967735, 18558858153583, 4260301566085]
+
+def band11_5_0 : DescentRadiusBand := ⟨35/64, 0, 1, 51099663/100000000⟩
+
+def band11_5_1 : DescentRadiusBand := ⟨9/16, 1/5, 215/256, 51246773/100000000⟩
+
+def band11_5_2 : DescentRadiusBand := ⟨37/64, 1/5, 53/64, 12848683/25000000⟩
+
+def band11_5_3 : DescentRadiusBand := ⟨19/32, 1/5, 209/256, 51543549/100000000⟩
+
+def band11_5_4 : DescentRadiusBand := ⟨39/64, 1/5, 103/128, 5169323/10000000⟩
+
+def band11_5_5 : DescentRadiusBand := ⟨5/8, 1/4, 19/24, 51843783/100000000⟩
+
+def band11_5_6 : DescentRadiusBand := ⟨41/64, 1/4, 7/9, 10399043/20000000⟩
+
+def band11_5_7 : DescentRadiusBand := ⟨21/32, 1/4, 55/72, 26073767/50000000⟩
+
+def band11_5_8 : DescentRadiusBand := ⟨11/16, 1/4, 3/4, 52454867/100000000⟩
+
+def band11_5_9 : DescentRadiusBand := ⟨45/64, 1/4, 13/18, 10521979/20000000⟩
+
+def band11_5_10 : DescentRadiusBand := ⟨23/32, 1/4, 17/24, 52765843/100000000⟩
+
+def band11_5_11 : DescentRadiusBand := ⟨47/64, 1/4, 25/36, 52922717/100000000⟩
+
+def band11_5_12 : DescentRadiusBand := ⟨3/4, 1/4, 49/72, 3317533/6250000⟩
+
+def band11_5_13 : DescentRadiusBand := ⟨49/64, 2/5, 2/3, 26619641/50000000⟩
+
+def band11_5_14 : DescentRadiusBand := ⟨25/32, 2/5, 31/48, 53398989/100000000⟩
+
+def band11_5_15 : DescentRadiusBand := ⟨51/64, 2/5, 5/8, 53559657/100000000⟩
+
+def band11_5_16 : DescentRadiusBand := ⟨13/16, 2/5, 29/48, 10744259/20000000⟩
+
+def band11_5_17 : DescentRadiusBand := ⟨53/64, 2/5, 7/12, 53883911/100000000⟩
+
+def band11_5_18 : DescentRadiusBand := ⟨27/32, 2/5, 9/16, 10809503/20000000⟩
+
+def band11_5_19 : DescentRadiusBand := ⟨55/64, 2/5, 13/24, 10842423/20000000⟩
+
+def band11_5_20 : DescentRadiusBand := ⟨7/8, 2/5, 25/48, 54377721/100000000⟩
+
+def band11_5_21 : DescentRadiusBand := ⟨57/64, 2/5, 1/2, 27272171/50000000⟩
+
+def band11_5_22 : DescentRadiusBand := ⟨29/32, 1/2, 53/112, 54711987/100000000⟩
+
+def band11_5_23 : DescentRadiusBand := ⟨59/64, 1/2, 25/56, 10976133/20000000⟩
+
+def band11_5_24 : DescentRadiusBand := ⟨15/16, 1/2, 47/112, 55050387/100000000⟩
+
+def band11_5_25 : DescentRadiusBand := ⟨61/64, 3/5, 25/64, 27610581/50000000⟩
+
+def band11_5_26 : DescentRadiusBand := ⟨31/32, 3/5, 91/256, 55393/100000⟩
+
+def band11_5_27 : DescentRadiusBand := ⟨63/64, 3/5, 41/128, 55565911/100000000⟩
+
+def band11_5_28 : DescentRadiusBand := ⟨1, 3/4, 41/152, 217734/390625⟩
+
+def step11_5 : ConditionalDescentStep :=
+  ⟨5, 1936982267241/6250000000000, 50832027/50000000, bounds11_5, [band11_5_0, band11_5_1, band11_5_2, band11_5_3, band11_5_4, band11_5_5, band11_5_6, band11_5_7, band11_5_8, band11_5_9, band11_5_10, band11_5_11, band11_5_12, band11_5_13, band11_5_14, band11_5_15, band11_5_16, band11_5_17, band11_5_18, band11_5_19, band11_5_20, band11_5_21, band11_5_22, band11_5_23, band11_5_24, band11_5_25, band11_5_26, band11_5_27, band11_5_28]⟩
+
+def bounds11_4 : Array ℕ := #[100000000000000, 0, 71097288527127, 45577181090977, 25687625515651, 12981553905718, 3676429279886, 596264328976]
+
+def band11_4_0 : DescentRadiusBand := ⟨35/64, 0, 1, 550719/1000000⟩
+
+def band11_4_1 : DescentRadiusBand := ⟨9/16, 1/6, 523/640, 55383847/100000000⟩
+
+def band11_4_2 : DescentRadiusBand := ⟨37/64, 1/6, 129/160, 13924837/25000000⟩
+
+def band11_4_3 : DescentRadiusBand := ⟨19/32, 1/4, 127/160, 1750577/3125000⟩
+
+def band11_4_4 : DescentRadiusBand := ⟨39/64, 1/4, 187/240, 28170629/50000000⟩
+
+def band11_4_5 : DescentRadiusBand := ⟨5/8, 1/4, 367/480, 28333897/50000000⟩
+
+def band11_4_6 : DescentRadiusBand := ⟨41/64, 1/4, 3/4, 7124767/12500000⟩
+
+def band11_4_7 : DescentRadiusBand := ⟨21/32, 1/4, 353/480, 57332353/100000000⟩
+
+def band11_4_8 : DescentRadiusBand := ⟨43/64, 1/4, 173/240, 3604407/6250000⟩
+
+def band11_4_9 : DescentRadiusBand := ⟨11/16, 1/4, 113/160, 14503171/25000000⟩
+
+def band11_4_10 : DescentRadiusBand := ⟨45/64, 1/4, 83/120, 2917947/5000000⟩
+
+def band11_4_11 : DescentRadiusBand := ⟨23/32, 1/4, 65/96, 11741871/20000000⟩
+
+def band11_4_12 : DescentRadiusBand := ⟨47/64, 1/3, 127/192, 59064003/100000000⟩
+
+def band11_4_13 : DescentRadiusBand := ⟨3/4, 1/3, 247/384, 29711481/50000000⟩
+
+def band11_4_14 : DescentRadiusBand := ⟨49/64, 1/3, 5/8, 59786311/100000000⟩
+
+def band11_4_15 : DescentRadiusBand := ⟨25/32, 1/3, 233/384, 6015413/10000000⟩
+
+def band11_4_16 : DescentRadiusBand := ⟨51/64, 1/3, 113/192, 7565813/12500000⟩
+
+def band11_4_17 : DescentRadiusBand := ⟨53/64, 1/3, 73/128, 12257051/20000000⟩
+
+def band11_4_18 : DescentRadiusBand := ⟨55/64, 1/3, 205/384, 6206327/10000000⟩
+
+def band11_4_19 : DescentRadiusBand := ⟨57/64, 1/2, 127/256, 62861293/100000000⟩
+
+def band11_4_20 : DescentRadiusBand := ⟨59/64, 1/2, 113/256, 31840053/50000000⟩
+
+def band11_4_21 : DescentRadiusBand := ⟨15/16, 1/2, 99/256, 16024391/25000000⟩
+
+def band11_4_22 : DescentRadiusBand := ⟨31/32, 1/2, 23/64, 32474559/50000000⟩
+
+def band11_4_23 : DescentRadiusBand := ⟨63/64, 2/3, 23/80, 65383437/100000000⟩
+
+def band11_4_24 : DescentRadiusBand := ⟨1, 3/4, 85/352, 16455901/25000000⟩
+
+def step11_4 : ConditionalDescentStep :=
+  ⟨4, 56422827149507/100000000000000, 1026171387/1000000000, bounds11_4, [band11_4_0, band11_4_1, band11_4_2, band11_4_3, band11_4_4, band11_4_5, band11_4_6, band11_4_7, band11_4_8, band11_4_9, band11_4_10, band11_4_11, band11_4_12, band11_4_13, band11_4_14, band11_4_15, band11_4_16, band11_4_17, band11_4_18, band11_4_19, band11_4_20, band11_4_21, band11_4_22, band11_4_23, band11_4_24]⟩
+
+def bounds11_3 : Array ℕ := #[100000000000000, 0, 71097288527127, 45577181090977, 25687625515651, 12981553905718, 3676429279886, 596264328976, 530598411303]
+
+def band11_3_0 : DescentRadiusBand := ⟨55/64, 0, 1, 47190737/50000000⟩
+
+def band11_3_1 : DescentRadiusBand := ⟨1, 3/7, 59/128, 47528941/50000000⟩
+
+def step11_3 : ConditionalDescentStep :=
+  ⟨3, 58115474048289/50000000000000, 523596541/500000000, bounds11_3, [band11_3_0, band11_3_1]⟩
+
+def bounds11_2 : Array ℕ := #[100000000000000, 0, 71097288527127, 45577181090977, 25687625515651, 12981553905718, 3676429279886, 596264328976, 530598411303, 7618793269533]
+
+def band11_2_0 : DescentRadiusBand := ⟨1/2, 0, 1, 183186849/100000000⟩
+
+def band11_2_1 : DescentRadiusBand := ⟨1, 1/8, 23/28, 187552089/100000000⟩
+
+def step11_2 : ConditionalDescentStep :=
+  ⟨2, 38937855923059/12500000000000, 138832971/125000000, bounds11_2, [band11_2_0, band11_2_1]⟩
+
+def row11 : CollinearMomentRow :=
+  ⟨14/25, 417974052276171/562949953421312, 90089/62500, 74305199978647/50000000000000, 100000000000000,
+    #[0, 0, 7618793269533, 530598411303, 596264328976, 3676429279886, 12981553905718, 25687625515651, 45577181090977, 71097288527127, 0],
+    #[0, 0, 111114409291133, 5745524379878, 4793824046080, 21945678427930, 57534588352786, 84529018171009, 111354778499776, 128971564992082, 0],
+    #[0, 0, 116341017589845, 99441122380314, 133062844999951, 131813249324702, 139409631793746, 146793840083247, 156681952080469, 176951081929311, 225439508464203, 192982809277306, 235908231837410, 236857415264464, 262316971760769, 275637881324637, 296838692084622, 316326243269323, 338804641882980, 362913896818150, 389366632931951, 414750255179070, 445802259886159],
+    #[0, 0, 211044379077953, 242955880363148, 437863423228198, 584199787977566, 832176744386190, 1180187722475228, 1696612647886601, 2580699363589283, 4428276059118289, 5105564277100776]⟩
+
+end EHP.Certificates.ConditionalDescent

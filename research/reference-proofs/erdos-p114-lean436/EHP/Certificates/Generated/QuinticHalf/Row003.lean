@@ -1,0 +1,149 @@
+module
+
+public import EHP.Certificates.QuinticHalfData
+
+@[expose] public section
+namespace EHP.Certificates.QuinticHalf
+
+set_option maxRecDepth 60000 in
+def tree003 : Tree :=
+(.angle 16
+(.imagPart 16
+(.realPart 16
+(.leaf ⟨[],[],[],[⟨0,43⟩]⟩)
+(.realPart 24
+(.leaf ⟨[],[],[],[⟨0,69⟩]⟩)
+(.angle 8
+(.angle 4
+(.imagPart 8
+(.angle 2
+(.imagPart 4
+(.realPart 28
+(.leaf ⟨[],[],[],[⟨24,134⟩]⟩)
+(.leaf ⟨[⟨190,290⟩],[],[],[]⟩))
+(.leaf ⟨[⟨173,246⟩],[],[],[]⟩))
+(.imagPart 4
+(.imagPart 2
+(.leaf ⟨[⟨0,19⟩],[⟨0,31⟩],[],[]⟩)
+(.leaf ⟨[⟨0,16⟩],[⟨0,28⟩],[],[]⟩))
+(.imagPart 6
+(.leaf ⟨[⟨173,248⟩],[],[],[]⟩)
+(.leaf ⟨[⟨140,270⟩],[],[],[]⟩))))
+(.leaf ⟨[⟨144,267⟩],[],[],[]⟩))
+(.imagPart 8
+(.imagPart 4
+(.leaf ⟨[⟨0,16⟩],[⟨0,30⟩],[],[]⟩)
+(.realPart 28
+(.leaf ⟨[],[],[],[⟨17,92⟩]⟩)
+(.leaf ⟨[⟨220,271⟩],[],[],[]⟩)))
+(.realPart 28
+(.leaf ⟨[⟨182,244⟩],[],[],[]⟩)
+(.leaf ⟨[⟨155,313⟩],[],[],[]⟩))))
+(.imagPart 8
+(.imagPart 4
+(.leaf ⟨[⟨0,18⟩],[⟨0,38⟩],[],[]⟩)
+(.leaf ⟨[⟨0,11⟩],[⟨0,29⟩],[],[]⟩))
+(.imagPart 12
+(.imagPart 10
+(.leaf ⟨[⟨0,11⟩],[⟨0,30⟩],[],[]⟩)
+(.realPart 28
+(.leaf ⟨[⟨191,237⟩],[],[],[]⟩)
+(.leaf ⟨[⟨173,303⟩],[],[],[]⟩)))
+(.leaf ⟨[⟨178,244⟩],[],[],[]⟩))))))
+(.realPart 16
+(.realPart 8
+(.leaf ⟨[],[],[⟨0,61⟩],[]⟩)
+(.leaf ⟨[],[],[⟨0,92⟩],[]⟩))
+(.angle 8
+(.imagPart 24
+(.realPart 24
+(.leaf ⟨[],[],[⟨0,50⟩],[]⟩)
+(.leaf ⟨[⟨105,285⟩],[],[],[]⟩))
+(.realPart 24
+(.leaf ⟨[],[],[⟨16,106⟩],[]⟩)
+(.imagPart 28
+(.leaf ⟨[⟨152,264⟩],[],[],[]⟩)
+(.imagPart 30
+(.leaf ⟨[⟨152,268⟩],[],[],[]⟩)
+(.leaf ⟨[⟨189,244⟩],[],[],[]⟩)))))
+(.imagPart 24
+(.realPart 24
+(.realPart 20
+(.leaf ⟨[],[],[⟨0,101⟩],[]⟩)
+(.leaf ⟨[⟨112,224⟩],[],[],[]⟩))
+(.leaf ⟨[⟨77,293⟩],[],[],[]⟩))
+(.realPart 24
+(.realPart 20
+(.leaf ⟨[],[],[⟨0,146⟩],[]⟩)
+(.imagPart 28
+(.leaf ⟨[⟨154,198⟩],[],[],[]⟩)
+(.imagPart 30
+(.leaf ⟨[⟨137,220⟩],[],[],[]⟩)
+(.angle 12
+(.leaf ⟨[],[],[⟨32,170⟩],[]⟩)
+(.leaf ⟨[⟨114,236⟩],[],[],[]⟩)))))
+(.imagPart 28
+(.leaf ⟨[⟨97,289⟩],[],[],[]⟩)
+(.leaf ⟨[⟨151,267⟩],[],[],[]⟩)))))))
+(.imagPart 16
+(.realPart 16
+(.leaf ⟨[],[],[⟨0,12⟩],[⟨0,28⟩]⟩)
+(.imagPart 8
+(.realPart 24
+(.leaf ⟨[],[],[],[⟨0,82⟩]⟩)
+(.leaf ⟨[⟨0,11⟩],[⟨0,29⟩],[],[]⟩))
+(.imagPart 12
+(.angle 24
+(.leaf ⟨[⟨0,12⟩],[⟨0,30⟩],[],[]⟩)
+(.leaf ⟨[],[⟨0,39⟩],[],[]⟩))
+(.leaf ⟨[⟨0,15⟩],[⟨0,25⟩],[],[]⟩))))
+(.realPart 16
+(.angle 24
+(.realPart 8
+(.leaf ⟨[],[],[⟨0,40⟩],[]⟩)
+(.leaf ⟨[],[],[⟨0,47⟩],[]⟩))
+(.imagPart 24
+(.realPart 8
+(.leaf ⟨[],[],[⟨0,59⟩],[]⟩)
+(.leaf ⟨[],[],[⟨0,121⟩],[]⟩))
+(.imagPart 28
+(.leaf ⟨[],[],[⟨0,199⟩],[]⟩)
+(.leaf ⟨[],[],[⟨37,213⟩],[]⟩))))
+(.angle 24
+(.imagPart 24
+(.imagPart 20
+(.realPart 24
+(.leaf ⟨[⟨0,184⟩],[],[],[]⟩)
+(.leaf ⟨[⟨108,268⟩],[],[],[]⟩))
+(.leaf ⟨[⟨23,164⟩],[],[],[]⟩))
+(.realPart 24
+(.angle 20
+(.realPart 20
+(.leaf ⟨[],[],[⟨34,113⟩],[]⟩)
+(.imagPart 28
+(.leaf ⟨[⟨48,243⟩],[],[],[]⟩)
+(.leaf ⟨[⟨118,224⟩],[],[],[]⟩)))
+(.imagPart 28
+(.leaf ⟨[⟨98,142⟩],[],[],[]⟩)
+(.realPart 20
+(.leaf ⟨[],[],[⟨49,161⟩],[]⟩)
+(.leaf ⟨[⟨72,248⟩],[],[],[]⟩))))
+(.leaf ⟨[⟨132,268⟩],[],[],[]⟩)))
+(.imagPart 24
+(.realPart 24
+(.leaf ⟨[⟨0,85⟩],[],[],[]⟩)
+(.leaf ⟨[⟨0,36⟩],[⟨0,10⟩],[],[]⟩))
+(.realPart 24
+(.imagPart 28
+(.leaf ⟨[⟨49,171⟩],[],[],[]⟩)
+(.imagPart 30
+(.leaf ⟨[⟨60,205⟩],[],[],[]⟩)
+(.leaf ⟨[⟨87,201⟩],[],[],[]⟩)))
+(.leaf ⟨[⟨15,296⟩],[],[],[]⟩)))))))
+
+set_option maxRecDepth 60000 in
+set_option maxHeartbeats 30000000 in
+theorem row003 : Covered 3 39 root :=
+  ⟨tree003,by decide +kernel⟩
+
+end EHP.Certificates.QuinticHalf

@@ -1,0 +1,22 @@
+module
+
+public import EHP.Certificates.FiniteCircleData
+
+@[expose] public section
+namespace EHP.Certificates.FiniteCircle
+
+set_option maxRecDepth 30000
+set_option maxHeartbeats 3000000
+
+def row19 : FiniteCircleRow :=
+  ⟨49/60, 62915287/25000000, 739/1000, 1/46208, 2217/2450,
+    [⟨21672219/2310400000, 56818343/100000000, 249989/250000⟩,
+     ⟨21647219/1155200000, 39106103/50000000, 99982441/100000000⟩,
+     ⟨21634719/577600000, 10139157/12500000, 49964913/50000000⟩,
+     ⟨21628469/288800000, 16824893/20000000, 99719173/100000000⟩,
+     ⟨64879157/577600000, 87248787/100000000, 99367147/100000000⟩,
+     ⟨468/3125, 5570641/6250000, 98872237/100000000⟩]⟩
+
+theorem checked19 : row19.valid 19 ∧ (19:ℚ)/3≤row19.slope^2 := by decide +kernel
+
+end EHP.Certificates.FiniteCircle

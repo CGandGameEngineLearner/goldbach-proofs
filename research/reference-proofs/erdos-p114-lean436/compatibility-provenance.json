@@ -1,0 +1,1458 @@
+{
+  "EHP.CriticalPairCoefficientBounds": {
+    "before": "21afe26a514ff7b9702abcf27a6b7a65403eba4a9403574a46a5f2f7e92a81a8",
+    "after": "659b339e6fce1e854f4f2f10968a4a99f47985b2c8f1500d93ed2a5fbdf8ab69"
+  },
+  "EHP.SixSevenPairedComparison": {
+    "before": "6f4b85ccfcc494cd6e0456097ad458ee910ee1825127c7f0c93d914ae5cddece",
+    "after": "b4544cb6c09fb2d04113d5fcc1298d467a0de4f393edb6036f549200c7e1543e"
+  },
+  "EHP.PairedHasseComparison": {
+    "before": "8626384f40e5dbcff0f1dda95c01e0b31fe9a4e66000325df57a2663bc3c99d7",
+    "after": "94d9459f22853dbbc781a917026bea70d2a12de2ccd6109931503f0667b7fdcd"
+  },
+  "EHP.Certificates.SignedStripAngles": {
+    "before": "2f2aee2725537657d9046a152966a2bb2df790cb2d494a8c3b0cec621ebd50f7",
+    "after": "76b85cd01cc03cdcf6a79759b58170e3bd2fc66c7de66e92fc1a56d7aef020aa"
+  },
+  "EHP.Certificates.StripAngles": {
+    "before": "047836511379aab62756c82a386600eab729a9324c27ed774fd9cab3c9b1643c",
+    "after": "8b0812878b488f48d51a71db777c74d14f562b94d233a5543a2c3814cdbecdc6"
+  },
+  "EHP.HasseGridEnclosures": {
+    "before": "a3fec514a27e3e5139b6b68443b512867094679311cfc616d229aa94a7224ab3",
+    "after": "8bd2c376154e1218e704ab29defe5182788933761f710751689630d7a0f99567"
+  },
+  "EHP.SignedSliceMoment": {
+    "before": "67f4fdc91b624047de3fef952747815b3ff23d20bc8622f1b754f5385fa3d83d",
+    "after": "7d3f60b204b4a66425b1d2aeb991fc2de28b3cffe0e63e3a2f3490bc82ee3de0"
+  },
+  "EHP.RealSliceMoments": {
+    "before": "2e006b7092e1f815a9d26e95379b5a4374def82eacacb7cabef626db17bfb7d8",
+    "after": "cbfae0c477dd36a7379e7a86c854cc1b8c57dae846f55e1453b03d0dc238a188"
+  },
+  "EHP.RealSlices": {
+    "before": "283086ffc400df46a8ed239361c2967c9a9154dcc274215428dfe16f936725d8",
+    "after": "9d6ebd05034bdecf0b649d0a301ad46185fbc97e7898a43eb2dfc1afb226ba23"
+  },
+  "EHP.ProjectionBounds": {
+    "before": "cb17a04c80dbb850b656e924d646888e7af1739ea9c6b24c41702705c054a101",
+    "after": "035b9140136766db7d90c09ff3ef13e8f64f4ceb78c5724c40abe676845cd60e"
+  },
+  "EHP.CroftonUnion": {
+    "before": "45627d35833e80bc718841d4d6dc1851696e1633843628e28b261029a9ec63d0",
+    "after": "6960dc66dfacd306ea4f2ba7da0fb5442646f7df249f8da4ed4a67cea246c748"
+  },
+  "EHP.CroftonPieces": {
+    "before": "7d45b87c45a756b4ea584bfc6b9d7ce88fbf9dabce27bf800d802541e8c63a44",
+    "after": "6e455b7917c86fb7c4cdae69378c9487b5101faa6bd45d8a391d699e21753bd7"
+  },
+  "EHP.CroftonArc": {
+    "before": "9a4af6a17d877d41e037582ee0018789248cf1a72ae0d81514138e8a31562451",
+    "after": "df961d57f81f3c5747a6d37a035dfa1ec5db491b2f360ac8e941015156bcb027"
+  },
+  "EHP.InverseLengthGlobal": {
+    "before": "48ba4d06554aa798bbac234a663f14d7e4012b866e280e6cf4cc0b6fec47c8d5",
+    "after": "5a23dc99d6fa8584afb2da31bdb7f2ba9bc477e633a35f038b1ac9fcea6290d4"
+  },
+  "EHP.InverseLength": {
+    "before": "2dfb9647c73f409f2bca3f6829b6e3401fe4a218129924822772fcca5457a296",
+    "after": "564b3b3bbca8aff604abd03a2ffb9bc5f0fdca35e4220f823d2dec406b6fcb9c"
+  },
+  "EHP.ConformalLength": {
+    "before": "140af5f2dd42291f1f4713b25dc1f39116d75bdab58589fb9cc3383cc57e7cae",
+    "after": "df0df5f08b22697fcc68a5918dc9ce5e55640813a919aed5cbc971d5607ebab7"
+  },
+  "EHP.ImageLengthMeasure": {
+    "before": "55829bead86c85cc6ba850093ad38134a0f7cd60097e4ab0ae703e17833b14f3",
+    "after": "c0c3ad47415759006a80f2a6f31f524354f80a5218efd9847635f283d0c91841"
+  },
+  "EHP.HausdorffDistortion": {
+    "before": "778b521093460033474bdfae1dc45ccaadcb4721786cdbd0b005210ba6bdf1ac",
+    "after": "7de8554014c52de62c799f316d2c9643f8a07d4edad9803464d27470955ecb67"
+  },
+  "EHP.ProjectionAverage": {
+    "before": "d01c6e98ce4a6d58209b54130226c3766e6aa150899276a1ddc05985df26cb12",
+    "after": "b9a54ace46ae792ac9d083267ba953373678a934ffb5c1d4878f0392b403ba53"
+  },
+  "EHP.CircleIntegral": {
+    "before": "2770e58539b1f2f462ff2548933521e990ce1151749195ed4ca0acecd80f6a83",
+    "after": "44b1a7c6b67c8570c92da35f89aeda217e02d3ed2579b6de0eb56d5d401bf209"
+  },
+  "EHP.CircleLength": {
+    "before": "6013ee9d8db577fa1122b5a27a1d22b7ac4507cfdc5990e4b41355b45e8dad5b",
+    "after": "ae5a968c7e881e15a8e0d8cbc11edfb2f7a40dc30ec1f35901e20b49f3adbb16"
+  },
+  "EHP.WeightedConformalLength": {
+    "before": "378dafcbb82cca0a1b1c116bf3079e0e66fb0a67cea36cad62bc5d52e05677d7",
+    "after": "ce526f8f0737168ac662899f5729685754267a7a400b5ca4263c97880cee94d5"
+  },
+  "EHP.RayLength": {
+    "before": "dc8b9b43109c3be239e3e423567cf9d76f15c090dd70b7c51f6fd9d3575bcd5c",
+    "after": "dec326628a04e2cd01a464b8a7400a7080d011932d19f547b0566ed3a6cb5164"
+  },
+  "EHP.EndLengths": {
+    "before": "8d929f384c1653edf1783398ed9f9f38f857561bb24e5d4f1d5379e58ddf9f67",
+    "after": "e601f1bc9642cfaa562c571e47afd5a0636672750a08a9edd336fac7f5ba6985"
+  },
+  "EHP.RealSliceTaylorCoefficients": {
+    "before": "23eba7674cb2e4d999bd4966427dfa56f5641654683c9d621facf7b62c837ca9",
+    "after": "3ebb6a21259a5aa0c03db0e28738ada6e1ab9b06f49b3ff09567493f222000c9"
+  },
+  "EHP.ReciprocalSliceEnclosures": {
+    "before": "cc94f550ba1fd0c38fa122dfbfaabdd3f8bcdd6a4e1a4bc19b2038cb65f44fd1",
+    "after": "6a4144fffaf397561c0ad5bf748a6513ad83df6c3d44c024c65b8440f5d256d1"
+  },
+  "EHP.OppositeHasseHeights": {
+    "before": "f5ceb4b5eb167cefc8d3a42402e23519ab1add0f1d06023f10d09a687bc9d949",
+    "after": "c78ad0c9e35b80bf49dc94459fbf4199dcd8bb93ce9c4497f117a42c53ba26b8"
+  },
+  "EHP.AffineDeficitPositive": {
+    "before": "a75265885e30287257c0ed9625a2807d975b8bb14dc641ff74b0fc46dee958c9",
+    "after": "f4feaf7f864014f8545f5209b35ed6aa3c41dc1de0df949f06edc4e8b66684e6"
+  },
+  "EHP.LineDeficitPositive": {
+    "before": "fee0d9236b274f38791231691936dc42d178e4449de305290e78b3e67af90c41",
+    "after": "aff4aa68356238b733ffc55973ec714c78b56fd48e64cf075214b5f5e53a1559"
+  },
+  "EHP.SliceMissingOpen": {
+    "before": "5cfc87fcf0dc9b8d272bb7ecc65cf67e4f18828f80d2abb3ff3740817cff1c2c",
+    "after": "f1a2178923ecaa1a234a4236ab8cd8764c89ea2e403d7a79118bc260dfbdc3ed"
+  },
+  "EHP.SlicePhaseAlignment": {
+    "before": "81820c1799160c0c5074d1bc2c99780aa9ffb9694437a8fe617d0c8c2338d157",
+    "after": "6167827d1085bc6f7060a91e6a84030d8b869cea01fa4d62eb003f4068f128dc"
+  },
+  "EHP.SliceParameterContinuity": {
+    "before": "90d536764034dcb1633d5d7f02437c2c982ed94ae3dfb498e36cf64386cc81fb",
+    "after": "8446d45e5c17c9d78eb46e7b9ba62aada270fb6be8ce7009d5f6d039c33fa04e"
+  },
+  "EHP.CircleSlices": {
+    "before": "a040e50db48d192067d60e0ef22eaea684dada16cfe412eacd3dc577a6ed0c48",
+    "after": "6b7a050f32bb3e79b90e9cec4907103fc62909cdcfe75b3bcb5ac90b9778d262"
+  },
+  "EHP.RealRootCountLocal": {
+    "before": "7d3a16c8a9fb36ffa4661857282c4d3a56aeb1dd32917f4ec545af2ac238748a",
+    "after": "5d4b4665c200c7302c17712e7f89f3917e57eae0e1737b3d78fe07c30a0003fe"
+  },
+  "EHP.ShortArcNormalization": {
+    "before": "ca276bbf996f597e9f6e40234c1a04fe273fc9444ba728919befcbaf99498f4d",
+    "after": "b473a9cf1a41c127b4327d4b66900d265a3bac7c8731c26479720433dd796e3c"
+  },
+  "EHP.Deformation.MovedRealCircle": {
+    "before": "9ab350d7b0f0335061cde1ac0d86df5367fbc32d3f0a08ee612cbc21caadc419",
+    "after": "b37aecc0d12e5e4686c2bb292cf7ee5d1c21ad25d60555df95647ebb136a70f5"
+  },
+  "EHP.Deformation.MobiusTargetIntegral": {
+    "before": "e268302b688f08e7bf0842b3157238e2391314dcaf1c759570d097cbc017eb4f",
+    "after": "7a4bee3f87295b099e55dac0cf2404b0f9829d614f0f3229ad875db7e11d1e5c"
+  },
+  "EHP.Deformation.ImaginaryMobius": {
+    "before": "1f31bcece1abe210662d29bd16d66b0b99d7c90c9c78de4cb3272cf8f5b734d1",
+    "after": "3bc2351abcc71ec00595642635de1fdbc5fc12948dd53d039fd14c7c3677b62f"
+  },
+  "EHP.UniversalMassBound": {
+    "before": "d91cde863fb2283f45aa4366ae15fc5f6cc82d8ca48fc716edf5a26a2cb1cf89",
+    "after": "2ab9059b6a1aa945aa2c3b0ce4a24635e644ad097a69f47dab8ad3793de570e7"
+  },
+  "EHP.ModelLengthGamma": {
+    "before": "4ab41eec4e1321d1b3fe55e516fcef4c64353762a6c008a5102e059e1614ed00",
+    "after": "4827ac96465b0618fab9a69ef79a39a8d0db4cf1a9292550dee878d80349c718"
+  },
+  "EHP.Deformation.SqrtJetAlgebra": {
+    "before": "c56eb1d7cde52c815a9060c1910b08e78047324b0cc3382235bf35f6cac3dc59",
+    "after": "6e4145e4941afb2b846d9fe3c08acbd00bb936aea31dae9046e6c2c90cd0094b"
+  },
+  "EHP.PolynomialFamilyDerivative": {
+    "before": "8d042aa415904596acd127dc50e98542159d15bdbd638d01e3e9b6622c60d555",
+    "after": "d246bde90239a16f01410c1b3679be5e7ae0c0428997c46ab0ecd35262ca8b2e"
+  },
+  "EHP.Deformation.Coefficients": {
+    "before": "76079c11ddceda16d53393559da8c92c58bdabea14997d75cb98e055ec9c6c78",
+    "after": "76795328587b35ca868c16fc48ec0c9e6b1151dbd7dc077fe3aab1b85198568d"
+  },
+  "EHP.Deformation.HolomorphicODE": {
+    "before": "8572790606014fb4d16c9d514cb3a01c94d04ff83813dd3186c779e9da41cc1f",
+    "after": "ee2b652a26206a1ac15b1258c92b55c0273fb310ebf4656bfd647b23c2de5d85"
+  },
+  "EHP.Deformation.Picard": {
+    "before": "49b2de275480ee4edb34c4ca5f5cdbdcf98f29212991a24539b2090cbe333ff4",
+    "after": "b99b2fea51797eeab5bce18bc4e9eb59068f636a99f6f507b51b3bdffabf1007"
+  },
+  "EHP.Deformation.SqrtCoefficientFamily": {
+    "before": "94dd1feb38ba49f1a3f04893e255cbdaa685f7aa74a35363c2b18267e3e175f7",
+    "after": "55c69898873225983ce184784ed7a5e3aef8a45174ae7d24c492c88f6545a6d6"
+  },
+  "EHP.WeightedExteriorParseval": {
+    "before": "13b64972e357d39830f8a9636fadd0b165b9866d9e026e7e18e4b2c303623380",
+    "after": "f53d5eac3a4c63e0cc298e83bd042daf903fa681324893669276f77f83277d9d"
+  },
+  "EHP.ExteriorScaledCircle": {
+    "before": "79e8612d6823304f10fc9bb9830da3d8b4bd68941312028168bca80ad17067ac",
+    "after": "131813e106ac41431ecbf2e5fd20e94f17307867fd08e0138a36745ff726f456"
+  },
+  "EHP.ExteriorLevelLength": {
+    "before": "19d03af091d2ab07dda5fa4bd6c09120453a5c6d6ed16d3f488f1312b464c1bf",
+    "after": "aec142818201a6769af9f90af97c3306d33f112f064658f0c132cac23d36c9ad"
+  },
+  "EHP.HomogenizedRootBounds": {
+    "before": "d528f8b52f503d2a0a4d1fc04c922d1621d36690444c307cf11f8b04e7f28e0e",
+    "after": "0d05754f02f59f9ad55142da0fcd576f719cd428ccc160b3fc647e536775d0e0"
+  },
+  "EHP.BivariatePolynomial": {
+    "before": "fdd7b3b1f2f075a841da9df62d3f00ea2149bbe41b984409b53f5a9585a3ffeb",
+    "after": "149cf23294186d78d650dc4909ced1a092bb8b702ab527f3fbb20dc479681ee6"
+  },
+  "EHP.PolynomialSublevelBound": {
+    "before": "5dccbef45a33cb7673bbd26e679623416ec2c80e2db3abfa95e96638755fa1e9",
+    "after": "ed67582ea82473079fc111d3e8a75e4a329a700181ec5b8473562f1209efbbb1"
+  },
+  "EHP.LemniscateUniformBound": {
+    "before": "371495b61bd1461cd7da28abeb0e3e75b1cf7de85d64236b70711d6a0b910380",
+    "after": "e95d2fa08a81271a92d67bfc2d6bd83e0eda67c5edd18a96f79e37af03fa93cd"
+  },
+  "EHP.Deformation.Continuation": {
+    "before": "b80fac635bc82241dd33dc9c67980daf4e7d4c8cd619c202c40c0bfa878adc5a",
+    "after": "b95b4f6fb930d24137a508602eabe3f040b93975126085c071df5bfc8ebed22b"
+  },
+  "EHP.Deformation.UniformExistence": {
+    "before": "a8a195d0e4275564aae87e5b1d2cc2bc96de16e397ab6bd3782eaff15d1299e7",
+    "after": "225137ca167c61904d19fa2b0204b3aa487757f8ae8978172df5ae07a71b5853"
+  },
+  "EHP.Deformation.ODEUniqueness": {
+    "before": "1a36fac5c3df2c8400d64ca7e46be8649534f7196281c253c0b17c0a42531f83",
+    "after": "5cd3140f943547cbcbeb09fbb1b1b17c130b280824d766b73acab8efbe073bde"
+  },
+  "EHP.ExteriorJacobian": {
+    "before": "1309d400a48c639f17bf93c1ef706729a272718541e452a9e6175f5927339682",
+    "after": "b8b5d0c883ec7688edbe8228178a67976504c546aa749603fda2ffb690129996"
+  },
+  "EHP.Deformation.SourceContinuity": {
+    "before": "9f09439292e3a0ec0cc1ac96ee278bd6031b66089e7e695251001d9b758f789d",
+    "after": "1deef1fbd741393628be5f9f326596c243679e120cdcf0518081be470a1ca7fc"
+  },
+  "EHP.Deformation.Dependence": {
+    "before": "43673ace3a598ab5a1cfa025a548c1077a5e9cebf9d0a8cfd7ed21c85f22e1da",
+    "after": "0d504e261908755adb2c97a0201fdd9f99e6d18f0b891e2b6db0a639994fd90b"
+  },
+  "EHP.Deformation.SourceFlow": {
+    "before": "9ce3b35c371cdd792f22b952eb4f5b826c823e73d412fe9faa1f62c3753e6ce2",
+    "after": "3ed7f48735e14a8ddb9084f83aa4cd67e28bada8fde43bc25ce288852e188aaf"
+  },
+  "EHP.Deformation.JetTrajectory": {
+    "before": "daf72308f2200e0ad7b96740a97e300231d65fabfd8b431a28cc54b89c142f20",
+    "after": "bb3b1ef0e99a1d428e5b01a00318027e52a0af26e8b79536152878f978cd241e"
+  },
+  "EHP.Deformation.JetAlgebra": {
+    "before": "8ef93547fb08f5d41809836a6ed92ddaeccc4584712c4ce1729ed35619dd01c0",
+    "after": "6ba8f047b7a85298faccc1a9057c7754e4e1a45785b05a24960f4df4397d4272"
+  },
+  "EHP.Deformation.SourceBound": {
+    "before": "018cf87c4b5cadf88c09b97dc61097c15e428f3374f051761fc4c4387c4f67b3",
+    "after": "6d30ce1fa9b1dd7b6611fca83e007ff8d6e54f35a125b43a77750b68d0d6a6df"
+  },
+  "EHP.Deformation.FiberCoverage": {
+    "before": "938dceadbce30fbd9ea0845c10d5d68afa0c6128a2efcfe8419e358a02490a72",
+    "after": "ecae5c23589acc77d92095bab8634e9dadaad040b39bd7ed07300725356258f2"
+  },
+  "EHP.CircleParseval": {
+    "before": "57a583eeff66132c2f00bd9768513ff40640fa51b18c915fdff8086d074e7207",
+    "after": "6f9a9ed51db1480a49ad35bc4b8fad05c0170a97d0eb0033e0afbee2b261f90a"
+  },
+  "EHP.PolynomialScaleLength": {
+    "before": "0b57452b82c8ba1fec9b48f52824622de12a19868859349c7fe303e90ab45025",
+    "after": "bff17a535515d5804c10fae5c999af51eaa0bc5b7dc5a0bf4fdb7ac780be8465"
+  },
+  "EHP.Deformation.CircleNormalization": {
+    "before": "ca435f7dc5c8561da99f23be53041bef372fec70b199954c7252bb1abb9842ba",
+    "after": "c8610a1ce8bf022e970699cf44035d1951b5880eaab899ff7d3e4e30a975c485"
+  },
+  "EHP.WeightedConformalLengthLocal": {
+    "before": "67125bf940bda2fba1dc483b8fef90ac9b1b59a2f3ff6ab196d2fac6acfff50a",
+    "after": "ae5c8610ee5d1042c26aca264c9ac2f75b5a082519d58f1b1b0355835498d8b0"
+  },
+  "EHP.CircleMeasureContinuity": {
+    "before": "3ed9c564ad0eb1485232046faa25aa3fca2636b449f1812323d91f6280c53638",
+    "after": "2b42428693e0da459f4766ae698f55c346b489998d38a4606cd57647679a5701"
+  },
+  "EHP.RationalVelocityEnergy": {
+    "before": "522a579236fb9fa1bd21a7b2094cdf00a445a6221259bf5ebe7f38c2fc0e1fbb",
+    "after": "2acd49b91eb740f7aacccb3e90c05f88ef52c66ea5c1846e12278a54aecb116e"
+  },
+  "EHP.PolynomialWeightBounds": {
+    "before": "2217d3f8cf50c33e2bd325b84c42d02366b0a7c51084ace9346f5d4d034625f7",
+    "after": "f68c0ca01b8557db62714e75267c3d1532b4e249e049edbb815bd5cacde7a497"
+  },
+  "EHP.NonnegativeSeriesBoundary": {
+    "before": "ab1ff47eda0a32331e725839f7349d449c5272d334d0c1b10dda7f02b29d624d",
+    "after": "e3203a6bbddbd34debe8c5b4a66c1de32bd865468d7864d679dc475f82d89621"
+  },
+  "EHP.Deformation.AveragedLength": {
+    "before": "5688b153bd3c3237b4211757a1fb57f3063308427b03ddbf703f8ca83f7ba79e",
+    "after": "3154ccf21d735831d29e991badeda5e4ef0d4e81e737198280baa89212bfc256"
+  },
+  "EHP.ParameterCoefficientMeasurability": {
+    "before": "4ca7054cb02b9333ca186ac5837ca4467fd813f6ac7df6ce9d3c73491c63d9fa",
+    "after": "16f0f6d3f5cbb82be4aa5c9c276fa36f45a80aa7e58f4e7aa9824dcb65b135cc"
+  },
+  "EHP.Deformation.CurveLength": {
+    "before": "0942698cee450801e287326887a75d4af7da675b581f55bb6ce41bd898cee9e8",
+    "after": "a485709786fa9aafa3f4367d0b3a6bfe3d147532ba6679cef0d3578e9b7354ac"
+  },
+  "EHP.Deformation.BoundaryDeficit": {
+    "before": "98238b10d84f47e076c578b440b6162a0cef84a335b88cd77b8f9c15ee406393",
+    "after": "64addd04da55bc2d311c8dd9a3bf6f1ace1ae453a32813e827a78a7ed99a827c"
+  },
+  "EHP.UnitCircleProbability": {
+    "before": "d0b8f318a1e42863aa8c6f18907082fc80182282289f4d54c086aac41ad39c07",
+    "after": "cc8e0667598043329d361afb30f969c607a56c67c8db3b46b7b300f71197bfe7"
+  },
+  "EHP.CircleToLineGeometry": {
+    "before": "f2ee7463a4346b1d1cbcb05fb1b690617f02987d9fd512e90d6800f5f3c3d331",
+    "after": "ec85a8559e8724def53a7c0732d07d2a3949711e008169ec1e4e4b211840a58f"
+  },
+  "EHP.PowerCircleScaling": {
+    "before": "604ae829630d728e8dcfcb77faaccf5f35b866376293eeb3797ce0d897db75ae",
+    "after": "8ad4fb641142d02a525eabccf8e4c5912a065d0769c5d00130028fd25a7cbf06"
+  },
+  "EHP.UniformInverseSpeed": {
+    "before": "9c7b46334820882b696cc541cddbcca0122a1a5969479c69a5fe3acdf25f246d",
+    "after": "0053afc2e1b32b45e8e5b21d2642b7eed69ae8307d819a47ffaaaf075e32abc4"
+  },
+  "EHP.DyadicTailIntegral": {
+    "before": "27c1545ce78f09806699d8c2628a910b9437b57764c8112c9e51926b188b8d8e",
+    "after": "dafd0a9b48d92a15c5018de00a189e6c95a2d5d02c0d2b62f8fa990ca1fb72e1"
+  },
+  "EHP.Deformation.BoundaryValue": {
+    "before": "f6b6010270288478bfd64ee168fad54358d7c16980ecb23e17015e648058a263",
+    "after": "025a780670240498c3d17bfcd112916017e29b851b68c1f24d0afe802e8c5f9e"
+  },
+  "EHP.Deformation.ExceptionalDirections": {
+    "before": "ae19af122099ef513764884fb7c7303cf15bfa3f41889467b640b5a32073670f",
+    "after": "c54f27885336e0838c753969e7ee1126e1c0616c667874f197764e3f7a06e649"
+  },
+  "EHP.Deformation.MobiusCriticalCluster": {
+    "before": "22fc084c12565c1edc463cee6f9db55c24e5663970f0b1128a525e99dced1315",
+    "after": "f5994aa8fd8c0d22bb10daa6c8127cee35310997f7dc6a51763a956186eb4c69"
+  },
+  "EHP.Deformation.GeneralSourceFamily": {
+    "before": "b3a74acd946673704d8e16a4d8d52be6ec1f22f4704dd6245387af3918b2aa68",
+    "after": "f23fa9d384614cd53100a8cc0e20115ad992fc9f526a5bd53fb827a526d5c4eb"
+  },
+  "EHP.Deformation.ODEFamily": {
+    "before": "7e7d379a5cfe31c9928623f80548fe842a8cb4e213c88174a137f67aa58f1b8d",
+    "after": "a24974f5e7cf226609a3404ff5cd3109fb874d0e9576d7e0c794b9ac7de04499"
+  },
+  "EHP.Deformation.MovingEvaluation": {
+    "before": "d4ee40f00bc01bb25c9f802619a2b75847b6bb53523be7c12c4e4601866c6458",
+    "after": "09641e7d7ca03da6c61a453f97d713694569155c07d831107a70d5d05dbf8336"
+  },
+  "EHP.Deformation.CompositionJacobian": {
+    "before": "bb696203f1173ac92d47709982c0c2f4d200f71fca2739e11a5430fb9e68fa7a",
+    "after": "8698b76291d527071cc4f037207c05c67f48e82b06ba2c62bbdcc6a7ed8a8571"
+  },
+  "EHP.Deformation.LengthIncrease": {
+    "before": "3f74852f2eb3acb7d4d9d3a8e60d14bdea2ae92dc004c36ff872589483cf6add",
+    "after": "464a77e684627b120e7d90fb142884d95d0ff0254cb9f53cd5e6ecabda5fe39e"
+  },
+  "EHP.AnalyticLengthVariation": {
+    "before": "06162cbf9f590e00bd6b976ff0be0ad0c302d57b708de59ee2721bbaa1a20a49",
+    "after": "ac16fe7e12cf170b2983786a343b881579463dc3c9506125880711217b488c41"
+  },
+  "EHP.CriticalCircleScaling": {
+    "before": "3a95b7f169a5bb2e294c79b438d2c5d1597d467e47423b3c00b3b494d8f1f983",
+    "after": "e59e9587a85cf03b039a94ffcb895d572718bb04c429af96ea2a583d102690d5"
+  },
+  "EHP.Deformation.MassBalance": {
+    "before": "071190fffdb16be172c97d9ecaa1875f508eef8cd7bffcc71740a516b765baff",
+    "after": "d8d03012d88aad783e534b1bb66a0083a0240d553cc7d095d10213128a7121a3"
+  },
+  "EHP.RealBetaIntegral": {
+    "before": "1c8246964bc8c6f5db1b1b2e1f46093d80fba7e1724ae7c7164b98beca28e716",
+    "after": "ed7f4134715d372aebbbed28d84d68cd4235d415017bb6dc4236ffc924c2dd2e"
+  },
+  "EHP.Deformation.BoundaryMass": {
+    "before": "892ff7f280011f5ef7559754f85cd27e7f9a24859263a6e74153ec3d392b2504",
+    "after": "5e9bc2bfcbc10146288dcb877fcadf3f1b73ee452b4acf6704a09e49579fb186"
+  },
+  "EHP.ReflectedRootProduct": {
+    "before": "886c6c2daa7a8599f6197b69ce7c1d7a89ac554ed93653f1d60cde7e67efe46c",
+    "after": "b98b2d4afef4d1a9b93a83104cc683cfab023334f4d26ab1d88d87144bf52061"
+  },
+  "EHP.NewtonRootPowerBounds": {
+    "before": "b813fa556c7b5721d2c1dd5441bcf629edbd4d42036933771d6838ca730ac75a",
+    "after": "595ee9e156642ca60bca2e40dc58ff4fa069d3b711419c7f789d7c853c365fd2"
+  },
+  "EHP.NewtonRootCoefficientBounds": {
+    "before": "e3a63183a339757dd10638d3d573a162213cc913e3e34f4592ab3c380789343e",
+    "after": "e83e343a37a5254d920a3ac1a6b80930e55b35841455e4d1de766d7fa06d75b2"
+  },
+  "EHP.RootElementaryCoefficients": {
+    "before": "4e775169e3f27c6977d0361d30fec8c39d3b6e4ca8418a99d9d0fa0329ae83d8",
+    "after": "41be6da4e23154445114bd0ce0a36c18662dd8f295db43419f3ce7bdd4792753"
+  },
+  "EHP.ElementaryCoefficients": {
+    "before": "cd9e8d9798e05e39a890cc3eda8388992e2b8a32f2b7f99d73b9c9125c5c7e46",
+    "after": "1f70f2df795846be878dc5f8d8ef0d5a0e27d189f46b437c070b44fc32b354b0"
+  },
+  "EHP.ElementaryExpansion": {
+    "before": "f608dc3a3c5c9283817db45097a9fb7bb0f7d2944694dd8289e763e5cb9ed506",
+    "after": "6d00aa13733e2fc9197c1a3f4eaed9e7d83be8ab83a1c5232ebcc1e68bbbfbf9"
+  },
+  "EHP.RootArgumentIntegral": {
+    "before": "aeb86678950144c97b15871aaf1c8ffad99a84b8e5a43ae11b341e562676e14b",
+    "after": "c8815655bc3a727f75cbbd734f3bfab243e29b5233df3879461c70cd7c3999b6"
+  },
+  "EHP.PairedHeightDeficit": {
+    "before": "1b7ff60e5212135308c837219c1b37a202eec5fc91f2b3ea07a94d8f6f04cf66",
+    "after": "982b1f59ec0013026b13acc70cef56fdbfec90949b26089b674d11ffd5929461"
+  },
+  "EHP.PolynomialAngularCount": {
+    "before": "617d760021af108965d75eff6c2a04b4f377b0fd96dd3588fe83508c69221909",
+    "after": "a35501959819547736edd63e0bd1177723f86889185eee570f4cd2485af0f9ff"
+  },
+  "EHP.PairedCubicSlices": {
+    "before": "b0ca80e89be6d12a0aed74567c31d7709cf6355a5fb59db41752310f5383bb93",
+    "after": "bb368758b4af76a75df5aa22378da669303523c9ba76d262283e521c0b31f828"
+  },
+  "EHP.QuinticPhaseSymmetry": {
+    "before": "288bec3c653e5290319bb8b2eb02a430de537907158cdc431a7f58a38af43713",
+    "after": "eec32cef4636f0eedd5b51b8220f9a8208a68032fb0e8904c78845f5bc15993d"
+  },
+  "EHP.SixSevenMomentComparison": {
+    "before": "60e60201750673899f72b64136f82c34c40b0358fd18c17a6da9181f8ac44749",
+    "after": "d0b2309f7761de0a86da47d9507394310feb273dbd232312853d7a76731c5c08"
+  },
+  "EHP.FirstDerivativeMomentTests": {
+    "before": "692ea602ea2a0b65d3c92784368c6e6915eeb0cbb1fac598b447625c16d3a927",
+    "after": "5f7c968843961e118c72d38bf421a2712f82ff339cf29fd856d876b158941ef2"
+  },
+  "EHP.RealSliceLeadingMoment": {
+    "before": "6bd61743285d7858b280014dfa6d5b83e170728ffc3cf53ab3cbe370d093d3c7",
+    "after": "71ada6ae10c596e481fa5e1cf24ce1c586a0713d0a4616b2000c403cac6314c0"
+  },
+  "EHP.SexticShortArcStationarity": {
+    "before": "c65b4add2f96f3abb3824a993c9cfb1cdcc1b88a8d65855517a797242e9aa0fd",
+    "after": "aa2c1437ebd5ee3bd2197021129ec7f5109bc6fc926c83bad13ea83e68698d97"
+  },
+  "EHP.SexticSecondDeformation": {
+    "before": "d8986b89e4278f5a9e21fa03cebf21110e8dc4a5471d4d1b9b7de488a8692657",
+    "after": "b57277ec0eebec145c102c8c46c77da65305a02a0949c71398c0d4aeb3fafe14"
+  },
+  "EHP.Certificates.Generated.SexticDeformation.Exterior": {
+    "before": "049807b88c36881698411abb4e1dafdb37517b325cb8b270174db25ef33de2b6",
+    "after": "e1dfdd44092797de661c8be766168261034d9e1774c696355ce50c3a89b77078"
+  },
+  "EHP.AnalyticCoefficientTools": {
+    "before": "cce3d922f6efa23d844830b970b0745c67fb401e29becb826043c77c844bf064",
+    "after": "1277f5d89d7c18084a868706e17f155838482a4f0dc62b2878d0ee5e89ad8a0c"
+  },
+  "EHP.Certificates.Generated.SexticDeformation.Flow": {
+    "before": "7151c96f200d0a9da4df5dbaecd22f503647734fd4aff560b101d8f087c7931f",
+    "after": "d8b93dba9d717b5ffc0b22e1e96a6762b3992d9f3bd809144ab6d14384b975f7"
+  },
+  "EHP.Certificates.Generated.SexticDeformation.Division": {
+    "before": "0fe2d6f5aea2da61ae1a25b7ea830dda82d31258c9e843662d7d0634d24a5a68",
+    "after": "5ecc02c50345765e17c44c6d5b174a3eb5b2a4e226dffeef0061171d85bcbb27"
+  },
+  "EHP.Deformation.SecondSourceJet": {
+    "before": "f5843142d29f3eb0a183ccaba0c2a5de8cf0e8e6d790c851cb9f78ac934a92e5",
+    "after": "d1f63378a158decc044844d29fa29994773f7bfd7349e04ce7a3bc03d6fda2f5"
+  },
+  "EHP.Deformation.FirstExcess": {
+    "before": "b4b85622239a04b196a9950446c1c76a6104ce362affbf0f1880fff0dd942278",
+    "after": "28d7318444345493de5c00a132c3636694f75d48d430885a04da31f47fbe2ad3"
+  },
+  "EHP.Certificates.Generated.ExteriorTrace.Degree006": {
+    "before": "1135883309fc15fdb712febf659b343e7abd4e11a91828e863263a388d5cb1a0",
+    "after": "6b54fccce0e2bdf436d1a39dbbac48c1cd4b85ab6bad7f9a4da1d55ed9bb9b78"
+  },
+  "EHP.ExteriorAreaTheorem": {
+    "before": "44cdd816464c756e6c1ca308876c1dc81511858aebe1d3962b2dbd5e8066cde7",
+    "after": "dc936379b11232547f94e83501cab10238000c172b3050933fb4b0ca061bd877"
+  },
+  "EHP.ExteriorAreaModes": {
+    "before": "75c3ef8ad43dc9c5951c9c1b97cfc8a1b7a8f7f343a9613fd6f86558a23593ef",
+    "after": "27eb57e890f1132343ba9ad782faaa3b008ccaa9996aa77ec81e7401d633298b"
+  },
+  "EHP.PlaneCircleAverage": {
+    "before": "019623b690c87ccb11bf60df8983df1fade794b25eab4867f2018489bd90d137",
+    "after": "e2c6b05bdbb8e3eaa03de3d79e5232bb1135dfb2aaa4247bcc9d722718679da9"
+  },
+  "EHP.ExteriorAreaEnvelope": {
+    "before": "c50c88407265a8e12063b148f34771019864484f1cadf6824fb293b250d122e5",
+    "after": "cf244e15a948498d14371b51e22d9816b31f6d1f774c4a0e365364cfd8a8178a"
+  },
+  "EHP.RadialShellMeasure": {
+    "before": "7ab394babc830fc15c4e33379bec4a0992a9fc675cbdfaac8ecc5005dbd5a944",
+    "after": "9ec7e3a0147ea89740cc1927444960a02261fea3038cd50163f33f5057be10ff"
+  },
+  "EHP.WeightedExteriorJets": {
+    "before": "c01fc4a88f9153bc7230c5063959b8f4eafe9c0df1179bf467f436e295ed43d1",
+    "after": "5a09668869a1eff5565c3312373f5f0f8f8d5bed996322ec58d1e7a76755d982"
+  },
+  "EHP.ExteriorQuotientIdentity": {
+    "before": "da06c5dbb035ac548491223066138ae34843e3c43c67ad485ada05f75132c1c9",
+    "after": "0eb3b8a9c025447c582fac0ff739405a1569fda92ac901425b6b0d1f8d6269a1"
+  },
+  "EHP.DiameterChordDisk": {
+    "before": "e29d58c662cbd42616896225f6a41f1b57b7307c4c8809c124531b6c8e645301",
+    "after": "957217419aab9423dd111d05ea995e0e1c66a812e71bc922d545ada218562d03"
+  },
+  "EHP.UnitCircleArcGeometry": {
+    "before": "44d56167c785102ecd4d534a388eabfc56daad656f73c30f5ba01f4ce2d93275",
+    "after": "7abc80e1477214185c67178a187cf9f5ef5f9a2b5c9623313ed76fbb24d7368f"
+  },
+  "EHP.Deformation.LineMassComparison": {
+    "before": "5d46c1669d74bffda39203400f5ec8b1677f2deb0e8bf06fc0e461cd5a791c5d",
+    "after": "11757bf1efc749864e3e1c2bf202d3454e883fec1ce823c9298cea5ae2d42877"
+  },
+  "EHP.CircleLogMean": {
+    "before": "f40bf79f645c8109a99eaee0c14b26343f275069f8ee81ba979e906bbea96c98",
+    "after": "46fb7b469f52185d8bf248c5bdc3685b1cb4ea3381c94312d8f015c158240799"
+  },
+  "EHP.MobiusPairChordMean": {
+    "before": "1ebe3cfbcdd18f6c93e6a64708205f52f1797967f4d1c50430e80aaaef805667",
+    "after": "ba2304db30f3dc29f238449be65235a035fc283827c5045a7947500f4270028c"
+  },
+  "EHP.MobiusPairTaylor": {
+    "before": "7a74c6d6e6268318e88e089c39cf82d033b424fcfddf3c45462455ce5a7bf009",
+    "after": "7c685290f73a10bffa38b5504df143774b73f20e5920249f742df6a7ef457903"
+  },
+  "EHP.MobiusPairFirstCoefficient": {
+    "before": "63469b2afa0ac2b6925ba2d3c89376d6398071b26ecd76a5f74a30ec99308cae",
+    "after": "d63b5478598a375a9a7b293d0263b0c5ec5b6634f5df750d2e13c1e18a287889"
+  },
+  "EHP.CollinearCircleMass": {
+    "before": "7042c1af7e7cc385c94af2b1b2cf10179f5bb579a550dc7730db2e79b969c266",
+    "after": "dec5b0e09b66bae2ce0820058f07cbcddca328d4b7f09f14ddbcb078a1b6af72"
+  },
+  "EHP.Deformation.FirstExcessMass": {
+    "before": "2b9f7447288e8026c2e3ea7aef8e722c5f374e56016aff48525fdbe85a598a3b",
+    "after": "e32be81d29a43834aa2540061d0504780a585647fe88a156ece471192cd6ba07"
+  },
+  "EHP.SixSevenShortArcComparison": {
+    "before": "70f0781ac52ccb9388ab8a78e0b6089b526c4537438d9b5ab0415904a242563a",
+    "after": "449a5fff98cd1ef6b0396418ee6078b155948b110e3318c719273b82161a39de"
+  },
+  "EHP.LargeShortArcFamily": {
+    "before": "00738b1ae55f59c584ad66bf367f737839a910e66d4217a9fbec49a631f86bf3",
+    "after": "96dcbad97311cd712061ca5ce63dc3752acb8d537cf8155fb7fcfd538ddb82f0"
+  },
+  "EHP.SquareSummableSeries": {
+    "before": "3c122fc61704fc4309507de59aea896787ce6068787680794be815bf9746a321",
+    "after": "2edc2633b362644e600f732e1d182f9fa8dad7b30fd0264bea0db311b2776598"
+  },
+  "EHP.LargeShortArcCurvedTail": {
+    "before": "1245d7589736e65987127db1f4864ecd3fa937e7b8c80ca85398b64ee61da82e",
+    "after": "2d4f6c73dbd2770c0a08a40c52ffb6ed7dabb5affff49281c829dd8873a4d5c3"
+  },
+  "EHP.CurvedTailSummation": {
+    "before": "71e3da40bad8b4b272a3037c82ef3f27fe40d1245a9db951501652c3b4bf874e",
+    "after": "81a0f4ca32ec332132857afd9b0169a284874baa7940360c2a19c0d9109c8b51"
+  },
+  "EHP.ExteriorTwoRaySpeed": {
+    "before": "98a121727897c8eb7c1deb88d40da882d51aa1fed35c8ccaccdff615136d740d",
+    "after": "1cbf5c313d022aa6d411a8eba623aa2c25bab39ce1796f9ffe4ff2bc2691240c"
+  },
+  "EHP.InverseSpeedSquare": {
+    "before": "1d32913f69d02d149ebb1b34b9da19d59ddadb385248c94aa6b35626e3ba6f73",
+    "after": "de25ad22f731a6bfb3a06a608d68c2a36781d3c43622b203560fba4a7bace486"
+  },
+  "EHP.RadialRootExcess": {
+    "before": "fb927c448edd7f1bbc30b0467cdd0f08419ab9b2c5fae5b7b359740c25ddab3b",
+    "after": "93e1921cc550a9a4b2cab404b3354f53458cf58f0a08b4bde975e59e1af43b3c"
+  },
+  "EHP.AnalyticCauchyGrowth": {
+    "before": "feec718ea38ea31c6db37c4be9ffa15c1a41884f2afac9f91876decb9906c46c",
+    "after": "8b44c1de1577545456acbf8e4ba81fa0862689e38a66e937ded9310ddbe304ae"
+  },
+  "EHP.CurvedRayWeight": {
+    "before": "f672f9ac2c9904877d9219294b1dacb5f1c3c19404a7f134fc969b3872210839",
+    "after": "e6fd049eb176aeb3031c5876ffc3d10ce191e349ce83867eab578eb1bb25c570"
+  },
+  "EHP.Deformation.MobiusRayLength": {
+    "before": "7f11830ad93dd7410a6190e14098c282891e79d945a2ede7a041ee84c0de60b0",
+    "after": "72d5e61f27d02558f5a7bec0430b589007ae81d41ed3d63cd5c2e289ae640ebd"
+  },
+  "EHP.CurvedTargetGeometry": {
+    "before": "a442051a7a4067e0fc2083ab0cd44339c85989fccceb41b035c777e905717b15",
+    "after": "5e3486a7d9c5911e30f993ebd2095b27fb50234eb6eaf159f4ee808f5692b79a"
+  },
+  "EHP.CurvedPairMatrix": {
+    "before": "3b476fb4c67082874fb8000e65d1dc9e63dee899a8f3ba3911d8369b6dd03336",
+    "after": "d2f3cb9805ba48a679dfd0e0cb8ea8c29167958cf2849262bd411a798536a936"
+  },
+  "EHP.FirstPairContribution": {
+    "before": "c445976285be6869f45d2d78d4d9659cf92c0ce168f1c96c4880b17f77f5a58b",
+    "after": "6bb173b29f9e1111feebd138818e3f9c8c22106ece8d4cde18d3911da34e33e8"
+  },
+  "EHP.CurvedFirstPairBeta": {
+    "before": "620619e2ec6d4d0bac1dc25086ac4ad8fa7562b3ccb107b91809ffdbfd95dc59",
+    "after": "d401cb0838edfd4e7a5b643b960e4cedb46cdad5d4f0aa50a99e4b063aeb861d"
+  },
+  "EHP.CurvedLowDiagonal": {
+    "before": "af3f578dd6c68ab3900cb6ba9a399ea2e369b0fca666539d6d3f20b85f99596d",
+    "after": "12c3371fb154aaf52e846f23ce37b4005f17d53acf4339413d8973b778a9bc76"
+  },
+  "EHP.DiagonalPairContribution": {
+    "before": "3adbdfa494f49cba2feb646d3043f7aca2c4e3cddb61e6f5879973d2d30d59f8",
+    "after": "0f1ff6430c65b287368247ff51f9164b9adccb73ea5254edad1b4f6a291fa615"
+  },
+  "EHP.HighPairZeroRow": {
+    "before": "f15eae57453c4e9a83ee48d557b2b05a8959e5dad0d5fc3fe4aef97f5bc07f19",
+    "after": "b982caddd9a5ad2193c08d27d6045f7c70f2789149faec89f0f1f32ba5861852"
+  },
+  "EHP.LargeCurvedPairBounds": {
+    "before": "76481c1c65047dc8356920dae0e6404992a54723619cc060c79b6e53e38009ba",
+    "after": "aa853417cf2d8782bcdd9f51b64656085b6028d9de00852c56692ecacab42a51"
+  },
+  "EHP.LargeShortArcCurvedConstants": {
+    "before": "dda43175ce5850bfe57e3e5e26724522f2cfe597b5949e70bcc2ed111789072e",
+    "after": "df3e5786283c9774def24499aabc5e511a096dc2c89f52d003335514a1c70751"
+  },
+  "EHP.CurvedTailGeometry": {
+    "before": "3db7dbd4724ab54cd5ac9880327737a3a5d43f54277c5adbaea883f585c3d146",
+    "after": "27e7568e7e29f0605a48d96a34f186d675ecbb17c69a439e7979b7a5c17da65d"
+  },
+  "EHP.Deformation.MobiusNegativeRayLength": {
+    "before": "c4137ef03c883cfacf098e90f8e5be65ffa4764282a8a8eedc3ff6027247f43f",
+    "after": "a5248691de77e6427634307b2a5e78629e4faf579bcddf7439437cb634ebf5bc"
+  },
+  "EHP.LineRelativeIntegral": {
+    "before": "3af4cc137c4681d78183bbe5729d75a37f783567f92c51c2793b7e6e39cf6eec",
+    "after": "432a7cb02c158fd26722b6a7c11030c4790ad7b01e85896bc7f4c5e3d3c48213"
+  },
+  "EHP.PowerInverseSpeed": {
+    "before": "5ff82478403e629b43c8e6cc8e75702a31cb37aae771c9de78db5960299affc3",
+    "after": "a4a35e5719db1edce51e34cc7b48fa328693f70a866309b09aa6b2cb6e45f329"
+  },
+  "EHP.LineDeficitDecomposition": {
+    "before": "66c5654d36838515b94da4a166eacc150a4d933954907de86c2d0db2e4db1a75",
+    "after": "1c1ccef1d5abfaa887c3ae9162c6ed8399f2e936102486d34e4b8ee00f2892c1"
+  },
+  "EHP.Deformation.BoundedIntervalComparison": {
+    "before": "dbdc81e1c64087506f3e69a574ec46953fe51d135a365c46783af59945c87cd5",
+    "after": "70af4c9ad1299f63c4484742b161ac229dafd9193e4ee92f7cbc29b92d70fbc0"
+  },
+  "EHP.Deformation.TargetSetGrowth": {
+    "before": "2ab2150d9e70c514f5fbc798e829ea450e180cee51d6af63de16af8d438352bc",
+    "after": "7b4a7af6d59b2711ba8c528cb8c8608d33f87dd5cacc38a8523746d4b7592117"
+  },
+  "EHP.Deformation.TargetSetParseval": {
+    "before": "cc8c08a901350394422adf15c0f3171fe26ff9d0b3fcbec7cd5af320f2c31917",
+    "after": "21fd68f8ac3ff59ee6be987e04239c3c03e2e7d8364d25d216f6b4d993a470d6"
+  },
+  "EHP.PowerMovedDensity": {
+    "before": "6d0507d4c08f88e71963c562fee2abc7267928da38f1280ee1cded021cd908b9",
+    "after": "c72e2906cf642ef7c2408ee123e945c3dc32ac6e0b90582069771b44de9b2aba"
+  },
+  "EHP.InverseSpeedScaling": {
+    "before": "1a13e25ebda43456187e978e94d3c1289b9d8d673ceba37cb6d71b6f2e9939df",
+    "after": "8b79e52e8218c71a796eb974f5d7b042d84fc7a11c0d6635a36df303b18e0caf"
+  },
+  "EHP.ExteriorStraightFamily": {
+    "before": "e4df6e8976cb7d963bd85ee660ec86e768e803dbafc082805375631f59e10615",
+    "after": "185095c911dfb0c8b02d1bb710ac57512d25a88cc408afb0c929dcf0d21a91b4"
+  },
+  "EHP.ExteriorJacobianParameter": {
+    "before": "0d3b13d5bcd53e37b941324aaa3ec8bec196dd962f1958403835ad64ed2f89bf",
+    "after": "3034bafdc3604d806ad2c53d5c90cd8382480d8905429831304633bae6b0ebc9"
+  },
+  "EHP.ExteriorParameterGerm": {
+    "before": "c7be7dff1d06688418ca5213ab33c685072384f99515a8e8ff213a390a416563",
+    "after": "ba57e1ac2ef497ff0813180a907f7e21d309c6ec2d3e0338daed4ba07c0c2460"
+  },
+  "EHP.AnalyticImplicitGerm": {
+    "before": "6abd39eeff8c4edf9ef249e1cfcc4ac5e157e26fa1377025463b8da5b470eba4",
+    "after": "0bab11276a9691d4aee81ef3ab543da61b9b24d40a1f0dfd7d60f5d25c97a04d"
+  },
+  "EHP.RadialRootEnergyVariation": {
+    "before": "21ff3f291f6195615d7220624e9e79696f3057baa151e957372f52e4128e7eb7",
+    "after": "c7d66dd98e6540868eb7fd39c603e5dd93534cbb384b40fcc84a4037f6a032dc"
+  },
+  "EHP.UniformIntegratedEnergy": {
+    "before": "98ef294f6692ef71231e44d8bd239e27cdce00b7fd05f910cea465e08db97770",
+    "after": "8bd2a5aef4f645d0ff511881632bde2d7896647a439affe539ede05671533088"
+  },
+  "EHP.MobiusArcDiameter": {
+    "before": "9b1c16fad458b2a71380eb344985577ae6b61f21a41a8d2a9f21415fd32308a2",
+    "after": "e10156a370fd8cf3804eb36c09d7523a8371d0858c193f5ac5692f27a0a85f34"
+  },
+  "EHP.UnitCircleMobiusArc": {
+    "before": "a7057c7080a42cf2d17ffd6dc6377295c4d560452fd667e5a469313592e347bf",
+    "after": "bdc7a093512de4631120440c04256dd6f20b2fbe9cfbc4651897c9245cec0e44"
+  },
+  "EHP.FiniteCurvedPairRows": {
+    "before": "66fc24d03ea2e65555db1fbc27d3c3b5d234ef1d5ffa3bdba40f602b65341f34",
+    "after": "9cba826d933e5f2ac72765beee1e65ab7f8bb1056a9e66a734895c728e77e568"
+  },
+  "EHP.SixSevenMovedCurvedTail": {
+    "before": "f3d0ba7d237fe0b7d5bbf4a85381cf7af49af8cb7f3a65f4dc112b0469bac445",
+    "after": "3f76a0161940b689302aac451857fd3baa247a477bcdf7b74a3505d0681146cf"
+  },
+  "EHP.MovedIntervalSignedCoefficient": {
+    "before": "51f7733e1c84aa0ccad0a69fbef8d854f4d85926e24096ffa1e65a309c7a16ca",
+    "after": "efda6dbc2232e17afeb77358d1885fe31c6e1bfa04dab0c921449c0273fbaa3f"
+  },
+  "EHP.MovedIntervalArea": {
+    "before": "1f91465f33a5b35e9e4ccc3d0437c7dccdf9a70df62489ad6b796609f75e1aaa",
+    "after": "7d0165dbfd2047a10d0b6d2814e8ab00850ddf873f8e7e6eacb53848f1422213"
+  },
+  "EHP.BivariateDividedDifference": {
+    "before": "a1d7836f94ff977c621717e2fdf9319e0d735415d21ed7c7ab87ace78c11d15e",
+    "after": "3cc075f96e00bf69cb79f13b23e434fe67eb0273181fe74647f11936e241889b"
+  },
+  "EHP.Certificates.Generated.ExteriorTrace.Degree005": {
+    "before": "01606d6bbb3e741f9069bb4a5de05731f0c8d090ac4723cb895f884797e6820d",
+    "after": "3c759851fac79173b1f46152bb06d8734ceee7e69fe796b750101fe40e42a670"
+  },
+  "EHP.Certificates.Generated.ExteriorTrace.Degree007": {
+    "before": "df227f0870a478578e545dd79802f3147b60648bbd12d692e08708f2772f27cf",
+    "after": "795eff013fd5f3c169a9bb0716402de6ec88b4d03eb094185b98400e15fddc7e"
+  },
+  "EHP.ChordExteriorProjection": {
+    "before": "b97b441777ea38bf995453a5242cef18a8ec550830bcc729942980056a527528",
+    "after": "416fc6d25051aae815fab6eef4fc2a189822383b6672b9d6d71c3d0a35ab862a"
+  },
+  "EHP.SelectedCircleMass": {
+    "before": "87f30d32d483d00f923a0ce4bc720b0775834d99748909c75e6ec648ee136602",
+    "after": "8d6344de953fac2a1d4bb268bdc6ca1dece59efd2d5c91b23362a1d035631e16"
+  },
+  "EHP.StationarySelectedSum": {
+    "before": "44224193a58f0c254c8f086077727bd2d08df73f1526c5756bd2f84a8259fa42",
+    "after": "04259f9d5a3a66de48925945857fff270b0040d000a5bd9832e79db761f8f59f"
+  },
+  "EHP.SelectedExteriorEnergy": {
+    "before": "8ae6a44486a37cfbd79968285213eec8f41f79321c66ba0f52b3238f83e9670e",
+    "after": "46e61d2c894f2e093a5c4b42ac35d9e09513ef3d36d8aba4b4f2f98e79188f3d"
+  },
+  "EHP.ExteriorSelectedCoefficient": {
+    "before": "04f2f19aacd9e279859db33fe8e69b131861647dbf9b7d9640e48ab9be1df71a",
+    "after": "5a5053032ad400d4de5e34fc7ab13dc320ce0127c9bad4ea3c90d78b647cf8df"
+  },
+  "EHP.ExteriorTransportCoefficient": {
+    "before": "67960f584c3d7fb553044beb2f04c4e82af72c745447eeba24e00de7a2cf85bd",
+    "after": "3380d7df36443d69e714b1bfc92ab70369a23d10e5623541afa75b87b253a67d"
+  },
+  "EHP.ExteriorTransportRemainder": {
+    "before": "d72c448f83cc6f48c9d02d3e914a18543098750701f13a0db5f0da1bf2e03ec9",
+    "after": "cbe6a8e4c8e7fb34f8873f301ce566289975348a41607af27c0d3991acaa7696"
+  },
+  "EHP.ExteriorFirstCoefficient": {
+    "before": "c262cc1e050d190d33f1b1aea7c39b428b2cab70d2335585067d7ff3f99f3cc7",
+    "after": "202871ce0d242ba088717504e2640dd727fed9b49370c123222101fdc1475b47"
+  },
+  "EHP.StationaryExteriorEnergy": {
+    "before": "4bfe41933c0833d967097872ac02bb4363d03b2f70bbf0a5d06c7574f38168f4",
+    "after": "5806276d3872d4794f639b207d8a1cde5507fa1fb2e099e81a474840f75902b3"
+  },
+  "EHP.FirstExteriorEnergy": {
+    "before": "522b8b19acb34e0a9d332988aef1245fbdd3d95738c283602518b459912db9bc",
+    "after": "83da15898682d16b9042371a0124607b1ede7a0284ed365c06ccf7353f953334"
+  },
+  "EHP.Deformation.MaximizerFirstMoment": {
+    "before": "ab9e71426de01c3d052137814189ffacd365b731a73bb75e93ed3aa4e5beeec5",
+    "after": "4c12de5d3c857e190ca60dcaa60ca0ce176bba4c301d3baf4c637c9d26dccc3a"
+  },
+  "EHP.CriticalDiameterExtremizer": {
+    "before": "7f58a70dfa4f9b4f34ea5f0d5d18c1c62a98db90a2b5f345ab31133635a4c143",
+    "after": "b15f01b19c334705635bd964348cdeae296933abeb194deca99c48c60e08126b"
+  },
+  "EHP.SixSevenCurvedRows": {
+    "before": "47b1a62b12f2e1cf3de06585034e49fe949e0aca635869e7ab3a92ac8035f2b7",
+    "after": "0dd6c2369215096eb75fcf287ec0c474da162537bcdc75d1136c861ab59768bf"
+  },
+  "EHP.SepticUpperArcExclusion": {
+    "before": "9fc402b6a6dba34cb775d1e4e0dc353a968ef1745087fd3823be568b25e871c5",
+    "after": "323370379e2d9fde5c36af84148665d6560f3c2b38255250ff48b9847e72e07e"
+  },
+  "EHP.SixSevenArcReduction": {
+    "before": "eea6caf139081a5cf188b01f16164dff2692dcf641ccb9d95ed9619d0f3ae7f7",
+    "after": "6ec5935bd8e2e11fc69af9008102e48607a19bc6d727555fe4a81a1e4d7c4cd3"
+  },
+  "EHP.CircularArcDiameter": {
+    "before": "fc82957406c2490f5ad27804d4c04dcd7c0b0019b0faa81d9106482c0dd40cb6",
+    "after": "8400aa9ab16bbdb366b6eda9f245cc0404bbf93740142847a6ddf71baa3c3a79"
+  },
+  "EHP.CircularArcTrace": {
+    "before": "a2f896e5b4a88f71d1b265897df6ea7f60942adf8cc1aa0662dabde5d1804ced",
+    "after": "fa06cac7329fe1de74706f07562a646ab7e21c58e1069cab3c92722fef64c8ad"
+  },
+  "EHP.SixSevenCircleReduction": {
+    "before": "12958ac63f2f94099e1e45f8c1b368ab8d02b1077e73e32195138cd25b665260",
+    "after": "f8d985eda407bb9417cb74591c3008881c4544103d2c207a9903942a6e0536f6"
+  },
+  "EHP.AntipodalMeanSeries": {
+    "before": "535e8060c416d5f8fafe8bdc1b848c3497fef59c37c93738958a09ab00d24cee",
+    "after": "05400df434cc725df5476eac20cfbd7215a2b19a3172f428409b8a5f33995d36"
+  },
+  "EHP.SelectedCircleIntervals": {
+    "before": "5cb80e3da58873eac0a78e495e492fdb40c51e711a3d783356db7d007e81814a",
+    "after": "438f62b1d0cebb85aaa385bd66467b1b7bce7997c70a1ed0f7b4c831f113c16f"
+  },
+  "EHP.SepticChordBound": {
+    "before": "de0706761f43b28e3f606609295ef1b636e0db7e4f6f80899e8591a34e9d7fca",
+    "after": "1951125bb0a59f2b5e7edbbc8c3eedee0aa1f37bdc0d7e88b2f0a9452f08797c"
+  },
+  "EHP.SixSevenSeededLine": {
+    "before": "a0d1d5943d71ce245e9b16b867aa7de66989838b55b59b3fb4d806bdb068afe8",
+    "after": "acff23cf649e28f4c0fd98efa03c76dbf1fbb831d49f6a3b65b5be3465a1db9a"
+  },
+  "EHP.ConditionalDescentStep": {
+    "before": "e44e5b367cc0c1efc1dfcf9418b424f9b68302b3cfee290318a7f134e353908d",
+    "after": "381514b09e4da0205fe096cdaf5d4c74e84c79a381f1661024270147798bed60"
+  },
+  "EHP.DescentCoefficientBounds": {
+    "before": "cf6f625280cdb3f5d4f037a495915602cade98029ad5bef308db5d28962c2d7b",
+    "after": "5bbca0d24ea0ebede84f03f6fe01812b0a9db41cc3288c2a03ad150fedfdbd42"
+  },
+  "EHP.FiniteEnclosedInterpolation": {
+    "before": "270ab4022196d9e09163652de1d7d86218bc2c9865d7e2525fa20c1756f3aa9c",
+    "after": "9694bffb0defc92ab24c917fc5c946808c6f0836eb21bba300fc852201249bda"
+  },
+  "EHP.CenteredCutoffIntegral": {
+    "before": "e301562331f139917d65c1668fd3189036131ed846aa60cfcc2c74c63ee3ff51",
+    "after": "64f0868e03ab5bc23be590120b1638df3813bc133bec2c5f3acf3b1907a87ec6"
+  },
+  "EHP.SampledDensityBounds": {
+    "before": "79e942a01041aaa0e5aa198b492654c68f1bb5d1daf9b5f6e7703d5e4c3a212a",
+    "after": "a16a5327c9d4544e08398e6a950e2cb4250419987fd3ae56a453f4d86715df17"
+  },
+  "EHP.SampledInterior": {
+    "before": "5216d026e8994ab8f2b249a6fa6bec382958ee83f8467bc46dbab0b53cdefe69",
+    "after": "d72392b40fc7af906b909b05f4d3c4ece81796c78f46fde1b9b950fed6b6a4df"
+  },
+  "EHP.InverseDistanceDisk": {
+    "before": "97c8e9c83a8840de0734a480a5fa3130b015befd6b4ebb8aa6ea9f0f82d9b9a1",
+    "after": "269670602e895351843c5d9a7b0d0cae337a60b44ec4cb364d6829c0f3e64845"
+  },
+  "EHP.SamplingPhase": {
+    "before": "ed4f2eb23fcbf4b290ecb6ff454e99e48b1b191611f534f89105b05408492b57",
+    "after": "35621a2e329661c6d2774b6497c0984eae8e8a8d99e957b16efd4e534acef0e9"
+  },
+  "EHP.SamplingFibers": {
+    "before": "358ffbc5e442fded0af55b50b28d19e6bc5821e9c09571ec89dcc823464064d7",
+    "after": "51d5138ac2ac9ed20e78b387436ae13354173699ced9797939c8daf2d585f462"
+  },
+  "EHP.SamplingMap": {
+    "before": "a5cc5e7ecffc9f49fcab9c474b955f2d8334f6c9ddc12062176867f4952fa687",
+    "after": "1c533b75203374cb69e51b4b6c4f7d046e74695a2813102f18e6ce8b81f0e2fa"
+  },
+  "EHP.SamplingJacobian": {
+    "before": "b43b1a93a913a4a2a96dcf1096cf21cff942f883e837d7d1ff704d42984fe257",
+    "after": "f6ee9bc71b988ef2eaa6ea12bc23344a29c5b17e107b51e67fb1945d2d91b6c8"
+  },
+  "EHP.InverseLinePlaneNull": {
+    "before": "f0ed1b09ce3da2b4c8d241c14d9616436d781f66e2ad04369d1c658bd4eee70e",
+    "after": "c2ed80824d44517c6f5955657b463017bab9174b99b9e7aff0be7e125d8bf6dc"
+  },
+  "EHP.SampledFourier": {
+    "before": "460ee1063cb8b2377913a9882054dac6e4700f7217d7590b93b17afbd5b24dcd",
+    "after": "e1a2dacfb4ae26400cbcc3fe8a6925c15e2eef5d5e2f51dcad37b64879f25c0c"
+  },
+  "EHP.SampledSine": {
+    "before": "108562e0047cf49d92404d3c756d2e91174e423cd81b21e2e3a12036ab8711cb",
+    "after": "937ef214cd28c012712ba53945066fa209e5aa81c95a6a16326b1b8efd97025a"
+  },
+  "EHP.SampledTruncatedLimit": {
+    "before": "ae4196a3491652d7231aef7033f12e43b9f49c2dad8e8f689b72854e34a925ab",
+    "after": "901788bf0b2d856a5ab573f487d59a02a3d8924d406a89403d7463e47a23b751"
+  },
+  "EHP.RotatedProjectionData": {
+    "before": "dd9d283b5a452d01fde654efcc71a56ba0296e883a7c4c1015dc78c98203d149",
+    "after": "3ef88bf5b6c8b8962fc98b7858f450fdc58d6e8bd289b73d76bb094656d9505f"
+  },
+  "EHP.UniformExteriorRays": {
+    "before": "3cdc3d172b139b7dec4eb5a4bc1fc8519bca4a39f694c5eb2084fddfcc8d5e7d",
+    "after": "8fcaf080a02d858f34d9f00ea5a624477b15c8891f99c7b88156e84bc5118bd1"
+  },
+  "EHP.SampledIntersections": {
+    "before": "abe76df2899a52818fc93a831cd12d08cc154c1b8f1cff159681dda38d28bba4",
+    "after": "7b55888adb8db012d8e4e1983710b9ff387491f40578759d9a045deecab8298d"
+  },
+  "EHP.ProjectionSlopeSampling": {
+    "before": "a3709f41e748359496c91688adbea0031a2cc173e075812b29af243600413a6d",
+    "after": "f39cd5de5247dfe3ffe0d256bed1fff755fd4b0e8835d5a059ca40c17bf5ec6c"
+  },
+  "EHP.SampledDiskError": {
+    "before": "ccfdfa62c8de0e65e325111ffaa9cdfdafb3ef473ef61f05d5563c173e22b344",
+    "after": "5f6359c183af1a045e409f05f0b501c89047d2e80eedfd5267da744f463ba277"
+  },
+  "EHP.SampledExteriorRadial": {
+    "before": "c375383ba0f7345a9d4555b13b2fdd17022d05af75dd769cbd1036b3a8909323",
+    "after": "5cf1b2ab42944f2ecc4f04d36159db36ab4e3645140c36b66c8e07cebd7ae4c1"
+  },
+  "EHP.SampledCircleFourier": {
+    "before": "6f51ef71b468c0b081b13c07cb23e1c30586deeafec1e4fd647c25ff30b8d02b",
+    "after": "677771215169290b1282f40606f00519c896bfe8397516817cb18c6f1cc14eba"
+  },
+  "EHP.RootEnergyDisk": {
+    "before": "d84e543241f208cea998ff5aa1632388a483bcf04eac88e06edb9eb449e3270e",
+    "after": "945976e218fe6cf39f23777692075063196026f4f017b657c6d1e4fe006733ba"
+  },
+  "EHP.FiniteInterpolationHighCoefficients": {
+    "before": "89fcbc4ffe2c36382f138481b2de18e78ca3e6727d7fc67d133ce0e26efa042c",
+    "after": "3f2c30c31f6578dccdb0af7da20e95a07a5cd22d2404a772ff7da582a674c321"
+  },
+  "EHP.CenteredFirstAbsoluteMoment": {
+    "before": "df26ae7843a0c82d857fd8c92df4e1d8a324bd7a5e5d0af6a79adb27ee331559",
+    "after": "1f6bbd5a1a9e10c08aa9e401d1c7efb577e560638a922a53cd9db57f7b3b62ff"
+  },
+  "EHP.CenteredWeightSelection": {
+    "before": "936ba229026b217e1a888c29f429b8aeb9cb73eaaf4f85c305042275fbef7548",
+    "after": "96ee0dfcde2ef1708edf0e37718487e2a41739acc194b94474fc49f02a39fffe"
+  },
+  "EHP.ThreeAtomRootEnergy": {
+    "before": "285a17a64acdf021b18814b13634f364c7fd5726da426c58cca0c2e86381104a",
+    "after": "859861209e8bb64bffb8b105610a9d086aba86d771364ca0594f12c0788d042f"
+  },
+  "EHP.SharpPairRootEnergy": {
+    "before": "911713a0f5801df3ee518059ee444035da319e1eca18394381cc769997c10b41",
+    "after": "f798a02ed0ca2b49fd8f84f09665c86988df259a288ab29785f79b7a1f7fd839"
+  },
+  "EHP.AngularDiskSubstitution": {
+    "before": "8ea4a8cf5aad1ed83ceb4eb2d84fd2f3786fdb0692d2c6e9c46d3c8208c7c6cc",
+    "after": "dfcb9b94e0b411ed9919fcfefe53e2a32d7b9a11615306a64db45a4325931bfd"
+  },
+  "EHP.DiskResolventComparison": {
+    "before": "dc9b1e552fb4490c7b0ba98a43f51329508599d0f85d0820bad07ffe099ce6d7",
+    "after": "4f44ea662904bd67a16653878b489da2a1aab5567c1543938225641d5427fef6"
+  },
+  "EHP.EllipticResolventIdentity": {
+    "before": "8432f54068ddb6dfbca289ad6423572fbe7265a2e6dcfd71ab4102314b4c9e7e",
+    "after": "9b05a223f4d23438f8edfe1c1e0b25c0dd391ab47cca808bd1209bb9b042fd0a"
+  },
+  "EHP.EllipticIntegralBound": {
+    "before": "ef2a9717415d530d31ee64f297f5bacb5e6dec8f079ef4f31693ad915e390bbf",
+    "after": "f95e4d8ffdf2091f3f486bb53776211b2e59f7d76646ba498abb7ccfe203c6c0"
+  },
+  "EHP.CosineDenominatorIntegral": {
+    "before": "269c851e4ae5fbdd09b69d8ea3b7a0814a8a69809a2c6be4ea3f7392e4ee63d7",
+    "after": "683f7379ca18d7f56103a519411b960b87c43f760b9d2cb8e88a9c285cdb2d1b"
+  },
+  "EHP.ArctanIntegralSubstitution": {
+    "before": "82e2af59ce563d36e99120f3e0cdd0655ed36bba10e63ecc004abe3f2a2aa3d4",
+    "after": "efaf70fe68ab7eb94f9efcac077472bada74dabb0b3d1c71774e18d7e7182f12"
+  },
+  "EHP.EllipticEnergyDensity": {
+    "before": "dd55479e1af8fdf437d3ebb6bc607e395d106cd280eff7017eef0a9b14e7a59a",
+    "after": "54269eb90ec7d0c0ca0e5c8e815d9a96caab68d3311a166b55067257520cbbc9"
+  },
+  "EHP.EllipticCoordinates": {
+    "before": "9cf39c5fd6ab55f630d35033ccf729a07bb065bebb2b594b38f1faa81991a9db",
+    "after": "d2252ce8e31a16a6ce4eaee2e76e1ad9bf26908c713d7d229d331dcc20010db0"
+  },
+  "EHP.EllipticPairSubstitution": {
+    "before": "a82c484b826ae5723daf825013e5fc0391a2d20190aa14cf92965e3bd29742e9",
+    "after": "3b7cc2598158340a9af417e2549e8b672b6a4dfca0cc27437750460836383c9a"
+  },
+  "EHP.QuadraticZeroCount": {
+    "before": "078de3499f8da132ff272aaa39186d071327e19e9ccf48bd1a39807bfa4b4b7d",
+    "after": "a263bf15af7028a574fa507a1c54d29f010394897d81bfe1f98d5859b3bc8138"
+  },
+  "EHP.SineRootIntegral": {
+    "before": "3449059d456a58b6adf2dcc0156c2ca4a6d0fa87641251abce868f2270d51620",
+    "after": "515ed94a5cc5c649959c4f7fb1212b82cbb71a7c27a86505372d268a9916bb31"
+  },
+  "EHP.MarkedRootPrefix": {
+    "before": "9699d0e53a5a5abdf501d0e226d264dac0bc8675265a39f7aaef10d5d829161e",
+    "after": "e7cec6821bcaf465e87394392a902087acf02f46b085270013dcfb02ba37f3f8"
+  },
+  "EHP.SineRootBeta": {
+    "before": "0659d57e167771cd681160d0039fb7d9b30fc10948d7f3b1c870af79505684a0",
+    "after": "15acf9b23f8e5624b6448a9b40c6abef2ad96ba808b6039f2e82ad4ebd7d8e3b"
+  },
+  "EHP.RadiiPowerMajorant": {
+    "before": "3a33b09757dc3fcb2df51c3a60d185ae439439da70dcb6205a12e17c05467118",
+    "after": "c70e1c827e215fdf5e982532f31740d15eca44eec9eeb6415979184dae7e59b1"
+  },
+  "EHP.SampledRootRadius": {
+    "before": "c9aa4ee941081c7fbf59578332b17a806fffae20ad715c87389c41129cc8c0c9",
+    "after": "4b5a7ba5eaa2c95bc33873a9206ca21666167f29509258a8aa4a0e4b7a56df8f"
+  },
+  "EHP.HighPartGrowth": {
+    "before": "4563b0fed8e7862e31ff420e7dbcb72cfffdd8d7f11366ea6a86d4a61e291dd8",
+    "after": "ab4f7d06864be1e215b228363212f5226cb552bfd23e117651892aad3c4b3c0f"
+  },
+  "EHP.IteratedCoefficientRatio": {
+    "before": "d0c0b0d60bf70647faba874d42aee5e92d94e413d2b2c41ff075b4b730770b60",
+    "after": "e89e543ae7994f2c9c255e99fbdf7dc6776a2ff6378513915ee5215fb29dc961"
+  },
+  "EHP.FiniteRootDiskGrowth": {
+    "before": "db29509d371549ef38317cb9a8dbf21a3fba61efb4dcd44e4f029b704eaea32b",
+    "after": "d37fd0e0d44550095a5009c7cc3018cd7981284a3eeed16ebb77a8d59a7f7c90"
+  },
+  "EHP.PeeledCoefficientInduction": {
+    "before": "153c323fbd0a6a740c46477015957a131d1bfa93473031a5dce8937be0262755",
+    "after": "a153a55517d36dc7465b210f96c4f0c8f837e6757694d5214228fc5052ee3f60"
+  },
+  "EHP.PeeledTranslationBound": {
+    "before": "ec9e9f36f7172e9893c932d943727a9e30783993b896aa8484d706705943a246",
+    "after": "32166466fdf59cab683e2b8118e3a70a777c8ebfd74fa44274d49d31bd8c9bfc"
+  },
+  "EHP.PeeledCoefficientMoments": {
+    "before": "eb0e31da46de0de5fa132216d1cb56419d3edd65ab640ec6f089b65d9a537ec4",
+    "after": "9ee29a2340801a5d91e2e9f9cfa46415f9f6808b71ddb1efc32f209eea8e8b78"
+  },
+  "EHP.PeeledPolynomialCoefficients": {
+    "before": "26f04728ad4e5c03dd45c0950c2e2de7f04fd8c6e639ecbc902b910409e3c1dd",
+    "after": "9a7d29e2a42c6810c024c7fb1c07ff26844b30c1bd9e24490b999c91f64c84ff"
+  },
+  "EHP.PeeledRootEnergy": {
+    "before": "f023ab0840ffac58d0badaf050365fbd4d77b6aab929bdc3364608c4b3d04958",
+    "after": "c587df430c179f4edc41cb289c8959299ed3fb3bfbfdffcab667cc42ae106a25"
+  },
+  "EHP.MarkedRootCoefficientMean": {
+    "before": "65b921df307087a2d79e9b55186e81c699c55e71847a238f9c6b72d8b2da5f8e",
+    "after": "4b705a5d1528cdc01ce6a42b5cb324dfc38f2a165b7a93afda75561abcf4859e"
+  },
+  "EHP.CenteredContourDecay": {
+    "before": "34eadd4883ca339362dbea6ba6439ad90d00449f3d48aa338475c17233f89197",
+    "after": "df94873cf0c0dc6912f31c70ff1d647374efe828572363511e57b6be7c9dc75c"
+  },
+  "EHP.CenteredContourFactors": {
+    "before": "da6a3e69741ffc2df0393e8672c9d73d33eef5c1061e20fd9361927d71e3b37a",
+    "after": "84c1f413278f6ec807f32b7569dbf507ec7276f82f49c4e1bac45d38fa8f1480"
+  },
+  "EHP.CenteredDiskContour": {
+    "before": "e6fa2ee08b90b07b753d736e0fcc82039cf36e3ddca78b9c90c1ab4e4de4e256",
+    "after": "ee2f9e9c58d3c59e47a78e5f92f1203e2e74f81caf77ff51c8359a5d85ef63fa"
+  },
+  "EHP.ConditionalSamplingBound": {
+    "before": "194f1dd6003e70a08cab9f3efaab9fc7dc3b28b65c030e733c9e22cac3674419",
+    "after": "de9f6085985f7478363dbfddf347c8caaf61db23359fe69412808d594e1351df"
+  },
+  "EHP.Certificates.PairedHeightTable": {
+    "before": "b3476058daab899fcb2cd403d37fbac2aeaf7dc009881ae0134a400a2e25567c",
+    "after": "64ad04e20e6748736e154212abe1ec677ad506cce7dee78363eecf60cb64f7a4"
+  },
+  "EHP.FineStripComparison": {
+    "before": "51c76b95e68f3c12154c8ece0ae8507c2fd17ef56a3af48590fa17985e7c6172",
+    "after": "5bc9bcae4da42d11660dfddcb2f0ae07a5db1c6f57d9d30dd903739c14ff6939"
+  },
+  "EHP.Certificates.SepticHeightIntegers": {
+    "before": "903ac3785c3e0b469cf26e5aa4cd0e5a2f6b1ea90ed60649afba05fd58db4097",
+    "after": "7915d670590c762921649b4fde500e14dd8aa52003e6c032318abb9a515c5f9f"
+  },
+  "EHP.Certificates.ClearedStripTest": {
+    "before": "caf9c00a39280f306f292694f8eee098402623e50bc02db5a0a3622de08aeb72",
+    "after": "f7d6ecd3a3e5d487d7d6318bccb92a5817af2730a7d64ea6f4a9315acc957f37"
+  },
+  "EHP.Certificates.SquaredHeightBands": {
+    "before": "21756d73419ab4c041967f030d5797389fdae2c23194cb40579fa16d1a77fd2d",
+    "after": "5a119c1bfaf059a6bf6ef8c5d842946c13893ebc5d068dd981a698bbc0ee6a40"
+  },
+  "EHP.Certificates.ProjectedCubicWindow": {
+    "before": "4be49e89924f539efbaf5af674c96df9fd09e377da5680203a0be1a985dd214a",
+    "after": "8a6f709dc838761779c261598c5de2f859f70fdd884e3b1d4d3d500f61ed22e4"
+  },
+  "EHP.ProjectedHeightWindows": {
+    "before": "2d70d36cbfba887fda35f7c4ee54ef8a6abb16514b2c8b3fa9d28500d4d57c97",
+    "after": "8857abb200b99ffd9c166b66a86d1cc7cccc34e99443fe385e01c0a16c6f28bd"
+  },
+  "EHP.Certificates.QuinticQuarterBinMeasure": {
+    "before": "89705ef8c28d9b49fce970a34c1c95c411e7610378253ffa575463ccfc16b9a0",
+    "after": "cc5b7f134cd9686dfb5b351e3c0ab89e2f46a78935401f9dacd5257ddd251a4e"
+  },
+  "EHP.Certificates.QuinticQuarterAngles": {
+    "before": "faa246a265f4e1ca36ba85d6ef498446901715a5f70d0219845775945c9eb57b",
+    "after": "2b62aee9095b0f0fc5a517347dcba7f7982abdc2fcff52759968bd0473e52a49"
+  },
+  "EHP.VariableHeightBandIntegration": {
+    "before": "0600f87e5d099a38f56156fd1853f8ef45c183dc1f90c16646341640cce5c466",
+    "after": "ef2a68382b81fb893c1d52fd205f734a253ec7fffef9fa2aaede36098584eb7d"
+  },
+  "EHP.HeightBandIntegration": {
+    "before": "b822cd7c8706a441693eea1b8599d3bbe7eefd859cabde07ed6105c002cef599",
+    "after": "4f1a51eff77de7855d66b8436e5cd6a15770aeaf63d7af8ee0aae94a273255ae"
+  },
+  "EHP.PairedCubicSliceTest": {
+    "before": "16d989b113ed0c1e482dc97ef3cf72dd09e62cb96153d8399d108684430981d5",
+    "after": "b8baabf07c18fa6ca5823d053a55e7102f1d14540c5e4033df434594e3e96d46"
+  },
+  "EHP.Certificates.IntervalOverlap": {
+    "before": "ab79d722e4bf47afa125df341d0a52ab60fb29c19ee50d14c1cb5572abd188c8",
+    "after": "7fffa0f91d5b282770286e86b9c1553e45de87fdb67cc8cd7fd8014c8fe8202f"
+  },
+  "EHP.Certificates.SexticCubicColumn": {
+    "before": "0b240c1ec810b29e3915cd99750b2c97e29c7fa98360f5bd91e4f9e53274702e",
+    "after": "9bd684bd0bc0d3154bafbbaa08378270b5f600290caeec31b25e9ceb6e0d8f5b"
+  },
+  "EHP.SexticPolarCoordinates": {
+    "before": "aa4b1ff315f6957196775d462e72f9bbfe3652841e208849377d67e781713fc3",
+    "after": "64ba7c0637b2c49f4a1cabebd88844f08899663f87340df166c336a15e1bc979"
+  },
+  "EHP.SexticWindowCoordinates": {
+    "before": "33763362bc436f66770c0a592f5196f308e639f2b4505f2b7da2d65c0d019dfa",
+    "after": "2a50573cb637cf6c29759125c9bfff9d78cb0802222f6698dbddb9948239ddbe"
+  },
+  "EHP.SexticLowThirdTransfer": {
+    "before": "afffde31b757f66b31edd0ddfd9825fba0fde1486b0bd5cd02606beda34f880c",
+    "after": "d298b39ee8dd46d374c48812889e2111751156720684595535760a1d427e7501"
+  },
+  "EHP.Certificates.SexticHeightIntegers": {
+    "before": "e746da516960b26c367044f81b3d241396fc97d2fa9d714c16502af85e98411c",
+    "after": "49f8e1a506366de60ed5ab5058653bb9e8ea1fc4d8c32e7eacee9bd3fb1d060b"
+  },
+  "EHP.Certificates.SexticProjectedPhaseArea": {
+    "before": "a1e42b06914e5e1d0a15fb5fb2217be0fc5737302646b88c4d8b3ff5079b1036",
+    "after": "5748bd652fce2f539de05e84c458a7c80e45026f9c847c9c1f1384fe9a8fa9af"
+  },
+  "EHP.Certificates.SexticProjectedPhaseRows": {
+    "before": "734dd175d78b718088c60d420e3fd1eee7f5add8c40680b0cc8c0684ab4e0dcb",
+    "after": "23315e3c254ca9a49f1a8e4be64d21cc32d6c965ee064c4eae0103fbfa287c72"
+  },
+  "EHP.QuinticReducedLineComparison": {
+    "before": "a302cabeebe7e3b931d0a2e7edc7694724afe553b0281ccc541252e3eba93065",
+    "after": "eb587fd45cd88f2e7270c3dd397b53587997f21cc54b7286db3a2c272547655f"
+  },
+  "EHP.QuinticCircleFromLine": {
+    "before": "e01e0a468f49f903e94aac73e79d2069ee12491ef356a53cf8fbfe76a32432e4",
+    "after": "2e89740b9d4f777b14daef0bcbff9009ffe2d1c12ceb4527464cfbbf6b41bf41"
+  },
+  "EHP.QuinticCurvatureBounds": {
+    "before": "c27d364104fc0c74564f16ffd7e31df7db38375cbf0a75dafcc3a171b8efbdb0",
+    "after": "5d328309b5bbce814d4f10b2d595e37bfa6f13bbd2d980421882405ea36ac81d"
+  },
+  "EHP.NonicAngularDeficit": {
+    "before": "be99d12473fe107433b7c97c52f4473529468b7116af36f1a68a1ec8e44c4ae3",
+    "after": "96ed45f71788ad579bcd24b465d9e1c1ec6c08820b58de0b5c432b24e78a62bb"
+  },
+  "EHP.NonicReciprocalStrips": {
+    "before": "a36a9de1d0ef75ed7dc7b250f6d0940904740581bd7a73c344fe46d43a03b43b",
+    "after": "a2b1bd83c74e670019893294d0a832da08caba469e442ecb15d84cf29e23dcaf"
+  },
+  "EHP.NonicSliceCoefficients": {
+    "before": "dfcf54d33512ba3f6716ea6fe02830be6901b741e34dfb131a6c9fc1aa7ff075",
+    "after": "ea1e651b38f10eb48960b6f29d028baa237e6c1bfb0723b92e831073522972b5"
+  },
+  "EHP.PolynomialSignMesh": {
+    "before": "ddbbdd6ff966cd4754797f07c7a0870d2ec14cf8a0a3dc2d54abafff75588e1c",
+    "after": "688f6793bd23a507b60fae6d57972c0fc18f0d2507c469883b64a95996904076"
+  },
+  "EHP.CubicSampledHeight": {
+    "before": "4c4ab97741982f47c7f1a84c25b0a96b48459b4a80f38e3e97435bcd675bc7ee",
+    "after": "79d761d4e0904bfdcb1427d7aab3e564160a6518254a51105c557df3799a78ea"
+  },
+  "EHP.Certificates.QuinticQuarterBand": {
+    "before": "ed897c0d93c5c0aeecdfd1291ce8a69161d93a906bf7c6c0c611039e8390fd06",
+    "after": "756c50cf092ae9cde079fa06ad004eed818327dd22c8110981691d5ddd53301a"
+  },
+  "EHP.QuinticQuarterSlices": {
+    "before": "5628f3da08e61e0f363a2d117c8aee6e7acf26ea8b79267c1d4521d15c66b56f",
+    "after": "ba44386e50b4333586f29a0795517563d2beca89daa99943acab85bd6db14fd0"
+  },
+  "EHP.Certificates.HeightSextic": {
+    "before": "8c3cc880c8642715262653fdc3ce422e68ef590f5009c301b1a106b0c440ad5d",
+    "after": "393de8373976793d0290e7c273bd04ee03cdc785979b38b9878578857c8e17b7"
+  },
+  "EHP.QuarticFamilyErrors": {
+    "before": "48ccbbb2e81bd540463acba446d58d28fbd5ad34e7290cf02b523f3be4c7afb0",
+    "after": "20fd3cdb6d8efe2be7ac208d23851a8e185446223af0893d590b56ed439eb91d"
+  },
+  "EHP.QuarticErrorConstants": {
+    "before": "71f17bb16954063eb24df8e880ccfeb004fb0c2cdaac2c5f59515228d91726b7",
+    "after": "04d66c92f8ae8844066bca5ed7c2df6c6793c758409920c2c1f85ea46caf523d"
+  },
+  "EHP.QuarticCurvatureEndpoints": {
+    "before": "b395472e9ae1a54457d443e5df353510971abe30d1c6215721535f252063a820",
+    "after": "7be8f3e72db25ed80e295d4f2c7d4c0bf892b90bdccd233299a6e89446c2a308"
+  },
+  "EHP.QuarticCurvedTailBound": {
+    "before": "5fae783eb9413f3ee8b01ecd7570dce5bae66e8a71684610bbd84a421e2b2812",
+    "after": "c10a5872224fb125f76faef9aa216f34e852d94f8842c8f0980300f29b89c40c"
+  },
+  "EHP.QuarticPairRows": {
+    "before": "54696bc7eb9c82be1a7f2f79e53d032b1b300fb8ce8d68f68e6a2e19fa535a0e",
+    "after": "7979eb3d69cfd890e94bf4fdc571a7732424d87d98fc10af94b49383b659e192"
+  },
+  "EHP.QuarticGeometricTail": {
+    "before": "4e3f30cb390a8d7dbe2b40ff6a5b6f173314aaba73088f38d33aa04c1556e873",
+    "after": "e3162cd4cfe2a436d64eb1d3a53bd2ac063e57d33d60bb5b6b815be14578bf20"
+  },
+  "EHP.QuarticCurvatureCoefficient": {
+    "before": "8829808d6e479e8c1234ef687a642b917782221d0671e0922a2339afd7f60be6",
+    "after": "b2d7e8ffcb89bbd6cec16f339ce072b06c750183b8ed105b1ff2a869ddd2e0ee"
+  },
+  "EHP.QuarticInvariantBound": {
+    "before": "c9b24b5f4ba3933d175f8d2ff40cd7eeb5dbdd6f53d60597ef4931a31938c55d",
+    "after": "f476e5ca529545b194a395139b1fa095a44e42a65fdeb4f137bac8539dd36504"
+  },
+  "EHP.QuarticGlobalLine": {
+    "before": "9722d729932dbee19fc15e5eea5ced8e2bb10e0d72bf2d83df49e94e484e1ac5",
+    "after": "764eca99244d6b5fa2b8a344cfcf0cbfbc34518a7d2ee699b3f18f822ea268c2"
+  },
+  "EHP.QuarticSymmetries": {
+    "before": "660826066cf813e1f27bed728d12db213580a57ea77febc15ed502b325991e0c",
+    "after": "d047afbf3ead542161d24b41b9cd0c54537c5d5ea18984a0046e388acfe6bcb8"
+  },
+  "EHP.Certificates.QuarticCharts": {
+    "before": "aba10bdb4b90048126a5757007d7a5d2278566497129508af78bd9256eed751f",
+    "after": "220ad3026d3a85eec4e6619c0fbc2d37ca35d61551b4a39bfab9ba2b6b078db2"
+  },
+  "EHP.Certificates.ComplexArithmetic": {
+    "before": "046af11796b8344e7e41ecbc4f494db65c31950e8bad677c2a545b37af451af8",
+    "after": "091d4548613908849270d87ce79941d2c192c161fbe6a4d47ee6e0d03594ed22"
+  },
+  "EHP.Certificates.DyadicTrigGrid": {
+    "before": "304ad8251e8b7396ef0865dbd39c8686cad48d05a434b56908587cf5af14be1a",
+    "after": "2eea68ee5a5573dadf1d19579cbcf3035bab4ff85f45a321227b2df8f76eca0a"
+  },
+  "EHP.Certificates.DyadicRounding": {
+    "before": "662ef187541987e44106c13b8446951df07be8415c6609f211e4f5403e5c2947",
+    "after": "0245988ab1f2f44cfb602f0e5674088e68086bc238bfafd19116a7243635da39"
+  },
+  "EHP.Certificates.RationalSqrt": {
+    "before": "5d6e231c556ebfa92b28fe995cc9f285c906227eb8b16f51c87c05b1cbc59f7a",
+    "after": "76cb00cd325da957f6b65b0f7b78130532bdca337db291066b5cd1619dfde513"
+  },
+  "EHP.Certificates.PositiveInverse": {
+    "before": "04afe57079c489e7a2cf152d442ecd16ab022118bbd085e07091bb232cbac099",
+    "after": "8da811fafa8471e69d619229f0ac96f01be46a44a25e2602c4d30059c399dd3b"
+  },
+  "EHP.Certificates.IntervalEnclosure": {
+    "before": "77f5bd7197f62bc751287d6ed981c2fdf7d0390d76f0c8d63bb32128447989ad",
+    "after": "5608e305e952d892edb0eb570ac2302975ab81111adb9ef317090570ae587840"
+  },
+  "EHP.Certificates.QuarticCoefficients": {
+    "before": "3d20c2e11c3f6fa713d1fc7efed3e8d7f2bd4f09aada058a5ec9b8a07a014bab",
+    "after": "3fc2a49e5c70c064f75e9483be7410e9e1037023d8f72cc7e04920752c58d4a8"
+  },
+  "EHP.Certificates.FiniteBounds": {
+    "before": "135b43e5e4d13a7df8c6ee303ee36521a6e1b9cb1a990f23eb04c4c3b9a54e3f",
+    "after": "30293cafb2c40f424cab6fb6b1a01f56e2bd2e376de401e778d425e3748b0730"
+  },
+  "EHP.QuarticImprovedCutoff": {
+    "before": "2a6b4d96a77e2c60a60b1e5e8bdf11e7fa5cfc755f61c141592f56ff2a1d6100",
+    "after": "561823a7976de8b402a8ca7e9708844d9ffdc7ce66647dcaf06a0a59d48cd784"
+  },
+  "EHP.QuarticMiddleDiameter": {
+    "before": "7648e7ade42907396acda5e71b84c3572cd34eab75020ae15a5182f7cb96dd82",
+    "after": "980db4d97dc336d30adf7fc5c3136b1d1449df4ac1f938cd8c1200d6040bbada"
+  },
+  "EHP.QuarticCoefficientMass": {
+    "before": "db4fd74884c4c37398c308a584ab5f56270ee3a6e632e20da6035ac14e57c310",
+    "after": "9e313db7a8ad65776ff3fccccaec6248f07a36f6dd4767b9989ed27be17a7774"
+  },
+  "EHP.EightDegreeComparison": {
+    "before": "db3746bc6c2251753002549e8211858b1e2d434c5a0fe000f13fa8705dcd72f0",
+    "after": "834bad19e900d3d5f439e6bbf5bdebabad6bd09fc9f71f0e4f462d690c9e9bd9"
+  },
+  "EHP.OcticDiameterIntervals": {
+    "before": "2e0f7158e7eb741a3e25374688cd9b6b97c0b958ae7c840784beb75db633d66a",
+    "after": "b552ad0750af47bbea2183b6205f1019b74c7c84641e691b962d7727670bb973"
+  },
+  "EHP.OcticLineComparison": {
+    "before": "c07dae9f5aee63569aa4c565fe840f4d3aee054b248902ca7a1e54242a84b52b",
+    "after": "abe253a1250c93380cab372e45fe4513fd3a3eff5b232264a18b0126e15c267a"
+  },
+  "EHP.OcticShortArcToMiddle": {
+    "before": "3dc559540666cb1a99545f56518346ecfde20f696d0d6dc429d28121833182fc",
+    "after": "ec29c64bc678dfa7d56862e1d1d12308be667868f50eeba1c3aa1da545009d56"
+  },
+  "EHP.Certificates.Generated.ExteriorTrace.Degree008": {
+    "before": "06629868005aaaf79bf683ecda7aff3a8a7b2906d6e8c8212c6470bae76df41b",
+    "after": "97c09c0771399a3b95cfea0b112fd387a06451a98ad8d6d04749e8f4ff68380c"
+  },
+  "EHP.NineDegreeComparison": {
+    "before": "754e561b90951ddb9e1ed5cdcb5de7fb44393ad12a2c9e25cf7f2bbfb05c54c8",
+    "after": "a1a5c5e53c7f2f2a24f89f134fd67987ea9643139f9746a5befc546510e2fd62"
+  },
+  "EHP.NonicChordCoefficient": {
+    "before": "4eb2365b2633e162a077918189c31a24ffcb4677b6c5237420ac81bec592c679",
+    "after": "4d86c8a337e3d3f1418bf04eed70fc9be64f496a702d229aca2c06abe5b1f8d5"
+  },
+  "EHP.Certificates.Generated.ExteriorTrace.Degree009": {
+    "before": "09e4de08d54ba9109a7e472d335db05ccec3c36a1ad8b476c018aa16d1685aa2",
+    "after": "dea6aec5640e8ef7dedfe95e5ea31363df5b5a6ca424a0c8c2ba0da3bbd05eb8"
+  },
+  "EHP.NonicShortArcEstimate": {
+    "before": "5e7d07036368e957f2c6c240735c06e1cf8a7d3bddc35a897c4729cedd6b6f00",
+    "after": "0816f122a6718d73f440a1e35762ef5fdd554ea412037e772aee57ffd5c73bdc"
+  },
+  "EHP.NonicMaximizerDiameter": {
+    "before": "408e624f647c9aa37a72f44b506bc00e84530133678476b4fb714a3415f73bbc",
+    "after": "d2e1db6328111bdcbafb614a4204437fe5fb490283cb55701cf1a50dbaa82db0"
+  },
+  "EHP.Certificates.AveragedProductComparison": {
+    "before": "aa6971d63feec11f30d6b2c1d8fb0ea732d1f1c112312e67d305fdce573f1691",
+    "after": "a1d70ef98220711f27f752bb427b8f244ab75e8d03661138e1ac4fb902b385ab"
+  },
+  "EHP.Certificates.AveragedInterpolation": {
+    "before": "47bf50ddbfa43de7d529bfc170d7c4c04dd707e34f8b343753cc10642fb4dc87",
+    "after": "ba1164b8a8138320c553e925c1a5106b4aa95f5d7488e4010d5791416dbc3cef"
+  },
+  "EHP.AveragedSliceCost": {
+    "before": "fc3624227ef82274cf8ecd8bb3147fec76e75733dbe1d074faccb39f10f14ff3",
+    "after": "5750ec6547b08e22c62c52c9a2cffbbb21d522281fd811e994db05d50619af6a"
+  },
+  "EHP.MeanHorizontalRootDrop": {
+    "before": "21cf63f27e3b1835868fb32cac1f9a6bf9533346bcc0e235cfab11e2a878fc23",
+    "after": "3f115db82d8a712abadb3a4d0bee3e11502016c9528f035607df07306827b9a9"
+  },
+  "EHP.RotatingEndpointArgumentMean": {
+    "before": "74d88787f28bcbdfab5a3d420e6719769d76dc0b04d76a78e1fa7d4a808a9bc1",
+    "after": "406ecc5be55b23d8dc0963c42aa4b8e72dd33a94261d9921f09fabc4a2407270"
+  },
+  "EHP.HorizontalArgumentLoss": {
+    "before": "812c1be1b67d30cf3e68854209c3ee44d985c44613bd7a5dd59f5cc070a46541",
+    "after": "7f640872518b0b2f3156451d6d7ad26ab27abf18816515d893c930367defd308"
+  },
+  "EHP.ParallelSliceCost": {
+    "before": "f8f2baabd1f53884b7078e09f45826883ee2dc6ef9588a076ff8ea9965f97714",
+    "after": "41aceea2e25d81d16a60de9c400df4682109f2f14b9d6cb46656a1688fcf412c"
+  },
+  "EHP.SliceSelection": {
+    "before": "b9190b40e64e62da0b424c10887d4111e48071340bd959a77935d0d821ab8e2a",
+    "after": "0a1f900a2ef320af092146e5f1e5e11e6bc01818fad791058e6a6416779ce562"
+  },
+  "EHP.FiniteLowSliceCoefficients": {
+    "before": "7704e49313727653797e3fed5ecb30f78776b18a462e299447dfd30da247dd29",
+    "after": "87ad3259eefbd59f6fee937f835434d187e45ece0c2b17120724cae7686e658b"
+  },
+  "EHP.IteratedRealSliceInterpolation": {
+    "before": "fe54ec4fbafc870b213ef711b54a654eb12bd260c659b50c27b33a4aa09e2470",
+    "after": "70758a041f3eb8272fee6101adb4e03687f0e250355089cc5bdea4b21ba7d383"
+  },
+  "EHP.FiniteInterpolationHeights": {
+    "before": "0968622aeab2bba10f99bd7a9da5ec52ea43db7b9ffbebbf9a069929216c2c09",
+    "after": "c442d576ed20f2209d56c356260f19d38247adfa67c1bec9895ffafb8372f711"
+  },
+  "EHP.TwoHeightCoefficientRecovery": {
+    "before": "71616c3f67ef2855ae5bd580eb9a7f60733ac89aff02615588ac3f35ba803138",
+    "after": "5bfac2dfdeb3bea65db2d8d014c30ba828369a25190468bb0f7a07a060dd9dce"
+  },
+  "EHP.DilatedRootProduct": {
+    "before": "76d626708d78804582d05cdd9ab57c9de9e288b05e7b2dd0138decfe74679a11",
+    "after": "f39a640184808b60c5a7e1d333a66647a3cf6e7a24323fb755d4fb9e483abe61"
+  },
+  "EHP.CenteredRootProductLower": {
+    "before": "9eea6812397279b9a09b4c642878e63c5c200174f9c098d90d94d5a1e47cc0f4",
+    "after": "061f297753d480c9244bfd6c9253b178d033e4c62dee020676db4d4b3af78ec2"
+  },
+  "EHP.FiniteInterpolationBounds": {
+    "before": "da564a82d6190fff2eedac74d22d67903091213335522be40e5bf4fe0e7d9b6b",
+    "after": "16f444baf2a848a8d8df7e5ec30eea3e623f1bb369b39fcd79dc36e085df96b5"
+  },
+  "EHP.FiniteInterpolationScalars": {
+    "before": "72bdf36f11ef7340574a72e2d2988bbf95fabba9c65026ec8a5276164c895e02",
+    "after": "a0c3e01e2de2ff414eea95bc608bd936aa5e100188a7e811634dacba100bc830"
+  },
+  "EHP.FiniteParallelInterpolationCounts": {
+    "before": "5ac54b74e06d43106730c7ea96c646711ebb8a5955335daf788fbb61c96bb144",
+    "after": "2a03c805a76ca182c4ad656574aa7cfe937ece21021d506cf36f273b656aaf81"
+  },
+  "EHP.LargeLowPartDerivative": {
+    "before": "1bd343e2768a9f2d333049dd3668f827b9ce5838fb9f5025e6e1e7b60e5f6cd2",
+    "after": "b54002e10f7be4b865550816d4ed040f1a56c0358e65c1dd9035e8ad8f6eda66"
+  },
+  "EHP.LargeSliceAbsorption": {
+    "before": "67eb06e9b2d5cc75c16e461bbf89a152b7b7994d7db7af497570b9c41e49b49c",
+    "after": "5359b3bee99eed300959df75239ef5cfa235df0d1be6af059275bce1e5d1c39f"
+  },
+  "EHP.LargeLineScalarBounds": {
+    "before": "f3665ecb9bee9c5e7066d3490983e565e60ef193b3bb23fd34377d58a6dc1636",
+    "after": "bcc455eca68b697675f8cd9f8627b928ae66c6b44c2c19db6e6f2e0a3e910825"
+  },
+  "EHP.ComplexSlice": {
+    "before": "dc641fa5b7bb6104dd221e1e3890c076509a63a5a80ba61a7e3e4d5ff097a65e",
+    "after": "c6be245624a3693c4306e270a3b8fcb64deda9cc600cf399369df0f9dfd85207"
+  },
+  "EHP.BlaschkeFactorBound": {
+    "before": "206c8e2677aee99b2b17e67939113637579c4207993c6eeb4890f5106ce1f98e",
+    "after": "d007a421a528ad18c6310dc17d0653ef675485cad412344ed7e9d328217afa69"
+  },
+  "EHP.SeparatedRootProduct": {
+    "before": "6b5ce0b82c975999a3d824b4f480c31efb12657a58e6b5bcf1107c439104b93e",
+    "after": "6e094396a29e6f7426f42ebff392aa13ac2f99be99dc955a41e7a433bc03cc2a"
+  },
+  "EHP.CenteredBetaMoments": {
+    "before": "da75e38541ee4f341d86d8f16ff3013190261f52d9c7b6190a689faa7cd909d8",
+    "after": "18f3b4072ae0cae7a1263273330ff7c65106cd82c6264a49c4947d119ae3983d"
+  },
+  "EHP.SeparatedHeights": {
+    "before": "e3ef71aad85208f02a74f3afcb45c4766e4eb9d4b8844b77045d5734b9e4721a",
+    "after": "5422d751874162e255f38c0de8c84fcc7e1f24e834470dd2498b20ec549fd6ca"
+  },
+  "EHP.TwoHeightDerivative": {
+    "before": "de75a1f3228add60ed73434209140738f835c0c3bfe7ec901def34d05f589df3",
+    "after": "906a1ebdf34b621f42ba7e443dd607726c41e81f9e9e3115b79975d92671cc7c"
+  },
+  "EHP.PolynomialCentralDifference": {
+    "before": "b19ed097812e5720487b0819ae02e5f9f22b02eefd2d8eca35da3acdd7f8d790",
+    "after": "b72af40058c2d3a126a8dea473670316ef24cf8245cb11d5903aae75b8b7cd34"
+  },
+  "EHP.PolynomialDerivativeEstimates": {
+    "before": "396f8d6d1b35bf24fdf8a0b5565b5d8a777e8eecccf28e2cfd6cd7eb40389bdb",
+    "after": "3fabcf1f55c225a740f1cf6c7874f851dcb2decaed73c2d94406b3747f232b50"
+  },
+  "EHP.AnchoredTriangleDefect": {
+    "before": "cad3ba35e39cf2dfc8024099bf81e7ef67126fd22ded09431c657d3d09a8f0ac",
+    "after": "48ec4bd80cb5c1b84f5860a888c17a35c00d69a38974fbe5199729907dc409ca"
+  },
+  "EHP.PairwiseTriangleDefect": {
+    "before": "936b1ea3090f13daf13f44e9cc21fbcea10560bd06f2e6fe5b5921c35c0d03c7",
+    "after": "c4fc6b432db1d5de1665d8f3c2e907d381f8305d01e8dfbad788fd73bc2907df"
+  },
+  "EHP.DegreeTenCircleComparison": {
+    "before": "fc18da59701603d5ed7271f69e49989944c47a930f394b90dc3354ad58bab71b",
+    "after": "06a6256d0fe2cb3553a61bd127aad8804609053901ee2d24d4747e02dd319750"
+  },
+  "EHP.CubicRaySpeed": {
+    "before": "8b85ac175206dc083d520c585c2c81e8d1b7418149058af14b83a86e784c8a53",
+    "after": "ca2f5a7c0a29226eb9badc2bd75bb527d44126f1220a284b378670261bf9abd3"
+  },
+  "EHP.CubicResolventGeometry": {
+    "before": "d529f32877e53bdd5b75cfaec4fb69a8e952da76a384de9a0f4229547f5edf8c",
+    "after": "dbded875c8120740cba9e46402e9f0ea1b4f1d00c055cd3e32915402513cb67a"
+  },
+  "EHP.CubicFibers": {
+    "before": "c993e58592a36e3c0025806c5cce3acce6deabfc1c058538cc7545bde371d0fa",
+    "after": "786bdc14fff1325054eafd1d0dcc6ab567870e3ade0b51c53e44be980ea6a20a"
+  },
+  "EHP.CubicJoukowskiBranches": {
+    "before": "5259e413374dc3b4f3ebfc7f64d7e759f35b5e2ebdf6b959d71bfe764823c25d",
+    "after": "25dc9b3029202e0d3150340579969703c00144a14c5069f4643a1a67cc311871"
+  },
+  "EHP.UnitCircleRealParameter": {
+    "before": "dda9aed6b432cd68bf8dcc34a273e69f7b588d301abd835cf965e3edd05e471c",
+    "after": "4420348d0cb544cf9f1dda8c7a1dc1c7bb21a933909c0b212af1e5298d6fc2da"
+  },
+  "EHP.RealCurveIntegral": {
+    "before": "f966733a5412db34e64c8a6449556ea42098d4328a789e0d095341ff1e041ff6",
+    "after": "20ddc14884a07fe7ec49070f13575cb1361f83db3006e02de76072f447a5d53e"
+  },
+  "EHP.CubicRadialDensity": {
+    "before": "a647cefc7133ac0a1beb512b2efb7fd1cdd2c84765ec94598f253260148b1605",
+    "after": "2f2b543b166865e61f242a6f91bf28f63f91d3a466fb5687f28b23012e8d834c"
+  },
+  "EHP.CubicRayMajorant": {
+    "before": "3be61763fb717860c2951429d65580607c64663f24629beab69ec7485300683c",
+    "after": "d7b4cfa9f52c5323709efd0af42a8a2769eee5aa004d1eeb73fcca7f1cb8adc3"
+  },
+  "EHP.CubicHalfAngle": {
+    "before": "3f8b3d91682ecbbecff0c14a096364509bf06943691e4fb6df4f77280bb9be37",
+    "after": "a8e8e61883b8c722a9ab20db1dca9a32e960039448704ee1595fa93ed99250ef"
+  },
+  "EHP.RealSquareIntegral": {
+    "before": "76cea9af5a5e50485d8bc5068e933654572032f06714c7aad671bd1ae334394c",
+    "after": "8a7cbe31d4b76b6d20a2823d03cbd3159a78adf3c04f18706a825fe012db004d"
+  },
+  "EHP.CubicNearIntegral": {
+    "before": "755db722fafa3c16cc4f74e3709224b829a0645ac08083197506edc11f0f1989",
+    "after": "a1d704bb244cd4075c2d14955e2730ebbcc335bc0fec051921ede6afbff6d73c"
+  },
+  "EHP.CubicModelIntegral": {
+    "before": "345616ce4b905e366550014aa7db870d3a6603f06ac0f3bce0e7d12d797257eb",
+    "after": "9bae59ca0b542ea3ef76b7f7a0bf9dac092342a1ae25987bcd355d3ac112a640"
+  },
+  "EHP.InverseSpeedAffineTarget": {
+    "before": "81a2b11d73f861bf18487cb5dd19f793446f5dad6fd98d2cdc12ab40167abb1f",
+    "after": "981a71168150d283f03a7d917376eac295466e0498c2c0a4573d527d829218ba"
+  },
+  "EHP.CubicUnitNormalization": {
+    "before": "cb558309e37c94dae0d44121676fdb57cdd0f2f9cafc63039aef04ea7c16bab1",
+    "after": "5a3f267553e73dd5d3ca20bea81b6f5ba758e70deda77420d0e1fcf3d4a21ec9"
+  }
+}
