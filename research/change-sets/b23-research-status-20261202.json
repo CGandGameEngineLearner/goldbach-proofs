@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "e55f64b25c0c67ffaa128397db985d1e37bb21a8",
+  "request_id": "b23-research-status-2026-12-02",
+  "parent": {
+    "id": "L-goldbach-frontier-type2-b2-b3",
+    "statement_sha256": "220e2660e674d1fa47e668d5d4b7a338098ffed307851d4b2de696b5fc1a3114"
+  },
+  "motivation": {
+    "zh": "在地图登记已验收的短步长结果与下一项逐点缺口，链接书面估计和有限截断形式化。",
+    "en": "Record the accepted short-step theorem and the remaining pointwise gap, with links to the analytic estimates and exact cutoff formalization."
+  },
+  "tasks": [],
+  "links": [],
+  "route_note": {
+    "zh": "十格 Type-II 双线性估计给出深次弧输入。可从已核验的 B22 归约 L-goldbach-type2-fixed-target-reciprocal-error 入手。它以 O(n^(125/128)) 的误差把原项缩到远素因子对的加权逆元和与同一批因子对的宽弧积分之差。当前各格的裁决请见题目列表。 B23 已验收 L-goldbach-frontier-type2-b2-b3-short-step，涵盖右侧 db≤U⌊n^(111/256)⌋。逐点瓶颈是对每个充分大的偶数，在同一原权和次弧上把其余步长的有符号积分控制为 o(n)。全带与短窗的书面二阶矩估计给出例外集界。",
+    "en": "Ten Type-II bilinear estimates supply the deep minor-arc input. The verified B22 reduction L-goldbach-type2-fixed-target-reciprocal-error isolates a weighted reciprocal sum over distant prime-factor pairs minus the wide-arc integral over the same pairs, with error O(n^(125/128)). See the tasks below for the current verdicts on individual cells. The verified B23 input L-goldbach-frontier-type2-b2-b3-short-step handles right-hand steps db≤U⌊n^(111/256)⌋. The pointwise bottleneck is an o(n) bound for the signed integral with the remaining steps for every sufficiently large even target, using the original weights and arcs. The written full-band and short-window mean-square estimates bound exceptional sets."
+  }
+}
