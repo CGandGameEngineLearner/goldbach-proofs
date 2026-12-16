@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-ntq-leg-adapt-positive",
+  "statement": "let d := fun m : ℕ => m.primeFactorsList.length - 1; let W := fun (t : ℕ) (u : ℝ) => (1-(t:ℝ))*u^2; let R := fun m : ℕ => 1 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m → m < p^6; let F := fun N : ℕ => (Finset.Ioo (N^2) ((N+1)^2)).filter (fun n => R (n)); let S := fun (N : ℕ) (Q : ℝ → ℝ → ℝ) => ∑ n ∈ F N, W (d (n) + 0) (Q (d (n)) (0)); ∃ K : ℕ, ∀ N : ℕ, K ≤ N → ∃ a b : ℝ, 0 < S N (fun x _ => 1+a*x+b*x^2)",
+  "plain_statement": {
+    "zh": "（ntq-leg-adapt 的正面形式）存在 K 与可调参数 a,b，使正方形区间的加权和为正。",
+    "en": "The adapt form: for large N there exist adjustable a,b making the weighted sum positive."
+  },
+  "brief": {
+    "zh": "来自 ntq-leg-adapt；与 fixed 版共用 NtqLegBridge 层。",
+    "en": "From ntq-leg-adapt; shares the NtqLegBridge layer with the fixed version."
+  },
+  "program": "foundation",
+  "imports": [
+    "Conjectures.Goldbach.NtqLegBridge"
+  ],
+  "parallel": true,
+  "track": "rough-pair-parity",
+  "role": "analytic"
+}
