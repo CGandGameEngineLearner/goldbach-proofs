@@ -5,6 +5,7 @@ import shutil
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import artifact_digests as ad
@@ -98,6 +99,7 @@ class ArtifactDigestsTests(unittest.TestCase):
         (self.project / ad.MANIFEST_REF).write_bytes(b"[")
         self.assertEqual(ad.module_digests(self.project, ["Main"], self.cache), expected)
 
+    @unittest.skipUnless(hasattr(os, "getxattr") and hasattr(os, "setxattr"), "requires file xattr APIs")
     def test_fresh_olean_and_old_generation_kproof_avoid_a_second_hash(self):
         build_key, exact_key = "1" * 64, "2" * 64
         dest = self.root / "dependency"
@@ -134,8 +136,28 @@ class ArtifactDigestsTests(unittest.TestCase):
         self.assertEqual(read(), expected)
         meta = self.cache / "sha256" / (stored.name + ".sha256")
         # Even a syntactically valid digest that does not match its attribution is ignored.
-        meta.chmod(0o644)
+        meta.parent.mkdir(exist_ok=True)
+        if meta.exists():
+            meta.chmod(0o644)
         meta.write_bytes(b"0" * 64)
         with patch.object(ad, "atomic_write", side_effect=PermissionError):
             self.assertEqual(read(), expected)
         self.assertEqual(dest.read_bytes(), b"other")
+
+    def test_missing_xattr_apis_ignore_sidecar_and_hash_open_artifact(self):
+        stored = self.cache / "dependency.olean"
+        stored.write_bytes(b"compiled bytes")
+        sidecar = self.cache / "sha256" / "dependency.olean.sha256"
+        sidecar.parent.mkdir()
+        sidecar.write_bytes(b"0" * 64)
+        expected = hashlib.sha256(b"compiled bytes").digest()
+
+        with (patch.object(ad, "os", SimpleNamespace(fstat=os.fstat)),
+              patch.object(ad, "atomic_write") as writer,
+              patch.object(ad, "sha256_file", wraps=ad.sha256_file) as reader,
+              stored.open("rb") as stream):
+            self.assertEqual(ad.stored_digest(stored, stream), expected)
+            self.assertEqual(stream.tell(), 0)
+            self.assertEqual(ad.stored_digest(stored, stream, known=expected), expected)
+            reader.assert_called_once_with(stream)
+            writer.assert_not_called()

@@ -118,8 +118,18 @@ def _publish(stored, artifact, digest=None):
 def _copy_stored(stored, artifact):
     with stored.open("rb") as stream:
         digest = stored_digest(stored, stream)
-        # On Linux this keeps sendfile and SameFileError while copying the exact inode we hashed.
-        shutil.copyfile(f"/proc/self/fd/{stream.fileno()}", artifact)
+        descriptor_path = f"/proc/self/fd/{stream.fileno()}"
+        if os.path.exists(descriptor_path):
+            # Keep the kernel copy fast path where procfs can reopen this descriptor.
+            shutil.copyfile(descriptor_path, artifact)
+        else:
+            # Copy from the checked descriptor even if the cache path has been replaced.
+            # Defer truncating the destination until we know it is a different inode.
+            with open(artifact, "ab") as output:
+                if os.path.samestat(os.fstat(stream.fileno()), os.fstat(output.fileno())):
+                    raise shutil.SameFileError(f"{stored} and {artifact} are the same file")
+                output.truncate(0)
+                shutil.copyfileobj(stream, output)
     return digest
 
 
