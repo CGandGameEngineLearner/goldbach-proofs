@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-mertens-mid-range-lower-1e11",
+  "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ (11 : ℕ) → Real.log (Real.log x) + M0 - (2.964e-6 : ℝ) / Real.log x ≤ (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ))",
+  "plain_statement": {
+    "zh": "中段 Mertens 倒数素数和在 (exp(10), 10¹¹] 上的单侧下界：log log x + M₀ − 2.964×10⁻⁶ / log x ≤ ∑_{p < x} 1/p。",
+    "en": "One-sided lower bound for the Mertens reciprocal prime sum on (exp(10), 10^11]: log log x + M0 - 2.964e-6 / log x <= sum_{p < x} 1/p."
+  },
+  "brief": {
+    "zh": "由 Task0d103f76（至 10⁸）、Task13c79ee6（至 10⁹）与 ZetaTruncatedExplicitPsi 平滑显式公式配 [10⁹, 10¹¹] 的 ψ(x) 界及 [√n, 10⁸] 上 ∑1/p² 的初等 Abel 下界与 [31622, 160000] 紧致素数平方证书在单文件（≤ 15 个传递社区依赖）内直接闭合。",
+    "en": "Closes in a single file (<= 15 transitive community imports) from Task0d103f76 (up to 10^8), Task13c79ee6 (up to 10^9), and smoothed ZetaTruncatedExplicitPsi combined with verified [10^9, 10^11] psi bounds and a compact prime-square + Abel lower bound on (sqrt n, 10^8]."
+  },
+  "program": "foundation",
+  "depends_on": [
+    "L-goldbach-mertens-abel-bridge"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.MertensAbelBridge"
+  ],
+  "parallel": true,
+  "source": "https://arxiv.org/abs/2207.09452",
+  "track": "explicit-sieve-analytic-inputs",
+  "role": "lemma"
+}

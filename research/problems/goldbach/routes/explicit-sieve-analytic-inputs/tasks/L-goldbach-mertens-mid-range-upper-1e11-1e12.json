@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-mertens-mid-range-upper-1e11-1e12",
+  "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, (10 : ℝ) ^ (11 : ℕ) < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)",
+  "plain_statement": {
+    "zh": "中段 Mertens 倒数素数和在 (10¹¹, 10¹²] 上的单侧上界：∑_{p < x} 1/p ≤ log log x + M₀ + 2 / (√x log x)。",
+    "en": "One-sided upper bound for the Mertens reciprocal prime sum on (10^11, 10^12]: sum_{p < x} 1/p <= log log x + M0 + 2 / (sqrt x * log x)."
+  },
+  "brief": {
+    "zh": "对应 Discussion #7341 中按 ~24–48 块切分 [10¹¹, 10¹²] 做 ψ(x) / θ(x) 上界的并行子区间。",
+    "en": "Target interval for ~24-48 block SWAR / Chebyshev subdivision as outlined in Discussion #7341."
+  },
+  "program": "foundation",
+  "depends_on": [
+    "L-goldbach-mertens-abel-bridge"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.MertensAbelBridge"
+  ],
+  "parallel": true,
+  "source": "https://arxiv.org/abs/2207.09452",
+  "track": "explicit-sieve-analytic-inputs",
+  "role": "lemma"
+}

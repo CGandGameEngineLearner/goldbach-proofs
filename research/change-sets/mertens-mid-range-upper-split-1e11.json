@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "e55f64b25c0c67ffaa128397db985d1e37bb21a8",
+  "request_id": "mertens-mid-range-upper-split-1e11-20261202",
+  "parent": {
+    "id": "L-goldbach-mertens-mid-range-upper",
+    "statement_sha256": "6635f55615fc7cc1c807572e85259c93cede3f4fc74a19d1b5926e41c712fdb7"
+  },
+  "motivation": {
+    "zh": "单侧中段 Mertens 上界只需将已通过的 Goldbach8333（Task8333e72e）从 10¹⁰ 直接延拓到 10¹¹（已 Verified 的 Taska1a3ec15、Taska94d6329、Task1a84cf0e、Task37c554ff、Task205278aa 完整覆盖 [exp(10), 10¹¹]）；而 (10¹¹, 10¹²] 因低零点解析下界与单块 SWAR 上限无法装入单文件。于 10¹¹ 切分可立即释放 (exp(10), 10¹¹] 证明并将 (10¹¹, 10¹²] 拆块。",
+    "en": "The one-sided Mertens upper bound extends Goldbach8333 (Task8333e72e) directly from 10^10 to 10^11 using already-verified modules (Taska1a3ec15, Taska94d6329, Task1a84cf0e, Task37c554ff, Task205278aa), whereas (10^11, 10^12] hits both the analytic zero-count ceiling and the SWAR single-file CPU/size limit. Splitting at 10^11 unblocks immediate closure up to 10^11 and isolates (10^11, 10^12] for block subdivision."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-mertens-mid-range-upper-1e11",
+      "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ (11 : ℕ) → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)",
+      "plain_statement": {
+        "zh": "中段 Mertens 倒数素数和在 (exp(10), 10¹¹] 上的单侧上界：∑_{p < x} 1/p ≤ log log x + M₀ + 2 / (√x log x)。",
+        "en": "One-sided upper bound for the Mertens reciprocal prime sum on (exp(10), 10^11]: sum_{p < x} 1/p <= log log x + M0 + 2 / (sqrt x * log x)."
+      },
+      "brief": {
+        "zh": "复用 Taska1a3ec15（至 10⁸）与 Goldbach8333 的单侧 Laplace–Abel–奇数幂和框架（补充 [10¹⁰, 10¹¹] 单盒极值校验 totalCoeff ≤ 1.955 < 2），传递社区依赖 14 ≤ 16，可直接提交闭合。",
+        "en": "Directly extends Taska1a3ec15 + Goldbach8333's Laplace-Abel-oddTail framework from 10^10 to 10^11 (adding a single numerical box on [10^10, 10^11] with totalCoeff <= 1.955 < 2), using 14 <= 16 transitive community imports."
+      },
+      "source": "https://arxiv.org/abs/2207.09452",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-mertens-abel-bridge"
+      ],
+      "route": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-mid-range-upper-1e11-1e12",
+      "statement": "let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, (10 : ℝ) ^ (11 : ℕ) < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)",
+      "plain_statement": {
+        "zh": "中段 Mertens 倒数素数和在 (10¹¹, 10¹²] 上的单侧上界：∑_{p < x} 1/p ≤ log log x + M₀ + 2 / (√x log x)。",
+        "en": "One-sided upper bound for the Mertens reciprocal prime sum on (10^11, 10^12]: sum_{p < x} 1/p <= log log x + M0 + 2 / (sqrt x * log x)."
+      },
+      "brief": {
+        "zh": "对应 Discussion #7341 中按 ~24–48 块切分 [10¹¹, 10¹²] 做 ψ(x) / θ(x) 上界的并行子区间。",
+        "en": "Target interval for ~24-48 block SWAR / Chebyshev subdivision as outlined in Discussion #7341."
+      },
+      "source": "https://arxiv.org/abs/2207.09452",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-mertens-abel-bridge"
+      ],
+      "route": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-mertens-mid-range-upper-split-assembly",
+      "statement": "(let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ (11 : ℕ) → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, (10 : ℝ) ^ (11 : ℕ) < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x)) → (let M0 : ℝ := Real.eulerMascheroniConstant + ∑' p : Nat.Primes, (Real.log (1 - 1 / (p.1 : ℝ)) + 1 / (p.1 : ℝ)); ∀ x : ℝ, Real.exp 10 < x → x ≤ (10 : ℝ) ^ 12 → (∑ p ∈ (Finset.range (Nat.ceil x)).filter Nat.Prime, (1 : ℝ) / (p : ℝ)) ≤ Real.log (Real.log x) + M0 + 2 / (Real.sqrt x * Real.log x))",
+      "plain_statement": {
+        "zh": "组合引理：将 (exp(10), 10¹¹] 与 (10¹¹, 10¹²] 两条上界合并为 (exp(10), 10¹²] 上界。",
+        "en": "Assembly lemma: combining the (exp(10), 10^11] and (10^11, 10^12] upper bounds yields the full (exp(10), 10^12] upper bound."
+      },
+      "brief": {
+        "zh": "对 x 按 x ≤ 10¹¹ 做一次分类讨论即得父题，无新增数学内容。",
+        "en": "Direct case split on x <= 10^11; no new analytic content."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/explicit-sieve-analytic-inputs/route.json",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-mertens-mid-range-upper-1e11",
+        "L-goldbach-mertens-mid-range-upper-1e11-1e12"
+      ],
+      "route": "explicit-sieve-analytic-inputs"
+    }
+  ],
+  "links": [
+    {
+      "kind": "sufficient_reduction",
+      "inputs": [
+        "L-goldbach-mertens-mid-range-upper-1e11",
+        "L-goldbach-mertens-mid-range-upper-1e11-1e12"
+      ],
+      "output": "L-goldbach-mertens-mid-range-upper",
+      "bridge": "L-goldbach-mertens-mid-range-upper-split-assembly",
+      "explanation": {
+        "zh": "两条子任务在实数区间 (exp(10), 10¹²] 上恰好形成 10¹¹ 处的无重叠划分，结论与外层 let M0 完全同形，分类讨论即得父题。",
+        "en": "The two subtasks partition (exp(10), 10^12] at 10^11 with identical conclusions and outer let M0 bindings; a single case split proves the parent."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "在 10¹¹ 处切分单侧上界，把可直接基于 Goldbach8333 闭合的 (exp(10), 10¹¹] 部分与需多块并行的 (10¹¹, 10¹²] 部分解耦。",
+    "en": "Splits the one-sided Mertens upper bound at 10^11, decoupling the immediately closable (exp(10), 10^11] segment from the multi-block (10^11, 10^12] segment."
+  }
+}
