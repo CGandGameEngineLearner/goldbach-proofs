@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-02T22:52:00+08:00",
+  "baseline": "main @ 64e19c72",
+  "scope": "lean/Conjectures/** premise statements of cut files",
+  "method": {
+    "task_id": "sha256(problem + newline + statement)[:24], as in tools/goldbach.py:1051 and deploy/reductions.py:313",
+    "statement_source": "balanced parenthesised binder types ((hN : <proposition>)) found in lean/Conjectures/**/*.lean, with whitespace-normalised variants",
+    "accepted": "lean/Conjectures/Cuts/Task<task_id>.lean exists in the checkout (accepted submissions are committed to main)",
+    "family_classification": {
+      "psi-0.94": "statement text contains 0.94",
+      "ap-psi-840": "statement text contains 840 and (vonMangoldt or Chebyshev.psi or psi)"
+    },
+    "caveat": "only premise statements whose text hash-matches a catalogue id are counted, so the numbers are lower bounds; the online listing counted 47 currently listed 0.94 tasks (discussion #6992)",
+    "reproduce": "python research/notes/data/explicit_numerics_census.py ."
+  },
+  "counts": {
+    "psi-0.94": { "ids": 451, "accepted": 65, "open": 386 },
+    "ap-psi-840": { "ids": 141, "accepted": 14, "open": 127 },
+    "total_open": 513
+  },
+  "verified_psi_grid_frontier": {
+    "max_top_constants": [
+      { "module": "Conjectures.Cuts.Task205278aa2a17617033c3bd76", "top": 100000612368 },
+      { "module": "Conjectures.Cuts.Task70efadc0fd4c627e103bd08e", "top": 100000612368 },
+      { "module": "Conjectures.Cuts.Task1a84cf0e5a18f577266c9f75", "top": 25000165392 },
+      { "module": "Conjectures.Cuts.Task670f9d4e3ff2b80ff35d23ed", "top": 10001334288 },
+      { "module": "Conjectures.Cuts.Taska94d632967570e9e5d4aeac8", "top": 10001334288 }
+    ],
+    "note": "continuous non-vacuous coverage of |psi(x) - x| <= 0.94 sqrt x ends around 1.0e11; ranges above that have no unconditional certificate in main"
+  },
+  "platform_limits": {
+    "max_proof_bytes": 2097152,
+    "max_proof_bytes_source": "tools/goldbach.py:458",
+    "upload_bundle_bytes": 134217728,
+    "upload_bundle_source": "tools/goldbach.py:626",
+    "stage2_compile_minutes": 30,
+    "stage2_kernel_minutes": 20,
+    "memory_gib": 16
+  },
+  "certificate_cost_estimate": {
+    "existing_example": "Taska94d632967570e9e5d4aeac8 covers about 9.9e9 with about 3148 guard blocks (about 1.5 MB, 9941 lines)",
+    "range_1e10_to_1e12": "about 3.15e5 guard blocks, 20-150 MB text (discussion #7101)",
+    "conclusion": "a single 2 MiB task file cannot carry these certificates; the input has to live in a pinned, importable bundle"
+  },
+  "precedent": {
+    "bundle": "grh_show_term",
+    "cli_allowlist": "tools/goldbach.py:489-493 (Main, Statements, Lib.*, New.* are treated like Mathlib)",
+    "guard_allowlist": ".github/scripts/outside-guard.mjs:171-172 (PROJECT_RE / BASE_ROOT_RE)",
+    "community_dependency_cap": ".github/scripts/outside-guard.mjs:170 (MAX_OUTSIDE = 16)"
+  }
+}
