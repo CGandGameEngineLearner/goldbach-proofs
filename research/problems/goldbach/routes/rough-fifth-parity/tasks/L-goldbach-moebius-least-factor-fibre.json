@@ -1,0 +1,19 @@
+{
+ "id": "L-goldbach-moebius-least-factor-fibre",
+ "statement": "∀ {N p s : ℕ}, s.Prime → (N - p).minFac = s → Squarefree (N - p) → ArithmeticFunction.moebius (N - p) = - ArithmeticFunction.moebius ((N - p) / s)",
+ "plain_statement": {
+  "zh": "最小素因子纤维上的 Möbius 化约",
+  "en": "Möbius reduction on a least-prime-factor fibre"
+ },
+ "imports": [],
+ "program": "correlation",
+ "brief": {
+  "zh": "待证；若成立，父题 L-goldbach-rough-mobius-least-factor-strip 的归约才能起步。写 N−p=s·b（s=minFac(N−p)）。平方自由排除 s∣b，故 μ(N−p)=−μ(b)，把纤维上的 Möbius 值降到商上。Mathlib 只有 Möbius 的乘性与 minFac 的基本性质，没有这条纤维化约；仓库已核验模块中也没有。下游：换元题 L-goldbach-least-factor-fibre-reindex 直接以它为前提。攻击切入口：minFac_dvd 给出 s∣N−p，再用 squarefree_iff_prime_squarefree 排除 s²∣N−p。",
+  "en": "To prove; if true, the reduction of the parent L-goldbach-rough-mobius-least-factor-strip can start. Write N−p=s·b with s=minFac(N−p). Squarefreeness excludes s∣b, hence μ(N−p)=−μ(b), reducing the fibre value to the cofactor. Mathlib has only the multiplicativity of μ and basic minFac facts; neither it nor the verified modules of this repository contain this fibre reduction. Downstream: L-goldbach-least-factor-fibre-reindex takes it as its premise. Attack route: minFac_dvd gives s∣N−p, and squarefree_iff_prime_squarefree rules out s²∣N−p."
+ },
+ "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8305",
+ "parallel": true,
+ "track": "rough-fifth-parity",
+ "role": "lemma",
+ "depends_on": []
+}

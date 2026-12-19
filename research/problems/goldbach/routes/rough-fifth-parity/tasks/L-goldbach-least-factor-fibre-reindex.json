@@ -1,0 +1,19 @@
+{
+ "id": "L-goldbach-least-factor-fibre-reindex",
+ "statement": "∀ (N s : ℕ) (A : Finset ℕ), s.Prime → (∀ p ∈ A, (N - p).minFac = s) → (∀ p ∈ A, Squarefree (N - p)) → (∀ p ∈ A, p < N) → ∑ p ∈ A, (ArithmeticFunction.moebius (N - p) : ℝ) = - ∑ b ∈ A.image (fun p => (N - p) / s), (ArithmeticFunction.moebius b : ℝ)",
+ "plain_statement": {
+  "zh": "最小素因子纤维上的 Möbius 和换元",
+  "en": "Reindexing a Möbius sum along a least-prime-factor fibre"
+ },
+ "imports": [],
+ "program": "correlation",
+ "brief": {
+  "zh": "待证；若成立，父题 L-goldbach-rough-mobius-least-factor-strip 的左边就从「按 p 求和」变成「按商 b 求和」，这是接上筛法估计的唯一入口——父题目前正卡在这里：它的冻结命题按 p 分层，而所有可用的上界筛都作用在 b 上。已有可复用输入：Mathlib 的 Möbius 乘性（isMultiplicative_moebius.map_mul_of_coprime）与 Finset.sum_image；仓库内无同类换元。攻击切入口：先证纤维上 μ(N−p)=−μ((N−p)/s)（本批另一题），再证 p↦(N−p)/s 在纤维上单射，最后用 sum_image 收口。",
+  "en": "To prove; if true, the left-hand side of the parent L-goldbach-rough-mobius-least-factor-strip changes from a sum over p into a sum over the cofactor b, the only entry point for a sieve estimate — the parent is currently blocked exactly here: its frozen statement is stratified by p while every available upper-bound sieve acts on b. Reusable inputs: multiplicativity of μ (isMultiplicative_moebius.map_mul_of_coprime) and Finset.sum_image; the repository has no such reindexing. Attack route: first the fibre identity μ(N−p)=−μ((N−p)/s), then injectivity of p↦(N−p)/s on the fibre, then sum_image."
+ },
+ "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8305",
+ "parallel": true,
+ "track": "rough-fifth-parity",
+ "role": "lemma",
+ "depends_on": []
+}
