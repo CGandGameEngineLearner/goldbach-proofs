@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "944da691d2d02f918c8112399310a7a406da20d1",
+  "request_id": "pan-even-product-20261217",
+  "parent": {
+    "id": "L-goldbach-frontier-pan-w1-pointwise-one-sided",
+    "statement_sha256": "e58772d58dfa8dedb1901328a3234b3d2ca9aff53099da085fe431c77cc8fddf"
+  },
+  "motivation": {
+    "zh": "单独控制 W1 双重和中乘积为偶数的部分，保留原有的截断与权重。",
+    "en": "Bound the even-product contribution to the W1 double sum with its original cutoff and weights."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-frontier-pan-even-product-bound",
+      "statement": "∀ K N : ℕ, 2 ≤ N → Even N →\n    |∑ k ∈ Finset.Icc 1 K, ∑ j ∈ Finset.Icc 1 ((N - 1) / k),\n      if Even (k * j) then\n        (ArithmeticFunction.moebius j : ℝ) * Real.log (j : ℝ) *\n          ArithmeticFunction.vonMangoldt (N - k * j)\n      else 0| ≤ 2 * Real.sqrt (N : ℝ) * (Real.log (N : ℝ)) ^ 2",
+      "plain_statement": {
+        "zh": "对任意自然数 K 和偶数 N ≥ 2，在 1 ≤ k ≤ K、1 ≤ j ≤ ⌊(N−1)/k⌋ 内，偶乘积 kj 对 Pan 和 T 的贡献的绝对值至多为 2√N(log N)²。",
+        "en": "For every natural K and even N ≥ 2, the contribution of even kj to the Pan sum T over 1 ≤ k ≤ K and 1 ≤ j ≤ ⌊(N−1)/k⌋ has absolute value at most 2√N(log N)²."
+      },
+      "brief": {
+        "zh": "单独控制 W1 双重和中乘积为偶数的部分，保留原有的截断与权重。",
+        "en": "Bound the even-product contribution to the W1 double sum with its original cutoff and weights."
+      },
+      "source": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/blob/main/lean/Goldbach/Unconditional/Core.lean",
+      "program": "analytic-goldbach-open-frontiers",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "analytic-goldbach-open-frontiers"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-frontier-pan-even-product-bound"
+      ],
+      "output": "L-goldbach-frontier-pan-w1-pointwise-one-sided",
+      "explanation": {
+        "zh": "该界控制偶乘积项。仍须在同一个固定参数和所有充分大的偶数上证明奇乘积部分的单侧估计。",
+        "en": "This bounds the even-product terms. A one-sided estimate for the odd-product terms with the same fixed parameter for all sufficiently large even targets remains open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "该界控制偶乘积项。仍须在同一个固定参数和所有充分大的偶数上证明奇乘积部分的单侧估计。",
+    "en": "This bounds the even-product terms. A one-sided estimate for the odd-product terms with the same fixed parameter for all sufficiently large even targets remains open."
+  }
+}
