@@ -1,0 +1,9 @@
+*.lean -text
+*.json -text
+*.txt -text
+*.py -text
+*.md -text
+*.sha256 -text
+lean-toolchain -text
+
+.gitattributes -text
