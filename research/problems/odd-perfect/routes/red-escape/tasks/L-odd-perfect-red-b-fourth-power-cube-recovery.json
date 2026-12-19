@@ -1,0 +1,24 @@
+{
+  "id": "L-odd-perfect-red-b-fourth-power-cube-recovery",
+  "statement": "(by\n  classical\n  exact\n    ∀ n a b c : ℕ, Odd n → n.Perfect →\n      a ∈ n.primeFactors → b ∈ n.primeFactors → c ∈ n.primeFactors →\n      a < b → b < c →\n      (∀ p ∈ n.primeFactors, p ≠ b → p ≠ c → p ≤ a) →\n      n.factorization a = 2 → n.factorization b = 2 → n.factorization c = 1 →\n      let t := n / (a^2*b^2*c)\n      let u := ∏ q ∈ t.primeFactors, q^(min 4 (t.factorization q))\n      t^2 > u^3 → c^5 < 2^7*a^2*b^2*u^7) → (by\n  classical\n  exact\n    ∀ n a b c : ℕ, Odd n → n.Perfect →\n      a ∈ n.primeFactors → b ∈ n.primeFactors → c ∈ n.primeFactors →\n      a < b → b < c →\n      (∀ p ∈ n.primeFactors, p ≠ b → p ≠ c → p ≤ a) →\n      n.factorization a = 2 → n.factorization b = 2 → n.factorization c = 1 →\n      let t := n / (a^2*b^2*c)\n      let u := ∏ q ∈ t.primeFactors, q^(min 4 (t.factorization q))\n      c^5 < 2^7*a^2*b^2*u^7)",
+  "plain_statement": {
+    "zh": "红队 B · 从立方余支接回四次截断预算",
+    "en": "Red B · Recover the fourth-power budget from the cube residual"
+  },
+  "brief": {
+    "zh": "以整条严格余支为前提。对所有自然数 n、a、b、c，设 n 是奇完全数，a<b<c 是 n 的三个最大素因子，在 n 中的指数依次为 2、2、1。令 t=n/(a²b²c)（自然数商），u=∏_{q∣t，q 为素数} q^min(4,v_q(t))。若 t²>u³，应用前提。若 t²≤u³，用 c¹⁵<2²¹(ab)⁶t¹⁴ 推出同一结论。由此对所有满足上述条件的 n、a、b、c 证明 c⁵<2⁷a²b²u⁷。",
+    "en": "Assume the full strict-residual proposition. For all natural numbers n, a, b and c, let n be odd perfect and let a<b<c be its three largest prime factors, with valuations in n of 2, 2 and 1 respectively. Set t=n/(a²b²c) using natural number division and u=∏_{q∣t, q prime} q^min(4,v_q(t)). For t²>u³ apply the premise. For t²≤u³ use c¹⁵<2²¹(ab)⁶t¹⁴ to derive the same bound. Thus c⁵<2⁷a²b²u⁷ for all n, a, b and c satisfying the stated hypotheses."
+  },
+  "source": "https://www.goldbach.tech/problems/odd-perfect/?lemma=L-odd-perfect-red-b-fourth-power-outside-budget",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-odd-perfect-red-b-euler-top-three-product"
+  ],
+  "role": "lemma",
+  "imports": [
+    "Conjectures.OddPerfect.RedBEulerTopThreeProduct",
+    "Conjectures.OddPerfect.RedBTopThreeSigmaAvoidingBranch"
+  ]
+}
