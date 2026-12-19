@@ -41,6 +41,11 @@ globs = ["Lib.+", "New.+", "Main", "Statements"]
 roots = ["Main", "Statements"]
 moreLeanArgs = ["--tstack=400000"]
 
+[[lean_lib]]
+name = "AnalyticNumberTheory"
+srcDir = "Migrated/lixiang90/AnalyticNumberTheory-Lean"
+roots = ["AnalyticNumberTheory.AnalyticTools.Summation.EulerMaclaurin", "AnalyticNumberTheory.AnalyticTools.Transforms"]
+
 [lean_lib.leanOptions]
 autoImplicit = false
 relaxedAutoImplicit = false
