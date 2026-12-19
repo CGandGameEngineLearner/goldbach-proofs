@@ -1,0 +1,10 @@
+import Erdos1087Equivalence
+
+#print axioms Erdos1087Scope.lower_from
+#print axioms Erdos1087Scope.upper_all
+#print axioms Erdos1087Scope.isosceles_extensions
+#print axioms Erdos1087Scope.degenerateCount_le_iso_disjoint
+#print axioms Erdos1087Scope.equal_distance_energy
+#print axioms Erdos1087Scope.disjointCount_nearly_cubic
+#print axioms Erdos1087Scope.frozen_iff_two_incidence_bounds
+#print axioms Erdos1087Scope.frozen_iff_isosceles
