@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-arc-major-sharp-slope",
+  "statement": "by\n  classical\n  exact let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0\n    let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\n    let S := fun (n : ℕ) (w : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (w k:ℂ)*E ((k:ℝ)*t))\n    let Q := fun n : ℕ => (Nat.log 2 (n+2))^2\n    let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}\n    let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t)\n    let major := fun n : ℕ => intervalIntegral (fun t => (arcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume\n    let C₀ : ℝ := ∏' p : ℕ, if Nat.Prime p ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    IsLUB {c : ℝ | ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → c * (n : ℝ) ≤ (major n).re} (2 * C₀)",
+  "plain_statement": {
+    "zh": "固定对数平方截断的主弧实部，对所有充分大偶数成立的统一线性下界系数的上确界恰为两倍孪生素数常数。",
+    "en": "For the fixed log-squared cutoff, the supremum of eventual uniform lower slopes for the real major-arc contribution on even targets is twice the twin-prime constant."
+  },
+  "brief": {
+    "zh": "沿用 ArcMajorFloor 的素数对数权、分母上限和弧宽。证明每个严格小于 2C₀ 的系数最终适用，并排除每个更大的系数。原题只要求某个正下界。本题可用于确定逐点次弧估计所需的余量，仍需独立的次弧控制和有效的有限段衔接。",
+    "en": "Keep the prime weights, denominator limit and widths of ArcMajorFloor. Establish every slope strictly below 2C₀ and rule out every larger one. The known result gives some positive slope. This sharpens the admissible signed minor-arc loss but supplies neither that estimate nor a finite cutoff."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Conjectures/Goldbach/ArcMajorFloor.lean",
+  "track": "arc-budget",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.ArcMajorFloor"
+  ],
+  "depends_on": [
+    "L-goldbach-arc-major-floor"
+  ],
+  "assumptions": []
+}
