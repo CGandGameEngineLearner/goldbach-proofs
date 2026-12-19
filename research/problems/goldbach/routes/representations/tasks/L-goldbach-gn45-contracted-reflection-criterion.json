@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-gn45-contracted-reflection-criterion",
+  "statement": "by\n  classical\n  exact\n    ∀ n : ℕ, 262144 ≤ n → Even n →\n      let k := Nat.log 2 n\n      let P := (Finset.range n).filter (fun p => 5 ≤ p ∧ Nat.Prime p)\n      let m := k/3\n      let r := fun p : ℕ => (P.filter (fun x => x < p)).card\n      let T := fun a b c d : Fin m => (((P.filter (fun p =>\n        n-p ∈ P ∧ r p % m = a.val ∧ r (n-p) % m = b.val ∧\n        p*m/n = c.val ∧ r p/m%m = d.val)).card):ℤ)\n      let C := fun (x : Fin m → ℚ) (a b : Fin m) =>\n      ∑ c : Fin m, ∑ d : Fin m, (T a b c d : ℚ) * x c\n    let V := fun (s : ℚ) (x : Fin m → ℚ) => ∀ c, x (Fin.rev c) = s * x c\n    let K := fun (s : ℚ) => ∀ x, V s x → C x = 0 → x = 0\n    let h := r (n / 2) % m\n    let E := fun (a b : Fin m) => if a.val = h ∧ b.val = h then (1 : ℚ) else 0\n    let hits := fun (s : ℚ) => ∃ x, V s x ∧ C x = E\n    (∀ x, C x = 0 → x = 0) ↔\n      K 1 ∧ K (-1) ∧ ¬ (hits 1 ∧ hits (-1))",
+  "plain_statement": {
+    "zh": "GN45 第一展开沿第四指标求和后，给出其有理列独立性的反射分解充要判据，保留中点素数对。",
+    "en": "Characterize rational column independence after summing the fourth index of the first GN45 flattening by reflection, retaining the midpoint prime pair."
+  },
+  "brief": {
+    "zh": "对每个不小于 262144 的偶数，令 C 为 GN45 第一展开在列权不依赖 d 时的作用。证明 C 单射当且仅当它在区间反射的偶、奇子空间上分别单射，且两个子空间的像不同时包含 E。E 仅在两个素数序号余数均为 r(n/2) mod m 的位置取 1，其余为 0。使用原题的向下取整分箱。",
+    "en": "For each even n at least 262144, let C act by the first GN45 flattening on column weights independent of d. Prove that C is injective iff its restrictions to the even and odd subspaces under bin reversal are injective and their images do not both contain E. This unit matrix entry has both indices equal to r(n/2) mod m. Keep the original floor bins."
+  },
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-gn45-prime-tensor-three-flattenings",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "track": "representations",
+  "role": "lemma",
+  "module": "Conjectures.Goldbach.Gn45ContractedReflectionCriterion",
+  "file": "lean/Conjectures/Goldbach/Gn45ContractedReflectionCriterion.lean"
+}
