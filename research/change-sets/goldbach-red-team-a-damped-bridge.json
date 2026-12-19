@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "26fd7c598d81c9d739285c93a7e487e9aa6a2631",
+  "request_id": "goldbach-red-team-a-damped-bridge",
+  "parent": {
+    "id": "L-goldbach-blue-dyadic-rough-damped-margin",
+    "statement_sha256": "a7492fe009764d33d4252c5473dec504b777a8a8d87b2943c028f6f235d6b332"
+  },
+  "motivation": {
+    "zh": "父题 L-goldbach-blue-dyadic-rough-damped-margin 要在候选集 C(N) = {p < N : p 素数, N < 3p < 2N, 1 < N−p, N < minFac(N−p)^5} 上证明阻尼矩下界 Σ_{p∈C} (−1/4)^Ω(N−p) ≤ −(1/64+δ)|C|。父题 depends_on 的三条（rough-fifth-mass / rough-fifth-square-error / rough-fifth-bridge）给出 |C| 的下界、平方因子误差与 Ω ≤ 4，但都不含阻尼矩 256·(−1/4)^Ω 与 |C|、λ_C、c₃、c₄ 之间的精确关系。本变更集把这一步拆成一条可单独核验的输入引理：在父题同一候选集（1 < N−p 且 N−p < minFac^5，故 Ω ∈ {1,2,3,4}）上，把阻尼矩精确写成总量、Liouville 符号和、三因子计数与四因子计数的线性组合；代入后父题目标等价于 2λ_C + 3c₃ − (3/4)c₄ ≤ (1 − 12.8δ)|C|，即把缺口精确钉在 λ_C 与 c₃ 上。",
+    "en": "The parent L-goldbach-blue-dyadic-rough-damped-margin must prove the damped-moment lower bound sum_{p in C} (-1/4)^Omega(N-p) <= -(1/64+delta)|C| on the candidate set C(N) = {p < N : p prime, N < 3p < 2N, 1 < N-p, N < minFac(N-p)^5}. The parent's three dependencies (rough-fifth-mass / rough-fifth-square-error / rough-fifth-bridge) supply the lower bound on |C|, the squarefree error and Omega <= 4, but none of them contains an exact relation between the damped moment 256*(-1/4)^Omega and |C|, lambda_C, c3, c4. This change set splits that step into one separately checkable input lemma: on the same candidate set as the parent (1 < N-p and N-p < minFac^5, hence Omega in {1,2,3,4}), it rewrites the damped moment exactly as a linear combination of total mass, the Liouville sum, the three-factor count and the four-factor count; after substitution the parent's target is equivalent to 2*lambda_C + 3*c3 - (3/4)*c4 <= (1 - 12.8*delta)|C|, which pins the remaining gap to lambda_C and c3."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-red-team-a-damped-bridge-identity",
+      "statement": "∀ (C : Finset ℕ) (N : ℕ), (∀ p ∈ C, 1 < N - p ∧ N - p < (N - p).minFac ^ 5) → (256 : ℝ) * (∑ p ∈ C, (-1/4 : ℝ) ^ (N - p).primeFactorsList.length) = -24 * (C.card : ℝ) + 40 * (∑ p ∈ C, (-1 : ℝ) ^ (N - p).primeFactorsList.length) + 60 * ((C.filter (fun p => (N - p).primeFactorsList.length = 3)).card : ℝ) - 15 * ((C.filter (fun p => (N - p).primeFactorsList.length = 4)).card : ℝ)",
+      "plain_statement": {
+        "zh": "红队 A · 五次根阻尼矩与 Liouville 的精确桥接恒等式",
+        "en": "Red A · Exact bridge identity between the fifth-root damped moment and Liouville"
+      },
+      "brief": {
+        "zh": "待证。在父题 L-goldbach-blue-dyadic-rough-damped-margin 的同一候选集上（1 < N−p 且 N−p < minFac⁵，故 Ω(N−p) ∈ {1,2,3,4}），把阻尼矩 256·(−1/4)^Ω 精确写成总量、Liouville 符号和、三因子计数与四因子计数的线性组合：256·Σ(−1/4)^Ω = −24|C| + 40λ_C + 60c₃ − 15c₄。逐项只需验证 Ω=1,2,3,4 四个值（系数 −64、+16、−4、+1），再对有限集求和；不依赖任何未证解析输入。代入父题目标 Σ(−1/4)^Ω ≤ −(1/64+δ)|C| 后，等价于 2λ_C + 3c₃ − (3/4)c₄ ≤ (1 − 12.8δ)|C|，即把父题的剩余缺口精确钉在 λ_C 与 c₃ 上。",
+        "en": "To prove. On the same candidate set as the parent L-goldbach-blue-dyadic-rough-damped-margin (1 < N-p and N-p < minFac^5, hence Omega(N-p) in {1,2,3,4}), rewrite the damped moment 256*(-1/4)^Omega exactly as a linear combination of total mass, the Liouville sum, the three-factor count and the four-factor count: 256*sum (-1/4)^Omega = -24|C| + 40*lambda_C + 60*c3 - 15*c4. Termwise only the four values Omega = 1,2,3,4 (coefficients -64, +16, -4, +1) need checking, then sum over the finite set; no unproved analytic input is used. Substituted into the parent's target sum (-1/4)^Omega <= -(1/64+delta)|C|, it is equivalent to 2*lambda_C + 3*c3 - (3/4)*c4 <= (1 - 12.8*delta)|C|, pinning the parent's remaining gap to lambda_C and c3."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-red-team-a-damped-bridge-identity"
+      ],
+      "output": "L-goldbach-blue-dyadic-rough-damped-margin",
+      "explanation": {
+        "zh": "本条输入形式化父题中「把阻尼矩读数换成已记录的统计量」这一步：在 Ω ∈ {1,2,3,4} 的候选集上，256·Σ(−1/4)^Ω = −24|C| + 40λ_C + 60c₃ − 15c₄。系数由 Ω=1,2,3,4 四值（−64、+16、−4、+1）逐一核对得到，再对有限集求和。父题代入后目标等价于 2λ_C + 3c₃ − (3/4)c₄ ≤ (1 − 12.8δ)|C|；阻尼矩的解析估计、δ > 0 的选取与 Buchstab 分解仍留在父题。",
+        "en": "This input formalises the step that turns the damped-moment reading into statistics the parent already records: on a candidate set with Omega in {1,2,3,4}, 256*sum (-1/4)^Omega = -24|C| + 40*lambda_C + 60*c3 - 15*c4. The coefficients come from checking the four values Omega = 1,2,3,4 (-64, +16, -4, +1) and then summing over the finite set. After substitution the parent's target is equivalent to 2*lambda_C + 3*c3 - (3/4)*c4 <= (1 - 12.8*delta)|C|; the analytic estimate of the damped moment, the choice of delta > 0 and the Buchstab decomposition stay in the parent."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "纯陈述输入引理，不依赖任何自定义定义；陈述可逐字冻结并独立机检。它只覆盖父题提示中初等的常数桥接一步，不降低父题本身的难度。",
+    "en": "A pure-statement input lemma with no custom definitions; its statement can be frozen verbatim and machine-checked independently. It covers only the elementary constant-bridge step in the parent's hint and does not lower the parent's own difficulty."
+  }
+}
