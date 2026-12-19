@@ -1,0 +1,18 @@
+{
+  "id": "L-no-three-in-line-quadratic-block-ceiling",
+  "statement": "by\n  classical\n  exact\n    ∀ m : ℕ, 0 < m → ∀ W : Fin m → Fin m → ℝ,\n    let ρ := fun x y : ℝ =>\n      ∑ i : Fin m, ∑ j : Fin m,\n        if (i.val : ℝ)/m ≤ x ∧ x < ((i.val : ℝ)+1)/m ∧\n           (j.val : ℝ)/m ≤ y ∧ y < ((j.val : ℝ)+1)/m\n        then W i j else (0 : ℝ)\n    let chord := fun x y a b : ℝ =>\n      ∫ t in (-1 : ℝ)..1,\n        if (1-x)^2 + (1-y)^2 ≤ (1-(x+a*t))^2 + (1-(y+b*t))^2\n        then ρ (x+a*t) (y+b*t) else 0\n    let J := fun x y : ℝ =>\n      ∫ u in (-1 : ℝ)..1, (chord x y 1 u)^2 + (chord x y u 1)^2\n    (∀ i j, 0 ≤ W i j) →\n    (∀ i, ∑ j, W i j ≤ 2*(m:ℝ)) →\n    (∀ j, ∑ i, W i j ≤ 2*(m:ℝ)) →\n    (∀ x ∈ Set.Icc (0:ℝ) 1, ∀ y ∈ Set.Icc (0:ℝ) 1, 3 * J x y ≤ Real.pi^2) →\n    20 * (∑ i, ∑ j, W i j) < 33 * (m:ℝ)^2",
+  "plain_statement": {
+    "zh": "任意阶非负实方阵的每行、每列平均值均至多为 2。若二次波前遮挡积分在单位正方形的每一点满足 3J/π² ≤ 1，能否证明全表平均值严格小于 1.65？",
+    "en": "Let every row and column of a nonnegative real square array have mean at most 2. If the quadratic wavefront has 3J/π² ≤ 1 at every point of the unit square, must the mean of the whole array be strictly below 1.65?"
+  },
+  "brief": {
+    "zh": "J 的定义与本路线的存在性问题相同。此处允许不对称方阵，且不对斜线额外设限。问题考察固定二次顺序在所有根点都满足风险界时能否逼近密度 2。结论只限制这套充分条件，不能当作一般无三点共线点集的上界。参考 conic_weaver 关于扫描终点约束及固定顺序的讨论。",
+    "en": "Use the same J as in the existence question. The array need not be symmetric, and no separate diagonal caps are imposed. This asks how close the fixed quadratic order can get to density 2 under a pointwise risk constraint. The conclusion would bound this criterion only. It would not bound arbitrary no-three-in-line sets. See the discussion by conic_weaver of terminal constraints and fixed clocks."
+  },
+  "source": "https://rstation.ai/problems/no_three_in_line/papers/136",
+  "program": "correlation",
+  "imports": [],
+  "depends_on": [],
+  "parallel": true,
+  "challenge_only": true
+}
