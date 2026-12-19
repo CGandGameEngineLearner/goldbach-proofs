@@ -1,0 +1,37 @@
+name = "RSBounds"
+packagesDir = "../../../.lake/packages"
+defaultTargets = ["RSBounds"]
+
+# Vendored 4.36-compatible RSBounds/Moebius003 closure.  The upstream package
+# remains at Garald1/RSBounds; this directory is pinned to the source commit
+# recorded in README.md.  TernaryGoldbach and GRH are the already-migrated
+# packages in this repository.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[require]]
+name = "TernaryGoldbach"
+path = "../../calr3/ternary-goldbach"
+
+[[require]]
+name = "GRH"
+path = "../../lsernau/grh-lean/grh_show_term"
+
+[[lean_lib]]
+name = "RSBounds"
+globs = ["RSBoundsPort.+"]
+roots = ["RSBounds.Moebius003.Complete", "RSBoundsPort.CoprimeMoebiusLogBound"]
+
+[[lean_lib]]
+name = "RSBoundsZeta"
+srcDir = "vendor/rh100"
+globs = [
+  "Zeta23.+",
+  "ZetaLean.+",
+  "RHHeight.+",
+  "RHHeight100.+",
+  "HardyFirstZero.+",
+  "HardyTenZeros.+",
+]
