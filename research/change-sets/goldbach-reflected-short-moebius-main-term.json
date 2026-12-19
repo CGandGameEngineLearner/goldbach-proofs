@@ -8,8 +8,8 @@
     "statement_sha256": "25d2db57abf19c9c99ee2b17457ff1ac9f8184e907d7e3fcde9144ceef166e4c"
   },
   "motivation": {
-    "zh": "在反射除数精确拆分中取 η(p) = log p（p ≤ n−2），其余为零。短除数部分按互素剩余类分组后，以 n/φ(d) 为基准，主项为 n 倍的 H1 加权和。单独登记这一严格下界便于核验符号、归一化与整数截断。",
-    "en": "In the exact reflected-divisor split take η(p) = log p for p ≤ n−2 and zero otherwise. Grouping the short divisors by reduced residue classes and using n/φ(d) as the reference weight gives n times the H1 sum. A separate bound makes its sign, normalization and integer cutoff independently checkable."
+    "zh": "在反射除数精确拆分中，对 p < n 且 gcd(p,n) = 1 的素数，在 p ≤ n−2 时取 η(p) = log p，其余取零。短除数部分按互素剩余类分组后，以 n/φ(d) 为基准，主项为 n 倍的 H1 加权和。单独登记这一严格下界便于核验符号、归一化与整数截断。",
+    "en": "In the exact reflected-divisor split, restrict to primes p < n coprime to n. Set η(p) = log p for p ≤ n−2 and zero otherwise. Grouping the short divisors by reduced residue classes and using n/φ(d) as the reference weight gives n times the H1 sum. A separate bound makes its sign, normalization and integer cutoff independently checkable."
   },
   "tasks": [
     {
@@ -46,6 +46,6 @@
   ],
   "route_note": {
     "zh": "本题沿用 Left to Solve 中 nisbenz 的 H1 命题，来源为 weishuyue 的独立 Lean 4.33.1 归档。研究台仍需独立核验。同余类误差、长除数项、去除高次素数幂和小范围验证均超出本题。",
-    "en": "The statement comes from the H1 reduction by nisbenz at Left to Solve. The source is the independent Lean 4.33.1 archive by weishuyue. Desk verification is pending. The progression error, long divisors, removal of higher prime powers and small inputs lie outside this task."
+    "en": "The statement comes from the H1 reduction by nisbenz at Left to Solve. The source is the independent Lean 4.33.1 archive by weishuyue. Independent verification by the desk is still required. The progression error, long divisors, removal of higher prime powers and small inputs lie outside this task."
   }
 }
