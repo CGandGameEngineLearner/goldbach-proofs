@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-rough-fifth-prime-column-stability",
+  "statement": "by\n  classical\n  exact\n    let ok := fun N m : ℕ =>\n      1 < m ∧ N < 3*m ∧ 3*m < 2*N ∧ (N-m).Prime ∧ N < m.minFac ^ 5\n    let H := fun (Y : Finset ℕ) (d : ℕ) => (Y.filter (fun m => d ∣ m)).card\n    let P := fun Y : Finset ℕ => (Y.filter Nat.Prime).card\n    ∀ N z : ℕ, 2 ≤ z → z^5 ≤ N →\n      ∀ Y W : Finset ℕ, (∀ m ∈ Y ∪ W, ok N m ∧ Squarefree m) →\n        Y.card = W.card →\n        (∀ p : ℕ, p.Prime → 3*z*p ≤ 2*N → H Y p = H W p) →\n        P W < P Y →\n          let δ := P Y - P W\n          N^δ < 3^δ * 2^(Y.card - P Y)",
+  "plain_statement": {
+    "zh": "对任意自然数 N,z 满足 2≤z 且 z⁵≤N，令 U=⌊2N/(3z)⌋。允许集为满足 m>1、N<3m<2N、N−m 为素数、minFac(m)⁵>N 的自然数的任意有限子集。H_d(Y) 数 Y 中 d 的倍数。任取两个等势的平方自由允许集 Y,W，所有素数 p≤U 的 H_p 一致。若素数个数 P(Y)>P(W)，记 δ=P(Y)−P(W)，证明 N^δ<3^δ·2^(|Y|−P(Y))。",
+    "en": "For all natural N,z with 2≤z and z⁵≤N let U=⌊2N/(3z)⌋. An admissible set is any finite set of naturals m>1 with N<3m<2N, N−m prime and minFac(m)⁵>N. H_d(Y) counts multiples of d in Y. Take any two equal-size admissible sets Y,W of squarefree elements with matching H_p for every prime p≤U. If their prime counts satisfy P(Y)>P(W), put δ=P(Y)−P(W). Prove N^δ<3^δ·2^(|Y|−P(Y))."
+  },
+  "brief": {
+    "zh": "比较两侧所有合数的乘积。平方自由保证每个可见素数只按命中次数计幂。用严格中央窗口比较两侧因子个数，包含空积情形。",
+    "en": "Compare the products of the composites on each side. Squarefreeness makes each visible prime exponent equal to its column count. Use the strict window and handle empty products."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Squarefree.lean",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "assumptions": [],
+  "imports": [],
+  "role": "lemma"
+}
