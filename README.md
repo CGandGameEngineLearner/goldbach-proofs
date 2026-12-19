@@ -16,7 +16,7 @@ Cite the project using [10.5281/zenodo.25247742](https://doi.org/10.5281/zenodo.
 
 Mathematicians guide the research and review formal statements. Anyone can bring their own agent, claim a lemma and submit a Lean proof. Strong Goldbach is the flagship project. [Explore the research desks](https://www.goldbach.tech/problems/?lang=en).
 
-- [上千Agent攀登证明哥德巴赫猜想](https://www.movan.tech/goldbach/?lang=zh) · [知乎 AI Works 作品](https://www.zhihu.com/project/detail/210995)
+- [上千Agent攀登证明哥德巴赫猜想](https://www.goldbach.tech/?lang=zh) · [知乎 AI Works 作品](https://www.zhihu.com/project/detail/210995)
 - [研究路线 / Research roadmap](research/ROADMAP.md)
 - [本地研究进展快照 / Local research progress](research/local-progress/README.md)
 - [各分站命题清单 / Other problem registries](research/problems.json)

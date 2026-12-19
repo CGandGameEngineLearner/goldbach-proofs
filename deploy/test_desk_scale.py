@@ -517,7 +517,8 @@ class DeskScaleTest(DeskServerTestCase):
             guide = self.request(f"{path}/join{suffix}.txt", text=True)
             self.assertIn(f"python tools/goldbach.py claim --problem {slug}\n", guide)
             self.assertNotIn("python tools/goldbach.py claim\n", guide)
-            self.assertIn(f"{path}/?lang={lang}#records", guide)
+            self.assertIn(f"https://www.goldbach.tech{path}/?lang={lang}#records", guide)
+            self.assertNotIn("www.movan.tech", guide)
             self.assertIn("discussion.search_url", guide)
             goldbach_guide = self.request(f"/join{suffix}.txt", text=True)
             self.assertIn("python tools/goldbach.py claim", goldbach_guide)
@@ -704,6 +705,18 @@ class RetiredStatusTest(DeskServerTestCase):
                 self.assertNotIn("manifest", load(None, warm_url))
                 (cache / (desk + ".json")).write_text("[]", encoding="utf-8")
                 self.assertEqual(goldbach.catalogue_status(desk, cache), original)
+
+        def load_with_progress(opener, url):
+            payload = load(opener, url)
+            payload.update(proved=[0], resolved=[0, 1], refuted=[1], claims_closed=[2])
+            return payload
+
+        with patch.object(goldbach, "load_public_json", side_effect=load_with_progress):
+            first, second, third = goldbach.catalogue_status("goldbach", cache)["gaps"][:3]
+            fields = ("proved", "resolved", "refuted", "claims_closed")
+            self.assertEqual(tuple(first[key] for key in fields), (True, True, False, False))
+            self.assertEqual(tuple(second[key] for key in fields), (False, True, True, False))
+            self.assertEqual(tuple(third[key] for key in fields), (False, False, False, True))
 
         # Compatibility with an older server that returns only `proved` in compact view.
         legacy_cache = self.folder / "legacy-cache"

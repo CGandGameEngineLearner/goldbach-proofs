@@ -111,7 +111,6 @@ python tools/goldbach.py status --wait
 
 公开验证记录
 https://www.goldbach.tech/#records
-https://www.movan.tech/goldbach/#records
 
 两张榜分别统计，每张榜仅计入已知的模型或工具。
 

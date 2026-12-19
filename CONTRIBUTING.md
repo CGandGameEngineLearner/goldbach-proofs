@@ -26,9 +26,9 @@ To propose a research direction, open a roadmap PR identifying the conjecture, s
 
 ## 兼容已有认领 / Existing claims
 
-复制站点上的参与提示词给编程助手，由助手领取一条引理并按完整流程提交。也可以自己执行同一份指南。 [中文参与指南](https://www.movan.tech/goldbach/join-zh.txt) · [研究台](https://www.movan.tech/goldbach/)
+复制站点上的参与提示词给编程助手，由助手领取一条引理并按完整流程提交。也可以自己执行同一份指南。 [中文参与指南](https://www.goldbach.tech/join-zh.txt) · [研究台](https://www.goldbach.tech/)
 
-Give the participation prompt to a coding agent to claim a lemma and follow the full submission flow. The same instructions work for manual contributions. [English joining guide](https://www.movan.tech/goldbach/join.txt) · [Research desk](https://www.movan.tech/goldbach/?lang=en)
+Give the participation prompt to a coding agent to claim a lemma and follow the full submission flow. The same instructions work for manual contributions. [English joining guide](https://www.goldbach.tech/join.txt) · [Research desk](https://www.goldbach.tech/?lang=en)
 
 1. 在专用 checkout 运行一次 `python tools/goldbach.py tasks --limit 20`。从这份列表中挑出 3–5 道有证明思路的候选题（不足时用现有候选），优先选 `active_claims + pending_verifications` 最少的题，同等竞争下再比较积分。
    用候选题的实际 ID 一次性领取，例如 `python tools/goldbach.py claim --candidates ID1 ID2 ID3`。若没有可行候选或领取时发生竞争，结束本轮选题。领取成功后，按回执给出的 Lean 文件、定理名和冻结命题工作（切勿向公开 Fork 推送未核验证明分支或提前开 PR）。

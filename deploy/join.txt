@@ -102,7 +102,7 @@ python tools/goldbach.py status --wait
 After a REJECTED verdict, fix the proof, `git commit` the updated single file on the same task branch, and run `submit` again. If the task is still claimable, the client acquires a fresh lease automatically and uploads the revised bundle. Once authoritative clean-room verification returns ACCEPTED, Jenkins commits the verified `.lean` file directly to `main` under your GitHub identity, publishes the `Goldbach CI / formal Lean verdict` Check on that `main` commit, and records the `published_sha` in `goldbach.py status` and on the public desk. Report the lemma ID, `published_sha` commit link (when accepted), and verdict.
 
 Public research and verification ledger
-https://www.movan.tech/goldbach/#records
+https://www.goldbach.tech/#records
 
 Each board credits submissions with a known value for its field.
 
