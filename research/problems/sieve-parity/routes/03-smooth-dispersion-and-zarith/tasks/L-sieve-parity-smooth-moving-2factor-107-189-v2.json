@@ -1,0 +1,27 @@
+{
+  "id": "L-sieve-parity-smooth-moving-2factor-107-189-v2",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-sieve-parity-hecke-mobius-splitting-and-squaring",
+    "L-sieve-parity-oldform-gram-spectral-floor",
+    "L-sieve-parity-kuznetsov-geometric-second-moment"
+  ],
+  "imports": [
+    "Conjectures.SieveParity.HeckeMobiusSplittingAndSquaring",
+    "Conjectures.SieveParity.OldformGramSpectralFloor",
+    "Conjectures.SieveParity.KuznetsovGeometricSecondMoment"
+  ],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/SmoothMovingHeckeShift.lean",
+  "statement": "letI := Classical.propDecidable; ∀ (ε A : ℝ), 0 < ε → 0 < A → ∃ (η C x0 : ℝ), 0 < η ∧ 0 < C ∧ Real.exp 2 ≤ x0 ∧ ∀ (x : ℝ), x0 ≤ x → ∀ (a : ℕ), 1 ≤ a → (a : ℝ) ≤ x → (∀ p ∈ a.primeFactors, (p : ℝ) ≤ x ^ η) → ∀ (Q : ℝ) (lam : ℕ → ℝ), 1 ≤ Q → Q ≤ x ^ ((107 : ℝ) / 189 - ε) → (∀ (D₁ D₂ : ℝ), 1 ≤ D₁ → 1 ≤ D₂ → D₁ * D₂ = Q → ∃ (α β : ℕ → ℝ), (∀ d : ℕ, |α d| ≤ 1) ∧ (∀ d : ℕ, |β d| ≤ 1) ∧ (∀ d : ℕ, D₁ < (d : ℝ) → α d = 0) ∧ (∀ d : ℕ, D₂ < (d : ℝ) → β d = 0) ∧ (∀ q : ℕ, 1 ≤ q → lam q = ∑ d ∈ q.divisors, α d * β (q / d))) → |∑ q ∈ Finset.Icc 1 ⌊Q⌋₊, if Nat.Coprime q a then lam q * ((∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % q = a % q), ArithmeticFunction.vonMangoldt n) - x / (Nat.totient q : ℝ)) else 0| ≤ C * x / (Real.log x) ^ A",
+  "plain_statement": {
+    "zh": "主目标（世界纪录 1，v2 修正版）· 无条件光滑移动余数 2-因子良可分素数分布水平 θ = 107/189",
+    "en": "Target (Record 1, v2) · Unconditional smooth-moving 2-factor well-factorable prime level θ = 107/189"
+  },
+  "brief": {
+    "zh": "修正版主目标（替代已停发且因量词退化为带绝对值 Elliott–Halberstam 猜想的 L-sieve-parity-smooth-moving-2factor-107-189）：按 Iwaniec / BFI / ABL 标准定义陈述 2-因子良可分权 `lam`（对任意 `D₁, D₂ ≥ 1, D₁ D₂ = Q` 均可写成支撑在 `[1, D₁]` 与 `[1, D₂]` 上的 1-有界卷积 `α * β`），针对一切光滑移动余数 `1 ≤ a ≤ x, P⁺(a) ≤ x^η` 将素数分布水平推至 `107/189 ≈ 0.566138`，严格超越 Assing–Blomer–Li (2021) `249/448` 与 Zhu (2026) `505/896`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块。",
+    "en": "Repaired flagship target superseding L-sieve-parity-smooth-moving-2factor-107-189 (whose top-level universal quantification over D₁, D₂, α, β collapsed at D₁ = 1, a = 1 to the open Elliott–Halberstam conjecture with absolute values). Uses the standard Iwaniec/BFI/ABL definition of a 2-factor well-factorable weight `lam` of level `Q ≤ x^(107/189 - ε)` (for every `D₁, D₂ ≥ 1` with `D₁ * D₂ = Q`, `lam = α * β` with 1-bounded `α, β` supported on `[1, D₁]` and `[1, D₂]`) for smooth moving shifts `1 ≤ a ≤ x, P⁺(a) ≤ x^η`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top."
+  }
+}

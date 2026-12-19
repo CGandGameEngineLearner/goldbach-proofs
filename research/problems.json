@@ -59225,9 +59225,21 @@
             "route_source": "03-smooth-dispersion-and-zarith"
           },
           {
+            "id": "L-sieve-parity-smooth-moving-2factor-107-189-v2",
+            "zh": "主目标（世界纪录 1，v2 修正版）· 无条件光滑移动余数 2-因子良可分素数分布水平 θ = 107/189",
+            "en": "Target (Record 1, v2) · Unconditional smooth-moving 2-factor well-factorable prime level θ = 107/189",
+            "route_source": "03-smooth-dispersion-and-zarith"
+          },
+          {
             "id": "L-sieve-parity-smooth-moving-2factor-107-189",
             "zh": "主目标（世界纪录 1）· 无条件光滑移动余数 2-因子良可分素数分布水平 θ = 107/189",
             "en": "Target (Record 1) · Unconditional smooth-moving 2-factor well-factorable prime level θ = 107/189",
+            "route_source": "03-smooth-dispersion-and-zarith"
+          },
+          {
+            "id": "L-sieve-parity-smooth-moving-twf-139-228-v2",
+            "zh": "主目标（世界纪录 4，v2 修正版）· 无条件光滑移动余数三可分素数分布水平 θ = 139/228",
+            "en": "Target (Record 4, v2) · Unconditional smooth-moving triply well-factorable prime level θ = 139/228",
             "route_source": "03-smooth-dispersion-and-zarith"
           },
           {
@@ -59559,6 +59571,37 @@
         "route_source": "03-smooth-dispersion-and-zarith"
       },
       {
+        "id": "L-sieve-parity-smooth-moving-2factor-107-189-v2",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-sieve-parity-hecke-mobius-splitting-and-squaring",
+          "L-sieve-parity-oldform-gram-spectral-floor",
+          "L-sieve-parity-kuznetsov-geometric-second-moment"
+        ],
+        "imports": [
+          "Conjectures.SieveParity.HeckeMobiusSplittingAndSquaring",
+          "Conjectures.SieveParity.OldformGramSpectralFloor",
+          "Conjectures.SieveParity.KuznetsovGeometricSecondMoment"
+        ],
+        "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/SmoothMovingHeckeShift.lean",
+        "statement": "letI := Classical.propDecidable; ∀ (ε A : ℝ), 0 < ε → 0 < A → ∃ (η C x0 : ℝ), 0 < η ∧ 0 < C ∧ Real.exp 2 ≤ x0 ∧ ∀ (x : ℝ), x0 ≤ x → ∀ (a : ℕ), 1 ≤ a → (a : ℝ) ≤ x → (∀ p ∈ a.primeFactors, (p : ℝ) ≤ x ^ η) → ∀ (Q : ℝ) (lam : ℕ → ℝ), 1 ≤ Q → Q ≤ x ^ ((107 : ℝ) / 189 - ε) → (∀ (D₁ D₂ : ℝ), 1 ≤ D₁ → 1 ≤ D₂ → D₁ * D₂ = Q → ∃ (α β : ℕ → ℝ), (∀ d : ℕ, |α d| ≤ 1) ∧ (∀ d : ℕ, |β d| ≤ 1) ∧ (∀ d : ℕ, D₁ < (d : ℝ) → α d = 0) ∧ (∀ d : ℕ, D₂ < (d : ℝ) → β d = 0) ∧ (∀ q : ℕ, 1 ≤ q → lam q = ∑ d ∈ q.divisors, α d * β (q / d))) → |∑ q ∈ Finset.Icc 1 ⌊Q⌋₊, if Nat.Coprime q a then lam q * ((∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % q = a % q), ArithmeticFunction.vonMangoldt n) - x / (Nat.totient q : ℝ)) else 0| ≤ C * x / (Real.log x) ^ A",
+        "plain_statement": {
+          "zh": "主目标（世界纪录 1，v2 修正版）· 无条件光滑移动余数 2-因子良可分素数分布水平 θ = 107/189",
+          "en": "Target (Record 1, v2) · Unconditional smooth-moving 2-factor well-factorable prime level θ = 107/189"
+        },
+        "brief": {
+          "zh": "修正版主目标（替代已停发且因量词退化为带绝对值 Elliott–Halberstam 猜想的 L-sieve-parity-smooth-moving-2factor-107-189）：按 Iwaniec / BFI / ABL 标准定义陈述 2-因子良可分权 `lam`（对任意 `D₁, D₂ ≥ 1, D₁ D₂ = Q` 均可写成支撑在 `[1, D₁]` 与 `[1, D₂]` 上的 1-有界卷积 `α * β`），针对一切光滑移动余数 `1 ≤ a ≤ x, P⁺(a) ≤ x^η` 将素数分布水平推至 `107/189 ≈ 0.566138`，严格超越 Assing–Blomer–Li (2021) `249/448` 与 Zhu (2026) `505/896`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块。",
+          "en": "Repaired flagship target superseding L-sieve-parity-smooth-moving-2factor-107-189 (whose top-level universal quantification over D₁, D₂, α, β collapsed at D₁ = 1, a = 1 to the open Elliott–Halberstam conjecture with absolute values). Uses the standard Iwaniec/BFI/ABL definition of a 2-factor well-factorable weight `lam` of level `Q ≤ x^(107/189 - ε)` (for every `D₁, D₂ ≥ 1` with `D₁ * D₂ = Q`, `lam = α * β` with 1-bounded `α, β` supported on `[1, D₁]` and `[1, D₂]`) for smooth moving shifts `1 ≤ a ≤ x, P⁺(a) ≤ x^η`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top."
+        },
+        "module": "Conjectures.SieveParity.SmoothMoving2factor107Part189V2",
+        "file": "lean/Conjectures/SieveParity/SmoothMoving2factor107Part189V2.lean",
+        "track": "03-smooth-dispersion-and-zarith",
+        "route_source": "03-smooth-dispersion-and-zarith"
+      },
+      {
         "id": "L-sieve-parity-smooth-moving-2factor-107-189",
         "program": "correlation",
         "role": "target",
@@ -59581,11 +59624,37 @@
           "en": "Target (Record 1) · Unconditional smooth-moving 2-factor well-factorable prime level θ = 107/189"
         },
         "brief": {
-          "zh": "核心无条件主目标：针对一切光滑移动余数 `1 ≤ a ≤ x, P⁺(a) ≤ x^η`（含 `2^k`、素数幂与素数阶乘），将 2-因子良可分素数分布水平推至 `107/189 ≈ 0.566138`，严格超越 Assing–Blomer–Li (2021) 的 `249/448 = 0.5558` 与 Zhu (2026) Mixed-Hecke 的 `505/896 = 0.5636`（且仅需同行评议 ABL 基底）。思路：按 `a' ≥ q_*²` 与 `q_* ≤ a' < q_*²` 两类套用上游 5 行「除数 Hecke 平方四阶矩」（`UniversalDivisorHeckeSquaring.lean` + `SmoothMovingHeckeShift.lean`），结合本台已拆的 Hecke 裂分、旧形式 Gram 收缩与 Kuznetsov 几何边，代入 ABL (2021) 色散框架即得。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
-          "en": "Unconditional flagship target: establishes 2-factor well-factorable level of distribution `107/189 ≈ 0.566138` for all smooth moving shifts `1 ≤ a ≤ x, P⁺(a) ≤ x^η` (covering `2^k`, prime powers, and primorials), strictly beating Assing–Blomer–Li (2021, `249/448`) and Zhu (2026, `505/896`) on a pure peer-reviewed ABL base. Attack: combine our 5-line divisor Hecke-squaring fourth moment (`UniversalDivisorHeckeSquaring.lean` & `SmoothMovingHeckeShift.lean`) with Route 2's Hecke splitting, oldform Gram floor, and Kuznetsov geometric envelope. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+          "zh": "核心无条件主目标：针对一切光滑移动余数 `1 ≤ a ≤ x, P⁺(a) ≤ x^η`（含 `2^k`、素数幂与素数阶乘），将 2-因子良可分素数分布水平推至 `107/189 ≈ 0.566138`，严格超越 Assing–Blomer–Li (2021) 的 `249/448 = 0.5558` 与 Zhu (2026) Mixed-Hecke 的 `505/896 = 0.5636`（且仅需同行评议 ABL 基底）。思路：按 `a' ≥ q_*²` 与 `q_* ≤ a' < q_*²` 两类套用上游 5 行「除数 Hecke 平方四阶矩」（`UniversalDivisorHeckeSquaring.lean` + `SmoothMovingHeckeShift.lean`），结合本台已拆的 Hecke 裂分、旧形式 Gram 收缩与 Kuznetsov 几何边，代入 ABL (2021) 色散框架即得。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。 [已停止派发：原冻结题面对 D₁, D₂, α, β 全称量化，取 a = 1, D₁ = 1, D₂ = x^(107/189 - ε), α = 1, β(q) = sgn(E(x; q, 1)) 后退化为带绝对值的 Elliott–Halberstam 猜想。按 Iwaniec 2-因子良可分定义修正的版本请改做 L-sieve-parity-smooth-moving-2factor-107-189-v2。]",
+          "en": "Unconditional flagship target: establishes 2-factor well-factorable level of distribution `107/189 ≈ 0.566138` for all smooth moving shifts `1 ≤ a ≤ x, P⁺(a) ≤ x^η` (covering `2^k`, prime powers, and primorials), strictly beating Assing–Blomer–Li (2021, `249/448`) and Zhu (2026, `505/896`) on a pure peer-reviewed ABL base. Attack: combine our 5-line divisor Hecke-squaring fourth moment (`UniversalDivisorHeckeSquaring.lean` & `SmoothMovingHeckeShift.lean`) with Route 2's Hecke splitting, oldform Gram floor, and Kuznetsov geometric envelope. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules). [Claims closed: universally quantifying D₁, D₂, α, β allows specializing a = 1, D₁ = 1, D₂ = x^(107/189 - ε), α = 1, β(q) = sgn(E(x; q, 1)), collapsing to the open Elliott–Halberstam conjecture with absolute values. For the repaired well-factorable statement, work on L-sieve-parity-smooth-moving-2factor-107-189-v2.]"
         },
+        "claims_closed": true,
         "file": "lean/Conjectures/SieveParity/SmoothMoving2factor107Part189.lean",
         "module": "Conjectures.SieveParity.SmoothMoving2factor107Part189",
+        "track": "03-smooth-dispersion-and-zarith",
+        "route_source": "03-smooth-dispersion-and-zarith"
+      },
+      {
+        "id": "L-sieve-parity-smooth-moving-twf-139-228-v2",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-sieve-parity-smooth-moving-2factor-107-189-v2"
+        ],
+        "imports": [],
+        "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/SmoothMovingHeckeShift.lean",
+        "statement": "letI := Classical.propDecidable; ∀ (ε A : ℝ), 0 < ε → 0 < A → ∃ (η C x0 : ℝ), 0 < η ∧ 0 < C ∧ Real.exp 2 ≤ x0 ∧ ∀ (x : ℝ), x0 ≤ x → ∀ (a : ℕ), 1 ≤ a → (a : ℝ) ≤ x → (∀ p ∈ a.primeFactors, (p : ℝ) ≤ x ^ η) → ∀ (Q : ℝ) (lam : ℕ → ℝ), 1 ≤ Q → Q ≤ x ^ ((139 : ℝ) / 228 - ε) → (∀ (D₁ D₂ D₃ : ℝ), 1 ≤ D₁ → 1 ≤ D₂ → 1 ≤ D₃ → D₁ * D₂ * D₃ = Q → ∃ (α β γ : ℕ → ℝ), (∀ d : ℕ, |α d| ≤ 1) ∧ (∀ d : ℕ, |β d| ≤ 1) ∧ (∀ d : ℕ, |γ d| ≤ 1) ∧ (∀ d : ℕ, D₁ < (d : ℝ) → α d = 0) ∧ (∀ d : ℕ, D₂ < (d : ℝ) → β d = 0) ∧ (∀ d : ℕ, D₃ < (d : ℝ) → γ d = 0) ∧ (∀ q : ℕ, 1 ≤ q → lam q = ∑ d ∈ q.divisors, α d * (∑ e ∈ (q / d).divisors, β e * γ ((q / d) / e)))) → |∑ q ∈ Finset.Icc 1 ⌊Q⌋₊, if Nat.Coprime q a then lam q * ((∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % q = a % q), ArithmeticFunction.vonMangoldt n) - x / (Nat.totient q : ℝ)) else 0| ≤ C * x / (Real.log x) ^ A",
+        "plain_statement": {
+          "zh": "主目标（世界纪录 4，v2 修正版）· 无条件光滑移动余数三可分素数分布水平 θ = 139/228",
+          "en": "Target (Record 4, v2) · Unconditional smooth-moving triply well-factorable prime level θ = 139/228"
+        },
+        "brief": {
+          "zh": "修正版主目标（替代已停发且因量词退化为带绝对值 Elliott–Halberstam 猜想的 L-sieve-parity-smooth-moving-twf-139-228）：按 Maynard (2025) / Lichtman (2023) 标准定义陈述三可分权 `lam`（对任意 `D₁, D₂, D₃ ≥ 1, D₁ D₂ D₃ = Q` 均可写成支撑在 `[1, D₁], [1, D₂], [1, D₃]` 上的 1-有界三重卷积 `α * β * γ`），针对一切光滑移动余数 `1 ≤ a ≤ x, P⁺(a) ≤ x^η` 将素数分布水平推进至 `139/228 ≈ 0.609649`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块。",
+          "en": "Repaired flagship target superseding L-sieve-parity-smooth-moving-twf-139-228 (whose top-level universal quantification over D₁, D₂, D₃, α, β, γ collapsed at D₁ = D₂ = 1, a = 1 to the open Elliott–Halberstam conjecture with absolute values). Uses the standard Maynard (2025) / Lichtman (2023) definition of a triply well-factorable weight `lam` of level `Q ≤ x^(139/228 - ε)` (for every `D₁, D₂, D₃ ≥ 1` with `D₁ * D₂ * D₃ = Q`, `lam = α * β * γ` with 1-bounded `α, β, γ` supported on `[1, D₁], [1, D₂], [1, D₃]`) for smooth moving shifts `1 ≤ a ≤ x, P⁺(a) ≤ x^η`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top."
+        },
+        "module": "Conjectures.SieveParity.SmoothMovingTwf139Part228V2",
+        "file": "lean/Conjectures/SieveParity/SmoothMovingTwf139Part228V2.lean",
         "track": "03-smooth-dispersion-and-zarith",
         "route_source": "03-smooth-dispersion-and-zarith"
       },
@@ -59606,9 +59675,10 @@
           "en": "Target (Record 4) · Unconditional smooth-moving triply well-factorable prime level θ = 139/228"
         },
         "brief": {
-          "zh": "核心无条件主目标：针对一切光滑移动余数 `1 ≤ a ≤ x, P⁺(a) ≤ x^η`，将三可分素数分布水平推进至 `139/228 ≈ 0.609649`，严格超越 Maynard (2025) `3/5 = 0.6000`、Lichtman (2023) `153/256 = 0.5977` 与 Zhu (2026) `233/384 = 0.6068`，在 `2^k` 上直接导出无条件哥德巴赫上界 `r₂(2^k) ≤ 3.28732 HL`、陈氏常数 `1.6742` 与粗糙度 `0.2717`。思路：将 5 行除数 Hecke 平方四阶矩与上游已形式化多面体 `smooth_moving_twf_139_228_q1` 接入 Lichtman Prop 5.2（阿基米德上限 `66/107` 保留正余量 `175/24396`）。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
-          "en": "Unconditional flagship target: establishes triply well-factorable level `139/228 ≈ 0.609649` for all smooth moving shifts `1 ≤ a ≤ x, P⁺(a) ≤ x^η`, strictly surpassing Maynard (2025, `3/5`), Lichtman (2023, `153/256`), and Zhu (2026, `233/384`), yielding `r₂(2^k) ≤ 3.28732 HL`, `C_Chen = 1.6742`, and roughness `0.2717`. Attack: pair the 5-line divisor Hecke-squaring fourth moment with the formalized polytope `smooth_moving_twf_139_228_q1` inside Lichtman Prop 5.2. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+          "zh": "核心无条件主目标：针对一切光滑移动余数 `1 ≤ a ≤ x, P⁺(a) ≤ x^η`，将三可分素数分布水平推进至 `139/228 ≈ 0.609649`，严格超越 Maynard (2025) `3/5 = 0.6000`、Lichtman (2023) `153/256 = 0.5977` 与 Zhu (2026) `233/384 = 0.6068`，在 `2^k` 上直接导出无条件哥德巴赫上界 `r₂(2^k) ≤ 3.28732 HL`、陈氏常数 `1.6742` 与粗糙度 `0.2717`。思路：将 5 行除数 Hecke 平方四阶矩与上游已形式化多面体 `smooth_moving_twf_139_228_q1` 接入 Lichtman Prop 5.2（阿基米德上限 `66/107` 保留正余量 `175/24396`）。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。 [已停止派发：原冻结题面对 D₁, D₂, D₃, α, β, γ 全称量化，取 a = 1, D₁ = D₂ = 1, D₃ = x^(139/228 - ε), α = β = 1, γ(q) = sgn(E(x; q, 1)) 后退化为带绝对值的 Elliott–Halberstam 猜想。按三可分定义修正的版本请改做 L-sieve-parity-smooth-moving-twf-139-228-v2。]",
+          "en": "Unconditional flagship target: establishes triply well-factorable level `139/228 ≈ 0.609649` for all smooth moving shifts `1 ≤ a ≤ x, P⁺(a) ≤ x^η`, strictly surpassing Maynard (2025, `3/5`), Lichtman (2023, `153/256`), and Zhu (2026, `233/384`), yielding `r₂(2^k) ≤ 3.28732 HL`, `C_Chen = 1.6742`, and roughness `0.2717`. Attack: pair the 5-line divisor Hecke-squaring fourth moment with the formalized polytope `smooth_moving_twf_139_228_q1` inside Lichtman Prop 5.2. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules). [Claims closed: universally quantifying D₁, D₂, D₃, α, β, γ allows specializing a = 1, D₁ = D₂ = 1, D₃ = x^(139/228 - ε), α = β = 1, γ(q) = sgn(E(x; q, 1)), collapsing to the open Elliott–Halberstam conjecture with absolute values. For the repaired triply well-factorable statement, work on L-sieve-parity-smooth-moving-twf-139-228-v2.]"
         },
+        "claims_closed": true,
         "file": "lean/Conjectures/SieveParity/SmoothMovingTwf139Part228.lean",
         "module": "Conjectures.SieveParity.SmoothMovingTwf139Part228",
         "track": "03-smooth-dispersion-and-zarith",
