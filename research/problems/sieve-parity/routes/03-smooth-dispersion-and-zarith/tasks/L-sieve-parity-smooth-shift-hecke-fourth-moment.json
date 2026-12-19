@@ -1,0 +1,23 @@
+{
+  "id": "L-sieve-parity-smooth-shift-hecke-fourth-moment",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-sieve-parity-hecke-mobius-splitting-and-squaring"
+  ],
+  "imports": [
+    "Conjectures.SieveParity.HeckeMobiusSplittingAndSquaring"
+  ],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/UniversalDivisorHeckeSquaring.lean",
+  "statement": "letI := Classical.propDecidable; ∀ (ι : Type) (I : Finset ι) (ω : ι → ℝ) (lam : ι → ℕ → ℂ) (χ : ℕ → ℂ) (q_star y a : ℕ) (θ C_rp K : ℝ), 1 ≤ q_star → 2 ≤ y → 1 ≤ a → (∀ p ∈ a.primeFactors, p ≤ y) → 0 ≤ θ → 1 ≤ C_rp → 0 ≤ K → (∀ n : ℕ, ‖χ n‖ ≤ 1) → (∀ f ∈ I, 0 ≤ ω f) → (∀ f ∈ I, lam f 1 = 1 ∧ χ 1 = 1 ∧ (∀ m n : ℕ, 1 ≤ m → 1 ≤ n → χ (m * n) = χ m * χ n) ∧ (∀ m n : ℕ, 1 ≤ m → 1 ≤ n → Nat.Coprime m n → lam f (m * n) = lam f m * lam f n) ∧ (∀ p r : ℕ, p.Prime → lam f (p ^ (r + 2)) = lam f p * lam f (p ^ (r + 1)) - χ p * lam f (p ^ r))) → (∀ f ∈ I, ∀ n : ℕ, 1 ≤ n → ‖lam f n‖ ≤ C_rp * (n : ℝ) ^ θ) → (∀ m : ℕ, 1 ≤ m → (m : ℝ) ≤ (q_star : ℝ) ^ 2 → ∑ f ∈ I, ω f * ‖lam f m‖ ^ 2 ≤ K) → ((∑ f ∈ I, ω f * ‖lam f a‖ ^ 4 ≤ C_rp ^ 6 * ((Nat.divisors a).card : ℝ) ^ 4 * K * max ((a : ℝ) ^ (2 * θ)) ((y : ℝ) ^ (2 * θ) * ((a : ℝ) / (q_star : ℝ)) ^ (4 * θ))) ∧ (Squarefree a → ∑ f ∈ I, ω f * ‖lam f a‖ ^ 4 ≤ C_rp ^ 6 * K * max ((a : ℝ) ^ (2 * θ)) ((y : ℝ) ^ (2 * θ) * ((a : ℝ) / (q_star : ℝ)) ^ (4 * θ))))",
+  "plain_statement": {
+    "zh": "光滑移动余数处 Hecke 特征值四阶矩的统一定量包络（含素数幂余数与级 ≥ √a 区域）",
+    "en": "Uniform quantitative envelope for the fourth moment of Hecke eigenvalues at a smooth moving residue (including prime-power shifts and the level ≥ √a regime)"
+  },
+  "brief": {
+    "zh": "无条件纯 Mathlib 谱估计（仅以 Ramanujan–Petersson 界与固定级二阶矩为显式前提）。色散法把移动余数 a 送进 Kuznetsov 谱侧后，需要控制 Σ_f ω_f|λ_f(a)|⁴；Assing–Blomer–Li (2021) 定理 2.3 正是用 a^{2θ} 与 Σ_{n''∣a^∞}(n'')^{2θ} 吸收这一项。本题对 y-光滑余数给出统一定量包络：Σ_f ω_f|λ_f(a)|⁴ ≤ C_rp⁶·τ(a)⁴·K·max(a^{2θ}, y^{2θ}(a/q_*)^{4θ})，无平方因子时去掉 τ(a)⁴；它同时覆盖上游工具包未覆盖的两种情形：(i) a ≤ q_*²（级高于余数平方根）直接用 a 处二阶矩得 C_rp²a^{2θ}K；(ii) a > q_*² 的素数幂余数 2^k。攻击方法：a > q_*² 时用贪心光滑除数引理取 d∣a、q_*²/y < d ≤ q_*²，b = a/d；再把已证 Hecke 乘法关系 λ(d/g)λ(b/g) = Σ_{h:g∣h∣(d,b)}χ(h/g)λ(db/h²) 看作除数格上的三角方程组并求逆，得到一般 gcd 的 Möbius–Hecke 裂分 λ(db) = Σ_{h∣(d,b)}μ(h)χ(h)λ(d/h)λ(b/h)（这一步去掉已证引理的 Squarefree 假设，是素数幂余数能处理的关键）；然后用幂平均 (Σx_i)⁴ ≤ n³Σx_i⁴、对 d/h ≤ q_*² 用固定级二阶矩、对 b/h 用 Ramanujan–Petersson 界，最后用 d > q_*²/y 把 d^{2θ}b^{4θ} 折成 y^{2θ}(a/q_*)^{4θ}。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Unconditional pure-Mathlib spectral estimate (with the Ramanujan–Petersson bound and the fixed-level second moment as explicit hypotheses). Once the dispersion method pushes the moving residue a into the Kuznetsov spectral side, one must control Σ_f ω_f|λ_f(a)|⁴; Assing–Blomer–Li (2021), Theorem 2.3 absorbs exactly this term through a^{2θ} and Σ_{n''∣a^∞}(n'')^{2θ}. This task proves the uniform quantitative envelope Σ_f ω_f|λ_f(a)|⁴ ≤ C_rp⁶·τ(a)⁴·K·max(a^{2θ}, y^{2θ}(a/q_*)^{4θ}) for every y-smooth residue a, with τ(a)⁴ removed when a is squarefree; it covers two regimes the upstream toolkit does not: (i) a ≤ q_*² (level above the square root of the shift), where the second moment at a gives C_rp²a^{2θ}K directly; (ii) prime-power residues 2^k with a > q_*². Attack: for a > q_*² take the greedy smooth divisor d∣a with q_*²/y < d ≤ q_*² and put b = a/d; treat the verified Hecke multiplication relation λ(d/g)λ(b/g) = Σ_{h:g∣h∣(d,b)}χ(h/g)λ(db/h²) as a triangular system on the divisor lattice and invert it, obtaining the general-gcd Möbius–Hecke splitting λ(db) = Σ_{h∣(d,b)}μ(h)χ(h)λ(d/h)λ(b/h) (this removes the Squarefree hypothesis of the verified lemma and is what makes prime-power residues tractable); then apply the power mean (Σx_i)⁴ ≤ n³Σx_i⁴, the fixed-level second moment at d/h ≤ q_*², and the Ramanujan–Petersson bound at b/h, and finally convert d^{2θ}b^{4θ} into y^{2θ}(a/q_*)^{4θ} using d > q_*²/y. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "L-sieve-parity-z9-square-root-truncation",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-sieve-parity-z9-unconditional-type1-clearance"
+  ],
+  "imports": [
+    "Conjectures.SieveParity.Z9UnconditionalType1Clearance"
+  ],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_z9_typeI_clearance.py",
+  "statement": "letI := Classical.propDecidable; ∀ (δ A C_coef : ℝ) (k : ℕ), 0 < δ → δ < 1 / 2 → 0 < A → 0 ≤ C_coef → ∃ K N0 : ℝ, 0 < K ∧ Real.exp 2 ≤ N0 ∧ ∀ (N M L : ℕ) (c : ℕ → ℝ), Even N → N0 ≤ (N : ℝ) → (N : ℝ) ^ δ ≤ (M : ℝ) → (N : ℝ) ^ δ ≤ (L : ℝ) → (M : ℝ) * (L : ℝ) ≤ (N : ℝ) / 4 → (∀ r : ℕ, 1 ≤ r → |c r| ≤ ((Nat.divisors r).card : ℝ) ^ k * (Real.log (N : ℝ)) ^ C_coef) → let D : ℕ := ⌊Real.sqrt ((M * L : ℕ) : ℝ)⌋₊; let A_D (m n : ℕ) : ℝ := ∑ r ∈ (Finset.Icc 1 D).filter (fun r => r ∣ (N - m * n)), c r; let μM : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), ∑ n ∈ Finset.Ioc L (2 * L), A_D m n) / ((M * L : ℕ) : ℝ); let muN (n : ℕ) : ℝ := (ArithmeticFunction.moebius n : ℝ); let colMean (n : ℕ) : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), A_D m n) / (M : ℝ); let rowMean (m : ℕ) : ℝ := (∑ n ∈ Finset.Ioc L (2 * L), A_D m n) / (L : ℝ); (∑ m ∈ Finset.Ioc M (2 * M), (∑ n ∈ Finset.Ioc L (2 * L), (A_D m n - rowMean m - colMean n + μM) * muN n) ^ 2) / (M : ℝ) ≤ K * ((L : ℝ) ^ 2) / (Real.log (N : ℝ)) ^ A",
+  "plain_statement": {
+    "zh": "无条件全偶数双大筛 Type-I 双中心方差清零推进至精确平方根截断 D = ⌊√(ML)⌋₊",
+    "en": "Unconditional all-even double-large-sieve Type-I doubly-centered variance clearance pushed to the exact square-root truncation D = ⌊√(ML)⌋₊"
+  },
+  "brief": {
+    "zh": "待证。已核验的 L-sieve-parity-z9-unconditional-type1-clearance 把截断取为 D=⌊√(ML)/(log N)^B⌋₊（B 由定理存在性给出）；本题要求同一双中心化行和方差界在精确平方根截断 D=⌊√(ML)⌋₊ 上成立，不再依赖任何对数折损。这不是参数替换：Z9 的 B 是存在量词，故 Z9 只覆盖 [1, √(ML)/(log N)^B]，本题覆盖 [1, √(ML)] 并严格蕴含 Z9。完成后 N−mn=r s 中「两因子都超过截断」的纯 Type-II 壳被压缩到恰好平衡壳 r,s∈(√(ML), N/√(ML))。审核（检索日期 2026-12-07）：公开侧最接近的是分布水平文献 Maynard Memoirs AMS 1543 (2025) 的 3/5、Lichtman arXiv:2309.08522 的 66/107、Assing–Blomer–Li Adv. Math. 393 (2021) 定理 2.1 的 Q≤x^{1/2+δ}、Maynard arXiv:2006.06572 的 x^{1/2+δ}；但它们是素数在算术级数中的一阶矩/均值，本题是单个固定偶数上反射除数矩阵的二阶矩，二者不同轴、互不推出，因此不声称严格强于这些分布水平结果；候选的新增内容是在 Z9 的同一形式下把除数截断推到精确平方根。启发式核验：行和涨落约 √L·√(Σ_{r≤D} c(r)²/r)，方差约 L(log N)^{2C} log D ≪ L²/(log N)^A（因 L≥N^δ）。思路：把 A_D 按 r 的二进尺度分块，m 方向完备化后调用已核验 L-sieve-parity-kloosterman-general-weil-bound，再对 r 用 L-sieve-parity-kuznetsov-geometric-second-moment 求二阶矩；gcd(r,N)>1 沿用 Z9 已验证的 (a,b,t,P) 精确分层；大筛的 Q² 项在 D=√(ML) 时与盒面积同阶，必须换色散或对另一盒变量再作一次大筛。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Open. The verified L-sieve-parity-z9-unconditional-type1-clearance truncates at D=⌊√(ML)/(log N)^B⌋₊ with B existentially supplied by the theorem; this task demands the same doubly-centered row-sum variance bound at the exact square-root truncation D=⌊√(ML)⌋₊ with no logarithmic loss. This is not a parameter substitution: B is existential in Z9, so Z9 only covers [1, √(ML)/(log N)^B], while this covers [1, √(ML)] and strictly implies Z9. Once proved, the pure Type-II shell where both factors of N−mn=r s exceed the truncation collapses to the balanced shell r,s∈(√(ML), N/√(ML)). Audit (searched 2026-12-07): the closest public results are the level-of-distribution papers Maynard Memoirs AMS 1543 (2025, 3/5), Lichtman arXiv:2309.08522 (66/107), Assing–Blomer–Li Adv. Math. 393 (2021) Theorem 2.1 (Q≤x^{1/2+δ}) and Maynard arXiv:2006.06572 (x^{1/2+δ}); those are first-moment/mean statements about primes in progressions, whereas this is a second moment of a reflected divisor matrix at a single even target, so the two axes are not comparable and no strict improvement over those levels is claimed. The new content is the exact square-root truncation in Z9's own variance language. Heuristic check: the row-sum fluctuation is about √L·√(Σ_{r≤D} c(r)²/r), giving variance ≈ L(log N)^{2C} log D ≪ L²/(log N)^A since L≥N^δ. Attack: split A_D dyadically in r, complete in m and apply the verified L-sieve-parity-kloosterman-general-weil-bound, then take a second moment over r via L-sieve-parity-kuznetsov-geometric-second-moment; reuse Z9's verified exact (a,b,t,P) stratification for gcd(r,N)>1. At D=√(ML) the large sieve's Q² term matches the box area, so dispersion or a second large sieve in the other box variable is required. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "problem": "sieve-parity",
+  "base_revision": "dec6411cfd6ef2a8a04a925a3191cff6dcc5ab2e",
+  "request_id": "parity-type2-and-capacity-20261207",
+  "parent": {
+    "id": "L-sieve-parity-u4-beurling-capacity-obstruction",
+    "statement_sha256": "5562b549a1c75afabec00031eae710be01666342342b782b96d11072e8c05a5a"
+  },
+  "motivation": {
+    "zh": "为单点奇偶障碍补上可检验的冻结锚点：Z9 清零 Type-I 之后剩下的纯 Type-II 硬核（不截断反射 Liouville/Möbius 矩阵的双中心化行和方差，弱的对数节省版与强的平方根量级版）、把 Z9 的除数截断推到精确平方根，以及容量方向在现有假设下真正可证的两个命题（反射小素因子稀缺与交换规模阈值）。这些都是独立命题，不是父题的归约输入。",
+    "en": "Add checkable frozen anchors for the single-target parity obstruction: the pure Type-II core left after Z9 clears Type-I (the doubly-centered row-sum variance of the untruncated reflected Liouville/Möbius matrix, in a logarithmic-saving and a square-root-scale version), Z9's divisor truncation pushed to the exact square root, and two propositions genuinely provable from the present hypotheses on the capacity side (reflected small-factor scarcity and the swap-size threshold). These are standalone propositions, not reduction inputs to the parent."
+  },
+  "tasks": [
+    {
+      "id": "L-sieve-parity-type2-core-variance-log",
+      "statement": "letI := Classical.propDecidable; ∀ (δ A : ℝ), 0 < δ → δ < 1 / 2 → 0 < A → ∃ K N0 : ℝ, 0 < K ∧ Real.exp 2 ≤ N0 ∧ ∀ (N M L : ℕ) (isLiouville : Bool), Even N → N0 ≤ (N : ℝ) → (N : ℝ) ^ δ ≤ (M : ℝ) → (N : ℝ) ^ δ ≤ (L : ℝ) → (M : ℝ) * (L : ℝ) ≤ (N : ℝ) / 4 → let G (m n : ℕ) : ℝ := if isLiouville then (ArithmeticFunction.liouville (N - m * n) : ℝ) else (ArithmeticFunction.moebius (N - m * n) : ℝ); let μM : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), ∑ n ∈ Finset.Ioc L (2 * L), G m n) / ((M * L : ℕ) : ℝ); let muN (n : ℕ) : ℝ := (ArithmeticFunction.moebius n : ℝ); let colMean (n : ℕ) : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), G m n) / (M : ℝ); let rowMean (m : ℕ) : ℝ := (∑ n ∈ Finset.Ioc L (2 * L), G m n) / (L : ℝ); (∑ m ∈ Finset.Ioc M (2 * M), (∑ n ∈ Finset.Ioc L (2 * L), (G m n - rowMean m - colMean n + μM) * muN n) ^ 2) / (M : ℝ) ≤ K * ((L : ℝ) ^ 2) / (Real.log (N : ℝ)) ^ A",
+      "plain_statement": {
+        "zh": "纯 Type-II 硬核 · 无条件单点不截断反射 Liouville/Möbius 矩阵的双中心化行和方差清零（对数节省）",
+        "en": "Pure Type-II core · Unconditional single-target clearance of the doubly-centered row-sum variance for the untruncated reflected Liouville/Möbius matrix (logarithmic saving)"
+      },
+      "brief": {
+        "zh": "待证。把已核验 L-sieve-parity-z9-unconditional-type1-clearance 的截断除数矩阵 A_D(m,n)=Σ_{r≤D, r∣N−mn} c(r) 换成不截断的反射权 G(m,n)=λ(N−mn)（isLiouville=false 时为 μ(N−mn)），其余逐字照抄：对任意固定 0<δ<1/2 与 A>0，存在 K、N0 使一切大偶数 N 与一切 M,L≥N^δ、ML≤N/4 的盒，双中心化、μ(n) 加权的行和方差 ≤ K L²/(log N)^A（平凡界为 L²）。这就是本台 brief 所说「彻底清零 Type-I，只留 6 变量纯 Type-II 硬核」的第一个冻结形式；平方根量级的更强版本是 L-sieve-parity-type2-core-variance-sqrt。审核（检索日期 2026-12-07）：最接近的公开结果为 Lichtman arXiv:2611.28392 定理 1（固定移位 n+1、一阶矩、对 n≤x 平均、节省 1−ε）与 Tao–Teräväinen arXiv:2512.01739（乘法函数二点相关的一般定量估计）；二者均不含单点 N、反射变量 N−mn、双线性盒与二阶矩，故无公开定理可给出本题。由本题对行和用 Cauchy–Schwarz 可得单点反射双线性型 |Σ_m Σ_n (λ(N−mn) − 中心化) μ(n)| ≪ ML/(log N)^{A/2}，对任意 A 成立。思路：用 λ(u)=Σ_{d²∣u} μ(u/d²) 把大平方因子归入 Z9 已清零的截断范围、小平方因子归入稀疏范围；对 n 方向作 Poisson 完备化把 r∣N−mn 化为 n≡N m^{-1} (mod r)，m 方向出现 e(−hN m^{-1}/r) 相位，调用已核验的 L-sieve-parity-kloosterman-general-weil-bound 与 L-sieve-parity-kuznetsov-geometric-second-moment；先攻 (m,N)=(n,N)=1 的子盒。数值上可在素数阶乘 N 上检验 gcd(m,N) 是否诱导非随机聚集以决定是否需要互素假设。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Open. Replace the truncated divisor matrix A_D(m,n)=Σ_{r≤D, r∣N−mn} c(r) of the verified L-sieve-parity-z9-unconditional-type1-clearance by the untruncated reflected weight G(m,n)=λ(N−mn) (μ(N−mn) when isLiouville=false), keeping everything else verbatim: for every fixed 0<δ<1/2 and A>0 there are K, N0 such that for every large even N and every box M,L≥N^δ, ML≤N/4, the doubly-centered, μ(n)-weighted row-sum variance is ≤ K L²/(log N)^A (trivial bound L²). This is the first frozen form of the desk's phrase 'Type-I is cleared, only the 6-variable pure Type-II core remains'; the stronger square-root-scale version is L-sieve-parity-type2-core-variance-sqrt. Audit (searched 2026-12-07): the closest public results are Lichtman arXiv:2611.28392 Theorem 1 (fixed shift n+1, first moment, averaged over n≤x, saving 1−ε) and Tao–Teräväinen arXiv:2512.01739 (general quantitative two-point correlation estimate); neither contains a single target N, the reflected argument N−mn, a bilinear box, or a second moment, so no public theorem gives this statement. Cauchy–Schwarz on the row sums yields the single-target reflected bilinear bound |Σ_m Σ_n (λ(N−mn) − centering) μ(n)| ≪ ML/(log N)^{A/2} for arbitrary A. Attack: expand λ(u)=Σ_{d²∣u} μ(u/d²) so that large square factors fall into Z9's cleared range; Poisson-complete in n to turn r∣N−mn into n≡N m^{-1} (mod r), producing the phase e(−hN m^{-1}/r) in m, then invoke the verified L-sieve-parity-kloosterman-general-weil-bound and L-sieve-parity-kuznetsov-geometric-second-moment; start with the (m,N)=(n,N)=1 sub-box. Numerically test primorial N for gcd(m,N)-driven clustering. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://arxiv.org/abs/2611.28392",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-sieve-parity-z9-unconditional-type1-clearance"
+      ],
+      "route": "04-type1-clearance-and-capacity"
+    },
+    {
+      "id": "L-sieve-parity-type2-core-variance-sqrt",
+      "statement": "letI := Classical.propDecidable; ∃ K C N0 : ℝ, 0 < K ∧ 0 ≤ C ∧ Real.exp 2 ≤ N0 ∧ ∀ (δ : ℝ), 0 < δ → δ < 1 / 2 → ∀ (N M L : ℕ) (isLiouville : Bool), Even N → N0 ≤ (N : ℝ) → (N : ℝ) ^ δ ≤ (M : ℝ) → (N : ℝ) ^ δ ≤ (L : ℝ) → (M : ℝ) * (L : ℝ) ≤ (N : ℝ) / 4 → let G (m n : ℕ) : ℝ := if isLiouville then (ArithmeticFunction.liouville (N - m * n) : ℝ) else (ArithmeticFunction.moebius (N - m * n) : ℝ); let μM : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), ∑ n ∈ Finset.Ioc L (2 * L), G m n) / ((M * L : ℕ) : ℝ); let muN (n : ℕ) : ℝ := (ArithmeticFunction.moebius n : ℝ); let colMean (n : ℕ) : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), G m n) / (M : ℝ); let rowMean (m : ℕ) : ℝ := (∑ n ∈ Finset.Ioc L (2 * L), G m n) / (L : ℝ); (∑ m ∈ Finset.Ioc M (2 * M), (∑ n ∈ Finset.Ioc L (2 * L), (G m n - rowMean m - colMean n + μM) * muN n) ^ 2) / (M : ℝ) ≤ K * (L : ℝ) * (Real.log (N : ℝ)) ^ C",
+      "plain_statement": {
+        "zh": "纯 Type-II 硬核 · 无条件单点不截断反射 Liouville/Möbius 矩阵的双中心化行和方差的平方根量级界",
+        "en": "Pure Type-II core · Unconditional square-root-scale bound for the doubly-centered row-sum variance of the untruncated reflected Liouville/Möbius matrix"
+      },
+      "brief": {
+        "zh": "待证。设 G(m,n)=λ(N−mn)（isLiouville=false 时为 μ(N−mn)）。存在绝对常数 K、C 与 N0，使对任意 δ∈(0,1/2)、任意大偶数 N≥N0 与任意 M,L≥N^δ、ML≤N/4 的盒，双中心化、μ(n) 加权的行和方差满足 (1/M)Σ_{m∈(M,2M]} (Σ_{n∈(L,2L]} (G−rowMean−colMean+μM) μ(n))² ≤ K·L·(log N)^C。平凡界是 L²；本命题要求平方根量级（方差与 L 同阶），这是 Z9 清零 Type-I 之后剩下的「6 变量纯 Type-II 硬核」的真正锚点；对数节省的弱版本是 L-sieve-parity-type2-core-variance-log。数值检验（出题时在 N≤7.2×10⁵、M=L≈N^{0.3}–N^{0.4} 上计算）：方差/L 稳定在 0.5–0.7，与平方根量级一致，未见随 N 增长的趋势。审核（检索日期 2026-12-07）：最接近的公开结果是 Lichtman arXiv:2611.28392 定理 1（固定移位 n+1、一阶矩、对 n≤x 平均、节省 1−ε）与 Tao–Teräväinen arXiv:2512.01739（乘法函数二点相关的一般定量估计）；二者都不含单点 N、反射变量 N−mn、双线性盒与对 m 的二阶矩，且都只给对数节省。已知的二点相关估计配合 Mertens 型界可给出对数节省版本；要从 L²/(log N)^A 降到 L·(log N)^C，必须在 (n₁,n₂) 的求和里取得新的抵消，这正是奇偶障碍的核心。思路：展开平方得到 Σ_{n₁,n₂} μ(n₁)μ(n₂) Σ_m λ(N−mn₁)λ(N−mn₂) 型的四点相关；行均项需要 Halász 型界 Σ_n λ(N−mn) ≪ L/(log L)^c；先攻 (m,N)=(n,N)=1 的子盒。数值上可在素数阶乘 N 上检验 gcd(m,N) 是否诱导非随机聚集，以决定是否需要互素假设。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Open. Let G(m,n)=λ(N−mn) (μ(N−mn) when isLiouville=false). There are absolute constants K, C and N0 such that for every δ∈(0,1/2), every large even N≥N0 and every box M,L≥N^δ, ML≤N/4, the doubly-centered, μ(n)-weighted row-sum variance satisfies (1/M)Σ_{m∈(M,2M]} (Σ_{n∈(L,2L]} (G−rowMean−colMean+μM) μ(n))² ≤ K·L·(log N)^C. The trivial bound is L²; the task asks for the square-root scale (variance of order L), which is the genuine anchor of the '6-variable pure Type-II core' left after Z9 clears Type-I; the logarithmic-saving version is L-sieve-parity-type2-core-variance-log. Numerical check (run when the task was drafted, N≤7.2×10^5, M=L≈N^{0.3}–N^{0.4}): variance/L stays between 0.5 and 0.7, consistent with the square-root scale and with no growth in N. Audit (searched 2026-12-07): the closest public results are Lichtman arXiv:2611.28392 Theorem 1 (fixed shift n+1, first moment, averaged over n≤x, saving 1−ε) and Tao–Teräväinen arXiv:2512.01739 (general quantitative two-point correlation estimate); neither contains a single target N, the reflected argument N−mn, a bilinear box, or a second moment over m, and both give only logarithmic savings. Known two-point correlation estimates together with Mertens-type bounds give the logarithmic-saving version; passing from L²/(log N)^A to L·(log N)^C requires new cancellation in the (n₁,n₂) sum, which is the heart of the parity obstruction. Attack: expand the square into a four-point correlation Σ_{n₁,n₂} μ(n₁)μ(n₂) Σ_m λ(N−mn₁)λ(N−mn₂); the row-mean term needs a Halász-type bound Σ_n λ(N−mn) ≪ L/(log L)^c; start with the (m,N)=(n,N)=1 sub-box. Numerically test primorial N for gcd(m,N)-driven clustering before adding a coprimality hypothesis. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://arxiv.org/abs/2512.01739",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-sieve-parity-z9-unconditional-type1-clearance"
+      ],
+      "route": "04-type1-clearance-and-capacity"
+    },
+    {
+      "id": "L-sieve-parity-z9-square-root-truncation",
+      "statement": "letI := Classical.propDecidable; ∀ (δ A C_coef : ℝ) (k : ℕ), 0 < δ → δ < 1 / 2 → 0 < A → 0 ≤ C_coef → ∃ K N0 : ℝ, 0 < K ∧ Real.exp 2 ≤ N0 ∧ ∀ (N M L : ℕ) (c : ℕ → ℝ), Even N → N0 ≤ (N : ℝ) → (N : ℝ) ^ δ ≤ (M : ℝ) → (N : ℝ) ^ δ ≤ (L : ℝ) → (M : ℝ) * (L : ℝ) ≤ (N : ℝ) / 4 → (∀ r : ℕ, 1 ≤ r → |c r| ≤ ((Nat.divisors r).card : ℝ) ^ k * (Real.log (N : ℝ)) ^ C_coef) → let D : ℕ := ⌊Real.sqrt ((M * L : ℕ) : ℝ)⌋₊; let A_D (m n : ℕ) : ℝ := ∑ r ∈ (Finset.Icc 1 D).filter (fun r => r ∣ (N - m * n)), c r; let μM : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), ∑ n ∈ Finset.Ioc L (2 * L), A_D m n) / ((M * L : ℕ) : ℝ); let muN (n : ℕ) : ℝ := (ArithmeticFunction.moebius n : ℝ); let colMean (n : ℕ) : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), A_D m n) / (M : ℝ); let rowMean (m : ℕ) : ℝ := (∑ n ∈ Finset.Ioc L (2 * L), A_D m n) / (L : ℝ); (∑ m ∈ Finset.Ioc M (2 * M), (∑ n ∈ Finset.Ioc L (2 * L), (A_D m n - rowMean m - colMean n + μM) * muN n) ^ 2) / (M : ℝ) ≤ K * ((L : ℝ) ^ 2) / (Real.log (N : ℝ)) ^ A",
+      "plain_statement": {
+        "zh": "无条件全偶数双大筛 Type-I 双中心方差清零推进至精确平方根截断 D = ⌊√(ML)⌋₊",
+        "en": "Unconditional all-even double-large-sieve Type-I doubly-centered variance clearance pushed to the exact square-root truncation D = ⌊√(ML)⌋₊"
+      },
+      "brief": {
+        "zh": "待证。已核验的 L-sieve-parity-z9-unconditional-type1-clearance 把截断取为 D=⌊√(ML)/(log N)^B⌋₊（B 由定理存在性给出）；本题要求同一双中心化行和方差界在精确平方根截断 D=⌊√(ML)⌋₊ 上成立，不再依赖任何对数折损。这不是参数替换：Z9 的 B 是存在量词，故 Z9 只覆盖 [1, √(ML)/(log N)^B]，本题覆盖 [1, √(ML)] 并严格蕴含 Z9。完成后 N−mn=r s 中「两因子都超过截断」的纯 Type-II 壳被压缩到恰好平衡壳 r,s∈(√(ML), N/√(ML))。审核（检索日期 2026-12-07）：公开侧最接近的是分布水平文献 Maynard Memoirs AMS 1543 (2025) 的 3/5、Lichtman arXiv:2309.08522 的 66/107、Assing–Blomer–Li Adv. Math. 393 (2021) 定理 2.1 的 Q≤x^{1/2+δ}、Maynard arXiv:2006.06572 的 x^{1/2+δ}；但它们是素数在算术级数中的一阶矩/均值，本题是单个固定偶数上反射除数矩阵的二阶矩，二者不同轴、互不推出，因此不声称严格强于这些分布水平结果；候选的新增内容是在 Z9 的同一形式下把除数截断推到精确平方根。启发式核验：行和涨落约 √L·√(Σ_{r≤D} c(r)²/r)，方差约 L(log N)^{2C} log D ≪ L²/(log N)^A（因 L≥N^δ）。思路：把 A_D 按 r 的二进尺度分块，m 方向完备化后调用已核验 L-sieve-parity-kloosterman-general-weil-bound，再对 r 用 L-sieve-parity-kuznetsov-geometric-second-moment 求二阶矩；gcd(r,N)>1 沿用 Z9 已验证的 (a,b,t,P) 精确分层；大筛的 Q² 项在 D=√(ML) 时与盒面积同阶，必须换色散或对另一盒变量再作一次大筛。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Open. The verified L-sieve-parity-z9-unconditional-type1-clearance truncates at D=⌊√(ML)/(log N)^B⌋₊ with B existentially supplied by the theorem; this task demands the same doubly-centered row-sum variance bound at the exact square-root truncation D=⌊√(ML)⌋₊ with no logarithmic loss. This is not a parameter substitution: B is existential in Z9, so Z9 only covers [1, √(ML)/(log N)^B], while this covers [1, √(ML)] and strictly implies Z9. Once proved, the pure Type-II shell where both factors of N−mn=r s exceed the truncation collapses to the balanced shell r,s∈(√(ML), N/√(ML)). Audit (searched 2026-12-07): the closest public results are the level-of-distribution papers Maynard Memoirs AMS 1543 (2025, 3/5), Lichtman arXiv:2309.08522 (66/107), Assing–Blomer–Li Adv. Math. 393 (2021) Theorem 2.1 (Q≤x^{1/2+δ}) and Maynard arXiv:2006.06572 (x^{1/2+δ}); those are first-moment/mean statements about primes in progressions, whereas this is a second moment of a reflected divisor matrix at a single even target, so the two axes are not comparable and no strict improvement over those levels is claimed. The new content is the exact square-root truncation in Z9's own variance language. Heuristic check: the row-sum fluctuation is about √L·√(Σ_{r≤D} c(r)²/r), giving variance ≈ L(log N)^{2C} log D ≪ L²/(log N)^A since L≥N^δ. Attack: split A_D dyadically in r, complete in m and apply the verified L-sieve-parity-kloosterman-general-weil-bound, then take a second moment over r via L-sieve-parity-kuznetsov-geometric-second-moment; reuse Z9's verified exact (a,b,t,P) stratification for gcd(r,N)>1. At D=√(ML) the large sieve's Q² term matches the box area, so dispersion or a second large sieve in the other box variable is required. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_z9_typeI_clearance.py",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-sieve-parity-z9-unconditional-type1-clearance"
+      ],
+      "route": "04-type1-clearance-and-capacity"
+    },
+    {
+      "id": "L-sieve-parity-u4-reflected-factor-scarcity",
+      "statement": "letI := Classical.propDecidable; ∀ (C0 : ℝ) (H y : ℕ) (D_H A_H : Finset ℕ), 0 ≤ C0 → 4 ≤ H → 2 ≤ y → (y : ℝ) ≤ Real.sqrt (H : ℝ) → (∀ p ∈ D_H, p.Prime ∧ p < H) → (∀ a ∈ A_H, 2 ≤ a ∧ a < H ∧ ¬ a.Prime) → D_H.card = A_H.card → (∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), (q : ℝ) ≤ Real.sqrt (H : ℝ) → ‖(∑ a ∈ A_H, χ (a : ZMod q)) - (∑ p ∈ D_H, χ (p : ZMod q))‖ ≤ Real.sqrt (H : ℝ) * (Real.log (H : ℝ)) ^ C0) → ((A_H.filter (fun a => ∃ p ∈ (Finset.Icc 2 y).filter Nat.Prime, p ∣ (H - a))).card : ℝ) ≤ ((Finset.Icc 2 y).filter Nat.Prime).card * (Real.sqrt (H : ℝ) * (Real.log (H : ℝ)) ^ C0) + ∑ p ∈ (Finset.Icc 2 y).filter Nat.Prime, ((D_H.filter (fun q => p ∣ (H - q))).card : ℝ)",
+      "plain_statement": {
+        "zh": "反射小素因子稀缺引理：沿用上一题的设定与特征平衡前提（q ≤ √H 的全部 Dirichlet 特征，误差 √H (log H)^{C₀}）。则 A_H 中「补数 H−a 含 ≤ y 素因子」的元素个数至多为 π(y)·√H (log H)^{C₀} + Σ_{p≤y} #{q∈D_H : p∣(H−q)}。",
+        "en": "Reflected small-factor scarcity lemma: under the same set-up and character-balance hypothesis (all Dirichlet characters mod q <= sqrt(H) with error sqrt(H)(log H)^{C0}), the number of elements of A_H whose complement H-a has a prime factor <= y is at most pi(y)*sqrt(H)(log H)^{C0} + sum_{p<=y} #{q in D_H : p divides H-q}."
+      },
+      "brief": {
+        "zh": "无条件纯 Mathlib 引理，给出奇偶障碍「二维 Selberg 上界筛」那一半真正缺失的一步：把特征平衡从 a 反射到 H−a。对素数 p ≤ y 分两种情形：若 p∣H，则 p∣(H−a) ⟺ p∣a，直接用主特征模 p；若 p∤H，则用 (ℤ/p)^* 上的特征正交（1_{n≡H mod p} = (p−1)^{-1} Σ_χ conj(χ(H)) χ(n)，对 n≡0 mod p 两边同为 0）把「A_H 与 D_H 在剩余类 H mod p 上的个数差」表示为 (p−1)^{-1} Σ_χ conj(χ(H)) (Σ_A χ − Σ_D χ)，绝对值 ≤ B；于是 #{a∈A_H : p∣(H−a)} ≤ B + #{q∈D_H : p∣(H−q)}，对 p ≤ y 求和即得结论。攻击方法：Mathlib 中 DirichletCharacter 的正交性（MulChar/AddChar 的正交或对 ZMod p 上 Finset.sum 逐项展开），注意 DirichletCharacter 在非单位元上取 0，因此正交展开对 n ≡ 0 mod p 自动成立；剩余项 Σ_{p≤y} #{q∈D_H : p∣(H−q)} = Σ_{q∈D_H} ω_{≤y}(H−q) 必须原样保留，它正是奇偶障碍的循环项。用途：它把「A_H 的 y-粗糙部分的补数也 y-粗糙」这一断言量化为一个显式余项，从而把 U4 (B1)–(B3) 的二维 Selberg 归约所需的前提补齐，并精确指出上游公式 K ≤ U_y + π(y)(4B+L)/log(H/2) 无法推出 log³ 结论的原因：余项 ≥ #{q∈D_H : H−q 为合数} = |D_H| − #{q∈D_H : H−q 为素数}。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional pure-Mathlib lemma supplying the step that the 2D Selberg half of the parity obstruction actually lacks: reflect the character balance from a to H-a. For a prime p <= y split two cases: if p divides H then p | (H-a) iff p | a, and the principal character mod p suffices; if p does not divide H, use orthogonality of characters on (Z/p)^* (1_{n = H mod p} = (p-1)^{-1} sum_chi conj(chi(H)) chi(n), both sides vanishing for n = 0 mod p) to write the difference of the counts of A_H and D_H in the class H mod p as (p-1)^{-1} sum_chi conj(chi(H))(sum_A chi - sum_D chi), whose absolute value is <= B; hence #{a in A_H : p | (H-a)} <= B + #{q in D_H : p | (H-q)}, and summing over p <= y gives the claim. Attack: use the orthogonality of DirichletCharacter in Mathlib (MulChar/AddChar orthogonality, or termwise expansion of the Finset sum over ZMod p); note that DirichletCharacter vanishes on non-units, so the orthogonality expansion is automatically valid for n = 0 mod p. The residual term sum_{p<=y} #{q in D_H : p | (H-q)} = sum_{q in D_H} omega_{<=y}(H-q) must be kept as is: it is exactly the circular term of the parity obstruction. Use: it turns 'the complement of the y-rough part of A_H is also y-rough' into an explicit remainder, completing the hypothesis needed for the 2D Selberg reduction in U4 (B1)-(B3) and pinpointing why the upstream formula K <= U_y + pi(y)(4B+L)/log(H/2) cannot yield the log^3 conclusion: the remainder is >= #{q in D_H : H-q composite} = |D_H| - #{q in D_H : H-q prime}.Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w20_u4_capacity.py",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "04-type1-clearance-and-capacity"
+    },
+    {
+      "id": "L-sieve-parity-u4-swap-capacity-threshold",
+      "statement": "letI := Classical.propDecidable; ∀ (C0 : ℝ), 0 ≤ C0 → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 4 ≤ H0 ∧ ∀ (H : ℕ) (D_H A_H : Finset ℕ), Even H → H0 ≤ (H : ℝ) → (∀ p ∈ D_H, p.Prime ∧ p < H) → (∀ a ∈ A_H, 2 ≤ a ∧ a < H ∧ ¬ a.Prime) → D_H.card = A_H.card → (∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), (q : ℝ) ≤ Real.sqrt (H : ℝ) → ‖(∑ a ∈ A_H, χ (a : ZMod q)) - (∑ p ∈ D_H, χ (p : ZMod q))‖ ≤ Real.sqrt (H : ℝ) * (Real.log (H : ℝ)) ^ C0) → (D_H.card : ℝ) ≤ C * (H : ℝ) * (1 + C0 * Real.log (Real.log (H : ℝ))) / Real.log (H : ℝ)",
+      "plain_statement": {
+        "zh": "0–1 稀疏合数替换的无条件容量阈值定理：对每个 C₀ ≥ 0 存在绝对常数 C 与 H₀ ≥ e⁴，使对任意偶数 H ≥ H₀、任意素数集 D_H ⊆ (0,H)、任意合数集 A_H ⊆ [2,H) 且 |D_H| = |A_H|，只要对所有 q ≤ √H 与模 q 的全部 Dirichlet 特征 χ 都有 ‖Σ_{a∈A_H} χ(a) − Σ_{p∈D_H} χ(p)‖ ≤ √H (log H)^{C₀}，就有 |D_H| ≤ C·H·(1 + C₀·log log H)/log H。",
+        "en": "Unconditional capacity threshold for 0-1 sparse composite swaps: for every C0 >= 0 there are an absolute constant C and H0 >= e^4 such that for every even H >= H0, every prime set D_H in (0,H) and every composite set A_H in [2,H) with |D_H| = |A_H|, if for all q <= sqrt(H) and all Dirichlet characters chi mod q one has ||sum_{a in A_H} chi(a) - sum_{p in D_H} chi(p)|| <= sqrt(H)(log H)^{C0}, then |D_H| <= C*H*(1 + C0*log log H)/log H."
+      },
+      "brief": {
+        "zh": "无条件（零 GRH）定理，给出「通过全部 q ≤ √H Dirichlet 特征平方根检验的 0–1 稀疏合数替换」的交换规模阈值。攻击方法：第一步对每个素数 p ≤ √H 用主特征模 p 得逐素数稀缺 #{a∈A_H : p∣a} ≤ B+1（B = √H (log H)^{C₀}），并用 a ↦ a/p 的单射得 ≤ ⌊(H−1)/p⌋；第二步用「每个合数 a < H 必有 ≤ √H 的素因子」做并集界 |D_H| = |A_H| ≤ Σ_{p≤√H} min(B+1, (H−1)/p)；第三步在 p ≤ √H/(log H)^{C₀} 处二分：第一段用 Chebyshev 型界 π(x) ≪ x/log x 得 ≪ H/log H，第二段用 Mertens 型界 Σ_{p≤x} 1/p ≪ log log x 得 ≪ C₀·H·log log H/log H。两项外部输入（Chebyshev 与 Mertens）都是经典结论，可由 Mathlib 或站内已核验模块提供，也可在本文件内证明。用途：这是 U4 壁垒在现有假设下可证的正确容量阈值，它把上游 README 第 139–141 行的 (B1)–(B3) 公式 K ≤ U_y + π(y)(4B+L)/log(H/2) 中被误写的 U_y ≪ S'_H·H(1+log(√H/y))/L³ 纠正为真实的二维 Selberg 量级 U_y ≪ H(1+log(√H/y))·∏_{p≤y}(1−ρ(p)/p) ≈ H/(log log H)²，从而说明 log³ 的结论不能由该策略推出；本题同时给出真正可证的界 |D_H| ≪ H(1+C₀ log log H)/log H（对 C₀ = O(1) 即 |D_H| ≪ H log log H/log H）。本题不依赖任何未证猜想，也不使用「S_H 对 H 无和」前提。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+        "en": "Unconditional (zero GRH) theorem giving the swap-size threshold for a 0-1 sparse composite swap that passes every Dirichlet character square-root test mod q <= sqrt(H). Attack: first, for each prime p <= sqrt(H) use the principal character mod p to get the per-prime scarcity #{a in A_H : p|a} <= B+1 (B = sqrt(H)(log H)^{C0}) and the injection a -> a/p to get <= floor((H-1)/p); second, use 'every composite a < H has a prime factor <= sqrt(H)' for the union bound |D_H| = |A_H| <= sum_{p<=sqrt(H)} min(B+1, (H-1)/p); third, split at p <= sqrt(H)/(log H)^{C0}: the first range gives << H/log H by a Chebyshev-type bound pi(x) << x/log x, the second gives << C0*H*log log H/log H by a Mertens-type bound sum_{p<=x} 1/p << log log x. Both external inputs (Chebyshev and Mertens) are classical and may come from Mathlib, from a verified community module, or be proved inside the file. Use: this is the correct capacity threshold provable from the present hypotheses; it corrects the term U_y << S'_H*H(1+log(sqrt(H)/y))/L^3 mis-stated in upstream README lines 139-141 to the true 2D Selberg scale U_y << H(1+log(sqrt(H)/y))*prod_{p<=y}(1-rho(p)/p) ~ H/(log log H)^2, showing that the log^3 conclusion does not follow from that strategy, while giving the genuinely provable bound |D_H| << H(1+C0 log log H)/log H (for C0 = O(1), |D_H| << H log log H/log H). No unproved conjecture is used and the sum-free hypothesis on S_H is not needed.Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+      },
+      "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w20_u4_capacity.py",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "04-type1-clearance-and-capacity"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-sieve-parity-type2-core-variance-log"
+      ],
+      "output": "L-sieve-parity-u4-beurling-capacity-obstruction",
+      "explanation": {
+        "zh": "冻结了本台 brief 所说「只留 6 变量纯 Type-II 硬核」的第一个可检验形式（对数节省）；它是奇偶障碍正面方向的锚点，不是父题（容量壁垒）的归约输入。",
+        "en": "Freezes the first checkable form of the desk's phrase 'only the 6-variable pure Type-II core remains' (logarithmic saving); it is an anchor on the positive side of the parity obstruction, not a reduction input to the parent (the capacity barrier)."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-sieve-parity-type2-core-variance-sqrt"
+      ],
+      "output": "L-sieve-parity-u4-beurling-capacity-obstruction",
+      "explanation": {
+        "zh": "同一硬核的平方根量级版本，是奇偶障碍的核心；不是父题的归约输入。",
+        "en": "The square-root-scale version of the same core, which is the heart of the parity obstruction; not a reduction input to the parent."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-sieve-parity-z9-square-root-truncation"
+      ],
+      "output": "L-sieve-parity-u4-beurling-capacity-obstruction",
+      "explanation": {
+        "zh": "把已证 Z9 的除数截断推到精确平方根，把纯 Type-II 壳压缩到平衡情形；独立于父题。",
+        "en": "Pushes the verified Z9 divisor truncation to the exact square root, collapsing the pure Type-II shell to the balanced case; independent of the parent."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-sieve-parity-u4-reflected-factor-scarcity"
+      ],
+      "output": "L-sieve-parity-u4-beurling-capacity-obstruction",
+      "explanation": {
+        "zh": "把特征平衡从 a 反射到 H−a，显式给出含交换规模 K 的循环余项，是父题二维 Selberg 归约所需前提的定量形式；但它本身不推出父题结论。",
+        "en": "Reflects the character balance from a to H−a and makes the circular remainder containing the swap size K explicit; this is the quantitative form of the hypothesis the parent's 2D Selberg reduction needs, but it does not by itself imply the parent's conclusion."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-sieve-parity-u4-swap-capacity-threshold"
+      ],
+      "output": "L-sieve-parity-u4-beurling-capacity-obstruction",
+      "explanation": {
+        "zh": "给出父题现有假设下真正可证的交换规模阈值 H(1+C₀ log log H)/log H，并指出上游 README 的 U_y 项写错使 log³ 结论不能由该策略推出；它是父题的更弱兄弟，不是父题的输入。",
+        "en": "Gives the swap-size threshold genuinely provable from the parent's present hypotheses, H(1+C₀ log log H)/log H, and shows that the upstream README mis-states the U_y term so that the log³ conclusion does not follow from that strategy; it is a weaker sibling of the parent, not an input."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "路线 04（Type-I 清零与容量壁垒）新增 5 题：3 道纯 Type-II 硬核题、2 道容量方向命题。",
+    "en": "Route 04 (Type-I clearance and capacity) gains 5 tasks: 3 on the pure Type-II core and 2 capacity-side propositions."
+  }
+}
