@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-bw-sphere-mean-square",
+  "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let C2 : ℝ := ∏' l : ℕ, if Nat.Prime l ∧ 2 < l then 1 - 1 / ((l : ℝ) - 1) ^ 2 else 1\n    let sing : ℕ → ℝ := fun m =>\n      2 * C2 * ∏ l ∈ m.primeFactors.filter (fun l => 2 < l), ((l : ℝ) - 1) / ((l : ℝ) - 2)\n    ∀ b : ℕ, 2 ≤ b → ∀ C : ℝ, (b : ℝ) ^ 2 ≤ C → ∃ C₁ c X₀ : ℝ, 0 < C₁ ∧ 0 < c ∧ 16 ≤ X₀ ∧\n      ∀ (X H : ℝ) (h k : ℕ) (M₀ : ℤ) (u : ℕ → ℤ),\n        X₀ ≤ X → Real.sqrt X ≤ H → H ≤ C * X →\n        H / C ≤ (b : ℝ) ^ h → (b : ℝ) ^ h ≤ X →\n        k ≤ h → 1 ≤ min k (h - k) →\n        (∀ j ∈ Finset.Icc 1 h, 1 ≤ (u j).natAbs ∧ (u j).natAbs ≤ b - 1) →\n        (∀ A ∈ (Finset.Icc 1 h).powersetCard k,\n          let M : ℤ := M₀ + ∑ j ∈ A, u j * (b : ℤ) ^ j\n          X ≤ (M : ℝ) ∧ (M : ℝ) ≤ C * X ∧ Even M) →\n        let R_H : ℕ → ℕ := fun m =>\n          ((Finset.Icc 2 m ×ˢ Finset.Icc 2 m).filter\n            (fun pq => Nat.Prime pq.1 ∧ Nat.Prime pq.2 ∧ pq.1 + pq.2 = m ∧\n              |(pq.1 : ℝ) - (pq.2 : ℝ)| ≤ H)).card\n        let J_H : ℕ → ℝ := fun m =>\n          MeasureTheory.integral\n            (MeasureTheory.volume.restrict {t : ℝ | 2 ≤ t ∧ t ≤ (m : ℝ) - 2 ∧ |2 * t - (m : ℝ)| ≤ H})\n            (fun t => 1 / (Real.log t * Real.log ((m : ℝ) - t)))\n        let G_H : ℕ → ℝ := fun m => (R_H m : ℝ) / J_H m\n        let Δ : ℝ := Real.log (H / Real.sqrt X) / Real.log X\n        let ω : ℝ := if Δ = 0 then 0 else Δ / Real.log (2 / Δ)\n        (((Nat.choose h k : ℝ)⁻¹) * ∑ A ∈ (Finset.Icc 1 h).powersetCard k,\n          let m : ℕ := (M₀ + ∑ j ∈ A, u j * (b : ℤ) ^ j).natAbs\n          (G_H m - sing m) ^ 2) ≤ C₁ * Real.exp (-c * (min k (h - k) : ℝ) * ω)",
+  "plain_statement": {
+    "zh": "在 Dirichlet GRH 下，对任意固定进制 b ≥ 2、任意短区间 √X ≤ H ≤ CX 与任意圆心 M₀ 的汉明球面（有效半径 s = min(k, h − k) ≥ 1），归一化表示数满足球面均方公式 E|G_H(M) − S(M)|² ≪ exp(−c s ω)。",
+    "en": "Under Dirichlet GRH, for any fixed base b ≥ 2, √X ≤ H ≤ CX, and any Hamming sphere around M₀ with s = min(k, h − k) ≥ 1, E|G_H(M) − S(M)|² ≪ exp(−c s ω)."
+  },
+  "brief": {
+    "zh": "核心球面定理（对应手稿定理 2）。在最低 n = min(h, ⌊log_b H⌋) 位上对高位条件化，由超几何偏差界与分段上确界分部求和，再通过高阶奇异因子矩与逐点上界筛消去去权与截断误差。",
+    "en": "Core spherical theorem (manuscript Theorem 2). Condition on digits above n = min(h, ⌊log_b H⌋), pass to supremum over subintervals via grid discretization and partial summation, and remove log weights."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-sphere-l2",
+  "program": "correlation",
+  "depends_on": [
+    "L-goldbach-bw-four-shift-fixed-box",
+    "L-goldbach-bw-shift-singular-moments"
+  ],
+  "role": "target",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}

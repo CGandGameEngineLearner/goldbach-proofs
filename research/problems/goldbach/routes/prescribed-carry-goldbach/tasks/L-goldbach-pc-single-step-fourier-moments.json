@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-pc-single-step-fourier-moments",
+  "statement": "by\n  classical\n  exact let e : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n  let G : ℕ → ℝ → ℝ := fun m u => ((m : ℝ)⁻¹) * ‖∑ j ∈ Finset.range m, e ((j : ℝ) * u)‖\n  let w : ℝ → ℝ := fun u => 1 + (1 / 5 : ℝ) * |Real.sin (Real.pi * u)| ^ ((7 / 4 : ℝ))\n  let validScalar : ℕ → ℕ → Prop := fun b m =>\n    (100 ≤ b ∧ (m = b - 2 ∨ m = b - 1 ∨ m = b)) ∨\n    (4001 ≤ b ∧ Odd b ∧ Odd m ∧ b - 2 * (b / 50) ≤ m ∧ m ≤ b)\n  let validVector : ℕ → ℕ → Prop := fun b m =>\n    (101 ≤ b ∧ Odd b ∧ (m = b - 2 ∨ m = b)) ∨\n    (4001 ≤ b ∧ Odd b ∧ Odd m ∧ b - 2 * (b / 50) ≤ m ∧ m ≤ b)\n  (∀ (b m : ℕ) (v : ℝ), validScalar b m →\n    ∑ a ∈ Finset.range b, G m (((a : ℝ) + v) / (b : ℝ)) ^ ((7 / 4 : ℝ)) * w (((a : ℝ) + v) / (b : ℝ)) ≤\n      (b : ℝ) ^ ((8 / 625 : ℝ)) * w v) ∧\n  (∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] (b m : ℕ) (v : ℝ) (v₀ v₁ : H),\n    validVector b m →\n    ∑ a ∈ Finset.range b,\n      ‖((m : ℂ)⁻¹) • ∑ j ∈ Finset.range m,\n        e ((j : ℝ) * (((a : ℝ) + v) / (b : ℝ))) • (if Even j then v₀ else v₁)‖ ^ ((7 / 4 : ℝ)) ≤\n      (b : ℝ) ^ ((3 / 50 : ℝ)) *\n        (((m : ℝ)⁻¹) * ∑ j ∈ Finset.range m, ‖if Even j then v₀ else v₁‖ ^ 2) ^ ((7 / 8 : ℝ)))",
+  "plain_statement": {
+    "zh": "三类允许数位长度下，单步标量 7/4 次加权傅里叶矩转移不等式（指数 α = 8/625）与保奇偶复 Hilbert 向量 7/4 次矩转移不等式（指数 γ = 3/50）。",
+    "en": "Single-step scalar 7/4-moment Fourier transfer inequality (exponent α = 8/625) and parity-preserving complex Hilbert-vector 7/4-moment transfer inequality (exponent γ = 3/50) across all allowed digit lengths."
+  },
+  "brief": {
+    "zh": "无条件有限区间基础引理（对应手稿引理 7 与附录 A）。覆盖 b ≥ 100 邻位、奇进制 b ≥ 101 两值与奇进制 b ≥ 4001 多值；向量情形在偶数和半整数极点拆分并用有限进制区间证书收口。",
+    "en": "Unconditional finite-interval lemma (manuscript Lemma 7 & Appendix A). Covers b ≥ 100 adjacent, odd b ≥ 101 two-value, and odd b ≥ 4001 multi-value intervals via pole splitting and finite interval certificates."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-single-step",
+  "program": "foundation",
+  "depends_on": [],
+  "role": "lemma",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}

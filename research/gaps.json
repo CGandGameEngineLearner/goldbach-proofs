@@ -13917,6 +13917,206 @@
       "route_source": "bilinear-minor-dispersion"
     },
     {
+      "id": "L-goldbach-bw-binary-mod3-equidist",
+      "statement": "by\n  classical\n  exact let e : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n  (∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ (h k : ℕ) (M₀ : ℤ) (u : ℕ → ℤ) (d : ℕ) (a : ℤ),\n    k ≤ h → 1 ≤ min k (h - k) →\n    (∀ j ∈ Finset.Icc 1 h, u j = 1 ∨ u j = -1) →\n    Odd d →\n    (3 < d ∨ (d = 3 ∧ ((∀ j ∈ Finset.Icc 1 h, u j = 1) ∨ (∀ j ∈ Finset.Icc 1 h, u j = -1)))) →\n    Nat.Coprime a.natAbs d →\n    ‖((Nat.choose h k : ℂ)⁻¹) * ∑ A ∈ (Finset.Icc 1 h).powersetCard k,\n      e ((a : ℝ) * ((M₀ + ∑ j ∈ A, u j * (2 : ℤ) ^ j : ℤ) : ℝ) / (d : ℝ))‖ ≤\n      C * Real.exp (-c * (min k (h - k) : ℝ) / Real.log (2 * (d : ℝ)))) ∧\n  (∀ d : ℕ, 1 ≤ d → Nat.Coprime d 6 → ∃ C_d c_d : ℝ, 0 < C_d ∧ 0 < c_d ∧\n    ∀ (h k : ℕ) (M₀ : ℤ) (u : ℕ → ℤ) (v w : ℤ), k ≤ h → 1 ≤ min k (h - k) →\n      (∀ j ∈ Finset.Icc 1 h, u j = 1 ∨ u j = -1) →\n      let S := (Finset.Icc 1 h).powersetCard k\n      let M : Finset ℕ → ℤ := fun A => M₀ + ∑ j ∈ A, u j * (2 : ℤ) ^ j\n      |((S.filter (fun A => (d : ℤ) ∣ (M A - v) ∧ (3 : ℤ) ∣ (M A - w))).card : ℝ) /\n          (Nat.choose h k : ℝ) -\n        (((S.filter (fun A => (3 : ℤ) ∣ (M A - w))).card : ℝ) / (Nat.choose h k : ℝ)) / (d : ℝ)| ≤\n        C_d * Real.exp (-c_d * (min k (h - k) : ℝ)))",
+      "plain_statement": {
+        "zh": "二进制汉明球面上的模 d 特征和指数衰减（所有奇数 d > 3；同号平移时亦包含 d = 3），以及在固定圆心模 3 条件下的模 d 联合等分布。",
+        "en": "Exponential decay of mod-d character sums on binary Hamming spheres (all odd d > 3, and d = 3 for constant-sign shifts) and joint equidistribution modulo d coprime to 6 conditioned on residue mod 3."
+      },
+      "brief": {
+        "zh": "无条件算术引理（对应手稿引理 9 与式 (28)）。利用二进制相邻移位差 a_{j+1} − a_j ∈ {±2^j, ±3·2^j} 解释为何所有奇素数中唯有 3 会保留圆心信息，再通过模 3d 傅里叶反演得出联合等分布。",
+        "en": "Unconditional lemma (manuscript Lemma 9 & eq. (28)). Adjacent binary differences a_{j+1} − a_j ∈ {±2^j, ±3·2^j} isolate the prime 3; Fourier inversion mod 3d yields joint equidistribution."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-mod3",
+      "program": "foundation",
+      "depends_on": [
+        "L-goldbach-bw-hypergeom-fourier-decay"
+      ],
+      "role": "lemma",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.BwBinaryMod3Equidist",
+      "file": "lean/Conjectures/Goldbach/BwBinaryMod3Equidist.lean",
+      "track": "binary-weight-goldbach",
+      "route_source": "binary-weight-goldbach"
+    },
+    {
+      "id": "L-goldbach-bw-four-shift-fixed-box",
+      "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let e : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    ∀ b : ℕ, 2 ≤ b → ∀ C : ℝ, (b : ℝ) ^ 2 ≤ C → ∃ C₁ c X₀ : ℝ, 0 < C₁ ∧ 0 < c ∧ 16 ≤ X₀ ∧\n      ∀ (X H : ℝ) (n t : ℕ) (m₀ : ℤ) (u : ℕ → ℤ) (i₁ i₂ j₁ j₂ : ℕ),\n        X₀ ≤ X → Real.sqrt X ≤ H → H ≤ C * X →\n        H / C ≤ (b : ℝ) ^ n → (b : ℝ) ^ n ≤ C * H →\n        t ≤ n → 4 ≤ min t (n - t) →\n        (∀ j ∈ Finset.Icc 1 n, 1 ≤ (u j).natAbs ∧ (u j).natAbs ≤ b - 1) →\n        2 ≤ i₁ → i₁ ≤ i₂ → i₂ ≤ Nat.floor (C * X) →\n        2 ≤ j₁ → j₁ ≤ j₂ → j₂ ≤ Nat.floor (C * X) →\n        ((i₂ - i₁ + 1 : ℕ) : ℝ) ≤ C * H → ((j₂ - j₁ + 1 : ℕ) : ℝ) ≤ C * H →\n        let I := Finset.Icc i₁ i₂\n        let J := Finset.Icc j₁ j₂\n        let Q : ℕ := Nat.floor (H ^ ((1 : ℝ) / 4))\n        let P_sum : Finset ℕ → ℝ → ℂ := fun S α =>\n          ∑ p ∈ S.filter Nat.Prime, (Real.log (p : ℝ) : ℂ) * e ((p : ℝ) * α)\n        let V_sum : Finset ℕ → ℝ → ℂ := fun S α => ∑ m ∈ S, e ((m : ℝ) * α)\n        let B₀ : ℝ → ℂ := fun α => ((H : ℂ)⁻¹) * (P_sum I α * P_sum J α -\n          ∑ q ∈ Finset.Icc 1 Q, (((ArithmeticFunction.moebius q : ℝ) ^ 2 /\n            ((Nat.totient q : ℝ) ^ 2)) : ℂ) *\n            ∑ a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),\n              V_sum I (α - (a : ℝ) / (q : ℝ)) * V_sum J (α - (a : ℝ) / (q : ℝ)))\n        let Δ : ℝ := Real.log (H / Real.sqrt X) / Real.log X\n        let ω : ℝ := if Δ = 0 then 0 else Δ / Real.log (2 / Δ)\n        (((Nat.choose n t : ℝ)⁻¹) * ∑ A ∈ (Finset.Icc 1 n).powersetCard t,\n          ‖MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))\n            (fun α => B₀ α * e (-(((m₀ + ∑ j ∈ A, u j * (b : ℤ) ^ j : ℤ) : ℝ) * α)))‖ ^ 2) ≤\n          C₁ * Real.exp (-c * (min t (n - t) : ℝ) * ω)",
+      "plain_statement": {
+        "zh": "在 Dirichlet GRH 下，对固定短区间 I, J 与最低 n 个数位（b^n ≍ H）恰改 t 位（r = min(t, n − t) ≥ 4），素数卷积误差傅里叶系数的球面均方满足 E_t[|B₀^(M)|²] ≪ exp(−c r ω)。",
+        "en": "Under Dirichlet GRH, for fixed intervals I, J and t flips among the lowest n digits (b^n ≍ H, r = min(t, n − t) ≥ 4), the spherical mean square of the convolution error satisfies E_t[|B₀^(M)|²] ≪ exp(−c r ω)."
+      },
+      "brief": {
+        "zh": "四平移核心引擎（对应手稿 §4.1 式 (20)）。令 K = B₀ * B₀~，利用四次权 ∫|K||W|⁴ ≤ E|A₀^(a_i+a_j−a_{i'}−a_{j'})|² ≪ 1 完全消去 L² 对数损失，并在 |W| > 1 − v 处用测度界收口。",
+        "en": "Four-shift core (manuscript §4.1 eq. (20)). Convolve K = B₀ * B₀~, use ∫|K||W|⁴ ≪ 1 to cancel all L² log-losses, and split at |W| ≤ 1 − v."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-four-shift",
+      "program": "correlation",
+      "depends_on": [
+        "L-goldbach-bw-hypergeom-fourier-decay",
+        "L-goldbach-bw-shift-singular-moments",
+        "L-goldbach-bw-short-prime-grh-approx"
+      ],
+      "role": "conditional",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.BwFourShiftFixedBox",
+      "file": "lean/Conjectures/Goldbach/BwFourShiftFixedBox.lean",
+      "track": "binary-weight-goldbach",
+      "route_source": "binary-weight-goldbach"
+    },
+    {
+      "id": "L-goldbach-bw-hypergeom-fourier-decay",
+      "statement": "by\n  classical\n  exact ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ b : ℕ, 2 ≤ b → ∃ C_b C_b' : ℝ, 0 < C_b ∧ 0 < C_b' ∧\n    let e : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    ∀ (n t : ℕ) (u : ℕ → ℤ), 1 ≤ n → t ≤ n →\n      (∀ j ∈ Finset.Icc 1 n, 1 ≤ (u j).natAbs ∧ (u j).natAbs ≤ b - 1) →\n      let a : ℕ → ℤ := fun j => u j * (b : ℤ) ^ j\n      let W : ℝ → ℂ := fun α => ((n : ℂ)⁻¹) * ∑ j ∈ Finset.Icc 1 n, e ((a j : ℝ) * α)\n      let Phi : ℝ → ℂ := fun α => ((Nat.choose n t : ℂ)⁻¹) *\n        ∑ A ∈ (Finset.Icc 1 n).powersetCard t, e (((∑ j ∈ A, a j : ℤ) : ℝ) * α)\n      let r : ℕ := min t (n - t)\n      (∀ α : ℝ, ‖Phi α‖ ≤ C * Real.exp (-c * (r : ℝ) * (1 - ‖W α‖))) ∧\n      (4 ≤ r → ∀ α : ℝ, ‖Phi α‖ ≤ C * (‖W α‖ ^ 4 + ((n : ℝ) ^ 2)⁻¹) * Real.exp (-c * (r : ℝ) * (1 - ‖W α‖))) ∧\n      (∀ v : ℝ, 0 < v → v < 1 / 2 →\n        MeasureTheory.volume.real {α : ℝ | α ∈ Set.Icc (0 : ℝ) 1 ∧ 1 - v < ‖W α‖} ≤\n          C_b * (b : ℝ) ^ (-(n : ℤ)) * Real.exp (C_b' * (n : ℝ) * v * Real.log (2 / v)))",
+      "plain_statement": {
+        "zh": "无放回取样特征函数 Φ_t 的四次权衰减界（r ≥ 4 时含 |W|⁴ + n⁻² 前因子）与大线性指数和水平集 {α ∈ [0,1] : |W(α)| > 1 − v} 的测度上界。",
+        "en": "Quartic-factor decay for the sampling-without-replacement characteristic function Φ_t (with |W|⁴ + n⁻² for r ≥ 4) and measure bound for the large-exponential-sum level set {α ∈ [0,1] : |W(α)| > 1 − v}."
+      },
+      "brief": {
+        "zh": "无条件基础引理（对应手稿引理 5）。在圆周半径 ρ = t/(n−t) 与 ρ = t/(nw + √(nt)) 上提取 ∏(1 + z_j z) 的 t 次系数并作几何平均放缩得到四次权；大值集用邻位递推 m_{j+1} 唯一性给出 b⁻ⁿ exp(C_b nv log(2/v))。",
+        "en": "Unconditional lemma (manuscript Lemma 5). Extract the t-th coefficient of ∏(1 + z_j z) on two radii and combine via AM-GM for the quartic factor; bound the level set via adjacent-digit recurrence uniqueness."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-hypergeom",
+      "program": "foundation",
+      "depends_on": [],
+      "role": "lemma",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.BwHypergeomFourierDecay",
+      "file": "lean/Conjectures/Goldbach/BwHypergeomFourierDecay.lean",
+      "track": "binary-weight-goldbach",
+      "route_source": "binary-weight-goldbach"
+    },
+    {
+      "id": "L-goldbach-bw-linnik-distinct-powers",
+      "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    ∀ θ ε : ℝ, 1 / 2 < θ → θ < 1 → 0 < ε →\n      ∃ c C s₀ : ℝ, ∃ N₀ : ℕ, 0 < c ∧ 0 < C ∧ 0 < s₀ ∧ 16 ≤ N₀ ∧\n        ∀ N k : ℕ, N₀ ≤ N → Even N →\n          let H : ℝ := (N : ℝ) ^ θ\n          let h : ℕ := Nat.floor (Real.log (H / 2) / Real.log 2)\n          k ≤ h → s₀ ≤ (min k (h - k) : ℝ) →\n          let S : Finset (Finset ℕ) := (Finset.Icc 1 h).powersetCard k\n          let repCount : Finset ℕ → ℕ := fun A =>\n            ((Finset.Icc 2 N ×ˢ Finset.Icc 2 N).filter\n              (fun pq => Nat.Prime pq.1 ∧ Nat.Prime pq.2 ∧\n                pq.1 + pq.2 + ∑ j ∈ A, 2 ^ j = N ∧ |(pq.1 : ℝ) - (pq.2 : ℝ)| ≤ H)).card\n          let total : ℝ := ∑ A ∈ S, (repCount A : ℝ)\n          let main : ℝ := 2 * (Nat.choose h k : ℝ) * H / (Real.log (N : ℝ)) ^ 2\n          (|total - main| ≤ ε * main) ∧\n          (((S.filter (fun A => repCount A = 0)).card : ℝ) / (Nat.choose h k : ℝ) ≤\n            C * Real.exp (-c * (min k (h - k) : ℝ)))",
+      "plain_statement": {
+        "zh": "在 Dirichlet GRH 下，对任意固定 1/2 < θ < 1 与充分大偶数 N，在 H = N^θ 内的 k 个互异二幂表示 p + q + ∑_{j∈A} 2^j = N（|p − q| ≤ H）随着 s = min(k, h − k) → ∞ 满足渐近式 ~ 2 C(h,k) H / log² N，例外集合比例为 O_θ(exp(−c_θ s))。",
+        "en": "Under Dirichlet GRH, for fixed 1/2 < θ < 1 and large even N, representations p + q + ∑_{j∈A} 2^j = N with distinct powers of two in [1, h], |A| = k, and |p − q| ≤ N^θ satisfy the asymptotic ~ 2 C(h,k) H / log² N with exceptional fraction O_θ(exp(−c_θ s))."
+      },
+      "brief": {
+        "zh": "推论 4 目标。取 X = N/2、圆心 M₀ = N、u_j = −1，直接应用球面均方（定理 2）与一阶矩收敛 E[G_H(M)] → 2（定理 3）推出互异指数集的 Linnik–Goldbach 渐近式与指数级例外集界。",
+        "en": "Corollary 4 target. Set X = N/2, center M₀ = N, u_j = −1, and combine Theorem 2 with the first-moment convergence E[G_H(M)] → 2 from Theorem 3."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-linnik",
+      "program": "correlation",
+      "depends_on": [
+        "L-goldbach-bw-sphere-mean-square",
+        "L-goldbach-bw-binary-mod3-equidist"
+      ],
+      "role": "target",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.BwLinnikDistinctPowers",
+      "file": "lean/Conjectures/Goldbach/BwLinnikDistinctPowers.lean",
+      "track": "binary-weight-goldbach",
+      "route_source": "binary-weight-goldbach"
+    },
+    {
+      "id": "L-goldbach-bw-shift-singular-moments",
+      "statement": "by\n  classical\n  exact let D : ℤ → ℝ := fun d =>\n    if d = 0 then 0\n    else ∏ l ∈ d.natAbs.primeFactors.filter (fun l => 2 < l), (1 + 1 / ((l : ℝ) - 2))\n  (∀ (b : ℕ), 2 ≤ b → ∀ δ a C₀ c₀ : ℝ, 0 < δ → δ ≤ 1 → 0 < a → 1 ≤ C₀ → 0 < c₀ →\n    ∃ K : ℝ, 0 < K ∧ ∀ (n : ℕ) (X : ℝ) (S : Finset ℕ) (d₀ : ℤ) (u : ℕ → ℤ),\n      1 ≤ n → 2 ≤ X → c₀ * Real.log X ≤ (n : ℝ) → (n : ℝ) ≤ C₀ * Real.log X →\n      S ⊆ Finset.Icc 1 n → δ * (n : ℝ) ≤ (S.card : ℝ) →\n      (∀ j ∈ S, 1 ≤ (u j).natAbs ∧ (u j).natAbs ≤ b - 1) →\n      (∀ j ∈ S, |(d₀ : ℝ) + (u j : ℝ) * (b : ℝ) ^ j| ≤ C₀ * X) →\n      ((S.card : ℝ)⁻¹) * ∑ j ∈ S, D (d₀ + u j * (b : ℤ) ^ j) ^ a ≤ K) ∧\n  (∀ b : ℕ, 2 ≤ b → ∃ K_b : ℝ, 0 < K_b ∧ ∀ (n : ℕ) (u : ℕ → ℤ), 1 ≤ n →\n    (∀ j ∈ Finset.Icc 1 n, 1 ≤ (u j).natAbs ∧ (u j).natAbs ≤ b - 1) →\n    ((((Finset.Icc 1 n ×ˢ Finset.Icc 1 n) ×ˢ (Finset.Icc 1 n ×ˢ Finset.Icc 1 n)).filter\n      (fun q => u q.1.1 * (b : ℤ) ^ q.1.1 + u q.1.2 * (b : ℤ) ^ q.1.2 =\n        u q.2.1 * (b : ℤ) ^ q.2.1 + u q.2.2 * (b : ℤ) ^ q.2.2)).card : ℝ) ≤ K_b * (n : ℝ) ^ 2)",
+      "plain_statement": {
+        "zh": "单数位平移算术因子 D(d₀ + u_j b^j) 的任意阶矩有界，以及四平移对角方程 u_i b^i + u_j b^j = u_{i'} b^{i'} + u_{j'} b^{j'} 的解数界 O_b(n²)。",
+        "en": "Boundedness of all fixed moments of the shift singular factor D(d₀ + u_j b^j) and the O_b(n²) diagonal bound for four-shift collisions u_i b^i + u_j b^j = u_{i'} b^{i'} + u_{j'} b^{j'}."
+      },
+      "brief": {
+        "zh": "无条件基础引理（对应手稿引理 6 与式 (13)）。按阶 ord_v b 二进分段，利用 v ∣ ∏_{i≤2R}(b^i − 1) 结合 Mertens 定理控制奇异因子矩；四平移碰撞由最高两指标差 O_b(1) 给出 n⁻² 概率。",
+        "en": "Unconditional lemma (manuscript Lemma 6 & eq. (13)). Group by multiplicative order ord_v b via v ∣ ∏_{i≤2R}(b^i − 1) and Mertens; bound four-shift collisions using dominance of the top two indices."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-shift-moments",
+      "program": "foundation",
+      "depends_on": [],
+      "role": "lemma",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.BwShiftSingularMoments",
+      "file": "lean/Conjectures/Goldbach/BwShiftSingularMoments.lean",
+      "track": "binary-weight-goldbach",
+      "route_source": "binary-weight-goldbach"
+    },
+    {
+      "id": "L-goldbach-bw-short-prime-grh-approx",
+      "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let e : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    let D : ℤ → ℝ := fun d =>\n      if d = 0 then 0\n      else ∏ l ∈ d.natAbs.primeFactors.filter (fun l => 2 < l), (1 + 1 / ((l : ℝ) - 2))\n    ∀ C : ℝ, 4 ≤ C → ∃ B C₁ X₀ : ℝ, 0 < B ∧ 0 < C₁ ∧ 16 ≤ X₀ ∧\n      ∀ X H : ℝ, X₀ ≤ X → Real.sqrt X ≤ H → H ≤ C * X →\n      ∀ i₁ i₂ j₁ j₂ : ℕ, 2 ≤ i₁ → i₁ ≤ i₂ → i₂ ≤ Nat.floor (C * X) →\n        2 ≤ j₁ → j₁ ≤ j₂ → j₂ ≤ Nat.floor (C * X) →\n        ((i₂ - i₁ + 1 : ℕ) : ℝ) ≤ C * H → ((j₂ - j₁ + 1 : ℕ) : ℝ) ≤ C * H →\n        let I := Finset.Icc i₁ i₂\n        let J := Finset.Icc j₁ j₂\n        let U : ℝ := H / Real.sqrt X\n        let Q : ℕ := Nat.floor (H ^ ((1 : ℝ) / 4))\n        let P_sum : Finset ℕ → ℝ → ℂ := fun S α =>\n          ∑ p ∈ S.filter Nat.Prime, (Real.log (p : ℝ) : ℂ) * e ((p : ℝ) * α)\n        let V_sum : Finset ℕ → ℝ → ℂ := fun S α => ∑ m ∈ S, e ((m : ℝ) * α)\n        let B₀ : ℝ → ℂ := fun α => ((H : ℂ)⁻¹) * (P_sum I α * P_sum J α -\n          ∑ q ∈ Finset.Icc 1 Q, (((ArithmeticFunction.moebius q : ℝ) ^ 2 /\n            ((Nat.totient q : ℝ) ^ 2)) : ℂ) *\n            ∑ a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),\n              V_sum I (α - (a : ℝ) / (q : ℝ)) * V_sum J (α - (a : ℝ) / (q : ℝ)))\n        let A_set : Finset ℕ → ℝ → ℝ := fun S α => (H⁻¹) * (‖P_sum S α‖ ^ 2 +\n          ∑ q ∈ Finset.Icc 1 Q, ((ArithmeticFunction.moebius q : ℝ) ^ 2 /\n            ((Nat.totient q : ℝ) ^ 2)) *\n            ∑ a ∈ (Finset.Icc 1 q).filter (fun a => Nat.Coprime a q),\n              ‖V_sum S (α - (a : ℝ) / (q : ℝ))‖ ^ 2)\n        let A₀ : ℝ → ℝ := fun α => (A_set I α + A_set J α) / 2\n        (∀ α : ℝ, ‖B₀ α‖ ≤ C₁ * (Real.log X) ^ B * H / U) ∧\n        (∀ α : ℝ, ‖B₀ α‖ ≤ A₀ α) ∧\n        (‖MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))\n          (fun α => (A₀ α : ℂ))‖ ≤ C₁ * Real.log X) ∧\n        (∀ d : ℤ, d ≠ 0 → ‖MeasureTheory.integral (MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1))\n          (fun α => (A₀ α : ℂ) * e (-(d : ℝ) * α))‖ ≤ C₁ * D d)",
+      "plain_statement": {
+        "zh": "在 Dirichlet GRH 下，短区间素数卷积误差核 B_{I,J}(α) 满足一致 L^∞ 界 O((log X)^B H/U)，且存在非负控制函数 A₀ ≥ |B_{I,J}|，其零频傅里叶系数为 O(log X)、非零频系数受 O(D(d)) 控制。",
+        "en": "Under Dirichlet GRH, the short-interval prime convolution error kernel B_{I,J}(α) satisfies ‖B_{I,J}‖_∞ ≪ (log X)^B H/U and admits a nonnegative majorant A₀ ≥ |B_{I,J}| with A₀^(0) ≪ log X and |A₀^(d)| ≪ D(d) for d ≠ 0."
+      },
+      "brief": {
+        "zh": "GRH 条件引理（对应手稿引理 7–8）。沿 σ = 1/2 + 1/L 移动 Mellin 反演线得到短区间特征素数和渐近式，再由 Dirichlet 逼近与 Selberg 上界筛给出 L^∞ 界与非负优控核 A₀。",
+        "en": "GRH lemma (manuscript Lemmas 7–8). Shift the Mellin contour to 1/2 + 1/L for short-interval character sums, then combine Dirichlet approximation with Selberg's upper-bound sieve for L^∞ and A₀ bounds."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-short-grh",
+      "program": "grh",
+      "depends_on": [],
+      "role": "lemma",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.BwShortPrimeGrhApprox",
+      "file": "lean/Conjectures/Goldbach/BwShortPrimeGrhApprox.lean",
+      "track": "binary-weight-goldbach",
+      "route_source": "binary-weight-goldbach"
+    },
+    {
+      "id": "L-goldbach-bw-sphere-mean-square",
+      "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let C2 : ℝ := ∏' l : ℕ, if Nat.Prime l ∧ 2 < l then 1 - 1 / ((l : ℝ) - 1) ^ 2 else 1\n    let sing : ℕ → ℝ := fun m =>\n      2 * C2 * ∏ l ∈ m.primeFactors.filter (fun l => 2 < l), ((l : ℝ) - 1) / ((l : ℝ) - 2)\n    ∀ b : ℕ, 2 ≤ b → ∀ C : ℝ, (b : ℝ) ^ 2 ≤ C → ∃ C₁ c X₀ : ℝ, 0 < C₁ ∧ 0 < c ∧ 16 ≤ X₀ ∧\n      ∀ (X H : ℝ) (h k : ℕ) (M₀ : ℤ) (u : ℕ → ℤ),\n        X₀ ≤ X → Real.sqrt X ≤ H → H ≤ C * X →\n        H / C ≤ (b : ℝ) ^ h → (b : ℝ) ^ h ≤ X →\n        k ≤ h → 1 ≤ min k (h - k) →\n        (∀ j ∈ Finset.Icc 1 h, 1 ≤ (u j).natAbs ∧ (u j).natAbs ≤ b - 1) →\n        (∀ A ∈ (Finset.Icc 1 h).powersetCard k,\n          let M : ℤ := M₀ + ∑ j ∈ A, u j * (b : ℤ) ^ j\n          X ≤ (M : ℝ) ∧ (M : ℝ) ≤ C * X ∧ Even M) →\n        let R_H : ℕ → ℕ := fun m =>\n          ((Finset.Icc 2 m ×ˢ Finset.Icc 2 m).filter\n            (fun pq => Nat.Prime pq.1 ∧ Nat.Prime pq.2 ∧ pq.1 + pq.2 = m ∧\n              |(pq.1 : ℝ) - (pq.2 : ℝ)| ≤ H)).card\n        let J_H : ℕ → ℝ := fun m =>\n          MeasureTheory.integral\n            (MeasureTheory.volume.restrict {t : ℝ | 2 ≤ t ∧ t ≤ (m : ℝ) - 2 ∧ |2 * t - (m : ℝ)| ≤ H})\n            (fun t => 1 / (Real.log t * Real.log ((m : ℝ) - t)))\n        let G_H : ℕ → ℝ := fun m => (R_H m : ℝ) / J_H m\n        let Δ : ℝ := Real.log (H / Real.sqrt X) / Real.log X\n        let ω : ℝ := if Δ = 0 then 0 else Δ / Real.log (2 / Δ)\n        (((Nat.choose h k : ℝ)⁻¹) * ∑ A ∈ (Finset.Icc 1 h).powersetCard k,\n          let m : ℕ := (M₀ + ∑ j ∈ A, u j * (b : ℤ) ^ j).natAbs\n          (G_H m - sing m) ^ 2) ≤ C₁ * Real.exp (-c * (min k (h - k) : ℝ) * ω)",
+      "plain_statement": {
+        "zh": "在 Dirichlet GRH 下，对任意固定进制 b ≥ 2、任意短区间 √X ≤ H ≤ CX 与任意圆心 M₀ 的汉明球面（有效半径 s = min(k, h − k) ≥ 1），归一化表示数满足球面均方公式 E|G_H(M) − S(M)|² ≪ exp(−c s ω)。",
+        "en": "Under Dirichlet GRH, for any fixed base b ≥ 2, √X ≤ H ≤ CX, and any Hamming sphere around M₀ with s = min(k, h − k) ≥ 1, E|G_H(M) − S(M)|² ≪ exp(−c s ω)."
+      },
+      "brief": {
+        "zh": "核心球面定理（对应手稿定理 2）。在最低 n = min(h, ⌊log_b H⌋) 位上对高位条件化，由超几何偏差界与分段上确界分部求和，再通过高阶奇异因子矩与逐点上界筛消去去权与截断误差。",
+        "en": "Core spherical theorem (manuscript Theorem 2). Condition on digits above n = min(h, ⌊log_b H⌋), pass to supremum over subintervals via grid discretization and partial summation, and remove log weights."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-sphere-l2",
+      "program": "correlation",
+      "depends_on": [
+        "L-goldbach-bw-four-shift-fixed-box",
+        "L-goldbach-bw-shift-singular-moments"
+      ],
+      "role": "target",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.BwSphereMeanSquare",
+      "file": "lean/Conjectures/Goldbach/BwSphereMeanSquare.lean",
+      "track": "binary-weight-goldbach",
+      "route_source": "binary-weight-goldbach"
+    },
+    {
+      "id": "L-goldbach-bw-weight-layer-goldbach",
+      "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let C2 : ℝ := ∏' l : ℕ, if Nat.Prime l ∧ 2 < l then 1 - 1 / ((l : ℝ) - 1) ^ 2 else 1\n    let sing : ℕ → ℝ := fun m =>\n      2 * C2 * ∏ l ∈ m.primeFactors.filter (fun l => 2 < l), ((l : ℝ) - 1) / ((l : ℝ) - 2)\n    let R_H : ℝ → ℕ → ℕ := fun H m =>\n      ((Finset.Icc 2 m ×ˢ Finset.Icc 2 m).filter\n        (fun pq => Nat.Prime pq.1 ∧ Nat.Prime pq.2 ∧ pq.1 + pq.2 = m ∧\n          |(pq.1 : ℝ) - (pq.2 : ℝ)| ≤ H)).card\n    let J_H : ℝ → ℕ → ℝ := fun H m =>\n      MeasureTheory.integral\n        (MeasureTheory.volume.restrict {t : ℝ | 2 ≤ t ∧ t ≤ (m : ℝ) - 2 ∧ |2 * t - (m : ℝ)| ≤ H})\n        (fun t => 1 / (Real.log t * Real.log ((m : ℝ) - t)))\n    let G_H : ℝ → ℕ → ℝ := fun H m => (R_H H m : ℝ) / J_H H m\n    (∀ ε : ℝ, 0 < ε → ∃ s₀ : ℕ, 1 ≤ s₀ ∧ ∀ h k : ℕ, k ≤ h → s₀ ≤ min k (h - k) →\n      let s : ℕ := min k (h - k)\n      let X : ℝ := (2 : ℝ) ^ (h + 1)\n      let A_hk : Finset ℕ := ((Finset.Icc 1 h).powersetCard k).image (fun A => 2 ^ (h + 1) + ∑ j ∈ A, 2 ^ j)\n      ∀ H : ℝ, (H = 2 * X ∨ H = X ^ ((1 / 2 : ℝ) + (Real.log (2 + (s : ℝ))) ^ 2 / (s : ℝ))) →\n        (((A_hk.filter (fun m => ε * sing m < |G_H H m - sing m|)).card : ℝ) / (A_hk.card : ℝ) ≤ ε) ∧\n        (|((A_hk.card : ℝ)⁻¹) * ∑ m ∈ A_hk, G_H H m - 2| ≤ ε) ∧\n        (|((A_hk.card : ℝ)⁻¹) * ∑ m ∈ A_hk, (G_H H m) ^ 2 -\n          4 * ∏' l : ℕ, (if Nat.Prime l ∧ 2 < l then 1 + 1 / ((l : ℝ) - 1) ^ 3 else 1)| ≤ ε)) ∧\n    (∀ C : ℝ, 4 ≤ C → ∀ m : ℕ, ∀ ε : ℝ, 0 < ε → ∃ T₀ X₀ : ℝ, 0 < T₀ ∧ 16 ≤ X₀ ∧\n      ∀ (X H : ℝ) (h k : ℕ) (M₀ : ℤ) (u : ℕ → ℤ),\n        X₀ ≤ X → Real.sqrt X ≤ H → H ≤ C * X →\n        H / C ≤ (2 : ℝ) ^ h → (2 : ℝ) ^ h ≤ X →\n        k ≤ h → 1 ≤ min k (h - k) →\n        (∀ j ∈ Finset.Icc 1 h, u j = 1 ∨ u j = -1) →\n        (∀ A ∈ (Finset.Icc 1 h).powersetCard k,\n          let M : ℤ := M₀ + ∑ j ∈ A, u j * (2 : ℤ) ^ j\n          X ≤ (M : ℝ) ∧ (M : ℝ) ≤ C * X ∧ Even M) →\n        let Δ : ℝ := Real.log (H / Real.sqrt X) / Real.log X\n        let ω : ℝ := if Δ = 0 then 0 else Δ / Real.log (2 / Δ)\n        T₀ ≤ (min k (h - k) : ℝ) * ω →\n        let S : Finset (Finset ℕ) := (Finset.Icc 1 h).powersetCard k\n        let M_of : Finset ℕ → ℤ := fun A => M₀ + ∑ j ∈ A, u j * (2 : ℤ) ^ j\n        let τ : ℝ := ((S.filter (fun A => (3 : ℤ) ∣ M_of A)).card : ℝ) / (Nat.choose h k : ℝ)\n        |((Nat.choose h k : ℝ)⁻¹) * ∑ A ∈ S, (G_H H (M_of A).natAbs) ^ m -\n          ((1 - τ) + (2 : ℝ) ^ m * τ) * (2 * C2) ^ m *\n            ∏' l : ℕ, (if Nat.Prime l ∧ 3 < l then 1 - 1 / (l : ℝ) + (1 / (l : ℝ)) * (1 + 1 / ((l : ℝ) - 2)) ^ m else 1)| ≤ ε)",
+      "plain_statement": {
+        "zh": "在 Dirichlet GRH 下：只要二进制重量 s = min(k, h − k) → ∞，层 A_{h,k} 中几乎所有偶数都是差至多 X^(1/2 + log²(2+s)/s) 的两素数之和，且 G_H 的各阶矩收敛于随机欧拉积（一般二进制圆心由 τ = P(3 ∣ M) 控制二分律）。",
+        "en": "Under Dirichlet GRH: whenever binary weight s = min(k, h − k) → ∞, almost every m ∈ A_{h,k} is a sum of two primes with |p − q| ≤ X^(1/2 + log²(2+s)/s), and all moments of G_H converge to the random Euler product (with general binary centers governed by τ = P(3 ∣ M))."
+      },
+      "brief": {
+        "zh": "主定理 1 与定理 3 合并目标。结合球面均方（定理 2）、模 3 联合等分布（引理 9）与一致可积性（引理 6），在 s → ∞ 时消除 OurGoldbachProofs 定理 VI 的 3 log log X 密度门槛并给出精确短区间矩律。",
+        "en": "Combined target for Theorems 1 and 3. Combine spherical mean square, mod-3 equidistribution, and uniform integrability to remove the 3 log log X barrier of OGP Theorem VI and obtain exact short-interval moment laws."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-main",
+      "program": "exceptions",
+      "depends_on": [
+        "L-goldbach-bw-sphere-mean-square",
+        "L-goldbach-bw-binary-mod3-equidist",
+        "L-goldbach-bw-shift-singular-moments"
+      ],
+      "role": "target",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.BwWeightLayerGoldbach",
+      "file": "lean/Conjectures/Goldbach/BwWeightLayerGoldbach.lean",
+      "track": "binary-weight-goldbach",
+      "route_source": "binary-weight-goldbach"
+    },
+    {
       "id": "L-goldbach-bv-endpoint-split",
       "statement": "let E := fun (X q a : ℕ) => |∑ n ∈ (Finset.Icc 1 X).filter (fun n => Nat.mod n q = Nat.mod a q), (ArithmeticFunction.vonMangoldt : ℕ → ℝ) n - (X : ℝ) / (q.totient : ℝ)|\n(∀ A : ℝ, 0 < A → ∀ b : ℝ, 0 < b → ∃ B : ℕ → ℝ, ∃ X0 : ℕ, ∀ X ≥ X0,\n  (∀ q ∈ Finset.Icc (⌊(X : ℝ) ^ (1 / 2 : ℝ) * (Real.log (X : ℝ)) ^ (-b)⌋₊ + 1) ⌊(X : ℝ) ^ (1 / 2 : ℝ)⌋₊, ∀ a, Nat.Coprime a q → E X q a ≤ B q) ∧\n  ∑ q ∈ Finset.Icc (⌊(X : ℝ) ^ (1 / 2 : ℝ) * (Real.log (X : ℝ)) ^ (-b)⌋₊ + 1) ⌊(X : ℝ) ^ (1 / 2 : ℝ)⌋₊, B q ≤ (X : ℝ) / Real.log (X : ℝ) ^ A) →\n∀ A : ℝ, 0 < A → ∃ C : ℝ, 0 < C ∧ ∃ X0 : ℝ, ∀ X : ℕ, (X : ℝ) ≥ X0 →\n  ∃ B : ℕ → ℝ, (∀ q ∈ Finset.Icc 1 ⌊(X : ℝ) ^ (1 / 2 : ℝ)⌋₊, ∀ a, Nat.Coprime a q → E X q a ≤ B q) ∧\n  ∑ q ∈ Finset.Icc 1 ⌊(X : ℝ) ^ (1 / 2 : ℝ)⌋₊, B q ≤ C * (X : ℝ) / Real.log (X : ℝ) ^ A",
       "plain_statement": {
@@ -27842,6 +28042,281 @@
       "route_source": "powers"
     },
     {
+      "id": "L-goldbach-pc-digit-diff-projection",
+      "statement": "by\n  classical\n  exact let e_fn : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n  ∃ κ : ℝ, 0 < κ ∧ ∀ (b dstep : ℕ), (100 ≤ b ∧ dstep = 1) ∨ (101 ≤ b ∧ Odd b ∧ dstep = 2) →\n    ∀ B₀ : ℝ, 0 < B₀ → ∃ C : ℝ, ∃ h₀ : ℕ, 0 < C ∧ 20000 ≤ h₀ ∧\n      ∀ (h : ℕ) (U : Finset (Fin h)) (x₀ x₀' s m : Fin h → ℕ) (F G : ℕ → ℂ),\n        h₀ ≤ h → U.card ≤ h / 20000 →\n        (∀ j : Fin h, j ∈ U → x₀ j < b ∧ x₀' j < b) →\n        (∀ j : Fin h, j ∉ U → s j + m j ≤ b ∧\n          ((dstep = 1 ∧ (m j = b - 2 ∨ m j = b - 1 ∨ m j = b)) ∨\n           (dstep = 2 ∧ ((Odd b ∧ (m j = b - 2 ∨ m j = b)) ∨\n             (4001 ≤ b ∧ Odd b ∧ Odd (m j) ∧ b - 2 * (b / 50) ≤ m j ∧ m j ≤ b))))) →\n        let X : ℕ := b ^ h\n        (∀ j ∈ Finset.range X,\n          ‖((X : ℂ)⁻¹) * ∑ x ∈ Finset.range X, F x * e_fn ((j : ℝ) * (x : ℝ) / (X : ℝ))‖ ≤\n            (X : ℝ) ^ (-(243 / 1000 : ℝ))) →\n        (((X : ℝ)⁻¹) * ∑ x ∈ Finset.range X, ‖F x‖ ^ 2 ≤ B₀ * (X : ℝ) ^ ((1 / 50000 : ℝ))) →\n        (∀ x ∈ Finset.range X, ‖G x‖ ≤ B₀ * (X : ℝ) ^ ((1 / 50000 : ℝ))) →\n        let box₁ := Fintype.piFinset (fun j : Fin h => if j ∈ U then {x₀ j} else Finset.Ico (s j) (s j + m j))\n        let box₂ := Fintype.piFinset (fun j : Fin h => if j ∈ U then {x₀' j} else Finset.Ico (s j) (s j + m j))\n        let val : (Fin h → ℕ) → ℕ := fun d => ∑ j : Fin h, d j * b ^ (j : ℕ)\n        let key : (Fin h → ℕ) × (Fin h → ℕ) → (Fin h → ℤ × ℕ × ℕ) := fun dd j =>\n          if j ∈ U then (0, 0, 0) else ((dd.1 j : ℤ) - (dd.2 j : ℤ), Nat.mod (dd.1 j) dstep, Nat.mod (dd.2 j) dstep)\n        let Ω := box₁ ×ˢ box₂\n        (((Ω.card : ℝ)⁻¹) * ∑ z ∈ Ω.image key,\n          let fiber := Ω.filter (fun dd => key dd = z)\n          ((fiber.card : ℝ)⁻¹) * ‖∑ dd ∈ fiber, F (val dd.1) * starRingEnd ℂ (G (val dd.2))‖ ^ 2) ≤\n          C * Real.exp (-κ * (h : ℝ))",
+      "plain_statement": {
+        "zh": "在两份分解中至多固定 δh/2 位且余下自由位长度为固定 allowed lengths 时，逐位差与逐位奇偶联合条件期望投影 ∏_{j∈I} Π_j 对张量积 F ⊗ Ḡ 的 L² 平方范数具有与进制无关的指数衰减 O_{b,B₀}(exp(−κ h))。",
+        "en": "When at most δh/2 positions are fixed in two copies and remaining digits have allowed lengths, the tensor projection ∏_{j∈I} Π_j on F ⊗ Ḡ has squared L² norm ≪_{b,B₀} exp(−κ h) with absolute decay rate κ > 0."
+      },
+      "brief": {
+        "zh": "无条件消维投影引理（对应手稿命题 16）。取定循环拷贝数 r = 24000（rτ = 8），利用 ‖A‖_op^{2r} ≤ ⟨P₁ V, P₂ V⟩ 与引理 15 的匹配收缩把指数维的 4b − 4 条无损链完全压制至 exp(−κ h)。",
+        "en": "Unconditional projection lemma (manuscript Proposition 16). Use 2r = 48000 cyclic copies, trace inequality ‖A‖_op^{2r} ≤ ⟨P₁ V, P₂ V⟩, and Lemma 15's cycle contraction to crush all 4b − 4 lossless chains."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-diff-proj",
+      "program": "correlation",
+      "depends_on": [
+        "L-goldbach-pc-parity-fiber-conditional-bound",
+        "L-goldbach-pc-even-cycle-matching-gap"
+      ],
+      "role": "conditional",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.PcDigitDiffProjection",
+      "file": "lean/Conjectures/Goldbach/PcDigitDiffProjection.lean",
+      "track": "prescribed-carry-goldbach",
+      "route_source": "prescribed-carry-goldbach"
+    },
+    {
+      "id": "L-goldbach-pc-erh-prime-mobius-fourier",
+      "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let e : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    let P : ℕ → ℝ := fun x => if Nat.Prime x then Real.log (x : ℝ) else 0\n    let ramanujan : ℕ → ℕ → ℂ := fun q x =>\n      ∑ u ∈ (Finset.Icc 1 q).filter (fun u => Nat.Coprime u q), e ((u : ℝ) * (x : ℝ) / (q : ℝ))\n    ∀ b : ℕ, 100 ≤ b → ∃ C_b C₀ : ℝ, ∃ h₀ : ℕ, 0 < C_b ∧ 0 < C₀ ∧ 2 ≤ h₀ ∧\n      ∀ h : ℕ, h₀ ≤ h →\n        let X : ℕ := b ^ h\n        let Q : ℕ := Nat.floor ((X : ℝ) ^ ((244 / 1000 : ℝ)))\n        let Z : ℕ := b ^ Nat.ceil ((985 : ℝ) * (h : ℝ) / 1000)\n        let LambdaQ : ℕ → ℂ := fun x =>\n          ∑ q ∈ Finset.Icc 1 Q, ((ArithmeticFunction.moebius q : ℝ) / (Nat.totient q : ℝ) : ℂ) * ramanujan q x\n        let f : ℕ → ℂ := fun x => if Z ≤ x ∧ x < X then (P x : ℂ) - LambdaQ x else 0\n        let muC : ℕ → ℂ := fun x => ((ArithmeticFunction.moebius x : ℤ) : ℂ)\n        let lamC : ℕ → ℂ := fun x => if x = 0 then 0 else (-1 : ℂ) ^ (x.factorization.sum fun _ k => k)\n        let muB : ℕ → ℂ := fun x => if Nat.Coprime x b then muC x else 0\n        let lamB : ℕ → ℂ := fun x => if Nat.Coprime x b then lamC x else 0\n        ∀ F : ℕ → ℂ, (F = f ∨ F = muC ∨ F = lamC ∨ F = muB ∨ F = lamB) →\n          ∀ θ : ℝ, ‖((X : ℂ)⁻¹) * ∑ x ∈ Finset.range X, F x * e ((x : ℝ) * θ)‖ ≤\n            C_b * (X : ℝ) ^ (-(244 / 1000 : ℝ)) * (Real.log (X : ℝ)) ^ C₀",
+      "plain_statement": {
+        "zh": "在 Dirichlet ERH 下，截断 Ramanujan 素数模型误差 f = 1_[Z,X)(P − Λ_Q)（Q = X^0.244）以及 Möbius 函数 μ、Liouville 函数 λ（及其与 b 互素限制）的全频率傅里叶上界均为 O_b(X^−0.244 (log X)^C)。",
+        "en": "Under Dirichlet ERH, the truncated Ramanujan prime model error f = 1_[Z,X)(P − Λ_Q) (Q = X^0.244), as well as μ, λ and their b-coprime restrictions, satisfy the uniform Fourier bound ≪_b X^−0.244 (log X)^C."
+      },
+      "brief": {
+        "zh": "ERH 临界线基础引理（对应手稿引理 5–6）。利用 Borel–Carathéodory 与三圆定理得到 1/L(s, χ) 在 Re(s) ≥ 1/2 + η 上的幂次增长界，再由 Mellin–Plancherel 证明混合特征和并在 Q = X^0.244 处完成全频率逼近。",
+        "en": "ERH critical-line lemma (manuscript Lemmas 5–6). Bound 1/L(s, χ) via Borel–Carathéodory and Hadamard three-circles, then apply Mellin–Plancherel for mixed character sums and uniform Fourier bounds."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-erh-fourier",
+      "program": "grh",
+      "depends_on": [],
+      "role": "lemma",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.PcErhPrimeMobiusFourier",
+      "file": "lean/Conjectures/Goldbach/PcErhPrimeMobiusFourier.lean",
+      "track": "prescribed-carry-goldbach",
+      "route_source": "prescribed-carry-goldbach"
+    },
+    {
+      "id": "L-goldbach-pc-even-cycle-matching-gap",
+      "statement": "by\n  classical\n  exact ∀ (r : ℕ), (hr : 2 ≤ r) → ∃ lam : ℝ, 0 < lam ∧ lam < 1 ∧\n    ∀ (L : Fin (2 * r) → ℕ), (∀ i, 2 ≤ L i) → (∀ i j, L i ≤ L j + 1) →\n      let Ω : Finset (Fin (2 * r) → ℕ) := Fintype.piFinset (fun i => Finset.range (L i))\n      let P₁ : ((Fin (2 * r) → ℕ) → ℝ) → ((Fin (2 * r) → ℕ) → ℝ) := fun f x =>\n        let F := Ω.filter (fun y => ∀ i : Fin r,\n          y ⟨2 * i.1, by have := i.isLt; omega⟩ + y ⟨2 * i.1 + 1, by have := i.isLt; omega⟩ =\n          x ⟨2 * i.1, by have := i.isLt; omega⟩ + x ⟨2 * i.1 + 1, by have := i.isLt; omega⟩)\n        ((F.card : ℝ)⁻¹) * ∑ y ∈ F, f y\n      let P₂ : ((Fin (2 * r) → ℕ) → ℝ) → ((Fin (2 * r) → ℕ) → ℝ) := fun f x =>\n        let F := Ω.filter (fun y => ∀ i : Fin r,\n          y ⟨2 * i.1 + 1, by have := i.isLt; omega⟩ +\n            y ⟨Nat.mod (2 * i.1 + 2) (2 * r), Nat.mod_lt _ (by omega)⟩ =\n          x ⟨2 * i.1 + 1, by have := i.isLt; omega⟩ +\n            x ⟨Nat.mod (2 * i.1 + 2) (2 * r), Nat.mod_lt _ (by omega)⟩)\n        ((F.card : ℝ)⁻¹) * ∑ y ∈ F, f y\n      ∀ f : (Fin (2 * r) → ℕ) → ℝ,\n        (∀ S : ℕ, ∑ y ∈ Ω.filter (fun y => ∑ i : Fin (2 * r), y i = S), f y = 0) →\n        ∑ x ∈ Ω, (P₁ (P₂ f) x) ^ 2 ≤ lam ^ 2 * ∑ x ∈ Ω, (f x) ^ 2",
+      "plain_statement": {
+        "zh": "2r 长度偶环上两个交替完美匹配的条件期望算子 P₁, P₂ 满足与区间长度 L_i ≥ 2（max L_i − min L_i ≤ 1）及进制无关的一致范数收缩 ‖P₁ P₂ (I − Q₀)‖_{2→2} ≤ λ_r < 1。",
+        "en": "On a 2r-cycle with interval lengths L_i ≥ 2 (max L_i − min L_i ≤ 1), the alternating matching projections P₁, P₂ satisfy ‖P₁ P₂ (I − Q₀)‖_{2→2} ≤ λ_r < 1 uniformly in L_i."
+      },
+      "brief": {
+        "zh": "无条件马尔可夫引理（对应手稿引理 15）。大振幅情形通过实平均收缩与局部整数环流扰动给出一致性公共概率下界（Doeblin 条件），有界振幅情形利用左对齐路径连通性直接得证。",
+        "en": "Unconditional Markov lemma (manuscript Lemma 15). Establish a uniform Doeblin minorization using deterministic mean contraction and integer cycle-flow perturbations for large amplitude, and left-alignment for bounded amplitude."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-cycle-gap",
+      "program": "foundation",
+      "depends_on": [],
+      "role": "lemma",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.PcEvenCycleMatchingGap",
+      "file": "lean/Conjectures/Goldbach/PcEvenCycleMatchingGap.lean",
+      "track": "prescribed-carry-goldbach",
+      "route_source": "prescribed-carry-goldbach"
+    },
+    {
+      "id": "L-goldbach-pc-fixed-shift-ap-distribution",
+      "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let P : ℕ → ℝ := fun x => if Nat.Prime x then Real.log (x : ℝ) else 0\n    ∀ (b dstep K : ℕ), (100 ≤ b ∧ dstep = 1 ∧ K = 1) ∨\n      (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1) ∨\n      (4001 ≤ b ∧ Odd b ∧ dstep = 2 ∧ 2 ≤ K ∧ K ≤ b / 50) →\n      ∃ C_b c_b : ℝ, ∃ h₀ : ℕ, 0 < C_b ∧ 0 < c_b ∧ 2 ≤ h₀ ∧\n        ∀ (h : ℕ) (σ : Fin h → ℤ) (ℓ r : Fin h → ℕ) (u₀ : ℕ) (a : ℤ),\n          (hh : h₀ ≤ h) → (hpos : 0 < h) → (∀ j : Fin h, σ j = 1 ∨ σ j = -1) →\n          (∀ j : Fin h, r j ≤ K) →\n          (∀ j : Fin h, (dstep = 1 ∧ K = 1 → ℓ j ≤ 1) ∧\n            (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1 → ℓ j = 0) ∧\n            (4001 ≤ b ∧ dstep = 2 ∧ 2 ≤ K → ℓ j + K ≤ b / 50)) →\n          let j₀ : Fin h := ⟨0, hpos⟩\n          let a_dig : Fin h → ℤ := fun j => (b : ℤ) - 1 + σ j * ((dstep * (ℓ j + r j) : ℕ) : ℤ)\n          let I_lo : Fin h → ℕ := fun j => Int.toNat (max 0 (a_dig j - (b : ℤ) + 1))\n          let I_hi : Fin h → ℕ := fun j => Int.toNat (min ((b : ℤ) - 1) (a_dig j))\n          I_lo j₀ ≤ u₀ → u₀ ≤ I_hi j₀ → Nat.Coprime u₀ b →\n          let box_u := Fintype.piFinset (fun j : Fin h =>\n            if j = j₀ then {u₀} else Finset.Icc (I_lo j) (I_hi j))\n          let val : (Fin h → ℕ) → ℕ := fun x => ∑ j : Fin h, x j * b ^ (j : ℕ)\n          let X : ℕ := b ^ h\n          let D_u : ℕ := box_u.card\n          ∑ d ∈ (Finset.Icc 1 (Nat.floor ((X : ℝ) ^ ((33 / 125 : ℝ))))).filter\n              (fun d => Nat.Coprime d (a.natAbs * b)),\n            |∑ x ∈ box_u.filter (fun x => (d : ℤ) ∣ ((val x : ℤ) - a)), P (val x) -\n              ((b : ℝ) / (Nat.totient b : ℝ)) * ((D_u : ℝ) / (Nat.totient d : ℝ))| ≤\n            C_b * (D_u : ℝ) * Real.exp (-c_b * Real.sqrt (Real.log (X : ℝ)))",
+      "plain_statement": {
+        "zh": "在 Dirichlet ERH 下，三类允许数位盒（含 b ≥ 100 邻位）固定互素个位 u₀ 后，素数沿任意固定整数平移 x ≡ a (mod d) 的平均分布水平一致达到 θ = 33/125 = 0.264，误差为次指数衰减 O_b(D_u exp(−c_b √log X))。",
+        "en": "Under Dirichlet ERH, on any allowed digit box in the three families with fixed coprime unit digit u₀, primes along any fixed integer shift x ≡ a (mod d) achieve distribution level θ = 33/125 = 0.264 with error ≪_b D_u exp(−c_b √log X)."
+      },
+      "brief": {
+        "zh": "核心分布定理（对应手稿命题 9）。小 B ≤ X^0.368 直接走 ERH；大 B 联合 Vaughan 分解、高段固定平移 Cauchy–Schwarz 与中段二维格点几何（引理 3.2）闭合至 X^−0.0515，并与 α = 8/625 对消。",
+        "en": "Core distribution theorem (manuscript Proposition 9). Use ERH for B ≤ X^0.368, and Vaughan + fixed-shift Cauchy–Schwarz + 2D lattice geometry for larger B to defeat α = 8/625."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-fixed-shift-ap",
+      "program": "grh",
+      "depends_on": [
+        "L-goldbach-pc-single-step-fourier-moments",
+        "L-goldbach-pc-erh-prime-mobius-fourier"
+      ],
+      "role": "target",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.PcFixedShiftApDistribution",
+      "file": "lean/Conjectures/Goldbach/PcFixedShiftApDistribution.lean",
+      "track": "prescribed-carry-goldbach",
+      "route_source": "prescribed-carry-goldbach"
+    },
+    {
+      "id": "L-goldbach-pc-parity-fiber-conditional-bound",
+      "statement": "by\n  classical\n  exact let e_fn : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n  ∀ (b dstep : ℕ), (100 ≤ b ∧ dstep = 1) ∨ (101 ≤ b ∧ Odd b ∧ dstep = 2) →\n    ∀ B₀ : ℝ, 0 < B₀ → ∃ C : ℝ, ∃ h₀ : ℕ, 0 < C ∧ 10000 ≤ h₀ ∧\n      ∀ (h : ℕ) (U : Finset (Fin h)) (x₀ s m : Fin h → ℕ) (F : ℕ → ℂ) (θ : Fin h → ℝ),\n        h₀ ≤ h → U.card ≤ h / 10000 →\n        (∀ j : Fin h, j ∈ U → x₀ j < b) →\n        (∀ j : Fin h, j ∉ U → s j + m j ≤ b ∧\n          ((dstep = 1 ∧ (m j = b - 2 ∨ m j = b - 1 ∨ m j = b)) ∨\n           (dstep = 2 ∧ ((Odd b ∧ (m j = b - 2 ∨ m j = b)) ∨\n             (4001 ≤ b ∧ Odd b ∧ Odd (m j) ∧ b - 2 * (b / 50) ≤ m j ∧ m j ≤ b))))) →\n        let X : ℕ := b ^ h\n        (∀ j ∈ Finset.range X,\n          ‖((X : ℂ)⁻¹) * ∑ x ∈ Finset.range X, F x * e_fn ((j : ℝ) * (x : ℝ) / (X : ℝ))‖ ≤\n            (X : ℝ) ^ (-(243 / 1000 : ℝ))) →\n        (((X : ℝ)⁻¹) * ∑ x ∈ Finset.range X, ‖F x‖ ^ 2 ≤ B₀ * (X : ℝ) ^ ((1 / 50000 : ℝ))) →\n        let box : Finset (Fin h → ℕ) :=\n          Fintype.piFinset (fun j : Fin h => if j ∈ U then {x₀ j} else Finset.Ico (s j) (s j + m j))\n        let val : (Fin h → ℕ) → ℕ := fun d => ∑ j : Fin h, d j * b ^ (j : ℕ)\n        let proj : (Fin h → ℕ) → (Fin h → ℕ) := fun d j => Nat.mod (d j) dstep\n        (((box.card : ℝ)⁻¹) * ∑ z ∈ box.image proj,\n          let fiber := box.filter (fun d => proj d = z)\n          (fiber.card : ℝ) * ‖((fiber.card : ℂ)⁻¹) * ∑ d ∈ fiber,\n            F (val d) * e_fn (∑ j : Fin h, θ j * (d j : ℝ))‖ ^ 2) ^ ((1 / 2 : ℝ)) ≤\n          C * (X : ℝ) ^ (-(1 / 3000 : ℝ))",
+      "plain_statement": {
+        "zh": "任意至多固定 δh 位（δ = 10⁻⁴）的混合数位盒上，若 F 满足网格傅里叶上界 ≤ X^−0.243 且 L² 界 ≤ B₀ X^0.00002，则对任意逐位相位 θ，F(x)e(θ·x) 在逐位剩余类纤维 π_e(x) 上的条件期望 L² 范数一致不超过 O_{b,B₀}(X^−1/3000)。",
+        "en": "On a mixed digit box with at most 10⁻⁴ h fixed digits, if F satisfies the grid Fourier bound ≤ X^−0.243 and L² bound ≤ B₀ X^0.00002, then the conditional expectation of F(x)e(θ·x) given the digitwise residue classes π_e(x) has L² norm ≪_{b,B₀} X^−1/3000 uniformly in θ."
+      },
+      "brief": {
+        "zh": "无条件核心估计（对应手稿命题 8）。在 Hilbert 直和上逐位迭代向量 7/4 次矩（引理 7），结合离散正交性、Hölder 与 Parseval 不等式将 γ = 0.06 与 −0.243/4 对消出 τ = 1/3000 幂次节省。",
+        "en": "Unconditional core estimate (manuscript Proposition 8). Iterate the vector 7/4-moment on Hilbert direct sums and apply discrete orthogonality, Hölder, and Parseval to win X^−1/3000."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-parity-cond",
+      "program": "correlation",
+      "depends_on": [
+        "L-goldbach-pc-single-step-fourier-moments"
+      ],
+      "role": "conditional",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.PcParityFiberConditionalBound",
+      "file": "lean/Conjectures/Goldbach/PcParityFiberConditionalBound.lean",
+      "track": "prescribed-carry-goldbach",
+      "route_source": "prescribed-carry-goldbach"
+    },
+    {
+      "id": "L-goldbach-pc-pointwise-sieve-p4",
+      "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let P : ℕ → ℝ := fun x => if Nat.Prime x then Real.log (x : ℝ) else 0\n    let S_sing : ℤ → ℝ := fun N =>\n      if N = 0 then 0\n      else ∏ p ∈ N.natAbs.primeFactors.filter (fun p => 2 < p), (p : ℝ) / ((p : ℝ) - 1)\n    ∀ (b dstep K : ℕ), (100 ≤ b ∧ dstep = 1 ∧ K = 1) ∨\n      (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1) ∨\n      (4001 ≤ b ∧ Odd b ∧ dstep = 2 ∧ 2 ≤ K ∧ K ≤ b / 50) →\n      ∃ c_b C_b : ℝ, ∃ h₀ : ℕ, 0 < c_b ∧ 0 < C_b ∧ 2 ≤ h₀ ∧\n        ∀ (h : ℕ) (σ : Fin h → ℤ) (ℓ r : Fin h → ℕ) (eps : ℤ),\n          (hh : h₀ ≤ h) → (hpos : 0 < h) → (∀ j : Fin h, σ j = 1 ∨ σ j = -1) →\n          (∀ j : Fin h, r j ≤ K) →\n          (∀ j : Fin h, (dstep = 1 ∧ K = 1 → ℓ j ≤ 1) ∧\n            (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1 → ℓ j = 0) ∧\n            (4001 ≤ b ∧ dstep = 2 ∧ 2 ≤ K → ℓ j + K ≤ b / 50)) →\n          (eps = -1 ∨ eps = 1) →\n          let j₀ : Fin h := ⟨0, hpos⟩\n          let a_dig : Fin h → ℤ := fun j => (b : ℤ) - 1 + σ j * ((dstep * (ℓ j + r j) : ℕ) : ℤ)\n          let I_lo : Fin h → ℕ := fun j => Int.toNat (max 0 (a_dig j - (b : ℤ) + 1))\n          let I_hi : Fin h → ℕ := fun j => Int.toNat (min ((b : ℤ) - 1) (a_dig j))\n          let T : ℤ := ∑ j : Fin h, σ j * ((dstep * (ℓ j + r j) : ℕ) : ℤ) * (b : ℤ) ^ (j : ℕ)\n          let X : ℕ := b ^ h\n          let N : ℤ := if eps = -1 then (X : ℤ) - 1 + T else -T\n          let m₀ : ℕ := (Finset.Icc (I_lo j₀) (I_hi j₀)).card\n          let good_u := (Finset.Icc (I_lo j₀) (I_hi j₀)).filter\n            (fun u => Nat.Coprime u b ∧ Int.gcd ((N + eps * (u : ℤ))) (b : ℤ) = 1)\n          let ρ : ℝ := (good_u.card : ℝ) / (m₀ : ℝ)\n          N ≠ 0 → Even N → 0 < ρ →\n          let box := Fintype.piFinset (fun j : Fin h => Finset.Icc (I_lo j) (I_hi j))\n          let val : (Fin h → ℕ) → ℕ := fun x => ∑ j : Fin h, x j * b ^ (j : ℕ)\n          let D : ℕ := box.card\n          let L : ℝ := Real.log (X : ℝ)\n          let p4_set := box.filter (fun x =>\n            Nat.Prime (val x) ∧\n            let yZ : ℤ := N + eps * (val x : ℤ)\n            1 < yZ ∧ Squarefree yZ.natAbs ∧\n            (∀ p ∈ yZ.natAbs.primeFactors, (X : ℝ) ^ ((33 / 625 : ℝ)) ≤ (p : ℝ)) ∧\n            yZ.natAbs.factorization.sum (fun _ k => k) ≤ 4)\n          let R_pair := (box.filter (fun x =>\n            Nat.Prime (val x) ∧\n            let yZ : ℤ := N + eps * (val x : ℤ)\n            2 ≤ yZ ∧ Nat.Prime yZ.natAbs)).card\n          let C_sf : ℝ := ρ * ((b : ℝ) / (Nat.totient b : ℝ)) *\n            ∏' p : ℕ, (if Nat.Prime p ∧ ¬ p ∣ b ∧ ¬ (p : ℤ) ∣ N then 1 - 1 / ((p : ℝ) * ((p : ℝ) - 1)) else 1)\n          let B_G2 : ℝ := ((D : ℝ)⁻¹) * ∑ x ∈ box,\n            let yZ : ℤ := N + eps * (val x : ℤ)\n            if 0 < yZ ∧ Nat.Coprime yZ.natAbs b ∧ Squarefree yZ.natAbs then P (val x) else 0\n          (c_b * S_sing N * (D : ℝ) / L ^ 2 ≤ (p4_set.card : ℝ)) ∧\n          ((R_pair : ℝ) ≤ C_b * S_sing N * (D : ℝ) / L ^ 2) ∧\n          (|B_G2 - C_sf| ≤ C_b * Real.exp (-c_b * Real.sqrt L))",
+      "plain_statement": {
+        "zh": "在 Dirichlet ERH 下，对每个容许目标 N，数位盒内存在 ≫_b S(N)D/L² 个表示 N + εp = y（含指定进位和、差），其中 y 无平方因子、P⁻(y) ≥ X^(33/625) 且 Ω(y) ≤ 4；同时给出匹配的素数对上界与平方自由补数渐近式 B_r(P, G₂) = C + O_b(exp(−c_b √L))。",
+        "en": "Under Dirichlet ERH, every admissible target N admits ≫_b S(N)D/L² digit-box representations N + εp = y with squarefree y, P⁻(y) ≥ X^(33/625), and Ω(y) ≤ 4, together with the matching prime-pair upper bound and squarefree-complement asymptotic."
+      },
+      "brief": {
+        "zh": "定理 3 与式 (4.12) 目标。由固定平移分布 θ = 33/125 接入 Richert 权 W(y) = 119/100 − ∑(1 − log ℓ / log Y₀)（Y₀ = D₀^(199/200)）的一维线性筛，并以初等闭式积分验证 1.6611 > 1.6486；用 d ≤ X^0.1 莫比乌斯恒等式直接得出平方自由渐近。",
+        "en": "Theorem 3 and eq. (4.12). Feed θ = 33/125 into Richert's weighted 1D linear sieve with closed-form integral margin 1.6611 > 1.6486, and extract squarefree complements via μ²(y) = ∑_{d²∣y} μ(d)."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-sieve-p4",
+      "program": "correlation",
+      "depends_on": [
+        "L-goldbach-pc-fixed-shift-ap-distribution"
+      ],
+      "role": "target",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.PcPointwiseSieveP4",
+      "file": "lean/Conjectures/Goldbach/PcPointwiseSieveP4.lean",
+      "track": "prescribed-carry-goldbach",
+      "route_source": "prescribed-carry-goldbach"
+    },
+    {
+      "id": "L-goldbach-pc-single-step-fourier-moments",
+      "statement": "by\n  classical\n  exact let e : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n  let G : ℕ → ℝ → ℝ := fun m u => ((m : ℝ)⁻¹) * ‖∑ j ∈ Finset.range m, e ((j : ℝ) * u)‖\n  let w : ℝ → ℝ := fun u => 1 + (1 / 5 : ℝ) * |Real.sin (Real.pi * u)| ^ ((7 / 4 : ℝ))\n  let validScalar : ℕ → ℕ → Prop := fun b m =>\n    (100 ≤ b ∧ (m = b - 2 ∨ m = b - 1 ∨ m = b)) ∨\n    (4001 ≤ b ∧ Odd b ∧ Odd m ∧ b - 2 * (b / 50) ≤ m ∧ m ≤ b)\n  let validVector : ℕ → ℕ → Prop := fun b m =>\n    (101 ≤ b ∧ Odd b ∧ (m = b - 2 ∨ m = b)) ∨\n    (4001 ≤ b ∧ Odd b ∧ Odd m ∧ b - 2 * (b / 50) ≤ m ∧ m ≤ b)\n  (∀ (b m : ℕ) (v : ℝ), validScalar b m →\n    ∑ a ∈ Finset.range b, G m (((a : ℝ) + v) / (b : ℝ)) ^ ((7 / 4 : ℝ)) * w (((a : ℝ) + v) / (b : ℝ)) ≤\n      (b : ℝ) ^ ((8 / 625 : ℝ)) * w v) ∧\n  (∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] (b m : ℕ) (v : ℝ) (v₀ v₁ : H),\n    validVector b m →\n    ∑ a ∈ Finset.range b,\n      ‖((m : ℂ)⁻¹) • ∑ j ∈ Finset.range m,\n        e ((j : ℝ) * (((a : ℝ) + v) / (b : ℝ))) • (if Even j then v₀ else v₁)‖ ^ ((7 / 4 : ℝ)) ≤\n      (b : ℝ) ^ ((3 / 50 : ℝ)) *\n        (((m : ℝ)⁻¹) * ∑ j ∈ Finset.range m, ‖if Even j then v₀ else v₁‖ ^ 2) ^ ((7 / 8 : ℝ)))",
+      "plain_statement": {
+        "zh": "三类允许数位长度下，单步标量 7/4 次加权傅里叶矩转移不等式（指数 α = 8/625）与保奇偶复 Hilbert 向量 7/4 次矩转移不等式（指数 γ = 3/50）。",
+        "en": "Single-step scalar 7/4-moment Fourier transfer inequality (exponent α = 8/625) and parity-preserving complex Hilbert-vector 7/4-moment transfer inequality (exponent γ = 3/50) across all allowed digit lengths."
+      },
+      "brief": {
+        "zh": "无条件有限区间基础引理（对应手稿引理 7 与附录 A）。覆盖 b ≥ 100 邻位、奇进制 b ≥ 101 两值与奇进制 b ≥ 4001 多值；向量情形在偶数和半整数极点拆分并用有限进制区间证书收口。",
+        "en": "Unconditional finite-interval lemma (manuscript Lemma 7 & Appendix A). Covers b ≥ 100 adjacent, odd b ≥ 101 two-value, and odd b ≥ 4001 multi-value intervals via pole splitting and finite interval certificates."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-single-step",
+      "program": "foundation",
+      "depends_on": [],
+      "role": "lemma",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.PcSingleStepFourierMoments",
+      "file": "lean/Conjectures/Goldbach/PcSingleStepFourierMoments.lean",
+      "track": "prescribed-carry-goldbach",
+      "route_source": "prescribed-carry-goldbach"
+    },
+    {
+      "id": "L-goldbach-pc-single-step-spectral-gap",
+      "statement": "by\n  classical\n  exact (∀ (b dstep K : ℕ), (100 ≤ b ∧ dstep = 1 ∧ K = 1) ∨\n    (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1) ∨\n    (4001 ≤ b ∧ Odd b ∧ dstep = 2 ∧ 2 ≤ K ∧ K ≤ b / 50) →\n    ∃ c_b : ℝ, 0 < c_b ∧ ∀ (ℓ r₀ : ℕ) (p : ℝ),\n      ((dstep = 1 ∧ K = 1 → ℓ ≤ 1) ∧\n       (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1 → ℓ = 0) ∧\n       (4001 ≤ b ∧ dstep = 2 ∧ 2 ≤ K → ℓ + K ≤ b / 50)) →\n      r₀ ≤ K → 0 < p → p ≤ 3 / 4 →\n      let m_r : ℕ → ℕ := fun r => b - dstep * (ℓ + r)\n      let m₀ : ℕ := m_r 0\n      let prob : ℕ → ℝ := fun r => if r = r₀ then 1 - p else p / (K : ℝ)\n      let Ω := Finset.range m₀ ×ˢ Finset.range m₀\n      let μ : ℕ × ℕ → ℝ := fun z => ∑ r ∈ Finset.range (K + 1),\n        if z.1 < m_r r ∧ z.2 < m_r r then prob r / ((m_r r : ℝ) ^ 2) else 0\n      let K_op : (ℕ × ℕ → ℝ) → (ℕ × ℕ → ℝ) := fun G z =>\n        if μ z = 0 then 0 else (μ z)⁻¹ * ∑ r ∈ Finset.range (K + 1),\n          if z.1 < m_r r ∧ z.2 < m_r r then (prob r / ((m_r r : ℝ) ^ 2)) * G (m_r r - 1 - z.1, m_r r - 1 - z.2) else 0\n      ∀ G : ℕ × ℕ → ℝ,\n        (∀ z ∈ Ω, ∑ w ∈ Ω.filter (fun w => (w.1 : ℤ) - (w.2 : ℤ) = (z.1 : ℤ) - (z.2 : ℤ) ∧\n          Nat.mod w.1 dstep = Nat.mod z.1 dstep), μ w * G w = 0) →\n        ∑ z ∈ Ω, μ z * (K_op G z) ^ 2 ≤ Real.exp (-2 * c_b * p) * ∑ z ∈ Ω, μ z * (G z) ^ 2) ∧\n  (∀ ζ : ℝ, 0 < ζ → ζ < 1 / 4 → ∃ C c_ζ : ℝ, 0 < C ∧ 0 < c_ζ ∧\n    ∀ (b K ℓ r₀ : ℕ) (p : ℝ), 4001 ≤ b → Odd b → b / 100 ≤ K → K ≤ b / 50 →\n      ℓ + K ≤ b / 50 → r₀ ≤ K → 0 < p → p ≤ 3 / 4 →\n      let m_r : ℕ → ℕ := fun r => b - 2 * (ℓ + r)\n      let m₀ : ℕ := m_r 0\n      let prob : ℕ → ℝ := fun r => if r = r₀ then 1 - p else p / (K : ℝ)\n      let Ω := Finset.range m₀ ×ˢ Finset.range m₀\n      let μ : ℕ × ℕ → ℝ := fun z => ∑ r ∈ Finset.range (K + 1),\n        if z.1 < m_r r ∧ z.2 < m_r r then prob r / ((m_r r : ℝ) ^ 2) else 0\n      let chain : ℕ × ℕ → Finset (ℕ × ℕ) := fun z =>\n        Ω.filter (fun w => (w.1 : ℤ) - (w.2 : ℤ) = (z.1 : ℤ) - (z.2 : ℤ) ∧ Nat.mod w.1 2 = Nat.mod z.1 2)\n      let shortChain : ℕ × ℕ → Prop := fun z => ((chain z).card : ℝ) - 1 < ζ * (K : ℝ)\n      let K_op : (ℕ × ℕ → ℝ) → (ℕ × ℕ → ℝ) := fun G z =>\n        if μ z = 0 then 0 else (μ z)⁻¹ * ∑ r ∈ Finset.range (K + 1),\n          if z.1 < m_r r ∧ z.2 < m_r r then (prob r / ((m_r r : ℝ) ^ 2)) * G (m_r r - 1 - z.1, m_r r - 1 - z.2) else 0\n      (∑ z ∈ Ω.filter shortChain, μ z ≤ C * ζ ^ 2) ∧\n      (∀ G : ℕ × ℕ → ℝ,\n        (∀ z ∈ Ω, ∑ w ∈ chain z, μ w * G w = 0) →\n        (∀ z ∈ Ω, shortChain z → G z = 0) →\n        ∑ z ∈ Ω, μ z * (K_op G z) ^ 2 ≤ Real.exp (-2 * c_ζ * p) * ∑ z ∈ Ω, μ z * (G z) ^ 2))",
+      "plain_statement": {
+        "zh": "单步数位反射条件期望算子 K 在 Π^⊥ 上的谱隙上界 exp(−c_b p)，以及多值情形（b ≥ 4001）略去总测度至多 O(ζ²) 的短标签链后，对一切圆心 r₀ 一致成立与进制 b 无关的谱隙 exp(−c_ζ p)。",
+        "en": "Single-step reflection conditional expectation spectral gap ‖K(I − Π)‖ ≤ exp(−c_b p), and for multi-value bases b ≥ 4001, uniform base- and center-independent spectral gap exp(−c_ζ p) after omitting short chains of total measure ≤ C ζ²."
+      },
+      "brief": {
+        "zh": "无条件谱隙引理（对应手稿引理 14）。利用反射链上的 Dirichlet 能量展开与块均值路径比较建立与 b 无关的均匀谱隙，再以中心边单射匹配和末端质量下界从 r⁰ 任意圆心导出 exp(−c_ζ p)。",
+        "en": "Unconditional spectral-gap lemma (manuscript Lemma 14). Combine uniform-law block Poincaré inequalities with injective center-edge matching to obtain b- and center-uniform decay."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-spectral-gap",
+      "program": "foundation",
+      "depends_on": [],
+      "role": "lemma",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.PcSingleStepSpectralGap",
+      "file": "lean/Conjectures/Goldbach/PcSingleStepSpectralGap.lean",
+      "track": "prescribed-carry-goldbach",
+      "route_source": "prescribed-carry-goldbach"
+    },
+    {
+      "id": "L-goldbach-pc-spherical-mean-square",
+      "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let P : ℕ → ℝ := fun x => if Nat.Prime x then Real.log (x : ℝ) else 0\n    ∃ δ_star : ℝ, 0 < δ_star ∧ δ_star < 1 ∧\n    (∀ (b dstep K : ℕ), (100 ≤ b ∧ dstep = 1 ∧ K = 1) ∨\n      (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1) ∨\n      (4001 ≤ b ∧ Odd b ∧ dstep = 2 ∧ 2 ≤ K ∧ K ≤ b / 50) →\n      ∃ a_b c_b c_b' C_b : ℝ, ∃ h₀ : ℕ, 0 < a_b ∧ 0 < c_b ∧ 0 < c_b' ∧ 0 < C_b ∧ 2 ≤ h₀ ∧\n        ∀ (h t : ℕ) (J : Finset (Fin h)) (σ : Fin h → ℤ) (ℓ r₀ : Fin h → ℕ) (eps : ℤ),\n          (hh : h₀ ≤ h) → (hpos : 0 < h) → (1 - δ_star) * (h : ℝ) ≤ (J.card : ℝ) →\n          (∀ j : Fin h, σ j = 1 ∨ σ j = -1) → (∀ j : Fin h, r₀ j ≤ K) →\n          (∀ j : Fin h, (dstep = 1 ∧ K = 1 → ℓ j ≤ 1) ∧\n            (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1 → ℓ j = 0) ∧\n            (4001 ≤ b ∧ dstep = 2 ∧ 2 ≤ K → ℓ j + K ≤ b / 50)) →\n          (eps = -1 ∨ eps = 1) → 1 ≤ t → t ≤ J.card →\n          let s : ℕ := if K = 1 then min t (J.card - t) else t\n          1 ≤ s → (K ≠ 1 → t ≤ J.card / 2) →\n          let j₀ : Fin h := ⟨0, hpos⟩\n          let sphere := (Fintype.piFinset (fun _ : Fin h => Finset.range (K + 1))).filter\n            (fun r => (∀ j : Fin h, j ∉ J → r j = r₀ j) ∧ (J.filter (fun j => r j ≠ r₀ j)).card = t)\n          let X : ℕ := b ^ h\n          let L : ℝ := Real.log (X : ℝ)\n          let N_of : (Fin h → ℕ) → ℤ := fun r =>\n            let T : ℤ := ∑ j : Fin h, σ j * ((dstep * (ℓ j + r j) : ℕ) : ℤ) * (b : ℤ) ^ (j : ℕ)\n            if eps = -1 then (X : ℤ) - 1 + T else -T\n          let box_of : (Fin h → ℕ) → Finset (Fin h → ℕ) := fun r =>\n            let a_dig : Fin h → ℤ := fun j => (b : ℤ) - 1 + σ j * ((dstep * (ℓ j + r j) : ℕ) : ℤ)\n            Fintype.piFinset (fun j : Fin h =>\n              Finset.Icc (Int.toNat (max 0 (a_dig j - (b : ℤ) + 1))) (Int.toNat (min ((b : ℤ) - 1) (a_dig j))))\n          let val : (Fin h → ℕ) → ℕ := fun x => ∑ j : Fin h, x j * b ^ (j : ℕ)\n          let sing_of : (Fin h → ℕ) → ℝ := fun r =>\n            let a_unit : ℤ := (b : ℤ) - 1 + σ j₀ * ((dstep * (ℓ j₀ + r j₀) : ℕ) : ℤ)\n            let I₀ := Finset.Icc (Int.toNat (max 0 (a_unit - (b : ℤ) + 1))) (Int.toNat (min ((b : ℤ) - 1) a_unit))\n            let N := N_of r\n            let ρ : ℝ := ((I₀.filter (fun u => Nat.Coprime u b ∧ Int.gcd (N + eps * (u : ℤ)) (b : ℤ) = 1)).card : ℝ) / (I₀.card : ℝ)\n            if N ≠ 0 ∧ Even N ∧ 0 < ρ then\n              ρ * ((b : ℝ) / (Nat.totient b : ℝ)) ^ 2 *\n                ∏' p : ℕ, (if Nat.Prime p ∧ ¬ p ∣ b then\n                  1 + ((if (p : ℤ) ∣ N then (p : ℝ) else 0) - 1) / ((p : ℝ) - 1) ^ 2 else 1) else 0\n          let R_of : (Fin h → ℕ) → ℝ := fun r =>\n            (((box_of r).filter (fun x => Nat.Prime (val x) ∧\n              let yZ := N_of r + eps * (val x : ℤ); 2 ≤ yZ ∧ Nat.Prime yZ.natAbs)).card : ℝ)\n          let W_of : (Fin h → ℕ) → ℝ := fun r =>\n            ((box_of r).card : ℝ)⁻¹ * ∑ x ∈ box_of r, P (val x) *\n              (let yZ := N_of r + eps * (val x : ℤ); if 0 ≤ yZ then P yZ.natAbs else 0)\n          let J_of : (Fin h → ℕ) → ℝ := fun r =>\n            ((box_of r).card : ℝ)⁻¹ * ∑ x ∈ (box_of r).filter (fun x => 2 ≤ val x ∧ 2 ≤ N_of r + eps * (val x : ℤ)),\n              L ^ 2 / (Real.log (val x : ℝ) * Real.log ((N_of r + eps * (val x : ℤ) : ℤ) : ℝ))\n          (∀ r ∈ sphere, N_of r ≠ 0 → 0 < sing_of r) →\n          ((((sphere.card : ℝ)⁻¹) * ∑ r ∈ sphere,\n            if N_of r = 0 then 0 else (W_of r - sing_of r) ^ 2 +\n              (L ^ 2 * R_of r / ((box_of r).card : ℝ) - sing_of r * J_of r) ^ 2) ≤\n            C_b * (Real.exp (-c_b * (s : ℝ)) + Real.exp (-c_b' * Real.sqrt L))) ∧\n          (((sphere.filter (fun r => N_of r = 0 ∨ R_of r < a_b * sing_of r * ((box_of r).card : ℝ) / L ^ 2)).card : ℝ) /\n            (sphere.card : ℝ) ≤ C_b * Real.exp (-c_b * (s : ℝ)))) ∧\n    (∃ a₀ c₀ C₀ : ℝ, 0 < a₀ ∧ 0 < c₀ ∧ 0 < C₀ ∧\n      ∀ (b K : ℕ), 4001 ≤ b → Nat.Prime b → b / 100 ≤ K → K ≤ b / 50 →\n        ∃ h₀ : ℕ, 2 ≤ h₀ ∧ ∀ (h t : ℕ) (J : Finset (Fin h)) (σ : Fin h → ℤ) (ℓ r₀ : Fin h → ℕ) (eps : ℤ),\n          (hh : h₀ ≤ h) → (hpos : 0 < h) → (1 - δ_star) * (h : ℝ) ≤ (J.card : ℝ) →\n          (∀ j : Fin h, σ j = 1 ∨ σ j = -1) → (∀ j : Fin h, r₀ j ≤ K) → (∀ j : Fin h, ℓ j + K ≤ b / 50) →\n          (eps = -1 ∨ eps = 1) → 1 ≤ t → t ≤ J.card / 2 →\n          let j₀ : Fin h := ⟨0, hpos⟩\n          let sphere := (Fintype.piFinset (fun _ : Fin h => Finset.range (K + 1))).filter\n            (fun r => (∀ j : Fin h, j ∉ J → r j = r₀ j) ∧ (J.filter (fun j => r j ≠ r₀ j)).card = t)\n          let X : ℕ := b ^ h\n          let L : ℝ := Real.log (X : ℝ)\n          let N_of : (Fin h → ℕ) → ℤ := fun r =>\n            let T : ℤ := ∑ j : Fin h, σ j * ((2 * (ℓ j + r j) : ℕ) : ℤ) * (b : ℤ) ^ (j : ℕ)\n            if eps = -1 then (X : ℤ) - 1 + T else -T\n          let box_of : (Fin h → ℕ) → Finset (Fin h → ℕ) := fun r =>\n            let a_dig : Fin h → ℤ := fun j => (b : ℤ) - 1 + σ j * ((2 * (ℓ j + r j) : ℕ) : ℤ)\n            Fintype.piFinset (fun j : Fin h =>\n              Finset.Icc (Int.toNat (max 0 (a_dig j - (b : ℤ) + 1))) (Int.toNat (min ((b : ℤ) - 1) (a_dig j))))\n          let val : (Fin h → ℕ) → ℕ := fun x => ∑ j : Fin h, x j * b ^ (j : ℕ)\n          let sing_of : (Fin h → ℕ) → ℝ := fun r =>\n            let a_unit : ℤ := (b : ℤ) - 1 + σ j₀ * ((2 * (ℓ j₀ + r j₀) : ℕ) : ℤ)\n            let I₀ := Finset.Icc (Int.toNat (max 0 (a_unit - (b : ℤ) + 1))) (Int.toNat (min ((b : ℤ) - 1) a_unit))\n            let N := N_of r\n            let ρ : ℝ := ((I₀.filter (fun u => Nat.Coprime u b ∧ Int.gcd (N + eps * (u : ℤ)) (b : ℤ) = 1)).card : ℝ) / (I₀.card : ℝ)\n            if N ≠ 0 ∧ Even N ∧ 0 < ρ then\n              ρ * ((b : ℝ) / (Nat.totient b : ℝ)) ^ 2 *\n                ∏' p : ℕ, (if Nat.Prime p ∧ ¬ p ∣ b then\n                  1 + ((if (p : ℤ) ∣ N then (p : ℝ) else 0) - 1) / ((p : ℝ) - 1) ^ 2 else 1) else 0\n          let R_of : (Fin h → ℕ) → ℝ := fun r =>\n            (((box_of r).filter (fun x => Nat.Prime (val x) ∧\n              let yZ := N_of r + eps * (val x : ℤ); 2 ≤ yZ ∧ Nat.Prime yZ.natAbs)).card : ℝ)\n          (∀ r ∈ sphere, N_of r ≠ 0 → 0 < sing_of r) →\n          ((sphere.filter (fun r => N_of r = 0 ∨ R_of r < a₀ * sing_of r * ((box_of r).card : ℝ) / L ^ 2)).card : ℝ) /\n            (sphere.card : ℝ) ≤ C₀ * Real.exp (-c₀ * (t : ℝ)))",
+      "plain_statement": {
+        "zh": "在 Dirichlet ERH 下，对任意允许符号串、圆心、至少 (1 − δ_*)h 个可动位置与改位数，带权 W 与不带权 R 的球面均方均满足 O_b(exp(−c_b s) + exp(−c_b' √L))，例外比例为 O_b(exp(−c_b s))；且大素数进制 b ≥ 4001（b/100 ≤ K ≤ b/50）下例外常数与有界改位数 t₀ 均绝对不依赖 b。",
+        "en": "Under Dirichlet ERH, for arbitrary carry sign patterns, centers, and at least (1 − δ_*)h movable digits, both weighted W and unweighted R satisfy spherical mean-square bounds ≪_b exp(−c_b s) + exp(−c_b' √L) with exception fraction ≪_b exp(−c_b s); for prime b ≥ 4001 (b/100 ≤ K ≤ b/50), the flip bound t₀ and exception constants are absolute."
+      },
+      "brief": {
+        "zh": "核心球面定理（对应手稿定理 1、指定进位定理与推论 2）。借助两组高位平滑 A₁, A₂ 控制极端值边界观测（引理 17）、消维投影（命题 16）及奇偶链谱隙（引理 14），再用权重 ω(u) = L/log u 将均方推广至不带权 R。",
+        "en": "Main spherical theorem (manuscript Theorem 1, Prescribed-Carry Theorem, Corollary 2). Smooth the two ends on two high-digit groups A₁, A₂, apply projection/spectral-gap bounds, and pass from W to unweighted R."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-sphere",
+      "program": "correlation",
+      "depends_on": [
+        "L-goldbach-pc-erh-prime-mobius-fourier",
+        "L-goldbach-pc-fixed-shift-ap-distribution",
+        "L-goldbach-pc-uniform-shift-moments",
+        "L-goldbach-pc-single-step-spectral-gap",
+        "L-goldbach-pc-digit-diff-projection"
+      ],
+      "role": "target",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.PcSphericalMeanSquare",
+      "file": "lean/Conjectures/Goldbach/PcSphericalMeanSquare.lean",
+      "track": "prescribed-carry-goldbach",
+      "route_source": "prescribed-carry-goldbach"
+    },
+    {
+      "id": "L-goldbach-pc-spherical-mobius-parity",
+      "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let e_fn : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    let P : ℕ → ℝ := fun x => if Nat.Prime x then Real.log (x : ℝ) else 0\n    ∃ δ_star : ℝ, 0 < δ_star ∧ δ_star < 1 ∧\n    ∀ (b dstep K : ℕ), (100 ≤ b ∧ dstep = 1 ∧ K = 1) ∨\n      (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1) ∨\n      (4001 ≤ b ∧ Odd b ∧ dstep = 2 ∧ 2 ≤ K ∧ K ≤ b / 50) →\n      ∃ c_b c_b' C_b : ℝ, ∃ h₀ : ℕ, 0 < c_b ∧ 0 < c_b' ∧ 0 < C_b ∧ 2 ≤ h₀ ∧\n        ∀ (h t : ℕ) (J : Finset (Fin h)) (σ : Fin h → ℤ) (ℓ r₀ : Fin h → ℕ) (eps : ℤ),\n          (hh : h₀ ≤ h) → (hpos : 0 < h) → (1 - δ_star) * (h : ℝ) ≤ (J.card : ℝ) →\n          (∀ j : Fin h, σ j = 1 ∨ σ j = -1) → (∀ j : Fin h, r₀ j ≤ K) →\n          (∀ j : Fin h, (dstep = 1 ∧ K = 1 → ℓ j ≤ 1) ∧\n            (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1 → ℓ j = 0) ∧\n            (4001 ≤ b ∧ dstep = 2 ∧ 2 ≤ K → ℓ j + K ≤ b / 50)) →\n          (eps = -1 ∨ eps = 1) → 1 ≤ t → t ≤ J.card →\n          let s : ℕ := if K = 1 then min t (J.card - t) else t\n          1 ≤ s → (K ≠ 1 → t ≤ J.card / 2) →\n          let j₀ : Fin h := ⟨0, hpos⟩\n          let sphere := (Fintype.piFinset (fun _ : Fin h => Finset.range (K + 1))).filter\n            (fun r => (∀ j : Fin h, j ∉ J → r j = r₀ j) ∧ (J.filter (fun j => r j ≠ r₀ j)).card = t)\n          let X : ℕ := b ^ h\n          let L : ℝ := Real.log (X : ℝ)\n          (∀ F G : ℕ → ℝ,\n            (∀ x < X, |F x| ≤ 1 ∧ |G x| ≤ 1) →\n            (∀ j ∈ Finset.range X,\n              ‖((X : ℂ)⁻¹) * ∑ x ∈ Finset.range X, (F x : ℂ) * e_fn ((j : ℝ) * (x : ℝ) / (X : ℝ))‖ ≤\n                (X : ℝ) ^ (-(243 / 1000 : ℝ))) →\n            (((sphere.card : ℝ)⁻¹) * ∑ r ∈ sphere,\n              let a_dig : Fin h → ℤ := fun j => (b : ℤ) - 1 + σ j * ((dstep * (ℓ j + r j) : ℕ) : ℤ)\n              let I_lo : Fin h → ℕ := fun j => Int.toNat (max 0 (a_dig j - (b : ℤ) + 1))\n              let I_hi : Fin h → ℕ := fun j => Int.toNat (min ((b : ℤ) - 1) (a_dig j))\n              let T : ℤ := ∑ j : Fin h, σ j * ((dstep * (ℓ j + r j) : ℕ) : ℤ) * (b : ℤ) ^ (j : ℕ)\n              let N : ℤ := if eps = -1 then (X : ℤ) - 1 + T else -T\n              let box := Fintype.piFinset (fun j : Fin h => Finset.Icc (I_lo j) (I_hi j))\n              let val : (Fin h → ℕ) → ℕ := fun x => ∑ j : Fin h, x j * b ^ (j : ℕ)\n              let D : ℝ := (box.card : ℝ)\n              let B_op : (ℕ → ℝ) → (ℕ → ℝ) → ℝ := fun U V =>\n                D⁻¹ * ∑ x ∈ box, U (val x) * (let yZ := N + eps * (val x : ℤ); if 0 ≤ yZ then V yZ.natAbs else 0)\n              B_op F G ^ 2 + B_op P F ^ 2 + B_op F P ^ 2) ≤ C_b * Real.exp (-c_b * (s : ℝ))) ∧\n          ((∀ r ∈ sphere,\n              let a_dig : Fin h → ℤ := fun j => (b : ℤ) - 1 + σ j * ((dstep * (ℓ j + r j) : ℕ) : ℤ)\n              let I_lo : Fin h → ℕ := fun j => Int.toNat (max 0 (a_dig j - (b : ℤ) + 1))\n              let I_hi : Fin h → ℕ := fun j => Int.toNat (min ((b : ℤ) - 1) (a_dig j))\n              let T : ℤ := ∑ j : Fin h, σ j * ((dstep * (ℓ j + r j) : ℕ) : ℤ) * (b : ℤ) ^ (j : ℕ)\n              let N : ℤ := if eps = -1 then (X : ℤ) - 1 + T else -T\n              N ≠ 0 → Even N ∧ 0 < ((Finset.Icc (I_lo j₀) (I_hi j₀)).filter\n                (fun u => Nat.Coprime u b ∧ Int.gcd (N + eps * (u : ℤ)) (b : ℤ) = 1)).card) →\n            ∀ α : ℤ, (α = 1 ∨ α = -1) →\n              (((sphere.card : ℝ)⁻¹) * ∑ r ∈ sphere,\n                let a_dig : Fin h → ℤ := fun j => (b : ℤ) - 1 + σ j * ((dstep * (ℓ j + r j) : ℕ) : ℤ)\n                let I_lo : Fin h → ℕ := fun j => Int.toNat (max 0 (a_dig j - (b : ℤ) + 1))\n                let I_hi : Fin h → ℕ := fun j => Int.toNat (min ((b : ℤ) - 1) (a_dig j))\n                let T : ℤ := ∑ j : Fin h, σ j * ((dstep * (ℓ j + r j) : ℕ) : ℤ) * (b : ℤ) ^ (j : ℕ)\n                let N : ℤ := if eps = -1 then (X : ℤ) - 1 + T else -T\n                if N = 0 then 0 else\n                  let box := Fintype.piFinset (fun j : Fin h => Finset.Icc (I_lo j) (I_hi j))\n                  let val : (Fin h → ℕ) → ℕ := fun x => ∑ j : Fin h, x j * b ^ (j : ℕ)\n                  let D : ℝ := (box.card : ℝ)\n                  let m₀ : ℕ := (Finset.Icc (I_lo j₀) (I_hi j₀)).card\n                  let ρ : ℝ := (((Finset.Icc (I_lo j₀) (I_hi j₀)).filter\n                    (fun u => Nat.Coprime u b ∧ Int.gcd (N + eps * (u : ℤ)) (b : ℤ) = 1)).card : ℝ) / (m₀ : ℝ)\n                  let C_sf : ℝ := ρ * ((b : ℝ) / (Nat.totient b : ℝ)) *\n                    ∏' p : ℕ, (if Nat.Prime p ∧ ¬ p ∣ b ∧ ¬ (p : ℤ) ∣ N then 1 - 1 / ((p : ℝ) * ((p : ℝ) - 1)) else 1)\n                  let V_α : ℝ := D⁻¹ * ∑ x ∈ box.filter (fun x =>\n                    let yZ := N + eps * (val x : ℤ)\n                    0 < yZ ∧ Nat.Coprime yZ.natAbs b ∧ (ArithmeticFunction.moebius yZ.natAbs : ℤ) = α),\n                    P (val x)\n                  (V_α - C_sf / 2) ^ 2) ≤ C_b * (Real.exp (-c_b * (s : ℝ)) + Real.exp (-c_b' * Real.sqrt L)))",
+      "plain_statement": {
+        "zh": "在 Dirichlet ERH 下，对傅里叶上界 ≤ X^−0.243 的有界函数 F, G，球面相关 E_t[|B_r(F,G)|² + |B_r(P,F)|² + |B_r(F,P)|²] ≪_b exp(−c_b s)；从而对平方自由补数按 μ(y) = ±1 分奇偶类，两类均满足均方公式 E_t[1_{N≠0}|V_α − C/2|²] ≪_b exp(−c_b s) + exp(−c_b' √L)。",
+        "en": "Under Dirichlet ERH, any bounded F, G with max |F^(j/X)| ≤ X^−0.243 satisfy E_t[|B_r(F,G)|² + |B_r(P,F)|² + |B_r(F,P)|²] ≪_b exp(−c_b s), yielding the spherical mean-square formula for squarefree complements split by μ(y) = ±1."
+      },
+      "brief": {
+        "zh": "定理 4 与式 (1.10)–(1.11) 目标。利用 2·1_{μ=α} = μ² + αμ 将奇偶计数拆为平方自由总量（由定理 3 的式 (4.12) 给出）与 μ_b 符号差（由球面相关估计 (1.10) 压至指数衰减）。",
+        "en": "Theorem 4 and eq. (1.10)–(1.11). Split 2·1_{μ=α} = μ² + αμ into the squarefree total from (4.12) and the Möbius cancellation from (1.10)."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-mobius-parity",
+      "program": "correlation",
+      "depends_on": [
+        "L-goldbach-pc-erh-prime-mobius-fourier",
+        "L-goldbach-pc-pointwise-sieve-p4",
+        "L-goldbach-pc-uniform-shift-moments",
+        "L-goldbach-pc-single-step-spectral-gap",
+        "L-goldbach-pc-digit-diff-projection"
+      ],
+      "role": "target",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.PcSphericalMobiusParity",
+      "file": "lean/Conjectures/Goldbach/PcSphericalMobiusParity.lean",
+      "track": "prescribed-carry-goldbach",
+      "route_source": "prescribed-carry-goldbach"
+    },
+    {
+      "id": "L-goldbach-pc-uniform-shift-moments",
+      "statement": "by\n  classical\n  exact let S_sing : ℤ → ℝ := fun N =>\n    if N = 0 then 0\n    else ∏ p ∈ N.natAbs.primeFactors.filter (fun p => 2 < p), (p : ℝ) / ((p : ℝ) - 1)\n  (∀ (b e K : ℕ) (A υ : ℝ), 100 ≤ b → (e = 1 ∨ e = 2) → 1 ≤ K → 0 < A → 0 < υ → υ ≤ 1 →\n    ∃ C : ℝ, 0 < C ∧ ∀ (h : ℕ) (S : Finset (Fin h)) (T₀ : ℤ) (U : Fin h → Finset ℤ),\n      1 ≤ h → υ * (h : ℝ) ≤ (S.card : ℝ) →\n      (∀ j ∈ S, (U j).Nonempty ∧ ∀ u ∈ U j, u ≠ 0 ∧ u.natAbs ≤ K) →\n      (∀ j ∈ S, ∀ u ∈ U j, (T₀ + (e : ℤ) * u * (b : ℤ) ^ (j : ℕ)).natAbs ≤ 2 * b ^ h) →\n      ((S.card : ℝ)⁻¹) * ∑ j ∈ S, (((U j).card : ℝ)⁻¹) * ∑ u ∈ U j,\n        S_sing (T₀ + (e : ℤ) * u * (b : ℤ) ^ (j : ℕ)) ^ A ≤ C) ∧\n  (∀ (A υ : ℝ), 0 < A → 0 < υ → υ ≤ 1 →\n    ∃ C : ℝ, 0 < C ∧ ∀ (b K h : ℕ) (S : Finset (Fin h)) (T₀ : ℤ) (U : Fin h → Finset ℤ),\n      4001 ≤ b → Nat.Prime b → b / 100 ≤ K → K ≤ b / 50 → 1 ≤ h → υ * (h : ℝ) ≤ (S.card : ℝ) →\n      (∀ j ∈ S, (K : ℝ) / 2 ≤ ((U j).card : ℝ) ∧ ∀ u ∈ U j, u ≠ 0 ∧ u.natAbs ≤ K) →\n      (∀ j ∈ S, ∀ u ∈ U j, (T₀ + (2 : ℤ) * u * (b : ℤ) ^ (j : ℕ)).natAbs ≤ 2 * b ^ h) →\n      ((S.card : ℝ)⁻¹) * ∑ j ∈ S, (((U j).card : ℝ)⁻¹) * ∑ u ∈ U j,\n        S_sing (T₀ + (2 : ℤ) * u * (b : ℤ) ^ (j : ℕ)) ^ A ≤ C)",
+      "plain_statement": {
+        "zh": "单数位非零偏移奇异因子 S(T₀ + e u b^j) 的高阶矩界，以及大素数进制 b ≥ 4001（b/100 ≤ K ≤ b/50，|U_j| ≥ K/2）下隐常数完全不依赖进制 b 的一致 Romanoff 型矩估计。",
+        "en": "High-moment bounds for the shift singular factor S(T₀ + e u b^j), including the base-uniform Romanoff-type estimate for primes b ≥ 4001 (b/100 ≤ K ≤ b/50, |U_j| ≥ K/2) with constant independent of b."
+      },
+      "brief": {
+        "zh": "无条件基础引理（对应手稿引理 13）。d ≤ K 直接得 O(1/d)，d > K 取 1/d 与 ord_r b 的几何平均并结合 B_R = ∏_{m≤2R}(b^m − 1) 素因子分解给出与 b 无关的一阶与高阶矩。",
+        "en": "Unconditional lemma (manuscript Lemma 13). Split d ≤ K vs d > K and take the geometric mean with ord_r b to obtain b-independent moment bounds."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-romanoff",
+      "program": "foundation",
+      "depends_on": [],
+      "role": "lemma",
+      "parallel": true,
+      "reductions": true,
+      "imports": [],
+      "module": "Conjectures.Goldbach.PcUniformShiftMoments",
+      "file": "lean/Conjectures/Goldbach/PcUniformShiftMoments.lean",
+      "track": "prescribed-carry-goldbach",
+      "route_source": "prescribed-carry-goldbach"
+    },
+    {
       "id": "L-goldbach-chen-pair-admissible-shifts",
       "statement": "let ok := fun (n : ℕ) (h k : ℤ) => ∀ l : ℕ, Nat.Prime l → ∃ a : ℤ, ¬ (l : ℤ) ∣ a*(a+h)*((n : ℤ)-a)*((n : ℤ)-a+k); let good := fun (n : ℕ) (h k : ℤ) => ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p+q=n ∧ 1 < (p : ℤ)+h ∧ 1 < (q : ℤ)+k ∧ ((p : ℤ)+h).toNat.primeFactorsList.length ≤ 2 ∧ ((q : ℤ)+k).toNat.primeFactorsList.length ≤ 2; ∀ H : ℕ, ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X → ∀ h k : ℤ, h ≠ 0 → k ≠ 0 → Even h → Even k → (h.natAbs : ℝ) ≤ (Real.log (X : ℝ))^H → (k.natAbs : ℝ) ≤ (Real.log (X : ℝ))^H → let bad := fun n : ℕ => Even n ∧ ok n h k ∧ ¬good n h k; ((@Finset.filter ℕ bad (Classical.decPred bad) (Finset.Icc 4 X)).card : ℝ) ≤ (X : ℝ)^(1-δ)",
       "plain_statement": {
@@ -31314,8 +31789,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 62,
-      "module": "Conjectures.Goldbach.Ff17HankelMean",
       "file": "lean/Conjectures/Goldbach/Ff17HankelMean.lean",
+      "module": "Conjectures.Goldbach.Ff17HankelMean",
       "track": "small-field-polynomial-goldbach",
       "route_source": "small-field-polynomial-goldbach"
     },
@@ -31337,8 +31812,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 59,
-      "module": "Conjectures.Goldbach.Ff17HankelPivot",
       "file": "lean/Conjectures/Goldbach/Ff17HankelPivot.lean",
+      "module": "Conjectures.Goldbach.Ff17HankelPivot",
       "track": "small-field-polynomial-goldbach",
       "route_source": "small-field-polynomial-goldbach"
     },
@@ -31503,8 +31978,8 @@
       "program": "foundation",
       "parallel": true,
       "points_base": 19,
-      "module": "Conjectures.Goldbach.Ff17ReciprocalDigits",
       "file": "lean/Conjectures/Goldbach/Ff17ReciprocalDigits.lean",
+      "module": "Conjectures.Goldbach.Ff17ReciprocalDigits",
       "track": "small-field-polynomial-goldbach",
       "route_source": "small-field-polynomial-goldbach"
     },
@@ -33129,6 +33604,23 @@
       "route_source": "bilinear-minor-dispersion"
     },
     {
+      "id": "binary-weight-goldbach",
+      "title": {
+        "zh": "二进制重量层与短区间汉明球面哥德巴赫",
+        "en": "Binary weight layers and short-interval Hamming-sphere Goldbach"
+      },
+      "description": {
+        "zh": "按二进制展开中 0 和 1 的个数将偶数分层。在 Dirichlet GRH 下，只要这两种数位的个数都趋于无穷——无论多慢，甚至在大小仅为 X^{o(1)} 的稀疏层里——几乎每个偶数 m 都是相差不超过 m^{1/2+o(1)} 的两素数之和，且归一化表示数具有与全体偶数完全相同的极限分布和各阶矩。对任意圆心的二进制汉明球面，极限分布仅通过 3 整除目标的概率 τ = P(3 ∣ M) 记住圆心；作为推论，得到用互异二幂表示偶数的 Linnik 渐近计数。",
+        "en": "Slice even integers by the counts of 0s and 1s in their binary expansion. Under Dirichlet GRH, as soon as both counts tend to infinity—no matter how slowly, even in sparse slices of size X^{o(1)}—almost every even m is a sum of two primes with |p − q| ≤ m^{1/2+o(1)}, with the exact same limiting distribution and moments as on all even integers. On binary Hamming spheres around an arbitrary center, the limiting law remembers the center only through τ = P(3 ∣ M); an immediate corollary gives asymptotic counts for Linnik representations with distinct powers of two."
+      },
+      "feeds": [
+        "linnik-all-range",
+        "exceptions",
+        "representations"
+      ],
+      "route_source": "binary-weight-goldbach"
+    },
+    {
       "id": "bv-endpoint-split",
       "title": {
         "zh": "端点 BV 的小模数/顶端段拆分",
@@ -33482,6 +33974,24 @@
         "arc-budget"
       ],
       "route_source": "major-arc-model-assembly"
+    },
+    {
+      "id": "prescribed-carry-goldbach",
+      "title": {
+        "zh": "指定进位素数表示、逐目标筛法与数位球面哥德巴赫",
+        "en": "Prescribed-carry prime representations, pointwise digit sieves, and spherical Goldbach"
+      },
+      "description": {
+        "zh": "固定任意进制 b ≥ 100，预先指定两数相加时从个位起连续 h 位的全部进位模式（对素数进制，由 Kummer 定理即等价于指定二项式系数的 b 进赋值与进位位置）。在 Dirichlet ERH 下，每位允许两个相邻目标数字时，从任意圆心出发只需修改有界个数字，所得球面上至少一半的目标就有预期量级的指定进位素数对表示；对大素数进制 b ≥ 4001（等差数列数字选择），所需改位数和下界常数均变为绝对常数。同一框架还给出每个容许目标的逐目标无平方因子 p + P₄ 下界、素数差版本，以及平方自由补数按素因子个数奇偶（μ(y) = ±1）分类的球面均方公式。",
+        "en": "Fix any base b ≥ 100 and prescribe in advance the entire carry pattern across the lowest h digits when adding two integers (for prime b, fixing the carry positions of v_b(C(M, x)) by Kummer's theorem). Under Dirichlet ERH, allowing two adjacent choices per digit, from any starting target a bounded number of digit flips yields a sphere where at least half the targets have the expected number of prescribed-carry prime pairs—and for prime bases b ≥ 4001 with arithmetic-progression digit choices, both the flip count and lower-bound constant become absolute. The same framework yields pointwise squarefree p + P₄ lower bounds for every admissible target, prime-difference analogues, and spherical mean-square asymptotics splitting squarefree complements by μ(y) = ±1."
+      },
+      "feeds": [
+        "representations",
+        "weak-chen-bounds",
+        "rough-fifth-parity",
+        "exceptions"
+      ],
+      "route_source": "prescribed-carry-goldbach"
     },
     {
       "id": "ratios-conditional",

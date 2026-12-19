@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-bw-binary-mod3-equidist",
+  "statement": "by\n  classical\n  exact let e : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n  (∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ (h k : ℕ) (M₀ : ℤ) (u : ℕ → ℤ) (d : ℕ) (a : ℤ),\n    k ≤ h → 1 ≤ min k (h - k) →\n    (∀ j ∈ Finset.Icc 1 h, u j = 1 ∨ u j = -1) →\n    Odd d →\n    (3 < d ∨ (d = 3 ∧ ((∀ j ∈ Finset.Icc 1 h, u j = 1) ∨ (∀ j ∈ Finset.Icc 1 h, u j = -1)))) →\n    Nat.Coprime a.natAbs d →\n    ‖((Nat.choose h k : ℂ)⁻¹) * ∑ A ∈ (Finset.Icc 1 h).powersetCard k,\n      e ((a : ℝ) * ((M₀ + ∑ j ∈ A, u j * (2 : ℤ) ^ j : ℤ) : ℝ) / (d : ℝ))‖ ≤\n      C * Real.exp (-c * (min k (h - k) : ℝ) / Real.log (2 * (d : ℝ)))) ∧\n  (∀ d : ℕ, 1 ≤ d → Nat.Coprime d 6 → ∃ C_d c_d : ℝ, 0 < C_d ∧ 0 < c_d ∧\n    ∀ (h k : ℕ) (M₀ : ℤ) (u : ℕ → ℤ) (v w : ℤ), k ≤ h → 1 ≤ min k (h - k) →\n      (∀ j ∈ Finset.Icc 1 h, u j = 1 ∨ u j = -1) →\n      let S := (Finset.Icc 1 h).powersetCard k\n      let M : Finset ℕ → ℤ := fun A => M₀ + ∑ j ∈ A, u j * (2 : ℤ) ^ j\n      |((S.filter (fun A => (d : ℤ) ∣ (M A - v) ∧ (3 : ℤ) ∣ (M A - w))).card : ℝ) /\n          (Nat.choose h k : ℝ) -\n        (((S.filter (fun A => (3 : ℤ) ∣ (M A - w))).card : ℝ) / (Nat.choose h k : ℝ)) / (d : ℝ)| ≤\n        C_d * Real.exp (-c_d * (min k (h - k) : ℝ)))",
+  "plain_statement": {
+    "zh": "二进制汉明球面上的模 d 特征和指数衰减（所有奇数 d > 3；同号平移时亦包含 d = 3），以及在固定圆心模 3 条件下的模 d 联合等分布。",
+    "en": "Exponential decay of mod-d character sums on binary Hamming spheres (all odd d > 3, and d = 3 for constant-sign shifts) and joint equidistribution modulo d coprime to 6 conditioned on residue mod 3."
+  },
+  "brief": {
+    "zh": "无条件算术引理（对应手稿引理 9 与式 (28)）。利用二进制相邻移位差 a_{j+1} − a_j ∈ {±2^j, ±3·2^j} 解释为何所有奇素数中唯有 3 会保留圆心信息，再通过模 3d 傅里叶反演得出联合等分布。",
+    "en": "Unconditional lemma (manuscript Lemma 9 & eq. (28)). Adjacent binary differences a_{j+1} − a_j ∈ {±2^j, ±3·2^j} isolate the prime 3; Fourier inversion mod 3d yields joint equidistribution."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-mod3",
+  "program": "foundation",
+  "depends_on": [
+    "L-goldbach-bw-hypergeom-fourier-decay"
+  ],
+  "role": "lemma",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}
