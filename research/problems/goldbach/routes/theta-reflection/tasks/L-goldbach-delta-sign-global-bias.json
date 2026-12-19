@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-delta-sign-global-bias",
+  "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let w := fun p : ℕ =>\n      if Nat.Prime p then (if 0 ≤ tau p then Real.log p else -Real.log p) else 0\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ N₀, Even n →\n      |∑ p ∈ Finset.range (n+1), w p| ≤ C*(n:ℝ)/(Real.log n)^2",
+  "plain_statement": {
+    "zh": "新路线 · Theta 反射 · TH-8010 · 控制 Δ 素数系数符号的全局对数加权偏差",
+    "en": "Theta reflection · TH-8010 · Bound the global log-weighted sign bias of Delta at primes"
+  },
+  "brief": {
+    "zh": "取 τ 为 Ramanujan Δ 函数的傅里叶系数。若 τ(p) ≥ 0，素数 p 的权为 log p，否则为 −log p。其余整数权为零。设 T(n) 为截至 n（含 n）的权重之和。求常数 C > 0 与 N₀ ≥ 4，使每个偶数 n ≥ N₀ 满足 |T(n)| ≤ C n/(log n)²。此题只控制全局和。TH-8011 单独处理剩余类间的波动。",
+    "en": "Let τ be the Fourier coefficients of Ramanujan’s Delta function. Give each prime p weight log p if τ(p) ≥ 0 and −log p otherwise. All other weights are zero. Let T(n) be the sum through n inclusive. Find C > 0 and N₀ ≥ 4 such that |T(n)| ≤ C n/(log n)² for every even n ≥ N₀. TH-8011 addresses the separate variation across residue classes."
+  },
+  "source": "https://arxiv.org/abs/2002.10450v5",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "challenge_only": false,
+  "claims_closed": false,
+  "imports": []
+}
