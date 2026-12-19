@@ -1,0 +1,11 @@
+{
+  "id": "11-liouville-rough-pairs",
+  "title": {
+    "zh": "粗数对上的刘维尔符号",
+    "en": "Liouville signs on rough pairs"
+  },
+  "description": {
+    "zh": "研究 n 和 n+2 都没有小素因子时 (λ(n), λ(n+2)) 的四种符号模式。来源论文的定理 1.2 给出：取 σ=c/log X 与粗数权 W_X(n)=J_σ(n)J_σ(n+2)，对某个固定的充分大的 c，只要 |Σλ(n)λ(n+2)W_X(n)| ≤ (1−2ε)ΣW_X(n)，四种模式就各有 ≫X/log²X 个 n≤X，且 Ω(n)、Ω(n+2) 不超过固定的 K。OpenAI 与 Lichtman 的两点 Chowla 不带权，Lichtman 的界 X/(log X)^{1−ε} 大于 ΣW_X(n)≍X/log²X 本身；Lü–Wang–Wu 关于 μ(p+2) 的关键加权估计要求 p+2 在 exp((log x)^a) 附近有素因子，与粗数权方向相反。两端 Ω 有界的四种模式另可由素数余因子构造得到（粗数对论文第 2 版推论 1.8），那里的数对两端都有 exp((log X)^{1/5}) 以下的素因子。",
+    "en": "Study the four sign patterns of (λ(n), λ(n+2)) when neither n nor n+2 has a small prime factor. Theorem 1.2 of the source paper states that, with σ = c/log X, the rough weight W_X(n) = J_σ(n)J_σ(n+2) and some fixed sufficiently large c, the bound |Σλ(n)λ(n+2)W_X(n)| ≤ (1−2ε)ΣW_X(n) gives each pattern for ≫ X/log²X integers n ≤ X with Ω(n) and Ω(n+2) at most a fixed K. The two-point Chowla bounds of OpenAI and Lichtman are unweighted, and Lichtman's X/(log X)^{1−ε} exceeds ΣW_X(n) ≍ X/log²X itself. The key weighted estimate of Lü–Wang–Wu for μ(p+2) uses a weight that requires prime factors of p+2 near exp((log x)^a), the opposite of a rough weight. The four patterns with bounded Ω also follow from a prime-cofactor construction (Corollary 1.8 of version 2 of the fixed-distance rough-pairs paper), on pairs with prime factors below exp((log X)^{1/5}) at both ends."
+  }
+}
