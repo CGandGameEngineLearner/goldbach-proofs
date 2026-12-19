@@ -1,0 +1,23 @@
+{
+  "id": "L-twin-primes-chen-low-mid-grh",
+  "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, 4 * 10 ^ 20 ≤ x → Real.log (x : ℝ) ≤ (320 : ℝ) → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
+  "plain_statement": {
+    "zh": "在 GRH 下，对 4·10²⁰ ≤ x 且 log x ≤ 320 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
+    "en": "Under GRH, for integers x with 4·10²⁰ ≤ x and log x ≤ 320, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2."
+  },
+  "brief": {
+    "zh": "待证。与 L-twin-primes-chen-ray-grh（log x ≥ 320）合起来直接推出 L-twin-primes-chen-mid-range-grh。此段低于单调射线门槛，必须使用二次权 w(u) = u(1−u)、小素数折叠/剪枝 Rosser 筛、按本原特征合并的 GRH 界（直接复用 L-twin-primes-grh-quadratic-character-sum，导体满足 log f ≤ 0.6·320 = 192 ≤ 1000）以及切换支互补斜坡与乘性大筛。利用计数的单调性，只需在离散整数锚点 y_k = ⌊e^{L_k}⌋（宽度 0，免去区间宽度损失）上验证即可：上游 twin-cells 验证器在单点处给出常数 c ≈ 0.150–0.168（目标 1/250 的 37–42 倍），每点可向后跨越 ΔL ≈ 3.6，覆盖 [47.4375, 320] 仅需约 74 个锚点（或 98 个压缩闭格），可在单文件 ≤ 2 MiB 内完成。提示：可跨题引用已验证模块（含 ShiftedChenSwitching、SharpMultiplicativeLargeSieve、RhSchoenfeldPiAssembly、MertensSmallRangeCert 等），且 grh_show_term 已无条件给出 GRH 前提。",
+    "en": "Open. Together with L-twin-primes-chen-ray-grh (log x ≥ 320), this immediately implies L-twin-primes-chen-mid-range-grh. Below the monotone-ray threshold, one needs the quadratic weight w(u) = u(1−u), folded/pruned Rosser weights, primitive-character merging via L-twin-primes-grh-quadratic-character-sum (conductors satisfy log f ≤ 0.6·320 = 192 ≤ 1000), and switched-side complementary ramps with the multiplicative large sieve. By monotonicity of the count in x, verification at discrete integer anchors y_k = ⌊e^{L_k}⌋ (width 0, avoiding interval-width inflation) achieves c ≈ 0.150–0.168 (37–42× the target 1/250), jumping ΔL ≈ 3.6 per anchor so ~74 anchors (or ~98 compressed cells) cover [47.4375, 320] within a single ≤ 2 MiB file. Verified site modules (including ShiftedChenSwitching, SharpMultiplicativeLargeSieve, RhSchoenfeldPiAssembly, MertensSmallRangeCert) may be imported across conjectures, and grh_show_term supplies GRH unconditionally."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-cells",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [
+    "L-twin-primes-grh-quadratic-character-sum",
+    "L-twin-primes-shifted-chen-switching"
+  ],
+  "imports": [
+    "Conjectures.TwinPrimes.ShiftedChenSwitching"
+  ]
+}

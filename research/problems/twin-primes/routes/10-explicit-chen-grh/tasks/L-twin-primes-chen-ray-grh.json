@@ -1,0 +1,18 @@
+{
+  "id": "L-twin-primes-chen-ray-grh",
+  "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, (320 : ℝ) ≤ Real.log (x : ℝ) → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
+  "plain_statement": {
+    "zh": "在 GRH 下，对 log x ≥ 320 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
+    "en": "Under GRH, for integers x with log x ≥ 320, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2."
+  },
+  "brief": {
+    "zh": "待证。严格改进已验证尾段 Conjectures.TwinPrimes.ChenTailGrh 的显式阈值（将 log x ≥ 4600 推进约 1859 个数量级至 log x ≥ 320），同时一次性消去父题 L-twin-primes-chen-mid-range-grh 中 94% 的对数区间 [320, 4600]。证明机制与有限格验证实质不同：采用单条尺度协变单调射线（线性权 (1−p/x)_+、固定比例截断 z = x^{0.096}, y = x^{0.31}, t_lo = 0.48, θ = 0.46、离散代价 Rosser 线性筛、切换支 Mellin 变换加乘性大筛，以及 t^k e^{-a(t-1)} ≤ 1 的单调误差衰减），无需逐格枚举。上游 twin-ray/ 浮点校验在 L₀ = 320 给出计数常数约 0.00863（为目标 1/250 = 0.004 的 2.16 倍）与速率余量 1.28，改写为有理/整数区间算术有充足安全余量。提示：可跨题引用已验证模块（如 SharpMultiplicativeLargeSieve、GmSmoothedExplicitFormula、GmDirichletZeroCount、RhSchoenfeldPsi、MertensSmallRangeCert 等），且 grh_show_term 已无条件给出 GRH 前提。",
+    "en": "Open. Strictly improves the explicit threshold of the verified tail Conjectures.TwinPrimes.ChenTailGrh by ~1859 orders of magnitude (from log x ≥ 4600 down to log x ≥ 320), while discharging 94% of the log-span [320, 4600] of L-twin-primes-chen-mid-range-grh in a single argument. The proof mechanism is substantially different from finite-cell enumeration: a single scale-covariant monotone ray using the linear weight (1−p/x)_+, fixed fractional cutoffs (e.g. z = x^{0.096}, y = x^{0.31}, t_lo = 0.48, θ = 0.46), discrete-cost Rosser weights, switched Mellin + multiplicative large sieve bounds, and exponential decay t^k e^{-a(t-1)} ≤ 1. Upstream twin-ray/ float checks at L₀ = 320 achieve count constant ≈ 0.00863 (2.16× the target 1/250 = 0.004) with rate slack 1.28, leaving generous room for outward-rounded rational arithmetic in Lean. Verified site modules (such as SharpMultiplicativeLargeSieve, GmSmoothedExplicitFormula, GmDirichletZeroCount, RhSchoenfeldPsi, MertensSmallRangeCert) may be imported across conjectures, and grh_show_term supplies GRH unconditionally."
+  },
+  "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-ray",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "depends_on": [],
+  "imports": []
+}

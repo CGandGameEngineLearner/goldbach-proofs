@@ -7557,6 +7557,33 @@
         "route_source": "10-explicit-chen-grh"
       },
       {
+        "id": "L-twin-primes-chen-low-mid-grh",
+        "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, 4 * 10 ^ 20 ≤ x → Real.log (x : ℝ) ≤ (320 : ℝ) → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
+        "plain_statement": {
+          "zh": "在 GRH 下，对 4·10²⁰ ≤ x 且 log x ≤ 320 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
+          "en": "Under GRH, for integers x with 4·10²⁰ ≤ x and log x ≤ 320, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2."
+        },
+        "brief": {
+          "zh": "待证。与 L-twin-primes-chen-ray-grh（log x ≥ 320）合起来直接推出 L-twin-primes-chen-mid-range-grh。此段低于单调射线门槛，必须使用二次权 w(u) = u(1−u)、小素数折叠/剪枝 Rosser 筛、按本原特征合并的 GRH 界（直接复用 L-twin-primes-grh-quadratic-character-sum，导体满足 log f ≤ 0.6·320 = 192 ≤ 1000）以及切换支互补斜坡与乘性大筛。利用计数的单调性，只需在离散整数锚点 y_k = ⌊e^{L_k}⌋（宽度 0，免去区间宽度损失）上验证即可：上游 twin-cells 验证器在单点处给出常数 c ≈ 0.150–0.168（目标 1/250 的 37–42 倍），每点可向后跨越 ΔL ≈ 3.6，覆盖 [47.4375, 320] 仅需约 74 个锚点（或 98 个压缩闭格），可在单文件 ≤ 2 MiB 内完成。提示：可跨题引用已验证模块（含 ShiftedChenSwitching、SharpMultiplicativeLargeSieve、RhSchoenfeldPiAssembly、MertensSmallRangeCert 等），且 grh_show_term 已无条件给出 GRH 前提。",
+          "en": "Open. Together with L-twin-primes-chen-ray-grh (log x ≥ 320), this immediately implies L-twin-primes-chen-mid-range-grh. Below the monotone-ray threshold, one needs the quadratic weight w(u) = u(1−u), folded/pruned Rosser weights, primitive-character merging via L-twin-primes-grh-quadratic-character-sum (conductors satisfy log f ≤ 0.6·320 = 192 ≤ 1000), and switched-side complementary ramps with the multiplicative large sieve. By monotonicity of the count in x, verification at discrete integer anchors y_k = ⌊e^{L_k}⌋ (width 0, avoiding interval-width inflation) achieves c ≈ 0.150–0.168 (37–42× the target 1/250), jumping ΔL ≈ 3.6 per anchor so ~74 anchors (or ~98 compressed cells) cover [47.4375, 320] within a single ≤ 2 MiB file. Verified site modules (including ShiftedChenSwitching, SharpMultiplicativeLargeSieve, RhSchoenfeldPiAssembly, MertensSmallRangeCert) may be imported across conjectures, and grh_show_term supplies GRH unconditionally."
+        },
+        "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-cells",
+        "program": "correlation",
+        "role": "lemma",
+        "parallel": true,
+        "depends_on": [
+          "L-twin-primes-grh-quadratic-character-sum",
+          "L-twin-primes-shifted-chen-switching"
+        ],
+        "imports": [
+          "Conjectures.TwinPrimes.ShiftedChenSwitching"
+        ],
+        "module": "Conjectures.TwinPrimes.ChenLowMidGrh",
+        "file": "lean/Conjectures/TwinPrimes/ChenLowMidGrh.lean",
+        "track": "10-explicit-chen-grh",
+        "route_source": "10-explicit-chen-grh"
+      },
+      {
         "id": "L-twin-primes-chen-mid-range-grh",
         "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, 4 * 10 ^ 20 ≤ x → Real.log (x : ℝ) ≤ 4600 → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
         "plain_statement": {
@@ -7564,17 +7591,42 @@
           "en": "Under GRH, for integers x with 4·10²⁰ ≤ x and log x ≤ 4600, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2."
         },
         "brief": {
-          "zh": "待证。方法：把 log x 的区间分成有限个闭格，在每格上用陈氏切换（L-twin-primes-shifted-chen-switching）、线性筛的 Rosser 权、按本原特征合并的 GRH 余项（可用已验证的 Conjectures.Goldbach.GmUnsmoothPsiAp，剩余类取 −2 mod d）和有理区间算术给出正的净余量，log x ≥ 158 一段可改用单调性射线。上游已有覆盖本区间的 Python 有理数格子证书与浮点射线证书，见 source；Our-Proof 第 4 节对偶数 N 的验证器是同一方法的偶数版本。",
-          "en": "Open. Approach: cut the log x range into finitely many closed cells; on each cell combine Chen switching (L-twin-primes-shifted-chen-switching), Rosser linear-sieve weights, a GRH remainder that merges coefficients by primitive character (the verified Conjectures.Goldbach.GmUnsmoothPsiAp applies with residue −2 mod d) and rational interval arithmetic to get a positive net margin; above log x = 158 a monotone ray can replace the cells. Upstream has rational Python cell certificates and floating-point ray certificates for this range (see source); the Our-Proof Section 4 verifier is the even-N version of the same method."
+          "zh": "待证。可由两条证明机制实质不同的分支直接拼装（按 le_total (Real.log x) 320 三行合并，无需单独设归约题）：高段 log x ≥ 320 用纯单调射线 L-twin-primes-chen-ray-grh；低段 4·10²⁰ ≤ x、log x ≤ 320 用二次权有限锚点/格子筛法 L-twin-primes-chen-low-mid-grh（其普通支核心解析输入为 L-twin-primes-grh-quadratic-character-sum）。上游已有覆盖本区间的 Python 有理数格子证书与浮点射线证书，见 source；Our-Proof 第 4 节对偶数 N 的验证器是同一方法的偶数版本。",
+          "en": "Open. Follows immediately (a three-line split via le_total (Real.log x) 320, needing no separate reduction task) from two structurally distinct branches: the pure monotone ray L-twin-primes-chen-ray-grh for log x ≥ 320, and the finite quadratic-weight sieve range L-twin-primes-chen-low-mid-grh for 4·10²⁰ ≤ x and log x ≤ 320 (fed by the reusable analytic bound L-twin-primes-grh-quadratic-character-sum). Upstream has rational Python cell certificates and floating-point ray certificates for this range (see source); the Our-Proof Section 4 verifier is the even-N version of the same method."
         },
         "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-cells",
         "program": "correlation",
         "role": "lemma",
         "parallel": true,
-        "depends_on": [],
+        "depends_on": [
+          "L-twin-primes-chen-low-mid-grh",
+          "L-twin-primes-chen-ray-grh"
+        ],
         "imports": [],
         "file": "lean/Conjectures/TwinPrimes/ChenMidRangeGrh.lean",
         "module": "Conjectures.TwinPrimes.ChenMidRangeGrh",
+        "track": "10-explicit-chen-grh",
+        "route_source": "10-explicit-chen-grh"
+      },
+      {
+        "id": "L-twin-primes-chen-ray-grh",
+        "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ x : ℕ, (320 : ℝ) ≤ Real.log (x : ℝ) → (1 / 250 : ℝ) * (x : ℝ) / (Real.log (x : ℝ)) ^ 2 ≤ (((Finset.range (x + 1)).filter fun p => p.Prime ∧ Squarefree (p + 2) ∧ (p + 2).primeFactorsList.length ≤ 2).card : ℝ)",
+        "plain_statement": {
+          "zh": "在 GRH 下，对 log x ≥ 320 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
+          "en": "Under GRH, for integers x with log x ≥ 320, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2."
+        },
+        "brief": {
+          "zh": "待证。严格改进已验证尾段 Conjectures.TwinPrimes.ChenTailGrh 的显式阈值（将 log x ≥ 4600 推进约 1859 个数量级至 log x ≥ 320），同时一次性消去父题 L-twin-primes-chen-mid-range-grh 中 94% 的对数区间 [320, 4600]。证明机制与有限格验证实质不同：采用单条尺度协变单调射线（线性权 (1−p/x)_+、固定比例截断 z = x^{0.096}, y = x^{0.31}, t_lo = 0.48, θ = 0.46、离散代价 Rosser 线性筛、切换支 Mellin 变换加乘性大筛，以及 t^k e^{-a(t-1)} ≤ 1 的单调误差衰减），无需逐格枚举。上游 twin-ray/ 浮点校验在 L₀ = 320 给出计数常数约 0.00863（为目标 1/250 = 0.004 的 2.16 倍）与速率余量 1.28，改写为有理/整数区间算术有充足安全余量。提示：可跨题引用已验证模块（如 SharpMultiplicativeLargeSieve、GmSmoothedExplicitFormula、GmDirichletZeroCount、RhSchoenfeldPsi、MertensSmallRangeCert 等），且 grh_show_term 已无条件给出 GRH 前提。",
+          "en": "Open. Strictly improves the explicit threshold of the verified tail Conjectures.TwinPrimes.ChenTailGrh by ~1859 orders of magnitude (from log x ≥ 4600 down to log x ≥ 320), while discharging 94% of the log-span [320, 4600] of L-twin-primes-chen-mid-range-grh in a single argument. The proof mechanism is substantially different from finite-cell enumeration: a single scale-covariant monotone ray using the linear weight (1−p/x)_+, fixed fractional cutoffs (e.g. z = x^{0.096}, y = x^{0.31}, t_lo = 0.48, θ = 0.46), discrete-cost Rosser weights, switched Mellin + multiplicative large sieve bounds, and exponential decay t^k e^{-a(t-1)} ≤ 1. Upstream twin-ray/ float checks at L₀ = 320 achieve count constant ≈ 0.00863 (2.16× the target 1/250 = 0.004) with rate slack 1.28, leaving generous room for outward-rounded rational arithmetic in Lean. Verified site modules (such as SharpMultiplicativeLargeSieve, GmSmoothedExplicitFormula, GmDirichletZeroCount, RhSchoenfeldPsi, MertensSmallRangeCert) may be imported across conjectures, and grh_show_term supplies GRH unconditionally."
+        },
+        "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-ray",
+        "program": "correlation",
+        "role": "lemma",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "module": "Conjectures.TwinPrimes.ChenRayGrh",
+        "file": "lean/Conjectures/TwinPrimes/ChenRayGrh.lean",
         "track": "10-explicit-chen-grh",
         "route_source": "10-explicit-chen-grh"
       },
@@ -7597,6 +7649,28 @@
         "imports": [],
         "file": "lean/Conjectures/TwinPrimes/ChenTailGrh.lean",
         "module": "Conjectures.TwinPrimes.ChenTailGrh",
+        "track": "10-explicit-chen-grh",
+        "route_source": "10-explicit-chen-grh"
+      },
+      {
+        "id": "L-twin-primes-grh-quadratic-character-sum",
+        "statement": "letI := Classical.propDecidable;\n(∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0) → ∀ (f N : ℕ) [NeZero f] (χ : DirichletCharacter ℂ f), 1 < f → Real.log (f : ℝ) ≤ 1000 → χ.IsPrimitive → 4096 ≤ N → ‖∑ n ∈ Finset.range N, ((ArithmeticFunction.vonMangoldt n * ((n : ℝ) / (N : ℝ)) * (1 - (n : ℝ) / (N : ℝ)) : ℝ) : ℂ) * χ (n : ZMod f)‖ ≤ Real.sqrt (N : ℝ) * ((50 / 193 : ℝ) * Real.log (f : ℝ) - 1 / 16) + 2",
+        "plain_statement": {
+          "zh": "在 GRH 下，对任意 N ≥ 4096、导体 f > 1 且 log f ≤ 1000 的本原 Dirichlet 特征 χ mod f，二次加权素数幂特征和 ‖∑_{n<N} Λ(n)·(n/N)(1−n/N)·χ(n)‖ ≤ √N·((50/193) log f − 1/16) + 2。",
+          "en": "Under GRH, for every N ≥ 4096 and every primitive Dirichlet character χ mod f with 1 < f and log f ≤ 1000, the quadratic-weighted von Mangoldt character sum satisfies ‖∑_{n<N} Λ(n)·(n/N)(1−n/N)·χ(n)‖ ≤ √N·((50/193) log f − 1/16) + 2."
+        },
+        "brief": {
+          "zh": "待证。相对于已验证的未平滑界 Conjectures.Goldbach.GmUnsmoothPsiAp（Grenié–Molteni 2019，误差含 √N·log²N 因子），二次权 (n/N)(1−n/N) 的 Mellin 核 1/((s+1)(s+2)) 消去了对数因子，把误差压到显式 √N·((50/193) log f − 1/16) + 2，且对所有 N ≥ 4096 与 log f ≤ 1000 统一成立（不限于 Our-Proof 第 2 节的单一区间 [42.83, 43]）。这是 L-twin-primes-chen-low-mid-grh（及哥德巴赫有限区间筛法）普通支按本原特征合并余项的核心解析输入。上游 twin-ourproof/ChenSections/ 的 DirichletWindowFormula*、DirichletPoissonZeroMass、LowerOrdinaryProofWindowEstimate 与 LowerRowProofEulerLower 已在 Lean 4.35 下给出全部推导（该证明对 N 的下界实质仅用 4096 ≤ N）。提示：全站已验证模块均可跨题引用，且 grh_show_term 已无条件给出 GRH 前提。",
+          "en": "Open. Compared with the verified unsmooth bound Conjectures.Goldbach.GmUnsmoothPsiAp (Grenié–Molteni 2019, whose error carries a √N·log²N factor), the quadratic weight (n/N)(1−n/N) has Mellin kernel 1/((s+1)(s+2)) which removes the log N factor and yields the explicit bound √N·((50/193) log f − 1/16) + 2 uniformly for all N ≥ 4096 and log f ≤ 1000 (not only the single cell [42.83, 43] of Our-Proof Section 2). This supplies the core analytic input for primitive-character merging on the ordinary sieve branch of L-twin-primes-chen-low-mid-grh (and finite-slab Goldbach sieves). Upstream Lean 4.35 proofs exist in twin-ourproof/ChenSections/ (DirichletWindowFormula*, DirichletPoissonZeroMass, LowerOrdinaryProofWindowEstimate, LowerRowProofEulerLower), where the lower bound on N is used only through 4096 ≤ N. All verified site modules may be imported across conjectures, and grh_show_term supplies GRH unconditionally."
+        },
+        "source": "https://github.com/Visio-Vanitas/buchstab-switching/tree/e870018b3dc75018e084ed2c03aa9fd69e69e429/twin-ourproof/ChenSections/LowerOrdinaryProofWindowEstimate.lean",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "depends_on": [],
+        "imports": [],
+        "module": "Conjectures.TwinPrimes.GrhQuadraticCharacterSum",
+        "file": "lean/Conjectures/TwinPrimes/GrhQuadraticCharacterSum.lean",
         "track": "10-explicit-chen-grh",
         "route_source": "10-explicit-chen-grh"
       },
@@ -8398,11 +8472,11 @@
       {
         "en": [
           "Explicit twin Chen theorem (GRH, all ranges)",
-          "Under GRH for Dirichlet L-functions, show #{p ≤ x : p+2 squarefree, Ω(p+2) ≤ 2} ≥ x/(250 log²x) for every x ≥ 3. Published twin Chen results hold only for sufficiently large x. A composition task splits the target into three ranges: published twin-prime counts below 4·10²⁰, sieve cell certificates for 4·10²⁰ ≤ x with log x ≤ 4600, and Chen switching with the GRH explicit formula for log x ≥ 4600. A Chen switching inequality for a general shift εp+h is included for reuse in the sieve assembly."
+          "Under GRH for Dirichlet L-functions, show #{p ≤ x : p+2 squarefree, Ω(p+2) ≤ 2} ≥ x/(250 log²x) for every x ≥ 3. Published twin Chen results hold only for sufficiently large x. A verified composition splits the target into published twin-prime counts below 4·10²⁰, the verified tail log x ≥ 4600, and the bottleneck middle range 4·10²⁰ ≤ x with log x ≤ 4600. The middle range splits along distinct proof mechanisms into a scale-covariant monotone ray for log x ≥ 320 and a finite quadratic-weight sieve range for log x ≤ 320, backed by a reusable explicit GRH bound for quadratic-weighted primitive character sums. A verified Chen switching inequality for general shifts εp+h is included for reuse."
         ],
         "zh": [
           "显式孪生陈氏定理（GRH，全范围）",
-          "在 Dirichlet L 函数的 GRH 下，对一切 x ≥ 3 给出 #{p ≤ x : p+2 无平方因子且 Ω(p+2) ≤ 2} ≥ x/(250 log²x)。文献中的孪生陈氏结果都只对充分大的 x 成立。父题由组合归约拆为三段：小范围用已发表的孪生素数计数表，中段 4·10²⁰ ≤ x、log x ≤ 4600 用筛法格子证书，尾段 log x ≥ 4600 用陈氏切换加 GRH 显式公式。另附一条对一般移位 εp+h 成立的陈氏切换不等式，供中段和尾段的筛法装配复用。"
+          "在 Dirichlet L 函数的 GRH 下，对一切 x ≥ 3 给出 #{p ≤ x : p+2 无平方因子且 Ω(p+2) ≤ 2} ≥ x/(250 log²x)。文献中的孪生陈氏结果都只对充分大的 x 成立。父题由已证的组合归约拆为三段：小范围用已发表的孪生素数计数表，尾段 log x ≥ 4600 已由陈氏切换与 GRH 显式公式证毕，瓶颈中段 4·10²⁰ ≤ x、log x ≤ 4600 进一步按证明机制拆为高段单调射线（log x ≥ 320）与低段二次权有限锚点/格子筛法（log x ≤ 320），并抽出后者普通支所需的可复用二次加权本原特征和显式 GRH 界。另附一条已证的一般移位 εp+h 陈氏切换不等式供筛法装配复用。"
         ],
         "tasks": [
           {
@@ -8418,15 +8492,33 @@
             "route_source": "10-explicit-chen-grh"
           },
           {
+            "id": "L-twin-primes-chen-low-mid-grh",
+            "zh": "在 GRH 下，对 4·10²⁰ ≤ x 且 log x ≤ 320 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
+            "en": "Under GRH, for integers x with 4·10²⁰ ≤ x and log x ≤ 320, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2.",
+            "route_source": "10-explicit-chen-grh"
+          },
+          {
             "id": "L-twin-primes-chen-mid-range-grh",
             "zh": "在 GRH 下，对 4·10²⁰ ≤ x 且 log x ≤ 4600 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
             "en": "Under GRH, for integers x with 4·10²⁰ ≤ x and log x ≤ 4600, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2.",
             "route_source": "10-explicit-chen-grh"
           },
           {
+            "id": "L-twin-primes-chen-ray-grh",
+            "zh": "在 GRH 下，对 log x ≥ 320 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
+            "en": "Under GRH, for integers x with log x ≥ 320, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2.",
+            "route_source": "10-explicit-chen-grh"
+          },
+          {
             "id": "L-twin-primes-chen-tail-grh",
             "zh": "在 GRH 下，对 log x ≥ 4600 的整数 x，满足 p ≤ x、p+2 无平方因子且 Ω(p+2) ≤ 2 的素数 p 至少有 x/(250 log²x) 个。",
             "en": "Under GRH, for integers x with log x ≥ 4600, at least x/(250 log²x) primes p ≤ x have p+2 squarefree with Ω(p+2) ≤ 2.",
+            "route_source": "10-explicit-chen-grh"
+          },
+          {
+            "id": "L-twin-primes-grh-quadratic-character-sum",
+            "zh": "在 GRH 下，对任意 N ≥ 4096、导体 f > 1 且 log f ≤ 1000 的本原 Dirichlet 特征 χ mod f，二次加权素数幂特征和 ‖∑_{n<N} Λ(n)·(n/N)(1−n/N)·χ(n)‖ ≤ √N·((50/193) log f − 1/16) + 2。",
+            "en": "Under GRH, for every N ≥ 4096 and every primitive Dirichlet character χ mod f with 1 < f and log f ≤ 1000, the quadratic-weighted von Mangoldt character sum satisfies ‖∑_{n<N} Λ(n)·(n/N)(1−n/N)·χ(n)‖ ≤ √N·((50/193) log f − 1/16) + 2.",
             "route_source": "10-explicit-chen-grh"
           },
           {
