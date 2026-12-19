@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zrz233/goldbach-parity-reduction/data/schemas/claim_registry.schema.json",
+  "title": "GSP Research Claim Registry",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "repository",
+    "snapshot_date",
+    "scope",
+    "epistemic_locks",
+    "claims",
+    "formalization_registry"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "repository": {
+      "type": "string"
+    },
+    "snapshot_date": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string"
+    },
+    "epistemic_locks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "boolean",
+          "string"
+        ]
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "round",
+          "title",
+          "evidence_level",
+          "assumptions",
+          "doc_ref",
+          "summary"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string"
+          },
+          "round": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "evidence_level": {
+            "enum": [
+              "EXACT-ALGEBRA",
+              "UNCONDITIONAL",
+              "CONDITIONAL-ON-RH/GRH",
+              "EXPLORATORY-CANDIDATE",
+              "AUDIT-PENDING",
+              "FINITE-CHECK",
+              "NO-GO",
+              "OPEN"
+            ]
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "audit_status": {
+            "type": "string"
+          },
+          "formalization_status": {
+            "type": "string"
+          },
+          "doc_ref": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "formalization_registry": {
+      "type": "object",
+      "required": [
+        "count",
+        "source",
+        "claim_ids",
+        "note"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "type": "string"
+        },
+        "claim_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

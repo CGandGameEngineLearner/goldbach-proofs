@@ -1,0 +1,376 @@
+{
+  "schema_version": "2.4.0",
+  "repository": "goldbach-parity-reduction",
+  "snapshot_date": "2026-11-28",
+  "acyclic_verified": true,
+  "v550_historical_dag_stats": {
+    "acyclic_nodes": 166,
+    "open": 22,
+    "closed_with_scope": 39,
+    "proved_obstruction": 5,
+    "finite_checks_passed": 137678
+  },
+  "nodes": [
+    "GSP-H-002",
+    "GSP-H-041",
+    "GSP-H-044",
+    "GSP-M-518",
+    "GSP-M-524",
+    "GSP-M-530",
+    "GSP-R-537",
+    "GSP-R-550",
+    "GSP-R-551",
+    "GSP-C-551-SF",
+    "GSP-R-552",
+    "GSP-T-553",
+    "GSP-R-554",
+    "GSP-R-555",
+    "GSP-T-556",
+    "GSP-R-558",
+    "GSP-R6B-QTR",
+    "GSP-C-565",
+    "GSP-R7-EQ33",
+    "GSP-R7-HENRIOT",
+    "GSP-R7-RANK",
+    "GSP-R8-L1A",
+    "GSP-R8-ALG-001",
+    "GSP-R8-2A",
+    "GSP-R8-2B",
+    "GSP-R8-CORE-001",
+    "GSP-R8-LOGIC-001",
+    "GSP-BAR-001",
+    "GSP-BAR-002",
+    "GSP-BAR-003",
+    "GSP-BAR-004",
+    "GSP-NG-01",
+    "GSP-NG-02",
+    "GSP-NG-03",
+    "GSP-NG-04",
+    "GSP-NG-05",
+    "GSP-NG-06",
+    "GSP-NG-07",
+    "GSP-GOAL-001",
+    "GSP-R8-MAIN-001",
+    "GSP-R8-2A-SHARP",
+    "GSP-R8-BND-ELEM",
+    "GSP-R8-MU-TWIST",
+    "GSP-R8-DISP-CENTER",
+    "GSP-R8-CRT-RAM",
+    "GSP-R8-HB-MU-IDENTITY",
+    "GSP-R8-HB-TYPEII-COEFF"
+  ],
+  "edges": [
+    {
+      "source": "GSP-H-002",
+      "target": "GSP-H-041",
+      "relation": "research_evolution",
+      "label": "Fourier-Hardy refinement"
+    },
+    {
+      "source": "GSP-H-041",
+      "target": "GSP-H-044",
+      "relation": "research_evolution",
+      "label": "Central band isolation"
+    },
+    {
+      "source": "GSP-H-044",
+      "target": "GSP-M-518",
+      "relation": "research_evolution",
+      "label": "Central explicit formula"
+    },
+    {
+      "source": "GSP-M-518",
+      "target": "GSP-M-524",
+      "relation": "research_evolution",
+      "label": "N-local masked Gram"
+    },
+    {
+      "source": "GSP-M-524",
+      "target": "GSP-M-530",
+      "relation": "research_evolution",
+      "label": "Hilbert & Type-I capture"
+    },
+    {
+      "source": "GSP-M-530",
+      "target": "GSP-R-537",
+      "relation": "research_evolution",
+      "label": "Single-input boundary"
+    },
+    {
+      "source": "GSP-R-537",
+      "target": "GSP-BAR-002",
+      "relation": "establishes",
+      "label": "Proves single-input barrier"
+    },
+    {
+      "source": "GSP-R-537",
+      "target": "GSP-R-550",
+      "relation": "research_evolution",
+      "label": "Switch to genuine two-input raw deep"
+    },
+    {
+      "source": "GSP-R-550",
+      "target": "GSP-R-551",
+      "relation": "supports",
+      "label": "Unbalanced reflected strip"
+    },
+    {
+      "source": "GSP-R-551",
+      "target": "GSP-C-551-SF",
+      "relation": "exposes",
+      "label": "Short-fibre 149/152 CRT audit"
+    },
+    {
+      "source": "GSP-R-551",
+      "target": "GSP-R-552",
+      "relation": "research_evolution",
+      "label": "Wright I v2 rectangles"
+    },
+    {
+      "source": "GSP-R-550",
+      "target": "GSP-R-558",
+      "relation": "supports",
+      "label": "Wright II balanced wedge"
+    },
+    {
+      "source": "GSP-R-552",
+      "target": "GSP-T-553",
+      "relation": "research_evolution",
+      "label": "Double divisor completion"
+    },
+    {
+      "source": "GSP-T-553",
+      "target": "GSP-R-554",
+      "relation": "supports",
+      "label": "Parity channel separation"
+    },
+    {
+      "source": "GSP-R-554",
+      "target": "GSP-BAR-001",
+      "relation": "motivates",
+      "label": "O(1) vs log(N/P) parity split"
+    },
+    {
+      "source": "GSP-R-554",
+      "target": "GSP-R-555",
+      "relation": "supports",
+      "label": "O3 equivalence & fibre energy"
+    },
+    {
+      "source": "GSP-R-555",
+      "target": "GSP-T-556",
+      "relation": "supports",
+      "label": "Fixed determinant -N Delta"
+    },
+    {
+      "source": "GSP-T-556",
+      "target": "GSP-BAR-003",
+      "relation": "establishes",
+      "label": "Macro-shift sparse-fibre wall"
+    },
+    {
+      "source": "GSP-R-550",
+      "target": "GSP-R6B-QTR",
+      "relation": "supports",
+      "label": "Multiscale squarefree core & N^{1/4} threshold"
+    },
+    {
+      "source": "GSP-R-550",
+      "target": "GSP-C-565",
+      "relation": "research_evolution",
+      "label": "Exploratory Vaughan product lift"
+    },
+    {
+      "source": "GSP-R6B-QTR",
+      "target": "GSP-R7-EQ33",
+      "relation": "supports",
+      "label": "1245.184x sieve enlargement"
+    },
+    {
+      "source": "GSP-R7-EQ33",
+      "target": "GSP-R7-HENRIOT",
+      "relation": "supports",
+      "label": "Unconditional Henriot rough moments"
+    },
+    {
+      "source": "GSP-R7-HENRIOT",
+      "target": "GSP-R7-RANK",
+      "relation": "supports",
+      "label": "Triple-log rank compression K_E"
+    },
+    {
+      "source": "GSP-R7-RANK",
+      "target": "GSP-R8-L1A",
+      "relation": "supports",
+      "label": "Unconditional boundary smoothing"
+    },
+    {
+      "source": "GSP-R7-RANK",
+      "target": "GSP-BAR-004",
+      "relation": "motivates",
+      "label": "S_V^2 vs |S_V|^2 & N=11166"
+    },
+    {
+      "source": "GSP-T-553",
+      "target": "GSP-R8-ALG-001",
+      "relation": "supports",
+      "label": "Exact No-GRH Lambda = U + V"
+    },
+    {
+      "source": "GSP-R8-ALG-001",
+      "target": "GSP-R8-CORE-001",
+      "relation": "supports",
+      "label": "Unconditional identity C_V = G_F - HL + O_B"
+    },
+    {
+      "source": "GSP-R8-L1A",
+      "target": "GSP-R8-2A",
+      "relation": "supports",
+      "label": "Sub-half complement handoff"
+    },
+    {
+      "source": "GSP-R8-L1A",
+      "target": "GSP-R8-2B",
+      "relation": "supports",
+      "label": "1/76 sliver complement handoff"
+    },
+    {
+      "source": "GSP-R8-2A",
+      "target": "GSP-R8-CORE-001",
+      "relation": "exposes",
+      "label": "Audit-pending sub-half removal"
+    },
+    {
+      "source": "GSP-R8-2B",
+      "target": "GSP-R8-CORE-001",
+      "relation": "exposes",
+      "label": "Audit-pending 9-obligation sliver removal"
+    },
+    {
+      "source": "GSP-R8-ALG-001",
+      "target": "GSP-R8-LOGIC-001",
+      "relation": "supports",
+      "label": "Distinguishes o(N) from positivity"
+    },
+    {
+      "source": "GSP-BAR-001",
+      "target": "GSP-R8-CORE-001",
+      "relation": "obstructs",
+      "label": "Negative parity floor -HL(N)"
+    },
+    {
+      "source": "GSP-BAR-004",
+      "target": "GSP-R8-CORE-001",
+      "relation": "obstructs",
+      "label": "Signed Fourier square"
+    },
+    {
+      "source": "GSP-NG-01",
+      "target": "GSP-BAR-001",
+      "relation": "related_to",
+      "label": "Major-arc denominator"
+    },
+    {
+      "source": "GSP-NG-02",
+      "target": "GSP-BAR-001",
+      "relation": "related_to",
+      "label": "Squarefree budget"
+    },
+    {
+      "source": "GSP-NG-03",
+      "target": "GSP-BAR-002",
+      "relation": "related_to",
+      "label": "Marginal vs joint"
+    },
+    {
+      "source": "GSP-NG-04",
+      "target": "GSP-BAR-001",
+      "relation": "related_to",
+      "label": "Omega-parity slices"
+    },
+    {
+      "source": "GSP-NG-05",
+      "target": "GSP-BAR-004",
+      "relation": "related_to",
+      "label": "Sign loss"
+    },
+    {
+      "source": "GSP-NG-06",
+      "target": "GSP-BAR-001",
+      "relation": "related_to",
+      "label": "Finite endpoint jets"
+    },
+    {
+      "source": "GSP-NG-07",
+      "target": "GSP-BAR-001",
+      "relation": "related_to",
+      "label": "Fixed Taylor order"
+    },
+    {
+      "source": "GSP-R8-CORE-001",
+      "target": "GSP-GOAL-001",
+      "relation": "would_contribute_if_closed",
+      "label": "One-sided bound > -(1-theta)HL implies Goldbach"
+    },
+    {
+      "source": "GSP-R8-MAIN-001",
+      "target": "GSP-R8-ALG-001",
+      "relation": "proof_detail",
+      "label": "Full Euler-product and error-budget proof; second-reader pending"
+    },
+    {
+      "source": "GSP-R8-2A-SHARP",
+      "target": "GSP-R8-CORE-001",
+      "relation": "would_contribute_if_closed",
+      "label": "Alternative sharp-cutoff full-support sub-half estimate under Dirichlet GRH"
+    },
+    {
+      "source": "GSP-R8-BND-ELEM",
+      "target": "GSP-R8-2B",
+      "relation": "partial_support",
+      "label": "Elementary narrow-boundary estimate only; does not close sliver"
+    },
+    {
+      "source": "GSP-R8-MU-TWIST",
+      "target": "GSP-R8-2B",
+      "relation": "partial_support",
+      "label": "Candidate linear main-term twist input"
+    },
+    {
+      "source": "GSP-R8-DISP-CENTER",
+      "target": "GSP-R8-2B",
+      "relation": "partial_support",
+      "label": "Corrected conditional-centering and h-zero-mode bound"
+    },
+    {
+      "source": "GSP-R8-CRT-RAM",
+      "target": "GSP-R8-2B",
+      "relation": "partial_support",
+      "label": "Local compatible-CRT and Ramanujan-sum identity; nonzero-frequency sum open"
+    },
+    {
+      "source": "GSP-R8-HB-MU-IDENTITY",
+      "target": "GSP-R8-HB-TYPEII-COEFF",
+      "relation": "defines_base_identity",
+      "label": "Exact J=4 Mobius identity expanded into conditioned squarefree Type-II coefficients"
+    },
+    {
+      "source": "GSP-R8-HB-TYPEII-COEFF",
+      "target": "GSP-R8-DISP-CENTER",
+      "relation": "supports",
+      "label": "Conditioned (a,b)=1 squarefree support yields exact 1/phi(b) centering and unconditional linear term"
+    },
+    {
+      "source": "GSP-R8-HB-TYPEII-COEFF",
+      "target": "GSP-R8-2B",
+      "relation": "partial_support",
+      "label": "Closes J=4 grouping, CRT legality, linear term & zero mode; nonzero Weil & R7 bridge remain open"
+    },
+    {
+      "source": "GSP-R8-HB-MU-IDENTITY",
+      "target": "GSP-R8-2B",
+      "relation": "partial_support",
+      "label": "Exact J=4 Mobius identity (Eq. 13.38); outer mu^2(ab) conditioning supplies CRT legality"
+    }
+  ]
+}
