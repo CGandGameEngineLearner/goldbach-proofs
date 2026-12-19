@@ -1,4 +1,17 @@
+/-
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Levent Alpöge, Luke Sernau, Anthropic contributors
+-/
+
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.MeasurableSpace
+import Mathlib.Data.Matrix.ColumnRowPartitioned
+import Mathlib.Topology.Algebra.Group.Matrix
+import Mathlib.Topology.Separation.CompletelyRegular
 import ResearchSupport.GRHSource.Lib.General.LinearAlgebra.Base
+
+-- Adapted for Lean Pool from lsernau/grh-lean, compact edition (72fead1).
 
 /-! General lemmas of group theory (textbook or folklore).
 
@@ -6,6 +19,10 @@ This file: Unitary group of a form over a star ring; integral, congruence subgro
 instances. Abstract Heisenberg bicharacter, representation, vacuum function and group action with
 cocycle. Twisted norm and its basic laws, tame cyclic actions, profinite rings. Ring pairs behaving
 as valuation rings after patching along idempotents. -/
+
+@[expose] public section
+
+namespace GRH
 
 noncomputable section
 
@@ -15,15 +32,16 @@ attribute [fun_prop] Continuous.mul_const
 
 open Function Matrix MeasureTheory MulOpposite Set Notation Topology Units
 
-attribute [simp] Matrix.one_apply conjTranspose_fromCols_eq_fromRows_conjTranspose
+attribute [scoped simp] Matrix.one_apply conjTranspose_fromCols_eq_fromRows_conjTranspose
   conjTranspose_fromRows_eq_fromCols_conjTranspose fromCols_mul_fromRows fromCols_mul_fromBlocks
   fromBlocks_mul_fromRows fromCols_map fromRows_map fromBlocks_multiply fromBlocks_conjTranspose
   fromBlocks_map
 
 /-- Strong induction along an integer weight w on a finite type: if P a follows from P b for all
 b with w b < w a, then P holds everywhere. -/
-lemma Finite.int_weight_induction {ι : Type*} [Finite ι] (w : ι → ℤ) {P : ι → Prop} :
-  (∀ a, (∀ b, w b < w a → P b) → P a) → ∀ a, P a := (wellFounded_of_trans_of_irrefl _).fix
+lemma _root_.Finite.int_weight_induction {ι : Type*} [Finite ι] (w : ι → ℤ) {P : ι → Prop} :
+  (∀ a, (∀ b, w b < w a → P b) → P a) → ∀ a, P a :=
+  (Finite.wellFounded_of_trans_of_irrefl _).fix
 
 /-- Change of index along a bijection e: α → β. A universal or existential statement over β, and
 a finite sum or product over β, may be rewritten over α by substituting e(x). -/
@@ -43,17 +61,17 @@ variable {X Y} [TopologicalSpace X] [TopologicalSpace Y] {s K : Set X} {f : Y �
 
 /-- If K is compact and s is closed in a topological space, then s ∩ K is compact as a subset of
 the subspace s. -/
-lemma IsCompact.preimage_val (k : IsCompact K) (h : IsClosed s := by infer_instance) :
+lemma _root_.IsCompact.preimage_val (k : IsCompact K) (h : IsClosed s := by infer_instance) :
     IsCompact (s ↓∩ K) := h.isProperMap_subtypeVal.isCompact_preimage k
 
 /-- The image of a compact set under a continuous map is compact; continuity is found by
 automation unless supplied. -/
-lemma IsCompact.image_auto (h : IsCompact s) f (c : Continuous f := by fun_prop) :
+lemma _root_.IsCompact.image_auto (h : IsCompact s) f (c : Continuous f := by fun_prop) :
     IsCompact (f '' s : Set Y) := h.image c
 
 /-- The preimage of an open set under a continuous map is open; continuity is found by
 automation unless supplied. -/
-lemma IsOpen.preimage_of_continuous (h : IsOpen s) (c : Continuous f := by fun_prop) :
+lemma _root_.IsOpen.preimage_of_continuous (h : IsOpen s) (c : Continuous f := by fun_prop) :
   IsOpen (f ⁻¹' s) := c.1 _ h
 
 /-- The preimage of a closed set under a continuous map is closed; continuity is found by
@@ -67,7 +85,7 @@ variable {E} [NormedAddCommGroup E] [MeasurableSpace X] [OpensMeasurableSpace X]
 /-- A continuous function f from a Hausdorff space to a normed group is integrable on a compact
 set K, for a measure ν finite on compact sets. Continuity is proved automatically by
 default. -/
-lemma IsCompact.integrableOn [T2Space X] (k : IsCompact K) (f : X → E)
+lemma _root_.IsCompact.integrableOn [T2Space X] (k : IsCompact K) (f : X → E)
     (c : Continuous f := by fun_prop) : IntegrableOn f K ν := c.continuousOn.integrableOn_compact k
 
 /-- A continuous function f of compact support with values in a normed group is integrable, for
@@ -90,7 +108,8 @@ section
 variable [Countable m] [Countable n] [Monoid R] [TopologicalSpace R] [ContinuousMul R]
   [MeasurableSpace R] [BorelSpace R]
 
-instance : MeasurableSpace (Matrix m n R) := .pi
+/-- The entrywise measurable space used by the matrix Borel-space instance in GRH proofs. -/
+scoped instance matrixEntryMeasurableSpace : MeasurableSpace (Matrix m n R) := .pi
 
 variable [SecondCountableTopology R] [Finite m] [Finite n] [Countable R] [LocallyCompactSpace R] in
 deriving instance Countable, LocallyCompactSpace, BorelSpace for Matrix m n R
@@ -107,7 +126,8 @@ instance : BorelSpace Rˣ := by
 
 end
 
-instance [Fintype m] [Fintype n] [MeasureSpace R] : MeasureSpace (Matrix m n R) := .pi
+instance matrixEntryMeasureSpace [Fintype m] [Fintype n] [MeasureSpace R] :
+    MeasureSpace (Matrix m n R) := .pi
 
 /-- For a map u: m → n of index sets, the n×m matrix whose j-th column is the standard basis
 vector e_{u(j)}. -/
@@ -133,12 +153,21 @@ def diagGL : (n → Rˣ) →* GL n R :=
 @[simp] lemma coe_diagGL (t : n → Rˣ) : (diagGL t).1 = diagonal fun i ↦ ↑(t i) := rfl
 
 /-- The transpose of g, as an element of GL_n(R). -/
-@[simps] def transposeGL (g : GL n R) : GL n R := by use gᵀ, g⁻¹.1ᵀ <;> simp [← transpose_mul]
+@[simps val] def transposeGL (g : GL n R) : GL n R := by use gᵀ, g⁻¹.1ᵀ <;> simp [← transpose_mul]
 
 /-- For distinct indices i, j and a in R, the element 1 + aE_{ij} of GL_n(R), with inverse 1 −
 aE_{ij}. -/
-@[simps] def transvectionGL {i j : n} (h : i ≠ j) (a : R) : GL n R := by
+@[simps val] def transvectionGL {i j : n} (h : i ≠ j) (a : R) : GL n R := by
   use transvection i j a, transvection i j (-a) <;> simp [transvection_mul_transvection_same, h]
+
+@[simp] lemma inv_transpose_val (g : GL n R) : (g.1ᵀ)⁻¹ = g⁻¹.1ᵀ := by
+  rw [← val_transposeGL, ← Matrix.coe_units_inv]
+  rfl
+
+@[simp] lemma inv_transvection_of_ne {i j : n} (h : i ≠ j) (a : R) :
+    (transvection i j a)⁻¹ = transvection i j (-a) := by
+  rw [← val_transvectionGL h a, ← Matrix.coe_units_inv]
+  rfl
 
 /-- For a subring O of R, the subgroup GL_n(O) of GL_n(R): matrices with entries in O whose
 inverse has entries in O. -/
@@ -150,8 +179,17 @@ lemma mem_intGL {g} : g ∈ intGL n O ↔ (∀ i j, g i j ∈ O) ∧ ∀ i j, g�
 
 /-- For a ring homomorphism f: O → S, the homomorphism GL_n(O) → GL_n(S) applying f to each
 entry. -/
-def intGL.map (f : O →+* S) : intGL n O →* GL n S := (GeneralLinearGroup.map f).comp (.toHomUnits
-  (by use! fun k ↦ of (⟨_, (mem_intGL.1 k.2).1 · ·⟩) <;> first | rfl | (ext i j; apply Subtype.ext; simp [mul_apply])))
+def intGL.map (f : O →+* S) : intGL n O →* GL n S := (GeneralLinearGroup.map f).comp
+  (.toHomUnits
+    { toFun := fun k ↦ Matrix.of fun i j ↦ ⟨k.1 i j, (mem_intGL.1 k.2).1 i j⟩
+      map_one' := by
+        ext i j
+        by_cases h : i = j <;> simp [Matrix.one_apply, h]
+      map_mul' := by
+        intro a b
+        ext i j
+        simp [Matrix.mul_apply] })
+
 
 variable {f : O →+* S} {k : intGL n O}
 
@@ -192,7 +230,7 @@ def U : Subgroup (GL n R) :=
 /-- For a vector of signs ε, the unitary group U(J) of the diagonal matrix J=diag(ε). -/
 abbrev USign := U (signMatrix ε)
 
-variable {J} (g : U J) (hf : ∀ x, f (star x) = star (f x) := by simp)
+variable {J} (g : U J) (hf : ∀ x, f (star x) = star (f x))
 
 lemma mem_U {g} : g ∈ U J ↔ g.1ᴴ * J * g = J := .rfl
 
@@ -221,7 +259,8 @@ lemma form_mulVec_mulVec x y : star (g *ᵥ x) ⬝ᵥ J *ᵥ g *ᵥ y = star x �
 
 /-- For a ring homomorphism f commuting with the involutions and carrying J to J', the
 homomorphism U(J) → U(J') applying f to each entry. -/
-def map {J J'} (h : Matrix.map J f = J' := by simp) : U (n := n) J →* U J' := .codRestrict
+def map (hf : ∀ x, f (star x) = star (f x) := by simp) {J J'}
+    (h : Matrix.map J f = J' := by simp) : U (n := n) J →* U J' := .codRestrict
   ((GeneralLinearGroup.map f).comp (U J).subtype) _ fun g ↦
   h ▸ by erw [mem_U, ← map_conjTranspose_mul_mul f hf, g.2]
 
@@ -239,11 +278,13 @@ lemma mem_range_map (inj : Injective f) (hJ : IsUnit J) {J'} (h : J.map f = J') 
 
 /-- For J with unit determinant, the determinant as a homomorphism from U(J) to the group of
 elements u of R with uū = 1. -/
-def det (hJ : IsUnit J.det) : U J →* unitary R := .mk' (fun g ↦ ⟨_, by
+def det (hJ : IsUnit J.det) : U J →* unitary R := .mk' (fun g ↦ ⟨g.1.det, by
   simpa [unitary, mul_comm, mul_assoc, hJ.mul_eq_left] using congr($(g.2).det)⟩) (by simp)
 
 lemma continuous_map [TopologicalSpace R] [TopologicalSpace S] (hf : Continuous f := by fun_prop)
-    {h J' h'} : Continuous (map f h h' : U J → U J') := .subtype_mk (by simp; fun_prop) _
+    {h : ∀ x, f (star x) = star (f x)} {J'} {h' : Matrix.map J f = J'} :
+    Continuous (map f h h' : U J → U J') :=
+  .subtype_mk (by simp only [MonoidHom.coe_comp, Subgroup.coe_subtype]; fun_prop) _
 
 end U
 
@@ -298,6 +339,7 @@ variable (W) [AddCommGroup W] [TopologicalSpace W]
 /-- A continuous function β on W × W, W a topological abelian group, with values of modulus one,
 multiplicative in each variable, and β(x,x) = 1. -/
 structure Heisenberg where
+  /-- The alternating bicharacter specifying the Heisenberg multiplication. -/
   β : W → W → ℂ
   add_left x x' y : β (x + x') y = β x y * β x' y
   add_right x y y' : β x (y + y') = β x y * β x y'
@@ -312,6 +354,7 @@ variable {W} [MeasurableSpace W] (H) (μ : outParam (Measure W)) (e : outParam (
 /-- A family of linear isometries ρ(x), x in W, of a complex normed space, strongly continuous,
 with ρ(0) = 1 and ρ(x)ρ(y) = β(x,y)ρ(x+y). -/
 structure Rep X [NormedAddCommGroup X] [NormedSpace ℂ X] where
+  /-- The linear isometry corresponding to each element of the topological group. -/
   ρ : W → X →L[ℂ] X
   mul x y v : ρ x (ρ y v) = β H x y • ρ (x + y) v
   norm_map x v : ‖ρ x v‖ = ‖v‖
@@ -328,11 +371,12 @@ class IsVacuum where
   integrable : Integrable e μ
 
 /-- The action of G on W preserves β and μ, and a continuous multiplier Δ: G → ℂ has Δ(1) = 1,
-Δ(g⁻¹) = conj Δ(g), Δ(g)Δ(h)Δ((gh)⁻¹) ∬ e(hx)e(ghy)β(x,y)e(x+y) = c(g,h). -/
+Δ(g⁻¹) = conj Δ(g), Δ(g)Δ(h)Δ((gh)⁻¹) ∫∫ e(hx)e(ghy)β(x,y)e(x+y) = c(g,h). -/
 structure MultiplierAction G [Group G] [TopologicalSpace G] [DistribMulAction G W] (c : G →
   G → ℂ := 1) where
   beta_smul (g : G) (x y : W) : β H (g • x) (g • y) = β H x y
   measurePreserving (g : G) : MeasurePreserving (g • ·) μ μ
+  /-- The scalar multiplier for the action on the Heisenberg representation. -/
   Δ : G → ℂ
   continuous_delta : Continuous Δ
   Δ_one : Δ 1 = 1
@@ -396,3 +440,7 @@ def cutGL : GL n A →* GL n A := Units.map ⟨⟨(e • · + (1 - e) • 1), by
 the identity form, the g in GL_n(A) with gᴴg = 1. -/
 def U.cutAt [StarRing A] (hs : star e = e) := ((cutGL (n := n) he).comp (U 1).subtype).codRestrict
   (U 1) (by simp_all [mem_U, cutGL, he.eq])
+
+end
+
+end GRH

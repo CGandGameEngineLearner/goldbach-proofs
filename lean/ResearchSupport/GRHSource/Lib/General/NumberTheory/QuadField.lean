@@ -74,7 +74,7 @@ lemma minpoly_sqrtNegD : X ^ 2 - C (-d : ℚ) = minpoly ℚ (I * √d) :=
   (sq_nonneg · |>.not_gt <| by simp [·])) (by simp) (by monicity!)
 
 lemma finrank_K : finrank ℚ (QuadField d) = 2 :=
-  adjoin.finrank (isIntegral_sqrtNegD d) ▸ minpoly_sqrtNegD d ▸ natDegree_X_pow_sub_C
+  adjoin.finrank (isIntegral_sqrtNegD d) ▸ minpoly_sqrtNegD d ▸ natDegree_X_pow_sub_C (a := (-(d : ℚ)))
 
 instance : IsTotallyComplex (QuadField d) := ⟨fun _ ↦ not_isReal_iff_isComplex.1
   (by simpa [← map_pow] using sq_nonneg <| embedding_of_isReal · (sqrtNegD d))⟩
@@ -102,8 +102,26 @@ instance : IsQuadraticExtension ℚ (QuadField d) := ⟨finrank_K d⟩
 
 instance : IsCMField (QuadField d) := .ofCMExtension ℚ _
 
-@[simp] lemma coe_star_eq_conj (y : QuadField d) : star y = starRingEnd ℂ y :=
-  map_star_complex (QuadField d).val y
+@[simp] lemma coe_star_eq_conj (y : QuadField d) : star y = starRingEnd ℂ y := by
+  rw [starRingEnd_apply]
+  change (QuadField d).val (star y) = star ((QuadField d).val y)
+  rw [show star y = (IsCMField.complexConj (QuadField d)) y from rfl]
+  exact IsCMField.complexEmbedding_complexConj (QuadField d) (QuadField d).val y
+
+noncomputable instance starRingOfIntegers : StarRing (𝓞 (QuadField d)) where
+  star := IsCMField.ringOfIntegersComplexConj (QuadField d)
+  star_involutive x := by
+    apply RingOfIntegers.ext
+    simp [IsCMField.coe_ringOfIntegersComplexConj]
+  star_mul x y := by
+    apply RingOfIntegers.ext
+    simp [map_mul, mul_comm]
+  star_add x y := by
+    apply RingOfIntegers.ext
+    simp
+
+@[simp] lemma coe_star_ringOfIntegers (y : 𝓞 (QuadField d)) :
+    ((star y : 𝓞 (QuadField d)) : QuadField d) = star (y : QuadField d) := rfl
 
 @[simp] lemma star_sqrtNegD : star (sqrtNegD d) = -sqrtNegD d := by aesop
 

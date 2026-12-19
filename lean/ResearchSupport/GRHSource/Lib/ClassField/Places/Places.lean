@@ -1,13 +1,29 @@
+/-
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Levent Alpöge, Luke Sernau, Anthropic contributors
+-/
+
+import Mathlib.RingTheory.Coalgebra.IsFrobenius
+import Mathlib.RingTheory.HopfAlgebra.Basic
+import Mathlib.RingTheory.Invariant.Profinite
+import Mathlib.RingTheory.Valuation.IsTrivialOn
+import Mathlib.RingTheory.Valuation.LocalSubring
 import ResearchSupport.GRHSource.Lib.Adelic.Adeles.CoprimeValuation
 import ResearchSupport.GRHSource.Lib.ClassField.Places.CyclotomicCharacter
+
+-- Adapted for Lean Pool from lsernau/grh-lean, compact edition (72fead1).
 
 /-! Part of: Hilbert ramification theory for infinite Galois extensions; ideles and ideal classes
 (known result; see Lib.ClassField.Places.LocalFrobenius).
 
 This file: Places as valuation rings over primes: existence, conjugacy, finitely many ramified. -/
 
+@[expose] public section
+
+
 open NumberField IsDedekindDomain.HeightOneSpectrum Pointwise Ideal WithZero Valuation Nat
-  IsScalarTower RingOfIntegers IsLocalRing Classical Algebra IsGaloisGroup
+  IsScalarTower RingOfIntegers IsLocalRing Algebra IsGaloisGroup
 variable {K Ω Γ} [Field K] [Field Ω] [Algebra K Ω] [Group Γ] [MulSemiringAction Γ Ω]
   {A A' : ValuationSubring Ω} {w : Valuation K ℤᵐ⁰}
 
@@ -88,7 +104,7 @@ lemma smul [SMulCommClass Γ K Ω] (g : Γ) : IsPlaceOver (g • A) v := (by
 end IsPlaceOver
 
 lemma FinPlace.isPlaceOver_placeOver [Algebra K _root_.Ω] (v : FinPlace K) :
-  IsPlaceOver (placeOver v) v := @epsilon_spec _
+  IsPlaceOver (placeOver v) v := @Classical.epsilon_spec _
   (IsPlaceOver · _) ((exists_factor_valuationRing (algebraMap (v.valuationSubringAtPrime K) _)).imp
   fun _ ⟨_, ⟨h⟩⟩ ↦ .of_le_centrePrime fun _ ↦ (((maximalIdeal _).over_def _).le · <| h _ ·))
 
@@ -121,30 +137,61 @@ variable {K}
 /-- For an open subgroup U of the Galois group Γ of Ω/K, only finitely many primes v of K have a
 place above them whose inertia group is not contained in U. -/
 lemma finite_ramified {U} (h : U.IsOpen) : ∀ᶠ v in .cofinite, ∀ A, @IsPlaceOver K Ω _ _ _ A v →
-  inertiaGroup Γ A ≤ U := le_nhds_of_unique_clusterPt (l := .bind (.bind .cofinite (.principal ∘ _))
-  (.principal ∘ _)) (fun g ↦ ((faithful (𝓞 K)).1 fun x : 𝓞 Ω ↦ by_contra fun n ↦ ·.frequently
-  ((isLocallyConstant_smul ↑x).eventually_eq g) ((finite_factors ((span {g • x - x}).under_ne_bot _
-  (by aesop))).eventually_cofinite_notMem.mono fun v k A a _ I e ↦ k (dvd_iff_le.2
-  ((IsPlaceOver.centrePrime_liesOver a).1 ▸ comap_mono
-  (by simpa [e, mem_centrePrime] using! I.2 x (by
-                  simpa using algebraMap_ringOfIntegers_mem A x))))))) (h.mem_nhds U.one_mem)
+  inertiaGroup Γ A ≤ U := by
+  let places (v : FinPlace K) : Set (ValuationSubring Ω) := {A | IsPlaceOver A v}
+  let inertias (A : ValuationSubring Ω) : Set Γ := inertiaGroup Γ A
+  change (U : Set Γ) ∈ ((Filter.cofinite.bind (Filter.principal ∘ places)).bind
+    (Filter.principal ∘ inertias))
+  refine le_nhds_of_unique_clusterPt ?_ (h.mem_nhds U.one_mem)
+  intro g cluster
+  apply (faithful (B := 𝓞 Ω) (𝓞 K)).1
+  intro x
+  by_contra nonfixed
+  have nonzero : span {g • x - x} ≠ ⊥ := by
+    simpa [Ideal.span_singleton_eq_bot, sub_eq_zero] using nonfixed
+  exact cluster.frequently ((isLocallyConstant_smul (↑x : Ω)).eventually_eq g)
+    ((finite_factors ((span {g • x - x}).under_ne_bot _ nonzero)).eventually_cofinite_notMem.mono
+      fun v k A a γ I e ↦ by
+        apply k
+        apply dvd_iff_le.2
+        rw [(IsPlaceOver.centrePrime_liesOver a).1]
+        apply comap_mono
+        have hx : A.valuation (x : Ω) ≤ 1 := by
+          simpa using algebraMap_ringOfIntegers_mem (K := Ω) A x
+        refine (Ideal.span_singleton_le_iff_mem _).mpr (mem_centrePrime.mpr ?_)
+        change A.valuation (algebraMap (𝓞 Ω) Ω (g • x - x)) < 1
+        rw [_root_.map_sub]
+        change A.valuation (g • (x : Ω) - (x : Ω)) < 1
+        have equalAction : γ • (x : Ω) = g • (x : Ω) := e
+        simpa only [equalAction, pow_one] using I.2 (x : Ω) hx)
 
 variable (Γ)
 include h
 
 omit [Algebra.IsAlgebraic K Ω] in
 lemma IsPlaceOver.exists_above [Algebra.IsAlgebraic L Ω] : ∃ u : FinPlace L, IsPlaceOver A u ∧
-  u.below K = v := by grind [exists_isPlaceOver_of_val_ne_one L (by simp [↓map_ne_zero])
-  ((h _).2 (absNorm_mem _)).ne, → isPlaceOver_below, unique]
+  u.below K = v := by
+  have nonzero : v.1.absNorm ≠ 0 := v.q_bounds.2.1
+  have value := (h _).2 (absNorm_mem v.1)
+  have hx : algebraMap K Ω (v.1.absNorm : K) ≠ 0 :=
+    (map_ne_zero (algebraMap K Ω)).mpr (Nat.cast_ne_zero.mpr nonzero)
+  obtain ⟨u, hu⟩ := exists_isPlaceOver_of_val_ne_one L (A := A) hx value.ne
+  exact ⟨u, hu, (isPlaceOver_below (K := K) hu).unique h⟩
 
 /-- The Galois group Γ of Ω/K acts transitively on the valuation subrings of Ω lying over a
 given prime v of K. -/
 lemma IsPlaceOver.exists_smul (h' : IsPlaceOver A' v) : ∃ g : Γ, g • A = A' :=
   let : UniformSpace (𝓞 Ω) := ⊥
-  have := continuousSMul_iff_stabilizer_isOpen.2 (Subgroup.isOpen_mono (fun _ ↦ (ext ·)) <| G.6 ·.1)
+  have : ContinuousSMul Γ (𝓞 Ω) := continuousSMul_iff_stabilizer_isOpen.2 fun x ↦
+    Subgroup.isOpen_mono (fun _ h ↦ RingOfIntegers.ext h) (G.isOpen_stabilizer x.1)
   (IsInvariant.exists_smul_of_under_eq_of_profinite _ _
     (h'.centrePrime_liesOver.1 ▸ h.centrePrime_liesOver.1)).imp' (·⁻¹) fun g e ↦ SetLike.ext
-    fun x ↦ have ⟨_, o, _⟩ := h'.exists_above (L := fixedFieldOf (id (OpenSubgroup.mk _ (G.6 x))).1)
-    by simpa using (isEquiv (A :=
-      g⁻¹ • A) (by simpa [mem_centrePrime, ← o _, ← val_smul_lt_one g⁻¹ (A := A), algebraMap.smul']
-      using! congr(g • algebraMap _ (𝓞 Ω) · ∈ $e))).trans o.isEquiv.symm ⟨x, (·.2)⟩ 1
+    fun x ↦ by
+      let U : OpenSubgroup Γ := ⟨MulAction.stabilizer Γ x, G.isOpen_stabilizer x⟩
+      haveI : Fact (IsOpen (↑(↑U) : Set Γ)) := ⟨U.isOpen'⟩
+      haveI : NumberField ↥(fixedFieldOf (U : Subgroup Γ)) := inferInstance
+      have ⟨_, o, _⟩ := h'.exists_above (L := fixedFieldOf (U : Subgroup Γ))
+      simpa using (IsPlaceOver.isEquiv (A :=
+        g⁻¹ • A) (by simpa [mem_centrePrime, ← o _, ← val_smul_lt_one g⁻¹ (A := A), algebraMap.smul']
+        using! congr(g • algebraMap _ (𝓞 Ω) · ∈ $e))).trans o.isEquiv.symm ⟨x, (·.2)⟩ 1
+

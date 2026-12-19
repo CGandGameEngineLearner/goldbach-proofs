@@ -92,6 +92,7 @@ lemma l2_opNorm_le_of_apply {M} (h : ∀ i j, ‖A i j‖ ≤ M) : ‖A‖ ≤
 lemma norm_apply_le_l2_opNorm i j : ‖A i j‖ ≤ ‖A‖ := by
   simpa using (PiLp.norm_apply_le ..).trans (A.l2_opNorm_mulVec (.single j 1))
 
+set_option maxHeartbeats 0 in
 /-- Ostrowski–Taussky inequality: if H is a positive semidefinite complex n × n matrix and
 Θ + Θ* − H is positive semidefinite, then |det H| ≤ 2^n |det Θ|. -/
 lemma ostrowski_taussky {Θ H : Matrix n n ℂ} (hH : H.PosSemidef)

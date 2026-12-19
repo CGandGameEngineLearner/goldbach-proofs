@@ -101,7 +101,7 @@ lemma map_eq_top_iff_fields : I.map φ.hom = ⊤ ↔ ∀ K (ψ : B ⟶ K), IsFie
   ker (φ ≫ ψ).hom := by simpa using ⟨by aesop, (ne_top_iff_exists_maximal.not_right.2
   fun ⟨m, _, l⟩ ↦ · _ (ofHom (mkₐ ..)) (Quotient.field m).toIsField (map_mk_eq_bot_of_le l))⟩
 
-lemma IsOpenSub.fieldLocus_le : IsOpenSub V → fieldLocus V ≤ V := (· · · |>.elim fun _ h e ↦ by
+lemma IsOpenSub.fieldLocus_le : IsOpenSub V → fieldLocus (fun A x => x ∈ V A) ≤ V := (· · · |>.elim fun _ h e ↦ by
   simpa +contextual [↓map_eq_top_iff_fields, (h ..).1 (e ..)] using h _ (𝟙 _))
 
 lemma IsOpenSub.exists_basicOpen (h : IsOpenSub V) x (k : IsField B) (e : X.map φ x ∈ V B) : ∃ f,
@@ -129,9 +129,25 @@ lemma IsOpenSub.whisker_restrictAlg {E} [CommRing E] [Algebra k E] (h : IsOpenSu
 
 lemma isOpenSub_offPoints [IsSepFunctor X] {s : Set _} [Finite s] :
   @IsOpenSub _ _ X (offPoints s) := isOpenSub_fieldLocus fun _ x ↦ by
-  choose J _ using (IsSepFunctor.exists_ideal _ x <| X.map structureMap ·)
-  use s.toFinite.toFinset.inf J, by simp_all [ComesFromPoints, IsField.isDomain,
-    (ker_isPrime _).inf_le']
+  choose J hJ using (IsSepFunctor.exists_ideal _ x <| X.map structureMap ·)
+  use s.toFinite.toFinset.inf J
+  intro K φ hK
+  haveI : IsDomain ↑K := hK.isDomain
+  have hmapI : ∀ I : Ideal _, Ideal.map (Hom.hom φ) I = ⊥ ↔ I ≤ RingHom.ker (Hom.hom φ) :=
+    fun I => Ideal.map_eq_bot_iff_le_ker _
+  have hprime : (RingHom.ker (Hom.hom φ)).IsPrime := RingHom.ker_isPrime (Hom.hom φ)
+  constructor
+  · intro h hle
+    rw [Ideal.IsPrime.inf_le' hprime] at hle
+    obtain ⟨z, hz, hzle⟩ := hle
+    refine h ⟨z, (s.toFinite.mem_toFinset).1 hz, ?_⟩
+    simpa [map_map_structureMap] using (hJ z K φ).2 hzle
+  · intro h hc
+    obtain ⟨z, hz, hzeq⟩ := hc
+    have hzle : J z ≤ RingHom.ker (Hom.hom φ) := by
+      apply (hJ z K φ).1
+      simpa [map_map_structureMap] using hzeq
+    exact h (by rw [Ideal.IsPrime.inf_le' hprime]; exact ⟨z, (s.toFinite.mem_toFinset).2 hz, hzle⟩)
 
 lemma isOpenSub_offDiagonal [IsSepFunctor X] : IsOpenSub (offDiagonal X) :=
   isOpenSub_fieldLocus fun _ ⟨x, y⟩ ↦ by peel IsSepFunctor.exists_ideal _ x y; tauto

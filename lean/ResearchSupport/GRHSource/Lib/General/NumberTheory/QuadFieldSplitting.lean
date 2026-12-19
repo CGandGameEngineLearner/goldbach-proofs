@@ -1,4 +1,5 @@
 import ResearchSupport.GRHSource.Lib.General.NumberTheory.QuadField
+import ResearchSupport.GRHSource.Lib.Adelic.Adeles.CoprimeValuation
 
 /-! General lemmas of algebraic number theory (textbook or folklore).
 
@@ -29,9 +30,13 @@ attribute [local instance] ZMod.algebra
 /-- For a finite place w of a number field F above the prime p there is f with Nw = p^f, such
 that x^{pⁿ} ≡ x mod w holds for all integers x of F if and only if f divides n. -/
 lemma FinPlace.exists_q_eq_pow (h : ↑p ∈ w.1) : ∃ f, w.q = p ^ f ∧ ∀ n, f ∣ n ↔ ∀ x,
-  Ideal.Quotient.mk w.1 x ^ p ^ n = Ideal.Quotient.mk _ x := have := w.charP_quotient h
-  ⟨_, .symm (pow_finrank_eq_natCard p (_ ⧸ w.1)), by simp [AlgHom.ext_iff, mk_surjective.forall,
-    ← orderOf_frobeniusAlgHom, coe_frobeniusAlgHom, orderOf_dvd_iff_pow_eq_one]⟩
+  Ideal.Quotient.mk w.1 x ^ p ^ n = Ideal.Quotient.mk _ x := by
+  haveI : CharP (𝓞 F ⧸ w.1) p := w.charP_quotient h
+  have hcard : w.q = Nat.card (𝓞 F ⧸ w.1) := by
+    rw [FinPlace.q, Ideal.absNorm_eq_natCard]
+  refine ⟨_, hcard.trans (pow_finrank_eq_natCard p (𝓞 F ⧸ w.1)).symm, ?_⟩
+  simp [AlgHom.ext_iff, mk_surjective.forall,
+    ← orderOf_frobeniusAlgHom, coe_frobeniusAlgHom, orderOf_dvd_iff_pow_eq_one]
 
 lemma QuadField.map_sqrtNegDInt_sq :
   φ (sqrtNegDInt d) ^ 2 = -d := by simp [↓← map_pow, sqrtNegDInt_sq]
