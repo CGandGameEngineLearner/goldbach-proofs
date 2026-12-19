@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-blue-damped-moment-two-class-floor",
+  "statement": "∀ (C A B : Finset ℕ) (f : ℕ → ℕ),\n    A ∪ B = C → Disjoint A B →\n    (∀ p ∈ A, f p = 1) →\n    (∀ p ∈ B, 2 ≤ f p) →\n    -(1/4 : ℝ) * (A.card : ℝ) - (1/64 : ℝ) * (B.card : ℝ)\n      ≤ ∑ p ∈ C, (-1/4 : ℝ)^(f p)",
+  "plain_statement": {
+    "zh": "蓝队 · 两类划分下的阻尼矩总下界（B 上只需 f ≥ 2）",
+    "en": "Blue · Total floor for the damped moment over a two-class partition (only f >= 2 on B)"
+  },
+  "imports": [],
+  "program": "correlation",
+  "brief": {
+    "zh": "待证。设 A ∪ B = C 且 A、B 不交，f 在 A 上取 1、在 B 上 ≥ 2。证明 ∑_{p∈C} (−1/4)^{f p} ≥ −|A|/4 − |B|/64。这是把逐点界按两类求和：A 上每项恰为 −1/4，B 上每项不低于 −1/64。界在 A = {0}、B = {1}、f 0 = 1、f 1 = 3 时取等。",
+    "en": "To prove. Let A ∪ B = C with A and B disjoint, f equal to 1 on A and at least 2 on B. Show sum over p in C of (-1/4)^(f p) >= -|A|/4 - |B|/64. This sums the pointwise bound over the two classes: each term on A is exactly -1/4 and each term on B is at least -1/64. Equality holds at A = {0}, B = {1}, f 0 = 1, f 1 = 3."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+  "parallel": true,
+  "track": "rough-fifth-parity",
+  "role": "lemma",
+  "depends_on": []
+}
