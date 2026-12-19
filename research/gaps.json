@@ -24381,6 +24381,31 @@
       "route_source": "linnik-all-range"
     },
     {
+      "id": "L-goldbach-linnik-three-from-average-413",
+      "statement": "by\n  classical\n  exact\n    let H := fun i j : ℕ => Nat.dist (2^i) (2^j)\n    let K := fun h : ℕ => ∏ p ∈ h.primeFactors.filter (fun p => 2 < p),\n      ((p:ℝ)-1) / ((p:ℝ)-2)\n    let R := fun N h : ℕ => ∑ k ∈ Finset.Icc 1 (N-h),\n      ArithmeticFunction.vonMangoldt k * ArithmeticFunction.vonMangoldt (k+h)\n    (∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let L := ⌊Real.log ((N:ℝ) / (16 * Real.log (N:ℝ)^2)) / Real.log 2⌋₊\n      let P := ((Finset.Icc 1 L) ×ˢ (Finset.Icc 1 L)).filter fun z => z.1 ≠ z.2\n      (∑ z ∈ P, R N (H z.1 z.2)) ≤\n        (413/100) * (6602/10000:ℝ) * (N:ℝ) * ∑ z ∈ P, K (H z.1 z.2)) →\n    (∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 3 → ℕ, N = p + q + ∑ i : Fin 3, 2 ^ (a i + 1))",
+      "plain_statement": {
+        "zh": "若所有充分大偶数的有序二幂差平均筛界在系数 4.13 下成立，则每个充分大偶数都能写成两个素数与三个二的正整数次幂之和。",
+        "en": "Assume the ordered dyadic-difference sieve bound with coefficient 4.13 for all sufficiently large even integers. Then every sufficiently large even integer is a sum of two primes and three positive powers of two."
+      },
+      "brief": {
+        "zh": "沿用 L-goldbach-linnik-dyadic-difference-pair-sieve-four 的截断长度、有序非对角指标、Λ 权及 0.6602 归一化。只假定固定系数 413/100。结论与 L-goldbach-linnik-three-unconditional 相同，三个指数允许重复。两个起算点可以不同。需要证明从总和上界到表示式的推论，假设未给出逐差上界。",
+        "en": "Use the cutoff, ordered off-diagonal pairs, von Mangoldt weights and 0.6602 normalization of L-goldbach-linnik-dyadic-difference-pair-sieve-four. Assume only the coefficient 413/100. The conclusion matches L-goldbach-linnik-three-unconditional and allows repeated exponents. The two thresholds may differ. Derive the representation from the bound on the sum, with no individual bound on a given difference."
+      },
+      "source": "https://goldbach.tech/api/v1/tasks/L-goldbach-linnik-dyadic-difference-pair-sieve-four",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "The ordered mean bound with coefficient 413/100, stated explicitly in the antecedent."
+      ],
+      "depends_on": [],
+      "track": "linnik-all-range",
+      "role": "conditional",
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikThreeFromAverage413",
+      "file": "lean/Conjectures/Goldbach/LinnikThreeFromAverage413.lean",
+      "route_source": "linnik-all-range"
+    },
+    {
       "id": "L-goldbach-linnik-three-unconditional",
       "statement": "∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 3 → ℕ, N = p + q + ∑ i : Fin 3, 2 ^ (a i + 1)",
       "plain_statement": {
@@ -24651,6 +24676,29 @@
       "imports": [],
       "file": "lean/Conjectures/Goldbach/LinnikTwoUnconditional.lean",
       "module": "Conjectures.Goldbach.LinnikTwoUnconditional",
+      "route_source": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-uniform-pair-bound-7218",
+      "statement": "by\n  classical\n  exact\n    let K := fun h : ℕ => ∏ p ∈ h.primeFactors.filter (fun p => 2 < p),\n      ((p:ℝ)-1) / ((p:ℝ)-2)\n    let R := fun N h : ℕ => ∑ k ∈ Finset.Icc 1 (N-h),\n      ArithmeticFunction.vonMangoldt k * ArithmeticFunction.vonMangoldt (k+h)\n    ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ N ≥ N₀, ∀ h : ℕ, 1 ≤ h →\n      R N h ≤ (7218/1000) * (6602/10000:ℝ) * (N:ℝ) * K h",
+      "plain_statement": {
+        "zh": "存在统一起点，使每个充分大的整数 N 和每个正整数位移 h 都满足 Λ(k)Λ(k+h) 在 1 ≤ k ≤ N−h 上的总和至多为 7.218 · 0.6602 · N · K(h)。",
+        "en": "There is a common threshold beyond which, for every integer N and every positive shift h, the sum of Λ(k)Λ(k+h) over 1 ≤ k ≤ N−h is at most 7.218 · 0.6602 · N · K(h)."
+      },
+      "brief": {
+        "zh": "K(h) 为 h 的不同奇素因子上的 (p−1)/(p−2) 之积。起算点须独立于 h，N 与 h 都没有奇偶限制，Λ 包括高次素数幂。将 h 取为有序二幂差后可逐项求和，得到同系数的平均筛界。该系数仍高于三幂归约的 4.13。",
+        "en": "K(h) is the product of (p−1)/(p−2) over the distinct odd prime divisors of h. The threshold must be independent of h. There is no parity restriction on N or h, and Λ includes all prime powers. Summing over ordered dyadic differences gives the mean bound with the same coefficient, which remains above the 4.13 sufficient for the proposed reduction."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4636a52506b76dafe76f39376b81cd8b0cc31041/lean/Conjectures/Goldbach/Lichtman2023MovingResidueTwf153over256.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "track": "linnik-all-range",
+      "role": "lemma",
+      "imports": [],
+      "module": "Conjectures.Goldbach.LinnikUniformPairBound7218",
+      "file": "lean/Conjectures/Goldbach/LinnikUniformPairBound7218.lean",
       "route_source": "linnik-all-range"
     },
     {

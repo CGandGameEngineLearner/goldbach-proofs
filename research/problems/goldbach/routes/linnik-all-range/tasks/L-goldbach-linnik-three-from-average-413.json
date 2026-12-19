@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-linnik-three-from-average-413",
+  "statement": "by\n  classical\n  exact\n    let H := fun i j : ℕ => Nat.dist (2^i) (2^j)\n    let K := fun h : ℕ => ∏ p ∈ h.primeFactors.filter (fun p => 2 < p),\n      ((p:ℝ)-1) / ((p:ℝ)-2)\n    let R := fun N h : ℕ => ∑ k ∈ Finset.Icc 1 (N-h),\n      ArithmeticFunction.vonMangoldt k * ArithmeticFunction.vonMangoldt (k+h)\n    (∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let L := ⌊Real.log ((N:ℝ) / (16 * Real.log (N:ℝ)^2)) / Real.log 2⌋₊\n      let P := ((Finset.Icc 1 L) ×ˢ (Finset.Icc 1 L)).filter fun z => z.1 ≠ z.2\n      (∑ z ∈ P, R N (H z.1 z.2)) ≤\n        (413/100) * (6602/10000:ℝ) * (N:ℝ) * ∑ z ∈ P, K (H z.1 z.2)) →\n    (∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 3 → ℕ, N = p + q + ∑ i : Fin 3, 2 ^ (a i + 1))",
+  "plain_statement": {
+    "zh": "若所有充分大偶数的有序二幂差平均筛界在系数 4.13 下成立，则每个充分大偶数都能写成两个素数与三个二的正整数次幂之和。",
+    "en": "Assume the ordered dyadic-difference sieve bound with coefficient 4.13 for all sufficiently large even integers. Then every sufficiently large even integer is a sum of two primes and three positive powers of two."
+  },
+  "brief": {
+    "zh": "沿用 L-goldbach-linnik-dyadic-difference-pair-sieve-four 的截断长度、有序非对角指标、Λ 权及 0.6602 归一化。只假定固定系数 413/100。结论与 L-goldbach-linnik-three-unconditional 相同，三个指数允许重复。两个起算点可以不同。需要证明从总和上界到表示式的推论，假设未给出逐差上界。",
+    "en": "Use the cutoff, ordered off-diagonal pairs, von Mangoldt weights and 0.6602 normalization of L-goldbach-linnik-dyadic-difference-pair-sieve-four. Assume only the coefficient 413/100. The conclusion matches L-goldbach-linnik-three-unconditional and allows repeated exponents. The two thresholds may differ. Derive the representation from the bound on the sum, with no individual bound on a given difference."
+  },
+  "source": "https://goldbach.tech/api/v1/tasks/L-goldbach-linnik-dyadic-difference-pair-sieve-four",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [
+    "The ordered mean bound with coefficient 413/100, stated explicitly in the antecedent."
+  ],
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "conditional",
+  "imports": []
+}
