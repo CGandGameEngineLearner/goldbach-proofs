@@ -2,8 +2,8 @@
   "id": "L-erdos-p41",
   "statement": "(\nletI := Classical.propDecidable;\nopen scoped Classical in\n∀ A : Set ℕ, A.Infinite →\n (∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A, ∀ e ∈ A, ∀ f ∈ A,\n a ≤ b → b ≤ c → d ≤ e → e ≤ f → a+b+c = d+e+f → a=d ∧ b=e ∧ c=f) →\n ∀ ε : ℝ, 0 < ε → ∀ N : ℕ, ∃ n > N,\n (((Finset.Icc 1 n).filter (fun a => a ∈ A)).card : ℝ) < ε * (n : ℝ)^((1 : ℝ)/3)\n)",
   "plain_statement": {
-    "zh": "Erdős #41 · 三项和表示唯一的集合的下极限",
-    "en": "Erdős #41 · Lower growth of sets with unique triple sums"
+    "zh": "【难度：研究级】Erdős #41 · 三项和表示唯一的集合的下极限",
+    "en": "[Difficulty: research-level] Erdős #41 · Lower growth of sets with unique triple sums"
   },
   "brief": {
     "zh": "三项和表示唯一的集合的下极限。完整题意见所列原题，量词和假设见冻结声明。",

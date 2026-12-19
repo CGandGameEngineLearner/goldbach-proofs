@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p75",
   "plain_statement": {
-    "zh": "Erdős #75 · 不可数色数图中有限子图的独立集",
-    "en": "Erdős #75 · Independent sets in finite parts of uncountably chromatic graphs"
+    "zh": "【难度：研究级】Erdős #75 · 不可数色数图中有限子图的独立集",
+    "en": "[Difficulty: research-level] Erdős #75 · Independent sets in finite parts of uncountably chromatic graphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/75 。不可数色数图中有限子图的独立集。",

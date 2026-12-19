@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p706",
   "plain_statement": {
-    "zh": "Erdős #706 · 平面有限距离图色数的多项式界",
-    "en": "Erdős #706 · Polynomial bounds for planar graphs with finitely many distances"
+    "zh": "【难度：研究级】Erdős #706 · 平面有限距离图色数的多项式界",
+    "en": "[Difficulty: research-level] Erdős #706 · Polynomial bounds for planar graphs with finitely many distances"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/706 。平面有限距离图色数的多项式界。",

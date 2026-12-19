@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1178",
   "plain_statement": {
-    "zh": "Erdős #1178 · 稀疏超图构型的二次增长阈值",
-    "en": "Erdős #1178 · The quadratic threshold for sparse hypergraph configurations"
+    "zh": "【难度：研究级】Erdős #1178 · 稀疏超图构型的二次增长阈值",
+    "en": "[Difficulty: research-level] Erdős #1178 · The quadratic threshold for sparse hypergraph configurations"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1178 。稀疏超图构型的二次增长阈值。",

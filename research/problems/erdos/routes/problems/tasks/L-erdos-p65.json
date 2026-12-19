@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p65",
   "plain_statement": {
-    "zh": "Erdős #65 · 有限图中不同圈长倒数之和及完全二分图",
-    "en": "Erdős #65 · Distinct cycle length reciprocals and the complete bipartite comparison"
+    "zh": "【难度：研究级】Erdős #65 · 有限图中不同圈长倒数之和及完全二分图",
+    "en": "[Difficulty: research-level] Erdős #65 · Distinct cycle length reciprocals and the complete bipartite comparison"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/65 。有限图中不同圈长倒数之和及完全二分图。",

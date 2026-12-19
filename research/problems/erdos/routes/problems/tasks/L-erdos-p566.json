@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p566",
   "plain_statement": {
-    "zh": "Erdős #566 · 稀疏子图条件下的线性 Ramsey 界",
-    "en": "Erdős #566 · Ramsey bounds under local sparsity"
+    "zh": "【难度：研究级】Erdős #566 · 稀疏子图条件下的线性 Ramsey 界",
+    "en": "[Difficulty: research-level] Erdős #566 · Ramsey bounds under local sparsity"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/566 。稀疏子图条件下的线性 Ramsey 界。",

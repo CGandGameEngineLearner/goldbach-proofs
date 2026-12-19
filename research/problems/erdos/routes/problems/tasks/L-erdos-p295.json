@@ -2,8 +2,8 @@
   "id": "L-erdos-p295",
   "statement": "open scoped Real in\nlet k (N : ℕ) : ℕ :=\n  sInf {k | ∃ n : Fin k → ℕ, (∀ i, N ≤ n i) ∧ StrictMono n ∧ ∑ i, (1 / n i : ℝ) = 1};\nFilter.atTop.Tendsto (fun N => k N - (rexp 1 - 1)*N) Filter.atTop",
   "plain_statement": {
-    "zh": "Erdős #295 · 单位分数表示一所需的项数",
-    "en": "Erdős #295 · Main statement erdos_295"
+    "zh": "【难度：研究级】Erdős #295 · 单位分数表示一所需的项数",
+    "en": "[Difficulty: research-level] Erdős #295 · Main statement erdos_295"
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_295。参与者按领取回执中的完整声明作答。",

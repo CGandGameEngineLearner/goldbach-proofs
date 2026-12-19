@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p595",
   "plain_statement": {
-    "zh": "Erdős #595 · 无四团图的可数无三角形覆盖",
-    "en": "Erdős #595 · Countable triangle-free covers of infinite K₄-free graphs"
+    "zh": "【难度：研究级】Erdős #595 · 无四团图的可数无三角形覆盖",
+    "en": "[Difficulty: research-level] Erdős #595 · Countable triangle-free covers of infinite K₄-free graphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/595 。无四团图的可数无三角形覆盖。",

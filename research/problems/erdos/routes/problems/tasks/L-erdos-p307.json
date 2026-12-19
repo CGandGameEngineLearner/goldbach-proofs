@@ -2,8 +2,8 @@
   "id": "L-erdos-p307",
   "statement": "letI := Classical.propDecidable;\nopen scoped Finset in\n∃ P Q : Finset ℕ, (∀ p ∈ P, p.Prime) ∧ (∀ q ∈ Q, q.Prime) ∧\n    1 = (∑ p ∈ P, (p : ℚ)⁻¹) * (∑ q ∈ Q, (q : ℚ)⁻¹)",
   "plain_statement": {
-    "zh": "Erdős #307 · 两个有限素数集的倒数和之积",
-    "en": "Erdős #307 · Main statement (erdos_307)"
+    "zh": "【难度：研究级】Erdős #307 · 两个有限素数集的倒数和之积",
+    "en": "[Difficulty: research-level] Erdős #307 · Main statement (erdos_307)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/307 。固定来源中的 erdos_307 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

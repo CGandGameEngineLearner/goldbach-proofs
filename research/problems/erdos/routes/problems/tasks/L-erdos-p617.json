@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p617",
   "plain_statement": {
-    "zh": "Erdős #617 · 完全图边染色中的缺色子集",
-    "en": "Erdős #617 · A missing colour on an induced complete subgraph"
+    "zh": "【难度：研究级】Erdős #617 · 完全图边染色中的缺色子集",
+    "en": "[Difficulty: research-level] Erdős #617 · A missing colour on an induced complete subgraph"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/617 。完全图边染色中的缺色子集。",

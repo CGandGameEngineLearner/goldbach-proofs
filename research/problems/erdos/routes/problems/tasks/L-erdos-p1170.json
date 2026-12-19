@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1170",
   "plain_statement": {
-    "zh": "Erdős #1170 · ω₂ 上对所有较小序型同时成立的二色分划关系的一致性",
-    "en": "Erdős #1170 · Consistency of simultaneous two-colour partition relations below ω₂"
+    "zh": "【难度：研究级】Erdős #1170 · ω₂ 上对所有较小序型同时成立的二色分划关系的一致性",
+    "en": "[Difficulty: research-level] Erdős #1170 · Consistency of simultaneous two-colour partition relations below ω₂"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1170 。ω₂ 上对所有较小序型同时成立的二色分划关系的一致性。 要求存在一个 ZFC 模型，使其中每个 α < ω₂ 和每个二染色都有序型为 α 的单色子集。两个全称量词都在模型内。",

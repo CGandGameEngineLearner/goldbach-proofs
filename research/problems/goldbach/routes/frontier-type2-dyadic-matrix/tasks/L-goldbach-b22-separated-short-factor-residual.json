@@ -1,8 +1,8 @@
 {
   "id": "L-goldbach-b22-separated-short-factor-residual",
   "plain_statement": {
-    "zh": "B22 分离短尺度的带符号余项",
-    "en": "B22 signed residual for separated short factors"
+    "zh": "【难度：研究级】B22 分离短尺度的带符号余项",
+    "en": "[Difficulty: research-level] B22 signed residual for separated short factors"
   },
   "brief": {
     "zh": "取严格超过同一短尺度比分界的部分。在同一个偶数上保留双边 Möbius 权与宽弧修正。",

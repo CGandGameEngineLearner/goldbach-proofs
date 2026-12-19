@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p638",
   "plain_statement": {
-    "zh": "Erdős #638 · 有限图族向无穷多色三角形的扩张",
-    "en": "Erdős #638 · Extending finite graph families to infinite-color triangle Ramsey graphs"
+    "zh": "【难度：研究级】Erdős #638 · 有限图族向无穷多色三角形的扩张",
+    "en": "[Difficulty: research-level] Erdős #638 · Extending finite graph families to infinite-color triangle Ramsey graphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/638 。有限图族向无穷多色三角形的扩张。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p567",
   "plain_statement": {
-    "zh": "Erdős #567 · 三种固定图的线性 Ramsey 界",
-    "en": "Erdős #567 · Linear edge-count Ramsey bounds for three fixed graphs"
+    "zh": "【难度：研究级】Erdős #567 · 三种固定图的线性 Ramsey 界",
+    "en": "[Difficulty: research-level] Erdős #567 · Linear edge-count Ramsey bounds for three fixed graphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/567 。三种固定图的线性 Ramsey 界。",

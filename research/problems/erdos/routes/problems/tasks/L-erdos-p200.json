@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p200",
   "plain_statement": {
-    "zh": "Erdős #200 · 素数等差数列的最大长度",
-    "en": "Erdős #200 · Maximum length of a prime arithmetic progression"
+    "zh": "【难度：研究级】Erdős #200 · 素数等差数列的最大长度",
+    "en": "[Difficulty: research-level] Erdős #200 · Maximum length of a prime arithmetic progression"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/200 。素数等差数列的最大长度。",

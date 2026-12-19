@@ -2,8 +2,8 @@
   "id": "L-erdos-p393",
   "statement": "open Filter Asymptotics in\nopen scoped Nat in\nlet f (n : ℕ) : ℕ :=\n  sInf {m : ℕ | 1 ≤ m ∧ ∃ a : ℕ, ∃ s ⊆ Finset.Icc a (a + m), a ∈ s ∧ a + m ∈ s ∧\n    ∏ i ∈ s, i = n !};\nTendsto f atTop atTop",
   "plain_statement": {
-    "zh": "Erdős #393 · 阶乘分解中因子的跨度",
-    "en": "Erdős #393 · Main statement erdos_393"
+    "zh": "【难度：研究级】Erdős #393 · 阶乘分解中因子的跨度",
+    "en": "[Difficulty: research-level] Erdős #393 · Main statement erdos_393"
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_393。参与者按领取回执中的完整声明作答。",

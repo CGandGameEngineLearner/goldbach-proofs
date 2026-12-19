@@ -2,8 +2,8 @@
   "id": "L-erdos-p410",
   "statement": "letI := Classical.propDecidable;\nopen ArithmeticFunction Filter in\n∀ n > 1,\n    Tendsto (fun k : ℕ ↦ ((sigma 1)^[k] n : ℝ) ^ (1 / (k : ℝ))) atTop atTop",
   "plain_statement": {
-    "zh": "Erdős #410 · 迭代约数和的增长",
-    "en": "Erdős #410 · Main statement (erdos_410)"
+    "zh": "【难度：研究级】Erdős #410 · 迭代约数和的增长",
+    "en": "[Difficulty: research-level] Erdős #410 · Main statement (erdos_410)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/410 。固定来源中的 erdos_410 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

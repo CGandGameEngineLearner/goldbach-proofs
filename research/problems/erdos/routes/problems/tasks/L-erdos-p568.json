@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p568",
   "plain_statement": {
-    "zh": "Erdős #568 · 由树和完全图的 Ramsey 界推出线性界",
-    "en": "Erdős #568 · Linear size Ramsey bounds from trees and cliques"
+    "zh": "【难度：研究级】Erdős #568 · 由树和完全图的 Ramsey 界推出线性界",
+    "en": "[Difficulty: research-level] Erdős #568 · Linear size Ramsey bounds from trees and cliques"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/568 。由树和完全图的 Ramsey 界推出线性界。",

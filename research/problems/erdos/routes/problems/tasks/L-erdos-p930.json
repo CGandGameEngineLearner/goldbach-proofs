@@ -2,8 +2,8 @@
   "id": "L-erdos-p930",
   "statement": "letI := Classical.propDecidable;\nopen Finset in\nlet IsPower (n : ℕ) : Prop :=\n  ∃ m l, 1 < l ∧ m^l = n;\n∀ r > 0, ∃ k, ∀ I₁ I₂ : Fin r → ℕ,\n      (∀ i : Fin r, 0 < I₁ i ∧ I₁ i + k ≤ I₂ i + 1) →\n        (∀ i j : Fin r, i < j → I₂ i < I₁ j) →\n          ¬ IsPower (∏ i : Fin r, ∏ m ∈ Icc (I₁ i) (I₂ i), m)",
   "plain_statement": {
-    "zh": "Erdős #930 · 不相交整数区间的乘积",
-    "en": "Erdős #930 · Main statement (erdos_930)"
+    "zh": "【难度：研究级】Erdős #930 · 不相交整数区间的乘积",
+    "en": "[Difficulty: research-level] Erdős #930 · Main statement (erdos_930)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/930 。固定来源中的 erdos_930 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

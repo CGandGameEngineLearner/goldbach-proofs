@@ -2,8 +2,8 @@
   "id": "L-twin-primes-red-b-finite-twins-damped-curvature",
   "statement": "by\n  classical\n  exact\n    (∃ B : ℕ, ∀ p>B, Nat.Prime p → ¬Nat.Prime (p+2)) →\n      ∃ c : ℝ, 0<c ∧ ∃ X₀ : ℕ, 16≤X₀ ∧ ∀ X≥X₀,\n        let L := Real.log (Real.log ((X : ℝ)+16))\n        ∃ t : ℝ, 0≤t ∧ t≤1/L ∧\n          c*(X : ℝ)/((Real.log (X : ℝ))^2*L^2) ≤\n            |∑ p ∈ (Finset.Icc 1 X).filter Nat.Prime,\n              (ArithmeticFunction.moebius (p+2) : ℝ)*t^ArithmeticFunction.cardFactors (p+2)|",
   "plain_statement": {
-    "zh": "红队 B · 有限孪生迫使近零 Möbius 阻尼和留下可测幅度",
-    "en": "Red Team B · Finite twin primes force detectable small-damping Möbius mass"
+    "zh": "【难度：研究级】红队 B · 有限孪生迫使近零 Möbius 阻尼和留下可测幅度",
+    "en": "[Difficulty: research-level] Red Team B · Finite twin primes force detectable small-damping Möbius mass"
   },
   "brief": {
     "zh": "假定真孪生素数有限。令 L=log log(X+16)。证明每个充分大 X 都有某个 0≤t≤1/L，使真素数样本的 |Σ μ(p+2)t^Ω(p+2)| 至少达到 cX/(log²X·L²)。Henriot 的素数样本上界和 Markov 不等式已经给带 log⁴(L+2) 损失的版本。需要利用实际 p+2 的高阶素因子系数，控制二次项在实阻尼区间内被抵消的程度。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",

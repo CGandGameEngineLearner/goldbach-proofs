@@ -2,8 +2,8 @@
   "id": "L-quadratic-primes-red-a-rough-squarefree-composites",
   "statement": "∃ X₀ : ℕ, 3 ≤ X₀ ∧ ∀ X ≥ X₀, ∃ n p q : ℕ, X < n ∧ n ≤ 2*X ∧ Even n ∧ Squarefree (n^2+1) ∧\n  p.Prime ∧ q.Prime ∧ p ≠ q ∧ p ∣ n^2+1 ∧ q ∣ n^2+1 ∧\n  n^1323 < p^1000 ∧ n < q^5 ∧ q^4 < n",
   "plain_statement": {
-    "zh": "红队 A · 平方自由的偶输入合数能否同时带中等与大素因子",
-    "en": "Red A · Seek squarefree composite values with a medium and a large factor"
+    "zh": "【难度：研究级】红队 A · 平方自由的偶输入合数能否同时带中等与大素因子",
+    "en": "[Difficulty: research-level] Red A · Seek squarefree composite values with a medium and a large factor"
   },
   "brief": {
     "zh": "Grimmelt–Merikoski v2 定理 1.1 取 a=h=1，在每个充分大二倍窗给大于 X^1.312 的素因子。新题要求同一窗 X<n≤2X、n 偶、n²+1 平方自由，并有 p>n^1.323 及 n^(1/5)<q<n^(1/4) 两个不同素因子。忘去限制即可恢复该特例。尝试先按 q 的二次根筛，再对高斯因子控制大因子与平方污染。若成立，大因子在剔除偶因子和平方后仍可每窗取到合数见证；素数值父题还需独立下界。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",

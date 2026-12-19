@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p488",
   "plain_statement": {
-    "zh": "Erdős #488 · 有限集的倍数在两个区间中的比例",
-    "en": "Erdős #488 · Comparing proportions of multiples at two cutoffs"
+    "zh": "【难度：研究级】Erdős #488 · 有限集的倍数在两个区间中的比例",
+    "en": "[Difficulty: research-level] Erdős #488 · Comparing proportions of multiples at two cutoffs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/488 。有限集的倍数在两个区间中的比例。",

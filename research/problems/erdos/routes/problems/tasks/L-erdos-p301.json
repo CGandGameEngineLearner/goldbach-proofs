@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p301",
   "plain_statement": {
-    "zh": "Erdős #301 · 互异单位分数和的极大避解集",
-    "en": "Erdős #301 · Maximum size of a set avoiding distinct unit fraction sums"
+    "zh": "【难度：研究级】Erdős #301 · 互异单位分数和的极大避解集",
+    "en": "[Difficulty: research-level] Erdős #301 · Maximum size of a set avoiding distinct unit fraction sums"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/301 。互异单位分数和的极大避解集。",

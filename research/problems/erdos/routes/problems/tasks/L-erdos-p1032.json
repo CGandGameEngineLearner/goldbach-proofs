@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1032",
   "plain_statement": {
-    "zh": "Erdős #1032 · 最小度呈线性增长的四色边临界图",
-    "en": "Erdős #1032 · Four-chromatic edge-critical graphs with linear minimum degree"
+    "zh": "【难度：研究级】Erdős #1032 · 最小度呈线性增长的四色边临界图",
+    "en": "[Difficulty: research-level] Erdős #1032 · Four-chromatic edge-critical graphs with linear minimum degree"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1032 。最小度呈线性增长的四色边临界图。",

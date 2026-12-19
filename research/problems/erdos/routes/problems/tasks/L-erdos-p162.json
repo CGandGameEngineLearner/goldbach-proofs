@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p162",
   "plain_statement": {
-    "zh": "Erdős #162 · 双色图中局部均衡的最小阈值",
-    "en": "Erdős #162 · Smallest threshold for strict colour balance in all large vertex sets"
+    "zh": "【难度：研究级】Erdős #162 · 双色图中局部均衡的最小阈值",
+    "en": "[Difficulty: research-level] Erdős #162 · Smallest threshold for strict colour balance in all large vertex sets"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/162 。双色图中局部均衡的最小阈值。 “最大 k”按字面没有最大值。按来源改为最小阈值，分别处理 0 ≤ α < 1/2 的渐近式与端点 α = 1/2。",

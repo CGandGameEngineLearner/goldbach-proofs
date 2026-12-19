@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1209",
   "plain_statement": {
-    "zh": "Erdős #1209 · 快速增长数列的素数和平移无平方因子问题",
-    "en": "Erdős #1209 · Prime and squarefree shifts of fast growing sequences and double powers of two"
+    "zh": "【难度：研究级】Erdős #1209 · 快速增长数列的素数和平移无平方因子问题",
+    "en": "[Difficulty: research-level] Erdős #1209 · Prime and squarefree shifts of fast growing sequences and double powers of two"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1209 。快速增长数列的素数和平移无平方因子问题。",

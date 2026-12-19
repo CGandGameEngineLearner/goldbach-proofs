@@ -2,8 +2,8 @@
   "id": "L-erdos-p579",
   "statement": "(\nletI := Classical.propDecidable;\nopen Filter SimpleGraph in\nlet octahedron : SimpleGraph (Σ _ : Fin 3, Fin 2) :=\n  completeMultipartiteGraph (fun _ : Fin 3 => Fin 2);\n∀ δ : ℝ, 0 < δ → ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,\n      ∀ G : SimpleGraph (Fin n), octahedron.Free G →\n        δ * (n : ℝ) ^ 2 ≤ G.edgeFinset.card →\n          c * n ≤ (G.indepNum : ℝ)\n)",
   "plain_statement": {
-    "zh": "Erdős #579 · 无八面体的稠密图中是否有线性大的独立集",
-    "en": "Erdős #579 · Linear independent sets in dense octahedron-free graphs"
+    "zh": "【难度：研究级】Erdős #579 · 无八面体的稠密图中是否有线性大的独立集",
+    "en": "[Difficulty: research-level] Erdős #579 · Linear independent sets in dense octahedron-free graphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/579 。请按固定来源的量词和条件完成主命题。",

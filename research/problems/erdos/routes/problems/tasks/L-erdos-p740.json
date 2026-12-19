@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p740",
   "plain_statement": {
-    "zh": "Erdős #740 · 保留无穷色数并排除短奇圈",
-    "en": "Erdős #740 · Retaining infinite chromatic number without short odd cycles"
+    "zh": "【难度：研究级】Erdős #740 · 保留无穷色数并排除短奇圈",
+    "en": "[Difficulty: research-level] Erdős #740 · Retaining infinite chromatic number without short odd cycles"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/740 。保留无穷色数并排除短奇圈。",

@@ -2,8 +2,8 @@
   "id": "L-erdos-p726",
   "statement": "open Nat Filter Finset in\nopen scoped Topology Asymptotics in\n(fun n : ℕ ↦ ∑ p ∈ (range (n + 1)).filter\n        (fun p : ℕ ↦ p.Prime ∧ (p : ℝ) / 2 < ((n % p : ℕ) : ℝ)),\n      (1 : ℝ) / (p : ℝ))\n    ~[atTop] (fun n : ℕ ↦ Real.log (Real.log (n : ℝ)) / 2)",
   "plain_statement": {
-    "zh": "Erdős #726 · 模素数上半区间的倒数权重",
-    "en": "Erdős #726 · Main statement (erdos_726)"
+    "zh": "【难度：研究级】Erdős #726 · 模素数上半区间的倒数权重",
+    "en": "[Difficulty: research-level] Erdős #726 · Main statement (erdos_726)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/726 。固定来源中的 erdos_726 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

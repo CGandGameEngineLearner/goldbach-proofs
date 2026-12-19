@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p145",
   "plain_statement": {
-    "zh": "Erdős #145 · 无平方因子数间距的矩",
-    "en": "Erdős #145 · Moments of gaps between squarefree numbers"
+    "zh": "【难度：研究级】Erdős #145 · 无平方因子数间距的矩",
+    "en": "[Difficulty: research-level] Erdős #145 · Moments of gaps between squarefree numbers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/145 。无平方因子数间距的矩。",

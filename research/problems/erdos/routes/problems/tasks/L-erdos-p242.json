@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p242",
   "plain_statement": {
-    "zh": "Erdős #242 · 四除以 n 的三个互异单位分数展开",
-    "en": "Erdős #242 · Three distinct unit fractions representing four over n"
+    "zh": "【难度：研究级】Erdős #242 · 四除以 n 的三个互异单位分数展开",
+    "en": "[Difficulty: research-level] Erdős #242 · Three distinct unit fractions representing four over n"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/242 。四除以 n 的三个互异单位分数展开。",

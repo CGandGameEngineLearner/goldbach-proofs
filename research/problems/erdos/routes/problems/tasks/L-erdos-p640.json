@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p640",
   "plain_statement": {
-    "zh": "Erdős #640 · 高色数图中的奇圈",
-    "en": "Erdős #640 · Odd cycles inducing high chromatic number"
+    "zh": "【难度：研究级】Erdős #640 · 高色数图中的奇圈",
+    "en": "[Difficulty: research-level] Erdős #640 · Odd cycles inducing high chromatic number"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/640 。高色数图中的奇圈。",

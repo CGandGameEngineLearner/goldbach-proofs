@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p78",
   "plain_statement": {
-    "zh": "Erdős #78 · 多项式时间构造对角拉姆齐图",
-    "en": "Erdős #78 · Polynomial-time construction of diagonal Ramsey graphs"
+    "zh": "【难度：研究级】Erdős #78 · 多项式时间构造对角拉姆齐图",
+    "en": "[Difficulty: research-level] Erdős #78 · Polynomial-time construction of diagonal Ramsey graphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/78 。多项式时间构造对角拉姆齐图。",

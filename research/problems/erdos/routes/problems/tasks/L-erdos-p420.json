@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p420",
   "plain_statement": {
-    "zh": "Erdős #420 · 相邻阶乘约数个数的比值",
-    "en": "Erdős #420 · Ratios of divisor counts of nearby factorials"
+    "zh": "【难度：研究级】Erdős #420 · 相邻阶乘约数个数的比值",
+    "en": "[Difficulty: research-level] Erdős #420 · Ratios of divisor counts of nearby factorials"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/420 。相邻阶乘约数个数的比值。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p243",
   "plain_statement": {
-    "zh": "Erdős #243 · 倒数和为有理数的序列的最终递推",
-    "en": "Erdős #243 · An eventual recurrence for sequences with rational reciprocal sum"
+    "zh": "【难度：研究级】Erdős #243 · 倒数和为有理数的序列的最终递推",
+    "en": "[Difficulty: research-level] Erdős #243 · An eventual recurrence for sequences with rational reciprocal sum"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/243 。倒数和为有理数的序列的最终递推。",

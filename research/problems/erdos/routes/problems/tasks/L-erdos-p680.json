@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p680",
   "plain_statement": {
-    "zh": "Erdős #680 · 向前平移的最小素因子",
-    "en": "Erdős #680 · Least prime factors of forward shifts"
+    "zh": "【难度：研究级】Erdős #680 · 向前平移的最小素因子",
+    "en": "[Difficulty: research-level] Erdős #680 · Least prime factors of forward shifts"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/680 。向前平移的最小素因子。",

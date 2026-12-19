@@ -2,8 +2,8 @@
   "id": "L-erdos-p159",
   "statement": "(\nletI := Classical.propDecidable;\nlet graphRamsey {α β : Type} [Fintype α] [Fintype β] (G : SimpleGraph α) (H : SimpleGraph β) : ℕ := sInf { n : ℕ | ∀ (C : SimpleGraph (Fin n)), G.IsContained C ∨ H.IsContained Cᶜ };\n∃ (c : ℝ) (_ : 0 < c) (C : ℝ),\n      ∀ (n : ℕ), 1 ≤ n →\n        (graphRamsey (SimpleGraph.cycleGraph 4)\n          (SimpleGraph.completeGraph (Fin n)) : ℝ) ≤ C * (n : ℝ) ^ (2 - c)\n)",
   "plain_statement": {
-    "zh": "Erdős #159 · 四圈与完全图的 Ramsey 数",
-    "en": "Erdős #159 · erdos_159"
+    "zh": "【难度：研究级】Erdős #159 · 四圈与完全图的 Ramsey 数",
+    "en": "[Difficulty: research-level] Erdős #159 · erdos_159"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/159 。请按固定来源的量词和条件完成主命题。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p681",
   "plain_statement": {
-    "zh": "Erdős #681 · 合数平移的最小素因子",
-    "en": "Erdős #681 · Least prime factors of composite shifts"
+    "zh": "【难度：研究级】Erdős #681 · 合数平移的最小素因子",
+    "en": "[Difficulty: research-level] Erdős #681 · Least prime factors of composite shifts"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/681 。合数平移的最小素因子。",

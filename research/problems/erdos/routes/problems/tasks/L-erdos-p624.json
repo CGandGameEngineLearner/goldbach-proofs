@@ -2,8 +2,8 @@
   "id": "L-erdos-p624",
   "statement": "open Filter Finset in\nlet ExistsEventuallySurjective (n m : ℕ) : Prop :=\n  ∃ (f : Finset (Fin n) → Fin n),\n    ∀ (Y : Finset (Fin n)), #Y ≥ m →\n      Y.powerset.image f = Finset.univ;\nlet H (n : ℕ) : ℕ :=\n  if 0 < n then\n    sInf {m : ℕ | ExistsEventuallySurjective n m}\n  else 0;\natTop.Tendsto (fun n : ℕ => H n - Real.logb 2 (n : ℝ)) atTop",
   "plain_statement": {
-    "zh": "Erdős #624 · 集合族实现的交集模式",
-    "en": "Erdős #624 · Main statement (erdos_624)"
+    "zh": "【难度：研究级】Erdős #624 · 集合族实现的交集模式",
+    "en": "[Difficulty: research-level] Erdős #624 · Main statement (erdos_624)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/624 。固定来源中的 erdos_624 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

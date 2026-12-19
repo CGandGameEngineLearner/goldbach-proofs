@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p761",
   "plain_statement": {
-    "zh": "Erdős #761 · 色数、余色数与定向图的无环着色",
-    "en": "Erdős #761 · Chromatic and cochromatic thresholds for acyclic oriented colourings"
+    "zh": "【难度：研究级】Erdős #761 · 色数、余色数与定向图的无环着色",
+    "en": "[Difficulty: research-level] Erdős #761 · Chromatic and cochromatic thresholds for acyclic oriented colourings"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/761 。色数、余色数与定向图的无环着色。",

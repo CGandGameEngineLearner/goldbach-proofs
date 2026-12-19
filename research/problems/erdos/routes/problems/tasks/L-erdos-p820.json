@@ -2,8 +2,8 @@
   "id": "L-erdos-p820",
   "statement": "open Filter in\nlet H (n : ℕ) : ℕ :=\n  sInf {l : ℕ | ∃ k : ℕ, 2 ≤ k ∧ k < l ∧ Nat.Coprime (k ^ n - 1) (l ^ n - 1)};\n{n : ℕ | H n = 3}.Infinite",
   "plain_statement": {
-    "zh": "Erdős #820 · 两个幂减一互素的最小底数",
-    "en": "Erdős #820 · Main statement erdos_820"
+    "zh": "【难度：研究级】Erdős #820 · 两个幂减一互素的最小底数",
+    "en": "[Difficulty: research-level] Erdős #820 · Main statement erdos_820"
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_820。参与者按领取回执中的完整声明作答。 完整原题请领取 L-erdos-p820-v2。",

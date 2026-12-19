@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1176",
   "plain_statement": {
-    "zh": "Erdős #1176 · 顶点可数着色中的全边色类",
-    "en": "Erdős #1176 · Vertex color classes realizing all edge colors"
+    "zh": "【难度：研究级】Erdős #1176 · 顶点可数着色中的全边色类",
+    "en": "[Difficulty: research-level] Erdős #1176 · Vertex color classes realizing all edge colors"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1176 。顶点可数着色中的全边色类。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p124",
   "plain_statement": {
-    "zh": "Erdős #124 · 不同进制的零一数字幂和与截尾幂和",
-    "en": "Erdős #124 · Sums of distinct powers in several bases and their truncated tails"
+    "zh": "【难度：研究级】Erdős #124 · 不同进制的零一数字幂和与截尾幂和",
+    "en": "[Difficulty: research-level] Erdős #124 · Sums of distinct powers in several bases and their truncated tails"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/124 。不同进制的零一数字幂和与截尾幂和。 题库分母印为 d_r−1，此时没有一组底数满足前提。声明同时记录这个事实，以及原文按 d_i−1 求和时两问的完整形式。",

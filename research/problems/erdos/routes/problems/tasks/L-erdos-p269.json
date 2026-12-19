@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p269",
   "plain_statement": {
-    "zh": "Erdős #269 · 光滑数前缀最小公倍数的倒数和",
-    "en": "Erdős #269 · Reciprocals of successive least common multiples of smooth numbers"
+    "zh": "【难度：研究级】Erdős #269 · 光滑数前缀最小公倍数的倒数和",
+    "en": "[Difficulty: research-level] Erdős #269 · Reciprocals of successive least common multiples of smooth numbers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/269 。光滑数前缀最小公倍数的倒数和。",

@@ -2,8 +2,8 @@
   "id": "L-erdos-p912",
   "statement": "open scoped Nat Asymptotics in\nopen Filter in\nlet h (n : ℕ) : ℕ := (n !).factorization.frange.card;\n∃ c > 0,\n    (fun n => (h n : ℝ)) ~[atTop] (fun n => c * (n / Real.log n) ^ (1 / 2 : ℝ))",
   "plain_statement": {
-    "zh": "Erdős #912 · 极值函数的渐近常数",
-    "en": "Erdős #912 · Prove that there exists some $c>0$ such that $$h(n) \\sim c \\left(\\frac{n}{\\log n}\\right)^{1/2}$$ as $n\\to \\infty$."
+    "zh": "【难度：研究级】Erdős #912 · 极值函数的渐近常数",
+    "en": "[Difficulty: research-level] Erdős #912 · Prove that there exists some $c>0$ such that $$h(n) \\sim c \\left(\\frac{n}{\\log n}\\right)^{1/2}$$ as $n\\to \\infty$."
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_912。参与者按领取回执中的完整声明作答。",

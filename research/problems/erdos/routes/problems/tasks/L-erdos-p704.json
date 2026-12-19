@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p704",
   "plain_statement": {
-    "zh": "Erdős #704 · 欧氏单位距离图色数的指数增长率",
-    "en": "Erdős #704 · Exponential growth of Euclidean unit-distance chromatic numbers"
+    "zh": "【难度：研究级】Erdős #704 · 欧氏单位距离图色数的指数增长率",
+    "en": "[Difficulty: research-level] Erdős #704 · Exponential growth of Euclidean unit-distance chromatic numbers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/704 。欧氏单位距离图色数的指数增长率。",

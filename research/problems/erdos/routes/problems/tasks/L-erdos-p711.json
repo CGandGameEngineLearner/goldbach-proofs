@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p711",
   "plain_statement": {
-    "zh": "Erdős #711 · 容纳不同倍数的最短区间",
-    "en": "Erdős #711 · Shortest intervals containing distinct prescribed multiples"
+    "zh": "【难度：研究级】Erdős #711 · 容纳不同倍数的最短区间",
+    "en": "[Difficulty: research-level] Erdős #711 · Shortest intervals containing distinct prescribed multiples"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/711 。容纳不同倍数的最短区间。",

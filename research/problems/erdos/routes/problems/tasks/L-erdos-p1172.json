@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1172",
   "plain_statement": {
-    "zh": "Erdős #1172 · 广义连续统假设下的三条序数分划关系及两个一致性问题",
-    "en": "Erdős #1172 · Three ordinal partition relations under GCH and two consistency questions"
+    "zh": "【难度：研究级】Erdős #1172 · 广义连续统假设下的三条序数分划关系及两个一致性问题",
+    "en": "[Difficulty: research-level] Erdős #1172 · Three ordinal partition relations under GCH and two consistency questions"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1172 。广义连续统假设下的三条序数分划关系及两个一致性问题。 前三问在 GCH 下取题库所列的三条二色分划关系。末两问分别问 GCH 能否与序型 ω₁ + ω 的关系、与同时覆盖每个 ξ < ω₂ 的关系共存于一个 ZFC 模型。第一问按本站原题取二色版本。Baumgartner、Hajnal 与 Todorčević 的论文第 2 页另列可数多色版本 ω₃ → (ω₂ + 2)²_ω。 https://arxiv.org/pdf/math/9311207#page=2",

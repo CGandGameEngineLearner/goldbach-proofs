@@ -2,8 +2,8 @@
   "id": "L-erdos-p1057",
   "statement": "letI := Classical.propDecidable;\nopen Nat Real Filter Set in\nopen scoped Topology Asymptotics in\nlet carmichaelCounting (x : ℝ) : ℝ :=\n  ({n : ℕ | IsCarmichael n ∧ (n : ℝ) ≤ x}.ncard : ℝ);\nTendsto (fun x ↦ Real.log (carmichaelCounting x) / Real.log x) atTop (𝓝 1)",
   "plain_statement": {
-    "zh": "Erdős #1057 · 卡迈克尔数的计数函数",
-    "en": "Erdős #1057 · Is it true that $C(x)=x^{1-o(1)}$? This is discussed in problem A13 of Guy's collection [Gu04]."
+    "zh": "【难度：研究级】Erdős #1057 · 卡迈克尔数的计数函数",
+    "en": "[Difficulty: research-level] Erdős #1057 · Is it true that $C(x)=x^{1-o(1)}$? This is discussed in problem A13 of Guy's collection [Gu04]."
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1057 。固定来源中的 erdos_1057 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

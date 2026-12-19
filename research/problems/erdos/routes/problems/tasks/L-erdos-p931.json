@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p931",
   "plain_statement": {
-    "zh": "Erdős #931 · 两段整数乘积的素因子集合",
-    "en": "Erdős #931 · Prime factors of products in two disjoint blocks"
+    "zh": "【难度：研究级】Erdős #931 · 两段整数乘积的素因子集合",
+    "en": "[Difficulty: research-level] Erdős #931 · Prime factors of products in two disjoint blocks"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/931 。两段整数乘积的素因子集合。",

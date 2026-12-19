@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1083",
   "plain_statement": {
-    "zh": "Erdős #1083 · 高维欧氏点集的不同距离数",
-    "en": "Erdős #1083 · Distinct distances of finite point sets in higher dimensions"
+    "zh": "【难度：研究级】Erdős #1083 · 高维欧氏点集的不同距离数",
+    "en": "[Difficulty: research-level] Erdős #1083 · Distinct distances of finite point sets in higher dimensions"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1083 。高维欧氏点集的不同距离数。",

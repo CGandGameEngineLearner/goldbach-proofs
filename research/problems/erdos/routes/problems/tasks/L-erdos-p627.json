@@ -2,8 +2,8 @@
   "id": "L-erdos-p627",
   "statement": "letI := Classical.propDecidable;\nopen Filter SimpleGraph in\nopen scoped Topology Asymptotics in\nlet maxChromaticCliqueRatio (n : ℕ) : ℝ :=\n  ⨆ G : SimpleGraph (Fin n), (G.chromaticNumber.toNat : ℝ) / (G.cliqueNum : ℝ);\n∃ L : ℝ, Tendsto (fun n : ℕ ↦ maxChromaticCliqueRatio n / ((n : ℝ) / Real.logb 2 n ^ 2))\n      atTop (𝓝 L)",
   "plain_statement": {
-    "zh": "Erdős #627 · 色数与团数之比",
-    "en": "Erdős #627 · Main statement (erdos_627)"
+    "zh": "【难度：研究级】Erdős #627 · 色数与团数之比",
+    "en": "[Difficulty: research-level] Erdős #627 · Main statement (erdos_627)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/627 。固定来源中的 erdos_627 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

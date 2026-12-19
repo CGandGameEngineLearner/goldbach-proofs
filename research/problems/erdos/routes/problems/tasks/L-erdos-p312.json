@@ -2,8 +2,8 @@
   "id": "L-erdos-p312",
   "statement": "letI := Classical.propDecidable;\n∃ (c : ℝ), 0 < c ∧\n      ∀ (K : ℝ), 1 < K →\n        ∃ (N₀ : ℕ),\n          ∀ (n : ℕ) (a : Fin n → ℕ),\n            (n ≥ N₀ ∧ (∑ i : Fin n, (a i : ℝ)⁻¹) > K) →\n              ∃ (S : Finset (Fin n)),\n                1 - Real.exp (-(c * K)) < (∑ i ∈ S, (a i : ℝ)⁻¹) ∧\n                ∑ i ∈ S, (a i : ℝ)⁻¹ ≤ 1",
   "plain_statement": {
-    "zh": "Erdős #312 · 用倒数子和从下方逼近一",
-    "en": "Erdős #312 · Main statement (erdos_312)"
+    "zh": "【难度：研究级】Erdős #312 · 用倒数子和从下方逼近一",
+    "en": "[Difficulty: research-level] Erdős #312 · Main statement (erdos_312)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/312 。固定来源中的 erdos_312 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

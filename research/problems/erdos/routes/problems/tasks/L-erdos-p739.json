@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p739",
   "plain_statement": {
-    "zh": "Erdős #739 · 每个较小无穷色数的子图",
-    "en": "Erdős #739 · Subgraphs of each smaller infinite chromatic cardinal"
+    "zh": "【难度：研究级】Erdős #739 · 每个较小无穷色数的子图",
+    "en": "[Difficulty: research-level] Erdős #739 · Subgraphs of each smaller infinite chromatic cardinal"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/739 。每个较小无穷色数的子图。",

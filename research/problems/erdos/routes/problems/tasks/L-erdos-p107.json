@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p107",
   "plain_statement": {
-    "zh": "Erdős #107 · 平面凸多边形的极值阈值",
-    "en": "Erdős #107 · The exact threshold for convex polygons in point sets"
+    "zh": "【难度：研究级】Erdős #107 · 平面凸多边形的极值阈值",
+    "en": "[Difficulty: research-level] Erdős #107 · The exact threshold for convex polygons in point sets"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/107 。平面凸多边形的极值阈值。",

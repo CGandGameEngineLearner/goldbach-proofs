@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p628",
   "plain_statement": {
-    "zh": "Erdős #628 · 无最大团图的色数分拆",
-    "en": "Erdős #628 · Splitting the chromatic number of a clique-free graph"
+    "zh": "【难度：研究级】Erdős #628 · 无最大团图的色数分拆",
+    "en": "[Difficulty: research-level] Erdős #628 · Splitting the chromatic number of a clique-free graph"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/628 。无最大团图的色数分拆。",

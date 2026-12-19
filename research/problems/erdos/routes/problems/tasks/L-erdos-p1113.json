@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1113",
   "plain_statement": {
-    "zh": "Erdős #1113 · 无有限素数覆盖的谢尔宾斯基数",
-    "en": "Erdős #1113 · Sierpiński numbers without a finite prime cover"
+    "zh": "【难度：研究级】Erdős #1113 · 无有限素数覆盖的谢尔宾斯基数",
+    "en": "[Difficulty: research-level] Erdős #1113 · Sierpiński numbers without a finite prime cover"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1113 。无有限素数覆盖的谢尔宾斯基数。",

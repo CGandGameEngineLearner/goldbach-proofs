@@ -2,8 +2,8 @@
   "id": "L-erdos-p743",
   "statement": "open Filter SimpleGraph in\nlet IsPacking (n : ℕ) (S : Set ℕ) (T : (k : ℕ) → SimpleGraph (Fin k)) : Prop :=\n  ∃ f : (k : S) → Fin k → Fin n, (∀ k : S, Function.Injective (f k)) ∧\n    ∀ k l : S, (k : ℕ) < (l : ℕ) →\n      Disjoint ((T k).map (f k)).edgeSet ((T l).map (f l)).edgeSet;\n∀ n : ℕ, ∀ T : (k : ℕ) → SimpleGraph (Fin k),\n      (∀ k ∈ Set.Icc 2 n, (T k).IsTree) → IsPacking n (Set.Icc 2 n) T",
   "plain_statement": {
-    "zh": "Erdős #743 · 完全图的树分解",
-    "en": "Erdős #743 · Main statement erdos_743"
+    "zh": "【难度：研究级】Erdős #743 · 完全图的树分解",
+    "en": "[Difficulty: research-level] Erdős #743 · Main statement erdos_743"
   },
   "brief": {
     "zh": "原题号对应固定版本中的 erdos_743。参与者按领取回执中的完整声明作答。",

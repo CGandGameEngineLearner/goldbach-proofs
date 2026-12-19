@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p564",
   "plain_statement": {
-    "zh": "Erdős #564 · 三元超图 Ramsey 数的双指数下界",
-    "en": "Erdős #564 · A doubly exponential lower bound for triple Ramsey numbers"
+    "zh": "【难度：研究级】Erdős #564 · 三元超图 Ramsey 数的双指数下界",
+    "en": "[Difficulty: research-level] Erdős #564 · A doubly exponential lower bound for triple Ramsey numbers"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/564 。三元超图 Ramsey 数的双指数下界。",

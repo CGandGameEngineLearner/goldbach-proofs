@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p583",
   "plain_statement": {
-    "zh": "Erdős #583 · 连通图的边不交路径分解",
-    "en": "Erdős #583 · Decomposition of connected graphs into edge-disjoint paths"
+    "zh": "【难度：研究级】Erdős #583 · 连通图的边不交路径分解",
+    "en": "[Difficulty: research-level] Erdős #583 · Decomposition of connected graphs into edge-disjoint paths"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/583 。连通图的边不交路径分解。",

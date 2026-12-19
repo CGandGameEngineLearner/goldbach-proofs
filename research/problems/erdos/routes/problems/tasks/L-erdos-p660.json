@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p660",
   "plain_statement": {
-    "zh": "Erdős #660 · 凸多面体顶点间的距离",
-    "en": "Erdős #660 · Distinct distances among vertices of convex polyhedra"
+    "zh": "【难度：研究级】Erdős #660 · 凸多面体顶点间的距离",
+    "en": "[Difficulty: research-level] Erdős #660 · Distinct distances among vertices of convex polyhedra"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/660 。凸多面体顶点间的距离。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p475",
   "plain_statement": {
-    "zh": "Erdős #475 · 素数域中的互异部分和排列",
-    "en": "Erdős #475 · Orderings with distinct partial sums in prime fields"
+    "zh": "【难度：研究级】Erdős #475 · 素数域中的互异部分和排列",
+    "en": "[Difficulty: research-level] Erdős #475 · Orderings with distinct partial sums in prime fields"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/475 。素数域中的互异部分和排列。",

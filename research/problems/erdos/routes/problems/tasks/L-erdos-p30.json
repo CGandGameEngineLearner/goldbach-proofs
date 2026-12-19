@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p30",
   "plain_statement": {
-    "zh": "Erdős #30 · 区间中最大 Sidon 集的误差项",
-    "en": "Erdős #30 · Error term for the largest Sidon set in an interval"
+    "zh": "【难度：研究级】Erdős #30 · 区间中最大 Sidon 集的误差项",
+    "en": "[Difficulty: research-level] Erdős #30 · Error term for the largest Sidon set in an interval"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/30 。区间中最大 Sidon 集的误差项。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p510",
   "plain_statement": {
-    "zh": "Erdős #510 · 整数集合余弦和的平方根界",
-    "en": "Erdős #510 · The square root bound for cosine sums on integer sets"
+    "zh": "【难度：研究级】Erdős #510 · 整数集合余弦和的平方根界",
+    "en": "[Difficulty: research-level] Erdős #510 · The square root bound for cosine sums on integer sets"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/510 。整数集合余弦和的平方根界。",

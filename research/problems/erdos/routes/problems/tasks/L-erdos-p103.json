@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p103",
   "plain_statement": {
-    "zh": "Erdős #103 · 最小直径点集的不全等构型数",
-    "en": "Erdős #103 · Incongruent configurations minimizing diameter"
+    "zh": "【难度：研究级】Erdős #103 · 最小直径点集的不全等构型数",
+    "en": "[Difficulty: research-level] Erdős #103 · Incongruent configurations minimizing diameter"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/103 。最小直径点集的不全等构型数。",

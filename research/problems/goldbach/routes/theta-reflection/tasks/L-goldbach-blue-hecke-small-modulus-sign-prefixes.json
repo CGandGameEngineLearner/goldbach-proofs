@@ -2,8 +2,8 @@
   "id": "L-goldbach-blue-hecke-small-modulus-sign-prefixes",
   "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun j => ((Polynomial.X : Polynomial ℤ) *\n      (∏ k ∈ Finset.Icc 1 j, (1 - (Polynomial.X : Polynomial ℤ)^k)^24)).coeff j\n    let w := fun p : ℕ =>\n      if Nat.Prime p then (if 0 ≤ tau p then Real.log p else -Real.log p) else 0\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀,\n      let J := Finset.Icc 1 ((Nat.log 2 N)^8)\n      ∃ B : ℕ → ℝ,\n        (∀ h ∈ J, 0 ≤ B h) ∧\n        (∀ h ∈ J, ∀ a < h, Nat.Coprime a h → ∀ y ≤ N,\n          |∑ p ∈ (Finset.Icc 1 y).filter (fun p => p % h = a), w p| ≤ B h) ∧\n        (∑ h ∈ J, B h) ≤ C*(N : ℝ)/(Real.log N)^4",
   "plain_statement": {
-    "zh": "新路线 · Theta 反射 · TH-8009 · 蓝队 · 控制小模数上 Δ 符号前缀误差的总和",
-    "en": "Theta reflection · TH-8009 · Blue · Bound the sum of Delta sign prefix errors over small moduli"
+    "zh": "新路线 · Theta 反射 · TH-8009 · 【难度：研究级】蓝队 · 控制小模数上 Δ 符号前缀误差的总和",
+    "en": "[Difficulty: research-level] Theta reflection · TH-8009 · Blue · Bound the sum of Delta sign prefix errors over small moduli"
   },
   "brief": {
     "zh": "令 L=⌊log₂N⌋。对每个 h≤L⁸，用 Bₕ 同时界定各既约类中任意前缀的 Δ 符号素数对数权和，τ(p)=0 归入非负类。求 ∑ₕBₕ≪N/log⁴N。可用奇次 Chebyshev 多项式逼近符号，估计关于 Dirichlet 扭曲的对称幂素数和，再给靠近零的带付出误差。 Thorner 2025 年定理 2.1(1) 在 h=1 和角区间 [0,π/2] 给加权误差 O(N log log N/√log N)。新题在 h=1 把加权误差降到 O(N/log⁴N)，并给出小模数与前缀的一致预算。对 Q<q≤2Q，把纤维分母的倒数换成 q/N，总代价 O(NQ/log⁶N)。再按正位移 hq 改以模 h 的进程求和，Abel 求和把离对角总额压到 O(Q∑ₕBₕ)。对角为 O(NQ/log⁷N)，从而给出父题所需的符号纤维方差。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",

@@ -1,8 +1,8 @@
 {
   "id": "L-goldbach-b33-small-marker-signed-residual",
   "plain_statement": {
-    "zh": "B33 含小长因子的单侧余项",
-    "en": "B33 one-sided small-marker residual"
+    "zh": "【难度：研究级】B33 含小长因子的单侧余项",
+    "en": "[Difficulty: research-level] B33 one-sided small-marker residual"
   },
   "brief": {
     "zh": "分支是一边至多 n^(7/16) 或两边都至多 n^(59/128)。保留冻结下界的负侧量词和宽弧修正。",

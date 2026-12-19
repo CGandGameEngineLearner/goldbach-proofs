@@ -2,8 +2,8 @@
   "id": "L-twin-primes-blue-balanced-switch-upper",
   "statement": "by\n  classical\n  exact\n    let C₂ : ℝ := ∏' l : Nat.Primes, if 2 < l.1 then 1 - 1 / ((l.1 : ℝ) - 1)^2 else 1\n    let M := fun X : ℕ => 2 * C₂ * (X : ℝ) / (Real.log (X : ℝ))^2\n    let pairs := fun X : ℕ => ((Finset.range (X+1)).product (Finset.range (X+1))).filter fun rq =>\n      let r := rq.1\n      let q := rq.2\n      r.Prime ∧ q.Prime ∧ r<q ∧ (r*q-2).Prime ∧\n        X<2*(r*q) ∧ r*q≤X ∧ X^9≤r^20 ∧ r^100≤X^49\n    ∀ ε : ℝ, 0<ε → ∃ X₀ : ℕ, 3≤X₀ ∧ ∀ X≥X₀,\n      (((pairs X).filter (fun rq => X^47 ≤ rq.1^100)).card : ℝ) ≤ ((71 : ℝ)/250+ε)*M X/2",
   "plain_statement": {
-    "zh": "蓝队 · 压低陈氏乘积切换上半带的常数",
-    "en": "Blue · Lower the Chen switching constant in the upper part of the product band"
+    "zh": "【难度：研究级】蓝队 · 压低陈氏乘积切换上半带的常数",
+    "en": "[Difficulty: research-level] Blue · Lower the Chen switching constant in the upper part of the product band"
   },
   "brief": {
     "zh": "保持 X/2<rq≤X 和 r、q、rq−2 均为素数，只计 0.47≤log r/log X≤0.49 的有序对。求上界 (0.284+ε)M(X)/2。在较接近平衡的素数乘积盒中交换短、长因子，直接对 0.51 至 0.57 的模数段试做对称色散。 可使用全站已核验模块。在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",

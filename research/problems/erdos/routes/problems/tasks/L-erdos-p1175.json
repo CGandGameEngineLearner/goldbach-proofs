@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p1175",
   "plain_statement": {
-    "zh": "Erdős #1175 · 指定不可数色数的无三角形子图",
-    "en": "Erdős #1175 · Triangle-free subgraphs of a prescribed uncountable chromatic cardinal"
+    "zh": "【难度：研究级】Erdős #1175 · 指定不可数色数的无三角形子图",
+    "en": "[Difficulty: research-level] Erdős #1175 · Triangle-free subgraphs of a prescribed uncountable chromatic cardinal"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1175 。指定不可数色数的无三角形子图。",

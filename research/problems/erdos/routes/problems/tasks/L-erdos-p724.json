@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p724",
   "plain_statement": {
-    "zh": "Erdős #724 · 两两正交的拉丁方数",
-    "en": "Erdős #724 · Number of mutually orthogonal Latin squares"
+    "zh": "【难度：研究级】Erdős #724 · 两两正交的拉丁方数",
+    "en": "[Difficulty: research-level] Erdős #724 · Number of mutually orthogonal Latin squares"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/724 。两两正交的拉丁方数。",

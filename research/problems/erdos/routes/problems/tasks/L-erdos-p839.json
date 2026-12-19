@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p839",
   "plain_statement": {
-    "zh": "Erdős #839 · 避开连续子段和的数列",
-    "en": "Erdős #839 · Sequences avoiding sums of consecutive earlier terms"
+    "zh": "【难度：研究级】Erdős #839 · 避开连续子段和的数列",
+    "en": "[Difficulty: research-level] Erdős #839 · Sequences avoiding sums of consecutive earlier terms"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/839 。避开连续子段和的数列。",

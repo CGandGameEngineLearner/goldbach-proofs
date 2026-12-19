@@ -2,8 +2,8 @@
   "id": "L-erdos-p251",
   "statement": "letI := Classical.propDecidable;\nIrrational (∑' n : ℕ, (Nat.nth Nat.Prime n) / (2 ^ n))",
   "plain_statement": {
-    "zh": "Erdős #251 · 素数的二进制加权和",
-    "en": "Erdős #251 · Is $\\sum_{n=1}^\\infty \\frac{p_n}{2^n}$ irrational? Here $p_n$ is the $n$-th prime ($p_1=2, p_2=3, \\dots$)."
+    "zh": "【难度：研究级】Erdős #251 · 素数的二进制加权和",
+    "en": "[Difficulty: research-level] Erdős #251 · Is $\\sum_{n=1}^\\infty \\frac{p_n}{2^n}$ irrational? Here $p_n$ is the $n$-th prime ($p_1=2, p_2=3, \\dots$)."
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/251 。固定来源中的 erdos_251 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

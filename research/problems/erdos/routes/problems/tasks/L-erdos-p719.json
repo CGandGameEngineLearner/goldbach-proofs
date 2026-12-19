@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p719",
   "plain_statement": {
-    "zh": "Erdős #719 · 一致超图分拆为不交的完全子超图",
-    "en": "Erdős #719 · Edge partitions of uniform hypergraphs into complete pieces"
+    "zh": "【难度：研究级】Erdős #719 · 一致超图分拆为不交的完全子超图",
+    "en": "[Difficulty: research-level] Erdős #719 · Edge partitions of uniform hypergraphs into complete pieces"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/719 。一致超图分拆为不交的完全子超图。",

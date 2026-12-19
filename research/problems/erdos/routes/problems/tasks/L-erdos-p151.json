@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p151",
   "plain_statement": {
-    "zh": "Erdős #151 · 最大团横截数与无三角形图的独立数",
-    "en": "Erdős #151 · Clique transversals and independence in triangle-free graphs"
+    "zh": "【难度：研究级】Erdős #151 · 最大团横截数与无三角形图的独立数",
+    "en": "[Difficulty: research-level] Erdős #151 · Clique transversals and independence in triangle-free graphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/151 。最大团横截数与无三角形图的独立数。",

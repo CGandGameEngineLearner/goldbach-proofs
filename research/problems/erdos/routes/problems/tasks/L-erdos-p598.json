@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p598",
   "plain_statement": {
-    "zh": "Erdős #598 · 可数子集染色覆盖所有颜色",
-    "en": "Erdős #598 · Colouring countable subsets with every colour on large sets"
+    "zh": "【难度：研究级】Erdős #598 · 可数子集染色覆盖所有颜色",
+    "en": "[Difficulty: research-level] Erdős #598 · Colouring countable subsets with every colour on large sets"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/598 。可数子集染色覆盖所有颜色。",

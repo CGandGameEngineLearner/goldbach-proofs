@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p80",
   "plain_statement": {
-    "zh": "Erdős #80 · 每边含三角形的稠密图中的书图",
-    "en": "Erdős #80 · Book size in dense graphs whose edges belong to triangles"
+    "zh": "【难度：研究级】Erdős #80 · 每边含三角形的稠密图中的书图",
+    "en": "[Difficulty: research-level] Erdős #80 · Book size in dense graphs whose edges belong to triangles"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/80 。每边含三角形的稠密图中的书图。",

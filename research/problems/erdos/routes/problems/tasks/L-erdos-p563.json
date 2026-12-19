@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p563",
   "plain_statement": {
-    "zh": "Erdős #563 · 诱导子图双色边均衡的对数阈值",
-    "en": "Erdős #563 · Logarithmic threshold for balanced induced subgraphs"
+    "zh": "【难度：研究级】Erdős #563 · 诱导子图双色边均衡的对数阈值",
+    "en": "[Difficulty: research-level] Erdős #563 · Logarithmic threshold for balanced induced subgraphs"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/563 。诱导子图双色边均衡的对数阈值。",

@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p238",
   "plain_statement": {
-    "zh": "Erdős #238 · 两两分离的大段连续素数",
-    "en": "Erdős #238 · Long blocks of separated consecutive primes"
+    "zh": "【难度：研究级】Erdős #238 · 两两分离的大段连续素数",
+    "en": "[Difficulty: research-level] Erdős #238 · Long blocks of separated consecutive primes"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/238 。两两分离的大段连续素数。",

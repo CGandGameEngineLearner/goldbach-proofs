@@ -2,8 +2,8 @@
   "id": "L-erdos-p1159",
   "statement": "letI := Classical.propDecidable;\nopen Configuration in\n∃ C : ℕ, 1 < C ∧\n      ∀ (P L : Type) (_ : Membership P L) (_ : Fintype P) (_ : Fintype L),\n        ∀ _ : ProjectivePlane P L, ∃ S : Set P, ∀ l : L,\n          1 ≤ (S ∩ {p : P | p ∈ l}).ncard ∧ (S ∩ {p : P | p ∈ l}).ncard ≤ C",
   "plain_statement": {
-    "zh": "Erdős #1159 · 有限射影平面中的阻塞集",
-    "en": "Erdős #1159 · Main statement (erdos_1159)"
+    "zh": "【难度：研究级】Erdős #1159 · 有限射影平面中的阻塞集",
+    "en": "[Difficulty: research-level] Erdős #1159 · Main statement (erdos_1159)"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/1159 。固定来源中的 erdos_1159 给出了本任务的量词、范围和数学目标。按回执中的完整命题提交证明。",

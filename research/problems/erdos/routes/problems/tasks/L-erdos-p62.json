@@ -1,8 +1,8 @@
 {
   "id": "L-erdos-p62",
   "plain_statement": {
-    "zh": "Erdős #62 · 不可数色数图的公共子图",
-    "en": "Erdős #62 · Common subgraphs of graphs of uncountable chromatic number"
+    "zh": "【难度：研究级】Erdős #62 · 不可数色数图的公共子图",
+    "en": "[Difficulty: research-level] Erdős #62 · Common subgraphs of graphs of uncountable chromatic number"
   },
   "brief": {
     "zh": "原题 https://www.erdosproblems.com/62 。不可数色数图的公共子图。",
