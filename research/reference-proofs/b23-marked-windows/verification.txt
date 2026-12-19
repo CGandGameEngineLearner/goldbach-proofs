@@ -1,0 +1,118 @@
+B23 marked-window reference proof verification, 2026-12-09 (Asia/Shanghai)
+Source guard 873246b5323117254c62dbde6ee89347c52ecb1e: passed for all eight sources as a local module set.
+Compiler flags: -DautoImplicit=false -DrelaxedAutoImplicit=false --tstack=131072
+Windows replay used a temporary Init overlay prepared from the same toolchain source.
+The workspace toolchain and package checkouts were left unmodified.
+
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842; manifest package revisions verified.
+PASS compiled B23ShoulderSigned SHA-256 ae2dc9e3d9c03b442c80b29e05b465fb15e473237ea9bae00ffefb3116315137
+PASS compiled B23ShoulderRecords SHA-256 d363877c58b15683bba093f58a6d3b8f68a0dddee9a537e7e9e3d9f6698e7982
+PASS compiled B23ShoulderEnumeration SHA-256 6001ac27316da2a6dfd687d1ecdca502396ac544f6af1ce5083b93f7d39f4797
+PASS compiled B23ShoulderCandidates SHA-256 c6edc366e47fef2127b176ea39ac64b3af6447225ea8e6fecc29fd659fad24c3
+PASS compiled B23ShoulderRectangle SHA-256 f04fc24ad0baa2b9e9bbf3f6ac510d29fe6e108278a444251dbefb228984c254
+PASS compiled B23ShoulderGeometry SHA-256 3bb7bf6d2fda130f22b70086ba04314398c912c7b947f519683c164685ad8857
+PASS compiled B23ShoulderPairing SHA-256 4e26089cca31a5664ef2c3e1520e040405229372c10167e3b40d2ece370c2ff6
+PASS compiled B23ShoulderAssembly SHA-256 af9be1e396da3841538e1490bb0754477b2c418aa9e1302401b8030b82061111
+'B23ShoulderSigned.window_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.window_iff_clipped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.shoulder_in_frozen_bands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.half_box_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.shortWeight_eq_neg_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.shoulder_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.original_mark_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.block_eq_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.polynomial_eq_divisor_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.shoulder_eq_frozen_divisor_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.shoulder_eq_exact_sub_wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.shoulderEstimate_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.allocation_eq_indicator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.signed_exception_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.window_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.cutoff_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderSigned.sparse_divisor_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.Record.physical_phase' depends on axioms: [propext]
+'B23ShoulderRecords.sharp_eq_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.reading_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.bumpAt_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.bumpAt_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.allocation_is_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.signed_rectangle_reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.signed_rectangle_positions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.signed_rectangle_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.rectangle_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.recover_selected_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.inactiveCutoff_determined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.normalization_preserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.normalization_of_original_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.complement_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.opposite_mark_reads_on_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.opposite_mark_reads_on_rough_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.decode_into_original_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.truncated_divisor_preserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRecords.original_roundtrip' depends on axioms: [propext]
+'B23ShoulderRecords.reindex_signed_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderEnumeration.prefix_over_all_subsets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderEnumeration.shortWeight_over_all_mark_choices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderEnumeration.shortWeight_right_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderEnumeration.pattern_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderEnumeration.left_atoms_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderEnumeration.across_patterns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderEnumeration.atomRecord_properties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderEnumeration.atomRecord_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderEnumeration.atomRecord_inj_same_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderEnumeration.across_pattern_record_pools' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderEnumeration.shoulder_marked_sum_across_modes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderEnumeration.shoulder_marked_sum_rectangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderCandidates.forward_mem_candidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderCandidates.reverse_mem_forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderCandidates.forward_pool_eq_candidate_filter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderCandidates.shoulder_marked_sum_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderCandidates.candidate_physical_fibre' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderCandidates.candidate_bad_location' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderCandidates.candidate_position_discrepancy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderCandidates.candidate_rectangle_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderCandidates.forward_window_pool_eq_candidate_filter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'B23ShoulderCandidates.marked_windows_sum_independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderCandidates.candidate_window_rectangle_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRectangle.cell_integer_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRectangle.activeAtLabel_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRectangle.roughAtLabel_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRectangle.rectangle_on_integer_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRectangle.divisorNear_positions_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRectangle.reflectedDivisorNear_positions_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderRectangle.divisorStrip_harmonic_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.endpoint_relative_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.endpoint_lower_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.geometry_of_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.label_active_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.rough_complement_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.shoulder_cell_heights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.shoulder_parameter_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.dyadic_label_target_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.retained_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.leftAtLabel_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.rightAtLabel_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.modes_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.kept_labels_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.retained_window_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.marked_dyadic_window_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.frozenBlock_original_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderGeometry.frozenBlock_prepend_marked_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderPairing.leftRow_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderPairing.rightRow_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderPairing.determinant_pairing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderAssembly.mark_split_prime_and_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderAssembly.oriented_fullCircle_accounting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderAssembly.frozenBlock_exact_accounting' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: 91 declaration audits.
+PASS leanchecker B23ShoulderSigned
+PASS leanchecker B23ShoulderRecords
+PASS leanchecker B23ShoulderEnumeration
+PASS leanchecker B23ShoulderCandidates
+PASS leanchecker B23ShoulderRectangle
+PASS leanchecker B23ShoulderGeometry
+PASS leanchecker B23ShoulderPairing
+PASS leanchecker B23ShoulderAssembly

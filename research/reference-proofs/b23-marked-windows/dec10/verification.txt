@@ -1,0 +1,26 @@
+B23 supplement verification, 2026-12-10 (Asia/Shanghai)
+Lean 4.36.0 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
+CLI source guard 873246b5323117254c62dbde6ee89347c52ecb1e: passed all three sources.
+Windows used a temporary same-toolchain Init overlay.
+Production Main cache restored from the official dep-lib-v1.3 part1 archive. All 803 closure modules were present.
+The exact pinned ChowlaMajorArcRoughMoebius and ChowlaMajorArcBilinearForm compiled with this production Main.
+Verified-imports SHA-256 for the pinned sources matched the public index:
+ChowlaMinorArcDeterminantForm 2b2a89d5b79a41203b96944422a70a1366148fef375bd060c9327456a2c12001
+ChowlaMajorArcBilinearForm c3fb049a5d7e3670f419a6ad0a1488e77d5938f4eb9821273adaff4d47f02606
+BinaryShiftShortMixedEnergy a7463069cfc565210d2e16d4fd59f06e3dab14ea83d3c1595e2482ac75952aff
+
+PASS compile B23ShoulderStepIntersection SHA-256 3055097fe2fd7d7eb576255a0e58dda36f1c9bbf205b302e44340d7dc2fac848
+PASS compile B23ShoulderRowEstimate SHA-256 584e3c302d15552ce47e18cdd8296d05993a150be7c814afa35c1f6f27ddd1d5
+PASS pinned MajorArcBilinearForm signature matches MajorStatement
+'B23ShoulderRowEstimate.rectangle_of_major' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderStepIntersection.prefix_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderStepIntersection.lowPrefixWeight_eq_moving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderStepIntersection.automatic_slice_eq_original' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS leanchecker B23ShoulderStepIntersection
+PASS leanchecker B23ShoulderRowEstimate
+
+PASS official release contains every module in the pinned Main import graph (803).
+PASS compile B23ShoulderVerifiedRectangle SHA-256 f7cb2668dacd6d9115a26fa2b35357a1732515282fa0f7e81bae9e02ead784a3
+'Conjectures.Goldbach.ChowlaMajorArcBilinearForm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B23ShoulderVerifiedRectangle.retained_rectangle_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS leanchecker B23ShoulderVerifiedRectangle
