@@ -25308,6 +25308,29 @@
       "route_source": "liouville-dilation"
     },
     {
+      "id": "L-goldbach-liouville-product-threshold",
+      "statement": "by\n  classical\n  exact ∀ N q : ℕ, 3 ≤ N → 2 ≤ q →\n    let s := Finset.Ioo 0 N\n    let a := fun n : ℕ =>\n      (ArithmeticFunction.liouville n : ℤ) *\n      (ArithmeticFunction.liouville (N - n) : ℤ)\n    let c := |∑ n ∈ s, a n|\n    let m : ℤ := (N : ℤ) - 1\n    let Q : ℤ := q\n    let hit := (Q ^ (N - 1) < ∏ n ∈ s, (Q + a n)) ∨\n               (Q ^ (N - 1) < ∏ n ∈ s, (Q - a n))\n    (m ≤ (2 * Q - 1) * c → hit) ∧ (hit → m < (2 * Q + 1) * c)",
+      "plain_statement": {
+        "zh": "设 N≥3，q≥2 均为整数。令 aₙ=λ(n)λ(N−n)（1≤n<N），m=N−1，c=|Σaₙ|。若 m≤(2q−1)c，则两个乘积 ∏(q±aₙ) 至少一个严格大于 qᵐ。反之，若有乘积严格超过 qᵐ，则 m<(2q+1)c。",
+        "en": "For integers N≥3 and q≥2 put aₙ=λ(n)λ(N−n) for 1≤n<N, m=N−1 and c=|Σaₙ|. If m≤(2q−1)c, at least one of the two products ∏(q±aₙ) strictly exceeds qᵐ. Such an excess implies m<(2q+1)c."
+      },
+      "brief": {
+        "zh": "配对异号项，用两次伯努利不等式定位整数乘积越过基准的位置。研究说明给出与归一化相关无界性的等价条件，未假定乘积越界。",
+        "en": "Pair opposite signs and use Bernoulli twice to bracket the product threshold. The accompanying note gives an equivalent test for unbounded normalized correlation without assuming any crossing."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/da0902714e33851cb3e83660753f1445a490f2bc/research/problems/goldbach/routes/liouville-dilation/tasks/L-goldbach-binary-chowla-liouville.json",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "imports": [],
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.LiouvilleProductThreshold",
+      "file": "lean/Conjectures/Goldbach/LiouvilleProductThreshold.lean",
+      "track": "liouville-dilation",
+      "route_source": "liouville-dilation"
+    },
+    {
       "id": "L-goldbach-port-binary-poly-compatible-tuple-lcm-cardinality",
       "program": "foundation",
       "source": "https://hexagonmath.org/2612.01205v1",
