@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "d9a17b077de070d479abdee338443b81fafb5a71",
+  "request_id": "goldbach-reflected-short-moebius-main-term",
+  "parent": {
+    "id": "L-goldbach-reflected-divisor-exact-split",
+    "statement_sha256": "25d2db57abf19c9c99ee2b17457ff1ac9f8184e907d7e3fcde9144ceef166e4c"
+  },
+  "motivation": {
+    "zh": "在反射除数精确拆分中取 η(p) = log p（p ≤ n−2），其余为零。短除数部分按互素剩余类分组后，以 n/φ(d) 为基准，主项为 n 倍的 H1 加权和。单独登记这一严格下界便于核验符号、归一化与整数截断。",
+    "en": "In the exact reflected-divisor split take η(p) = log p for p ≤ n−2 and zero otherwise. Grouping the short divisors by reduced residue classes and using n/φ(d) as the reference weight gives n times the H1 sum. A separate bound makes its sign, normalization and integer cutoff independently checkable."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-reflected-short-moebius-main-term",
+      "statement": "∀ n : ℕ, 50000 < n → Even n →\n    (1 : ℝ) <\n      -(∑ d ∈ (Finset.Icc 1 (Nat.sqrt (n / Nat.sqrt (Nat.sqrt n)))).filter (fun d => Nat.Coprime d n),\n        (ArithmeticFunction.moebius d : ℝ) * Real.log (d : ℝ) / (Nat.totient d : ℝ))",
+      "plain_statement": {
+        "zh": "反射除数 · 对每个偶数 n > 50,000，互素短除数的加权 Möbius 和严格大于 1",
+        "en": "Reflected divisors · The weighted coprime short-divisor sum exceeds one for every even n > 50,000"
+      },
+      "brief": {
+        "zh": "令 q = ⌊√⌊√n⌋⌋，D = ⌊√⌊n/q⌋⌋。证明对每个偶数 n > 50,000，在 1 ≤ d ≤ D 且 gcd(d,n) = 1 的范围内求和，得到 −∑ μ(d) log(d)/φ(d) > 1。这是反射短除数和以 n/φ(d) 代替同余类中的素数权重后的归一化主项。等差数列中的素数分布误差与长除数贡献仍需另估。",
+        "en": "Let q = ⌊√⌊√n⌋⌋ and D = ⌊√⌊n/q⌋⌋. For every even n > 50,000, prove −∑ μ(d) log(d)/φ(d) > 1 over 1 ≤ d ≤ D with gcd(d,n) = 1. This is the normalized main term when n/φ(d) replaces the progression weight in the reflected short-divisor sum. The progression error and the long-divisor contribution require separate bounds."
+      },
+      "source": "https://doi.org/10.5281/zenodo.25423772",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "representations"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-reflected-short-moebius-main-term"
+      ],
+      "output": "L-goldbach-reflected-divisor-exact-split",
+      "explanation": {
+        "zh": "已有拆分恒等式给出应用场景。H1 独立于该恒等式，给出短除数主项严格大于 n。若加权同余类误差的绝对值至多为 n/5，短除数部分便严格大于 4n/5。",
+        "en": "The existing identity gives the application. H1 is independent of the identity and makes the short-divisor main term strictly larger than n. An absolute bound of n/5 on the weighted progression error would then give a short contribution greater than 4n/5."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "本题沿用 Left to Solve 中 nisbenz 的 H1 命题，来源为 weishuyue 的独立 Lean 4.33.1 归档。研究台仍需独立核验。同余类误差、长除数项、去除高次素数幂和小范围验证均超出本题。",
+    "en": "The statement comes from the H1 reduction by nisbenz at Left to Solve. The source is the independent Lean 4.33.1 archive by weishuyue. Desk verification is pending. The progression error, long divisors, removal of higher prime powers and small inputs lie outside this task."
+  }
+}

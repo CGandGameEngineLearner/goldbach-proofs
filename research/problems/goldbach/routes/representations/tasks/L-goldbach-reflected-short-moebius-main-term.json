@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-reflected-short-moebius-main-term",
+  "statement": "∀ n : ℕ, 50000 < n → Even n →\n    (1 : ℝ) <\n      -(∑ d ∈ (Finset.Icc 1 (Nat.sqrt (n / Nat.sqrt (Nat.sqrt n)))).filter (fun d => Nat.Coprime d n),\n        (ArithmeticFunction.moebius d : ℝ) * Real.log (d : ℝ) / (Nat.totient d : ℝ))",
+  "plain_statement": {
+    "zh": "反射除数 · 对每个偶数 n > 50,000，互素短除数的加权 Möbius 和严格大于 1",
+    "en": "Reflected divisors · The weighted coprime short-divisor sum exceeds one for every even n > 50,000"
+  },
+  "brief": {
+    "zh": "令 q = ⌊√⌊√n⌋⌋，D = ⌊√⌊n/q⌋⌋。证明对每个偶数 n > 50,000，在 1 ≤ d ≤ D 且 gcd(d,n) = 1 的范围内求和，得到 −∑ μ(d) log(d)/φ(d) > 1。这是反射短除数和以 n/φ(d) 代替同余类中的素数权重后的归一化主项。等差数列中的素数分布误差与长除数贡献仍需另估。",
+    "en": "Let q = ⌊√⌊√n⌋⌋ and D = ⌊√⌊n/q⌋⌋. For every even n > 50,000, prove −∑ μ(d) log(d)/φ(d) > 1 over 1 ≤ d ≤ D with gcd(d,n) = 1. This is the normalized main term when n/φ(d) replaces the progression weight in the reflected short-divisor sum. The progression error and the long-divisor contribution require separate bounds."
+  },
+  "source": "https://doi.org/10.5281/zenodo.25423772",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "track": "representations",
+  "role": "lemma"
+}
