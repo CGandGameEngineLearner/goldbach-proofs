@@ -1,0 +1,19 @@
+{
+  "id": "L-sieve-parity-u4-beurling-capacity-obstruction-v2",
+  "program": "foundation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/verification/pkg3_typeI_and_obstructions/verify_w20_u4_capacity.py",
+  "statement": "letI := Classical.propDecidable; ∀ (C0 : ℝ), 0 ≤ C0 → ∃ C H0 : ℝ, 0 < C ∧ Real.exp 4 ≤ H0 ∧ ∀ (H : ℕ) (D_H A_H : Finset ℕ), Even H → H0 ≤ (H : ℝ) → (∀ p ∈ D_H, p.Prime ∧ p < H ∧ (H - p).Prime) → (∀ a ∈ A_H, 2 ≤ a ∧ a < H ∧ ¬ a.Prime) → D_H.card = A_H.card → (let S : Finset ℕ := ((Finset.Ioo 1 H).filter Nat.Prime \\ D_H) ∪ A_H; ∀ x ∈ S, ∀ y ∈ S, x + y ≠ H) → (∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q), (q : ℝ) ≤ Real.sqrt (H : ℝ) → ‖(∑ a ∈ A_H, χ (a : ZMod q)) - (∑ p ∈ D_H, χ (p : ZMod q))‖ ≤ Real.sqrt (H : ℝ) * (Real.log (H : ℝ)) ^ C0) → (D_H.card : ℝ) ≤ C * (H : ℝ) * (Real.log (Real.log (H : ℝ))) ^ 2 / (Real.log (H : ℝ)) ^ 3",
+  "plain_statement": {
+    "zh": "主目标（Wave-20 U4 定理 B1–B3，v2 修正版）· Beurling 0–1 稀疏合数替换反模型的无条件容量矛盾定理",
+    "en": "Target (Wave-20 U4 Theorems B1–B3, v2) · Unconditional capacity obstruction for 0–1 sparse Beurling prime swaps"
+  },
+  "brief": {
+    "zh": "修正版主目标（替代已停发且遗漏 `(H - p).Prime` 前提的 L-sieve-parity-u4-beurling-capacity-obstruction）：补回上游 `verify_w20_u4_capacity.py`（Section 4B）中对被删素数集 `D_H` 的哥德巴赫配对条件 `∀ p ∈ D_H, (H - p).Prime`。在此条件下定理真正无条件成立：取截断 `y = √H / (log H)^{C₀ + 4}`，对每个素数 `p ≤ y`，由模 `p` 特征正交性结合 `#{q ∈ D_H : p ∣ q} ≤ 1` 与 `#{q ∈ D_H : p ∣ (H - q)} ≤ 1` 得 `#{a ∈ A_H : p ∣ a ∨ p ∣ (H - a)} ≤ 2B + 2`，从而小因子部分总计 `≤ π(y)(2B + 2) ≪ H / (log H)⁵`；余下 `a` 与 `H - a` 均 `y`-粗糙的合数必为半素数 `a = p₁ p₂`（`y < p₁ ≤ √H`），对每个 `p₁` 套用二维 Selberg 上界筛并对 `1/p₁` 求和即得 `|D_H| ≪ S(H) · H · (log log H) / (log H)³ ≪ H (log log H)² / (log H)³`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Repaired flagship target superseding L-sieve-parity-u4-beurling-capacity-obstruction (which omitted the Goldbach-deletion hypothesis `∀ p ∈ D_H, (H - p).Prime` from `verify_w20_u4_capacity.py`). With `(H - p).Prime` restored, the capacity bound holds genuinely unconditionally: split `A_H` at `y = √H / (log H)^{C₀ + 4}`. For every prime `p ≤ y`, mod-`p` character orthogonality together with `#{q ∈ D_H : p ∣ q} ≤ 1` and `#{q ∈ D_H : p ∣ (H - q)} ≤ 1` bounds `#{a ∈ A_H : p ∣ a ∨ p ∣ (H - a)} ≤ 2B + 2`, so the small-factor part is `≤ π(y)(2B + 2) ≪ H / (log H)⁵`. Every remaining composite `a ∈ A_H` has both `a` and `H - a` `y`-rough, hence `a = p₁ p₂` with `y < p₁ ≤ √H`; applying a 2D Selberg upper sieve to `(n, H - p₁ n)` for each `p₁` and summing `1/p₁` over `(y, √H]` yields `|D_H| ≪ S(H) H (log log H) / (log H)³ ≪ H (log log H)² / (log H)³`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}
