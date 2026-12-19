@@ -4,6 +4,7 @@
 import json
 import os
 import shutil
+import subprocess
 import sys
 import unittest
 import uuid
@@ -67,6 +68,49 @@ class StatusTest(unittest.TestCase):
         item = status.task_status(self.repo, CUT_OPEN, self.registry)
         self.assertFalse(item["solved"])
         self.assertIn("premise still open", item["reason"])
+
+    def write_refutation(self, key):
+        # Test data uses the published filename, independent of task_status.
+        path = os.path.join(self.repo, "lean", "Conjectures", "Cuts", f"Refute{key}.lean")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("theorem notFalse : ¬ False := not_false\n")
+
+    def test_named_refutation_is_not_a_proof(self):
+        key = "ced8e2cb49007f55022d77ed"
+        self.write_refutation(key)
+        item = status.task_status(self.repo, "L-goldbach-open", self.registry)
+        self.assertFalse(item["solved"])
+        self.assertTrue(item["refuted"])
+        self.assertEqual(item["module"], "Conjectures.Cuts.Refute" + key)
+        self.assertTrue(os.path.isfile(item["file"]))
+
+    def test_cut_refutation_hashes_full_id_and_takes_priority_over_reduction(self):
+        self.write_refutation("a" * 24)
+        self.assertFalse(status.task_status(self.repo, CUT_OPEN, self.registry)["refuted"])
+        self.write_refutation("4ab4c2c34b90d0915a709f95")
+        item = status.task_status(self.repo, CUT_OPEN, self.registry)
+        self.assertTrue(item["refuted"])
+        self.assertFalse(item["solved"])
+
+    def test_cli_filters_refuted_tasks_but_reports_them_in_json(self):
+        self.write_refutation("ced8e2cb49007f55022d77ed")
+        ident = "L-goldbach-open"
+        report = os.path.join(self.repo, "report.json")
+        cmd = [sys.executable, status.__file__, "--repo", self.repo]
+        visible = subprocess.run(cmd + [ident], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(visible.returncode, 1)
+        self.assertIn("REFUTED  " + ident, visible.stdout)
+        filtered = subprocess.run(
+            cmd + ["--only-open", "--json", report, ident],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(filtered.returncode, 1)
+        self.assertNotIn(ident, filtered.stdout)
+        with open(report, encoding="utf-8") as f:
+            item, = json.load(f)
+        self.assertEqual(item["id"], ident)
+        self.assertTrue(item["refuted"])
+        self.assertFalse(item["solved"])
 
     def test_ids_from_tasks_payload(self):
         path = os.path.join(self.repo, "tasks.json")
