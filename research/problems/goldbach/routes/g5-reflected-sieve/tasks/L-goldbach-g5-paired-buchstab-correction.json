@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-g5-paired-buchstab-correction",
+  "module": "Conjectures.Goldbach.G5PairedBuchstabCorrection",
+  "file": "lean/Conjectures/Goldbach/G5PairedBuchstabCorrection.lean",
+  "statement": "by\n  classical\n  exact\n    ∀ (N u z : ℕ) (S : Finset ℕ) (w : ℕ → ℝ),\n    Even N → 2 ≤ u → u ≤ z →\n    (∀ n ∈ S, n ≤ N ∧ z ≤ n+2 ∧ n+2 < z^3 ∧ z ≤ N-n+2 ∧ N-n+2 < z^3) →\n    let P := (Finset.Ico 2 u).filter Nat.Prime\n    let A := S.filter (fun n => ∀ p ∈ P, ¬ p ∣ (n+2)*(N-n+2))\n    let M := fun t : ℕ =>\n      (Finset.Ico u z).filter (fun p => p.Prime ∧ p ∣ t)\n    let correction := fun (t p : ℕ) =>\n      let Q := M (t/p)\n      if ∀ q ∈ Q, p ≤ q then (Q.card : ℝ) - (if p ∈ Q then 1 else 0) else 0\n    let D := fun t : ℕ =>\n      1 - ((M t).card : ℝ) + ∑ p ∈ M t, correction t p\n    let good := fun t : ℕ => t.Prime ∨\n      ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ z ≤ p ∧ z ≤ q ∧ t = p*q\n    (∑ n ∈ S.filter (fun n => good (n+2) ∧ good (N-n+2)), w n) =\n      (∑ n ∈ A, w n) + ∑ n ∈ A, w n * (D (n+2) * D (N-n+2) - 1)",
+  "plain_statement": {
+    "zh": "在同一偶数 N 的有权候选行上，从 n+2 和 N−n+2 均无小于 u 的素因子的质量，精确转到两端各为素数或两个不小于 z 的素数之积的质量。要求两端都在 [z,z³) 内。保留素数平方及两端修正的乘积。行权可以带符号。每个需要修正的素因子 p 都在 [u,z) 内，先从该端除去一次 p，再检验商中的不同素因子并扣除首因子重复项。",
+    "en": "For rows of a fixed even sum N, pass exactly from both shifts avoiding primes below u to both being primes or products of two primes at least z. Both shifts must lie in [z,z³). Keep prime squares and the product of the two corrections, allowing signed weights."
+  },
+  "brief": {
+    "zh": "对一端 t，记 M(t) 为区间 [u,z) 中整除 t 的不同素数。逐个 p∈M(t) 检查商 t/p。若商中有更小的区间素因子，该项为零。否则取商中不同区间素因子的个数，并在 p 仍整除商时减一。用所得修正构造 D(t)。在已通过 u 筛的行上，D(t) 检测是否通过 z 筛。利用 t<z³ 将通过者识别为素数或两个允许的素数之积，再对同一行的两端相乘求和。这给出陈条件的一个充分子集，会漏掉带小因子的合法半素数。仍需估计两端联合修正的符号与大小。",
+    "en": "Let M(t) be the distinct prime divisors of t in [u,z). For p in M(t), inspect t/p. A smaller band prime gives zero. Otherwise count distinct band primes in the quotient and subtract one if p remains. On rows sifted to u, D(t) tests survival to z. Use t < z³ and multiply on the same row before summing. This sufficient Chen subset omits semiprimes with small factors. The joint correction still needs an estimate."
+  },
+  "source": "https://github.com/HuaHuaOfficial/math/blob/e2abf1c1e4f13de468466cc1ef6f72c9c9fb8c9c/lean/ReciprocalSums/Arithmetic/Buchstab.lean#L281",
+  "program": "foundation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "track": "g5-reflected-sieve",
+  "role": "lemma",
+  "imports": []
+}
