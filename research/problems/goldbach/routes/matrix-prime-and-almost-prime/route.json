@@ -1,0 +1,12 @@
+{
+  "id": "matrix-prime-and-almost-prime",
+  "title": {
+    "zh": "正矩阵的素数与殆素数行列式",
+    "en": "Prime and almost-prime determinants of positive matrices"
+  },
+  "description": {
+    "zh": "保留二阶正矩阵内部猜想的全部输入，固定一块的行列式为正素数，研究另一块行列式的素因子个数能否一致有界。",
+    "en": "Keep the full input range of the two-by-two interior conjecture. Require one determinant to be a positive prime and seek a uniform bound on the number of prime factors of the other."
+  },
+  "feeds": []
+}

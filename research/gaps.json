@@ -25613,6 +25613,28 @@
       "route_source": "major-arc-model-assembly"
     },
     {
+      "id": "L-goldbach-mat-pos-one-prime-bounded-factors",
+      "statement": "∃ K : ℕ, ∀ A : Matrix (Fin 2) (Fin 2) ℤ,\n  5 ≤ A 0 0 → 3 ≤ A 0 1 → 3 ≤ A 1 0 → 5 ≤ A 1 1 → 8 ≤ A.det →\n  ∃ X Y : Matrix (Fin 2) (Fin 2) ℤ,\n    (∀ i j, 1 ≤ X i j) ∧ (∀ i j, 1 ≤ Y i j) ∧ X + Y = A ∧\n    0 < X.det ∧ X.det.natAbs.Prime ∧ 1 < Y.det ∧\n    Y.det.natAbs.primeFactorsList.length ≤ K",
+      "plain_statement": {
+        "zh": "存在统一的自然数 K，使每个对角元至少为 5、非对角元至少为 3 且行列式至少为 8 的二阶整数矩阵 A 都能写成 X+Y。X、Y 的各项均为正整数，det X 是正素数，det Y 大于 1 且至多有 K 个素因子，按重数计。",
+        "en": "There is a single natural number K such that every two-by-two integer matrix A with diagonal entries at least 5, off-diagonal entries at least 3 and determinant at least 8 admits A = X + Y with all entries of X and Y positive integers. The determinant of X is a positive prime and the determinant of Y exceeds 1 and has at most K prime factors counted with multiplicity."
+      },
+      "brief": {
+        "zh": "K 在 A 之前量化，不能依赖矩阵或行列式。要求 det Y 大于 1 排除单位。若能把 K 降至 1，就得到原猜想的内部全称断言。边界反例另论。",
+        "en": "The quantifier for K precedes A, so the bound is independent of the matrix and its determinant. The strict lower bound on det Y excludes units. Taking K = 1 would recover the universal interior assertion. The boundary counterexample is separate."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-agf-mat-pos-two-by-two-interior-prime-det-conjecture",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.MatPosOnePrimeBoundedFactors",
+      "file": "lean/Conjectures/Goldbach/MatPosOnePrimeBoundedFactors.lean",
+      "track": "matrix-prime-and-almost-prime",
+      "route_source": "matrix-prime-and-almost-prime"
+    },
+    {
       "id": "L-goldbach-adaptive-minor-negative-tail",
       "statement": "let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0; let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I); let S := fun (n : ℕ) (w : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (w k:ℂ)*E ((k:ℝ)*t)); let Q := fun n : ℕ => (Nat.log 2 (n+2))^2; let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t); let A := fun (n : ℕ) (r : ℕ → ℕ → ℝ) => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ Q n ∧ a ≤ q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ r q a * (Q n:ℝ)/((q:ℝ)*(n:ℝ))}; let T := fun (n : ℕ) (r : ℕ → ℕ → ℝ) => (intervalIntegral (fun t => (A n r)ᶜ.indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume).re; ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, ∀ X ≥ N, ∃ D : Finset ℕ, (D.card:ℝ) ≤ C*(X:ℝ)^((4:ℝ)/7) ∧ ∀ n ∈ Finset.Icc X (2*X), Even n → n ∉ D → ∃ r : ℕ → ℕ → ℝ, (∀ q a, (1/2:ℝ) ≤ r q a ∧ r q a ≤ 2) ∧ -(3/4:ℝ)*(n:ℝ) ≤ T n r",
       "plain_statement": {
@@ -33482,6 +33504,19 @@
         "arc-budget"
       ],
       "route_source": "major-arc-model-assembly"
+    },
+    {
+      "id": "matrix-prime-and-almost-prime",
+      "title": {
+        "zh": "正矩阵的素数与殆素数行列式",
+        "en": "Prime and almost-prime determinants of positive matrices"
+      },
+      "description": {
+        "zh": "保留二阶正矩阵内部猜想的全部输入，固定一块的行列式为正素数，研究另一块行列式的素因子个数能否一致有界。",
+        "en": "Keep the full input range of the two-by-two interior conjecture. Require one determinant to be a positive prime and seek a uniform bound on the number of prime factors of the other."
+      },
+      "feeds": [],
+      "route_source": "matrix-prime-and-almost-prime"
     },
     {
       "id": "ratios-conditional",
