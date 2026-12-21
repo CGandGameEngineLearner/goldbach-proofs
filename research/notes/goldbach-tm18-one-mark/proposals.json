@@ -1,0 +1,53 @@
+{
+  "desk": "goldbach",
+  "tasks": [
+    {
+      "id": "L-goldbach-tm-eighteen-blank-certified-prefix",
+      "desk": "goldbach",
+      "route_id": "tm-halting",
+      "module": "Conjectures.Goldbach.TmEighteenBlankCertifiedPrefix",
+      "file": "lean/Conjectures/Goldbach/TmEighteenBlankCertifiedPrefix.lean",
+      "statement": "by\n  classical\n  exact\n    let Config := fun k : ℕ => Fin k × (ℤ → Bool)\n    let Move := fun k : ℕ => Bool × Bool × Fin k\n    let Row := fun k : ℕ => Option (Move k) × Option (Move k)\n    let Machine := fun k : ℕ => Fin k → Row k\n    let step := fun {k : ℕ} (M : Machine k) (c : Config k) =>\n      let row := M c.1\n      ((if c.2 0 then row.2 else row.1)).map fun (bit, right, q) =>\n        let displacement : ℤ := if right then 1 else -1\n        (q, fun i =>\n          let j := i + displacement\n          if j = 0 then bit else c.2 j)\n    let run := fun {k : ℕ} (M : Machine k) (c : Config k) (t : ℕ) =>\n      Nat.rec (motive := fun _ => Option (Config k)) (some c)\n        (fun _ previous => previous.bind (step M)) t\n    let blank := fun {k : ℕ} (start : Fin k) => (start, fun _ : ℤ => false)\n    let pair := fun {k : ℕ} (entry : Fin k) (p q : ℕ) =>\n      (entry, fun i : ℤ => decide ((0 ≤ i ∧ i ≤ (p : ℤ)) ∨\n        ((p : ℤ) + 2 ≤ i ∧ i ≤ (p : ℤ) + (q : ℤ) + 2)))\n    let terminal := fun (b : Bool) (s : Fin 18) (n : ℕ) =>\n      (s, fun i : ℤ => decide ((b = true ∧ i = -2) ∨ i = -1 ∨ (1 ≤ i ∧ i ≤ (n : ℤ))))\n    let reaches := fun {k : ℕ} (M : Machine k) (c d : Config k) =>\n      ∃ t : ℕ, 0 < t ∧ run M c t = some d\n    let pairRules := fun {k : ℕ} (M : Machine k) (entry : Fin k) =>\n      ∀ p q : ℕ, 2 ≤ p → 2 ≤ q →\n        (Nat.Prime p ∧ Nat.Prime q → reaches M (pair entry p q) (pair entry (p + q) 2)) ∧\n        (¬ (Nat.Prime p ∧ Nat.Prime q) → reaches M (pair entry p q) (pair entry (p - 1) (q + 1)))\n    ∃ (M : Machine 18) (e s : Fin 18) (b : Bool) (m : ℕ),\n      e ≠ s ∧ 2 ≤ m ∧\n      (∀ i : ℕ, 2 ≤ i → i < m → ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p + q = 2*i) ∧\n      reaches M (blank 0) (pair e (2*m-2) 2) ∧\n      pairRules M e ∧\n      (∀ q : ℕ, 2 ≤ q → reaches M (pair e 1 q) (terminal b s (q+1))) ∧\n      (M s).1 = none",
+      "imports": [],
+      "depends_on": [],
+      "source": "https://github.com/skayla2007/goldbach-18-one-mark/tree/d213786442300445db2086620d0ac983001b5814",
+      "program": "correlation",
+      "role": "target",
+      "challenge_only": true,
+      "visibility": "public",
+      "plain_statement": {
+        "zh": "【难度：研究级】给出至多十八个工作态的二符号单带机，状态零从全零带进入 C(2m−2,2)，其中 m 至少为二，并证明所有小于 2m 且至少为四的偶数都有素数分解。对任意 p,q 至少为二，双素时从 C(p,q) 到 C(p+q,2)，否则到 C(p−1,q+1)。从 C(1,q) 必须到指定停机带，允许在位置 −2 多留一位。用同一张显式表和固定的输出格式证明全部条件。",
+        "en": "[Difficulty: research-level] Give a binary machine with at most 18 working states. Boot from blank in state 0 to C(2m−2,2) for m ≥ 2 and certify every earlier even sum from four. For all p,q ≥ 2, reach C(p+q,2) for two primes and C(p−1,q+1) otherwise. Reach the prescribed halt from C(1,q) for q ≥ 2, with a single fixed choice of the bit at −2."
+      },
+      "brief": {
+        "zh": "坐标以读头为零。C(p,q) 的两段一长 p+1 和 q+1，中隔一格零，读头位于第一段首格。停机带 H(q+1) 仅在 −1 和 1 至 q+1 置一，另可统一在 −2 置一。入口与停机状态不同，停机状态读零时无指令。所有到达都须走正步，纸带逐格相等。参考单标记机从非空带用 435 步到 C(8,2)，已给出全称数对规则。可从 m 等于五并保留标记的情形入手，空带启动必须由同一张表实现。若取 m 等于二且去掉标记，就回到严格原题。",
+        "en": "In C(p,q) the head starts at the first of p+1 ones, followed by a zero and q+1 ones. The stop has ones at −1 and 1 through q+1 with a fixed optional one at −2. Entry and stop differ. Stop on zero is undefined. Every reach uses positive time and full tape equality. The one-mark example reaches C(8,2) after 435 steps but starts nonblank. Try m = 5 with the extra bit. The strict task takes m = 2 and no extra bit."
+      },
+      "points_base": 82
+    },
+    {
+      "id": "L-goldbach-tm-shifted-seven-blank-controller",
+      "desk": "goldbach",
+      "route_id": "tm-halting",
+      "module": "Conjectures.Goldbach.TmShiftedSevenBlankController",
+      "file": "lean/Conjectures/Goldbach/TmShiftedSevenBlankController.lean",
+      "statement": "by\n  classical\n  exact\n    let Q := Fin 18\n    let Z := Q × ℤ × (ℤ → Bool)\n    let a := fun (b r : Bool) (s : Q) => some (b,r,s)\n    let p := fun (k x z : ℕ) => if k = 0 then x+x else if k = 1 then z else x\n    let q := fun (k x z : ℕ) => if k = 1 then x+x else z\n    let head := fun (k x z : ℕ) => if k = 0 then x+2 else if k = 1 then z+x+4 else x+z+4\n    let rep := fun (k x z : ℕ) =>\n      (k = 0 ∧ 2 ≤ x ∧ x ≤ 4 ∧ z = 2) ∨\n      (k = 1 ∧ 2 ≤ x ∧ x ≤ 3 ∧ z = 2) ∨\n      (k = 2 ∧ x = 2 ∧ 2 ≤ z ∧ z ≤ 3)\n    let grows := fun (k x z : ℕ) (t i : ℤ) =>\n      let r : ℤ := p k x z\n      i = (if k = 1 then r+3 else 2) ∨\n      (((k = 0 ∧ x = 4) ∨ (k = 1 ∧ x = 3)) ∧\n        i = (if k = 1 then r+x+5 else (x:ℤ)+3)) ∨\n      ((k ≠ 2 ∨ z = 3) ∧ i = (if k = 1 then t+1 else r+3))\n    let src := fun (w : Bool) (k : ℕ) (r s i : ℤ) =>\n      if k = 0 then decide ((1 ≤ i ∧ i ≤ r) ∨ (r+2 ≤ i ∧ i ≤ r+s+2))\n      else if i = r+1 ∨ (k = 2 ∧ i = r+s+3) then w\n      else decide ((1 ≤ i ∧ i ≤ r) ∨ (r+3 ≤ i ∧ i ≤ r+s+2))\n    let dst := fun (k : ℕ) (r s t i : ℤ) =>\n      let m := if k = 2 then r+s else r-1\n      let n := if k = 2 then 2 else s+1\n      decide ((t ≤ i ∧ i ≤ t+m) ∨ (t+m+2 ≤ i ∧ i ≤ t+m+n+2))\n    ∃ (w : Bool) (T : Q → Bool → Option (Bool × Bool × Q)) (s : Q),\n      let tick := fun z : Z =>\n        (T z.1 (z.2.2 z.2.1)).map fun (b,r,u) =>\n          (u, z.2.1 + (if r then 1 else -1 : ℤ), fun i => if i = z.2.1 then b else z.2.2 i)\n      let run := fun n : ℕ => Nat.rec (motive := fun _ => Option Z)\n        (some (s,0,fun _ => false)) (fun _ z => z.bind tick) n\n      T 0 false = a true true 0 ∧ T 0 true = a true true 10 ∧\n      T 1 false = a false false 12 ∧ T 1 true = a false true 1 ∧\n      T 2 false = a false true 13 ∧\n      T 3 false = a w true 14 ∧ T 3 true = a false true 1 ∧\n      T 4 false = none ∧ T 4 true = a true true 3 ∧\n      T 5 false = a false true 5 ∧ T 5 true = a true false 12 ∧\n      T 6 false = a false false 6 ∧ T 6 true = a true false 7 ∧\n      T 7 false = a false false 7 ∧ T 7 true = a false false 8 ∧\n      T 8 false = a false true 0 ∧ T 8 true = a true true 11 ∧\n      T 9 true = a true true 4 ∧\n      T 10 false = a true true 2 ∧ T 10 true = a true true 3 ∧\n      T 11 false = a false true 11 ∧ T 11 true = a true true 5 ∧\n      T 12 false = a true false 6 ∧ T 12 true = a true true 1 ∧\n      T 13 false = a false true 13 ∧ T 13 true = a false true 1 ∧\n      T 14 true = a false true 9 ∧\n      (∀ k x z, rep k x z →\n        let r : ℤ := p k x z\n        let l : ℤ := q k x z\n        ∃ (t : ℤ) (n : ℕ) (f : ℕ → Z), 0 ≤ t ∧ t ≤ 1 ∧\n          f 0 = ((if k = 2 then 14 else 2 : Q), (head k x z : ℤ), src w k r l) ∧\n          f n = ((14 : Q),t,dst k r l t) ∧\n          (∀ j, j < n → tick (f j) = some (f (j+1))) ∧\n          ∀ j, j < n → grows k x z t (f j).2.1 →\n            0 < j ∧ (f (j-1)).2.1 + (f (j+1)).2.1 = 2*(f j).2.1 ∧\n            (f (j+1)).1 = (f j).1) ∧\n      ∃ (n : ℕ) (u : ℤ), 0 < n ∧ run n = some ((14 : Q),u,fun i : ℤ =>\n        decide ((u ≤ i ∧ i ≤ u+2) ∨ (u+4 ≤ i ∧ i ≤ u+6)))",
+      "imports": [],
+      "depends_on": [],
+      "source": "https://www.goldbach.tech/api/v1/tasks/L-goldbach-tm-goldbach18-behavior-challenge",
+      "program": "correlation",
+      "role": "target",
+      "challenge_only": true,
+      "visibility": "public",
+      "plain_statement": {
+        "zh": "【难度：研究级】补全首格擦零判素核的十八态二符号机。选一个共享写位 w，固定题设二十七格，在同一张表上给出七段有限回写轨迹和一次从全零带到 C(2,2) 的正步启动。七段轨迹分别处理三种左合、两种左素右合和两种双素带形。每段末头位可独立选零或一。经过指定可伸长格时沿来向直行并保持状态，允许改写。验证所有头位、状态和整张纸带。",
+        "en": "[Difficulty: research-level] Complete a shifted trial core in one binary 18-state table. Choose a shared bit w and respect 27 specified cells. Supply seven finite controller paths and a positive blank boot to C(2,2). Each path ends at head 0 or 1. At every designated stretchable cell cross straight without changing state. Writes are allowed. Check full tapes."
+      },
+      "brief": {
+        "zh": "使用行号零至十七，动作依次表示写位、是否右移和下一行。未指定格为 C1、J0、O0 及 P、Q、R 的六格，A 对应行零。可自由选启动行，最后统一重编号。轨迹参数 k 为零、一、二时分别对应左合、右合、双素，样本由 rep 指定。grows 只约束可能加宽的格子，须核对来向、去向和下一状态。七个样本共同使用同一张表与同一个 w。结合判素核、七模板和扫描伸长引理可以推出严格原题。此为充分路线，排除此模板不排除其他十八态构造。",
+        "en": "Rows use indices 0 through 17, with A at 0. Free cells are C1, J0, O0 and both cells of P, Q, R. Choose a raw boot row before renumbering. For k = 0, 1, 2 use the specified left composite, right composite and prime pair samples. Check direction and state on every visit to a cell selected by grows. All paths share the table and w. The shifted trial, seven templates and sweep expansion give a sufficient route to the strict task. Failure here leaves other designs open."
+      },
+      "points_base": 82
+    }
+  ]
+}
