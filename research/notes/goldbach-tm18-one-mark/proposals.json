@@ -16,11 +16,11 @@
       "challenge_only": true,
       "visibility": "public",
       "plain_statement": {
-        "zh": "【难度：研究级】给出至多十八个工作态的二符号单带机，状态零从全零带进入 C(2m−2,2)，其中 m 至少为二，并证明所有小于 2m 且至少为四的偶数都有素数分解。对任意 p,q 至少为二，双素时从 C(p,q) 到 C(p+q,2)，否则到 C(p−1,q+1)。从 C(1,q) 必须到指定停机带，允许在位置 −2 多留一位。用同一张显式表和固定的输出格式证明全部条件。",
+        "zh": "【难度：研究级】给出至多十八个工作态的二符号单带机，状态零从全零带进入 C(2m−2,2)，其中 m 至少为二，并证明所有小于 2m 且至少为四的偶数都能写成两个素数之和。对任意 p,q 至少为二，双素时从 C(p,q) 到 C(p+q,2)，否则到 C(p−1,q+1)。对 q 至少为二，从 C(1,q) 必须到指定停机带，允许在位置 −2 多留一位。用同一张显式表和固定的输出格式证明全部条件。",
         "en": "[Difficulty: research-level] Give a binary machine with at most 18 working states. Boot from blank in state 0 to C(2m−2,2) for m ≥ 2 and certify every earlier even sum from four. For all p,q ≥ 2, reach C(p+q,2) for two primes and C(p−1,q+1) otherwise. Reach the prescribed halt from C(1,q) for q ≥ 2, with a single fixed choice of the bit at −2."
       },
       "brief": {
-        "zh": "坐标以读头为零。C(p,q) 的两段一长 p+1 和 q+1，中隔一格零，读头位于第一段首格。停机带 H(q+1) 仅在 −1 和 1 至 q+1 置一，另可统一在 −2 置一。入口与停机状态不同，停机状态读零时无指令。所有到达都须走正步，纸带逐格相等。参考单标记机从非空带用 435 步到 C(8,2)，已给出全称数对规则。可从 m 等于五并保留标记的情形入手，空带启动必须由同一张表实现。若取 m 等于二且去掉标记，就回到严格原题。",
+        "zh": "坐标以读头为零。C(p,q) 的两段连续 1 长度为 p+1 和 q+1，中隔一格零，读头位于第一段首格。停机带 H(q+1) 仅在 −1 和 1 至 q+1 置一，另可统一在 −2 置一。入口与停机状态不同，停机状态读零时无指令。所有到达都须走正步，纸带逐格相等。参考单标记机从非空带用 435 步到 C(8,2)，已给出全称数对规则。可从 m 等于五且停机时保留额外一位的情形入手，空带启动必须由同一张表实现。若取 m 等于二且去掉标记，就回到严格原题。",
         "en": "In C(p,q) the head starts at the first of p+1 ones, followed by a zero and q+1 ones. The stop has ones at −1 and 1 through q+1 with a fixed optional one at −2. Entry and stop differ. Stop on zero is undefined. Every reach uses positive time and full tape equality. The one-mark example reaches C(8,2) after 435 steps but starts nonblank. Try m = 5 with the extra bit. The strict task takes m = 2 and no extra bit."
       },
       "points_base": 82
@@ -44,7 +44,7 @@
         "en": "[Difficulty: research-level] Complete a shifted trial core in one binary 18-state table. Choose a shared bit w and respect 27 specified cells. Supply seven finite controller paths and a positive blank boot to C(2,2). Each path ends at head 0 or 1. At every designated stretchable cell cross straight without changing state. Writes are allowed. Check full tapes."
       },
       "brief": {
-        "zh": "使用行号零至十七，动作依次表示写位、是否右移和下一行。未指定格为 C1、J0、O0 及 P、Q、R 的六格，A 对应行零。可自由选启动行，最后统一重编号。轨迹参数 k 为零、一、二时分别对应左合、右合、双素，样本由 rep 指定。grows 只约束可能加宽的格子，须核对来向、去向和下一状态。七个样本共同使用同一张表与同一个 w。结合判素核、七模板和扫描伸长引理可以推出严格原题。此为充分路线，排除此模板不排除其他十八态构造。",
+        "zh": "使用行号零至十七，动作依次表示写位、是否右移和下一行。另九格为 C1、J0、O0 及 P、Q、R 的六格，A 对应行零。可自由选启动行，最后统一重编号。轨迹参数 k 为零、一、二时分别对应左合、右合、双素，样本由 rep 指定。grows 只约束可能加宽的格子，须核对来向、去向和下一状态。七个样本共同使用同一张表与同一个 w。结合判素核、七模板和扫描伸长引理可以推出严格原题。此为充分路线，排除此模板不排除其他十八态构造。",
         "en": "Rows use indices 0 through 17, with A at 0. Free cells are C1, J0, O0 and both cells of P, Q, R. Choose a raw boot row before renumbering. For k = 0, 1, 2 use the specified left composite, right composite and prime pair samples. Check direction and state on every visit to a cell selected by grows. All paths share the table and w. The shifted trial, seven templates and sweep expansion give a sufficient route to the strict task. Failure here leaves other designs open."
       },
       "points_base": 82

@@ -1,5 +1,6 @@
 import Goals
 import Five
+import Exceptions
 
 #print axioms Mark18.boot
 #print axioms Mark18.pair_rules
@@ -25,3 +26,5 @@ import Five
 #print axioms Mark18.Proposals.parent_to_prefix
 #print axioms Mark18.Proposals.prefix_sound
 #print axioms Mark18.Proposals.seven_to_parent
+#print axioms Mark18.Exceptions.no_right
+#print axioms Mark18.Exceptions.no_left

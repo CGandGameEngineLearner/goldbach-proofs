@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 PARENT = "cc7582eb931341ebb0646ff4eae47217e23c850d330dc96aa3d97f8628ad215c"
 SKETCHES = ("PrefixBlank", "SevenBlank")
 NOTES = ("Desk", "Bridge", "Applications", "Relaxed", "Templates",
-         "Shifted", "Assembly", "Five", "Goals", "Audit")
+         "Shifted", "Assembly", "Five", "Goals", "Exceptions", "Audit")
 EXPECTED = {"propext", "Classical.choice", "Quot.sound"}
 
 

@@ -36,8 +36,15 @@ theorem number_letter : ∀ s : Fin 18, number (letter s) = s := by decide
 def action (a : IntegerTape.Action) : Move 18 :=
   (a.write, match a.move with | .right => true | .left => false, number a.nextState)
 
-def table : Machine 18 := fun s =>
-  ((IntegerTape.rule (letter s) false).map action, (IntegerTape.rule (letter s) true).map action)
+abbrev Instructions := State → Bool → Option IntegerTape.Action
+
+def machine (T : Instructions) : Machine 18 := fun s =>
+  ((T (letter s) false).map action,(T (letter s) true).map action)
+
+def instructionStep (T : Instructions) (c : GoldbachMark.Config) :=
+  (T c.state (c.right.headD false)).map (IntegerTape.shift c)
+
+def table : Machine 18 := machine IntegerTape.rule
 
 abbrev entry : Fin 18 := 14
 abbrev stop : Fin 18 := 4
@@ -45,18 +52,18 @@ abbrev stop : Fin 18 := 4
 def view (c : GoldbachMark.Config) : Config 18 :=
   (number c.state, IntegerTape.symbol c.left c.right)
 
-theorem step_view (c : GoldbachMark.Config) :
-    step table (view c) = (GoldbachMark.step c).map view := by
-  rw [IntegerTape.table_agrees]
-  have aux : (if (view c).2 0 then (table (view c).1).2 else (table (view c).1).1) =
-      (IntegerTape.rule c.state (c.right.headD false)).map action := by
-    change (if c.right.headD false then (table (number c.state)).2
-            else (table (number c.state)).1) = _
-    simp only [table, letter_number]
+theorem step_machine (T : Instructions) (c : GoldbachMark.Config) :
+    step (machine T) (view c) = (instructionStep T c).map view := by
+  unfold instructionStep
+  have aux : (if (view c).2 0 then (machine T (view c).1).2 else (machine T (view c).1).1) =
+      (T c.state (c.right.headD false)).map action := by
+    change (if c.right.headD false then (machine T (number c.state)).2
+            else (machine T (number c.state)).1) = _
+    simp only [machine, letter_number]
     cases c.right.headD false <;> rfl
   unfold step
   simp only [aux]
-  cases IntegerTape.rule c.state (c.right.headD false) with
+  cases T c.state (c.right.headD false) with
   | none => rfl
   | some a =>
     rcases a with ⟨w,dir,s⟩
@@ -75,6 +82,11 @@ theorem step_view (c : GoldbachMark.Config) :
       have h := IntegerTape.right_cells c.left c.right w (i+1)
       rw [show i + 1 - 1 = i by omega] at h
       exact h.symm
+
+theorem step_view (c : GoldbachMark.Config) :
+    step table (view c) = (GoldbachMark.step c).map view := by
+  rw [IntegerTape.table_agrees]
+  exact step_machine IntegerTape.rule c
 
 theorem run_succ {k} (T : Machine k) (c : Config k) (t : ℕ) :
     run T c (t+1) = (run T c t).bind (step T) := rfl
