@@ -1,6 +1,7 @@
 import Goals
 import Five
 import Exceptions
+import OrbitInputs
 
 #print axioms Mark18.boot
 #print axioms Mark18.pair_rules
@@ -25,6 +26,15 @@ import Exceptions
 #print axioms Mark18.Proposals.parent_eq
 #print axioms Mark18.Proposals.parent_to_prefix
 #print axioms Mark18.Proposals.prefix_sound
+#print axioms Mark18.Proposals.controller_to_parent
+#print axioms Mark18.Proposals.seven_to_controller
 #print axioms Mark18.Proposals.seven_to_parent
 #print axioms Mark18.Exceptions.no_right
 #print axioms Mark18.Exceptions.no_left
+#print axioms Mark18.Spec.orbit_inputs
+#print axioms Mark18.marked_orbit_inputs
+#print axioms Mark18.meet_before_stop
+#print axioms Mark18.sum_five_disjoint
+#print axioms Mark18.OrbitInputs.classify
+#print axioms Mark18.marked_intersection
+#print axioms Mark18.OrbitInputs.time_difference
