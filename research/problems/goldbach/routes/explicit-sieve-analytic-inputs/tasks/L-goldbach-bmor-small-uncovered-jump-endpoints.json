@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-bmor-small-uncovered-jump-endpoints",
+  "statement": "let ψAP := fun (x : ℝ) (q a : ℕ) =>\n    ∑ n ∈ Finset.range (Nat.floor x + 1),\n    if n % q = a % q then ArithmeticFunction.vonMangoldt n else 0\n  let B := fun (t u : ℝ) => (3125/3 : ℝ)*t*(t^2/(8*Real.pi) + u*t/(2*Real.pi) + (3/4 : ℝ)*t + u/2)\n  ∀ q a n : ℕ, 3 ≤ q → q ≤ 105 → a < q → a.Coprime q →\n    2 * 10 ^ 9 ≤ n → n < 6128373453906 →\n    (n : ℝ) < (B (Real.log (n : ℝ)) (Real.log (q : ℝ)))^2 →\n    let v := ψAP (n : ℝ) q a\n    let u := (n : ℝ) + 1\n    let g := fun x : ℝ => (9600 : ℝ) / 10 ^ 7 * x / Real.log x\n    ((n = 2 * 10 ^ 9 ∨ (n % q = a ∧ ArithmeticFunction.vonMangoldt n ≠ 0)) →\n      v ≤ (n : ℝ) / (q.totient : ℝ) + g n) ∧\n    (((B (Real.log u) (Real.log (q : ℝ)))^2 ≤ u ∨\n      ((n+1) % q = a ∧ ArithmeticFunction.vonMangoldt (n+1) ≠ 0)) →\n      u / (q.totient : ℝ) - g u ≤ v)",
+  "plain_statement": {
+    "zh": "对 3≤q≤105 的既约代表 a<q，在 GM 未覆盖的整数格上，只在起点或本余类非零跳点核上界，只在下一格通过 GM 或发生跳跃前核下界，两侧均含等号。",
+    "en": "For 3≤q≤105 and reduced a<q, check the upper bound at the initial point or a nonzero jump and the lower bound just before the next jump or GM cutoff on uncovered cells, allowing equality on both sides."
+  },
+  "brief": {
+    "zh": "按同余类中 Λ 非零的位置压缩常值段；右端用跳跃前的 ψAP 值而非跳跃后的值。",
+    "en": "Compress constant runs using nonzero von Mangoldt terms in the residue class. At the right endpoint use the pre-jump value of ψAP."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+  "track": "explicit-sieve-analytic-inputs",
+  "program": "grh",
+  "role": "target",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
