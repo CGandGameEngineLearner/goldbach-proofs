@@ -34,6 +34,14 @@ Group A asks which proof strategies can distinguish zero from positive binary ma
 
 **English.** Start by matching the small-modulus BMOR constant to the verified Abel transfer for the major-arc phase error. For an intermediate analytical contribution, the verified B22 reduction has an \(O(n^{125/128})\) error and exposes the remaining reciprocal sum minus the wide-arc term for the same factors. The pointwise frontier is a signed minor-arc estimate at each even target, which feeds the verified eventual-positivity transfer. The negative-energy input instead bounds the number of exceptional targets through the separate counting bridge. [BMOR input](https://www.goldbach.tech/?lemma=L-goldbach-fixed-ap-bmor-psi) · [B22 reduction](https://www.goldbach.tech/?lemma=L-goldbach-type2-fixed-target-reciprocal-error) · [Exception counting bridge](https://www.goldbach.tech/?lemma=L-goldbach-exception-four-sevenths-counting-bridge)
 
+### 核对 BMOR 输入 / Checking the BMOR input
+
+[原任务 `L-goldbach-fixed-ap-bmor-psi`](problems/goldbach/routes/representations/tasks/L-goldbach-fixed-ap-bmor-psi.json) 的 `file` 指定提交路径。复核已合入的证明时，从 [#10655 的组装入口](../lean/Conjectures/Cuts/Assemblycf25233b1f624ab05880ea37.lean) 进入。[分段引理](../lean/Conjectures/Cuts/Cut52c479483b5aea1544c33838.lean) 按 $q\le 30$ 与 $q>30$ 合并两支。
+
+Lean 命题取 [BMOR 定理 1.1，式 (1.9)–(1.11)](https://personal.math.ubc.ca/~bennett/BeMaObRe-IJM-2018.pdf#page=5) 在 $3\le q\le 105$、$0\le a<q$、$\gcd(a,q)=1$ 时的特例，将严格上界放宽为 $\le$。对整数 $n\ge 8\times10^9$，误差至多 $n/(840\log n)$。求和只取 $k\le n$ 且 $k\equiv a\pmod q$ 的项。阈值以下的前缀须另行估计。
+
+The task's `file` field specifies the original submission path. To audit [the proof merged in #10655](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/10655), follow the [assembly](../lean/Conjectures/Cuts/Assemblycf25233b1f624ab05880ea37.lean) to the two branches split at $q=30$. For reduced residue classes with $3\le q\le 105$, the Lean statement weakens BMOR's strict bound to $\le n/(840\log n)$ for integers $n\ge 8\times10^9$. The sum runs over $k\le n$ with $k\equiv a\pmod q$. Shorter prefixes below the threshold need a separate estimate.
+
 ### 有限覆盖记录 / Finite coverage record
 
 快照日期 / Snapshot date **2026-11-29**。令 / Let \(C=4\cdot10^{18}\)。区间只计偶数，端点均包含。All ranges below are inclusive and count even integers only.
