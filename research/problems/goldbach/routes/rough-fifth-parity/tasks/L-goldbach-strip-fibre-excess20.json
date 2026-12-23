@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-strip-fibre-excess20",
+  "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      let H := fun s : ℕ => I.filter (fun p => (N-p).minFac = s)\n      let h := fun s : ℕ => ((H s).card : ℝ)\n      let U := fun s : ℕ => ∑ p ∈ H s, (ArithmeticFunction.moebius (N-p) : ℝ)\n      (∑ s ∈ F.filter (fun s => 0 < h s), ((U s)^2 - h s) / h s) ≤ (M : ℝ) / 20",
+  "plain_statement": {
+    "zh": "对所有充分大的偶数 N，在 s⁵≤N<s⁶ 的非空最小素因子层上，将层内 Möbius 和的平方除以层大小再减一，求和至多为同窗 M/20。",
+    "en": "For every sufficiently large even N, sum the squared Möbius sum divided by the fibre size minus one over nonempty least-factor fibres with s⁵≤N<s⁶; the result is at most M/20."
+  },
+  "brief": {
+    "zh": "展开每个非空层的平方，保留不同候选的带符号相关，按层大小归一化；对角按层大小上界处理（h_s 含 μ=0 项）。",
+    "en": "Expand the square in each nonempty fibre and retain signed correlations of distinct candidates, normalized by the fibre size; bound the diagonal by the fibre size (h_s includes μ=0 terms)."
+  },
+  "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthMass"
+  ],
+  "depends_on": []
+}

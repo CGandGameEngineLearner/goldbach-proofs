@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-bklnw-t8-head3-exp40",
+  "statement": "let rows : List (ℕ × ℕ × ℕ × ℕ) := [\n    (40, 45, 193378, 13),\n    (45, 50, 109073, 13),\n    (50, 100, 111990, 14)]\n  ∀ r ∈ rows, ∀ x : ℝ,\n    Real.exp (r.1 : ℝ) ≤ x → x ≤ Real.exp (r.2.1 : ℝ) →\n      |Chebyshev.psi x - x| < ((r.2.2.1 : ℝ) / 10 ^ r.2.2.2) * x",
+  "plain_statement": {
+    "zh": "对 BKLNW 表 8 的前三行（(40,45)、(45,50)、(50,100)）及每个 x∈[exp b, exp b′]，证明 |ψ(x)−x| < (mant/10^k)x。",
+    "en": "For each of the first three Table 8 rows ((40,45), (45,50), (50,100)) and every x in [exp b, exp b′], prove |ψ(x)−x| < (mant/10^k)x with that row's constants."
+  },
+  "brief": {
+    "zh": "先用 Schoenfeld 界覆盖各行右段（从 a=44.5/46/51 起），再对剩余左段 log x∈[40,44.5]、[45,46]、[50,51] 核对原表的严格性、取整约定与数值证书。",
+    "en": "Apply the Schoenfeld bound on the right part (from a=44.5/46/51) and check the remaining left portions log x∈[40,44.5], [45,46], [50,51] against the original table's strictness and rounding certificates."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+  "track": "explicit-sieve-analytic-inputs",
+  "program": "grh",
+  "role": "target",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RhSchoenfeldPsi"
+  ],
+  "depends_on": []
+}

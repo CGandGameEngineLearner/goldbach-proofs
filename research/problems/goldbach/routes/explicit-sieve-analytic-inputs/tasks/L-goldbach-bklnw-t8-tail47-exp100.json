@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-bklnw-t8-tail47-exp100",
+  "statement": "let rows : List (ℕ × ℕ × ℕ × ℕ) := [\n    (100, 200, 245299, 17),\n    (200, 300, 218154, 17),\n    (300, 400, 209022, 17),\n    (400, 500, 203981, 17),\n    (500, 600, 199986, 17),\n    (600, 700, 198894, 17),\n    (700, 800, 197643, 17),\n    (800, 900, 196710, 17),\n    (900, 1000, 195987, 17),\n    (1000, 1500, 194751, 17),\n    (1500, 2000, 193677, 17),\n    (2000, 2500, 192279, 17),\n    (2500, 3000, 906304, 18),\n    (3000, 3500, 459972, 19),\n    (3500, 4000, 248641, 20),\n    (4000, 4500, 142633, 21),\n    (4500, 5000, 868295, 23),\n    (5000, 5500, 563030, 24),\n    (5500, 6000, 391348, 25),\n    (6000, 6500, 294288, 26),\n    (6500, 7000, 238493, 27),\n    (7000, 7500, 207655, 28),\n    (7500, 8000, 196150, 29),\n    (8000, 8500, 197611, 30),\n    (8500, 9000, 212970, 31),\n    (9000, 9500, 244532, 32),\n    (9500, 10000, 297001, 33),\n    (10000, 10500, 378493, 34),\n    (10500, 11000, 510153, 35),\n    (11000, 11500, 714264, 36),\n    (11500, 12000, 104329, 36),\n    (12000, 12500, 159755, 37),\n    (12500, 13000, 253362, 38),\n    (13000, 13500, 413554, 39),\n    (13500, 14000, 721538, 40),\n    (14000, 15000, 122655, 40),\n    (15000, 16000, 410696, 42),\n    (16000, 17000, 151402, 43),\n    (17000, 18000, 620397, 45),\n    (18000, 19000, 282833, 46),\n    (19000, 20000, 136785, 47),\n    (20000, 21000, 716209, 49),\n    (21000, 22000, 411842, 50),\n    (22000, 23000, 243916, 51),\n    (23000, 24000, 156474, 52),\n    (24000, 25000, 107022, 53),\n    (25000, 26000, 757240, 55)]\n  ∀ r ∈ rows, ∀ x : ℝ,\n    Real.exp (r.1 : ℝ) ≤ x → x ≤ Real.exp (r.2.1 : ℝ) →\n      |Chebyshev.psi x - x| < ((r.2.2.1 : ℝ) / 10 ^ r.2.2.2) * x",
+  "plain_statement": {
+    "zh": "对 BKLNW 表 8 中 b≥100 的每一行 (b,b′,mant,k) 及每个 x∈[exp b, exp b′]，证明 |ψ(x)−x| < (mant/10^k)x。",
+    "en": "For every Table 8 row with b≥100 and every x in [exp b, exp b′], prove |ψ(x)−x| < (mant/10^k)x."
+  },
+  "brief": {
+    "zh": "从平台 RH（`import Main` 的 `riemannHypothesis`）得到右半平面无零点条件，套用 Schoenfeld 界 `Conjectures.Goldbach.RhSchoenfeldPsi`；把相对误差化归到各行左端 exp b 的数值比较：47 行均满足 b²/(8π e^{b/2}) < mant/10^k。可使用 Mathlib 与全站已验证模块。",
+    "en": "Derive the zero-free half-plane from the platform RH theorem (`riemannHypothesis` from `import Main`) and apply Schoenfeld's bound `Conjectures.Goldbach.RhSchoenfeldPsi`. Reduce the relative error to the left endpoint of each row: all 47 rows satisfy b²/(8π e^{b/2}) < mant/10^k. Mathlib and verified modules may be used."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+  "track": "explicit-sieve-analytic-inputs",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RhSchoenfeldPsi"
+  ],
+  "depends_on": []
+}
