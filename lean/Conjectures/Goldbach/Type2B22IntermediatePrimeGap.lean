@@ -2,12 +2,14 @@ import Mathlib
 import Conjectures.Goldbach.BlueType2B2NearPrimeArcCancellation
 
 /-!
-# Intermediate prime gaps for the large-prime rows of the (2,2) task
+# Intermediate prime-gap band for the (2,2) task
 
-The theorem `BNA.main` of the verified module `Conjectures.Goldbach.BlueType2B2NearPrimeArcCancellation`
-gives the bound `K (2D+1) n^(19/32)` for every `D`, with no restriction on the size of `D`.
-The frozen statement of that module only exposed it for `D <= n^(3/8)`; the same estimate
-therefore holds on the range `D <= n^(2/5)` asked here.
+The accepted near-prime theorem's internal `BNA.main` is proved for every
+`D : ℕ` with no upper bound on `D`; its frozen wrapper discards the
+hypothesis `D ≤ ⌊n^(3/8)⌋₊`.  Hence the intermediate target with
+`D ≤ ⌊n^(2/5)⌋₊` is the same estimate with that hypothesis likewise
+discarded.  No new analytic input is used, and the far-pair residual
+`V - W` for `|p - q| > n^(2/5)` is not addressed here.
 -/
 
 theorem Conjectures.Goldbach.Type2B22IntermediatePrimeGap : (by
@@ -38,4 +40,3 @@ theorem Conjectures.Goldbach.Type2B22IntermediatePrimeGap : (by
             K*(2*(D : ℝ)+1)*(n : ℝ)^(19/32 : ℝ)) := by
   obtain ⟨K, hK, N₀, h64, est⟩ := BNA.main
   exact ⟨K, hK, N₀, h64, fun n hn _ D _ _ => est n hn D⟩
--- placeholder
