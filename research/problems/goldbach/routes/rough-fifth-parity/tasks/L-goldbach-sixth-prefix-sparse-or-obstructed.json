@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-sixth-prefix-sparse-or-obstructed",
+  "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      ∀ z y q a : ℕ, z^6 ≤ N → y ≤ N → 0 < q → (q : ℝ) ≤ Real.log (N+2 : ℕ) → a < q →\n        (¬ a.Coprime q ∨ (2 ≤ z ∧ ¬ (N-a).Coprime (∏ s ∈ (Finset.Icc 2 z).filter Nat.Prime, if s ∣ q then s else 1)) ∨\n          12 * ((P.filter (fun p => p ≤ y ∧ p % q = a)).card) ≤ M) →\n        |∑ p ∈ P.filter (fun p => p ≤ y ∧ p % q = a ∧ z < (N-p).minFac),\n          (ArithmeticFunction.moebius (N-p) : ℝ)| ≤ (M : ℝ)/12",
+  "plain_statement": {
+    "zh": "对充分大偶数的所有合格参数，非互素余类、被筛内模因子阻断的余类或未筛前缀计数至多 M/12 的余类，均满足原绝对值界。",
+    "en": "For all admissible parameters at sufficiently large even N, prove the original bound in nonunit classes, classes blocked by a sieved divisor of the modulus, or classes with at most M/12 unsieved prefix primes."
+  },
+  "brief": {
+    "zh": "用质量下界吸收一个素数。共模素因子若整除 N−a 且不超过 z，就排除所有入选补数。",
+    "en": "Absorb a single prime using the mass lower bound. A common prime divisor of q and N−a up to z blocks every complement."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/BlueMoebiusReflectedPrefixes.lean",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthMass"
+  ],
+  "depends_on": []
+}

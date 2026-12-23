@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-sixth-prefix-prime-cut-normalization",
+  "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      ∀ z y q a : ℕ, z^6 ≤ N → y ≤ N → 0 < q → (q : ℝ) ≤ Real.log (N+2 : ℕ) → a < q →\n        let Q := P.filter (fun p => p ≤ y ∧ p % q = a)\n        let S := fun t : ℕ => ∑ p ∈ Q.filter (fun p => t < (N-p).minFac),\n          (ArithmeticFunction.moebius (N-p) : ℝ)\n        ∃ w : ℕ, w.Prime ∧ w^6 ≤ N ∧ (2 ≤ z → w ≤ z) ∧ (z < 2 → w = 2) ∧\n          |S z - S w| ≤ (2 : ℝ)",
+  "plain_statement": {
+    "zh": "对充分大偶数及所有合格参数，存在 2≤w、w⁶≤N 的素数筛限，使原前缀与该前缀相差至多 2，且 z≥2 时必须 w≤z，z<2 时取 2。",
+    "en": "For all admissible parameters at sufficiently large even N, reduce to a prime cutoff w with w⁶≤N at cost at most two, using w≤z for z≥2 and w=2 otherwise."
+  },
+  "brief": {
+    "zh": "当 z≥2 时取不超过 z 的最大素数；否则检查 p=2 及 N−p=1，并单独记账。",
+    "en": "Take the largest prime up to z for z≥2. Otherwise account separately for p=2 and N−p=1."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/BlueMoebiusReflectedPrefixes.lean",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
