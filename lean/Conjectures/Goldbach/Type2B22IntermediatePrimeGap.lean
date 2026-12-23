@@ -38,3 +38,4 @@ theorem Conjectures.Goldbach.Type2B22IntermediatePrimeGap : (by
             K*(2*(D : ℝ)+1)*(n : ℝ)^(19/32 : ℝ)) := by
   obtain ⟨K, hK, N₀, h64, est⟩ := BNA.main
   exact ⟨K, hK, N₀, h64, fun n hn _ D _ _ => est n hn D⟩
+-- placeholder
