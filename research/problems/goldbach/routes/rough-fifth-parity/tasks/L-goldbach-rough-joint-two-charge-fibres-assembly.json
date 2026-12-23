@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-rough-joint-two-charge-fibres-assembly",
+  "statement": "by\n  classical\n  exact\n    let C : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1\n    let Y := fun N : ℕ =>\n      2*C*(∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2))*N/(Real.log N)^2\n    let I := fun N : ℕ => (Finset.Ico 2 N).filter (fun n => (N-n).Prime)\n    let X := fun n : ℕ => n.primeFactorsList.map (fun p => Real.log (p:ℝ) / Real.log (n:ℝ))\n    let a := fun N n : ℕ =>\n      if ¬ n.Prime ∧ n.minFac^3 < N ∧ N ≤ n.minFac^4 then (1/2:ℝ) else 0\n    let s := fun N n : ℕ =>\n      if ∃ u v w : ℕ, u.Prime ∧ v.Prime ∧ w.Prime ∧ u < v ∧ v < w ∧\n        n = u*v*w ∧ u^4 ≤ N ∧ N < u^5 ∧ N < (u*v)^2 ∧\n        (u*v).Coprime N ∧ N < 3*n ∧ 3*n < 2*N then (12/25:ℝ) else 0\n    let A2 := fun N : ℕ => ∑ n ∈ I N, if (X n).length = 2 then a N n else 0\n    let A := fun N q m : ℕ =>\n      q^3 < N ∧ N ≤ q^4 ∧ 2 ≤ m ∧ q ≤ m.minFac\n    let S := fun N q m : ℕ =>\n      q^4 ≤ N ∧ N < q^5 ∧ N < 3*(q*m) ∧ 3*(q*m) < 2*N ∧\n      2 ≤ m ∧ ¬ m.Prime ∧ ¬ IsSquare m ∧\n      N < (q*m.minFac)^2 ∧ (q*m.minFac).Coprime N\n    let T := fun N q : ℕ =>\n      (Finset.Ico 2 N).filter (fun m => q*m < N ∧ (N-q*m).Prime)\n    let H := fun N : ℕ =>\n      ∑ q ∈ (Finset.Ico 2 N).filter Nat.Prime,\n        ((((T N q).filter (A N q)).card:ℝ) / 2 +\n        (12/25:ℝ) * (((T N q).filter (S N q)).card:ℝ))\n    (∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      A2 N ≤ (0.2535+ε)*Y N) →\n    (∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      H N - A2 N ≤ (0.1255+ε)*Y N) →\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (∑ n ∈ I N, (a N n + s N n)) ≤ (0.379+ε)*Y N",
+  "plain_statement": {
+    "zh": "若二层扣款和商纤维剩余扣款分别有 0.2535 和 0.1255 的渐近上界，则全 I 上 a+s 有 0.379 的渐近上界，均按 Y 归一。",
+    "en": "Given asymptotic caps of 0.2535 and 0.1255 for the two-factor charge and remaining quotient-fibre charge, derive the joint cap 0.379 on all of I, normalized by Y."
+  },
+  "brief": {
+    "zh": "以已证商纤维恒等式重写联合扣款，在同一 N 补回二层扣款。",
+    "en": "Rewrite the charge by the verified quotient-fibre identity and add back the two-factor term at the same N."
+  },
+  "source": "https://arxiv.org/pdf/math/0508185#page=7",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "conditional",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RoughJointChargeFibers"
+  ],
+  "depends_on": []
+}

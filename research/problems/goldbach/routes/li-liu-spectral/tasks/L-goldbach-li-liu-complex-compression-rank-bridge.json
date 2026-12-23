@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-complex-compression-rank-bridge",
+  "statement": "by\n  classical\n  exact\n    ∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n      (T : E →L[ℂ] E) (e : HilbertBasis ℕ ℂ E) (mu : ℕ → ℝ)\n      (k : ℕ) (t : ℝ),\n      (∀ j, T (e j) = (↑(mu j) : ℂ) • e j) →\n      (∃ V : (Fin k → ℂ) →ₗ[ℂ] E, ∀ c : Fin k → ℂ, c ≠ 0 →\n        t * ‖V c‖^2 < (inner ℂ (V c) (T (V c))).re) →\n      ∃ ix : Fin k → ℕ, Function.Injective ix ∧ ∀ i, t < mu (ix i)",
+  "plain_statement": {
+    "zh": "若有正交 Hilbert 特征基，且一个复 k 维参数族上每个非零参数的 Rayleigh 二次型严格越过 t 倍范数平方，则至少 k 个特征基指标的特征值严格大于 t。",
+    "en": "Given a Hilbert eigenbasis, if a complex k-parameter linear family beats t times the squared norm for every nonzero parameter, at least k indexed eigenvalues strictly exceed t."
+  },
+  "brief": {
+    "zh": "反设超阈值指标少于 k，消去其全部复坐标，再对有限特征展开取极限。",
+    "en": "If fewer than k indices exceed the threshold, annihilate those complex coordinates and pass to the limit in finite eigenexpansions."
+  },
+  "source": "https://mrc.sdu.edu.cn/__local/6/14/8E/28753731EE31D7635BAF60732C2_0C644604_2CE958.pdf#page=36",
+  "track": "li-liu-spectral",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

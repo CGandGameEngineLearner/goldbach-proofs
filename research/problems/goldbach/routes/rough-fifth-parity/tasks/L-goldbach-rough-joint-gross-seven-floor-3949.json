@@ -1,0 +1,25 @@
+{
+  "id": "L-goldbach-rough-joint-gross-seven-floor-3949",
+  "statement": "by\n  classical\n  exact\n    let C : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1\n    let Y := fun N : ℕ =>\n      2*C*(∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2))*N/(Real.log N)^2\n    let I := fun N : ℕ => (Finset.Ico 2 N).filter (fun n => (N-n).Prime)\n    let X := fun n : ℕ => n.primeFactorsList.map (fun p => Real.log (p:ℝ) / Real.log (n:ℝ))\n    let b := fun n : ℕ => max (((X n).foldr\n      (fun x (F : ℝ → ℝ) (t : ℝ) => F (t+x) - F (t-x)) (fun t : ℝ => (max t 0)^2)) 0) 0\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (3.949-ε)*Y N ≤ ∑ n ∈ I N, if (X n).length ≤ 7 then b n else 0",
+  "plain_statement": {
+    "zh": "对每个 ε>0 及充分大偶数 N，反射素数集 I 上按重数至多七因子的未扣正部权和至少为 (3.949−ε)Y(N)。",
+    "en": "For each ε>0 and every sufficiently large even N, the gross positive weight on reflected prime candidates with at most seven prime factors counted with multiplicity is at least (3.949−ε)Y(N)."
+  },
+  "brief": {
+    "zh": "取短核 j=2，先转为互素模型，再选移动截断给出的同一 η，扣除九因子起的奇数正尾。",
+    "en": "Use the short kernel at j=2 and the coprime model. Fix the moving-floor parameter before subtracting the positive odd tail starting at nine factors."
+  },
+  "source": "https://arxiv.org/pdf/math/0508185#page=7",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RoughShortKernelCoprimeModel",
+    "Conjectures.Goldbach.RoughShortKernelPrimeTransfer",
+    "Conjectures.Goldbach.RoughCommonMovingFloorLoss",
+    "Conjectures.Goldbach.RoughOddDivisorFloor",
+    "Conjectures.Goldbach.RoughOddPositiveTailCap"
+  ],
+  "depends_on": []
+}
