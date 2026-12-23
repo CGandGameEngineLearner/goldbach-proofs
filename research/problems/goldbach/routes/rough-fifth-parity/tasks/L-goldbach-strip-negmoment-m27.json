@@ -6,8 +6,8 @@
     "en": "For every sufficiently large even N, sum the squared negative part of the fibre Möbius sum divided by the fibre size over nonempty least-factor fibres with s⁵≤N<s⁶; the total is at most M/27."
   },
   "brief": {
-    "zh": "对每个非空层只看 μ 和的负部：max(0,−U_s)²/h_s，对角与正偏差不罚；分母按层大小归一化。",
-    "en": "In each nonempty fibre, only the negative part of the μ-sum is used: max(0,−U_s)²/h_s; the diagonal and positive deviation are not penalised; divide by the fibre size."
+    "zh": "对每个非空层只看 μ 和的负部：max(0,−U_s)²/h_s（平方内仍含对角项）；正偏差不进入此和，分母按层大小归一化。",
+    "en": "In each nonempty fibre, only the negative part of the μ-sum is used: max(0,−U_s)²/h_s (the square still includes diagonal terms); positive deviation does not enter this sum; divide by the fibre size."
   },
   "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
   "track": "rough-fifth-parity",
