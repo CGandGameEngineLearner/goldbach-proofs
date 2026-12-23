@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-strip-large-neg-offdiag-m28",
+  "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      let H := fun s : ℕ => I.filter (fun p => (N-p).minFac = s)\n      let h := fun s : ℕ => ((H s).card : ℝ)\n      let U := fun s : ℕ => ∑ p ∈ H s, (ArithmeticFunction.moebius (N-p) : ℝ)\n      let G := F.filter (fun s => 0 < h s ∧ U s < 0)\n      let J := G.filter (fun s => Real.sqrt (N : ℝ) < h s)\n      let w := fun p : ℕ => (ArithmeticFunction.moebius (N-p) : ℝ)\n      (∑ s ∈ J, (∑ p ∈ H s, ∑ q ∈ (H s).erase p, w p * w q) / h s) ≤ (M : ℝ) / 28",
+  "plain_statement": {
+    "zh": "充分大偶数上，限于 hₛ>√N 且 Uₛ<0 的层，层内有序异点 Möbius 乘积和除以 hₛ 后总计不超过 M/28。",
+    "en": "For large even N, sum the ordered distinct-pair Möbius products divided by fibre size over fibres with hₛ>√N and Uₛ<0; the total is at most M/28."
+  },
+  "brief": {
+    "zh": "保留 Uₛ<0 的整层选择，再展开 p≠q 的有序相关，不对单个乘积取绝对值。",
+    "en": "Keep the whole-fibre sign restriction and expand the ordered correlations with p≠q without taking absolute values termwise."
+  },
+  "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthMass"
+  ],
+  "depends_on": []
+}

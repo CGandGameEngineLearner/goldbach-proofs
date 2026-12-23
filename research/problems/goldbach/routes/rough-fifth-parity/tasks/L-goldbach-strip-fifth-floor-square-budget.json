@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-strip-fifth-floor-square-budget",
+  "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      let H := fun s : ℕ => I.filter (fun p => (N-p).minFac = s)\n      let h := fun s : ℕ => ((H s).card : ℝ)\n      let D := ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n      let V := 2*(∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1)*D*N/(Real.log N)^2\n      let bad := fun s : ℕ => (((H s).filter (fun p => ¬ Squarefree (N-p))).card : ℝ)\n      (27 : ℝ) / 50 * V ≤ (M : ℝ) ∧ (∑ s ∈ F, bad s) ≤ (M : ℝ) / 200",
+  "plain_statement": {
+    "zh": "充分大偶数上，M≥27V/50 且首因子带中非平方自由补数至多 M/200，V 为显式下筛尺度。",
+    "en": "For large even N, M≥27V/50 and at most M/200 strip candidates have nonsquarefree complements, with V the explicit sieve scale."
+  },
+  "brief": {
+    "zh": "取显式下筛的固定小误差；再将平方污染按大平方因子计数并与质量下界比较。",
+    "en": "Specialize the explicit lower sieve. Count large square divisors and compare the error with the mass lower bound."
+  },
+  "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthMass",
+    "Conjectures.Goldbach.BlueRoughFifthExplicitMass"
+  ],
+  "depends_on": []
+}

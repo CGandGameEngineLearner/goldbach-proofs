@@ -17371,15 +17371,15 @@
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
-      "id": "L-goldbach-bklnw-t8-head3-exp40",
-      "statement": "let rows : List (ℕ × ℕ × ℕ × ℕ) := [\n    (40, 45, 193378, 13),\n    (45, 50, 109073, 13),\n    (50, 100, 111990, 14)]\n  ∀ r ∈ rows, ∀ x : ℝ,\n    Real.exp (r.1 : ℝ) ≤ x → x ≤ Real.exp (r.2.1 : ℝ) →\n      |Chebyshev.psi x - x| < ((r.2.2.1 : ℝ) / 10 ^ r.2.2.2) * x",
+      "id": "L-goldbach-bklnw-t8-r40-left43p8335",
+      "statement": "∀ x : ℝ, Real.exp (40 : ℝ) ≤ x → x ≤ Real.exp (43.8335 : ℝ) →\n  |Chebyshev.psi x - x| < ((193378 : ℝ) / 10 ^ (13 : ℕ)) * x",
       "plain_statement": {
-        "zh": "对 BKLNW 表 8 的前三行（(40,45)、(45,50)、(50,100)）及每个 x∈[exp b, exp b′]，证明 |ψ(x)−x| < (mant/10^k)x。",
-        "en": "For each of the first three Table 8 rows ((40,45), (45,50), (50,100)) and every x in [exp b, exp b′], prove |ψ(x)−x| < (mant/10^k)x with that row's constants."
+        "zh": "对 exp(40)≤x≤exp(43.8335)，证明 |ψ(x)−x|<(193378/10^13)x。",
+        "en": "For exp(40)≤x≤exp(43.8335), prove |ψ(x)−x|<(193378/10^13)x."
       },
       "brief": {
-        "zh": "先用 Schoenfeld 界覆盖各行右段（从 a=44.5/46/51 起），再对剩余左段 log x∈[40,44.5]、[45,46]、[50,51] 核对原表的严格性、取整约定与数值证书。",
-        "en": "Apply the Schoenfeld bound on the right part (from a=44.5/46/51) and check the remaining left portions log x∈[40,44.5], [45,46], [50,51] against the original table's strictness and rounding certificates."
+        "zh": "先取奇参数 λ=546150385 的零点和界覆盖 log x≥43.8335；对余下的 [40, 43.8335] 区间核对原表证书与取整。",
+        "en": "Use the zero-sum bound with odd λ=546150385 for log x≥43.8335; check the original certificates and rounding below that threshold."
       },
       "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
       "track": "explicit-sieve-analytic-inputs",
@@ -17390,8 +17390,128 @@
         "Conjectures.Goldbach.RhSchoenfeldPsi"
       ],
       "depends_on": [],
-      "file": "lean/Conjectures/Goldbach/BklnwT8Head3Exp40.lean",
-      "module": "Conjectures.Goldbach.BklnwT8Head3Exp40",
+      "module": "Conjectures.Goldbach.BklnwT8R40Left43p8335",
+      "file": "lean/Conjectures/Goldbach/BklnwT8R40Left43p8335.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-bklnw-t8-r40-right43p8335",
+      "statement": "∀ x : ℝ, Real.exp (43.8335 : ℝ) ≤ x → x ≤ Real.exp (45 : ℝ) →\n  |Chebyshev.psi x - x| < ((193378 : ℝ) / 10 ^ (13 : ℕ)) * x",
+      "plain_statement": {
+        "zh": "对 exp(43.8335)≤x≤exp(45)，证明 |ψ(x)−x|<(193378/10^13)x。",
+        "en": "For exp(43.8335)≤x≤exp(45), prove |ψ(x)−x|<(193378/10^13)x."
+      },
+      "brief": {
+        "zh": "用 RH 与 `RhSchoenfeldPsi` 中的奇参数双侧界（`zeroSumW_le_of_RH'`，λ=546150385，切点 log x=43.8335）覆盖该右段，并严格比较有理常数。",
+        "en": "Use the odd-parameter two-sided bound in `RhSchoenfeldPsi` (`zeroSumW_le_of_RH'`, λ=546150385, cutoff log x=43.8335) to cover this right segment and compare rational constants strictly."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "grh",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.RhSchoenfeldPsi"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BklnwT8R40Right43p8335",
+      "file": "lean/Conjectures/Goldbach/BklnwT8R40Right43p8335.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-bklnw-t8-r45-left45p0967",
+      "statement": "∀ x : ℝ, Real.exp (45 : ℝ) ≤ x → x ≤ Real.exp (45.0967 : ℝ) →\n  |Chebyshev.psi x - x| < ((109073 : ℝ) / 10 ^ (13 : ℕ)) * x",
+      "plain_statement": {
+        "zh": "对 exp(45)≤x≤exp(45.0967)，证明 |ψ(x)−x|<(109073/10^13)x。",
+        "en": "For exp(45)≤x≤exp(45.0967), prove |ψ(x)−x|<(109073/10^13)x."
+      },
+      "brief": {
+        "zh": "先取奇参数 λ=995597983 的零点和界覆盖 log x≥45.0967；对余下的 [45, 45.0967] 区间核对原表证书与取整。",
+        "en": "Use the zero-sum bound with odd λ=995597983 for log x≥45.0967; check the original certificates and rounding below that threshold."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "grh",
+      "role": "target",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.RhSchoenfeldPsi"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BklnwT8R45Left45p0967",
+      "file": "lean/Conjectures/Goldbach/BklnwT8R45Left45p0967.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-bklnw-t8-r45-right45p0967",
+      "statement": "∀ x : ℝ, Real.exp (45.0967 : ℝ) ≤ x → x ≤ Real.exp (50 : ℝ) →\n  |Chebyshev.psi x - x| < ((109073 : ℝ) / 10 ^ (13 : ℕ)) * x",
+      "plain_statement": {
+        "zh": "对 exp(45.0967)≤x≤exp(50)，证明 |ψ(x)−x|<(109073/10^13)x。",
+        "en": "For exp(45.0967)≤x≤exp(50), prove |ψ(x)−x|<(109073/10^13)x."
+      },
+      "brief": {
+        "zh": "用 RH 与 `RhSchoenfeldPsi` 中的奇参数双侧界（`zeroSumW_le_of_RH'`，λ=995597983，切点 log x=45.0967）覆盖该右段，并严格比较有理常数。",
+        "en": "Use the odd-parameter two-sided bound in `RhSchoenfeldPsi` (`zeroSumW_le_of_RH'`, λ=995597983, cutoff log x=45.0967) to cover this right segment and compare rational constants strictly."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "grh",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.RhSchoenfeldPsi"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BklnwT8R45Right45p0967",
+      "file": "lean/Conjectures/Goldbach/BklnwT8R45Right45p0967.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-bklnw-t8-r50-left50p0852",
+      "statement": "∀ x : ℝ, Real.exp (50 : ℝ) ≤ x → x ≤ Real.exp (50.0852 : ℝ) →\n  |Chebyshev.psi x - x| < ((111990 : ℝ) / 10 ^ (14 : ℕ)) * x",
+      "plain_statement": {
+        "zh": "对 exp(50)≤x≤exp(50.0852)，证明 |ψ(x)−x|<(111990/10^14)x。",
+        "en": "For exp(50)≤x≤exp(50.0852), prove |ψ(x)−x|<(111990/10^14)x."
+      },
+      "brief": {
+        "zh": "先取奇参数 λ=10752041589 的零点和界覆盖 log x≥50.0852；对余下的 [50, 50.0852] 区间核对原表证书与取整。",
+        "en": "Use the zero-sum bound with odd λ=10752041589 for log x≥50.0852; check the original certificates and rounding below that threshold."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "grh",
+      "role": "target",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.RhSchoenfeldPsi"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BklnwT8R50Left50p0852",
+      "file": "lean/Conjectures/Goldbach/BklnwT8R50Left50p0852.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-bklnw-t8-r50-right50p0852",
+      "statement": "∀ x : ℝ, Real.exp (50.0852 : ℝ) ≤ x → x ≤ Real.exp (100 : ℝ) →\n  |Chebyshev.psi x - x| < ((111990 : ℝ) / 10 ^ (14 : ℕ)) * x",
+      "plain_statement": {
+        "zh": "对 exp(50.0852)≤x≤exp(100)，证明 |ψ(x)−x|<(111990/10^14)x。",
+        "en": "For exp(50.0852)≤x≤exp(100), prove |ψ(x)−x|<(111990/10^14)x."
+      },
+      "brief": {
+        "zh": "用 RH 与 `RhSchoenfeldPsi` 中的奇参数双侧界（`zeroSumW_le_of_RH'`，λ=10752041589，切点 log x=50.0852）覆盖该右段，并严格比较有理常数。",
+        "en": "Use the odd-parameter two-sided bound in `RhSchoenfeldPsi` (`zeroSumW_le_of_RH'`, λ=10752041589, cutoff log x=50.0852) to cover this right segment and compare rational constants strictly."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "grh",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.RhSchoenfeldPsi"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BklnwT8R50Right50p0852",
+      "file": "lean/Conjectures/Goldbach/BklnwT8R50Right50p0852.lean",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17414,8 +17534,8 @@
         "Conjectures.Goldbach.RhSchoenfeldPsi"
       ],
       "depends_on": [],
-      "file": "lean/Conjectures/Goldbach/BklnwT8Tail47Exp100.lean",
       "module": "Conjectures.Goldbach.BklnwT8Tail47Exp100",
+      "file": "lean/Conjectures/Goldbach/BklnwT8Tail47Exp100.lean",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -30589,39 +30709,40 @@
       "route_source": "rough-fifth-parity"
     },
     {
-      "id": "L-goldbach-strip-hmass-threequarters",
-      "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      let H := fun s : ℕ => I.filter (fun p => (N-p).minFac = s)\n      let h := fun s : ℕ => ((H s).card : ℝ)\n      (∑ s ∈ F, h s) ≤ (3 : ℝ) * (M : ℝ) / 4",
+      "id": "L-goldbach-strip-fifth-floor-square-budget",
+      "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      let H := fun s : ℕ => I.filter (fun p => (N-p).minFac = s)\n      let h := fun s : ℕ => ((H s).card : ℝ)\n      let D := ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n      let V := 2*(∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1)*D*N/(Real.log N)^2\n      let bad := fun s : ℕ => (((H s).filter (fun p => ¬ Squarefree (N-p))).card : ℝ)\n      (27 : ℝ) / 50 * V ≤ (M : ℝ) ∧ (∑ s ∈ F, bad s) ≤ (M : ℝ) / 200",
       "plain_statement": {
-        "zh": "对所有充分大的偶数 N，中央素数中补数最小素因子 s 满足 s⁵≤N<s⁶ 的个数不超过同窗五次根粗筛数 M 的 3/4。",
-        "en": "For every sufficiently large even N, the number of central prime candidates whose complement has least factor s with s⁵≤N<s⁶ is at most three quarters of the fifth-root rough count M in the same window."
+        "zh": "充分大偶数上，M≥27V/50 且首因子带中非平方自由补数至多 M/200，V 为显式下筛尺度。",
+        "en": "For large even N, M≥27V/50 and at most M/200 strip candidates have nonsquarefree complements, with V the explicit sieve scale."
       },
       "brief": {
-        "zh": "按最小素因子唯一分层，写 N−p=sb，再把首因子带上筛与同窗五次根下筛在同一归一化下比较；线性筛理想主项预算约 0.7095，故取 A=3/4（而非 1/2）。",
-        "en": "Partition by the least prime factor and write N−p=sb. Compare the strip upper sieve with the fifth-root lower sieve in the same normalization; the linear-sieve ideal main-term budget is about 0.7095, so take A=3/4 (not 1/2)."
+        "zh": "取显式下筛的固定小误差；再将平方污染按大平方因子计数并与质量下界比较。",
+        "en": "Specialize the explicit lower sieve. Count large square divisors and compare the error with the mass lower bound."
       },
       "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
       "track": "rough-fifth-parity",
       "program": "correlation",
-      "role": "target",
+      "role": "lemma",
       "parallel": true,
       "imports": [
-        "Conjectures.Goldbach.RoughFifthMass"
+        "Conjectures.Goldbach.RoughFifthMass",
+        "Conjectures.Goldbach.BlueRoughFifthExplicitMass"
       ],
       "depends_on": [],
-      "file": "lean/Conjectures/Goldbach/StripHmassThreequarters.lean",
-      "module": "Conjectures.Goldbach.StripHmassThreequarters",
+      "module": "Conjectures.Goldbach.StripFifthFloorSquareBudget",
+      "file": "lean/Conjectures/Goldbach/StripFifthFloorSquareBudget.lean",
       "route_source": "rough-fifth-parity"
     },
     {
-      "id": "L-goldbach-strip-negmoment-m27",
-      "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      let H := fun s : ℕ => I.filter (fun p => (N-p).minFac = s)\n      let h := fun s : ℕ => ((H s).card : ℝ)\n      let U := fun s : ℕ => ∑ p ∈ H s, (ArithmeticFunction.moebius (N-p) : ℝ)\n      (∑ s ∈ F.filter (fun s => 0 < h s), ((max 0 (-(U s)))^2) / h s) ≤ (M : ℝ) / 27",
+      "id": "L-goldbach-strip-large-neg-offdiag-m28",
+      "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      let H := fun s : ℕ => I.filter (fun p => (N-p).minFac = s)\n      let h := fun s : ℕ => ((H s).card : ℝ)\n      let U := fun s : ℕ => ∑ p ∈ H s, (ArithmeticFunction.moebius (N-p) : ℝ)\n      let G := F.filter (fun s => 0 < h s ∧ U s < 0)\n      let J := G.filter (fun s => Real.sqrt (N : ℝ) < h s)\n      let w := fun p : ℕ => (ArithmeticFunction.moebius (N-p) : ℝ)\n      (∑ s ∈ J, (∑ p ∈ H s, ∑ q ∈ (H s).erase p, w p * w q) / h s) ≤ (M : ℝ) / 28",
       "plain_statement": {
-        "zh": "对所有充分大的偶数 N，在 s⁵≤N<s⁶ 的非空最小素因子层上，将层内 Möbius 和的负部平方除以层大小，求和至多为同窗 M/27。",
-        "en": "For every sufficiently large even N, sum the squared negative part of the fibre Möbius sum divided by the fibre size over nonempty least-factor fibres with s⁵≤N<s⁶; the total is at most M/27."
+        "zh": "充分大偶数上，限于 hₛ>√N 且 Uₛ<0 的层，层内有序异点 Möbius 乘积和除以 hₛ 后总计不超过 M/28。",
+        "en": "For large even N, sum the ordered distinct-pair Möbius products divided by fibre size over fibres with hₛ>√N and Uₛ<0; the total is at most M/28."
       },
       "brief": {
-        "zh": "对每个非空层只看 μ 和的负部：max(0,−U_s)²/h_s（平方内仍含对角项）；正偏差不进入此和，分母按层大小归一化。",
-        "en": "In each nonempty fibre, only the negative part of the μ-sum is used: max(0,−U_s)²/h_s (the square still includes diagonal terms); positive deviation does not enter this sum; divide by the fibre size."
+        "zh": "保留 Uₛ<0 的整层选择，再展开 p≠q 的有序相关，不对单个乘积取绝对值。",
+        "en": "Keep the whole-fibre sign restriction and expand the ordered correlations with p≠q without taking absolute values termwise."
       },
       "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
       "track": "rough-fifth-parity",
@@ -30632,8 +30753,57 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "file": "lean/Conjectures/Goldbach/StripNegmomentM27.lean",
-      "module": "Conjectures.Goldbach.StripNegmomentM27",
+      "module": "Conjectures.Goldbach.StripLargeNegOffdiagM28",
+      "file": "lean/Conjectures/Goldbach/StripLargeNegOffdiagM28.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-strip-light-diag-m756",
+      "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      let H := fun s : ℕ => I.filter (fun p => (N-p).minFac = s)\n      let h := fun s : ℕ => ((H s).card : ℝ)\n      let U := fun s : ℕ => ∑ p ∈ H s, (ArithmeticFunction.moebius (N-p) : ℝ)\n      let G := F.filter (fun s => 0 < h s ∧ U s < 0)\n      let J := G.filter (fun s => Real.sqrt (N : ℝ) < h s)\n      let w := fun p : ℕ => (ArithmeticFunction.moebius (N-p) : ℝ)\n      (∑ s ∈ G \\ J, (U s)^2 / h s) +\n        (∑ s ∈ J, (∑ p ∈ H s, (w p)^2) / h s) ≤ (M : ℝ) / 756",
+      "plain_statement": {
+        "zh": "充分大偶数上，负偏小层的归一化平方和加负偏大层归一化对角项至多 M/756，分界为 √N。",
+        "en": "For large even N, the normalized squares on negative fibres of size at most √N plus normalized diagonals on larger negative fibres total at most M/756."
+      },
+      "brief": {
+        "zh": "用 |μ|≤1 分别按层大小和单位上界估计，再用 s⁵≤N 控制层数。",
+        "en": "Use |μ|≤1 to bound small fibres by their sizes and large diagonals by one, then count factors with s⁵≤N."
+      },
+      "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
+      "track": "rough-fifth-parity",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.RoughFifthMass"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.StripLightDiagM756",
+      "file": "lean/Conjectures/Goldbach/StripLightDiagM756.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-strip-sieve-h-squarefree-two-fifths",
+      "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      let H := fun s : ℕ => I.filter (fun p => (N-p).minFac = s)\n      let h := fun s : ℕ => ((H s).card : ℝ)\n      let D := ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n      let V := 2*(∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1)*D*N/(Real.log N)^2\n      (∑ s ∈ F, (((H s).filter (fun p => Squarefree (N-p))).card : ℝ)) ≤ (2 : ℝ) / 5 * V",
+      "plain_statement": {
+        "zh": "充分大偶数上，首因子带内平方自由补数总数不超过显式尺度 V 的 2/5。",
+        "en": "For every sufficiently large even N, at most 2V/5 strip candidates have squarefree complements."
+      },
+      "brief": {
+        "zh": "写 N−p=sb，保留 minFac b>s、平方自由和同一中央窗；先核算带上筛的主项与余项总和。",
+        "en": "Write N−p=sb with squarefree b and least factor above s in the same central window. Audit the upper-sieve main term and remainder together."
+      },
+      "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
+      "track": "rough-fifth-parity",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.RoughFifthMass",
+        "Conjectures.Goldbach.BlueRoughFifthExplicitMass"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.StripSieveHSquarefreeTwoFifths",
+      "file": "lean/Conjectures/Goldbach/StripSieveHSquarefreeTwoFifths.lean",
       "route_source": "rough-fifth-parity"
     },
     {

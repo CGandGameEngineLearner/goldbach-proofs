@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-bklnw-t8-r40-right43p8335",
+  "statement": "∀ x : ℝ, Real.exp (43.8335 : ℝ) ≤ x → x ≤ Real.exp (45 : ℝ) →\n  |Chebyshev.psi x - x| < ((193378 : ℝ) / 10 ^ (13 : ℕ)) * x",
+  "plain_statement": {
+    "zh": "对 exp(43.8335)≤x≤exp(45)，证明 |ψ(x)−x|<(193378/10^13)x。",
+    "en": "For exp(43.8335)≤x≤exp(45), prove |ψ(x)−x|<(193378/10^13)x."
+  },
+  "brief": {
+    "zh": "用 RH 与 `RhSchoenfeldPsi` 中的奇参数双侧界（`zeroSumW_le_of_RH'`，λ=546150385，切点 log x=43.8335）覆盖该右段，并严格比较有理常数。",
+    "en": "Use the odd-parameter two-sided bound in `RhSchoenfeldPsi` (`zeroSumW_le_of_RH'`, λ=546150385, cutoff log x=43.8335) to cover this right segment and compare rational constants strictly."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+  "track": "explicit-sieve-analytic-inputs",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RhSchoenfeldPsi"
+  ],
+  "depends_on": []
+}
