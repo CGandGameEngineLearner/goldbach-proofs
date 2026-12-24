@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-bmor-blanket-uncovered-cell-endpoints",
+  "statement": "let ψAP := fun (x : ℝ) (q a : ℕ) =>\n    ∑ n ∈ Finset.range (Nat.floor x + 1),\n    if n % q = a % q then ArithmeticFunction.vonMangoldt n else 0\n  let B := fun (t u : ℝ) => 840*t*(t^2/(8*Real.pi) + u*t/(2*Real.pi) + (3/4 : ℝ)*t + u/2)\n  ∀ q a n : ℕ, 3 ≤ q → q ≤ 10 ^ 4 → a < q → a.Coprime q →\n    8 * 10 ^ 9 ≤ n → n < 6762665074132 →\n    (n : ℝ) ≤ (B (Real.log (n : ℝ)) (Real.log (q : ℝ)))^2 →\n    let v := ψAP (n : ℝ) q a\n    let u := (n : ℝ) + 1\n    v < (n : ℝ) / (q.totient : ℝ) + (n : ℝ) / (840 * Real.log (n : ℝ)) ∧\n      u / (q.totient : ℝ) - u / (840 * Real.log u) ≤ v",
+  "plain_statement": {
+    "zh": "对 3≤q≤10000 和既约代表 a<q，仅在 8×10⁹≤n<6762665074132 且 GM 平方判据未严格通过的整数 n 上，证明 ψAP(n) 的左端严格上界和下一整数左极限非严格下界。",
+    "en": "For 3≤q≤10000 and reduced a<q, certify the strict upper and non-strict next-left-limit lower bounds for ψAP(n) on integer cells failing the strict GM test, 8×10⁹≤n<6762665074132."
+  },
+  "brief": {
+    "zh": "固定 n≤x<n+1，保持 ψAP 的取整值不变；上侧在 n 检验，下侧用 n+1 的左极限，不能换成 ψAP(n+1)。",
+    "en": "Hold ψAP fixed on n≤x<n+1. Test the upper side at n and the lower side at the left limit of n+1, not with ψAP(n+1)."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+  "track": "explicit-sieve-analytic-inputs",
+  "program": "grh",
+  "role": "target",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

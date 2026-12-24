@@ -17390,8 +17390,8 @@
         "Conjectures.Goldbach.RhSchoenfeldPsi"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BklnwT8R40Left43p8335",
       "file": "lean/Conjectures/Goldbach/BklnwT8R40Left43p8335.lean",
+      "module": "Conjectures.Goldbach.BklnwT8R40Left43p8335",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17414,8 +17414,8 @@
         "Conjectures.Goldbach.RhSchoenfeldPsi"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BklnwT8R40Right43p8335",
       "file": "lean/Conjectures/Goldbach/BklnwT8R40Right43p8335.lean",
+      "module": "Conjectures.Goldbach.BklnwT8R40Right43p8335",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17438,8 +17438,8 @@
         "Conjectures.Goldbach.RhSchoenfeldPsi"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BklnwT8R45Left45p0967",
       "file": "lean/Conjectures/Goldbach/BklnwT8R45Left45p0967.lean",
+      "module": "Conjectures.Goldbach.BklnwT8R45Left45p0967",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17462,8 +17462,8 @@
         "Conjectures.Goldbach.RhSchoenfeldPsi"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BklnwT8R45Right45p0967",
       "file": "lean/Conjectures/Goldbach/BklnwT8R45Right45p0967.lean",
+      "module": "Conjectures.Goldbach.BklnwT8R45Right45p0967",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17486,8 +17486,8 @@
         "Conjectures.Goldbach.RhSchoenfeldPsi"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BklnwT8R50Left50p0852",
       "file": "lean/Conjectures/Goldbach/BklnwT8R50Left50p0852.lean",
+      "module": "Conjectures.Goldbach.BklnwT8R50Left50p0852",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17510,8 +17510,8 @@
         "Conjectures.Goldbach.RhSchoenfeldPsi"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BklnwT8R50Right50p0852",
       "file": "lean/Conjectures/Goldbach/BklnwT8R50Right50p0852.lean",
+      "module": "Conjectures.Goldbach.BklnwT8R50Right50p0852",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17534,8 +17534,54 @@
         "Conjectures.Goldbach.RhSchoenfeldPsi"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BklnwT8Tail47Exp100",
       "file": "lean/Conjectures/Goldbach/BklnwT8Tail47Exp100.lean",
+      "module": "Conjectures.Goldbach.BklnwT8Tail47Exp100",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-bmor-blanket-grh-adaptive-tail",
+      "statement": "let ψAP := fun (x : ℝ) (q a : ℕ) =>\n    ∑ n ∈ Finset.range (Nat.floor x + 1),\n    if n % q = a % q then ArithmeticFunction.vonMangoldt n else 0\n  let B := fun (t u : ℝ) => 840*t*(t^2/(8*Real.pi) + u*t/(2*Real.pi) + (3/4 : ℝ)*t + u/2)\n  ∀ (q a : ℕ) (x : ℝ)\n    (hq3 : 3 ≤ q) (hq4 : q ≤ 10 ^ 4) (ha : a.Coprime q)\n    (hx : (8 * 10 ^ 9 : ℝ) ≤ x)\n    (ht : (6762665074132 : ℝ) ≤ x ∨ (B (Real.log x) (Real.log (q : ℝ)))^2 < x),\n        |ψAP x q a - x / (q.totient : ℝ)| < x / (840 * Real.log x)",
+      "plain_statement": {
+        "zh": "对 3≤q≤10000、(a,q)=1 和实数 x≥8×10⁹，若 x≥6762665074132 或 GM 平方判据 B(log x,log q)²<x，则 ψAP 误差严格小于 x/(840 log x)。",
+        "en": "For 3≤q≤10000, coprime a and real x≥8×10⁹, prove the strict ψAP bound x/(840 log x) if x≥6762665074132 or the squared GM test passes."
+      },
+      "brief": {
+        "zh": "用 Main 的 Dirichlet 非消失定理代入 GM，并在最坏模数的整数切点严格比较。",
+        "en": "Apply the Dirichlet nonvanishing theorem from Main to GM and compare strictly at the integer cutoff for the largest modulus."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "grh",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.GmUnsmoothPsiAp"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BmorBlanketGrhAdaptiveTail",
+      "file": "lean/Conjectures/Goldbach/BmorBlanketGrhAdaptiveTail.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-bmor-blanket-uncovered-cell-endpoints",
+      "statement": "let ψAP := fun (x : ℝ) (q a : ℕ) =>\n    ∑ n ∈ Finset.range (Nat.floor x + 1),\n    if n % q = a % q then ArithmeticFunction.vonMangoldt n else 0\n  let B := fun (t u : ℝ) => 840*t*(t^2/(8*Real.pi) + u*t/(2*Real.pi) + (3/4 : ℝ)*t + u/2)\n  ∀ q a n : ℕ, 3 ≤ q → q ≤ 10 ^ 4 → a < q → a.Coprime q →\n    8 * 10 ^ 9 ≤ n → n < 6762665074132 →\n    (n : ℝ) ≤ (B (Real.log (n : ℝ)) (Real.log (q : ℝ)))^2 →\n    let v := ψAP (n : ℝ) q a\n    let u := (n : ℝ) + 1\n    v < (n : ℝ) / (q.totient : ℝ) + (n : ℝ) / (840 * Real.log (n : ℝ)) ∧\n      u / (q.totient : ℝ) - u / (840 * Real.log u) ≤ v",
+      "plain_statement": {
+        "zh": "对 3≤q≤10000 和既约代表 a<q，仅在 8×10⁹≤n<6762665074132 且 GM 平方判据未严格通过的整数 n 上，证明 ψAP(n) 的左端严格上界和下一整数左极限非严格下界。",
+        "en": "For 3≤q≤10000 and reduced a<q, certify the strict upper and non-strict next-left-limit lower bounds for ψAP(n) on integer cells failing the strict GM test, 8×10⁹≤n<6762665074132."
+      },
+      "brief": {
+        "zh": "固定 n≤x<n+1，保持 ψAP 的取整值不变；上侧在 n 检验，下侧用 n+1 的左极限，不能换成 ψAP(n+1)。",
+        "en": "Hold ψAP fixed on n≤x<n+1. Test the upper side at n and the lower side at the left limit of n+1, not with ψAP(n+1)."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "grh",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BmorBlanketUncoveredCellEndpoints",
+      "file": "lean/Conjectures/Goldbach/BmorBlanketUncoveredCellEndpoints.lean",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -30709,6 +30755,77 @@
       "route_source": "rough-fifth-parity"
     },
     {
+      "id": "L-goldbach-sixth-prefix-dense-prime-cut-core",
+      "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      ∀ z y q a : ℕ, z^6 ≤ N → y ≤ N → 0 < q → (q : ℝ) ≤ Real.log (N+2 : ℕ) → a < q →\n        let Q := P.filter (fun p => p ≤ y ∧ p % q = a)\n        let S := fun t : ℕ => ∑ p ∈ Q.filter (fun p => t < (N-p).minFac),\n          (ArithmeticFunction.moebius (N-p) : ℝ)\n        z.Prime → a.Coprime q → M < 12 * Q.card →\n        (∀ s : ℕ, s.Prime → s ≤ z → s ∣ q → ¬ s ∣ N-a) →\n        |S z| + 2 ≤ (M : ℝ)/12",
+      "plain_statement": {
+        "zh": "充分大偶数上，只对素数筛限、互素且无筛内共模障碍、未筛前缀数大于 M/12 的余类，证明反射 Möbius 前缀绝对值加 2 至多 M/12。",
+        "en": "For sufficiently large even N, bound the absolute reflected Möbius prefix plus two by M/12 for prime cutoffs and unblocked reduced classes with more than M/12 unsieved prefix primes."
+      },
+      "brief": {
+        "zh": "按最小素因子切换，保持同一前缀和余类；在 z=2 先检验比旧的 log log 预算更强的节省。",
+        "en": "Switch on the least factor while keeping the same prefix and class. First test the extra saving over the old log-log budget at z=2."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/BlueMoebiusReflectedPrefixes.lean",
+      "track": "rough-fifth-parity",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.BlueMoebiusReflectedPrefixes",
+        "Conjectures.Goldbach.RoughFifthMass"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.SixthPrefixDensePrimeCutCore",
+      "file": "lean/Conjectures/Goldbach/SixthPrefixDensePrimeCutCore.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-sixth-prefix-prime-cut-normalization",
+      "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      ∀ z y q a : ℕ, z^6 ≤ N → y ≤ N → 0 < q → (q : ℝ) ≤ Real.log (N+2 : ℕ) → a < q →\n        let Q := P.filter (fun p => p ≤ y ∧ p % q = a)\n        let S := fun t : ℕ => ∑ p ∈ Q.filter (fun p => t < (N-p).minFac),\n          (ArithmeticFunction.moebius (N-p) : ℝ)\n        ∃ w : ℕ, w.Prime ∧ w^6 ≤ N ∧ (2 ≤ z → w ≤ z) ∧ (z < 2 → w = 2) ∧\n          |S z - S w| ≤ (2 : ℝ)",
+      "plain_statement": {
+        "zh": "对充分大偶数及所有合格参数，存在 2≤w、w⁶≤N 的素数筛限，使原前缀与该前缀相差至多 2，且 z≥2 时必须 w≤z，z<2 时取 2。",
+        "en": "For all admissible parameters at sufficiently large even N, reduce to a prime cutoff w with w⁶≤N at cost at most two, using w≤z for z≥2 and w=2 otherwise."
+      },
+      "brief": {
+        "zh": "当 z≥2 时取不超过 z 的最大素数；否则检查 p=2 及 N−p=1，并单独记账。",
+        "en": "Take the largest prime up to z for z≥2. Otherwise account separately for p=2 and N−p=1."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/BlueMoebiusReflectedPrefixes.lean",
+      "track": "rough-fifth-parity",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.SixthPrefixPrimeCutNormalization",
+      "file": "lean/Conjectures/Goldbach/SixthPrefixPrimeCutNormalization.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-sixth-prefix-sparse-or-obstructed",
+      "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      ∀ z y q a : ℕ, z^6 ≤ N → y ≤ N → 0 < q → (q : ℝ) ≤ Real.log (N+2 : ℕ) → a < q →\n        (¬ a.Coprime q ∨ (2 ≤ z ∧ ¬ (N-a).Coprime (∏ s ∈ (Finset.Icc 2 z).filter Nat.Prime, if s ∣ q then s else 1)) ∨\n          12 * ((P.filter (fun p => p ≤ y ∧ p % q = a)).card) ≤ M) →\n        |∑ p ∈ P.filter (fun p => p ≤ y ∧ p % q = a ∧ z < (N-p).minFac),\n          (ArithmeticFunction.moebius (N-p) : ℝ)| ≤ (M : ℝ)/12",
+      "plain_statement": {
+        "zh": "对充分大偶数的所有合格参数，非互素余类、被筛内模因子阻断的余类或未筛前缀计数至多 M/12 的余类，均满足原绝对值界。",
+        "en": "For all admissible parameters at sufficiently large even N, prove the original bound in nonunit classes, classes blocked by a sieved divisor of the modulus, or classes with at most M/12 unsieved prefix primes."
+      },
+      "brief": {
+        "zh": "用质量下界吸收一个素数。共模素因子若整除 N−a 且不超过 z，就排除所有入选补数。",
+        "en": "Absorb a single prime using the mass lower bound. A common prime divisor of q and N−a up to z blocks every complement."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/BlueMoebiusReflectedPrefixes.lean",
+      "track": "rough-fifth-parity",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.RoughFifthMass"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.SixthPrefixSparseOrObstructed",
+      "file": "lean/Conjectures/Goldbach/SixthPrefixSparseOrObstructed.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-strip-fifth-floor-square-budget",
       "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      let H := fun s : ℕ => I.filter (fun p => (N-p).minFac = s)\n      let h := fun s : ℕ => ((H s).card : ℝ)\n      let D := ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n      let V := 2*(∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1)*D*N/(Real.log N)^2\n      let bad := fun s : ℕ => (((H s).filter (fun p => ¬ Squarefree (N-p))).card : ℝ)\n      (27 : ℝ) / 50 * V ≤ (M : ℝ) ∧ (∑ s ∈ F, bad s) ≤ (M : ℝ) / 200",
       "plain_statement": {
@@ -30729,8 +30846,8 @@
         "Conjectures.Goldbach.BlueRoughFifthExplicitMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.StripFifthFloorSquareBudget",
       "file": "lean/Conjectures/Goldbach/StripFifthFloorSquareBudget.lean",
+      "module": "Conjectures.Goldbach.StripFifthFloorSquareBudget",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30753,8 +30870,8 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.StripLargeNegOffdiagM28",
       "file": "lean/Conjectures/Goldbach/StripLargeNegOffdiagM28.lean",
+      "module": "Conjectures.Goldbach.StripLargeNegOffdiagM28",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30777,8 +30894,8 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.StripLightDiagM756",
       "file": "lean/Conjectures/Goldbach/StripLightDiagM756.lean",
+      "module": "Conjectures.Goldbach.StripLightDiagM756",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30802,8 +30919,8 @@
         "Conjectures.Goldbach.BlueRoughFifthExplicitMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.StripSieveHSquarefreeTwoFifths",
       "file": "lean/Conjectures/Goldbach/StripSieveHSquarefreeTwoFifths.lean",
+      "module": "Conjectures.Goldbach.StripSieveHSquarefreeTwoFifths",
       "route_source": "rough-fifth-parity"
     },
     {

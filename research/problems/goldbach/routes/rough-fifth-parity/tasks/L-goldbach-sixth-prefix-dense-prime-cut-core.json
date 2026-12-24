@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-sixth-prefix-dense-prime-cut-core",
+  "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      ∀ z y q a : ℕ, z^6 ≤ N → y ≤ N → 0 < q → (q : ℝ) ≤ Real.log (N+2 : ℕ) → a < q →\n        let Q := P.filter (fun p => p ≤ y ∧ p % q = a)\n        let S := fun t : ℕ => ∑ p ∈ Q.filter (fun p => t < (N-p).minFac),\n          (ArithmeticFunction.moebius (N-p) : ℝ)\n        z.Prime → a.Coprime q → M < 12 * Q.card →\n        (∀ s : ℕ, s.Prime → s ≤ z → s ∣ q → ¬ s ∣ N-a) →\n        |S z| + 2 ≤ (M : ℝ)/12",
+  "plain_statement": {
+    "zh": "充分大偶数上，只对素数筛限、互素且无筛内共模障碍、未筛前缀数大于 M/12 的余类，证明反射 Möbius 前缀绝对值加 2 至多 M/12。",
+    "en": "For sufficiently large even N, bound the absolute reflected Möbius prefix plus two by M/12 for prime cutoffs and unblocked reduced classes with more than M/12 unsieved prefix primes."
+  },
+  "brief": {
+    "zh": "按最小素因子切换，保持同一前缀和余类；在 z=2 先检验比旧的 log log 预算更强的节省。",
+    "en": "Switch on the least factor while keeping the same prefix and class. First test the extra saving over the old log-log budget at z=2."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4f7694897395da0c0aa889d5c77f978c5665429d/lean/Conjectures/Goldbach/BlueMoebiusReflectedPrefixes.lean",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.BlueMoebiusReflectedPrefixes",
+    "Conjectures.Goldbach.RoughFifthMass"
+  ],
+  "depends_on": []
+}
