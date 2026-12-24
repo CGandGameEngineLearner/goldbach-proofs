@@ -1,0 +1,10 @@
+import Conjectures.CenterManuscripts.FieldRankFromPlane
+
+theorem Conjectures.CenterManuscripts.FieldValidityTest : (by
+  classical
+  exact let A := List ℚ; let P := List (A × ℕ × ℕ); let pol := fun v : A => (v.zipIdx.map (fun t => Polynomial.C t.1 * Polynomial.X^t.2 : ℚ × ℕ → Polynomial ℚ)).sum; let valid := fun {K : Type} [Field K] [NumberField K] (a : K) (l : A) => minpoly ℚ a = pol l ∧ Algebra.adjoin ℚ ({a} : Set K) = ⊤; let val := fun {K : Type} [Field K] [NumberField K] (a : K) (v : A) => Polynomial.aeval a (pol v); let Z := fun {K : Type} [Field K] [NumberField K] (a : K) (p : P) => {u : K × K | (p.map (fun t => val a t.1 * u.1^t.2.1 * u.2^t.2.2)).sum = 0}; ∃ f : A → Bool, Computable f ∧ ∀ l, (f l = true ↔ ∃ (K : Type) (inst : Field K) (nf : NumberField K) (a : K), valid a l)) := by
+  intro A P pol valid val Z
+  obtain ⟨f,cf,hf⟩ := RankPlane.legal_algorithm
+  refine ⟨f,cf,fun l => (hf l).trans ⟨RankPlane.realization l, ?_⟩⟩
+  rintro ⟨K,inst,nf,a,ha⟩
+  exact @RankPlane.legal_of K inst nf a l ha
