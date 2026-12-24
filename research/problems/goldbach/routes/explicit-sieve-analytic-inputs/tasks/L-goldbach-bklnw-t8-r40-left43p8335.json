@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-bklnw-t8-r40-left43p8335",
+  "statement": "∀ x : ℝ, Real.exp (40 : ℝ) ≤ x → x ≤ Real.exp (43.8335 : ℝ) →\n  |Chebyshev.psi x - x| < ((193378 : ℝ) / 10 ^ (13 : ℕ)) * x",
+  "plain_statement": {
+    "zh": "对 exp(40)≤x≤exp(43.8335)，证明 |ψ(x)−x|<(193378/10^13)x。",
+    "en": "For exp(40)≤x≤exp(43.8335), prove |ψ(x)−x|<(193378/10^13)x."
+  },
+  "brief": {
+    "zh": "先取奇参数 λ=546150385 的零点和界覆盖 log x≥43.8335；对余下的 [40, 43.8335] 区间核对原表证书与取整。",
+    "en": "Use the zero-sum bound with odd λ=546150385 for log x≥43.8335; check the original certificates and rounding below that threshold."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+  "track": "explicit-sieve-analytic-inputs",
+  "program": "grh",
+  "role": "target",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RhSchoenfeldPsi"
+  ],
+  "depends_on": []
+}

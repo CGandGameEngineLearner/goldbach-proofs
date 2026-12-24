@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-strip-sieve-h-squarefree-two-fifths",
+  "statement": "by\n  classical\n  exact\n    ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let P := (Finset.range N).filter Nat.Prime\n      let I := P.filter (fun p => N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p)\n      let M := (I.filter (fun p => N < (N-p).minFac^5)).card\n      let F := (Finset.Icc 2 N).filter (fun s => s.Prime ∧ N < s^6 ∧ s^5 ≤ N)\n      let H := fun s : ℕ => I.filter (fun p => (N-p).minFac = s)\n      let h := fun s : ℕ => ((H s).card : ℝ)\n      let D := ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2)\n      let V := 2*(∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1)*D*N/(Real.log N)^2\n      (∑ s ∈ F, (((H s).filter (fun p => Squarefree (N-p))).card : ℝ)) ≤ (2 : ℝ) / 5 * V",
+  "plain_statement": {
+    "zh": "充分大偶数上，首因子带内平方自由补数总数不超过显式尺度 V 的 2/5。",
+    "en": "For every sufficiently large even N, at most 2V/5 strip candidates have squarefree complements."
+  },
+  "brief": {
+    "zh": "写 N−p=sb，保留 minFac b>s、平方自由和同一中央窗；先核算带上筛的主项与余项总和。",
+    "en": "Write N−p=sb with squarefree b and least factor above s in the same central window. Audit the upper-sieve main term and remainder together."
+  },
+  "source": "https://arxiv.org/html/2207.09452v6#Thmtheorem6",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RoughFifthMass",
+    "Conjectures.Goldbach.BlueRoughFifthExplicitMass"
+  ],
+  "depends_on": []
+}
