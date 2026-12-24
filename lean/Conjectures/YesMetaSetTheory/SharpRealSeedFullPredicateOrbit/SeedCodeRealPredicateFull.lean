@@ -1,0 +1,168 @@
+import Conjectures.YesMetaSetTheory.SharpRealSeedFullPredicateOrbit.SeedCodeClassElementarity
+import Conjectures.YesMetaSetTheory.SharpRealSeedFullPredicateOrbit.SeedCodePrefixInclusion
+import Conjectures.YesMetaSetTheory.SharpRealSeedPredicateOrbit.SeedCodeRealOrbitQuery
+import Conjectures.YesMetaSetTheory.SharpRealSeedPredicateOrbit.SeedPredicateShift
+
+/-! # 原实数轨道的全类谓词真值 -/
+
+namespace YesMetaZFC.SetTheory.InnerModel
+open Definitional.Project Internal LargeCardinal Relative
+universe u
+variable {M : Structure.{u}} (ZC : M.Models ZFC)
+
+/-- 同一原正规测度产生的原项商、原轨道和实数参数行同时读取任意闭谓词公式。
+    两个全类自嵌入读取同一局部后继图。原位在 L(a)、L[a] 和 L[a] 的原轨道像上真值相同。 -/
+theoremₛ sharp_seed_measured_real_predicate_full_inverse_l
+    {ω θ κ B H E c X R C S T D L J Cf Qf S₀ P Tf A Ff W G seedSet V a : M.Domain}
+    (hw : M.IsOmega ω) (wf : WellFounded M.mem)
+    (card : M.IsCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) θ) (above : M.mem ω θ) (ord : M.IsOrdinal κ)
+    (en : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) E θ H) (inc : M.IsIncreasingOrdinalSequence (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) E θ)
+    (src : Smem_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) c X R) (tr : M.TransitiveSet X)
+    (weak : Wsk_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) ω c X B C S T D L) (BX : M.MemberSubset B X)
+    (family : Mc_family_d (ZF.modelsKP (ZFC.models_zf_l ZC)) ω κ c X B B Cf Qf S₀ P Tf J A Ff)
+    (power : M.IsPowerSetOf W ω) (graph : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) G Qf W)
+    (read : SharpSeedCodeReads_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) ω c X B B H J G)
+    (shape : ∀ p U v, Rd_entry_d p U G → M.mem v U →
+      ∃ k f n q, M.mem k J ∧ Mc_task_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) k f n p ∧ Sc_num_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) ω f q ∧ Oc_pair_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) q n v)
+    (witness : Bl_witness_d (smdl_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) (R := R) src.1.2.1))
+    (sourceHeight : ∀ x, M.mem x κ ↔ M.mem x X ∧ M.IsOrdinal x)
+    (sourceLayer : Relative.Ja_value_d (M := M) seedSet κ X)
+    {nx : Nonempty ((fun X : M.Domain => {x // M.mem x X}) X)} (sourceZF : (rt_model_l X nx).Models ZF)
+    (tc : Tc_d a seedSet) (real : M.MemberSubset a ω)
+    (seed : ∀ x, x = seedSet ∨ M.mem x seedSet → M.mem x B)
+    (measure : Nm_measure_d κ V) (hH : M.mem H V)
+    (i : (fun ω : M.Domain => {i : M.Domain // M.IsUncountableCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) ω i}) ω) (start : (fun X : M.Domain => {x // M.mem x X}) i.val) :
+    let N := Relative.la_model_l seedSet (ZF.models_kpi_l (ZFC.models_zf_l ZC))
+    let Lₐ := ja_model_l (ZFC.models_zf_l ZC) a
+    ∃ Δ : M.Domain,
+    ∃ stages : ∀ k : (fun ω : M.Domain => {i : M.Domain // M.IsUncountableCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) ω i}) ω, SharpSeedCodeStage_m (ZFC.models_zf_l ZC) ω B T Δ seedSet k.val,
+    ∃ (j : N.Domain → N.Domain) (e : Lₐ.Domain → Lₐ.Domain) (t : Lₐ.Domain)
+      (v : Nat → Lₐ.Domain) (p original : M.Domain),
+      Pe_d j ∧
+      (∀ x y : N.Domain, j x = y ↔ ∃ k : (fun ω : M.Domain => {i : M.Domain // M.IsUncountableCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) ω i}) ω, Rd_entry_d x.val y.val (stages k).graph) ∧
+      (∀ x : N.Domain, x.val = seedSet ∨ M.mem x.val seedSet → j x = x) ∧
+      Pe_d e ∧
+      (∀ x y : Lₐ.Domain, e x = y ↔ ∃ k : (fun ω : M.Domain => {i : M.Domain // M.IsUncountableCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) ω i}) ω, Rd_entry_d x.val y.val (stages k).graph) ∧
+      (∀ x : Lₐ.Domain, x.val = seedSet ∨ M.mem x.val seedSet → e x = x) ∧
+      t.val = a ∧ e t = t ∧
+      (∀ k, (v k).val = ((stages i).orbitPoint_m start k).val) ∧
+      (∀ k, e (v k) = v (k + 1)) ∧ e (v 0) ≠ v 0 ∧
+      Wt_seq_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) (fun _ : Fin 1 => a) p ∧ Rd_entry_d p original G ∧
+      ∀ {n : Nat} (φ : LpExpandedFormula n), φ.FreeClosed →
+        ∃ len f l F r num bit : M.Domain,
+          Num_d n len ∧ Sformula_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) ω f l F r ∧ Sc_num_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) ω f num ∧
+          Oc_pair_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) num len bit ∧ M.mem bit ω ∧
+          (M.mem bit original ↔ lp_expanded_satisfies_l (fun x : N.Domain => M.mem x.val a)
+            ⟨fun k => (stages i).orbitPoint_m start k.val,
+              fun _ => ⟨a, Relative.la_transitive_l seedSet (ZF.models_kpi_l (ZFC.models_zf_l ZC)) tc.1
+                (Relative.la_seed_l seedSet (ZF.models_kpi_l (ZFC.models_zf_l ZC))) tc.2.1⟩⟩ φ) ∧
+          let ρ : Env Lₐ n := ⟨fun k => v k.val, fun _ => t⟩
+          (M.mem bit original ↔ lp_expanded_satisfies_l (fun x : Lₐ.Domain => M.mem x.val a) ρ φ) ∧
+          (M.mem bit original ↔ lp_expanded_satisfies_l (fun x : Lₐ.Domain => M.mem x.val a)
+            (image_env_l e ρ) φ) := by
+  let Kpi := ZF.models_kpi_l (ZFC.models_zf_l ZC)
+  let N := Relative.la_model_l seedSet Kpi
+  let Lₐ := ja_model_l (ZFC.models_zf_l ZC) a
+  let name : N.Domain := ⟨a, Relative.la_transitive_l seedSet Kpi tc.1
+    (Relative.la_seed_l seedSet Kpi) tc.2.1⟩
+  have same (x : M.Domain) : Relative.La_d seedSet x ↔ Ja_member_d a x :=
+    la_iff_ja_of_ordinal_bound_l (ZFC.models_zf_l ZC) tc (hw.isOrdinal (ZF.modelsKP (ZFC.models_zf_l ZC))) real x
+  let g (x : N.Domain) : Lₐ.Domain := ⟨x.val, (same x.val).mp x.property⟩
+  have onto : Function.Surjective g := fun x => ⟨⟨x.val, (same x.val).mpr x.property⟩, Subtype.ext rfl⟩
+  have gElem : Pe_d (M := N) (N := Lₐ) g := fun ψ _ σ =>
+    formula_image_l g onto (fun _ _ => Iff.rfl) ψ σ
+  have owned (x : M.Domain) (xa : M.mem x a) : Ja_member_d a x :=
+    ja_member_ordinal_l (ZFC.models_zf_l ZC) a (hw.members_areOrdinals (ZF.modelsKP (ZFC.models_zf_l ZC)) x (real x xa))
+  obtain ⟨Δ, bits, codes, stages, j, ej, actual, fixed, _⟩ :=
+    sharp_seed_measured_code_full_shift_l (M := M) (κ := κ) (X := X) (seedSet := seedSet) (nx := nx)
+      ZC hw wf card above ord en inc src tr weak BX family power graph read shape witness
+      sourceHeight sourceLayer sourceZF tc.1 seed measure hH
+  obtain ⟨fwd, e, t, ee, vals, action, named, fixedT, fixedPredicate, truth⟩ :=
+    sharp_ja_of_seed_shift_l (ZFC.models_zf_l ZC) tc owned j ej fixed
+  have edges (x y : Lₐ.Domain) : e x = y ↔ ∃ k : (fun ω : M.Domain => {i : M.Domain // M.IsUncountableCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) ω i}) ω, Rd_entry_d x.val y.val (stages k).graph := by
+    have compare : e x = y ↔ j (fwd x) = fwd y := by
+      constructor
+      · intro eq
+        exact Subtype.ext ((action x).symm.trans ((congrArg Subtype.val eq).trans (vals y).symm))
+      · intro eq
+        exact Subtype.ext ((action x).trans ((congrArg Subtype.val eq).trans (vals y)))
+    exact compare.trans (by simpa only [vals] using actual (fwd x) (fwd y))
+  let stage := stages i
+  let oldOrbit := stage.orbitPoint_m start
+  let v (k : Nat) : Lₐ.Domain := g (oldOrbit k)
+  have nameB : M.mem a B := seed a (Or.inr tc.2.1)
+  let names : Fin 1 → (fun X : M.Domain => {x // M.mem x X}) B := fun _ => ⟨a, nameB⟩
+  obtain ⟨p, params⟩ := wt_seq_exists_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) (ZF.modelsKP (ZFC.models_zf_l ZC)) (fun k => (names k).val)
+  obtain ⟨one, hone⟩ := num_exists_l (ZF.modelsKP (ZFC.models_zf_l ZC)) 1
+  have pIn : M.mem p Qf := (family.params p).mpr
+    ⟨one, num_mem_l (ZFC.models_zf_l ZC).1 hw hone, params.function_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) (ZF.modelsKP (ZFC.models_zf_l ZC)) hone (fun k => (names k).property)⟩
+  obtain ⟨original, _, entry⟩ := graph.2.2 p pIn
+  have cover : M.MemberSubset ω θ := card.1.transitive ω above
+  obtain ⟨Δ', bits', bp, ind⟩ := sharp_seed_blueprint_of_code_graph_l (ZFC.models_zf_l ZC) hw family graph read cover en inc
+  have eq := (ZFC.models_zf_l ZC).1.eq_of_same_members Δ' Δ (fun k => (bits' k).trans (bits k).symm)
+  subst Δ'
+  have cap : M.MemberSubset H κ := measure.ultra.1.1 H hH
+  have κX : M.MemberSubset κ X := fun x hx => ((sourceHeight x).mp hx).1
+  have HX : M.MemberSubset H X := fun x hx => κX x (cap x hx)
+  obtain ⟨O, d, P', q, b, recovered, orbit, _, rows, successor, _, model, hb, args, decode, eq⟩ :=
+    stage.recover_orbit_code_l (j := j) hw wf src tr weak BX HX ord κX cap family bp ind
+      cover en inc witness start (fun x y xy => (actual x y).mpr ⟨i, xy⟩) names params (codes p original entry)
+  subst recovered
+  have next (k : Nat) : e (v k) = v (k + 1) :=
+    (edges _ _).mpr ((actual (oldOrbit k) (oldOrbit (k + 1))).mp (successor k))
+  have moved : e (v 0) ≠ v 0 := by
+    intro eq
+    have sameValue : (oldOrbit 1).val = (oldOrbit 0).val :=
+      congrArg (fun x : Lₐ.Domain => x.val) ((next 0).symm.trans eq)
+    have lower : M.mem (oldOrbit 0).val (oldOrbit 1).val :=
+      stage.generatorIncreasing start (stage.next start) (stage.nextSpec start).predecessor_mem
+    exact KP.mem_irrefl_d (ZF.modelsKP (ZFC.models_zf_l ZC)) _ (sameValue ▸ lower)
+  have literal : (stage.termInClass_m (.gen (.inl ⟨a, nameB⟩))).val = a :=
+    stage.literal_seed_name_l hw wf src tr weak BX HX ord κX cap family bp ind
+      cover en inc witness tc.1 seed a (Or.inr tc.2.1) nameB
+  have nameU : M.mem a stage.U :=
+    literal ▸ (stage.collapse (stage.quotient.term (.gen (.inl ⟨a, nameB⟩)))).property
+  have qNames : Wt_seq_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ZC))) (fun _ : Fin 1 => a) q := by simpa only [names, literal] using args
+  let Local := rt_model_l stage.U stage.nonempty
+  let localOrbit (k : Nat) : Local.Domain :=
+    stage.collapse (stage.quotient.term (.gen (.inr (stage.orbitIndex_m start k))))
+  let localName : Local.Domain := ⟨a, nameU⟩
+  have relativeElem : Pe_d (M := Local) (N := N) stage.intoSeedClass_m := by
+    intro n ψ closed ρ
+    exact sharp_seed_code_union_elementary_l tc.1 stages
+      (fun r s sub => sharp_seed_measured_stage_prefix_l hw wf src tr weak BX HX ord κX cap family bp ind
+        cover en inc witness tc.1 seed (stages r) (stages s) sub) ψ closed i ρ
+  let localMap (x : Local.Domain) : Lₐ.Domain := g (stage.intoSeedClass_m x)
+  have localElem : Pe_d (M := Local) (N := Lₐ) localMap := fun ψ closed ρ =>
+    (relativeElem ψ closed ρ).trans (gElem ψ closed (image_env_l stage.intoSeedClass_m ρ))
+  have trace (x : Lₐ.Domain) : M.mem x.val a ↔ M.mem x.val t.val := by rw [named]
+  refine ⟨Δ, stages, j, e, t, v, p, original, ej, actual, fixed, ee, edges, fixedPredicate,
+    named, fixedT, (fun _ => rfl), next, moved, params, entry, ?_⟩
+  intro n φ closed
+  obtain ⟨len, f, l, F, r, num, bit, arity, formula, number, pair, natural, bitLocal⟩ :=
+    sharp_seed_orbit_named_query_l (ZFC.models_zf_l ZC) hw family nameB params model stage.layer.target_transitive
+      (nu := stage.nonempty) orbit localOrbit rows nameU qNames hb decode φ closed
+  let ρLocal : Env Local n := ⟨fun k => localOrbit k.val, fun _ => localName⟩
+  let ρ : Env Lₐ n := ⟨fun k => v k.val, fun _ => t⟩
+  let η : Env N n := ⟨fun k => oldOrbit k.val, fun _ => name⟩
+  have imageLocal : image_env_l localMap ρLocal = ρ := by
+    change (⟨fun k => localMap (localOrbit k.val), fun _ => localMap localName⟩ : Env Lₐ n) = _
+    rw [Env.mk.injEq]
+    exact ⟨funext (fun _ => Subtype.ext rfl), funext (fun _ => Subtype.ext named.symm)⟩
+  have imageSeed : image_env_l g η = ρ := by
+    change (⟨fun k => g (oldOrbit k.val), fun _ => g name⟩ : Env Lₐ n) = _
+    rw [Env.mk.injEq]
+    exact ⟨rfl, funext (fun _ => Subtype.ext named.symm)⟩
+  have localTruth := sharp_ja_trace_formula_image_l (ZFC.models_zf_l ZC)
+    (rt_model_ext_l (ZFC.models_zf_l ZC).1 stage.layer.target_transitive stage.nonempty)
+    localName t trace localMap localElem (Subtype.ext named.symm) φ closed ρLocal
+  rw [imageLocal] at localTruth
+  have namedTruth : M.mem bit original ↔
+      lp_expanded_satisfies_l (fun x : Lₐ.Domain => M.mem x.val a) ρ φ := bitLocal.trans localTruth
+  have seedTruth := sharp_ja_trace_formula_image_l (ZFC.models_zf_l ZC) (Relative.la_model_ext_l seedSet Kpi tc.1)
+    name t trace g gElem (Subtype.ext named.symm) φ closed η
+  rw [imageSeed] at seedTruth
+  exact ⟨len, f, l, F, r, num, bit, arity, formula, number, pair, natural, namedTruth.trans seedTruth.symm,
+    namedTruth, namedTruth.trans (truth φ closed ρ)⟩
+
+end YesMetaZFC.SetTheory.InnerModel
