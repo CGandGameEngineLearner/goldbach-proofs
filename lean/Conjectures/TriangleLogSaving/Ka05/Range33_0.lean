@@ -1,0 +1,12 @@
+import Mathlib
+import Conjectures.TriangleLogSaving.Ka05.Range31_8
+
+namespace RepairFamily
+open Finset Extra
+open JRSeven (D)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 160000000 in
+lemma pass33_0 : run 33 0 2 = true := by decide +kernel
+
+end RepairFamily
