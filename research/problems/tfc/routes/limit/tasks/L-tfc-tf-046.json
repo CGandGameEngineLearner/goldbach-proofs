@@ -4,7 +4,9 @@
   "role": "lemma",
   "parallel": true,
   "assumptions": [],
-  "imports": [],
+  "imports": [
+    "Conjectures.Tfc.Tf027"
+  ],
   "track": "limit",
   "source": "https://doi.org/10.1112/jlms.70115",
   "depends_on": [
