@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-ntq-gold-fixed-weight",
+  "statement": "let d := fun m : ℕ => m.primeFactorsList.length - 1; let W := fun (t : ℕ) (u : ℝ) => (1-(t:ℝ))*u^2; let R := fun m : ℕ => 1 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m → m < p^6; let F := fun N : ℕ => ((Finset.Icc 1 N).filter (fun n => N ≤ 3*n ∧ 3*n ≤ 2*N)).filter (fun n => R (n) ∧ R (N-n)); let S := fun (N : ℕ) (Q : ℝ → ℝ → ℝ) => ∑ n ∈ F N, W (d (n) + d (N-n)) (Q (d (n)) (d (N-n))); let Q := fun t : ℝ => (2-t)*(3-t)/6; ∃ K : ℕ, ∀ N : ℕ, K ≤ N → Even N → ((F N).card : ℝ) ≤ 100*S N (fun x y => Q x * Q y)",
+  "plain_statement": {
+    "zh": "同一 rough 对的加权二阶矩下界：S ≥ card F / 100（ntq-gold-fixed 的第二个合取项）。",
+    "en": "The weighted second-moment lower bound for the same rough pairs: S ≥ card F / 100 (second conjunct of ntq-gold-fixed)."
+  },
+  "brief": {
+    "zh": "用 NtqGain/NtqStability/NtqPair/NtqMinor/NtqMoments 等已合并的组合层。",
+    "en": "Use the merged NtqGain/NtqStability/NtqPair/NtqMinor/NtqMoments layer."
+  },
+  "program": "correlation",
+  "imports": [
+    "Conjectures.Goldbach.NtqGain",
+    "Conjectures.Goldbach.NtqStability",
+    "Conjectures.Goldbach.NtqPair",
+    "Conjectures.Goldbach.NtqMinor",
+    "Conjectures.Goldbach.NtqMoments"
+  ],
+  "parallel": true,
+  "track": "rough-pair-parity",
+  "role": "lemma",
+  "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Price/Sums.lean"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-ntq-quad-fixed-weight",
+  "statement": "let d := fun m : ℕ => m.primeFactorsList.length - 1; let W := fun (t : ℕ) (u : ℝ) => (1-(t:ℝ))*u^2; let R := fun m : ℕ => 1 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m → m < p^6; let F := fun N : ℕ => ((Finset.Ioc N (2*N)).filter (fun n => Even n)).filter (fun n => R (n^2+1)); let S := fun (N : ℕ) (Q : ℝ → ℝ → ℝ) => ∑ n ∈ F N, W (d (n^2+1) + 0) (Q (d (n^2+1)) (0)); let Q := fun t : ℝ => (2-t)*(3-t)/6; ∃ K : ℕ, ∀ N : ℕ, K ≤ N → ((F N).card : ℝ) ≤ 100*S N (fun x _ => Q x)",
+  "plain_statement": {
+    "zh": "对满足 N < n ≤ 2N 的偶数 n，若 n²+1 为 6-rough，则加权二阶矩满足 S ≥ card F / 100（ntq-quad-fixed 的第二合取项）。",
+    "en": "For even n with N < n ≤ 2N and n²+1 6-rough, the weighted second moment satisfies S ≥ card F / 100 (second conjunct of ntq-quad-fixed)."
+  },
+  "brief": {
+    "zh": "用 NtqQuadBridge 与 Ntq* 组合层。",
+    "en": "Use NtqQuadBridge and the Ntq* layer."
+  },
+  "program": "correlation",
+  "imports": [
+    "Conjectures.Goldbach.NtqQuadBridge",
+    "Conjectures.Goldbach.NtqGain"
+  ],
+  "parallel": true,
+  "track": "rough-pair-parity",
+  "role": "lemma",
+  "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Price/Sums.lean"
+}

@@ -30851,6 +30851,107 @@
       "route_source": "rough-fifth-parity"
     },
     {
+      "id": "L-goldbach-ntq-gold-fixed-count",
+      "statement": "let d := fun m : ℕ => m.primeFactorsList.length - 1; let W := fun (t : ℕ) (u : ℝ) => (1-(t:ℝ))*u^2; let R := fun m : ℕ => 1 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m → m < p^6; let F := fun N : ℕ => ((Finset.Icc 1 N).filter (fun n => N ≤ 3*n ∧ 3*n ≤ 2*N)).filter (fun n => R (n) ∧ R (N-n)); ∃ K : ℕ, ∀ N : ℕ, K ≤ N → Even N → 0 < (F N).card",
+      "plain_statement": {
+        "zh": "充分大的偶数 N 在中三分区间内至少有一对 6-rough 数 n、N−n。",
+        "en": "Every sufficiently large even N has at least one pair of 6-rough numbers n and N−n in the middle third."
+      },
+      "brief": {
+        "zh": "ntq-gold-fixed 的『非空』部分。可用 main 上的 NtqGoldBridge/NtqSupport/NtqDetect；目标是存在性，随后再证加权二阶矩。",
+        "en": "The non-emptiness half of ntq-gold-fixed; use NtqGoldBridge/NtqSupport/NtqDetect from main, then proceed to the weighted moment."
+      },
+      "program": "correlation",
+      "imports": [
+        "Conjectures.Goldbach.NtqGoldBridge",
+        "Conjectures.Goldbach.NtqSupport",
+        "Conjectures.Goldbach.NtqDetect"
+      ],
+      "parallel": true,
+      "track": "rough-pair-parity",
+      "role": "lemma",
+      "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Price/Sums.lean",
+      "file": "lean/Conjectures/Goldbach/NtqGoldFixedCount.lean",
+      "module": "Conjectures.Goldbach.NtqGoldFixedCount",
+      "route_source": "rough-pair-parity"
+    },
+    {
+      "id": "L-goldbach-ntq-gold-fixed-weight",
+      "statement": "let d := fun m : ℕ => m.primeFactorsList.length - 1; let W := fun (t : ℕ) (u : ℝ) => (1-(t:ℝ))*u^2; let R := fun m : ℕ => 1 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m → m < p^6; let F := fun N : ℕ => ((Finset.Icc 1 N).filter (fun n => N ≤ 3*n ∧ 3*n ≤ 2*N)).filter (fun n => R (n) ∧ R (N-n)); let S := fun (N : ℕ) (Q : ℝ → ℝ → ℝ) => ∑ n ∈ F N, W (d (n) + d (N-n)) (Q (d (n)) (d (N-n))); let Q := fun t : ℝ => (2-t)*(3-t)/6; ∃ K : ℕ, ∀ N : ℕ, K ≤ N → Even N → ((F N).card : ℝ) ≤ 100*S N (fun x y => Q x * Q y)",
+      "plain_statement": {
+        "zh": "同一 rough 对的加权二阶矩下界：S ≥ card F / 100（ntq-gold-fixed 的第二个合取项）。",
+        "en": "The weighted second-moment lower bound for the same rough pairs: S ≥ card F / 100 (second conjunct of ntq-gold-fixed)."
+      },
+      "brief": {
+        "zh": "用 NtqGain/NtqStability/NtqPair/NtqMinor/NtqMoments 等已合并的组合层。",
+        "en": "Use the merged NtqGain/NtqStability/NtqPair/NtqMinor/NtqMoments layer."
+      },
+      "program": "correlation",
+      "imports": [
+        "Conjectures.Goldbach.NtqGain",
+        "Conjectures.Goldbach.NtqStability",
+        "Conjectures.Goldbach.NtqPair",
+        "Conjectures.Goldbach.NtqMinor",
+        "Conjectures.Goldbach.NtqMoments"
+      ],
+      "parallel": true,
+      "track": "rough-pair-parity",
+      "role": "lemma",
+      "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Price/Sums.lean",
+      "file": "lean/Conjectures/Goldbach/NtqGoldFixedWeight.lean",
+      "module": "Conjectures.Goldbach.NtqGoldFixedWeight",
+      "route_source": "rough-pair-parity"
+    },
+    {
+      "id": "L-goldbach-ntq-leg-fixed-weight",
+      "statement": "let d := fun m : ℕ => m.primeFactorsList.length - 1; let W := fun (t : ℕ) (u : ℝ) => (1-(t:ℝ))*u^2; let R := fun m : ℕ => 1 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m → m < p^6; let F := fun N : ℕ => (Finset.Ioo (N^2) ((N+1)^2)).filter (fun n => R (n)); let S := fun (N : ℕ) (Q : ℝ → ℝ → ℝ) => ∑ n ∈ F N, W (d (n) + 0) (Q (d (n)) (0)); let Q := fun t : ℝ => (2-t)*(3-t)/6; ∃ K : ℕ, ∀ N : ℕ, K ≤ N → ((F N).card : ℝ) ≤ 100*S N (fun x _ => Q x)",
+      "plain_statement": {
+        "zh": "正方形区间 (N²,(N+1)²) 内 6-rough 数的加权二阶矩下界：S ≥ card F / 100（ntq-leg-fixed 的第二合取项）。",
+        "en": "The weighted second-moment lower bound inside the square interval (N²,(N+1)²): S ≥ card F / 100 (second conjunct of ntq-leg-fixed)."
+      },
+      "brief": {
+        "zh": "用 NtqLegBridge 与 Ntq* 组合层。",
+        "en": "Use NtqLegBridge and the Ntq* layer."
+      },
+      "program": "correlation",
+      "imports": [
+        "Conjectures.Goldbach.NtqLegBridge",
+        "Conjectures.Goldbach.NtqGain",
+        "Conjectures.Goldbach.NtqPair"
+      ],
+      "parallel": true,
+      "track": "rough-pair-parity",
+      "role": "lemma",
+      "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Price/Sums.lean",
+      "file": "lean/Conjectures/Goldbach/NtqLegFixedWeight.lean",
+      "module": "Conjectures.Goldbach.NtqLegFixedWeight",
+      "route_source": "rough-pair-parity"
+    },
+    {
+      "id": "L-goldbach-ntq-quad-fixed-weight",
+      "statement": "let d := fun m : ℕ => m.primeFactorsList.length - 1; let W := fun (t : ℕ) (u : ℝ) => (1-(t:ℝ))*u^2; let R := fun m : ℕ => 1 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m → m < p^6; let F := fun N : ℕ => ((Finset.Ioc N (2*N)).filter (fun n => Even n)).filter (fun n => R (n^2+1)); let S := fun (N : ℕ) (Q : ℝ → ℝ → ℝ) => ∑ n ∈ F N, W (d (n^2+1) + 0) (Q (d (n^2+1)) (0)); let Q := fun t : ℝ => (2-t)*(3-t)/6; ∃ K : ℕ, ∀ N : ℕ, K ≤ N → ((F N).card : ℝ) ≤ 100*S N (fun x _ => Q x)",
+      "plain_statement": {
+        "zh": "对满足 N < n ≤ 2N 的偶数 n，若 n²+1 为 6-rough，则加权二阶矩满足 S ≥ card F / 100（ntq-quad-fixed 的第二合取项）。",
+        "en": "For even n with N < n ≤ 2N and n²+1 6-rough, the weighted second moment satisfies S ≥ card F / 100 (second conjunct of ntq-quad-fixed)."
+      },
+      "brief": {
+        "zh": "用 NtqQuadBridge 与 Ntq* 组合层。",
+        "en": "Use NtqQuadBridge and the Ntq* layer."
+      },
+      "program": "correlation",
+      "imports": [
+        "Conjectures.Goldbach.NtqQuadBridge",
+        "Conjectures.Goldbach.NtqGain"
+      ],
+      "parallel": true,
+      "track": "rough-pair-parity",
+      "role": "lemma",
+      "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Price/Sums.lean",
+      "file": "lean/Conjectures/Goldbach/NtqQuadFixedWeight.lean",
+      "module": "Conjectures.Goldbach.NtqQuadFixedWeight",
+      "route_source": "rough-pair-parity"
+    },
+    {
       "id": "L-goldbach-selberg-sharp-large-sieve",
       "statement": "let E (x : ℝ) := Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I); ∀ (M N : ℕ) (x : Fin M → ℝ) (δ : ℝ) (a : ℕ → ℂ), 0 < δ → (∀ i j : Fin M, i ≠ j → δ ≤ |x i - x j - ((round (x i - x j) : ℤ) : ℝ)|) → (∑ i : Fin M, ‖∑ k ∈ Finset.range (N + 1), a k * E ((k : ℝ) * x i)‖ ^ 2) ≤ ((N : ℝ) + max 1 (2 / δ)) * ∑ k ∈ Finset.range (N + 1), ‖a k‖ ^ 2",
       "plain_statement": {
@@ -33780,6 +33881,21 @@
         "arc-budget"
       ],
       "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "rough-pair-parity",
+      "title": {
+        "zh": "rough 对的计数与加权二阶矩",
+        "en": "Rough-pair counts and weighted second moments"
+      },
+      "description": {
+        "zh": "ntq-* 家族解析内核的拆分：rough 对计数（非空）与加权二阶矩（fixed 版）。依赖 main 上已有 Ntq* 桥与组合层。",
+        "en": "Split of the ntq-* analytic core: rough-pair nonemptiness and the weighted second-moment inequalities. Depends on the existing Ntq* bridges and combinatorial layer on main."
+      },
+      "feeds": [
+        "explicit-sieve-analytic-inputs"
+      ],
+      "route_source": "rough-pair-parity"
     },
     {
       "id": "selberg-large-sieve-and-power-saving",

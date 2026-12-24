@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-ntq-leg-fixed-weight",
+  "statement": "let d := fun m : ℕ => m.primeFactorsList.length - 1; let W := fun (t : ℕ) (u : ℝ) => (1-(t:ℝ))*u^2; let R := fun m : ℕ => 1 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m → m < p^6; let F := fun N : ℕ => (Finset.Ioo (N^2) ((N+1)^2)).filter (fun n => R (n)); let S := fun (N : ℕ) (Q : ℝ → ℝ → ℝ) => ∑ n ∈ F N, W (d (n) + 0) (Q (d (n)) (0)); let Q := fun t : ℝ => (2-t)*(3-t)/6; ∃ K : ℕ, ∀ N : ℕ, K ≤ N → ((F N).card : ℝ) ≤ 100*S N (fun x _ => Q x)",
+  "plain_statement": {
+    "zh": "正方形区间 (N²,(N+1)²) 内 6-rough 数的加权二阶矩下界：S ≥ card F / 100（ntq-leg-fixed 的第二合取项）。",
+    "en": "The weighted second-moment lower bound inside the square interval (N²,(N+1)²): S ≥ card F / 100 (second conjunct of ntq-leg-fixed)."
+  },
+  "brief": {
+    "zh": "用 NtqLegBridge 与 Ntq* 组合层。",
+    "en": "Use NtqLegBridge and the Ntq* layer."
+  },
+  "program": "correlation",
+  "imports": [
+    "Conjectures.Goldbach.NtqLegBridge",
+    "Conjectures.Goldbach.NtqGain",
+    "Conjectures.Goldbach.NtqPair"
+  ],
+  "parallel": true,
+  "track": "rough-pair-parity",
+  "role": "lemma",
+  "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Price/Sums.lean"
+}
