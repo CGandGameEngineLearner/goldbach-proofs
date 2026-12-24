@@ -1,0 +1,18 @@
+{
+  "id": "L-no-three-in-line-all-periods",
+  "statement": "∀ (n : ℕ) (S : Finset (ℕ × ℕ)),\n  5 ≤ n →\n  (∀ u ∈ S, u.1 < n ∧ u.2 < n) →\n  S.card = 2 * n →\n  let D := fun a b c : ℕ × ℕ =>\n    ((b.1 : ℤ) - a.1) * ((c.2 : ℤ) - a.2) -\n    ((b.2 : ℤ) - a.2) * ((c.1 : ℤ) - a.1)\n  (∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S,\n    a ≠ b → a ≠ c → b ≠ c → D a b c ≠ 0) →\n  ∀ m : ℕ, 3 ≤ m → m ≤ n →\n    let ρ := fun u : ℕ × ℕ => (Nat.mod u.1 m, Nat.mod u.2 m)\n    ∃ a ∈ S, ∃ b ∈ S, ∃ c ∈ S,\n      ρ a ≠ ρ b ∧ ρ a ≠ ρ c ∧ ρ b ≠ ρ c ∧\n      D a b c ≠ 0 ∧ (m : ℤ) ∣ D a b c",
+  "plain_statement": {
+    "zh": "设 n≥5，S 是 {0,…,n−1}² 中的 2n 个点，任意三个不同点在整数平面上不共线。能否证明对每个整数 m 满足 3≤m≤n，都存在 S 中三点，它们的坐标逐项模 m 后两两不同，且三点行列式是 m 的非零倍数？",
+    "en": "Let n≥5 and let S consist of 2n points in {0,…,n−1}² with no three collinear over the integers. For every integer m with 3≤m≤n, must S contain three points whose coordinate pairs are pairwise distinct modulo m and whose integer determinant is a nonzero multiple of m?"
+  },
+  "brief": {
+    "zh": "三点行列式为 det(B−A,C−A)。三点可以随 m 改变。允许合数，也不要求 m 整除 n。模冲突只按行列式整除定义。若命题成立，则任意满额解在每个这样的周期下都要处理跨三个余数位置的模冲突。参见《Polynomial obstructions and sharp prime-square capacities for periodic grid supports》第 7 节。",
+    "en": "Use det(B−A,C−A). The triple may depend on m. Composite moduli are allowed and m need not divide n. The modular condition means divisibility of the determinant. A positive answer would force every saturated configuration to deal with such conflicts between three distinct residue classes at each of these periods. See Section 7 of Polynomial obstructions and sharp prime-square capacities for periodic grid supports."
+  },
+  "source": "https://rstation.ai/problems/no_three_in_line/papers/9",
+  "program": "correlation",
+  "imports": [],
+  "depends_on": [],
+  "parallel": true,
+  "challenge_only": true
+}
