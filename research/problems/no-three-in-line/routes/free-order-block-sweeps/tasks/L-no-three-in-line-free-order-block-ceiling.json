@@ -1,0 +1,18 @@
+{
+  "id": "L-no-three-in-line-free-order-block-ceiling",
+  "statement": "∀ m : ℕ, 0 < m → ∀ W : ℕ → ℕ → ℝ,\n  (∀ i < m, ∀ j < m, 0 ≤ W i j) →\n  (∀ ε : ℝ, 0 < ε → ∀ K : ℕ, ∃ k : ℕ, 0 < k ∧ K ≤ k ∧\n    let n := m * k\n    let G := (Finset.range n).product (Finset.range n)\n    let w := fun p : ℕ × ℕ => W (p.1 / k) (p.2 / k) / (n : ℝ)\n    let load := fun a b c : ℤ =>\n      ∑ p ∈ G, if a * (p.1 : ℤ) + b * (p.2 : ℤ) = c then w p else 0\n    let col := fun p q r : ℕ × ℕ =>\n      ((q.1 : ℤ) - p.1) * ((r.2 : ℤ) - p.2) =\n      ((q.2 : ℤ) - p.2) * ((r.1 : ℤ) - p.1)\n    (∀ c : ℤ, load 1 0 c ≤ 2 + ε ∧ load 0 1 c ≤ 2 + ε ∧\n      load 1 1 c ≤ 2 + ε ∧ load 1 (-1) c ≤ 2 + ε) ∧\n    ∃ t : ℕ × ℕ → ℕ, Set.InjOn t (↑G : Set (ℕ × ℕ)) ∧\n      ∀ p ∈ G, 0 < w p →\n        (∑ q ∈ G, ∑ r ∈ G,\n          if t q < t r ∧ t r < t p ∧ col p q r then w q * w r else 0)\n        ≤ (1 + ε) * Real.log (n : ℝ)) →\n  200 * (∑ i ∈ Finset.range m, ∑ j ∈ Finset.range m, W i j) < 359 * (m : ℝ)^2",
+  "plain_statement": {
+    "zh": "固定任意非负 m×m 实数表。对每个 ε>0，若有任意大的正整数 k，使 n=mk 的放大网格上每行、每列及两种对角线方向的每条线负载都至多 2+ε，且存在一种顺序使每个正权重点的先行共线点对风险至多 (1+ε) log n，能否证明原表平均值严格小于 1.795？",
+    "en": "Fix any nonnegative real m×m table. Suppose that for every ε>0 and arbitrarily large positive integers k, the enlarged grid of side n=mk has load at most 2+ε on each row, column and diagonal of either slope ±1, and admits an order with earlier-pair risk at most (1+ε) log n at every positive-weight site. Must the table mean be strictly below 1.795?"
+  },
+  "brief": {
+    "zh": "取 m≥1，在从 0 编号的网格上将每个表项 Wᵢⱼ 放大成 k×k 方块，块内每点权重为 Wᵢⱼ/n。线负载是该线上所有点的权重之和。对点 p，取所有与 p 共线且都先于 p 的互异点对，每对只计一次，风险是这些点对的权重乘积之和。log 为自然对数。表与 m 固定，顺序可随网格改变。参见 Prellberg《A discrete wavefront construction for the no-three-in-line problem》定理 2。本题只考察上述扫描条件能容许的权重，不限制任意无三点共线点集的大小。",
+    "en": "Let m≥1. Index the grid from zero and replace entry Wᵢⱼ by a k×k block with site weight Wᵢⱼ/n. Load is the sum of weights on a line. At p, sum the products of weights over unordered pairs of distinct earlier sites collinear with p. The logarithm is natural. The table and m are fixed, but the order may vary with the grid. See Theorem 2 of Prellberg, A discrete wavefront construction for the no-three-in-line problem. The proposed bound concerns this sweep criterion alone and would leave the extremal size of arbitrary no-three-in-line sets open."
+  },
+  "source": "https://arxiv.org/abs/2612.12629",
+  "program": "correlation",
+  "imports": [],
+  "depends_on": [],
+  "parallel": true,
+  "challenge_only": true
+}
