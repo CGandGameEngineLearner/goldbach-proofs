@@ -5,8 +5,8 @@
     "en": "Unconditional analytic and combinatorial core"
   },
   "description": {
-    "zh": "零 RH/GRH 依赖的 9 道纯 Mathlib 基础引理：Euler–Maclaurin 盘界、本原特征 Gram、Fejér 混合均值、Beurling–Selberg 整函数优控、欧拉除子权、有理弧扭曲权、非本原高斯和分层、同步停止树块代数与 BDH 分组重排。",
-    "en": "Nine unconditional pure-Mathlib lemmas requiring neither RH nor GRH: Euler–Maclaurin disk remainder, primitive character Gram identity, Fejér hybrid identity, Beurling–Selberg entire majorant, Euler divisor weights, rational-arc twisted weights, imprimitive Gauss-sum stratification, synchronized stopping-tree block algebra, and BDH regrouping."
+    "zh": "这一步不假设黎曼猜想，先把所有无条件成立的工具打牢：在 s = 1 附近划出无零点圆盘，建立特征正交与 Fejér 窗均方恒等式，并完成 Beurling–Selberg 整函数优控、欧拉除子权、有理弧扭曲权、高斯和分层、停止树块代数与 BDH 分组重排等 9 道纯 Mathlib 基础引理。",
+    "en": "Unconditional foundations requiring neither RH nor GRH: carve a zero-free disk around s = 1, establish primitive-character Gram and Fejér hybrid mean-square identities, and prove nine pure-Mathlib lemmas covering Beurling–Selberg majorants, Euler divisor weights, rational-arc weights, Gauss-sum stratification, stopping-tree algebra, and BDH regrouping."
   },
   "feeds": [
     "02-guinand-weil-explicit",

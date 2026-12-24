@@ -1,12 +1,12 @@
 {
   "id": "02-hecke-oldform-spectral-core",
   "title": {
-    "zh": "Hecke 乘性、旧形式正交与谱迹几何边",
-    "en": "Hecke multiplicativity, oldform orthogonality, and trace-formula geometric bounds"
+    "zh": "从自守谱到筛法误差：Hecke 裂分、旧形式与迹公式",
+    "en": "Automorphic spectrum to sieve errors: Hecke splitting, oldforms, and trace bounds"
   },
   "description": {
-    "zh": "零 RH/GRH 依赖的 4 道核心题：Hecke 乘性裂分与平方恒等式、无平方因子旧形式 Gram 矩阵谱下界、全纯 Petersson 迹公式 Kloosterman 尾项包络，以及互素固定级 Kuznetsov 几何边二阶矩界。",
-    "en": "Four unconditional core tasks: Hecke multiplicative Möbius splitting and squaring, squarefree oldform Gram spectral floor, holomorphic Petersson Kloosterman tail envelope, and the coprime fixed-level Kuznetsov geometric-side second-moment envelope."
+    "zh": "自守形式谱理论把双线性算术误差转化为模形式特征值（Hecke 本征值）的正交分析。这 4 道无条件核心题给出完整谱底座：Hecke 乘性裂分与平方恒等式、无平方因子旧形式 Gram 矩阵谱下界、全纯 Petersson 迹公式 Kloosterman 尾项包络，以及互素固定级 Kuznetsov 几何边二阶矩界。",
+    "en": "Automorphic spectral theory converts bilinear sieve errors into orthogonality of Hecke eigenvalues. These four unconditional tasks establish the spectral backbone: Hecke multiplicative Möbius splitting and squaring, squarefree oldform Gram spectral floors, holomorphic Petersson Kloosterman tail envelopes, and coprime fixed-level Kuznetsov geometric second-moment bounds."
   },
   "feeds": [
     "03-smooth-dispersion-and-zarith"

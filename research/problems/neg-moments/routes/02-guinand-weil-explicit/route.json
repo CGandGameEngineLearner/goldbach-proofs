@@ -1,12 +1,12 @@
 {
   "id": "02-guinand-weil-explicit",
   "title": {
-    "zh": "显式公式与截断 Perron 底座",
-    "en": "Guinand–Weil explicit inequality and truncated Perron"
+    "zh": "素数与零点的桥梁：显式公式与截断 Perron",
+    "en": "Bridging primes and zeros: Guinand–Weil and truncated Perron"
   },
   "description": {
-    "zh": "截断 Perron 实幂公式（无条件）及 RH/Dirichlet GRH 下 ζ(s) 与非主本原 L(s, χ) 的单位归一化 Guinand–Weil 显式不等式。",
-    "en": "Unconditional truncated Perron formula for generalized Möbius sums and unit-normalized Guinand–Weil explicit inequalities for ζ(s) under RH and primitive L(s, χ) under Dirichlet GRH."
+    "zh": "把整数求和翻译成复平面上的 ζ 与 L 函数积分，再把「L 函数有多小」转化为对其素数和的精确控制：包含无条件广义莫比乌斯截断 Perron 公式，以及 RH / Dirichlet GRH 下 ζ(s) 与本原 L(s, χ) 的单位归一化 Guinand–Weil 显式不等式。",
+    "en": "Translate arithmetic sums into complex-plane integrals and bound small values of ζ and L(s, χ) by short prime sums: the unconditional truncated Perron formula for generalized Möbius functions, together with unit-normalized Guinand–Weil explicit inequalities under RH and Dirichlet GRH."
   },
   "feeds": [
     "03-stopping-tree-moments",
