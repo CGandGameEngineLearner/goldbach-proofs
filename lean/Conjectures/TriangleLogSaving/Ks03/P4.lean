@@ -1,0 +1,8 @@
+import Mathlib
+import Conjectures.TriangleLogSaving.Ks03.P0
+
+namespace InteriorRank
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 112000000 in
+lemma packed4 : run 4 1 = true := by decide +kernel
+end InteriorRank
