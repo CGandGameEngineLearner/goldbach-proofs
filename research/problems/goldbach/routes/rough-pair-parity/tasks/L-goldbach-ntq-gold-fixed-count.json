@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-ntq-gold-fixed-count",
+  "statement": "let d := fun m : ℕ => m.primeFactorsList.length - 1; let W := fun (t : ℕ) (u : ℝ) => (1-(t:ℝ))*u^2; let R := fun m : ℕ => 1 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m → m < p^6; let F := fun N : ℕ => ((Finset.Icc 1 N).filter (fun n => N ≤ 3*n ∧ 3*n ≤ 2*N)).filter (fun n => R (n) ∧ R (N-n)); ∃ K : ℕ, ∀ N : ℕ, K ≤ N → Even N → 0 < (F N).card",
+  "plain_statement": {
+    "zh": "充分大的偶数 N 在中三分区间内至少有一对 6-rough 数 n、N−n。",
+    "en": "Every sufficiently large even N has at least one pair of 6-rough numbers n and N−n in the middle third."
+  },
+  "brief": {
+    "zh": "ntq-gold-fixed 的『非空』部分。可用 main 上的 NtqGoldBridge/NtqSupport/NtqDetect；目标是存在性，随后再证加权二阶矩。",
+    "en": "The non-emptiness half of ntq-gold-fixed; use NtqGoldBridge/NtqSupport/NtqDetect from main, then proceed to the weighted moment."
+  },
+  "program": "correlation",
+  "imports": [
+    "Conjectures.Goldbach.NtqGoldBridge",
+    "Conjectures.Goldbach.NtqSupport",
+    "Conjectures.Goldbach.NtqDetect"
+  ],
+  "parallel": true,
+  "track": "rough-pair-parity",
+  "role": "lemma",
+  "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Price/Sums.lean"
+}
