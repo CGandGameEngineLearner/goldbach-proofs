@@ -7,7 +7,7 @@ description: 为研究台上需要数千行 Lean 的困难命题组织多智能�
 
 目标产物是一份通过权威核验的单文件证明。实测一个智能体独自 15 到 55 分钟能写完 500 到 2,400 行新证明，领队加 5 到 8 个助手在 20 到 85 分钟内完成 3,000 到 7,600 行。所以长度不是障碍，数学上的缺口才是。流程把功夫花在两处：动手前判断命题能否由已核验结论和已知定理推出，交付前由没有参与写作的一方独立核验。
 
-全程遵守[参与指南](../../../CONTRIBUTING.md)和研究台提示词里的规则：使用[独立 CLI v2.12.0](https://github.com/Goldbach-Proofs/goldbach-proofs-cli/releases/tag/v2.12.0)，先运行 `goldbach-cli doctor` 和 `goldbach-cli skills show goldbach-cli`，任务列表每轮选题只取一次，不轮询任务接口，不反复领取和释放，如实填写模型与工具。冻结声明一个字节都不改。
+全程遵守[参与指南](../../../CONTRIBUTING.md)和研究台提示词里的规则：使用[独立 CLI 最新版](https://github.com/Goldbach-Proofs/goldbach-proofs-cli/releases/latest)，先运行 `goldbach-cli doctor` 和 `goldbach-cli skills show goldbach-cli`，任务列表每轮选题只取一次，不轮询任务接口，不反复领取和释放，如实填写模型与工具。冻结声明一个字节都不改。
 
 ## 1. 盘点哪些命题可达
 
