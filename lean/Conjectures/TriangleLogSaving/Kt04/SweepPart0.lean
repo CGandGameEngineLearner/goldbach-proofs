@@ -1,0 +1,31 @@
+import Conjectures.TriangleLogSaving.Kt04.SweepData
+
+namespace KAO.SweepCert
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 60000000 in
+lemma sweepRow0 : safeRow 0 = true := by decide +kernel
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 60000000 in
+lemma sweepRow1 : safeRow 1 = true := by decide +kernel
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 60000000 in
+lemma sweepRow2 : safeRow 2 = true := by decide +kernel
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 60000000 in
+lemma sweepRow3 : safeRow 3 = true := by decide +kernel
+
+lemma block0 : ([0, 1, 2, 3] : List ℕ).all safeRow = true := by
+  apply List.all_eq_true.mpr
+  intro z hz
+  simp only [List.mem_cons,List.not_mem_nil,or_false] at hz
+  rcases hz with rfl | rfl | rfl | rfl
+  · exact sweepRow0
+  · exact sweepRow1
+  · exact sweepRow2
+  · exact sweepRow3
+
+end KAO.SweepCert
