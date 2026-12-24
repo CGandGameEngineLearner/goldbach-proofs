@@ -1,0 +1,214 @@
+import Mathlib
+import Conjectures.CenterManuscripts.MazurTateThirtyFiveObstruction.D00
+import Conjectures.CenterManuscripts.MazurTateThirtyFiveObstruction.D01
+import Conjectures.CenterManuscripts.MazurTateThirtyFiveObstruction.D40
+import Conjectures.CenterManuscripts.MazurTateThirtyFiveObstruction.D41
+
+/-
+Copyright (c) 2026 Vasily Ilin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Vasily Ilin
+-/
+/- Adapted from Vilin97/MazurTheorem at
+   9327963d4ec14fba49c7b14b004fd00707ffc2e9.
+   Source MazurTorsion/NumberTheory/OrderThirtyFiveRankBoundary.lean
+   Apache 2.0 https://www.apache.org/licenses/LICENSE-2.0
+   This port changes imports, expands local abbreviations and adapts proofs
+   and names to version 4.36. Original EllipticCurves material from Michael
+   Stoll at 3f8c39c0fc4c0fd0a40e693aa2a9bbda08d9ee1f on GitHub.
+-/
+
+open WeierstrassCurve
+
+namespace MazurTorsion.OrderThirtyFive
+
+open WeierstrassCurve.Affine
+
+def normalizedThreeRange : AddSubgroup threeTorsionCurve.toAffine.Point :=
+  (nsmulAddMonoidHom
+    (α := threeTorsionCurve.toAffine.Point) 3).range
+
+theorem mem_normalizedThreeRange_iff_exists_candidateComposite
+    (P : threeTorsionCurve.toAffine.Point) :
+    P ∈ normalizedThreeRange ↔
+      ∃ Q : threeTorsionCurve.toAffine.Point,
+        P = veluThreeDualCandidatePointFun
+          (veluThreeCandidatePointFun Q) := by
+  constructor
+  · rintro ⟨Q, hQ⟩
+    refine ⟨Q, ?_⟩
+    rw [veluThreeDualCandidatePointFun_candidate]
+    exact hQ.symm
+  · rintro ⟨Q, rfl⟩
+    refine ⟨Q, ?_⟩
+    exact (veluThreeDualCandidatePointFun_candidate Q).symm
+
+def normalizedThreeRepresentative (i : Fin 3) :
+    threeTorsionCurve.toAffine.Point :=
+  i.val • threeTorsionOrigin
+
+def ThreeCosetBound : Prop :=
+  ∀ P : threeTorsionCurve.toAffine.Point,
+    ∃ i : Fin 3, ∃ Q : threeTorsionCurve.toAffine.Point,
+      P = normalizedThreeRepresentative i + (3 : ℕ) • Q
+
+def optimalQuotientModelThreeRange :
+    AddSubgroup optimalQuotientModel.toAffine.Point :=
+  (nsmulAddMonoidHom
+    (α := optimalQuotientModel.toAffine.Point) 3).range
+
+def optimalQuotientModelThreeRepresentative (i : Fin 3) :
+    optimalQuotientModel.toAffine.Point :=
+  i.val • modelThreeTorsion
+
+private theorem optimalQuotientModel_cosets_of_normalized
+    (hcosets : ThreeCosetBound) :
+    ∀ P : optimalQuotientModel.toAffine.Point,
+      ∃ i : Fin 3, ∃ Q : optimalQuotientModel.toAffine.Point,
+        P = optimalQuotientModelThreeRepresentative i + (3 : ℕ) • Q := by
+  intro P
+  obtain ⟨i, Q, hQ⟩ := hcosets (threeTorsionEquiv.symm P)
+  refine ⟨i, threeTorsionEquiv Q, ?_⟩
+  calc
+    P = threeTorsionEquiv (threeTorsionEquiv.symm P) := by
+      rw [threeTorsionEquiv.apply_symm_apply]
+    _ = threeTorsionEquiv
+          (normalizedThreeRepresentative i + (3 : ℕ) • Q) := by
+      rw [hQ]
+    _ = optimalQuotientModelThreeRepresentative i +
+          (3 : ℕ) • threeTorsionEquiv Q := by
+      simp only [map_add, map_nsmul, normalizedThreeRepresentative,
+        optimalQuotientModelThreeRepresentative,
+        threeTorsionEquiv_origin]
+
+theorem optimalQuotientModel_three_quotient_surjective
+    (hcosets : ThreeCosetBound) :
+    Function.Surjective
+      (fun i : Fin 3 ↦
+        QuotientAddGroup.mk' optimalQuotientModelThreeRange
+          (optimalQuotientModelThreeRepresentative i)) := by
+  intro c
+  obtain ⟨P, rfl⟩ :=
+    QuotientAddGroup.mk'_surjective optimalQuotientModelThreeRange c
+  obtain ⟨i, Q, hP⟩ :=
+    optimalQuotientModel_cosets_of_normalized hcosets P
+  refine ⟨i, (QuotientAddGroup.mk'_eq_mk'
+    optimalQuotientModelThreeRange).mpr ?_⟩
+  refine ⟨(3 : ℕ) • Q, ⟨Q, rfl⟩, ?_⟩
+  exact hP.symm
+
+theorem optimalQuotientModel_three_finiteIndex_of_cosetBound
+    (hcosets : ThreeCosetBound) :
+    optimalQuotientModelThreeRange.FiniteIndex := by
+  letI : Finite
+      (optimalQuotientModel.toAffine.Point ⧸
+        optimalQuotientModelThreeRange) :=
+    Finite.of_surjective _
+      (optimalQuotientModel_three_quotient_surjective hcosets)
+  exact AddSubgroup.finiteIndex_of_finite_quotient
+
+theorem optimalQuotientModel_point_fg_of_cosetBound
+    (hcosets : ThreeCosetBound) :
+    AddGroup.FG optimalQuotientModel.toAffine.Point :=
+  WeierstrassCurve.Affine.fg_point_of_finiteIndex_three
+    optimalQuotientModel
+    (optimalQuotientModel_three_finiteIndex_of_cosetBound hcosets)
+
+theorem optimalQuotientModel_three_index_le_three_of_cosetBound
+    (hcosets : ThreeCosetBound) :
+    optimalQuotientModelThreeRange.index ≤ 3 := by
+  letI : Finite
+      (optimalQuotientModel.toAffine.Point ⧸
+        optimalQuotientModelThreeRange) :=
+    Finite.of_surjective _
+      (optimalQuotientModel_three_quotient_surjective hcosets)
+  rw [AddSubgroup.index_eq_card]
+  exact
+    (Nat.card_le_card_of_surjective _
+      (optimalQuotientModel_three_quotient_surjective hcosets)).trans_eq
+        (by simp)
+
+private theorem optimalQuotientModel_three_nsmul_of_torsion
+    (P : AddCommGroup.torsion optimalQuotientModel.toAffine.Point) :
+    (3 : ℕ) • (P : optimalQuotientModel.toAffine.Point) = 0 := by
+  obtain ⟨z, rfl⟩ := optimalQuotientModelTorsionEquiv.surjective P
+  change
+    (((3 : ℕ) •
+        (optimalQuotientModelTorsionEquiv z :
+          AddCommGroup.torsion optimalQuotientModel.toAffine.Point) :
+      AddCommGroup.torsion optimalQuotientModel.toAffine.Point) :
+        optimalQuotientModel.toAffine.Point) = 0
+  rw [← map_nsmul]
+  have hz : (3 : ℕ) • z = 0 := by
+    calc
+      (3 : ℕ) • z = (3 : ZMod 3) • z :=
+        (Nat.cast_smul_eq_nsmul (ZMod 3) 3 z).symm
+      _ = 0 := by
+        rw [show (3 : ZMod 3) = 0 by decide, zero_smul]
+  rw [hz, map_zero]
+  rfl
+
+noncomputable def optimalQuotientModelTorsionEquivThreeKernel :
+    AddCommGroup.torsion optimalQuotientModel.toAffine.Point ≃+
+      (nsmulAddMonoidHom
+        (α := optimalQuotientModel.toAffine.Point) 3).ker where
+  toFun P := ⟨P, optimalQuotientModel_three_nsmul_of_torsion P⟩
+  invFun P :=
+    ⟨P, isOfFinAddOrder_iff_nsmul_eq_zero.mpr
+      ⟨3, by norm_num, P.property⟩⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_add' _ _ := rfl
+
+theorem optimalQuotientModel_threeKernel_card :
+    Nat.card
+      (nsmulAddMonoidHom
+        (α := optimalQuotientModel.toAffine.Point) 3).ker = 3 := by
+  rw [← Nat.card_congr
+    optimalQuotientModelTorsionEquivThreeKernel.toEquiv]
+  exact optimalQuotientModel_torsion_card_eq_three
+
+theorem optimalQuotientModel_point_rank_zero_of_cosetBound
+    (hcosets : ThreeCosetBound) :
+    Module.finrank ℤ optimalQuotientModel.toAffine.Point = 0 := by
+  letI : AddGroup.FG optimalQuotientModel.toAffine.Point :=
+    optimalQuotientModel_point_fg_of_cosetBound hcosets
+  have hformula :=
+    AddSubgroup.index_range_nsmul_of_fg
+      optimalQuotientModel.toAffine.Point
+      (by norm_num : (3 : ℕ) ≠ 0)
+  change
+    optimalQuotientModelThreeRange.index =
+      3 ^ Module.finrank ℤ optimalQuotientModel.toAffine.Point *
+        Nat.card
+          (nsmulAddMonoidHom
+            (α := optimalQuotientModel.toAffine.Point) 3).ker at hformula
+  rw [optimalQuotientModel_threeKernel_card] at hformula
+  have hindex : optimalQuotientModelThreeRange.index ≤ 3 :=
+    optimalQuotientModel_three_index_le_three_of_cosetBound hcosets
+  have hpow :
+      3 ^ Module.finrank ℤ optimalQuotientModel.toAffine.Point ≤ 1 := by
+    omega
+  have hpowequal :
+      3 ^ Module.finrank ℤ optimalQuotientModel.toAffine.Point = 1 :=
+    le_antisymm hpow (Nat.one_le_pow _ _ (by norm_num))
+  simpa using hpowequal
+
+theorem optimalQuotientModel_point_finite_of_cosetBound
+    (hcosets : ThreeCosetBound) :
+    Finite optimalQuotientModel.toAffine.Point := by
+  letI : AddGroup.FG optimalQuotientModel.toAffine.Point :=
+    optimalQuotientModel_point_fg_of_cosetBound hcosets
+  letI : Module.Finite ℤ optimalQuotientModel.toAffine.Point :=
+    Module.Finite.iff_addGroup_fg.mpr
+      (optimalQuotientModel_point_fg_of_cosetBound hcosets)
+  have hmoduleTorsion :
+      Module.IsTorsion ℤ optimalQuotientModel.toAffine.Point :=
+    (Module.finrank_eq_zero_iff_isTorsion (R := ℤ)).mp
+      (optimalQuotientModel_point_rank_zero_of_cosetBound hcosets)
+  exact
+    AddCommGroup.finite_of_fg_torsion
+      optimalQuotientModel.toAffine.Point
+      (AddMonoid.isTorsion_iff_isTorsion_int.mpr hmoduleTorsion)
+
+end MazurTorsion.OrderThirtyFive
