@@ -5,8 +5,8 @@
     "en": "Rough-pair counts and weighted second moments"
   },
   "description": {
-    "zh": "ntq-* 家族解析内核的拆分：rough 对计数（非空）与加权二阶矩（fixed 版），以及 leg-adapt 的正性。依赖 main 上已有 Ntq* 桥与组合层。",
-    "en": "Split of the ntq-* analytic core: rough-pair nonemptiness and the weighted second-moment inequalities, plus the adapt positivity statement."
+    "zh": "ntq-* 家族解析内核的拆分：rough 对计数（非空）与加权二阶矩（fixed 版）。依赖 main 上已有 Ntq* 桥与组合层。",
+    "en": "Split of the ntq-* analytic core: rough-pair nonemptiness and the weighted second-moment inequalities. Depends on the existing Ntq* bridges and combinatorial layer on main."
   },
   "feeds": [
     "explicit-sieve-analytic-inputs"

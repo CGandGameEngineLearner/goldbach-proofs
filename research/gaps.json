@@ -30605,8 +30605,8 @@
       "track": "rough-pair-parity",
       "role": "lemma",
       "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Price/Sums.lean",
-      "module": "Conjectures.Goldbach.NtqGoldFixedCount",
       "file": "lean/Conjectures/Goldbach/NtqGoldFixedCount.lean",
+      "module": "Conjectures.Goldbach.NtqGoldFixedCount",
       "route_source": "rough-pair-parity"
     },
     {
@@ -30632,8 +30632,8 @@
       "track": "rough-pair-parity",
       "role": "lemma",
       "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Price/Sums.lean",
-      "module": "Conjectures.Goldbach.NtqGoldFixedWeight",
       "file": "lean/Conjectures/Goldbach/NtqGoldFixedWeight.lean",
+      "module": "Conjectures.Goldbach.NtqGoldFixedWeight",
       "route_source": "rough-pair-parity"
     },
     {
@@ -30657,8 +30657,8 @@
       "track": "rough-pair-parity",
       "role": "lemma",
       "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Price/Sums.lean",
-      "module": "Conjectures.Goldbach.NtqLegFixedWeight",
       "file": "lean/Conjectures/Goldbach/NtqLegFixedWeight.lean",
+      "module": "Conjectures.Goldbach.NtqLegFixedWeight",
       "route_source": "rough-pair-parity"
     },
     {
@@ -30681,8 +30681,8 @@
       "track": "rough-pair-parity",
       "role": "lemma",
       "source": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Tensor/Price/Sums.lean",
-      "module": "Conjectures.Goldbach.NtqQuadFixedWeight",
       "file": "lean/Conjectures/Goldbach/NtqQuadFixedWeight.lean",
+      "module": "Conjectures.Goldbach.NtqQuadFixedWeight",
       "route_source": "rough-pair-parity"
     },
     {
@@ -33623,8 +33623,8 @@
         "en": "Rough-pair counts and weighted second moments"
       },
       "description": {
-        "zh": "ntq-* 家族解析内核的拆分：rough 对计数（非空）与加权二阶矩（fixed 版），以及 leg-adapt 的正性。依赖 main 上已有 Ntq* 桥与组合层。",
-        "en": "Split of the ntq-* analytic core: rough-pair nonemptiness and the weighted second-moment inequalities, plus the adapt positivity statement."
+        "zh": "ntq-* 家族解析内核的拆分：rough 对计数（非空）与加权二阶矩（fixed 版）。依赖 main 上已有 Ntq* 桥与组合层。",
+        "en": "Split of the ntq-* analytic core: rough-pair nonemptiness and the weighted second-moment inequalities. Depends on the existing Ntq* bridges and combinatorial layer on main."
       },
       "feeds": [
         "explicit-sieve-analytic-inputs"
