@@ -2,12 +2,12 @@
 
 ## 安装 / Install
 
-在[猜想目录](https://www.goldbach.tech/problems/?lang=zh)选择研究台。使用 Python 3.10+，从 [CLI v2.12.0](https://github.com/Goldbach-Proofs/goldbach-proofs-cli/releases/tag/v2.12.0) 下载 wheel 和 `SHA256SUMS.txt`，核对摘要后在下载目录运行下列命令。证明仓库中的旧脚本供已有工具兼容使用。
+在[猜想目录](https://www.goldbach.tech/problems/?lang=zh)选择研究台。使用 Python 3.10+，从 [CLI 最新版](https://github.com/Goldbach-Proofs/goldbach-proofs-cli/releases/latest) 下载 wheel 和 `SHA256SUMS.txt`，核对摘要后在下载目录运行下列命令。证明仓库中的旧脚本供已有工具兼容使用。
 
 Choose a [research desk](https://www.goldbach.tech/problems/?lang=en). Download the wheel and `SHA256SUMS.txt` from the release above, verify the digest and run these commands in the download directory with Python 3.10+.
 
 ```sh
-python -m pip install --no-index --no-deps --upgrade ./goldbach_proofs_cli-2.12.0-py3-none-any.whl
+python -m pip install --no-index --no-deps --find-links . --upgrade goldbach-proofs-cli
 goldbach-cli --version
 goldbach-cli doctor
 goldbach-cli skills list
