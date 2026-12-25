@@ -1,0 +1,83 @@
+# NYLL
+
+Lean 4 libraries for number theory and arithmetic geometry.
+
+The official NYLL repository publishes completed, verified modules together with
+their dependencies. Further development and unfinished mathematical goals are
+maintained separately in the private development workspace. The scope of each
+published result is given by its precise Lean statement and assumptions.
+
+[Browse the library](https://n-yamaguchi-0729.github.io/NYLL/) · [Source](https://github.com/n-yamaguchi-0729/NYLL)
+
+## Using NYLL
+
+Use [Lean 4.36.0](lean-toolchain) and the Mathlib revision
+pinned in [lake-manifest.json](lake-manifest.json). Add NYLL to your project's
+lakefile.toml:
+
+```toml
+[[require]]
+name = "Nyll"
+git = "https://github.com/n-yamaguchi-0729/NYLL.git"
+rev = "main"
+```
+
+Run `lake update Nyll`, then commit the generated lake-manifest.json to retain
+the resolved revisions. In Lean, use `import Nyll` for the full collection,
+or import the specific modules needed by your proof.
+
+Use NYLL when you need several libraries together. Its standalone distributions
+share the same Lean package name.
+
+To build a checkout of NYLL, run from its root:
+
+```sh
+lake exe cache get
+lake --wfail build +Nyll
+```
+
+On Linux, the full `Nyll` build needs enough virtual memory mappings to load
+its imports. The hosted Lean workflow sets `vm.max_map_count` to at least 262,144.
+
+## Libraries
+
+Follow each repository for its Lean sources, and the library guides for mathematical statements and references.
+
+| Library | Description |
+| --- | --- |
+| [Pro-C Groups](https://github.com/n-yamaguchi-0729/ProCGroups) | Profinite and pro-C groups, free pro-C groups, and completed group algebras. |
+| [Class Field Theory](https://github.com/n-yamaguchi-0729/ClassFieldTheory) | Local fields, number fields and global function fields; reciprocity, norm subgroups and class fields. |
+| [Jannsen–Wingberg presentations](https://github.com/n-yamaguchi-0729/JannsenWingberg) | The absolute Galois group of a finite extension of $\mathbf Q_p$ for odd $p$, with tame and wild relations. |
+| [Sawin's Totally Real Towers](https://github.com/n-yamaguchi-0729/SawinTotallyRealTowers) | Sawin's totally real tower theorem and related results of Martinet and Shafarevich. |
+| [Generalized Jacobians](https://github.com/n-yamaguchi-0729/GeneralizedJacobianVarieties) | Generalized Jacobians over arbitrary fields, with ordinary Jacobians at zero modulus; modulus existence and unique Abel factorization. |
+| [Anabelian Geometry](https://github.com/n-yamaguchi-0729/AnabelianGeometry) | The full affine étale Isom theorem over number fields, mixed and three-step reconstruction over finite fields and fields finitely generated over the rationals, and the pro-ℓ metabelian Isom theorem for punctured genus-zero curves. |
+
+[All source code](https://n-yamaguchi-0729.github.io/NYLL/browse/) includes these
+libraries and the shared foundations in scheme theory, valued fields, Galois
+cohomology, algebraic curves and abelian varieties. The library guides specify
+the proved results and the mathematical goals that remain open.
+
+## AI-written code and verification
+
+All original code developed for NYLL is written by OpenAI Codex. The project
+maintainer sets the mathematical goals and scope and directs the development.
+
+Published source is checked by Lean with errors and warnings treated as failures.
+The Lean workflow records verification for its exact commit. Kernel checking
+validates formal proofs against their encoded statements, definitions and
+assumptions; fidelity to the intended mathematics requires separate review.
+
+Copyright, authorship and license notices for upstream and adapted code are
+preserved in the relevant source files.
+
+## License and attribution
+
+NYLL's original code and documentation are Copyright (c) 2026 Naganori Yamaguchi
+and released under [Apache-2.0](LICENSE), unless a file states otherwise.
+
+External and adapted material retains its source-specific copyright, authorship,
+license and attribution notices. An absent upstream notice does not transfer
+ownership to NYLL. The [pi1 attribution record](Nyll/EtaleFundamentalGroups/Pi1/ATTRIBUTION.md)
+and [pinned source manifest](Nyll/EtaleFundamentalGroups/Pi1/UPSTREAM.json) distinguish
+upstream adaptations from NYLL additions. Anthropic FLT, Mathlib and other external
+source notices remain in their corresponding files and directories.

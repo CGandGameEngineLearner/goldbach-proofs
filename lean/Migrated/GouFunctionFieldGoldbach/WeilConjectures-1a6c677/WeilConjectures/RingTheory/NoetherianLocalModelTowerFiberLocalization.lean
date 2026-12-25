@@ -1,0 +1,141 @@
+/-
+Copyright (c) 2026 Bin Wu. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bin Wu
+-/
+
+module
+
+public import WeilConjectures.RingTheory.NoetherianLocalModelTowerFiberSystem
+public import Mathlib.RingTheory.Localization.Defs
+import Mathlib.RingTheory.Localization.Ideal
+import Mathlib.RingTheory.TensorProduct.Maps
+
+/-! # Localization of the closed-fibre ring transitions
+
+The closed-fibre ring transitions of a Noetherian local model tower are localizations.
+
+## Implementation details
+
+The transition is a quotient of the localization `fibreTransition`; the kernel of
+`T_j → B_j` is contained in the extension of the kernel of the quotient map on the source, so
+`IsLocalization.of_surjective` applies. No flatness is used.
+
+## References
+
+* [Stacks, Tag 00R7] (proof by Noetherian approximation)
+-/
+
+@[expose] public section
+
+universe u v w t
+
+open CategoryTheory CategoryTheory.Limits
+open scoped TensorProduct
+
+namespace Module
+
+/-- The closed-fibre ring transitions `B_i ⊗[A_i] A_j → B_j` of a Noetherian local model tower
+are localizations. -/
+theorem NoetherianLocalModelTower.fiber_localization
+    {R : Type u} {S : Type v} {S' : Type w} {M : Type t}
+    [CommRing R] [CommRing S] [CommRing S'] [IsLocalRing R] [AddCommGroup M]
+    [Algebra R S] [Algebra S S'] [Module S' M] [Module S M]
+    [IsScalarTower S S' M]
+    (X : NoetherianLocalModelTower R S S' M) :
+    letI := X.preorder
+    letI := X.commR
+    letI := X.commS
+    letI := X.localR
+    letI := X.algRS
+    letI := X.addN
+    letI := X.moduleS
+    let A := X.fiberA
+    let B := X.fiberB
+    let φ : ∀ i, A.obj i →+* B.obj i := X.fiberφ
+    (∀ (i j : X.ι) (f : i ⟶ j),
+      letI := (φ i).toAlgebra
+      letI := (A.map f).hom.toAlgebra
+      ∃ (q : B.obj i ⊗[A.obj i] A.obj j →+* B.obj j)
+        (U : Submonoid (B.obj i ⊗[A.obj i] A.obj j)),
+        (∀ (b : B.obj i) (a : A.obj j),
+          q (b ⊗ₜ[A.obj i] a) = (B.map f).hom b * φ j a) ∧
+        (letI := q.toAlgebra; IsLocalization U (B.obj j))) := by
+  let := X.preorder
+  let := X.commR
+  let := X.commS
+  let := X.commT
+  let := X.localR
+  let := X.algRS
+  let := X.algST
+  let := X.algRT
+  let := X.towerRST
+  dsimp only
+  intro i j f
+  let := (X.fiberφ i).toAlgebra
+  let := (X.fiberSMap i j (leOfHom f)).toAlgebra
+  let := (X.fiberφ j).toAlgebra
+  let : Algebra (X.FiberS i) (X.FiberT j) :=
+    ((X.fiberφ j).comp (X.fiberSMap i j (leOfHom f))).toAlgebra
+  let : IsScalarTower (X.FiberS i) (X.FiberS j) (X.FiberT j) :=
+    IsScalarTower.of_algebraMap_eq' rfl
+  let f₁ : X.FiberT i →ₐ[X.FiberS i] X.FiberT j := {
+    __ := X.fiberTMap i j (leOfHom f)
+    commutes' := fun a ↦ RingHom.congr_fun (X.fiber_square i j f) a }
+  let f₂ : X.FiberS j →ₐ[X.FiberS i] X.FiberT j := {
+    __ := X.fiberφ j
+    commutes' := fun _ ↦ rfl }
+  let q := (Algebra.TensorProduct.lift f₁ f₂ (fun _ _ ↦ .all _ _)).toRingHom
+  let : Algebra (X.S₀ i) (X.S₀ j) := (X.smap i j (leOfHom f)).toAlgebra
+  let P := Algebra.TensorProduct.mapRingHom
+    (Ideal.Quotient.mk (X.fiberIdealS i))
+    (Ideal.Quotient.mk (X.fiberIdealT i))
+    (Ideal.Quotient.mk (X.fiberIdealS j)) (by ext; rfl) (by ext; rfl)
+  have hP : Function.Surjective P := by
+    intro x
+    induction x using TensorProduct.inductionOn with
+    | add x y hx hy =>
+      obtain ⟨x, rfl⟩ := hx
+      obtain ⟨y, rfl⟩ := hy
+      exact ⟨x + y, map_add P x y⟩
+    | tmul b a =>
+      obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
+      obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
+      exact ⟨b ⊗ₜ a, Algebra.TensorProduct.mapRingHom_tmul ..⟩
+  obtain ⟨g, U, hg, hloc⟩ := X.fibreTransition i j (leOfHom f)
+  have hsq : (Ideal.Quotient.mk (X.fiberIdealT j)).comp g = q.comp P := by
+    apply RingHom.ext
+    intro x
+    simp only [RingHom.comp_apply]
+    induction x using TensorProduct.inductionOn with
+    | add x y hx hy => simp [hx, hy]
+    | tmul b a => simp [P, q, hg, f₁, f₂, NoetherianLocalModelTower.fiberTMap,
+        NoetherianLocalModelTower.fiberφ]
+  have hg_right : g.comp
+      (Algebra.TensorProduct.includeRight (R := X.S₀ i) (A := X.T₀ i)).toRingHom =
+        algebraMap (X.S₀ j) (X.T₀ j) := by
+    ext a
+    simpa using hg 1 a
+  have hker : (X.fiberIdealS j).map
+      (Algebra.TensorProduct.includeRight (R := X.S₀ i) (A := X.T₀ i)).toRingHom ≤
+        RingHom.ker P := by
+    rw [Ideal.map_le_iff_le_comap]
+    intro a ha
+    simp [RingHom.mem_ker, P, Algebra.TensorProduct.includeRight,
+      Ideal.Quotient.eq_zero_iff_mem.mpr ha]
+  have hIdeal : X.fiberIdealT j = (X.fiberIdealS j).map
+      (algebraMap (X.S₀ j) (X.T₀ j)) := by
+    rw [NoetherianLocalModelTower.fiberIdealT, NoetherianLocalModelTower.fiberIdealS,
+      Ideal.map_map, ← IsScalarTower.algebraMap_eq]
+  let : Algebra (X.T₀ i ⊗[X.S₀ i] X.S₀ j) (X.T₀ j) := g.toAlgebra
+  let : IsLocalization U (X.T₀ j) := hloc
+  refine ⟨q, U.map P, ?_, ?_⟩
+  · intro b a
+    exact Algebra.TensorProduct.lift_tmul f₁ f₂ _ b a
+  · let := q.toAlgebra
+    apply IsLocalization.of_surjective U (X.T₀ j) P hP
+      (Ideal.Quotient.mk (X.fiberIdealT j)) Ideal.Quotient.mk_surjective hsq
+    rw [Ideal.mk_ker, hIdeal, ← hg_right, ← Ideal.map_map]
+    exact Ideal.map_mono hker
+
+end Module

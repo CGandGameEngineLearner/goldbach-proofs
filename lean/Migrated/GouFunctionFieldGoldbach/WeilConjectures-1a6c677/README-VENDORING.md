@@ -1,0 +1,3 @@
+# Public dependency snapshot: WeilConjectures-1a6c677
+
+Upstream: https://github.com/formal-arithmetic-geometry/weil-conjectures/tree/1a6c67780dd0d16ec6fdfc23572ff42a8dcc0d4c. Apache-2.0. The exact selected source modules and relevant public metadata retain their upstream bytes. The source, provenance and module edge manifests document the conservative transitive full-file closure. This is a source-only request, not authorization to import or a kernel-verification result. Original module roots require an approved source root; module relocation requires fresh verification. No challenge, solution, private proof, build artifact or active main-platform Lake/guard modification is included.

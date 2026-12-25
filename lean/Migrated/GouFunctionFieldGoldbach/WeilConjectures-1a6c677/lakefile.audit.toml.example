@@ -1,0 +1,92 @@
+# Example only; not installed or tested. Explicit target builds and complete trust-0/axiom audit are required.
+name = "weilconjectures-1a6c677-isolated-review"
+version = "0.1.0"
+defaultTargets = []
+
+[leanOptions]
+warn.sorry = true
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+backward.isDefEq.respectTransparency = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "Definitions"
+srcDir = "Comparator"
+roots = ["Weil.Definitions"]
+
+[[lean_lib]]
+name = "WeilConjectures"
+roots = [
+  "WeilConjectures.Algebra.Module.PadicTorsionLinear",
+  "WeilConjectures.AlgebraicGeometry.AffineSpaceClosedChart",
+  "WeilConjectures.AlgebraicGeometry.GeometricFrobenius",
+  "WeilConjectures.AlgebraicGeometry.ProEtale.ContinuousSheafPullback",
+  "WeilConjectures.AlgebraicGeometry.ProEtale.EtaleCohomologyComparison",
+  "WeilConjectures.AlgebraicGeometry.ProEtale.ProfiniteCoefficientCohomology",
+  "WeilConjectures.AlgebraicGeometry.ProjectiveSpace.CoordinateCover",
+  "WeilConjectures.AlgebraicGeometry.ProjectiveSpace.Line",
+  "WeilConjectures.CategoryTheory.Abelian.Ext.MapExactFunctorConj",
+  "WeilConjectures.CategoryTheory.DerivedCategory.HomSingleProjective",
+  "WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.HomologyFunctorCoherence",
+  "WeilConjectures.Compactification.Affine",
+  "WeilConjectures.Compactification.NagataCompactification",
+  "WeilConjectures.ConstructibleSheaf.Pullback",
+  "WeilConjectures.ConstructibleSheaf.Restriction",
+  "WeilConjectures.ConstructibleSheaf.SpecializationCriterion",
+  "WeilConjectures.Mathlib.Algebra.Category.Ring.Constructions",
+  "WeilConjectures.Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite",
+  "WeilConjectures.Mathlib.AlgebraicGeometry.PullbackCarrier",
+  "WeilConjectures.Mathlib.AlgebraicGeometry.Sites.EtalePoint",
+  "WeilConjectures.Mathlib.CategoryTheory.Sites.Point.ConstantSheaf",
+  "WeilConjectures.Mathlib.NumberTheory.Padics.Complex",
+  "WeilConjectures.Mathlib.RingTheory.Ideal.HasGoingUp",
+  "WeilConjectures.Mathlib.RingTheory.NoetherNormalization",
+  "WeilConjectures.Mathlib.RingTheory.PowerSeries.Log",
+  "WeilConjectures.Mathlib.Topology.KrullDimension",
+  "WeilConjectures.PointCount",
+  "WeilConjectures.SixFunctors.Etale.BaseChangeTheorems.CospecializationSections",
+  "WeilConjectures.SixFunctors.Etale.BaseChangeTheorems.Proper",
+  "WeilConjectures.SixFunctors.Etale.ConstantCohomologyExtPullback",
+  "WeilConjectures.SixFunctors.Etale.Derived.BaseChangeCube",
+  "WeilConjectures.SixFunctors.Etale.Derived.Exchange",
+  "WeilConjectures.SixFunctors.Etale.Derived.Finiteness.SepClosedPoint",
+  "WeilConjectures.SixFunctors.Etale.Derived.GlobalDuality",
+  "WeilConjectures.SixFunctors.Etale.Derived.Identity",
+  "WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethMap",
+  "WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeShift",
+  "WeilConjectures.SixFunctors.Etale.Derived.LowerShriekComposition",
+  "WeilConjectures.SixFunctors.Etale.Derived.Package",
+  "WeilConjectures.SixFunctors.Etale.Derived.PointUnit",
+  "WeilConjectures.SixFunctors.Etale.Derived.StrictLocalizationPoints",
+  "WeilConjectures.SixFunctors.Etale.Derived.Supports",
+  "WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Comparison",
+  "WeilConjectures.SixFunctors.Etale.Derived.WeilFrobeniusAdjunction",
+  "WeilConjectures.SixFunctors.Etale.Perverse.AffineDirectImage",
+  "WeilConjectures.SixFunctors.Etale.Perverse.Operations",
+  "WeilConjectures.SixFunctors.Etale.SmoothBaseChange.Unbounded",
+  "WeilConjectures.SixFunctors.OpenClosed.Derived",
+  "WeilConjectures.SixFunctors.ProEtale.Adic.AdicConstantHPullback",
+  "WeilConjectures.SixFunctors.ProEtale.Adic.ConstantCohomologyDuality",
+  "WeilConjectures.SixFunctors.ProEtale.Adic.FiniteAdicEtaleEquiv",
+  "WeilConjectures.SixFunctors.ProEtale.Adic.FiniteAdicFrobenius",
+  "WeilConjectures.SixFunctors.ProEtale.Adic.FiniteAdicHFinite",
+  "WeilConjectures.WeilSheaf.CohomologyAdicConstant",
+  "WeilConjectures.WeilSheaf.CohomologyAdicConstantLattice",
+  "WeilConjectures.WeilSheaf.FourierInversion.TensorLisse",
+  "WeilConjectures.WeilSheaf.LissePoincarePairing",
+  "WeilConjectures.WeilSheaf.TateTwistCohomology",
+  "WeilConjectures.WeilSheaf.TraceIsomorphism",
+  "WeilConjectures.ZetaFunction.Rationality",
+  "WeilConjectures.ZetaFunction.TraceFormula",
+  "WeilConjectures.ZetaFunction.Weights",
+  "WeilConjectures.ZetaLinearAlgebra.DetTrace",
+  "WeilConjectures.ZetaLinearAlgebra.FrobeniusModule.Trace",
+  "WeilConjectures.ZetaLinearAlgebra.NormalizedGauss",
+  "WeilConjectures.ZetaSeries"
+]
