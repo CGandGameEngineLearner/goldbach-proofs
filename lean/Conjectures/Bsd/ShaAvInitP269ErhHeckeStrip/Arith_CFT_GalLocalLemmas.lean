@@ -1,0 +1,43 @@
+import Conjectures.Bsd.ShaAvInitP269ErhHeckeStrip.ArithCFT
+import Conjectures.Bsd.ShaAvInitP269ErhHeckeStrip.ArithLocal2
+
+/-
+SPDX-License-Identifier: Apache-2.0
+Adapted from Conjectures.EmberEdisonNumberTheory.OaiErhArtinContinuation.Arithmetic.Arith_CFT_GalLocalLemmas
+in goldbach-proofs at a0ed1e273b, based on OpenAI/math at 0a7d702ba7.
+Uses the BSD algebraic closure definition. Unneeded results omitted.
+-/
+
+noncomputable section
+
+namespace OAI.NumberTheory.Transcendence
+
+namespace Arith.CFT.Char
+
+open Local
+
+variable {K : IntermediateField ℚ ℂ} [NumberField K] (χ : GalChar K)
+
+variable {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p)
+
+lemma isUnramified_finPlace : χ.IsUnramified (finPlace K ι) ↔ inertiaAt K ι ≤ χ.ker :=
+  inertiaGroup_le_normal ..
+
+variable {χ ι}
+
+lemma IsUnramified.atPrime_eq (hu : χ.IsUnramified (finPlace K ι))
+    {g : GK K} (hg : IsGeoFrobK K ι g⁻¹) :
+    χ.atPrime (finPlace K ι) = χ g := by
+  rw [atPrime, ite_eq_left hu]
+  obtain ⟨σ,hσ⟩ := conjFrob_pointAt K ι
+  have hg' := (hσ.arith g).mp hg
+  have h := (arithFrobAt_spec K (pointAt (finPlace K ι)))
+  have d := hu ((h.iff_inv_mul_mem _).mp hg')
+  rw [← ker_toUnits, MonoidHom.mem_ker, inv_inv, map_mul, map_inv,
+    mul_inv_eq_one, MulAut.conj_apply, map_mul, map_mul, map_inv,
+    mul_comm (χ.toUnits σ), mul_inv_cancel_right] at d
+  exact congrArg Units.val d
+
+end Arith.CFT.Char
+
+end OAI.NumberTheory.Transcendence
