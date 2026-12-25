@@ -17559,8 +17559,8 @@
         "Conjectures.Goldbach.GmUnsmoothPsiAp"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorBlanketGrhAdaptiveTail",
       "file": "lean/Conjectures/Goldbach/BmorBlanketGrhAdaptiveTail.lean",
+      "module": "Conjectures.Goldbach.BmorBlanketGrhAdaptiveTail",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17581,8 +17581,74 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorBlanketUncoveredCellEndpoints",
       "file": "lean/Conjectures/Goldbach/BmorBlanketUncoveredCellEndpoints.lean",
+      "module": "Conjectures.Goldbach.BmorBlanketUncoveredCellEndpoints",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-bmor-sqrt-initial-million",
+      "statement": "let ψAP := fun (x : ℝ) (q a : ℕ) =>\n    ∑ n ∈ Finset.range (Nat.floor x + 1),\n    if n % q = a % q then ArithmeticFunction.vonMangoldt n else 0\n  ∀ (q a : ℕ) (x : ℝ)\n    (hq3 : 3 ≤ q) (hq105 : q ≤ 105) (ha : a.Coprime q)\n    (hx1 : (1 : ℝ) ≤ x) (hx : x ≤ (10 : ℝ) ^ (6 : ℕ)),\n        |ψAP x q a - x / (q.totient : ℝ)| ≤ 1.745 * Real.sqrt x",
+      "plain_statement": {
+        "zh": "对 3≤q≤105 的互素余类及 1≤x≤10⁶，证明 ψAP 误差不超过 1.745√x。",
+        "en": "For every reduced class with 3≤q≤105 and 1≤x≤10⁶ prove the 1.745√x bound."
+      },
+      "brief": {
+        "zh": "按素数幂跳点用有理对数上下界扫描，并在末端另验。",
+        "en": "Scan prime-power jumps using rational logarithm intervals and test the terminal endpoint separately."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "grh",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BmorSqrtInitialMillion",
+      "file": "lean/Conjectures/Goldbach/BmorSqrtInitialMillion.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-bmor-sqrt-jumps-q101-105",
+      "statement": "let ψAP := fun (x : ℝ) (q a : ℕ) =>\n    ∑ n ∈ Finset.range (Nat.floor x + 1),\n    if n % q = a % q then ArithmeticFunction.vonMangoldt n else 0\n  ∀ q a n : ℕ, 101 ≤ q → q ≤ 105 → a < q → a.Coprime q →\n    10 ^ 6 ≤ n → n ≤ 10 ^ 12 →\n    let v := ψAP (n : ℝ) q a\n    let u := (n : ℝ) + 1\n    ((n = 10 ^ 6 ∨ (n % q = a ∧ ArithmeticFunction.vonMangoldt n ≠ 0)) →\n      v - (n : ℝ) / (q.totient : ℝ) ≤ 1.745 * Real.sqrt (n : ℝ)) ∧\n    (n < 10 ^ 12 → (n+1 = 10 ^ 12 ∨\n      ((n+1) % q = a ∧ ArithmeticFunction.vonMangoldt (n+1) ≠ 0)) →\n      u / (q.totient : ℝ) - v ≤ 1.745 * Real.sqrt u) ∧\n    (n = 10 ^ 12 → (n : ℝ) / (q.totient : ℝ) - v ≤ 1.745 * Real.sqrt (n : ℝ))",
+      "plain_statement": {
+        "zh": "对 101≤q≤105 的既约代表，在 [10⁶,10^12] 检验 ψAP 的起点、跳后上界及跳前与末端下界。",
+        "en": "For reduced representatives with 101≤q≤105, check the initial, post-jump, pre-jump and terminal ψAP bounds on [10⁶,10^12]."
+      },
+      "brief": {
+        "zh": "对固定余类按 Λ 非零跳点重排，右端左极限使用跳前的 ψAP。",
+        "en": "Order the nonzero Λ jumps in each class and use pre-jump ψAP values for left limits."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "grh",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BmorSqrtJumpsQ101Part105",
+      "file": "lean/Conjectures/Goldbach/BmorSqrtJumpsQ101Part105.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-bmor-sqrt-jumps-q3-100",
+      "statement": "let ψAP := fun (x : ℝ) (q a : ℕ) =>\n    ∑ n ∈ Finset.range (Nat.floor x + 1),\n    if n % q = a % q then ArithmeticFunction.vonMangoldt n else 0\n  ∀ q a n : ℕ, 3 ≤ q → q ≤ 100 → a < q → a.Coprime q →\n    10 ^ 6 ≤ n → n ≤ 10 ^ 13 →\n    let v := ψAP (n : ℝ) q a\n    let u := (n : ℝ) + 1\n    ((n = 10 ^ 6 ∨ (n % q = a ∧ ArithmeticFunction.vonMangoldt n ≠ 0)) →\n      v - (n : ℝ) / (q.totient : ℝ) ≤ 1.745 * Real.sqrt (n : ℝ)) ∧\n    (n < 10 ^ 13 → (n+1 = 10 ^ 13 ∨\n      ((n+1) % q = a ∧ ArithmeticFunction.vonMangoldt (n+1) ≠ 0)) →\n      u / (q.totient : ℝ) - v ≤ 1.745 * Real.sqrt u) ∧\n    (n = 10 ^ 13 → (n : ℝ) / (q.totient : ℝ) - v ≤ 1.745 * Real.sqrt (n : ℝ))",
+      "plain_statement": {
+        "zh": "对 3≤q≤100 的既约代表，在 [10⁶,10^13] 检验 ψAP 的起点、跳后上界及跳前与末端下界。",
+        "en": "For reduced representatives with 3≤q≤100, check the initial, post-jump, pre-jump and terminal ψAP bounds on [10⁶,10^13]."
+      },
+      "brief": {
+        "zh": "对固定余类按 Λ 非零跳点重排，右端左极限使用跳前的 ψAP。",
+        "en": "Order the nonzero Λ jumps in each class and use pre-jump ψAP values for left limits."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "grh",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BmorSqrtJumpsQ3Part100",
+      "file": "lean/Conjectures/Goldbach/BmorSqrtJumpsQ3Part100.lean",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -23446,8 +23512,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.LiLiuComplexCompressionRankBridge",
       "file": "lean/Conjectures/Goldbach/LiLiuComplexCompressionRankBridge.lean",
+      "module": "Conjectures.Goldbach.LiLiuComplexCompressionRankBridge",
       "route_source": "li-liu-spectral"
     },
     {
@@ -23583,8 +23649,8 @@
         "Conjectures.Goldbach.LiLiuMissOperatorUniquenessRankInvariance"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.LiLiuMissFiniteKernelPositiveCompression",
       "file": "lean/Conjectures/Goldbach/LiLiuMissFiniteKernelPositiveCompression.lean",
+      "module": "Conjectures.Goldbach.LiLiuMissFiniteKernelPositiveCompression",
       "route_source": "li-liu-spectral"
     },
     {
@@ -27012,8 +27078,8 @@
       "role": "target",
       "module": "Conjectures.Goldbach.PacketLongWheelExcess",
       "file": "lean/Conjectures/Goldbach/PacketLongWheelExcess.lean",
-      "route_source": "minor-truncation",
-      "reductions": true
+      "reductions": true,
+      "route_source": "minor-truncation"
     },
     {
       "id": "L-goldbach-packet-mangoldt-masked-error",
@@ -30743,8 +30809,8 @@
         "Conjectures.Goldbach.RoughOddPositiveTailCap"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughJointGrossSevenFloor3949",
       "file": "lean/Conjectures/Goldbach/RoughJointGrossSevenFloor3949.lean",
+      "module": "Conjectures.Goldbach.RoughJointGrossSevenFloor3949",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30767,8 +30833,8 @@
         "Conjectures.Goldbach.RoughJointChargeFibers"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughJointTwoChargeFibresAssembly",
       "file": "lean/Conjectures/Goldbach/RoughJointTwoChargeFibresAssembly.lean",
+      "module": "Conjectures.Goldbach.RoughJointTwoChargeFibresAssembly",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30834,6 +30900,107 @@
       "route_source": "rough-fifth-parity"
     },
     {
+      "id": "L-goldbach-rough-semi-short-kernel-residual-assembly",
+      "statement": "by\n  classical\n  exact\n    let C : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1\n    let Y := fun N : ℕ =>\n      2*C*(∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2))*N/(Real.log N)^2\n    let I := fun N : ℕ => (Finset.Ico 2 N).filter (fun n => (N-n).Prime)\n    let X := fun n : ℕ => n.primeFactorsList.map (fun p => Real.log (p:ℝ) / Real.log (n:ℝ))\n    let b := fun n : ℕ => max (((X n).foldr\n      (fun x (F : ℝ → ℝ) (t : ℝ) => F (t+x) - F (t-x)) (fun t : ℝ => (max t 0)^2)) 0) 0\n    let a := fun N n : ℕ =>\n      if ¬ n.Prime ∧ n.minFac^3 < N ∧ N ≤ n.minFac^4 then (1/2:ℝ) else 0\n    let R := fun t : ℝ => -2*t*(1-t) -\n      (-3*(max (1-4*t) 0)^2 + 8*(max (1-3*t) 0)^2 - 5*(max (1-2*t) 0)^2)/2\n    let T := fun N : ℕ =>\n      ∑ d ∈ Finset.Ico 1 N, (ArithmeticFunction.moebius d : ℝ) *\n        R (Real.log (d:ℝ)/Real.log (N:ℝ)) * (((I N).filter (fun n => d ∣ n)).card:ℝ)\n    let A := fun N : ℕ => ∑ n ∈ I N, if (X n).length = 2 then a N n else 0\n    (∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      T N - A N ≤ (0.2466+ε)*Y N) →\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (∑ n ∈ I N, if (X n).length = 2 then b n - a N n else 0) ≤ (2.2466+ε)*Y N",
+      "plain_statement": {
+        "zh": "若长核有符号余项扣掉二层半分后至多 (0.2466+ε)Y，则二因子净权最终至多 (2.2466+ε)Y。",
+        "en": "Derive the eventual semiprime net bound 2.2466 from the charged signed long-kernel cap 0.2466, both up to ε in units of Y."
+      },
+      "brief": {
+        "zh": "对 j=2,3,4 同时转移短核并按有符号系数组合，再代入保留平方项的局部恒等式。",
+        "en": "Transfer the three short kernels simultaneously, combine their signed coefficients and use the local identity including squares."
+      },
+      "source": "https://arxiv.org/abs/2606.05224",
+      "track": "rough-fifth-parity",
+      "program": "correlation",
+      "role": "conditional",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.RoughSelbergPairIdentity",
+        "Conjectures.Goldbach.RoughSemiprimeModulusTransfer",
+        "Conjectures.Goldbach.RoughShortKernelCoprimeModel",
+        "Conjectures.Goldbach.RoughShortKernelPrimeTransfer"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.RoughSemiShortKernelResidualAssembly",
+      "file": "lean/Conjectures/Goldbach/RoughSemiShortKernelResidualAssembly.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-rough-seven-good-sector-assembly",
+      "statement": "by\n  classical\n  exact\n    let C : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1\n    let Y := fun N : ℕ =>\n      2*C*(∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2))*N/(Real.log N)^2\n    let I := fun N : ℕ => (Finset.Ico 2 N).filter (fun n => (N-n).Prime)\n    let X := fun n : ℕ => n.primeFactorsList.map (fun p => Real.log (p:ℝ) / Real.log (n:ℝ))\n    let b := fun n : ℕ => max (((X n).foldr\n      (fun x (F : ℝ → ℝ) (t : ℝ) => F (t+x) - F (t-x)) (fun t : ℝ => (max t 0)^2)) 0) 0\n    let good := fun (N n : ℕ) (η : ℝ) =>\n      Squarefree n ∧ n.Coprime N ∧ (N:ℝ) ≤ (n:ℝ)*(Real.log (N:ℝ))^3 ∧\n      (N:ℝ) ≤ ((N-n:ℕ):ℝ)*(Real.log (N:ℝ))^3 ∧\n      (N:ℝ)^η ≤ (n.minFac:ℝ)\n    let zone0 := fun N n : ℕ =>\n      ∃ a b c d e f g : ℕ, n.primeFactorsList = [a,b,c,d,e,f,g] ∧ a^100 < N^9 ∧ N^9 ≤ c^100\n    let zone1 := fun N n : ℕ =>\n      ∃ a b c d e f g : ℕ, n.primeFactorsList = [a,b,c,d,e,f,g] ∧ a^100 < N^9 ∧ c^100 < N^9\n    (∀ ε : ℝ, 0 < ε → ∃ η : ℝ, 0 < η ∧ η ≤ 0.01 ∧\n      ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n        (∑ n ∈ (I N).filter (fun n => ((X n).length = 3 ∨ (X n).length = 7) ∧\n          ¬ good N n η), b n) ≤ ε * Y N) →\n    (∀ η : ℝ, 0 < η → η ≤ 0.01 →\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (∑ n ∈ (I N).filter (fun n => good N n η ∧ zone0 N n), b n) ≤ (0.0164+ε)*Y N) →\n    (∀ η : ℝ, 0 < η → η ≤ 0.01 →\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (∑ n ∈ (I N).filter (fun n => good N n η ∧ zone1 N n), b n) ≤ (0.021738+ε)*Y N) →\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (∑ n ∈ I N, if (X n).length = 7 then b n else 0) ≤ (0.0397+ε)*Y N",
+      "plain_statement": {
+        "zh": "由共用坏集界、两个既有好集分区上界及已证第三块推出原上界；预算 0.001562+0.0164+0.021738=0.039700。",
+        "en": "Combine the shared exceptional bound and two existing sector caps with the verified third sector to obtain the parent bound: 0.001562+0.0164+0.021738=0.039700."
+      },
+      "brief": {
+        "zh": "先用坏集选 η，再固定该 η 取所有充分大阈值的最大值。",
+        "en": "Choose η from the exceptional estimate before taking the maximum threshold for the sectors at that same η."
+      },
+      "source": "https://arxiv.org/pdf/math/0508185#page=7",
+      "track": "rough-fifth-parity",
+      "program": "correlation",
+      "role": "conditional",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.RoughCoarseSevenPrimeSum"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.RoughSevenGoodSectorAssembly",
+      "file": "lean/Conjectures/Goldbach/RoughSevenGoodSectorAssembly.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-rough-three-seven-shared-bad-mass",
+      "statement": "by\n  classical\n  exact\n    let C : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1\n    let Y := fun N : ℕ =>\n      2*C*(∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2))*N/(Real.log N)^2\n    let I := fun N : ℕ => (Finset.Ico 2 N).filter (fun n => (N-n).Prime)\n    let X := fun n : ℕ => n.primeFactorsList.map (fun p => Real.log (p:ℝ) / Real.log (n:ℝ))\n    let b := fun n : ℕ => max (((X n).foldr\n      (fun x (F : ℝ → ℝ) (t : ℝ) => F (t+x) - F (t-x)) (fun t : ℝ => (max t 0)^2)) 0) 0\n    let good := fun (N n : ℕ) (η : ℝ) =>\n      Squarefree n ∧ n.Coprime N ∧ (N:ℝ) ≤ (n:ℝ)*(Real.log (N:ℝ))^3 ∧\n      (N:ℝ) ≤ ((N-n:ℕ):ℝ)*(Real.log (N:ℝ))^3 ∧\n      (N:ℝ)^η ≤ (n.minFac:ℝ)\n    ∀ ε : ℝ, 0 < ε → ∃ η : ℝ, 0 < η ∧ η ≤ 0.01 ∧\n      ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n        (∑ n ∈ (I N).filter (fun n => ((X n).length = 3 ∨ (X n).length = 7) ∧\n          ¬ good N n η), b n) ≤ ε * Y N",
+      "plain_statement": {
+        "zh": "给定 ε>0，可选固定 0<η≤0.01，使充分大偶数上三、七层好集之外的正权和至多 εY。",
+        "en": "For each ε>0 choose fixed 0<η≤0.01 so the combined positive mass outside the good set on layers three and seven is eventually at most εY for even N."
+      },
+      "brief": {
+        "zh": "先剥异常命中；余下按第二小因子的对数位置二分，用 j=0 乘积筛控制最小位置。",
+        "en": "Remove exceptional hits. Bin the second log position dyadically and apply the product sieve at frequency zero to control the first."
+      },
+      "source": "https://arxiv.org/abs/2405.19063",
+      "track": "rough-fifth-parity",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.RoughUniformExceptionalHits",
+        "Conjectures.Goldbach.RoughCommonMovingFloorLoss",
+        "Conjectures.Goldbach.RoughLogFactorList"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.RoughThreeSevenSharedBadMass",
+      "file": "lean/Conjectures/Goldbach/RoughThreeSevenSharedBadMass.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
+      "id": "L-goldbach-rough-triple-good-sector-assembly",
+      "statement": "by\n  classical\n  exact\n    let C : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1\n    let Y := fun N : ℕ =>\n      2*C*(∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2))*N/(Real.log N)^2\n    let I := fun N : ℕ => (Finset.Ico 2 N).filter (fun n => (N-n).Prime)\n    let X := fun n : ℕ => n.primeFactorsList.map (fun p => Real.log (p:ℝ) / Real.log (n:ℝ))\n    let b := fun n : ℕ => max (((X n).foldr\n      (fun x (F : ℝ → ℝ) (t : ℝ) => F (t+x) - F (t-x)) (fun t : ℝ => (max t 0)^2)) 0) 0\n    let good := fun (N n : ℕ) (η : ℝ) =>\n      Squarefree n ∧ n.Coprime N ∧ (N:ℝ) ≤ (n:ℝ)*(Real.log (N:ℝ))^3 ∧\n      (N:ℝ) ≤ ((N-n:ℕ):ℝ)*(Real.log (N:ℝ))^3 ∧\n      (N:ℝ)^η ≤ (n.minFac:ℝ)\n    let a := fun N n : ℕ =>\n      if ¬ n.Prime ∧ n.minFac^3 < N ∧ N ≤ n.minFac^4 then (1/2:ℝ) else 0\n    let s := fun N n : ℕ =>\n      if ∃ u v w : ℕ, u.Prime ∧ v.Prime ∧ w.Prime ∧ u < v ∧ v < w ∧\n        n = u*v*w ∧ u^4 ≤ N ∧ N < u^5 ∧ N < (u*v)^2 ∧\n        (u*v).Coprime N ∧ N < 3*n ∧ 3*n < 2*N then (12/25:ℝ) else 0\n    let zone0 := fun N n : ℕ =>\n      a N n = 0 ∧ s N n = 0 ∧ ∃ q r p : ℕ, n.primeFactorsList = [q,r,p] ∧ q*r ≤ p\n    let zone1 := fun N n : ℕ =>\n      a N n = 0 ∧ s N n = 0 ∧ ∃ q r p : ℕ, n.primeFactorsList = [q,r,p] ∧ p < q*r\n    (∀ ε : ℝ, 0 < ε → ∃ η : ℝ, 0 < η ∧ η ≤ 0.01 ∧\n      ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n        (∑ n ∈ (I N).filter (fun n => ((X n).length = 3 ∨ (X n).length = 7) ∧\n          ¬ good N n η), b n) ≤ ε * Y N) →\n    (∀ η : ℝ, 0 < η → η ≤ 0.01 →\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (∑ n ∈ (I N).filter (fun n => good N n η ∧ zone0 N n), b n) ≤ (0.852+ε)*Y N) →\n    (∀ η : ℝ, 0 < η → η ≤ 0.01 →\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (∑ n ∈ (I N).filter (fun n => good N n η ∧ zone1 N n), b n) ≤ (0.254889+ε)*Y N) →\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (∑ n ∈ I N, ((if (X n).length = 3 then b n - a N n else 0) - s N n)) ≤\n        (1.2833+ε)*Y N",
+      "plain_statement": {
+        "zh": "由共用坏集界、两个既有好集分区上界及已证第三块推出原上界；预算 0.176211+0.852+0.254889=1.283300。",
+        "en": "Combine the shared exceptional bound and two existing sector caps with the verified third sector to obtain the parent bound: 0.176211+0.852+0.254889=1.283300."
+      },
+      "brief": {
+        "zh": "先用坏集选 η，再固定该 η 取所有充分大阈值的最大值。",
+        "en": "Choose η from the exceptional estimate before taking the maximum threshold for the sectors at that same η."
+      },
+      "source": "https://arxiv.org/abs/2405.19063",
+      "track": "rough-fifth-parity",
+      "program": "correlation",
+      "role": "conditional",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.RoughPaidTripleNetSum"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.RoughTripleGoodSectorAssembly",
+      "file": "lean/Conjectures/Goldbach/RoughTripleGoodSectorAssembly.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-shifted-prime-square-layers",
       "statement": "by\n  classical\n  exact ∀ d : ℕ, Odd d → ∀ ε : ℝ, 0 < ε → ∃ x₀ : ℕ, ∀ x : ℕ, x₀ ≤ x →\n    let P := (Finset.Icc 1 x).filter Nat.Prime\n    |∑ p ∈ P.filter (fun p => d ^ 2 ∣ p + 2), (ArithmeticFunction.moebius ((p + 2) / d ^ 2) : ℝ)| ≤ ε * (P.card : ℝ)",
       "plain_statement": {
@@ -30876,8 +31043,8 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixDensePrimeCutCore",
       "file": "lean/Conjectures/Goldbach/SixthPrefixDensePrimeCutCore.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixDensePrimeCutCore",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30898,8 +31065,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixPrimeCutNormalization",
       "file": "lean/Conjectures/Goldbach/SixthPrefixPrimeCutNormalization.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixPrimeCutNormalization",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30922,8 +31089,8 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixSparseOrObstructed",
       "file": "lean/Conjectures/Goldbach/SixthPrefixSparseOrObstructed.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixSparseOrObstructed",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -31851,6 +32018,102 @@
       "role": "lemma",
       "depends_on": [],
       "route_source": "signed-factor-windows"
+    },
+    {
+      "id": "L-goldbach-dsw-breach-separate-rough-rectangle",
+      "statement": "by\n  classical\n  exact ∀ (K : Type) [Field K] [Fintype K] (p : ℕ) [CharP K p], 3 ≤ p →\n    let q : ℝ := Fintype.card K\n    let V := fun d : ℕ => (Finset.univ : Finset (Fin d → K)).image\n      (fun a => ∑ i : Fin d, Polynomial.C (a i) * (Polynomial.X : Polynomial K) ^ i.val)\n    let M := fun d : ℕ => (V d).image (fun x => (Polynomial.X : Polynomial K) ^ d + x)\n    let upto := fun d : ℕ => (Finset.range (d + 1)).biUnion M\n    let rough := fun (y : ℕ) (F : Polynomial K) => Squarefree F ∧\n      ∀ P ∈ upto y, Irreducible P → ¬ P ∣ F\n    let mu := fun F : Polynomial K => (-1 : ℂ) ^ (UniqueFactorizationMonoid.normalizedFactors F).card\n    let density := fun (y : ℕ) (h : Polynomial K) =>\n      ∏ P ∈ (upto y).filter Irreducible, (1 - (if P ∣ h then 1 else 2 : ℝ) / q ^ P.natDegree)\n    ∀ u U v W : ℝ,\n    1 / 3 ≤ u → u < U → U < v → v < W → W ≤ 19 / 40 →\n    W < 4 * u - 1 → 5 * W + 2 * U < 3 → 14 * u + 8 * v > 9 → u + 6 * v > 3 →\n    ∀ ε : ℝ, 0 < ε → ∃ k : ℝ, 0 < k ∧ ∀ κ : ℝ, 0 < κ → κ < k →\n    ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n    let y := ⌊κ * n⌋₊\n    ∀ (a : K), a ≠ 0 → ∀ h : Polynomial K, h ≠ 0 →\n    h - Polynomial.C (1 - a) * Polynomial.X ^ n ∈ V n →\n    let Z := fun (l r : ℝ) (F : Polynomial K) =>\n      ∑ D ∈ (upto n).filter (fun D => D ∣ F ∧ l * n ≤ (D.natDegree : ℝ) ∧ (D.natDegree : ℝ) ≤ r * n),\n        (if 2 * D.natDegree = n then (1 / 2 : ℂ) else 1) * mu (F / D)\n    ‖∑ F ∈ M n,\n      let G := Polynomial.C a * F + h\n      if rough y F ∧ rough y G then Z v W F * Z u U G else 0‖ ≤\n      ε * q ^ n * ((y : ℝ) + 1) ^ 2 * density y h / (n : ℝ) ^ 2",
+      "plain_statement": {
+        "zh": "在原矩形与全部量词下，仅分别要求 F,G 粗糙而不要求相互互素，证明同一小量界。",
+        "en": "Prove the same uniform cancellation in the stated rectangle with separate roughness of F and G and no cross-coprimality condition."
+      },
+      "brief": {
+        "zh": "先分开两个粗糙条件，再处理四矩中共享因子与互素分母反演；保持 κ 先于 N。",
+        "en": "Separate roughness before treating shared factors and coprime inversion in the fourth moment. Choose κ before N."
+      },
+      "source": "https://hexagonmath.org/2612.03481v1",
+      "track": "small-field-polynomial-goldbach",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.DswSharedPrimeFiberCount",
+        "Conjectures.Goldbach.DswCoprimeDivisorWindowInversion",
+        "Conjectures.Goldbach.DswStepRoughFourthMoment",
+        "Conjectures.Goldbach.DswStepFrequencyPushforwardEnergy"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.DswBreachSeparateRoughRectangle",
+      "file": "lean/Conjectures/Goldbach/DswBreachSeparateRoughRectangle.lean",
+      "route_source": "small-field-polynomial-goldbach"
+    },
+    {
+      "id": "L-goldbach-dsw-breach-shared-large-factor-error",
+      "statement": "by\n  classical\n  exact ∀ (K : Type) [Field K] [Fintype K] (p : ℕ) [CharP K p], 3 ≤ p →\n    let q : ℝ := Fintype.card K\n    let V := fun d : ℕ => (Finset.univ : Finset (Fin d → K)).image\n      (fun a => ∑ i : Fin d, Polynomial.C (a i) * (Polynomial.X : Polynomial K) ^ i.val)\n    let M := fun d : ℕ => (V d).image (fun x => (Polynomial.X : Polynomial K) ^ d + x)\n    let upto := fun d : ℕ => (Finset.range (d + 1)).biUnion M\n    let rough := fun (y : ℕ) (F : Polynomial K) => Squarefree F ∧\n      ∀ P ∈ upto y, Irreducible P → ¬ P ∣ F\n    let mu := fun F : Polynomial K => (-1 : ℂ) ^ (UniqueFactorizationMonoid.normalizedFactors F).card\n    let density := fun (y : ℕ) (h : Polynomial K) =>\n      ∏ P ∈ (upto y).filter Irreducible, (1 - (if P ∣ h then 1 else 2 : ℝ) / q ^ P.natDegree)\n    ∀ u U v W : ℝ,\n    1 / 3 ≤ u → u < U → U < v → v < W → W ≤ 19 / 40 →\n    W < 4 * u - 1 → 5 * W + 2 * U < 3 → 14 * u + 8 * v > 9 → u + 6 * v > 3 →\n    ∀ ε : ℝ, 0 < ε → ∃ k : ℝ, 0 < k ∧ ∀ κ : ℝ, 0 < κ → κ < k →\n    ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n    let y := ⌊κ * n⌋₊\n    ∀ (a : K), a ≠ 0 → ∀ h : Polynomial K, h ≠ 0 →\n    h - Polynomial.C (1 - a) * Polynomial.X ^ n ∈ V n →\n    let Z := fun (l r : ℝ) (F : Polynomial K) =>\n      ∑ D ∈ (upto n).filter (fun D => D ∣ F ∧ l * n ≤ (D.natDegree : ℝ) ∧ (D.natDegree : ℝ) ≤ r * n),\n        (if 2 * D.natDegree = n then (1 / 2 : ℂ) else 1) * mu (F / D)\n    ‖∑ F ∈ M n,\n      let G := Polynomial.C a * F + h\n      if rough y F ∧ rough y G ∧ ¬ IsCoprime F G then Z v W F * Z u U G else 0‖ ≤\n      ε * q ^ n * ((y : ℝ) + 1) ^ 2 * density y h / (n : ℝ) ^ 2",
+      "plain_statement": {
+        "zh": "在原矩形和全部均匀参数下，分别粗糙但不互素的 F,G 的带符号贡献满足父题的任意 ε 界。",
+        "en": "Bound the signed contribution of separately rough but noncoprime F,G by the original ε budget uniformly in the given rectangle."
+      },
+      "brief": {
+        "zh": "每个共享首一不可约因子整除固定 h，次数大于 y；只对 h 的此类因子求和。",
+        "en": "A common monic irreducible divides h and has degree greater than y. Sum only over those factors of h."
+      },
+      "source": "https://hexagonmath.org/2612.03481v1",
+      "track": "small-field-polynomial-goldbach",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.DswBreachSharedLargeFactorError",
+      "file": "lean/Conjectures/Goldbach/DswBreachSharedLargeFactorError.lean",
+      "route_source": "small-field-polynomial-goldbach"
+    },
+    {
+      "id": "L-goldbach-dsw-cusp-short-nonzero-column-block",
+      "statement": "by\n  classical\n  exact ∀ (K : Type) [Field K] [Fintype K],\n    let q := Fintype.card K\n    let V := fun n : ℕ => (Finset.univ : Finset (Fin n → K)).image\n      (fun x => ∑ i : Fin n, Polynomial.C (x i) * (Polynomial.X : Polynomial K) ^ i.val)\n    let M := fun n : ℕ => (V n).image (fun x => Polynomial.X ^ n + x)\n    ∀ ψ : K → ℂ, (∀ x y, ψ (x+y) = ψ x * ψ y) → (∀ x, ‖ψ x‖ = 1) → (∃ x, ψ x ≠ 1) →\n    let E := fun c x : Polynomial K => ψ ((x % c).coeff (c.natDegree - 1))\n    let Kl := fun c m l : Polynomial K =>\n      ∑ x ∈ V c.natDegree, ∑ y ∈ V c.natDegree,\n        if c ∣ x*y-1 then E c (m*x+l*y) else 0\n    Odd q → ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n    ∀ (Q H : Polynomial K) (r i j d : ℕ), Q.Monic → Q.natDegree = r → H ≠ 0 → IsCoprime Q H →\n      1 ≤ i → i ≤ r → j ≤ r → r ≤ d → i+j+H.natDegree ≤ 2*d →\n    ∀ f : Polynomial K → ℂ, f 0 = 0 →\n      (∑ m ∈ (V i).erase 0, ‖∑ l ∈ V j, f l * ∑ c ∈ (M d).filter (fun c => Q ∣ c), Kl c (H*m) l‖^2) ≤\n        C * Real.rpow (q : ℝ) (2*(1+ε)*d) * (∑ l ∈ V j, ‖f l‖^2)",
+      "plain_statement": {
+        "zh": "保留原全部参数及复合 Q，对 f(0)=0 的短块证明原平方和界。",
+        "en": "Prove the original short-block bound with composite levels allowed and f(0)=0."
+      },
+      "brief": {
+        "zh": "去除零列后保留 m≠0；先核未筛行列式和的范数，再作除数提升。",
+        "en": "Keep m nonzero after removing the zero column. Estimate the unsieved determinant operator before divisor lifting."
+      },
+      "source": "https://hexagonmath.org/2612.03481v1",
+      "track": "small-field-polynomial-goldbach",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.DswStepCuspDivisorLift",
+        "Conjectures.Goldbach.DswStepMonicInverseCompletion"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.DswCuspShortNonzeroColumnBlock",
+      "file": "lean/Conjectures/Goldbach/DswCuspShortNonzeroColumnBlock.lean",
+      "route_source": "small-field-polynomial-goldbach"
+    },
+    {
+      "id": "L-goldbach-dsw-cusp-short-ramanujan-zero-column",
+      "statement": "by\n  classical\n  exact ∀ (K : Type) [Field K] [Fintype K],\n    let q := Fintype.card K\n    let V := fun n : ℕ => (Finset.univ : Finset (Fin n → K)).image\n      (fun x => ∑ i : Fin n, Polynomial.C (x i) * (Polynomial.X : Polynomial K) ^ i.val)\n    let M := fun n : ℕ => (V n).image (fun x => Polynomial.X ^ n + x)\n    ∀ ψ : K → ℂ, (∀ x y, ψ (x+y) = ψ x * ψ y) → (∀ x, ‖ψ x‖ = 1) → (∃ x, ψ x ≠ 1) →\n    let E := fun c x : Polynomial K => ψ ((x % c).coeff (c.natDegree - 1))\n    let Kl := fun c m l : Polynomial K =>\n      ∑ x ∈ V c.natDegree, ∑ y ∈ V c.natDegree,\n        if c ∣ x*y-1 then E c (m*x+l*y) else 0\n    Odd q → ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n    ∀ (Q H : Polynomial K) (r i j d : ℕ), Q.Monic → Q.natDegree = r → H ≠ 0 → IsCoprime Q H →\n      1 ≤ i → i ≤ r → j ≤ r → r ≤ d → i+j+H.natDegree ≤ 2*d →\n    ∀ f : Polynomial K → ℂ, (∀ l ∈ (V j).erase 0, f l = 0) →\n      (∑ m ∈ (V i).erase 0, ‖∑ l ∈ V j, f l * ∑ c ∈ (M d).filter (fun c => Q ∣ c), Kl c (H*m) l‖^2) ≤\n        C * Real.rpow (q : ℝ) (2*(1+ε)*d) * (∑ l ∈ V j, ‖f l‖^2)",
+      "plain_statement": {
+        "zh": "保留原全部参数，证明仅支撑于零列的短块平方和界。",
+        "en": "Prove the original short-block bound for data supported on the zero column inside V j."
+      },
+      "brief": {
+        "zh": "零列改写为多项式 Ramanujan 和，按 gcd(Q,m) 分层。",
+        "en": "Rewrite the zero column as a polynomial Ramanujan sum and stratify by gcd(Q,m)."
+      },
+      "source": "https://hexagonmath.org/2612.03481v1",
+      "track": "small-field-polynomial-goldbach",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.DswCuspShortRamanujanZeroColumn",
+      "file": "lean/Conjectures/Goldbach/DswCuspShortRamanujanZeroColumn.lean",
+      "route_source": "small-field-polynomial-goldbach"
     },
     {
       "id": "L-goldbach-ff17-exceptions",

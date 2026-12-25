@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-dsw-cusp-short-nonzero-column-block",
+  "statement": "by\n  classical\n  exact ∀ (K : Type) [Field K] [Fintype K],\n    let q := Fintype.card K\n    let V := fun n : ℕ => (Finset.univ : Finset (Fin n → K)).image\n      (fun x => ∑ i : Fin n, Polynomial.C (x i) * (Polynomial.X : Polynomial K) ^ i.val)\n    let M := fun n : ℕ => (V n).image (fun x => Polynomial.X ^ n + x)\n    ∀ ψ : K → ℂ, (∀ x y, ψ (x+y) = ψ x * ψ y) → (∀ x, ‖ψ x‖ = 1) → (∃ x, ψ x ≠ 1) →\n    let E := fun c x : Polynomial K => ψ ((x % c).coeff (c.natDegree - 1))\n    let Kl := fun c m l : Polynomial K =>\n      ∑ x ∈ V c.natDegree, ∑ y ∈ V c.natDegree,\n        if c ∣ x*y-1 then E c (m*x+l*y) else 0\n    Odd q → ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n    ∀ (Q H : Polynomial K) (r i j d : ℕ), Q.Monic → Q.natDegree = r → H ≠ 0 → IsCoprime Q H →\n      1 ≤ i → i ≤ r → j ≤ r → r ≤ d → i+j+H.natDegree ≤ 2*d →\n    ∀ f : Polynomial K → ℂ, f 0 = 0 →\n      (∑ m ∈ (V i).erase 0, ‖∑ l ∈ V j, f l * ∑ c ∈ (M d).filter (fun c => Q ∣ c), Kl c (H*m) l‖^2) ≤\n        C * Real.rpow (q : ℝ) (2*(1+ε)*d) * (∑ l ∈ V j, ‖f l‖^2)",
+  "plain_statement": {
+    "zh": "保留原全部参数及复合 Q，对 f(0)=0 的短块证明原平方和界。",
+    "en": "Prove the original short-block bound with composite levels allowed and f(0)=0."
+  },
+  "brief": {
+    "zh": "去除零列后保留 m≠0；先核未筛行列式和的范数，再作除数提升。",
+    "en": "Keep m nonzero after removing the zero column. Estimate the unsieved determinant operator before divisor lifting."
+  },
+  "source": "https://hexagonmath.org/2612.03481v1",
+  "track": "small-field-polynomial-goldbach",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.DswStepCuspDivisorLift",
+    "Conjectures.Goldbach.DswStepMonicInverseCompletion"
+  ],
+  "depends_on": []
+}

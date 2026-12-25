@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-dsw-cusp-short-ramanujan-zero-column",
+  "statement": "by\n  classical\n  exact ∀ (K : Type) [Field K] [Fintype K],\n    let q := Fintype.card K\n    let V := fun n : ℕ => (Finset.univ : Finset (Fin n → K)).image\n      (fun x => ∑ i : Fin n, Polynomial.C (x i) * (Polynomial.X : Polynomial K) ^ i.val)\n    let M := fun n : ℕ => (V n).image (fun x => Polynomial.X ^ n + x)\n    ∀ ψ : K → ℂ, (∀ x y, ψ (x+y) = ψ x * ψ y) → (∀ x, ‖ψ x‖ = 1) → (∃ x, ψ x ≠ 1) →\n    let E := fun c x : Polynomial K => ψ ((x % c).coeff (c.natDegree - 1))\n    let Kl := fun c m l : Polynomial K =>\n      ∑ x ∈ V c.natDegree, ∑ y ∈ V c.natDegree,\n        if c ∣ x*y-1 then E c (m*x+l*y) else 0\n    Odd q → ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n    ∀ (Q H : Polynomial K) (r i j d : ℕ), Q.Monic → Q.natDegree = r → H ≠ 0 → IsCoprime Q H →\n      1 ≤ i → i ≤ r → j ≤ r → r ≤ d → i+j+H.natDegree ≤ 2*d →\n    ∀ f : Polynomial K → ℂ, (∀ l ∈ (V j).erase 0, f l = 0) →\n      (∑ m ∈ (V i).erase 0, ‖∑ l ∈ V j, f l * ∑ c ∈ (M d).filter (fun c => Q ∣ c), Kl c (H*m) l‖^2) ≤\n        C * Real.rpow (q : ℝ) (2*(1+ε)*d) * (∑ l ∈ V j, ‖f l‖^2)",
+  "plain_statement": {
+    "zh": "保留原全部参数，证明仅支撑于零列的短块平方和界。",
+    "en": "Prove the original short-block bound for data supported on the zero column inside V j."
+  },
+  "brief": {
+    "zh": "零列改写为多项式 Ramanujan 和，按 gcd(Q,m) 分层。",
+    "en": "Rewrite the zero column as a polynomial Ramanujan sum and stratify by gcd(Q,m)."
+  },
+  "source": "https://hexagonmath.org/2612.03481v1",
+  "track": "small-field-polynomial-goldbach",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

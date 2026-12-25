@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-bmor-sqrt-jumps-q101-105",
+  "statement": "let ψAP := fun (x : ℝ) (q a : ℕ) =>\n    ∑ n ∈ Finset.range (Nat.floor x + 1),\n    if n % q = a % q then ArithmeticFunction.vonMangoldt n else 0\n  ∀ q a n : ℕ, 101 ≤ q → q ≤ 105 → a < q → a.Coprime q →\n    10 ^ 6 ≤ n → n ≤ 10 ^ 12 →\n    let v := ψAP (n : ℝ) q a\n    let u := (n : ℝ) + 1\n    ((n = 10 ^ 6 ∨ (n % q = a ∧ ArithmeticFunction.vonMangoldt n ≠ 0)) →\n      v - (n : ℝ) / (q.totient : ℝ) ≤ 1.745 * Real.sqrt (n : ℝ)) ∧\n    (n < 10 ^ 12 → (n+1 = 10 ^ 12 ∨\n      ((n+1) % q = a ∧ ArithmeticFunction.vonMangoldt (n+1) ≠ 0)) →\n      u / (q.totient : ℝ) - v ≤ 1.745 * Real.sqrt u) ∧\n    (n = 10 ^ 12 → (n : ℝ) / (q.totient : ℝ) - v ≤ 1.745 * Real.sqrt (n : ℝ))",
+  "plain_statement": {
+    "zh": "对 101≤q≤105 的既约代表，在 [10⁶,10^12] 检验 ψAP 的起点、跳后上界及跳前与末端下界。",
+    "en": "For reduced representatives with 101≤q≤105, check the initial, post-jump, pre-jump and terminal ψAP bounds on [10⁶,10^12]."
+  },
+  "brief": {
+    "zh": "对固定余类按 Λ 非零跳点重排，右端左极限使用跳前的 ψAP。",
+    "en": "Order the nonzero Λ jumps in each class and use pre-jump ψAP values for left limits."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+  "track": "explicit-sieve-analytic-inputs",
+  "program": "grh",
+  "role": "target",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

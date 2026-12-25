@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-bmor-sqrt-initial-million",
+  "statement": "let ψAP := fun (x : ℝ) (q a : ℕ) =>\n    ∑ n ∈ Finset.range (Nat.floor x + 1),\n    if n % q = a % q then ArithmeticFunction.vonMangoldt n else 0\n  ∀ (q a : ℕ) (x : ℝ)\n    (hq3 : 3 ≤ q) (hq105 : q ≤ 105) (ha : a.Coprime q)\n    (hx1 : (1 : ℝ) ≤ x) (hx : x ≤ (10 : ℝ) ^ (6 : ℕ)),\n        |ψAP x q a - x / (q.totient : ℝ)| ≤ 1.745 * Real.sqrt x",
+  "plain_statement": {
+    "zh": "对 3≤q≤105 的互素余类及 1≤x≤10⁶，证明 ψAP 误差不超过 1.745√x。",
+    "en": "For every reduced class with 3≤q≤105 and 1≤x≤10⁶ prove the 1.745√x bound."
+  },
+  "brief": {
+    "zh": "按素数幂跳点用有理对数上下界扫描，并在末端另验。",
+    "en": "Scan prime-power jumps using rational logarithm intervals and test the terminal endpoint separately."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+  "track": "explicit-sieve-analytic-inputs",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
