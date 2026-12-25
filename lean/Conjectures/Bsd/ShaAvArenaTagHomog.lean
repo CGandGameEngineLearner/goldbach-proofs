@@ -1,0 +1,12 @@
+import Mathlib
+import Conjectures.Bsd.ClosureShaAvArenaV2
+import Conjectures.Bsd.ShaAvArenaTagHoriz
+
+open Conjectures.Bsd.ShaAvArenaV2
+
+theorem Conjectures.Bsd.ShaAvArenaTagHomog : (((∀ {u : Conjectures.Bsd.ShaAvCoarseV1.SAV.ParamV} (n : ℕ) (q : Fin u.d → Conjectures.Bsd.ShaAvArenaV2.pΓ u) (e : Fin u.d → ℤ) (x : Conjectures.Bsd.ShaAvArenaV2.pBox u) (z : Conjectures.Bsd.ShaAvArenaV2.pΓ u) (b : Fin u.r), Conjectures.Bsd.ShaAvArenaV2.horizV (n • q) x = n • Conjectures.Bsd.ShaAvArenaV2.horizV q x ∧ Conjectures.Bsd.ShaAvArenaV2.tagV (n • q) e x z b = n • Conjectures.Bsd.ShaAvArenaV2.horizV q x + n • (∑ i, ((b : ℤ) * e i) • q i) + z ∧ Conjectures.Bsd.ShaAvArenaV2.tagV q (n • e) x z b = Conjectures.Bsd.ShaAvArenaV2.horizV q x + n • (∑ i, ((b : ℤ) * e i) • q i) + z) ∧ (∀ {u : Conjectures.Bsd.ShaAvCoarseV1.SAV.ParamV} (n m : ℕ) (q : Fin u.d → Conjectures.Bsd.ShaAvArenaV2.pΓ u) (e : Fin u.d → ℤ) (x : Conjectures.Bsd.ShaAvArenaV2.pBox u) (z : Conjectures.Bsd.ShaAvArenaV2.pΓ u) (b : Fin u.r), Conjectures.Bsd.ShaAvArenaV2.tagV q e x (n • z) b = Conjectures.Bsd.ShaAvArenaV2.horizV q x + (∑ i, ((b : ℤ) * e i) • q i) + n • z ∧ Conjectures.Bsd.ShaAvArenaV2.tagV (n • q) (n • e) x (n • z) b = n • Conjectures.Bsd.ShaAvArenaV2.horizV q x + (n * n) • (∑ i, ((b : ℤ) * e i) • q i) + n • z ∧ Conjectures.Bsd.ShaAvArenaV2.horizV (n • q) x + Conjectures.Bsd.ShaAvArenaV2.horizV (m • q) x = Conjectures.Bsd.ShaAvArenaV2.horizV ((n + m) • q) x) ∧ (∀ {u : Conjectures.Bsd.ShaAvCoarseV1.SAV.ParamV} (n m : ℕ) (q : Fin u.d → Conjectures.Bsd.ShaAvArenaV2.pΓ u) (e : Fin u.d → ℤ) (x : Conjectures.Bsd.ShaAvArenaV2.pBox u) (z : Conjectures.Bsd.ShaAvArenaV2.pΓ u) (b : Fin u.r), Conjectures.Bsd.ShaAvArenaV2.tagV q ((n + m) • e) x z b = Conjectures.Bsd.ShaAvArenaV2.horizV q x + n • (∑ i, ((b : ℤ) * e i) • q i) + m • (∑ i, ((b : ℤ) * e i) • q i) + z ∧ Conjectures.Bsd.ShaAvArenaV2.tagV ((n + m) • q) e x z b = (n + m) • Conjectures.Bsd.ShaAvArenaV2.horizV q x + (n + m) • (∑ i, ((b : ℤ) * e i) • q i) + z ∧ Conjectures.Bsd.ShaAvArenaV2.horizV (n • (m • q)) x = (n * m) • Conjectures.Bsd.ShaAvArenaV2.horizV q x))) := by
+  refine ⟨?_,?_,?_⟩ <;> intros <;>
+    simp only [Conjectures.Bsd.ShaAvArenaTagHoriz.1, horizV, Pi.add_apply, Pi.smul_apply, Finset.smul_sum,
+      mul_smul_comm (_ : ℕ) (_ : ℤ), smul_assoc (_ : ℕ) (_ : ℤ),
+      smul_comm (_ : ℤ) (_ : ℕ), mul_smul (_ : ℕ), add_smul,
+      mul_add, smul_add, Finset.sum_add_distrib, add_assoc, and_self, true_and]
