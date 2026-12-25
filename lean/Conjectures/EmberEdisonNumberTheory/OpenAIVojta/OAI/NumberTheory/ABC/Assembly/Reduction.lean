@@ -1,0 +1,33 @@
+module
+
+public import Conjectures.EmberEdisonNumberTheory.OpenAIVojta.OAI.NumberTheory.ABC.Assembly.Spec
+import Conjectures.EmberEdisonNumberTheory.OpenAIVojta.OAI.NumberTheory.ABC.Assembly.Assemble
+import Conjectures.EmberEdisonNumberTheory.OpenAIVojta.OAI.NumberTheory.ABC.Assembly.NetworkProof
+import Conjectures.EmberEdisonNumberTheory.OpenAIVojta.OAI.NumberTheory.ABC.Polar
+import Conjectures.EmberEdisonNumberTheory.OpenAIVojta.OAI.NumberTheory.ABC.Decoder.Main
+import Conjectures.EmberEdisonNumberTheory.OpenAIVojta.OAI.NumberTheory.ABC.Transport.BoxMain
+import Conjectures.EmberEdisonNumberTheory.OpenAIVojta.OAI.NumberTheory.ABC.Transport.ExpansionMain
+
+/-!
+# Conclusion of §8
+
+Assembly is unconditional (`assembly`). Incompatibility of transport and
+saving therefore implies the finite obstruction (`reduction`).
+-/
+
+public section
+
+namespace OAI.NumberTheory.ABC.Assembly
+
+open Transport
+
+/-- Assembly: forbidden probes give transport data. -/
+theorem assembly : Spec :=
+  assemble Polar.signs Polar.polar Decoder.decoder boxTheorems
+    (networksExist boxTheorems Expansion.proved)
+
+/-- Reduce the finite obstruction to price-theoretic incompatibility. -/
+theorem reduction : Cost.NoTransport → FiniteObstruction :=
+  obstruct assembly
+
+end OAI.NumberTheory.ABC.Assembly
