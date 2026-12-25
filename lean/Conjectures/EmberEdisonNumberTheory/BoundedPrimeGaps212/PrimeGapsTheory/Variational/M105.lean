@@ -197,7 +197,7 @@ theorem Asum_pos : 0 < Asum := by
 end PropM105
 
 /-- The variational constant `M 105` is greater than four. -/
-@[pg_tag "bg246" "prop_M105"]
+/- Upstream tags: pg_tag "bg246" "prop_M105" -/
 theorem four_lt_M_verified : (4 : ℝ) < PrimeGaps.M 105 := by
   have hle : (∑ m, PrimeGaps.J m f₀) / ‖f₀‖ ^ 2 ≤ PrimeGaps.M 105 := PrimeGaps.M_ge
   rw [I_f₀, J_f₀_sum] at hle

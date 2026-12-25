@@ -48,7 +48,7 @@ private theorem le_thirteen_of_mul_le {𝕜 : Type*} [Field 𝕜] [LinearOrder �
 /-- **The check set is empty above thirteen.** If `B k ≤ 1081/5000` for every `k` and
 `k·(41/2500) ≤ B k` for every `k ≤ 13`, then `Ξ(B m, B m', m, m', 41/2500)` is nonempty if and only
 if `m ≤ 13` and `m' ≤ 13`. -/
-@[gap212 "lem_check_set_empty_above_thirteen"]
+/- Upstream tags: gap212 "lem_check_set_empty_above_thirteen" -/
 theorem Xi_nonempty_iff_le_thirteen {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
     {B : ℕ → 𝕜} (hcap : ∀ k, B k ≤ 1081 / 5000)
     (hrung : ∀ k : ℕ, k ≤ 13 → (k : 𝕜) * (41 / 2500) ≤ B k) (m m' : ℕ) :

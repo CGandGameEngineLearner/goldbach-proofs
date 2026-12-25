@@ -337,7 +337,7 @@ private theorem bv_dyadic_sum_le {N : ℕ} {ε θ A A' C₀ C : ℝ} (hAA' : A �
 `ε ∈ (0, 1/2)`, there is a constant `C_{A,ε} > 0` such that for all positive integers `N`,
 `∑_{1 ≤ q < N^(1/2 - ε)} μ(q)^2 · E(N, q) ≤ C · N / (log N)^A`.
 -/
-@[pg_tag "bg246" "lem_BV_restated"]
+/- Upstream tags: pg_tag "bg246" "lem_BV_restated" -/
 theorem lem_BV_restated : BombieriVinogradov → ∀ A : ℝ, 0 < A → ∀ ε : ℝ, 0 < ε → ε < (1 : ℝ) / 2 →
       ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, 0 < N → (∑ q ∈ moduliRange N ε,
             ((μ q : ℤ) : ℝ) ^ 2 * Nat.primeCountingIocError N (2 * N) q) ≤

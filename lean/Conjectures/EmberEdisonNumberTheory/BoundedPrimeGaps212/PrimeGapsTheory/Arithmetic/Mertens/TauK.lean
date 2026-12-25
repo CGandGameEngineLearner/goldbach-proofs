@@ -707,7 +707,7 @@ theorem exp_sum_inv_pred_prime_le (k : ℕ) (hk : 1 ≤ k) : ∃ D : ℝ, 0 < D 
 For every integer `k ≥ 1` there exists a constant `C_k > 0` such that for every
 real `z ≥ 2`,
   `∑_{u ≤ z} μ(u)^2 τ_k(u) / φ(u) ≤ C_k (log z)^k`. -/
-@[pg_tag "bg246" "lem_mertens_tau_k"]
+/- Upstream tags: pg_tag "bg246" "lem_mertens_tau_k" -/
 theorem weightedSum_le (k : ℕ) (hk : 1 ≤ k) :
     ∃ C : ℝ, 0 < C ∧ ∀ z : ℝ, 2 ≤ z → weightedSum k z ≤ C * (Real.log z) ^ k := by
   obtain ⟨D, hD, hDle⟩ := exp_sum_inv_pred_prime_le k hk

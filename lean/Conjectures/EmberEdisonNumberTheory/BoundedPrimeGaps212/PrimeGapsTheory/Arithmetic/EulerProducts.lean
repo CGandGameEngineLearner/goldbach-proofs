@@ -61,7 +61,7 @@ private lemma riemannZeta_two_ofReal : riemannZeta 2 = ((Real.pi ^ 2 / 6 : ℝ) 
   ring
 
 /-- **Euler product for `zeta(2)`.** -/
-@[pg_tag "bg246" "slem_zeta_2_euler_product"]
+/- Upstream tags: pg_tag "bg246" "slem_zeta_2_euler_product" -/
 theorem eulerProduct_zetaTwo : HasProd (fun p : Nat.Primes ↦ (1 - 1 / (p : ℝ) ^ 2)⁻¹) zetaTwo := by
   have hz : zetaTwo = (π ^ 2 / 6 : ℝ) := hasSum_zeta_two.tsum_eq
   have hcomplex := riemannZeta_eulerProduct_hasProd (s := 2) (by norm_num)
@@ -76,12 +76,12 @@ theorem eulerProduct_zetaTwo : HasProd (fun p : Nat.Primes ↦ (1 - 1 / (p : ℝ
   exact Complex.hasProd_ofReal.mp hcomplex
 
 /-- The series `∑_{n ≥ 1} 1/n^2` defining `zeta(2)` converges. -/
-@[pg_tag "bg246" "slem_zeta_2_euler_product"]
+/- Upstream tags: pg_tag "bg246" "slem_zeta_2_euler_product" -/
 theorem summable_zetaTwo : Summable (fun n : ℕ ↦ 1 / (n : ℝ) ^ 2) :=
   Real.summable_one_div_nat_pow.mpr (by norm_num)
 
 /-- The product `∏_{p ∈ ℙ} (1 - p^{-2})^{-1}` converges. -/
-@[pg_tag "bg246" "slem_zeta_2_euler_product"]
+/- Upstream tags: pg_tag "bg246" "slem_zeta_2_euler_product" -/
 theorem multipliable_eulerProduct_zetaTwo :
     Multipliable (fun p : Nat.Primes ↦ (1 - 1 / (p : ℝ) ^ 2)⁻¹) :=
   eulerProduct_zetaTwo.multipliable
@@ -106,7 +106,7 @@ theorem tendsto_partialProduct_eulerProduct_zetaTwo :
 
 This is the Euler-factor identity applied at `x = p⁻²` for a prime `p` (where `p ≥ 2`
 forces `p⁻² ≤ 1/4 < 1`, so the hypothesis holds). -/
-@[pg_tag "bg246" "slem_euler_factor_identity"]
+/- Upstream tags: pg_tag "bg246" "slem_euler_factor_identity" -/
 theorem one_add_div_one_sub_eq_one_div (x : ℝ) (hx : x ≠ 1) : 1 + x / (1 - x) = 1 / (1 - x) := by
   have h : (1 : ℝ) - x ≠ 0 := sub_ne_zero.mpr hx.symm
   field_simp

@@ -80,7 +80,7 @@ whose first `m₁` coordinates sum to at most `B₁` and whose last `m₂` sum t
 
 The two groups are cut by the numeric value of the index, so that the complement of the first
 group is literally the second and the two sums add to the total. -/
-@[gap212 "def_xi_region"]
+/- Upstream tags: gap212 "def_xi_region" -/
 def Xi (B₁ B₂ : 𝕜) (m₁ m₂ : ℕ) (δ : 𝕜) : Set (Fin (m₁ + m₂) → 𝕜) :=
   {y | (∀ i, y i ∈ Set.Icc δ 1) ∧
     (∑ i ∈ univ.filter (fun i : Fin (m₁ + m₂) ↦ (i : ℕ) < m₁), y i) ≤ B₁ ∧
@@ -95,7 +95,7 @@ theorem nonneg_of_mem {B₁ B₂ δ : 𝕜} (hδ : 0 ≤ δ) {y : Fin (m₁ + m�
 /-- **The total mass bound.** The two capped groups partition the index set, so a tuple in `Ξ` has
 total mass at most `B₁ + B₂`. This is the only property of `Ξ` that conditions (A), (B), (C) and
 (E) need. -/
-@[gap212 "lem_xi_total_mass"]
+/- Upstream tags: gap212 "lem_xi_total_mass" -/
 theorem total_le {B₁ B₂ δ : 𝕜} {y : Fin (m₁ + m₂) → 𝕜} (hy : y ∈ Xi B₁ B₂ m₁ m₂ δ) :
     ∑ i, y i ≤ B₁ + B₂ := by
   obtain ⟨-, h₁, h₂⟩ := hy

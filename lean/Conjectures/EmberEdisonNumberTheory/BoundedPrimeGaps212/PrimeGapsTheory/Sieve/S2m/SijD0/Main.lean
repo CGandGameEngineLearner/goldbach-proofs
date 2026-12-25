@@ -99,7 +99,7 @@ open GPYSieveS1 PrimeGaps.LemS1RestrictSij in
 open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- The second-moment contribution from off-diagonal terms with `s i j > ⌊D₀ N⌋₊` is
 `O((⨆ r, |ym m lam r|)² φ(W N)^(k-2) N (log R)^(k-1) / (W N^(k-1) D₀ N log N))`. -/
-@[pg_tag "bg246" "lem_S2m_sij_D0"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_sij_D0" -/
 theorem lem_S2m_sij_D0 {k : ℕ} (m : Fin k) :
     ∀ θ δ : ℝ, θ ∈ Set.Ioo (0 : ℝ) 1 → δ ∈ Set.Ioo (0 : ℝ) (θ / 2) →
     ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℝ, ∀ N : ℕ, N₀ ≤ N →

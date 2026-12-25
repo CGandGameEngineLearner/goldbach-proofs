@@ -109,7 +109,7 @@ satisfying it is the finite sum over that range of those satisfying it.
 Taking the condition to be `n ≡ a [MOD d]` and then `Nat.Coprime n d`, and subtracting `φ(d)⁻¹`
 times the second identity from the first, expresses the discrepancy of `f` at the modulus `d` and
 the class `a` as a difference of two sums over `c₀ * N ≤ n ≤ c₁ * N`. -/
-@[gap212 "lem_finite_support_discrepancy"]
+/- Upstream tags: gap212 "lem_finite_support_discrepancy" -/
 public theorem support_subset_Icc_and_finsum_mem_eq_sum_filter_of_located
     {M : Type*} [AddCommMonoid M] {f : ℕ → M} {c₀ c₁ N : ℝ}
     (hloc : ∀ n ≥ (1 : ℕ), f n ≠ 0 → c₀ * N ≤ (n : ℝ) ∧ (n : ℝ) ≤ c₁ * N) (hf0 : f 0 = 0) :

@@ -62,7 +62,7 @@ supplies `(1/250, 43/10000]`, `Gap212.conditionD_at_datum_band_4` supplies `(43/
 `Gap212.conditionD_at_datum_band_6` supplies `(541/100000, 4/625]`,
 `Gap212.conditionD_of_band_split` glues those to the certificate's band, and
 `Gap212.conditionD_of_band` splits a chamber point between the low range and the rest. -/
-@[gap212 "lem_continuum_packing"]
+/- Upstream tags: gap212 "lem_continuum_packing" -/
 theorem conditionD_at_datum (hcert : PackingCertificate) (j j' : Fin gap212Params.n) {m m' : ℕ}
     (hm : m ≤ ⌊1 / gap212Params.δ⌋₊) (hm' : m' ≤ ⌊1 / gap212Params.δ⌋₊) :
     Defs.ConditionD (Xi (gap212Params.B j m) (gap212Params.B j' m') m m' gap212Params.δ)

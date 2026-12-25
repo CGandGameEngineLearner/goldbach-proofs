@@ -266,7 +266,7 @@ datum's factors are tails. Without the datum, the statement is the false
 `Gap212.Sieve.NuDenominatorUnrestricted`. `Gap212.Sieve.nuDenominator_of_tensorDatum` proves it from
 `Gap212.Sieve.LcmGramSumLimitOfSupport` and `Gap212.Sieve.SelbergSievingError`, using
 `Gap212.Sieve.exists_truncation`. -/
-@[gap212 "lem_nu_denominator"]
+/- Upstream tags: gap212 "lem_nu_denominator" -/
 def NuDenominator (k : ℕ) : Prop :=
   ∀ (p : SupportParams) (ε₀ : ℝ), 0 < ε₀ → ε₀ < 1 → ∀ (j : Fin p.n)
       (D : TensorDatum p k j ε₀) (h : Fin k → ℕ), StrictMono h →
@@ -289,7 +289,7 @@ coordinate; they and the Gram data are universally quantified, alongside the ten
 The equidistribution hypothesis is needed here and not for the denominator, which is Polymath8b's
 Lemma 4.1: only the numerator's error term sees the moduli. The bare-family form is
 `Gap212.Sieve.NumeratorAsymptoticUnrestricted`. -/
-@[gap212 "lem_numerator_asymptotic"]
+/- Upstream tags: gap212 "lem_numerator_asymptotic" -/
 def NumeratorAsymptotic (m : ℕ) : Prop :=
   ∀ (p : SupportParams) (ε₀ : ℝ), 0 < ε₀ → ε₀ < 1 → ∀ j : Fin p.n, p.ε < p.A j.succ →
     ∀ (D : TensorDatum p (m + 1) j ε₀) (ρ : ℕ → ℝ → ℝ) (β : ℝ),

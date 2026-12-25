@@ -505,7 +505,7 @@ lemma conv_asymptotic : ∃ C : ℝ, 0 < C ∧ ∀ (m : ℕ), 1 ≤ m → Square
 /-- The Mertens-type asymptotic for coprime squarefree density: for squarefree `m ≥ 1` and `x ≥ 2`,
 `A(m, x) = ∑_{n ≤ x, (n, m) = 1} μ(n)²/φ(n)` equals `φ(m)/m · (log x + ℓ(m))` up to an error
 `O(φ(m)/m + τ(m)·log (2mx)/√x)`, with an absolute implied constant. -/
-@[pg_tag "bg246" "slem_coprime_density"]
+/- Upstream tags: pg_tag "bg246" "slem_coprime_density" -/
 theorem exists_abs_sumA_sub_le :
     ∃ C : ℝ, 0 < C ∧ ∀ (m : ℕ), 1 ≤ m → Squarefree m → ∀ (x : ℝ), 2 ≤ x →
       |PrimeGaps.MaynardOffDiagonal.sumA m x - (Nat.totient m : ℝ) / m * (Real.log x + ellV m)| ≤

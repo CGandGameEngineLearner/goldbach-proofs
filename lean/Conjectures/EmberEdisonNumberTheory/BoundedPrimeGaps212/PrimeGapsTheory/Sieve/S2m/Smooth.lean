@@ -214,7 +214,7 @@ open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 sum `S₂^(m)` is asymptotic to the main term
 `φ(W)^k · N · (log R)^{k+1} / (W^{k+1} · log N) · J m F`, with an error of size
 `O(Fmax F ^ 2 · φ(W)^k · N · (log R)^k / (W^{k+1} · D₀ N))`. -/
-@[pg_tag "bg246" "lem_S2m_smooth"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_smooth" -/
 theorem lem_S2m_smooth {k : ℕ} (m : Fin k) (hk : 2 ≤ k)
     (h : Fin k → ℕ) (hinj : Function.Injective h)
     (F : EuclideanSpace ℝ (Fin k) → ℝ) (hF : ContDiff ℝ (⊤ : ℕ∞) F)

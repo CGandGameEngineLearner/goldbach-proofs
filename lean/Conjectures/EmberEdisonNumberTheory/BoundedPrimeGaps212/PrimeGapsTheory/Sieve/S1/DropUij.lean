@@ -560,7 +560,7 @@ which equals `|S_RA - S_fac|`, is `O(1/D₀)` times the factored Mertens mass. C
 uniform constant `C > 0` and threshold `N₀`,
 `|S_RA - S_fac| ≤ C · (Fmax F)² · φ(W)^k · (log R)^k / (W^k · D₀)` for all `N ≥ N₀`.
 -/
-@[pg_tag "bg246" "lem_S1_drop_uij"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_drop_uij" -/
 theorem drop_uij_coupling_bound {k : ℕ} (δ θ : ℝ)
     (hθ : θ ∈ Set.Ioo (0 : ℝ) 1) (hδ : δ ∈ Set.Ioo (0 : ℝ) (θ / 2)) :
     ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℝ, ∀ N : ℕ, N₀ ≤ N →

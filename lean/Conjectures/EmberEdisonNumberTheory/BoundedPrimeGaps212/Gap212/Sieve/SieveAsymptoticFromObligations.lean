@@ -855,7 +855,7 @@ itself, and `\log_x` of the second is at least `1` while a retreated profile van
 `Gap212.Sieve.rho_mul_prod_lambdaF_eq`. Primality is used a second time, for the coprimality that
 reconciles the average/discrepancy split with `Gap212.sumErrorDyadic`: see
 `Gap212.Sieve.sum_class_eq_average_add_discrepancy`. -/
-@[gap212 "lem_asymptotics"]
+/- Upstream tags: gap212 "lem_asymptotics" -/
 theorem sieveAsymptotic_of_obligations (hgram : TotientGramSumLimitOfSupport)
     (hsieve : TotientSievingError 44) : SieveAsymptotic 44 := by
   classical

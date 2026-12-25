@@ -16,7 +16,7 @@ import Conjectures.EmberEdisonNumberTheory.BoundedPrimeGaps212.PrimeGapsTheory.T
 namespace ArithmeticFunction
 
 /-- Euler's totient function as an arithmetic function. -/
-@[pg_tag "bg246" "def_totient"]
+/- Upstream tags: pg_tag "bg246" "def_totient" -/
 def totient : ArithmeticFunction ℕ where
   toFun := Nat.totient
   map_zero' := by simp

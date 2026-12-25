@@ -61,7 +61,7 @@ open Classical in
 every `ε₀ > 0` there is an `ε₁ > 0` such that for every `A > 0` there is a `C` with: for every
 `x ≥ 3`, every member of the Harman class at `(K,x)` and every `a` coprime below `x`, the
 squarefree moduli of `Q⋆(p,x,ε₀)` above `x^{1/2-ε₁}` carry `∑ |Δ(f;q,a)| ≤ C x (log x)^{-A}`. -/
-@[gap212 "prop_tupleconditions"]
+/- Upstream tags: gap212 "prop_tupleconditions" -/
 theorem harmanClass_qstarAbove_bound (h₁ : TypeIIPolymath) (h₂ : TypeIbPolymath)
     (h₃ : TypeIBakerIrving) (h₄ : TypeIStadlmann) (h₅ : TypeIIIPolymath)
     {p : SupportParams} {ξ₁ ξ₂ ξ₃ : ℝ}

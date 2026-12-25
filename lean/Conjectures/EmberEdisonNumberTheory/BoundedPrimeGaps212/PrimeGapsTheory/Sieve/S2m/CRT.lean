@@ -235,7 +235,7 @@ choice of `W ≥ 1`, residue `v0`, Selberg-sieve indices `d, e` (`≥ 1`) and mo
 `gcd(h_m - h_i, [d_i, e_i]) = 1` for every `i ≠ m`; we have
 `| sieveCount - X_N / φ(q) | ≤ C · E(N, q)`, i.e. `sieveCount = X_N/φ(q) + O(E(N,q))` with the
 implied constant absolute (independent of `N`, `q`, `W`, `d_i`, `e_i` ). -/
-@[pg_tag "bg246" "lem_S2m_CRT"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_CRT" -/
 theorem lem_S2m_CRT {k : ℕ} (h : Fin k → ℤ) (m : Fin k) : ∃ C : ℝ, 0 < C ∧
       ∀ (W : ℕ) (v0 : ℤ) (d e : Fin k → ℕ) (q : ℕ) (N : ℕ), 1 ≤ W →
         (∀ i, 1 ≤ d i) → (∀ i, 1 ≤ e i) →

@@ -37,13 +37,13 @@ namespace Finset
 
 variable (k) in
 /-- The tuples whose product is at most `R`, coprime to `W`, and squarefree. -/
-@[pg_tag "bg246" "def_adm_support"]
+/- Upstream tags: pg_tag "bg246" "def_adm_support" -/
 noncomputable def permissibleSupport : Finset (Fin k → ℕ) :=
   { d ∈ finMulAntidiagLE (Fin k) R | (∏ i, d i).Coprime W ∧ Squarefree (∏ i, d i) }
 
 variable {R W d}
 
-@[pg_tag "bg246" "def_adm_support"]
+/- Upstream tags: pg_tag "bg246" "def_adm_support" -/
 theorem mem_permissibleSupport_iff : d ∈ permissibleSupport k R W ↔
     ∏ i, d i ≤ R ∧ (∏ i, d i).Coprime W ∧ Squarefree (∏ i, d i) := by
   simp_rw [permissibleSupport, mem_filter, mem_finMulAntidiagLE_iff]
@@ -86,7 +86,7 @@ variable (l : (Fin k → ℕ) →₀ ℝ)
 
 /-- A weight `l` on tuples `d : Fin k → ℕ` has permissible support when its support is contained in
 `Finset.permissibleSupport R W`. -/
-@[pg_tag "bg246" "def_adm_support"]
+/- Upstream tags: pg_tag "bg246" "def_adm_support" -/
 def Finsupp.HasPermissibleSupport : Prop := l.support ⊆ permissibleSupport k R W
 
 variable {R W} {l}

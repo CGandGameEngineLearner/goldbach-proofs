@@ -454,7 +454,7 @@ theorem tendsto_boxDivisorSum_sub_sievedDivisorSum (p : SupportParams) {ε₀ : 
 support clause, which the reduced retreat supplies only from `1` on; at `β < 1` the truncation cuts
 a retreated profile's support and the one-coordinate sums are `≍1/W(x)` rather than `≍1/B_x`
 (`Gap212.Sieve.not_oneCoordTotientDecayAtLevel`). -/
-@[gap212 "lem_divisor_sum_sieving_error"]
+/- Upstream tags: gap212 "lem_divisor_sum_sieving_error" -/
 theorem totientSievingError (m : ℕ) : TotientSievingError m :=
   fun p _ε₀ hε₀ _ _j _j' _i₀ F G hF hFc hG hGc hsupp _β hβ1 B hB ↦
     tendsto_boxDivisorSum_sub_sievedDivisorSum p hε₀.le F G hF hFc hG hGc hsupp hβ1 B hB

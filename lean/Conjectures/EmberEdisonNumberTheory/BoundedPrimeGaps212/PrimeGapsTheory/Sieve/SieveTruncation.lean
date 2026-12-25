@@ -31,14 +31,14 @@ namespace PrimeGaps
 /-- Given real numbers `N` (typically large), `δ` (typically small), and `θ` (typically the level of
 distribution of some set), the *sieve truncation parameter `R`* is defined to be
 `N ^ (θ / 2 - δ)`. -/
-@[pg_tag "bg246" "def_R"]
+/- Upstream tags: pg_tag "bg246" "def_R" -/
 noncomputable abbrev sieveTruncation (N : ℕ) (δ θ : ℝ) : ℝ := N ^ (θ / 2 - δ)
 
 set_option hygiene false in
 /-- Given real numbers `N` (typically large), `δ` (typically small), and `θ` (typically the level of
 distribution of some set), the *sieve truncation parameter `R`* is defined to be
 `N ^ (θ / 2 - δ)`. -/
-@[pg_tag "bg246" "def_R"]
+/- Upstream tags: pg_tag "bg246" "def_R" -/
 scoped[PrimeGaps.sieveTruncation] notation "R" => sieveTruncation N δ θ
 
 /-- `2 ≤ x ^ s` once `exp (log 2 / s) ≤ x`, for a positive exponent `s`. -/

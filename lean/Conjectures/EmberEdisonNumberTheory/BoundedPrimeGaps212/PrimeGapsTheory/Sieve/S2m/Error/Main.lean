@@ -146,7 +146,7 @@ level-of-distribution hypothesis for `θ`, the total contribution of the `O(E(N,
 in the CRT expansion of `S_2^{(m)}` is `O(y_max² N / (log N)^A)` as `N → ∞`, with an implied
 constant `C` (and threshold `N₀` ) depending on all the fixed data `A, k, H, θ, δ` but not on
 `N`. -/
-@[pg_tag "bg246" "lem_S2m_error"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_error" -/
 theorem exists_totalErrorContribution_le (k : ℕ) (hk : 2 ≤ k) (A : ℝ) (hA : 0 < A)
     (θ δ : ℝ) (hδ0 : 0 < δ) (hδθ : δ < θ / 2) (hθ : θ < 1 / 2)
     (hLoD : Nat.HasLevelOfDistribution Set.univ θ 1) :

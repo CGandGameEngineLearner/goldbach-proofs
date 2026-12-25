@@ -58,7 +58,7 @@ open Filter Finset Gap212.GPY
 
 `φ(W) ≤ W` turns `W^{k-1}/φ(W)^k` into at least `1/W`, and `W(x) ≤ log x`
 (`Gap212.Sieve.W_le_log`) turns the remaining `1/W` into `1/log x`. -/
-@[gap212 "lem_calC_lower_bound"]
+/- Upstream tags: gap212 "lem_calC_lower_bound" -/
 theorem calC_lower_bound (m : ℕ) : ∀ᶠ x : ℝ in atTop,
     x / Real.log x ^ (m + 2) ≤ calC m x ∧ 0 < x / Real.log x ^ (m + 2) := by
   filter_upwards [W_le_log, eventually_gt_atTop (1 : ℝ)] with x hWL hx1
@@ -85,7 +85,7 @@ Three inputs. `[dᵢ,d'ᵢ] ≤ dᵢd'ᵢ` and `dᵢ = x^{log_x dᵢ}` turn the 
 the two coordinate sums, which the retreat regions cap by `(1-ε₀)S`. `W(x) ≤ log x ≤ x^{ε₀S}`
 supplies the missing `x^{ε₀S}`, and this is where `S > 0` — itself `A_j + ε > A_0 + ε = 0` — is
 spent. The bound `S < 1` is `A_j + ε ≤ A_n + ε < 1/2` on each side. -/
-@[gap212 "lem_denominator_modulus_exponent"]
+/- Upstream tags: gap212 "lem_denominator_modulus_exponent" -/
 theorem denominator_modulus_exponent (p : SupportParams) (k : ℕ) {ε₀ : ℝ}
     (hε₀ : 0 < ε₀) (hε₀' : ε₀ < 1) (j j' : Fin p.n) :
     (p.A j.succ + p.ε) + (p.A j'.succ + p.ε) < 1 ∧
@@ -257,7 +257,7 @@ The removed coordinate `i₀` does not appear: the remaining `k - 1` coordinates
 `Fin m`, and the count depends on nothing but how many of them there are. Dividing out `W(x)` turns
 the condition into `∏ᵢ[dᵢ,d'ᵢ] = q/W(x)`, and positivity of the entries is then automatic, so this
 is `Gap212.Sieve.card_lcm_tuples_le` at `r = q/W(x)`. -/
-@[gap212 "lem_tuple_multiplicity"]
+/- Upstream tags: gap212 "lem_tuple_multiplicity" -/
 theorem card_tuple_multiplicity {m : ℕ} (hm : 0 < m) {x : ℝ} {q : ℕ} (hq : Squarefree q)
     (hWq : W x ∣ q) :
     {dd : (Fin m → ℕ) × (Fin m → ℕ) | (∀ i, 0 < dd.1 i) ∧ (∀ i, 0 < dd.2 i) ∧
@@ -303,7 +303,7 @@ which holds because `q/W(x)` divides `q`. Had the base exceeded `8192` the expon
 risen, and with it the logarithmic saving the endpoint has to supply.
 
 Nothing here looks at the size of `x`, so no hypothesis `x > 1` is needed. -/
-@[gap212 "lem_weight_tau_power"]
+/- Upstream tags: gap212 "lem_weight_tau_power" -/
 theorem residueWeight_bounds {k : ℕ} (hk : k = 45) {x : ℝ} {q : ℕ}
     (hq : Squarefree q) (hWq : W x ∣ q) :
     (3 * (k - 1)) ^ (q / W x).primeFactors.card * (k - 1) ^ (q / W x).primeFactors.card
@@ -325,7 +325,7 @@ The difference is `wQ²`, a non-negative number times a square. This is the step
 numerator evaluation a lower bound rather than an equality: `P` collects the tensor indices in
 `𝓛(i)` and `Q` those in `𝓤(i)`, and the omitted `wQ²` is of the same order as the main term
 whenever `𝓤(i)` is non-empty, so no equality is available and none is needed. -/
-@[gap212 "lem_omit_square_lower_bound"]
+/- Upstream tags: gap212 "lem_omit_square_lower_bound" -/
 theorem omit_square_le {w : ℝ} (hw : 0 ≤ w) (P Q : ℝ) :
     w * (P ^ 2 + 2 * P * Q) ≤ w * (P + Q) ^ 2 := by
   nlinarith [mul_nonneg hw (sq_nonneg Q)]

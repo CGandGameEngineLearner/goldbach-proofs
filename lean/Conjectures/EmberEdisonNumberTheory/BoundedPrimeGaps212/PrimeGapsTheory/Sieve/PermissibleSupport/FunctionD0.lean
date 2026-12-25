@@ -25,7 +25,7 @@ open Real
 namespace PrimeGaps
 
 /-- `D₀ N = log (log (log N))`, the triple-logarithm `W`-trick threshold. -/
-@[pg_tag "bg246" "def_D_0"]
+/- Upstream tags: pg_tag "bg246" "def_D_0" -/
 noncomputable def D₀ (N : ℝ) : ℝ := log (log (log N))
 
 lemma D₀_le_self {N : ℝ} (hN : rexp 1 ≤ N) : D₀ N ≤ N := by

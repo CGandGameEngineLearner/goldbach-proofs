@@ -352,7 +352,7 @@ logarithm in the prime number theorem for the `φ`-weighted partial sum, proved 
 Evenness is needed: for odd `e` the Euler factor at `p = 2` is `1 - 1/(2^{s+1} - 1) ~ 2s log 2`,
 the zero of the generating function is double, and the limit is `0`, with
 `(log x)^2 Y_F(e) → F''(0) log 2 · c_{2e}` instead. -/
-@[gap212 "lem_inner_sum_asymptotic"]
+/- Upstream tags: gap212 "lem_inner_sum_asymptotic" -/
 theorem tendsto_logx_mul_innerSumTotient (hdecay : MoebiusTotientPartialSumDecay)
     {F : ℝ → ℝ} (hF : ContDiff ℝ 1 F) (hFc : HasCompactSupport F) {e : ℕ} (he : 2 ≤ e)
     (he2 : 2 ∣ e) {β : ℝ} (hβ : 0 < β) {B : ℝ → ℝ} (hB : ∀ᶠ x in atTop, x ^ β ≤ B x) :

@@ -399,7 +399,7 @@ The reverse direction is weak duality,
 Farkas lemma, and the tested field drops out of it: since `ℚ → 𝕜` is an order embedding, a rational
 point of the cell is a point of the cell, so an implication tested over `𝕜` is in particular tested
 over `ℚ`, where the certificates are found. -/
-@[gap212 "lem_packing_cells"]
+/- Upstream tags: gap212 "lem_packing_cells" -/
 theorem forall_affine_nonneg_iff_exists_dual_or_farkas {ι T : Type*} [Fintype ι] [Fintype T]
     (b : T → ℚ) (G : T → ι → ℚ) (c : ℚ) (a : ι → ℚ) :
     (∀ y : ι → 𝕜, (∀ t, 0 ≤ (b t : 𝕜) + ∑ i, (G t i : 𝕜) * y i) →
@@ -571,7 +571,7 @@ The bin condition is stated for an arbitrary bin count: an assignment `f` of the
 `Fin r` whose fibre sums respect `c`. By `admitsPartition₂_iff_exists_bins` and its three- and
 four-bin analogues it is `AdmitsPartition₂`, `₃`, `₄` at `r = 2, 3, 4`, so this covers each of the
 six conditions A, A′, B, C, D, E at once. -/
-@[gap212 "lem_packing_empty_side"]
+/- Upstream tags: gap212 "lem_packing_empty_side" -/
 theorem exists_bins_empty_side_of_exists_bins_one {r : ℕ} {B B' : ℕ → 𝕜} {δ : 𝕜} {c : Fin r → 𝕜}
     (hδ₀ : 0 ≤ δ) (hδ₁ : δ ≤ 1) (hB : δ ≤ B 1) (hB' : δ ≤ B' 1)
     (h : ∀ m, 1 ≤ m → ∀ y ∈ Xi (B m) (B' 1) m 1 δ,

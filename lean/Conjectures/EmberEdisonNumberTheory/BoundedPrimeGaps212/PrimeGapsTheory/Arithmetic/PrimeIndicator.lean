@@ -27,7 +27,7 @@ namespace PrimeGaps
 
 /-- Maynard `not:standard`'s prime-indicator function `χ_𝒫(n) = 1` if `n` is prime and `0`
 otherwise. -/
-@[pg_tag "bg246" "not_standard"]
+/- Upstream tags: pg_tag "bg246" "not_standard" -/
 noncomputable def primeIndicator : ℕ → ℝ :=
   {p : ℕ | p.Prime}.indicator (1 : ℕ → ℝ)
 

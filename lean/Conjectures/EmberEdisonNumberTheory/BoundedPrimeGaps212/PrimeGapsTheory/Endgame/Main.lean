@@ -66,7 +66,7 @@ theorem frequently_containsAtLeast_of_infinite {k : ℕ} (hk : 1 ≤ k) (h : Fin
 open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- Assuming `BombieriVinogradov` and `θ < 1 / 2`, an admissible tuple `h` has infinitely many
 translates containing at least `r θ k = ⌈θ * M k / 2⌉₊` primes among the `n + h i`. -/
-@[pg_tag "bg246" "lem_main_conclusion", pg_tag "bg246" "prop_explicit"]
+/- Upstream tags: pg_tag "bg246" "lem_main_conclusion" ; pg_tag "bg246" "prop_explicit" -/
 theorem lem_main_conclusion {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm : GPYSieveS1.IsAdmissible h)
     (θ : ℝ) (hθ0 : 0 < θ) (hθ : θ < 1 / 2)
     (hBV : BombieriVinogradov) :
@@ -138,7 +138,7 @@ For an admissible tuple `h` and `θ < 1/2`, there are infinitely many `m` with
 From `lem_main_conclusion`, the primes among `n + h i` lie in `[n + min 𝓗, n + max 𝓗]`
 (an interval of length `diam 𝓗`) and are distinct, giving arbitrarily large windows with `r_k`
 primes; `lem_many_primes_implies_small_gaps` then yields the bound. -/
-@[pg_tag "bg246" "lem_liminf_statement"]
+/- Upstream tags: pg_tag "bg246" "lem_liminf_statement" -/
 theorem lem_liminf_statement {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm : GPYSieveS1.IsAdmissible h)
     (θ : ℝ) (hθ0 : 0 < θ) (hθ : θ < 1 / 2)
     (hBV : BombieriVinogradov) :
@@ -155,7 +155,7 @@ theorem lem_liminf_statement {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm 
 
 /-- Assuming `BombieriVinogradov`, infinitely many consecutive prime gaps are at most `600`:
 `p_{m+1} - p_m ≤ 600` for frequently many `m`, via the admissible `105`-tuple `H105`. -/
-@[pg_tag "bg246" "thm_main_600"]
+/- Upstream tags: pg_tag "bg246" "thm_main_600" -/
 theorem thm_main (hBV : BombieriVinogradov) :
     ∃ᶠ m in Filter.atTop, Nat.nth Nat.Prime (m + 1) - Nat.nth Nat.Prime m ≤ 600 := by
   set h : Fin 105 → ℕ := ⇑(PrimeGaps.H105.orderEmbOfFin PrimeGaps.card_H105) with hh

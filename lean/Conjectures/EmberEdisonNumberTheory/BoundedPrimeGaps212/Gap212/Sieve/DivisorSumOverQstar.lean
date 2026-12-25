@@ -460,7 +460,7 @@ the vanishing of the weighted average defect `Gap212.Sieve.TotientGramRatioDefec
 The profiles are `C^∞`, with exponent `(⊤ : ℕ∞)`; at this regularity their Fourier transforms are
 integrable. (In `WithTop ℕ∞`, `⊤` is analyticity, and an analytic function on `ℝ` with compact
 support vanishes.) -/
-@[gap212 "lem_totient_gram_sum_limit"]
+/- Upstream tags: gap212 "lem_totient_gram_sum_limit" -/
 def TotientGramSumLimitOfSupport : Prop :=
   ∀ F G : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) F → HasCompactSupport F → ContDiff ℝ (⊤ : ℕ∞) G →
     HasCompactSupport G →

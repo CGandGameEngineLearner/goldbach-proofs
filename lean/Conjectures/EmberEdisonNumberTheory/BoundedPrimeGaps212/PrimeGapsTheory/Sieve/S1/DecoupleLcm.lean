@@ -70,7 +70,7 @@ pairwise-coprime coordinates), `∑ λ(d) λ(e) / ∏ᵢ lcm(dᵢ, eᵢ)` under 
 equals the sum, weighted by `∏ᵢ φ(uᵢ)` over common divisors `u`, of `∑ λ(d) λ(e) / ∏ᵢ dᵢ eᵢ`. The
 `f = id`, `G = φ` instance of `lem_decouple_general`, reducing per coordinate to `lem_lcm_split`.
 -/
-@[pg_tag "bg246" "lem_S1_decouple_lcm"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_decouple_lcm" -/
 theorem lem_S1_decouple_lcm {k : ℕ} (D : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ)
     (hsupp : ∀ t, lam t ≠ 0 →
       (∀ i, 0 < t i) ∧ (∀ i, Squarefree (t i)) ∧ (∀ i j, i ≠ j → Nat.Coprime (t i) (t j))) :

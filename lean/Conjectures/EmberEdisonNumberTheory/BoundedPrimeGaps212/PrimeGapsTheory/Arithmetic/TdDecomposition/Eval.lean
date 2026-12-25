@@ -412,7 +412,7 @@ squarefree `d` coprime to `W N` with `d ≤ R^{1/2}` (real power), writing
   the real-valued `T` is approximated
 by the main term `(φ(𝒲)/𝒲)(A(𝒲)·log(R/d) − 2 B(𝒲))` with a middle error
 `O((φ(𝒲)/𝒲)(log(2d) + log log(W N)))` and a tail error `O(log R / R^{1/8})`. -/
-@[pg_tag "bg246" "slem_T_d_eval"]
+/- Upstream tags: pg_tag "bg246" "slem_T_d_eval" -/
 theorem slem_T_d_eval (δ θ : ℝ) (hδθ : 0 < δ ∧ δ < θ / 2 ∧ θ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ N in Filter.atTop, ∀ d : ℕ, Squarefree d → Nat.Coprime d (W N) →
       (d : ℝ) ≤ R ^ (1 / 2 : ℝ) → let 𝒲 := d * W N

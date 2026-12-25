@@ -31,7 +31,7 @@ open LemS1RestrictSij in
 /-- Restricting `ymWeightedSum` to the single tuple `sᵢⱼ = 1` for all `i ≠ j`, the
 `(X_N / φ(W))`-scaled contribution equals the prefactor times the `u`-sum of
 `y⁽ᵐ⁾(u)² / ∏ᵢ g(uᵢ)`. On the squarefree support `μ(uᵢ)² = 1`; off it `ym` vanishes. -/
-@[pg_tag "bg246" "lem_S2m_sij_one"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_sij_one" -/
 theorem lem_S2m_sij_one {k : ℕ} (N W : ℕ) (m : Fin k) (lam : (Fin k → ℕ) →₀ ℝ) :
     ((Nat.primeCountingIoc N (2 * N) : ℝ) / (Nat.totient W : ℝ)) *
       (∑' u : Fin k → ℕ, if (∀ i, 1 ≤ u i) ∧ RestrictedCoprime u (fun _ _ ↦ 1) then

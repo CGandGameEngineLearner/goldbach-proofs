@@ -42,7 +42,7 @@ This function is multiplicative, and on prime powers (`p` prime) it satisfies:
 - `g(p^n) = p^(n-2) (p-1)^2` for `n ≥ 2`.
 
 On prime input, it coincides with Maynard's function `g` defined in Equation (5.22) of his paper. -/
-@[pg_tag "bg246" "def_g_func"]
+/- Upstream tags: pg_tag "bg246" "def_g_func" -/
 noncomputable def detotient : ArithmeticFunction ℕ :=
   fromPrimePowers fun p n ↦ if n = 1 then p - 2 else p ^ (n - 2) * (p - 1) ^ 2
 

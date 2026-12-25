@@ -167,7 +167,7 @@ Here `lo` and `hi` are the source's `λ₋` and `λ₊`, the endpoints of the *r
 they are not the support endpoints `K.scaleLo`, `K.scaleHi`, which the new bundle rescales by them.
 The bundle is quantified before the sequence and both scales, which is what makes it the source's
 `Φ(K, λ₋, λ₊)`; smoothness is not claimed to transfer. -/
-@[gap212 "lem_scale_replacement"]
+/- Upstream tags: gap212 "lem_scale_replacement" -/
 theorem exists_transfer_at_comparable_scale (K : ConstantBundle) {lo hi : ℝ}
     (hlo : 0 < lo) (hlohi : lo ≤ hi) :
     ∃ K' : ConstantBundle,
@@ -553,7 +553,7 @@ so that every other clause a datum satisfies at `K` it satisfies at `Σ K` by `r
 
 The hypothesis `0 < c` is not used: it is what the source's Poisson-summation route needs, and the
 pairing route taken here holds for any `c`. -/
-@[gap212 "lem_smooth_has_siegel_walfisz"]
+/- Upstream tags: gap212 "lem_smooth_has_siegel_walfisz" -/
 theorem exists_hasSiegelWalfisz_of_isSmoothAtScale (c C : ℝ) (_hc : 0 < c) (b : ℕ → ℝ)
     (w : ℕ → ℕ) :
     ∃ (S : ℝ → ℝ) (E : ℝ → ℕ), ∀ (α : ℕ → ℂ) (N : ℝ), 1 ≤ N →

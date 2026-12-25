@@ -35,15 +35,15 @@ the totally multiplicative extension is chosen for convenience.
 namespace PrimeGaps
 
 /-- The singular series associated to the local-density function `γ`. -/
-@[pg_tag "bg246" "not_singular_series"]
+/- Upstream tags: pg_tag "bg246" "not_singular_series" -/
 noncomputable def singularSeries (γ : ℕ → ℝ) : ℝ :=
   ∏' p : ℕ, if p.Prime then ((1 - 1 / p) / (1 - γ p / p) : ℝ) else 1
 
 /-- The notation `𝔖` denotes `singularSeries`. -/
-@[pg_tag "bg246" "not_singular_series"]
+/- Upstream tags: pg_tag "bg246" "not_singular_series" -/
 scoped notation "𝔖" => singularSeries
 
-@[pg_tag "bg246" "not_singular_series"]
+/- Upstream tags: pg_tag "bg246" "not_singular_series" -/
 lemma singularSeries_primorial {γ : ℕ → ℝ} {N : ℕ} (hN₀ : ∀ p : ℕ, p.Prime → p ≤ N → γ p = 0)
     (hN₁ : ∀ p : ℕ, p.Prime → N < p → γ p = 1) :
     𝔖 γ = (primorial N).totient / primorial N := by
@@ -64,12 +64,12 @@ lemma singularSeries_primorial {γ : ℕ → ℝ} {N : ℕ} (hN₀ : ∀ p : ℕ
 
 /-- **Maynard §4 `def_gamma_W`.** The totally multiplicative function `γ_W(n) = 𝟙[(n, W) = 1]`
 associated to a positive integer `W`; at a prime `p` it is `𝟙[p ∤ W]`. -/
-@[pg_tag "bg246" "def_gamma_W"]
+/- Upstream tags: pg_tag "bg246" "def_gamma_W" -/
 noncomputable def gammaW (W : ℕ) (n : ℕ) : ℝ := if n.Coprime W then 1 else 0
 
 /-- **Maynard §4 `lem_singular_series_gamma_W`.** For `W = primorial N`,
 `𝔖(γ_W) = φ(W) / W`. -/
-@[pg_tag "bg246" "lem_singular_series_gamma_W"]
+/- Upstream tags: pg_tag "bg246" "lem_singular_series_gamma_W" -/
 lemma singularSeries_gammaW (N : ℕ) :
     𝔖 (gammaW (primorial N)) = (primorial N).totient / primorial N := by
   refine singularSeries_primorial (γ := gammaW (primorial N)) (N := N) ?_ ?_

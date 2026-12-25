@@ -35,7 +35,7 @@ open scoped PrimeGaps BigOperators
 namespace Gaps246
 
 /-- Every admissible 50-tuple has infinitely many translates containing at least two primes. -/
-@[pg_tag "bg246" "thm_dhl"]
+/- Upstream tags: pg_tag "bg246" "thm_dhl" -/
 theorem thm_dhl (hBV : BombieriVinogradov) (hCert : PrimeGaps.ExistsEpsCert 50)
     (h : Fin 50 → ℕ) (hmono : StrictMono h)
     (hadm : Finset.Admissible (Finset.image h Finset.univ)) :
@@ -58,7 +58,7 @@ theorem thm_dhl (hBV : BombieriVinogradov) (hCert : PrimeGaps.ExistsEpsCert 50)
 
 The certificate hypothesis supplies the enlarged-simplex witness, and Bombieri--Vinogradov
 supplies the required distribution level. The conclusion improves the bound `600` to `246`. -/
-@[pg_tag "bg246" "thm_main"]
+/- Upstream tags: pg_tag "bg246" "thm_main" -/
 theorem thm_main (hBV : BombieriVinogradov) (hCert : PrimeGaps.ExistsEpsCert 50) :
     ∃ᶠ m in Filter.atTop, Nat.nth Nat.Prime (m + 1) - Nat.nth Nat.Prime m ≤ 246 := by
   set h : Fin 50 → ℕ := ⇑(H50.orderEmbOfFin card_H50) with hh

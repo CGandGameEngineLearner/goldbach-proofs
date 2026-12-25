@@ -35,7 +35,7 @@ namespace PrimeGaps
 variable {R W k : ℕ} {m : Fin k} {l y : (Fin k → ℕ) →₀ ℝ} {d r : Fin k → ℕ} {c : ℝ}
 
 /-- The linear map from the sieve coefficients `l` to their transformed coefficients. -/
-@[pg_tag "bg246" "def_y_from_lambda", pg_tag "bg246" "def_y_vars"]
+/- Upstream tags: pg_tag "bg246" "def_y_from_lambda" ; pg_tag "bg246" "def_y_vars" -/
 noncomputable def lToY {k : ℕ} : ((Fin k → ℕ) →₀ ℝ) →ₗ[ℝ] (Fin k → ℕ) →₀ ℝ where
   toFun l := Finsupp.onFinset (Fintype.piFinset fun i ↦ range (l.support.sup (· i) + 1))
     (fun r ↦ (∏ i, μ (r i) * φ (r i)) * l.sum fun d ld ↦
@@ -57,7 +57,7 @@ noncomputable def lToY {k : ℕ} : ((Fin k → ℕ) →₀ ℝ) →ₗ[ℝ] (Fin
 
 /-- The linear map from the sieve coefficients `l` to their `m`-restricted transformed
 coefficients. -/
-@[pg_tag "bg246" "def_ym_vars"]
+/- Upstream tags: pg_tag "bg246" "def_ym_vars" -/
 noncomputable def ym {k : ℕ} (m : Fin k) : ((Fin k → ℕ) →₀ ℝ) →ₗ[ℝ] (Fin k → ℕ) →₀ ℝ where
   toFun l := Finsupp.onFinset (Fintype.piFinset fun i ↦ range (l.support.sup (· i) + 1))
     (fun r ↦ (∏ i, μ (r i) * g (r i)) * l.sum fun d ld ↦
@@ -78,7 +78,7 @@ noncomputable def ym {k : ℕ} (m : Fin k) : ((Fin k → ℕ) →₀ ℝ) →ₗ
     ac_rfl
 
 /-- The inverse linear transform from transformed coefficients to sieve coefficients. -/
-@[pg_tag "bg246" "def_lambda_from_y"]
+/- Upstream tags: pg_tag "bg246" "def_lambda_from_y" -/
 noncomputable def yToL {k : ℕ} : ((Fin k → ℕ) →₀ ℝ) →ₗ[ℝ] (Fin k → ℕ) →₀ ℝ where
   toFun y := Finsupp.onFinset (Fintype.piFinset fun i ↦ range (y.support.sup (· i) + 1))
     (fun d ↦ (∏ i, μ (d i) * d i) * y.sum fun r yr ↦
@@ -98,11 +98,11 @@ noncomputable def yToL {k : ℕ} : ((Fin k → ℕ) →₀ ℝ) →ₗ[ℝ] (Fin
     simp_rw [mul_div_assoc, ← mul_ite_zero, ← Finsupp.mul_sum]
     ac_rfl
 
-@[pg_tag "bg246" "def_y_from_lambda", pg_tag "bg246" "def_y_vars"]
+/- Upstream tags: pg_tag "bg246" "def_y_from_lambda" ; pg_tag "bg246" "def_y_vars" -/
 theorem lToY_apply' : lToY l r = (∏ i, μ (r i) * φ (r i)) * l.sum fun d ld ↦
     if ∀ i, r i ∣ d i ∧ Squarefree (d i) then ld / ∏ i, d i else 0 := rfl
 
-@[pg_tag "bg246" "def_y_from_lambda", pg_tag "bg246" "def_y_vars"]
+/- Upstream tags: pg_tag "bg246" "def_y_from_lambda" ; pg_tag "bg246" "def_y_vars" -/
 theorem lToY_apply (hl : l.HasPermissibleSupport R W) :
     lToY l r = (∏ i, μ (r i) * φ (r i)) * l.sum fun d ld ↦
       if ∀ i, r i ∣ d i then ld / ∏ i, d i else 0 := by
@@ -110,7 +110,7 @@ theorem lToY_apply (hl : l.HasPermissibleSupport R W) :
   congr 1
   exact sum_congr rfl fun d hd ↦ by simp [hl.squarefree_of_ne_zero (mem_support_iff.mp hd)]
 
-@[pg_tag "bg246" "lem_y_permissible_support"]
+/- Upstream tags: pg_tag "bg246" "lem_y_permissible_support" -/
 theorem _root_.Finsupp.HasPermissibleSupport.lToY (hl : l.HasPermissibleSupport R W) :
     (lToY l).HasPermissibleSupport R W := fun r hyr ↦ by
   simp_rw [mem_support_iff, lToY_apply hl, mul_ne_zero_iff] at hyr
@@ -118,11 +118,11 @@ theorem _root_.Finsupp.HasPermissibleSupport.lToY (hl : l.HasPermissibleSupport 
   simp_rw [ite_ne_right_iff, div_ne_zero_iff] at hd
   exact mem_permissibleSupport_of_dvd (hl hld) hd.1
 
-@[pg_tag "bg246" "def_lambda_from_y"]
+/- Upstream tags: pg_tag "bg246" "def_lambda_from_y" -/
 theorem yToL_apply' : yToL y d = (∏ i, μ (d i) * d i) * y.sum fun r yr ↦
     if ∀ i, d i ∣ r i ∧ Squarefree (r i) then yr / ∏ i, φ (r i) else 0 := rfl
 
-@[pg_tag "bg246" "def_lambda_from_y"]
+/- Upstream tags: pg_tag "bg246" "def_lambda_from_y" -/
 theorem yToL_apply (hy : y.HasPermissibleSupport R W) :
     yToL y d = (∏ i, μ (d i) * d i) * y.sum fun r yr ↦
       if ∀ i, d i ∣ r i then yr / ∏ i, φ (r i) else 0 := by
@@ -130,7 +130,7 @@ theorem yToL_apply (hy : y.HasPermissibleSupport R W) :
   congr 1
   exact sum_congr rfl fun r hr ↦ by simp [hy.squarefree_of_ne_zero (mem_support_iff.mp hr)]
 
-@[pg_tag "bg246" "lem_lambda_y_permissible_support"]
+/- Upstream tags: pg_tag "bg246" "lem_lambda_y_permissible_support" -/
 theorem _root_.Finsupp.HasPermissibleSupport.yToL (hy : y.HasPermissibleSupport R W) :
     (yToL y).HasPermissibleSupport R W := fun d hd ↦ by
   simp_rw [mem_support_iff, yToL_apply hy, mul_ne_zero_iff] at hd
@@ -138,11 +138,11 @@ theorem _root_.Finsupp.HasPermissibleSupport.yToL (hy : y.HasPermissibleSupport 
   simp_rw [ite_ne_right_iff, div_ne_zero_iff] at hr
   exact mem_permissibleSupport_of_dvd (hy hyr) hr.1
 
-@[pg_tag "bg246" "def_ym_vars"]
+/- Upstream tags: pg_tag "bg246" "def_ym_vars" -/
 theorem ym_apply' : ym m l r = (∏ i, μ (r i) * g (r i)) * l.sum fun d ld ↦
     if d m = 1 ∧ ∀ i, r i ∣ d i ∧ Squarefree (d i) then ld / ∏ i, φ (d i) else 0 := rfl
 
-@[pg_tag "bg246" "def_ym_vars"]
+/- Upstream tags: pg_tag "bg246" "def_ym_vars" -/
 theorem ym_apply (hl : l.HasPermissibleSupport R W) :
     ym m l r = (∏ i, μ (r i) * g (r i)) * l.sum fun d ld ↦
       if d m = 1 ∧ ∀ i, r i ∣ d i then ld / ∏ i, φ (d i) else 0 := by
@@ -182,7 +182,7 @@ theorem support_yToL_single_subset :
     Nat.cast_ne_zero, Finset.prod_ne_zero_iff] at hr
   grind [totient_eq_zero]
 
-@[pg_tag "bg246" "lem_lambda_from_y"]
+/- Upstream tags: pg_tag "bg246" "lem_lambda_from_y" -/
 theorem yToL_lToY : yToL (lToY l) d = if ∀ i, Squarefree (d i) then l d else 0 := by
   split_ifs with hd
   swap
@@ -224,7 +224,7 @@ theorem yToL_lToY : yToL (lToY l) d = if ∀ i, Squarefree (d i) then l d else 0
   simp_rw [← Int.cast_pow, moebius_sq_eq_one_of_squarefree (hd _), Int.cast_one, prod_const_one]
   simp
 
-@[pg_tag "bg246" "lem_y_from_lambda"]
+/- Upstream tags: pg_tag "bg246" "lem_y_from_lambda" -/
 theorem lToY_yToL : lToY (yToL y) r = if ∀ i, Squarefree (r i) then y r else 0 := by
   split_ifs with hr
   swap
@@ -266,7 +266,7 @@ theorem lToY_yToL : lToY (yToL y) r = if ∀ i, Squarefree (r i) then y r else 0
   simp_rw [← Int.cast_pow, moebius_sq_eq_one_of_squarefree (hr _), Int.cast_one, prod_const_one]
   simp
 
-@[pg_tag "bg246" "lem_ym_support"]
+/- Upstream tags: pg_tag "bg246" "lem_ym_support" -/
 theorem eq_one_of_ym_ne_zero (hym : ym m l r ≠ 0) : r m = 1 := by
   rw [ym_apply', mul_ne_zero_iff] at hym
   obtain ⟨d, hld, hd⟩ := exists_ne_zero_of_sum_ne_zero hym.2

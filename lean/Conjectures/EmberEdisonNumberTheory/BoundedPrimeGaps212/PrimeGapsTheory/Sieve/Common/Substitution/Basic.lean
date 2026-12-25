@@ -35,14 +35,14 @@ namespace PrimeGaps
 /-- Given `u: Fin k → ℕ` and `s: Fin k → Fin k → ℕ`, define `a_j:= u_j ∏_{i ≠ j} s_{j,i}` (product
 over the second index, first index fixed to `j`).
 -/
-@[pg_tag "bg246" "def_bold_a"]
+/- Upstream tags: pg_tag "bg246" "def_bold_a" -/
 def boldA {k : ℕ} (u : Fin k → ℕ) (s : Fin k → Fin k → ℕ) : Fin k → ℕ :=
   fun j ↦ u j * ∏ i ∈ Finset.univ.erase j, s j i
 
 /-- With the same data, define `b_j:= u_j ∏_{i ≠ j} s_{i,j}` (product over the first index, second
 index fixed to `j`). Note the transposition of the `s` -indices between `boldA` and `boldB`.
 -/
-@[pg_tag "bg246" "def_bold_b"]
+/- Upstream tags: pg_tag "bg246" "def_bold_b" -/
 def boldB {k : ℕ} (u : Fin k → ℕ) (s : Fin k → Fin k → ℕ) : Fin k → ℕ :=
   fun j ↦ u j * ∏ i ∈ Finset.univ.erase j, s i j
 

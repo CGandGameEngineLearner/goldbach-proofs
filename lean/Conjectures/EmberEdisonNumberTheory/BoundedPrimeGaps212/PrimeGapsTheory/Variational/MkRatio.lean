@@ -163,7 +163,7 @@ theorem M_bddAbove_gen (k : ℕ) : BddAbove (Set.range (fun f : Lp ℝ 2 (volume
       _ = (∑ m : Fin k, ‖Vclm k m‖ ^ 2) * ‖f‖ ^ 2 := by rw [Finset.sum_mul]
 
 /-- The variational constant is nonnegative and its Rayleigh family is bounded above. -/
-@[pg_tag "bg246" "lem_M_k_range"]
+/- Upstream tags: pg_tag "bg246" "lem_M_k_range" -/
 theorem M_k_range (k : ℕ) : 0 ≤ PrimeGaps.M k ∧
       BddAbove (Set.range (fun f : Lp ℝ 2 (volume.restrict (𝓡 k)) ↦
         (∑ m, PrimeGaps.J m f) / ‖f‖ ^ 2)) :=

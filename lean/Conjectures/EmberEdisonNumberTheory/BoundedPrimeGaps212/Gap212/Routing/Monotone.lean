@@ -45,7 +45,7 @@ open Finset Real
 /-- The discrepancy of `f` at modulus `q` and scale `x`, relative to the primitive class `a`: the
 difference between the count over `[x, 2x]` in that class and its expected value. This is the
 quantity every equidistribution statement sums. -/
-@[gap212 "def_discrepancy"]
+/- Upstream tags: gap212 "def_discrepancy" -/
 noncomputable def discrepancy (f : ℕ → ℝ → ℂ) (x : ℝ) (a q : ℕ) : ℝ :=
   ‖(∑ n ∈ dyadic x with n ≡ a [MOD q], f n x) -
     (1 / (Nat.totient q : ℂ)) * ∑ n ∈ dyadic x with Nat.Coprime n q, f n x‖

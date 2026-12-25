@@ -78,7 +78,7 @@ set_option maxHeartbeats 1000000 in
 support with `q ≥ x^{1/2 + 2ω₀ - ε₀(1/2 + 2ω₀ - b₁ - a₂)}` factors as `q = u v r` with
 `u ∈ [x^{a₂}, x^{b₂}]` and `r ∈ [x^{a₁}, x^{b₁}]`, and moreover for **every** `c ∈ [a₁, b₁]` the
 factor `r` has a divisor in `[x^{2c+a₃}, x^{2c+b₃}]`. -/
-@[gap212 "lem_partition3"]
+/- Upstream tags: gap212 "lem_partition3" -/
 theorem four_factor {p : SupportParams} {x ε₀ a₁ b₁ a₂ b₂ a₃ b₃ ω₀ : ℝ}
     {j j' : Fin p.n} {m m' : ℕ} {q : ℕ}
     (hx : 1 < x) (hδ : 0 < p.δ) (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1)

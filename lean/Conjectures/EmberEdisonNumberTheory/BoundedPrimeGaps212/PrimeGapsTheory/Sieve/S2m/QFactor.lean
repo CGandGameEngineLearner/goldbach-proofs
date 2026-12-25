@@ -53,7 +53,7 @@ def PairInSupport {k : ℕ} (l : (Fin k → ℕ) →₀ ℝ) (d e : Fin k → �
 /-- Squarefreeness of the sieve modulus. If `λ` has permissible support
 (`Function.HasPermissibleSupport`) and `(d, e)` is in the support of `λ` (`PairInSupport`),
 then the modulus `q(d, e) = W · ∏ᵢ lcm (dᵢ, eᵢ)` is squarefree. -/
-@[pg_tag "bg246" "slem_S2m_q_squarefree"]
+/- Upstream tags: pg_tag "bg246" "slem_S2m_q_squarefree" -/
 theorem qMod_squarefree
     {k R : ℕ} (W : ℕ) (hWsq : Squarefree W)
     (l : (Fin k → ℕ) →₀ ℝ)
@@ -150,7 +150,7 @@ theorem phiTupleProd_phiTuple {W : ℕ} (hW : 1 ≤ W) {k : ℕ} {r : ℕ}
 
 /-- The map `phiTuple` is injective on `PrFibre W r`: if `(d, e), (d', e') ∈ PrFibre W r` and
 `phiTuple d e = phiTuple d' e'`, then `d = d'` and `e = e'`. -/
-@[pg_tag "bg246" "slem_S2m_q_factor_bijection"]
+/- Upstream tags: pg_tag "bg246" "slem_S2m_q_factor_bijection" -/
 theorem phiTuple_injOn {W : ℕ} {k : ℕ} {r : ℕ} (d e d' e' : Fin k → ℕ) (hp : (d, e) ∈ PrFibre W r)
     (hp' : (d', e') ∈ PrFibre W r) (h : phiTuple d e = phiTuple d' e') :
     d = d' ∧ e = e' := by
@@ -176,7 +176,7 @@ theorem phiTuple_injOn {W : ℕ} {k : ℕ} {r : ℕ} (d e d' e' : Fin k → ℕ)
 
 /-- For `W ≥ 1` and `r` divisible by `W` with `r ≥ 1`, the fibre `PrFibre W r` is bounded in
 size by `τ (3k) (r / W)`. -/
-@[pg_tag "bg246" "slem_S2m_q_factor_bijection"]
+/- Upstream tags: pg_tag "bg246" "slem_S2m_q_factor_bijection" -/
 theorem card_Pr_le {W : ℕ} (hW : 1 ≤ W) {k : ℕ} {r : ℕ} (hr : 1 ≤ r) (hWr : W ∣ r) :
     Nat.card (PrFibre W r (k := k)) ≤ (τ (3 * k)) (r / W) := by
   have hrW : 1 ≤ r / W := (Nat.one_le_div_iff (by omega)).mpr (Nat.le_of_dvd hr hWr)
@@ -352,7 +352,7 @@ theorem encFactor_injective
 
 /-- For squarefree `r`, the support pairs `(d, e)` with `qMod W d e = r` number at most
 `τ_(3k) r`. -/
-@[pg_tag "bg246" "slem_S2m_q_factor_count"]
+/- Upstream tags: pg_tag "bg246" "slem_S2m_q_factor_count" -/
 theorem multiplicity_bound
     {k R : ℕ} (hk : 0 < k) (W : ℕ) (hW : 0 < W) (l : (Fin k → ℕ) →₀ ℝ)
     (hl : l.HasPermissibleSupport R W)
@@ -463,7 +463,7 @@ theorem moebius_sq_eq_one_of_squarefree (r : ℕ) (hr : Squarefree r) : ((μ r :
 support, the error sum over support pairs is bounded by `l.maxRealAbs` squared times the diagonal
 sum `∑ᵣ μ(r)² · τ (3k) r · E(N, r)` taken over `0 < r ≤ R² · W`, where
 `E = primeCountingIocError N (2 * N)`. -/
-@[pg_tag "bg246" "slem_S2m_triangle"]
+/- Upstream tags: pg_tag "bg246" "slem_S2m_triangle" -/
 theorem sieve_error_majorization {k : ℕ} (hk : 2 ≤ k) (N : ℕ) (R : ℝ) (W : ℕ)
     (hRnonneg : 0 ≤ R) (hWsq : Squarefree W)
     (l : (Fin k → ℕ) →₀ ℝ) (hperm : l.HasPermissibleSupport ⌊R⌋₊ W) :

@@ -36,7 +36,7 @@ open PrimeGaps.SumOverDivisors
 /-- Expanding the square: the prime-weighted sum of `(∑_{d ∈ D, d ∣ n + h} λ d) ^ 2` over
 `n ∈ Ioc N (2 * N)` in the residue class `v₀ mod W` equals `∑ d, ∑ e, λ d * λ e` times the weighted
 count of such `n` with `lcm (d i) (e i) ∣ n + h i` for every `i`. -/
-@[pg_tag "bg246" "lem_S2m_expansion"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_expansion" -/
 theorem lem_S2m_expansion (N W v_0 : ℕ) (k : ℕ) (h : Fin k → ℕ) (m : Fin k) (D : Finset (Fin k → ℕ))
     (lam : (Fin k → ℕ) →₀ ℝ) :
     (∑ n ∈ Finset.Ioc N (2 * N), if n % W = v_0 % W then
@@ -345,7 +345,7 @@ open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- `S₂m` is approximated by the diagonal transformed-weight sum
 `(N / (φ(W N) * log N)) * ∑' u, ym m L u ^ 2 / ∏ i, g (u i)`, with an off-diagonal coupling error
 and a level-of-distribution error. -/
-@[pg_tag "bg246" "lem_S2m_from_ym"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_from_ym" -/
 theorem lem_S2m_from_ym {k : ℕ} (m : Fin k) (hk : 2 ≤ k)
     (h : Fin k → ℕ) (hinj : Function.Injective h)
     (θ δ : ℝ) (hθ0 : 0 < θ) (hθ : θ < 1 / 2) (hδ : 0 < δ) (hδθ : δ < θ / 2)

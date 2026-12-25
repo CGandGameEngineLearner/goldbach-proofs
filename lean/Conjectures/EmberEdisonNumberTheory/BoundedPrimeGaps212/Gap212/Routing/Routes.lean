@@ -82,7 +82,7 @@ theorem mem_moduliI_of_qgen_le_half {p : SupportParams} {x ε₀ γ δstar ε' :
 
 /-- **`Q ⊆ D_I` for `1/2 < γ ≤ 1/2 + 2ω + ε'`.** Here the target window sits near `x^{1-γ}`, so the
 extraction runs with `γ` replaced by `1 - γ`. -/
-@[gap212 "lem_typeI_trivial_containment"]
+/- Upstream tags: gap212 "lem_typeI_trivial_containment" -/
 theorem mem_moduliI_of_qgen_gt_half {p : SupportParams} {x ε₀ γ δstar ε' : ℝ}
     {j j' : Fin p.n} {m m' : ℕ} {q : ℕ}
     (hx : 1 < x) (hδ : 0 < p.δ) (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1)

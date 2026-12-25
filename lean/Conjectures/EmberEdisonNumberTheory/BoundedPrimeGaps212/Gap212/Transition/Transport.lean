@@ -179,7 +179,7 @@ theorem cap₄_eq (γ εt d κ : ℝ) :
 
 /-- The level `θ` of the four-factor extraction is `1/2 + 2ω₀`, so a level `1/2 - κ` below the
 half-level is `ω₀ = -κ/2`. -/
-@[gap212 "lem_theta_kappa_omega"]
+/- Upstream tags: gap212 "lem_theta_kappa_omega" -/
 theorem theta_of_kappa (κ : ℝ) : 1 / 2 + 2 * (-(κ / 2)) = 1 / 2 - κ := by ring
 
 /-! ### The four differences
@@ -188,29 +188,29 @@ Each raw capacity dominates its endpoint capacity throughout `0 ≤ κ ≤ 11ε�
 `εt = εₐ/100`. Bins 1 and 2 hold for any `κ ≥ 0`; bins 3 and 4 are where the range comes from. -/
 
 /-- Bin 1: the difference is `4κ + 42εₐ/100`, nonnegative for any `κ ≥ 0`. -/
-@[gap212 "lem_capacity_difference_1"]
+/- Upstream tags: gap212 "lem_capacity_difference_1" -/
 theorem endpoint_le_cap₁ {γ d κ εa : ℝ} (hκ : 0 ≤ κ) (hεa : 0 ≤ εa) :
     γ - 2 * d - εa ≤ γ - 2 * d + 4 * κ - 58 * (εa / 100) := by linarith
 
 /-- Bin 2: the difference is `κ + 94εₐ/100`, nonnegative for any `κ ≥ 0`. -/
-@[gap212 "lem_capacity_difference_2"]
+/- Upstream tags: gap212 "lem_capacity_difference_2" -/
 theorem endpoint_le_cap₂ {γ κ εa : ℝ} (hκ : 0 ≤ κ) (hεa : 0 ≤ εa) :
     1 / 2 - γ - εa ≤ 1 / 2 - γ + κ - 6 * (εa / 100) := by linarith
 
 /-- Bin 3: the difference is `109εₐ/100 - 2κ`, so this bin alone would allow `κ ≤ 109εₐ/200`. -/
-@[gap212 "lem_capacity_difference_3"]
+/- Upstream tags: gap212 "lem_capacity_difference_3" -/
 theorem endpoint_le_cap₃ {d κ εa : ℝ} (hκ : κ ≤ 11 * εa / 80) (hεa : 0 ≤ εa) :
     d - εa ≤ d - 2 * κ + 9 * (εa / 100) := by linarith
 
 /-- Bin 4: the difference is `55εₐ/100 - 4κ`. This is the binding constraint, and it is what fixes
 the transition range at `κ ≤ 11εₐ/80`. -/
-@[gap212 "lem_capacity_difference_4"]
+/- Upstream tags: gap212 "lem_capacity_difference_4" -/
 theorem endpoint_le_cap₄ {κ εa : ℝ} (hκ : κ ≤ 11 * εa / 80) :
     (0 : ℝ) ≤ -(4 * κ) + 55 * (εa / 100) := by linarith
 
 /-- **Bin 4 is the binding constraint**: its wall `11εₐ/80` is strictly inside bin 3's
 `109εₐ/200`. -/
-@[gap212 "lem_transition_capacities_nonneg"]
+/- Upstream tags: gap212 "lem_transition_capacities_nonneg" -/
 theorem bin₄_binding {εa : ℝ} (hεa : 0 < εa) : 11 * εa / 80 < 109 * εa / 200 := by linarith
 
 /-- **The radius is exactly bin 4's wall**: at `κ = 11εₐ/80` the fourth capacity is `0`, not merely

@@ -43,7 +43,7 @@ theorem lem_expansion_general (N W v_0 k : ℕ) (h : Fin k → ℕ) (w : ℕ →
 /-- S₁ expansion: `(∑_{d|n+h} λ_d)² = ∑_{d,e} λ_d λ_e · 1_{lcm(d,e)|n+h}`, summed over
 `n ∈ (N, 2N] ∩ {n ≡ v_0 (W)}`.
 -/
-@[pg_tag "bg246" "lem_S1_expansion"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_expansion" -/
 theorem lem_S1_expansion_S1_expansion (N W v_0 : ℕ) (k : ℕ) (h : Fin k → ℕ) (D : Finset (Fin k → ℕ))
     (lam : (Fin k → ℕ) → ℝ) :
     (∑ n ∈ Finset.Ioc N (2 * N), if n % W = v_0 % W then

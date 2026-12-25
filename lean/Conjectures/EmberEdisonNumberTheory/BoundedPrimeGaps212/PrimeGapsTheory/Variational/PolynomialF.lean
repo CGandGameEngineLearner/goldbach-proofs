@@ -31,7 +31,7 @@ open scoped PrimeGaps
 namespace PrimeGaps
 
 /-- The extension by zero of `P` outside the simplex `𝓡 k`. -/
-@[pg_tag "bg246" "def_polynomial_F", nolint defsWithUnderscore]
+/- Upstream tags: pg_tag "bg246" "def_polynomial_F" -/ @[nolint defsWithUnderscore]
 noncomputable def F_P {k : ℕ} (P : EuclideanSpace ℝ (Fin k) → ℝ) : EuclideanSpace ℝ (Fin k) → ℝ :=
   fun x ↦ (𝓡 k).indicator P x
 

@@ -38,7 +38,7 @@ open Real Gap212.Notation
 into the contributions of its rough factors and the primes of its smooth part: applied along the
 factorization `q = e e' ∏ fᵢ ∏ f'ᵢ`, it gives the decomposition the extraction lemmas start
 from. -/
-@[gap212 "lem_modulus_log_decomposition"]
+/- Upstream tags: gap212 "lem_modulus_log_decomposition" -/
 theorem logx_mul {x a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
     logx x (a * b) = logx x a + logx x b := by
   unfold logx
@@ -49,7 +49,7 @@ theorem logx_mul {x a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
 monotone, so the smooth part's primes — each smaller than `x^δ` by definition of smoothness —
 contribute less than `δ` each. That is precisely what makes them usable as small change: inserting
 one moves a partial product by less than the width of any target window. -/
-@[gap212 "lem_smooth_prime_logs"]
+/- Upstream tags: gap212 "lem_smooth_prime_logs" -/
 theorem logx_le_of_le_rpow {x p δ : ℝ} (hx : 1 < x) (hp : 0 < p) (h : p ≤ x ^ δ) :
     logx x p ≤ δ := by
   have hlogx : 0 < Real.log x := Real.log_pos hx

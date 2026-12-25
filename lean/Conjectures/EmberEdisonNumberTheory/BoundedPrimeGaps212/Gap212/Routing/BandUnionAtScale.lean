@@ -64,7 +64,7 @@ is absorbed into the implied constant instead of competing with the logarithmic 
 
 The summand is `‖sumError f q a‖`, the unrestricted discrepancy the estimates are stated with; the
 proof uses nothing about it beyond its nonnegativity. -/
-@[gap212 "lem_finite_band_union"]
+/- Upstream tags: gap212 "lem_finite_band_union" -/
 theorem qstarSum_le_of_forall_qgen {f : ℕ → ℂ} {p : SupportParams} {x ε₀ : ℝ} {a : ℕ} {c : ℝ}
     (hbound : ∀ (j j' : Fin p.n) (m m' : ℕ), m ≤ ⌊1 / p.δ⌋₊ → m' ≤ ⌊1 / p.δ⌋₊ →
       ∑ q ∈ {q ∈ Finset.Icc 1 ⌊x⌋₊ | q ∈ Qgen p x j j' m m' ε₀ ∧ Squarefree q},

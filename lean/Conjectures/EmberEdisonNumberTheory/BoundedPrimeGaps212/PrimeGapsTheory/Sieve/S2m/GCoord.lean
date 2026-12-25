@@ -507,7 +507,7 @@ that for all `N ≥ N₀` (with `0 < N` and `2 ≤ D₀` ) and every `ContDiff �
 the weighted sum `∑_{r < R, gcd(r,W)=1} μ(r)²/g(r) · G(log r / log R)` lies within
 `C·(φ(W)/W)·((log R / D₀)·|∫₀¹ G| + (log D₀)·Gmax G)` of its main term
 `(φ(W)/W)·(log R)·∫₀¹ G`, at the paper truncation and modulus determined by `N, δ, θ`. -/
-@[pg_tag "bg246" "lem_S2m_g_coord"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_g_coord" -/
 theorem lem_S2m_g_coord (δ θ : ℝ) (hδ : δ ∈ Set.Ioo (0 : ℝ) (θ / 2)) :
     ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℝ, ∀ N : ℕ, N₀ ≤ N →
       ∀ (_ : 0 < N) (_ : 2 ≤ PrimeGaps.D₀ (N : ℝ)) (G : ℝ → ℝ), ContDiff ℝ 1 G →

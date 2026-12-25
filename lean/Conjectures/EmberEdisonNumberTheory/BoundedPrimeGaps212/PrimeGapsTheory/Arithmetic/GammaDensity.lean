@@ -38,7 +38,7 @@ namespace PrimeGaps
 Here `γ_g = (maynardSieveDatum N hN hD).γ`.  The lower bound is the `γ_nonneg`
 axiom of the sieve datum; the upper bound is the `γ_density` axiom
 (`γ(p)/p ≤ 1 - A₁ = 1/2`). -/
-@[pg_tag "bg246" "slem_gg_growth"]
+/- Upstream tags: pg_tag "bg246" "slem_gg_growth" -/
 theorem maynardSieveDatum_γ_prime_div_le_half
     (N : ℕ) (hN : 0 < N) (hD : 2 ≤ PrimeGaps.D₀ N) (p : ℕ) (hp : p.Prime) :
     0 ≤ (maynardSieveDatum N hN hD).γ p / p ∧
@@ -54,7 +54,7 @@ def SatisfiesH3 (γ : ℕ → ℝ) (V : ℕ) (A₃ : ℝ) : Prop :=
 
 /-- If `2 ∣ W`, the local density `gamma_g(W, ·)` satisfies hypothesis `(H3)` with exceptional
 modulus `W` and constant `A₃ = 2`. -/
-@[pg_tag "bg246" "slem_gg_H3"]
+/- Upstream tags: pg_tag "bg246" "slem_gg_H3" -/
 theorem gammaPrime_satisfiesH3 (W : ℕ) (h2dvd : 2 ∣ W) :
     SatisfiesH3 (PrimeGaps.S2mSingularSeries.gammaPrime W) W 2 := by
   intro p hp
@@ -82,7 +82,7 @@ a `SieveDatum` under the standing hypothesis `2 ∣ W N`.
 
 Both sides equal `1/g(r)` since `mu(r)^2 = 1` and `g(r) ≥ 1` for
 squarefree `r` coprime to `W N`. -/
-@[pg_tag "bg246" "slem_gg_identification"]
+/- Upstream tags: pg_tag "bg246" "slem_gg_identification" -/
 theorem maynardSieveDatum_gStar_squarefree_coprime (N : ℕ) (hN : 0 < N) (hD : 2 ≤ PrimeGaps.D₀ N)
     (r : ℕ) (hr : Squarefree r) (hcop : Nat.Coprime r (W N)) :
     (maynardSieveDatum N hN hD).gStar r = ((μ r : ℤ) : ℝ) ^ 2 / (g r : ℝ) := by
@@ -122,7 +122,7 @@ theorem maynardSieveDatum_gStar_squarefree_coprime (N : ℕ) (hN : 0 < N) (hD : 
   W N)` divides `S.V = W N`,
 so `S.gStar p = 0` by `SieveDatum.gStar_prime_zero`, and the squarefree product
 vanishes at that factor. -/
-@[pg_tag "bg246" "slem_gg_identification"]
+/- Upstream tags: pg_tag "bg246" "slem_gg_identification" -/
 theorem maynardSieveDatum_gStar_not_coprime (N : ℕ) (hN : 0 < N) (hD : 2 ≤ PrimeGaps.D₀ N)
     (r : ℕ) (hr : Squarefree r) (hcop : ¬ Nat.Coprime r (W N)) :
     (maynardSieveDatum N hN hD).gStar r = 0 := by

@@ -225,7 +225,7 @@ private theorem eventually_logR_and_D0_le_logN (θ δ : ℝ)
 
 open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- `lem_S2m_PNT`: absorbing the `X_N` secondary error. -/
-@[pg_tag "bg246" "lem_S2m_PNT"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_PNT" -/
 theorem lem_S2m_PNT {k : ℕ} (m : Fin k) (θ δ : ℝ) (hk : 2 ≤ k) (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
     (hδ : δ ∈ Set.Ioo (0 : ℝ) (θ / 2)) :
     ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℝ, ∀ N : ℕ, N₀ ≤ (N : ℝ) → ∀ lam : (Fin k → ℕ) →₀ ℝ,

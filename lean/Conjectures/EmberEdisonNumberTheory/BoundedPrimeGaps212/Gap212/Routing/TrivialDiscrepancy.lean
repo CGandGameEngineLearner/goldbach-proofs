@@ -54,7 +54,7 @@ vanishing at `0` has every discrepancy bounded by the bundle's trivial majorant 
 
 No cancellation is used: the bound is the termwise coefficient bound summed over the support and
 doubled, the doubling covering the two sums a discrepancy takes. -/
-@[gap212 "lem_trivial_discrepancy_bound"]
+/- Upstream tags: gap212 "lem_trivial_discrepancy_bound" -/
 theorem norm_sumError_le_trivialMajorant {K : ConstantBundle} {f : ℕ → ℂ} {N y : ℝ}
     (hf : K.IsCoefficientSequence f) (hloc : K.LocatedAtScale f N)
     (hf0 : f 0 = 0) (hN : 0 < N) (hNy : N ≤ y) (d a : ℕ) :
@@ -67,7 +67,7 @@ theorem norm_sumError_le_trivialMajorant {K : ConstantBundle} {f : ℕ → ℂ} 
 
 This is what the routing spends on the finitely many scales below a threshold, where no estimate
 applies and the only fact available is that the family is finite. -/
-@[gap212 "lem_trivial_discrepancy_sum"]
+/- Upstream tags: gap212 "lem_trivial_discrepancy_sum" -/
 theorem sum_norm_sumError_le_trivialMajorant {K : ConstantBundle} {f : ℕ → ℂ} {N y : ℝ}
     (hf : K.IsCoefficientSequence f) (hloc : K.LocatedAtScale f N)
     (hf0 : f 0 = 0) (hN : 0 < N) (hNy : N ≤ y) (a : ℕ) {x ω : ℝ} (hx : 0 ≤ x)

@@ -132,7 +132,7 @@ of `RhoHypotheses`, because `Gap212.HasEquidistributionOverQstarFamily` is defin
 This criterion is not available from `PrimeGapsLib`, whose sieve requires `θ < 1/2` and works on
 the `ε`-enlarged simplex. Compare `Gap212.Sieve.GPYCriterion`, the same content with the weaker
 `NthPrimeGapLE` conclusion. Proved as `Gap212.Sieve.gpySieve_of_obligations`. -/
-@[gap212 "prop_gpy_sieve"]
+/- Upstream tags: gap212 "prop_gpy_sieve" -/
 def GPYSieve : Prop :=
   ∀ (ρ : ℕ → ℝ → ℝ) (β : ℝ),
     RhoHypotheses gap212Params ρ β →
@@ -157,7 +157,7 @@ separate hypothesis of `Gap212.Sieve.GPYSieve`), so no equidistribution input is
 The lower bound `hcap : max_j B_{j,1} < β` is the clause `RhoHypotheses.rough_exceeds_cap`. It
 does not follow from `Gap212.SupportParams`, which places no upper bound on `B`; at
 `Gap212.gap212Params` the first rung is `777/5000`. -/
-@[gap212 "lem_prime_indicator_hyps"]
+/- Upstream tags: gap212 "lem_prime_indicator_hyps" -/
 theorem rhoHypotheses_primeIndicator (hpnt : PrimeNumberTheoremDyadic)
     {p : SupportParams} {β : ℝ} (hβ : β < 1) (hcap : ∀ j : Fin p.n, p.B j 1 < β) :
     RhoHypotheses p primeIntervalReal β where

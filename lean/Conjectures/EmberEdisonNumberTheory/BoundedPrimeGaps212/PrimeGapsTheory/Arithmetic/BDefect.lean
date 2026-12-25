@@ -39,7 +39,7 @@ namespace PrimeGaps.SieveDatum
 variable (S : SieveDatum)
 
 /-- For every prime `p ∤ V`, the defect obeys `|b(p)| ≤ (2 A₃ / A₁) · (1 / p²)`. -/
-@[pg_tag "bg246" "slem_b_bound"]
+/- Upstream tags: pg_tag "bg246" "slem_b_bound" -/
 theorem bDefect_bound (p : ℕ) (hp : p.Prime) (hpE : ¬ p ∣ S.V) :
     |S.bDefect p| ≤ (2 * S.A₃ / S.A₁) * (1 / p ^ 2) := by
   rw [S.bDefect_prime_eq p hp hpE]
@@ -228,7 +228,7 @@ theorem bDefect_bTilde_log_summable : ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, ∑ e 
       simp_rw [Finset.mul_sum]
     _ ≤ 3 * C := by gcongr; exact hbound N
 
-add_to_pg "maynard" "def_a_dens" hfun
+-- Upstream paper reference: add_to_pg "maynard" "def_a_dens" hfun
 /-- `bDefect` packaged as an arithmetic function. -/
 noncomputable def bArith : ArithmeticFunction ℝ :=
   ⟨S.bDefect, by
@@ -261,7 +261,7 @@ theorem h_squarefree_eq_prod (d : ℕ) (hd : Squarefree d) :
 
 /-- For every squarefree `d ≥ 1` coprime to `V`, the Selberg summand `h` factors
 as the Dirichlet convolution `b * a`: `h(d) = ∑_{e ∣ d} b(e) · a(d/e)`. -/
-@[pg_tag "bg246" "slem_h_convolution"]
+/- Upstream tags: pg_tag "bg246" "slem_h_convolution" -/
 theorem h_eq_sum_bDefect_mul_a
     (d : ℕ) (hd_pos : 1 ≤ d) (hd_sqf : Squarefree d) (hd_cop : Nat.Coprime d S.V) :
     S.h d = ∑ e ∈ d.divisors, S.bDefect e * hfun (d / e) := by
@@ -287,7 +287,7 @@ theorem h_eq_sum_bDefect_mul_a
 
 /-- For every `z > 0`, `H(z) = ∑_{d < z, (d, V) = 1} h(d)`: restricting the sum
 defining `H(z)` to the terms coprime to `V` changes nothing. -/
-@[pg_tag "bg246" "slem_h_support"]
+/- Upstream tags: pg_tag "bg246" "slem_h_support" -/
 theorem H_eq_sum_coprime (z : ℝ) : S.H z = ∑ d ∈ (Finset.range ⌈z⌉₊).filter
         (fun d : ℕ ↦ 0 < d ∧ (d : ℝ) < z ∧ Nat.Coprime d S.V), S.h d := by
   unfold H

@@ -838,7 +838,7 @@ theorem singularSeries_logV_bridge : ∃ K : ℝ → ℝ → ℝ, (∀ A₁ A₃
 /-- The weighted sieve sum `∑_{0 < d < z} h d * G (log d / log z)` differs from
 `singularSeries S.γ * log z * ∫ x in 0..1, G x` by at most
 `(C₁ * 𝔖 * S.L + C₂ * τ V * log (2 * V * z) / log z) * Gmax G`. -/
-@[pg_tag "bg246" "lem_partial_sum"]
+/- Upstream tags: pg_tag "bg246" "lem_partial_sum" -/
 theorem lem_partial_sum : ∃ (C₁ : ℝ → ℝ → ℝ → ℝ) (C₂ : ℝ → ℝ → ℝ),
       (∀ A₁ A₂ A₃ : ℝ, 0 < C₁ A₁ A₂ A₃) ∧ (∀ A₁ A₃ : ℝ, 0 < C₂ A₁ A₃) ∧
       ∀ (S : SieveDatum) (G : ℝ → ℝ), ContDiff ℝ 1 G →

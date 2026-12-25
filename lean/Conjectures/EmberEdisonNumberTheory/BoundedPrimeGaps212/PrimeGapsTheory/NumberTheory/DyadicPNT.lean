@@ -40,7 +40,7 @@ private lemma dyadic_main_term {N : ℕ} (hN : 2 ≤ N) :
     _ = 2 * log 2 * N / log N ^ 2 := by ring
 
 /-- `π(N) = N/log N + O(N/(log N)^2) as N → ∞`. -/
-@[pg_tag "bg246" "thm_PNT_XN"]
+/- Upstream tags: pg_tag "bg246" "thm_PNT_XN" -/
 theorem primeCountingIoc_self_two_mul : ∃ (C : ℝ) (N₀ : ℕ), ∀ N ≥ N₀,
       |Nat.primeCountingIoc N (2 * N) - N / Real.log N| ≤ C * N / Real.log N ^ 2 := by
   obtain ⟨C, N₀, hC⟩ := primeCounting

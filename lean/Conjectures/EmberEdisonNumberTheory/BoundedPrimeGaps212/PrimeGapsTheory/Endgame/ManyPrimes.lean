@@ -39,7 +39,7 @@ namespace PrimeGaps
 
 /-- If `S = ∑ (∑ χ_P(n+h_i) - ρ) · w_n > 0` with `w_n ≥ 0`, then some `n`
 has at least `⌊ρ+1⌋` primes among `n + h_1, …, n + h_k`. -/
-@[pg_tag "bg246" "lem_S_positive_implies_primes"]
+/- Upstream tags: pg_tag "bg246" "lem_S_positive_implies_primes" -/
 theorem lem_S_positive_implies_primes (N k : ℕ) (h : Fin k → ℕ) (ρ : ℝ) (hρ : 0 < ρ)
     (weight : ℕ → ℝ) (hw : ∀ n ∈ Finset.Ioc N (2 * N), 0 ≤ weight n)
     (hS_pos : 0 < ∑ n ∈ Finset.Ioc N (2 * N), (#(Finset.univ.filter
@@ -90,7 +90,7 @@ and compatible residues `v₀ N ∈ ZMod (W N)`. If for every sufficiently
 large `N` there is a weight `l : (Fin k → ℕ) →₀ ℝ` such that
 `S₂ h l N (v₀ N) − ρ · S₁ h l N (v₀ N) > 0`, then there are infinitely many
 `n : ℕ` for which at least `⌊ρ + 1⌋` of `n + h₁, …, n + h_k` are prime. -/
-@[pg_tag "bg246" "lem_infinitely_many"]
+/- Upstream tags: pg_tag "bg246" "lem_infinitely_many" -/
 theorem maynardTao_endgame (h : Fin k → ℕ) (ρ : ℝ) (v₀ : ∀ N, ZMod (W N))
     (hpos : ∀ᶠ N in atTop, ∃ l : (Fin k → ℕ) →₀ ℝ, 0 < S₂ h l N (v₀ N) - ρ * S₁ h l N (v₀ N)) :
     {n : ℕ | ⌊ρ + 1⌋ ≤ (#{i : Fin k | (n + h i).Prime} : ℤ)}.Infinite := by
@@ -172,7 +172,7 @@ theorem gap_le_of_containsAtLeast
 /-- **Many-primes-in-intervals implies small gaps.** If for arbitrarily large `n` the
 interval `[n, n + L]` contains at least `r` primes, then there are *infinitely many* `m`
 with `p_{m + r - 1} - p_m ≤ L`, under the 0-indexed prime enumeration `Nat.nth Nat.Prime`. -/
-@[pg_tag "bg246" "lem_many_primes_implies_small_gaps"]
+/- Upstream tags: pg_tag "bg246" "lem_many_primes_implies_small_gaps" -/
 theorem frequently_prime_gap_le_of_frequently_interval (r L : ℕ) (hr : 1 ≤ r)
     (h : ∃ᶠ n in atTop, ContainsAtLeastPrimes n L r) :
     ∃ᶠ m in atTop, Nat.nth Nat.Prime (m + (r - 1)) - Nat.nth Nat.Prime m ≤ L := by

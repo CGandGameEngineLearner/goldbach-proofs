@@ -166,7 +166,7 @@ hypothesis `hA`.
 Pairwise coprimality of the `[dᵢ,d'ᵢ]`, and their coprimality to `W(x)`, are not used: the
 factorization is coordinatewise and the bounds are multiplicative, so the statement here drops
 both. -/
-@[gap212 "lem_generated_modulus_in_qstar"]
+/- Upstream tags: gap212 "lem_generated_modulus_in_qstar" -/
 theorem generated_modulus_mem_Qstar (p : SupportParams) (m : ℕ) {ε₀ : ℝ}
     (hε₀ : 0 < ε₀) (hε₀' : ε₀ < 1) (j j' : Fin p.n) (hA : p.ε < p.A j.succ)
     (i₀ : Fin (m + 1)) :
@@ -438,7 +438,7 @@ is a product of
 Admissibility of `𝓗`, and pairwise coprimality of the `[dᵢ,d'ᵢ]`, are not used: strict monotonicity
 of `h` carries the distinctness, and the index attached to a prime of `q/W(x)` need only exist, not
 be unique. -/
-@[gap212 "lem_averaging_sample"]
+/- Upstream tags: gap212 "lem_averaging_sample" -/
 theorem exists_averaging_sample {m : ℕ} (hm : 0 < m) {h : Fin (m + 1) → ℕ}
     (hmono : StrictMono h) (i₀ : Fin (m + 1)) (b : ℕ) {x : ℝ}
     (hb : IsPreSieved b (W x) h)
@@ -658,7 +658,7 @@ logarithm.
 Of `ρ` only `0 ≤ ρ(·;x) ≤ 1` on the block, for all large `x`, is used — weaker than
 `0 ≤ ρ(·;x) ≤ 1_ℙ`, and the support clause is not needed at all since the dyadic discrepancy sums
 over the block only. -/
-@[gap212 "lem_crude_discrepancy_moment"]
+/- Upstream tags: gap212 "lem_crude_discrepancy_moment" -/
 theorem crude_discrepancy_moment {ρ : ℕ → ℝ → ℝ} {S : ℝ} (hS : S < 1)
     (hρ : ∀ᶠ x : ℝ in atTop, ∀ n ∈ dyadic x, 0 ≤ ρ n x ∧ ρ n x ≤ 1) :
     ∃ (C' : ℕ) (X : ℝ), ∀ x ≥ X, ∀ a : ℕ,

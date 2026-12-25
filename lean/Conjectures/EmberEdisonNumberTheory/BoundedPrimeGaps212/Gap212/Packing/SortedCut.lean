@@ -157,7 +157,7 @@ enumerated in nonincreasing order by `e`. If the rank set `V` obeys `|V ∩ [0,j
 
 The extra term is paid by the group's *largest* coordinate, which is what a cut controls. At
 `q = 0` this is `Gap212.Packing.sum_image_le_of_ranks`. -/
-@[gap212 "lem_rank_bound"]
+/- Upstream tags: gap212 "lem_rank_bound" -/
 theorem sum_image_le_of_ranks_affine {ι : Type*} [DecidableEq ι] {G : Finset ι} {y : ι → 𝕜}
     {δ B : 𝕜} {N : ℕ} (hN : 0 < N) (hδ : ∀ i ∈ G, δ ≤ y i) (hB : ∑ i ∈ G, y i ≤ B)
     {e : Fin N → ι} (he : Function.Injective e) (heG : Finset.image e Finset.univ = G)
@@ -236,7 +236,7 @@ paid by the second group's largest coordinate `y (e₂ 0)`.
 This is the form the two halves of a cut share: `e₂` is a parameter so that the halves can bound
 `y (e₂ 0)` by the threshold from their own side. A caller with no cut wants
 `Gap212.Packing.admitsPartition₄_of_rank_certificate` instead. -/
-@[gap212 "lem_rank_certificate"]
+/- Upstream tags: gap212 "lem_rank_certificate" -/
 theorem admitsPartition₄_of_rank_certificate_enum {m₁ m₂ : ℕ} (hm₂ : 0 < m₂) {B₁ B₂ δ : 𝕜}
     {y : Fin (m₁ + m₂) → 𝕜} (hy : y ∈ Xi B₁ B₂ m₁ m₂ δ) (hδ : 0 ≤ δ)
     {e₂ : Fin m₂ → Fin (m₁ + m₂)} (he₂ : Function.Injective e₂)
@@ -333,7 +333,7 @@ theorem admitsPartition₄_of_rank_certificate_enum {m₁ m₂ : ℕ} (hm₂ : 0
 
 /-- **The rank certificate on the low half of a cut**: every coordinate of the second group at most
 `t`, and `0 ≤ q k` for every bin, so the `q` term of each capacity check is paid at `t`. -/
-@[gap212 "lem_rank_certificate"]
+/- Upstream tags: gap212 "lem_rank_certificate" -/
 theorem admitsPartition₄_of_rank_certificate_cut_low {m₁ m₂ : ℕ} (hm₂ : 0 < m₂) {B₁ B₂ δ t : 𝕜}
     {y : Fin (m₁ + m₂) → 𝕜} (hy : y ∈ Xi B₁ B₂ m₁ m₂ δ) (hδ : 0 ≤ δ)
     (hcut : ∀ i : Fin (m₁ + m₂), m₁ ≤ (i : ℕ) → y i ≤ t)
@@ -364,7 +364,7 @@ theorem admitsPartition₄_of_rank_certificate_cut_low {m₁ m₂ : ℕ} (hm₂ 
 /-- **The rank certificate on the high half of a cut**: some coordinate of the second group at
 least `t`, and `q k ≤ 0` for every bin, so the `q` term of each capacity check is again paid at
 `t`. -/
-@[gap212 "lem_rank_certificate"]
+/- Upstream tags: gap212 "lem_rank_certificate" -/
 theorem admitsPartition₄_of_rank_certificate_cut_high {m₁ m₂ : ℕ} (hm₂ : 0 < m₂) {B₁ B₂ δ t : 𝕜}
     {y : Fin (m₁ + m₂) → 𝕜} (hy : y ∈ Xi B₁ B₂ m₁ m₂ δ) (hδ : 0 ≤ δ)
     (hcut : ∃ i : Fin (m₁ + m₂), m₁ ≤ (i : ℕ) ∧ t ≤ y i)
@@ -410,7 +410,7 @@ hypothesis on the profile at all: take the largest coordinate of the second grou
 with `t`.
 
 The second group must be nonempty, since otherwise neither half is about anything. -/
-@[gap212 "lem_rank_certificate"]
+/- Upstream tags: gap212 "lem_rank_certificate" -/
 theorem admitsPartition₄_of_cut {m₁ m₂ : ℕ} (hm₂ : 0 < m₂) {t : 𝕜} {y : Fin (m₁ + m₂) → 𝕜}
     {b₁ b₂ b₃ b₄ : 𝕜}
     (hlow : (∀ i : Fin (m₁ + m₂), m₁ ≤ (i : ℕ) → y i ≤ t) → AdmitsPartition₄ y b₁ b₂ b₃ b₄)

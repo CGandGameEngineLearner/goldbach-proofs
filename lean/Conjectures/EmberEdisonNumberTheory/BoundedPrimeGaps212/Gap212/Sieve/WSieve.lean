@@ -54,7 +54,7 @@ open Filter Finset Gap212.Defs Gap212.GPY
 `W(x) = ⌊w₀⌋# ≤ 4^{⌊w₀⌋} ≤ 4^{w₀}` with `w₀ = log log log x`, and `4^{w₀} = exp(w₀ log 4)` is at
 most `exp(log log x) = log x` as soon as `(log 4)(log u) ≤ u` at `u = log log x`, which is
 `Real.isLittleO_log_id_atTop` with the constant `1 / log 4`. -/
-@[gap212 "lem_wsieve_size"]
+/- Upstream tags: gap212 "lem_wsieve_size" -/
 theorem W_le_log : ∀ᶠ x : ℝ in atTop, (W x : ℝ) ≤ Real.log x := by
   have hl4 : (0 : ℝ) < Real.log 4 := Real.log_pos (by norm_num)
   have key : ∀ᶠ u : ℝ in atTop, Real.log 4 * Real.log u ≤ u ∧ 1 ≤ u := by
@@ -85,7 +85,7 @@ prime `p ≤ D` divides `W(x)`.
 
 `log log log x → ∞`, so eventually `D ≤ ⌊log log log x⌋`, and a prime divides a primorial exactly
 when it is below the bound (`Nat.Prime.dvd_primorial_iff`). -/
-@[gap212 "lem_wsieve_contains_diameter"]
+/- Upstream tags: gap212 "lem_wsieve_contains_diameter" -/
 theorem eventually_dvd_W_of_prime_le (D : ℕ) :
     ∀ᶠ x : ℝ in atTop, ∀ p : ℕ, p.Prime → p ≤ D → p ∣ W x := by
   have h3 : Tendsto (fun x : ℝ ↦ Real.log (Real.log (Real.log x))) atTop atTop :=
@@ -101,7 +101,7 @@ theorem eventually_dvd_W_of_prime_le (D : ℕ) :
 A congruence modulo `W(x)` survives a shift and does not move a gcd with `W(x)`
 (`Nat.ModEq.gcd_eq`), so this is the pre-sieved property of `b` read at `n`. No largeness of `x` is
 involved. -/
-@[gap212 "lem_shift_coprime_to_W"]
+/- Upstream tags: gap212 "lem_shift_coprime_to_W" -/
 theorem coprime_W_of_modEq {k : ℕ} {b n : ℕ} {h : Fin k → ℕ} {x : ℝ}
     (hb : IsPreSieved b (W x) h) (hn : n ≡ b [MOD W x]) (i : Fin k) :
     Nat.Coprime (n + h i) (W x) :=
@@ -114,7 +114,7 @@ are pairwise coprime.
 A prime `q` dividing `n + hᵢ` and `n + h_{i'}` divides the difference `h_{i'} - hᵢ`, which is
 nonzero by strict monotonicity and at most the diameter; so `q ≤ D`, hence `q ∣ W(x)`, hence `q`
 divides `gcd(n + hᵢ, W(x)) = 1` by `Gap212.Sieve.coprime_W_of_modEq`. -/
-@[gap212 "lem_shifts_pairwise_coprime"]
+/- Upstream tags: gap212 "lem_shifts_pairwise_coprime" -/
 theorem coprime_shifts_of_modEq {k : ℕ} {h : Fin k → ℕ} (hmono : StrictMono h) {x : ℝ}
     (hD : ∀ p : ℕ, p.Prime → p ≤ (Finset.image h Finset.univ).diameter → p ∣ W x)
     {b n : ℕ} (hb : IsPreSieved b (W x) h) (hn : n ≡ b [MOD W x])

@@ -550,7 +550,7 @@ Polymath8b's Lemma 4.1, `Gap212.Sieve.Polymath41Recip`.
 
 The exponent is `(⊤ : ℕ∞)`, i.e. `C^∞`, and not `(⊤ : WithTop ℕ∞)`, which is analyticity: an
 analytic function on `ℝ` with compact support is identically zero. -/
-@[gap212 "lem_lcm_gram_sum_limit"]
+/- Upstream tags: gap212 "lem_lcm_gram_sum_limit" -/
 def LcmGramSumLimitOfSupport : Prop :=
   ∀ F G : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) F → HasCompactSupport F → ContDiff ℝ (⊤ : ℕ∞) G →
     HasCompactSupport G →

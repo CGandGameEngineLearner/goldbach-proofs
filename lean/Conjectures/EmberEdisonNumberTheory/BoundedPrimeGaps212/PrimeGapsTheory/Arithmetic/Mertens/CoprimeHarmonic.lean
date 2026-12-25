@@ -496,7 +496,7 @@ theorem divisor_log_sum_eq_ellV (m : ℕ) (hm : Squarefree m) :
 /-- **Theorem.** There is an absolute constant `C > 0` such that for every squarefree
 `m ≥ 1` and every real `Z ≥ 1`, the difference between `∑_{k ≤ Z, (k,m)=1} 1/k` and the
 main term `(φ(m)/m)(log Z + γ + ℓ_m)` is at most `C · τ(m)/Z` in absolute value. -/
-@[pg_tag "bg246" "slem_coprime_harmonic"]
+/- Upstream tags: pg_tag "bg246" "slem_coprime_harmonic" -/
 theorem coprime_reciprocal_sum_asymptotic :
     ∃ C : ℝ, 0 < C ∧ ∀ (m : ℕ), 1 ≤ m → Squarefree m → ∀ Z : ℝ, 1 ≤ Z →
       |coprimeReciprocalSum m Z - (Nat.totient m / (m : ℝ)) *

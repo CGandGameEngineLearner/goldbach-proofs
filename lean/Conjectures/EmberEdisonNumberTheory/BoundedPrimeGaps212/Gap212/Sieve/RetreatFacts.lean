@@ -88,7 +88,7 @@ constrained at rough factors of size at least `x^δ`.
 The empty subset is not excluded: there the claim is `0 ≤ c·B_{j,0}`, which is `B_zero`. It has to
 be taken separately, because `B_step_iterate` is guarded at `r ≥ 1` and its `r = 0` instance is
 false — it would read `B_{j,m} ≤ m·δ`, already failing at `m = 1`. -/
-@[gap212 "lem_hereditary"]
+/- Upstream tags: gap212 "lem_hereditary" -/
 theorem sum_le_B_of_subset_rough {k : ℕ} {j : Fin p.n} {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1)
     {t : Fin k → ℝ} {I I' : Finset (Fin k)} (hrough : ∀ i ∈ I, p.δ ≤ t i)
     (hcap : ∑ i ∈ I, t i ≤ c * p.B j I.card) (hsub : I' ⊆ I) :
@@ -126,7 +126,7 @@ total mass only drops, and for the cap the rough set can only shrink, so the her
 
 This is what allows the tensor construction's downward boxes: a product of tails is supported on a
 box hanging below a point of the region, and the whole box has to lie in the region too. -/
-@[gap212 "lem_retreat_downward_closed"]
+/- Upstream tags: gap212 "lem_retreat_downward_closed" -/
 theorem retreatRegion_downward_closed {p : SupportParams} {k : ℕ} {j : Fin p.n} {ε₀ : ℝ}
     (hε₀ : 0 ≤ ε₀) (hε₀' : ε₀ ≤ 1) {t s : Fin k → ℝ} (ht : t ∈ retreatRegion p k j ε₀)
     (hs : ∀ i, 0 ≤ s i ∧ s i ≤ t i) : s ∈ retreatRegion p k j ε₀ := by
@@ -143,7 +143,7 @@ contained in the first stratum, hence in `T_k(p)`.
 The band matters: the lower end of the first stratum's total-mass window is `A₀ + ε = 0`, which
 every point of the region clears because its coordinates are non-negative. No one-band hypothesis
 on the datum is needed, since the bottom band is available at every `n ≥ 1`. -/
-@[gap212 "lem_retreat_in_support"]
+/- Upstream tags: gap212 "lem_retreat_in_support" -/
 theorem retreatRegion_subset_T {p : SupportParams} {k : ℕ} {ε₀ : ℝ} (hε₀ : 0 ≤ ε₀)
     (hε₀' : ε₀ ≤ 1) : retreatRegion p k ⟨0, p.n_pos⟩ ε₀ ⊆ T p k := by
   rintro t ⟨hcube, htot, hcap⟩
@@ -165,7 +165,7 @@ This is the `dₖ = d'ₖ = 1` forcing of the sieve realization: the retreated c
 coordinate is already below the wall, so no sieve divisor can carry that much of the support
 exponent. Below `δ` the bound is `δ < B_{j,1}`; at or above `δ` it is the hereditary bound at the
 singleton, and the factor `1 - ε₀ < 1` makes it strict. -/
-@[gap212 "lem_retreat_coordinate_bound"]
+/- Upstream tags: gap212 "lem_retreat_coordinate_bound" -/
 theorem lt_B_one_of_mem_retreatRegion {p : SupportParams} {k : ℕ} {j : Fin p.n} {ε₀ : ℝ}
     (hε₀ : 0 < ε₀) (hε₀' : ε₀ ≤ 1) {t : Fin k → ℝ} (ht : t ∈ retreatRegion p k j ε₀)
     (i : Fin k) : t i < p.B j 1 := by
@@ -223,7 +223,7 @@ every `1 ≤ m ≤ 45`.
 Every term is `𝖺` times a rational depending only on `m`, so the inequality is checked once for the
 chosen datum rather than at each `𝖺`. The margin is *tight*: at `m = 1` the two sides are
 equal. Only `0 < 𝖺` is needed, not `𝖺 < 1/2`. -/
-@[gap212 "lem_retreat_cap_margin"]
+/- Upstream tags: gap212 "lem_retreat_cap_margin" -/
 theorem retreat_cap_margin {a b₀ ε₀ ζ ϱ : ℝ} (ha : 0 < a)
     (hdata : retreatData gap212Params 45 a = (b₀, ε₀, ζ, ϱ)) (j : Fin gap212Params.n)
     {m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ 45) :
@@ -241,7 +241,7 @@ below the retreated node by at least `𝖺·20482/78125`.
 Tight outright — over the denominator `2500000` the two sides are equal — so `20482/78125` is
 exactly the available room, not an under-estimate. Tightness is also why no hypothesis on `𝖺`
 appears: the two sides are the same affine function of `𝖺` once the retreat data is substituted. -/
-@[gap212 "lem_retreat_total_margin"]
+/- Upstream tags: gap212 "lem_retreat_total_margin" -/
 theorem retreat_total_margin {a b₀ ε₀ ζ ϱ : ℝ}
     (hdata : retreatData gap212Params 45 a = (b₀, ε₀, ζ, ϱ)) (j : Fin gap212Params.n) :
     (1 - a) * (gap212Params.A j.succ + gap212Params.ε) + 45 * (b₀ + ϱ)
@@ -260,7 +260,7 @@ This is what covers the equality case of the non-strict rough threshold, and a w
 of it: the buffer `ζ = 𝖺δ/2` together with the translation `b₀ = 𝖺δ/(100k)` satisfies
 `ζ + b₀ < 𝖺δ`, which is `1/2 + 1/(100k) < 1` — true for every `k ≥ 1`. So a coordinate of `t` that
 is merely close to `δ` from below still comes from a large coordinate of `s`. -/
-@[gap212 "lem_shrink_threshold"]
+/- Upstream tags: gap212 "lem_shrink_threshold" -/
 theorem delta_lt_of_shrink_rough {p : SupportParams} {k : ℕ} (hk : 1 ≤ k) {a b₀ ε₀ ζ ϱ : ℝ}
     (ha : 0 < a) (ha' : a < 1 / 2) (hdata : retreatData p k a = (b₀, ε₀, ζ, ϱ))
     {s : Fin k → ℝ} {i : Fin k} (hi : p.δ - ζ ≤ (1 - a) * s i + b₀) : p.δ < s i := by
@@ -301,7 +301,7 @@ Only the support hypothesis on the mollifier `φ` is used; non-negativity, smoot
 mass are what the *other* clauses of the retreat need, not this one. The ambient norm on `ℝ⁴⁵` is
 the supremum norm, so `Metric.closedBall 0 1` is the unit cube and the coordinatewise bound
 `|yᵢ| ≤ ϱ` — all this proof uses of the kernel's support — is immediate. -/
-@[gap212 "lem_retreat_mollify_support"]
+/- Upstream tags: gap212 "lem_retreat_mollify_support" -/
 theorem mollify_shrinkTranslate_support_subset {a b₀ ε₀ ζ ϱ κ ζ₁ : ℝ} (ha : 0 < a)
     (ha' : a < 1 / 2) (hdata : retreatData gap212Params 45 a = (b₀, ε₀, ζ, ϱ))
     (hκ : κ = a * gap212Params.δ / (200 * 45)) (hζ₁ : ζ₁ = κ / (2 * 45))

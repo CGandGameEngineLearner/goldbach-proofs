@@ -102,7 +102,7 @@ open MainTheoremHelpers
 namespace MeasureTheory
 
 /-- Gram matrix of linearly-independent L² functions scaled by k is positive definite. -/
-@[pg_tag "bg246" "lem_A1_posdef"]
+/- Upstream tags: pg_tag "bg246" "lem_A1_posdef" -/
 theorem lem_A1_posdef {d : ℕ} {α : Type*} [MeasurableSpace α] (μ : Measure α) (k : ℕ) (hk : 0 < k)
     (ft : Fin d → α → ℝ) (hft_meas : ∀ i, Measurable (ft i))
     (hft_sq_int : ∀ i, Integrable (fun x ↦ (ft i x) ^ 2) μ)
@@ -276,7 +276,7 @@ theorem A2_quadForm_eq {k d : ℕ} (P : Fin d → (Fin (k + 1) → ℝ) → ℝ)
 
 /-- If the marginals of `P` satisfy the stated integrability, linearity, and independence
 hypotheses, then `A2 P` is positive definite. -/
-@[pg_tag "bg246" "lem_A2_posdef"]
+/- Upstream tags: pg_tag "bg246" "lem_A2_posdef" -/
 theorem main_A2_PosDef_matrix {k d : ℕ} (P : Fin d → (Fin (k + 1) → ℝ) → ℝ)
     (hmem : ∀ (m : Fin (k + 1)) (n : Fin d), MemLp (marginal m (P n)) 2 (volume.restrict (𝓡 k)))
     (hlin : ∀ (m : Fin (k + 1)) (c : Fin d → ℝ), marginal m (trial P c)

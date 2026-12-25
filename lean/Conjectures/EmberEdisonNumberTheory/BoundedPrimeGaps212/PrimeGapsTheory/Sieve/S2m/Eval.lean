@@ -624,7 +624,7 @@ theorem sieveE_split_bound {k : ℕ} : ∃ Csing : ℝ, 0 ≤ Csing ∧ ∀ (δ 
 open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- The decoupled sum evaluates to `φ(W)^(k+1) (log R)^(k+1) / W^(k+1) · J m F`, with error
 `O((Fmax F)² · φ(W)^(k+1) (log R)^(k+1) / (W^(k+1) · D₀ N))` uniformly in `F` and `m`. -/
-@[pg_tag "bg246" "lem_S2m_eval"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_eval" -/
 theorem lem_S2m_eval {k : ℕ} (hk : 2 ≤ k) : ∃ C : ℝ, 0 ≤ C ∧
       ∀ (H : Finset ℕ), H.Admissible → #H = k →
       ∀ (θ δ : ℝ), θ ∈ Set.Ioo (0 : ℝ) 1 → 0 < δ → δ < θ / 2 →

@@ -657,7 +657,7 @@ open scoped PrimeGaps.sieveModulus in
 agrees, up to a `N / (log N)^A` error, with the main term
 `(X_N / \phi(W)) * ymWeightedSum m l`, where `X_N = Nat.primeCountingIoc N (2N)` and `W =
   W N`. -/
-@[pg_tag "bg246" "lem_S2m_substitute_ym"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_substitute_ym" -/
 theorem lem_S2m_substitute_ym {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (m : Fin k)
     (hinj : Function.Injective h) (θ δ : ℝ) (hδ : 0 < δ) (hδθ : δ < θ / 2) (hθ : θ < 1 / 2)
     (hBV : Nat.HasLevelOfDistribution Set.univ θ 1) :

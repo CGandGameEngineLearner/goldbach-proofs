@@ -208,7 +208,7 @@ theorem polyP_memLp (k d : ℕ) (a : Fin d → ℝ) (b c : Fin d → ℕ) :
   exact Filter.Eventually.of_forall hC
 
 /-- The squared norm of the polynomial witness equals its closed-form quadratic form. -/
-@[pg_tag "bg246" "lem_Ik_quadratic"]
+/- Upstream tags: pg_tag "bg246" "lem_Ik_quadratic" -/
 theorem lem_Ik_quadratic_I (k d : ℕ) (a : Fin d → ℝ) (b c : Fin d → ℕ) :
     ‖(polyP_memLp k d a b c).toLp _‖ ^ 2 =
     ∑ i, ∑ j, a i * a j * ((b i + b j)! : ℝ) * (maynardG (c i + c j) 2 k : ℝ) /

@@ -50,7 +50,7 @@ per-pair Möbius identity `∑_{s ∣ (d_i,e_j)} μ(s) = 1[(d_i,e_j)=1]`, into t
 sum `Σ_full`: the cross-coprimality indicator is replaced by an extra sum over off-diagonal divisor
 tuples `s = (s_{ij})` weighted by `∏_{i≠j} μ(s_{ij})`.
 -/
-@[pg_tag "bg246" "lem_S1_mobius_coprime"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_mobius_coprime" -/
 theorem lem_S1_mobius_coprime {k : ℕ} (D : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) :
     (∑ d ∈ D, ∑ e ∈ D, (∑ u ∈ Fintype.piFinset (fun i ↦ (Nat.gcd (d i) (e i)).divisors),
             (∏ i, (Nat.totient (u i) : ℝ))) * (if (∀ i j, i ≠ j → Nat.Coprime (d i) (e j))

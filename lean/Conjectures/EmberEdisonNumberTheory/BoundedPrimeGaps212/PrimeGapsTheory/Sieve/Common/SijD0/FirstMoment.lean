@@ -933,7 +933,7 @@ open GPYSieveS1 PrimeGaps.LemS1RestrictSij in
 /-- — the aggregate bound: the total contribution from terms with *at least one* `s_{i,j} > D₀` is
 `O(y_max² φ(W)^k N (log R)^k / (W^{k+1} D₀))`.
 -/
-@[pg_tag "bg246" "lem_S1_sij_D0"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_sij_D0" -/
 theorem lem_S1_sij_D0 {k : ℕ} (hk : 2 ≤ k) :
     ∀ θ δ : ℝ, θ ∈ Set.Ioo (0 : ℝ) 1 → δ ∈ Set.Ioo (0 : ℝ) (θ / 2) →
     ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℝ, ∀ N : ℕ, N₀ ≤ N →

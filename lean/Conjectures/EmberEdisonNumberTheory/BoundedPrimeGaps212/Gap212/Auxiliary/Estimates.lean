@@ -45,7 +45,7 @@ theorem affine_perturbation (c₀ s θ L : ℝ) (hs : |s| ≤ L) :
 
 /-- **The level of a band pair is bounded by the top node.** The average of two nodes each at most
 `Atop` is at most `Atop`. -/
-@[gap212 "lem_omega_max_le_An"]
+/- Upstream tags: gap212 "lem_omega_max_le_An" -/
 theorem omega_max_le_top {n : ℕ} (A : Fin n → ℝ) (Atop : ℝ)
     (hA : ∀ i, A i ≤ Atop) (j j' : Fin n) :
     (A j + A j') / 2 - 1 / 4 ≤ Atop - 1 / 4 := by
@@ -74,7 +74,7 @@ theorem total_piece_count {x C₁ C₂ C₃ C₄ c₁ c₂ c₃ c₄ n₁ n₂ n
 
 /-- **The Type III parameter match.** The class's scale conditions at `ξ₃` transfer to the
 estimate's conditions at `γ = ξ₃ + ϵ`; the content is that `1 - 2ξ₃ - ϵ ≥ 1 - 2γ`. -/
-@[gap212 "lem_typeIII_parameter_match"]
+/- Upstream tags: gap212 "lem_typeIII_parameter_match" -/
 theorem typeIII_parameter_match {ξ₃ ϵ N₁ _N₂ _N₃ x : ℝ} (hϵ : 0 < ϵ) (hx : 1 < x)
     (h₁ : x ^ (1 - 2 * ξ₃ - ϵ) ≤ N₁) (h₂ : N₁ ≤ x ^ (ξ₃ + ϵ)) :
     x ^ (1 - 2 * (ξ₃ + ϵ)) ≤ N₁ ∧ N₁ ≤ x ^ ((ξ₃ + ϵ)) := by
@@ -85,7 +85,7 @@ theorem typeIII_parameter_match {ξ₃ ϵ N₁ _N₂ _N₃ x : ℝ} (hϵ : 0 < �
 /-- **The three Type II ranges are exhaustive.** Trichotomy on `γ` against the two thresholds.
 The content of the Type II decomposition is that each range carries an estimate, not that they
 cover. -/
-@[gap212 "lem_typeII_range_cover"]
+/- Upstream tags: gap212 "lem_typeII_range_cover" -/
 theorem typeII_range_cover (ϵ ω δ γ : ℝ) :
     γ ≤ 1/3 + 8 * ω + 7 * δ / 3 + 3 * ϵ ∨
       (1/3 + 8 * ω + 7 * δ / 3 + 3 * ϵ < γ ∧ γ < 2/5 + 24 * ω / 5 + 7 * δ / 5 + 2 * ϵ) ∨

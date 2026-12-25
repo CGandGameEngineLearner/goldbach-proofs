@@ -120,7 +120,7 @@ band endpoints satisfy `0 ≤ A_j + A_{j'}`. Then the generated family
 `Q_gen(p, x, j, j', m, m', ε₀)` is contained in `{1}`; the discrepancy `Δ(f; 1, a)` vanishes for
 every sequence `f` and every residue `a`; and consequently the discrepancy sum over any finite
 family of generated moduli vanishes, so every bound asserted of it holds trivially. -/
-@[gap212 "lem_retreat_degenerate"]
+/- Upstream tags: gap212 "lem_retreat_degenerate" -/
 theorem Qgen_subset_one_and_sumError_eq_zero_of_one_le_retreat
     (hx : 1 ≤ x) (hε₀ : 1 ≤ ε₀) (hA : 0 ≤ p.A j.succ + p.A j'.succ) :
     Qgen p x j j' m m' ε₀ ⊆ {1} ∧

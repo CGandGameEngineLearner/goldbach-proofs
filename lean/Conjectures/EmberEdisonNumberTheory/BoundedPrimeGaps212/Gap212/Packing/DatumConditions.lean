@@ -275,7 +275,7 @@ by a subset of minimal cardinality reaching the deficit; it overshoots by less t
 largest possible coordinate, and `Gap212.cap_greedy_le` says the deficit plus that overshoot fits
 in the second capacity at every cell. The tightest cell is `(m,m') = (7,7)`, where the greedy bound
 is `639/1250 - (ξ₁ - 2ϵ) = 0.1312…` against `0.1386…`, a margin of `55999997/7500000000`. -/
-@[gap212 "lem_condition_A_at_datum"]
+/- Upstream tags: gap212 "lem_condition_A_at_datum" -/
 theorem conditionA_at_datum {ξ₁ ϵ : ℝ} (hξ₁ : ξ₁ = 19 / 50) (hϵ : ϵ = 1 / 10 ^ 10)
     (j j' : Fin gap212Params.n) (m m' : ℕ) :
     Gap212.Defs.ConditionA (Xi (gap212Params.B j m) (gap212Params.B j' m') m m' gap212Params.δ)
@@ -306,7 +306,7 @@ theorem conditionA_at_datum {ξ₁ ϵ : ℝ} (hξ₁ : ξ₁ = 19 / 50) (hϵ : �
 
 This is one of the two conditions generous enough to need no genuine split at this datum; compare
 `Gap212.conditionA_at_datum`, where the same partition fails. -/
-@[gap212 "lem_condition_A_high_at_datum"]
+/- Upstream tags: gap212 "lem_condition_A_high_at_datum" -/
 theorem conditionA_high_at_datum {ϵ : ℝ} (hϵ : ϵ = 1 / 10 ^ 10) (j j' : Fin gap212Params.n)
     (m m' : ℕ) :
     Gap212.Defs.ConditionAHigh
@@ -323,7 +323,7 @@ theorem conditionA_high_at_datum {ϵ : ℝ} (hϵ : ϵ = 1 / 10 ^ 10) (j j' : Fin
 `2/5 + (24/5)ω(1,1) + (7/5)δ - 2ϵ` is `5707/12500 - 2·10⁻¹⁰ = 0.4565599998`, above the pooled mass
 `5405/12500 = 0.4324` with `0.0241599998` to spare, and the second capacity
 `1/14 - (24/7)ω(1,1) - 2ϵ = 83/1750 - 2·10⁻¹⁰` is positive. -/
-@[gap212 "lem_condition_B_at_datum"]
+/- Upstream tags: gap212 "lem_condition_B_at_datum" -/
 theorem conditionB_at_datum {ϵ : ℝ} (hϵ : ϵ = 1 / 10 ^ 10) (j j' : Fin gap212Params.n)
     (m m' : ℕ) :
     Gap212.Defs.ConditionB (Xi (gap212Params.B j m) (gap212Params.B j' m') m m' gap212Params.δ)
@@ -353,7 +353,7 @@ Hence two branches in the longer side's length `k`. For `k ≤ 9` the pooled mas
 `1081/5000 ≤ k · 0.0294399996`: the smallest coordinate, at most `1081/50000`, fits in the second
 block with margin `19549999/2500000000 ≈ 0.0078` at `k = 10`, the tightest cell being
 `(m,m') = (10,10)`. -/
-@[gap212 "lem_condition_C_at_datum"]
+/- Upstream tags: gap212 "lem_condition_C_at_datum" -/
 theorem conditionC_at_datum {ϵ : ℝ} (hϵ : ϵ = 1 / 10 ^ 10) (j j' : Fin gap212Params.n)
     (m m' : ℕ) :
     Gap212.Defs.ConditionC (Xi (gap212Params.B j m) (gap212Params.B j' m') m m' gap212Params.δ)

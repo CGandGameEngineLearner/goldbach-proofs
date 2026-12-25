@@ -101,7 +101,7 @@ namespace Real
 
 /-- For `a, b ≥ 1`,
 `∫₀¹ tᵃ⁻¹(1-t)ᵇ⁻¹ dt = (a-1)! · (b-1)! / (a+b-1)!`. -/
-@[pg_tag "bg246" "lem_beta_eval"]
+/- Upstream tags: pg_tag "bg246" "lem_beta_eval" -/
 theorem lem_beta_eval (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) :
     (∫ t in (0 : ℝ)..1, t ^ (a - 1) * (1 - t) ^ (b - 1)) =
       ((a - 1)! * (b - 1)! : ℝ) / ((a + b - 1)! : ℝ) := by

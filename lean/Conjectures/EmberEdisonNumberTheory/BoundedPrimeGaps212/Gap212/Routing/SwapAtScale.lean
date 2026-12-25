@@ -97,7 +97,7 @@ witnesses are named rather than left inside the existential because the reflecti
 `K'` is the normalization of the scale replacement at the ratio window `(min a₋ 1, max a₊ 1)`. It
 depends on `K` alone: not on `x`, not on `f`, and not on `M`, `N` or `ξ₂`, all of which are
 quantified after it. -/
-@[gap212 "lem_typeII_symmetry_reduction"]
+/- Upstream tags: gap212 "lem_typeII_symmetry_reduction" -/
 theorem exists_bundle_typeII_swap_witnesses (K : ConstantBundle) :
     ∃ K' : ConstantBundle, ∀ (ξ₂ x : ℝ) (f α β : ℕ → ℂ) (M N : ℝ),
       slack ≤ ξ₂ → 1 < x → 1 ≤ M → 1 ≤ N → f = dconv α β →

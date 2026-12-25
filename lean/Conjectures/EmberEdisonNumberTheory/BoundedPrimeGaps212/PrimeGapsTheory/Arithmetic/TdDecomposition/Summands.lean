@@ -35,7 +35,7 @@ noncomputable def BSummand (M e : ℕ) : ℝ :=
   if e.Coprime M then (μ e : ℝ) * Real.log e / (e : ℝ) ^ 2 else 0
 
 /-- The Dirichlet constant `B M = ∑'_{(e, M) = 1} μ(e) * log e / e ^ 2`. -/
-@[pg_tag "bg246" "def_BM"]
+/- Upstream tags: pg_tag "bg246" "def_BM" -/
 noncomputable def B (M : ℕ) : ℝ := ∑' e : ℕ, BSummand M e
 
 open scoped PrimeGaps.sieveModulus in

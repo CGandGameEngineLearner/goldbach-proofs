@@ -74,7 +74,7 @@ open and both at the **bare** capacities, through `Gap212.Extraction.three_facto
 The right endpoint of the range is `2/5 + (24/5)ω + (7/5)δ + (7/5)ϵ`, three fifths of an `ϵ` below
 the nominal one; see the module docstring for why that shift is what makes the second
 window's lower end positive. -/
-@[gap212 "lem_typeIIb_containment"]
+/- Upstream tags: gap212 "lem_typeIIb_containment" -/
 theorem mem_moduliIIb_of_conditionC {p : SupportParams} {x ε₀ ε₁ ε' γ ω : ℝ}
     {j j' : Fin p.n} {m m' : ℕ} {q : ℕ}
     (hx : 1 < x) (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1) (hε₁ : ε₁ ≤ ε₀ * p.δ / 2)
@@ -183,7 +183,7 @@ reached: there `ω₀ < 0`, Condition D is unsatisfiable (its fourth capacity `8
 the four raw capacities are compared with its bounds at `ω₀ = 0` instead. The comparison costs
 `ω₀ ≥ -ϵ/32`, which is the third and fourth capacities' whole slack; the first two hold at every
 `ω₀`. -/
-@[gap212 "lem_typeIIc_containment"]
+/- Upstream tags: gap212 "lem_typeIIc_containment" -/
 theorem mem_moduliIIc_of_conditionD {p : SupportParams} {x ε₀ ε' γ ω ω₀ ξ₂ : ℝ}
     {j j' : Fin p.n} {m m' : ℕ} {q : ℕ}
     (hx : 1 < x) (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1)
@@ -498,7 +498,7 @@ for every bundle `K` and every `ε₀ > 0` there is an `ε₁ > 0` such that for
 `19ω + 7δ ≤ 1/4 - (13/2)ϵ` is the hypothesis the lemma is false without: it is exactly what makes
 the Type IIb window's lower end positive at the top of that range, and the other hypotheses do not
 imply it. -/
-@[gap212 "lem_typeII_equidistribution"]
+/- Upstream tags: gap212 "lem_typeII_equidistribution" -/
 theorem typeII_equidistribution (h₁ : TypeIIPolymath) (h₂ : TypeIbPolymath) (h₄ : TypeIStadlmann)
     {p : SupportParams} {ξ₂ : ℝ} {j j' : Fin p.n} {m m' : ℕ}
     (hscalar₁ : 0 ≤ 19 / 2 - 36 * p.A (Fin.last p.n) - 13 * p.δ - 15 * slack)

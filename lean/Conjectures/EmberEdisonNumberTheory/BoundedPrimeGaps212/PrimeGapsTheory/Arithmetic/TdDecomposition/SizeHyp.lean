@@ -206,7 +206,7 @@ open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- Mertens for the inner sum: `∑_{w ≤ R/(d e ^ 2), (w, 𝒲) = 1} 1 / w` equals
 `(φ(𝒲) / 𝒲) * (log R - log d - 2 log e)` up to `C * (φ(𝒲) / 𝒲) * (1 + log (log (exp 1 * 𝒲)))`,
 where `𝒲 = d * W N`. -/
-@[pg_tag "bg246" "slem_T_d_inner_w_sum"]
+/- Upstream tags: pg_tag "bg246" "slem_T_d_inner_w_sum" -/
 theorem slem_T_d_inner_w_sum (δ θ : ℝ) (hδθ : 0 < δ ∧ δ < θ / 2 ∧ θ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ N in atTop, ∀ d e : ℕ, Squarefree d → Nat.Coprime d (W N) →
       (d : ℝ) ≤ R ^ (1 / 2 : ℝ) →

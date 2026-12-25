@@ -114,7 +114,7 @@ and `G` square-integrable and vanishing off `T_k(p)`, `J_T(G) = J̃_{A₁-ε}(G)
 The cutoff is written `p.A (Fin.last p.n) - p.ε`, which at `n = 1` is `A₁ - ε`.
 
 No hypothesis `k ≥ 2` is needed. -/
-@[gap212 "lem_jint_marginal"]
+/- Upstream tags: gap212 "lem_jint_marginal" -/
 theorem jint_eq_marginalForm {p : SupportParams} (hn : p.n = 1) {m : ℕ}
     {G : (Fin (m + 1) → ℝ) → ℝ} (hG : MemLp G 2 volume)
     (hoff : ∀ t, t ∉ T p (m + 1) → G t = 0) :

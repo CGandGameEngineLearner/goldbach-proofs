@@ -73,7 +73,7 @@ It is proved at `ε = 1` as `Gap212.Sieve.moebiusTotientPartialSumDecay` in
 `Gap212.Sieve.MoebiusTotientTransfer`; the totient-weight inner-sum asymptotic takes it as a
 hypothesis. It is the analogue of `Gap212.Sieve.MoebiusPartialSumDecay` for the weight `μ(f)/φ(f)`
 in place of `μ(f)/f`. -/
-@[gap212 "lem_moebius_totient_partial_sum_decay"]
+/- Upstream tags: gap212 "lem_moebius_totient_partial_sum_decay" -/
 def MoebiusTotientPartialSumDecay : Prop :=
   ∃ ε > (0 : ℝ), ∀ e : ℕ, 1 ≤ e → ∃ C : ℝ, ∀ w : ℝ, 2 ≤ w →
     |moebiusTotientBelow e w| ≤ C / (1 + Real.log w) ^ (1 + ε)

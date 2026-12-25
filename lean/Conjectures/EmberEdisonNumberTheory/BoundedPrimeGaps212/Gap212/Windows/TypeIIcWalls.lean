@@ -47,7 +47,7 @@ variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing �
 
 /-- **The first Type IIc wall.** An admissible level clears `8ω + 4δ* + 2γ < 1`, with margin
 `4ε`. -/
-@[gap212 "lem_typeIIc_analytic_first"]
+/- Upstream tags: gap212 "lem_typeIIc_analytic_first" -/
 theorem typeIIc_wall_first {ω γ δs ε : 𝕜} (hε : 0 < ε)
     (h : δs ≤ 1 / 4 - 2 * ω - γ / 2 - ε) :
     8 * ω + 4 * δs + 2 * γ < 1 := by
@@ -55,7 +55,7 @@ theorem typeIIc_wall_first {ω γ δs ε : 𝕜} (hε : 0 < ε)
 
 /-- **The second Type IIc wall.** An admissible level clears `32ω + 10δ* - γ < 0`, with margin
 `10ε`. -/
-@[gap212 "lem_typeIIc_analytic_second"]
+/- Upstream tags: gap212 "lem_typeIIc_analytic_second" -/
 theorem typeIIc_wall_second {ω γ δs ε : 𝕜} (hε : 0 < ε)
     (h : δs ≤ γ / 10 - 32 * ω / 10 - ε) :
     32 * ω + 10 * δs - γ < 0 := by
@@ -64,7 +64,7 @@ theorem typeIIc_wall_second {ω γ δs ε : 𝕜} (hε : 0 < ε)
 /-- **The third Type IIc wall.** An admissible level clears `48ω + 16δ* - 4γ < -1`, with margin
 `16ε`. This is the wall the other types have no analogue of, and the one that confines Type IIc to
 the nonnegative-level range. -/
-@[gap212 "lem_typeIIc_analytic_third"]
+/- Upstream tags: gap212 "lem_typeIIc_analytic_third" -/
 theorem typeIIc_wall_third {ω γ δs ε : 𝕜} (hε : 0 < ε)
     (h : δs ≤ γ / 4 - 1 / 16 - 3 * ω - ε) :
     48 * ω + 16 * δs - 4 * γ < -1 := by
@@ -73,7 +73,7 @@ theorem typeIIc_wall_third {ω γ δs ε : 𝕜} (hε : 0 < ε)
 /-- **The four retreated Type IIc windows satisfy what four-factor extraction needs.** All four
 have the same width `d`, which gives `3(b₁ - a₁) + (a₃ - b₃) = 2d ≥ 0` and `b₁ - b₂ = a₁ - a₂`
 exactly. Those two are the hypotheses the four-factor lemma cannot do without. -/
-@[gap212 "lem_typeIIc_windows"]
+/- Upstream tags: gap212 "lem_typeIIc_windows" -/
 theorem typeIIc_window_relations {γ ω₀ d ε' : 𝕜} (hd : 0 ≤ d) :
     let b₁ := γ - 3 * ε'
     let a₁ := b₁ - d
@@ -90,7 +90,7 @@ theorem typeIIc_window_relations {γ ω₀ d ε' : 𝕜} (hd : 0 ≤ d) :
 /-- **The four Type IIc bin capacities.** Substituting the retreated windows into the four-factor
 capacities gives `γ - 2d - 8ω₀ - 58ε'`, `1/2 - γ - 2ω₀ - 6ε'`, `4ω₀ + d + 9ε'` and
 `8ω₀ + 55ε'`. As `ε' → 0` these are exactly the four bounds Condition D carries. -/
-@[gap212 "lem_typeIIc_capacities"]
+/- Upstream tags: gap212 "lem_typeIIc_capacities" -/
 theorem typeIIc_capacities (γ ω₀ d ε' : 𝕜) :
     let b₁ := γ - 3 * ε'
     let a₁ := b₁ - d
@@ -111,14 +111,14 @@ premise.
 
 Stated as an implication between explicit affine inequalities so it can be discharged at the
 chosen datum by rational arithmetic. -/
-@[gap212 "lem_delta_typeIIc_first"]
+/- Upstream tags: gap212 "lem_delta_typeIIc_first" -/
 theorem delta_typeIIc_first {ω γ δ ε : 𝕜}
     (h : δ + 2 * ω + γ / 2 + ε ≤ 1 / 4) :
     δ ≤ 1 / 4 - 2 * ω - γ / 2 - ε := by linarith
 
 /-- **The level `δ` is admissible for the two cap walls.** Under the cap conditions of [2,
 Proposition 3], `δ` satisfies both remaining premises. -/
-@[gap212 "lem_delta_typeIIc_caps"]
+/- Upstream tags: gap212 "lem_delta_typeIIc_caps" -/
 theorem delta_typeIIc_caps {ω γ δ ε : 𝕜}
     (h₁ : δ + 32 * ω / 10 + ε ≤ γ / 10)
     (h₂ : δ + 1 / 16 + 3 * ω + ε ≤ γ / 4) :
@@ -131,7 +131,7 @@ two-factor extraction needs come out as `1 - 6ω - 3ξ₃/2 - 8ε/3` and `5ω/2 
 
 The `ε`-coefficients are `8/3` and `2/3`, not the `4/3` and `1/3` that the width displayed in [2]
 would give: `δ*_III` carries `2ε` where that width carries `ε`, and that propagates here. -/
-@[gap212 "lem_typeIII_window_capacities"]
+/- Upstream tags: gap212 "lem_typeIII_window_capacities" -/
 theorem typeIII_window_capacities (ω ξ₃ ε : 𝕜) :
     let δs := 1 / 2 - 7 * ω / 2 - 9 * ξ₃ / 8 - 2 * ε
     let b := 1 / 3 + 4 * δs / 3 - 4 * ω / 3

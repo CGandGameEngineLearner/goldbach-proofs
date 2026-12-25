@@ -105,7 +105,7 @@ end ConstantBundle
 The location and commensurability transfers hold at every real scale and every pair of reals: the
 sign their widened interval needs comes from the hypothesis being transferred, which is vacuous
 where that sign fails. -/
-@[gap212 "lem_bundle_normalization"]
+/- Upstream tags: gap212 "lem_bundle_normalization" -/
 theorem constantBundle_flat_transfer (K : ConstantBundle) :
     K.flat.scaleLo ≤ 1 ∧ 1 ≤ K.flat.scaleHi ∧
     K.flat.asympLo ≤ 1 ∧ 1 ≤ K.flat.asympHi ∧

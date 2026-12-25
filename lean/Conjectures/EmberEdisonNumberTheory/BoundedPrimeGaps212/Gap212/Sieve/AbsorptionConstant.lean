@@ -39,7 +39,7 @@ namespace Gap212.ConstantBundle
 The majorant is evaluated at `a₊ x₀`, the top of the range a scale commensurable with `x₀` can
 reach, because the sequences the routing absorbs are located at a scale `N ≤ a₊ x` and the majorant
 is non-decreasing. -/
-@[gap212 "def_absorption_constant"]
+/- Upstream tags: gap212 "def_absorption_constant" -/
 noncomputable def absorptionConstant (K : ConstantBundle) (ω A x₀ : ℝ) : ℝ :=
   1 / 3 * Real.log x₀ ^ A * x₀ ^ (1 / 2 + 2 * ω) * K.trivialMajorant (K.asympHi * x₀)
 

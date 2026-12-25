@@ -164,7 +164,7 @@ open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- Under a smooth `F` supported on `𝓡 k`, the difference between `ym m l r` and
 `yInverseSum l m r` is at most a constant depending on `k` times `errorSize R (W N) F N`,
 provided `l` has sieve support and `(PrimeGaps.lToY l).maxRealAbs ≤ Fmax F`. -/
-@[pg_tag "bg246" "lem_ym_substitute_smooth"]
+/- Upstream tags: pg_tag "bg246" "lem_ym_substitute_smooth" -/
 theorem exists_abs_ym_sub_yInverseSum_le {k : ℕ} :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (H : Finset ℕ), H.Admissible → #H = k →
       ∀ (θ δ : ℝ), θ ∈ Set.Ioo (0 : ℝ) 1 → 0 < δ → δ < θ / 2 →

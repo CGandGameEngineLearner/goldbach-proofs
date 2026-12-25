@@ -96,7 +96,7 @@ structure IsGammaDensity (γ : ℕ → ℝ) : Prop where
 /-- An `IsGammaDensity` density `γ` together with a squarefree modulus `V` killing `γ`, and
 constants `A₁, A₂, A₃, L` bounding it: `γ p / p ≤ 1 - A₁`, `|γ p - 1| ≤ A₃ / p` for `p ∤ V`, and
 `-L ≤ Δ γ w z ≤ A₂` for `2 ≤ w ≤ z`. -/
-@[pg_tag "bg246" "def_gamma_hypotheses"]
+/- Upstream tags: pg_tag "bg246" "def_gamma_hypotheses" -/
 structure SieveDatum where
   /-- The sieve density function `γ`. -/
   γ : ℕ → ℝ
@@ -137,7 +137,7 @@ variable (S : SieveDatum)
 `g_*(n) = ∏_{p^k ‖ n} g_*(p)^k`, which we realize via the prime factorization of `n`. In particular
 `g_*(1) = 1` (empty product) and `g_*(p) = γ(p)/(p - γ(p))` at a prime `p`.
 -/
-@[pg_tag "bg246" "def_g_star"]
+/- Upstream tags: pg_tag "bg246" "def_g_star" -/
 noncomputable def gStar (n : ℕ) : ℝ := n.factorization.prod (fun p k ↦ (S.γ p / (p - S.γ p)) ^ k)
 
 /-- `g_*` at a prime `p` equals `γ(p) / (p - γ(p))`. -/
@@ -182,7 +182,7 @@ theorem gStar_prime_nonneg (p : ℕ) (hp : p.Prime) : 0 ≤ S.gStar p := by
   exact div_nonneg (S.γ_nonneg p) (by linarith [S.γ_lt p hp])
 
 /-- `h(d):= μ(d)^2 · g_*(d)`. -/
-@[pg_tag "bg246" "def_h_conv"]
+/- Upstream tags: pg_tag "bg246" "def_h_conv" -/
 noncomputable def h (d : ℕ) : ℝ := ((μ d : ℤ) : ℝ) ^ 2 * S.gStar d
 
 /-- The sieve weight `h` is nonnegative: it vanishes off the squarefree integers, and on them it is
@@ -197,7 +197,7 @@ theorem h_nonneg (d : ℕ) : 0 ≤ S.h d := by
 /-- `H(z):= ∑_{0 < d < z} h(d)`, taken over positive integers `d` strictly below `z`. The index set
 is finite; we realize it as the `d ∈ Finset.range ⌈z⌉₊` satisfying `0 < d ∧ (d: ℝ) < z`.
 -/
-@[pg_tag "bg246" "def_H_z"]
+/- Upstream tags: pg_tag "bg246" "def_H_z" -/
 noncomputable def H (z : ℝ) : ℝ :=
   ∑ d ∈ (Finset.range ⌈z⌉₊).filter (fun d : ℕ ↦ 0 < d ∧ (d : ℝ) < z), S.h d
 
@@ -218,7 +218,7 @@ theorem h_eq_zero_of_gcd_gt_one (d : ℕ) (hd : 1 < Nat.gcd d S.V) : S.h d = 0 :
 `V`, with `b(p) = g_*(p) - 1/(p-1)` for `p ∤ V`. Concretely: `b(n) = 0` unless `n` is squarefree
 and coprime to `V`, in which case `b(n) = ∏_{p ∣ n} (g_*(p) - 1/(p-1))`.
 -/
-@[pg_tag "bg246" "def_b_defect"]
+/- Upstream tags: pg_tag "bg246" "def_b_defect" -/
 noncomputable def bDefect (n : ℕ) : ℝ :=
   if Squarefree n ∧ Nat.Coprime n S.V then
     n.primeFactors.prod (fun p ↦ S.gStar p - 1 / (p - 1))

@@ -74,7 +74,7 @@ records that non-strictly, the form the reservoir lemmas consume. This is the st
 half of the wholly-smooth-band argument: it is what lets a target window of width at
 least `δ` be hit using the prime factors of `q` alone, so that the band lies inside *every* one of
 the five modulus sets and whichever type `f` has applies to it. -/
-@[gap212 "lem_smooth_only_band"]
+/- Upstream tags: gap212 "lem_smooth_only_band" -/
 theorem mem_Qgen_zero_smooth {p : SupportParams} {x ε₀ : ℝ} {j j' : Fin p.n} {q : ℕ}
     (hx : 1 < x) (hq : q ∈ Qgen p x j j' 0 0 ε₀) :
     (∀ r : ℕ, r.Prime → r ∣ q → (r : ℝ) ≤ x ^ p.δ) ∧

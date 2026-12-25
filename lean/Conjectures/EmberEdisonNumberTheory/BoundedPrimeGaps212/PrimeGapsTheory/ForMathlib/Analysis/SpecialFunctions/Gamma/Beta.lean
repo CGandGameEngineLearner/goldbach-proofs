@@ -16,7 +16,7 @@ namespace Real
 
 /-- The real Beta function. Notation is `Β(a, b)`, where note that `Β` is Greek capital beta,
 input as `\GB`. -/
-@[pg_tag "bg246" "not_beta"]
+/- Upstream tags: pg_tag "bg246" "not_beta" -/
 noncomputable def betaIntegral (a b : ℝ) : ℝ := ∫ t in 0..1, t ^ (a - 1) * (1 - t) ^ (b - 1)
 
 @[inherit_doc] scoped[Real.beta] notation "Β(" a:max ", " b:max ")" => betaIntegral a b
@@ -37,7 +37,7 @@ end Real
 
 namespace Nat
 
-@[pg_tag "bg246" "lem_beta_integral"]
+/- Upstream tags: pg_tag "bg246" "lem_beta_integral" -/
 theorem betaIntegral_eq_factorial_mul_div (a b : ℕ) :
     ∫ t in 0..1, t ^ a * (1 - t) ^ b = a ! * b ! / (a + b + 1)! := by
   convert Real.betaIntegral_eq_Gamma_mul_div (a := a + 1) (b := b + 1) (by positivity)
@@ -46,5 +46,5 @@ theorem betaIntegral_eq_factorial_mul_div (a b : ℕ) :
   grind
 
 end Nat
-add_to_pg "maynard" "not_Gamma" Real.Gamma
-add_to_pg "maynard" "lem_Gamma_factorial" Real.Gamma_nat_eq_factorial
+-- Upstream paper reference: add_to_pg "maynard" "not_Gamma" Real.Gamma
+-- Upstream paper reference: add_to_pg "maynard" "lem_Gamma_factorial" Real.Gamma_nat_eq_factorial

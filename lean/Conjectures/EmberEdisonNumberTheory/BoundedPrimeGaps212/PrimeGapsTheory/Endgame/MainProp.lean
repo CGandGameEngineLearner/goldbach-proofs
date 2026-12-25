@@ -108,7 +108,7 @@ theorem tendsto_coeff_div_D0 (c : ℝ) :
 open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- Uniformly in `w₀`, `S₁ = mainScale * ‖F‖² + o(mainScale)` and
 `S₂ = (φ (W N) ^ k * N * log R ^ (k+1) / (W N ^ (k+1) * log N)) * ∑ m, J m F + o(mainScale)`. -/
-@[pg_tag "bg246" "prop_main_prop"]
+/- Upstream tags: pg_tag "bg246" "prop_main_prop" -/
 theorem prop_main_prop {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm : GPYSieveS1.IsAdmissible h)
     (F : EuclideanSpace ℝ (Fin k) → ℝ) (hF : ContDiff ℝ (⊤ : ℕ∞) F)
     (hsupp : Function.support F ⊆ 𝓡 k)
@@ -187,7 +187,7 @@ theorem prop_main_prop {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm : GPYS
 open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- `S₂ - ρ * S₁ = mainScale * ((θ/2 - δ) * ∑ m, J m F - ρ * ‖F‖²) + o(mainScale)`,
 uniformly in `w₀`. -/
-@[pg_tag "bg246" "lem_S_asymptotic"]
+/- Upstream tags: pg_tag "bg246" "lem_S_asymptotic" -/
 theorem lem_S_asymptotic {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm : GPYSieveS1.IsAdmissible h)
     (F : EuclideanSpace ℝ (Fin k) → ℝ) (hF : ContDiff ℝ (⊤ : ℕ∞) F)
     (hsupp : Function.support F ⊆ 𝓡 k)
@@ -239,7 +239,7 @@ theorem lem_S_asymptotic {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm : GP
 open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- If `ρ * ‖F‖² < (θ/2 - δ) * ∑ m, J m F`, then `0 < S₂ - ρ * S₁` for all large `N` and every
 valid `w₀`. -/
-@[pg_tag "bg246" "lem_S_positive"]
+/- Upstream tags: pg_tag "bg246" "lem_S_positive" -/
 theorem lem_S_positive {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm : GPYSieveS1.IsAdmissible h)
     (F : EuclideanSpace ℝ (Fin k) → ℝ) (hF : ContDiff ℝ (⊤ : ℕ∞) F)
     (hsupp : Function.support F ⊆ 𝓡 k)

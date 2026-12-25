@@ -802,7 +802,7 @@ every `x ≥ W·τ(W)/φ(W)`,
 `|∑_{m ≤ x, (m,W)=1} 1/m - (φ(W)/W)·log x| ≤ C·(φ(W)/W)·(1 + log log (e·W))`.
 Obtained by combining `coprime_harmonic_assembly` with the weighted Mertens bound
 `mertens_weighted_prime_bound`. -/
-@[pg_tag "bg246" "lem_mertens_reciprocal_W"]
+/- Upstream tags: pg_tag "bg246" "lem_mertens_reciprocal_W" -/
 theorem mertens_reciprocal_general : ∃ C : ℝ, 0 < C ∧ ∀ (W : ℕ), Squarefree W → 1 ≤ W →
         ∀ (x : ℝ), x ≥ (W : ℝ) * (#W.divisors : ℝ) / (W.totient : ℝ) →
           |(∑ m ∈ {m ∈ Finset.Icc 1 ⌊x⌋₊ | Nat.Coprime m W}, (1 : ℝ) / m) -

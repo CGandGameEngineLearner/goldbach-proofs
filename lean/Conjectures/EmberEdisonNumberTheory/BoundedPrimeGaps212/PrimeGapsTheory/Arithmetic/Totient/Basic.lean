@@ -70,7 +70,7 @@ lemma div_card_le_totient (n : ℕ) (hn : 1 ≤ n) :
   exact_mod_cast Nat.le_totient_mul_card_divisors n
 
 /-- The Euler totient `φ(n)` is the divisor sum `∑_{u ∣ n} g(u)`, as an equality of integers. -/
-@[pg_tag "bg246" "lem_phi_g_convolution"]
+/- Upstream tags: pg_tag "bg246" "lem_phi_g_convolution" -/
 theorem totient_eq_sum_divisors_g (n : ℕ) :
     (Nat.totient n : ℤ) = ∑ u ∈ n.divisors, (g u : ℤ) :=
   mod_cast ArithmeticFunction.sum_divisors_detotient.symm
@@ -78,7 +78,7 @@ theorem totient_eq_sum_divisors_g (n : ℕ) :
 open scoped ArithmeticFunction ArithmeticFunction.zeta
 
 /-- For `0 < d`, `1 / (d * φ d) ≤ τ 2 d / d ^ 2`. -/
-@[pg_tag "bg246" "lem_phi_lower_sf"]
+/- Upstream tags: pg_tag "bg246" "lem_phi_lower_sf" -/
 theorem inv_d_totient_le (d : ℕ) (hd : 0 < d) :
     (1 : ℚ) / ((d : ℚ) * (Nat.totient d : ℚ)) ≤ ((τ 2) d : ℚ) / (d : ℚ) ^ 2 := by
   have hint := ArithmeticFunction.le_tau₂_mul_totient (n := d)

@@ -273,7 +273,7 @@ theorem termwise_bound (S : SieveDatum) (z : ℝ) (hz : 2 ≤ z) (CA : ℝ) (hCA
         exact le_trans htri hfinal
 
 /-- (c) Final quantitative assembly, stitching together the named estimates above. -/
-@[pg_tag "bg246" "slem_H_asymptotic"]
+/- Upstream tags: pg_tag "bg246" "slem_H_asymptotic" -/
 theorem slem_H_error_assembly : ∃ C₁ C₂ : ℝ → ℝ → ℝ,
       (∀ A₁ A₃ : ℝ, 0 < C₁ A₁ A₃) ∧ (∀ A₁ A₃ : ℝ, 0 < C₂ A₁ A₃) ∧
       ∀ (S : SieveDatum) (z : ℝ), 2 ≤ z →

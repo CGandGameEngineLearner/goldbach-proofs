@@ -39,7 +39,7 @@ from the five estimates and the packing certificate.
 
 The certificate stands where the continuum packing condition is needed; every other
 hypothesis is a theorem proved at this datum. -/
-@[gap212 "thm_harman_antecedent"]
+/- Upstream tags: gap212 "thm_harman_antecedent" -/
 theorem harmanAntecedent (h₁ : TypeIIPolymath) (h₂ : TypeIbPolymath) (h₃ : TypeIBakerIrving)
     (h₄ : TypeIStadlmann) (h₅ : TypeIIIPolymath) (hcert : PackingCertificate)
     (K : ConstantBundle) :
@@ -60,7 +60,7 @@ packing certificate give `Gap212.HarmanClassEquidistributes`.
 This is what the challenge residual's routing field turns on: its conclusion is exactly the
 antecedent of `Gap212.Gap212HarmanReduction`, so with it the reduction discharges
 `Gap212.ArithmeticCertificate`. -/
-@[gap212 "thm_half_level_coverage"]
+/- Upstream tags: gap212 "thm_half_level_coverage" -/
 theorem halfLevelCoverage (h₁ : TypeIIPolymath) (h₂ : TypeIbPolymath) (h₃ : TypeIBakerIrving)
     (h₄ : TypeIStadlmann) (h₅ : TypeIIIPolymath) (hbv : BilinearBombieriVinogradov)
     (hcert : PackingCertificate) : HarmanClassEquidistributes :=

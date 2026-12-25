@@ -65,7 +65,7 @@ nonzero natural numbers whose product is `n`.
 It is a notation for (i.e. syntactically equal to) the `r`-fold Dirichlet convolution of
 `ArithmeticFunction.zeta`, and is shown in `tau_apply_eq_card_finMulAntidiag` to satisfy the
 description above. In particular, `τ 0 = 1` and `τ 1 = ζ`. -/
-@[pg_tag "bg246" "def_tau_r"]
+/- Upstream tags: pg_tag "bg246" "def_tau_r" -/
 scoped notation:max "τ " r:max => (ζ ^ r : ArithmeticFunction ℕ)
 
 /-- The divisor counting function `τ₂ n` counts the number of divisors of `n` (except `τ₂ 0 = 0`).
@@ -98,7 +98,7 @@ meta def delabTauApply : Delab := do
 
 end delab
 
-@[pg_tag "bg246" "def_tau_r"]
+/- Upstream tags: pg_tag "bg246" "def_tau_r" -/
 lemma tau_apply_eq_card_finMulAntidiag {r n : ℕ} : (τ r) n = #(r.finMulAntidiag n) := by
   induction r generalizing n with
   | zero => simp [apply_ite, ArithmeticFunction.one_apply]
@@ -114,13 +114,13 @@ lemma tau_apply_eq_card_finMulAntidiag {r n : ℕ} : (τ r) n = #(r.finMulAntidi
     simp_rw [finMulAntidiag_filter_apply_eq, if_pos ha.1, card_map, ih,
       zeta_apply_ne (ne_zero_of_dvd_ne_zero hn ha.1), mul_one]
 
-@[pg_tag "bg246" "lem_tau_submultiplicative"]
+/- Upstream tags: pg_tag "bg246" "lem_tau_submultiplicative" -/
 theorem isMultiplicative_tau {r : ℕ} : (τ r).IsMultiplicative := by aesop
 
 theorem isSubmultiplicative_zeta : (ζ).IsSubmultiplicative := fun _ _ ↦ by grind [zeta_apply]
 
 /-- `τ r` is submultiplicative: `τ r (a * b) ≤ τ r a * τ r b`. -/
-@[pg_tag "bg246" "lem_tau_submultiplicative"]
+/- Upstream tags: pg_tag "bg246" "lem_tau_submultiplicative" -/
 theorem isSubmultiplicative_tau (r : ℕ) : (τ r).IsSubmultiplicative := isSubmultiplicative_zeta.pow
 
 @[simp] theorem tau_prime_pow {r p a : ℕ} (hp : p.Prime) : τ r (p ^ a) = r.multichoose a := by
@@ -134,7 +134,7 @@ theorem isSubmultiplicative_tau (r : ℕ) : (τ r).IsSubmultiplicative := isSubm
 theorem tau₂_prime_pow {p : ℕ} (hp : p.Prime) (a : ℕ) : τ₂ (p ^ a) = a + 1 := by
   simp [tau_prime_pow hp]
 
-@[pg_tag "bg246" "lem_tau_squared"]
+/- Upstream tags: pg_tag "bg246" "lem_tau_squared" -/
 lemma tau_sq_eq_tau_sq {n r : ℕ} (hn : Squarefree n) : τ r n ^ 2 = τ (r ^ 2) n := by
   rw [← isMultiplicative_tau.prod_primeFactors hn, ← isMultiplicative_tau.prod_primeFactors hn,
     ← Finset.prod_pow]

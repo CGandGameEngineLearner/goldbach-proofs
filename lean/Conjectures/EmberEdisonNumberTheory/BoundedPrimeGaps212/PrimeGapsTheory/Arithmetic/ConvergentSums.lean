@@ -182,7 +182,7 @@ theorem term_euler_prod_bounded :
 of nonnegative terms `term` is summable. Proved via the Euler-product summability
 lemma `EulerProduct.summable_and_hasSum_smoothNumbers_prod_primesBelow_tsum` together
 with the uniform bound `term_euler_prod_bounded`. -/
-@[pg_tag "bg246" "lem_convergent_sum_g"]
+/- Upstream tags: pg_tag "bg246" "lem_convergent_sum_g" -/
 theorem convergent_sum_g : Summable term := by
   classical
   obtain ⟨B, hB⟩ := term_euler_prod_bounded
@@ -352,7 +352,7 @@ lemma partial_sum_le : ∃ C : ℝ, ∀ u : Finset ℕ,
 The nonnegative summand is dominated by `2 · d(s) / s^{3/2}` (`moebius_sq_div_totient_sq_le`),
 whose summability (`ArithmeticFunction.summable_sigma_zero_div_rpow`) gives a uniform bound on
 all finite partial sums (`partial_sum_le`), whence `summable_of_sum_le`. -/
-@[pg_tag "bg246" "lem_convergent_sum_phi"]
+/- Upstream tags: pg_tag "bg246" "lem_convergent_sum_phi" -/
 theorem lem_convergent_sum_phi :
     Summable (fun s : ℕ ↦ ((μ s : ℝ)) ^ 2 / ((Nat.totient s : ℝ)) ^ 2) :=
   partial_sum_le.elim fun _ hC ↦ summable_of_sum_le summand_nonneg hC

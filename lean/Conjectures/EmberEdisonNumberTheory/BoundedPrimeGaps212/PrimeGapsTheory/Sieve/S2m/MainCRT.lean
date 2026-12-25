@@ -735,7 +735,7 @@ open scoped PrimeGaps.sieveModulus in
   φ(W N)) · ∑' Σ*`
 by at most `C · maxRealAbs (lToY l)² · N / (log N)^A`, for all large `N`, compatible residues
 `wt₀`, and sieve-supported weights `l = ⇑l`. -/
-@[pg_tag "bg246" "lem_S2m_main_CRT"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_main_CRT" -/
 theorem S₂m_CRT_main_term_BV_error
     {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (m : Fin k)
     (hinj : Function.Injective h)

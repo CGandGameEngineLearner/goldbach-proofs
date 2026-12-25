@@ -34,7 +34,7 @@ open ArithmeticFunction
 /-- The restricted sum `Σ_restr`: the same sum as `Σ_full` but with the configurations restricted
 to the `RestrictedCoprime` ones.
 -/
-@[pg_tag "bg246" "not_starsum"]
+/- Upstream tags: pg_tag "bg246" "not_starsum" -/
 noncomputable def SigmaRestr {k : ℕ} (D : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) : ℝ :=
   ∑ d ∈ D, ∑ e ∈ D, ∑ u ∈ uDomain d e,
     ∑ s ∈ {s ∈ (sDomain d e) | RestrictedCoprime u s}, T lam u s d e
@@ -64,7 +64,7 @@ tuples `d, e` (so `u ∈ uDomain d e` and `s ∈ sDomain d e`, giving `u i ∣ d
 `lam d * lam e ≠ 0`. Then, using the squarefree pairwise-coprime support of `lam`, the four
 coprimalities defining `RestrictedCoprime` hold.
 -/
-@[pg_tag "bg246" "lem_S1_sij_coprimality"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_sij_coprimality" -/
 theorem lem_S1_sij_coprimality {k : ℕ} (lam : (Fin k → ℕ) → ℝ)
     (hlam : HasPositivePairwiseCoprimeSupport lam)
     (u : Fin k → ℕ) (s : Fin k → Fin k → ℕ) (d e : Fin k → ℕ)
@@ -92,7 +92,7 @@ pairwise-coprime support,
 restricting the off-diagonal Moebius variables `s i j` to be coprime to `u i`, `u j`, `s i a` (for
 `a ≠ j`) and `s b j` (for `b ≠ i`) does not change the value of the sum: `Σ_restr = Σ_full`.
 -/
-@[pg_tag "bg246" "lem_S1_restrict_sij"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_restrict_sij" -/
 theorem lem_S1_restrict_sij {k : ℕ} (D : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ)
     (hlam : HasPositivePairwiseCoprimeSupport lam) :
     SigmaRestr D lam = SigmaFull D lam := by

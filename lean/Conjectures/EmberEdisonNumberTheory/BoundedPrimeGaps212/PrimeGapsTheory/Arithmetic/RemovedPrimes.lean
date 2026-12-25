@@ -36,7 +36,7 @@ namespace PrimeGaps
 /-- The quantity $\ell_m = \sum_{p \mid m} \frac{\log p}{p-1}$, where the sum ranges over the
 (distinct) prime divisors of `m`. For squarefree `m` these are exactly the primes appearing in its
 factorization. -/
-@[pg_tag "bg246" "def_ell_m"]
+/- Upstream tags: pg_tag "bg246" "def_ell_m" -/
 noncomputable def ellV (m : ℕ) : ℝ := ∑ p ∈ m.primeFactors, Real.log p / (p - 1)
 
 /-- `ellV m` is nonnegative: every prime divisor `p` of `m` satisfies `p ≥ 2`, so both
@@ -164,7 +164,7 @@ squarefree modulus `V` satisfying the sifting-dimension bound (1), the Mertens-t
 `2L + C(A₃)`.
 
 The hypothesis `∀ p prime, 0 ≤ γ p` records that `γ` takes values in `ℝ_{≥0}` on primes. -/
-@[pg_tag "bg246" "slem_removed_primes"]
+/- Upstream tags: pg_tag "bg246" "slem_removed_primes" -/
 theorem ellV_le_two_L_add_const : ∃ C : ℝ → ℝ,
       ∀ (A₁ A₂ A₃ L : ℝ) (γ : ℕ → ℝ) (V : ℕ), 0 < A₁ → 0 < A₂ → 0 < A₃ → 0 < L →
         (∀ p, Nat.Prime p → 0 ≤ γ p) →

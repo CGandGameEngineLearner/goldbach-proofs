@@ -280,7 +280,7 @@ This gives `Gap212.Sieve.totientSievingError`, at every `m`.
 The one-coordinate estimate asks that the profiles vanish from `β` on, and
 `Gap212.GPY.IsReducedRetreat` gives vanishing from `1` on; hence `β ≥ 1`. Whether the limit holds
 for `β < 1` is not decided here. -/
-@[gap212 "lem_divisor_sum_sieving_error"]
+/- Upstream tags: gap212 "lem_divisor_sum_sieving_error" -/
 def TotientSievingError (m : ℕ) : Prop :=
   ∀ (p : SupportParams) (ε₀ : ℝ), 0 < ε₀ → ε₀ < 1 → ∀ (j j' : Fin p.n) (i₀ : Fin (m + 1))
       (F G : Fin m → ℝ → ℝ),
@@ -536,7 +536,7 @@ The hypotheses are `Gap212.Sieve.TotientGramSumLimitOfSupport` and
 `Gap212.Sieve.polymath41Totient`, the second as `Gap212.Sieve.totientSievingError`. The support
 clause of the first is discharged by `Gap212.Sieve.tendsto_boxDivisorSum_of_retreat`. Both are
 used at the truncation `B = ⌊2x⌋`, which contains the box `[1,⌊x⌋₊]`, so at `β = 1`. -/
-@[gap212 "lem_divisor_sum_over_qstar"]
+/- Upstream tags: gap212 "lem_divisor_sum_over_qstar" -/
 theorem divisor_sum_over_qstar (hgram : TotientGramSumLimitOfSupport) {m : ℕ}
     (hsieve : TotientSievingError m) (p : SupportParams) {ε₀ : ℝ} (hε₀ : 0 < ε₀) (hε₀' : ε₀ < 1)
     (j j' : Fin p.n) (hA : p.ε < p.A j.succ) (i₀ : Fin (m + 1)) (F G : Fin m → ℝ → ℝ)

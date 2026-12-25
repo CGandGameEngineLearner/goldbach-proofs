@@ -767,7 +767,7 @@ open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 sufficiently large `N`, any sieve-supported `l` with squarefree `r` (with `r_m = 1` ) satisfies
 `|ym m l r - yInverseSum l m r| ≤ C · (PrimeGaps.lToY l).maxRealAbs · φ(W) · log R /
   (W · D₀)` with `C = C(k)`. -/
-@[pg_tag "bg246" "lem_ym_from_y"]
+/- Upstream tags: pg_tag "bg246" "lem_ym_from_y" -/
 theorem maynard_ym_identity {k : ℕ} : ∃ C : ℝ, 0 < C ∧ ∀ (H : Finset ℕ), H.Admissible → #H = k →
       ∀ (θ δ : ℝ), θ ∈ Set.Ioo (0 : ℝ) 1 → 0 < δ → δ < θ / 2 →
         ∃ N₀ : ℝ, ∀ N : ℕ, N₀ ≤ N → ∀ l : (Fin k → ℕ) →₀ ℝ, l.HasPermissibleSupport ⌊R⌋₊ (W N) →

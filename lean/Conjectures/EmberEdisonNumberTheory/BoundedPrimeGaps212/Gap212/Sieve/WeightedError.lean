@@ -169,7 +169,7 @@ The proof groups the tuples by their modulus, paying
 two multiplicities is exactly `Gap212.GPY.residueWeight`, which is where `k = 45` enters and is why
 `hm` is not dispensable. The trade of the crude moment against the equidistribution bound is a
 pointwise `D(λ - v)² ≥ 0` at `λ = (log x)^{C'+m+3}` rather than Cauchy–Schwarz. -/
-@[gap212 "lem_weighted_error_negligible"]
+/- Upstream tags: gap212 "lem_weighted_error_negligible" -/
 theorem weighted_error_negligible {m : ℕ} (hm : m = 44) (p : SupportParams) {ε₀ : ℝ}
     (hε₀ : 0 < ε₀) (hε₀' : ε₀ < 1) (j j' : Fin p.n) (hA : p.ε < p.A j.succ)
     (i₀ : Fin (m + 1)) {h : Fin (m + 1) → ℕ} (hmono : StrictMono h)

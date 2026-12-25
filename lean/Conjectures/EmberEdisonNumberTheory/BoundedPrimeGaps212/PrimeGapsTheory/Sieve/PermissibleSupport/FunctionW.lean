@@ -34,7 +34,7 @@ open Real Chebyshev Finset
 /-- `W` is shorthand for $$\prod_{p \le D_0,\ p \text{ prime}} p$$.
 
 To enable `W` notation, do `open scoped PrimeGaps.sieveModulus`. -/
-@[pg_tag "bg246" "def_W_trick"]
+/- Upstream tags: pg_tag "bg246" "def_W_trick" -/
 noncomputable abbrev sieveModulus (N : ℕ) : ℕ := primorial ⌊D₀ N⌋₊
 
 @[inherit_doc] scoped[PrimeGaps.sieveModulus] notation "W" => sieveModulus
@@ -81,7 +81,7 @@ private lemma _root_.Real.log_four_le_two : log 4 ≤ 2 := by
 
 attribute [local grind =] log_exp log_rpow log_pow in
 attribute [local grind .] exp_pos log_nonneg MulPosMono.mul_le_mul_of_nonneg_right in
-@[pg_tag "bg246" "lem_W_size"]
+/- Upstream tags: pg_tag "bg246" "lem_W_size" -/
 theorem lem_W_size : ∀ᶠ N in Filter.atTop, (W N : ℝ) ≤ (log (log N)) ^ 2 := by
   -- The bound holds once `log (log N) ≥ 1`, i.e. `N ≥ exp (exp 1)`.
   filter_upwards [Filter.eventually_ge_atTop ⌈rexp (rexp 1)⌉₊] with N hN

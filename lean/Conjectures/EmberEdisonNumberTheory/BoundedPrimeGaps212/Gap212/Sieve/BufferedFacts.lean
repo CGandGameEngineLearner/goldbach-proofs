@@ -59,7 +59,7 @@ This is the uniform buffer the tensor construction needs: a corner of a downward
 lies *near* the support of the retreated function is still inside the retreat region, so the moduli
 the corresponding sieve weight generates are still in `Q⋆`. Appealing to the measure-zero
 threshold hyperplane would not do, since the corner is a single point. -/
-@[gap212 "lem_buffered_neighbourhood"]
+/- Upstream tags: gap212 "lem_buffered_neighbourhood" -/
 theorem mem_retreatRegion_of_mem_bufferedRegion {k : ℕ} {j : Fin p.n} {ε₀ ζ₁ κ η : ℝ}
     (hε₀ : 0 < ε₀) (hε₀' : ε₀ ≤ 1) (hζ₁ : 0 < ζ₁) (hκ : 0 < κ) (hηζ : η ≤ ζ₁)
     (hκk : (k : ℝ) * (ζ₁ + η) ≤ κ) {t v : Fin k → ℝ}
