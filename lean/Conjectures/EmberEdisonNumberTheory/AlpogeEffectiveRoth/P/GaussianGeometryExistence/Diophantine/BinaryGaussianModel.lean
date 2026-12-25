@@ -1,0 +1,12 @@
+import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.AbcPolynomialMethod.GeneralPosition.TightDep
+import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.Framework.TensorValuations.DyadicCycleApproximation.DyadicCycleLowerBound
+import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.GaloisGaussianGeometry.BaseGeometryExistence.FoundationsLemmas
+
+namespace Arithmetic.G
+open ArithmeticProofFramework
+
+theorem nonempty_binaryGaussianModel : HasBinaryGaussianModel :=
+  let ⟨c⟩ := DyadicCycleBound.dyadicCycleLowerBound.nonempty_liouvilleFlatCertificate
+  FlatRealization.nonempty_binaryGaussianModel_of_liouvilleFlat c
+
+end Arithmetic.G

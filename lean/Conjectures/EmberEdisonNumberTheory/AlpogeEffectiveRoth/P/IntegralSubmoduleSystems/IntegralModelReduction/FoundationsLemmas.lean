@@ -1,0 +1,3 @@
+module
+
+public import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.Framework.GaussianModels.StepRankIntegrals.SubEqApp
