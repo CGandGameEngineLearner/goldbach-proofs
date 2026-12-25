@@ -407,7 +407,7 @@ theorem exists_moebiusTotientBelow_log_sq_decay {e : ℕ} (he : 1 ≤ e) :
 It follows from `Gap212.Sieve.moebiusPartialSumDecay`, the same statement for the weight `μ(f)/f`,
 through the Dirichlet convolution `m_e * g_e = b_e`, whose kernel `g_e` is absolutely summable
 against the weight `√n`. -/
-@[gap212 "lem_moebius_totient_partial_sum_decay"]
+/- Upstream tags: gap212 "lem_moebius_totient_partial_sum_decay" -/
 theorem moebiusTotientPartialSumDecay : MoebiusTotientPartialSumDecay := by
   refine ⟨1, one_pos, fun e he => ?_⟩
   obtain ⟨C, hC⟩ := exists_moebiusTotientBelow_log_sq_decay he

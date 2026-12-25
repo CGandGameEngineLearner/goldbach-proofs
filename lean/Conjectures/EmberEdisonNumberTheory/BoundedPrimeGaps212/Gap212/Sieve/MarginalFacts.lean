@@ -296,7 +296,7 @@ the part of the closed orthant of total mass at most `σ`,
 The square root of the marginal form is a seminorm — it is the `L²` norm of the marginal, which
 depends linearly on the function — so the reverse triangle inequality applies; and the seminorm of
 `G - H` is bounded by the fibre length times its `L²` norm. So `J̃` is continuous in `L²`. -/
-@[gap212 "lem_marginal_form_lipschitz"]
+/- Upstream tags: gap212 "lem_marginal_form_lipschitz" -/
 theorem abs_sqrt_marginalForm_sub_le {m : ℕ} {σ : ℝ} (hσ : 0 ≤ σ) (c : ℝ)
     {G H : (Fin (m + 1) → ℝ) → ℝ} (hG : MemLp G 2 volume) (hH : MemLp H 2 volume)
     (hGoff : ∀ t, ¬((∀ i, 0 ≤ t i) ∧ ∑ i, t i ≤ σ) → G t = 0)
@@ -337,7 +337,7 @@ vanishes off `T_{m+1}(p)` and has the variational gap at cutoff `c`, then so doe
 `I_T` is untouched, being an integral of `G²`; and `J̃_c` cannot decrease, because it is a
 restricted square of a *marginal* — the inequality `|∫G| ≤ ∫|G|` survives squaring. For a
 multi-band `J` the inner double integral is not a square. -/
-@[gap212 "lem_abs_gap"]
+/- Upstream tags: gap212 "lem_abs_gap" -/
 theorem hasVariationalGap_abs {p : SupportParams} {m : ℕ} {c : ℝ}
     {G : (Fin (m + 1) → ℝ) → ℝ} (hG : MemLp G 2 volume)
     (hoff : ∀ t, t ∉ T p (m + 1) → G t = 0) (hgap : HasVariationalGap p m c G) :

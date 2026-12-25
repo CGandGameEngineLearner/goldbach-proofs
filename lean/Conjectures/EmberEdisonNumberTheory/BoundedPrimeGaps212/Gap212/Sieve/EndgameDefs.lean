@@ -74,7 +74,7 @@ coordinates reaching `δ - ζ₁` is non-empty — its mass is `κ` below the re
 The two buffers do different work. `κ` is room in the two inequalities; `ζ₁` is room at the rough
 threshold. The cap clause is asked only of a non-empty rough set, exactly as `SupportParams` guards
 its own chain at `m ≥ 1`: at the empty set it would read `0 ≤ -κ` and the region would be empty. -/
-@[gap212 "def_buffered_region"]
+/- Upstream tags: gap212 "def_buffered_region" -/
 noncomputable def bufferedRegion (p : SupportParams) (k : ℕ) (j : Fin p.n) (ε₀ ζ₁ κ : ℝ) :
     Set (Fin k → ℝ) :=
   {t | (∀ i, t i ∈ Set.Icc ζ₁ (1 - κ)) ∧
@@ -89,7 +89,7 @@ retreat region `R⁺_k(j, ε₀)`.
 The support clause is the whole point of the datum: it is what keeps the moduli the sieve weights
 generate inside `Q⋆`, and it is asked of the *product* — an individual factor may well be supported
 outside the region, since the region constrains the coordinates jointly. -/
-@[gap212 "def_tensor_datum"]
+/- Upstream tags: gap212 "def_tensor_datum" -/
 structure TensorDatum (p : SupportParams) (k : ℕ) (j : Fin p.n) (ε₀ : ℝ) where
   /-- How many tensor terms. -/
   L : ℕ
@@ -123,7 +123,7 @@ At a one-band datum this is what the certificate's `J_T` becomes, and it is the 
 under which replacing `G` by `|G|` cannot decrease the numerator — a restricted square of a
 marginal, not a marginal of a square. The cutoff is non-strict, and the cutoff hyperplane is
 Lebesgue-null, so moving the cutoff inward converges. -/
-@[gap212 "def_marginal_form"]
+/- Upstream tags: gap212 "def_marginal_form" -/
 noncomputable def marginalForm {m : ℕ} (c : ℝ) (G : (Fin (m + 1) → ℝ) → ℝ) : ℝ :=
   ∫ u in {u : Fin m → ℝ | (∀ i, 0 ≤ u i) ∧ ∑ i, u i ≤ c},
     (∫ t in Set.Ioi (0 : ℝ), G (Fin.snoc u t)) ^ 2
@@ -133,7 +133,7 @@ noncomputable def marginalForm {m : ℕ} (c : ℝ) (G : (Fin (m + 1) → ℝ) �
 Square-integrability of `G` and its vanishing off `T_k(p)` are *not* part of this predicate: they
 are carried as hypotheses of every statement about the gap, and they are what make the two
 quantities finite rather than what the gap asserts. -/
-@[gap212 "def_variational_gap"]
+/- Upstream tags: gap212 "def_variational_gap" -/
 def HasVariationalGap (p : SupportParams) (m : ℕ) (c : ℝ) (G : (Fin (m + 1) → ℝ) → ℝ) : Prop :=
   0 < Iint p (m + 1) G ∧ Iint p (m + 1) G < ((m + 1 : ℕ) : ℝ) * marginalForm c G
 
@@ -143,7 +143,7 @@ is shrunk by `1 - a` and pushed off every coordinate hyperplane by `b₀`.
 Shrinking retreats the caps and the total mass; translating is what puts a fixed positive distance
 between the support and the boundary of the orthant, which is what the rough-threshold buffer and
 the later downward boxes need. -/
-@[gap212 "def_shrink_translate"]
+/- Upstream tags: gap212 "def_shrink_translate" -/
 noncomputable def shrinkTranslate {k : ℕ} (a b₀ : ℝ) (G : (Fin k → ℝ) → ℝ) :
     (Fin k → ℝ) → ℝ := fun t ↦ G (fun i ↦ (t i - b₀) / (1 - a))
 
@@ -154,7 +154,7 @@ buffer and mollifier radius:
 Every entry is `a` times a rational multiple of `δ` or of `1`, so each of the two margins the
 retreat has to clear is `a` times a fixed positive rational — which is what makes them checkable
 once and for all rather than at each `a`. -/
-@[gap212 "def_retreat_data"]
+/- Upstream tags: gap212 "def_retreat_data" -/
 noncomputable def retreatData (p : SupportParams) (k : ℕ) (a : ℝ) : ℝ × ℝ × ℝ × ℝ :=
   (a * p.δ / (100 * k), a / 100, a * p.δ / 2, a * p.δ / (1000 * k))
 
@@ -165,7 +165,7 @@ Written as Mathlib's `convolution` of the rescaled kernel with `G` — the two a
 by definition — so that the support and `L²`-convergence lemmas of `Mathlib.Analysis.Convolution`
 apply to it directly. The hypotheses on `φ` (non-negative, smooth, supported in the unit ball,
 total mass one) are carried by the statements that use this, not by the operation. -/
-@[gap212 "def_mollification"]
+/- Upstream tags: gap212 "def_mollification" -/
 noncomputable def mollify {k : ℕ} (φ : (Fin k → ℝ) → ℝ) (ϱ : ℝ) (G : (Fin k → ℝ) → ℝ) :
     (Fin k → ℝ) → ℝ :=
   (fun y ↦ (ϱ ^ k)⁻¹ * φ (ϱ⁻¹ • y)) ⋆[ContinuousLinearMap.lsmul ℝ ℝ] G
@@ -175,7 +175,7 @@ noncomputable def mollify {k : ℕ} (φ : (Fin k → ℝ) → ℝ) (ϱ : ℝ) (G
 It is the primitive that runs the tensor construction backwards: a product of tails is supported on
 a *downward* box, which is the shape the support region can contain, while its mixed derivative
 recovers the product of the `g`'s up to one common sign. -/
-@[gap212 "def_tail_transform"]
+/- Upstream tags: gap212 "def_tail_transform" -/
 noncomputable def tailTransform (g : ℝ → ℝ) (t : ℝ) : ℝ := ∫ s in Set.Ioi t, g s
 
 /-- **The `i`-th tensor marginal** `Γᵢ(u) = ∑_l cₗ (∫_0^∞ g_{l,i}) ∏_{s ≠ i} g_{l,s}(u_s)`, for a
@@ -184,7 +184,7 @@ tensor datum whose factors are the tails of the `g_{l,i}`.
 Integrating the `i`-th coordinate of `∑_l cₗ ∏_i g_{l,i}` out over `[0,∞)` factors through each
 term, because each term is a product: the `i`-th factor contributes its total mass and the others
 are untouched. -/
-@[gap212 "def_tensor_marginal"]
+/- Upstream tags: gap212 "def_tensor_marginal" -/
 noncomputable def tensorMarginal {L m : ℕ} (c : Fin L → ℝ) (g : Fin L → Fin (m + 1) → ℝ → ℝ)
     (i : Fin (m + 1)) (u : Fin m → ℝ) : ℝ :=
   ∑ l : Fin L, c l * (∫ t in Set.Ioi (0 : ℝ), g l i t) * ∏ s : Fin m, g l (i.succAbove s) (u s)
@@ -195,7 +195,7 @@ noncomputable def tensorMarginal {L m : ℕ} (c : Fin L → ℝ) (g : Fin L → 
 The computable numerator is `∫ (Γᵢ² - Γ_{i,𝒰}²)`, so this is exactly the part that has to be shown
 negligible as the mesh shrinks — and it is, because below the cutoff it can only be non-zero inside
 a strip whose width is a fixed multiple of the mesh. -/
-@[gap212 "def_tensor_marginal_high"]
+/- Upstream tags: gap212 "def_tensor_marginal_high" -/
 noncomputable def tensorMarginalHigh {L m : ℕ} (c : Fin L → ℝ) (g : Fin L → Fin (m + 1) → ℝ → ℝ)
     (𝓤 : Finset (Fin L)) (i : Fin (m + 1)) (u : Fin m → ℝ) : ℝ :=
   ∑ l ∈ 𝓤, c l * (∫ t in Set.Ioi (0 : ℝ), g l i t) * ∏ s : Fin m, g l (i.succAbove s) (u s)

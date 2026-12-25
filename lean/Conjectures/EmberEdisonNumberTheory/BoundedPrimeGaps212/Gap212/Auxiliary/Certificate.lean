@@ -39,7 +39,7 @@ inequality `I < k(1-c₁)J - k c₂ K` collapses to `I < k J`, which is the vari
 verbatim. The `K`-term disappears because it is multiplied by `c₂`, and `(1 - c₁) = 1`.
 
 The certificate is stated in the physical scale, so no rescaling is needed. -/
-@[gap212 "lem_certificate_implies_hypothesis"]
+/- Upstream tags: gap212 "lem_certificate_implies_hypothesis" -/
 theorem certificate_implies_hypothesis {I J K : ℝ} {k : ℝ}
     (h : I < k * (1 - 0) * J - k * 0 * K) : I < k * J := by
   simpa using h
@@ -66,7 +66,7 @@ cap row's step is at most `δ`.
 
 The binding one is the step: the row jumps from `31/200` to `17/100`, a step of `3/200`, against
 `δ = 179/10000`. Since `3/200 = 150/10000`, the slack is `29/10000`. -/
-@[gap212 "lem_datum_admissible"]
+/- Upstream tags: gap212 "lem_datum_admissible" -/
 theorem datum_constraints :
     (0 : ℚ) < δ ∧ (0 : ℚ) < ϵ ∧ A₁ < 1 / 2 - ϵ ∧ B₃ - B₁ ≤ δ := by
   refine ⟨by norm_num [δ], by norm_num [ϵ], by norm_num [A₁, ϵ], by norm_num [B₁, B₃, δ]⟩
@@ -74,7 +74,7 @@ theorem datum_constraints :
 /-- **Unboundedness gives infinitude.** A set of naturals containing an element beyond every bound
 is infinite. This is the step from "the GPY sum is positive for arbitrarily large `x`" to
 "infinitely many `n` have two prime translates". -/
-@[gap212 "lem_positivity_dhl"]
+/- Upstream tags: gap212 "lem_positivity_dhl" -/
 theorem infinitely_many_of_unbounded {S : Set ℕ} (h : ∀ N : ℕ, ∃ n ∈ S, N ≤ n) : S.Infinite := by
   rw [Set.infinite_coe_iff.symm.trans Set.infinite_coe_iff]
   refine Set.infinite_of_not_bddAbove ?_

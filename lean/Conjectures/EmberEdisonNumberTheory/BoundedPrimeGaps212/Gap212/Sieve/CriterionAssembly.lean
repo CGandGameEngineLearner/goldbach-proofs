@@ -89,7 +89,7 @@ GPY sum is positive, then some `n` in the block has at least two prime translate
 `Gap212.GPY.two_primes_of_pos` gives `1 < ∑ᵢ ρ(n + hᵢ)` for some `n` in the block, and
 `Gap212.Sieve.two_le_card_prime_of_one_lt_sum`, using the minorant clause of `RhoHypotheses`, turns
 this into two prime translates. -/
-@[gap212 "lem_positivity_two_primes"]
+/- Upstream tags: gap212 "lem_positivity_two_primes" -/
 theorem exists_two_primes_of_pos {k : ℕ} {p : SupportParams} {ρ : ℕ → ℝ → ℝ} {β : ℝ}
     (hρ : RhoHypotheses p ρ β)
     {ν : ℕ → ℝ} {h : Fin k → ℕ} {b : ℕ} {x : ℝ} (hx : 1 < x) (hν : ∀ n, 0 ≤ ν n)
@@ -113,7 +113,7 @@ asymptotics require; `hUc` and `hmarg` are the low/high split. The statement hol
 `m`, and only `𝓘 < ∑ᵢ𝓙ᵢ` is assumed, not `0 < 𝓘`.
 
 Compare `Gap212.Auxiliary.ratio_exceeds_one`, the real-number step `1 < num / den → den < num`. -/
-@[gap212 "lem_ratio_exceeds_one"]
+/- Upstream tags: gap212 "lem_ratio_exceeds_one" -/
 theorem ratio_exceeds_one (p : SupportParams) (m : ℕ) (hden : NuDenominator (m + 1))
     (hnum : NumeratorAsymptotic m) {ε₀ : ℝ} (hε₀ : 0 < ε₀) (hε₀' : ε₀ < 1) {j : Fin p.n}
     (hA : p.ε < p.A j.succ)

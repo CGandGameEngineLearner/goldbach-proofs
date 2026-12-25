@@ -343,7 +343,7 @@ in the prime number theorem, proved as `Gap212.Sieve.moebiusPartialSumDecay`.
 
 The constant is the bare `q/φ(q)`, with no evenness hypothesis: the generating function
 `∏_{p ∤ q}(1 - p^{-1-s})` has a simple zero at `s = 0` for every `q`. -/
-@[gap212 "lem_inner_sum_reciprocal_asymptotic"]
+/- Upstream tags: gap212 "lem_inner_sum_reciprocal_asymptotic" -/
 theorem tendsto_logx_mul_innerSumReciprocal (hdecay : MoebiusPartialSumDecay)
     {F : ℝ → ℝ} (hF : ContDiff ℝ 1 F) (hFc : HasCompactSupport F) {q : ℕ} (hq : 1 ≤ q)
     {β : ℝ} (hβ : 0 < β) {B : ℝ → ℝ} (hB : ∀ᶠ x in atTop, x ^ β ≤ B x) :

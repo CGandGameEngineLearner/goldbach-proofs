@@ -141,7 +141,7 @@ Unlike `Gap212.nthPrimeGapLE_212_of_harmanReduction`, whose hypotheses `SieveCri
 `HarmanClassEquidistributes` are derived here — the first from `Sieve.GPYSieve`, the second from
 the five estimates, bilinear Bombieri–Vinogradov and the packing certificate — this takes exactly
 the challenge file's eight hypotheses. -/
-@[gap212 "thm_nth"]
+/- Upstream tags: gap212 "thm_nth" -/
 theorem nthPrimeGapLE_212_of_challenge_hypotheses (h₁ : TypeIIPolymath) (h₂ : TypeIbPolymath)
     (h₃ : TypeIBakerIrving) (h₄ : TypeIStadlmann) (h₅ : TypeIIIPolymath)
     (hharman : Gap212HarmanReduction) (hbv : BilinearBombieriVinogradov)
@@ -157,7 +157,7 @@ theorem nthPrimeGapLE_212_of_challenge_hypotheses (h₁ : TypeIIPolymath) (h₂ 
 
 Stated on the challenge file's own hypotheses, for the reason given at
 `Gap212.nthPrimeGapLE_212_of_challenge_hypotheses`. -/
-@[gap212 "thm_main"]
+/- Upstream tags: gap212 "thm_main" -/
 theorem primeGapLE_212_of_challenge_hypotheses (h₁ : TypeIIPolymath) (h₂ : TypeIbPolymath)
     (h₃ : TypeIBakerIrving) (h₄ : TypeIStadlmann) (h₅ : TypeIIIPolymath)
     (hharman : Gap212HarmanReduction) (hbv : BilinearBombieriVinogradov)

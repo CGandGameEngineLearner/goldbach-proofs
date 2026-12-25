@@ -273,7 +273,7 @@ with all three is `Gap212.Sieve.OneCoordLcmDecayAtLevelOfSupport`, proved at `s 
 
 The range `β ≥ 1` comes from the last condition: the retreat condition supplies "each profile
 vanishes from `β` on" only from `β = 1` on. -/
-@[gap212 "lem_selberg_sieving_error"]
+/- Upstream tags: gap212 "lem_selberg_sieving_error" -/
 def SelbergSievingError (m : ℕ) : Prop :=
   ∀ (p : SupportParams) (ε₀ : ℝ), 0 < ε₀ → ε₀ < 1 → ∀ (j j' : Fin p.n)
       (F G : Fin (m + 1) → ℝ → ℝ),
@@ -623,7 +623,7 @@ for all large `x` by `Gap212.Sieve.eventually_dvd_W_of_prime_le`, and is supplie
 
 The truncation is `B = ⌊2x⌋ + H` with `H` the largest shift, which is every divisor any `n + hᵢ` in
 the block can have; so no divisor is lost and the hypotheses are used at `β = 1`. -/
-@[gap212 "lem_selberg_progression_sum"]
+/- Upstream tags: gap212 "lem_selberg_progression_sum" -/
 theorem selberg_progression_sum (hgram : LcmGramSumLimitOfSupport) {m : ℕ}
     (hsieve : SelbergSievingError m) (p : SupportParams) {ε₀ : ℝ} (hε₀ : 0 < ε₀) (hε₀' : ε₀ < 1)
     (j j' : Fin p.n) {h : Fin (m + 1) → ℕ} (hmono : StrictMono h) (F G : Fin (m + 1) → ℝ → ℝ)

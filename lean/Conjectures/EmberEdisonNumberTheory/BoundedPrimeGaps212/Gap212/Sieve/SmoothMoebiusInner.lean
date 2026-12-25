@@ -443,7 +443,7 @@ theorem tendsto_boxPairSum_sub_sievedPairSum (p : SupportParams) {ε₀ : ℝ} (
 
 /-- **`Gap212.Sieve.SelbergSievingError m` holds, at every `m`.**
 `Gap212.Sieve.tendsto_boxPairSum_sub_sievedPairSum` is exactly its conclusion, at every `β ≥ 1`. -/
-@[gap212 "lem_selberg_sieving_error"]
+/- Upstream tags: gap212 "lem_selberg_sieving_error" -/
 theorem selbergSievingError (m : ℕ) : SelbergSievingError m :=
   fun p _ε₀ hε₀ _ _j _j' F G hF hFc hG hGc hsupp _β hβ1 B hB ↦
     tendsto_boxPairSum_sub_sievedPairSum p hε₀.le F G hF hFc hG hGc hsupp hβ1 B hB

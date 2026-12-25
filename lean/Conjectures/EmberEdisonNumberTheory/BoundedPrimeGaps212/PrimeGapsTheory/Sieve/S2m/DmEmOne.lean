@@ -24,7 +24,7 @@ A divisibility criterion that rules out primality.
 namespace PrimeGaps
 
 /-- Compositeness from a non-trivial divisor: if `2 ≤ m < x` and `m ∣ x` then `x` is not prime. -/
-@[pg_tag "bg246" "lem_S2m_dm_em_one"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_dm_em_one" -/
 theorem lem_S2m_dm_em_one (x m : ℕ) (hm : 2 ≤ m) (hx : m < x) (hdvd : m ∣ x) :
     ¬ x.Prime := fun hp ↦ by
   rcases hp.eq_one_or_self_of_dvd m hdvd with h | h <;> omega

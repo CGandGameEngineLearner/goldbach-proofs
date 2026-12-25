@@ -474,7 +474,7 @@ theorem lem_ym_inner_rearrange {R W : ℕ} (lam : (Fin k → ℕ) →₀ ℝ)
 /-- `lem_ym_intermediate`: for a `k` -tuple `r` of positive integers with `r_m = 1`,
 `y^{(m)}_r = (∏_i μ(r_i) g(r_i)) · ∑_{a: r_i ∣ a_i ∀ i} (y_a / ∏_i φ(a_i))`
 ` · ∏_{i ≠ m} μ(a_i) r_i / φ(a_i)`. -/
-@[pg_tag "bg246" "lem_ym_intermediate"]
+/- Upstream tags: pg_tag "bg246" "lem_ym_intermediate" -/
 theorem lem_ym_intermediate {R W : ℕ} (lam : (Fin k → ℕ) →₀ ℝ)
     (hl : lam.HasPermissibleSupport R W) (m : Fin k)
     (r : Fin k → ℕ) (hr : ∀ i, 0 < r i) (hrm : r m = 1) :
@@ -630,7 +630,7 @@ lemma combine_final {r e : ℕ} (hcop : r.Coprime e) : ((μ r : ℝ) * r / Nat.t
 
 /-- Single-coordinate version: for squarefree a with r ∣ a, the inner divisor-restricted sum of
 μ(d) d / φ(d) equals μ(a) r / φ(a). -/
-@[pg_tag "bg246" "lem_ym_eval_d_sum"]
+/- Upstream tags: pg_tag "bg246" "lem_ym_eval_d_sum" -/
 theorem lem_ym_eval_d_sum (a r : ℕ) (ha_sqfree : Squarefree a) (ha_pos : 0 < a)
     (hr_pos : 0 < r) (hr_dvd : r ∣ a) :
     (∑ d ∈ a.divisors, if r ∣ d then
@@ -735,7 +735,7 @@ theorem ym_swap_inner_d_sum (m : Fin k) (r a : Fin k → ℕ) (hr : ∀ i, 0 < r
 /-- For a `k`-tuple `r` of positive integers with `r_m = 1`,
 `y^{(m)}_r = (∏ᵢ μ(rᵢ) g(rᵢ)) · ∑_{a: rᵢ ∣ aᵢ} (y_a / ∏ᵢ φ(aᵢ)) ·`
 ` ∑_{d: rᵢ ∣ dᵢ ∣ aᵢ, d_m = 1} ∏ᵢ μ(dᵢ) dᵢ / φ(dᵢ)`. -/
-@[pg_tag "bg246" "lem_ym_swap"]
+/- Upstream tags: pg_tag "bg246" "lem_ym_swap" -/
 theorem lem_ym_swap {R W : ℕ} (lam : (Fin k → ℕ) →₀ ℝ)
     (hl : lam.HasPermissibleSupport R W) (m : Fin k)
     (r : Fin k → ℕ) (hr : ∀ i, 0 < r i) (hrm : r m = 1) :
@@ -891,7 +891,7 @@ lemma ratio_eq_prod_one_minus (n : ℕ) (hn : 0 < n) (hsq : Squarefree n) :
 
 /-- the product `∏ g(rᵢ)·rᵢ/φ(rᵢ)²` is `1 + O(1/D₀)` when every prime factor of each `rᵢ` exceeds
 `D₀`. -/
-@[pg_tag "bg246" "lem_ym_prefactor"]
+/- Upstream tags: pg_tag "bg246" "lem_ym_prefactor" -/
 theorem lem_ym_prefactor (k : ℕ) : ∃ C : ℝ, 0 < C ∧ ∀ D0 : ℕ, 2 ≤ D0 →
       ∀ r : Fin k → ℕ, (∀ i, 0 < r i ∧ Squarefree (r i) ∧ ∀ p ∈ (r i).primeFactors, D0 < p) →
         |((∏ i, (((∏ p ∈ (r i).primeFactors, (p - 2 : ℝ)) * (r i : ℝ)) /
@@ -949,7 +949,7 @@ namespace PrimeGaps
 
 /-- For every `k`, every `m: Fin k`, and every finitely-supported `l: (Fin k → ℕ) →₀ ℝ`, the range
 of `r ↦ |y^{(m)}(r)|` is bounded above. -/
-@[pg_tag "bg246" "lem_ym_max_finite"]
+/- Upstream tags: pg_tag "bg246" "lem_ym_max_finite" -/
 theorem ymMax_finite {k : ℕ} (m : Fin k) (l : (Fin k → ℕ) →₀ ℝ) :
     BddAbove (Set.range (fun r : Fin k → ℕ ↦ |(PrimeGaps.ym m l) r|)) := by
   apply Set.Finite.bddAbove

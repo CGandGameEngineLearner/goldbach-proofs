@@ -151,7 +151,7 @@ bounded by `C · Finsupp.maxRealAbs (PrimeGaps.lToY lam) ² · φ(W)^k · N · (
   (W^{k+1} · D₀)`, for all sufficiently large
 `N`.
 -/
-@[pg_tag "bg246" "lem_S1_from_y"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_from_y" -/
 theorem lem_S1_from_y {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm : IsAdmissible h) :
     ∀ θ δ : ℝ, θ ∈ Set.Ioo (0 : ℝ) 1 → δ ∈ Set.Ioo (0 : ℝ) (θ / 2) →
     ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℝ, ∀ N : ℕ, N₀ ≤ N →

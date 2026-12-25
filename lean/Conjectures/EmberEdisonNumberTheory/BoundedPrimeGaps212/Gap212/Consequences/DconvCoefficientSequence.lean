@@ -93,7 +93,7 @@ private theorem card_divisors_le_of_dvd {d n : ℕ} (hn : n ≠ 0) (hd : d ∣ n
 `α ⋆ β` is a `K.conv`-coefficient sequence, and is `K.conv`-located at `M * N` whenever `α` is
 `K`-located at `M` and `β` at `N`. No positivity is asked of the coefficient constant, of `M` or of
 `N`: each of the three is already carried by the four clauses. -/
-@[gap212 "lem_dconv_coefficient_sequence"]
+/- Upstream tags: gap212 "lem_dconv_coefficient_sequence" -/
 theorem isCoefficientSequence_and_locatedAtScale_dconv {K : ConstantBundle} {α β : ℕ → ℂ}
     {M N : ℝ} (hα : K.IsCoefficientSequence α) (hβ : K.IsCoefficientSequence β)
     (hαloc : K.LocatedAtScale α M) (hβloc : K.LocatedAtScale β N) :

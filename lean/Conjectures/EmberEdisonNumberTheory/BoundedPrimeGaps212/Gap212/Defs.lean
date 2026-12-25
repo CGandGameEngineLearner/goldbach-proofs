@@ -42,16 +42,16 @@ variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing �
 
 /-- **An admissible tuple**: for every prime, the reductions omit a residue class. An alias of
 the dependency's `Finset.Admissible`. -/
-@[gap212 "def_admissible"]
+/- Upstream tags: gap212 "def_admissible" -/
 abbrev Admissible (H : Finset ℕ) : Prop := H.Admissible
 
 /-- **The diameter** of a finite set of integers, `max - min`. -/
-@[gap212 "def_diameter"]
+/- Upstream tags: gap212 "def_diameter" -/
 noncomputable abbrev diameter (H : Finset ℕ) : ℕ := H.diameter
 
 /-- **A pre-sieved residue**: coprime to the pre-sieving modulus after every shift. It is what
 makes the sieve's congruence classes primitive. -/
-@[gap212 "def_badmissible"]
+/- Upstream tags: gap212 "def_badmissible" -/
 def IsPreSieved {k : ℕ} (b W : ℕ) (h : Fin k → ℕ) : Prop :=
   ∀ i : Fin k, Nat.Coprime (b + h i) W
 
@@ -64,26 +64,26 @@ predicates in the parameters.
 The conditions are discharged at `p_⋆` by `Gap212.scalar_conditions_at_datum`. -/
 
 /-- **The scalar Type I condition**: `min{ξ₁ - 4A + 2/3, 9/7 - (34/7)A} - 2ϵ > δ`. -/
-@[gap212 "def_scalar_condition_I"]
+/- Upstream tags: gap212 "def_scalar_condition_I" -/
 def ScalarConditionI (A δ ϵ ξ₁ : 𝕜) : Prop :=
   δ < min (ξ₁ - 4 * A + 2 / 3) (9 / 7 - (34 / 7) * A) - 2 * ϵ
 
 /-- **The scalar Type II condition, first wall**: `19/2 - 36A - 13δ - 15ϵ ≥ 0`.
 
 The `ϵ` enters with a minus sign, so the condition tightens as the slack grows. -/
-@[gap212 "def_scalar_condition_II_first"]
+/- Upstream tags: gap212 "def_scalar_condition_II_first" -/
 def ScalarConditionIIFirst (A δ ϵ : 𝕜) : Prop :=
   0 ≤ 19 / 2 - 36 * A - 13 * δ - 15 * ϵ
 
 /-- **The scalar Type II condition, cap walls**:
 `min{ξ₂/10 - 32A/10 + 8/10, ξ₂/4 + 11/16 - 3A} - 2ϵ ≥ δ`. The binding one of the four at both
 `Gap212.gap212Params` and Point A, with a slack of order `10⁻⁴`. -/
-@[gap212 "def_scalar_condition_II_caps"]
+/- Upstream tags: gap212 "def_scalar_condition_II_caps" -/
 def ScalarConditionIICaps (A δ ϵ ξ₂ : 𝕜) : Prop :=
   δ ≤ min (ξ₂ / 10 - 32 * A / 10 + 8 / 10) (ξ₂ / 4 + 11 / 16 - 3 * A) - 2 * ϵ
 
 /-- **The scalar Type III condition**: `11/8 - (7/2)A - (9/8)ξ₃ - 2ϵ > δ`. -/
-@[gap212 "def_scalar_condition_III"]
+/- Upstream tags: gap212 "def_scalar_condition_III" -/
 def ScalarConditionIII (A δ ϵ ξ₃ : 𝕜) : Prop :=
   δ < 11 / 8 - (7 / 2) * A - (9 / 8) * ξ₃ - 2 * ϵ
 
@@ -96,32 +96,32 @@ weaker, statement. The partition predicates come from `Gap212.Packing`. -/
 
 /-- **Condition A**, the low-`γ` Type I condition: two blocks, capacities `ξ₁ - 2ε` and
 `1/6 - 4ω - 2ε`. -/
-@[gap212 "def_condition_A"]
+/- Upstream tags: gap212 "def_condition_A" -/
 def ConditionA (Ξ : Set (Fin ℓ → 𝕜)) (c₁ c₂ : 𝕜) : Prop :=
   ∀ y ∈ Ξ, Gap212.Packing.AdmitsPartition₂ y c₁ c₂
 
 /-- **Condition A′**, the high-`γ` Type I condition. It is not among the conditions (A)–(E) of
 [2, Proposition 3], although their proof uses it. -/
-@[gap212 "def_condition_A_high"]
+/- Upstream tags: gap212 "def_condition_A_high" -/
 def ConditionAHigh (Ξ : Set (Fin ℓ → 𝕜)) (c₁ c₂ : 𝕜) : Prop :=
   ∀ y ∈ Ξ, Gap212.Packing.AdmitsPartition₂ y c₁ c₂
 
 /-- **Condition B**, the Type IIa condition: two blocks. -/
-@[gap212 "def_condition_B"]
+/- Upstream tags: gap212 "def_condition_B" -/
 def ConditionB (Ξ : Set (Fin ℓ → 𝕜)) (c₁ c₂ : 𝕜) : Prop :=
   ∀ y ∈ Ξ, Gap212.Packing.AdmitsPartition₂ y c₁ c₂
 
 /-- **Condition C**, the Type IIb condition: three blocks. Its third capacity is the value at the
 *left* endpoint of the `γ`-range, which is the true worst case since that capacity increases in
 `γ`; [2, Proposition 3] states the right endpoint. -/
-@[gap212 "def_condition_C"]
+/- Upstream tags: gap212 "def_condition_C" -/
 def ConditionC (Ξ : Set (Fin ℓ → 𝕜)) (c₁ c₂ c₃ : 𝕜) : Prop :=
   ∀ y ∈ Ξ, Gap212.Packing.AdmitsPartition₃ y c₁ c₂ c₃
 
 /-- **Condition D**, the Type IIc condition: four blocks, quantified over the whole chamber of
 levels and exponents. The one condition that cannot be discharged by putting everything in the
 first bin, since its fourth capacity `8ω₀` vanishes at the endpoint. -/
-@[gap212 "def_condition_D"]
+/- Upstream tags: gap212 "def_condition_D" -/
 def ConditionD (Ξ : Set (Fin ℓ → 𝕜)) (cap : 𝕜 → 𝕜 → Fin 4 → 𝕜) (chamber : Set (𝕜 × 𝕜)) : Prop :=
   ∀ p ∈ chamber, ∀ y ∈ Ξ,
     Gap212.Packing.AdmitsPartition₄ y (cap p.1 p.2 0) (cap p.1 p.2 1) (cap p.1 p.2 2)
@@ -130,7 +130,7 @@ def ConditionD (Ξ : Set (Fin ℓ → 𝕜)) (cap : 𝕜 → 𝕜 → Fin 4 → 
 /-- **Condition E**, the Type III condition: two blocks. Its first capacity carries `8ε/3`, not the
 `2ε` of [2, Proposition 3], because the Type III width `Gap212.Routing.widthIII` supplies only
 that much. -/
-@[gap212 "def_condition_E"]
+/- Upstream tags: gap212 "def_condition_E" -/
 def ConditionE (Ξ : Set (Fin ℓ → 𝕜)) (c₁ c₂ : 𝕜) : Prop :=
   ∀ y ∈ Ξ, Gap212.Packing.AdmitsPartition₂ y c₁ c₂
 
@@ -171,7 +171,7 @@ noncomputable def endpointReserve {r : ℕ} (leaf : ExtractionLeaf r) (mass : Fi
 /-- **The four endpoint capacities** of the Type IIc leaf at the half-level: `γ - 2d - ε`,
 `1/2 - γ - ε`, `d - ε`, and `0`. The fourth being zero is what forces the fourth bin empty at the
 endpoint. -/
-@[gap212 "def_endpoint_capacities"]
+/- Upstream tags: gap212 "def_endpoint_capacities" -/
 noncomputable def endpointCapacities (γ d ε : ℝ) : Fin 4 → ℝ
   | 0 => γ - 2 * d - ε
   | 1 => 1 / 2 - γ - ε
@@ -182,7 +182,7 @@ noncomputable def endpointCapacities (γ d ε : ℝ) : Fin 4 → ℝ
 
 /-- **A dyadic modulus block** at level `ω₀`: the moduli of size `x^{1/2 + 2ω₀}` up to a factor
 of two. The extraction argument is run per block because its windows depend on the level. -/
-@[gap212 "def_dyadic_modulus_block"]
+/- Upstream tags: gap212 "def_dyadic_modulus_block" -/
 def dyadicBlock (x ω₀ : ℝ) : Set ℕ :=
   {q | x ^ (1 / 2 + 2 * ω₀) ≤ (q : ℝ) ∧ (q : ℝ) < 2 * x ^ (1 / 2 + 2 * ω₀)}
 
@@ -222,13 +222,13 @@ The membership predicate is abstract here. It is **not** a support
 containment for the tails `f_{l,s} = 𝒯g_{l,s}`: since `(𝒯g)(t) = ∫_t^∞ g` is the total mass at
 every `t` below `supp g`, that support is a downward box unbounded below and no `l` would ever
 qualify, making `𝓛(i)` empty and `𝓙ᵢ` zero. -/
-@[gap212 "def_Lset"]
+/- Upstream tags: gap212 "def_Lset" -/
 def LSet {L : ℕ} (inMarginal : Fin L → Prop) [DecidablePred inMarginal] : Finset (Fin L) :=
   Finset.univ.filter inMarginal
 
 /-- **The high index set** `𝓤(j,i)`: the complement, the terms whose contribution below the
 cutoff is discarded and bounded by the thin-strip estimate. -/
-@[gap212 "def_Uset"]
+/- Upstream tags: gap212 "def_Uset" -/
 def USet {L : ℕ} (inMarginal : Fin L → Prop) [DecidablePred inMarginal] : Finset (Fin L) :=
   Finset.univ.filter (fun l ↦ ¬ inMarginal l)
 
@@ -241,7 +241,7 @@ theorem USet_eq_compl {L : ℕ} (inMarginal : Fin L → Prop) [DecidablePred inM
   simp [LSet, USet]
 
 /-- **The discrete energy** `𝓘`: the quadratic form the sieve's denominator evaluates to. -/
-@[gap212 "def_form_calI"]
+/- Upstream tags: gap212 "def_form_calI" -/
 noncomputable def formI {L k : ℕ} (c : Fin L → ℝ) (inner : Fin L → Fin L → Fin k → ℝ) : ℝ :=
   ∑ l : Fin L, ∑ l' : Fin L, c l * c l' * ∏ s : Fin k, inner l l' s
 
@@ -259,7 +259,7 @@ The cross term is not optional, and dropping it is not a weakening but a differe
 evaluates on a tensor datum as `∫ (Γᵢ² - Γ_{i,𝓤}²)`, and with `Γᵢ = Γ_{i,𝓛} + Γ_{i,𝓤}`
 pointwise that integrand is `Γ_{i,𝓛}² + 2Γ_{i,𝓛}Γ_{i,𝓤}` — the low–low group and twice the
 high–low one. -/
-@[gap212 "def_form_calJ"]
+/- Upstream tags: gap212 "def_form_calJ" -/
 noncomputable def formJMarginal {L k : ℕ} (c : Fin L → ℝ) (bdry : Fin L → ℝ)
     (inner : Fin L → Fin L → Fin k → ℝ) (𝓛 𝓤 : Finset (Fin L)) : ℝ :=
   formJLowLow c bdry inner 𝓛 +
@@ -268,7 +268,7 @@ noncomputable def formJMarginal {L k : ℕ} (c : Fin L → ℝ) (bdry : Fin L �
 /-- **A generated factorization**: the data witnessing that a modulus lies in the generated family
 — a smooth part, the rough factors on each side, and the prime list of the smooth part. The
 extraction lemmas consume this rather than the bare membership, since they move its pieces. -/
-@[gap212 "def_generated_factorization"]
+/- Upstream tags: gap212 "def_generated_factorization" -/
 structure GeneratedFactorization (m m' : ℕ) where
   /-- The smooth part contributed by the first side. -/
   e : ℕ
@@ -310,7 +310,7 @@ supplies it: `Gap212.SupportParams` places *no* upper bound on `B` at all — it
 the pair `(p, β)` that has to be assumed, and at `Gap212.gap212Params` it holds with room, the
 first rung being `777/5000`. Unlike the equidistribution clause there is no import obstruction
 here: `Gap212.SupportParams` is upstream of this file, so the clause belongs in the structure. -/
-@[gap212 "def_rho_hypotheses"]
+/- Upstream tags: gap212 "def_rho_hypotheses" -/
 structure RhoHypotheses (p : SupportParams) (ρ : ℕ → ℝ → ℝ) (β : ℝ) : Prop where
   /-- Supported in the dyadic block.
   Without this the unrestricted discrepancy the equidistribution clause sums is not a finite sum,

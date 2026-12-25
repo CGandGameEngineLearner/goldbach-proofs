@@ -50,7 +50,7 @@ namespace ConstantBundle
 
 /-- **The trivial majorant of a bundle.** `Λ_K(y)` is the termwise coefficient bound of `K` summed
 over the integers up to `c₊ y` and doubled, the doubling covering the two sums of a discrepancy. -/
-@[gap212 "def_trivial_majorant"]
+/- Upstream tags: gap212 "def_trivial_majorant" -/
 noncomputable def trivialMajorant (K : ConstantBundle) (y : ℝ) : ℝ :=
   2 * K.coeffConst * (1 + Real.log (1 + K.scaleHi * y)) ^ K.coeffSndPow *
     ∑ n ∈ Finset.Icc 1 ⌊K.scaleHi * y⌋₊, (n.divisors.card : ℝ) ^ K.coeffFstPow
@@ -75,7 +75,7 @@ theorem trivialMajorant_nonneg (K : ConstantBundle) (hC : 0 ≤ K.coeffConst) {y
 /-- **The trivial majorant is non-decreasing.** Both factors grow with `y`: the summation range
 `[1, ⌊c₊ y⌋]` only widens and its terms are non-negative, and `1 + log(1 + c₊ y)` increases from a
 value at least `1`, so its `l`-th power increases too. -/
-@[gap212 "lem_trivial_majorant_mono"]
+/- Upstream tags: gap212 "lem_trivial_majorant_mono" -/
 theorem trivialMajorant_mono (K : ConstantBundle) (hC : 0 ≤ K.coeffConst) {y y' : ℝ}
     (hy : 1 ≤ y) (hyy : y ≤ y') : K.trivialMajorant y ≤ K.trivialMajorant y' := by
   have hc := K.scaleHi_pos.le

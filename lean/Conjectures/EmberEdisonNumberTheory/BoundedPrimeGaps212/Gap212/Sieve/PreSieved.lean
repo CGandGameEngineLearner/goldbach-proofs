@@ -112,7 +112,7 @@ theorem exists_local_residue {k : ℕ} {p : ℕ} (hp : p.Prime) {h : Fin k → �
 `W(x)` is a primorial, hence squarefree; admissibility supplies the local residues; and the Chinese
 remainder theorem glues them. No largeness hypothesis on `x` is needed — `W(x)` is squarefree at
 every `x`, and the argument never looks at its size. -/
-@[gap212 "lem_b_exists"]
+/- Upstream tags: gap212 "lem_b_exists" -/
 theorem exists_isPreSieved {k : ℕ} (h : Fin k → ℕ) (x : ℝ)
     (hadm : Gap212.Defs.Admissible (Finset.image h Finset.univ)) :
     ∃ b : ℕ, IsPreSieved b (Gap212.GPY.W x) h := by

@@ -61,7 +61,7 @@ open Finset Real Gap212.Routing
 /-! ## The three modulus classes -/
 
 /-- `𝒬_BV`: the genuinely sub-half moduli, `q ≤ x^{1/2}(log x)^{-C}`. -/
-@[gap212 "def_range_bv"]
+/- Upstream tags: gap212 "def_range_bv" -/
 def subhalfModuli (x C : ℝ) : Set ℕ :=
   {q : ℕ | (q : ℝ) ≤ x ^ (1 / 2 : ℝ) / (Real.log x) ^ C}
 
@@ -71,7 +71,7 @@ def transitionModuli (x C : ℝ) : Set ℕ :=
   {q : ℕ | x ^ (1 / 2 : ℝ) / (Real.log x) ^ C < (q : ℝ) ∧ (q : ℝ) < x ^ (1 / 2 : ℝ)}
 
 /-- `𝒬₊`: the positive-level moduli, handled by Stadlmann's Type estimates. -/
-@[gap212 "def_range_plus"]
+/- Upstream tags: gap212 "def_range_plus" -/
 def positiveLevelModuli (x : ℝ) : Set ℕ :=
   {q : ℕ | x ^ (1 / 2 : ℝ) < (q : ℝ)}
 
@@ -80,7 +80,7 @@ transitional, or positive-level — unless it sits exactly at `x^{1/2}`.
 
 That case is broken out because the fourth class `𝒬₀` is an *exponent-level* block, not a set of
 moduli, and `x^{1/2}` need not be an integer. -/
-@[gap212 "lem_ranges_exhaust"]
+/- Upstream tags: gap212 "lem_ranges_exhaust" -/
 theorem mem_range_or_endpoint (x C : ℝ) (q : ℕ) :
     q ∈ subhalfModuli x C ∨ q ∈ transitionModuli x C ∨ q ∈ positiveLevelModuli x ∨
       (q : ℝ) = x ^ (1 / 2 : ℝ) := by

@@ -57,7 +57,7 @@ variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing �
 
 /-- **The prefix count of a set of positions**: how many elements of `S` lie below `n`. The bound
 a caller must supply is on this, divided by `n` — the *prefix density* of `S`. -/
-@[gap212 "def_rank_bound"]
+/- Upstream tags: gap212 "def_rank_bound" -/
 def prefixCount (S : Finset ℕ) (n : ℕ) : ℕ := ((range n).filter (· ∈ S)).card
 
 /-- `prefixCount S 0 = 0`: no element of `S` lies below `0`. -/
@@ -284,7 +284,7 @@ and `r` a bound on `T`'s prefix density. Then that bin carries at most `|T|·δ 
 This is the instrument the sort-free reading cannot supply. Taking `T = {j}` a single rank, the
 bound is `δ + r·(B - N·δ)` with `r = 1/(j+1)`, whereas the sort-free bound is `B - (N-1)·δ` at
 every position. -/
-@[gap212 "lem_rank_bound"]
+/- Upstream tags: gap212 "lem_rank_bound" -/
 theorem sum_image_le_of_ranks {ι : Type*} [DecidableEq ι] {G : Finset ι} {y : ι → 𝕜} {δ B : 𝕜}
     {N : ℕ} (hδ : ∀ i ∈ G, δ ≤ y i) (hB : ∑ i ∈ G, y i ≤ B)
     {e : Fin N → ι} (he : Function.Injective e) (heG : Finset.image e Finset.univ = G)
@@ -315,7 +315,7 @@ sorted reading below is applied to each group separately, never to the pooled tu
 omit [IsStrictOrderedRing 𝕜] in
 /-- **`AdmitsPartition₄` transports along a permutation.** If the reindexed tuple `y ∘ σ` admits a
 partition meeting the capacities, so does `y`: push the three blocks forward along `σ`. -/
-@[gap212 "lem_rank_bound"]
+/- Upstream tags: gap212 "lem_rank_bound" -/
 theorem admitsPartition₄_of_comp_perm {ℓ : ℕ} (y : Fin ℓ → 𝕜) (σ : Equiv.Perm (Fin ℓ))
     {b₁ b₂ b₃ b₄ : 𝕜} (h : AdmitsPartition₄ (y ∘ σ) b₁ b₂ b₃ b₄) :
     AdmitsPartition₄ y b₁ b₂ b₃ b₄ := by
@@ -363,7 +363,7 @@ rationals, one per bin, and it is the *only* numeric content.
 The fourth bin is the complement, so its rank sets are only used through `hcap 3`: the blocks for
 bins one to three are named, and whatever they leave over is contained in the fourth block and
 therefore no heavier. -/
-@[gap212 "lem_rank_certificate"]
+/- Upstream tags: gap212 "lem_rank_certificate" -/
 theorem admitsPartition₄_of_rank_certificate {m₁ m₂ : ℕ} {B₁ B₂ δ : 𝕜}
     {y : Fin (m₁ + m₂) → 𝕜} (hy : y ∈ Xi B₁ B₂ m₁ m₂ δ) (hδ : 0 ≤ δ)
     (T : Fin 4 → Finset (Fin m₁)) (U : Fin 4 → Finset (Fin m₂))

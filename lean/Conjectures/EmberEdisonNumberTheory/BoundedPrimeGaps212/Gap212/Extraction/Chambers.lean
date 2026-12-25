@@ -65,7 +65,7 @@ coordinate is at most the sum, which is at most `(1-ε₀)B ≤ 1`.
 
 Compare `Gap212.Extraction.xi_of_qgen`, which divides through by `1 - ε₀` to reach the support's
 own caps. That is what the packing conditions need; this is what the routes need. -/
-@[gap212 "lem_rough_profile_in_xi_unscaled"]
+/- Upstream tags: gap212 "lem_rough_profile_in_xi_unscaled" -/
 theorem xi_of_qgen_unscaled {p : SupportParams} {x ε₀ : ℝ} {j j' : Fin p.n} {m m' : ℕ} {q : ℕ}
     (hx : 1 < x) (hδ : 0 < p.δ) (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1)
     (hB : p.B j m ≤ 1) (hB' : p.B j' m' ≤ 1)

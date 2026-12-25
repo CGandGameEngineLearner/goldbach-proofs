@@ -86,7 +86,7 @@ variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing �
 This is the engine behind the factor-extraction lemmas. Note that
 nonnegativity of the entries is *not* needed: the minimal-cardinality argument only uses the upper
 bound `w` on a single element. -/
-@[gap212 "lem_subset_sum_window"]
+/- Upstream tags: gap212 "lem_subset_sum_window" -/
 theorem exists_subset_sum_mem_Icc (y : Fin ℓ → 𝕜) (w D : 𝕜)
     (hw : ∀ i, y i ≤ w) (hw0 : 0 ≤ w) (hD : 0 ≤ D)
     (htot : D ≤ ∑ i, y i) :

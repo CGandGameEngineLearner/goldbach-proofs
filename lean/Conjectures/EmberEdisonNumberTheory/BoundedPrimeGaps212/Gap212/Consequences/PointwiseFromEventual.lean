@@ -74,7 +74,7 @@ private theorem absorb_trivial_bound_of_le_threshold {A ω x x₀ C₁ Λ : ℝ}
   nlinarith [mul_nonneg hC₁ hx0.le, mul_nonneg (Real.rpow_nonneg (hlx.le.trans hlog) A) k1]
 
 /-- **From a threshold to `x ≥ 3`** (`Gap212.hasEquidistribution_of_forall_ge`). -/
-@[gap212 "lem_pointwise_from_eventual"]
+/- Upstream tags: gap212 "lem_pointwise_from_eventual" -/
 theorem hasEquidistribution_of_forall_ge {C : ℝ} {k l : ℕ} {c₀ c₁ b ω A x₀ C₁ : ℝ}
     {P : ℝ → Finset ℕ → (ℕ → ℂ) → ℕ → Prop}
     (hω : 0 ≤ 1 / 2 + 2 * ω) (hA : 0 ≤ A) (hx₀ : 3 ≤ x₀) (hC₁ : 0 ≤ C₁)

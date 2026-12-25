@@ -92,7 +92,7 @@ end Int
 namespace PrimeGaps
 
 /-- The combined congruence modulus `qMod W d e = W * ∏ i, Nat.lcm (d i) (e i)`. -/
-@[pg_tag "bg246" "def_q_lcm"]
+/- Upstream tags: pg_tag "bg246" "def_q_lcm" -/
 def qMod {k : ℕ} (W : ℕ) (d e : Fin k → ℕ) : ℕ := W * ∏ i, Nat.lcm (d i) (e i)
 
 /-- The `k + 1` moduli `W, [d₁, e₁], …, [dₖ, eₖ]` are *pairwise coprime*: any two distinct members
@@ -238,7 +238,7 @@ lemma lem_threshold_exists {k : ℕ} (H : Fin k → ℕ) : ∃ N₀ : ℝ, 3 ≤
 
 open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- The full Chinese-Remainder-Theorem evaluation of the inner count `S(d, e)`. -/
-@[pg_tag "bg246" "lem_S1_CRT"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_CRT" -/
 theorem lem_S1_CRT {k : ℕ} (H : Fin k → ℕ) (hHinj : Function.Injective H)
     (δ θ : ℝ) (lambda : (Fin k → ℕ) →₀ ℝ) :
     ∃ N₀ : ℝ, 3 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N → lambda.HasPermissibleSupport ⌊R⌋₊ (W N) →
@@ -364,7 +364,7 @@ theorem lem_support_count (k : ℕ) : ∃ C > 0, ∀ᶠ R : ℝ in atTop, ∀ W 
 from `lem_S1_CRT` and `hLam : λ_max ≪_k y_max (log R) ^ k` from `lem_lambda_max_bound`), the
 aggregate remainder over the support of `λ` obeys a three-step chain of bounds ending in
 `C₃ y_max² R² (log R) ^ (4k)`. -/
-@[pg_tag "bg246" "lem_S1_CRT_error_aggregate"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_CRT_error_aggregate" -/
 theorem gpy_aggregate_remainder_bound (k : ℕ) (h : Fin k → ℤ) (θ δ : ℝ) (hδ : 0 < δ ∧ δ < θ / 2)
     (W v₀ : ℝ → ℕ) (lam : ℝ → (Fin k → ℕ) →₀ ℝ) (Ssupp : ℝ → Finset (Fin k → ℕ))
     (hSindex : ∀ N : ℝ, Ssupp N = Finset.permissibleSupport k (⌈Rcut θ δ N⌉₊ - 1) (W N))
@@ -566,7 +566,7 @@ theorem crt_assembly (k : ℕ) (θ δ ymax : ℝ) (N : ℝ) (W : ℕ) (hN0 : 0 �
 open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- For every sufficiently large `N`,
 `ymax² * R ^ 2 * (log R) ^ (4k) ≪_k ymax² * φ(W) ^ k * N * (log R) ^ k / (W ^ (k + 1) * D₀)`. -/
-@[pg_tag "bg246" "lem_S1_CRT_error_negligible"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_CRT_error_negligible" -/
 theorem crt_error_negligible (k : ℕ) : ∃ C : ℝ, 0 < C ∧
       ∀ θ δ ymax : ℝ, 0 < θ → θ < 1 → 0 < δ → δ < θ / 2 → 0 ≤ ymax → ∀ᶠ N : ℕ in atTop,
           ymax ^ 2 * (R) ^ 2 * (Real.log (R)) ^ (4 * k) ≤

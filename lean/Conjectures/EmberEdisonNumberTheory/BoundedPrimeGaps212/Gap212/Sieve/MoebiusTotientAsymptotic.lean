@@ -90,7 +90,7 @@ theorem sum_moebius_div_totient_coprime_eq_prod {N V : ℕ} (hN : Squarefree N) 
 
 /-- The exact Möbius-totient identity: with `P(y) = ∏_{p ≤ y} p`,
 `∑_{f ∣ P(y), (f,V)=1} μ(f)/φ(f) = ∏_{p ≤ y, p ∤ V}(1 - 1/(p-1))`. -/
-@[gap212 "lem_moebius_totient_asymptotic"]
+/- Upstream tags: gap212 "lem_moebius_totient_asymptotic" -/
 theorem sum_moebius_div_totient_primorial_coprime (V : ℕ) (y : ℝ) :
     ∑ f ∈ (primorial ⌊y⌋₊).divisors with Nat.Coprime f V, (μ f : ℝ) / (f.totient : ℝ)
       = ∏ p ∈ Finset.Ioc 0 ⌊y⌋₊ with (p.Prime ∧ ¬ p ∣ V), (1 - 1 / ((p : ℝ) - 1)) := by
@@ -223,7 +223,7 @@ theorem tprod_corr_pos {V : ℕ} (hV2 : 2 ∣ V) :
 
 Evenness is what makes the limit nonzero: for odd `V` the prime `2` survives in the product,
 `1 - 1/(2-1) = 0`, and both sides are `0`. The proof does not use it. -/
-@[gap212 "lem_moebius_totient_asymptotic"]
+/- Upstream tags: gap212 "lem_moebius_totient_asymptotic" -/
 theorem tendsto_log_mul_prod_one_sub_inv_sub_one {V : ℕ} (hV : Squarefree V) (_hV2 : 2 ∣ V) :
     Tendsto (fun y : ℝ => Real.log y *
         ∏ p ∈ Finset.Ioc 0 ⌊y⌋₊ with (p.Prime ∧ ¬ p ∣ V), (1 - 1 / ((p : ℝ) - 1)))

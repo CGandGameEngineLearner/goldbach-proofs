@@ -54,7 +54,7 @@ end Finset
 namespace Finsupp
 
 /-- The max of `|f(x)|` for a `Finsupp` `f`. -/
-@[pg_tag "bg246" "def_y_max", pg_tag "bg246" "def_ym_max"]
+/- Upstream tags: pg_tag "bg246" "def_y_max" ; pg_tag "bg246" "def_ym_max" -/
 def maxRealAbs {α : Type*} (f : α →₀ ℝ) : ℝ := (f.support.sup fun x ↦ ‖f x‖₊).toReal
 
 variable {α : Type*} {f : α →₀ ℝ} {x : α}
@@ -64,7 +64,7 @@ variable {α : Type*} {f : α →₀ ℝ} {x : α}
 @[simp] theorem maxRealAbs_frange_eq_maxRealAbs : f.frange.maxRealAbs = f.maxRealAbs :=
   congrArg NNReal.toReal <| Finset.sup_image _ _ _
 
-@[pg_tag "bg246" "def_y_max", pg_tag "bg246" "def_ym_max", simp]
+/- Upstream tags: pg_tag "bg246" "def_y_max" ; pg_tag "bg246" "def_ym_max" -/ @[simp]
 theorem le_maxRealAbs : |f x| ≤ f.maxRealAbs := by
   rw [← maxRealAbs_frange_eq_maxRealAbs]
   by_cases hfx : f x = 0
@@ -78,7 +78,7 @@ theorem le_maxRealAbs : |f x| ≤ f.maxRealAbs := by
   simp only [mem_frange, Set.mem_range, and_imp, forall_exists_index]
   grind
 
-@[pg_tag "bg246" "def_y_max", pg_tag "bg246" "def_ym_max", simp]
+/- Upstream tags: pg_tag "bg246" "def_y_max" ; pg_tag "bg246" "def_ym_max" -/ @[simp]
 theorem maxRealAbs_le_iff {M : ℝ} [Nonempty α] : f.maxRealAbs ≤ M ↔ ∀ x, |f x| ≤ M :=
   by_cases (by simp +contextual) maxRealAbs_le_iff'
 

@@ -841,7 +841,7 @@ theorem inner_sum_substitute {R W : ℕ} (hl : lam.HasPermissibleSupport R W) (r
 /-- Expresses `ym` as an iterated finite sum over positive tuples `d` and `a` satisfying
 `r i ∣ d i`, `d i ∣ a i`, and `d m = 1`, with the coordinatewise Möbius, totient, and `g`
 -weights. -/
-@[pg_tag "bg246" "lem_ym_substitute_y"]
+/- Upstream tags: pg_tag "bg246" "lem_ym_substitute_y" -/
 theorem lem_ym_substitute_y {R W : ℕ} (hl : lam.HasPermissibleSupport R W) (r : Fin k → ℕ)
     (hrm : r m = 1) :
     ym m lam r = (∏ i, (μ (r i) : ℝ) * (g (r i) : ℝ)) *

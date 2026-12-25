@@ -63,7 +63,7 @@ theorem dist_toLp_eq_eLpNorm {k : ℕ}
 
 /-- A positive-norm `L²` function has a smooth simplex-supported approximant whose Rayleigh
 quotient differs by less than `η`. -/
-@[pg_tag "bg246" "lem_density_smooth"]
+/- Upstream tags: pg_tag "bg246" "lem_density_smooth" -/
 theorem exists_smooth_ratio_close (k : ℕ) (hk : 2 ≤ k)
     (f : Lp ℝ 2 (volume.restrict (𝓡 k))) (hIf : 0 < ‖f‖ ^ 2)
     {η : ℝ} (hη : 0 < η) :
@@ -96,7 +96,7 @@ open PropM105
 
 /-- There is a smooth simplex-supported function satisfying the variational inequality determined
 by `ρ = θ * M k / 2 - ε`. -/
-@[pg_tag "bg246" "lem_choose_rho"]
+/- Upstream tags: pg_tag "bg246" "lem_choose_rho" -/
 theorem maynard_smooth_witness_ineq (k : ℕ) (hk : 2 ≤ k) (θ : ℝ) (hθ : θ ∈ Set.Ioo (0 : ℝ) 1)
     (ε : ℝ) (hε : 0 < ε)
     (ρ : ℝ) (hρ : ρ = θ * PrimeGaps.M k / 2 - ε) :
@@ -160,7 +160,7 @@ open PropM105
 
 /-- The constant `M k` is positive and at most `k`, and its Rayleigh quotient is approximated from
 below by smooth simplex-supported functions. -/
-@[pg_tag "bg246" "lem_Mk_approx"]
+/- Upstream tags: pg_tag "bg246" "lem_Mk_approx" -/
 theorem M_pos_and_le_and_exists_smooth_lt_sum_J (k : ℕ) (hk : 2 ≤ k) :
     (0 < PrimeGaps.M k ∧ PrimeGaps.M k ≤ (k : ℝ)) ∧
     ∀ δ : ℝ, 0 < δ → ∃ F : EuclideanSpace ℝ (Fin k) → ℝ, ContDiff ℝ (⊤ : ℕ∞) F ∧

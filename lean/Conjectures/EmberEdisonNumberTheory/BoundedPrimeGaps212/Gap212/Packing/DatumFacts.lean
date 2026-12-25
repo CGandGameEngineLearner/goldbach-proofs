@@ -47,7 +47,7 @@ open Finset Gap212.Bridges Gap212.Packing
 This is the level `ω(j,j')` at which every window of the routing is placed,
 so it is the one numeral the whole positive-level side of the argument is calibrated to. Point A's
 is `13/2000`, which is why nothing proved there transfers. -/
-@[gap212 "lem_datum_omega"]
+/- Upstream tags: gap212 "lem_datum_omega" -/
 theorem omegaMax_gap212Params (j j' : Fin gap212Params.n) :
     omegaMax gap212Params j j' = 7 / 1000 := by
   have hsucc : ∀ k : Fin gap212Params.n, (k.succ).val = 1 := by
@@ -82,7 +82,7 @@ theorem gap212Cap_add_le (m m' : ℕ) : gap212Cap m + gap212Cap m' ≤ 1081 / 25
 The bound is attained only with both sides at the top rung. It *exceeds* `ξ₁ = 19/50`, so pooling
 alone does not discharge Condition A at this datum: `Gap212.conditionA_at_datum` splits the mass
 instead. -/
-@[gap212 "lem_datum_pooled_mass"]
+/- Upstream tags: gap212 "lem_datum_pooled_mass" -/
 theorem total_le_datum {m m' : ℕ} {y : Fin (m + m') → ℝ}
     (hy : y ∈ Xi (gap212Cap m) (gap212Cap m') m m' (41 / 2500 : ℝ)) :
     ∑ i, y i ≤ 1081 / 2500 :=

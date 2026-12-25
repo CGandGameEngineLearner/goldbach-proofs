@@ -32,7 +32,7 @@ open LemS1RestrictSij in
 `∀ i ≠ j, Nat.Coprime (d i) (e j)` on the left equals, on the right, an inner sum over
 `s ∈ sDomain d e` of `∏_{p ∈ offDiag} μ (s p.1 p.2)`. Purely algebraic; holds for arbitrary `D`
 and `lam`. -/
-@[pg_tag "bg246" "lem_S2m_mobius"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_mobius" -/
 theorem lem_S2m_mobius {k : ℕ} (m : Fin k) (D : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ) :
     (∑ d ∈ D, ∑ e ∈ D, (∑ u ∈ uDomain d e, (∏ i, (g (u i) : ℝ))) *
         (if ((∀ i j, i ≠ j → Nat.Coprime (d i) (e j)) ∧ d m = 1 ∧ e m = 1)

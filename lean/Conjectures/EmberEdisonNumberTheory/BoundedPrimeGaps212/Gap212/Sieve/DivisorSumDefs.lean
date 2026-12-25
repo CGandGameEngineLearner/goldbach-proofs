@@ -48,7 +48,7 @@ factors give `B_x^{-k} = (W/φ(W))^k (log x)^{-k}` against a density `x/W`, and 
 prime density `x/log x` and the factor `1/φ(W)` combine with the remaining `k - 1` sieve factors to
 the same thing. That is why no extra `log x`, no `W/φ(W)` and no factor `k` survives in the
 ratio. -/
-@[gap212 "def_calC"]
+/- Upstream tags: gap212 "def_calC" -/
 noncomputable def calC (m : ℕ) (x : ℝ) : ℝ :=
   x * (W x : ℝ) ^ m / (((W x).totient : ℝ) ^ (m + 1) * Real.log x ^ (m + 1))
 
@@ -59,7 +59,7 @@ the retreat region — each read on the vector extended by `0` at the removed co
 The asymmetry is the asymmetry of the generated moduli: the unprimed side is held to the node
 `A_j - ε` and the primed side only to `A_{j'} + ε`. It is what removing one coordinate buys, and it
 is the reason both mixed bounds of `Qgen` can be met at once. -/
-@[gap212 "def_reduced_retreat"]
+/- Upstream tags: gap212 "def_reduced_retreat" -/
 def IsReducedRetreat (p : SupportParams) (m : ℕ) (j j' : Fin p.n) (ε₀ : ℝ) (i₀ : Fin (m + 1))
     (F G : Fin m → ℝ → ℝ) : Prop :=
   ∀ t : Fin m → ℝ, (∀ i, 0 ≤ t i) →
@@ -73,7 +73,7 @@ The base is `3(k-1)·(k-1) = 132·44` at `k = 45`: the first factor bounds how m
 generate a given modulus, the second is the reciprocal probability that a CRT sample lands in the
 class such a tuple needs. It is below `8192 = 2^13`, which is what keeps the combined weight a
 *fixed* power of the divisor function on squarefree moduli. -/
-@[gap212 "def_residue_weight"]
+/- Upstream tags: gap212 "def_residue_weight" -/
 noncomputable def residueWeight (x : ℝ) (q : ℕ) : ℕ := 5808 ^ (q / W x).primeFactors.card
 
 /-- **The residue of a divisor tuple**: `a` is a tuple residue when it is `b + h_{i₀}` modulo the
@@ -84,7 +84,7 @@ which is the integer the prime discrepancy is taken at. The tuple residue is the
 modulo `q = W(x)∏[d_i,d'_i]`; uniqueness (and existence) is the Chinese remainder theorem under the
 pairwise coprimality assumed here, so it is a companion lemma and not part of this definition,
 which states only the congruences that characterize the class. -/
-@[gap212 "def_tuple_residue"]
+/- Upstream tags: gap212 "def_tuple_residue" -/
 def IsTupleResidue {m : ℕ} (x : ℝ) (b : ℕ) (h : Fin (m + 1) → ℕ) (i₀ : Fin (m + 1))
     (d d' : Fin m → ℕ) (a : ℕ) : Prop :=
   a ≡ b + h i₀ [MOD W x] ∧

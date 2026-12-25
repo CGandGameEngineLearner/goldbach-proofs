@@ -62,7 +62,7 @@ noncomputable def Sset (W : ℕ) (R : ℝ) : Finset ℕ :=
   {n ∈ (Finset.Icc 1 ⌊R⌋₊) | Squarefree n ∧ Nat.gcd n W = 1}
 
 /-- `A = ∑_{n ∈ S} 1/φ(n)` — the free-coordinate weight. -/
-@[pg_tag "bg246" "def_A_m_x"]
+/- Upstream tags: pg_tag "bg246" "def_A_m_x" -/
 noncomputable def sumA (W : ℕ) (R : ℝ) : ℝ := ∑ n ∈ Sset W R, 1 / (Nat.totient n : ℝ)
 
 /-- `B = ∑_{n ∈ S} 1/φ(n)²` — the unconstrained off-diagonal weight. -/

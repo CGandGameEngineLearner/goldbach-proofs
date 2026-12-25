@@ -111,7 +111,7 @@ sign of `c`: the dominating function does not depend on the cutoff.
 
 The dimension is `k = n + 2 ≥ 2`, so that the outer integral is over `ℝ^{n+1}`, the dimension range
 of `Gap212.GPY.volume_sum_eq_const`. -/
-@[gap212 "lem_marginal_cutoff_continuity"]
+/- Upstream tags: gap212 "lem_marginal_cutoff_continuity" -/
 theorem tendsto_marginalForm_cutoff {n : ℕ} {σ : ℝ} (hσ : 0 ≤ σ) (c : ℝ)
     {G : (Fin (n + 2) → ℝ) → ℝ} (hG : MemLp G 2 volume)
     (hoff : ∀ t, ¬((∀ i, 0 ≤ t i) ∧ ∑ i, t i ≤ σ) → G t = 0) :

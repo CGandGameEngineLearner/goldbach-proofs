@@ -192,7 +192,7 @@ intervals `[α_{l,i}, β_{l,i}]` such that
 
 The two support clauses use `Function.support G`, not `tsupport G`, as in
 `Gap212.Sieve.TensorDensity`. -/
-@[gap212 "lem_tensor_density"]
+/- Upstream tags: gap212 "lem_tensor_density" -/
 theorem exists_tensor_partition_approx {k : ℕ} (hk : 1 ≤ k) {G : (Fin k → ℝ) → ℝ}
     (hsmooth : ContDiff ℝ (⊤ : ℕ∞) G) (hnonneg : ∀ t, 0 ≤ G t) (hcs : HasCompactSupport G)
     (horth : tsupport G ⊆ {t : Fin k → ℝ | ∀ i, 0 < t i}) {ε₃ : ℝ} (hε₃ : 0 < ε₃) :

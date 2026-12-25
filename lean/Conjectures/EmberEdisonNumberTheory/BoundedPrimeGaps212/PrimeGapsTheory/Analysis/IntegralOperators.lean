@@ -33,7 +33,7 @@ variational constants `M_k` and `M_{k, ε}` as suprema of their normalized sums.
 
 @[expose] public section
 
-add_to_pg "maynard" "lem_Ik_L2_continuous" continuous_norm
+-- Upstream paper reference: add_to_pg "maynard" "lem_Ik_L2_continuous" continuous_norm
 
 open ENNReal MeasureTheory Measure EuclideanSpace Finset
 
@@ -58,7 +58,7 @@ open scoped Pointwise
 
 /-- The continuous bilinear form obtained by pairing the `m`-coordinate marginals on
 `𝓡(k - 1, 1 - ε)` of two functions on `𝓡(k, 1 + ε)`. -/
-@[pg_tag "bg246" "def_j_eps"]
+/- Upstream tags: pg_tag "bg246" "def_j_eps" -/
 noncomputable def JEpsBilinCLM {k : ℕ} (ε : ℝ) (m : Fin k) :
     Lp ℝ 2 (volume.restrict (𝓡(k, 1 + ε))) →L[ℝ] Lp ℝ 2 (volume.restrict (𝓡(k, 1 + ε))) →L[ℝ] ℝ :=
   (innerSL ℝ).bilinearComp
@@ -68,7 +68,7 @@ noncomputable def JEpsBilinCLM {k : ℕ} (ε : ℝ) (m : Fin k) :
       isClosed_scaledStdSimplex.measurableSet (.of_isCompact isCompact_scaledStdSimplex)))
 
 /-- The quadratic form associated to `JEpsBilinCLM ε m`. -/
-@[pg_tag "bg246" "def_j_eps"]
+/- Upstream tags: pg_tag "bg246" "def_j_eps" -/
 noncomputable def JEps {k : ℕ} (ε : ℝ) (m : Fin k) :
     QuadraticForm ℝ (Lp ℝ 2 (volume.restrict (𝓡(k, 1 + ε)))) :=
   (JEpsBilinCLM ε m).toBilinForm.toQuadraticMap
@@ -78,21 +78,21 @@ theorem JEps_coe {k : ℕ} {ε : ℝ} (m : Fin k) : ⇑(JEps ε m) = (fun f ↦ 
 theorem JEps_apply {k : ℕ} {ε : ℝ} (m : Fin k) (f : Lp ℝ 2 (volume.restrict (𝓡(k, 1 + ε)))) :
     JEps ε m f = JEpsBilinCLM ε m f f := rfl
 
-@[pg_tag "bg246" "lem_Jk_m_L2_continuous", fun_prop]
+/- Upstream tags: pg_tag "bg246" "lem_Jk_m_L2_continuous" -/ @[fun_prop]
 theorem continuous_JEps {k : ℕ} {ε : ℝ} (m : Fin k) : Continuous (JEps ε m) := by
   rw [JEps_coe]
   fun_prop
 
 /-- The continuous bilinear form obtained by pairing the `m`-coordinate marginals of two
 functions on the standard simplex. -/
-@[pg_tag "bg246" "def_J_k"]
+/- Upstream tags: pg_tag "bg246" "def_J_k" -/
 noncomputable def JBilinCLM {k : ℕ} (m : Fin k) :
     Lp ℝ 2 (volume.restrict (𝓡 k)) →L[ℝ] Lp ℝ 2 (volume.restrict (𝓡 k)) →L[ℝ] ℝ :=
   tonelliBilinCLM m isClosed_scaledStdSimplex.measurableSet <|
     .of_isCompact isCompact_scaledStdSimplex
 
 /-- The quadratic form associated to `JBilinCLM m`. -/
-@[pg_tag "bg246" "def_J_k"]
+/- Upstream tags: pg_tag "bg246" "def_J_k" -/
 noncomputable def J {k : ℕ} (m : Fin k) : QuadraticForm ℝ (Lp ℝ 2 (volume.restrict (𝓡 k))) :=
   (JBilinCLM m).toBilinForm.toQuadraticMap
 
@@ -101,13 +101,13 @@ theorem J_coe {k : ℕ} (m : Fin k) : ⇑(J m) = (fun f ↦ JBilinCLM m f f) := 
 theorem J_apply {k : ℕ} (m : Fin k) (f : Lp ℝ 2 (volume.restrict (𝓡 k))) :
     J m f = JBilinCLM m f f := rfl
 
-@[pg_tag "bg246" "lem_Jk_m_L2_continuous", fun_prop]
+/- Upstream tags: pg_tag "bg246" "lem_Jk_m_L2_continuous" -/ @[fun_prop]
 theorem continuous_J {k : ℕ} (m : Fin k) : Continuous (J m) := by
   rw [J_coe]
   fun_prop
 
 /-- The supremum of the sum of the quadratic marginals `J m f`, normalized by `‖f‖ ^ 2`. -/
-@[pg_tag "bg246" "def_M_k"]
+/- Upstream tags: pg_tag "bg246" "def_M_k" -/
 noncomputable def M (k : ℕ) : ℝ := ⨆ f, (∑ m : Fin k, J m f) / ‖f‖ ^ 2
 
 /-- The enlarged-simplex variational constant `M_{k,ε}`: the supremum of the sum of the
@@ -117,7 +117,7 @@ noncomputable def MEps (k : ℕ) (ε : ℝ) : ℝ := ⨆ f, (∑ m : Fin k, JEps
 
 /-- The lower bound `r_k := ⌈θ M_k / 2⌉`: the number of primes targeted among `n + h_i`,
 given a level of distribution `θ` and the functional `M_k` of `Definition def_M_k`. -/
-@[pg_tag "bg246" "def_r_k"]
+/- Upstream tags: pg_tag "bg246" "def_r_k" -/
 noncomputable def r (θ : ℝ) (k : ℕ) : ℕ := ⌈θ * M k / 2⌉₊
 
 theorem JEps_nonneg {k : ℕ} {ε : ℝ} {m : Fin k} {f : Lp ℝ 2 (volume.restrict (𝓡(k, 1 + ε)))} :

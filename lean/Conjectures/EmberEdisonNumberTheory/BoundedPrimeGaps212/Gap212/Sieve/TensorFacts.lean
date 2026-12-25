@@ -90,7 +90,7 @@ compactly supported `g`, the tail `𝒯g` is smooth and `(𝒯g)' = -g`.
 
 Smoothness is `C^∞`, i.e. `ContDiff ℝ (⊤ : ℕ∞)`: it follows from `(𝒯g)' = -g` by
 `contDiff_infty_iff_deriv`, the tail being differentiable everywhere. -/
-@[gap212 "lem_tail_derivative"]
+/- Upstream tags: gap212 "lem_tail_derivative" -/
 theorem contDiff_tailTransform {g : ℝ → ℝ} (hg : ContDiff ℝ (⊤ : ℕ∞) g)
     (hc : HasCompactSupport g) :
     ContDiff ℝ (⊤ : ℕ∞) (tailTransform g) ∧ deriv (tailTransform g) = -g := by
@@ -106,7 +106,7 @@ theorem contDiff_tailTransform {g : ℝ → ℝ} (hg : ContDiff ℝ (⊤ : ℕ�
 
 Only the support hypothesis is used; continuity and compact support play no part, the offending
 factor being an integral of the zero function. -/
-@[gap212 "lem_tail_box_support"]
+/- Upstream tags: gap212 "lem_tail_box_support" -/
 theorem prod_tailTransform_eq_zero {k : ℕ} {g : Fin k → ℝ → ℝ} {β : Fin k → ℝ}
     (hsupp : ∀ i, Function.support (g i) ⊆ Set.Iic (β i)) {t : Fin k → ℝ} {i : Fin k}
     (hi : β i < t i) : ∏ s : Fin k, tailTransform (g s) (t s) = 0 := by
@@ -164,7 +164,7 @@ Two signs cancel — `f' = -g` in both factors — so the derivative pairing is 
 `g`'s themselves; the rest is Fubini on the orthant and the expansion of a square of a finite sum.
 No support hypothesis on the `g`'s is needed: the identity is between the same two integrals
 however they sit relative to the orthant. -/
-@[gap212 "lem_calI_of_tensor"]
+/- Upstream tags: gap212 "lem_calI_of_tensor" -/
 theorem formI_of_tensor {L k : ℕ} (c : Fin L → ℝ) (g : Fin L → Fin k → ℝ → ℝ)
     (hg : ∀ l s, Continuous (g l s)) (hgc : ∀ l s, HasCompactSupport (g l s)) :
     Gap212.Defs.formI c (fun l l' s ↦ ∫ t in Set.Ioi (0 : ℝ),
@@ -207,7 +207,7 @@ Pointwise `Γᵢ = Γ_{i,𝓛} + Γ_{i,𝓤}`, so
 `Γ_{i,𝓛}² + 2Γ_{i,𝓛}Γ_{i,𝓤} = Γᵢ² - Γ_{i,𝓤}²`, and it is the sum of the low–low group and twice
 the high–low one that telescopes. The rest is the same Fubini as the energy, plus
 `f_{l,i}(0) = ∫₀^∞ g_{l,i}`, which holds by definition of the tail. -/
-@[gap212 "lem_calJ_of_tensor"]
+/- Upstream tags: gap212 "lem_calJ_of_tensor" -/
 theorem formJ_of_tensor {L m : ℕ} (c : Fin L → ℝ) (g : Fin L → Fin (m + 1) → ℝ → ℝ)
     (i : Fin (m + 1)) (inMarg : Fin L → Prop) [DecidablePred inMarg]
     (hg : ∀ l s, Continuous (g l s)) (hgc : ∀ l s, HasCompactSupport (g l s)) :

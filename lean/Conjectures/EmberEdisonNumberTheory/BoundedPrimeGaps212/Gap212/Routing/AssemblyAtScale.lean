@@ -225,7 +225,7 @@ on either capacity** — the strictness comes from the retreat and from `ε₁`,
 
 The two window conditions the route assumes appear as `hwin₂` (`1/2 - a ≥ δ`) and, through
 `hω`/`hξ₃`, the positivity of the window's lower end. -/
-@[gap212 "lem_typeIII_containment"]
+/- Upstream tags: gap212 "lem_typeIII_containment" -/
 theorem mem_moduliIII_of_conditionE {p : SupportParams} {ξ₃ x ε₀ ε₁ : ℝ}
     {j j' : Fin p.n} {m m' : ℕ} {q : ℕ}
     (hx : 1 < x) (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1) (hε₁ : ε₁ ≤ ε₀ * p.δ / 2)
@@ -334,7 +334,7 @@ quoted as stated. -/
 /-- **`Q ⊆ D_I`, low range, from Condition A**, at an arbitrary support. The window is
 `(γ - δ* - 3ε', γ - 3ε')` at `δ* = δ*_{I,low}(γ)`, so its capacities are `γ - 3ε'` and
 `1/6 - 4ω - ϵ + 3ε'` — Condition A's `ξ₁ - 2ϵ` and `1/6 - 4ω - 2ϵ` clear both once `3ε' ≤ ϵ`. -/
-@[gap212 "lem_typeI_low_containment"]
+/- Upstream tags: gap212 "lem_typeI_low_containment" -/
 theorem mem_moduliI_low_of_conditionA {p : SupportParams} {ξ₁ x ε₀ ε₁ ε' γ ω : ℝ}
     {j j' : Fin p.n} {m m' : ℕ} {q : ℕ}
     (hx : 1 < x) (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1) (hε₁ : ε₁ ≤ ε₀ * p.δ / 2)
@@ -361,7 +361,7 @@ theorem mem_moduliI_low_of_conditionA {p : SupportParams} {ξ₁ x ε₀ ε₁ �
 near `x^{1-γ}`: its capacities are `1 - γ - 3ε'` and `γ - 1/2 + δ*_{I,high} + 3ε'`, and Condition
 A′'s `1/2 - 2ω - 2ϵ` and `1/14 - (68/14)ω - 2ϵ` clear both, the second because `γ > 1/2` on this
 range. -/
-@[gap212 "lem_typeI_high_containment"]
+/- Upstream tags: gap212 "lem_typeI_high_containment" -/
 theorem mem_moduliI_high_of_conditionAHigh {p : SupportParams} {x ε₀ ε₁ ε' γ ω : ℝ}
     {j j' : Fin p.n} {m m' : ℕ} {q : ℕ}
     (hx : 1 < x) (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1) (hε₁ : ε₁ ≤ ε₀ * p.δ / 2)
@@ -506,7 +506,7 @@ by `Gap212.Extraction.three_factor_strict`, and `Gap212.moduliIIc` three, served
 `1/2 - γ + 3ε' + δ*`; Condition B's `2/5 + (24/5)ω + (7/5)δ - 2ϵ` and `1/14 - (24/7)ω - 2ϵ` clear
 both on the range `[2/5 + (24/5)ω + (7/5)δ + (7/5)ϵ, 1/2]`, whose left endpoint is exactly where
 `δ*_IIa(γ) ≥ δ` begins. -/
-@[gap212 "lem_typeIIa_containment"]
+/- Upstream tags: gap212 "lem_typeIIa_containment" -/
 theorem mem_moduliIIa_of_conditionB {p : SupportParams} {x ε₀ ε₁ ε' γ ω : ℝ}
     {j j' : Fin p.n} {m m' : ℕ} {q : ℕ}
     (hx : 1 < x) (hε₀ : 0 < ε₀) (hε₀1 : ε₀ < 1) (hε₁ : ε₁ ≤ ε₀ * p.δ / 2)
@@ -541,7 +541,7 @@ Condition A and Condition A′ at the band, `ω(j,j') ∈ (0,1/4)`, `ξ₁ ≤ 1
 that for every `A > 0` there is a `C` with: for every `x ≥ 3`, every `f` of Type I at `(K,x)` for
 `ξ₁` and every `a` coprime below `x`, the squarefree generated moduli above `x^{1/2-ε₁}` carry
 `∑ |Δ(f;q,a)| ≤ C x (log x)^{-A}`. -/
-@[gap212 "lem_typeI_equidistribution"]
+/- Upstream tags: gap212 "lem_typeI_equidistribution" -/
 theorem typeI_equidistribution (h₃ : TypeIBakerIrving)
     {p : SupportParams} {ξ₁ : ℝ} {j j' : Fin p.n} {m m' : ℕ}
     (hscalarI : p.δ < min (ξ₁ - 4 * p.A (Fin.last p.n) + 2 / 3)
@@ -568,7 +568,7 @@ and Condition E at the band, and suppose `ω(j,j') ∈ (0, 1/12)`, `0 < ξ₃`, 
 for every bundle `K` and every `ε₀ > 0` there is an `ε₁ > 0` such that for every `A > 0` there is a
 `C` with: for every `x ≥ 3`, every `f` of Type III at `(K,x)` for `ξ₃` and every `a` coprime below
 `x`, the squarefree generated moduli above `x^{1/2-ε₁}` carry `∑ |Δ(f;q,a)| ≤ C x (log x)^{-A}`. -/
-@[gap212 "lem_typeIII_equidistribution"]
+/- Upstream tags: gap212 "lem_typeIII_equidistribution" -/
 theorem typeIII_equidistribution (h₅ : TypeIIIPolymath)
     {p : SupportParams} {ξ₃ : ℝ} {j j' : Fin p.n} {m m' : ℕ}
     (hscalarIII : p.δ < 11 / 8 - 7 / 2 * p.A (Fin.last p.n) - 9 / 8 * ξ₃ - 2 * slack)

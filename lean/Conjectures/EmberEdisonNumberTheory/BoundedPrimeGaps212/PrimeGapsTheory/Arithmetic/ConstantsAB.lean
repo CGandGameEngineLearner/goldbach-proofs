@@ -44,7 +44,7 @@ noncomputable def ASummand (M : ℕ) (e : ℕ) : ℝ :=
   if Nat.Coprime e M then (μ e : ℝ) / (e : ℝ) ^ 2 else 0
 
 /-- `A(M)` as a `tsum`. -/
-@[pg_tag "bg246" "def_AM"]
+/- Upstream tags: pg_tag "bg246" "def_AM" -/
 noncomputable def A (M : ℕ) : ℝ := ∑' e : ℕ, ASummand M e
 
 /-- The arithmetic-function form of the summand. -/
@@ -113,12 +113,12 @@ lemma tsum_fM_prime_pow (M : ℕ) (p : Nat.Primes) : (∑' e : ℕ, fM M ((p : �
     ring
 
 /-- The series defining `A M` converges absolutely. -/
-@[pg_tag "bg246" "lem_AM_converges"]
+/- Upstream tags: pg_tag "bg246" "lem_AM_converges" -/
 theorem A_summable (M : ℕ) : Summable (fun e : ℕ ↦ |ASummand M e|) := by
   simpa [Real.norm_eq_abs, fM_apply] using summable_norm_fM M
 
 /-- `|A M| ≤ zetaTwo`. -/
-@[pg_tag "bg246" "slem_AM_bound_by_zeta2"]
+/- Upstream tags: pg_tag "bg246" "slem_AM_bound_by_zeta2" -/
 theorem A_abs_le_zetaTwo (M : ℕ) : |A M| ≤ zetaTwo := by
   have hnorm : Summable (fun e : ℕ ↦ ‖ASummand M e‖) := by
     simpa [Real.norm_eq_abs] using A_summable M
@@ -130,7 +130,7 @@ theorem A_abs_le_zetaTwo (M : ℕ) : |A M| ≤ zetaTwo := by
     _ = zetaTwo := by rw [zetaTwo]
 
 /-- Euler product for `A M`: the factor at `p` is `1 - 1/p ^ 2` if `p ∤ M`, and `1` otherwise. -/
-@[pg_tag "bg246" "slem_AM_euler_product"]
+/- Upstream tags: pg_tag "bg246" "slem_AM_euler_product" -/
 theorem A_eq_eulerProduct (M : ℕ) : HasProd (fun p : Nat.Primes ↦
         if ¬ ((p : ℕ) ∣ M) then (1 - 1 / (p : ℝ) ^ 2) else 1) (A M) := by
   have hAeq : A M = ∑' n : ℕ, fM M n := rfl
@@ -152,7 +152,7 @@ theorem hasProd_oneSubInvSq_all :
   rwa [one_div]
 
 /-- For `0 < M`, `A M = (1 / zetaTwo) / ∏ p ∈ M.primeFactors, (1 - 1 / p ^ 2)`. -/
-@[pg_tag "bg246" "slem_AM_value"]
+/- Upstream tags: pg_tag "bg246" "slem_AM_value" -/
 theorem A_closed_form (M : ℕ) (hM : 0 < M) :
     A M = (1 / zetaTwo) / (∏ p ∈ M.primeFactors, (1 - 1 / (p : ℝ) ^ 2)) := by
   have hMne : M ≠ 0 := hM.ne'
@@ -218,7 +218,7 @@ theorem A_closed_form (M : ℕ) (hM : 0 < M) :
 
 /-- For every integer `u ≥ 1`, `1/φ(u) = (1/u) * ∑_{d ∣ u} μ(d)²/φ(d)`, where the sum ranges
 over the positive divisors of `u`. The identity is stated over `ℚ`. -/
-@[pg_tag "bg246" "slem_mu_phi_divisor_sum"]
+/- Upstream tags: pg_tag "bg246" "slem_mu_phi_divisor_sum" -/
 theorem one_div_totient_eq_one_div_mul_sum_moebius_sq_div_totient (u : ℕ) (hu : 1 ≤ u) :
     (1 : ℚ) / (Nat.totient u) = (1 / (u : ℚ)) *
         ∑ d ∈ u.divisors, (((μ d : ℤ) : ℚ) ^ 2 / (Nat.totient d)) := by
@@ -230,7 +230,7 @@ theorem one_div_totient_eq_one_div_mul_sum_moebius_sq_div_totient (u : ℕ) (hu 
 `T_d = ∑_{v ≤ R/d, (v, dW) = 1} μ(v)^2 / v`,
 where `v` ranges over positive integers with `d * v ≤ R` (equivalently
 `v ≤ R/d`) and `gcd(v, dW) = 1`. When `d > R` this sum is empty, so `T_d = 0`. -/
-@[pg_tag "bg246" "def_T_d"]
+/- Upstream tags: pg_tag "bg246" "def_T_d" -/
 noncomputable def TInner (R W d : ℕ) : ℚ :=
   ∑ v ∈ {v ∈ (Finset.Icc 1 R) | d * v ≤ R ∧ Nat.Coprime v (d * W)},
     ((μ v : ℤ) : ℚ) ^ 2 / (v : ℚ)
@@ -346,7 +346,7 @@ lemma fiber_eq_pointwise (R W u : ℕ) (hu : u ∈ {u ∈ Finset.Icc 1 R | Nat.C
 `∑_{u ≤ R, (u,W)=1} μ(u)^2 / φ(u) = ∑_{d ≤ R, (d,W)=1} μ(d)^2 / (d φ(d)) · T_d`.
 Since `μ(d)^2 = 0` for non-squarefree `d` and `T_d = 0` for `d > R`, restricting
 the right-hand index set to `[1, R]` loses no nonzero terms. -/
-@[pg_tag "bg246" "slem_mertens_W_outer_decomp"]
+/- Upstream tags: pg_tag "bg246" "slem_mertens_W_outer_decomp" -/
 theorem sum_moebius_sq_div_totient_eq_sum_mul_TInner (R W : ℕ) :
     ∑ u ∈ {u ∈ Finset.Icc 1 R | Nat.Coprime u W},
         ((μ u : ℤ) : ℚ) ^ 2 / (Nat.totient u : ℚ)

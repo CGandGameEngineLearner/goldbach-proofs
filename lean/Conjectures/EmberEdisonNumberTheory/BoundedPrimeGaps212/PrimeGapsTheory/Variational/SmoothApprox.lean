@@ -296,7 +296,7 @@ lemma factorial_arith_bound (k : ℕ) (hk : 2 ≤ k) :
 `1` on the inner simplex `R_k^(ε)`, vanishes outside `R_k`, and truncates any bounded measurable
 `G` (with `|G| ≤ M` on `R_k`) with squared `L²` error at most `M² · vol(R_k \ R_k^(ε)) ≤ M² · 2kε`.
 -/
-@[pg_tag "bg246" "lem_smooth_cutoff_simplex"]
+/- Upstream tags: pg_tag "bg246" "lem_smooth_cutoff_simplex" -/
 theorem exists_smooth_simplex_cutoff (k : ℕ) (hk : 2 ≤ k) (ε : ℝ) (hε : 0 < ε)
     (hε2 : ε < 1 / (2 * k)) :
     ∃ χ : EuclideanSpace ℝ (Fin k) → ℝ, ContDiff ℝ (⊤ : ℕ∞) χ ∧ (∀ t, χ t ∈ Set.Icc (0 : ℝ) 1) ∧
@@ -525,7 +525,7 @@ namespace PrimeGaps
 /-- `L²`-approximation of bounded `L²` functions on the simplex `R_k` by smooth functions with
 support contained in `R_k`.
 -/
-@[pg_tag "bg246" "lem_L2_density_smooth_Rk"]
+/- Upstream tags: pg_tag "bg246" "lem_L2_density_smooth_Rk" -/
 theorem smooth_L2_approx_on_simplex (k : ℕ) (hk : 2 ≤ k) (F₀ : EuclideanSpace ℝ (Fin k) → ℝ)
     (hF₀mem : MemLp F₀ 2 (volume.restrict (𝓡 k)))
     (δ : ℝ) (hδ : 0 < δ) :

@@ -692,7 +692,7 @@ sum satisfies
 `|∑_{u ≤ ⌊R⌋₊, (u,W)=1} μ(u)²/φ(u) − (φW/W)·log R| ≤ C·(φW/W)·log log W`.
 This is the headline result of the file; it follows from `PrimeGaps.mertens_W_two_sided`
 after rewriting the sum as `MaynardOffDiagonal.sumA`. -/
-@[pg_tag "bg246" "lem_mertens_W"]
+/- Upstream tags: pg_tag "bg246" "lem_mertens_W" -/
 theorem lem_mertens_W (δ θ : ℝ) (hδθ : 0 < δ ∧ δ < θ / 2 ∧ θ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ N in Filter.atTop,
       |(∑ u ∈ {u ∈ (Finset.Icc 1 ⌊R⌋₊) | Nat.Coprime u (W N)},

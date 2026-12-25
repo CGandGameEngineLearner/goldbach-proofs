@@ -174,7 +174,7 @@ private lemma sum_fiber_eq_choose_mul (k b j r : ℕ) :
     rw [Finset.sum_eq_zero hL, Finset.sum_eq_zero hR, Nat.mul_zero]
 
 /-- Partition-count identity: group compositions by support size. -/
-@[pg_tag "bg246" "lem_partition_count"]
+/- Upstream tags: pg_tag "bg246" "lem_partition_count" -/
 theorem lem_partition_count (k b j : ℕ) (hb : 1 ≤ b) :
     (∑ b_vec ∈ ((Finset.univ : Finset (Fin k)).piAntidiag b),
         ∏ i, ((j * b_vec i)! / (b_vec i)! : ℕ))
@@ -304,7 +304,7 @@ theorem lem_partition_count_piantidiag_support (k b : ℕ) (hk : 1 ≤ k) (hb : 
   exact Finset.sum_congr rfl fun r _ ↦ by rw [← sum_if_pos_eq_posSum r b φ]
 
 /-- Multinomial expansion of `(∑ tᵢ^j)^b`. -/
-@[pg_tag "bg246" "lem_multinomial_Pj"]
+/- Upstream tags: pg_tag "bg246" "lem_multinomial_Pj" -/
 theorem lem_multinomial_Pj {R : Type*} [CommSemiring R] (k : ℕ) (t : Fin k → R) (j b : ℕ) :
     (∑ i, (t i) ^ j) ^ b = ∑ b_vec ∈ ((Finset.univ : Finset (Fin k)).piAntidiag b),
         (b ! / (∏ i, (b_vec i)!) : ℕ) *

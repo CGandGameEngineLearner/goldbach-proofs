@@ -137,7 +137,7 @@ open Finset
 namespace PrimeGaps
 
 /-- The number of primes in `(N, 2N]` equals `π(2N) − π(N)`. -/
-@[pg_tag "bg246" "lem_XN_pi_diff"]
+/- Upstream tags: pg_tag "bg246" "lem_XN_pi_diff" -/
 theorem primeCountingIoc_eq_primeCounting_diff (N : ℕ) : (π(N, (2 * N)) : ℝ) =
       (Nat.primeCounting (2 * N) : ℝ) - (Nat.primeCounting N : ℝ) :=
   Nat.cast_primeCountingIoc (by omega)

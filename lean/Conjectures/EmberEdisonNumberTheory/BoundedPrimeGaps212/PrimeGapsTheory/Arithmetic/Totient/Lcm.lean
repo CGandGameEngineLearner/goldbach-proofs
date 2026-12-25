@@ -32,7 +32,7 @@ namespace PrimeGaps
 
 /-- If `d * e` is squarefree then `φ([d, e]) * φ((d, e)) = φ(d) * φ(e)`, the
 division-free form of `φ([d, e]) = φ(d) * φ(e) / φ((d, e))`. -/
-@[pg_tag "bg246" "lem_phi_lcm_product"]
+/- Upstream tags: pg_tag "bg246" "lem_phi_lcm_product" -/
 theorem lem_phi_lcm_product (d e : ℕ) (hsq : Squarefree (d * e)) :
     Nat.totient (Nat.lcm d e) * Nat.totient (Nat.gcd d e) =
       Nat.totient d * Nat.totient e := by
@@ -116,7 +116,7 @@ namespace PrimeGaps
 
 /-- For squarefree positive `d`, `e`,
 `1 / φ([d, e]) = (1 / (φ(d) · φ(e))) · ∑_{u | (d, e)} g(u)`. -/
-@[pg_tag "bg246" "lem_lcm_phi_split"]
+/- Upstream tags: pg_tag "bg246" "lem_lcm_phi_split" -/
 theorem lem_lcm_phi_split (d e : ℕ) (hd : Squarefree d) (he : Squarefree e)
     (hdpos : 0 < d) (hepos : 0 < e) :
     (1 : ℚ) / (Nat.totient (Nat.lcm d e)) = (1 : ℚ) / (Nat.totient d * Nat.totient e) *
@@ -133,7 +133,7 @@ theorem lem_lcm_phi_split (d e : ℕ) (hd : Squarefree d) (he : Squarefree e)
       mod_cast totient_mul_eq_lcm_mul_gcd hd he hdpos hepos]
 
 /-- `1/[d, e] = (1/(d·e)) · ∑_{u | (d, e)} φ(u)`, for positive `d, e`. -/
-@[pg_tag "bg246" "lem_lcm_split"]
+/- Upstream tags: pg_tag "bg246" "lem_lcm_split" -/
 theorem lem_lcm_split (d e : ℕ) (hdpos : 0 < d) (hepos : 0 < e) : (1 : ℚ) / (Nat.lcm d e) =
       (1 : ℚ) / (d * e) *
       (∑ u ∈ (Nat.gcd d e).divisors, (Nat.totient u : ℚ)) := by

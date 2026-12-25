@@ -82,7 +82,7 @@ open MeasureTheory GPYSieveS1 MaynardSmoothY Filter in
 `S₁` equals its main term `φW^k · N · (log R)^k / W^{k+1} · ∫ F²` up to an error of order
 `Fmax² · φW^k · N · (log R)^k / (W^{k+1} · D₀)`.
 -/
-@[pg_tag "bg246" "lem_S1_smooth"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_smooth" -/
 theorem lem_S1_smooth {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm : IsAdmissible h)
     (F : EuclideanSpace ℝ (Fin k) → ℝ) (hF : ContDiff ℝ (⊤ : ℕ∞) F)
     (hFsupp : Function.support F ⊆ 𝓡 k) :

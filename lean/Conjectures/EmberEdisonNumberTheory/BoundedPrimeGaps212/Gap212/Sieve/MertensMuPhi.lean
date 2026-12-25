@@ -937,7 +937,7 @@ Evenness of `W` makes every `e` in the sum odd, which the convolution
 out of the correction product, whose factor there is `0`
 (`Gap212.Sieve.tsum_constTerm_eq_inv_tprod_corr`). The error term is additive and independent of
 `N`; at `W` the primorial of `N` the left side is its `e = 1` term `1`. -/
-@[gap212 "lem_moebius_sq_mu_phi_asymptotic"]
+/- Upstream tags: gap212 "lem_moebius_sq_mu_phi_asymptotic" -/
 theorem sum_moebiusSq_div_moebiusTotient_coprime :
     ∃ C : ℝ, 0 < C ∧ ∀ W : ℕ, 2 ∣ W → Squarefree W → ∀ N : ℕ, 1 ≤ N →
       |(∑ e ∈ Icc 1 N with Nat.Coprime W e, ((μ e : ℝ) ^ 2 / moebiusTotient e))

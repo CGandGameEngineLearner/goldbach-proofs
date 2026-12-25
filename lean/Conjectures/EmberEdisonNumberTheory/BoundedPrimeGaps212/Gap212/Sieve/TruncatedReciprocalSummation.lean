@@ -73,7 +73,7 @@ and the sieve needs it
 at two weights: `μ(f)/φ(f)` for the totient-denominator inner sum and `μ(f)/f` for the
 least-common-multiple one. `Gap212.Sieve.truncated_moebius_partial_summation` is this identity's
 `μ(f)/φ(f)` instance. -/
-@[gap212 "lem_truncated_moebius_partial_summation"]
+/- Upstream tags: gap212 "lem_truncated_moebius_partial_summation" -/
 theorem truncated_partial_summation_weighted {F : ℝ → ℝ} (hF : ContDiff ℝ 1 F)
     (hFc : HasCompactSupport F) {x : ℝ} (hx : 1 < x) {e : ℕ} (he : 1 ≤ e) {B : ℝ} (g : ℕ → ℝ) :
     ∑ f ∈ coprimeBelow e (B / e), g f * F (Notation.logx x (e * f))

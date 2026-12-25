@@ -62,7 +62,7 @@ namespace Gap212.Routing
 open Gap212.PointA Gap212.Packing Gap212.Extraction
 
 /-- The Type IIc width, `δ + ϵ/4`. The `ϵ/4` is forced from both sides — see above. -/
-@[gap212 "def_delta_star_typeIIc"]
+/- Upstream tags: gap212 "def_delta_star_typeIIc" -/
 noncomputable def widthIIc : ℝ := ((δ : ℚ) : ℝ) + ((ϵ : ℚ) : ℝ) / 4
 
 /-- The width exceeds the support's threshold, by `ϵ/4`. -/

@@ -28,7 +28,7 @@ open GPYSieveS1 in
 and distinct indices `i ≠ j`, the shared-factor quantity `s i j` is either `1`, or every prime
 dividing it is strictly greater than the cutoff `⌊D₀ N⌋₊`.
 -/
-@[pg_tag "bg246" "lem_S1_sij_dichotomy"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_sij_dichotomy" -/
 theorem lem_S1_sij_dichotomy {k : ℕ} (N : ℕ) (R : ℝ) (W : ℕ)
     (hW : W = primorial ⌊PrimeGaps.D₀ N⌋₊) (lam : (Fin k → ℕ) →₀ ℝ)
     (hlam : lam.HasPermissibleSupport ⌊R⌋₊ W)

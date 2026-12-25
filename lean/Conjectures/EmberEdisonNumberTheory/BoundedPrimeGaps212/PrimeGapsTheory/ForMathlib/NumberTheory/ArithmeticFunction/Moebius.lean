@@ -15,7 +15,7 @@ import Conjectures.EmberEdisonNumberTheory.BoundedPrimeGaps212.PrimeGapsTheory.T
 
 @[expose] public section
 
-add_to_pg "maynard" "def_mobius" ArithmeticFunction.moebius
+-- Upstream paper reference: add_to_pg "maynard" "def_mobius" ArithmeticFunction.moebius
 
 open Nat Finset
 
@@ -23,11 +23,11 @@ namespace ArithmeticFunction
 
 open Moebius
 
-@[pg_tag "bg246" "lem_mobius_divisor_sum"]
+/- Upstream tags: pg_tag "bg246" "lem_mobius_divisor_sum" -/
 theorem sum_divisors_moebius {d : ℕ} : ∑ e ∈ d.divisors, μ e = if d = 1 then 1 else 0 := by
   rw [← coe_mul_zeta_apply, moebius_mul_coe_zeta, ArithmeticFunction.one_apply]
 
-@[pg_tag "bg246" "lem_mobius_divisor_sum"]
+/- Upstream tags: pg_tag "bg246" "lem_mobius_divisor_sum" -/
 theorem sum_divisors_coe_moebius {α : Type*} [Ring α] {d : ℕ} :
     ∑ e ∈ d.divisors, (μ e : α) = if d = 1 then 1 else 0 := by
   simp [← Int.cast_sum, sum_divisors_moebius]

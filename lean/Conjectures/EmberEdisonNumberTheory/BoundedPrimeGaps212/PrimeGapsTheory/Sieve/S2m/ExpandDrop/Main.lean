@@ -463,7 +463,7 @@ open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- The diagonal sum `∑' r, (yInverseSum (l₀ R (W N) F) m r) ^ 2 / ∏_{i ≠ m} g (r i)` differs from
 `decoupledSum R (W N) F m` by at most `C * Fmax F ^ 2 * φ (W N) ^ (k + 1) * (log R) ^ (k + 1) /
 (W N ^ (k + 1) * D₀ N)`, for all large `N`. -/
-@[pg_tag "bg246" "lem_S2m_expand_drop"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_expand_drop" -/
 theorem lem_S2m_expand_drop {k : ℕ} (hk : 2 ≤ k) : ∃ C : ℝ, 0 ≤ C ∧
       ∀ (H : Finset ℕ), H.Admissible → #H = k →
       ∀ (θ δ : ℝ), θ ∈ Set.Ioo (0 : ℝ) 1 → 0 < δ → δ < θ / 2 →

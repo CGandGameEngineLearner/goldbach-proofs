@@ -249,7 +249,7 @@ open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- The off-diagonal terms `a_j ≠ r_j` of `y^{(m)}_r` contribute at most
 `C · ‖y‖ · φ(W) · log R / (W · D₀ N)`, for all large `N` and every `y` with permissible
 support. -/
-@[pg_tag "bg246" "lem_ym_aj_ne_rj"]
+/- Upstream tags: pg_tag "bg246" "lem_ym_aj_ne_rj" -/
 theorem offDiagonal_bound
     {k : ℕ} :
     ∃ C : ℝ, 0 < C ∧ ∀ θ δ : ℝ, θ ∈ Set.Ioo (0 : ℝ) 1 → δ ∈ Set.Ioo (0 : ℝ) (θ / 2) →

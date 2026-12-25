@@ -52,7 +52,7 @@ A number determined by the pair `(N, x)`, never a free parameter and never a fun
 defining property is `x ^ logScale x N = N` for `1 < x` and `0 < N` (`rpow_logScale`), and what the
 estimates use it through is its comparison with powers of `x`: for `1 < x`, `N ≤ x ^ γ` says
 `logScale x N ≤ γ` and `x ^ γ ≤ N` says `γ ≤ logScale x N`. -/
-@[gap212 "not_gamma"]
+/- Upstream tags: gap212 "not_gamma" -/
 noncomputable def logScale (x N : ℝ) : ℝ := log N / log x
 
 /-- The exponent of a scale is the base-`x` logarithm: `logScale x N = logb x N`, by definition.
@@ -94,7 +94,7 @@ theorem lt_log_div_log_of_rpow_lt {x N γ : ℝ} (hx : 1 < x) (h : x ^ γ < N) :
 The wall is what pins the first rung: a larger `B_{1,1}` would admit a rough profile whose single
 large coordinate exceeds what the Type II route can extract, and the rest of the row is built
 upwards from this value. The slack is exactly `1/5000`. -/
-@[gap212 "lem_cap_first_rung"]
+/- Upstream tags: gap212 "lem_cap_first_rung" -/
 theorem gap212Cap_one_lt : gap212Cap 1 < 778 / 5000 := by
   unfold gap212Cap
   norm_num
@@ -126,7 +126,7 @@ routing reads these in `ℝ` while the datum's arithmetic is rational.
 `Gap212.Auxiliary.scalar_conditions_at_pointA` proves the same four inequalities at *Point A*
 (`A₁ = 513/2000`, `δ = 179/10000`, `ξ₁ = 23317/60000`), a different datum from that of the
 main theorems. -/
-@[gap212 "lem_scalar_conditions_at_datum"]
+/- Upstream tags: gap212 "lem_scalar_conditions_at_datum" -/
 theorem scalar_conditions_at_datum {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜]
     [IsStrictOrderedRing 𝕜] {A₁ δ ϵ ξ₁ ξ₂ ξ₃ : 𝕜}
     (hA₁ : A₁ = 257 / 1000) (hδ : δ = 41 / 2500) (hξ₁ : ξ₁ = 19 / 50) (hξ₂ : ξ₂ = 2 / 5)

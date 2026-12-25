@@ -27,21 +27,21 @@ local notation "ES(" 𝕜:65 ", " k:65 ")" => EuclideanSpace 𝕜 (Fin k)
 namespace EuclideanSpace
 
 /-- The set of nonnegative vectors whose coordinate sum is at most `s`. -/
-@[pg_tag "bg246" "def_shr"]
+/- Upstream tags: pg_tag "bg246" "def_shr" -/
 def scaledStdSimplex (k : ℕ) (s : ℝ) : Set ES(ℝ, k) :=
   {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ s}
 
 /-- The notation `𝓡(k, s)` denotes the scaled standard simplex `scaledStdSimplex k s`. -/
-@[pg_tag "bg246" "def_shr"]
+/- Upstream tags: pg_tag "bg246" "def_shr" -/
 scoped[PrimeGaps] notation "𝓡(" k ", " s ")" => scaledStdSimplex k s
 
 /-- The notation `𝓡 k` denotes the standard simplex `scaledStdSimplex k 1`. -/
-@[pg_tag "bg246" "def_simplex"]
+/- Upstream tags: pg_tag "bg246" "def_simplex" -/
 scoped[PrimeGaps] notation "𝓡" k:max => scaledStdSimplex k 1
 
 open scoped PrimeGaps
 
-@[pg_tag "bg246" "def_simplex", pg_tag "bg246" "def_shr", simp]
+/- Upstream tags: pg_tag "bg246" "def_simplex" ; pg_tag "bg246" "def_shr" -/ @[simp]
 theorem mem_scaledStdSimplex_iff {k : ℕ} {s : ℝ} {x : ES(ℝ, k)} :
     x ∈ 𝓡(k, s) ↔ (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ s := Set.mem_ofPred
 

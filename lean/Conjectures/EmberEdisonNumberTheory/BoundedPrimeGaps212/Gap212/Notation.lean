@@ -45,20 +45,20 @@ namespace Gap212.Notation
 open Real Finset
 
 /-- **The logarithmic scale.** `log_x d = log d / log x`, the exponent `e` with `d = x^e`. -/
-@[gap212 "not_log_x"]
+/- Upstream tags: gap212 "not_log_x" -/
 noncomputable def logx (x d : ℝ) : ℝ := log d / log x
 
 /-- **The level of a modulus**, `θ(q;x) = log_x q`. -/
-@[gap212 "not_theta"]
+/- Upstream tags: gap212 "not_theta" -/
 noncomputable def theta (q x : ℝ) : ℝ := logx x q
 
 /-- **The deficiency below the half-level**, `κ(q;x) = 1/2 - log_x q`. Positive strictly below
 the half-level, zero at it, negative above. -/
-@[gap212 "not_kappa"]
+/- Upstream tags: gap212 "not_kappa" -/
 noncomputable def kappa (q x : ℝ) : ℝ := 1 / 2 - logx x q
 
 /-- **The normalized level**, `ω₀(q;x) = -κ(q;x)/2`, so that `θ = 1/2 + 2ω₀`. -/
-@[gap212 "not_omega_zero"]
+/- Upstream tags: gap212 "not_omega_zero" -/
 noncomputable def omegaZero (q x : ℝ) : ℝ := -kappa q x / 2
 
 /-- The three level parameters agree: `θ = 1/2 + 2ω₀ = 1/2 - κ`. -/
@@ -66,16 +66,16 @@ theorem theta_eq (q x : ℝ) : theta q x = 1 / 2 + 2 * omegaZero q x := by
   simp only [theta, omegaZero, kappa]; ring
 
 /-- **The primorial** `P(z) = ∏_{p ≤ z} p`, an abbreviation for Mathlib's `primorial`. -/
-@[gap212 "not_primorial"]
+/- Upstream tags: gap212 "not_primorial" -/
 abbrev primorialP (z : ℕ) : ℕ := primorial z
 
 /-- **`x^δ`-smoothness.** An integer is `x^δ`-smooth when every prime dividing it is smaller
 than `x^δ`. -/
-@[gap212 "not_smooth"]
+/- Upstream tags: gap212 "not_smooth" -/
 def IsSmoothInt (n : ℕ) (x δ : ℝ) : Prop := ∀ p : ℕ, p.Prime → p ∣ n → (p : ℝ) < x ^ δ
 
 /-- **`f ≪ g`.** There is an absolute `C > 0` with `f x ≤ C g x` for every `x > 1`. -/
-@[gap212 "not_dom_le"]
+/- Upstream tags: gap212 "not_dom_le" -/
 def DomLE (f g : ℝ → ℝ) : Prop := ∃ C > (0 : ℝ), ∀ x : ℝ, 1 < x → f x ≤ C * g x
 
 /-- **`f ≫ g`.** There is an absolute `c > 0` with `c g x ≤ f x` for every `x > 1`. -/

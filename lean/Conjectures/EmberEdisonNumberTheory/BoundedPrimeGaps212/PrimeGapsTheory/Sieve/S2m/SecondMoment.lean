@@ -574,7 +574,7 @@ theorem lem_S2m_tuple_g_mass_cutoff {k : ℕ} : ∃ C : ℝ, 0 ≤ C ∧
 open scoped PrimeGaps.sieveTruncation PrimeGaps.sieveModulus in
 /-- Replacing `ym m l r` by `yInverseSum l m r` in the `g`-weighted second moment costs at most
 `C * Fmax F ^ 2 * φ(W) ^ (k + 1) * (log R) ^ (k + 1) / (W ^ (k + 1) * D₀ N)`. -/
-@[pg_tag "bg246" "lem_S2m_second_moment"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_second_moment" -/
 theorem lem_S2m_second_moment {k : ℕ} (hk : 2 ≤ k) : ∃ C : ℝ, 0 ≤ C ∧
       ∀ (H : Finset ℕ), H.Admissible → #H = k →
       ∀ (θ δ : ℝ), θ ∈ Set.Ioo (0 : ℝ) 1 → 0 < δ → δ < θ / 2 →

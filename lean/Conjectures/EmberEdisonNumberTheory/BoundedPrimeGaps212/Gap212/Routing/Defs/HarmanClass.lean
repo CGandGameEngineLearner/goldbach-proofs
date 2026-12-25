@@ -72,7 +72,7 @@ routing argument invokes each of the five equidistribution estimates, `ϵ` being
 It is the smallest margin the levels leave at the walls of those five, attained at the low Type I
 wall, so this one `θ` clears all of them and no larger value would. Distinct from the level
 `Gap212.Notation.theta` of a modulus, the source's other theta. -/
-@[gap212 "def_theta"]
+/- Upstream tags: gap212 "def_theta" -/
 noncomputable abbrev uniformSlack : ℝ := 3 * slack
 
 end Gap212.Harman

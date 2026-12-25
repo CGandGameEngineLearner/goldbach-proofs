@@ -82,7 +82,7 @@ into the `S₁` sum: for `θ ∈ (0, 1)` with level of
 distribution `1` and `δ ∈ (0, θ/2)`, the sum differs from the `F²` -weighted `u` -sum by an error
 of order `C · Fmax(F)² · φ(W)^k · N · (log R)^k / (W^{k+1} · D₀)`.
 -/
-@[pg_tag "bg246" "lem_S1_substitute_smooth_y"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_substitute_smooth_y" -/
 theorem lem_S1_substitute_smooth_y {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm : IsAdmissible h)
     (F : EuclideanSpace ℝ (Fin k) → ℝ) (hF : ContDiff ℝ (⊤ : ℕ∞) F)
     (hFsupp : Function.support F ⊆ 𝓡 k) :

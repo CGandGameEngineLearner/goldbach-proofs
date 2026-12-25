@@ -25,7 +25,7 @@ open Finset
 namespace Nat
 
 /-- Number of primes in the interval `(x, y]`. -/
-@[pg_tag "bg246" "not_XN"]
+/- Upstream tags: pg_tag "bg246" "not_XN" -/
 def primeCountingIoc (x y : ℕ) : ℕ := #{n ∈ Ioc x y | n.Prime}
 
 /-- The primes at most `y` that are not at most `x` are exactly the primes in `(x, y]`. -/
@@ -73,7 +73,7 @@ open PrimeGaps
 namespace Nat
 
 /-- Error term for the prime number theorem in an interval. -/
-@[pg_tag "bg246" "not_error"]
+/- Upstream tags: pg_tag "bg246" "not_error" -/
 noncomputable def primeCountingIocError (x y q : ℕ) : ℝ :=
   1 + ⨆ a : (ZMod q)ˣ, |(π(x, y; q, a) - π(x, y) / q.totient : ℝ)|
 

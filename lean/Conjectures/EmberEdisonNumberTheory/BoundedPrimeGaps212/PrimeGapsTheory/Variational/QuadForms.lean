@@ -78,7 +78,7 @@ lemma two_mul_sub (c c' : ℕ) (hc' : c' ≤ c) : 2 * (c - c') = 2 * c - 2 * c' 
 
 /-- The integral of `(1 - P1' - t) ^ b * (t ^ 2 + P2') ^ c` equals its finite beta-integral
 expansion. -/
-@[pg_tag "bg246" "lem_inner_integral_1D"]
+/- Upstream tags: pg_tag "bg246" "lem_inner_integral_1D" -/
 theorem lem_inner_integral_1D (b c : ℕ) (P1' P2' : ℝ) : ∫ t1 in (0 : ℝ)..(1 - P1'),
         (1 - P1' - t1) ^ b * (t1 ^ 2 + P2') ^ c ∂volume = ∑ c' ∈ Finset.range (c + 1),
           (c.choose c' : ℝ) * P2' ^ c' * (1 - P1') ^ (b + 2 * c - 2 * c' + 1) *
@@ -232,7 +232,7 @@ theorem lem_inner_integral_1D_inline {n : ℕ} (I : Finset ι) (a : ι → ℝ) 
 
 /-- If every `s i` is nonnegative and `P1' s ≤ 1`, then the square of `innerIntegral` equals its
 explicit double sum. -/
-@[pg_tag "bg246" "lem_squared_inner_integral"]
+/- Upstream tags: pg_tag "bg246" "lem_squared_inner_integral" -/
 theorem lem_squared_inner_integral {n : ℕ} (I : Finset ι) (a : ι → ℝ) (b c : ι → ℕ)
     (s : ES(ℝ, n)) (hs : ∀ i, 0 ≤ s i) (hP : P1' s ≤ 1) :
     (innerIntegral I a b c s) ^ 2 = ∑ i ∈ I, ∑ j ∈ I, a i * a j *
@@ -380,7 +380,7 @@ private lemma integral_one_sub_P1_pow_mul_P2_pow (n A q : ℕ) :
     rfl
 
 /-- The marginal integral of `F_P_quad` equals its explicit quadratic form in the coefficients. -/
-@[pg_tag "bg246" "lem_quad_forms"]
+/- Upstream tags: pg_tag "bg246" "lem_quad_forms" -/
 theorem lem_quad_forms (d n : ℕ) (a : Fin d → ℝ) (b c : Fin d → ℕ) (m : Fin (n + 1)) :
     (∫ t in 𝓡 n, (∫ s in Set.Icc (0 : ℝ) (1 - ∑ i, t i),
           F_P_quad d (n + 1) a b c (insertLp m s t)) ^ 2) =

@@ -222,7 +222,7 @@ The proof: `PrimeNumberTheoremAnd`'s `MediumPNT` gives
 with a rate; the renewal identity reduces the Möbius sum to that; and summation by parts over a
 short range converts the elementary `O(1/log w)` into `O((log w)^{-2})`. No contour integral and no
 zero-free region are used. -/
-@[gap212 "lem_moebius_partial_sum_decay"]
+/- Upstream tags: gap212 "lem_moebius_partial_sum_decay" -/
 theorem moebiusPartialSumDecay : MoebiusPartialSumDecay := by
   refine ⟨1, one_pos, fun q hq => ?_⟩
   obtain ⟨C, hC⟩ := exists_moebiusReciprocalBelow_log_sq_decay hq

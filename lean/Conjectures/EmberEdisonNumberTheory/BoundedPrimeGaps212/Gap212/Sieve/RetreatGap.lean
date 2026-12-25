@@ -325,7 +325,7 @@ function fed to the retreat is a non-negative smooth approximation of `|F|`, tru
 `T₄₅(p⋆)`: bounded and compactly supported, so that the `L²` convergence of the mollifications
 follows by dominated convergence. The gap is tracked through square roots, the shape of the
 Lipschitz estimate `Gap212.GPY.abs_sqrt_marginalForm_sub_le`. -/
-@[gap212 "lem_retreat_gap"]
+/- Upstream tags: gap212 "lem_retreat_gap" -/
 theorem exists_retreat_gap {F : (Fin 45 → ℝ) → ℝ} (hFsymm : Symmetric F)
     (hF : MemLp F 2 (volume : Measure (Fin 45 → ℝ)))
     (hFoff : ∀ t, t ∉ T gap212Params 45 → F t = 0)

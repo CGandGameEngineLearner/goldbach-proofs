@@ -538,7 +538,7 @@ there exist a constant `C > 0` and a threshold `N₀` (both depending only on `k
 in particular *not* on `N`), such that for every `N ≥ N₀`, every sieve weight `λ` supported as
 required, and every valid residue class `v_0`, the sieve sum `S_1` satisfies
 -/
-@[pg_tag "bg246" "lem_S1_after_CRT"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_after_CRT" -/
 theorem main_S1_asymptotic
     {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm : IsAdmissible h) :
     ∀ θ δ : ℝ, θ ∈ Set.Ioo (0 : ℝ) 1 → δ ∈ Set.Ioo (0 : ℝ) (θ / 2) → ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℝ,

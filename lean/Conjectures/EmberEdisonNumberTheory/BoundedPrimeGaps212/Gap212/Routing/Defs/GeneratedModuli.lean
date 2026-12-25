@@ -125,7 +125,7 @@ At `g = f` this is `Δ(f; d, a) = Δ_𝒟(f; x, d, a)` for a sequence vanishing 
 `f = primeInterval x` and `g = primeIndicator` it is `Δ(1_ℙ^{(x)}; d, a) = Δ_𝒟(1_ℙ; x, d, a)`.
 The general form is the one the sieve consumes, for an arbitrary minorant supported in the block.
 Neither `x ≥ 3` nor `d ≥ 1` is needed. -/
-@[gap212 "lem_prime_interval_discrepancy"]
+/- Upstream tags: gap212 "lem_prime_interval_discrepancy" -/
 theorem sumError_eq_sumErrorDyadic_of_support_subset {f g : ℕ → ℂ}
     {x : ℝ} (hf : Function.support f ⊆ ↑(dyadic x)) (hfg : Set.EqOn f g ↑(dyadic x)) (d a : ℕ) :
     sumError f d a = sumErrorDyadic x g d a := by

@@ -67,12 +67,12 @@ variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing �
 
 /-- The Type I window width in the first `γ`-regime, `γ ≤ 1/2`:
 `δ*₁(γ) = γ - 4ω - 1/3 - e`. -/
-@[gap212 "def_delta_star_typeI_low"]
+/- Upstream tags: gap212 "def_delta_star_typeI_low" -/
 def deltaStarI₁ (γ ω e : 𝕜) : 𝕜 := γ - 4 * ω - 1 / 3 - e
 
 /-- The Type I window width in the second `γ`-regime, `1/2 < γ ≤ 1/2 + 2ω + ε'`:
 `δ*₂ = 1/14 - (68/14)ω - e`. It does not depend on `γ`. -/
-@[gap212 "def_delta_star_typeI_high"]
+/- Upstream tags: gap212 "def_delta_star_typeI_high" -/
 def deltaStarI₂ (ω e : 𝕜) : 𝕜 := 1 / 14 - 68 * ω / 14 - e
 
 /-- **The first regime's analytic inequality is an identity**: the Type I estimate's hypothesis
@@ -89,13 +89,13 @@ theorem typeI_analytic₂ (ω e : 𝕜) :
   unfold deltaStarI₂; ring
 
 /-- The first regime's hypothesis, in the strict form the Type I estimate wants. -/
-@[gap212 "lem_typeI_low_analytic"]
+/- Upstream tags: gap212 "lem_typeI_low_analytic" -/
 theorem typeI_analytic₁_lt {γ ω e : 𝕜} (he : 0 < e) :
     1 < 3 * γ - 12 * ω - 3 * deltaStarI₁ γ ω e := by
   rw [typeI_analytic₁]; linarith
 
 /-- The second regime's hypothesis, in the strict form the Type I estimate wants. -/
-@[gap212 "lem_typeI_high_analytic"]
+/- Upstream tags: gap212 "lem_typeI_high_analytic" -/
 theorem typeI_analytic₂_lt {ω e : 𝕜} (he : 0 < e) :
     68 * ω + 14 * deltaStarI₂ ω e < 1 := by
   rw [typeI_analytic₂]; linarith
@@ -118,7 +118,7 @@ window is at least as wide as `δ` — which is what the extraction lemmas requi
 
 /-- The first branch: at the smallest admissible `γ = ξ₁ - ϵ`, the first regime's window still
 exceeds `δ`. The margin is about `0.0114`. -/
-@[gap212 "lem_delta_star_typeI_low_ge_delta"]
+/- Upstream tags: gap212 "lem_delta_star_typeI_low_ge_delta" -/
 theorem deltaStarI₁_ge_delta {γ : ℚ} (hγ : (ξ₁ : ℚ) - ϵ ≤ γ) : δ ≤ deltaStarI₁ γ ω ϵ := by
   unfold deltaStarI₁
   rw [show (ξ₁ : ℚ) = 23317 / 60000 from rfl] at hγ
@@ -128,7 +128,7 @@ theorem deltaStarI₁_ge_delta {γ : ℚ} (hγ : (ξ₁ : ℚ) - ϵ ≤ γ) : δ
 
 /-- The second branch: the second regime's window exceeds `δ`, with margin
 `768499993/35000000000 ≈ 0.02196`. -/
-@[gap212 "lem_delta_star_typeI_high_ge_delta"]
+/- Upstream tags: gap212 "lem_delta_star_typeI_high_ge_delta" -/
 theorem deltaStarI₂_ge_delta : δ ≤ deltaStarI₂ ω ϵ := by
   unfold deltaStarI₂; norm_num [δ, ω, ϵ]
 

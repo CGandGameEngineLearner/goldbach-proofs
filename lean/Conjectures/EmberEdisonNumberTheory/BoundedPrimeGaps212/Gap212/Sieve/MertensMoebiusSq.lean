@@ -612,7 +612,7 @@ is exactly `φ(W)/W`: no correction factor, because the local factor of the weig
 The hypotheses are `1 ≤ W`, `Squarefree W` and `1 ≤ N`; in the application `W = W(x)` is a
 primorial and `N = B(x) ≥ x^β`. The error term is needed: at `W` the primorial of `⌊N⌋` the left
 side is exactly `1` while `(φ(W)/W) log N ≈ e^{-γ}`. -/
-@[gap212 "lem_moebius_sq_totient_asymptotic"]
+/- Upstream tags: gap212 "lem_moebius_sq_totient_asymptotic" -/
 theorem sum_moebiusSq_div_totient_coprime :
     ∃ C : ℝ, 0 < C ∧ ∀ W : ℕ, 1 ≤ W → Squarefree W → ∀ N : ℕ, 1 ≤ N →
       |(∑ e ∈ Finset.Icc 1 N with Nat.Coprime W e, ((μ e : ℝ) ^ 2 / (e.totient : ℝ)))
@@ -631,7 +631,7 @@ theorem sum_moebiusSq_div_totient_coprime :
 /-- **The asymptotic in the form `(φ(W)/W)·(log N + O_W(1))`**, with the `O_W(1)` explicit. Its size
 is polynomial in `W/φ(W)`, `τ(W)` and `ℓ_W`, all of which are `(log log x)^{O(1)}` at `W = W(x)`,
 so it is `o(log y)` for `log y ≍ β log x`. -/
-@[gap212 "lem_moebius_sq_totient_asymptotic"]
+/- Upstream tags: gap212 "lem_moebius_sq_totient_asymptotic" -/
 theorem sum_moebiusSq_div_totient_coprime_log {W : ℕ} (hW1 : 1 ≤ W) (hWsf : Squarefree W) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ N : ℕ, 1 ≤ N →
       |(∑ e ∈ Finset.Icc 1 N with Nat.Coprime W e, ((μ e : ℝ) ^ 2 / (e.totient : ℝ)))

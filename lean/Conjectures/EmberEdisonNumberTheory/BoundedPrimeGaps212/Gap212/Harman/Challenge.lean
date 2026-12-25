@@ -60,7 +60,7 @@ generates, at every `x ≥ 3` and every residue class coprime below `x`.
 
 This is the conclusion of the assumed Harman reduction at the datum, which is why the sequence is
 `primeInterval x` and not `primeIndicator`. -/
-@[gap212 "thm_arithmetic_certificate"]
+/- Upstream tags: gap212 "thm_arithmetic_certificate" -/
 def ArithmeticCertificate : Prop :=
   ∀ ε₀ > (0 : ℝ), ∀ A > (0 : ℝ), ∃ C : ℝ, ∀ x ≥ (3 : ℝ), ∀ a : ℕ, CoprimeBelow a x →
     HasEquidistributionOverQstar gap212Params x ε₀ (primeInterval x) a A C
@@ -109,7 +109,7 @@ is not part of `Gap212.SupportParams`, and the single band is what the retreat c
 more; the narrow form is what lets
 `Gap212.sieveCriterion_of_gpySieve_challengeShape` prove it from
 `Gap212.Sieve.GPYSieve`. -/
-@[gap212 "thm_sieve_criterion"]
+/- Upstream tags: gap212 "thm_sieve_criterion" -/
 def SieveCriterion : Prop :=
   (∀ ε₀ > (0 : ℝ), ∀ A > (0 : ℝ), ∃ C : ℝ, ∀ x ≥ (3 : ℝ), ∀ a : ℕ, CoprimeBelow a x →
     HasEquidistributionOverQstar gap212Params x ε₀ (primeInterval x) a A C) →
@@ -146,7 +146,7 @@ theorem primeGapLE_212_of_inputs (hsieve : SieveCriterion) (harith : ArithmeticC
 
 /-- **`DHL[45,2]`** from the sieve criterion, the Harman reduction with its antecedent, and the
 numerical certificate — the arithmetic certificate discharged rather than assumed. -/
-@[gap212 "thm_dhl45"]
+/- Upstream tags: gap212 "thm_dhl45" -/
 theorem dhl45_of_harmanReduction (hsieve : SieveCriterion) (hharman : Gap212HarmanReduction)
     (hclass : HarmanClassEquidistributes) (hcert : Gap212Certificate) : DHL 45 2 :=
   dhl45_of_inputs hsieve (arithmeticCertificate_of_harmanReduction hharman hclass) hcert

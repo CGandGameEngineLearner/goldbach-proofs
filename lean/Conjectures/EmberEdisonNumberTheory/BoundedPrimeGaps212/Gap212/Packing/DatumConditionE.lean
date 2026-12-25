@@ -298,7 +298,7 @@ otherwise.
 The bound `m, m' ≤ ⌊1/δ⌋` is the range `Gap212.Qstar` quantifies over, and is the range the
 condition is usually stated at. It is not used: the row is constant from the tenth rung on and the
 coordinate bound only improves as the count grows, so the argument is uniform in `m` and `m'`. -/
-@[gap212 "lem_condition_E_at_datum"]
+/- Upstream tags: gap212 "lem_condition_E_at_datum" -/
 theorem conditionE_at_datum (j j' : Fin gap212Params.n) {ξ₃ : ℝ} (hξ₃ : ξ₃ = 2 / 5) {m m' : ℕ}
     (_hm : m ≤ ⌊1 / gap212Params.δ⌋₊) (_hm' : m' ≤ ⌊1 / gap212Params.δ⌋₊) :
     ConditionE (Xi (gap212Params.B j m) (gap212Params.B j' m') m m' gap212Params.δ)

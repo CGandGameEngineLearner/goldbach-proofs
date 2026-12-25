@@ -67,7 +67,7 @@ open Gap212.Bridges Gap212.Defs Gap212.Packing
 
 Conditions A, A′, B, C and E, and Condition D on `[0, 4/625]`, are proved separately at the datum;
 `Gap212.packingCertificate_at_datum` proves this band cell by cell. -/
-@[gap212 "thm_ext_packing_certificate"]
+/- Upstream tags: gap212 "thm_ext_packing_certificate" -/
 def PackingCertificate : Prop :=
   ∀ (j j' : Fin gap212Params.n) (m m' : ℕ),
     m ≤ ⌊1 / gap212Params.δ⌋₊ → m' ≤ ⌊1 / gap212Params.δ⌋₊ →

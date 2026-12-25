@@ -47,7 +47,7 @@ theorem BombieriVinogradov.hasLevelOfDistribution (hBV : BombieriVinogradov)
 
 The set of all primes has level of distribution `θ` for all `θ < 1 / 2`.
 -/
-@[pg_tag "bg246" "thm_BV"]
+/- Upstream tags: pg_tag "bg246" "thm_BV" -/
 theorem hasLevelOfDistribution_Prime (hBV : BombieriVinogradov) {θ : ℝ} (hθ : θ < 1 / 2) :
     HasLevelOfDistribution {p : ℕ | p.Prime} θ 1 := by
   rw [← Set.univ_inter {p : ℕ | p.Prime}, hasLevelOfDistribution_inter_Prime]

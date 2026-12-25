@@ -555,7 +555,7 @@ come from `Gap212.HasEquidistribution`.
 `ξ = ½ min{ξ₁ - ϵ, ξ₂ - ϵ, 1 - 2ξ₃ - ϵ, ½}`; quantifying it here and asking the caller for
 `ξ < 1/2` would leave the statement false, since `ξ₃` small with `ξ₁, ξ₂` near `1` admits
 `ξ > 1/2`. The module docstring gives the four cases and where each threshold in `x` comes from. -/
-@[gap212 "lem_qbv_bound"]
+/- Upstream tags: gap212 "lem_qbv_bound" -/
 theorem exists_hasEquidistribution_subhalf_of_harmanClass (hbv : BilinearBombieriVinogradov)
     (hti : TypeIBakerIrving) {ξ₁ ξ₂ ξ₃ : ℝ} (hx₁ : 0 < ξ₁ - slack) (hx₂ : 0 < ξ₂ - slack)
     (hx₃ : 0 < 1 - 2 * ξ₃ - slack) (K : ConstantBundle) {A : ℝ} (hA : 0 < A) :

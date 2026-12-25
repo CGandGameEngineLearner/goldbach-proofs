@@ -43,7 +43,7 @@ is in the dyadic block at that level.
 
 The identity `x^{1/2 + 2ω₀} = q` is what makes this work, so `q` sits exactly at the block's lower
 endpoint and the upper constraint `q < 2 x^{1/2 + 2ω₀}` is `q < 2q`. -/
-@[gap212 "lem_dyadic_block_cover"]
+/- Upstream tags: gap212 "lem_dyadic_block_cover" -/
 theorem exists_level_mem_dyadicBlock {x ε₁ ω : ℝ} {q : ℕ} (hx : 1 < x) (hq : 0 < q)
     (hlow : x ^ (1 / 2 - ε₁) < (q : ℝ)) (hhigh : (q : ℝ) ≤ x ^ (1 / 2 + 2 * ω)) :
     ∃ ω₀ ∈ Set.Icc (-ε₁ / 2) ω, q ∈ dyadicBlock x ω₀ := by

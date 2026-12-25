@@ -36,7 +36,7 @@ namespace Nat
 all `A > 1`, there is some constant `c > 0` such that for all `x ≥ 3`,
 $$\sum_{\substack{q \leq x^{\theta} \\ (q, Ξ) = 1}} \max_{(q, a) = 1}
 \left\lvert \pi_S(x; q, a) - \frac{\pi_S(X)}{\varphi(q)} \right\rvert ≤ C A \frac{X}{\log(X)}$$. -/
-@[pg_tag "bg246" "def_level_of_distribution"]
+/- Upstream tags: pg_tag "bg246" "def_level_of_distribution" -/
 def HasLevelOfDistribution (S : Set ℕ) (θ : ℝ) (Ξ : ℕ) : Prop :=
   ∀ A ≥ (1 : ℝ), ∃ c > (0 : ℝ), ∀ x ≥ (3 : ℝ),
     ∑ q ∈ Finset.Icc (1 : ℕ) ⌊x ^ θ⌋₊ with Nat.gcd q Ξ = 1,

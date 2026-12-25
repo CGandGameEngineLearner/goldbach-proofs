@@ -216,7 +216,7 @@ open scoped PrimeGaps.sieveModulus in
 `A₃ := 2` into a `SieveDatum`. The hypothesis `2 ∣ W N` is what forces every prime `p ∤ V` to
 satisfy `p ≥ 3`, which the `γ_lt` and `γ_density` axioms need at `p = 2`.
 -/
-@[pg_tag "bg246" "def_maynard_sieve_datum"]
+/- Upstream tags: pg_tag "bg246" "def_maynard_sieve_datum" -/
 noncomputable def maynardSieveDatum (N : ℕ) (hN : 0 < N) (hD : 2 ≤ PrimeGaps.D₀ N) :
     SieveDatum where
   γ := maynardGamma (W N)

@@ -40,7 +40,7 @@ namespace Finset
 to some natural number `W` if `v₀ + h` is coprime to `W` for all `h ∈ H`.
 
 `H.CompatibleWith W v₀` should be read as "`v₀` is compatible with `H` with respect to `W`." -/
-@[pg_tag "bg246" "def_W_trick"]
+/- Upstream tags: pg_tag "bg246" "def_W_trick" -/
 def CompatibleWith (H : Finset ℕ) (W : ℕ) (v₀ : ℕ) : Prop := ∀ h ∈ H, (v₀ + h).Coprime W
 
 lemma compatibleWith_iff_forall_coprime (H : Finset ℕ) (W : ℕ) (v₀ : ℕ) :
@@ -57,7 +57,7 @@ namespace Finset.Admissible
 
 open scoped sieveModulus
 
-@[pg_tag "bg246" "lem_exists_v0"]
+/- Upstream tags: pg_tag "bg246" "lem_exists_v0" -/
 lemma exists_compatibleWith {H : Finset ℕ} (h_admissible : Admissible H) (N : ℕ) :
     ∃ v₀ < W N, H.CompatibleWith (W N) v₀ := by
   let S := {p ∈ range (⌊D₀ N⌋₊ + 1) | p.Prime}

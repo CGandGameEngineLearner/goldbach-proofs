@@ -52,7 +52,7 @@ theorem monotone_capIIb_third (ω ϵ : ℝ) :
 The third is attained with equality at the left endpoint; the first carries slack `7ϵ` and the
 second `2ϵ`, so only the third constrains the range. No hypothesis on `ω` or `δ` is needed, and
 `ϵ ≥ 0` is used only for the first two bounds. -/
-@[gap212 "lem_typeIIb_worst_values"]
+/- Upstream tags: gap212 "lem_typeIIb_worst_values" -/
 theorem typeIIb_worst_values {γ ω δ ϵ : ℝ} (hϵ : 0 ≤ ϵ)
     (hlo : 1 / 3 + 8 * ω + 7 * δ / 3 + 3 * ϵ ≤ γ)
     (hhi : γ ≤ 2 / 5 + 24 * ω / 5 + 7 * δ / 5 + 2 * ϵ) :
@@ -82,7 +82,7 @@ The third value is where `δ*_IIb` enters: `1/2 - b₁ - a₂ = 2ω + 9ε' + δ*
 
 The variables here are the bare endpoints `b₁`, `a₁`, `b₂`, `a₂`, not `Gap212.Routing.winTop` and
 `Gap212.Routing.winBot`, which carry the inward inset `(δ* - δ)/2` at each end. -/
-@[gap212 "lem_typeIIb_capacities"]
+/- Upstream tags: gap212 "lem_typeIIb_capacities" -/
 theorem typeIIb_capacities {γ ω ϵ ε' b₁ b₂ a₂ : ℝ} (hb₁ : b₁ = γ - 3 * ε')
     (hb₂ : b₂ = 1 / 2 - γ - 2 * ω - 6 * ε') (ha₂ : a₂ = b₂ - deltaStarIIb γ ω ϵ) :
     b₁ = γ - 3 * ε' ∧ b₂ = 1 / 2 - γ - 2 * ω - 6 * ε' ∧

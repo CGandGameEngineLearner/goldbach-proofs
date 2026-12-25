@@ -115,7 +115,7 @@ lemma sum_sigma_sqDvd_eq_sum_sigma_split (R : ℝ) (hR : 1 ≤ R) (W d : ℕ) (h
 
 /-- Writing `v = e ^ 2 * w` via `μ(v) ^ 2 = ∑_{e ^ 2 ∣ v} μ(e)` decomposes `T R W d` as
 `∑_{e ≤ √(R/d), (e, dW) = 1} (μ(e) / e ^ 2) * ∑_{w ≤ R/(d e ^ 2), (w, dW) = 1} 1 / w`. -/
-@[pg_tag "bg246" "slem_T_d_mobius"]
+/- Upstream tags: pg_tag "bg246" "slem_T_d_mobius" -/
 theorem T_decomposition (R : ℝ) (hR : 1 ≤ R) (W d : ℕ) (hd : 0 < d) :
     T R W d = ∑ e ∈ {e ∈ Finset.Icc 1 ⌊√(R / d)⌋₊ | Nat.Coprime e (d * W)},
           ((μ e : ℝ) / (e : ℝ) ^ 2) *
@@ -306,7 +306,7 @@ absolute constant `C > 0` such that, for every fixed level-of-distribution expon
 every squarefree integer `d` with `(d, W) = 1` and `d ≤ R^(1/2)`, the double sum is bounded in
 absolute value by `C · (log R) / R^(1/8)`.  The constant `C` is independent of
 `N` and of the ranging parameter `d`. -/
-@[pg_tag "bg246" "slem_T_d_tail_e"]
+/- Upstream tags: pg_tag "bg246" "slem_T_d_tail_e" -/
 theorem doubleSum_ll_log_div_rpow : ∃ C : ℝ, 0 < C ∧
       ∀ θ δ : ℝ, 0 < θ → θ < 1 → 0 < δ → δ < θ / 2 → ∀ᶠ N : ℕ in Filter.atTop,
           ∀ d : ℕ, Squarefree d → Nat.Coprime d (W N) → (d : ℝ) ≤ R ^ (1 / 2 : ℝ) →

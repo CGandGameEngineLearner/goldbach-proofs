@@ -79,19 +79,19 @@ variable {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing �
 /-! ## Type IIa -/
 
 /-- The Type IIa window width, `δ*(γ) = 5γ/7 - 2/7 - 24ω/7 - e`. -/
-@[gap212 "def_delta_star_typeIIa"]
+/- Upstream tags: gap212 "def_delta_star_typeIIa" -/
 def deltaStarIIa (γ ω e : 𝕜) : 𝕜 := 5 * γ / 7 - 2 / 7 - 24 * ω / 7 - e
 
 /-- **Type IIa's first wall is an identity**: the `24ω + 7δ - 5γ < -2` of [2, Lemma 3] becomes
 `-2 - 7e`, independently of `γ` and `ω`. -/
-@[gap212 "lem_typeIIa_analytic_first"]
+/- Upstream tags: gap212 "lem_typeIIa_analytic_first" -/
 theorem typeIIa_wall₁ (γ ω e : 𝕜) :
     24 * ω + 7 * deltaStarIIa γ ω e - 5 * γ = -2 - 7 * e := by
   unfold deltaStarIIa; ring
 
 /-- **Type IIa's second wall**, `8ω + 3δ - γ < 0`, holds for `γ ≤ 1/2` and `ω ≥ 0`. Unlike the
 first it is a genuine inequality; at `γ = 1/2` the value is `-2/7 - 16ω/7 - 3e`. -/
-@[gap212 "lem_typeIIa_analytic_second"]
+/- Upstream tags: gap212 "lem_typeIIa_analytic_second" -/
 theorem typeIIa_wall₂ {γ ω e : 𝕜} (hγ : γ ≤ 1 / 2) (hω : 0 ≤ ω) (he : 0 < e) :
     8 * ω + 3 * deltaStarIIa γ ω e - γ < 0 := by
   unfold deltaStarIIa
@@ -103,18 +103,18 @@ theorem typeIIa_wall₂ {γ ω e : 𝕜} (hγ : γ ≤ 1 / 2) (hω : 0 ≤ ω) (
 /-! ## Type IIb -/
 
 /-- The Type IIb window width, `δ*(γ) = 3γ/7 - 1/7 - 24ω/7 - e`. -/
-@[gap212 "def_delta_star_typeIIb"]
+/- Upstream tags: gap212 "def_delta_star_typeIIb" -/
 def deltaStarIIb (γ ω e : 𝕜) : 𝕜 := 3 * γ / 7 - 1 / 7 - 24 * ω / 7 - e
 
 /-- **Type IIb's first wall is an identity**: the `24ω + 7δ - 3γ < -1` of [2, Lemma 4] becomes
 `-1 - 7e`. -/
-@[gap212 "lem_typeIIb_analytic_first"]
+/- Upstream tags: gap212 "lem_typeIIb_analytic_first" -/
 theorem typeIIb_wall₁ (γ ω e : 𝕜) :
     24 * ω + 7 * deltaStarIIb γ ω e - 3 * γ = -1 - 7 * e := by
   unfold deltaStarIIb; ring
 
 /-- **Type IIb's second wall**, `8ω + 3δ - γ < 0`, for `γ ≤ 1/2` and `ω ≥ 0`. -/
-@[gap212 "lem_typeIIb_analytic_second"]
+/- Upstream tags: gap212 "lem_typeIIb_analytic_second" -/
 theorem typeIIb_wall₂ {γ ω e : 𝕜} (hγ : γ ≤ 1 / 2) (hω : 0 ≤ ω) (he : 0 < e) :
     8 * ω + 3 * deltaStarIIb γ ω e - γ < 0 := by
   unfold deltaStarIIb
@@ -129,7 +129,7 @@ theorem typeIIb_wall₂ {γ ω e : 𝕜} (hγ : γ ≤ 1 / 2) (hω : 0 ≤ ω) (
 def deltaStarIII (ω ξ₃ e : 𝕜) : 𝕜 := 1 / 2 - 7 * ω / 2 - 9 * ξ₃ / 8 - e
 
 /-- The Type III window width **corrected**, carrying `-2e`. -/
-@[gap212 "def_delta_star_typeIII"]
+/- Upstream tags: gap212 "def_delta_star_typeIII" -/
 def deltaStarIII' (ω ξ₃ e : 𝕜) : 𝕜 := 1 / 2 - 7 * ω / 2 - 9 * ξ₃ / 8 - 2 * e
 
 /-- Substituting the displayed width into the wall of [2, Lemma 7], `28ω + 9γ + 8δ < 4` leaves
@@ -147,7 +147,7 @@ theorem typeIII_wall_fails_as_printed {ω ξ₃ e : 𝕜} (he : 0 < e) :
   linarith
 
 /-- **The corrected width clears the wall**, with margin `7e` at the top of the range. -/
-@[gap212 "lem_typeIII_analytic"]
+/- Upstream tags: gap212 "lem_typeIII_analytic" -/
 theorem typeIII_wall_ok {γ ω ξ₃ e : 𝕜} (hγ : γ ≤ ξ₃ + e) (he : 0 < e) :
     28 * ω + 9 * γ + 8 * deltaStarIII' ω ξ₃ e < 4 := by
   unfold deltaStarIII'
@@ -171,7 +171,7 @@ end Walls
 
 /-- Type IIa's exact `γ` threshold. The source uses `+2ϵ` in place of `+7ϵ/5`, which is stronger
 and therefore safe. -/
-@[gap212 "lem_delta_star_typeIIa_ge_delta"]
+/- Upstream tags: gap212 "lem_delta_star_typeIIa_ge_delta" -/
 theorem deltaStarIIa_ge_delta {γ : ℚ} (hγ : 2 / 5 + 24 * ω / 5 + 7 * δ / 5 + 7 * ϵ / 5 ≤ γ) :
     δ ≤ deltaStarIIa γ ω ϵ := by
   unfold deltaStarIIa
@@ -180,7 +180,7 @@ theorem deltaStarIIa_ge_delta {γ : ℚ} (hγ : 2 / 5 + 24 * ω / 5 + 7 * δ / 5
   linarith
 
 /-- Type IIb's exact `γ` threshold. The source uses `+3ϵ` in place of `+7ϵ/3` — again stronger. -/
-@[gap212 "lem_delta_star_typeIIb_ge_delta"]
+/- Upstream tags: gap212 "lem_delta_star_typeIIb_ge_delta" -/
 theorem deltaStarIIb_ge_delta {γ : ℚ} (hγ : 1 / 3 + 8 * ω + 7 * δ / 3 + 7 * ϵ / 3 ≤ γ) :
     δ ≤ deltaStarIIb γ ω ϵ := by
   unfold deltaStarIIb
@@ -196,7 +196,7 @@ theorem deltaStarIII'_pointA : deltaStarIII' ω ξ₃ ϵ = 109 / 4000 - 2 * ϵ :
 
 /-- **The correction costs nothing at Point A**: the width still exceeds `δ`, with margin
 `46749999/5000000000 ≈ 0.00935`. -/
-@[gap212 "lem_delta_star_typeIII_ge_delta"]
+/- Upstream tags: gap212 "lem_delta_star_typeIII_ge_delta" -/
 theorem deltaStarIII'_ge_delta : δ ≤ deltaStarIII' ω ξ₃ ϵ := by
   rw [deltaStarIII'_pointA]
   norm_num [δ, ϵ]

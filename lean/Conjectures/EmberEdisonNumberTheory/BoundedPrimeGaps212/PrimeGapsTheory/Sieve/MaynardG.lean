@@ -140,13 +140,13 @@ end Nat
 namespace PrimeGaps
 
 /-- Maynard's polynomial `G_{b, j}(x)`. -/
-@[pg_tag "bg246" "def_Gbj"]
+/- Upstream tags: pg_tag "bg246" "def_Gbj" -/
 def maynardG (b j x : ℕ) : ℕ := b ! * ∑ d ∈ antidiagonalTuple x b, ∏ i, (j * d i)! / (d i)!
 
 end PrimeGaps
 
 /-- The notation `G[b, j]` denotes Maynard's polynomial `maynardG b j`. -/
-@[pg_tag "bg246" "def_Gbj" "Maynard's polynomial `G_{b, j}(x)`."]
+/- Upstream tags: pg_tag "bg246" "def_Gbj" "Maynard's polynomial `G_{b, j}(x)`." -/
 scoped[PrimeGaps] notation "G[" b ", " j "]" => maynardG b j
 
 namespace PrimeGaps

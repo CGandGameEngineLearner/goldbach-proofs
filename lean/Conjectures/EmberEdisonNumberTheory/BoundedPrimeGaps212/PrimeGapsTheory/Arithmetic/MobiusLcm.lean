@@ -44,7 +44,7 @@ namespace ArithmeticFunction
 over all positive integers $e$ (equivalently, divisors $e$ of $v$) such that $e^2 \mid v$. Since
 $v \ge 1$, the condition $e^2 \mid v$ implies $e \mid v$, so restricting the index set to
 `v.divisors` does not change the sum. -/
-@[pg_tag "bg246" "slem_mu2_sqfree_inv"]
+/- Upstream tags: pg_tag "bg246" "slem_mu2_sqfree_inv" -/
 theorem moebius_sq_eq_sum_moebius_of_sq_dvd (v : ℕ) (hv : 0 < v) :
     (μ v) ^ 2 =
       ∑ e ∈ v.divisors with e ^ 2 ∣ v, μ e := by
@@ -134,7 +134,7 @@ theorem psi_phi_id (m d e : ℕ) (h : inDomain m d e) :
   rw [Nat.mul_div_cancel' (Nat.gcd_dvd_left d e), Nat.mul_div_cancel' (Nat.gcd_dvd_right d e)]
 
 /-- Right inverse: `Φ_m ∘ Ψ_m = id` on `𝒞_m`. -/
-@[pg_tag "bg246" "slem_pair_lcm_bijection"]
+/- Upstream tags: pg_tag "bg246" "slem_pair_lcm_bijection" -/
 theorem phi_psi_id (m g a b : ℕ) (h : inCodomain m g a b) :
     Phi (Psi g a b).1 (Psi g a b).2 = (g, a, b) := by
   obtain ⟨hg, -, -, -, -, hab, -⟩ := h

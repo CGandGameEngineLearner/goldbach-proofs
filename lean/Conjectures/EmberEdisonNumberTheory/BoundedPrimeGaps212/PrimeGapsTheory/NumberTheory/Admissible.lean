@@ -36,7 +36,7 @@ namespace Finset
 /-- A finite set `H` of natural numbers is *admissible* if, for every prime `p`,
 there exists a residue class `a : ZMod p` which is missed by the image of `H` in
 `ZMod p`. -/
-@[pg_tag "bg246" "def_admissible"]
+/- Upstream tags: pg_tag "bg246" "def_admissible" -/
 def Admissible (H : Finset ℕ) : Prop := ∀ p : ℕ, p.Prime → ∃ a : ℕ, ∀ h ∈ H, ¬ (h ≡ a [MOD p])
 
 lemma admissible_def (H : Finset ℕ) :
@@ -72,11 +72,11 @@ theorem Admissible.subset {H₂ : Finset ℕ} (hH₂ : H₂.Admissible) {H₁ : 
 
 /-- The diameter of a finite set `H` of natural numbers is the difference between its largest and
 smallest elements. -/
-@[pg_tag "bg246" "def_diam"]
+/- Upstream tags: pg_tag "bg246" "def_diam" -/
 def diameter (H : Finset ℕ) : ℕ := H.sup id - H.min.getD 0
 
 /-- For `𝓗 = {h₁ < ⋯ < h_k}`, `diam(𝓗) = h_k − h₁`. -/
-@[pg_tag "bg246" "lem_diam_max_min"]
+/- Upstream tags: pg_tag "bg246" "lem_diam_max_min" -/
 theorem diameter_eq_max_sub_min {H : Finset ℕ} (h : H.Nonempty) :
     H.diameter = H.max' h - H.min' h := by
   rw [diameter, ← sup'_eq_sup h, ← max'_eq_sup' H h, ← coe_min' h]
@@ -99,7 +99,7 @@ theorem exists_lt_forall_mod_ne_of_card_lt {H : Finset ℕ} {p : ℕ}
 /-- **Reduction to a finite check.** Admissibility of `H : Finset ℕ` is equivalent to the bounded
 condition that for each prime `p ≤ #H` some residue class mod `p` is missed by `H`. The reduction
 uses `Finset.exists_lt_forall_mod_ne_of_card_lt` to handle primes `p > H.card` automatically. -/
-@[pg_tag "bg246" "lem_adm_small_primes"]
+/- Upstream tags: pg_tag "bg246" "lem_adm_small_primes" -/
 theorem admissible_iff_le_card (H : Finset ℕ) :
     H.Admissible ↔ ∀ p ≤ #H, p.Prime → ∃ a < p, ∀ x ∈ H, x % p ≠ a := by
   rw [admissible_iff_forall_prime_exists_lt_mod_ne]
@@ -137,15 +137,15 @@ def H105 : Finset ℕ :=
   420, 430, 432, 442, 444, 450, 454, 462, 468, 472, 478, 484, 490, 492, 498, 504, 510, 528, 532,
   534, 538, 544, 558, 562, 570, 574, 580, 582, 588, 594, 598, 600}
 
-@[pg_tag "bg246" "thm_engelsma", simp]
+/- Upstream tags: pg_tag "bg246" "thm_engelsma" -/ @[simp]
 theorem admissible_H105 : H105.Admissible := by set_option maxRecDepth 1184 in decide
 
 set_option maxRecDepth 1500 in
-@[pg_tag "bg246" "thm_engelsma", simp]
+/- Upstream tags: pg_tag "bg246" "thm_engelsma" -/ @[simp]
 theorem diameter_H105 : H105.diameter = 600 := rfl
 
 set_option maxRecDepth 1500 in
-@[pg_tag "bg246" "thm_engelsma", simp]
+/- Upstream tags: pg_tag "bg246" "thm_engelsma" -/ @[simp]
 theorem card_H105 : #H105 = 105 := rfl
 
 end PrimeGaps

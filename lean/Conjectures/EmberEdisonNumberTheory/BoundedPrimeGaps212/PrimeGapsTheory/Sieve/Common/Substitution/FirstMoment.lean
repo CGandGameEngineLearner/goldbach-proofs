@@ -930,7 +930,7 @@ there exists `C > 0` and a threshold `N₀` such that for every `N ≥ N₀`, ev
   ≤ C · Finsupp.maxRealAbs (PrimeGaps.lToY λ) ² · φ(W)^k · N · (log R)^k /
     (W^{k+1} · D₀(N))`.
 -/
-@[pg_tag "bg246" "lem_S1_substitute_y"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_substitute_y" -/
 theorem lem_S1_substitute_y {k : ℕ} (hk : 2 ≤ k) (h : Fin k → ℕ) (hadm : IsAdmissible h) :
     ∀ θ δ : ℝ, θ ∈ Set.Ioo (0 : ℝ) 1 → δ ∈ Set.Ioo (0 : ℝ) (θ / 2) →
       ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℝ, ∀ N : ℕ, N₀ ≤ N →

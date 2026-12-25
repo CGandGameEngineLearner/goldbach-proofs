@@ -87,7 +87,7 @@ the second attained, `2/5` being the least `ξ₃` admissible at this `ξ₂`.
 
 Stated over any linearly ordered field: `Gap212.HarmanReduction`, the reduction these conditions
 license, reads the triple in `ℝ`, while the chosen datum's arithmetic reads it in `ℚ`. -/
-@[gap212 "lem_harman_scalar_at_datum"]
+/- Upstream tags: gap212 "lem_harman_scalar_at_datum" -/
 theorem harman_scalar_conditions_at_datum {𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜]
     [IsStrictOrderedRing 𝕜] {ξ₁ ξ₂ ξ₃ : 𝕜}
     (hξ₁ : ξ₁ = 19 / 50) (hξ₂ : ξ₂ = 2 / 5) (hξ₃ : ξ₃ = 2 / 5) :

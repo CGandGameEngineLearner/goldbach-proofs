@@ -49,38 +49,38 @@ variable {k : ℕ}
 
 /-- **The pre-sieving modulus** `W(x) = ∏_{p ≤ log log log x} p`. Small enough to be
 `(log log x)^{O(1)}`, large enough that residues coprime to it have no small prime factors. -/
-@[gap212 "def_wsieve"]
+/- Upstream tags: gap212 "def_wsieve" -/
 noncomputable def W (x : ℝ) : ℕ := primorial ⌊Real.log (Real.log (Real.log x))⌋₊
 
 /-- **A prime minorant**: `ρ` never exceeds the prime indicator on the dyadic block. The sieve
 runs on a minorant rather than on `1_ℙ` itself so that the Harman decomposition can be applied;
 at the chosen parameters the minorant degenerates to `1_ℙ`. -/
-@[gap212 "def_minorant"]
+/- Upstream tags: gap212 "def_minorant" -/
 def IsPrimeMinorant (ρ : ℕ → ℝ → ℝ) : Prop :=
   ∀ x : ℝ, 1 < x → ∀ n ∈ dyadic x, ρ n x ≤ (if n.Prime then 1 else 0)
 
 /-- **The divisor weight** `λ_F(n) = ∑_{d ∣ n} μ(d) F(log_x d)`, the one-variable building block
 of the sieve weight. -/
-@[gap212 "def_lambda_F"]
+/- Upstream tags: gap212 "def_lambda_F" -/
 noncomputable def lambdaF (F : ℝ → ℝ) (x : ℝ) (n : ℕ) : ℝ :=
   ∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ) * F (Gap212.Notation.logx x d)
 
 /-- **The tensor sieve weight**: a finite combination of products of divisor weights, squared. The
 square is what makes it nonnegative, which is the only property of it the positivity step uses. -/
-@[gap212 "def_tensor_weight"]
+/- Upstream tags: gap212 "def_tensor_weight" -/
 noncomputable def nu (L : ℕ) (c : Fin L → ℝ) (F : Fin L → Fin k → ℝ → ℝ)
     (h : Fin k → ℕ) (x : ℝ) (n : ℕ) : ℝ :=
   (∑ l : Fin L, c l * ∏ i : Fin k, lambdaF (F l i) x (n + h i)) ^ 2
 
 /-- **The sieve weight is nonnegative**, being a square. -/
-@[gap212 "lem_nu_nonneg"]
+/- Upstream tags: gap212 "lem_nu_nonneg" -/
 theorem nu_nonneg (L : ℕ) (c : Fin L → ℝ) (F : Fin L → Fin k → ℝ → ℝ)
     (h : Fin k → ℕ) (x : ℝ) (n : ℕ) : 0 ≤ nu L c F h x n := sq_nonneg _
 
 /-- **The Goldston–Pintz–Yıldırım sum.** Each `n` in the dyadic block, restricted to the
 pre-sieved class, is weighted by `ν(n)` and counted with the excess of prime translates over one.
 Positivity forces some `n` to have at least two. -/
-@[gap212 "def_gpy_sum"]
+/- Upstream tags: gap212 "def_gpy_sum" -/
 noncomputable def N (ρ : ℕ → ℝ → ℝ) (ν : ℕ → ℝ) (h : Fin k → ℕ) (b : ℕ) (x : ℝ) : ℝ :=
   ∑ n ∈ dyadic x with n % W x = b % W x,
     ν n * ((∑ i : Fin k, ρ (n + h i) x) - 1)
@@ -114,7 +114,7 @@ theorem two_primes_of_pos {ρ : ℕ → ℝ → ℝ} {ν : ℕ → ℝ} {h : Fin
 /-- **The ratio form implies the difference form.** If the weighted count of prime translates
 exceeds the total weight, the GPY sum is positive. This is the shape the asymptotic evaluation
 delivers: a quotient above `1`. -/
-@[gap212 "lem_ratio_gives_positivity"]
+/- Upstream tags: gap212 "lem_ratio_gives_positivity" -/
 theorem pos_of_ratio_gt_one {ρ : ℕ → ℝ → ℝ} {ν : ℕ → ℝ} {h : Fin k → ℕ} {b : ℕ} {x : ℝ}
     (hgt : (∑ n ∈ dyadic x with n % W x = b % W x, ν n) <
       ∑ n ∈ dyadic x with n % W x = b % W x, ν n * ∑ i : Fin k, ρ (n + h i) x) :
@@ -145,7 +145,7 @@ the region empty: at `I = ∅` it reads `0 < (1 - ε₀) * B_{j,0} = 0`, so no p
 coordinates are below `δ` could belong — and those are exactly the points the downward boxes of
 the tensor construction have to reach. `Gap212.Qgen` carries the same inequality non-strictly, for
 the same reason: there the empty rough product is `1 = x^0`. -/
-@[gap212 "def_retreat_region"]
+/- Upstream tags: gap212 "def_retreat_region" -/
 noncomputable def retreatRegion (p : SupportParams) (k : ℕ) (j : Fin p.n) (ε₀ : ℝ) :
     Set (Fin k → ℝ) :=
   {t | (∀ i, t i ∈ Set.Icc (0 : ℝ) 1) ∧
@@ -154,7 +154,7 @@ noncomputable def retreatRegion (p : SupportParams) (k : ℕ) (j : Fin p.n) (ε�
 
 /-- **The marginal region.** The retreat of the first `k - 1` coordinates against the lower node
 `A_j - ε`, which is the constraint the `J`-form's outer integral carries. -/
-@[gap212 "def_marginal_region"]
+/- Upstream tags: gap212 "def_marginal_region" -/
 def marginalRegion (p : SupportParams) (m : ℕ) (j : Fin p.n) (ε₀ : ℝ) : Set (Fin m → ℝ) :=
   {t | (∑ i, t i) < (1 - ε₀) * (p.A j.succ - p.ε)}
 

@@ -108,7 +108,7 @@ The `1 +` in the denominator keeps the bound finite at `w = 1`; for `w ≥ 2` th
 `(log w)^{-1-ε}` up to the constant `(1 + 1/log 2)^{1+ε}`. It is weaker than the bound
 `exp(-c√(log w))` (`Gap212.Sieve.moebiusPartialSumDecay_of_subexp`) and stronger than `O(1/log w)`
 and `o(1/log w)`, neither of which suffices for the inner-sum asymptotics. -/
-@[gap212 "lem_moebius_partial_sum_decay"]
+/- Upstream tags: gap212 "lem_moebius_partial_sum_decay" -/
 def MoebiusPartialSumDecay : Prop :=
   ∃ ε > (0 : ℝ), ∀ q : ℕ, 1 ≤ q → ∃ C : ℝ, ∀ w : ℝ, 2 ≤ w →
     |moebiusReciprocalBelow q w| ≤ C / (1 + Real.log w) ^ (1 + ε)

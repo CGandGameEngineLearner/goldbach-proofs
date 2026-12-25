@@ -82,7 +82,7 @@ open Finset MeasureTheory
 /-- **`DHL[k,m]`**: every admissible `k`-tuple has infinitely many translates containing at least
 `m` primes. The tuple is presented as a strictly monotone `h : Fin k → ℕ`, so that
 `Finset.image h Finset.univ` is the `k`-element set and its diameter is `h (k-1) - h 0`. -/
-@[gap212 "def_dhl"]
+/- Upstream tags: gap212 "def_dhl" -/
 def DHL (k m : ℕ) : Prop :=
   ∀ h : Fin k → ℕ, StrictMono h → (Finset.image h Finset.univ).Admissible →
     {n : ℕ | m ≤ #{i : Fin k | (n + h i).Prime}}.Infinite

@@ -673,7 +673,7 @@ the partial integral of `F²` over the already-summed coordinates, replaces the 
 main term `(φ(W)/W)^k (log R)^k / W^{...} · ∫_{𝓡 k}F²` up to an aggregate error
 `C · Fmax² · φ(W)^k · log D₀ · (log R)^{k-1} / W^k`.
 -/
-@[pg_tag "bg246" "lem_S1_apply_partial_sum"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_apply_partial_sum" -/
 theorem S1_aggregate (δ θ : ℝ) (hθ : θ ∈ Set.Ioo (0 : ℝ) 1) (hδ : δ ∈ Set.Ioo (0 : ℝ) (θ / 2)) :
     ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℝ, ∀ N : ℕ, N₀ ≤ N →
       ∀ (F : EuclideanSpace ℝ (Fin k) → ℝ), ContDiff ℝ (⊤ : ℕ∞) F → Function.support F ⊆ 𝓡 k →

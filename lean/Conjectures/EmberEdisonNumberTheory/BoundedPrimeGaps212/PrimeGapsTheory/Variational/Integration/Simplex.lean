@@ -375,7 +375,7 @@ theorem dirichlet_scaled (k : ℕ) (a : ℕ) (e : Fin k → ℕ) (s : ℝ) (hs :
 /-- The integral of `(1 - ∑ x_i)^a · ∏ x_i^{e i}` over
 `𝓡 k ⊆ EuclideanSpace ℝ (Fin k)` equals
 `a! · ∏ (e i)! / (k + a + ∑ e i)!`. -/
-@[pg_tag "bg246" "lem_monomial_integration"]
+/- Upstream tags: pg_tag "bg246" "lem_monomial_integration" -/
 theorem dirichlet_integral (k : ℕ) (a : ℕ) (e : Fin k → ℕ) :
     (∫ x in 𝓡 k, (1 - ∑ i, x i) ^ a * ∏ i, (x i) ^ (e i)) =
       (a ! * ∏ i, (e i)! : ℝ) / (k + a + ∑ i, e i)! := by
@@ -492,7 +492,7 @@ end IntegrationFormula
 namespace PrimeGaps
 
 /-- The factorial formula `IsFactorialMoment` for integration over the L² simplex `𝓡 k`. -/
-@[pg_tag "bg246" "lem_integration_formula"]
+/- Upstream tags: pg_tag "bg246" "lem_integration_formula" -/
 theorem lem_integration_formula (k : ℕ) : IsFactorialMoment (fun f ↦ ∫ t in 𝓡 k, f t) maynardG :=
   fun a b ↦ IntegrationFormula.lem_integration_formula_real k a b
 
@@ -507,7 +507,7 @@ namespace PrimeGaps
 /-- For `k ≥ 2` and nonnegative integers
 `a, c`, `∫_{𝓡_{k-1}} (1 − ∑ tᵢ)^a · (∑ tᵢ²)^c dt = a! / (k+a+2c−1)! · G_{c,2}(k − 1)`,
 where the integral is over `𝓡_{k-1} ⊆ EuclideanSpace ℝ (Fin (k-1))`. -/
-@[pg_tag "bg246" "lem_integration_prime"]
+/- Upstream tags: pg_tag "bg246" "lem_integration_prime" -/
 theorem lem_integration_prime (k : ℕ) (hk : 2 ≤ k) (a c : ℕ) :
     (∫ t in 𝓡 (k - 1), (1 - ∑ i, t i) ^ a * (∑ i, (t i) ^ 2) ^ c) =
       (a ! : ℝ) / ((k + a + 2 * c - 1)! : ℝ) * (maynardG c 2 (k - 1) : ℝ) := by

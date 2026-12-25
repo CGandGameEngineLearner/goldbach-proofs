@@ -604,7 +604,7 @@ There is a constant `C > 0` — the `O(1)`, depending only on `H` and the family
 before `N`, `w`, `z` — such that for every large level `N` (`0 < N`, `2 ≤ D_0 N`) and every
 real pair `2 <= w <= z`,
 `|sum_{w <= p <= z} gamma_g(p)(log p)/p - log(z/w)| <= log (D_0 N) + C`. -/
-@[pg_tag "bg246" "slem_gg_log_sum"]
+/- Upstream tags: pg_tag "bg246" "slem_gg_log_sum" -/
 theorem two_sided_estimate (H : Finset ℕ) (γ : ℝ → ℕ → ℝ) (hγ : IsWTrickedFamily H γ) :
     ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, 0 < N → 2 ≤ PrimeGaps.D₀ N → ∀ w z : ℝ, 2 ≤ w → w ≤ z →
         |Δ (γ N) w z| ≤ Real.log (PrimeGaps.D₀ N) + C := by

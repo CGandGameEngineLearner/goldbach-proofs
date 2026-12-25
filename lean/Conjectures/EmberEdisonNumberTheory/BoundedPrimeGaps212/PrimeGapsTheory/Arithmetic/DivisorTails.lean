@@ -33,7 +33,7 @@ open scoped ArithmeticFunction.Moebius ArithmeticFunction.zeta BigOperators ENNR
 /-- The Rankin trick inequality: for non-negative `a`, `Z ≥ 1` and `κ ≥ 0`,
 the finite sum `∑_{1 ≤ n ≤ Z} a(n)` is bounded by `Z^κ ∑_{n ≥ 1} a(n)/n^κ`,
 the inequality being understood in `[0, +∞]`. -/
-@[pg_tag "bg246" "lem_rankin_trick"]
+/- Upstream tags: pg_tag "bg246" "lem_rankin_trick" -/
 theorem rankin_trick_inequality (a : ℕ → ℝ≥0) (Z : ℝ) (κ : ℝ) (hZ : 1 ≤ Z) (hκ : 0 ≤ κ) :
     ((∑ n ∈ Finset.Icc 1 ⌊Z⌋₊, a n : ℝ≥0) : ℝ≥0∞) ≤ (ENNReal.ofReal (Z ^ κ)) *
           ∑' n : ℕ, (a (n + 1) : ℝ≥0∞) / (ENNReal.ofReal ((n + 1 : ℝ) ^ κ)) := by
@@ -74,7 +74,7 @@ $$
     \frac{\mu(r')^2 \, \tau_k(r')}{\phi(r')} \le C(k)\,(\log Z)^k.
 $$
 The sum is taken over `r'` with `1 ≤ r' ≤ Z` (i.e. `r' ∈ Finset.Icc 1 ⌊Z⌋₊`) coprime to `D`. -/
-@[pg_tag "bg246" "lem_truncated_divisor_sum"]
+/- Upstream tags: pg_tag "bg246" "lem_truncated_divisor_sum" -/
 theorem lem_truncated_divisor_sum (k : ℕ) (hk : 0 < k) :
     ∃ C : ℝ, 0 < C ∧ ∀ (D : ℕ), 0 < D → ∀ (Z : ℝ), 2 ≤ Z →
       (∑ r' ∈ {r' ∈ Finset.Icc 1 ⌊Z⌋₊ | Nat.gcd r' D = 1},
@@ -521,7 +521,7 @@ large `N`,
 `|tailSum R (W₀ N)| ≤ C · (log R)^3 / R^{1/2}` for an arbitrary modulus family `W₀`.
 Equivalently, `tailSum R (W₀ N) ≪ (log R)^3 / R^{1/2}`
 as `N → ∞`. -/
-@[pg_tag "bg246" "slem_mertens_W_tail_d"]
+/- Upstream tags: pg_tag "bg246" "slem_mertens_W_tail_d" -/
 theorem tailSum_ll (W₀ : ℕ → ℕ) (θ : ℝ) (δ : ℝ) (hδθ : δ < θ / 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in Filter.atTop,
       |tailSum R (W₀ N)| ≤ C * (Real.log R) ^ 3 / √R := by

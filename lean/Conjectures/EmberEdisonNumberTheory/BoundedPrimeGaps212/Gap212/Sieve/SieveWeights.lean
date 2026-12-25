@@ -98,7 +98,7 @@ The certificate's `F` is fed to `Gap212.GPY.exists_retreat_gap` and the resultin
 `Gap212.GPY.exists_tensorDatum_forms_gap`.
 
 The statement is `Gap212.Sieve.SieveWeights`, at `p = p_⋆` and `k = 45`. -/
-@[gap212 "lem_sieveweights"]
+/- Upstream tags: gap212 "lem_sieveweights" -/
 theorem sieveWeights : SieveWeights := by
   rintro ⟨F, hsymm, hmem, hoff, hIpos, hIlt⟩
   have hn : gap212Params.n = 1 := rfl

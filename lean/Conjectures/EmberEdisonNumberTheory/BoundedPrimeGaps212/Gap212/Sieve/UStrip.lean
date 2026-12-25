@@ -172,7 +172,7 @@ and the region's own non-negativity gives the floor for free.
 See the module docstring for the three departures from the usual display: an arbitrary bound
 `M` in place of the sup norm, the support datum dropped in favour of a bare cutoff `c`, and the
 added `0 ≤ c`, without which the display is false. -/
-@[gap212 "lem_U_strip"]
+/- Upstream tags: gap212 "lem_U_strip" -/
 theorem setIntegral_tensorMarginalHigh_sq_le {c ε₃ M : ℝ} (hc : 0 ≤ c) (hε : 0 ≤ ε₃)
     {cf : Fin L → ℝ} {g : Fin L → Fin (r + 2) → ℝ → ℝ} {α β : Fin L → Fin (r + 2) → ℝ}
     {i : Fin (r + 2)} (hcf : ∀ l, 0 ≤ cf l) (hg : ∀ l s t, 0 ≤ g l s t)

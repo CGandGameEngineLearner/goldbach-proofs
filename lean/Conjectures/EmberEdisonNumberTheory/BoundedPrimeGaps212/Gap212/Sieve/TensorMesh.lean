@@ -750,7 +750,7 @@ for it would make this statement inapplicable to the `F₀` the retreat actually
 `p.n = 1`, `ζ₁ ≤ δ/2` and `κ ≤ 1/2` are **not** hypotheses here. The proof needs
 only `2kζ₁ ≤ κ` from the numerical data and works at the bottom band of any `p`, so this states
 the stronger result, which implies the one-band form a fortiori. -/
-@[gap212 "lem_tensor_gap_transfer"]
+/- Upstream tags: gap212 "lem_tensor_gap_transfer" -/
 theorem exists_tensorDatum_forms_gap {p : SupportParams} {r : ℕ} {ε₀ ζ₁ κ : ℝ}
     (hε₀ : 0 < ε₀) (hε₀' : ε₀ < 1) (hζ₁ : 0 < ζ₁) (hκ : 0 < κ)
     (hmesh : 2 * ((r + 2 : ℕ) : ℝ) * ζ₁ ≤ κ)

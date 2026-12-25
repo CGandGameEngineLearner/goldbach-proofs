@@ -20,7 +20,7 @@ open ArithmeticFunction
 
 namespace PrimeGaps
 
-@[pg_tag "bg246" "lem_lambda_max_bound"]
+/- Upstream tags: pg_tag "bg246" "lem_lambda_max_bound" -/
 theorem max_yToL_le_const_mul_max_y_mul_log_pow {k R W : ℕ} {y : (Fin k → ℕ) →₀ ℝ}
     (hy : y.HasPermissibleSupport R W) (hR : 2 ≤ R) :
     (yToL y).maxRealAbs ≤ rexp (1 + 3 * k) * y.maxRealAbs * Real.log R ^ k := by

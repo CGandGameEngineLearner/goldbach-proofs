@@ -28,7 +28,7 @@ open GPYSieveS1 PrimeGaps.LemS1RestrictSij in
 with `i ≠ j` is coprime to the `W`-trick modulus `W`. The entry divides `boldB u s j`, which
 divides some `d j` whose product is coprime to `W`.
 -/
-@[pg_tag "bg246" "lem_S1_sij_coprime_to_W"]
+/- Upstream tags: pg_tag "bg246" "lem_S1_sij_coprime_to_W" -/
 theorem lem_S1_sij_coprime_to_W {k : ℕ} (R : ℝ) (W : ℕ) (lam : (Fin k → ℕ) →₀ ℝ)
     (hlam : lam.HasPermissibleSupport ⌊R⌋₊ W)
     (u : Fin k → ℕ) (s : Fin k → Fin k → ℕ)

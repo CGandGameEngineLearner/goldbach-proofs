@@ -349,7 +349,7 @@ Definitions 1–3, the singular series satisfies $\mathfrak{S}(\gamma) =
 form: there are absolute constants $C > 0$ and $D_* \ge 2$ so that whenever
 $D₀ = \log\log\log N \ge D_*$ one has
 $\left|\mathfrak{S}(\gamma)/(\phi(W)/W) - 1\right| \le C/D₀$. -/
-@[pg_tag "bg246" "lem_S2m_singular_series"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_singular_series" -/
 theorem lem_S2m_singular_series : ∃ C : ℝ, ∃ D_star : ℝ, 0 < C ∧ 2 ≤ D_star ∧
       ∀ N : ℕ, D_star ≤ D₀ N →
         |PrimeGaps.singularSeries (gammaPrime (W N)) / ((Nat.totient (W N) : ℝ) / (W N : ℝ)) - 1| ≤
@@ -778,7 +778,7 @@ theorem singularSeries_γ_g_eq_totient_mul_tail (N : ℕ) (hN : 2 < D₀ N) :
 `SieveDatum`'s `γ` field satisfies `𝔖((maynardSieveDatum N hN hD).γ) = (φ(W)/W)(1 + O(1/D₀))`.
 Concretely, there exist `C > 0` and `x₀` such that for all `N ≥ x₀` the error of the singular
 product compared to `φ(W)/W` is at most `C (φ(W)/W) / D₀ N`. -/
-@[pg_tag "bg246" "slem_gg_singular_series"]
+/- Upstream tags: pg_tag "bg246" "slem_gg_singular_series" -/
 theorem singularSeries_maynardSieveDatum_γ_asymptotic : ∃ C > 0, ∃ x₀ : ℝ, ∀ N : ℕ, x₀ ≤ N →
       ∀ (hN : 0 < N) (hD : 2 ≤ PrimeGaps.D₀ N),
       |PrimeGaps.singularSeries ((maynardSieveDatum N hN hD).γ) -

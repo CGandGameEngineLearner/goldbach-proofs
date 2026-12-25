@@ -35,7 +35,7 @@ open Finset
 
 /-- **The level of a band pair**, `ω(j,j') = (A_j + A_{j'})/2 - 1/4`. It is the exponent placing a
 modulus generated at `(j,j')` inside `[1, x^{1/2 + 2ω}]`. -/
-@[gap212 "def_omega_max"]
+/- Upstream tags: gap212 "def_omega_max" -/
 noncomputable def omegaMax (p : SupportParams) (j j' : Fin p.n) : ℝ :=
   (p.A j.succ + p.A j'.succ) / 2 - 1 / 4
 
@@ -61,7 +61,7 @@ theorem discrepancy_numerator_additive (f g : ℕ → ℝ → ℂ) (x : ℝ) (a 
 /-- **No prime obstructs `H₄₅`, for the small primes.** For each prime the reductions of the 45
 elements omit a class; `Gap212.admissible_H45` is the finite verification, and for `p ≤ 43` that
 verification is the content, since the pigeonhole bound does not reach those primes. -/
-@[gap212 "lem_h45_small_primes"]
+/- Upstream tags: gap212 "lem_h45_small_primes" -/
 theorem h45_small_primes {p : ℕ} (hp : p.Prime) :
     ∃ a < p, ∀ h ∈ H45, ¬ (h ≡ a [MOD p]) :=
   Gap212.admissible_H45.exists_lt_forall_not_modEq hp
@@ -69,7 +69,7 @@ theorem h45_small_primes {p : ℕ} (hp : p.Prime) :
 /-- **No prime above 45 obstructs `H₄₅`.** Its image modulo `p` has at most `#H₄₅ = 45` elements,
 so for `p > 45` some residue class is missed. This is pigeonhole and needs no computation, which is
 why the finite check only has to run over the primes up to 43. -/
-@[gap212 "lem_h45_large_primes"]
+/- Upstream tags: gap212 "lem_h45_large_primes" -/
 theorem h45_large_primes {p : ℕ} (hp : H45.card < p) :
     ∃ a < p, ∀ h ∈ H45, h % p ≠ a :=
   Finset.exists_lt_forall_mod_ne_of_card_lt hp

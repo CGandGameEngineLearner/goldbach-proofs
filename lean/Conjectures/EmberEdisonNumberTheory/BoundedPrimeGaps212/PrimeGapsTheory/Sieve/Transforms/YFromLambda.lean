@@ -38,7 +38,7 @@ theorem coord_squarefree {k : ℕ} (e : Fin k → ℕ) (hsq : Squarefree (∏ i,
 /-- Applying the `y` -from-`λ` transform `lToY` to the `F` -derived `λ` -weight `l₀` recovers the
 `F` -derived `y` -weight `y₀`; this holds precisely because `y₀` is supported on squarefree
 tuples. -/
-@[pg_tag "bg246" "lem_y_from_lambda_0"]
+/- Upstream tags: pg_tag "bg246" "lem_y_from_lambda_0" -/
 theorem lem_y_from_lambda_0 {k W : ℕ} {R : ℝ} (F : EuclideanSpace ℝ (Fin k) → ℝ) :
     PrimeGaps.lToY (PrimeGaps.l₀ R W F) = PrimeGaps.y₀ R W F := by
   ext r
@@ -202,7 +202,7 @@ change of variables `y` applied to the sieve weight
 `l₀ = PrimeGaps.l₀ R W (F ∘ WithLp.toLp 2)` returns the values of `F` sampled at the
 lattice points `WithLp.toLp 2 (log r_1 / log R,..., log r_k / log R)` on the squarefree
 tuples coprime to `W`, and `0` elsewhere. -/
-@[pg_tag "bg246" "lem_smooth_y"]
+/- Upstream tags: pg_tag "bg246" "lem_smooth_y" -/
 theorem y_from_lambda
     {k W : ℕ} {R : ℝ} (F : EuclideanSpace ℝ (Fin k) → ℝ)
     (hk : 2 ≤ k) (hR : 0 < R)
@@ -332,7 +332,7 @@ smoothness (`C^∞`) regularity of `F` assumed in the problem. * `hFsupp` record
 supported on the simplex `R_k ⊆ [0,1]^k`. * `hR: 1 < R` records that in the
 intended large-`N` regime the truncation level `R > 1`, so `log R > 0` (in particular
 `log R ≠ 0`, making the sampling points `log r_i / log R` well-behaved). -/
-@[pg_tag "bg246" "rmk_smooth_y"]
+/- Upstream tags: pg_tag "bg246" "rmk_smooth_y" -/
 theorem rmk_smooth_y
     {k : ℕ}
     (R : ℝ) (W : ℕ) (hR : 1 < R)

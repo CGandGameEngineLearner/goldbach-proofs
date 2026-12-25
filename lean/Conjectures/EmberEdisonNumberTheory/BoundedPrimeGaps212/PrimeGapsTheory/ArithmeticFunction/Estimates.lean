@@ -41,7 +41,7 @@ open ArithmeticFunction zeta Moebius Nat
 
 namespace Nat
 
-@[pg_tag "bg246" "lem_euler_product_mu_over_d"]
+/- Upstream tags: pg_tag "bg246" "lem_euler_product_mu_over_d" -/
 theorem totient_div_self_eq_prod {α : Type*} [Field α] [CharZero α]
     {n : ℕ} (hn : n ≠ 0) : (φ n / n : α) = ∏ p ∈ n.primeFactors, (1 - (p : α)⁻¹) := by
   simpa [div_eq_iff (Nat.cast_ne_zero.mpr hn : (n : α) ≠ 0), mul_comm] using
@@ -131,7 +131,7 @@ end summability
 
 namespace ArithmeticFunction
 
-@[pg_tag "bg246" "lem_euler_product_mu_over_d"]
+/- Upstream tags: pg_tag "bg246" "lem_euler_product_mu_over_d" -/
 theorem sum_moebius_div_self {α : Type*} [Field α] [CharZero α] {n : ℕ} :
     ∑ d ∈ n.divisors, (μ d / d : α) = φ n / n := by
   obtain rfl | hn := eq_or_ne n 0
@@ -149,7 +149,7 @@ theorem sum_moebius_div_self {α : Type*} [Field α] [CharZero α] {n : ℕ} :
   rw [hid, ← mul_assoc, moebius_mul_coe_zeta, one_mul]
   simp
 
-@[pg_tag "bg246" "lem_phi_lower_sf"]
+/- Upstream tags: pg_tag "bg246" "lem_phi_lower_sf" -/
 theorem le_tau₂_mul_totient {n : ℕ} : n ≤ τ₂ n * φ n := by
   rw [pow_two, mul_zeta_apply, sum_mul]
   nth_rw 1 [← sum_totient n]
@@ -158,13 +158,13 @@ theorem le_tau₂_mul_totient {n : ℕ} : n ≤ τ₂ n * φ n := by
   rw [zeta_apply_ne (ne_zero_of_dvd_ne_zero hn hdvd), one_mul]
   exact le_of_dvd (totient_pos.mpr (pos_of_ne_zero hn)) (totient_dvd_of_dvd hdvd)
 
-@[pg_tag "bg246" "lem_phi_lower_sf"]
+/- Upstream tags: pg_tag "bg246" "lem_phi_lower_sf" -/
 theorem div_tau₂_le_totient {α : Type*} [Field α] [CharZero α] [LinearOrder α]
     [IsStrictOrderedRing α] {n : ℕ} : (n / τ₂ n : α) ≤ φ n :=
   div_le_of_le_mul₀ (τ₂ n).cast_nonneg (φ n).cast_nonneg <|
     mod_cast le_tau₂_mul_totient.trans_eq (mul_comm ..)
 
-@[pg_tag "bg246" "lem_n_over_phi_expansion"]
+/- Upstream tags: pg_tag "bg246" "lem_n_over_phi_expansion" -/
 theorem sum_moebius_sq_div_totient {α : Type*} [Field α] [CharZero α] {n : ℕ} :
     ∑ e ∈ n.divisors, (μ e ^ 2 / φ e : α) = n / φ n := by
   suffices (((μ : ArithmeticFunction ℚ).ppow 2).pdiv totient * ζ : ArithmeticFunction ℚ) =
@@ -185,12 +185,12 @@ theorem sum_moebius_sq_div_totient {α : Type*} [Field α] [CharZero α] {n : �
   simp [hp, totient_prime, moebius_apply_prime, hp.one_le]
   grind [Nat.Prime.one_lt, Nat.one_lt_cast]
 
-@[pg_tag "bg246" "lem_n_over_phi_expansion"]
+/- Upstream tags: pg_tag "bg246" "lem_n_over_phi_expansion" -/
 theorem sum_squarefree_totient_inv {α : Type*} [Field α] [CharZero α] {n : ℕ} :
     ∑ e ∈ n.divisors with Squarefree e, (φ e : α)⁻¹ = n / φ n := by
   simp [sum_filter_squarefree, ← div_eq_mul_inv, sum_moebius_sq_div_totient]
 
-@[pg_tag "bg246" "lem_n_over_phi_expansion"]
+/- Upstream tags: pg_tag "bg246" "lem_n_over_phi_expansion" -/
 theorem sum_totient_inv {α : Type*} [Field α] [CharZero α] {n : ℕ} (hn : Squarefree n) :
     ∑ e ∈ n.divisors, (φ e : α)⁻¹ = n / φ n :=
   Nat.divisors_filter_squarefree_of_squarefree hn ▸ sum_squarefree_totient_inv
@@ -243,7 +243,7 @@ theorem tsum_one_div_sub_one_mul_rpow_le {σ : ℝ} (hσ : 0 < σ) :
   grw [tsum_prime_rpow_le_log_re_riemannZeta (by simpa), h₅,
     log_re_riemannZeta_le_log_sub_log_sub_one (by simpa), add_sub_cancel_left]
 
-@[pg_tag "bg246" "lem_mertens_tau_k"]
+/- Upstream tags: pg_tag "bg246" "lem_mertens_tau_k" -/
 theorem sum_moebius_sq_mul_tau_div_totient_le (k : ℕ) {z : ℕ} (hz : 2 ≤ z) :
     ∑ u ∈ range (z + 1), (μ u ^ 2 * τ k u / φ u : ℝ) ≤ rexp (1 + 3 * k) * .log z ^ k := by
   set κ := (1 + .log z : ℝ)⁻¹ with hκd

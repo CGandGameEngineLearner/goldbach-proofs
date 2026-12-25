@@ -60,7 +60,7 @@ variable {p : SupportParams}
 
 /-- **Iterating the step condition.** `B_{j,m+1} ≤ B_{j,m} + δ` compounds: raising the index by `d`
 raises the cap by at most `d·δ`. Requires `1 ≤ r`, which is where `B` is constrained. -/
-@[gap212 "lem_brow_step"]
+/- Upstream tags: gap212 "lem_brow_step" -/
 theorem B_step_iterate (j : Fin p.n) {r : ℕ} (hr : 1 ≤ r) (d : ℕ) :
     p.B j (r + d) ≤ p.B j r + d * p.δ := by
   induction d with

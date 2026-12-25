@@ -30,7 +30,7 @@ namespace PrimeGaps
 permissible support (positive, squarefree, pairwise-coprime coordinates), the sum of
 `λ(d) λ(e) / ∏ᵢ φ([dᵢ, eᵢ])` equals the sum, weighted by `∏ᵢ g(uᵢ)` over common divisors `u`,
 of `λ(d) λ(e) / ∏ᵢ φ(dᵢ) φ(eᵢ)`, under the shared cross-coprimality-and-`d m = e m = 1` guard. -/
-@[pg_tag "bg246" "lem_S2m_decouple_phi_lcm"]
+/- Upstream tags: pg_tag "bg246" "lem_S2m_decouple_phi_lcm" -/
 theorem lem_S2m_decouple_phi_lcm {k : ℕ} (m : Fin k)
     (D : Finset (Fin k → ℕ)) (lam : (Fin k → ℕ) → ℝ)
     (hsupp : ∀ t, lam t ≠ 0 →
