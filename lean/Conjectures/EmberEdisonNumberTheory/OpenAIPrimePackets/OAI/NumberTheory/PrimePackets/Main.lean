@@ -1,0 +1,5 @@
+import Conjectures.EmberEdisonNumberTheory.OpenAIPrimePackets.OAI.NumberTheory.PrimePackets.AdelicFinal
+import Conjectures.EmberEdisonNumberTheory.OpenAIPrimePackets.OAI.NumberTheory.PrimePackets.FrobeniusSurjective
+import Conjectures.EmberEdisonNumberTheory.OpenAIPrimePackets.OAI.NumberTheory.PrimePackets.MonomialSeries
+import Conjectures.EmberEdisonNumberTheory.OpenAIPrimePackets.OAI.NumberTheory.PrimePackets.RationalLattices
+import Conjectures.EmberEdisonNumberTheory.OpenAIPrimePackets.OAI.NumberTheory.PrimePackets.RayRealization
