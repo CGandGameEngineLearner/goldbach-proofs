@@ -17559,8 +17559,8 @@
         "Conjectures.Goldbach.GmUnsmoothPsiAp"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorBlanketGrhAdaptiveTail",
       "file": "lean/Conjectures/Goldbach/BmorBlanketGrhAdaptiveTail.lean",
+      "module": "Conjectures.Goldbach.BmorBlanketGrhAdaptiveTail",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17581,8 +17581,360 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorBlanketUncoveredCellEndpoints",
       "file": "lean/Conjectures/Goldbach/BmorBlanketUncoveredCellEndpoints.lean",
+      "module": "Conjectures.Goldbach.BmorBlanketUncoveredCellEndpoints",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-0-lower",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨0, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      ((t : ℝ) - η) * Θ N ≤ (total : ℝ)",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 0 项（α 筛指示）的实际素数总和至少为 (14036356315/10⁹−η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 0 (α-sifted indicator) is at least (14036356315/10⁹−η)Θ(N)."
+      },
+      "brief": {
+        "zh": "在互素反射素数集直接计筛后补数，保留等于筛限的素因子。",
+        "en": "Count sifted complements on the coprime reflected prime set, keeping equality at the cutoff."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm0Lower",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm0Lower.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-1-lower",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨1, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      ((t : ℝ) - η) * Θ N ≤ (total : ℝ)",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 1 项（β 筛指示）的实际素数总和至少为 (6876221295/10⁹−η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 1 (β-sifted indicator) is at least (6876221295/10⁹−η)Θ(N)."
+      },
+      "brief": {
+        "zh": "在互素反射素数集直接计筛后补数，保留等于筛限的素因子。",
+        "en": "Count sifted complements on the coprime reflected prime set, keeping equality at the cutoff."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm1Lower",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm1Lower.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-10-upper",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨10, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      (total : ℝ) ≤ ((t : ℝ) + η) * Θ N",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 10 项（σ≤p<q，pq²<N，余商严格过 q）的实际素数总和至多为 (768224705/10⁹+η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 10 (σ≤p<q, pq²<N with quotient sifted strictly above q) is at most (768224705/10⁹+η)Θ(N)."
+      },
+      "brief": {
+        "zh": "利用 m<N 将余商化为 1 或素数，仍保留 pq²<N 和原余商筛限。",
+        "en": "Use m<N to reduce the quotient to one or a prime while retaining pq²<N and the exact quotient cutoff."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm10Upper",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm10Upper.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-11-upper",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨11, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      (total : ℝ) ≤ ((t : ℝ) + η) * Θ N",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 11 项（p∈[α,d)、q≥d，pq²<N，余商严格过 q）的实际素数总和至多为 (4258787679/10⁹+η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 11 (p in [α,d), q≥d, pq²<N with quotient sifted strictly above q) is at most (4258787679/10⁹+η)Θ(N)."
+      },
+      "brief": {
+        "zh": "利用 m<N 将余商化为 1 或素数，仍保留 pq²<N 和原余商筛限。",
+        "en": "Use m<N to reduce the quotient to one or a prime while retaining pq²<N and the exact quotient cutoff."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm11Upper",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm11Upper.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-12-upper",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨12, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      (total : ℝ) ≤ ((t : ℝ) + η) * Θ N",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 12 项（p∈[β,σ)、q≥σ，pq²<N，余商过 √(N/(pq))（含等号））的实际素数总和至多为 (3140669227/10⁹+η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 12 (p in [β,σ), q≥σ, pq²<N with quotient sifted at √(N/(pq)) inclusively) is at most (3140669227/10⁹+η)Θ(N)."
+      },
+      "brief": {
+        "zh": "利用 m<N 将余商化为 1 或素数，仍保留 pq²<N 和原余商筛限。",
+        "en": "Use m<N to reduce the quotient to one or a prime while retaining pq²<N and the exact quotient cutoff."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm12Upper",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm12Upper.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-13-upper",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨13, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      (total : ℝ) ≤ ((t : ℝ) + η) * Θ N",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 13 项（α≤p<q<r<s<β，余商严格过 q）的实际素数总和至多为 (255300929/10⁹+η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 13 (α≤p<q<r<s<β with quotient sifted strictly above q) is at most (255300929/10⁹+η)Θ(N)."
+      },
+      "brief": {
+        "zh": "固定递增四元组，余商只排除不超过第二个素数 q 的因子。",
+        "en": "Fix the increasing quadruple and sieve its quotient strictly above the second prime q."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm13Upper",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm13Upper.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-14-upper",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨14, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      (total : ℝ) ≤ ((t : ℝ) + η) * Θ N",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 14 项（α≤p<q<r<β≤s<σ，余商严格过 q）的实际素数总和至多为 (479529321/10⁹+η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 14 (α≤p<q<r<β≤s<σ with quotient sifted strictly above q) is at most (479529321/10⁹+η)Θ(N)."
+      },
+      "brief": {
+        "zh": "固定递增四元组，余商只排除不超过第二个素数 q 的因子。",
+        "en": "Fix the increasing quadruple and sieve its quotient strictly above the second prime q."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm14Upper",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm14Upper.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-2-upper",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨2, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      (total : ℝ) ≤ ((t : ℝ) + η) * Θ N",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 2 项（单标记 [α,a)）的实际素数总和至多为 (12534831573/10⁹+η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 2 (single mark in [α,a)) is at most (12534831573/10⁹+η)Θ(N)."
+      },
+      "brief": {
+        "zh": "把余商 α 筛换为整补数 α 筛，按不同素因子在半开区间的标记重排。",
+        "en": "Replace the quotient α-sift by the whole-complement α-sift and reindex distinct marks in the half-open band."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm2Upper",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm2Upper.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-3-upper",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨3, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      (total : ℝ) ≤ ((t : ℝ) + η) * Θ N",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 3 项（单标记 [a,b)）的实际素数总和至多为 (3512079689/10⁹+η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 3 (single mark in [a,b)) is at most (3512079689/10⁹+η)Θ(N)."
+      },
+      "brief": {
+        "zh": "把余商 α 筛换为整补数 α 筛，按不同素因子在半开区间的标记重排。",
+        "en": "Replace the quotient α-sift by the whole-complement α-sift and reindex distinct marks in the half-open band."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm3Upper",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm3Upper.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-4-upper",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨4, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      (total : ℝ) ≤ ((t : ℝ) + η) * Θ N",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 4 项（单标记 [b,c)）的实际素数总和至多为 (256983796/10⁹+η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 4 (single mark in [b,c)) is at most (256983796/10⁹+η)Θ(N)."
+      },
+      "brief": {
+        "zh": "把余商 α 筛换为整补数 α 筛，按不同素因子在半开区间的标记重排。",
+        "en": "Replace the quotient α-sift by the whole-complement α-sift and reindex distinct marks in the half-open band."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm4Upper",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm4Upper.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-5-upper",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨5, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      (total : ℝ) ≤ ((t : ℝ) + η) * Θ N",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 5 项（单标记 [c,d)）的实际素数总和至多为 (4239500250/10⁹+η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 5 (single mark in [c,d)) is at most (4239500250/10⁹+η)Θ(N)."
+      },
+      "brief": {
+        "zh": "把余商 α 筛换为整补数 α 筛，按不同素因子在半开区间的标记重排。",
+        "en": "Replace the quotient α-sift by the whole-complement α-sift and reindex distinct marks in the half-open band."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm5Upper",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm5Upper.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-6-upper",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨6, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      (total : ℝ) ≤ ((t : ℝ) + η) * Θ N",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 6 项（单标记 [a,σ)）的实际素数总和至多为 (4083075582/10⁹+η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 6 (single mark in [a,σ)) is at most (4083075582/10⁹+η)Θ(N)."
+      },
+      "brief": {
+        "zh": "把余商 α 筛换为整补数 α 筛，按不同素因子在半开区间的标记重排。",
+        "en": "Replace the quotient α-sift by the whole-complement α-sift and reindex distinct marks in the half-open band."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm6Upper",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm6Upper.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-7-lower",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨7, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      ((t : ℝ) - η) * Θ N ≤ (total : ℝ)",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 7 项（α≤p<q<β，余商 α 筛）的实际素数总和至少为 (3096721005/10⁹−η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 7 (α≤p<q<β with α-sifted quotient) is at least (3096721005/10⁹−η)Θ(N)."
+      },
+      "brief": {
+        "zh": "先保留整补数 α 筛，再按严格排序或不交区间计不同素因子对。",
+        "en": "Keep the whole-complement α-sift and count distinct pairs using strict order or disjoint bands."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm7Lower",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm7Lower.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-8-lower",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨8, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      ((t : ℝ) - η) * Θ N ≤ (total : ℝ)",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 8 项（p∈[α,β)、q∈[β,a)，余商 α 筛）的实际素数总和至少为 (1995623481/10⁹−η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 8 (p in [α,β), q in [β,a) with α-sifted quotient) is at least (1995623481/10⁹−η)Θ(N)."
+      },
+      "brief": {
+        "zh": "先保留整补数 α 筛，再按严格排序或不交区间计不同素因子对。",
+        "en": "Keep the whole-complement α-sift and count distinct pairs using strict order or disjoint bands."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm8Lower",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm8Lower.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-term-9-lower",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N →\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let i : Fin 15 := ⟨9, by decide⟩\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      ((t : ℝ) - η) * Θ N ≤ (total : ℝ)",
+      "plain_statement": {
+        "zh": "对任意 η>0 及充分大偶数 N，修正 Pair B 第 9 项（p∈[α,β)、q∈[a,σ)，余商 α 筛）的实际素数总和至少为 (1820534256/10⁹−η)Θ(N)。",
+        "en": "For every η>0 and sufficiently large even N, the actual prime sum in corrected Pair B term 9 (p in [α,β), q in [a,σ) with α-sifted quotient) is at least (1820534256/10⁹−η)Θ(N)."
+      },
+      "brief": {
+        "zh": "先保留整补数 α 筛，再按严格排序或不交区间计不同素因子对。",
+        "en": "Keep the whole-complement α-sift and count distinct pairs using strict order or disjoint bands."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "correlation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbTerm9Lower",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbTerm9Lower.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buchstab-pairb-uniform-threshold",
+      "statement": "by\n  classical\n  exact\n    let C2 : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1) ^ 2 else 1\n    let Θ : ℕ → ℝ := fun N =>\n      (C2 * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)) *\n        (N : ℝ) / (Real.log (N : ℝ)) ^ 2\n    let terms : List ℚ := [\n        14036356315, 6876221295, 12534831573, 3512079689, 256983796,\n        4239500250, 4083075582, 3096721005, 1995623481, 1820534256,\n        768224705, 4258787679, 3140669227, 255300929, 479529321]\n    let bound := fun (η : ℝ) (N : ℕ) (i : Fin 15) =>\n      let z (t : ℚ) : ℝ := (N : ℝ) ^ (t : ℝ)\n      let sift (u : ℝ) (m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u ≤ (p : ℝ)\n      let siftStrict (u m : ℕ) := ∀ p : ℕ, p.Prime → p ∣ m → u < p\n      let α := z (2 / 25)\n      let β := z (5 / 32)\n      let σ := z (13 / 50)\n      let a := (N : ℝ) ^ ((25 : ℝ) / 128)\n      let b := (N : ℝ) ^ ((1 : ℝ) / 4)\n      let c := (N : ℝ) ^ ((57 : ℝ) / 224)\n      let d := (N : ℝ) ^ ((1 : ℝ) / 3)\n      let term (i : Fin 15) (m : ℕ) : ℕ :=\n        let P := m.primeFactors\n        let countOne (lo hi : ℝ) :=\n          (P.filter fun p : ℕ => lo ≤ (p : ℝ) ∧ (p : ℝ) < hi ∧ sift α (m / p)).card\n        let countPairs (f : ℕ → ℕ → Prop) := ((P ×ˢ P).filter fun (p, q) => f p q).card\n        let countQuads (f : ℕ → ℕ → ℕ → ℕ → Prop) :=\n          (((P ×ˢ P) ×ˢ (P ×ˢ P)).filter fun ((p, q), (r, s)) => f p q r s).card\n        let siftPair (p q : ℕ) := sift α (m / (p * q))\n        let siftPairStrict (p q : ℕ) := siftStrict q (m / (p * q))\n        let siftQuad (p q r s : ℕ) := siftStrict q (m / (p * q * r * s))\n        match i.val with\n        | 0 => if sift α m then 1 else 0\n        | 1 => if sift β m then 1 else 0\n        | 2 => countOne α a\n        | 3 => countOne a b\n        | 4 => countOne b c\n        | 5 => countOne c d\n        | 6 => countOne a σ\n        | 7 => countPairs fun p q => α ≤ (p : ℝ) ∧ p < q ∧ (q : ℝ) < β ∧ siftPair p q\n        | 8 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ β ≤ (q : ℝ) ∧\n            (q : ℝ) < a ∧ siftPair p q\n        | 9 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < β ∧ a ≤ (q : ℝ) ∧\n            (q : ℝ) < σ ∧ siftPair p q\n        | 10 => countPairs fun p q => σ ≤ (p : ℝ) ∧ p < q ∧ p * q ^ 2 < N ∧ siftPairStrict p q\n        | 11 => countPairs fun p q => α ≤ (p : ℝ) ∧ (p : ℝ) < d ∧ d ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ siftPairStrict p q\n        | 12 => countPairs fun p q => β ≤ (p : ℝ) ∧ (p : ℝ) < σ ∧ σ ≤ (q : ℝ) ∧\n            p * q ^ 2 < N ∧ sift (Real.sqrt ((N : ℝ) / ((p : ℝ) * (q : ℝ)))) (m / (p * q))\n        | 13 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ r < s ∧\n            (s : ℝ) < β ∧ siftQuad p q r s\n        | 14 => countQuads fun p q r s => α ≤ (p : ℝ) ∧ p < q ∧ q < r ∧ (r : ℝ) < β ∧\n            β ≤ (s : ℝ) ∧ (s : ℝ) < σ ∧ siftQuad p q r s\n        | _ => 0\n      let P := (Finset.range N).filter (fun p => p.Prime ∧ Nat.Coprime (N - p) N)\n      let total : ℕ := ∑ p ∈ P, term i (N - p)\n      let t : ℚ := terms.getD i.val 0 / 1000000000\n      if i.val ∈ ([0, 1, 7, 8, 9] : List ℕ) then\n        ((t : ℝ) - η) * Θ N ≤ (total : ℝ)\n      else (total : ℝ) ≤ ((t : ℝ) + η) * Θ N\n    (∀ i : Fin 15, ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → bound η N i) →\n      ∀ η : ℝ, 0 < η → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∀ i : Fin 15, bound η N i",
+      "plain_statement": {
+        "zh": "若修正 Pair B 各项对任意正误差分别最终成立，则同一误差可取一个对全部十五项有效的偶数输入起点。",
+        "en": "If every corrected Pair B estimate eventually holds for each positive tolerance, one threshold works for all fifteen estimates on even inputs."
+      },
+      "brief": {
+        "zh": "固定 η 后选择各项起点，取 Fin 15 上的最大值；不需要再分割 η。",
+        "en": "Fix η, choose a threshold for each index and take their finite maximum without dividing η."
+      },
+      "source": "https://github.com/Visio-Vanitas/buchstab-switching/blob/bd6b2eeb802459cd7be6f2c1a357faed43134ae9/1%2Ba/OnePlusA/External/Premises.lean#L44-L63",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "foundation",
+      "role": "conditional",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BuchstabPairbUniformThreshold",
+      "file": "lean/Conjectures/Goldbach/BuchstabPairbUniformThreshold.lean",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -23446,8 +23798,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.LiLiuComplexCompressionRankBridge",
       "file": "lean/Conjectures/Goldbach/LiLiuComplexCompressionRankBridge.lean",
+      "module": "Conjectures.Goldbach.LiLiuComplexCompressionRankBridge",
       "route_source": "li-liu-spectral"
     },
     {
@@ -23583,8 +23935,8 @@
         "Conjectures.Goldbach.LiLiuMissOperatorUniquenessRankInvariance"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.LiLiuMissFiniteKernelPositiveCompression",
       "file": "lean/Conjectures/Goldbach/LiLiuMissFiniteKernelPositiveCompression.lean",
+      "module": "Conjectures.Goldbach.LiLiuMissFiniteKernelPositiveCompression",
       "route_source": "li-liu-spectral"
     },
     {
@@ -27012,8 +27364,8 @@
       "role": "target",
       "module": "Conjectures.Goldbach.PacketLongWheelExcess",
       "file": "lean/Conjectures/Goldbach/PacketLongWheelExcess.lean",
-      "route_source": "minor-truncation",
-      "reductions": true
+      "reductions": true,
+      "route_source": "minor-truncation"
     },
     {
       "id": "L-goldbach-packet-mangoldt-masked-error",
@@ -30743,8 +31095,8 @@
         "Conjectures.Goldbach.RoughOddPositiveTailCap"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughJointGrossSevenFloor3949",
       "file": "lean/Conjectures/Goldbach/RoughJointGrossSevenFloor3949.lean",
+      "module": "Conjectures.Goldbach.RoughJointGrossSevenFloor3949",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30767,8 +31119,8 @@
         "Conjectures.Goldbach.RoughJointChargeFibers"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughJointTwoChargeFibresAssembly",
       "file": "lean/Conjectures/Goldbach/RoughJointTwoChargeFibresAssembly.lean",
+      "module": "Conjectures.Goldbach.RoughJointTwoChargeFibresAssembly",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30876,8 +31228,8 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixDensePrimeCutCore",
       "file": "lean/Conjectures/Goldbach/SixthPrefixDensePrimeCutCore.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixDensePrimeCutCore",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30898,8 +31250,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixPrimeCutNormalization",
       "file": "lean/Conjectures/Goldbach/SixthPrefixPrimeCutNormalization.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixPrimeCutNormalization",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30922,8 +31274,8 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixSparseOrObstructed",
       "file": "lean/Conjectures/Goldbach/SixthPrefixSparseOrObstructed.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixSparseOrObstructed",
       "route_source": "rough-fifth-parity"
     },
     {
