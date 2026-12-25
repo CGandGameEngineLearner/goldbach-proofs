@@ -1,0 +1,76 @@
+import Conjectures.Cuts.Refuted96fcf66a0be35d0dd3084a1.Verifier
+
+namespace Cut43295
+
+set_option maxHeartbeats 24000000 in
+def part068to11228 : Span 11217 11228 := (Span.start 11217).step [
+  823,6949,704453,29,409,0,0,1049,0,61,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11251 : Span 11217 11251 := part068to11228.step [
+  1051,0,33619427,0,67,229,9148589,4373,11549,29033,137,0,359,263,12001511,4211,67,313,101,11,81706193,101,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11282 : Span 11217 11282 := part068to11251.step [
+  309539,1811,29,47,29,11,229,1243337,558587,61,67,19,67,40213,617,8689,409,87083,607,139,0,0,367,37,
+  7,103,11,9857971,11,251,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11295 : Span 11217 11295 := part068to11282.step [
+  3373109,42859,789511,887,23,4523,233,23260361,0,0,8461,0,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11303 : Span 11217 11303 := part068to11295.step [
+  131071,4649,5717,0,269,3083,0,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11314 : Span 11217 11314 := part068to11303.step [
+  46771,0,3548723,23,92311,14051,409,103,0,139,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11362 : Span 11217 11362 := part068to11314.step [
+  853,887,37,246809,4987,1039,9110713,50821,7897961,137,0,1153,11,21017,196291,189401,47,939439,55937513,127,373,1229,137,7621,
+  11,11,2059573,0,3613,71,31,57586787,67,821,349,53,23,0,3457,137,4143599,53171,7237,229,107,24043,857,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11383 : Span 11217 11383 := part068to11362.step [
+  29,0,761,8731,0,1126343,173,37,4561,101,3767,37,371341,691,23,67,11,0,19,31,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11390 : Span 11217 11390 := part068to11383.step [
+  181409,0,1451,0,127,91221101,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11411 : Span 11217 11411 := part068to11390.step [
+  59,239,919,0,917549,0,2351,0,569,245477,279121,199,691,28663787,27961,29,29,47,573647,1109,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11422 : Span 11217 11422 := part068to11411.step [
+  1091,0,0,7591,769,6011,96337,313,3313,139021,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11426 : Span 11217 11426 := part068to11422.step [
+  0,0,271,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11440 : Span 11217 11440 := part068to11426.step [
+  23,17249569,66698473,19,613,191,1031,31,3863,197,0,517981,0,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11479 : Span 11217 11479 := part068to11440.step [
+  15809,107,13367,47,8419,23,139,11,643,13,0,8527543,11,83,59,101,7,0,977,64123,487,3001,153607,907,
+  3461,557,79,509389,439,1759,1117,43177,61,139,19,0,23,463,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11489 : Span 11217 11489 := part068to11479.step [
+  15289,85469,26573,3089,37,10771,0,445573,0,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068to11511 : Span 11217 11511 := part068to11489.step [
+  131,1174099,47,3511,757,78311,0,191,0,1226083,7,1237,839,139,6317,67,327289,29,47,31,0,0] (by decide +kernel)
+
+set_option maxHeartbeats 24000000 in
+def part068 : Span 11217 11519 := part068to11511.step [
+  35809,541,307,23,6403351,0,701,0] (by decide +kernel)
+
+end Cut43295
