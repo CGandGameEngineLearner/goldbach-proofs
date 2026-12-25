@@ -1,0 +1,31 @@
+import Mathlib
+
+open ConjClasses
+
+private lemma centralTrivial {G : Type} [Group G] [Fintype G]
+    (hd : ∀ c d : ConjClasses G, Nat.card c.carrier = Nat.card d.carrier → c = d)
+    (x : G) (hx : x ∈ Subgroup.center G) : x = 1 := by
+  have hs (z : G) (hz : z ∈ Subgroup.center G) : (ConjClasses.mk z).carrier = {z} := by
+    ext y
+    rw [mem_carrier_iff_mk_eq,mk_eq_mk_iff_isConj,Set.mem_singleton_iff]
+    constructor
+    · intro h
+      obtain ⟨g,eg⟩ := isConj_iff.mp h.symm
+      rw [← eg, Subgroup.mem_center_iff.mp hz g, mul_inv_cancel_right]
+    · rintro rfl
+      exact IsConj.refl _
+  have e := hd (ConjClasses.mk x) (ConjClasses.mk (1:G)) (by
+    rw [hs x hx, hs 1 (Subgroup.one_mem _), Nat.card_coe_set_eq, Nat.card_coe_set_eq,
+      Set.ncard_singleton, Set.ncard_singleton])
+  simpa [mk_eq_mk_iff_isConj] using e
+
+theorem Conjectures.PaperProblems.MarkelDistinctDerivedNotLeCenter : (∀ (G : Type) [Group G] [Fintype G], (∀ c d : ConjClasses G, Nat.card c.carrier = Nat.card d.carrier → c = d) → (∃ z : G, z ≠ 1) → ¬ ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ ≤ Subgroup.center G) := by
+  rintro G _ _ hd ⟨x,hx⟩ h
+  apply hx
+  apply centralTrivial hd
+  rw [Subgroup.mem_center_iff]
+  intro g
+  have e := centralTrivial hd _ (h (Subgroup.commutator_mem_commutator
+    (Subgroup.mem_top g) (Subgroup.mem_top x)))
+  rw [commutatorElement_def, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at e
+  exact e
