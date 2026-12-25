@@ -1,0 +1,10 @@
+module
+
+public import Conjectures.EmberEdisonNumberTheory.ZetaFiveIrrational.Architect.Attribute
+public import Conjectures.EmberEdisonNumberTheory.ZetaFiveIrrational.Architect.Basic
+public import Conjectures.EmberEdisonNumberTheory.ZetaFiveIrrational.Architect.CollectUsed
+public import Conjectures.EmberEdisonNumberTheory.ZetaFiveIrrational.Architect.Command
+public import Conjectures.EmberEdisonNumberTheory.ZetaFiveIrrational.Architect.Content
+public import Conjectures.EmberEdisonNumberTheory.ZetaFiveIrrational.Architect.Load
+public import Conjectures.EmberEdisonNumberTheory.ZetaFiveIrrational.Architect.Output
+public import Conjectures.EmberEdisonNumberTheory.ZetaFiveIrrational.Architect.Tactic
