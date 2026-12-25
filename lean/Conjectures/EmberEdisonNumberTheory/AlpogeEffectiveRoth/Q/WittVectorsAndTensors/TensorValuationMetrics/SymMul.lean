@@ -1,0 +1,238 @@
+module
+public import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.Q.WittVectorsAndTensors.TensorValuationMetrics.ValueEqZero
+public import Mathlib.Data.Nat.Choose.Sum
+public import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.Q.WittVectorsAndTensors.TensorValuationMetrics.Push
+public import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.Q.WittVectorsAndTensors.TensorValuationMetrics.PowIdentity
+public import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.Q.WittVectorsAndTensors.TensorValuationMetrics.MvPolynomialPolynomial
+public import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.Q.WittVectorsAndTensors.TensorValuationMetrics.Matrix
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Algebra.Polynomial.BigOperators
+public import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.Q.WittVectorsAndTensors.TensorValuationMetrics.Module
+public import Mathlib.Data.Sym.Card
+
+@[expose] public section
+
+namespace MulUnusedSectionVarsTheory
+open Finset
+set_option linter.unusedSectionVars false
+
+variable {K V W X Y ι : Type} [Field K] [Fintype V] [DecidableEq V] [Fintype X] [Fintype Y]
+  [Inhabited V] [Fintype W] [DecidableEq W] [Inhabited W] [Fintype ι] {φ : DerivationConstLinOrdCases K V → ℝ}
+  {Q : Finset V} {a b c : V}
+
+noncomputable def detNeAlgebraMap (K X : Type) [Field K] (Q : Finset V) (x : V → X) : K :=
+  adjoinEqTop (∀ u ∈ Q, ∀ v ∈ Q, x u = x v)
+noncomputable def valuationLtIsAlgebraic (φ : DerivationConstLinOrdCases K V → ℝ) (Q : Finset V) : ℝ :=
+  Real.log (φ (matrixInProof_26 (detNeAlgebraMap K Bool Q))) / Real.log 2
+
+lemma submoduleAddSubmonoid.matrixBound_15 (h : submoduleAddSubmonoid φ) (hc : Fintype.card X ≤ Fintype.card Y) (Q) :
+    φ (matrixInProof_26 (detNeAlgebraMap K X Q)) ≤ φ (matrixInProof_26 (detNeAlgebraMap K Y Q)) := by
+  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hc
+  exact h.finrankBound (MeasureSubgroupEquivCondition.sub' (fun _ => e) fun x => by simp [detNeAlgebraMap])
+
+lemma submoduleAddSubmonoid.matrixIdentity_687 (h : submoduleAddSubmonoid φ) (n Q) :
+    φ (matrixInProof_26 (detNeAlgebraMap K (Fin n → X) Q)) = φ (matrixInProof_26 (detNeAlgebraMap K X Q)) ^ n := by
+  rw [← h.pow]; congr 2; ext z
+  simp only [detNeAlgebraMap, finrankEqSubmodule, prodIdentity, funext_iff]; congr 1; grind
+
+lemma submoduleAddSubmonoid.oneLeMatrix_2 (h : submoduleAddSubmonoid φ) [Nonempty X] (Q) : 1 ≤ φ (matrixInProof_26 (detNeAlgebraMap K X Q)) :=
+  h.logBound_2 _ (fun _ => Classical.arbitrary X) (by simp [detNeAlgebraMap])
+
+lemma submoduleAddSubmonoid.valueNonneg_202 (h : submoduleAddSubmonoid φ) (Q) : 0 ≤ valuationLtIsAlgebraic φ Q :=
+  div_nonneg (Real.log_nonneg (h.oneLeMatrix_2 Q)) (Real.log_nonneg one_le_two)
+
+lemma submoduleAddSubmonoid.matrixEqPow_18 (h : submoduleAddSubmonoid φ) (Q) : φ (matrixInProof_26 (detNeAlgebraMap K Bool Q)) = 2 ^ valuationLtIsAlgebraic φ Q := by
+  rw [valuationLtIsAlgebraic, Real.rpow_def_of_pos two_pos, mul_div_cancel₀ _ (Real.log_pos one_lt_two).ne',
+    Real.exp_log (one_pos.trans_le (h.oneLeMatrix_2 Q))]
+
+lemma submoduleAddSubmonoid.matrixEqCard_8 (h : submoduleAddSubmonoid φ) [Nonempty X] (Q) :
+    φ (matrixInProof_26 (detNeAlgebraMap K X Q)) = (Fintype.card X : ℝ) ^ valuationLtIsAlgebraic φ Q := by
+  have hq : 0 < Fintype.card X := Fintype.card_pos
+  have hg := h.valueNonneg_202 Q
+  have e : ∀ (a : ℝ) (n : ℕ), 0 ≤ a → (a ^ valuationLtIsAlgebraic φ Q) ^ n = (a ^ n) ^ valuationLtIsAlgebraic φ Q := fun a n ha => by
+    rw [← Real.rpow_mul_natCast ha, ← Real.rpow_natCast_mul ha, mul_comm]
+  refine le_antisymm (aNonpos (C := 2 ^ valuationLtIsAlgebraic φ Q) 0 (by positivity) fun n => ?_)
+    (aNonpos (C := 2 ^ valuationLtIsAlgebraic φ Q) 0 (one_pos.trans_le (h.oneLeMatrix_2 Q)) fun n => ?_)
+  all_goals
+    have h1 := Nat.pow_log_le_self 2 (pow_pos hq n).ne'
+    have h2 := (Nat.lt_pow_succ_log_self one_lt_two (Fintype.card X ^ n)).le
+    generalize Nat.log 2 _ = k at h1 h2
+    rw [← h.matrixIdentity_687, pow_zero, mul_one, e _ _ (by positivity)]
+  · refine (h.matrixBound_15 (Y := Fin (k + 1) → Bool) (by simpa using h2) Q).trans ?_
+    rw [h.matrixIdentity_687, h.matrixEqPow_18, pow_succ', e _ _ two_pos.le]
+    gcongr; exact_mod_cast h1
+  · refine le_trans ?_ (mul_le_mul_of_nonneg_left
+      (h.matrixBound_15 (X := Fin k → Bool) (by simpa using h1) Q) (by positivity))
+    rw [h.matrixIdentity_687, h.matrixEqPow_18, ← pow_succ', e _ _ two_pos.le]
+    gcongr; exact_mod_cast h2
+
+lemma unfoldAevalIdentityEq_2 (u v w : V) : valuationLtIsAlgebraic φ {u, v, w} = g φ u v w := by
+  unfold valuationLtIsAlgebraic g; congr 4; ext x; simp only [detNeAlgebraMap, aevalIdentity]; congr 1; simp; grind
+lemma insertMulIdentityEq (u v : V) : valuationLtIsAlgebraic φ {u, v} = d φ u v := by rw [d, ← unfoldAevalIdentityEq_2]; simp
+lemma insertEqMul (ha : a ∈ Q) (x : V → X) :
+    detNeAlgebraMap K X (insert c Q) x = adjoinEqTop (x a = x c) * detNeAlgebraMap K X Q x := by
+  simp only [detNeAlgebraMap, mulIdentity_11, mem_insert]; congr 1; grind
+lemma submoduleAddSubmonoid.insertLeAdd (h : submoduleAddSubmonoid φ) (ha : a ∈ Q) (c) : valuationLtIsAlgebraic φ (insert c Q) ≤ d φ a c + valuationLtIsAlgebraic φ Q := by
+  refine indAllInProof ?_
+  rw [← h.matrixEqPow_18, funext (insertEqMul ha)]
+  exact h.matrixLePow_10 _ _ (by simpa using h.logLePow_11 (Y := Bool) (r := 1) (by simp) a c id id) (h.matrixEqPow_18 Q).le
+
+omit [Fintype X] in
+lemma MeasureSubgroupEquivCondition.univInProof_22 {S : ι → (V → X) → K} {T : (V → Y) → K} (h : ∀ t, MeasureSubgroupEquivCondition (S t) T) :
+    MeasureSubgroupEquivCondition (∑ t, S t) (kroneckerMapEqTrace (detNeAlgebraMap K ι univ) T) :=
+  MeasureSubgroupEquivCondition.name (Z := fun _ => Y) (fun _ z => (z.1, z.2)) (fun t => by simpa [kroneckerMapEqTrace, detNeAlgebraMap] using h t)
+    fun z hz v => hPowIdentity_7.prodIdentityIndep (left_ne_zero_of_mul hz) v (mem_univ _) _ (mem_univ _)
+
+lemma submoduleAddSubmonoid.pull (h : submoduleAddSubmonoid φ) (σ : W → V) : ∃ ψ : DerivationConstLinOrdCases K W → ℝ, submoduleAddSubmonoid ψ ∧ ∀ a b, d ψ a b = d φ (σ a) (σ b) := by
+  have hψ : submoduleAddSubmonoid fun S : DerivationConstLinOrdCases K W => φ (matrixInProof_26 (push σ S.f)) := ⟨⟨fun S T R => h.finrankBound (R.push σ),
+    fun X _ F G => h.add _ (push σ F) (push σ G), fun X _ => h.zero _⟩,
+    le_antisymm (h.logHeightLeFinrank_4 default fun _ => 1) (h.logBound_2 _ (fun _ _ => ()) one_ne_zero), fun S T => by
+      rw [← h.mul']
+      exact le_antisymm (h.intermediateFieldGt (S := push _ (kroneckerMapEqTrace S.f T.f))
+        (fun _ s => (fun w => (s w).1, fun w => (s w).2)) fun _ => rfl)
+        (h.intermediateFieldGt (T := push _ (kroneckerMapEqTrace S.f T.f)) (fun _ s w => (s.1 w, s.2 w)) fun _ => rfl)⟩
+  refine ⟨_, hψ, fun a b => le_antisymm (indAllInProof ?_) (indAllInProof ?_)⟩
+  · rw [d, ← hψ.matrixEqPow_5]
+    have := h.logLePow_11 (Y := Bool) (r := 1) (by simp) (σ a) (σ b) (fun s : W → Bool => s a) fun s => s b
+    rw [one_mul] at this
+    exact le_trans (h.intermediateFieldGt (fun _ s => s) fun x => by simp [push, aevalIdentity]) this
+  · rw [d, d, ← h.matrixEqPow_5, ← hψ.matrixEqPow_5]; exact h.intermediateFieldGt (fun _ s _ => s) fun x => rfl
+
+abbrev Sub (k j : ℕ) := {B : Finset (Fin k) // #B = j}
+lemma isLeftIff {k i j : ℕ} (e : k = i + j) : ∃ E : Sub k i → (Fin i ⊕ Fin j ≃ Fin k),
+    ∀ B t, E B t ∈ B.1 ↔ t.isLeft := by
+  refine ⟨fun B => (Equiv.sumCongr (Fintype.equivFinOfCardEq (α := {x // x ∈ B.1}) (by simp [B.2])).symm
+    (Fintype.equivFinOfCardEq (α := {x // ¬ x ∈ B.1}) (by simp [B.2]; omega)).symm).trans
+    (Equiv.sumCompl _), ?_⟩
+  rintro B (t | t)
+  · simp
+  · simpa using Subtype.prop (p := fun x => ¬ x ∈ B.1) _
+lemma prodEqSub (k : ℕ) (F G : Fin k → K) : ∏ i, (F i + G i) =
+    ∑ j : Fin (k + 1), ∑ B : Sub k j, ∏ i, if i ∈ B.1 then F i else G i := by
+  have := Fintype.prod_sum fun i (s : Bool) => cond s (F i) (G i)
+  simp only [Fintype.sum_bool, cond_true, cond_false] at this
+  rw [this, ← Fintype.sum_sigma' fun (j : Fin (k + 1)) (B : Sub k j) =>
+    ∏ i, if i ∈ B.1 then F i else G i]
+  refine (Fintype.sum_bijective (fun p i => decide (i ∈ p.2.1)) ⟨?_, fun σ => ⟨⟨⟨_, Nat.lt_succ_of_le
+    ((card_le_univ _).trans (by simp))⟩, univ.filter (σ · = true), rfl⟩, by simp⟩⟩ _ _
+    fun p => by simp only [Bool.cond_decide]).symm
+  rintro ⟨j, B, h⟩ ⟨j', B', h'⟩ e
+  obtain rfl : B = B' := by ext i; simpa using congrFun e i
+  obtain rfl : j = j' := Fin.ext (h.symm.trans h')
+  rfl
+lemma prodEqInl {k i j : ℕ} {B : Sub k i} {E : Fin i ⊕ Fin j ≃ Fin k} (hE : ∀ t, E t ∈ B.1 ↔ t.isLeft)
+    (F G : Fin k → K) : (∏ t, if t ∈ B.1 then F t else G t) =
+      (∏ t, F (E (.inl t))) * ∏ t, G (E (.inr t)) := by
+  rw [← E.prod_comp]; simp [hE]
+lemma subInProof_136 {k j : ℕ} (h : j ≤ k) : Nonempty (Sub k j) :=
+  Fintype.card_pos_iff.1 (by simpa using Nat.choose_pos h)
+
+lemma submoduleAddSubmonoid.matrixLeUniv_2 (h : submoduleAddSubmonoid φ) (F G : (V → X) → K) {A : ℝ} (hF : φ (matrixInProof_26 F) ≤ 2 ^ A) (hG : φ (matrixInProof_26 G) ≤ 2 ^ A) :
+    φ (matrixInProof_26 (F + G)) ≤ 2 ^ (valuationLtIsAlgebraic φ univ + A) := by
+  refine aNonpos (C := 1) 1 (by positivity) fun k => ?_
+  rw [← h.pow]
+  refine (h.infinitePlaceLeLogHeight (fun j : Fin (k + 1) => ∑ B : Sub k j, fun z : V → Fin k → X => ∏ i, if i ∈ B.1 then
+    F fun v => z v i else G fun v => z v i) (fun z => by simp [finrankEqSubmodule, prodEqSub])
+    (b := (2 ^ (valuationLtIsAlgebraic φ univ + A)) ^ k) fun j => ?_).trans (by simp)
+  obtain ⟨l, e⟩ := Nat.exists_eq_add_of_le (Nat.le_of_lt_succ j.2)
+  obtain ⟨E, hE⟩ := isLeftIff e
+  have := subInProof_136 (Nat.le_of_lt_succ j.2)
+  refine (h.finrankBound (MeasureSubgroupEquivCondition.univInProof_22 (T := kroneckerMapEqTrace (finrankEqSubmodule j F) (finrankEqSubmodule l G)) fun B => MeasureSubgroupEquivCondition.sub'
+    (fun _ s => (fun t => s (E B (.inl t)), fun t => s (E B (.inr t)))) fun z =>
+    prodEqInl (hE B) _ _)).trans ?_
+  rw [h.mul', h.mul', h.pow, h.pow, h.matrixEqCard_8, Real.rpow_add two_pos, mul_pow,
+    show ((2:ℝ) ^ A) ^ k = (2 ^ A) ^ j.1 * (2 ^ A) ^ l by rw [← pow_add, ← e],
+    ← Real.rpow_mul_natCast two_pos.le, mul_comm _ (k:ℝ), Real.rpow_natCast_mul two_pos.le]
+  have := h.valueNonneg_3 (matrixInProof_26 F); have := h.valueNonneg_3 (matrixInProof_26 G); have := h.valueNonneg_202 univ
+  gcongr
+  simp only [Fintype.card_finset_len, Fintype.card_fin]
+  exact_mod_cast Nat.choose_le_two_pow ..
+
+def q4Impl {A B C D : Type} (a b c e : V) (F : A → B → C → D → K) (z : V → A × B × C × D) : K :=
+  F (z a).1 (z b).2.1 (z c).2.2.1 (z e).2.2.2
+lemma submoduleAddSubmonoid.matrixBound_83 {A B C D : Type} [Fintype A] [Fintype B] [Fintype C] [Fintype D] (h : submoduleAddSubmonoid φ) {r : ℝ}
+    (hr : (Fintype.card A : ℝ) ≤ 2 ^ r) (a b c e p : V) (F : A → B → C → D → K) :
+    φ (matrixInProof_26 (q4Impl a b c e F)) ≤ 2 ^ (r * d φ a p) * φ (matrixInProof_26 (q4Impl b c e p fun y z w x => F x y z w)) := by
+  refine (h.move hr a p fun x (z : V → B × C × D) => F x (z b).1 (z c).2.1 (z e).2.2).trans ?_
+  gcongr
+  exact h.finrankBound (MeasureSubgroupEquivCondition.sub' (fun _ s => (s.2.1, s.2.2.1, s.2.2.2, s.1)) fun x => rfl)
+lemma submoduleAddSubmonoid.matrixLePow_9 (h : submoduleAddSubmonoid φ) {l m r : ℝ} (hl : (Fintype.card X : ℝ) ≤ 2 ^ l)
+    (hm : (Fintype.card Y : ℝ) ≤ 2 ^ m) (hr : (Fintype.card ι : ℝ) ≤ 2 ^ r) (a b c e q : V)
+    (α β : X × Y → ι → K) : φ (matrixInProof_26 (q4Impl a b c e fun x y z w => ∑ i, α (x, y) i * β (z, w) i)) ≤
+      2 ^ (l * d φ a b + m * d φ b b + l * d φ c q + m * d φ e q + r * d φ b q) := by
+  simp only [Real.rpow_add two_pos, mul_assoc]
+  refine (h.matrixBound_83 hl a b c e b _).trans ?_; gcongr
+  refine (h.matrixBound_83 hm _ _ _ _ b _).trans ?_; gcongr
+  refine (h.matrixBound_83 hl _ _ _ _ q _).trans ?_; gcongr
+  refine (h.matrixBound_83 hm _ _ _ _ q _).trans ?_; gcongr
+  exact h.uNeFinrank hr b q (fun s : X × Y × X × Y => α (s.1, s.2.1)) fun s => β s.2.2
+
+theorem addLeMax_2 (m v : ℕ) (hvImpl : v ≤ m) : ∃ l : ℝ, ∀ (V : Type) [Fintype V] [DecidableEq V] [Inhabited V]
+    (φ : DerivationConstLinOrdCases K V → ℝ), submoduleAddSubmonoid φ → ∀ a b c e b' e',
+    l * d φ a c + m * d φ b e ≤ (d φ a b + d φ a c + d φ a e + d φ a b' + d φ a e') +
+      max (l * (d φ a b + d φ b b' + d φ b' c) + m * d φ b' e + (v + 1) * d φ b b')
+        (l * (d φ a e + d φ e e' + d φ e' c) + m * d φ b e' - v * d φ e e') := by
+  obtain ⟨i, hi⟩ : ∃ i, 2 ^ (m - v) = i + 1 := ⟨_, (Nat.sub_add_cancel Nat.one_le_two_pow).symm⟩
+  obtain ⟨n, hn⟩ : ∃ n, 2 ^ m = n + 1 := ⟨_, (Nat.sub_add_cancel Nat.one_le_two_pow).symm⟩
+  have hn2 : n + 1 = 2 ^ v * (i + 1) := by rw [← hi, ← pow_add, ← hn, Nat.add_sub_cancel' hvImpl]
+  let Y := Fin (n + 1)
+  have cs : ∀ j, (n + j + 1) * Fintype.card (Sym Y j) = Fintype.card (Sym Y (j + 1)) * (j + 1) :=
+    fun j => by
+      simp only [Sym.card_sym_eq_choose, Y, Fintype.card_fin]
+      convert Nat.add_one_mul_choose_eq (n + j) j using 3 <;> omega
+  obtain ⟨l, hl⟩ : ∃ l : ℝ, (Fintype.card (Sym Y (i + 1)) : ℝ) = 2 ^ l := 
+    ⟨Real.log (Fintype.card (Sym Y (i + 1))) / Real.log 2, by
+    rw [Real.rpow_def_of_pos two_pos, mul_div_cancel₀ _ (Real.log_pos one_lt_two).ne',
+      Real.exp_log (by exact_mod_cast Fintype.card_pos)]⟩
+  have hY : (Fintype.card Y : ℝ) = 2 ^ (m:ℝ) := by simp only [Y, Fintype.card_fin, ← hn, powIdentity_144]
+  have r1 : (Fintype.card (Sym Y (i + 1 + 1)) : ℝ) ≤ 2 ^ (l + (v + 1 : ℕ)) := by
+    rw [Real.rpow_add two_pos, ← hl, ← powIdentity_144]
+    have := cs (i + 1); have := Nat.one_le_two_pow (n := v)
+    exact_mod_cast Nat.le_of_mul_le_mul_right (c := i + 1 + 1) (by
+      rw [← cs, mul_comm, mul_assoc]; gcongr; rw [pow_succ]; nlinarith) (by omega)
+  have r2 : (Fintype.card (Sym Y i) : ℝ) ≤ 2 ^ (l - v) := by
+    rw [Real.rpow_sub two_pos, ← hl, ← powIdentity_144, le_div_iff₀ (by positivity)]
+    exact_mod_cast Nat.le_of_mul_le_mul_right (c := i + 1) (by
+      rw [← cs, mul_assoc, mul_comm]; gcongr; omega) (by omega)
+  refine ⟨l, fun V _ _ _ φ h a b c e b' e' => ?_⟩
+  obtain ⟨ψ, h, eq⟩ := h.pull ![a, b, c, e, b', e']
+  have t1 := h.matrixLePow_9 hl.le hY.le r1 0 1 2 3 4 (fun s t => adjoinEqTop (s.2 ::ₛ s.1 = t) * t.1.count s.2)
+    fun s t => adjoinEqTop (t = s.2 ::ₛ s.1)
+  have t2 := h.matrixLePow_9 hl.le hY.le r2 0 3 2 1 5 (fun s t => adjoinEqTop (s.1 = s.2 ::ₛ t))
+    fun s t => adjoinEqTop (s.1 = s.2 ::ₛ t) * -(s.1.1.count s.2 : K)
+  have t3Impl := (h.intermediateFieldGt (S := q4Impl 0 1 2 3 fun x y z w => ∑ t : Sym Y i, adjoinEqTop (x = w ::ₛ t) *
+    (adjoinEqTop (z = y ::ₛ t) * -(z.1.count y : K))) (fun _ s => (s.1, s.2.2.2, s.2.2.1, s.2.1))
+    fun _ => by rfl).trans t2
+  have lo := mul_le_mul (h.powLeMatrix_11 hl.ge 0 2 2) (h.powLeMatrix_11 hY.ge 1 3 3) (by positivity) (h.valueNonneg_3 _)
+  rw [← h.mul', ← Real.rpow_add two_pos] at lo
+  have := indAllInProof (lo.trans (le_trans (h.intermediateFieldGt (fun _ s => (s.1, s.2, s.1, s.2)) fun x => ?_)
+    (h.matrixLeUniv_2 _ _ (t1.trans (Real.rpow_le_rpow_of_exponent_le one_le_two (le_max_left ..)))
+    (t3Impl.trans (Real.rpow_le_rpow_of_exponent_le one_le_two (le_max_right ..))))))
+  · have g1 := h.insertLeAdd (Q := {0, 1}) (a := 0) (by simp) 2
+    have g2 := h.insertLeAdd (Q := {2, 0, 1}) (a := 0) (by simp) 3
+    have continuousLinearMapInProof := h.insertLeAdd (Q := {3, 2, 0, 1}) (a := 0) (by simp) 4
+    have subgroupInProof_2 := h.insertLeAdd (Q := {4, 3, 2, 0, 1}) (a := 0) (by simp) 5
+    rw [insertMulIdentityEq] at g1
+    rw [show ({5, 4, 3, 2, 0, 1} : Finset (Fin 6)) = univ by decide] at subgroupInProof_2
+    change l * d ψ 0 2 + m * d ψ 1 3 ≤ _ at this
+    simp only [h.valueEqZero_35] at this
+    simp only [eq, Matrix.cons_val, orCommEq c, orCommEq e b'] at this g1 g2 continuousLinearMapInProof subgroupInProof_2
+    refine this.trans (add_le_add (by linarith) (max_le_max (le_of_eq ?_) (le_of_eq ?_))) <;>
+      push_cast <;> ring
+  · simp only [kroneckerMapEqTrace, aevalIdentity, q4Impl, Pi.add_apply, and_self, mul_assoc, sumEqCountP]
+    generalize (x 0).1 = A, (x 1).2 = y, (x 2).1 = C, (x 3).2 = w
+    have key : ∑ t : Sym Y i, adjoinEqTop (A = w ::ₛ t) * (adjoinEqTop (C = y ::ₛ t) * -(C.1.count y : K)) =
+        adjoinEqTop (y ::ₛ A = w ::ₛ C) * -(C.1.count y : K) := by
+      by_cases q : y ∈ C
+      · obtain ⟨s, rfl⟩ : ∃ s, C = y ::ₛ s := ⟨_, (Sym.cons_erase q).symm⟩
+        simp only [Sym.cons_inj_right, mul_left_comm (adjoinEqTop (A = _)), sumEqCountP, Sym.cons_swap w]
+      · rw [show C.1.count y = 0 from Multiset.count_eq_zero_of_notMem q]; simp
+    rw [key]
+    by_cases q : y ::ₛ A = w ::ₛ C
+    · rw [q, show (w ::ₛ C).1 = w ::ₘ C.1 from rfl, Multiset.count_cons]
+      by_cases q' : y = w
+      · subst q'; simp [(Sym.cons_inj_right ..).1 q]
+      · simp [q']
+    · rw [mulIdentity_11, valueEqZero_9 q, valueEqZero_9 fun e => q (by rw [e.1, e.2])]; simp
+
+end MulUnusedSectionVarsTheory

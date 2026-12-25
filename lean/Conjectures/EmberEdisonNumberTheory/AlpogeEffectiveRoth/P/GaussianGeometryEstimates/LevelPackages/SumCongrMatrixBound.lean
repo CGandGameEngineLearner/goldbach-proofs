@@ -1,0 +1,14 @@
+import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.LocalDegreesAtPrimes.PrimeWeightedDegrees.StepCondition
+import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.LocalDegreesAtPrimes.LipschitzStepBounds.SumCongr
+import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.LocalDegreesAtPrimes.LipschitzStepBounds.LogLogNatCastNonneg2
+import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.LocalDegreesAtPrimes.LipschitzStepBounds.HULogBound
+import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.LocalDegreesAtPrimes.LipschitzStepBounds.StepIdentityDeg
+import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.GaussianGeometryEstimates.IndependenceAndRenaming.SubmoduleHN
+
+namespace ExplicitBounds.PrimesStepTheory
+
+theorem sumCongrMatrixBound : StepConditionEvalIdentityLipschitz :=
+  ⟨stepCondition_23, degLogAct, hnPolynomialLog, logLogNatCastNonneg_3, finSummableHSClosed,
+    stepIdentityDeg, hULogBound, sumCongrInProof_2, matrixBound_148, submoduleHN_4⟩
+
+end ExplicitBounds.PrimesStepTheory

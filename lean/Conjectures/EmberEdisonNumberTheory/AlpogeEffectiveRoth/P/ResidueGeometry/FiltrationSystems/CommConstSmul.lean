@@ -1,0 +1,172 @@
+module
+public import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.Framework.PrimePowerFiltrations.StableGLAndDigitModels.Cone
+import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.ResidueGeometry.FiltrationSystems.SumEqGaussianReal
+import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.Framework.PrimePowerFiltrations.StableGLAndDigitModels.BoxInner
+import Conjectures.EmberEdisonNumberTheory.AlpogeEffectiveRoth.P.Framework.PrimePowerFiltrations.GoodRuleTowers.L2FiltrationFlat
+
+@[expose] public section
+open MeasureTheory ProbabilityTheory
+open scoped NNReal BigOperators
+noncomputable section
+namespace ArithmeticProofFramework.PrimePowerModules
+open RadialMetricAction
+
+theorem sumEqGaussianReal_2 {ι : Type} [Fintype ι] (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ]
+    (h : ∀ a : ι → ℝ≥0, ∃ v : ℝ≥0, μ.map (fun x => ∑ i, (a i : ℝ) * x i) = gaussianReal 0 v) (c : ι → ℝ) :
+    μ.map (fun x => ∑ i, c i * x i) = gaussianReal 0 (∑ i, ∑ k, c i * c k * ∫ x, x i * x k ∂μ).toNNReal :=
+  valuationInProof.sumEqGaussianReal_2 (X := fun i (x : ι → ℝ) => x i) measurable_pi_apply h c
+
+theorem measureIdentity_42 {ι : Type} [Fintype ι] (μ : Measure (ι → ℝ)) [IsProbabilityMeasure μ] (v : ι → ℝ≥0)
+    (h : ∀ c : ι → ℝ, μ.map (fun x => ∑ i, c i * x i) = gaussianReal 0 (∑ i, (c i ^ 2).toNNReal * v i)) :
+    μ = Measure.pi fun i => gaussianReal 0 (v i) := by
+  classical
+  refine Measure.ext_of_charFunDual (funext fun φ => ?_)
+  set c : ι → ℝ := fun i => φ (Pi.single i 1) with hc
+  have form : ⇑φ = fun x => ∑ i, c i * x i := funext fun x => by
+    conv_lhs => rw [pi_eq_sum_univ' x]
+    simp only [map_sum, _root_.map_smul, smul_eq_mul, hc, mul_comm]
+  have single : ∀ i, ⇑(φ.comp (.single ℝ (fun _ => ℝ) i)) = (c i * ·) := fun i => funext fun t => by
+    simp [form, Pi.single_apply]
+  rw [charFunDual_pi]
+  simp only [charFunDual_eq_charFun_map_one, single, gaussianReal_map_const_mul]
+  rw [form, h]
+  simp only [charFun_gaussianReal, ← Complex.exp_sum]
+  congr 1
+  simp [Finset.sum_div, Real.coe_toNNReal _ (sq_nonneg _)]
+
+variable {L : Type} [CompleteRankLattice L]
+
+theorem SubMatrixLowRelEqCases.valuationToNNRealCoe {y : L2Filtration L} {v : ℝ≥0} (h : y.rankMeasure = gaussianReal 0 v) : SubMatrixLowRelEqCases y := by
+  rw [SubMatrixLowRelEqCases, L2Filtration.powEqIntegral, h, valuationInProof.gaussianRealEqV, Real.toNNReal_coe]
+theorem SubMatrixLowRelEqCases.subInProof_2 {y : L2Filtration L} (h : SubMatrixLowRelEqCases y) (h0 : y ≠ 0) (a : ℝ) : y.rankMeasure {a} = 0 := by
+  have pos : 0 < radius y ^ 2 := pow_pos ((valueNonneg y).lt_of_ne' (mt iffDistEqZeroDistIdentity.1 h0)) 2
+  have := nullSingletonClass_gaussianReal (μ := 0) (Real.toNNReal_pos.2 pos).ne'
+  rw [h, measure_singleton]
+theorem SubMatrixLowRelEqCases.eNNRealLeMetric {y : L2Filtration L} (h : SubMatrixLowRelEqCases y) : totalRank L = 1 := by
+  rw [← L2Filtration.rankMeasure_univ y, h, probReal_univ]
+theorem SubMatrixLowRelEqCases.spanGtIndicatorIdentity {y : L2Filtration L} (h : SubMatrixLowRelEqCases y) : ResidueGeometry.IntegrableDoubleFactorialCondition y := fun k => by
+  rw [h, valuationInProof.gaussianRealIdentity_2, integrable_map_measure (by fun_prop) (by fun_prop),
+    integral_map (by fun_prop) (by fun_prop)]
+  simp only [Function.comp_def, mul_pow, integral_const_mul, gaussianRealEqDoubleFactorial]
+  exact ⟨(integrableGtGaussianReal_2 _).const_mul _, (mul_comm _ _).le⟩
+
+section Cells
+variable {Ω : Type} [MeasurableSpace Ω] (C : MeasurableSpaceMeasureFinCellData Ω L)
+
+private theorem subMembershipEqSpan {J : Type} (s : Finset J) (g : J → Lp ℝ 2 C.ν) :
+    C.subMembership (∑ j ∈ s, g j) = ResidueGeometry.boxSum s fun j => C.subMembership (g j) := by
+  rw [ResidueGeometry.boxSum, ← Finset.sum_map_toList]
+  induction s.toList with
+  | nil => exact C.subMembershipEqZero
+  | cons j l ih => rw [List.map_cons, List.sum_cons, C.subMembershipIdentity, ih, List.map_cons, List.foldr_cons]
+
+private theorem isProbabilityMeasureInProof_5 (h : totalRank L = 1) : IsProbabilityMeasure C.ν :=
+  isProbabilityMeasure_iff_real.2 (by rw [← C.hCellEqReal _ .univ, C.hCellEqTop]; exact h)
+
+variable {C} {z : L2Filtration L} {μ : Measure (Ω × ℝ)} [IsFiniteMeasure μ]
+  (measurableSetReal : ∀ E a, MeasurableSet E → μ.real (E ×ˢ Set.Ici a) = val (C.cell E ⊓ z.step a))
+  {g : Lp ℝ 2 C.ν} {g' : Ω → ℝ} (hg : Measurable g') (eg : g =ᵐ[C.ν] g')
+include measurableSetReal hg eg
+
+private theorem subMembershipIdentity_14 : L2Filtration.jointRankMeasure (C.subMembership g) z = μ.map fun q => (g' q.1, q.2) :=
+  L2Filtration.measureIdentity _ _ fun a b => by
+    rw [map_measureReal_apply (by fun_prop) (measurableSet_Ici.prod measurableSet_Ici), C.subMembershipEqCell g hg eg]
+    exact measurableSetReal _ _ (hg measurableSet_Ici)
+
+private theorem subMembershipEqAdd (b : ℝ≥0) : (b • z ⊞₂ C.subMembership g).rankMeasure = μ.map fun q => g' q.1 + b * q.2 := by
+  have scale := L2Filtration.measureIdentity_13 1 b (C.subMembership g) z
+  rw [L2Filtration.evalIffEqX, ← L2Filtration.arithmeticActionLeftMulMatrix, subMembershipIdentity_14 measurableSetReal hg eg, Measure.map_map (by fun_prop) (by fun_prop)] at scale
+  rw [boxMidIdentityEq, L2Filtration.measureIdentity_9, scale, Measure.map_map (by fun_prop) (by fun_prop)]
+  simp only [Function.comp_def, NNReal.coe_one, one_mul]
+
+end Cells
+
+section EtaleCoordinates_2
+variable {J : Type} [Fintype J] (C : MeasurableSpaceMeasureFinCellData (J → ℝ) L) {x : J → L2Filtration L} {f : J → Lp ℝ 2 C.ν}
+  (hf : ∀ j, f j =ᵐ[C.ν] fun q => q j) (hx : ∀ j, C.subMembership (f j) = x j)
+include hf hx
+
+private theorem subMembershipEqSpan_2 (a : J → ℝ≥0) : ∃ g : Lp ℝ 2 C.ν, (g =ᵐ[C.ν] fun q => ∑ j, (a j : ℝ) * q j) ∧
+    C.subMembership g = ResidueGeometry.boxSum Finset.univ fun j => a j • x j := by
+  refine ⟨∑ j, (a j : ℝ) • f j, ?_, by simp only [subMembershipEqSpan, C.subMembershipIdentity_2, hx]⟩
+  have term : ∀ j, ⇑((a j : ℝ) • f j) =ᵐ[C.ν] fun q => (a j : ℝ) * q j :=
+    fun j => (Lp.coeFn_smul _ _).trans ((hf j).const_smul (a j : ℝ))
+  filter_upwards [Lp.coeFn_finsetSum Finset.univ fun j => (a j : ℝ) • f j, ae_all_iff.2 term] with q sum hq
+  rw [sum, Finset.sum_apply]
+  exact Finset.sum_congr rfl fun j _ => hq j
+
+omit [Fintype J] in
+private theorem integralEqMatrix (j k : J) : ∫ q, q j * q k ∂C.ν = conePairing (x j) (x k) := by
+  rw [← hx, ← hx, L2Filtration.lowIdentity, C.subMembershipIdentity_14, Measure.map_congr ((hf j).prodMk (hf k)),
+    integral_map (by fun_prop) (by fun_prop)]
+
+end EtaleCoordinates_2
+
+theorem sumEqGaussianReal {J : Type} [Fintype J] (C : MeasurableSpaceMeasureFinCellData (J → ℝ) L) {x : J → L2Filtration L} {f : J → Lp ℝ 2 C.ν}
+    (hf : ∀ j, f j =ᵐ[C.ν] fun q => q j) (hx : ∀ j, C.subMembership (f j) = x j) {z : L2Filtration L} (hz : ∀ a, C.MeasurableSetCellCondition (z.step a))
+    (h : ∀ (a : J → ℝ≥0) (b : ℝ≥0), SubMatrixLowRelEqCases (b • z ⊞₂ ResidueGeometry.boxSum Finset.univ fun j => a j • x j)) :
+    ∃ μ : Measure ((J → ℝ) × ℝ), IsProbabilityMeasure μ ∧ μ.map Prod.fst = C.ν ∧
+      (∀ E a, MeasurableSet E → μ.real (E ×ˢ Set.Ici a) = val (C.cell E ⊓ z.step a)) ∧
+      ∀ (c : J → ℝ) (b : ℝ), μ.map (fun q => ∑ j, c j * q.1 j + b * q.2) = gaussianReal 0
+        (∑ j, ∑ k, c j * c k * conePairing (x j) (x k) + 2 * b * ∑ j, c j * conePairing (x j) z + b ^ 2 * radius z ^ 2).toNNReal := by
+  obtain ⟨μ, _, fst, snd, measurableSetReal, -⟩ := C.realEqCell hz
+  have arithmeticOrder : IsProbabilityMeasure μ := isProbabilityMeasure_iff_real.2 (by
+    rw [← (h 0 0).eNNRealLeMetric, ← L2Filtration.rankMeasure_univ z, ← snd, map_measureReal_apply measurable_snd .univ, Set.preimage_univ])
+  refine ⟨μ, arithmeticOrder, fst, measurableSetReal, fun c b => ?_⟩
+  let X : Option J → (J → ℝ) × ℝ → ℝ := fun i q => i.elim q.2 q.1
+  have measurableGtENNReal : ∀ i, Measurable (X i) := by rintro (_ | j) <;> simp only [X, Option.elim] <;> fun_prop
+  have cone : ∀ a : Option J → ℝ≥0, ∃ v : ℝ≥0, μ.map (fun q => ∑ i, (a i : ℝ) * X i q) = gaussianReal 0 v := by
+    intro a
+    obtain ⟨g, eg, subMembership⟩ := subMembershipEqSpan_2 C hf hx fun j => a (some j)
+    have normal := h (fun j => a (some j)) (a none)
+    rw [SubMatrixLowRelEqCases, ← subMembership, subMembershipEqAdd measurableSetReal (by fun_prop) eg] at normal
+    exact ⟨_, by simpa only [Fintype.sum_option, X, Option.elim, add_comm] using normal⟩
+  have matrixLog : ∀ j k, ∫ q, q.1 j * q.1 k ∂μ = conePairing (x j) (x k) := fun j k => by
+    rw [← integralEqMatrix C hf hx, ← fst, integral_map (by fun_prop) (by fun_prop)]
+  have xz : ∀ j, ∫ q, q.1 j * q.2 ∂μ = conePairing (x j) z := fun j => by
+    rw [← hx, L2Filtration.lowIdentity, subMembershipIdentity_14 measurableSetReal (measurable_pi_apply j) (hf j), integral_map (by fun_prop) (by fun_prop)]
+  have inlEqPow : ∀ j, ∫ q, q.2 * q.1 j ∂μ = conePairing (x j) z := fun j => by simpa only [mul_comm] using xz j
+  have zzImpl : ∫ q, q.2 * q.2 ∂μ = radius z ^ 2 := by
+    rw [L2Filtration.powEqIntegral, ← snd, integral_map (by fun_prop) (by fun_prop)]
+    simp only [sq]
+  have law := valuationInProof.sumEqGaussianReal_2 measurableGtENNReal cone fun i => i.elim b c
+  simp only [Fintype.sum_option, X, Option.elim, matrixLog, xz, inlEqPow, zzImpl, Finset.sum_add_distrib] at law
+  simp only [add_comm (∑ j, c j * _) (b * _)]
+  rw [law]
+  congr 2
+  simp only [mul_comm (c _) b, mul_assoc, ← Finset.mul_sum]
+  ring
+
+theorem measureIdentity_21 {J : Type} [Fintype J] (C : MeasurableSpaceMeasureFinCellData (J → ℝ) L) {x : J → L2Filtration L} {f : J → Lp ℝ 2 C.ν}
+    (hf : ∀ j, f j =ᵐ[C.ν] fun q => q j) (hx : ∀ j, C.subMembership (f j) = x j)
+    (h : ∀ a : J → ℝ≥0, SubMatrixLowRelEqCases (ResidueGeometry.boxSum Finset.univ fun j => a j • x j))
+    (supportIdentity : ∀ j k, j ≠ k → conePairing (x j) (x k) = 0) :
+    C.ν = Measure.pi fun j => gaussianReal 0 (radius (x j) ^ 2).toNNReal := by
+  have := isProbabilityMeasureInProof_5 C (h 0).eNNRealLeMetric
+  refine measureIdentity_42 _ _ fun c => (sumEqGaussianReal_2 C.ν (fun a => ?_) c).trans ?_
+  · obtain ⟨g, eg, subMembership⟩ := subMembershipEqSpan_2 C hf hx a
+    have normal := h a
+    rw [SubMatrixLowRelEqCases, ← subMembership, C.subMembershipIdentity_6, Measure.map_congr eg] at normal
+    exact ⟨_, normal⟩
+  · have diag : ∀ j, ∑ k, c j * c k * conePairing (x j) (x k) = c j ^ 2 * radius (x j) ^ 2 := fun j => by
+      rw [Finset.sum_eq_single_of_mem j (Finset.mem_univ j) fun k _ hk => by rw [supportIdentity j k hk.symm, mul_zero],
+        matrixEqPow, ← sq]
+    simp only [integralEqMatrix C hf hx, diag, ← Real.toNNReal_mul (sq_nonneg _)]
+    rw [Real.toNNReal_sum_of_nonneg fun j _ => by positivity]
+
+theorem commConstSmul {V V' z : L2Filtration L} (o : L2Filtration.IsOpposite V V') (k : L2Filtration.PairingsCancelOnSteps V V' z)
+    (h : ∀ a b : ℝ≥0, SubMatrixLowRelEqCases (a • z ⊞₂ b • V)) (c : ℝ≥0) : SubMatrixLowRelEqCases (z ⊞₂ c • V') := by
+  have comm : L2Filtration.TopComapBoundConstData (fun _ : Unit => V) fun _ => V' := ⟨fun _ => o, fun _ _ => ⟨o.constSmul, o.constSmulConst⟩⟩
+  obtain ⟨C, coord, comapBound⟩ := comm.cellIff
+  obtain ⟨f, efImpl, subMembership, nBound_8⟩ := L2Filtration.univLeAdd C coord ()
+  obtain ⟨μ, _, -, measurableSetReal, law⟩ := sumEqGaussianReal C (x := fun _ => V) (f := fun _ => f) (fun _ => efImpl) (fun _ => subMembership)
+    (fun a => comapBound _ fun _ => k a) fun a b => by simpa using h b (a ())
+  have eg : ⇑((c : ℝ) • -f) =ᵐ[C.ν] fun q => ∑ j, -(c : ℝ) * q j := by
+    filter_upwards [Lp.coeFn_smul (c : ℝ) (-f), Lp.coeFn_neg f, efImpl] with q h₁ h₂ h₃
+    rw [h₁, Pi.smul_apply, h₂, Pi.neg_apply, h₃]
+    simp
+  have box := subMembershipEqAdd measurableSetReal (by fun_prop) eg 1
+  rw [one_smul, C.subMembershipIdentity_2, nBound_8] at box
+  exact .valuationToNNRealCoe (box.trans (law (fun _ => -c) _))
+
+end ArithmeticProofFramework.PrimePowerModules
