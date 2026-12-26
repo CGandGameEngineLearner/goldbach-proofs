@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "perfect-factors-sixty-four",
+  "base_revision": "944da691d2d02f918c8112399310a7a406da20d1",
+  "request_id": "k66-order-32-symmetry-20261221",
+  "parent": {
+    "id": "L-perfect-factors-sixty-four-k66-perfect-one-factorization",
+    "statement_sha256": "78d718afa5bc04a6f95706c1f08ea22a966ee6fe1cbd04c39ecc2d6ae66f8920"
+  },
+  "motivation": {
+    "zh": "K₆₆ 的存在性已通过核验。公开的 Q31、Q48、Q64 三份表各有 64 个顶点自同构，但没有 32 阶元素。要求一个 32 阶自同构能区分新的同构类型。",
+    "en": "Existence for K₆₆ is settled. The published tables Q31, Q48 and Q64 each have 64 vertex automorphisms but no element of order 32. Requiring such an element distinguishes a further isomorphism type."
+  },
+  "tasks": [
+    {
+      "id": "L-perfect-factors-sixty-four-k66-order-32-symmetry",
+      "statement": "∃ matching : Fin 65 → Fin 66 → Fin 66,\n  (∀ row, Function.Involutive (matching row) ∧\n    ∀ vertex, matching row vertex ≠ vertex) ∧\n  (∀ left right : Fin 66, left ≠ right →\n    ∃! row, matching row left = right) ∧\n  (∀ first second : Fin 65, first ≠ second →\n    ∀ color : Fin 66 → Bool,\n      (∀ vertex, color (matching first vertex) = color vertex) →\n      (∀ vertex, color (matching second vertex) = color vertex) →\n      ∀ left right, color left = color right) ∧\n  ∃ (σ : Equiv.Perm (Fin 66)) (τ : Equiv.Perm (Fin 65)),\n    σ ^ 32 = 1 ∧ σ ^ 16 ≠ 1 ∧\n    ∀ row vertex, matching (τ row) (σ vertex) = σ (matching row vertex)",
+      "plain_statement": {
+        "zh": "证明 K₆₆ 存在一个完美 1-因子分解，具有一个阶恰好为 32 的顶点自同构。该自同构可以置换匹配行。",
+        "en": "Prove that K₆₆ admits a perfect one-factorization with a vertex automorphism of order exactly 32. This automorphism may permute the factors."
+      },
+      "brief": {
+        "zh": "同一张表须满足三个分解条件和一个对称性条件。65 行均为无不动点的对合，每条边恰好出现一次，任意两行共同保持的布尔着色均为常值。要求存在顶点置换 σ 和行置换 τ，使 σ 把第 i 行送到第 τ(i) 行。σ 的 32 次幂为恒等，16 次幂不为恒等，故其阶恰为 32。无需确定整个自同构群。",
+        "en": "Use one table of 65 fixed-point-free involutions. Each edge occurs exactly once, and every Boolean coloring invariant under any two distinct factors is constant. Exhibit a vertex permutation σ and a factor permutation τ such that σ sends factor i to factor τ(i). The two power conditions give order exactly 32 because every proper divisor of 32 divides 16. Determining the full automorphism group is unnecessary."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/12876#discussioncomment-20581452",
+      "program": "full-problem",
+      "route": "k64-full-problem",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-perfect-factors-sixty-four-k66-order-32-symmetry"
+      ],
+      "output": "L-perfect-factors-sixty-four-k66-perfect-one-factorization",
+      "explanation": {
+        "zh": "去掉对称性条件即得已证明的 K₆₆ 命题。新增条件研究同构类型，保留原题及其核验记录。",
+        "en": "Forgetting the automorphism recovers the proved K₆₆ statement. The stronger question concerns isomorphism types and leaves the original result in place."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "沿用现有路线，单独检验 66 阶的对称性。无须假设其他阶的结论，也不声称由此推出所有偶数阶。",
+    "en": "Use the existing route for a separate symmetry question at order 66. No other order is assumed, and the claim is confined to this order."
+  }
+}
