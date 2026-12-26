@@ -1,0 +1,31 @@
+{
+  "source_only": true,
+  "public_upstream": "https://github.com/formal-arithmetic-geometry/weil-conjectures",
+  "git_commit": "a2ae5ad0333b1556ca991af66f8ca85ac4ed983f",
+  "source_files": 17422,
+  "original_weil_source_bytes": 175094243,
+  "source_bytes_with_comparator_definitions": 175100855,
+  "metadata_files": [
+    "Comparator/README.md",
+    "LICENSE",
+    "README.md",
+    "WeilConjectures/FromJoel/README.md",
+    "formalization.yaml",
+    "lake-manifest.json",
+    "lean-toolchain"
+  ],
+  "source_manifest_SHA256": "8454e569f1645b4c8f2416343c496a8be373199811fddfaf4534fc0c284eb759",
+  "provenance_manifest_SHA256": "4461fbfaf06f8b31e2483aab3db77b1b583df65353baea2973d36829129c3dc1",
+  "lexical_candidate_counts": {},
+  "lexical_scan": "standalone code tokens + explicit warn.sorry suppression; comments and strings masked, lexical candidates not a kernel verdict",
+  "source_blobs_match_pinned_tree": true,
+  "recovered_from_original_git_objects_if_worktree_differed": 0,
+  "build_relocated_snapshot_performed": false,
+  "kernel_audit_whole_snapshot_performed": false,
+  "main_judge_or_lake_modified": false,
+  "external_submission_performed": false,
+  "binary_artifacts_included": false,
+  "proof_challenge_included": false,
+  "upstream_lakefile_included": false,
+  "guard_allowlist_modified": false
+}
