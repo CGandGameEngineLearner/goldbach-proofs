@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "twin-primes",
+  "base_revision": "944da691d2d02f918c8112399310a7a406da20d1",
+  "request_id": "twin-polynomial-residual-20261226",
+  "parent": {
+    "id": "L-twin-primes-red-b-mean-square-damping",
+    "statement_sha256": "60ecfe38f723ac786a3c939f52ba7557fe50b49e72272e983488310e406024a2"
+  },
+  "motivation": {
+    "zh": "申请把两个已有本地 Lean 证明的加强结果作为一项研究成果收录。第一项去掉有限孪生假设并提高均方根下界，第二项证明减去任意固定次数的多项式后仍有同量级下界。",
+    "en": "Please review two locally formalized strengthenings together. The first removes the finite-twins hypothesis and improves the root mean square bound. The second preserves that order of magnitude after subtraction of any polynomial of fixed bounded degree."
+  },
+  "tasks": [
+    {
+      "id": "L-twin-primes-red-b-polynomial-residual-damping",
+      "statement": "by\n  classical\n  exact\n    ∀ d : ℕ, ∃ c : ℝ, 0 < c ∧ ∃ X₀ : ℕ, 16 ≤ X₀ ∧\n      ∀ X : ℕ, X₀ ≤ X → ∀ a : ℕ → ℝ,\n        let L := Real.log (Real.log ((X : ℝ) + 16))\n        let S := fun u : ℝ => ∑ p ∈ (Finset.Icc 1 X).filter Nat.Prime,\n          (ArithmeticFunction.moebius (p + 2) : ℝ) * (u / L) ^ ArithmeticFunction.cardFactors (p + 2)\n        (c * (X : ℝ) / ((Real.log X)^2 * L))^2 ≤\n          ∫ u in (0 : ℝ)..1, (S u - ∑ k ∈ Finset.range (d + 1), a k * u^k)^2",
+      "plain_statement": {
+        "zh": "记 L=log log(X+16)，S_X(u)=∑_{p≤X，p 为素数} μ(p+2)(u/L)^Ω(p+2)，其中 Ω 按重数计算素因子。对每个固定的非负整数 d，存在 c_d>0 和整数 X_d≥16，使每个整数 X≥X_d 与每个次数至多为 d 的实系数多项式 P 都满足 ∫₀¹(S_X(u)−P(u))² du ≥ (c_d X/((log X)² L))²。P 的系数可随 X 改变。",
+        "en": "Let L=log log(X+16) and S_X(u)=∑_{p≤X prime} μ(p+2)(u/L)^Ω(p+2), with Ω counting prime factors with multiplicity. For each fixed nonnegative integer d, there are c_d>0 and an integer X_d≥16 such that ∫₀¹(S_X(u)−P(u))² du ≥ (c_d X/((log X)² L))² for every integer X≥X_d and every real polynomial P of degree at most d. The coefficients may depend on X."
+      },
+      "brief": {
+        "zh": "取 d=0、P=0，得到无须有限孪生假设的均方根下界 cX/((log X)² L)。取 d=1，可将所有孪生素数项消去后保留同量级下界。固定 d 后，常数和阈值对多项式系数一致。利用移位素数的 Sathe 估计，在 d 以上选取固定次数，对原函数使用有限差分，再由积分不等式得到均方下界。证明依赖社区曲率模块及其上游的项目 GRH 模块。",
+        "en": "Setting d=0 and P=0 gives the root mean square lower bound cX/((log X)² L) without a finite-twins hypothesis. For d=1 all twin-prime terms can be removed while retaining the same order of magnitude. At each fixed d the constants are uniform over the coefficients. Use the shifted-prime Sathe estimate at a fixed degree above d, apply finite differences to an antiderivative and bound its square by the integral of the squared residual. The proof uses the community curvature module and its upstream project GRH modules."
+      },
+      "source": "https://www.goldbach.tech/api/v1/tasks/L-twin-primes-red-b-mean-square-damping",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-twin-primes-red-b-finite-twins-damped-curvature"
+      ],
+      "route": "09-almost-prime-twins"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-twin-primes-red-b-polynomial-residual-damping"
+      ],
+      "output": "L-twin-primes-red-b-mean-square-damping",
+      "explanation": {
+        "zh": "取零多项式，均方根下界的分母从 (log X)² L² log(L+2) 缩小到 (log X)² L。因充分大时 L log(L+2) ≥ 1，即得原题。原始题面和认领状态保持不变。",
+        "en": "Take the zero polynomial. The denominator of the root mean square lower bound drops from (log X)² L² log(L+2) to (log X)² L. Since L log(L+2) ≥ 1 eventually, this recovers the parent. Its statement and claim status stay unchanged."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "沿用 09-almost-prime-twins 路线。独立证明只需 Mathlib 和 RedBFiniteTwinsDampedCurvature。请按已有证明的成果审核，并确认原题及加强版的私密核验途径。两项结论共用一个拟议条目。",
+    "en": "Use route 09-almost-prime-twins. The standalone proof imports Mathlib and RedBFiniteTwinsDampedCurvature. Please review this as an existing result, with one proposed entry covering both conclusions, and advise on private verification of the parent and the extension."
+  }
+}
