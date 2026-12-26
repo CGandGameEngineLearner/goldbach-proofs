@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-linnik-uniform-pair-bound-7218",
+  "statement": "by\n  classical\n  exact\n    let K := fun h : ℕ => ∏ p ∈ h.primeFactors.filter (fun p => 2 < p),\n      ((p:ℝ)-1) / ((p:ℝ)-2)\n    let R := fun N h : ℕ => ∑ k ∈ Finset.Icc 1 (N-h),\n      ArithmeticFunction.vonMangoldt k * ArithmeticFunction.vonMangoldt (k+h)\n    ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ N ≥ N₀, ∀ h : ℕ, 1 ≤ h →\n      R N h ≤ (7218/1000) * (6602/10000:ℝ) * (N:ℝ) * K h",
+  "plain_statement": {
+    "zh": "存在统一起点，使每个充分大的整数 N 和每个正整数位移 h 都满足 Λ(k)Λ(k+h) 在 1 ≤ k ≤ N−h 上的总和至多为 7.218 · 0.6602 · N · K(h)。",
+    "en": "There is a common threshold beyond which, for every integer N and every positive shift h, the sum of Λ(k)Λ(k+h) over 1 ≤ k ≤ N−h is at most 7.218 · 0.6602 · N · K(h)."
+  },
+  "brief": {
+    "zh": "K(h) 为 h 的不同奇素因子上的 (p−1)/(p−2) 之积。起算点须独立于 h，N 与 h 都没有奇偶限制，Λ 包括高次素数幂。将 h 取为有序二幂差后可逐项求和，得到同系数的平均筛界。该系数仍高于三幂归约的 4.13。",
+    "en": "K(h) is the product of (p−1)/(p−2) over the distinct odd prime divisors of h. The threshold must be independent of h. There is no parity restriction on N or h, and Λ includes all prime powers. Summing over ordered dyadic differences gives the mean bound with the same coefficient, which remains above the 4.13 sufficient for the proposed reduction."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4636a52506b76dafe76f39376b81cd8b0cc31041/lean/Conjectures/Goldbach/Lichtman2023MovingResidueTwf153over256.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "imports": []
+}

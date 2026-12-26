@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "aad9fe7554f64c6ed7157f6045d2fb7fad78ba5e",
+  "request_id": "linnik-three-mean-and-uniform-pairs",
+  "parent": {
+    "id": "L-goldbach-linnik-three-unconditional",
+    "statement_sha256": "7539c2f9e6d227889e63f3c6e5c34db112cd56d425f5f824c3a2a5fab77bf476"
+  },
+  "motivation": {
+    "zh": "把三幂表示所需的平均假设与能对所有正位移统一使用的上筛界分开核验。两项共享相同的 Λ 对计数和归一化。",
+    "en": "Separate the mean estimate sufficient for three powers from a bound uniform over all positive shifts. Both use the same von Mangoldt pair sum and normalization."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-linnik-three-from-average-413",
+      "statement": "by\n  classical\n  exact\n    let H := fun i j : ℕ => Nat.dist (2^i) (2^j)\n    let K := fun h : ℕ => ∏ p ∈ h.primeFactors.filter (fun p => 2 < p),\n      ((p:ℝ)-1) / ((p:ℝ)-2)\n    let R := fun N h : ℕ => ∑ k ∈ Finset.Icc 1 (N-h),\n      ArithmeticFunction.vonMangoldt k * ArithmeticFunction.vonMangoldt (k+h)\n    (∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ N ≥ N₀, Even N →\n      let L := ⌊Real.log ((N:ℝ) / (16 * Real.log (N:ℝ)^2)) / Real.log 2⌋₊\n      let P := ((Finset.Icc 1 L) ×ˢ (Finset.Icc 1 L)).filter fun z => z.1 ≠ z.2\n      (∑ z ∈ P, R N (H z.1 z.2)) ≤\n        (413/100) * (6602/10000:ℝ) * (N:ℝ) * ∑ z ∈ P, K (H z.1 z.2)) →\n    (∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → Even N → ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ ∃ a : Fin 3 → ℕ, N = p + q + ∑ i : Fin 3, 2 ^ (a i + 1))",
+      "plain_statement": {
+        "zh": "若所有充分大偶数的有序二幂差平均筛界在系数 4.13 下成立，则每个充分大偶数都能写成两个素数与三个二的正整数次幂之和。",
+        "en": "Assume the ordered dyadic-difference sieve bound with coefficient 4.13 for all sufficiently large even integers. Then every sufficiently large even integer is a sum of two primes and three positive powers of two."
+      },
+      "brief": {
+        "zh": "沿用 L-goldbach-linnik-dyadic-difference-pair-sieve-four 的截断长度、有序非对角指标、Λ 权及 0.6602 归一化。只假定固定系数 413/100。结论与 L-goldbach-linnik-three-unconditional 相同，三个指数允许重复。两个起算点可以不同。需要证明从总和上界到表示式的推论，假设未给出逐差上界。",
+        "en": "Use the cutoff, ordered off-diagonal pairs, von Mangoldt weights and 0.6602 normalization of L-goldbach-linnik-dyadic-difference-pair-sieve-four. Assume only the coefficient 413/100. The conclusion matches L-goldbach-linnik-three-unconditional and allows repeated exponents. The two thresholds may differ. Derive the representation from the bound on the sum, with no individual bound on a given difference."
+      },
+      "source": "https://goldbach.tech/api/v1/tasks/L-goldbach-linnik-dyadic-difference-pair-sieve-four",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "The ordered mean bound with coefficient 413/100, stated explicitly in the antecedent."
+      ],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-uniform-pair-bound-7218",
+      "statement": "by\n  classical\n  exact\n    let K := fun h : ℕ => ∏ p ∈ h.primeFactors.filter (fun p => 2 < p),\n      ((p:ℝ)-1) / ((p:ℝ)-2)\n    let R := fun N h : ℕ => ∑ k ∈ Finset.Icc 1 (N-h),\n      ArithmeticFunction.vonMangoldt k * ArithmeticFunction.vonMangoldt (k+h)\n    ∃ N₀ : ℕ, 64 ≤ N₀ ∧ ∀ N ≥ N₀, ∀ h : ℕ, 1 ≤ h →\n      R N h ≤ (7218/1000) * (6602/10000:ℝ) * (N:ℝ) * K h",
+      "plain_statement": {
+        "zh": "存在统一起点，使每个充分大的整数 N 和每个正整数位移 h 都满足 Λ(k)Λ(k+h) 在 1 ≤ k ≤ N−h 上的总和至多为 7.218 · 0.6602 · N · K(h)。",
+        "en": "There is a common threshold beyond which, for every integer N and every positive shift h, the sum of Λ(k)Λ(k+h) over 1 ≤ k ≤ N−h is at most 7.218 · 0.6602 · N · K(h)."
+      },
+      "brief": {
+        "zh": "K(h) 为 h 的不同奇素因子上的 (p−1)/(p−2) 之积。起算点须独立于 h，N 与 h 都没有奇偶限制，Λ 包括高次素数幂。将 h 取为有序二幂差后可逐项求和，得到同系数的平均筛界。该系数仍高于三幂归约的 4.13。",
+        "en": "K(h) is the product of (p−1)/(p−2) over the distinct odd prime divisors of h. The threshold must be independent of h. There is no parity restriction on N or h, and Λ includes all prime powers. Summing over ordered dyadic differences gives the mean bound with the same coefficient, which remains above the 4.13 sufficient for the proposed reduction."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4636a52506b76dafe76f39376b81cd8b0cc31041/lean/Conjectures/Goldbach/Lichtman2023MovingResidueTwf153over256.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-linnik-three-from-average-413"
+      ],
+      "output": "L-goldbach-linnik-three-unconditional",
+      "explanation": {
+        "zh": "第一项给出条件推论。还需独立证明系数 4.13 的平均界。现有的 4+ε 任务若成立，取 ε=0.13 即可。",
+        "en": "The first task is a conditional implication. The 4.13 mean estimate must still be proved. The existing 4+ε task would supply it at ε=0.13."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-linnik-uniform-pair-bound-7218"
+      ],
+      "output": "L-goldbach-linnik-three-unconditional",
+      "explanation": {
+        "zh": "统一逐差上界可对随 N 变化的二幂差求和。所得系数 7.218 仍需降低到 4.13 或更小才能应用第一项。",
+        "en": "The uniform shift bound can be summed over the differences that vary with N. Its coefficient 7.218 must be reduced to 4.13 or less before the first task applies."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "两个任务独立。保留原三幂目标和要求每个 ε>0 的平均筛目标。",
+    "en": "The two tasks are independent. Keep the three-power target and the mean-sieve target for every ε>0 unchanged."
+  }
+}
