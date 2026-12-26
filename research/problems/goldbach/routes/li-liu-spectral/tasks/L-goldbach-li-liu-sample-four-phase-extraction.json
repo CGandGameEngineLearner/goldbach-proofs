@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-sample-four-phase-extraction",
+  "statement": "by\n  classical\n  exact ∀ (m : ℕ) (K : Fin m → Fin m → ℂ) (c d : Fin m → ℂ) (g : ℂ → ℝ) (t : ℝ),\n    let phases : Finset ℂ := {1, -1, Complex.I, -Complex.I}\n    let F := fun (x y : Fin m → ℂ) => ∑ i, ∑ j, star (x i) * y j * K i j\n    let v := fun (u : ℂ) (i : Fin m) => c i + u * d i\n    (∀ u ∈ phases, 0 < g u) →\n    t * (∑ u ∈ phases, g u) < 4 * ‖F c d‖ →\n    ∃ u ∈ phases, 0 < g u ∧ t * g u < ‖F (v u) (v u)‖",
+  "plain_statement": {
+    "zh": "若四个相位的混合矩阵元模超过阈值乘正 Gram 长度的平均值，则某一相位的对角商严格越界。",
+    "en": "If the mixed entry exceeds the threshold times the average positive Gram length of the four phases, some diagonal quotient strictly exceeds the threshold."
+  },
+  "brief": {
+    "zh": "对四相位极化恒等式取范数，反设四个对角界都成立并相加。",
+    "en": "Take norms in the four-phase identity and sum the four putative diagonal bounds."
+  },
+  "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/FiniteSamples.lean#L154",
+  "track": "li-liu-spectral",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

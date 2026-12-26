@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-c-image-energy-tail-bridge",
+  "statement": "by\n  classical\n  exact ∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n    (T : E →L[ℂ] E) (basis : HilbertBasis ℕ ℂ E) (mu : ℕ → ℝ) (v : E)\n    (S U : ℝ), 0 < S → 0 < U → IsSelfAdjoint T →\n    (∀ j, T (basis j) = (↑(mu j) : ℂ) • basis j) →\n    ‖T v‖^2 ≤ S^2 / (4*U) →\n    ∃ tail : ℝ, HasSum (fun j => max (mu j - S/(4*U)) 0 * ‖inner ℂ (basis j) v‖ ^ 2) tail ∧\n      tail ≤ S / 4",
+  "plain_statement": {
+    "zh": "对具实特征值 Hilbert 基的自伴算子，若像能量至多 S²/(4U)，则阈值 S/(4U) 以上的加权正谱超额和收敛且至多 S/4。",
+    "en": "For a self-adjoint operator with a real eigenvalue Hilbert basis, image energy at most S²/(4U) gives a convergent positive excess sum at threshold S/(4U) bounded by S/4."
+  },
+  "brief": {
+    "zh": "先对 Tv 用 Parseval，再逐项用 4t(x−t)₊≤x²。",
+    "en": "Use Parseval on Tv, then apply 4t(x−t)₊≤x² termwise."
+  },
+  "source": "https://mrc.sdu.edu.cn/english/info/1018/1514.htm",
+  "track": "li-liu-spectral",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
