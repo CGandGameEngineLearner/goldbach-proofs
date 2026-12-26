@@ -1,0 +1,9 @@
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.IsoAlgebraStr
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.PlusCompatibility
+import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.IsoAlgebra
+
+-- source module Conjectures.Goldbach.GouFunctionFieldGoldbach.GWXIsoHomology
+section
+
+end

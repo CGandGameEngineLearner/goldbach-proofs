@@ -1,0 +1,8 @@
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Limits.FixedBase
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Limits.StageAlgebra
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.SixFunctors.Etale.SmoothBaseChange.HigherDirectImage.TransitionMono
+
+-- source module Conjectures.Goldbach.GouFunctionFieldGoldbach.AstraBridgeFixed
+section
+
+end
