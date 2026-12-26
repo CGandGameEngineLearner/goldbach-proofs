@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-linnik-romanov-ramanujan-cutoff",
+  "statement": "by\n  classical\n  exact\n    let H := fun i j : ℕ => Nat.dist (2^i) (2^j)\n    let r := fun i j : ℕ => if 2^(max i j) % 3 = 1 then 2 else 1\n    let b := fun N : ℕ => ⌊(N : ℝ) ^ (0.18474 : ℝ)⌋₊\n    let c := fun q n : ℕ =>\n      ∑ d ∈ (q.gcd n).divisors, (d : ℤ) * ArithmeticFunction.moebius (q / d)\n    let g := fun R n : ℕ =>\n      ∑ q ∈ Finset.Icc 1 R,\n        (ArithmeticFunction.moebius q : ℝ) / (q.totient : ℝ) * (c q n : ℝ)\n    let row := fun (N R T u : ℕ) (s : ℕ × ℕ) =>\n      let h := H s.1 s.2\n      if u % 3 = (r s.1 s.2 + h) % 3 then\n        if u ∈ Finset.Icc (h+1) (N+h) then g T (u-h) - g R (u-h) else 0\n      else 0\n    ∀ ε : ℝ, 0 < ε → ∃ X : ℕ, ∀ N ≥ X, ∀ R T : ℕ,\n      ((N : ℝ) ^ (0.08 : ℝ) ≤ R ∧ R ≤ T ∧ (T : ℝ) ≤ (N : ℝ) ^ (0.4999 : ℝ)) →\n      let L := Nat.log 2 N\n      let I := Finset.Icc 1 L\n      let pairs := (I ×ˢ I).filter (fun s : ℕ × ℕ => s.2 ≠ s.1)\n      Real.log N * (∑ u ∈ (Finset.Icc 2 N).filter (fun u => b N - 1 < u.minFac),\n        |∑ s ∈ pairs, row N R T u s|) ≤ ε * ((N : ℝ) * (L : ℝ)^2)",
+  "plain_statement": {
+    "zh": "令 L=⌊log₂N⌋，g_R 为截到 R 的冯·曼戈尔特函数的 Ramanujan 模型。对每个最小素因子不小于 ⌊N^0.18474⌋ 的整数 2≤u≤N，在所有符合模 3 余类且 h<u 的有序二幂差 h 上求和 (g_T−g_R)(u−h)。证明这些和的绝对值之和乘以 log N 为 o(NL²)，对 N^0.08≤R≤T≤N^0.4999 的整数截点一致成立。",
+    "en": "Let L=⌊log₂N⌋ and g_R be the Ramanujan model for Λ truncated at R. At each 2≤u≤N with least prime factor at least ⌊N^0.18474⌋, sum (g_T−g_R)(u−h) over admissible ordered differences h<u with the required residue. The sum over u of the absolute values, multiplied by log N, is o(NL²) uniformly for integer cutoffs N^0.08≤R≤T≤N^0.4999."
+  },
+  "brief": {
+    "zh": "在 u 处先合并位移，再取绝对值。余类为 u≡h−2^max(i,j) 模 3，交换两个指数后仍保留该项。展开截点差的平方，分别控制零位移和非零位移的相关和。可先固定少量小素数筛掉相应倍数，估计各余类中的非对角项，再扩大这组小素数。结论允许在每个 u 处另乘绝对值不超过 1 的共同标记，例如只保留满足指定分解条件的粗糙合数。它比较同一族中的两个模型，因而不能单靠改变截点弥补它们与真素数之间固定比例的差额。",
+    "en": "Sum the shifts before taking the absolute value at u. Keep both orders with u congruent to h−2^max(i,j) modulo 3. Expand a square and separate equal shifts from nonzero differences. Sieve by a fixed set of small primes before estimating the off-diagonal terms on progressions, then enlarge the set. A common label of modulus at most one at each u is allowed. Changing the cutoff alone cannot repair a gap of fixed relative size between these models and the primes."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/981556094496300c640eb487e5ca04d346ddf4a7/research/problems/goldbach/routes/linnik-all-range/tasks/L-goldbach-linnik-romanov-majority-mod-three.json",
+  "program": "exceptions",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "imports": []
+}

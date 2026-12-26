@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-linnik-chi-three-twf-153over256",
+  "statement": "by\n  classical\n  exact\n    let χ := fun n : ℕ => if n % 3 = 0 then (0 : ℝ) else if n % 3 = 1 then 1 else -1\n    let F := fun n : ℕ => χ n * ArithmeticFunction.vonMangoldt n\n    let supported := fun (D : ℝ) (f : ℕ → ℝ) =>\n      ∀ n : ℕ, |f n| ≤ 1 ∧ ((n = 0 ∨ D < (n : ℝ)) → f n = 0)\n    ∀ ε A : ℝ, 0 < ε → ε < 1 / 10 → 0 < A →\n      ∃ C : ℝ, 0 < C ∧ ∀ (x Q : ℝ) (a : ℤ) (w : ℕ → ℝ),\n        3 ≤ x → 1 ≤ Q → Q ≤ x ^ ((153 : ℝ) / 256 - ε) →\n        a ≠ 0 → 3 ∣ a.natAbs → (a.natAbs : ℝ) ≤ x ^ (1 + ε / 4) →\n        supported Q w →\n        (∀ R S T : ℝ, 1 ≤ R → 1 ≤ S → 1 ≤ T → R * S * T = Q →\n          ∃ α β γ : ℕ → ℝ, supported R α ∧ supported S β ∧ supported T γ ∧\n            ∀ q : ℕ, 1 ≤ q → w q = ∑ r ∈ q.divisors, ∑ s ∈ (q / r).divisors,\n              α r * β s * γ (q / (r * s))) →\n        |∑ q ∈ (Finset.Icc 1 ⌊Q⌋₊).filter (fun q : ℕ => q.Coprime a.natAbs),\n          w q * ((∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n : ℕ => (q : ℤ) ∣ (n : ℤ) - a), F n) -\n            (1 / (q.totient : ℝ)) *\n              ∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n : ℕ => n.Coprime q), F n)| ≤\n          C * x / (Real.log x) ^ A",
+  "plain_statement": {
+    "zh": "令 χ₃ 在模 3 的余类 0、1、2 上分别取 0、1、−1。对非零且能被 3 整除的整数位移 a，证明 χ₃Λ 在 n≡a (mod q) 上的加权分布估计。若 0<ε<1/10，筛层 Q≤x^(153/256−ε)，且 |a|≤x^(1+ε/4)，则对任意三重良分解权和任意 A>0，中心化误差的加权和绝对值至多为 C(ε,A)x/(log x)^A。",
+    "en": "Let χ₃ take the values 0, 1, −1 on the three classes 0, 1, 2 modulo 3. Bound the weighted sum of centered errors for χ₃Λ in n≡a (mod q) by C(ε,A)x/(log x)^A for every A>0 and 0<ε<1/10. This must hold uniformly for triply well-factorable weights at level Q≤x^(153/256−ε) and nonzero integer shifts a divisible by 3 with |a|≤x^(1+ε/4)."
+  },
+  "brief": {
+    "zh": "对每个 RST=Q 且 R,S,T≥1 的分解，实权 w 都要能写成三个有界函数的狄利克雷卷积。各函数绝对值至多为 1，分别支撑在不超过 R、S、T 的正整数上。外层只取与 a 互素的模数，每项减去 χ₃Λ 在该模数全部可逆余类上的平均值。先按模 3 的两个非零余类作差，在短因子的方差估计中，将与 3 互素的模数 b 提升至 3b，外层模数保持不变。绝对值放在整个模数和之外。此估计可用于研究同奇偶指数产生的二幂差。",
+    "en": "For every RST=Q with R,S,T≥1, write w as a Dirichlet convolution of three real factors bounded by one and supported on positive integers up to R,S,T respectively. Sum only over q coprime to a. Subtract the mean of χ₃Λ over all reduced classes for each q, then take the absolute value after summing over q. Try lifting the variance of the short factor from b to 3b for b coprime to 3. The shift condition arises for differences of powers of two with exponents of the same parity."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4636a52506b76dafe76f39376b81cd8b0cc31041/lean/Conjectures/Goldbach/Lichtman2023MovingResidueTwf153over256.lean",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "imports": []
+}

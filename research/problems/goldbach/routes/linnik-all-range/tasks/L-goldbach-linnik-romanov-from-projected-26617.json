@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-linnik-romanov-from-projected-26617",
+  "statement": "by\n  classical\n  exact\n    let H := fun i j : ℕ => Nat.dist (2^i) (2^j)\n    let r := fun i j : ℕ => if 2^(max i j) % 3 = 1 then 2 else 1\n    let P := fun N h b : ℕ =>\n      ∑ n ∈ (Finset.Icc 1 (N-h)).filter (fun n => n % 3 = b),\n        ArithmeticFunction.vonMangoldt n * ArithmeticFunction.vonMangoldt (n+h)\n    (∃ X : ℕ, ∀ N ≥ X, Even N → 3 ∣ N →\n      let L := Nat.log 2 N\n      (∑ i ∈ Finset.Icc 1 L, ∑ j ∈ (Finset.Icc 1 L).erase i, P N (H i j) (r i j)) ≤\n        (26617 / 10000 : ℝ) * (N : ℝ) * (L : ℝ)^2) →\n    (let W := fun m : ℕ => ∃ p a : ℕ, p.Prime ∧ m = p + 2^(a+1)\n     ∃ T : ℕ, ∀ N ≥ T, Even N → 3 ∣ N →\n       let U := (Finset.Ioo 0 N).filter (fun m => Odd m ∧ 3 ∣ m)\n       U.card < 2 * (U.filter W).card)",
+  "plain_statement": {
+    "zh": "设 L=⌊log₂ N⌋。对每个有序指数对 1≤i,j≤L 且 i≠j，取 h=|2^i−2^j|，在 1≤n≤N−h 且 n≡−2^max(i,j) (mod 3) 上求 Λ(n)Λ(n+h) 之和。假定对所有充分大的 6 的倍数 N，各对的总和至多为 2.6617 NL²。证明对所有充分大的这类 N，区间 (0,N) 内奇的三倍数中严格超过一半能写成素数加一个二的正整数次幂。",
+    "en": "Set L=⌊log₂ N⌋. For each ordered pair 1≤i,j≤L with i≠j, put h=|2^i−2^j| and sum Λ(n)Λ(n+h) over 1≤n≤N−h with n≡−2^max(i,j) (mod 3). Assume the total is at most 2.6617 NL² for all sufficiently large multiples N of 6. Deduce that more than half the odd multiples of 3 in (0,N) can be written as a prime plus a positive power of two for all sufficiently large such N."
+  },
+  "brief": {
+    "zh": "只证明条件推论。总和上界仍待证明，且无须对单个位移作假设。较小素数与较大的二幂相加，故其模 3 余类由较大指数决定。只排除两指数相等的对，同奇偶和异奇偶两类都要计入，交换两个指数后再计一次。冯·曼戈尔特权重 Λ 包含高次素数幂。可先剔除较小素数不超过 N^0.9999 的项，再用对数权控制其余素数对。若覆盖不过半，结合表示次数 t 的一阶矩和整数不等式 (t−8)(t−9)≥0 给出非对角项的下界，并与假设比较。",
+    "en": "Prove the implication only. The total bound remains open. The smaller prime is paired with the larger power of two, which fixes its residue. Include both parities, both orders and all prime powers in Λ. Separate smaller primes up to N^0.9999 before removing the log weights. If coverage is at most one half, use the first moment and (t−8)(t−9)≥0 for integer multiplicities t to force a lower bound on the off-diagonal terms. Compare it with the assumed total."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/981556094496300c640eb487e5ca04d346ddf4a7/research/problems/goldbach/routes/linnik-all-range/tasks/L-goldbach-linnik-romanov-majority-mod-three.json",
+  "program": "exceptions",
+  "parallel": true,
+  "assumptions": [
+    "The ordered projected von Mangoldt correlation bound at 26617/10000 for every sufficiently large multiple of six, as stated in the antecedent."
+  ],
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "conditional",
+  "imports": []
+}

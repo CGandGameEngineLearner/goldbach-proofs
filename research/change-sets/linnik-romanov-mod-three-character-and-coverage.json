@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "981556094496300c640eb487e5ca04d346ddf4a7",
+  "request_id": "linnik-romanov-mod-three-character-and-coverage",
+  "parent": {
+    "id": "L-goldbach-linnik-romanov-majority-mod-three",
+    "statement_sha256": "b80cc53e9e7c6def6fbb8f4b42bffba3d711a24223c4191d6b2f4f31b2afd2bf"
+  },
+  "motivation": {
+    "zh": "更新奇三倍数中单幂表示的定量下界，保留模 3 特征估计和过半的充分条件。另列出三种操作对主项的影响，供尝试新估计时检验端点、符号和截点选择。",
+    "en": "Record the improved coverage bound for odd multiples of three alongside the character estimate and the sufficient condition for a majority. Three further estimates quantify what happens when one restores a prime divisor, takes absolute values or changes the Ramanujan cutoff."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-linnik-chi-three-twf-153over256",
+      "statement": "by\n  classical\n  exact\n    let χ := fun n : ℕ => if n % 3 = 0 then (0 : ℝ) else if n % 3 = 1 then 1 else -1\n    let F := fun n : ℕ => χ n * ArithmeticFunction.vonMangoldt n\n    let supported := fun (D : ℝ) (f : ℕ → ℝ) =>\n      ∀ n : ℕ, |f n| ≤ 1 ∧ ((n = 0 ∨ D < (n : ℝ)) → f n = 0)\n    ∀ ε A : ℝ, 0 < ε → ε < 1 / 10 → 0 < A →\n      ∃ C : ℝ, 0 < C ∧ ∀ (x Q : ℝ) (a : ℤ) (w : ℕ → ℝ),\n        3 ≤ x → 1 ≤ Q → Q ≤ x ^ ((153 : ℝ) / 256 - ε) →\n        a ≠ 0 → 3 ∣ a.natAbs → (a.natAbs : ℝ) ≤ x ^ (1 + ε / 4) →\n        supported Q w →\n        (∀ R S T : ℝ, 1 ≤ R → 1 ≤ S → 1 ≤ T → R * S * T = Q →\n          ∃ α β γ : ℕ → ℝ, supported R α ∧ supported S β ∧ supported T γ ∧\n            ∀ q : ℕ, 1 ≤ q → w q = ∑ r ∈ q.divisors, ∑ s ∈ (q / r).divisors,\n              α r * β s * γ (q / (r * s))) →\n        |∑ q ∈ (Finset.Icc 1 ⌊Q⌋₊).filter (fun q : ℕ => q.Coprime a.natAbs),\n          w q * ((∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n : ℕ => (q : ℤ) ∣ (n : ℤ) - a), F n) -\n            (1 / (q.totient : ℝ)) *\n              ∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n : ℕ => n.Coprime q), F n)| ≤\n          C * x / (Real.log x) ^ A",
+      "plain_statement": {
+        "zh": "令 χ₃ 在模 3 的余类 0、1、2 上分别取 0、1、−1。对非零且能被 3 整除的整数位移 a，证明 χ₃Λ 在 n≡a (mod q) 上的加权分布估计。若 0<ε<1/10，筛层 Q≤x^(153/256−ε)，且 |a|≤x^(1+ε/4)，则对任意三重良分解权和任意 A>0，中心化误差的加权和绝对值至多为 C(ε,A)x/(log x)^A。",
+        "en": "Let χ₃ take the values 0, 1, −1 on the three classes 0, 1, 2 modulo 3. Bound the weighted sum of centered errors for χ₃Λ in n≡a (mod q) by C(ε,A)x/(log x)^A for every A>0 and 0<ε<1/10. This must hold uniformly for triply well-factorable weights at level Q≤x^(153/256−ε) and nonzero integer shifts a divisible by 3 with |a|≤x^(1+ε/4)."
+      },
+      "brief": {
+        "zh": "对每个 RST=Q 且 R,S,T≥1 的分解，实权 w 都要能写成三个有界函数的狄利克雷卷积。各函数绝对值至多为 1，分别支撑在不超过 R、S、T 的正整数上。外层只取与 a 互素的模数，每项减去 χ₃Λ 在该模数全部可逆余类上的平均值。先按模 3 的两个非零余类作差，在短因子的方差估计中，将与 3 互素的模数 b 提升至 3b，外层模数保持不变。绝对值放在整个模数和之外。此估计可用于研究同奇偶指数产生的二幂差。",
+        "en": "For every RST=Q with R,S,T≥1, write w as a Dirichlet convolution of three real factors bounded by one and supported on positive integers up to R,S,T respectively. Sum only over q coprime to a. Subtract the mean of χ₃Λ over all reduced classes for each q, then take the absolute value after summing over q. Try lifting the variance of the short factor from b to 3b for b coprime to 3. The shift condition arises for differences of powers of two with exponents of the same parity."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/4636a52506b76dafe76f39376b81cd8b0cc31041/lean/Conjectures/Goldbach/Lichtman2023MovingResidueTwf153over256.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-romanov-mod-three-2403",
+      "statement": "by\n  classical\n  exact\n    let W := fun m : ℕ => ∃ p a : ℕ, p.Prime ∧ m = p + 2^(a+1)\n    ∃ T : ℕ, ∀ N ≥ T, Even N → 3 ∣ N →\n      let U := (Finset.Ioo 0 N).filter (fun m => Odd m ∧ 3 ∣ m)\n      2403 * U.card < 10000 * (U.filter W).card",
+      "plain_statement": {
+        "zh": "对所有充分大的 6 的倍数 N，考察区间 0<m<N 内能被 3 整除的奇数。证明其中严格超过 24.03% 的数可写成素数 p 与一个二的正整数次幂之和。若 U 是这些奇数的集合，W 是所有可表示数的集合，目标为 2403|U|<10000|U∩W|。每个 m 只计一次，允许同一个数有多个表示。起算点须对所有这些 N 统一。",
+        "en": "For every sufficiently large multiple N of 6, let U consist of the odd multiples of 3 strictly between 0 and N. Let W consist of the integers representable as a prime plus a positive power of two. Prove 2403|U|<10000|U∩W|, so more than 24.03% of U is represented. Count each integer once regardless of how many representations it has."
+      },
+      "brief": {
+        "zh": "设 t(m) 是 m 的表示次数。分别在全体 U 和其中模 7 余数为 1、2、4 的子集上计算 t 与 t(t−1) 的和，四项都按全体 U 的大小归一化。对同奇偶指数的碰撞保留较小素数的模 3 余类，并在上界筛中扣除可识别的合数。利用整数不等式 2kt≤t(t−1)+k(k+1)·1_{t>0}，在子集内取 k=15 并乘 19/12，其余点取 k=19。两处的支撑系数均为 380。合并各项后可得到不同整数的计数下界。严格过半仍需更强的估计。",
+        "en": "Sum t and t(t−1) for the representation count t on U and again on the subset with residues 1, 2, 4 modulo 7. Normalize all four sums by the size of U. Retain the smaller prime residue modulo 3 for equal exponent parities and subtract a contribution from composites. Apply 2kt≤t(t−1)+k(k+1)·1_{t>0} with k=15 and weight 19/12 on the subset and k=19 elsewhere. Both support coefficients are 380. A strict majority remains open."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/981556094496300c640eb487e5ca04d346ddf4a7/research/problems/goldbach/routes/linnik-all-range/tasks/L-goldbach-linnik-romanov-majority-mod-three.json",
+      "program": "exceptions",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-romanov-from-projected-26617",
+      "statement": "by\n  classical\n  exact\n    let H := fun i j : ℕ => Nat.dist (2^i) (2^j)\n    let r := fun i j : ℕ => if 2^(max i j) % 3 = 1 then 2 else 1\n    let P := fun N h b : ℕ =>\n      ∑ n ∈ (Finset.Icc 1 (N-h)).filter (fun n => n % 3 = b),\n        ArithmeticFunction.vonMangoldt n * ArithmeticFunction.vonMangoldt (n+h)\n    (∃ X : ℕ, ∀ N ≥ X, Even N → 3 ∣ N →\n      let L := Nat.log 2 N\n      (∑ i ∈ Finset.Icc 1 L, ∑ j ∈ (Finset.Icc 1 L).erase i, P N (H i j) (r i j)) ≤\n        (26617 / 10000 : ℝ) * (N : ℝ) * (L : ℝ)^2) →\n    (let W := fun m : ℕ => ∃ p a : ℕ, p.Prime ∧ m = p + 2^(a+1)\n     ∃ T : ℕ, ∀ N ≥ T, Even N → 3 ∣ N →\n       let U := (Finset.Ioo 0 N).filter (fun m => Odd m ∧ 3 ∣ m)\n       U.card < 2 * (U.filter W).card)",
+      "plain_statement": {
+        "zh": "设 L=⌊log₂ N⌋。对每个有序指数对 1≤i,j≤L 且 i≠j，取 h=|2^i−2^j|，在 1≤n≤N−h 且 n≡−2^max(i,j) (mod 3) 上求 Λ(n)Λ(n+h) 之和。假定对所有充分大的 6 的倍数 N，各对的总和至多为 2.6617 NL²。证明对所有充分大的这类 N，区间 (0,N) 内奇的三倍数中严格超过一半能写成素数加一个二的正整数次幂。",
+        "en": "Set L=⌊log₂ N⌋. For each ordered pair 1≤i,j≤L with i≠j, put h=|2^i−2^j| and sum Λ(n)Λ(n+h) over 1≤n≤N−h with n≡−2^max(i,j) (mod 3). Assume the total is at most 2.6617 NL² for all sufficiently large multiples N of 6. Deduce that more than half the odd multiples of 3 in (0,N) can be written as a prime plus a positive power of two for all sufficiently large such N."
+      },
+      "brief": {
+        "zh": "只证明条件推论。总和上界仍待证明，且无须对单个位移作假设。较小素数与较大的二幂相加，故其模 3 余类由较大指数决定。只排除两指数相等的对，同奇偶和异奇偶两类都要计入，交换两个指数后再计一次。冯·曼戈尔特权重 Λ 包含高次素数幂。可先剔除较小素数不超过 N^0.9999 的项，再用对数权控制其余素数对。若覆盖不过半，结合表示次数 t 的一阶矩和整数不等式 (t−8)(t−9)≥0 给出非对角项的下界，并与假设比较。",
+        "en": "Prove the implication only. The total bound remains open. The smaller prime is paired with the larger power of two, which fixes its residue. Include both parities, both orders and all prime powers in Λ. Separate smaller primes up to N^0.9999 before removing the log weights. If coverage is at most one half, use the first moment and (t−8)(t−9)≥0 for integer multiplicities t to force a lower bound on the off-diagonal terms. Compare it with the assumed total."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/981556094496300c640eb487e5ca04d346ddf4a7/research/problems/goldbach/routes/linnik-all-range/tasks/L-goldbach-linnik-romanov-majority-mod-three.json",
+      "program": "exceptions",
+      "parallel": true,
+      "assumptions": [
+        "The ordered projected von Mangoldt correlation bound at 26617/10000 for every sufficiently large multiple of six, as stated in the antecedent."
+      ],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-romanov-inclusive-endpoint",
+      "statement": "by\n  classical\n  exact\n    let H := fun i j : ℕ => Nat.dist (2^i) (2^j)\n    let r := fun i j : ℕ => if 2^(max i j) % 3 = 1 then 2 else 1\n    let b := fun N : ℕ => ⌊(N : ℝ) ^ (0.18474 : ℝ)⌋₊\n    let Z := fun N : ℕ => Nat.sqrt ⌊(N : ℝ) ^ (0.0923 : ℝ)⌋₊\n    let T := fun N : ℕ => ⌊(N : ℝ) ^ (0.4538 : ℝ)⌋₊\n    let P := fun N : ℕ =>\n      (Finset.Icc 1 ⌊Real.exp (Real.log N / (1000 * Real.log (Real.log N)))⌋₊).filter Nat.Prime\n    let D := fun N : ℕ => ∏ p ∈ P N, p\n    let ρ := fun h d : ℕ => if d.Coprime (3*h) then 1 / (d.totient : ℝ) else 0\n    let E := fun N h a : ℕ =>\n      ((Finset.Icc 1 (N-h)).filter (fun k => k % 3 = a)).filter (fun k =>\n        ∃ p n : ℕ, p.Prime ∧ b N ≤ p ∧ (1 < n ∧ p < n.minFac) ∧ p*n = k+h)\n    let A := fun N h : ℕ =>\n      (∑ q ∈ (Finset.Icc 1 (Z N)).filter (fun q => q.Coprime (D N)),\n        ArithmeticFunction.vonMangoldt q * ρ h q) +\n      ∑ p ∈ (Finset.Ioc (Z N) (T N)).filter (fun p => p.Prime ∧ p.Coprime h),\n        Real.log p * ρ h p\n    let F := fun N h a : ℕ =>\n      (∑ k ∈ (E N h a).filter (fun k => k.Coprime (D N)),\n        (Real.log k - ∑ p ∈ k.divisors.filter (fun p => T N < p ∧ p.Prime), Real.log p)) -\n      A N h * ((∏ p ∈ P N, (1 - ρ h p)) * ((E N h a).card : ℝ))\n    ∃ X : ℕ, ∀ N ≥ X,\n      let L := Nat.log 2 N\n      |∑ i ∈ Finset.Icc 1 L, ∑ j ∈ (Finset.Icc 1 L).erase i, F N (H i j) (r i j)| *\n        Real.log N ^ 10 ≤ 16 * (N : ℝ) * (L : ℝ)^2",
+      "plain_statement": {
+        "zh": "令 L=⌊log₂N⌋。对每对不同的有序指数 i,j∈[1,L]，以 h=|2^i−2^j| 和余类 −2^max(i,j) 模 3 选取 k，使 k+h 为最小素因子只出现一次的粗糙合数。筛去有小素因子的 k 后，从 log k 减去所有超过 ⌊N^0.4538⌋ 的素因子对数之和，允许素因子等于 k。证明按给定局部密度中心化后，总和的绝对值最终至多为 16NL²/(log N)^10。",
+        "en": "For each ordered pair of distinct exponents up to L=⌊log₂N⌋, use the prescribed residue and shift h to select k with k+h a rough composite whose least prime occurs once. After presieving k, subtract from log k the logs of all distinct prime divisors above ⌊N^0.4538⌋, including k itself. Bound the absolute centered total by 16NL²/(log N)^10 for all large N."
+      },
+      "brief": {
+        "zh": "每行先取 1≤k≤N−h，要求 k+h=pn，其中 p 是不小于 ⌊N^0.18474⌋ 的素数，n>1 的最小素因子大于 p。记这些点为 E，再将 k 限制为与小素数乘积 D 互素。中心项使用筛前的 |E| 乘以局部存活率。小除数用冯·曼戈尔特权，中段只取与 h 互素的素数。分别估计这两段，控制剩下的素数幂误差。允许素因子等于 k 正好扣掉目标素数的 log k，所以这个上界说明包含自项的替换会丢失主项。",
+        "en": "Write k+h=pn with p prime, p≥⌊N^0.18474⌋, n>1 and every prime factor of n larger than p. Apply the small-prime wheel D to k. Use the size of the set before that sieve, multiplied by the local survival factor, in the centering term. Separate small prime powers from intermediate primes coprime to h. Allowing a prime divisor equal to k removes exactly log k on primes above the cutoff."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/981556094496300c640eb487e5ca04d346ddf4a7/research/problems/goldbach/routes/linnik-all-range/tasks/L-goldbach-linnik-romanov-majority-mod-three.json",
+      "program": "exceptions",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-romanov-grouped-absolute-loss",
+      "statement": "by\n  classical\n  exact\n    let H := fun i j : ℕ => Nat.dist (2^i) (2^j)\n    let r := fun i j : ℕ => if 2^(max i j) % 3 = 1 then 2 else 1\n    let b := fun N : ℕ => ⌊(N : ℝ) ^ (0.18474 : ℝ)⌋₊\n    let c := fun q n : ℕ =>\n      ∑ d ∈ (q.gcd n).divisors, (d : ℤ) * ArithmeticFunction.moebius (q / d)\n    let S := fun N h : ℕ =>\n      ∑ q ∈ Finset.Icc 1 ⌊(N : ℝ) ^ (0.0923 : ℝ)⌋₊,\n        ((ArithmeticFunction.moebius q : ℝ) / (q.totient : ℝ))^2 * (c q (3*h) : ℝ)\n    let f := fun N u : ℕ =>\n      if u ≠ 0 ∧ ∀ p ∈ u.primeFactors, b N ≤ p ∧ p * b N ≤ N then (1 : ℝ) else 0\n    let G := fun N h a k : ℕ =>\n      if k ∈ (Finset.Icc 1 (N-h)).filter (fun t => t % 3 = a)\n      then (ArithmeticFunction.vonMangoldt k - S N h) * f N (k+h) else 0\n    ∃ X : ℕ, ∀ N ≥ X,\n      let L := Nat.log 2 N\n      (0.04 : ℝ) * N * (L : ℝ)^2 ≤ Real.log N *\n        ∑ k ∈ Finset.Icc 1 N,\n          |∑ i ∈ Finset.Icc 1 L, ∑ j ∈ (Finset.Icc 1 L).erase i, G N (H i j) (r i j) k|",
+      "plain_statement": {
+        "zh": "令 L=⌊log₂N⌋。固定 k，把满足余类和区间条件的所有有序二幂差 h 的贡献加成 G(k)。每项为 Λ(k) 减去在 3h 处的截断奇异级数，再乘以 k+h 的素因子窗口指示函数。证明对充分大的 N，先合并位移再逐点取绝对值仍有 log N·∑_{1≤k≤N}|G(k)|≥0.04NL²。此处 Λ 为冯·曼戈尔特函数，绝对值在位移求和之后、对 k 求和之前。",
+        "en": "Let L=⌊log₂N⌋. At each k sum over all admissible ordered differences h of powers of two. Subtract the truncated singular series at 3h from Λ(k) and multiply by the prime factor window at k+h. For this grouped sum G(k), prove log N times the sum of |G(k)| over 1≤k≤N is at least 0.04NL² for all large N."
+      },
+      "brief": {
+        "zh": "设 b=⌊N^0.18474⌋，要求 k+h 的每个素因子 p 满足 b≤p 且 pb≤N。奇异级数截到 ⌊N^0.0923⌋。取 i=2(a+1)、j=2c+1，其中 0≤a,c<⌊L/3⌋。这些位移都不被 5 整除。在满足窗口和余类条件的 5 的倍数 k 中去掉 5 的幂，便有 Λ(k)=0。此时各行贡献同号或为零。只统计这个子族就能超过 0.0328 的误差预算。该结论允许不同 k 之间继续发生带符号相消。",
+        "en": "Put b=⌊N^0.18474⌋ and require b≤p and pb≤N for each prime factor p of k+h. Truncate the singular series at ⌊N^0.0923⌋. Take i=2(a+1) and j=2c+1 with 0≤a,c<⌊L/3⌋. These shifts avoid multiples of 5. Count eligible multiples of 5 other than powers of 5. At these k, Λ(k)=0 and all terms have the same weak sign. The lower bound exceeds the error allowance 0.0328. Cancellation between different k remains possible."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/981556094496300c640eb487e5ca04d346ddf4a7/research/problems/goldbach/routes/linnik-all-range/tasks/L-goldbach-linnik-romanov-majority-mod-three.json",
+      "program": "exceptions",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    },
+    {
+      "id": "L-goldbach-linnik-romanov-ramanujan-cutoff",
+      "statement": "by\n  classical\n  exact\n    let H := fun i j : ℕ => Nat.dist (2^i) (2^j)\n    let r := fun i j : ℕ => if 2^(max i j) % 3 = 1 then 2 else 1\n    let b := fun N : ℕ => ⌊(N : ℝ) ^ (0.18474 : ℝ)⌋₊\n    let c := fun q n : ℕ =>\n      ∑ d ∈ (q.gcd n).divisors, (d : ℤ) * ArithmeticFunction.moebius (q / d)\n    let g := fun R n : ℕ =>\n      ∑ q ∈ Finset.Icc 1 R,\n        (ArithmeticFunction.moebius q : ℝ) / (q.totient : ℝ) * (c q n : ℝ)\n    let row := fun (N R T u : ℕ) (s : ℕ × ℕ) =>\n      let h := H s.1 s.2\n      if u % 3 = (r s.1 s.2 + h) % 3 then\n        if u ∈ Finset.Icc (h+1) (N+h) then g T (u-h) - g R (u-h) else 0\n      else 0\n    ∀ ε : ℝ, 0 < ε → ∃ X : ℕ, ∀ N ≥ X, ∀ R T : ℕ,\n      ((N : ℝ) ^ (0.08 : ℝ) ≤ R ∧ R ≤ T ∧ (T : ℝ) ≤ (N : ℝ) ^ (0.4999 : ℝ)) →\n      let L := Nat.log 2 N\n      let I := Finset.Icc 1 L\n      let pairs := (I ×ˢ I).filter (fun s : ℕ × ℕ => s.2 ≠ s.1)\n      Real.log N * (∑ u ∈ (Finset.Icc 2 N).filter (fun u => b N - 1 < u.minFac),\n        |∑ s ∈ pairs, row N R T u s|) ≤ ε * ((N : ℝ) * (L : ℝ)^2)",
+      "plain_statement": {
+        "zh": "令 L=⌊log₂N⌋，g_R 为截到 R 的冯·曼戈尔特函数的 Ramanujan 模型。对每个最小素因子不小于 ⌊N^0.18474⌋ 的整数 2≤u≤N，在所有符合模 3 余类且 h<u 的有序二幂差 h 上求和 (g_T−g_R)(u−h)。证明这些和的绝对值之和乘以 log N 为 o(NL²)，对 N^0.08≤R≤T≤N^0.4999 的整数截点一致成立。",
+        "en": "Let L=⌊log₂N⌋ and g_R be the Ramanujan model for Λ truncated at R. At each 2≤u≤N with least prime factor at least ⌊N^0.18474⌋, sum (g_T−g_R)(u−h) over admissible ordered differences h<u with the required residue. The sum over u of the absolute values, multiplied by log N, is o(NL²) uniformly for integer cutoffs N^0.08≤R≤T≤N^0.4999."
+      },
+      "brief": {
+        "zh": "在 u 处先合并位移，再取绝对值。余类为 u≡h−2^max(i,j) 模 3，交换两个指数后仍保留该项。展开截点差的平方，分别控制零位移和非零位移的相关和。可先固定少量小素数筛掉相应倍数，估计各余类中的非对角项，再扩大这组小素数。结论允许在每个 u 处另乘绝对值不超过 1 的共同标记，例如只保留满足指定分解条件的粗糙合数。它比较同一族中的两个模型，因而不能单靠改变截点弥补它们与真素数之间固定比例的差额。",
+        "en": "Sum the shifts before taking the absolute value at u. Keep both orders with u congruent to h−2^max(i,j) modulo 3. Expand a square and separate equal shifts from nonzero differences. Sieve by a fixed set of small primes before estimating the off-diagonal terms on progressions, then enlarge the set. A common label of modulus at most one at each u is allowed. Changing the cutoff alone cannot repair a gap of fixed relative size between these models and the primes."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/981556094496300c640eb487e5ca04d346ddf4a7/research/problems/goldbach/routes/linnik-all-range/tasks/L-goldbach-linnik-romanov-majority-mod-three.json",
+      "program": "exceptions",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "linnik-all-range"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-linnik-chi-three-twf-153over256"
+      ],
+      "output": "L-goldbach-linnik-romanov-majority-mod-three",
+      "explanation": {
+        "zh": "同奇偶指数给出 3 的倍数位移。三重良分解权下的特征估计处理相应的符号项。实际筛权还用到另一组长度条件，不能直接套用这个层次。",
+        "en": "Equal parities give shifts divisible by three. This estimate treats the signed term for triply well-factorable weights. The sieve used for coverage has a separate factor-length condition and needs its own estimate."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-linnik-romanov-mod-three-2403"
+      ],
+      "output": "L-goldbach-linnik-romanov-majority-mod-three",
+      "explanation": {
+        "zh": "集合、端点和指数范围与母题相同。模 7 分组和合数扣除给出严格超过 24.03% 的下界，母题要求严格超过 50%。",
+        "en": "The domain, endpoints and exponents match the parent. Splitting modulo 7 and subtracting a composite contribution give coverage above 24.03%. The parent requires more than 50%."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-linnik-romanov-from-projected-26617"
+      ],
+      "output": "L-goldbach-linnik-romanov-majority-mod-three",
+      "explanation": {
+        "zh": "条件推论给出父题的确切结论。应用它还需把有序投影相关和的上界系数从 5.96007 降至 2.6617 或更低。",
+        "en": "The implication has the exact parent conclusion. Applying it still requires lowering the coefficient of the ordered projected correlation bound from 5.96007 to 2.6617 or less."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-linnik-romanov-inclusive-endpoint"
+      ],
+      "output": "L-goldbach-linnik-romanov-majority-mod-three",
+      "explanation": {
+        "zh": "在 k=sm 中纳入 m=1 恰好扣掉大素数自项。该中心化统计量的量级不足以提供原来所需的正主项。",
+        "en": "Allowing m=1 in k=sm removes the large prime term. The resulting centered statistic is too small to supply the required positive main term."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-linnik-romanov-grouped-absolute-loss"
+      ],
+      "output": "L-goldbach-linnik-romanov-majority-mod-three",
+      "explanation": {
+        "zh": "逐点绝对值的下界 0.04 超过该充分条件的误差预算 0.0328。仍可研究不同 k 之间的净贡献。",
+        "en": "The absolute loss of at least 0.04 exceeds the allowance 0.0328 in this sufficient condition. A signed estimate across k remains possible."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-linnik-romanov-ramanujan-cutoff"
+      ],
+      "output": "L-goldbach-linnik-romanov-majority-mod-three",
+      "explanation": {
+        "zh": "在粗糙整数上统一改变截点只产生低阶变化。这限制了单靠调整截点改进带符号估计的空间。",
+        "en": "Changing a common cutoff has lower-order effect on the rough integers. This limits the improvement available from that parameter alone."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "六条命题可分别核验。第三条的投影上界只作前提。最后三条只涉及指定统计量，不排除其他筛权或带符号估计。母题及其依赖保持不变。",
+    "en": "The six statements can be checked separately. The third assumes the projected upper bound. The last three apply to specific statistics and leave other weights and signed estimates open. The parent and its dependencies stay unchanged."
+  }
+}
