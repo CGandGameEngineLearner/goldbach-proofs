@@ -1,0 +1,40 @@
+import Mathlib
+import Conjectures.Bsd.ClosureLowerSweetSpotV1
+
+private lemma a25ValidMono {u v : Finset ℕ} (le : u ⊆ v)
+    {A : Conjectures.Bsd.SeedC03.HMat ℕ} (h : (Conjectures.Bsd.SeedC04.WallDom.rat u).Valid A) : (Conjectures.Bsd.SeedC04.WallDom.rat v).Valid A :=
+  ⟨⟨fun _ _ e => le (h.1.1 e), fun _ _ e => le (h.1.2 e)⟩, h.2⟩
+
+private lemma a25MarkedOnMono {T : Conjectures.Bsd.SeedEcTower.Tower} {W : Conjectures.Bsd.SeedC03.Coh}
+    [Conjectures.Bsd.RadcomMegaC04C06.Coords W] {P : Conjectures.Bsd.SeedC04.GoodSet} [Conjectures.Bsd.RadcomC06Faithful.RRegular W P]
+    [(Conjectures.Bsd.RadcomC06Faithful.R W P).Linear Conjectures.Bsd.SeedC03.KB] {E : Conjectures.Bsd.SeedEcTower.Curve}
+    {q : Conjectures.Bsd.RadcomC06Faithful.PacketRF W P E} {m : Conjectures.Bsd.TowerUnified.MarkMap T (Conjectures.Bsd.RadcomC06Faithful.R W P)} {s : Finset ℕ}
+    {G₁ G₂ : Conjectures.Bsd.SeedC03.HMat ℕ → Prop} {D₁ D₂ : Conjectures.Bsd.SeedC03.HMat ℕ → Conjectures.Bsd.SeedC03.QRow ℕ → Prop}
+    (hg : ∀ H, G₂ H → G₁ H)
+    (hd : ∀ A v, Conjectures.Bsd.RadcomMegaC04C06.PacketRow s v → D₂ A v → D₁ A v)
+    (h : Conjectures.Bsd.RadcomMegaC04C06.PacketRFMarkedOn q s G₁ D₁ m) :
+    Conjectures.Bsd.RadcomMegaC04C06.PacketRFMarkedOn q s G₂ D₂ m := by
+  refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
+  · intro A H u a b e
+    exact h.laws.on a (hg H b) e
+  · intro A a
+    exact h.laws.one a
+  · intro A H u v a b e f
+    exact h.laws.add a (hg H b) e f
+  · intro A H K u v a b c e f
+    exact h.laws.mul a (hg H b) (hg K c) e f
+  · intro A H u p a b e hp
+    exact h.laws.comm a (hg H b) e hp
+  · intro A H u v a b e g ne
+    exact h.cover a (hg H b) e g ne
+  · intro A a c
+    exact h.linear a c
+  · intro A H f v a b e row dom Bx w g bb
+    exact h.map_cut a (hg H b) e row (hd A v row dom) Bx w g bb
+
+theorem Conjectures.Bsd.ClosureVmarkTransferInflateSubset : (∀ {T : Conjectures.Bsd.SeedEcTower.Tower} {W : Conjectures.Bsd.SeedC03.Coh} [Conjectures.Bsd.RadcomMegaC04C06.Coords W] {P : Conjectures.Bsd.SeedC04.GoodSet} [Conjectures.Bsd.RadcomC06Faithful.RRegular W P] [(Conjectures.Bsd.RadcomC06Faithful.R W P).Linear Conjectures.Bsd.SeedC03.KB] {E : Conjectures.Bsd.SeedEcTower.Curve} {q : Conjectures.Bsd.RadcomC06Faithful.PacketRF W P E} {m : Conjectures.Bsd.TowerUnified.MarkMap T (Conjectures.Bsd.RadcomC06Faithful.R W P)} {l r : Finset ℕ} {K : ℝ}, r ⊆ l → Conjectures.Bsd.RadcomMegaC04C06.PacketRFFull q r 1 K → Conjectures.Bsd.RadcomMegaC04C06.PacketRFMarkedOn q r (Conjectures.Bsd.SeedC04.WallDom.rat l).Valid (fun _ _ => True) m → ∃ (q' : Conjectures.Bsd.RadcomC06Faithful.PacketRF W P E) (m' : Conjectures.Bsd.TowerUnified.MarkMap T (Conjectures.Bsd.RadcomC06Faithful.R W P)), Conjectures.Bsd.RadcomMegaC04C06.PacketRFFull q' r 1 K ∧ Conjectures.Bsd.RadcomMegaC04C06.PacketRFMarkedOn q' r (Conjectures.Bsd.SeedC04.WallDom.rat (l ∪ r)).Valid (fun _ _ => True) m') := by
+  intro T W _ P _ _ E q m l r K hrl hf hm
+  exact ⟨q, m, hf, a25MarkedOnMono
+    (fun H hH => a25ValidMono
+      (Finset.union_subset (Finset.Subset.refl l) hrl) hH)
+    (fun A v _ d => d) hm⟩
