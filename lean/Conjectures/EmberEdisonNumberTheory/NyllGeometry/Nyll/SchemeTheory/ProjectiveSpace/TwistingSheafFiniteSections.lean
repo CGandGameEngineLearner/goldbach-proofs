@@ -69,14 +69,14 @@ theorem exists_finite_generators_twisting_extensions (F : (Proj 𝒜).Modules)
           Submodule.span Γ(Proj 𝒜, standardOpen R n i) (Set.range (s i)) = ⊤) ∧
         ∃ N : ℕ, ∀ d : ℕ, N ≤ d →
           ∃ z : ∀ i : Fin (n + 1),
-            Fin (r i) → Γ(F ⊗ (twistingSheaf R n).tensorPow d, ⊤),
+            Fin (r i) → Γ(F ⊗ (twistingSheaf R n).nyllTensorPow d, ⊤),
             ∀ (i : Fin (n + 1)) (a : Fin (r i)),
-              (F ⊗ (twistingSheaf R n).tensorPow d).presheaf.map
+              (F ⊗ (twistingSheaf R n).nyllTensorPow d).presheaf.map
                   (homOfLE (le_top : standardOpen R n i ≤ ⊤)).op (z i a) =
                 tensorSections (s i a)
-                  (((twistingSheaf R n).tensorPow d).presheaf.map
+                  (((twistingSheaf R n).nyllTensorPow d).presheaf.map
                     (homOfLE (le_top : standardOpen R n i ≤ ⊤)).op
-                    (tensorPowSection (twistingCoordinateSection R n i) d)) := by
+                    (nyllTensorPowSection (twistingCoordinateSection R n i) d)) := by
   classical
   have hgens : ∀ i : Fin (n + 1),
       ∃ r : ℕ, ∃ s : Fin r → Γ(F, standardOpen R n i),

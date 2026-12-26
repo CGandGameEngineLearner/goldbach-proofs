@@ -54,7 +54,7 @@ theorem polynomialTwistingSection_smul (d : ℕ) (r : R) (p : 𝒜 d) :
     polynomialTwistingSection R n d (r • p) =
       ((π R n).constToPresheaf.app (op ⊤)).hom r • polynomialTwistingSection R n d p := by
   apply (eq_of_forall_map_homOfLE_eq_and_exists_of_compatible
-    ((twistingSheaf R n).tensorPow d) (twistingCover R n) ⊤
+    ((twistingSheaf R n).nyllTensorPow d) (twistingCover R n) ⊤
     (fun _ => le_top) (iSup_twistingCover R n).ge).1
   intro i
   have hcoef : (Proj 𝒜).presheaf.map
@@ -64,22 +64,22 @@ theorem polynomialTwistingSection_smul (d : ℕ) (r : R) (p : 𝒜 d) :
     (congrArg (fun f : CommRingCat.of R ⟶ Γ(Proj 𝒜, standardOpen R n i.down) => f r)
       ((π R n).constToPresheaf.naturality
         (homOfLE (le_top : standardOpen R n i.down ≤ ⊤)).op)).symm
-  rw [((twistingSheaf R n).tensorPow d).map_smul, hcoef,
+  rw [((twistingSheaf R n).nyllTensorPow d).map_smul, hcoef,
     polynomialTwistingSection_restrict, polynomialTwistingSection_restrict]
   change homogeneousRatioSection R n d (r • p) i.down •
-      ((twistingSheaf R n).tensorPow d).presheaf.map
+      ((twistingSheaf R n).nyllTensorPow d).presheaf.map
         (homOfLE (le_top : standardOpen R n i.down ≤ ⊤)).op
-        (tensorPowSection (twistingCoordinateSection R n i.down) d) =
+        (nyllTensorPowSection (twistingCoordinateSection R n i.down) d) =
     ((π R n).constToPresheaf.app (op (standardOpen R n i.down))).hom r •
       (homogeneousRatioSection R n d p i.down •
-        ((twistingSheaf R n).tensorPow d).presheaf.map
+        ((twistingSheaf R n).nyllTensorPow d).presheaf.map
           (homOfLE (le_top : standardOpen R n i.down ≤ ⊤)).op
-          (tensorPowSection (twistingCoordinateSection R n i.down) d))
+          (nyllTensorPowSection (twistingCoordinateSection R n i.down) d))
   rw [homogeneousRatioSection_smul, mul_smul]
 
 /-- The native polynomial-section map, linear for the original base action. -/
 def polynomialTwistingSectionLinearMap (d : ℕ) :
-    𝒜 d →ₗ[R] sectionModuleOverBase (π R n) ((twistingSheaf R n).tensorPow d) ⊤ where
+    𝒜 d →ₗ[R] sectionModuleOverBase (π R n) ((twistingSheaf R n).nyllTensorPow d) ⊤ where
   toFun p := polynomialTwistingSection R n d p
   map_add' p q := polynomialTwistingSection_add R n d p q
   map_smul' r p := polynomialTwistingSection_smul R n d r p
@@ -87,7 +87,7 @@ def polynomialTwistingSectionLinearMap (d : ℕ) :
 /-- The actual homogeneous degree-`d` piece is the global section module
 of `O(d)`, with its original structural `R`-module action. -/
 def polynomialTwistingSectionLinearEquiv (d : ℕ) :
-    𝒜 d ≃ₗ[R] sectionModuleOverBase (π R n) ((twistingSheaf R n).tensorPow d) ⊤ :=
+    𝒜 d ≃ₗ[R] sectionModuleOverBase (π R n) ((twistingSheaf R n).nyllTensorPow d) ⊤ :=
   LinearEquiv.ofBijective (polynomialTwistingSectionLinearMap R n d)
     ⟨polynomialTwistingSection_injective R n d, polynomialTwistingSection_surjective R n d⟩
 
@@ -97,7 +97,7 @@ theorem polynomialTwistingSectionLinearEquiv_apply (d : ℕ) (p : 𝒜 d) :
 
 /-- Polynomial recovery returns the original global section. -/
 theorem polynomialTwistingSectionLinearEquiv_symm_apply (d : ℕ)
-    (z : sectionModuleOverBase (π R n) ((twistingSheaf R n).tensorPow d) ⊤) :
+    (z : sectionModuleOverBase (π R n) ((twistingSheaf R n).nyllTensorPow d) ⊤) :
     polynomialTwistingSection R n d ((polynomialTwistingSectionLinearEquiv R n d).symm z) = z :=
   (polynomialTwistingSectionLinearEquiv R n d).apply_symm_apply z
 

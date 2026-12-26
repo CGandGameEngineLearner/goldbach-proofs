@@ -69,7 +69,7 @@ def twistingFractionSectionEquivAt (d : ℕ)
     {I : Finset (Fin (n + 1))} (i : Fin (n + 1)) (hi : i ∈ I) :
     GradedModule.sec (GradedModule.FD R n d) I ≃ₗ[R]
       sectionModuleOverBase ((𝟙 (Proj 𝒜)) ≫ π R n)
-        ((twistingSheaf R n).tensorPow d) (coordinateIntersection R n I) := by
+        ((twistingSheaf R n).nyllTensorPow d) (coordinateIntersection R n I) := by
   let hs := (isFrameOn_twistingCoordinateSection R n i).tensorPowSection_monoidalV2 d
   exact (twistingFractionCoefficientEquiv R n d i hi).trans
     (hs.sectionEquivOverBase ((𝟙 (Proj 𝒜)) ≫ π R n) le_top
@@ -81,9 +81,9 @@ theorem twistingFractionSectionEquivAt_apply (d : ℕ)
     twistingFractionSectionEquivAt R n d i hi z =
       (show Γ(Proj 𝒜, coordinateIntersection R n I) from
         twistingFractionCoefficientEquiv R n d i hi z) •
-        ((twistingSheaf R n).tensorPow d).presheaf.map
+        ((twistingSheaf R n).nyllTensorPow d).presheaf.map
           (homOfLE (le_top : coordinateIntersection R n I ≤ ⊤)).op
-          (tensorPowSection (twistingCoordinateSection R n i) d) := rfl
+          (nyllTensorPowSection (twistingCoordinateSection R n i) d) := rfl
 
 /-- The actual section does not depend on which inverted coordinate
 was used to trivialize the shift. -/
@@ -93,11 +93,11 @@ theorem twistingFractionSectionEquivAt_independent (d : ℕ)
     (z : GradedModule.sec (GradedModule.FD R n d) I) :
     twistingFractionSectionEquivAt R n d i hi z =
       twistingFractionSectionEquivAt R n d j hj z := by
-  let M : (Proj 𝒜).Modules := (twistingSheaf R n).tensorPow d
+  let M : (Proj 𝒜).Modules := (twistingSheaf R n).nyllTensorPow d
   let V : (Proj 𝒜).Opens := coordinateIntersection R n I
   let hVi : V ≤ standardOpen R n i := coordinateIntersection_le_standardOpen R n hi
-  let si : Γ(M, ⊤) := tensorPowSection (twistingCoordinateSection R n i) d
-  let sj : Γ(M, ⊤) := tensorPowSection (twistingCoordinateSection R n j) d
+  let si : Γ(M, ⊤) := nyllTensorPowSection (twistingCoordinateSection R n i) d
+  let sj : Γ(M, ⊤) := nyllTensorPowSection (twistingCoordinateSection R n j) d
   have hframe : rO hVi (coordinateRatioSection R n i j) ^ d •
       M.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op si =
       M.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op sj := by
@@ -127,13 +127,13 @@ theorem twistingFractionSectionEquivAt_restrict (d : ℕ)
     (i : Fin (n + 1)) (hi : i ∈ I)
     (z : GradedModule.sec (GradedModule.FD R n d) I) :
     sectionRestrictionOverBase ((𝟙 (Proj 𝒜)) ≫ π R n)
-        ((twistingSheaf R n).tensorPow d) (coordinateIntersection_mono R n hIJ)
+        ((twistingSheaf R n).nyllTensorPow d) (coordinateIntersection_mono R n hIJ)
         (twistingFractionSectionEquivAt R n d i hi z) =
       twistingFractionSectionEquivAt R n d i (hIJ hi)
         (GradedModule.secIncl _ hIJ z) := by
   let hs := (isFrameOn_twistingCoordinateSection R n i).tensorPowSection_monoidalV2 d
   change sectionRestrictionOverBase ((𝟙 (Proj 𝒜)) ≫ π R n)
-      ((twistingSheaf R n).tensorPow d) (coordinateIntersection_mono R n hIJ)
+      ((twistingSheaf R n).nyllTensorPow d) (coordinateIntersection_mono R n hIJ)
       (hs.sectionEquivOverBase ((𝟙 (Proj 𝒜)) ≫ π R n) le_top
         (coordinateIntersection_le_standardOpen R n hi)
         (twistingFractionCoefficientEquiv R n d i hi z)) =
@@ -151,7 +151,7 @@ def twistingFractionSectionEquiv (d : ℕ)
     (I : Finset (Fin (n + 1))) (hI : I.Nonempty) :
     GradedModule.sec (GradedModule.FD R n d) I ≃ₗ[R]
       sectionModuleOverBase ((𝟙 (Proj 𝒜)) ≫ π R n)
-        ((twistingSheaf R n).tensorPow d) (coordinateIntersection R n I) :=
+        ((twistingSheaf R n).nyllTensorPow d) (coordinateIntersection R n I) :=
   twistingFractionSectionEquivAt R n d (I.min' hI) (Finset.min'_mem I hI)
 
 /-- Enlarging the coordinate intersection index agrees with native
@@ -160,7 +160,7 @@ theorem twistingFractionSectionEquiv_restrict (d : ℕ)
     {I J : Finset (Fin (n + 1))} (hIJ : I ⊆ J) (hI : I.Nonempty)
     (z : GradedModule.sec (GradedModule.FD R n d) I) :
     sectionRestrictionOverBase ((𝟙 (Proj 𝒜)) ≫ π R n)
-        ((twistingSheaf R n).tensorPow d) (coordinateIntersection_mono R n hIJ)
+        ((twistingSheaf R n).nyllTensorPow d) (coordinateIntersection_mono R n hIJ)
         (twistingFractionSectionEquiv R n d I hI z) =
       twistingFractionSectionEquiv R n d J (hI.mono hIJ)
         (GradedModule.secIncl _ hIJ z) :=

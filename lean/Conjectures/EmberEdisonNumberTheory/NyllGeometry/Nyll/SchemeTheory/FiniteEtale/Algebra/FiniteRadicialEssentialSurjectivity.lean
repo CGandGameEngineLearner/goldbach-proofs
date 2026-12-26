@@ -54,9 +54,9 @@ private theorem exists_model_of_etale_faithfullyFlat_cover
     let : Algebra R M := Algebra.compHom M f;
     ∀ (_ : IsScalarTower R B M),
     let : Algebra (S ⊗[R] B) (S ⊗[R] M) :=
-      TensorProduct.baseChangeAlgebra R S B M;
+      TensorProduct.nyllBaseChangeAlgebra R S B M;
     let : IsScalarTower S (S ⊗[R] B) (S ⊗[R] M) :=
-      TensorProduct.baseChangeAlgebra_isScalarTower R S B M;
+      TensorProduct.nyllBaseChangeAlgebra_isScalarTower R S B M;
     Etale R B →
       ((S ⊗[R] M) ≃ₐ[S ⊗[R] B] (S ⊗[R] B) ⊗[S] A) →
       ∃ (I : Type u) (_ : CommRing I) (_ : Algebra R I),
@@ -89,9 +89,9 @@ theorem Etale.exists_finite_model_of_finite_radicial
       (R := R) (S := S) (A := A)
   let B := ∀ i : ι, D i
   let M := ∀ i : ι, Fin (n i) → D i
-  let : Algebra (S ⊗[R] B) (S ⊗[R] M) := TensorProduct.baseChangeAlgebra R S B M
+  let : Algebra (S ⊗[R] B) (S ⊗[R] M) := TensorProduct.nyllBaseChangeAlgebra R S B M
   let : IsScalarTower S (S ⊗[R] B) (S ⊗[R] M) :=
-    TensorProduct.baseChangeAlgebra_isScalarTower R S B M
+    TensorProduct.nyllBaseChangeAlgebra_isScalarTower R S B M
   obtain ⟨e⟩ := TensorProduct.nonempty_product_baseChange_model
     (R := R) (S := S) (A := A) D n (fun i ↦ (hmodels i).some)
   have hf' : (algebraMap R B).FaithfullyFlat :=

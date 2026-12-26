@@ -42,35 +42,35 @@ variable {X : Scheme.{u}} {F L : X.Modules} {U : X.Opens}
 
 /-- Multiply a section of a tensor twist by a section of a tensor power,
 using the actual associator and addition comparison. -/
-def tensorTwistSections (m n : ℕ) (s : Γ(F ⊗ L.tensorPow m, U))
-    (t : Γ(L.tensorPow n, U)) : Γ(F ⊗ L.tensorPow (m + n), U) :=
-  ((α_ F (L.tensorPow m) (L.tensorPow n)).hom ≫
+def tensorTwistSections (m n : ℕ) (s : Γ(F ⊗ L.nyllTensorPow m, U))
+    (t : Γ(L.nyllTensorPow n, U)) : Γ(F ⊗ L.nyllTensorPow (m + n), U) :=
+  ((α_ F (L.nyllTensorPow m) (L.nyllTensorPow n)).hom ≫
     F ◁ (tensorPowAdd L m n).hom).app U (tensorSections s t)
 
 /-- Multiplication of tensor-twist sections is compatible with restriction
 to any smaller open subset. -/
 theorem map_tensorTwistSections (m n : ℕ) {V : X.Opens} (i : V ⟶ U)
-    (s : Γ(F ⊗ L.tensorPow m, U)) (t : Γ(L.tensorPow n, U)) :
-    (F ⊗ L.tensorPow (m + n)).presheaf.map i.op (tensorTwistSections m n s t) =
-      tensorTwistSections m n ((F ⊗ L.tensorPow m).presheaf.map i.op s)
-        ((L.tensorPow n).presheaf.map i.op t) := by
-  let φ : (F ⊗ L.tensorPow m) ⊗ L.tensorPow n ⟶ F ⊗ L.tensorPow (m + n) :=
-    (α_ F (L.tensorPow m) (L.tensorPow n)).hom ≫ F ◁ (tensorPowAdd L m n).hom
+    (s : Γ(F ⊗ L.nyllTensorPow m, U)) (t : Γ(L.nyllTensorPow n, U)) :
+    (F ⊗ L.nyllTensorPow (m + n)).presheaf.map i.op (tensorTwistSections m n s t) =
+      tensorTwistSections m n ((F ⊗ L.nyllTensorPow m).presheaf.map i.op s)
+        ((L.nyllTensorPow n).presheaf.map i.op t) := by
+  let φ : (F ⊗ L.nyllTensorPow m) ⊗ L.nyllTensorPow n ⟶ F ⊗ L.nyllTensorPow (m + n) :=
+    (α_ F (L.nyllTensorPow m) (L.nyllTensorPow n)).hom ≫ F ◁ (tensorPowAdd L m n).hom
   have hφ := ConcreteCategory.congr_hom (φ.mapPresheaf.naturality i.op)
     (tensorSections s t)
-  change (F ⊗ L.tensorPow (m + n)).presheaf.map i.op
+  change (F ⊗ L.nyllTensorPow (m + n)).presheaf.map i.op
       (φ.app U (tensorSections s t)) =
-    φ.app V (tensorSections ((F ⊗ L.tensorPow m).presheaf.map i.op s)
-      ((L.tensorPow n).presheaf.map i.op t))
+    φ.app V (tensorSections ((F ⊗ L.nyllTensorPow m).presheaf.map i.op s)
+      ((L.nyllTensorPow n).presheaf.map i.op t))
   exact hφ.symm.trans (congrArg (φ.app V) (map_tensorSections i s t))
 
 /-- The multiplication sends two powers of the same section to its power
 of the sum degree, keeping the original module section unchanged. -/
 theorem tensorTwistSections_tensorPowSection (s : Γ(F, U)) (g : Γ(L, U))
     (m n : ℕ) :
-    tensorTwistSections m n (tensorSections s (tensorPowSection g m))
-        (tensorPowSection g n) =
-      tensorSections s (tensorPowSection g (m + n)) := by
+    tensorTwistSections m n (tensorSections s (nyllTensorPowSection g m))
+        (nyllTensorPowSection g n) =
+      tensorSections s (nyllTensorPowSection g (m + n)) := by
   rw [tensorTwistSections, Hom.comp_app, CategoryTheory.comp_apply,
     associator_hom_app_tensorSections, whiskerLeft_app_tensorSections,
     tensorPowAdd_hom_app_tensorSections_tensorPowSection]
@@ -78,32 +78,32 @@ theorem tensorTwistSections_tensorPowSection (s : Γ(F, U)) (g : Γ(L, U))
 /-- A twisted extension in degree `m` yields an extension in degree `m + n`
 by multiplication by the `n`-th power of the same global section. -/
 theorem exists_tensor_twist_extension_add (g : Γ(L, ⊤)) (s : Γ(F, U)) (m n : ℕ)
-    (z : Γ(F ⊗ L.tensorPow m, ⊤))
-    (hz : (F ⊗ L.tensorPow m).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op z =
+    (z : Γ(F ⊗ L.nyllTensorPow m, ⊤))
+    (hz : (F ⊗ L.nyllTensorPow m).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op z =
       tensorSections s
-        ((L.tensorPow m).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op
-          (tensorPowSection g m))) :
-    ∃ w : Γ(F ⊗ L.tensorPow (m + n), ⊤),
-      (F ⊗ L.tensorPow (m + n)).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op w =
+        ((L.nyllTensorPow m).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op
+          (nyllTensorPowSection g m))) :
+    ∃ w : Γ(F ⊗ L.nyllTensorPow (m + n), ⊤),
+      (F ⊗ L.nyllTensorPow (m + n)).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op w =
         tensorSections s
-          ((L.tensorPow (m + n)).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op
-            (tensorPowSection g (m + n))) := by
-  refine ⟨tensorTwistSections m n z (tensorPowSection g n), ?_⟩
+          ((L.nyllTensorPow (m + n)).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op
+            (nyllTensorPowSection g (m + n))) := by
+  refine ⟨tensorTwistSections m n z (nyllTensorPowSection g n), ?_⟩
   rw [map_tensorTwistSections, hz, map_tensorPowSection, map_tensorPowSection,
     map_tensorPowSection, tensorTwistSections_tensorPowSection]
 
 /-- Once a twisted extension exists, it exists in every larger degree. -/
 theorem exists_tensor_twist_extension_of_le (g : Γ(L, ⊤)) (s : Γ(F, U))
-    {m d : ℕ} (hmd : m ≤ d) (z : Γ(F ⊗ L.tensorPow m, ⊤))
-    (hz : (F ⊗ L.tensorPow m).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op z =
+    {m d : ℕ} (hmd : m ≤ d) (z : Γ(F ⊗ L.nyllTensorPow m, ⊤))
+    (hz : (F ⊗ L.nyllTensorPow m).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op z =
       tensorSections s
-        ((L.tensorPow m).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op
-          (tensorPowSection g m))) :
-    ∃ w : Γ(F ⊗ L.tensorPow d, ⊤),
-      (F ⊗ L.tensorPow d).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op w =
+        ((L.nyllTensorPow m).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op
+          (nyllTensorPowSection g m))) :
+    ∃ w : Γ(F ⊗ L.nyllTensorPow d, ⊤),
+      (F ⊗ L.nyllTensorPow d).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op w =
         tensorSections s
-          ((L.tensorPow d).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op
-            (tensorPowSection g d)) := by
+          ((L.nyllTensorPow d).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op
+            (nyllTensorPowSection g d)) := by
   have h := exists_tensor_twist_extension_add g s m (d - m) z hz
   rw [Nat.add_sub_of_le hmd] at h
   exact h

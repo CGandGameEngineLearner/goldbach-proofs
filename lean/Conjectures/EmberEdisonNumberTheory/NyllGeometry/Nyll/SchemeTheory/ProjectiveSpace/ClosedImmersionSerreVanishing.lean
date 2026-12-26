@@ -63,10 +63,10 @@ variable (R : Type u) [CommRing R] (n : ℕ)
 theorem twistingPower_quasicoherent (d : ℕ) :
     SheafOfModules.IsQuasicoherent
       (R := (Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)).ringCatSheaf)
-      ((twistingSheaf R n).tensorPow d) := by
+      ((twistingSheaf R n).nyllTensorPow d) := by
   let P : Scheme.{u} := Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
   let U : P.Modules := 𝟙_ P.Modules
-  let T : P.Modules := (twistingSheaf R n).tensorPow d
+  let T : P.Modules := (twistingSheaf R n).nyllTensorPow d
   have hU : SheafOfModules.IsQuasicoherent (R := P.ringCatSheaf) U :=
     isQuasicoherent_unit P
   have hT : SheafOfModules.IsQuasicoherent (R := P.ringCatSheaf) (tensor U T) :=
@@ -83,13 +83,13 @@ variable {Y : Scheme.{u}}
 /-- The original projection morphism and pullback tensor-power
 comparison identify the actual twists and their finite direct images. -/
 def closedImmersionTwistingProjectionIso (d : ℕ) :
-    (pushforward j).obj M ⊗ (twistingSheaf R n).tensorPow d ≅
+    (pushforward j).obj M ⊗ (twistingSheaf R n).nyllTensorPow d ≅
       (pushforward j).obj
-        (M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d) := by
+        (M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d) := by
   have hT : SheafOfModules.IsQuasicoherent
       (R := (Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)).ringCatSheaf)
-      ((twistingSheaf R n).tensorPow d) := twistingPower_quasicoherent R n d
-  exact affineProjectionFormulaIso j M ((twistingSheaf R n).tensorPow d) ≪≫
+      ((twistingSheaf R n).nyllTensorPow d) := twistingPower_quasicoherent R n d
+  exact affineProjectionFormulaIso j M ((twistingSheaf R n).nyllTensorPow d) ≪≫
     (pushforward j).mapIso (whiskerLeftIso M (pullbackTensorPowIso j (twistingSheaf R n) d))
 
 /-- A single twist bound kills every positive Čech cohomology group
@@ -99,23 +99,23 @@ theorem exists_closedImmersion_twisting_bound_subsingleton_HSucc [IsNoetherianRi
     [SheafOfModules.IsFiniteType (R := Y.ringCatSheaf) M] :
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ q : ℕ,
       Subsingleton ((toOModulePresheaf (R := R) (j ≫ π R n)
-        (M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d)).HSucc
+        (M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d)).HSucc
           (stdCoverPullback (A := R) (n := n) j) q) := by
   let P : Scheme.{u} := Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
   let F : P.Modules := (pushforward j).obj M
   have hFQC : SheafOfModules.IsQuasicoherent (R := P.ringCatSheaf) F :=
-    isQuasicoherent_pushforward_of_isAffineHom j M
+    nyllIsQuasicoherent_pushforward_of_isAffineHom j M
   have hFFT : SheafOfModules.IsFiniteType (R := P.ringCatSheaf) F :=
     isFiniteType_pushforward_of_isFinite j M
   obtain ⟨c, hc⟩ := exists_twisting_bound_subsingleton_HSucc R n F
   refine ⟨c, ?_⟩
   intro d hd q
   let T : Y.Modules :=
-    M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d
+    M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d
   let f : P ⟶ Spec (.of R) := (𝟙 P) ≫ π R n
   let K : P.OrderedAffineCover := stdCoverPullback (A := R) (n := n) (𝟙 P)
   have hVan : Subsingleton ((toOModulePresheaf (R := R) f
-      (F ⊗ (twistingSheaf R n).tensorPow d)).HSucc K q) := hc d hd q
+      (F ⊗ (twistingSheaf R n).nyllTensorPow d)).HSucc K q) := hc d hd q
   have hPush : Subsingleton
       ((toOModulePresheaf (R := R) f ((pushforward j).obj T)).HSucc K q) :=
     subsingleton_HSucc_of_iso f K (closedImmersionTwistingProjectionIso R n j M d) q

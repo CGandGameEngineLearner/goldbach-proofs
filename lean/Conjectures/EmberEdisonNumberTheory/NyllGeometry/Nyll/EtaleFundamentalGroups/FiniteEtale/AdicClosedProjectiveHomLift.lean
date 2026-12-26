@@ -325,25 +325,25 @@ theorem exists_closedProjective_freeTwist_bound_compatibleHom_lift
     let P : Y.Modules := SheafOfModules.free K
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ (J : Type u)
       (θ : ∀ k : ℕ, (show Y.Modules from SheafOfModules.free J) ⟶
-        levelPullbackModule f a P k ⊗ L.tensorPow d),
+        levelPullbackModule f a P k ⊗ L.nyllTensorPow d),
       (∀ k : ℕ, θ (k + 1) ≫
-        (levelPullbackTransition f a P k ▷ L.tensorPow d) = θ k) →
-      ∃ φ : (show Y.Modules from SheafOfModules.free J) ⟶ P ⊗ L.tensorPow d,
-        ∀ k : ℕ, φ ≫ (levelPullbackUnit f a P k ▷ L.tensorPow d) = θ k := by
+        (levelPullbackTransition f a P k ▷ L.nyllTensorPow d) = θ k) →
+      ∃ φ : (show Y.Modules from SheafOfModules.free J) ⟶ P ⊗ L.nyllTensorPow d,
+        ∀ k : ℕ, φ ≫ (levelPullbackUnit f a P k ▷ L.nyllTensorPow d) = θ k := by
   intro f a L P
   have : IsProper f := inferInstance
   have : P.IsQuasicoherent := inferInstance
   have : P.IsFiniteType := finiteType_free K
-  have hL : IsInvertible L := IsInvertible.pullback j (isInvertible_twistingSheaf R n)
+  have hL : NyllIsInvertible L := NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)
   obtain ⟨c, hc⟩ :=
     exists_closedProjective_freeTwist_bound_globalReduction_surjective R a n j K
   refine ⟨c, ?_⟩
   intro d hd J θ hθ
-  let N : Y.Modules := L.tensorPow d
+  let N : Y.Modules := L.nyllTensorPow d
   let M : Y.Modules := P ⊗ N
   have : N.IsQuasicoherent := closedProjectiveTwistingPow_isQuasicoherent R n j d
-  have : M.IsQuasicoherent := IsInvertible.isQuasicoherent_tensorPow P hL d
-  have : M.IsFiniteType := IsInvertible.isFiniteType_tensorPow P hL d
+  have : M.IsQuasicoherent := NyllIsInvertible.isQuasicoherent_tensorPow P hL d
+  have : M.IsFiniteType := NyllIsInvertible.isFiniteType_tensorPow P hL d
   exact exists_freeHom_of_compatible_tensored_levelMaps (R := R)
     f P N (hc d hd) J θ hθ
 

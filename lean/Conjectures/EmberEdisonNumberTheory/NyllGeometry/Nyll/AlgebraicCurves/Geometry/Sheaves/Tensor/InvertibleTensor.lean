@@ -63,11 +63,11 @@ noncomputable def _root_.AlgebraicGeometry.Scheme.Modules.trivializationOfLE
 end AlgebraicGeometry.Scheme.Modules
 
 open _root_.AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules in
-theorem _root_.AlgebraicGeometry.Scheme.Modules.IsInvertible.tensor {X :
+theorem _root_.AlgebraicGeometry.Scheme.Modules.NyllIsInvertible.tensor {X :
     AlgebraicGeometry.Scheme.{u}}
-    {L M : X.Modules} (hL : AlgebraicGeometry.Scheme.Modules.IsInvertible L)
-    (hM : AlgebraicGeometry.Scheme.Modules.IsInvertible M) :
-    AlgebraicGeometry.Scheme.Modules.IsInvertible (L ⊗ M) := by
+    {L M : X.Modules} (hL : AlgebraicGeometry.Scheme.Modules.NyllIsInvertible L)
+    (hM : AlgebraicGeometry.Scheme.Modules.NyllIsInvertible M) :
+    AlgebraicGeometry.Scheme.Modules.NyllIsInvertible (L ⊗ M) := by
   refine ⟨fun x => ?_⟩
   obtain ⟨U, hxU, ⟨eU⟩⟩ := hL.1 x
   obtain ⟨U', hxU', ⟨eU'⟩⟩ := hM.1 x
@@ -89,10 +89,10 @@ AI assistance in local adaptation and maintenance: OpenAI Codex.
 -/
 
 /-- Every nonnegative tensor power of an invertible module is invertible. -/
-theorem _root_.AlgebraicGeometry.Scheme.Modules.IsInvertible.tensorPow
+theorem _root_.AlgebraicGeometry.Scheme.Modules.NyllIsInvertible.tensorPow
     {X : _root_.AlgebraicGeometry.Scheme.{u}} {L : X.Modules}
-    (hL : _root_.AlgebraicGeometry.Scheme.Modules.IsInvertible L) (n : ℕ) :
-    _root_.AlgebraicGeometry.Scheme.Modules.IsInvertible (L.tensorPow n) := by
+    (hL : _root_.AlgebraicGeometry.Scheme.Modules.NyllIsInvertible L) (n : ℕ) :
+    _root_.AlgebraicGeometry.Scheme.Modules.NyllIsInvertible (L.nyllTensorPow n) := by
   induction n with
   | zero => exact _root_.AlgebraicGeometry.Scheme.Modules.isInvertible_unit X
   | succ n ih => exact ih.tensor hL

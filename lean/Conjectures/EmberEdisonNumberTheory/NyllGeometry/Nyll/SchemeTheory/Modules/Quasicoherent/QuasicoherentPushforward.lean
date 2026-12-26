@@ -79,7 +79,7 @@ theorem isQuasicoherent_pushforward_of_quasiCompact_openImmersion
   have : (((pushforward j).obj M).restrict U.ι).IsQuasicoherent :=
     (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).prop_of_iso
       ((sheafOfModulesEquivalence U.toScheme).functor.mapIso
-        ((pushforwardRestrictIso j U).app M)) hLocal
+        ((nyllPushforwardRestrictIso j U).app M)) hLocal
   have hRestrict :
       ((((pushforward j).obj M).restrict U.ι).restrict hU.isoSpec.inv).IsQuasicoherent :=
     isQuasicoherent_restrictFunctor hU.isoSpec.inv
@@ -92,7 +92,7 @@ theorem isQuasicoherent_pushforward_of_quasiCompact_openImmersion
 
 /-- The actual direct image of a quasicoherent module along an affine
 morphism is quasicoherent, over an arbitrary target scheme. -/
-theorem isQuasicoherent_pushforward_of_isAffineHom
+theorem nyllIsQuasicoherent_pushforward_of_isAffineHom
     {X Y : Scheme.{u}} (g : X ⟶ Y) [IsAffineHom g]
     (M : X.Modules) [M.IsQuasicoherent] :
     ((pushforward g).obj M).IsQuasicoherent := by
@@ -107,7 +107,7 @@ theorem isQuasicoherent_pushforward_of_isAffineHom
   have : (((pushforward g).obj M).restrict U.ι).IsQuasicoherent :=
     (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).prop_of_iso
       ((sheafOfModulesEquivalence U.toScheme).functor.mapIso
-        ((pushforwardRestrictIso g U).app M)) hLocal
+        ((nyllPushforwardRestrictIso g U).app M)) hLocal
   have hRestrict :
       ((((pushforward g).obj M).restrict U.ι).restrict hU.isoSpec.inv).IsQuasicoherent :=
     isQuasicoherent_restrictFunctor hU.isoSpec.inv

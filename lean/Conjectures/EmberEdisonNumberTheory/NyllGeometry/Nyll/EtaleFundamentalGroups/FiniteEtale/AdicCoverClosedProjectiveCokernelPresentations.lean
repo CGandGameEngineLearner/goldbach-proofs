@@ -44,10 +44,10 @@ variable (R : Type u) [CommRing R] [IsNoetherianRing R] (I : Ideal R) (n : ℕ)
   (d : ℕ) (K : Type u) [Finite K]
   (α : ∀ a : ℕ, (show Y.Modules from SheafOfModules.free K) ⟶
     moduleSheaf (j ≫ π R n) I V a ⊗
-      ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d)
+      ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d)
   (hα : ∀ a : ℕ, α (a + 1) ≫
     (moduleTransition (j ≫ π R n) I V a ▷
-      ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d) = α a)
+      ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d) = α a)
   (hgen : ∀ a : ℕ, Epi (α a))
 
 include hα hgen in
@@ -56,19 +56,19 @@ whose cokernels recover all original cover stages, with their actual
 quotient maps retained. Both generator index types remain finite. -/
 theorem exists_closedProjective_twisting_bound_compatible_cokernel_presentations :
     let L : Y.Modules := (Scheme.Modules.pullback j).obj (twistingSheaf R n)
-    let _ : (L.tensorPow d).IsQuasicoherent := closedProjectiveTwistingPow_isQuasicoherent R n j d
+    let _ : (L.nyllTensorPow d).IsQuasicoherent := closedProjectiveTwistingPow_isQuasicoherent R n j d
     ∃ c : ℕ, ∀ e : ℕ, c ≤ e → ∃ J : Type u, Finite J ∧
       ∃ θ : ∀ a : ℕ, (show Y.Modules from SheafOfModules.free J) ⟶
           levelPullbackModule (j ≫ π R n) I
-            (show Y.Modules from SheafOfModules.free K) a ⊗ L.tensorPow e,
+            (show Y.Modules from SheafOfModules.free K) a ⊗ L.nyllTensorPow e,
         (∀ a : ℕ, θ (a + 1) ≫
           (levelPullbackTransition (j ≫ π R n) I
-            (show Y.Modules from SheafOfModules.free K) a ▷ L.tensorPow e) = θ a) ∧
+            (show Y.Modules from SheafOfModules.free K) a ▷ L.nyllTensorPow e) = θ a) ∧
         ∀ a : ℕ, ∃ E : cokernel (θ a) ≅
-            (moduleSheaf (j ≫ π R n) I V a ⊗ L.tensorPow d) ⊗ L.tensorPow e,
+            (moduleSheaf (j ≫ π R n) I V a ⊗ L.nyllTensorPow d) ⊗ L.nyllTensorPow e,
           cokernel.π (θ a) ≫ E.hom =
-            (levelPresentation (j ≫ π R n) I V (L.tensorPow d)
-              (show Y.Modules from SheafOfModules.free K) a (α a) ▷ L.tensorPow e) := by
+            (levelPresentation (j ≫ π R n) I V (L.nyllTensorPow d)
+              (show Y.Modules from SheafOfModules.free K) a (α a) ▷ L.nyllTensorPow e) := by
   intro L hLd
   obtain ⟨c, hc⟩ := exists_closedProjective_syzygy_twisting_bound_compatible_presentations
     R I n j V d K α hα hgen
@@ -78,16 +78,16 @@ theorem exists_closedProjective_twisting_bound_compatible_cokernel_presentations
   have : Finite J := hJ
   let P : Y.Modules := SheafOfModules.free K
   let Q : Y.Modules := SheafOfModules.free J
-  let θ : ∀ a : ℕ, Q ⟶ levelPullbackModule (j ≫ π R n) I P a ⊗ L.tensorPow e :=
-    fun a => levelSyzygyPresentation (j ≫ π R n) I V (L.tensorPow d) P
-      (L.tensorPow e) Q a (α a) (β a)
+  let θ : ∀ a : ℕ, Q ⟶ levelPullbackModule (j ≫ π R n) I P a ⊗ L.nyllTensorPow e :=
+    fun a => levelSyzygyPresentation (j ≫ π R n) I V (L.nyllTensorPow d) P
+      (L.nyllTensorPow e) Q a (α a) (β a)
   refine ⟨J, hJ, θ, ?_, ?_⟩
   · exact fun a => levelSyzygyPresentation_transition (j ≫ π R n) I V
-      (L.tensorPow d) P (L.tensorPow e) Q α hα β hβ a
+      (L.nyllTensorPow d) P (L.nyllTensorPow e) Q α hα β hβ a
   · intro a
     have : Epi (α a) := hgen a
     have : Epi (β a) := hgenβ a
     exact exists_levelSyzygyPresentation_cokernelIso (j ≫ π R n) I V
-      (L.tensorPow d) P (L.tensorPow e) Q a (α a) (β a)
+      (L.nyllTensorPow d) P (L.nyllTensorPow e) Q a (α a) (β a)
 
 end AlgebraicGeometry.FiniteEtale.AdicCoverTower

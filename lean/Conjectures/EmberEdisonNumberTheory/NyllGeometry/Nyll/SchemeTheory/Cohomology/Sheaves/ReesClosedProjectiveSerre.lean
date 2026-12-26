@@ -77,7 +77,7 @@ theorem exists_rees_closedImmersion_twisting_bound_subsingleton_HSucc
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ k : ℕ,
       Subsingleton ((toOModulePresheaf (R := Rr I) (π' I (j ≫ π R n))
         (F ⊗ ((Scheme.Modules.pullback (fst' I (j ≫ π R n))).obj ((Scheme.Modules.pullback j).obj
-          (twistingSheaf R n))).tensorPow d)).HSucc
+          (twistingSheaf R n))).nyllTensorPow d)).HSucc
           (K' I (j ≫ π R n) (stdCoverPullback (A := R) (n := n) j)) k) := by
   obtain ⟨c, hc⟩ :=
     exists_closedImmersion_baseChange_twisting_bound_subsingleton_HSucc R (Rr I) n j F
@@ -95,7 +95,7 @@ theorem exists_imageTensor_closedImmersion_coefficient_twisting_bound_subsinglet
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ k : ℕ,
       Subsingleton ((toOModulePresheaf (R := Rr I) (π' I (j ≫ π R n))
         (imageTensorModule I (j ≫ π R n) (M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R
-          n)).tensorPow d))).HSucc (K' I (j ≫ π R n) (stdCoverPullback (A := R) (n := n) j)) k)
+          n)).nyllTensorPow d))).HSucc (K' I (j ≫ π R n) (stdCoverPullback (A := R) (n := n) j)) k)
           := by
   have hQC : (imageTensorModule I (j ≫ π R n) M).IsQuasicoherent :=
     imageTensorModule_isQuasicoherent I (j ≫ π R n) M
@@ -107,7 +107,7 @@ theorem exists_imageTensor_closedImmersion_coefficient_twisting_bound_subsinglet
   intro d hd k
   have hVan : Subsingleton ((toOModulePresheaf (R := Rr I) (π' I (j ≫ π R n))
       (imageTensorModule I (j ≫ π R n) M ⊗ ((Scheme.Modules.pullback (fst' I (j ≫ π R n))).obj
-        ((Scheme.Modules.pullback j).obj (twistingSheaf R n))).tensorPow d)).HSucc
+        ((Scheme.Modules.pullback j).obj (twistingSheaf R n))).nyllTensorPow d)).HSucc
         (K' I (j ≫ π R n) (stdCoverPullback (A := R) (n := n) j)) k) := hc d hd k
   exact subsingleton_HSucc_of_iso (π' I (j ≫ π R n)) (K' I (j ≫ π R n) (stdCoverPullback (A := R)
     (n := n) j)) (imageTensorTwistIso I (j ≫ π R n) M ((Scheme.Modules.pullback j).obj
@@ -122,17 +122,17 @@ theorem exists_closedImmersion_idealTensor_coefficient_twisting_bound_subsinglet
     [SheafOfModules.IsFiniteType (R := Y.ringCatSheaf) M] :
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ a k : ℕ,
       Subsingleton ((ReesTensor.idealTensorPresheaf (j ≫ π R n) I (M ⊗ ((Scheme.Modules.pullback
-        j).obj (twistingSheaf R n)).tensorPow d) a).HSucc (stdCoverPullback (A := R) (n := n) j)
+        j).obj (twistingSheaf R n)).nyllTensorPow d) a).HSucc (stdCoverPullback (A := R) (n := n) j)
         k) := by
   obtain ⟨c, hc⟩ :=
     exists_imageTensor_closedImmersion_coefficient_twisting_bound_subsingleton_HSucc R I n j M
   refine ⟨c, ?_⟩
   intro d hd a k
-  let N : Y.Modules := M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d
-  have hL : IsInvertible ((Scheme.Modules.pullback j).obj (twistingSheaf R n)) :=
-    IsInvertible.pullback j (isInvertible_twistingSheaf R n)
+  let N : Y.Modules := M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d
+  have hL : NyllIsInvertible ((Scheme.Modules.pullback j).obj (twistingSheaf R n)) :=
+    NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)
   have hN : SheafOfModules.IsQuasicoherent (R := Y.ringCatSheaf) N :=
-    IsInvertible.isQuasicoherent_tensorPow M hL d
+    NyllIsInvertible.isQuasicoherent_tensorPow M hL d
   have hNative : Subsingleton ((toOModulePresheaf (R := Rr I) (π' I (j ≫ π R n))
       (imageTensorModule I (j ≫ π R n) N)).HSucc (K' I (j ≫ π R n) (stdCoverPullback (A := R) (n
         := n) j)) k) := hc d hd k

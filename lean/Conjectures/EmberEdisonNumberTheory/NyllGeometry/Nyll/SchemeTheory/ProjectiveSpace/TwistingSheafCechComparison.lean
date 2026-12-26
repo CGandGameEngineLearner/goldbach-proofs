@@ -66,7 +66,7 @@ local notation "𝒜" => MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R
 /-- The actual twisting sheaf with its original structural base action,
 as an input to the existing Čech complex. -/
 abbrev twistingSectionPresheaf (d : ℕ) : OModulePresheaf ((𝟙 (Proj 𝒜)) ≫ π R n) :=
-  toOModulePresheaf ((𝟙 (Proj 𝒜)) ≫ π R n) ((twistingSheaf R n).tensorPow d)
+  toOModulePresheaf ((𝟙 (Proj 𝒜)) ≫ π R n) ((twistingSheaf R n).nyllTensorPow d)
 
 /-- The coordinate section equivalences, with the original cover-index
 and intersection identifications, give an actual cochain equivalence. -/

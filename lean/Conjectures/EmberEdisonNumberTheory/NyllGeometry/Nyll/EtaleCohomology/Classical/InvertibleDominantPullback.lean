@@ -83,7 +83,7 @@ theorem dominantGenericUnitH0Pullback_boundary
     (Spec_functionFieldMap_fromSpecStalk f hf) a
 
 private theorem dominantGenericUnitH0Pullback_frameSection
-    {L : X.Modules} (hL : IsInvertible L)
+    {L : X.Modules} (hL : NyllIsInvertible L)
     (U : X.Opens) [Nonempty U] (s : Γ(L, U)) (hs : IsFrameOn s U) :
     let hY := MorphismProperty.Over.mkIdTerminal
       (show MorphismProperty Scheme.{u} from @Etale) Y
@@ -114,7 +114,7 @@ private theorem dominantGenericUnitH0Pullback_frameSection
 /-- The native quotient representatives for an actual pulled-back
 invertible module differ by the image of one actual global rational unit. -/
 theorem invertibleModuleGenericUnitH0_dominantPullback
-    {L : X.Modules} (hL : IsInvertible L) :
+    {L : X.Modules} (hL : NyllIsInvertible L) :
     ∃ a : Additive Y.functionFieldˣ,
       invertibleModuleGenericUnitH0 (hL.pullback f) =
         Sheaf.H.map
@@ -175,7 +175,7 @@ include hf in
 /-- The original native H¹(Gm) class of an actual invertible module
 commutes with every dominant morphism of integral schemes. -/
 theorem invertibleModuleMultiplicativeGroupH1_dominantPullback
-    {L : X.Modules} (hL : IsInvertible L) :
+    {L : X.Modules} (hL : NyllIsInvertible L) :
     etaleMultiplicativeGroupCohomologyPullback f 1
         (invertibleModuleMultiplicativeGroupH1 hL) =
       invertibleModuleMultiplicativeGroupH1 (hL.pullback f) := by

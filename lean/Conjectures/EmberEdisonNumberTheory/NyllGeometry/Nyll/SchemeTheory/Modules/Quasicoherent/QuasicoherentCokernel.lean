@@ -66,7 +66,7 @@ theorem isQuasicoherent_cokernel_toSpec
 
 /-- The actual categorical cokernel of a morphism between quasicoherent
 modules on any scheme is quasicoherent. -/
-theorem isQuasicoherent_cokernel
+theorem nyllIsQuasicoherent_cokernel
     {X : Scheme.{u}} {M N : X.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent] (φ : M ⟶ N) :
     (cokernel φ).IsQuasicoherent := by

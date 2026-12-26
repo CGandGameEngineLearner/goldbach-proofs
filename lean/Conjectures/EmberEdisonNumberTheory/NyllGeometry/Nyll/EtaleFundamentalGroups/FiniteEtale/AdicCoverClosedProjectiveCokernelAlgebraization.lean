@@ -53,10 +53,10 @@ variable (R : Type u) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
   (d : ℕ) (K : Type u) [Finite K]
   (α : ∀ a : ℕ, (show Y.Modules from SheafOfModules.free K) ⟶
     moduleSheaf (j ≫ π R n) (IsLocalRing.maximalIdeal R) V a ⊗
-      ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d)
+      ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d)
   (hα : ∀ a : ℕ, α (a + 1) ≫
     (moduleTransition (j ≫ π R n) (IsLocalRing.maximalIdeal R) V a ▷
-      ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d) = α a)
+      ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d) = α a)
   (hgen : ∀ a : ℕ, Epi (α a))
 
 include hα hgen in
@@ -68,18 +68,18 @@ theorem exists_closedProjective_twisting_bound_cokernel_algebraization :
     let I := IsLocalRing.maximalIdeal R
     let L : Y.Modules := (Scheme.Modules.pullback j).obj (twistingSheaf R n)
     let P : Y.Modules := SheafOfModules.free K
-    let _ : (L.tensorPow d).IsQuasicoherent :=
+    let _ : (L.nyllTensorPow d).IsQuasicoherent :=
       closedProjectiveTwistingPow_isQuasicoherent R n j d
     ∃ c : ℕ, ∀ e : ℕ, c ≤ e → ∃ J : Type u, Finite J ∧
-      ∃ φ : (show Y.Modules from SheafOfModules.free J) ⟶ P ⊗ L.tensorPow e,
+      ∃ φ : (show Y.Modules from SheafOfModules.free J) ⟶ P ⊗ L.nyllTensorPow e,
         (cokernel φ).IsQuasicoherent ∧ (cokernel φ).IsFiniteType ∧
         ∃ r : ∀ a : ℕ, cokernel φ ⟶
-            (moduleSheaf f I V a ⊗ L.tensorPow d) ⊗ L.tensorPow e,
+            (moduleSheaf f I V a ⊗ L.nyllTensorPow d) ⊗ L.nyllTensorPow e,
           (∀ a : ℕ, IsIso
             ((Scheme.Modules.pullback (Limits.pullback.fst f (baseInclusion I a))).map (r a))) ∧
           (∀ a : ℕ, r (a + 1) ≫
-            ((moduleTransition f I V a ▷ L.tensorPow d) ▷ L.tensorPow e) = r a) ∧
-          (∀ a : ℕ, cokernel.π φ ≫ r a = α a ▷ L.tensorPow e) := by
+            ((moduleTransition f I V a ▷ L.nyllTensorPow d) ▷ L.nyllTensorPow e) = r a) ∧
+          (∀ a : ℕ, cokernel.π φ ≫ r a = α a ▷ L.nyllTensorPow e) := by
   intro f I L P hLd
   obtain ⟨c₀, hc₀⟩ :=
     exists_closedProjective_twisting_bound_compatible_cokernel_presentations
@@ -92,18 +92,18 @@ theorem exists_closedProjective_twisting_bound_cokernel_algebraization :
   have : Finite J := hJ
   obtain ⟨φ, hφ⟩ := hc₁ e (le_trans (le_max_right _ _) he) J θ hθ
   choose E hE using hE
-  let N : Y.Modules := L.tensorPow e
-  have hL : IsInvertible L := IsInvertible.pullback j (isInvertible_twistingSheaf R n)
+  let N : Y.Modules := L.nyllTensorPow e
+  have hL : NyllIsInvertible L := NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)
   have : P.IsQuasicoherent := inferInstance
   have : P.IsFiniteType := ProjSpace.finiteType_free K
-  have : (P ⊗ N).IsQuasicoherent := IsInvertible.isQuasicoherent_tensorPow P hL e
-  have : (P ⊗ N).IsFiniteType := IsInvertible.isFiniteType_tensorPow P hL e
-  have hCqc : (cokernel φ).IsQuasicoherent := isQuasicoherent_cokernel φ
+  have : (P ⊗ N).IsQuasicoherent := NyllIsInvertible.isQuasicoherent_tensorPow P hL e
+  have : (P ⊗ N).IsFiniteType := NyllIsInvertible.isFiniteType_tensorPow P hL e
+  have hCqc : (cokernel φ).IsQuasicoherent := nyllIsQuasicoherent_cokernel φ
   have hCft : (cokernel φ).IsFiniteType := ProjSpace.finiteType_cokernel φ
   let i (a : ℕ) : level f I a ⟶ Y := Limits.pullback.fst f (baseInclusion I a)
   let q (a : ℕ) : cokernel φ ⟶ cokernel (θ a) :=
     pullbackQuotientCokernelMap (i a) N φ (θ a) (hφ a)
-  let r (a : ℕ) : cokernel φ ⟶ (moduleSheaf f I V a ⊗ L.tensorPow d) ⊗ N :=
+  let r (a : ℕ) : cokernel φ ⟶ (moduleSheaf f I V a ⊗ L.nyllTensorPow d) ⊗ N :=
     q a ≫ (E a).hom
   have hr (a : ℕ) : cokernel.π φ ≫ r a = α a ▷ N := by
     have hq : cokernel.π φ ≫ q a =
@@ -117,13 +117,13 @@ theorem exists_closedProjective_twisting_bound_cokernel_algebraization :
       _ = (levelPullbackUnit f I P a ▷ N) ≫
           (cokernel.π (θ a) ≫ (E a).hom) := Category.assoc _ _ _
       _ = (levelPullbackUnit f I P a ▷ N) ≫
-          (levelPresentation f I V (L.tensorPow d) P a (α a) ▷ N) :=
+          (levelPresentation f I V (L.nyllTensorPow d) P a (α a) ▷ N) :=
         congrArg (fun b => (levelPullbackUnit f I P a ▷ N) ≫ b) (hE a)
       _ = (levelPullbackUnit f I P a ≫
-          levelPresentation f I V (L.tensorPow d) P a (α a)) ▷ N :=
+          levelPresentation f I V (L.nyllTensorPow d) P a (α a)) ▷ N :=
         (comp_whiskerRight _ _ _).symm
       _ = α a ▷ N := congrArg (fun b => b ▷ N)
-        (levelUnit_levelPresentation f I V (L.tensorPow d) P a (α a))
+        (levelUnit_levelPresentation f I V (L.nyllTensorPow d) P a (α a))
   refine ⟨J, hJ, φ, hCqc, hCft, r, ?_, ?_, hr⟩
   · intro a
     have : IsIso ((Scheme.Modules.pullback (i a)).map (q a)) :=
@@ -135,14 +135,14 @@ theorem exists_closedProjective_twisting_bound_cokernel_algebraization :
     apply (cancel_epi (cokernel.π φ)).mp
     calc
       cokernel.π φ ≫
-          (r (a + 1) ≫ ((moduleTransition f I V a ▷ L.tensorPow d) ▷ N)) =
+          (r (a + 1) ≫ ((moduleTransition f I V a ▷ L.nyllTensorPow d) ▷ N)) =
           (cokernel.π φ ≫ r (a + 1)) ≫
-            ((moduleTransition f I V a ▷ L.tensorPow d) ▷ N) :=
+            ((moduleTransition f I V a ▷ L.nyllTensorPow d) ▷ N) :=
         (Category.assoc _ _ _).symm
       _ = (α (a + 1) ▷ N) ≫
-          ((moduleTransition f I V a ▷ L.tensorPow d) ▷ N) :=
-        congrArg (fun b => b ≫ ((moduleTransition f I V a ▷ L.tensorPow d) ▷ N)) (hr (a + 1))
-      _ = (α (a + 1) ≫ (moduleTransition f I V a ▷ L.tensorPow d)) ▷ N :=
+          ((moduleTransition f I V a ▷ L.nyllTensorPow d) ▷ N) :=
+        congrArg (fun b => b ≫ ((moduleTransition f I V a ▷ L.nyllTensorPow d) ▷ N)) (hr (a + 1))
+      _ = (α (a + 1) ≫ (moduleTransition f I V a ▷ L.nyllTensorPow d)) ▷ N :=
         (comp_whiskerRight _ _ _).symm
       _ = α a ▷ N := congrArg (fun b => b ▷ N) (hα a)
       _ = cokernel.π φ ≫ r a := (hr a).symm

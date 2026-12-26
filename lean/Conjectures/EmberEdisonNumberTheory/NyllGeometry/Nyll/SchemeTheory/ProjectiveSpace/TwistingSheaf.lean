@@ -122,7 +122,7 @@ theorem coordinateRatioSection_smul_twistingCoordinateSection (i j : Fin (n + 1)
   exact coordinateRatioSection_mul R n k.down i j inf_le_right inf_le_left
 
 /-- The glued twisting sheaf is locally isomorphic to the unit module. -/
-theorem isInvertible_twistingSheaf : IsInvertible (twistingSheaf R n) := by
+theorem isInvertible_twistingSheaf : NyllIsInvertible (twistingSheaf R n) := by
   refine ⟨fun x => ?_⟩
   have hx : x ∈ ⨆ i, twistingCover R n i := by
     rw [iSup_twistingCover]

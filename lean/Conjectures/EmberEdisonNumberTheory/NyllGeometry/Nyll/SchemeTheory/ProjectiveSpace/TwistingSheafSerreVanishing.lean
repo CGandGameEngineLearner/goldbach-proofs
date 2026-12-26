@@ -112,32 +112,32 @@ private theorem eventualTwistedVanishing_step
       SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M →
       SheafOfModules.IsFiniteType (R := X.ringCatSheaf) M →
       ∃ a : ℕ, ∀ d : ℕ, a ≤ d →
-        ∃ G : (M ⊗ L.tensorPow d).GeneratingSections, G.IsFiniteType)
+        ∃ G : (M ⊗ L.nyllTensorPow d).GeneratingSections, G.IsFiniteType)
     (hqc : ∀ M : X.Modules,
       SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M → ∀ d : ℕ,
       SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf)
-        (Scheme.Modules.tensor (X := X) M (L.tensorPow d)))
-    (hexact : ∀ d : ℕ, PreservesFiniteLimits (tensorRight (L.tensorPow d)))
+        (Scheme.Modules.tensor (X := X) M (L.nyllTensorPow d)))
+    (hexact : ∀ d : ℕ, PreservesFiniteLimits (tensorRight (L.nyllTensorPow d)))
     (q : ℕ)
     (hfree : ∀ (J : Type u) (_ : Finite J) (d : ℕ),
       Subsingleton ((toOModulePresheaf f
         (Scheme.Modules.tensor (X := X) (show X.Modules from SheafOfModules.free J)
-          (L.tensorPow d))).HSucc K q))
+          (L.nyllTensorPow d))).HSucc K q))
     (hnext : ∀ M : X.Modules,
       SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M →
       SheafOfModules.IsFiniteType (R := X.ringCatSheaf) M →
       ∃ b : ℕ, ∀ d : ℕ, b ≤ d →
-        Subsingleton ((toOModulePresheaf f (M ⊗ L.tensorPow d)).HSucc K (q + 1)))
+        Subsingleton ((toOModulePresheaf f (M ⊗ L.nyllTensorPow d)).HSucc K (q + 1)))
     (F : X.Modules)
     [SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) F]
     [SheafOfModules.IsFiniteType (R := X.ringCatSheaf) F] :
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d →
-      Subsingleton ((toOModulePresheaf f (F ⊗ L.tensorPow d)).HSucc K q) := by
+      Subsingleton ((toOModulePresheaf f (F ⊗ L.nyllTensorPow d)).HSucc K q) := by
   obtain ⟨a, ha⟩ := hgen F inferInstance inferInstance
   obtain ⟨G, hG⟩ := ha a le_rfl
   have : G.IsFiniteType := hG
   have hGI : Finite G.I := SheafOfModules.GeneratingSections.IsFiniteType.finite (σ := G)
-  let A : X.Modules := F ⊗ L.tensorPow a
+  let A : X.Modules := F ⊗ L.nyllTensorPow a
   have hAqc : SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) A :=
     hqc F inferInstance a
   let Q : SheafOfModules.{u} X.ringCatSheaf := kernel G.π
@@ -164,10 +164,10 @@ private theorem eventualTwistedVanishing_step
   have hat : a + t = d := by
     dsimp only [t]
     omega
-  have : (tensorRight (L.tensorPow t)).IsLeftAdjoint := inferInstance
-  have : PreservesFiniteLimits (tensorRight (L.tensorPow t)) := hexact t
-  let T : ShortComplex X.Modules := S.map (tensorRight (L.tensorPow t))
-  have hT : T.ShortExact := hS.map_of_exact (tensorRight (L.tensorPow t))
+  have : (tensorRight (L.nyllTensorPow t)).IsLeftAdjoint := inferInstance
+  have : PreservesFiniteLimits (tensorRight (L.nyllTensorPow t)) := hexact t
+  let T : ShortComplex X.Modules := S.map (tensorRight (L.nyllTensorPow t))
+  have hT : T.ShortExact := hS.map_of_exact (tensorRight (L.nyllTensorPow t))
   have : SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) T.X₂ :=
     hqc (show X.Modules from SheafOfModules.free G.I) inferInstance t
   have : SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) T.X₃ := hqc A hAqc t
@@ -176,16 +176,16 @@ private theorem eventualTwistedVanishing_step
   let seq := toOModulePresheafAffSES f T hT
   have hsurj : Function.Surjective (seq.proj.HSuccMap K q) :=
     seq.HSuccMap_proj_surjective_of_subsingleton K q
-  have : Subsingleton ((toOModulePresheaf f (A ⊗ L.tensorPow t)).HSucc K q) := by
+  have : Subsingleton ((toOModulePresheaf f (A ⊗ L.nyllTensorPow t)).HSucc K q) := by
     constructor
     intro x y
     obtain ⟨x', rfl⟩ := hsurj x
     obtain ⟨y', rfl⟩ := hsurj y
     exact congrArg (seq.proj.HSuccMap K q) (hPcoh.elim x' y')
-  let ePow : L.tensorPow a ⊗ L.tensorPow t ≅ L.tensorPow d :=
-    tensorPowAdd L a t ≪≫ eqToIso (congrArg L.tensorPow hat)
-  let e : A ⊗ L.tensorPow t ≅ F ⊗ L.tensorPow d :=
-    (α_ F (L.tensorPow a) (L.tensorPow t)) ≪≫ whiskerLeftIso F ePow
+  let ePow : L.nyllTensorPow a ⊗ L.nyllTensorPow t ≅ L.nyllTensorPow d :=
+    tensorPowAdd L a t ≪≫ eqToIso (congrArg L.nyllTensorPow hat)
+  let e : A ⊗ L.nyllTensorPow t ≅ F ⊗ L.nyllTensorPow d :=
+    (α_ F (L.nyllTensorPow a) (L.nyllTensorPow t)) ≪≫ whiskerLeftIso F ePow
   exact subsingleton_HSucc_of_iso f K e q
 
 private theorem eventualTwistedVanishing_of_generation
@@ -196,34 +196,34 @@ private theorem eventualTwistedVanishing_of_generation
       SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M →
       SheafOfModules.IsFiniteType (R := X.ringCatSheaf) M →
       ∃ a : ℕ, ∀ d : ℕ, a ≤ d →
-        ∃ G : (M ⊗ L.tensorPow d).GeneratingSections, G.IsFiniteType)
+        ∃ G : (M ⊗ L.nyllTensorPow d).GeneratingSections, G.IsFiniteType)
     (hqc : ∀ M : X.Modules,
       SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M → ∀ d : ℕ,
       SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf)
-        (Scheme.Modules.tensor (X := X) M (L.tensorPow d)))
-    (hexact : ∀ d : ℕ, PreservesFiniteLimits (tensorRight (L.tensorPow d)))
+        (Scheme.Modules.tensor (X := X) M (L.nyllTensorPow d)))
+    (hexact : ∀ d : ℕ, PreservesFiniteLimits (tensorRight (L.nyllTensorPow d)))
     (hfree : ∀ (J : Type u) (_ : Finite J) (d q : ℕ),
       Subsingleton ((toOModulePresheaf f
         (Scheme.Modules.tensor (X := X) (show X.Modules from SheafOfModules.free J)
-          (L.tensorPow d))).HSucc K q))
+          (L.nyllTensorPow d))).HSucc K q))
     (hbound : ∀ (M : X.Modules) (q : ℕ), n ≤ q →
       Subsingleton ((toOModulePresheaf f M).HSucc K q))
     (F : X.Modules)
     [SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) F]
     [SheafOfModules.IsFiniteType (R := X.ringCatSheaf) F] :
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ q : ℕ,
-      Subsingleton ((toOModulePresheaf f (F ⊗ L.tensorPow d)).HSucc K q) := by
+      Subsingleton ((toOModulePresheaf f (F ⊗ L.nyllTensorPow d)).HSucc K q) := by
   classical
   have h : ∀ r q : ℕ, n ≤ q + r → ∀ M : X.Modules,
       SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M →
       SheafOfModules.IsFiniteType (R := X.ringCatSheaf) M →
       ∃ c : ℕ, ∀ d : ℕ, c ≤ d →
-        Subsingleton ((toOModulePresheaf f (M ⊗ L.tensorPow d)).HSucc K q) := by
+        Subsingleton ((toOModulePresheaf f (M ⊗ L.nyllTensorPow d)).HSucc K q) := by
     intro r
     induction r with
     | zero =>
       intro q hq M _ _
-      exact ⟨0, fun d _ => hbound (M ⊗ L.tensorPow d) q (by omega)⟩
+      exact ⟨0, fun d _ => hbound (M ⊗ L.nyllTensorPow d) q (by omega)⟩
     | succ r ih =>
       intro q hq M hMqc hMft
       have : SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M := hMqc
@@ -239,7 +239,7 @@ private theorem eventualTwistedVanishing_of_generation
       Finset.single_le_sum (fun j _ => Nat.zero_le (B j))
         (Finset.mem_univ (⟨q, hq⟩ : Fin n))
     exact (h n q (by omega) F inferInstance inferInstance).choose_spec d (hB.trans hd)
-  · exact hbound (F ⊗ L.tensorPow d) q (Nat.le_of_not_gt hq)
+  · exact hbound (F ⊗ L.nyllTensorPow d) q (Nat.le_of_not_gt hq)
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -266,7 +266,7 @@ theorem exists_twisting_bound_subsingleton_HSucc [IsNoetherianRing R]
     [SheafOfModules.IsFiniteType (R := (Proj 𝒜).ringCatSheaf) F] :
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ q : ℕ,
       Subsingleton ((toOModulePresheaf ((𝟙 (Proj 𝒜)) ≫ π R n)
-        (F ⊗ (twistingSheaf R n).tensorPow d)).HSucc
+        (F ⊗ (twistingSheaf R n).nyllTensorPow d)).HSucc
           (stdCoverPullback (𝟙 (Proj 𝒜))) q) := by
   have : IsLocallyNoetherian (Proj 𝒜) :=
     LocallyOfFiniteType.isLocallyNoetherian (π R n)
@@ -286,7 +286,7 @@ theorem exists_twisting_bound_subsingleton_HSucc [IsNoetherianRing R]
           (stdCoverPullback (𝟙 (Proj 𝒜))) q) :=
         twistingSectionPresheaf_subsingleton_HSucc R n d q
       exact finiteFreeTensor_subsingleton_HSucc ((𝟙 (Proj 𝒜)) ≫ π R n)
-        ((twistingSheaf R n).tensorPow d) J (stdCoverPullback (𝟙 (Proj 𝒜))) q)
+        ((twistingSheaf R n).nyllTensorPow d) J (stdCoverPullback (𝟙 (Proj 𝒜))) q)
     (subsingleton_HSucc_above_dimension R n) F
 
 end AlgebraicGeometry.ProjSpace

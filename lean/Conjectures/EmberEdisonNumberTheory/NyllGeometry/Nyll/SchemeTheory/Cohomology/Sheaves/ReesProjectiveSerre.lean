@@ -75,7 +75,7 @@ theorem exists_rees_twisting_bound_subsingleton_HSucc [IsNoetherianRing R]
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ q : ℕ,
       Subsingleton ((toOModulePresheaf (π' I (π R n))
         (F ⊗ ((Scheme.Modules.pullback (fst' I (π R n))).obj
-          (twistingSheaf R n)).tensorPow d)).HSucc
+          (twistingSheaf R n)).nyllTensorPow d)).HSucc
             (K' I (π R n) (stdCoverPullback (𝟙 X))) q) := by
   obtain ⟨c, hc⟩ := exists_baseChange_twisting_bound_subsingleton_HSucc R (Rr I) n F
   refine ⟨c, ?_⟩

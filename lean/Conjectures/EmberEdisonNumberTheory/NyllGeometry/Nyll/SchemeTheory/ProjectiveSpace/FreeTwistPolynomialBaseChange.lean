@@ -130,9 +130,9 @@ biproduct coordinates and the actual twisting-power comparison. -/
 def freeTwistBaseChangeIso (J : Type u) [Finite J] (d : ℕ) :
     (Scheme.Modules.pullback (map R A n)).obj
         ((show (Proj 𝒜R).Modules from SheafOfModules.free J) ⊗
-          (twistingSheaf R n).tensorPow d) ≅
+          (twistingSheaf R n).nyllTensorPow d) ≅
       (show (Proj 𝒜A).Modules from SheafOfModules.free J) ⊗
-        (twistingSheaf A n).tensorPow d :=
+        (twistingSheaf A n).nyllTensorPow d :=
   finiteFreeTensorPullbackIso (map R A n) J (twistingPowerBaseChangeIso R A n d)
 
 /-- The original native polynomial matrix morphism commutes with
@@ -155,7 +155,7 @@ theorem polynomialMatrixHom_baseChange (I J : Type u) [Finite J] (d : ℕ)
   have htarget := polynomialMatrixHom_generator A n I J d
     (fun i j => (mvMapGraded R A n).gradedAddHom d (m i j)) i j
   have hresult := (congrArg
-    (fun t : Γ((twistingSheaf R n).tensorPow d, ⊤) =>
+    (fun t : Γ((twistingSheaf R n).nyllTensorPow d, ⊤) =>
       (twistingPowerBaseChangeIso R A n d).hom.app ⊤
         (pullbackLocalSection (map R A n) t)) hpoly).trans
       (hbase.trans htarget.symm)

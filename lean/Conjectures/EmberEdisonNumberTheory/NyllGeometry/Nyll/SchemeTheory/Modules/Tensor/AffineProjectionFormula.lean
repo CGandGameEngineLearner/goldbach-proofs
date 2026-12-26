@@ -103,7 +103,7 @@ private theorem projection_tensor_comparison (U : Y.Opens)
     (z : Γ((pushforward f).obj M, U) ⊗[Γ(Y, U)] Γ(L, U)) :
     originalDirectImageSectionsEquiv f (M ⊗ (pullback f).obj L) U
         ((tensorProjectionMorphism f M L).app U
-          (tensorSectionsMap ((pushforward f).obj M) L U z)) =
+          (nyllTensorSectionsMap ((pushforward f).obj M) L U z)) =
       pullbackTensorSectionsMap f U (f ⁻¹ᵁ U) le_rfl M L
         (TensorProduct.congr (originalDirectImageSectionsEquiv f M U)
           (LinearEquiv.refl Γ(Y, U) Γ(L, U)) z) := by
@@ -111,7 +111,7 @@ private theorem projection_tensor_comparison (U : Y.Opens)
   let P : ModuleCat.{u} R := (moduleSectionsFunctor U).obj ((pushforward f).obj M)
   let Q : ModuleCat.{u} R := (moduleSectionsFunctor U).obj L
   let α : P ⊗[R] Q →ₗ[R] Γ((pushforward f).obj M ⊗ L, U) :=
-    tensorSectionsMap ((pushforward f).obj M) L U
+    nyllTensorSectionsMap ((pushforward f).obj M) L U
   let γ : Γ((pushforward f).obj M ⊗ L, U) →ₗ[R]
       Γ((pushforward f).obj (M ⊗ (pullback f).obj L), U) :=
     ((tensorProjectionMorphism f M L).val.app (op U)).hom
@@ -146,8 +146,8 @@ theorem tensorProjectionMorphism_app_bijective [IsAffineHom f]
     [M.IsQuasicoherent] [L.IsQuasicoherent] (U : Y.Opens) (hU : IsAffineOpen U) :
     Function.Bijective ((tensorProjectionMorphism f M L).app U) := by
   have hQC : ((pushforward f).obj M).IsQuasicoherent :=
-    isQuasicoherent_pushforward_of_isAffineHom f M
-  let α := tensorSectionsMap ((pushforward f).obj M) L U
+    nyllIsQuasicoherent_pushforward_of_isAffineHom f M
+  let α := nyllTensorSectionsMap ((pushforward f).obj M) L U
   let e := originalDirectImageSectionsEquiv f (M ⊗ (pullback f).obj L) U
   let β := pullbackTensorSectionsMap f U (f ⁻¹ᵁ U) le_rfl M L
   let η := TensorProduct.congr (originalDirectImageSectionsEquiv f M U)

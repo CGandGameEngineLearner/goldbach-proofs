@@ -52,7 +52,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X : Scheme.{u}} {L : X.Modules}
 
 /-- The original local trivializations of an invertible sheaf supply an actual cover by frames. -/
-theorem IsInvertible.exists_frame_cover (hL : IsInvertible L) :
+theorem NyllIsInvertible.exists_frame_cover (hL : NyllIsInvertible L) :
     ∃ (U : X → X.Opens) (s : ∀ x : X, Γ(L, U x)),
       (∀ x : X, IsFrameOn (s x) (U x)) ∧ ⨆ x : X, U x = ⊤ := by
   have hpoint : ∀ x : X, ∃ (U : X.Opens) (s : Γ(L, U)), x ∈ U ∧ IsFrameOn s U := by
@@ -67,20 +67,20 @@ theorem IsInvertible.exists_frame_cover (hL : IsInvertible L) :
   exact Opens.mem_iSup.mpr ⟨x, hx x⟩
 
 /-- Tensoring with the original invertible sheaf preserves finite limits. -/
-theorem IsInvertible.tensorRight_preservesFiniteLimits (hL : IsInvertible L) :
+theorem NyllIsInvertible.tensorRight_preservesFiniteLimits (hL : NyllIsInvertible L) :
     PreservesFiniteLimits (tensorRight L) := by
   obtain ⟨U, s, hs, hcover⟩ := hL.exists_frame_cover
   exact tensorRight_preservesFiniteLimits_of_frame_cover L U s hs hcover
 
 /-- The actual tensor powers of local frames prove exactness for every nonnegative twist. -/
-theorem IsInvertible.tensorRight_tensorPow_preservesFiniteLimits (hL : IsInvertible L)
-    (d : ℕ) : PreservesFiniteLimits (tensorRight (L.tensorPow d)) := by
+theorem NyllIsInvertible.tensorRight_tensorPow_preservesFiniteLimits (hL : NyllIsInvertible L)
+    (d : ℕ) : PreservesFiniteLimits (tensorRight (L.nyllTensorPow d)) := by
   obtain ⟨U, s, hs, hcover⟩ := hL.exists_frame_cover
-  exact tensorRight_preservesFiniteLimits_of_frame_cover (L.tensorPow d) U
-    (fun x => tensorPowSection (s x) d) (fun x => (hs x).tensorPowSection_monoidalV2 d) hcover
+  exact tensorRight_preservesFiniteLimits_of_frame_cover (L.nyllTensorPow d) U
+    (fun x => nyllTensorPowSection (s x) d) (fun x => (hs x).tensorPowSection_monoidalV2 d) hcover
 
 /-- The original short complex remains short exact after tensoring with an invertible sheaf. -/
-theorem IsInvertible.shortExact_tensorRight (hL : IsInvertible L)
+theorem NyllIsInvertible.shortExact_tensorRight (hL : NyllIsInvertible L)
     (S : ShortComplex X.Modules) (hS : S.ShortExact) :
     (S.map (tensorRight L)).ShortExact := by
   have : (tensorRight L).IsLeftAdjoint := inferInstance
@@ -88,13 +88,13 @@ theorem IsInvertible.shortExact_tensorRight (hL : IsInvertible L)
   exact hS.map_of_exact (tensorRight L)
 
 /-- The original short complex remains short exact after every nonnegative invertible twist. -/
-theorem IsInvertible.shortExact_tensorRight_tensorPow (hL : IsInvertible L)
+theorem NyllIsInvertible.shortExact_tensorRight_tensorPow (hL : NyllIsInvertible L)
     (d : ℕ) (S : ShortComplex X.Modules) (hS : S.ShortExact) :
-    (S.map (tensorRight (L.tensorPow d))).ShortExact := by
-  have : (tensorRight (L.tensorPow d)).IsLeftAdjoint := inferInstance
-  have : PreservesFiniteLimits (tensorRight (L.tensorPow d)) :=
+    (S.map (tensorRight (L.nyllTensorPow d))).ShortExact := by
+  have : (tensorRight (L.nyllTensorPow d)).IsLeftAdjoint := inferInstance
+  have : PreservesFiniteLimits (tensorRight (L.nyllTensorPow d)) :=
     hL.tensorRight_tensorPow_preservesFiniteLimits d
-  exact hS.map_of_exact (tensorRight (L.tensorPow d))
+  exact hS.map_of_exact (tensorRight (L.nyllTensorPow d))
 
 variable (L) (S : ShortComplex X.Modules)
 

@@ -112,15 +112,15 @@ instance levelPullbackModule_isQuasicoherent [M.IsQuasicoherent] (n : ℕ) :
   let i : level f I n ⟶ X := Limits.pullback.fst f (baseInclusion I n)
   let N : (level f I n).Modules := (Scheme.Modules.pullback i).obj M
   have : IsClosedImmersion i := levelProjection_isClosedImmersion f I n
-  have : N.IsQuasicoherent := isQuasicoherent_pullback i M
-  exact isQuasicoherent_pushforward_of_isAffineHom i N
+  have : N.IsQuasicoherent := nyllIsQuasicoherent_pullback i M
+  exact nyllIsQuasicoherent_pushforward_of_isAffineHom i N
 
 instance levelPullbackModule_isFiniteType [M.IsQuasicoherent] [M.IsFiniteType] (n : ℕ) :
     (levelPullbackModule f I M n).IsFiniteType := by
   let i : level f I n ⟶ X := Limits.pullback.fst f (baseInclusion I n)
   let N : (level f I n).Modules := (Scheme.Modules.pullback i).obj M
   have : IsClosedImmersion i := levelProjection_isClosedImmersion f I n
-  have : N.IsQuasicoherent := isQuasicoherent_pullback i M
+  have : N.IsQuasicoherent := nyllIsQuasicoherent_pullback i M
   have : N.IsFiniteType := isFiniteType_pullback i M
   exact isFiniteType_pushforward_of_isFinite i N
 

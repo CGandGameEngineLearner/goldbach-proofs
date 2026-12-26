@@ -66,7 +66,7 @@ private instance restrictFunctor_preservesZeroMorphisms_kernel
 /-- The actual categorical kernel of any morphism of quasicoherent
 modules on a scheme is quasicoherent. No separation or compactness
 assumption is needed. -/
-theorem isQuasicoherent_kernel
+theorem nyllIsQuasicoherent_kernel
     {X : Scheme.{u}} {M N : X.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent] (φ : M ⟶ N) :
     (kernel φ).IsQuasicoherent := by

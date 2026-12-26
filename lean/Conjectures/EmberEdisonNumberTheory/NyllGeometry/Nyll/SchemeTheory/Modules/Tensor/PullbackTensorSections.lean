@@ -64,7 +64,7 @@ def pullbackTensorSectionsMap :
   let e : T₀ ⊗[D] (D ⊗[C] P) ≃ₗ[D] T₀ ⊗[C] P :=
     TensorProduct.AlgebraTensorModule.cancelBaseChange C D D T₀ P
   let β : (D ⊗[C] P) →ₗ[D] Q := (pullbackSectionsMap f U W hWU M).hom
-  let t : (T₀ ⊗[D] Q) →ₗ[D] H₀ := tensorSectionsMap L ((pullback f).obj M) W
+  let t : (T₀ ⊗[D] Q) →ₗ[D] H₀ := nyllTensorSectionsMap L ((pullback f).obj M) W
   exact (t.comp ((TensorProduct.map (LinearMap.id : T₀ →ₗ[D] T₀) β).comp
     e.symm.toLinearMap)).restrictScalars C
 
@@ -88,7 +88,7 @@ theorem pullbackTensorSectionsMap_tmul
   have : IsScalarTower C D T₀ := IsScalarTower.of_compHom C D T
   let β : (D ⊗[C] P) →ₗ[D] Q := (pullbackSectionsMap f U W hWU M).hom
   let t : (T₀ ⊗[D] Q) →ₗ[D] Γ(tensor L ((pullback f).obj M), W) :=
-    tensorSectionsMap L ((pullback f).obj M) W
+    nyllTensorSectionsMap L ((pullback f).obj M) W
   have he := TensorProduct.AlgebraTensorModule.cancelBaseChange_symm_tmul C D D
     (M := T₀) (N := P) x y
   have h₁ := congrArg
@@ -113,7 +113,7 @@ theorem pullbackTensorSectionsMap_bijective [L.IsQuasicoherent] [M.IsQuasicohere
   let T₀ : ModuleCat.{u} C := (ModuleCat.restrictScalars σ).obj T
   let P : ModuleCat.{u} C := (moduleSectionsFunctor U).obj M
   have : IsScalarTower C D T₀ := IsScalarTower.of_compHom C D T
-  have : ((pullback f).obj M).IsQuasicoherent := isQuasicoherent_pullback f M
+  have : ((pullback f).obj M).IsQuasicoherent := nyllIsQuasicoherent_pullback f M
   let e : T₀ ⊗[D] (D ⊗[C] P) ≃ₗ[D] T₀ ⊗[C] P :=
     TensorProduct.AlgebraTensorModule.cancelBaseChange C D D T₀ P
   let β := pullbackSectionsMap f U W hWU M

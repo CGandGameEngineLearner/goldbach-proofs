@@ -163,23 +163,23 @@ private theorem finiteCokernelPresentationOfGlobalGeneration
       SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M →
       SheafOfModules.IsFiniteType (R := X.ringCatSheaf) M →
       ∃ N : ℕ, ∀ d : ℕ, N ≤ d →
-        ∃ G : (M ⊗ L.tensorPow d).GeneratingSections, G.IsFiniteType)
+        ∃ G : (M ⊗ L.nyllTensorPow d).GeneratingSections, G.IsFiniteType)
     (hqc : ∀ M : X.Modules,
       SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M → ∀ d : ℕ,
       SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf)
-        (Scheme.Modules.tensor (X := X) M (L.tensorPow d)))
+        (Scheme.Modules.tensor (X := X) M (L.nyllTensorPow d)))
     (F : X.Modules)
     [SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) F]
     [SheafOfModules.IsFiniteType (R := X.ringCatSheaf) F] :
     ∃ a b : ℕ, ∃ I J : Type u, Finite I ∧ Finite J ∧
       ∃ φ : (show X.Modules from SheafOfModules.free I) ⟶
-        (show X.Modules from SheafOfModules.free J) ⊗ L.tensorPow b,
-        Nonempty (cokernel φ ≅ F ⊗ L.tensorPow (a + b)) := by
+        (show X.Modules from SheafOfModules.free J) ⊗ L.nyllTensorPow b,
+        Nonempty (cokernel φ ≅ F ⊗ L.nyllTensorPow (a + b)) := by
   obtain ⟨a, ha⟩ := hgen F inferInstance inferInstance
   obtain ⟨G, hG⟩ := ha a le_rfl
   have : G.IsFiniteType := hG
   have : Finite G.I := SheafOfModules.GeneratingSections.IsFiniteType.finite (σ := G)
-  let A : X.Modules := F ⊗ L.tensorPow a
+  let A : X.Modules := F ⊗ L.nyllTensorPow a
   let K : SheafOfModules.{u} X.ringCatSheaf := kernel G.π
   have : SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) A := hqc F inferInstance a
   obtain ⟨hKqc, hKft⟩ := finiteType_kernel_generatingSections (X := X) A G
@@ -189,10 +189,10 @@ private theorem finiteCokernelPresentationOfGlobalGeneration
   obtain ⟨H, hH⟩ := hb b le_rfl
   have : H.IsFiniteType := hH
   have : Finite H.I := SheafOfModules.GeneratingSections.IsFiniteType.finite (σ := H)
-  let B : X.Modules := L.tensorPow b
+  let B : X.Modules := L.nyllTensorPow b
   obtain ⟨φ, e⟩ := cokernelPresentationOfTwistedGenerators A B G H
-  let eTwist : A ⊗ B ≅ F ⊗ L.tensorPow (a + b) :=
-    (α_ F (L.tensorPow a) (L.tensorPow b)) ≪≫ whiskerLeftIso F (tensorPowAdd L a b)
+  let eTwist : A ⊗ B ≅ F ⊗ L.nyllTensorPow (a + b) :=
+    (α_ F (L.nyllTensorPow a) (L.nyllTensorPow b)) ≪≫ whiskerLeftIso F (tensorPowAdd L a b)
   exact ⟨a, b, H.I, G.I, inferInstance, inferInstance, φ, ⟨e ≪≫ eTwist⟩⟩
 
 variable (R : Type u) [CommRing R] [IsNoetherianRing R] (n : ℕ)
@@ -210,8 +210,8 @@ theorem exists_twisting_finite_cokernel_presentation
     ∃ a b : ℕ, ∃ I J : Type u, Finite I ∧ Finite J ∧
       ∃ φ : (show (Proj 𝒜).Modules from SheafOfModules.free I) ⟶
         (show (Proj 𝒜).Modules from SheafOfModules.free J) ⊗
-          (twistingSheaf R n).tensorPow b,
-        Nonempty (cokernel φ ≅ F ⊗ (twistingSheaf R n).tensorPow (a + b)) := by
+          (twistingSheaf R n).nyllTensorPow b,
+        Nonempty (cokernel φ ≅ F ⊗ (twistingSheaf R n).nyllTensorPow (a + b)) := by
   have : IsLocallyNoetherian (Proj 𝒜) :=
     LocallyOfFiniteType.isLocallyNoetherian (π R n)
   exact finiteCokernelPresentationOfGlobalGeneration (twistingSheaf R n)

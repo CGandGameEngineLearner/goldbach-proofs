@@ -28,7 +28,7 @@ noncomputable section
 namespace AlgebraicGeometry
 
 /-- A sheaf of modules locally isomorphic to the unit module around every point. -/
-structure Scheme.Modules.IsInvertible {X : Scheme.{u}} (M : X.Modules) : Prop where
+structure Scheme.Modules.NyllIsInvertible {X : Scheme.{u}} (M : X.Modules) : Prop where
   /-- Every point has an open neighborhood on which the module is trivial. -/
   exists_trivialization : ∀ x : X, ∃ (U : X.Opens), x ∈ U ∧
     Nonempty ((Scheme.Modules.pullback U.ι).obj M ≅ SheafOfModules.unit U.toScheme.ringCatSheaf)
@@ -55,12 +55,12 @@ def Scheme.Modules.pullbackUnitIso {X Y : Scheme.{u}} (f : X ⟶ Y) :
   exact makeUnitIso f.toRingCatSheafHom
 
 theorem Scheme.Modules.isInvertible_unit (X : Scheme.{u}) :
-    Scheme.Modules.IsInvertible (SheafOfModules.unit X.ringCatSheaf) :=
+    Scheme.Modules.NyllIsInvertible (SheafOfModules.unit X.ringCatSheaf) :=
   ⟨fun _ => ⟨⊤, trivial, ⟨Scheme.Modules.pullbackUnitIso _⟩⟩⟩
 
-theorem Scheme.Modules.IsInvertible.pullback {X Y : Scheme.{u}} (f : X ⟶ Y) {L : Y.Modules}
-    (hL : Scheme.Modules.IsInvertible L) :
-    Scheme.Modules.IsInvertible ((Scheme.Modules.pullback f).obj L) := by
+theorem Scheme.Modules.NyllIsInvertible.pullback {X Y : Scheme.{u}} (f : X ⟶ Y) {L : Y.Modules}
+    (hL : Scheme.Modules.NyllIsInvertible L) :
+    Scheme.Modules.NyllIsInvertible ((Scheme.Modules.pullback f).obj L) := by
   refine ⟨fun x => ?_⟩
   obtain ⟨U, hyU, ⟨eU⟩⟩ := hL.1 (f.base x)
   refine ⟨f ⁻¹ᵁ U, hyU, ⟨?_⟩⟩

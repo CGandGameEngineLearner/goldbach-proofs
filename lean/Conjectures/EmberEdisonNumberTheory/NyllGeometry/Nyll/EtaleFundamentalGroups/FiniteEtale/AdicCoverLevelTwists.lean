@@ -96,7 +96,7 @@ def coverLevelTwistedModule (n : ℕ) : (level f I n).Modules :=
 instance coverLevelTwistedModule_isQuasicoherent [L.IsQuasicoherent] (n : ℕ) :
     (coverLevelTwistedModule f I V L n).IsQuasicoherent := by
   let i : level f I n ⟶ X := Limits.pullback.fst f (baseInclusion I n)
-  have : ((Scheme.Modules.pullback i).obj L).IsQuasicoherent := isQuasicoherent_pullback i L
+  have : ((Scheme.Modules.pullback i).obj L).IsQuasicoherent := nyllIsQuasicoherent_pullback i L
   exact isQuasicoherent_tensor (coverLevelModule f I V n) ((Scheme.Modules.pullback i).obj L)
 
 /-- The actual projection formula, applied to the constructed level

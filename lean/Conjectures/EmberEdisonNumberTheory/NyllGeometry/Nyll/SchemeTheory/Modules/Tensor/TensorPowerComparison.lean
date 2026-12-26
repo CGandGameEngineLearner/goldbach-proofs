@@ -39,23 +39,23 @@ variable {X : Scheme.{u}}
 
 /-- Tensoring powers of degrees `m` and `n` gives the power of degree `m + n`. -/
 def tensorPowAdd (L : X.Modules) (m : ℕ) :
-    (n : ℕ) → (L.tensorPow m ⊗ L.tensorPow n ≅ L.tensorPow (m + n))
-  | 0 => ρ_ (L.tensorPow m)
+    (n : ℕ) → (L.nyllTensorPow m ⊗ L.nyllTensorPow n ≅ L.nyllTensorPow (m + n))
+  | 0 => ρ_ (L.nyllTensorPow m)
   | n + 1 =>
-    (α_ (L.tensorPow m) (L.tensorPow n) L).symm ≪≫ whiskerRightIso (tensorPowAdd L m n) L
+    (α_ (L.nyllTensorPow m) (L.nyllTensorPow n) L).symm ≪≫ whiskerRightIso (tensorPowAdd L m n) L
 
 /-- Transport a tensor power along an isomorphism of its module sheaf. -/
 def tensorPowMapIso {L₁ L₂ : X.Modules} (e : L₁ ≅ L₂) :
-    (n : ℕ) → (L₁.tensorPow n ≅ L₂.tensorPow n)
+    (n : ℕ) → (L₁.nyllTensorPow n ≅ L₂.nyllTensorPow n)
   | 0 => Iso.refl _
   | n + 1 => tensorIso (tensorPowMapIso e n) e
 
 /-- Pullback commutes with tensor powers through its canonical monoidal comparison. -/
 def pullbackTensorPowIso {Y : Scheme.{u}} (c : X ⟶ Y) (L : Y.Modules) :
-    (n : ℕ) → ((Modules.pullback c).obj (L.tensorPow n) ≅
-      ((Modules.pullback c).obj L).tensorPow n)
+    (n : ℕ) → ((Modules.pullback c).obj (L.nyllTensorPow n) ≅
+      ((Modules.pullback c).obj L).nyllTensorPow n)
   | 0 => pullbackTensorUnitObjIso c
-  | n + 1 => pullbackTensorObjIso c (L.tensorPow n) L ≪≫
+  | n + 1 => pullbackTensorObjIso c (L.nyllTensorPow n) L ≪≫
       whiskerRightIso (pullbackTensorPowIso c L n) ((Modules.pullback c).obj L)
 
 end AlgebraicGeometry.Scheme.Modules

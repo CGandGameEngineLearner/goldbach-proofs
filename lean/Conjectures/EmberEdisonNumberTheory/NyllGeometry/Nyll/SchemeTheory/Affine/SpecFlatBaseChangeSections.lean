@@ -43,7 +43,7 @@ theorem isPushout_specPullbackSections :
   let g : Spec (CommRingCat.of A) ⟶ Spec (CommRingCat.of R) :=
     Spec.map (CommRingCat.ofHom (algebraMap R A))
   have : Flat g := Flat.SpecMap_iff.mpr (RingHom.flat_algebraMap_iff.mpr inferInstance)
-  refine (isPushout_appTop_of_flat f g).flip.of_iso
+  refine (nyllIsPushout_appTop_of_flat f g).flip.of_iso
     (Scheme.ΓSpecIso (CommRingCat.of R))
     (Scheme.ΓSpecIso (CommRingCat.of A)) (Iso.refl _) (Iso.refl _)
     ?_ ?_ ?_ ?_

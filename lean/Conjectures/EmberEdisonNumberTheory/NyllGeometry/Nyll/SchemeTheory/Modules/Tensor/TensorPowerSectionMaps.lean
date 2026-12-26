@@ -42,14 +42,14 @@ power of its image under the original sheaf isomorphism. -/
 theorem tensorPowMapIso_hom_app_tensorPowSection
     {X : Scheme.{u}} {L M : X.Modules} (e : L ≅ M) {U : X.Opens}
     (s : Γ(L, U)) (d : ℕ) :
-    (tensorPowMapIso e d).hom.app U (tensorPowSection s d) =
-      tensorPowSection (e.hom.app U s) d := by
+    (tensorPowMapIso e d).hom.app U (nyllTensorPowSection s d) =
+      nyllTensorPowSection (e.hom.app U s) d := by
   induction d with
   | zero => rfl
   | succ d ih =>
     change ((tensorPowMapIso e d).hom ⊗ₘ e.hom).app U
-        (tensorSections (tensorPowSection s d) s) =
-      tensorSections (tensorPowSection (e.hom.app U s) d) (e.hom.app U s)
+        (tensorSections (nyllTensorPowSection s d) s) =
+      tensorSections (nyllTensorPowSection (e.hom.app U s) d) (e.hom.app U s)
     rw [tensorHom_app_tensorSections, ih]
 
 /-- The canonical tensor-power pullback comparison carries the
@@ -59,17 +59,17 @@ theorem pullbackTensorPowIso_hom_app_pullbackLocalSection
     {X Y : Scheme.{u}} (f : X ⟶ Y) (L : Y.Modules) {U : Y.Opens}
     (s : Γ(L, U)) (d : ℕ) :
     (pullbackTensorPowIso f L d).hom.app (f ⁻¹ᵁ U)
-        (pullbackLocalSection f (tensorPowSection s d)) =
-      tensorPowSection (pullbackLocalSection f s) d := by
+        (pullbackLocalSection f (nyllTensorPowSection s d)) =
+      nyllTensorPowSection (pullbackLocalSection f s) d := by
   induction d with
   | zero =>
     exact pullbackTensorUnitObjIso_hom_app_pullbackLocalSection_unitSection f U
   | succ d ih =>
     change ((pullbackTensorPowIso f L d).hom ▷ (Scheme.Modules.pullback f).obj L).app
         (f ⁻¹ᵁ U)
-        ((pullbackTensorObjIso f (L.tensorPow d) L).hom.app (f ⁻¹ᵁ U)
-          (pullbackLocalSection f (tensorSections (tensorPowSection s d) s))) =
-      tensorSections (tensorPowSection (pullbackLocalSection f s) d)
+        ((pullbackTensorObjIso f (L.nyllTensorPow d) L).hom.app (f ⁻¹ᵁ U)
+          (pullbackLocalSection f (tensorSections (nyllTensorPowSection s d) s))) =
+      tensorSections (nyllTensorPowSection (pullbackLocalSection f s) d)
         (pullbackLocalSection f s)
     rw [pullbackTensorObjIso_hom_app_pullbackLocalSection,
       whiskerRight_app_tensorSections, ih]

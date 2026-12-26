@@ -119,7 +119,7 @@ lemma counit_app_pullbackLocalSection {N : X.Modules} {U : Y.Opens} (n : Γ((Mod
     CategoryTheory.comp_apply, CategoryTheory.id_apply] at h
   exact h
 
-theorem pullback_hom_ext {L : Y.Modules} {N : X.Modules} {g₁ g₂ : (Modules.pullback φ).obj L ⟶ N}
+theorem nyllPullback_hom_ext {L : Y.Modules} {N : X.Modules} {g₁ g₂ : (Modules.pullback φ).obj L ⟶ N}
     (h : ∀ (U : Y.Opens) (s : Γ(L, U)),
       g₁.app (φ ⁻¹ᵁ U) (pullbackLocalSection φ s) = g₂.app (φ ⁻¹ᵁ U) (pullbackLocalSection φ s)) :
     g₁ = g₂ := by

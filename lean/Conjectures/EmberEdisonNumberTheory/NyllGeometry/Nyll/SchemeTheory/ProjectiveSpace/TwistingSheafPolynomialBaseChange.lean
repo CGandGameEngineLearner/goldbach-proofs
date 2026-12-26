@@ -132,8 +132,8 @@ coordinate section power to the corresponding original coordinate power. -/
 theorem twistingPowerBaseChangeIso_hom_coordinatePower (d : ℕ) (i : Fin (n + 1)) :
     (twistingPowerBaseChangeIso R A n d).hom.app ⊤
         (pullbackLocalSection (map R A n)
-          (tensorPowSection (twistingCoordinateSection R n i) d)) =
-      tensorPowSection (twistingCoordinateSection A n i) d := by
+          (nyllTensorPowSection (twistingCoordinateSection R n i) d)) =
+      nyllTensorPowSection (twistingCoordinateSection A n i) d := by
   let e : (Scheme.Modules.pullback (map R A n)).obj (twistingSheaf R n) ≅
       twistingSheaf A n := twistingSheafBaseChangeIso R A n
   have hpb := pullbackTensorPowIso_hom_app_pullbackLocalSection (map R A n)
@@ -144,7 +144,7 @@ theorem twistingPowerBaseChangeIso_hom_coordinatePower (d : ℕ) (i : Fin (n + 1
       (pullbackLocalSection (map R A n) (twistingCoordinateSection R n i)) =
         twistingCoordinateSection A n i := twistingSheafBaseChangeIso_hom_coordinate R A n i
   exact (congrArg ((tensorPowMapIso e d).hom.app ⊤) hpb).trans
-    (hpow.trans (congrArg (fun s : Γ(twistingSheaf A n, ⊤) => tensorPowSection s d) hbase))
+    (hpow.trans (congrArg (fun s : Γ(twistingSheaf A n, ⊤) => nyllTensorPowSection s d) hbase))
 
 /-- Original polynomial sections commute with actual coefficient
 base change under the constructed twisting-power isomorphism. -/
@@ -152,8 +152,8 @@ theorem polynomialTwistingSection_baseChange (d : ℕ) (p : 𝒜R d) :
     (twistingPowerBaseChangeIso R A n d).hom.app ⊤
         (pullbackLocalSection (map R A n) (polynomialTwistingSection R n d p)) =
       polynomialTwistingSection A n d ((mvMapGraded R A n).gradedAddHom d p) := by
-  let L : (Proj 𝒜R).Modules := (twistingSheaf R n).tensorPow d
-  let M : (Proj 𝒜A).Modules := (twistingSheaf A n).tensorPow d
+  let L : (Proj 𝒜R).Modules := (twistingSheaf R n).nyllTensorPow d
+  let M : (Proj 𝒜A).Modules := (twistingSheaf A n).nyllTensorPow d
   let e : (Scheme.Modules.pullback (map R A n)).obj L ≅ M :=
     twistingPowerBaseChangeIso R A n d
   apply (eq_of_forall_map_homOfLE_eq_and_exists_of_compatible M (twistingCover A n) ⊤
@@ -164,8 +164,8 @@ theorem polynomialTwistingSection_baseChange (d : ℕ) (p : 𝒜R d) :
   let V : (Proj 𝒜A).Opens := standardOpen A n i
   have h : V ≤ map R A n ⁻¹ᵁ U := (map_preimage_basicOpen_X R A n i).ge
   let s : Γ(L, ⊤) := polynomialTwistingSection R n d p
-  let t : Γ(L, ⊤) := tensorPowSection (twistingCoordinateSection R n i) d
-  let t' : Γ(M, ⊤) := tensorPowSection (twistingCoordinateSection A n i) d
+  let t : Γ(L, ⊤) := nyllTensorPowSection (twistingCoordinateSection R n i) d
+  let t' : Γ(M, ⊤) := nyllTensorPowSection (twistingCoordinateSection A n i) d
   have hs : FramePullback.res L (le_top : U ≤ ⊤) s =
       homogeneousRatioSection R n d p i • FramePullback.res L le_top t :=
     polynomialTwistingSection_restrict R n d p i

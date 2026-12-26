@@ -179,27 +179,27 @@ lemma smul_unitSection_bijective : Function.Bijective fun g : Γ(X, U) => g • 
   · exact mul_one (show Γ(X, U) from x)
 
 /-- The iterated tensor power of a section, with the unit section in degree zero. -/
-def tensorPowSection (s : Γ(L, U)) : (n : ℕ) → Γ(L.tensorPow n, U)
+def nyllTensorPowSection (s : Γ(L, U)) : (n : ℕ) → Γ(L.nyllTensorPow n, U)
   | 0 => unitSection U
-  | n + 1 => tensorSections (L := L.tensorPow n) (M := L) (tensorPowSection s n) s
+  | n + 1 => tensorSections (L := L.nyllTensorPow n) (M := L) (nyllTensorPowSection s n) s
 
-@[simp] lemma tensorPowSection_zero (s : Γ(L, U)) : tensorPowSection s 0 = unitSection U := rfl
+@[simp] lemma nyllTensorPowSection_zero (s : Γ(L, U)) : nyllTensorPowSection s 0 = unitSection U := rfl
 
-lemma tensorPowSection_succ (s : Γ(L, U)) (n : ℕ) :
-    tensorPowSection s (n + 1) = tensorSections (L := L.tensorPow n) (M := L) (tensorPowSection s n)
+lemma nyllTensorPowSection_succ (s : Γ(L, U)) (n : ℕ) :
+    nyllTensorPowSection s (n + 1) = tensorSections (L := L.nyllTensorPow n) (M := L) (nyllTensorPowSection s n)
         s := rfl
 
 lemma tensorPowSection_one (s : Γ(L, U)) :
-    tensorPowSection s 1 = tensorSections (L := 𝟙_ X.Modules) (M := L) (unitSection U) s := rfl
+    nyllTensorPowSection s 1 = tensorSections (L := 𝟙_ X.Modules) (M := L) (unitSection U) s := rfl
 
 lemma map_tensorPowSection {V : X.Opens} (i : V ⟶ U) (s : Γ(L, U)) (n : ℕ) :
-    (L.tensorPow n).presheaf.map i.op (tensorPowSection s n) =
-      tensorPowSection (L.presheaf.map i.op s) n := by
+    (L.nyllTensorPow n).presheaf.map i.op (nyllTensorPowSection s n) =
+      nyllTensorPowSection (L.presheaf.map i.op s) n := by
   induction n with
   | zero => exact map_unitSection i
   | succ n ih =>
-    rw [tensorPowSection_succ, tensorPowSection_succ, ← ih]
-    exact map_tensorSections (L := L.tensorPow n) (M := L) i _ s
+    rw [nyllTensorPowSection_succ, nyllTensorPowSection_succ, ← ih]
+    exact map_tensorSections (L := L.nyllTensorPow n) (M := L) i _ s
 
 end Pow
 

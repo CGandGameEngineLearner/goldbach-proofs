@@ -247,21 +247,21 @@ theorem levelFreeSectionsEquiv_transition_linear (n : ℕ) :
 variable
   (V : MorphismProperty.Over
     ((@IsFinite : MorphismProperty Scheme.{u}) ⊓ @Etale) ⊤ (level f I 0))
-  (L : X.Modules) (d : ℕ) [(L.tensorPow d).IsQuasicoherent]
+  (L : X.Modules) (d : ℕ) [(L.nyllTensorPow d).IsQuasicoherent]
   (α : ∀ n : ℕ, (show X.Modules from SheafOfModules.free K) ⟶
-    moduleSheaf f I V n ⊗ L.tensorPow d)
-  (t : Γ(L.tensorPow d, U)) (ht : IsFrameOn t (U : X.Opens))
+    moduleSheaf f I V n ⊗ L.nyllTensorPow d)
+  (t : Γ(L.nyllTensorPow d, U)) (ht : IsFrameOn t (U : X.Opens))
 
 /-- The chosen generators viewed as global sections at each closed level. -/
 abbrev generatorSections (n : ℕ) :
-    K → Γ(tensor (moduleSheaf f I V n) (L.tensorPow d), ⊤) :=
-  freeHomTopSectionsEquiv (tensor (moduleSheaf f I V n) (L.tensorPow d)) K (α n)
+    K → Γ(tensor (moduleSheaf f I V n) (L.nyllTensorPow d), ⊤) :=
+  freeHomTopSectionsEquiv (tensor (moduleSheaf f I V n) (L.nyllTensorPow d)) K (α n)
 
 /-- The native closed-level presentation is the original affine
 quotient presentation under the constructed free-section equivalence. -/
 theorem levelFreeSectionsEquiv_presentation (n : ℕ)
     (x : K →₀ Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1)) :
-    (levelPresentation f I V (L.tensorPow d)
+    (levelPresentation f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) n (α n)).app U
         (levelFreeSectionsEquiv f I K U n x) =
       affinePresentationMap f I V L d K
@@ -272,9 +272,9 @@ theorem levelFreeSectionsEquiv_presentation (n : ℕ)
     affinePresentationMap_coefficients_free, Equiv.symm_apply_apply]
   exact congrArg
     (fun k : (show X.Modules from SheafOfModules.free K) ⟶
-      moduleSheaf f I V n ⊗ L.tensorPow d =>
+      moduleSheaf f I V n ⊗ L.nyllTensorPow d =>
         k.app U (finiteFreeSectionsEquiv (X := X) K (U : X.Opens) c))
-    (levelUnit_levelPresentation f I V (L.tensorPow d)
+    (levelUnit_levelPresentation f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) n (α n))
 
 /-- The free-section equivalence sends affine syzygies to the presentation kernel. -/
@@ -283,7 +283,7 @@ theorem levelPresentationKernel_map (n : ℕ) :
       (generatorSections f I K V L d α) U t ht n).map
         (levelFreeSectionsEquiv f I K U n).toLinearMap =
       (((moduleSectionsFunctor (U : X.Opens)).map
-        (levelPresentation f I V (L.tensorPow d)
+        (levelPresentation f I V (L.nyllTensorPow d)
           (show X.Modules from SheafOfModules.free K) n (α n))).hom).ker := by
   apply Submodule.ext
   intro y
@@ -304,14 +304,14 @@ theorem levelPresentationKernel_map (n : ℕ) :
 /-- Actual sections of the native syzygy identify with the kernel of
 the original quotient-free affine presentation. -/
 def levelPresentationKernelSectionsEquiv (n : ℕ) :
-    Γ(levelPresentationKernel f I V (L.tensorPow d)
+    Γ(levelPresentationKernel f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) n (α n), U) ≃ₗ[Γ(X, U)]
         affineSyzygyKernel f I V L d K
           (generatorSections f I K V L d α) U t ht n := by
   let P : X.Modules := SheafOfModules.free K
   let Q : X.Modules := levelPullbackModule f I P n
-  let T : X.Modules := moduleSheaf f I V n ⊗ L.tensorPow d
-  let p : Q ⟶ T := levelPresentation f I V (L.tensorPow d) P n (α n)
+  let T : X.Modules := moduleSheaf f I V n ⊗ L.nyllTensorPow d
+  let p : Q ⟶ T := levelPresentation f I V (L.nyllTensorPow d) P n (α n)
   let q : Γ(Q, U) →ₗ[Γ(X, U)] Γ(T, U) :=
     ((moduleSectionsFunctor (U : X.Opens)).map p).hom
   let e : (K →₀ Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1)) ≃ₗ[Γ(X, U)]
@@ -325,22 +325,22 @@ def levelPresentationKernelSectionsEquiv (n : ℕ) :
 
 /-- The syzygy-section comparison retains the original kernel inclusion. -/
 theorem levelPresentationKernelSectionsEquiv_inclusion (n : ℕ)
-    (x : Γ(levelPresentationKernel f I V (L.tensorPow d)
+    (x : Γ(levelPresentationKernel f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) n (α n), U)) :
     levelFreeSectionsEquiv f I K U n
         (levelPresentationKernelSectionsEquiv f I K U V L d α t ht n x).val =
-      (kernel.ι (levelPresentation f I V (L.tensorPow d)
+      (kernel.ι (levelPresentation f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) n (α n))).app U x := by
   change levelFreeSectionsEquiv f I K U n
     ((levelFreeSectionsEquiv f I K U n).symm
       (kernelSectionsEquiv
-        (levelPresentation f I V (L.tensorPow d)
+        (levelPresentation f I V (L.nyllTensorPow d)
           (show X.Modules from SheafOfModules.free K) n (α n))
             (U : X.Opens) x).val) = _
   exact ((levelFreeSectionsEquiv f I K U n).apply_symm_apply _).trans
     (kernelSectionsEquiv_apply _ (U : X.Opens) x)
 
-omit [(L.tensorPow d).IsQuasicoherent] in
+omit [(L.nyllTensorPow d).IsQuasicoherent] in
 /-- The actual coefficient inclusion of an affine syzygy into the
 native free-section module, with its inherited submodule scalar action. -/
 private def levelFreeSyzygySectionsInclusion (n : ℕ) :
@@ -352,7 +352,7 @@ private def levelFreeSyzygySectionsInclusion (n : ℕ) :
     (affineSyzygyKernel f I V L d K
       (generatorSections f I K V L d α) U t ht n)
 
-omit [(L.tensorPow d).IsQuasicoherent] in
+omit [(L.nyllTensorPow d).IsQuasicoherent] in
 private theorem levelFreeSyzygySectionsInclusion_injective (n : ℕ) :
     Function.Injective (levelFreeSyzygySectionsInclusion f I K U V L d α t ht n) :=
   (levelFreeSectionsEquiv f I K U n).injective.comp Subtype.val_injective
@@ -361,27 +361,27 @@ private theorem levelPresentationKernelSectionsEquiv_inclusion_linear (n : ℕ) 
     (levelFreeSyzygySectionsInclusion f I K U V L d α t ht n).comp
       (levelPresentationKernelSectionsEquiv f I K U V L d α t ht n).toLinearMap =
       ((moduleSectionsFunctor (U : X.Opens)).map
-        (kernel.ι (levelPresentation f I V (L.tensorPow d)
+        (kernel.ι (levelPresentation f I V (L.nyllTensorPow d)
           (show X.Modules from SheafOfModules.free K) n (α n)))).hom := by
   apply LinearMap.ext
   intro x
   exact (levelPresentationKernelSectionsEquiv_inclusion f I K U V L d α t ht n x).trans
     (module_app_eq_evaluation
-      (kernel.ι (levelPresentation f I V (L.tensorPow d)
+      (kernel.ι (levelPresentation f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) n (α n))) U x)
 
-variable (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.tensorPow d) = α n)
+variable (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.nyllTensorPow d) = α n)
 
 include hα in
-omit [Finite K] [(L.tensorPow d).IsQuasicoherent] in
+omit [Finite K] [(L.nyllTensorPow d).IsQuasicoherent] in
 /-- The chosen generating sections commute with the closed-level transitions. -/
 theorem generatorSections_transition (n : ℕ) (k : K) :
-    (moduleTransition f I V n ▷ L.tensorPow d).app ⊤
+    (moduleTransition f I V n ▷ L.nyllTensorPow d).app ⊤
         (generatorSections f I K V L d α (n + 1) k) =
       generatorSections f I K V L d α n k := by
   rw [← freeHomTopSectionsEquiv_comp, hα n]
 
-omit [Finite K] [(L.tensorPow d).IsQuasicoherent] in
+omit [Finite K] [(L.nyllTensorPow d).IsQuasicoherent] in
 private theorem affineSyzygyTransition_inclusion_linear (n : ℕ) :
     (affineSyzygyKernel f I V L d K
       (generatorSections f I K V L d α) U t ht n).subtype.comp
@@ -416,7 +416,7 @@ private theorem levelPresentationKernelTransition_inclusion_linear
     (levelPullbackTransition f I P n)
     (levelPresentationKernelTransition_ι f I V N P β hβ n) W
 
-omit [(L.tensorPow d).IsQuasicoherent] in
+omit [(L.nyllTensorPow d).IsQuasicoherent] in
 private theorem levelFreeSyzygyTransition_inclusion_linear (n : ℕ) :
     (levelFreeSyzygySectionsInclusion f I K U V L d α t ht n).comp
       (affineSyzygyTransition f I V L d K
@@ -453,16 +453,16 @@ syzygy transition form the same square of linear maps. -/
 theorem levelPresentationKernelSectionsEquiv_transition_linear (n : ℕ) :
     (levelPresentationKernelSectionsEquiv f I K U V L d α t ht n).toLinearMap.comp
       ((moduleSectionsFunctor (U : X.Opens)).map
-        (levelPresentationKernelTransition f I V (L.tensorPow d)
+        (levelPresentationKernelTransition f I V (L.nyllTensorPow d)
           (show X.Modules from SheafOfModules.free K) α hα n)).hom =
       (affineSyzygyTransition f I V L d K
         (generatorSections f I K V L d α) U t ht
         (generatorSections_transition f I K V L d α hα) n).comp
           (levelPresentationKernelSectionsEquiv f I K U V L d α t ht (n + 1)).toLinearMap :=
   linearMap_square_of_inclusions (R := Γ(X, U))
-    (K₀ := Γ(levelPresentationKernel f I V (L.tensorPow d)
+    (K₀ := Γ(levelPresentationKernel f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) n (α n), U))
-    (K₁ := Γ(levelPresentationKernel f I V (L.tensorPow d)
+    (K₁ := Γ(levelPresentationKernel f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) (n + 1) (α (n + 1)), U))
     (S₀ := affineSyzygyKernel f I V L d K
       (generatorSections f I K V L d α) U t ht n)
@@ -477,13 +477,13 @@ theorem levelPresentationKernelSectionsEquiv_transition_linear (n : ℕ) :
     (levelFreeSyzygySectionsInclusion f I K U V L d α t ht n)
     (levelFreeSyzygySectionsInclusion f I K U V L d α t ht (n + 1))
     ((moduleSectionsFunctor (U : X.Opens)).map
-      (kernel.ι (levelPresentation f I V (L.tensorPow d)
+      (kernel.ι (levelPresentation f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) n (α n)))).hom
     ((moduleSectionsFunctor (U : X.Opens)).map
-      (kernel.ι (levelPresentation f I V (L.tensorPow d)
+      (kernel.ι (levelPresentation f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) (n + 1) (α (n + 1))))).hom
     ((moduleSectionsFunctor (U : X.Opens)).map
-      (levelPresentationKernelTransition f I V (L.tensorPow d)
+      (levelPresentationKernelTransition f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) α hα n)).hom
     (affineSyzygyTransition f I V L d K
       (generatorSections f I K V L d α) U t ht
@@ -494,20 +494,20 @@ theorem levelPresentationKernelSectionsEquiv_transition_linear (n : ℕ) :
     (levelPresentationKernelSectionsEquiv_inclusion_linear f I K U V L d α t ht n)
     (levelPresentationKernelSectionsEquiv_inclusion_linear f I K U V L d α t ht (n + 1))
     (levelPresentationKernelTransition_inclusion_linear f I V
-      (show X.Modules from SheafOfModules.free K) (L.tensorPow d) α hα n U)
+      (show X.Modules from SheafOfModules.free K) (L.nyllTensorPow d) α hα n U)
     (levelFreeSyzygyTransition_inclusion_linear f I K U V L d α t ht hα n)
 
 include t ht in
 /-- The actual native syzygy transition is surjective on every affine
 chart carrying a frame of the original twist. -/
-theorem levelPresentationKernelTransition_sections_surjective (hL : IsInvertible L)
+theorem levelPresentationKernelTransition_sections_surjective (hL : NyllIsInvertible L)
     (n : ℕ) (hgen : Epi (α (n + 1))) :
     Function.Surjective
       (((moduleSectionsFunctor (U : X.Opens)).map
-        (levelPresentationKernelTransition f I V (L.tensorPow d)
+        (levelPresentationKernelTransition f I V (L.nyllTensorPow d)
           (show X.Modules from SheafOfModules.free K) α hα n)).hom) := by
   have ha : Epi ((freeHomTopSectionsEquiv
-      (tensor (moduleSheaf f I V (n + 1)) (L.tensorPow d)) K).symm
+      (tensor (moduleSheaf f I V (n + 1)) (L.nyllTensorPow d)) K).symm
         (generatorSections f I K V L d α (n + 1))) := by
     rw [generatorSections, Equiv.symm_apply_apply]
     exact hgen
@@ -529,13 +529,13 @@ theorem levelPresentationKernelTransition_sections_surjective (hL : IsInvertible
 include t ht in
 /-- The original native section map is surjective on an affine chart
 with a frame of the original twist. -/
-theorem levelPresentationKernelTransition_app_surjective (hL : IsInvertible L)
+theorem levelPresentationKernelTransition_app_surjective (hL : NyllIsInvertible L)
     (n : ℕ) (hgen : Epi (α (n + 1))) :
     Function.Surjective
-      ((levelPresentationKernelTransition f I V (L.tensorPow d)
+      ((levelPresentationKernelTransition f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) α hα n).app U) :=
   native_app_surjective_of_evaluation
-    (levelPresentationKernelTransition f I V (L.tensorPow d)
+    (levelPresentationKernelTransition f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) α hα n) U
     (levelPresentationKernelTransition_sections_surjective f I K U V L d α t ht hα hL n hgen)
 
@@ -543,27 +543,27 @@ include t ht in
 /-- The kernel of the original native syzygy transition is precisely
 the original ideal power times its actual affine section module. -/
 theorem levelPresentationKernelTransition_sections_ker [IsLocallyNoetherian X]
-    (hL : IsInvertible L) (n : ℕ) (hgen : Epi (α (n + 1))) :
+    (hL : NyllIsInvertible L) (n : ℕ) (hgen : Epi (α (n + 1))) :
     (((moduleSectionsFunctor (U : X.Opens)).map
-      (levelPresentationKernelTransition f I V (L.tensorPow d)
+      (levelPresentationKernelTransition f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) α hα n)).hom).ker =
       (sectionsIdeal f I U) ^ (n + 1) •
         (⊤ : Submodule Γ(X, U)
-          Γ(levelPresentationKernel f I V (L.tensorPow d)
+          Γ(levelPresentationKernel f I V (L.nyllTensorPow d)
             (show X.Modules from SheafOfModules.free K) (n + 1) (α (n + 1)), U)) := by
   have ha : Epi ((freeHomTopSectionsEquiv
-      (tensor (moduleSheaf f I V (n + 1)) (L.tensorPow d)) K).symm
+      (tensor (moduleSheaf f I V (n + 1)) (L.nyllTensorPow d)) K).symm
         (generatorSections f I K V L d α (n + 1))) := by
     rw [generatorSections, Equiv.symm_apply_apply]
     exact hgen
   let e₀ := levelPresentationKernelSectionsEquiv f I K U V L d α t ht n
   let e₁ := levelPresentationKernelSectionsEquiv f I K U V L d α t ht (n + 1)
-  let q : Γ(levelPresentationKernel f I V (L.tensorPow d)
+  let q : Γ(levelPresentationKernel f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) (n + 1) (α (n + 1)), U) →ₗ[Γ(X, U)]
-      Γ(levelPresentationKernel f I V (L.tensorPow d)
+      Γ(levelPresentationKernel f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) n (α n), U) :=
     ((moduleSectionsFunctor (U : X.Opens)).map
-      (levelPresentationKernelTransition f I V (L.tensorPow d)
+      (levelPresentationKernelTransition f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) α hα n)).hom
   let a := affineSyzygyTransition f I V L d K
     (generatorSections f I K V L d α) U t ht

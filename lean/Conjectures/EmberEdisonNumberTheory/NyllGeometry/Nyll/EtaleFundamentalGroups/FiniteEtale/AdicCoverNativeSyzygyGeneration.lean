@@ -68,12 +68,12 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}} [IsLocallyNoetherian X]
   (f : X ⟶ Spec (.of A)) (I : Ideal A)
   (V : MorphismProperty.Over
     ((@IsFinite : MorphismProperty Scheme.{u}) ⊓ @Etale) ⊤ (level f I 0))
-  (L : X.Modules) (d : ℕ) [(L.tensorPow d).IsQuasicoherent]
+  (L : X.Modules) (d : ℕ) [(L.nyllTensorPow d).IsQuasicoherent]
   (K : Type u) [Finite K]
   (α : ∀ n : ℕ, (show X.Modules from SheafOfModules.free K) ⟶
-    moduleSheaf f I V n ⊗ L.tensorPow d)
-  (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.tensorPow d) = α n)
-  (hL : IsInvertible L) (hgen : ∀ n : ℕ, Epi (α n))
+    moduleSheaf f I V n ⊗ L.nyllTensorPow d)
+  (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.nyllTensorPow d) = α n)
+  (hL : NyllIsInvertible L) (hgen : ∀ n : ℕ, Epi (α n))
 
 include hL hgen in
 /-- Compatible lifted generators of the first twisted native syzygy
@@ -81,22 +81,22 @@ generate all stages. The proof derives the required local nilpotent
 quotient properties from the original presentations. -/
 theorem levelPresentationKernel_epi_of_compatible_twisted_lifts
     (P : X.Modules) [P.IsQuasicoherent] (e : ℕ) :
-    let M : ℕ → X.Modules := fun k => levelPresentationKernel f I V (L.tensorPow d)
+    let M : ℕ → X.Modules := fun k => levelPresentationKernel f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) k (α k)
     let q : ∀ k : ℕ, M (k + 1) ⟶ M k := fun k =>
-      levelPresentationKernelTransition f I V (L.tensorPow d)
+      levelPresentationKernelTransition f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) α hα k
-    ∀ β : ∀ k : ℕ, P ⟶ M k ⊗ L.tensorPow e,
+    ∀ β : ∀ k : ℕ, P ⟶ M k ⊗ L.nyllTensorPow e,
       Epi (β 0) →
-      (∀ k : ℕ, β (k + 1) ≫ (q k ▷ L.tensorPow e) = β k) →
+      (∀ k : ℕ, β (k + 1) ≫ (q k ▷ L.nyllTensorPow e) = β k) →
       ∀ k : ℕ, Epi (β k) := by
   intro M q β hzero hβ k
   induction k with
   | zero => exact hzero
   | succ k ih =>
-      have : (tensor (M k) (L.tensorPow e)).IsQuasicoherent :=
-        IsInvertible.isQuasicoherent_tensorPow (M k) hL e
-      have : Epi (β (k + 1) ≫ (q k ▷ L.tensorPow e)) :=
+      have : (tensor (M k) (L.nyllTensorPow e)).IsQuasicoherent :=
+        NyllIsInvertible.isQuasicoherent_tensorPow (M k) hL e
+      have : Epi (β (k + 1) ≫ (q k ▷ L.nyllTensorPow e)) :=
         Eq.mp (congrArg Epi (hβ k).symm) ih
       obtain ⟨C, t, ht, hcover⟩ := hL.exists_frame_cover
       apply (Hom.epi_iff_locallySurjective (β (k + 1))).mpr
@@ -109,8 +109,8 @@ theorem levelPresentationKernel_epi_of_compatible_twisted_lifts
         exists_isAffineOpen_mem_and_subset (show x ∈ O ⊓ C i from ⟨hx, hxi⟩)
       have hWC : W ≤ C i := hWO.trans inf_le_right
       have hWO' : W ≤ O := hWO.trans inf_le_left
-      let td : Γ(L.tensorPow d, W) :=
-        (L.tensorPow d).presheaf.map (homOfLE hWC).op (tensorPowSection (t i) d)
+      let td : Γ(L.nyllTensorPow d, W) :=
+        (L.nyllTensorPow d).presheaf.map (homOfLE hWC).op (nyllTensorPowSection (t i) d)
       have htd : IsFrameOn td W :=
         (((ht i).tensorPowSection_monoidalV2 d).map (homOfLE hWC)).mono hWC
       have hkerEq : (((q k).val.app (op W)).hom).ker =
@@ -126,15 +126,15 @@ theorem levelPresentationKernel_epi_of_compatible_twisted_lifts
       have hpow : (sectionsIdeal f I W) ^ (k + 2) •
           (⊤ : Submodule Γ(X, W) Γ(M (k + 1), W)) = ⊥ :=
         levelPresentationKernel_sections_annihilated
-          f I V (L.tensorPow d) K (k + 1) (α (k + 1)) ⟨W, hW⟩
-      let ψW : Γ(P, W) →ₗ[Γ(X, W)] Γ(M (k + 1) ⊗ L.tensorPow e, W) :=
+          f I V (L.nyllTensorPow d) K (k + 1) (α (k + 1)) ⟨W, hW⟩
+      let ψW : Γ(P, W) →ₗ[Γ(X, W)] Γ(M (k + 1) ⊗ L.nyllTensorPow e, W) :=
         ((β (k + 1)).val.app (op W)).hom
-      let qW : Γ(M (k + 1) ⊗ L.tensorPow e, W) →ₗ[Γ(X, W)]
-          Γ(M k ⊗ L.tensorPow e, W) :=
-        ((q k ▷ L.tensorPow e).val.app (op W)).hom
+      let qW : Γ(M (k + 1) ⊗ L.nyllTensorPow e, W) →ₗ[Γ(X, W)]
+          Γ(M k ⊗ L.nyllTensorPow e, W) :=
+        ((q k ▷ L.nyllTensorPow e).val.app (op W)).hom
       have hcomp : Function.Surjective (qW.comp ψW) :=
         Hom.app_surjective_of_epi_of_isAffineOpen
-          (β (k + 1) ≫ (q k ▷ L.tensorPow e)) W hW
+          (β (k + 1) ≫ (q k ▷ L.nyllTensorPow e)) W hW
       have hsurj : Function.Surjective ψW :=
         LinearMap.surjective_of_comp_surjective_of_ker_le_smul_of_pow_smul_eq_bot
           ψW qW (sectionsIdeal f I W) (k + 2) hcomp
@@ -143,7 +143,7 @@ theorem levelPresentationKernel_epi_of_compatible_twisted_lifts
           (((ht i).tensorPowSection_monoidalV2 e).smul_top_tensor_eq_bot
             hWC hWC ((sectionsIdeal f I W) ^ (k + 2)) hpow)
       obtain ⟨y, hy⟩ := hsurj
-        ((M (k + 1) ⊗ L.tensorPow e).presheaf.map (homOfLE hWO').op z)
+        ((M (k + 1) ⊗ L.nyllTensorPow e).presheaf.map (homOfLE hWO').op z)
       exact ⟨W, hWO', hxW, y, hy⟩
 
 end AlgebraicGeometry.FiniteEtale.AdicCoverTower

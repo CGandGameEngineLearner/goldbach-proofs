@@ -67,12 +67,12 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}} [IsLocallyNoetherian X]
   (f : X ⟶ Spec (.of A)) (I : Ideal A)
   (V : MorphismProperty.Over
     ((@IsFinite : MorphismProperty Scheme.{u}) ⊓ @Etale) ⊤ (level f I 0))
-  (L : X.Modules) (d : ℕ) [(L.tensorPow d).IsQuasicoherent]
+  (L : X.Modules) (d : ℕ) [(L.nyllTensorPow d).IsQuasicoherent]
   (K : Type u) [Finite K]
   (α : ∀ n : ℕ, (show X.Modules from SheafOfModules.free K) ⟶
-    moduleSheaf f I V n ⊗ L.tensorPow d)
-  (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.tensorPow d) = α n)
-  (hL : IsInvertible L) (hgen : ∀ n : ℕ, Epi (α n))
+    moduleSheaf f I V n ⊗ L.nyllTensorPow d)
+  (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.nyllTensorPow d) = α n)
+  (hL : NyllIsInvertible L) (hgen : ∀ n : ℕ, Epi (α n))
 
 include hL hgen in
 /-- The actual native syzygy layers on nested affine opens have tensor
@@ -81,12 +81,12 @@ with the original scalar and sheaf restrictions. The two frames need
 not be compatible. -/
 theorem exists_levelPresentationKernelTensorEquiv_restriction
     (U W : X.affineOpens) (h : (W : X.Opens) ≤ U)
-    (tU : Γ(L.tensorPow d, U)) (htU : IsFrameOn tU (U : X.Opens))
-    (tW : Γ(L.tensorPow d, W)) (htW : IsFrameOn tW (W : X.Opens)) (n : ℕ) :
-    let M : ℕ → X.Modules := fun k => levelPresentationKernel f I V (L.tensorPow d)
+    (tU : Γ(L.nyllTensorPow d, U)) (htU : IsFrameOn tU (U : X.Opens))
+    (tW : Γ(L.nyllTensorPow d, W)) (htW : IsFrameOn tW (W : X.Opens)) (n : ℕ) :
+    let M : ℕ → X.Modules := fun k => levelPresentationKernel f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) k (α k)
     let q : ∀ k : ℕ, M (k + 1) ⟶ M k := fun k =>
-      levelPresentationKernelTransition f I V (L.tensorPow d)
+      levelPresentationKernelTransition f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) α hα k
     ∃ (eU : (↥((sectionsIdeal f I U) ^ (n + 1)) ⊗[Γ(X, U)] Γ(M 0, U))
         ≃ₗ[Γ(X, U)] Γ(kernel (q n), U))

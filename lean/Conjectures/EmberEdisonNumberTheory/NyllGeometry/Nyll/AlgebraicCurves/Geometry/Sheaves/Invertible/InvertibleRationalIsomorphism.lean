@@ -35,7 +35,7 @@ variable {X : Scheme.{u}} [IsIntegral X] {M N : X.Modules}
 
 /-- Any other actual function-field presentation differs from the
 chosen one by one original global rational unit. -/
-theorem IsInvertible.exists_unit_functionFieldHom_eq_mul (hM : IsInvertible M)
+theorem NyllIsInvertible.exists_unit_functionFieldHom_eq_mul (hM : NyllIsInvertible M)
     (ψ : ∀ U : X.Opens, Γ(M, U) →+ (X.functionField : Type u))
     (hnat : ∀ (U V : X.Opens) (h : V ≤ U), Nonempty V →
       ∀ s : Γ(M, U), ψ V (M.presheaf.map (homOfLE h).op s) = ψ U s)
@@ -82,8 +82,8 @@ private theorem moduleIso_sections_injective (e : M ≅ N) (U : X.Opens) :
 
 /-- An actual invertible-module isomorphism is multiplication by the
 same original rational unit in every chosen local realization. -/
-theorem IsInvertible.exists_unit_functionFieldHom_iso_eq_mul
-    (hM : IsInvertible M) (hN : IsInvertible N) (e : M ≅ N) :
+theorem NyllIsInvertible.exists_unit_functionFieldHom_iso_eq_mul
+    (hM : NyllIsInvertible M) (hN : NyllIsInvertible N) (e : M ≅ N) :
     ∃ a : X.functionFieldˣ,
       ∀ (U : X.Opens) [Nonempty U] (s : Γ(M, U)),
         hN.functionFieldHom U (e.hom.app U s) =

@@ -297,7 +297,7 @@ open CategoryTheory CategoryTheory.Limits TensorProduct AlgebraicGeometry
 
 namespace AlgebraicCurves.Geometry.Sheaves.Proofs.Scheme_IdealSheafData_comap_mul
 
-theorem _root_.AlgebraicGeometry.Scheme.IdealSheafData.comap_mul {X Y : Scheme.{u}}
+theorem _root_.AlgebraicGeometry.Scheme.IdealSheafData.nyllComap_mul {X Y : Scheme.{u}}
     (I J : Y.IdealSheafData) (f : X ⟶ Y) :
     (I * J).comap f = I.comap f * J.comap f := by
   let ι := Σ U : Y.affineOpens, {V : X.affineOpens // (V : X.Opens) ≤ f ⁻¹ᵁ (U : Y.Opens)}
@@ -431,7 +431,7 @@ universe u
 
 open CategoryTheory AlgebraicGeometry
 
-theorem _root_.AlgebraicGeometry.Scheme.IdealSheafData.comap_ofIdealTop
+theorem _root_.AlgebraicGeometry.Scheme.IdealSheafData.nyllComap_ofIdealTop
     {X Y : Scheme.{u}} (I : Ideal Γ(Y, ⊤)) (f : X ⟶ Y) :
     (Scheme.IdealSheafData.ofIdealTop I).comap f
       = Scheme.IdealSheafData.ofIdealTop (I.map f.appTop.hom) := by

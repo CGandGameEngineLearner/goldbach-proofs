@@ -61,13 +61,13 @@ theorem exists_twisting_bound_generatingSections (F : (Proj 𝒜).Modules)
     [SheafOfModules.IsQuasicoherent (R := (Proj 𝒜).ringCatSheaf) F]
     [SheafOfModules.IsFiniteType (R := (Proj 𝒜).ringCatSheaf) F] :
     ∃ N : ℕ, ∀ d : ℕ, N ≤ d →
-      ∃ G : (F ⊗ (twistingSheaf R n).tensorPow d).GeneratingSections, G.IsFiniteType := by
+      ∃ G : (F ⊗ (twistingSheaf R n).nyllTensorPow d).GeneratingSections, G.IsFiniteType := by
   classical
   obtain ⟨r, s, hs, N, hN⟩ := exists_finite_generators_twisting_extensions R n F
   refine ⟨N, ?_⟩
   intro d hd
   obtain ⟨z, hz⟩ := hN d hd
-  let M : (Proj 𝒜).Modules := F ⊗ (twistingSheaf R n).tensorPow d
+  let M : (Proj 𝒜).Modules := F ⊗ (twistingSheaf R n).nyllTensorPow d
   have : SheafOfModules.IsQuasicoherent (R := (Proj 𝒜).ringCatSheaf) M :=
     isQuasicoherent_tensor_twistingSheaf R n F d
   let I : Type u := ULift.{u} (Σ i : Fin (n + 1), Fin (r i))
@@ -77,10 +77,10 @@ theorem exists_twisting_bound_generatingSections (F : (Proj 𝒜).Modules)
         (Set.range (fun a : I => M.presheaf.map
           (homOfLE (le_top : twistingCover R n i ≤ ⊤)).op (t a))) = ⊤ := by
     intro i
-    let c : Γ((twistingSheaf R n).tensorPow d, twistingCover R n i) :=
-      ((twistingSheaf R n).tensorPow d).presheaf.map
+    let c : Γ((twistingSheaf R n).nyllTensorPow d, twistingCover R n i) :=
+      ((twistingSheaf R n).nyllTensorPow d).presheaf.map
         (homOfLE (le_top : twistingCover R n i ≤ ⊤)).op
-        (tensorPowSection (twistingCoordinateSection R n i.down) d)
+        (nyllTensorPowSection (twistingCoordinateSection R n i.down) d)
     let l : Γ(F, twistingCover R n i) →ₗ[Γ(Proj 𝒜, twistingCover R n i)]
         Γ(M, twistingCover R n i) :=
       { toFun := fun m => tensorSections m c

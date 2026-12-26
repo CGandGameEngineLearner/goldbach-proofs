@@ -46,28 +46,28 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X : Scheme.{u}} {L : X.Modules} (M : X.Modules)
 
 /-- Actual invertible tensor powers preserve the original quasicoherent local presentations. -/
-theorem IsInvertible.isQuasicoherent_tensorPow (hL : IsInvertible L)
+theorem NyllIsInvertible.isQuasicoherent_tensorPow (hL : NyllIsInvertible L)
     [SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M] (d : ℕ) :
     SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf)
-      (tensor (X := X) M (L.tensorPow d)) := by
+      (tensor (X := X) M (L.nyllTensorPow d)) := by
   obtain ⟨U, s, hs, hcover⟩ := hL.exists_frame_cover
   have hlocal : ∀ x : X,
       SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf.over (U x))
-        ((tensor (X := X) M (L.tensorPow d)).over (U x)) :=
+        ((tensor (X := X) M (L.nyllTensorPow d)).over (U x)) :=
     fun x => IsFrameOn.isQuasicoherent_tensor_over M
       ((hs x).tensorPowSection_monoidalV2 d) le_rfl
   exact SheafOfModules.IsQuasicoherent.of_coversTop
-    (R := X.ringCatSheaf) (tensor (X := X) M (L.tensorPow d)) U
+    (R := X.ringCatSheaf) (tensor (X := X) M (L.nyllTensorPow d)) U
     ((Opens.coversTop_iff X U).mpr hcover)
 
 /-- Actual invertible tensor powers preserve the original finite local generating families. -/
-theorem IsInvertible.isFiniteType_tensorPow (hL : IsInvertible L)
+theorem NyllIsInvertible.isFiniteType_tensorPow (hL : NyllIsInvertible L)
     [SheafOfModules.IsFiniteType (R := X.ringCatSheaf) M] (d : ℕ) :
     SheafOfModules.IsFiniteType (R := X.ringCatSheaf)
-      (tensor (X := X) M (L.tensorPow d)) := by
+      (tensor (X := X) M (L.nyllTensorPow d)) := by
   obtain ⟨U, s, hs, hcover⟩ := hL.exists_frame_cover
   apply SheafOfModules.IsFiniteType.of_coversTop
-    (R := X.ringCatSheaf) (tensor (X := X) M (L.tensorPow d)) U
+    (R := X.ringCatSheaf) (tensor (X := X) M (L.nyllTensorPow d)) U
     ((Opens.coversTop_iff X U).mpr hcover)
   intro x
   exact IsFrameOn.isFiniteType_tensor_over M

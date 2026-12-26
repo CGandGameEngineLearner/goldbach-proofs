@@ -44,7 +44,7 @@ private theorem _root_.Algebra.Etale.isReduced_of_field
 
 end Algebra.Etale
 /-- An etale algebra over a domain is reduced, by flat injection into its generic fiber. -/
-theorem Algebra.Etale.isReduced_of_isDomain
+theorem Algebra.Etale.nyllIsReduced_of_isDomain
     {R B : Type*} [CommRing R] [IsDomain R] [CommRing B] [Algebra R B] [Algebra.Etale R B] :
     IsReduced B := by
   let K := FractionRing R
@@ -93,7 +93,7 @@ theorem _root_.Algebra.Smooth.isReduced_of_field
     Algebra.IsSmoothAt.exists_isStandardEtale_mvPolynomial (R := K) (S := A) (p := m)
   have : Algebra.Etale (MvPolynomial (Fin n) K) (Localization.Away f) := inferInstance
   have hAf : IsReduced (Localization.Away f) :=
-    Algebra.Etale.isReduced_of_isDomain (R := MvPolynomial (Fin n) K)
+    Algebra.Etale.nyllIsReduced_of_isDomain (R := MvPolynomial (Fin n) K)
   have hzero : algebraMap A (Localization.Away f) a = 0 :=
     (ha.map (algebraMap A (Localization.Away f))).eq_zero
   obtain ⟨⟨_, k, rfl⟩, hk⟩ := (IsLocalization.map_eq_zero_iff (Submonoid.powers f) _ a).mp hzero

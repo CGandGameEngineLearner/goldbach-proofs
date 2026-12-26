@@ -116,7 +116,7 @@ theorem isIso_pullbackSectionsMap (M : Y.Modules) [M.IsQuasicoherent] :
     have h₂ := specPullbackSectionsMap_one_tmul φ N (eU.symm x)
     have h₃ := ModuleCat.ExtendScalars.map_tmul φ.hom eU.symm.toModuleIso.hom (1 : S) x
     exact h₁.trans ((hunit x).trans (h₂.symm.trans (congrArg β h₃).symm))
-  have : N.IsQuasicoherent := isQuasicoherent_pullback k M
+  have : N.IsQuasicoherent := nyllIsQuasicoherent_pullback k M
   have hβ : IsIso β := isIso_specPullbackSectionsMap φ N
   have ha : IsIso eA.hom := eA.isIso_hom
   have hb : IsIso eB.hom := eB.isIso_hom

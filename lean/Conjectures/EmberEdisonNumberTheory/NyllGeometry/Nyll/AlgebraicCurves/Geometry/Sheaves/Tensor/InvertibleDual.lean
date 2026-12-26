@@ -255,7 +255,7 @@ def trivSieve (L : X.Modules) (V : X.Opens) : Sieve V where
     obtain ⟨D⟩ := hf
     exact ⟨D.restrictTo g.op⟩
 
-lemma trivSieve_mem (L : X.Modules) (hL : Scheme.Modules.IsInvertible L) (V : X.Opens) :
+lemma trivSieve_mem (L : X.Modules) (hL : Scheme.Modules.NyllIsInvertible L) (V : X.Opens) :
     trivSieve L V ∈ Opens.grothendieckTopology X V := by
   intro x hx
   obtain ⟨U, hxU, ⟨eU⟩⟩ := hL.1 x
@@ -265,7 +265,7 @@ lemma trivSieve_mem (L : X.Modules) (hL : Scheme.Modules.IsInvertible L) (V : X.
         inf_le_right L eU
   exact ⟨trivializationBelow L ((restrictFunctor'IsoPullback (V ⊓ U)).app L ≪≫ e')⟩
 
-scoped instance isIso_sheafify_map_ev (L : X.Modules) [Fact (Scheme.Modules.IsInvertible L)] :
+scoped instance isIso_sheafify_map_ev (L : X.Modules) [Fact (Scheme.Modules.NyllIsInvertible L)] :
     IsIso ((Modules.sheafify X).map (ev (R := X.sheaf.obj) L.val)) := by
   have hW : (Opens.grothendieckTopology X).W ((PresheafOfModules.toPresheaf _).map
       (ev (R := X.sheaf.obj) L.val)) :=
@@ -280,7 +280,7 @@ scoped instance isIso_sheafify_map_ev (L : X.Modules) [Fact (Scheme.Modules.IsIn
   exact h
 
 /-- Identifies an invertible module tensor its natural-family dual sheaf with the unit module. -/
-noncomputable def tensorDualSheafIso (L : X.Modules) [Fact (Scheme.Modules.IsInvertible L)] :
+noncomputable def tensorDualSheafIso (L : X.Modules) [Fact (Scheme.Modules.NyllIsInvertible L)] :
     L ⊗ dualSheaf L ≅ 𝟙_ X.Modules :=
   let e : (Modules.sheafify X).obj (L.val ⊗ dual L.val) ≅
       (Modules.sheafify X).obj (𝟙_ _) :=
@@ -293,10 +293,10 @@ noncomputable def tensorDualSheafIso (L : X.Modules) [Fact (Scheme.Modules.IsInv
     e ≪≫
     SheafOfModules.sheafifyUnitIso X.sheaf.obj X.ringCatSheaf.property
 
-theorem isInvertible_dualSheaf (L : X.Modules) [Fact (Scheme.Modules.IsInvertible L)] :
-    Scheme.Modules.IsInvertible (dualSheaf L) := by
+theorem isInvertible_dualSheaf (L : X.Modules) [Fact (Scheme.Modules.NyllIsInvertible L)] :
+    Scheme.Modules.NyllIsInvertible (dualSheaf L) := by
   refine ⟨fun x => ?_⟩
-  obtain ⟨U, hxU, ⟨eU⟩⟩ := (Fact.out : Scheme.Modules.IsInvertible L).1 x
+  obtain ⟨U, hxU, ⟨eU⟩⟩ := (Fact.out : Scheme.Modules.NyllIsInvertible L).1 x
   refine ⟨U, hxU, ⟨?_⟩⟩
   exact (λ_ _).symm ≪≫ (eU.symm ⊗ᵢ Iso.refl _) ≪≫
     Functor.Monoidal.μIso (Modules.pullback U.ι) L (dualSheaf L) ≪≫
@@ -353,7 +353,7 @@ noncomputable def identityRestrictionIso
 
 /-- Identifies the categorical dual with the sheafification of its natural-family model. -/
 noncomputable def dualIsoSheafifyModel (L : X.Modules) :
-    Scheme.Modules.dual L ≅ (Modules.sheafify X).obj ((toPMod X).obj (dualModel L)) := by
+    Scheme.Modules.nyllDual L ≅ (Modules.sheafify X).obj ((toPMod X).obj (dualModel L)) := by
   let R : (X.Opens)ᵒᵖ ⥤ RingCat.{u} := X.ringCatSheaf.obj
   let F : X.PresheafOfModules := (toPMod X).obj L
   let H : X.PresheafOfModules ⥤ X.PresheafOfModules :=
@@ -371,7 +371,7 @@ noncomputable def dualIsoSheafifyModel (L : X.Modules) :
 
 /-- Identifies the categorical dual with its natural-family dual sheaf via the
 sheafification counit. -/
-noncomputable def dualIsoModel (L : X.Modules) : Scheme.Modules.dual L ≅ dualModel L :=
+noncomputable def dualIsoModel (L : X.Modules) : Scheme.Modules.nyllDual L ≅ dualModel L :=
   dualIsoSheafifyModel L ≪≫
     SheafOfModules.sheafifyCounitIso X.sheaf.obj X.ringCatSheaf.property (dualModel L)
 
@@ -408,7 +408,7 @@ open PresheafOfModules.InvertibleDual
 
 variable {X : Scheme.{u}}
 
-scoped instance isIso_sheafify_map_ev_model (L : X.Modules) [Fact (Scheme.Modules.IsInvertible L)] :
+scoped instance isIso_sheafify_map_ev_model (L : X.Modules) [Fact (Scheme.Modules.NyllIsInvertible L)] :
     IsIso ((Modules.sheafify X).map (ev (R := X.sheaf.obj) ((toPMod X).obj L))) := by
   have hW : (Opens.grothendieckTopology X).W ((PresheafOfModules.toPresheaf _).map
       (ev (R := X.sheaf.obj) ((toPMod X).obj L))) :=
@@ -423,7 +423,7 @@ scoped instance isIso_sheafify_map_ev_model (L : X.Modules) [Fact (Scheme.Module
   exact h
 
 /-- Trivializes an invertible module tensor its natural-family dual model using evaluation. -/
-noncomputable def tensorDualModelIso (L : X.Modules) [Fact (Scheme.Modules.IsInvertible L)] :
+noncomputable def tensorDualModelIso (L : X.Modules) [Fact (Scheme.Modules.NyllIsInvertible L)] :
     L ⊗ dualModel L ≅ 𝟙_ X.Modules :=
   let e : (Modules.sheafify X).obj (((toPMod X).obj L) ⊗ dual ((toPMod X).obj L)) ≅
       (Modules.sheafify X).obj (𝟙_ _) :=
@@ -439,17 +439,17 @@ noncomputable def tensorDualModelIso (L : X.Modules) [Fact (Scheme.Modules.IsInv
 
 /-- Trivializes an invertible module tensor its categorical dual through the
 natural-family model. -/
-noncomputable def tensorDualIso (L : X.Modules) [Fact (Scheme.Modules.IsInvertible L)] :
-    L ⊗ Scheme.Modules.dual L ≅ 𝟙_ X.Modules :=
+noncomputable def tensorDualIso (L : X.Modules) [Fact (Scheme.Modules.NyllIsInvertible L)] :
+    L ⊗ Scheme.Modules.nyllDual L ≅ 𝟙_ X.Modules :=
   (Iso.refl L ⊗ᵢ dualIsoModel L) ≪≫ tensorDualModelIso L
 
-theorem isInvertible_dual (L : X.Modules) [Fact (Scheme.Modules.IsInvertible L)] :
-    Scheme.Modules.IsInvertible (Scheme.Modules.dual L) := by
+theorem isInvertible_dual (L : X.Modules) [Fact (Scheme.Modules.NyllIsInvertible L)] :
+    Scheme.Modules.NyllIsInvertible (Scheme.Modules.nyllDual L) := by
   refine ⟨fun x => ?_⟩
-  obtain ⟨U, hxU, ⟨eU⟩⟩ := (Fact.out : Scheme.Modules.IsInvertible L).1 x
+  obtain ⟨U, hxU, ⟨eU⟩⟩ := (Fact.out : Scheme.Modules.NyllIsInvertible L).1 x
   refine ⟨U, hxU, ⟨?_⟩⟩
   exact (λ_ _).symm ≪≫ (eU.symm ⊗ᵢ Iso.refl _) ≪≫
-    Functor.Monoidal.μIso (Modules.pullback U.ι) L (Scheme.Modules.dual L) ≪≫
+    Functor.Monoidal.μIso (Modules.pullback U.ι) L (Scheme.Modules.nyllDual L) ≪≫
     (Modules.pullback U.ι).mapIso (tensorDualIso L) ≪≫
     pullbackTensorUnitObjIso U.ι
 
@@ -457,12 +457,12 @@ end AlgebraicGeometry.Scheme.Modules
 
 open _root_.AlgebraicGeometry AlgebraicGeometry _root_.AlgebraicGeometry.Scheme.Modules
   AlgebraicGeometry.Scheme.Modules in
-theorem _root_.AlgebraicGeometry.Scheme.Modules.IsInvertible.dual
+theorem _root_.AlgebraicGeometry.Scheme.Modules.NyllIsInvertible.dual
     {X : AlgebraicGeometry.Scheme.{u}} {L : X.Modules}
-    (hL : AlgebraicGeometry.Scheme.Modules.IsInvertible L) :
-    AlgebraicGeometry.Scheme.Modules.IsInvertible (AlgebraicGeometry.Scheme.Modules.dual L) ∧
-      Nonempty (L ⊗ AlgebraicGeometry.Scheme.Modules.dual L ≅ 𝟙_ X.Modules) :=
-  haveI : Fact (Scheme.Modules.IsInvertible L) := ⟨hL⟩
+    (hL : AlgebraicGeometry.Scheme.Modules.NyllIsInvertible L) :
+    AlgebraicGeometry.Scheme.Modules.NyllIsInvertible (AlgebraicGeometry.Scheme.Modules.nyllDual L) ∧
+      Nonempty (L ⊗ AlgebraicGeometry.Scheme.Modules.nyllDual L ≅ 𝟙_ X.Modules) :=
+  haveI : Fact (Scheme.Modules.NyllIsInvertible L) := ⟨hL⟩
   ⟨isInvertible_dual L, ⟨tensorDualIso L⟩⟩
 end AlgebraicCurves.Geometry.Sheaves.Proofs.Scheme_Modules_IsInvertible_dual
 end ProofImplementation
@@ -471,12 +471,12 @@ universe u
 
 open CategoryTheory CategoryTheory.MonoidalCategory in
 /-- The categorical dual gives an invertible tensor inverse. -/
-theorem AlgebraicGeometry.Scheme.Modules.IsInvertible.exists_tensor_inverse
+theorem AlgebraicGeometry.Scheme.Modules.NyllIsInvertible.exists_tensor_inverse
     {X : AlgebraicGeometry.Scheme.{u}} {L : X.Modules}
-    (hL : AlgebraicGeometry.Scheme.Modules.IsInvertible L) :
-    ∃ M : X.Modules, AlgebraicGeometry.Scheme.Modules.IsInvertible M ∧
+    (hL : AlgebraicGeometry.Scheme.Modules.NyllIsInvertible L) :
+    ∃ M : X.Modules, AlgebraicGeometry.Scheme.Modules.NyllIsInvertible M ∧
       Nonempty (L ⊗ M ≅ 𝟙_ X.Modules) :=
-  ⟨AlgebraicGeometry.Scheme.Modules.dual L, hL.dual⟩
+  ⟨AlgebraicGeometry.Scheme.Modules.nyllDual L, hL.dual⟩
 
 namespace PresheafOfModules.PullbackMonoidal
 

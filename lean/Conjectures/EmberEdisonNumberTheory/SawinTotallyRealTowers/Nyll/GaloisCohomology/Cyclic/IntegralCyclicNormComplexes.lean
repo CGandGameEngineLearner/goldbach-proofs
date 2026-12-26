@@ -185,11 +185,11 @@ private theorem homologyOfLiftIso_class
       (S.map F).homologyπ cS := by
     apply (ModuleCat.mono_iff_injective (S.mapHomologyIso F).hom).mp inferInstance
     let qS : F.obj S.homology := ULift.up (S.homologyπ zS)
-    have h := congrArg (fun f => f cS) (S.homologyπ_mapHomologyIso_hom F)
+    have h := congrArg (fun f => f cS) (ShortComplex.homologyπ_mapHomologyIso_hom F S)
     simp only [ModuleCat.comp_apply, hs] at h
     exact (Iso.inv_hom_id_apply (S.mapHomologyIso F) qS).trans h.symm
   have hTπ : (T.mapHomologyIso H).hom ((T.map H).homologyπ cT) = T.homologyπ zT := by
-    have h := congrArg (fun f => f cT) (T.homologyπ_mapHomologyIso_hom H)
+    have h := congrArg (fun f => f cT) (ShortComplex.homologyπ_mapHomologyIso_hom H T)
     simp only [ModuleCat.comp_apply, ht] at h
     exact h
   have hmap : (ShortComplex.homologyMapIso e).hom ((S.map F).homologyπ cS) =

@@ -61,25 +61,25 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}}
   (f : X ⟶ Spec (.of A)) [IsSeparated f] (I : Ideal A)
   (V : MorphismProperty.Over
     ((@IsFinite : MorphismProperty Scheme.{u}) ⊓ @Etale) ⊤ (level f I 0))
-  (L : X.Modules) (d : ℕ) [(L.tensorPow d).IsQuasicoherent]
+  (L : X.Modules) (d : ℕ) [(L.nyllTensorPow d).IsQuasicoherent]
   (K : Type u) [Finite K]
   (α : ∀ n : ℕ, (show X.Modules from SheafOfModules.free K) ⟶
-    moduleSheaf f I V n ⊗ L.tensorPow d)
-  (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.tensorPow d) = α n)
-  (hL : IsInvertible L) (hgen : ∀ n : ℕ, Epi (α n))
+    moduleSheaf f I V n ⊗ L.nyllTensorPow d)
+  (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.nyllTensorPow d) = α n)
+  (hL : NyllIsInvertible L) (hgen : ∀ n : ℕ, Epi (α n))
 
 include hL hgen in
 /-- Actual first-cohomology vanishing for the twisted native transition
 kernel gives surjectivity of the original twisted global-section map. -/
 theorem levelPresentationKernelTransition_tensorPow_globalSections_surjective
     (C : X.OrderedAffineCover) (e n : ℕ) :
-    let M : ℕ → X.Modules := fun k => levelPresentationKernel f I V (L.tensorPow d)
+    let M : ℕ → X.Modules := fun k => levelPresentationKernel f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) k (α k)
     let q : ∀ k : ℕ, M (k + 1) ⟶ M k := fun k =>
-      levelPresentationKernelTransition f I V (L.tensorPow d)
+      levelPresentationKernelTransition f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) α hα k
-    Subsingleton ((toOModulePresheaf f (kernel (q n) ⊗ L.tensorPow e)).HSucc C 0) →
-      Function.Surjective ((q n ▷ L.tensorPow e).app ⊤) := by
+    Subsingleton ((toOModulePresheaf f (kernel (q n) ⊗ L.nyllTensorPow e)).HSucc C 0) →
+      Function.Surjective ((q n ▷ L.nyllTensorPow e).app ⊤) := by
   intro M q hH1
   let S : ShortComplex X.Modules :=
     ShortComplex.mk (kernel.ι (q n)) (q n) (kernel.condition (q n))
@@ -88,12 +88,12 @@ theorem levelPresentationKernelTransition_tensorPow_globalSections_surjective
       mono_f := mono_native_kernel (q n)
       epi_g := levelPresentationKernelTransition_epi
         f I V L d K α hα hL n (hgen (n + 1)) }
-  let T : ShortComplex X.Modules := S.map (tensorRight (L.tensorPow e))
+  let T : ShortComplex X.Modules := S.map (tensorRight (L.nyllTensorPow e))
   have hT : T.ShortExact := hL.shortExact_tensorRight_tensorPow e S hS
   have : SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) T.X₂ :=
-    IsInvertible.isQuasicoherent_tensorPow (M (n + 1)) hL e
+    NyllIsInvertible.isQuasicoherent_tensorPow (M (n + 1)) hL e
   have : SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) T.X₃ :=
-    IsInvertible.isQuasicoherent_tensorPow (M n) hL e
+    NyllIsInvertible.isQuasicoherent_tensorPow (M n) hL e
   have : Subsingleton ((toOModulePresheaf f T.X₁).HSucc C 0) := hH1
   exact globalSections_surjective_of_shortExact_of_subsingleton_H1 f C T hT
 
@@ -103,21 +103,21 @@ native transition kernels extends each first-stage global section to an
 actual family compatible with every original twisted transition. -/
 theorem exists_compatible_levelPresentationKernel_tensorPow_globalSections
     (C : X.OrderedAffineCover) (e : ℕ) :
-    let M : ℕ → X.Modules := fun k => levelPresentationKernel f I V (L.tensorPow d)
+    let M : ℕ → X.Modules := fun k => levelPresentationKernel f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) k (α k)
     let q : ∀ k : ℕ, M (k + 1) ⟶ M k := fun k =>
-      levelPresentationKernelTransition f I V (L.tensorPow d)
+      levelPresentationKernelTransition f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) α hα k
     (∀ n : ℕ, Subsingleton
-      ((toOModulePresheaf f (kernel (q n) ⊗ L.tensorPow e)).HSucc C 0)) →
-      ∀ z : Γ(M 0 ⊗ L.tensorPow e, ⊤),
-        ∃ s : ∀ n : ℕ, Γ(M n ⊗ L.tensorPow e, ⊤),
-          s 0 = z ∧ ∀ n : ℕ, (q n ▷ L.tensorPow e).app ⊤ (s (n + 1)) = s n := by
+      ((toOModulePresheaf f (kernel (q n) ⊗ L.nyllTensorPow e)).HSucc C 0)) →
+      ∀ z : Γ(M 0 ⊗ L.nyllTensorPow e, ⊤),
+        ∃ s : ∀ n : ℕ, Γ(M n ⊗ L.nyllTensorPow e, ⊤),
+          s 0 = z ∧ ∀ n : ℕ, (q n ▷ L.nyllTensorPow e).app ⊤ (s (n + 1)) = s n := by
   intro M q hH1 z
   let P : ℕ → ModuleCat.{u} Γ(X, ⊤) := fun n =>
-    (moduleSectionsFunctor (⊤ : X.Opens)).obj (M n ⊗ L.tensorPow e)
+    (moduleSectionsFunctor (⊤ : X.Opens)).obj (M n ⊗ L.nyllTensorPow e)
   let t : ∀ n : ℕ, P (n + 1) →ₗ[Γ(X, ⊤)] P n := fun n =>
-    ((moduleSectionsFunctor (⊤ : X.Opens)).map (q n ▷ L.tensorPow e)).hom
+    ((moduleSectionsFunctor (⊤ : X.Opens)).map (q n ▷ L.nyllTensorPow e)).hom
   have ht : ∀ n : ℕ, Function.Surjective (t n) := fun n =>
     levelPresentationKernelTransition_tensorPow_globalSections_surjective
       f I V L d K α hα hL hgen C e n (hH1 n)

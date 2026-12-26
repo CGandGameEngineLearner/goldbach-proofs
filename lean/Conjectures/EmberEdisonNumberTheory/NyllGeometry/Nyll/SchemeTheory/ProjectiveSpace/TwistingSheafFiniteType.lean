@@ -46,14 +46,14 @@ quasicoherence. -/
 theorem isQuasicoherent_tensor_twistingSheaf (F : (Proj 𝒜).Modules)
     [SheafOfModules.IsQuasicoherent (R := (Proj 𝒜).ringCatSheaf) F] (d : ℕ) :
     SheafOfModules.IsQuasicoherent (R := (Proj 𝒜).ringCatSheaf)
-      (Scheme.Modules.tensor (X := Proj 𝒜) F ((twistingSheaf R n).tensorPow d)) :=
-  IsInvertible.isQuasicoherent_tensorPow F (isInvertible_twistingSheaf R n) d
+      (Scheme.Modules.tensor (X := Proj 𝒜) F ((twistingSheaf R n).nyllTensorPow d)) :=
+  NyllIsInvertible.isQuasicoherent_tensorPow F (isInvertible_twistingSheaf R n) d
 
 /-- Tensoring by a power of the actual twisting sheaf preserves finite type. -/
 theorem isFiniteType_tensor_twistingSheaf (F : (Proj 𝒜).Modules)
     [SheafOfModules.IsFiniteType (R := (Proj 𝒜).ringCatSheaf) F] (d : ℕ) :
     SheafOfModules.IsFiniteType (R := (Proj 𝒜).ringCatSheaf)
-      (Scheme.Modules.tensor (X := Proj 𝒜) F ((twistingSheaf R n).tensorPow d)) :=
-  IsInvertible.isFiniteType_tensorPow F (isInvertible_twistingSheaf R n) d
+      (Scheme.Modules.tensor (X := Proj 𝒜) F ((twistingSheaf R n).nyllTensorPow d)) :=
+  NyllIsInvertible.isFiniteType_tensorPow F (isInvertible_twistingSheaf R n) d
 
 end AlgebraicGeometry.ProjSpace

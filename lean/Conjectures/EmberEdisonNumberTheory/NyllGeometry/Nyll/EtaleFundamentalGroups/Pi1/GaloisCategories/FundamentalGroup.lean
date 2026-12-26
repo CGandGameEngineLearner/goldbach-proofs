@@ -27,7 +27,7 @@ point stabilizers.
 open CategoryTheory
 
 @[simp]
-lemma CategoryTheory.Aut.one_hom {C : Type*} [Category C] (X : C) :
+lemma CategoryTheory.Aut.nyllOne_hom {C : Type*} [Category C] (X : C) :
     (1 : Aut X).asIso.hom = (1 : End X).asHom := rfl
 
 namespace CategoryTheory.PreGaloisCategory

@@ -35,7 +35,7 @@ open Scheme.Modules
 namespace EtaleCohomology
 
 variable {X : Scheme.{u}} [IsIntegral X] {M : X.Modules}
-  (hM : Scheme.Modules.IsInvertible M)
+  (hM : Scheme.Modules.NyllIsInvertible M)
 
 /-- The original quotient section of the literal rational value of
 an actual local frame. -/

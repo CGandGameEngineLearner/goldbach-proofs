@@ -77,15 +77,15 @@ def tensorRightEquivalence {Z Z' : Y.Modules} (i : Z' ⊗ Z ≅ 𝟙_ Y.Modules)
     ((tensorRightTensor Z' Z).symm ≪≫ (tensoringRight Y.Modules).mapIso i ≪≫ rightUnitorNatIso
         Y.Modules)
 
-theorem isEquivalence_tensorLeft {Z : Y.Modules} (hZ : Scheme.Modules.IsInvertible Z) :
+theorem isEquivalence_tensorLeft {Z : Y.Modules} (hZ : Scheme.Modules.NyllIsInvertible Z) :
     (tensorLeft Z).IsEquivalence :=
   (tensorLeftEquivalence (β_ _ _ ≪≫ hZ.dual.2.some) hZ.dual.2.some).isEquivalence_functor
 
-theorem isEquivalence_tensorRight {Z : Y.Modules} (hZ : Scheme.Modules.IsInvertible Z) :
+theorem isEquivalence_tensorRight {Z : Y.Modules} (hZ : Scheme.Modules.NyllIsInvertible Z) :
     (tensorRight Z).IsEquivalence :=
   (tensorRightEquivalence (β_ _ _ ≪≫ hZ.dual.2.some) hZ.dual.2.some).isEquivalence_functor
 
-theorem isIso_ev_app (X : Y.Modules) (hX : Scheme.Modules.IsInvertible X) (N : Y.Modules) :
+theorem isIso_ev_app (X : Y.Modules) (hX : Scheme.Modules.NyllIsInvertible X) (N : Y.Modules) :
     IsIso ((ihom.ev X).app N) := by
   have := isEquivalence_tensorLeft hX
   let e : ihom X ≅ (tensorLeft X).inv :=
@@ -95,7 +95,7 @@ theorem isIso_ev_app (X : Y.Modules) (hX : Scheme.Modules.IsInvertible X) (N : Y
   have : IsIso (ihom.adjunction X).counit := Adjunction.counit_isIso_of_R_fully_faithful _
   exact NatIso.isIso_app_of_isIso (ihom.adjunction X).counit N
 
-theorem whiskerRight_eq_zero_iff {L M Z : Y.Modules} (hZ : Scheme.Modules.IsInvertible Z) (f : L
+theorem whiskerRight_eq_zero_iff {L M Z : Y.Modules} (hZ : Scheme.Modules.NyllIsInvertible Z) (f : L
     ⟶ M) :
     f ▷ Z = 0 ↔ f = 0 := by
   have := isEquivalence_tensorRight hZ
@@ -107,10 +107,10 @@ theorem whiskerRight_eq_zero_iff {L M Z : Y.Modules} (hZ : Scheme.Modules.IsInve
   · rintro rfl
     exact (tensorRight Z).map_zero _ _
 
-theorem transposeSection_eq_zero_iff' {X M : Y.Modules} (hX : Scheme.Modules.IsInvertible X) (φ
+theorem transposeSection_eq_zero_iff' {X M : Y.Modules} (hX : Scheme.Modules.NyllIsInvertible X) (φ
     : X ⟶ M)
-    (s : 𝟙_ Y.Modules ⟶ M ⊗ Scheme.Modules.dual X)
-    (hs : (ihom.ev X).app (𝟙_ Y.Modules) ≫ s = φ ▷ Scheme.Modules.dual X) :
+    (s : 𝟙_ Y.Modules ⟶ M ⊗ Scheme.Modules.nyllDual X)
+    (hs : (ihom.ev X).app (𝟙_ Y.Modules) ≫ s = φ ▷ Scheme.Modules.nyllDual X) :
     s = 0 ↔ φ = 0 := by
   have hiso := isIso_ev_app X hX (𝟙_ Y.Modules)
   rw [← whiskerRight_eq_zero_iff hX.dual.1 φ, ← hs]
@@ -118,10 +118,10 @@ theorem transposeSection_eq_zero_iff' {X M : Y.Modules} (hX : Scheme.Modules.IsI
 
 theorem pullbackSection_transposeSection_eq_zero_iff' {Y' : Scheme.{u}} (g : Y' ⟶ Y) {X M :
     Y.Modules}
-    (hX : Scheme.Modules.IsInvertible X) (φ : X ⟶ M)
-    (s : 𝟙_ Y.Modules ⟶ M ⊗ Scheme.Modules.dual X)
-    (hs : (ihom.ev X).app (𝟙_ Y.Modules) ≫ s = φ ▷ Scheme.Modules.dual X) :
-    Scheme.Modules.pullbackSection g s = 0 ↔ (Scheme.Modules.pullback g).map φ = 0 := by
+    (hX : Scheme.Modules.NyllIsInvertible X) (φ : X ⟶ M)
+    (s : 𝟙_ Y.Modules ⟶ M ⊗ Scheme.Modules.nyllDual X)
+    (hs : (ihom.ev X).app (𝟙_ Y.Modules) ≫ s = φ ▷ Scheme.Modules.nyllDual X) :
+    Scheme.Modules.nyllPullbackSection g s = 0 ↔ (Scheme.Modules.pullback g).map φ = 0 := by
   have hiso := isIso_ev_app X hX (𝟙_ Y.Modules)
   have hiso' : IsIso ((Scheme.Modules.pullback g).map ((ihom.ev X).app (𝟙_ Y.Modules))) :=
     let e := (Scheme.Modules.pullback g).mapIso (@asIso _ _ _ _ ((ihom.ev X).app (𝟙_ Y.Modules))
@@ -129,9 +129,9 @@ theorem pullbackSection_transposeSection_eq_zero_iff' {Y' : Scheme.{u}} (g : Y' 
     ⟨⟨e.inv, e.hom_inv_id, e.inv_hom_id⟩⟩
   have h1 : (Scheme.Modules.pullback g).map ((ihom.ev X).app (𝟙_ Y.Modules)) ≫
       (Scheme.Modules.pullback g).map s
-      = (Scheme.Modules.pullback g).map (φ ▷ Scheme.Modules.dual X) :=
+      = (Scheme.Modules.pullback g).map (φ ▷ Scheme.Modules.nyllDual X) :=
     ((Scheme.Modules.pullback g).map_comp _ _).symm.trans (congrArg _ hs)
-  calc Scheme.Modules.pullbackSection g s = 0
+  calc Scheme.Modules.nyllPullbackSection g s = 0
       ↔ (Scheme.Modules.pullback g).map s = 0 := by
         rw [Scheme.Modules.pullbackSection_def]
         let e : (Scheme.Modules.pullback g).obj (𝟙_ Y.Modules) ≅ 𝟙_ Y'.Modules :=
@@ -142,18 +142,18 @@ theorem pullbackSection_transposeSection_eq_zero_iff' {Y' : Scheme.{u}} (g : Y' 
     _ ↔ (Scheme.Modules.pullback g).map ((ihom.ev X).app (𝟙_ Y.Modules)) ≫
         (Scheme.Modules.pullback g).map s = 0 :=
         (@Preadditive.IsIso.comp_left_eq_zero _ _ _ _ _ _ _ _ hiso').symm
-    _ ↔ (Scheme.Modules.pullback g).map (φ ▷ Scheme.Modules.dual X) = 0 :=
+    _ ↔ (Scheme.Modules.pullback g).map (φ ▷ Scheme.Modules.nyllDual X) = 0 :=
         iff_of_eq (congrArg (fun t => t = 0) h1)
-    _ ↔ Functor.OplaxMonoidal.δ (Scheme.Modules.pullback g) X (Scheme.Modules.dual X) ≫
+    _ ↔ Functor.OplaxMonoidal.δ (Scheme.Modules.pullback g) X (Scheme.Modules.nyllDual X) ≫
           ((Scheme.Modules.pullback g).map φ ▷ (Scheme.Modules.pullback g).obj
-              (Scheme.Modules.dual X)) ≫
-          Functor.LaxMonoidal.μ (Scheme.Modules.pullback g) M (Scheme.Modules.dual X) = 0 :=
+              (Scheme.Modules.nyllDual X)) ≫
+          Functor.LaxMonoidal.μ (Scheme.Modules.pullback g) M (Scheme.Modules.nyllDual X) = 0 :=
         iff_of_eq (congrArg (fun t => t = 0) (Functor.Monoidal.map_whiskerRight _ _ _))
     _ ↔ ((Scheme.Modules.pullback g).map φ ▷ (Scheme.Modules.pullback g).obj
-        (Scheme.Modules.dual X)) ≫
-          Functor.LaxMonoidal.μ (Scheme.Modules.pullback g) M (Scheme.Modules.dual X) = 0 :=
+        (Scheme.Modules.nyllDual X)) ≫
+          Functor.LaxMonoidal.μ (Scheme.Modules.pullback g) M (Scheme.Modules.nyllDual X) = 0 :=
         Preadditive.IsIso.comp_left_eq_zero _ _
-    _ ↔ (Scheme.Modules.pullback g).map φ ▷ (Scheme.Modules.pullback g).obj (Scheme.Modules.dual
+    _ ↔ (Scheme.Modules.pullback g).map φ ▷ (Scheme.Modules.pullback g).obj (Scheme.Modules.nyllDual
         X) = 0 :=
         Preadditive.IsIso.comp_right_eq_zero _ _
     _ ↔ (Scheme.Modules.pullback g).map φ = 0 := whiskerRight_eq_zero_iff (hX.dual.1.pullback g) _
@@ -165,8 +165,8 @@ open CategoryTheory CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
     _root_.AlgebraicGeometry
     Scheme_Modules_IsInvertible_isIso_ev_app_tensorUnit.AlgebraicGeometry in
 with_weak_namespace Scheme_Modules_IsInvertible_isIso_ev_app_tensorUnit
-theorem _root_.AlgebraicGeometry.Scheme.Modules.IsInvertible.isIso_ev_app_tensorUnit
-    {Y : Scheme.{u}} {X : Y.Modules} (hX : Scheme.Modules.IsInvertible X) :
+theorem _root_.AlgebraicGeometry.Scheme.Modules.NyllIsInvertible.isIso_ev_app_tensorUnit
+    {Y : Scheme.{u}} {X : Y.Modules} (hX : Scheme.Modules.NyllIsInvertible X) :
     IsIso ((ihom.ev X).app (𝟙_ Y.Modules)) :=
   AlgebraicGeometry.Scheme.Modules.CoevAux.isIso_ev_app X hX _
 

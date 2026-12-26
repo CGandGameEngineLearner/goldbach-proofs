@@ -50,7 +50,7 @@ theorem isQuasicoherent_underlyingModule {T X : Scheme.{u}}
     Modules.isQuasicoherent_unit T
   have hPushforward : ((Modules.pushforward g).obj
       (SheafOfModules.unit T.ringCatSheaf)).IsQuasicoherent :=
-    Modules.isQuasicoherent_pushforward_of_isAffineHom g (SheafOfModules.unit T.ringCatSheaf)
+    Modules.nyllIsQuasicoherent_pushforward_of_isAffineHom g (SheafOfModules.unit T.ringCatSheaf)
   exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
     (underlyingModuleIso g).symm hPushforward
 

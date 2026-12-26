@@ -40,12 +40,12 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 private def pullback_tensorPow_iso {X Y : Scheme.{u}} (j : Y ⟶ X)
     (L : X.Modules) (d : ℕ) :
-    (Scheme.Modules.pullback j).obj (L.tensorPow d) ≅
-      ((Scheme.Modules.pullback j).obj L).tensorPow d := by
+    (Scheme.Modules.pullback j).obj (L.nyllTensorPow d) ≅
+      ((Scheme.Modules.pullback j).obj L).nyllTensorPow d := by
   induction d with
   | zero => exact pullbackTensorUnitObjIso j
   | succ d ih =>
-    exact pullbackTensorObjIso j (L.tensorPow d) L ≪≫ (ih ⊗ᵢ Iso.refl _)
+    exact pullbackTensorObjIso j (L.nyllTensorPow d) L ≪≫ (ih ⊗ᵢ Iso.refl _)
 
 private def pullback_free_iso {X Y : Scheme.{u}} (j : Y ⟶ X)
     (J : Type u) [Finite J] :
@@ -65,11 +65,11 @@ theorem exists_closedImmersion_twisting_bound_finiteFree_epi
     [IsClosedImmersion j] (M : Y.Modules) [M.IsQuasicoherent] [M.IsFiniteType] :
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∃ J : Type u, Finite J ∧
       ∃ φ : (show Y.Modules from SheafOfModules.free J) ⟶
-          M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d,
+          M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d,
         Epi φ := by
   let X := Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
   let F : X.Modules := (pushforward j).obj M
-  have : F.IsQuasicoherent := isQuasicoherent_pushforward_of_isAffineHom j M
+  have : F.IsQuasicoherent := nyllIsQuasicoherent_pushforward_of_isAffineHom j M
   have : F.IsFiniteType := isFiniteType_pushforward_of_isFinite j M
   obtain ⟨c, hc⟩ := exists_twisting_bound_generatingSections R n F
   refine ⟨c, ?_⟩
@@ -79,7 +79,7 @@ theorem exists_closedImmersion_twisting_bound_finiteFree_epi
   have : Finite G.I := SheafOfModules.GeneratingSections.IsFiniteType.finite (σ := G)
   let E : X.Modules ≌ SheafOfModules.{u} X.ringCatSheaf := sheafOfModulesEquivalence X
   let q : (show X.Modules from SheafOfModules.free G.I) ⟶
-      F ⊗ (twistingSheaf R n).tensorPow d := E.inverse.map G.π
+      F ⊗ (twistingSheaf R n).nyllTensorPow d := E.inverse.map G.π
   have : Epi G.π := G.epi
   have : Epi q := Functor.map_epi E.inverse G.π
   have : PreservesColimitsOfSize.{u, u} (Scheme.Modules.pullback j) :=
@@ -90,9 +90,9 @@ theorem exists_closedImmersion_twisting_bound_finiteFree_epi
     isIso_pullbackCounit_of_isClosedImmersion j M
   let e : (Scheme.Modules.pullback j).obj F ≅ M :=
     asIso ((pullbackPushforwardAdjunction j).counit.app M)
-  let t : (Scheme.Modules.pullback j).obj (F ⊗ (twistingSheaf R n).tensorPow d) ≅
-      M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d :=
-    pullbackTensorObjIso j F ((twistingSheaf R n).tensorPow d) ≪≫
+  let t : (Scheme.Modules.pullback j).obj (F ⊗ (twistingSheaf R n).nyllTensorPow d) ≅
+      M ⊗ ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d :=
+    pullbackTensorObjIso j F ((twistingSheaf R n).nyllTensorPow d) ≪≫
       (e ⊗ᵢ pullback_tensorPow_iso j (twistingSheaf R n) d)
   let φ := (pullback_free_iso j G.I).inv ≫ (Scheme.Modules.pullback j).map q ≫ t.hom
   exact ⟨G.I, inferInstance, φ, inferInstance⟩

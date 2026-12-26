@@ -55,18 +55,18 @@ a section of the actual tensor product sheaf. -/
 theorem exists_twisting_section_extension (F : (Proj 𝒜).Modules)
     [SheafOfModules.IsQuasicoherent (R := (Proj 𝒜).ringCatSheaf) F]
     (i : Fin (n + 1)) (s : Γ(F, standardOpen R n i)) :
-    ∃ d : ℕ, ∃ z : Γ(F ⊗ (twistingSheaf R n).tensorPow d, ⊤),
-      (F ⊗ (twistingSheaf R n).tensorPow d).presheaf.map
+    ∃ d : ℕ, ∃ z : Γ(F ⊗ (twistingSheaf R n).nyllTensorPow d, ⊤),
+      (F ⊗ (twistingSheaf R n).nyllTensorPow d).presheaf.map
           (homOfLE (le_top : standardOpen R n i ≤ ⊤)).op z =
         tensorSections s
-          (((twistingSheaf R n).tensorPow d).presheaf.map
+          (((twistingSheaf R n).nyllTensorPow d).presheaf.map
             (homOfLE (le_top : standardOpen R n i ≤ ⊤)).op
-            (tensorPowSection (twistingCoordinateSection R n i) d)) := by
+            (nyllTensorPowSection (twistingCoordinateSection R n i) d)) := by
   obtain ⟨d, t, ht, hcompatible⟩ := exists_compatible_coordinate_numerators R n F i s
-  let G : (Proj 𝒜).Modules := F ⊗ (twistingSheaf R n).tensorPow d
+  let G : (Proj 𝒜).Modules := F ⊗ (twistingSheaf R n).nyllTensorPow d
   let z : ∀ j : Fin (n + 1), Γ(G, standardOpen R n j) := fun j =>
     tensorSections (t j)
-      (tensorPowSection (glueFrame (twistingCocycle R n) (ULift.up j)) d)
+      (nyllTensorPowSection (glueFrame (twistingCocycle R n) (ULift.up j)) d)
   have hz : ∀ j k : Fin (n + 1),
       G.presheaf.map
           (homOfLE (inf_le_left : standardOpen R n j ⊓ standardOpen R n k ≤
@@ -82,12 +82,12 @@ theorem exists_twisting_section_extension (F : (Proj 𝒜).Modules)
           standardOpen R n j ⊓ standardOpen R n k ≤ standardOpen R n j)).op
           (glueFrame (twistingCocycle R n) (ULift.up j)) :=
       map_glueFrame_eq_smul (twistingCocycle R n) (ULift.up j) (ULift.up k)
-    change (F ⊗ (twistingSheaf R n).tensorPow d).presheaf.map _
+    change (F ⊗ (twistingSheaf R n).nyllTensorPow d).presheaf.map _
         (tensorSections (t j)
-          (tensorPowSection (glueFrame (twistingCocycle R n) (ULift.up j)) d)) =
-      (F ⊗ (twistingSheaf R n).tensorPow d).presheaf.map _
+          (nyllTensorPowSection (glueFrame (twistingCocycle R n) (ULift.up j)) d)) =
+      (F ⊗ (twistingSheaf R n).nyllTensorPow d).presheaf.map _
         (tensorSections (t k)
-          (tensorPowSection (glueFrame (twistingCocycle R n) (ULift.up k)) d))
+          (nyllTensorPowSection (glueFrame (twistingCocycle R n) (ULift.up k)) d))
     rw [map_tensorSections, map_tensorSections, map_tensorPowSection,
       map_tensorPowSection, hframe, tensorPowSection_smul, hcompatible j k,
       tensorSections_smul_left, tensorSections_smul_right]
@@ -113,13 +113,13 @@ theorem exists_twisting_section_extension (F : (Proj 𝒜).Modules)
     G.presheaf.map (homOfLE (le_top : standardOpen R n i ≤ ⊤)).op S = z i :=
       hS (ULift.up i)
     _ = tensorSections s
-        (tensorPowSection (glueFrame (twistingCocycle R n) (ULift.up i)) d) :=
+        (nyllTensorPowSection (glueFrame (twistingCocycle R n) (ULift.up i)) d) :=
       congrArg (fun a : Γ(F, standardOpen R n i) => tensorSections a
-        (tensorPowSection (glueFrame (twistingCocycle R n) (ULift.up i)) d)) htself
+        (nyllTensorPowSection (glueFrame (twistingCocycle R n) (ULift.up i)) d)) htself
     _ = tensorSections s
-        (((twistingSheaf R n).tensorPow d).presheaf.map
+        (((twistingSheaf R n).nyllTensorPow d).presheaf.map
           (homOfLE (le_top : standardOpen R n i ≤ ⊤)).op
-          (tensorPowSection (twistingCoordinateSection R n i) d)) := by
+          (nyllTensorPowSection (twistingCoordinateSection R n i) d)) := by
       rw [map_tensorPowSection, twistingCoordinateSection_restrict_self]
 
 end AlgebraicGeometry.ProjSpace

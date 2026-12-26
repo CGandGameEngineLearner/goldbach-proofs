@@ -102,7 +102,7 @@ theorem freeTwistHomPullback_square (φ : FreeTwistHom R n I J d) :
   let Q : (Proj 𝒜A).Modules := SheafOfModules.free I
   let T : (Proj 𝒜A).Modules :=
     (show (Proj 𝒜A).Modules from SheafOfModules.free J) ⊗
-      (twistingSheaf A n).tensorPow d
+      (twistingSheaf A n).nyllTensorPow d
   let p : (Scheme.Modules.pullback (map R A n)).obj P ≅ Q :=
     pullbackFreeIso (map R A n) I
   let v : (Scheme.Modules.pullback (map R A n)).obj P ⟶ T :=
@@ -162,10 +162,10 @@ private theorem freeTwistCokernel_quasicoherent (φ : FreeTwistHom R n I J d) :
   let Q : (Proj 𝒜R).Modules := SheafOfModules.free J
   have : SheafOfModules.IsQuasicoherent (R := (Proj 𝒜R).ringCatSheaf) P := inferInstance
   have : SheafOfModules.IsQuasicoherent (R := (Proj 𝒜R).ringCatSheaf) Q := inferInstance
-  let T : (Proj 𝒜R).Modules := Q ⊗ (twistingSheaf R n).tensorPow d
+  let T : (Proj 𝒜R).Modules := Q ⊗ (twistingSheaf R n).nyllTensorPow d
   have : SheafOfModules.IsQuasicoherent (R := (Proj 𝒜R).ringCatSheaf) T :=
     isQuasicoherent_tensor_twistingSheaf R n Q d
-  exact isQuasicoherent_cokernel (M := P) (N := T) φ
+  exact nyllIsQuasicoherent_cokernel (M := P) (N := T) φ
 
 /-- A cokernel of a morphism into a finite-type sheaf has finite type. -/
 theorem finiteType_cokernel {X : Scheme.{u}} {M N : X.Modules}
@@ -185,7 +185,7 @@ private theorem freeTwistCokernel_finiteType (φ : FreeTwistHom R n I J d) :
   let Q : (Proj 𝒜R).Modules := SheafOfModules.free J
   have : SheafOfModules.IsFiniteType (R := (Proj 𝒜R).ringCatSheaf) Q :=
     finiteType_free (X := Proj 𝒜R) J
-  let T : (Proj 𝒜R).Modules := Q ⊗ (twistingSheaf R n).tensorPow d
+  let T : (Proj 𝒜R).Modules := Q ⊗ (twistingSheaf R n).nyllTensorPow d
   have : SheafOfModules.IsFiniteType (R := (Proj 𝒜R).ringCatSheaf) T :=
     isFiniteType_tensor_twistingSheaf R n Q d
   exact finiteType_cokernel (N := T) φ
