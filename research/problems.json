@@ -3664,8 +3664,8 @@
         "depends_on": [],
         "parallel": true,
         "challenge_only": true,
-        "module": "Conjectures.NoThreeInLine.AllPeriods",
         "file": "lean/Conjectures/NoThreeInLine/AllPeriods.lean",
+        "module": "Conjectures.NoThreeInLine.AllPeriods",
         "track": "saturated-grid-periods",
         "route_source": "saturated-grid-periods"
       }
@@ -61707,7 +61707,9 @@
         "role": "lemma",
         "parallel": true,
         "assumptions": [],
-        "imports": [],
+        "imports": [
+          "Conjectures.Tfc.Tf027"
+        ],
         "track": "limit",
         "source": "https://doi.org/10.1112/jlms.70115",
         "depends_on": [
@@ -61886,7 +61888,10 @@
         "role": "lemma",
         "parallel": true,
         "assumptions": [],
-        "imports": [],
+        "imports": [
+          "Conjectures.Tfc.Tf029",
+          "Conjectures.Tfc.V2L1"
+        ],
         "track": "limit",
         "source": "https://doi.org/10.1112/jlms.70115",
         "depends_on": [
