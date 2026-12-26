@@ -1,0 +1,296 @@
+import Mathlib
+import Conjectures.Bsd.ClosureLowerSweetSpotV1
+
+theorem Conjectures.Bsd.ClosureVmarkTransferRestrPosdefIff : (∀ {s : Finset ℕ} {A : Conjectures.Bsd.SeedC03.HMat ℕ}, (A.restr s).PosDef ↔ A.PosDefOn s) := by
+  intro s A
+  have diagId_mul_apply : ∀ {κ : Type} (u : Finset ℕ) (A : Conjectures.Bsd.SeedC03.QMat ℕ κ)
+      (i : ℕ) (j : κ), (Conjectures.Bsd.SeedC03.QMat.diagId u * A).toMatrix i j =
+      if i ∈ u then A.toMatrix i j else 0 := by
+    intro κ u A i j
+    rw [Conjectures.Bsd.SeedC03.QMat.mul_apply]
+    by_cases hi : i ∈ u
+    · rw [if_pos hi, finsum_eq_single _ i (fun k hk => by
+        simp [Conjectures.Bsd.SeedC03.QMat.diagId_apply, hk.symm])]
+      simp [Conjectures.Bsd.SeedC03.QMat.diagId_apply, hi]
+    · rw [if_neg hi]
+      apply finsum_eq_zero_of_forall_eq_zero
+      intro k
+      by_cases h : i ∈ u ∧ i = k
+      · exact absurd h.1 hi
+      · simp [Conjectures.Bsd.SeedC03.QMat.diagId_apply, h]
+  have mul_diagId_apply : ∀ {κ : Type} (A : Conjectures.Bsd.SeedC03.QMat κ ℕ) (u : Finset ℕ)
+      (i : κ) (j : ℕ), (A * Conjectures.Bsd.SeedC03.QMat.diagId u).toMatrix i j =
+      if j ∈ u then A.toMatrix i j else 0 := by
+    intro κ A u i j
+    rw [Conjectures.Bsd.SeedC03.QMat.mul_apply]
+    by_cases hj : j ∈ u
+    · rw [if_pos hj, finsum_eq_single _ j (fun k hk => by
+        simp [Conjectures.Bsd.SeedC03.QMat.diagId_apply, hk])]
+      simp [Conjectures.Bsd.SeedC03.QMat.diagId_apply, hj]
+    · rw [if_neg hj]
+      apply finsum_eq_zero_of_forall_eq_zero
+      intro k
+      by_cases h : k ∈ u ∧ k = j
+      · exact absurd (h.2 ▸ h.1) hj
+      · simp [Conjectures.Bsd.SeedC03.QMat.diagId_apply, h]
+  have adj_diagId : ∀ (u : Finset ℕ), (Conjectures.Bsd.SeedC03.QMat.diagId u).adj = Conjectures.Bsd.SeedC03.QMat.diagId u := by
+    intro u
+    apply Conjectures.Bsd.SeedC03.QMat.ext
+    intro i j
+    rw [Conjectures.Bsd.SeedC03.QMat.adj_apply, Conjectures.Bsd.SeedC03.QMat.diagId_apply,
+      Conjectures.Bsd.SeedC03.QMat.diagId_apply]
+    by_cases h : i = j
+    · subst j; split <;> simp
+    · simp [h, Ne.symm h]
+  have quad_trunc : ∀ {s : Finset ℕ} {A : Conjectures.Bsd.SeedC03.HMat ℕ} (x : Conjectures.Bsd.SeedC03.QCol ℕ),
+      A.On s → A.quad x = A.quad (Conjectures.Bsd.SeedC03.QMat.diagId s * x) := by
+    intro s A x hA
+    have h1 : Conjectures.Bsd.SeedC03.QMat.diagId s * A.mat = A.mat := by
+      apply Conjectures.Bsd.SeedC03.QMat.ext
+      intro i j
+      rw [diagId_mul_apply]
+      by_cases hi : i ∈ s
+      · simp [hi]
+      · simp only [hi, if_false]
+        by_contra hne
+        exact hi (hA.1 (fun h => hne h.symm))
+    have h2 : A.mat * Conjectures.Bsd.SeedC03.QMat.diagId s = A.mat := by
+      apply Conjectures.Bsd.SeedC03.QMat.ext
+      intro i j
+      rw [mul_diagId_apply]
+      by_cases hj : j ∈ s
+      · simp [hj]
+      · simp only [hj, if_false]
+        by_contra hne
+        exact hj (hA.2 (fun h => hne h.symm))
+    simp only [Conjectures.Bsd.SeedC03.HMat.quad, Conjectures.Bsd.SeedC03.QMat.adj_mul,
+      adj_diagId]
+    conv_lhs => rw [← h1, ← h2]
+    simp only [Conjectures.Bsd.SeedC03.QMat.mul_assoc]
+  have posdef_union : ∀ {s t : Finset ℕ} {A B' : Conjectures.Bsd.SeedC03.HMat ℕ},
+      A.PosDefOn s → B'.PosDefOn t → A.On s → B'.On t →
+      (A + B').PosDefOn (s ∪ t) := by
+    intro s t A B' ha hb has hbt x hx hx0
+    rw [Conjectures.Bsd.SeedC03.HMat.add_quad, quad_trunc x has, quad_trunc x hbt]
+    have hrows : ∀ (u : Finset ℕ), (Conjectures.Bsd.SeedC03.QMat.diagId u * x).Rows u := by
+      intro u i j hij
+      by_contra hi
+      apply hij
+      rw [diagId_mul_apply]
+      simp [hi]
+    have hnn : ∀ {u : Finset ℕ} {C : Conjectures.Bsd.SeedC03.HMat ℕ}, C.PosDefOn u →
+        0 ≤ C.quad (Conjectures.Bsd.SeedC03.QMat.diagId u * x) := by
+      intro u C hC
+      by_cases hy : Conjectures.Bsd.SeedC03.QMat.diagId u * x = 0
+      · rw [hy]; simp
+      · exact (hC (hrows u) hy).le
+    have hpos : 0 < A.quad (Conjectures.Bsd.SeedC03.QMat.diagId s * x) ∨
+        0 < B'.quad (Conjectures.Bsd.SeedC03.QMat.diagId t * x) := by
+      by_cases hy : Conjectures.Bsd.SeedC03.QMat.diagId s * x = 0
+      · right
+        apply hb (hrows t)
+        intro hz
+        apply hx0
+        apply Conjectures.Bsd.SeedC03.QMat.ext
+        intro i j
+        cases j
+        by_cases hi : i ∈ s
+        · have := congrFun (congrFun (congrArg Conjectures.Bsd.SeedC03.QMat.toMatrix hy) i) ()
+          simp only [diagId_mul_apply, hi, if_true] at this
+          simpa using this
+        · by_cases hit : i ∈ t
+          · have := congrFun (congrFun (congrArg Conjectures.Bsd.SeedC03.QMat.toMatrix hz) i) ()
+            simp only [diagId_mul_apply, hit, if_true] at this
+            simpa using this
+          · by_contra hne
+            exact absurd (hx hne) (by simp [hi, hit])
+      · exact Or.inl (ha (hrows s) hy)
+    rcases hpos with h | h
+    · exact add_pos_of_pos_of_nonneg h (hnn hb)
+    · exact add_pos_of_nonneg_of_pos (hnn ha) h
+  have select_mul_apply : ∀ {κ γ : Type} [Finite κ] (f : κ → ℕ)
+      (A : Conjectures.Bsd.SeedC03.QMat ℕ γ) (i : κ) (j : γ),
+      (Conjectures.Bsd.SeedC03.QMat.select f * A) i j = A (f i) j := by
+    intro κ γ _ f A i j
+    rw [Conjectures.Bsd.SeedC03.QMat.mul_apply,
+      finsum_eq_single _ (f i) (fun k hk => by
+        simp [Conjectures.Bsd.SeedC03.QMat.select_apply,
+          show ¬ f i = k from fun h => hk h.symm])]
+    simp [Conjectures.Bsd.SeedC03.QMat.select_apply]
+  have mul_adj_select_apply : ∀ {κ γ : Type} [Finite κ] (f : κ → ℕ)
+      (A : Conjectures.Bsd.SeedC03.QMat γ ℕ) (i : γ) (j : κ),
+      (A * (Conjectures.Bsd.SeedC03.QMat.select f).adj) i j = A i (f j) := by
+    intro κ γ _ f A i j
+    rw [Conjectures.Bsd.SeedC03.QMat.mul_apply,
+      finsum_eq_single _ (f j) (fun k hk => by
+        simp [Conjectures.Bsd.SeedC03.QMat.adj_apply, Conjectures.Bsd.SeedC03.QMat.select_apply,
+          show ¬ f j = k from fun h => hk h.symm])]
+    simp [Conjectures.Bsd.SeedC03.QMat.adj_apply, Conjectures.Bsd.SeedC03.QMat.select_apply]
+  have select_mul_adj_one : ∀ {κ : Type} [Finite κ] {f : κ → ℕ},
+      Function.Injective f →
+      Conjectures.Bsd.SeedC03.QMat.select f * (Conjectures.Bsd.SeedC03.QMat.select f).adj = 1 := by
+    intro κ _ f hf
+    classical
+    apply Conjectures.Bsd.SeedC03.QMat.ext
+    intro i j
+    rw [Conjectures.Bsd.SeedC03.QMat.mul_apply,
+      finsum_eq_single _ (f i) (fun k hk => by
+        simp [Conjectures.Bsd.SeedC03.QMat.select_apply,
+          show ¬ f i = k from fun h => hk h.symm])]
+    rw [Conjectures.Bsd.SeedC03.QMat.one_apply]
+    by_cases hij : i = j
+    · subst hij
+      simp [Conjectures.Bsd.SeedC03.QMat.select_apply, Conjectures.Bsd.SeedC03.QMat.adj_apply]
+    · simp [Conjectures.Bsd.SeedC03.QMat.select_apply, Conjectures.Bsd.SeedC03.QMat.adj_apply, hij,
+        show f j ≠ f i from fun h => hij (hf h).symm]
+  have adj_select_mul_diag : ∀ (u : Finset ℕ),
+      (Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ)).adj *
+        Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ) =
+        Conjectures.Bsd.SeedC03.QMat.diagId u := by
+    intro u
+    apply Conjectures.Bsd.SeedC03.QMat.ext
+    intro i j
+    rw [Conjectures.Bsd.SeedC03.QMat.mul_apply, Conjectures.Bsd.SeedC03.QMat.diagId_apply]
+    by_cases hi : i ∈ u
+    · rw [finsum_eq_single _ (⟨i, hi⟩ : u) (fun k hk => by
+        simp [Conjectures.Bsd.SeedC03.QMat.adj_apply, Conjectures.Bsd.SeedC03.QMat.select_apply,
+          show ¬ k.val = i from fun h => hk (Subtype.ext h)])]
+      simp [Conjectures.Bsd.SeedC03.QMat.adj_apply, Conjectures.Bsd.SeedC03.QMat.select_apply, hi]
+    · rw [if_neg (fun h => hi h.1)]
+      apply finsum_eq_zero_of_forall_eq_zero
+      intro k
+      simp [Conjectures.Bsd.SeedC03.QMat.adj_apply, Conjectures.Bsd.SeedC03.QMat.select_apply,
+        show ¬ k.val = i from fun h => hi (h ▸ k.property)]
+  have restr_mat : ∀ (C : Conjectures.Bsd.SeedC03.HMat ℕ) (u : Finset ℕ),
+      (C.restr u).mat = Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ) * C.mat *
+        (Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ)).adj :=
+    fun C u => rfl
+  have restr_apply : ∀ (C : Conjectures.Bsd.SeedC03.HMat ℕ) (u : Finset ℕ) (i j : u),
+      C.restr u i j = C i.val j.val := by
+    intro C u i j
+    show (Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ) * C.mat *
+      (Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ)).adj) i j = C i.val j.val
+    rw [mul_adj_select_apply, select_mul_apply]
+  have add_apply : ∀ (A B' : Conjectures.Bsd.SeedC03.HMat ℕ) (i j : ℕ),
+      (A + B') i j = A i j + B' i j := by
+    intro A B' i j
+    show (A.mat + B'.mat) i j = A i j + B' i j
+    rw [Conjectures.Bsd.SeedC03.QMat.add_apply]
+  have quad_restr_embed : ∀ (C : Conjectures.Bsd.SeedC03.HMat ℕ) (u : Finset ℕ)
+      (y : Conjectures.Bsd.SeedC03.QCol u),
+      (C.restr u).quad y =
+        C.quad ((Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ)).adj * y) := by
+    intro C u y
+    simp only [Conjectures.Bsd.SeedC03.HMat.quad, restr_mat, Conjectures.Bsd.SeedC03.QMat.adj_mul,
+      Conjectures.Bsd.SeedC03.QMat.adj_adj, ← Conjectures.Bsd.SeedC03.QMat.mul_assoc]
+  have embed_select_rows : ∀ (u : Finset ℕ) (x : Conjectures.Bsd.SeedC03.QCol ℕ),
+      x.Rows u →
+      (Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ)).adj *
+        (Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ) * x) = x := by
+    intro u x hx
+    rw [← Conjectures.Bsd.SeedC03.QMat.mul_assoc, adj_select_mul_diag]
+    apply Conjectures.Bsd.SeedC03.QMat.ext
+    intro i j
+    cases j
+    rw [diagId_mul_apply]
+    by_cases hi : i ∈ u
+    · simp [hi]
+    · simp only [hi, if_false]
+      by_contra hne
+      exact hi (hx (fun h => hne h.symm))
+  have quad_rows_restr : ∀ (C : Conjectures.Bsd.SeedC03.HMat ℕ) (u : Finset ℕ)
+      (x : Conjectures.Bsd.SeedC03.QCol ℕ), x.Rows u →
+      C.quad x = (C.restr u).quad
+        (Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ) * x) := by
+    intro C u x hx
+    rw [quad_restr_embed, embed_select_rows u x hx]
+  have embed_rows : ∀ (u : Finset ℕ) (y : Conjectures.Bsd.SeedC03.QCol u),
+      ((Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ)).adj * y).Rows u := by
+    intro u y i j hij
+    by_contra hi
+    apply hij
+    rw [Conjectures.Bsd.SeedC03.QMat.mul_apply]
+    apply finsum_eq_zero_of_forall_eq_zero
+    intro k
+    simp [Conjectures.Bsd.SeedC03.QMat.adj_apply, Conjectures.Bsd.SeedC03.QMat.select_apply,
+      show ¬ k.val = i from fun h => hi (h ▸ k.property)]
+  have restr_posdef_iff : ∀ (C : Conjectures.Bsd.SeedC03.HMat ℕ) (u : Finset ℕ),
+      (C.restr u).PosDef ↔ C.PosDefOn u := by
+    intro C u
+    constructor
+    · intro h x hx hx0
+      rw [quad_rows_restr C u x hx]
+      apply h
+      intro hsel
+      apply hx0
+      rw [← embed_select_rows u x hx, hsel, Conjectures.Bsd.SeedC03.QMat.mul_zero]
+    · intro h y hy
+      rw [quad_restr_embed]
+      apply h (embed_rows u y)
+      intro hem
+      apply hy
+      have h1 : Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ) *
+          ((Conjectures.Bsd.SeedC03.QMat.select (Subtype.val : u → ℕ)).adj * y) = y := by
+        rw [← Conjectures.Bsd.SeedC03.QMat.mul_assoc,
+          select_mul_adj_one Subtype.val_injective,
+          Conjectures.Bsd.SeedC03.QMat.one_mul]
+      rw [hem, Conjectures.Bsd.SeedC03.QMat.mul_zero] at h1
+      exact h1.symm
+  have posdef_union_iff : ∀ {s t : Finset ℕ} {A B' : Conjectures.Bsd.SeedC03.HMat ℕ},
+      A.On s → B'.On t → Disjoint s t →
+      ((A + B').PosDefOn (s ∪ t) ↔ A.PosDefOn s ∧ B'.PosDefOn t) := by
+    intro s t A B' ha hb hd
+    constructor
+    · intro h
+      constructor
+      · intro x hx hx0
+        have hquad : (A + B').quad x = A.quad x := by
+          rw [Conjectures.Bsd.SeedC03.HMat.add_quad, quad_trunc x hb]
+          have hz : Conjectures.Bsd.SeedC03.QMat.diagId t * x = 0 := by
+            apply Conjectures.Bsd.SeedC03.QMat.ext
+            intro i j
+            cases j
+            rw [diagId_mul_apply]
+            by_cases hi : i ∈ t
+            · simp only [hi, if_true]
+              by_contra hne
+              exact (Finset.disjoint_left.mp hd (hx hne)) hi
+            · simp [hi]
+          rw [hz]
+          simp
+        rw [← hquad]
+        exact h (fun {i j} hij => Finset.mem_union_left t (hx hij)) hx0
+      · intro x hx hx0
+        have hquad : (A + B').quad x = B'.quad x := by
+          rw [Conjectures.Bsd.SeedC03.HMat.add_quad, quad_trunc x ha]
+          have hz : Conjectures.Bsd.SeedC03.QMat.diagId s * x = 0 := by
+            apply Conjectures.Bsd.SeedC03.QMat.ext
+            intro i j
+            cases j
+            rw [diagId_mul_apply]
+            by_cases hi : i ∈ s
+            · simp only [hi, if_true]
+              by_contra hne
+              exact (Finset.disjoint_left.mp hd.symm (hx hne)) hi
+            · simp [hi]
+          rw [hz]
+          simp
+        rw [← hquad]
+        exact h (fun {i j} hij => Finset.mem_union_right s (hx hij)) hx0
+    · rintro ⟨hA, hB⟩
+      exact posdef_union hA hB ha hb
+  have finsum_union : ∀ {s t : Finset ℕ}, Disjoint s t →
+      ∀ f : ↥(s ∪ t) → Quaternion ℝ,
+      ∑ᶠ k, f k =
+        (∑ᶠ k : s, f ⟨k.val, Finset.mem_union_left t k.property⟩) +
+        (∑ᶠ k : t, f ⟨k.val, Finset.mem_union_right s k.property⟩) := by
+    intro s t hd f
+    rw [finsum_eq_sum_of_support_subset _ (fun k _ => Finset.mem_univ k),
+      finsum_eq_sum_of_support_subset _ (fun k _ => Finset.mem_univ k),
+      finsum_eq_sum_of_support_subset _ (fun k _ => Finset.mem_univ k)]
+    rw [← Fintype.sum_equiv (Equiv.Finset.union s t hd)
+      (fun k : s ⊕ t => f (Equiv.Finset.union s t hd k)) f
+      (fun k => rfl)]
+    rw [Fintype.sum_sum_type]
+    congr 1 <;> apply Finset.sum_congr rfl <;> intro k _ <;> simp
+  exact restr_posdef_iff A s
