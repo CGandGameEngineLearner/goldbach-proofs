@@ -57,25 +57,25 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}}
   (V : MorphismProperty.Over
     ((@IsFinite : MorphismProperty Scheme.{u}) ⊓ @Etale) ⊤ (level f I 0))
   (L : X.Modules) (d : ℕ) (K : Type u)
-  (s : ∀ n : ℕ, K → Γ(tensor (moduleSheaf f I V n) (L.tensorPow d), ⊤))
+  (s : ∀ n : ℕ, K → Γ(tensor (moduleSheaf f I V n) (L.nyllTensorPow d), ⊤))
   (U : X.affineOpens)
 
 /-- The original global generator restricted to the original affine open. -/
 def affinePresentationGenerator (n : ℕ) (k : K) :
-    twistedAffineSectionModule f I V (L.tensorPow d) U n :=
-  (tensor (moduleSheaf f I V n) (L.tensorPow d)).presheaf.map
+    twistedAffineSectionModule f I V (L.nyllTensorPow d) U n :=
+  (tensor (moduleSheaf f I V n) (L.nyllTensorPow d)).presheaf.map
     (homOfLE (le_top : (U : X.Opens) ≤ ⊤)).op (s n k)
 
-variable (t : Γ(L.tensorPow d, U)) (ht : IsFrameOn t (U : X.Opens))
+variable (t : Γ(L.nyllTensorPow d, U)) (ht : IsFrameOn t (U : X.Opens))
 
 /-- The actual quotient-free linear combination of the original restricted generators. -/
 def affineQuotientPresentation (n : ℕ) :
     let _ : Module (Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1))
-        (twistedAffineSectionModule f I V (L.tensorPow d) U n) :=
-      twistedAffineSectionQuotientModule f I V (L.tensorPow d) U t ht n
+        (twistedAffineSectionModule f I V (L.nyllTensorPow d) U n) :=
+      twistedAffineSectionQuotientModule f I V (L.nyllTensorPow d) U t ht n
     (K →₀ Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1)) →ₗ[
       Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1)]
-        twistedAffineSectionModule f I V (L.tensorPow d) U n := by
+        twistedAffineSectionModule f I V (L.nyllTensorPow d) U n := by
   intro _moduleQ
   exact Finsupp.linearCombination (Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1))
     (affinePresentationGenerator f I V L d K s U n)
@@ -83,13 +83,13 @@ def affineQuotientPresentation (n : ℕ) :
 /-- The same constructed presentation with the original affine scalar action. -/
 def affinePresentationMap (n : ℕ) :
     (K →₀ Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1)) →ₗ[Γ(X, U)]
-      twistedAffineSectionModule f I V (L.tensorPow d) U n := by
+      twistedAffineSectionModule f I V (L.nyllTensorPow d) U n := by
   let _moduleQ : Module (Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1))
-      (twistedAffineSectionModule f I V (L.tensorPow d) U n) :=
-    twistedAffineSectionQuotientModule f I V (L.tensorPow d) U t ht n
+      (twistedAffineSectionModule f I V (L.nyllTensorPow d) U n) :=
+    twistedAffineSectionQuotientModule f I V (L.nyllTensorPow d) U t ht n
   have : IsScalarTower Γ(X, U) (Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1))
-      (twistedAffineSectionModule f I V (L.tensorPow d) U n) :=
-    twistedAffineSectionQuotient_isScalarTower f I V (L.tensorPow d) U t ht n
+      (twistedAffineSectionModule f I V (L.nyllTensorPow d) U n) :=
+    twistedAffineSectionQuotient_isScalarTower f I V (L.nyllTensorPow d) U t ht n
   exact (affineQuotientPresentation f I V L d K s U t ht n).restrictScalars Γ(X, U)
 
 /-- Quotienting the original coefficients does not change the original linear combination. -/
@@ -98,11 +98,11 @@ theorem affinePresentationMap_coefficients (n : ℕ) (c : K →₀ Γ(X, U)) :
         (quotientFreeCoefficients ((sectionsIdeal f I U) ^ (n + 1)) K c) =
       Finsupp.linearCombination Γ(X, U) (affinePresentationGenerator f I V L d K s U n) c := by
   let _moduleQ : Module (Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1))
-      (twistedAffineSectionModule f I V (L.tensorPow d) U n) :=
-    twistedAffineSectionQuotientModule f I V (L.tensorPow d) U t ht n
+      (twistedAffineSectionModule f I V (L.nyllTensorPow d) U n) :=
+    twistedAffineSectionQuotientModule f I V (L.nyllTensorPow d) U t ht n
   have : IsScalarTower Γ(X, U) (Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1))
-      (twistedAffineSectionModule f I V (L.tensorPow d) U n) :=
-    twistedAffineSectionQuotient_isScalarTower f I V (L.tensorPow d) U t ht n
+      (twistedAffineSectionModule f I V (L.nyllTensorPow d) U n) :=
+    twistedAffineSectionQuotient_isScalarTower f I V (L.nyllTensorPow d) U t ht n
   exact LinearMap.congr_fun
     (quotientLinearCombination_coefficients (K := K) ((sectionsIdeal f I U) ^ (n + 1))
       (affinePresentationGenerator f I V L d K s U n)) c
@@ -119,44 +119,44 @@ theorem affinePresentationMap_generator (n : ℕ) (k : K) :
 theorem affinePresentationMap_coefficients_free [Finite K] (n : ℕ) (c : K →₀ Γ(X, U)) :
     affinePresentationMap f I V L d K s U t ht n
         (quotientFreeCoefficients ((sectionsIdeal f I U) ^ (n + 1)) K c) =
-      ((freeHomTopSectionsEquiv (tensor (moduleSheaf f I V n) (L.tensorPow d)) K).symm
+      ((freeHomTopSectionsEquiv (tensor (moduleSheaf f I V n) (L.nyllTensorPow d)) K).symm
         (s n)).app U (finiteFreeSectionsEquiv (X := X) K (U : X.Opens) c) :=
   (affinePresentationMap_coefficients f I V L d K s U t ht n c).trans
     (freeHomTopSectionsEquiv_app_linearCombination (X := X) K (U : X.Opens)
-      (tensor (moduleSheaf f I V n) (L.tensorPow d)) (s n) c).symm
+      (tensor (moduleSheaf f I V n) (L.nyllTensorPow d)) (s n) c).symm
 
 /-- Actual epimorphic global generators give a surjective quotient-free affine presentation. -/
-theorem affinePresentationMap_surjective [Finite K] (hL : IsInvertible L) (n : ℕ)
+theorem affinePresentationMap_surjective [Finite K] (hL : NyllIsInvertible L) (n : ℕ)
     (hgen : Epi ((freeHomTopSectionsEquiv
-      (tensor (moduleSheaf f I V n) (L.tensorPow d)) K).symm (s n))) :
+      (tensor (moduleSheaf f I V n) (L.nyllTensorPow d)) K).symm (s n))) :
     Function.Surjective (affinePresentationMap f I V L d K s U t ht n) := by
-  have : (tensor (moduleSheaf f I V n) (L.tensorPow d)).IsQuasicoherent :=
-    IsInvertible.isQuasicoherent_tensorPow (moduleSheaf f I V n) hL d
+  have : (tensor (moduleSheaf f I V n) (L.nyllTensorPow d)).IsQuasicoherent :=
+    NyllIsInvertible.isQuasicoherent_tensorPow (moduleSheaf f I V n) hL d
   have : Epi ((freeHomTopSectionsEquiv
-      (tensor (moduleSheaf f I V n) (L.tensorPow d)) K).symm (s n)) := hgen
+      (tensor (moduleSheaf f I V n) (L.nyllTensorPow d)) K).symm (s n)) := hgen
   intro y
   obtain ⟨c, hc⟩ := linearCombination_restriction_surjective_of_epi (X := X) K (U : X.Opens)
-    (tensor (moduleSheaf f I V n) (L.tensorPow d)) (s n) U.property y
+    (tensor (moduleSheaf f I V n) (L.nyllTensorPow d)) (s n) U.property y
   exact ⟨quotientFreeCoefficients ((sectionsIdeal f I U) ^ (n + 1)) K c,
     (affinePresentationMap_coefficients f I V L d K s U t ht n c).trans hc⟩
 
 variable (hs : ∀ (n : ℕ) (k : K),
-  (moduleTransition f I V n ▷ L.tensorPow d).app ⊤ (s (n + 1) k) = s n k)
+  (moduleTransition f I V n ▷ L.nyllTensorPow d).app ⊤ (s (n + 1) k) = s n k)
 
 include hs
 
 /-- Original global compatibility restricts to the same actual affine generator equation. -/
 theorem affinePresentationGenerator_transition (n : ℕ) (k : K) :
-    twistedAffineSectionTransition f I V (L.tensorPow d) U n
+    twistedAffineSectionTransition f I V (L.nyllTensorPow d) U n
         (affinePresentationGenerator f I V L d K s U (n + 1) k) =
       affinePresentationGenerator f I V L d K s U n k := by
-  let ψ : tensor (moduleSheaf f I V (n + 1)) (L.tensorPow d) ⟶
-      tensor (moduleSheaf f I V n) (L.tensorPow d) :=
-    moduleTransition f I V n ▷ L.tensorPow d
+  let ψ : tensor (moduleSheaf f I V (n + 1)) (L.nyllTensorPow d) ⟶
+      tensor (moduleSheaf f I V n) (L.nyllTensorPow d) :=
+    moduleTransition f I V n ▷ L.nyllTensorPow d
   have hnat := PresheafOfModules.naturality_apply ψ.val
     (homOfLE (le_top : (U : X.Opens) ≤ ⊤)).op (s (n + 1) k)
   exact hnat.trans (congrArg
-    ((tensor (moduleSheaf f I V n) (L.tensorPow d)).presheaf.map
+    ((tensor (moduleSheaf f I V n) (L.nyllTensorPow d)).presheaf.map
       (homOfLE (le_top : (U : X.Opens) ≤ ⊤)).op) (hs n k))
 
 /-- The actual quotient-free presentations commute with both original transitions. -/
@@ -164,9 +164,9 @@ theorem affinePresentationMap_transition (n : ℕ) :
     (affinePresentationMap f I V L d K s U t ht n).comp
         (quotientFreeFactor K ((sectionsIdeal f I U) ^ (n + 1 + 1))
           (Ideal.pow_le_pow_right (Nat.le_succ (n + 1)))) =
-      (twistedAffineSectionTransition f I V (L.tensorPow d) U n).comp
+      (twistedAffineSectionTransition f I V (L.nyllTensorPow d) U n).comp
         (affinePresentationMap f I V L d K s U t ht (n + 1)) := by
-  let τ := twistedAffineSectionTransition f I V (L.tensorPow d) U n
+  let τ := twistedAffineSectionTransition f I V (L.nyllTensorPow d) U n
   let v := affinePresentationGenerator f I V L d K s U n
   let v' := affinePresentationGenerator f I V L d K s U (n + 1)
   have hv : τ ∘ v' = v := funext (affinePresentationGenerator_transition f I V L d K s U hs n)

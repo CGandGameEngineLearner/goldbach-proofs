@@ -63,18 +63,18 @@ local notation "𝔪" => IsLocalRing.maximalIdeal R
 level for a finite locally free coefficient sheaf. -/
 theorem exists_closedProjective_locallyFreeTwist_bound_globalReduction_surjective :
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ k : ℕ,
-      Function.Surjective ((levelPullbackUnit 𝒇 I (N ⊗ (ℒ).tensorPow d) k).app ⊤) := by
+      Function.Surjective ((levelPullbackUnit 𝒇 I (N ⊗ (ℒ).nyllTensorPow d) k).app ⊤) := by
   obtain ⟨c, hc⟩ :=
     exists_closedImmersion_idealTensor_coefficient_twisting_bound_subsingleton_HSucc R I n j N
   refine ⟨c, ?_⟩
   intro d hd k
-  let T : Y.Modules := (ℒ).tensorPow d
+  let T : Y.Modules := (ℒ).nyllTensorPow d
   let M : Y.Modules := N ⊗ T
   let C := stdCoverPullback (A := R) (n := n) j
   have : T.IsQuasicoherent := closedProjectiveTwistingPow_isQuasicoherent R n j d
   have : M.IsQuasicoherent :=
-    IsInvertible.isQuasicoherent_tensorPow N
-      (IsInvertible.pullback j (isInvertible_twistingSheaf R n)) d
+    NyllIsInvertible.isQuasicoherent_tensorPow N
+      (NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)) d
   have : Subsingleton ((ReesTensor.idealTensorPresheaf 𝒇 I M (k + 1)).HSucc C 0) :=
     hc d hd (k + 1) 0
   apply levelPullbackUnit_globalSections_surjective_of_idealTensor_H1 𝒇 I M C
@@ -113,22 +113,22 @@ private theorem compatibleFreeMaps_of_uniform_globalReduction
 
 omit I hN [IsNoetherianRing R] [IsClosedImmersion j] [N.IsFiniteType] in
 private theorem closedProjective_twistFamily_isQuasicoherent :
-    ∀ d : ℕ, (N ⊗ (ℒ).tensorPow d).IsQuasicoherent := by
+    ∀ d : ℕ, (N ⊗ (ℒ).nyllTensorPow d).IsQuasicoherent := by
   intro d
-  exact IsInvertible.isQuasicoherent_tensorPow N
-    (IsInvertible.pullback j (isInvertible_twistingSheaf R n)) d
+  exact NyllIsInvertible.isQuasicoherent_tensorPow N
+    (NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)) d
 
 omit I hN [IsNoetherianRing R] [IsClosedImmersion j] [N.IsQuasicoherent] in
 private theorem closedProjective_twistFamily_isFiniteType :
-    ∀ d : ℕ, (N ⊗ (ℒ).tensorPow d).IsFiniteType := by
+    ∀ d : ℕ, (N ⊗ (ℒ).nyllTensorPow d).IsFiniteType := by
   intro d
-  exact IsInvertible.isFiniteType_tensorPow N
-    (IsInvertible.pullback j (isInvertible_twistingSheaf R n)) d
+  exact NyllIsInvertible.isFiniteType_tensorPow N
+    (NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)) d
 
 omit I hN in
 private theorem compatibleFreeMaps_of_closedProjectiveTwist_globalReduction
     [IsLocalRing R] [IsAdicComplete (IsLocalRing.maximalIdeal R) R] :
-    let M : ℕ → Y.Modules := fun d => N ⊗ (ℒ).tensorPow d
+    let M : ℕ → Y.Modules := fun d => N ⊗ (ℒ).nyllTensorPow d
     (∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ k : ℕ,
       Function.Surjective ((levelPullbackUnit 𝒇 𝔪 (M d) k).app ⊤)) →
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ (J : Type u)
@@ -155,7 +155,7 @@ sufficiently positive twist of the actual locally free coefficient.
 The bound is independent of the source index type and of the maps. -/
 theorem exists_closedProjective_locallyFreeTwist_bound_compatibleFreeHom_lift
     [IsLocalRing R] [IsAdicComplete (IsLocalRing.maximalIdeal R) R] :
-    let M : ℕ → Y.Modules := fun d => N ⊗ (ℒ).tensorPow d
+    let M : ℕ → Y.Modules := fun d => N ⊗ (ℒ).nyllTensorPow d
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ (J : Type u)
       (β : ∀ k : ℕ, (show Y.Modules from SheafOfModules.free J) ⟶
         levelPullbackModule 𝒇 𝔪 (M d) k),

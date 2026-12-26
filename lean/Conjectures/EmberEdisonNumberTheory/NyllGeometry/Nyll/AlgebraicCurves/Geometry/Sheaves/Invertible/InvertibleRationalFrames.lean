@@ -71,7 +71,7 @@ theorem frameSection_unit_smul {U : X.Opens} {s t : Γ(M, U)}
 
 /-- The original local trivializations supply actual section frames
 around every point. -/
-theorem IsInvertible.exists_frameSection (hM : IsInvertible M) (x : X) :
+theorem NyllIsInvertible.exists_frameSection (hM : NyllIsInvertible M) (x : X) :
     ∃ (U : X.Opens) (s : Γ(M, U)), x ∈ U ∧ IsFrameOn s U := by
   obtain ⟨U, hxU, ⟨e⟩⟩ := hM.exists_trivialization x
   obtain ⟨s, hs⟩ := exists_isFrameOn_of_pullback_iso_unit U e
@@ -81,31 +81,31 @@ variable [IsIntegral X]
 
 /-- A chosen realization furnished by the original existence theorem.
 It is a map of actual module sections into the original function field. -/
-def IsInvertible.functionFieldHom (hM : IsInvertible M) (U : X.Opens) :
+def NyllIsInvertible.functionFieldHom (hM : NyllIsInvertible M) (U : X.Opens) :
     Γ(M, U) →+ (X.functionField : Type u) :=
-  Classical.choose (IsInvertible.exists_functionField_presentation M hM) U
+  Classical.choose (NyllIsInvertible.exists_functionField_presentation M hM) U
 
-theorem IsInvertible.functionFieldHom_restrict (hM : IsInvertible M)
+theorem NyllIsInvertible.functionFieldHom_restrict (hM : NyllIsInvertible M)
     {U V : X.Opens} [Nonempty V] (h : V ≤ U) (s : Γ(M, U)) :
     hM.functionFieldHom V (M.presheaf.map (homOfLE h).op s) =
       hM.functionFieldHom U s :=
-  (Classical.choose_spec (IsInvertible.exists_functionField_presentation M hM)).1
+  (Classical.choose_spec (NyllIsInvertible.exists_functionField_presentation M hM)).1
     U V h inferInstance s
 
-theorem IsInvertible.functionFieldHom_smul (hM : IsInvertible M)
+theorem NyllIsInvertible.functionFieldHom_smul (hM : NyllIsInvertible M)
     (U : X.Opens) [Nonempty U] (a : Γ(X, U)) (s : Γ(M, U)) :
     hM.functionFieldHom U (a • s) =
       algebraMap Γ(X, U) X.functionField a * hM.functionFieldHom U s :=
-  (Classical.choose_spec (IsInvertible.exists_functionField_presentation M hM)).2.1 U a s
+  (Classical.choose_spec (NyllIsInvertible.exists_functionField_presentation M hM)).2.1 U a s
 
-theorem IsInvertible.functionFieldHom_injective (hM : IsInvertible M)
+theorem NyllIsInvertible.functionFieldHom_injective (hM : NyllIsInvertible M)
     (U : X.Opens) [Nonempty U] : Function.Injective (hM.functionFieldHom U) :=
-  (Classical.choose_spec (IsInvertible.exists_functionField_presentation M hM)).2.2
+  (Classical.choose_spec (NyllIsInvertible.exists_functionField_presentation M hM)).2.2
     U inferInstance
 
 /-- The literal rational unit defined by a local frame in the original
 function-field presentation. -/
-def IsInvertible.frameRationalUnit (hM : IsInvertible M)
+def NyllIsInvertible.frameRationalUnit (hM : NyllIsInvertible M)
     (U : X.Opens) [Nonempty U] (s : Γ(M, U)) (hs : IsFrameOn s U) :
     X.functionFieldˣ :=
   Units.mk0 (hM.functionFieldHom U s) (by
@@ -115,7 +115,7 @@ def IsInvertible.frameRationalUnit (hM : IsInvertible M)
 
 /-- Restricting an actual frame leaves its original rational unit
 unchanged. -/
-theorem IsInvertible.frameRationalUnit_restrict (hM : IsInvertible M)
+theorem NyllIsInvertible.frameRationalUnit_restrict (hM : NyllIsInvertible M)
     {U V : X.Opens} [Nonempty U] [Nonempty V] (h : V ≤ U)
     (s : Γ(M, U)) (hs : IsFrameOn s U) :
     hM.frameRationalUnit V (M.presheaf.map (homOfLE h).op s)
@@ -125,7 +125,7 @@ theorem IsInvertible.frameRationalUnit_restrict (hM : IsInvertible M)
 
 /-- A specified regular change of frame multiplies the actual
 rational value by the germ of that same unit. -/
-theorem IsInvertible.frameRationalUnit_of_unit_smul (hM : IsInvertible M)
+theorem NyllIsInvertible.frameRationalUnit_of_unit_smul (hM : NyllIsInvertible M)
     (U : X.Opens) [Nonempty U] (s t : Γ(M, U))
     (hs : IsFrameOn s U) (ht : IsFrameOn t U)
     (a : (Γ(X, U) : Type u)ˣ) (ha : a.val • s = t) :
@@ -139,7 +139,7 @@ theorem IsInvertible.frameRationalUnit_of_unit_smul (hM : IsInvertible M)
 
 /-- The actual transition of two frames is the germ of a regular unit,
 before taking any generic-unit quotient. -/
-theorem IsInvertible.frameRationalUnit_transition (hM : IsInvertible M)
+theorem NyllIsInvertible.frameRationalUnit_transition (hM : NyllIsInvertible M)
     (U : X.Opens) [Nonempty U] (s t : Γ(M, U))
     (hs : IsFrameOn s U) (ht : IsFrameOn t U) :
     ∃ a : (Γ(X, U) : Type u)ˣ,

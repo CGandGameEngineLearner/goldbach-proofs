@@ -104,13 +104,13 @@ theorem homogeneous_cross_mul_of_overlap {d N : ℕ} (hdN : d ≤ N)
 /-- The coefficients in the actual coordinate frames have precisely the
 powered transition function of the twisting sheaf. -/
 theorem exists_twistingSection_coefficients (d : ℕ)
-    (z : Γ((twistingSheaf R n).tensorPow d, ⊤)) :
+    (z : Γ((twistingSheaf R n).nyllTensorPow d, ⊤)) :
     ∃ c : ∀ i : Fin (n + 1), Γ(Proj 𝒜, standardOpen R n i),
       (∀ i : Fin (n + 1), c i •
-          (((twistingSheaf R n).tensorPow d).presheaf.map
+          (((twistingSheaf R n).nyllTensorPow d).presheaf.map
             (homOfLE (le_top : standardOpen R n i ≤ ⊤)).op).hom
-              (tensorPowSection (twistingCoordinateSection R n i) d) =
-        (((twistingSheaf R n).tensorPow d).presheaf.map
+              (nyllTensorPowSection (twistingCoordinateSection R n i) d) =
+        (((twistingSheaf R n).nyllTensorPow d).presheaf.map
           (homOfLE (le_top : standardOpen R n i ≤ ⊤)).op).hom z) ∧
       ∀ i j : Fin (n + 1),
         rO (inf_le_left : standardOpen R n i ⊓ standardOpen R n j ≤ standardOpen R n i)
@@ -120,7 +120,7 @@ theorem exists_twistingSection_coefficients (d : ℕ)
             rO (inf_le_right : standardOpen R n i ⊓ standardOpen R n j ≤ standardOpen R n j)
               (c j) := by
   classical
-  let M : (Proj 𝒜).Modules := (twistingSheaf R n).tensorPow d
+  let M : (Proj 𝒜).Modules := (twistingSheaf R n).nyllTensorPow d
   choose c hc using fun i : Fin (n + 1) =>
     (((isFrameOn_twistingCoordinateSection R n i).tensorPowSection_monoidalV2 d)
       (le_top : standardOpen R n i ≤ ⊤) le_rfl).2
@@ -134,22 +134,22 @@ theorem exists_twistingSection_coefficients (d : ℕ)
     (coordinateRatioSection_pow_smul_twistingCoordinateSection R n d i j)
   change res M (inf_le_left : V ≤ standardOpen R n i)
       (coordinateRatioSection R n i j ^ d • res M (le_top : standardOpen R n i ≤ ⊤)
-        (tensorPowSection (twistingCoordinateSection R n i) d)) =
+        (nyllTensorPowSection (twistingCoordinateSection R n i) d)) =
     res M (inf_le_left : V ≤ standardOpen R n i)
       (res M (le_top : standardOpen R n i ≤ ⊤)
-      (tensorPowSection (twistingCoordinateSection R n j) d)) at hframe
+      (nyllTensorPowSection (twistingCoordinateSection R n j) d)) at hframe
   rw [res_smul, map_pow, res_res, res_res] at hframe
   apply (((isFrameOn_twistingCoordinateSection R n i).tensorPowSection_monoidalV2 d)
     (le_top : V ≤ ⊤) inf_le_left).1
   calc
     rO (inf_le_left : V ≤ standardOpen R n i) (c i) • res M (le_top : V ≤ ⊤)
-        (tensorPowSection (twistingCoordinateSection R n i) d) =
+        (nyllTensorPowSection (twistingCoordinateSection R n i) d) =
       res M (le_top : V ≤ ⊤) z := hi
     _ = rO (inf_le_right : V ≤ standardOpen R n j) (c j) • res M (le_top : V ≤ ⊤)
-        (tensorPowSection (twistingCoordinateSection R n j) d) := hj.symm
+        (nyllTensorPowSection (twistingCoordinateSection R n j) d) := hj.symm
     _ = (rO (inf_le_left : V ≤ standardOpen R n i) (coordinateRatioSection R n i j) ^ d *
         rO (inf_le_right : V ≤ standardOpen R n j) (c j)) •
-        res M (le_top : V ≤ ⊤) (tensorPowSection (twistingCoordinateSection R n i) d) := by
+        res M (le_top : V ≤ ⊤) (nyllTensorPowSection (twistingCoordinateSection R n i) d) := by
       rw [← hframe, ← mul_smul, mul_comm]
 
 /-- Every actual global section of a nonnegative twisting power is represented
@@ -196,14 +196,14 @@ theorem polynomialTwistingSection_surjective (d : ℕ) :
         mul_assoc _ _ _
   refine ⟨q, ?_⟩
   apply (eq_of_forall_map_homOfLE_eq_and_exists_of_compatible
-    ((twistingSheaf R n).tensorPow d) (twistingCover R n) ⊤
+    ((twistingSheaf R n).nyllTensorPow d) (twistingCover R n) ⊤
     (fun _ => le_top) (iSup_twistingCover R n).ge).1
   intro i
   rw [polynomialTwistingSection_restrict]
   change homogeneousRatioSection R n d q i.down •
-      res ((twistingSheaf R n).tensorPow d) (le_top : standardOpen R n i.down ≤ ⊤)
-        (tensorPowSection (twistingCoordinateSection R n i.down) d) =
-    res ((twistingSheaf R n).tensorPow d) (le_top : standardOpen R n i.down ≤ ⊤) z
+      res ((twistingSheaf R n).nyllTensorPow d) (le_top : standardOpen R n i.down ≤ ⊤)
+        (nyllTensorPowSection (twistingCoordinateSection R n i.down) d) =
+    res ((twistingSheaf R n).nyllTensorPow d) (le_top : standardOpen R n i.down ≤ ⊤) z
   rw [← homogeneousRatioSection_eq_of_mul_coordinate_pow R n hdN q (p i.down) i.down
     (hpi i.down), hp i.down]
   exact hc i.down
@@ -211,7 +211,7 @@ theorem polynomialTwistingSection_surjective (d : ℕ) :
 /-- The actual homogeneous-polynomial/global-section comparison, including its
 addition law, with the inverse obtained by coordinate denominator removal. -/
 def polynomialTwistingSectionAddEquiv (d : ℕ) :
-    𝒜 d ≃+ Γ((twistingSheaf R n).tensorPow d, ⊤) :=
+    𝒜 d ≃+ Γ((twistingSheaf R n).nyllTensorPow d, ⊤) :=
   AddEquiv.ofBijective (polynomialTwistingSectionAddHom R n d)
     ⟨polynomialTwistingSection_injective R n d, polynomialTwistingSection_surjective R n d⟩
 

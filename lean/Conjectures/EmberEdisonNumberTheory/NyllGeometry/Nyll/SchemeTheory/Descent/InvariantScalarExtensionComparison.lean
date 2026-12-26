@@ -62,9 +62,9 @@ def invariantsScalarExtensionEquiv (hf : f.FaithfullyFlat)
     let : IsScalarTower R B M := IsScalarTower.of_compHom R B M
     let E := S ⊗[R] B
     let U := S ⊗[R] M
-    let : Algebra E U := Algebra.TensorProduct.baseChangeAlgebra R S B M
+    let : Algebra E U := Algebra.TensorProduct.nyllBaseChangeAlgebra R S B M
     let : IsScalarTower S E U :=
-      Algebra.TensorProduct.baseChangeAlgebra_isScalarTower R S B M
+      Algebra.TensorProduct.nyllBaseChangeAlgebra_isScalarTower R S B M
     ∀ (e : U ≃ₐ[E] E ⊗[S] A),
       Algebra.TensorProduct.map (.id S S) (ρ.restrictScalars R) =
         (Algebra.Descent.scalarTensorIso R S B M).toAlgHom.comp
@@ -129,7 +129,7 @@ def invariantsScalarExtensionEquiv (hf : f.FaithfullyFlat)
           change algebraMap E (E ⊗[S] A) (s ⊗ₜ[R] b) * e (t ⊗ₜ[R] (z : M)) =
             e ((s * t) ⊗ₜ[R] eN (b ⊗ₜ[R] z))
           rw [heN, ← e.commutes,
-            Algebra.TensorProduct.baseChangeAlgebra_algebraMap_tmul R S B M s b,
+            Algebra.TensorProduct.nyllBaseChangeAlgebra_algebraMap_tmul R S B M s b,
             ← map_mul, Algebra.TensorProduct.tmul_mul_tmul]
         | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
       | add x y hx hy => simp only [TensorProduct.add_tmul, map_add, hx, hy]

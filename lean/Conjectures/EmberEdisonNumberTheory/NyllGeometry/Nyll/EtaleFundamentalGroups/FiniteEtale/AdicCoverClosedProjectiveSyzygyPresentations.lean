@@ -48,10 +48,10 @@ variable (R : Type u) [CommRing R] [IsNoetherianRing R] (I : Ideal R) (n : ℕ)
   (d : ℕ) (K : Type u) [Finite K]
   (α : ∀ a : ℕ, (show Y.Modules from SheafOfModules.free K) ⟶
     moduleSheaf (j ≫ π R n) I V a ⊗
-      ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d)
+      ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d)
   (hα : ∀ a : ℕ, α (a + 1) ≫
     (moduleTransition (j ≫ π R n) I V a ▷
-      ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d) = α a)
+      ((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d) = α a)
   (hgen : ∀ a : ℕ, Epi (α a))
 
 include hgen in
@@ -59,16 +59,16 @@ include hgen in
 native syzygy, through maps compatible with the original transitions. -/
 theorem exists_closedProjective_syzygy_twisting_bound_compatible_presentations :
     let L : Y.Modules := (Scheme.Modules.pullback j).obj (twistingSheaf R n)
-    let _ : (L.tensorPow d).IsQuasicoherent := closedProjectiveTwistingPow_isQuasicoherent R n j d
-    let M : ℕ → Y.Modules := fun a => levelPresentationKernel (j ≫ π R n) I V (L.tensorPow d)
+    let _ : (L.nyllTensorPow d).IsQuasicoherent := closedProjectiveTwistingPow_isQuasicoherent R n j d
+    let M : ℕ → Y.Modules := fun a => levelPresentationKernel (j ≫ π R n) I V (L.nyllTensorPow d)
       (show Y.Modules from SheafOfModules.free K) a (α a)
     let q : ∀ a : ℕ, M (a + 1) ⟶ M a := fun a =>
-      levelPresentationKernelTransition (j ≫ π R n) I V (L.tensorPow d)
+      levelPresentationKernelTransition (j ≫ π R n) I V (L.nyllTensorPow d)
         (show Y.Modules from SheafOfModules.free K) α hα a
     ∃ c : ℕ, ∀ e : ℕ, c ≤ e → ∃ J : Type u, Finite J ∧
-      ∃ β : ∀ a : ℕ, (show Y.Modules from SheafOfModules.free J) ⟶ M a ⊗ L.tensorPow e,
+      ∃ β : ∀ a : ℕ, (show Y.Modules from SheafOfModules.free J) ⟶ M a ⊗ L.nyllTensorPow e,
         (∀ a : ℕ, Epi (β a)) ∧
-        (∀ a : ℕ, β (a + 1) ≫ (q a ▷ L.tensorPow e) = β a) := by
+        (∀ a : ℕ, β (a + 1) ≫ (q a ▷ L.nyllTensorPow e) = β a) := by
   intro L hLd M q
   have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian (j ≫ π R n)
   have : (SheafOfModules.free (R := Y.ringCatSheaf) K).IsFiniteType := by
@@ -80,9 +80,9 @@ theorem exists_closedProjective_syzygy_twisting_bound_compatible_presentations :
       exact ⟨inferInstanceAs (Finite K)⟩
     exact p.isFiniteType hp
   have : (M 0).IsFiniteType :=
-    levelPresentationKernel_isFiniteType (j ≫ π R n) I V (L.tensorPow d)
+    levelPresentationKernel_isFiniteType (j ≫ π R n) I V (L.nyllTensorPow d)
       (show Y.Modules from SheafOfModules.free K) 0 (α 0)
-  have hL : IsInvertible L := IsInvertible.pullback j (isInvertible_twistingSheaf R n)
+  have hL : NyllIsInvertible L := NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)
   obtain ⟨c₀, h₀⟩ := exists_closedImmersion_twisting_bound_finiteFree_epi R n j (M 0)
   obtain ⟨c₁, h₁⟩ := exists_closedProjective_syzygy_twisting_bound_kernel_HSucc
     R I n j V d K α hα hgen
@@ -90,10 +90,10 @@ theorem exists_closedProjective_syzygy_twisting_bound_compatible_presentations :
   intro e he
   obtain ⟨J, hJ, φ, hφ⟩ := h₀ e ((le_max_left c₀ c₁).trans he)
   have : Finite J := hJ
-  let T : ℕ → Y.Modules := fun a => M a ⊗ L.tensorPow e
+  let T : ℕ → Y.Modules := fun a => M a ⊗ L.nyllTensorPow e
   let z : J → Γ(T 0, ⊤) := freeHomTopSectionsEquiv (T 0) J φ
   have hlift : ∀ i : J, ∃ s : ∀ a : ℕ, Γ(T a, ⊤),
-      s 0 = z i ∧ ∀ a : ℕ, (q a ▷ L.tensorPow e).app ⊤ (s (a + 1)) = s a := by
+      s 0 = z i ∧ ∀ a : ℕ, (q a ▷ L.nyllTensorPow e).app ⊤ (s (a + 1)) = s a := by
     intro i
     exact exists_compatible_levelPresentationKernel_tensorPow_globalSections
       (j ≫ π R n) I V L d K α hα hL hgen
@@ -107,11 +107,11 @@ theorem exists_closedProjective_syzygy_twisting_bound_compatible_presentations :
     funext i
     exact (congrFun ((freeHomTopSectionsEquiv (T 0) J).apply_symm_apply (s 0)) i).trans
       (Classical.choose_spec (hlift i)).1
-  have hβ : ∀ a : ℕ, β (a + 1) ≫ (q a ▷ L.tensorPow e) = β a := by
+  have hβ : ∀ a : ℕ, β (a + 1) ≫ (q a ▷ L.nyllTensorPow e) = β a := by
     intro a
     apply (freeHomTopSectionsEquiv (T a) J).injective
     funext i
-    let r : T (a + 1) ⟶ T a := q a ▷ L.tensorPow e
+    let r : T (a + 1) ⟶ T a := q a ▷ L.nyllTensorPow e
     exact (freeHomTopSectionsEquiv_comp (T (a + 1)) J (β (a + 1)) r i).trans
       ((congrArg (r.app ⊤)
         (congrFun ((freeHomTopSectionsEquiv (T (a + 1)) J).apply_symm_apply (s (a + 1))) i)).trans

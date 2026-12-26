@@ -158,12 +158,12 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}} [IsLocallyNoetherian X]
   (f : X ⟶ Spec (.of A)) (I : Ideal A)
   (V : MorphismProperty.Over
     ((@IsFinite : MorphismProperty Scheme.{u}) ⊓ @Etale) ⊤ (level f I 0))
-  (L : X.Modules) (d : ℕ) [(L.tensorPow d).IsQuasicoherent]
+  (L : X.Modules) (d : ℕ) [(L.nyllTensorPow d).IsQuasicoherent]
   (K : Type u) [Finite K]
   (α : ∀ n : ℕ, (show X.Modules from SheafOfModules.free K) ⟶
-    moduleSheaf f I V n ⊗ L.tensorPow d)
-  (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.tensorPow d) = α n)
-  (hL : IsInvertible L) (hgen : ∀ n : ℕ, Epi (α n))
+    moduleSheaf f I V n ⊗ L.nyllTensorPow d)
+  (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.nyllTensorPow d) = α n)
+  (hL : NyllIsInvertible L) (hgen : ∀ n : ℕ, Epi (α n))
   (N : X.Modules) [N.IsQuasicoherent]
 
 include hL hgen in
@@ -172,12 +172,12 @@ coefficient sheaf, admit affine ideal-tensor comparisons commuting with
 the actual restrictions between independently framed affine opens. -/
 theorem exists_levelPresentationKernelTensorWithSectionsEquiv_restriction
     (U W : X.affineOpens) (h : (W : X.Opens) ≤ U)
-    (tU : Γ(L.tensorPow d, U)) (htU : IsFrameOn tU (U : X.Opens))
-    (tW : Γ(L.tensorPow d, W)) (htW : IsFrameOn tW (W : X.Opens)) (n : ℕ) :
-    let M : ℕ → X.Modules := fun k => levelPresentationKernel f I V (L.tensorPow d)
+    (tU : Γ(L.nyllTensorPow d, U)) (htU : IsFrameOn tU (U : X.Opens))
+    (tW : Γ(L.nyllTensorPow d, W)) (htW : IsFrameOn tW (W : X.Opens)) (n : ℕ) :
+    let M : ℕ → X.Modules := fun k => levelPresentationKernel f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) k (α k)
     let q : ∀ k : ℕ, M (k + 1) ⟶ M k := fun k =>
-      levelPresentationKernelTransition f I V (L.tensorPow d)
+      levelPresentationKernelTransition f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) α hα k
     ∃ (eU : (↥((sectionsIdeal f I U) ^ (n + 1)) ⊗[Γ(X, U)]
           Γ(tensor (M 0) N, U)) ≃ₗ[Γ(X, U)] Γ(tensor (kernel (q n)) N, U))
@@ -193,7 +193,7 @@ theorem exists_levelPresentationKernelTensorWithSectionsEquiv_restriction
   obtain ⟨eU, eW, _heU, _heW, he⟩ :=
     exists_levelPresentationKernelTensorEquiv_restriction
       f I V L d K α hα hL hgen U W h tU htU tW htW n
-  have : (kernel (q n)).IsQuasicoherent := isQuasicoherent_kernel (q n)
+  have : (kernel (q n)).IsQuasicoherent := nyllIsQuasicoherent_kernel (q n)
   refine ⟨tensorAffineEquiv (M 0) (kernel (q n)) N U
       ((sectionsIdeal f I U) ^ (n + 1)) eU,
     tensorAffineEquiv (M 0) (kernel (q n)) N W

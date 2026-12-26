@@ -56,7 +56,7 @@ def levelPullbackTensorIso (k : ℕ) :
   let i : level f I k ⟶ X := Limits.pullback.fst f (baseInclusion I k)
   have : IsClosedImmersion i := levelProjection_isClosedImmersion f I k
   have : ((Scheme.Modules.pullback i).obj P).IsQuasicoherent :=
-    isQuasicoherent_pullback i P
+    nyllIsQuasicoherent_pullback i P
   exact affineProjectionFormulaIso i ((Scheme.Modules.pullback i).obj P) N ≪≫
     (pushforward i).mapIso (pullbackTensorObjIso i P N).symm
 
@@ -68,7 +68,7 @@ theorem levelPullbackUnit_tensor_comparison (k : ℕ) :
   let i : level f I k ⟶ X := Limits.pullback.fst f (baseInclusion I k)
   have : IsClosedImmersion i := levelProjection_isClosedImmersion f I k
   have : ((Scheme.Modules.pullback i).obj P).IsQuasicoherent :=
-    isQuasicoherent_pullback i P
+    nyllIsQuasicoherent_pullback i P
   let κ : (Scheme.Modules.pullback i).obj (P ⊗ N) ≅
       (Scheme.Modules.pullback i).obj P ⊗ (Scheme.Modules.pullback i).obj N :=
     pullbackTensorObjIso i P N

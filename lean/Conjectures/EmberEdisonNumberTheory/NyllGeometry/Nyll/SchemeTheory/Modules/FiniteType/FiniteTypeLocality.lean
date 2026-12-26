@@ -40,7 +40,7 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
   [∀ X, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-- Transport the actual local generating sections along an isomorphism. -/
-def LocalGeneratorsData.ofIso {M N : SheafOfModules.{u} R}
+def LocalGeneratorsData.nyllOfIso {M N : SheafOfModules.{u} R}
     (q : M.LocalGeneratorsData) (e : M ≅ N) : N.LocalGeneratorsData where
   I := q.I
   X := q.X
@@ -50,7 +50,7 @@ def LocalGeneratorsData.ofIso {M N : SheafOfModules.{u} R}
 /-- Isomorphism transport keeps the same finite indexing family at each object. -/
 lemma LocalGeneratorsData.isFiniteType_ofIso {M N : SheafOfModules.{u} R}
     (q : M.LocalGeneratorsData) (e : M ≅ N) (hq : q.IsFiniteType) :
-    (q.ofIso e).IsFiniteType := by
+    (q.nyllOfIso e).IsFiniteType := by
   constructor
   intro i
   exact ⟨(hq.isFiniteType i).finite⟩
@@ -72,7 +72,7 @@ lemma IsFiniteType.of_iso {M N : SheafOfModules.{u} R}
     (e : M ≅ N) (hM : M.IsFiniteType) : N.IsFiniteType := by
   have : M.IsFiniteType := hM
   obtain ⟨q, hq⟩ := IsFiniteType.exists_localGeneratorsData M
-  exact (q.ofIso e).isFiniteType (q.isFiniteType_ofIso e hq)
+  exact (q.nyllOfIso e).isFiniteType (q.isFiniteType_ofIso e hq)
 
 section Covers
 

@@ -52,7 +52,7 @@ abbrev FreeTwistHom (R : Type u) [CommRing R] (n : ℕ) (I J : Type u) (d : ℕ)
     SheafOfModules.free I) ⟶
     (show (Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)).Modules from
       SheafOfModules.free J) ⊗
-      (twistingSheaf R n).tensorPow d
+      (twistingSheaf R n).nyllTensorPow d
 
 variable (R A : Type u) [CommRing R] [CommRing A] (g : R →+* A)
   (n : ℕ) (I J : Type u) [Finite J] (d : ℕ)

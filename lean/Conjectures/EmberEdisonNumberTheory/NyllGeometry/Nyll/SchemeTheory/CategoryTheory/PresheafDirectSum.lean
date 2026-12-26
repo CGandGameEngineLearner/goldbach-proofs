@@ -28,7 +28,7 @@ open CategoryTheory CategoryTheory.Limits DirectSum
 namespace AddCommGrpCat
 
 /-- The direct-sum cocone on a discrete family of additive groups. -/
-def directSumCocone {ι : Type u} [DecidableEq ι]
+def nyllDirectSumCocone {ι : Type u} [DecidableEq ι]
     (F : ι → AddCommGrpCat.{u}) : Cocone (Discrete.functor F) where
   pt := AddCommGrpCat.of
     (DirectSum (Discrete ι) (fun i => ((Discrete.functor F).obj i : Type u)))
@@ -38,7 +38,7 @@ def directSumCocone {ι : Type u} [DecidableEq ι]
 
 /-- The direct-sum cocone is colimiting in additive groups. -/
 def directSumCoconeIsColimit {ι : Type u} [DecidableEq ι]
-    (F : ι → AddCommGrpCat.{u}) : IsColimit (directSumCocone F) where
+    (F : ι → AddCommGrpCat.{u}) : IsColimit (nyllDirectSumCocone F) where
   desc s := AddCommGrpCat.ofHom <| DirectSum.toAddMonoid
     (fun i => (s.ι.app i).hom)
   fac s i := by
@@ -82,7 +82,7 @@ def discreteCoproductObjIsoDirectSum (U : Cᵒᵖ) :
         (DirectSum (Discrete ι)
           (fun i => (((Discrete.functor F).obj i).obj U : Type u))) := by
     exact colimit.isoColimitCocone ⟨
-      AddCommGrpCat.directSumCocone
+      AddCommGrpCat.nyllDirectSumCocone
         (fun i => ((evaluation Cᵒᵖ AddCommGrpCat).obj U).obj (F i)),
       AddCommGrpCat.directSumCoconeIsColimit
         (fun i => ((evaluation Cᵒᵖ AddCommGrpCat).obj U).obj (F i))⟩
@@ -138,7 +138,7 @@ theorem discreteCoproductObjIsoDirectSum_inv_of (U : Cᵒᵖ) (i : Discrete ι)
   let e1 := colimitObjIsoColimitCompEvaluation (Discrete.functor F) U
   let ni := Discrete.compNatIsoDiscrete F evalU
   let e2 := HasColimit.isoOfNatIso ni
-  let c3 := AddCommGrpCat.directSumCocone H
+  let c3 := AddCommGrpCat.nyllDirectSumCocone H
   let h3c := AddCommGrpCat.directSumCoconeIsColimit H
   let e3 := colimit.isoColimitCocone ⟨c3, h3c⟩
   let e := discreteCoproductObjIsoDirectSum F U

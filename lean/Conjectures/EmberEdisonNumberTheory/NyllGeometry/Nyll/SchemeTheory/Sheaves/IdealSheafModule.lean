@@ -66,7 +66,7 @@ def moduleι (I : X.IdealSheafData) : I.module ⟶ 𝟙_ X.Modules :=
 
 /-- The dual of the ideal module. -/
 def invModule (I : X.IdealSheafData) : X.Modules :=
-  Scheme.Modules.dual I.module
+  Scheme.Modules.nyllDual I.module
 
 /-- The module of the unit ideal is canonically the structure module. -/
 def topModuleIso : (⊤ : X.IdealSheafData).module ≅ 𝟙_ X.Modules :=

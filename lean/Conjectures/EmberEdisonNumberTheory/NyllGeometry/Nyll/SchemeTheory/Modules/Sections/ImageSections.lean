@@ -43,8 +43,8 @@ variable {X : Scheme.{u}} {M N : X.Modules}
 
 /-- The actual abelian image of a quasicoherent sheaf morphism is quasicoherent. -/
 theorem isQuasicoherent_abelianImage : (Abelian.image φ).IsQuasicoherent := by
-  have : (cokernel φ).IsQuasicoherent := isQuasicoherent_cokernel φ
-  exact isQuasicoherent_kernel (cokernel.π φ)
+  have : (cokernel φ).IsQuasicoherent := nyllIsQuasicoherent_cokernel φ
+  exact nyllIsQuasicoherent_kernel (cokernel.π φ)
 
 variable (U : X.Opens) (hU : IsAffineOpen U)
 

@@ -74,7 +74,7 @@ theorem exists_closedImmersion_baseChange_twisting_bound_subsingleton_HSucc
         (F ⊗ ((Scheme.Modules.pullback
           (Limits.pullback.fst (j ≫ π R n)
             (Spec.map (CommRingCat.ofHom (algebraMap R A))))).obj
-          ((Scheme.Modules.pullback j).obj (twistingSheaf R n))).tensorPow d)).HSucc
+          ((Scheme.Modules.pullback j).obj (twistingSheaf R n))).nyllTensorPow d)).HSucc
             (stdCoverPullback (A := R) (n := n)
               (Limits.pullback.fst (j ≫ π R n)
                 (Spec.map (CommRingCat.ofHom (algebraMap R A))) ≫ j)) k) := by
@@ -93,12 +93,12 @@ theorem exists_closedImmersion_baseChange_twisting_bound_subsingleton_HSucc
   refine ⟨c, ?_⟩
   intro d hd k
   have h₀ : Subsingleton ((toOModulePresheaf (R := A) (b ≫ π A n)
-      (F ⊗ L₀.tensorPow d)).HSucc (stdCoverPullback (A := A) (n := n) b) k) := hc d hd k
+      (F ⊗ L₀.nyllTensorPow d)).HSucc (stdCoverPullback (A := A) (n := n) b) k) := hc d hd k
   have hStruct : b ≫ π A n = f := closedImmersionBaseChangeMap_comp_π R A n j
   have hCover : stdCoverPullback (A := A) (n := n) b = K :=
     closedImmersionBaseChangeMap_cover R A n j
   have hNative : Subsingleton
-      ((toOModulePresheaf (R := A) f (F ⊗ L₀.tensorPow d)).HSucc K k) := by
+      ((toOModulePresheaf (R := A) f (F ⊗ L₀.nyllTensorPow d)).HSucc K k) := by
     rw [hStruct, hCover] at h₀
     exact h₀
   exact subsingleton_HSucc_of_iso f K (whiskerLeftIso F (tensorPowMapIso e d)) k

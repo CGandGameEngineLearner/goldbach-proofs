@@ -246,7 +246,7 @@ theorem exists_closedProjective_twisting_bound_globalReduction_surjective
     let L := (Scheme.Modules.pullback j).obj (twistingSheaf R n)
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ k : ℕ,
       Function.Surjective
-        ((levelPullbackUnit f I ((𝟙_ Y.Modules) ⊗ L.tensorPow d) k).app ⊤) := by
+        ((levelPullbackUnit f I ((𝟙_ Y.Modules) ⊗ L.nyllTensorPow d) k).app ⊤) := by
   intro f L
   let U : Y.Modules := 𝟙_ Y.Modules
   have : U.IsQuasicoherent := isQuasicoherent_unit Y
@@ -259,17 +259,17 @@ theorem exists_closedProjective_twisting_bound_globalReduction_surjective
     exists_closedImmersion_idealTensor_coefficient_twisting_bound_subsingleton_HSucc R I n j U
   refine ⟨c, ?_⟩
   intro d hd k
-  let M : Y.Modules := U ⊗ L.tensorPow d
+  let M : Y.Modules := U ⊗ L.nyllTensorPow d
   let C := stdCoverPullback (A := R) (n := n) j
   have : M.IsQuasicoherent :=
-    IsInvertible.isQuasicoherent_tensorPow U
-      (IsInvertible.pullback j (isInvertible_twistingSheaf R n)) d
+    NyllIsInvertible.isQuasicoherent_tensorPow U
+      (NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)) d
   have : Subsingleton ((ReesTensor.idealTensorPresheaf f I M (k + 1)).HSucc C 0) :=
     hc d hd (k + 1) 0
   apply levelPullbackUnit_globalSections_surjective_of_idealTensor_H1 f I M C
   intro r s
   obtain ⟨t, ht⟩ := exists_twistingPow_frame_stdCoverPullback_inter R n j d r s
-  exact (ht.map_iso (λ_ (L.tensorPow d)).symm).sections_flat
+  exact (ht.map_iso (λ_ (L.nyllTensorPow d)).symm).sections_flat
 
 /-- For every fixed finite rank, one bound makes global sections of
 the original free twist surject onto every actual adic reduction. -/
@@ -282,7 +282,7 @@ theorem exists_closedProjective_freeTwist_bound_globalReduction_surjective
     let L := (Scheme.Modules.pullback j).obj (twistingSheaf R n)
     let P : Y.Modules := SheafOfModules.free J
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ k : ℕ,
-      Function.Surjective ((levelPullbackUnit f I (P ⊗ L.tensorPow d) k).app ⊤) := by
+      Function.Surjective ((levelPullbackUnit f I (P ⊗ L.nyllTensorPow d) k).app ⊤) := by
   intro f L P
   have : P.IsQuasicoherent := inferInstance
   have : P.IsFiniteType := finiteType_free (X := Y) J
@@ -290,11 +290,11 @@ theorem exists_closedProjective_freeTwist_bound_globalReduction_surjective
     exists_closedImmersion_idealTensor_coefficient_twisting_bound_subsingleton_HSucc R I n j P
   refine ⟨c, ?_⟩
   intro d hd k
-  let M : Y.Modules := P ⊗ L.tensorPow d
+  let M : Y.Modules := P ⊗ L.nyllTensorPow d
   let C := stdCoverPullback (A := R) (n := n) j
   have : M.IsQuasicoherent :=
-    IsInvertible.isQuasicoherent_tensorPow P
-      (IsInvertible.pullback j (isInvertible_twistingSheaf R n)) d
+    NyllIsInvertible.isQuasicoherent_tensorPow P
+      (NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)) d
   have : Subsingleton ((ReesTensor.idealTensorPresheaf f I M (k + 1)).HSucc C 0) :=
     hc d hd (k + 1) 0
   apply levelPullbackUnit_globalSections_surjective_of_idealTensor_H1 f I M C

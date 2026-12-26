@@ -94,13 +94,13 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}} [IsLocallyNoetherian X]
   (V : MorphismProperty.Over
     ((@IsFinite : MorphismProperty Scheme.{u}) ⊓ @Etale) ⊤ (level f I 0))
   (L : X.Modules) (d : ℕ) (K : Type u) [Finite K]
-  (s : ∀ n : ℕ, K → Γ(tensor (moduleSheaf f I V n) (L.tensorPow d), ⊤))
-  (U : X.affineOpens) (t : Γ(L.tensorPow d, U)) (ht : IsFrameOn t (U : X.Opens))
+  (s : ∀ n : ℕ, K → Γ(tensor (moduleSheaf f I V n) (L.nyllTensorPow d), ⊤))
+  (U : X.affineOpens) (t : Γ(L.nyllTensorPow d, U)) (ht : IsFrameOn t (U : X.Opens))
   (hs : ∀ (n : ℕ) (k : K),
-    (moduleTransition f I V n ▷ L.tensorPow d).app ⊤ (s (n + 1) k) = s n k)
-  (hL : IsInvertible L)
+    (moduleTransition f I V n ▷ L.nyllTensorPow d).app ⊤ (s (n + 1) k) = s n k)
+  (hL : NyllIsInvertible L)
   (hgen : ∀ n : ℕ, Epi ((freeHomTopSectionsEquiv
-    (tensor (moduleSheaf f I V n) (L.tensorPow d)) K).symm (s n)))
+    (tensor (moduleSheaf f I V n) (L.nyllTensorPow d)) K).symm (s n)))
 
 include hL hgen in
 /-- The actual affine syzygy-transition kernel is computed from its original

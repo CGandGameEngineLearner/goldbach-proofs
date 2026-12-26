@@ -75,28 +75,28 @@ theorem exists_closedProjective_module_algebraization
   let C : Y.Modules := cokernel φ
   have : C.IsQuasicoherent := hCqc
   have : C.IsFiniteType := hCft
-  have hL : IsInvertible L := IsInvertible.pullback j (isInvertible_twistingSheaf R n)
-  let D : Y.Modules := L.tensorPow d
-  let N : Y.Modules := L.tensorPow e
-  have hD : IsInvertible D := hL.tensorPow d
-  have hN : IsInvertible N := hL.tensorPow e
+  have hL : NyllIsInvertible L := NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)
+  let D : Y.Modules := L.nyllTensorPow d
+  let N : Y.Modules := L.nyllTensorPow e
+  have hD : NyllIsInvertible D := hL.tensorPow d
+  have hN : NyllIsInvertible N := hL.tensorPow e
   obtain ⟨hDdual, hDev⟩ := hD.dual
   obtain ⟨hNdual, hNev⟩ := hN.dual
   let ED : Y.Modules ≌ Y.Modules :=
-    CoevAux.tensorRightEquivalence (β_ (dual D) D ≪≫ hDev.some) hDev.some
+    CoevAux.tensorRightEquivalence (β_ (nyllDual D) D ≪≫ hDev.some) hDev.some
   let EN : Y.Modules ≌ Y.Modules :=
-    CoevAux.tensorRightEquivalence (β_ (dual N) N ≪≫ hNev.some) hNev.some
+    CoevAux.tensorRightEquivalence (β_ (nyllDual N) N ≪≫ hNev.some) hNev.some
   let E : Y.Modules ≌ Y.Modules := ED.trans EN
   let F : Y.Modules := E.inverse.obj C
-  let G₁ : Y.Modules := C ⊗ (dual N).tensorPow 1
-  let G : Y.Modules := G₁ ⊗ (dual D).tensorPow 1
-  have : G₁.IsQuasicoherent := IsInvertible.isQuasicoherent_tensorPow C hNdual 1
-  have : G₁.IsFiniteType := IsInvertible.isFiniteType_tensorPow C hNdual 1
-  have hGqc : G.IsQuasicoherent := IsInvertible.isQuasicoherent_tensorPow G₁ hDdual 1
-  have hGft : G.IsFiniteType := IsInvertible.isFiniteType_tensorPow G₁ hDdual 1
+  let G₁ : Y.Modules := C ⊗ (nyllDual N).nyllTensorPow 1
+  let G : Y.Modules := G₁ ⊗ (nyllDual D).nyllTensorPow 1
+  have : G₁.IsQuasicoherent := NyllIsInvertible.isQuasicoherent_tensorPow C hNdual 1
+  have : G₁.IsFiniteType := NyllIsInvertible.isFiniteType_tensorPow C hNdual 1
+  have hGqc : G.IsQuasicoherent := NyllIsInvertible.isQuasicoherent_tensorPow G₁ hDdual 1
+  have hGft : G.IsFiniteType := NyllIsInvertible.isFiniteType_tensorPow G₁ hDdual 1
   let eF : G ≅ F :=
-    tensorIso (tensorIso (Iso.refl C) (tensorPowOneIso (dual N)))
-      (tensorPowOneIso (dual D))
+    tensorIso (tensorIso (Iso.refl C) (tensorPowOneIso (nyllDual N)))
+      (tensorPowOneIso (nyllDual D))
   let S : Y.Modules ≌ SheafOfModules.{u} Y.ringCatSheaf := sheafOfModulesEquivalence Y
   have hFqc : F.IsQuasicoherent :=
     (SheafOfModules.isQuasicoherent (C := Y.Opens) Y.ringCatSheaf).prop_of_iso
@@ -113,10 +113,10 @@ theorem exists_closedProjective_module_algebraization
     let H : Y.Modules ⥤ (level f I a).Modules := Scheme.Modules.pullback i
     let _ : H.Monoidal := Scheme.Modules.pullback_monoidal i
     have : IsIso (H.map (t a)) := hrIso a
-    have h₁ : IsIso (H.map (t a ▷ dual N)) := by
+    have h₁ : IsIso (H.map (t a ▷ nyllDual N)) := by
       rw [Functor.Monoidal.map_whiskerRight]
       infer_instance
-    have h₂ : IsIso (H.map ((t a ▷ dual N) ▷ dual D)) := by
+    have h₂ : IsIso (H.map ((t a ▷ nyllDual N) ▷ nyllDual D)) := by
       rw [Functor.Monoidal.map_whiskerRight]
       infer_instance
     have : IsIso (H.map (E.inverse.map (t a))) := h₂

@@ -107,12 +107,12 @@ private theorem homOfLevelMaps_descend_epi
     ∃ ψ : Q ⟶ B, ∀ k : ℕ, ψ ≫
       levelPullbackUnit (j ≫ π R n) (IsLocalRing.maximalIdeal R) B k = δ k := by
   have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian (j ≫ π R n)
-  have : (kernel α).IsQuasicoherent := isQuasicoherent_kernel α
+  have : (kernel α).IsQuasicoherent := nyllIsQuasicoherent_kernel α
   have : (kernel α).IsFiniteType := by
     let e : Y.Modules ≌ SheafOfModules.{u} Y.ringCatSheaf := sheafOfModulesEquivalence Y
     let κ : kernel α ⟶ P := kernel.ι α
     have : Mono κ := inferInstanceAs (Mono (kernel.ι α))
-    have : (e.functor.obj (kernel α)).IsQuasicoherent := isQuasicoherent_kernel α
+    have : (e.functor.obj (kernel α)).IsQuasicoherent := nyllIsQuasicoherent_kernel α
     have : (e.functor.obj P).IsQuasicoherent :=
       (show P.IsQuasicoherent from inferInstance)
     have : (e.functor.obj P).IsFiniteType :=
@@ -146,7 +146,7 @@ private theorem homOfLevelMaps_descend_epi
 private theorem homOfLevelMaps_untwist
     {A : Type u} [CommRing A] {X : Scheme.{u}}
     (g : X ⟶ Spec (.of A)) (I : Ideal A) (M N T : X.Modules)
-    [N.IsQuasicoherent] [T.IsQuasicoherent] (hT : IsInvertible T)
+    [N.IsQuasicoherent] [T.IsQuasicoherent] (hT : NyllIsInvertible T)
     (γ : ∀ k : ℕ, M ⟶ levelPullbackModule g I N k)
     (ψ : M ⊗ T ⟶ N ⊗ T)
     (hψ : ∀ k : ℕ, ψ ≫ levelPullbackUnit g I (N ⊗ T) k =
@@ -181,7 +181,7 @@ private theorem homOfLevelMaps_of_twisted_free_epi
     [IsClosedImmersion j] (M N T : Y.Modules)
     [N.IsQuasicoherent] [T.IsQuasicoherent]
     [(M ⊗ T).IsQuasicoherent] [(N ⊗ T).IsQuasicoherent] [(N ⊗ T).IsFiniteType]
-    (hT : IsInvertible T)
+    (hT : NyllIsInvertible T)
     (hsurj : ∀ k : ℕ, Function.Surjective
       ((levelPullbackUnit (j ≫ π R n) (IsLocalRing.maximalIdeal R) (N ⊗ T) k).app ⊤))
     (J : Type u) [Finite J]
@@ -248,13 +248,13 @@ theorem existsUnique_hom_of_compatible_levelMaps_to_locallyFree
     exists_closedProjective_locallyFreeTwist_bound_globalReduction_surjective
       R 𝔪 n j N hN
   let d := max c₀ c₁
-  let T : Y.Modules := L.tensorPow d
-  have hL : IsInvertible L := IsInvertible.pullback j (isInvertible_twistingSheaf R n)
-  have hT : IsInvertible T := hL.tensorPow d
+  let T : Y.Modules := L.nyllTensorPow d
+  have hL : NyllIsInvertible L := NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)
+  have hT : NyllIsInvertible T := hL.tensorPow d
   have : T.IsQuasicoherent := closedProjectiveTwistingPow_isQuasicoherent R n j d
-  have : (M ⊗ T).IsQuasicoherent := IsInvertible.isQuasicoherent_tensorPow M hL d
-  have : (N ⊗ T).IsQuasicoherent := IsInvertible.isQuasicoherent_tensorPow N hL d
-  have : (N ⊗ T).IsFiniteType := IsInvertible.isFiniteType_tensorPow N hL d
+  have : (M ⊗ T).IsQuasicoherent := NyllIsInvertible.isQuasicoherent_tensorPow M hL d
+  have : (N ⊗ T).IsQuasicoherent := NyllIsInvertible.isQuasicoherent_tensorPow N hL d
+  have : (N ⊗ T).IsFiniteType := NyllIsInvertible.isFiniteType_tensorPow N hL d
   have hsurj : ∀ k : ℕ,
       Function.Surjective ((levelPullbackUnit 𝒇 𝔪 (N ⊗ T) k).app ⊤) := by
     intro k

@@ -84,7 +84,7 @@ def pullbackAffineLocalPresentation {X Y : Scheme.{u}} (f : X ⟶ Y)
   let e : A ≅ B := (sheafOfModulesEquivalence (f ⁻¹ᵁ U).toScheme).functor.mapIso
     (affinePullbackRestrictionIso f U hU M).symm
   let Q : B.Presentation := (presentationPullback g P).ofIsIso e.hom
-  exact presentationOverOfRestrict N (f ⁻¹ᵁ U) Q
+  exact nyllPresentationOverOfRestrict N (f ⁻¹ᵁ U) Q
 
 /-- The actual local pullback presentation retains the original generator indices. -/
 theorem pullbackAffineLocalPresentation_generators_I {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -103,7 +103,7 @@ theorem pullbackAffineLocalPresentation_finite_generators {X Y : Scheme.{u}} (f 
 
 /-- The original pullback of a quasicoherent sheaf is quasicoherent,
 with actual local presentations on the inverse image of the affine cover. -/
-theorem isQuasicoherent_pullback {X Y : Scheme.{u}} (f : X ⟶ Y)
+theorem nyllIsQuasicoherent_pullback {X Y : Scheme.{u}} (f : X ⟶ Y)
     (M : Y.Modules) [M.IsQuasicoherent] : ((pullback f).obj M).IsQuasicoherent := by
   let q : ((pullback f).obj M).QuasicoherentData :=
     { I := Y.affineOpens

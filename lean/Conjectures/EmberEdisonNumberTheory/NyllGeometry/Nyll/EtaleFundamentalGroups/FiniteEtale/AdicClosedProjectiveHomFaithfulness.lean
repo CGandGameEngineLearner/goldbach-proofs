@@ -207,15 +207,15 @@ theorem hom_eq_zero_of_forall_levelPullbackUnit_comp_eq_zero
   let f := j ≫ π R n
   let I := IsLocalRing.maximalIdeal R
   let L : Y.Modules := (Scheme.Modules.pullback j).obj (twistingSheaf R n)
-  have hL : IsInvertible L := IsInvertible.pullback j (isInvertible_twistingSheaf R n)
+  have hL : NyllIsInvertible L := NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)
   obtain ⟨d, hd⟩ := exists_closedImmersion_twisting_bound_finiteFree_epi R n j M
   obtain ⟨J, _hJ, α, hα⟩ := hd d le_rfl
   have : Epi α := hα
-  let T := L.tensorPow d
-  have hT : IsInvertible T := hL.tensorPow d
+  let T := L.nyllTensorPow d
+  have hT : NyllIsInvertible T := hL.tensorPow d
   have : T.IsQuasicoherent := closedProjectiveTwistingPow_isQuasicoherent R n j d
-  have : (N ⊗ T).IsQuasicoherent := IsInvertible.isQuasicoherent_tensorPow N hL d
-  have : (N ⊗ T).IsFiniteType := IsInvertible.isFiniteType_tensorPow N hL d
+  have : (N ⊗ T).IsQuasicoherent := NyllIsInvertible.isQuasicoherent_tensorPow N hL d
+  have : (N ⊗ T).IsFiniteType := NyllIsInvertible.isFiniteType_tensorPow N hL d
   let ψ : M ⊗ T ⟶ N ⊗ T := φ ▷ T
   have hψ (k : ℕ) : ψ ≫ levelPullbackUnit f I (N ⊗ T) k = 0 := by
     rw [← levelPullbackUnit_tensor_comparison f I N T k, ← Category.assoc]

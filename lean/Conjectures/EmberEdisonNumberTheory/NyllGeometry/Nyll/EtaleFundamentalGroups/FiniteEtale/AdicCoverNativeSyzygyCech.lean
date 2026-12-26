@@ -42,29 +42,29 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}} [IsLocallyNoetherian X]
   (f : X ⟶ Spec (.of A)) [IsSeparated f] (I : Ideal A)
   (V : MorphismProperty.Over
     ((@IsFinite : MorphismProperty Scheme.{u}) ⊓ @Etale) ⊤ (level f I 0))
-  (L : X.Modules) (d : ℕ) [(L.tensorPow d).IsQuasicoherent]
+  (L : X.Modules) (d : ℕ) [(L.nyllTensorPow d).IsQuasicoherent]
   (K : Type u) [Finite K]
   (α : ∀ n : ℕ, (show X.Modules from SheafOfModules.free K) ⟶
-    moduleSheaf f I V n ⊗ L.tensorPow d)
-  (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.tensorPow d) = α n)
-  (hL : IsInvertible L) (hgen : ∀ n : ℕ, Epi (α n))
+    moduleSheaf f I V n ⊗ L.nyllTensorPow d)
+  (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.nyllTensorPow d) = α n)
+  (hL : NyllIsInvertible L) (hgen : ∀ n : ℕ, Epi (α n))
   (N : X.Modules) [N.IsQuasicoherent] (C : X.OrderedAffineCover)
-  (t : ∀ (r : ℕ) (s : C.Idx r), Γ(L.tensorPow d, C.inter s))
+  (t : ∀ (r : ℕ) (s : C.Idx r), Γ(L.nyllTensorPow d, C.inter s))
   (ht : ∀ (r : ℕ) (s : C.Idx r), IsFrameOn (t r s) (C.inter s))
 
 include hL hgen t ht in
 /-- The actual ideal-tensor Čech vanishing implies vanishing for the
 original native syzygy-transition kernel with the same coefficients. -/
 theorem nativeSyzygyTensorHSucc_subsingleton_of_idealTensor (a k : ℕ) :
-    let M : ℕ → X.Modules := fun b => levelPresentationKernel f I V (L.tensorPow d)
+    let M : ℕ → X.Modules := fun b => levelPresentationKernel f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) b (α b)
     let q : ∀ b : ℕ, M (b + 1) ⟶ M b := fun b =>
-      levelPresentationKernelTransition f I V (L.tensorPow d)
+      levelPresentationKernelTransition f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) α hα b
     Subsingleton ((ReesTensor.idealTensorPresheaf f I (M 0 ⊗ N) (a + 1)).HSucc C k) →
       Subsingleton ((toOModulePresheaf f (kernel (q a) ⊗ N)).HSucc C k) := by
   intro M q hvan
-  have : (kernel (q a)).IsQuasicoherent := isQuasicoherent_kernel (q a)
+  have : (kernel (q a)).IsQuasicoherent := nyllIsQuasicoherent_kernel (q a)
   let F := ReesTensor.idealTensorPresheaf f I (M 0 ⊗ N) (a + 1)
   let G := toOModulePresheaf f (kernel (q a) ⊗ N)
   have hex (r : ℕ) (s : C.Idx r) :

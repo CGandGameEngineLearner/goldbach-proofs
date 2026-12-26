@@ -53,7 +53,7 @@ theorem isIso_pullback_map_unit_of_isClosedImmersion [IsClosedImmersion f]
     IsIso ((pullback f).map ((pullbackPushforwardAdjunction f).unit.app M)) := by
   let adj : pullback f ⊣ pushforward f := pullbackPushforwardAdjunction f
   let N : X.Modules := (pullback f).obj M
-  have : N.IsQuasicoherent := isQuasicoherent_pullback f M
+  have : N.IsQuasicoherent := nyllIsQuasicoherent_pullback f M
   let ε : (pullback f).obj ((pushforward f).obj N) ⟶ N := adj.counit.app N
   have : IsIso ε := isIso_pullbackCounit_of_isClosedImmersion f N
   have h : (pullback f).map (adj.unit.app M) ≫ ε = 𝟙 N :=

@@ -253,15 +253,15 @@ open _root_.AlgebraicGeometry
 open AlgebraicGeometry.Scheme.Modules in
 theorem _root_.AlgebraicGeometry.Scheme.Modules.tensorPowSection_smul {X :
   AlgebraicGeometry.Scheme.{u}} {L : X.Modules} {U : X.Opens} (g : Γ(X, U)) (s : Γ(L, U)) (n : ℕ) :
-    AlgebraicGeometry.Scheme.Modules.tensorPowSection (g • s) n =
-      g ^ n • AlgebraicGeometry.Scheme.Modules.tensorPowSection s n := by
+    AlgebraicGeometry.Scheme.Modules.nyllTensorPowSection (g • s) n =
+      g ^ n • AlgebraicGeometry.Scheme.Modules.nyllTensorPowSection s n := by
   induction n with
   | zero =>
     change unitSection U = (g ^ 0 : Γ(X, U)) • unitSection U
     rw [pow_zero]
     exact (one_smul Γ(X, U) (unitSection U)).symm
   | succ n ih =>
-    rw [tensorPowSection_succ, tensorPowSection_succ, ih, tensorSections_smul_left,
+    rw [nyllTensorPowSection_succ, nyllTensorPowSection_succ, ih, tensorSections_smul_left,
       tensorSections_smul_right,
       smul_smul, ← pow_succ]
     rfl
@@ -270,8 +270,8 @@ open AlgebraicGeometry.Scheme.Modules in
 /-- Compatibility with the former alternate monoidal presentation. -/
 theorem _root_.AlgebraicGeometry.Scheme.Modules.tensorPowSection_smul_monoidalV2 {X :
   AlgebraicGeometry.Scheme.{u}} {L : X.Modules} {U : X.Opens} (g : Γ(X, U)) (s : Γ(L, U)) (n : ℕ) :
-    AlgebraicGeometry.Scheme.Modules.tensorPowSection (g • s) n =
-      g ^ n • AlgebraicGeometry.Scheme.Modules.tensorPowSection s n := by
+    AlgebraicGeometry.Scheme.Modules.nyllTensorPowSection (g • s) n =
+      g ^ n • AlgebraicGeometry.Scheme.Modules.nyllTensorPowSection s n := by
   exact AlgebraicGeometry.Scheme.Modules.tensorPowSection_smul g s n
 
 end AlgebraicCurves.Geometry.Sheaves.Proofs.Scheme_Modules_tensorPowSection_smul

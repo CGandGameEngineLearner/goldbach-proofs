@@ -27,27 +27,27 @@ universe u
 
 /-- The canonical action of the base-changed coefficient algebra on the
 base-changed model, through the actual tensor map of its structure map. -/
-abbrev baseChangeAlgebra
+abbrev nyllBaseChangeAlgebra
     (R S B M : Type u) [CommRing R] [CommRing S] [CommRing B] [CommRing M]
     [Algebra R S] [Algebra R B] [Algebra R M] [Algebra B M]
     [IsScalarTower R B M] : Algebra (S ⊗[R] B) (S ⊗[R] M) :=
   (map (AlgHom.id S S) (IsScalarTower.toAlgHom R B M)).toRingHom.toAlgebra
 
-theorem baseChangeAlgebra_isScalarTower
+theorem nyllBaseChangeAlgebra_isScalarTower
     (R S B M : Type u) [CommRing R] [CommRing S] [CommRing B] [CommRing M]
     [Algebra R S] [Algebra R B] [Algebra R M] [Algebra B M]
     [IsScalarTower R B M] :
-    let : Algebra (S ⊗[R] B) (S ⊗[R] M) := baseChangeAlgebra R S B M;
+    let : Algebra (S ⊗[R] B) (S ⊗[R] M) := nyllBaseChangeAlgebra R S B M;
     IsScalarTower S (S ⊗[R] B) (S ⊗[R] M) := by
   intro tensorAlgebra
   exact IsScalarTower.of_algebraMap_eq'
     (map (AlgHom.id S S) (IsScalarTower.toAlgHom R B M)).comp_algebraMap.symm
 
-theorem baseChangeAlgebra_algebraMap_tmul
+theorem nyllBaseChangeAlgebra_algebraMap_tmul
     (R S B M : Type u) [CommRing R] [CommRing S] [CommRing B] [CommRing M]
     [Algebra R S] [Algebra R B] [Algebra R M] [Algebra B M]
     [IsScalarTower R B M] (s : S) (b : B) :
-    let : Algebra (S ⊗[R] B) (S ⊗[R] M) := baseChangeAlgebra R S B M;
+    let : Algebra (S ⊗[R] B) (S ⊗[R] M) := nyllBaseChangeAlgebra R S B M;
     algebraMap (S ⊗[R] B) (S ⊗[R] M) (s ⊗ₜ[R] b) =
       s ⊗ₜ[R] algebraMap B M b := by
   intro tensorAlgebra
@@ -113,7 +113,7 @@ theorem nonempty_product_baseChange_model
         ((D i ⊗[R] S) ⊗[S] A)) :
     let : Algebra (S ⊗[R] (∀ i : ι, D i))
         (S ⊗[R] (∀ i : ι, Fin (n i) → D i)) :=
-      baseChangeAlgebra R S (∀ i : ι, D i) (∀ i : ι, Fin (n i) → D i);
+      nyllBaseChangeAlgebra R S (∀ i : ι, D i) (∀ i : ι, Fin (n i) → D i);
     Nonempty ((S ⊗[R] (∀ i : ι, Fin (n i) → D i)) ≃ₐ[S ⊗[R] (∀ i : ι, D i)]
       ((S ⊗[R] (∀ i : ι, D i)) ⊗[S] A)) := by
   classical
@@ -122,7 +122,7 @@ theorem nonempty_product_baseChange_model
   let M := ∀ i : ι, Fin (n i) → D i
   let E := S ⊗[R] B
   let U := S ⊗[R] M
-  let : Algebra E U := baseChangeAlgebra R S B M
+  let : Algebra E U := nyllBaseChangeAlgebra R S B M
   let (i : ι) : Algebra S (D i ⊗[R] S) := rightAlgebra
   let localE (i : ι) :
       (S ⊗[R] (Fin (n i) → D i)) ≃ₐ[S] ((S ⊗[R] D i) ⊗[S] A) :=
@@ -171,7 +171,7 @@ theorem nonempty_product_baseChange_model
   induction c using TensorProduct.inductionOn with
   | add c₁ c₂ hc₁ hc₂ => simp only [map_add, hc₁, hc₂]
   | tmul s b =>
-      rw [baseChangeAlgebra_algebraMap_tmul]
+      rw [nyllBaseChangeAlgebra_algebraMap_tmul]
       apply toProduct.injective
       change toProduct (toProduct.symm
         (fromLocal (s ⊗ₜ[R] algebraMap B M b))) =

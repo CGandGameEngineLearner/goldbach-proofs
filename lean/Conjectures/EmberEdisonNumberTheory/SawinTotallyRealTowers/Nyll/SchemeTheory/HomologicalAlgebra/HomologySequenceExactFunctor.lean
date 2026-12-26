@@ -6,6 +6,7 @@ Authors: Naganori Yamaguchi (assisted by OpenAI Codex)
 
 module
 
+public import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.Mathlib.Algebra.Homology.SingleHomology
 public import Mathlib.Algebra.Homology.HomologySequence
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
@@ -36,21 +37,6 @@ variable [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 theorem pOpcycles_mapOpcyclesIso_hom :
     (S.map F).pOpcycles ≫ (S.mapOpcyclesIso F).hom = F.map S.pOpcycles :=
   (S.rightHomologyData.map F).pOpcycles_comp_opcyclesIso_hom
-
-/-- The existing homology comparison retains the original projection of cycles. -/
-theorem homologyπ_mapHomologyIso_hom :
-    (S.map F).homologyπ ≫ (S.mapHomologyIso F).hom =
-      (S.mapCyclesIso F).hom ≫ F.map S.homologyπ := by
-  let h := S.leftHomologyData
-  let eH : (S.map F).homology ≅ F.obj h.H := (h.map F).homologyIso
-  let eK : (S.map F).cycles ≅ F.obj h.K := (h.map F).cyclesIso
-  have hπ : (S.map F).homologyπ ≫ eH.hom = eK.hom ≫ F.map h.π :=
-    (h.map F).homologyπ_comp_homologyIso_hom
-  rw [h.mapHomologyIso_eq F, h.mapCyclesIso_eq F]
-  change (S.map F).homologyπ ≫ (eH.hom ≫ F.map h.homologyIso.inv) =
-    (eK.hom ≫ F.map h.cyclesIso.inv) ≫ F.map S.homologyπ
-  rw [← assoc, hπ, assoc, assoc]
-  rw [← F.map_comp, h.π_comp_homologyIso_inv, F.map_comp]
 
 /-- The existing homology comparison retains the original inclusion into opcycles. -/
 theorem mapHomologyIso_hom_homologyι :
@@ -152,7 +138,7 @@ theorem map_δ_eq (i j : ι) (hij : c.Rel i j) :
     HomologicalComplex.map_opcyclesToCycles F S.X₂ i j
   have hπ : T.X₁.homologyπ j ≫ eH₁.hom =
       eC₁.hom ≫ F.map (S.X₁.homologyπ j) :=
-    (S.X₁.sc j).homologyπ_mapHomologyIso_hom F
+    ShortComplex.homologyπ_mapHomologyIso_hom F (S.X₁.sc j)
   have h₂ : (F.map p ≫ eO₂.inv) ≫ HomologicalComplex.opcyclesMap T.g i =
       (F.map q ≫ eH₃.inv) ≫ T.X₃.homologyι i := by
     apply (cancel_mono eO₃.hom).1

@@ -34,7 +34,7 @@ variable [IsAffine S] [IsAffine T] [QuasiCompact f] [QuasiSeparated f] [Flat g]
 
 /-- The actual maps on global sections form a pushout after flat affine
 base change of a qcqs morphism. -/
-theorem isPushout_appTop_of_flat :
+theorem nyllIsPushout_appTop_of_flat :
     IsPushout f.appTop g.appTop (pullback.fst f g).appTop
       (pullback.snd f g).appTop := by
   have hX : IsCompact (⊤ : X.Opens).1 :=
@@ -67,7 +67,7 @@ theorem isPullback_toSpecΓ_of_flat :
       (Spec.map (pullback.fst f g).appTop) X.toSpecΓ := by
   have hSpec := isPullback_SpecMap_of_isPushout f.appTop g.appTop
     (pullback.fst f g).appTop (pullback.snd f g).appTop
-    (isPushout_appTop_of_flat f g)
+    (nyllIsPushout_appTop_of_flat f g)
   have hOuter : IsPullback
       ((pullback f g).toSpecΓ ≫ Spec.map (pullback.snd f g).appTop)
       (pullback.fst f g) (Spec.map g.appTop) (X.toSpecΓ ≫ Spec.map f.appTop) := by

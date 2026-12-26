@@ -48,7 +48,7 @@ variable {X : Scheme.{u}} [IsIntegral X] {M N : X.Modules}
 /-- The actual module isomorphism changes the original quotient H⁰
 class by the image of its original global rational multiplier. -/
 theorem invertibleModuleGenericUnitH0_iso
-    (hM : IsInvertible M) (hN : IsInvertible N) (e : M ≅ N) :
+    (hM : NyllIsInvertible M) (hN : NyllIsInvertible N) (e : M ≅ N) :
     ∃ a : Additive X.functionFieldˣ,
       let m : Sheaf.H.{u} (etaleGenericUnitQuotient X) 0 :=
         Sheaf.H.map (etaleGenericUnitShortComplex X).g 0
@@ -113,7 +113,7 @@ theorem genericPointUnitH0_boundary_zero (a : Additive X.functionFieldˣ) :
         hS.comp_extClass).trans (Ext.comp_zero b S.X₁ 1 1 (zero_add 1)))
 
 /-- The actual native H¹(Gm) class of the original line bundle. -/
-def invertibleModuleMultiplicativeGroupH1 (hM : IsInvertible M) :
+def invertibleModuleMultiplicativeGroupH1 (hM : NyllIsInvertible M) :
     Sheaf.H.{u} (etaleMultiplicativeGroupSheaf X) 1 :=
   -Sheaf.H.δ (etaleGenericUnitShortComplex_shortExact X) 0 1 rfl
     (invertibleModuleGenericUnitH0 hM)
@@ -121,7 +121,7 @@ def invertibleModuleMultiplicativeGroupH1 (hM : IsInvertible M) :
 /-- Actual isomorphic line bundles have the same original native
 H¹(Gm) class. -/
 theorem invertibleModuleMultiplicativeGroupH1_iso
-    (hM : IsInvertible M) (hN : IsInvertible N) (e : M ≅ N) :
+    (hM : NyllIsInvertible M) (hN : NyllIsInvertible N) (e : M ≅ N) :
     invertibleModuleMultiplicativeGroupH1 hM =
       invertibleModuleMultiplicativeGroupH1 hN := by
   obtain ⟨a, ha⟩ := invertibleModuleGenericUnitH0_iso hM hN e
@@ -142,7 +142,7 @@ theorem invertibleModuleMultiplicativeGroupH1_iso
 
 /-- The original Kummer boundary of the actual native line-bundle
 class, with the original roots-of-unity coefficient sheaf. -/
-def invertibleModuleCycleClass (hM : IsInvertible M) {n : ℕ}
+def invertibleModuleCycleClass (hM : NyllIsInvertible M) {n : ℕ}
     (hn : 0 < n) (hnX : IsUnit (n : Γ(X, ⊤))) :
     Sheaf.H.{u} (etaleRootsOfUnitySheaf X n) 2 :=
   Sheaf.H.δ (etaleKummerComplex_shortExact X hn hnX) 1 2 rfl
@@ -151,7 +151,7 @@ def invertibleModuleCycleClass (hM : IsInvertible M) {n : ℕ}
 /-- Actual line-bundle isomorphisms preserve the original Kummer
 degree-two class. -/
 theorem invertibleModuleCycleClass_iso
-    (hM : IsInvertible M) (hN : IsInvertible N) (e : M ≅ N) {n : ℕ}
+    (hM : NyllIsInvertible M) (hN : NyllIsInvertible N) (e : M ≅ N) {n : ℕ}
     (hn : 0 < n) (hnX : IsUnit (n : Γ(X, ⊤))) :
     invertibleModuleCycleClass hM hn hnX = invertibleModuleCycleClass hN hn hnX :=
   congrArg (Sheaf.H.δ (etaleKummerComplex_shortExact X hn hnX) 1 2 rfl)
@@ -160,7 +160,7 @@ theorem invertibleModuleCycleClass_iso
 /-- An actual global frame makes the original quotient representative
 the image of its single original rational value. -/
 theorem invertibleModuleGenericUnitH0_of_globalFrame
-    (hM : IsInvertible M) (s : Γ(M, ⊤)) (hs : IsFrameOn s ⊤) :
+    (hM : NyllIsInvertible M) (s : Γ(M, ⊤)) (hs : IsFrameOn s ⊤) :
     let : Nonempty (⊤ : X.Opens) := ⟨⟨genericPoint X, trivial⟩⟩
     invertibleModuleGenericUnitH0 hM =
       Sheaf.H.map (etaleGenericUnitShortComplex X).g 0
@@ -177,7 +177,7 @@ theorem invertibleModuleGenericUnitH0_of_globalFrame
 /-- The original native class vanishes for an actual globally framed
 line bundle. -/
 theorem invertibleModuleMultiplicativeGroupH1_of_globalFrame
-    (hM : IsInvertible M) (s : Γ(M, ⊤)) (hs : IsFrameOn s ⊤) :
+    (hM : NyllIsInvertible M) (s : Γ(M, ⊤)) (hs : IsFrameOn s ⊤) :
     invertibleModuleMultiplicativeGroupH1 hM = 0 := by
   let : Nonempty (⊤ : X.Opens) := ⟨⟨genericPoint X, trivial⟩⟩
   let δ : Sheaf.H.{u} (etaleGenericUnitQuotient X) 0 →+

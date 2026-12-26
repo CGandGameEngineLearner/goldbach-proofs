@@ -151,7 +151,7 @@ structure RigidifiedLineBundle {C : Scheme.{u}} (c : C ⟶ Spec (CommRingCat.of 
   /-- The underlying sheaf of modules on the base changed family. -/
   L : (pullback c t).Modules
   /-- The underlying module is locally free of rank one. -/
-  isInvertible : Scheme.Modules.IsInvertible L
+  isInvertible : Scheme.Modules.NyllIsInvertible L
   /-- The pullback along the chosen section is isomorphic to the unit module. -/
   rigidified : Nonempty ((Scheme.Modules.pullback (rigSection c t ε)).obj L ≅
     SheafOfModules.unit T.ringCatSheaf)

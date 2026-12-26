@@ -95,12 +95,12 @@ def sheafifyUnitIso : (sheafifyFunctor 𝒪 h𝒪).obj (𝟙_ (PMod 𝒪)) ≅
     (unit (ringSheaf 𝒪 h𝒪) : SheafOfModules.{u} (ringSheaf 𝒪 h𝒪)) :=
   sheafifyCounitIso 𝒪 h𝒪 (unit (ringSheaf 𝒪 h𝒪))
 
-instance monoidalCategory : MonoidalCategory (SheafOfModules.{u} (ringSheaf 𝒪 h𝒪)) :=
+instance nyllMonoidalCategory : MonoidalCategory (SheafOfModules.{u} (ringSheaf 𝒪 h𝒪)) :=
   letI := presheafW_isMonoidal 𝒪 h𝒪
   inferInstanceAs (MonoidalCategory
     (LocalizedMonoidal (L := sheafifyFunctor 𝒪 h𝒪) (W := presheafW J 𝒪) (sheafifyUnitIso 𝒪 h𝒪)))
 
-instance symmetricCategory : SymmetricCategory (SheafOfModules.{u} (ringSheaf 𝒪 h𝒪)) :=
+instance nyllSymmetricCategory : SymmetricCategory (SheafOfModules.{u} (ringSheaf 𝒪 h𝒪)) :=
   letI := presheafW_isMonoidal 𝒪 h𝒪
   inferInstanceAs (SymmetricCategory
     (LocalizedMonoidal (L := sheafifyFunctor 𝒪 h𝒪) (W := presheafW J 𝒪) (sheafifyUnitIso 𝒪 h𝒪)))
@@ -113,7 +113,7 @@ instance sheafifyFunctor_monoidal : (sheafifyFunctor 𝒪 h𝒪).Monoidal :=
 omit [J.HasSheafCompose (forget₂ RingCat AddCommGrpCat)] in
 @[simp] theorem tensorUnit_eq : 𝟙_ (SheafOfModules.{u} (ringSheaf 𝒪 h𝒪)) = unit _ := rfl
 
-instance monoidalClosed : MonoidalClosed (SheafOfModules.{u} (ringSheaf 𝒪 h𝒪)) :=
+instance nyllMonoidalClosed : MonoidalClosed (SheafOfModules.{u} (ringSheaf 𝒪 h𝒪)) :=
   Monoidal.Reflective.monoidalClosed (sheafifyAdj 𝒪 h𝒪)
 
 /-- The comparison between the sheafified presheaf tensor product and the tensor product of module
@@ -140,13 +140,13 @@ instance Scheme.PresheafOfModules.monoidalClosed : MonoidalClosed X.PresheafOfMo
     RingCat)))
 
 instance Scheme.Modules.monoidalCategory : MonoidalCategory X.Modules :=
-  SheafOfModules.monoidalCategory (J := Opens.grothendieckTopology X)
+  SheafOfModules.nyllMonoidalCategory (J := Opens.grothendieckTopology X)
     X.sheaf.obj X.ringCatSheaf.property
 instance Scheme.Modules.symmetricCategory : SymmetricCategory X.Modules :=
-  SheafOfModules.symmetricCategory (J := Opens.grothendieckTopology X)
+  SheafOfModules.nyllSymmetricCategory (J := Opens.grothendieckTopology X)
     X.sheaf.obj X.ringCatSheaf.property
 instance Scheme.Modules.monoidalClosed : MonoidalClosed X.Modules :=
-  SheafOfModules.monoidalClosed (J := Opens.grothendieckTopology X)
+  SheafOfModules.nyllMonoidalClosed (J := Opens.grothendieckTopology X)
     X.sheaf.obj X.ringCatSheaf.property
 
 variable {X}
@@ -155,7 +155,7 @@ variable {X}
 abbrev Scheme.Modules.tensor (L M : X.Modules) : X.Modules := L ⊗ M
 
 /-- The internal Hom from a sheaf of modules to the tensor unit. -/
-abbrev Scheme.Modules.dual (L : X.Modules) : X.Modules := (ihom L).obj (𝟙_ X.Modules)
+abbrev Scheme.Modules.nyllDual (L : X.Modules) : X.Modules := (ihom L).obj (𝟙_ X.Modules)
 
 @[simp] theorem Scheme.Modules.tensorUnit_eq :
     𝟙_ X.Modules = SheafOfModules.unit X.ringCatSheaf := rfl

@@ -44,7 +44,7 @@ theorem isQuasicoherent_kernel_native {X : Scheme.{u}}
   let f' : E.inverse.obj M ⟶ E.inverse.obj N := E.inverse.map f
   have : (E.inverse.obj M).IsQuasicoherent := inferInstanceAs M.IsQuasicoherent
   have : (E.inverse.obj N).IsQuasicoherent := inferInstanceAs N.IsQuasicoherent
-  have h : (kernel f').IsQuasicoherent := Scheme.Modules.isQuasicoherent_kernel f'
+  have h : (kernel f').IsQuasicoherent := Scheme.Modules.nyllIsQuasicoherent_kernel f'
   let e : E.functor.obj (kernel f') ≅ kernel f := PreservesKernel.iso E.functor f'
   exact (isQuasicoherent X.ringCatSheaf).prop_of_iso e h
 
@@ -58,7 +58,7 @@ theorem isQuasicoherent_cokernel_native {X : Scheme.{u}}
   let f' : E.inverse.obj M ⟶ E.inverse.obj N := E.inverse.map f
   have : (E.inverse.obj M).IsQuasicoherent := inferInstanceAs M.IsQuasicoherent
   have : (E.inverse.obj N).IsQuasicoherent := inferInstanceAs N.IsQuasicoherent
-  have h : (cokernel f').IsQuasicoherent := Scheme.Modules.isQuasicoherent_cokernel f'
+  have h : (cokernel f').IsQuasicoherent := Scheme.Modules.nyllIsQuasicoherent_cokernel f'
   let e : E.functor.obj (cokernel f') ≅ cokernel f := PreservesCokernel.iso E.functor f'
   exact (isQuasicoherent X.ringCatSheaf).prop_of_iso e h
 

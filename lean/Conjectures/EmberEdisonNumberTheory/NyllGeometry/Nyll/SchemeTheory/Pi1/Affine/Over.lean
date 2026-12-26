@@ -49,7 +49,7 @@ variable {C : Type*} [Category C] (P Q : MorphismProperty C) [Q.IsMultiplicative
   [P.IsStableUnderBaseChange] [Q.IsStableUnderBaseChange]
 
 /-- Pullback along the identity is naturally isomorphic to the identity on the relative category. -/
-def MorphismProperty.Over.pullbackId [HasPullbacks C] (X : C) :
+def MorphismProperty.Over.nyllPullbackId [HasPullbacks C] (X : C) :
     MorphismProperty.Over.pullback P Q (𝟙 X) ≅ 𝟭 _ :=
   NatIso.ofComponents
     (fun A ↦ MorphismProperty.Over.isoMk
@@ -68,12 +68,12 @@ def MorphismProperty.Over.pullbackIso [HasPullbacks C] {X Y : C} (e : X ≅ Y) :
   Equivalence.mk
     (MorphismProperty.Over.pullback P Q e.inv)
     (MorphismProperty.Over.pullback P Q e.hom)
-    ((MorphismProperty.Over.pullbackId P Q _).symm ≪≫
+    ((MorphismProperty.Over.nyllPullbackId P Q _).symm ≪≫
       MorphismProperty.Over.pullbackCongr e.hom_inv_id.symm ≪≫
       MorphismProperty.Over.pullbackComp e.hom e.inv)
     ((MorphismProperty.Over.pullbackComp e.inv e.hom).symm ≪≫
       MorphismProperty.Over.pullbackCongr e.inv_hom_id ≪≫
-      (MorphismProperty.Over.pullbackId P Q _))
+      (MorphismProperty.Over.nyllPullbackId P Q _))
 
 end CategoryTheory
 

@@ -46,7 +46,7 @@ noncomputable def restrictPushforwardOpensIso :
     (fun _ => Subsingleton.elim _ _)
 /-- Restriction to an open subscheme commutes with the actual direct image.
 The ring-map comparison is proved from `morphismRestrict_app'`. -/
-noncomputable def pushforwardRestrictIso :
+noncomputable def nyllPushforwardRestrictIso :
     restrictFunctor (g ⁻¹ᵁ W).ι ⋙ pushforward (g ∣_ W) ≅ pushforward g ⋙ restrictFunctor W.ι :=
   let : Functor.IsContinuous
       (Opens.map (g ∣_ W).base ⋙ (g ⁻¹ᵁ W).ι.opensFunctor)
@@ -112,7 +112,7 @@ noncomputable def pushforwardRestrictIso :
       (Eq.trans hcomponent hβd.symm))
 
 lemma pushforwardRestrictIso_hom_app_app (M : X.Modules) (U : W.toScheme.Opens) :
-    ((pushforwardRestrictIso g W).hom.app M).app U =
+    ((nyllPushforwardRestrictIso g W).hom.app M).app U =
       M.presheaf.map (eqToHom (image_morphismRestrict_preimage g W U).symm).op := by
   rfl
 

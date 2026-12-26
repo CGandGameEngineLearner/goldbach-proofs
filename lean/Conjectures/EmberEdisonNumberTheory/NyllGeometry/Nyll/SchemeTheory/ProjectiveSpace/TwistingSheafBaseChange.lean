@@ -94,8 +94,8 @@ theorem twistingSheafBaseChangeIso_hom_coordinate (i : Fin (n + 1)) :
 
 /-- Coefficient change commutes with every nonnegative twisting power. -/
 def twistingPowerBaseChangeIso (d : ℕ) :
-    ((Scheme.Modules.pullback (map R A n)).obj ((twistingSheaf R n).tensorPow d)) ≅
-      (twistingSheaf A n).tensorPow d :=
+    ((Scheme.Modules.pullback (map R A n)).obj ((twistingSheaf R n).nyllTensorPow d)) ≅
+      (twistingSheaf A n).nyllTensorPow d :=
   pullbackTensorPowIso (map R A n) (twistingSheaf R n) d ≪≫
     tensorPowMapIso (twistingSheafBaseChangeIso R A n) d
 

@@ -59,7 +59,7 @@ def transitionKernelSheaf (n : ℕ) : X.Modules :=
 
 instance transitionKernelSheaf_isQuasicoherent (n : ℕ) :
     (transitionKernelSheaf f I V n).IsQuasicoherent :=
-  Scheme.Modules.isQuasicoherent_kernel (moduleTransition f I V n)
+  Scheme.Modules.nyllIsQuasicoherent_kernel (moduleTransition f I V n)
 
 /-- Affine lifting of the actual cover sections makes every original
 transition an epimorphism of module sheaves. -/

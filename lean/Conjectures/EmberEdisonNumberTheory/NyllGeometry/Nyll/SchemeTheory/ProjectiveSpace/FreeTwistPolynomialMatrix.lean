@@ -68,8 +68,8 @@ is the source generator, and the second index is the target coordinate. -/
 def freeTwistPolynomialMatrixEquiv :
     ((show (X).Modules from SheafOfModules.free I) ⟶
       (show (X).Modules from SheafOfModules.free J) ⊗
-        (twistingSheaf R n).tensorPow d) ≃ (I → J → 𝒜 d) := by
-  let L : (X).Modules := (twistingSheaf R n).tensorPow d
+        (twistingSheaf R n).nyllTensorPow d) ≃ (I → J → 𝒜 d) := by
+  let L : (X).Modules := (twistingSheaf R n).nyllTensorPow d
   let T : (X).Modules := (show (X).Modules from SheafOfModules.free J) ⊗ L
   let e : Γ(T, ⊤) ≃ (J → 𝒜 d) :=
     (finiteFreeTensorSectionsEquiv J ⊤ (π R n) L).toEquiv.trans
@@ -82,10 +82,10 @@ by the actual finite-free coordinate map and polynomial recovery. -/
 theorem freeTwistPolynomialMatrixEquiv_apply
     (φ : (show (X).Modules from SheafOfModules.free I) ⟶
       (show (X).Modules from SheafOfModules.free J) ⊗
-        (twistingSheaf R n).tensorPow d) (i : I) (j : J) :
+        (twistingSheaf R n).nyllTensorPow d) (i : I) (j : J) :
     freeTwistPolynomialMatrixEquiv R n I J d φ i j =
       (polynomialTwistingSectionLinearEquiv R n d).symm
-        (finiteFreeTensorSectionsEquiv J ⊤ (π R n) ((twistingSheaf R n).tensorPow d)
+        (finiteFreeTensorSectionsEquiv J ⊤ (π R n) ((twistingSheaf R n).nyllTensorPow d)
           (φ.app ⊤ ((SheafOfModules.freeSection (R := (X).ringCatSheaf) i).val (op ⊤)))
             j) := rfl
 
@@ -94,7 +94,7 @@ polynomial matrix. -/
 def polynomialMatrixHom (m : I → J → 𝒜 d) :
     (show (X).Modules from SheafOfModules.free I) ⟶
       (show (X).Modules from SheafOfModules.free J) ⊗
-        (twistingSheaf R n).tensorPow d :=
+        (twistingSheaf R n).nyllTensorPow d :=
   (freeTwistPolynomialMatrixEquiv R n I J d).symm m
 
 /-- Extracting the polynomial matrix of the constructed morphism
@@ -108,19 +108,19 @@ original native sheaf morphism. -/
 theorem polynomialMatrixHom_of_hom
     (φ : (show (X).Modules from SheafOfModules.free I) ⟶
       (show (X).Modules from SheafOfModules.free J) ⊗
-        (twistingSheaf R n).tensorPow d) :
+        (twistingSheaf R n).nyllTensorPow d) :
     polynomialMatrixHom R n I J d (freeTwistPolynomialMatrixEquiv R n I J d φ) = φ :=
   (freeTwistPolynomialMatrixEquiv R n I J d).symm_apply_apply φ
 
 /-- Each actual free generator is sent to the tuple of original
 polynomial sections specified by its matrix column. -/
 theorem polynomialMatrixHom_generator (m : I → J → 𝒜 d) (i : I) (j : J) :
-    finiteFreeTensorSectionsEquiv J ⊤ (π R n) ((twistingSheaf R n).tensorPow d)
+    finiteFreeTensorSectionsEquiv J ⊤ (π R n) ((twistingSheaf R n).nyllTensorPow d)
         ((polynomialMatrixHom R n I J d m).app ⊤
           ((SheafOfModules.freeSection (R := (X).ringCatSheaf) i).val (op ⊤))) j =
       polynomialTwistingSection R n d (m i j) := by
   let e := polynomialTwistingSectionLinearEquiv R n d
-  let z := finiteFreeTensorSectionsEquiv J ⊤ (π R n) ((twistingSheaf R n).tensorPow d)
+  let z := finiteFreeTensorSectionsEquiv J ⊤ (π R n) ((twistingSheaf R n).nyllTensorPow d)
     ((polynomialMatrixHom R n I J d m).app ⊤
       ((SheafOfModules.freeSection (R := (X).ringCatSheaf) i).val (op ⊤))) j
   have h : e.symm z = m i j :=
@@ -140,7 +140,7 @@ theorem exists_homogeneous_polynomial_matrix_presentation [IsNoetherianRing R]
     ∃ a b : ℕ, ∃ I J : Type u, ∃ _ : Finite I, ∃ hJ : Finite J,
       ∃ m : I → J → 𝒜 b,
         Nonempty (cokernel (polynomialMatrixHom R n I J (hJ := hJ) b m) ≅
-          F ⊗ (twistingSheaf R n).tensorPow (a + b)) := by
+          F ⊗ (twistingSheaf R n).nyllTensorPow (a + b)) := by
   obtain ⟨a, b, I, J, hI, hJ, φ, e⟩ := exists_twisting_finite_cokernel_presentation R n F
   have : Finite J := hJ
   refine ⟨a, b, I, J, hI, hJ, freeTwistPolynomialMatrixEquiv R n I J b φ, ?_⟩

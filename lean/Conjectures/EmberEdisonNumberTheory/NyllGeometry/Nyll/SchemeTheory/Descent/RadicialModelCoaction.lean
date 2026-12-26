@@ -36,9 +36,9 @@ variable [IsScalarTower R B M]
 
 private theorem scalarTensorIso_counit :
     let : Algebra (S ⊗[R] B) (S ⊗[R] M) :=
-      Algebra.TensorProduct.baseChangeAlgebra R S B M;
+      Algebra.TensorProduct.nyllBaseChangeAlgebra R S B M;
     let : IsScalarTower S (S ⊗[R] B) (S ⊗[R] M) :=
-      Algebra.TensorProduct.baseChangeAlgebra_isScalarTower R S B M;
+      Algebra.TensorProduct.nyllBaseChangeAlgebra_isScalarTower R S B M;
     ∀ z : (S ⊗[R] B) ⊗[S] (S ⊗[R] M),
       Algebra.TensorProduct.map (.id S S)
           ((tensorTargetDiagonal R B M).restrictScalars R)
@@ -70,9 +70,9 @@ theorem exists_coaction_of_radicial_model
     [UniversallyInjective (Spec.map (CommRingCat.ofHom (algebraMap R S)))]
     [Surjective (Spec.map (CommRingCat.ofHom (algebraMap R S)))] :
     let : Algebra (S ⊗[R] B) (S ⊗[R] M) :=
-      Algebra.TensorProduct.baseChangeAlgebra R S B M;
+      Algebra.TensorProduct.nyllBaseChangeAlgebra R S B M;
     let : IsScalarTower S (S ⊗[R] B) (S ⊗[R] M) :=
-      Algebra.TensorProduct.baseChangeAlgebra_isScalarTower R S B M;
+      Algebra.TensorProduct.nyllBaseChangeAlgebra_isScalarTower R S B M;
     ∀ e : (S ⊗[R] M) ≃ₐ[S ⊗[R] B] (S ⊗[R] B) ⊗[S] A,
       ∃ ρ : M →ₐ[B] B ⊗[R] M,
         (∀ m : M, tensorTargetDiagonal R B M (ρ m) = m) ∧

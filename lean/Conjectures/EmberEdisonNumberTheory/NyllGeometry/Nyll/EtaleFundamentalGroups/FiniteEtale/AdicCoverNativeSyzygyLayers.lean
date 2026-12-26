@@ -78,22 +78,22 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}} [IsLocallyNoetherian X]
   (f : X ⟶ Spec (.of A)) (I : Ideal A)
   (V : MorphismProperty.Over
     ((@IsFinite : MorphismProperty Scheme.{u}) ⊓ @Etale) ⊤ (level f I 0))
-  (L : X.Modules) (d : ℕ) [(L.tensorPow d).IsQuasicoherent]
+  (L : X.Modules) (d : ℕ) [(L.nyllTensorPow d).IsQuasicoherent]
   (K : Type u) [Finite K]
   (α : ∀ n : ℕ, (show X.Modules from SheafOfModules.free K) ⟶
-    moduleSheaf f I V n ⊗ L.tensorPow d)
-  (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.tensorPow d) = α n)
-  (hL : IsInvertible L) (hgen : ∀ n : ℕ, Epi (α n))
-  (U : X.affineOpens) (t : Γ(L.tensorPow d, U)) (ht : IsFrameOn t (U : X.Opens))
+    moduleSheaf f I V n ⊗ L.nyllTensorPow d)
+  (hα : ∀ n : ℕ, α (n + 1) ≫ (moduleTransition f I V n ▷ L.nyllTensorPow d) = α n)
+  (hL : NyllIsInvertible L) (hgen : ∀ n : ℕ, Epi (α n))
+  (U : X.affineOpens) (t : Γ(L.nyllTensorPow d, U)) (ht : IsFrameOn t (U : X.Opens))
 
 include hL hgen ht in
 /-- The actual native transition kernel is uniquely identified with the
 original ideal tensor of the first native syzygy by its inclusion formula. -/
 theorem existsUnique_levelPresentationKernelTensorEquiv (n : ℕ) :
-    let M : ℕ → X.Modules := fun k => levelPresentationKernel f I V (L.tensorPow d)
+    let M : ℕ → X.Modules := fun k => levelPresentationKernel f I V (L.nyllTensorPow d)
       (show X.Modules from SheafOfModules.free K) k (α k)
     let q : ∀ k : ℕ, M (k + 1) ⟶ M k := fun k =>
-      levelPresentationKernelTransition f I V (L.tensorPow d)
+      levelPresentationKernelTransition f I V (L.nyllTensorPow d)
         (show X.Modules from SheafOfModules.free K) α hα k
     ∃! e : (↥((sectionsIdeal f I U) ^ (n + 1)) ⊗[Γ(X, U)] Γ(M 0, U)) ≃ₗ[Γ(X, U)]
         Γ(kernel (q n), U),
@@ -105,22 +105,22 @@ theorem existsUnique_levelPresentationKernelTensorEquiv (n : ℕ) :
   intro M q
   let R : CommRingCat.{u} := Γ(X, U)
   let J : Ideal R := sectionsIdeal f I U
-  let s : ∀ k : ℕ, K → Γ(moduleSheaf f I V k ⊗ L.tensorPow d, ⊤) :=
-    fun k => freeHomTopSectionsEquiv (moduleSheaf f I V k ⊗ L.tensorPow d) K (α k)
+  let s : ∀ k : ℕ, K → Γ(moduleSheaf f I V k ⊗ L.nyllTensorPow d, ⊤) :=
+    fun k => freeHomTopSectionsEquiv (moduleSheaf f I V k ⊗ L.nyllTensorPow d) K (α k)
   have hs : ∀ (k : ℕ) (i : K),
-      (moduleTransition f I V k ▷ L.tensorPow d).app ⊤ (s (k + 1) i) = s k i := by
+      (moduleTransition f I V k ▷ L.nyllTensorPow d).app ⊤ (s (k + 1) i) = s k i := by
     intro k i
     exact (freeHomTopSectionsEquiv_comp
-      (moduleSheaf f I V (k + 1) ⊗ L.tensorPow d) K (α (k + 1))
-      (moduleTransition f I V k ▷ L.tensorPow d) i).symm.trans
+      (moduleSheaf f I V (k + 1) ⊗ L.nyllTensorPow d) K (α (k + 1))
+      (moduleTransition f I V k ▷ L.nyllTensorPow d) i).symm.trans
         (congrArg (fun a => freeHomTopSectionsEquiv
-          (moduleSheaf f I V k ⊗ L.tensorPow d) K a i) (hα k))
+          (moduleSheaf f I V k ⊗ L.nyllTensorPow d) K a i) (hα k))
   have hg : ∀ k : ℕ, Epi ((freeHomTopSectionsEquiv
-      (moduleSheaf f I V k ⊗ L.tensorPow d) K).symm (s k)) := by
+      (moduleSheaf f I V k ⊗ L.nyllTensorPow d) K).symm (s k)) := by
     intro k
     change Epi ((freeHomTopSectionsEquiv
-      (moduleSheaf f I V k ⊗ L.tensorPow d) K).symm
-        (freeHomTopSectionsEquiv (moduleSheaf f I V k ⊗ L.tensorPow d) K (α k)))
+      (moduleSheaf f I V k ⊗ L.nyllTensorPow d) K).symm
+        (freeHomTopSectionsEquiv (moduleSheaf f I V k ⊗ L.nyllTensorPow d) K (α k)))
     rw [Equiv.symm_apply_apply]
     exact hgen k
   let N : ℕ → ModuleCat.{u} R := fun k =>

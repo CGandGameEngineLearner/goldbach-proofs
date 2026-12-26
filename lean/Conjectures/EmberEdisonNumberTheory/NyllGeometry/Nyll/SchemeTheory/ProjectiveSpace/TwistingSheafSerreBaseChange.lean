@@ -87,7 +87,7 @@ private theorem serre_of_projectiveSpaceIso
     [SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) F]
     [SheafOfModules.IsFiniteType (R := X.ringCatSheaf) F] :
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ q : ℕ,
-      Subsingleton ((toOModulePresheaf f (F ⊗ L.tensorPow d)).HSucc
+      Subsingleton ((toOModulePresheaf f (F ⊗ L.nyllTensorPow d)).HSucc
         (stdCoverPullback e.inv) q) := by
   let Z : Scheme.{u} := Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) A)
   let P : Z.Modules := (Scheme.Modules.pullback e.hom).obj F
@@ -97,15 +97,15 @@ private theorem serre_of_projectiveSpaceIso
   obtain ⟨c, hc⟩ := exists_twisting_bound_subsingleton_HSucc A n P
   refine ⟨c, ?_⟩
   intro d hd q
-  let T : X.Modules := F ⊗ L.tensorPow d
-  let epow : (Scheme.Modules.pullback e.hom).obj (L.tensorPow d) ≅
-      (twistingSheaf A n).tensorPow d :=
+  let T : X.Modules := F ⊗ L.nyllTensorPow d
+  let epow : (Scheme.Modules.pullback e.hom).obj (L.nyllTensorPow d) ≅
+      (twistingSheaf A n).nyllTensorPow d :=
     pullbackTensorPowIso e.hom L d ≪≫ tensorPowMapIso hL d
   let etwist : (Scheme.Modules.pullback e.hom).obj T ≅
-      P ⊗ (twistingSheaf A n).tensorPow d :=
-    pullbackTensorObjIso e.hom F (L.tensorPow d) ≪≫ whiskerLeftIso P epow
+      P ⊗ (twistingSheaf A n).nyllTensorPow d :=
+    pullbackTensorObjIso e.hom F (L.nyllTensorPow d) ≪≫ whiskerLeftIso P epow
   have : Subsingleton ((toOModulePresheaf ((𝟙 Z) ≫ π A n)
-      (P ⊗ (twistingSheaf A n).tensorPow d)).HSucc (stdCoverPullback (𝟙 Z)) q) := hc d hd q
+      (P ⊗ (twistingSheaf A n).nyllTensorPow d)).HSucc (stdCoverPullback (𝟙 Z)) q) := hc d hd q
   have hvanish : Subsingleton ((toOModulePresheaf ((𝟙 Z) ≫ π A n)
       ((Scheme.Modules.pullback e.hom).obj T)).HSucc (stdCoverPullback (𝟙 Z)) q) :=
     subsingleton_HSucc_of_iso ((𝟙 Z) ≫ π A n) (stdCoverPullback (𝟙 Z)) etwist.symm q
@@ -135,7 +135,7 @@ theorem exists_baseChange_twisting_bound_subsingleton_HSucc [IsNoetherianRing A]
     [SheafOfModules.IsFiniteType (R := (Y).ringCatSheaf) F] :
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ q : ℕ,
       Subsingleton ((toOModulePresheaf f
-        (F ⊗ ((Scheme.Modules.pullback p).obj (twistingSheaf R n)).tensorPow d)).HSucc
+        (F ⊗ ((Scheme.Modules.pullback p).obj (twistingSheaf R n)).nyllTensorPow d)).HSucc
           (stdCoverPullback (isPullback_map R A n).isoPullback.inv) q) :=
   serre_of_projectiveSpaceIso A n f (isPullback_map R A n).isoPullback
     (isPullback_map R A n).isoPullback_hom_snd

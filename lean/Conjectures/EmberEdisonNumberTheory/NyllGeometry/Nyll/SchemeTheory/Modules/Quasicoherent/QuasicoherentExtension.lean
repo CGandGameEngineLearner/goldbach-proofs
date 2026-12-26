@@ -117,10 +117,10 @@ theorem isQuasicoherent_kernel_submoduleExtensionMap
     (kernel (submoduleExtensionMap j F φ)).IsQuasicoherent := by
   have : (F.restrict j).IsQuasicoherent := isQuasicoherent_restrictFunctor j F
   have : (cokernel φ).IsQuasicoherent :=
-    isQuasicoherent_cokernel (X := U) (M := G) (N := F.restrict j) φ
+    nyllIsQuasicoherent_cokernel (X := U) (M := G) (N := F.restrict j) φ
   have : ((pushforward j).obj (cokernel φ)).IsQuasicoherent :=
     isQuasicoherent_pushforward_of_quasiCompact_openImmersion j (cokernel φ)
-  exact isQuasicoherent_kernel (X := X) (M := F)
+  exact nyllIsQuasicoherent_kernel (X := X) (M := F)
     (N := (pushforward j).obj (cokernel φ)) (submoduleExtensionMap j F φ)
 
 end AlgebraicGeometry.Scheme.Modules

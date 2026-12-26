@@ -46,33 +46,33 @@ variable {X : Scheme.{u}}
 
 /-- The canonical linear map from the tensor product of original
 section modules to the original tensor sheaf's section module. -/
-def tensorSectionsMap (M N : X.Modules) (U : X.Opens) :
+def nyllTensorSectionsMap (M N : X.Modules) (U : X.Opens) :
     (Γ(M, U) ⊗[Γ(X, U)] Γ(N, U)) →ₗ[Γ(X, U)] Γ(tensor M N, U) :=
   TensorProduct.lift (tensorSectionsBilin M N U)
 
 /-- The canonical section map retains the actual pure tensor section. -/
-theorem tensorSectionsMap_tmul (M N : X.Modules) (U : X.Opens)
+theorem nyllTensorSectionsMap_tmul (M N : X.Modules) (U : X.Opens)
     (x : Γ(M, U)) (y : Γ(N, U)) :
-    tensorSectionsMap M N U (x ⊗ₜ[Γ(X, U)] y) = tensorSections x y := rfl
+    nyllTensorSectionsMap M N U (x ⊗ₜ[Γ(X, U)] y) = tensorSections x y := rfl
 
 /-- The canonical tensor-section map is natural for the given module
 morphisms and their actual maps on sections. -/
 theorem tensorSectionsMap_naturality {M M' N N' : X.Modules}
     (φ : M ⟶ M') (ψ : N ⟶ N') (U : X.Opens)
     (z : Γ(M, U) ⊗[Γ(X, U)] Γ(N, U)) :
-    tensorSectionsMap M' N' U
+    nyllTensorSectionsMap M' N' U
         (TensorProduct.map
           (show Γ(M, U) →ₗ[Γ(X, U)] Γ(M', U) from (φ.val.app (op U)).hom)
           (show Γ(N, U) →ₗ[Γ(X, U)] Γ(N', U) from (ψ.val.app (op U)).hom) z) =
-      (φ ⊗ₘ ψ).app U (tensorSectionsMap M N U z) := by
+      (φ ⊗ₘ ψ).app U (nyllTensorSectionsMap M N U z) := by
   let α : Γ(M, U) →ₗ[Γ(X, U)] Γ(M', U) := (φ.val.app (op U)).hom
   let β : Γ(N, U) →ₗ[Γ(X, U)] Γ(N', U) := (ψ.val.app (op U)).hom
   let δ : Γ(tensor M N, U) →ₗ[Γ(X, U)] Γ(tensor M' N', U) :=
     ((φ ⊗ₘ ψ).val.app (op U)).hom
   let f : (Γ(M, U) ⊗[Γ(X, U)] Γ(N, U)) →ₗ[Γ(X, U)] Γ(tensor M' N', U) :=
-    (tensorSectionsMap M' N' U).comp (TensorProduct.map α β)
+    (nyllTensorSectionsMap M' N' U).comp (TensorProduct.map α β)
   let g : (Γ(M, U) ⊗[Γ(X, U)] Γ(N, U)) →ₗ[Γ(X, U)] Γ(tensor M' N', U) :=
-    δ.comp (tensorSectionsMap M N U)
+    δ.comp (nyllTensorSectionsMap M N U)
   have h : f = g := by
     apply TensorProduct.ext
     apply LinearMap.ext
@@ -86,22 +86,22 @@ theorem tensorSectionsMap_naturality {M M' N N' : X.Modules}
 restriction maps, including the coefficient restriction homomorphism. -/
 theorem tensorSectionsMap_restriction (M N : X.Modules) {U V : X.Opens}
     (i : V ⟶ U) (z : Γ(M, U) ⊗[Γ(X, U)] Γ(N, U)) :
-    tensorSectionsMap M N V
+    nyllTensorSectionsMap M N V
         (TensorProduct.map
           (show Γ(M, U) →ₛₗ[(X.presheaf.map i.op).hom] Γ(M, V) from M.val.restrictₛₗ i.op)
           (show Γ(N, U) →ₛₗ[(X.presheaf.map i.op).hom] Γ(N, V) from N.val.restrictₛₗ i.op)
           z) =
-      (tensor M N).presheaf.map i.op (tensorSectionsMap M N U z) := by
+      (tensor M N).presheaf.map i.op (nyllTensorSectionsMap M N U z) := by
   let α : Γ(M, U) →ₛₗ[(X.presheaf.map i.op).hom] Γ(M, V) := M.val.restrictₛₗ i.op
   let β : Γ(N, U) →ₛₗ[(X.presheaf.map i.op).hom] Γ(N, V) := N.val.restrictₛₗ i.op
   let δ : Γ(tensor M N, U) →ₛₗ[(X.presheaf.map i.op).hom] Γ(tensor M N, V) :=
     (tensor M N).val.restrictₛₗ i.op
   let f : (Γ(M, U) ⊗[Γ(X, U)] Γ(N, U)) →ₛₗ[(X.presheaf.map i.op).hom]
       Γ(tensor M N, V) :=
-    (tensorSectionsMap M N V).comp (TensorProduct.map α β)
+    (nyllTensorSectionsMap M N V).comp (TensorProduct.map α β)
   let g : (Γ(M, U) ⊗[Γ(X, U)] Γ(N, U)) →ₛₗ[(X.presheaf.map i.op).hom]
       Γ(tensor M N, V) :=
-    δ.comp (tensorSectionsMap M N U)
+    δ.comp (nyllTensorSectionsMap M N U)
   have h : f = g := by
     apply TensorProduct.ext
     apply LinearMap.ext
@@ -114,7 +114,7 @@ theorem tensorSectionsMap_restriction (M N : X.Modules) {U V : X.Opens}
 private theorem tensorSectionsMap_bijective_image {R : CommRingCat.{u}}
     (j : Spec R ⟶ X) [IsOpenImmersion j] (M N : X.Modules)
     [M.IsQuasicoherent] [N.IsQuasicoherent] :
-    Function.Bijective (tensorSectionsMap M N (j ''ᵁ ⊤)) := by
+    Function.Bijective (nyllTensorSectionsMap M N (j ''ᵁ ⊤)) := by
   let P : ModuleCat.{u} R := (moduleSpecΓFunctor (R := R)).obj (M.restrict j)
   let Q : ModuleCat.{u} R := (moduleSpecΓFunctor (R := R)).obj (N.restrict j)
   let T : ModuleCat.{u} R :=
@@ -137,7 +137,7 @@ private theorem tensorSectionsMap_bijective_image {R : CommRingCat.{u}}
   let eΓ : (P ⊗[R] Q) ≃ₗ[R] T :=
     specTensorSectionsEquiv (M.restrict j) (N.restrict j)
   have h : ∀ z : P ⊗[R] Q,
-      tensorSectionsMap M N (j ''ᵁ ⊤) (eS z) = eT (eΓ z) := by
+      nyllTensorSectionsMap M N (j ''ᵁ ⊤) (eS z) = eT (eΓ z) := by
     intro z
     induction z using TensorProduct.inductionOn with
     | tmul x y =>
@@ -165,19 +165,19 @@ private theorem tensorSectionsMap_bijective_image {R : CommRingCat.{u}}
 open for two quasicoherent modules. -/
 theorem tensorSectionsMap_bijective (M N : X.Modules)
     [M.IsQuasicoherent] [N.IsQuasicoherent] (U : X.Opens) (hU : IsAffineOpen U) :
-    Function.Bijective (tensorSectionsMap M N U) := by
+    Function.Bijective (nyllTensorSectionsMap M N U) := by
   have h := tensorSectionsMap_bijective_image hU.fromSpec M N
   have hImage : hU.fromSpec ''ᵁ ⊤ = U :=
     hU.fromSpec.image_top_eq_opensRange.trans hU.opensRange_fromSpec
   exact Eq.mp
-    (congrArg (fun V : X.Opens => Function.Bijective (tensorSectionsMap M N V)) hImage) h
+    (congrArg (fun V : X.Opens => Function.Bijective (nyllTensorSectionsMap M N V)) hImage) h
 
 /-- The original tensor product of section modules over an affine
 open is linearly equivalent to the actual tensor sheaf's sections. -/
 def affineTensorSectionsEquiv (M N : X.Modules)
     [M.IsQuasicoherent] [N.IsQuasicoherent] (U : X.Opens) (hU : IsAffineOpen U) :
     (Γ(M, U) ⊗[Γ(X, U)] Γ(N, U)) ≃ₗ[Γ(X, U)] Γ(tensor M N, U) :=
-  LinearEquiv.ofBijective (tensorSectionsMap M N U) (tensorSectionsMap_bijective M N U hU)
+  LinearEquiv.ofBijective (nyllTensorSectionsMap M N U) (tensorSectionsMap_bijective M N U hU)
 
 /-- The affine equivalence sends the actual pure tensor to the
 original tensor section on the same open. -/

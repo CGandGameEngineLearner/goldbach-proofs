@@ -41,7 +41,7 @@ variable (R : Type u) [CommRing R] (n : ℕ) {Y : Scheme.{u}}
 frame of each tensor power of the pulled-back twisting sheaf. -/
 theorem exists_twistingPow_frame_stdCoverPullback_inter
     (d k : ℕ) (s : (stdCoverPullback (A := R) (n := n) j).Idx k) :
-    ∃ t : Γ(((Scheme.Modules.pullback j).obj (twistingSheaf R n)).tensorPow d,
+    ∃ t : Γ(((Scheme.Modules.pullback j).obj (twistingSheaf R n)).nyllTensorPow d,
       (stdCoverPullback (A := R) (n := n) j).inter s),
       IsFrameOn t ((stdCoverPullback (A := R) (n := n) j).inter s) := by
   let L : Y.Modules := (Scheme.Modules.pullback j).obj (twistingSheaf R n)
@@ -58,6 +58,6 @@ theorem exists_twistingPow_frame_stdCoverPullback_inter
   let t : Γ(L, C.inter s) := L.presheaf.map (homOfLE htop).op σ
   have ht : IsFrameOn t (C.inter s) :=
     (hσ.map (homOfLE htop)).mono (C.inter_le s 0)
-  exact ⟨tensorPowSection t d, ht.tensorPowSection_monoidalV2 d⟩
+  exact ⟨nyllTensorPowSection t d, ht.tensorPowSection_monoidalV2 d⟩
 
 end AlgebraicGeometry.ProjSpace

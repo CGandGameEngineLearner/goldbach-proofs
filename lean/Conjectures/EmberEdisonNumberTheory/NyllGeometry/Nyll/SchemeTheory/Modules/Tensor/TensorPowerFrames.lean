@@ -40,11 +40,11 @@ theorem _root_.AlgebraicGeometry.Scheme.Modules.IsFrameOn.tensorPowSection_monoi
   AlgebraicGeometry.Scheme.{u}} {L : X.Modules} {U V : X.Opens} {s : Γ(L, U)}
     (hs : AlgebraicGeometry.Scheme.Modules.IsFrameOn s V) (n : ℕ) :
     AlgebraicGeometry.Scheme.Modules.IsFrameOn
-      (AlgebraicGeometry.Scheme.Modules.tensorPowSection s n) V := by
+      (AlgebraicGeometry.Scheme.Modules.nyllTensorPowSection s n) V := by
   induction n with
   | zero => exact AlgebraicGeometry.Scheme.Modules.isFrameOn_unitSection V
   | succ n ih =>
-    rw [AlgebraicGeometry.Scheme.Modules.tensorPowSection_succ]
+    rw [AlgebraicGeometry.Scheme.Modules.nyllTensorPowSection_succ]
     exact AlgebraicGeometry.Scheme.Modules.IsFrameOn.tensorSections_monoidalV2 ih hs
 end AlgebraicCurves.Geometry.Sheaves.Proofs.Scheme_Modules_IsFrameOn_tensorPowSection_monoidalV2
 end ProofImplementation

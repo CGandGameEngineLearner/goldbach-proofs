@@ -69,7 +69,7 @@ theorem exists_neighborhood_lift_of_closedImmersion
   obtain ⟨b, y, hy⟩ := exists_affineCover_factor q
   let l : (pullback f k).affineCover.X b ⟶ pullback f k := (pullback f k).affineCover.f b
   let f₀ : (pullback f k).affineCover.X b ⟶ pullback i j := l ≫ pullback.snd f k
-  obtain ⟨V, _, g₀, hg₀, e, he⟩ := exists_affine_lift_of_closedImmersion i₀ f₀
+  obtain ⟨V, _, g₀, hg₀, e, he⟩ := nyllExists_affine_lift_of_closedImmersion i₀ f₀
   have : Etale g₀ := hg₀
   let E : pullback i₀ g₀ ≅ pullback i (g₀ ≫ j) := pullbackLeftPullbackSndIso i j g₀
   let h : pullback i (g₀ ≫ j) ⟶ W := E.inv ≫ e.hom ≫ l ≫ pullback.fst f k

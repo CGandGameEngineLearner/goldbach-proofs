@@ -41,11 +41,11 @@ private theorem epi_of_compatible_twisted_lifts
     (f : X ⟶ Spec (.of A)) (I : Ideal A)
     (V : MorphismProperty.Over
       ((@IsFinite : MorphismProperty Scheme.{u}) ⊓ @Etale) ⊤ (level f I 0))
-    (L : X.Modules) (hL : IsInvertible L) (d : ℕ)
+    (L : X.Modules) (hL : NyllIsInvertible L) (d : ℕ)
     (P : X.Modules) [P.IsQuasicoherent]
-    (α : ∀ k : ℕ, P ⟶ moduleSheaf f I V k ⊗ L.tensorPow d)
+    (α : ∀ k : ℕ, P ⟶ moduleSheaf f I V k ⊗ L.nyllTensorPow d)
     (hzero : Epi (α 0))
-    (hα : ∀ k : ℕ, α (k + 1) ≫ (moduleTransition f I V k ▷ L.tensorPow d) = α k)
+    (hα : ∀ k : ℕ, α (k + 1) ≫ (moduleTransition f I V k ▷ L.nyllTensorPow d) = α k)
     (k : ℕ) : Epi (α k) := by
   induction k with
   | zero => exact hzero
@@ -53,13 +53,13 @@ private theorem epi_of_compatible_twisted_lifts
     let N : X.Modules := moduleSheaf f I V k
     let M : X.Modules := moduleSheaf f I V (k + 1)
     let q : M ⟶ N := moduleTransition f I V k
-    have : (tensor N (L.tensorPow d)).IsQuasicoherent :=
-      IsInvertible.isQuasicoherent_tensorPow N hL d
-    have : Epi (α (k + 1) ≫ (q ▷ L.tensorPow d)) :=
+    have : (tensor N (L.nyllTensorPow d)).IsQuasicoherent :=
+      NyllIsInvertible.isQuasicoherent_tensorPow N hL d
+    have : Epi (α (k + 1) ≫ (q ▷ L.nyllTensorPow d)) :=
       Eq.mp (congrArg Epi (hα k).symm) ih
     obtain ⟨C, t, ht, hcover⟩ := hL.exists_frame_cover
     apply Hom.epi_of_tensor_nilpotent_quotient q (α (k + 1)) C
-      (fun i => tensorPowSection (t i) d)
+      (fun i => nyllTensorPowSection (t i) d)
       (fun i => (ht i).tensorPowSection_monoidalV2 d) hcover
       (sectionsIdeal f I) (k + 2)
     · intro U hU
@@ -81,9 +81,9 @@ theorem exists_closedProjective_twisting_bound_compatible_presentations
     let L := (Scheme.Modules.pullback j).obj (twistingSheaf R n)
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∃ J : Type u, Finite J ∧
       ∃ α : ∀ k : ℕ, (show Y.Modules from SheafOfModules.free J) ⟶
-          moduleSheaf f I V k ⊗ L.tensorPow d,
+          moduleSheaf f I V k ⊗ L.nyllTensorPow d,
         (∀ k : ℕ, Epi (α k)) ∧
-        (∀ k : ℕ, α (k + 1) ≫ (moduleTransition f I V k ▷ L.tensorPow d) = α k) := by
+        (∀ k : ℕ, α (k + 1) ≫ (moduleTransition f I V k ▷ L.nyllTensorPow d) = α k) := by
   intro f L
   obtain ⟨c₀, h₀⟩ := exists_closedImmersion_twisting_bound_finiteFree_epi
     R n j (moduleSheaf f I V 0)
@@ -92,11 +92,11 @@ theorem exists_closedProjective_twisting_bound_compatible_presentations
   intro d hd
   obtain ⟨J, hJ, φ, hφ⟩ := h₀ d ((le_max_left c₀ c₁).trans hd)
   have : Finite J := hJ
-  let M : ℕ → Y.Modules := fun k => moduleSheaf f I V k ⊗ L.tensorPow d
+  let M : ℕ → Y.Modules := fun k => moduleSheaf f I V k ⊗ L.nyllTensorPow d
   let z : J → Γ(M 0, ⊤) := freeHomTopSectionsEquiv (M 0) J φ
   have hlift : ∀ i : J, ∃ t : ∀ k : ℕ, Γ(M k, ⊤),
       t 0 = z i ∧ ∀ k : ℕ,
-        (moduleTransition f I V k ▷ L.tensorPow d).app ⊤ (t (k + 1)) = t k :=
+        (moduleTransition f I V k ▷ L.nyllTensorPow d).app ⊤ (t (k + 1)) = t k :=
     fun i => h₁ d ((le_max_right c₀ c₁).trans hd) (z i)
   let s : ∀ k : ℕ, J → Γ(M k, ⊤) := fun k i => (Classical.choose (hlift i)) k
   let α : ∀ k : ℕ, (show Y.Modules from SheafOfModules.free J) ⟶ M k :=
@@ -106,11 +106,11 @@ theorem exists_closedProjective_twisting_bound_compatible_presentations
     funext i
     exact (congrFun ((freeHomTopSectionsEquiv (M 0) J).apply_symm_apply (s 0)) i).trans
       (Classical.choose_spec (hlift i)).1
-  have hα : ∀ k : ℕ, α (k + 1) ≫ (moduleTransition f I V k ▷ L.tensorPow d) = α k := by
+  have hα : ∀ k : ℕ, α (k + 1) ≫ (moduleTransition f I V k ▷ L.nyllTensorPow d) = α k := by
     intro k
     apply (freeHomTopSectionsEquiv (M k) J).injective
     funext i
-    let q : M (k + 1) ⟶ M k := moduleTransition f I V k ▷ L.tensorPow d
+    let q : M (k + 1) ⟶ M k := moduleTransition f I V k ▷ L.nyllTensorPow d
     exact (freeHomTopSectionsEquiv_comp (M (k + 1)) J (α (k + 1)) q i).trans
       ((congrArg (q.app ⊤)
         (congrFun ((freeHomTopSectionsEquiv (M (k + 1)) J).apply_symm_apply (s (k + 1))) i)).trans
@@ -119,7 +119,7 @@ theorem exists_closedProjective_twisting_bound_compatible_presentations
   have hEpi : Epi (α 0) := hzero.symm ▸ hφ
   refine ⟨J, hJ, α, ?_, hα⟩
   exact fun k => epi_of_compatible_twisted_lifts f I V L
-    (IsInvertible.pullback j (isInvertible_twistingSheaf R n)) d
+    (NyllIsInvertible.pullback j (isInvertible_twistingSheaf R n)) d
     (show Y.Modules from SheafOfModules.free J) α hEpi hα k
 
 end AlgebraicGeometry.FiniteEtale.AdicCoverTower

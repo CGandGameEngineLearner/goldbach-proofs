@@ -52,8 +52,8 @@ theorem exists_isFrameOn_of_pullback_iso_unit {X : Scheme.{u}} {M : X.Modules} (
 
 
 /-- An invertible module has a frame on a neighborhood of each point. -/
-theorem IsInvertible.exists_isFrameOn {X : Scheme.{u}} {M : X.Modules}
-    (hM : IsInvertible M) (x : X) :
+theorem NyllIsInvertible.exists_isFrameOn {X : Scheme.{u}} {M : X.Modules}
+    (hM : NyllIsInvertible M) (x : X) :
     ∃ (U : X.Opens) (s : Γ(M, U)), x ∈ U ∧ IsFrameOn s U := by
   obtain ⟨U, hxU, ⟨eU⟩⟩ := hM.1 x
   obtain ⟨s, hs⟩ := exists_isFrameOn_of_pullback_iso_unit U eU

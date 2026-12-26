@@ -61,7 +61,7 @@ theorem imageTensorModule_isQuasicoherent (M : P.Modules) [M.IsQuasicoherent] :
     (imageTensorModule I q M).IsQuasicoherent := by
   have : (imageModule I q).IsQuasicoherent := imageModule_isQuasicoherent I q
   have : ((pullback (fst' I q)).obj M).IsQuasicoherent :=
-    isQuasicoherent_pullback (fst' I q) M
+    nyllIsQuasicoherent_pullback (fst' I q) M
   exact isQuasicoherent_tensor (imageModule I q) ((pullback (fst' I q)).obj M)
 
 /-- The actual Rees coefficient sheaf has finite type when the
@@ -71,7 +71,7 @@ theorem imageTensorModule_isFiniteType (M : P.Modules)
   have : (imageModule I q).IsQuasicoherent := imageModule_isQuasicoherent I q
   have : (imageModule I q).IsFiniteType := imageModule_isFiniteType I q
   have : ((pullback (fst' I q)).obj M).IsQuasicoherent :=
-    isQuasicoherent_pullback (fst' I q) M
+    nyllIsQuasicoherent_pullback (fst' I q) M
   have : ((pullback (fst' I q)).obj M).IsFiniteType :=
     isFiniteType_pullback (fst' I q) M
   exact isFiniteType_tensor (imageModule I q) ((pullback (fst' I q)).obj M)
@@ -79,14 +79,14 @@ theorem imageTensorModule_isFiniteType (M : P.Modules)
 /-- Twisting the original coefficient sheaf is carried to twisting
 the actual Rees coefficient sheaf by the original monoidal comparisons. -/
 def imageTensorTwistIso (M L : P.Modules) (d : ℕ) :
-    imageTensorModule I q (M ⊗ L.tensorPow d) ≅
-      imageTensorModule I q M ⊗ ((pullback (fst' I q)).obj L).tensorPow d :=
+    imageTensorModule I q (M ⊗ L.nyllTensorPow d) ≅
+      imageTensorModule I q M ⊗ ((pullback (fst' I q)).obj L).nyllTensorPow d :=
   whiskerLeftIso (imageModule I q)
-      (pullbackTensorObjIso (fst' I q) M (L.tensorPow d) ≪≫
+      (pullbackTensorObjIso (fst' I q) M (L.nyllTensorPow d) ≪≫
         whiskerLeftIso ((pullback (fst' I q)).obj M)
           (pullbackTensorPowIso (fst' I q) L d)) ≪≫
     (α_ (imageModule I q) ((pullback (fst' I q)).obj M)
-      (((pullback (fst' I q)).obj L).tensorPow d)).symm
+      (((pullback (fst' I q)).obj L).nyllTensorPow d)).symm
 
 end AlgebraicCurves.Cohomology.Sheaves.Proofs.ReesCechApproximation.SolKS
 
@@ -108,7 +108,7 @@ theorem exists_imageTensor_twisting_bound_subsingleton_HSucc (M : (X).Modules)
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ k : ℕ,
       Subsingleton ((toOModulePresheaf (π' I (π R n))
         (imageTensorModule I (π R n) M ⊗ ((pullback (fst' I (π R n))).obj
-          (twistingSheaf R n)).tensorPow d)).HSucc
+          (twistingSheaf R n)).nyllTensorPow d)).HSucc
             (K' I (π R n) (stdCoverPullback (𝟙 X))) k) := by
   have : (imageTensorModule I (π R n) M).IsQuasicoherent :=
     imageTensorModule_isQuasicoherent I (π R n) M
@@ -123,14 +123,14 @@ theorem exists_imageTensor_coefficient_twisting_bound_subsingleton_HSucc (M : (X
     [SheafOfModules.IsFiniteType (R := (X).ringCatSheaf) M] :
     ∃ c : ℕ, ∀ d : ℕ, c ≤ d → ∀ k : ℕ,
       Subsingleton ((toOModulePresheaf (π' I (π R n))
-        (imageTensorModule I (π R n) (M ⊗ (twistingSheaf R n).tensorPow d))).HSucc
+        (imageTensorModule I (π R n) (M ⊗ (twistingSheaf R n).nyllTensorPow d))).HSucc
           (K' I (π R n) (stdCoverPullback (𝟙 X))) k) := by
   obtain ⟨c, hc⟩ := exists_imageTensor_twisting_bound_subsingleton_HSucc R I n M
   refine ⟨c, ?_⟩
   intro d hd k
   have : Subsingleton ((toOModulePresheaf (π' I (π R n))
       (imageTensorModule I (π R n) M ⊗ ((pullback (fst' I (π R n))).obj
-        (twistingSheaf R n)).tensorPow d)).HSucc
+        (twistingSheaf R n)).nyllTensorPow d)).HSucc
           (K' I (π R n) (stdCoverPullback (𝟙 X))) k) := hc d hd k
   exact subsingleton_HSucc_of_iso (π' I (π R n))
     (K' I (π R n) (stdCoverPullback (𝟙 X)))

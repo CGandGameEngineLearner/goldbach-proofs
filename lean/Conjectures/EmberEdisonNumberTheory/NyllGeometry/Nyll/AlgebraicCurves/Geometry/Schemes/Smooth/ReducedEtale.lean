@@ -84,7 +84,7 @@ theorem reduced_source {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale f] [IsReduced Y] 
 
 end L3gen
 
-theorem _root_.AlgebraicGeometry.isReduced_of_etale {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale f]
+theorem _root_.AlgebraicGeometry.nyllIsReduced_of_etale {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale f]
   [IsReduced Y] [IsLocallyNoetherian Y] : IsReduced X := L3gen.reduced_source f
 end AlgebraicCurves.Geometry.Schemes.Proofs.isReduced_of_etale
 end ProofImplementation

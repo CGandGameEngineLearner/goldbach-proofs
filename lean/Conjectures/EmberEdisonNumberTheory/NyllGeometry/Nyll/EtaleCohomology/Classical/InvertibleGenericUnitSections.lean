@@ -36,7 +36,7 @@ open Scheme.Modules
 namespace EtaleCohomology
 
 variable {X : Scheme.{u}} [IsIntegral X] {M : X.Modules}
-  (hM : Scheme.Modules.IsInvertible M)
+  (hM : Scheme.Modules.NyllIsInvertible M)
 
 /-- A chosen local frame chart containing the given point. -/
 def invertibleFrameChart (x : X) :

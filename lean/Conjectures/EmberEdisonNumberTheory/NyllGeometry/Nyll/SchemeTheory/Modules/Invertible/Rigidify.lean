@@ -53,17 +53,17 @@ variable {T P : Scheme.{u}}
 
 /-- The isomorphism of dual modules induced contravariantly by an isomorphism of modules. -/
 def dualMapIso {X : Scheme.{u}} {L L' : X.Modules} (e : L ≅ L') :
-    Scheme.Modules.dual L ≅ Scheme.Modules.dual L' :=
+    Scheme.Modules.nyllDual L ≅ Scheme.Modules.nyllDual L' :=
   ((MonoidalClosed.internalHom (C := X.Modules)).mapIso e.symm.op).app (𝟙_ X.Modules)
 
 /-- The module tensored with the pullback of the dual of its restriction to the section. -/
 def rigidify (σ : T ⟶ P) (q : P ⟶ T) (L : P.Modules) : P.Modules :=
   L ⊗ (Scheme.Modules.pullback q).obj
-    (Scheme.Modules.dual ((Scheme.Modules.pullback σ).obj L))
+    (Scheme.Modules.nyllDual ((Scheme.Modules.pullback σ).obj L))
 
 lemma rigidify_def (σ : T ⟶ P) (q : P ⟶ T) (L : P.Modules) :
     rigidify σ q L = L ⊗ (Scheme.Modules.pullback q).obj
-      (Scheme.Modules.dual ((Scheme.Modules.pullback σ).obj L)) := rfl
+      (Scheme.Modules.nyllDual ((Scheme.Modules.pullback σ).obj L)) := rfl
 
 /-- The isomorphism of rigidified modules induced by the given module isomorphism. -/
 def rigidifyMapIso (σ : T ⟶ P) (q : P ⟶ T) {L L' : P.Modules} (e : L ≅ L') :
@@ -103,7 +103,7 @@ theorem _root_.AlgebraicGeometry.Scheme.Modules.nonempty_rigidify_iso_of_nonempt
   let u : ihom (𝟙_ T.Modules) ≅ 𝟭 T.Modules :=
     conjugateIsoEquiv (ihom.adjunction (𝟙_ T.Modules)) Adjunction.id (leftUnitorNatIso
       T.Modules).symm
-  let d : Scheme.Modules.dual ((Scheme.Modules.pullback σ).obj L) ≅ 𝟙_ T.Modules :=
+  let d : Scheme.Modules.nyllDual ((Scheme.Modules.pullback σ).obj L) ≅ 𝟙_ T.Modules :=
     Scheme.Modules.dualMapIso e ≪≫ u.app (𝟙_ T.Modules)
   refine ⟨?_⟩
   rw [Scheme.Modules.rigidify_def]

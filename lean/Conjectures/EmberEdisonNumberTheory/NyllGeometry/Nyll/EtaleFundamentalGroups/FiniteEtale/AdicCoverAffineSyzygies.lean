@@ -64,8 +64,8 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}}
   (V : MorphismProperty.Over
     ((@IsFinite : MorphismProperty Scheme.{u}) ⊓ @Etale) ⊤ (level f I 0))
   (L : X.Modules) (d : ℕ) (K : Type u)
-  (s : ∀ n : ℕ, K → Γ(tensor (moduleSheaf f I V n) (L.tensorPow d), ⊤))
-  (U : X.affineOpens) (t : Γ(L.tensorPow d, U)) (ht : IsFrameOn t (U : X.Opens))
+  (s : ∀ n : ℕ, K → Γ(tensor (moduleSheaf f I V n) (L.nyllTensorPow d), ⊤))
+  (U : X.affineOpens) (t : Γ(L.nyllTensorPow d, U)) (ht : IsFrameOn t (U : X.Opens))
 
 /-- The literal kernel of the original quotient-free affine presentation. -/
 def affineSyzygyKernel (n : ℕ) :
@@ -78,8 +78,8 @@ def affineSyzygyQuotientModule (n : ℕ) :
     Module (Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1))
       (affineSyzygyKernel f I V L d K s U t ht n) := by
   let Q := Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1)
-  let _moduleP : Module Q (twistedAffineSectionModule f I V (L.tensorPow d) U n) :=
-    twistedAffineSectionQuotientModule f I V (L.tensorPow d) U t ht n
+  let _moduleP : Module Q (twistedAffineSectionModule f I V (L.nyllTensorPow d) U n) :=
+    twistedAffineSectionQuotientModule f I V (L.nyllTensorPow d) U t ht n
   exact inferInstanceAs
     (Module Q (affineQuotientPresentation f I V L d K s U t ht n).ker)
 
@@ -96,9 +96,9 @@ theorem affineSyzygyQuotient_isScalarTower (n : ℕ) :
 
 /-- The actual kernel is finite projective over the same thickening coefficient quotient. -/
 theorem affineSyzygyKernel_finite_projective [Finite K] [IsLocallyNoetherian X]
-    (hL : IsInvertible L) (n : ℕ)
+    (hL : NyllIsInvertible L) (n : ℕ)
     (hgen : Epi ((freeHomTopSectionsEquiv
-      (tensor (moduleSheaf f I V n) (L.tensorPow d)) K).symm (s n))) :
+      (tensor (moduleSheaf f I V n) (L.nyllTensorPow d)) K).symm (s n))) :
     let _ : Module (Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1))
         (affineSyzygyKernel f I V L d K s U t ht n) :=
       affineSyzygyQuotientModule f I V L d K s U t ht n
@@ -108,10 +108,10 @@ theorem affineSyzygyKernel_finite_projective [Finite K] [IsLocallyNoetherian X]
         (affineSyzygyKernel f I V L d K s U t ht n) := by
   intro _moduleQ
   let Q := Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1)
-  let _moduleP : Module Q (twistedAffineSectionModule f I V (L.tensorPow d) U n) :=
-    twistedAffineSectionQuotientModule f I V (L.tensorPow d) U t ht n
-  have : Module.Projective Q (twistedAffineSectionModule f I V (L.tensorPow d) U n) :=
-    twistedAffineSectionQuotient_projective f I V (L.tensorPow d) U t ht n
+  let _moduleP : Module Q (twistedAffineSectionModule f I V (L.nyllTensorPow d) U n) :=
+    twistedAffineSectionQuotientModule f I V (L.nyllTensorPow d) U t ht n
+  have : Module.Projective Q (twistedAffineSectionModule f I V (L.nyllTensorPow d) U n) :=
+    twistedAffineSectionQuotient_projective f I V (L.nyllTensorPow d) U t ht n
   exact presentationKernel_finite_projective
     (affineQuotientPresentation f I V L d K s U t ht n)
     (affinePresentationMap_surjective f I V L d K s U t ht hL n hgen)
@@ -129,7 +129,7 @@ theorem affineSyzygyKernel_annihilated (n : ℕ) :
     (x := x.val) (a := ⟨a, ha⟩)
 
 variable (hs : ∀ (n : ℕ) (k : K),
-  (moduleTransition f I V n ▷ L.tensorPow d).app ⊤ (s (n + 1) k) = s n k)
+  (moduleTransition f I V n ▷ L.nyllTensorPow d).app ⊤ (s (n + 1) k) = s n k)
 
 /-- The literal coefficient transition restricted to the actual presentation kernels. -/
 def affineSyzygyTransition (n : ℕ) :
@@ -140,7 +140,7 @@ def affineSyzygyTransition (n : ℕ) :
     (affinePresentationMap f I V L d K s U t ht n)
     (quotientFreeFactor K ((sectionsIdeal f I U) ^ (n + 1 + 1))
       (Ideal.pow_le_pow_right (Nat.le_succ (n + 1))))
-    (twistedAffineSectionTransition f I V (L.tensorPow d) U n)
+    (twistedAffineSectionTransition f I V (L.nyllTensorPow d) U n)
     (affinePresentationMap_transition f I V L d K s U t ht hs n)
 
 /-- The kernel transition preserves the original coefficient vector and its actual quotient map. -/
@@ -151,48 +151,48 @@ theorem affineSyzygyTransition_val (n : ℕ)
         (Ideal.pow_le_pow_right (Nat.le_succ (n + 1))) x.val := rfl
 
 /-- Correction in the original ideal multiple makes the actual kernel transition surjective. -/
-theorem affineSyzygyTransition_surjective [Finite K] (hL : IsInvertible L) (n : ℕ)
+theorem affineSyzygyTransition_surjective [Finite K] (hL : NyllIsInvertible L) (n : ℕ)
     (hgen : Epi ((freeHomTopSectionsEquiv
-      (tensor (moduleSheaf f I V (n + 1)) (L.tensorPow d)) K).symm (s (n + 1)))) :
+      (tensor (moduleSheaf f I V (n + 1)) (L.nyllTensorPow d)) K).symm (s (n + 1)))) :
     Function.Surjective (affineSyzygyTransition f I V L d K s U t ht hs n) :=
   presentationKernelTransition_surjective ((sectionsIdeal f I U) ^ (n + 1))
     (affinePresentationMap f I V L d K s U t ht (n + 1))
     (affinePresentationMap f I V L d K s U t ht n)
     (quotientFreeFactor K ((sectionsIdeal f I U) ^ (n + 1 + 1))
       (Ideal.pow_le_pow_right (Nat.le_succ (n + 1))))
-    (twistedAffineSectionTransition f I V (L.tensorPow d) U n)
+    (twistedAffineSectionTransition f I V (L.nyllTensorPow d) U n)
     (affinePresentationMap_transition f I V L d K s U t ht hs n)
     (affinePresentationMap_surjective f I V L d K s U t ht hL (n + 1) hgen)
     (quotientFreeFactor_surjective K ((sectionsIdeal f I U) ^ (n + 1 + 1))
       (Ideal.pow_le_pow_right (Nat.le_succ (n + 1))))
-    (twistedAffineSectionTransition_ker f I V (L.tensorPow d) U t ht n)
+    (twistedAffineSectionTransition_ker f I V (L.nyllTensorPow d) U t ht n)
     (quotientFreeFactor_ker K ((sectionsIdeal f I U) ^ (n + 1 + 1))
       (Ideal.pow_le_pow_right (Nat.le_succ (n + 1)))).ge
 
 /-- The actual kernel transition has exactly the original adic ideal multiple as kernel. -/
 theorem affineSyzygyTransition_ker [Finite K] [IsLocallyNoetherian X]
-    (hL : IsInvertible L) (n : ℕ)
+    (hL : NyllIsInvertible L) (n : ℕ)
     (hgen : Epi ((freeHomTopSectionsEquiv
-      (tensor (moduleSheaf f I V (n + 1)) (L.tensorPow d)) K).symm (s (n + 1)))) :
+      (tensor (moduleSheaf f I V (n + 1)) (L.nyllTensorPow d)) K).symm (s (n + 1)))) :
     (affineSyzygyTransition f I V L d K s U t ht hs n).ker =
       (sectionsIdeal f I U) ^ (n + 1) •
         (⊤ : Submodule Γ(X, U) (affineSyzygyKernel f I V L d K s U t ht (n + 1))) := by
   let Q := Γ(X, U) ⧸ (sectionsIdeal f I U) ^ (n + 1 + 1)
-  let _moduleP : Module Q (twistedAffineSectionModule f I V (L.tensorPow d) U (n + 1)) :=
-    twistedAffineSectionQuotientModule f I V (L.tensorPow d) U t ht (n + 1)
+  let _moduleP : Module Q (twistedAffineSectionModule f I V (L.nyllTensorPow d) U (n + 1)) :=
+    twistedAffineSectionQuotientModule f I V (L.nyllTensorPow d) U t ht (n + 1)
   have : IsScalarTower Γ(X, U) Q
-      (twistedAffineSectionModule f I V (L.tensorPow d) U (n + 1)) :=
-    twistedAffineSectionQuotient_isScalarTower f I V (L.tensorPow d) U t ht (n + 1)
+      (twistedAffineSectionModule f I V (L.nyllTensorPow d) U (n + 1)) :=
+    twistedAffineSectionQuotient_isScalarTower f I V (L.nyllTensorPow d) U t ht (n + 1)
   have : Module.Projective Q
-      (twistedAffineSectionModule f I V (L.tensorPow d) U (n + 1)) :=
-    twistedAffineSectionQuotient_projective f I V (L.tensorPow d) U t ht (n + 1)
+      (twistedAffineSectionModule f I V (L.nyllTensorPow d) U (n + 1)) :=
+    twistedAffineSectionQuotient_projective f I V (L.nyllTensorPow d) U t ht (n + 1)
   exact presentationKernelTransition_ker_of_projective_quotient
     ((sectionsIdeal f I U) ^ (n + 1 + 1)) ((sectionsIdeal f I U) ^ (n + 1))
     (affinePresentationMap f I V L d K s U t ht (n + 1))
     (affinePresentationMap f I V L d K s U t ht n)
     (quotientFreeFactor K ((sectionsIdeal f I U) ^ (n + 1 + 1))
       (Ideal.pow_le_pow_right (Nat.le_succ (n + 1))))
-    (twistedAffineSectionTransition f I V (L.tensorPow d) U n)
+    (twistedAffineSectionTransition f I V (L.nyllTensorPow d) U n)
     (affinePresentationMap_transition f I V L d K s U t ht hs n)
     (affinePresentationMap_surjective f I V L d K s U t ht hL (n + 1) hgen)
     (quotientFree_isTorsionBySet ((sectionsIdeal f I U) ^ (n + 1 + 1)) K)

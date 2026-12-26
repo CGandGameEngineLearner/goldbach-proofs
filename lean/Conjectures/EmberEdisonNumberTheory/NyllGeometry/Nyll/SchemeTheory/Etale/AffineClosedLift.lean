@@ -36,7 +36,7 @@ namespace AlgebraicGeometry.Etale
 
 /-- An affine étale scheme over an affine closed subscheme lifts to the ambient affine
 scheme, with an isomorphism over the closed subscheme after base change. -/
-theorem exists_affine_lift_of_closedImmersion
+theorem nyllExists_affine_lift_of_closedImmersion
     {X Z W : Scheme.{u}} [IsAffine X] [IsAffine W]
     (i : Z ⟶ X) [IsClosedImmersion i] (f : W ⟶ Z) [Etale f] :
     ∃ (V : Scheme.{u}) (_ : IsAffine V) (g : V ⟶ X), Etale g ∧

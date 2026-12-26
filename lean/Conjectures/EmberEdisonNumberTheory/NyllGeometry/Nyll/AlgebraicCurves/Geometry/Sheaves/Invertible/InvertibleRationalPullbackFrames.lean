@@ -38,7 +38,7 @@ open AlgebraicGeometry CategoryTheory Opposite TopologicalSpace
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X Y : Scheme.{u}} [IsIntegral X] [IsIntegral Y]
-  {L : X.Modules} (hL : IsInvertible L) (f : Y ⟶ X) (hf : DenseRange f)
+  {L : X.Modules} (hL : NyllIsInvertible L) (f : Y ⟶ X) (hf : DenseRange f)
 
 private def pullbackFrameRationalRatio
     (U : X.Opens) [Nonempty U] [Nonempty (f ⁻¹ᵁ U)]
@@ -119,7 +119,7 @@ private theorem pullbackFrameRationalRatio_independent
 value to the actual pulled frame value, up to one fixed global unit.
 The nonempty inverse-image chart is the chart on which that frame is
 evaluated; no frame compatibility is an additional input. -/
-theorem IsInvertible.exists_unit_pullbackFrameRationalUnit_eq_mul :
+theorem NyllIsInvertible.exists_unit_pullbackFrameRationalUnit_eq_mul :
     ∃ a : Y.functionFieldˣ,
       ∀ (U : X.Opens) [Nonempty U] [Nonempty (f ⁻¹ᵁ U)]
         (s : Γ(L, U)) (hs : IsFrameOn s U),

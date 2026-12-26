@@ -62,42 +62,42 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}}
 /-- Vanishing for the actual twisted kernel gives global surjectivity of the original
 twisted cover transition, with no separately chosen replacement map. -/
 theorem moduleTransition_tensorPow_globalSections_surjective
-    (hL : IsInvertible L) (n : ℕ)
+    (hL : NyllIsInvertible L) (n : ℕ)
     [Subsingleton ((toOModulePresheaf f
-      (transitionKernelSheaf f I V n ⊗ L.tensorPow d)).HSucc K 0)] :
-    Function.Surjective ((moduleTransition f I V n ▷ L.tensorPow d).app ⊤) := by
+      (transitionKernelSheaf f I V n ⊗ L.nyllTensorPow d)).HSucc K 0)] :
+    Function.Surjective ((moduleTransition f I V n ▷ L.nyllTensorPow d).app ⊤) := by
   let S : ShortComplex X.Modules := transitionKernelSequence f I V n
-  let T : ShortComplex X.Modules := S.map (tensorRight (L.tensorPow d))
+  let T : ShortComplex X.Modules := S.map (tensorRight (L.nyllTensorPow d))
   have hT : T.ShortExact := hL.shortExact_tensorRight_tensorPow d S
     (transitionKernelSequence_shortExact f I V n)
   have : SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) T.X₂ :=
-    IsInvertible.isQuasicoherent_tensorPow (moduleSheaf f I V (n + 1)) hL d
+    NyllIsInvertible.isQuasicoherent_tensorPow (moduleSheaf f I V (n + 1)) hL d
   have : SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) T.X₃ :=
-    IsInvertible.isQuasicoherent_tensorPow (moduleSheaf f I V n) hL d
+    NyllIsInvertible.isQuasicoherent_tensorPow (moduleSheaf f I V n) hL d
   have : Subsingleton ((toOModulePresheaf f T.X₁).HSucc K 0) :=
     inferInstanceAs (Subsingleton ((toOModulePresheaf f
-      (transitionKernelSheaf f I V n ⊗ L.tensorPow d)).HSucc K 0))
+      (transitionKernelSheaf f I V n ⊗ L.nyllTensorPow d)).HSucc K 0))
   exact globalSections_surjective_of_shortExact_of_subsingleton_H1 f K T hT
 
 /-- A common twist whose actual kernel cohomology vanishes at every stage extends each
 first-stage global section to a family satisfying the original transition equations. -/
 theorem exists_compatible_tensorPow_globalSections
-    (hL : IsInvertible L)
+    (hL : NyllIsInvertible L)
     (hH1 : ∀ n : ℕ, Subsingleton ((toOModulePresheaf f
-      (transitionKernelSheaf f I V n ⊗ L.tensorPow d)).HSucc K 0))
-    (z : Γ(moduleSheaf f I V 0 ⊗ L.tensorPow d, ⊤)) :
-    ∃ s : ∀ n : ℕ, Γ(moduleSheaf f I V n ⊗ L.tensorPow d, ⊤),
-      s 0 = z ∧ ∀ n : ℕ, (moduleTransition f I V n ▷ L.tensorPow d).app ⊤
+      (transitionKernelSheaf f I V n ⊗ L.nyllTensorPow d)).HSucc K 0))
+    (z : Γ(moduleSheaf f I V 0 ⊗ L.nyllTensorPow d, ⊤)) :
+    ∃ s : ∀ n : ℕ, Γ(moduleSheaf f I V n ⊗ L.nyllTensorPow d, ⊤),
+      s 0 = z ∧ ∀ n : ℕ, (moduleTransition f I V n ▷ L.nyllTensorPow d).app ⊤
         (s (n + 1)) = s n := by
   let P : ℕ → ModuleCat.{u} Γ(X, ⊤) := fun n =>
-    (moduleSectionsFunctor (⊤ : X.Opens)).obj (moduleSheaf f I V n ⊗ L.tensorPow d)
+    (moduleSectionsFunctor (⊤ : X.Opens)).obj (moduleSheaf f I V n ⊗ L.nyllTensorPow d)
   let t : ∀ n : ℕ, P (n + 1) →ₗ[Γ(X, ⊤)] P n := fun n =>
     ((moduleSectionsFunctor (⊤ : X.Opens)).map
-      (moduleTransition f I V n ▷ L.tensorPow d)).hom
+      (moduleTransition f I V n ▷ L.nyllTensorPow d)).hom
   have ht : ∀ n : ℕ, Function.Surjective (t n) := by
     intro n
     have : Subsingleton ((toOModulePresheaf f
-        (transitionKernelSheaf f I V n ⊗ L.tensorPow d)).HSucc K 0) := hH1 n
+        (transitionKernelSheaf f I V n ⊗ L.nyllTensorPow d)).HSucc K 0) := hH1 n
     exact moduleTransition_tensorPow_globalSections_surjective f I V K L d hL n
   obtain ⟨s, hs⟩ := AdicModuleSystem.eval_zero_surjective
     (fun n : ℕ => P n) t ht z

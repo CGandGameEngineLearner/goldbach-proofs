@@ -87,7 +87,7 @@ def affinePullbackRestrictionIso {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 /-- Transport an actual presentation on an open subscheme to the
 native slice site over that open, through the original equivalence. -/
-def presentationOverOfRestrict {X : Scheme.{u}} (M : X.Modules) (U : X.Opens)
+def nyllPresentationOverOfRestrict {X : Scheme.{u}} (M : X.Modules) (U : X.Opens)
     (P : (M.restrict U.ι).Presentation) : (M.over U).Presentation := by
   let e : (overEquiv U).inverse.obj (M.restrict U.ι) ≅ M.over U :=
     (overEquiv U).inverse.mapIso ((overFunctorEquiv U).app M).symm ≪≫
@@ -105,12 +105,12 @@ def presentationOverOfRestrict {X : Scheme.{u}} (M : X.Modules) (U : X.Opens)
 /-- The open-to-slice presentation transport keeps the actual generator indices. -/
 theorem presentationOverOfRestrict_generators_I {X : Scheme.{u}} (M : X.Modules)
     (U : X.Opens) (P : (M.restrict U.ι).Presentation) :
-    (presentationOverOfRestrict M U P).generators.I = P.generators.I := rfl
+    (nyllPresentationOverOfRestrict M U P).generators.I = P.generators.I := rfl
 
 /-- Finite generators are retained by the actual open-to-slice transport. -/
 theorem presentationOverOfRestrict_finite_generators {X : Scheme.{u}} (M : X.Modules)
     (U : X.Opens) (P : (M.restrict U.ι).Presentation) [P.generators.IsFiniteType] :
-    (presentationOverOfRestrict M U P).generators.IsFiniteType := by
+    (nyllPresentationOverOfRestrict M U P).generators.IsFiniteType := by
   constructor
   rw [presentationOverOfRestrict_generators_I]
   exact SheafOfModules.GeneratingSections.IsFiniteType.finite (σ := P.generators)

@@ -60,7 +60,7 @@ sheaves to finite-type native module sheaves. -/
 theorem isFiniteType_pushforward_of_isFinite :
     ((pushforward f).obj M).IsFiniteType := by
   have hQC : ((pushforward f).obj M).IsQuasicoherent :=
-    isQuasicoherent_pushforward_of_isAffineHom f M
+    nyllIsQuasicoherent_pushforward_of_isAffineHom f M
   exact isFiniteType_of_finite_affine_sections ((pushforward f).obj M)
     (moduleFinite_pushforward_sections_of_isFinite f M)
 

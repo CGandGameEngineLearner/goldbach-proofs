@@ -57,7 +57,7 @@ instance levelPresentationKernel_isQuasicoherent
     (levelPresentationKernel f I V L P n α).IsQuasicoherent := by
   have : (moduleSheaf f I V n ⊗ L).IsQuasicoherent :=
     isQuasicoherent_tensor (moduleSheaf f I V n) L
-  exact isQuasicoherent_kernel (levelPresentation f I V L P n α)
+  exact nyllIsQuasicoherent_kernel (levelPresentation f I V L P n α)
 
 /-- The native kernel inclusion supplies finite type over a locally
 Noetherian scheme when the original ambient source has finite type. -/

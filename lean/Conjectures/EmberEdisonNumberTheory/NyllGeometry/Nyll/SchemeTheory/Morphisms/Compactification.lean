@@ -41,7 +41,7 @@ namespace AlgebraicGeometry
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 /-- An open immersion into a proper scheme over the original base. -/
-structure Compactification {X S : Scheme.{u}} (f : X ⟶ S) where
+structure NyllCompactification {X S : Scheme.{u}} (f : X ⟶ S) where
   /-- The proper ambient scheme. -/
   space : Scheme.{u}
   /-- The open inclusion of the original scheme. -/
@@ -57,16 +57,16 @@ structure Compactification {X S : Scheme.{u}} (f : X ⟶ S) where
   /-- The factorization is over the specified base. -/
   fac : ι ≫ π = f
 
-attribute [instance] Compactification.isOpenImmersion Compactification.quasiCompact
-  Compactification.isProper
+attribute [instance] NyllCompactification.isOpenImmersion NyllCompactification.quasiCompact
+  NyllCompactification.isProper
 
-namespace Compactification
+namespace NyllCompactification
 
 variable {X S : Scheme.{u}} {f : X ⟶ S}
 
 /-- Take the scheme-theoretic image of an immersion into a proper scheme. -/
 def ofImmersion {P : Scheme.{u}} (i : X ⟶ P) [IsImmersion i] [QuasiCompact i]
-    (p : P ⟶ S) [IsProper p] (h : i ≫ p = f) : Compactification f where
+    (p : P ⟶ S) [IsProper p] (h : i ≫ p = f) : NyllCompactification f where
   space := i.image
   ι := i.toImage
   π := i.imageι ≫ p
@@ -78,7 +78,7 @@ def ofImmersion {P : Scheme.{u}} (i : X ⟶ P) [IsImmersion i] [QuasiCompact i]
   fac := by rw [← Category.assoc, Scheme.Hom.toImage_imageι, h]
 
 /-- A proper scheme itself is a compactification with identity open inclusion. -/
-def ofProper (f : X ⟶ S) [IsProper f] : Compactification f where
+def ofProper (f : X ⟶ S) [IsProper f] : NyllCompactification f where
   space := X
   ι := 𝟙 X
   π := f
@@ -86,8 +86,8 @@ def ofProper (f : X ⟶ S) [IsProper f] : Compactification f where
 
 /-- Pulling back the actual open/proper factorization gives a compactification
 after any change of base. -/
-def baseChange (C : Compactification f) {T : Scheme.{u}} (g : T ⟶ S) :
-    Compactification (pullback.snd f g) := by
+def baseChange (C : NyllCompactification f) {T : Scheme.{u}} (g : T ⟶ S) :
+    NyllCompactification (pullback.snd f g) := by
   let i : pullback f g ⟶ pullback C.π g :=
     pullback.lift (pullback.fst f g ≫ C.ι) (pullback.snd f g) (by
       rw [Category.assoc, C.fac]
@@ -106,8 +106,8 @@ def baseChange (C : Compactification f) {T : Scheme.{u}} (g : T ⟶ S) :
 
 /-- Two compactifications are dominated by an actual common compactification
 whose maps to both ambient schemes are proper and preserve the open inclusions. -/
-theorem exists_common_refinement (C D : Compactification f) :
-    ∃ (E : Compactification f) (a : E.space ⟶ C.space) (b : E.space ⟶ D.space),
+theorem exists_common_refinement (C D : NyllCompactification f) :
+    ∃ (E : NyllCompactification f) (a : E.space ⟶ C.space) (b : E.space ⟶ D.space),
       IsProper a ∧ IsProper b ∧ E.ι ≫ a = C.ι ∧ E.ι ≫ b = D.ι ∧
         a ≫ C.π = E.π ∧ b ≫ D.π = E.π := by
   let P := pullback C.π D.π
@@ -126,7 +126,7 @@ theorem exists_common_refinement (C D : Compactification f) :
     rw [hiC]
     infer_instance
   have : QuasiCompact i := QuasiCompact.of_comp i (pullback.fst C.π D.π)
-  let E : Compactification f := ofImmersion i p hip
+  let E : NyllCompactification f := ofImmersion i p hip
   let a : E.space ⟶ C.space := i.imageι ≫ pullback.fst C.π D.π
   let b : E.space ⟶ D.space := i.imageι ≫ pullback.snd C.π D.π
   have ha : IsProper a := by
@@ -145,7 +145,7 @@ theorem exists_common_refinement (C D : Compactification f) :
       i.imageι ≫ (pullback.fst C.π D.π ≫ C.π)
     rw [Category.assoc, pullback.condition]
 
-end Compactification
+end NyllCompactification
 
 open AlgebraicCurves.Geometry.Schemes.Proofs.ChowDatum_nonempty.AlgebraicGeometry.ChowLemma
 
@@ -154,7 +154,7 @@ compactification, via its closed embedding in an affine projective chart. -/
 theorem exists_compactification_of_isAffine
     {R : Type u} [CommRing R] {X : Scheme.{u}} [IsAffine X]
     (f : X ⟶ Spec (.of R)) [LocallyOfFiniteType f] :
-    Nonempty (Compactification f) := by
+    Nonempty (NyllCompactification f) := by
   let W : X.Opens := ⊤
   have hW : IsAffineOpen W := isAffineOpen_top X
   have : IsAffine W.toScheme := hW
@@ -174,6 +174,6 @@ theorem exists_compactification_of_isAffine
   have hjp : j ≫ p = f := by
     change (X.topIso.inv ≫ i) ≫ p = f
     rw [Category.assoc, hip, ← Category.assoc, Scheme.toIso_inv_ι, Category.id_comp]
-  exact ⟨Compactification.ofImmersion j p hjp⟩
+  exact ⟨NyllCompactification.ofImmersion j p hjp⟩
 
 end AlgebraicGeometry
