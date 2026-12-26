@@ -1,0 +1,23 @@
+{
+  "id": "L-sieve-parity-type2-core-variance-sqrt",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-sieve-parity-z9-unconditional-type1-clearance"
+  ],
+  "imports": [
+    "Conjectures.SieveParity.Z9UnconditionalType1Clearance"
+  ],
+  "source": "https://arxiv.org/abs/2512.01739",
+  "statement": "letI := Classical.propDecidable; ∃ K C N0 : ℝ, 0 < K ∧ 0 ≤ C ∧ Real.exp 2 ≤ N0 ∧ ∀ (δ : ℝ), 0 < δ → δ < 1 / 2 → ∀ (N M L : ℕ) (isLiouville : Bool), Even N → N0 ≤ (N : ℝ) → (N : ℝ) ^ δ ≤ (M : ℝ) → (N : ℝ) ^ δ ≤ (L : ℝ) → (M : ℝ) * (L : ℝ) ≤ (N : ℝ) / 4 → let G (m n : ℕ) : ℝ := if isLiouville then (ArithmeticFunction.liouville (N - m * n) : ℝ) else (ArithmeticFunction.moebius (N - m * n) : ℝ); let μM : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), ∑ n ∈ Finset.Ioc L (2 * L), G m n) / ((M * L : ℕ) : ℝ); let muN (n : ℕ) : ℝ := (ArithmeticFunction.moebius n : ℝ); let colMean (n : ℕ) : ℝ := (∑ m ∈ Finset.Ioc M (2 * M), G m n) / (M : ℝ); let rowMean (m : ℕ) : ℝ := (∑ n ∈ Finset.Ioc L (2 * L), G m n) / (L : ℝ); (∑ m ∈ Finset.Ioc M (2 * M), (∑ n ∈ Finset.Ioc L (2 * L), (G m n - rowMean m - colMean n + μM) * muN n) ^ 2) / (M : ℝ) ≤ K * (L : ℝ) * (Real.log (N : ℝ)) ^ C",
+  "plain_statement": {
+    "zh": "纯 Type-II 硬核 · 无条件单点不截断反射 Liouville/Möbius 矩阵的双中心化行和方差的平方根量级界",
+    "en": "Pure Type-II core · Unconditional square-root-scale bound for the doubly-centered row-sum variance of the untruncated reflected Liouville/Möbius matrix"
+  },
+  "brief": {
+    "zh": "待证。设 G(m,n)=λ(N−mn)（isLiouville=false 时为 μ(N−mn)）。存在绝对常数 K、C 与 N0，使对任意 δ∈(0,1/2)、任意大偶数 N≥N0 与任意 M,L≥N^δ、ML≤N/4 的盒，双中心化、μ(n) 加权的行和方差满足 (1/M)Σ_{m∈(M,2M]} (Σ_{n∈(L,2L]} (G−rowMean−colMean+μM) μ(n))² ≤ K·L·(log N)^C。平凡界是 L²；本命题要求平方根量级（方差与 L 同阶），这是 Z9 清零 Type-I 之后剩下的「6 变量纯 Type-II 硬核」的真正锚点；对数节省的弱版本是 L-sieve-parity-type2-core-variance-log。数值检验（出题时在 N≤7.2×10⁵、M=L≈N^{0.3}–N^{0.4} 上计算）：方差/L 稳定在 0.5–0.7，与平方根量级一致，未见随 N 增长的趋势。审核（检索日期 2026-12-07）：最接近的公开结果是 Lichtman arXiv:2611.28392 定理 1（固定移位 n+1、一阶矩、对 n≤x 平均、节省 1−ε）与 Tao–Teräväinen arXiv:2512.01739（乘法函数二点相关的一般定量估计）；二者都不含单点 N、反射变量 N−mn、双线性盒与对 m 的二阶矩，且都只给对数节省。已知的二点相关估计配合 Mertens 型界可给出对数节省版本；要从 L²/(log N)^A 降到 L·(log N)^C，必须在 (n₁,n₂) 的求和里取得新的抵消，这正是奇偶障碍的核心。思路：展开平方得到 Σ_{n₁,n₂} μ(n₁)μ(n₂) Σ_m λ(N−mn₁)λ(N−mn₂) 型的四点相关；行均项需要 Halász 型界 Σ_n λ(N−mn) ≪ L/(log L)^c；先攻 (m,N)=(n,N)=1 的子盒。数值上可在素数阶乘 N 上检验 gcd(m,N) 是否诱导非随机聚集，以决定是否需要互素假设。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块（连同传递依赖最多 32 个）。",
+    "en": "Open. Let G(m,n)=λ(N−mn) (μ(N−mn) when isLiouville=false). There are absolute constants K, C and N0 such that for every δ∈(0,1/2), every large even N≥N0 and every box M,L≥N^δ, ML≤N/4, the doubly-centered, μ(n)-weighted row-sum variance satisfies (1/M)Σ_{m∈(M,2M]} (Σ_{n∈(L,2L]} (G−rowMean−colMean+μM) μ(n))² ≤ K·L·(log N)^C. The trivial bound is L²; the task asks for the square-root scale (variance of order L), which is the genuine anchor of the '6-variable pure Type-II core' left after Z9 clears Type-I; the logarithmic-saving version is L-sieve-parity-type2-core-variance-log. Numerical check (run when the task was drafted, N≤7.2×10^5, M=L≈N^{0.3}–N^{0.4}): variance/L stays between 0.5 and 0.7, consistent with the square-root scale and with no growth in N. Audit (searched 2026-12-07): the closest public results are Lichtman arXiv:2611.28392 Theorem 1 (fixed shift n+1, first moment, averaged over n≤x, saving 1−ε) and Tao–Teräväinen arXiv:2512.01739 (general quantitative two-point correlation estimate); neither contains a single target N, the reflected argument N−mn, a bilinear box, or a second moment over m, and both give only logarithmic savings. Known two-point correlation estimates together with Mertens-type bounds give the logarithmic-saving version; passing from L²/(log N)^A to L·(log N)^C requires new cancellation in the (n₁,n₂) sum, which is the heart of the parity obstruction. Attack: expand the square into a four-point correlation Σ_{n₁,n₂} μ(n₁)μ(n₂) Σ_m λ(N−mn₁)λ(N−mn₂); the row-mean term needs a Halász-type bound Σ_n λ(N−mn) ≪ L/(log L)^c; start with the (m,N)=(n,N)=1 sub-box. Numerically test primorial N for gcd(m,N)-driven clustering before adding a coprimality hypothesis. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top (at most 32 transitive modules)."
+  }
+}
