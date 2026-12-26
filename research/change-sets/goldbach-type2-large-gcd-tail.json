@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "3894292e807d3fbe178294688fc855cc2993bd87",
+  "request_id": "goldbach-type2-large-gcd-tail",
+  "parent": {
+    "id": "L-goldbach-type2-six-cell-loss-tail",
+    "statement_sha256": "95095dc89892ba0786daa046995f50787706f1107e57d1a00f581cadd040ac45"
+  },
+  "motivation": {
+    "zh": "拆分 #7 的研究笔记在纸面上去掉了 (3,3) 格中 gcd(a,b)>n^(3/8) 的除数对，代价 Oε(n^(23/24+ε))。这里用仓库已有的六格定义把这一步冻结成可核验的命题，并在说明中补上纸面推导缺的一步：非互素 Ramanujan 和须用 von Sterneck 界 |c_q(h)|≤gcd(q,h)。",
+    "en": "The split #7 research note removes, on paper, the divisor pairs with gcd(a,b)>n^(3/8) from the (3,3) cell at cost Oε(n^(23/24+ε)). This freezes that step as a checkable statement in the repository's six-cell definitions, and records the step the paper derivation needs: non-coprime Ramanujan sums require the von Sterneck bound |c_q(h)|≤gcd(q,h)."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-type2-large-gcd-tail",
+      "statement": "by\n  classical\n  exact\n    let E := fun x : ℝ => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    let Q := fun n : ℕ => (Nat.log 2 (n + 2)) ^ 2\n    let Q₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1/3 : ℝ)⌋₊\n    let H := fun n : ℕ => 256 * Q₁ n * Q n\n    let wideArcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ Q₁ n ∧ a ≤ q ∧ Nat.Coprime a q ∧\n      |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := ArithmeticFunction.vonMangoldt\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1/16 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1/3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2/3 : ℝ)⌋₊\n    let c := fun (n a : ℕ) => ∑ d ∈ (Nat.divisors a).filter (fun d => U n < d), μ d\n    let band := fun (n m : ℕ) => (Nat.divisors m).filter (fun a => B₂ n < a ∧ a ≤ B₃ n ∧ U n < m / a)\n    let pairs := fun (n G : ℕ) (t : ℝ) =>\n      ∑ m ∈ Finset.range (n + 1), ∑ l ∈ Finset.range (n + 1),\n        ∑ a ∈ band n m, ∑ b ∈ (band n l).filter (fun b => G < Nat.gcd a b),\n          ((c n a * Λ (m / a) * (c n b * Λ (l / b)) : ℝ) : ℂ) *\n            E (((m : ℝ) + (l : ℝ) - (n : ℝ)) * t)\n    let K₃₃ := fun (n G : ℕ) =>\n      (intervalIntegral (fun t => (wideArcs n)ᶜ.indicator (pairs n G) t) (0 : ℝ) 1\n        MeasureTheory.volume).re\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      |K₃₃ n ⌊(n : ℝ) ^ (3/8 : ℝ)⌋₊| ≤ e * (n : ℝ)",
+      "plain_statement": {
+        "zh": "第三带 Type II 格中公因子 gcd(a,b)>n^(3/8) 的除数对在深次弧上的贡献为 o(n)",
+        "en": "Divisor pairs with gcd(a,b)>n^(3/8) contribute o(n) to the third-band Type II cell on the deep minor arcs"
+      },
+      "brief": {
+        "zh": "沿用六格矩阵桥的冻结定义：U=⌊n^(1/16)⌋，第三带 B₂<a≤B₃（B₂=⌊n^(1/3)⌋，B₃=⌊n^(2/3)⌋），c(a)=Σ_{d∣a,d>U} μ(d)，宽弧中心 a/q（q≤Q₁=⌊n^(1/3)⌋）、半径 H/(qn)。把 (3,3) 格的平方展开成 m=ar、ℓ=bs 的除数对和，只保留 gcd(a,b)>G 的对，记其深次弧积分实部为 K₃₃(n,G)；G=0 时它就是该格本身。证明 G=⌊n^(3/8)⌋ 时 |K₃₃|≤e·n 对任意 e>0 最终成立，纸面量级为 Oε(n^(23/24+ε))。可按 h=m+ℓ−n 归组，深次弧在频率 h 的乘子为 1_{h=0}−Ŵ(h)。2H²<n 时各宽弧不交，h≠0 时 Ŵ(h)=Σ_{q≤Q₁} c_q(h)sin(2πhH/(qn))/(πh)。用非互素的 von Sterneck 界 |c_q(h)|≤gcd(q,h)（三角不等式只给 σ(gcd)）和 Σ_{q≤Q}gcd(q,h)≤Qτ(h) 得 Σ_{1≤|h|≤n}|Ŵ(h)|≤(2/π)Q₁(1+log n)²。g=gcd(a,b) 整除 n+h，所以每个频率的绝对质量为 Oε(n^(1+ε)/G)。六格中只有 (3,3) 可能含这么大的公因子。拆分 #7 的研究笔记已给出同一推导。 可跨题引用全站已核验模块。在 https://www.goldbach.tech/verified-imports.json 查找模块，逐行导入。gap.imports 列出建议模块。社区模块连同传递依赖最多 16 个。",
+        "en": "Keep the frozen definitions of the six-cell matrix bridge: U=floor(n^(1/16)), the third band B₂<a≤B₃ with B₂=floor(n^(1/3)) and B₃=floor(n^(2/3)), c(a)=Σ_{d|a,d>U} μ(d), and wide arcs around a/q with q≤Q₁=floor(n^(1/3)) and radius H/(qn). Expand the square of the (3,3) cell into a sum over divisor pairs m=ar, ℓ=bs, keep only the pairs with gcd(a,b)>G, and let K₃₃(n,G) be the real part of its deep-minor-arc integral; at G=0 this is the cell itself. Prove that for G=floor(n^(3/8)) and every e>0, eventually |K₃₃|≤e·n; the paper bound is Oε(n^(23/24+ε)). Group the terms by h=m+ℓ−n; the deep minor arcs act on frequency h by the multiplier 1_{h=0}−Ŵ(h). When 2H²<n the wide arcs are disjoint, and for h≠0, Ŵ(h)=Σ_{q≤Q₁} c_q(h)sin(2πhH/(qn))/(πh). The non-coprime von Sterneck bound |c_q(h)|≤gcd(q,h) (the triangle inequality only gives σ(gcd)) and Σ_{q≤Q} gcd(q,h)≤Qτ(h) give Σ_{1≤|h|≤n}|Ŵ(h)|≤(2/π)Q₁(1+log n)². Since g=gcd(a,b) divides n+h, the absolute mass at each frequency is Oε(n^(1+ε)/G). Only the (3,3) cell can contain such large common factors. The research note of split #7 gives the same derivation. Use verified modules from any desk. Find them at https://www.goldbach.tech/verified-imports.json and import each module on a separate line. See gap.imports for suggestions. The limit is 16 community modules including transitive dependencies."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/3894292e807d3fbe178294688fc855cc2993bd87/research/notes/goldbach-split-7-fixed-loss.md",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-factor-band-unfold",
+        "L-goldbach-type2-center-wide-subtraction",
+        "L-goldbach-arc-disjoint",
+        "L-goldbach-ramanujan-coprime-moebius"
+      ],
+      "route": "frontier-type2-dyadic-matrix"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-type2-large-gcd-tail"
+      ],
+      "output": "L-goldbach-type2-six-cell-loss-tail",
+      "explanation": {
+        "zh": "六格亏损尾题的提示建议先在每个除数对上用全圆减宽弧，再去掉 gcd(a,b)>n^(3/8) 的部分。本题把这一步写成冻结命题：该部分只出现在 (3,3) 格，且为 o(n)（纸面 Oε(n^(23/24+ε))）。于是漏点处的固定亏损只能落在 gcd(a,b)≤n^(3/8) 的部分：拆分 #7 笔记给出某一格仍 ≤−n/1800，只要尾部压到 n/43200（按其预算可放宽到 n/4800）。临界段 n^(1/4)<g≤n^(1/3) 上宽弧在 g∣n+h 的带符号和仍开放，本题不触及。",
+        "en": "The brief of the six-cell loss tail suggests subtracting the wide arcs from the full circle for each divisor pair and removing gcd(a,b)>n^(3/8). This task freezes that step: the removed part occurs only in the (3,3) cell and is o(n) (Oε(n^(23/24+ε)) on paper). At a miss the fixed loss must then sit in the part with gcd(a,b)≤n^(3/8); the split #7 note shows that one cell is still at most −n/1800 once the tail is below n/43200 (n/4800 suffices for that budget). The signed wide-arc sums on g|n+h in the critical range n^(1/4)<g≤n^(1/3) remain open and are untouched."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "六格亏损尾题的提示建议先在每个除数对上用全圆减宽弧，再去掉 gcd(a,b)>n^(3/8) 的部分。本题把这一步写成冻结命题：该部分只出现在 (3,3) 格，且为 o(n)（纸面 Oε(n^(23/24+ε))）。于是漏点处的固定亏损只能落在 gcd(a,b)≤n^(3/8) 的部分：拆分 #7 笔记给出某一格仍 ≤−n/1800，只要尾部压到 n/43200（按其预算可放宽到 n/4800）。临界段 n^(1/4)<g≤n^(1/3) 上宽弧在 g∣n+h 的带符号和仍开放，本题不触及。",
+    "en": "The brief of the six-cell loss tail suggests subtracting the wide arcs from the full circle for each divisor pair and removing gcd(a,b)>n^(3/8). This task freezes that step: the removed part occurs only in the (3,3) cell and is o(n) (Oε(n^(23/24+ε)) on paper). At a miss the fixed loss must then sit in the part with gcd(a,b)≤n^(3/8); the split #7 note shows that one cell is still at most −n/1800 once the tail is below n/43200 (n/4800 suffices for that budget). The signed wide-arc sums on g|n+h in the critical range n^(1/4)<g≤n^(1/3) remain open and are untouched."
+  }
+}
