@@ -1,0 +1,3 @@
+# Public dependency snapshot: NYLL-62bbd45
+
+Upstream: https://github.com/n-yamaguchi-0729/NYLL/tree/62bbd45d58434d117905b0afd54fd487db8dd101. Apache-2.0. The exact selected source modules and relevant public metadata retain their upstream bytes. The source, provenance and module edge manifests document the conservative transitive full-file closure. This is a source-only request, not authorization to import or a kernel-verification result. Original module roots require an approved source root; module relocation requires fresh verification. No challenge, solution, private proof, build artifact or active main-platform Lake/guard modification is included.

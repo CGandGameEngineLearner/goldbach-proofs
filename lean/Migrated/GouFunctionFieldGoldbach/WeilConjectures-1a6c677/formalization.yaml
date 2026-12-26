@@ -1,0 +1,432 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml (v0.4): repo-root metadata for this formalization project.
+# See https://github.com/mathlib-initiative/formalization.yaml
+
+version: "v0.4"
+
+project:
+  name: "Weil conjectures in Lean 4"
+  description: >-
+    A Lean 4 / Mathlib formalization of the Weil conjectures for smooth, proper,
+    geometrically irreducible varieties over a finite field: rationality of the zeta
+    function, the factorisation into integer polynomials P_0, ..., P_{2d}, the functional
+    equation, and the Riemann hypothesis |α| = q^{i/2} for the inverse roots of P_i.
+    The proof follows the ℓ-adic route: étale and pro-étale six-functor formalism,
+    constructible and Weil sheaves with ℚ̄_ℓ coefficients, proper and smooth base change,
+    smooth purity and Poincaré duality, the Grothendieck–Lefschetz trace formula, and
+    Deligne's Weil II weight theory via the Fourier-transform route of Laumon and Katz.
+    The headline statements are stated purely arithmetically, in terms of point counts
+    and integer polynomials.
+  authors:
+    - "Bin Dong"
+    - "Nailin Guan"
+    - "Jiedong Jiang"
+    - "Ruochuan Liu"
+    - "Christian Merten"
+    - "Xiangyu Pan"
+    - "Tingxiao Shi"
+    - "Bin Wu"
+    - "Wei Yang"
+  # with AI agents (Anthropic Claude models) orchestrated by the authors; see `automation`
+  responsible_maintainers:
+    - "Nailin Guan"
+    - "Jiedong Jiang"
+    - "Christian Merten"
+    - "Xiangyu Pan"
+    - "Tingxiao Shi"
+    - "Bin Wu"
+    - "Wei Yang"
+  license: "Apache-2.0"   # as declared in the source file headers
+
+sources:
+  - title: "Weil conjectures blueprint (formal-arithmetic-geometry/weil-conjectures-blueprint)"
+    id: "https://github.com/formal-arithmetic-geometry/weil-conjectures-blueprint"
+    type: "blueprint"
+    location: "separate repository; node-to-Lean mapping in its LEAN-MAPPING.md; bibliography in its references/ directory (all entries listed below)"
+    relationship: "formalizes"
+    note: >-
+      The informal blueprint written for this project. Errors found during formalisation
+      were reported back and corrected there.
+    author_endorsement: "participated"
+  - title: "lean-eval problem `weil_conjectures`"
+    contributors:
+      - name: "Junyan Xu"
+        role: "problem-proposer (lean-eval statement)"
+    id: "https://github.com/leanprover/lean-eval/blob/main/LeanEval/AlgebraicGeometry/WeilConjectures.lean"
+    type: "benchmark statement"
+    location: "LeanEval.AlgebraicGeometry.WeilConjectures.weil_conjectures"
+    relationship: "formalizes"
+    note: >-
+      The lean-eval statement is reproduced verbatim in
+      WeilConjectures/LeanEval/WeilConjectures.lean and derived from this repository's
+      main theorem.
+    author_endorsement: "not-contacted"
+
+  - title: "Faisceaux pervers"
+    authors: ["A. Beilinson", "J. Bernstein", "P. Deligne"]
+    id: "Astérisque, vol. 100, 1982"
+    type: "book"
+    relationship: "background"
+    note: "blueprint reference bbd82"
+    author_endorsement: "not-contacted"
+  - title: "The pro-étale topology for schemes"
+    authors: ["B. Bhatt", "P. Scholze"]
+    id: "Astérisque, vol. 369, 2015, pp. 99–201"
+    type: "article"
+    relationship: "background"
+    note: "blueprint reference bhatt-scholze15"
+    author_endorsement: "not-contacted"
+  - title: "Deligne's notes on Nagata compactifications"
+    authors: ["B. Conrad"]
+    id: "Journal of the Ramanujan Mathematical Society, vol. 22, 2007, pp. 205–257"
+    type: "article"
+    relationship: "background"
+    note: "blueprint reference conrad07"
+    author_endorsement: "not-contacted"
+  - title: "La conjecture de Weil. I"
+    authors: ["P. Deligne"]
+    id: "Publ. Math. IHÉS, vol. 43, 1974, pp. 273–307"
+    type: "article"
+    relationship: "background"
+    note: "blueprint reference deligne74"
+    author_endorsement: "not-contacted"
+  - title: "La conjecture de Weil. II"
+    authors: ["P. Deligne"]
+    id: "Publ. Math. IHÉS, vol. 52, 1980, pp. 137–252"
+    type: "article"
+    relationship: "background"
+    note: "blueprint reference deligne80"
+    author_endorsement: "not-contacted"
+  - title: "There is no “Weil-”cohomology theory with real coefficients for arithmetic curves"
+    authors: ["C. Deninger"]
+    id: "Ann. Sc. Norm. Super. Pisa Cl. Sci., 2022, arXiv:2204.02714"
+    type: "article"
+    location: "To appear"
+    relationship: "background"
+    note: "blueprint reference deninger22"
+    author_endorsement: "not-contacted"
+  - title: "Die Typen der Multiplikatorenringe elliptischer Funktionenkörper"
+    authors: ["M. Deuring"]
+    id: "Abh. Math. Sem. Univ. Hamburg, vol. 14, 1941, pp. 197–272"
+    type: "article"
+    relationship: "background"
+    note: "blueprint reference deuring41"
+    author_endorsement: "not-contacted"
+  - title: "On the adic formalism"
+    authors: ["T. Ekedahl"]
+    id: "The Grothendieck Festschrift, Vol. II, Progress in Mathematics, vol. 87, Birkhäuser, 1990, pp. 197–218"
+    type: "other"
+    relationship: "background"
+    note: "blueprint reference ekedahl90"
+    author_endorsement: "not-contacted"
+  - title: "Zur Theorie der abstrakten elliptischen Funktionenkörper. I, II, III"
+    authors: ["H. Hasse"]
+    id: "J. Reine Angew. Math., vol. 175, 1936, pp. 55–62, 69–88, 193–208"
+    type: "article"
+    relationship: "background"
+    note: "blueprint reference hasse36"
+    author_endorsement: "not-contacted"
+  - title: "Introduction to Lie Algebras and Representation Theory"
+    authors: ["J. E. Humphreys"]
+    id: "Graduate Texts in Mathematics, vol. 9, Springer, 1972"
+    type: "book"
+    relationship: "background"
+    note: "blueprint reference humphreys72"
+    author_endorsement: "not-contacted"
+  - title: "Autour du théorème de monodromie locale"
+    authors: ["L. Illusie"]
+    id: "Astérisque, vol. 223, 1994, pp. 9–57"
+    type: "article"
+    location: "§4"
+    relationship: "background"
+    note: "blueprint reference illusie94"
+    author_endorsement: "not-contacted"
+  - title: "Travaux de Laumon"
+    authors: ["N. M. Katz"]
+    id: "Astérisque, vol. 161–162, 1988, pp. 105–132"
+    type: "article"
+    location: "Séminaire Bourbaki, exp. 691"
+    relationship: "background"
+    note: "blueprint reference katz88"
+    author_endorsement: "not-contacted"
+  - title: "Weil conjectures, perverse sheaves and $\\ell$-adic Fourier transform"
+    authors: ["R. Kiehl", "R. Weissauer"]
+    id: "Ergebnisse der Mathematik, vol. 42, Springer, 2001"
+    type: "book"
+    relationship: "background"
+    note: "blueprint reference kiehl-weissauer01"
+    author_endorsement: "not-contacted"
+  - title: "Transformation de Fourier, constantes d'équations fonctionnelles et conjecture de Weil"
+    authors: ["G. Laumon"]
+    id: "Publ. Math. IHÉS, vol. 65, 1987, pp. 131–210"
+    type: "article"
+    relationship: "background"
+    note: "blueprint reference laumon87"
+    author_endorsement: "not-contacted"
+  - title: "Abelian Varieties"
+    authors: ["J. S. Milne"]
+    id: "Arithmetic Geometry, 1986, https://www.jmilne.org/math/xnotes/AVs.pdf"
+    type: "incollection"
+    location: "Corrected online version"
+    relationship: "background"
+    note: "blueprint reference milne-av"
+    author_endorsement: "not-contacted"
+  - title: "Jacobian Varieties"
+    authors: ["J. S. Milne"]
+    id: "Arithmetic Geometry, 1986, https://www.jmilne.org/math/xnotes/JVs.pdf"
+    type: "incollection"
+    location: "Corrected online version"
+    relationship: "background"
+    note: "blueprint reference milne-jv"
+    author_endorsement: "not-contacted"
+  - title: "Contributions to the theory of Ramanujan's function $\\tau(n)$ and similar arithmetical functions. II"
+    authors: ["R. A. Rankin"]
+    id: "Proc. Cambridge Philos. Soc., vol. 35, 1939, pp. 357–372"
+    type: "article"
+    relationship: "background"
+    note: "blueprint reference rankin39"
+    author_endorsement: "not-contacted"
+  - title: "Cohomologie étale"
+    authors: ["P. Deligne"]
+    id: "Lecture Notes in Mathematics, vol. 569, Springer, 1977"
+    type: "book"
+    location: "SGA 4½; *Théorèmes de finitude*, §3, and *Rapport sur la formule des traces*, §3, and *Sommes trigonométriques*, §1"
+    relationship: "background"
+    note: "blueprint reference sga4-5"
+    author_endorsement: "n/a"
+  - title: "Théorie des topos et cohomologie étale des schémas"
+    contributors:
+      - name: "M. Artin"
+        role: "editor"
+      - name: "A. Grothendieck"
+        role: "editor"
+      - name: "J.-L. Verdier"
+        role: "editor"
+    id: "Lecture Notes in Mathematics, vol. 269, 270, 305, Springer, 1972–1973"
+    type: "book"
+    location: "SGA 4"
+    relationship: "background"
+    note: "blueprint reference sga4"
+    author_endorsement: "n/a"
+  - title: "Cohomologie $\\ell$-adique et fonctions $L$"
+    contributors:
+      - name: "A. Grothendieck"
+        role: "editor"
+    id: "Lecture Notes in Mathematics, vol. 589, Springer, 1977"
+    type: "book"
+    location: "SGA 5"
+    relationship: "background"
+    note: "blueprint reference sga5"
+    author_endorsement: "n/a"
+  - title: "Groupes de monodromie en géométrie algébrique"
+    contributors:
+      - name: "P. Deligne"
+        role: "editor"
+      - name: "N. Katz"
+        role: "editor"
+    id: "Lecture Notes in Mathematics, vol. 340, Springer, 1973"
+    type: "book"
+    location: "SGA 7 II; Exposé XIII, (2.1.7)"
+    relationship: "background"
+    note: "blueprint reference sga7-2"
+    author_endorsement: "n/a"
+  - title: "The Stacks Project"
+    authors: ["The Stacks Project Authors"]
+    id: "https://stacks.math.columbia.edu"
+    type: "misc"
+    location: "Individual results are cited by their stable tags in the text"
+    relationship: "background"
+    note: "blueprint reference stacks"
+    author_endorsement: "n/a"
+  - title: "Lefschetz–Verdier trace formula and a generalization of a theorem of Fujiwara"
+    authors: ["Y. Varshavsky"]
+    id: "2005, arXiv:math/0505564"
+    type: "misc"
+    location: "Version 2"
+    relationship: "background"
+    note: "blueprint reference varshavsky05"
+    author_endorsement: "not-contacted"
+  - title: "Variétés abéliennes et courbes algébriques"
+    authors: ["A. Weil"]
+    id: "Hermann, 1948"
+    type: "book"
+    relationship: "background"
+    note: "blueprint reference weil48-av"
+    author_endorsement: "not-contacted"
+  - title: "Sur les courbes algébriques et les variétés qui s'en déduisent"
+    authors: ["A. Weil"]
+    id: "Hermann, 1948"
+    type: "book"
+    relationship: "background"
+    note: "blueprint reference weil48-courbes"
+    author_endorsement: "not-contacted"
+  - title: "Numbers of solutions of equations in finite fields"
+    authors: ["A. Weil"]
+    id: "Bull. Amer. Math. Soc., vol. 55, 1949, pp. 497–508"
+    type: "article"
+    relationship: "background"
+    note: "blueprint reference weil49"
+    author_endorsement: "not-contacted"
+  - title: "L-functions and monodromy: four lectures on Weil II"
+    authors: ["Nicholas M. Katz"]
+    id: "https://doi.org/10.1006/aima.2000.1979"
+    type: "article"
+    relationship: "background"
+    note: "cited by the lean-eval statement file"
+    author_endorsement: "not-contacted"
+  - title: "Lectures on Étale Cohomology"
+    authors: ["J. S. Milne"]
+    id: "https://www.jmilne.org/math/CourseNotes/LEC.pdf"
+    type: "lecture notes"
+    relationship: "background"
+    note: "cited by the lean-eval statement file"
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - name: "Mathlib"
+    id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+    note: >-
+      The project builds on Mathlib throughout, in particular on its foundational
+      algebraic geometry (schemes, morphism properties, smooth/étale/proper morphisms,
+      ...), largely due to Andrew Yang and the other Mathlib contributors.
+  - name: "Joël Riou's Mathlib branch `jriou_localization`"
+    id: "https://github.com/joelriou/mathlib4/tree/jriou_localization"
+    relationship: "builds-on"
+    note: >-
+      Material on localization of categories, derived categories and derived functors
+      was taken (with attribution in the file headers) from Joël Riou's branch.
+
+classification:
+  arxiv: ["math.AG", "math.NT"]
+  msc2020: ["14G15", "14F20", "11G25", "14G10", "03B35"]
+
+status:
+  scope: >-
+    Rationality of the zeta function (`zetaSeries_rational`) and the full Weil
+    conjectures (`weil_conjectures`: factorisation, functional equation, integrality,
+    Riemann hypothesis), plus the lean-eval formulation in terms of point counts and
+    multisets of Frobenius eigenvalues. The complete development is on `master`; its
+    `WeilConjectures/` library is the Lean v4.35.0-rc3 port (statements unchanged) of the independently verified commit 91ebbc09a7
+    (`master` adds only the comparator files `Comparator/LeanEvalWeil/` and drops the unused
+    `checkdecls` dependency).
+  # Files containing `sorry`, all outside the dependency closure of the main theorems
+  # (checked with `#print axioms`); none is used below.
+  sorry_count: 208
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "AlgebraicGeometry.Scheme.zetaSeries_rational"
+      file: "WeilConjectures/Statement.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "Comparator/config.json"
+      literature_dependencies: []
+    - declaration: "AlgebraicGeometry.Scheme.weil_conjectures"
+      file: "WeilConjectures/Statement.lean"
+      sorry_count: 0   # verified on 91ebbc09a7; `#print axioms` re-run on master 2cf5ba93 (2026-11-06)
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "Comparator/config.json"
+      literature_dependencies: []
+    - declaration: "LeanEval.AlgebraicGeometry.WeilConjectures.weil_conjectures"
+      file: "WeilConjectures/LeanEval/WeilConjectures.lean"
+      sorry_count: 0   # verified on 91ebbc09a7; `#print axioms` re-run on master 2cf5ba93 (2026-11-06)
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "Comparator/config-leaneval.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "manual"
+      notes: >-
+        Statements of the main theorems, the definitions they depend on (Comparator/),
+        the blueprint, the overall proof architecture and review of definitions were done
+        by the human authors.
+    - method: "autonomous"
+      models: ["claude-opus-5-5", "earlier Claude Opus models"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Hundreds of parallel Claude Code agents run in Kubernetes pods by an orchestration
+        system (Orchestra). The tasks were blueprint nodes, `sorry`s on the main-theorem
+        path, review fixes, merge conflicts, performance and memory work. A maintainer
+        agent ("Houyi") coordinated queues, merge batches and reviews. A second,
+        independent agent team (Bin Wu's bot) worked on separate sections and built merge
+        batches on its own cluster. The two teams coordinated on Zulip.
+      prompting_notes: >-
+        Each task was specified as a blueprint node or named `sorry`, with explicit
+        rules: no new axioms, no weakened statements, no coefficient-bundling classes,
+        per-file memory and time limits, and statements fixed by the human authors.
+  spend_usd: "approximately 80,000 USD"
+  notes: >-
+    Development started in July 2026. The repository history records over 12,000
+    commits, most authored by AI agents. All work landed through pull requests to an
+    integration branch, each built with `--wfail` and reviewed by an AI review agent
+    before merging. The integration branch was merged into `master` on 2026-11-06.
+
+fidelity:
+  divergences: >-
+    The main theorems are stated for smooth, proper, geometrically irreducible schemes
+    over a finite field, with the zeta function and point counts as in the sources. The
+    proof follows the blueprint, with documented deviations. Examples: ℚ̄_ℓ-coefficients
+    are modelled in a condensed / pro-étale framework; Q̄_ℓ(1) is defined as the constant
+    sheaf twisted by the cyclotomic character; the orientation in smooth purity is
+    obtained by descending the trace from the finite field together with base change of
+    Rf^! along k₀ → k̄ (reduced to the point case by Verdier duality); and some consumers
+    of smooth purity are proved via absolute purity and the Thom isomorphism instead of
+    the general purity map. Statements of the headline theorems were never changed to
+    accommodate the proof.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["Nailin Guan", "AI review agents (per pull request)"]
+  notes: >-
+    The statements of the main theorems and the definitions in Comparator/ are
+    human-written and reviewed; the lean-eval statement is checked verbatim against
+    upstream. Each AI-generated pull request was reviewed by an AI review agent, with
+    blocking findings fixed before merging. Definitions on the main path were audited for
+    degenerate or vacuous formulations. The proof bodies themselves have not been
+    reviewed line by line by humans: correctness relies on the Lean kernel, `#print axioms`, and the Comparator check of the
+    fixed challenge statements (a full Comparator run has not completed yet). The sorry-free
+    development (commit 91ebbc09a7, whose Lean code `master` contains unchanged) was
+    built by its producing team (Bin Wu’s cluster) and independently built and audited on
+    our own infrastructure (from the shared Lake build cache, i.e. not from scratch): `#print axioms` of all main results shows only
+    propext, Classical.choice and Quot.sound, no
+    `native_decide`/`implemented_by`/`extern`/`skipKernelTC` is used, and the lean-eval
+    statement is verbatim.
+    External kernel check: con-ron (`con-ron --verified`, from Lean v4.35.0-rc3) accepted
+    all 301418 declarations of the lean4export 3.1.0 export of
+    `WeilConjectures.zetaSeries_rational` and `WeilConjectures.weil_conjectures`, run on
+    two commits: 8c7f1719cfd4ba1e2e5f3876e86910362faf61e8 (branch
+    `sheaf/final-candidate`) and its declaration-pruned variant 8a9124e026
+    (`sheaf/final-candidate-pruned`). 8c7f1719cf is an earlier release candidate and an
+    ancestor of 91ebbc09a7; con-ron has not been run on 91ebbc09a7 itself.
+
+alignment:
+  namespace: "AlgebraicGeometry"
+  note: >-
+    The mapping of blueprint nodes to Lean declarations is maintained in the blueprint
+    repository (LEAN-MAPPING.md) and in the blueprint nodes themselves.
+  statements:
+    - source: "Weil conjectures: rationality of the zeta function"
+      lean: "AlgebraicGeometry.Scheme.zetaSeries_rational"
+      module: "WeilConjectures/Statement.lean"
+      status: "proved"
+    - source: "Weil conjectures: factorisation, functional equation, integrality, Riemann hypothesis"
+      lean: "AlgebraicGeometry.Scheme.weil_conjectures"
+      module: "WeilConjectures/Statement.lean"
+      status: "proved"
+      note: "sorry-free; independently verified on 91ebbc09a7 (`WeilConjectures/` identical to master); `#print axioms` re-run on master 2cf5ba93"
+    - source: "lean-eval `weil_conjectures` (point counts and Frobenius eigenvalues)"
+      lean: "LeanEval.AlgebraicGeometry.WeilConjectures.weil_conjectures"
+      module: "WeilConjectures/LeanEval/WeilConjectures.lean"
+      status: "proved"
+      note: "sorry-free; independently verified on 91ebbc09a7 (`WeilConjectures/` identical to master); `#print axioms` re-run on master 2cf5ba93"
+
+acknowledgements: >-
+  This project builds on Mathlib, and in particular on its foundational algebraic
+  geometry, developed largely by Andrew Yang together with many other Mathlib
+  contributors. Material on localization, derived categories and derived functors was taken from
+  Joël Riou's branch `jriou_localization`
+  (https://github.com/joelriou/mathlib4/tree/jriou_localization), with attribution in
+  the file headers; it lives in `WeilConjectures/FromJoel` (see its README.md).
+  We thank the Lean community and the lean-eval maintainers.

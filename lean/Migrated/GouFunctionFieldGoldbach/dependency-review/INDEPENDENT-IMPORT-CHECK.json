@@ -1,0 +1,10 @@
+{
+  "independent_import_graph_checked_modules": 19182,
+  "independent_import_mismatches": [],
+  "cross_package_direct_import_edges": [],
+  "all_copied_source_files_reached_from_roots": true,
+  "platform_module_count": 2260,
+  "source_bytes_and_sha256_and_git_blob_rechecked": 19182,
+  "lexical_candidate_counts": {},
+  "lexical_candidates_not_kernel_verdict": true
+}
