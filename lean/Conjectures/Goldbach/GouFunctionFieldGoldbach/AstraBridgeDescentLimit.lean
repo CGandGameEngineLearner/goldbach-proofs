@@ -1,0 +1,24 @@
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Limits.DescentGeometry
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.AlgebraicGeometry.Sites.EtaleLimitDescent
+import Mathlib.CategoryTheory.Filtered.Final
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Limits.DescentStalkColimit
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Limits.DescentStalk
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Limits.DescentColimit
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.Mathlib.Algebra.Category.ModuleCat.AB
+import Mathlib.Algebra.Category.ModuleCat.Abelian
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.SixFunctors.Etale.Derived.Kunneth.DescentLimit
+
+-- source module Conjectures.Goldbach.GouFunctionFieldGoldbach.AstraBridgeDescentGeometry
+section
+
+end
+
+-- source module Conjectures.Goldbach.GouFunctionFieldGoldbach.AstraBridgeDescentStalkColimit
+section
+
+end
+
+-- source module Conjectures.Goldbach.GouFunctionFieldGoldbach.AstraBridgeDescentLimit
+section
+
+end
