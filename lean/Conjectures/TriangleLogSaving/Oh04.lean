@@ -1,0 +1,80 @@
+import Mathlib
+import Conjectures.TriangleLogSaving.Oh04.Compel
+import Conjectures.TriangleLogSaving.Oh04.Force47
+import Conjectures.TriangleLogSaving.Oh04.Odd
+
+/-!
+The recovery assumption forces row 47 to occur. We use the 169 retained
+rows, a collection of three-point tests, and a separation argument for
+four simultaneous half-mass equations. Once row 47 is present, the five
+remaining parity checks follow from the column identities of verified OE02.
+-/
+open Finset
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 3000000 in
+theorem Conjectures.TriangleLogSaving.Oh04 : (open scoped Classical in
+letI _dec : (p : Prop) → Decidable p := Classical.propDecidable
+let D := Finset.range 171
+let I := Finset.range 175
+let tape : ℕ := 54746599855679912651685733722632347140997728338096719167556336130017400502713738083430194004153302011736869809812167123308899679099156269244821314666230228390551431421841225306793323903662497776984016751803423100555890997335082998491634892505063619706175210282831115530262657260705985009593820381796018164826189080098071626425489520872934157787841503564563923208638359270366780245143259556960083176045911592715155061550648598325559588608668434627839261128003343434098670435082476151360102981651971295550092193129713765507707285132690332604500169730867043813036712781266731231404832691405334023362013404529550884039496944925306195249404766792102028923909356571525648162102403917010718452789102240316090116828551875455184701730811277267523596034390510909931419477343593129695346623901329780818568726130391755063762203810575324981445854121821963960029579939834525249631021696310559340493895359014561925576420510854678229314939101711213100662489352685126733419498172372718611829603586878256994689660078461862826517368399174798798732032780987338324689801187552993684467595480476681310969073392220019030861329202627852679900909828290776719866443252922858237862423601746867899152126905434432988593975623349134618998591530431696930429533542102224375595287123062943554604203104455125998087185181278268104243779950552824459338944633791678968988667379744200092952040485586381328928027145540840531600177662486649117311334148790841354592187263811987294401046034679068738151703211304737767438438494964666213434294590423651959972889251570713864715219161058130438828066668303268788825558358683028360800570844712305921538484822704402527138027090421814842030489388477717132521464902159689190306192441587002062898508028035952212067185316969412418592086090751572318967976647147591670589926441258887821322217754325257184988159100295740887148841821145939396622261207898231176384162351330606772619496253830947392958058049128982352424698846081397268525193871869287255602539554091750580491802272923370730280565422645471496197656728367368941663471370150223146547593031423076748759746890141947501279865988407300275477934017884302230864398005159073456203993146288244910522367414057238203323999844451770546712571843963536192765651955176866368887046157167679556040302005137607146596639656513947577112269653648573066443003824251791226498692775491202071150326892357971015073909150961746486307065926421650654605197695914244236187739731973962227282015360030105209750207647123792940396852468084381191170
+let r := fun i : ℕ => D.filter fun x =>
+  ∃ j ∈ Finset.range 6, (tape / 2^(8*(6*x+j))) % 256 = i+1
+let lost : Finset ℕ := {30,37,47,103,121,173}
+let keep := I \ lost
+let B := keep.image r
+let lin := fun (U : Finset ℕ) (w : ℕ → ℝ) => ∑ i ∈ D, if i ∈ U then -w i else w i
+let laws := D.powerset.filter fun W =>
+  Even W.card ∧ ∀ U ∈ B, Even (U ∩ W).card
+let ok := fun w : ℕ → ℝ => (∀ i ∈ D, 0 ≤ w i) ∧ 3 ≤ (D.filter fun i => 0 < w i).card
+∀ H ∈ D.powerset.powerset, B ⊆ H → H.card = 175 → (∀ U ∈ H, U.card ≤ 85) →
+  (∀ E ∈ H, ∀ w v, ok w → ok v → (∀ U ∈ H.erase E, (lin U w)^2 = (lin U v)^2) →
+    ∀ i ∈ D, w i = v i) →
+  ∀ W ∈ laws, (∀ U ∈ H, Even (U ∩ W).card) → ∀ i ∈ lost, Even (r i ∩ W).card) := by
+  intro D I tape r lost keep B lin laws ok H hH sub size sm recov W hW hw
+  have de : (fun a b : ℕ => Classical.propDecidable (a=b)) = (inferInstance : DecidableEq ℕ) := Subsingleton.elim _ _
+  have df : (fun a b : Finset ℕ => Classical.propDecidable (a=b)) =
+      (inferInstance : DecidableEq (Finset ℕ)) := Subsingleton.elim _ _
+  have hr : r = OE.row := by
+    funext i
+    ext j
+    simp only [r,OE.row,Finset.mem_filter]
+    rfl
+  have hm (u : ℕ) : u ∈ lost ↔ u ∈ OI.lost := by
+    simp only [lost,OI.lost,mem_insert,mem_singleton]
+  have hb (U : Finset ℕ) : U ∈ B ↔ U ∈ OI.old := by
+    simp only [B,OI.old,mem_image,keep,OI.keep,mem_sdiff,hm,hr]
+    rfl
+  have hd : ∀ U ∈ H, U ⊆ OE.D :=
+    fun U hU => mem_powerset.mp ((mem_powerset.mp hH) hU)
+  have hl : lin = OI.lin := by
+    funext U w
+    apply sum_congr (show D = OE.D from rfl)
+    intro i _
+    split_ifs <;> rfl
+  have ho (w) : OI.ok w → ok w := by
+    rintro ⟨h,h'⟩
+    refine ⟨h,?_⟩
+    have e : (D.filter fun i => 0 < w i) = (OE.D.filter fun i => 0 < w i) := by
+      ext i
+      simp only [mem_filter]
+      rfl
+    rw [e]
+    exact h'
+  have hrec : OI.Recover H := by
+    intro E he w v hw' hv eq
+    refine recov E he w v (ho w hw') (ho v hv) ?_
+    intro U hu
+    rw [hl]
+    rw [df] at hu
+    exact eq U hu
+  have sub' : OI.old ⊆ H := fun U hu => sub ((hb U).mpr hu)
+  have h47 := OI.compel (@OI.force47) sub' size sm hd hrec
+  have mem : W ∈ OI.laws := by
+    simp only [laws,mem_filter] at hW
+    rw [de] at hW
+    rw [OI.laws,mem_filter]
+    exact ⟨hW.1,hW.2.1,fun U hu => hW.2.2 U ((hb U).mpr hu)⟩
+  intro i hi
+  rw [hr,de]
+  rw [de] at hw
+  exact OI.odd_check mem (hw _ h47) i ((hm i).mp hi)
