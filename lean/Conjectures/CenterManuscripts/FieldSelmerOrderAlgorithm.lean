@@ -1,0 +1,11 @@
+import Mathlib
+import Conjectures.CenterManuscripts.FieldSelmerOrderAlgorithm.Tags
+import Conjectures.CenterManuscripts.FieldSelmerOrderAlgorithm.PosFinal
+import Conjectures.CenterManuscripts.FieldSelmerOrderAlgorithm.Decision
+import Conjectures.CenterManuscripts.FieldSelmerOrderAlgorithm.Count
+import Conjectures.CenterManuscripts.FieldSelmerOrderAlgorithm.Finish
+
+theorem Conjectures.CenterManuscripts.FieldSelmerOrderAlgorithm : (by
+  classical
+  exact let A := List ℚ; let P := List (A × ℕ × ℕ); let pol := fun v : A => (v.zipIdx.map (fun t => Polynomial.C t.1 * Polynomial.X^t.2 : ℚ × ℕ → Polynomial ℚ)).sum; let valid := fun {K : Type} [Field K] [NumberField K] (a : K) (l : A) => minpoly ℚ a = pol l ∧ Algebra.adjoin ℚ ({a} : Set K) = ⊤; let val := fun {K : Type} [Field K] [NumberField K] (a : K) (v : A) => Polynomial.aeval a (pol v); ∃ F : (A × A × A × A × A × A) × ℕ →. ℕ, Partrec F ∧ ∀ (K : Type) [Field K] [NumberField K] (a : K) (l : A), valid a l → ∀ b c d e f : A, let E : WeierstrassCurve K := ⟨val a b,val a c,val a d,val a e,val a f⟩; ∀ [E.IsElliptic], ∀ m : ℕ, 2 ≤ m → let L := AlgebraicClosure K; let G := L ≃ₐ[K] L; let B := (E.toAffine.baseChange L).Point; let act := fun σ : G => WeierstrassCurve.Affine.Point.map (W' := E.toAffine) σ.toAlgHom; let lc := fun (z : G → B) (V : Type) [Field V] [Algebra K V] => ∀ ι : L →ₐ[K] AlgebraicClosure V, ∃ P : (E.toAffine.baseChange (AlgebraicClosure V)).Point, ∀ (τ : AlgebraicClosure V ≃ₐ[V] AlgebraicClosure V) (σ : G), (∀ x, τ (ι x) = ι (σ x)) → WeierstrassCurve.Affine.Point.map (W' := E.toAffine) ι (z σ) = WeierstrassCurve.Affine.Point.map (W' := E.toAffine) τ.toAlgHom P - P; let Z := fun z : G → B => IsLocallyConstant z ∧ (∀ σ τ, z (σ * τ) = z σ + act σ (z τ)) ∧ (∀ v : NumberField.InfinitePlace K, lc z v.Completion) ∧ ∀ v : IsDedekindDomain.HeightOneSpectrum (NumberField.RingOfIntegers K), lc z (v.adicCompletion K); let C := {z : G → B // Z z ∧ ∀ σ, m • z σ = 0}; let S := Quot (fun z w : C => ∃ T : B, m • T = 0 ∧ ∀ σ, z.val σ - w.val σ = act σ T - T); ∃ n ∈ F ((l,b,c,d,e,f),m), Finite S ∧ n = Nat.card S) := by
+  exact SelOrder.finish SelOrder.Count.count (SelOrder.Judge.classify (SelOrder.Pos.positive SelOrder.Places.tags))
