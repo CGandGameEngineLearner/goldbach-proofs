@@ -1,0 +1,6 @@
+import Conjectures.TriangleLogSaving.Pa03.Packed
+namespace PA3
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 180000000 in
+theorem screen182 : allTriples (screen 182) = true := by decide +kernel
+end PA3
