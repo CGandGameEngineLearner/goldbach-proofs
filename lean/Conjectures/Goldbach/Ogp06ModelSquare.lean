@@ -1,0 +1,41 @@
+import Mathlib
+import Conjectures.Goldbach.Ogp06ModelSquare.ZGroup062
+
+theorem Conjectures.Goldbach.Ogp06ModelSquare : (by
+  classical
+  exact
+    let cusp := fun (N k : ℕ) (χ : DirichletCharacter ℂ N) (a : ℕ → ℂ) =>
+      let t := fun (z : ℂ) (n : ℕ) => a n * Complex.exp (2*Real.pi*Complex.I*n*z)
+      let F := fun z => ∑' n, t z n
+      a 0 = 0 ∧ a 1 = 1 ∧ (∀ z : ℂ, 0 < z.im → Summable (t z)) ∧
+      (∃ C : ℝ, 0 < C ∧ ∀ z : ℂ, 0 < z.im → ‖F z‖ * z.im^((k : ℝ)/2) ≤ C) ∧
+      (∀ u v w d : ℤ, u*d-v*w=1 → (N : ℤ) ∣ w → ∀ z : ℂ, 0 < z.im →
+        F ((u*z+v)/(w*z+d)) = χ (d : ZMod N) * (w*z+d)^k * F z) ∧
+      (∀ m n : ℕ, 0 < m → 0 < n → a m * a n =
+        ∑ r ∈ (Nat.gcd m n).divisors, χ r * (r : ℂ)^(k-1) * a (m*n/(r^2)))
+    let cm := fun (a : ℕ → ℂ) => ∃ q : ℕ, 1 ≤ q ∧ ∃ ψ : DirichletCharacter ℂ q, ψ ≠ 1 ∧ ψ^2 = 1 ∧
+      ∃ M : ℕ, ∀ p : ℕ, M ≤ p → Nat.Prime p → a p * ψ p = a p
+    let coef := fun (k : ℕ) (a : ℕ → ℂ) (n : ℕ) => a n / Complex.ofReal (Real.rpow n (((k : ℝ)-1)/2))
+    ∀ (N k : ℕ) (χ : DirichletCharacter ℂ N) (a : ℕ → ℂ), 0 < N → 2 ≤ k → cusp N k χ a →
+    ¬ cm a → let F := fun n => ‖coef k a n‖^2
+    ∀ h : ℤ, h ≠ 0 →
+    let mean := fun W : ℕ → ℝ => Filter.limUnder Filter.atTop (fun X : ℕ => (∑ n ∈ Finset.Icc 1 X, W n)/(X : ℝ))
+    let localF := fun (W : ℕ → ℝ) (p : ℕ) => (1-1/(p : ℝ)) * ∑' j : ℕ, W (p^j)/(p : ℝ)^j
+    let δ := (1-3*Real.sqrt 3/(2*Real.pi))/50
+    let τ := fun (C : ℝ) (n : ℕ) => ∏ p ∈ n.primeFactors, ∏ j ∈ Finset.range (n.factorization p), (C+j)/(j+1 : ℝ)
+    let mult := fun g : ℕ → ℂ => ∀ m n : ℕ, 0 < m → 0 < n → Nat.Coprime m n → g (m*n) = g m*g n
+    ∀ (M l : ℕ) (ψ : DirichletCharacter ℂ M) (b : ℕ → ℂ), 0 < M → 2 ≤ l → cusp M l ψ b →
+    let G := fun n => ‖coef l b n‖^2
+    let ρ := (1 : ℝ)
+    ∃ B₀ : ℝ, ∀ B ε : ℝ, B₀ ≤ B → 0 < ε → ∃ K X₀ : ℝ, 0 < K ∧
+    ∀ (X : ℝ) (g : ℕ → ℂ), X₀ ≤ X → mult g → (∀ n : ℕ, 0 < n → ‖g n‖ ≤ G n) →
+    let w := Real.log X ^ B
+    let A := mean F * ∏ p ∈ (Finset.Icc 2 ⌊w⌋₊).filter Nat.Prime, (localF F p)⁻¹
+    let s := fun n : ℕ => ∏ p ∈ n.primeFactors.filter (fun p : ℕ => (p : ℝ) ≤ w), p^(n.factorization p)
+    ‖∑ n ∈ (Finset.Icc 1 ⌊X⌋₊).filter (fun n : ℕ => 0 < (n : ℤ)+h), ((F n-A*F (s n) : ℝ) : ℂ)*g ((n : ℤ)+h).toNat‖ ≤ K*X*Real.log X ^ (ρ-1-δ+ε)) := by
+  intro cusp cm coef N k χ a hN hk ha hn F h hh mean localF δ τ mult M l ψ b hM hl hb
+  obtain ⟨a0,a1,sa,ba,ma,ca⟩ := ha
+  obtain ⟨b0,b1,sb,bb,mb,cb⟩ := hb
+  have f : OGP.Form N k χ a := ⟨hN,hk,a0,a1,sa,ba,ma,ca⟩
+  have g : OGP.Form M l ψ b := ⟨hM,hl,b0,b1,sb,bb,mb,cb⟩
+  exact DM.Cal.real_model f hn hh g
