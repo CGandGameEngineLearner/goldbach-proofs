@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-mat-pos-bounded-determinant",
+  "plain_statement": {
+    "zh": "对整数矩阵 A = [[a,b],[c,d]]，若 a,d ≥ 5，b,c ≥ 3 且 8 ≤ det A ≤ 32，则 A 可拆成两个各项均为正整数、行列式均为正素数的矩阵之和。",
+    "en": "Every integer matrix A = [[a,b],[c,d]] with a,d ≥ 5, b,c ≥ 3 and 8 ≤ det A ≤ 32 is a sum of two entrywise positive integer matrices with positive prime determinants."
+  },
+  "brief": {
+    "zh": "只限制行列式的范围，矩阵元素没有上界。整个区间作为一道题。",
+    "en": "The determinant range is a single task. No entry has an upper bound."
+  },
+  "statement": "by\n  classical\n  exact\n    let good := fun X : Matrix (Fin 2) (Fin 2) ℤ =>\n      (∀ i j : Fin 2, 1 ≤ X i j) ∧ 0 < X.det ∧ X.det.natAbs.Prime\n    let split := fun A : Matrix (Fin 2) (Fin 2) ℤ =>\n      ∃ X Y : Matrix (Fin 2) (Fin 2) ℤ, good X ∧ good Y ∧ X + Y = A\n    let interior := fun a b c d : ℤ =>\n      5 ≤ a ∧ 3 ≤ b ∧ 3 ≤ c ∧ 5 ≤ d ∧ 8 ≤ a*d-b*c\n    ∀ a b c d : ℤ, interior a b c d → a*d-b*c ≤ 32 → split !![a,b;c,d]",
+  "depends_on": [],
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-agf-mat-pos-two-by-two-interior-prime-det-conjecture",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "role": "lemma"
+}

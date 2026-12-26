@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-mat-pos-five-three-criterion",
+  "plain_statement": {
+    "zh": "对整数 d ≥ 5，[[5,3],[3,d]] 可拆为两个各项为正整数、行列式为正素数的矩阵之和，当且仅当 d−3、3d−8、3d−10 中有正素数，或存在正素数 p,q 满足 4p+q=4d−17 或 3p+2q=6d−11。",
+    "en": "For each integer d ≥ 5, [[5,3],[3,d]] splits into two entrywise positive integer matrices with positive prime determinants iff one of d−3, 3d−8, 3d−10 is prime or positive primes p,q satisfy 4p+q=4d−17 or 3p+2q=6d−11."
+  },
+  "brief": {
+    "zh": "给出逐个 d 的等价判据。命题不假定每个 d 都满足右侧条件。",
+    "en": "This asks for a pointwise equivalence. It does not assume that the arithmetic alternatives hold for every d."
+  },
+  "statement": "by\n  classical\n  exact\n    let good := fun X : Matrix (Fin 2) (Fin 2) ℤ =>\n      (∀ i j : Fin 2, 1 ≤ X i j) ∧ 0 < X.det ∧ X.det.natAbs.Prime\n    let split := fun A : Matrix (Fin 2) (Fin 2) ℤ =>\n      ∃ X Y : Matrix (Fin 2) (Fin 2) ℤ, good X ∧ good Y ∧ X + Y = A\n    let P := fun n : ℤ => 0 < n ∧ n.natAbs.Prime\n    ∀ d : ℤ, 5 ≤ d →\n      (split !![5,3;3,d] ↔\n        P (d-3) ∨ P (3*d-8) ∨ P (3*d-10) ∨\n        (∃ p q : ℤ, P p ∧ P q ∧ 4*p+q = 4*d-17) ∨\n        (∃ p q : ℤ, P p ∧ P q ∧ 3*p+2*q = 6*d-11))",
+  "depends_on": [],
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-agf-mat-pos-two-by-two-interior-prime-det-conjecture",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "role": "lemma"
+}
