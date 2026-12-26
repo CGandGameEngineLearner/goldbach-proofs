@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-dsw-breach-separate-rough-rectangle",
+  "statement": "by\n  classical\n  exact ∀ (K : Type) [Field K] [Fintype K] (p : ℕ) [CharP K p], 3 ≤ p →\n    let q : ℝ := Fintype.card K\n    let V := fun d : ℕ => (Finset.univ : Finset (Fin d → K)).image\n      (fun a => ∑ i : Fin d, Polynomial.C (a i) * (Polynomial.X : Polynomial K) ^ i.val)\n    let M := fun d : ℕ => (V d).image (fun x => (Polynomial.X : Polynomial K) ^ d + x)\n    let upto := fun d : ℕ => (Finset.range (d + 1)).biUnion M\n    let rough := fun (y : ℕ) (F : Polynomial K) => Squarefree F ∧\n      ∀ P ∈ upto y, Irreducible P → ¬ P ∣ F\n    let mu := fun F : Polynomial K => (-1 : ℂ) ^ (UniqueFactorizationMonoid.normalizedFactors F).card\n    let density := fun (y : ℕ) (h : Polynomial K) =>\n      ∏ P ∈ (upto y).filter Irreducible, (1 - (if P ∣ h then 1 else 2 : ℝ) / q ^ P.natDegree)\n    ∀ u U v W : ℝ,\n    1 / 3 ≤ u → u < U → U < v → v < W → W ≤ 19 / 40 →\n    W < 4 * u - 1 → 5 * W + 2 * U < 3 → 14 * u + 8 * v > 9 → u + 6 * v > 3 →\n    ∀ ε : ℝ, 0 < ε → ∃ k : ℝ, 0 < k ∧ ∀ κ : ℝ, 0 < κ → κ < k →\n    ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n    let y := ⌊κ * n⌋₊\n    ∀ (a : K), a ≠ 0 → ∀ h : Polynomial K, h ≠ 0 →\n    h - Polynomial.C (1 - a) * Polynomial.X ^ n ∈ V n →\n    let Z := fun (l r : ℝ) (F : Polynomial K) =>\n      ∑ D ∈ (upto n).filter (fun D => D ∣ F ∧ l * n ≤ (D.natDegree : ℝ) ∧ (D.natDegree : ℝ) ≤ r * n),\n        (if 2 * D.natDegree = n then (1 / 2 : ℂ) else 1) * mu (F / D)\n    ‖∑ F ∈ M n,\n      let G := Polynomial.C a * F + h\n      if rough y F ∧ rough y G then Z v W F * Z u U G else 0‖ ≤\n      ε * q ^ n * ((y : ℝ) + 1) ^ 2 * density y h / (n : ℝ) ^ 2",
+  "plain_statement": {
+    "zh": "在原矩形与全部量词下，仅分别要求 F,G 粗糙而不要求相互互素，证明同一小量界。",
+    "en": "Prove the same uniform cancellation in the stated rectangle with separate roughness of F and G and no cross-coprimality condition."
+  },
+  "brief": {
+    "zh": "先分开两个粗糙条件，再处理四矩中共享因子与互素分母反演；保持 κ 先于 N。",
+    "en": "Separate roughness before treating shared factors and coprime inversion in the fourth moment. Choose κ before N."
+  },
+  "source": "https://hexagonmath.org/2612.03481v1",
+  "track": "small-field-polynomial-goldbach",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.DswSharedPrimeFiberCount",
+    "Conjectures.Goldbach.DswCoprimeDivisorWindowInversion",
+    "Conjectures.Goldbach.DswStepRoughFourthMoment",
+    "Conjectures.Goldbach.DswStepFrequencyPushforwardEnergy"
+  ],
+  "depends_on": []
+}

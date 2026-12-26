@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-rough-three-seven-shared-bad-mass",
+  "statement": "by\n  classical\n  exact\n    let C : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1\n    let Y := fun N : ℕ =>\n      2*C*(∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2))*N/(Real.log N)^2\n    let I := fun N : ℕ => (Finset.Ico 2 N).filter (fun n => (N-n).Prime)\n    let X := fun n : ℕ => n.primeFactorsList.map (fun p => Real.log (p:ℝ) / Real.log (n:ℝ))\n    let b := fun n : ℕ => max (((X n).foldr\n      (fun x (F : ℝ → ℝ) (t : ℝ) => F (t+x) - F (t-x)) (fun t : ℝ => (max t 0)^2)) 0) 0\n    let good := fun (N n : ℕ) (η : ℝ) =>\n      Squarefree n ∧ n.Coprime N ∧ (N:ℝ) ≤ (n:ℝ)*(Real.log (N:ℝ))^3 ∧\n      (N:ℝ) ≤ ((N-n:ℕ):ℝ)*(Real.log (N:ℝ))^3 ∧\n      (N:ℝ)^η ≤ (n.minFac:ℝ)\n    ∀ ε : ℝ, 0 < ε → ∃ η : ℝ, 0 < η ∧ η ≤ 0.01 ∧\n      ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n        (∑ n ∈ (I N).filter (fun n => ((X n).length = 3 ∨ (X n).length = 7) ∧\n          ¬ good N n η), b n) ≤ ε * Y N",
+  "plain_statement": {
+    "zh": "给定 ε>0，可选固定 0<η≤0.01，使充分大偶数上三、七层好集之外的正权和至多 εY。",
+    "en": "For each ε>0 choose fixed 0<η≤0.01 so the combined positive mass outside the good set on layers three and seven is eventually at most εY for even N."
+  },
+  "brief": {
+    "zh": "先剥异常命中；余下按第二小因子的对数位置二分，用 j=0 乘积筛控制最小位置。",
+    "en": "Remove exceptional hits. Bin the second log position dyadically and apply the product sieve at frequency zero to control the first."
+  },
+  "source": "https://arxiv.org/abs/2405.19063",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RoughUniformExceptionalHits",
+    "Conjectures.Goldbach.RoughCommonMovingFloorLoss",
+    "Conjectures.Goldbach.RoughLogFactorList"
+  ],
+  "depends_on": []
+}

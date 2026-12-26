@@ -1,0 +1,24 @@
+{
+  "id": "L-goldbach-rough-semi-short-kernel-residual-assembly",
+  "statement": "by\n  classical\n  exact\n    let C : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1\n    let Y := fun N : ℕ =>\n      2*C*(∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2))*N/(Real.log N)^2\n    let I := fun N : ℕ => (Finset.Ico 2 N).filter (fun n => (N-n).Prime)\n    let X := fun n : ℕ => n.primeFactorsList.map (fun p => Real.log (p:ℝ) / Real.log (n:ℝ))\n    let b := fun n : ℕ => max (((X n).foldr\n      (fun x (F : ℝ → ℝ) (t : ℝ) => F (t+x) - F (t-x)) (fun t : ℝ => (max t 0)^2)) 0) 0\n    let a := fun N n : ℕ =>\n      if ¬ n.Prime ∧ n.minFac^3 < N ∧ N ≤ n.minFac^4 then (1/2:ℝ) else 0\n    let R := fun t : ℝ => -2*t*(1-t) -\n      (-3*(max (1-4*t) 0)^2 + 8*(max (1-3*t) 0)^2 - 5*(max (1-2*t) 0)^2)/2\n    let T := fun N : ℕ =>\n      ∑ d ∈ Finset.Ico 1 N, (ArithmeticFunction.moebius d : ℝ) *\n        R (Real.log (d:ℝ)/Real.log (N:ℝ)) * (((I N).filter (fun n => d ∣ n)).card:ℝ)\n    let A := fun N : ℕ => ∑ n ∈ I N, if (X n).length = 2 then a N n else 0\n    (∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      T N - A N ≤ (0.2466+ε)*Y N) →\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (∑ n ∈ I N, if (X n).length = 2 then b n - a N n else 0) ≤ (2.2466+ε)*Y N",
+  "plain_statement": {
+    "zh": "若长核有符号余项扣掉二层半分后至多 (0.2466+ε)Y，则二因子净权最终至多 (2.2466+ε)Y。",
+    "en": "Derive the eventual semiprime net bound 2.2466 from the charged signed long-kernel cap 0.2466, both up to ε in units of Y."
+  },
+  "brief": {
+    "zh": "对 j=2,3,4 同时转移短核并按有符号系数组合，再代入保留平方项的局部恒等式。",
+    "en": "Transfer the three short kernels simultaneously, combine their signed coefficients and use the local identity including squares."
+  },
+  "source": "https://arxiv.org/abs/2606.05224",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "conditional",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RoughSelbergPairIdentity",
+    "Conjectures.Goldbach.RoughSemiprimeModulusTransfer",
+    "Conjectures.Goldbach.RoughShortKernelCoprimeModel",
+    "Conjectures.Goldbach.RoughShortKernelPrimeTransfer"
+  ],
+  "depends_on": []
+}

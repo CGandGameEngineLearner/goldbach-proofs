@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-rough-seven-good-sector-assembly",
+  "statement": "by\n  classical\n  exact\n    let C : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1\n    let Y := fun N : ℕ =>\n      2*C*(∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2))*N/(Real.log N)^2\n    let I := fun N : ℕ => (Finset.Ico 2 N).filter (fun n => (N-n).Prime)\n    let X := fun n : ℕ => n.primeFactorsList.map (fun p => Real.log (p:ℝ) / Real.log (n:ℝ))\n    let b := fun n : ℕ => max (((X n).foldr\n      (fun x (F : ℝ → ℝ) (t : ℝ) => F (t+x) - F (t-x)) (fun t : ℝ => (max t 0)^2)) 0) 0\n    let good := fun (N n : ℕ) (η : ℝ) =>\n      Squarefree n ∧ n.Coprime N ∧ (N:ℝ) ≤ (n:ℝ)*(Real.log (N:ℝ))^3 ∧\n      (N:ℝ) ≤ ((N-n:ℕ):ℝ)*(Real.log (N:ℝ))^3 ∧\n      (N:ℝ)^η ≤ (n.minFac:ℝ)\n    let zone0 := fun N n : ℕ =>\n      ∃ a b c d e f g : ℕ, n.primeFactorsList = [a,b,c,d,e,f,g] ∧ a^100 < N^9 ∧ N^9 ≤ c^100\n    let zone1 := fun N n : ℕ =>\n      ∃ a b c d e f g : ℕ, n.primeFactorsList = [a,b,c,d,e,f,g] ∧ a^100 < N^9 ∧ c^100 < N^9\n    (∀ ε : ℝ, 0 < ε → ∃ η : ℝ, 0 < η ∧ η ≤ 0.01 ∧\n      ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n        (∑ n ∈ (I N).filter (fun n => ((X n).length = 3 ∨ (X n).length = 7) ∧\n          ¬ good N n η), b n) ≤ ε * Y N) →\n    (∀ η : ℝ, 0 < η → η ≤ 0.01 →\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (∑ n ∈ (I N).filter (fun n => good N n η ∧ zone0 N n), b n) ≤ (0.0164+ε)*Y N) →\n    (∀ η : ℝ, 0 < η → η ≤ 0.01 →\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (∑ n ∈ (I N).filter (fun n => good N n η ∧ zone1 N n), b n) ≤ (0.021738+ε)*Y N) →\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (∑ n ∈ I N, if (X n).length = 7 then b n else 0) ≤ (0.0397+ε)*Y N",
+  "plain_statement": {
+    "zh": "由共用坏集界、两个既有好集分区上界及已证第三块推出原上界；预算 0.001562+0.0164+0.021738=0.039700。",
+    "en": "Combine the shared exceptional bound and two existing sector caps with the verified third sector to obtain the parent bound: 0.001562+0.0164+0.021738=0.039700."
+  },
+  "brief": {
+    "zh": "先用坏集选 η，再固定该 η 取所有充分大阈值的最大值。",
+    "en": "Choose η from the exceptional estimate before taking the maximum threshold for the sectors at that same η."
+  },
+  "source": "https://arxiv.org/pdf/math/0508185#page=7",
+  "track": "rough-fifth-parity",
+  "program": "correlation",
+  "role": "conditional",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.RoughCoarseSevenPrimeSum"
+  ],
+  "depends_on": []
+}
