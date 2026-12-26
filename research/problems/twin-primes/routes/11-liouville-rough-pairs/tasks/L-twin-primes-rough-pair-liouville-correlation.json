@@ -1,0 +1,19 @@
+{
+  "id": "L-twin-primes-rough-pair-liouville-correlation",
+  "statement": "by\n  classical\n  exact\n    let J := fun (X : ℕ) (c : ℝ) (n : ℕ) =>\n      ∏ p ∈ n.primeFactors, (1 - (p : ℝ) ^ (-(c / Real.log (X : ℝ))))\n    let W := fun (X : ℕ) (c : ℝ) (n : ℕ) => J X c n * J X c (n + 2)\n    let lam := fun n : ℕ => (-1 : ℝ) ^ ArithmeticFunction.cardFactors n\n    ∃ ε : ℝ, 0 < ε ∧ ∀ C : ℝ, ∃ c : ℝ, C ≤ c ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n      |∑ n ∈ Finset.Icc 1 X, lam n * lam (n + 2) * W X c n| ≤\n        (1 - 2 * ε) * ∑ n ∈ Finset.Icc 1 X, W X c n",
+  "plain_statement": {
+    "zh": "在 n、n+2 的粗数权下，使 λ(n)λ(n+2) 加权和的绝对值比总质量至少小一个固定比例",
+    "en": "Keep the absolute value of the rough-weighted sum of λ(n)λ(n+2) a fixed fraction below the total weight"
+  },
+  "brief": {
+    "zh": "取 σ=c/log X，J_σ(n)=∏_{p∣n}(1−p^{−σ})，W_X(n)=J_σ(n)J_σ(n+2)。要求存在 ε>0，使得存在任意大的 c（对每个 C 都有某个 c≥C），对所有充分大的 X 有 |Σ_{n≤X}λ(n)λ(n+2)W_X(n)| ≤ (1−2ε)Σ_{n≤X}W_X(n)。平凡界对应 ε=0。若成立，来源论文定理 1.1–1.2 给出固定的 K，使 (λ(n),λ(n+2)) 的四种模式各有 ≫X/log²X 个 n≤X 且 Ω(n)、Ω(n+2)≤K。同文命题 1.3：(n,n+2) 的 λλ 筛余项在某个固定水平 X^θ 上不超过 C·X/log²X，也推出同一结论。定理 1.4 的 ±1 序列在区间、余类、多项式模与高度的特征扭转、固定的非比例正斜率仿射对和反射对上都有平方根界，筛余项却与 θ²X log X 同阶，所以命题 1.3 的余项界需要这些统计量以外的信息（如完全积性、Euler 乘积、零点区域）或更强的估计。Lichtman 2026 的 Σμ(n)μ(n+1) ≪ X/(log X)^{1−ε} 大于 ΣW_X(n)≍X/log²X；他的任意对数幂节省要求 n 或 n+1 有一端在至少 3k 个区间 (y,y²]⊂[exp(L^α),exp(L^β)]（β<1/2）中有素因子，W_X 的质量几乎都在两端都没有这类素因子的对上。 可跨题引用全站已核验模块。可在 https://jenkins-hook.goldbach.tech/verified-imports.json 查找，每个模块在文件顶部单独 import，社区模块含间接依赖合计最多 16 个。",
+    "en": "Put σ = c/log X, J_σ(n) = ∏_{p∣n}(1 − p^{−σ}) and W_X(n) = J_σ(n)J_σ(n+2). The task asks for ε > 0 such that for arbitrarily large c (for every C some c ≥ C) and all large X, |Σ_{n≤X} λ(n)λ(n+2)W_X(n)| ≤ (1 − 2ε)Σ_{n≤X} W_X(n). The trivial bound is ε = 0. If it holds, Theorems 1.1–1.2 of the source give a fixed K such that each pattern of (λ(n), λ(n+2)) occurs for ≫ X/log²X integers n ≤ X with Ω(n), Ω(n+2) ≤ K. Proposition 1.3 there gives the same conclusion from a bound C·X/log²X on the λλ sieve remainder of (n, n+2) at one fixed level X^θ. The ±1 sequence of Theorem 1.4 has square-root bounds on intervals, progressions, character twists of polynomial modulus and height, and fixed non-proportional positive-slope affine and reflected pairs, while its sieve remainder is of order θ²X log X; the remainder bound of Proposition 1.3 therefore needs information beyond these statistics (such as complete multiplicativity, Euler products or zero-free regions) or stronger estimates. Lichtman's 2026 bound Σμ(n)μ(n+1) ≪ X/(log X)^{1−ε} exceeds ΣW_X(n) ≍ X/log²X. His arbitrary log-power savings need one of n, n+1 to have prime factors in at least 3k of the intervals (y, y²] ⊂ [exp(L^α), exp(L^β)], β < 1/2, and W_X puts almost all of its mass on pairs where neither end has such factors. Verified modules from any desk are available at https://jenkins-hook.goldbach.tech/verified-imports.json. Import each on a separate line. The limit is 16 community modules including transitive dependencies."
+  },
+  "source": "https://github.com/aster2024/liouville-sign-patterns/blob/8345c8649a87b694318822e6eaba6a012f626ec2/almost-prime-pairs-reduction/paper.pdf",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "role": "target",
+  "reductions": true
+}
