@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "8e6bd0b63b1e874c0aa039b2c2f99f08ef836402",
+  "request_id": "g5-reflected-sieve-v1",
+  "parent": {
+    "id": "L-goldbach-balanced-chen-prime-pairs",
+    "statement_sha256": "62e64776900178ba5832402c456137e31ce8a7127011ed6ac0e696212b2a9f5e"
+  },
+  "motivation": {
+    "zh": "把 G5 公开的分块筛与双重 Buchstab 分解用于 n+2 和 N−n+2。在同一批候选上先比较加权交集与模型，再逐端追踪除去一个素因子后的重复命中。两步都保留实际误差。",
+    "en": "Apply the public G5 block sieve and double Buchstab decomposition to n+2 and N−n+2. Compare weighted intersections with the model, then track repeated hits after dividing each endpoint by one prime. Both steps keep the same candidate rows."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-g5-reflected-block-transfer",
+      "statement": "by\n  classical\n  exact\n    ∀ c C : ℝ, 0 < c → c ≤ 1 → 0 ≤ C → ∃ d : ℕ,\n    ∀ (N u h : ℕ) (S : Finset ℕ) (w : ℕ → ℝ) (X : ℝ)\n      (b : ℕ → Fin h) (g : ℕ → ℝ),\n    Even N → 2 ≤ u → 0 < h → 0 ≤ X →\n    (∀ n ∈ S, n ≤ N ∧ 0 ≤ w n) →\n    let P := (Finset.Ico 2 u).filter Nat.Prime\n    let B := fun j : Fin h => P.filter (fun p => b p = j)\n    (∀ p ∈ P, 0 ≤ g p ∧ g p ≤ 1-c) →\n    (∀ j : Fin h, (∑ p ∈ B j, g p) ≤ C) →\n    let F := fun n : ℕ => (n+2)*(N-n+2)\n    let U := ∑ n ∈ S.filter (fun n => ∀ p ∈ P, ¬ p ∣ F n), w n\n    let V := ∏ p ∈ P, (1-g p)\n    let r := fun j : Fin h => 2*(d+j.val)\n    let size := fun (D : Finset ℕ) (j : Fin h) => (D ∩ B j).card\n    let low := fun D : Finset ℕ => ∀ j : Fin h, size D j ≤ r j\n    let edge := fun D : Finset ℕ => ∃ j : Fin h, size D j = r j + 1 ∧\n      ∀ i : Fin h, i ≠ j → size D i ≤ r i\n    let err := fun D : Finset ℕ =>\n      |(∑ n ∈ S.filter (fun n => ∀ p ∈ D, p ∣ F n), w n) - X * ∏ p ∈ D, g p|\n    X/2 * V - (∑ D ∈ P.powerset.filter (fun D => low D ∨ edge D), err D) ≤ U ∧\n      U ≤ 2*X*V + ∑ D ∈ P.powerset.filter low, err D",
+      "plain_statement": {
+        "zh": "给定单个局部密度的上限 1−c 和每块密度和的上限 C，选取只依赖 c,C 的起始深度。对每个偶数 N，在同一有限带权集合上估计 n+2 与 N−n+2 同时避开小素数的质量。上下界分别保留允许子集上的交集误差，每个子集只计一次。第 j 块的截断阶为 2(d+j)，其中 d 是所选深度。下界比上界多计恰有一块超出截断阶一次的交集误差。",
+        "en": "Choose a starting depth using only the density gap c and the block mass cap C. For each even N, bound the weighted mass of rows where n+2 and N−n+2 both avoid the small primes. Charge each admitted intersection error once, with separate supports for the lower and upper bounds."
+      },
+      "brief": {
+        "zh": "把小于 u 的素数按 b 分块。一个素数即使同时整除两端也只算一次命中。第 j 块允许至多 2(d+j) 个标记，下界另允许恰有一块多一个标记。将各块选集映到它们的并集，用该并集对应的实际交集质量与 X 乘模型密度之差的绝对值计误差。要点是先选 d，再对块数、窗口、权和分块一致成立。对固定偶数，可将权限制在两个加数都是素数且满足平衡条件的行。这里没有假设这些行数量充足，也没有假设不同素数的命中独立。使用时还需要对真实余项给出估计。",
+        "en": "Group primes below u by b. Count one hit even when p divides both shifts. Block j allows 2(d+j) marks. Only the lower error allows one extra mark in one block. Charge each union of marks its actual weighted discrepancy. Choose d before the number of blocks, the window, weights and partition. Weights may select balanced prime pairs. No independence or abundance is assumed. Arithmetic error estimates are still needed."
+      },
+      "source": "https://github.com/HuaHuaOfficial/math/blob/e2abf1c1e4f13de468466cc1ef6f72c9c9fb8c9c/lean/ReciprocalSums/Sieve/RootUniversalSieve.lean#L54",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "g5-reflected-sieve"
+    },
+    {
+      "id": "L-goldbach-g5-paired-buchstab-correction",
+      "statement": "by\n  classical\n  exact\n    ∀ (N u z : ℕ) (S : Finset ℕ) (w : ℕ → ℝ),\n    Even N → 2 ≤ u → u ≤ z →\n    (∀ n ∈ S, n ≤ N ∧ z ≤ n+2 ∧ n+2 < z^3 ∧ z ≤ N-n+2 ∧ N-n+2 < z^3) →\n    let P := (Finset.Ico 2 u).filter Nat.Prime\n    let A := S.filter (fun n => ∀ p ∈ P, ¬ p ∣ (n+2)*(N-n+2))\n    let M := fun t : ℕ =>\n      (Finset.Ico u z).filter (fun p => p.Prime ∧ p ∣ t)\n    let correction := fun (t p : ℕ) =>\n      let Q := M (t/p)\n      if ∀ q ∈ Q, p ≤ q then (Q.card : ℝ) - (if p ∈ Q then 1 else 0) else 0\n    let D := fun t : ℕ =>\n      1 - ((M t).card : ℝ) + ∑ p ∈ M t, correction t p\n    let good := fun t : ℕ => t.Prime ∨\n      ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ z ≤ p ∧ z ≤ q ∧ t = p*q\n    (∑ n ∈ S.filter (fun n => good (n+2) ∧ good (N-n+2)), w n) =\n      (∑ n ∈ A, w n) + ∑ n ∈ A, w n * (D (n+2) * D (N-n+2) - 1)",
+      "plain_statement": {
+        "zh": "在同一偶数 N 的有权候选行上，从 n+2 和 N−n+2 均无小于 u 的素因子的质量，精确转到两端各为素数或两个不小于 z 的素数之积的质量。要求两端都在 [z,z³) 内。保留素数平方及两端修正的乘积。行权可以带符号。每个需要修正的素因子 p 都在 [u,z) 内，先从该端除去一次 p，再检验商中的不同素因子并扣除首因子重复项。",
+        "en": "For rows of a fixed even sum N, pass exactly from both shifts avoiding primes below u to both being primes or products of two primes at least z. Both shifts must lie in [z,z³). Keep prime squares and the product of the two corrections, allowing signed weights."
+      },
+      "brief": {
+        "zh": "对一端 t，记 M(t) 为区间 [u,z) 中整除 t 的不同素数。逐个 p∈M(t) 检查商 t/p。若商中有更小的区间素因子，该项为零。否则取商中不同区间素因子的个数，并在 p 仍整除商时减一。用所得修正构造 D(t)。在已通过 u 筛的行上，D(t) 检测是否通过 z 筛。利用 t<z³ 将通过者识别为素数或两个允许的素数之积，再对同一行的两端相乘求和。这给出陈条件的一个充分子集，会漏掉带小因子的合法半素数。仍需估计两端联合修正的符号与大小。",
+        "en": "Let M(t) be the distinct prime divisors of t in [u,z). For p in M(t), inspect t/p. A smaller band prime gives zero. Otherwise count distinct band primes in the quotient and subtract one if p remains. On rows sifted to u, D(t) tests survival to z. Use t < z³ and multiply on the same row before summing. This sufficient Chen subset omits semiprimes with small factors. The joint correction still needs an estimate."
+      },
+      "source": "https://github.com/HuaHuaOfficial/math/blob/e2abf1c1e4f13de468466cc1ef6f72c9c9fb8c9c/lean/ReciprocalSums/Arithmetic/Buchstab.lean#L281",
+      "program": "foundation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "g5-reflected-sieve"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-g5-reflected-block-transfer",
+        "L-goldbach-g5-paired-buchstab-correction"
+      ],
+      "output": "L-goldbach-balanced-chen-prime-pairs",
+      "explanation": {
+        "zh": "在同一批平衡素数对上，第一题估计两移位同时通过 u 筛的质量，第二题保留同一行的联合修正。要推出父题，仍须在足够多的目标上证明模型主项支配两个误差并满足尺度条件。",
+        "en": "On the same balanced prime pairs, the first task bounds the mass surviving to u and the second retains the joint correction. The parent still requires compatible scales and a main term dominating both losses outside a power-saving exceptional set."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "两题各自独立。已公开的 G5 定理和哥德巴赫适配的区别见 research/notes/g5-reflected-sieve.md。",
+    "en": "The tasks are independent. See research/notes/g5-reflected-sieve.md for the public G5 results and their Goldbach specializations."
+  }
+}
