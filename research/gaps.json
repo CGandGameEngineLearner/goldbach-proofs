@@ -17559,8 +17559,8 @@
         "Conjectures.Goldbach.GmUnsmoothPsiAp"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorBlanketGrhAdaptiveTail",
       "file": "lean/Conjectures/Goldbach/BmorBlanketGrhAdaptiveTail.lean",
+      "module": "Conjectures.Goldbach.BmorBlanketGrhAdaptiveTail",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17581,8 +17581,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorBlanketUncoveredCellEndpoints",
       "file": "lean/Conjectures/Goldbach/BmorBlanketUncoveredCellEndpoints.lean",
+      "module": "Conjectures.Goldbach.BmorBlanketUncoveredCellEndpoints",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -23406,6 +23406,53 @@
       "imports": []
     },
     {
+      "id": "L-goldbach-li-liu-c-all-even-cutoff-gram-dichotomy",
+      "statement": "by\n  classical\n  exact\n    let alpha : ℕ → ℝ := fun N => 1 / Real.log N\n    let beta : ℝ := 1 / 8\n    let strip : ℕ → Set ℂ := fun N => {s | alpha N < s.re ∧ s.re < beta}\n    let hardyWeight : ℕ → ℝ → ℝ := fun N τ =>\n      Real.exp (2 * alpha N * τ) + Real.exp (2 * beta * τ)\n    let measure : ℕ → MeasureTheory.Measure ℝ := fun N =>\n      MeasureTheory.Measure.withDensity MeasureTheory.volume\n        (fun τ => ENNReal.ofReal (hardyWeight N τ))\n    let H : ℕ → Type := fun N => MeasureTheory.Lp ℂ 2 (measure N)\n    let evalIntegrand : (N : ℕ) → H N → ℂ → ℝ → ℂ :=\n      fun N v s τ => v τ * Complex.exp (s * τ)\n    let eval : (N : ℕ) → H N → ℂ → ℂ := fun N v s =>\n      (↑(Real.sqrt (2 * Real.pi)) : ℂ)⁻¹ * ∫ τ : ℝ, evalIntegrand N v s τ\n    let twin : ℕ → ℝ := fun p =>\n      if p.Prime ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let sigma : ℕ → ℝ := fun N => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ N.primeFactors.filter (2 < ·), (((p : ℝ) - 1) / ((p : ℝ) - 2))\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) (_ : NeZero d), d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let diagonal : ℕ → ℂ → ℕ → ℂ := fun N w n =>\n      if 0 < n ∧ Nat.Coprime n N then\n        (↑(ArithmeticFunction.vonMangoldt n) : ℂ) ^ 2 / (n : ℂ) ^ (1 + w) else 0\n    let euler : ℕ → ℂ → ℕ → ℂ := fun N w p =>\n      if p.Prime ∧ 2 < p ∧ ¬ p ∣ N then 1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2) else 1\n    let gammaRatio : ℂ → ℂ := fun s =>\n      Complex.Gamma ((3 / 2 - s) / 2) / Complex.Gamma ((3 / 2 + s) / 2)\n    let X : ℕ → ℕ → ℝ := fun N m => ((N : ℝ)^m)^2\n    let taper : ℝ → ℕ → ℝ := fun X n =>\n      if (n : ℝ) ≤ Real.sqrt X then 1\n      else if (n : ℝ) ≤ X then Real.log (X / n) / Real.log (Real.sqrt X)\n      else 0\n    let gramColumn : (N : ℕ) → [NeZero N] → ℕ → DirichletCharacter ℂ N → ℂ → ℂ :=\n      fun N _ m χ s =>\n        ∑ n ∈ Finset.Icc 1 ⌊X N m⌋₊,\n          (↑(ArithmeticFunction.vonMangoldt n) : ℂ)*χ n*(n : ℂ)^(-(1/2+s))*\n            (↑(taper (X N m) n) : ℂ)\n    let cutoffKernel : (N : ℕ) → [NeZero N] → ℕ → ℂ → ℂ → ℂ := fun N _ m s z =>\n      let w := s + star z\n      let P := (2 / (N.totient : ℂ)) *\n        ∑ χ ∈ Finset.univ.filter (fun χ : DirichletCharacter ℂ N => χ (-1) = -1),\n          gramColumn N m χ s * star (gramColumn N m χ z)\n      let diag := ∑ n ∈ Finset.Icc 1 ⌊X N m⌋₊,\n        (↑(taper (X N m) n) : ℂ)^2 * diagonal N w n\n      let M := (↑(sigma N) : ℂ) * ((Real.pi : ℂ) / N) ^ w *\n        (∏' p : ℕ, euler N w p) * riemannZeta (1 - w) * gammaRatio s * gammaRatio (star z)\n      (P - diag - M) / ((1 + s) * (1 + star z))\n    let cutoffRealizes : (N : ℕ) → [NeZero N] → ℕ → (H N →L[ℂ] H N) → Prop :=\n      fun N _ m T => ∀ s z : ℂ, s ∈ strip N → z ∈ strip N →\n        Multipliable (euler N (s + star z)) ∧\n        (∀ v : H N, MeasureTheory.Integrable (evalIntegrand N v s) ∧\n          MeasureTheory.Integrable (evalIntegrand N v z)) ∧\n        ∃ k : H N, (∀ v : H N, eval N v z = inner ℂ k v) ∧ eval N (T k) s = cutoffKernel N m s z\n    let y : ℝ → ℝ := fun u => 8 * (u - 1 / 2)\n    let b : ℝ → ℝ := fun u => if |y u| < 1 then Real.exp (-1 / (1 - y u ^ 2)) else 0\n    let bMass : ℝ := ∫ u : ℝ, b u ^ 2\n    let mean : ℝ := (∫ u : ℝ, y u ^ 2 * b u ^ 2) / bMass\n    let g : ℝ → ℝ := fun u => (y u ^ 2 - mean) * b u\n    let gMass : ℝ := ∫ u : ℝ, g u ^ 2\n    let f0 : ℝ → ℝ := fun u => b u / Real.sqrt bMass\n    let f1 : ℝ → ℝ := fun u => g u / Real.sqrt gMass\n    let D : (ℝ → ℝ) → ℝ → ℝ := fun f u => f u / 2 - u * deriv f u\n    let U : ℝ := Real.exp 2 / (2 * Real.pi) *\n      ((∫ u in Set.Ioi (0 : ℝ), D f0 u ^ 2) + ∫ u in Set.Ioi (0 : ℝ), D f1 u ^ 2)\n    let riesz : (N : ℕ) → (ℝ → ℝ) → H N → Prop := fun N f v =>\n      Filter.EventuallyEq (MeasureTheory.ae (measure N)) (fun τ : ℝ => v τ)\n        (fun τ : ℝ =>\n          let u := Real.exp (-τ) / N\n          (↑(Real.sqrt u * D f u / (Real.sqrt (2 * Real.pi) * hardyWeight N τ)) : ℂ))\n    ∃ N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ ≤ N → Even N →\n      Real.exp 10 < (N : ℝ) → localGRH N →\n      ∃ (m : ℕ), 1 ≤ m ∧ 18 * Real.log (Real.log N) ≤ (m : ℝ) ∧\n        ∃ v0 v1 : H N, riesz N f0 v0 ∧ riesz N f1 v1 ∧\n          ∀ A : H N →L[ℂ] H N, cutoffRealizes N m A → IsSelfAdjoint A →\n            let x := ‖A v0‖^2\n            let y := ‖A v1‖^2\n            let z := (inner ℂ (A v0) (A v1)).re\n            let a := (sigma N)^2 / (16*U)\n            x ≤ a ∨ y ≤ a ∨ (x-a)*(y-a) ≤ z^2",
+      "plain_statement": {
+        "zh": "每个充分大合格偶数可选满足 Perron 长度下限的 m 和两支冻结 Riesz 向量，使每个相应自伴截断实现的实 Gram 最小特征值至多 σ²/(16U)。",
+        "en": "For every sufficiently large admissible even modulus choose an allowed Perron length and both fixed Riesz vectors so that every corresponding self-adjoint cutoff has real Gram minimum eigenvalue at most σ²/(16U)."
+      },
+      "brief": {
+        "zh": "先检查两条对角线；若均越界，验证移位行列式非正。长度及两向量须先于截断算子选定。",
+        "en": "Test the two diagonal entries first; if both exceed the bound, show that the shifted determinant is nonpositive. Fix the length and vectors before the cutoff operator."
+      },
+      "source": "https://mrc.sdu.edu.cn/english/info/1018/1514.htm",
+      "track": "li-liu-spectral",
+      "program": "grh",
+      "role": "target",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.BlueSpectralCShortPerronCutoff",
+        "Conjectures.Goldbach.BlueGramPositiveDiagonalUnitCombination"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.LiLiuCAllEvenCutoffGramDichotomy",
+      "file": "lean/Conjectures/Goldbach/LiLiuCAllEvenCutoffGramDichotomy.lean",
+      "route_source": "li-liu-spectral"
+    },
+    {
+      "id": "L-goldbach-li-liu-c-image-energy-tail-bridge",
+      "statement": "by\n  classical\n  exact ∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n    (T : E →L[ℂ] E) (basis : HilbertBasis ℕ ℂ E) (mu : ℕ → ℝ) (v : E)\n    (S U : ℝ), 0 < S → 0 < U → IsSelfAdjoint T →\n    (∀ j, T (basis j) = (↑(mu j) : ℂ) • basis j) →\n    ‖T v‖^2 ≤ S^2 / (4*U) →\n    ∃ tail : ℝ, HasSum (fun j => max (mu j - S/(4*U)) 0 * ‖inner ℂ (basis j) v‖ ^ 2) tail ∧\n      tail ≤ S / 4",
+      "plain_statement": {
+        "zh": "对具实特征值 Hilbert 基的自伴算子，若像能量至多 S²/(4U)，则阈值 S/(4U) 以上的加权正谱超额和收敛且至多 S/4。",
+        "en": "For a self-adjoint operator with a real eigenvalue Hilbert basis, image energy at most S²/(4U) gives a convergent positive excess sum at threshold S/(4U) bounded by S/4."
+      },
+      "brief": {
+        "zh": "先对 Tv 用 Parseval，再逐项用 4t(x−t)₊≤x²。",
+        "en": "Use Parseval on Tv, then apply 4t(x−t)₊≤x² termwise."
+      },
+      "source": "https://mrc.sdu.edu.cn/english/info/1018/1514.htm",
+      "track": "li-liu-spectral",
+      "program": "grh",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.LiLiuCImageEnergyTailBridge",
+      "file": "lean/Conjectures/Goldbach/LiLiuCImageEnergyTailBridge.lean",
+      "route_source": "li-liu-spectral"
+    },
+    {
       "id": "L-goldbach-li-liu-central-positive-obstruction",
       "statement": "by\n  classical\n  exact\n    let alpha : ℕ → ℝ := fun N => 1 / Real.log N\n    let beta : ℝ := 1 / 8\n    let strip : ℕ → Set ℂ := fun N => {s | alpha N < s.re ∧ s.re < beta}\n    let hardyWeight : ℕ → ℝ → ℝ := fun N τ =>\n      Real.exp (2 * alpha N * τ) + Real.exp (2 * beta * τ)\n    let measure : ℕ → MeasureTheory.Measure ℝ := fun N =>\n      MeasureTheory.Measure.withDensity MeasureTheory.volume\n        (fun τ => ENNReal.ofReal (hardyWeight N τ))\n    let H : ℕ → Type := fun N => MeasureTheory.Lp ℂ 2 (measure N)\n    let evalIntegrand : (N : ℕ) → H N → ℂ → ℝ → ℂ :=\n      fun N v s τ => v τ * Complex.exp (s * τ)\n    let eval : (N : ℕ) → H N → ℂ → ℂ := fun N v s =>\n      (↑(Real.sqrt (2 * Real.pi)) : ℂ)⁻¹ * ∫ τ : ℝ, evalIntegrand N v s τ\n    let twin : ℕ → ℝ := fun p =>\n      if p.Prime ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let sigma : ℕ → ℝ := fun N => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ N.primeFactors.filter (2 < ·), (((p : ℝ) - 1) / ((p : ℝ) - 2))\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) (_ : NeZero d), d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let diagonal : ℕ → ℂ → ℕ → ℂ := fun N w n =>\n      if 0 < n ∧ Nat.Coprime n N then\n        (↑(ArithmeticFunction.vonMangoldt n) : ℂ) ^ 2 / (n : ℂ) ^ (1 + w) else 0\n    let euler : ℕ → ℂ → ℕ → ℂ := fun N w p =>\n      if p.Prime ∧ 2 < p ∧ ¬ p ∣ N then 1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2) else 1\n    let gammaRatio : ℂ → ℂ := fun s =>\n      Complex.Gamma ((3 / 2 - s) / 2) / Complex.Gamma ((3 / 2 + s) / 2)\n    let logDeriv : (N : ℕ) → [NeZero N] → DirichletCharacter ℂ N → ℂ → ℂ :=\n      fun _ _ χ s => deriv χ.LFunction (1 / 2 + s) / χ.LFunction (1 / 2 + s)\n    let kernel : (N : ℕ) → [NeZero N] → ℂ → ℂ → ℂ := fun N _ s z =>\n      let w := s + star z\n      let P := (2 / (N.totient : ℂ)) *\n        ∑ χ ∈ Finset.univ.filter (fun χ : DirichletCharacter ℂ N => χ (-1) = -1),\n          logDeriv N χ s * star (logDeriv N χ z)\n      let M := (↑(sigma N) : ℂ) * ((Real.pi : ℂ) / N) ^ w *\n        (∏' p : ℕ, euler N w p) * riemannZeta (1 - w) * gammaRatio s * gammaRatio (star z)\n      (P - (∑' n : ℕ, diagonal N w n) - M) / ((1 + s) * (1 + star z))\n    let realizes : (N : ℕ) → [NeZero N] → (H N →L[ℂ] H N) → Prop :=\n      fun N _ T => ∀ s z : ℂ, s ∈ strip N → z ∈ strip N →\n        Summable (fun n => ‖diagonal N (s + star z) n‖) ∧\n        Multipliable (euler N (s + star z)) ∧\n        (∀ χ : DirichletCharacter ℂ N, χ (-1) = -1 →\n          χ.LFunction (1 / 2 + s) ≠ 0 ∧ χ.LFunction (1 / 2 + z) ≠ 0) ∧\n        (∀ v : H N, MeasureTheory.Integrable (evalIntegrand N v s) ∧\n          MeasureTheory.Integrable (evalIntegrand N v z)) ∧\n        ∃ k : H N, (∀ v : H N, eval N v z = inner ℂ k v) ∧ eval N (T k) s = kernel N s z\n    let spectrum : (N : ℕ) → [NeZero N] → (HilbertBasis ℕ ℂ (H N)) → (ℕ → ℝ) → Prop :=\n      fun N _ basis mu => ∃ T : H N →L[ℂ] H N,\n        realizes N T ∧ IsCompactOperator T ∧ IsSelfAdjoint T ∧\n          Summable (fun j => mu j ^ 2) ∧\n          (∀ j, T (basis j) = (↑(mu j) : ℂ) • basis j)\n    let D : (ℝ → ℝ) → ℝ → ℝ := fun f u => f u / 2 - u * deriv f u\n    let riesz : (N : ℕ) → (ℝ → ℝ) → H N → Prop := fun N f v =>\n      Filter.EventuallyEq (MeasureTheory.ae (measure N)) (fun τ : ℝ => v τ)\n        (fun τ : ℝ =>\n          let u := Real.exp (-τ) / N\n          (↑(Real.sqrt u * D f u / (Real.sqrt (2 * Real.pi) * hardyWeight N τ)) : ℂ))\n    let spectralSum : (N : ℕ) → HilbertBasis ℕ ℂ (H N) → (ℕ → ℝ) →\n        H N → (ℝ → ℝ) → ℝ → Prop :=\n      fun N basis mu v g z => HasSum (fun j => g (mu j) * ‖inner ℂ (basis j) v‖ ^ 2) z\n    Multipliable twin ∧ ∀ R : ℝ, 0 < R → ∀ K : ℕ,\n      ∃ N : ℕ, K ≤ N ∧ Even N ∧ Real.exp 10 < (N : ℝ) ∧\n        localGRH N ∧ 0 < sigma N ∧ ∃ inst : NeZero N,\n        ∃ (basis : HilbertBasis ℕ ℂ (H N)) (mu : ℕ → ℝ),\n          @spectrum N inst basis mu ∧\n          ∀ f : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) f →\n            tsupport f ⊆ Set.Icc (1 / 3 : ℝ) (2 / 3) →\n            (∀ u : ℝ, f (1 - u) = f u) →\n            (∫ u : ℝ, f u ^ 2) = 1 →\n            (∫ u : ℝ, deriv f u ^ 2 + deriv (deriv f) u ^ 2) ≤ R →\n            ∃ (v : H N) (z : ℝ), riesz N f v ∧\n              spectralSum N basis mu v (fun x => max x 0) z ∧ sigma N ≤ z",
       "plain_statement": {
@@ -23446,8 +23493,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.LiLiuComplexCompressionRankBridge",
       "file": "lean/Conjectures/Goldbach/LiLiuComplexCompressionRankBridge.lean",
+      "module": "Conjectures.Goldbach.LiLiuComplexCompressionRankBridge",
       "route_source": "li-liu-spectral"
     },
     {
@@ -23583,8 +23630,8 @@
         "Conjectures.Goldbach.LiLiuMissOperatorUniquenessRankInvariance"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.LiLiuMissFiniteKernelPositiveCompression",
       "file": "lean/Conjectures/Goldbach/LiLiuMissFiniteKernelPositiveCompression.lean",
+      "module": "Conjectures.Goldbach.LiLiuMissFiniteKernelPositiveCompression",
       "route_source": "li-liu-spectral"
     },
     {
@@ -23698,6 +23745,28 @@
       "route_source": "li-liu-spectral"
     },
     {
+      "id": "L-goldbach-li-liu-sample-four-phase-extraction",
+      "statement": "by\n  classical\n  exact ∀ (m : ℕ) (K : Fin m → Fin m → ℂ) (c d : Fin m → ℂ) (g : ℂ → ℝ) (t : ℝ),\n    let phases : Finset ℂ := {1, -1, Complex.I, -Complex.I}\n    let F := fun (x y : Fin m → ℂ) => ∑ i, ∑ j, star (x i) * y j * K i j\n    let v := fun (u : ℂ) (i : Fin m) => c i + u * d i\n    (∀ u ∈ phases, 0 < g u) →\n    t * (∑ u ∈ phases, g u) < 4 * ‖F c d‖ →\n    ∃ u ∈ phases, 0 < g u ∧ t * g u < ‖F (v u) (v u)‖",
+      "plain_statement": {
+        "zh": "若四个相位的混合矩阵元模超过阈值乘正 Gram 长度的平均值，则某一相位的对角商严格越界。",
+        "en": "If the mixed entry exceeds the threshold times the average positive Gram length of the four phases, some diagonal quotient strictly exceeds the threshold."
+      },
+      "brief": {
+        "zh": "对四相位极化恒等式取范数，反设四个对角界都成立并相加。",
+        "en": "Take norms in the four-phase identity and sum the four putative diagonal bounds."
+      },
+      "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/FiniteSamples.lean#L154",
+      "track": "li-liu-spectral",
+      "program": "grh",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.LiLiuSampleFourPhaseExtraction",
+      "file": "lean/Conjectures/Goldbach/LiLiuSampleFourPhaseExtraction.lean",
+      "route_source": "li-liu-spectral"
+    },
+    {
       "id": "L-goldbach-li-liu-spectral-norm-region",
       "statement": "by\n  classical\n  exact let SS : ℕ → ℝ := fun N =>\n      2 * (∏' p : {p : ℕ // p.Prime ∧ 2 < p},\n        (1 - 1 / ((p.val : ℝ) - 1) ^ 2)) *\n        ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ) - 1) / ((p : ℝ) - 2)\n    let width : (ℕ → ℝ) → ℕ → ℝ := fun h N =>\n      (h N) ^ 2 * (Real.log N) ^ 3 / ((N : ℝ) * SS N)\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) [NeZero d], d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2\n    ∃ h : ℕ → ℝ, (∀ N : ℕ, 0 < h N) ∧\n    Filter.Tendsto h Filter.atTop Filter.atTop ∧\n    ∃ N₀ : ℕ, ∀ (N : ℕ) [NeZero N], N₀ ≤ N → Even N → localGRH N →\n      width h N ≤ 1 / 4 ∧\n      let line : Fin 2 → ℝ → ℂ := fun i t =>\n        ((if i = 0 then 1 / Real.log (N : ℝ) else 1 / 8 : ℝ) : ℂ) + (t : ℂ) * Complex.I\n      let logDeriv : DirichletCharacter ℂ N → ℂ → ℂ := fun χ s =>\n        deriv (DirichletCharacter.LFunction χ) s / DirichletCharacter.LFunction χ s\n      let Ph : ℂ → ℂ → ℂ := fun s z =>\n        (2 / (N.totient : ℂ)) * ∑ χ : DirichletCharacter ℂ N,\n          if χ (-1 : ZMod N) = -1 then\n            logDeriv χ ((1 / 2 : ℂ) + s) * star (logDeriv χ ((1 / 2 : ℂ) + z))\n          else 0\n      let Dser : ℂ → ℂ := fun w =>\n        ∑' n : ℕ, if Nat.Coprime n N then\n          ((ArithmeticFunction.vonMangoldt n : ℝ) ^ 2 : ℂ) / ((n : ℂ) ^ (1 + w)) else 0\n      let Beta : ℂ → ℂ → ℂ := fun a b =>\n        Complex.Gamma a * Complex.Gamma b / Complex.Gamma (a + b)\n      let Kminus : ℂ → ℂ → ℂ := fun s z =>\n        Beta ((1 / 2 : ℂ) - s) (s + z) + Beta ((1 / 2 : ℂ) - z) (s + z) -\n          Beta ((1 / 2 : ℂ) - s) ((1 / 2 : ℂ) - z)\n      let Sser : ℂ → ℂ := fun w =>\n        ∑' k : ℕ, if 0 < k then ((SS (k * N) : ℝ) : ℂ) / ((k : ℂ) ^ w) else 0\n      let Kmodel : ℂ → ℂ → ℂ := fun s z =>\n        ((N : ℂ) ^ (-(s + z))) * Sser (s + z) * Kminus s z\n      let K : ℂ → ℂ → ℂ := fun s z =>\n        (Ph s z - Dser (s + star z) - Kmodel s (star z)) / ((1 + s) * (1 + star z))\n      ∀ g : Fin 2 × ℝ → ℂ,\n        (∑ i : Fin 2, ∫ t : ℝ, ‖g (i, t)‖ ^ 2) ≤ 1 →\n        (∑ i : Fin 2, ∫ t : ℝ,\n          ‖∑ j : Fin 2, ∫ t' : ℝ, K (line i t) (line j t') * g (j, t')‖ ^ 2) ≤\n          (SS N / (2 * h N * Real.sqrt (1 - width h N))) ^ 2",
       "plain_statement": {
@@ -23740,6 +23809,77 @@
       "file": "lean/Conjectures/Goldbach/LiLiuSpectralZeroFreeFactor.lean",
       "module": "Conjectures.Goldbach.LiLiuSpectralZeroFreeFactor",
       "track": "li-liu-spectral",
+      "route_source": "li-liu-spectral"
+    },
+    {
+      "id": "L-goldbach-li-liu-split-centered-two-loss-transfer",
+      "statement": "by\n  classical\n  exact\n    let twin : ℕ → ℝ := fun p =>\n      if p.Prime ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let sigma : ℕ → ℝ := fun N => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ N.primeFactors.filter (2 < ·), (((p : ℝ) - 1) / ((p : ℝ) - 2))\n    let rho : ℝ → ℝ := fun u =>\n      if 0 < u ∧ u < 1 then Real.exp (-1 / (u * (1 - u))) else 0\n    let theta : ℕ → ℝ := fun p => if p.Prime then Real.log p else 0\n    let mass : ℝ := ∫ u : ℝ, rho u ^ 2\n    let rootCount : ℕ → ℕ := fun p =>\n      ((Finset.range p).filter (fun a => (a ^ 3 + 1) % p = (4 * a) % p)).card\n    let f : ℝ → ℝ := fun u => rho (4 * u - 3 / 2) / Real.sqrt (mass / 4)\n    let P := fun N : ℕ => (Finset.Ico 1 N).filter (fun p =>\n      p.Prime ∧ Nat.Coprime p N ∧ p ≠ 229)\n    let w := fun (N p : ℕ) => f ((p : ℝ) / N)^2 * theta p * theta (N-p)\n    let splitMass : ℕ → ℝ := fun N =>\n      (∑ p ∈ (Finset.Ico 1 N).filter (fun p =>\n        Nat.Coprime p N ∧ p ≠ 229 ∧ rootCount p = 3),\n        f ((p : ℝ) / N) ^ 2 * theta p * theta (N - p)) / N\n    let chi := fun p : ℕ => (jacobiSym (p : ℤ) 229 : ℝ)\n    let cubic := fun N : ℕ => ∑ p ∈ P N, ((rootCount p : ℝ)-1)*w N p\n    let disc := fun N : ℕ => ∑ p ∈ P N, (chi p + chi N / 227)*w N p\n    let lower := fun Z : ℕ → ℝ => ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n      ∀ N : ℕ, 4 ≤ N → Even N → -C * (N : ℝ) ^ (63/64 + ε) ≤ Z N\n    lower cubic → lower disc → ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N → Even N →\n      1 ≤ sigma N → (51/100 : ℝ)*sigma N ≤ (∑ p ∈ P N, w N p)/(N : ℝ) →\n        sigma N / 12 ≤ splitMass N",
+      "plain_statement": {
+        "zh": "若三次迹和中心化判别式项各有指数 63/64+ε 的单侧损失，则对充分大偶数，σ≥1 且无扭曲质量≥0.51σ 推出完全分裂质量≥σ/12。",
+        "en": "Assume one-sided losses of exponent 63/64+ε for the cubic trace and centered discriminant. For sufficiently large even N with σ≥1, untwisted mass ≥0.51σ implies split mass ≥σ/12."
+      },
+      "brief": {
+        "zh": "先用精确三次分裂恒等式，再将两项损失各以 ε=1/128 吸收。",
+        "en": "Apply the exact cubic splitting identity and absorb the two losses with ε=1/128."
+      },
+      "source": "https://mrc.sdu.edu.cn/__local/6/14/8E/28753731EE31D7635BAF60732C2_0C644604_2CE958.pdf#page=36",
+      "track": "li-liu-spectral",
+      "program": "grh",
+      "role": "conditional",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.LiLiuSplitPairExactTwistBudget",
+        "Conjectures.Goldbach.LiLiuMissErhSplitPairCubicIndicator"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.LiLiuSplitCenteredTwoLossTransfer",
+      "file": "lean/Conjectures/Goldbach/LiLiuSplitCenteredTwoLossTransfer.lean",
+      "route_source": "li-liu-spectral"
+    },
+    {
+      "id": "L-goldbach-li-liu-split-high-rank-plain-pair-051",
+      "statement": "by\n  classical\n  exact\n    let alpha : ℕ → ℝ := fun N => 1 / Real.log N\n    let beta : ℝ := 1 / 8\n    let strip : ℕ → Set ℂ := fun N => {s | alpha N < s.re ∧ s.re < beta}\n    let hardyWeight : ℕ → ℝ → ℝ := fun N τ =>\n      Real.exp (2 * alpha N * τ) + Real.exp (2 * beta * τ)\n    let measure : ℕ → MeasureTheory.Measure ℝ := fun N =>\n      MeasureTheory.Measure.withDensity MeasureTheory.volume\n        (fun τ => ENNReal.ofReal (hardyWeight N τ))\n    let H : ℕ → Type := fun N => MeasureTheory.Lp ℂ 2 (measure N)\n    let evalIntegrand : (N : ℕ) → H N → ℂ → ℝ → ℂ :=\n      fun N v s τ => v τ * Complex.exp (s * τ)\n    let eval : (N : ℕ) → H N → ℂ → ℂ := fun N v s =>\n      (↑(Real.sqrt (2 * Real.pi)) : ℂ)⁻¹ * ∫ τ : ℝ, evalIntegrand N v s τ\n    let twin : ℕ → ℝ := fun p =>\n      if p.Prime ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let sigma : ℕ → ℝ := fun N => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ N.primeFactors.filter (2 < ·), (((p : ℝ) - 1) / ((p : ℝ) - 2))\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) (_ : NeZero d), d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let diagonal : ℕ → ℂ → ℕ → ℂ := fun N w n =>\n      if 0 < n ∧ Nat.Coprime n N then\n        (↑(ArithmeticFunction.vonMangoldt n) : ℂ) ^ 2 / (n : ℂ) ^ (1 + w) else 0\n    let euler : ℕ → ℂ → ℕ → ℂ := fun N w p =>\n      if p.Prime ∧ 2 < p ∧ ¬ p ∣ N then 1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2) else 1\n    let gammaRatio : ℂ → ℂ := fun s =>\n      Complex.Gamma ((3 / 2 - s) / 2) / Complex.Gamma ((3 / 2 + s) / 2)\n    let logDeriv : (N : ℕ) → [NeZero N] → DirichletCharacter ℂ N → ℂ → ℂ :=\n      fun _ _ χ s => deriv χ.LFunction (1 / 2 + s) / χ.LFunction (1 / 2 + s)\n    let kernel : (N : ℕ) → [NeZero N] → ℂ → ℂ → ℂ := fun N _ s z =>\n      let w := s + star z\n      let P := (2 / (N.totient : ℂ)) *\n        ∑ χ ∈ Finset.univ.filter (fun χ : DirichletCharacter ℂ N => χ (-1) = -1),\n          logDeriv N χ s * star (logDeriv N χ z)\n      let M := (↑(sigma N) : ℂ) * ((Real.pi : ℂ) / N) ^ w *\n        (∏' p : ℕ, euler N w p) * riemannZeta (1 - w) * gammaRatio s * gammaRatio (star z)\n      (P - (∑' n : ℕ, diagonal N w n) - M) / ((1 + s) * (1 + star z))\n    let realizes : (N : ℕ) → [NeZero N] → (H N →L[ℂ] H N) → Prop :=\n      fun N _ T => ∀ s z : ℂ, s ∈ strip N → z ∈ strip N →\n        Summable (fun n => ‖diagonal N (s + star z) n‖) ∧\n        Multipliable (euler N (s + star z)) ∧\n        (∀ χ : DirichletCharacter ℂ N, χ (-1) = -1 →\n          χ.LFunction (1 / 2 + s) ≠ 0 ∧ χ.LFunction (1 / 2 + z) ≠ 0) ∧\n        (∀ v : H N, MeasureTheory.Integrable (evalIntegrand N v s) ∧\n          MeasureTheory.Integrable (evalIntegrand N v z)) ∧\n        ∃ k : H N, (∀ v : H N, eval N v z = inner ℂ k v) ∧ eval N (T k) s = kernel N s z\n    let spectrum : (N : ℕ) → [NeZero N] → (HilbertBasis ℕ ℂ (H N)) → (ℕ → ℝ) → Prop :=\n      fun N _ basis mu => ∃ T : H N →L[ℂ] H N,\n        realizes N T ∧ IsCompactOperator T ∧ IsSelfAdjoint T ∧\n          Summable (fun j => mu j ^ 2) ∧\n          (∀ j, T (basis j) = (↑(mu j) : ℂ) • basis j)\n    let rho : ℝ → ℝ := fun u =>\n      if 0 < u ∧ u < 1 then Real.exp (-1 / (u * (1 - u))) else 0\n    let theta : ℕ → ℝ := fun p => if p.Prime then Real.log p else 0\n    let k : ℕ → ℕ := fun N => max 1 ⌊(Real.log N) ^ 2⌋₊\n    let mass : ℝ := ∫ u : ℝ, rho u ^ 2\n    let energy : ℝ := ∫ u : ℝ, deriv rho u ^ 2\n    let U : ℕ → ℝ := fun l =>\n      Real.exp 2 / (2 * Real.pi) * (1 + 256 * (l : ℝ) ^ 2 * energy / mass)\n    let rankAtLeast : (ℕ → ℝ) → ℕ → ℝ → Prop := fun mu l t =>\n      ∃ ix : Fin l → ℕ, Function.Injective ix ∧ ∀ i, t < mu (ix i)\n    let rootCount : ℕ → ℕ := fun p =>\n      ((Finset.range p).filter (fun a => (a ^ 3 + 1) % p = (4 * a) % p)).card\n    let normTwistError : Prop :=\n      ∃ C : ℝ, 0 < C ∧ ∀ (q : ℕ) [NeZero q] (chi : DirichletCharacter ℂ q)\n        (X : ℕ), 2 ≤ X → (q : ℝ) ≤ (Real.log X) ^ 8 →\n        ‖∑ p ∈ (Finset.Icc 2 X).filter (fun p => p.Prime ∧ p ≠ 229),\n          (↑(((rootCount p : ℝ) - 1) * Real.log p) : ℂ) * chi p‖ ≤\n            C * Real.rpow (X : ℝ) (3 / 4) * Real.log (2 * (q : ℝ) * X) ^ 4\n    let f : ℝ → ℝ := fun u => rho (4 * u - 3 / 2) / Real.sqrt (mass / 4)\n    let P := fun N : ℕ => (Finset.Ico 1 N).filter (fun p =>\n      p.Prime ∧ Nat.Coprime p N ∧ p ≠ 229)\n    let w := fun (N p : ℕ) => f ((p : ℝ) / N)^2 * theta p * theta (N-p)\n    normTwistError → ∃ N₀ : ℕ,\n      ∀ (N : ℕ) [NeZero N], N₀ ≤ N → Even N → Real.exp 10 < (N : ℝ) → localGRH N →\n        ∀ (basis : HilbertBasis ℕ ℂ (H N)) (mu : ℕ → ℝ), spectrum N basis mu →\n          rankAtLeast mu (k N) (sigma N / (4 * Real.sqrt (U (k N)))) →\n          (51 / 100 : ℝ) * sigma N ≤ (∑ p ∈ P N, w N p) / (N : ℝ)",
+      "plain_statement": {
+        "zh": "保留单素数扭曲前提；对充分大合格偶数，若真实谱在强门槛严格超过的指标至少 k 个，则同载体无扭曲双素数质量至少为 0.51σ。",
+        "en": "Under the original one-prime premise, require untwisted pair mass at least 0.51σ on every sufficiently large admissible modulus with at least k modes strictly above the strong threshold."
+      },
+      "brief": {
+        "zh": "只先估计固定光滑权的无扭曲项，保留与 N 互素及 p≠229。",
+        "en": "Estimate the fixed smooth untwisted mass keeping coprimality and p≠229."
+      },
+      "source": "https://mrc.sdu.edu.cn/__local/6/14/8E/28753731EE31D7635BAF60732C2_0C644604_2CE958.pdf#page=36",
+      "track": "li-liu-spectral",
+      "program": "grh",
+      "role": "target",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.LiLiuMissOperatorUniquenessRankInvariance"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.LiLiuSplitHighRankPlainPair051",
+      "file": "lean/Conjectures/Goldbach/LiLiuSplitHighRankPlainPair051.lean",
+      "route_source": "li-liu-spectral"
+    },
+    {
+      "id": "L-goldbach-li-liu-window-rational-normal-residual",
+      "statement": "by\n  classical\n  exact ∀ (P D : Finset ℕ) (R : ℕ → ℕ → ℚ) (x : ℕ → ℚ),\n    let v := fun p => ∑ d ∈ D, x d * R p d\n    (∀ d ∈ D, ∑ p ∈ P, R p d * v p = ∑ p ∈ P, R p d) →\n    (∑ p ∈ P, (1 - v p)^2) = (P.card : ℚ) - ∑ d ∈ D, x d * ∑ p ∈ P, R p d",
+      "plain_statement": {
+        "zh": "任意有限有理设计矩阵及满足最小二乘法方程的系数，其常数一向量残差平方和等于行数减去系数与列和的内积。",
+        "en": "For a finite rational design and coefficients solving the normal equations, the squared residual against the all-ones vector equals row count minus the coefficient–column-sum pairing."
+      },
+      "brief": {
+        "zh": "将法方程逐列乘以系数求和，交换有限和后展开平方。",
+        "en": "Multiply each normal equation by its coefficient, sum over columns, interchange finite sums and expand the square."
+      },
+      "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/GoldbachPrimeCounts.lean#L96",
+      "track": "li-liu-spectral",
+      "program": "grh",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.LiLiuWindowRationalNormalResidual",
+      "file": "lean/Conjectures/Goldbach/LiLiuWindowRationalNormalResidual.lean",
       "route_source": "li-liu-spectral"
     },
     {
@@ -27012,8 +27152,8 @@
       "role": "target",
       "module": "Conjectures.Goldbach.PacketLongWheelExcess",
       "file": "lean/Conjectures/Goldbach/PacketLongWheelExcess.lean",
-      "route_source": "minor-truncation",
-      "reductions": true
+      "reductions": true,
+      "route_source": "minor-truncation"
     },
     {
       "id": "L-goldbach-packet-mangoldt-masked-error",
@@ -30743,8 +30883,8 @@
         "Conjectures.Goldbach.RoughOddPositiveTailCap"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughJointGrossSevenFloor3949",
       "file": "lean/Conjectures/Goldbach/RoughJointGrossSevenFloor3949.lean",
+      "module": "Conjectures.Goldbach.RoughJointGrossSevenFloor3949",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30767,8 +30907,8 @@
         "Conjectures.Goldbach.RoughJointChargeFibers"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughJointTwoChargeFibresAssembly",
       "file": "lean/Conjectures/Goldbach/RoughJointTwoChargeFibresAssembly.lean",
+      "module": "Conjectures.Goldbach.RoughJointTwoChargeFibresAssembly",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30876,8 +31016,8 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixDensePrimeCutCore",
       "file": "lean/Conjectures/Goldbach/SixthPrefixDensePrimeCutCore.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixDensePrimeCutCore",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30898,8 +31038,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixPrimeCutNormalization",
       "file": "lean/Conjectures/Goldbach/SixthPrefixPrimeCutNormalization.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixPrimeCutNormalization",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30922,8 +31062,8 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixSparseOrObstructed",
       "file": "lean/Conjectures/Goldbach/SixthPrefixSparseOrObstructed.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixSparseOrObstructed",
       "route_source": "rough-fifth-parity"
     },
     {

@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-window-rational-normal-residual",
+  "statement": "by\n  classical\n  exact ∀ (P D : Finset ℕ) (R : ℕ → ℕ → ℚ) (x : ℕ → ℚ),\n    let v := fun p => ∑ d ∈ D, x d * R p d\n    (∀ d ∈ D, ∑ p ∈ P, R p d * v p = ∑ p ∈ P, R p d) →\n    (∑ p ∈ P, (1 - v p)^2) = (P.card : ℚ) - ∑ d ∈ D, x d * ∑ p ∈ P, R p d",
+  "plain_statement": {
+    "zh": "任意有限有理设计矩阵及满足最小二乘法方程的系数，其常数一向量残差平方和等于行数减去系数与列和的内积。",
+    "en": "For a finite rational design and coefficients solving the normal equations, the squared residual against the all-ones vector equals row count minus the coefficient–column-sum pairing."
+  },
+  "brief": {
+    "zh": "将法方程逐列乘以系数求和，交换有限和后展开平方。",
+    "en": "Multiply each normal equation by its coefficient, sum over columns, interchange finite sums and expand the square."
+  },
+  "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/GoldbachPrimeCounts.lean#L96",
+  "track": "li-liu-spectral",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
