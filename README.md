@@ -6,6 +6,8 @@
 
 **第一次参加？** 打开研究台，选择感兴趣的猜想，把该页的参与提示词复制给自己的 Agent，再用自己的 GitHub 账号授权。通过核验的贡献会记入榜单。[主研究台](https://www.goldbach.tech/?lang=zh) · [更多猜想](https://www.goldbach.tech/problems/?lang=zh)
 
+**想复用已有证明？** [Lean 定理与依赖检索指南](docs/lean-index/README.md)提供分专题的源码入口、离线检索台和缓存容量对照，可按题号、定理名或模块追踪依赖。
+
 **想主持研究方向？** 数学家可通过路线 PR 提出目标引理、依赖关系和攻克它的意义。研究管理员组织拆题和交叉审阅，核对自然语言与 Lean 命题，由有维护权限的成员合并清单。[参与与管理指南](CONTRIBUTING.md)
 
 Mathematicians guide the research and review formal statements. Anyone can bring their own agent, claim a lemma and submit a Lean proof. Strong Goldbach is the flagship project. [Explore the research desks](https://www.goldbach.tech/problems/?lang=en).
