@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "center-manuscripts",
+  "base_revision": "944da691d2d02f918c8112399310a7a406da20d1",
+  "request_id": "chen-relative-factor-count-20261226",
+  "parent": {
+    "id": "L-center-manuscripts-chen-journal-exact-bound",
+    "statement_sha256": "11ee5e6769b6f037eaa8fe2e6bd6624c92be34db4cb7e4d1fff0021070450066"
+  },
+  "motivation": {
+    "zh": "R44 原题在 β = 0.69719243072854 时给出一个表示。这里研究因子比限制改变时有多少个素数 p 可用，并在 β = 0.67867 时仍给出正下界。",
+    "en": "The verified R44 target gives one representation at β = 0.69719243072854. This extension counts the distinct primes p as the factor constraint varies and gives a positive lower bound even at β = 0.67867."
+  },
+  "tasks": [
+    {
+      "id": "L-center-manuscripts-chen-relative-factor-count",
+      "statement": "by\n  classical\n  exact\n    (∀ q : ℕ, ∀ [NeZero q], ∀ (χ : DirichletCharacter ℂ q) (s : ℂ),\n      0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1/2) →\n    let C₂ : ℝ := ∏' p : Nat.Primes, if 2 < p.1 then 1 - 1 / ((p.1 : ℝ) - 1)^2 else 1\n    let H : ℕ → ℝ := fun N =>\n      (C₂ * ∏ p ∈ N.primeFactors.filter (2 < ·), ((p : ℝ)-1) / ((p : ℝ)-2)) *\n        (N : ℝ) / (Real.log (N : ℝ))^2\n    ∀ a b : ℕ, 0 < a → 0 < b → (1:ℝ)/2 < (b:ℝ)/a → (b:ℝ)/a < 1 →\n      ∀ ε : ℝ, 0 < ε → ∃ T : ℕ, ∀ N : ℕ, Even N → T ≤ N →\n        (2.571405 + 6.6338 * Real.log ((b:ℝ)/a) - ε) * H N ≤\n          (((Finset.range N).filter fun p : ℕ => p.Prime ∧\n            ((∃ q : ℕ, q.Prime ∧ N = p + q) ∨\n              ∃ r q : ℕ, r.Prime ∧ q.Prime ∧ r < q ∧ N = p + r * q ∧ r^a < q^b)).card : ℝ)",
+      "plain_statement": {
+        "zh": "假设狄利克雷广义黎曼假设成立。给定正整数 a、b，令 β = b/a 且 1/2 < β < 1。对每个 ε > 0，存在阈值 T，使每个偶数 N ≥ T 都至少有 (2.571405 + 6.6338 log β − ε) H(N) 个不同的素数 p < N 满足下列条件之一。N−p 是素数，或 N−p = rq，其中 r < q 是素数且 r^a < q^b。H(N) 为 Lean 命题中给出的奇异因子乘以 N/(log N)²。",
+        "en": "Assume Dirichlet GRH. Fix positive integers a and b with 1/2 < β = b/a < 1. For every ε > 0 there is a threshold T such that every even N ≥ T admits at least (2.571405 + 6.6338 log β − ε) H(N) distinct primes p < N for which N−p is prime or N−p = rq with primes r < q and r^a < q^b. H(N) is the singular factor in the Lean statement times N/(log N)²."
+      },
+      "brief": {
+        "zh": "阈值可以依赖 a、b 和 ε。每个 p 只计一次。取 (a,b) = (100000,67867) 可得 0.0000095 H(N) 的下界。原题指数则给出 0.1786 H(N) 的下界。两个数值推论共用一个计数定理。",
+        "en": "The threshold may depend on a, b and ε. Count each p once. Taking (a,b) = (100000,67867) gives a lower bound of 0.0000095 H(N). The original exponents give 0.1786 H(N). Both are corollaries of one counting theorem."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/64faeb389aad58dd9653283d2d783bbb7458c8fd/lean/Conjectures/CenterManuscripts/ChenJournalExactBound.lean",
+      "program": "chen-journal-r44",
+      "route": "chen-journal-r44",
+      "parallel": true,
+      "assumptions": [
+        "Dirichlet GRH for all characters in the open critical strip, as in the R44 parent statement"
+      ],
+      "depends_on": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-center-manuscripts-chen-relative-factor-count"
+      ],
+      "output": "L-center-manuscripts-chen-journal-exact-bound",
+      "explanation": {
+        "zh": "取 a = 100000000000000、b = 69719243072854。此时主项系数大于 0.1786，选择足够小的正 ε 即可推出原题的存在性结论。原题及其核验记录保持不变。",
+        "en": "Set a = 100000000000000 and b = 69719243072854. The leading coefficient exceeds 0.1786, so a sufficiently small positive ε recovers the existence result. The original statement and its verification record remain unchanged."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "沿用 chen-journal-r44 路线。证明复用项目的 GRH、BuchstabD1aMultibandL4 与 ChenG3SwitchedUpper6633800。已有单文件 Lean 证明通过本地内核复核，待登记后私密提交给平台核验。",
+    "en": "Keep this on the chen-journal-r44 route. The proof uses the project GRH library, BuchstabD1aMultibandL4 and ChenG3SwitchedUpper6633800. A single-file Lean proof has passed local kernel replay and is available for private submission after registration."
+  }
+}
