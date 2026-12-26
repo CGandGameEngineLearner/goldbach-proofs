@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-bw-linnik-distinct-powers",
+  "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    ∀ θ ε : ℝ, 1 / 2 < θ → θ < 1 → 0 < ε →\n      ∃ c C s₀ : ℝ, ∃ N₀ : ℕ, 0 < c ∧ 0 < C ∧ 0 < s₀ ∧ 16 ≤ N₀ ∧\n        ∀ N k : ℕ, N₀ ≤ N → Even N →\n          let H : ℝ := (N : ℝ) ^ θ\n          let h : ℕ := Nat.floor (Real.log (H / 2) / Real.log 2)\n          k ≤ h → s₀ ≤ (min k (h - k) : ℝ) →\n          let S : Finset (Finset ℕ) := (Finset.Icc 1 h).powersetCard k\n          let repCount : Finset ℕ → ℕ := fun A =>\n            ((Finset.Icc 2 N ×ˢ Finset.Icc 2 N).filter\n              (fun pq => Nat.Prime pq.1 ∧ Nat.Prime pq.2 ∧\n                pq.1 + pq.2 + ∑ j ∈ A, 2 ^ j = N ∧ |(pq.1 : ℝ) - (pq.2 : ℝ)| ≤ H)).card\n          let total : ℝ := ∑ A ∈ S, (repCount A : ℝ)\n          let main : ℝ := 2 * (Nat.choose h k : ℝ) * H / (Real.log (N : ℝ)) ^ 2\n          (|total - main| ≤ ε * main) ∧\n          (((S.filter (fun A => repCount A = 0)).card : ℝ) / (Nat.choose h k : ℝ) ≤\n            C * Real.exp (-c * (min k (h - k) : ℝ)))",
+  "plain_statement": {
+    "zh": "在 Dirichlet GRH 下，对任意固定 1/2 < θ < 1 与充分大偶数 N，在 H = N^θ 内的 k 个互异二幂表示 p + q + ∑_{j∈A} 2^j = N（|p − q| ≤ H）随着 s = min(k, h − k) → ∞ 满足渐近式 ~ 2 C(h,k) H / log² N，例外集合比例为 O_θ(exp(−c_θ s))。",
+    "en": "Under Dirichlet GRH, for fixed 1/2 < θ < 1 and large even N, representations p + q + ∑_{j∈A} 2^j = N with distinct powers of two in [1, h], |A| = k, and |p − q| ≤ N^θ satisfy the asymptotic ~ 2 C(h,k) H / log² N with exceptional fraction O_θ(exp(−c_θ s))."
+  },
+  "brief": {
+    "zh": "推论 4 目标。取 X = N/2、圆心 M₀ = N、u_j = −1，直接应用球面均方（定理 2）与一阶矩收敛 E[G_H(M)] → 2（定理 3）推出互异指数集的 Linnik–Goldbach 渐近式与指数级例外集界。",
+    "en": "Corollary 4 target. Set X = N/2, center M₀ = N, u_j = −1, and combine Theorem 2 with the first-moment convergence E[G_H(M)] → 2 from Theorem 3."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-linnik",
+  "program": "correlation",
+  "depends_on": [
+    "L-goldbach-bw-sphere-mean-square",
+    "L-goldbach-bw-binary-mod3-equidist"
+  ],
+  "role": "target",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}

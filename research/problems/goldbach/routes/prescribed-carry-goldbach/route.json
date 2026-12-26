@@ -1,0 +1,17 @@
+{
+  "id": "prescribed-carry-goldbach",
+  "title": {
+    "zh": "指定进位素数表示、逐目标筛法与数位球面哥德巴赫",
+    "en": "Prescribed-carry prime representations, pointwise digit sieves, and spherical Goldbach"
+  },
+  "description": {
+    "zh": "固定任意进制 b ≥ 100，预先指定两数相加时从个位起连续 h 位的全部进位模式（对素数进制，由 Kummer 定理即等价于指定二项式系数的 b 进赋值与进位位置）。在 Dirichlet ERH 下，每位允许两个相邻目标数字时，从任意圆心出发只需修改有界个数字，所得球面上至少一半的目标就有预期量级的指定进位素数对表示；对大素数进制 b ≥ 4001（等差数列数字选择），所需改位数和下界常数均变为绝对常数。同一框架还给出每个容许目标的逐目标无平方因子 p + P₄ 下界、素数差版本，以及平方自由补数按素因子个数奇偶（μ(y) = ±1）分类的球面均方公式。",
+    "en": "Fix any base b ≥ 100 and prescribe in advance the entire carry pattern across the lowest h digits when adding two integers (for prime b, fixing the carry positions of v_b(C(M, x)) by Kummer's theorem). Under Dirichlet ERH, allowing two adjacent choices per digit, from any starting target a bounded number of digit flips yields a sphere where at least half the targets have the expected number of prescribed-carry prime pairs—and for prime bases b ≥ 4001 with arithmetic-progression digit choices, both the flip count and lower-bound constant become absolute. The same framework yields pointwise squarefree p + P₄ lower bounds for every admissible target, prime-difference analogues, and spherical mean-square asymptotics splitting squarefree complements by μ(y) = ±1."
+  },
+  "feeds": [
+    "representations",
+    "weak-chen-bounds",
+    "rough-fifth-parity",
+    "exceptions"
+  ]
+}

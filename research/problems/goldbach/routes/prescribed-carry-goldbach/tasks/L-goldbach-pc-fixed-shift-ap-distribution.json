@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-pc-fixed-shift-ap-distribution",
+  "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let P : ℕ → ℝ := fun x => if Nat.Prime x then Real.log (x : ℝ) else 0\n    ∀ (b dstep K : ℕ), (100 ≤ b ∧ dstep = 1 ∧ K = 1) ∨\n      (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1) ∨\n      (4001 ≤ b ∧ Odd b ∧ dstep = 2 ∧ 2 ≤ K ∧ K ≤ b / 50) →\n      ∃ C_b c_b : ℝ, ∃ h₀ : ℕ, 0 < C_b ∧ 0 < c_b ∧ 2 ≤ h₀ ∧\n        ∀ (h : ℕ) (σ : Fin h → ℤ) (ℓ r : Fin h → ℕ) (u₀ : ℕ) (a : ℤ),\n          (hh : h₀ ≤ h) → (hpos : 0 < h) → (∀ j : Fin h, σ j = 1 ∨ σ j = -1) →\n          (∀ j : Fin h, r j ≤ K) →\n          (∀ j : Fin h, (dstep = 1 ∧ K = 1 → ℓ j ≤ 1) ∧\n            (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1 → ℓ j = 0) ∧\n            (4001 ≤ b ∧ dstep = 2 ∧ 2 ≤ K → ℓ j + K ≤ b / 50)) →\n          let j₀ : Fin h := ⟨0, hpos⟩\n          let a_dig : Fin h → ℤ := fun j => (b : ℤ) - 1 + σ j * ((dstep * (ℓ j + r j) : ℕ) : ℤ)\n          let I_lo : Fin h → ℕ := fun j => Int.toNat (max 0 (a_dig j - (b : ℤ) + 1))\n          let I_hi : Fin h → ℕ := fun j => Int.toNat (min ((b : ℤ) - 1) (a_dig j))\n          I_lo j₀ ≤ u₀ → u₀ ≤ I_hi j₀ → Nat.Coprime u₀ b →\n          let box_u := Fintype.piFinset (fun j : Fin h =>\n            if j = j₀ then {u₀} else Finset.Icc (I_lo j) (I_hi j))\n          let val : (Fin h → ℕ) → ℕ := fun x => ∑ j : Fin h, x j * b ^ (j : ℕ)\n          let X : ℕ := b ^ h\n          let D_u : ℕ := box_u.card\n          ∑ d ∈ (Finset.Icc 1 (Nat.floor ((X : ℝ) ^ ((33 / 125 : ℝ))))).filter\n              (fun d => Nat.Coprime d (a.natAbs * b)),\n            |∑ x ∈ box_u.filter (fun x => (d : ℤ) ∣ ((val x : ℤ) - a)), P (val x) -\n              ((b : ℝ) / (Nat.totient b : ℝ)) * ((D_u : ℝ) / (Nat.totient d : ℝ))| ≤\n            C_b * (D_u : ℝ) * Real.exp (-c_b * Real.sqrt (Real.log (X : ℝ)))",
+  "plain_statement": {
+    "zh": "在 Dirichlet ERH 下，三类允许数位盒（含 b ≥ 100 邻位）固定互素个位 u₀ 后，素数沿任意固定整数平移 x ≡ a (mod d) 的平均分布水平一致达到 θ = 33/125 = 0.264，误差为次指数衰减 O_b(D_u exp(−c_b √log X))。",
+    "en": "Under Dirichlet ERH, on any allowed digit box in the three families with fixed coprime unit digit u₀, primes along any fixed integer shift x ≡ a (mod d) achieve distribution level θ = 33/125 = 0.264 with error ≪_b D_u exp(−c_b √log X)."
+  },
+  "brief": {
+    "zh": "核心分布定理（对应手稿命题 9）。小 B ≤ X^0.368 直接走 ERH；大 B 联合 Vaughan 分解、高段固定平移 Cauchy–Schwarz 与中段二维格点几何（引理 3.2）闭合至 X^−0.0515，并与 α = 8/625 对消。",
+    "en": "Core distribution theorem (manuscript Proposition 9). Use ERH for B ≤ X^0.368, and Vaughan + fixed-shift Cauchy–Schwarz + 2D lattice geometry for larger B to defeat α = 8/625."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-fixed-shift-ap",
+  "program": "grh",
+  "depends_on": [
+    "L-goldbach-pc-single-step-fourier-moments",
+    "L-goldbach-pc-erh-prime-mobius-fourier"
+  ],
+  "role": "target",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}

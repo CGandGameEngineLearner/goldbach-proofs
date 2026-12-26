@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-pc-erh-prime-mobius-fourier",
+  "statement": "by\n  classical\n  exact (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let e : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    let P : ℕ → ℝ := fun x => if Nat.Prime x then Real.log (x : ℝ) else 0\n    let ramanujan : ℕ → ℕ → ℂ := fun q x =>\n      ∑ u ∈ (Finset.Icc 1 q).filter (fun u => Nat.Coprime u q), e ((u : ℝ) * (x : ℝ) / (q : ℝ))\n    ∀ b : ℕ, 100 ≤ b → ∃ C_b C₀ : ℝ, ∃ h₀ : ℕ, 0 < C_b ∧ 0 < C₀ ∧ 2 ≤ h₀ ∧\n      ∀ h : ℕ, h₀ ≤ h →\n        let X : ℕ := b ^ h\n        let Q : ℕ := Nat.floor ((X : ℝ) ^ ((244 / 1000 : ℝ)))\n        let Z : ℕ := b ^ Nat.ceil ((985 : ℝ) * (h : ℝ) / 1000)\n        let LambdaQ : ℕ → ℂ := fun x =>\n          ∑ q ∈ Finset.Icc 1 Q, ((ArithmeticFunction.moebius q : ℝ) / (Nat.totient q : ℝ) : ℂ) * ramanujan q x\n        let f : ℕ → ℂ := fun x => if Z ≤ x ∧ x < X then (P x : ℂ) - LambdaQ x else 0\n        let muC : ℕ → ℂ := fun x => ((ArithmeticFunction.moebius x : ℤ) : ℂ)\n        let lamC : ℕ → ℂ := fun x => if x = 0 then 0 else (-1 : ℂ) ^ (x.factorization.sum fun _ k => k)\n        let muB : ℕ → ℂ := fun x => if Nat.Coprime x b then muC x else 0\n        let lamB : ℕ → ℂ := fun x => if Nat.Coprime x b then lamC x else 0\n        ∀ F : ℕ → ℂ, (F = f ∨ F = muC ∨ F = lamC ∨ F = muB ∨ F = lamB) →\n          ∀ θ : ℝ, ‖((X : ℂ)⁻¹) * ∑ x ∈ Finset.range X, F x * e ((x : ℝ) * θ)‖ ≤\n            C_b * (X : ℝ) ^ (-(244 / 1000 : ℝ)) * (Real.log (X : ℝ)) ^ C₀",
+  "plain_statement": {
+    "zh": "在 Dirichlet ERH 下，截断 Ramanujan 素数模型误差 f = 1_[Z,X)(P − Λ_Q)（Q = X^0.244）以及 Möbius 函数 μ、Liouville 函数 λ（及其与 b 互素限制）的全频率傅里叶上界均为 O_b(X^−0.244 (log X)^C)。",
+    "en": "Under Dirichlet ERH, the truncated Ramanujan prime model error f = 1_[Z,X)(P − Λ_Q) (Q = X^0.244), as well as μ, λ and their b-coprime restrictions, satisfy the uniform Fourier bound ≪_b X^−0.244 (log X)^C."
+  },
+  "brief": {
+    "zh": "ERH 临界线基础引理（对应手稿引理 5–6）。利用 Borel–Carathéodory 与三圆定理得到 1/L(s, χ) 在 Re(s) ≥ 1/2 + η 上的幂次增长界，再由 Mellin–Plancherel 证明混合特征和并在 Q = X^0.244 处完成全频率逼近。",
+    "en": "ERH critical-line lemma (manuscript Lemmas 5–6). Bound 1/L(s, χ) via Borel–Carathéodory and Hadamard three-circles, then apply Mellin–Plancherel for mixed character sums and uniform Fourier bounds."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-erh-fourier",
+  "program": "grh",
+  "depends_on": [],
+  "role": "lemma",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}

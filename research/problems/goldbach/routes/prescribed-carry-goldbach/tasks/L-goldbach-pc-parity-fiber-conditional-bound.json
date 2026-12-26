@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-pc-parity-fiber-conditional-bound",
+  "statement": "by\n  classical\n  exact let e_fn : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n  ∀ (b dstep : ℕ), (100 ≤ b ∧ dstep = 1) ∨ (101 ≤ b ∧ Odd b ∧ dstep = 2) →\n    ∀ B₀ : ℝ, 0 < B₀ → ∃ C : ℝ, ∃ h₀ : ℕ, 0 < C ∧ 10000 ≤ h₀ ∧\n      ∀ (h : ℕ) (U : Finset (Fin h)) (x₀ s m : Fin h → ℕ) (F : ℕ → ℂ) (θ : Fin h → ℝ),\n        h₀ ≤ h → U.card ≤ h / 10000 →\n        (∀ j : Fin h, j ∈ U → x₀ j < b) →\n        (∀ j : Fin h, j ∉ U → s j + m j ≤ b ∧\n          ((dstep = 1 ∧ (m j = b - 2 ∨ m j = b - 1 ∨ m j = b)) ∨\n           (dstep = 2 ∧ ((Odd b ∧ (m j = b - 2 ∨ m j = b)) ∨\n             (4001 ≤ b ∧ Odd b ∧ Odd (m j) ∧ b - 2 * (b / 50) ≤ m j ∧ m j ≤ b))))) →\n        let X : ℕ := b ^ h\n        (∀ j ∈ Finset.range X,\n          ‖((X : ℂ)⁻¹) * ∑ x ∈ Finset.range X, F x * e_fn ((j : ℝ) * (x : ℝ) / (X : ℝ))‖ ≤\n            (X : ℝ) ^ (-(243 / 1000 : ℝ))) →\n        (((X : ℝ)⁻¹) * ∑ x ∈ Finset.range X, ‖F x‖ ^ 2 ≤ B₀ * (X : ℝ) ^ ((1 / 50000 : ℝ))) →\n        let box : Finset (Fin h → ℕ) :=\n          Fintype.piFinset (fun j : Fin h => if j ∈ U then {x₀ j} else Finset.Ico (s j) (s j + m j))\n        let val : (Fin h → ℕ) → ℕ := fun d => ∑ j : Fin h, d j * b ^ (j : ℕ)\n        let proj : (Fin h → ℕ) → (Fin h → ℕ) := fun d j => Nat.mod (d j) dstep\n        (((box.card : ℝ)⁻¹) * ∑ z ∈ box.image proj,\n          let fiber := box.filter (fun d => proj d = z)\n          (fiber.card : ℝ) * ‖((fiber.card : ℂ)⁻¹) * ∑ d ∈ fiber,\n            F (val d) * e_fn (∑ j : Fin h, θ j * (d j : ℝ))‖ ^ 2) ^ ((1 / 2 : ℝ)) ≤\n          C * (X : ℝ) ^ (-(1 / 3000 : ℝ))",
+  "plain_statement": {
+    "zh": "任意至多固定 δh 位（δ = 10⁻⁴）的混合数位盒上，若 F 满足网格傅里叶上界 ≤ X^−0.243 且 L² 界 ≤ B₀ X^0.00002，则对任意逐位相位 θ，F(x)e(θ·x) 在逐位剩余类纤维 π_e(x) 上的条件期望 L² 范数一致不超过 O_{b,B₀}(X^−1/3000)。",
+    "en": "On a mixed digit box with at most 10⁻⁴ h fixed digits, if F satisfies the grid Fourier bound ≤ X^−0.243 and L² bound ≤ B₀ X^0.00002, then the conditional expectation of F(x)e(θ·x) given the digitwise residue classes π_e(x) has L² norm ≪_{b,B₀} X^−1/3000 uniformly in θ."
+  },
+  "brief": {
+    "zh": "无条件核心估计（对应手稿命题 8）。在 Hilbert 直和上逐位迭代向量 7/4 次矩（引理 7），结合离散正交性、Hölder 与 Parseval 不等式将 γ = 0.06 与 −0.243/4 对消出 τ = 1/3000 幂次节省。",
+    "en": "Unconditional core estimate (manuscript Proposition 8). Iterate the vector 7/4-moment on Hilbert direct sums and apply discrete orthogonality, Hölder, and Parseval to win X^−1/3000."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-parity-cond",
+  "program": "correlation",
+  "depends_on": [
+    "L-goldbach-pc-single-step-fourier-moments"
+  ],
+  "role": "conditional",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}

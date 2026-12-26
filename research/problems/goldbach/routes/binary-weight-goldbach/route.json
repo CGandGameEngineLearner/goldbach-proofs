@@ -1,0 +1,16 @@
+{
+  "id": "binary-weight-goldbach",
+  "title": {
+    "zh": "二进制重量层与短区间汉明球面哥德巴赫",
+    "en": "Binary weight layers and short-interval Hamming-sphere Goldbach"
+  },
+  "description": {
+    "zh": "按二进制展开中 0 和 1 的个数将偶数分层。在 Dirichlet GRH 下，只要这两种数位的个数都趋于无穷——无论多慢，甚至在大小仅为 X^{o(1)} 的稀疏层里——几乎每个偶数 m 都是相差不超过 m^{1/2+o(1)} 的两素数之和，且归一化表示数具有与全体偶数完全相同的极限分布和各阶矩。对任意圆心的二进制汉明球面，极限分布仅通过 3 整除目标的概率 τ = P(3 ∣ M) 记住圆心；作为推论，得到用互异二幂表示偶数的 Linnik 渐近计数。",
+    "en": "Slice even integers by the counts of 0s and 1s in their binary expansion. Under Dirichlet GRH, as soon as both counts tend to infinity—no matter how slowly, even in sparse slices of size X^{o(1)}—almost every even m is a sum of two primes with |p − q| ≤ m^{1/2+o(1)}, with the exact same limiting distribution and moments as on all even integers. On binary Hamming spheres around an arbitrary center, the limiting law remembers the center only through τ = P(3 ∣ M); an immediate corollary gives asymptotic counts for Linnik representations with distinct powers of two."
+  },
+  "feeds": [
+    "linnik-all-range",
+    "exceptions",
+    "representations"
+  ]
+}
