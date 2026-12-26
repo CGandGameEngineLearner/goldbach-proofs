@@ -1,0 +1,523 @@
+{
+  "routes": [
+    {
+      "id": "collatz-spine",
+      "title": {
+        "zh": "从周期与逃逸回到逐点命中",
+        "en": "From recurrence to hitting one"
+      },
+      "description": {
+        "zh": "定位两个独立目标。排除逃逸 EP 与排除非平凡圈 O4 合用可推出 O1。周期有限性 F₃ 是单独的里程碑，还需要排除恰有有限正数个非平凡圈。",
+        "en": "Combine recurrence of every orbit with the exclusion of nontrivial cycles. Finiteness of cycles is a separate milestone and still allows a finite nonempty set of nontrivial cycles."
+      },
+      "feeds": [
+        "collatz-open-frontiers"
+      ]
+    },
+    {
+      "id": "collatz-basin",
+      "title": {
+        "zh": "前驱密度与短窗口",
+        "en": "Predecessor density and short windows"
+      },
+      "description": {
+        "zh": "固定坏目标会排除正比例的起点。把上密度 1 接到逐点到达，并检验短窗口采样还需要哪些估计。",
+        "en": "Use the basin of one bad target to obstruct upper density one. Track exactly what short-window sampling would require."
+      },
+      "feeds": [
+        "collatz-open-frontiers"
+      ]
+    },
+    {
+      "id": "collatz-escape",
+      "title": {
+        "zh": "窗口访问与逃逸轨道",
+        "en": "Window visits and escape"
+      },
+      "description": {
+        "zh": "用奇偶编码、二项尾和及同一步数后的单射给出访问次数上界。相反方向所需的密集访问仍未证。",
+        "en": "Parity coding and a binomial tail bound limit how often an injective orbit can visit a translated interval. The required lower bound is open."
+      },
+      "feeds": [
+        "collatz-spine"
+      ]
+    },
+    {
+      "id": "collatz-peak",
+      "title": {
+        "zh": "本原圈峰高与奇步数",
+        "en": "Peak height and the number of odd inputs"
+      },
+      "description": {
+        "zh": "把 F₃ 分为一致的最终幂界和每一固定幂下的排除。周期点计数给出较小的已知范围。",
+        "en": "Split F₃ into an eventual uniform power bound and an exclusion at each fixed power. Counting periodic points gives a smaller test range."
+      },
+      "feeds": [
+        "collatz-spine"
+      ]
+    },
+    {
+      "id": "collatz-return",
+      "title": {
+        "zh": "同一回返上限的首入计数",
+        "en": "First entries with a common return cap"
+      },
+      "description": {
+        "zh": "用首入短周期的来源数刻画 F₃，比较两个尺度以分辨有限非空分支。两条判据都还需要独立的估计。",
+        "en": "Count entries into short cycles. Compare two scales with the same return cap to distinguish a finite nonempty set of nontrivial cycles. The estimates required by both criteria are open."
+      },
+      "feeds": [
+        "collatz-spine"
+      ]
+    },
+    {
+      "id": "collatz-arc",
+      "title": {
+        "zh": "互异奇弧与二值周期",
+        "en": "Distinct odd arcs and binary cycles"
+      },
+      "description": {
+        "zh": "研究相邻奇点的赋值只取 1、2 的周期，以及不闭合的有限窗口。即使成功仍需处理含更大赋值的周期。",
+        "en": "Study cycles with valuations only 1 and 2 and finite windows that need not close. Higher valuations remain outside this exclusion."
+      },
+      "feeds": [
+        "collatz-open-frontiers"
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "zh": "从这里开始 · 研究地图、低预算入口与任务索引",
+      "en": "Start here · map, first steps and task index",
+      "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/README.md"
+    },
+    {
+      "zh": "三个时钟与两个障碍 · 怎样接回完整猜想",
+      "en": "Three clocks, two obstructions · how to reach O1",
+      "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/spine.md"
+    },
+    {
+      "zh": "从前驱密度到逐点收敛 · 网格样例与有限入口的局限",
+      "en": "From density to every seed · worked grid and limitations of finite gates",
+      "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/basin.md"
+    },
+    {
+      "zh": "F₃ 峰高二分 · 小幂范围的证明与平方谷难点",
+      "en": "F₃ via peak heights · a small-power bound and the square-minimum test",
+      "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md"
+    },
+    {
+      "zh": "F₃ 与排圈 · 首入计数的两个判据",
+      "en": "F₃ and cycle exclusion · two first-entry criteria",
+      "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md"
+    },
+    {
+      "zh": "逃逸 · 窗口容量、临界幂和旧版 Lean 移植",
+      "en": "Escape · window capacity, critical growth and Lean ports",
+      "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/escape.md"
+    },
+    {
+      "zh": "受限周期 · 异常边、有限窗口和可反驳的下界",
+      "en": "Restricted cycles · exceptional edges and testable window bounds",
+      "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/arc.md"
+    },
+    {
+      "zh": "选读 · 原论文、已有形式化和未外审结果的证据边界",
+      "en": "Sources · original papers, formalizations and limits of evidence",
+      "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/sources.md"
+    }
+  ],
+  "tasks": {
+    "L-collatz-spine-close": {
+      "role": "conditional",
+      "points_base": 1
+    },
+    "L-collatz-recurrence-every-orbit": {
+      "role": "target",
+      "challenge_only": true,
+      "points_base": 82
+    },
+    "L-collatz-f3-periodic-bound": {
+      "role": "target",
+      "challenge_only": true,
+      "points_base": 82
+    },
+    "L-collatz-basin-time-order": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-basin-odd-clock": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-basin-bad-unit": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-basin-unit-density": {
+      "role": "lemma",
+      "points_base": 36
+    },
+    "L-collatz-basin-disjoint": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-basin-finite-prefix": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-basin-dense": {
+      "role": "target",
+      "challenge_only": true,
+      "points_base": 82
+    },
+    "L-collatz-basin-dense-to-o1": {
+      "role": "conditional",
+      "points_base": 5
+    },
+    "L-collatz-basin-charge": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-basin-cell-count": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-basin-affine-step": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-basin-anchor": {
+      "role": "lemma",
+      "points_base": 33
+    },
+    "L-collatz-basin-affine-fit": {
+      "role": "lemma",
+      "points_base": 33
+    },
+    "L-collatz-basin-cell-transfer": {
+      "role": "conditional",
+      "points_base": 13
+    },
+    "L-collatz-basin-cells-to-dense": {
+      "role": "conditional",
+      "points_base": 4
+    },
+    "L-collatz-basin-gate-family": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-basin-gate-choice": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-basin-gate-gap": {
+      "role": "conditional",
+      "points_base": 13
+    },
+    "L-collatz-escape-parity-step": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-escape-parity-code": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-escape-block": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-escape-window": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-escape-sample": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-escape-entropy-root": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-escape-stirling": {
+      "role": "lemma",
+      "points_base": 12
+    },
+    "L-collatz-escape-tail": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-escape-cutoff": {
+      "role": "lemma",
+      "points_base": 13
+    },
+    "L-collatz-escape-large-layers": {
+      "role": "endpoint",
+      "points_base": 5
+    },
+    "L-collatz-escape-power-visits": {
+      "role": "lemma",
+      "points_base": 3
+    },
+    "L-collatz-escape-visits-to-ep": {
+      "role": "conditional",
+      "points_base": 5
+    },
+    "L-collatz-peak-length": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-peak-arc": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-peak-bounded-k": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-peak-extrema": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-peak-injective": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-peak-weight": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-peak-tail": {
+      "role": "lemma",
+      "points_base": 13
+    },
+    "L-collatz-peak-points": {
+      "role": "lemma",
+      "points_base": 13
+    },
+    "L-collatz-peak-small-power": {
+      "role": "endpoint",
+      "points_base": 13
+    },
+    "L-collatz-peak-log": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-peak-harmonic": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-peak-drift": {
+      "role": "endpoint",
+      "points_base": 13
+    },
+    "L-collatz-peak-low": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-peak-suffix": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-peak-ascent": {
+      "role": "lemma",
+      "points_base": 13
+    },
+    "L-collatz-peak-witnesses": {
+      "role": "lemma",
+      "points_base": 13
+    },
+    "L-collatz-peak-square": {
+      "role": "target",
+      "challenge_only": true,
+      "points_base": 82
+    },
+    "L-collatz-peak-height": {
+      "role": "target",
+      "challenge_only": true,
+      "points_base": 82
+    },
+    "L-collatz-peak-fixed-power": {
+      "role": "target",
+      "challenge_only": true,
+      "points_base": 82
+    },
+    "L-collatz-peak-to-f3": {
+      "role": "conditional",
+      "points_base": 5
+    },
+    "L-collatz-return-first-test": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-return-shift": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-return-quotient": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-return-band": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-return-trivial": {
+      "role": "conditional",
+      "points_base": 5
+    },
+    "L-collatz-return-word": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-return-layer": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-return-endpoint": {
+      "role": "lemma",
+      "points_base": 13
+    },
+    "L-collatz-return-units": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-return-error": {
+      "role": "lemma",
+      "points_base": 13
+    },
+    "L-collatz-return-fixed": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-return-peak": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-return-limited": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-return-finite": {
+      "role": "conditional",
+      "points_base": 13
+    },
+    "L-collatz-return-infinite": {
+      "role": "conditional",
+      "points_base": 5
+    },
+    "L-collatz-return-box": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-return-double": {
+      "role": "lemma",
+      "points_base": 13
+    },
+    "L-collatz-return-vanish": {
+      "role": "conditional",
+      "points_base": 13
+    },
+    "L-collatz-return-polynomial": {
+      "role": "endpoint",
+      "points_base": 5
+    },
+    "L-collatz-return-ratio": {
+      "role": "endpoint",
+      "points_base": 5
+    },
+    "L-collatz-return-small-ratio": {
+      "role": "target",
+      "challenge_only": true,
+      "points_base": 82
+    },
+    "L-collatz-arc-mod-eight": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-arc-zero-cost": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-arc-endpoint": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-arc-ancestor": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-arc-shell": {
+      "role": "lemma",
+      "points_base": 13
+    },
+    "L-collatz-arc-cost-cap": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-arc-rare-cost": {
+      "role": "lemma",
+      "points_base": 5
+    },
+    "L-collatz-arc-mean-weight": {
+      "role": "lemma",
+      "points_base": 3
+    },
+    "L-collatz-arc-square-excess": {
+      "role": "conditional",
+      "points_base": 4
+    },
+    "L-collatz-arc-square-frequency": {
+      "role": "conditional",
+      "points_base": 13
+    },
+    "L-collatz-arc-run": {
+      "role": "lemma",
+      "points_base": 3
+    },
+    "L-collatz-arc-offset": {
+      "role": "lemma",
+      "points_base": 1
+    },
+    "L-collatz-arc-first-dip": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-arc-forward-control": {
+      "role": "lemma",
+      "points_base": 3
+    },
+    "L-collatz-arc-forward-floor": {
+      "role": "target",
+      "challenge_only": true,
+      "points_base": 82
+    },
+    "L-collatz-arc-two-sided-floor": {
+      "role": "target",
+      "challenge_only": true,
+      "points_base": 82
+    },
+    "L-collatz-arc-period-ceiling": {
+      "role": "lemma",
+      "points_base": 4
+    },
+    "L-collatz-arc-tall-binary-cycle": {
+      "role": "target",
+      "challenge_only": true,
+      "points_base": 82
+    },
+    "L-collatz-arc-assembly": {
+      "role": "conditional",
+      "points_base": 5
+    },
+    "L-collatz-arc-no-binary-cycle": {
+      "role": "target",
+      "challenge_only": true,
+      "points_base": 82
+    },
+    "L-collatz-arc-shortcut": {
+      "role": "conditional",
+      "points_base": 12
+    }
+  }
+}

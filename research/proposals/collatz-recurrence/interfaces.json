@@ -1,0 +1,108 @@
+{
+  "parents": {
+    "o1": {
+      "id": "L-collatz-eventual-one-open-v2",
+      "statement": "let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec x (fun _ y => T y) k; ∀ x : ℕ, x ≥ 1 → ∃ k : ℕ, Tn k x = 1",
+      "statement_sha256": "d3047c79a143c20b927fd96bfa80f99011c228300814460353d2694abbe76f31",
+      "url": "https://www.goldbach.tech/problems/collatz/api/task?lemma=L-collatz-eventual-one-open-v2"
+    },
+    "o3": {
+      "id": "L-collatz-descent-open-v2",
+      "statement": "let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec x (fun _ y => T y) k; ∀ x : ℕ, x ≥ 2 → ∃ k : ℕ, k > 0 ∧ Tn k x < x",
+      "statement_sha256": "dfd354c9b4f5238f46a3689f52cf607fe14e2f4778732423ab428e826a58f331",
+      "url": "https://www.goldbach.tech/problems/collatz/api/task?lemma=L-collatz-descent-open-v2"
+    },
+    "o4": {
+      "id": "L-collatz-no-nontrivial-cycle-open-v2",
+      "statement": "let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec x (fun _ y => T y) k; ¬ ∃ x k : ℕ, x > 2 ∧ k > 0 ∧ Tn k x = x",
+      "statement_sha256": "61313b3f495ff62974c363ff0a798e2fe3f07e9daf8848ea6ab345abe94035ad",
+      "url": "https://www.goldbach.tech/problems/collatz/api/task?lemma=L-collatz-no-nontrivial-cycle-open-v2"
+    }
+  },
+  "interfaces": {
+    "escape-critical-visits": {
+      "target": "L-collatz-recurrence-every-orbit",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∀ α : ℝ, (3 / 5 < α ∧ α < 5 / 8 ∧ Real.binEntropy α = α * Real.log 3) → let β : ℝ := α * Real.log 3 / Real.log 2; ∀ x : ℕ, x ≥ 1 → ∃ c : ℝ, 0 < c ∧ ∀ K : ℕ, ∃ k a : ℕ, ∃ I : Finset ℕ, K ≤ k ∧ (∀ i ∈ I, a ≤ Tn i x ∧ Tn i x < a + 2 ^ k) ∧ c * (2 : ℝ) ^ (β * (k : ℝ)) ≤ (I.card : ℝ))",
+      "label": "任意大尺度的密集访问",
+      "plain_statement": {
+        "zh": "设 α∈(3/5,5/8) 满足 H(α)=α ln 3，β=α ln 3/ln 2。对每个正起点 x，是否存在 c>0，使任意大的整数尺度 k 上某个 [a,a+2^k) 含至少 c·2^(βk) 个不同时刻的轨道值？值可重复，a 可随 k 变。",
+        "en": "Let H(α)=α ln 3 with α∈(3/5,5/8) and β=α ln 3/ln 2. For every positive x, does some c>0 allow arbitrarily large k with at least c·2^(βk) distinct sampling times in one window [a,a+2^k)? Values may repeat and a may vary."
+      },
+      "brief": {
+        "zh": "可尝试对某些长时段寻找聚集访问，常数只依赖起点。C01 的稀疏上界无法供应这个下界。结合本路线它与全体轨道最终周期等价。",
+        "en": "Look for concentrated visits on selected time spans, with c fixed per seed. C01 supplies no such lower bound. With this route the assertion is equivalent to eventual periodicity for every seed."
+      }
+    },
+    "return-poly-bound": {
+      "target": "L-collatz-f3-periodic-bound",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let P : ℕ → ℕ → Bool := fun r y : ℕ => decide (0 < y ∧ 0 < ((Finset.Icc 1 r).filter (fun a : ℕ => (Tn a y : ℕ) = y)).card); let Y : ℕ → ℕ → Bool := fun r y : ℕ => P r (Tn 2 y) && !(P r (T y)); let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let A : ℕ → ℕ → ℕ := fun n r : ℕ => ((I n).filter (fun x => Y r (Tn n x) = true)).card; ∃ C d : ℕ, ∀ j : ℕ, A j j ≤ C * (j + 1) ^ d)",
+      "label": "全表多项式上界",
+      "plain_statement": {
+        "zh": "未解。令 A(j,j) 计数 [2ʲ,2ʲ⁺¹) 内恰在第 j+2 步首入周期至多 j 的圈的整数起点。是否存在固定自然数 C,d，使每个自然数 j 下都有 A(j,j)≤C(j+1)ᵈ？",
+        "en": "Open. Let A(j,j) count integer starts in [2ʲ,2ʲ⁺¹) first entering a cycle of period at most j at step j+2. Do fixed natural C,d exist such that A(j,j)≤C(j+1)ᵈ for every natural j?"
+      },
+      "brief": {
+        "zh": "可先按第 j 步末点分层。需要不预设周期点高度的全表上界。只对任选有限批圈证明上界，常数和次数可以随批次发散。",
+        "en": "Group starts by the endpoint at step j. The full table needs a bound independent of any assumed cycle height. Bounds for finite selections can have unbounded constants and exponents."
+      }
+    },
+    "basin-cell-supply": {
+      "target": "L-collatz-basin-dense",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let L : ℕ → ℕ := fun X => Nat.ceil (Real.exp (Real.rpow (Real.log X) (1 / 9))); let K : ℕ → ℕ := fun X => Nat.floor ((2 * (X : ℝ)) / Real.rpow (Real.log X) (1 / 10)) / L X; let hi : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∃ i : ℕ, i < l ∧ R (X + 1 + j * l + i) t); ∀ ε : ℝ, 0 < ε → ∀ A : ℕ, ∃ X : ℕ, A ≤ X ∧ 0 < X ∧ 0 < K X ∧ (1 - ε) * (K X : ℝ) ≤ hi 1 X (L X) (K X))",
+      "label": "短窗内几乎每格找一个真命中",
+      "plain_statement": {
+        "zh": "开放问题。取 L=⌈exp((ln X)^(1/9))⌉，K=⌊2X/(ln X)^(1/10)⌋ div L。对任意 ε>0，证明有任意大的整数 X，K>0，且 (X,X+KL] 的 K 个等长格中至少 (1−ε)K 格各有一个最终到 1 的起点。",
+        "en": "Open. Put L=⌈exp((ln X)^(1/9))⌉ and K=⌊2X/(ln X)^(1/10)⌋ div L. For every ε>0 find arbitrarily large integers X with K>0 such that at least (1−ε)K of the K equal cells in (X,X+KL] each contain a start reaching 1."
+      },
+      "brief": {
+        "zh": "可以先看完整个格子再选一点，也无需统一限时。需要这条轨道确实到达 1。仅知道格内轨道相遇，无法确定共同终点的归宿。",
+        "en": "The point in each cell can be selected after inspecting that cell, with no prescribed deadline. Supply an actual visit to 1. Fusion alone leaves the fate of the shared endpoint unknown."
+      }
+    },
+    "basin-comparison": {
+      "target": "L-collatz-basin-dense",
+      "label": "网格比较的无条件结论",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let F : ℕ → ℕ → ℝ := fun t X => (cnt X (fun i => R (i + 1) t) : ℝ); let L : ℕ → ℕ := fun X => Nat.ceil (Real.exp (Real.rpow (Real.log X) (1 / 9))); let K : ℕ → ℕ := fun X => Nat.floor ((2 * (X : ℝ)) / Real.rpow (Real.log X) (1 / 10)) / L X; let hi : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∃ i : ℕ, i < l ∧ R (X + 1 + j * l + i) t); let lo : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∀ i : ℕ, i < l → R (X + 1 + j * l + i) t); ∀ t : ℕ, 0 < t → ∀ ε : ℝ, 0 < ε → ∃ A : ℕ, ∀ X : ℕ, A ≤ X → 0 < X ∧ 0 < L X ∧ 0 < K X ∧ F t (2 * X) / (2 * (X : ℝ)) - ε ≤ (lo t X (L X) (K X) : ℝ) / K X ∧ (hi t X (L X) (K X) : ℝ) / K X ≤ F t (2 * X) / (2 * (X : ℝ)) + ε)",
+      "plain_statement": {
+        "zh": "固定正目标 t。对任意 ε>0，充分大 X 时，全格命中比例至少为 P−ε，含命中者格的比例至多为 P+ε，其中 P 是 [1,2X] 的命中比例。需要合流与仿射估计。",
+        "en": "For each fixed positive target and ε>0, at large X the full fraction is at least P−ε and the occupied fraction at most P+ε, where P is the hit rate on [1,2X]. Both analytic inputs are needed."
+      }
+    },
+    "basin-gate-result": {
+      "target": "L-collatz-basin-gate-gap",
+      "label": "有界奇入口的遗漏比例",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let F : ℕ → ℕ → ℝ := fun t X => (cnt X (fun i => R (i + 1) t) : ℝ); let L : ℕ → ℕ := fun X => Nat.ceil (Real.exp (Real.rpow (Real.log X) (1 / 9))); let K : ℕ → ℕ := fun X => Nat.floor ((2 * (X : ℝ)) / Real.rpow (Real.log X) (1 / 10)) / L X; let hi : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∃ i : ℕ, i < l ∧ R (X + 1 + j * l + i) t); let lo : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∀ i : ℕ, i < l → R (X + 1 + j * l + i) t); ∀ k : ℕ, ∃ δ : ℝ, 0 < δ ∧ ∃ A : ℕ, ∀ X : ℕ, A ≤ X → 0 < K X ∧ (∀ S : Finset ℕ, S.card ≤ k → (∀ s ∈ S, 1 < s ∧ s % 2 = 1) → δ * (K X : ℝ) ≤ (cnt (K X) (fun j => ∀ i : ℕ, i < L X → R (X + 1 + j * L X + i) 1 ∧ ∀ s ∈ S, ¬ R (X + 1 + j * L X + i) s) : ℝ)))",
+      "plain_statement": {
+        "zh": "对大于 1 的奇数入口，每个固定的数量上限都对应一个正遗漏比例，入口集合可随高度变化。",
+        "en": "A fixed bound on the number of odd gates greater than 1 forces a positive missed fraction even for varying menus."
+      }
+    },
+    "arc-budget": {
+      "target": "L-collatz-arc-no-binary-cycle",
+      "label": "同一截断的长弧界和短圈证书",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let arc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg (K - 1) x a ∧ Set.InjOn x (Set.Iio K);\n    let E : ℕ → (ℕ → ℕ) → ℕ := fun K a => ∑ i ∈ Finset.range (K - 1), (a i - 2);\n    let M : ℕ → (ℕ → ℕ) → ℕ := fun K x => (Finset.range K).sup x;\n    let bulk : ℕ → ℝ → Prop := fun N C =>\n      ∀ (K : ℕ) (x a : ℕ → ℕ), N ≤ K → arc K x a → M K x ≤ K ^ 2 →\n      100 * E K a ≤ K →\n      (K : ℝ) ≤ C * (M K x : ℝ) ^\n        ((49284 : ℝ) / 100000 + 16 * (888 / 1000) * (E K a : ℝ) / K);\n    ∃ (N : ℕ) (C : ℝ), 0 < N ∧ 0 < C ∧ bulk N C ∧ C < (N : ℝ) ^ ((7 : ℝ) / 62500) ∧ (∀ t n : ℕ, 2 < t → t ≤ 4 ^ N → 0 < n → n ≤ 2 * N → Tn n t ≠ t))",
+      "plain_statement": {
+        "zh": "存在同一 N 和正 C，满足长弧估计、常数余量和截至 4ᴺ 的 2N 步排除。此处尚无证书。",
+        "en": "One common cutoff N and a positive C must meet the arc bound, the strict slack and the finite exclusion through 4^N for up to 2N steps. No certificate is assumed available."
+      }
+    },
+    "arc-hit-five": {
+      "target": "L-collatz-no-nontrivial-cycle-open-v2",
+      "label": "受限排圈的实际结论",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∀ t n : ℕ, 2 < t → 0 < n → Tn n t = t → ∃ i : ℕ, i < n ∧ Tn i t % 8 = 5)",
+      "plain_statement": {
+        "zh": "任何大于 2 的正返回都会在回返前访问一个模 8 余 5 的数。仍容许这样的周期。",
+        "en": "Every positive return above 2 visits residue 5 mod 8 before returning. Such cycles have not been excluded."
+      }
+    },
+    "d3": {
+      "target": "L-collatz-no-nontrivial-cycle-open-v2",
+      "label": "若周期有限则没有非平凡周期",
+      "statement": "by\n  classical\n  exact ((let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∃ M : ℕ, ∀ x k : ℕ, x ≥ 1 → k > 0 → Tn k x = x → x ≤ M) → (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ¬ ∃ x k : ℕ, x > 2 ∧ k > 0 ∧ Tn k x = x))",
+      "plain_statement": {
+        "zh": "排除恰有有限正数个非平凡圈。这仍容许无穷多个非平凡圈。",
+        "en": "Rule out a finite positive number of nontrivial cycles, leaving infinitely many possible."
+      }
+    }
+  }
+}
