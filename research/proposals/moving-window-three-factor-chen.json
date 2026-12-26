@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "db5574dbfe31223dfff3a62489377c3b7802f085",
+  "request_id": "moving-window-three-factor-chen-v1-db5574db",
+  "parent": {
+    "id": "L-goldbach-moving-window-two-factor-chen",
+    "statement_sha256": "0dfb116b01d0c569cfbcf6d66cb15b3767a0307c903a992a870d377610bb4129"
+  },
+  "motivation": {
+    "zh": "父题的冻结命题要求在 697/800（中心）与 817/1000（原点）的短窗内得到 D_{1,2} 下界。相对其 source（Runbo Li III）它有两点超额：其一，定理 1.1 在同样两个指数上给的是 D_{1,3}，D_{1,2} 只有 0.9409（原点，式 (23)）与 0.97（中心）；其二，定理 1.1 只处理 A = 0 与 A = N/2 两个端点窗，任意平移起点 A 不在文献内。本提案先只降因子数一层、保留移动起点结构，给出严格弱于父题的目标：其端点情形即定理 1.1，可作基线与方法来源，一般 A 则是把该文的加权筛估计对平移起点做一致化的开放步骤。",
+    "en": "The frozen parent asks for a D_{1,2} moving-window bound at 697/800 (centre) and 817/1000 (origin). It exceeds its cited source in two independent ways. First, Theorem 1.1 of Runbo Li III gives D_{1,3} at these same exponents, while D_{1,2} is known only at 0.9409 (origin, eq. (23)) and 0.97 (centre). Second, Theorem 1.1 only covers the two endpoint windows A = 0 and A = N/2; an arbitrary translated start A is not in the paper. This proposal lowers only the factor-count layer while keeping the moving-window structure, giving a target strictly weaker than the parent: the endpoint cases are Theorem 1.1 and serve as the baseline and source of method, while the general A is the open step that makes the paper's weighted-sieve estimates uniform in the start."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-moving-window-three-factor-chen",
+      "statement": "let C₀ : ℝ := ∏' p : ℕ, if Nat.Prime p ∧ 2 < p then 1 - 1 / ((p : ℝ)-1)^2 else 1; ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N A H : ℕ, N₀ ≤ N → Even N → 2*A ≤ N → A+H ≤ N → (N : ℝ)^(817/1000 : ℝ) ≤ (H : ℝ) → (A=0 ∨ (N : ℝ)^(697/800 : ℝ) ≤ (H : ℝ)) → let S := (Finset.Icc A (A+H)).filter (fun p => Nat.Prime p ∧ (Nat.Prime (N-p) ∨ ((N-p).minFac.Prime ∧ (Nat.Prime ((N-p)/(N-p).minFac) ∨ ((((N-p)/(N-p).minFac)).minFac.Prime ∧ Nat.Prime (((N-p)/(N-p).minFac)/((((N-p)/(N-p).minFac)).minFac))))))); let D : ℝ := ∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p : ℝ)-1)/((p : ℝ)-2); c*C₀*D*(H : ℝ)/(Real.log (N : ℝ))^2 ≤ (S.card : ℝ)",
+      "plain_statement": {
+        "zh": "对充分大的偶数 N，任意窗口 [A, A+H]（2A ≤ N，A+H ≤ N，H ≥ N^(817/1000)，且 A = 0 或 H ≥ N^(697/800)）中，使 N−p 至多含三个素因子的素数 p 的个数至少为 c·C₀·D(N)·H/(log N)²。",
+        "en": "For every sufficiently large even N, every window [A, A+H] with 2A ≤ N, A+H ≤ N, H ≥ N^(817/1000) and either A = 0 or H ≥ N^(697/800) contains at least c·C₀·D(N)·H/(log N)² primes p for which N−p has at most three prime factors."
+      },
+      "brief": {
+        "zh": "目标是 Runbo Li III 定理 1.1 的移动窗版本：端点 A = 0（H ≥ N^(817/1000)）与 A = N/2（H ≥ N^(697/800)）由该文的加权筛与 Lou–Yao (1979) 广义 Barban–Davenport–Halberstam 分布输入直接给出；一般 A 需要把筛权重在平移后的余项估计做成对 A 一致，这是本任务的开放部分。只保留三因子部分，不做产生 D_{1,2} 的二次切换。窗长向上取整至多多计一个端点。",
+        "en": "This is the moving-window version of Theorem 1.1 of Runbo Li III. The endpoints A = 0 (with H ≥ N^(817/1000)) and A = N/2 (with H ≥ N^(697/800)) follow directly from that paper's weighted sieve together with the generalised Barban–Davenport–Halberstam input of Lou–Yao (1979); a general A requires making the post-translation remainder estimates uniform in A, which is the open part of this task. Only the three-factor part is kept, omitting the second switching step that produces D_{1,2}. Rounding the width up loses at most one boundary term."
+      },
+      "source": "https://runbolicarey.com/assets/downloads/On_Chen_s_theorem__Goldbach_s_conjecture_and_almost_prime_twins_III.pdf",
+      "program": "correlation",
+      "reductions": false,
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "farey-inverse-sieve"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-moving-window-three-factor-chen"
+      ],
+      "output": "L-goldbach-moving-window-two-factor-chen",
+      "explanation": {
+        "zh": "父题的策略是先控制短区间筛模上的带权误差，再估计切换后含三个素因子的部分；本命题给出该三因子部分在移动窗上的显式下界，因此是父题的输入。它严格弱于父题（三因子而非两因子），不构成充分归约。",
+        "en": "The parent's strategy controls weighted short-interval error against sieve moduli and then estimates the switched three-factor part; this proposition supplies that three-factor lower bound on moving windows, hence it is an input to the parent. It is strictly weaker (three factors rather than two) and is not a sufficient reduction."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "若维护方更希望保留 D_{1,2}，应把父题与该拆题前提的指数改为文献值 0.9409（原点）/ 0.97（中心），并同时把起点限制为 A = 0 或 A = N/2；否则仍会超额。本提案不另立该任务，以免与父题构成仅替换数值参数的同模板命题。",
+    "en": "If the D_{1,2} target is preferred, the parent and its split premise should be restated at the literature exponents 0.9409 (origin) / 0.97 (centre) and the start restricted to A = 0 or A = N/2; otherwise the over-claim remains. No separate task is proposed here, to avoid a same-template task differing only in numeric parameters."
+  }
+}
