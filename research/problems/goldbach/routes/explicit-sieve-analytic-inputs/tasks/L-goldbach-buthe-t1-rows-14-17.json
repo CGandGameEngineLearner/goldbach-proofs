@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-buthe-t1-rows-14-17",
+  "statement": "let rows : List (ℕ × ℤ × ℤ) := [\n    (100000000000000, -79, 72),\n    (200000000000000, -60, 76),\n    (400000000000000, -65, 73),\n    (800000000000000, -81, 88)]\n  ∀ r ∈ rows, ∀ t : ℝ, (r.1 : ℝ) ≤ t → t ≤ 2 * (r.1 : ℝ) →\n    (r.2.1 : ℝ) / 100 ≤ (t - Chebyshev.psi t) / Real.sqrt t ∧\n      (t - Chebyshev.psi t) / Real.sqrt t ≤ (r.2.2 : ℝ) / 100",
+  "plain_statement": {
+    "zh": "对 Büthe 表 1 零起编号第 14–17 行的每个 (X,l,h) 和所有实数 t∈[X,2X]，证明 l/100≤(t−ψ(t))/√t≤h/100。",
+    "en": "For each (X,l,h) in zero-based Büthe Table 1 rows 14–17 and every real t in [X,2X], prove l/100≤(t−ψ(t))/√t≤h/100."
+  },
+  "brief": {
+    "zh": "在 [100000000000000,1600000000000000] 共享 ψ 前缀，按各行端点截断；以跳后值检查下界、跳前左极限检查上界，保留两端。",
+    "en": "Share ψ prefixes on [100000000000000,1600000000000000] and split at each row boundary. Check lower bounds after jumps and upper bounds at left limits, retaining both endpoints."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+  "track": "explicit-sieve-analytic-inputs",
+  "program": "foundation",
+  "role": "target",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

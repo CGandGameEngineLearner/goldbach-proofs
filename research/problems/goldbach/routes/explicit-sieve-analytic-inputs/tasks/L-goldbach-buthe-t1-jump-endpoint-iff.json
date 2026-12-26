@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-buthe-t1-jump-endpoint-iff",
+  "statement": "∀ (X : ℕ) (l h : ℝ), 0 < X →\n  ((∀ t : ℝ, (X : ℝ) ≤ t → t ≤ 2 * (X : ℝ) →\n      l ≤ (t - Chebyshev.psi t) / Real.sqrt t ∧\n      (t - Chebyshev.psi t) / Real.sqrt t ≤ h) ↔\n   ((∀ n : ℕ, X ≤ n → n ≤ 2 * X →\n       (n = X ∨ ArithmeticFunction.vonMangoldt n ≠ 0) →\n       l ≤ ((n : ℝ) - Chebyshev.psi (n : ℝ)) / Real.sqrt (n : ℝ)) ∧\n    (∀ n : ℕ, X ≤ n → n < 2 * X →\n       (n + 1 = 2 * X ∨ ArithmeticFunction.vonMangoldt (n + 1) ≠ 0) →\n       ((n : ℝ) + 1 - Chebyshev.psi (n : ℝ)) / Real.sqrt ((n : ℝ) + 1) ≤ h) ∧\n    ((2 * (X : ℝ) - Chebyshev.psi (2 * (X : ℝ))) / Real.sqrt (2 * (X : ℝ)) ≤ h)))",
+  "plain_statement": {
+    "zh": "任给正整数 X 和实上下端 l,h，[X,2X] 上归一化误差的双边界等价于起点及跳后下界、各跳前及末端左极限上界和末端实际上界。",
+    "en": "For positive integer X and real l,h, the two-sided normalized error bounds on [X,2X] are equivalent to lower checks at the start and after jumps, upper checks at pre-jump and final left limits, and the actual terminal upper check."
+  },
+  "brief": {
+    "zh": "将实数按 ψ 的非零增量切成常值段，先证明固定 v≥0 时 √t−v/√t 递增。",
+    "en": "Split at nonzero increments of ψ. First show that √t−v/√t increases for fixed v≥0."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+  "track": "explicit-sieve-analytic-inputs",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

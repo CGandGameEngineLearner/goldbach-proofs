@@ -17559,8 +17559,8 @@
         "Conjectures.Goldbach.GmUnsmoothPsiAp"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorBlanketGrhAdaptiveTail",
       "file": "lean/Conjectures/Goldbach/BmorBlanketGrhAdaptiveTail.lean",
+      "module": "Conjectures.Goldbach.BmorBlanketGrhAdaptiveTail",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17581,8 +17581,206 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorBlanketUncoveredCellEndpoints",
       "file": "lean/Conjectures/Goldbach/BmorBlanketUncoveredCellEndpoints.lean",
+      "module": "Conjectures.Goldbach.BmorBlanketUncoveredCellEndpoints",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buthe-t1-jump-endpoint-iff",
+      "statement": "∀ (X : ℕ) (l h : ℝ), 0 < X →\n  ((∀ t : ℝ, (X : ℝ) ≤ t → t ≤ 2 * (X : ℝ) →\n      l ≤ (t - Chebyshev.psi t) / Real.sqrt t ∧\n      (t - Chebyshev.psi t) / Real.sqrt t ≤ h) ↔\n   ((∀ n : ℕ, X ≤ n → n ≤ 2 * X →\n       (n = X ∨ ArithmeticFunction.vonMangoldt n ≠ 0) →\n       l ≤ ((n : ℝ) - Chebyshev.psi (n : ℝ)) / Real.sqrt (n : ℝ)) ∧\n    (∀ n : ℕ, X ≤ n → n < 2 * X →\n       (n + 1 = 2 * X ∨ ArithmeticFunction.vonMangoldt (n + 1) ≠ 0) →\n       ((n : ℝ) + 1 - Chebyshev.psi (n : ℝ)) / Real.sqrt ((n : ℝ) + 1) ≤ h) ∧\n    ((2 * (X : ℝ) - Chebyshev.psi (2 * (X : ℝ))) / Real.sqrt (2 * (X : ℝ)) ≤ h)))",
+      "plain_statement": {
+        "zh": "任给正整数 X 和实上下端 l,h，[X,2X] 上归一化误差的双边界等价于起点及跳后下界、各跳前及末端左极限上界和末端实际上界。",
+        "en": "For positive integer X and real l,h, the two-sided normalized error bounds on [X,2X] are equivalent to lower checks at the start and after jumps, upper checks at pre-jump and final left limits, and the actual terminal upper check."
+      },
+      "brief": {
+        "zh": "将实数按 ψ 的非零增量切成常值段，先证明固定 v≥0 时 √t−v/√t 递增。",
+        "en": "Split at nonzero increments of ψ. First show that √t−v/√t increases for fixed v≥0."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "foundation",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.ButheT1JumpEndpointIff",
+      "file": "lean/Conjectures/Goldbach/ButheT1JumpEndpointIff.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buthe-t1-rows-00-03",
+      "statement": "let rows : List (ℕ × ℤ × ℤ) := [\n    (10000000000, -77, 85),\n    (20000000000, -75, 64),\n    (40000000000, -73, 80),\n    (80000000000, -80, 86)]\n  ∀ r ∈ rows, ∀ t : ℝ, (r.1 : ℝ) ≤ t → t ≤ 2 * (r.1 : ℝ) →\n    (r.2.1 : ℝ) / 100 ≤ (t - Chebyshev.psi t) / Real.sqrt t ∧\n      (t - Chebyshev.psi t) / Real.sqrt t ≤ (r.2.2 : ℝ) / 100",
+      "plain_statement": {
+        "zh": "对 Büthe 表 1 零起编号第 0–3 行的每个 (X,l,h) 和所有实数 t∈[X,2X]，证明 l/100≤(t−ψ(t))/√t≤h/100。",
+        "en": "For each (X,l,h) in zero-based Büthe Table 1 rows 0–3 and every real t in [X,2X], prove l/100≤(t−ψ(t))/√t≤h/100."
+      },
+      "brief": {
+        "zh": "在 [10000000000,160000000000] 共享 ψ 前缀，按各行端点截断；以跳后值检查下界、跳前左极限检查上界，保留两端。",
+        "en": "Share ψ prefixes on [10000000000,160000000000] and split at each row boundary. Check lower bounds after jumps and upper bounds at left limits, retaining both endpoints."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "foundation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.ButheT1Rows00Part03",
+      "file": "lean/Conjectures/Goldbach/ButheT1Rows00Part03.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buthe-t1-rows-04-06",
+      "statement": "let rows : List (ℕ × ℤ × ℤ) := [\n    (160000000000, -88, 68),\n    (320000000000, -88, 78),\n    (640000000000, -66, 74)]\n  ∀ r ∈ rows, ∀ t : ℝ, (r.1 : ℝ) ≤ t → t ≤ 2 * (r.1 : ℝ) →\n    (r.2.1 : ℝ) / 100 ≤ (t - Chebyshev.psi t) / Real.sqrt t ∧\n      (t - Chebyshev.psi t) / Real.sqrt t ≤ (r.2.2 : ℝ) / 100",
+      "plain_statement": {
+        "zh": "对 Büthe 表 1 零起编号第 4–6 行的每个 (X,l,h) 和所有实数 t∈[X,2X]，证明 l/100≤(t−ψ(t))/√t≤h/100。",
+        "en": "For each (X,l,h) in zero-based Büthe Table 1 rows 4–6 and every real t in [X,2X], prove l/100≤(t−ψ(t))/√t≤h/100."
+      },
+      "brief": {
+        "zh": "在 [160000000000,1280000000000] 共享 ψ 前缀，按各行端点截断；以跳后值检查下界、跳前左极限检查上界，保留两端。",
+        "en": "Share ψ prefixes on [160000000000,1280000000000] and split at each row boundary. Check lower bounds after jumps and upper bounds at left limits, retaining both endpoints."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "foundation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.ButheT1Rows04Part06",
+      "file": "lean/Conjectures/Goldbach/ButheT1Rows04Part06.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buthe-t1-rows-07-10",
+      "statement": "let rows : List (ℕ × ℤ × ℤ) := [\n    (1000000000000, -80, 81),\n    (2000000000000, -79, 76),\n    (4000000000000, -73, 73),\n    (8000000000000, -80, 76)]\n  ∀ r ∈ rows, ∀ t : ℝ, (r.1 : ℝ) ≤ t → t ≤ 2 * (r.1 : ℝ) →\n    (r.2.1 : ℝ) / 100 ≤ (t - Chebyshev.psi t) / Real.sqrt t ∧\n      (t - Chebyshev.psi t) / Real.sqrt t ≤ (r.2.2 : ℝ) / 100",
+      "plain_statement": {
+        "zh": "对 Büthe 表 1 零起编号第 7–10 行的每个 (X,l,h) 和所有实数 t∈[X,2X]，证明 l/100≤(t−ψ(t))/√t≤h/100。",
+        "en": "For each (X,l,h) in zero-based Büthe Table 1 rows 7–10 and every real t in [X,2X], prove l/100≤(t−ψ(t))/√t≤h/100."
+      },
+      "brief": {
+        "zh": "在 [1000000000000,16000000000000] 共享 ψ 前缀，按各行端点截断；以跳后值检查下界、跳前左极限检查上界，保留两端。",
+        "en": "Share ψ prefixes on [1000000000000,16000000000000] and split at each row boundary. Check lower bounds after jumps and upper bounds at left limits, retaining both endpoints."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "foundation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.ButheT1Rows07Part10",
+      "file": "lean/Conjectures/Goldbach/ButheT1Rows07Part10.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buthe-t1-rows-11-13",
+      "statement": "let rows : List (ℕ × ℤ × ℤ) := [\n    (16000000000000, -80, 68),\n    (32000000000000, -67, 93),\n    (64000000000000, -78, 77)]\n  ∀ r ∈ rows, ∀ t : ℝ, (r.1 : ℝ) ≤ t → t ≤ 2 * (r.1 : ℝ) →\n    (r.2.1 : ℝ) / 100 ≤ (t - Chebyshev.psi t) / Real.sqrt t ∧\n      (t - Chebyshev.psi t) / Real.sqrt t ≤ (r.2.2 : ℝ) / 100",
+      "plain_statement": {
+        "zh": "对 Büthe 表 1 零起编号第 11–13 行的每个 (X,l,h) 和所有实数 t∈[X,2X]，证明 l/100≤(t−ψ(t))/√t≤h/100。",
+        "en": "For each (X,l,h) in zero-based Büthe Table 1 rows 11–13 and every real t in [X,2X], prove l/100≤(t−ψ(t))/√t≤h/100."
+      },
+      "brief": {
+        "zh": "在 [16000000000000,128000000000000] 共享 ψ 前缀，按各行端点截断；以跳后值检查下界、跳前左极限检查上界，保留两端。",
+        "en": "Share ψ prefixes on [16000000000000,128000000000000] and split at each row boundary. Check lower bounds after jumps and upper bounds at left limits, retaining both endpoints."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "foundation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.ButheT1Rows11Part13",
+      "file": "lean/Conjectures/Goldbach/ButheT1Rows11Part13.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buthe-t1-rows-14-17",
+      "statement": "let rows : List (ℕ × ℤ × ℤ) := [\n    (100000000000000, -79, 72),\n    (200000000000000, -60, 76),\n    (400000000000000, -65, 73),\n    (800000000000000, -81, 88)]\n  ∀ r ∈ rows, ∀ t : ℝ, (r.1 : ℝ) ≤ t → t ≤ 2 * (r.1 : ℝ) →\n    (r.2.1 : ℝ) / 100 ≤ (t - Chebyshev.psi t) / Real.sqrt t ∧\n      (t - Chebyshev.psi t) / Real.sqrt t ≤ (r.2.2 : ℝ) / 100",
+      "plain_statement": {
+        "zh": "对 Büthe 表 1 零起编号第 14–17 行的每个 (X,l,h) 和所有实数 t∈[X,2X]，证明 l/100≤(t−ψ(t))/√t≤h/100。",
+        "en": "For each (X,l,h) in zero-based Büthe Table 1 rows 14–17 and every real t in [X,2X], prove l/100≤(t−ψ(t))/√t≤h/100."
+      },
+      "brief": {
+        "zh": "在 [100000000000000,1600000000000000] 共享 ψ 前缀，按各行端点截断；以跳后值检查下界、跳前左极限检查上界，保留两端。",
+        "en": "Share ψ prefixes on [100000000000000,1600000000000000] and split at each row boundary. Check lower bounds after jumps and upper bounds at left limits, retaining both endpoints."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "foundation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.ButheT1Rows14Part17",
+      "file": "lean/Conjectures/Goldbach/ButheT1Rows14Part17.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buthe-t1-rows-18-20",
+      "statement": "let rows : List (ℕ × ℤ × ℤ) := [\n    (1600000000000000, -66, 86),\n    (3200000000000000, -74, 86),\n    (6400000000000000, -73, 66)]\n  ∀ r ∈ rows, ∀ t : ℝ, (r.1 : ℝ) ≤ t → t ≤ 2 * (r.1 : ℝ) →\n    (r.2.1 : ℝ) / 100 ≤ (t - Chebyshev.psi t) / Real.sqrt t ∧\n      (t - Chebyshev.psi t) / Real.sqrt t ≤ (r.2.2 : ℝ) / 100",
+      "plain_statement": {
+        "zh": "对 Büthe 表 1 零起编号第 18–20 行的每个 (X,l,h) 和所有实数 t∈[X,2X]，证明 l/100≤(t−ψ(t))/√t≤h/100。",
+        "en": "For each (X,l,h) in zero-based Büthe Table 1 rows 18–20 and every real t in [X,2X], prove l/100≤(t−ψ(t))/√t≤h/100."
+      },
+      "brief": {
+        "zh": "在 [1600000000000000,12800000000000000] 共享 ψ 前缀，按各行端点截断；以跳后值检查下界、跳前左极限检查上界，保留两端。",
+        "en": "Share ψ prefixes on [1600000000000000,12800000000000000] and split at each row boundary. Check lower bounds after jumps and upper bounds at left limits, retaining both endpoints."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "foundation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.ButheT1Rows18Part20",
+      "file": "lean/Conjectures/Goldbach/ButheT1Rows18Part20.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buthe-t1-rows-21-25",
+      "statement": "let rows : List (ℕ × ℤ × ℤ) := [\n    (10000000000000000, -88, 74),\n    (20000000000000000, -87, 70),\n    (40000000000000000, -65, 73),\n    (80000000000000000, -82, 77),\n    (160000000000000000, -71, 92)]\n  ∀ r ∈ rows, ∀ t : ℝ, (r.1 : ℝ) ≤ t → t ≤ 2 * (r.1 : ℝ) →\n    (r.2.1 : ℝ) / 100 ≤ (t - Chebyshev.psi t) / Real.sqrt t ∧\n      (t - Chebyshev.psi t) / Real.sqrt t ≤ (r.2.2 : ℝ) / 100",
+      "plain_statement": {
+        "zh": "对 Büthe 表 1 零起编号第 21–25 行的每个 (X,l,h) 和所有实数 t∈[X,2X]，证明 l/100≤(t−ψ(t))/√t≤h/100。",
+        "en": "For each (X,l,h) in zero-based Büthe Table 1 rows 21–25 and every real t in [X,2X], prove l/100≤(t−ψ(t))/√t≤h/100."
+      },
+      "brief": {
+        "zh": "在 [10000000000000000,320000000000000000] 共享 ψ 前缀，按各行端点截断；以跳后值检查下界、跳前左极限检查上界，保留两端。",
+        "en": "Share ψ prefixes on [10000000000000000,320000000000000000] and split at each row boundary. Check lower bounds after jumps and upper bounds at left limits, retaining both endpoints."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "foundation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.ButheT1Rows21Part25",
+      "file": "lean/Conjectures/Goldbach/ButheT1Rows21Part25.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-buthe-t1-rows-26-30",
+      "statement": "let rows : List (ℕ × ℤ × ℤ) := [\n    (320000000000000000, -78, 71),\n    (640000000000000000, -94, 82),\n    (1280000000000000000, -94, 75),\n    (2560000000000000000, -82, 86),\n    (5120000000000000000, -83, 94)]\n  ∀ r ∈ rows, ∀ t : ℝ, (r.1 : ℝ) ≤ t → t ≤ 2 * (r.1 : ℝ) →\n    (r.2.1 : ℝ) / 100 ≤ (t - Chebyshev.psi t) / Real.sqrt t ∧\n      (t - Chebyshev.psi t) / Real.sqrt t ≤ (r.2.2 : ℝ) / 100",
+      "plain_statement": {
+        "zh": "对 Büthe 表 1 零起编号第 26–30 行的每个 (X,l,h) 和所有实数 t∈[X,2X]，证明 l/100≤(t−ψ(t))/√t≤h/100。",
+        "en": "For each (X,l,h) in zero-based Büthe Table 1 rows 26–30 and every real t in [X,2X], prove l/100≤(t−ψ(t))/√t≤h/100."
+      },
+      "brief": {
+        "zh": "在 [320000000000000000,10240000000000000000] 共享 ψ 前缀，按各行端点截断；以跳后值检查下界、跳前左极限检查上界，保留两端。",
+        "en": "Share ψ prefixes on [320000000000000000,10240000000000000000] and split at each row boundary. Check lower bounds after jumps and upper bounds at left limits, retaining both endpoints."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "foundation",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.ButheT1Rows26Part30",
+      "file": "lean/Conjectures/Goldbach/ButheT1Rows26Part30.lean",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -23446,8 +23644,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.LiLiuComplexCompressionRankBridge",
       "file": "lean/Conjectures/Goldbach/LiLiuComplexCompressionRankBridge.lean",
+      "module": "Conjectures.Goldbach.LiLiuComplexCompressionRankBridge",
       "route_source": "li-liu-spectral"
     },
     {
@@ -23583,8 +23781,8 @@
         "Conjectures.Goldbach.LiLiuMissOperatorUniquenessRankInvariance"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.LiLiuMissFiniteKernelPositiveCompression",
       "file": "lean/Conjectures/Goldbach/LiLiuMissFiniteKernelPositiveCompression.lean",
+      "module": "Conjectures.Goldbach.LiLiuMissFiniteKernelPositiveCompression",
       "route_source": "li-liu-spectral"
     },
     {
@@ -27012,8 +27210,8 @@
       "role": "target",
       "module": "Conjectures.Goldbach.PacketLongWheelExcess",
       "file": "lean/Conjectures/Goldbach/PacketLongWheelExcess.lean",
-      "route_source": "minor-truncation",
-      "reductions": true
+      "reductions": true,
+      "route_source": "minor-truncation"
     },
     {
       "id": "L-goldbach-packet-mangoldt-masked-error",
@@ -30743,8 +30941,8 @@
         "Conjectures.Goldbach.RoughOddPositiveTailCap"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughJointGrossSevenFloor3949",
       "file": "lean/Conjectures/Goldbach/RoughJointGrossSevenFloor3949.lean",
+      "module": "Conjectures.Goldbach.RoughJointGrossSevenFloor3949",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30767,8 +30965,8 @@
         "Conjectures.Goldbach.RoughJointChargeFibers"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughJointTwoChargeFibresAssembly",
       "file": "lean/Conjectures/Goldbach/RoughJointTwoChargeFibresAssembly.lean",
+      "module": "Conjectures.Goldbach.RoughJointTwoChargeFibresAssembly",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30876,8 +31074,8 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixDensePrimeCutCore",
       "file": "lean/Conjectures/Goldbach/SixthPrefixDensePrimeCutCore.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixDensePrimeCutCore",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30898,8 +31096,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixPrimeCutNormalization",
       "file": "lean/Conjectures/Goldbach/SixthPrefixPrimeCutNormalization.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixPrimeCutNormalization",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30922,8 +31120,8 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixSparseOrObstructed",
       "file": "lean/Conjectures/Goldbach/SixthPrefixSparseOrObstructed.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixSparseOrObstructed",
       "route_source": "rough-fifth-parity"
     },
     {
