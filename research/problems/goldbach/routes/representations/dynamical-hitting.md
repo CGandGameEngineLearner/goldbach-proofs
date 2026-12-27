@@ -50,3 +50,28 @@ Localize square-root prime steps to every block of length about X^(3/4). Togethe
 - `L-goldbach-dyn-ultrashort-restricted-hit` — 同一 26/1075 窗长下，要求至少一个由平方根带素数参与的表示。取 X=y 并放开加数即推出 Li 定理 7 的存在结论。它排除同尺度全漏，且铺窗可得到 Ω(X^(1−26/1075)) 个不同命中。要得到父题的密度结论，还需控制剩余漏点。切入口是对带短窗权的素数二元卷积直接建立正下界。
 
 Both targets are open and retain the square-root constraint. With X=y and that constraint dropped, their conclusions recover Li's Theorems 6 and 7 respectively. The first controls every comparable window at exponent 13/225 and gives a power saving in the exception count. The second rules out wholly missed windows at the shorter exponent 26/1075. The literature comparison establishes the stated improvements over these baselines; priority for the exact restricted statements remains subject to further literature review.
+
+## 用互素补数估计命中数 / Counting hits with coprime complements
+
+[`L-goldbach-dyn-coprime-complement-bound`](tasks/L-goldbach-dyn-coprime-complement-bound.json) 是 [`L-goldbach-dyn-ultrashort-restricted-hit`](tasks/L-goldbach-dyn-ultrashort-restricted-hit.json) 的探索性引理。给定自然数 $n\ge 4$ 和有限素数集 $A$，要求每个 $p\in A$ 满足 $2p<n$。选取 $S\subseteq A$，使补数 $n-p$ 两两互素，且再加入任一剩余成员都会破坏互素性。令 $H$ 为 $A$ 中补数为素数的成员数，$I$ 为 $A$ 中全部合数补数的不同最小素因子数。拟证对每个这样的 $S$ 都有
+
+$$
+H\le |S|\le H+I.
+$$
+
+取 $X=n=148$。平方根带 $[12,24]$ 内的素数为 $13,17,19,23$，补数依次为 $135,131,129,125$。只有 $131$ 是素数，合数的最小素因子有 $3,5$ 两种，故 $H=1$ 且 $I=2$。两种选法都无法再加入成员。
+
+| $S$ | 所选补数 / Complements | $\lvert S\rvert-I$ |
+| --- | --- | --- |
+| $\lbrace 13,17\rbrace$ | $135,131$ | $0$ |
+| $\lbrace 17,19,23\rbrace$ | $131,129,125$ | $1$ |
+
+在父题中，取 $A$ 为 $[\lfloor\sqrt X\rfloor,2\lfloor\sqrt X\rfloor]$ 内的全体素数。对 $X\ge64$，每个 $n\in[X,2X]$ 都满足所需的 $2p<n$。若每个规定窗口 $W$ 都能选出满足下式的 $S_n$，则该窗内至少有一个合格表示。
+
+$$
+\sum_{\substack{n\in W\\ 2\mid n}} |S_n| > \sum_{\substack{n\in W\\ 2\mid n}} I_n.
+$$
+
+这里尚缺逐窗估计。即使所有极大集都满足有限界，某个极大集给出的下界仍可能为零，如表中第一行。
+
+For each even endpoint, take any inclusion-maximal family of pairwise coprime complements. The proposed bound compares its size with the number of prime complements. The error counts distinct least prime factors across **all** composite complements in the band. At 148 the two maximal families give different lower bounds for the same count. A positive total lower bound in each prescribed window would suffice for the parent task. This proposal leaves that estimate open.

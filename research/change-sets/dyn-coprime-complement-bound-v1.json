@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "fb490b1c1600e59ebee587c187d331f9d4ef2990",
+  "request_id": "dyn-coprime-complement-bound-v1",
+  "parent": {
+    "id": "L-goldbach-dyn-ultrashort-restricted-hit",
+    "statement_sha256": "3729e82168159499cd40d55ef4955fbac5e95fac5b4a1da27799fd321438b352"
+  },
+  "motivation": {
+    "zh": "把平方根带里的素数表示数和一组可用最大公因数筛选的补数联系起来，量化其中可能多计的合数。",
+    "en": "Relate the number of prime representations in the square-root band to a family of complements selected by gcd tests, with an explicit allowance for composites."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-dyn-coprime-complement-bound",
+      "statement": "∀ (n : ℕ) (A S : Finset ℕ), 4 ≤ n → (∀ p ∈ A, Nat.Prime p ∧ 2 * p < n) → S ⊆ A → (∀ p ∈ S, ∀ q ∈ S, p ≠ q → Nat.Coprime (n - p) (n - q)) → (∀ p ∈ A, p ∉ S → ∃ q ∈ S, ¬ Nat.Coprime (n - p) (n - q)) → let hits := (A.filter (fun p => Nat.Prime (n - p))).card; let err := ((A.filter (fun p => ¬ Nat.Prime (n - p))).image (fun p => Nat.minFac (n - p))).card; hits ≤ S.card ∧ S.card ≤ hits + err",
+      "plain_statement": {
+        "zh": "设 n ≥ 4 为自然数，A 为满足 2p < n 的素数 p 组成的有限集。令 H 为 A 中使 n−p 为素数的 p 的个数，I 为 A 中所有合数补数 n−p 的不同最小素因子数。对补数两两互素且在此条件下按包含关系极大的每个 S ⊆ A，都有 H ≤ |S| ≤ H + I。",
+        "en": "Let n ≥ 4 be a natural number and A a finite set of primes p with 2p < n. Let H count p in A with n−p prime, and let I count the distinct least prime factors of all composite n−p for p in A. Every inclusion-maximal subset S of A with pairwise coprime complements satisfies H ≤ |S| ≤ H + I."
+      },
+      "brief": {
+        "zh": "极大指每个未选补数都与某个已选补数有大于 1 的公因子。不同极大集大小可以不同。I 在全体 A 上去重。若能逐窗证明偶数上的 |S| 总和严格超过 I 总和，就能得到一次受限命中。该逐窗估计仍待证明。",
+        "en": "Every omitted complement must share a factor greater than one with a selected complement. Maximal sets can have different sizes. Count each least factor once over all of A. A strict excess of the sum of |S| over the sum of I at even endpoints in each window would certify a restricted hit. Establishing that excess remains open."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/fb490b1c1600e59ebee587c187d331f9d4ef2990/research/problems/goldbach/routes/representations/tasks/L-goldbach-dyn-ultrashort-restricted-hit.json",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "representations",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-dyn-coprime-complement-bound"
+      ],
+      "output": "L-goldbach-dyn-ultrashort-restricted-hit",
+      "explanation": {
+        "zh": "逐个偶数应用该有限界，可把每窗命中的一个充分条件写成两类计数各自总和的比较。尚未得到逐窗严格不等式。",
+        "en": "Applying the finite bound at each even endpoint gives a sufficient condition for a hit by comparing two totals over the window. The strict inequality for every window remains to be proved."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "在两步素数路径中，分别计数所选互素补数与合数补数的不同最小素因子。X = n = 148 展示了选取顺序如何影响下界。",
+    "en": "For two-step prime paths, count the selected coprime complements and the distinct least factors of composite complements separately. The case X = n = 148 illustrates the effect of selection order on the lower bound."
+  }
+}
