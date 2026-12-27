@@ -21776,6 +21776,75 @@
       "imports": []
     },
     {
+      "id": "L-goldbach-b12-centered-boundary-bilateral-residual",
+      "statement": "by\n  classical\n  exact\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let P₀ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 64 : ℝ)⌋₊\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let ram := fun (b m : ℕ) =>\n      ∑ d ∈ b.divisors.filter (fun d => d ∣ m), (d : ℝ) * μ (b / d)\n    let sch := fun (C b : ℕ) =>\n      ∑ t ∈ (Finset.Icc 1 (C / b)).filter (fun t => Nat.Coprime t b),\n        μ t / (t : ℝ)\n    let qwave := fun (n C B m : ℕ) =>\n      ∑ p ∈ (Finset.range (n + 1)).filter (fun p =>\n        Nat.Prime p ∧ P₀ n < p ∧\n        (p : ℝ) * ((B : ℝ) + (1 / 2 : ℝ)) < (m : ℝ)),\n        ∑ b ∈ (Finset.Icc 1 C).filter (fun b : ℕ =>\n          (C : ℝ) / (Real.log (n : ℝ)) ^ (1024 : ℕ) < (b : ℝ) ∧ ¬ p ∣ b),\n          μ b * sch C b * Real.log (p : ℝ) / ((b : ℝ) * (p : ℝ)) *\n            ram (b * p) m\n    let Q := fun (n B m : ℕ) =>\n      qwave n B B m - qwave n (U n) B m\n    let corr := fun (n : ℕ) (f g : ℕ → ℝ) =>\n      ∑ m ∈ Finset.range (n + 1), f m * g (n - m)\n    let qcorr := fun n : ℕ =>\n      corr n (Q n (B₁ n)) (fun m => Q n (B₂ n) m - Q n (B₁ n) m)\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖qcorr n‖ ≤ e * (n : ℝ)",
+      "plain_statement": {
+        "zh": "B12 中心化边界波双侧剩余相关",
+        "en": "B12 bilateral centered boundary-wave residual"
+      },
+      "brief": {
+        "zh": "仅估计固定边界波的完整有号相关 Q_{B₁}(x)·(Q_{B₂}(n−x)−Q_{B₁}(n−x)) 为 o(n)，保持每个偶数目标；不加逐盒、绝对值均值、任意系数或统一 K 的更强条件。 波索引阈值为 P₀=⌊n^(1/64)⌋。",
+        "en": "Require o(n) for the complete signed boundary-wave correlation Q_{B₁}(x)·(Q_{B₂}(n−x)−Q_{B₁}(n−x)) at each even target. No stronger boxwise, absolute, arbitrary-coefficient or uniform-in-K bound is requested. The wave-index threshold is P₀=floor(n^(1/64))."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-b12-secondary-vaughan-bilateral",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "role": "target",
+      "imports": [],
+      "assumptions": [],
+      "module": "Conjectures.Goldbach.B12CenteredBoundaryBilateralResidual",
+      "file": "lean/Conjectures/Goldbach/B12CenteredBoundaryBilateralResidual.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
+      "id": "L-goldbach-b12-frozen-wide-lambda-correction",
+      "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let S := fun (n : ℕ) (v : ℕ → ℝ) (t : ℝ) =>\n      ∑ k ∈ Finset.range (n + 1), (v k : ℂ) * E ((k : ℝ) * t)\n    let coeff := fun (n lo hi : ℕ) (v : ℕ → ℝ) (m : ℕ) =>\n      ∑ a ∈ m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a),\n        (∑ d ∈ a.divisors.filter (fun d => U n < d), μ d) * v (m / a)\n    let F := fun n : ℕ =>\n      intervalIntegral (fun t => (W n).indicator\n        (fun x => S n (coeff n (U n) (B₁ n) Λ) x *\n          S n (coeff n (B₁ n) (B₂ n) Λ) x * E (-(n : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "plain_statement": {
+        "zh": "B12 冻结 Λ 双侧宽弧修正",
+        "en": "B12 frozen bilateral Lambda wide-arc correction"
+      },
+      "brief": {
+        "zh": "保留原题宽弧 W、短权 A_U、两短因子窗与同一偶目标。只将冻结宽弧积分估计为 o(n)。",
+        "en": "Keep the frozen wide-arc mask W, both original short weights and windows, and the same even target. Require only o(n) for the wide-arc integral."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-b12-secondary-vaughan-bilateral",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "role": "lemma",
+      "imports": [],
+      "assumptions": [],
+      "module": "Conjectures.Goldbach.B12FrozenWideLambdaCorrection",
+      "file": "lean/Conjectures/Goldbach/B12FrozenWideLambdaCorrection.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
+      "id": "L-goldbach-b12-prime-to-centered-boundary-comparison",
+      "statement": "by\n  classical\n  exact\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let P₀ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 64 : ℝ)⌋₊\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let A := fun (n a : ℕ) =>\n      ∑ d ∈ a.divisors.filter (fun d => U n < d), μ d\n    let V := fun (n lo hi m : ℕ) =>\n      ∑ a ∈ m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a),\n        A n a * ArithmeticFunction.vonMangoldt (m / a)\n    let ram := fun (b m : ℕ) =>\n      ∑ d ∈ b.divisors.filter (fun d => d ∣ m), (d : ℝ) * μ (b / d)\n    let sch := fun (C b : ℕ) =>\n      ∑ t ∈ (Finset.Icc 1 (C / b)).filter (fun t => Nat.Coprime t b),\n        μ t / (t : ℝ)\n    let qwave := fun (n C B m : ℕ) =>\n      ∑ p ∈ (Finset.range (n + 1)).filter (fun p =>\n        Nat.Prime p ∧ P₀ n < p ∧\n        (p : ℝ) * ((B : ℝ) + (1 / 2 : ℝ)) < (m : ℝ)),\n        ∑ b ∈ (Finset.Icc 1 C).filter (fun b : ℕ =>\n          (C : ℝ) / (Real.log (n : ℝ)) ^ (1024 : ℕ) < (b : ℝ) ∧ ¬ p ∣ b),\n          μ b * sch C b * Real.log (p : ℝ) / ((b : ℝ) * (p : ℝ)) *\n            ram (b * p) m\n    let Q := fun (n B m : ℕ) =>\n      qwave n B B m - qwave n (U n) B m\n    let corr := fun (n : ℕ) (f g : ℕ → ℝ) =>\n      ∑ m ∈ Finset.range (n + 1), f m * g (n - m)\n    let qcorr := fun n : ℕ =>\n      corr n (Q n (B₁ n)) (fun m => Q n (B₂ n) m - Q n (B₁ n) m)\n    let F := fun n : ℕ =>\n      corr n (V n (U n) (B₁ n)) (V n (B₁ n) (B₂ n)) - qcorr n\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+      "plain_statement": {
+        "zh": "B12 冻结整圆整数相关与中心化边界波比较",
+        "en": "B12 frozen full-circle coefficient correlation to centered boundary waves"
+      },
+      "brief": {
+        "zh": "保留原冻结 Λ 权的两个短窗。由实际真素数 p>B₂ 的中间模型，转到 B₁、B₂、U 三个累计边界的 Ramanujan 波；波索引的独立阈值 P₀=⌊n^(1/64)⌋，固定 K=1024、半整数边界 B+1/2。仅要求两个完整有号相关之差为 o(n)。",
+        "en": "Keep both frozen Lambda-weighted short windows; pass through the actual prime-index model p>B₂ to Ramanujan waves at B₁, B₂ and U. The independent wave-index threshold is P₀=floor(n^(1/64)), with K=1024 and cutoff B+1/2. Require only o(n) for the difference of the complete signed correlations."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-b12-secondary-vaughan-bilateral",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "role": "lemma",
+      "imports": [],
+      "assumptions": [],
+      "module": "Conjectures.Goldbach.B12PrimeToCenteredBoundaryComparison",
+      "file": "lean/Conjectures/Goldbach/B12PrimeToCenteredBoundaryComparison.lean",
+      "track": "frontier-type2-dyadic-matrix",
+      "route_source": "frontier-type2-dyadic-matrix"
+    },
+    {
       "id": "L-goldbach-b12-secondary-vaughan-bilateral",
       "plain_statement": {
         "zh": "B12 双侧二次 Vaughan 余项",
