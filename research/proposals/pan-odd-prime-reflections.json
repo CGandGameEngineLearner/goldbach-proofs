@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "944da691d2d02f918c8112399310a7a406da20d1",
+  "request_id": "pan-odd-prime-reflections-v1",
+  "parent": {
+    "id": "L-goldbach-frontier-pan-w1-pointwise-one-sided",
+    "statement_sha256": "e58772d58dfa8dedb1901328a3234b3d2ca9aff53099da085fe431c77cc8fddf"
+  },
+  "motivation": {
+    "zh": "把 W1 的奇乘积项化为有序素数对与带符号的素数反射和。误差界须对所有正整数截断一致。",
+    "en": "Reduce the odd-product contribution in W1 to ordered prime pairs and a signed sum over reflected primes, uniformly over all positive integer cutoffs."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-frontier-pan-odd-prime-reflections",
+      "statement": "∀ α : ℝ, 1 / 2 < α → ∀ η : ℝ, 0 < η →\n    ∃ N₀ : ℕ, 6 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N → Even N → ∀ K : ℕ, 1 ≤ K →\n      let F := fun m : ℕ => ∑ d ∈ m.divisors with (K + 1) * d ≤ m,\n        (ArithmeticFunction.moebius d : ℝ) * Real.log d\n      let O := ∑ k ∈ Finset.Icc 1 K, ∑ j ∈ Finset.Icc 1 ((N - 1) / k),\n        if Odd (k * j) then (ArithmeticFunction.moebius j : ℝ) * Real.log j *\n          ArithmeticFunction.vonMangoldt (N - k * j) else 0\n      let P := ∑ p ∈ Finset.Ico 2 N, if p.Prime ∧ (N - p).Prime then\n        ArithmeticFunction.vonMangoldt p * ArithmeticFunction.vonMangoldt (N - p) else 0\n      let C := ∑ x ∈ (Finset.Icc 0 N).filter (fun x => Odd (N - x) ∧\n        ¬ IsPrimePow (N - x) ∧ x.Prime ∧ x.Coprime N), F (N - x) * Real.log x\n      |O + P + C| ≤ η * (N : ℝ) ^ α",
+      "plain_statement": {
+        "zh": "对任意实数 α>1/2 和 η>0，存在整数阈值 N₀≥6，使每个偶数 N≥N₀ 和每个整数 K≥1 都满足 |O+P+C|≤ηN^α。O 是原截断的奇乘积和，P 是双对数加权有序素数对和，C 是在素数 x 与 N 互素、N−x 为奇数且非素数幂时的反射和。",
+        "en": "For all real α>1/2 and η>0 there is an integer threshold N₀≥6 such that |O+P+C|≤ηN^α for every even N≥N₀ and integer K≥1. O is the odd-product Pan sum, P the log-weighted ordered prime-pair sum and C the sum over primes x coprime to N for which N−x is odd and not a prime power."
+      },
+      "brief": {
+        "zh": "O 取 1≤k≤K、1≤j≤⌊(N−1)/k⌋ 且 kj 为奇数的 μ(j)log(j)Λ(N−kj)。P 取 p 与 N−p 均为素数的 log(p)log(N−p)。在 C 中令 m=N−x，对所有满足 (K+1)d≤m 的正因子 d 累加 μ(d)log(d)，再乘 log(x)。所有对数为自然对数。",
+        "en": "O sums μ(j)log(j)Λ(N−kj) for 1≤k≤K, 1≤j≤⌊(N−1)/k⌋ and odd kj. P sums log(p)log(N−p) over ordered prime pairs. In C put m=N−x. Sum μ(d)log(d) over positive divisors d of m with (K+1)d≤m, then multiply by log(x). All logs are natural."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/083f197cecaac01b3c6a0f9001d642a60b6eeeb0/lean/Conjectures/EmberEdisonNumberTheory/FrontierPanDivisorIdentity/Goldbach/SingleNPan.lean",
+      "program": "analytic-goldbach-open-frontiers",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-explicit-psi-sub-theta"
+      ],
+      "route": "analytic-goldbach-open-frontiers"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-frontier-pan-odd-prime-reflections"
+      ],
+      "output": "L-goldbach-frontier-pan-w1-pointwise-one-sided",
+      "explanation": {
+        "zh": "对固定 δ<1/2，取 α=1−δ。若原截断最终为正，结合偶乘积控制，仍需在每个充分大的偶数上证明 M+P+C 至少为 N^(1−δ)((log N)^4+η)，其中 η 是某个固定正数。",
+        "en": "For fixed δ<1/2 take α=1−δ. With an eventually positive cutoff and the even-product estimate, it remains sufficient to prove M+P+C ≥ N^(1−δ)((log N)^4+η) for some fixed η>0 at every sufficiently large even target."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "保留截断因子和反射和的符号。此项只估计替换误差。δ=1/2 的端点另行处理。",
+    "en": "Keep the original cutoff and the sign of the reflected sum. This task estimates the substitution error. The endpoint δ=1/2 requires separate treatment."
+  }
+}
