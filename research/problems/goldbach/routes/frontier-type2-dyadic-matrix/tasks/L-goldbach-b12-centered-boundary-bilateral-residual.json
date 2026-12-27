@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-b12-centered-boundary-bilateral-residual",
+  "statement": "by\n  classical\n  exact\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let P₀ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 64 : ℝ)⌋₊\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let ram := fun (b m : ℕ) =>\n      ∑ d ∈ b.divisors.filter (fun d => d ∣ m), (d : ℝ) * μ (b / d)\n    let sch := fun (C b : ℕ) =>\n      ∑ t ∈ (Finset.Icc 1 (C / b)).filter (fun t => Nat.Coprime t b),\n        μ t / (t : ℝ)\n    let qwave := fun (n C B m : ℕ) =>\n      ∑ p ∈ (Finset.range (n + 1)).filter (fun p =>\n        Nat.Prime p ∧ P₀ n < p ∧\n        (p : ℝ) * ((B : ℝ) + (1 / 2 : ℝ)) < (m : ℝ)),\n        ∑ b ∈ (Finset.Icc 1 C).filter (fun b : ℕ =>\n          (C : ℝ) / (Real.log (n : ℝ)) ^ (1024 : ℕ) < (b : ℝ) ∧ ¬ p ∣ b),\n          μ b * sch C b * Real.log (p : ℝ) / ((b : ℝ) * (p : ℝ)) *\n            ram (b * p) m\n    let Q := fun (n B m : ℕ) =>\n      qwave n B B m - qwave n (U n) B m\n    let corr := fun (n : ℕ) (f g : ℕ → ℝ) =>\n      ∑ m ∈ Finset.range (n + 1), f m * g (n - m)\n    let qcorr := fun n : ℕ =>\n      corr n (Q n (B₁ n)) (fun m => Q n (B₂ n) m - Q n (B₁ n) m)\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖qcorr n‖ ≤ e * (n : ℝ)",
+  "plain_statement": {
+    "zh": "B12 中心化边界波双侧剩余相关",
+    "en": "B12 bilateral centered boundary-wave residual"
+  },
+  "brief": {
+    "zh": "仅估计固定边界波的完整有号相关 Q_{B₁}(x)·(Q_{B₂}(n−x)−Q_{B₁}(n−x)) 为 o(n)，保持每个偶数目标；不加逐盒、绝对值均值、任意系数或统一 K 的更强条件。 波索引阈值为 P₀=⌊n^(1/64)⌋。",
+    "en": "Require o(n) for the complete signed boundary-wave correlation Q_{B₁}(x)·(Q_{B₂}(n−x)−Q_{B₁}(n−x)) at each even target. No stronger boxwise, absolute, arbitrary-coefficient or uniform-in-K bound is requested. The wave-index threshold is P₀=floor(n^(1/64))."
+  },
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-b12-secondary-vaughan-bilateral",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "target",
+  "imports": [],
+  "assumptions": []
+}

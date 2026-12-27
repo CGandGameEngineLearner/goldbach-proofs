@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-b12-frozen-wide-lambda-correction",
+  "statement": "by\n  classical\n  exact\n    let E := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n    let U := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 16 : ℝ)⌋₊\n    let B₁ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 4 : ℝ)⌋₊\n    let B₂ := fun n : ℕ => ⌊(n : ℝ) ^ (1 / 3 : ℝ)⌋₊\n    let B₃ := fun n : ℕ => ⌊(n : ℝ) ^ (2 / 3 : ℝ)⌋₊\n    let H : ℕ → ℕ := fun n => 256 * B₂ n * (Nat.log 2 (n + 2)) ^ 2\n    let W := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ q ≤ B₂ n ∧ a ≤ q ∧\n      Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (H n : ℝ) / ((q : ℝ) * (n : ℝ))}\n    let Λ := fun k : ℕ => ArithmeticFunction.vonMangoldt k\n    let μ := fun d : ℕ => ((ArithmeticFunction.moebius d : ℤ) : ℝ)\n    let S := fun (n : ℕ) (v : ℕ → ℝ) (t : ℝ) =>\n      ∑ k ∈ Finset.range (n + 1), (v k : ℂ) * E ((k : ℝ) * t)\n    let coeff := fun (n lo hi : ℕ) (v : ℕ → ℝ) (m : ℕ) =>\n      ∑ a ∈ m.divisors.filter (fun a => lo < a ∧ a ≤ hi ∧ U n < m / a),\n        (∑ d ∈ a.divisors.filter (fun d => U n < d), μ d) * v (m / a)\n    let F := fun n : ℕ =>\n      intervalIntegral (fun t => (W n).indicator\n        (fun x => S n (coeff n (U n) (B₁ n) Λ) x *\n          S n (coeff n (B₁ n) (B₂ n) Λ) x * E (-(n : ℝ) * x)) t)\n        (0 : ℝ) 1 MeasureTheory.volume\n    ∀ e : ℝ, 0 < e → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      ‖F n‖ ≤ e * (n : ℝ)",
+  "plain_statement": {
+    "zh": "B12 冻结 Λ 双侧宽弧修正",
+    "en": "B12 frozen bilateral Lambda wide-arc correction"
+  },
+  "brief": {
+    "zh": "保留原题宽弧 W、短权 A_U、两短因子窗与同一偶目标。只将冻结宽弧积分估计为 o(n)。",
+    "en": "Keep the frozen wide-arc mask W, both original short weights and windows, and the same even target. Require only o(n) for the wide-arc integral."
+  },
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-b12-secondary-vaughan-bilateral",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "role": "lemma",
+  "imports": [],
+  "assumptions": []
+}
