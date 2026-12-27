@@ -17603,8 +17603,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorSqrtInitialMillion",
       "file": "lean/Conjectures/Goldbach/BmorSqrtInitialMillion.lean",
+      "module": "Conjectures.Goldbach.BmorSqrtInitialMillion",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17625,8 +17625,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorSqrtJumpsQ101Part105",
       "file": "lean/Conjectures/Goldbach/BmorSqrtJumpsQ101Part105.lean",
+      "module": "Conjectures.Goldbach.BmorSqrtJumpsQ101Part105",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17647,8 +17647,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorSqrtJumpsQ3Part100",
       "file": "lean/Conjectures/Goldbach/BmorSqrtJumpsQ3Part100.lean",
+      "module": "Conjectures.Goldbach.BmorSqrtJumpsQ3Part100",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -30922,8 +30922,8 @@
         "Conjectures.Goldbach.RoughShortKernelPrimeTransfer"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughSemiShortKernelResidualAssembly",
       "file": "lean/Conjectures/Goldbach/RoughSemiShortKernelResidualAssembly.lean",
+      "module": "Conjectures.Goldbach.RoughSemiShortKernelResidualAssembly",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30946,8 +30946,8 @@
         "Conjectures.Goldbach.RoughCoarseSevenPrimeSum"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughSevenGoodSectorAssembly",
       "file": "lean/Conjectures/Goldbach/RoughSevenGoodSectorAssembly.lean",
+      "module": "Conjectures.Goldbach.RoughSevenGoodSectorAssembly",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30972,8 +30972,8 @@
         "Conjectures.Goldbach.RoughLogFactorList"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughThreeSevenSharedBadMass",
       "file": "lean/Conjectures/Goldbach/RoughThreeSevenSharedBadMass.lean",
+      "module": "Conjectures.Goldbach.RoughThreeSevenSharedBadMass",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30996,8 +30996,8 @@
         "Conjectures.Goldbach.RoughPaidTripleNetSum"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughTripleGoodSectorAssembly",
       "file": "lean/Conjectures/Goldbach/RoughTripleGoodSectorAssembly.lean",
+      "module": "Conjectures.Goldbach.RoughTripleGoodSectorAssembly",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -32020,33 +32020,6 @@
       "route_source": "signed-factor-windows"
     },
     {
-      "id": "L-goldbach-dsw-breach-separate-rough-rectangle",
-      "statement": "by\n  classical\n  exact ∀ (K : Type) [Field K] [Fintype K] (p : ℕ) [CharP K p], 3 ≤ p →\n    let q : ℝ := Fintype.card K\n    let V := fun d : ℕ => (Finset.univ : Finset (Fin d → K)).image\n      (fun a => ∑ i : Fin d, Polynomial.C (a i) * (Polynomial.X : Polynomial K) ^ i.val)\n    let M := fun d : ℕ => (V d).image (fun x => (Polynomial.X : Polynomial K) ^ d + x)\n    let upto := fun d : ℕ => (Finset.range (d + 1)).biUnion M\n    let rough := fun (y : ℕ) (F : Polynomial K) => Squarefree F ∧\n      ∀ P ∈ upto y, Irreducible P → ¬ P ∣ F\n    let mu := fun F : Polynomial K => (-1 : ℂ) ^ (UniqueFactorizationMonoid.normalizedFactors F).card\n    let density := fun (y : ℕ) (h : Polynomial K) =>\n      ∏ P ∈ (upto y).filter Irreducible, (1 - (if P ∣ h then 1 else 2 : ℝ) / q ^ P.natDegree)\n    ∀ u U v W : ℝ,\n    1 / 3 ≤ u → u < U → U < v → v < W → W ≤ 19 / 40 →\n    W < 4 * u - 1 → 5 * W + 2 * U < 3 → 14 * u + 8 * v > 9 → u + 6 * v > 3 →\n    ∀ ε : ℝ, 0 < ε → ∃ k : ℝ, 0 < k ∧ ∀ κ : ℝ, 0 < κ → κ < k →\n    ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n    let y := ⌊κ * n⌋₊\n    ∀ (a : K), a ≠ 0 → ∀ h : Polynomial K, h ≠ 0 →\n    h - Polynomial.C (1 - a) * Polynomial.X ^ n ∈ V n →\n    let Z := fun (l r : ℝ) (F : Polynomial K) =>\n      ∑ D ∈ (upto n).filter (fun D => D ∣ F ∧ l * n ≤ (D.natDegree : ℝ) ∧ (D.natDegree : ℝ) ≤ r * n),\n        (if 2 * D.natDegree = n then (1 / 2 : ℂ) else 1) * mu (F / D)\n    ‖∑ F ∈ M n,\n      let G := Polynomial.C a * F + h\n      if rough y F ∧ rough y G then Z v W F * Z u U G else 0‖ ≤\n      ε * q ^ n * ((y : ℝ) + 1) ^ 2 * density y h / (n : ℝ) ^ 2",
-      "plain_statement": {
-        "zh": "在原矩形与全部量词下，仅分别要求 F,G 粗糙而不要求相互互素，证明同一小量界。",
-        "en": "Prove the same uniform cancellation in the stated rectangle with separate roughness of F and G and no cross-coprimality condition."
-      },
-      "brief": {
-        "zh": "先分开两个粗糙条件，再处理四矩中共享因子与互素分母反演；保持 κ 先于 N。",
-        "en": "Separate roughness before treating shared factors and coprime inversion in the fourth moment. Choose κ before N."
-      },
-      "source": "https://hexagonmath.org/2612.03481v1",
-      "track": "small-field-polynomial-goldbach",
-      "program": "correlation",
-      "role": "target",
-      "parallel": true,
-      "imports": [
-        "Conjectures.Goldbach.DswSharedPrimeFiberCount",
-        "Conjectures.Goldbach.DswCoprimeDivisorWindowInversion",
-        "Conjectures.Goldbach.DswStepRoughFourthMoment",
-        "Conjectures.Goldbach.DswStepFrequencyPushforwardEnergy"
-      ],
-      "depends_on": [],
-      "module": "Conjectures.Goldbach.DswBreachSeparateRoughRectangle",
-      "file": "lean/Conjectures/Goldbach/DswBreachSeparateRoughRectangle.lean",
-      "route_source": "small-field-polynomial-goldbach"
-    },
-    {
       "id": "L-goldbach-dsw-breach-shared-large-factor-error",
       "statement": "by\n  classical\n  exact ∀ (K : Type) [Field K] [Fintype K] (p : ℕ) [CharP K p], 3 ≤ p →\n    let q : ℝ := Fintype.card K\n    let V := fun d : ℕ => (Finset.univ : Finset (Fin d → K)).image\n      (fun a => ∑ i : Fin d, Polynomial.C (a i) * (Polynomial.X : Polynomial K) ^ i.val)\n    let M := fun d : ℕ => (V d).image (fun x => (Polynomial.X : Polynomial K) ^ d + x)\n    let upto := fun d : ℕ => (Finset.range (d + 1)).biUnion M\n    let rough := fun (y : ℕ) (F : Polynomial K) => Squarefree F ∧\n      ∀ P ∈ upto y, Irreducible P → ¬ P ∣ F\n    let mu := fun F : Polynomial K => (-1 : ℂ) ^ (UniqueFactorizationMonoid.normalizedFactors F).card\n    let density := fun (y : ℕ) (h : Polynomial K) =>\n      ∏ P ∈ (upto y).filter Irreducible, (1 - (if P ∣ h then 1 else 2 : ℝ) / q ^ P.natDegree)\n    ∀ u U v W : ℝ,\n    1 / 3 ≤ u → u < U → U < v → v < W → W ≤ 19 / 40 →\n    W < 4 * u - 1 → 5 * W + 2 * U < 3 → 14 * u + 8 * v > 9 → u + 6 * v > 3 →\n    ∀ ε : ℝ, 0 < ε → ∃ k : ℝ, 0 < k ∧ ∀ κ : ℝ, 0 < κ → κ < k →\n    ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n    let y := ⌊κ * n⌋₊\n    ∀ (a : K), a ≠ 0 → ∀ h : Polynomial K, h ≠ 0 →\n    h - Polynomial.C (1 - a) * Polynomial.X ^ n ∈ V n →\n    let Z := fun (l r : ℝ) (F : Polynomial K) =>\n      ∑ D ∈ (upto n).filter (fun D => D ∣ F ∧ l * n ≤ (D.natDegree : ℝ) ∧ (D.natDegree : ℝ) ≤ r * n),\n        (if 2 * D.natDegree = n then (1 / 2 : ℂ) else 1) * mu (F / D)\n    ‖∑ F ∈ M n,\n      let G := Polynomial.C a * F + h\n      if rough y F ∧ rough y G ∧ ¬ IsCoprime F G then Z v W F * Z u U G else 0‖ ≤\n      ε * q ^ n * ((y : ℝ) + 1) ^ 2 * density y h / (n : ℝ) ^ 2",
       "plain_statement": {
@@ -32064,55 +32037,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.DswBreachSharedLargeFactorError",
       "file": "lean/Conjectures/Goldbach/DswBreachSharedLargeFactorError.lean",
-      "route_source": "small-field-polynomial-goldbach"
-    },
-    {
-      "id": "L-goldbach-dsw-cusp-short-nonzero-column-block",
-      "statement": "by\n  classical\n  exact ∀ (K : Type) [Field K] [Fintype K],\n    let q := Fintype.card K\n    let V := fun n : ℕ => (Finset.univ : Finset (Fin n → K)).image\n      (fun x => ∑ i : Fin n, Polynomial.C (x i) * (Polynomial.X : Polynomial K) ^ i.val)\n    let M := fun n : ℕ => (V n).image (fun x => Polynomial.X ^ n + x)\n    ∀ ψ : K → ℂ, (∀ x y, ψ (x+y) = ψ x * ψ y) → (∀ x, ‖ψ x‖ = 1) → (∃ x, ψ x ≠ 1) →\n    let E := fun c x : Polynomial K => ψ ((x % c).coeff (c.natDegree - 1))\n    let Kl := fun c m l : Polynomial K =>\n      ∑ x ∈ V c.natDegree, ∑ y ∈ V c.natDegree,\n        if c ∣ x*y-1 then E c (m*x+l*y) else 0\n    Odd q → ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n    ∀ (Q H : Polynomial K) (r i j d : ℕ), Q.Monic → Q.natDegree = r → H ≠ 0 → IsCoprime Q H →\n      1 ≤ i → i ≤ r → j ≤ r → r ≤ d → i+j+H.natDegree ≤ 2*d →\n    ∀ f : Polynomial K → ℂ, f 0 = 0 →\n      (∑ m ∈ (V i).erase 0, ‖∑ l ∈ V j, f l * ∑ c ∈ (M d).filter (fun c => Q ∣ c), Kl c (H*m) l‖^2) ≤\n        C * Real.rpow (q : ℝ) (2*(1+ε)*d) * (∑ l ∈ V j, ‖f l‖^2)",
-      "plain_statement": {
-        "zh": "保留原全部参数及复合 Q，对 f(0)=0 的短块证明原平方和界。",
-        "en": "Prove the original short-block bound with composite levels allowed and f(0)=0."
-      },
-      "brief": {
-        "zh": "去除零列后保留 m≠0；先核未筛行列式和的范数，再作除数提升。",
-        "en": "Keep m nonzero after removing the zero column. Estimate the unsieved determinant operator before divisor lifting."
-      },
-      "source": "https://hexagonmath.org/2612.03481v1",
-      "track": "small-field-polynomial-goldbach",
-      "program": "correlation",
-      "role": "target",
-      "parallel": true,
-      "imports": [
-        "Conjectures.Goldbach.DswStepCuspDivisorLift",
-        "Conjectures.Goldbach.DswStepMonicInverseCompletion"
-      ],
-      "depends_on": [],
-      "module": "Conjectures.Goldbach.DswCuspShortNonzeroColumnBlock",
-      "file": "lean/Conjectures/Goldbach/DswCuspShortNonzeroColumnBlock.lean",
-      "route_source": "small-field-polynomial-goldbach"
-    },
-    {
-      "id": "L-goldbach-dsw-cusp-short-ramanujan-zero-column",
-      "statement": "by\n  classical\n  exact ∀ (K : Type) [Field K] [Fintype K],\n    let q := Fintype.card K\n    let V := fun n : ℕ => (Finset.univ : Finset (Fin n → K)).image\n      (fun x => ∑ i : Fin n, Polynomial.C (x i) * (Polynomial.X : Polynomial K) ^ i.val)\n    let M := fun n : ℕ => (V n).image (fun x => Polynomial.X ^ n + x)\n    ∀ ψ : K → ℂ, (∀ x y, ψ (x+y) = ψ x * ψ y) → (∀ x, ‖ψ x‖ = 1) → (∃ x, ψ x ≠ 1) →\n    let E := fun c x : Polynomial K => ψ ((x % c).coeff (c.natDegree - 1))\n    let Kl := fun c m l : Polynomial K =>\n      ∑ x ∈ V c.natDegree, ∑ y ∈ V c.natDegree,\n        if c ∣ x*y-1 then E c (m*x+l*y) else 0\n    Odd q → ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n    ∀ (Q H : Polynomial K) (r i j d : ℕ), Q.Monic → Q.natDegree = r → H ≠ 0 → IsCoprime Q H →\n      1 ≤ i → i ≤ r → j ≤ r → r ≤ d → i+j+H.natDegree ≤ 2*d →\n    ∀ f : Polynomial K → ℂ, (∀ l ∈ (V j).erase 0, f l = 0) →\n      (∑ m ∈ (V i).erase 0, ‖∑ l ∈ V j, f l * ∑ c ∈ (M d).filter (fun c => Q ∣ c), Kl c (H*m) l‖^2) ≤\n        C * Real.rpow (q : ℝ) (2*(1+ε)*d) * (∑ l ∈ V j, ‖f l‖^2)",
-      "plain_statement": {
-        "zh": "保留原全部参数，证明仅支撑于零列的短块平方和界。",
-        "en": "Prove the original short-block bound for data supported on the zero column inside V j."
-      },
-      "brief": {
-        "zh": "零列改写为多项式 Ramanujan 和，按 gcd(Q,m) 分层。",
-        "en": "Rewrite the zero column as a polynomial Ramanujan sum and stratify by gcd(Q,m)."
-      },
-      "source": "https://hexagonmath.org/2612.03481v1",
-      "track": "small-field-polynomial-goldbach",
-      "program": "correlation",
-      "role": "lemma",
-      "parallel": true,
-      "imports": [],
-      "depends_on": [],
-      "module": "Conjectures.Goldbach.DswCuspShortRamanujanZeroColumn",
-      "file": "lean/Conjectures/Goldbach/DswCuspShortRamanujanZeroColumn.lean",
+      "module": "Conjectures.Goldbach.DswBreachSharedLargeFactorError",
       "route_source": "small-field-polynomial-goldbach"
     },
     {
