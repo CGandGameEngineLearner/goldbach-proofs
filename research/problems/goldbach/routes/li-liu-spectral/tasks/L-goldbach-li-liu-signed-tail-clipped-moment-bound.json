@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-signed-tail-clipped-moment-bound",
+  "statement": "∀ (μ w : ℕ → ℝ) (M t : ℝ), 0 < M → 0 < t → t ≤ M →\n  (∀ j, |μ j| ≤ M) → (∀ j, 0 ≤ w j) → Summable w →\n  ∃ z : ℝ, HasSum (fun j => (max (μ j - t) 0 - max (-μ j) 0) * w j) z ∧\n    z ≤ (∑' j, μ j * w j) - t / (2*M^2) * (∑' j, ((μ j)^2 + M*μ j)*w j)",
+  "plain_statement": {
+    "zh": "当实谱被 M>0 控制且 0<t≤M 时，用一、二阶矩给出带符号尾的保留负谱上界。",
+    "en": "For a real spectrum bounded by M>0 and 0<t≤M, bound the signed tail by two moments while retaining the negative contribution."
+  },
+  "brief": {
+    "zh": "利用 min(x₊,t)≥t(x²+Mx)/(2M²)，对可和权作比较。",
+    "en": "Minorize the clipped part by t(x²+Mx)/(2M²) and sum against summable weights."
+  },
+  "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/PrimeResidual.lean#L21",
+  "track": "li-liu-spectral",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

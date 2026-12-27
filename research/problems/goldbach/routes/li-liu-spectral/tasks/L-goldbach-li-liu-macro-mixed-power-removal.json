@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-macro-mixed-power-removal",
+  "statement": "by\n  classical\n  exact\n    let twin : ℕ → ℝ := fun p =>\n      if p.Prime ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let sigma : ℕ → ℝ := fun N => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ N.primeFactors.filter (2 < ·), (((p : ℝ) - 1) / ((p : ℝ) - 2))\n    let localGRH : ℕ → Prop := fun N =>\n      ∀ (d : ℕ) (_ : NeZero d), d ∣ N → ∀ χ : DirichletCharacter ℂ d, χ.IsPrimitive →\n        ∀ s : ℂ, 0 < s.re → s.re < 1 → χ.LFunction s = 0 → s.re = 1 / 2\n    let rho : ℝ → ℝ := fun u =>\n      if 0 < u ∧ u < 1 then Real.exp (-1 / (u * (1 - u))) else 0\n    let theta : ℕ → ℝ := fun p => if p.Prime then Real.log p else 0\n    let b : ℝ → ℝ := fun u => rho (64 * u - 1)\n    let mixed : ℕ → ℝ := fun N =>\n      (∑ m ∈ (Finset.Ico 1 N).filter (fun m => Nat.Coprime m N),\n        b ((m : ℝ) / N) * theta m * (theta (N - m) - theta (N + m))) / N\n    let mixL : ℕ → ℝ := fun N =>\n      (∑ m ∈ (Finset.Ico 1 N).filter (fun m => Nat.Coprime m N),\n        b ((m : ℝ) / N) * ArithmeticFunction.vonMangoldt m *\n          (ArithmeticFunction.vonMangoldt (N - m) - ArithmeticFunction.vonMangoldt (N + m))) / N\n    ∃ C : ℝ, 0 < C ∧ ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →\n      |mixL N - mixed N| ≤ C * Real.log (2 * (N : ℝ))^3 / Real.sqrt (N : ℝ)",
+  "plain_statement": {
+    "zh": "对所有充分大自然数，宏观 Λ 混合差与真素数混合差相差至多常数乘 log³(2N)/√N。",
+    "en": "For all sufficiently large natural N the macroscopic Λ and prime-only mixed differences differ by at most a constant times log³(2N)/√N."
+  },
+  "brief": {
+    "zh": "将 m、N−m、N+m 三处非素的素数幂分别计数，保留同一互素条件。",
+    "en": "Count higher powers separately in m,N−m,N+m, retaining the common coprimality mask."
+  },
+  "source": "https://hexagonmath.org/pdf/2611.00788v1#page=2",
+  "track": "li-liu-spectral",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

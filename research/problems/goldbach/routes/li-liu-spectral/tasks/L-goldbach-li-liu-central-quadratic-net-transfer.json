@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-central-quadratic-net-transfer",
+  "statement": "∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n  (T : E →L[ℂ] E) (e : HilbertBasis ℕ ℂ E) (μ : ℕ → ℝ) (u v : E) (M S : ℝ),\n  IsSelfAdjoint T → (∀ j, T (e j) = (↑(μ j) : ℂ) • e j) →\n  0 < M → ‖T‖ ≤ M →\n  S + M * ‖v-u‖ * (‖v‖ + ‖u‖) ≤ (‖T u‖^2 + M * (inner ℂ u (T u)).re) / (2*M) →\n  ∃ z : ℝ, HasSum (fun j => max (μ j) 0 * ‖inner ℂ (e j) v‖^2) z ∧ S ≤ z",
+  "plain_statement": {
+    "zh": "若 ‖T‖≤M 且 M>0，中心 u 的二阶下界支付了 M‖v−u‖(‖v‖+‖u‖)，则 v 的完整正谱质量至少 S。",
+    "en": "For 0<M bounding the operator norm, a quadratic lower bound at u paying M‖v−u‖(‖v‖+‖u‖) forces positive spectral mass at v of at least S."
+  },
+  "brief": {
+    "zh": "先对中心用二阶多项式下界，再以正谱算子范数控制换点。",
+    "en": "Apply a quadratic minorant at the center and bound the displacement using the positive-part norm."
+  },
+  "source": "https://hexagonmath.org/pdf/2611.00788v1#page=2",
+  "track": "li-liu-spectral",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
