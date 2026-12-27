@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "944da691d2d02f918c8112399310a7a406da20d1",
+  "request_id": "pan-positive-signed-tails-v1",
+  "parent": {
+    "id": "L-goldbach-frontier-pan-w1-pointwise-one-sided",
+    "statement_sha256": "e58772d58dfa8dedb1901328a3234b3d2ca9aff53099da085fe431c77cc8fddf"
+  },
+  "motivation": {
+    "zh": "W1 的参数仅有上界。希望在原量词下验证参数必须为正，并把互素进程的误差按带符号尾和重排，给出双向可用的判据。",
+    "en": "W1 states only an upper bound on its exponent parameter. Verify that a witness must be positive and give an equivalent criterion that groups the reduced progression errors into signed tails."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-frontier-pan-positive-signed-tails",
+      "statement": "(by\n  classical\n  exact\n    ∃ δ : ℝ, δ ≤ 1 / 2 ∧\n      ∃ N₀ : ℕ, 2 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N → Even N →\n        let K := ⌊(N : ℝ) ^ (1 / 2 + δ)⌋₊\n        let M : ℝ :=\n          -(∑ d ∈ Finset.Icc 1 (N - 1),\n            if Nat.Coprime N d then\n              (ArithmeticFunction.moebius d : ℝ) * Real.log (d : ℝ) *\n                (((N - d * (K + 1) : ℕ) : ℝ) / (Nat.totient d : ℝ))\n            else 0)\n        let T : ℝ :=\n          ∑ k ∈ Finset.Icc 1 K, ∑ j ∈ Finset.Icc 1 ((N - 1) / k),\n            (ArithmeticFunction.moebius j : ℝ) * Real.log (j : ℝ) *\n              ArithmeticFunction.vonMangoldt (N - k * j)\n        T ≤ M - (N : ℝ) ^ (1 - δ) * (Real.log (N : ℝ)) ^ 4) ↔\n  ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧\n      ∀ᶠ N : ℕ in Filter.atTop, Even N →\n        let K := ⌊(N : ℝ) ^ (1 / 2 + δ)⌋₊\n        let D := (N - 1) / (K + 1)\n        let Y := fun d : ℕ => N - d * (K + 1)\n        let A := fun d : ℕ => ∑ n ∈ (Finset.Icc 1 (Y d)).filter (fun n => n ≡ N [MOD d]),\n          ArithmeticFunction.vonMangoldt n\n        let R := ∑ m ∈ Finset.Icc 1 (N - 1), ArithmeticFunction.vonMangoldt m *\n          ArithmeticFunction.vonMangoldt (N - m)\n        let B := ∑ d ∈ Finset.Icc 1 (N - 1), if N.Coprime d then 0 else\n          (ArithmeticFunction.moebius d : ℝ) * Real.log d * A d\n        let H := fun t : ℕ => ∑ d ∈ (Finset.Icc 1 D).filter (fun d => t < d),\n          if N.Coprime d then (ArithmeticFunction.moebius d : ℝ) *\n            (A d - (Y d : ℝ) / d.totient) else 0\n        1 ≤ K ∧ K ≤ N ∧ D ^ 2 < N ∧\n          (N : ℝ) ^ (1 - δ) * Real.log N ^ 4 ≤ R + B +\n            ∑ t ∈ Finset.range D, (Real.log (t + 1 : ℕ) - Real.log t) * H t",
+      "plain_statement": {
+        "zh": "原 W1 等价于存在固定实数 0<δ≤1/2，使每个充分大的偶数 N 都满足 1≤K≤N、D²<N 及 N^(1−δ)(log N)^4≤R+B+∑_{0≤t<D}w(t)H(t)。这里 K=⌊N^(1/2+δ)⌋，D=⌊(N−1)/(K+1)⌋。",
+        "en": "The original W1 statement is equivalent to the existence of a fixed real 0<δ≤1/2 such that every sufficiently large even N satisfies 1≤K≤N, D²<N and N^(1−δ)(log N)^4≤R+B+∑_{0≤t<D}w(t)H(t). Here K=floor(N^(1/2+δ)) and D=floor((N−1)/(K+1))."
+      },
+      "brief": {
+        "zh": "R 是 Λ 的有序自卷积。Y(d)=max(N−d(K+1),0)，A(d) 是 1≤n≤Y(d) 且 n≡N mod d 的 Λ(n) 之和。B 对非互素的 1≤d<N 累加 μ(d)log(d)A(d)。H(t) 对与 N 互素的 t<d≤D 累加 μ(d)(A(d)−Y(d)/φ(d))，w(t)=log(t+1)−log(t)，按 Lean 约定 log(0)=0。可复用 Ember Edison 研究台的 SingleNPan。",
+        "en": "R is the ordered Mangoldt convolution. Set Y(d)=max(N−d(K+1),0) and sum Λ(n) over 1≤n≤Y(d), n≡N mod d to obtain A(d). B sums μ(d)log(d)A(d) over 1≤d<N not coprime to N. H(t) sums μ(d)(A(d)−Y(d)/φ(d)) over t<d≤D coprime to N. Set w(t)=log(t+1)−log(t) with Lean’s log(0)=0. The Ember Edison SingleNPan module is available."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/2f9754eee879aa1f95336075f3b0b40898958623/lean/Conjectures/EmberEdisonNumberTheory/FrontierPanDivisorIdentity/Goldbach/SingleNPan.lean",
+      "program": "analytic-goldbach-open-frontiers",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "analytic-goldbach-open-frontiers"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-frontier-pan-positive-signed-tails"
+      ],
+      "output": "L-goldbach-frontier-pan-w1-pointwise-one-sided",
+      "explanation": {
+        "zh": "右侧一旦成立即可回到原 W1。仍须证明存在同一个正参数使带符号下界对所有充分大的偶数成立。",
+        "en": "Establishing the right-hand condition would give W1. Finding a common positive parameter for the signed lower bound on all sufficiently large even inputs remains open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "先合并同一尾区间内的进程误差，再研究负部。保留非互素修正和 δ=1/2 的端点。",
+    "en": "Group progression errors within each tail before studying the negative part. Keep the noncoprime correction and the endpoint δ=1/2."
+  }
+}
