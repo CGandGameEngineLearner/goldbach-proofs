@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "1286603e8bbbc007affb07de145ad32ba3847d41",
+  "request_id": "tm-fixed-eighteen-blank-halt-v1",
+  "parent": {
+    "id": "L-goldbach-tm-goldbach18-behavior-challenge",
+    "statement_sha256": "cc7582eb931341ebb0646ff4eae47217e23c850d330dc96aa3d97f8628ad215c"
+  },
+  "motivation": {
+    "zh": "原行为挑战要求指定的预置数对规则和终态。这里建议在评估放宽题面时，单独核验一张固定转移表从全空带出发的停机等价和反例读数。命题直接给出 36 项，不根据猜想真假选择机器。已有公开先行证明，提案人参与了该研究。若修订后的任务已覆盖这一目标，请只保留一个验收入口。",
+    "en": "For a possible relaxation of the behavior challenge, verify the blank-run halting equivalence and output of a fixed table. All 36 entries are literal, so no machine can be selected by a case split on Goldbach. The proposer contributed to the linked prior proof. If an updated task already covers this goal, keep one verification target."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-tm-fixed-eighteen-blank-halt",
+      "statement": "by\n  exact\n    let Config := Fin 18 × (ℤ → Bool)\n    let Move := Bool × Bool × Fin 18\n    let Row := Option Move × Option Move\n    let table : Fin 18 → Row := fun i =>\n      match i.val with\n      | 0 => (some (true, true, 10), some (true, true, 0))\n      | 1 => (some (false, false, 4), some (false, true, 1))\n      | 2 => (some (true, false, 1), some (false, true, 2))\n      | 3 => (some (true, true, 14), some (true, false, 14))\n      | 4 => (some (false, false, 6), none)\n      | 5 => (some (true, false, 12), some (false, true, 5))\n      | 6 => (some (true, false, 6), some (false, false, 7))\n      | 7 => (some (true, false, 7), some (true, false, 8))\n      | 8 => (some (false, true, 0), some (true, true, 11))\n      | 9 => (some (false, true, 9), some (true, true, 17))\n      | 10 => (some (false, true, 3), some (true, true, 13))\n      | 11 => (some (true, true, 5), some (false, true, 11))\n      | 12 => (some (false, false, 6), some (true, true, 1))\n      | 13 => (some (false, true, 1), some (false, true, 13))\n      | 14 => (some (true, false, 16), some (true, true, 12))\n      | 15 => (some (false, false, 9), some (true, false, 15))\n      | 16 => (some (false, false, 15), some (true, false, 16))\n      | _ => (some (true, false, 15), some (true, true, 2))\n    let step := fun (c : Config) =>\n      let row := table c.1\n      (if c.2 0 then row.2 else row.1).map fun (bit, right, q) =>\n        let displacement : ℤ := if right then 1 else -1\n        (q, fun i : ℤ =>\n          let j := i + displacement\n          if j = 0 then bit else c.2 j)\n    let run := fun t : ℕ =>\n      Nat.rec (motive := fun _ => Option Config) (some (0, fun _ => false))\n        (fun _ previous => previous.bind step) t\n    let bad := fun n : ℕ =>\n      4 ≤ n ∧ Even n ∧ ∀ p q : ℕ, Nat.Prime p → Nat.Prime q → p + q ≠ n\n    ((∃ (t : ℕ) (d : Config), run t = some d ∧ step d = none) ↔\n      ∃ n : ℕ, bad n) ∧\n    (∀ n : ℕ,\n      (∃ (t : ℕ) (d : Config), run t = some d ∧ step d = none ∧ 6 ≤ n ∧\n        ∀ z : ℤ, d.2 z = true ↔ z = -1 ∨ z = 0 ∨ (2 ≤ z ∧ z ≤ (n : ℤ))) ↔\n      (bad n ∧ ∀ m : ℕ, 4 ≤ m → Even m → m < n →\n        ∃ p q : ℕ, Nat.Prime p ∧ Nat.Prime q ∧ p + q = m))",
+      "plain_statement": {
+        "zh": "在双向无限的二符号单带上，从状态 0 和全零带出发，按给定的 18 行表运行。每步写一位并向左或右移动一格，缺失指令即停机。证明停机当且仅当存在不能写成两素数之和的偶数 n≥4。并对每个自然数 n 证明，存在停机配置使 n≥6 且纸带上全部 1 相对读头恰在 −1、0 和闭区间 [2,n]，当且仅当 n 为最小的此类反例。",
+        "en": "Start the fixed 18-row table in state 0 on a blank two-way binary tape. Each step writes and moves one cell. An undefined move halts. Prove it halts iff some even n≥4 is no sum of two primes. For each natural n, prove a halt with n≥6 and ones exactly at head offsets −1, 0 and [2,n] is reachable iff n is the least such counterexample."
+      },
+      "brief": {
+        "zh": "来源为提案人参与的公开项目，固定版本见 source。已有本地 Lean 4.36 证明，尚无本站验收结论。先核对空带 58 步到 B 态的 11、三格 0、三个 1，头在末个 0 上。再以两段长度编码候选数，分别处理左合、左素右合和双素，用有限阶段归纳证明没有遗漏偶数或有效分拆。须证明双向停机判据及整条输出带，有限模拟不能替代。该结果仅比较原题的空带目标，不推出预置数对行为。原题要求在读 0 时停机，此表只在状态 4 读 1 时停机。",
+        "en": "The proposer contributed to the linked prior work, checked locally in Lean 4.36 and awaiting independent review. First check the 58 moves to B on the last zero of 11000111. Use the zero and one lengths as addends, split the primality cases and induct over finite stages. Prove both directions and the full stopping tape. This addresses the blank-run goal only. The parent requires a halt on 0, but this table stops only in state 4 on 1."
+      },
+      "source": "https://github.com/skayla2007/goldbach-18-blank-halt/tree/c5627fe6946be89b01ee2d66e1cf713eb698d798",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "tm-halting"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-tm-fixed-eighteen-blank-halt"
+      ],
+      "output": "L-goldbach-tm-goldbach18-behavior-challenge",
+      "explanation": {
+        "zh": "提供同样计算模型下的空带停机基准，不推出任意预置对的逐对转移或原题的精确输出。",
+        "en": "This benchmarks blank-run halting in the same execution model. It does not imply the specified preloaded-pair rules or terminal tape."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "建议优先作为原题放宽时的备选声明。若原题保留且维护者需要独立核验该表，可用所列候选 ID 另行登记。此提案未修改已冻结任务。",
+    "en": "Consider this statement if revising the original challenge. If the original remains and the maintainers want a separate check, the suggested ID is available for that purpose. No frozen task is edited."
+  }
+}
