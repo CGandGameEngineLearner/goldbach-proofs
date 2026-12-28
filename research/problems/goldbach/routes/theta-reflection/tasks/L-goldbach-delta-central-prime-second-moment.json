@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-delta-central-prime-second-moment",
+  "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun n => ((Polynomial.X : Polynomial ℤ) *\n      (∏ j ∈ Finset.Icc 1 n, (1 - (Polynomial.X : Polynomial ℤ)^j)^24)).coeff n\n    let P := fun n : ℕ => (Finset.Icc ((n+2)/3) ((2*n)/3)).filter Nat.Prime\n    Filter.Tendsto (fun n : ℕ =>\n      (∑ p ∈ P n, (tau p:ℝ)^2/(p:ℝ)^11) / ((P n).card:ℝ)) Filter.atTop (nhds (1:ℝ))",
+  "plain_statement": {
+    "zh": "新路线 · Theta 反射 · TH-8010 · 令 Pₙ 为闭区间 [n/3,2n/3] 中的素数集。n 沿全部自然数趋于无穷时，τ(p)²/p¹¹ 在 Pₙ 上的无权平均趋于 1。τ 取判别式尖点形式 Δ 的系数。",
+    "en": "TH-8010 · For Pₙ the primes in [n/3,2n/3], the unweighted mean of τ(p)²/p¹¹ over Pₙ tends to 1 as n runs through the natural numbers. Here τ is the Fourier coefficient of the discriminant form Δ."
+  },
+  "brief": {
+    "zh": "此二阶矩可用于消去中央窗的第一偶频。结论针对整窗，不要求每个模 30 类分别收敛，也未给出高阶估计。",
+    "en": "This second moment controls the first even frequency on the whole central window. No classwise limit modulo 30 or higher moment bound is asserted."
+  },
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ed2f60bf3395366604ee896816a7e579428b3702/research/problems/goldbach/routes/theta-reflection/tasks/L-goldbach-red-team-a-hecke-moment-shadow.json",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true
+}

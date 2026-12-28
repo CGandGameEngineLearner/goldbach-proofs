@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-hecke-shadow-uniform-degree-exceptions",
+  "statement": "by\n  classical\n  exact\n    let tau : ℕ → ℤ := fun n => ((Polynomial.X : Polynomial ℤ) *\n      (∏ j ∈ Finset.Icc 1 n, (1 - (Polynomial.X : Polynomial ℤ)^j)^24)).coeff n\n    let x := fun p : ℕ => (tau p : ℝ)/(2*(p:ℝ)^(11/2:ℝ))\n    let ok := fun n D : ℕ =>\n      let P := (Finset.Icc ((n+2)/3) ((2*n)/3)).filter Nat.Prime\n      ∃ h : ℕ → ℝ, (∀ p, 0 ≤ h p ∧ h p ≤ 8/3) ∧ (∀ p, p ∉ P → h p = 0) ∧\n        (∀ p ∈ P, h p * h (n-p) = 0) ∧\n        ∀ a : Fin 30, ∀ k : ℕ, k ≤ D →\n          let F := P.filter (fun p => p % 30 = a.val)\n          (∑ p ∈ F, h p * Real.log p * (x p)^k) = ∑ p ∈ F, Real.log p * (x p)^k\n    let K : ℕ := 10^18*2*60*31*60*51000*121\n    ∀ X D : ℕ, 18 ≤ X → D ≤ 2*X →\n      ((Finset.Icc X (2*X)).filter fun n => ¬ok n D).card ≤\n        K*(Nat.log 2 (2*X)+1)*(D+1)^3",
+  "plain_statement": {
+    "zh": "新路线 · Theta 反射 · TH-8011 · 对 X≥18 和固定的 0≤D≤2X，在 [X,2X] 的全部整数中，不能实现中央素数窗逐模 30 类精确配矩的整数至多为 K(1+⌊log₂(2X)⌋)(D+1)³。匹配次数为 0 至 D，权重在 [0,8/3] 内，窗外为零，反射两端不能同时取正权。K 见声明。",
+    "en": "TH-8011 · For X≥18 and fixed 0≤D≤2X, at most K(1+⌊log₂(2X)⌋)(D+1)³ integers in [X,2X] fail exact moment matching through D in each class modulo 30. Weights lie in [0,8/3], vanish outside the central prime window and cannot be positive on both ends of a reflected pair. K is explicit."
+  },
+  "brief": {
+    "zh": "固定 X 和 D 后计数，例外集可随 D 变化。每个成功的 n 以同一组权重匹配各类及各次幂，矩使用 log p 和真实的归一化 τ(p)。",
+    "en": "The exceptional set may depend on D. For each admissible n a single weight matches every class and degree using log p and the actual normalized τ(p)."
+  },
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ed2f60bf3395366604ee896816a7e579428b3702/research/problems/goldbach/routes/theta-reflection/tasks/L-goldbach-red-team-a-hecke-moment-shadow.json",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true
+}
