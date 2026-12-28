@@ -1,0 +1,12 @@
+{
+  "id": "mols-ten-cross",
+  "title": {
+    "zh": "十阶正交阵列的偶交叉",
+    "en": "Even crossings in orthogonal arrays of order ten"
+  },
+  "description": {
+    "zh": "研究百行五列十符号阵列中兼容线的分布，为偶交叉归一化问题提供可独立核验的必要条件。",
+    "en": "Study the distribution of compatible lines in five-column arrays on ten symbols and give independently checkable necessary conditions for the even cross problem."
+  },
+  "feeds": []
+}
