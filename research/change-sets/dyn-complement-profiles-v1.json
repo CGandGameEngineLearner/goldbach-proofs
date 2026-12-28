@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "c92ed47b16f2dfced2e5ce614a81b8a337162df7",
+  "request_id": "dyn-complement-profiles-v1",
+  "parent": {
+    "id": "L-goldbach-dyn-ultrashort-restricted-hit",
+    "statement_sha256": "3729e82168159499cd40d55ef4955fbac5e95fac5b4a1da27799fd321438b352"
+  },
+  "motivation": {
+    "zh": "用共享素因子给受限表示数建立可比较的有限下界，并检验两种汇总记录是否保留指定位置的命中信息。",
+    "en": "Bound restricted representations using shared prime factors and test whether two summaries retain a hit at a specified position."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-dyn-shared-minimum-bound",
+      "statement": "∀ (n : ℕ) (A : Finset ℕ), 4 ≤ n → (∀ p ∈ A, Nat.Prime p ∧ 2 * p < n) → let D := fun p : ℕ => (((A.erase p).image (fun q => Nat.gcd (n - p) (n - q))).filter (fun g => 1 < g)).image Nat.minFac; let classKey := fun p : ℕ => if h : (D p).Nonempty then (D p).min' h else n + p + 1; let C := (A.image classKey).card; let Z := (A.filter (fun p => D p = ∅)).card; let H := (A.filter (fun p => Nat.Prime (n - p))).card; let I := ((A.filter (fun p => ¬ Nat.Prime (n - p))).image (fun p => Nat.minFac (n - p))).card; H ≤ Z ∧ C ≤ H + I ∧ (∀ w : ℕ → ℝ, (∀ p ∈ A, 0 ≤ w p ∧ w p ≤ 1) → (∀ r : ℕ, Nat.Prime r → (∑ p ∈ A.filter (fun p => r ∣ (n - p)), w p) ≤ 1) → (∑ p ∈ A, w p) ≤ (C : ℝ))",
+      "plain_statement": {
+        "zh": "对 n ≥ 4 和满足 2p < n 的有限素数集 A，按补数 n−p 与其他补数共享的最小素因子分组。无共享素因子的 Z 个成员各自独立。记总组数为 C，素数补数个数为 H，合数补数的不同最小素因子数为 I。证明 H ≤ Z、C ≤ H + I，且任一满足逐素数容量限制的权重总和至多为 C。",
+        "en": "Let n ≥ 4 and A be a finite set of primes p with 2p < n. Group complements n−p by the smallest prime factor shared with another complement. Give each of the Z unshared members its own group. Let C count groups, H prime complements and I distinct least factors of composite complements. Prove H ≤ Z, C ≤ H + I and a total weight bound of C under the prime capacities below."
+      },
+      "brief": {
+        "zh": "对每个 p，取它与其他成员的补数之间所有大于 1 的最大公因数，各取最小素因子，所得集合为 D(p)。非空时用最小值分组，否则用 n+p+1 单列。权重为 [0,1] 内实数。对每个素数 r，补数被 r 整除的成员总权重至多为 1，重数不计。全体合数补数参与计算 I。",
+        "en": "D(p) collects the least prime factors of all nontrivial gcds between n−p and other complements. Use its minimum if nonempty and the unique key n+p+1 otherwise. Weights lie in [0,1]. For each prime r, candidates with r dividing their complement have total weight at most one, regardless of multiplicity. Compute I over all composite complements."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c92ed47b16f2dfced2e5ce614a81b8a337162df7/research/problems/goldbach/routes/representations/tasks/L-goldbach-dyn-ultrashort-restricted-hit.json",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "representations",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-dyn-gcd-profile-obstruction",
+      "statement": "let A : Finset ℕ := {17, 19, 31}; let H := fun n : ℕ => (A.filter (fun p => Nat.Prime (n - p))).card; let M := fun n : ℕ => (A.filter (fun p => ¬ Nat.Prime (n - p))).image (fun p => Nat.minFac (n - p)); ∀ B : ℕ, ∃ k : ℕ, B ≤ k ∧ (let n := 192 + 210 * k; let m := n + 42; (∀ p ∈ A, ∀ q ∈ A, p ≠ q → Nat.gcd (n - p) (n - q) = Nat.gcd (m - p) (m - q)) ∧ M n = {5, 7} ∧ M m = {5, 7} ∧ H n = 1 ∧ H m = 0)",
+      "plain_statement": {
+        "zh": "固定 A = {17,19,31}。证明存在任意大的自然数 k，使 n = 192 + 210k 与 m = n + 42 在每对不同候选处的补数最大公因数相同，合数补数的最小素因子集合都为 {5,7}，而素数补数个数分别为 1 和 0。",
+        "en": "Fix A = {17,19,31}. Prove that for arbitrarily large natural k, the endpoints n = 192 + 210k and m = n + 42 have equal gcds of complements for every distinct pair of candidates and the same set {5,7} of least prime factors of composite complements, but respectively one and zero prime complements."
+      },
+      "brief": {
+        "zh": "配对记录保留候选标签，排除对角线。最小素因子集合经过去重，未标明所属候选。只比较固定 A 内的表示，对 A 外的表示不作要求。题目要求任意大参数，单个数值例子不足以完成。",
+        "en": "Keep the candidate labels on gcd entries and exclude the diagonal. The set of least factors forgets their multiplicities and owners. Only representations in A count. The problem concerns unbounded parameters, even though the candidate set is fixed."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c92ed47b16f2dfced2e5ce614a81b8a337162df7/research/problems/goldbach/routes/representations/tasks/L-goldbach-dyn-ultrashort-restricted-hit.json",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "representations",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-dyn-sieve-shift-histogram",
+      "statement": "let S := fun (W : Finset ℕ) (a b n t : ℕ) => (W.filter (fun u => Nat.Coprime (u + t) a ∧ Nat.Coprime (Int.natAbs ((n : ℤ) - ((u + t : ℕ) : ℤ))) b)).card; (∀ (W : Finset ℕ) (a b n d : ℕ), 0 < a → 0 < b → a ∣ d → (∀ t : ℕ, S W a b (n + d) (t + d) = S W a b n t) ∧ (∀ L j : ℕ, 0 < L → a ∣ L → b ∣ L → ((Finset.range L).filter (fun t => S W a b n t = j)).card = ((Finset.range L).filter (fun t => S W a b (n + d) t = j)).card)) ∧ S (Finset.Icc 12 24) 6 30030 220 0 = 1 ∧ S (Finset.Icc 12 24) 6 30030 226 0 = 0",
+      "plain_statement": {
+        "zh": "给定有限自然数集 W、正整数 a,b 和自然数 n,t，S(n,t) 计数 W 中使 u+t 与 a 互素且 |n−u−t| 与 b 互素的 u。对 a 的任意非负倍数 d，证明 S(n+d,t+d)=S(n,t)，两端点在每个正公倍数周期上的频数分布相同。另证 W=[12,24]、a=6、b=30030 时，S(220,0)=1 且 S(226,0)=0。",
+        "en": "For finite W in the naturals, positive a,b and natural n,t, let S(n,t) count u in W with u+t coprime to a and |n−u−t| coprime to b. For every nonnegative multiple d of a, prove S(n+d,t+d)=S(n,t) and equal histograms over every positive common period of a and b. For W=[12,24], a=6 and b=30030, also prove S(220,0)=1 and S(226,0)=0."
+      },
+      "brief": {
+        "zh": "每个正公倍数 L 和每个自然数 j 都要比较 0 ≤ t < L 内取值为 j 的平移数。补数差在整数中计算后取绝对值。具体实例取 X=144，对应原位的平方根带。任意平移处只统计互素条件。",
+        "en": "For every positive common multiple L and every natural j compare the number of shifts 0 ≤ t < L with count j. Take the absolute difference in the integers. The example uses the square-root band for X=144 at the origin. Arbitrary shifts count only the two coprimality tests."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c92ed47b16f2dfced2e5ce614a81b8a337162df7/research/problems/goldbach/routes/representations/tasks/L-goldbach-dyn-ultrashort-restricted-hit.json",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "representations",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-dyn-shared-minimum-bound"
+      ],
+      "output": "L-goldbach-dyn-ultrashort-restricted-hit",
+      "explanation": {
+        "zh": "在父题的平方根带上，若逐窗能使偶数的 C 总和严格超过 I 总和，就可保证命中。这个比较尚待估计。",
+        "en": "For the prescribed band, an excess of the sum of C over the sum of I at even endpoints in every window would certify a hit. Such an estimate is still missing."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-dyn-gcd-profile-obstruction"
+      ],
+      "output": "L-goldbach-dyn-ultrashort-restricted-hit",
+      "explanation": {
+        "zh": "检验只凭两两关系和最小素因子集合确定命中的局限。固定 A 的例子不能反驳父题中随 X 增长的窗口结论。",
+        "en": "Test the limits of recovering a hit from pairwise data and the set of least factors. A fixed A cannot refute the growing-window target."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-dyn-sieve-shift-histogram"
+      ],
+      "output": "L-goldbach-dyn-ultrashort-restricted-hit",
+      "explanation": {
+        "zh": "区分整周期分布与指定位置的非空性。这里只是平移筛模型的限制，尚无逐个目标短窗的素数命中结论。",
+        "en": "Separate a complete-period distribution from nonemptiness at a specified position. This concerns a translated sieve model and supplies no prime hit in every target window."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "三题可独立审阅。第一题比较计数界，第二题考察固定候选集，第三题考察平移筛。均为探索性联系。",
+    "en": "The three statements are independent. They concern a counting bound, a fixed candidate set and a translated sieve, each with an exploratory link."
+  }
+}

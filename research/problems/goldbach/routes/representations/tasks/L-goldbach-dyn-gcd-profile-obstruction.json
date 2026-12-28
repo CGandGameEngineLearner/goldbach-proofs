@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-dyn-gcd-profile-obstruction",
+  "statement": "let A : Finset ℕ := {17, 19, 31}; let H := fun n : ℕ => (A.filter (fun p => Nat.Prime (n - p))).card; let M := fun n : ℕ => (A.filter (fun p => ¬ Nat.Prime (n - p))).image (fun p => Nat.minFac (n - p)); ∀ B : ℕ, ∃ k : ℕ, B ≤ k ∧ (let n := 192 + 210 * k; let m := n + 42; (∀ p ∈ A, ∀ q ∈ A, p ≠ q → Nat.gcd (n - p) (n - q) = Nat.gcd (m - p) (m - q)) ∧ M n = {5, 7} ∧ M m = {5, 7} ∧ H n = 1 ∧ H m = 0)",
+  "plain_statement": {
+    "zh": "固定 A = {17,19,31}。证明存在任意大的自然数 k，使 n = 192 + 210k 与 m = n + 42 在每对不同候选处的补数最大公因数相同，合数补数的最小素因子集合都为 {5,7}，而素数补数个数分别为 1 和 0。",
+    "en": "Fix A = {17,19,31}. Prove that for arbitrarily large natural k, the endpoints n = 192 + 210k and m = n + 42 have equal gcds of complements for every distinct pair of candidates and the same set {5,7} of least prime factors of composite complements, but respectively one and zero prime complements."
+  },
+  "brief": {
+    "zh": "配对记录保留候选标签，排除对角线。最小素因子集合经过去重，未标明所属候选。只比较固定 A 内的表示，对 A 外的表示不作要求。题目要求任意大参数，单个数值例子不足以完成。",
+    "en": "Keep the candidate labels on gcd entries and exclude the diagonal. The set of least factors forgets their multiplicities and owners. Only representations in A count. The problem concerns unbounded parameters, even though the candidate set is fixed."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c92ed47b16f2dfced2e5ce614a81b8a337162df7/research/problems/goldbach/routes/representations/tasks/L-goldbach-dyn-ultrashort-restricted-hit.json",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "role": "lemma"
+}
