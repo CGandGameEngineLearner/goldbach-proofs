@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-gn45-ladder-cubic-bound",
+  "statement": "∀ (a : ℕ) (H Z : ℕ → ℕ), Z 0 = 1 → Z 1 = a → (∀ i : ℕ, Z (i+2) = a * Z (i+1) + H ((i+2)/2) * Z i) → ∀ k : ℕ, 1 ≤ k → 27 * 16^k * a^(2*k) * (∏ j ∈ Finset.Icc 1 k, H j)^2 ≤ 128 * Z (2*k)^3",
+  "plain_statement": {
+    "zh": "彩色梯形板的三次下界。对任意非负整数 a 和序列 H、Z（下标和值均为非负整数），设 Z(0)=1，Z(1)=a，且对每个 i≥0 有 Z(i+2)=a Z(i+1)+H(⌊(i+2)/2⌋) Z(i)。证明对每个整数 k≥1，27·16^k·a^(2k)·(∏_{j=1}^k H(j))² ≤ 128·Z(2k)³。允许零权重。",
+    "en": "Cubic lower bound for a colored ladder. Let a be a nonnegative integer and let H and Z be sequences of nonnegative integers indexed from zero. Suppose Z(0)=1, Z(1)=a and Z(i+2)=a Z(i+1)+H(⌊(i+2)/2⌋) Z(i) for every i≥0. Prove 27·16^k·a^(2k)·(∏_{j=1}^k H(j))² ≤ 128·Z(2k)³ for every integer k≥1. Weights may vanish."
+  },
+  "brief": {
+    "zh": "研究 GN45 中相邻两步共用一个权重的递推。H(0) 不受约束。该下界只处理铺法计数，GN45 仍需比较中心和偏移处的素数对数。",
+    "en": "Study the GN45 recurrence in which two consecutive steps share a weight. H(0) is unrestricted. This bound addresses the tiling count only. GN45 still requires comparing central and shifted prime-pair counts."
+  },
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-gn45-colored-ladder-free-energy",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "track": "representations",
+  "role": "lemma",
+  "module": "Conjectures.Goldbach.Gn45LadderCubicBound",
+  "file": "lean/Conjectures/Goldbach/Gn45LadderCubicBound.lean"
+}

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "c92ed47b16f2dfced2e5ce614a81b8a337162df7",
+  "request_id": "goldbach-gn45-ladder-prime-count-v1",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "在不假设任何平均误差估计的情形下，为研究台 L-goldbach-gn45-colored-ladder-free-energy 的成功中心总数给出显式下界。",
+    "en": "Seek an explicit lower bound on the total number of successful centers for L-goldbach-gn45-colored-ladder-free-energy without assuming any average error estimate."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-gn45-ladder-prime-count",
+      "statement": "by\n  classical\n  exact\n    ∀ X : ℕ, Even X →\n      ((Finset.Ico 3 (X/2)).filter Nat.Prime).card ≤\n      8 * (((Finset.range X).filter (fun n => 65536 ≤ n ∧ Even n ∧ (\n        let P := (Finset.Ico 3 n).filter Nat.Prime\n        let k := Nat.log 2 n + 1\n        let R := fun m : ℕ => (P.filter (fun p => m-p ∈ P)).card\n        let H := fun j : ℕ => R (n+6*j) * R (n-6*j)\n        ∀ Z : ℕ → ℕ, Z 0 = 1 → Z 1 = R n →\n          (∀ i : ℕ, Z (i+2) = R n * Z (i+1) + H ((i+2)/2) * Z i) →\n          2^k * (∏ j ∈ Finset.Icc 1 k, H j) < Z (2*k)))).card +\n        65536 + 12 * (Nat.log 2 X + 1)^2)",
+      "plain_statement": {
+        "zh": "彩色梯形板成功偶数的计数下界。令 G(X) 为 [65536,X) 内满足 GN45 严格增益的偶数个数，Q(X) 为 [3,X/2) 内的素数个数。对每个非负偶数 X，证明 Q(X)≤8·(G(X)+65536+12·(⌊log₂ X⌋+1)²)，其中整数对数按 Lean 的 Nat.log 2 X 计算，在 X=0 时为 0。",
+        "en": "A lower bound on the number of successful colored-ladder centers. Let G(X) count even n in [65536,X) with GN45 strict gain and let Q(X) count primes in [3,X/2). Prove Q(X)≤8·(G(X)+65536+12·(⌊log₂ X⌋+1)²) for every nonnegative even X, with the integer logarithm at zero defined as 0."
+      },
+      "brief": {
+        "zh": "成功的含义如下。令 P 是 [3,n) 内的素数集，R(t) 是 P 中和为 t 的有序素数对数，k=⌊log₂ n⌋+1，H(j)=R(n+6j)R(n−6j)。若非负整数序列 Z 满足 Z(0)=1、Z(1)=R(n) 和每个 i≥0 处的 Z(i+2)=R(n)Z(i+1)+H(⌊(i+2)/2⌋)Z(i)，则要求 2^k∏_{j=1}^k H(j)<Z(2k)。",
+        "en": "For success, take the primes P in [3,n), let R(t) count ordered pairs from P with sum t, k=⌊log₂ n⌋+1 and H(j)=R(n+6j)R(n−6j). Every sequence Z of nonnegative integers with Z(0)=1, Z(1)=R(n) and Z(i+2)=R(n)Z(i+1)+H(⌊(i+2)/2⌋)Z(i) for all i≥0 must satisfy 2^k∏_{j=1}^k H(j)<Z(2k)."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-gn45-colored-ladder-free-energy",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "representations"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-gn45-ladder-prime-count"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "成功偶数均有素数分拆。总数下界无法推出任一指定偶数通过检验或存在素数分拆。",
+        "en": "Successful even centers admit prime representations. A lower bound on their total number does not prove strict gain or representability at a prescribed even integer."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "研究台原题提供每个中心的计数和递推定义。这里按中心计数，两个统计区间都不含右端点。该目标不依赖条件均方估计。",
+    "en": "The linked task supplies the count and recurrence for each center. This target counts centers and excludes the upper endpoint in both intervals. It is independent of the conditional mean-square estimate."
+  }
+}
