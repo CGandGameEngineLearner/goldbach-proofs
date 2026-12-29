@@ -21595,6 +21595,29 @@
       "route_source": "frontier-moment-antispike"
     },
     {
+      "id": "L-goldbach-global-reflection-test-barrier",
+      "statement": "let w := fun k : ℕ => if k.Prime then Real.log (k:ℝ) else 0\n  ∀ (ι : Type) (S : ι → Finset ℕ) (a : ι → ℕ → ℂ) (L : ι → ℝ),\n    (∀ j, 0 < L j) →\n    (∀ F : Finset ι, 4 * (∑ j ∈ F, Real.exp (-L j)) < 1) →\n    ∃ (T : ℕ → ℕ) (b : ℕ → ℝ),\n      T 0 = 8 ∧ (∀ j, T (j+1) = 4 * (T j).factorial) ∧\n      (∀ j, 4 ∣ T j ∧ 8+j ≤ T j) ∧\n      (∀ k, b k = 0 ∨ b k = w k ∨ b k = 2*w k) ∧\n      (∀ k, b k ≠ w k → ∃ t r : ℕ, k.Prime ∧ r.Prime ∧ k+r=T t) ∧\n      (∀ j p r : ℕ, p+r=T j → b p*b r=0) ∧\n      ∀ j, ‖∑ k ∈ S j, ((b k - w k:ℝ):ℂ) * a j k‖^2 ≤\n        8 * L j * ∑ k ∈ S j, ‖(w k:ℂ) * a j k‖^2",
+      "plain_statement": {
+        "zh": "设 w 为真素数对数权。对预先指定的复值线性测试族，测试 j 支于有限集 Sⱼ，且每个有限子族 F 满足 4∑_{j∈F}exp(−Lⱼ)<1，Lⱼ>0。求同一组 b∈{0,w,2w}，仅在参与 T₀=8、Tⱼ₊₁=4(Tⱼ!) 的素数对处改变权重，使所有 Tⱼ 的加权表示数为零，并使每项测试的改变量模方至多为 8Lⱼ∑_{k∈Sⱼ}|w(k)aⱼ(k)|²。",
+        "en": "Let w be the prime-log weight. For any preassigned family of complex linear tests on finite sets Sⱼ with Lⱼ>0 and 4∑_{j∈F} exp(−Lⱼ)<1 on every finite subfamily F, find one b taking 0, w or 2w at each input. Change weights only at primes in representations of T₀=8, Tⱼ₊₁=4(Tⱼ!). Require zero weighted representations for every Tⱼ and squared test errors at most 8Lⱼ∑_{k∈Sⱼ}|w(k)aⱼ(k)|²."
+      },
+      "brief": {
+        "zh": "区分单个目标的配对扰动与所有尺度共用的权重。测试可同时包括区间、剩余类和特征加权短和，误差按测试自身的平方和计。考察这些一阶估计是否足以恢复单点。只讨论加权模型，不声称存在真实的哥德巴赫反例。",
+        "en": "Test the limits of passing from first-order estimates to pointwise positivity. Unlike a construction at one target, demand one sequence over all scales and infinitely many prescribed misses, with a separate quadratic budget for each test. This is a weighted obstruction only. It gives no counterexample for the actual primes."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/04bd4e0520bb1e3cd072d2aa42c105ffa189548e/lean/Conjectures/Goldbach/AlpogeRoutePairedCharacterDiscrepancyBarrier.lean",
+      "track": "frontier-moment-antispike",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "assumptions": [],
+      "module": "Conjectures.Goldbach.GlobalReflectionTestBarrier",
+      "file": "lean/Conjectures/Goldbach/GlobalReflectionTestBarrier.lean",
+      "route_source": "frontier-moment-antispike"
+    },
+    {
       "id": "L-goldbach-li-liu-deep-fourth-moment",
       "statement": "by\n  classical\n  exact ∀ Θ : ℝ, 1 / 2 ≤ Θ → Θ < 11 / 12 →\n    (∀ (Q : ℕ) [NeZero Q] (χ : DirichletCharacter ℂ Q) (z : ℂ), χ.IsPrimitive → 0 < z.re → z.re < 1 → DirichletCharacter.LFunction χ z = 0 → z.re ≤ Θ) →\n    ∃ w : ℝ → ℝ,\n      (∀ j : ℕ, ContDiff ℝ j w) ∧\n      (∀ u : ℝ, 0 ≤ w u ∧ w u ≤ 1) ∧\n      (∀ u : ℝ, w u ≠ 0 → 0 < u ∧ u < 1) ∧\n      (∀ u : ℝ, 1 / 8 ≤ u → u ≤ 7 / 8 → w u = 1) ∧\n      (∃ C₀ C₁ : ℝ, 0 < C₀ ∧ 0 < C₁ ∧ ∀ j : ℕ, ∀ v : ℝ, |iteratedDeriv j (fun t : ℝ => w (Real.exp t)) v| ≤ C₀ * C₁ ^ j * ((Nat.factorial j : ℝ) ^ 2)) ∧\n      ∃ κ : ℝ, 4 / 9 < κ ∧ κ < 9 / 20 ∧ ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, ∀ X : ℕ, X₀ ≤ X →\n        let arcs : Set ℝ := {t : ℝ | ∃ q a : ℕ, 1 ≤ q ∧ (q : ℝ) ≤ (X : ℝ) ^ κ ∧ a < q ∧ Nat.Coprime a q ∧ |t - (a : ℝ) / (q : ℝ)| ≤ (X : ℝ) ^ κ / ((q : ℝ) * (X : ℝ))}\n        intervalIntegral (fun t : ℝ => arcsᶜ.indicator (fun u : ℝ => ‖(∑ p ∈ (Finset.Icc 1 X).filter Nat.Prime, ((Real.log (p : ℝ) : ℂ) * (w ((p : ℝ) / (X : ℝ)) : ℂ) * Complex.exp (((2 * Real.pi * (p : ℝ) * u : ℝ) : ℂ) * Complex.I)))‖ ^ 4) t) 0 1 MeasureTheory.volume ≤ C * (X : ℝ) ^ (5 / 2) * (Real.log (X : ℝ)) ^ 100",
       "plain_statement": {
