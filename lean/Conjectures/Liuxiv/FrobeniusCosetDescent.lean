@@ -6,8 +6,34 @@ import Mathlib.GroupTheory.QuotientGroup.Defs
 
 Jihao Liu, liuxiv:2612.0205v1, proof of Theorem 3.1, pp. 9–10.
 In v2 this is the choice of a Frobenius lift in Set-up 2.1(5), pp. 8–9,
-used by Proposition 2.5, pp. 15–16. Here `W` models the local group:
-normality of inertia in the global Weil group is not required.
+used by Proposition 2.5, pp. 15–16. Here `W` models the local group.
+Inertia need only be normal in this local group.
+
+## Declarations
+
+The entry point is `Conjectures.Liuxiv.FrobeniusCosetDescent`. In the namespace
+`Liuxiv.FrobeniusCosetDescent`, `descend` gives the data over the quotient
+and `transfer` acts on the twisted conjugacy classes of a quotient fibre.
+
+## Alignment
+
+* `existsUnique_descend_iff` characterizes the obstruction to descent.
+  The two actions are trivial on inertia in both directions. Triviality
+  of the cocycle there is a conclusion in the forward direction.
+* `lift_independence` identifies the actions, cocycle and full map on a fibre.
+* `transfer_lift` computes the image using any lift. `transfer_well_defined`
+  allows the lift and the representative to vary simultaneously.
+
+## Checks
+
+The quotient construction uses no section, commutativity or finiteness.
+One can test different lifts in a direct product with the kernel of the
+first projection. The second projection into a nontrivial abelian factor
+instead gives a cocycle for trivial actions that cannot descend.
+
+From the Lean project root, use `lake build Conjectures.Liuxiv.FrobeniusCosetDescent`
+to build the module and `lake env leanchecker -v Conjectures.Liuxiv.FrobeniusCosetDescent`
+to replay it independently.
 -/
 
 namespace Liuxiv.FrobeniusCosetDescent
