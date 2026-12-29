@@ -1,0 +1,10 @@
+{
+  "kind": "proposal",
+  "id": "T000013",
+  "module": "JointEigenfunctionalDescent",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，第 6 页 §2，定理 2.1 证明中 Verification of (2) 的常数 triality 情形，使用定理 12.9 与 8.4 的段落。",
+  "goal": "把第 6 页由特征泛函检测指定广义特征分量的论证独立形式化。经换层映射后，证明非零配对一定来自指定标签，得到目标层非零的同时广义特征向量，不预设某个特征向量在平均下仍非零。",
+  "dependencies": [],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 下新增 JointEigenfunctionalDescent.lean 或同名目录并给出统一导入路径。使用 Liuxiv.JointEigenfunctionalDescent 命名空间。只需项目锁定的 Mathlib。\n\n1. 对域 k、k 向量空间 V、W、任意指标类型 I 和线性算子族 T : I → Module.End k V，定义标签 χ : I → k 的联合广义特征条件。对每个 i 允许分别存在正整数 n 使 (T i - χ i • 1)^n 消去所给向量。不得把每个算子只作用一次或统一指数作为假设。\n2. 设 ℓ : V →ₗ[k] k 满足 ∀ i x, ℓ (T i x) = λ i * ℓ x。证明 χ ≠ λ 时上述联合广义特征向量被 ℓ 消去。证明可通过一个区分两标签的算子，给出其差算子幂作用后配对的精确公式。\n3. 给定目标层算子族 S : I → Module.End k W 与换层线性映射 A : V →ₗ[k] W，假设 ∀ i x, A (T i x) = S i (A x)。证明联合广义特征条件在 A 下保持。给定目标层 λ 特征泛函 ℓ : W →ₗ[k] k、任意有限和 ∑ j ∈ s, x j，其中每项属于标签 χ j 的联合广义特征空间。证明若 ℓ (A (∑ j ∈ s, x j)) ≠ 0，则存在 j ∈ s 满足 χ j = λ、ℓ (A (x j)) ≠ 0、A (x j) ≠ 0，且 A (x j) 满足目标层 λ 的联合广义特征条件。\n4. 只导入该公共模块即能使用上述结论。不得假设 A 单射、某个分量的像非零、算子半单或标签两两不同。禁止占位证明、新公理与改动原有文件。\n\n本任务只证明换层及分量检测的线性代数步骤。具体 excursion 算子、换层相容性、分解的构造和非零迹配对仍需在下游单独证明。"
+}
