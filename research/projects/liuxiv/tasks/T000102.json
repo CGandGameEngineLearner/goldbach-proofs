@@ -1,0 +1,22 @@
+{
+  "kind": "proposal",
+  "id": "T000102",
+  "source": "https://jihaoliu.org/abs/2612.0205v2/",
+  "location": "2612.0205v2，第 387–388 页，命题 25.2 第 7 步，尤其是式 (25.8) 延拓后至命题证毕的线性代数推论。",
+  "module": "JointNilpotentKernel",
+  "goal": "在任意域的有限维空间上，证明任意指标的交换算子族在非零稳定子空间上逐点幂零时有非零共同核，并由指定联合广义标签或同标签非零左特征泛函提取联合特征向量。",
+  "dependencies": [
+    "T000036"
+  ],
+  "acceptance": "只新增 lean/Conjectures/Liuxiv/JointNilpotentKernel.lean，使用命名空间 Liuxiv.JointNilpotentKernel。用 import Conjectures.Liuxiv.JointFitting 复用 T000036。统一入口 import Conjectures.Liuxiv.JointNilpotentKernel。按签名证明三条定理。1. 对任意指标族、非零不变子空间及逐算子逐向量的幂零条件构造公共非零核向量。2. 从一个非零联合广义特征向量得到指定标签的非零联合特征向量，不能假设同时对角化、指标有限或代数闭。3. 用已合入的同时投影与配对保持性由左特征泛函的一个非零值推出相同标签的非零联合特征向量，不声称输出向量配对非零。以仅导入该模块的独立文件验证空族、无限族、真子空间及二阶 Jordan 块的配对边界，检查三项声明和公理依赖。按锁定版本和严格选项编译及回放。不修改历史文件，不引入占位证明或额外公理。",
+  "plan": {
+    "paper_analysis": "由命题 2.4、2.5 和式 (25.11) 将定理 1.2 的全部好位点同步匹配归约至 1.3。命题 3.8 与 25.6 需要所有有限可分扩张上的单连通出现性。例外群及 D4 三重性分支需 25.5，命题 25.2 第 7 步在有限维尖点空间用 (25.8) 和加权配对获得非零标签，再取共同核。T000013 检测已给分量，T000036 的投影保留配对，T000055 是有限指标过滤。本项用极小维稳定子空间处理无限族。具体 excursion 算子的连续性、尖点空间、配对非零及辅助去层不在本项范围。 历史模块 JointWeightCentralizer 需要代数闭域和逐算子半单性，不能直接处理这里的幂零情形。此公共核步骤也用于 v2 第 10 页设定 2.1(9)。",
+    "paper_estimate": "按 v2 正文至第391页的行首编号题头去重约164项，34份结构化计划的中位数为300行。假设每项5至30个该等规模模块，约24.6万至147.6万行。标题抽取误差、基础设施与外部定理使实际成本可能超出该区间。 本项已按锁定版本试编，原型 108 行。以热缓存和单模块顺序回放计，上游与原型分开回放各约 2–3 分钟，预算预留准备时间。",
+    "statement": "namespace Liuxiv.JointNilpotentKernel\nopen Module LinearMap\nvariable {k V I : Type*} [Field k] [AddCommGroup V] [Module k V]\nvariable [FiniteDimensional k V]\n\ntheorem exists_common_kernel (A : I → Module.End k V)\n    (hc : ∀ i j, Commute (A i) (A j)) (U : Submodule k V) (hne : U ≠ ⊥)\n    (hs : ∀ i x, x ∈ U → A i x ∈ U)\n    (hn : ∀ i x, x ∈ U → ∃ n : ℕ, (A i ^ n) x = 0) :\n    ∃ x ∈ U, x ≠ 0 ∧ ∀ i, A i x = 0\n\ntheorem exists_joint_eigenvector (T : I → Module.End k V)\n    (hc : ∀ i j, Commute (T i) (T j)) (μ : I → k) (x : V) (hx : x ≠ 0)\n    (h : ∀ i, ∃ n : ℕ, ((T i - μ i • 1) ^ n) x = 0) :\n    ∃ y : V, y ≠ 0 ∧ ∀ i, T i y = μ i • y\n\ntheorem exists_joint_of_pairing (T : I → Module.End k V)\n    (hc : ∀ i j, Commute (T i) (T j)) (μ : I → k) (ℓ : V →ₗ[k] k)\n    (hℓ : ∀ i x, ℓ (T i x) = μ i * ℓ x) (x : V) (hx : ℓ x ≠ 0) :\n    ∃ y : V, y ≠ 0 ∧ ∀ i, T i y = μ i • y\n\nend Liuxiv.JointNilpotentKernel",
+    "lean_lines": 140,
+    "files": 1,
+    "modules": 2,
+    "compile_minutes": 15,
+    "replay_minutes": 20
+  }
+}
