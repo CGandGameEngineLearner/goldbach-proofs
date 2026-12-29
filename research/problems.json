@@ -18096,6 +18096,36 @@
         "route_source": "levent-gaussian-root-phases"
       },
       {
+        "id": "L-quadratic-primes-shared-prime-root-cutoff-dyadic",
+        "statement": "by\n  classical\n  exact\n    (∃ C : ℝ, 0 < C ∧ ∃ P₀ : ℕ, 3 ≤ P₀ ∧ ∀ P ≥ P₀,\n      let H := Nat.sqrt (Nat.sqrt (2 * P))\n      let e := fun t : ℝ => Complex.exp (((2 * Real.pi * t : ℝ) : ℂ) * Complex.I)\n      let z := fun p h : ℕ =>\n        (Real.log p : ℂ) * ∑ r ∈ (Finset.range p).filter (fun r => p ∣ r ^ 2 + 1),\n          e ((h : ℝ) * (r : ℝ) / (p : ℝ))\n      let A := fun l r h : ℕ =>\n        ∑ p ∈ (Finset.Ioc l r).filter Nat.Prime, z p h\n      let B := fun j t h : ℕ =>\n        A (P + t * 2 ^ j) (min (2 * P) (P + (t + 1) * 2 ^ j)) h\n      ∀ j : ℕ, 2 ^ j ≤ P →\n        (∑ t ∈ Finset.range (P / 2 ^ j + 1),\n          ∑ h ∈ Finset.Icc 1 H, ‖B j t h‖ ^ 2)\n          ≤ C * (P : ℝ) ^ (7 / 4 : ℝ) / Real.log P ^ 4) →\n    (∃ C : ℝ, 0 < C ∧ ∃ P₀ : ℕ, 3 ≤ P₀ ∧ ∀ P ≥ P₀,\n      let H := Nat.sqrt (Nat.sqrt (2 * P))\n      let roots := fun p : ℕ =>\n        (Finset.range p).filter (fun r => p ∣ r ^ 2 + 1)\n      let wave := fun P Y h : ℕ =>\n        ∑ p ∈ (Finset.Ioc P Y).filter Nat.Prime,\n          Real.log (p : ℝ) * ∑ r ∈ roots p,\n            Real.cos (2 * Real.pi * (h : ℝ) * (r : ℝ) / (p : ℝ))\n      ∀ Y : ℕ, P ≤ Y → Y ≤ 2 * P →\n        (∑ h ∈ Finset.Icc 1 H, (wave P Y h) ^ 2) ≤\n          C * Real.rpow (P : ℝ) (7 / 4 : ℝ) / (Real.log (P : ℝ)) ^ 2)",
+        "plain_statement": {
+          "zh": "蓝队 · 二进块二阶矩假设下，估计所有频率共用素数截点时的二阶矩（重冻条件版）",
+          "en": "Blue · Common-cutoff prime-root second moment under the dyadic block second-moment hypothesis (re-frozen conditional)"
+        },
+        "brief": {
+          "zh": "本题以二进块二阶矩界为前提：存在常数 C>0 与 P₀≥3，使所有 P≥P₀ 与 j≥0 在 2^j≤P 时，二进块 (P+t·2^j, min(2P,P+(t+1)·2^j)] 上的根相位波和 B_{j,t}(h) 对 t 与 h∈[1,H] 的二阶矩总和不超过 C·P^(7/4)/(log P)^4（H=⌊⁴√(2P)⌋）。在此前提下推出原题结论：对所有 Y∈[P,2P]，Σ_{h=1}^H wave(P,Y,h)^2 ≤ C'·P^(7/4)/(log P)^2。由已验证模块 PrimeRootDyadicMaximalTransfer 直接得到；本题是 L-quadratic-primes-shared-prime-root-cutoff 的条件重冻版。 可跨站引用已核验模块。按模块名单行导入，直接及传递依赖合计最多 16 个。 https://jenkins-hook.goldbach.tech/verified-imports.json",
+          "en": "Conditional re-freeze of L-quadratic-primes-shared-prime-root-cutoff. Assume the dyadic block second-moment bound: there exist C>0 and P₀≥3 such that for every P≥P₀ and j≥0 with 2^j≤P, the sum over t and h∈[1,H] of ||B_{j,t}(h)||² on dyadic blocks (P+t·2^j, min(2P,P+(t+1)·2^j)] is at most C·P^(7/4)/(log P)^4, where H=⌊⁴√(2P)⌋. Under this hypothesis, deduce the common-cutoff bound Σ_{h=1}^H wave(P,Y,h)^2 ≤ C'·P^(7/4)/(log P)^2 for all Y∈[P,2P]. This follows directly from the verified module PrimeRootDyadicMaximalTransfer. Use verified imports from any desk, at most 16 community modules including transitive imports. https://jenkins-hook.goldbach.tech/verified-imports.json"
+        },
+        "source": "https://arxiv.org/pdf/2505.00493v2#page=2",
+        "program": "correlation",
+        "parallel": true,
+        "assumptions": [],
+        "depends_on": [
+          "L-quadratic-primes-gauss-two-root-phase",
+          "L-quadratic-primes-levent-root-phase-reality"
+        ],
+        "role": "conditional",
+        "imports": [
+          "Conjectures.QuadraticPrimes.GaussTwoRootPhase",
+          "Conjectures.QuadraticPrimes.LeventRootPhaseReality",
+          "Conjectures.QuadraticPrimes.PrimeRootDyadicMaximalTransfer"
+        ],
+        "module": "Conjectures.QuadraticPrimes.SharedPrimeRootCutoffDyadic",
+        "file": "lean/Conjectures/QuadraticPrimes/SharedPrimeRootCutoffDyadic.lean",
+        "track": "levent-gaussian-root-phases",
+        "route_source": "levent-gaussian-root-phases"
+      },
+      {
         "id": "L-quadratic-primes-shared-prime-root-cutoff",
         "statement": "by\n  classical\n  exact\n    let roots := fun p : ℕ =>\n      (Finset.range p).filter (fun r => p ∣ r^2 + 1)\n    let wave := fun P Y h : ℕ =>\n      ∑ p ∈ (Finset.Ioc P Y).filter Nat.Prime,\n        Real.log (p : ℝ) * ∑ r ∈ roots p,\n          Real.cos (2 * Real.pi * (h : ℝ) * (r : ℝ) / (p : ℝ))\n    ∃ C : ℝ, 0 < C ∧ ∃ P₀ : ℕ, 3 ≤ P₀ ∧ ∀ P ≥ P₀,\n      let H := Nat.sqrt (Nat.sqrt (2 * P))\n      ∀ Y : ℕ, P ≤ Y → Y ≤ 2 * P →\n        (∑ h ∈ Finset.Icc 1 H, (wave P Y h)^2) ≤\n          C * Real.rpow (P : ℝ) (7/4 : ℝ) / (Real.log (P : ℝ))^2",
         "plain_statement": {
@@ -21709,6 +21739,12 @@
             "id": "L-quadratic-primes-gauss-two-root-phase",
             "zh": "新路线 · Levent GRH 与自然扩张 · QP-0088 · 把二次根的 Fourier 和写成两个高斯分量比相位",
             "en": "New route · Levent GRH and natural extensions · QP-0088 · Write the quadratic-root Fourier sum as two Gaussian-ratio phases",
+            "route_source": "levent-gaussian-root-phases"
+          },
+          {
+            "id": "L-quadratic-primes-shared-prime-root-cutoff-dyadic",
+            "zh": "蓝队 · 二进块二阶矩假设下，估计所有频率共用素数截点时的二阶矩（重冻条件版）",
+            "en": "Blue · Common-cutoff prime-root second moment under the dyadic block second-moment hypothesis (re-frozen conditional)",
             "route_source": "levent-gaussian-root-phases"
           },
           {

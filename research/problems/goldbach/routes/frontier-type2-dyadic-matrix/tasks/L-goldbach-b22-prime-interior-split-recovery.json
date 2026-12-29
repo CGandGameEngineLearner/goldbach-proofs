@@ -18,5 +18,8 @@
   "assumptions": [],
   "role": "lemma",
   "challenge_only": true,
-  "claims_closed": true
+  "claims_closed": true,
+  "imports": [
+    "Conjectures.Goldbach.B22MoebiusLogSavingInput"
+  ]
 }
