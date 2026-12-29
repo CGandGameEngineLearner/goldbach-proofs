@@ -1,0 +1,10 @@
+{
+  "kind": "proposal",
+  "id": "T000032",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，第 9 页 §3 定理 3.1 证明的 Weil identities and good places 中的正次幂判据，以及第 10 页 Cosets and normalization 中对可交换乘积的应用。",
+  "module": "SemisimplePowerCriterion",
+  "goal": "证明特征零域上有限维可逆线性算子的半单性可以由任一指定正次幂检验。将判据用于 Frobenius 陪集计算中出现的可交换乘积分解，并给出不可逆时的反例。",
+  "dependencies": [],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 根目录新增 SemisimplePowerCriterion.lean，单行入口为 import Conjectures.Liuxiv.SemisimplePowerCriterion。使用 Liuxiv.SemisimplePowerCriterion 命名空间和项目锁定的 Mathlib。\n\n取任意 (K V : Type*) [Field K] [CharZero K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]，以 Module.End K V 表示线性自同态，以 Mathlib 的 Module.End.IsSemisimple 表示半单性。不得额外假设 K 代数闭、存在指定的特征基或 V 非零。\n\n1. 证明 isSemisimple_pow_iff。对任意 T : Module.End K V、hT : IsUnit T、m : ℕ、hm : 0 < m，证明 (T ^ m).IsSemisimple ↔ T.IsSemisimple。反向恢复 T 的半单性时，不得把 T 的最小多项式无重根、T 可对角化或具有半单分解等同义结论作为输入。\n2. 证明 isSemisimple_of_pow_eq_mul。对同一 T、hT、m、hm，若 T ^ m = A * B，其中 A、B : Module.End K V 分别半单且 Commute A B，则 T 半单。仅要求 A 与 B 交换，不要求先给出 T 与任一因子的交换性。这是第 10 页中两个因子的线性表示步骤。\n3. 给出实质性边界检验。在 ℚ × ℚ 上显式构造非零线性算子 N，例如 (x,y) ↦ (y,0)，证明 N ^ 2 = 0、(N ^ 2).IsSemisimple 和 ¬ N.IsSemisimple，展示删去可逆性会使判据失效。\n4. 独立使用方仅导入该模块即可检查上述结论与公理依赖。禁止占位证明、未授权公理和改动已有 Lean 文件。\n\n本任务只处理线性表示中的幂次判据与可交换乘积。第 10 页的群论幂公式和中心化由 T000020 处理，此处不导入或重定义其接口。代数群的忠实表示、半单性在代数同态下的保持及 Jordan 分解的函子性留给后续任务。"
+}
