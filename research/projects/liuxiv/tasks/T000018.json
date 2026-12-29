@@ -1,0 +1,10 @@
+{
+  "kind": "proposal",
+  "id": "T000018",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，第 13 页 §3 定理 3.2 证明，R(t) 的整性与 R(1) 的单射性之后，选取 n 个独立求值并定义 det A(t) 在零点的有限消失阶 d 的段落。另见第 8 页 §2 定理 2.1 证明对这一方阵的使用。",
+  "module": "TaylorEvaluationMinor",
+  "goal": "从 t = 1 处分离向量的任意求值族中选出一个满秩方阵。对逐项为整函数的族证明同一组求值的零点 Taylor 方阵行列式在 t = 1 求和等于该非零子式，因而在零点的消失阶有限。为 T000011 的截断阶提供依据。",
+  "dependencies": [],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 根目录新增 TaylorEvaluationMinor.lean，命名空间 Liuxiv.TaylorEvaluationMinor，单行导入 import Conjectures.Liuxiv.TaylorEvaluationMinor。只依赖锁定的 Mathlib。\n\n1. 用 ι 标记 W 的一组基，取 [Fintype ι] [DecidableEq ι]。任意类型 α 标记全部可用的求值点。先证明 exists_evaluation_minor：对域 K 和 M : Matrix α ι K，若 Function.Injective M.mulVec，则存在 σ : ι ↪ α 使 (M.submatrix σ id).det ≠ 0。不得假定 α 有限或预先给出独立的求值子族，也不得排除 ι 为空的情形。\n\n2. 定义 taylorAtZero (f : ℂ → ℂ) : PowerSeries ℂ，其第 n 项为 (n! : ℂ)⁻¹ * iteratedDeriv n f 0。对整函数 f 证明 hasSum_taylorAtZero：其系数族的 HasSum 为 f 1。再证明 hasSum_det：若 S : Matrix ι ι (PowerSeries ℂ) 和 M : Matrix ι ι ℂ 满足对每个 i,j 有 HasSum (fun n => PowerSeries.coeff n (S i j)) (M i j)，则 HasSum (fun n => PowerSeries.coeff n S.det) M.det。不得使用对任意形式幂级数无条件在 1 处求值的环同态。\n\n3. 取 R : ℂ → Matrix α ι ℂ，假设 ∀ a j, Differentiable ℂ (fun z => R z a j)，以及 Function.Injective (R 1).mulVec。定义 taylorMinor R σ 的 (i,j) 项为 taylorAtZero (fun z => R z (σ i) j)。证明 exists_taylor_minor：存在同一个 σ : ι ↪ α 及 d : ℕ，使 (R 1).submatrix σ id 的行列式非零，(taylorMinor R σ).det 的系数族求和到该行列式，并有 (taylorMinor R σ).det.order = ↑d。不得把行列式非零、有限阶或 R 0 的单射性列为前提。\n\n4. 独立文件只导入本模块，核对类型和公理，测试一维 R(z) = [z] 的情形，确认行列式消失阶为 1。禁止占位证明、新公理或改动历史文件。\n\n本任务在选定基后以 R 的矩阵为输入。第 13 页对整性和单射性的解析论证，以及 T000011 已覆盖的截断核与商模分解，均不在本题内。两模块通过标准 Matrix 与 PowerSeries 类型衔接，无须互相导入。T000038 处理交换差分算子的系数递推，同一页的求值点选择与有限消失阶问题独立于这一归纳。"
+}
