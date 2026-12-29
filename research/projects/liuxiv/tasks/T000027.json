@@ -1,0 +1,12 @@
+{
+  "kind": "proposal",
+  "id": "T000027",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv 2612.0205v1，第 10 页 §3，定理 3.1 证明中 Cosets and normalization 段开头。余循环与交织恒等式见第 9 页。",
+  "module": "FrobeniusCosetDescent",
+  "goal": "把好位点处 Frobenius 提升的无关性形式化。在惯性群对两侧的作用都平凡时，刻画 Weil 余循环数据唯一下降到商群的充要条件，构造与提升及代表元选择无关的扭共轭类转移。",
+  "dependencies": [
+    "T000020"
+  ],
+  "acceptance": "新增 lean/Conjectures/Liuxiv/FrobeniusCosetDescent.lean 或同名目录及统一入口。按 module_index 导入 T000020 的 LGroupHomomorphism，复用其 WeilCocycleData、TwistedConj、twistedConj_equivalence、cosetMap 和 cosetMap_twistedConj。命名空间为 Liuxiv.FrobeniusCosetDescent。\n\n固定任意群 G、H、W，作用 σ : W →* MulAut G、τ : W →* MulAut H，数据 d : WeilCocycleData σ τ，正规子群 I : Subgroup W，商映射 π : W →* W ⧸ I。假设 I ≤ σ.ker 和 I ≤ τ.ker，用 QuotientGroup.lift 得到商群作用 σ̄、τ̄。无需交换性、有限性、商群循环性或群同态截面。\n\n1. 证明 existsUnique_descend_iff。存在唯一 e : WeilCocycleData σ̄ τ̄ 满足 e.f = d.f 且 ∀ w, e.a (π w) = d.a w，当且仅当 ∀ i ∈ I, d.a i = 1。右侧条件只在构造方向作为假设。给出 descend 构造及其在提升上的取值公式。\n2. 在余循环于 I 上平凡的条件下，证明 lift_independence。对任意 w、v，若 π w = π v，则 σ w = σ v、τ w = τ v、d.a w = d.a v 且 cosetMap d w = cosetMap d v。\n3. 对任意 q : W ⧸ I，用 T000020 的扭共轭等价关系构造源、目标两个商集以及二者间的映射 transfer。证明 transfer_lift，对任意满足 π w = q 的提升和任意 t : G，源类 [t] 映到目标类 [d.f t * d.a w]。证明 transfer_well_defined，若 π w = π v 且 TwistedConj σ w x y，则 TwistedConj τ v (d.f x * d.a w) (d.f y * d.a v)。\n4. 独立使用方只导入本模块即可调用上述结论，并给出不同提升的检验，例如 W = K × J，I 为第一投影的核。按项目锁定版本编译，禁止占位证明、新公理或改动历史文件。\n\n本任务只处理群论上的提升和代表元无关性。这里的 W 表示局部群，I 在 W 中正规。无需假设它在整体 Weil 群中正规。半单性、连续性和具体局部域的构造不在本任务范围。"
+}
