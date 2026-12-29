@@ -1,0 +1,23 @@
+{
+  "kind": "proposal",
+  "id": "T000034",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，§3 定理 3.4，第 17–19 页。重点是第 19 页选取次数一元素 φ 后构造 ρ∗、证明模 N 像的阶整除 m 并比较两个中心归一化的段落。",
+  "module": "WeilTwistNormalization",
+  "goal": "由中心分解和取根构造 Weil 归一化，证明几何核上的取值不变、模 N 的像有限且阶整除给定指数，并在有限交条件下刻画全部可行扭转参数。另证明任意非零次数处的精确整除判据，包括负次数。",
+  "dependencies": [
+    "T000007",
+    "T000030"
+  ],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 根目录只新增 WeilTwistNormalization.lean，命名空间 Liuxiv.WeilTwistNormalization，统一入口 import Conjectures.Liuxiv.WeilTwistNormalization。两项依赖合入后以 module_index 和 dependency_imports 核对并导入 Conjectures.Liuxiv.WeilGroupDegree、Conjectures.Liuxiv.CyclicDegreeQuotient。复用原有次数、扭转及商同态。\n\n设 Γ、J 为任意群，c : Γ →* Multiplicative ProfiniteInt，ρ : weilSubgroup c →* J，N 为 J 的正规子群。仅要求 c(w)=1 时 ρ(w) ∈ N。令 φ 的整数次数为 1，s 与 ρ 的像交换。记 ρₛ(w)=s^(-degInt c w)ρ(w)，Rₛ 为 ρₛ 模 N 的像。\n\n1. 复用 degreeTwist_eq_on_ker 验证 ρₛ 在几何核上与 ρ 相等，并证明 twist_kernel，推出次数核落入模 N 扭转同态的核。证明 power_mem_iff_card_dvd，对任意 w 和自然数 m，ρₛ(w)^m ∈ N 当且仅当 (Nat.card Rₛ : ℤ) 整除 degInt c w * m。此处包括 m=0、负次数及无限像，不得预设 Rₛ 有限。\n2. 证明 finite_iff_at_nonzero，对任意非零次数的 w，Rₛ 有限当且仅当 ρₛ(w) 的某个正幂属于 N。证明 normalization_bound，若 m>0 且 ρ(φ)^m=s^m u，u∈N，则 Rₛ 有限且 Nat.card Rₛ ∣ m。\n3. 证明 finite_twist_iff_torsion。令 t 与 s 及 ρ 的像交换，t s⁻¹∈S 且 S⊓N 有限。若 ρₛ 在某个非零次数元素处的某个正幂属于 N，则 Rₜ 有限当且仅当 t s⁻¹ 在 J 中为有限阶。\n4. 证明 exists_normalization。给定子群 S，其元素两两交换并中心化 ρ 的像，S⊓N 有限。设 m>0，ρ(φ)^m=s₀ u，其中 s₀∈S、u∈N，且 S 内每个元素可在 S 内取 m 次根。构造 s∈S 使 Rₛ 有限且阶整除 m，并证明对每个 t∈S，Rₜ 有限当且仅当 t s⁻¹ 有限阶。不得假定 J 交换、S 有限、ρ 的商像有限或已有合格归一化。\n5. 在仅导入本模块的文件核对声明和 #print axioms。测试整数次数同态、N 为平凡子群、S 为整个整数群，原商像无限而某个扭转商像平凡，并测试次数 −3。仅允许 propext、Classical.choice、Quot.sound，不改历史文件，不使用占位证明或新公理。\n\n第 19 页使用次数一元素。任意非零次数判据是对同一群论步骤的加强。分解与可取根性为本题的明确输入，不涉及其代数几何来源，也不声称证明定理 3.4 的其他部分。",
+  "plan": {
+    "paper_analysis": "定理 1.1 要求同一个全局表示在所有输入良好位点匹配。§2 的定理 2.1 先在极小 Levi 中归一化 Weil 参数，再把分量送入后续实现与下降步骤。§3 定理 3.4 用几何像的闭包 N 和连通中心 S 完成归一化。本任务衔接 T000007 的次数与扭转、T000030 的循环商像。两者均未从给定中心分解和取根构造满足阶界的参数并描述全部选择。导出群与连通中心的乘法映射、几何像的 Zariski 闭包、连续延拓及纯性须另证。",
+    "paper_estimate": "按 v1 目录的 45 节、正文第 1–2591 页做情景估算。第 13 页已有求值、截断、差分和提升等独立步骤，第 19 页也有多个步骤。以 T000030、T000011、T000007 当前版本的 119、280、341 行为样本，若平均每页拆 1–5 个同量级模块，约 2600–13000 个模块、31万–442万行。这是量级推算，未逐页统计。共享群论与线性代数可减少重复，外部几何、迹公式与表示论缺口可能显著增加成本。在锁定环境和两个依赖的本地快照上，新模块增量编译约 1.2 秒，三模块回放约 6.6 秒。参照 T000007 线上编译阶段约 7 分钟，编译和回放各预留 15 分钟，含依赖及环境准备。",
+    "statement": "open Liuxiv.WeilGroupDegree Liuxiv.CyclicDegreeQuotient\n\nnamespace Liuxiv.WeilTwistNormalization\n\nvariable {Γ J : Type*} [Group Γ] [Group J]\n  (c : Γ →* Multiplicative ProfiniteInt) (ρ : weilSubgroup c →* J)\n  (N : Subgroup J) [N.Normal]\n  (hgeom : ∀ w : weilSubgroup c, c w.val = 1 → ρ w ∈ N)\n  (φ : weilSubgroup c) (hφ : degInt c φ = 1)\n  (s : J) (hs : ∀ w, Commute s (ρ w))\n\ninclude hgeom in\ntheorem twist_kernel : (degHom c).ker ≤ (modRep N (degreeTwist c ρ s hs)).ker\n\ninclude hgeom hφ\n\ntheorem power_mem_iff_card_dvd (w : weilSubgroup c) (m : ℕ) :\n    degreeTwist c ρ s hs w ^ m ∈ N ↔\n      (Nat.card (modRep N (degreeTwist c ρ s hs)).range : ℤ) ∣ degInt c w * (m : ℤ)\n\ntheorem finite_iff_at_nonzero (w : weilSubgroup c) (hw : degInt c w ≠ 0) :\n    Finite (modRep N (degreeTwist c ρ s hs)).range ↔\n      ∃ m : ℕ, 0 < m ∧ degreeTwist c ρ s hs w ^ m ∈ N\n\ntheorem normalization_bound (m : ℕ) (hm : 0 < m)\n    (hfactor : ∃ u ∈ N, ρ φ ^ m = s ^ m * u) :\n    Finite (modRep N (degreeTwist c ρ s hs)).range ∧\n      Nat.card (modRep N (degreeTwist c ρ s hs)).range ∣ m\n\ntheorem finite_twist_iff_torsion (S : Subgroup J) (hfin : Finite ↥(S ⊓ N))\n    (t : J) (ht : ∀ w, Commute t (ρ w)) (hst : Commute s t) (hS : t * s⁻¹ ∈ S)\n    (w : weilSubgroup c) (hw : degInt c w ≠ 0)\n    (hp : ∃ m : ℕ, 0 < m ∧ degreeTwist c ρ s hs w ^ m ∈ N) :\n    Finite (modRep N (degreeTwist c ρ t ht)).range ↔ IsOfFinOrder (t * s⁻¹)\n\ntheorem exists_normalization (S : Subgroup J)\n    (hcent : ∀ s ∈ S, ∀ w, Commute s (ρ w))\n    (hcomm : ∀ s ∈ S, ∀ t ∈ S, Commute s t)\n    (hfin : Finite ↥(S ⊓ N))\n    (m : ℕ) (hm : 0 < m)\n    (hfactor : ∃ s₀ ∈ S, ∃ u ∈ N, ρ φ ^ m = s₀ * u)\n    (hroot : ∀ s₀ ∈ S, ∃ s ∈ S, s ^ m = s₀) :\n    ∃ (s : J) (hS : s ∈ S),\n      Finite (modRep N (degreeTwist c ρ s (hcent s hS))).range ∧\n      Nat.card (modRep N (degreeTwist c ρ s (hcent s hS))).range ∣ m ∧\n      ∀ (t : J) (ht : t ∈ S),\n        Finite (modRep N (degreeTwist c ρ t (hcent t ht))).range ↔ IsOfFinOrder (t * s⁻¹)\n\nend Liuxiv.WeilTwistNormalization",
+    "lean_lines": 130,
+    "files": 1,
+    "modules": 3,
+    "compile_minutes": 15,
+    "replay_minutes": 15
+  }
+}
