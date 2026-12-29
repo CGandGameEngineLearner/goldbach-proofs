@@ -1,0 +1,26 @@
+{
+  "id": "L-goldbach-fixed-character-erasure-detection",
+  "statement": "let w := fun k : ℕ => if k.Prime then Real.log (k:ℝ) else 0\n    let S := fun n : ℕ =>\n      ∏ p ∈ n.primeFactors.filter (fun p => 2 < p), (1 + 1/((p:ℝ)-2))\n    let R := fun (b : ℕ → ℝ) (n : ℕ) =>\n      ∑ k ∈ Finset.range (n+1), b k * b (n-k)\n    let P := fun (b : ℕ → ℝ) (n : ℕ) =>\n      (∑ k ∈ Finset.range (n+1), (w k-b k))*Real.log n\n    let T := fun (b : ℕ → ℝ) (n q : ℕ) (χ : DirichletCharacter ℂ q) =>\n      ∑ k ∈ Finset.range (n+1), (((w k-b k)*Real.log n:ℝ):ℂ)*χ (k:ZMod q)\n    (∀ B ε : ℝ, 0 ≤ B → 0 < ε →\n      ∃ q : ℕ, 0 < q ∧ Even q ∧ ∃ δ : ℝ, 0 < δ ∧\n      ∃ X : ℕ, ∀ n ≥ X, Even n → ∀ b : ℕ → ℝ,\n        (∀ k, 0 ≤ b k ∧ b k ≤ w k) → P b n ≤ B*n →\n        ε*n*S n ≤ R w n - R b n →\n        ∃ χ : DirichletCharacter ℂ q, χ ≠ 1 ∧ δ*n ≤ ‖T b n q χ‖) ∧\n    (∃ (b : ℕ → ℝ) (ε B : ℝ), 0 < ε ∧ 0 < B ∧\n      (∀ k, b k = 0 ∨ b k = w k) ∧ (∀ n : ℕ, P b n ≤ B*n) ∧\n      ∃ q : ℕ, 0 < q ∧ Even q ∧ ∃ χ : DirichletCharacter ℂ q, χ ≠ 1 ∧\n      ∃ δ : ℝ, 0 < δ ∧ ∀ X : ℕ, ∃ n ≥ X, Even n ∧\n        ε*n*S n ≤ R w n ∧ R b n = 0 ∧ δ*n ≤ ‖T b n q χ‖)",
+  "plain_statement": {
+    "zh": "令 w 为真素数对数权，R 为全区间有序自卷积，S(n) 是奇素因子 p 上 1+1/(p−2) 的乘积。记 P_b(n)=log(n)∑_{0≤k≤n}(w(k)−b(k))，T_b(n,χ) 为同一和式每项再乘狄利克雷特征 χ(k)。证明对每个 B≥0 和 ε>0，存在正偶模数 q、δ>0 和起点 X，对每个偶数 n≥X 和每个可依赖 n 的 0≤b≤w，若 P_b(n)≤Bn 且 R_w(n)−R_b(n)≥εnS(n)，则模 q 下某个非主特征满足 |T_b(n,χ)|≥δn。并证明存在同一个逐点取 0 或 w 的 b、固定 B,ε,δ>0、固定正偶 q 与非主 χ，所有前缀 P_b(n)≤Bn，且无穷多个偶数同时有 R_w(n)≥εnS(n)、R_b(n)=0 和 |T_b(n,χ)|≥δn。",
+    "en": "Let w be log on primes and zero elsewhere, R the full ordered self-convolution and S(n) the product of 1+1/(p−2) over odd prime divisors. Let P_b(n)=log(n)∑_{0≤k≤n}(w(k)−b(k)) and insert a Dirichlet character χ(k) in each term for T_b(n,χ). Prove that for all B≥0 and ε>0 there are a positive even modulus q, δ>0 and X such that for every even n≥X and every 0≤b≤w, allowed to depend on n, P_b(n)≤Bn and R_w(n)−R_b(n)≥εnS(n) imply |T_b(n,χ)|≥δn for some nonprincipal χ modulo q. Also prove that one fixed b taking values 0 or w pointwise, fixed B,ε,δ>0 and a fixed nonprincipal character of a positive even modulus can satisfy P_b(n)≤Bn for all n, and simultaneously R_w(n)≥εnS(n), R_b(n)=0 and |T_b(n,χ)|≥δn at infinitely many even n."
+  },
+  "brief": {
+    "zh": "检验破坏真素数的单点表示量是否必然留下固定模数上的非主偏差。第一部分中 q 先于 n 和 b，χ 可随试验变化。第二部分要求同一删法和同一特征反复出现大偏差，且被消去的目标原本有实质表示量。无 GRH 前提。",
+    "en": "Detect large pointwise losses with a modulus fixed before the target and the depletion. The character may vary in the universal assertion. The witness requires a single deletion and character at infinitely many genuinely well-represented targets. No GRH premise."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/91ce5cd598399b3b6179027499419d840949a6c9/lean/Conjectures/Goldbach/CentralSieveUpper.lean",
+  "track": "frontier-moment-antispike",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.FrontierGrhMediumZones",
+    "Conjectures.Goldbach.CentralSieveUpper"
+  ],
+  "depends_on": [
+    "L-goldbach-frontier-grh-medium-zones",
+    "L-goldbach-central-sieve-upper"
+  ],
+  "assumptions": []
+}
