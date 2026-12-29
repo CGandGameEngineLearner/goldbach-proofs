@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-reflected-prefix-interval-test",
+  "statement": "by\n  classical\n  exact ∀ (N a d L : ℕ) (lo hi : ℕ → ℕ), Monotone hi → hi 0 = 0 →\n    let c := fun i => if (N - (a + d * i)).Prime then 0 else (1 : ℕ)\n    let C := fun k => ∑ i ∈ Finset.range k, c i\n    let hit := fun (f : ℕ → ℕ) i => if (N - (a + d * i)).Prime then f i else 0\n    let B := fun (f : ℕ → ℕ) k => ∑ i ∈ Finset.range k, hit f i\n    let ok := fun f : ℕ → ℕ =>\n      (∀ i < L, f i ≤ 1) ∧\n      ∀ k ≤ L, lo k ≤ ∑ i ∈ Finset.range k, f i ∧\n        (∑ i ∈ Finset.range k, f i) ≤ hi k\n    (∀ f, ok f → ∀ i j, i ≤ j → j ≤ L →\n      lo j + C i + B f i ≤ hi i + C j + B f j) ∧\n    ((∃ f, ok f) → ∃ g, ok g ∧ ∀ f, ok f → ∀ k ≤ L,\n      B g k ≤ B f k ∧\n      (∑ i ∈ Finset.range k, f i) + B g k ≤ (∑ i ∈ Finset.range k, g i) + B f k) ∧\n    ((∃ f, ok f ∧ ∀ i < L, (N - (a + d * i)).Prime → f i = 0) ↔\n      (∀ i j, i ≤ j → j ≤ L → lo j + C i ≤ hi i + C j))",
+  "plain_statement": {
+    "zh": "任取自然数 N、a、d、L，依次考察位置 a+dt，0≤t<L。若自然数差 N−(a+dt) 是素数，该位置记为命中位置，负差按零处理。前 k 项中非命中位置数记为 C(k)，在命中位置上的标记数记为 B(k)。每项可标零或一。对 0≤k≤L，前 k 项的标记总数须在给定的自然数下界 l(k) 与上界 u(k) 之间，含端点，u 单调不减且 u(0)=0。证明任意合规标记和任意 0≤i≤j≤L 都满足 l(j)+C(i)+B(i)≤u(i)+C(j)+B(j)。若有合规标记，证明存在同一方案，在每个前缀同时使标记的命中位置数最少、标记的非命中位置数最多。最后证明存在完全没有命中的合规标记，当且仅当对所有上述区间都有 l(j)+C(i)≤u(i)+C(j)。",
+    "en": "For natural N,a,d,L, a slot t<L is a hit slot if N−(a+dt) is prime, with subtraction truncated at zero. Use binary marks. In the first k slots, let C(k) count non-hit slots and B(k) count marked hit slots. The total marks must lie in [l(k),u(k)] for 0≤k≤L, with natural bounds, u nondecreasing and u(0)=0. Show that every feasible marking satisfies l(j)+C(i)+B(i)≤u(i)+C(j)+B(j) for 0≤i≤j≤L. If feasible, one marking minimizes marked hits and maximizes marked non-hits at every cutoff simultaneously. A feasible marking with no hits exists if and only if l(j)+C(i)≤u(i)+C(j) on every such interval."
+  },
+  "brief": {
+    "zh": "已有的对称误差带引理判定固定总量下的可行性。这里允许不同的上下界，固定真实的反射素性，还须在零命中不可能时求出同一组同时最优的标记。先按区间累加非命中容量，再分别取所有合规标记在各截止点的最小总数。在命中位置只补足该最小值，在非命中位置尽量补至上界，每步至多补一。证明两类计数的比较在递推中同时成立。请给出区间界、同时最优性和双向判据，覆盖空序列及零步长。要推出逐点正性，仍需证明真实素数满足给定界且存在严格容量缺口。",
+    "en": "The linked symmetric corridor lemma tests feasibility with fixed endpoints. Here the bounds may be asymmetric. Find one optimizer even when hits are unavoidable. First sum capacity on an interval. Take the minimum feasible total at each cutoff. On a hit slot mark only to meet this minimum. Else mark whenever the ceiling permits. Prove both comparisons together by induction. Give the interval bound, simultaneous optimum and equivalence, including empty input and zero step. Pointwise positivity still requires valid bounds on primes and an interval with a strict deficit."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/44061f422f1e0b1473e321f57528e5b2cf7ba053/lean/Conjectures/Goldbach/Hpz51vCorridor.lean",
+  "program": "correlation",
+  "depends_on": [],
+  "track": "representations",
+  "role": "lemma",
+  "parallel": true,
+  "imports": []
+}
