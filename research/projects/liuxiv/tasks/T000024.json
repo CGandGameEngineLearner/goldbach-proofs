@@ -1,0 +1,10 @@
+{
+  "kind": "proposal",
+  "id": "T000024",
+  "module": "ProfiniteLinearImage",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，第 9 页 §3，定理 3.1 证明的 “Weil identities and good places”，恒等元的 1/2 邻域、几何核上的开核与惯性在几乎处处消失。",
+  "goal": "在不要求交换的实赋范代数中证明 1 的半径 1/2 邻域不含非平凡子群。推出射影有限群连续线性像的开核和有限性，并在仅对几何子群要求连续时导出几乎处处的惯性平凡性。",
+  "dependencies": [],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 下新增 ProfiniteLinearImage.lean 或同名目录并提供统一导入路径，使用 Liuxiv.ProfiniteLinearImage 命名空间，只需锁定 Mathlib。\n\n1. 设 A 为任意实赋范代数 [NormedRing A] [NormedAlgebra ℝ A]。对 ‖x − 1‖ < 1/2 的 x，证明 (3/2) ‖x − 1‖ ≤ ‖x² − 1‖。由此推出若所有自然数次幂 x^n 都在这个开球内，则 x = 1。不得假设 A 交换、有限维或元素可对角化。\n2. 设 Γ 为紧致零维拓扑群，以 [CompactSpace Γ] 和 [ZeroDimensionalSpace Γ] 表示射影有限情形。给定任意群 H 和单射表示 ι : H →* A，若 ρ : Γ →* H 使 g ↦ ι (ρ g) 连续，证明 ρ 的核包含某个 Γ 的开正规子群、核自身开、Set.range ρ 有限。不得直接假设小邻域的原像就是子群。\n3. 对任意索引类型 V 和惯性子群族 I : V → Subgroup Γ，设每个开正规子群 N 都包含除有限多个以外的 I v。给定任意群 W、同态 j : Γ →* W 和 r : W →* H，仅假设 g ↦ ι (r (j g)) 在 Γ 上连续，证明 {v | ∃ g ∈ I v, r (j g) ≠ 1} 有限。不要求 W 紧致或 r 在整个 W 上有有限像。\n4. 从只导入本模块的独立文件能调用上述各结论。给出到复赋范空间上连续线性自同构的应用，允许把表示写成到连续线性自同态代数的单位群的同态。禁用占位证明、新公理和对已有 Lean 文件的改动。\n\n这一步以给定单射表示与惯性族的开正规子群条件为输入。具体 Weil 群与惯性、代数群的忠实表示以及算术有限分歧性质均由后续工作提供。"
+}
