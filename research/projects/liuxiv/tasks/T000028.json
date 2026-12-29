@@ -1,0 +1,10 @@
+{
+  "kind": "proposal",
+  "id": "T000028",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，§2 定理 2.1 的证明，第 7 页取不可约尖点直和项 η 的段落，紧接 “Restoring the degree and inducing” 之前。",
+  "module": "SmoothUnitarySplitting",
+  "goal": "从光滑可容许酉表示中的任意非零向量选出一个不可约正交直和项，使投影非零，并使同一投影同时保留全部固定层和有限卷积特征值。允许光滑表示空间不完备。",
+  "dependencies": [],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 下新增 SmoothUnitarySplitting.lean 或同名目录并给出统一导入入口，使用 Liuxiv.SmoothUnitarySplitting 命名空间。仅需 Mathlib。\n\n给定拓扑群 G、复内积空间 E 与酉表示 ρ : G →* (E ≃ₗᵢ[ℂ] E)。对任意子群 H 以 Eᴴ 表示被 H 逐点固定的向量子空间。给定任意指标的紧开子群族 Kᵢ，假设每个向量属于某个 E^{Kᵢ}，且每个 E^{Kᵢ} 都有限维。稳定子空间指对每个 ρ(g) 封闭的复线性子空间。\n\n1. 证明每个向量在紧子群下有有限轨道。对稳定子空间 W、y ∈ W 和 Kᵢ，构造 z ∈ W ∩ E^{Kᵢ}，使每个 x ∈ E^{Kᵢ} 满足 ⟪x,z⟫ = ⟪x,y⟫。允许先给出只要求轨道有限的平均引理。\n2. 证明每个稳定 W 的正交补仍稳定，且 IsCompl W Wᗮ。不能假定 E 完备、W 闭、全空间有限维或已有半单分解。\n3. 对任意 x ≠ 0，证明存在一个复线性幂等投影 P，与每个 ρ(g) 交换，P x ≠ 0，核为值域的正交补，值域非零、稳定且不可约。不可约要求其中的每个稳定子空间为零或等于整个值域。\n4. 对同一个 P 和任意 y，证明 y 被任意子群 H 固定时 P y 也被 H 固定。对任意有限集 F ⊆ G、系数 a : G → ℂ 和标量 c，若 ∑ g ∈ F, a g • ρ(g)y = c • y，证明把 y 换成 P y 后等式仍成立。须能同时用于任意多个这样的等式。\n\n禁止占位证明、新公理和修改现有 Lean 文件。可用更弱的假设证明以上结论。本任务从保持内积的群作用出发，具体尖点空间的内积、可容许性，以及球面卷积在固定层上化为有限和的步骤留给相应的自守形式模块。"
+}
