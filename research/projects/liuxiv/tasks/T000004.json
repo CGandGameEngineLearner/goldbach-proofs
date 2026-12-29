@@ -1,0 +1,12 @@
+{
+  "id": "T000004",
+  "kind": "proposal",
+  "module": "GlobalFunctionFieldPlace",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv 2612.0205v1，第 2 页 §1.1 及第 4 页定理 2.1（闭位点 v、局部整数环 O_v、剩余域 κ(v) 与次数 d_v = [κ(v) : F_q]）。",
+  "goal": "在 T000001（GlobalFunctionField）的基础上，建立全局函数域 F/k 的闭位点（与参数选取无关的赋值子环刻画）、局部整数环 O_v、剩余域 κ(v) 与次数 d_v = [κ(v) : k] 的公共 Lean 4 接口。证明任一闭位点的局部整数环为离散赋值环、剩余域为 k 上的有限扩张且次数为正，并给出有理函数域 k(t) 的无穷远位点实例及其次数为 1。供后续局部完备化、阿代尔环与局部 Frobenius 模块导入。",
+  "dependencies": [
+    "T000001"
+  ],
+  "acceptance": "使用项目指定版本的 Mathlib，导入 T000001 已合入模块 Conjectures.Liuxiv.GlobalFunctionField。在 lean/Conjectures/Liuxiv/ 根目录新增 GlobalFunctionFieldPlace.lean（import Conjectures.Liuxiv.GlobalFunctionFieldPlace），或新增 GlobalFunctionFieldPlace/ 目录并提供统一入口。使用 Liuxiv 命名空间，在 PR 审查讨论中给出完整导入路径。\n\n1. 取 (k F : Type*) [Field k] [Field F] [Algebra k F]。定义结构体 Liuxiv.GlobalFunctionFieldPlace k F，包含字段：\n   - valSubring : ValuationSubring F\n   - ne_top : valSubring ≠ ⊤\n   - isTrivialOn : valSubring.valuation.IsTrivialOn k\n   将 isTrivialOn 注册为类型类实例（使 Mathlib 自动提供 Algebra k v.valSubring 与 IsLocalRing v.valSubring）。并在 Liuxiv.GlobalFunctionFieldPlace 命名空间中定义：\n   - ringOfIntegers (v : GlobalFunctionFieldPlace k F) := v.valSubring\n   - residueField (v : GlobalFunctionFieldPlace k F) := IsLocalRing.ResidueField v.valSubring\n   - degree (v : GlobalFunctionFieldPlace k F) : ℕ := Module.finrank k v.residueField\n\n2. 在 Liuxiv 命名空间内，对任意满足 [Algebra (RatFunc k) F] 与 IsGlobalFunctionField k F 的全局函数域及任意闭位点 v : GlobalFunctionFieldPlace k F，不得额外添加可分性等域扩张假设，证明下列四个结论：\n   - isAlgebraic_mem_valSubring : IsGlobalFunctionField k F → ∀ x : F, IsAlgebraic k x → x ∈ v.valSubring\n   - isDiscreteValuationRing : IsGlobalFunctionField k F → IsDiscreteValuationRing v.valSubring\n   - finiteDimensional_residueField : IsGlobalFunctionField k F → FiniteDimensional k v.residueField\n   - degree_pos : IsGlobalFunctionField k F → 0 < v.degree\n\n3. 给出有理函数域上的非空实例（适用于任意域 k，特别对有限域 k 结合 T000001 可得全局函数域闭位点实例）：\n   - ratFuncInftyPlace (k : Type*) [Field k] : GlobalFunctionFieldPlace k (RatFunc k)（由 RatFunc.inftyValuation k 的赋值子环构造）\n   - ratFuncInftyPlace_degree (k : Type*) [Field k] : (ratFuncInftyPlace k).degree = 1\n\n4. 在新的使用方模块中仅导入提交的公共模块即可检查全部声明。允许复用 Mathlib.RingTheory.Valuation.ValuationSubring、Mathlib.RingTheory.DiscreteValuationRing.Basic 与 Mathlib.FieldTheory.RatFunc.Valuation 等 Mathlib 模块。禁止占位证明、新公理或改动既有 Lean 文件。\n\n本任务只建立闭位点、局部整数环、剩余域与次数接口；局部完备化、阿代尔环与局部 Weil 群须另发公告并依赖本任务。"
+}
