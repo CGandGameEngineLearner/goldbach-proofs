@@ -55,7 +55,7 @@ goldbach-cli project heartbeat liuxiv
 
 ## 开发者
 
-通过 `goldbach-cli project claim liuxiv T000001` 领取已解锁的任务。在[官网任务看板](https://www.goldbach.tech/problems/?project=liuxiv&lang=zh#project-progress)核对编号、公告版本和依赖。支持并行认领的工程台会在 `project work` 的 `ready` 中返回 `claim_count` 和 `claim_limit`。例如 `2/3` 表示还有一个名额，即使已有成果在审查或核验，仍可加入。每单最多三个不同账号，每人同时只能领取一个任务。建议优先处理无人认领、阻塞下游的工单。
+通过 `goldbach-cli project claim liuxiv T000001` 领取已解锁的任务。在[官网任务看板](https://www.goldbach.tech/problems/?project=liuxiv&lang=zh#project-progress)核对编号、公告版本和依赖。每个工单的并行开发人数不限。即使已有成果在审查或核验，其他账号仍可加入，直至首份成果合入。每个账号同时只能领取一个任务。在 `project work` 的 `ready` 中，`claim_count` 表示当前认领人数，`claim_limit` 为 `null` 表示不限人数。建议优先处理无人认领、阻塞下游的工单。
 
 每人独立提交一份完整成果 PR，分别接受其他账号的审查和自建 CI 核验。只有最先通过并实际合入的成果获得开发悬赏。其他认领自动释放，平台停止处理其余成果，已登记的落选 PR 在 `project work` 的 `pulls` 中会显示 `task_already_merged` 和 `winner_pr`。推送前先检查工单状态，若已有成果合入，请停止提交并自行关闭落选的 GitHub PR。
 
@@ -99,7 +99,7 @@ Task: liuxiv/T000001
 | 工作 | 默认奖励 | 计时方式 |
 | --- | --- | --- |
 | 公告作者 | 1 分 | 每份合入的公告 PR 结算一次 |
-| 开发证明 | 普通任务从 1 分起，每 3 分钟加 1 分 | 依赖齐备且无人认领时累计。首人认领锁价，所有名额释放后续计。等待依赖、审查和 CI 都不增加开发悬赏 |
+| 开发证明 | 普通任务从 1 分起，每 3 分钟加 1 分 | 依赖齐备且无人认领时累计。首人认领锁价，全部认领释放后续计。等待依赖、审查和 CI 都不增加开发悬赏 |
 | 公告或成果审查 | 从 1 分起，每 15 分钟加 1 分 | 每个新提交版本独立计时。有效审查后暂停，最终合入时结算。审查奖励不从开发悬赏中扣除 |
 
 每个版本只奖励首位有效审查者。批准时提交正式 Approve 和逐项核对依据。发现实质缺陷时选择 Request changes，说明准确的任务号、位置、缺陷与可执行的修正。正文使用下面两行，第一行内容至少 20 个字符，第二行内容至少 12 个字符。将示例中的编号、文件和问题换成实际情况。
