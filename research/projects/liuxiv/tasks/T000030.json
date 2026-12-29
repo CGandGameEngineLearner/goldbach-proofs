@@ -1,0 +1,10 @@
+{
+  "kind": "proposal",
+  "id": "T000030",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv 2612.0205v1，第 19 页 §3 定理 3.4 证明，选择次数为 1 的元素后关于模 N 的循环像及归一化模挠唯一性的段落。",
+  "module": "CyclicDegreeQuotient",
+  "goal": "由次数同态和几何核的像，证明商群中的整个像是循环群。用次数为 1 的元素给出有限像的充要条件和阶的整除界。借助有限交 S ∩ N，将两个归一化的比较提升为群中元素的实际挠性判据。",
+  "dependencies": [],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 新增 CyclicDegreeQuotient.lean 或同名目录及统一入口。使用 Liuxiv.CyclicDegreeQuotient 命名空间和项目锁定的 Mathlib。\n\n取任意群 W、J，次数同态 δ : W →* Multiplicative ℤ，φ : W 满足 (δ φ).toAdd = 1，正规子群 N : Subgroup J，同态 ρ : W →* J。定义 modRep N ρ 为 ρ 复合 J 到 J ⧸ N 的商映射。只假设 δ.ker ≤ (modRep N ρ).ker，不假设 W 为循环群或 J 交换。\n\n1. 证明 modRep_eq_zpow，对每个 w，商像等于 φ 的商像的 (δ w).toAdd 次幂，允许负次数。证明 range_eq_zpowers，商像恰好等于 φ 的商像生成的循环子群。\n2. 证明 finite_range_iff，商像有限当且仅当存在正整数 m 使 ρ φ ^ m ∈ N。证明 range_card_dvd，对每个这样的 m，商像的 Nat.card 整除 m。不得将有限像或循环性作为前提。\n3. 对任意子群 S，若 S ⊓ N 有限，则对 s ∈ S 证明 torsion_iff_power_mem，IsOfFinOrder s 等价于 s 有正幂属于 N。该引理自身不要求 N 正规。\n4. 取另一同态 ρ' 也将 δ 的核送入 N。若 ρ 的商像有限，S ⊓ N 有限，s ∈ S，s 与 ρ φ 交换且 ρ' φ = s * ρ φ，证明 finite_range_change_iff，ρ' 的商像有限当且仅当 s 有限阶。不得假设 S 有限或把 s 的挠性作为前提。\n5. 新使用方只导入本模块即可验证上述接口和公理依赖。禁止占位证明、新公理或改动历史文件。\n\nT000007 涉及具体 Weil 度映射及单个非零次数元素的正幂入子群条件。本任务以一般整数度同态为输入，不重建 Weil 群或扭转同态，目标是整个商像的结构、阶界与有限交给出的实际挠性。代数群中心性及有限交的几何来源另行处理。"
+}
