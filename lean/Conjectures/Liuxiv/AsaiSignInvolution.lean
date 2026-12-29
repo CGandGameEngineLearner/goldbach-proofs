@@ -145,11 +145,11 @@ private theorem rep_one {H : Type*} [Monoid H] (ρ : H →* Module.End k V)
 
 /-- Pairings invariant under the action on one factor and its conjugate on the other. -/
 def conjDualForms (h : IndexTwoData Λ s) (ρ : Λ →* Module.End k V) :
-    Submodule k (V →ₗ[k] V →ₗ[k] k) where
-  carrier := {B | ∀ (x : Λ) (v w : V), B (ρ x v) (ρ (h.conjAut x) w) = B v w}
-  zero_mem' := fun _ _ _ => rfl
-  add_mem' := fun hb hc x v w => congrArg₂ (· + ·) (hb x v w) (hc x v w)
-  smul_mem' := fun a _ hb x v w => congrArg (a * ·) (hb x v w)
+    Submodule k (V →ₗ[k] V →ₗ[k] k) := by
+  refine ⟨⟨⟨{B | ∀ (x : Λ) (v w : V), B (ρ x v) (ρ (h.conjAut x) w) = B v w}, ?_⟩, ?_⟩, ?_⟩
+  · exact fun hb hc x v w => congrArg₂ (· + ·) (hb x v w) (hc x v w)
+  · exact fun _ _ _ => rfl
+  · exact fun a _ hb x v w => congrArg (a * ·) (hb x v w)
 
 private theorem form_ext {h : IndexTwoData Λ s} {ρ : Λ →* Module.End k V}
     {B C : conjDualForms h ρ} (he : ∀ v w : V, B.val v w = C.val v w) : B = C :=
@@ -344,33 +344,33 @@ theorem asaiMinus_apply_rep (h : IndexTwoData Λ s) (ρ : Λ →* Module.End k V
 
 /-- Functionals invariant under the whole group. -/
 def invFunctionals {W : Type*} [AddCommGroup W] [Module k W]
-    (σ : Γ →* Module.End k W) : Submodule k (W →ₗ[k] k) where
-  carrier := {f | ∀ γ x, f (σ γ x) = f x}
-  zero_mem' := fun _ _ => rfl
-  add_mem' := fun hf hg γ x => congrArg₂ (· + ·) (hf γ x) (hg γ x)
-  smul_mem' := fun a _ hf γ x => congrArg (a * ·) (hf γ x)
+    (σ : Γ →* Module.End k W) : Submodule k (W →ₗ[k] k) := by
+  refine ⟨⟨⟨{f | ∀ γ x, f (σ γ x) = f x}, ?_⟩, ?_⟩, ?_⟩
+  · exact fun hf hg γ x => congrArg₂ (· + ·) (hf γ x) (hg γ x)
+  · exact fun _ _ => rfl
+  · exact fun a _ hf γ x => congrArg (a * ·) (hf γ x)
 
 /-- The pairings on which twisted transposition has the specified sign. -/
 def signEigenspace (h : IndexTwoData Λ s) (ρ : Λ →* Module.End k V)
-    (ε : k) : Submodule k (conjDualForms h ρ) where
-  carrier := {B | signInvolution h ρ B = ε • B}
-  zero_mem' := by
-    change signInvolution h ρ 0 = ε • 0
-    rw [map_zero, smul_zero]
-  add_mem' := by
-    intro B D hb hd
+    (ε : k) : Submodule k (conjDualForms h ρ) := by
+  refine Submodule.mk
+    (AddSubmonoid.mk ⟨{B | signInvolution h ρ B = ε • B}, ?_⟩ ?_) ?_
+  · intro B D hb hd
     change signInvolution h ρ B = ε • B at hb
     change signInvolution h ρ D = ε • D at hd
     change signInvolution h ρ (B + D) = ε • (B + D)
     rw [map_add, hb, hd, smul_add]
-  smul_mem' := by
-    intro a B hb
+  · change signInvolution h ρ 0 = ε • 0
+    rw [map_zero, smul_zero]
+  · intro a B hb
     change signInvolution h ρ B = ε • B at hb
     change signInvolution h ρ (a • B) = ε • (a • B)
     rw [map_smul, hb, smul_comm]
 
-/-- A functional is invariant once it is invariant on the subgroup and on the
-representative. Both tests can be done on pure tensors. -/
+/--
+A functional is invariant once it is invariant on the subgroup and on the
+representative. Both tests can be done on pure tensors.
+-/
 private theorem inv_from_tensors (h : IndexTwoData Λ s)
     (σ : Γ →* Module.End k (V ⊗[k] V)) (F : V ⊗[k] V →ₗ[k] k)
     (ha : ∀ (a : Λ) (v w : V), F (σ a (v ⊗ₜ[k] w)) = F (v ⊗ₜ[k] w))
@@ -491,7 +491,7 @@ end Dichotomy
 
 namespace Examples
 
-/-- The index-two inclusion of even integers into all integers, in multiplicative notation. -/
+/-- The subgroup of even integers in the multiplicative copy of ℤ. -/
 def evenSubgroup : Subgroup (Multiplicative ℤ) where
   carrier := {x | x.toAdd % 2 = 0}
   one_mem' := by decide
