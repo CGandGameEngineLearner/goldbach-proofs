@@ -1,0 +1,12 @@
+{
+  "kind": "proposal",
+  "id": "T000017",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，第 9 页 §3 定理 3.1 证明 “Weil identities and good places”，函数域情形在几何核内取开子群后，与绝对 Galois 群的开正规子群相交并控制惯性例外集的段落。",
+  "module": "GeometricInertiaControl",
+  "goal": "从环境射影有限群 G 的开正规子群条件导出几何子群 K 上的惯性控制，给出环境开正规子群 N 使 K ∩ N 落入复合表示的核，并由此证明坏位点集有限。补足 T000024 直接以几何子群上的惯性条件为输入时所需的拓扑步骤。",
+  "dependencies": [
+    "T000024"
+  ],
+  "acceptance": "仅新增 lean/Conjectures/Liuxiv/GeometricInertiaControl.lean，使用 Liuxiv.GeometricInertiaControl 命名空间。公共入口为 import Conjectures.Liuxiv.GeometricInertiaControl。按 T000024 合入后的 module_index 导入 Conjectures.Liuxiv.ProfiniteLinearImage，复用 eq_one_of_powers。\n\n固定任意群 G，具 TopologicalSpace、IsTopologicalGroup、CompactSpace 与 ZeroDimensionalSpace 实例。K : Subgroup G 取诱导拓扑，不要求 K 闭、紧致或正规。V 为任意类型，I : V → Subgroup K。\n\n1. exists_ambient_normal：对任意含 1 的开集 U : Set K，证明存在 N : OpenNormalSubgroup G 使得对所有 k : K，从 (k : G) ∈ N 推出 k ∈ U。不能假设 U 是子群或在 G 中开。\n2. inertia_control_iff：证明下述条件等价。对每个 N : OpenNormalSubgroup G，满足 (I v).map K.subtype 不包含于 N 的 v 构成有限集。对每个 L : OpenNormalSubgroup K，满足 I v 不包含于 L 的 v 构成有限集。不得假设 L 在 G 中正规。\n3. ambient_kernel：对任意群 W、H，任意实赋范代数 A，同态 j : K →* W、r : W →* H、ι : H →* A，假定 ι 单射且 k ↦ ι (r (j k)) 连续。证明存在 N : OpenNormalSubgroup G，使对每个 k : K，若 (k : G) ∈ N 则 r (j k) = 1。不得假设表示能延拓到 G 或 W 上有拓扑。\n4. finite_bad_places：仅用第 2 项的环境群条件与第 3 项的输入，证明 {v | ∃ k ∈ I v, r (j k) ≠ 1} 有限。不能将 K 上的惯性条件、表示开核或有限像列为额外前提。\n5. 独立使用方仅导入本模块检查上述四项的类型与公理。禁止占位证明、新公理及改动已有 Lean 文件。具体 Galois 群、惯性群构造和有限扩张的算术有限分歧性不在本任务内。"
+}
