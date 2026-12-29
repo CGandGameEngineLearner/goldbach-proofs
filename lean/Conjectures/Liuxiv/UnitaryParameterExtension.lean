@@ -13,6 +13,27 @@ in GitHub PR #15788.
 The formulas use zero-based matrix indices and right coset representatives
 `h * s`. The conjugacy proof uses polynomial square roots in the centralizer.
 It does not assume irreducibility or semisimplicity.
+
+## From a representative to an extension
+
+Choose `D : CosetData H` with `CosetData.ofRepresentative`. For a fixed
+restriction `r`, the forward map of `extensionEquiv D r` sends `P` to
+the matrix `(P(s) J)⁻¹`. Its inverse sends `B` to the extension with value
+`r(h) B⁻¹ J⁻¹` on `h * s`. The type `Extension r` is independent of `D`.
+For the representative `h₀ * s`, `pairing_shift` gives `B r(h₀)⁻¹`.
+
+## Conjugacy for a fixed restriction
+
+By `intertwines_iff`, the change of basis must commute with every `r(h)`
+and carry the pairing of the second extension to that of the first.
+For pairings `B` and `C`, the ratio `T = C⁻¹ B` commutes with the restriction
+and satisfies `Tᵀ C = C T`. A polynomial square root of `T` has the same two
+properties, so it supplies the required isometry even for repeated roots.
+Use `exists_conjugacy` for existence and `stabilizer_iff` for the case of
+a single extension.
+
+The continuity, coefficient and ramification results are separate
+consequences for any extension. They require no choice of an isometry.
 -/
 
 public section
