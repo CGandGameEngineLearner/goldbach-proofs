@@ -1,0 +1,23 @@
+{
+  "kind": "proposal",
+  "id": "T000110",
+  "source": "https://jihaoliu.org/abs/2612.0205v2/",
+  "location": "liuxiv:2612.0205v2，第 7–9 页设定 2.1(2)、(5)–(6)，第 16 页命题 2.5 步骤 3，第 391 页定理 1.2 证明中式 (25.11) 之后从共同分裂群到 H 有效作用群的投影。",
+  "module": "SplittingQuotientJordan",
+  "goal": "证明半直积中乘法 Jordan 分解的唯一性和有效分裂商下的半单部分相容性。在线性表示检验下，幂幺因子来自对偶群 H，表示只须在 H 上单射。允许商前、商后检验空间不同。从商前分解的存在性构造商后的分解，对接 T000069 的 ssH_unique 和 ssHQuot_compat 两项。",
+  "dependencies": [
+    "T000069",
+    "T000099"
+  ],
+  "acceptance": "仅新增 lean/Conjectures/Liuxiv/SplittingQuotientJordan.lean，命名空间 Liuxiv.SplittingQuotientJordan。入口 import Conjectures.Liuxiv.SplittingQuotientJordan。按 module_index 使用 import Conjectures.Liuxiv.FunctorialityFromReciprocity 和 import Conjectures.Liuxiv.EffectiveSplittingAction。可用 Mathlib.LinearAlgebra.JordanChevalley。按 plan.statement 的参数、假设、结论交付，允许等价的隐式参数和定义写法。\n1. 定义 IsJordan、HasJordan、ssPart，证明 ssPart_spec。IsJordan 要求 x = s * inl u、两因子交换、R s 半单和 R (inl u) - 1 幂零。HasJordan 只给出存在性，不含唯一性或商相容性。\n2. 证明 jordan_unique 同时确定 s 与 u。只要求 R 在 inl H 上单射，不能要求 R 在整个半直积上单射或 Δ 有限。由此证明 ssPart_unique，参数次序适用于 T000069 的 ssH_unique。不得假设乘法 Jordan 唯一性。\n3. 当 Δ 有限时，使用 T000099 的 semisimple_iff 在任意陪集比较半单性。仅在 H 上要求两个检验的半单性等价与幂幺性单向保持。用实际 projection 证明 project_jordan、hasJordan_project，不得假设商后分解存在或 R 经商分解。\n4. 证明 ssPart_quotient，明确使用 T000069 的 splittingQuotientHom 与 Δ₀ = τ.ker。结论适用所有 x，商侧 S 只在 inl H 上要求单射。不得添加商映射保半单部分的假设。不把逐元素分解等同于整体参数的半单性。\n5. 在仓库外仅导入成果模块，检查三项定义、六条定理及公理依赖。检查 τ 有非平凡核时仍可特化。锁定版本，严格选项编译和逐模块回放。只允许 propext、Classical.choice、Quot.sound，不改历史文件。",
+  "plan": {
+    "paper_analysis": "v2 对每一输入良好位点要求同一 Π 匹配。命题 2.4(1) 附着参数，命题 2.5 和式 (25.11) 转移，经有效作用商接定理 1.3。互反性要由分型的定理 25.6 和命题 3.8 给出，含中心化子条件下的尖点性。T000069 已在显式前提下完成最后合成，T000099 只比较商前后的线性半单性。此项负责把线性检验提升至群中交换 Jordan 分解的唯一性与投影相容性。对偶群上适用的表示、商前分解存在性、Zariski 闭包单位分支约化性和整体互反性仍需另证。",
+    "paper_estimate": "v2 正文至第 391 页的 25 节中按行首且校验连续编号共 204 项，含 153 个普通定理、命题、引理、推论与断言。主分支 eff82903 的 module_index 对应 51 个合入文件共 13873 行，中位 252 行。43 份计划中位 320 行。若每个编号平均需要 5–30 个同量级模块（其内分摊共享定义），主干量级约 26 万–196 万行。外部几何朗兰兹、层论及迹公式等未覆盖库从头建设可显著超出。单项仓库外原型 95 行，macOS arm64 锁定工具链热缓存严格检查约 1.5 秒，6 个项目模块顺序 leanchecker 约 13 秒。预算计入准备和 CI 波动。",
+    "statement": "namespace Liuxiv.SplittingQuotientJordan\n\nopen SemidirectProduct EffectiveSplittingAction FunctorialityFromReciprocity\n\nvariable {K H Δ V V' : Type*} [Field K] [Group H] [Group Δ]\n  [AddCommGroup V] [Module K V]\n  [AddCommGroup V'] [Module K V'] [FiniteDimensional K V']\n  {τ : Δ →* MulAut H} (R : (H ⋊[τ] Δ) →* Module.End K V)\n\ndef IsJordan (x s : H ⋊[τ] Δ) (u : H) : Prop :=\n  x = s * inl u ∧ Commute s (inl u) ∧ (R s).IsSemisimple ∧ IsNilpotent (R (inl u) - 1)\n\ndef HasJordan : Prop := ∀ x, ∃ s u, IsJordan R x s u\n\nnoncomputable def ssPart (h : HasJordan R) (x : H ⋊[τ] Δ) : H ⋊[τ] Δ :=\n  Classical.choose (h x)\n\ntheorem ssPart_spec (h : HasJordan R) (x : H ⋊[τ] Δ) :\n    ∃ u, IsJordan R x (ssPart R h x) u\n\nvariable [CharZero K] [FiniteDimensional K V]\n\ntheorem jordan_unique (hinj : Function.Injective (fun u : H => R (inl u)))\n    {x s t : H ⋊[τ] Δ} {u v : H} (a : IsJordan R x s u) (b : IsJordan R x t v) :\n    s = t ∧ u = v\n\ntheorem ssPart_unique (h : HasJordan R) (hinj : Function.Injective (fun u : H => R (inl u)))\n    (x s u : H ⋊[τ] Δ) (hx : x = s * u) (hc : Commute s u) (hs : (R s).IsSemisimple)\n    (hu : ∃ a : H, u = inl a ∧ IsNilpotent (R u - 1)) : ssPart R h x = s\n\nvariable [Finite Δ] (S : (H ⋊[effective τ] (Δ ⧸ τ.ker)) →* Module.End K V')\n  (hs : ∀ a : H, (R (inl a)).IsSemisimple ↔ (S (inl a)).IsSemisimple)\n  (hu : ∀ a : H, IsNilpotent (R (inl a) - 1) → IsNilpotent (S (inl a) - 1))\n\ninclude hs hu\n\ntheorem project_jordan {x s : H ⋊[τ] Δ} {u : H} (j : IsJordan R x s u) :\n    IsJordan S (projection τ x) (projection τ s) u\n\ntheorem hasJordan_project (h : HasJordan R) : HasJordan S\n\ntheorem ssPart_quotient (h : HasJordan R)\n    (hinj : Function.Injective (fun u : H => S (inl u))) (x : H ⋊[τ] Δ) :\n    ssPart S (hasJordan_project R S hs hu h) (splittingQuotientHom τ (le_refl τ.ker) x) =\n      splittingQuotientHom τ (le_refl τ.ker) (ssPart R h x)\n\nend Liuxiv.SplittingQuotientJordan",
+    "lean_lines": 160,
+    "files": 1,
+    "modules": 6,
+    "compile_minutes": 15,
+    "replay_minutes": 20
+  }
+}
