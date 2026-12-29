@@ -1,0 +1,10 @@
+{
+  "kind": "proposal",
+  "id": "T000014",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，第 115–117 页定理 6.4(1)，第 116 页 Extension and sign 中由 g 与 B 互换、两陪集延拓、共轭和更换 s 的步骤。",
+  "module": "UnitaryParameterExtension",
+  "goal": "建立指数二子群上表示的酉延拓与带符号非退化配对的双射，证明交织矩阵与配对等距条件等价、延拓在固定限制下共轭唯一，并验证更换陪集代表及连续性、有限系数、有限分歧条件。",
+  "dependencies": [],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 下新增 UnitaryParameterExtension.lean，单行导入为 import Conjectures.Liuxiv.UnitaryParameterExtension，使用 Liuxiv.UnitaryParameterExtension 命名空间和锁定的 Mathlib。仅依赖矩阵、群和拓扑的基本接口。\n\n1. 取群 Γ、子群 H、s ∉ H，且 ∀ γ, γ ∈ H ∨ γs⁻¹ ∈ H。以 τ : H →* H 和 u : H 表示 h ↦ shs⁻¹ 和 s²，须约束其到 Γ 的值。取特征零代数闭域 k，n ≥ 1，M = Matrix (Fin n) (Fin n) k，r : H →* M。令 ε = (−1)^(n−1)，J 按零起点定义为 Jᵢⱼ = (−1)^i 当 i+j+1=n，其余为 0。证明 J 可逆、Jᵗ=εJ，及 θ(X)=J(X⁻¹)ᵗJ⁻¹ 在可逆矩阵上构成对合自同构。令 γ 在 H 内作用恒等，在另一陪集按 θ 作用。\n\n2. 延拓 P 是 Γ → M 上逐点可逆、限制为 r 且满足 P(γδ)=P(γ)(γ·P(δ)) 的函数。配对为满足 r(h)ᵗ B r(τ h)=B（所有 h）和 Bᵗ=ε B r(u) 的可逆矩阵 B。给出这两个子类型之间的 Equiv，明确正向 B=(P(s)J)⁻¹，逆向 P(hs)=r(h) B⁻¹ J⁻¹。对任意 h₀∈H，证明同一延拓更换 s 为 h₀s 后，配对变为 B r(h₀)⁻¹，并满足新代表对应的两式。\n\n3. 对任意两个延拓 P、Q 及可逆矩阵 x，证明 ∀γ, xP(γ)=Q(γ)(γ·x) 等价于 x 与 r(H) 交换且 xᵗ B_Q x=B_P。证明总存在这样的 x，不得附加 r 不可约、矩阵可对角化或已知两配对等距等前提。允许使用等价的线性代数证明。取 P=Q 给出稳定子的精确刻画。\n\n4. 令 Γ 为拓扑群、H 开、k 为拓扑环，r 逐项连续。对任一延拓证明逐项连续。若 k/K 代数且 r 的全部系数落在同一有限维 K 子代数，证明 P 的全部系数也落在某个有限维 K 子代数。对任意子群族 Iᵢ ≤ Γ，若仅有限多个 Iᵢ 不包含于 H 且 r 仅在有限多个 Iᵢ ∩ H 上非平凡，证明仅有限多个 i 存在 γ ∈ Iᵢ 使 γ ∉ H 或 P(γ) ≠ 1。不得把相应的延拓性质作为假设。\n\n5. 新使用方仅导入本模块即可检验上述结论和公理依赖。允许更弱假设，禁止占位证明、新公理或改动历史文件。\n\n范围限于定理 6.4(1) 的延拓步骤。这里的延拓先不要求 Zariski 闭包约化。半单性与约化性的关系、不可约型的重数判据及稳定子有限性判据仍须另证。无须构造具体的 Galois 群，也不重定义一般 L-同态接口。"
+}
