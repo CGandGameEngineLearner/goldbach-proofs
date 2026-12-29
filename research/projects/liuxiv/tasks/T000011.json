@@ -1,0 +1,10 @@
+{
+  "kind": "proposal",
+  "id": "T000011",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，第 13 页，定理 3.2 证明中选出 n 个求值后的有限阶截断段。另见第 8 页定理 2.1 证明末尾对该步骤的调用。",
+  "module": "DeterminantJetSpecialization",
+  "goal": "形式化定理 3.2 的有限阶特化步骤。若所选方阵的行列式在零点恰消失 d 阶，证明截断至 t^(d+1) 后，核向量的常数项必为零。由此证明原模是截断交织映射之像的商模，允许 d > 0 和非交换的作用环。",
+  "dependencies": [],
+  "acceptance": "只新增 lean/Conjectures/Liuxiv/DeterminantJetSpecialization.lean，使用命名空间 Liuxiv.DeterminantJetSpecialization。导入路径为 import Conjectures.Liuxiv.DeterminantJetSpecialization。仅依赖项目锁定的 Mathlib。\n\n1. 取任意域 K、自然数 d 和有限指标类型 ι（可带 DecidableEq）。定义 Jet K d = K⟦X⟧/(X^(d+1))、商映射 reduce 及取常数项的环同态 atZero。证明 atZero_reduce 恢复形式幂级数的常数项，给出由多项式嵌入诱导的环同构 polynomialJetEquiv，从 K[X]/(X^(d+1)) 到 Jet K d。\n\n2. 证明 kernel_atZero。对任意 ι 阶方阵 A，其元素在 K⟦X⟧ 中，且 order(det A) = d。令 Ā 为逐项 reduce 的矩阵。对任意 u : ι → Jet K d，从 Ā u = 0 推出对每个 i 都有 atZero (u i) = 0。不得假定 A(0) 可逆、det Ā 为单位或截断映射单射。\n\n3. 证明 specialization_surjection。记 V = ι → Jet K d，W = ι → K。令 H 为任意环，B 为 K 向量空间，在 B、V、W 上给定左 H 模结构，V 上的作用不要求逐系数。给定 H 线性映射 T : V → (Fin (d+1) → B) 和 E : V → W，满足 E(u)(i) = atZero (u i)。给定 K 线性求值映射 test : (Fin (d+1) → B) → V，满足对所有 u 有 test(T u) = Ā u。使用第 2 项的 A 和消失阶假设，证明存在唯一 H 线性满射 Q : range T → W，满足对所有 u 有 Q(T.rangeRestrict u) = E u。须导出满射性和核包含，不能将二者列为前提。\n\n4. 在独立使用文件仅导入上述模块核对类型和公理。测试 d = 0 及一维 A(t) = t 的奇异情形，说明少保留一阶时常数向量 1 可落入核。禁止占位证明、新公理和改动历史文件。\n\n本题从选定的 Taylor 方阵与交织映射出发。解析延拓、求值点的选取、Hecke 作用的构造及定理 3.2 的其余步骤均在本题范围之外。"
+}
