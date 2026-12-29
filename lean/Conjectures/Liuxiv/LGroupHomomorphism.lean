@@ -18,11 +18,20 @@ variable {G H W : Type*} [Group G] [Group H] [Group W]
   {φG : W →* MulAut G} {φH : W →* MulAut H}
 
 /-- The two restrictions of a homomorphism over `W` and their compatibility. -/
-@[ext] structure WeilCocycleData (φG : W →* MulAut G) (φH : W →* MulAut H) where
+structure WeilCocycleData (φG : W →* MulAut G) (φH : W →* MulAut H) where
   f : G →* H
   a : W → H
   cocycle : ∀ w u : W, a (w * u) = a w * φH w (a u)
   intertwine : ∀ w g, f (φG w g) = a w * φH w (f g) * (a w)⁻¹
+
+/-- The two restrictions determine the data independently of the compatibility proofs. -/
+theorem WeilCocycleData.ext {x y : WeilCocycleData φG φH}
+    (hf : x.f = y.f) (ha : x.a = y.a) : x = y := by
+  cases x
+  cases y
+  cases hf
+  cases ha
+  rfl
 
 /-- Homomorphisms inducing the identity on the common quotient. -/
 abbrev OverWeil (φG : W →* MulAut G) (φH : W →* MulAut H) :=
