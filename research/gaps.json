@@ -17559,8 +17559,8 @@
         "Conjectures.Goldbach.GmUnsmoothPsiAp"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorBlanketGrhAdaptiveTail",
       "file": "lean/Conjectures/Goldbach/BmorBlanketGrhAdaptiveTail.lean",
+      "module": "Conjectures.Goldbach.BmorBlanketGrhAdaptiveTail",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -17581,8 +17581,54 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.BmorBlanketUncoveredCellEndpoints",
       "file": "lean/Conjectures/Goldbach/BmorBlanketUncoveredCellEndpoints.lean",
+      "module": "Conjectures.Goldbach.BmorBlanketUncoveredCellEndpoints",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-bmor-small-grh-adaptive-tail",
+      "statement": "let ψAP := fun (x : ℝ) (q a : ℕ) =>\n    ∑ n ∈ Finset.range (Nat.floor x + 1),\n    if n % q = a % q then ArithmeticFunction.vonMangoldt n else 0\n  let B := fun (t u : ℝ) => (3125/3 : ℝ)*t*(t^2/(8*Real.pi) + u*t/(2*Real.pi) + (3/4 : ℝ)*t + u/2)\n  ∀ (q a : ℕ) (x : ℝ)\n    (hq3 : 3 ≤ q) (hq105 : q ≤ 105) (ha : a.Coprime q)\n    (hx : (2 * 10 ^ 9 : ℝ) ≤ x)\n    (ht : (6128373453906 : ℝ) ≤ x ∨ (B (Real.log x) (Real.log (q : ℝ)))^2 ≤ x),\n        |ψAP x q a - x / (q.totient : ℝ)| ≤ (9600 : ℝ) / 10 ^ 7 * x / Real.log x",
+      "plain_statement": {
+        "zh": "设 3≤q≤105、(a,q)=1、x≥2×10⁹。若 x≥6128373453906 或 B(log x,log q)²≤x，则 ψAP 误差至多 (9600/10⁷)x/log x。",
+        "en": "For 3≤q≤105, coprime a and x≥2×10⁹, bound the ψAP error by (9600/10⁷)x/log x whenever x≥6128373453906 or B(log x,log q)²≤x."
+      },
+      "brief": {
+        "zh": "从 Main 取 Dirichlet 非消失，套用 GM；先在 q=105 的统一左端做严格有理比较。",
+        "en": "Apply GM with Dirichlet nonvanishing from Main. Certify the uniform endpoint at q=105 using rational bounds."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "grh",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.GmUnsmoothPsiAp"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BmorSmallGrhAdaptiveTail",
+      "file": "lean/Conjectures/Goldbach/BmorSmallGrhAdaptiveTail.lean",
+      "route_source": "explicit-sieve-analytic-inputs"
+    },
+    {
+      "id": "L-goldbach-bmor-small-uncovered-jump-endpoints",
+      "statement": "let ψAP := fun (x : ℝ) (q a : ℕ) =>\n    ∑ n ∈ Finset.range (Nat.floor x + 1),\n    if n % q = a % q then ArithmeticFunction.vonMangoldt n else 0\n  let B := fun (t u : ℝ) => (3125/3 : ℝ)*t*(t^2/(8*Real.pi) + u*t/(2*Real.pi) + (3/4 : ℝ)*t + u/2)\n  ∀ q a n : ℕ, 3 ≤ q → q ≤ 105 → a < q → a.Coprime q →\n    2 * 10 ^ 9 ≤ n → n < 6128373453906 →\n    (n : ℝ) < (B (Real.log (n : ℝ)) (Real.log (q : ℝ)))^2 →\n    let v := ψAP (n : ℝ) q a\n    let u := (n : ℝ) + 1\n    let g := fun x : ℝ => (9600 : ℝ) / 10 ^ 7 * x / Real.log x\n    ((n = 2 * 10 ^ 9 ∨ (n % q = a ∧ ArithmeticFunction.vonMangoldt n ≠ 0)) →\n      v ≤ (n : ℝ) / (q.totient : ℝ) + g n) ∧\n    (((B (Real.log u) (Real.log (q : ℝ)))^2 ≤ u ∨\n      ((n+1) % q = a ∧ ArithmeticFunction.vonMangoldt (n+1) ≠ 0)) →\n      u / (q.totient : ℝ) - g u ≤ v)",
+      "plain_statement": {
+        "zh": "对 3≤q≤105 的既约代表 a<q，在 GM 未覆盖的整数格上，只在起点或本余类非零跳点核上界，只在下一格通过 GM 或发生跳跃前核下界，两侧均含等号。",
+        "en": "For 3≤q≤105 and reduced a<q, check the upper bound at the initial point or a nonzero jump and the lower bound just before the next jump or GM cutoff on uncovered cells, allowing equality on both sides."
+      },
+      "brief": {
+        "zh": "按同余类中 Λ 非零的位置压缩常值段；右端用跳跃前的 ψAP 值而非跳跃后的值。",
+        "en": "Compress constant runs using nonzero von Mangoldt terms in the residue class. At the right endpoint use the pre-jump value of ψAP."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/12599#issuecomment-7860475835",
+      "track": "explicit-sieve-analytic-inputs",
+      "program": "grh",
+      "role": "target",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.BmorSmallUncoveredJumpEndpoints",
+      "file": "lean/Conjectures/Goldbach/BmorSmallUncoveredJumpEndpoints.lean",
       "route_source": "explicit-sieve-analytic-inputs"
     },
     {
@@ -23446,8 +23492,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.LiLiuComplexCompressionRankBridge",
       "file": "lean/Conjectures/Goldbach/LiLiuComplexCompressionRankBridge.lean",
+      "module": "Conjectures.Goldbach.LiLiuComplexCompressionRankBridge",
       "route_source": "li-liu-spectral"
     },
     {
@@ -23583,8 +23629,8 @@
         "Conjectures.Goldbach.LiLiuMissOperatorUniquenessRankInvariance"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.LiLiuMissFiniteKernelPositiveCompression",
       "file": "lean/Conjectures/Goldbach/LiLiuMissFiniteKernelPositiveCompression.lean",
+      "module": "Conjectures.Goldbach.LiLiuMissFiniteKernelPositiveCompression",
       "route_source": "li-liu-spectral"
     },
     {
@@ -27012,8 +27058,8 @@
       "role": "target",
       "module": "Conjectures.Goldbach.PacketLongWheelExcess",
       "file": "lean/Conjectures/Goldbach/PacketLongWheelExcess.lean",
-      "route_source": "minor-truncation",
-      "reductions": true
+      "reductions": true,
+      "route_source": "minor-truncation"
     },
     {
       "id": "L-goldbach-packet-mangoldt-masked-error",
@@ -30743,8 +30789,8 @@
         "Conjectures.Goldbach.RoughOddPositiveTailCap"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughJointGrossSevenFloor3949",
       "file": "lean/Conjectures/Goldbach/RoughJointGrossSevenFloor3949.lean",
+      "module": "Conjectures.Goldbach.RoughJointGrossSevenFloor3949",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30767,8 +30813,8 @@
         "Conjectures.Goldbach.RoughJointChargeFibers"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.RoughJointTwoChargeFibresAssembly",
       "file": "lean/Conjectures/Goldbach/RoughJointTwoChargeFibresAssembly.lean",
+      "module": "Conjectures.Goldbach.RoughJointTwoChargeFibresAssembly",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30876,8 +30922,8 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixDensePrimeCutCore",
       "file": "lean/Conjectures/Goldbach/SixthPrefixDensePrimeCutCore.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixDensePrimeCutCore",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30898,8 +30944,8 @@
       "parallel": true,
       "imports": [],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixPrimeCutNormalization",
       "file": "lean/Conjectures/Goldbach/SixthPrefixPrimeCutNormalization.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixPrimeCutNormalization",
       "route_source": "rough-fifth-parity"
     },
     {
@@ -30922,8 +30968,8 @@
         "Conjectures.Goldbach.RoughFifthMass"
       ],
       "depends_on": [],
-      "module": "Conjectures.Goldbach.SixthPrefixSparseOrObstructed",
       "file": "lean/Conjectures/Goldbach/SixthPrefixSparseOrObstructed.lean",
+      "module": "Conjectures.Goldbach.SixthPrefixSparseOrObstructed",
       "route_source": "rough-fifth-parity"
     },
     {
