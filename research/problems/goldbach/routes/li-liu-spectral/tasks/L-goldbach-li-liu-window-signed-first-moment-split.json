@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-window-signed-first-moment-split",
+  "statement": "∀ (μ w : ℕ → ℝ) (B : ℝ), Summable (fun j => μ j ^ 2) →\n  Summable w → (∀ j, 0 ≤ w j) → B ≤ ∑' j, μ j * w j →\n  ∃ p n : ℝ, HasSum (fun j => max (μ j) 0 * w j) p ∧\n    HasSum (fun j => max (-μ j) 0 * w j) n ∧ B + n ≤ p",
+  "plain_statement": {
+    "zh": "对平方可和的实谱及非负可和权，若一阶矩至少 B，则正负部分均有和且正部至少 B 加负部。",
+    "en": "For square-summable real eigenvalues and nonnegative summable weights, a first moment ≥B yields convergent parts with positive mass ≥B plus negative mass."
+  },
+  "brief": {
+    "zh": "平方可和给一致有界，先分别支配，再逐项相减。",
+    "en": "Use boundedness from square summability, dominate each part and subtract termwise."
+  },
+  "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/paper/S/hypothesis-S.tex#L211",
+  "track": "li-liu-spectral",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

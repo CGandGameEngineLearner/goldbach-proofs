@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-dyadic-small-direction-to-gram",
+  "statement": "∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E]\n  (u v : E) (x y a : ℝ), x^2 + y^2 = 1 →\n  ‖(↑x : ℂ) • u + (↑y : ℂ) • v‖^2 ≤ a →\n  let p := ‖u‖^2\n  let q := ‖v‖^2\n  let r := (inner ℂ u v).re\n  p ≤ a ∨ q ≤ a ∨ (a < p ∧ a < q ∧ (p-a)*(q-a) ≤ r^2)",
+  "plain_statement": {
+    "zh": "若两向量的某实单位组合平方范数至多 a，则实 Gram 满足两对角小量或移位行列式非正的三分判据。",
+    "en": "A real unit combination of squared norm at most a forces the small-diagonal or nonpositive shifted-determinant Gram test."
+  },
+  "brief": {
+    "zh": "反设两对角均大且行列式正，乘第一个移位对角元后配方。",
+    "en": "If both diagonals and the shifted determinant are positive after shifting, complete the square."
+  },
+  "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/PrimeResidual.lean",
+  "track": "li-liu-spectral",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

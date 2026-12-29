@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-li-liu-plane-affine-filter-realization",
+  "statement": "by\n  classical\n  exact ∀ (E : Type) [NormedAddCommGroup E] [NormedSpace ℂ E]\n    (T : E →L[ℂ] E) (a b : ℝ), |a| + |b| * ‖T‖ ≤ 1 →\n    ∃ P : Polynomial ℝ, (∀ x : ℝ, |x| ≤ ‖T‖ → |P.eval x| ≤ 1) ∧\n      ∀ v : E, (∑ k ∈ P.support, (↑(P.coeff k) : ℂ) • ((T ^ k) v)) =\n        (↑a : ℂ) • v + (↑b : ℂ) • T v",
+  "plain_statement": {
+    "zh": "若 |a|+|b|‖T‖≤1，则仿射多项式在算子范数区间有界于一，且按系数支撑作用在任意 v 上恰为 av+bTv。",
+    "en": "If |a|+|b|‖T‖≤1, the affine filter is bounded by one on the norm interval and its support sum acts as av+bTv."
+  },
+  "brief": {
+    "zh": "选常数加一次项，将支撑扩到 {0,1}，包括零系数情形。",
+    "en": "Extend the support to {0,1}, allowing either coefficient to vanish."
+  },
+  "source": "https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/blob/56090686f4dcc16147ea74548d52184b2cfa89cb/Analytic435/PrimeResidual.lean#L21",
+  "track": "li-liu-spectral",
+  "program": "grh",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}
