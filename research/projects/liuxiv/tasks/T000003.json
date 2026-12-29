@@ -1,0 +1,12 @@
+{
+  "kind": "proposal",
+  "id": "T000003",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv 2612.0205v1，第 2 页 §1.1 定理 1.1 前的全局函数域、常数域和阿代尔约定。以下是连接常数域与局部剩余域的辅助引理。",
+  "module": "PlaceResidueConstants",
+  "goal": "证明全局函数域的完整常数域经任一赋值环约化后仍单射嵌入剩余域，并精确刻画有代数提升的剩余类。为后续位点与剩余域计算提供统一常数映射。",
+  "dependencies": [
+    "T000001"
+  ],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 新增 PlaceResidueConstants.lean 或同名目录及统一入口，使用 Liuxiv 命名空间。按 module_index 中 T000001 的正式入口导入 GlobalFunctionField，复用 IsGlobalFunctionField，禁止重定义基域接口。提供实际的单行 import。\n\n固定 {k F : Type*} [Field k] [Field F] [Algebra k F] [Algebra (RatFunc k) F] (h : IsGlobalFunctionField k F) (A : ValuationSubring F)。下文打开 IsLocalRing 命名空间。允许任意赋值环，因此覆盖各位点的赋值环。不得另加常数映射落在 A 内、赋值在常数上平凡、剩余域有限或剩余域等于 k 等假设。\n\n1. 构造 constantLift h A : k →+* A，并证明 constantLift_coe 对所有 a : k 有 (constantLift h A a : F) = algebraMap k F a。\n2. 定义 constantReduction h A : k →+* ResidueField A 为 (residue A).comp (constantLift h A)。证明 constantReduction_injective : Function.Injective (constantReduction h A)。\n3. 证明 residue_of_algebraic_iff 对每个 z : ResidueField A 有\n(∃ x : A, IsAlgebraic k (x : F) ∧ residue A x = z) ↔ ∃! a : k, constantReduction h A a = z。\n代数性指提升到 F 的元素在 k 上代数。唯一性只要求常数原像唯一，不要求任意提升唯一。\n4. 新使用方只导入本模块，检查两条映射、复合等式和三个定理。按项目锁定版本编译，禁止占位证明、新公理和改动历史文件。无需构造曲线或证明剩余扩张有限。"
+}
