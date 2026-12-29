@@ -1,0 +1,28 @@
+{
+  "id": "L-goldbach-adaptive-deletion-threshold",
+  "statement": "let w := fun k : ℕ => if k.Prime then Real.log (k:ℝ) else 0\n    let a := fun k : ℕ => (w k)^2/(k:ℝ)\n    let S := fun m : ℕ =>\n      ∏ p ∈ m.primeFactors.filter (fun p => 2 < p), (1 + 1/((p:ℝ)-2))\n    let F := fun D : Finset ℕ =>\n      ∏ p ∈ D, if p.Prime ∧ 2 < p then 1 - 1/((p:ℝ)-1)^2 else 1\n    let B := fun n d : ℕ => 2*Real.log 2*Real.log ((n:ℝ)/2)*d.totient/d *\n      S (Nat.gcd n d)*F d.primeFactors\n    let A := fun n t : ℕ => 2*Real.log 2*\n      F ((Finset.range (2*n+1)).filter (fun p => p.Prime ∧ 2 < p))*S t\n    let T := fun n d h : ℕ =>\n      (Finset.Icc (n-h) (n+h)).filter (fun t => Nat.ModEq d t n)\n    let ok := fun (D : Finset ℕ) (n : ℕ) (α : ℝ) (t : ℕ) =>\n      ∀ E : Finset ℕ, (∑ k ∈ E, a k) ≤ α*A n t →\n        ¬ (∀ p q : ℕ, p+q=t → p.Prime → q.Prime → p ∈ D ∪ E ∨ q ∈ D ∪ E)\n    let G := fun (n d h : ℕ) (ρ α c : ℝ) =>\n      ∀ D : Finset ℕ, (∑ k ∈ D, a k) ≤ ρ*B n d →\n        c*((h:ℝ)/d) ≤ ((@Finset.filter ℕ (ok D n α)\n          (fun _ => Classical.propDecidable _) (T n d h)).card : ℝ)\n    ∀ ρ : ℝ, 0 ≤ ρ → (ρ < 1 ↔\n      ∀ ε : ℝ, 0 < ε → ∃ α c κ : ℝ, 0 < α ∧ 1-ρ-ε ≤ α ∧ 0 < c ∧ 0 < κ ∧ κ ≤ 1/16 ∧\n        (∀ d : ℕ, 1 ≤ d → Even d → ∀ u : ℝ, 0 < u →\n          ∃ X : ℕ, ∀ n h : ℕ, X ≤ n → Even n → 1 ≤ h → u*n ≤ h →\n            (h:ℝ) ≤ κ*n → G n d h ρ α c) ∧\n        ((∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ),\n            0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n          ∃ C : ℝ, 0 < C ∧ ∃ X : ℕ, ∀ n d h : ℕ,\n            X ≤ n → Even n → 1 ≤ d → Even d → d ≤ n → 1 ≤ h → (h:ℝ) ≤ κ*n →\n            C*d*(Real.log n)^4 ≤ S (Nat.gcd n d)*h → G n d h ρ α c)) ∧\n      (1 < ρ → ∀ d : ℕ, 1 ≤ d → Even d →\n        ∃ η : ℝ, 0 < η ∧ ∃ X : ℕ, ∀ n ≥ X, Even n → ∃ D : Finset ℕ,\n          (∑ k ∈ D, a k) ≤ ρ*B n d ∧\n          ∀ h : ℕ, 1 ≤ h → (h:ℝ) ≤ η*n → ∀ t ∈ T n d h,\n          ∀ p q : ℕ, p+q=t → p.Prime → q.Prime → p ∈ D ∨ q ∈ D)",
+  "plain_statement": {
+    "zh": "每个素数 p 的删除价格为 log²p/p，其他数免费。记 S(m) 为奇素因子上 1+1/(p−2) 的乘积，F(D) 为 D 中奇素数上 1−1/(p−1)² 的乘积，P(d) 为素因子集。令 B=2log(2)log(n/2)φ(d)S(gcd(n,d))F(P(d))/d，A(t)=2log(2)F([1,2n])S(t)。对 ρ≥0，证明 ρ<1 等价于下述性质。任给 ε>0 可取 α>0 且 α≥1−ρ−ε、c>0、0<κ≤1/16。在 |t−n|≤h 且 t≡n mod d 中，任意费用不超过 ρB 的公共有限删集留下至少 ch/d 个目标 t，每个 t 都能承受再删任意费用不超过 αA(t) 的有限集后仍为两个未删素数之和，允许两素数相等。要求这一保证同时满足两种范围。无条件地，对每个固定正偶步长 d、每个固定 u>0、所有充分大偶数 n 与整数 1≤h≤κn 且 h≥un 成立。若狄利克雷 GRH 成立，还存在 C>0，统一适用于所有充分大偶数 n、正偶步长 d≤n 及 1≤h≤κn 且 S(gcd(n,d))h≥Cd(log n)⁴ 的整数 h。此外，对 ρ>1 和每个固定正偶 d，无条件地存在 η>0，使每个充分大偶数 n 都有一个费用不超过 ρB 的公共删集，能同时消去全部 1≤h≤ηn 窗口中的所有目标。",
+    "en": "Charge log²p/p to delete a prime p, and zero otherwise. Let S(m) be the product of 1+1/(p−2) over odd prime divisors, F(D) the product of 1−1/(p−1)² over odd primes in D, and P(d) the prime divisors of d. Set B=2log(2)log(n/2)φ(d)S(gcd(n,d))F(P(d))/d and A(t)=2log(2)F([1,2n])S(t). For ρ≥0 show that ρ<1 is equivalent to this property. Given ε>0 choose α>0 with α≥1−ρ−ε, c>0 and 0<κ≤1/16. Among |t−n|≤h with t≡n mod d every common finite deletion costing at most ρB leaves at least ch/d distinct t, each still a sum of two remaining primes (not necessarily distinct) after any further finite deletion costing at most αA(t). Require this for each fixed positive even d and each fixed u>0, all sufficiently large even n and integer 1≤h≤κn with h≥un. Require also, under Dirichlet GRH, that for some C>0 this holds uniformly for all sufficiently large even n, even 1≤d≤n and integer 1≤h≤κn with S(gcd(n,d))h≥Cd(log n)⁴. In addition, for ρ>1 and every fixed positive even d, prove unconditionally that for some η>0 every sufficiently large even n admits one common deletion costing at most ρB that clears every target in all windows with 1≤h≤ηn."
+  },
+  "brief": {
+    "zh": "共同删集先选，剩余达标点再选，最后允许按点重新选择删集。价格作用于完整素数对的任一端。ρ=1 时须证明统一保证失效。固定步长宏观范围及必要性均不依赖 GRH。没有要求预先指定的中心本身达标。",
+    "en": "The common deletion precedes the choice of good targets. A separate extra deletion may depend on each target, with either endpoint allowed. Show failure also at ρ=1. The fixed-stride macroscopic case and necessity are unconditional. The center is not prescribed as good."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/86efa1c3606dc86a8b8dbd7b0a41b50cf8cb8d43/lean/Conjectures/Goldbach/CentralSieveUpper.lean",
+  "track": "frontier-moment-antispike",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.FrontierGrhMediumZones",
+    "Conjectures.Goldbach.CentralSieveUpper"
+  ],
+  "depends_on": [
+    "L-goldbach-frontier-grh-medium-zones",
+    "L-goldbach-central-sieve-upper"
+  ],
+  "assumptions": [
+    "GRH"
+  ]
+}
