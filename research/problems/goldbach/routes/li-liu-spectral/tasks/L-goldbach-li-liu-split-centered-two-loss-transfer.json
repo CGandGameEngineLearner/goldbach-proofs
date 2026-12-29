@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-li-liu-split-centered-two-loss-transfer",
+  "statement": "by\n  classical\n  exact\n    let twin : ℕ → ℝ := fun p =>\n      if p.Prime ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let sigma : ℕ → ℝ := fun N => 2 * (∏' p : ℕ, twin p) *\n      ∏ p ∈ N.primeFactors.filter (2 < ·), (((p : ℝ) - 1) / ((p : ℝ) - 2))\n    let rho : ℝ → ℝ := fun u =>\n      if 0 < u ∧ u < 1 then Real.exp (-1 / (u * (1 - u))) else 0\n    let theta : ℕ → ℝ := fun p => if p.Prime then Real.log p else 0\n    let mass : ℝ := ∫ u : ℝ, rho u ^ 2\n    let rootCount : ℕ → ℕ := fun p =>\n      ((Finset.range p).filter (fun a => (a ^ 3 + 1) % p = (4 * a) % p)).card\n    let f : ℝ → ℝ := fun u => rho (4 * u - 3 / 2) / Real.sqrt (mass / 4)\n    let P := fun N : ℕ => (Finset.Ico 1 N).filter (fun p =>\n      p.Prime ∧ Nat.Coprime p N ∧ p ≠ 229)\n    let w := fun (N p : ℕ) => f ((p : ℝ) / N)^2 * theta p * theta (N-p)\n    let splitMass : ℕ → ℝ := fun N =>\n      (∑ p ∈ (Finset.Ico 1 N).filter (fun p =>\n        Nat.Coprime p N ∧ p ≠ 229 ∧ rootCount p = 3),\n        f ((p : ℝ) / N) ^ 2 * theta p * theta (N - p)) / N\n    let chi := fun p : ℕ => (jacobiSym (p : ℤ) 229 : ℝ)\n    let cubic := fun N : ℕ => ∑ p ∈ P N, ((rootCount p : ℝ)-1)*w N p\n    let disc := fun N : ℕ => ∑ p ∈ P N, (chi p + chi N / 227)*w N p\n    let lower := fun Z : ℕ → ℝ => ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧\n      ∀ N : ℕ, 4 ≤ N → Even N → -C * (N : ℝ) ^ (63/64 + ε) ≤ Z N\n    lower cubic → lower disc → ∃ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N → Even N →\n      1 ≤ sigma N → (51/100 : ℝ)*sigma N ≤ (∑ p ∈ P N, w N p)/(N : ℝ) →\n        sigma N / 12 ≤ splitMass N",
+  "plain_statement": {
+    "zh": "若三次迹和中心化判别式项各有指数 63/64+ε 的单侧损失，则对充分大偶数，σ≥1 且无扭曲质量≥0.51σ 推出完全分裂质量≥σ/12。",
+    "en": "Assume one-sided losses of exponent 63/64+ε for the cubic trace and centered discriminant. For sufficiently large even N with σ≥1, untwisted mass ≥0.51σ implies split mass ≥σ/12."
+  },
+  "brief": {
+    "zh": "先用精确三次分裂恒等式，再将两项损失各以 ε=1/128 吸收。",
+    "en": "Apply the exact cubic splitting identity and absorb the two losses with ε=1/128."
+  },
+  "source": "https://mrc.sdu.edu.cn/__local/6/14/8E/28753731EE31D7635BAF60732C2_0C644604_2CE958.pdf#page=36",
+  "track": "li-liu-spectral",
+  "program": "grh",
+  "role": "conditional",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.LiLiuSplitPairExactTwistBudget",
+    "Conjectures.Goldbach.LiLiuMissErhSplitPairCubicIndicator"
+  ],
+  "depends_on": []
+}
