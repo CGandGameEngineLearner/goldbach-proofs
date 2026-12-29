@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.GroupTheory.GroupAction.Defs
+import Mathlib.LinearAlgebra.DFinsupp
+import Mathlib.Order.SupIndep
+import Mathlib.Tactic.Choose
 
 /-!
 # Transporting invariant vectors between components
@@ -9,8 +12,10 @@ liuxiv:2612.0205v1, §2, pp. 5–6, “Factor fields and the test to be met”.
 A group acts on the index set of components and on an ambient vector space.
 Each component is a subspace and the action carries it to the indicated
 component. A fixed vector for the stabilizer of one index then determines
-a unique equivariant tuple supported on that orbit. In the application the
-components are the simple Lie ideals in the derived summand.
+a unique equivariant tuple supported on that orbit. In a finite internal
+direct sum, every fixed vector has a unique equivariant decomposition.
+In the application the components are the simple Lie ideals in the derived
+summand.
 -/
 
 noncomputable section
@@ -127,7 +132,7 @@ def evalEquiv (hA : ∀ (g : G) (i : I) (x : M), x ∈ A i → ρ g x ∈ A (g �
     obtain ⟨f, hf, he⟩ := exists_section ρ A hA i x hx
     exact ⟨⟨f, hf⟩, Subtype.ext he⟩⟩
 
-@[simp] theorem evalEquiv_apply (i : I) (f : orbitSections ρ A i) :
+theorem evalEquiv_apply (i : I) (f : orbitSections ρ A i) :
     (evalEquiv ρ A hA i f).val = f.val i := rfl
 
 theorem evalEquiv_symm_transport (i : I) (x : stabilizerFixed ρ A i) (g : G) :
@@ -171,18 +176,10 @@ theorem fixedSections_eq_bot_iff (S : Set I)
     rw [hf.2, hz, map_zero]
     rfl
 
-end Liuxiv.OrbitInvariantTransport
-end
-
-
-namespace Liuxiv.OrbitInvariantTransport
-
-variable {k G I M : Type*} [Field k] [Group G] [MulAction G I]
-  [AddCommGroup M] [Module k M] [Fintype I]
-  (ρ : G →* (M ≃ₗ[k] M)) (A : I → Submodule k M)
+variable [Fintype I]
 
 /-- Uniqueness of finite component decompositions under independence. -/
-private theorem sum_injective (hind : iSupIndep A)
+theorem sum_injective (hind : iSupIndep A)
     {f t : I → M} (hf : ∀ i, f i ∈ A i) (ht : ∀ i, t i ∈ A i)
     (h : ∑ i, f i = ∑ i, t i) : f = t := by
   classical
@@ -198,10 +195,39 @@ private theorem sum_injective (hind : iSupIndep A)
   exact Submodule.mem_iSup_of_mem j (Submodule.mem_iSup_of_mem
     (Finset.mem_erase.mp hj).1 ((A j).sub_mem (hf j) (ht j)))
 
+/-- Summing an equivariant tuple gives an invariant vector. -/
+theorem sum_fixed {f : I → M} (hf : f ∈ fixedSections ρ A) (g : G) :
+    ρ g (∑ i, f i) = ∑ i, f i := by
+  rw [map_sum]
+  exact Fintype.sum_equiv (MulAction.toPerm g) _ _ (fun i => (hf.2 g i).symm)
+
+include hA in
+/-- The component decomposition of a fixed vector is equivariant, and unique
+even among all decompositions with components in the prescribed summands. -/
+theorem fixed_decomposition (hind : iSupIndep A) (hfull : iSup A = ⊤)
+    (x : M) (hx : ∀ g : G, ρ g x = x) :
+    ∃! f : I → M, f ∈ fixedSections ρ A ∧ ∑ i, f i = x := by
+  classical
+  have hm : x ∈ iSup A := by rw [hfull]; trivial
+  obtain ⟨f, hf, hs⟩ := (Submodule.mem_iSup_iff_exists_finsupp A x).mp hm
+  rw [Finsupp.sum_fintype _ _ (fun _ => rfl)] at hs
+  have he : (⇑f : I → M) ∈ fixedSections ρ A := by
+    refine ⟨hf, ?_⟩
+    intro g
+    have hu : (fun i => f (g • i)) = fun i => ρ g (f i) := by
+      refine sum_injective (fun i => A (g • i)) ?_ (fun i => hf _) (fun i => hA g i _ (hf i)) ?_
+      · exact hind.comp (MulAction.toPerm g).injective
+      · change ∑ i, f (MulAction.toPerm g i) = ∑ i, ρ g (f i)
+        rw [Equiv.sum_comp, ← map_sum (ρ g), hs, hx]
+    exact congrFun hu
+  refine ⟨f, ⟨he, hs⟩, ?_⟩
+  rintro t ⟨ht, hsum⟩
+  exact sum_injective A hind ht.1 hf (hsum.trans hs.symm)
+
+include hA in
 /-- In a finite internal direct sum the ambient fixed vectors vanish exactly
 when the fixed vectors of the stabilizers vanish on orbit representatives. -/
 theorem invariant_vanishing_iff
-    (hA : ∀ (g : G) (i : I) (x : M), x ∈ A i → ρ g x ∈ A (g • i))
     (hind : iSupIndep A) (hfull : iSup A = ⊤)
     (S : Set I) (hS : ∀ i : I, ∃ j ∈ S, ∃ g : G, g • j = i) :
     (∀ x : M, (∀ g : G, ρ g x = x) → x = 0) ↔
@@ -215,26 +241,12 @@ theorem invariant_vanishing_iff
     rw [Submodule.mem_bot]
     apply sum_injective A hind hf.1 (fun i => (A i).zero_mem)
     simp only [Finset.sum_const_zero]
-    apply h
-    intro g
-    rw [map_sum]
-    exact Fintype.sum_equiv (MulAction.toPerm g) _ _ (fun i => (hf.2 g i).symm)
+    exact h _ (sum_fixed ρ A hf)
   · intro h x hx
-    have hm : x ∈ iSup A := by rw [hfull]; trivial
-    obtain ⟨f,hf,hs⟩ := (Submodule.mem_iSup_iff_exists_finsupp A x).mp hm
-    rw [Finsupp.sum_fintype _ _ (fun _ => rfl)] at hs
-    have he : (⇑f : I → M) ∈ fixedSections ρ A := by
-      refine ⟨hf, ?_⟩
-      intro g
-      have hu : (fun i => f (g • i)) = fun i => ρ g (f i) := by
-        refine sum_injective (fun i => A (g • i)) ?_ (fun i => hf _) (fun i => hA g i _ (hf i)) ?_
-        · exact hind.comp (MulAction.toPerm g).injective
-        · change ∑ i, f (MulAction.toPerm g i) = ∑ i, ρ g (f i)
-          rw [Equiv.sum_comp, ← map_sum (ρ g), hs, hx]
-      exact congrFun hu
-    rw [h, Submodule.mem_bot] at he
-    rw [← hs, he]
+    obtain ⟨f, ⟨hf, hsum⟩, _⟩ := fixed_decomposition ρ A hA hind hfull x hx
+    rw [h, Submodule.mem_bot] at hf
+    rw [← hsum, hf]
     simp
 
-
 end Liuxiv.OrbitInvariantTransport
+end
