@@ -1,8 +1,9 @@
+import Mathlib
+
 /-
 Copyright (c) 2026 Liuxiv Research Desk (goldbach-proofs). All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib
 
 /-!
 # Spherical constituent uniqueness
