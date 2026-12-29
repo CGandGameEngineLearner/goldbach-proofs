@@ -1,0 +1,10 @@
+{
+  "kind": "proposal",
+  "id": "T000012",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，第 5 页 §2，定理 2.1 证明的 “Factor fields and the test to be met” 中 w | v 的剩余次数和平方根公式。正平方根约定见第 4 页。",
+  "module": "ResidueDegreeChange",
+  "goal": "在常数域扩大时，用两条相容的有限域塔证明剩余次数的精确换算和正平方根归一化公式。后续比较同一处的 Frobenius 幂与局部参数时，可直接复用同一组域、嵌入和次数。",
+  "dependencies": [],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 下新增 ResidueDegreeChange.lean，或新增同名目录并给出统一导入路径。使用 Liuxiv.ResidueDegreeChange 命名空间和项目锁定的 Mathlib。\n\n1. 对有限域 k、K、V、W，给定 k → K → W 与 k → V → W 两条域塔。两者共用同一 Algebra k W，分别满足 IsScalarTower k K W 和 IsScalarTower k V W。它们对应原文的 𝔽_q、𝔽_{qᵢ}、κ(v)、κ(w)。不得假设 K 与 V 彼此嵌入。以下记 a = [K:k]，d = [V:k]，f = [W:V]，e = [W:K]，次数均为 Module.finrank，q = Nat.card k，Q = Nat.card K。\n\n2. 对同一组输入证明 a * e = d * f、a ∣ d * f 和 e = (d * f) / a，除法为自然数除法。由域塔推出这些结论，不得把整除或乘积恒等式作为假设。\n\n3. 证明 Q = q ^ a 和 Q ^ e = (Nat.card V) ^ f。以 Real.sqrt 表示非负实平方根，将基数转换为实数，证明 √Q = (√q) ^ a 以及 (√Q) ^ e = (√q) ^ (d * f)。不得另加独立平方根相容的假设。\n\n4. 在只导入公共模块的使用方中可以对上述任意有限域塔直接取得这些结论。允许给出假设更弱的引理。禁止占位证明、新公理或改动已有 Lean 文件。\n\n本任务只用有限域上的线性代数，无需引入新的全局函数域、位点或 Weil 群定义。把具体位点的剩余域和嵌入接入上述域塔，留给依赖 GlobalFunctionField 及位点接口的后续工作。"
+}
