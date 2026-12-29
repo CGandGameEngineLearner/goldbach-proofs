@@ -1,0 +1,23 @@
+{
+  "kind": "proposal",
+  "id": "T000041",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，第 9–10 页 §3 定理 3.1 证明中 Weil 恒等式和 Cosets and normalization 的有限作用幂次论证。另见第 4 页定理 2.1 中对截面的半单性要求。",
+  "module": "FrobeniusCosetSemisimplicity",
+  "goal": "把 T000020 的 Weil 坐标幂公式与 T000032 的可逆算子幂判据接在一起。在有限作用群的两个特征零线性表示中，证明陪集映射保持半单性等价于对偶群部分保持半单性且 Weil 截面像半单。充分性对应原文，必要性为同一表示模型的推论。",
+  "dependencies": [
+    "T000020",
+    "T000032"
+  ],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 只新增 FrobeniusCosetSemisimplicity.lean，导入入口为 import Conjectures.Liuxiv.FrobeniusCosetSemisimplicity。按 module_index 和 dependency_imports 导入 T000020、T000032，复用 WeilCocycleData、cosetMap、toLHom_pow、cocycle_pow_comm 及半单幂判据。命名空间 Liuxiv.FrobeniusCosetSemisimplicity。\n\n1. 数据见 plan.statement。W 可以无限，Δ 作用于 G、H。p : W →* Δ 不必单射或满射。d.a 是 W 上的余循环，不假设它通过 Δ 分解。表示 ρ、η 取值于特征零域上有限维空间的线性自同态。半单性一律使用 Module.End.IsSemisimple，不要求代数闭、指定特征基或表示忠实。\n\n2. 设 m > 0，p(w)^m = 1。令 z 为 (t,w)^m 在 G ⋊[σ.comp p] W 中的左坐标。证明在以 Δ 为第二因子的半直积中，(t,p(w))^m = inl z，(d.f t * d.a w,p(w))^m = inl (d.f z) * inl (d.a (w^m))，且 (d.a w,p(w))^m = inl (d.a (w^m))。证明目标乘积的两因子可交换。三式及交换性均须由数据推出，不得假设 w^m = 1 或 d.a (w^m) = 1。\n\n3. 在第 2 项条件下，给定 ρ、η 下 d.f 对第一因子的半单性保持，以及 ρ(t,p(w))、η(d.a w,p(w)) 的半单性，证明 η(d.f t * d.a w,p(w)) 半单。不得单独假设乘积分解中的两个因子半单。Δ 有限时取 p(w) 的阶消去 m 的前提，证明 plan.statement 的双向判据。反向须证明源截面的像半单，再分别取 t = 1 与 w = 1。\n\n4. 只导入 Conjectures.Liuxiv.FrobeniusCosetSemisimplicity 的独立文件能调用幂公式、逐点结论与双向判据。按锁定版本编译并重放，公理仅限 propext、Classical.choice、Quot.sound。不改历史文件。此处只处理给定线性表示里的半单性。代数同态为何满足第一因子条件，以及对代数群内在半单性的识别，仍需另证。",
+  "plan": {
+    "paper_analysis": "最终目标是定理 1.1 中同一个自守表示在全部输入良好位点同时匹配指定 Satake 参数。§2 先将源参数经 L-同态转移并在极小 Levi 中归一化，再按表 1 处理简单因子、中心下降并诱导返回。§3 的陪集计算必须先保证目标半单性。T000020 在含 W 的半直积给出群论恒等式，T000032 在 End 中给出可交换乘积的幂判据。两者都未完成从 W 到 Δ 的投影及两个表示中的合成推理。已有 T000001 的基域接口，历史 Transfer、Match 与 Orbit 处理扭曲共轭。这里需待 T000020 与 T000032 正式入库，再把两个方向及幂公式放在同一份 PR 独立核验。",
+    "paper_estimate": "v1 共 2596 页、45 节，参考文献始于第 2592 页。对 v1 正文按行首英文定理、引理等标题加双层编号和句点粗筛，得到 498 个不同的标题类型与编号组合，存在漏标与交叉引用。若每个编号平均拆出 20–120 个 Lean 声明，估计全篇约 1 万–6 万个声明。这是规划假设，编号并不反映证明长度。几何 Langlands、迹公式等公共库缺口可能大幅增加工作量，复用已有库则可降低估计。",
+    "statement": "project 的取值为 (g,w) ↦ (g,p w)。下列签名共用所示的变量和命名空间。\n\nopen Liuxiv.LGroupHomomorphism SemidirectProduct\nnamespace Liuxiv.FrobeniusCosetSemisimplicity\nvariable {W Δ G H : Type*} [Group W] [Group Δ] [Group G] [Group H]\n    (p : W →* Δ) (σ : Δ →* MulAut G) (τ : Δ →* MulAut H)\n    (d : WeilCocycleData (σ.comp p) (τ.comp p))\n\ndef project : (G ⋊[σ.comp p] W) →* (G ⋊[σ] Δ)\n\ndef powerCoordinate (t : G) (w : W) (m : ℕ) : G :=\n  ((⟨t, w⟩ : G ⋊[σ.comp p] W) ^ m).left\n\ntheorem source_power (t : G) (w : W) (m : ℕ) (hm : p w ^ m = 1) :\n    (⟨t, p w⟩ : G ⋊[σ] Δ) ^ m = inl (powerCoordinate p σ t w m)\n\ntheorem target_power (t : G) (w : W) (m : ℕ) (hm : p w ^ m = 1) :\n    (⟨cosetMap d w t, p w⟩ : H ⋊[τ] Δ) ^ m =\n      inl (d.f (powerCoordinate p σ t w m)) * inl (d.a (w ^ m))\n\ntheorem section_power (w : W) (m : ℕ) (hm : p w ^ m = 1) :\n    (⟨d.a w, p w⟩ : H ⋊[τ] Δ) ^ m = inl (d.a (w ^ m))\n\ntheorem factors_commute (w : W) (m : ℕ) (hm : p w ^ m = 1) (z : G) :\n    Commute (inl (d.f z) : H ⋊[τ] Δ) (inl (d.a (w ^ m)))\n\nvariable {K V U : Type*} [Field K] [CharZero K] [AddCommGroup V] [Module K V]\n    [FiniteDimensional K V] [AddCommGroup U] [Module K U] [FiniteDimensional K U]\n    (ρ : (G ⋊[σ] Δ) →* Module.End K V) (η : (H ⋊[τ] Δ) →* Module.End K U)\n\ntheorem coset_semisimple_of_power (t : G) (w : W) (m : ℕ) (hpos : 0 < m)\n    (hm : p w ^ m = 1)\n    (hf : ∀ g : G, (ρ (inl g)).IsSemisimple → (η (inl (d.f g))).IsSemisimple)\n    (ht : (ρ ⟨t, p w⟩).IsSemisimple) (ha : (η ⟨d.a w, p w⟩).IsSemisimple) :\n    (η ⟨cosetMap d w t, p w⟩).IsSemisimple\n\ntheorem coset_semisimple [Finite Δ] (t : G) (w : W)\n    (hf : ∀ g : G, (ρ (inl g)).IsSemisimple → (η (inl (d.f g))).IsSemisimple)\n    (ht : (ρ ⟨t, p w⟩).IsSemisimple) (ha : (η ⟨d.a w, p w⟩).IsSemisimple) :\n    (η ⟨cosetMap d w t, p w⟩).IsSemisimple\n\ntheorem coset_semisimple_iff [Finite Δ] :\n    (∀ (t : G) (w : W), (ρ ⟨t, p w⟩).IsSemisimple →\n      (η ⟨cosetMap d w t, p w⟩).IsSemisimple) ↔\n    (∀ g : G, (ρ (inl g)).IsSemisimple → (η (inl (d.f g))).IsSemisimple) ∧\n    (∀ w : W, (η ⟨d.a w, p w⟩).IsSemisimple)\n\nend Liuxiv.FrobeniusCosetSemisimplicity",
+    "lean_lines": 180,
+    "files": 1,
+    "modules": 3,
+    "compile_minutes": 25,
+    "replay_minutes": 35
+  }
+}
