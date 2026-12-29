@@ -1,0 +1,10 @@
+{
+  "kind": "proposal",
+  "id": "T000019",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，§2，定理 2.1 证明中 “Factor fields and the test to be met”，第 5 页末至第 6 页开头，由导出部分无不变向量推出各分量的稳定子无不变向量。",
+  "module": "OrbitInvariantTransport",
+  "goal": "证明轨道上等变元组与代表分量的稳定子不变向量线性等价。对被群作用置换的有限内部直和，证明整体无非零不变向量当且仅当每条轨道的代表分量上稳定子无非零不变向量。",
+  "dependencies": [],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 下新增 OrbitInvariantTransport.lean，或新增同名目录并提供统一导入路径。用 Liuxiv.OrbitInvariantTransport 命名空间和项目锁定的 Mathlib，证明以下结果。\n\n1. 设 k 是域，群 G 作用于指标集 I，ρ 是 G 在 k 向量空间 M 上的线性表示。给定子空间族 A 满足 x ∈ A i 蕴含 ρ(g)x ∈ A (g • i)。定义等变元组空间 F，由满足 f i ∈ A i 且 f (g • i) = ρ(g)(f i) 的函数组成。记 Fᵢ 为轨道 G • i 外取零的等变元组子空间，Vᵢ 为 A i 中被 i 的稳定子逐点固定的向量所成子空间。\n\n2. 对 x ∈ Vᵢ，从 g • i = h • i 推出 ρ(g)x = ρ(h)x。构造取值映射 f ↦ f i 给出的 k 线性等价 Fᵢ ≃ₗ[k] Vᵢ，证明逆映射在 g • i 处取 ρ(g)x，在轨道外取零。\n\n3. 对任意与每条轨道相交的 S ⊆ I，证明 F = ⊥ 当且仅当对每个 j ∈ S 有 Vⱼ = ⊥。前述结论均不要求 G 或 I 有限，也不要求 A 是直和。\n\n4. 再假设 I 有限，子空间族 A 线性独立（iSupIndep A）且上确界为 ⊤。证明 M 中每个 G 不变向量均为零，当且仅当对每个 j ∈ S 有 Vⱼ = ⊥。须从这些假设推出直和分解与等变元组之间所需的关系。\n\n各结论须可从公共模块调用，允许更弱的假设。禁止占位证明、新公理或修改已有 Lean 文件。任务只覆盖原文分量间的不变量传递。由有限中心化子得到李代数不变量消失的步骤另行处理。"
+}
