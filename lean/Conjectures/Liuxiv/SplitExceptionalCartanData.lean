@@ -6,7 +6,7 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.NormNum
 
-@[expose] public section
+public section
 
 /-!
 # Integral Cartan calculations in types G₂, F₄, E₈ and E₇
