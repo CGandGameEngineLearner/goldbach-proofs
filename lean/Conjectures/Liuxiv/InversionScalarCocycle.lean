@@ -176,18 +176,18 @@ theorem cohomologous_iff_eq_on_ker {c : Γ} (hc : ε c = -1)
     apply coboundary_of_trivial_on_ker ε hc hsqrt
     exact fun h hh => mul_inv_eq_one.mpr (he h hh)
 
-private theorem sq_mem (c : Γ) : c * c ∈ ε.ker := by
+private theorem sq_mem {c : Γ} (hc : ε c = -1) : c * c ∈ ε.ker := by
   rw [MonoidHom.mem_ker, map_mul]
-  rcases Int.units_eq_one_or (ε c) with h | h <;> simp [h]
+  simp [hc]
 
 private theorem conj_mem (c : Γ) (h : ε.ker) : c * h.val * c⁻¹ ∈ ε.ker := by
   simp [MonoidHom.mem_ker, map_mul, MonoidHom.mem_ker.mp h.property]
 
 /-- Characters of the kernel which invert under conjugation and kill the square.
 Both conditions are needed even when the index is two. -/
-def AntiEquivHom {c : Γ} (_hc : ε c = -1) (A : Type v) [CommGroup A] :
+def AntiEquivHom {c : Γ} (hc : ε c = -1) (A : Type v) [CommGroup A] :
     Subgroup (ε.ker →* A) where
-  carrier := {f | f ⟨c * c, sq_mem ε c⟩ = 1 ∧
+  carrier := {f | f ⟨c * c, sq_mem ε hc⟩ = 1 ∧
     ∀ h : ε.ker, f ⟨c * h.val * c⁻¹, conj_mem ε c h⟩ = (f h)⁻¹}
   one_mem' := by simp
   mul_mem' := by
@@ -228,7 +228,7 @@ private theorem normalized_lift_mul {c : Γ} (hc : ε c = -1) (f : AntiEquivHom 
     rw [he, part_neg, part_neg, part_pos, map_mul, show f.1 t = _ from f.property.2 k]
     simp [invAct, map_mul, MonoidHom.mem_ker.mp h.property, hc]
   · let t : ε.ker := ⟨c * k.val * c⁻¹, conj_mem ε c k⟩
-    let s : ε.ker := ⟨c * c, sq_mem ε c⟩
+    let s : ε.ker := ⟨c * c, sq_mem ε hc⟩
     have he : h.val * c * (k.val * c) = (h * t * s).val := by
       simp [t, s, mul_assoc]
     rw [he, part_pos, part_neg, part_neg, map_mul, map_mul,
