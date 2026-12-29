@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000036",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv:2612.0205v1，§2 第 6 页，定理 2.1 证明中由定理 8.4 的特征泛函在全超特殊层检出指定广义分量的步骤，涉及定理 12.9。这里抽出有限维稳定子空间上的线性代数引理。",
+  "module": "JointFitting",
+  "goal": "在域上的有限维空间中，对任意指标集的两两交换自同态和一个指定标量族构造同时广义特征投影。证明维数次幂的交核与像之和互补，投影固定指定分量，与不同维数间的交织映射相容，并完全保留同一标签的左特征泛函取值。",
+  "dependencies": [],
+  "acceptance": "在 lean/Conjectures/Liuxiv/ 新增 JointFitting.lean，可由 import Conjectures.Liuxiv.JointFitting 直接导入。命名空间 Liuxiv.JointFitting。按 plan.statement 核查七条声明。\n\n1. 证明 isCompl_joint_kernel 及 isCompl_shift_pow。后者仅用有限维和两两交换，统一指数为源空间维数，补空间正是相应各像之和。任意域，指标集可空、可无限，不增加分裂性、可对角化性、特征值存在或已经给出分解等假设。\n2. projector 必须是沿该像之和到交核的线性投影。用 Submodule.projection 的定义式或等价证明核实。证明 shift_pow_projector 和 projector_eq_self，后者允许不同算子有不同消去指数。\n3. 证明 projector_natural，不要求同维、交织映射可逆或满射。证明 pair_projector 为原取值的等式，允许零泛函。\n4. 仅依赖锁定的 Mathlib。用单独的使用文件只导入本模块，核对七项类型及公理，检验非零配对导出非零投影和空指标集时的恒等作用。编译及可信回放通过，公理仅允许 propext、Classical.choice、Quot.sound。保留现有文件。",
+  "plan": {
+    "paper_analysis": "定理 2.1 需同一个不可约自守表示在全部输入良好处同时匹配。§3 规范化参数，表 1 按群型与特征分流，§4 及 §6 处理整层保持和下降。第 6 页使用全层特征泛函排除其他标签。这里在有限维稳定空间上直接构造一个指定标签的投影。T000013 处理已知有限和分解上的检测，T000055 在有限指标集上构造差算子过滤。本任务从有限维及交换性导出互补分解和自然性，独立使用 Mathlib 的核像、广义特征空间和线性投影，不导入这两项。后续可以把换层后的泛函拉回，再沿投影取向量。具体自守层的有限维性、交织性和配对非零仍需另证。",
+    "paper_estimate": "按 v1 全文 2596 页、45 节的编号题头及交叉引用抽查，约 480 个编号单位，跨页与回指使计数有误差。以本地试编的换层、有限像和投影模块分别约 75、96、174 行为参照。假设每单位需 10–60 个 100–300 行模块，给出约 48 万至 864 万行的规划区间。此假设未经工时校准。可复用 Mathlib 线性代数、群作用与已有的全局函数域和 Weil 次数接口。若完整建设 shtuka、几何 Satake、excursion 作用、尖点谱及外部定理，可能超出此范围。本项独立试编与内核回放已完成，CI 估计含准备余量。",
+    "statement": "namespace Liuxiv.JointFitting\nopen Module LinearMap\nvariable {k V I : Type*} [Field k] [AddCommGroup V] [Module k V]\nvariable [FiniteDimensional k V]\ntheorem isCompl_joint_kernel (A : I → Module.End k V)\n    (hc : ∀ i j, Commute (A i) (A j)) (hd : ∀ i, IsCompl (ker (A i)) (range (A i))) :\n    IsCompl (⨅ i, ker (A i)) (⨆ i, range (A i))\ntheorem isCompl_shift_pow (T : I → Module.End k V)\n    (hc : ∀ i j, Commute (T i) (T j)) (μ : I → k) :\n    IsCompl (⨅ i, ker ((T i - μ i • 1) ^ finrank k V))\n      (⨆ i, range ((T i - μ i • 1) ^ finrank k V))\nnoncomputable def projector (T : I → Module.End k V)\n    (hc : ∀ i j, Commute (T i) (T j)) (μ : I → k) : Module.End k V :=\n  Submodule.projection _ _ (isCompl_shift_pow T hc μ)\nvariable (T : I → Module.End k V) (hc : ∀ i j, Commute (T i) (T j)) (μ : I → k)\ntheorem shift_pow_projector (i : I) (x : V) :\n    ((T i - μ i • 1) ^ finrank k V) (projector T hc μ x) = 0\ntheorem projector_eq_self {x : V} (hx : ∀ i, ∃ n : ℕ, ((T i - μ i • 1) ^ n) x = 0) :\n    projector T hc μ x = x\nvariable {W : Type*} [AddCommGroup W] [Module k W] [FiniteDimensional k W]\ntheorem projector_natural (S : I → Module.End k W)\n    (hs : ∀ i j, Commute (S i) (S j)) (L : V →ₗ[k] W)\n    (hL : ∀ i x, L (T i x) = S i (L x)) (x : V) :\n    L (projector T hc μ x) = projector S hs μ (L x)\ntheorem pair_projector (ℓ : V →ₗ[k] k) (hℓ : ∀ i x, ℓ (T i x) = μ i * ℓ x) (x : V) :\n    ℓ (projector T hc μ x) = ℓ x\nend Liuxiv.JointFitting",
+    "lean_lines": 220,
+    "files": 1,
+    "modules": 1,
+    "compile_minutes": 6,
+    "replay_minutes": 6
+  }
+}
