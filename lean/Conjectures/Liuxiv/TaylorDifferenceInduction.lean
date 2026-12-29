@@ -224,18 +224,18 @@ theorem sharpnessOp_comm (a b : Unit) (i j : ℕ) :
     | zero => exact Commute.refl _
     | succ j =>
       cases j with
-      | zero => simp [sharpnessOp, Commute, SemiconjBy]
-      | succ j => simp [sharpnessOp, Commute, SemiconjBy]
+      | zero => exact (Commute.one_right shiftOp).neg_right
+      | succ j => exact Commute.zero_right shiftOp
   | succ i =>
     cases i with
     | zero =>
       cases j with
-      | zero => simp [sharpnessOp, Commute, SemiconjBy]
+      | zero => exact (Commute.one_left shiftOp).neg_left
       | succ j =>
         cases j with
-        | zero => simp [sharpnessOp, Commute, SemiconjBy]
-        | succ j => simp [sharpnessOp, Commute, SemiconjBy]
-    | succ i => simp [sharpnessOp, Commute, SemiconjBy]
+        | zero => exact Commute.refl _
+        | succ j => exact Commute.zero_right _
+    | succ i => exact Commute.zero_left _
 
 theorem sharpnessOp_mem_bot (a : Unit) (i : ℕ) (x : ℕ → ℚ) (hx : x ∈ (⊥ : Submodule ℚ (ℕ → ℚ))) :
     sharpnessOp a i x ∈ (⊥ : Submodule ℚ (ℕ → ℚ)) := by
