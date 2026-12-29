@@ -1,0 +1,10 @@
+{
+  "id": "T000016",
+  "kind": "proposal",
+  "module": "UnitAtAlmostAllPlaces",
+  "source": "https://jihaoliu.org/abs/2612.0205/",
+  "location": "刘济豪，Global Langlands functoriality over function fields，liuxiv 2612.0205v1，第 2 页 §1.1 取 F 的阿代尔环 A，以及第 3 页定理 1.1 后“U 在 X 中的补集有限”；第 4 页定理 2.1 开头再次使用 A = A_F。",
+  "goal": "证明全局函数域中任一非零元素只在有限多个闭位点不是单位，即零点与极点只有有限多个。为限制直积意义下的阿代尔环以及“U 的补集有限”等有限性论证提供统一依据。",
+  "dependencies": ["T000001", "T000004"],
+  "acceptance": "使用项目指定版本的 Mathlib。按 module_index 导入 T000001 与 T000004 已合入的模块 Conjectures.Liuxiv.GlobalFunctionField 和 Conjectures.Liuxiv.GlobalFunctionFieldPlace，复用 IsGlobalFunctionField 与 GlobalFunctionFieldPlace，禁止重定义基域或位点接口。在 lean/Conjectures/Liuxiv/ 根目录新增 UnitAtAlmostAllPlaces.lean（import Conjectures.Liuxiv.UnitAtAlmostAllPlaces），或新增 UnitAtAlmostAllPlaces/ 目录并提供统一导入入口。使用 Liuxiv 命名空间，在 PR 审查讨论中给出完整导入路径。\n\n1. 取 (k F : Type*) [Field k] [Field F] [Algebra k F]。证明 GlobalFunctionFieldPlace.ext_valSubring：对 v w : GlobalFunctionFieldPlace k F，v.valSubring = w.valSubring → v = w。下文的位点集合因此按赋值子环计数。\n\n2. 再取 [Algebra (RatFunc k) F]、h : IsGlobalFunctionField k F 和 x : F，x ≠ 0。证明下列两个命题。\n   - finite_valuation_ne_one：{v : GlobalFunctionFieldPlace k F | v.valSubring.valuation x ≠ 1}.Finite\n   - finite_not_mem_valSubring：{v : GlobalFunctionFieldPlace k F | x ∉ v.valSubring}.Finite\n   不得另加可分性、完全性、剩余域有限或位点集合可数等假设，不得把任何有限性列为前提。\n\n3. 证明 valuation_algebraMap_eq_one：对 a : k，a ≠ 0，以及任意 v : GlobalFunctionFieldPlace k F，有 v.valSubring.valuation (algebraMap k F a) = 1。因此第 2 项的集合对非零常数为空。\n\n4. 非空性检验：对任意域 k，证明 ratFuncInftyPlace_valuation_X_ne_one：(ratFuncInftyPlace k).valSubring.valuation (RatFunc.X : RatFunc k) ≠ 1，其中 ratFuncInftyPlace 取自 T000004。由此说明第 2 项的集合一般非空。\n\n5. 在新的使用方模块中只导入提交的公共模块即可检查以上全部声明。允许复用 Mathlib 中 Dedekind 整环、整闭包、离散赋值环与赋值子环的结论。禁止占位证明、新公理或改动既有 Lean 文件。\n\n本任务只证明非零元素在几乎所有闭位点为单位。阿代尔环作为限制直积的构造须另发公告并依赖本任务。"
+}
