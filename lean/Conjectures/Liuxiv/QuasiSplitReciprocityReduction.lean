@@ -11,6 +11,10 @@ composition, including the conditional cuspidality conclusion, are proved here.
 
 namespace Liuxiv.QuasiSplitReciprocityReduction
 
+-- These three datatypes are used only for case analysis. Suppress the native
+-- constructor-index helpers that Lean 4.36 otherwise generates for each one.
+
+set_option genCtorIdx false in
 inductive SimpleQuasiSplitType : Type
    | typeA_split (n : ℕ) (hn : 2 ≤ n)
    | typeA_twisted (n : ℕ) (hn : 3 ≤ n)
@@ -21,6 +25,7 @@ inductive SimpleQuasiSplitType : Type
    | typeD4_triality (isS3 : Bool)
    | typeG2 | typeF4 | typeE6 (twisted : Bool) | typeE7 | typeE8
 
+set_option genCtorIdx false in
 inductive ReciprocityBranch : Type
    | prop5_5 | thm9_9 | prop5_10 | prop6_6 | thm6_4_split | thm6_4_twisted | thm25_5
 
@@ -62,8 +67,20 @@ theorem SimpleQuasiSplitType.deltaOrder_dvd_diagramAutOrder (t : SimpleQuasiSpli
     (try split_ifs) <;> decide
 
 theorem SimpleQuasiSplitType.isClassical_iff_branch_ne_thm25_5 (t : SimpleQuasiSplitType) : t.isClassical = true ↔ t.branch ≠ .thm25_5 := by
-  cases t <;> simp [SimpleQuasiSplitType.isClassical, SimpleQuasiSplitType.branch]
+  let classicalBranch : ReciprocityBranch → Bool
+    | .thm25_5 => false
+    | _ => true
+  have hc : t.isClassical = classicalBranch t.branch := by cases t <;> rfl
+  rw [hc]
+  generalize t.branch = b
+  constructor
+  · intro h e
+    rw [e] at h
+    exact Bool.false_ne_true h
+  · intro h
+    cases b <;> first | rfl | exact (h rfl).elim
 
+set_option genCtorIdx false in
 inductive RawClassicalTag : Type
     | A (r : ℕ) (hr : 1 ≤ r) (twisted : Bool)
     | B (r : ℕ) (hr : 1 ≤ r)
