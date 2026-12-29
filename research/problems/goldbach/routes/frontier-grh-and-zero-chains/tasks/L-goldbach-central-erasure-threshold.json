@@ -1,0 +1,28 @@
+{
+  "id": "L-goldbach-central-erasure-threshold",
+  "statement": "(∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let w := fun k : ℕ => if k.Prime then Real.log (k:ℝ) else 0\n    let S := fun m : ℕ =>\n      ∏ p ∈ m.primeFactors.filter (fun p => 2 < p), (1 + 1/((p:ℝ)-2))\n    let F := fun D : Finset ℕ =>\n      ∏ p ∈ D, if p.Prime ∧ 2 < p then 1 - 1/((p:ℝ)-1)^2 else 1\n    let R := fun (b : ℕ → ℝ) (t : ℕ) =>\n      ∑ p ∈ (Finset.range (t+1)).filter (fun p => t ≤ 3*p ∧ 3*p ≤ 2*t), b p * b (t-p)\n    let Q := fun (b : ℕ → ℝ) (n : ℕ) =>\n      ∑ k ∈ (Finset.range (n+1)).filter (fun k => n ≤ 4*k ∧ 4*k ≤ 3*n), (w k - b k)^2\n    let T := fun n d h : ℕ =>\n      (Finset.Icc (n-h) (n+h)).filter (fun t => Nat.ModEq d t n)\n    let H := fun n t : ℕ =>\n      (2:ℝ)/3*t*F ((Finset.range (2*n+1)).filter (fun p => p.Prime ∧ 2 < p))*S t\n    ∀ ρ : ℝ, 0 ≤ ρ → (ρ < 1 ↔\n      ∀ ε : ℝ, 0 < ε → ∃ α C c κ : ℝ,\n        0 < α ∧ 1-ρ-ε ≤ α ∧ 0 < C ∧ 0 < c ∧ 0 < κ ∧ κ ≤ 1/16 ∧\n        ∃ X : ℕ, ∀ n d h : ℕ, X ≤ n → Even n → 1 ≤ d → Even d → d ≤ n → 1 ≤ h →\n          (h:ℝ) ≤ κ*n → C*d*(Real.log n)^4 ≤ S (Nat.gcd n d)*h →\n          ∀ b : ℕ → ℝ, (∀ k, (b k)^2 = b k * w k) →\n          3*(d:ℝ)*Q b n ≤ ρ*n*Real.log ((n:ℝ)/4)*d.totient*F d.primeFactors*S (Nat.gcd n d) →\n          c*((h:ℝ)/d) ≤ (((T n d h).filter (fun t => α * H n t < R b t)).card : ℝ))",
+  "plain_statement": {
+    "zh": "假设狄利克雷 GRH。记 w 为真素数对数权，S(m)=∏_{奇素数 p|m}(1+1/(p−2))，F(D)=∏_{奇素数 p∈D}(1−1/(p−1)²)，P(d) 为 d 的素因子集。对 ρ≥0，证明 ρ<1 等价于以下性质。任给 ε>0，有 α≥1−ρ−ε 且 α>0，C,c>0，0<κ≤1/16，使每个充分大的偶数 n、偶步长 1≤d≤n 和满足 1≤h≤κn、S(gcd(n,d))h≥Cd(log n)⁴ 的整数 h 都有如下保证。任取 b²=bw 且在 [n/4,3n/4] 上平方损失 Q=∑(w−b)² 满足 3dQ≤ρ n log(n/4) φ(d) F(P(d)) S(gcd(n,d))。在 |t−n|≤h、t≡n (mod d) 中，至少 ch/d 个不同的 t 满足 ∑_{t/3≤p≤2t/3} b(p)b(t−p)>α·(2t/3)F({1,…,2n})S(t)。",
+    "en": "Assume Dirichlet GRH. Write w for log on primes and zero elsewhere, S(m) for the product of 1+1/(p−2) over odd prime divisors of m, F(D) for the product of 1−1/(p−1)² over odd primes in D and P(d) for the prime divisors of d. For ρ≥0 prove that ρ<1 is equivalent to the following property. For every ε>0 there exist α>0 with α≥1−ρ−ε, C,c>0 and 0<κ≤1/16. For each sufficiently large even n, even stride 1≤d≤n and integer 1≤h≤κn with S(gcd(n,d))h≥Cd(log n)⁴, let b²=bw and Q be the sum of (w−b)² on [n/4,3n/4]. If 3dQ≤ρ n log(n/4) φ(d) F(P(d)) S(gcd(n,d)), then at least ch/d distinct t with |t−n|≤h and t≡n mod d have ∑_{t/3≤p≤2t/3} b(p)b(t−p)>α·(2t/3)F({1,…,2n})S(t)."
+  },
+  "brief": {
+    "zh": "确定二次删除预算的临界值。ρ=0 包括真素数权重，d=2 时预算为 ρ n log(n/4)/6。要求近主项的逐目标下界覆盖正比例的目标，包括步长可变和局部因子不一致的情形。临界值本身也须处理。结论不指定中心有表示。",
+    "en": "Determine the critical quadratic deletion budget, including equality. At ρ=0 one recovers the prime weights, and at d=2 the budget is ρ n log(n/4)/6. Require a positive fraction of individual targets to retain a near-main-term lower bound, uniformly in the stride with separate local factors. The center need not be among those targets."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/fc7b9f5a7fc66069b46219b30aa9ecad57a0ef8b/lean/Conjectures/Goldbach/CentralSieveUpper.lean",
+  "track": "frontier-grh-and-zero-chains",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.FrontierGrhMediumZones",
+    "Conjectures.Goldbach.CentralSieveUpper"
+  ],
+  "depends_on": [
+    "L-goldbach-frontier-grh-medium-zones",
+    "L-goldbach-central-sieve-upper"
+  ],
+  "assumptions": [
+    "GRH"
+  ]
+}
