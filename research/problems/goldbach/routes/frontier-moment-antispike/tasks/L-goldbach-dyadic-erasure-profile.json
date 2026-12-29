@@ -1,0 +1,28 @@
+{
+  "id": "L-goldbach-dyadic-erasure-profile",
+  "statement": "let w := fun k : ℕ => if k.Prime then Real.log (k:ℝ) else 0\n    let S := fun m : ℕ =>\n      ∏ p ∈ m.primeFactors.filter (fun p => 2 < p), (1 + 1/((p:ℝ)-2))\n    let F := fun D : Finset ℕ =>\n      ∏ p ∈ D, if p.Prime ∧ 2 < p then 1 - 1/((p:ℝ)-1)^2 else 1\n    let R := fun (b : ℕ → ℝ) (t : ℕ) =>\n      ∑ p ∈ (Finset.range (t+1)).filter (fun p => t ≤ 3*p ∧ 3*p ≤ 2*t), b p * b (t-p)\n    let T := fun n d h : ℕ =>\n      (Finset.Icc (n-h) (n+h)).filter (fun t => Nat.ModEq d t n)\n    let H := fun n t : ℕ =>\n      (2:ℝ)/3*t*F ((Finset.range (2*n+1)).filter (fun p => p.Prime ∧ 2 < p))*S t\n    let M := fun n d h : ℕ => (2:ℝ)/3*n*(h:ℝ)^2/d*S (Nat.gcd n d)*F d.primeFactors\n    ∃ b : ℕ → ℝ, (∀ k, (b k)^2 = b k*w k) ∧\n      ((∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n        ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ C c : ℝ, 0 < C ∧ 0 < c ∧\n        ∃ X : ℕ, ∀ n d h : ℕ, X ≤ n → Even n → 1 ≤ d → Even d → d ≤ n → 1 ≤ h →\n        768*(h:ℝ) ≤ ε*n → C*d*(Real.log n)^4 ≤ S (Nat.gcd n d)*h →\n        c*((h:ℝ)/d) ≤ (((T n d h).filter (fun t => (1-ε) * H n t < R b t)).card : ℝ) ∧\n        |(∑ t ∈ T n d h, ((h:ℝ)-|(t:ℝ)-n|)*R b t) - M n d h| ≤ ε*M n d h) ∧\n      (∃ X : ℕ, ∀ j : ℕ, X ≤ 2^j → ∀ p q : ℕ, p+q=2^j → b p*b q=0) ∧\n      ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ,\n        (∑ k ∈ Finset.range (n+1), (w k-b k)^2) ≤ B*n ∧\n        (((Finset.range (n+1)).filter (fun p => p.Prime ∧ b p=0)).card : ℝ) *\n          (Real.log n)^2 ≤ (16+4*B)*n",
+  "plain_statement": {
+    "zh": "令 w 为真素数对数权，S(m) 为奇素因子上 1+1/(p−2) 的乘积，F(D) 为 D 中奇素数上 1−1/(p−1)² 的乘积。求同一个实权重 b 逐点满足 b²=bw，消去每个充分大二次幂的全部有序表示，并有 B>0 使每个前缀 [0,n] 的平方损失至多 Bn、删去的素数个数乘 log²n 至多 (16+4B)n。记 R_b(t) 为 t 的中央三分之一上的有序卷积。若狄利克雷 GRH 成立，则要求同一个 b 还满足以下性质。任给 0<ε≤1，存在 C,c>0，使对每个充分大偶数 n、每个偶步长 1≤d≤n 和整数 h≥1 满足 768h≤εn 且 S(gcd(n,d))h≥Cd(log n)⁴，在 |t−n|≤h、t≡n (mod d) 中至少 ch/d 个 t 有 R_b(t)>(1−ε)(2t/3)F([1,2n])S(t)，且同一窗口内以 h−|t−n| 加权的 R_b(t) 总和相对 M=2nh²S(gcd(n,d))F({p:p|d})/(3d) 的误差至多 ε。",
+    "en": "Let w be log on primes and zero elsewhere, S(m) the product of 1+1/(p−2) over odd prime divisors of m, F(D) the product of 1−1/(p−1)² over odd primes in D. Seek one real b satisfying b²=bw pointwise, erasing all ordered representations of every sufficiently large power of two. For some B>0 on every prefix [0,n] the squared loss is at most Bn and the deleted prime count times log²n is at most (16+4B)n. Let R_b(t) be the ordered convolution on the middle third of t. Require also the following implication for that same b. If Dirichlet GRH holds, then for every 0<ε≤1 there are C,c>0 such that for all sufficiently large even n, even 1≤d≤n and integer h≥1 with 768h≤εn and S(gcd(n,d))h≥Cd(log n)⁴, among |t−n|≤h with t≡n mod d at least ch/d targets have R_b(t)>(1−ε)(2t/3)F([1,2n])S(t). On that same window the sum of (h−|t−n|)R_b(t) differs from M=2nh²S(gcd(n,d))F({p:p|d})/(3d) by at most εM."
+  },
+  "brief": {
+    "zh": "检验逐点二次等式和一整族双侧渐近检验能否排除系统性缺口。b 必须先于精度、步长和窗口选定，只能在真素数支撑上删除。反例针对改权模型，不反驳哥德巴赫猜想。",
+    "en": "Test whether the quadratic identity and a whole family of two-sided estimates exclude systematic holes. Fix b before the precision, modulus and window, allowing only deletions on the genuine prime support. The obstruction concerns reweighted models."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/499a757a33f89ff0dfadc531879055bccc8547f3/lean/Conjectures/Goldbach/CentralSieveUpper.lean",
+  "track": "frontier-moment-antispike",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.FrontierGrhMediumZones",
+    "Conjectures.Goldbach.CentralSieveUpper"
+  ],
+  "depends_on": [
+    "L-goldbach-frontier-grh-medium-zones",
+    "L-goldbach-central-sieve-upper"
+  ],
+  "assumptions": [
+    "GRH"
+  ]
+}
