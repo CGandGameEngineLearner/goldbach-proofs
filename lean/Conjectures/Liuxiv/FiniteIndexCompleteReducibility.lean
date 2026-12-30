@@ -35,8 +35,7 @@ namespace Liuxiv.FiniteIndexCompleteReducibility
 
 section Definitions
 
-variable {k : Type*} [Field k] {G : Type*} [Group G]
-  {V : Type*} [AddCommGroup V] [Module k V]
+variable {k G V : Type*} [Field k] [Group G] [AddCommGroup V] [Module k V]
 
 /-- A `k`-submodule `W ≤ V` is invariant under the subgroup `H ≤ G` for `ρ`. -/
 def IsSubgroupInvariant (ρ : G →* Module.End k V) (H : Subgroup G) (W : Submodule k V) : Prop :=
@@ -52,8 +51,7 @@ end Definitions
 
 section ProjectionAveraging
 
-variable {k : Type*} [Field k] {G : Type*} [Group G]
-  {V : Type*} [AddCommGroup V] [Module k V]
+variable {k G V : Type*} [Field k] [Group G] [AddCommGroup V] [Module k V]
 
 /-- Helper: `ρ (g₁ * g₂) x = ρ g₁ (ρ g₂ x)`. -/
 private theorem rep_mul_apply (ρ : G →* Module.End k V) (g₁ g₂ : G) (x : V) :
@@ -215,8 +213,8 @@ end ProjectionAveraging
 
 section SectionAveraging
 
-variable {k : Type*} [Field k] {G : Type*} [Group G]
-  {V U : Type*} [AddCommGroup V] [Module k V] [AddCommGroup U] [Module k U]
+variable {k G V U : Type*} [Field k] [Group G]
+  [AddCommGroup V] [Module k V] [AddCommGroup U] [Module k U]
 
 /-- Coset representative independence for conjugating an `N`-equivariant linear map `s : U →ₗ[k] V`. -/
 theorem conj_section_eq_of_rel (ρ : G →* Module.End k V) (ρU : G →* Module.End k U)
@@ -288,8 +286,7 @@ end SectionAveraging
 
 section CompleteReducibilityAscent
 
-variable {k : Type*} [Field k] {G : Type*} [Group G]
-  {V : Type*} [AddCommGroup V] [Module k V]
+variable {k G V : Type*} [Field k] [Group G] [AddCommGroup V] [Module k V]
 
 /-- Ascent of complete reducibility from a finite-index normal subgroup `N ⊴ G` to `G`
 under `(N.index : k) ≠ 0` (pp. 19, 116). -/
@@ -331,17 +328,18 @@ theorem completelyReducible_of_normal (ρ : G →* Module.End k V) (N : Subgroup
     ⟨P, _, _, _, hker_inv, hker_compl⟩
   exact ⟨LinearMap.ker P, hker_inv, hker_compl⟩
 
+end CompleteReducibilityAscent
+
 /-- Characteristic-zero corollary: if `[CharZero k]` and `[Finite (G ⧸ N)]`, then
 complete reducibility on `N` automatically ascends to `G` without assuming `(N.index : k) ≠ 0`. -/
-theorem completelyReducible_of_normal_charZero [CharZero k]
+theorem completelyReducible_of_normal_charZero {k G V : Type*} [Field k] [CharZero k]
+    [Group G] [AddCommGroup V] [Module k V]
     (ρ : G →* Module.End k V) (N : Subgroup G) [N.Normal] [Finite (G ⧸ N)]
     (hN : IsCompletelyReducibleOn ρ N) :
     IsCompletelyReducibleOn ρ ⊤ := by
   have hidx_ne : N.index ≠ 0 := Subgroup.index_ne_zero_of_finite
   have hchar : (N.index : k) ≠ 0 := Nat.cast_ne_zero.mpr hidx_ne
   exact completelyReducible_of_normal ρ N hchar hN
-
-end CompleteReducibilityAscent
 
 section ExamplesAndCounterexample
 
