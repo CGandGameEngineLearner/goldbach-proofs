@@ -36,7 +36,7 @@ def grad0Equiv : R ≃+* (𝒜 0) where
     ext d
     rcases eq_or_ne d 0 with rfl | hd
     · simp [MvPolynomial.constantCoeff]
-    · rw [CompatibilityTheory.MvPolynomial.coeff_C_of_ne_zero hd]
+    · refine (MvPolynomial.coeff_C_of_ne_zero hd (MvPolynomial.constantCoeff p.1)).trans ?_
       by_contra h
       refine hd (Finsupp.ext fun i => ?_)
 

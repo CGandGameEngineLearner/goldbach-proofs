@@ -41,7 +41,7 @@ theorem coeff_mem_of_coeffSet_subset (E : Subalgebra R A) (g : MvPolynomial σ A
   · apply h
     simp only [coeffSet, Finset.coe_image, Set.mem_image, Finset.mem_coe]
     exact ⟨m, hm, rfl⟩
-  · rw [show MvPolynomial.coeff m g = 0 from MvPolynomial.notMem_support_iff.mp hm]
+  · rw [show g.coeff m = 0 from MvPolynomial.notMem_support_iff.mp hm]
     exact zero_mem E
 
 end Lift
