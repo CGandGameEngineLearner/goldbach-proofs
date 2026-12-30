@@ -3,3 +3,9 @@ https://github.com/constantterm/gln
 Revision 9924a353b78b2920c20fdf585ae0e302d6206451
 Apache License 2.0. See LICENSE. This is a source subset for the Goldbach Delta proofs.
 Files adapted for this subset are marked in their headers. Original authors retain their rights.
+
+The Watt 1995 proof also uses the ForMathlib.Compatibility,
+AlgebraicGeometry.CurvesAndAbelianSchemes and Functoriality.SmallRank
+modules from constantterm/gln at revision 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+The source files have been adapted for Goldbach's pinned Lean and Mathlib.
+These modules are distributed under the same Apache License 2.0.
