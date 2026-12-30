@@ -297,7 +297,7 @@ theorem restriction_apply {X : Type*} (e : X ↪ V)
   let u := Equiv.ofInjective e e.injective
   exact congrArg Subtype.val (u.apply_symm_apply (g • u x))
 
-structure System (I V G : Type*) [Group G] [MulAction G V] where
+structure LeviComponents (I V G : Type*) [Group G] [MulAction G V] where
   typ : I → Tag
   component : V → I
   fibre : ∀ i : I, Node (typ i) ≃ {x : V // component x = i}
@@ -306,9 +306,9 @@ structure System (I V G : Type*) [Group G] [MulAction G V] where
   outside : ∀ x y, component x ≠ component y → cartan x y = 0
   preserve : ∀ (g : G) x y, cartan (g • x) (g • y) = cartan x y
 
-namespace System
+namespace LeviComponents
 
-variable (S : System I V G)
+variable (S : LeviComponents I V G)
 
 def vertex (i : I) : Node (S.typ i) ↪ V :=
   (S.fibre i).toEmbedding.trans (Function.Embedding.subtype _)
@@ -453,7 +453,7 @@ theorem translate_parent (g : G) : (P.translate g).parent = S.permI g P.parent :
 
 end Factor
 
-def ClassicalReps (S : System I V G) : Prop :=
+def ClassicalReps (S : LeviComponents I V G) : Prop :=
   ∀ i, ∃ g, (S.typ (S.permI g i)).isClassical = true ∧
     Nat.card (S.action (S.permI g i)).range = (S.typ (S.permI g i)).deltaOrder
 
@@ -463,7 +463,7 @@ theorem Factor.of_reps (P : S.Factor W s) (h : S.ClassicalReps) : s.isClassical 
   · rw [P.translate_parent]; exact ho
   · rw [P.translate_parent]; exact hc
 
-structure Embedded (S : System I V G) (s : Tag) where
+structure Embedded (S : LeviComponents I V G) (s : Tag) where
   emb : Node s ↪ V
   matrix : ∀ x y, S.cartan (emb x) (emb y) = (diagram s).cm x y
   order : Nat.card (restriction G emb).range = s.deltaOrder
@@ -481,7 +481,7 @@ theorem Embedded.isClassical (P : S.Embedded s) (h : S.ClassicalReps) :
     s.isClassical = true :=
   P.factor.of_reps h
 
-end System
+end LeviComponents
 
 variable {Place GroupH ParamH LeviM ParamM TwistB SimpleTriple RepM RepH Satake : Type*}
 
@@ -503,7 +503,7 @@ def active
 
 variable
     (ctx : QuasiSplitReductionData Place GroupH ParamH LeviM ParamM TwistB SimpleTriple RepM RepH Satake)
-    (H : GroupH) (ρ : ParamH) (S : System I V G)
+    (H : GroupH) (ρ : ParamH) (S : LeviComponents I V G)
 
 def RealizedFactors : Prop :=
   ∀ M σ, ctx.validLeviData H ρ M σ → ctx.finiteAbelianImage M σ →
