@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "944da691d2d02f918c8112399310a7a406da20d1",
+  "request_id": "pan-prime-power-one-log-v1",
+  "parent": {
+    "id": "L-goldbach-frontier-pan-w1-pointwise-one-sided",
+    "statement_sha256": "e58772d58dfa8dedb1901328a3234b3d2ca9aff53099da085fe431c77cc8fddf"
+  },
+  "motivation": {
+    "zh": "在 Pan 路线的端点比较 Λ 加权相关与有序素数对。沿用 ProperPowerCorrection 的求和范围，给出只损失一个对数的显式误差界。",
+    "en": "Compare the Mangoldt correlation with ordered prime pairs at the Pan endpoint. Keep the summation range of ProperPowerCorrection and bound the error explicitly with one logarithm."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-frontier-pan-prime-power-correction-one-log",
+      "statement": "∀ N : ℕ, 2 ≤ N →\n  let w : ℕ → ℝ := fun k => if Nat.Prime k then Real.log (k : ℝ) else 0\n  let D : ℝ := (∑ p ∈ Finset.range (N + 1), ArithmeticFunction.vonMangoldt p * ArithmeticFunction.vonMangoldt (N - p)) -\n    ∑ p ∈ Finset.range (N + 1), w p * w (N - p)\n  0 ≤ D ∧ D ≤ 12 * Real.sqrt N * Real.log N",
+      "plain_statement": {
+        "zh": "对每个自然数 N ≥ 2，令 w 在素数上取自然对数，其余处为零。设 D 为 Λ 与自身的卷积减去 w 与自身的卷积，两者均对 p = 0,…,N 求和，另一变量为 N−p。则 0 ≤ D ≤ 12√N log N。",
+        "en": "For each natural N ≥ 2 let w be the natural logarithm on primes and zero elsewhere. Subtract the self-convolution of w from the self-convolution of Λ, both summed over p = 0,…,N with second argument N−p. The difference D satisfies 0 ≤ D ≤ 12√N log N."
+      },
+      "brief": {
+        "zh": "旧题 ProperPowerCorrection 的结论为存在常数的三次对数界。此题要求相同端点上的显式一次对数界，无奇偶或互素限制。复用 ExplicitPsiSubTheta 的单变量估计。",
+        "en": "ProperPowerCorrection states a cubic-log estimate with an existential constant. This asks for an explicit single-log estimate at the same endpoints without parity or coprimality restrictions. Use the one-variable estimate ExplicitPsiSubTheta."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/8b3986cac8da28f878e28c65edc19be687706c92/lean/Conjectures/Goldbach/ProperPowerCorrection.lean",
+      "program": "analytic-goldbach-open-frontiers",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-explicit-psi-sub-theta"
+      ],
+      "route": "analytic-goldbach-open-frontiers"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-frontier-pan-prime-power-correction-one-log"
+      ],
+      "output": "L-goldbach-frontier-pan-w1-pointwise-one-sided",
+      "explanation": {
+        "zh": "取 δ = 1/2 时，可用该界把 Λ 相关下界转成素数对下界。它控制高次素数幂造成的损失。逐偶数相关下界仍待证明。",
+        "en": "At δ = 1/2 this estimate converts a Mangoldt correlation lower bound into a prime-pair lower bound by controlling the loss from higher prime powers. The pointwise correlation lower bound remains open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "将端点所需的相关下界与去除高次素数幂的误差分开。保留 W1 的量词及一般截断下的有符号单侧估计。",
+    "en": "Separate the correlation lower bound needed at the endpoint from the cost of removing higher prime powers. Retain the W1 quantifiers and the signed one-sided estimate at general cutoffs."
+  }
+}
