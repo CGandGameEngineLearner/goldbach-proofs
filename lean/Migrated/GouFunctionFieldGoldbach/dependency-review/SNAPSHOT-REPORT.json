@@ -1,0 +1,39 @@
+{
+  "source_only": true,
+  "root_count": 220,
+  "public_root_count": 220,
+  "platform_external_module_count": 2260,
+  "unresolved": [],
+  "no_build_or_kernel_replay_performed": true,
+  "module_names_unchanged": true,
+  "no_private_proof_included": true,
+  "repos": {
+    "weil": {
+      "upstream": "https://github.com/formal-arithmetic-geometry/weil-conjectures",
+      "commit": "1a6c67780dd0d16ec6fdfc23572ff42a8dcc0d4c",
+      "source_files": 17471,
+      "source_bytes": 175611282,
+      "metadata_files": 8,
+      "source_manifest_sha256": "63fc848eb343ac3f633631fb71ade4696b1ec7bda170761a20f847d87dbf9989",
+      "provenance_manifest_sha256": "4f0ce2e13c6e18a6760e68e0be559b32ed064423db49de274a454ae4c59c1bd2"
+    },
+    "nyll": {
+      "upstream": "https://github.com/n-yamaguchi-0729/NYLL",
+      "commit": "62bbd45d58434d117905b0afd54fd487db8dd101",
+      "source_files": 1711,
+      "source_bytes": 15014945,
+      "metadata_files": 8,
+      "source_manifest_sha256": "6f66603ac8a2226c0d1443e5b20b6cd497d9c59c0195ba9ced4a1cd737be5e65",
+      "provenance_manifest_sha256": "65d5ac6fddfb424ba848048a46b61b2c2f7595e84db8cb9a7c75082cf407def1"
+    }
+  },
+  "independent_import_scan_mismatch_count": 0,
+  "source_hashes_independently_rechecked": 19182,
+  "lexical_candidate_counts": {},
+  "lexical_scan_not_kernel_verdict": true,
+  "actual_total_lean_files": 19182,
+  "actual_total_source_bytes": 190626227,
+  "separate_source_roots": true,
+  "cross_package_import_edges": 0,
+  "official_import_authorization_obtained": false
+}
