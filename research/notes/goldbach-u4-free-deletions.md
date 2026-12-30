@@ -4,6 +4,8 @@
 
 **Summary.** The capacity bound holds when every deleted prime has a complement that is prime or belongs to the added set. This covers the proposed revision in #9652. For the current U4 statement, the open part is a uniform estimate on a subset of the deletions that can be restored without creating a pair. All Lean checks reported here are local.
 
+**本次新增**　文末给出一个关于素数特征和的无条件二择一结论，以及两种等价条件。其中一种可对给定偶数用整数核对。推导充分大偶数的哥德巴赫表示需要现行 U4 和额外估计。
+
 ## 两个版本的差别
 
 当前任务为 `L-sieve-parity-u4-beurling-capacity-obstruction`。下文用 $N$ 表示题面的 $H$，用 $C$ 表示 $C_0$。
@@ -236,11 +238,82 @@ $$
 
 **还差的上界。** `SliceReduction.exact_intervals` 验证，对每组固定的 $k,r,b$，现行 U4 等价于以下未决命题。对每个 $C\ge0$、所有充分大的偶数和所有合格替换，给定任意满足上节条件的整族配对，总能选择两组允许的起点，使删点后**所有**满足上节条件的 $U',W'$ 都有 $|U'|\ll_{C,k,r,b}F(N)$。目前尚未证明这样的起点总能选到。
 
+## 表示数很少时，素数特征和必须有多大？
+
+记 $R(N)$ 为 $p+q=N$ 的有序素数对数，$p=q$ 时计一次。给定非负整数 $d$，用 $\mathcal C_d(N)$ 表示下面的**额外估计**。对所有实数 $x\ge 1$ 满足 $32x\le N$，所有整数 $1\le q\le N$ 和模 $q$ 的非主狄利克雷特征 $\chi$，都有
+
+$$
+\left|\sum_{x<p\le 32x,\ p\ \mathrm{prime}}\chi(p)\right|\le \sqrt{x}\,L^d.
+$$
+
+这个估计只涉及普通素数，模数上限是 $N$。原题检验的是两个替换集的差，模数上限是 $\sqrt N$。两项条件必须区分。
+
+**无条件的二择一结论。** `PrimeInverse.test_or_swap` 给出，对任意固定的非负整数 $d$ 和实数 $B>0$，当 $N$ 充分大且
+
+$$
+R(N)\le \sqrt N\,L^{2d+15}
+$$
+
+时，以下两件事至少发生一件。
+
+1. 至少有一个区间和一个非主特征违反 $\mathcal C_d(N)$ 的估计。
+2. 存在满足现行题面全部替换条件的 $D,A$，检验指数为 $C=2d+16$，且 $|D|>B F(N)$。
+
+这里 $B$ 在 $N$ 之前确定，检验指数与 $B$ 无关。若有某个固定的 $d$，使无穷多个偶数同时满足上述表示数上界和 $\mathcal C_d(N)$，则现行 U4 为假。`PrimeInverse.refutation_criterion` 给出了这一推论，尚未证明存在这样的无穷序列。
+
+**条件推论。** 若现行 U4 成立，则每个充分大的、满足上述表示数上界的偶数必有第一种情况。再假设存在一个固定的 $d$，使 $\mathcal C_d(N)$ 对所有充分大的 $N$ 成立，则对任意固定非负整数 $j$，所有充分大的偶数都满足
+
+$$
+R(N)>\sqrt N\,L^j.
+$$
+
+`PrimeInverse.abundance` 和 `PrimeInverse.asymptotic_goldbach` 均保留这两个假设。这里没有证明任何一个假设，也没有给出可以衔接有限验证的起点。
+
+## 一个可以用整数核对的等价条件
+
+设 $P$ 为小于 $N$ 的素数集，$E=\sqrt N L^C$。取常数函数 1 及所有原题模数范围内的特征，收集它们的实部、虚部及各自的负值，去掉重复函数，得到一组实函数 $f_j$。另设一项 $f_\star(n)$，在素数上取 0，在其他整数上取 $-1$。给定 $M>0$，定义
+
+$$
+T_\star=-M F(N),\qquad T_j=2E+\sum_{p\in P} f_j(p)\quad(j\ne\star).
+$$
+
+对实函数 $v$，记
+
+$$
+K_N(v)=\sum_{1\le i<N/2}\max\bigl(0,\ \mathbf 1_{i>1}v(i),\ v(N-i)\bigr).
+$$
+
+这保留 $N-1$，排除 1 和偶数的中点。`GlobalExact.exact_global` 证明现行 U4 等价于如下命题。对每个 $C\ge0$，存在 $M>0$，使每个充分大的偶数 $N$ 都有非负且不全为零的实系数 $w_j$ 满足
+
+$$
+\sum_j w_jT_j+K_N\!\left(-\sum_j w_j f_j\right)\le0.
+$$
+
+求和包括 $\star$。这里的系数可依赖于 $N$，同一组系数要同时处理全部补数对。常数 $M$ 和起点允许随 $C$ 改变。
+
+**有限的整数检验。** 再任意固定非负整数 $k$，令 $m=\lceil N/L^{2k}\rceil$。取整数表 $a_j,b_{jn}$ 满足
+
+$$
+NT_j\le a_j\le NT_j+2,\qquad
+-Nf_j(n)\le b_{jn}\le -Nf_j(n)+2\quad(2\le n<N).
+$$
+
+`SparseExact.exact_sparse` 证明，现行 U4 也等价于以下命题。对每个 $C\ge0$ 存在 $M>0$，使每个充分大的偶数、每份符合上述范围的整数表，都能找到非负整数 $u_j$ 满足
+
+$$
+\sum_j u_j=m,\qquad
+\sum_j u_j a_j+K_N\!\left(n\mapsto\sum_j u_j b_{jn}\right)\le0.
+$$
+
+常数和起点也可依赖于固定的 $k$。给定表和 $m$ 后，每个 $u_j$ 只需在 0 到 $m$ 之间取值，得分完全用整数计算。`SparseExact.certified` 另给出逐点结论。对于任意 $N\ge4$，将 $T_\star$ 改为 $-H$ 后，只要有一份合规表及一组通过检验的次数，就有 $|D|\le H$。
+
+例如 $N=35\,928\,036$、$C=k=0$ 时，一份整数算例给出 $H=2\,004\,755$，小于 $|P|=2\,200\,111$。这是独立程序复算的单点结果。**仍须证明的是对所有充分大偶数的统一存在性。** 有限搜索无法替代这一步。
+
 ## 检查范围与版本
 
 本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。这里没有平台核验回执，也没有给出强哥德巴赫猜想的证明。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译六份文件，核对 474 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译九份文件，核对 614 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -253,4 +326,7 @@ $$
 | `GoldbachWindow.lean` | `9c3c1d5ce864e1868580b7b5d97ec01b48a1b43feefec3ac085b20f064cca57d` |
 | `GoldbachProfile.lean` | `1791b68f53ce522e838414ffdfbe13cf27b6065baf8ffcffc298efb75df66734` |
 | `GoldbachSlices.lean` | `eb019a3107e7468d6d6d0565e88b98ef8ee3d002d0b4ed0b49080ad62e8d3ab0` |
+| `GoldbachInverse.lean` | `af3a3f60b244d775aee898d688d31cf068b3f81e5873a07973ee4fe298498ddf` |
+| `GoldbachDual.lean` | `3e22d2bf96361d93c3934c81376891defa7d1810661c34dd0e6ac31d0e581613` |
+| `GoldbachSparse.lean` | `7b790e13e4996df1f309dc7c9c63214a52204af00737b953ec228c29b5f0c93c` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
