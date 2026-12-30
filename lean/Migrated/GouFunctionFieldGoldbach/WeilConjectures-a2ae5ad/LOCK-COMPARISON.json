@@ -1,0 +1,65 @@
+[
+  {
+    "name": "mathlib",
+    "url": "https://github.com/leanprover-community/mathlib4",
+    "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "platform_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "match": true
+  },
+  {
+    "name": "plausible",
+    "url": "https://github.com/leanprover-community/plausible",
+    "revision": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+    "platform_revision": "054b228ce0ac61d767c6e71ba73a24728f191b72",
+    "match": true
+  },
+  {
+    "name": "LeanSearchClient",
+    "url": "https://github.com/leanprover-community/LeanSearchClient",
+    "revision": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
+    "platform_revision": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9",
+    "match": true
+  },
+  {
+    "name": "importGraph",
+    "url": "https://github.com/leanprover-community/import-graph",
+    "revision": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
+    "platform_revision": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0",
+    "match": true
+  },
+  {
+    "name": "proofwidgets",
+    "url": "https://github.com/leanprover-community/ProofWidgets4",
+    "revision": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
+    "platform_revision": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203",
+    "match": true
+  },
+  {
+    "name": "aesop",
+    "url": "https://github.com/leanprover-community/aesop",
+    "revision": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+    "platform_revision": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a",
+    "match": true
+  },
+  {
+    "name": "Qq",
+    "url": "https://github.com/leanprover-community/quote4",
+    "revision": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+    "platform_revision": "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+    "match": true
+  },
+  {
+    "name": "batteries",
+    "url": "https://github.com/leanprover-community/batteries",
+    "revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "platform_revision": "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    "match": true
+  },
+  {
+    "name": "Cli",
+    "url": "https://github.com/leanprover/lean4-cli",
+    "revision": "50810f72af7618bee62fe9800dc26e806c188703",
+    "platform_revision": "50810f72af7618bee62fe9800dc26e806c188703",
+    "match": true
+  }
+]
