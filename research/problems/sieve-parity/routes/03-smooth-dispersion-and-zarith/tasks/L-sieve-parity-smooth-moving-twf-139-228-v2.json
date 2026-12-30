@@ -1,0 +1,21 @@
+{
+  "id": "L-sieve-parity-smooth-moving-twf-139-228-v2",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [
+    "L-sieve-parity-smooth-moving-2factor-107-189-v2"
+  ],
+  "imports": [],
+  "source": "https://github.com/Visio-Vanitas/goldbach-sieve-parity-toolkit/blob/45d84ca/lean/SieveParity/SmoothMovingHeckeShift.lean",
+  "statement": "letI := Classical.propDecidable; ∀ (ε A : ℝ), 0 < ε → 0 < A → ∃ (η C x0 : ℝ), 0 < η ∧ 0 < C ∧ Real.exp 2 ≤ x0 ∧ ∀ (x : ℝ), x0 ≤ x → ∀ (a : ℕ), 1 ≤ a → (a : ℝ) ≤ x → (∀ p ∈ a.primeFactors, (p : ℝ) ≤ x ^ η) → ∀ (Q : ℝ) (lam : ℕ → ℝ), 1 ≤ Q → Q ≤ x ^ ((139 : ℝ) / 228 - ε) → (∀ (D₁ D₂ D₃ : ℝ), 1 ≤ D₁ → 1 ≤ D₂ → 1 ≤ D₃ → D₁ * D₂ * D₃ = Q → ∃ (α β γ : ℕ → ℝ), (∀ d : ℕ, |α d| ≤ 1) ∧ (∀ d : ℕ, |β d| ≤ 1) ∧ (∀ d : ℕ, |γ d| ≤ 1) ∧ (∀ d : ℕ, D₁ < (d : ℝ) → α d = 0) ∧ (∀ d : ℕ, D₂ < (d : ℝ) → β d = 0) ∧ (∀ d : ℕ, D₃ < (d : ℝ) → γ d = 0) ∧ (∀ q : ℕ, 1 ≤ q → lam q = ∑ d ∈ q.divisors, α d * (∑ e ∈ (q / d).divisors, β e * γ ((q / d) / e)))) → |∑ q ∈ Finset.Icc 1 ⌊Q⌋₊, if Nat.Coprime q a then lam q * ((∑ n ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun n => n % q = a % q), ArithmeticFunction.vonMangoldt n) - x / (Nat.totient q : ℝ)) else 0| ≤ C * x / (Real.log x) ^ A",
+  "plain_statement": {
+    "zh": "主目标（世界纪录 4，v2 修正版）· 无条件光滑移动余数三可分素数分布水平 θ = 139/228",
+    "en": "Target (Record 4, v2) · Unconditional smooth-moving triply well-factorable prime level θ = 139/228"
+  },
+  "brief": {
+    "zh": "修正版主目标（替代已停发且因量词退化为带绝对值 Elliott–Halberstam 猜想的 L-sieve-parity-smooth-moving-twf-139-228）：按 Maynard (2025) / Lichtman (2023) 标准定义陈述三可分权 `lam`（对任意 `D₁, D₂, D₃ ≥ 1, D₁ D₂ D₃ = Q` 均可写成支撑在 `[1, D₁], [1, D₂], [1, D₃]` 上的 1-有界三重卷积 `α * β * γ`），针对一切光滑移动余数 `1 ≤ a ≤ x, P⁺(a) ≤ x^η` 将素数分布水平推进至 `139/228 ≈ 0.609649`。可在 https://www.goldbach.tech/verified-imports.json 查全站已核验模块，在文件顶部每行单独 import 一个模块。",
+    "en": "Repaired flagship target superseding L-sieve-parity-smooth-moving-twf-139-228 (whose top-level universal quantification over D₁, D₂, D₃, α, β, γ collapsed at D₁ = D₂ = 1, a = 1 to the open Elliott–Halberstam conjecture with absolute values). Uses the standard Maynard (2025) / Lichtman (2023) definition of a triply well-factorable weight `lam` of level `Q ≤ x^(139/228 - ε)` (for every `D₁, D₂, D₃ ≥ 1` with `D₁ * D₂ * D₃ = Q`, `lam = α * β * γ` with 1-bounded `α, β, γ` supported on `[1, D₁], [1, D₂], [1, D₃]`) for smooth moving shifts `1 ≤ a ≤ x, P⁺(a) ≤ x^η`. Search verified community modules at https://www.goldbach.tech/verified-imports.json and add one `import <Module>` per line at the top."
+  }
+}
