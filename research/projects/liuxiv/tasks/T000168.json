@@ -1,0 +1,23 @@
+{
+  "kind": "proposal",
+  "id": "T000168",
+  "source": "https://jihaoliu.org/abs/2612.0205v2/",
+  "location": "v2 第 7 页设定 2.1(1)，第 9 页设定 2.1(7),(8) 的次数及有理点商，限乘法群的函数域基础。",
+  "module": "FunctionFieldRiemannInequality",
+  "goal": "在全局函数域的全部闭位点上证明 Riemann 不等式及高次维数公式。证明维数亏量在全体除子上有界且由某个有效除子取到最大值，进而给出任意高次除子的有效代表、同时施加有效除子所规定的消失条件的精确余维及单处剩余取值满射。",
+  "dependencies": [
+    "T000165",
+    "T000164"
+  ],
+  "acceptance": "仅新增 lean/Conjectures/Liuxiv/FunctionFieldRiemannInequality.lean，入口 import Conjectures.Liuxiv.FunctionFieldRiemannInequality。按 plan.statement 的直接导入、命名空间及 12 项公开声明交付。\n1. 对任意有符号除子刻画非零截面的存在。对每个超越元 t 给出同一有效 E，证明 E+nP 经主除子平移后能覆盖任意除子上界，且对所有 n 的亏量统一不超过 1+deg E−deg P。P 是 t 的极除子。\n2. 证明实际亏量集合有上界，以上确界定义整常数。证明它非负、被某个有效除子取到，推出全体除子的维数下界及次数至少为该常数时有效代表的存在。不得假定维数增长或除子类有限。\n3. 对任一达到最大值的 A 给出明确阈值 deg A 加上述常数。在阈值以上证明精确维数等式。若减去有效除子 E 后仍在阈值以上，证明精确的维数差为 deg E，给出单点取值满射。\n范围仅含上述维数与取值结论。未把常数等同于曲线的几何亏格，不以对偶性或完整 Riemann–Roch 公式为前提。",
+  "plan": {
+    "paper_analysis": "设定 2.1(7) 的乘法群次数由闭点的剩余次数加权，(8) 的中心商需要紧性。把零次除子类平移到同一有限的有效除子集合需要一个对全体除子一致的下界。T000160 给出亏量单调性和取值的核。结合 T000164 的 ell_growth 与 T000165 的 exact_degrees、defect_translate 可把极除子方向的增长转成全体除子的统一下界，再由最大亏量推出高次等式。T000169 单独处理有界有效除子的有限性。两条路径合流后仍须证明类群有限、零次伊代尔类的紧性，并处理一般中心。",
+    "paper_estimate": "v2 共 396 页。首批抽取的 83 个已合入单文件模块共 24824 行，中位数 264 行，四分位距约为 173 至 384 行。按全篇约 200 个编号单元、每单元 1 至 4 项可审查成果、每项 250 至 600 行估算，内部推导约需 5 万至 48 万行。若按每项 8 至 40 人时，约需 1600 至 32000 人时。有限维线性代数多有现成库，群概形、几何 Langlands、Whittaker 特化、Eisenstein 族和留数表示需要的基础库很难事先计量。若另需内部推导两至三倍的基础工程，总规模约为 15 万至 192 万行。这是情景估算，无法据此推断完成比例。本项估计 6 至 14 人时，预留 210 行、1 个文件。依赖闭包含本项 18 个项目模块。计入环境准备后编译与可信回放各预留 25 分钟。",
+    "statement": "import Conjectures.Liuxiv.FunctionFieldPrincipalDegree\nimport Conjectures.Liuxiv.FunctionFieldPoleGrowth\n\nnoncomputable section\nnamespace Liuxiv.FunctionFieldRiemannInequality\n\nopen IntermediateField Module FunctionFieldIdeleDegree\nopen FunctionFieldRiemannRochBounds FunctionFieldPoleGrowth FunctionFieldPrincipalDegree\n\nvariable {k F : Type*} [Field k] [Field F] [Algebra k F] [Algebra (RatFunc k) F]\nvariable (h : IsGlobalFunctionField k F)\n\n\ntheorem ell_pos_iff (D : GlobalFunctionFieldPlace k F →₀ ℤ) :\n    0 < ell h D ↔ ∃ x : Fˣ, 0 ≤ D + principalDivisor h x\n\ntheorem pole_cofinal (t : Fˣ) (ht : Transcendental k t.val) :\n    ∃ E : GlobalFunctionFieldPlace k F →₀ ℤ, 0 ≤ E ∧\n      (∀ D : GlobalFunctionFieldPlace k F →₀ ℤ, ∃ (n : ℕ) (x : Fˣ),\n        D ≤ E + n • poles h t + principalDivisor h x) ∧\n      ∀ n : ℕ, defect h (E + n • poles h t) ≤\n        1 + weighted E - weighted (poles h t)\n\ntheorem defect_bdd : BddAbove (Set.range (defect h))\n\ndef riemannConstant : ℤ := sSup (Set.range (defect h))\n\ntheorem defect_le (D : GlobalFunctionFieldPlace k F →₀ ℤ) :\n    defect h D ≤ riemannConstant h\n\ntheorem constant_nonneg : 0 ≤ riemannConstant h\n\ntheorem exists_maximizer :\n    ∃ A : GlobalFunctionFieldPlace k F →₀ ℤ, 0 ≤ A ∧ defect h A = riemannConstant h\n\ntheorem riemann_inequality (D : GlobalFunctionFieldPlace k F →₀ ℤ) :\n    1 + weighted D - riemannConstant h ≤ (ell h D : ℤ)\n\ntheorem effective_translate (D : GlobalFunctionFieldPlace k F →₀ ℤ)\n    (hd : riemannConstant h ≤ weighted D) :\n    ∃ x : Fˣ, 0 ≤ D + principalDivisor h x\n\ntheorem stable_dimension (A D : GlobalFunctionFieldPlace k F →₀ ℤ)\n    (ha : defect h A = riemannConstant h)\n    (hd : weighted A + riemannConstant h ≤ weighted D) :\n    (ell h D : ℤ) = 1 + weighted D - riemannConstant h\n\ntheorem stable_conditions (A D E : GlobalFunctionFieldPlace k F →₀ ℤ)\n    (ha : defect h A = riemannConstant h) (he : 0 ≤ E)\n    (hd : weighted A + riemannConstant h + weighted E ≤ weighted D) :\n    (ell h D : ℤ) = (ell h (D - E) : ℤ) + weighted E\n\ntheorem stable_evaluation (A D : GlobalFunctionFieldPlace k F →₀ ℤ)\n    (ha : defect h A = riemannConstant h) (v : GlobalFunctionFieldPlace k F)\n    (hd : weighted A + riemannConstant h + v.degree ≤ weighted D) :\n    Function.Surjective (evaluation h D v)\n\nend Liuxiv.FunctionFieldRiemannInequality\nend",
+    "lean_lines": 210,
+    "files": 1,
+    "modules": 18,
+    "compile_minutes": 25,
+    "replay_minutes": 25
+  }
+}
