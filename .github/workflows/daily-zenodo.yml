@@ -2,7 +2,8 @@ name: Daily Zenodo archive
 
 on:
   schedule:
-    - cron: '17 19 * * *' # 03:17 Asia/Shanghai
+    # 03:17 Asia/Shanghai, with two same-day recovery runs.
+    - cron: '17 3,10,19 * * *'
   workflow_dispatch:
 
 permissions:
@@ -16,23 +17,49 @@ jobs:
   release:
     if: github.repository == 'CGandGameEngineLearner/goldbach-proofs' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
       TZ: Asia/Shanghai
     steps:
-      - name: Publish one source snapshot per calendar day
+      - name: Publish at most one source snapshot per calendar day
+        id: snapshot
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           day=$(date +%F)
           tag="daily-$day"
-          if gh release view "$tag" --json url --jq .url; then
-            echo "Release already exists for $day"
-            exit 0
-          fi
-          # Zenodo fetches the source archive from the published release webhook.
-          gh release create "$tag" --target "$GITHUB_SHA" --latest=false \
-            --title "Goldbach Proofs · $day" \
-            --notes "Full main source snapshot for $day (Asia/Shanghai), including Lean proofs, research registries and tooling. Commit: $GITHUB_SHA"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          # Do not check out the entire proof repository to run a small verifier.
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GH_REPO/contents/.github/scripts/check_zenodo.py?ref=$GITHUB_SHA" \
+            > "$RUNNER_TEMP/check_zenodo.py"
+          status=$(curl --silent --show-error --retry 3 --max-time 30 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -o "$RUNNER_TEMP/release.json" -w '%{http_code}' \
+            "$GITHUB_API_URL/repos/$GH_REPO/releases/tags/$tag")
+          case "$status" in
+            200)
+              jq -e --arg tag "$tag" '.tag_name == $tag and .draft == false and .prerelease == false' \
+                "$RUNNER_TEMP/release.json" >/dev/null
+              echo "$tag already published, checking the existing archive."
+              ;;
+            404)
+              gh release create "$tag" --target "$GITHUB_SHA" --latest=false \
+                --title "Goldbach Proofs · $day" \
+                --notes "Full main source snapshot for $day (Asia/Shanghai), including Lean proofs, research registries and tooling. Commit: $GITHUB_SHA"
+              ;;
+            *)
+              echo "::error::GitHub release lookup returned HTTP $status"
+              exit 1
+              ;;
+          esac
+      - name: Confirm Zenodo version, source and ZIP header
+        shell: bash
+        env:
+          TAG: ${{ steps.snapshot.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 "$RUNNER_TEMP/check_zenodo.py" "$TAG" --attempts 16 | tee -a "$GITHUB_STEP_SUMMARY"
