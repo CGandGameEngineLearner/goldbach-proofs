@@ -52,10 +52,18 @@ def charLatticeJ : Submodule ℤ ((Fin r → ℤ) × ({i : Fin r // i ∈ m} →
 def alphaChar (i : Fin r) : charLatticeJ C m :=
   ⟨(C.row i, 0), Pi.single i 1, by simp [single_vecMul]⟩
 
+-- Keep the weight executable when upstream project imports supply only oleans.
+private def fundamentalWeight (i : Fin r) : Fin r → ℤ :=
+  fun k => if k = i then 1 else 0
+
+private theorem weight_eq (i : Fin r) : fundamentalWeight i = Pi.single i 1 := by
+  ext k
+  exact (Pi.single_apply i (1 : ℤ) k).symm
+
 def chiChar (nVec : Fin r → ℤ) (j : {i : Fin r // i ∈ m}) : charLatticeJ C m :=
-  ⟨(Pi.single j.val 1 - nVec j.val • C.row j.val, Pi.single j 1),
+  ⟨(fundamentalWeight j.val - nVec j.val • C.row j.val, Pi.single j 1),
     -(nVec j.val • Pi.single j.val 1), by
-      simp only [neg_vecMul, smul_vecMul, single_vecMul, one_smul, extend_unit,
+      simp only [weight_eq, neg_vecMul, smul_vecMul, single_vecMul, one_smul, extend_unit,
         sub_eq_add_neg, add_comm]⟩
 
 private def chart (n : Fin r → ℤ) :
@@ -102,8 +110,8 @@ private theorem basis_chi (hC : Function.Injective C.vecMul) (n : Fin r → ℤ)
   apply Subtype.ext
   refine Prod.ext ?_ rfl
   change (0 - n * extendByZero m (Pi.single j 1)) ᵥ* C +
-    extendByZero m (Pi.single j 1) = Pi.single j.val 1 - n j.val • C.row j.val
-  rw [extend_unit, eq, zero_sub, neg_vecMul, smul_vecMul, single_vecMul, one_smul,
+    extendByZero m (Pi.single j 1) = fundamentalWeight j.val - n j.val • C.row j.val
+  rw [weight_eq, extend_unit, eq, zero_sub, neg_vecMul, smul_vecMul, single_vecMul, one_smul,
     sub_eq_add_neg, add_comm]
 
 variable (δ : Equiv.Perm (Fin r)) (hCδ : ∀ i j, C (δ i) (δ j) = C i j)
@@ -157,9 +165,9 @@ theorem deltaActChar_basis (nVec : Fin r → ℤ) (hnδ : ∀ i, nVec (δ i) = n
     exact (congrArg (C i) (δ.symm_apply_apply k)).trans (hCδ i k).symm
   refine ⟨fun i => Subtype.ext (Prod.ext (eq i) rfl), fun j => Subtype.ext
     (Prod.ext ?_ (perm_unit (permOnSet m δ hmδ) j))⟩
-  change (Pi.single j.val 1 : Fin r → ℤ) ∘ δ.symm - nVec j.val • (C.row j.val ∘ δ.symm) =
-    Pi.single (δ j.val) 1 - nVec (δ j.val) • C.row (δ j.val)
-  rw [eq, hnδ, perm_unit]
+  change (fundamentalWeight j.val) ∘ δ.symm - nVec j.val • (C.row j.val ∘ δ.symm) =
+    fundamentalWeight (δ j.val) - nVec (δ j.val) • C.row (δ j.val)
+  rw [weight_eq, weight_eq, eq, hnδ, perm_unit]
 
 abbrev cocharLatticeJ := charLatticeJ C m →ₗ[ℤ] ℤ
 
@@ -300,9 +308,9 @@ theorem two_kappa_eq_twoRhoV_add_zeta {r : ℕ} (C : Matrix (Fin r) (Fin r) ℤ)
     rw [zero_dotProduct, add_zero, mul_one]
   · intro j
     rw [LinearMap.smul_apply, k.property, smul_zero, LinearMap.add_apply, center_chi]
-    change 0 = (Pi.single j.val 1 - n j.val • C.row j.val) ⬝ᵥ twoRhoV +
+    change 0 = (fundamentalWeight j.val - n j.val • C.row j.val) ⬝ᵥ twoRhoV +
       (2 * n j.val - twoRhoV j.val)
-    rw [sub_dotProduct, single_dotProduct, smul_dotProduct]
+    rw [weight_eq, sub_dotProduct, single_dotProduct, smul_dotProduct]
     change 0 = 1 * twoRhoV j.val - n j.val * (C *ᵥ twoRhoV) j.val + _
     rw [htwo]
     ring
