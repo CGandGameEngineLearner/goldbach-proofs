@@ -4,7 +4,7 @@
 
 **Summary.** The capacity bound holds when every deleted prime has a complement that is prime or belongs to the added set. This covers the proposed revision in #9652. For the current U4 statement, the open part is a uniform estimate on a subset of the deletions that can be restored without creating a pair. All Lean checks reported here are local.
 
-**本次新增**　文末把 U4 归约为对素数对赋整数权重的问题，并给出素数对较多时的显式解。另有两个无条件的三择一结论，分别涉及多组替换共同拆开的素数对，以及略大于平方根的模数上的特征和。各项条件推论均注明所用假设。
+**本次新增**　文末给出从多个集合的平均占用率构造合格替换的方法，以及 $N=128$ 的独立算例。另给出整数权重的显式上限和搜索失败时的有限清单，最后讨论超过平方根的同一组特征能否同时检出所有替换。
 
 ## 两个版本的差别
 
@@ -372,11 +372,113 @@ $$
 
 **条件推论。** 若现行 U4 成立，则每个充分大且满足 $\mathcal C_d(N)$ 的偶数都满足第 3 项。选取 $B$ 时使用 U4 在固定指数 $2(d+j)+28$ 下给出的常数。`EdgeCount.uniform` 进一步假设某个固定 $d$ 对所有充分大的 $N$ 都有 $\mathcal C_d(N)$，才可对所有充分大偶数得出这个结论。两个假设都还没有证明，也没有排除这些异常导子实际出现的可能。
 
+## 多个不合格的集合能否拼出一组合格替换？
+
+**可以，关键在于先平均，再统计冲突。** 仍记 $E_c=\sqrt N L^c$。这一节 $c$ 为非负整数。取任意有限族 $S_x\subseteq[2,N)$ 及非负实数 $u_x$，使 $\sum_x u_x=1$。用 $z(n)=\sum_{x:n\in S_x}u_x$ 表示平均占用率，区间外取 0。定义
+
+$$
+G=\sum_x u_x|S_x\setminus P|,\qquad
+W=\sum_{1\le i<N/2}\max\{0,z(i)+z(N-i)-1\}.
+$$
+
+中点不计入 $W$。用 $\mathcal F_N$ 表示以下实函数组成的集合。它包含常数 $0,1,-1$，以及模数 $1\le q\le\sqrt N$ 的狄利克雷特征的实部、虚部及各自的负值。对实函数 $f$ 记
+
+$$
+\Delta(f)=\sum_{2\le n<N}z(n)f(n)-\sum_{p\in P}f(p).
+$$
+
+只要求 $W\le E_c$，且每个 $f\in\mathcal F_N$ 都满足 $\Delta(f)\le E_c$。**单个集合没有等基数、无冲突或特征和限制。**
+
+`MixExact.make` 给出，当 $N\ge4$、$L\ge64$ 且 $2|P|+3<N$ 时，可得到一组满足原题全部替换条件的 $D,A$，检验指数为 $c+3$，且
+
+$$
+|D|\ge G-E_{c+2}.
+$$
+
+所得集合记为 $T=(P\setminus D)\cup A$。对所有模数不超过 $N$ 的特征的实部、虚部及其负值，还同时有 $\sum_{n\in T}f(n)-\sum_{p\in P}f(p)\le\Delta(f)+E_{c+2}$。
+
+`MixExact.exact_average` 证明，现行 U4 等价于对每个固定 $c$，以上所有混合在充分大偶数上都满足 $G\ll_c F(N)$。这一步没有用到 $\mathcal C_d(N)$。
+
+### 一个能逐项核对的重排
+
+在 $N=128$ 时，将两组输入分别取为 $X=P\cup A_1\cup A_2$、$Y=P\setminus(D_1\cup D_2)$，各占一半。下表给出输出 $T_i=(P\setminus D_i)\cup A_i$。
+
+| $i$ | $D_i$ | $A_i$ |
+| --- | --- | --- |
+| 1 | $19,31,61,103,107,113$ | $9,15,21,25,33,35$ |
+| 2 | $67,83,89,97,101,109$ | $4,27,39,45,51,63$ |
+
+输入大小为 43 和 19，分别比 $|P|$ 多 12 个和少 12 个，均未通过 $C=0$ 的模 1 检验。$X$ 中有 9 对数相加等于 128。两个输出各有 31 个元素，都通过原题 $C=0$ 的检验。对任意函数 $f$，两个输入上求和的总和与两个输出上求和的总和相同。`MixExample.reallocate` 和 `MixExample.both` 分别核验这个恒等式和两组合格替换。这个小例子经过单独验证，不依赖上述渐近条件。
+
+## 素数对少时，整数权重的范围与失败判据
+
+记 $R=|\mathcal R_N|$。给定 $H$，这次只考察同时满足以下条件的单个集合 $S\subseteq[2,N)$。
+
+- $S$ 内和为 $N$ 的数对只能是素数对，允许素数中点。
+- 对每个 $f\in\mathcal F_N$，有 $\sum_{n\in S}f(n)-\sum_{p\in P}f(p)\le E_c$。
+- $|S\setminus P|>H$。
+
+记这一族集合为 $\mathcal B$。对第 $i$ 对无序素数，若两端都在 $S$ 中，令 $b_i(S)=1$。两端都不在时取 $-1$。恰好有一端时取 0。
+
+**新的整数判据。** `MixRates.exact_cap` 证明，现行 U4 等价于下述命题。对每个固定 $c$，存在 $M>0$，使每个充分大的偶数在 $H=M F(N)$ 时，都有同一组非负整数权重满足
+
+$$
+w_i\le\left\lceil\frac{2R+1}{E_c}\right\rceil,\qquad
+\sum_{i\in\mathcal R_N}w_i b_i(S)\ge R+1
+\quad\text{对每个 }S\in\mathcal B. \tag{2}
+$$
+
+式 (2) 允许集合大小偏离 $|P|$，只检查超过门槛的集合，并要求统一的下界 $R+1$。前文式 (1) 使用等基数集合，约束随集合而变。若 $R=0$，式 (2) 要求 $\mathcal B$ 为空。
+
+**失败时能找到多短的集合清单？** 令
+
+$$
+s=\max\left\{1,\left\lceil(R/E_c)^2\right\rceil\right\}.
+$$
+
+若 $E_c>0$ 且找不到式 (2) 的权重，`PackFinite.failed` 给出 $s$ 个属于 $\mathcal B$ 的集合 $S_1,\ldots,S_s$，允许重复，满足
+
+$$
+\sum_{i\in\mathcal R_N}\max\left\{0,\sum_{a=1}^s b_i(S_a)\right\}<2sE_c. \tag{3}
+$$
+
+在 $N\ge4$、$L\ge64$、$2|P|+3<N$ 的条件下，**只要**找到式 (3) 的清单，就可得到一组原题检验指数为 $c+4$、规模 $|D|>H-E_{c+3}$ 的合格替换。`PackBridge.recover` 核验了这一步。若 $R\le E_c$，则 $s=1$，每个 $S\in\mathcal B$ 单独就满足式 (3)。
+
+`PackBridge.exact_packets` 给出又一个等价问题。对每个固定的 $c$，能否找到 $M>0$，使每个充分大的偶数在 $H=M F(N)$ 时都没有式 (3) 的清单？**这个统一排除结论仍然开放。** 在固定的 $N,H$ 上，式 (2) 和式 (3) 没有被断言为互斥。
+
+## 同一份清单能否同时检出所有替换？
+
+接下来讨论的是平方根以上的特征检验清单。它与式 (3) 的集合清单是两个不同的对象。
+
+固定非负整数 $d,j,r,k$ 和实数 $B>0$，令 $c=j+r+10$，$b=\lceil N/L^{2r}\rceil$。`JointSwap.alternative` 证明，每个充分大的 $N$ 至少满足以下一项。
+
+1. 普通素数的特征和估计 $\mathcal C_d(N)$ 失效。
+2. 存在检验指数为 $2(d+j+r)+54$ 的合格替换，且 $|D|>B F(N)$。
+3. 若指数 $c$ 下存在合格替换，则任给整数 $1\le m\le N^k$，都能选一份长度 $b$、允许重复的清单 $f_1,\ldots,f_b$，同时满足下列要求。
+
+每项都是一个本原非主特征的实部或虚部，允许乘上 $-1$。其导子 $q$ 满足 $\sqrt N<q\le Q_*(N)$，且含有素因子 $(k+1)L<p\le32(k+1)L$，其中 $p\nmid Nm$。清单可以依赖 $m$，在选取 $(D,A)$ 之前确定。对任意 $0\le C\le c$ 和任意检验指数为 $C$ 的合格替换，记
+
+$$
+h_a=\sum_{n\in A}f_a(n)-\sum_{n\in D}f_a(n).
+$$
+
+同一份清单满足
+
+$$
+\sum_{a=1}^b h_a>bE_c,\qquad
+4|D|\cdot\#\{a:h_a>E_c/2\}>bE_c.
+$$
+
+最后一个下界按清单位置计数，重复项也要计入。这里控制的是**带符号的和**，不同替换可以在不同位置超标。
+
+若现行 U4 成立，对充分大且满足 $\mathcal C_d(N)$ 的偶数就能推出第 3 项。若再假设 `PrimeInverse.Cancellation`，才可对所有充分大的偶数得出这个结论。`JointList.uniform` 还给出了对上述混合的统一检验。这里没有证明 U4、额外估计或合格替换的存在。
+
+
 ## 检查范围与版本
 
 本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。这里没有平台核验回执，也没有给出强哥德巴赫猜想的证明。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译十一份文件，核对 722 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译十五份文件，核对 830 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -394,4 +496,8 @@ $$
 | `GoldbachSparse.lean` | `7b790e13e4996df1f309dc7c9c63214a52204af00737b953ec228c29b5f0c93c` |
 | `GoldbachPairs.lean` | `ad9e6922ff26b1607caad5dfd0874be970b76c28b2228666fbef3b4f6e969b88` |
 | `GoldbachEdge.lean` | `c5ba1729cb46a60e0884594075661d0cf5b6c138ecb6f8da49fcde54c26154c1` |
+| `GoldbachMix.lean` | `23ae2e7514e1dc7c830caa00cfe11bc99a2e0849a9fa605088f3a0cba488d714` |
+| `GoldbachJoint.lean` | `61758d24729bf8cd8df6b42f9dbdee0e0865eca43e47d7de952b609a5be90c4a` |
+| `GoldbachPack.lean` | `f18c554f352f9d849366c850afedb143e3fdd0760a5e4779a94b4d26c6a48123` |
+| `GoldbachExample.lean` | `c9be403ecc07f868644bbd92848cbaba91d1b7b638dcb962cd4d95739ff32a81` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
