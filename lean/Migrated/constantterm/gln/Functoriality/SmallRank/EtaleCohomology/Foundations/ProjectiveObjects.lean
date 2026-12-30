@@ -64,7 +64,7 @@ theorem ge_3a (M : DerivedCategory A) [M.IsGE 0] (h : ∀ g : (singleFunctor A 0
   have hz : IsZero X := isZero_3a P hP X (fun u => by
     obtain ⟨v, hv⟩ := Triangle.coyoneda_exact₂ _ mem' u (h _)
     obtain rfl : v = 0 := TStructure.t.zero_of_isLE_of_isGE v 0 2 (by norm_num) inferInstance hY2
-    rw [hv, zero_comp])
+    rw [hv, zero_comp]; rfl)
   have : IsIso g := (Triangle.isZero₁_iff_isIso₂ _ mem).1 hz
   exact TStructure.t.isGE_of_iso (asIso g).symm 1
 
@@ -118,7 +118,7 @@ theorem isLE_iff_3a (K : DerivedCategory A) (b : ℤ) :
       obtain ⟨u, hu⟩ := Triangle.coyoneda_exact₃ _ mem' w
         (proj_zero_3a P (X⟦c⟧⟦(1 : ℤ)⟧) (b - c - 1) (by omega) _)
       obtain rfl : u = 0 := H c hc u
-      rw [hu, zero_comp]
+      rw [hu, zero_comp]; rfl
     have hall : ∀ j : ℕ, Y.IsGE (b + 1 + j) := by
       intro j
       induction j with
@@ -151,7 +151,7 @@ theorem isGE_iff_3a (K : DerivedCategory A) (b : ℤ) :
       have h2 : Y⟦c⟧⟦(-1 : ℤ)⟧.IsGE (b - c + 1) := TStructure.t.isGE_shift (Y⟦c⟧) (b - c) (-1) (b - c + 1)
       obtain ⟨v, hv⟩ := Triangle.coyoneda_exact₂ _ mem' u (H c hc _)
       obtain rfl : v = 0 := TStructure.t.zero_of_isLE_of_isGE v 0 (b - c + 1) (by omega) inferInstance h2
-      rw [hv, zero_comp]
+      rw [hv, zero_comp]; rfl
     have hall : ∀ j : ℕ, X.IsLE (b - 1 - j) := by
       intro j
       induction j with

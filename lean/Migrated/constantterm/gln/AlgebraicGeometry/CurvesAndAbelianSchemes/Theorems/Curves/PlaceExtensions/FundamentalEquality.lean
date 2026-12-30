@@ -83,10 +83,10 @@ private theorem _root_.AlgebraicCurve.Place.mem_maximalIdeal_iff_ord_pos_gln0919
     (hmem : x ∈ w.toValuationSubring) :
     (⟨x, hmem⟩ : w.toValuationSubring) ∈ IsLocalRing.maximalIdeal w.toValuationSubring ↔
       0 < w.ord x := by
-  have hnonneg : 0 ≤ w.ord x := w.ord_nonneg_of_mem hmem
+  have hnonneg : 0 ≤ w.ord x := w.ord_nonneg_of_mem_gln0180 hmem
   have hcoe : ((⟨x, hmem⟩ : w.toValuationSubring) : F) = x := rfl
   rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, ← w.adicValuation_coe_eq_one_iff,
-    hcoe, ← w.ord_eq_zero_iff_adicValuation_eq_one hx]
+    hcoe, ← w.ord_eq_zero_iff_adicValuation_eq_one_gln0043 hx]
   omega
 
 p2m_export "AlgebraicCurve.Place" "mem_maximalIdeal_iff_ord_pos_gln0919"
@@ -126,7 +126,7 @@ theorem exists_coeff_ord_ne_zero {f : F'} (hf : f ≠ 0) (hford : w.ord f ≠ 0)
     rcases lt_trichotomy i P.natDegree with hi | hi | hi
     · rcases eq_or_ne (P.coeff i) 0 with h0 | h0
       · simp [h0]
-      · exact w.mem_of_ord_nonneg (by simpa using h0) (by have := hcon i hi h0; omega)
+      · exact w.mem_of_ord_nonneg_gln0180 (by simpa using h0) (by have := hcon i hi h0; omega)
     · subst hi
       simp [hmonic.coeff_natDegree]
     · simp [Polynomial.coeff_eq_zero_of_natDegree_lt hi]
@@ -136,7 +136,7 @@ theorem exists_coeff_ord_ne_zero {f : F'} (hf : f ≠ 0) (hford : w.ord f ≠ 0)
       (fun i => by simpa using hcoeff i) ?_
     rw [Polynomial.eval_map, ← Polynomial.aeval_def, hPdef, minpoly.aeval]
 
-  have hfpos : 0 < w.ord f := lt_of_le_of_ne (w.ord_nonneg_of_mem hfmem) (Ne.symm hford)
+  have hfpos : 0 < w.ord f := lt_of_le_of_ne (w.ord_nonneg_of_mem_gln0180 hfmem) (Ne.symm hford)
 
   have hkey : algebraMap F F' (P.coeff 0) = -(f * Polynomial.aeval f P.divX) := by
     have hsplit : Polynomial.aeval f (Polynomial.X * P.divX + Polynomial.C (P.coeff 0))
@@ -152,7 +152,7 @@ theorem exists_coeff_ord_ne_zero {f : F'} (hf : f ≠ 0) (hford : w.ord f ≠ 0)
 
   have hpos0 : 0 < w.ord (algebraMap F F' (P.coeff 0)) := by
     rw [hkey, w.ord_neg_gln0919, w.ord_mul hf hcof_ne]
-    have := w.ord_nonneg_of_mem hcof_mem
+    have := w.ord_nonneg_of_mem_gln0180 hcof_mem
     omega
   have := hcon 0 hdeg hc0
   omega
@@ -296,8 +296,8 @@ theorem finite_setOf_restrict_eq (v : Place K F) :
   haveI : IsFractionRing (integralClosure v.toValuationSubring F') F' :=
     integralClosure.isFractionRing_of_finite_extension (A := v.toValuationSubring) F F'
 
-  obtain ⟨π, hπ0, hπpos⟩ := v.exists_ord_pos
-  have hπmem : π ∈ v.toValuationSubring := v.mem_of_ord_nonneg hπ0 hπpos.le
+  obtain ⟨π, hπ0, hπpos⟩ := v.exists_ord_pos_gln0180
+  have hπmem : π ∈ v.toValuationSubring := v.mem_of_ord_nonneg_gln0180 hπ0 hπpos.le
   set C := integralClosure v.toValuationSubring F' with hC
   set π' : C := algebraMap v.toValuationSubring C ⟨π, hπmem⟩ with hπ'
   have hπ'F : algebraMap C F' π' = algebraMap F F' π := by
@@ -395,7 +395,7 @@ theorem eq_ord_of_addHom_of_nonneg_iff (φ : F → ℤ)
 
   have hsign : ∀ y, y ≠ 0 → (0 ≤ φ y ↔ 0 ≤ w.ord y) := by
     intro y hy
-    rw [hiff y hy, w.mem_iff_ord_nonneg hy]
+    rw [hiff y hy, w.mem_iff_ord_nonneg_gln0180 hy]
   have hzero : ∀ y, y ≠ 0 → (φ y = 0 ↔ w.ord y = 0) := by
     intro y hy
     have h1 := hsign y hy
@@ -734,7 +734,7 @@ theorem surjective_residueOfCenter (hw : w.restrict F = v) :
       rw [← mem_fiberCenter_iff_ord_pos hw hs0]
       exact hsP
     have h2 : 0 ≤ w.ord (algebraMap (integralClosureAt F' v) F' s) :=
-      w.ord_nonneg_of_mem (forall_mem_of_restrict_eq hw s)
+      w.ord_nonneg_of_mem_gln0180 (forall_mem_of_restrict_eq hw s)
     omega
 
   haveI hmax : (fiberCenter F' v hw).asIdeal.IsMaximal :=

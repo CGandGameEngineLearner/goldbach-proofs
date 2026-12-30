@@ -209,7 +209,7 @@ theorem exists_pair_section [IsCommMonObj (Over.mk t)]
   rw [Scheme.Modules.zeroSchemeIdeal_comp_eq_of_isIso]
   have hZ : Scheme.Modules.zeroSchemeIdeal s₀ =
       Scheme.Modules.zeroSchemeIdeal (θp a⁻¹) * Scheme.Modules.zeroSchemeIdeal (θp a) := by
-    rw [_root_.AlgebraicGeometry.Scheme.Modules.IsInvertible.zeroSchemeIdeal_tensorHom (hLp a⁻¹) (hLp a)]
+    rw [_root_.AlgebraicGeometry.Scheme.Modules.IsInvertible.zeroSchemeIdeal_tensorHom_monoidalV2 (hLp a⁻¹) (hLp a)]
   rw [hZ, Scheme.IdealSheafData.support_mul]
   simp only [TopologicalSpace.Closeds.coe_sup]
   rw [support_zeroSchemeIdeal_pullbackSection (T t a⁻¹) hL θ, support_zeroSchemeIdeal_pullbackSection (T t a) hL θ]

@@ -74,8 +74,8 @@ theorem det_res (c : Fin m) {g : Matrix (Fin m) (Fin m) (Fv F v)}
     ⟨fun i => ⟨Fin.castLE c.2.le i, i.2⟩, fun a => ⟨a.1, a.2⟩, fun _ => rfl, fun _ => rfl⟩
   rw [twoBlockTriangular_det g (fun a => (a : ℕ) < c) fun i hi j hj => by
       rw [h i j (.inl (not_lt.1 hi)), one_apply_ne (by rintro rfl; exact hi hj)],
-    show toBlock g (fun a => ¬ (a : ℕ) < c) (fun a => ¬ (a : ℕ) < c) = 1 from Matrix.ext fun a b => by
-      simp [Matrix.toBlock, h a.1 b.1 (.inl (not_lt.1 a.2)), Matrix.one_apply, Subtype.ext_iff], det_one, mul_one,
+    show g.toSquareBlockProp (fun a => ¬ (a : ℕ) < c) = 1 from Matrix.ext fun a b => by
+      simp [Matrix.toSquareBlockProp, Matrix.toBlock, h a.1 b.1 (.inl (not_lt.1 a.2)), Matrix.one_apply, Subtype.ext_iff], det_one, mul_one,
     ← det_submatrix_equiv_self e]
   rfl
 theorem MM.res {c : Fin m} {g : GL (Fin m) (Fv F v)} (h : MM c g) : ∃ a : GL (Fin c) (Fv F v),

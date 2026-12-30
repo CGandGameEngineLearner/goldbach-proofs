@@ -126,7 +126,7 @@ theorem main (hsm : Smooth t) (hpr : IsProper t) (hgc : GeometricallyConnected t
       (Scheme.Modules.pullback (𝟙 (Over.mk t) * (CartesianMonoidalCategory.toUnit (Over.mk t) ≫ (x * y))).left).obj L ⊗
       L) := by
   apply toSkeleton_eq_toSkeleton_iff.mp
-  have hcube := _root_.AlgebraicGeometry.Scheme.Modules.nonempty_pullback_mul_mul_tensor_iso k t hsm hpr hgc L hL
+  have hcube := _root_.AlgebraicGeometry.Scheme.Modules.nonempty_pullback_mul_mul_tensor_iso_monoidalV2 k t hsm hpr hgc L hL
     (𝟙 (Over.mk t)) (toUnit (Over.mk t) ≫ x) (toUnit (Over.mk t) ≫ y)
   have e := cls_of_nonempty hcube
   simp only [cls_tensor] at e

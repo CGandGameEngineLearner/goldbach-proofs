@@ -16,18 +16,18 @@ namespace Place
 
 variable (v : Place K F)
 
-def uniformizer_gln0176 : F :=
+def uniformizer : F :=
   ((IsDiscreteValuationRing.exists_irreducible v.toValuationSubring).choose : F)
 
-theorem ord_uniformizer_gln0176 : v.ord v.uniformizer_gln0176 = 1 := by
+theorem ord_uniformizer : v.ord v.uniformizer = 1 := by
   have hirr := (IsDiscreteValuationRing.exists_irreducible v.toValuationSubring).choose_spec
-  simpa [uniformizer_gln0176] using v.ord_coe_irreducible hirr
+  simpa [uniformizer] using v.ord_coe_irreducible hirr
 
-theorem uniformizer_ne_zero_gln0176 : v.uniformizer_gln0176 ≠ 0 := by
+theorem uniformizer_ne_zero : v.uniformizer ≠ 0 := by
   intro h
-  simpa [h, v.ord_zero] using v.ord_uniformizer_gln0176
+  simpa [h, v.ord_zero] using v.ord_uniformizer
 
-theorem dCoord_eq : v.dCoord = KaehlerDifferential.D K F v.uniformizer_gln0176 := rfl
+theorem dCoord_eq : v.dCoord = KaehlerDifferential.D K F v.uniformizer := rfl
 
 end Place
 

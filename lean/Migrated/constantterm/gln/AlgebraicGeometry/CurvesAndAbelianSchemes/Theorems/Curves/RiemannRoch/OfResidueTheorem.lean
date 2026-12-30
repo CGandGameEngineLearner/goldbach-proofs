@@ -4187,7 +4187,7 @@ private def _root_.AlgebraicCurve.Place.canonicalLocalResidueDataKOfExtend_gln10
   res_simplePole f hf := by
     have h1 : f ∈ v.poleSubmodule_gln1015 1 := v.poleSubmodule_one_gln1015 ▸ hf
     rw [LinearMap.sub_apply, v.higherPoleCorrection_apply_of_mem_gln1015 h1, sub_zero,
-      v.localResidueExtend_apply_of_mem_gln1015 hf, simplePoleResidueAux_apply]; rfl
+      v.localResidueExtend_apply_of_mem_gln1015 hf, simplePoleResidueAux_apply]
   res_higherPoleMonomial n hn := by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
     erw [show 1 + m + 1 = m + 2 from by omega, LinearMap.sub_apply,

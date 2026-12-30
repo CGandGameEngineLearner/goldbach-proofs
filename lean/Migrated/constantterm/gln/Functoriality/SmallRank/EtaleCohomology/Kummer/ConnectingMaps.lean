@@ -216,7 +216,7 @@ namespace kap_Pre
 variable (p : kap_Pre A) (p' : kap_Pre B)
 def R : A ⥤ A where
   obj F := cokernel (p.a F)
-  map f := cokernel.map _ _ f (p.P.map f) (p.an f).symm
+  map f := cokernel.map _ _ f (p.P.map f) (p.an f)
   map_id F := by ext; simp
   map_comp f g := by ext; simp
 def q (F : A) : p.P.obj F ⟶ p.R.obj F := cokernel.π _

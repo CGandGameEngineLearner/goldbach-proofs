@@ -50,7 +50,7 @@ private theorem _root_.AlgebraicCurve.Place.ord_sub_evalAt_pos₂ (hrat : v.IsRa
         IsScalarTower.algebraMap_apply K v.toValuationSubring v.ResidueField,
         IsLocalRing.ResidueField.algebraMap_eq]
     exact (map_eq_zero_iff _ (algebraMap K v.ResidueField).injective).mp hres
-  · have hnonneg := v.ord_nonneg_of_mem hmem
+  · have hnonneg := v.ord_nonneg_of_mem_gln0180 hmem
     omega
 
 p2m_export "AlgebraicCurve.Place" "ord_sub_evalAt_pos₂"
@@ -59,14 +59,14 @@ variable [HasPrincipalDivisors K F]
 theorem eq_algebraMap_of_forall_ord_nonneg₂ (v₀ : Place K F) (hrat : v₀.IsRational)
     (hdeg : v₀.deg ≠ 0) {g : F} (hg : g ≠ 0) (hord : ∀ v : Place K F, 0 ≤ v.ord g) :
     ∃ c : K, g = algebraMap K F c := by
-  have hg₀ : g ∈ v₀.toValuationSubring := v₀.mem_of_ord_nonneg hg (hord v₀)
+  have hg₀ : g ∈ v₀.toValuationSubring := v₀.mem_of_ord_nonneg_gln0180 hg (hord v₀)
   refine ⟨v₀.evalAt g, ?_⟩
   by_contra hne
   set t : F := g - algebraMap K F (v₀.evalAt g) with ht
   have htne : t ≠ 0 := sub_ne_zero.mpr hne
   have hzero : 0 < v₀.ord t := v₀.ord_sub_evalAt_pos₂ hrat hg₀ htne
   have hpole : ∀ v : Place K F, 0 ≤ v.ord t := fun v =>
-    v.ord_nonneg_of_mem (sub_mem (v.mem_of_ord_nonneg hg (hord v)) (v.algebraMap_mem' _))
+    v.ord_nonneg_of_mem_gln0180 (sub_mem (v.mem_of_ord_nonneg_gln0180 hg (hord v)) (v.algebraMap_mem' _))
   obtain ⟨D, hD, hdeg0⟩ := HasPrincipalDivisors.exists_divisor (K := K) t htne
   have hDpos : 0 < D v₀ := by rw [hD v₀]; exact hzero
   have hDnonneg : ∀ v, 0 ≤ D v := fun v => by rw [hD v]; exact hpole v

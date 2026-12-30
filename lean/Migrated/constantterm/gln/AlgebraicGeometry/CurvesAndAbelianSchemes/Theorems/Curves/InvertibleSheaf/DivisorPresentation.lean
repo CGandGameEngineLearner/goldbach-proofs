@@ -382,7 +382,7 @@ theorem adicValuation_alg_le_one (W : X.Opens) (y : X) (hyW : y ∈ W) (hy : IsC
     (Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens) hyW
   haveI : Nonempty W' := ⟨⟨y, hyW'⟩⟩
   rw [← toFunctionField_structureRes hW'W a]
-  apply (Place.mem_iff_adicValuation_le_one v).mp
+  apply (Place.mem_iff_adicValuation_le_one_gln0043 v).mp
   have hmem : alg W' (rO hW'W a) ∈ (algebraMap Γ(X, W') X.functionField).range := ⟨rO hW'W a, rfl⟩
   rw [range_algebraMap_functionField_eq_iInf_of_isAffineOpen x W' hW'aff] at hmem
   have h2 := (Subring.mem_iInf.mp hmem) v
@@ -597,7 +597,7 @@ theorem exists_φ_eq (U : X.Opens) (hU : IsAffineOpen U) [hne : Nonempty U] (f :
     intro y
     rw [range_algebraMap_functionField_eq_iInf_of_isAffineOpen x (W y) (hWaff y)]
     refine Subring.mem_iInf.mpr fun v' => Subring.mem_iInf.mpr fun ⟨z, hzW, hz, hv'z⟩ => ?_
-    apply (Place.mem_iff_adicValuation_le_one v').mpr
+    apply (Place.mem_iff_adicValuation_le_one_gln0043 v').mpr
     have h1 : v'.adicValuation f ≤ exp (divisor M x V₀ e₀ htriv v') :=
       hf v' ⟨z, hWU y hzW, hz, hv'z⟩
     rw [divisor_apply, exp_dAt_eq M x V₀ e₀ htriv (Vt y) (frame M (Vt y) (et y)) z (hWV y hzW) hz

@@ -1118,7 +1118,7 @@ theorem aeS_tilde {W' : ∀ v : Pl K, GLv (Fin n) v → ℂ} (h : AeS W') : AeS 
 theorem localFamilyData_dual {π : Cusp K (Fin m)} (hj : n + j < m) (S : ∀ v, IsIrreducibleGeneric₂ (π.loc v) (psi v)) {W} (hW : Adm true π W)
     {W' : ∀ v : Pl K, GLv (Fin n) v → ℂ} (c : ∀ v, Continuous (W' v))
     (eqv : ∀ v u, UniT u → ∀ g, W' v (u * g) = ((psi v)⁻¹ (SymplecticTransfer.supA u.val) : ℂ) * W' v g) (ae : AeS W') :
-    LocalFamilyData (fun v => (psi v)⁻¹) j (fun v => SymplecticTransfer.rt (partialLongWeylElement₂ m n v) (tilde (W v))) fun v => tilde (W' v) := by
+    LocalFamilyData (fun v : Pl K => (psi v)⁻¹) j (fun v => SymplecticTransfer.rt (partialLongWeylElement₂ m n v) (tilde (W v))) fun v => tilde (W' v) := by
   have h1 : ∀ v, W v ∈ Wh (π.loc v) (psi v) := fun v => by simpa [ψb] using hW.1 v
   have hm : n ≤ m := by omega
   refine ⟨hj, fun v => ⟨_, (S v).contragredient_inv, (S v).dual_mem (h1 v) _⟩, fun v => tilde_cont (c v), fun v u hu g => ?_, aeS_tilde ae,

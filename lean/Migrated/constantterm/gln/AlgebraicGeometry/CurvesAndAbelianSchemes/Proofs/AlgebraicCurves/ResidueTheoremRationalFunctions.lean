@@ -1803,7 +1803,7 @@ private def _root_.AlgebraicCurve.Place.localResidueDataOfExtend_gln0318 : v.Loc
     rw [v.localResidueExtend_apply_of_mem_gln0318 (v.mem_simplePoleSubmodule_of_mem_gln0318 hf),
       v.simplePoleResidueAux_eq_zero_of_mem_gln0318 hf]
   res_simplePole f hf := by
-    rw [v.localResidueExtend_apply_of_mem_gln0318 hf, simplePoleResidueAux_apply]; rfl
+    rw [v.localResidueExtend_apply_of_mem_gln0318 hf, simplePoleResidueAux_apply]
 
 p2m_export "AlgebraicCurve.Place" "localResidueDataOfExtend_gln0318"
 end Place
@@ -2948,7 +2948,7 @@ private theorem _root_.AlgebraicCurve.Place.laurentTail_remainder_mem_poleSubmod
 p2m_export "AlgebraicCurve.Place" "laurentTail_remainder_mem_poleSubmodule_gln0318"
 private theorem _root_.AlgebraicCurve.Place.localResidueData_res_eq_simplePoleResidueAux_gln0318 (R : v.LocalResidueData) {f : F}
     (hf : f ∈ v.simplePoleSubmodule_gln0318) : R.res f = v.simplePoleResidueAux_gln0318 ⟨f, hf⟩ := by
-  rw [R.res_simplePole f hf, simplePoleResidueAux_apply]; rfl
+  rw [R.res_simplePole f hf, simplePoleResidueAux_apply]
 
 p2m_export "AlgebraicCurve.Place" "localResidueData_res_eq_simplePoleResidueAux_gln0318"
 end Place
@@ -4500,7 +4500,7 @@ private def _root_.AlgebraicCurve.Place.canonicalLocalResidueDataKOfExtend_gln03
   res_simplePole f hf := by
     have h1 : f ∈ v.poleSubmodule_gln0318 1 := v.poleSubmodule_one_gln0318 ▸ hf
     rw [LinearMap.sub_apply, v.higherPoleCorrection_apply_of_mem_gln0318 h1, sub_zero,
-      v.localResidueExtend_apply_of_mem_gln0318 hf, simplePoleResidueAux_apply]; rfl
+      v.localResidueExtend_apply_of_mem_gln0318 hf, simplePoleResidueAux_apply]
   res_higherPoleMonomial n hn := by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
     erw [show 1 + m + 1 = m + 2 from by omega, LinearMap.sub_apply,

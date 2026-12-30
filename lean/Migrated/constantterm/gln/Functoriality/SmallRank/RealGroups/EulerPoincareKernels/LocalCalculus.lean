@@ -1063,7 +1063,7 @@ def TT : Module.End ℂ (Finset ι × δ → π.E) :=
   LinearMap.pi fun p => ∑ q, (π.op μ (ker_int w hΦ p q)).toLinearMap ∘ₗ LinearMap.proj q
 theorem TT_ap (x p) : TT π w hΦ x p = ∑ q, ∫ g, ((Φ g).map Complex.ofReal ⊗ₖ w.W g) p q • π.ρ g (x q) ∂μ := by
   simp only [TT, LinearMap.pi_apply, LinearMap.sum_apply]; rfl
-set_option maxHeartbeats 980000 in
+set_option maxHeartbeats 4000000 in
 theorem ip_TT_eq_integral (z x) : ip z (TT π w hΦ x) = ∫ g, ip z (matrixTensorOperator ((Φ g).map Complex.ofReal ⊗ₖ w.W g) (rE π g) x) ∂μ := by
   have i0 := fun p q => π.op_int (ker_int w hΦ p q) (x q)
   simp only [ip_eq_sum_inner, TT_ap, matrixTensorOperator_apply, inner_sum, ← integral_inner (i0 _ _), rE_apply₂]

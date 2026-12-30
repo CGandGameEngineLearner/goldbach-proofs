@@ -14,7 +14,7 @@ open PiTensorProduct
 theorem map_smul' {ι : Type} [Fintype ι] {Y Z : ι → Type} [∀ i, AddCommGroup (Y i)] [∀ i, Module ℂ (Y i)]
     [∀ i, AddCommGroup (Z i)] [∀ i, Module ℂ (Z i)] (c : ι → ℂ) (A : ∀ i, Y i →ₗ[ℂ] Z i) :
     map (fun i => c i • A i) = (∏ i, c i) • map A := by
-  simpa only [mapMultilinear_apply] using (mapMultilinear ℂ Y Z).map_smul_univ c A
+  simpa only [mapMultilinear_apply, RingHom.id_apply] using (mapMultilinear ℂ Y Z).map_smul_univ c A
 theorem nest {ι κ' : Type} [Fintype ι] [Fintype κ'] {κ : ι → Type} [∀ i, Fintype (κ i)] (Y : ∀ i, κ i → Type)
     [∀ i j, AddCommGroup (Y i j)] [∀ i j, Module ℂ (Y i j)] (o : κ' ≃ Σ i, κ i) :
     ∃ N : (⨂[ℂ] i, ⨂[ℂ] j, Y i j) ≃ₗ[ℂ] ⨂[ℂ] k, Y (o k).1 (o k).2, ∀ (A : ∀ i j, Y i j →ₗ[ℂ] Y i j) y,

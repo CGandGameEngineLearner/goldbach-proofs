@@ -31,7 +31,7 @@ end AlgebraicCurve.DiscreteValueBound
 open AlgebraicCurve.DiscreteValueBound in
 theorem solution {K F : Type*} [Field K] [Field F] [Algebra K F] (v : Place K F) (w : Valuation F (WithZero (Multiplicative ℤ))) (hw : w.valuationSubring = v.toValuationSubring) {π : F} (hπ : w π = WithZero.exp (-1 : ℤ)) {f : F} (hf : f ≠ 0) : v.ord f = -WithZero.log (w f) := by
   have hequiv : w.IsEquiv v.adicValuation :=
-    v.isEquiv_adicValuation_of_valuationSubring_eq hw
+    v.isEquiv_adicValuation_of_valuationSubring_eq_gln0043 hw
   have hexp_lt : (exp (-1 : ℤ) : ℤᵐ⁰) < 1 := by
     rw [show (1 : ℤᵐ⁰) = exp 0 from rfl]
     exact exp_lt_exp.mpr (by omega)

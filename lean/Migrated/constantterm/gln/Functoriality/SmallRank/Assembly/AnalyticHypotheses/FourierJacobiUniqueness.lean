@@ -242,7 +242,7 @@ theorem FourierJacobiUniqueness.fin2 {G : Type} [Group G] [TopologicalSpace G] {
   · obtain ⟨w, x, e⟩ := tr g W Φ
     simpa [LinearMap.add_comp, LinearMap.smul_comp, e] using (le _).symm.trans (hl y w x)
 end
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 4000000 in
 theorem inSunG (hn : 1 ≤ n) (hc : Continuous ψ) (h1 : ψ ≠ 1) (M : Mp n v ψ) (𝔣 : Fam n v) : SunGenericFourierJacobiUniqueness M 𝔣 := by
   intro 𝒲 hW z
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩

@@ -18,7 +18,7 @@ theorem eis_side22 (hF : FacEx) (hCr : CrudeSatakeBound) (hL : LocalTestVectorGL
     (loc : ∀ v, WE v ∈ Wh (Ich χ u₁ u₂ v) (psi v)⁻¹ ∧ WE v 1 = 1 ∧ Continuous (WE v) ∧
       ∀ u, SymplecticTransfer.UniT u → ∀ g, WE v (u * g) = ((psi v)⁻¹ (SymplecticTransfer.supA u.val) : ℂ) * WE v g)
     (cs : ∀ β : Pl K → Fin 1 → ℂ, (∀ᶠ v in cofinite, HeckeM (χ.loc v) (β v)) →
-      ∀ᶠ v in cofinite, SymplecticTransfer.IsCasselmanShalika (psi v)⁻¹ (bt2 v (β v 0) u₁ u₂) (WE v))
+      ∀ᶠ v in cofinite, SymplecticTransfer.IsCasselmanShalika (F := K) (psi v)⁻¹ (bt2 v (β v 0) u₁ u₂) (WE v))
     (x0 : ArchimedeanGL₃ K 2) {Ψ Ψd : ℂ → ℂ} (d : Differentiable ℂ Ψd)
     (hd : ∀ W φ' W' Φ (z : ℂ), Adm true ρ W → Aut' 0 φ' (fun h => w (h * x0)) W' →
       (∀ (τ : ℝ) g, φ' (scA (aI τ) * g) = Complex.exp (z * τ) * φ' g) → AdmΦ Φ → ∃ c : ℂ,

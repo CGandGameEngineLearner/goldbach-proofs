@@ -290,7 +290,7 @@ theorem solution {K F : Type*} [Field K] [Field F] [Algebra K F] [IsCurveOver K 
   obtain ⟨-, hidx⟩ := indexOfSpecialty_eq_of_genusReached h D
   refine ⟨LinearEquiv.finiteDimensional e0.symm, inferInstance, h0, h1, ?_, fun hD => ?_⟩
   · rw [h0, h1]; omega
-  · have hreach := h.eq_of_ge hD
+  · have hreach := h.eq_of_ge_gln1016 hD
     have hi0 : Module.finrank K (cechH1 S₀ S₁ D) = 0 := by
       have : (indexOfSpecialty D : ℤ) = 0 := by rw [hidx]; omega
       rw [h1]; exact_mod_cast this

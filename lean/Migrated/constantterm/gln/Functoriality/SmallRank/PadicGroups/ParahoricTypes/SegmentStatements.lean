@@ -136,7 +136,7 @@ theorem blk_det {R ι κ : Type} [CommRing R] [Fintype ι] [DecidableEq ι] [Fin
   have e2 := Matrix.twoBlockTriangular_det W p (fun a ha b hb => by
     have : a.1 ≠ b.1 := fun k => ha (by show a.1 ∈ Set.range f; rw [k]; exact hb)
     rw [show W a b = _ from h2 a.1 b.1 (.inl ha), Matrix.one_apply_ne this])
-  have e3 : W.toBlock (fun i => ¬ p i) (fun i => ¬ p i) = 1 := by
+  have e3 : W.toSquareBlockProp (fun i => ¬ p i) = 1 := by
     ext a b
     show W a.1 b.1 = _
     rw [show W a.1 b.1 = (1 : Matrix ι ι R) a.1.1 b.1.1 from h2 a.1.1 b.1.1 (.inl a.2)]

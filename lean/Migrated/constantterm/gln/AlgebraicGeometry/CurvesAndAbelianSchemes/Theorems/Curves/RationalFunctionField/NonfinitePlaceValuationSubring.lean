@@ -29,10 +29,10 @@ theorem solution {K : Type*} [Field K] [DecidableEq (RatFunc K)] (v : Place K (R
   haveI := v.adicValuation_isRankOneDiscrete
   haveI := v.adicValuation_isTrivialOn
   rcases (RatFunc.valuation_isEquiv_infty_or_adic (v := v.adicValuation)).or with h | h
-  · exact v.adicValuation_valuationSubring.symm.trans
+  · exact v.adicValuation_valuationSubring_gln0043.symm.trans
       ((Valuation.isEquiv_iff_valuationSubring _ _).mp h)
   · obtain ⟨w, hw, -⟩ := h
-    exact absurd (Place.ext (v.adicValuation_valuationSubring.symm.trans
+    exact absurd (Place.ext (v.adicValuation_valuationSubring_gln0043.symm.trans
       ((Valuation.isEquiv_iff_valuationSubring _ _).mp hw))) (hv w)
 end S_AlgebraicCurve_RationalFunctionField_toValuationSubring_eq_of_forall_ne_ofHeightOneSpectrum
 end FermatProofs

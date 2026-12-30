@@ -15,31 +15,6 @@ import AlgebraicGeometry.CurvesAndAbelianSchemes.Definitions.AlgebraicCurve.Plac
 import AlgebraicGeometry.CurvesAndAbelianSchemes.Definitions.AlgebraicCurve.TateResidue
 import AlgebraicGeometry.CurvesAndAbelianSchemes.Definitions.AlgebraicCurve.ResidueOrderAtPlace
 import AlgebraicGeometry.CurvesAndAbelianSchemes.Proofs.OpenCommand
-noncomputable section
-
-namespace AlgebraicCurve
-
-variable {K F : Type*} [Field K] [Field F] [Algebra K F]
-
-namespace Place
-
-variable (v : Place K F)
-
-def uniformizer : F :=
-  ((IsDiscreteValuationRing.exists_irreducible v.toValuationSubring).choose : F)
-
-theorem ord_uniformizer : v.ord v.uniformizer = 1 := by
-  have hirr := (IsDiscreteValuationRing.exists_irreducible v.toValuationSubring).choose_spec
-  simpa [uniformizer] using v.ord_coe_irreducible hirr
-
-theorem uniformizer_ne_zero : v.uniformizer ≠ 0 := by
-  intro h
-  simpa [h, v.ord_zero] using v.ord_uniformizer
-
-end Place
-end AlgebraicCurve
-end
-
 section
 attribute [-ext] IsDedekindDomain.HeightOneSpectrum.adicCompletion.ext
 namespace FermatProofs.S_AlgebraicCurve_tateAgreement

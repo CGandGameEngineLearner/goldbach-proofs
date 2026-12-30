@@ -73,8 +73,8 @@ p2m_open "CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory A
 theorem solution
     {X : Scheme.{u}} {M M' : X.Modules} (s : 𝟙_ X.Modules ⟶ M) (f : M ⟶ M') [IsIso f] :
     Scheme.Modules.zeroSchemeIdeal (s ≫ f) = Scheme.Modules.zeroSchemeIdeal s := by
-  refine le_antisymm (_root_.AlgebraicGeometry.Scheme.Modules.zeroSchemeIdeal_comp_le s f) ?_
-  have h := _root_.AlgebraicGeometry.Scheme.Modules.zeroSchemeIdeal_comp_le (s ≫ f) (inv f)
+  refine le_antisymm (_root_.AlgebraicGeometry.Scheme.Modules.zeroSchemeIdeal_comp_le_monoidalV2 s f) ?_
+  have h := _root_.AlgebraicGeometry.Scheme.Modules.zeroSchemeIdeal_comp_le_monoidalV2 (s ≫ f) (inv f)
   rwa [Category.assoc, IsIso.hom_inv_id, Category.comp_id] at h
 end S_AlgebraicGeometry_Scheme_Modules_zeroSchemeIdeal_comp_eq_of_isIso_monoidalV2
 end FermatProofs

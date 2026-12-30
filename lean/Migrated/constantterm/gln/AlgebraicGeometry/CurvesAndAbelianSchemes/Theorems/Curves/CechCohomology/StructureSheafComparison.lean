@@ -135,7 +135,7 @@ theorem range_germ_eq_lSpaceOn (U : C.Opens) [Nonempty U]
   rw [h1, hsec, SetLike.mem_coe, mem_lSpaceOn_iff]
   simp only [Subring.mem_iInf, Finsupp.coe_zero, Pi.zero_apply, WithZero.exp_zero]
   refine forall₂_congr fun v _ => ?_
-  exact (Place.mem_iff_adicValuation_le_one v)
+  exact (Place.mem_iff_adicValuation_le_one_gln0043 v)
 
 noncomputable def germEquiv (U : C.Opens) [Nonempty U]
     (hsec : letI := (baseToFunctionField c).toAlgebra

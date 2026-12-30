@@ -162,11 +162,11 @@ theorem solution
   let D : Set X := ((Scheme.Modules.zeroSchemeIdeal θ).support : Set X)
   have hDc : IsClosed D := (Scheme.Modules.zeroSchemeIdeal θ).support.isClosed
   have hD : D ≠ Set.univ := fun h =>
-    hL.genericPoint_notMem_support_zeroSchemeIdeal θ hθ (by
+    hL.genericPoint_notMem_support_zeroSchemeIdeal_gln0461 θ hθ (by
       have hm := Set.mem_univ (genericPoint X)
       rw [← h] at hm
       exact hm)
-  have hL3 : Scheme.Modules.IsInvertible (L.tensorPow 3) := hL.tensorPow 3
+  have hL3 : Scheme.Modules.IsInvertible (L.tensorPow 3) := hL.tensorPow_gln0461 3
 
   have key : ∀ u : X, IsClosed ({u} : Set X) →
       ∃ s : 𝟙_ X.Modules ⟶ L.tensorPow 3, u ∉ ((Scheme.Modules.zeroSchemeIdeal s).support : Set X) := by
@@ -193,7 +193,7 @@ theorem solution
       (hA.isOpen_compl.inter hB.isOpen_compl) hO
     obtain ⟨b, hb⟩ := exists_over_hom_base_closedPoint_eq_of_isClosed_singleton k t pb hpbc
 
-    obtain ⟨s, hs⟩ := _root_.AlgebraicGeometry.Scheme.Modules.exists_hom_tensorPow_three_support_zeroSchemeIdeal_eq k t L hL hsq θ a b
+    obtain ⟨s, hs⟩ := _root_.AlgebraicGeometry.Scheme.Modules.exists_hom_tensorPow_three_support_zeroSchemeIdeal_eq_monoidalV2 k t L hL hsq θ a b
     refine ⟨s, ?_⟩
     rw [hs]
 
@@ -249,7 +249,7 @@ theorem solution
     simp only [Set.mem_iUnion] at hx
     obtain ⟨u, hu, hxu⟩ := hx
     exact Opens.mem_iSup.2 ⟨enum.symm ⟨u, hu⟩, by simpa using hxu⟩
-  · exact hL3.isFrameOn_app_of_disjoint_support_zeroSchemeIdeal _ _ disjoint_compl_left
+  · exact hL3.isFrameOn_app_of_disjoint_support_zeroSchemeIdeal_gln0461 _ _ disjoint_compl_left
 
 end l3_solution
 end S_AlgebraicGeometry_Scheme_Modules_exists_isFrameOn_tensorPow_three_of_forall_nonempty_pullback_tensor_iso_monoidalV2

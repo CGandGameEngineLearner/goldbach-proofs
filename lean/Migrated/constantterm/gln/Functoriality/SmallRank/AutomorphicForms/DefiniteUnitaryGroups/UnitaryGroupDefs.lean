@@ -568,7 +568,7 @@ theorem split_map (φ : A →ₐ[E] A') (ψ : A ⊗[E] B ≃ₐ[A] Matrix (Fin n
   let _ := φ.toAlgebra
   have : IsScalarTower E A A' := IsScalarTower.of_algebraMap_eq fun a => (φ.commutes a).symm
   refine ⟨((AlgEquiv.ofLinearEquiv
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange E A A' A' B).symm
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange E A A' A' B).symm rfl
     (LinearMap.map_mul_of_map_mul_tmul (fun _ _ _ _ => by simp))).trans
     (Algebra.TensorProduct.congr AlgEquiv.refl ψ)).trans
     (AlgEquiv.ofRingEquiv (f := (matrixEquivTensor (Fin n) A A').symm.toRingEquiv) fun a => ?_)⟩

@@ -34,7 +34,9 @@ theorem TT_pi (z g x) : TT 𝔣 z (piZ 𝔣 z g x) = rt g (TT 𝔣 z x) := by
   let y := (𝔣.isRightInvariantSpace_inducedFamilySpace z).rep g (Tm 𝔣 0 z x)
   exact congrArg (fun w : 𝔣.InducedFamilySpace z => w.1) (parameterTransfer_parameterTransfer z 0 y)
 theorem TT_flat (x) : 𝔣.Flat fun z => TT 𝔣 z x :=
-  ⟨fun z => TT_mem z x, fun z z' k hk => by simp [TT, Tm, ee_eq_zero_of_mem_integralGL hk]⟩
+  ⟨fun z => TT_mem z x, fun z z' k hk => by
+    change mono v (ee 𝔣.β k) (z - 0) • x.1 k = mono v (ee 𝔣.β k) (z' - 0) • x.1 k
+    rw [ee_eq_zero_of_mem_integralGL hk, mono_zero, mono_zero]⟩
 theorem TT_eq {ξ} (h : 𝔣.Flat ξ) (z) : TT 𝔣 z ⟨ξ 0, h.1 0⟩ = ξ z := funext fun g => (flat_eq h 0 z g).symm
 theorem piZ_eq_of_mem_integralGL (z) {k} (hk : k ∈ IntegralGLSubgroup v (Fin n)) : piZ 𝔣 z k = (𝔣.isRightInvariantSpace_inducedFamilySpace 0).rep k :=
   LinearMap.ext fun x => TT_inj z (by rw [TT_pi]; funext g; simp [TT, Tm, ee_mul_of_mem_integralGL g hk])

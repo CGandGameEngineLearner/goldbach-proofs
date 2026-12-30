@@ -946,7 +946,7 @@ theorem wt_of (h : IsOfWhittakerType ψ ρ) : ∃ ρ' : Rp (GG n v), WhittakerTy
       (z := ⟨D.t μ, D.t_L trivial μ⟩) fun g => Subtype.ext (D.t_comm trivial g.2)
     refine ⟨Q, a.ne_zero, fun y => (Submodule.Quotient.mk_eq_zero _).1 ?_⟩
     rw [← glDatum_torus_eq₂]
-    exact (map_aeval_of_intertwining (Submodule.mkQ _) (b := D.jac _ μ ⟨_, D.t_L trivial μ⟩) (fun _ => rfl) Q y).trans (by rw [b])
+    exact (map_aeval_of_intertwining (Submodule.mkQ _) (b := D.jac _ μ ⟨_, D.t_L trivial μ⟩) (fun _ => rfl) Q y).trans (by rw [b]; rfl)
   · obtain ⟨c, e⟩ := u (Λ ∘ₗ ρ.π (GeneralLinearGroup.scalar _ (-1))) fun a b y => by
       rw [LinearMap.comp_apply, ← pi_mul, GeneralLinearGroup.scalar_commute, pi_mul, w a b]; rfl
     refine ⟨c, LinearMap.ext fun y => ?_⟩

@@ -192,7 +192,7 @@ theorem coaction_eq_map (a : A) :
   induction Coalgebra.comul (R := R) a with
   | zero => simp
   | add x y hx hy => simp only [map_add, hx, hy]
-  | tmul x y => simp [Algebra.TensorProduct.map_tmul]
+  | tmul x y => simp [Algebra.TensorProduct.map_tmul]; rfl
 
 theorem coaction_repr {a : A} {ι : Type*} (𝓡 : Coalgebra.Repr R a ι) :
     coaction π a = ∑ i ∈ 𝓡.index, 𝓡.left i ⊗ₜ[R] π (𝓡.right i) := by

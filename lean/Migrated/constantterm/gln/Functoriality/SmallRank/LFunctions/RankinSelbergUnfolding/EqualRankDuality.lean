@@ -444,7 +444,7 @@ theorem dualEq (hKE : KirillovKernelEqualRank) (hF : FacEx) (hD : Decay) (hC : C
     have hatΦ := D.admΦ_hat hΦ
     have h1W : ∀ v, W v ∈ Wh (π₁.loc v) (psi v) := fun v => by simpa [ψb] using hW.1 v
     have h2W : ∀ v, W' v ∈ Wh (π₁'.loc v) (psi v)⁻¹ := fun v => by simpa [ψb] using hW'.1 v
-    have Dl' : EulerProductLocalData (fun v => (psi v)⁻¹) (fun v => tilde (W v)) (fun v => tilde (W' v)) (fun v => hat (psi v) (Φ v)) :=
+    have Dl' : EulerProductLocalData (fun v : Pl K => (psi v)⁻¹) (fun v => tilde (W v)) (fun v => tilde (W' v)) (fun v => hat (psi v) (Φ v)) :=
       ⟨hn, fun v => LocalIntegrandEulerProduct.tilde_cont ((LocalIntegrandEulerProduct.GW_psi_of_generic_true (hl₁ v).1 (hl₁ v).2.2).cont (h1W v)),
         fun v => LocalIntegrandEulerProduct.tilde_cont ((LocalIntegrandEulerProduct.GW_psi_inv_of_generic_false (hl₁' v).1 (hl₁' v).2.2).cont (h2W v)),
         fun v => (hatΦ.1 v).1.continuous,
@@ -1650,7 +1650,7 @@ theorem genDualE (hKE : KirillovKernelEqualRank) (hF : FacEx) (hD : Decay) (hC :
   · obtain ⟨-, hI, heq⟩ := hσ₂ s q2 (fun y => lift (T 0 y) (ti φ₀)) (fun y x => a y x) (-z₁) (Ff (PhF Φ)) Mb' (ti φ') B'
       kd hbL' (isBoundedAutomorphic_inverseTranspose aφ) (hasModerateGrowth_inverseTranspose hg) false
     have hatΦ := D.admΦ_hat hΦ
-    have Dl' : EulerProductLocalData (fun v => (psi v)⁻¹) (fun v => tilde (W v)) (fun v => tilde (W' v)) (fun v => hat (psi v) (Φ v)) :=
+    have Dl' : EulerProductLocalData (fun v : Pl K => (psi v)⁻¹) (fun v => tilde (W v)) (fun v => tilde (W' v)) (fun v => hat (psi v) (Φ v)) :=
       ⟨hn, fun v => LocalIntegrandEulerProduct.tilde_cont ((gw v).cont (h1W v)), fun v => LocalIntegrandEulerProduct.tilde_cont (hA.cont v),
         fun v => (hatΦ.1 v).1.continuous,
         fun v u hu g => LocalIntegrandEulerProduct.tilde_N (ψ := (psi v)⁻¹) (fun u hu g => by rw [inv_inv]; exact RankinSelbergTheory.whittaker_unipotent_mul₅ (h1W v) hu g) u hu g,

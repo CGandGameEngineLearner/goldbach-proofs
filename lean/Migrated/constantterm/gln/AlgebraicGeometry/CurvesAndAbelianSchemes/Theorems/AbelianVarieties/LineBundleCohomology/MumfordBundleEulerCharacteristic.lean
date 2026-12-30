@@ -333,7 +333,6 @@ noncomputable def iotaHom : Acx D ⟶ Bcx D :=
       simp [iotaF, Ad]
     | succ n =>
       rw [Bcx_d, Acx_d_succ]
-      symm
       show (ModuleCat.ofHom (iota D n) ≫ ModuleCat.ofHom (dTot D (n + 1)) :
           ModuleCat.of k (Tot (up D) n) ⟶ ModuleCat.of k (Tot D (n + 1 + 1))) =
         ModuleCat.ofHom (dTot (up D) n) ≫ ModuleCat.ofHom (iota D (n + 1))
@@ -352,7 +351,7 @@ noncomputable def projHom : Bcx D ⟶ Qcx D :=
       ModuleCat.hom_ofHom, ModuleCat.hom_ofHom]
     apply LinearMap.ext
     intro c
-    exact bottomRowProj_dTot D n c)
+    exact (bottomRowProj_dTot D n c).symm)
 
 noncomputable def SES : ShortComplex (CochainComplex (ModuleCat.{u} k) ℕ) :=
   ShortComplex.mk (iotaHom D) (projHom D) (by

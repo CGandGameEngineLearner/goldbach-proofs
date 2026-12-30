@@ -95,7 +95,7 @@ theorem universal_property_nilpotent_ideal (fd : FiniteDimensional ℚ_[l] E) {R
       (∀ g ∈ H, push (f : R.R →+* B) ρ g = σ g) ∧
       ∀ r, f r ∈ Algebra.adjoin (OE E) {e : B | ∃ g ∈ H, ∃ i j, e = (σ g).val i j} := by
   rcases subsingleton_or_nontrivial B with hB | hB
-  · refine ⟨⟨⟨⟨⟨fun _ => 0, ?_⟩, ?_⟩, ?_, ?_⟩, ?_, ?_⟩, fun _ _ => zero_mem _, fun g _ => ?_,
+  · refine ⟨{ toFun := fun _ => 0, map_one' := ?_, map_mul' := ?_, map_zero' := ?_, map_add' := ?_, commutes' := ?_ }, fun _ _ => zero_mem _, fun g _ => ?_,
       fun _ => zero_mem _⟩ <;> intros <;> exact Subsingleton.elim _ _
   have hs := sm_of_cont_of_pow_eq_bot hN h.cont
   set S := {e : B | ∃ g ∈ H, ∃ i j, e = (σ g).val i j} with hS

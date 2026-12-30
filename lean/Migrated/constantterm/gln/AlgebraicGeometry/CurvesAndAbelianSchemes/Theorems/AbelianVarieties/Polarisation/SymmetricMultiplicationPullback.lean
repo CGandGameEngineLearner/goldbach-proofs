@@ -94,7 +94,7 @@ theorem cube (hsm : Smooth t) (hpr : IsProper t) (hgc : GeometricallyConnected t
     (hL : Scheme.Modules.IsInvertible L) (f g h : Over.mk t ⟶ Over.mk t) :
     Λ t L (f * g * h) * (Λ t L f * (Λ t L g * Λ t L h)) =
       Λ t L (f * g) * (Λ t L (f * h) * Λ t L (g * h)) := by
-  obtain ⟨e⟩ := _root_.AlgebraicGeometry.Scheme.Modules.nonempty_pullback_mul_mul_tensor_iso k t hsm hpr hgc L hL f g h
+  obtain ⟨e⟩ := _root_.AlgebraicGeometry.Scheme.Modules.nonempty_pullback_mul_mul_tensor_iso_monoidalV2 k t hsm hpr hgc L hL f g h
   have := toSkeleton_eq_toSkeleton_iff.mpr ⟨e⟩
   simp only [cls_tensor] at this
   exact this

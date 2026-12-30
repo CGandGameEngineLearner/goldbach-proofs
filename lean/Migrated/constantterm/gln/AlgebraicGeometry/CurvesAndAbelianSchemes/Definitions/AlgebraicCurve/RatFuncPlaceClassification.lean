@@ -46,10 +46,10 @@ theorem eq_ofHeightOneSpectrum_or_eq_placeInfty [DecidableEq (RatFunc K)]
     (v : Place K (RatFunc K)) :
     (∃ w : HeightOneSpectrum K[X], v = Place.ofHeightOneSpectrum w) ∨ v = placeInfty K := by
   rcases (RatFunc.valuation_isEquiv_infty_or_adic (v := v.adicValuation)).or with h | h
-  · exact Or.inr (Place.ext (v.adicValuation_valuationSubring.symm.trans
+  · exact Or.inr (Place.ext (v.adicValuation_valuationSubring_gln0043.symm.trans
       ((Valuation.isEquiv_iff_valuationSubring _ _).mp h)))
   · obtain ⟨w, hw, -⟩ := h
-    exact Or.inl ⟨w, Place.ext (v.adicValuation_valuationSubring.symm.trans
+    exact Or.inl ⟨w, Place.ext (v.adicValuation_valuationSubring_gln0043.symm.trans
       ((Valuation.isEquiv_iff_valuationSubring _ _).mp hw))⟩
 
 variable (K)

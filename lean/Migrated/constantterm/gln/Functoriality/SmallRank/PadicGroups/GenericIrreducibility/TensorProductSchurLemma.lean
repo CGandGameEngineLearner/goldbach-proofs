@@ -54,7 +54,7 @@ theorem map_sum {κ : Fin 𝔣.β.r → Type} (s : ∀ i, Finset (κ i)) (A : �
 theorem map_smul' (c : Fin 𝔣.β.r → ℂ) (A : ∀ i, Module.End ℂ (𝔣.δ i).V) (y : 𝔣.Y) :
     PiTensorProduct.map (fun i => c i • A i) y = (∏ i, c i) • PiTensorProduct.map A y := by
   have := (PiTensorProduct.mapMultilinear ℂ (fun i => (𝔣.δ i).V) fun i => (𝔣.δ i).V).map_smul_univ c A
-  simp only [PiTensorProduct.mapMultilinear_apply] at this
+  simp only [PiTensorProduct.mapMultilinear_apply, RingHom.id_apply] at this
   rw [this, LinearMap.smul_apply]
 theorem graph (hA : InAdm 𝔣) (Γ : Submodule ℂ (𝔣.Y × 𝔣.Y))
     (hΓ : ∀ b, ∀ p ∈ Γ, (dl 𝔣 b p.1, dl 𝔣 b p.2) ∈ Γ) (h0 : ∀ y, ((0 : 𝔣.Y), y) ∈ Γ → y = 0) :

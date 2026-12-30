@@ -1831,7 +1831,7 @@ theorem exists_potentiallyPrincipalSeries_of_twist {K : Fld} [NumberField K] {π
   obtain ⟨X', pv⟩ := exists_principalSeries_of_support hP g
   exact ⟨X', K₁, inferInstance, h₁, hn, A₄, t₁, i₁, u₄, b₄, unlinkedIsobaric_of_isobaricPrincipalSeriesAt pv⟩
 
-set_option maxHeartbeats 1800000 in
+set_option maxHeartbeats 6400000 in
 theorem exists_potentiallyPrincipalSeries_descent (S : da.Sp) (B2 : BaseChangeAndInduction.LocBC2) (hAt : K.At) (hUp : K.Up) (hLo : K.Lo)
     (x : Cx l n c e L M Mt L₂ σ ι e' w D X θ W χ B B' A' ρ ρ' W' θ' χ' w') (hn : 0 < n) (hnc : 0 < n * c) (h : L ≤ Mt)
     (tLM : FieldTower₃ L Mt) {C C' Am : Isob Mt} (uC : AutomorphicTensorProduct.Unit C) (uC' : AutomorphicTensorProduct.Unit C') (uAm : AutomorphicTensorProduct.Unit Am)

@@ -35,7 +35,7 @@ def EisensteinWithArchWhittaker : Prop := ∀ (K : Type) [Field K] [NumberField 
     (∀ v, W' v ∈ Wh (Ich χ u₁ u₂ v) (psi v)⁻¹ ∧ W' v 1 = 1 ∧ Continuous (W' v) ∧
       ∀ u, SymplecticTransfer.UniT u → ∀ g, W' v (u * g) = ((psi v)⁻¹ (SymplecticTransfer.supA u.val) : ℂ) * W' v g) ∧
     ∀ β : Pl K → Fin 1 → ℂ, (∀ᶠ v in cofinite, HeckeM (χ.loc v) (β v)) →
-      ∀ᶠ v in cofinite, SymplecticTransfer.IsCasselmanShalika (psi v)⁻¹ (bt2 v (β v 0) u₁ u₂) (W' v)
+      ∀ᶠ v in cofinite, SymplecticTransfer.IsCasselmanShalika (F := K) (psi v)⁻¹ (bt2 v (β v 0) u₁ u₂) (W' v)
 def InducedLocalFunctionalEquation : Prop := ∀ (K : Type) [Field K] [NumberField K] (N : ℕ) (ρ : Cusp K (Fin N)) (χ : Cusp K (Fin 1))
   (u₁ u₂ : ℂ) (v : Pl K) (P₁ Pd₁ : ℂ[X]) (ε₁ : ℂ → ℂ) (W' : GLv (Fin 2) v → ℂ),
   2 < N → ρ.Unitary → χ.Unitary → |(u₁ - u₂).re| < 1 → HasPairLAndEpsilonFactors (ρ.loc v) (χ.loc v) (psi v) P₁ Pd₁ ε₁ →

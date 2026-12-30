@@ -2083,7 +2083,7 @@ scoped instance isIso_b : IsIso (TA.b f t (Spec.map (CommRingCat.ofHom ψ.toRing
 
 end TransportIso
 
-set_option maxHeartbeats 2200000 in
+set_option maxHeartbeats 9200000 in
 theorem nonempty_schrodingerFrame_of_ringEquiv
     {S : Type} [CommRing S] {A : Scheme.{0}} (f : A ⟶ Spec (CommRingCat.of S)) (L : RelativeGroupLaw S f)
     (𝓛 : A.Modules) {g : ℕ} (δ : Fin g → ℕ) [∀ i, NeZero (δ i)]

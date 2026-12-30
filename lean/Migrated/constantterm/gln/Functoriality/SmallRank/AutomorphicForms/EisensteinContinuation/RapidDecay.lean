@@ -353,7 +353,7 @@ theorem pInv_dsc (hε : IsEps C M ε) {Φ θ : AdelicMetaplecticGroup C M → �
 theorem cT_eq_integral_canonicalLift_mul (S : Setup C M) (j : MaximalParabolicIndex n) {Φ : AdelicMetaplecticGroup C M → ℂ} (h : Gen Φ) (y) :
     cT S j Φ y = ∫ u in S.E j, Φ (κ C M u.1 * y) ∂S.ν j :=
   integral_congr_ae (.of_forall fun u => gen_κ j.2.2 u.2 h y)
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 2000000 in
 theorem rapid_P [m.μ.IsMulRightInvariant] (e2 : E2Siegel F S0) (hε : IsEps C M ε) (S : Setup C M) {h : AdelicMetaplecticGroup C M → ℂ}
     (hh : IsTest f h) {r φ} (hφ : φ ∈ 𝒞 ε f) (hL : MemLp (weightAux S.σ r φ) 2 (m.μ.restrict m.D))
     (ΦC : Rop m.μ h φ ∈ 𝒞 ε f) (ΨG : GenFn C M (cT S ⟨n, S.hn, le_rfl⟩ (Rop m.μ h φ)))

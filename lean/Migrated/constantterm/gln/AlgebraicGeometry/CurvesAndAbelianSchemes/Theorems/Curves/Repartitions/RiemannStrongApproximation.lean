@@ -97,7 +97,7 @@ theorem strongApprox_aux {K F : Type*} [Field K] [Field F] [Algebra K F] [IsCurv
     rw [Finsupp.add_apply, hP v]
     omega
 
-  have hreach' := h.eq_of_ge hD₀le
+  have hreach' := h.eq_of_ge_gln1016 hD₀le
   have hellWP : ell (W + P) = ell W := ell_add_of_forall_eq_ord W hz0 hP
   have hdegWP : Divisor.degree (W + P) = Divisor.degree W := by rw [map_add, hPdeg, add_zero]
   have hreachW : RiemannGenusReachedAt γ W :=

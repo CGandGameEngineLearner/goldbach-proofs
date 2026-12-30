@@ -320,7 +320,7 @@ theorem exists_q2 (hM : StMeas (unitaryDatumH E n)) (c : Fin n) :
     ∃ ν F, IsQ (ΓH E n) (AdelicUnipotentRadical₅ E (wl (m1 c))) ν F := by
   refine (hM.2.2.2.2 (wl (m1 c)) (fun i => ?_) (wl_m1_le_of_wtB_le c)).1
   rcases i with i | i <;> simp [unitaryDatumH, wl]
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 5000000 in
 set_option synthInstance.maxHeartbeats 200000 in
 theorem constantTerm_cuspidal_on_levi (hM : StMeas (unitaryDatumH E n)) (S : Setup π) {ψ : AdelicUnitaryNN E n → ℂ} (cψ : Continuous ψ)
     (hψ : ∀ γ ∈ ΓH E n, ∀ x, ψ (γ * x) = ψ x) {c : Fin n} (hj : (c : ℕ) + 1 ≤ n) {ν1 F1}

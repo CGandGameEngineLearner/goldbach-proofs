@@ -52,7 +52,7 @@ theorem godementSitePoint_cons (X : SmallScheme₂) : (ObjectProperty.ofObj (god
     exact ⟨x, _, godementGeomPoint_pt X x⟩)
 instance godement_etaleSheaf_hasProducts (Λ : Type) [CommRing Λ] (X : SmallScheme₂) : HasProducts.{0} (Sh Λ X) := by
   have : HasLimitsOfSize.{0, 0} (Sheaf X.smallEtaleTopology (ModuleCat.{0} Λ)) := inferInstance
-  exact ⟨fun J => this.has_limits_of_shape (Discrete J)⟩
+  exact fun J => this.has_limits_of_shape (Discrete J)
 variable (Λ) in
 abbrev godementStalk (X : SmallScheme₂) (x : X) : Sh Λ X ⥤ ModuleCat.{0} Λ := (godementSitePoint X x).sheafFiber
 variable (Λ) in

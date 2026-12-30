@@ -1224,7 +1224,7 @@ section Tau
 open WithZero
 
 def τ (a : WithTop ℤ) : WithZero (Multiplicative ℤ) :=
-  WithTop.recTopCoe (motive := fun _ => WithZero (Multiplicative ℤ)) 0 (fun k : ℤ => exp (-k)) a
+  WithTop.recTopCoe (C := fun _ => WithZero (Multiplicative ℤ)) 0 (fun k : ℤ => exp (-k)) a
 
 @[scoped simp] theorem τ_top : τ ⊤ = 0 := rfl
 

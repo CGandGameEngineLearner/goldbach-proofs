@@ -902,7 +902,7 @@ variable {K : Type} [Field K] [NumberField K]
 section
 variable {g : G K 2} (D : AdelicIwasawaDecomposition₄ g)
 theorem AdelicIwasawaDecomposition₄.twistedWhittaker_local_value {μ : ∀ v : Pl K, (Fv K v)ˣ →* ℂˣ} {u₁ u₂ : ℂ} {W0 : ∀ v : Pl K, AutomorphicComparison.GLv (Fin 2) v → ℂ}
-    (hCS : ∀ v, SymplecticTransfer.IsCasselmanShalika (ps0 v)⁻¹ (fun a => (qv v : ℂ) ^ (-(![u₁, u₂] a))) (W0 v)) (v : Pl K) :
+    (hCS : ∀ v, SymplecticTransfer.IsCasselmanShalika (F := K) (ps0 v)⁻¹ (fun a => (qv v : ℂ) ^ (-(![u₁, u₂] a))) (W0 v)) (v : Pl K) :
     TwistedWhittaker (μ v) (W0 v) (cp v g.2) = (μ v (evU v (Matrix.GeneralLinearGroup.det g.2)) : ℂ) *
       ((psi v (ev v (-(D.FiniteUnipotentPart.val 0 1))) : ℂ) * ShintaniLocalFactor D.b u₁ u₂ v) := by
   have c1 : cj v (cp v g.2) = cp v D.X * SymplecticTransfer.tμ 2 v (D.b v) * cp v D.κ := by
@@ -922,7 +922,7 @@ end
 section
 variable (h : Hecke K) {e : ℕ} {u₁ u₂ : ℂ} {w : ArchimedeanGL₃ K 2 → ℂ} (hw : IsArchWhittakerOfType e u₁ u₂ w) (hSg : SgnInf h.cusp fun _ => e)
   {W0 : ∀ v : Pl K, AutomorphicComparison.GLv (Fin 2) v → ℂ}
-  (hCS : ∀ v, SymplecticTransfer.IsCasselmanShalika (ps0 v)⁻¹ (fun a => (qv v : ℂ) ^ (-(![u₁, u₂] a))) (W0 v))
+  (hCS : ∀ v, SymplecticTransfer.IsCasselmanShalika (F := K) (ps0 v)⁻¹ (fun a => (qv v : ℂ) ^ (-(![u₁, u₂] a))) (W0 v))
   {s c : ℂ} (hs : s = (1 + u₁ - u₂) / 2) (hc : c = (u₁ + u₂) / 2) {C : ℂ}
   (hW : ∀ y : IdeleGroup₃ K, PartialWhittakerCoefficient (χb K false) 1 (EisensteinContinuation₄ (PΦ (φD δ) (φD 1)) (Hecke.one K) s) (dg y) = C * ContinuedWhittakerFunction y s)
 include hw hSg hCS hs hc hW

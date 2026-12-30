@@ -158,7 +158,7 @@ noncomputable def cxMap {F G : OModulePresheaf π} (φ : AffHom F G) (K : V.Orde
     cx F K ⟶ cx G K :=
   CochainComplex.ofHom (fun i => ModuleCat.ofHom (φ.cochainMap K i)) (fun i => ModuleCat.hom_ext (by
     simp only [ModuleCat.hom_comp, cechComplex_d_hom]
-    exact (φ.cochainMap_comp_d K i)))
+    exact (φ.cochainMap_comp_d K i).symm))
 
 theorem cxMap_f_hom {F G : OModulePresheaf π} (φ : AffHom F G) (K : V.OrderedAffineCover) (i : ℕ) :
     ((cxMap φ K).f i).hom = φ.cochainMap K i := rfl

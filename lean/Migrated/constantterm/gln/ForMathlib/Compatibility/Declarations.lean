@@ -641,7 +641,7 @@ set_option linter.unusedVariables false in
 @[expose, reducible, nolint unusedArguments] noncomputable def seminormFromConst {R : Type*}
     [CommRing R] {c : R} {f : RingSeminorm R} (hf1 : f 1 ≤ 1) (hc : f c ≠ 0) (hpm : IsPowMul f) :
     RingSeminorm R :=
-  _root_.seminormFromConst c f
+  _root_.seminormFromConst hc hpm
 
 theorem List.TFAE.out {l : List Prop} (h : List.TFAE l) (n₁ n₂ : Nat) {a b : Prop}
     (h₁ : l[n₁]? = some a := by rfl) (h₂ : l[n₂]? = some b := by rfl) : a ↔ b :=

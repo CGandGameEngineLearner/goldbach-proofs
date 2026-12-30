@@ -1167,7 +1167,7 @@ def kap (E : Type) [Field E] (n n' : ℕ) :
     (Matrix.toLin'.toLinearMap ∘ₗ (Matrix.reindexLinearEquiv E E finProdFinEquiv finProdFinEquiv).toLinearMap)
 theorem kap_L {E : Type} [Field E] {n n' : ℕ} (A : Mat n E) (B : Mat n' E) : kap E n n' (L A) (L B) =
     L (Matrix.reindex finProdFinEquiv finProdFinEquiv (A ⊗ₖ B)) := by
-  simp [kap, L, ← Matrix.toLin'_apply']; rw [LinearMap.toMatrix'_toLin', LinearMap.toMatrix'_toLin']; rfl
+  simp [kap, L, ← Matrix.toLin'_apply']; rfl
 theorem L_surj {E : Type} [Field E] {n : ℕ} (a : End E (Fin n → E)) : ∃ A, L A = a :=
   (Matrix.toLin' (R := E)).surjective a
 theorem parTen : T.ClebschGordanParameter := by

@@ -58,7 +58,7 @@ theorem fderiv_apply_ev_eq_circleIntegral (hU : IsOpen U) (hf : DifferentiableOn
   rw [deriv_slice hU hf hzU i] at key
   rw [key, smul_smul, inv_mul_cancel₀ two_pi_I_ne_zero, one_smul]
 
-set_option maxHeartbeats 1300000 in
+set_option maxHeartbeats 4000000 in
 theorem continuousOn_fderiv_apply_ev (hU : IsOpen U) (hf : DifferentiableOn ℂ f U) (i : Fin n) :
     ContinuousOn (fun z => fderiv ℂ f z (ev n i)) U := by
   intro z₀ hz₀
