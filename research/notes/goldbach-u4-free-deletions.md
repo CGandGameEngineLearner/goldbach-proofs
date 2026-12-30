@@ -4,7 +4,7 @@
 
 **Summary.** The capacity bound holds when every deleted prime has a complement that is prime or belongs to the added set. This covers the proposed revision in #9652. For the current U4 statement, the open part is a uniform estimate on a subset of the deletions that can be restored without creating a pair. All Lean checks reported here are local.
 
-**本次新增**　若删除侧或新增侧的全部补数能由 $O(\log\log N)$ 个位于 $(\log N,32\log N]$ 且不整除 $N$ 的素数覆盖，U4 的目标上界无条件成立。式 (10) 还允许合数除数和分数权重。对于更长的预定表，式 (9) 给出依赖零点假设的精确分界。完整 U4 仍待解决。
+**本次新增**　若删除侧或新增侧的全部补数能由 $O(\log\log N)$ 个位于 $(\log N,32\log N]$ 且不整除 $N$ 的素数覆盖，U4 的目标上界无条件成立。式 (10) 还允许合数除数和分数权重。对于更长的预定表，式 (9) 给出依赖零点假设的分界，式 (11) 说明在式 (8) 的构造中，放宽覆盖要求能节约的成本至多相差常数因子。完整 U4 仍待解决。
 
 ## 两个版本的差别
 
@@ -650,15 +650,31 @@ $$
 
 **为什么是 $\varphi(d)$？** 对补数能被 $d$ 整除的核心元素 $n$，令 $u=(N-n)/d$。让同余类筛的平移参数 $x$ 遍历模 $d$ 的全部剩余类，共有 $\varphi(d)$ 个使 $\gcd(x+u,d)=1$。这些平移在整除 $d$ 的筛素数处都能通过检验，在其他筛素数处保留 $n$ 原来的剩余类。平移不改变周期平均值。`AveragedRow.progression` 因此能一并处理与 $d$ 有公因子的商。`FractionalCover.transfer` 再用全部模数的误差和控制删除侧，用模 $1$ 的误差控制核心外的新增元素。每侧只计一次总误差。
 
+### 用合数除数只覆盖一半，能省多少？
+
+式 (10) 允许在看到一组替换之后再选权重，甚至允许放弃部分元素。对式 (8) 的构造，这种灵活性能否把成本降低一个数量级？下列两个估计给出相同的量级。
+
+**上界。** 对任意合法表 $P$，取 $w_d=\mathbf 1_{d\in P}$。充分大时整张表都在 $[1,X]$ 内，且每个 $p\in P$ 满足 $\varphi(p)=p-1\ge L/2$。因此 $LW\le2m$，原来被表覆盖的每个元素都计满。见 `CoverCost.prime_cover_cost`。
+
+**下界。** 设 $N$ 是充分大的偶数，$R(N)=0$ 且 $\mathcal Z_0(N)$ 不成立。对每张 $1\le m\le\ell^2$ 的合法表，可以选择一组满足式 (8) 的替换，使得对式 (10) 允许的**任意**权重，只要 $M_w(D)\ge |D|/2$ 或 $M_w(A)\ge |A|/2$，就有
+
+$$
+LW\ \ge\ \frac{m}{2^{41} c(279)}. \tag{11}
+$$
+
+事实上，式 (8) 的下界给出 $mG/2^{35}\le\max\{M_w(D),M_w(A)\}$。充分大时 $4N/L^4\le mG/2^{36}$，将它从式 (10) 扣除即得式 (11)。`CoverCost.half_cover_cost` 把可能出现的零点保留为二择一的第一项。这里没有假定现实中存在任意大的此类偶数。
+
+因此在该构造上，即使只要求一侧的总计分达到该侧元素数的一半，成本仍与用整张表覆盖两侧同阶。若在这些条件下 $m/\ell$ 趋于无穷，改用小合数除数与分数权重也不能使 $LW=O(\ell)$。这项限制针对式 (10) 的覆盖方法。它不能排除其他上界方法，也不提供 U4 的反例。
+
 **仍缺哪一步？** 还没有证明任意合格替换都有满足上述成本限制的覆盖，或能用别的方法把未计入的余量统一压到 $O_C(F)$。式 (9) 给出受限情形的条件等价关系，无法直接补上这一步。
 
 ## 检查范围与版本
 
 本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。这里没有平台核验回执，也没有给出强哥德巴赫猜想的证明。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译三十二份本地文件，核对 955 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
-- 零点相关结果依赖官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 315 个上游模块。此前已从源码编译这些依赖，本次逐份核对源码摘要后复用上游编译产物。上游内部的声明不计入本地 955 条。
-- 新增九个模块也通过了 `leanchecker` 回放。另用整数和有理数检查 12,288 组平移、100,234 组表长参数和 1,240 组重叠计数。有限算例只用于核对公式。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译三十三份本地文件，核对 959 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 零点相关结果依赖官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 315 个上游模块。此前已从源码编译这些依赖，本次逐份核对源码摘要后复用上游编译产物。上游内部的声明不计入本地 959 条。
+- 新增十个模块也通过了 `leanchecker` 回放。另用整数和有理数检查 12,288 组平移、100,234 组表长参数和 1,240 组重叠计数。有限算例只用于核对公式。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -697,4 +713,5 @@ $$
 | `GoldbachThreshold.lean` | `80c897fdba4148e0f2a985c566c10075d842d72cc8fa788fa55c17bbca7eda3b` |
 | `GoldbachTranslate.lean` | `1e96e6fb314dfa8bf6686080878a469a58d33bc80cf6b52ab6390f27d3125b11` |
 | `GoldbachFamily.lean` | `400c807fdcd11b7fab3276d743dc43b0bf42fba708743e8f2b646f1d5aec4701` |
+| `GoldbachThresholdCheck.lean` | `8b5eee03ec97c65cead4ff11fab3fc1d0e59ef9d4704ca665a4e7469591e9496` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
