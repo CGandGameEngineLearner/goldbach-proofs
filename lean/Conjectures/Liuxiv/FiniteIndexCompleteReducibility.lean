@@ -178,12 +178,11 @@ theorem ker_isSubgroupInvariant_and_isCompl_of_proj (ρ : G →* Module.End k V)
 
 /-- Existence of a `G`-equivariant projection onto `W` and a `G`-invariant complement
 `LinearMap.ker P` from an `N`-equivariant projection `p`, whenever `(N.index : k) ≠ 0`. -/
-theorem exists_equivariant_proj_of_normal_proj (ρ : G →* Module.End k V) (N : Subgroup G)
-    [N.Normal] [Finite (G ⧸ N)] {W : Submodule k V}
-    (hW : IsSubgroupInvariant ρ ⊤ W) {p : V →ₗ[k] V}
+theorem exists_equivariant_proj_and_compl_of_normal_proj (ρ : G →* Module.End k V) (N : Subgroup G)
+    [N.Normal] [Finite (G ⧸ N)] (hchar : (N.index : k) ≠ 0)
+    (W : Submodule k V) (hW : IsSubgroupInvariant ρ ⊤ W) (p : V →ₗ[k] V)
     (hp_mem : ∀ x : V, p x ∈ W) (hp_fix : ∀ x ∈ W, p x = x)
-    (hp_eq : ∀ h ∈ N, ∀ x : V, p (ρ h x) = ρ h (p x))
-    (hchar : (N.index : k) ≠ 0) :
+    (hp_N : ∀ h ∈ N, ∀ x : V, p (ρ h x) = ρ h (p x)) :
     ∃ P : V →ₗ[k] V,
       (∀ x : V, P x ∈ W) ∧
       (∀ x ∈ W, P x = x) ∧
@@ -193,9 +192,24 @@ theorem exists_equivariant_proj_of_normal_proj (ρ : G →* Module.End k V) (N :
   let P : V →ₗ[k] V := avgProj ρ N p
   have hP_mem : ∀ x : V, P x ∈ W := avgProj_mem ρ N hW hp_mem
   have hP_fix : ∀ x ∈ W, P x = x := fun x hx => avgProj_apply_of_mem ρ N hW hp_fix hchar hx
-  have hP_eq : ∀ g : G, ∀ x : V, P (ρ g x) = ρ g (P x) := avgProj_equivariant ρ N hp_eq
+  have hP_eq : ∀ g : G, ∀ x : V, P (ρ g x) = ρ g (P x) := avgProj_equivariant ρ N hp_N
   have hker := ker_isSubgroupInvariant_and_isCompl_of_proj ρ P hP_mem hP_fix hP_eq
   exact ⟨P, hP_mem, hP_fix, hP_eq, hker.1, hker.2⟩
+
+/-- Existence of a `G`-equivariant projection onto `W` from an `N`-equivariant projection `p`,
+whenever `(N.index : k) ≠ 0` (matching the approved specification of `T000043`). -/
+theorem exists_equivariant_proj_of_normal_proj (ρ : G →* Module.End k V) (N : Subgroup G)
+    [N.Normal] [Finite (G ⧸ N)] (hchar : (N.index : k) ≠ 0)
+    (W : Submodule k V) (hW : IsSubgroupInvariant ρ ⊤ W) (p : V →ₗ[k] V)
+    (hp_mem : ∀ x : V, p x ∈ W) (hp_fix : ∀ x ∈ W, p x = x)
+    (hp_N : ∀ h ∈ N, ∀ x : V, p (ρ h x) = ρ h (p x)) :
+    ∃ P : V →ₗ[k] V,
+      (∀ x : V, P x ∈ W) ∧
+      (∀ x ∈ W, P x = x) ∧
+      (∀ g : G, ∀ x : V, P (ρ g x) = ρ g (P x)) := by
+  rcases exists_equivariant_proj_and_compl_of_normal_proj ρ N hchar W hW p hp_mem hp_fix hp_N with
+    ⟨P, hP_mem, hP_fix, hP_eq, _, _⟩
+  exact ⟨P, hP_mem, hP_fix, hP_eq⟩
 
 end ProjectionAveraging
 
@@ -236,11 +250,10 @@ given a `G`-equivariant map `π : V →ₗ[k] U` and an `N`-equivariant right in
 if `(N.index : k) ≠ 0`, then there exists a `G`-equivariant right inverse `sG : U →ₗ[k] V`. -/
 theorem exists_equivariant_section_of_normal_section
     (ρ : G →* Module.End k V) (ρU : G →* Module.End k U)
-    (N : Subgroup G) [N.Normal] [Finite (G ⧸ N)]
-    (π : V →ₗ[k] U) (hπ_eq : ∀ g : G, ∀ x : V, π (ρ g x) = ρU g (π x))
-    (s : U →ₗ[k] V) (hπs : π.comp s = LinearMap.id)
-    (hs_eq : ∀ h ∈ N, ∀ u : U, s (ρU h u) = ρ h (s u))
-    (hchar : (N.index : k) ≠ 0) :
+    (N : Subgroup G) [N.Normal] [Finite (G ⧸ N)] (hchar : (N.index : k) ≠ 0)
+    (π : V →ₗ[k] U) (hπ : ∀ g : G, ∀ x : V, π (ρ g x) = ρU g (π x))
+    (s : U →ₗ[k] V) (hsec : π.comp s = LinearMap.id)
+    (hs_N : ∀ h ∈ N, ∀ u : U, s (ρU h u) = ρ h (s u)) :
     ∃ sG : U →ₗ[k] V,
       π.comp sG = LinearMap.id ∧
       ∀ g : G, ∀ u : U, sG (ρU g u) = ρ g (sG u) := by
@@ -250,9 +263,9 @@ theorem exists_equivariant_section_of_normal_section
     simp only [LinearMap.comp_apply, LinearMap.id_apply]
     rw [avgSection_apply, map_smul, map_sum]
     have hterm : ∀ q : G ⧸ N, π (ρ q.out (s (ρU q.out⁻¹ u))) = u := fun q => by
-      have hsec : π (s (ρU q.out⁻¹ u)) = ρU q.out⁻¹ u :=
-        congrArg (fun f : U →ₗ[k] U => f (ρU q.out⁻¹ u)) hπs
-      rw [hπ_eq, hsec, rep_mul_inv_apply]
+      have hsec' : π (s (ρU q.out⁻¹ u)) = ρU q.out⁻¹ u :=
+        congrArg (fun f : U →ₗ[k] U => f (ρU q.out⁻¹ u)) hsec
+      rw [hπ, hsec', rep_mul_inv_apply]
     simp_rw [hterm, Finset.sum_const, Finset.card_univ]
     have hcard : Fintype.card (G ⧸ N) = N.index := by
       rw [← Nat.card_eq_fintype_card, Subgroup.index_eq_card]
@@ -267,7 +280,7 @@ theorem exists_equivariant_section_of_normal_section
           QuotientGroup.mk (s := N) ((QuotientGroup.mk g * q).out) := by
         rw [QuotientGroup.mk_mul, QuotientGroup.out_eq', QuotientGroup.out_eq']
       exact QuotientGroup.eq.mp hmk
-    have hstep := conj_section_eq_of_rel ρ ρU N s hs_eq hrel (ρU g u)
+    have hstep := conj_section_eq_of_rel ρ ρU N s hs_N hrel (ρU g u)
     rw [mul_inv_rev, rep_mul_apply, rep_mul_apply, rep_inv_mul_apply] at hstep
     exact hstep
 
@@ -314,7 +327,7 @@ theorem completelyReducible_of_normal (ρ : G →* Module.End k V) (N : Subgroup
     have h2 : ρ h (x - p x) ∈ W' := hW'N h hh (x - p x) hsub_mem
     conv_lhs => rw [hdecomp]
     rw [map_add, map_add, hp_fix _ h1, hp_ker _ h2, add_zero]
-  rcases exists_equivariant_proj_of_normal_proj ρ N hW hp_mem hp_fix hp_eq hchar with
+  rcases exists_equivariant_proj_and_compl_of_normal_proj ρ N hchar W hW p hp_mem hp_fix hp_eq with
     ⟨P, _, _, _, hker_inv, hker_compl⟩
   exact ⟨LinearMap.ker P, hker_inv, hker_compl⟩
 
