@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "8d2415afc2a7edf895629d271def875f2a7e958c",
+  "request_id": "matrix-one-prime-bounded-factors-20261221",
+  "parent": {
+    "id": "L-goldbach-agf-mat-pos-two-by-two-interior-prime-det-conjecture",
+    "statement_sha256": "ab5d1b76a103988a0cfece39b0ab39518ba5f37217eb0d746250ea50dddd2a61"
+  },
+  "motivation": {
+    "zh": "分离正矩阵分拆中的两个素性要求，先对每一个输入保住其中一块的素性，并给另一块统一的计重素因子上界。",
+    "en": "Isolate one primality requirement for every input while bounding the number of prime factors of the other determinant uniformly."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-mat-pos-one-prime-bounded-factors",
+      "statement": "∃ K : ℕ, ∀ A : Matrix (Fin 2) (Fin 2) ℤ,\n  5 ≤ A 0 0 → 3 ≤ A 0 1 → 3 ≤ A 1 0 → 5 ≤ A 1 1 → 8 ≤ A.det →\n  ∃ X Y : Matrix (Fin 2) (Fin 2) ℤ,\n    (∀ i j, 1 ≤ X i j) ∧ (∀ i j, 1 ≤ Y i j) ∧ X + Y = A ∧\n    0 < X.det ∧ X.det.natAbs.Prime ∧ 1 < Y.det ∧\n    Y.det.natAbs.primeFactorsList.length ≤ K",
+      "plain_statement": {
+        "zh": "存在统一的自然数 K，使每个对角元至少为 5、非对角元至少为 3 且行列式至少为 8 的二阶整数矩阵 A 都能写成 X+Y。X、Y 的各项均为正整数，det X 是正素数，det Y 大于 1 且至多有 K 个素因子，按重数计。",
+        "en": "There is a single natural number K such that every two-by-two integer matrix A with diagonal entries at least 5, off-diagonal entries at least 3 and determinant at least 8 admits A = X + Y with all entries of X and Y positive integers. The determinant of X is a positive prime and the determinant of Y exceeds 1 and has at most K prime factors counted with multiplicity."
+      },
+      "brief": {
+        "zh": "K 在 A 之前量化，不能依赖矩阵或行列式。要求 det Y 大于 1 排除单位。若能把 K 降至 1，就得到原猜想的内部全称断言。边界反例另论。",
+        "en": "The quantifier for K precedes A, so the bound is independent of the matrix and its determinant. The strict lower bound on det Y excludes units. Taking K = 1 would recover the universal interior assertion. The boundary counterexample is separate."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-agf-mat-pos-two-by-two-interior-prime-det-conjecture",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "matrix-prime-and-almost-prime"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-mat-pos-one-prime-bounded-factors"
+      ],
+      "output": "L-goldbach-agf-mat-pos-two-by-two-interior-prime-det-conjecture",
+      "explanation": {
+        "zh": "原题还要求第二个行列式为素数，并包含独立的边界断言。这个上界本身不能推出原题。",
+        "en": "The original conjecture also requires primality of the second determinant and a separate boundary assertion. The bound alone does not imply either."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "只新增一个可独立核验的命题。保留原题与全部假设，后续可研究更小的上界。",
+    "en": "Add one independently checkable statement. Preserve the original task and its hypotheses. Smaller uniform bounds are a possible next step."
+  }
+}
