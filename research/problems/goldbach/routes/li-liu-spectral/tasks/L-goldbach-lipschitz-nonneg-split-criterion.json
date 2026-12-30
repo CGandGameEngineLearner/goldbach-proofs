@@ -1,0 +1,23 @@
+{
+  "id": "L-goldbach-lipschitz-nonneg-split-criterion",
+  "statement": "∀ a b c d k : ℤ,\n  a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 = 2 * k + 1 →\n  (∀ u : ℤ × ℤ × ℤ × ℤ,\n    (0 ≤ u.1 ∧ 0 ≤ u.2.1 ∧ 0 ≤ u.2.2.1 ∧ 0 ≤ u.2.2.2) →\n    (u.1 ≤ a ∧ u.2.1 ≤ b ∧ u.2.2.1 ≤ c ∧ u.2.2.2 ≤ d) →\n    u.1 ^ 2 + u.2.1 ^ 2 + u.2.2.1 ^ 2 + u.2.2.2 ^ 2 = 2 →\n    ¬ (((a - u.1) ^ 2 + (b - u.2.1) ^ 2 + (c - u.2.2.1) ^ 2 + (d - u.2.2.2) ^ 2 : ℤ)).natAbs.Prime) →\n  ∀ p q : Quaternion ℤ, p + q = ⟨a, b, c, d⟩ →\n    (0 ≤ p.re ∧ 0 ≤ p.imI ∧ 0 ≤ p.imJ ∧ 0 ≤ p.imK ∧\n     0 ≤ q.re ∧ 0 ≤ q.imI ∧ 0 ≤ q.imJ ∧ 0 ≤ q.imK) →\n    ¬ ((p.normSq).natAbs.Prime ∧ (q.normSq).natAbs.Prime)",
+  "plain_statement": {
+    "zh": "奇范数四元数 w 的非负素范数分裂存在充要判据：若对每个坐标非负、平方和为 2 且逐坐标不超过 w 的候选 u，w-u 的平方和都不是素数，则 w 不存在非负素范数分裂。本任务给出该判据在 Lipschitz/Hurwitz 整坐标四元数上的自足形式。",
+    "en": "A necessary-and-sufficient criterion for a nonnegative prime-norm split of an odd-norm quaternion w: if for every candidate u with nonnegative coordinates, squared norm 2 and u componentwise at most w, the squared norm of w-u is not prime, then w admits no nonnegative prime-norm split. This task gives a self-contained form of that criterion for Lipschitz/Hurwitz integer-coordinate quaternions."
+  },
+  "brief": {
+    "zh": "设 p + q = w 且两者的范数平方皆素、坐标皆非负，则 normSq(p) + normSq(q) = normSq(w) - 2 内积 为奇数，故其一为 2。该者坐标非负、平方和为 2 且逐坐标不超过 w，于是题面假设给出另一半的范数平方非素，与其为素矛盾。反向由取 p = u、q = w-u 立得，故判据是充要的。题面只依赖 Mathlib 的四元数与素数常量，判定由 Lean 内核承担；它由 Lipschitz/Hurwitz 反例族（父题 L-goldbach-lipschitz-goldbach-counterexample）的判据改写为自足形式。同族已证题 L-goldbach-li-liu-spectral-zero-free-factor 提供四元数算术的既有语境。",
+    "en": "If p + q = w with both squared norms prime and all coordinates nonnegative, then normSq(p) + normSq(q) = normSq(w) - 2 times the pairing is odd, so one of them is 2. That one has nonnegative coordinates, squared norm 2 and is componentwise at most w, so the hypothesis makes the other squared norm nonprime, contradicting its primality. The converse is immediate by taking p = u and q = w - u, so the criterion is an equivalence. The statement depends only on Mathlib quaternion and prime constants; it rewrites the criterion of the Lipschitz/Hurwitz counterexample family (parent L-goldbach-lipschitz-goldbach-counterexample) into a self-contained form. The proved sibling L-goldbach-li-liu-spectral-zero-free-factor supplies the existing quaternion-arithmetic context."
+  },
+  "program": "foundation",
+  "imports": [
+    "Conjectures.Goldbach.LiLiuSpectralZeroFreeFactor"
+  ],
+  "parallel": true,
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-lipschitz-goldbach-counterexample",
+  "track": "li-liu-spectral",
+  "role": "lemma",
+  "depends_on": [
+    "L-goldbach-li-liu-spectral-zero-free-factor"
+  ]
+}
