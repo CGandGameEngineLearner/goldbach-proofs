@@ -1,0 +1,5 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.ModuliSpaces.PELDatum.Form
+import Functoriality.SmallRank.ModuliSpaces.PELDatum.UnitAction
+theorem UnitaryShimuraModels.divisionAlgebraDatumExists_holds : UnitaryShimuraModels.DivisionAlgebraDatumExists :=
+  UnitaryShimuraModels.divisionAlgebraDatumExists_of_properties (UnitaryShimuraModels.pelDatumProperty_of_gFullP UnitaryShimuraModels.PELDatumExistence.gFullP_holds) UnitaryShimuraModels.PELDatumExistence.divisionPlaceProperty_holds UnitaryShimuraModels.PELDatumExistence.localDatumProperty_holds

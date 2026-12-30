@@ -1,0 +1,6 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.LieTheory.UnitaryCohomology.Nonvanishing
+import Functoriality.SmallRank.LieTheory.UnitaryCohomology.HighestWeights
+namespace UnitaryBaseChange
+theorem existsInvariantCochain_holds : ExistsInvariantCochain := UnitaryModuleCohomology.existsInvariantCochain_of_cochainModule CoefficientHighestWeights.cochainCoefficientsUnitaryModule_holds CoefficientHighestWeights.cochainCoefficientsTopVector_holds
+end UnitaryBaseChange

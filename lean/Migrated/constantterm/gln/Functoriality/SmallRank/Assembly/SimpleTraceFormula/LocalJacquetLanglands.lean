@@ -1,0 +1,9 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.Assembly.SimpleTraceFormula.JacquetLanglandsReductions
+import Functoriality.SmallRank.TraceFormula.JacquetLanglands.OrbitalIntegralComparison
+import Functoriality.SmallRank.ClassFieldTheory.BrauerGroup.AlbertBrauerHasseNoether
+namespace SimpleTraceFormula
+theorem jacquetLanglandsGeometricSidesEqual_holds : JacquetLanglandsGeometricSidesEqual := jacquetLanglands_geometric_sides soft AP_holds div albert_brauer_hasse_noether divisionIdeleGroupProperties_holds emb
+theorem jacquetLanglandsComponentIdentity_of_smo (h : AutomorphicRepresentationsGL.StrongMultiplicityOne₃) : JacquetLanglandsComponentIdentity := jacquetLanglandsComponentIdentity_of h jacquetLanglandsGeometricSidesEqual_holds
+theorem localJacquetLanglandsTransfer_of (h : BaseChangeAndInduction.UnitaryIsobaricStrongMultiplicityOne) (gl : BaseChangeAndInduction.Glob) : LocalJacquetLanglandsTransfer := localJacquetLanglandsTransfer_of' (strongMultiplicityOne_of_isobaric₄ h gl) jacquetLanglandsGeometricSidesEqual_holds
+end SimpleTraceFormula

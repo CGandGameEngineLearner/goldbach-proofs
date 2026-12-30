@@ -1,0 +1,9 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.PadicGroups.SphericalCriterion.Conditional
+import Functoriality.SmallRank.PadicGroups.UnitaryIwahori.CosetCount
+import Functoriality.SmallRank.PadicGroups.UnitaryIwahori.PrincipalSeriesEmbedding
+namespace UnitaryBaseChange.SphericalIntertwinerFunctionals
+theorem c1' : C1 := c1 UnitaryBaseChange.UnitaryIwahoriSubgroup.iwahoriOperatorEigenvalues_holds UnitaryBaseChange.UnitaryIwahoriSubgroup.iwahoriSemigroupProperties_holds
+theorem c2' : C2 := c2 UnitaryBaseChange.UnitaryIwahoriSubgroup.iwahoriOperatorEigenvalues_holds UnitaryBaseChange.UnitaryIwahoriSubgroup.iwahoriSemigroupProperties_holds
+theorem unitarySphericalHecke_of_satakeConjugacyReduction (a : SatakeConjugacyReduction) (m : InertHeckeMultiplicativity) : UnitaryBaseChange.UnitarySphericalHeckeStatement := UnitaryBaseChange.SphericalCriterionAssembly.of_asm a UnitaryBaseChange.UnitaryIwahoriSubgroup.iwahoriOperatorEigenvalues_holds UnitaryBaseChange.UnitaryIwahoriSubgroup.iwahoriSemigroupProperties_holds UnitaryBaseChange.UnitaryIwahoriSubgroup.intertwinerFunctionals_thirdCondition_holds c1' c2' m
+end UnitaryBaseChange.SphericalIntertwinerFunctionals

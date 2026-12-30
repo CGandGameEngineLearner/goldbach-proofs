@@ -1,0 +1,11 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.TraceFormula.UnitaryDescent.ConditionalDescent
+import Functoriality.SmallRank.TraceFormula.EigenspaceSeparation.PrincipalSeries
+import Functoriality.SmallRank.HeckeAlgebras.Projectors.ActionOnIrreducibles
+import Functoriality.SmallRank.AutomorphicForms.UnitaryDescent.IwahoriLevel
+import Functoriality.SmallRank.AutomorphicForms.UnitaryDescent.Isolation
+import Functoriality.SmallRank.TraceFormula.UnitaryDescent.IsotypicTrace
+import Functoriality.SmallRank.TraceFormula.UnitaryDescent.SmallLevels
+namespace UnitaryBaseChange
+theorem abstract_descent : AbstractDescentMultiplicity := UnitaryDescentAscent.down_of UnitaryDescentAscent.core proj UnitaryDescentAscent.lev' UnitaryDescentAscent.iso' (UnitaryDescentAscent.descentFirstClause_of UnitaryDescentAscent.smallLevelFixedVectors_holds (UnitaryDescentAscent.fixedVectors_first_clauses UnitaryDescentAscent.gi) UnitaryDescentAscent.iwahoriTraceNonvanishing_holds)
+end UnitaryBaseChange
