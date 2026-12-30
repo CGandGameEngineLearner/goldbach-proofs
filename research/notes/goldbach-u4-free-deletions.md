@@ -195,11 +195,52 @@ $$
 
 `ProfileReduction.exact_graph` 验证，对任意固定的 $k\ge1$，现行 U4 等价于以下尚未证明的估计。对每个固定 $C\ge0$，所有充分大的偶数、所有合格替换、所有满足上述整族条件的双射和指定子集，以及所有满足上述包含关系、规模下界和度数下界的 $U',W'$，都有 $|U'|\ll_{C,k} F(N)$。目前的下界只限制大规模替换必须具有的结构，仍未得到这个上界。
 
+## 两侧补数的除数能否集中在少数区间？
+
+仍取上面的 $X,y,z$。和 $s_y$ 一样，$s_z(x)$ 也按重数计入所有不超过 $z$ 的素因子。下面两个估计都适用于整组 $D\cup A$，区间位置可以在看过替换后选取。
+
+**较高截断点 $z$。** 取实数 $b\ge0$ 和正整数 $H$。定义 $Z_b(H)$ 为所有满足下列条件的 $n\in D\cup A$ 构成的集合。存在正整数 $m,u$ 使
+
+$$
+N-n=mu,\qquad H\le m\le \min\{HL^b,X\},\qquad
+p\nmid u\ \text{对每个素数 }p\le z.
+$$
+
+允许 $u=1$。若有多个 $m$ 可选，每个 $n$ 只计一次。`SliceWindow.estimate` 给出一致上界
+
+$$
+|Z_b(H)|\ll_C (1+b)F(N).
+$$
+
+特别地，若 $s_z(N-n)$ 本身落在上述区间，就可以取它为 $m$。还允许 $m$ 含有大于 $z$ 的素因子，所以即使 $s_z(N-n)<H$，也可能计入 $Z_b(H)$。这里对小素因子的种数和重数都没有单独的限制。
+
+**较低截断点 $y$。** 对每个满足 $H\ge L$ 的整数 $H$，定义
+
+$$
+Y(H)=\{n\in D\cup A\mid H\le s_y(N-n)\le 2H\}.
+$$
+
+`ClassInterval.deleted` 和 `ClassInterval.added` 给出 $|Y(H)|\ll_C F(N)$。这里没有 $X$ 的上限，但要求区间起点至少为 $L$。
+
+因此，若固定数量的上述区间合起来覆盖至少固定正比例的删除或新增元素，并且 $b$ 有固定上界，就能对这类替换得到目标量级。此时隐常数还依赖于区间数、覆盖比例和 $b$ 的上界。一般情形还可能分散在越来越多的区间中，或有 $s_z(N-n)>X$ 的补数。
+
+### 先固定配对，再选取区间
+
+固定 $C\ge0$、整数 $k\ge1$、整数 $r\ge0$ 和实数 $b\ge0$。允许任选两组正整数起点 $I_Z,I_Y$，各至多 $r$ 个，且 $I_Y$ 中的每个起点至少为 $L$。从图的两侧删去
+
+$$
+Z_b(1)\ \cup\ \bigcup_{H\in I_Z}Z_b(H)\ \cup\ \bigcup_{H\in I_Y}Y(H).
+$$
+
+`SliceReduction.dichotomy` 给出常数 $B_{C,k,r,b}>0$。若充分大的偶数 $N$ 有合格替换满足 $|D|>B_{C,k,r,b}F(N)$，则可以**先固定**上节整族双射和指定子集。随后无论怎样选取这两组起点，剩余顶点中总能找到满足上节条件的 $U',W'$。两侧仍各有至少 $|D|/4$ 个顶点，最小度仍至少为 $X/4$。这两个子集允许随起点改变。
+
+**还差的上界。** `SliceReduction.exact_intervals` 验证，对每组固定的 $k,r,b$，现行 U4 等价于以下未决命题。对每个 $C\ge0$、所有充分大的偶数和所有合格替换，给定任意满足上节条件的整族配对，总能选择两组允许的起点，使删点后**所有**满足上节条件的 $U',W'$ 都有 $|U'|\ll_{C,k,r,b}F(N)$。目前尚未证明这样的起点总能选到。
+
 ## 检查范围与版本
 
 本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。这里没有平台核验回执，也没有给出强哥德巴赫猜想的证明。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译五份文件，核对 379 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译六份文件，核对 474 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -211,4 +252,5 @@ $$
 | `GoldbachFree.lean` | `a73649a5e5a2e50570bdba3188ae004e58ee083ab9110e9955abb1e18028dc67` |
 | `GoldbachWindow.lean` | `9c3c1d5ce864e1868580b7b5d97ec01b48a1b43feefec3ac085b20f064cca57d` |
 | `GoldbachProfile.lean` | `1791b68f53ce522e838414ffdfbe13cf27b6065baf8ffcffc298efb75df66734` |
+| `GoldbachSlices.lean` | `0cfa295a77eac795823c3909acdf480c5748129d9a4e7f536ef853f17a630ea9` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
