@@ -4,7 +4,7 @@
 
 **Summary.** The capacity bound holds when every deleted prime has a complement that is prime or belongs to the added set. This covers the proposed revision in #9652. For the current U4 statement, the open part is a uniform estimate on a subset of the deletions that can be restored without creating a pair. All Lean checks reported here are local.
 
-**第十二版新增**　[双侧除数表](#两侧分别用不同的除数表能否合并上界)给出无条件上界，并把没有覆盖的部分单独计数，见式 (19) 至 (21)。在式 (6) 的零点假设下，[受限等价式](#检验指数可以随目标一起变化)的检验指数可以随目标趋于 0，固定模数且与它互素时可以直接取 0，见式 (22) 和 (26)。现行 U4 和强哥德巴赫猜想均未解决。
+**第十三版新增**　[两侧部分覆盖](#各覆盖一半离容量上界还有多远)给出无条件上界和受限问题的分界。两张合法素数表的长度之积至多为 $\log N$、至多共用三项时，两侧各覆盖 $1/2+b/\log\log N$ 就够了，$b>0$ 固定。[每对只删一个端点](#每对只删一个端点表示数能推到哪里)给出有条件的表示数下界。见式 (28) 至 (35)。现行 U4 与强哥德巴赫猜想均未解决。
 
 ## 两个版本的差别
 
@@ -953,15 +953,155 @@ $$
 
 否则可选一个足够小且不整除 $N$ 的素数代入式 (25)。`ExactRoot.small` 保留了该素数对应的零点分支，`ExactRoot.primorial` 在零点假设下给出整除结论。式 (27) 没有排除所有可能的例外。
 
-**现行 U4 还缺什么？** 对任意固定 $C\ge0$ 的全部合格替换，必须统一控制 $|D|$。式 (21) 把一部分工作化为寻找除数表并估计两个漏项。它对没有命中表中素数的可恢复删除不给出节省。式 (22) 和式 (26) 证明了等价关系，未证明左侧的容量上界。上述结果没有给出完整 U4、零点假设、渐近哥德巴赫或强哥德巴赫的证明。
+## 各覆盖一半，离容量上界还有多远？
+
+下面先证明两侧部分覆盖的无条件上界，再讨论这个上界的适用范围。记 $n=|D|=|A|$，$G=N\ell/L^3$，$F=\ell G$。沿用式 (7) 的合法素数表，每个表项都是 $(L,32L]$ 内不整除 $N$ 的素数。记
+
+$$
+h_P(S)=|\{s\in S:\exists p\in P,\ p\mid N-s\}|.
+$$
+
+例如 $N-s$ 同时被表内三个素数整除，$s$ 对 $h_P(S)$ 的贡献仍为 1。表可以根据替换来选。
+
+### 两侧覆盖数的和
+
+**无条件。** 对每个固定 $C\ge 0$，所有充分大的偶数上的全部合格替换满足
+
+$$
+\begin{aligned}
+|P|\,|Q|&\le K L,\quad |P\cap Q|\le H\\
+&\Longrightarrow\quad h_P(D)+h_Q(A)\le
+ n+\big(32c(C)(4K+2H)+268\big)G .
+\end{aligned}\tag{28}
+$$
+
+这里 $c$ 由式 (10) 给出。式 (28) 不要求两侧的覆盖比例相等。例如两侧分别覆盖 60% 和 55%，左侧至少为 $1.15n$。固定 $K,H$ 时就有 $n\ll_{C,K,H}G$。当 $n=0$ 时直接使用计数形式。
+
+**证明中的计数步骤。** 任取 $U\subseteq D$、$W\subseteq A$ 及 $1\le q\le\lfloor N^{1/16}\rfloor$。使用上文同时记录余数和补数小素因子部分的标签 $\lambda_q$，记
+
+$$
+J=\{a\in A^\circ\cap W:\exists d\in U,\ \lambda_q(d)=\lambda_q(a)\}.
+$$
+
+先对 $U$ 出现过的全部标签使用一次 `ProfileTransfer.events`，再与 $W$ 取交集，得到
+
+$$
+|U|+|W|\le n+|J|+268N/L^5. \tag{29}
+$$
+
+计算 $J$ 只需存在一个同标签的 $d$。若赋予整数 $1\le m\le\lfloor N^{1/16}\rfloor$ 非负权重 $w_m$，使每一对标签相同的 $d\in U,a\in W$ 都满足 $\sum_{m\mid N-a}w_m\ge1$，则式 (29) 中的 $|J|$ 可以换成
+
+$$
+32c(C) L G \sum_m \frac{w_m}{\varphi(m)} .
+$$
+
+见 `PartialCover.cut` 和 `PartialCover.fractional`。只需对 $A^\circ$ 中的新增元素使用同余类上界，这里用的是 $c(C)$。
+
+取 $U,W$ 为两表各自覆盖的部分。充分大时，所有不超过 $32L$ 的素数均在标签的检测范围内。因此 $a\in J$ 意味着存在 $p\in P,r\in Q$ 使 $\operatorname{lcm}(p,r)\mid N-a$。对这些最小公倍数求和，利用式 (20) 就得到式 (28)。见 `PartialCover.visible`、`PartialCover.sparse` 和 `PartialCover.pair`。
+
+### 把式 (21) 的第二个漏项改成元素数
+
+保留式 (21) 的 $P,R_p,e,b,X,Y$。固定一个允许的 $q$，令 $Y_q^*$ 只数满足以下三条的 $a\in A$。
+
+1. $N-a$ 不是素数。
+2. 存在被 $P$ 覆盖的 $d\in D_0$，使 $\lambda_q(d)=\lambda_q(a)$。
+3. 不存在 $p\in P,r\in R_p$ 同时整除 $N-a$。
+
+于是 $Y_q^*\le Y$。即使 $a$ 在若干行找不到第二个因子，只要有一行找到，它就不计入 $Y_q^*$。在 $e\le KL\ell,\ b\le H\ell$ 时，
+
+$$
+|D|\le X+Y_q^*+\big(B_C+32c(C)(4K+2H)+269\big)F . \tag{30}
+$$
+
+令 $U$ 为第二条中允许的全部删除，从 $A$ 中去掉上述例外和形如 $N-p$ 的至多 $|P|$ 个元素得到 $W$，再用式 (29)。前文的 $B_C F$ 仍用于控制不可恢复的部分。见 `PartialCover.refinement` 和 `PartialCover.unique_bound`。式 (30) 可以在所有允许的 $q$ 上取最小值。它减少了漏项的重复计数，两式中的常数不同。
+
+### 超过一半多少才够？
+
+给定整数 $1\le k\le\ell$ 和实数 $\delta\ge0$，可以随 $N$ 变化。以下用 $\mathcal P(k,\delta)$ 表示存在两张合法素数表满足
+
+$$
+ |P|\,|Q|\le L,\qquad |P\cap Q|\le 2k+1,\qquad
+ \min(h_P(D),h_Q(A))\ge (1/2+\delta)n . \tag{31}
+$$
+
+**高于分界时的无条件上界。** 式 (28) 给出 $2\delta n\le (320c(C)+268)kG$。只要 $\ell\delta\ge b k$，其中 $b>0$ 固定，就有
+
+$$
+ n\le \frac{320c(C)+268}{2b}\,F . \tag{32}
+$$
+
+见 `PartialCover.marginal` 和 `PartialCover.above`。例如 $k=1$ 时最多共用三个素数，两侧都覆盖 $1/2+b/\ell$ 即可。这个上界适用于满足式 (31) 的所有合格替换，无须式 (5) 的位置限制。
+
+**受限问题的精确分界。** 将式 (22) 的 $\mathcal B_N$ 再限于满足式 (31) 的替换。记相应的统一容量上界为 $H[C,k,\delta]$。设 $C(N)$ 最终有上界，且 $C(N)\sqrt\ell\to+\infty$。在式 (22) 的本原非主特征零点假设下，
+
+$$
+\begin{aligned}
+ H[C,k,\delta]\quad\Longleftrightarrow\quad
+ &\exists b>0,\ \text{对所有充分大的无表示偶数 }N,\\
+ &\ell\delta(N)\ge b\,k(N).
+\end{aligned}\tag{33}
+$$
+
+右推左不需要零点假设。有表示时 $\mathcal B_N$ 为空，无表示时用式 (32)，检验指数取一个固定的非负上界即可。反向只用到 $C(N)\sqrt\ell\to+\infty$ 和零点假设。见 `PartialCover.sufficient`、`PartialCover.obstruction` 和 `PartialCover.exact_threshold`。
+
+若 $\ell\delta/k\to0$，右侧等价于所有充分大的偶数都有素数表示。例如 $k=1$，把式 (32) 中超过一半的部分改成 $1/\ell^2$，则在该零点假设下，证明这个受限上界就足以推出渐近哥德巴赫。检验指数可以取任意固定 $C>0$，也可以取 $\ell^{-1/4}$。见 `PartialCover.tiny_iff`、`PartialCover.fixed_iff` 和 `PartialCover.moving_iff`。式 (33) 没有断言存在无表示偶数。
+
+**反向构造如何拆表。** 若一张表 $T$ 已覆盖两侧，从空表开始逐项取前缀，首次有一侧达到一半时停下。把这个前缀给达标的一侧，把从最后加入的那一项开始的后缀给另一侧。加入最后一项之前两侧均未达标，故后缀足够覆盖另一侧的一半。两表至多共享这一项。空集合可另行直接处理。
+
+若某侧仍未达到 $3/4$，该侧至少还有四分之一未被覆盖。下次可从 $T$ 中选一项，新覆盖至少该侧总数的 $1/(4|T|)$。各再选至多 $k$ 项，共同项至多增至 $2k+1$。这个推理允许每个元素有多个可选的因子。对给定的容量常数 $B>0$，取 $M=2^{34}B+1$、$|T|=\lfloor M\ell\rfloor$。充分大时 $|T|^2\le L$。若无表示且 $\ell\delta\le k/(4M)$，原先的超界构造也满足式 (31)，除非遇到式 (24) 的零点。见 `PartialCover.bisect`、`PartialCover.gain`、`PartialCover.make_lists` 和 `PartialCover.affordable`。
+
+## 每对只删一个端点，表示数能推到哪里？
+
+令 $T_N=\{p<N:p,\ N-p\text{ 均为素数}\}$，$R(N)=|T_N|$ 按顺序计数。取
+
+$$
+ T_N^+=\{p\in T_N:2p\ge N\}.
+$$
+
+**有限计数。** 每个无序素数对只取较大端，两个数相等时取一次。任何满足无配对条件的替换都要在每对中删掉至少一个端点。于是
+
+$$
+ |D\cap T_N|\ge |T_N^+|,\qquad 2|T_N^+|\le R(N)+1 . \tag{34}
+$$
+
+例如 $N=10$ 时 $T_N=\{3,5,7\}$，选择 $\{5,7\}$ 同时截断 $3+7$ 和 $5+5$。只要新增的合数都严格小于 $N/2$ 且补数非素，删除 $T_N^+$ 就足以消除全部数对。等基数和特征检验仍要分别处理。见 `OrientedRepair.minimum`、`OrientedRepair.high_cost` 和 `OrientedRepair.shape_high`。
+
+**新的受限命题。** 允许 $R(N)>0$。要求 $D\cap T_N=T_N^+$，只对 $D\setminus T_N^+$ 和 $A$ 施加式 (5) 及 $\mathcal B_N$ 的位置与分解条件。对**全部** $D,A$ 保留原来的等基数、无配对和特征检验，并要求式 (31)。记这类替换的统一容量上界为 $H^+[C,k,\delta]$。与式 (33) 左侧不同，已有表示时这类替换未必被排除。
+
+设 $1\le k\le\ell$，$\ell\delta/k\to0$，$C(N)$ 最终有上界且 $C(N)\sqrt\ell\to+\infty$。令 $E=\sqrt N L^{C(N)}$。
+
+**有条件的表示数下界。** 若 $H^+[C,k,\delta]$ 成立，并且本原非主狄利克雷特征的临界带内零点均在临界线上，则对每个固定的 $0<\eta<1$，所有充分大的偶数都满足
+
+$$
+ R(N)>(1-\eta)\,E . \tag{35}
+$$
+
+例如固定 $C>0$，只在 $k=1,\delta=1/\ell^2$ 的这类替换上证明容量上界，再使用上述零点假设，就得到 $R(N)>(1-\eta)\sqrt N L^C$。同一检验指数下，旧的平滑估计取表示数门槛 $\sqrt N L^{\min(C,1)/2}$。式 (35) 使用了新的端点条件，两种容量假设的适用集合不同。见 `OrientedRepair.abundance`、`OrientedRepair.from_full` 和 `PartialCover.fixed_abundance`。
+
+**不假设零点位置时的结论。** 预先固定 $B\ge1$、正整数 $j$ 和 $\eta>0$。取 $M=2^{34}B+1$。对充分大的 $N$，若 $\ell\delta\le k/(8M)$ 且 $R(N)\le(1-\eta)E$，则每张长度为 $\lfloor M\ell\rfloor$ 的合法表 $T$ 都满足以下两项之一。
+
+- 在由 $T$ 生成的导子集合内出现式 (24) 的零点，所用高度条件为 $|\gamma|^j\le\sqrt N$。
+- 存在上一段规定的替换，有 $|D|>BF$，且 $T$ 同时覆盖 $D\setminus T_N^+$ 和 $A$。式 (31) 的覆盖比例仍按 $|D|$ 和 $|A|$ 计算。
+
+这种长度的表确实存在。`OrientedRepair.alternative` 和 `OrientedRepair.forced` 给出了这一步。若假设上述受限容量上界，就能对足够大的 $B$ 排除第二项。再加上零点假设才能排除第一项。
+
+**误差如何分配。** 令 $H_M=\sqrt N\exp((7\sqrt M+1)\sqrt\ell)$。把取整后的两侧大小和特征和误差限制在 $3H_M$ 内。强制加入 $T_N^+$，再从较大一侧删减到两侧等大。若取整时的共同误差上限为 $e$，修正后的特征差至多 $5e+2|T_N^+|$。代入式 (34)，所需预算至多
+
+$$
+ 15H_M+1+R(N).
+$$
+
+对固定 $M$，$15H_M+1=o(E)$，可以把剩下的预算给表示端点。受限构造给出 $n>BF$，同时 $8ME\le G$ 最终成立。因而 $|T_N^+|/n\le 1/(8M\ell)$，拆表时增加的覆盖量足以补偿这部分未覆盖的端点。见 `OrientedRepair.correct`、`OrientedRepair.lift`、`OrientedRepair.savings` 和 `OrientedRepair.preserve`。
+
+**仍然缺少的证明。** 式 (30) 没有排除大批可恢复删除在第一张表以外的情形，也没有给出对残余新增数的统一上界。式 (32) 需要额外的覆盖条件。式 (33) 的等价关系和式 (35) 的条件推论都未证明相应的受限容量命题。现行 U4、零点假设、渐近哥德巴赫和强哥德巴赫猜想均未由此得到证明。
 
 ## 检查范围与版本
 
 本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。以下为本地验证结果。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下重编 75 个本地模块，核对 1,136 条定理声明，含辅助引理。另为 v2 题面检查了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
-- 零点相关结果使用官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 317 个上游模块。逐份核对源码摘要，复用原 315 个模块的编译产物，新增的 `GmSmoothingKernelMellin` 与 `GmSmoothedExplicitFormula` 从源码编译。上游内部声明未计入上述数量。
-- 新增 26 个模块，共 102 条声明，逐模块通过 `leanchecker` 回放。独立整数与有理数检查覆盖 6,144 组素数表、518 组带权表、862 组有限替换与 10,152 组衰减参数。有限算例不判定零点或渐近起点。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下重编 94 个本地模块，核对 1,195 条定理声明，含辅助引理。另为 v2 题面检查了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 零点相关结果使用官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 317 个上游模块。本次逐份核对上游源码摘要并复用此前编译的上游模块。上游内部声明未计入上述数量。
+- 新增 19 个模块，共 59 条声明，逐模块通过 `leanchecker` 回放。独立有限检查包括 57,600 组覆盖参数、36,324 个素数端点子集、612,535 组基数修正参数和 35,072 组漏项比较。有限算例不判定零点或渐近起点。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -1043,4 +1183,23 @@ $$
 | `GoldbachGraph.lean` | `9a958fc6896c4c2b2d7b29a944f18e2c9c93c010d96f4546823f5afea56ce338` |
 | `GoldbachDrift.lean` | `00be212c2a0472a1207bd7db0d1a15a256254dec7deae2cb5fdcb6f2adabaa6e` |
 | `GoldbachVanishing.lean` | `0a837fe33b6df0311c61eed69d6fde153b6971d6900f297ec268720e459494c2` |
+| `GoldbachContact.lean` | `5a71439e92eb1e1965059eb0e5868c187e656b0ef7f53301a2ca0221ca6af8d7` |
+| `GoldbachPrice.lean` | `363cccf92fac3dd20bb2bb65e679aec702693a445de4930ec4a55cf1f0fb7cfa` |
+| `GoldbachSurplus.lean` | `96afcabb0dfaa5c413db4b6e624e215bd07fb0bb5664dddc4825875170a05a98` |
+| `GoldbachVisible.lean` | `4920c5bc48c1ce2335dc339f445daa6ef4326a5c9fc2df3204fbe214a497ab80` |
+| `GoldbachBisect.lean` | `a6fabef31631bda86ee54bac6543e9341bdfff619569a8dc12acfecab4d4e115` |
+| `GoldbachGain.lean` | `ee3cb0effca742d1033ecfd3d349c87e918647c0d532951b441cdacdbcd1ef71` |
+| `GoldbachQuota.lean` | `822b7f78ff6b50572f7ab65d3e7c0d378320532e5b1a5dd3d04bd31536cec3b5` |
+| `GoldbachAbove.lean` | `ff686bb1eda5e5b45f820d89e51b5b8d1af30fb6008869c16bbef331b8740de1` |
+| `GoldbachBoundary.lean` | `e51d3782d1b74b5239c58f5f67c2cb501667aa940d89fac47cab6e5657318cf7` |
+| `GoldbachOrient.lean` | `af6dfadb66b932d1bd10f9a161f5f2cea0f8066f81a99ca83257a3ae39beadbb` |
+| `GoldbachRepair.lean` | `8f22504a97144723a55d72b082695ea3f56455a0e593046e7082f4e512d10e2f` |
+| `GoldbachFramed.lean` | `1ac3ca751b27d4247114b24148d25a99ed5ad2ed6a6f4ed4ec9ee54518ca965e` |
+| `GoldbachRefill.lean` | `c526a9d6c51dadf648bb617adeb21ab495a6224c9bd07998e9c61588ce399015` |
+| `GoldbachRoom.lean` | `8b30f56f06f90308a4daaa1084f8a8fc0c008418fb3a1a2a61a51e91eb7296dd` |
+| `GoldbachBuffer.lean` | `2ae761836003d6ae9d0031906f91c9a8299da68fdcf1f0dcf5d8a35d1b3c959e` |
+| `GoldbachNearFull.lean` | `498f0c516e355c0f6ded0d4a236b2fc7bd1fd5ac0d452806a98e23f96d3476da` |
+| `GoldbachAbundance.lean` | `a922a39c4d851f6f075a913749014aa7dc0c197b3eed89a7d92d2072ca90c289` |
+| `GoldbachHalf.lean` | `c632c63814df8b29e86dbcb4639c35fc51210e34d144105edb102054d8a423fd` |
+| `GoldbachUnique.lean` | `67e63eb53352cac1cbf219dbfdcd9c6099ffa926da444d013c2a868d37b4dc25` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
