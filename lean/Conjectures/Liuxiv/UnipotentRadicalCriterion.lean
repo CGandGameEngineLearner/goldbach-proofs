@@ -160,20 +160,17 @@ theorem radical_trivial [FiniteDimensional K V] [IsAlgClosed K]
     (σ : D →* Module.End K V) (hs : IsCompletelyReducibleOn σ ⊤) :
     TrivialUnipotentRadical σ := by
   intro U hcl hnorm hu
-  let X : Submodule K V := {
-    carrier := {x | ∀ u ∈ U, u.val x = x}
-    zero_mem' := fun u _ => map_zero u.val
-    add_mem' := by
-      intro x y hx hy u h
-      rw [map_add, hx u h, hy u h]
-    smul_mem' := by
-      intro c x hx u h
-      rw [map_smul, hx u h] }
+  let X : Submodule K V := ⨅ u : U, LinearMap.ker (u.val.val - 1)
+  have hfix_iff (x : V) : x ∈ X ↔ ∀ u : U, u.val.val x = x := by
+    rw [Submodule.mem_iInf]
+    exact forall_congr' fun u => sub_eq_zero
   have hx : IsSubgroupInvariant σ ⊤ X := by
-    intro g _ x hm u h
+    intro g _ x hm
+    apply (hfix_iff _).mpr
+    rintro ⟨u, h⟩
     have h' := hnorm g⁻¹ u h
     rw [map_inv, inv_inv] at h'
-    have he := hm _ h'
+    have he := (hfix_iff _).mp hm ⟨_, h'⟩
     let a := σ.toHomUnits g
     change (a⁻¹ * u * a).val x = x at he
     have he' := congrArg a.val he
@@ -190,7 +187,7 @@ theorem radical_trivial [FiniteDimensional K V] [IsAlgClosed K]
     have ht : ∀ u, IsNilpotent (τ u - 1) := fun u => hu u.val u.property
     obtain ⟨x, hne, hfix⟩ :=
       common_fixed_vector (onSubspace τ Y hi) (onSubspace_unipotent τ Y hi ht)
-    have hm : x.val ∈ X := fun u h => congrArg Subtype.val (hfix ⟨u, h⟩)
+    have hm : x.val ∈ X := (hfix_iff _).mpr fun u => congrArg Subtype.val (hfix u)
     exact hne (Subtype.ext (Submodule.disjoint_def.mp hd.disjoint _ hm x.property))
   have htop := hd.sup_eq_top
   rw [hb, sup_bot_eq] at htop
@@ -200,7 +197,7 @@ theorem radical_trivial [FiniteDimensional K V] [IsAlgClosed K]
   apply Units.ext
   apply LinearMap.ext
   intro x
-  exact (show x ∈ X from Submodule.eq_top_iff'.mp htop x) u h
+  exact (hfix_iff _).mp (Submodule.eq_top_iff'.mp htop x) ⟨u, h⟩
 
 variable {Γ Δ G H : Type*} [Group Γ] [Group Δ] [Group G] [Group H]
   (c : Γ →* Multiplicative ProfiniteInt) (p : weilSubgroup c →* Δ)
