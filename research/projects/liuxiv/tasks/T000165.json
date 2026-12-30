@@ -1,0 +1,23 @@
+{
+  "kind": "proposal",
+  "id": "T000165",
+  "source": "https://jihaoliu.org/abs/2612.0205v2/",
+  "location": "v2 第 7 页设定 2.1(1)，第 9 页设定 2.1(7) 的全部位点指数及 (8) 的有理点商。",
+  "module": "FunctionFieldPrincipalDegree",
+  "goal": "在任意全常数域为 k 的全局函数域 F 上证明主伊代尔加权次数为零。对超越元 x 求出其全部零点与极点按剩余次数和重数加权的次数，二者均为 [F : k(x)]，不要求可分。由此将 T000157 的次数扭曲唯一下降到伊代尔类群，证明局部常值性。",
+  "dependencies": [
+    "T000163",
+    "T000160"
+  ],
+  "acceptance": "仅新增 lean/Conjectures/Liuxiv/FunctionFieldPrincipalDegree.lean。按 plan.statement 的命名空间、类型、量词、导入和假设提供八条公开定理，允许内部辅助引理。必须使用原有全位点和对角嵌入，不能删去无穷位、忽略重数、假设可分或把积公式与维数增长当作输入。pole_growth 中同一有效 D 须适用所有 m。class_twist 在真实的主伊代尔商上同时证明存在、局部常值、逐代表公式和唯一性。不可修改历史文件、使用占位或新增公理。",
+  "plan": {
+    "paper_analysis": "设定 2.1(7) 的指数作用于有理特征标的伊代尔值，需在有理点上消失才能作用于自守商。T000157 已构造 weighted、degree 和 twist，T000163 的 zero_sum_le 给出了有限组零点的上界，T000160 在加有效除子时给出截面维数上界。尚缺整个函数域的反向估计及主次数消失。取 F/k(x) 的基，以一个有效除子同时控制基元素的极点，用 x 的连续幂组成线性无关族。与 ell_add_effective_le 比较推出极点下界，加上全部零点的上界得到主次数非正。对逆元再用一次，结合代数常数情形可得所需的消失、两边精确次数和 defect 的主平移不变性。该步骤供 (7) 的特征标和 (8) 的类群问题复用，不涵盖一般约化群的模型或自守表示的构造。",
+    "paper_estimate": "v2 共 396 页。首批抽取的 83 个已合入单文件模块共 24824 行，中位数 264 行，四分位距约为 173 至 384 行。按全篇约 200 个编号单元、每单元 1 至 4 项可审查成果、每项 250 至 600 行估算，内部推导约需 5 万至 48 万行。若按每项 8 至 40 人时，约需 1600 至 32000 人时。有限维线性代数多有现成库，群概形、几何 Langlands、Whittaker 特化、Eisenstein 族和留数表示需要的基础库很难事先计量。若另需内部推导两至三倍的基础工程，总规模约为 15 万至 192 万行。这是情景估算，无法据此推断完成比例。本项预留 310 行，1 个文件，项目依赖闭包含本项 16 个模块。估计 8 至 18 人时，编译及可信回放各预留 24 分钟。",
+    "statement": "import Conjectures.Liuxiv.FunctionFieldLocalDegreeBound\nimport Conjectures.Liuxiv.FunctionFieldRiemannRochBounds\n\nnoncomputable section\nnamespace Liuxiv.FunctionFieldPrincipalDegree\n\nopen IntermediateField Module\nopen FunctionFieldIdeleDivisor FunctionFieldIdeleDegree FunctionFieldIdeleTopology\nopen FunctionFieldRiemannRochBounds FunctionFieldLocalDegreeBound\n\nvariable {k F : Type*} [Field k] [Field F] [Algebra k F] [Algebra (RatFunc k) F]\nvariable (h : IsGlobalFunctionField k F)\n\ntheorem powers_independent (x : Fˣ) (ht : Transcendental k x.val)\n    {ι : Type*} (b : ι → F) (hb : LinearIndependent k⟮x.val⟯ b) (m : ℕ) :\n    LinearIndependent k (fun p : Fin m × ι => x.val ^ p.1.val * b p.2)\n\ntheorem pole_growth (x : Fˣ) (ht : Transcendental k x.val) :\n    ∃ D : GlobalFunctionFieldPlace k F →₀ ℤ, 0 ≤ D ∧ ∀ m : ℕ,\n      m * finrank k⟮x.val⟯ F ≤\n        ell h (D + m • (-divisor h (diagonalUnitsEmbedding h x) ⊔ 0))\n\ntheorem pole_lower_bound (x : Fˣ) (ht : Transcendental k x.val) :\n    (finrank k⟮x.val⟯ F : ℤ) ≤ weighted (-divisor h (diagonalUnitsEmbedding h x) ⊔ 0)\n\ntheorem zero_upper_bound (x : Fˣ) (ht : Transcendental k x.val) :\n    weighted (divisor h (diagonalUnitsEmbedding h x) ⊔ 0) ≤ (finrank k⟮x.val⟯ F : ℤ)\n\ntheorem degree_principal (x : Fˣ) :\n    degree h (diagonalUnitsEmbedding h x) = 0\n\ntheorem exact_degrees (x : Fˣ) (ht : Transcendental k x.val) :\n    weighted (divisor h (diagonalUnitsEmbedding h x) ⊔ 0) = (finrank k⟮x.val⟯ F : ℤ) ∧\n    weighted (-divisor h (diagonalUnitsEmbedding h x) ⊔ 0) = (finrank k⟮x.val⟯ F : ℤ)\n\ntheorem defect_translate (D : GlobalFunctionFieldPlace k F →₀ ℤ) (x : Fˣ) :\n    defect h (D + divisor h (diagonalUnitsEmbedding h x)) = defect h D\n\ntheorem class_twist {C : Type*} [Group C] (c : C) :\n    ∃! χ : ((FunctionFieldAdeleRing k F)ˣ ⧸ (diagonalUnitsEmbedding h).range) →* C,\n      IsLocallyConstant χ ∧ ∀ a : (FunctionFieldAdeleRing k F)ˣ,\n        χ (QuotientGroup.mk a) = twist h c a\n\nend Liuxiv.FunctionFieldPrincipalDegree\nend\n",
+    "lean_lines": 310,
+    "files": 1,
+    "modules": 16,
+    "compile_minutes": 24,
+    "replay_minutes": 24
+  }
+}
