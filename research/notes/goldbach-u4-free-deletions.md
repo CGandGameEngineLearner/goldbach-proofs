@@ -4,7 +4,7 @@
 
 **Summary.** The capacity bound holds when every deleted prime has a complement that is prime or belongs to the added set. This covers the proposed revision in #9652. For the current U4 statement, the open part is a uniform estimate on a subset of the deletions that can be restored without creating a pair. All Lean checks reported here are local.
 
-**本次新增**　在本原非主特征的临界带零点都位于临界线的假设下，单独控制一类检验指数为 $20$、全部删除都能恢复的替换，就与“所有充分大的偶数都有素数表示”等价。文末式 (6) 给出范围与两个方向。这个较窄的容量上界仍未证明。
+**本次新增**　若删除侧或新增侧的全部补数能由 $O(\log\log N)$ 个位于 $(\log N,32\log N]$ 且不整除 $N$ 的素数覆盖，U4 的目标上界无条件成立。式 (10) 还允许合数除数和分数权重。对于更长的预定表，式 (9) 给出依赖零点假设的精确分界。完整 U4 仍待解决。
 
 ## 两个版本的差别
 
@@ -581,12 +581,84 @@ $$
 
 它属于 $\mathcal B'_{326}$。例如 $326-7=11\cdot29$，$326-10=4\cdot79$。每个特征的误差由三角不等式直接控制在 $28$ 以内，足以通过指数 $20$ 的检验。可以单独放回 $7$。中点 $163$ 也是被删素数，放回它会产生 $163+163=326$。这组数据不属于 $\mathcal B_{326}$，也没有检验渐近上界。
 
+## 把补数的素因子预先列出来，表可以有多长？
+
+式 (5) 允许为每个元素另选一个素因子。现在给定一张表 $P$，其中每个元素都是满足 $L<p\le32L$、$p\nmid N$ 的素数，互不重复。记 $m=|P|$，$G=N\ell/L^3$，所以 $F=\ell G$。说 $P$ 覆盖 $S$，是指每个 $n\in S$ 都有某个 $p\in P$ 整除 $N-n$。同一个 $p$ 可以用于很多个 $n$。
+
+**无条件上界。** 固定 $C\ge0$。对充分大的偶数 $N$ 和任意合格替换，$D,A$ 中各自被 $P$ 覆盖的元素数都至多为 $K_C mG$。这里 $K_C$ 只依赖 $C$。因此只要其中一侧被一张长至多 $K\ell$ 的表覆盖，就有
+
+$$
+|D|=|A|\le K_C K F. \tag{7}
+$$
+
+这张表可以看到替换之后再选。式 (7) 无须式 (5) 对补数非素的要求，也无须 $\mathcal B_N$ 的位置限制。证明中先对 $p\mid N-n$ 的元素计数。对核心中的新增元素，补数中 $p$ 的指数恰好为 $1$ 或 $2$ 的情形分别用同余类筛，补数被 $p^3$ 整除的情形直接计数。再用特征检验控制两边的计数差，最后对 $p\in P$ 求和。对应 `TagBound.limited`、`TagCover.per_list` 和 `TagCover.sharp`。
+
+### 无表示时，能否按指定的表构造替换？
+
+**无条件的二择一。** 对每个充分大的偶数 $N$，若 $R(N)=0$，则或者 $\mathcal Z_0(N)$ 成立，或者对**每一张**满足 $1\le m\le\ell^2$ 的上述素数表，都存在一组检验指数为 $20$ 的 $\mathcal B_N$ 替换，两侧都被这张表覆盖，且
+
+$$
+2^{-34}mG\le |D|=|A|\le K_{20}mG. \tag{8}
+$$
+
+`ListThreshold.threshold` 允许不同表对应不同的替换。在没有表示且没有上述零点的条件下，式 (8) 说明最大规模在常数因子内正比于表长。它没有证明存在任意大的无表示偶数。表的供给本身足够，`TwistLevels.many` 给出至少 $2048\ell^2$ 个可选素数。
+
+更一般地，固定非负整数 $a$。若充分大的 $N$ 满足 $R(N)\le E_{2a+19}$ 且没有 $\mathcal Z_a(N)$，则对上述范围的每张表，都能在 $\mathcal B'_N$ 中达到式 (8) 的下界，检验指数为 $2a+20$。这时要求表覆盖 $D\setminus T_N$ 和 $A$，允许 $T_N$ 的全部素数另行删除。见 `ListThreshold.alternative`。
+
+**下界里的一次对数增益。** 取 $64^j\le L<64^{j+1}$。对于每个 $b=64^i$、$0\le i<j$，从以下区间取素数 $u,v$。
+
+$$
+\frac{\sqrt N}{4096b}<u\le\frac{\sqrt N}{128b},\qquad b\sqrt N<v\le32b\sqrt N.
+$$
+
+各层的较小素因子区间互不相交，乘积都落在要求的位置。`ManyLayers.stack` 将它们合并，得到至少 $N\ell/(8192L^2)$ 个候选乘积。再按表长选放大次数 $t$，保证 $m\le8192\cdot4^t$ 且 $t=0$ 或 $2048\cdot4^t\le m$。`TagBuild.prescribe` 在取整和调整基数后仍保留指定表的覆盖条件。这里的常数便于复核，未经优化。
+
+### 长度刚超过 $\log\log N$ 时的条件等价式
+
+固定每个 $N$ 的一张表 $P_N$，只要求它对充分大的 $N$ 合法。令 $H_{20}(P)$ 表示在 $H_{20}$ 中只考虑两侧同时被 $P_N$ 覆盖的替换。此处先固定整列 $P_N$，再对替换作全称量化。
+
+- 如果对充分大的**无表示偶数**都有 $|P_N|\le K\ell$，则 $H_{20}(P)$ 成立。由式 (7) 和有表示时 $\mathcal B_N$ 为空可知。这个方向无需零点假设。
+- 固定 $B>0$。对于充分大的无表示偶数，若 $\mathcal Z_0(N)$ 不成立且 $|P_N|>(2^{34}B+1)\ell$，则有一组两侧都被 $P_N$ 覆盖的 $\mathcal B_N$ 替换，检验指数为 $20$，且 $|D|>BF$。只需截取长度 $\lfloor(2^{34}B+1)\ell\rfloor$ 的子表用式 (8)。因此原表长在这一步没有上限。
+
+在式 (6) 的零点假设下，得到
+
+$$
+H_{20}(P)\quad\Longleftrightarrow\quad
+\exists K>0,\quad |P_N|\le K\ell\quad\text{对所有充分大的无表示偶数成立}. \tag{9}
+$$
+
+尤其当 $|P_N|/\ell\to\infty$ 时，哪怕比值增长得很慢，$H_{20}(P)$ 也与渐近哥德巴赫命题等价。见 `ListThreshold.sufficient`、`ListThreshold.overflow`、`ListThreshold.exact_threshold` 和 `ListThreshold.above`。当比值趋于无穷时，式 (7) 本身就无法再提供统一常数。
+
+## 允许合数除数和分数权重
+
+另一个无条件估计适用于现行 U4 的所有合格替换。令 $X=\lfloor N^{1/16}\rfloor$，对每个 $1\le d\le X$ 任取实数 $0\le w_d\le1$，包括合数下标。令 $\varphi$ 为欧拉函数，定义
+
+$$
+W=\sum_{d\le X}\frac{w_d}{\varphi(d)},\qquad
+M_w(S)=\sum_{n\in S}\min\left(1,\sum_{\substack{d\le X\\ d\mid N-n}}w_d\right).
+$$
+
+每个元素最多计一次。例如，若 $6$ 和 $10$ 都整除某个补数，给它们各赋权 $1/2$ 就能把这个元素计满。对固定的 $C\ge0$ 和充分大的偶数，`FractionalCover.estimate` 同时给出
+
+$$
+\max\{M_w(D),M_w(A)\}
+\le 32c(C+259)\,GLW + \frac{4N}{L^4},
+\qquad c(x)=6\cdot 2097152\cdot(2(x+1)+12)+1. \tag{10}
+$$
+
+如果任意一侧的每个元素都计满且 $LW\le K\ell$，则 `FractionalCover.sharp` 给出 $|D|\le(32c(C+259)K+4)F$。权重可依赖于 $N,D,A$。式 (10) 还允许部分覆盖，此时从总数中减去已计入的量，就是仍需控制的余量。
+
+**为什么是 $\varphi(d)$？** 对补数能被 $d$ 整除的核心元素 $n$，令 $u=(N-n)/d$。让同余类筛的平移参数 $x$ 遍历模 $d$ 的全部剩余类，共有 $\varphi(d)$ 个使 $\gcd(x+u,d)=1$。这些平移在整除 $d$ 的筛素数处都能通过检验，在其他筛素数处保留 $n$ 原来的剩余类。平移不改变周期平均值。`AveragedRow.progression` 因此能一并处理与 $d$ 有公因子的商。`FractionalCover.transfer` 再用全部模数的误差和控制删除侧，用模 $1$ 的误差控制核心外的新增元素。每侧只计一次总误差。
+
+**仍缺哪一步？** 还没有证明任意合格替换都有满足上述成本限制的覆盖，或能用别的方法把未计入的余量统一压到 $O_C(F)$。式 (9) 给出受限情形的条件等价关系，无法直接补上这一步。
+
 ## 检查范围与版本
 
 本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。这里没有平台核验回执，也没有给出强哥德巴赫猜想的证明。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译二十三份本地文件，核对 907 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
-- 零点相关结果依赖官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 315 个上游模块。它们也从源码编译，上游内部的声明不计入本地 907 条。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译三十二份本地文件，核对 955 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 零点相关结果依赖官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 315 个上游模块。此前已从源码编译这些依赖，本次逐份核对源码摘要后复用上游编译产物。上游内部的声明不计入本地 955 条。
+- 新增九个模块也通过了 `leanchecker` 回放。另用整数和有理数检查 12,288 组平移、100,234 组表长参数和 1,240 组重叠计数。有限算例只用于核对公式。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -616,4 +688,13 @@ $$
 | `GoldbachFrame.lean` | `6ff6a36f4edd94aa8363b17c93b92d14efff17bae62a8f4683afd583cb5df007` |
 | `GoldbachMarked.lean` | `1a8980f9c112add1fdc7ae232d41d49480f4c02477dd7e870a72bacb92797881` |
 | `GoldbachFixed.lean` | `b111dca77377f929909e656ba1b4a5db4c3cfb04637639e5cd6c54da16046951` |
+| `GoldbachDivisor.lean` | `677d5630e77e5297af5f4396d7a02fdf4c938440172f6e6e07d6fa784ae14232` |
+| `GoldbachTag.lean` | `91927ac7641fd51be27588f1f444b4bfc9143a380ea426998f539155500ec7db` |
+| `GoldbachCover.lean` | `2baf525af29c05f7ea0c5c2b9ec7592ba2200eb08f1e3a31b2175343441c2a72` |
+| `GoldbachLayers.lean` | `cb5fe819bbb644efa962eadb6eacbfe42bae50f1a5bcdf707153a94769dc92f6` |
+| `GoldbachTune.lean` | `047e1b1349b2b6e0442f191f9d7c57c05840a2789026878a851931a964feb35f` |
+| `GoldbachPrescribe.lean` | `94b9b1476f84d81b8ee9ff4b9d0aff40b2c9dbad2a1d277d3ba06e67f59aec16` |
+| `GoldbachThreshold.lean` | `80c897fdba4148e0f2a985c566c10075d842d72cc8fa788fa55c17bbca7eda3b` |
+| `GoldbachTranslate.lean` | `dd8aaedc4f10fcf3c1251556c6d4c55b76b7cbc06e91625804b48cf2af0f127d` |
+| `GoldbachFamily.lean` | `400c807fdcd11b7fab3276d743dc43b0bf42fba708743e8f2b646f1d5aec4701` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
