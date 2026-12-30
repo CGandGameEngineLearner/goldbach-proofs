@@ -4,7 +4,7 @@
 
 **Summary.** The capacity bound holds when every deleted prime has a complement that is prime or belongs to the added set. This covers the proposed revision in #9652. For the current U4 statement, the open part is a uniform estimate on a subset of the deletions that can be restored without creating a pair. All Lean checks reported here are local.
 
-**本次新增**　文末给出从多个集合的平均占用率构造合格替换的方法，以及 $N=128$ 的独立算例。另给出整数权重的显式上限和搜索失败时的有限清单，最后讨论超过平方根的同一组特征能否同时检出所有替换。
+**本次新增**　若某个充分大的偶数的素数表示很少，则要么出现一组超过预定规模的合格替换，要么在明确的导子和高度范围内存在一个临界线右侧的零点。文末给出这个无条件的二择一结论，以及分别需要 U4 和零点假设的推论。
 
 ## 两个版本的差别
 
@@ -370,7 +370,7 @@ $$
 
 若异常导子至多有 $k$ 个，把它们的乘积取作 $m$ 就得到矛盾。空积取 1。
 
-**条件推论。** 若现行 U4 成立，则每个充分大且满足 $\mathcal C_d(N)$ 的偶数都满足第 3 项。选取 $B$ 时使用 U4 在固定指数 $2(d+j)+28$ 下给出的常数。`EdgeCount.uniform` 进一步假设某个固定 $d$ 对所有充分大的 $N$ 都有 $\mathcal C_d(N)$，才可对所有充分大偶数得出这个结论。两个假设都还没有证明，也没有排除这些异常导子实际出现的可能。
+**条件推论。** 若现行 U4 成立，则每个充分大且满足 $\mathcal C_d(N)$ 的偶数都满足第 3 项。选取 $B$ 时使用 U4 在固定指数 $2(d+j)+28$ 下给出的常数。`EdgeCount.uniform` 进一步假设某个固定 $d$ 对所有充分大的 $N$ 都有 $\mathcal C_d(N)$，才可对所有充分大偶数得出这个结论。这里保留两个假设，也没有排除这些异常导子实际出现的可能。
 
 ## 多个不合格的集合能否拼出一组合格替换？
 
@@ -471,14 +471,72 @@ $$
 
 最后一个下界按清单位置计数，重复项也要计入。这里控制的是**带符号的和**，不同替换可以在不同位置超标。
 
-若现行 U4 成立，对充分大且满足 $\mathcal C_d(N)$ 的偶数就能推出第 3 项。若再假设 `PrimeInverse.Cancellation`，才可对所有充分大的偶数得出这个结论。`JointList.uniform` 还给出了对上述混合的统一检验。这里没有证明 U4、额外估计或合格替换的存在。
+若现行 U4 成立，对充分大且满足 $\mathcal C_d(N)$ 的偶数就能推出第 3 项。若再假设 `PrimeInverse.Cancellation`，才可对所有充分大的偶数得出这个结论。`JointList.uniform` 还给出了对上述混合的统一检验。这里并未证明 U4 或合格替换的存在。下一节说明如何在 GRH 下得到额外估计。
 
+
+## 表示数很少时，能否定位一个偏离临界线的零点？
+
+仍以 $R(N)$ 表示和为 $N$ 的**有序**素数对数，中点计一次。这里 $R(N)$ 与式 (2) 的 $R$ 不同。记 $L=\log N$、$\ell=\log L$，$F(N)=N\ell^2/L^3$、$E_j=\sqrt N L^j$，并令
+
+$$
+Q(N)=\min\{N,\sqrt N\exp(2\ell^2)\}.
+$$
+
+固定非负整数 $a$。用 $\mathcal Z_a(N)$ 表示存在导子 $3\le q\le Q(N)$ 的本原非主狄利克雷特征 $\chi$，使 $L(s,\chi)$ 有一个零点 $s=\beta+i\gamma$ 满足
+
+$$
+\tfrac12<\beta<1,\qquad
+|\gamma|\le\frac{\sqrt N}{L^a},\qquad
+(\beta-\tfrac12)L>a\ell. \tag{4}
+$$
+
+这里的 $L(s,\chi)$ 是狄利克雷 $L$ 函数。上界 $Q(N)$ 对任意固定的 $\varepsilon>0$ 最终小于 $N^{1/2+\varepsilon}$。
+
+**无条件的二择一。** `U4Zero.alternative` 给出，任取固定的 $a$ 和实数 $B>0$，对每个充分大的 $N$，若
+
+$$
+R(N)\le E_{2a+19},
+$$
+
+则下列两件事至少发生一件。
+
+1. $\mathcal Z_a(N)$ 成立。
+2. 存在满足现行 U4 全部替换条件的 $D,A$，检验指数为 $2a+20$，而且 $|D|>BF(N)$。
+
+例如 $a=1$ 时，进入二择一的门槛为 $\sqrt N L^{21}$，第二项的检验指数为 22。第一项要求零点在 $\operatorname{Re}s=1/2+\ell/L$ 的右侧，且高度不超过 $\sqrt N/L$。这个结论没有断言存在达到门槛的无穷多个偶数。
+
+**对 U4 的意义。** 若现行 U4 成立，固定 $a$ 后可把 $B$ 取成 U4 在指数 $2a+20$ 下的上界常数。于是对于充分大的偶数，
+
+$$
+R(N)\le E_{2a+19}\quad\Longrightarrow\quad\mathcal Z_a(N).
+$$
+
+`U4Zero.forced` 核验了该推论。反过来，若有某个固定 $a$ 和无穷多个偶数同时满足上述表示数上界且不存在式 (4) 的零点，`U4Zero.refutation` 推出当前 U4 为假。这里导子、高度和实部三个限制使用同一个 $N$。
+
+**与 GRH 的关系。** 另假设所有本原非主狄利克雷特征的临界带内零点都在临界线上，就能排除式 (4)。在该假设和现行 U4 同时成立时，`U4Zero.abundance` 和 `U4Zero.asymptotic` 给出
+
+$$
+\forall j\in\mathbb N,\quad
+R(N)>\sqrt N L^j\quad\text{对所有充分大的偶数 }N.
+$$
+
+取 $j=0$ 即推出所有充分大的偶数都能写成两个素数之和。这里没有给出能够衔接有限验证的起点。
+
+较早的 `PrimeInverse.Cancellation` 也可直接从狄利克雷特征的广义黎曼猜想（GRH）推出。`U4Zero.block_control` 给出指数 $d=2$。更精确地，在 GRH 下对每个 $\varepsilon>0$、所有充分大的 $N$，对每个 $x\ge1$、$32x\le N$、$1\le q\le N$ 和模 $q$ 的非主特征 $\chi$，都有
+
+$$
+\left|\sum_{x<p\le32x,\ p\ \mathrm{prime}}\chi(p)\right|
+\le\varepsilon\sqrt{x}L^2.
+$$
+
+**依赖范围。** 这部分使用了官方仓库的[带符号显式公式](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/08448dac710a863aaefa784b2b31b7838b6d70f4/lean/Conjectures/EmberEdisonNumberTheory/LixiangPrimeDistribution/AnalyticNumberTheory/PrimeDistribution/SignedCharacterExplicitFormula.lean)、[零点加权计数](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/08448dac710a863aaefa784b2b31b7838b6d70f4/lean/Conjectures/Goldbach/JointThetaVariance/CharacterReciprocalOrdinates.lean)和[带 GRH 前提的特征和估计](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/08448dac710a863aaefa784b2b31b7838b6d70f4/lean/Conjectures/Goldbach/JointThetaVariance/CharacterSumsUnderGRH.lean)。本次复核不导入该仓库的 `Main` 或 `ResearchSupport.GRH`。式 (4) 的二择一无须假设 GRH。上面的表示数下界保留 U4 和零点假设，两者均未在这里证明。
 
 ## 检查范围与版本
 
 本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。这里没有平台核验回执，也没有给出强哥德巴赫猜想的证明。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译十五份文件，核对 830 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译十九份本地文件，核对 885 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 零点相关结果依赖官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 315 个上游模块。它们也从源码编译，上游内部的声明不计入本地 885 条。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -500,4 +558,8 @@ $$
 | `GoldbachJoint.lean` | `61758d24729bf8cd8df6b42f9dbdee0e0865eca43e47d7de952b609a5be90c4a` |
 | `GoldbachPack.lean` | `f18c554f352f9d849366c850afedb143e3fdd0760a5e4779a94b4d26c6a48123` |
 | `GoldbachExample.lean` | `c9be403ecc07f868644bbd92848cbaba91d1b7b638dcb962cd4d95739ff32a81` |
+| `GoldbachPsi.lean` | `cb317b9a418931643b1305422fdae116908e2c8e8ebc3fd1d6bf4072ca1d1060` |
+| `GoldbachNarrow.lean` | `b624d206821db657f34f7aebcd5d2f578d43c130f0b0f3360427cc2c92500aec` |
+| `GoldbachStrip.lean` | `a00fa88a33f5671069dfde7df0b768a9892f4109fe4d1d8971ba54beca2a86eb` |
+| `GoldbachZero.lean` | `1deb1768c0d02fe3ba1e9a3da849ca2dd33be22ff99aa5215ab3097987a64ee0` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
