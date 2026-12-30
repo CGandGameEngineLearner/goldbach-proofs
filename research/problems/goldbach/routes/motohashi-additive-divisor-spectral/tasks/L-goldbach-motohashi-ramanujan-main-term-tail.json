@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-motohashi-ramanujan-main-term-tail",
+  "statement": "letI := Classical.propDecidable;\n∀ (γ ε : ℝ), 0 < γ → γ < 1 → 0 < ε →\n  ∃ (C : ℝ), 0 < C ∧\n    ∀ (M f : ℕ), 2 ≤ M → 1 ≤ f →\n      let c_ram : ℕ → ℝ := fun q =>\n        ∑ a ∈ (Finset.Icc 1 q).filter (fun a : ℕ => Nat.Coprime a q),\n          Real.cos (2 * Real.pi * (a : ℝ) * (f : ℝ) / (q : ℝ));\n      let term : ℕ → ℝ := fun q =>\n        if 1 ≤ q then\n          (|c_ram q| / ((q : ℝ) ^ 2)) *\n            MeasureTheory.integral\n              (MeasureTheory.Measure.restrict MeasureTheory.volume (Set.Icc (1 : ℝ) (M : ℝ)))\n              (fun x : ℝ =>\n                |(Real.log x + 2 * γ - 2 * Real.log (q : ℝ)) *\n                 (Real.log (x + (f : ℝ)) + 2 * γ - 2 * Real.log (q : ℝ))|)\n        else 0;\n      Summable term ∧\n        (∑' q : ℕ, term q) - (∑ q ∈ Finset.Icc 1 M, term q) ≤\n          C * (((M : ℝ) * (f : ℝ)) ^ ε)",
+  "plain_statement": {
+    "zh": "对任意实数 γ ∈ (0, 1) 与 ε > 0，存在常数 C > 0，使得对所有整数 M ≥ 2 与 f ≥ 1，设 c_q(f) 为模 q 的余弦和（对与 q 互素的 1 ≤ a ≤ q 求 cos(2πaf/q) 之和），记第 q 项（q ≥ 1 时）为 (|c_q(f)|/q²) 乘以区间 [1, M] 上 |(log x + 2γ − 2 log q)(log(x+f) + 2γ − 2 log q)| 的勒贝格积分，q = 0 时取 0。证明该非负级数可和，且 q > M 的尾项和不超过 C (Mf)^ε。",
+    "en": "For every real γ in (0, 1) and ε > 0, there exists C > 0 such that for all integers M ≥ 2 and f ≥ 1, defining the Ramanujan sum c_q(f) as the sum of cos(2πaf/q) over integers 1 ≤ a ≤ q coprime to q, and defining the q-th nonnegative term for q ≥ 1 as (|c_q(f)| / q²) times the integral over [1, M] of |(log x + 2γ − 2 log q)(log(x + f) + 2γ − 2 log q)| (and 0 for q = 0), this series converges and its tail over all q > M is at most C (Mf)^ε."
+  },
+  "brief": {
+    "zh": "现有基础与新增工作：本题无需谱理论与未证前置，仅用初等数论与实分析。对被积函数与拉马努金和同时取绝对值，从而统一覆盖带权与不带权主项截断误差。第一步：证明 |c_q(f)| ≤ gcd(q, f)，给出 [1, M] 上对数乘积绝对值的上界，按 d = gcd(q, f) 分组求和，结合 d(f) ≪_ε f^ε 与 (log r)²/r² 尾项估计收敛。下游用途：由条件拼装定理在 M 与 3M 处直接调用以桥接无穷与有限主项，并可复用于 Meurman 2001。",
+    "en": "Existing inputs and new work: elementary number theory and real analysis only, with no open prerequisites. Taking absolute values in both the Ramanujan sum and integrand covers unweighted and bounded-weight truncations. First step: prove |c_q(f)| ≤ gcd(q, f), bound the absolute logarithmic integrand on [1, M], group by d = gcd(q, f), and combine d(f) ≪_ε f^ε with the tail of (log r)² / r². Downstream consumer: invoked at M and 3M by the conditional assembly lemma and reusable for Meurman 2001."
+  },
+  "source": "https://doi.org/10.24033/asens.1700",
+  "track": "motohashi-additive-divisor-spectral",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [],
+  "depends_on": []
+}

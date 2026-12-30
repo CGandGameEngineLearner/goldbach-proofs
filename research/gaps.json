@@ -27942,6 +27942,101 @@
       "route_source": "minor-truncation"
     },
     {
+      "id": "L-goldbach-motohashi-continuous-spectrum-bound",
+      "statement": "letI := Classical.propDecidable;\n∀ (ε : ℝ), 0 < ε →\n  ∃ (C : ℝ), 0 < C ∧\n    ∀ (T : ℝ), 2 ≤ T →\n      MeasureTheory.integral\n          (MeasureTheory.Measure.restrict MeasureTheory.volume (Set.Icc (1 : ℝ) T))\n          (fun t : ℝ =>\n            (‖riemannZeta (((1 : ℝ) / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 4) /\n            (‖riemannZeta ((1 : ℂ) + 2 * (t : ℂ) * Complex.I)‖ ^ 2) *\n            ((1 + t) ^ (-(1 : ℝ) / 2))) ≤\n        C * (T ^ (((1 : ℝ) / 2) + ε))",
+      "plain_statement": {
+        "zh": "对任意实数 ε > 0，存在常数 C > 0，使得对所有实数 T ≥ 2，非负函数 |ζ(1/2 + it)|⁴ / |ζ(1 + 2it)|² 乘以 (1 + t)^{−1/2} 在闭区间 [1, T] 上的勒贝格积分不超过 C · T^{1/2 + ε}。其中 ζ 表示经典黎曼 ζ 函数，t 为实积分变量。",
+        "en": "For every real ε > 0, there exists a constant C > 0 such that for all real T ≥ 2, the integral over the closed interval [1, T] of the nonnegative function (|ζ(1/2 + it)|⁴ / |ζ(1 + 2it)|²) · (1 + t)^{−1/2} is at most C · T^{1/2 + ε}, where ζ denotes the Riemann zeta function."
+      },
+      "brief": {
+        "zh": "现有基础与新增工作：已验证库包含 1926 年 Ingham 四阶矩渐近界以及 1-线上的非零下界（见导入字段），无需重证四阶矩或重新建立 1-线界。新增工作是将两者结合推出带权 (1 + t)^{−1/2} 的非负积分界。第一步：由 1-线下界在 t ≥ 1 上推出 1/|ζ(1 + 2it)|² ≪ t^δ，将 [1, T] 二进分割为 [2^k, 2^{k+1}] 并在各段套用四阶矩界（或分部积分）求和得 T^{1/2+ε}。下游用途：非负性可压制任意振荡核，直接供条件拼装定理消去连续谱项。",
+        "en": "Existing inputs and new work: verified imports already supply the 1926 Ingham fourth moment for zeta and a quantitative lower bound on |ζ(1 + it)| along the 1-line, so neither needs to be reproved. The new step combines them into a weighted nonnegative integral bound. First step: deduce 1 / |ζ(1 + 2it)|² ≪ t^δ for t ≥ 1 from the 1-line lower bound, split [1, T] into dyadic blocks [2^k, 2^{k+1}], and apply the fourth-moment estimate to sum to T^{1/2+ε}. Downstream consumer: dominates any oscillating spectral kernel and feeds the conditional assembly lemma."
+      },
+      "source": "https://doi.org/10.24033/asens.1700",
+      "track": "motohashi-additive-divisor-spectral",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [
+        "Conjectures.Goldbach.Ingham1926FourthMomentRiemannZeta",
+        "Conjectures.Goldbach.CosetBlockMostPositive"
+      ],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.MotohashiContinuousSpectrumBound",
+      "file": "lean/Conjectures/Goldbach/MotohashiContinuousSpectrumBound.lean",
+      "route_source": "motohashi-additive-divisor-spectral"
+    },
+    {
+      "id": "L-goldbach-motohashi-ramanujan-main-term-tail",
+      "statement": "letI := Classical.propDecidable;\n∀ (γ ε : ℝ), 0 < γ → γ < 1 → 0 < ε →\n  ∃ (C : ℝ), 0 < C ∧\n    ∀ (M f : ℕ), 2 ≤ M → 1 ≤ f →\n      let c_ram : ℕ → ℝ := fun q =>\n        ∑ a ∈ (Finset.Icc 1 q).filter (fun a : ℕ => Nat.Coprime a q),\n          Real.cos (2 * Real.pi * (a : ℝ) * (f : ℝ) / (q : ℝ));\n      let term : ℕ → ℝ := fun q =>\n        if 1 ≤ q then\n          (|c_ram q| / ((q : ℝ) ^ 2)) *\n            MeasureTheory.integral\n              (MeasureTheory.Measure.restrict MeasureTheory.volume (Set.Icc (1 : ℝ) (M : ℝ)))\n              (fun x : ℝ =>\n                |(Real.log x + 2 * γ - 2 * Real.log (q : ℝ)) *\n                 (Real.log (x + (f : ℝ)) + 2 * γ - 2 * Real.log (q : ℝ))|)\n        else 0;\n      Summable term ∧\n        (∑' q : ℕ, term q) - (∑ q ∈ Finset.Icc 1 M, term q) ≤\n          C * (((M : ℝ) * (f : ℝ)) ^ ε)",
+      "plain_statement": {
+        "zh": "对任意实数 γ ∈ (0, 1) 与 ε > 0，存在常数 C > 0，使得对所有整数 M ≥ 2 与 f ≥ 1，设 c_q(f) 为模 q 的余弦和（对与 q 互素的 1 ≤ a ≤ q 求 cos(2πaf/q) 之和），记第 q 项（q ≥ 1 时）为 (|c_q(f)|/q²) 乘以区间 [1, M] 上 |(log x + 2γ − 2 log q)(log(x+f) + 2γ − 2 log q)| 的勒贝格积分，q = 0 时取 0。证明该非负级数可和，且 q > M 的尾项和不超过 C (Mf)^ε。",
+        "en": "For every real γ in (0, 1) and ε > 0, there exists C > 0 such that for all integers M ≥ 2 and f ≥ 1, defining the Ramanujan sum c_q(f) as the sum of cos(2πaf/q) over integers 1 ≤ a ≤ q coprime to q, and defining the q-th nonnegative term for q ≥ 1 as (|c_q(f)| / q²) times the integral over [1, M] of |(log x + 2γ − 2 log q)(log(x + f) + 2γ − 2 log q)| (and 0 for q = 0), this series converges and its tail over all q > M is at most C (Mf)^ε."
+      },
+      "brief": {
+        "zh": "现有基础与新增工作：本题无需谱理论与未证前置，仅用初等数论与实分析。对被积函数与拉马努金和同时取绝对值，从而统一覆盖带权与不带权主项截断误差。第一步：证明 |c_q(f)| ≤ gcd(q, f)，给出 [1, M] 上对数乘积绝对值的上界，按 d = gcd(q, f) 分组求和，结合 d(f) ≪_ε f^ε 与 (log r)²/r² 尾项估计收敛。下游用途：由条件拼装定理在 M 与 3M 处直接调用以桥接无穷与有限主项，并可复用于 Meurman 2001。",
+        "en": "Existing inputs and new work: elementary number theory and real analysis only, with no open prerequisites. Taking absolute values in both the Ramanujan sum and integrand covers unweighted and bounded-weight truncations. First step: prove |c_q(f)| ≤ gcd(q, f), bound the absolute logarithmic integrand on [1, M], group by d = gcd(q, f), and combine d(f) ≪_ε f^ε with the tail of (log r)² / r². Downstream consumer: invoked at M and 3M by the conditional assembly lemma and reusable for Meurman 2001."
+      },
+      "source": "https://doi.org/10.24033/asens.1700",
+      "track": "motohashi-additive-divisor-spectral",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.MotohashiRamanujanMainTermTail",
+      "file": "lean/Conjectures/Goldbach/MotohashiRamanujanMainTermTail.lean",
+      "route_source": "motohashi-additive-divisor-spectral"
+    },
+    {
+      "id": "L-goldbach-motohashi-smooth-to-sharp-transfer",
+      "statement": "letI := Classical.propDecidable;\n∀ (γ α : ℝ), 0 < γ → γ < 1 → 0 ≤ α → α ≤ (1 : ℝ) / 4 →\n  let c_ram : ℕ → ℕ → ℝ := fun f q =>\n    ∑ a ∈ (Finset.Icc 1 q).filter (fun a : ℕ => Nat.Coprime a q),\n      Real.cos (2 * Real.pi * (a : ℝ) * (f : ℝ) / (q : ℝ));\n  let MT : ℕ → ℕ → ℝ := fun f M =>\n    ∑ q ∈ Finset.Icc 1 M,\n      (c_ram f q / ((q : ℝ) ^ 2)) *\n        MeasureTheory.integral\n          (MeasureTheory.Measure.restrict MeasureTheory.volume (Set.Icc (1 : ℝ) (M : ℝ)))\n          (fun x : ℝ =>\n            (Real.log x + 2 * γ - 2 * Real.log (q : ℝ)) *\n            (Real.log (x + (f : ℝ)) + 2 * γ - 2 * Real.log (q : ℝ)));\n  let MT_W : ℕ → ℕ → (ℝ → ℝ) → ℝ := fun f M W =>\n    ∑ q ∈ Finset.Icc 1 (3 * M),\n      (c_ram f q / ((q : ℝ) ^ 2)) *\n        MeasureTheory.integral\n          (MeasureTheory.Measure.restrict MeasureTheory.volume (Set.Icc (1 : ℝ) (3 * (M : ℝ))))\n          (fun x : ℝ =>\n            W x * (Real.log x + 2 * γ - 2 * Real.log (q : ℝ)) *\n            (Real.log (x + (f : ℝ)) + 2 * γ - 2 * Real.log (q : ℝ)));\n  (∀ (ε : ℝ), 0 < ε →\n    ∃ (C₁ : ℝ), 0 < C₁ ∧\n      ∀ (M f : ℕ) (Δ B : ℝ) (W : ℝ → ℝ),\n        4 ≤ M → 1 ≤ f →\n        (f : ℝ) ≤ ((M : ℝ) ^ (1 / ((1 : ℝ) / 2 + α))) →\n        1 ≤ Δ → 4 * Δ ≤ (M : ℝ) → 1 ≤ B →\n        ContDiff ℝ 4 W →\n        (∀ x : ℝ, 0 ≤ W x ∧ W x ≤ 1) →\n        (∀ x : ℝ, x ≤ (M : ℝ) / 2 ∨ 5 * (M : ℝ) / 2 ≤ x → W x = 0) →\n        (∀ j : ℕ, j ≤ 4 → ∀ x : ℝ, ‖iteratedDeriv j W x‖ ≤ B * (Δ ^ (-(j : ℤ)))) →\n        let S : ℝ := ((M : ℝ) ^ 2) + (M : ℝ) * (f : ℝ);\n        |(∑ n ∈ Finset.Icc 1 (3 * M),\n            ((Nat.divisors n).card : ℝ) * ((Nat.divisors (n + f)).card : ℝ) * W (n : ℝ)) -\n          MT_W f M W| ≤\n          C₁ * B *\n            ((S ^ ((1 : ℝ) / 2)) / (Δ ^ ((1 : ℝ) / 2)) +\n             ((f : ℝ) ^ ((1 : ℝ) / 4 + α)) * (S ^ ((1 : ℝ) / 2)) / Δ +\n             ((f : ℝ) ^ ((1 : ℝ) / 2 + α))) *\n            (((M : ℝ) * (f : ℝ)) ^ ε)) →\n  (∀ (ε : ℝ), 0 < ε →\n    ∃ (C₂ : ℝ), 0 < C₂ ∧\n      ∀ (M f : ℕ), 2 ≤ M → 1 ≤ f →\n        (f : ℝ) ≤ ((M : ℝ) ^ (1 / ((1 : ℝ) / 2 + α))) →\n        let S : ℝ := ((M : ℝ) ^ 2) + (M : ℝ) * (f : ℝ);\n        |(∑ n ∈ Finset.Icc 1 M,\n            ((Nat.divisors n).card : ℝ) * ((Nat.divisors (n + f)).card : ℝ)) -\n          MT f M| ≤\n          C₂ * (S ^ (((1 : ℝ) / 3) + ε) +\n                ((f : ℝ) ^ ((1 : ℝ) / 8 + α / 2)) * (S ^ (((1 : ℝ) / 4) + ε)) +\n                ((f : ℝ) ^ ((1 : ℝ) / 2 + α)) * ((M : ℝ) ^ ε)))",
+      "plain_statement": {
+        "zh": "固定 γ ∈ (0, 1) 与 α ∈ [0, 1/4]，记 S = M² + Mf，MT(f, M) 为 q ≤ M、[1, M] 上的尖锐拉马努金积分主项，MT_W 为 q ≤ 3M、[1, 3M] 上带权 W 的主项。若对任意 ε > 0 及任意取值 [0, 1]、支集在 (M/2, 5M/2)、四阶导数受 BΔ^{−j} 控制（1 ≤ Δ ≤ M/4，B ≥ 1）的 W，当 1 ≤ f ≤ M^{1/(1/2+α)} 时光顺和减 MT_W 不超过 C₁B(S^{1/2}/Δ^{1/2} + f^{1/4+α}S^{1/2}/Δ + f^{1/2+α})(Mf)^ε，证明尖锐 [1, M] 误差不超过 C₂(S^{1/3+ε} + f^{1/8+α/2}S^{1/4+ε} + f^{1/2+α}M^ε)。",
+        "en": "Fix γ in (0, 1) and α in [0, 1/4], with S = M² + Mf, sharp main term MT(f, M) over q ≤ M and [1, M], and weighted main term MT_W over q ≤ 3M and [1, 3M]. Assume for every ε > 0 there exists C₁ > 0 such that for all M ≥ 4, 1 ≤ f ≤ M^{1/(1/2+α)}, 1 ≤ Δ ≤ M/4, B ≥ 1, and C4 weights W in [0, 1] vanishing outside (M/2, 5M/2) with j-th derivative ≤ BΔ^{−j} (j ≤ 4), the smoothed sum over 1 ≤ n ≤ 3M minus MT_W is at most C₁B(S^{1/2}/Δ^{1/2} + f^{1/4+α}S^{1/2}/Δ + f^{1/2+α})(Mf)^ε. Prove the sharp [1, M] error is at most C₂(S^{1/3+ε} + f^{1/8+α/2}S^{1/4+ε} + f^{1/2+α}M^ε)."
+      },
+      "brief": {
+        "zh": "现有基础与新增工作：本题为纯实分析转移引理，无谱理论与未证前置；支集窗放宽到 (M/2, 5M/2) 使二进子区间上下光滑包络均能完整落入窗内。第一步：用标准光滑过渡函数在宽度 Δ 的过渡带构造四阶可微上下包络，借非负性比较光顺与尖锐和，估计主项在过渡带及 q > M 处的差，并取 Δ ≈ min(M/4, S^{1/3} + f^{1/8+α/2}S^{1/4}) 优化前两项。下游用途：条件拼装定理在 α = 7/64 处直接调用以推出 Motohashi 1994，参数化设计亦复用于 α = 1/4 无条件情形。",
+        "en": "Existing inputs and new work: a pure real-analysis transfer lemma with no spectral theory or open prerequisites. Widening the support window to (M/2, 5M/2) ensures both upper and lower smooth envelopes of dyadic blocks fit inside. First step: build C4 bump envelopes over width-Δ bands from a standard smooth transition function, sandwich the sharp sum by nonnegativity, bound main-term transition and tail differences, and balance Δ near min(M/4, S^{1/3} + f^{1/8+α/2}S^{1/4}). Downstream consumer: instantiated at α = 7/64 by the conditional assembly lemma and reusable at α = 1/4."
+      },
+      "source": "https://doi.org/10.24033/asens.1700",
+      "track": "motohashi-additive-divisor-spectral",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [],
+      "module": "Conjectures.Goldbach.MotohashiSmoothToSharpTransfer",
+      "file": "lean/Conjectures/Goldbach/MotohashiSmoothToSharpTransfer.lean",
+      "route_source": "motohashi-additive-divisor-spectral"
+    },
+    {
+      "id": "L-goldbach-motohashi-spectral-parent-assembly",
+      "statement": "letI := Classical.propDecidable;\n(∃ (γ : ℝ), 0 < γ ∧ γ < 1 ∧\n  ∀ (ε : ℝ), 0 < ε →\n    ∃ (C₀ : ℝ), 0 < C₀ ∧\n      ∀ (M f : ℕ) (Δ B : ℝ) (W : ℝ → ℝ),\n        4 ≤ M → 1 ≤ f →\n        (f : ℝ) ≤ ((M : ℝ) ^ ((64 : ℝ) / 39)) →\n        1 ≤ Δ → 4 * Δ ≤ (M : ℝ) → 1 ≤ B →\n        ContDiff ℝ 4 W →\n        (∀ x : ℝ, 0 ≤ W x ∧ W x ≤ 1) →\n        (∀ x : ℝ, x ≤ (M : ℝ) / 2 ∨ 5 * (M : ℝ) / 2 ≤ x → W x = 0) →\n        (∀ j : ℕ, j ≤ 4 → ∀ x : ℝ, ‖iteratedDeriv j W x‖ ≤ B * (Δ ^ (-(j : ℤ)))) →\n        let c_ram : ℕ → ℝ := fun q =>\n          ∑ a ∈ (Finset.Icc 1 q).filter (fun a : ℕ => Nat.Coprime a q),\n            Real.cos (2 * Real.pi * (a : ℝ) * (f : ℝ) / (q : ℝ));\n        let MT_W_inf : ℝ :=\n          ∑' q : ℕ,\n            if 1 ≤ q then\n              (c_ram q / ((q : ℝ) ^ 2)) *\n                MeasureTheory.integral\n                  (MeasureTheory.Measure.restrict MeasureTheory.volume (Set.Icc (1 : ℝ) (3 * (M : ℝ))))\n                  (fun x : ℝ =>\n                    W x * (Real.log x + 2 * γ - 2 * Real.log (q : ℝ)) *\n                    (Real.log (x + (f : ℝ)) + 2 * γ - 2 * Real.log (q : ℝ)))\n            else 0;\n        let S : ℝ := ((M : ℝ) ^ 2) + (M : ℝ) * (f : ℝ);\n        |(∑ n ∈ Finset.Icc 1 (3 * M),\n            ((Nat.divisors n).card : ℝ) * ((Nat.divisors (n + f)).card : ℝ) * W (n : ℝ)) -\n          MT_W_inf| ≤\n          C₀ * B *\n            ((((M : ℝ) ^ ((1 : ℝ) / 2)) * ((Nat.divisors f).card : ℝ)) *\n              MeasureTheory.integral\n                (MeasureTheory.Measure.restrict MeasureTheory.volume\n                  (Set.Icc (1 : ℝ) (((M : ℝ) + (f : ℝ)) / Δ)))\n                (fun t : ℝ =>\n                  (‖riemannZeta (((1 : ℝ) / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 4) /\n                  (‖riemannZeta ((1 : ℂ) + 2 * (t : ℂ) * Complex.I)‖ ^ 2) *\n                  ((1 + t) ^ (-(1 : ℝ) / 2))) +\n             ((S ^ ((1 : ℝ) / 2)) / (Δ ^ ((1 : ℝ) / 2)) +\n              ((f : ℝ) ^ ((23 : ℝ) / 64)) * (S ^ ((1 : ℝ) / 2)) / Δ +\n              ((f : ℝ) ^ ((39 : ℝ) / 64))) *\n             (((M : ℝ) * (f : ℝ)) ^ ε))) →\n(∃ (γ : ℝ), 0 < γ ∧ γ < 1 ∧\n  ∀ (ε : ℝ), 0 < ε →\n    ∃ (C : ℝ), 0 < C ∧\n      ∀ (M f : ℕ), 2 ≤ M → 1 ≤ f →\n        (f : ℝ) ≤ ((M : ℝ) ^ ((64 : ℝ) / 39)) →\n        let c_ram : ℕ → ℝ := fun q =>\n          ∑ a ∈ (Finset.Icc 1 q).filter (fun a : ℕ => Nat.Coprime a q),\n            Real.cos (2 * Real.pi * (a : ℝ) * (f : ℝ) / (q : ℝ));\n        let MT : ℝ :=\n          ∑ q ∈ Finset.Icc 1 M,\n            (c_ram q / ((q : ℝ) ^ 2)) *\n              MeasureTheory.integral\n                (MeasureTheory.Measure.restrict MeasureTheory.volume (Set.Icc (1 : ℝ) (M : ℝ)))\n                (fun x : ℝ =>\n                  (Real.log x + 2 * γ - 2 * Real.log (q : ℝ)) *\n                  (Real.log (x + (f : ℝ)) + 2 * γ - 2 * Real.log (q : ℝ)));\n        let S : ℝ := ((M : ℝ) ^ 2) + (M : ℝ) * (f : ℝ);\n        |(∑ n ∈ Finset.Icc 1 M,\n            ((Nat.divisors n).card : ℝ) * ((Nat.divisors (n + f)).card : ℝ)) -\n          MT| ≤\n          C * (S ^ (((1 : ℝ) / 3) + ε) +\n               ((f : ℝ) ^ ((23 : ℝ) / 128)) * (S ^ (((1 : ℝ) / 4) + ε)) +\n               ((f : ℝ) ^ ((39 : ℝ) / 64)) * ((M : ℝ) ^ ε)))",
+      "plain_statement": {
+        "zh": "条件拼装定理：假设存在 γ ∈ (0, 1)，使得对任意 ε > 0 及任意取值 [0, 1]、支集在 (M/2, 5M/2)、四阶导数受 BΔ^{−j} 控制的光顺权 W（1 ≤ Δ ≤ M/4，1 ≤ f ≤ M^{64/39}），光顺二元加法除数和与无穷拉马努金加权主项之差不超过 C₀B 乘以连续谱加权四阶矩积分（上限 (M+f)/Δ，权重 M^{1/2}d(f)）与 α = 7/64 离散谱误差（指数 23/64 与 39/64）之和。则直接推出 Motohashi 1994 母题的尖锐截断一致界（指数 1/3、23/128、1/4 与 39/64，覆盖 1 ≤ f ≤ M^{64/39}）。",
+        "en": "Conditional assembly: assume there exists γ in (0, 1) such that for every ε > 0 and every C4 weight W in [0, 1] supported in (M/2, 5M/2) with j-th derivative ≤ BΔ^{−j} (1 ≤ Δ ≤ M/4, 1 ≤ f ≤ M^{64/39}), the smoothed divisor correlation minus the infinite Ramanujan weighted main term is bounded by C₀B times M^{1/2}d(f) times the continuous-spectrum integral up to (M+f)/Δ plus the α = 7/64 discrete-spectrum terms (exponents 23/64 and 39/64). Then the exact sharp-cutoff Motohashi 1994 bound holds over 1 ≤ f ≤ M^{64/39} with exponents 1/3, 23/128, 1/4, and 39/64."
+      },
+      "brief": {
+        "zh": "现有基础与新增工作：本题为纯条件蕴含定理，前置为同路线的三个无条件引理（拉马努金绝对尾项界、非负连续谱界、光顺转尖锐引理），不假定 Kim–Sarnak 界已证；离散谱 α = 7/64 被显式置于前提中。第一步：在 3M 处调用绝对尾项引理截断无穷主项至 q ≤ 3M，再于 T = (M+f)/Δ ≥ 4 处调用连续谱界并结合 d(f) ≪_ε f^ε 将其吸收进 S^{1/2}/Δ^{1/2} 项，最后代入 α = 7/64 的转移引理。下游用途：前提补齐后可逐字导出母题原陈述并解锁 Meurman 2001。",
+        "en": "Existing inputs and new work: a pure conditional implication whose prerequisites are the three sibling unconditional lemmas (Ramanujan tail, continuous spectrum, and smooth-to-sharp transfer), isolating the α = 7/64 discrete-spectrum bound as an explicit hypothesis. First step: apply the absolute tail lemma at 3M to truncate the infinite main term, apply the continuous-spectrum bound at T = (M+f)/Δ ≥ 4 with d(f) ≪_ε f^ε to absorb it into S^{1/2}/Δ^{1/2}, and invoke the transfer lemma at α = 7/64. Downstream consumer: yields the exact Motohashi 1994 statement once the premise is proved."
+      },
+      "source": "https://doi.org/10.24033/asens.1700",
+      "track": "motohashi-additive-divisor-spectral",
+      "program": "correlation",
+      "role": "conditional",
+      "parallel": true,
+      "imports": [],
+      "depends_on": [
+        "L-goldbach-motohashi-ramanujan-main-term-tail",
+        "L-goldbach-motohashi-continuous-spectrum-bound",
+        "L-goldbach-motohashi-smooth-to-sharp-transfer"
+      ],
+      "module": "Conjectures.Goldbach.MotohashiSpectralParentAssembly",
+      "file": "lean/Conjectures/Goldbach/MotohashiSpectralParentAssembly.lean",
+      "route_source": "motohashi-additive-divisor-spectral"
+    },
+    {
       "id": "L-goldbach-cut-4a1bf10b303b2a5ecf1207fd",
       "statement": "∀ (x1 : ℝ), (0 : ℝ) < x1 → ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → ∑ x4 ∈ Finset.range ((2 : ℕ) ^ x3 + (1 : ℕ)) with (2 : ℕ) ^ x3 ≤ (3 : ℕ) * x4 ∧ (3 : ℕ) * x4 ≤ (2 : ℕ) * (2 : ℕ) ^ x3 ∧ x4 % (2 : ℕ) = (1 : ℕ), ((((2 : ℝ) * if Nat.Prime x4 then Real.log ↑x4 else (0 : ℝ)) + (2 : ℝ) * if Nat.Prime ((2 : ℕ) ^ x3 - x4) then Real.log ↑((2 : ℕ) ^ x3 - x4) else (0 : ℝ)) - (4 : ℝ)) ≤ ((2 / 3 : ℝ) + x1) * (2 : ℝ) ^ x3",
       "plain_statement": {
@@ -34256,6 +34351,21 @@
         "arc-budget"
       ],
       "route_source": "major-arc-model-assembly"
+    },
+    {
+      "id": "motohashi-additive-divisor-spectral",
+      "title": {
+        "zh": "Motohashi 一致加法除数谱分解",
+        "en": "Motohashi Uniform Additive Divisor Spectral Decomposition"
+      },
+      "description": {
+        "zh": "将 L-goldbach-motohashi-1994-additive-divisor-uniform-2over3 拆解为 4 个结构紧致的组件：Ramanujan 绝对主项尾项界、非负加权连续谱四阶矩积分界、放宽支集窗的参数化光顺转尖锐移位定理，以及从光顺离散谱 α=7/64 输入恢复母题原陈述的条件拼装定理。",
+        "en": "Decomposes L-goldbach-motohashi-1994-additive-divisor-uniform-2over3 into 4 focused components: absolute Ramanujan main-term tail, nonnegative weighted continuous-spectrum fourth-moment bound, widened-support smooth-to-sharp transfer parameterized by α∈[0,1/4], and a conditional assembly recovering the exact parent statement from the smoothed discrete-spectrum α=7/64 input."
+      },
+      "feeds": [
+        "large-sieve-dispersion"
+      ],
+      "route_source": "motohashi-additive-divisor-spectral"
     },
     {
       "id": "ratios-conditional",

@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-motohashi-continuous-spectrum-bound",
+  "statement": "letI := Classical.propDecidable;\n∀ (ε : ℝ), 0 < ε →\n  ∃ (C : ℝ), 0 < C ∧\n    ∀ (T : ℝ), 2 ≤ T →\n      MeasureTheory.integral\n          (MeasureTheory.Measure.restrict MeasureTheory.volume (Set.Icc (1 : ℝ) T))\n          (fun t : ℝ =>\n            (‖riemannZeta (((1 : ℝ) / 2 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 4) /\n            (‖riemannZeta ((1 : ℂ) + 2 * (t : ℂ) * Complex.I)‖ ^ 2) *\n            ((1 + t) ^ (-(1 : ℝ) / 2))) ≤\n        C * (T ^ (((1 : ℝ) / 2) + ε))",
+  "plain_statement": {
+    "zh": "对任意实数 ε > 0，存在常数 C > 0，使得对所有实数 T ≥ 2，非负函数 |ζ(1/2 + it)|⁴ / |ζ(1 + 2it)|² 乘以 (1 + t)^{−1/2} 在闭区间 [1, T] 上的勒贝格积分不超过 C · T^{1/2 + ε}。其中 ζ 表示经典黎曼 ζ 函数，t 为实积分变量。",
+    "en": "For every real ε > 0, there exists a constant C > 0 such that for all real T ≥ 2, the integral over the closed interval [1, T] of the nonnegative function (|ζ(1/2 + it)|⁴ / |ζ(1 + 2it)|²) · (1 + t)^{−1/2} is at most C · T^{1/2 + ε}, where ζ denotes the Riemann zeta function."
+  },
+  "brief": {
+    "zh": "现有基础与新增工作：已验证库包含 1926 年 Ingham 四阶矩渐近界以及 1-线上的非零下界（见导入字段），无需重证四阶矩或重新建立 1-线界。新增工作是将两者结合推出带权 (1 + t)^{−1/2} 的非负积分界。第一步：由 1-线下界在 t ≥ 1 上推出 1/|ζ(1 + 2it)|² ≪ t^δ，将 [1, T] 二进分割为 [2^k, 2^{k+1}] 并在各段套用四阶矩界（或分部积分）求和得 T^{1/2+ε}。下游用途：非负性可压制任意振荡核，直接供条件拼装定理消去连续谱项。",
+    "en": "Existing inputs and new work: verified imports already supply the 1926 Ingham fourth moment for zeta and a quantitative lower bound on |ζ(1 + it)| along the 1-line, so neither needs to be reproved. The new step combines them into a weighted nonnegative integral bound. First step: deduce 1 / |ζ(1 + 2it)|² ≪ t^δ for t ≥ 1 from the 1-line lower bound, split [1, T] into dyadic blocks [2^k, 2^{k+1}], and apply the fourth-moment estimate to sum to T^{1/2+ε}. Downstream consumer: dominates any oscillating spectral kernel and feeds the conditional assembly lemma."
+  },
+  "source": "https://doi.org/10.24033/asens.1700",
+  "track": "motohashi-additive-divisor-spectral",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.Ingham1926FourthMomentRiemannZeta",
+    "Conjectures.Goldbach.CosetBlockMostPositive"
+  ],
+  "depends_on": []
+}

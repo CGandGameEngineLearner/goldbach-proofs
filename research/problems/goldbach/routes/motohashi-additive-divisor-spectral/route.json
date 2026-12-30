@@ -1,0 +1,14 @@
+{
+  "id": "motohashi-additive-divisor-spectral",
+  "title": {
+    "zh": "Motohashi 一致加法除数谱分解",
+    "en": "Motohashi Uniform Additive Divisor Spectral Decomposition"
+  },
+  "description": {
+    "zh": "将 L-goldbach-motohashi-1994-additive-divisor-uniform-2over3 拆解为 4 个结构紧致的组件：Ramanujan 绝对主项尾项界、非负加权连续谱四阶矩积分界、放宽支集窗的参数化光顺转尖锐移位定理，以及从光顺离散谱 α=7/64 输入恢复母题原陈述的条件拼装定理。",
+    "en": "Decomposes L-goldbach-motohashi-1994-additive-divisor-uniform-2over3 into 4 focused components: absolute Ramanujan main-term tail, nonnegative weighted continuous-spectrum fourth-moment bound, widened-support smooth-to-sharp transfer parameterized by α∈[0,1/4], and a conditional assembly recovering the exact parent statement from the smoothed discrete-spectrum α=7/64 input."
+  },
+  "feeds": [
+    "large-sieve-dispersion"
+  ]
+}
