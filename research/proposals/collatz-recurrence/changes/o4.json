@@ -1,0 +1,1749 @@
+{
+  "version": 1,
+  "problem": "collatz",
+  "base_revision": "944da691d2d02f918c8112399310a7a406da20d1",
+  "request_id": "collatz-recurrence-o4-v1-944da691",
+  "parent": {
+    "id": "L-collatz-no-nontrivial-cycle-open-v2",
+    "statement_sha256": "61313b3f495ff62974c363ff0a798e2fe3f07e9daf8848ea6ab345abe94035ad"
+  },
+  "motivation": {
+    "zh": "周期有限性 F₃ 可独立攻关。按峰高分解或按首入计数切入，再单独研究有限正数个非平凡圈的可能性。受限赋值排圈只覆盖子族。",
+    "en": "Study finiteness F₃ via heights or first-entry counts, then rule out a finite nonempty set of nontrivial cycles. The binary valuation route covers only a subfamily."
+  },
+  "tasks": [
+    {
+      "id": "L-collatz-f3-periodic-bound",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∃ M : ℕ, ∀ x k : ℕ, x ≥ 1 → k > 0 → Tn k x = x → x ≤ M)",
+      "plain_statement": {
+        "zh": "【难度：研究级】开放问题 F₃。快捷步 T 将偶数减半，奇数 n 送到 (3n+1)/2。若正整数 x 在某个正步数 k 后回到自身，就称 x 为正周期点。是否存在一个统一的自然数 M，使所有这样的 x 都满足 x≤M？允许 k 是最小正周期的任意正整数倍。上界必须同时适用于所有起点与返回时间，不要求指定其数值。这也就是按旋转只计一次的本原正整数圈只有有限多个。",
+        "en": "[Difficulty: research-level] Open problem F₃. Let T halve even n and send odd n to (3n+1)/2. Is there one natural M such that for all positive x and k with Tᵏx=x we have x≤M? A return need not have minimal period. Equivalently, are there only finitely many primitive positive cycles up to rotation? No explicit numerical bound is requested."
+      },
+      "brief": {
+        "zh": "开放。先试峰高导读中同一圈的峰值和奇输入数比较。统一幂界与逐个固定幂的排除经峰高归约合用即可证明有界。也可由首入判据尝试给计数 A(j,j) 建立全尺度多项式上界。若对任意上界都能找到更大的正周期点，就否定 F₃、排圈 O4 和逐点到达 O1。这里未构造这样的反例族。一只非平凡正圈会否定 O4 和 O1，却不足以否定 F₃。多绕平凡圈也不会产生新周期点。若仅得到 F₃，仍须单独排除有限正数个非平凡圈，再处理逃逸。可先报告已能排除的峰高范围。",
+        "en": "Open. Compare peak and odd count on each cycle. The peak reduction needs a uniform power bound and exclusion at every fixed power. Alternatively seek one polynomial bound on the first-entry count A(j,j). Unbounded positive periodic points would refute F₃, O4 and O1. No such family is supplied. One nontrivial cycle refutes O4 and O1 but leaves finiteness undecided. Repeated laps add no points. F₃ still needs exclusion of a finite nonempty family for O4 and recurrence for O1."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/spine.md",
+      "program": "open-conjecture",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-spine"
+    },
+    {
+      "id": "L-collatz-peak-length",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; ∀ x A : ℕ, x ≥ 1 → A > 0 → Tn A x = x → A ≤ 2 * W A x)",
+      "plain_statement": {
+        "zh": "【难度：简单】在正整数上，快捷映射 T 把偶数 y 送到 y/2，把奇数 y 送到 (3y+1)/2。从任意正整数 x 出发，写 xᵢ=Tⁱ(x)，其中 x₀=x。假设某个正整数 A 满足 x_A=x。令 K 为 0≤i<A 中使 xᵢ 为奇数的下标数，每次出现都计入，返回终点不另计。证明 A≤2K。这里不要求 A 是最小返回时间，同一圈可以走多次。",
+        "en": "[Difficulty: simple] On positive integers let T(y)=y/2 for even y and (3y+1)/2 for odd y. Write xᵢ=Tⁱ(x) from any x≥1, with x₀=x. Suppose x_A=x for an integer A>0. Let K count the indices 0≤i<A with xᵢ odd. Count every occurrence and omit the final endpoint. Prove A≤2K, allowing any number of traversals of the same cycle."
+      },
+      "brief": {
+        "zh": "先把奇偶两种分支都写成 2T(y) 的等式。正奇数满足 3y+1≤4y，偶数给出 2T(y)=y。按步数归纳，记录前 t 个输入中的奇数个数 w，证明 2ᵗxₜ≤4ʷx。代入返回等式后要消去正数 x，再利用以 2 为底的幂严格递增。峰高导读给出的这条纸笔推导适用于任意正返回。完整证明要允许重复经过同一点，不可把输入去重。peak-bounded-k 用此界控制返回长度，peak-harmonic 用它保证奇输入非空。",
+        "en": "Start with 2T(y)=y for even y and 2T(y)=3y+1≤4y for positive odd y. Follow the peak guide and induct on t to obtain 2ᵗxₜ≤4ʷx, where w counts odd inputs among the first t positions. At return, cancel x>0 and use strict growth of powers of 2. Keep repeated positions in the proof. The bound controls return length in peak-bounded-k and ensures that the odd-input sum in peak-harmonic is nonempty."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-arc",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; ∀ x t : ℕ, x ≥ 1 → 2 ^ t * Tn t x ≤ 3 ^ (W t x) * (x + 2 ^ t - 1) ∧ (0 < W t x → 3 ^ (W t x) * x < 2 ^ t * Tn t x))",
+      "plain_statement": {
+        "zh": "【难度：中等】给定正整数 x 和任意非负整数 t，令 x₀=x。每步把偶数 y 变为 y/2，把奇数 y 变为 (3y+1)/2，依次得到 x₁ 到 xₜ。记 w 为下标 0≤i<t 中使 xᵢ 为奇数的个数。证明 2ᵗxₜ≤3ʷ(x+2ᵗ−1)，并在 w>0 时证明 3ʷx<2ᵗxₜ。两项都针对同一段轨道，无需返回或各状态互异。t=0 时只要求上界。",
+        "en": "[Difficulty: medium] For any integer x≥1 and integer t≥0 set x₀=x. Take t steps sending even y to y/2 and odd y to (3y+1)/2. Let w count indices 0≤i<t with xᵢ odd. Prove 2ᵗxₜ≤3ʷ(x+2ᵗ−1) and, when w>0, also 3ʷx<2ᵗxₜ for this same segment. No return or distinctness is assumed. At t=0 only the upper bound is required."
+      },
+      "brief": {
+        "zh": "先按步数归纳，把奇输入下标的个数与逐步累加奇偶余数的值对齐。已有的 Conjectures.Collatz.OrbitAffineRemainder 给出仿射等式及 w>0 时的正余项，可复用来证明严格下界。新增义务是余项的上界。偶步不变，奇步把旧余项乘 3 再加 2ᵗ，用 3ʷ(2ᵗ−1) 控制它。全偶时下界不能取严格号。peak-bounded-k 要在返回时合用两界，peak-points 要把较少奇步的起点送入更短区间。两项均需证明。",
+        "en": "First identify the count by positions with the recursive sum of parity bits. Conjectures.Collatz.OrbitAffineRemainder supplies the affine identity and positive remainder for w>0. Also bound the remainder by 3ʷ(2ᵗ−1) by induction. It stays fixed on even steps and triples plus 2ᵗ on odd steps. Strictness fails with no odd input. Prove both bounds for peak-bounded-k, and use the upper bound in peak-points to shorten the interval."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/d5a27a102bb1829ed5f9f0df224a2814281bc650/lean/Conjectures/Collatz/OrbitAffineRemainder.lean#L43-L46",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-bounded-k",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; ∀ x A : ℕ, x ≥ 1 → A > 0 → Tn A x = x → x ≤ 12 ^ (W A x))",
+      "plain_statement": {
+        "zh": "【难度：中等】令 x 为任意正整数，x₀=x。每步按输入 y 的奇偶取 y/2 或 (3y+1)/2，前者用于偶数，后者用于奇数。设 A 是任意满足 A>0 且 x_A=x 的整数。把 0≤i<A 中奇输入 xᵢ 的出现次数记为 K，包括多次绕圈时的重复出现。证明 x≤12ᴷ。这里 x 是给定的返回起点，可以是偶数，也无须在整圈中取到最小值或最大值。",
+        "en": "[Difficulty: medium] From any positive integer x set x₀=x and iterate y↦y/2 for even y and y↦(3y+1)/2 for odd y. Let A be any integer with A>0 and x_A=x. Count the odd inputs at indices 0≤i<A, including repetitions, to obtain K. Prove x≤12ᴷ. The starting value may be even and need not be an extremum of its cycle."
+      },
+      "brief": {
+        "zh": "先用 peak-length 得到 A≤2K，由 A>0 推出 K≥1。将返回等式代入 peak-arc 的严格下界，消去正起点后取得 3ᴷ<2ᴬ，再把该题上界写成 (2ᴬ−3ᴷ)x≤3ᴷ(2ᴬ−1)。在自然数里移项前要先确认差为正，才能利用整数差至少为 1。最后以 2ᴬ≤4ᴷ 收尾。峰高导读中的这个估计在 peak-to-f3 把奇输入数上界变成所有周期点的共同上界。证明须覆盖每个返回起点，不能只控制最低点。指数界本身仍不足以给统一多项式峰高。",
+        "en": "Apply peak-length to obtain A≤2K and K≥1. At return the strict part of peak-arc gives 3ᴷ<2ᴬ after cancellation. Its upper bound yields (2ᴬ−3ᴷ)x≤3ᴷ(2ᴬ−1). Establish positivity before subtracting in the naturals. The integer gap is at least one and 2ᴬ≤4ᴷ. Cover every starting point, including those away from the minimum. In peak-to-f3 this converts bounded K into bounded periodic points. The exponential estimate alone gives no polynomial height bound."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-peak-length",
+        "L-collatz-peak-arc"
+      ],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-extrema",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let C : ℕ → ℕ → Prop := fun x A => x ≥ 1 ∧ A > 0 ∧ Tn A x = x ∧ (∀ j : ℕ, 0 < j → j < A → Tn j x ≠ x); let M : ℕ → ℕ → ℕ := fun A x => (Finset.range A).sup (fun i => Tn i x); ∀ x A : ℕ, C x A → (∀ i < A, x ≤ Tn i x) → x % 2 = 1 ∧ 2 * M A x = 3 * ((O A x).sup (fun i => Tn i x)) + 1)",
+      "plain_statement": {
+        "zh": "【难度：简单】正整数快捷映射把偶数 y 变为 y/2，把奇数 y 变为 (3y+1)/2。设从 x₀=x≥1 出发的轨道最小正返回时间为 A，即 x_A=x 且在 0<i<A 时 xᵢ≠x。假设 0≤i<A 时均有 x≤xᵢ。令 M 为这 A 个状态中的最大值，Mₒ 为其中奇数的最大值，若没有奇数则取 0。证明 x 为奇数，且 2M=3Mₒ+1。",
+        "en": "[Difficulty: simple] Iterate y↦y/2 for even y and y↦(3y+1)/2 for odd y from x₀=x≥1. Let A>0 be the least return time, so x_A=x and xᵢ≠x for 0<i<A. Assume x≤xᵢ for 0≤i<A. Over those indices let M be the maximum of all states and Mₒ the maximum of the odd states, taken as zero if none exist. Prove x is odd and 2M=3Mₒ+1."
+      },
+      "brief": {
+        "zh": "按峰高导读，先用 x_A=x 证明每个状态的下一步仍在所取的 A 个状态内，并为每个状态找圈内前驱。若 x 偶，下一步更小，故奇输入集非空。再取 M 的前驱，它若为偶数就等于 2M，超过最大值。把这个奇前驱与 Mₒ 比较，同时利用 Mₒ 的下一步至多为 M，分别证明等式两侧的不等式。要覆盖峰值在下标 0 的情形。此题为 peak-witnesses 采用全状态峰高提供换算依据，不能把 Mₒ 直接当作 M。可用 1 到 2 再到 1 检查下标。",
+        "en": "Use x_A=x to give every state a successor and predecessor within the cycle. An even minimum would fall, so odd inputs exist. An even predecessor of M would be 2M. Compare the actual odd predecessor with Mₒ and use that its image and the image of Mₒ are at most M. Include a maximum at index zero. This conversion supports the all-state height in peak-witnesses. The cycle 1 to 2 to 1 checks the indexing and shows why Mₒ cannot replace M."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-injective",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let per : ℕ → Prop := fun x => ∃ k : ℕ, k > 0 ∧ Tn k x = x; ∀ t x y : ℕ, per x → per y → Tn t x = Tn t y → x = y)",
+      "plain_statement": {
+        "zh": "【难度：简单】在包含 0 的自然数上定义 T。若 y 为偶数，取 T(y)=y/2，若 y 为奇数，取 T(y)=(3y+1)/2。记 Tᵗ 为连续作用 t 次，T⁰ 是恒等映射。称 z 为周期点，若存在正整数 k 使 Tᵏ(z)=z。对每个非负整数 t 和任意两个周期点 x、y，证明 Tᵗ(x)=Tᵗ(y) 蕴涵 x=y。两点各自的返回时间可以不同，无须事先知道它们是否在同一圈。",
+        "en": "[Difficulty: simple] On the nonnegative integers let T(y)=y/2 for even y and (3y+1)/2 for odd y. Write Tᵗ for t iterations and T⁰ for the identity. A point z is periodic if Tᵏ(z)=z for some integer k>0. For every t≥0 and any periodic x,y prove Tᵗ(x)=Tᵗ(y) implies x=y. Their return times may differ and no common cycle is assumed."
+      },
+      "brief": {
+        "zh": "先按迭代次数归纳，证明先走 a 步再走 b 步等同于走 a+b 步，进而说明返回长度的任意正整数倍仍是返回长度。若 x、y 的返回长度为 k、l，可取 L=(t+1)kl，它同时不小于 t 且是两者的倍数。把相等的两点各再送 L−t 步即可恢复起点。须允许零点和 t=0。峰高导读用这一步在 peak-points 中保留周期点的数目，还能证明最小周期内各点互异。不可对任意起点消去前 t 步，例如 1 与 4 的下一步同为 2。",
+        "en": "First prove the composition rule for iterates by induction. Every positive multiple of a return time is a return time. Given return times k,l use L=(t+1)kl and iterate both equal images another L−t steps. Include zero and t=0. The peak guide uses this in peak-points to preserve cardinality and to show distinctness within one least period. Cancellation fails on unrestricted starts, since 1 and 4 both map to 2."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-weight",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; ∀ t : ℕ, (∑ x ∈ Finset.Icc (1 : ℕ) (2 ^ t), (12 / 7 : ℝ) ^ (W t x)) = (19 / 7 : ℝ) ^ t)",
+      "plain_statement": {
+        "zh": "【难度：中等】在正整数上迭代快捷映射 T，偶输入 y 变为 y/2，奇输入 y 变为 (3y+1)/2。固定任意非负整数 t，对每个满足 1≤x≤2ᵗ 的整数 x，令 wₜ(x) 为下标 0≤i<t 中使 Tⁱ(x) 为奇数的个数，T⁰(x)=x。赋给 x 实数权 (12/7) 的 wₜ(x) 次幂。证明这些权在整个闭区间上的和恰为 (19/7)ᵗ。这里不对起点施加周期性条件。",
+        "en": "[Difficulty: medium] On positive integers let T(y)=y/2 for even y and (3y+1)/2 for odd y. For every integer t≥0 and integer 1≤x≤2ᵗ let wₜ(x) count indices 0≤i<t with Tⁱ(x) odd, where T⁰(x)=x. Give x the real weight (12/7) raised to wₜ(x). Prove the sum over this entire closed interval equals (19/7)ᵗ. No periodicity is imposed."
+      },
+      "brief": {
+        "zh": "从 t 到 t+1 时，将 x 与 x+2ᵗ 配对。先对 i≤t 归纳，证明第 i 步状态差为 2^(t−i)·3^w，w 统计此前 i 个输入中的奇数。到 i=t 时差才变为奇数，所以新添的两项奇偶相反，总权多乘 1+12/7。也可用 return-layer 的分层计数，把 2ᵗ 留在原处，其余起点加 2ᵗ 以匹配其半开区间。要证所有 t 的等式，含 t=0 的单点区间。peak-tail 用此精确总权控制奇输入较多的起点数。",
+        "en": "Pair x with x+2ᵗ when passing from t to t+1. Induct up to i=t on the state difference 2^(t−i)·3^w with w counting odd inputs before i. Only at i=t is it odd, so the next parities differ and the total gains a factor 1+12/7. Alternatively use return-layer by keeping 2ᵗ fixed and shifting all other starts by 2ᵗ to its half-open interval. Include the singleton at t=0. The exact total feeds the count of large odd weights in peak-tail."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-tail",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; ∃ r : ℝ, 1 < r ∧ r ^ 20 < 2 ^ 19 ∧ ∀ t : ℕ, (((Finset.Icc (1 : ℕ) (2 ^ t)).filter (fun x : ℕ => (2 : ℕ) ^ t < 4 * 3 ^ (W t x))).card : ℝ) ≤ 4 * r ^ t)",
+      "plain_statement": {
+        "zh": "【难度：困难】快捷映射在正整数上把偶数 y 送到 y/2，把奇数 y 送到 (3y+1)/2。对非负整数 t 和正整数 x，令 w 为从 x 出发前 t 步中奇输入的次数，只计下标 0≤i<t 的输入。证明存在一个实数 r，满足 r>1 且 r²⁰<2¹⁹，使对所有 t，在闭区间 [1,2ᵗ] 内满足 2ᵗ<4·3ʷ 的整数起点总数至多为 4rᵗ。r 必须与 t 无关。",
+        "en": "[Difficulty: hard] Send even y to y/2 and odd y to (3y+1)/2 on positive integers. Let w count odd inputs in the first t steps from x, at indices 0≤i<t. Prove there is one real r>1 with r²⁰<2¹⁹ such that for every integer t≥0 at most 4rᵗ integers x in [1,2ᵗ] have 2ᵗ<4·3ʷ. The same r must work at every scale."
+      },
+      "brief": {
+        "zh": "先用 3¹⁴⁷<2²³³ 和 3^(w+2)>2ᵗ，得 233(w+2)≥147t。以此给每个保留起点的权 (12/7)ʷ 作下界，再与 peak-weight 的总权比较。峰高导读选 r²³³=19²³³/(7⁸⁶·12¹⁴⁷)，给出了核验 r²⁰<2¹⁹ 的整数幂比较。应证明 r 的两端严格界，并将权重损失控制在因子 4 内。peak-points 要把此界在多个尺度相加，peak-small-power 还需要严格指数差，浮点近似或等号都不够。",
+        "en": "Use 3¹⁴⁷<2²³³ and 3^(w+2)>2ᵗ to obtain 233(w+2)≥147t. Bound each retained weight (12/7)ʷ below and compare with peak-weight. The peak guide sets r²³³=19²³³/(7⁸⁶·12¹⁴⁷) and gives an integer check for r²⁰<2¹⁹. Prove both strict bounds and keep the loss within a factor of 4. The estimate is summed across scales in peak-points. The strict gap matters in peak-small-power, so equality or floating point estimates are insufficient."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-peak-weight"
+      ],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-points",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let per : ℕ → Prop := fun x => ∃ k : ℕ, k > 0 ∧ Tn k x = x; ∃ r c : ℝ, 1 < r ∧ r ^ 20 < 2 ^ 19 ∧ 0 < c ∧ ∀ t : ℕ, ∀ s : Finset ℕ, (∀ x ∈ s, 1 ≤ x ∧ x ≤ 2 ^ t ∧ per x) → (s.card : ℝ) ≤ c * r ^ t)",
+      "plain_statement": {
+        "zh": "【难度：困难】正整数快捷映射 T 把偶数 y 送到 y/2，把奇数 y 送到 (3y+1)/2。称 x 为周期点，若存在正整数 k 满足 Tᵏ(x)=x。证明存在实数 r、c，满足 1<r、r²⁰<2¹⁹ 且 c>0，使对每个非负整数 t 和每个有限集 S，只要 S 中每个元素都是闭区间 [1,2ᵗ] 内的正整数周期点，就有 |S|≤crᵗ。各点可以来自不同的圈，含偶数点，常数不依赖 S 或 t。",
+        "en": "[Difficulty: hard] Let T(y)=y/2 for even y and (3y+1)/2 for odd y on positive integers. Call x periodic if Tᵏ(x)=x for some integer k>0. Prove there exist real r>1 and c>0 with r²⁰<2¹⁹ such that for every integer t≥0 and every finite set S of periodic points in [1,2ᵗ], its size is at most crᵗ. Even points and different cycles are allowed. The constants are uniform in S and t."
+      },
+      "brief": {
+        "zh": "取 peak-tail 提供的 r。对 t≥1，先删去满足 2ᵗ<4·3ʷ 的至多 4rᵗ 个起点，w 为前 t 步的奇输入次数。用 peak-arc 得到余下各点的像 Tᵗ(x)<2·3ʷ≤2^(t−1)。像仍是周期点，peak-injective 保证互异。直接对有限集归纳，从 t=0 时至多一个点开始，把各层费用作几何求和。必须给出与集合无关的 c。peak-small-power 将界用于单圈，peak-drift 用它控制高周期点倒数和，两处可共用同一个 r。",
+        "en": "Use r from peak-tail. For t≥1 remove at most 4rᵗ starts with 2ᵗ<4·3ʷ, where w counts odd inputs in t steps. By peak-arc the other images satisfy Tᵗ(x)<2·3ʷ≤2^(t−1). They remain periodic and distinct by peak-injective. Induct on t for finite sets, starting with at most one point at t=0. Sum a geometric series to get uniform c. The same r controls one cycle in peak-small-power and high reciprocal sums in peak-drift."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-peak-arc",
+        "L-collatz-peak-injective",
+        "L-collatz-peak-tail"
+      ],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-small-power",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let C : ℕ → ℕ → Prop := fun x A => x ≥ 1 ∧ A > 0 ∧ Tn A x = x ∧ (∀ j : ℕ, 0 < j → j < A → Tn j x ≠ x); let M : ℕ → ℕ → ℕ := fun A x => (Finset.range A).sup (fun i => Tn i x); ∀ c : ℕ, ∃ B : ℕ, ∀ x A : ℕ, C x A → (M A x) ^ 19 ≤ c * (W A x) ^ 20 → W A x ≤ B)",
+      "plain_statement": {
+        "zh": "【难度：困难】在正整数上，偶输入 y 下一步取 y/2，奇输入 y 下一步取 (3y+1)/2。对任意正整数起点 x₀，若它在 A 步后首次返回自身，令 K 为 0≤i<A 中 xᵢ 为奇数的下标数，M 为0≤i<A 范围内所有状态的最大值，包括偶数状态。证明对每个固定非负整数 c，存在只依赖 c 的非负整数 B，使所有满足 M¹⁹≤cK²⁰ 的这种周期都有 K≤B。",
+        "en": "[Difficulty: hard] On positive integers send even y to y/2 and odd y to (3y+1)/2. Suppose x₀ first returns to itself after A>0 steps. Let K count the odd xᵢ at 0≤i<A and M be the maximum of all A states, including even ones. Prove that for every fixed integer c≥0 some integer B≥0 depending only on c bounds K for every such cycle with M¹⁹≤cK²⁰."
+      },
+      "brief": {
+        "zh": "先说明最小正周期内 A 个点互异。若两个状态相同，可消去相同的前置步数，导出更短返回。取最小的 t≥0 使 M≤2ᵗ，则 2ᵗ<2M。由 peak-points 给出的统一常数 C、r 得 K≤A≤Crᵗ。将它代入 M¹⁹≤cK²⁰，比较 (r²⁰/2¹⁹)ᵗ 与固定正数，单独处理 c=0。峰高导读由此得到与圈无关的整数界。它给 peak-fixed-power 一个可检验的增长范围，不能把指数 20/19 直接扩大到 2，也不可用多绕几圈的 K。",
+        "en": "Show the A states are distinct by cancelling a common initial iterate on periodic points. A repeat would give an earlier return. Choose t least with M≤2ᵗ so 2ᵗ<2M. Apply peak-points to get K≤A≤Crᵗ. Substitute into M¹⁹≤cK²⁰ and compare (r²⁰/2¹⁹)ᵗ with a fixed positive constant. Handle c=0 separately. Give a uniform integer bound. This covers a range for peak-fixed-power, short of exponent 2. Repeated traversals would invalidate the count."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-peak-points"
+      ],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-log",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let a : ℝ := Real.log 3 / Real.log 2; let D : ℕ → ℕ → ℝ := fun t x => (t : ℝ) - a * (W t x : ℝ); ∀ x t : ℕ, x ≥ 1 → Real.log (Nat.cast (Tn t x) : ℝ) - Real.log (x : ℝ) + D t x * Real.log 2 = ∑ i ∈ O t x, Real.log (1 + 1 / (3 * (Nat.cast (Tn i x) : ℝ))))",
+      "plain_statement": {
+        "zh": "【难度：中等】任取正整数 x 和非负整数 t，置 x₀=x，每步令偶数 y 变为 y/2，奇数 y 变为 (3y+1)/2。设 O 为 0≤i<t 中 xᵢ 为奇数的下标集合，w=|O|。证明 ln xₜ−ln x+(t−w log₂3) ln 2 等于各项 ln(1+1/(3xᵢ)) 在 i∈O 上的和。这里 ln 是自然对数，log₂ 是以 2 为底的对数。轨道无须闭合，t=0 时取空和。",
+        "en": "[Difficulty: medium] Given an integer x≥1 and integer t≥0, put x₀=x and map even y to y/2 and odd y to (3y+1)/2. Let O be the set of indices 0≤i<t with xᵢ odd and let w=|O|. Prove that ln xₜ−ln x+(t−w log₂3) ln 2 equals the sum of ln(1+1/(3xᵢ)) over i in O. Here ln is natural and log₂ is base two. No return is required and t=0 gives an empty sum."
+      },
+      "brief": {
+        "zh": "先在自然数中证明各步结果为正，并按奇偶写出 2xᵢ₊₁=xᵢ 或 2xᵢ₊₁=3xᵢ+1，再转成实数等式。这样能避免把自然数除法错误当成实数除法。依峰高导读，对 t 归纳，偶步的对数增量是 −ln 2，奇步把 3xᵢ+1 分解为 3xᵢ 与 1+1/(3xᵢ) 的乘积，分离出新增修正项。需保留各时刻对应的和式。peak-harmonic 在整圈上使用它，peak-ascent 比较前缀与整圈的修正，因而仅证明返回情形还不够。",
+        "en": "Prove positivity and establish 2xᵢ₊₁=xᵢ or 2xᵢ₊₁=3xᵢ+1 in the naturals before passing to reals. This avoids treating integer division as real division. Induct on t as in the peak guide. The even increment is −ln 2. For an odd step factor 3xᵢ+1 as 3xᵢ times 1+1/(3xᵢ) and isolate the correction. Keep the indexed sum. A return-only proof would serve peak-harmonic but miss the prefix comparison in peak-ascent."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-harmonic",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let a : ℝ := Real.log 3 / Real.log 2; let D : ℕ → ℕ → ℝ := fun t x => (t : ℝ) - a * (W t x : ℝ); ∀ x A : ℕ, x ≥ 1 → A > 0 → Tn A x = x → let R := ∑ i ∈ O A x, 1 / (Nat.cast (Tn i x) : ℝ); 0 < D A x ∧ R / 4 ≤ D A x * Real.log 2 ∧ D A x * Real.log 2 ≤ R / 3)",
+      "plain_statement": {
+        "zh": "【难度：中等】令 x₀ 为正整数，迭代偶数 y 取 y/2、奇数 y 取 (3y+1)/2 的快捷映射。任给正整数 A，假设 x_A=x₀。令 K 为 0≤i<A 中奇输入的次数，R 为这些奇输入 xᵢ 的倒数之和。置 Δ=A−K log₂3。证明 Δ>0 且 R/4≤Δ ln 2≤R/3，其中 ln 为自然对数。允许 A 不是最小返回时长，重复出现的奇输入逐次计入 K 和 R。",
+        "en": "[Difficulty: medium] From any positive integer x₀ iterate y↦y/2 on even inputs and y↦(3y+1)/2 on odd inputs. For any integer A>0 with x_A=x₀ let K count the odd inputs at 0≤i<A and let R sum their reciprocals. Set Δ=A−K log₂3. Prove Δ>0 and R/4≤Δ ln 2≤R/3, with ln the natural log. A need not be minimal. Count repeated inputs each time in both K and R."
+      },
+      "brief": {
+        "zh": "先用 peak-log 在 t=A 时消去首末状态的对数差。对每个奇输入 y，取 u=1/(3y)，利用 u/(1+u)≤ln(1+u)≤u。可把 ln 的导数在区间两端夹住，也可对 1+u 及其倒数分别用对数上界。由 y≥1 得 3y+1≤4y。还须用 peak-length 的 A≤2K 排除空和，才能断言 Δ 严格为正。峰高导读中，peak-low 用 Δ ln 2≤R/3 给 R 作下界，peak-drift 用同一不等式给 Δ 作上界。",
+        "en": "Apply peak-log at t=A to cancel the endpoint logs. For each odd y put u=1/(3y) and use u/(1+u)≤ln(1+u)≤u. Bound the derivative at the interval endpoints or apply the log upper bound to 1+u and its reciprocal. Use 3y+1≤4y for y≥1. Strict positivity also needs a nonempty sum, supplied by A≤2K in peak-length. The same inequality Δ ln 2≤R/3 gives a lower bound for R in peak-low and an upper bound for Δ in peak-drift."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-peak-log",
+        "L-collatz-peak-length"
+      ],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-drift",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let C : ℕ → ℕ → Prop := fun x A => x ≥ 1 ∧ A > 0 ∧ Tn A x = x ∧ (∀ j : ℕ, 0 < j → j < A → Tn j x ≠ x); let a : ℝ := Real.log 3 / Real.log 2; let D : ℕ → ℕ → ℝ := fun t x => (t : ℝ) - a * (W t x : ℝ); ∀ ε : ℝ, 0 < ε → ∃ B : ℕ, ∀ x A : ℕ, C x A → B < W A x → D A x < ε ∧ A = ⌈a * (W A x : ℝ)⌉₊)",
+      "plain_statement": {
+        "zh": "【难度：困难】正整数轨道从 x₀ 出发，偶数 y 变为 y/2，奇数 y 变为 (3y+1)/2。若它有最小正返回时间 A，令 K 为 0≤i<A 中 xᵢ 为奇数的下标数。证明对每个实数 ε>0 存在非负整数 B，使所有 K>B 的这种轨道同时满足 A−K log₂3<ε 和 A=⌈K log₂3⌉。阈值只依赖 ε。向上取整指不小于给定实数的最小整数。",
+        "en": "[Difficulty: hard] Start from any positive integer x₀ and map even y to y/2 and odd y to (3y+1)/2. If A is the least positive return time, let K count the indices 0≤i<A with xᵢ odd. Prove that for each real ε>0 there is an integer B≥0 depending only on ε such that all such orbits with K>B satisfy both A−K log₂3<ε and A=⌈K log₂3⌉. The ceiling rounds upward."
+      },
+      "brief": {
+        "zh": "由 peak-points 对区间 (2^(t−1),2ᵗ] 的周期点计数，最小周期内各点互异，故该层倒数和至多为 2C(r/2)ᵗ。先使几何级数尾小于 3 ln 2 乘 min(ε,1)。剩下的低点只有有限个，以其中周期点的最小周期长度最大值作 B，空集取 0。证明同一圈各点最小周期相同，再用 peak-harmonic 同时推出误差和取整。峰高导读以此限制 peak-square 要考察的 A。对每个充分大的 K，A 唯一仍允许不同的圈，也没有得到最后一个 K 的上界。",
+        "en": "By peak-points and distinctness on a least cycle, reciprocals in (2^(t−1),2ᵗ] sum to at most 2C(r/2)ᵗ. Make the geometric tail smaller than 3 ln 2 times min(ε,1). Take B as the largest least period among the remaining low periodic points, or zero if none. All points of a cycle share the same least period. Use peak-harmonic to deduce both claims. This restricts A in peak-square. Unique A for large K neither identifies the cycle nor bounds K."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-peak-points",
+        "L-collatz-peak-harmonic"
+      ],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-low",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let a : ℝ := Real.log 3 / Real.log 2; let D : ℕ → ℕ → ℝ := fun t x => (t : ℝ) - a * (W t x : ℝ); let L : ℕ → ℕ → Finset ℕ := fun A x => (O A x).filter (fun i => (Nat.cast (Tn i x) : ℝ) * D A x ≤ (W A x : ℝ)); ∀ x A : ℕ, x ≥ 1 → A > 0 → Tn A x = x → (3 * Real.log 2 - 1) * D A x ≤ ∑ i ∈ L A x, 1 / (Nat.cast (Tn i x) : ℝ))",
+      "plain_statement": {
+        "zh": "【难度：中等】给定正整数 x₀，按偶数 y 变为 y/2、奇数 y 变为 (3y+1)/2 迭代。设 A>0 是任意整数返回时间，即 x_A=x₀。用 K 统计 0≤i<A 的奇输入次数，置 Δ=A−K log₂3。令 L 恰含所有满足 0≤i<A、xᵢ 为奇数且 xᵢΔ≤K 的下标 i。证明 1/xᵢ 在 i∈L 上的和至少为 (3 ln 2−1)Δ。等号边界的下标保留，重复出现分别计数。",
+        "en": "[Difficulty: medium] From x₀≥1 iterate y↦y/2 on even integers and y↦(3y+1)/2 on odd integers. Let A>0 be any return time, so x_A=x₀. Count odd inputs at 0≤i<A to obtain K and put Δ=A−K log₂3. Let L consist exactly of those indices where xᵢ is odd and xᵢΔ≤K. Prove the sum of 1/xᵢ over L is at least (3 ln 2−1)Δ. Include equality and count each occurrence."
+      },
+      "brief": {
+        "zh": "先由 peak-harmonic 得到全体奇输入倒数和至少为 3Δ ln 2，且 Δ>0。若奇输入集为空，同一个下界 R≥3Δ ln 2>0 就与 R=0 矛盾。现在把下标按 xᵢΔ≤K 分成两组，删掉的每项都小于 Δ/K，总共至多 K 项。给出被删项的总和上界后再相减，须包括无项被删时的空和。峰高导读在 peak-witnesses 中另用每项至多 1/m 把保留质量转成次数，m 是最低点。此处仅得倒数和，缺少 m 的下界时不能直接断言有固定比例的低日。",
+        "en": "Use peak-harmonic to bound the full reciprocal sum below by 3Δ ln 2 with Δ>0. The same bound R≥3Δ ln 2>0 rules out an empty odd set. Split at xᵢΔ≤K. Each omitted term is below Δ/K and at most K are omitted. Subtract the total loss, including the empty case. In peak-witnesses the peak guide also needs 1/m as an upper bound per retained term, with m the minimum. A reciprocal bound alone does not guarantee a fixed proportion of low inputs."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-peak-harmonic"
+      ],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-suffix",
+      "statement": "by\n  classical\n  exact (∀ n : ℕ, ∀ f : ℕ → ℝ, ∀ b : ℝ, 0 ≤ b → (∀ i < n, f (i + 1) - f i ≤ b) → let s := (Finset.range n).filter (fun i => ∀ j ∈ Finset.Icc i n, f i ≤ f j); f n - f 0 ≤ b * (s.card : ℝ))",
+      "plain_statement": {
+        "zh": "【难度：中等】任取非负整数 n、定义在非负整数上的实数列 f 和实数 b≥0。假设对每个 0≤i<n 都有 f(i+1)−f(i)≤b，允许下降。取下标集 S，由所有满足 0≤i<n 且对每个 i≤j≤n 均有 f(i)≤f(j) 的 i 组成。证明 f(n)−f(0)≤b|S|。若最小值多次出现，所有符合条件的下标都计入。终点 n 参与比较，但不属于 S。",
+        "en": "[Difficulty: medium] Given any integer n≥0, real sequence f on the nonnegative integers and real b≥0, assume f(i+1)−f(i)≤b whenever 0≤i<n. Drops are allowed. Let S contain exactly those i with 0≤i<n and f(i)≤f(j) for all i≤j≤n. Prove f(n)−f(0)≤b|S|. Count all ties satisfying the condition. Use n in the comparisons but exclude it from S."
+      },
+      "brief": {
+        "zh": "按峰高导读，从右向左取 uᵢ 为 f 在闭区间 [i,n] 上的最小值。先证明 uᵢ=min(f(i),uᵢ₊₁) 对 i<n 成立。若 i 不在 S 中，uᵢ₊₁=uᵢ。若 i 在 S 中，用 uᵢ=f(i) 与 uᵢ₊₁≤f(i+1) 控制增量。把这些增量相加时注意 u₀≤f(0)，终点有 uₙ=f(n)。应保留相等情形，允许 b=0 或 n=0。peak-ascent 把 f 换成扣除线性项的奇输入计数，依靠这些下标得到通往同一个终点的前缀条件。",
+        "en": "Work backwards with uᵢ the minimum of f on [i,n]. First prove uᵢ=min(f(i),uᵢ₊₁) for i<n. Off S the increment vanishes. On S use uᵢ=f(i) and uᵢ₊₁≤f(i+1). Sum the increments, remembering u₀≤f(0) and uₙ=f(n). Keep ties and cover b=0 or n=0. In peak-ascent the peak guide uses a scaled odd count minus a linear term for f. The selected indices then control prefixes to one common endpoint."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-ascent",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let a : ℝ := Real.log 3 / Real.log 2; let D : ℕ → ℕ → ℝ := fun t x => (t : ℝ) - a * (W t x : ℝ); let f : ℕ → ℝ → ℕ → ℝ := fun x d i => a * (W i x : ℝ) - (1 + d) * (i : ℝ); let S : ℕ → ℝ → ℕ → Finset ℕ := fun x d n => (Finset.range n).filter (fun i => ∀ j ∈ Finset.Icc i n, f x d i ≤ f x d j); ∀ x A n : ℕ, ∀ d : ℝ, x ≥ 1 → A > 0 → Tn A x = x → n ≤ A → 0 ≤ d → d < a - 1 → (∀ i ∈ S x d n, Tn i x % 2 = 1) ∧ (Real.log (Nat.cast (Tn n x) : ℝ) - Real.log (x : ℝ)) / Real.log 2 ≤ D A x + d * (n : ℝ) + (a - 1 - d) * ((S x d n).card : ℝ))",
+      "plain_statement": {
+        "zh": "【难度：困难】从正整数 x₀ 出发，偶数 y 变为 y/2，奇数 y 变为 (3y+1)/2。设 A>0 且 x_A=x₀，K 统计前 A 个输入中的奇数，α=log₂3，Δ=A−αK。任取整数 0≤n≤A 和实数 0≤d<α−1。对 0≤i<n 及每个整数 0≤l≤n−i，用 w 表示 [i,i+l) 内的奇输入数。令 S 恰含对所有这些 l 均有 αw−l≥dl 的 i。证明 S 中每个 i 的 xᵢ 都为奇数，且 log₂(xₙ/x₀)≤Δ+dn+(α−1−d)|S|。",
+        "en": "[Difficulty: hard] From integer x₀≥1 send even y to y/2 and odd y to (3y+1)/2. Let x_A=x₀ for A>0, K count odd inputs before A, α=log₂3 and Δ=A−αK. For integer 0≤n≤A and real 0≤d<α−1 let S consist of 0≤i<n with αw−l≥dl for every integer 0≤l≤n−i, where w counts odd inputs in [i,i+l). Prove xᵢ is odd for every i in S and log₂(xₙ/x₀)≤Δ+dn+(α−1−d)|S|."
+      },
+      "brief": {
+        "zh": "从 i 前的奇输入次数 wᵢ 构造 f(i)=αwᵢ−(1+d)i。先把每段的条件改写成 f(i)≤f(j)，i≤j≤n。取 j=i+1 便能判定起点的奇偶性。观察 f 的单步增量上界，应用 peak-suffix。再用 peak-log 分别处理 n 步和 A 步，把前 n 步的非负对数修正和控制在 Δ ln 2 内。两个结论都要覆盖 n=0。peak-witnesses 将 n 选在峰顶，利用共同终点的约束估计 |S|。给每个 i 另选终点会丢失这个条件。",
+        "en": "Let wᵢ count odd inputs before i and put f(i)=αwᵢ−(1+d)i. Convert the prefix condition to f(i)≤f(j) for i≤j≤n. Take j=i+1 for parity. Bound increments and apply peak-suffix. Use peak-log at n and A to bound the nonnegative corrections through n by Δ ln 2. Both claims must cover n=0. In peak-witnesses one peak serves as n to estimate |S|. Choosing different endpoints for different i loses the common endpoint condition."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-peak-suffix",
+        "L-collatz-peak-log"
+      ],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-witnesses",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let C : ℕ → ℕ → Prop := fun x A => x ≥ 1 ∧ A > 0 ∧ Tn A x = x ∧ (∀ j : ℕ, 0 < j → j < A → Tn j x ≠ x); let M : ℕ → ℕ → ℕ := fun A x => (Finset.range A).sup (fun i => Tn i x); let a : ℝ := Real.log 3 / Real.log 2; let D : ℕ → ℕ → ℝ := fun t x => (t : ℝ) - a * (W t x : ℝ); let L : ℕ → ℕ → Finset ℕ := fun A x => (O A x).filter (fun i => (Nat.cast (Tn i x) : ℝ) * D A x ≤ (W A x : ℝ)); let f : ℕ → ℝ → ℕ → ℝ := fun x d i => a * (W i x : ℝ) - (1 + d) * (i : ℝ); let S : ℕ → ℝ → ℕ → Finset ℕ := fun x d n => (Finset.range n).filter (fun i => ∀ j ∈ Finset.Icc i n, f x d i ≤ f x d j); let Q : ℕ → ℕ → ℕ → Prop := fun c x A => C x A ∧ (∀ i < A, x ≤ Tn i x) ∧ (W A x) ^ 2 ≤ c * x ∧ x ≤ c * (W A x) ^ 2 ∧ 1 ≤ (c : ℝ) * (W A x : ℝ) * D A x ∧ (W A x : ℝ) * D A x ≤ (c : ℝ) ∧ 2 ^ (W A x) ≤ (M A x) ^ 10; ∀ c : ℕ, 0 < c → ∃ B : ℕ, ∀ x A : ℕ, Q c x A → B < W A x → W A x ≤ 2 * c ^ 2 * (L A x).card ∧ ∃ n : ℕ, n < A ∧ Tn n x = M A x ∧ 105 * W A x ≤ 1000 * (S x (1/1000) n).card)",
+      "plain_statement": {
+        "zh": "【难度：困难】每步将偶数 y 变为 y/2，奇数 y 变为 (3y+1)/2。对每个正整数 c，证明存在非负整数 B，使任一从最低点 m 出发的正整数本原圈，按最小正周期 A 在 0≤i<A 取全状态最高点 M、奇输入次数 K，若 α=log₂3、Δ=A−αK，且 K>B、K²/c≤m≤cK²、1/c≤KΔ≤c、M¹⁰≥2ᴷ，则至少 K/(2c²) 个奇输入 xᵢ 有 xᵢΔ≤K。另存在 n<A 使 xₙ=M，且至少 0.105K 个 0≤i<n 对每个 i≤j≤n 都满足 αw≥1.001(j−i)，w 是 [i,j) 中奇输入次数。",
+        "en": "[Difficulty: hard] Map even y to y/2, odd y to (3y+1)/2. Fix integer c≥1. For positive integer cycles from minimum m with least period A, all-state peak M, odd count K, α=log₂3, Δ=A−αK, K²/c≤m≤cK², 1/c≤KΔ≤c and M¹⁰≥2ᴷ, prove for all large K depending on c that ≥K/(2c²) odd inputs satisfy xᵢΔ≤K and some xₙ=M, n<A, has ≥0.105K indices 0≤i<n with αw≥1.001(j−i) for all i≤j≤n, w counting odd inputs in [i,j)."
+      },
+      "brief": {
+        "zh": "把 peak-low 的倒数下界与每项至多 1/m 合用，注意 ln 2≥1/2。另取同一圈中达到 M 的日期 n，以 d=0.001 使用 peak-ascent，再由 peak-length 得 n≤2K。峰高导读用 α<1.6 和 log₂(cK²)+c/K=o(K)，保留 0.1−0.002 与 0.105·0.6 的差。有了依赖 c 的统一阈值，还要证明同一圈上的两项计数。它们为 peak-square 提供必要条件，未要求两组下标相交，也没有证明这些圈不存在。",
+        "en": "Combine peak-low with 1/m per term and ln 2≥1/2. Choose a peak time n on that cycle. Use peak-ascent with d=0.001 and peak-length for n≤2K. The peak guide uses α<1.6 and log₂(cK²)+c/K=o(K), keeping the gap between 0.1−0.002 and 0.105·0.6. Prove both counts for one cycle beyond a uniform threshold depending on c. These necessary conditions for peak-square require no overlap and do not rule out such cycles."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-peak-low",
+        "L-collatz-peak-ascent",
+        "L-collatz-peak-length"
+      ],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-square",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let C : ℕ → ℕ → Prop := fun x A => x ≥ 1 ∧ A > 0 ∧ Tn A x = x ∧ (∀ j : ℕ, 0 < j → j < A → Tn j x ≠ x); let M : ℕ → ℕ → ℕ := fun A x => (Finset.range A).sup (fun i => Tn i x); let a : ℝ := Real.log 3 / Real.log 2; let D : ℕ → ℕ → ℝ := fun t x => (t : ℝ) - a * (W t x : ℝ); let Q : ℕ → ℕ → ℕ → Prop := fun c x A => C x A ∧ (∀ i < A, x ≤ Tn i x) ∧ (W A x) ^ 2 ≤ c * x ∧ x ≤ c * (W A x) ^ 2 ∧ 1 ≤ (c : ℝ) * (W A x : ℝ) * D A x ∧ (W A x : ℝ) * D A x ≤ (c : ℝ) ∧ 2 ^ (W A x) ≤ (M A x) ^ 10; ∀ c : ℕ, 0 < c → ∃ B : ℕ, ∀ x A : ℕ, Q c x A → W A x ≤ B)",
+      "plain_statement": {
+        "zh": "【难度：研究级】开放问题。令一只正整数快捷圈从最小点 m 出发，A 为最小正周期。在时刻 0 到 A−1 计奇输入数 K，并对所有状态取最大值 M。偶数一步减半，奇数 n 一步到 (3n+1)/2。给定任意正整数 c，同时满足 K²/c≤m≤cK²、1/c≤K(A−K log₂3)≤c 及 M¹⁰≥2ᴷ 的这些圈，是否都有 K≤B(c)？B(c) 是只依赖 c 的自然数，3 的对数取底 2。",
+        "en": "[Difficulty: research-level] Open. Start a positive shortcut cycle at its minimum m. In a least period A count K odd inputs at times 0 through A−1 and take the maximum M over all states. For each fixed positive integer c, is K uniformly bounded on cycles with K²/c≤m≤cK², 1/c≤K(A−K log₂3)≤c and M¹⁰≥2ᴷ? The shortcut step halves even n and sends odd n to (3n+1)/2."
+      },
+      "brief": {
+        "zh": "开放。先用峰高导读的双见证引理，在同一只圈上标出近谷奇输入和通往同一个峰附近的上升段。两类位置各自很多，现有计数仍不能迫使二者相交。这里尚未发现满足所有约束的反例。证明对每个固定 c 有统一界，就能排除这组平方谷兼指数峰的无界族，仍不能推出一般峰高幂界。反驳须固定同一个 c，给出 K 无界的真圈族，这将否定 F₃。只给斜率近似、允许 c 随圈变化或重复绕圈均不足。受阻时定位哪段整数轨道的兼容性没有用上。",
+        "en": "Open. Apply the peak witness lemma to mark low odd inputs and rises towards the same peak. Separate counts do not force overlap. No counterexample is known here. A bound for each fixed c excludes this square-minimum, exponential-peak family, leaving the general power bound open. Unbounded K for one fixed c on actual primitive cycles would refute F₃. Slope approximations and repeated laps do not qualify. Track which segment still lacks an integer compatibility test."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "open-conjecture",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-height",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let C : ℕ → ℕ → Prop := fun x A => x ≥ 1 ∧ A > 0 ∧ Tn A x = x ∧ (∀ j : ℕ, 0 < j → j < A → Tn j x ≠ x); let M : ℕ → ℕ → ℕ := fun A x => (Finset.range A).sup (fun i => Tn i x); ∃ P B : ℕ, ∀ x A : ℕ, C x A → B < W A x → M A x ≤ (W A x) ^ P)",
+      "plain_statement": {
+        "zh": "【难度：研究级】开放问题。取正整数上的快捷映射，偶数减半，奇数 n 送到 (3n+1)/2。一只圈以首次正返回为一周，在这一周从时刻 0 起统计奇输入数 K，最高点 M 取所有状态的最大值，包括偶数。是否存在两个统一的自然数 P 和 B，使每一只满足 K>B 的圈都有 M≤Kᴾ？两个常数均须独立于所选的圈，K≤B 时不要求这个幂界。",
+        "en": "[Difficulty: research-level] Open. The shortcut step halves even n and sends odd n to (3n+1)/2. In one least period of a positive cycle, let K count odd inputs and M be the maximum of all states, including even ones. Are there natural P and B independent of the cycle such that K>B implies M≤Kᴾ? No such bound is requested for K≤B."
+      },
+      "brief": {
+        "zh": "开放。可先用峰高导读中奇输入的对数修正和倒数和估计，沿同一个本原周期，定位从最低点走到最高点所需的长上升段。若找到统一 P 和门槛 B，峰高归约把它与每个固定幂下的排除合成 F₃。仅排除 M≥2^(K/10) 的圈，仍会漏掉超多项式而低于该阈值的增长。没有已知反例族。反驳须对每一对 P,B 都找到一只可随这对参数变化的本原圈，同时满足 K>B 且 M>Kᴾ，由此也否定 F₃。受阻时报告控制的幂区间和必须保留的额外低点条件。",
+        "en": "Open. Use the log correction and reciprocal sum in the peak guide to locate long rises from the minimum. One uniform power and threshold combine with fixed-power exclusion via the peak reduction to prove F₃. Excluding only M≥2^(K/10) leaves intermediate growth. No counterfamily is supplied. Refutation must beat every pair P,B with a cycle satisfying K>B and M>Kᴾ together, refuting F₃. Record the growth range and extra low-point assumptions still needed."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "open-conjecture",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-fixed-power",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let C : ℕ → ℕ → Prop := fun x A => x ≥ 1 ∧ A > 0 ∧ Tn A x = x ∧ (∀ j : ℕ, 0 < j → j < A → Tn j x ≠ x); let M : ℕ → ℕ → ℕ := fun A x => (Finset.range A).sup (fun i => Tn i x); ∀ P : ℕ, ∃ B : ℕ, ∀ x A : ℕ, C x A → M A x ≤ (W A x) ^ P → W A x ≤ B)",
+      "plain_statement": {
+        "zh": "【难度：研究级】开放问题。正整数的快捷步将偶数减半，把奇数 n 送到 (3n+1)/2。在首次正返回给出的一周内，从第 0 项到回返前一项，令 K 为奇输入的个数，M 为全部状态的最高值。对每个固定的自然数 P，是否存在只依赖 P 的自然数 B，使所有满足 M≤Kᴾ 的圈都满足 K≤B？允许不同的 P 有不同的 B，也包括 P=0。取周期时不允许把同一圈重复多绕。",
+        "en": "[Difficulty: research-level] Open. A shortcut step halves even n and sends odd n to (3n+1)/2. Over one least positive period let K count the odd inputs and M be the maximum of all states, including even ones. For each fixed natural P, including zero, does there exist a natural B depending only on P such that M≤Kᴾ implies K≤B for every positive cycle?"
+      },
+      "brief": {
+        "zh": "开放。先复用峰高导读的周期点计数和小幂排除，检查 M¹⁹≤cK²⁰ 里对固定 c 的证明在哪一步失去平方高度范围。现有计数指数不足以覆盖 P=2，不能仅在最终不等式里换指数。证明所有固定幂的结论后，还需存在一个统一的最终幂界，才可经峰高归约推出 F₃。若对同一固定 P 找到 K 无界且 M≤Kᴾ 的本原正圈族，将否定 F₃。没有发现这样的反例。受阻时区分来自全体周期点的损失和能在单圈内改进的部分。",
+        "en": "Open. Start from periodic-point counting in the peak guide. Check where the proof for M¹⁹≤cK²⁰ with fixed c loses the square range. Its exponent does not suffice at P=2. Prove the bound for all fixed powers and combine it with the eventual uniform power bound via the peak reduction for F₃. Unbounded K at one fixed P on actual primitive cycles with M≤Kᴾ would refute F₃. No such family is known here. Track losses from counting across all cycles."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "open-conjecture",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-peak-to-f3",
+      "statement": "by\n  classical\n  exact ((let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let C : ℕ → ℕ → Prop := fun x A => x ≥ 1 ∧ A > 0 ∧ Tn A x = x ∧ (∀ j : ℕ, 0 < j → j < A → Tn j x ≠ x); let M : ℕ → ℕ → ℕ := fun A x => (Finset.range A).sup (fun i => Tn i x); ∃ P B : ℕ, ∀ x A : ℕ, C x A → B < W A x → M A x ≤ (W A x) ^ P) → (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let O : ℕ → ℕ → Finset ℕ := fun t x => (Finset.range t).filter (fun i => Tn i x % 2 = 1); let W : ℕ → ℕ → ℕ := fun t x => (O t x).card; let C : ℕ → ℕ → Prop := fun x A => x ≥ 1 ∧ A > 0 ∧ Tn A x = x ∧ (∀ j : ℕ, 0 < j → j < A → Tn j x ≠ x); let M : ℕ → ℕ → ℕ := fun A x => (Finset.range A).sup (fun i => Tn i x); ∀ P : ℕ, ∃ B : ℕ, ∀ x A : ℕ, C x A → M A x ≤ (W A x) ^ P → W A x ≤ B) → (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∃ M : ℕ, ∀ x k : ℕ, x ≥ 1 → k > 0 → Tn k x = x → x ≤ M))",
+      "plain_statement": {
+        "zh": "【难度：中等】正整数上把偶数 y 送到 y/2，奇数 y 送到 (3y+1)/2。对每个有正返回时间的起点，按最小正周期在含起点、不含重复终点的范围内取奇输入次数 K 与全部状态最大值 M。假设存在非负整数 P、B₀，使所有 K>B₀ 的圈都有 M≤Kᴾ。又假设每个非负整数 p 都有只依赖 p 的非负整数界 B(p)，使所有 M≤Kᵖ 的圈都有 K≤B(p)。推出存在非负整数 N，使每个有任意正返回时间的正整数都不超过 N。",
+        "en": "[Difficulty: medium] Map even y to y/2 and odd y to (3y+1)/2 on positive integers. In each least period count odd inputs K and take the maximum M of all states, omitting the repeated endpoint. Assume some integers P,B₀≥0 give M≤Kᴾ whenever K>B₀. Also assume every integer p≥0 has an integer bound B(p)≥0 on K for cycles with M≤Kᵖ. Prove a common integer bound on all positive points with any positive return time."
+      },
+      "brief": {
+        "zh": "只需证明条件推论。peak-height 与 peak-fixed-power 是两个尚未解决的假设，不能作为已证定理导入。给定正返回起点，先对所有正返回时间用自然数良序取得最小值。将第一个假设中的统一 P 代入第二个假设，分 K≤B₀ 与 K>B₀ 两种情形，得到同一个 max(B₀,B(P))。再用 peak-bounded-k 对该起点的界。峰高导读把这一步接到 F₃ 的周期点有限性。无需找出最后一个周期点，结论也不排除非平凡周期或逃逸。",
+        "en": "Prove only the implication. Both peak-height and peak-fixed-power are open hypotheses. Take the least positive return by well-ordering. Use the uniform P of the first hypothesis in the second and split at K=B₀ to obtain max(B₀,B(P)) as one bound. Apply peak-bounded-k to the given start. The peak guide uses this for finiteness of periodic points in F₃. No last point need be identified. Nontrivial cycles and escape remain possible."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/peak.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-peak-bounded-k"
+      ],
+      "assumptions": [
+        "L-collatz-peak-height",
+        "L-collatz-peak-fixed-power"
+      ],
+      "route": "collatz-peak"
+    },
+    {
+      "id": "L-collatz-return-first-test",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let P : ℕ → ℕ → Bool := fun r y : ℕ => decide (0 < y ∧ 0 < ((Finset.Icc 1 r).filter (fun a : ℕ => (Tn a y : ℕ) = y)).card); let Y : ℕ → ℕ → Bool := fun r y : ℕ => P r (Tn 2 y) && !(P r (T y)); (∀ n r x : ℕ, Y r (Tn n x) = true ↔ P r (Tn (n + 2) x) = true ∧ (∀ i : ℕ, i < n + 2 → P r (Tn i x) = false)))",
+      "plain_statement": {
+        "zh": "【难度：简单】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。Pᵣ 由所有能在 1 至 r 步内回到自身的正整数构成。从任意非负整数 x 出发，把起点记为第 0 步。证明对任意非负整数 n,r，第 n+2 步的状态属于 Pᵣ 且第 n+1 步的状态不属于 Pᵣ，当且仅当第 n+2 步首次进入 Pᵣ，即第 n+2 步的状态属于 Pᵣ 且每个 0≤i<n+2 的状态都不属于 Pᵣ。这里不限制 x 的位数。",
+        "en": "[Difficulty: simple] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. Let Pᵣ consist of positive y with Tᵃy=y for some integer 1≤a≤r. Start from any nonnegative integer x at time 0. Show for all nonnegative integers n,r that membership in Pᵣ at time n+2 and failure at n+1 are equivalent to first entry at n+2, meaning membership then and failure at every time 0≤i<n+2. There is no size restriction on x."
+      },
+      "brief": {
+        "zh": "首入导读第 1 节给出纸笔推导。先把可回返写成存在一个正整数 a≤r 使 Tᵃy=y。证明正整数的像仍为正，并用迭代复合说明同一个 a 也能使 Ty 回返，不必选最小周期。若某个较早时刻曾进入 Pᵣ，把该见证逐步推到第 n+1 步即可。反向要从全部较早时刻中取出这一步。注意 x=0 或 r=0 时等价两侧都为假，x=8,n=0,r=2 则给出真例。完成两向证明后，平凡圈排除题就能用相邻两次测试代替逐日查找。真例并未要求起点落在指定区间内。",
+        "en": "Follow the paper argument in §1 of the first-entry guide. Write a return as Tᵃy=y for 1≤a≤r. Show Ty stays positive and returns after the same a by composition. Push any earlier witness forward to time n+1. Conversely select n+1 among all earlier times. Both sides fail for x=0 or r=0 and hold for x=8,n=0,r=2 without a starting band. Prove both directions. The trivial-cycle exclusion uses this adjacent test."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-shift",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let W : ℕ → ℕ → Finset ℕ := fun n x => (Finset.range n).filter (fun i => Tn i x % 2 = 1); let K : ℕ → ℕ → ℕ := fun n x => (W n x).card; ∀ n x a : ℕ, W n (x + 2 ^ n * a) = W n x ∧ Tn n (x + 2 ^ n * a) = Tn n x + 3 ^ (K n x) * a)",
+      "plain_statement": {
+        "zh": "【难度：中等】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。从非负整数 x 出发，第 0 步状态是 x。用 Wₙ(x) 表示所有使 Tⁱx 为奇数的位置 0≤i<n，记 k 为这一集合的元素个数。证明对任意非负整数 n,x,a，起点换为 x+2ⁿa 后，前 n 步的奇输入位置集合仍恰为 Wₙ(x)，第 n 步状态恰为 Tⁿx+3ᵏa。两个结论须同时成立，平移量 a 不受上界限制。",
+        "en": "[Difficulty: medium] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. Starting at x at time 0, write Wₙ(x) for the positions 0≤i<n with Tⁱx odd and k for their number. Prove for all nonnegative integers n,x,a that replacing x by x+2ⁿa preserves the entire set Wₙ(x) and gives the endpoint Tⁿx+3ᵏa at time n. Both claims are required for every a without an upper bound."
+      },
+      "brief": {
+        "zh": "按首入导读第 2 节的纸笔证明，对步数 n 归纳，把 x 和 a 都留作任意参数。零步时位置集为空，末点就是起点。处理 n+1 步时，先对前 n 步代入平移参数 2a，所得两个状态相差 2·3ᵏa，所以下一步使用同一奇偶分支。偶分支将差折半，奇分支把差乘 3 再折半，后一情形还要同时把位置 n 加入两个集合。若只证两个位置集合大小相同，会遗漏位置相等这一要求。完整的平移式供整数商恒等式把低 n 位以外的部分加回末点。",
+        "en": "Use the paper induction in §2 of the first-entry guide, keeping x,a arbitrary. At n=0 the position set is empty and the endpoint is x. For n+1 use parameter 2a at depth n. The states differ by 2·3ᵏa, so they take the same branch. Halve the difference for even inputs. For odd inputs multiply it by 3/2 and insert position n in both sets. Equal sizes alone miss set equality. The quotient identity uses this shift to restore the high bits."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-quotient",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let W : ℕ → ℕ → Finset ℕ := fun n x => (Finset.range n).filter (fun i => Tn i x % 2 = 1); let K : ℕ → ℕ → ℕ := fun n x => (W n x).card; ∀ n x : ℕ, Tn n x / 3 ^ (K n x) = x / 2 ^ n)",
+      "plain_statement": {
+        "zh": "【难度：中等】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。对任意非负整数 n,x，从第 0 步的 x 开始，记 k 为所有满足 0≤i<n 且 Tⁱx 为奇数的整数位置 i 的个数。证明第 n 步的状态 Tⁿx 除以 3ᵏ 所得的整数商，恰好等于原起点 x 除以 2ⁿ 所得的整数商，即 ⌊Tⁿx/3ᵏ⌋=⌊x/2ⁿ⌋。两个商均向下取整，n=0 或 x=0 也包括在内。",
+        "en": "[Difficulty: medium] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. For all nonnegative integers n,x, let k count the positions 0≤i<n where Tⁱx is odd, starting at x at time 0. Prove that the integer quotient of Tⁿx by 3ᵏ equals the integer quotient of x by 2ⁿ, so ⌊Tⁿx/3ᵏ⌋=⌊x/2ⁿ⌋. Both quotients round down. This includes n=0 and x=0."
+      },
+      "brief": {
+        "zh": "首入导读第 2 节的纸笔证明对全部起点同时归纳。先验证零步，再写 x=2^(n+1)a+b，其中 0≤b<2^(n+1)。令 u=Tⁿb，h 为从 b 开始前 n 步的奇输入数。归纳式给 u<2·3ʰ，偶分支折半后小于 3ʰ，奇分支的像至多为 3^(h+1)−1。按实际分支更新 h，再用起点平移恒等式补回 a 对末点的贡献。务必保留余项的严格上界，等号会使整数商多 1。此式给出末点所在区间，逃逸路线还用它估计对齐区间内能有多少个不同末点。",
+        "en": "Use the paper induction in §2 of the first-entry guide for all starts at once. After n=0 write x=2^(n+1)a+b with 0≤b<2^(n+1). Put u=Tⁿb and let h count odd inputs in the first n steps from b. Induction gives u<2·3ʰ. Halving gives less than 3ʰ, while an odd step gives at most 3^(h+1)−1. Update h and apply the shift identity to restore a. Equality in the remainder bound could change the quotient. This yields endpoint bands and bounds distinct images on aligned blocks in the escape argument."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-shift"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-band",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let W : ℕ → ℕ → Finset ℕ := fun n x => (Finset.range n).filter (fun i => Tn i x % 2 = 1); let K : ℕ → ℕ → ℕ := fun n x => (W n x).card; ∀ n x : ℕ, x ∈ I n → (K n x = 0 ∧ Tn n x = 1) ∨ (0 < K n x ∧ 3 ^ (K n x) < Tn n x ∧ Tn n x < 2 * 3 ^ (K n x) ∧ Tn n x % 3 ≠ 0))",
+      "plain_statement": {
+        "zh": "【难度：简单】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。令 Iₙ 为半开区间 [2ⁿ,2^(n+1)) 中的整数集。任取非负整数 n 和 Iₙ 中的 x。以 x 为第 0 步状态，把前 n 步中满足 Tⁱx 为奇数的整数位置 0≤i<n 的总数记为 k，把第 n 步状态记为 y=Tⁿx。证明只有两种情形，即 k=0 且 y=1，或者 k>0 且 3ᵏ<y<2·3ᵏ 并且 3 不整除 y。两个区间端点都不计入后一种情形。",
+        "en": "[Difficulty: simple] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. Let Iₙ be the integers in [2ⁿ,2^(n+1)). For every nonnegative integer n and x in Iₙ, let k count the positions 0≤i<n with Tⁱx odd, starting at time 0. Put y=Tⁿx. Prove that either k=0 and y=1, or k>0, 3ᵏ<y<2·3ᵏ and y is not divisible by 3. Both endpoints are excluded in the second case."
+      },
+      "brief": {
+        "zh": "按首入导读第 2 节的纸笔论证，把整数商恒等式用在 Iₙ 上。此时起点除以 2ⁿ 的商是 1，故 3ᵏ≤y<2·3ᵏ。先处理 k=0，这也覆盖 n=0 的唯一起点 1。若 k>0，取最后一个奇输入位置，观察该步输出 3u+2 模 3 的余数。随后每次折半都不会把一个不被 3 整除的数变成 3 的倍数，由此排除左端等号。各层区间互不相交，这既能在末点同余题中把余类提升为等式，也能排除进入平凡圈前两步的候选值 8。",
+        "en": "Apply the quotient identity as in the paper argument of §2 of the first-entry guide. The quotient is 1 on Iₙ, giving 3ᵏ≤y<2·3ᵏ. Handle k=0 first, including x=1 at n=0. For k>0 the last odd step outputs 3u+2. Subsequent halvings preserve nondivisibility by 3, excluding equality at the left. Disjoint bands turn endpoint congruence into equality and rule out 8 as an endpoint two steps before trivial entry."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-quotient"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-trivial",
+      "statement": "by\n  classical\n  exact ((let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ¬ ∃ x k : ℕ, x > 2 ∧ k > 0 ∧ Tn k x = x) → (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let P : ℕ → ℕ → Bool := fun r y : ℕ => decide (0 < y ∧ 0 < ((Finset.Icc 1 r).filter (fun a : ℕ => (Tn a y : ℕ) = y)).card); let Y : ℕ → ℕ → Bool := fun r y : ℕ => P r (Tn 2 y) && !(P r (T y)); let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let A : ℕ → ℕ → ℕ := fun n r : ℕ => ((I n).filter (fun x => Y r (Tn n x) = true)).card; ∀ n r : ℕ, A n r = 0))",
+      "plain_statement": {
+        "zh": "【难度：中等】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。对非负整数 n,r，令 Pᵣ 为能在 1 至 r 步内回到自身的正整数集合。A(n,r) 计数区间 [2ⁿ,2^(n+1)) 内使 T^(n+2)x 属于 Pᵣ 而 T^(n+1)x 不属于 Pᵣ 的整数 x。设没有大于 2 的整数能经过正步数回到自身。在这个假设下，证明对一切 n,r 都有 A(n,r)=0。两个时刻使用同一回返上限 r。",
+        "en": "[Difficulty: medium] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. For integers n,r≥0, Pᵣ consists of y>0 returning in 1 to r steps. A(n,r) counts integers x in [2ⁿ,2^(n+1)) with T^(n+2)x in Pᵣ and T^(n+1)x outside Pᵣ. Assume no integer greater than 2 returns to itself after a positive number of steps. Under this hypothesis prove A(n,r)=0 for all n,r. The cap r is common to both times."
+      },
+      "brief": {
+        "zh": "首入导读第 2 节给出条件证明，不要求先证明排除非平凡圈的假设。先用相邻测试刻画首次进入，再由 T(1)=2、T(2)=1 区分 r<2 和 r≥2。前者的集合为空，后者只有 1、2。若首次在第 n+2 步到达后者，反查两步，先得到第 n+1 步必须为 4，再得到第 n 步只能是 8。用末点区间引理检查奇输入数至多 1 和至少 2 两种情形，二者都排除 8。这就处理了比值判据的无非平凡圈分支，未判断该假设在原映射中是否成立。",
+        "en": "Use the conditional paper argument in §2 of the first-entry guide. Apply the adjacent-test criterion, then use the cycle 1,2. Under the stated assumption Pᵣ is empty for r<2 and equals {1,2} otherwise. Trace first entry backwards to force 4 at n+1 and 8 at n. The endpoint bands exclude 8 both for at most one odd input and for at least two. This proves the branch without nontrivial cycles of the ratio criterion without settling the assumption."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-first-test",
+        "L-collatz-return-band"
+      ],
+      "assumptions": [
+        "L-collatz-no-nontrivial-cycle-open-v2"
+      ],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-word",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let W : ℕ → ℕ → Finset ℕ := fun n x => (Finset.range n).filter (fun i => Tn i x % 2 = 1); ∀ n : ℕ, ∀ s : Finset ℕ, s ⊆ Finset.range n → ∃! x : ℕ, x ∈ I n ∧ W n x = s)",
+      "plain_statement": {
+        "zh": "【难度：简单】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。令 Iₙ 为半开区间 [2ⁿ,2^(n+1)) 中的整数集。任取非负整数 n 和位置集合 {0,…,n−1} 的任意子集 s。证明 Iₙ 中恰有一个整数 x，使前 n 步中奇输入的位置集合恰为 s。具体地，第 0 步状态为 x，对每个满足 0≤i<n 的整数 i，Tⁱx 为奇数当且仅当 i 属于 s。允许 s 为空，n=0 时位置全集也为空。",
+        "en": "[Difficulty: simple] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. Let Iₙ be the integers in [2ⁿ,2^(n+1)). For every nonnegative integer n and any subset s of {0,…,n−1}, prove that exactly one x in Iₙ realizes s as its odd input positions. Starting at x at time 0, Tⁱx must be odd exactly when i belongs to s for each integer 0≤i<n. The empty subset is allowed and the position set is empty at n=0."
+      },
+      "brief": {
+        "zh": "首入导读第 2 节说明如何复用逃逸路线的奇位置编码单射 escape-parity-code。取长度 2ⁿ、左端点 2ⁿ 的区间，用 2ⁿ+2ⁿ=2^(n+1) 对齐右端点。先检查编码确实落在全部位置子集构成的幂集里，再比较基数。区间内整数和幂集元素各有 2ⁿ 个，因此单射也是满射。须同时给出存在性与唯一性，n=0 时空集对应起点 1。只指定奇位置总数通常无法得到唯一性。按位置集大小分层的计数用此双射，末点同余判据的逆向也靠它恢复实际整数起点。",
+        "en": "Section 2 of the first-entry guide uses escape-parity-code, the injectivity lemma on intervals of length 2ⁿ. Start at 2ⁿ and use 2ⁿ+2ⁿ=2^(n+1). Check that the image lies in the power set of the positions. Both finite sets have size 2ⁿ, giving surjectivity as well. At n=0 the empty set gives x=1. Counting odd positions alone need not determine the start. The bijection yields layer counts and realizes actual starts in the reverse endpoint criterion."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-escape-parity-code"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-layer",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let W : ℕ → ℕ → Finset ℕ := fun n x => (Finset.range n).filter (fun i => Tn i x % 2 = 1); let K : ℕ → ℕ → ℕ := fun n x => (W n x).card; ∀ n k : ℕ, ((I n).filter (fun x => K n x = k)).card = Nat.choose n k)",
+      "plain_statement": {
+        "zh": "【难度：简单】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。令 Iₙ 为半开区间 [2ⁿ,2^(n+1)) 中的整数集。任给非负整数 n,k，从第 0 步的整数 x 开始，统计所有使 Tⁱx 为奇数的位置 0≤i<n。证明 Iₙ 中恰有 k 个这样的位置的起点数等于二项式系数 C(n,k)，即从 n 个位置中选出 k 个的方式数。这里没有指定各个奇位置，也没有限制第 n 步的末点或回返。k>n 时采用 C(n,k)=0。",
+        "en": "[Difficulty: simple] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. Let Iₙ be the integers in [2ⁿ,2^(n+1)). For any nonnegative integers n,k, prove that exactly C(n,k) starts x in Iₙ have k positions 0≤i<n where Tⁱx is odd. Here C(n,k) counts k-element subsets of n positions and is zero if k>n. There are no prescribed positions, endpoint or return conditions."
+      },
+      "brief": {
+        "zh": "沿首入导读第 2 节的推导，把奇位置集合与起点之间的双射限制到大小为 k 的子集。先证明限制后的像恰好落在这族子集里，再用原双射的存在唯一性给出每个子集的唯一原像。最后调用有限集合的 k 元子集计数公式。k>n 时两边均为零，k=0 时全偶序列恰有一个来源，包括零步。所得等式供多项式判据和无界分支的比值估计控制低层。若进一步指定末点或要求真实回返，只可把原计数当作上界，不能继续断言每个位置集合都被保留。",
+        "en": "Use the paper argument in §2 of the first-entry guide. Restrict the position-set bijection to subsets of size k. Check the image and take the unique preimage of each such subset. Apply the finite subset counting formula. Both sides vanish for k>n. For k=0 the all-even word has one source even at n=0. This controls low layers in the polynomial and unbounded ratio arguments. With endpoint or return filters only the upper bound follows."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-word"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-endpoint",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let W : ℕ → ℕ → Finset ℕ := fun n x => (Finset.range n).filter (fun i => Tn i x % 2 = 1); ∀ n k y : ℕ, ∀ s : Finset ℕ, s ⊆ Finset.range n → s.card = k → 0 < k → 3 ^ k < y → y < 2 * 3 ^ k → ((∃ x : ℕ, x ∈ I n ∧ W n x = s ∧ (Tn n x : ℕ) = y) ↔ Nat.ModEq (3 ^ k) (2 ^ n * y) (s.sum (fun i => 3 ^ (s.filter (fun t => i < t)).card * 2 ^ i))))",
+      "plain_statement": {
+        "zh": "【难度：困难】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。给定非负整数 n,k,y 及整数位置 0≤t₁<⋯<tₖ<n，要求 k≥1 和 3ᵏ<y<2·3ᵏ。证明下列两件事等价。一是在 [2ⁿ,2^(n+1)) 中存在整数 x 满足 Tⁿx=y，且使 Tᵗx 为奇数的全部位置 0≤t<n 恰为这些 tᵢ。二是同余式 2ⁿy ≡ ∑ᵢ₌₁ᵏ 3^(k−i)·2^tᵢ (mod 3ᵏ) 成立。未额外假设 y 与 3 互素。",
+        "en": "[Difficulty: hard] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. Take nonnegative integers n,k,y with k≥1 and 3ᵏ<y<2·3ᵏ, and integer positions 0≤t₁<⋯<tₖ<n. Prove that some integer x in [2ⁿ,2^(n+1)) has Tⁿx=y and exactly these positions t with Tᵗx odd among 0≤t<n iff 2ⁿy ≡ ∑ᵢ₌₁ᵏ 3^(k−i)·2^tᵢ (mod 3ᵏ). There is no coprimality assumption on y."
+      },
+      "brief": {
+        "zh": "按首入导读第 3 节的纸笔推导，先对 i 递推清分母的量 2ⁱTⁱx。奇分支把常数项乘 3 再加 2ⁱ，偶分支保持它不变，因此每项中 3 的指数正是后续奇位置数。逆向用奇位置双射给出区间内的实际起点，消去模 3ᵏ 可逆的 2ⁿ，再由末点区间长度确定相等。若 3 整除 y，两侧都不成立，也属题意。可检验 n=3,y=17，位置 1、2 对应 x=14。这条等价式供末位误差界和倍尺度比较使用，例子没有给出回返。",
+        "en": "Follow §3 of the first-entry guide. Expand 2ⁱTⁱx recursively. Odd steps triple the constant and add 2ⁱ. Even steps preserve it. The exponent of 3 counts later odd positions. Conversely realize the word by the bijection, cancel 2ⁿ modulo 3ᵏ and use the endpoint band for equality. If 3 divides y both sides fail. For n=3,y=17 positions 1,2 give x=14. This supplies the last-position error and doubling estimates. The example gives no return witness."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-word",
+        "L-collatz-return-band"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-units",
+      "statement": "by\n  classical\n  exact (let q : ℕ → ℕ := fun k => 2 * 3 ^ (k - 1); ∀ k u : ℕ, 0 < k → u % 3 ≠ 0 → ∃ a : ℕ, a < q k ∧ ∀ t : ℕ, (Nat.ModEq (3 ^ k) (2 ^ t) u ↔ t % (q k) = a))",
+      "plain_statement": {
+        "zh": "【难度：中等】任给整数 k≥1 和不被 3 整除的非负整数 u，记 qₖ=2·3^(k−1)。证明存在非负整数 a<qₖ，使得对每个非负整数 t，2ᵗ 与 u 模 3ᵏ 同余当且仅当 t 除以 qₖ 的余数等于 a。这里 a 可以随 k 和 u 改变，同一对 k,u 须用同一个 a 刻画所有满足同余的指数，包括可能的指数 0。u 不要求小于模数 3ᵏ。",
+        "en": "[Difficulty: medium] For every integer k≥1 and nonnegative integer u not divisible by 3, put qₖ=2·3^(k−1). Prove that some integer 0≤a<qₖ satisfies, for every nonnegative integer t, the equivalence 2ᵗ ≡ u (mod 3ᵏ) iff the remainder of t modulo qₖ is a. The same a works for every t including 0 for this pair k,u. There is no size bound on u."
+      },
+      "brief": {
+        "zh": "按首入导读第 3 节，先求使 2 的幂模 3ᵏ 为 1 的最小正指数。模 3 可知指数为偶数，记作 2b。写 b=3ᵐv，3 不整除 v。由二项展开，4ᵛ−1 恰含一个因子 3，每立方一次再增加一个。由此确定乘法阶，接着证明一个周期内的幂互异且个数等于全部可逆余类数，才能覆盖任意 u。k=1 时周期为 2，u=1 时允许 t=0。末位计数用到每个单位对应唯一指数类，倍尺度比较还需用到整周期平移保持同余。",
+        "en": "Use §3 of the first-entry guide. Reducing modulo 3 shows a positive exponent giving 1 is even. Write it as 2b. For b=3ᵐv with 3 not dividing v, expand 4ᵛ−1 to get one factor of 3. Each cubing adds one. Deduce the order and show the distinct powers in one period exhaust all units by counting. Check period 2 at k=1 and t=0 for u=1. Last-position counting uses the unique class for every unit. Doubling uses invariance under full periods."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-error",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let N : ℕ → ℕ → ℕ := fun n y : ℕ => ((I n).filter (fun x : ℕ => (Tn n x : ℕ) = y)).card; let q : ℕ → ℕ := fun k => 2 * 3 ^ (k - 1); ∀ n k y : ℕ, 0 < k → 3 ^ k < y → y < 2 * 3 ^ k → y % 3 ≠ 0 → q k * N n y ≤ Nat.choose n k + q k * Nat.choose n (k - 1) ∧ Nat.choose n k ≤ q k * N n y + q k * Nat.choose n (k - 1))",
+      "plain_statement": {
+        "zh": "【难度：困难】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。记 Nₙ(y) 为半开区间 [2ⁿ,2^(n+1)) 内满足 Tⁿx=y 的整数 x 的个数。任取非负整数 n,k,y，其中 k≥1，3ᵏ<y<2·3ᵏ，且 3 不整除 y。令 qₖ=2·3^(k−1)，C(n,l) 表示二项式系数，l>n 时为 0。证明双侧误差界 |qₖNₙ(y)−C(n,k)|≤qₖC(n,k−1)。该估计针对每一个这样的 y，允许 n<k，没有回返要求。",
+        "en": "[Difficulty: hard] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. Let Nₙ(y) count integers x in [2ⁿ,2^(n+1)) with Tⁿx=y. Take any nonnegative integers n,k,y with k≥1, 3ᵏ<y<2·3ᵏ and 3 not dividing y. Set qₖ=2·3^(k−1) and let C(n,l) be the binomial coefficient, zero for l>n. Prove |qₖNₙ(y)−C(n,k)|≤qₖC(n,k−1) for each such y, even when n<k. No return is required."
+      },
+      "brief": {
+        "zh": "依首入导读第 3 节，先由末点区间判定奇输入数恰为 k，再用奇位置双射和末点同余式计数。固定前 k−1 个位置，剩下的 2 的幂必须同余于某个模 3ᵏ 的单位，故最后一位只允许一个模 qₖ 的余类。每段长度 h 的可选尾区间贡献 h/qₖ，取整误差至多 1。按最大位置分解 k 元子集，所有尾段长度之和是 C(n,k)。k=1 时用空前缀，n<k 时 Nₙ(y)=C(n,k)=0。把绝对值拆成两条加法界，供固定末点极限题使用。",
+        "en": "Use §3 of the first-entry guide. The endpoint band forces k odd inputs. Apply the word bijection and endpoint congruence. Fix the first k−1 positions. The last power must represent a unit, so only one class modulo qₖ works. Each remaining interval of length h gives h/qₖ with error at most 1. Lengths sum to C(n,k) by deleting the largest position. Use the empty prefix for k=1. For n<k, Nₙ(y)=C(n,k)=0. Both additive bounds feed the fixed-endpoint limit."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-endpoint",
+        "L-collatz-return-units",
+        "L-collatz-return-band",
+        "L-collatz-return-word"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-fixed",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let N : ℕ → ℕ → ℕ := fun n y : ℕ => ((I n).filter (fun x : ℕ => (Tn n x : ℕ) = y)).card; let q : ℕ → ℕ := fun k => 2 * 3 ^ (k - 1); ∀ k y : ℕ, 0 < k → 3 ^ k < y → y < 2 * 3 ^ k → y % 3 ≠ 0 → Filter.Tendsto (fun n : ℕ => (N n y : ℝ) / (n : ℝ) ^ k) Filter.atTop (nhds ((1 : ℝ) / ((q k : ℝ) * (Nat.factorial k : ℝ)))))",
+      "plain_statement": {
+        "zh": "【难度：中等】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。记 Nₙ(y) 为半开区间 [2ⁿ,2^(n+1)) 内满足 Tⁿx=y 的整数 x 的个数。固定正整数 k 和整数 y，满足 3ᵏ<y<2·3ᵏ 且 3 不整除 y。证明当非负整数 n 趋于无穷时，实数比值 Nₙ(y)/nᵏ 收敛到 1/(2·3^(k−1)·k!)。这里 k! 为阶乘。极限对每一对固定的 k,y 分别成立，不对 y 是否周期或能否进入某个圈作任何假设。",
+        "en": "[Difficulty: medium] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. Let Nₙ(y) count integers x in [2ⁿ,2^(n+1)) with Tⁿx=y. Fix a positive integer k and an integer y satisfying 3ᵏ<y<2·3ᵏ with 3 not dividing y. Prove that Nₙ(y)/nᵏ converges in the reals to 1/(2·3^(k−1)·k!) as n tends to infinity through nonnegative integers. k! denotes factorial. This holds for each fixed k,y without cycle or entry assumptions."
+      },
+      "brief": {
+        "zh": "首入导读第 3 节把双侧计数误差界转成极限。先把计数和二项式系数转为实数，取 n≥k 后再除以 nᵏ，不需要在 n=0 处消去分母。把 C(n,k)/nᵏ 写成固定 k 个因子 1−i/n 的乘积再除以 k!。对误差项 C(n,k−1) 同样展开，多出一个趋于零的因子 1/n。两侧夹逼即可。有限周期集的最高层系数和无界情形的单圈下界都要用这个正极限。若 k 随 n 变化，不能直接用这里的逐点收敛替代一致估计。",
+        "en": "Use the two-sided error bound from §3 of the first-entry guide. Pass to real counts and divide by nᵏ only for n≥k, avoiding cancellation at n=0. Expand C(n,k)/nᵏ as a product of k factors 1−i/n divided by k!. The error from C(n,k−1) has an extra factor 1/n. Squeeze to obtain the positive limit used for the leading coefficient of a finite periodic set and the single-cycle lower bound in the unbounded case. Pointwise convergence alone gives no uniform estimate for varying k."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-error"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-peak",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let P : ℕ → ℕ → Bool := fun r y : ℕ => decide (0 < y ∧ 0 < ((Finset.Icc 1 r).filter (fun a : ℕ => (Tn a y : ℕ) = y)).card); let Y : ℕ → ℕ → Bool := fun r y : ℕ => P r (Tn 2 y) && !(P r (T y)); ∀ M p : ℕ, 2 < M → 0 < p → Tn p M = M → (∀ i : ℕ, i < p → Tn i M ≤ M) → let d := Nat.log 3 (4 * M); ∃ y : ℕ, 3 ^ d < y ∧ y < 2 * 3 ^ d ∧ y % 3 ≠ 0 ∧ ∀ r : ℕ, p ≤ r → Y r y = true)",
+      "plain_statement": {
+        "zh": "【难度：中等】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。Pᵣ 由所有能在 1 至 r 步内回到自身的正整数构成。设整数 M>2 在正整数 p 步后回到自身，且对每个 0≤i<p 都有 TⁱM≤M。这里 p 可以不是最小周期。令 d=⌊log₃(4M)⌋。证明存在同一个整数 y，满足 3ᵈ<y<2·3ᵈ 且 3 不整除 y，并且对每个整数 r≥p，Ty 不属于 Pᵣ 而 T²y 属于 Pᵣ。不要求 M 是其他周期点的上界。",
+        "en": "[Difficulty: medium] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. Let Pᵣ consist of positive y with Tᵃy=y for some integer 1≤a≤r. Let integers M>2,p>0 satisfy TᵖM=M and TⁱM≤M for 0≤i<p. The return time p need not be minimal and M need not bound other cycles. For d=⌊log₃(4M)⌋ prove that some integer y with 3ᵈ<y<2·3ᵈ and 3 not dividing y has Ty outside Pᵣ and T²y in Pᵣ for every integer r≥p."
+      },
+      "brief": {
+        "zh": "按首入导读第 4 节的条件推导，先由圈内必有奇输入说明所有圈点均不被 3 整除。M 的偶前驱 2M 超过圈内最大值，故圈内前驱只能为 (2M−1)/3。若 4M<2·3ᵈ，取 z=M，否则取其圈内前驱。逐一检验 4z 落在所需区间且 2z>M。若 2z 也周期，它一步到 z 就必须与 z 同圈，矛盾。于是取 y=4z，对每个 r≥p 都成立。此构造给出所选那只圈的最高层末点，可用于有限与无界两种分支，这类圈是否存在仍未解决。",
+        "en": "Use the conditional derivation in §4 of the first-entry guide. Each cycle has an odd step, so no cycle point is divisible by 3. The predecessor of M on it is (2M−1)/3 since 2M is too large. Take z=M if 4M<2·3ᵈ and that predecessor otherwise. Check 4z is in range and 2z>M. A periodic 2z would share the cycle of z, a contradiction. Thus y=4z works for every r≥p and gives a top-layer endpoint for the selected cycle in both cases. The existence of such a cycle remains open."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-limited",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let P : ℕ → ℕ → Bool := fun r y : ℕ => decide (0 < y ∧ 0 < ((Finset.Icc 1 r).filter (fun a : ℕ => (Tn a y : ℕ) = y)).card); let Y : ℕ → ℕ → Bool := fun r y : ℕ => P r (Tn 2 y) && !(P r (T y)); let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let W : ℕ → ℕ → Finset ℕ := fun n x => (Finset.range n).filter (fun i => Tn i x % 2 = 1); let K : ℕ → ℕ → ℕ := fun n x => (W n x).card; ∀ M : ℕ, (∀ x k : ℕ, x ≥ 1 → k > 0 → Tn k x = x → x ≤ M) → ∀ n r x : ℕ, x ∈ I n → Y r (Tn n x) = true → Tn n x ≤ 4 * M ∧ K n x ≤ Nat.log 3 (4 * M))",
+      "plain_statement": {
+        "zh": "【难度：简单】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。Pᵣ 由所有能在 1 至 r 步内回到自身的正整数构成。设非负整数 M 界住全部正周期点，即每个正整数 x 只要经过某个正步数回到自身就有 x≤M。任取非负整数 n,r 以及 [2ⁿ,2^(n+1)) 中的整数 x，满足 T^(n+2)x 属于 Pᵣ 且 T^(n+1)x 不属于 Pᵣ。证明 Tⁿx≤4M，并且使 Tⁱx 为奇数的整数位置 0≤i<n 的个数至多为 ⌊log₃(4M)⌋。",
+        "en": "[Difficulty: simple] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. Let Pᵣ consist of positive y with Tᵃy=y for some integer 1≤a≤r. Let a nonnegative integer M bound every positive integer returning after some positive number of steps. For integers n,r≥0 and integer x in [2ⁿ,2^(n+1)) with T^(n+2)x in Pᵣ and T^(n+1)x outside Pᵣ, prove Tⁿx≤4M and at most ⌊log₃(4M)⌋ positions 0≤i<n have Tⁱx odd."
+      },
+      "brief": {
+        "zh": "首入导读第 4 节只用给定的全体上界作条件推导。先令 y=Tⁿx，利用 T²y 属于 Pᵣ 取一个正回返见证，由假设得到 T²y≤M。逐个分支验证任意非负整数 u 都满足 u≤2T(u)，连用两次就能控制 y。若 k 为前 n 步的奇输入数，末点区间引理给出 3ᵏ≤y，再用整数对数的定义。M 至少为 2，因为 2 本身周期。两界分别限制有限情形的末点集和多项式判据的次数。只知道某一只圈的最大值，不能直接应用这条全表结论。",
+        "en": "Follow §4 of the first-entry guide. Put y=Tⁿx. A positive return for T²y gives T²y≤M by hypothesis. Check u≤2T(u) on both branches and use it twice. For k odd inputs the endpoint band gives 3ᵏ≤y, so apply the integer logarithm. M≥2 since 2 is periodic. These bounds restrict the endpoint set in the finite case and the degree in the polynomial criterion. The maximum of one selected cycle alone does not meet the global hypothesis."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-band"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-finite",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let P : ℕ → ℕ → Bool := fun r y : ℕ => decide (0 < y ∧ 0 < ((Finset.Icc 1 r).filter (fun a : ℕ => (Tn a y : ℕ) = y)).card); let Y : ℕ → ℕ → Bool := fun r y : ℕ => P r (Tn 2 y) && !(P r (T y)); let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let A : ℕ → ℕ → ℕ := fun n r : ℕ => ((I n).filter (fun x => Y r (Tn n x) = true)).card; ∀ M : ℕ, 2 < M → (∃ p : ℕ, 0 < p ∧ Tn p M = M) → (∀ x k : ℕ, x ≥ 1 → k > 0 → Tn k x = x → x ≤ M) → let d := Nat.log 3 (4 * M); ∃ c : ℝ, 0 < c ∧ Filter.Tendsto (fun j : ℕ => (A j j : ℝ) / (j : ℝ) ^ d) Filter.atTop (nhds c) ∧ Filter.Tendsto (fun j : ℕ => (A (2 * j) j : ℝ) / ((2 : ℝ) * j) ^ d) Filter.atTop (nhds c))",
+      "plain_statement": {
+        "zh": "【难度：困难】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。对非负整数 n,r，令 Pᵣ 为能在 1 至 r 步内回到自身的正整数集合。A(n,r) 计数区间 [2ⁿ,2^(n+1)) 内使 T^(n+2)x 属于 Pᵣ 而 T^(n+1)x 不属于 Pᵣ 的整数 x。设全体正周期点有最大元 M>2，记 d=⌊log₃(4M)⌋。证明存在实数 c>0，随非负整数 j 趋于无穷，A(j,j)/jᵈ 和 A(2j,j)/(2j)ᵈ 都收敛到 c。两个计数用同一上限 j。",
+        "en": "[Difficulty: hard] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. For integers n,r≥0, Pᵣ consists of y>0 returning in 1 to r steps. A(n,r) counts integers x in [2ⁿ,2^(n+1)) with T^(n+2)x in Pᵣ and T^(n+1)x outside Pᵣ. Assume the largest positive periodic point is M>2. For d=⌊log₃(4M)⌋ prove that A(j,j)/jᵈ and A(2j,j)/(2j)ᵈ tend to the same real c>0 as j→∞ through nonnegative integers. Both caps are j."
+      },
+      "brief": {
+        "zh": "按首入导读第 4 节的条件证明，先给每个正周期点选一个正回返时间，再取其中的最大值。此后两张表筛选同一批末点 y，条件是 Ty 不周期且 T²y 周期。用全体上界引理截到 y≤4M 和奇输入数 k≤d，按末点区间分层。对有限个末点使用固定末点极限，低层在归一化后消失。用圈内最大值引理证明最高层至少有一个末点，算出两表相同的正系数 h/(2·3^(d−1)·d!)，其中 h 为合格的最高层末点数。此结论仅处理比值判据的有限非空分支，没有证明这样的最大元存在。",
+        "en": "Use the conditional proof in §4 of the first-entry guide. Choose one positive return time per periodic point and take their maximum. The common endpoint filter then requires Ty nonperiodic and T²y periodic. Use the global bound to get y≤4M and weight k≤d. Sum the fixed-endpoint limits by band. Lower layers vanish after scaling and the peak witness gives h≥1 top endpoints, hence c=h/(2·3^(d−1)·d!). This supplies the finite nonempty ratio case without asserting such M exists."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-limited",
+        "L-collatz-return-peak",
+        "L-collatz-return-fixed",
+        "L-collatz-return-band"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-infinite",
+      "statement": "by\n  classical\n  exact ((¬ (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∃ M : ℕ, ∀ x k : ℕ, x ≥ 1 → k > 0 → Tn k x = x → x ≤ M)) → (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let P : ℕ → ℕ → Bool := fun r y : ℕ => decide (0 < y ∧ 0 < ((Finset.Icc 1 r).filter (fun a : ℕ => (Tn a y : ℕ) = y)).card); let Y : ℕ → ℕ → Bool := fun r y : ℕ => P r (Tn 2 y) && !(P r (T y)); let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let A : ℕ → ℕ → ℕ := fun n r : ℕ => ((I n).filter (fun x => Y r (Tn n x) = true)).card; ∀ C d : ℕ, ∃ L : ℕ, ∀ j : ℕ, L ≤ j → C * (j + 1) ^ d < A j j))",
+      "plain_statement": {
+        "zh": "【难度：中等】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。对非负整数 n,r，令 Pᵣ 为能在 1 至 r 步内回到自身的正整数集合。A(n,r) 计数区间 [2ⁿ,2^(n+1)) 内使 T^(n+2)x 属于 Pᵣ 而 T^(n+1)x 不属于 Pᵣ 的整数 x。假设正周期点无界。证明对每一对非负整数 C,d，存在非负整数 L，使每一个整数 j≥L 都满足 A(j,j)>C(j+1)ᵈ。L 可以依赖 C 和 d，取 C=0 仍要求严格不等式。",
+        "en": "[Difficulty: medium] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. For integers n,r≥0, Pᵣ consists of y>0 returning in 1 to r steps. A(n,r) counts integers x in [2ⁿ,2^(n+1)) with T^(n+2)x in Pᵣ and T^(n+1)x outside Pᵣ. Assume positive periodic points are unbounded. Show that for every pair of nonnegative integers C,d some nonnegative integer L satisfies A(j,j)>C(j+1)ᵈ for all integers j≥L. This includes C=0."
+      },
+      "brief": {
+        "zh": "首入导读第 4 节给出无界假设下的证明。固定 C,d 后再选一个足够高的正周期点，取它所在圈的最大值 M，使 e=⌊log₃(4M)⌋>d。用圈内最大值引理选出同一个第 e 层末点 y。等上限 j 覆盖该圈的一次正回返后，所有在第 j 步到达 y 的带内起点都被计入。固定末点极限给出严格正的 e 次主项。由此反驳无界时的多项式上界，并在比值证明中压低低层份额。无需给所有圈规定统一等待时间，也没有证明无界假设。",
+        "en": "Use §4 of the first-entry guide under unboundedness. Fix C,d before choosing a periodic point high enough that its cycle maximum M gives e=⌊log₃(4M)⌋>d. Use the peak lemma to choose a fixed endpoint y in layer e. Once j covers a return on that cycle all starts reaching y at time j in the band count. The fixed-endpoint limit gives a positive degree-e term. This rules out a polynomial bound and makes low layers negligible in the ratio proof. No common wait for all cycles is needed."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-peak",
+        "L-collatz-return-fixed"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-box",
+      "statement": "by\n  classical\n  exact (∀ b m D : ℕ, b ≤ m → (2 * m + D) ^ D * Nat.choose (b + D) D ≤ (m + D) ^ D * Nat.choose (b + m + D) D)",
+      "plain_statement": {
+        "zh": "【难度：中等】设 b,m,D 是非负整数，且 b≤m。用 C(n,k) 表示从 n 个不同元素中选取 k 个元素组成子集的方式数。证明二项式系数的加权比较式 (2m+D)ᴰ·C(b+D,D) ≤ (m+D)ᴰ·C(b+m+D,D)。其中两侧选取的元素个数同为 D，右侧的集合大小多出 m。允许 D=0 或 m=0，整数幂按 0⁰=1 约定。",
+        "en": "[Difficulty: medium] Let b,m,D be nonnegative integers with b≤m. Write C(n,k) for the number of k-element subsets of a set of size n. Prove (2m+D)ᴰ·C(b+D,D) ≤ (m+D)ᴰ·C(b+m+D,D). Both sides choose D elements, with m extra available on the right. Include D=0 and m=0 using 0⁰=1."
+      },
+      "brief": {
+        "zh": "沿首入导读第 5 节的纸笔证明，两边同时乘正整数 D!，把两个二项式系数分别写成连续 D 个整数的乘积除以 D!。把幂也拆成 D 个相同因子，对 1≤i≤D 逐项比较 (2m+D)(b+i) 和 (m+D)(b+m+i)。右减左为 m(m+D−b−i)，其符号用 b≤m 与 i≤D 决定。D=0 时用空积，避免在 b=m=0 时除零。该式用来比较倍尺度题中同一组逆间距的可选方案数，单独并不保证任一组通过末点同余。",
+        "en": "Follow the paper proof in §5 of the first-entry guide. Multiply by D! and expand both binomial factors into products of D consecutive integers. Distribute the powers and compare (2m+D)(b+i) with (m+D)(b+m+i) for 1≤i≤D. The difference is m(m+D−b−i)≥0. Use empty products at D=0 to avoid dividing by zero when b=m=0. This compares gap counts within a single class in the doubling estimate. It does not ensure that any class satisfies the endpoint congruence."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-double",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let N : ℕ → ℕ → ℕ := fun n y : ℕ => ((I n).filter (fun x : ℕ => (Tn n x : ℕ) = y)).card; let q : ℕ → ℕ := fun k => 2 * 3 ^ (k - 1); ∀ j D k y : ℕ, 0 < D → D ≤ k → 3 ^ k < y → y < 2 * 3 ^ k → y % 3 ≠ 0 → let m := j / (q D); (2 * m + D) ^ D * N j y ≤ (m + D) ^ D * N (2 * j) y)",
+      "plain_statement": {
+        "zh": "【难度：困难】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。记 Nₙ(y) 为半开区间 [2ⁿ,2^(n+1)) 内满足 Tⁿx=y 的整数 x 的个数。给定非负整数 j,D,k,y，满足 1≤D≤k，3ᵏ<y<2·3ᵏ 且 3 不整除 y。令 m=⌊j/(2·3^(D−1))⌋。证明 (2m+D)ᴰ·Nⱼ(y)≤(m+D)ᴰ·N₂ⱼ(y)。两侧使用同一末点 y，起点区间和迭代步数分别按 j 与 2j 选取，允许 k>j 或 m=0。",
+        "en": "[Difficulty: hard] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. Let Nₙ(y) count integers x in [2ⁿ,2^(n+1)) with Tⁿx=y. For nonnegative integers j,D,k,y with 1≤D≤k, 3ᵏ<y<2·3ᵏ and 3 not dividing y, put m=⌊j/(2·3^(D−1))⌋. Prove (2m+D)ᴰ·Nⱼ(y)≤(m+D)ᴰ·N₂ⱼ(y). Keep y fixed while changing both the starting interval and the step count from index j to 2j. Include k>j or m=0."
+      },
+      "brief": {
+        "zh": "首入导读第 5 节先用末点区间确定 k，再按奇位置双射和同余式倒读间距。将同余两侧除以模 3ᵏ 可逆的 2ⁿ 后，n 只限制正间距之和。固定前 k−D 个间距，后 D 个只固定模 q=2·3^(D−1) 的最小正代表。受影响项均带有因子 3^(k−D)，由乘法阶引理知增加整周期不改同余。最小和 a≤j 的组取 b=⌊(j−a)/q⌋，可加倍数之和上限至少从 b 增至 b+m。逐组用二项式比较再求和。此界供无界分支统一控制高层，未检验 y 回返。",
+        "en": "See §5 of the first-entry guide. Use the band, word bijection and endpoint congruence. Divide modulo 3ᵏ by 2ⁿ and read gaps backwards. Only their sum bound uses n. Fix the first k−D gaps and least positive residues of the rest modulo q=2·3^(D−1). A factor 3^(k−D) and the order lemma preserve congruence. For minimum sum a≤j the budget b=⌊(j−a)/q⌋ grows to at least b+m. Sum the binomial comparison by class. The unbounded case uses this uniform high-layer estimate. It does not test returns."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-box",
+        "L-collatz-return-endpoint",
+        "L-collatz-return-word",
+        "L-collatz-return-units",
+        "L-collatz-return-band"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-vanish",
+      "statement": "by\n  classical\n  exact ((¬ (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∃ M : ℕ, ∀ x k : ℕ, x ≥ 1 → k > 0 → Tn k x = x → x ≤ M)) → (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let P : ℕ → ℕ → Bool := fun r y : ℕ => decide (0 < y ∧ 0 < ((Finset.Icc 1 r).filter (fun a : ℕ => (Tn a y : ℕ) = y)).card); let Y : ℕ → ℕ → Bool := fun r y : ℕ => P r (Tn 2 y) && !(P r (T y)); let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let A : ℕ → ℕ → ℕ := fun n r : ℕ => ((I n).filter (fun x => Y r (Tn n x) = true)).card; ∀ b : ℕ, ∃ L : ℕ, ∀ j : ℕ, L ≤ j → b * A j j < 1 + A (2 * j) j))",
+      "plain_statement": {
+        "zh": "【难度：困难】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。对非负整数 n,r，令 Pᵣ 为能在 1 至 r 步内回到自身的正整数集合。A(n,r) 计数区间 [2ⁿ,2^(n+1)) 内使 T^(n+2)x 属于 Pᵣ 而 T^(n+1)x 不属于 Pᵣ 的整数 x。假设正周期点无界。证明对每个非负整数 b，存在非负整数 L，使所有整数 j≥L 都有 b·A(j,j)<1+A(2j,j)。两张表的回返上限均为 j，只有起点区间和测试时刻随尺度改变。",
+        "en": "[Difficulty: hard] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. For integers n,r≥0, Pᵣ consists of y>0 returning in 1 to r steps. A(n,r) counts integers x in [2ⁿ,2^(n+1)) with T^(n+2)x in Pᵣ and T^(n+1)x outside Pᵣ. Assume positive periodic points are unbounded. Show for each nonnegative integer b that some nonnegative integer L gives b·A(j,j)<1+A(2j,j) for every j≥L. Both caps are j."
+      },
+      "brief": {
+        "zh": "按首入导读第 5 节，在无界假设下先固定 b，选正整数 D 使 2ᴰ>2b。由奇位置分层计数，低于 D 层的来源至多 D(j+1)^(D−1)，再用超过任意固定幂的条件下界，证明它们最终不足 A(j,j) 的一半。其余起点按第 j 步真实末点分组，区间引理确定每组的奇输入数。对每组用倍尺度比较，放大倍数最终统一超过 2b。两表必须共用回返上限 j，才能沿用同一批末点。此结论给出比值判据的无界分支，不对无界本身下结论。",
+        "en": "Follow §5 of the first-entry guide under unboundedness. Fix b and choose D≥1 with 2ᴰ>2b. Layer counts bound the low weights by D(j+1)^(D−1), eventually below half of A(j,j) by superpolynomial growth. Group the rest by endpoint at time j. The band determines the weight. Apply doubling to each group for a uniform factor eventually above 2b. Keep both caps at j to retain the same endpoints. This supplies the unbounded ratio case. Unboundedness itself remains open."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-infinite",
+        "L-collatz-return-double",
+        "L-collatz-return-layer",
+        "L-collatz-return-band"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-polynomial",
+      "statement": "by\n  classical\n  exact ((let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∃ M : ℕ, ∀ x k : ℕ, x ≥ 1 → k > 0 → Tn k x = x → x ≤ M) ↔ (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let P : ℕ → ℕ → Bool := fun r y : ℕ => decide (0 < y ∧ 0 < ((Finset.Icc 1 r).filter (fun a : ℕ => (Tn a y : ℕ) = y)).card); let Y : ℕ → ℕ → Bool := fun r y : ℕ => P r (Tn 2 y) && !(P r (T y)); let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let A : ℕ → ℕ → ℕ := fun n r : ℕ => ((I n).filter (fun x => Y r (Tn n x) = true)).card; ∃ C d : ℕ, ∀ j : ℕ, A j j ≤ C * (j + 1) ^ d))",
+      "plain_statement": {
+        "zh": "【难度：中等】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。对非负整数 n,r，令 Pᵣ 为能在 1 至 r 步内回到自身的正整数集合。A(n,r) 计数区间 [2ⁿ,2^(n+1)) 内使 T^(n+2)x 属于 Pᵣ 而 T^(n+1)x 不属于 Pᵣ 的整数 x。证明两个命题等价。其一为 F₃，即存在非负整数 M，使每个在某个正步数后回到自身的正整数都不超过 M。其二为存在固定的非负整数 C,d，使每个非负整数 j 都满足 A(j,j)≤C(j+1)ᵈ。",
+        "en": "[Difficulty: medium] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. For integers n,r≥0, Pᵣ consists of y>0 returning in 1 to r steps. A(n,r) counts integers x in [2ⁿ,2^(n+1)) with T^(n+2)x in Pᵣ and T^(n+1)x outside Pᵣ. Prove F₃, boundedness of all positive integers periodic under T, is equivalent to the existence of fixed nonnegative integers C,d with A(j,j)≤C(j+1)ᵈ for every nonnegative integer j."
+      },
+      "brief": {
+        "zh": "首入导读第 6 节给出双向归约。正向先取全体正周期点的上界 M，用末点上界引理得到统一的奇输入数上限 d=⌊log₃(4M)⌋。按层把所有未筛选的起点数 C(j,k) 从 k=0 加到 d，以上界 (d+1)(j+1)ᵈ 覆盖全部 j，包括零步。逆向假设正周期点无界，套用无界分支的最终增长结论，反驳给定的同一对系数和次数。两向证明缺一不可。归约让全表多项式界成为 F₃ 的另一种表述，两端均未由此单独证出。",
+        "en": "Use the reduction in §6 of the first-entry guide. Given a global height bound M, the endpoint bound caps odd inputs at d=⌊log₃(4M)⌋. Sum the unfiltered binomial layers C(j,k) from k=0 to d to get the upper bound (d+1)(j+1)ᵈ for every j including zero. Conversely unbounded periodic points imply eventual growth past those same constants. Prove both directions. This gives a counting formulation of F₃ while leaving the unconditional truth of both sides unsettled."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-limited",
+        "L-collatz-return-layer",
+        "L-collatz-return-infinite"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-ratio",
+      "statement": "by\n  classical\n  exact (((let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∃ M : ℕ, ∀ x k : ℕ, x ≥ 1 → k > 0 → Tn k x = x → x ≤ M) → (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ¬ ∃ x k : ℕ, x > 2 ∧ k > 0 ∧ Tn k x = x)) ↔ (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let P : ℕ → ℕ → Bool := fun r y : ℕ => decide (0 < y ∧ 0 < ((Finset.Icc 1 r).filter (fun a : ℕ => (Tn a y : ℕ) = y)).card); let Y : ℕ → ℕ → Bool := fun r y : ℕ => P r (Tn 2 y) && !(P r (T y)); let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let A : ℕ → ℕ → ℕ := fun n r : ℕ => ((I n).filter (fun x => Y r (Tn n x) = true)).card; ∀ b L : ℕ, ∃ j : ℕ, L ≤ j ∧ b * A j j < 1 + A (2 * j) j))",
+      "plain_statement": {
+        "zh": "【难度：中等】在非负整数上定义快捷映射 T(2u)=u，T(2u+1)=3u+2。对非负整数 n,r，令 Pᵣ 为能在 1 至 r 步内回到自身的正整数集合。A(n,r) 计数区间 [2ⁿ,2^(n+1)) 内使 T^(n+2)x 属于 Pᵣ 而 T^(n+1)x 不属于 Pᵣ 的整数 x。记 D₃ 为条件命题，若全部正周期点有界，则其中没有大于 2 的点。证明 D₃ 成立当且仅当对每对非负整数 b,L，都存在整数 j≥L 使 b·A(j,j)<1+A(2j,j)。第二张表也用上限 j。",
+        "en": "[Difficulty: medium] On nonnegative integers let T(2u)=u and T(2u+1)=3u+2. For integers n,r≥0, Pᵣ consists of y>0 returning in 1 to r steps. A(n,r) counts integers x in [2ⁿ,2^(n+1)) with T^(n+2)x in Pᵣ and T^(n+1)x outside Pᵣ. D₃ says that if positive periodic points are bounded, none exceeds 2. Prove that D₃ holds iff for all nonnegative integers b,L some integer j≥L gives b·A(j,j)<1+A(2j,j). Both caps are j."
+      },
+      "brief": {
+        "zh": "按首入导读第 6 节分三种情形。没有非平凡圈时用平凡圈排除题得 A(j,j)=0。正周期点无界时用倍尺度的最终比较，取足够大的 j≥L。两种情形都满足 D₃。剩下的情形存在最大正周期点 M>2，此时 D₃ 为假。令 d=⌊log₃(4M)⌋，用有限情形的共同正系数，得 A(j,j)/(1+A(2j,j)) 趋于 2^(−d)。取 b>2ᵈ 和足够晚的 L 排除该不等式。须完成整条等价证明，不能只试有限个 j。归约保留无穷多圈的可能，未证 D₃。",
+        "en": "Use the three cases in §6 of the first-entry guide. Trivial-cycle exclusion gives A(j,j)=0 if no nontrivial cycles exist. Under unboundedness the eventual doubling estimate supplies j≥L. Both imply D₃. Otherwise a largest periodic point M>2 falsifies D₃. The common finite-case coefficient gives ratio A(j,j)/(1+A(2j,j)) tending to 2^(−d) for d=⌊log₃(4M)⌋. Take b>2ᵈ and L large. This equivalence allows infinitely many cycles and leaves D₃ open. Finite j tests cannot prove it."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-return-trivial",
+        "L-collatz-return-finite",
+        "L-collatz-return-vanish"
+      ],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-return-small-ratio",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let P : ℕ → ℕ → Bool := fun r y : ℕ => decide (0 < y ∧ 0 < ((Finset.Icc 1 r).filter (fun a : ℕ => (Tn a y : ℕ) = y)).card); let Y : ℕ → ℕ → Bool := fun r y : ℕ => P r (Tn 2 y) && !(P r (T y)); let I : ℕ → Finset ℕ := fun n => Finset.Ico (2 ^ n) (2 ^ (n + 1)); let A : ℕ → ℕ → ℕ := fun n r : ℕ => ((I n).filter (fun x => Y r (Tn n x) = true)).card; ∀ b L : ℕ, ∃ j : ℕ, L ≤ j ∧ b * A j j < 1 + A (2 * j) j)",
+      "plain_statement": {
+        "zh": "【难度：研究级】开放问题。快捷步 T 将偶数减半，奇数 n 送到 (3n+1)/2。令 Pᵣ 为能在 1 至 r 步内回到自身的正整数集。A(n,r) 计数从整数区间 [2ⁿ,2ⁿ⁺¹) 出发、恰在第 n+2 步首次进入 Pᵣ 的不同起点。给定任意自然数 b 和 L，是否存在自然数 j≥L 使 b·A(j,j)<1+A(2j,j)？两表的回返上限始终都是 j，只有起点区间与首入时刻改变。",
+        "en": "[Difficulty: research-level] Open. The shortcut step halves even n and sends odd n to (3n+1)/2. Let Pᵣ contain positive integers returning in 1 through r steps. A(n,r) counts seeds in [2ⁿ,2ⁿ⁺¹) first entering Pᵣ at time n+2. For all natural b,L is there a natural j≥L with b·A(j,j)<1+A(2j,j)? Both return caps equal j."
+      },
+      "brief": {
+        "zh": "开放。先用首入导读的相邻时刻测试核对表，再比较同一末点的倍尺度来源数。只放大间距会保留奇输入数，不能强迫出现更高层。若对每个 b 都能任意晚通过测试，首入比值判据给出 D₃，即若周期点有界则无非平凡圈。仍需另证 F₃ 才得到排圈。反驳要给固定 b,L 使所有 j≥L 均失败，按判据将迫使非平凡圈有有限正数个，否定 O4。此处未给出这种反例。有限张表不足以证明全称命题。若把第二表上限改为 2j，须另证如何转回原判据。",
+        "en": "Open. Use the adjacent-time test and the doubling comparison in the first-entry guide. Enlarging gaps preserves the odd count and cannot force higher layers. Arbitrarily late success for each b gives D₃ by the ratio criterion. F₃ is still needed for O4. Fixed b,L forcing failure for every j≥L would imply a finite nonempty collection of nontrivial cycles and refute O4. No such example is known here. Finite tests are insufficient. Changing the second cap to 2j needs justification."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/return.md",
+      "program": "open-conjecture",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-return"
+    },
+    {
+      "id": "L-collatz-arc-mod-eight",
+      "statement": "by\n  classical\n  exact (∀ x y a : ℕ, x % 2 = 1 → y % 2 = 1 → 0 < a →\n      2 ^ a * y = 3 * x + 1 → (a ≤ 2 ↔ x % 8 ≠ 5))",
+      "plain_statement": {
+        "zh": "【难度：简单】给定任意两个正奇数 x、y 和任意正整数 a，假定它们满足一步关系 2^a·y=3x+1。把 x 看作奇数路径的出发点，y 是下一奇点，a 记录从 3x+1 到 y 所需的除二次数。证明下列两个条件等价。其一是 a≤2，即 a 只能取 1 或 2。其二是 x 除以 8 的余数不等于 5。这里只约束这一步，无须两点互异，也不要求路径能继续或闭合。",
+        "en": "[Difficulty: simple] Let x,y be any positive odd integers and a any positive integer with 2^a·y=3x+1. Starting from x, divide 3x+1 by 2 exactly a times to get the next odd site y. Prove that a≤2, equivalently a is 1 or 2, if and only if the remainder of x modulo 8 differs from 5. This is a single step. Distinct sites, continuation and closure are not required."
+      },
+      "brief": {
+        "zh": "先在模 8 下求解 3x+1≡0，利用 3·3≡1 确定 x 的余类。再分 a=1、a=2 和 a≥3，检查等式左端何时被 8 整除。要用 y 为奇数来保证这里的 a 是精确赋值。若放弃这个条件，x=5、a=2、y=4 就使等价式失败。奇弧导读第 1 节及 rStation 414 的引言给出纸面依据。完整证明应覆盖两个方向，供 arc-zero-cost 判断每条边是否有超额，也供 arc-shortcut 从周期中抽取二值奇点路径。",
+        "en": "First solve 3x+1≡0 modulo 8 using 3·3≡1. Split a into 1, 2 and at least 3 to test divisibility of the left side by 8. Odd y makes a exact. Without it, x=5, a=2, y=4 breaks the equivalence. See the odd-arc guide §1 and the introduction to rStation 414 for the paper argument. Prove both directions for the edge costs in arc-zero-cost and the odd paths extracted in arc-shortcut."
+      },
+      "source": "https://rstation.ai/problems/collatz/papers/414/v1",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-zero-cost",
+      "statement": "by\n  classical\n  exact (let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let arc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg (K - 1) x a ∧ Set.InjOn x (Set.Iio K);\n    let E : ℕ → (ℕ → ℕ) → ℕ := fun K a => ∑ i ∈ Finset.range (K - 1), (a i - 2);\n    ∀ (K : ℕ) (x a : ℕ → ℕ), arc K x a →\n      (E K a = 0 ↔ (∀ i : ℕ, i < K - 1 → x i % 8 ≠ 5)))",
+      "plain_statement": {
+        "zh": "【难度：简单】设 K≥1，x₀ 到 x_{K−1} 是互异正奇数。每个 0≤i<K−1 处都有正整数 aᵢ 满足 2^(aᵢ)x_{i+1}=3xᵢ+1。令 E 为这 K−1 条边上 max(aᵢ−2,0) 的和。证明 E=0 当且仅当每个出发点 xᵢ 除以 8 的余数都不等于 5。检查范围到 i=K−2 为止，末点没有出边，K=1 时按空和与空条件解释。",
+        "en": "[Difficulty: simple] Let K≥1 and take distinct positive odd sites x₀ through x_{K−1}. For each 0≤i<K−1 a positive integer aᵢ satisfies 2^(aᵢ)x_{i+1}=3xᵢ+1. Let E sum max(aᵢ−2,0) over those K−1 edges. Show E=0 iff every departure xᵢ avoids 5 modulo 8. The final site has no outgoing edge. For K=1 the sum is empty and there are no departures to test."
+      },
+      "brief": {
+        "zh": "先用自然数有限和为零的判据，把 E=0 拆成每个下标都有 aᵢ≤2。对同一条边，取相邻的两个奇点代入 arc-mod-eight 的双向判据。注意末点只作为最后一条边的终点出现，不能额外接上一条回边。可以用 3→5 检查下标，这段的 E=0，若把 5 的下一步也算上就会多出 2。奇弧导读第 1 节说明了这种区别。交付的等价证明要包含单点情形，可用于把避开指定余类的有限弧转成平方高度分支中所需的零超额条件。",
+        "en": "Turn a zero sum of naturals into aᵢ≤2 at each index. Apply both directions of arc-mod-eight to successive odd sites. The last site is only an endpoint. Do not insert a closing edge. Check 3→5, which has E=0. Counting the step out of 5 adds 2 in error. See the odd-arc guide §1. Include one-site paths in the equivalence. This converts residue avoidance on a finite arc into the zero-cost premise used in the square-height branch."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/arc.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-arc-mod-eight"
+      ],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-endpoint",
+      "statement": "by\n  classical\n  exact (let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    ∀ (n : ℕ) (x y a : ℕ → ℕ), seg n x a → seg n y a →\n      x n < 2 * 3 ^ n → y n < 2 * 3 ^ n → x n = y n)",
+      "plain_statement": {
+        "zh": "【难度：中等】取任意整数 n≥0 和两列正奇数 x₀,…,xₙ 与 y₀,…,yₙ。对 0≤i<n，两列共用同一个正整数 aᵢ，分别满足 2^(aᵢ)x_{i+1}=3xᵢ+1 和 2^(aᵢ)y_{i+1}=3yᵢ+1。各列内部允许重复，aᵢ 没有统一上限。若 xₙ、yₙ 都严格小于 2·3ⁿ，证明这两个终点相等。高度限制只施加在终点。",
+        "en": "[Difficulty: medium] Take n≥0 and two paths of positive odd integers x₀,…,xₙ and y₀,…,yₙ. For every 0≤i<n the same positive integer aᵢ gives 2^(aᵢ)x_{i+1}=3xᵢ+1 and 2^(aᵢ)y_{i+1}=3yᵢ+1. Repetitions are allowed and there is no common cap on aᵢ. Require xₙ,yₙ<2·3ⁿ, with no other height condition. Prove xₙ=yₙ."
+      },
+      "brief": {
+        "zh": "把两条一步等式在整数中相减，再对前缀长度 j 归纳。写 Lⱼ 为前 j 个赋值之和，应得到 2^(Lⱼ)(xⱼ−yⱼ)=3ʲ(x₀−y₀)。用互素性消去 2 的幂，得到终点差是 3ⁿ 的倍数。两终点同为奇数再补上因子 2，才能用给定范围推出相等。n=0 时范围内只有奇数 1。这个论证取自 rStation 414 定理 1 的终点同余，见奇弧导读第 2 节。完整证明供 arc-shell 将合格赋值字对应到至多一个低终点。",
+        "en": "Subtract in the integers and induct on prefix length j. With Lⱼ the first j exponents summed, get 2^(Lⱼ)(xⱼ−yⱼ)=3^j(x₀−y₀). Cancel the power of 2 modulo 3ⁿ. Odd endpoints supply the factor 2 needed to force equality in the given range. At n=0 only 1 fits. See rStation 414, Theorem 1, and the odd-arc guide §2. The proof lets arc-shell assign at most one low endpoint to each eligible word."
+      },
+      "source": "https://rstation.ai/problems/collatz/papers/414/v1",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-ancestor",
+      "statement": "by\n  classical\n  exact (let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    ∀ (n : ℕ) (x a : ℕ → ℕ), 0 < n → seg n x a →\n      2 * 3 ^ (n - 1) ≤ x 0 → x n < 2 * 3 ^ n →\n      3 ^ (n - 1) < 2 ^ (∑ i ∈ Finset.range n, a i))",
+      "plain_statement": {
+        "zh": "【难度：中等】取任意正整数 n，设 x₀,…,xₙ 为正奇数，允许同一点多次出现。对 0≤i<n，给定任意正整数 aᵢ，满足 2^(aᵢ)x_{i+1}=3xᵢ+1。假定起点 x₀≥2·3^(n−1)，终点 xₙ<2·3ⁿ，中间各点不设高度界。记 L 为这 n 条实际边的赋值 aᵢ 之和。证明 2^L>3^(n−1)，右端比较必须是严格不等式。",
+        "en": "[Difficulty: medium] Let n≥1. Take positive odd x₀,…,xₙ, allowing repeats, and positive integers aᵢ satisfying 2^(aᵢ)x_{i+1}=3xᵢ+1 for 0≤i<n. Assume x₀≥2·3^(n−1) and xₙ<2·3ⁿ, with no height bound on intermediate sites. If L sums aᵢ over these n edges, prove the strict inequality 2^L>3^(n−1)."
+      },
+      "brief": {
+        "zh": "从单步严格不等式 3xᵢ<2^(aᵢ)x_{i+1} 开始，对正长度前缀归纳，证明 3ⁿx₀<2^L xₙ。也可保留仿射常数项并证明它在第一步后为正。用起点下界和终点上界夹住两端，约去公共正因子 2·3ⁿ。不能将严格前缀式从长度 0 起算，此时左右相等。奇弧导读第 2 节据 rStation 414 定理 1 给出推导。证明应覆盖 n=1，供 arc-shell 对祖先不在较低区间内的日期筛选赋值字。",
+        "en": "Start with 3xᵢ<2^(aᵢ)x_{i+1}. Induct on positive lengths to get 3ⁿx₀<2^L xₙ, or retain the affine offset and prove it positive after one step. Insert the endpoint bounds and cancel 2·3ⁿ. The strict prefix bound fails at length zero, where equality holds. See the odd-arc guide §2 after rStation 414, Theorem 1. Include n=1 so arc-shell can filter the words whose ancestors miss the lower interval."
+      },
+      "source": "https://rstation.ai/problems/collatz/papers/414/v1",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-shell",
+      "statement": "by\n  classical\n  exact (let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let arc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg (K - 1) x a ∧ Set.InjOn x (Set.Iio K);\n    ∀ (K : ℕ) (x a : ℕ → ℕ), arc K x a →\n      (∀ i : ℕ, i < K - 1 → a i ≤ 2) →\n      let B : ℕ → ℕ := fun m => ((Finset.range K).filter fun i => x i < 2 * 3 ^ m).card;\n      ∀ n : ℕ, 0 < n →\n        let N := (Finset.univ.filter fun w : Fin n → Fin 2 =>\n          (3 : ℕ) ^ (n - 1) < 2 ^ (n + ∑ i : Fin n, (w i).val)).card;\n        B n ≤ B (n - 1) + N + n)",
+      "plain_statement": {
+        "zh": "【难度：困难】取 K≥1 个互异正奇数 x₀,…,x_{K−1}，对 0≤i<K−1 满足 2^(aᵢ)x_{i+1}=3xᵢ+1，且 aᵢ∈{1,2}。对 m≥0，令 Bₘ 数出 i<K 中满足 xᵢ<2·3ᵐ 的下标。对 n≥1，令 Nₙ 数出全部满足 2^(n+∑wᵢ)>3^(n−1) 的长 n 的 0、1 字 w，包括弧上未出现的字。证明每个 n 都有 Bₙ≤B_{n−1}+Nₙ+n。",
+        "en": "[Difficulty: hard] Take K≥1 distinct positive odd x₀,…,x_{K−1} with 2^(aᵢ)x_{i+1}=3xᵢ+1 and aᵢ∈{1,2} for i<K−1. Let Bₘ count indices i<K with xᵢ<2·3ᵐ for m≥0. For n≥1 let Nₙ count all length-n bit words w satisfying 2^(n+∑wᵢ)>3^(n−1), including absent words. Prove Bₙ≤B_{n−1}+Nₙ+n for every n≥1."
+      },
+      "brief": {
+        "zh": "将 Bₙ 中的日期先按 i<n 分出至多 n 项。对其余日期，若 x_{i−n}<2·3^(n−1)，就用下标 i−n 单射到 B_{n−1}。否则把此前 n 条边依次编码成 wⱼ=a_{i−n+j}−1。用 arc-ancestor 验证资格，再用 arc-endpoint 和奇点互异性证明这个编码在后一组内单射。奇弧导读第 2 节将 rStation 414 定理 1 改写为有限弧计数。证明要容许 n≥K，保留接缝损失 n。该界限制低点访问，单凭粗估 Nₙ≤2ⁿ 尚得不到平方高度结论。",
+        "en": "Charge at most n indices with i<n. For x_{i−n}<2·3^(n−1) inject i into B_{n−1} by i−n. Otherwise use wⱼ=a_{i−n+j}−1. Apply arc-ancestor for eligibility and arc-endpoint plus distinct sites for injectivity. The odd-arc guide §2 adapts Theorem 1 of rStation 414 to finite arcs. Keep the n loss and cover n≥K. This bounds low visits. Using only Nₙ≤2ⁿ does not yield the square-height result."
+      },
+      "source": "https://rstation.ai/problems/collatz/papers/414/v1",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-arc-endpoint",
+        "L-collatz-arc-ancestor"
+      ],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-cost-cap",
+      "statement": "by\n  classical\n  exact (let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let arc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg (K - 1) x a ∧ Set.InjOn x (Set.Iio K);\n    let E : ℕ → (ℕ → ℕ) → ℕ := fun K a => ∑ i ∈ Finset.range (K - 1), (a i - 2);\n    let b : ℕ → (ℕ → ℕ) → ℕ := fun K a =>\n      ((Finset.range (K - 1)).filter fun i => 3 ≤ a i).card;\n    ∀ (K : ℕ) (x a : ℕ → ℕ) (m M : ℕ), arc K x a →\n      0 < m → (∀ i : ℕ, i < K → m ≤ x i ∧ x i ≤ M) →\n      2 ^ E K a * m ^ b K a ≤ M ^ b K a)",
+      "plain_statement": {
+        "zh": "【难度：中等】给定 K≥1 个互异正奇点 x₀,…,x_{K−1}，在每个 i<K−1 处有正整数 aᵢ 满足 2^(aᵢ)x_{i+1}=3xᵢ+1。设 m、M 为正整数，所有 K 个点都在闭区间 [m,M] 中，两端不必取到。令 b 是这 K−1 条边中 aᵢ≥3 的条数，E 是所有边上 max(aᵢ−2,0) 的总和。证明 2^E·m^b≤M^b，包括没有异常边的情形。",
+        "en": "[Difficulty: medium] Given K≥1 distinct positive odd x₀,…,x_{K−1}, let 2^(aᵢ)x_{i+1}=3xᵢ+1 for i<K−1 with positive integer aᵢ. All K sites lie in [m,M] for positive integers m,M, which need not be attained. Let b count the edges with aᵢ≥3 and E sum max(aᵢ−2,0) on all K−1 edges. Prove 2^E·m^b≤M^b, including b=0."
+      },
+      "brief": {
+        "zh": "先筛出 aᵢ≥3 的下标。每个这样的下标满足 2^(aᵢ)m≤3xᵢ+1≤4M，约去 4，再在筛出的有限集合上取乘积。整理指数时要说明未选边对 E 贡献为零，保留的因子数才是 b。当 b=0 时两个空乘积都等于 1。奇弧导读第 3.1 节给出纸面推导。请证明对任意正整数界 m、M 成立的整幂形式，便于 arc-rare-cost 用它把异常次数的假设换成总超额上界，无须先引入实对数或假定 m 是弧内最小值。",
+        "en": "Filter to aᵢ≥3, use 2^(aᵢ)m≤3xᵢ+1≤4M and cancel 4. Multiply over the filtered set. Excluded edges contribute zero to E and the retained factors number b. For b=0 both empty products equal 1. The odd-arc guide §3.1 gives this argument. Prove the integer-power form for arbitrary bounds so arc-rare-cost can convert a frequency assumption into an excess cap without logs or an attained minimum."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/arc.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-rare-cost",
+      "statement": "by\n  classical\n  exact (let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let arc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg (K - 1) x a ∧ Set.InjOn x (Set.Iio K);\n    let E : ℕ → (ℕ → ℕ) → ℕ := fun K a => ∑ i ∈ Finset.range (K - 1), (a i - 2);\n    let b : ℕ → (ℕ → ℕ) → ℕ := fun K a =>\n      ((Finset.range (K - 1)).filter fun i => 3 ≤ a i).card;\n    ∀ (K : ℕ) (x a : ℕ → ℕ) (m M : ℕ), arc K x a →\n      0 < m → (∀ i : ℕ, i < K → m ≤ x i ∧ x i ≤ M) →\n      M ^ 200 ≤ m ^ 200 * K ^ 7 → K ^ (25 * b K a) ≤ 2 ^ (14 * K) →\n      50 * E K a < K)",
+      "plain_statement": {
+        "zh": "【难度：中等】设 K≥1 个互异正奇数 x₀,…,x_{K−1} 都在正整数区间 [m,M] 中，且 i<K−1 时有正整数 aᵢ 满足 2^(aᵢ)x_{i+1}=3xᵢ+1。用 b 计这些边中 aᵢ≥3 的条数，E 计 max(aᵢ−2,0) 的总和。若 M^200≤m^200 K^7 且 K^(25b)≤2^(14K)，证明 50E<K。m 和 M 无须是实际极值。",
+        "en": "[Difficulty: medium] Let K≥1 distinct positive odd x₀,…,x_{K−1} lie in a positive integer interval [m,M], whose endpoints need not be attained. For i<K−1 let 2^(aᵢ)x_{i+1}=3xᵢ+1 with positive integer aᵢ. Let b count aᵢ≥3 and E sum max(aᵢ−2,0) over these edges. If M^200≤m^200 K^7 and K^(25b)≤2^(14K), prove 50E<K."
+      },
+      "brief": {
+        "zh": "从 arc-cost-cap 的 2^E·m^b≤M^b 出发，升到 5000 次幂。将 M 的幂写成 (M^200)^(25b)，代入极差限制并消去 m 的正幂因子，得到 2^(5000E)≤K^(175b)。再把次数限制升到 7 次幂，比较底数为 2 的指数，得 5000E≤98K。奇弧导读第 3.1 节用这个严格余量触发 arc-square-frequency 的条件估计。证明要包含 K=1，此时不能先除以 log₂K。单有次数限制不足以用这套推导控制极大赋值。",
+        "en": "Raise the bound of arc-cost-cap to power 5000. Write the last power as (M^200)^(25b), use the range bound and cancel the positive m factor to obtain 2^(5000E)≤K^(175b). Raise the frequency bound to power 7, giving 5000E≤98K. This margin activates the premise in arc-square-frequency, as in the odd-arc guide §3.1. Cover K=1 without dividing by log₂K. This argument needs the range bound to control very large exponents."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/arc.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-arc-cost-cap"
+      ],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-mean-weight",
+      "statement": "by\n  classical\n  exact (∀ (K : ℕ) (a : ℕ → ℕ) (α : ℝ), 0 < K →\n      (15849 : ℝ) / 10000 ≤ α → α ≤ (15850 : ℝ) / 10000 →\n      (∀ i : ℕ, i < K → 0 < a i) → a (K - 1) = 1 →\n      (∑ i ∈ Finset.range K, (a i : ℝ)) ≤ (α + 1 / 1000) * K →\n      let E := ∑ i ∈ Finset.range K, (a i - 2);\n      let D := (3 * α - (∑ i ∈ Finset.range K, max ((a i : ℝ) - α) 0) / K) / 4;\n      (100 * E ≤ K → 1 + (6 : ℝ) / 10000000 < 888 / 1000 * D) ∧\n      (50 * E ≤ K → 1 + (6 : ℝ) / 10000000 < 89 / 100 * D))",
+      "plain_statement": {
+        "zh": "【难度：中等】取 K≥1 个正整数 a₀,…,a_{K−1}，末项为 1。设实数 1.5849≤α≤1.5850，且这 K 项的算术平均不超过 α+0.001。记 E=∑max(aᵢ−2,0)，D=(3α−∑max(aᵢ−α,0)/K)/4，两个和都包括末项。证明两条蕴含。若 100E≤K，则 0.888D>1+6·10⁻⁷。若 50E≤K，则 0.89D>1+6·10⁻⁷。无需轨道假设。",
+        "en": "[Difficulty: medium] Take K≥1 positive integers a₀,…,a_{K−1} ending in 1. Let real α satisfy 1.5849≤α≤1.5850 and assume their mean is at most α+0.001. Set E=∑max(aᵢ−2,0) and D=(3α−∑max(aᵢ−α,0)/K)/4 using all K terms. Show 0.888D>1+6·10⁻⁷ if 100E≤K, and 0.89D>1+6·10⁻⁷ if 50E≤K. No orbit assumption is needed."
+      },
+      "brief": {
+        "zh": "将 a=1 与 a≥2 分开，逐项证明 max(a−α,0)=(2−α)(a−1)+(α−1)max(a−2,0)。求和后再用平均值上界。以 3×1.5849 作为 3α 的下界，分别用区间两端估计两个非负乘积的上界，最后以精确有理数验证两组严格比较。补入的 1 参与平均值却不增加 E。奇弧导读第 3.2 节用这两个界控制平移距离与平均块权之比，分别导向总超额和异常次数估计。两项都须证明，其本身不提供导读中尚待核验的短窗估计。",
+        "en": "Split a=1 from a≥2 to show max(a−α,0)=(2−α)(a−1)+(α−1)max(a−2,0). Sum and bound the mean. Use 3α≥3×1.5849, bound the nonnegative products separately, then check both strict comparisons with rationals. The filler 1 affects the mean but adds no excess. The odd-arc guide §3.2 uses both bounds to control translation per mean block weight for the excess and frequency estimates. They do not establish the unverified short-window input."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/arc.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-square-excess",
+      "statement": "by\n  classical\n  exact (let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let arc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg (K - 1) x a ∧ Set.InjOn x (Set.Iio K);\n    let E : ℕ → (ℕ → ℕ) → ℕ := fun K a => ∑ i ∈ Finset.range (K - 1), (a i - 2);\n    let M : ℕ → (ℕ → ℕ) → ℕ := fun K x => (Finset.range K).sup x;\n    let bulk : ℕ → ℝ → Prop := fun N C =>\n      ∀ (K : ℕ) (x a : ℕ → ℕ), N ≤ K → arc K x a → M K x ≤ K ^ 2 →\n      100 * E K a ≤ K →\n      (K : ℝ) ≤ C * (M K x : ℝ) ^\n        ((49284 : ℝ) / 100000 + 16 * (888 / 1000) * (E K a : ℝ) / K);\n    ∀ (N : ℕ) (C : ℝ), 0 < N → 0 < C →\n      bulk N C → C < (N : ℝ) ^ ((7 : ℝ) / 62500) →\n      ∀ (K : ℕ) (x a : ℕ → ℕ), N ≤ K → arc K x a → M K x ≤ K ^ 2 →\n      K < 2000 * E K a)",
+      "plain_statement": {
+        "zh": "【难度：中等】取整数 N≥1 和实数 0<C<N^(7/62500)。考虑所有 K≥N 的互异正奇点列 x₀,…,x_{K−1}，每条边 i<K−1 满足 2^(aᵢ)x_{i+1}=3xᵢ+1，aᵢ 为正整数，最大奇点 M≤K²。记 E=∑max(aᵢ−2,0)，和只计这 K−1 条边。假设对所有这样的弧，只要 100E≤K 就有 K≤C M^(0.49284+16·0.888E/K)。证明所有这些弧均满足 2000E>K。",
+        "en": "[Difficulty: medium] Fix integer N≥1 and real 0<C<N^(7/62500). For every K≥N take distinct positive odd x₀,…,x_{K−1} of maximum M≤K², with 2^(aᵢ)x_{i+1}=3xᵢ+1 for positive integers aᵢ on i<K−1. Set E=∑max(aᵢ−2,0) on these K−1 edges. Assume uniformly that 100E≤K implies K≤C M^(0.49284+16·0.888E/K). Prove 2000E>K for all such arcs."
+      },
+      "brief": {
+        "zh": "反设 2000E≤K，先验证能调用题设的统一估计。因 M≥1，将指数中的 E/K 替换为 1/2000，再用 M≤K²，得到 K≤C K^0.999888。约去正实幂后与 C 的上界冲突。奇弧导读第 3.1 节算出精确差值 7/62500。把 0.888 换成一般低点计数中的 0.922 会使指数升到 1.000432，失去矛盾。所求仅为条件证明，供 arc-assembly 排除给定高度内的长二值圈。估计本身及有效起点仍需另给。",
+        "en": "Assume 2000E≤K to activate the uniform estimate. As M≥1, replace E/K by 1/2000 and use M≤K² to get K≤C K^0.999888. Cancel the positive power and contradict the bound on C. The odd-arc guide §3.1 gives the gap 7/62500. Replacing 0.888 by the general low-site coefficient 0.922 gives exponent 1.000432 and loses the contradiction. Prove this implication for all such arcs, as needed by arc-assembly. The estimate and an effective cutoff remain separate inputs."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/arc.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-square-frequency",
+      "statement": "by\n  classical\n  exact (let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let arc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg (K - 1) x a ∧ Set.InjOn x (Set.Iio K);\n    let E : ℕ → (ℕ → ℕ) → ℕ := fun K a => ∑ i ∈ Finset.range (K - 1), (a i - 2);\n    let b : ℕ → (ℕ → ℕ) → ℕ := fun K a =>\n      ((Finset.range (K - 1)).filter fun i => 3 ≤ a i).card;\n    let M : ℕ → (ℕ → ℕ) → ℕ := fun K x => (Finset.range K).sup x;\n    ∀ (K : ℕ) (x a : ℕ → ℕ) (m : ℕ) (C : ℝ),\n      1 < K → arc K x a → 0 < m → (∀ i : ℕ, i < K → m ≤ x i) →\n      M K x ≤ K ^ 2 → (M K x) ^ 200 ≤ m ^ 200 * K ^ 7 →\n      0 < C → C < ((32 : ℝ) / 10000) * (K : ℝ) ^ ((57 : ℝ) / 200000) →\n      (50 * E K a < K →\n        (K : ℝ) - 89 / 100 * (Real.log (M K x : ℝ) / Real.log 2) * b K a ≤\n        C * (M K x : ℝ) ^ ((49284 : ℝ) / 100000) *\n          ((M K x : ℝ) / m) ^ ((401 : ℝ) / 1000)) →\n      2 ^ (14 * K) < K ^ (25 * b K a))",
+      "plain_statement": {
+        "zh": "【难度：困难】取 K>1 个互异正奇点 x₀,…,x_{K−1}，对 i<K−1 满足 2^(aᵢ)x_{i+1}=3xᵢ+1，aᵢ 为正整数。设 m≥1 为整数下界，M 为实际最大值，M≤K² 且 M^200≤m^200 K^7。令 b 计 aᵢ≥3 的边，E=∑max(aᵢ−2,0)。给定实数 0<C<0.0032 K^(57/200000)，假设此弧若有 50E<K 就有 K−0.89b log₂M≤C M^0.49284(M/m)^0.401。证明 2^(14K)<K^(25b)。",
+        "en": "[Difficulty: hard] Take K>1 distinct positive odd x₀,…,x_{K−1} with 2^(aᵢ)x_{i+1}=3xᵢ+1 for integers aᵢ≥1 on i<K−1. Let m≥1 be an integer lower bound and M the maximum, M≤K² and M^200≤m^200 K^7. Let b count edges with aᵢ≥3 and set E=∑max(aᵢ−2,0). For real 0<C<0.0032 K^(57/200000) assume on this arc that 50E<K implies K−0.89b log₂M≤C M^0.49284(M/m)^0.401. Prove 2^(14K)<K^(25b)."
+      },
+      "brief": {
+        "zh": "反设 K^(25b)≤2^(14K)，先代入 arc-rare-cost 得 50E<K，才能调用本弧的条件估计。取对数得 b log₂K≤0.56K，再用 M≤K² 得到左侧至少为 0.0032K。由 M/m≤K^0.035，右侧不超过 C K^0.999715。比较 C 的上限即得矛盾。奇弧导读第 3.1 节据此区分异常次数与总超额。这道题仅需证明单弧蕴含，不提供统一估计。若移除极差条件，控制 E 与右侧放大因子的两步都会缺失。",
+        "en": "Suppose K^(25b)≤2^(14K). Use arc-rare-cost to get 50E<K before applying the premise. Logs give b log₂K≤0.56K, so M≤K² bounds the left side below by 0.0032K. From M/m≤K^0.035 the right side is at most C K^0.999715, contradicting the bound on C. The odd-arc guide §3.1 uses this to separate frequency from total excess. Prove only the single-arc implication. It supplies no uniform estimate. Removing the range assumption loses control of E and the factor involving M/m."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/arc.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-arc-rare-cost"
+      ],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-run",
+      "statement": "by\n  classical\n  exact (let run : ℕ → ℕ → ℕ → ℕ → ℕ → Prop := fun q p z u v =>\n      0 < u ∧ 0 < v ∧ q % 4 = 3 ∧ p % 8 = 1 ∧ 1 < p ∧ z % 4 = 3 ∧\n      2 ^ u * (p + 1) = 3 ^ u * (q + 1) ∧\n      4 ^ v * (z - 1) = 3 ^ v * (p - 1); (∀ q p z u v : ℕ, run q p z u v ↔\n      (0 < u ∧ 0 < v ∧ q % 4 = 3 ∧ z % 4 = 3 ∧\n      ∃ x : ℕ → ℕ, x 0 = q ∧ x u = p ∧ x (u + v) = z ∧\n        (∀ i : ℕ, i ≤ u + v → 1 < x i ∧ x i % 2 = 1) ∧\n        (∀ i : ℕ, i < u → 2 * x (i + 1) = 3 * x i + 1) ∧\n        (∀ j : ℕ, j < v → 4 * x (u + j + 1) = 3 * x (u + j) + 1))))",
+      "plain_statement": {
+        "zh": "【难度：中等】给定自然数 q、p、z、u、v。证明以下两种描述等价。两者都要求 u,v≥1，谷 q,z 均为 3 模 4。第一种要求峰 p>1 且为 1 模 8，并有 2^u(p+1)=3^u(q+1)、4^v(z−1)=3^v(p−1)。第二种要求存在一列大于 1 的奇点，从 q 开始，前 u 步每步 x 变为 (3x+1)/2，到达 p，接着 v 步每步 x 变为 (3x+1)/4，到达 z。点不必互异。",
+        "en": "[Difficulty: medium] For naturals q,p,z,u,v prove equivalence of two descriptions. Both require u,v≥1 and troughs q,z≡3 modulo 4. The first requires p>1, p≡1 modulo 8, 2^u(p+1)=3^u(q+1) and 4^v(z−1)=3^v(p−1). The second requires a path of odd sites >1 from q to p in u steps x↦(3x+1)/2 and then to z in v steps x↦(3x+1)/4. Sites may repeat."
+      },
+      "brief": {
+        "zh": "先在上升段给各点加 1，在下降段减 1，逐步相乘得两式。由首条下降边的终点为奇数可读出峰的余类。反向用互素性写 q+1=2^u A、p−1=4^v B，另两个等式给出 p+1=3^u A、z−1=3^v B，故 A、B 都是正偶数。用 3ʲ2^(u−j)A−1 和 3ʲ4^(v−j)B+1 恢复各点，核对峰处相接。奇弧导读第 4.1 节据 rStation 277 的升降段定义给出双向论证，供两道窗口底限题检验真实路径。",
+        "en": "Add 1 on rises and subtract 1 on falls, then telescope. The first odd landing on a fall fixes p modulo 8. Conversely, coprimality gives q+1=2^u A, p−1=4^v B. Since p+1=3^u A and z−1=3^v B, both A,B are positive even. Recover sites as 3^j·2^(u−j)A−1 and 3^j·4^(v−j)B+1, checking agreement at the peak. See the odd-arc guide §4.1 on the runs of rStation 277. Both directions let the two window-floor tasks test genuine paths."
+      },
+      "source": "https://rstation.ai/problems/collatz/papers/277/v1",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-offset",
+      "statement": "by\n  classical\n  exact (let run : ℕ → ℕ → ℕ → ℕ → ℕ → Prop := fun q p z u v =>\n      0 < u ∧ 0 < v ∧ q % 4 = 3 ∧ p % 8 = 1 ∧ 1 < p ∧ z % 4 = 3 ∧\n      2 ^ u * (p + 1) = 3 ^ u * (q + 1) ∧\n      4 ^ v * (z - 1) = 3 ^ v * (p - 1);\n    ∀ q p z u v : ℕ, run q p z u v →\n      2 ^ (u + 2 * v) * z = 3 ^ (u + v) * q +\n        3 ^ v * (3 ^ u - 2 ^ u) + 2 ^ u * (4 ^ v - 3 ^ v) ∧\n      3 ^ (u + v) * q < 2 ^ (u + 2 * v) * z)",
+      "plain_statement": {
+        "zh": "【难度：简单】设两个谷 q、z 和一个峰 p 是自然数，u、v 是正整数。要求 q,z 均为 3 模 4，p>1 且为 1 模 8。假定升降段的两个端点等式 2^u(p+1)=3^u(q+1) 与 4^v(z−1)=3^v(p−1) 成立。证明 2^(u+2v)z=3^(u+v)q+3^v(3^u−2^u)+2^u(4^v−3^v)，并证明 3^(u+v)q<2^(u+2v)z。两谷的大小顺序不作假设。",
+        "en": "[Difficulty: simple] Let the troughs q,z and peak p be natural numbers, u,v positive integers, q,z≡3 modulo 4, p>1 and p≡1 modulo 8. Assume 2^u(p+1)=3^u(q+1) and 4^v(z−1)=3^v(p−1). Prove 2^(u+2v)z=3^(u+v)q+3^v(3^u−2^u)+2^u(4^v−3^v) and 3^(u+v)q<2^(u+2v)z. No order between the troughs is assumed."
+      },
+      "brief": {
+        "zh": "把第一式乘 3^v，第二式乘 2^u，展开并消去含 p 的项。若用自然数运算，先由同余与大小条件证明 z、p 至少为 1，再用 u,v>0 得 3^u>2^u 和 4^v>3^v，确保减法没有截断。用 u=v=1 检查应得 8z=9q+5。奇弧导读第 4.1 节将 rStation 277 使用的正偏置写成这两个正项。交付等式与严格不等式，后者供 arc-first-dip 沿连续段相乘，比较回到最低谷时的累计斜率。",
+        "en": "Multiply the first equation by 3^v and the second by 2^u, then eliminate p. For natural subtraction check z,p≥1, 3^u>2^u and 4^v>3^v first. At u=v=1 expect 8z=9q+5. The odd-arc guide §4.1 expands the positive offset used in rStation 277 into two positive terms. Prove the identity and strict inequality. The latter feeds arc-first-dip by composition along runs ending at the lowest trough."
+      },
+      "source": "https://rstation.ai/problems/collatz/papers/277/v1",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-first-dip",
+      "statement": "by\n  classical\n  exact (let run : ℕ → ℕ → ℕ → ℕ → ℕ → Prop := fun q p z u v =>\n      0 < u ∧ 0 < v ∧ q % 4 = 3 ∧ p % 8 = 1 ∧ 1 < p ∧ z % 4 = 3 ∧\n      2 ^ u * (p + 1) = 3 ^ u * (q + 1) ∧\n      4 ^ v * (z - 1) = 3 ^ v * (p - 1);\n    let path : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → Prop :=\n      fun r Q P u v => ∀ i : ℕ, i < r → run (Q i) (P i) (Q (i + 1)) (u i) (v i);\n    let R : (ℕ → ℕ) → (ℕ → ℕ) → ℕ → ℕ → ℕ :=\n      fun u v s t => ∑ i ∈ Finset.Ico s t, (u i + v i);\n    let S : (ℕ → ℕ) → (ℕ → ℕ) → ℕ → ℕ → ℕ :=\n      fun u v s t => ∑ i ∈ Finset.Ico s t, (u i + 2 * v i);\n    ∀ (r : ℕ) (Q P u v : ℕ → ℕ), 0 < r →\n      path r Q P u v → Q r = Q 0 → (∀ j : ℕ, 0 < j → j < r → Q 0 < Q j) →\n      (∃ i : ℕ, 0 < i ∧ i ≤ r ∧ (3 : ℕ) ^ R u v 0 i < 2 ^ S u v 0 i ∧\n        ∀ j : ℕ, 0 < j → j < i → (2 : ℕ) ^ S u v 0 j < 3 ^ R u v 0 j) ∧\n      (∀ j : ℕ, j < r → (3 : ℕ) ^ R u v j r < 2 ^ S u v j r))",
+      "plain_statement": {
+        "zh": "【难度：中等】从正整数谷 Q₀ 沿 r≥1 段回到 Qᵣ=Q₀，中间各谷更高。每段的两谷为自然数 q,z≡3 模 4，整数峰 p>1 且 p≡1 模 8，正整数步数 u,v 满足 2^u(p+1)=3^u(q+1)、4^v(z−1)=3^v(p−1)。连续整段的斜率为各段 3^(u+v)/2^(u+2v) 的乘积。证明有某个 1≤i≤r，使前 i 段的斜率小于 1，此前每个非空前缀的斜率都大于 1。每个非空后缀的正向斜率也都小于 1。",
+        "en": "[Difficulty: medium] Take r≥1 runs returning to Q₀ with higher internal troughs. Each has natural troughs q,z≡3 mod 4, peak p>1 with p≡1 mod 8 and positive integers u,v with 2^u(p+1)=3^u(q+1), 4^v(z−1)=3^v(p−1). Slopes are products of 3^(u+v)/2^(u+2v) over runs. Prove some nonempty prefix has slope <1 with all shorter nonempty prefixes >1, and every nonempty suffix has forward slope <1."
+      },
+      "brief": {
+        "zh": "先用 arc-offset 的严格不等式逐段相乘，消去中间的正谷值。从任一谷正向走到末谷时，起点不低于终点，故每个非空后缀的斜率都小于 1。全段也是后缀，于是可取首个斜率小于 1 的正前缀。此前须由奇偶性排除分子与分母相等。首次下穿可以就在第 1 段，此时没有更短的正前缀。奇弧导读第 4.4 节据 rStation 277 定理 4C 说明如何用两项结论抽取合格窗口。谷的互异性和最低谷下界要另外给出。",
+        "en": "Compose the strict inequalities of arc-offset, cancelling positive intermediate troughs. Each suffix starts at least as high as it ends, so its slope is below 1. Include the full lap and take the first such positive prefix. Parity rules out equality earlier. The dip may be at run 1 with no earlier positive prefix. The odd-arc guide §4.4 follows rStation 277, Theorem 4C, using both conclusions to extract eligible windows. Distinct troughs and a minimum floor remain separate inputs."
+      },
+      "source": "https://rstation.ai/problems/collatz/papers/277/v1",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-arc-offset"
+      ],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-forward-control",
+      "statement": "by\n  classical\n  exact (let run : ℕ → ℕ → ℕ → ℕ → ℕ → Prop := fun q p z u v =>\n      0 < u ∧ 0 < v ∧ q % 4 = 3 ∧ p % 8 = 1 ∧ 1 < p ∧ z % 4 = 3 ∧\n      2 ^ u * (p + 1) = 3 ^ u * (q + 1) ∧\n      4 ^ v * (z - 1) = 3 ^ v * (p - 1);\n    let path : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → Prop :=\n      fun r Q P u v => ∀ i : ℕ, i < r → run (Q i) (P i) (Q (i + 1)) (u i) (v i);\n    let R : (ℕ → ℕ) → (ℕ → ℕ) → ℕ → ℕ → ℕ :=\n      fun u v s t => ∑ i ∈ Finset.Ico s t, (u i + v i);\n    let S : (ℕ → ℕ) → (ℕ → ℕ) → ℕ → ℕ → ℕ :=\n      fun u v s t => ∑ i ∈ Finset.Ico s t, (u i + 2 * v i);\n    let eligible : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → Prop :=\n      fun d Q P u v => 0 < d ∧ path d Q P u v ∧ 2 ^ 74 ≤ Q 0 ∧\n        Set.InjOn Q (Set.Iic d) ∧ (∀ j : ℕ, 0 < j → j ≤ d →\n          Q 0 < Q j ∧ (2 : ℕ) ^ S u v 0 j < 3 ^ R u v 0 j);\n    ∀ d : ℕ, 25 ≤ d →\n      let Q : ℕ → ℕ := fun i => 9 ^ i * 2 ^ (3 * (d - i) + 2) - 5;\n      let P : ℕ → ℕ := fun i => (3 * Q i + 1) / 2;\n      eligible d Q P (fun _ => 1) (fun _ => 1) ∧\n      (d = 25 → 4 ^ (d - 1) * Q 0 < 37 ^ (d - 1)))",
+      "plain_statement": {
+        "zh": "【难度：中等】取整数 d≥25，对 0≤i≤d 令 Qᵢ=9ⁱ·2^(3(d−i)+2)−5，对 i<d 令 Pᵢ=⌊(3Qᵢ+1)/2⌋。证明这 d 段满足合格前向窗口的条件。所有谷 Qᵢ 是互异正整数且为 3 模 4，Q₀≥2⁷⁴，其余谷都更高。每个峰 Pᵢ>1 且为 1 模 8，满足 2Pᵢ=3Qᵢ+1 和 4Q_{i+1}=3Pᵢ+1。每个 1≤j≤d 的前 j 段的累计斜率 (9/8)^j 都大于 1。另证 d=25 时有 4²⁴Q₀<37²⁴。",
+        "en": "[Difficulty: medium] For integer d≥25 set Qᵢ=9ⁱ·2^(3(d−i)+2)−5 for 0≤i≤d and Pᵢ=⌊(3Qᵢ+1)/2⌋ for i<d. Prove the troughs are distinct positive integers ≡3 mod 4 with Q₀≥2⁷⁴ and all others higher. Show Pᵢ>1, Pᵢ≡1 mod 8, 2Pᵢ=3Qᵢ+1 and 4Q_{i+1}=3Pᵢ+1. Each nonempty j-run prefix must have slope (9/8)^j>1. Also prove 4²⁴Q₀<37²⁴ for d=25."
+      },
+      "brief": {
+        "zh": "照 rStation 277 定理 4B 的第一族，固定 i<d，令 W=Qᵢ+5。由 32 整除 W，直接代入可得峰为 3W/2−7、下一谷为 9W/8−5。核对同余后，利用严格递增证明各谷互异且其余谷都高于首谷。到 d=25 时，用整数幂比较 4²⁴(2⁷⁷−5) 与 37²⁴。奇弧导读第 4.3 节用此族检验前向底限猜题的适用范围。证明要覆盖任意 d≥25 的窗口资格，数值反例只推翻底数 37/4 的版本，没有否定 26/5 版本。",
+        "en": "Follow the first family in rStation 277, Theorem 4B. For i<d put W=Qᵢ+5. Since 32 divides W, the peak is 3W/2−7 and the next trough 9W/8−5. Check residues and use strict growth for distinctness and minimality. At d=25 compare 4²⁴(2⁷⁷−5) with 37²⁴ using integers. The odd-arc guide §4.3 uses this to test forward floors. Prove eligibility for every d≥25. The numerical counterexample defeats base 37/4, leaving 26/5 undecided."
+      },
+      "source": "https://rstation.ai/problems/collatz/papers/277/v1",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-forward-floor",
+      "statement": "by\n  classical\n  exact (let run : ℕ → ℕ → ℕ → ℕ → ℕ → Prop := fun q p z u v =>\n      0 < u ∧ 0 < v ∧ q % 4 = 3 ∧ p % 8 = 1 ∧ 1 < p ∧ z % 4 = 3 ∧\n      2 ^ u * (p + 1) = 3 ^ u * (q + 1) ∧\n      4 ^ v * (z - 1) = 3 ^ v * (p - 1);\n    let path : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → Prop :=\n      fun r Q P u v => ∀ i : ℕ, i < r → run (Q i) (P i) (Q (i + 1)) (u i) (v i);\n    let R : (ℕ → ℕ) → (ℕ → ℕ) → ℕ → ℕ → ℕ :=\n      fun u v s t => ∑ i ∈ Finset.Ico s t, (u i + v i);\n    let S : (ℕ → ℕ) → (ℕ → ℕ) → ℕ → ℕ → ℕ :=\n      fun u v s t => ∑ i ∈ Finset.Ico s t, (u i + 2 * v i);\n    let eligible : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → Prop :=\n      fun d Q P u v => 0 < d ∧ path d Q P u v ∧ 2 ^ 74 ≤ Q 0 ∧\n        Set.InjOn Q (Set.Iic d) ∧ (∀ j : ℕ, 0 < j → j ≤ d →\n          Q 0 < Q j ∧ (2 : ℕ) ^ S u v 0 j < 3 ^ R u v 0 j);\n    ∀ (d : ℕ) (Q P u v : ℕ → ℕ), eligible d Q P u v →\n      26 ^ (d - 1) ≤ 5 ^ (d - 1) * Q 0)",
+      "plain_statement": {
+        "zh": "【难度：研究级】开放的前向窗口问题。沿正奇数映射 x↦(3x+1)/2ᵃ，每步 a 为分子的精确二进赋值。一个完整段从模 4 余 3 的谷开始，先连续 u≥1 次 a=1 到模 8 余 1 且大于 1 的峰，再连续 v≥1 次 a=2 到下个模 4 余 3 的谷。任取 d≥1 个相连的完整段，d+1 谷互异，首谷 Q₀≥2⁷⁴ 且其余谷更高。每个非空整段前缀均有 3ᴿ>2ˢ，R 累加 u+v，S 累加 u+2v。是否必有 Q₀≥(26/5)^(d−1)？无须闭合。",
+        "en": "[Difficulty: research-level] Open. An odd step sends x to (3x+1)/2ᵃ with odd output. Each run goes from a 3 mod 4 valley through u≥1 steps with a=1 to a peak above 1 at 1 mod 8, then v≥1 with a=2 to a 3 mod 4 valley. In d≥1 runs with distinct valleys let Q₀≥2⁷⁴ be strictly lowest. Each nonempty run prefix has 3ᴿ>2ˢ, summing u+v for R and u+2v for S. Must Q₀≥(26/5)^(d−1)? No closure is required."
+      },
+      "brief": {
+        "zh": "开放。先验奇弧导读的升降段等式。d≤32 已由起点门槛覆盖，更深处先按模数筛选，再逐谷回放。只要一条合格窗口使 5^(d−1)Q₀<26^(d−1) 就会否定这个普适底限，未必产生周期。显式的每段一升一降对照族已否定所有大于 8 的底数，没否定这里的 26/5。若能证明全称下界，结合文献 277 定理 4C 的传递论证和仍需核验的外部数值输入，可排除二值圈。有限搜索须保留深度和未覆盖的段长，其他赋值仍待处理。",
+        "en": "Open. Check the run equations in the odd-arc guide. The threshold covers d≤32. Sieve deeper windows and replay all valleys. One eligible window with 5^(d−1)Q₀<26^(d−1) refutes this floor, without necessarily yielding a cycle. The one-up one-down family rules out bases above 8, not 26/5. A proof at all depths would exclude binary cycles via Theorem 4C of paper 277 subject to its external numerical inputs. Record untested run lengths. Larger valuations remain."
+      },
+      "source": "https://rstation.ai/problems/collatz/papers/277/v1",
+      "program": "open-conjecture",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-two-sided-floor",
+      "statement": "by\n  classical\n  exact (let run : ℕ → ℕ → ℕ → ℕ → ℕ → Prop := fun q p z u v =>\n      0 < u ∧ 0 < v ∧ q % 4 = 3 ∧ p % 8 = 1 ∧ 1 < p ∧ z % 4 = 3 ∧\n      2 ^ u * (p + 1) = 3 ^ u * (q + 1) ∧\n      4 ^ v * (z - 1) = 3 ^ v * (p - 1);\n    let path : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → ℕ) → Prop :=\n      fun r Q P u v => ∀ i : ℕ, i < r → run (Q i) (P i) (Q (i + 1)) (u i) (v i);\n    let R : (ℕ → ℕ) → (ℕ → ℕ) → ℕ → ℕ → ℕ :=\n      fun u v s t => ∑ i ∈ Finset.Ico s t, (u i + v i);\n    let S : (ℕ → ℕ) → (ℕ → ℕ) → ℕ → ℕ → ℕ :=\n      fun u v s t => ∑ i ∈ Finset.Ico s t, (u i + 2 * v i);\n    ∀ (d : ℕ) (Q P u v : ℕ → ℕ),\n      0 < d → path (2 * d) Q P u v → 2 ^ 74 ≤ Q d → Set.InjOn Q (Set.Iic (2 * d)) →\n      (∀ i : ℕ, i ≤ 2 * d → i ≠ d → Q d < Q i) →\n      (∀ j : ℕ, 0 < j → j ≤ d →\n        (2 : ℕ) ^ S u v d (d + j) < 3 ^ R u v d (d + j) ∧\n        (3 : ℕ) ^ R u v (d - j) d < 2 ^ S u v (d - j) d) →\n      27 ^ (d - 1) ≤ Q d)",
+      "plain_statement": {
+        "zh": "【难度：研究级】开放的双向窗口问题。取正奇数步 x↦(3x+1)/2ᵃ，输出为奇数。每个完整段从模 4 余 3 的谷出发，连续 u≥1 次 a=1 到大于 1 且模 8 余 1 的峰，再连续 v≥1 次 a=2 到模 4 余 3 的谷。任取 2d 段，d≥1，所有谷互异，中心谷 Q_d≥2⁷⁴ 且严格最低。任取 1≤j≤d，中心右侧相邻 j 段满足 3ᴿ>2ˢ，左侧相邻 j 段按时间正读满足 3ᴿ<2ˢ，R 和 S 分别累加 u+v 和 u+2v。是否 Q_d≥27^(d−1)？",
+        "en": "[Difficulty: research-level] Open. Iterate x↦(3x+1)/2ᵃ on positive odds with odd output. A run goes from a 3 mod 4 valley by u≥1 steps of a=1 to a 1 mod 8 peak above 1, then v≥1 of a=2 to a 3 mod 4 valley. In 2d runs (d≥1) all valleys differ and Q_d≥2⁷⁴ is lowest. For each 1≤j≤d the adjacent j runs have 3ᴿ>2ˢ on the right and 3ᴿ<2ˢ on the left in time order, summing u+v and u+2v. Must Q_d≥27^(d−1)?"
+      },
+      "brief": {
+        "zh": "开放。先用奇弧导读的端点等式合并两侧对同一中心谷的同余条件，再按时间顺序检验两边和跨侧互异性。d≤16 由中心门槛覆盖。一个满足所有条件而 Q_d<27^(d−1) 的窗口即可否定此底限，不会自动否定前向底限或给出周期。前向单侧对照族未提供所需的左侧历史，本题未见反例。若证明所有深度的结论，可结合文献 277 定理 4C 和仍需核查的外部输入排除二值圈。记录深度、段长与最先失败的前缀，避免将有限验证外推。",
+        "en": "Open. Merge endpoint congruences at the centre, then check both sides and cross-side distinctness as in the odd-arc guide. The threshold covers d≤16. One eligible Q_d<27^(d−1) refutes this floor alone. It need not give a cycle or violate the forward floor. The forward example lacks the required left history. No refutation is supplied. A proof would exclude binary cycles via paper 277, Theorem 4C, subject to external checks. Record depths and the first failed prefix."
+      },
+      "source": "https://rstation.ai/problems/collatz/papers/277/v1",
+      "program": "open-conjecture",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-period-ceiling",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let cyc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg K x a ∧ x K = x 0 ∧ Set.InjOn x (Set.Iio K) ∧\n      (∀ i : ℕ, i < K → 1 < x i ∧ a i ≤ 2);\n    ∀ (K : ℕ) (x a : ℕ → ℕ), cyc K x a →\n      x 0 ≤ 4 ^ K - 3 ^ K ∧ (∃ n : ℕ, 0 < n ∧ n ≤ 2 * K ∧ Tn n (x 0) = x 0))",
+      "plain_statement": {
+        "zh": "【难度：中等】取整数 K≥1，令 x₀,…,x_{K−1} 为互异且大于 1 的正奇数，x_K=x₀。假设对每个 0≤i<K，包括最后一条回边，都有 aᵢ∈{1,2} 使 2^(aᵢ)x_{i+1}=3xᵢ+1。定义快捷映射 T 对偶数取 x/2，对奇数取 (3x+1)/2。证明 x₀≤4^K−3^K，并证明存在整数 1≤n≤2K，使从 x₀ 连续应用 T 共 n 次后回到 x₀。无需 n 是最短返回时间。",
+        "en": "[Difficulty: medium] Take K≥1 distinct positive odd sites x₀,…,x_{K−1} above 1 and x_K=x₀. Assume 2^(aᵢ)x_{i+1}=3xᵢ+1 with aᵢ∈{1,2} for all 0≤i<K including the return edge. Let T send even x to x/2 and odd x to (3x+1)/2. Show x₀≤4^K−3^K and that some 1≤n≤2K iterations of T return x₀ to itself. The return need not be the shortest."
+      },
+      "brief": {
+        "zh": "写 Lⱼ 为前 j 步的赋值和，先证 2^(Lⱼ)xⱼ=3ʲx₀+Bⱼ，其中 B₀=0 且 B_{j+1}=3Bⱼ+2^(Lⱼ)。由 Lⱼ≤2j 归纳得 Bⱼ≤4ʲ−3ʲ。闭合时 B_K 是 x₀ 的正倍数，因而控制首点。再对 aᵢ=1、2 分别展开快捷映射，验证除二次数恰为所用步数。奇弧导读第 5 节将这两个结论交给 arc-assembly 的短周期分支。二者均须证明，此处没有执行任何范围的周期排查。",
+        "en": "Write Lⱼ for the first j exponents summed. Prove 2^(Lⱼ)xⱼ=3^j x₀+Bⱼ with B₀=0 and B_{j+1}=3Bⱼ+2^(Lⱼ). Use Lⱼ≤2j to inductively bound Bⱼ by 4^j−3^j. At closure B_K is a positive multiple of x₀. For aᵢ=1,2 expand the shortcut separately to see it uses exactly aᵢ steps. Prove both conclusions for the short-period case of arc-assembly in the odd-arc guide §5. No finite cycle search is performed here."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/arc.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-tall-binary-cycle",
+      "statement": "by\n  classical\n  exact (let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let cyc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg K x a ∧ x K = x 0 ∧ Set.InjOn x (Set.Iio K) ∧\n      (∀ i : ℕ, i < K → 1 < x i ∧ a i ≤ 2);\n    let M : ℕ → (ℕ → ℕ) → ℕ := fun K x => (Finset.range K).sup x;\n    ∀ (K : ℕ) (x a : ℕ → ℕ), cyc K x a → M K x ≤ K ^ 2)",
+      "plain_statement": {
+        "zh": "【难度：研究级】开放的高峰问题。考虑正奇数上的本原圈，恰好有 K≥1 个两两不同且大于 1 的奇点 x₀ 到 xₖ₋₁，约定 xₖ=x₀。每个 i 从 0 到 K−1 都存在 aᵢ∈{1,2} 满足 2^(aᵢ)xᵢ₊₁=3xᵢ+1，包含最后回首点的边。这样的圈是否全都满足最高奇点 M≤K²？K 按一周的奇步计数，M 只在这些奇点中取最大值，不计中间产生的偶数。",
+        "en": "[Difficulty: research-level] Open. Let K≥1 be the number of distinct odd points x₀ through xₖ₋₁ of a primitive positive cycle, all larger than 1. Put xₖ=x₀ and require 2^(aᵢ)xᵢ₊₁=3xᵢ+1 with aᵢ in {1,2} on every edge, including the last. Must the maximum M of the odd points satisfy M≤K²? Intermediate even values are excluded from M."
+      },
+      "brief": {
+        "zh": "开放。先从最低谷出发，按奇弧导读的首次斜率下穿比较切点前后的累积斜率，再比较同一峰两侧的完整升降段。只在 M≤K² 前提下成立的超额估计没有约束另一侧，尚无反例。若能证明这一统一界，奇弧合并引理还需要同一截断的长弧估计和短圈证书才能排除二值圈。反驳则给一只通过所有整除、互异及闭合检查且 M>K² 的真圈，已足以否定 O4 和 O1，但一只圈不足以否定 F₃。非闭合轨道只能检验方法，须写明在哪条边缺少闭合。",
+        "en": "Open. Use the first slope dip in the odd-arc guide and compare runs around the same peak. Excess bounds assuming M≤K² do not control the other range. No refutation is supplied. A proof still needs the long-arc estimate and short-cycle certificate at one cutoff for binary exclusion via the assembly lemma. One actual closed cycle with M>K² refutes O4 and O1 but does not disprove F₃. For an open path report which closing edge is missing."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/arc.md",
+      "program": "open-conjecture",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-assembly",
+      "statement": "by\n  classical\n  exact ((let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let cyc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg K x a ∧ x K = x 0 ∧ Set.InjOn x (Set.Iio K) ∧\n      (∀ i : ℕ, i < K → 1 < x i ∧ a i ≤ 2);\n    let M : ℕ → (ℕ → ℕ) → ℕ := fun K x => (Finset.range K).sup x;\n    ∀ (K : ℕ) (x a : ℕ → ℕ), cyc K x a → M K x ≤ K ^ 2) →\n    let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let arc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg (K - 1) x a ∧ Set.InjOn x (Set.Iio K);\n    let cyc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg K x a ∧ x K = x 0 ∧ Set.InjOn x (Set.Iio K) ∧\n      (∀ i : ℕ, i < K → 1 < x i ∧ a i ≤ 2);\n    let E : ℕ → (ℕ → ℕ) → ℕ := fun K a => ∑ i ∈ Finset.range (K - 1), (a i - 2);\n    let M : ℕ → (ℕ → ℕ) → ℕ := fun K x => (Finset.range K).sup x;\n    let bulk : ℕ → ℝ → Prop := fun N C =>\n      ∀ (K : ℕ) (x a : ℕ → ℕ), N ≤ K → arc K x a → M K x ≤ K ^ 2 →\n      100 * E K a ≤ K →\n      (K : ℝ) ≤ C * (M K x : ℝ) ^\n        ((49284 : ℝ) / 100000 + 16 * (888 / 1000) * (E K a : ℝ) / K);\n    ∀ (N : ℕ) (C : ℝ),\n      0 < N → 0 < C → bulk N C → C < (N : ℝ) ^ ((7 : ℝ) / 62500) →\n      (∀ t n : ℕ, 2 < t → t ≤ 4 ^ N → 0 < n → n ≤ 2 * N → Tn n t ≠ t) →\n      ¬ ∃ (K : ℕ) (x a : ℕ → ℕ), cyc K x a)",
+      "plain_statement": {
+        "zh": "【难度：中等】令弧由 K≥1 个互异正奇点组成，边 x→y 满足 2^a y=3x+1，a 为正整数。记 M 为最大点，E 为 K−1 条边上 max(a−2,0) 的总和。二值圈要求所有点大于 1，加回末点到首点的边，且每条边 a≤2。假设所有二值圈均有 M≤K²。设整数 N≥1，实数 0<C<N^(7/62500)，所有 K≥N、M≤K²、100E≤K 的弧均有 K≤C M^(0.49284+16·0.888E/K)。快捷映射偶取 x/2，奇取 (3x+1)/2。若无整数 2<t≤4^N 在 1 至 2N 步内返回自身，证明没有二值圈。",
+        "en": "[Difficulty: medium] Arcs have K≥1 distinct positive odd sites, maximum M, edges 2^a y=3x+1 with integers a≥1 and E=∑max(a−2,0) on K−1 edges. Binary cycles close, all sites >1 and all a≤2. Assume binary cycles have M≤K². Fix integer N≥1, real 0<C<N^(7/62500). Assume K≤C M^(0.49284+16·0.888E/K) on arcs with K≥N, M≤K², 100E≤K. If no integer 2<t≤4^N returns in 1…2N steps (even x/2, odd (3x+1)/2), exclude binary cycles."
+      },
+      "brief": {
+        "zh": "以同一个 N 把假想二值圈分成 K≥N 和 K<N 两类。长圈删除最后一条回边后仍有 K 个互异奇点，E=0。用题设高度界和 arc-square-excess 的条件结论可得矛盾。短圈调用 arc-period-ceiling 的两项结论，将首点及返回步数同时放进题设的有限范围。奇弧导读第 5 节将此蕴含用于排除二值圈。证明仅负责连接三项输入。高峰排除、带有效阈值的统一估计及对应的有限核查都需要另给，尚未处理有大赋值的圈。",
+        "en": "Split a putative binary cycle at the same N. For K≥N delete the return edge. The K sites stay distinct and E=0, so use the height bound and arc-square-excess for a contradiction. For K<N use both bounds in arc-period-ceiling to put the start and return time inside the finite test. Prove just this implication for binary exclusion in the odd-arc guide §5. High-peak exclusion, an effective estimate and the finite check remain inputs. Larger valuations are outside scope."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/arc.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-arc-period-ceiling",
+        "L-collatz-arc-square-excess"
+      ],
+      "assumptions": [
+        "L-collatz-arc-tall-binary-cycle",
+        "interface:arc-budget"
+      ],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-no-binary-cycle",
+      "statement": "by\n  classical\n  exact (let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let cyc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg K x a ∧ x K = x 0 ∧ Set.InjOn x (Set.Iio K) ∧\n      (∀ i : ℕ, i < K → 1 < x i ∧ a i ≤ 2);\n    ¬ ∃ (K : ℕ) (x a : ℕ → ℕ), cyc K x a)",
+      "plain_statement": {
+        "zh": "【难度：研究级】开放的受限排圈问题。是否不存在这样的本原正奇圈？有自然数 K≥1 及 K 个两两不同且都大于 1 的正奇数 x₀ 到 xₖ₋₁，以 xₖ=x₀ 闭合。每条边都从 xᵢ 到 xᵢ₊₁，满足 2^(aᵢ)xᵢ₊₁=3xᵢ+1，其中 aᵢ 只能取 1 或 2，包括回首点的最后一边。K 是一周的奇步数。该命题只涉及整圈所有边均满足赋值限制的情形。",
+        "en": "[Difficulty: research-level] Open. Exclude primitive positive odd cycles with all valuations in {1,2}. Such a cycle consists of K≥1 distinct odd integers x₀ through xₖ₋₁ above 1, with xₖ=x₀ and 2^(aᵢ)xᵢ₊₁=3xᵢ+1 for every edge including the last, where aᵢ is 1 or 2. K counts odd steps in one lap."
+      },
+      "brief": {
+        "zh": "开放。先用奇弧导读的模 8 分类核对目标，选最低谷的前向或双向窗口，或按峰值与 K² 的大小分情形。窗口路线还要核验传递和数值输入，分情形路线还缺同一截断的估计与短圈证书。若证明排除，快捷步回接引理迫使每只非平凡圈访问模 8 余 5 的点，仍未排除这类圈。若能给一只有精确回边的合格二值圈，就会直接否定 O4 与 O1。一条有限窗口违例只能排除相应的窗口下界。未发现真圈反例，受阻时应说明遗漏的赋值或高度范围。",
+        "en": "Open. Start from the mod 8 test in the odd-arc guide. Try windows at the lowest valley with the external transfer checks, or split at height K² and match the arc and finite bounds at one cutoff. Exclusion forces every nontrivial shortcut cycle to visit 5 mod 8 by the transfer lemma, leaving those cycles open. An actual binary cycle refutes O4 and O1. A failed window floor alone does not. No closed witness is supplied. Record uncovered heights or valuations."
+      },
+      "source": "https://rstation.ai/problems/collatz/papers/277/v1",
+      "program": "open-conjecture",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-arc"
+    },
+    {
+      "id": "L-collatz-arc-shortcut",
+      "statement": "by\n  classical\n  exact ((let seg : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun n x a =>\n      (∀ i : ℕ, i ≤ n → x i % 2 = 1) ∧\n      (∀ i : ℕ, i < n → 0 < a i ∧ 2 ^ a i * x (i + 1) = 3 * x i + 1);\n    let cyc : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → Prop := fun K x a =>\n      0 < K ∧ seg K x a ∧ x K = x 0 ∧ Set.InjOn x (Set.Iio K) ∧\n      (∀ i : ℕ, i < K → 1 < x i ∧ a i ≤ 2);\n    ¬ ∃ (K : ℕ) (x a : ℕ → ℕ), cyc K x a) →\n    let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∀ t n : ℕ, 2 < t → 0 < n → Tn n t = t →\n      ∃ i : ℕ, i < n ∧ Tn i t % 8 = 5)",
+      "plain_statement": {
+        "zh": "【难度：困难】定义快捷映射 T，偶数 x 变为 x/2，奇数 x 变为 (3x+1)/2。假定不存在任何 K≥1 个互异奇点组成的圈，其中所有奇点大于 1，且包括回边在内的每一步 x→y 都满足 2^a y=3x+1、a∈{1,2}。证明任意整数 t>2 若在 n>0 个快捷步后回到 t，则必有 0≤i<n，使第 i 步的状态除以 8 余 5。第 0 步指 t 本身，允许偶数起点，n 无须为最短周期。",
+        "en": "[Difficulty: hard] Let T send even x to x/2 and odd x to (3x+1)/2. Assume no cycle of K≥1 distinct odd sites above 1 has 2^a y=3x+1 with a∈{1,2} on every edge x→y including closure. Show that if any integer t>2 returns to t after n>0 steps of T, some state at 0≤i<n is 5 modulo 8. Time 0 is t. Even starts and nonminimal returns are allowed."
+      },
+      "brief": {
+        "zh": "先在 1 至 n 中取最短返回时间。利用确定性证明最短周期内的所有状态互异，并由 1、2 的后继仍在这两点中，排除周期含有它们。全为偶数会严格下降，所以可从某个奇点开始循环读一周。反设始终避开 5 模 8，用 arc-mod-eight 证明相邻奇点的间隔全为 1 或 2，别遗漏末个奇点跨回首个奇点的间隔。奇弧导读第 5 节把这项条件证明接到完整排圈问题。无二值圈仍是假设，结论还允许经过 5 模 8 的非平凡圈。",
+        "en": "Choose the least return in 1 through n. Determinism gives distinct states over that lap. The closed pair 1,2 cannot occur. An all-even lap would strictly decrease, so rotate to an odd site. If every state avoids 5 modulo 8, use arc-mod-eight to force all odd gaps to be 1 or 2, including closure. This conditional proof feeds general cycle exclusion in the odd-arc guide §5. Binary exclusion is assumed and nontrivial cycles visiting 5 modulo 8 remain possible."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/arc.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-arc-mod-eight"
+      ],
+      "assumptions": [
+        "L-collatz-arc-no-binary-cycle"
+      ],
+      "route": "collatz-arc"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-peak-length",
+        "L-collatz-peak-arc"
+      ],
+      "output": "L-collatz-peak-bounded-k",
+      "explanation": {
+        "zh": "拟复用的证明。先用 peak-length 得到 A≤2K，由 A>0 推出 K≥1。将返回等式代入 peak-arc 的严格下界，消去正起点后取得 3ᴷ<2ᴬ，再把该题上界写成 (2ᴬ−3ᴷ)x≤3ᴷ(2ᴬ−1)。在自然数里移项前要先确认差为正，才能利用整数差至少为 1。最后以 2ᴬ≤4ᴷ 收尾。峰高导读中的这个估计在 peak-to-f3 把奇输入数上界变成所有周期点的共同上界。证明须覆盖每个返回起点，不能只控制最低点。指数界本身仍不足以给统一多项式峰高。",
+        "en": "Planned proof inputs. Apply peak-length to obtain A≤2K and K≥1. At return the strict part of peak-arc gives 3ᴷ<2ᴬ after cancellation. Its upper bound yields (2ᴬ−3ᴷ)x≤3ᴷ(2ᴬ−1). Establish positivity before subtracting in the naturals. The integer gap is at least one and 2ᴬ≤4ᴷ. Cover every starting point, including those away from the minimum. In peak-to-f3 this converts bounded K into bounded periodic points. The exponential estimate alone gives no polynomial height bound."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-peak-weight"
+      ],
+      "output": "L-collatz-peak-tail",
+      "explanation": {
+        "zh": "拟复用的证明。先用 3¹⁴⁷<2²³³ 和 3^(w+2)>2ᵗ，得 233(w+2)≥147t。以此给每个保留起点的权 (12/7)ʷ 作下界，再与 peak-weight 的总权比较。峰高导读选 r²³³=19²³³/(7⁸⁶·12¹⁴⁷)，给出了核验 r²⁰<2¹⁹ 的整数幂比较。应证明 r 的两端严格界，并将权重损失控制在因子 4 内。peak-points 要把此界在多个尺度相加，peak-small-power 还需要严格指数差，浮点近似或等号都不够。",
+        "en": "Planned proof inputs. Use 3¹⁴⁷<2²³³ and 3^(w+2)>2ᵗ to obtain 233(w+2)≥147t. Bound each retained weight (12/7)ʷ below and compare with peak-weight. The peak guide sets r²³³=19²³³/(7⁸⁶·12¹⁴⁷) and gives an integer check for r²⁰<2¹⁹. Prove both strict bounds and keep the loss within a factor of 4. The estimate is summed across scales in peak-points. The strict gap matters in peak-small-power, so equality or floating point estimates are insufficient."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-peak-arc",
+        "L-collatz-peak-injective",
+        "L-collatz-peak-tail"
+      ],
+      "output": "L-collatz-peak-points",
+      "explanation": {
+        "zh": "拟复用的证明。取 peak-tail 提供的 r。对 t≥1，先删去满足 2ᵗ<4·3ʷ 的至多 4rᵗ 个起点，w 为前 t 步的奇输入次数。用 peak-arc 得到余下各点的像 Tᵗ(x)<2·3ʷ≤2^(t−1)。像仍是周期点，peak-injective 保证互异。直接对有限集归纳，从 t=0 时至多一个点开始，把各层费用作几何求和。必须给出与集合无关的 c。peak-small-power 将界用于单圈，peak-drift 用它控制高周期点倒数和，两处可共用同一个 r。",
+        "en": "Planned proof inputs. Use r from peak-tail. For t≥1 remove at most 4rᵗ starts with 2ᵗ<4·3ʷ, where w counts odd inputs in t steps. By peak-arc the other images satisfy Tᵗ(x)<2·3ʷ≤2^(t−1). They remain periodic and distinct by peak-injective. Induct on t for finite sets, starting with at most one point at t=0. Sum a geometric series to get uniform c. The same r controls one cycle in peak-small-power and high reciprocal sums in peak-drift."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-peak-points"
+      ],
+      "output": "L-collatz-peak-small-power",
+      "explanation": {
+        "zh": "拟复用的证明。先说明最小正周期内 A 个点互异。若两个状态相同，可消去相同的前置步数，导出更短返回。取最小的 t≥0 使 M≤2ᵗ，则 2ᵗ<2M。由 peak-points 给出的统一常数 C、r 得 K≤A≤Crᵗ。将它代入 M¹⁹≤cK²⁰，比较 (r²⁰/2¹⁹)ᵗ 与固定正数，单独处理 c=0。峰高导读由此得到与圈无关的整数界。它给 peak-fixed-power 一个可检验的增长范围，不能把指数 20/19 直接扩大到 2，也不可用多绕几圈的 K。",
+        "en": "Planned proof inputs. Show the A states are distinct by cancelling a common initial iterate on periodic points. A repeat would give an earlier return. Choose t least with M≤2ᵗ so 2ᵗ<2M. Apply peak-points to get K≤A≤Crᵗ. Substitute into M¹⁹≤cK²⁰ and compare (r²⁰/2¹⁹)ᵗ with a fixed positive constant. Handle c=0 separately. Give a uniform integer bound. This covers a range for peak-fixed-power, short of exponent 2. Repeated traversals would invalidate the count."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-peak-log",
+        "L-collatz-peak-length"
+      ],
+      "output": "L-collatz-peak-harmonic",
+      "explanation": {
+        "zh": "拟复用的证明。先用 peak-log 在 t=A 时消去首末状态的对数差。对每个奇输入 y，取 u=1/(3y)，利用 u/(1+u)≤ln(1+u)≤u。可把 ln 的导数在区间两端夹住，也可对 1+u 及其倒数分别用对数上界。由 y≥1 得 3y+1≤4y。还须用 peak-length 的 A≤2K 排除空和，才能断言 Δ 严格为正。峰高导读中，peak-low 用 Δ ln 2≤R/3 给 R 作下界，peak-drift 用同一不等式给 Δ 作上界。",
+        "en": "Planned proof inputs. Apply peak-log at t=A to cancel the endpoint logs. For each odd y put u=1/(3y) and use u/(1+u)≤ln(1+u)≤u. Bound the derivative at the interval endpoints or apply the log upper bound to 1+u and its reciprocal. Use 3y+1≤4y for y≥1. Strict positivity also needs a nonempty sum, supplied by A≤2K in peak-length. The same inequality Δ ln 2≤R/3 gives a lower bound for R in peak-low and an upper bound for Δ in peak-drift."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-peak-points",
+        "L-collatz-peak-harmonic"
+      ],
+      "output": "L-collatz-peak-drift",
+      "explanation": {
+        "zh": "拟复用的证明。由 peak-points 对区间 (2^(t−1),2ᵗ] 的周期点计数，最小周期内各点互异，故该层倒数和至多为 2C(r/2)ᵗ。先使几何级数尾小于 3 ln 2 乘 min(ε,1)。剩下的低点只有有限个，以其中周期点的最小周期长度最大值作 B，空集取 0。证明同一圈各点最小周期相同，再用 peak-harmonic 同时推出误差和取整。峰高导读以此限制 peak-square 要考察的 A。对每个充分大的 K，A 唯一仍允许不同的圈，也没有得到最后一个 K 的上界。",
+        "en": "Planned proof inputs. By peak-points and distinctness on a least cycle, reciprocals in (2^(t−1),2ᵗ] sum to at most 2C(r/2)ᵗ. Make the geometric tail smaller than 3 ln 2 times min(ε,1). Take B as the largest least period among the remaining low periodic points, or zero if none. All points of a cycle share the same least period. Use peak-harmonic to deduce both claims. This restricts A in peak-square. Unique A for large K neither identifies the cycle nor bounds K."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-peak-harmonic"
+      ],
+      "output": "L-collatz-peak-low",
+      "explanation": {
+        "zh": "拟复用的证明。先由 peak-harmonic 得到全体奇输入倒数和至少为 3Δ ln 2，且 Δ>0。若奇输入集为空，同一个下界 R≥3Δ ln 2>0 就与 R=0 矛盾。现在把下标按 xᵢΔ≤K 分成两组，删掉的每项都小于 Δ/K，总共至多 K 项。给出被删项的总和上界后再相减，须包括无项被删时的空和。峰高导读在 peak-witnesses 中另用每项至多 1/m 把保留质量转成次数，m 是最低点。此处仅得倒数和，缺少 m 的下界时不能直接断言有固定比例的低日。",
+        "en": "Planned proof inputs. Use peak-harmonic to bound the full reciprocal sum below by 3Δ ln 2 with Δ>0. The same bound R≥3Δ ln 2>0 rules out an empty odd set. Split at xᵢΔ≤K. Each omitted term is below Δ/K and at most K are omitted. Subtract the total loss, including the empty case. In peak-witnesses the peak guide also needs 1/m as an upper bound per retained term, with m the minimum. A reciprocal bound alone does not guarantee a fixed proportion of low inputs."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-peak-suffix",
+        "L-collatz-peak-log"
+      ],
+      "output": "L-collatz-peak-ascent",
+      "explanation": {
+        "zh": "拟复用的证明。从 i 前的奇输入次数 wᵢ 构造 f(i)=αwᵢ−(1+d)i。先把每段的条件改写成 f(i)≤f(j)，i≤j≤n。取 j=i+1 便能判定起点的奇偶性。观察 f 的单步增量上界，应用 peak-suffix。再用 peak-log 分别处理 n 步和 A 步，把前 n 步的非负对数修正和控制在 Δ ln 2 内。两个结论都要覆盖 n=0。peak-witnesses 将 n 选在峰顶，利用共同终点的约束估计 |S|。给每个 i 另选终点会丢失这个条件。",
+        "en": "Planned proof inputs. Let wᵢ count odd inputs before i and put f(i)=αwᵢ−(1+d)i. Convert the prefix condition to f(i)≤f(j) for i≤j≤n. Take j=i+1 for parity. Bound increments and apply peak-suffix. Use peak-log at n and A to bound the nonnegative corrections through n by Δ ln 2. Both claims must cover n=0. In peak-witnesses one peak serves as n to estimate |S|. Choosing different endpoints for different i loses the common endpoint condition."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-peak-low",
+        "L-collatz-peak-ascent",
+        "L-collatz-peak-length"
+      ],
+      "output": "L-collatz-peak-witnesses",
+      "explanation": {
+        "zh": "拟复用的证明。把 peak-low 的倒数下界与每项至多 1/m 合用，注意 ln 2≥1/2。另取同一圈中达到 M 的日期 n，以 d=0.001 使用 peak-ascent，再由 peak-length 得 n≤2K。峰高导读用 α<1.6 和 log₂(cK²)+c/K=o(K)，保留 0.1−0.002 与 0.105·0.6 的差。有了依赖 c 的统一阈值，还要证明同一圈上的两项计数。它们为 peak-square 提供必要条件，未要求两组下标相交，也没有证明这些圈不存在。",
+        "en": "Planned proof inputs. Combine peak-low with 1/m per term and ln 2≥1/2. Choose a peak time n on that cycle. Use peak-ascent with d=0.001 and peak-length for n≤2K. The peak guide uses α<1.6 and log₂(cK²)+c/K=o(K), keeping the gap between 0.1−0.002 and 0.105·0.6. Prove both counts for one cycle beyond a uniform threshold depending on c. These necessary conditions for peak-square require no overlap and do not rule out such cycles."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-peak-bounded-k"
+      ],
+      "output": "L-collatz-peak-to-f3",
+      "explanation": {
+        "zh": "拟复用的证明。只需证明条件推论。peak-height 与 peak-fixed-power 是两个尚未解决的假设，不能作为已证定理导入。给定正返回起点，先对所有正返回时间用自然数良序取得最小值。将第一个假设中的统一 P 代入第二个假设，分 K≤B₀ 与 K>B₀ 两种情形，得到同一个 max(B₀,B(P))。再用 peak-bounded-k 对该起点的界。峰高导读把这一步接到 F₃ 的周期点有限性。无需找出最后一个周期点，结论也不排除非平凡周期或逃逸。",
+        "en": "Planned proof inputs. Prove only the implication. Both peak-height and peak-fixed-power are open hypotheses. Take the least positive return by well-ordering. Use the uniform P of the first hypothesis in the second and split at K=B₀ to obtain max(B₀,B(P)) as one bound. Apply peak-bounded-k to the given start. The peak guide uses this for finiteness of periodic points in F₃. No last point need be identified. Nontrivial cycles and escape remain possible."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-shift"
+      ],
+      "output": "L-collatz-return-quotient",
+      "explanation": {
+        "zh": "拟复用的证明。首入导读第 2 节的纸笔证明对全部起点同时归纳。先验证零步，再写 x=2^(n+1)a+b，其中 0≤b<2^(n+1)。令 u=Tⁿb，h 为从 b 开始前 n 步的奇输入数。归纳式给 u<2·3ʰ，偶分支折半后小于 3ʰ，奇分支的像至多为 3^(h+1)−1。按实际分支更新 h，再用起点平移恒等式补回 a 对末点的贡献。务必保留余项的严格上界，等号会使整数商多 1。此式给出末点所在区间，逃逸路线还用它估计对齐区间内能有多少个不同末点。",
+        "en": "Planned proof inputs. Use the paper induction in §2 of the first-entry guide for all starts at once. After n=0 write x=2^(n+1)a+b with 0≤b<2^(n+1). Put u=Tⁿb and let h count odd inputs in the first n steps from b. Induction gives u<2·3ʰ. Halving gives less than 3ʰ, while an odd step gives at most 3^(h+1)−1. Update h and apply the shift identity to restore a. Equality in the remainder bound could change the quotient. This yields endpoint bands and bounds distinct images on aligned blocks in the escape argument."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-quotient"
+      ],
+      "output": "L-collatz-return-band",
+      "explanation": {
+        "zh": "拟复用的证明。按首入导读第 2 节的纸笔论证，把整数商恒等式用在 Iₙ 上。此时起点除以 2ⁿ 的商是 1，故 3ᵏ≤y<2·3ᵏ。先处理 k=0，这也覆盖 n=0 的唯一起点 1。若 k>0，取最后一个奇输入位置，观察该步输出 3u+2 模 3 的余数。随后每次折半都不会把一个不被 3 整除的数变成 3 的倍数，由此排除左端等号。各层区间互不相交，这既能在末点同余题中把余类提升为等式，也能排除进入平凡圈前两步的候选值 8。",
+        "en": "Planned proof inputs. Apply the quotient identity as in the paper argument of §2 of the first-entry guide. The quotient is 1 on Iₙ, giving 3ᵏ≤y<2·3ᵏ. Handle k=0 first, including x=1 at n=0. For k>0 the last odd step outputs 3u+2. Subsequent halvings preserve nondivisibility by 3, excluding equality at the left. Disjoint bands turn endpoint congruence into equality and rule out 8 as an endpoint two steps before trivial entry."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-first-test",
+        "L-collatz-return-band"
+      ],
+      "output": "L-collatz-return-trivial",
+      "explanation": {
+        "zh": "拟复用的证明。首入导读第 2 节给出条件证明，不要求先证明排除非平凡圈的假设。先用相邻测试刻画首次进入，再由 T(1)=2、T(2)=1 区分 r<2 和 r≥2。前者的集合为空，后者只有 1、2。若首次在第 n+2 步到达后者，反查两步，先得到第 n+1 步必须为 4，再得到第 n 步只能是 8。用末点区间引理检查奇输入数至多 1 和至少 2 两种情形，二者都排除 8。这就处理了比值判据的无非平凡圈分支，未判断该假设在原映射中是否成立。",
+        "en": "Planned proof inputs. Use the conditional paper argument in §2 of the first-entry guide. Apply the adjacent-test criterion, then use the cycle 1,2. Under the stated assumption Pᵣ is empty for r<2 and equals {1,2} otherwise. Trace first entry backwards to force 4 at n+1 and 8 at n. The endpoint bands exclude 8 both for at most one odd input and for at least two. This proves the branch without nontrivial cycles of the ratio criterion without settling the assumption."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-escape-parity-code"
+      ],
+      "output": "L-collatz-return-word",
+      "explanation": {
+        "zh": "拟复用的证明。首入导读第 2 节说明如何复用逃逸路线的奇位置编码单射 escape-parity-code。取长度 2ⁿ、左端点 2ⁿ 的区间，用 2ⁿ+2ⁿ=2^(n+1) 对齐右端点。先检查编码确实落在全部位置子集构成的幂集里，再比较基数。区间内整数和幂集元素各有 2ⁿ 个，因此单射也是满射。须同时给出存在性与唯一性，n=0 时空集对应起点 1。只指定奇位置总数通常无法得到唯一性。按位置集大小分层的计数用此双射，末点同余判据的逆向也靠它恢复实际整数起点。",
+        "en": "Planned proof inputs. Section 2 of the first-entry guide uses escape-parity-code, the injectivity lemma on intervals of length 2ⁿ. Start at 2ⁿ and use 2ⁿ+2ⁿ=2^(n+1). Check that the image lies in the power set of the positions. Both finite sets have size 2ⁿ, giving surjectivity as well. At n=0 the empty set gives x=1. Counting odd positions alone need not determine the start. The bijection yields layer counts and realizes actual starts in the reverse endpoint criterion."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-word"
+      ],
+      "output": "L-collatz-return-layer",
+      "explanation": {
+        "zh": "拟复用的证明。沿首入导读第 2 节的推导，把奇位置集合与起点之间的双射限制到大小为 k 的子集。先证明限制后的像恰好落在这族子集里，再用原双射的存在唯一性给出每个子集的唯一原像。最后调用有限集合的 k 元子集计数公式。k>n 时两边均为零，k=0 时全偶序列恰有一个来源，包括零步。所得等式供多项式判据和无界分支的比值估计控制低层。若进一步指定末点或要求真实回返，只可把原计数当作上界，不能继续断言每个位置集合都被保留。",
+        "en": "Planned proof inputs. Use the paper argument in §2 of the first-entry guide. Restrict the position-set bijection to subsets of size k. Check the image and take the unique preimage of each such subset. Apply the finite subset counting formula. Both sides vanish for k>n. For k=0 the all-even word has one source even at n=0. This controls low layers in the polynomial and unbounded ratio arguments. With endpoint or return filters only the upper bound follows."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-word",
+        "L-collatz-return-band"
+      ],
+      "output": "L-collatz-return-endpoint",
+      "explanation": {
+        "zh": "拟复用的证明。按首入导读第 3 节的纸笔推导，先对 i 递推清分母的量 2ⁱTⁱx。奇分支把常数项乘 3 再加 2ⁱ，偶分支保持它不变，因此每项中 3 的指数正是后续奇位置数。逆向用奇位置双射给出区间内的实际起点，消去模 3ᵏ 可逆的 2ⁿ，再由末点区间长度确定相等。若 3 整除 y，两侧都不成立，也属题意。可检验 n=3,y=17，位置 1、2 对应 x=14。这条等价式供末位误差界和倍尺度比较使用，例子没有给出回返。",
+        "en": "Planned proof inputs. Follow §3 of the first-entry guide. Expand 2ⁱTⁱx recursively. Odd steps triple the constant and add 2ⁱ. Even steps preserve it. The exponent of 3 counts later odd positions. Conversely realize the word by the bijection, cancel 2ⁿ modulo 3ᵏ and use the endpoint band for equality. If 3 divides y both sides fail. For n=3,y=17 positions 1,2 give x=14. This supplies the last-position error and doubling estimates. The example gives no return witness."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-endpoint",
+        "L-collatz-return-units",
+        "L-collatz-return-band",
+        "L-collatz-return-word"
+      ],
+      "output": "L-collatz-return-error",
+      "explanation": {
+        "zh": "拟复用的证明。依首入导读第 3 节，先由末点区间判定奇输入数恰为 k，再用奇位置双射和末点同余式计数。固定前 k−1 个位置，剩下的 2 的幂必须同余于某个模 3ᵏ 的单位，故最后一位只允许一个模 qₖ 的余类。每段长度 h 的可选尾区间贡献 h/qₖ，取整误差至多 1。按最大位置分解 k 元子集，所有尾段长度之和是 C(n,k)。k=1 时用空前缀，n<k 时 Nₙ(y)=C(n,k)=0。把绝对值拆成两条加法界，供固定末点极限题使用。",
+        "en": "Planned proof inputs. Use §3 of the first-entry guide. The endpoint band forces k odd inputs. Apply the word bijection and endpoint congruence. Fix the first k−1 positions. The last power must represent a unit, so only one class modulo qₖ works. Each remaining interval of length h gives h/qₖ with error at most 1. Lengths sum to C(n,k) by deleting the largest position. Use the empty prefix for k=1. For n<k, Nₙ(y)=C(n,k)=0. Both additive bounds feed the fixed-endpoint limit."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-error"
+      ],
+      "output": "L-collatz-return-fixed",
+      "explanation": {
+        "zh": "拟复用的证明。首入导读第 3 节把双侧计数误差界转成极限。先把计数和二项式系数转为实数，取 n≥k 后再除以 nᵏ，不需要在 n=0 处消去分母。把 C(n,k)/nᵏ 写成固定 k 个因子 1−i/n 的乘积再除以 k!。对误差项 C(n,k−1) 同样展开，多出一个趋于零的因子 1/n。两侧夹逼即可。有限周期集的最高层系数和无界情形的单圈下界都要用这个正极限。若 k 随 n 变化，不能直接用这里的逐点收敛替代一致估计。",
+        "en": "Planned proof inputs. Use the two-sided error bound from §3 of the first-entry guide. Pass to real counts and divide by nᵏ only for n≥k, avoiding cancellation at n=0. Expand C(n,k)/nᵏ as a product of k factors 1−i/n divided by k!. The error from C(n,k−1) has an extra factor 1/n. Squeeze to obtain the positive limit used for the leading coefficient of a finite periodic set and the single-cycle lower bound in the unbounded case. Pointwise convergence alone gives no uniform estimate for varying k."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-band"
+      ],
+      "output": "L-collatz-return-limited",
+      "explanation": {
+        "zh": "拟复用的证明。首入导读第 4 节只用给定的全体上界作条件推导。先令 y=Tⁿx，利用 T²y 属于 Pᵣ 取一个正回返见证，由假设得到 T²y≤M。逐个分支验证任意非负整数 u 都满足 u≤2T(u)，连用两次就能控制 y。若 k 为前 n 步的奇输入数，末点区间引理给出 3ᵏ≤y，再用整数对数的定义。M 至少为 2，因为 2 本身周期。两界分别限制有限情形的末点集和多项式判据的次数。只知道某一只圈的最大值，不能直接应用这条全表结论。",
+        "en": "Planned proof inputs. Follow §4 of the first-entry guide. Put y=Tⁿx. A positive return for T²y gives T²y≤M by hypothesis. Check u≤2T(u) on both branches and use it twice. For k odd inputs the endpoint band gives 3ᵏ≤y, so apply the integer logarithm. M≥2 since 2 is periodic. These bounds restrict the endpoint set in the finite case and the degree in the polynomial criterion. The maximum of one selected cycle alone does not meet the global hypothesis."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-limited",
+        "L-collatz-return-peak",
+        "L-collatz-return-fixed",
+        "L-collatz-return-band"
+      ],
+      "output": "L-collatz-return-finite",
+      "explanation": {
+        "zh": "拟复用的证明。按首入导读第 4 节的条件证明，先给每个正周期点选一个正回返时间，再取其中的最大值。此后两张表筛选同一批末点 y，条件是 Ty 不周期且 T²y 周期。用全体上界引理截到 y≤4M 和奇输入数 k≤d，按末点区间分层。对有限个末点使用固定末点极限，低层在归一化后消失。用圈内最大值引理证明最高层至少有一个末点，算出两表相同的正系数 h/(2·3^(d−1)·d!)，其中 h 为合格的最高层末点数。此结论仅处理比值判据的有限非空分支，没有证明这样的最大元存在。",
+        "en": "Planned proof inputs. Use the conditional proof in §4 of the first-entry guide. Choose one positive return time per periodic point and take their maximum. The common endpoint filter then requires Ty nonperiodic and T²y periodic. Use the global bound to get y≤4M and weight k≤d. Sum the fixed-endpoint limits by band. Lower layers vanish after scaling and the peak witness gives h≥1 top endpoints, hence c=h/(2·3^(d−1)·d!). This supplies the finite nonempty ratio case without asserting such M exists."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-peak",
+        "L-collatz-return-fixed"
+      ],
+      "output": "L-collatz-return-infinite",
+      "explanation": {
+        "zh": "拟复用的证明。首入导读第 4 节给出无界假设下的证明。固定 C,d 后再选一个足够高的正周期点，取它所在圈的最大值 M，使 e=⌊log₃(4M)⌋>d。用圈内最大值引理选出同一个第 e 层末点 y。等上限 j 覆盖该圈的一次正回返后，所有在第 j 步到达 y 的带内起点都被计入。固定末点极限给出严格正的 e 次主项。由此反驳无界时的多项式上界，并在比值证明中压低低层份额。无需给所有圈规定统一等待时间，也没有证明无界假设。",
+        "en": "Planned proof inputs. Use §4 of the first-entry guide under unboundedness. Fix C,d before choosing a periodic point high enough that its cycle maximum M gives e=⌊log₃(4M)⌋>d. Use the peak lemma to choose a fixed endpoint y in layer e. Once j covers a return on that cycle all starts reaching y at time j in the band count. The fixed-endpoint limit gives a positive degree-e term. This rules out a polynomial bound and makes low layers negligible in the ratio proof. No common wait for all cycles is needed."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-box",
+        "L-collatz-return-endpoint",
+        "L-collatz-return-word",
+        "L-collatz-return-units",
+        "L-collatz-return-band"
+      ],
+      "output": "L-collatz-return-double",
+      "explanation": {
+        "zh": "拟复用的证明。首入导读第 5 节先用末点区间确定 k，再按奇位置双射和同余式倒读间距。将同余两侧除以模 3ᵏ 可逆的 2ⁿ 后，n 只限制正间距之和。固定前 k−D 个间距，后 D 个只固定模 q=2·3^(D−1) 的最小正代表。受影响项均带有因子 3^(k−D)，由乘法阶引理知增加整周期不改同余。最小和 a≤j 的组取 b=⌊(j−a)/q⌋，可加倍数之和上限至少从 b 增至 b+m。逐组用二项式比较再求和。此界供无界分支统一控制高层，未检验 y 回返。",
+        "en": "Planned proof inputs. See §5 of the first-entry guide. Use the band, word bijection and endpoint congruence. Divide modulo 3ᵏ by 2ⁿ and read gaps backwards. Only their sum bound uses n. Fix the first k−D gaps and least positive residues of the rest modulo q=2·3^(D−1). A factor 3^(k−D) and the order lemma preserve congruence. For minimum sum a≤j the budget b=⌊(j−a)/q⌋ grows to at least b+m. Sum the binomial comparison by class. The unbounded case uses this uniform high-layer estimate. It does not test returns."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-infinite",
+        "L-collatz-return-double",
+        "L-collatz-return-layer",
+        "L-collatz-return-band"
+      ],
+      "output": "L-collatz-return-vanish",
+      "explanation": {
+        "zh": "拟复用的证明。按首入导读第 5 节，在无界假设下先固定 b，选正整数 D 使 2ᴰ>2b。由奇位置分层计数，低于 D 层的来源至多 D(j+1)^(D−1)，再用超过任意固定幂的条件下界，证明它们最终不足 A(j,j) 的一半。其余起点按第 j 步真实末点分组，区间引理确定每组的奇输入数。对每组用倍尺度比较，放大倍数最终统一超过 2b。两表必须共用回返上限 j，才能沿用同一批末点。此结论给出比值判据的无界分支，不对无界本身下结论。",
+        "en": "Planned proof inputs. Follow §5 of the first-entry guide under unboundedness. Fix b and choose D≥1 with 2ᴰ>2b. Layer counts bound the low weights by D(j+1)^(D−1), eventually below half of A(j,j) by superpolynomial growth. Group the rest by endpoint at time j. The band determines the weight. Apply doubling to each group for a uniform factor eventually above 2b. Keep both caps at j to retain the same endpoints. This supplies the unbounded ratio case. Unboundedness itself remains open."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-limited",
+        "L-collatz-return-layer",
+        "L-collatz-return-infinite"
+      ],
+      "output": "L-collatz-return-polynomial",
+      "explanation": {
+        "zh": "拟复用的证明。首入导读第 6 节给出双向归约。正向先取全体正周期点的上界 M，用末点上界引理得到统一的奇输入数上限 d=⌊log₃(4M)⌋。按层把所有未筛选的起点数 C(j,k) 从 k=0 加到 d，以上界 (d+1)(j+1)ᵈ 覆盖全部 j，包括零步。逆向假设正周期点无界，套用无界分支的最终增长结论，反驳给定的同一对系数和次数。两向证明缺一不可。归约让全表多项式界成为 F₃ 的另一种表述，两端均未由此单独证出。",
+        "en": "Planned proof inputs. Use the reduction in §6 of the first-entry guide. Given a global height bound M, the endpoint bound caps odd inputs at d=⌊log₃(4M)⌋. Sum the unfiltered binomial layers C(j,k) from k=0 to d to get the upper bound (d+1)(j+1)ᵈ for every j including zero. Conversely unbounded periodic points imply eventual growth past those same constants. Prove both directions. This gives a counting formulation of F₃ while leaving the unconditional truth of both sides unsettled."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-return-trivial",
+        "L-collatz-return-finite",
+        "L-collatz-return-vanish"
+      ],
+      "output": "L-collatz-return-ratio",
+      "explanation": {
+        "zh": "拟复用的证明。按首入导读第 6 节分三种情形。没有非平凡圈时用平凡圈排除题得 A(j,j)=0。正周期点无界时用倍尺度的最终比较，取足够大的 j≥L。两种情形都满足 D₃。剩下的情形存在最大正周期点 M>2，此时 D₃ 为假。令 d=⌊log₃(4M)⌋，用有限情形的共同正系数，得 A(j,j)/(1+A(2j,j)) 趋于 2^(−d)。取 b>2ᵈ 和足够晚的 L 排除该不等式。须完成整条等价证明，不能只试有限个 j。归约保留无穷多圈的可能，未证 D₃。",
+        "en": "Planned proof inputs. Use the three cases in §6 of the first-entry guide. Trivial-cycle exclusion gives A(j,j)=0 if no nontrivial cycles exist. Under unboundedness the eventual doubling estimate supplies j≥L. Both imply D₃. Otherwise a largest periodic point M>2 falsifies D₃. The common finite-case coefficient gives ratio A(j,j)/(1+A(2j,j)) tending to 2^(−d) for d=⌊log₃(4M)⌋. Take b>2ᵈ and L large. This equivalence allows infinitely many cycles and leaves D₃ open. Finite j tests cannot prove it."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-arc-mod-eight"
+      ],
+      "output": "L-collatz-arc-zero-cost",
+      "explanation": {
+        "zh": "拟复用的证明。先用自然数有限和为零的判据，把 E=0 拆成每个下标都有 aᵢ≤2。对同一条边，取相邻的两个奇点代入 arc-mod-eight 的双向判据。注意末点只作为最后一条边的终点出现，不能额外接上一条回边。可以用 3→5 检查下标，这段的 E=0，若把 5 的下一步也算上就会多出 2。奇弧导读第 1 节说明了这种区别。交付的等价证明要包含单点情形，可用于把避开指定余类的有限弧转成平方高度分支中所需的零超额条件。",
+        "en": "Planned proof inputs. Turn a zero sum of naturals into aᵢ≤2 at each index. Apply both directions of arc-mod-eight to successive odd sites. The last site is only an endpoint. Do not insert a closing edge. Check 3→5, which has E=0. Counting the step out of 5 adds 2 in error. See the odd-arc guide §1. Include one-site paths in the equivalence. This converts residue avoidance on a finite arc into the zero-cost premise used in the square-height branch."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-arc-endpoint",
+        "L-collatz-arc-ancestor"
+      ],
+      "output": "L-collatz-arc-shell",
+      "explanation": {
+        "zh": "拟复用的证明。将 Bₙ 中的日期先按 i<n 分出至多 n 项。对其余日期，若 x_{i−n}<2·3^(n−1)，就用下标 i−n 单射到 B_{n−1}。否则把此前 n 条边依次编码成 wⱼ=a_{i−n+j}−1。用 arc-ancestor 验证资格，再用 arc-endpoint 和奇点互异性证明这个编码在后一组内单射。奇弧导读第 2 节将 rStation 414 定理 1 改写为有限弧计数。证明要容许 n≥K，保留接缝损失 n。该界限制低点访问，单凭粗估 Nₙ≤2ⁿ 尚得不到平方高度结论。",
+        "en": "Planned proof inputs. Charge at most n indices with i<n. For x_{i−n}<2·3^(n−1) inject i into B_{n−1} by i−n. Otherwise use wⱼ=a_{i−n+j}−1. Apply arc-ancestor for eligibility and arc-endpoint plus distinct sites for injectivity. The odd-arc guide §2 adapts Theorem 1 of rStation 414 to finite arcs. Keep the n loss and cover n≥K. This bounds low visits. Using only Nₙ≤2ⁿ does not yield the square-height result."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-arc-cost-cap"
+      ],
+      "output": "L-collatz-arc-rare-cost",
+      "explanation": {
+        "zh": "拟复用的证明。从 arc-cost-cap 的 2^E·m^b≤M^b 出发，升到 5000 次幂。将 M 的幂写成 (M^200)^(25b)，代入极差限制并消去 m 的正幂因子，得到 2^(5000E)≤K^(175b)。再把次数限制升到 7 次幂，比较底数为 2 的指数，得 5000E≤98K。奇弧导读第 3.1 节用这个严格余量触发 arc-square-frequency 的条件估计。证明要包含 K=1，此时不能先除以 log₂K。单有次数限制不足以用这套推导控制极大赋值。",
+        "en": "Planned proof inputs. Raise the bound of arc-cost-cap to power 5000. Write the last power as (M^200)^(25b), use the range bound and cancel the positive m factor to obtain 2^(5000E)≤K^(175b). Raise the frequency bound to power 7, giving 5000E≤98K. This margin activates the premise in arc-square-frequency, as in the odd-arc guide §3.1. Cover K=1 without dividing by log₂K. This argument needs the range bound to control very large exponents."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-arc-rare-cost"
+      ],
+      "output": "L-collatz-arc-square-frequency",
+      "explanation": {
+        "zh": "拟复用的证明。反设 K^(25b)≤2^(14K)，先代入 arc-rare-cost 得 50E<K，才能调用本弧的条件估计。取对数得 b log₂K≤0.56K，再用 M≤K² 得到左侧至少为 0.0032K。由 M/m≤K^0.035，右侧不超过 C K^0.999715。比较 C 的上限即得矛盾。奇弧导读第 3.1 节据此区分异常次数与总超额。这道题仅需证明单弧蕴含，不提供统一估计。若移除极差条件，控制 E 与右侧放大因子的两步都会缺失。",
+        "en": "Planned proof inputs. Suppose K^(25b)≤2^(14K). Use arc-rare-cost to get 50E<K before applying the premise. Logs give b log₂K≤0.56K, so M≤K² bounds the left side below by 0.0032K. From M/m≤K^0.035 the right side is at most C K^0.999715, contradicting the bound on C. The odd-arc guide §3.1 uses this to separate frequency from total excess. Prove only the single-arc implication. It supplies no uniform estimate. Removing the range assumption loses control of E and the factor involving M/m."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-arc-offset"
+      ],
+      "output": "L-collatz-arc-first-dip",
+      "explanation": {
+        "zh": "拟复用的证明。先用 arc-offset 的严格不等式逐段相乘，消去中间的正谷值。从任一谷正向走到末谷时，起点不低于终点，故每个非空后缀的斜率都小于 1。全段也是后缀，于是可取首个斜率小于 1 的正前缀。此前须由奇偶性排除分子与分母相等。首次下穿可以就在第 1 段，此时没有更短的正前缀。奇弧导读第 4.4 节据 rStation 277 定理 4C 说明如何用两项结论抽取合格窗口。谷的互异性和最低谷下界要另外给出。",
+        "en": "Planned proof inputs. Compose the strict inequalities of arc-offset, cancelling positive intermediate troughs. Each suffix starts at least as high as it ends, so its slope is below 1. Include the full lap and take the first such positive prefix. Parity rules out equality earlier. The dip may be at run 1 with no earlier positive prefix. The odd-arc guide §4.4 follows rStation 277, Theorem 4C, using both conclusions to extract eligible windows. Distinct troughs and a minimum floor remain separate inputs."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-arc-period-ceiling",
+        "L-collatz-arc-square-excess"
+      ],
+      "output": "L-collatz-arc-assembly",
+      "explanation": {
+        "zh": "拟复用的证明。以同一个 N 把假想二值圈分成 K≥N 和 K<N 两类。长圈删除最后一条回边后仍有 K 个互异奇点，E=0。用题设高度界和 arc-square-excess 的条件结论可得矛盾。短圈调用 arc-period-ceiling 的两项结论，将首点及返回步数同时放进题设的有限范围。奇弧导读第 5 节将此蕴含用于排除二值圈。证明仅负责连接三项输入。高峰排除、带有效阈值的统一估计及对应的有限核查都需要另给，尚未处理有大赋值的圈。",
+        "en": "Planned proof inputs. Split a putative binary cycle at the same N. For K≥N delete the return edge. The K sites stay distinct and E=0, so use the height bound and arc-square-excess for a contradiction. For K<N use both bounds in arc-period-ceiling to put the start and return time inside the finite test. Prove just this implication for binary exclusion in the odd-arc guide §5. High-peak exclusion, an effective estimate and the finite check remain inputs. Larger valuations are outside scope."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-arc-mod-eight"
+      ],
+      "output": "L-collatz-arc-shortcut",
+      "explanation": {
+        "zh": "拟复用的证明。先在 1 至 n 中取最短返回时间。利用确定性证明最短周期内的所有状态互异，并由 1、2 的后继仍在这两点中，排除周期含有它们。全为偶数会严格下降，所以可从某个奇点开始循环读一周。反设始终避开 5 模 8，用 arc-mod-eight 证明相邻奇点的间隔全为 1 或 2，别遗漏末个奇点跨回首个奇点的间隔。奇弧导读第 5 节把这项条件证明接到完整排圈问题。无二值圈仍是假设，结论还允许经过 5 模 8 的非平凡圈。",
+        "en": "Planned proof inputs. Choose the least return in 1 through n. Determinism gives distinct states over that lap. The closed pair 1,2 cannot occur. An all-even lap would strictly decrease, so rotate to an odd site. If every state avoids 5 modulo 8, use arc-mod-eight to force all odd gaps to be 1 or 2, including closure. This conditional proof feeds general cycle exclusion in the odd-arc guide §5. Binary exclusion is assumed and nontrivial cycles visiting 5 modulo 8 remain possible."
+      }
+    },
+    {
+      "kind": "sufficient_reduction",
+      "inputs": [
+        "L-collatz-peak-height",
+        "L-collatz-peak-fixed-power"
+      ],
+      "output": "L-collatz-f3-periodic-bound",
+      "explanation": {
+        "zh": "先固定统一指数，再用该指数的排除及小奇步数界。",
+        "en": "Fix the uniform exponent before using its fixed-power exclusion and the bounded odd-count estimate."
+      },
+      "bridge": "L-collatz-peak-to-f3"
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-collatz-peak-small-power",
+        "L-collatz-peak-drift"
+      ],
+      "output": "L-collatz-peak-fixed-power",
+      "explanation": {
+        "zh": "小幂范围与漂移限制仍不足以覆盖每个固定幂。",
+        "en": "A small-power range and a drift restriction do not cover every fixed power."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-collatz-peak-witnesses"
+      ],
+      "output": "L-collatz-peak-square",
+      "explanation": {
+        "zh": "限制假想族必须同时具备的低谷附近的奇输入与通往高峰的上升段，尚未排除这样的族。",
+        "en": "Two types of witnesses must coexist. Their coexistence has not been ruled out."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-collatz-peak-square"
+      ],
+      "output": "L-collatz-peak-height",
+      "explanation": {
+        "zh": "单一尺度的排除不足以给出统一幂界。",
+        "en": "One scale test does not imply the uniform bound."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-collatz-return-polynomial"
+      ],
+      "output": "L-collatz-f3-periodic-bound",
+      "explanation": {
+        "zh": "双向刻画另需无条件的全表多项式界。",
+        "en": "The characterization needs an independent polynomial bound on the full count."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-f3-periodic-bound",
+        "L-collatz-return-ratio",
+        "L-collatz-return-small-ratio"
+      ],
+      "output": "L-collatz-no-nontrivial-cycle-open-v2",
+      "explanation": {
+        "zh": "向左用比值等价式得 F₃ → O4，再代入 F₃。等价式不提供比值上界。",
+        "en": "Read the equivalence backwards to get F₃ → O4 and apply it to F₃. The equivalence supplies no bound by itself."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-collatz-arc-tall-binary-cycle",
+        "L-collatz-arc-assembly"
+      ],
+      "output": "L-collatz-arc-no-binary-cycle",
+      "explanation": {
+        "zh": "仍需同一截断下的长弧估计与有限排除。",
+        "en": "This also needs the long-arc estimate and finite exclusion at a common cutoff."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-collatz-arc-forward-floor",
+        "L-collatz-arc-two-sided-floor"
+      ],
+      "output": "L-collatz-arc-no-binary-cycle",
+      "explanation": {
+        "zh": "两种备选窗口，任一种都要核对外部传递、数值输入和周期定义。",
+        "en": "Alternative windows. Each needs the external transfer, numerical inputs and cycle conventions checked."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-collatz-arc-no-binary-cycle",
+        "L-collatz-arc-shortcut"
+      ],
+      "output": "L-collatz-no-nontrivial-cycle-open-v2",
+      "explanation": {
+        "zh": "仅限制未排除的圈必须访问 5 模 8。",
+        "en": "Surviving cycles must visit 5 mod 8. This leaves O4 open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "F₃ 只给有限性。排圈还要独立的同上限比值目标或其他论证。没有从受限排圈到全部排圈的充分边。跨路线依赖请与 O1 变更集一起审查。",
+    "en": "F₃ gives only finiteness. Exclusion still needs the ratio target with a common cap or another argument. Restricted cycles have no sufficiency link to general exclusion. Review cross-route dependencies with the O1 change set."
+  }
+}

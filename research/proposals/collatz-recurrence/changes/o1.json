@@ -1,0 +1,878 @@
+{
+  "version": 1,
+  "problem": "collatz",
+  "base_revision": "944da691d2d02f918c8112399310a7a406da20d1",
+  "request_id": "collatz-recurrence-o1-v1-944da691",
+  "parent": {
+    "id": "L-collatz-eventual-one-open-v2",
+    "statement_sha256": "d3047c79a143c20b927fd96bfa80f99011c228300814460353d2694abbe76f31"
+  },
+  "motivation": {
+    "zh": "同一逐点目标的两条路线。把固定目标前驱正下密度与上密度 1 结合，或分别排除逃逸和非平凡圈。",
+    "en": "Two routes to pointwise convergence. Combine fixed-target predecessor density with upper density one, or exclude escape and nontrivial cycles separately."
+  },
+  "tasks": [
+    {
+      "id": "L-collatz-spine-close",
+      "statement": "by\n  classical\n  exact ((let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∀ x : ℕ, x ≥ 1 → ∃ i j : ℕ, i < j ∧ Tn i x = Tn j x) → (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ¬ ∃ x k : ℕ, x > 2 ∧ k > 0 ∧ Tn k x = x) → (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∀ x : ℕ, x ≥ 1 → ∃ k : ℕ, Tn k x = 1))",
+      "plain_statement": {
+        "zh": "【难度：简单】在正整数上使用快捷映射 T，偶数减半，奇数 x 变为 (3x+1)/2，第 0 步取起点。假设对每个正起点，都有自然数时刻 i<j 使两次轨道值相同。另假设不存在整数 y>2 和正步数 k 使 y 走 k 步又回到 y。证明对每个正起点 x 都有一个自然数时刻使轨道值等于 1。允许零步，重复时刻及到达时刻都可随 x 变化。两项假设只在此蕴含式内使用。",
+        "en": "[Difficulty: simple] Let T halve even numbers and send odd x to (3x+1)/2. Assume every positive orbit repeats at times i<j, and no integer y>2 returns to y in a positive number of steps. Prove that for every positive seed x some natural time k has Tᵏx=1. Times can depend on x and time zero is allowed."
+      },
+      "brief": {
+        "zh": "先对第二段长度归纳，证明两段快捷迭代可以拼接。对每个正起点取重复时刻 i<j，把第 i 项 y 代回拼接式，得到它在 j−i 个正步后回返。正性排除 y=0，排圈前提排除 y>2，余下至多再走一步。站内已有快捷迭代后继式和平凡圈的两个基本值，C01 的轨道部分也给了拼接与碰撞的参考。这里交付给逐点命中目标 O1 的是含排除逃逸 EP 和排圈 O4 两个前提的蕴含式。两前提都仍开放，无需先在此题里证明它们。",
+        "en": "Induct on the length of a second segment to compose iterates, as in the dynamics section of C01. The value at i returns after j−i steps. It is positive and the second hypothesis bounds it by 2. Use the base cases of the trivial cycle to finish in at most one further step. This supplies the implication from EP and O4 to pointwise hitting O1. Both premises remain open."
+      },
+      "source": "https://github.com/Esythium/collatz-endpoint-lean/blob/d324b48484ce88a3d28863177855c09acd661b55/CollatzEndpoint/Dynamics.lean#L17-L52",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [
+        "L-collatz-recurrence-every-orbit",
+        "L-collatz-no-nontrivial-cycle-open-v2"
+      ],
+      "route": "collatz-spine"
+    },
+    {
+      "id": "L-collatz-recurrence-every-orbit",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∀ x : ℕ, x ≥ 1 → ∃ i j : ℕ, i < j ∧ Tn i x = Tn j x)",
+      "plain_statement": {
+        "zh": "【难度：研究级】开放问题。对正整数 x，从第 0 项 x 开始反复做快捷步 T，偶数减半，奇数 n 送到 (3n+1)/2。是否对每个 x 都存在两个自然数时刻 i<j，使第 i 项与第 j 项相等？两次时刻都可随起点变化，第一次可取 0。重复的值可以是任意正整数，无需预先指定轨道进入哪个圈，也没有要求给出对所有 x 通用的回返期限。",
+        "en": "[Difficulty: research-level] Open. Let T halve even inputs and send odd n to (3n+1)/2. Does every positive seed x admit two natural times i<j with Tⁱx=Tʲx? The times can depend on x and i may be zero. Neither the repeated value nor a uniform return deadline is specified."
+      },
+      "brief": {
+        "zh": "开放。先在逃逸导读的平移窗口上按时刻计数，利用 C01 的无碰撞上界，尝试给每个正起点提供同一临界指数下的访问下界。窗口引理把它转成重复点，另得排圈 O4 后再用总路线的拼接推到 O1。若能给出一个正起点并证明其所有不同时刻取值都不同，就同时否定此题和 O1。只检验有限长前缀或证明几乎所有起点到达某阈值，仍可能漏掉这个起点。这里没有构造反例。受阻时说明访问下界对哪些起点或尺度失效，以及缺少何种一致性。",
+        "en": "Open. Begin with the translated windows in C01. A matching lower bound on visits at the critical exponent would force a collision by the escape implication. Prove recurrence for all seeds and combine it with O4 via the closing lemma to obtain O1. One positive orbit with all values distinct would refute both recurrence and O1. No such example is known here. Finite prefixes and almost-all results leave exceptions. Record the missing scales or seeds."
+      },
+      "source": "https://github.com/Esythium/collatz-endpoint-lean/blob/d324b48484ce88a3d28863177855c09acd661b55/CollatzEndpoint/Dynamics.lean#L105-L130",
+      "program": "open-conjecture",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-spine"
+    },
+    {
+      "id": "L-collatz-basin-time-order",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; ∀ x a b : ℕ, R x a → R x b → R a b ∨ R b a)",
+      "plain_statement": {
+        "zh": "【难度：简单】在含 0 的自然数上，快捷 Collatz 映射 T 在偶数处除以 2，在奇数 n 处取 (3n+1)/2。若从 x 出发经过有限次迭代能得到 a，就称 x 访问 a，允许迭代 0 次。对任意自然数 x、a、b，假设 x 既访问 a 又访问 b。证明从 a 出发能访问 b，或从 b 出发能访问 a。两次访问可以同时发生，也不要求是首次访问。",
+        "en": "[Difficulty: simple] On the naturals including 0, the shortcut Collatz map T halves even inputs and sends odd n to (3n+1)/2. Say x visits a if some finite iterate of x is a, allowing zero steps. For any natural x,a,b, if x visits both a and b, prove that a visits b or b visits a. The two visits can coincide and need not be first visits."
+      },
+      "brief": {
+        "zh": "前驱盆地导读按访问时刻排序。形式化时先固定第一段长度 i，对第二段长度 j 归纳，写出 T^(i+j)(x)=T^j(T^i(x))。取两次访问的见证时刻，较迟者写成较早者加一个自然数，按两种顺序分别套用等式。时刻相同就用 0 步。完整证明应覆盖起点 0，不能预设两个目标不同。这个访问次序引理让前驱不交题排除同一起点兼有两种归宿，也让奇入口选择题限制一个入口能访问的候选数。它不判断任一访问事件是否发生。",
+        "en": "Follow the time ordering in the basin guide. Fix i and induct on j to prove T^(i+j)(x)=T^j(T^i(x)). Take two visit times. Write the later as the earlier plus a natural gap and apply the identity in each order. Allow a zero gap, equal targets and start 0. This proves the ordering used to separate predecessor sets and bound how many candidates one odd gate can visit. It does not decide whether either visit occurs."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/basin.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-odd-clock",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let C : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else 3 * x + 1; let Cn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => C y) k; ∀ x t j : ℕ, t % 2 = 1 → Cn j x = t → ∃ k : ℕ, k ≤ j ∧ Tn k x = t)",
+      "plain_statement": {
+        "zh": "【难度：中等】在自然数上定义普通 Collatz 映射 C 与快捷映射 T。遇到偶数时二者都除以 2，遇到奇数 n 时 C 取 3n+1，T 取 (3n+1)/2。对任意自然数起点 x、奇目标 t 与自然数 j，假设从 x 连续应用 C 恰好 j 次后得到 t。证明存在自然数 k≤j，使连续应用 T 恰好 k 次后也得到 t。两种计时均允许 0 步，且没有首次到达的要求。",
+        "en": "[Difficulty: medium] On natural numbers, the ordinary Collatz map C and the shortcut T both halve even inputs. At odd n, C gives 3n+1 and T gives (3n+1)/2. For any natural start x, odd target t and natural j, if C applied j times to x gives t, prove that T applied k times to x gives t for some natural k≤j. Allow zero steps and visits after the first."
+      },
+      "brief": {
+        "zh": "这一步把 Mazur 或 Lau 按普通步数计入的奇目标命中者移到快捷时钟，供固定目标正下密度题逐点使用。对 j 作强归纳，归纳假设保留任意起点。j=0 直接取 k=0。偶起点先去掉共同的一步。奇起点若尚需正步数，下一普通值为偶数，故至少还要走两步。将这两步合成一次快捷步，再用余下步数归纳并核对 k≤j。普通轨道从 5 经过 16，快捷轨道从 5 直接到 8 且不再经过 16，故不能照搬到任意偶目标。",
+        "en": "Use this to count ordinary visits to odd targets from Mazur or Lau in the shortcut density bound. Induct strongly on j with the start arbitrary. Take k=0 for j=0 and strip a common step at even starts. From an odd start a positive visit time is at least two since the next ordinary value is even. Merge two steps, recurse and check k≤j. Starting at 5, C visits 16 but T goes to 8 and never sees 16. The transfer fails for general even targets."
+      },
+      "source": "https://hexagonmath.org/pdf/2610.00249v2",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-bad-unit",
+      "statement": "by\n  classical\n  exact ((¬ (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∀ x : ℕ, x ≥ 1 → ∃ k : ℕ, Tn k x = 1)) → (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; ∃ t : ℕ, 0 < t ∧ t % 2 = 1 ∧ t % 3 ≠ 0 ∧ ¬ R t 1))",
+      "plain_statement": {
+        "zh": "【难度：中等】设快捷 Collatz 映射 T 将偶数除以 2，将奇数 n 送至 (3n+1)/2。到达 1 指某个有限迭代值等于 1，允许第 0 步。假设并非每个正整数都能到达 1。证明存在正整数 t，使 t 为奇数、t 不被 3 整除，且从 t 出发的任何有限次迭代都不等于 1。目标 t 可以不同于最初的反例。不要求 t 最小，也不预设轨道有界或具有周期。",
+        "en": "[Difficulty: medium] The shortcut Collatz map T halves even inputs and sends odd n to (3n+1)/2. Reaching 1 allows any finite time including zero. Assume that some positive start never reaches 1. Prove there exists a positive odd t not divisible by 3 such that no iterate of t equals 1. It may differ from the initial counterexample. No minimality, boundedness or periodicity is assumed for t."
+      },
+      "brief": {
+        "zh": "按前驱盆地导读的反证路线，先证明反例前进一步仍是反例，再用自然数良序取最小正反例 m。若 m 偶，m/2 使最小性矛盾。于是 2T(m)=3m+1，说明 T(m) 不被 3 整除，却不能保证它为奇数。对这个新值作强归纳，遇到偶数就除以 2，严格减小归纳参数，验证每次仍为正、与 3 互素且到不了 1。停在奇数时给出完整见证。密度推逐点收敛的条件题据此固定 t，再选密度常数。该论证没有断言实际存在反例。",
+        "en": "Follow the basin guide. Show failure persists under T. Take the least positive failure m by well ordering. Halving rules out even m, so 2T(m)=3m+1 makes T(m) prime to 3 but possibly even. Use strong induction on this new value to strip factors of 2 with strict decrease, preserving positivity, coprimality to 3 and failure. Return the odd witness. The density criterion fixes t this way before choosing its constant. This argument does not assert a counterexample exists."
+      },
+      "source": "https://hexagonmath.org/pdf/2610.00249v2",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-unit-density",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let F : ℕ → ℕ → ℝ := fun t X => (cnt X (fun i => R (i + 1) t) : ℝ); ∀ t : ℕ, 0 < t → t % 2 = 1 → t % 3 ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ A : ℕ, ∀ X : ℕ, A ≤ X → c * X ≤ F t X)",
+      "plain_statement": {
+        "zh": "【难度：研究级】对每个固定的正奇数 t，假设 3 不整除 t。快捷 Collatz 映射 T 将偶数除以 2，将奇数 n 送至 (3n+1)/2。令 F(t,X) 为闭区间 [1,X] 中经有限次 T 迭代到达 t 的不同整数起点数，允许 0 步。证明存在实数 c>0 和自然数 A，使每个自然数 X≥A 都有 F(t,X)≥cX。常数 c 和起始高度 A 均可依赖 t，不假定 t 能到达 1。",
+        "en": "[Difficulty: research-level] Fix any positive odd t prime to 3. The shortcut Collatz map T halves evens and sends odd n to (3n+1)/2. Let F(t,X) count distinct integer starts in [1,X] visiting t after some finite number of T steps, including zero. Prove there are a real c>0 and a natural A such that F(t,X)≥cX for every natural X≥A. Both may depend on t. No visit from t to 1 is assumed."
+      },
+      "brief": {
+        "zh": "Mazur 前驱定理 1.1 对普通映射计数 1≤n<X。先移植其证明和所需依赖，再用奇目标换钟题把每个已计起点送入快捷命中集合，最后扩大到闭区间。也可移植 Lau 定理 1.3 的普通步结论，在 cX≥2 后用 cX/2 吸收下整损失。外部形式化记录本身不提供本站证明。要交付对每个固定目标在所有充分大截断上的下界。逐点收敛判据和奇入口遗漏题都用此界，既不需要密度极限，也不能由此宣称到达 1 的比例趋于 1。",
+        "en": "Mazur Theorem 1.1 counts ordinary starts 1≤n<X. Port its proof and dependencies, transfer each visit using the odd target clock lemma, then include X. Alternatively port the ordinary part of Lau Theorem 1.3 and absorb rounding via cX/2 once cX≥2. External checks alone do not supply this proof. Both the convergence criterion and the odd gate obstruction need an eventual bound at every cutoff for each target. No limit or density one follows."
+      },
+      "source": "https://www.proofatlas.ai/formalizations/positive-lower-density-collatz-predecessors/",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-basin-odd-clock"
+      ],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-disjoint",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let F : ℕ → ℕ → ℝ := fun t X => (cnt X (fun i => R (i + 1) t) : ℝ); ∀ t : ℕ, ¬ R t 1 → ∀ X : ℕ, F 1 X + F t X ≤ X)",
+      "plain_statement": {
+        "zh": "【难度：中等】令快捷 Collatz 映射 T 在偶数处除以 2，在奇数 n 处取 (3n+1)/2。记 F(t,X) 为 [1,X] 内能经有限次 T 迭代访问 t 的不同正整数起点数，访问可发生在第 0 步。对任意自然数 t，若从 t 出发始终访问不到 1，证明对每个自然数 X 都有 F(1,X)+F(t,X)≤X。目标 t 可以是 0，X=0 时区间为空。",
+        "en": "[Difficulty: medium] The shortcut Collatz map T halves evens and sends odd n to (3n+1)/2. Let F(t,X) count distinct positive starts in [1,X] visiting t under T at any finite time including zero. For any natural t that never visits 1, prove F(1,X)+F(t,X)≤X for every natural X. Allow t=0 and the empty interval at X=0."
+      },
+      "brief": {
+        "zh": "先对步数归纳，证明从 1 出发的每项都在集合 {1,2} 中，两者都能到 1。再对两个命中时刻用访问次序题。若同一起点先访问 t 再到 1，直接违反假设。若先到 1 再到 t，刚证的轨道性质也给出矛盾。对下标 0≤i<X 的两个集合按起点 i+1 过滤，证明交集为空后把两项计数合成并集大小，最后转为实数比较。逐点收敛的密度判据用此上界排除一个固定反例。仅证明 t 到不了 1 这一个方向还不足以完成不交论证。",
+        "en": "Induct on time to show the orbit of 1 stays in {1,2}, both reaching 1. Apply the visit order lemma. A visit to t before 1 contradicts the hypothesis directly. The reverse order contradicts the orbit property. Filter indices 0≤i<X by visits from i+1. Prove disjointness, count the union and cast to real numbers. The density criterion uses the bound to rule out a fixed failure. Checking only one order leaves a gap."
+      },
+      "source": "https://www.proofatlas.ai/formalizations/positive-lower-density-collatz-predecessors/",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-basin-time-order"
+      ],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-finite-prefix",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; ∀ X : ℕ, ∃ H : ℕ, ∀ x : ℕ, 1 ≤ x → x ≤ X → (R x 1 ↔ ∃ k : ℕ, k ≤ H ∧ Tn k x = 1))",
+      "plain_statement": {
+        "zh": "【难度：简单】设快捷 Collatz 映射 T 在偶数处除以 2，在奇数 n 处取 (3n+1)/2。对每个自然数 X，证明存在一个自然数 H，使每个整数 1≤x≤X 都满足下述等价关系。从 x 出发最终能到 1，当且仅当存在自然数 k≤H 使 T 的第 k 次迭代值为 1。第 0 步也算访问，空前缀允许 X=0。期限 H 可依赖 X，在整个前缀中共用，不要求事先给出增长率。",
+        "en": "[Difficulty: simple] The shortcut Collatz map T halves evens and sends odd n to (3n+1)/2. For every natural X prove there exists a natural H such that for each integer 1≤x≤X, x eventually reaches 1 if and only if it reaches 1 at some natural time k≤H. Allow time zero and the empty prefix X=0. The deadline is common to the prefix and may depend on X, with no growth bound prescribed."
+      },
+      "brief": {
+        "zh": "前驱盆地导读用有限归纳把最终命中数换成限时命中数。先对 X=0 取 H=0。扩充区间时保留旧期限，对新点 X+1 最终能否到 1 作经典分类讨论。若能，选任一见证时刻与旧期限取最大值，再验证旧点的见证仍可用。若不能，新点在任何有限期限内都不能命中，沿用旧期限。反向直接忘掉时刻上界。短窗推前缀密度的条件题在选好前缀后用这个共同期限。完整证明应允许有起点永不到达，存在性并未给出一个计算 H 或判定不收敛的算法。",
+        "en": "Use finite induction as in the basin guide. Take H=0 at X=0. Split classically on whether X+1 ever reaches 1. If so take the maximum of one witness time and the old deadline, retaining earlier witnesses. Otherwise the new point misses every deadline, so keep the old one. Drop the bound for the reverse implication. The grid to prefix criterion uses H after choosing its cutoff. Allow starts that never arrive. Existence gives no algorithm for H or for deciding failure."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/basin.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-dense",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; ∀ ε : ℝ, 0 < ε → ∀ A : ℕ, ∃ X H : ℕ, A ≤ X ∧ 0 < X ∧ (1 - ε) * X ≤ (cnt X (fun i => ∃ k : ℕ, k ≤ H ∧ Tn k (i + 1) = 1) : ℝ))",
+      "plain_statement": {
+        "zh": "【难度：研究级】开放问题。在正整数上做快捷步，偶数减半，奇数 n 变为 (3n+1)/2。对任意正实数 ε 和自然数 A，能否找到整数 X≥max(1,A) 及自然数 H，使得从 1 到 X 的整数中，至少有 (1−ε)X 个不同起点分别能在 0 至 H 步内到达 1？所有被计数的起点共用一个期限 H，具体命中时刻可以不同。X 和 H 都允许随 ε 和 A 变化。",
+        "en": "[Difficulty: research-level] Open. Iterate T, halving even n and sending odd n to (3n+1)/2. For every real ε>0 and natural A, are there integers X≥max(1,A) and H≥0 such that at least (1−ε)X distinct seeds in [1,X] reach 1 at some time from 0 to H inclusive? X and the common deadline H can depend on ε and A."
+      },
+      "brief": {
+        "zh": "开放。按前驱导读，从有限前缀的共同期限入手，先看真实命中者的比例。若能沿无界高度序列向占比趋于 1 的格子各提供一条命中轨道，配合合流和仿射两项分析输入和网格比较即可转来此题。用固定坏目标的前驱正下密度和密度归约即得逐点命中 O1。反驳须固定 ε>0 及 A，让每个合格 X 的所有 H 都达不到所需人数，这也会否定 O1。目前未给出这样的反例。落到移动阈值以下并不等于到达 1。上述比较与前驱密度条件下，数量有固定上限且均大于 1 的奇入口会漏掉正比例的格子，受阻时区分入口遗漏和真实不收敛。",
+        "en": "Open. Start with actual hits and a common deadline. One hit per cell on a fraction tending to 1 along unbounded heights suffices given both analytic inputs and the grid lemma. Positive lower density at one fixed bad target then gives O1 by contradiction. One ε,A defeating all X,H refutes O1. No such witness is given. Crossing a moving threshold need not mean hitting 1. Under these bounds a bounded number of odd gates greater than 1 misses a positive fraction of cells."
+      },
+      "source": "https://www.proofatlas.ai/formalizations/positive-lower-density-collatz-predecessors/",
+      "program": "open-conjecture",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-dense-to-o1",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let F : ℕ → ℕ → ℝ := fun t X => (cnt X (fun i => R (i + 1) t) : ℝ); (∀ t : ℕ, 0 < t → t % 2 = 1 → t % 3 ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ A : ℕ, ∀ X : ℕ, A ≤ X → c * X ≤ F t X) → (∀ ε : ℝ, 0 < ε → ∀ A : ℕ, ∃ X H : ℕ, A ≤ X ∧ 0 < X ∧ (1 - ε) * X ≤ (cnt X (fun i => ∃ k : ℕ, k ≤ H ∧ Tn k (i + 1) = 1) : ℝ)) → (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∀ x : ℕ, x ≥ 1 → ∃ k : ℕ, Tn k x = 1))",
+      "plain_statement": {
+        "zh": "【难度：中等】快捷 Collatz 映射 T 将偶数除以 2，将奇数 n 送至 (3n+1)/2，访问允许 0 步。假设对每个与 6 互素的正目标 t，存在 c>0，使每个充分大整数 X 的 [1,X] 内至少 cX 个不同起点最终访问 t。又假设对每个 ε>0，存在任意大的正整数 X 及相应自然数 H，使 [1,X] 内至少 (1−ε)X 个不同起点在 H 步以内访问 1。证明每个正整数都最终访问 1。",
+        "en": "[Difficulty: medium] T halves evens and sends odd n to (3n+1)/2. Visits include time zero. Assume each positive t coprime to 6 has c>0 such that for all large integer X at least cX starts in [1,X] ever visit t. Assume for every ε>0 arbitrarily large positive integers X admit a natural H with at least (1−ε)X starts in [1,X] visiting 1 by H. Prove every positive start eventually visits 1."
+      },
+      "brief": {
+        "zh": "这里只证明两个前提推出逐点收敛的蕴含。参照 Mazur 推论 1.2，反设有不到 1 的正起点，用坏目标选取题固定一个与 6 互素的正反例 t，再从第一前提取它的 c 与阈值 A。对第二前提取 ε=c/2 并要求 X≥A。限时到 1 的起点都属于最终到 1 的集合。与访问 t 的起点合计将超过 X，违反前驱不交题的上界。第二前提仍开放，短窗推密度题给出一条条件路径。固定正比例或单次有限验证都不能替代该前提。",
+        "en": "Prove only the implication to universal convergence. Following Mazur Corollary 1.2, use the bad target lemma to fix a positive failure t coprime to 6. Take its c and cutoff A, then use ε=c/2 beyond A. Timely visitors to 1 are eventual visitors. Adding visitors to t exceeds X, contradicting the disjoint count bound. The second premise stays open. The grid criterion offers a conditional route. A fixed positive fraction or one finite check cannot replace it."
+      },
+      "source": "https://www.proofatlas.ai/formalizations/positive-lower-density-collatz-predecessors/",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-basin-bad-unit",
+        "L-collatz-basin-disjoint"
+      ],
+      "assumptions": [
+        "L-collatz-basin-unit-density",
+        "L-collatz-basin-dense"
+      ],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-charge",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let hi : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∃ i : ℕ, i < l ∧ R (X + 1 + j * l + i) t); let lo : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∀ i : ℕ, i < l → R (X + 1 + j * l + i) t); let bad : ℕ → ℕ → ℕ → ℕ → ℕ := fun X l k h => cnt ((k - 1) * l) (fun j => ¬ ∀ i : ℕ, i < 2 * l → Tn h (X + 1 + j + i) = Tn h (X + 1 + j)); ∀ X l k h t : ℕ, 0 < t → 0 < l → t * 2 ^ h ≤ X → l * (hi t X l k - lo t X l k) ≤ l + bad X l k h)",
+      "plain_statement": {
+        "zh": "【难度：中等】快捷映射 T 将偶数除以 2，将奇数 n 送至 (3n+1)/2。取自然数 X,k,h 和正整数 ℓ,t，满足 t·2^h≤X。将 (X,X+kℓ] 分成 k 个连续等长格。若格内有起点最终访问 t，也有起点永不访问 t，称其混合，访问含 0 步。在末格以前的格子内，数出所有使 n 至 n+2ℓ−1 这 2ℓ 个起点经 h 步后终点不全相同的 n，记为 B。证明 ℓ 乘混合格数至多为 ℓ+B。k≤1 时 B=0。",
+        "en": "[Difficulty: medium] T halves evens and sends odd n to (3n+1)/2. For naturals X,k,h and positive integers ℓ,t with t·2^h≤X, split (X,X+kℓ] into k equal cells. Mixed cells contain visitors and nonvisitors to t, counting time zero. Count as B all n in cells before the last where n through n+2ℓ−1 do not all agree after h steps. B=0 for k≤1. Prove ℓ times the mixed count is at most ℓ+B."
+      },
+      "brief": {
+        "zh": "采用 P003 分格稿的计数。对 j 归纳得 n≤2^j T^j(n)，故 n>X 的起点在 j≤h 时不能已访问 t。从而 h 步后同终点会迫使标记相同。每个非首混合格都被前一格内任意起点开始的 2ℓ 连续块覆盖，所以前格的 ℓ 个点全计入 B。把不同混合格对应的前格证明为互不相交，另为首格预留 ℓ，空网格单独处理。短窗比较题用此界控制两种命中格数之差。得到误差趋零还需整段合流估计，单个网格验证并不足够。",
+        "en": "Use the P003 cell count. Induct to get n≤2^j T^j(n). For n>X no visit to t occurs by h, so agreement at h forces equal labels. Each mixed cell after the first lies in every 2ℓ block starting one cell earlier. All ℓ anchors there count toward B. Prove these preceding cells disjoint, allow ℓ for the first cell and handle k=0. Grid comparison uses the bound on the gap between cell counts. A vanishing error still needs block fusion beyond any finite test."
+      },
+      "source": "https://eggtea.org/math-collab/library/P003/insights/Id4498dc857724ff1a7ae589aac2e0be5",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-cell-count",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let F : ℕ → ℕ → ℝ := fun t X => (cnt X (fun i => R (i + 1) t) : ℝ); let hi : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∃ i : ℕ, i < l ∧ R (X + 1 + j * l + i) t); let lo : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∀ i : ℕ, i < l → R (X + 1 + j * l + i) t); ∀ X l k t : ℕ, 0 < l → (lo t X l k : ℝ) * l ≤ F t (X + k * l) - F t X ∧ F t (X + k * l) - F t X ≤ (hi t X l k : ℝ) * l)",
+      "plain_statement": {
+        "zh": "【难度：中等】快捷映射 T 将偶数除以 2，将奇数 n 送至 (3n+1)/2。记 F(t,Y) 为 [1,Y] 中经有限次 T 迭代访问 t 的不同起点数，含第 0 步。对自然数 X,k,t 和正整数 ℓ，将 (X,X+kℓ] 中的整数按顺序分成 k 格，每格 ℓ 个。记 D 为所有起点都访问 t 的格数，U 为至少有一个起点访问 t 的格数。证明 Dℓ≤F(t,X+kℓ)−F(t,X)≤Uℓ。允许 k=0 和 t=0。",
+        "en": "[Difficulty: medium] T halves evens and sends odd n to (3n+1)/2. Let F(t,Y) count starts in [1,Y] ever visiting t, including time zero. For naturals X,k,t and a positive integer ℓ, split (X,X+kℓ] into k consecutive cells of ℓ integers. Let D count cells where all starts visit t and U cells where at least one does. Prove Dℓ≤F(t,X+kℓ)−F(t,X)≤Uℓ. Allow k=0 and t=0."
+      },
+      "brief": {
+        "zh": "从 P003 分格稿的二值计数入手，先拆出前缀 [1,X]，使两个前缀计数之差恰好等于完整格内的命中起点数。把余下的起点唯一写成 X+1+jℓ+i，其中 0≤j<k、0≤i<ℓ。用带余除法证明各格无重叠、无缺口。全中格贡献 ℓ，空白格贡献 0，其余格贡献在 0 与 ℓ 之间。求和后将计数转到实数。短窗比较题据此用 D/k 与 U/k 夹住点平均，除法只在 k>0 时使用。每格多次访问同一目标的起点仍只计一次。",
+        "en": "Use the binary count from the P003 sampling note. Split off [1,X] first. By division with remainder the rest have unique form X+1+jℓ+i with 0≤j<k and 0≤i<ℓ. This proves full coverage without overlap. An all-hit cell contributes ℓ, a blank cell 0 and each other cell between 0 and ℓ. Sum and cast counts to reals. Grid comparison brackets the point average by D/k and U/k only for k>0. Count each start once even after repeated visits."
+      },
+      "source": "https://eggtea.org/math-collab/library/P003/insights/Id4498dc857724ff1a7ae589aac2e0be5",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-affine-step",
+      "statement": "by\n  classical\n  exact (∀ (f : ℕ → ℝ) (X M : ℕ) (u v ε : ℝ), f 0 = 0 → 0 < M → M ≤ X → 0 ≤ ε → (∀ y : ℕ, y ≤ 2 * X → |f y - (u * y + v)| ≤ ε * M) → |(f (X + M) - f X) / M - f (2 * X) / (2 * (X : ℝ))| ≤ 3 * ε)",
+      "plain_statement": {
+        "zh": "【难度：简单】取自然数 X,M 满足 0<M≤X，实数 u,v,ε 满足 ε≥0。令 f 是自然数上的实值函数，且 f(0)=0。假设在所有整数 0≤y≤2X 处，f(y) 与同一条直线 uy+v 的差的绝对值至多为 εM。证明区间 [X,X+M] 的平均增量 (f(X+M)−f(X))/M 与整个前缀的平均增量 f(2X)/(2X) 相差至多 3ε。不要求 f 单调。",
+        "en": "[Difficulty: simple] Let X,M be natural numbers with 0<M≤X, and u,v,ε real with ε≥0. Let f be real valued on the naturals with f(0)=0. Assume |f(y)−(uy+v)|≤εM at every integer 0≤y≤2X for the same line. Prove that (f(X+M)−f(X))/M and f(2X)/(2X) differ by at most 3ε in absolute value. No monotonicity of f is required."
+      },
+      "brief": {
+        "zh": "参照 P003 分格稿中局部平均与前缀计数的比较，先把拟合误差记为 e(y)=f(y)−uy−v。由 X+M≤2X，可同时取 X+M 与 X 两处的误差界。相减消去截距，除以正数 M，得局部斜率与 u 相差至多 2ε。在 2X 与 0 处重复，利用 f(0)=0 得前缀斜率误差至多 εM/X≤ε。用三角不等式合并。短窗比较题只需代入完整格长之和 M=KL。此题在单一高度比较，不要求换高度后斜率不变，也不推出极限存在。",
+        "en": "As in the P003 sampling note write e(y)=f(y)−uy−v. Since X+M≤2X, subtract errors at X+M and X. The intercept cancels. Divide by M>0 to bound the local slope error by 2ε. At 2X and 0 use f(0)=0 to bound the prefix slope error by εM/X≤ε. Combine by the triangle inequality. Grid comparison takes M=KL, the full cells only. This compares one cutoff at a time. No common slope across scales or existence of a limit follows."
+      },
+      "source": "https://eggtea.org/math-collab/library/P003/insights/Id4498dc857724ff1a7ae589aac2e0be5",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-anchor",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let L : ℕ → ℕ := fun X => Nat.ceil (Real.exp (Real.rpow (Real.log X) (1 / 9))); let K : ℕ → ℕ := fun X => Nat.floor ((2 * (X : ℝ)) / Real.rpow (Real.log X) (1 / 10)) / L X; let bad : ℕ → ℕ → ℕ → ℕ → ℕ := fun X l k h => cnt ((k - 1) * l) (fun j => ¬ ∀ i : ℕ, i < 2 * l → Tn h (X + 1 + j + i) = Tn h (X + 1 + j)); ∀ t : ℕ, 0 < t → ∀ ε : ℝ, 0 < ε → ∃ A : ℕ, ∀ X : ℕ, A ≤ X → 0 < X ∧ 0 < L X ∧ 0 < K X ∧ K X * L X ≤ X ∧ ∃ h : ℕ, t * 2 ^ h ≤ X ∧ (L X : ℝ) + bad X (L X) (K X) h ≤ ε * (K X : ℝ) * L X)",
+      "plain_statement": {
+        "zh": "【难度：研究级】快捷映射 T 将偶数除以 2，将奇数 n 送至 (3n+1)/2。令 z=ln X，L=⌈exp(z^(1/9))⌉，K=⌊⌊2X/z^(1/10)⌋/L⌋。对每个正整数 t 和实数 ε>0，证明所有充分大的正整数 X 都满足 L,K>0，KL≤X，并存在自然数 h 使 t·2^h≤X 且 L+B≤εKL。其中 B 计数 X<n≤X+(K−1)L 内使 n 至 n+2L−1 的连续起点在 h 步后终点不全相同的整数 n。",
+        "en": "[Difficulty: research-level] T halves evens and sends odd n to (3n+1)/2. Set z=ln X, L=⌈exp(z^(1/9))⌉, K=⌊⌊2X/z^(1/10)⌋/L⌋. For each positive integer t and real ε>0 prove all large positive integers X have L,K>0, KL≤X and some natural h with t·2^h≤X and L+B≤εKL. Here B counts integers X<n≤X+(K−1)L where starts n through n+2L−1 do not all agree after h steps."
+      },
+      "brief": {
+        "zh": "从 Weaver 定理 1 移植整段同终点且同奇步数的失败率估计及其依赖。取 h=⌊(log₂ X)/2⌋。先证明平移 2^h 使终点平移 3^q，其中 q 为奇步数，故保留两项条件时按余类计数有效。整周期和一个余段给 B≤(K−1)Lp+2^h，p=O(z^(−1/18))。再用 KL 与 2X/z^(1/10) 渐近等价处理取整。只看终点可能失去周期性。短窗比较题需要任意大高度后的统一估计，单一块长的极限不够。",
+        "en": "Port Weaver Theorem 1 and inputs for equal endpoints and odd counts. Set h=⌊(log₂ X)/2⌋. A shift by 2^h shifts endpoints by 3^q for odd step count q, so keep both conditions to count periods. One remainder gives B≤(K−1)Lp+2^h with p=O(z^(−1/18)). Use KL asymptotic to 2X/z^(1/10) for rounding. Endpoint agreement alone can lose periodicity. Grid comparison needs all large X with growing blocks, beyond a limit at fixed length."
+      },
+      "source": "https://rstation.ai/problems/collatz/papers/124/v1",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-affine-fit",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let F : ℕ → ℕ → ℝ := fun t X => (cnt X (fun i => R (i + 1) t) : ℝ); let L : ℕ → ℕ := fun X => Nat.ceil (Real.exp (Real.rpow (Real.log X) (1 / 9))); let K : ℕ → ℕ := fun X => Nat.floor ((2 * (X : ℝ)) / Real.rpow (Real.log X) (1 / 10)) / L X; ∀ t : ℕ, 0 < t → ∀ ε : ℝ, 0 < ε → ∃ A : ℕ, ∀ X : ℕ, A ≤ X → ∃ u v : ℝ, ∀ y : ℕ, y ≤ 2 * X → |F t y - (u * y + v)| ≤ ε * (K X : ℝ) * L X)",
+      "plain_statement": {
+        "zh": "【难度：研究级】快捷映射 T 将偶数除以 2，将奇数 n 送至 (3n+1)/2。F(t,y) 计数 [1,y] 中经有限次 T 迭代访问 t 的不同起点，允许 0 步。令 z=ln X，L=⌈exp(z^(1/9))⌉，K=⌊⌊2X/z^(1/10)⌋/L⌋。对每个正整数 t 和实数 ε>0，证明每个充分大的正整数 X 都有一对实数 u,v，使所有整数 0≤y≤2X 满足 |F(t,y)−(uy+v)|≤εKL。直线可依赖 X，允许 t 被 3 整除。",
+        "en": "[Difficulty: research-level] T halves evens and sends odd n to (3n+1)/2. F(t,y) counts starts in [1,y] ever visiting t, including time zero. Set z=ln X, L=⌈exp(z^(1/9))⌉, K=⌊⌊2X/z^(1/10)⌋/L⌋. For each positive integer t and real ε>0 prove every large integer X admits real u,v with |F(t,y)−(uy+v)|≤εKL for all integers 0≤y≤2X. The line may vary with X. Multiples of 3 are allowed as targets."
+      },
+      "brief": {
+        "zh": "按 P003 仿射误差稿的独立上界段，先证访问 t 的标记在 n>t 时沿一步迭代不变。需移植 Leen 的固定偏移同步及 Wu 与 Wang 定理 1 的对数分离估计。用前者在二进尺度控制平移误差，用后者对 log₂3 的旋转频率分隔，再以 Fejér 核平滑并逐段合并。导读取 ν=17/4，得到 O_t(Xz^(−2/17))，除以 KL 后趋零。短窗比较题需要全前缀的统一拟合。仅有密度极限通常只给 o(X)，无法替代所需误差。",
+        "en": "Use the independent upper bound in the P003 affine note. Show the visit label is invariant for n>t. Port fixed offset synchronization from Leen and logarithmic separation from Wu and Wang Theorem 1. Control shifts on dyadic scales, separate frequencies for rotation by log₂3, smooth with Fejér kernels and sum. The guide takes ν=17/4 to get O_t(Xz^(−2/17)), hence o(KL). Grid comparison needs a uniform prefix fit. A density limit alone only gives o(X)."
+      },
+      "source": "https://eggtea.org/math-collab/library/P003/insights/I386c6ccd3247489b9e63095961316a1f",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-cell-transfer",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let F : ℕ → ℕ → ℝ := fun t X => (cnt X (fun i => R (i + 1) t) : ℝ); let L : ℕ → ℕ := fun X => Nat.ceil (Real.exp (Real.rpow (Real.log X) (1 / 9))); let K : ℕ → ℕ := fun X => Nat.floor ((2 * (X : ℝ)) / Real.rpow (Real.log X) (1 / 10)) / L X; let hi : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∃ i : ℕ, i < l ∧ R (X + 1 + j * l + i) t); let lo : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∀ i : ℕ, i < l → R (X + 1 + j * l + i) t); let bad : ℕ → ℕ → ℕ → ℕ → ℕ := fun X l k h => cnt ((k - 1) * l) (fun j => ¬ ∀ i : ℕ, i < 2 * l → Tn h (X + 1 + j + i) = Tn h (X + 1 + j)); (∀ t : ℕ, 0 < t → ∀ ε : ℝ, 0 < ε → ∃ A : ℕ, ∀ X : ℕ, A ≤ X → 0 < X ∧ 0 < L X ∧ 0 < K X ∧ K X * L X ≤ X ∧ ∃ h : ℕ, t * 2 ^ h ≤ X ∧ (L X : ℝ) + bad X (L X) (K X) h ≤ ε * (K X : ℝ) * L X) → (∀ t : ℕ, 0 < t → ∀ ε : ℝ, 0 < ε → ∃ A : ℕ, ∀ X : ℕ, A ≤ X → ∃ u v : ℝ, ∀ y : ℕ, y ≤ 2 * X → |F t y - (u * y + v)| ≤ ε * (K X : ℝ) * L X) → ∀ t : ℕ, 0 < t → ∀ ε : ℝ, 0 < ε → ∃ A : ℕ, ∀ X : ℕ, A ≤ X → 0 < X ∧ 0 < L X ∧ 0 < K X ∧ F t (2 * X) / (2 * (X : ℝ)) - ε ≤ (lo t X (L X) (K X) : ℝ) / K X ∧ (hi t X (L X) (K X) : ℝ) / K X ≤ F t (2 * X) / (2 * (X : ℝ)) + ε)",
+      "plain_statement": {
+        "zh": "【难度：困难】快捷 T 对偶数减半，对奇数 n 取 (3n+1)/2。令 z=ln X，L=⌈exp(z^(1/9))⌉，K=⌊⌊2X/z^(1/10)⌋/L⌋，M=KL。在 (X,X+M] 的 K 个等长格中，D,U 分别为全部起点、至少一个起点最终访问 t 的格数，含 0 步。P 为 [1,2X] 的访问比例。假设每个固定正整数 t 在充分大的整数 X 上有 0<M≤X，有自然数 h 使 t·2^h≤X，前 K−1 格内从 n 起连续 2L 个起点在 h 步后终点不全相同的 n 的个数加 L 为 o(M)，且访问 t 的前缀计数在 [0,2X] 上有统一误差 o(M) 的仿射拟合。证明对每个正整数 t 和 ε>0，最终 X,L,K>0 且 P−ε≤D/K，U/K≤P+ε。",
+        "en": "[Difficulty: hard] T(n)=n/2 if even, (3n+1)/2 if odd. z=ln X,L=⌈exp(z^(1/9))⌉,K=⌊⌊2X/z^(1/10)⌋/L⌋,M=KL. For each t≥1 assume eventually 0<M≤X and some h with t·2^h≤X, L+B=o(M). B counts n in (X,X+M−L] where n through n+2L−1 do not all merge by h. Assume prefix counts to t fit a line on [0,2X] within o(M). Prove all-hit and any-hit rates of K equal cells in (X,X+M] match the visit rate to t in [1,2X] up to o(1)."
+      },
+      "brief": {
+        "zh": "按 P003 分格稿，只证明两项估计推出比较式。访问可在 0 步，失败锚点指从该整数起连续 2L 个起点迭代 h 步后终点不全同。以 ε/4 分别调用整段合流和仿射拟合，取两阈值的最大值。混合格计数题给 (U−D)/K≤ε/4。格内命中计数题把点平均夹在 D/K 与 U/K 之间，斜率比较题把点平均到 P 的误差限为 3ε/4。合并得两界。后续短窗推密度和奇入口遗漏题需要代入两项估计后的比较结论，单有此条件题仍不够。",
+        "en": "Use the P003 sampling argument. Visits include time zero. Failure means the 2L starts from the anchor disagree at h. Use ε/4 in both estimates beyond both thresholds. Charging mixed cells bounds the gap of the two fractions by ε/4. Cell counts bracket the point average between them. The slope lemma puts it within 3ε/4 of the prefix fraction. For the density and gate applications first supply both estimates. This implication alone is insufficient."
+      },
+      "source": "https://eggtea.org/math-collab/library/P003/insights/Id4498dc857724ff1a7ae589aac2e0be5",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-basin-charge",
+        "L-collatz-basin-cell-count",
+        "L-collatz-basin-affine-step"
+      ],
+      "assumptions": [
+        "L-collatz-basin-anchor",
+        "L-collatz-basin-affine-fit"
+      ],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-cells-to-dense",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let F : ℕ → ℕ → ℝ := fun t X => (cnt X (fun i => R (i + 1) t) : ℝ); let L : ℕ → ℕ := fun X => Nat.ceil (Real.exp (Real.rpow (Real.log X) (1 / 9))); let K : ℕ → ℕ := fun X => Nat.floor ((2 * (X : ℝ)) / Real.rpow (Real.log X) (1 / 10)) / L X; let hi : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∃ i : ℕ, i < l ∧ R (X + 1 + j * l + i) t); let lo : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∀ i : ℕ, i < l → R (X + 1 + j * l + i) t); (∀ t : ℕ, 0 < t → ∀ ε : ℝ, 0 < ε → ∃ A : ℕ, ∀ X : ℕ, A ≤ X → 0 < X ∧ 0 < L X ∧ 0 < K X ∧ F t (2 * X) / (2 * (X : ℝ)) - ε ≤ (lo t X (L X) (K X) : ℝ) / K X ∧ (hi t X (L X) (K X) : ℝ) / K X ≤ F t (2 * X) / (2 * (X : ℝ)) + ε) → (∀ ε : ℝ, 0 < ε → ∀ A : ℕ, ∃ X : ℕ, A ≤ X ∧ 0 < X ∧ 0 < K X ∧ (1 - ε) * (K X : ℝ) ≤ hi 1 X (L X) (K X)) → ∀ ε : ℝ, 0 < ε → ∀ A : ℕ, ∃ X H : ℕ, A ≤ X ∧ 0 < X ∧ (1 - ε) * X ≤ (cnt X (fun i => ∃ k : ℕ, k ≤ H ∧ Tn k (i + 1) = 1) : ℝ))",
+      "plain_statement": {
+        "zh": "【难度：中等】快捷 T 对偶数减半，对奇数 n 取 (3n+1)/2，访问含 0 步。令 z=ln X，L=⌈exp(z^(1/9))⌉，K=⌊⌊2X/z^(1/10)⌋/L⌋。对每个固定正目标 t，假设充分大整数 X 上 L,K>0，且 (X,X+KL] 的 K 个等长格中，全部起点访问 t 和至少一个起点访问 t 的两种格子占比，与 [1,2X] 中访问 t 的起点比例之差都趋于 0。再假设对每个 ε>0，有任意大正整数 X，K>0，至少 (1−ε)K 格含访问 1 的起点。证明每个 ε>0 下有任意大正整数 Y 及相应自然数 H，使 [1,Y] 内至少 (1−ε)Y 个起点在 H 步以内到达 1。",
+        "en": "[Difficulty: medium] T(n)=n/2 if even, (3n+1)/2 if odd. z=ln X,L=⌈exp(z^(1/9))⌉,K=⌊⌊2X/z^(1/10)⌋/L⌋. Count time zero. Assume K>0 eventually. For each t≥1 assume all-hit and any-hit fractions of K equal cells in (X,X+KL] differ by o(1) from the visit fraction to t in [1,2X]. If the any-hit fraction for 1 tends to 1 along some X→∞, prove (1−o(1))Y starts in [1,Y] reach 1 by a common H(Y) along some Y→∞."
+      },
+      "brief": {
+        "zh": "先把整段合流与前缀拟合两项估计都代入短窗比较题，得到不再带这两项前提的比较式。本题直接假设该比较式，还假设开放的命中格供给。访问含 0 步。固定 t=1，用 ε/2 确定比较阈值，再以同样的 ε/2 取供给高度 X，要求它同时达到该阈值和指定下限。含命中者格数的上界使前缀命中比例至少为 1−ε。取 Y=2X，借有限前缀期限题得到 H。这个蕴含只提供逐点收敛判据的密度前提，尚需固定目标正下密度才能继续。",
+        "en": "First supply both block fusion and affine fit to the grid comparison lemma. The premise here is the resulting comparison itself, plus the open cell supply. Count time zero. For t=1 set the comparison threshold at ε/2, then use supply with ε/2 beyond that threshold and the requested cutoff. The any-hit upper bound forces prefix coverage ≥1−ε. Take Y=2X and use the finite prefix deadline lemma. Universal convergence also needs fixed target lower density."
+      },
+      "source": "https://eggtea.org/math-collab/library/P003/insights/Id4498dc857724ff1a7ae589aac2e0be5",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-basin-finite-prefix"
+      ],
+      "assumptions": [
+        "interface:basin-comparison",
+        "interface:basin-cell-supply"
+      ],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-gate-family",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let g : ℕ → ℕ := fun i => (4 ^ (3 * i + 2) - 1) / 3; Function.Injective g ∧ ∀ i : ℕ, 1 < g i ∧ g i % 2 = 1 ∧ g i % 3 ≠ 0 ∧ R (g i) 1 ∧ ∀ s : ℕ, 1 < s → s % 2 = 1 → R (g i) s → s = g i)",
+      "plain_statement": {
+        "zh": "【难度：中等】对每个自然数 i≥0，令 gᵢ=(4^(3i+2)−1)/3。快捷 Collatz 映射 T 将偶数除以 2，将奇数 n 送至 (3n+1)/2。访问指经某个有限次数的 T 迭代到达，含 0 步。证明 i 不同时 gᵢ 也不同，每个 gᵢ 都是大于 1 且不被 3 整除的奇数，并且都访问 1。还要证明对任意大于 1 的奇数 s，若 gᵢ 访问 s，则 s=gᵢ。",
+        "en": "[Difficulty: medium] For each natural i≥0 put gᵢ=(4^(3i+2)−1)/3. The shortcut Collatz map T halves evens and sends odd n to (3n+1)/2. Visits allow any finite time including zero. Prove distinct indices have distinct values, each gᵢ is odd, greater than 1 and prime to 3, and each visits 1. For every odd s>1 prove that if gᵢ visits s then s=gᵢ."
+      },
+      "brief": {
+        "zh": "这是 P003 分格稿中奇入口族的一条子列。先从 4 的幂公式证明 3gᵢ+1=4^(3i+2)，再推得 g₀=5、gᵢ₊₁=64gᵢ+21。用递推说明严格递增、奇性及模 3 余 2。轨道第一步是 2^(6i+3)，以后反复减半直到 1，再在 1 与 2 之间循环。将 0 步与正步分开即可排除其他大于 1 的奇目标。入口选择题用互不访问，遗漏比例题还用每个候选都满足正下密度定理的条件。这里只构造候选，尚未估计任何前驱比例。",
+        "en": "Take this subsequence from the P003 sampling note. Derive 3gᵢ+1=4^(3i+2), then g₀=5 and gᵢ₊₁=64gᵢ+21. Prove strict growth, oddness and residue 2 modulo 3. The first step gives 2^(6i+3), then halvings lead to the cycle 1,2. Separate time zero from positive times to exclude any other odd s>1. Gate selection uses incomparability. The missed fraction bound also needs eligibility for positive predecessor density. This construction gives no density estimate."
+      },
+      "source": "https://eggtea.org/math-collab/library/P003/insights/Id4498dc857724ff1a7ae589aac2e0be5",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-gate-choice",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let g : ℕ → ℕ := fun i => (4 ^ (3 * i + 2) - 1) / 3; ∀ k : ℕ, ∀ S : Finset ℕ, S.card ≤ k → (∀ s ∈ S, 1 < s ∧ s % 2 = 1) → ∃ i : ℕ, i ≤ k ∧ ∀ x : ℕ, R x (g i) → R x 1 ∧ ∀ s ∈ S, ¬ R x s)",
+      "plain_statement": {
+        "zh": "【难度：中等】快捷 Collatz 映射 T 将偶数除以 2，将奇数 n 送至 (3n+1)/2。若某个有限次迭代值等于目标，就称为访问，允许第 0 步。令 gᵢ=(4^(3i+2)−1)/3。对任意自然数 k 和任意由至多 k 个大于 1 的奇数组成的集合 S，证明存在 0≤i≤k，使每个访问 gᵢ 的自然数起点 x 都能到达 1，且从不访问 S 中的任何元素。允许 S 为空，不假定它的元素能到达 1。",
+        "en": "[Difficulty: medium] T halves evens and sends odd n to (3n+1)/2. Visits include time zero. Let gᵢ=(4^(3i+2)−1)/3. For any natural k and any set S of at most k odd integers greater than 1, prove there exists an index 0≤i≤k such that every natural start x visiting gᵢ reaches 1 and never visits any member of S. S may be empty and its elements need not reach 1."
+      },
+      "brief": {
+        "zh": "先用奇入口族题和访问次序题，证明每个 s∈S 至多访问一个候选 gᵢ。若有两个不同的候选，先被访问者的轨道上就出现另一个大于 1 的奇数。用抽屉原理在前 k+1 个候选中取出没有任何 s 能访问的一项。若某起点兼访它和 s，先访 s 直接矛盾，先访候选则必有 s=gᵢ，这也算 s 在 0 步访问候选。拼接候选到 1 的轨道即可。奇入口遗漏题再用这个候选的前驱密度估计避开 S 的格子占比，本题本身还没有给出数量下界。",
+        "en": "Use the gate family and visit order lemmas. Each s in S visits at most one candidate since a first candidate cannot visit a different odd integer above 1. By pigeonhole some gᵢ among the first k+1 is visited by no s. For a common visitor, seeing s first is impossible. Seeing gᵢ first forces s=gᵢ, a visit at time zero. Append the path from gᵢ to 1. The gate obstruction uses this omitted candidate. No lower bound on cell counts follows yet."
+      },
+      "source": "https://eggtea.org/math-collab/library/P003/insights/Id4498dc857724ff1a7ae589aac2e0be5",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-basin-time-order",
+        "L-collatz-basin-gate-family"
+      ],
+      "assumptions": [],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-basin-gate-gap",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let R : ℕ → ℕ → Prop := fun x t => ∃ k : ℕ, Tn k x = t; let cnt : ℕ → (ℕ → Prop) → ℕ := fun n p => (@Finset.filter ℕ p (fun i => Classical.propDecidable (p i)) (Finset.range n)).card; let F : ℕ → ℕ → ℝ := fun t X => (cnt X (fun i => R (i + 1) t) : ℝ); let L : ℕ → ℕ := fun X => Nat.ceil (Real.exp (Real.rpow (Real.log X) (1 / 9))); let K : ℕ → ℕ := fun X => Nat.floor ((2 * (X : ℝ)) / Real.rpow (Real.log X) (1 / 10)) / L X; let hi : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∃ i : ℕ, i < l ∧ R (X + 1 + j * l + i) t); let lo : ℕ → ℕ → ℕ → ℕ → ℕ := fun t X l k => cnt k (fun j => ∀ i : ℕ, i < l → R (X + 1 + j * l + i) t); (∀ t : ℕ, 0 < t → t % 2 = 1 → t % 3 ≠ 0 → ∃ c : ℝ, 0 < c ∧ ∃ A : ℕ, ∀ X : ℕ, A ≤ X → c * X ≤ F t X) → (∀ t : ℕ, 0 < t → ∀ ε : ℝ, 0 < ε → ∃ A : ℕ, ∀ X : ℕ, A ≤ X → 0 < X ∧ 0 < L X ∧ 0 < K X ∧ F t (2 * X) / (2 * (X : ℝ)) - ε ≤ (lo t X (L X) (K X) : ℝ) / K X ∧ (hi t X (L X) (K X) : ℝ) / K X ≤ F t (2 * X) / (2 * (X : ℝ)) + ε) → ∀ k : ℕ, ∃ δ : ℝ, 0 < δ ∧ ∃ A : ℕ, ∀ X : ℕ, A ≤ X → 0 < K X ∧ (∀ S : Finset ℕ, S.card ≤ k → (∀ s ∈ S, 1 < s ∧ s % 2 = 1) → δ * (K X : ℝ) ≤ (cnt (K X) (fun j => ∀ i : ℕ, i < L X → R (X + 1 + j * L X + i) 1 ∧ ∀ s ∈ S, ¬ R (X + 1 + j * L X + i) s) : ℝ)))",
+      "plain_statement": {
+        "zh": "【难度：困难】快捷 T 对偶数减半，对奇数 n 取 (3n+1)/2，访问含 0 步。令 z=ln X，L=⌈exp(z^(1/9))⌉，K=⌊⌊2X/z^(1/10)⌋/L⌋。假设每个与 6 互素的正目标都有正下前驱密度。又假设每个固定正目标 t 在充分大整数 X 上有 L,K>0，且 (X,X+KL] 的 K 个等长格中全部起点访问 t 和至少一个起点访问 t 的两种格子占比，与 [1,2X] 中访问 t 的起点比例之差都趋于 0。证明每个固定自然数 k 都有 δ>0，使所有充分大 X 上 K>0，任取至多 k 个大于 1 的奇数作入口，至少 δK 格内每个起点都到 1 且从不访问任何所选入口。入口可随 X 改选。",
+        "en": "[Difficulty: hard] T(n)=n/2 if even, (3n+1)/2 if odd. z=ln X,L=⌈exp(z^(1/9))⌉,K=⌊⌊2X/z^(1/10)⌋/L⌋. Assume positive lower predecessor density if gcd(t,6)=1. For t≥1 assume K>0 eventually and all-hit and any-hit fractions of K equal cells in (X,X+KL] match the visit rate to t in [1,2X] up to o(1). For k≥0 prove some δ>0 works for all large X and any ≤k odd gates >1. In ≥δK cells all starts reach 1 avoiding them."
+      },
+      "brief": {
+        "zh": "前提是把整段合流和仿射拟合两项估计代入短窗比较题后得到的比较式，另加固定目标正下密度。访问含 0 步。按奇入口族题取前 k+1 个候选，令 δ 为这 k+1 个正下密度常数中最小值的一半。以误差 δ 同时取这 k+1 个候选的比较与密度阈值的最大值。此后任给高度和入口集合，再用入口选择题挑出遗漏候选，其全中格比例至少为 δ。无需入口自身收敛。由此只能排除用有界个奇入口完成短窗供给的策略，不能排除增长的入口数或偶入口。",
+        "en": "Use the comparison after supplying both block fusion and affine fit, plus fixed target lower density. Visits to t include time zero. Take half the least density constant of the first k+1 gate candidates as δ. Take the largest of their density and comparison thresholds at error δ. Then choose X and the gates. The omitted candidate lemma gives one with all-hit fraction ≥δ. Gates need not converge. This rules out only bounded odd menus for grid supply, leaving growing or even gates."
+      },
+      "source": "https://eggtea.org/math-collab/library/P003/insights/Id4498dc857724ff1a7ae589aac2e0be5",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-basin-gate-choice"
+      ],
+      "assumptions": [
+        "L-collatz-basin-unit-density",
+        "interface:basin-comparison"
+      ],
+      "route": "collatz-basin"
+    },
+    {
+      "id": "L-collatz-escape-parity-step",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; ∀ k u v : ℕ, u % 2 = v % 2 → Nat.ModEq (2 ^ k) (T u) (T v) → Nat.ModEq (2 ^ (k + 1)) u v)",
+      "plain_statement": {
+        "zh": "【难度：简单】在非负整数上定义压缩 Collatz 映射 T。若 n 是偶数，则 T(n)=n/2，若 n 是奇数，则 T(n)=(3n+1)/2。任取非负整数 k、u、v，假设 u 与 v 的奇偶性相同，且 T(u) 与 T(v) 除以 2^k 的余数相同。证明 u 与 v 除以 2^(k+1) 的余数相同。这里 k 可以为 0，两个输入也可以相等。",
+        "en": "[Difficulty: simple] On nonnegative integers let the shortcut Collatz map be T(n)=n/2 for even n and T(n)=(3n+1)/2 for odd n. For any nonnegative integers k,u,v, suppose u,v have the same parity and T(u),T(v) have the same remainder modulo 2^k. Prove u,v have the same remainder modulo 2^(k+1). Allow k=0 and equal inputs."
+      },
+      "brief": {
+        "zh": "从 C01 的奇偶编码论证中抽出一步逆推，可对照旧版 Parity 中由位置集合相等推出同余的证明。先把两个一步像的同余式两侧连同模数同时乘以 2，再按输入的共同奇偶性展开映射。奇分支中先消去两侧的加数 1，再证明 3 与 2^(k+1) 互素，才能约去因子 3。偶分支无需约因子。别漏掉 k=0，此时像模 1 同余不提供信息，结论正由同奇偶的假设保证。完整证明为奇位置编码单射的归纳步骤恢复一位模信息。",
+        "en": "Extract one reverse step from the C01 parity argument in the older Parity module. Multiply both sides and the modulus by 2 before splitting on the common parity. On the odd branch subtract 1 on each side and use coprimality of 3 with 2^(k+1) to cancel 3. The even branch needs no cancellation. For k=0 the image congruence modulo 1 gives nothing, so use the parity assumption. This restores one bit in the induction proving injectivity of the odd position code."
+      },
+      "source": "https://github.com/Esythium/collatz-endpoint-lean/blob/d324b48484ce88a3d28863177855c09acd661b55/CollatzEndpoint/Parity.lean",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-escape"
+    },
+    {
+      "id": "L-collatz-escape-parity-code",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let W : ℕ → ℕ → Finset ℕ := fun n x => (Finset.range n).filter (fun i => Tn i x % 2 = 1); ∀ k a : ℕ, Set.InjOn (W k) (Set.Ico a (a + 2 ^ k)))",
+      "plain_statement": {
+        "zh": "【难度：中等】对非负整数 n，压缩 Collatz 映射 T 在偶数时取 n/2，在奇数时取 (3n+1)/2。记 T^0(n)=n。对任意非负整数 k、a，给每个 n 编码为集合 W(k,n)，其中恰好包含那些满足 0≤i<k 且 T^i(n) 为奇数的整数位置 i。证明半开区间 [a,a+2^k) 内两个非负整数若有相同编码就必相等。窗口左端可以任意平移。",
+        "en": "[Difficulty: medium] For nonnegative n let T(n)=n/2 if even and (3n+1)/2 if odd, with T^0(n)=n. For nonnegative integers k,a let W(k,n) consist of exactly the integers i with 0≤i<k and T^i(n) odd. Prove any two nonnegative integers in [a,a+2^k) with equal codes W are equal. The left endpoint need not be a multiple of 2^k."
+      },
+      "brief": {
+        "zh": "参考 C01 的奇偶字论证。先暂时去掉对输入所在窗口的限制，对长度 k 归纳证明同编码的输入模 2^k 同余。长度为 0 时直接用模 1 同余。长度为 k+1 时，先看位置 0 是否属于编码，再把位置 j+1 改写为一步像的位置 j。对两个一步像使用归纳假设，结合奇偶逆推引理恢复原输入的同余。最后用两个输入的距离严格小于 2^k 得到相等。对齐块的逐层计数只需此单射性，无需证明每个位置集合都能在窗口内出现。",
+        "en": "Follow the C01 parity argument. Drop the window and induct on k to get congruence modulo 2^k for equal codes. Start with modulus 1. At length k+1 read membership of position 0 and shift position j+1 to j for each image. Apply induction to the images and the parity step to recover the seed congruence. The distance is strictly below 2^k within the window. Aligned block counting needs this injectivity, without a proof that every code occurs."
+      },
+      "source": "https://github.com/Esythium/collatz-endpoint-lean/blob/d324b48484ce88a3d28863177855c09acd661b55/CollatzEndpoint/Parity.lean",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-escape-parity-step"
+      ],
+      "assumptions": [],
+      "route": "collatz-escape"
+    },
+    {
+      "id": "L-collatz-escape-block",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let S : ℕ → ℕ := fun k => ∑ s ∈ Finset.range (k + 1), min (k.choose s) (2 * 3 ^ s); ∀ k q : ℕ, ∀ A : Finset ℕ, (∀ n ∈ A, q * 2 ^ k ≤ n ∧ n < (q + 1) * 2 ^ k) → Set.InjOn (Tn k) (↑A : Set ℕ) → A.card ≤ S k)",
+      "plain_statement": {
+        "zh": "【难度：中等】在非负整数上，偶数 n 经 T 变为 n/2，奇数 n 变为 (3n+1)/2。对任意非负整数 k、q，令 A 为 [q·2^k,(q+1)·2^k) 中任意有限整数集。假设 A 中不同元素经过恰好 k 步所得的值两两不同，零步保持原值。令 C(k,s) 为二项式系数。证明 |A|≤S(k)，其中 S(k) 是 s 从 0 到 k 的各项 min{C(k,s),2·3^s} 之和。",
+        "en": "[Difficulty: medium] On nonnegative integers let T(n)=n/2 for even n and (3n+1)/2 for odd n. For integers k,q≥0 take a finite set A of integers in [q·2^k,(q+1)·2^k). Assume T^k takes distinct values on distinct elements of A, with T^0 the identity. Prove |A|≤S(k), where S(k) sums min{C(k,s),2·3^s} over s=0,…,k and C denotes the binomial coefficient."
+      },
+      "brief": {
+        "zh": "先按前 k 个输入中奇数的个数 s 分层。奇位置编码的单射性让每层最多有 C(k,s) 个元素。回返路线的精确商恒等式给出第 k 步的值除以 3^s 的整数商为 q，因此该层在第 k 步的端点至多有 3^s 种。把这个界放宽至 2·3^s，与前一界逐层取小再求和。旧版 Counting 的原命题要求各深度都单射，这里应检查端点计数仅调用第 k 步的单射性。完成后可将结果用于平移窗口被对齐边界分开的两部分。",
+        "en": "Group by the number s of odd inputs in the first k steps. Injective parity codes give at most C(k,s) points per layer. The return route quotient identity gives floor(T^k(n)/3^s)=q, hence at most 3^s endpoints. Relax to 2·3^s and take the smaller bound before summing. The older Counting module assumes injectivity at all depths. Check that endpoint counting uses only depth k. The result handles both pieces of a translated window."
+      },
+      "source": "https://github.com/Esythium/collatz-endpoint-lean/blob/d324b48484ce88a3d28863177855c09acd661b55/CollatzEndpoint/Counting.lean",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-escape-parity-code",
+        "L-collatz-return-quotient"
+      ],
+      "assumptions": [],
+      "route": "collatz-escape"
+    },
+    {
+      "id": "L-collatz-escape-window",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let S : ℕ → ℕ := fun k => ∑ s ∈ Finset.range (k + 1), min (k.choose s) (2 * 3 ^ s); ∀ k a : ℕ, ∀ A : Finset ℕ, (∀ n ∈ A, a ≤ n ∧ n < a + 2 ^ k) → Set.InjOn (Tn k) (↑A : Set ℕ) → A.card ≤ 2 * S k)",
+      "plain_statement": {
+        "zh": "【难度：简单】设 T 是非负整数上的压缩 Collatz 映射，偶数 n 取 n/2，奇数 n 取 (3n+1)/2，零次迭代为恒等映射。任取非负整数 k、a 及有限整数集 A⊆[a,a+2^k)，假设 T^k 在 A 上单射。用 C(k,s) 表示二项式系数，令 S(k) 为 s 从 0 到 k 的各项 min{C(k,s),2·3^s} 之和。证明 |A|≤2S(k)，其中 a 不要求是 2^k 的倍数。",
+        "en": "[Difficulty: simple] Let T on nonnegative integers send even n to n/2 and odd n to (3n+1)/2, with T^0 the identity. For integers k,a≥0 and any finite integer set A⊆[a,a+2^k), assume T^k is injective on A. Let S(k) sum min{C(k,s),2·3^s} from s=0 through k, with C the binomial coefficient. Prove |A|≤2S(k) even when a is not a multiple of 2^k."
+      },
+      "brief": {
+        "zh": "可沿用 C01 的两块覆盖，半开端点参考旧版 WindowCover。先作整数除法 a=q·2^k+r，其中 0≤r<2^k。把 A 在 (q+1)·2^k 处分成两份，分界点只归入右侧。利用余数范围检查右端不越过下一块，分别将原集合上第 k 步的单射性限制到两个子集，再用对齐块的容量界。若 r=0，右半份为空，证明也应适用。将两份的基数相加便能为有限采样值集提供一致上界，不需要估计两块之间的端点碰撞。",
+        "en": "Use the two blocks of C01 with half-open endpoints as in WindowCover. Write a=q·2^k+r with 0≤r<2^k. Split A at (q+1)·2^k, putting equality on the right. Use the remainder bound to fit the right piece into the next block. Restrict injectivity at depth k to each piece and apply the aligned block bound. The right piece is empty if r=0. Add the counts to bound finite sets of sampled values without estimating collisions across the split."
+      },
+      "source": "https://github.com/Esythium/collatz-endpoint-lean/blob/d324b48484ce88a3d28863177855c09acd661b55/CollatzEndpoint/WindowCover.lean",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-escape-block"
+      ],
+      "assumptions": [],
+      "route": "collatz-escape"
+    },
+    {
+      "id": "L-collatz-escape-sample",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; let S : ℕ → ℕ := fun k => ∑ s ∈ Finset.range (k + 1), min (k.choose s) (2 * 3 ^ s); ∀ x k a : ℕ, ∀ I : Finset ℕ, (∀ i ∈ I, a ≤ Tn i x ∧ Tn i x < a + 2 ^ k) → Set.InjOn (fun i => Tn (i + k) x) (↑I : Set ℕ) → I.card ≤ 2 * S k)",
+      "plain_statement": {
+        "zh": "【难度：中等】对任意非负整数 x、k、a，从 x₀=x 开始，每步把偶数 n 变为 n/2，奇数 n 变为 (3n+1)/2。取有限非负整数时刻集 I，时刻不必连续。假设每个 i∈I 都有 xᵢ∈[a,a+2^k)，且 I 中不同时刻对应的 x_(i+k) 两两不同。证明 |I|≤2S(k)，其中 S(k) 是 s 从 0 到 k 的各项 min{C(k,s),2·3^s} 之和，C 为二项式系数。",
+        "en": "[Difficulty: medium] For integers x,k,a≥0 start at x₀=x, sending even n to n/2 and odd n to (3n+1)/2. Take any finite set I of nonnegative integer times, possibly with gaps. Assume xᵢ∈[a,a+2^k) for every i∈I and the values x_(i+k) for i∈I are pairwise distinct. Prove |I|≤2S(k), where S(k) sums min{C(k,s),2·3^s} over s=0,…,k and C denotes the binomial coefficient."
+      },
+      "brief": {
+        "zh": "这是把 C01 的窗口计数改写成有限时刻判据时需要补证的环节。先由迭代定义对 k 归纳，写出 x_(i+k)=T^k(xᵢ)。复合映射单射给出两件事。若两次采样值相同，后移 k 步的值也相同，所以采样值集的大小等于 |I|。再对任意两个采样值选取原时刻，可得 T^k 在值集上单射。于是平移窗口界适用。临界访问推最终周期的证明将在假设轨道从未重复时调用此界。时刻集可有间隔，无需排除未采样时刻之间的碰撞。",
+        "en": "This finite sampling step needs its own proof when adapting C01. Induct on k for x_(i+k)=T^k(xᵢ). Equal samples would give equal shifted values, so the set of sampled values has size |I|. Choose a time for each of two sampled values to see that T^k is injective on that set. Apply the translated window bound. The implication from critical visits to periodicity uses this when no value repeats. Gaps are allowed and no collision test on unsampled times is needed."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/escape.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-escape-window"
+      ],
+      "assumptions": [],
+      "route": "collatz-escape"
+    },
+    {
+      "id": "L-collatz-escape-entropy-root",
+      "statement": "by\n  classical\n  exact (∃! α : ℝ, 3 / 5 < α ∧ α < 5 / 8 ∧ Real.binEntropy α = α * Real.log 3)",
+      "plain_statement": {
+        "zh": "【难度：中等】对实数 0<p<1，令 H(p)=−p ln p−(1−p)ln(1−p)，所有对数都取自然对数。考虑二元熵曲线 H(p) 与直线 p ln 3 的交点。证明恰有一个实数 α 同时满足 3/5<α<5/8 和 H(α)=α ln 3。这里的开区间两端都不包含在内，唯一性只在指定区间中要求，也不要求给出交点的十进制近似。",
+        "en": "[Difficulty: medium] For real 0<p<1 define H(p)=−p ln p−(1−p)ln(1−p) with natural logarithms. Consider the intersections of the binary entropy curve H(p) with the line p ln 3. Prove there is exactly one real α with 3/5<α<5/8 and H(α)=α ln 3. Both endpoints are excluded. Uniqueness is required only on this interval and no decimal approximation is requested."
+      },
+      "brief": {
+        "zh": "可参考 C01 与旧版 Entropy 的熵差函数，先考察 F(p)=H(p)−p ln 3。对两个端点分别乘去系数中的分母再取指数，用 5^5>4·3^6 与 2^24<5^5·3^8 确定左正右负。先由连续性得到内点零点，再用斜率 ln((1−p)/p)−ln 3 在区间上为负证明唯一性。临界访问推最终周期时，需要用存在性实例化对所有熵根的假设，避免前提空真。唯一性使截断估计可以沿用原稿同一个精确指数。",
+        "en": "Use F(p)=H(p)−p ln 3 as in C01 and the older Entropy module. Clear denominators at each endpoint and exponentiate. Compare 5^5>4·3^6 and 2^24<5^5·3^8 for opposite signs, positive on the left. Continuity gives an interior zero. The slope ln((1−p)/p)−ln 3 is negative there. Existence prevents a vacuous hypothesis over all roots in the visits implication. Uniqueness identifies the exact exponent used in the cutoff estimate."
+      },
+      "source": "https://github.com/Esythium/collatz-endpoint-lean/blob/d324b48484ce88a3d28863177855c09acd661b55/CollatzEndpoint/Entropy.lean",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-escape"
+    },
+    {
+      "id": "L-collatz-escape-stirling",
+      "statement": "by\n  classical\n  exact (∀ k t : ℕ, 0 < t → t < k → let p : ℝ := (t : ℝ) / k; 11 / 20 ≤ p → p ≤ 5 / 8 → Real.log (k.choose t : ℝ) ≤ Real.log 2 - Real.log k / 2 + (k : ℝ) * Real.binEntropy p)",
+      "plain_statement": {
+        "zh": "【难度：困难】任取满足 0<t<k 的整数 k、t，把 p=t/k 视为实数比值。假设 11/20≤p≤5/8，包括两个端点。记 C(k,t) 为从 k 个位置选择 t 个位置的二项式系数，H(p)=−p ln p−(1−p)ln(1−p)，其中 ln 为自然对数。证明对每一组满足上述条件的参数都有 ln C(k,t)≤ln 2−(ln k)/2+k H(p)。",
+        "en": "[Difficulty: hard] Take integers k,t with 0<t<k and let p=t/k be the real ratio. Assume 11/20≤p≤5/8, including both endpoints. Write C(k,t) for the number of ways to choose t positions from k, and H(p)=−p ln p−(1−p)ln(1−p) with natural logarithms. Prove ln C(k,t)≤ln 2−(ln k)/2+k H(p) for every such pair."
+      },
+      "brief": {
+        "zh": "参考旧版 LayerEstimate 的阶乘修正法。先对正整数 n 设 R(n)=ln(n!)−(n+1/2)ln n+n，用 Stirling 全局下界和归一化序列的单调性证明 ln 2≤R(n)≤1。对 k、t、k−t 三项展开后，扣去 kH(p)−(ln k)/2，剩余量至多为 1−2 ln 2−ln(p(1−p))/2。利用 p(1−p)≥1/5 和 e√5<8 收尾。平衡截断要用保留下来的负对数项，只有熵的指数主项无法给出所需因子。",
+        "en": "Use the factorial correction in the older LayerEstimate module. For n≥1 put R(n)=ln(n!)−(n+1/2)ln n+n. The global Stirling lower bound and monotonicity of the normalized sequence give ln 2≤R(n)≤1. Expand at k,t,k−t and subtract kH(p)−(ln k)/2. The remainder is at most 1−2 ln 2−ln(p(1−p))/2. Use p(1−p)≥1/5 and e√5<8. The balanced cutoff needs the negative logarithmic term, which the leading entropy exponent alone loses."
+      },
+      "source": "https://github.com/Esythium/collatz-endpoint-lean/blob/d324b48484ce88a3d28863177855c09acd661b55/CollatzEndpoint/LayerEstimate.lean",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-escape"
+    },
+    {
+      "id": "L-collatz-escape-tail",
+      "statement": "by\n  classical\n  exact (∀ k t : ℕ, 11 * k ≤ 20 * t → t ≤ k → (∑ i ∈ Finset.range (k + 1 - t), (k.choose (t + i) : ℝ)) ≤ (11 / 2 : ℝ) * (k.choose t : ℝ))",
+      "plain_statement": {
+        "zh": "【难度：中等】用 C(k,j) 表示从 k 个位置中选取 j 个位置的二项式系数。任取非负整数 k、t，要求 11k≤20t 且 t≤k。把第 k 行二项式系数中下标从 t 到 k 的各项全部相加，包括首项 C(k,t) 和末项 C(k,k)。证明所得的和至多为 (11/2)·C(k,t)。当 t=k 时只计一次该项，也允许 k=t=0。",
+        "en": "[Difficulty: medium] Write C(k,j) for the binomial coefficient counting choices of j positions from k. For nonnegative integers k,t with 11k≤20t and t≤k, sum the terms of row k from index t through k, including C(k,t) and C(k,k). Prove the sum is at most (11/2)·C(k,t). If t=k there is only one term. The case k=t=0 is included."
+      },
+      "brief": {
+        "zh": "参考 C01 的二项尾估计，先对 t≤j<k 写下 (j+1)C(k,j+1)=(k−j)C(k,j)。利用 j≥t，把 11k≤20t 放宽为 11k≤20j，推出 11(k−j)≤9(j+1)，可直接交叉相乘控制后一项，不必除以二项式系数。以 9/11 为公比求有限几何和，或对剩余项数归纳。注意 k=t=0 的和为 1，此时没有相邻项可以比较。层和估计将在截断点及其右侧调用这个界，起始项必须保留在尾和内。",
+        "en": "Start with (j+1)C(k,j+1)=(k−j)C(k,j) for t≤j<k as in the C01 tail estimate. From 11k≤20t≤20j obtain 11(k−j)≤9(j+1). Cross multiply to control the next term without dividing by a binomial coefficient. Sum the geometric bound with ratio 9/11 or induct on the remaining length. At k=t=0 the sum is 1 and there are no neighbors to compare. The layer estimate uses this bound starting at the cutoff, including that term."
+      },
+      "source": "https://github.com/Esythium/collatz-endpoint-lean/blob/d324b48484ce88a3d28863177855c09acd661b55/CollatzEndpoint/LayerEstimate.lean",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-escape"
+    },
+    {
+      "id": "L-collatz-escape-cutoff",
+      "statement": "by\n  classical\n  exact (∀ α : ℝ, (3 / 5 < α ∧ α < 5 / 8 ∧ Real.binEntropy α = α * Real.log 3) → let β : ℝ := α * Real.log 3 / Real.log 2; let γ : ℝ := Real.log 3 / (2 * (Real.log 3 - (Real.log (1 - α) - Real.log α))); ∀ k : ℕ, 64 ≤ k → let W : ℝ := (2 : ℝ) ^ (β * (k : ℝ)) * (k : ℝ) ^ (-γ); ∃ t : ℕ, 11 * k ≤ 20 * t ∧ t ≤ k ∧ (3 : ℝ) ^ t ≤ W ∧ (k.choose t : ℝ) ≤ (10 / 3 : ℝ) * W)",
+      "plain_statement": {
+        "zh": "【难度：困难】取任意实数 3/5<α<5/8 满足 −α ln α−(1−α)ln(1−α)=α ln 3。令 β=α ln 3/ln 2，D=ln 3−ln(1−α)+ln α，γ=ln 3/(2D)。对每个整数 k≥64，记 W=2^(βk)·k^(−γ)。证明存在同一个非负整数 t 满足 11k≤20t、t≤k、3^t≤W 及 C(k,t)≤10W/3，其中 C 为二项式系数，ln 为自然对数。",
+        "en": "[Difficulty: hard] Take any real 3/5<α<5/8 with −α ln α−(1−α)ln(1−α)=α ln 3. Put β=α ln 3/ln 2, D=ln 3−ln(1−α)+ln α and γ=ln 3/(2D). For each integer k≥64 set W=2^(βk)·k^(−γ). Prove there is a nonnegative integer t satisfying all four bounds 11k≤20t, t≤k, 3^t≤W and C(k,t)≤10W/3. Here C denotes binomial coefficients and ln the natural logarithm."
+      },
+      "brief": {
+        "zh": "沿用 C01 的平衡截断。令 d=ln k/(2D)，取 t=⌊αk−d⌋。先用 D>2 ln 2 及 (ln k)/k 在 k≥64 时递减，把 t/k 限在 11/20 与 5/8 之间，便可套用对数形式的 Stirling 界。估计 3^t 时用取整上界。估计二项式系数时在 α 处取熵的切线，斜率 h=ln((1−α)/α) 为负，须用 t>αk−d−1，取整损失为 e^(−h)<5/3。层和的两段要用同一个 t 才能拼合。",
+        "en": "Use the C01 split d=ln k/(2D), t=⌊αk−d⌋. First use D>2 ln 2 and decreasing (ln k)/k for k≥64 to place t/k between 11/20 and 5/8 for the logarithmic Stirling bound. Use the upper bound on the floor for 3^t. For the binomial coefficient use the entropy tangent at α. Its slope h=ln((1−α)/α) is negative, so use t>αk−d−1. Rounding costs e^(−h)<5/3. Both parts of the layer sum need the same cutoff."
+      },
+      "source": "https://github.com/Esythium/collatz-endpoint-lean/blob/d324b48484ce88a3d28863177855c09acd661b55/CollatzEndpoint/LayerEstimate.lean",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-escape-stirling"
+      ],
+      "assumptions": [],
+      "route": "collatz-escape"
+    },
+    {
+      "id": "L-collatz-escape-large-layers",
+      "statement": "by\n  classical\n  exact (let S : ℕ → ℕ := fun k => ∑ s ∈ Finset.range (k + 1), min (k.choose s) (2 * 3 ^ s); ∀ α : ℝ, (3 / 5 < α ∧ α < 5 / 8 ∧ Real.binEntropy α = α * Real.log 3) → let β : ℝ := α * Real.log 3 / Real.log 2; let γ : ℝ := Real.log 3 / (2 * (Real.log 3 - (Real.log (1 - α) - Real.log α))); ∀ k : ℕ, 64 ≤ k → (S k : ℝ) ≤ 20 * (2 : ℝ) ^ (β * (k : ℝ)) * (k : ℝ) ^ (-γ))",
+      "plain_statement": {
+        "zh": "【难度：中等】对任意实数 3/5<α<5/8 满足 −α ln α−(1−α)ln(1−α)=α ln 3，取 β=α ln 3/ln 2 及 γ=ln 3/[2(ln 3−ln(1−α)+ln α)]，其中 ln 为自然对数。用 C(k,s) 表示二项式系数，令 S(k) 为 s 从 0 到 k 的各项 min{C(k,s),2·3^s} 之和。证明每个整数 k≥64 都满足 S(k)≤20·2^(βk)·k^(−γ)。",
+        "en": "[Difficulty: medium] For any real 3/5<α<5/8 with −α ln α−(1−α)ln(1−α)=α ln 3, set β=α ln 3/ln 2 and γ=ln 3/[2(ln 3−ln(1−α)+ln α)] using natural logarithms. Let S(k) sum min{C(k,s),2·3^s} for s=0,…,k, with C the binomial coefficient. Prove S(k)≤20·2^(βk)·k^(−γ) for every integer k≥64."
+      },
+      "brief": {
+        "zh": "先按平衡截断引理选取 t，记 W=2^(βk)·k^(−γ)。对 s<t 的每一项取上界 2·3^s，几何和为 3^t−1，至多为 W。对 s≥t 的每一项取二项式系数上界，再用二项尾和引理与 C(k,t)≤10W/3，得到至多 55W/3。两段相加只需 1+55/3<20。旧版 LayerEstimate 对大尺度采用此常数。临界访问推最终周期时还要计入平移窗口的两块，常数变为 40。此题不涉及 k<64。",
+        "en": "Take t from the balanced cutoff and write W=2^(βk)·k^(−γ). For s<t sum 2·3^s to get 3^t−1≤W. For s≥t bound by binomial coefficients. The binomial tail lemma and C(k,t)≤10W/3 give at most 55W/3. Add using 1+55/3<20, the large-scale constant from the older LayerEstimate module. The implication from visits to periodicity pays for two blocks in a translated window, giving 40. The case k<64 is outside the claim."
+      },
+      "source": "https://github.com/Esythium/collatz-endpoint-lean/blob/d324b48484ce88a3d28863177855c09acd661b55/CollatzEndpoint/LayerEstimate.lean",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-escape-cutoff",
+        "L-collatz-escape-tail"
+      ],
+      "assumptions": [],
+      "route": "collatz-escape"
+    },
+    {
+      "id": "L-collatz-escape-power-visits",
+      "statement": "by\n  classical\n  exact (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∀ β : ℝ, 0 < β → ∀ x : ℕ, x ≥ 1 → (∃ C : ℝ, 0 < C ∧ ∀ i : ℕ, 1 ≤ i → (Nat.cast (Tn i x) : ℝ) ^ β ≤ C * (i : ℝ)) → ∃ c : ℝ, 0 < c ∧ ∀ K : ℕ, ∃ k a : ℕ, ∃ I : Finset ℕ, K ≤ k ∧ (∀ i ∈ I, a ≤ Tn i x ∧ Tn i x < a + 2 ^ k) ∧ c * (2 : ℝ) ^ (β * (k : ℝ)) ≤ (I.card : ℝ))",
+      "plain_statement": {
+        "zh": "【难度：中等】任取实数 β>0 与正整数 x。从 x₀=x 开始，偶数 n 下一步取 n/2，奇数 n 取 (3n+1)/2。假设存在实数 C>0，使每个整数 i≥1 都满足 (xᵢ)^β≤Ci。证明存在实数 c>0，使对任意整数 K≥0，都有非负整数 k≥K、a 及有限非负整数时刻集 I，满足 |I|≥c·2^(βk) 且每个 i∈I 都有 xᵢ∈[a,a+2^k)。不同时刻允许取相同值。",
+        "en": "[Difficulty: medium] Fix any real β>0 and positive integer x. From x₀=x send even n to n/2 and odd n to (3n+1)/2. Suppose some real C>0 gives (xᵢ)^β≤Ci for all integers i≥1. Prove some real c>0 works for every integer K≥0, with integers k≥K and a≥0 and a finite set I of nonnegative integer times such that |I|≥c·2^(βk) and xᵢ∈[a,a+2^k) for each i∈I. Values may repeat."
+      },
+      "brief": {
+        "zh": "这是逃逸导读中把临界幂增长条件换成窗口访问次数的充分条件。先固定 c=1/(2C)，再对给定 K 取 k≥K，使 2^(βk)/C≥2。取从 1 到 ⌊2^(βk)/C⌋ 的全部整数时刻，向下取整至少保留原数的一半。用轨道正性和正实幂在正数上的单调性把对应值放进 [1,1+2^k)，注意值恰为 2^k 也在窗口内。取熵根对应的 β 时，可将此结论用于该起点的临界访问论证。题设没有给出对所有起点的增长控制。",
+        "en": "This sufficient condition in the escape guide converts a power bound into window visits. Fix c=1/(2C) first. For each K take k≥K with 2^(βk)/C≥2. Use all times from 1 through ⌊2^(βk)/C⌋. The floor retains at least half. Positivity of the orbit and monotonicity of positive powers place the samples in [1,1+2^k), including 2^k. At the entropy exponent this supplies critical visits for that seed. The premise provides no growth bound for all seeds."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/escape.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "collatz-escape"
+    },
+    {
+      "id": "L-collatz-escape-visits-to-ep",
+      "statement": "by\n  classical\n  exact ((let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∀ α : ℝ, (3 / 5 < α ∧ α < 5 / 8 ∧ Real.binEntropy α = α * Real.log 3) → let β : ℝ := α * Real.log 3 / Real.log 2; ∀ x : ℕ, x ≥ 1 → ∃ c : ℝ, 0 < c ∧ ∀ K : ℕ, ∃ k a : ℕ, ∃ I : Finset ℕ, K ≤ k ∧ (∀ i ∈ I, a ≤ Tn i x ∧ Tn i x < a + 2 ^ k) ∧ c * (2 : ℝ) ^ (β * (k : ℝ)) ≤ (I.card : ℝ)) → (let T : ℕ → ℕ := fun x => if x % 2 = 0 then x / 2 else (3 * x + 1) / 2; let Tn : ℕ → ℕ → ℕ := fun k x => Nat.rec (motive := fun _ => ℕ) x (fun _ y => T y) k; ∀ x : ℕ, x ≥ 1 → ∃ i j : ℕ, i < j ∧ Tn i x = Tn j x))",
+      "plain_statement": {
+        "zh": "【难度：中等】从正整数 x₀ 出发，偶数 n 下一步取 n/2，奇数 n 取 (3n+1)/2。对满足 −α ln α−(1−α)ln(1−α)=α ln 3 的实数 3/5<α<5/8，记 β=α ln 3/ln 2。假设对每个这样的 α 和每个 x₀，都存在实数 c>0，使对任意整数 K≥0，存在整数 k≥K、a≥0 和有限非负整数时刻集 I，满足 |I|≥c·2^(βk) 且每个 i∈I 都有 xᵢ∈[a,a+2^k)。证明每个正起点都有整数 0≤i<j 满足 xᵢ=xⱼ。",
+        "en": "[Difficulty: medium] From positive integer x₀ send even n to n/2 and odd n to (3n+1)/2. For real 3/5<α<5/8 with −α ln α−(1−α)ln(1−α)=α ln 3 set β=α ln 3/ln 2. Assume for each such α and x₀ some c>0 works for every integer K≥0, giving integers k≥K,a≥0 and a finite set I of integer times i≥0 with |I|≥c·2^(βk) and xᵢ∈[a,a+2^k) for i∈I. Prove each seed has xᵢ=xⱼ for integers 0≤i<j."
+      },
+      "brief": {
+        "zh": "只证明条件蕴含。先由熵根存在性选取 α，再固定起点和对应的 c。若轨道从未重复，采样时刻同时后移 k 步所得值仍互异。合用有限采样界和大尺度层和界，k≥64 时得到 c≤40k^(−γ)，其中 γ=ln 3/[2(ln 3−ln(1−α)+ln α)]>0。这与允许任意大的 k 矛盾。若 c 可以随 k 缩小，论证就失效。访问假设仍未解决，与全部轨道最终周期等价。结论排除逃逸，仍需另证没有非平凡周期才能推出到达 1。",
+        "en": "Prove only the implication. Choose α by entropy root existence, then fix the seed and c. Without a repeat, shifting all sample times by k preserves distinct values. Combine the sample and large layer bounds for k≥64 to get c≤40k^(−γ), where γ=ln 3/[2(ln 3−ln(1−α)+ln α)]>0. This fails for arbitrarily large k unless c can shrink. The visit hypothesis is open and equivalent to universal eventual periodicity. Reaching 1 still requires excluding nontrivial cycles."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/proposals/collatz-recurrence/routes/escape.md",
+      "program": "foundation",
+      "parallel": true,
+      "depends_on": [
+        "L-collatz-escape-entropy-root",
+        "L-collatz-escape-sample",
+        "L-collatz-escape-large-layers"
+      ],
+      "assumptions": [
+        "interface:escape-critical-visits"
+      ],
+      "route": "collatz-escape"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-basin-odd-clock"
+      ],
+      "output": "L-collatz-basin-unit-density",
+      "explanation": {
+        "zh": "拟复用的证明。Mazur 前驱定理 1.1 对普通映射计数 1≤n<X。先移植其证明和所需依赖，再用奇目标换钟题把每个已计起点送入快捷命中集合，最后扩大到闭区间。也可移植 Lau 定理 1.3 的普通步结论，在 cX≥2 后用 cX/2 吸收下整损失。外部形式化记录本身不提供本站证明。要交付对每个固定目标在所有充分大截断上的下界。逐点收敛判据和奇入口遗漏题都用此界，既不需要密度极限，也不能由此宣称到达 1 的比例趋于 1。",
+        "en": "Planned proof inputs. Mazur Theorem 1.1 counts ordinary starts 1≤n<X. Port its proof and dependencies, transfer each visit using the odd target clock lemma, then include X. Alternatively port the ordinary part of Lau Theorem 1.3 and absorb rounding via cX/2 once cX≥2. External checks alone do not supply this proof. Both the convergence criterion and the odd gate obstruction need an eventual bound at every cutoff for each target. No limit or density one follows."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-basin-time-order"
+      ],
+      "output": "L-collatz-basin-disjoint",
+      "explanation": {
+        "zh": "拟复用的证明。先对步数归纳，证明从 1 出发的每项都在集合 {1,2} 中，两者都能到 1。再对两个命中时刻用访问次序题。若同一起点先访问 t 再到 1，直接违反假设。若先到 1 再到 t，刚证的轨道性质也给出矛盾。对下标 0≤i<X 的两个集合按起点 i+1 过滤，证明交集为空后把两项计数合成并集大小，最后转为实数比较。逐点收敛的密度判据用此上界排除一个固定反例。仅证明 t 到不了 1 这一个方向还不足以完成不交论证。",
+        "en": "Planned proof inputs. Induct on time to show the orbit of 1 stays in {1,2}, both reaching 1. Apply the visit order lemma. A visit to t before 1 contradicts the hypothesis directly. The reverse order contradicts the orbit property. Filter indices 0≤i<X by visits from i+1. Prove disjointness, count the union and cast to real numbers. The density criterion uses the bound to rule out a fixed failure. Checking only one order leaves a gap."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-basin-bad-unit",
+        "L-collatz-basin-disjoint"
+      ],
+      "output": "L-collatz-basin-dense-to-o1",
+      "explanation": {
+        "zh": "拟复用的证明。这里只证明两个前提推出逐点收敛的蕴含。参照 Mazur 推论 1.2，反设有不到 1 的正起点，用坏目标选取题固定一个与 6 互素的正反例 t，再从第一前提取它的 c 与阈值 A。对第二前提取 ε=c/2 并要求 X≥A。限时到 1 的起点都属于最终到 1 的集合。与访问 t 的起点合计将超过 X，违反前驱不交题的上界。第二前提仍开放，短窗推密度题给出一条条件路径。固定正比例或单次有限验证都不能替代该前提。",
+        "en": "Planned proof inputs. Prove only the implication to universal convergence. Following Mazur Corollary 1.2, use the bad target lemma to fix a positive failure t coprime to 6. Take its c and cutoff A, then use ε=c/2 beyond A. Timely visitors to 1 are eventual visitors. Adding visitors to t exceeds X, contradicting the disjoint count bound. The second premise stays open. The grid criterion offers a conditional route. A fixed positive fraction or one finite check cannot replace it."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-basin-charge",
+        "L-collatz-basin-cell-count",
+        "L-collatz-basin-affine-step"
+      ],
+      "output": "L-collatz-basin-cell-transfer",
+      "explanation": {
+        "zh": "拟复用的证明。按 P003 分格稿，只证明两项估计推出比较式。访问可在 0 步，失败锚点指从该整数起连续 2L 个起点迭代 h 步后终点不全同。以 ε/4 分别调用整段合流和仿射拟合，取两阈值的最大值。混合格计数题给 (U−D)/K≤ε/4。格内命中计数题把点平均夹在 D/K 与 U/K 之间，斜率比较题把点平均到 P 的误差限为 3ε/4。合并得两界。后续短窗推密度和奇入口遗漏题需要代入两项估计后的比较结论，单有此条件题仍不够。",
+        "en": "Planned proof inputs. Use the P003 sampling argument. Visits include time zero. Failure means the 2L starts from the anchor disagree at h. Use ε/4 in both estimates beyond both thresholds. Charging mixed cells bounds the gap of the two fractions by ε/4. Cell counts bracket the point average between them. The slope lemma puts it within 3ε/4 of the prefix fraction. For the density and gate applications first supply both estimates. This implication alone is insufficient."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-basin-finite-prefix"
+      ],
+      "output": "L-collatz-basin-cells-to-dense",
+      "explanation": {
+        "zh": "拟复用的证明。先把整段合流与前缀拟合两项估计都代入短窗比较题，得到不再带这两项前提的比较式。本题直接假设该比较式，还假设开放的命中格供给。访问含 0 步。固定 t=1，用 ε/2 确定比较阈值，再以同样的 ε/2 取供给高度 X，要求它同时达到该阈值和指定下限。含命中者格数的上界使前缀命中比例至少为 1−ε。取 Y=2X，借有限前缀期限题得到 H。这个蕴含只提供逐点收敛判据的密度前提，尚需固定目标正下密度才能继续。",
+        "en": "Planned proof inputs. First supply both block fusion and affine fit to the grid comparison lemma. The premise here is the resulting comparison itself, plus the open cell supply. Count time zero. For t=1 set the comparison threshold at ε/2, then use supply with ε/2 beyond that threshold and the requested cutoff. The any-hit upper bound forces prefix coverage ≥1−ε. Take Y=2X and use the finite prefix deadline lemma. Universal convergence also needs fixed target lower density."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-basin-time-order",
+        "L-collatz-basin-gate-family"
+      ],
+      "output": "L-collatz-basin-gate-choice",
+      "explanation": {
+        "zh": "拟复用的证明。先用奇入口族题和访问次序题，证明每个 s∈S 至多访问一个候选 gᵢ。若有两个不同的候选，先被访问者的轨道上就出现另一个大于 1 的奇数。用抽屉原理在前 k+1 个候选中取出没有任何 s 能访问的一项。若某起点兼访它和 s，先访 s 直接矛盾，先访候选则必有 s=gᵢ，这也算 s 在 0 步访问候选。拼接候选到 1 的轨道即可。奇入口遗漏题再用这个候选的前驱密度估计避开 S 的格子占比，本题本身还没有给出数量下界。",
+        "en": "Planned proof inputs. Use the gate family and visit order lemmas. Each s in S visits at most one candidate since a first candidate cannot visit a different odd integer above 1. By pigeonhole some gᵢ among the first k+1 is visited by no s. For a common visitor, seeing s first is impossible. Seeing gᵢ first forces s=gᵢ, a visit at time zero. Append the path from gᵢ to 1. The gate obstruction uses this omitted candidate. No lower bound on cell counts follows yet."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-basin-gate-choice"
+      ],
+      "output": "L-collatz-basin-gate-gap",
+      "explanation": {
+        "zh": "拟复用的证明。前提是把整段合流和仿射拟合两项估计代入短窗比较题后得到的比较式，另加固定目标正下密度。访问含 0 步。按奇入口族题取前 k+1 个候选，令 δ 为这 k+1 个正下密度常数中最小值的一半。以误差 δ 同时取这 k+1 个候选的比较与密度阈值的最大值。此后任给高度和入口集合，再用入口选择题挑出遗漏候选，其全中格比例至少为 δ。无需入口自身收敛。由此只能排除用有界个奇入口完成短窗供给的策略，不能排除增长的入口数或偶入口。",
+        "en": "Planned proof inputs. Use the comparison after supplying both block fusion and affine fit, plus fixed target lower density. Visits to t include time zero. Take half the least density constant of the first k+1 gate candidates as δ. Take the largest of their density and comparison thresholds at error δ. Then choose X and the gates. The omitted candidate lemma gives one with all-hit fraction ≥δ. Gates need not converge. This rules out only bounded odd menus for grid supply, leaving growing or even gates."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-escape-parity-step"
+      ],
+      "output": "L-collatz-escape-parity-code",
+      "explanation": {
+        "zh": "拟复用的证明。参考 C01 的奇偶字论证。先暂时去掉对输入所在窗口的限制，对长度 k 归纳证明同编码的输入模 2^k 同余。长度为 0 时直接用模 1 同余。长度为 k+1 时，先看位置 0 是否属于编码，再把位置 j+1 改写为一步像的位置 j。对两个一步像使用归纳假设，结合奇偶逆推引理恢复原输入的同余。最后用两个输入的距离严格小于 2^k 得到相等。对齐块的逐层计数只需此单射性，无需证明每个位置集合都能在窗口内出现。",
+        "en": "Planned proof inputs. Follow the C01 parity argument. Drop the window and induct on k to get congruence modulo 2^k for equal codes. Start with modulus 1. At length k+1 read membership of position 0 and shift position j+1 to j for each image. Apply induction to the images and the parity step to recover the seed congruence. The distance is strictly below 2^k within the window. Aligned block counting needs this injectivity, without a proof that every code occurs."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-escape-parity-code",
+        "L-collatz-return-quotient"
+      ],
+      "output": "L-collatz-escape-block",
+      "explanation": {
+        "zh": "拟复用的证明。先按前 k 个输入中奇数的个数 s 分层。奇位置编码的单射性让每层最多有 C(k,s) 个元素。回返路线的精确商恒等式给出第 k 步的值除以 3^s 的整数商为 q，因此该层在第 k 步的端点至多有 3^s 种。把这个界放宽至 2·3^s，与前一界逐层取小再求和。旧版 Counting 的原命题要求各深度都单射，这里应检查端点计数仅调用第 k 步的单射性。完成后可将结果用于平移窗口被对齐边界分开的两部分。",
+        "en": "Planned proof inputs. Group by the number s of odd inputs in the first k steps. Injective parity codes give at most C(k,s) points per layer. The return route quotient identity gives floor(T^k(n)/3^s)=q, hence at most 3^s endpoints. Relax to 2·3^s and take the smaller bound before summing. The older Counting module assumes injectivity at all depths. Check that endpoint counting uses only depth k. The result handles both pieces of a translated window."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-escape-block"
+      ],
+      "output": "L-collatz-escape-window",
+      "explanation": {
+        "zh": "拟复用的证明。可沿用 C01 的两块覆盖，半开端点参考旧版 WindowCover。先作整数除法 a=q·2^k+r，其中 0≤r<2^k。把 A 在 (q+1)·2^k 处分成两份，分界点只归入右侧。利用余数范围检查右端不越过下一块，分别将原集合上第 k 步的单射性限制到两个子集，再用对齐块的容量界。若 r=0，右半份为空，证明也应适用。将两份的基数相加便能为有限采样值集提供一致上界，不需要估计两块之间的端点碰撞。",
+        "en": "Planned proof inputs. Use the two blocks of C01 with half-open endpoints as in WindowCover. Write a=q·2^k+r with 0≤r<2^k. Split A at (q+1)·2^k, putting equality on the right. Use the remainder bound to fit the right piece into the next block. Restrict injectivity at depth k to each piece and apply the aligned block bound. The right piece is empty if r=0. Add the counts to bound finite sets of sampled values without estimating collisions across the split."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-escape-window"
+      ],
+      "output": "L-collatz-escape-sample",
+      "explanation": {
+        "zh": "拟复用的证明。这是把 C01 的窗口计数改写成有限时刻判据时需要补证的环节。先由迭代定义对 k 归纳，写出 x_(i+k)=T^k(xᵢ)。复合映射单射给出两件事。若两次采样值相同，后移 k 步的值也相同，所以采样值集的大小等于 |I|。再对任意两个采样值选取原时刻，可得 T^k 在值集上单射。于是平移窗口界适用。临界访问推最终周期的证明将在假设轨道从未重复时调用此界。时刻集可有间隔，无需排除未采样时刻之间的碰撞。",
+        "en": "Planned proof inputs. This finite sampling step needs its own proof when adapting C01. Induct on k for x_(i+k)=T^k(xᵢ). Equal samples would give equal shifted values, so the set of sampled values has size |I|. Choose a time for each of two sampled values to see that T^k is injective on that set. Apply the translated window bound. The implication from critical visits to periodicity uses this when no value repeats. Gaps are allowed and no collision test on unsampled times is needed."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-escape-stirling"
+      ],
+      "output": "L-collatz-escape-cutoff",
+      "explanation": {
+        "zh": "拟复用的证明。沿用 C01 的平衡截断。令 d=ln k/(2D)，取 t=⌊αk−d⌋。先用 D>2 ln 2 及 (ln k)/k 在 k≥64 时递减，把 t/k 限在 11/20 与 5/8 之间，便可套用对数形式的 Stirling 界。估计 3^t 时用取整上界。估计二项式系数时在 α 处取熵的切线，斜率 h=ln((1−α)/α) 为负，须用 t>αk−d−1，取整损失为 e^(−h)<5/3。层和的两段要用同一个 t 才能拼合。",
+        "en": "Planned proof inputs. Use the C01 split d=ln k/(2D), t=⌊αk−d⌋. First use D>2 ln 2 and decreasing (ln k)/k for k≥64 to place t/k between 11/20 and 5/8 for the logarithmic Stirling bound. Use the upper bound on the floor for 3^t. For the binomial coefficient use the entropy tangent at α. Its slope h=ln((1−α)/α) is negative, so use t>αk−d−1. Rounding costs e^(−h)<5/3. Both parts of the layer sum need the same cutoff."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-escape-cutoff",
+        "L-collatz-escape-tail"
+      ],
+      "output": "L-collatz-escape-large-layers",
+      "explanation": {
+        "zh": "拟复用的证明。先按平衡截断引理选取 t，记 W=2^(βk)·k^(−γ)。对 s<t 的每一项取上界 2·3^s，几何和为 3^t−1，至多为 W。对 s≥t 的每一项取二项式系数上界，再用二项尾和引理与 C(k,t)≤10W/3，得到至多 55W/3。两段相加只需 1+55/3<20。旧版 LayerEstimate 对大尺度采用此常数。临界访问推最终周期时还要计入平移窗口的两块，常数变为 40。此题不涉及 k<64。",
+        "en": "Planned proof inputs. Take t from the balanced cutoff and write W=2^(βk)·k^(−γ). For s<t sum 2·3^s to get 3^t−1≤W. For s≥t bound by binomial coefficients. The binomial tail lemma and C(k,t)≤10W/3 give at most 55W/3. Add using 1+55/3<20, the large-scale constant from the older LayerEstimate module. The implication from visits to periodicity pays for two blocks in a translated window, giving 40. The case k<64 is outside the claim."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-collatz-escape-entropy-root",
+        "L-collatz-escape-sample",
+        "L-collatz-escape-large-layers"
+      ],
+      "output": "L-collatz-escape-visits-to-ep",
+      "explanation": {
+        "zh": "拟复用的证明。只证明条件蕴含。先由熵根存在性选取 α，再固定起点和对应的 c。若轨道从未重复，采样时刻同时后移 k 步所得值仍互异。合用有限采样界和大尺度层和界，k≥64 时得到 c≤40k^(−γ)，其中 γ=ln 3/[2(ln 3−ln(1−α)+ln α)]>0。这与允许任意大的 k 矛盾。若 c 可以随 k 缩小，论证就失效。访问假设仍未解决，与全部轨道最终周期等价。结论排除逃逸，仍需另证没有非平凡周期才能推出到达 1。",
+        "en": "Planned proof inputs. Prove only the implication. Choose α by entropy root existence, then fix the seed and c. Without a repeat, shifting all sample times by k preserves distinct values. Combine the sample and large layer bounds for k≥64 to get c≤40k^(−γ), where γ=ln 3/[2(ln 3−ln(1−α)+ln α)]>0. This fails for arbitrarily large k unless c can shrink. The visit hypothesis is open and equivalent to universal eventual periodicity. Reaching 1 still requires excluding nontrivial cycles."
+      }
+    },
+    {
+      "kind": "sufficient_reduction",
+      "inputs": [
+        "L-collatz-recurrence-every-orbit",
+        "L-collatz-no-nontrivial-cycle-open-v2"
+      ],
+      "output": "L-collatz-eventual-one-open-v2",
+      "explanation": {
+        "zh": "每个正轨道重复时，重复值必为 1 或 2。两个输入都仍开放。",
+        "en": "The repeated value must be 1 or 2. Both inputs remain open."
+      },
+      "bridge": "L-collatz-spine-close"
+    },
+    {
+      "kind": "sufficient_reduction",
+      "inputs": [
+        "L-collatz-basin-unit-density",
+        "L-collatz-basin-dense"
+      ],
+      "output": "L-collatz-eventual-one-open-v2",
+      "explanation": {
+        "zh": "固定坏目标会留下正比例的例外，与上密度 1 冲突。",
+        "en": "A bad target would leave a positive proportion of exceptions, contradicting upper density one."
+      },
+      "bridge": "L-collatz-basin-dense-to-o1"
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-collatz-basin-anchor",
+        "L-collatz-basin-affine-fit",
+        "L-collatz-basin-cell-transfer",
+        "L-collatz-basin-cells-to-dense"
+      ],
+      "output": "L-collatz-basin-dense",
+      "explanation": {
+        "zh": "还缺短窗中的真实供给。先用两项估计得到无条件网格比较。",
+        "en": "Apply both estimates first. Actual hits in short cells are an additional open premise."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-collatz-basin-unit-density",
+        "L-collatz-basin-cell-transfer",
+        "L-collatz-basin-gate-gap"
+      ],
+      "output": "L-collatz-basin-dense",
+      "explanation": {
+        "zh": "数量有固定上限、且均大于 1 的奇入口不足。此排除还要用两项分析估计，不能推出上密度 1。",
+        "en": "A bounded number of odd gates greater than 1 misses cells. This also needs both estimates and does not yield density one."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-collatz-escape-power-visits",
+        "L-collatz-escape-visits-to-ep"
+      ],
+      "output": "L-collatz-recurrence-every-orbit",
+      "explanation": {
+        "zh": "临界增长可供给访问次数，尚未得到所有正起点的临界增长或访问下界。",
+        "en": "Critical growth supplies visits. Neither critical growth nor the visit lower bound is established for all positive seeds."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "保留已有 O1、O3。网格比较需先代入合流和仿射估计。真实命中比例与全轨道临界访问均未解决。跨路线依赖请与 O4 变更集一起审查。",
+    "en": "Keep O1 and O3. Grid comparison first requires coalescence and the affine estimate. Actual hits and critical visits remain open. Review cross-route dependencies with the O4 change set."
+  }
+}
