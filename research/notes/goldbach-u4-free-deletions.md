@@ -1097,7 +1097,7 @@ $$
 
 ## 检查范围与版本
 
-本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。以下为本地验证结果。
+[第十三版 U4 研究源码与复核脚本](https://github.com/STARDUSTLC666/goldbach18-research-notes/tree/84649edce9aecae938ab3c1dfc0e682f5a72a387/research/u4-capacity/lean) 已单独归档。该目录包含 94 个 Lean 研究模块和验证说明，未包含官网私密题解。以下为本地验证结果。
 
 - 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下重编 94 个本地模块，核对 1,195 条定理声明，含辅助引理。另为 v2 题面检查了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
 - 零点相关结果使用官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 317 个上游模块。本次逐份核对上游源码摘要并复用此前编译的上游模块。上游内部声明未计入上述数量。
