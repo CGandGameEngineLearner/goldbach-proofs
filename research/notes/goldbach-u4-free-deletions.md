@@ -4,7 +4,7 @@
 
 **Summary.** The capacity bound holds when every deleted prime has a complement that is prime or belongs to the added set. This covers the proposed revision in #9652. For the current U4 statement, the open part is a uniform estimate on a subset of the deletions that can be restored without creating a pair. All Lean checks reported here are local.
 
-**本次新增**　若某个充分大的偶数的素数表示很少，则要么出现一组超过预定规模的合格替换，要么在明确的导子和高度范围内存在一个临界线右侧的零点。文末给出这个无条件的二择一结论，以及分别需要 U4 和零点假设的推论。
+**本次新增**　在本原非主特征的临界带零点都位于临界线的假设下，单独控制一类检验指数为 $20$、全部删除都能恢复的替换，就与“所有充分大的偶数都有素数表示”等价。文末式 (6) 给出范围与两个方向。这个较窄的容量上界仍未证明。
 
 ## 两个版本的差别
 
@@ -531,12 +531,62 @@ $$
 
 **依赖范围。** 这部分使用了官方仓库的[带符号显式公式](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/08448dac710a863aaefa784b2b31b7838b6d70f4/lean/Conjectures/EmberEdisonNumberTheory/LixiangPrimeDistribution/AnalyticNumberTheory/PrimeDistribution/SignedCharacterExplicitFormula.lean)、[零点加权计数](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/08448dac710a863aaefa784b2b31b7838b6d70f4/lean/Conjectures/Goldbach/JointThetaVariance/CharacterReciprocalOrdinates.lean)和[带 GRH 前提的特征和估计](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/08448dac710a863aaefa784b2b31b7838b6d70f4/lean/Conjectures/Goldbach/JointThetaVariance/CharacterSumsUnderGRH.lean)。本次复核不导入该仓库的 `Main` 或 `ResearchSupport.GRH`。式 (4) 的二择一无须假设 GRH。上面的表示数下界保留 U4 和零点假设，两者均未在这里证明。
 
+## 只检验指数 20，能把问题缩小到哪一类替换？
+
+沿用上一节的 $L,\ell,F$ 和零点条件 $\mathcal Z_a(N)$。记 $T_N=\{p<N:p,\ N-p\text{ 均为素数}\}$，所以 $|T_N|=R(N)$。对整数 $n$ 加下面的条件，记为 $J_N(n)$。
+
+$$
+N-n\text{ 不是素数，且存在素数 }s\mid N-n,\quad
+s\nmid N,\qquad L<s\le32L. \tag{5}
+$$
+
+这里 $s$ 可以随 $n$ 改变。考虑合格替换中满足以下条件的一类。
+
+- **被删素数** $p$ 都满足 $N/64<p\le N/2$ 和 $J_N(p)$。
+- **新增合数** $n$ 都满足 $N/4096<n\le N/4$ 和 $J_N(n)$。此外 $n=uv$，其中 $u<v$ 是两个素数，$v\le32\sqrt N L$。
+
+称这一类为 $\mathcal B_N$。它保留了等基数、没有和为 $N$ 的数对以及全部特征检验。由式 (5) 和位置限制，被删素数的补数既非素数，也不在新增集里，因而 **$D_0=D$**。这些被删素数可以同时放回而不产生和为 $N$ 的数对。放回后不要求继续满足等基数和特征检验。
+
+### 一个固定指数的子命题
+
+用 $H_{20}$ 表示以下容量命题。存在统一常数 $B>0$，使每个充分大的偶数 $N$ 上、检验指数为 $20$ 的每组 $\mathcal B_N$ 替换都满足 $|D|\le BF(N)$。现行 U4 蕴含 $H_{20}$。该子命题仍未证明。
+
+**无条件的两个方向。**
+
+1. 如果所有充分大的偶数都有素数表示，则 $H_{20}$ 成立。理由是只要有一个表示，任何合格替换必须删掉至少一端，连中点也不例外。但这一端的补数是素数，违反式 (5)，所以这类替换根本不存在。
+2. 固定 $B>0$。对每个充分大的 $N$，若 $R(N)=0$，则要么 $\mathcal Z_0(N)$ 成立，要么存在检验指数为 $20$ 的 $\mathcal B_N$ 替换，且 $|D|>BF(N)$。因此，若 $H_{20}$ 成立，每个充分大的无表示偶数都迫使式 (4) 在 $a=0$ 时出现零点。
+
+**带零点假设的等价式。** 假设所有本原非主狄利克雷特征在临界带内的零点都位于临界线，第二条中的零点就不可能存在。于是
+
+$$
+H_{20}\quad\Longleftrightarrow\quad
+\text{所有充分大的偶数都能写成两个素数之和}. \tag{6}
+$$
+
+上述零点假设只用在从左到右的推理中。`FixedCapacity.missing`、`FixedCapacity.forces_zero`、`FixedCapacity.from_goldbach` 和 `FixedCapacity.equivalent` 分别对应超界替换的二择一、零点推论、无条件方向和条件等价式。式 (6) 不涉及有限起点，也没有给出从 $H_{20}$ 推回完整 U4 的论证。
+
+### 允许额外删掉全部表示端点
+
+第二条来自一个适用于 $R(N)>0$ 的更强构造。要求 $T_N\subseteq D$，对 $D\setminus T_N$ 施加上面的被删素数限制，对全部 $A$ 维持相同的新增合数限制。记这一族为 $\mathcal B'_N$。
+
+`FixedCapacity.alternative` 将上一节二择一中的替换限制到 $\mathcal B'_N$，两个指数仍为 $2a+19$ 和 $2a+20$。取 $a=0$，如果只对 $\mathcal B'_N$ 在指数 $20$ 证明了容量上界，那么所有充分大且没有 $\mathcal Z_0(N)$ 零点的偶数都满足 $R(N)>\sqrt N L^{19}$。这是 `FixedCapacity.abundant20` 的结论。$H_{20}$ 只涉及 $\mathcal B_N$，不能直接使用这条更强的推论。
+
+构造中先限制素数与半素数的位置，再按补数在式 (5) 区间内的素因子加权。取整前从两边都移除权重为零的候选。修正两边数量时，只能补入 $T_N$ 中的素数，其余操作都取子集。因而最后仍保留两边的因子条件和位置限制。
+
+**有限算例。** 取 $N=326$。删去 $T_N$ 的全部 13 个素数和额外的 $7$，加入
+
+$$
+\{10,14,21,22,34,35,39,46,51,58,62,65,74,77\}.
+$$
+
+它属于 $\mathcal B'_{326}$。例如 $326-7=11\cdot29$，$326-10=4\cdot79$。每个特征的误差由三角不等式直接控制在 $28$ 以内，足以通过指数 $20$ 的检验。可以单独放回 $7$。中点 $163$ 也是被删素数，放回它会产生 $163+163=326$。这组数据不属于 $\mathcal B_{326}$，也没有检验渐近上界。
+
 ## 检查范围与版本
 
 本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。这里没有平台核验回执，也没有给出强哥德巴赫猜想的证明。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译十九份本地文件，核对 885 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
-- 零点相关结果依赖官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 315 个上游模块。它们也从源码编译，上游内部的声明不计入本地 885 条。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译二十三份本地文件，核对 907 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 零点相关结果依赖官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 315 个上游模块。它们也从源码编译，上游内部的声明不计入本地 907 条。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -562,4 +612,8 @@ $$
 | `GoldbachNarrow.lean` | `b624d206821db657f34f7aebcd5d2f578d43c130f0b0f3360427cc2c92500aec` |
 | `GoldbachStrip.lean` | `a00fa88a33f5671069dfde7df0b768a9892f4109fe4d1d8971ba54beca2a86eb` |
 | `GoldbachZero.lean` | `1deb1768c0d02fe3ba1e9a3da849ca2dd33be22ff99aa5215ab3097987a64ee0` |
+| `GoldbachSupport.lean` | `6c4742f4be1f917592aaf5b099a0d1f3e582576f7b879ced7774bd6b025664a7` |
+| `GoldbachFrame.lean` | `6ff6a36f4edd94aa8363b17c93b92d14efff17bae62a8f4683afd583cb5df007` |
+| `GoldbachMarked.lean` | `1a8980f9c112add1fdc7ae232d41d49480f4c02477dd7e870a72bacb92797881` |
+| `GoldbachFixed.lean` | `b111dca77377f929909e656ba1b4a5db4c3cfb04637639e5cd6c54da16046951` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
