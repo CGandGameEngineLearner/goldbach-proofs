@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-hecke-shadow-growing-degree-exceptions",
+  "statement": "by\n  classical\n  exact\n    let central := fun n => (Finset.Icc ((n+2)/3) ((2*n)/3)).filter Nat.Prime\n    let deg := fun n : ℕ => 2 * ⌊(Real.log n)^(1/8:ℝ)⌋₊\n    let ok := fun (x : ℕ → ℝ) (n : ℕ) =>\n      let P := central n\n      ∃ h : ℕ → ℝ, (∀ p, 0 ≤ h p ∧ h p ≤ 8/3) ∧ (∀ p, p ∉ P → h p = 0) ∧\n        (∀ p ∈ P, h p * h (n-p) = 0) ∧\n        ∀ a : Fin 30, ∀ k : ℕ, k ≤ deg n →\n          let F := P.filter (fun p => p % 30 = a.val)\n          (∑ p ∈ F, h p * Real.log p * (x p)^k) = ∑ p ∈ F, Real.log p * (x p)^k\n    let tau : ℕ → ℤ := fun n => ((Polynomial.X : Polynomial ℤ) *\n      (∏ j ∈ Finset.Icc 1 n, (1 - (Polynomial.X : Polynomial ℤ)^j)^24)).coeff n\n    let x := fun p : ℕ => (tau p : ℝ)/(2*(p:ℝ)^(11/2:ℝ))\n    ∀ X : ℕ,\n      (((Finset.Icc X (2*X)).filter fun n => Even n ∧ ¬ok x n).card)^8 ≤\n        (10^18*2*60*31*60*51000*121)^8 * 3^24 * (Nat.log 2 (2*X)+1)^11",
+  "plain_statement": {
+    "zh": "新路线 · Theta 反射 · TH-8012 · 对每个自然数 X，计数 [X,2X] 内无法按 TH-8002 的逐类矩及反射约束配权的偶数，权重上限收紧为 8/3。次数随 n 取 2⌊(log n)^(1/8)⌋。例外数的八次方至多为 K⁸·3²⁴·(1+⌊log₂(2X)⌋)¹¹，K 见声明。",
+    "en": "TH-8012 · For every natural X, count even n in [X,2X] that fail the TH-8002 classwise moment and reflection constraints with weight cap 8/3 and degree 2⌊(log n)^(1/8)⌋. The eighth power of this count is at most K⁸·3²⁴·(1+⌊log₂(2X)⌋)¹¹ with explicit K."
+  },
+  "brief": {
+    "zh": "这是变次数的稀疏例外结论。它允许例外，与统一次数估计有直接推论关系，可作为后者的应用单独核验。",
+    "en": "This growing-degree specialization allows a sparse exceptional set. It is a corollary of the uniform-degree estimate and provides a separately checkable interface for TH-8002."
+  },
+  "depends_on": [],
+  "imports": [],
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/ed2f60bf3395366604ee896816a7e579428b3702/research/problems/goldbach/routes/theta-reflection/tasks/L-goldbach-red-team-a-hecke-moment-shadow.json",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true
+}
