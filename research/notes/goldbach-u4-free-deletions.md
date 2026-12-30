@@ -142,11 +142,64 @@ $$
 
 `WindowSpread.dichotomy` 给出大规模替换必须满足的计数条件。对每个固定的 $C,k$，存在常数 $c_{C,k}>0$。若充分大的偶数 $N$ 有一组合格替换满足 $|D|>c_{C,k}F(N)$，则 $R'_{1,\varnothing,k}$ 包含超过一半的删除。把所有 $d\in R'_{1,\varnothing,k}$ 对应的、满足 $p\in J_k(d)$ 且 $pD_p\le H$ 的素数汇总去重，得到超过 $L^k/(18\ell)$ 个。它们都满足前述对 $A_p^{*}$ 和 $D_p$ 的同余计数限制。这里计数的是整组替换中的不同素数，单个补数无需含有这么多素因子。
 
+## 同时保留同余和补数的小素因子
+
+此前的 $D_m,A_m^{*}$ 逐个模数计数，允许同一个新增数反复出现。现在可以为每个模数选一份从 $D$ 到 $A$ 的双射，并让各轮中符合下述条件的指定配对互不重复。
+
+令
+
+$$
+X=\lfloor N^{1/16}\rfloor,\quad
+y=\left\lfloor\exp\!\left(\frac{L}{576\ell}\right)\right\rfloor,\quad
+E_0=N/L^5.
+$$
+
+对 $x>0$，记 $s_y(x)$ 为 $x$ 的所有不超过 $y$ 的素因子按重数相乘的结果，空积为 1。对每个 $1\le q\le X$，用下面的有序对给 $n<N$ 分类。
+
+$$
+\lambda_q(n)=\big(n\bmod q,\ s_y(N-n)\big).
+$$
+
+在 $A$ 中取出半素数集合 $A^\circ$，要求两素因子满足 $\sqrt N/L^{C+5}<u\le v<\sqrt N L^{C+5}$，允许 $u=v$。这比前文定义 $A_{*}$ 时用的区间窄。令 $b_D(r,m)$ 和 $b_A(r,m)$ 分别为 $D$ 和 $A^\circ$ 中标签为 $(r,m)$ 的个数，省略对 $q$ 的依赖。
+
+**单个模数。** `ProfileVariation.variation` 和 `ProfileMatching.matching` 分别给出
+
+$$
+\sum_{r=0}^{q-1}\sum_{m=1}^N |b_D(r,m)-b_A(r,m)|\le 268E_0
+$$
+
+以及一份双射 $f_q:D\to A$。除至多 $268E_0$ 个 $d$ 外，$a=f_q(d)$ 属于 $A^\circ$ 且 $\lambda_q(d)=\lambda_q(a)$。这同时保证 $d\equiv a\pmod q$，且对所有素因子都不超过 $y$ 的正整数 $t$，有 $t\mid N-d$ 当且仅当 $t\mid N-a$。这包括所有相关素数幂。两个补数也可能都没有这样的素因子。
+
+**全部模数。** `ProfileRows.all_moduli` 给出一族双射 $f_q:D\to A$ 和指定子集 $V_q\subseteq D$，每个 $1\le q\le X$ 都满足 $|D\setminus V_q|\le670N/L^4$。对每个 $d\in V_q$，仍有 $f_q(d)\in A^\circ$，两者标签相同。该标签 $(r,m)$ 还满足
+
+$$
+m\le X,\qquad
+\min\{b_D(r,m),b_A(r,m)\}\ge \frac{N}{qmL^5},\qquad
+|b_D(r,m)-b_A(r,m)|\le b_D(r,m)/L.
+$$
+
+若 $q\ne q'$ 且 $d\in V_q\cap V_{q'}$，则 $f_q(d)\ne f_{q'}(d)$。只对指定子集要求不重复。令 $T$ 为至少在 $(1-1/L)X$ 个模数下属于 $V_q$ 的删除。`ProfileRows.row_bound` 给出 $|D\setminus T|\le670N/L^3$。
+
+### 大规模替换需要怎样的二分图？
+
+对上述一族双射，仅在 $d\in V_q$ 时连接 $d$ 和 $f_q(d)$，用 $q$ 标记这条边。每个顶点上所有边的标记互不相同，每对顶点至多连一条边。
+
+`ProfileReduction.dichotomy` 给出以下必要条件。固定 $C\ge0$ 和正整数 $k$。存在 $B_{C,k}>0$，使得当充分大的偶数 $N$ 有一组合格替换满足 $|D|>B_{C,k}F(N)$ 时，可以选取上述一族双射以及两侧的子集
+
+$$
+U'\subseteq R'_{1,\varnothing,k}\cap T,\qquad W'\subseteq A^\circ,\qquad
+\min\{|U'|,|W'|\}\ge |D|/4.
+$$
+
+只保留这两个子集之间的边，每个顶点仍至少有 $X/4$ 个不同的邻点。
+
+`ProfileReduction.exact_graph` 验证，对任意固定的 $k\ge1$，现行 U4 等价于以下尚未证明的估计。对每个固定 $C\ge0$，所有充分大的偶数、所有合格替换、所有满足上述整族条件的双射和指定子集，以及所有满足上述包含关系、规模下界和度数下界的 $U',W'$，都有 $|U'|\ll_{C,k} F(N)$。目前的下界只限制大规模替换必须具有的结构，仍未得到这个上界。
+
 ## 检查范围与版本
 
 本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。这里没有平台核验回执，也没有给出强哥德巴赫猜想的证明。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译四份文件，核对 309 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译五份文件，核对 379 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -157,4 +210,5 @@ $$
 | `GoldbachDensity.lean` | `28e0d162c1fba79a66935ac200d22bf13e4735c6fc7b9692de8af4036eec6397` |
 | `GoldbachFree.lean` | `a73649a5e5a2e50570bdba3188ae004e58ee083ab9110e9955abb1e18028dc67` |
 | `GoldbachWindow.lean` | `9c3c1d5ce864e1868580b7b5d97ec01b48a1b43feefec3ac085b20f064cca57d` |
+| `GoldbachProfile.lean` | `1791b68f53ce522e838414ffdfbe13cf27b6065baf8ffcffc298efb75df66734` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
