@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-dyn-nearby-exit",
+  "statement": "let V := fun v : ℕ => (Finset.range (v+1)).filter (fun p => Nat.Prime p ∧ p^2 ≤ v ∧ ¬ p ∣ v); let E := fun v : ℕ => ((V v).filter (fun p => Nat.minFac (v-p) ∉ V v)).card; let T := fun v : ℕ => ((Finset.Ico (v-v.sqrt) v).filter (fun q => Nat.Prime q ∧ q%3 ≠ v%3)).card; ∀ n h k D : ℕ, Even n → 0 < h → 16+h+k*h ≤ n → h^2+k*h ≤ n → n+k*h < 2^k → (∀ t b : ℕ, t+h ≤ (n+k*h).sqrt → b < 12 → b%2 ≠ 0 → b%3 ≠ 0 → h ≤ D * ((Finset.Ioc t (t+h)).filter (fun p => Nat.Prime p ∧ p%12 = b)).card) → ∃ m : ℕ, n ≤ m+k*h ∧ m ≤ n+k*h ∧ m%12 = n%12 ∧ E n ≤ E m ∧ T n ≤ 6*D*E m ∧ T m ≤ 6*D*E m",
+  "plain_statement": {
+    "zh": "同余邻域内的 XG12 出界数与两处候选数的比较。设 n 为偶数，h、k、D 为自然数且 h>0，16+h+kh 和 h²+kh 均不超过 n，n+kh<2ᵏ。若在 (0,⌊√(n+kh)⌋] 内每个整数起点、长 h 的左开右闭区间中，模 12 余 1、5、7、11 的素数个数分别乘 D 后均至少为 h，则存在 m≡n (mod 12)，|m−n|≤kh，满足 E(m)≥E(n) 且 max(T(n),T(m))≤6D E(m)。",
+    "en": "Compare XG12 exits with two candidate counts. Let n be even and h,k,D be naturals with h>0, 16+h+kh≤n, h²+kh≤n and n+kh<2ᵏ. In every interval (t,t+h] with integral t≥0 and t+h≤⌊√(n+kh)⌋, suppose D times the prime count in each reduced class modulo 12 is at least h. Some m≡n (mod 12) with |m−n|≤kh then satisfies E(m)≥E(n) and max(T(n),T(m))≤6D E(m)."
+  },
+  "brief": {
+    "zh": "V(v) 由不整除 v 且 p²≤v 的素数 p 组成。E(v) 数其中 v−p 的最小素因子不在 V(v) 的 p。T(v) 数 [v−⌊√v⌋,v) 中与 v 模 3 不同余的素数 q。m 可在任一侧或等于 n。小端素数计数是显式假设。若 T(n)=0，不保证 E(m)>0。逐点密度下界仍待证明。",
+    "en": "V(v) contains primes p with p²≤v and p not dividing v. E(v) counts p in V(v) for which the least prime factor of v−p lies outside V(v). T(v) counts primes q in [v−⌊√v⌋,v) with q≢v modulo 3. The point m may lie on either side or equal n. The small-prime count is an explicit hypothesis. When T(n)=0 positivity is not guaranteed. The pointwise density bound remains open."
+  },
+  "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-explorep-g-escape-density",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "role": "lemma"
+}
