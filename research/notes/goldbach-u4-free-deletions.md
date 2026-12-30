@@ -95,13 +95,58 @@ $$
 
 **尚待证明的命题**　对每个 $C\ge 0$，存在 $K\ge 1$ 和 $M>0$，使得对所有充分大的偶数 $N$ 及其每一组合格替换，都能选取小素数集 $B$，满足 $c(B)\le K$ 且 $|R_{K,B}|\le M F(N)$。其中 $B$ 可以依赖 $N,D,A$，而 $K,M$ 和起点只依赖 $C$。
 
-`FreeReduction.exact_remaining` 验证的是这个命题与现行 U4 等价。剩余补数都大于 $z^2$。它们要么含有两种不同的小素因子，要么恰有一种小素因子 $p$，且 $P_N>K$、$p\notin B$。下一步需要对这两类补数给出统一的计数上界。
+`FreeReduction.exact_remaining` 验证的是这个命题与现行 U4 等价。剩余补数都大于 $z^2$。它们要么含有两种不同的小素因子，要么恰有一种小素因子 $p$，且 $P_N>K$、$p\notin B$。以下进一步限制这两类补数。
+
+## 补数在中间区间的素因子
+
+现在可以进一步缩小 $R_{K,B}$。令 $\ell=\log L$，取任意固定整数 $k\ge1$，对每个 $d\in D$ 记
+
+$$
+J_k(d)=\lbrace p\text{ 为素数}\mid L^k<p\le z,\ p\nmid N,\ p\mid N-d\rbrace .
+$$
+
+**没有这类素因子时，上界已达标。** `LogWindow.gap_bound` 给出
+
+$$
+\left|\lbrace d\in D\mid J_k(d)=\varnothing\rbrace\right|\ll_C (1+k)F(N).
+$$
+
+这允许补数中出现任意多种不超过 $L^k$ 的素因子。更一般地，若 $T$ 为包含 $N$ 全部素因子的有限素数集，`MaskCapacity.capacity` 给出
+
+$$
+\left|\lbrace d\in D\mid
+   \forall p\le z\text{ 为素数},\ p\mid N-d\Rightarrow p\in T\rbrace\right|
+\ll_C \frac{N\ell}{L^3}\prod_{p\in T}\frac{p}{p-1}.
+$$
+
+$T$ 可以依赖整组替换。固定 $0<t<1$，`WindowTail.lower_tail` 和 `WindowTail.relative` 给出
+
+$$
+\left|\lbrace d\in D\mid |J_k(d)|\le t\ell\rbrace\right|
+\ll_{C,k} F(N)L^{t-t\log t}
+=o_{C,k,t}\left(\frac{N\ell}{L^2}\right).
+$$
+
+取 $t=1/2$，右侧上界中的 $L$ 指数为 $-3+(1+\log 2)/2\approx -2.1534$。它仍比目标上界多一个随 $N$ 增长的因子。
+
+### 进一步的等价归约
+
+记 $\tau(m)$ 为正约数个数，令 $H=6\ell |D|+3N/L^3$。沿用前述 $D_p$ 和 $A_p^{*}$ 的计数。定义
+
+$$
+R'_{K,B,k}=\lbrace d\in R_{K,B}\mid
+  \tau(N-d)\le L^4,\quad \exists p\in J_k(d),\ pD_p\le H\rbrace .
+$$
+
+`WindowReduction.exact_window` 验证，对每个固定 $k\ge1$，把前述尚待证明的命题中的 $R_{K,B}$ 换为 $R'_{K,B,k}$，仍与现行 U4 等价。这个更小的集合依然需要统一上界。
+
+`WindowSpread.dichotomy` 给出大规模替换必须满足的计数条件。对每个固定的 $C,k$，存在常数 $c_{C,k}>0$。若充分大的偶数 $N$ 有一组合格替换满足 $|D|>c_{C,k}F(N)$，则 $R'_{1,\varnothing,k}$ 包含超过一半的删除。把所有 $d\in R'_{1,\varnothing,k}$ 对应的、满足 $p\in J_k(d)$ 且 $pD_p\le H$ 的素数汇总去重，得到超过 $L^k/(18\ell)$ 个。它们都满足前述对 $A_p^{*}$ 和 $D_p$ 的同余计数限制。这里计数的是整组替换中的不同素数，单个补数无需含有这么多素因子。
 
 ## 检查范围与版本
 
 本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。这里没有平台核验回执，也没有给出强哥德巴赫猜想的证明。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译三份文件，核对 252 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译四份文件，核对 309 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -111,4 +156,5 @@ $$
 | `GoldbachCertificates.lean` | `173be6830ee27748869a187bbcbf6fb5e7f5bb8d6f552a611fbbb05134b7d052` |
 | `GoldbachDensity.lean` | `28e0d162c1fba79a66935ac200d22bf13e4735c6fc7b9692de8af4036eec6397` |
 | `GoldbachFree.lean` | `a73649a5e5a2e50570bdba3188ae004e58ee083ab9110e9955abb1e18028dc67` |
+| `GoldbachWindow.lean` | `9c3c1d5ce864e1868580b7b5d97ec01b48a1b43feefec3ac085b20f064cca57d` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
