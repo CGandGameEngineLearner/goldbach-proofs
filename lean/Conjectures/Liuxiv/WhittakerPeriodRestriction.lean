@@ -1,15 +1,5 @@
 import Conjectures.Liuxiv.UnipotentPeriodAverage
 import Conjectures.Liuxiv.SimultaneousWhittakerLevel
-
-/-!
-# Periods, local Whittaker functionals and restriction
-
-Liu, 2612.0205v1, pp. 62–63 (proof of Theorem 4.11).
-For a smooth right action use a linear evaluation at the identity. Translate
-a nonzero coefficient to the prescribed point. A nonzero period on a subgroup
-detects a nonzero restriction. The rational points need not be normal.
--/
-
 noncomputable section
 namespace Liuxiv.WhittakerPeriodRestriction
 open MeasureTheory RestrictedProduct RestrictedProductFixedVectors
@@ -18,29 +8,26 @@ open SimultaneousWhittakerLevel
 open scoped RestrictedProduct
 
 section Functional
+
 variable {V A G : Type*} [AddCommGroup V] [Module ℂ V] [Group A] [Group G]
   (π : Representation ℂ A V) (e : V →ₗ[ℂ] ℂ)
 
-def form : V →ₗ[ℂ] (A → ℂ) where
-  toFun x g := e (π g x)
-  map_add' x y := by ext g; simp
-  map_smul' c x := by ext g; simp
+def form (π : Representation ℂ A V) (e : V →ₗ[ℂ] ℂ) : V →ₗ[ℂ] (A → ℂ) :=
+  LinearMap.pi fun g => e.comp (π g)
 
 theorem form_apply (x : V) (g : A) :
     form π e x g = e (π g x) := rfl
 
 theorem right (a : A) (x : V) (g : A) :
     form π e (π a x) g = form π e x (g * a) := by
-  change e (π g (π a x)) = e (π (g * a) x)
-  rw [map_mul, mul_apply_eq_comp]
+  rw [form_apply, form_apply, map_mul, mul_apply_eq_comp]
 
 theorem evaluate (x : V) : form π e x 1 = e x := by
-  change e (π 1 x) = _
-  rw [map_one]
-  rfl
+  rw [form_apply, map_one]; rfl
 
 theorem locally [TopologicalSpace A] (hπ : smooth π) (x : V) :
-    IsLocallyConstant (form π e x) := (hπ x).comp e
+    IsLocallyConstant (form π e x) :=
+  (hπ x).comp e
 
 variable [TopologicalSpace A] [IsTopologicalGroup A]
   [TopologicalSpace G] [IsTopologicalGroup G]
@@ -59,8 +46,7 @@ omit [IsTopologicalGroup A] [IsTopologicalGroup G] in
 include h in
 theorem automorphic (x : V) (γ : G) (hγ : γ ∈ Γ) (a : A) :
     form π e x (u γ * a) = form π e x a := by
-  rw [← right]
-  exact h.rational γ hγ _
+  rw [form_apply, map_mul, mul_apply_eq_comp, h.rational γ hγ, form_apply]
 
 omit [IsTopologicalGroup G] in
 include h in
@@ -76,30 +62,28 @@ include h in
 theorem period_add (z : A) (x y : V) :
     period Γ u χ (form π e (x+y)) μ z =
       period Γ u χ (form π e x) μ z + period Γ u χ (form π e y) μ z := by
-  have H := (average_normalized Γ μ).add _ _ (smooth_integrand π e Γ u χ h x z)
-    (smooth_integrand π e Γ u χ h y z)
   unfold period
-  rw [← H]
+  rw [← (average_normalized Γ μ).add _ _ (smooth_integrand π e Γ u χ h x z)
+    (smooth_integrand π e Γ u χ h y z)]
   congr 1
   funext b
-  simp [integrand, mul_add]
+  simp only [integrand, map_add, Pi.add_apply, mul_add]
 
 omit [IsTopologicalGroup A] [IsTopologicalGroup G] [TopologicalSpace A] [TopologicalSpace G]
     [CompactSpace (G ⧸ Γ)] [BorelSpace (G ⧸ Γ)]
     [IsProbabilityMeasure μ] [SMulInvariantMeasure G (G ⧸ Γ) μ] in
 theorem period_scale (z : A) (c : ℂ) (x : V) :
     period Γ u χ (form π e (c • x)) μ z = c • period Γ u χ (form π e x) μ z := by
-  unfold period UnipotentPeriodAverage.average
-  rw [smul_eq_mul, ← integral_const_mul]
-  congr 1
-  funext q
-  simp [quotientFunction, integrand, mul_left_comm]
+  unfold period UnipotentPeriodAverage.average quotientFunction integrand
+  rw [← integral_smul]
+  apply integral_congr_ae
+  filter_upwards with q
+  rw [map_smul, Pi.smul_apply, mul_smul_comm]
 
-/-- Integration at a specified point defines a linear functional. -/
-def line (z : A) : V →ₗ[ℂ] ℂ where
+def line (π : Representation ℂ A V) (e : V →ₗ[ℂ] ℂ) (Γ : Subgroup G) (u : G →* A) (χ : G →* ℂ) (h : Data π e Γ u χ) [CompactSpace (G ⧸ Γ)] [MeasurableSpace (G ⧸ Γ)] [BorelSpace (G ⧸ Γ)] (μ : Measure (G ⧸ Γ)) [IsProbabilityMeasure μ] [SMulInvariantMeasure G (G ⧸ Γ) μ] (z : A) : V →ₗ[ℂ] ℂ where
   toFun x := period Γ u χ (form π e x) μ z
   map_add' := period_add π e Γ u χ h μ z
-  map_smul' c x := period_scale π e Γ u χ μ z c x
+  map_smul' := period_scale π e Γ u χ μ z
 
 theorem line_apply (z : A) (x : V) :
     line π e Γ u χ h μ z x = period Γ u χ (form π e x) μ z := rfl
@@ -110,11 +94,11 @@ theorem translate_line (z a : A) (x : V) :
   unfold period
   congr 1
   funext b
-  simp only [integrand, right, mul_assoc]
+  rw [integrand, integrand, right, mul_assoc]
 
 theorem equivariant (z : A) (a : G) (x : V) :
     line π e Γ u χ h μ (u a * z) x = χ a * line π e Γ u χ h μ z x :=
-  period_equivariant Γ u χ (form π e x) μ h.continuous h.character (locally π e h.action x)
+  period_equivariant Γ u χ _ μ h.continuous h.character (locally π e h.action x)
     h.trivial (automorphic π e Γ u χ h x) a z
 
 theorem conjugated_action (d : A) (a : G) (x : V) :
@@ -135,8 +119,8 @@ theorem nonzero_iff (z : A) :
   · intro hn
     by_contra! he
     exact hn (LinearMap.ext fun x => he x z)
-  · rintro ⟨x,t,hx⟩ he
-    exact nonzero_at π e Γ u χ h μ z t x hx (LinearMap.congr_fun he _)
+  · rintro ⟨x, t, hx⟩ he
+    exact nonzero_at π e Γ u χ h μ z t x hx (by rw [he]; rfl)
 
 theorem local_law {B : Type*} [Group B] (j : B →* A) (U : Subgroup B) (d : A)
     (w : U →* ℂˣ) (hl : ∀ a : U, ∃ b : G,
@@ -144,21 +128,19 @@ theorem local_law {B : Type*} [Group B] (j : B →* A) (U : Subgroup B) (d : A)
     functional (π.comp j) U w (line π e Γ u χ h μ d⁻¹) := by
   intro a x
   obtain ⟨b, hb, hw⟩ := hl a
-  have he : j a.val = d * u b * d⁻¹ := by rw [← hb]; group
   change line π e Γ u χ h μ d⁻¹ (π (j a.val) x) = _
-  rw [he, conjugated_action, hw]
+  rw [translate_line, ← hw, ← equivariant, ← hb, mul_inv_cancel_right]
 
 theorem witness (z : A) (x : V) (hx : line π e Γ u χ h μ z x ≠ 0) :
     ∃ b : G, form π e x (u b * z) ≠ 0 := by
   by_contra! he
   apply hx
   rw [line_apply]
+  unfold period
   have hz : integrand u χ (form π e x) z = fun _ => 0 := by
     funext b
     rw [integrand, he, mul_zero]
-  unfold period
-  rw [hz]
-  exact (average_normalized Γ μ).const 0
+  rw [hz, (average_normalized Γ μ).const]
 
 theorem equal_on_support (z : A) (x y : V)
     (he : ∀ b : G, form π e x (u b * z) = form π e y (u b * z)) :
@@ -176,12 +158,11 @@ theorem restrict_period (B : Subgroup A) (hb : ∀ b : G, u b ∈ B) (z : B) (x 
 theorem restrict_nonzero (B : Subgroup A) (hb : ∀ b : G, u b ∈ B) (z : A) (hz : z ∈ B)
     (x : V) (hx : line π e Γ u χ h μ z x ≠ 0) :
     form (π.comp B.subtype) e x ≠ 0 := by
-  obtain ⟨b, hn⟩ := witness π e Γ u χ h μ z x hx
+  obtain ⟨b, hb'⟩ := witness π e Γ u χ h μ z x hx
   intro he
-  exact hn (congrFun he ⟨u b * z, B.mul_mem (hb b) hz⟩)
+  exact hb' (congrFun he ⟨_, B.mul_mem (hb b) hz⟩)
 
 include h in
-/-- A nonzero coefficient at any point can be translated into the subgroup. -/
 theorem translated_restriction (B : Subgroup A) (hb : ∀ b : G, u b ∈ B)
     (d : A) (hd : d ∈ B) (t : A) (x : V) (hx : period Γ u χ (form π e x) μ t ≠ 0) :
     form (π.comp B.subtype) e (π (d * t) x) ≠ 0 := by
@@ -193,8 +174,9 @@ omit [TopologicalSpace A] [IsTopologicalGroup A] in
 theorem restrict_fixed (B L : Subgroup A) (x : V) (hx : x ∈ invariants π L)
     (g k : B) (hk : k.val ∈ L) :
     form (π.comp B.subtype) e x (g * k) = form (π.comp B.subtype) e x g := by
-  change form π e x (g.val * k.val) = form π e x g.val
-  rw [← right, show π k.val x = x from hx ⟨k.val,hk⟩]
+  rw [← right]
+  exact congrArg (fun y => form (π.comp B.subtype) e y g) (show (π.comp B.subtype) k x = x
+    from hx ⟨k.val, hk⟩)
 
 end Functional
 
@@ -221,14 +203,17 @@ theorem descend (hop : ∀ i ∈ D, localStep K J π η (line π e Γ u χ h μ 
         k.val ∈ level K (supported J D) ∅ →
         (∏ i ∈ S, η i (k.val i)) = 1 →
         form (π.comp B.subtype) e y (g * k) = form (π.comp B.subtype) e y g := by
-  have hv : line π e Γ u χ h μ d⁻¹ (π (d * t) x) = period Γ u χ (form π e x) μ t := by
+  let f := line π e Γ u χ h μ d⁻¹
+  have he : f (π (d * t) x) = period Γ u χ (form π e x) μ t := by
+    unfold f
     rw [translate_line, inv_mul_cancel_left, line_apply]
-  obtain ⟨y,hy,hy',_⟩ := kernel_fixed K J π η D _ hop h.action S hS
-    (π (d*t) x) (hv.symm ▸ hx)
-  have he := hy'.trans hv
-  refine ⟨y,he,restrict_nonzero π e Γ u χ h μ B hb d⁻¹ (B.inv_mem hd) y
-    (he.symm ▸ hx), fun g k hk ht => ?_⟩
-  exact restrict_fixed π e B _ y hy g k ⟨hk,ht⟩
+  obtain ⟨y, hy, hv, _⟩ := kernel_fixed K J π η D f hop h.action S hS (π (d * t) x)
+    (he.symm ▸ hx)
+  have hy' := hv.trans he
+  refine ⟨y, hy', restrict_nonzero π e Γ u χ h μ B hb d⁻¹ (B.inv_mem hd) y
+    (hy'.symm ▸ hx), ?_⟩
+  intro g k hk hη
+  exact restrict_fixed π e B _ y hy g k ⟨hk, hη⟩
 
 variable (U : ∀ i, Subgroup (H i)) (ψ : ∀ i, U i →* ℂˣ)
 
@@ -258,18 +243,22 @@ theorem period_and_level
       ∀ g k : B, (∀ i ∈ D, k.val i ∈ J i ∧ η i (k.val i) = 1) →
         (∀ i ∉ D, k.val i = 1) →
         form (π.comp B.subtype) e y (g * k) = form (π.comp B.subtype) e y g := by
-  have hop (i) (hi : i ∈ D) : localStep K J π η (line π e Γ u χ h μ d⁻¹) i :=
+  have hop (i : ι) (hi : i ∈ D) : localStep K J π η (line π e Γ u χ h μ d⁻¹) i :=
     from_cyclic K J π η _ i (U i) (ψ i) (ht i hi)
       (local_character Γ μ K π e u χ h d U ψ i (hm i hi)) (hc i hi)
-  obtain ⟨y, hv, hn, hy⟩ := descend Γ μ K J π e u χ h d D η S hS B hb hd hop t x hx
-  refine ⟨y, hv, hn, fun g k hk hk' => hy g k ?_ ?_⟩
-  · exact (mem_supported K J D k.val).mpr ⟨fun i hi => (hk i hi).1, hk'⟩
-  · apply Finset.prod_eq_one
+  obtain ⟨y, hy, hn, hfix⟩ := descend Γ μ K J π e u χ h d D η S hS B hb hd hop t x hx
+  refine ⟨y, ?_, hn, ?_⟩
+  · rw [← restrict_period π e Γ u χ h μ B hb]
+    exact hy
+  · intro g k hk hk'
+    apply hfix g k ((mem_supported K J D k.val).mpr ⟨fun i hi => (hk i hi).1, hk'⟩)
+    apply Finset.prod_eq_one
     intro i _
     by_cases hi : i ∈ D
     · exact (hk i hi).2
-    rw [hk' i hi, map_one]
+    · rw [hk' i hi, map_one]
 
 end Product
+
 end Liuxiv.WhittakerPeriodRestriction
 end
