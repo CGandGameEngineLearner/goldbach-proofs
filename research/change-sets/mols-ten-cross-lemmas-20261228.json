@@ -8,8 +8,8 @@
     "statement_sha256": "69fb87a3b241d3ed3e3fe5819215af7ada30edf755d7d9d515a022ceee5d305f"
   },
   "motivation": {
-    "zh": "申请在 Goldbach 主研究台按下列顺序复核独立命题。先限制完整自同构群和剩余对称型，再核查投影、交叉和补全。每条可以单独审阅和登记。",
-    "en": "Please review these independent statements for the Goldbach desk in the order listed. The first ones bound the full automorphism group and its remaining symmetry type. The others cover projections, crossings and completions. Each can be reviewed and registered separately."
+    "zh": "本提案保留原有 20 项的编号，便于逐条核对。建议先核验第 5 项的六文件证明包。第 1 项另有加强版，申请以加强版替代原结论。其余各项可独立审阅。",
+    "en": "The original 20 item numbers are retained for review. Item 5 has a six-file proof package ready for verification. Please consider the stronger replacement for item 1, then review the other items individually."
   },
   "tasks": [
     {
@@ -57,7 +57,7 @@
       },
       "brief": {
         "zh": "此结论排除反例中的一类对称性，无需假设完整自同构群恰有两个元素。八个不动点指第五列的符号。它不处理四个固定符号的情形，也不排除平凡自同构群。",
-        "en": "This excludes one type of symmetry in a counterexample without assuming that its full automorphism group has order two. The eight fixed points are symbols of the remaining column. The four-fixed-symbol case and trivial symmetry remain open."
+        "en": "This excludes one type of symmetry in a counterexample without assuming that its full automorphism group has order two. The eight fixed points are symbols of the remaining column. This lemma does not address four fixed symbols or rule out trivial symmetry."
       },
       "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
       "program": "foundation",
@@ -128,8 +128,8 @@
         "en": "In a counterexample, a row permutation realized by separate symbol relabellings with every column kept in place is the identity."
       },
       "brief": {
-        "zh": "这给出完整自同构群到五列置换群的作用核。即便群阶已知为 2，仍需确定非平凡元素是否移动列。",
-        "en": "This determines the kernel of the action on the five columns. Even for a group of order two, one must decide whether its nonidentity element moves a column."
+        "zh": "这给出自同构群在五列上的作用核。特别地，若群阶为 2，非恒等元必须移动至少一列。",
+        "en": "The action on the five columns has trivial kernel. In particular, if the group has order two, its nonidentity element must move at least one column."
       },
       "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561#discussioncomment-20782615",
       "program": "foundation",
@@ -201,7 +201,7 @@
       },
       "brief": {
         "zh": "一行在两类方向中分别落在 h、q 条标出线上。必有 (h,q) 为 (0,0)、(1,2)、(3,0)，或 h=2。对任一 3 线方向中的每条标出线，恰两行满足 h=1，恰一行满足 h=2 且在另一个 3 线方向的标出线上。对任一 3 线方向中的每条未标线，设 M 为它的已覆盖行中，在另一个 3 线方向落在 w=3 的未标线上的行数，则 M+2≤2w。两个方向均适用。无需假设原题失败，未断言 86 行可达。",
-        "en": "Let h and q count the marked lines through a row in the six-line and three-line directions respectively. Either (h,q) is (0,0), (1,2) or (3,0), or h=2. On any marked line in either three-line direction, exactly two rows have h=1 and exactly one has h=2 and lies on a marked line in the other three-line direction. For each unmarked line in either three-line direction, count its covered rows lying on an unmarked line with w=3 in the other three-line direction. This count M satisfies M+2≤2w for the original line. No counterexample hypothesis is needed. Attainability of 86 remains open."
+        "en": "Let h and q count the marked lines through a row in the six-line and three-line directions respectively. Either (h,q) is (0,0), (1,2) or (3,0), or h=2. On any marked line in either three-line direction, exactly two rows have h=1 and exactly one has h=2 and lies on a marked line in the other three-line direction. For each unmarked line in either three-line direction, count its covered rows lying on an unmarked line with w=3 in the other three-line direction. This count M satisfies M+2≤2w for the original line. No counterexample hypothesis is needed. The statement does not assert that 86 is attainable."
       },
       "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
       "program": "foundation",
@@ -272,8 +272,8 @@
         "en": "For the 34 rows B listed in the statement and w = (7,1,6,4,5), no valid array contains both B and w. The set B is nonextendible if and only if adjoining each of the other 31 listed rows gives a nonextendible set."
       },
       "brief": {
-        "zh": "行可在任意位置。结论依赖完整的 B。其余 31 个分支和单独 B 的不可补全性仍待证明。",
-        "en": "The rows may occur in any order. The exclusion uses the whole set B. The other 31 branches and nonextendibility of B alone remain open."
+        "zh": "行可在任意位置。排除结论使用完整的 B 和指定行 w。对 B 本身，本项给出其余 31 个分支的等价归约。",
+        "en": "The rows may occur in any order. The exclusion uses the entire set B together with the specified row w. For B alone, this item gives an equivalence with the other 31 nonextension tests."
       },
       "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
       "program": "foundation",
@@ -400,13 +400,13 @@
       ],
       "output": "L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
       "explanation": {
-        "zh": "各项分别限制假想反例、给出得到合格交叉的充分条件或提供独立的计数与补全检验。它们尚未排除所有平凡对称或四固定符号的情形。",
-        "en": "These results constrain counterexamples, give sufficient conditions for a good cross, or supply counting and completion tests. The asymmetric and four-fixed-symbol cases are still open."
+        "zh": "这些引理给出反例的必要条件、合格交叉的充分条件及计数和补全检验。原第 1 项将群阶限制为 1 或 2。另行申请的加强版进一步排除阶为 2 的情形。仍需排除自同构群平凡的反例。",
+        "en": "These lemmas give necessary conditions on counterexamples, sufficient conditions for a good cross, and counting and completion tests. Item 1 bounds the group order to one or two. A separate proposal strengthens the conclusion to order one. Counterexamples with trivial symmetry still have to be ruled out."
       }
     }
   ],
   "route_note": {
-    "zh": "沿用母题的 default 路线，分类和编号供维护者确认。各题只用 Mathlib，所需条件均写在各自题面里。申请按条去重，已有贡献保留原署名。母题仍开放。",
-    "en": "Use the default route of the parent, with classification and IDs subject to maintainer review. Each statement uses only Mathlib and includes its hypotheses. Please deduplicate individually and preserve prior attribution. The parent remains open."
+    "zh": "母题在 Goldbach 主研究台的动态路线 default 下。本变更集保留原提案编号。两份单题目录申请使用静态路线 mols-ten-cross。第 5 项仅按 #15451 登记。第 1 项如采用 #15710 的加强版，请勿另行登记旧版。已有等价题时请沿用原题号及署名。",
+    "en": "The parent uses the dynamic default route on the Goldbach desk. The two catalogue proposals use the static mols-ten-cross route. Register item 5 only through #15451. If the stronger statement in #15710 is adopted, omit the original item 1. Reuse existing IDs and attribution for equivalent tasks."
   }
 }

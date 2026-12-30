@@ -2,7 +2,15 @@
 
 [Goldbach 母题](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions) · [讨论 #10561](https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561) · [20 条完整 Lean 题面](../change-sets/mols-ten-cross-lemmas-20261228.json)
 
-申请逐项审阅。第 1 至 4 项优先，因为它们限制所有反例或所有三列投影。若希望先复验一个较小的独立证明，建议选第 5 项。母题仍未解决。
+## 登记顺序与范围 · Registration and scope
+
+下表保留原有 20 个编号，便于核对题面。建议先核验第 5 项。两份单题申请共用 Goldbach 主研究台的 `mols-ten-cross` 路线，母题仍在动态路线 `default` 下。
+
+- **第 5 项仅通过 [#15451](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/15451) 申请登记。** 两处 Lean 声明逐字相同。六文件证明包已在本地独立重建和重放。[公开复核](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/15451#pullrequestreview-6528697610)核对了量词、按整条线的并集计数以及取等的必要条件。
+- **第 1 项优先采用 [#15710](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/15710) 的加强版。** 旧结论允许群阶为 1 或 2。四个和八个固定符号的两组排除均已在本地完成重放。加强版断言反例的自同构群只有恒等元。[公开复核](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/15710#pullrequestreview-6554894900)建议用它替代旧版。若采用加强版，请勿重复登记第 1 项。
+- 其余 18 项可逐条审阅。上述两次复核限于公开题面与目录，私有证明尚未向研究台正式提交。母题还需处理自同构群平凡的阵列。
+
+Please register item 5 only through #15451. The stronger statement in #15710 would replace item 1. The two reviews cover the public statements and catalogue changes. The private proofs have not yet been submitted for official verification. The remaining 18 items can be reviewed independently.
 
 ## 记号与范围
 
@@ -16,9 +24,9 @@ $$
 
 不同方向的两条线在其余三列上的置换奇偶位若有相同的相等关系，则称它们兼容。第 5、11 项按**整条线的并集**计数。第 8、9、10 项的矩形支撑只计参与指定四行矩形的非中心行。第 10 项同时使用这两种集合。
 
-## 复核顺序 · Review order
+## 原提案编号 · Original item numbers
 
-| 顺序 | 选中标题查看正式题面 | Result |
+| 编号 | 选中标题查看正式题面 | Result |
 | ---: | --- | --- |
 | 1 | [反例的完整自同构群阶为 1 或 2](../change-sets/mols-ten-cross-lemmas-20261228.json#L16) | Full automorphism group of a counterexample |
 | 2 | [非平凡对称反例必有四固定符号正规形](../change-sets/mols-ten-cross-lemmas-20261228.json#L34) | Four fixed symbols in every symmetric counterexample |
@@ -45,13 +53,13 @@ $$
 
 - **1 至 4、7、14、19**　完整自同构群按行、列置换对计数。第 1 项涵盖原来单独讨论的群阶被 3 或 5 整除的情形。第 2 项的本地证明使用第 3 项及对称型分类。第 2 项只刻画有非平凡对称性的反例。第 4 项允许投影上的对称无法延伸到全阵。第 19 项是已公开的[通用工具](https://github.com/XFDG/goldbach-proofs/blob/6a1073c32763c8fea01162eb112d633941ef805a/lean/Conjectures/Goldbach/OrderThreeEdgePartition.lean)。
 - **5、6、8 至 11、13**　第 5、11 项均假设每条线在每一其他方向至多有三个兼容伙伴，无须假定母题失败。第 6 项计算不同的带标号行集。第 13 项计算线对，多个线对可对应同一行。第 8 项的本地证明使用第 9 项，第 10 项使用第 8 项。分别核验时可按 9、8、10 的次序处理。
-- **12、15、16、18、20**　第 12 项给出补全数的上界。第 15 项仅排除列出的 34 行与 $(7,1,6,4,5)$ 同时出现。尚余 31 个分支。第 16 项的结论是包含任一指定行集即有合格交叉。第 18 项的任意整权公式与第 20 项的六行计数给出局部检验。
+- **12、15、16、18、20**　第 12 项给出补全数的上界。第 15 项排除列出的 34 行与 $(7,1,6,4,5)$ 同时出现，并把单独这 34 行的不可补全性归约到其余 31 个分支。第 16 项的结论是包含任一指定行集即有合格交叉。第 18 项的任意整权公式与第 20 项的六行计数给出局部检验。
 - **17**　复核 [Relestic 在原帖中的观察](https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561)。请保留原归属。相关前置工作包括 quietsmile 的[偶交叉归一化](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-even-cross-normalization)与[符号相容性限制](https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-compatible-sign-restrictions)。如有等价登记，请直接沿用。
 
 ## 核验记录 · Verification scope
 
 20 条独立题面各自只需 Mathlib。使用 Lean 4.36.0 和仓库锁定版本，在本地核对每条题面与证明结论、重放对应入口，公理检查仅涉及 `propext`、`Classical.choice`、`Quot.sound`。大型证明复用了已有依赖对象。第 5 项另从六个源文件在空项目对象目录中编译、重放，并通过本地打包检查。题面 SHA-256 为 `8daf6f9c51a587c3126d4b759cbf7870ce3e64b91c4364d152726eea7fa8c0aa`，不含末尾换行。
 
-These are proposed tasks for the Goldbach desk. The parent asks for an even normalized cross in which at least one of the three relative permutations has no 2-cycle. The leading results reduce any counterexample to trivial symmetry or a specific four-fixed-symbol symmetry. Both cases remain open. Every statement is closed over Mathlib. The local proofs share intermediate results as indicated above. Entry-point replay reused existing dependencies for large proofs. Item 5 also passed a clean six-file rebuild. Official verification requires registered tasks and separate private submissions. Please have a second reviewer compare the hypotheses, quantifiers and conclusions in both languages.
+These are proposed tasks for the Goldbach desk. The parent asks for an even normalized cross in which at least one of the three relative permutations has no 2-cycle. The local replay for the stronger proposal rules out the order-two case. The case of trivial symmetry remains open. Every statement is closed over Mathlib. The local proofs share intermediate results as indicated above. Entry-point replay reused existing dependencies for large proofs. Item 5 also passed a clean six-file rebuild. Official verification requires registered tasks and separate private submissions. Please have a second reviewer compare the hypotheses, quantifiers and conclusions in both languages.
 
 背景文献为 Gill 与 Wanless 的 [Pairs of MOLS of order ten satisfying non-trivial relations](https://arxiv.org/abs/2204.10996v1)。具体命题的出处与讨论链接见各条 `source` 字段。这里的优先级只用于复核，未对各条的首创性或可得积分作出判断。
