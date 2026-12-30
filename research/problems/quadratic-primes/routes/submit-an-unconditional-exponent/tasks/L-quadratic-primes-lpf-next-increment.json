@@ -1,0 +1,19 @@
+{
+  "id": "L-quadratic-primes-lpf-next-increment",
+  "statement": "∀ B : ℕ, ∃ n p : ℕ, B < n ∧ Nat.Prime p ∧ p ∣ n ^ 2 + 1 ∧ n ^ 53 < p ^ 40",
+  "plain_statement": {
+    "zh": "对任意界 B，存在 n > B，使 n² + 1 有素因子 p > n^1.325。",
+    "en": "For every bound B there is an n > B such that n² + 1 has a prime divisor p > n^1.325."
+  },
+  "brief": {
+    "zh": "在已核验的 1.324 记录之上继续提高指数。重新核对区间质量预算的各项上界，再证明指数 1.325 下存在无穷多个见证。",
+    "en": "Raise the exponent beyond the verified 1.324 record. Recheck each upper bound in the block mass budget, then prove unbounded witnesses at exponent 1.325."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/296e17ee1c154f04a8a328becdc5c4cc077a65a0/lean/Conjectures/QuadraticPrimes/LpfNext/MassReduction.lean",
+  "program": "correlation",
+  "imports": [],
+  "parallel": true,
+  "lpf_exponent": "1.325",
+  "depends_on": [],
+  "challenge_only": true
+}
