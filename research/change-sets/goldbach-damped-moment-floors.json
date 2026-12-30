@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "8a774edb4eba67e0595c45e7ab1c0cf0c152eee6",
+  "request_id": "goldbach-damped-moment-floors",
+  "parent": {
+    "id": "L-goldbach-blue-dyadic-rough-damped-margin",
+    "statement_sha256": "a7492fe009764d33d4252c5473dec504b777a8a8d87b2943c028f6f235d6b332"
+  },
+  "motivation": {
+    "zh": "父题 L-goldbach-blue-dyadic-rough-damped-margin 要把 ∑_{p∈C}(−1/4)^{Ω(N−p)} 压到 −(1/64+δ)|C| 以下。其证明提示把“合数补数每项至少 −1/64、素数项为 −1/4”当作现成步骤，但仓库里没有任何已核验引理提供这一步：父题 depends_on 只有 rough-fifth-mass / rough-fifth-square-error / rough-fifth-bridge，三者都不含阻尼矩的逐点界或分类界。本变更集把这一步拆成两条可单独核验的输入引理。",
+    "en": "The parent L-goldbach-blue-dyadic-rough-damped-margin must push sum_{p in C} (-1/4)^{Omega(N-p)} below -(1/64+delta)|C|. Its proof hint treats 'each composite complement contributes at least -1/64, prime terms are -1/4' as a ready-made step, but no verified lemma in the repository provides it: the parent's depends_on lists only rough-fifth-mass / rough-fifth-square-error / rough-fifth-bridge, none of which contains a pointwise or two-class damped-moment floor. This change set splits that step into two separately checkable input lemmas."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-damped-moment-pointwise-floor",
+      "statement": "∀ k : ℕ, 2 ≤ k → -(1/64 : ℝ) ≤ (-1/4 : ℝ)^k",
+      "plain_statement": {
+        "zh": "蓝队 · 阻尼矩的逐点下界（k ≥ 2）",
+        "en": "Blue · Pointwise floor for the damped moment (k >= 2)"
+      },
+      "brief": {
+        "zh": "待证。对每个 k ≥ 2，证明 (−1/4)^k ≥ −1/64。这是阻尼 Liouville 矩分解的逐点界：|(-1/4)^k| = (1/4)^k ≤ (1/4)^3 = 1/64（k ≥ 3），而 k = 2 时 (−1/4)^2 = 1/16 ≥ −1/64。常数 −1/64 在 k ≥ 2 口径下已最优：k = 3 处取等，k = 1 处结论为假。父题 L-goldbach-blue-dyadic-rough-damped-margin 的候选集满足 Ω(N−p) ∈ {1,2,3,4}，因此必须覆盖 Ω = 2。",
+        "en": "To prove. For every k >= 2, show (-1/4)^k >= -1/64. This is the pointwise bound behind the damped Liouville moment decomposition: |(-1/4)^k| = (1/4)^k <= (1/4)^3 = 1/64 for k >= 3, while at k = 2 one has (-1/4)^2 = 1/16 >= -1/64. The constant -1/64 is optimal for k >= 2: equality holds at k = 3 and the claim fails at k = 1. The parent task L-goldbach-blue-dyadic-rough-damped-margin has Omega(N-p) in {1,2,3,4} on its candidate set, so Omega = 2 must be covered."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    },
+    {
+      "id": "L-goldbach-blue-damped-moment-two-class-floor",
+      "statement": "∀ (C A B : Finset ℕ) (f : ℕ → ℕ),\n    A ∪ B = C → Disjoint A B →\n    (∀ p ∈ A, f p = 1) →\n    (∀ p ∈ B, 2 ≤ f p) →\n    -(1/4 : ℝ) * (A.card : ℝ) - (1/64 : ℝ) * (B.card : ℝ)\n      ≤ ∑ p ∈ C, (-1/4 : ℝ)^(f p)",
+      "plain_statement": {
+        "zh": "蓝队 · 两类划分下的阻尼矩总下界（B 上只需 f ≥ 2）",
+        "en": "Blue · Total floor for the damped moment over a two-class partition (only f >= 2 on B)"
+      },
+      "brief": {
+        "zh": "待证。设 A ∪ B = C 且 A、B 不交，f 在 A 上取 1、在 B 上 ≥ 2。证明 ∑_{p∈C} (−1/4)^{f p} ≥ −|A|/4 − |B|/64。这是把逐点界按两类求和：A 上每项恰为 −1/4，B 上每项不低于 −1/64。界在 A = {0}、B = {1}、f 0 = 1、f 1 = 3 时取等。",
+        "en": "To prove. Let A ∪ B = C with A and B disjoint, f equal to 1 on A and at least 2 on B. Show sum over p in C of (-1/4)^(f p) >= -|A|/4 - |B|/64. This sums the pointwise bound over the two classes: each term on A is exactly -1/4 and each term on B is at least -1/64. Equality holds at A = {0}, B = {1}, f 0 = 1, f 1 = 3."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8292",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-blue-damped-moment-pointwise-floor",
+        "L-goldbach-blue-damped-moment-two-class-floor"
+      ],
+      "output": "L-goldbach-blue-dyadic-rough-damped-margin",
+      "explanation": {
+        "zh": "两条输入形式化父题证明提示中的那一步：逐点界覆盖 Ω ≥ 2（含 Ω = 2，父题候选集上 Ω ∈ {1,2,3,4}），两类界把素数类 A 与合数类 B 合并成 ∑_{p∈C}(−1/4)^{f p} ≥ −|A|/4 − |B|/64。把它与父题的目标上界 ∑ ≤ −(1/64+δ)|C| 联立，即得父题提示中的 P ≥ 64δ|C|/15（P = |A| 为 N−p 为素数的个数）。δ > 0 的严格改进、非平方自由项的平方误差支付与 Buchstab 分解仍留在父题。",
+        "en": "The two inputs formalise that step of the parent's proof hint: the pointwise floor covers Omega >= 2 (including Omega = 2; on the parent's candidate set Omega is in {1,2,3,4}), and the two-class floor merges the prime class A and the composite class B into sum_{p in C} (-1/4)^{f p} >= -|A|/4 - |B|/64. Combined with the parent's target upper bound sum <= -(1/64+delta)|C| this yields the P >= 64 delta |C| / 15 of the parent's hint (P = |A| counts p with N-p prime). The strict delta > 0 improvement, the square-error payment for non-squarefree terms and the Buchstab decomposition stay in the parent."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "两条均为纯陈述输入引理，不依赖任何自定义定义；陈述可逐字冻结并独立机检。分类下界只覆盖父题证明提示中的初等一步，不降低父题本身的难度。",
+    "en": "Both are pure-statement input lemmas with no custom definitions; each statement can be frozen verbatim and machine-checked independently. The class floor only covers the elementary step in the parent's proof hint and does not lower the parent's own difficulty."
+  }
+}
