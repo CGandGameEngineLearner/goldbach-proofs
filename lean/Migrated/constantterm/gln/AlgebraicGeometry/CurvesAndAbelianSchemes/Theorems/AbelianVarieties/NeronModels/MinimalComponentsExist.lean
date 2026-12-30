@@ -192,7 +192,7 @@ theorem solution
     let Θ : FractionRing ((W : Scheme.{u}).presheaf.stalk ⟨T.y, hyW⟩) ≃+* FractionRing (T.Y.presheaf.stalk T.y) :=
       IsFractionRing.ringEquivOfRingEquiv θ
     let e :=
-      AlgEquiv.ofRingEquiv (R := T'.Y.presheaf.stalk (u.1.base ⟨T.y, hyW⟩)) (e := Θ) (fun x => by
+      AlgEquiv.ofRingEquiv (R := T'.Y.presheaf.stalk (u.1.base ⟨T.y, hyW⟩)) (f := Θ) (fun x => by
         show Θ (algebraMap _ (FractionRing ((W : Scheme.{u}).presheaf.stalk ⟨T.y, hyW⟩)) ((u.1.stalkMap ⟨T.y, hyW⟩).hom x)) =
           algebraMap (T.Y.presheaf.stalk T.y) (FractionRing (T.Y.presheaf.stalk T.y)) (φ.hom x)
         rw [IsFractionRing.ringEquivOfRingEquiv_algebraMap]
@@ -381,7 +381,7 @@ theorem isFractionRing_and_formallySmooth_stalk_opens
     show r.symm (φ a) = ψ a
     rw [hφψ, r.symm_apply_apply])
   let eK :=
-    AlgEquiv.ofRingEquiv (R := O') (e := (IsFractionRing.ringEquivOfRingEquiv r.symm : FractionRing SX ≃+* FractionRing SW)) (fun a => by
+    AlgEquiv.ofRingEquiv (R := O') (f := (IsFractionRing.ringEquivOfRingEquiv r.symm : FractionRing SX ≃+* FractionRing SW)) (fun a => by
       show IsFractionRing.ringEquivOfRingEquiv r.symm (algebraMap SX (FractionRing SX) (φ a)) =
         algebraMap SW (FractionRing SW) (ψ a)
       rw [IsFractionRing.ringEquivOfRingEquiv_algebraMap, hφψ, r.symm_apply_apply])

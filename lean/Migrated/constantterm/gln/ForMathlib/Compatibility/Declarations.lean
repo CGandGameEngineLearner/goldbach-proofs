@@ -1021,7 +1021,7 @@ theorem CompatibilityTheory.Unitization.sqrt_inr.{u_1} {A : Type u_1} [NonUnital
   apply _root_.Unitization.sqrt_inr <;> assumption
 
 theorem CompatibilityTheory.Unitization.inr_le_iff.{u_1} {A : Type u_1} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] (a b : A) (ha : IsSelfAdjoint a := by cfc_tac) (hb : IsSelfAdjoint b := by cfc_tac) : (↑a : Unitization ℂ A) ≤ (↑b : Unitization ℂ A) ↔ a ≤ b := by
-  exact _root_.Unitization.inr_le_inr_iff ℂ
+  exact _root_.Unitization.inr_le_inr_iff
 
 theorem CompatibilityTheory.CStarAlgebra.star_right_conjugate_le_norm_smul.{u_1} {A : Type u_1} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A] {a b : A} (hb : IsSelfAdjoint b := by cfc_tac) : a * b * Star.star a ≤ ‖b‖ • (a * Star.star a) := by
   apply _root_.CStarAlgebra.star_right_conjugate_le_norm_smul <;> assumption
