@@ -4,7 +4,7 @@
 
 **Summary.** The capacity bound holds when every deleted prime has a complement that is prime or belongs to the added set. This covers the proposed revision in #9652. For the current U4 statement, the open part is a uniform estimate on a subset of the deletions that can be restored without creating a pair. All Lean checks reported here are local.
 
-**本次新增**　文末给出一个关于素数特征和的无条件二择一结论，以及两种等价条件。其中一种可对给定偶数用整数核对。推导充分大偶数的哥德巴赫表示需要现行 U4 和额外估计。
+**本次新增**　文末把 U4 归约为对素数对赋整数权重的问题，并给出素数对较多时的显式解。另有两个无条件的三择一结论，分别涉及多组替换共同拆开的素数对，以及略大于平方根的模数上的特征和。各项条件推论均注明所用假设。
 
 ## 两个版本的差别
 
@@ -309,11 +309,74 @@ $$
 
 例如 $N=35\,928\,036$、$C=k=0$ 时，一份整数算例给出 $H=2\,004\,755$，小于 $|P|=2\,200\,111$。这是独立程序复算的单点结果。**仍须证明的是对所有充分大偶数的统一存在性。** 有限搜索无法替代这一步。
 
+## 只给素数对赋整数权重
+
+以下用 $\mathcal R_N=\{p:p<N-p,\ p,N-p\ \text{均为素数}\}$ 表示无序素数对，以较小的一端为编号。它与前文的有序计数 $R(N)$ 不同。中点 $N/2$ 不计入 $\mathcal R_N$。令 $\ell=\log L$，$E_j=\sqrt N L^j$。
+
+先放宽求和条件。取 $S\subseteq[2,N)$，使 $|S|=|P|$，并要求 $D=P\setminus S$、$A=S\setminus P$ 通过原题指数 $C$ 的全部特征和检验。此时允许 $S$ 内有任意和为 $N$ 的数对。`LooseSieve.paired_estimate` 给出无条件上界
+
+$$
+\#\{p\in P\setminus S:N-p\ \text{为素数}\}\le B_C F(N).
+$$
+
+该式对所有充分大的偶数成立，$B_C$ 与 $S,N$ 无关。它还会计入被删的素数中点。
+
+记 $Z(S)$ 为两端都不在 $S$ 的无序素数对，$T(S)$ 为两端都在 $S$ 的无序素数对。固定非负整数 $j$，每对取一个非负整数 $w_p$，要求 $w_p E_j\le N$。考虑同一组权重对所有指定的 $S$ 同时满足
+
+$$
+|S\setminus P|+\sum_{p\in Z(S)}w_p
+\le H+\sum_{p\in T(S)}w_p. \tag{1}
+$$
+
+**素数对较多时有显式解。** 对任意 $U\subseteq\mathcal R_N$ 满足 $|U|\ge (3B_C+1)F(N)$，在 $U$ 上取 $w_p=\lceil N/F(N)\rceil$，其余取零。`RateUniform.many` 证明，对所有充分大的偶数，式 (1) 取 $H=0$ 即成立，无须排除任何和为 $N$ 的数对。特别地，这一范围内不可能存在原题的合格替换，因为它必须拆开或删掉每一对。
+
+**剩余问题与原题等价。** 现在只允许 $S$ 内和为 $N$ 的数对两端都是素数，允许素数中点。`RateExact.exact_sparse_pairs` 证明，对每个固定的 $j$，现行 U4 等价于下列命题。
+
+> 对任意 $C\ge0$、$K>0$，存在 $M>0$，使每个充分大的、满足 $|\mathcal R_N|< K F(N)$ 的偶数 $N$，都能选出一组上述权重，使式 (1) 取 $H=M F(N)$ 时对所有这样的 $S$ 成立。
+
+对原题的合格替换，右侧的 $T(S)$ 为空，故式 (1) 给出所需上界。反方向要让一组整数同时约束许多仍保留素数对的集合。这个方向也已形式化。**在素数对较少的范围内，这组权重的统一存在性仍待证明。**
+
+## 多组合格替换必须拆开哪些共同的素数对？
+
+称一组替换拆开了某对，是指它恰好删除该对的一端。固定非负整数 $d,j,k$，以及实数 $B>0$。`LoadCommon.alternative` 给出无条件结论。每个充分大的 $N$ 至少满足以下一项。
+
+1. 上文的素数特征和估计 $\mathcal C_d(N)$ 失效。
+2. 任取 $k$ 组检验指数为 $j$ 的合格替换，都有超过 $E_j$ 对无序素数对被这 $k$ 组替换共同拆开。对同一对，各组删除的端点可以不同。
+3. 存在一组合格替换，其检验指数为 $\max(2d+16,j+1)+11$，且 $|D|>B F(N)$。
+
+因此，若假设现行 U4，则每个充分大且满足 $\mathcal C_d(N)$ 的偶数都满足第 2 项。这里的 $k$ 在 $N$ 之前固定。该结论不保证合格替换存在。
+
+## 超过平方根后，多少个不同的导子会检验超标？
+
+令 $Q_*(N)=\sqrt N\exp(2\ell^2)$。对任何固定的 $\varepsilon>0$，当 $N$ 充分大时都有 $Q_*(N)\le N^{1/2+\varepsilon}$。对给定的 $(D,A)$，称 $q$ 为异常导子，若 $\sqrt N<q\le Q_*(N)$，且有模 $q$ 的本原非主特征 $\chi$ 满足
+
+$$
+\left|\sum_{a\in A}\chi(a)-\sum_{p\in D}\chi(p)\right|>E_j .
+$$
+
+同一导子上多个特征超标只计一次。以上模数都超出原题的检验范围。
+
+**无条件的三种可能。** 固定非负整数 $d,j,k$ 和实数 $B>0$。`EdgeCount.alternative` 证明，每个充分大的 $N$ 至少满足以下一项。
+
+1. $\mathcal C_d(N)$ 失效。
+2. 存在检验指数为 $2(d+j)+28$ 的合格替换，且 $|D|>B F(N)$。
+3. 对每个 $0\le C\le j$ 和每组检验指数为 $C$ 的合格替换，异常导子的个数严格大于 $k$。
+
+`EdgeObstruction.alternative` 还给出更强的排除性质。在前两项都不成立时，对检验指数为 $j$ 的每一组合格替换，任给 $1\le m\le N^k$，都有一个异常导子 $q$ 含素因子 $p$，满足
+
+$$
+(k+1)L<p\le32(k+1)L,\qquad p\nmid N,\qquad p\nmid m.
+$$
+
+若异常导子至多有 $k$ 个，把它们的乘积取作 $m$ 就得到矛盾。空积取 1。
+
+**条件推论。** 若现行 U4 成立，则每个充分大且满足 $\mathcal C_d(N)$ 的偶数都满足第 3 项。选取 $B$ 时使用 U4 在固定指数 $2(d+j)+28$ 下给出的常数。`EdgeCount.uniform` 进一步假设某个固定 $d$ 对所有充分大的 $N$ 都有 $\mathcal C_d(N)$，才可对所有充分大偶数得出这个结论。两个假设都还没有证明，也没有排除这些异常导子实际出现的可能。
+
 ## 检查范围与版本
 
 本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。这里没有平台核验回执，也没有给出强哥德巴赫猜想的证明。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译九份文件，核对 614 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译十一份文件，核对 722 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -329,4 +392,6 @@ $$
 | `GoldbachInverse.lean` | `af3a3f60b244d775aee898d688d31cf068b3f81e5873a07973ee4fe298498ddf` |
 | `GoldbachDual.lean` | `3e22d2bf96361d93c3934c81376891defa7d1810661c34dd0e6ac31d0e581613` |
 | `GoldbachSparse.lean` | `7b790e13e4996df1f309dc7c9c63214a52204af00737b953ec228c29b5f0c93c` |
+| `GoldbachPairs.lean` | `ad9e6922ff26b1607caad5dfd0874be970b76c28b2228666fbef3b4f6e969b88` |
+| `GoldbachEdge.lean` | `c5ba1729cb46a60e0884594075661d0cf5b6c138ecb6f8da49fcde54c26154c1` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
