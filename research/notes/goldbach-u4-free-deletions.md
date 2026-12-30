@@ -4,7 +4,7 @@
 
 **Summary.** The capacity bound holds when every deleted prime has a complement that is prime or belongs to the added set. This covers the proposed revision in #9652. For the current U4 statement, the open part is a uniform estimate on a subset of the deletions that can be restored without creating a pair. All Lean checks reported here are local.
 
-**本次新增**　若删除侧或新增侧的全部补数能由 $O(\log\log N)$ 个位于 $(\log N,32\log N]$ 且不整除 $N$ 的素数覆盖，U4 的目标上界无条件成立。式 (10) 还允许合数除数和分数权重。对于更长的预定表，式 (9) 给出依赖零点假设的分界，式 (11) 说明在式 (8) 的构造中，放宽覆盖要求能节约的成本至多相差常数因子。完整 U4 仍待解决。
+**本次新增**　在式 (6) 的零点假设下，式 (12) 将受限容量命题的检验指数从 $20$ 降为任意固定的 $2+\varepsilon$。式 (17) 对固定模数且与它互素的偶数进一步降到 $1+\varepsilon$。式 (13) 缩小了二择一中须考虑的导子集合，式 (14) 给出单个公因子的无条件上界。完整 U4 与强哥德巴赫猜想均未解决。
 
 ## 两个版本的差别
 
@@ -668,13 +668,132 @@ $$
 
 **仍缺哪一步？** 还没有证明任意合格替换都有满足上述成本限制的覆盖，或能用别的方法把未计入的余量统一压到 $O_C(F)$。式 (9) 给出受限情形的条件等价关系，无法直接补上这一步。
 
+## 检验指数可以从 20 降到哪里？
+
+固定 $\varepsilon>0$，把式 (6) 的检验指数换成 $2+\varepsilon$，其余条件保持不变。也就是说，仍以 $\mathcal B_N$ 为对象，仍要求存在统一常数 $B$ 使 $|D|\le BF$。记这个上界命题为 $H_{2+\varepsilon}$。在式 (6) 的零点假设下，`NearTwo.equivalence` 给出
+
+$$
+H_{2+\varepsilon}\quad\Longleftrightarrow\quad
+\text{所有充分大的偶数均有素数表示}. \tag{12}
+$$
+
+对预先指定的合法表列 $P_N$，式 (9) 同样可以把指数换成 $2+\varepsilon$。特别是表长与 $\ell$ 的比值趋于无穷时，要求两侧都被这张表覆盖，仍有式 (12) 的等价关系。见 `NearTwo.exact_threshold` 和 `NearTwo.above`。从右到左仍然无须零点假设。
+
+检验指数越小，允许的误差越小，需要控制的替换就越少。式 (12) 说明，在上述假设下，哪怕只控制这个更小的范围也足够。这里 $\varepsilon$ 在 $N$ 之前固定，不能令它等于零，也没有证明式 (12) 左侧的容量上界。
+
+### 只需考虑哪些导子？
+
+对固定非负整数 $a$，沿用式 (4) 对零点的实部、高度及偏离临界线距离的限制。把导子范围换成 $q\in\mathcal Q$ 且 $q\ge3$，记所得存在性命题为 $\mathcal Z_a(N;\mathcal Q)$。特征仍须本原且非主。
+
+给定实数 $M\ge1$ 和一张由式 (7) 所述素数组成的表 $P$。令 $h=\lfloor\sqrt{M\ell}\rfloor$。从原题所检验的模数出发，按下式构造集合。
+
+$$
+\begin{aligned}
+\mathcal Q_0 &= \{1,\ldots,\lfloor\sqrt N\rfloor\},\\
+\mathcal Q_{i+1} &= \mathcal Q_i\cup\{pq:p\in P,\ q\in\mathcal Q_i\},\\
+\mathcal Q(N,M,P) &= \mathcal Q_h .
+\end{aligned}
+$$
+
+允许重复乘同一素数。这个集合对取正约数封闭，所以从一般特征降到本原特征时不会离开该集合。设 $|P|\le M\ell$。对任意固定 $\delta>0$ 和充分大的 $N$，有
+
+$$
+\begin{aligned}
+|\mathcal Q(N,M,P)| &\le \sqrt N(1+|P|)^h \le \sqrt N L^\delta,\\
+\max \mathcal Q(N,M,P)&\le \sqrt N(32L)^h
+\le \sqrt N\exp(2\ell\sqrt{M\ell})\le N .
+\end{aligned}\tag{13}
+$$
+
+第一行限制不同导子的数量，第二行限制导子本身的大小。不能据此断言每个导子都小于 $\sqrt N L^\delta$。见 `Focus.closed`、`Focus.size`、`Focus.short`、`Focus.max_level` 和 `Focus.width`。
+
+**无条件的二择一。** 记 $\sigma=\min(\varepsilon,1)/2$。对充分大的 $N$，若 $R(N)\le\sqrt N L^{2a+2+\sigma}$，则对每张 $1\le |P|\le M\ell$ 的上述表，至少满足以下一项。
+
+1. $\mathcal Z_a(N;\mathcal Q(N,M,P))$ 成立。
+2. 存在检验指数为 $2a+2+\varepsilon$ 的 $\mathcal B'_N$ 替换，表覆盖 $D\setminus T_N$ 及 $A$，且 $|D|\ge |P|G/2^{34}$。
+
+`FineList.alternative` 先给定表，再给出二择一。不同表可以对应不同的零点或替换。若 $R(N)=0$，则 $T_N$ 为空，两侧都受表约束。
+
+**假设现行 U4 的推论。** 对给定的 $a,\varepsilon$，取 U4 在指数 $2a+2+\varepsilon$ 的常数 $B$。令 $M=2^{34}B+1$，就能排除表长为 $\lfloor M\ell\rfloor$ 时的第二项。因此，上述范围内每个充分大的少表示偶数，**每张**这个长度的合法表都必须在自己的导子集合中出现式 (4) 那样的零点。`Pinpoint.obstruction` 同时验证这种表存在。这里未证明零点真的存在，也未排除第一项。这条结果缩小了检验指数与导子范围，式 (4) 前后使用的表示数门槛也随之改变。
+
+### 指数怎样降下来的？
+
+用第十版的素数区间取候选。每个区间 $(x,32x]$ 都有 $x^2\ge\sqrt N$，所以 $\log x\ge L/4$。对所需导子排除了上面的零点以后，分部求和中的 $1/\log x$ 让单个非主特征素数和的界降为常数倍的 $\sqrt x L^{a+1}$。两组素数相乘得到的误差至多为常数倍的 $\sqrt N L^{2a+2}$。合并乘积集合只额外乘上 $O(\ell)$。
+
+给定表长 $m\le M\ell$，选择的放大次数 $t$ 满足 $4^t\le M\ell$，故 $2^t\le h$。每次使用一次同余条件，只需多乘一个表内素数，所需模数都在式 (13) 的集合里。放大误差因子为 $8^{2^t}/8$。当 $M$ 固定时，它乘上 $O(\ell)$ 仍小于任意固定正次幂的 $L$，因此有余量完成取整、补入表示端点和调整基数。见 `LocalStrip.recover`、`NarrowLayers.supply`、`Focus.transfer` 和 `FineScale.enough`。
+
+## 只指定一个补数的公因子
+
+另一种限制是要求同一整数 $m$ 整除一侧所有补数。允许合数 $m$。令
+
+$$
+V=LG=\frac{N\ell}{L^2},\qquad
+\mathcal D(N,m)=\{q\ge1:q\mid mr\ \text{对某个整数 }1\le r\le\sqrt N\}.
+$$
+
+例如 $m=3$ 时，只需考虑不超过 $\sqrt N$ 的模数和它们的三倍。对一般 $m$，导子属于 $\mathcal D(N,m)$ 当且仅当 $q/\gcd(q,m)\le\sqrt N$。这个描述可直接从整除条件得到。
+
+**无条件上界。** 固定 $C\ge0$。对充分大的偶数和任意合格替换，若 $1\le m\le L^2$，且 $m$ 整除删除侧或新增侧的全部补数，则
+
+$$
+\varphi(m)|D|\le (32c(C+259)+4)V. \tag{14}
+$$
+
+这里的 $c$ 与式 (10) 相同。`LaneBound.price` 不要求 $m$ 与 $N$ 互素，也不要求元素有特定位置。式 (14) 在 $\varphi(m)\ge L/(K\ell)$ 时直接给出 U4 的目标量级，$K>0$ 固定。
+
+**构造与上界匹配的情形。** 现要求 $2\le m\le L^2$ 且 $\gcd(m,N)=1$。记 $\mathcal L_N(m)$ 为下述附加限制。
+
+- 被删素数位于 $(N/64,N/2]$。
+- 新增合数位于 $(N/4096,N/4]$，等于两个不同素数的乘积，较大素因子至多为 $32\sqrt N L$。
+- $m$ 整除两侧的全部补数。
+
+若 $N$ 是充分大的无表示偶数，则或者 $\mathcal Z_0(N;\mathcal D(N,m))$ 成立，或者存在检验指数 $2+\varepsilon$、满足 $\mathcal L_N(m)$ 的合格替换，且
+
+$$
+\frac{V}{32768}\le \varphi(m)|D|\le (32c(261+\varepsilon)+4)V. \tag{15}
+$$
+
+这是 `LaneBound.sharp`。构造只筛选 $n\equiv N\pmod m$，特征检验所需的新模数为 $mr$，降到本原特征后导子落在 $\mathcal D(N,m)$。原集合中有素数表示时必须至少删去一个端点，但对这类替换，$N-d\ge N/2>m$ 且 $m\mid N-d$，所以删除端点的补数不可能是素数。此时 $\mathcal L_N(m)$ 中没有合格替换。
+
+**可变模数的分界。** 预先给定任意条件 $P(N,m)$，只检验符合 $P(N,m)$ 的上述互素模数。对指数 $2+\varepsilon$，在式 (6) 的零点假设下，`LaneBound.threshold` 将这类替换的统一容量上界等价地化为
+
+$$
+\exists K>0,\quad L\le K\varphi(m)\ell \tag{16}
+$$
+
+对每个充分大的无表示偶数及每个符合条件的模数成立。式 (16) 推出容量上界的方向无须零点假设。如果不存在符合条件的模数，该目标处的全称条件自动成立。
+
+### 固定模数还可以用更低的指数
+
+固定整数 $m\ge2$，只考虑 $\gcd(m,N)=1$ 的偶数。在式 (6) 的零点假设下，`Dilution.fixed` 给出
+
+$$
+\begin{aligned}
+&\mathcal L_N(m)\text{ 在指数 }1+\varepsilon\text{ 下满足统一容量上界}\\
+&\quad\Longleftrightarrow
+\text{所有充分大且与 }m\text{ 互素的偶数都有素数表示}.
+\end{aligned}\tag{17}
+$$
+
+若 $m$ 为偶数，右侧没有待检验的目标。取 $m=3$ 则右侧恰好检验模 6 余 2 或 4 的充分大整数。它没有处理 6 的倍数。
+
+**无条件的中间结果。** 设 $s=\min(\varepsilon,1)/4$。若充分大的偶数 $N$ 无表示、$\gcd(m,N)=1$ 且没有 $\mathcal Z_0(N;\mathcal D(N,m))$，则可在指数 $1+\varepsilon$ 下构造满足 $\mathcal L_N(m)$ 的合格替换，且
+
+$$
+32768\varphi(m)|D|\ge L^sG. \tag{18}
+$$
+
+两侧抽取权重同时乘 $L^s/L$，特征和误差与期望基数都按相同比例缩小。固定 $m$ 时，$L^s/\ell$ 趋于无穷，式 (18) 仍足以超过任意预先指定的 $BF$。`Dilution.alternative` 和 `Dilution.fixed_zero` 分别给出构造与必要的零点条件。
+
+**仍缺的估计。** 式 (14) 在 $\varphi(m)$ 较大时有用，但对固定小模数，它给出的上界仍多出数量级为 $L/\ell$ 的因子。式 (12) 与式 (17) 没有补上这个缺口。现行 U4 还包括两侧补数都没有统一公因子的替换，仍缺对全部替换有效的统一上界。
+
 ## 检查范围与版本
 
 本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。这里没有平台核验回执，也没有给出强哥德巴赫猜想的证明。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译三十三份本地文件，核对 959 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
-- 零点相关结果依赖官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 315 个上游模块。此前已从源码编译这些依赖，本次逐份核对源码摘要后复用上游编译产物。上游内部的声明不计入本地 959 条。
-- 新增十个模块也通过了 `leanchecker` 回放。另用整数和有理数检查 12,288 组平移、100,234 组表长参数和 1,240 组重叠计数。有限算例只用于核对公式。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译四十九份本地文件，核对 1,034 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 零点相关结果依赖官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 315 个上游模块。此前已从源码编译这些依赖，本次逐份核对源码摘要后复用上游编译产物。上游内部的声明不计入本地 1,034 条。
+- 新增十六个模块通过了 `leanchecker` 回放。以整数和有理数复核了 650 组模数集合、495,742 次约数检验、9,641 组单模数参数和 7,200 组缩放参数，另回放前版检查。有限算例只用于核对公式。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -714,4 +833,20 @@ $$
 | `GoldbachTranslate.lean` | `1e96e6fb314dfa8bf6686080878a469a58d33bc80cf6b52ab6390f27d3125b11` |
 | `GoldbachFamily.lean` | `400c807fdcd11b7fab3276d743dc43b0bf42fba708743e8f2b646f1d5aec4701` |
 | `GoldbachThresholdCheck.lean` | `8b5eee03ec97c65cead4ff11fab3fc1d0e59ef9d4704ca665a4e7469591e9496` |
+| `GoldbachLocal.lean` | `2f4b6cebdfff29e862abd1c63009c0cf40d70ce7ea41dc6252e5546e323edc8f` |
+| `GoldbachStock.lean` | `c0997d0e94ff7342f6c3257539e73004c544052bee21a8b201809d2c6e2d06f6` |
+| `GoldbachReserve.lean` | `12e14cba25e45bcb7a1930cc79efa6d15bad27f44edb3395d48cc820d69d3e97` |
+| `GoldbachAccuracy.lean` | `b7c6280de209279508d180a5e2f2e46f96eb78fb12e294d63de052e136d2ba9e` |
+| `GoldbachChannel.lean` | `158557c6d77768bbfffbfa6ddedd3a195fe650a006b4b273dd2267b9a8a72099` |
+| `GoldbachOne.lean` | `a7a4b645fefd54117957e73be5763b1d992966b08ca54f1dc1211531b88cee29` |
+| `GoldbachLane.lean` | `786c6896f467506ee98e303775db6d45a22449fdffefd33b4b1a9a8f4ee97d3a` |
+| `GoldbachCriterion.lean` | `f08dc74a37d9ac28e36e7e6b94e7f448eb5b851dfe1205f79e7acf6c1c447b73` |
+| `GoldbachFocus.lean` | `f77e93f82b1bec1108ba2b827db1a35a20ad7c989dc777719b18ad2d003836b4` |
+| `GoldbachPropagate.lean` | `47ba6878a97a874d5d01bd930908b8525a55e13cbf41fc339a5e2dab3df3b725` |
+| `GoldbachWidth.lean` | `ed6cde7313ebd61d192346d9278e5f697dd31d48ae8cc03845b369899752b12a` |
+| `GoldbachFine.lean` | `4ff3ecb7a3cdcff5fee5eec3c4365bc84992ae5b6b691429b5633cf7be74c63d` |
+| `GoldbachPinpoint.lean` | `8cab0eef82481275cea0fdcf8557d37ad52f8e1f4906dd1f21d1e3a3a379e625` |
+| `GoldbachNearTwo.lean` | `d61e44d76d2523c5126e9d4bc51fda6cb65660063e6f2d0e5a86912fe1f2274d` |
+| `GoldbachDilution.lean` | `c48967c3dcf38d6c48f57df0188b188c10314c1794b4db22d717636a5758cd00` |
+| `GoldbachNearOne.lean` | `27f14443b245260905fc4692459d7047d496c8a74ba4de1ec57ec2905cf6b473` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
