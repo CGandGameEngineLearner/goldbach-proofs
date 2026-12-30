@@ -4,7 +4,7 @@
 
 **Summary.** The capacity bound holds when every deleted prime has a complement that is prime or belongs to the added set. This covers the proposed revision in #9652. For the current U4 statement, the open part is a uniform estimate on a subset of the deletions that can be restored without creating a pair. All Lean checks reported here are local.
 
-**本次新增**　在式 (6) 的零点假设下，式 (12) 将受限容量命题的检验指数从 $20$ 降为任意固定的 $2+\varepsilon$。式 (17) 对固定模数且与它互素的偶数进一步降到 $1+\varepsilon$。式 (13) 缩小了二择一中须考虑的导子集合，式 (14) 给出单个公因子的无条件上界。完整 U4 与强哥德巴赫猜想均未解决。
+**第十二版新增**　[双侧除数表](#两侧分别用不同的除数表能否合并上界)给出无条件上界，并把没有覆盖的部分单独计数，见式 (19) 至 (21)。在式 (6) 的零点假设下，[受限等价式](#检验指数可以随目标一起变化)的检验指数可以随目标趋于 0，固定模数且与它互素时可以直接取 0，见式 (22) 和 (26)。现行 U4 和强哥德巴赫猜想均未解决。
 
 ## 两个版本的差别
 
@@ -787,13 +787,181 @@ $$
 
 **仍缺的估计。** 式 (14) 在 $\varphi(m)$ 较大时有用，但对固定小模数，它给出的上界仍多出数量级为 $L/\ell$ 的因子。式 (12) 与式 (17) 没有补上这个缺口。现行 U4 还包括两侧补数都没有统一公因子的替换，仍缺对全部替换有效的统一上界。
 
+## 两侧分别用不同的除数表，能否合并上界？
+
+以下式 (19) 至 (21) 均不假设零点位于临界线，也不要求替换落在式 (5) 的区间内。仍记 $L=\log N$、$\ell=\log L$、$F=N\ell^2/L^3$ 和 $V=N\ell/L^2$。本节的表可以看到替换之后再选。
+
+### 两张带权表
+
+用有限表 $P$ 覆盖删除侧，用 $Q$ 覆盖新增侧。元素是正整数，可以是合数。约定 $m\in P$ 和每个 $\operatorname{lcm}(m,r)$（$m\in P,r\in Q$）都不超过 $\lfloor N^{1/16}\rfloor$。给 $m$ 权重 $u_m\in[0,1]$，给 $r$ 权重 $v_r\ge0$。覆盖是指每个元素的补数从整除它的表项获得的权重之和至少为 1。设
+
+$$
+J(P,Q)=\sum_{m\in P}\sum_{r\in Q}
+ \frac{u_m v_r}{\varphi(\operatorname{lcm}(m,r))}.
+$$
+
+**无条件上界。** 只需 $Q$ 覆盖 $A$，就有
+
+$$
+\sum_{d\in D}\min\left(1,\sum_{\substack{m\in P\\m\mid N-d}}u_m\right)
+ \le 32 c(C+259)V\,J(P,Q)+\frac{4N}{L^4}. \tag{19}
+$$
+
+若 $P$ 还覆盖 $D$，左侧就是 $|D|$。因此 $LJ(P,Q)\le K\ell$ 时，$|D|\le(32c(C+259)K+4)F$。若任意跨表的两个模数都互素，$J$ 恰好等于 $(\sum_{m\in P}u_m/\varphi(m))(\sum_{r\in Q}v_r/\varphi(r))$。表内不需要两两互素。
+
+证明先用原题的特征检验，把删除侧的加权计数转到新增侧的筛后子集。对每个 $m$ 单独计数。一个补数既是 $m$ 的倍数也是 $r$ 的倍数，当且仅当它是两者最小公倍数的倍数。由 $Q$ 的覆盖条件可以对这些计数求和。最后对每个最小公倍数使用同余类上界。转移误差只在第一次转移时计入。见 `CrossCover.refine_row`、`CrossCover.weighted`、`CrossCover.estimate`、`CrossCover.sharp` 和 `CrossCover.coprime`。
+
+### 素数表的交集
+
+现在表项都是式 (7) 的合法素数，权重全为 1。不同素数贡献 $1/((p-1)(r-1))$，相同素数只贡献 $1/(p-1)$。于是
+
+$$
+L^2J(P,Q)\le 4|P|\,|Q|+2L|P\cap Q|. \tag{20}
+$$
+
+若 $P$ 覆盖 $D$、$Q$ 覆盖 $A$，且 $|P|\,|Q|\le K L\ell$、$|P\cap Q|\le H\ell$，则
+
+$$
+|D|\le\big(32 c(C+259)(4K+2H)+4\big)F.
+$$
+
+例如两张表互不相交时，可以各有 $\lfloor\sqrt{L\ell}\rfloor$ 项。式 (7) 单独控制一侧时只允许 $O(\ell)$ 项。两张表完全相同时，共同项的贡献仍然存在。见 `CrossCover.overlap` 和 `CrossCover.pair_bound`。
+
+### 只覆盖可以放回的删除
+
+可以为每个 $p\in P$ 分别选一张合法素数表 $R_p$。把 $r\in R_p$ 记成有序对 $(p,r)$。令
+
+$$
+e=\sum_{p\in P}|R_p|,\qquad b=|\{p\in P:p\in R_p\}|.
+$$
+
+定义两个可直接计数的漏项。
+
+- $X$ 是 $D_0$ 中没有被 $P$ 覆盖的元素数。这里 $D_0$ 是可同时放回的删除集。
+- $Y$ 是有序对 $(p,a)\in P\times A$ 的个数，要求 $p\mid N-a$、$N-a$ 不是素数，而且 $R_p$ 中没有素数整除 $N-a$。同一个 $a$ 可以因不同的 $p$ 被计入多次。
+
+**带漏项的上界。** 对每个固定 $C\ge0$，存在 $B_C>0$，使充分大的偶数上每组合格替换、每组上述表都满足
+
+$$
+\begin{aligned}
+e\le K L\ell,\quad b\le H\ell \quad\Longrightarrow\quad
+|D|\le X+Y+
+  \big(B_C+32c(C+259)(4K+2H)+5\big)F .
+\end{aligned}\tag{21}
+$$
+
+这里 $B_C F$ 控制 $D\setminus D_0$。如果 $N-a$ 是素数且 $p\mid N-a$，则必有 $a=N-p$，每一行至多一项。所有行加起来至多 $|P|$，充分大时至多 $F$。余下的补数只需在命中的行里查第二个因子。可取 $r=p$，这种用法在 $b$ 中单独付费。未命中第一张表的新增元素没有任何附加要求。`NeighborRows.count`、`NeighborRows.uncovered` 与 `NeighborRows.bound` 还允许合数表，代价改为对所有指定的有序对求 $1/\varphi(\operatorname{lcm}(p,r))$ 之和。
+
+例如，若 $P$ 覆盖 $D_0$，每个命中 $p$ 的非素补数还命中某个 $r\in R_p$，则 $X=Y=0$。只要上述两个计数在预算内，就得到原题要求的量级。见 `NeighborRows.graph_bound` 和 `NeighborRows.closed`。这允许两侧都没有统一公因子。尚未证明每组替换都能选到使 $X+Y=O_C(F)$ 且满足预算的表。
+
+## 检验指数可以随目标一起变化
+
+本节重新使用式 (5) 定义的 $\mathcal B_N$。给定实函数 $C(N)$，把误差上限写成 $\sqrt N L^{C(N)}$。记 $H[C]$ 为下述统一上界。存在统一的 $B>0$，对所有充分大的偶数，每组满足该检验的 $\mathcal B_N$ 替换都有 $|D|\le BF$。它保留了原题中的全部模数和特征，只在替换上增加位置、素因子与补数限制。
+
+**有条件的等价式。** 假设本原非主狄利克雷特征的 $L$ 函数在临界带内的零点都在临界线上。若预先选定的 $C(N)$ 满足
+
+$$
+C(N)\sqrt{\ell}\longrightarrow+\infty ,
+$$
+
+则 `MovingExponent.equivalence` 给出
+
+$$
+H[C]\quad\Longleftrightarrow\quad
+\text{所有充分大的偶数都是两个素数之和}. \tag{22}
+$$
+
+- 对任意固定 $\varepsilon>0$ 都可以取 $C(N)=\varepsilon$。`AllPositive.equivalence` 也直接证明了这个版本。
+- 取 $C(N)=1/\sqrt{\sqrt{\ell}}$ 时，误差上限为 $\sqrt N\exp(\ell^{3/4})$。指数趋于零。这个上限最终小于每个预先固定的 $\sqrt N L^\varepsilon$，但与 $\sqrt N$ 的比值仍趋于无穷。见 `MovingExponent.tends_zero`、`MovingExponent.example_grows` 和 `MovingExponent.example_iff`。
+- 原题对每个固定指数给出常数和起点。对趋于零的非负指数，取原题指数 1 即可推出相应受限上界，无须在无穷多个指数之间交换量词。反向从渐近哥德巴赫到 $H[C]$ 也无须零点假设，理由与式 (6) 相同。
+- 式 (22) **没有给出** $C(N)=0$ 或 $C(N)=O(1/\sqrt{\ell})$ 的全体偶数版本，也没有证明 $H[C]$。
+
+### 两表交集的分界
+
+预先指定两列合法素数表 $P_N,Q_N$，限于 $\mathcal B_N$ 中删除侧被 $P_N$ 覆盖、新增侧被 $Q_N$ 覆盖的替换。假设在充分大的无表示偶数上有 $|P_N|\,|Q_N|\ll L\ell$。对任意固定的 $\varepsilon>0$，在式 (22) 的零点假设下，
+
+$$
+\begin{aligned}
+ &\text{上述双表替换在指数 }\varepsilon\text{ 时满足统一容量上界}\\
+ &\quad\Longleftrightarrow\quad
+ |P_N\cap Q_N|\ll\ell\quad\text{在充分大的无表示偶数上成立}.
+\end{aligned}\tag{23}
+$$
+
+由右至左直接使用式 (20)，这个方向无须零点假设。由左至右只需在交集内构造两侧都被覆盖的替换。若交集长度除以 $\ell$ 趋于无穷，则无须预设长度乘积的条件，左侧就与渐近哥德巴赫等价。见 `AllPositive.exact_threshold`、`TwoLists.exact_threshold` 和 `TwoLists.above`。
+
+### 如何限制零点的高度？
+
+对固定正整数 $k$，用 $\mathcal W_k(N;U)$ 表示存在导子 $q\ge3$、$q\in U$ 的本原非主狄利克雷特征，其 $L$ 函数有一个零点 $\beta+i\gamma$ 满足
+
+$$
+1/2<\beta<1,\qquad |\gamma|^k\le\sqrt N. \tag{24}
+$$
+
+这里没有对 $\beta-1/2$ 另设正的下界。任意预先固定的 $\delta>0$，可以先选 $k$ 使 $1/(2k)\le\delta$。这时只需考虑 $|\gamma|\le N^\delta$，起点允许依赖 $k$。这与式 (4) 对偏离临界线的距离另加下界的情形有区别。
+
+**无条件的二择一。** 固定 $M\ge1$ 和 $\varepsilon>0$。当 $N$ 充分大，$R(N)\le\sqrt N L^{\min(\varepsilon,1)/2}$ 时，对每张合法表 $1\le |P|\le M\ell$，至少满足以下一项。
+
+1. $\mathcal W_k(N;\mathcal Q(N,M,P))$ 成立，导子集合沿用式 (13)。
+2. 存在检验指数 $\varepsilon$ 的 $\mathcal B'_N$ 替换，$P$ 覆盖 $D\setminus T_N$ 和 $A$，且 $|D|\ge |P|G/2^{34}$。
+
+对满足式 (22) 增长条件的变指数，表示数门槛可换成 $\sqrt N\exp((7\sqrt M+1)\sqrt\ell)$。这是 `SmoothTransfer.variable_tests`、`MovingExponent.size` 与 `MovingExponent.budget` 给出的组合。常数 $7$ 用于控制迭代权重的系数，没有声称最优。
+
+**容量上界迫使零点出现的范围。** 若假定 $H[C]$ 成立，取其常数 $B$，令 $M=2^{34}B+1$。对每个固定正整数 $k$ 和每个充分大的无表示偶数，存在长为 $\lfloor M\ell\rfloor$ 的合法表。每一张这个长度的合法表都必须在自己的导子集合内出现式 (24) 的零点。因为此时 $\mathcal B'_N$ 退化为 $\mathcal B_N$，第二项会使 $|D|>BF$。见 `MovingExponent.obstruction`。这里 $M$ 在 $k$ 之前选定。假定完整 U4 时，`LowZero.obstruction` 还给出了上述固定正指数的少表示版本。没有据此判定实际零点是否存在。
+
+### 为什么减少误差后仍有足够多的素数？
+
+1. **平滑窗口。** 在对数坐标放置固定光滑函数 $g$，使 $0\le g\le1$，支撑包含在 $[0,\log32]$，在 $[\log2,\log30]$ 上等于 1。对 $N^{1/4}\le x\le N/32$，在 $(x,32x]$ 内给素数 $p$ 权重 $(\log p/L)g(\log p-\log x)$。中间区间的切比雪夫函数下界保证总权重至少为 $10x/L$。
+2. **平滑显式公式。** 使用官方项目的 `GoldbachR581.mangoldtSum_eq_full_zero_sums`，对平移前的窗口取 $4+k$ 阶衰减。平移引入 $x^\beta$。排除式 (24) 后，低处零点贡献中的这个因子至多为 $\sqrt x$。高处有 $\sqrt x\le\sqrt N<|\gamma|^k$，可用多出的 $k$ 阶衰减吸收。剩下的变换模长在第 $j=\lfloor|\gamma|\rfloor$ 层至多为 $O_k(\sqrt x/(j+1)^4)$。导子至多为 $N$ 时，这层含重数计数为 $O(L(j+1)^2)$。总和绝对值因此为 $O_k(\sqrt x L)$。除去素数幂、换成本原特征并除以 $L$ 后，得到 $O_k(\sqrt x)$。
+3. **取整和相乘。** 取整时用总权重控制指数势函数。能选出素数集合 $S$，使 $8x\le |S|L\le256x$，指定非主特征在 $S$ 上的和仍是 $O_k(\sqrt x)$。主特征至多漏掉四个素数，因为 $q\le N$ 且 $p>x\ge N^{1/4}$。用 $4096xy=N$ 的两段构造素数乘积，再合并 $O(\ell)$ 段，误差为 $O_k(\sqrt N\ell)$。主特征的估计还使用 $y\le\sqrt N L$ 和每段的素数个数上界。
+4. **覆盖和修复。** 第 $t$ 次迭代的误差放大至多为 $8^{2^t}/8$，并有 $4^t\le M\ell$。两侧最后一次取整各自可以控制在 $\sqrt N/100$ 以内。修复基数和补入表示端点后，误差不超过所用门槛的 21 倍。若 $C(N)\sqrt\ell\to\infty$，任意固定 $M$ 下最终都能通过检验。
+
+对应 `SmoothWindow.envelope`、`SmoothWindow.primitive`、`MassRound.pick`、`SmoothWindow.every`、`SmoothStock.supply`、`SmallRound.supported` 和 `MovingExponent.boost`。零点假设只用于排除二择一中的零点分支。显式公式见[上游固定版本](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/08448dac710a863aaefa784b2b31b7838b6d70f4/lean/Conjectures/Goldbach/GmSmoothedExplicitFormula.lean#L4416)。
+
+## 指数恰好为零时，单模数能说明什么？
+
+延续式 (15) 的 $\mathcal L_N(m)$。要求 $2\le m\le L^2$、$\gcd(m,N)=1$，两侧的补数都被同一个 $m$ 整除，同时保留素数和合数的位置及因子限制。对任意固定 $\varepsilon>0$，式 (16) 的分界和式 (15) 的同阶构造现在都可以把 $2+\varepsilon$ 换成 $\varepsilon$，零点分支可用式 (24) 和导子集合 $\mathcal D(N,m)$。见 `SmoothLane.sharp` 与 `SmoothLane.threshold`。
+
+**平方根误差。** 现在取 $C=0$。对每个固定正整数 $k$ 存在 $J_k>0$，对每个充分大的无表示偶数和每个上述 $m$，或者 $\mathcal W_k(N;\mathcal D(N,m))$ 成立，或者有 $\mathcal L_N(m)$ 中的合格替换满足
+
+$$
+V\le J_k\ell\,\varphi(m)|D|,\qquad
+\left|\sum_{a\in A}\chi(a)-\sum_{d\in D}\chi(d)\right|\le\sqrt N. \tag{25}
+$$
+
+这里的误差界同时适用于原题所有模数和特征。该构造将两侧权重乘以相同的 $1/(W_k\ell)$，其中 $W_k$ 是与 $N,m$ 无关的正常数。取整前的特征和误差因此可压到 $\sqrt N/100$。与固定正指数的构造相比，下界少一个 $\ell$ 因子。见 `ExactRoot.alternative` 和 `ExactRoot.missing`。
+
+由式 (25)，若对所有上述模数有统一的指数 0 容量上界，则排除相应零点后，在充分大的无表示偶数上有 $L\ll\varphi(m)\ell^2$。这只给出了必要条件，未证明它在变模数情形下也是充分的。
+
+**固定模数。** 在式 (22) 的零点假设下，对任意固定 $m\ge2$，由 `ExactRoot.fixed` 得
+
+$$
+\begin{aligned}
+ &\mathcal L_N(m)\text{ 的指数 0 统一容量上界}\\
+ &\quad\Longleftrightarrow
+ \text{所有充分大且与 }m\text{ 互素的偶数都有素数表示}.
+\end{aligned}\tag{26}
+$$
+
+固定 $m$ 时 $L/\ell^2\to\infty$，所以无表示的情形不能一直出现。式 (26) 保留了式 (17) 的互素限制。例如 $m=3$ 时只处理模 6 余 2 或 4 的偶数。偶数模数给出空范围。
+
+**所有单模数的联合限制。** 如果再假设对全部上述模数有同一个指数 0 容量上界，那么存在常数 $K\ge1$，每个充分大的无表示偶数都满足
+
+$$
+\prod_{p\ \mathrm{prime},\ p\le L/(K\ell^2)}p\ \mid\ N . \tag{27}
+$$
+
+否则可选一个足够小且不整除 $N$ 的素数代入式 (25)。`ExactRoot.small` 保留了该素数对应的零点分支，`ExactRoot.primorial` 在零点假设下给出整除结论。式 (27) 没有排除所有可能的例外。
+
+**现行 U4 还缺什么？** 对任意固定 $C\ge0$ 的全部合格替换，必须统一控制 $|D|$。式 (21) 把一部分工作化为寻找除数表并估计两个漏项。它对没有命中表中素数的可恢复删除不给出节省。式 (22) 和式 (26) 证明了等价关系，未证明左侧的容量上界。上述结果没有给出完整 U4、零点假设、渐近哥德巴赫或强哥德巴赫的证明。
+
 ## 检查范围与版本
 
-本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。这里没有平台核验回执，也没有给出强哥德巴赫猜想的证明。
+本笔记只记录研究结论和未决问题。证明源码保留在私有复核包中。以下为本地验证结果。
 
-- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下从源码重新编译四十九份本地文件，核对 1,034 条定理声明，含辅助引理。另为 v2 题面编译了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
-- 零点相关结果依赖官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 315 个上游模块。此前已从源码编译这些依赖，本次逐份核对源码摘要后复用上游编译产物。上游内部的声明不计入本地 1,034 条。
-- 新增十六个模块通过了 `leanchecker` 回放。以整数和有理数复核了 650 组模数集合、495,742 次约数检验、9,641 组单模数参数和 7,200 组缩放参数，另回放前版检查。有限算例只用于核对公式。
+- 在 Lean 4.36.0、Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` 下重编 75 个本地模块，核对 1,136 条定理声明，含辅助引理。另为 v2 题面检查了一个直接推论。公理检查只出现 `propext`、`Classical.choice`、`Quot.sound`。
+- 零点相关结果使用官方仓库 `08448dac710a863aaefa784b2b31b7838b6d70f4` 的 317 个上游模块。逐份核对源码摘要，复用原 315 个模块的编译产物，新增的 `GmSmoothingKernelMellin` 与 `GmSmoothedExplicitFormula` 从源码编译。上游内部声明未计入上述数量。
+- 新增 26 个模块，共 102 条声明，逐模块通过 `leanchecker` 回放。独立整数与有理数检查覆盖 6,144 组素数表、518 组带权表、862 组有限替换与 10,152 组衰减参数。有限算例不判定零点或渐近起点。
 - 下列 SHA-256 供将来比对。题面按 JSON 中 `statement` 字段解码后的 UTF-8 原文计算，不追加换行。源码按文件原始字节计算。
 
 | 对象 | SHA-256 |
@@ -849,4 +1017,30 @@ $$
 | `GoldbachNearTwo.lean` | `d61e44d76d2523c5126e9d4bc51fda6cb65660063e6f2d0e5a86912fe1f2274d` |
 | `GoldbachDilution.lean` | `c48967c3dcf38d6c48f57df0188b188c10314c1794b4db22d717636a5758cd00` |
 | `GoldbachNearOne.lean` | `27f14443b245260905fc4692459d7047d496c8a74ba4de1ec57ec2905cf6b473` |
+| `GoldbachBump.lean` | `00184d4f063717e1e81e3d9d5a177713ef303b2506dcbd6889e82083093f5544` |
+| `GoldbachTail.lean` | `e07806431876f22de6a7c74796b1e84b04424479f3caa1ce881cb66929634325` |
+| `GoldbachSlabs.lean` | `ea21fa452681deebb4a9b5d37f035d780739e74d099b24af857434be27b1a1b3` |
+| `GoldbachSmoothPrimes.lean` | `b4c423588d690abf95bcebeb8a323dc4c9d669702f663ce0d3bdb1860800cc50` |
+| `GoldbachVariance.lean` | `3878e5030eb8d8518446ba7827f4ec53747c26903301860b434451265b65181e` |
+| `GoldbachSample.lean` | `6bf094e6e2679115b49b0f9b7f47eeab19bb8775e1cdc8ebed1b6e7218febd8b` |
+| `GoldbachSmoothPair.lean` | `0874842d0b720479032e5f1fe39b3744433745ac744e971ad4f233257ea52cd9` |
+| `GoldbachSmoothPool.lean` | `2fcda94f266e69fabb4a2621aa489baed3431188affd89c314555b7db2257e85` |
+| `GoldbachFineRound.lean` | `d9a6e219b85fc1b6ce340a7971d7c5fee429bd0dbecd88332d18485e6634e64b` |
+| `GoldbachSmoothBudget.lean` | `368a6d78f363d0c72445501af1f3b655490c352a586f604e5ae4d69eed8be99d` |
+| `GoldbachSmoothList.lean` | `7e3e15c57216562d15629aaa64b8d89ed5fef09a764ec1fffab46a3a2488261d` |
+| `GoldbachLowZero.lean` | `77ed7b25524e2d26a76a51f3cfc4d34fd763f310afcbeff18c1537b2917b552c` |
+| `GoldbachAllPositive.lean` | `d4266254dcafd24412ba8afe786d31280a889a19de6b57cb4171e3e81b71a20e` |
+| `GoldbachSmoothLane.lean` | `2cdddd85364f28fd128632c7ff65183d51a26bce780c20ebfc75eaccb67fb701` |
+| `GoldbachExactRoot.lean` | `a74518f68d6e0880962db86a30888723209c8e9e570edfc0681eaa171f7ae737` |
+| `GoldbachEndpoint.lean` | `b0e009af3702368f4e6edc312f120cb2a2e978b50a5dd87f9007d8c3c2e77175` |
+| `GoldbachPrimorial.lean` | `0cb5aa621cde1ff83c69417a30d55b48c06a51965974cd9dcbc17647141caf1e` |
+| `GoldbachCrossCover.lean` | `e7e2fe96e7bca44042d5492545a3cafb5b0e0128fcc652ffe1a61c0926f42bb9` |
+| `GoldbachJointCost.lean` | `3c638558e5764fc17ee8b68aef5804590606d4eccac24f650ae8dbb6d7e4194d` |
+| `GoldbachOverlap.lean` | `9a428b1c0325699fb874d9a9e7aba0ed71ea3302b542f6ad0f2bdd14538d05de` |
+| `GoldbachIntersection.lean` | `3f18034ffa6901cee1d5e097e09ca9a9f1d81a619943b93241493d26517cc11f` |
+| `GoldbachNeighbors.lean` | `7835a4e3fc4667c8359ba245d162947e29fef543536bfcf1a64dec2381dc60a5` |
+| `GoldbachLeak.lean` | `c483a067181afa278e6c5661db26a39243d6a1a48a3d52a655d36040a6a0f391` |
+| `GoldbachGraph.lean` | `9a958fc6896c4c2b2d7b29a944f18e2c9c93c010d96f4546823f5afea56ce338` |
+| `GoldbachDrift.lean` | `00be212c2a0472a1207bd7db0d1a15a256254dec7deae2cb5fdcb6f2adabaa6e` |
+| `GoldbachVanishing.lean` | `0a837fe33b6df0311c61eed69d6fde153b6971d6900f297ec268720e459494c2` |
 | `U4PrimeComplement.lean` | `0e6fede3920fb06abb5a39d94778ab5734ece147cfdf35cde8df844f805ada89` |
