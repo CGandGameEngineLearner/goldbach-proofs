@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "e55f64b25c0c67ffaa128397db985d1e37bb21a8",
+  "request_id": "chen-short-target-window-from-right-eighth-20261202",
+  "parent": {
+    "id": "L-goldbach-chen-short-target-window",
+    "statement_sha256": "b2f0ecd7d0879c9d89bc3a10c78c397b236d367777d42a3569acad34583bf74d"
+  },
+  "motivation": {
+    "zh": "路线目标要求每个长度至少 √X 的整窗上有幂节省的双陈例外界。现有拆法按窗口位置逐层二分，留下多条形状不同的开放前提（左半窗、右八分之一窗、定长块等），讨论 #6249 与 #7263 指出它们卡在同一个平方根尺度估计上。本提案登记一条组合引理：仅凭右八分之一窗前提 L-goldbach-cut-d7d0f5c543d7a4b7315b7ae8 的冻结命题，就推出整个路线目标。这样该目标的全部剩余工作集中到一条前提，即 Cut90f9a9b237a5081da46c5905 中唯一未证的第三前提 L-goldbach-cut-61d9afdecea7af79e412160a。",
+    "en": "The route target asks for a power-saving two-Chen exceptional bound on every full window of length at least √X. The existing cuts bisect by window position and leave several open premises of different shapes (left half, right eighth, fixed-length blocks); discussions #6249 and #7263 note that they all need the same square-root-scale estimate. This proposal registers one assembly lemma: the frozen statement of the right-eighth premise L-goldbach-cut-d7d0f5c543d7a4b7315b7ae8 alone implies the whole route target. All remaining work on the target is thereby concentrated in a single premise, namely L-goldbach-cut-61d9afdecea7af79e412160a, the only unproved premise of Cut90f9a9b237a5081da46c5905."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-chen-short-target-window-from-right-eighth",
+      "statement": "(∃ (x1 : ℝ), (0 : ℝ) < x1 ∧ x1 < (1 : ℝ) ∧ ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → ∀ (x5 : ℕ), x3 ≤ x5 ^ (2 : ℕ) → x5 ≤ x3 → ↑{x8 ∈ Finset.Icc (x3 + (3 : ℕ) * x5 / (4 : ℕ) + (1 : ℕ)) (x3 + (7 : ℕ) * x5 / (8 : ℕ)) | x8 % (6 : ℕ) = (4 : ℕ) ∧ ¬∃ x9 ∈ Finset.range (x8 + (1 : ℕ)), (Nat.Prime x9 ∧ (x9 + (2 : ℕ)).primeFactorsList.length ≤ (2 : ℕ)) ∧ Nat.Prime (x8 - x9) ∧ (x8 - x9 + (2 : ℕ)).primeFactorsList.length ≤ (2 : ℕ)}.card ≤ (1 / 8 : ℝ) * ↑x5 ^ ((1 : ℝ) - x1)) → (by\n  classical\n  let chen := fun p : ℕ => Nat.Prime p ∧ (p+2).primeFactorsList.length ≤ 2\n  let good := fun n : ℕ => ∃ p q : ℕ, chen p ∧ chen q ∧ p+q=n\n  exact ∃ δ : ℝ, 0 < δ ∧ δ < 1 ∧ ∃ T : ℕ, ∀ X : ℕ, T ≤ X → ∀ H : ℕ, X ≤ H^2 → H ≤ X →\n    (((Finset.Icc X (X+H)).filter (fun n => n%6=4 ∧ ¬good n)).card:ℝ) ≤ (H:ℝ)^(1-δ))",
+      "plain_statement": {
+        "zh": "条件归约：若右八分之一窗 [X+⌊3H/4⌋+1, X+⌊7H/8⌋]（X ≤ H²、H ≤ X）上模 6 余 4 且无双陈表示的数至多 H^(1−σ)/8 个，则整窗 [X, X+H] 上这样的数至多 H^(1−δ) 个，即路线目标 L-goldbach-chen-short-target-window 成立。",
+        "en": "Conditional reduction: if the right-eighth window [X+⌊3H/4⌋+1, X+⌊7H/8⌋] (X ≤ H², H ≤ X) contains at most H^(1−σ)/8 integers n ≡ 4 (mod 6) with no two-Chen representation, then the full window [X, X+H] contains at most H^(1−δ) of them, which is the route target L-goldbach-chen-short-target-window."
+      },
+      "brief": {
+        "zh": "前提逐字是已发布拆题前提 L-goldbach-cut-d7d0f5c543d7a4b7315b7ae8 的冻结命题（Cut90f9a9b237a5081da46c5905 的结论）。证明只用初等计数。对充分大的 m 取 H = 8(2m+1)、X = m²−12m−7，右八分之一窗恰为平方块 [m², (m+1)²−1]，于是每块至多 3m^(1−σ) 个例外。整窗 [X, X+H] 只碰到指标在 ⌊√X⌋ 与 2⌊√X⌋ 之间的块，块数乘以 ⌊√X⌋ 至多为 H 的常数倍，求和后取 δ = σ/4 并抬高阈值吸收常数。两种例外写法（p ∈ range(n+1) 且 n−p 为陈素数；存在 p+q=n）等价，因为 p ≤ n 时自然数减法不截断。结论的逆向不在本题内。 证明文件里可把结论中的 `n%6` 写成 `n % 6`，两者解析为同一表达式。",
+        "en": "The hypothesis is verbatim the frozen statement of the published cut premise L-goldbach-cut-d7d0f5c543d7a4b7315b7ae8 (the conclusion of Cut90f9a9b237a5081da46c5905). The proof is elementary counting. For large m take H = 8(2m+1) and X = m²−12m−7; the right-eighth window is then exactly the square block [m², (m+1)²−1], so each block holds at most 3m^(1−σ) exceptions. A full window [X, X+H] meets only blocks with index between ⌊√X⌋ and 2⌊√X⌋, and their number times ⌊√X⌋ is at most a constant multiple of H; sum, take δ = σ/4 and raise the threshold to absorb the constant. The two ways of writing an exception (p in range(n+1) with n−p a Chen prime, versus p+q=n) agree because truncated subtraction is exact for p ≤ n. The converse is not part of this task. In the proof file the conclusion's `n%6` may be written `n % 6`; both parse to the same expression."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e55f64b25c0c67ffaa128397db985d1e37bb21a8/lean/Conjectures/Cuts/Cut90f9a9b237a5081da46c5905.lean",
+      "program": "exceptions",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "exceptions"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-chen-short-target-window-from-right-eighth"
+      ],
+      "output": "L-goldbach-chen-short-target-window",
+      "explanation": {
+        "zh": "本题的结论逐字是父题的冻结命题，前提逐字是拆题前提 L-goldbach-cut-d7d0f5c543d7a4b7315b7ae8 的冻结命题。该前提是 generated 题，不在静态目录里，所以这里登记为 input；数学上它是以该前提为唯一输入的充分归约。",
+        "en": "The conclusion is verbatim the frozen parent statement and the hypothesis is verbatim the frozen statement of the cut premise L-goldbach-cut-d7d0f5c543d7a4b7315b7ae8. That premise is a generated task outside the static catalogue, so the link is recorded as an input; mathematically it is a sufficient reduction with that premise as its only input."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "双陈短窗目标的各条窗口形状前提在平方根尺度上互相等价：右八分之一窗取 H = 8(2m+1)、X = m²−12m−7 时恰为平方块 [m², (m+1)²−1]，逐块界再按块求和给出任意整窗的界。组合引理 L-goldbach-chen-short-target-window-from-right-eighth 把这一点登记为从右八分之一窗前提到路线目标的归约。剩余的解析输入是短窗陈氏筛升级 L-goldbach-cut-61d9afdecea7af79e412160a，其障碍见讨论 #7263。",
+    "en": "The window-shaped premises under the two-Chen short-window target are equivalent at the square-root scale: with H = 8(2m+1) and X = m²−12m−7 the right-eighth window is exactly the square block [m², (m+1)²−1], and summing the per-block bound over blocks bounds any full window. The assembly lemma L-goldbach-chen-short-target-window-from-right-eighth records this as a reduction from the right-eighth premise to the route target. The remaining analytic input is the short-window Chen-sieve upgrade L-goldbach-cut-61d9afdecea7af79e412160a; its obstruction is described in discussion #7263."
+  }
+}
