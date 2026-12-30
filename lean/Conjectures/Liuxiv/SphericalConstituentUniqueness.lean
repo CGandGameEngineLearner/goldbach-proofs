@@ -8,11 +8,20 @@ Released under Apache 2.0 license as described in the file LICENSE.
 /-!
 # Spherical constituent uniqueness
 
-This file formalises the abstract uniqueness statement for the *spherical constituent* that is
-used in Step 2 of the proof of Theorem 3.3 of
+This file formalises the abstract uniqueness statement for the *spherical constituent*: the
+one-dimensional spherical line generates a canonical simple subquotient, and every simple
+subquotient with a nonzero spherical image is `G`-equivariantly isomorphic to it.
 
-* 刘济豪 (Liu Jihao), *Global Langlands functoriality over function fields*, liuxiv:2612.0205v1,
-  §3, Theorem 3.3, proof Step 2, first paragraph (page 17).
+Paper references for task liuxiv/T000039:
+
+* liuxiv:2612.0205v2, Setting 2.1(4) (page 8): if an irreducible smooth representation has
+  nonzero `K_v`-invariants, then `s_v` is the class of the character of the spherical Hecke
+  algebra on the line of `K_v`-invariants, and this class does not depend on the choice of the
+  hyperspecial subgroup.
+* liuxiv:2612.0205v2, Lemma 2.3(3) (pages 12-13): the `K_v`-invariants of the normalized
+  induction form a line on which the spherical Hecke algebra acts through a Satake class.
+* liuxiv:2612.0205v1, §3, Theorem 3.3, proof Step 2, first paragraph (page 17): the original
+  statement formalised here, whose signature and acceptance criteria this module keeps.
 
 Let `ρ : G →* Module.End k V` be a representation of an arbitrary group on an arbitrary
 `k`-vector space, and let `e : Module.End k V` be an idempotent endomorphism which preserves
