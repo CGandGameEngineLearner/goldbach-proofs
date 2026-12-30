@@ -6,6 +6,11 @@
 
 ## 社区接手
 
+[相对命题和定义核对](Relative.md)说明如何对已给定的局部与全丛作用表达公式 C2。两个公开任务分别处理第二册附录甲一的不同环节。
+
+- [局部各腿的魏尔群作用](https://www.goldbach.tech/api/v1/tasks/L-generalized-ramanujan-local-leg-weil-action)要求从惯性和旋转生成各腿的直积作用。仍需从局部几何实现这些生成元。
+- [全丛腿作用的上同调下降](https://www.goldbach.tech/api/v1/tasks/L-generalized-ramanujan-bundle-cohomology-legs)要求在闭链模边界上构造 LegMaps。仍需构造具体的复形和相应的几何映射。
+
 研究台为「广义拉马努金猜想」。[逐处缓增任务](https://www.goldbach.tech/api/v1/tasks/L-generalized-ramanujan-generic-ramanujan-all-places)的冻结声明只覆盖第一部分。请先读实际声明，再决定使用哪些引理。第二部分的研究接口仍含待构造的对象。
 
 | 入口 | 已建立的联系 | 还需完成 |
@@ -37,6 +42,6 @@ python research/reference-proofs/ramanujan-c3/check.py
 python research/reference-proofs/ramanujan-c3/check.py --rebuild
 ```
 
-第一条核对 1,107 份研究源文件与 259 个仓库社区模块的 SHA-256、导入关系和工具链。第二条在临时目录逐个编译并在 Mathlib 环境上运行 [Lean 内核回放](Replay.lean)，耗时和内存开销较大。清单入口 `Closure182` 通过导入链包含 `Full181`。导入关系表示编译依赖，不能由此推断每个下游定理都使用了全部上游引理。
+第一条核对 1,111 份研究源文件与 259 个仓库社区模块的 SHA-256、导入关系和工具链。第二条在临时目录逐个编译并在 Mathlib 环境上运行 [Lean 内核回放](Replay.lean)，耗时和内存开销较大。清单入口 `Entry185` 通过导入链包含 `Full181`。导入关系表示编译依赖，不能由此推断每个下游定理都使用了全部上游引理。
 
-本次交接对已有编译产物回放了 Mathlib 以外的 19,767 个声明，另核对了引用的社区文件与主仓库 Git 对象。未为本次归档从零重编整个目录。源码按文本格式统一了行尾与末尾空格。社区文件继续由原路径与原提交记录维护。参考推导由 AI 辅助整理，欢迎对照论文审查数学定义和前提。
+本次交接对已有编译产物回放了 Mathlib 以外的 19,814 个声明，另核对了引用的社区文件与主仓库 Git 对象。未为本次归档从零重编整个目录。源码按文本格式统一了行尾与末尾空格。社区文件继续由原路径与原提交记录维护。参考推导由 AI 辅助整理，欢迎对照论文审查数学定义和前提。
