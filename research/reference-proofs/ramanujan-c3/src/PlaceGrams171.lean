@@ -1,0 +1,50 @@
+import Batch171
+namespace ResearchSupport.Defs.Ramanujan.C3.JointSelection
+open Module Filter Topology
+noncomputable section
+variable {r : ℕ} {I J : Type}
+  {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+
+open MeasureTheory Set
+open scoped ENNReal InnerProductSpace Classical
+variable {Q N : Type} [Group N]
+
+variable [TopologicalSpace N]
+
+variable {G : Type} [Group G] {F : Horosphere r N}
+
+namespace Iw
+variable (A : Iw F G) [TopologicalSpace G] [IsTopologicalGroup G]
+  (ho : IsOpen (A.K : Set G)) (hc : IsCompact (A.K : Set G))
+
+variable [IsTopologicalGroup N] [MeasurableSpace N] [BorelSpace N]
+  (μ : Measure N) [μ.IsHaarMeasure] [LocallyCompactSpace N] {W : Type} [Fintype W] [Group W] (P : WeylAction r W)
+
+
+variable {L : Type} [NormedAddCommGroup L] [InnerProductSpace ℂ L]
+
+
+variable {B : Type} [Group B] [TopologicalSpace B] [IsTopologicalGroup B]
+attribute [local instance] TwoPlaces.add TwoPlaces.ip TwoPlaces.finite
+
+def PlaceGrams (K : Subgroup B) (Z : I → BernsteinOperator B)
+    (s : Finset I) (T : I → End ℂ E) (v : E)
+    (t : Finset J) (U : J → End ℂ L) (z : L)
+    (b : J → A.bi) (O : Set (SatTorus r)) (target : Set (I → ℂ)) : Prop :=
+  ∃ (C : A.TwoPlaces K) (w : C.level),
+    (BatchGram s T v (fun i => C.bernstein (Z i)) w) ∧
+    (BatchGram t U z (fun j => C.spherical (b j)) w) ∧
+    ∀ (x : C.level) (u : I → ℂ) (y : SatTorus r), x ≠ 0 →
+      (∀ i, C.bernstein (Z i) x = u i • x) →
+      (∀ c, C.spherical c x = A.sphericalMap μ c y • x) →
+      P.Good O y → ∃ c ∈ target, ∀ i ∈ s, u i = c i
+
+omit [IsTopologicalGroup B] [LocallyCompactSpace N] [IsTopologicalGroup G] [Fintype W] in
+theorem places_of_grams {K : Subgroup B} {Z : I → BernsteinOperator B}
+    {s : Finset I} {T : I → End ℂ E} {v : E} {t : Finset J} {U : J → End ℂ L} {z : L}
+    {b : J → A.bi} {O : Set (SatTorus r)} {target : Set (I → ℂ)}
+    (hp : A.PlaceGrams μ P K Z s T v t U z b O target) :
+    A.PlaceLifts μ P K Z s T v t U z b O target := by
+  obtain ⟨C,w,hv,hz,hg⟩ := hp
+  exact ⟨C,w,lift_of_gram hv,lift_of_gram hz,hg⟩
+#print axioms places_of_grams
