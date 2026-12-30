@@ -1,0 +1,19 @@
+{
+  "files": {
+    "Conjectures/LanglandsBridges/AdelicUniformBadLevel.lean": "83f96bac7a680aeb7524dec24d6cb4d79476d89acec2be7d099f7e1521a066ce",
+    "Conjectures/LanglandsBridges/AssemblyGelfandHeckeCommutation.lean": "7f546752adf5c1ae237cf25b0bab55d618ea842a0f521cad27e0a3deb63b6c74",
+    "Conjectures/LanglandsBridges/AssemblyInverseCosetFunctional.lean": "f51539c0b1c878340fbfcd4d4b5e9d6ec2433c33d266b9269e14bea08b13584c",
+    "Conjectures/LanglandsBridges/AssemblySatakeTriangularOrbits.lean": "7f4d97e44323536583f768a9ed292f6925b93475d47adfe77beb74474182499c",
+    "Conjectures/LanglandsBridges/AutomorphicLevelSupportOccurrence.lean": "0ff251fe9f7dfd506f84611cf89352bf589dc8957649464e4e0e512bb6866526",
+    "Conjectures/LanglandsBridges/GlobalFunctorialityAllGoodPlaces.lean": "0a80f101c0c7a3b810cfc4c3ba0556fdee1dd8e1acd20a2b172c6108062b3915",
+    "Conjectures/LanglandsBridges/NormalizedHaarHeckeTranslates.lean": "3ca1f7f2d408cb809e266790e2a10f50785e0e73a09a9bc2fc95c3f856b60be6",
+    "Conjectures/LanglandsBridges/PrescribedJointEigenvector.lean": "f376da7c4b5f90b40d79873b984f95e5d9796b6ad156c720c728f65f5e3c614d",
+    "Conjectures/LanglandsBridges/RestrictedProductSimultaneousSphericalVector.lean": "3340c09a8cefd2104e6b7fe4f320e2f44e48748389a5ef6add7212b353458191",
+    "Conjectures/LanglandsBridges/SatakeOrbitCharacterSeparation.lean": "ad10fa0c1a35453a4d3addd2000abc7ec4b36867a7a035dfa14a6b41b1e8b335",
+    "Conjectures/LanglandsBridges/V22Part5WeilTransferOnEveryInputPlace.lean": "9d5ab71d20bf2e70c3bb7b1ba124c93db98b12ea954bd0c285ac13b0a1ba5635",
+    "Conjectures/LanglandsBridges/V2ExcursionTransportIdentity.lean": "270f448cd5c5c31ce76f8072648576dd681d1d6b1f40796d269f5b1ec0e30b51",
+    "Conjectures/LanglandsBridges/WeilInertiaClosureTransport.lean": "891dad69382163f4a75b264a729c8014eeff4303797adbd4453a281c86c78db1",
+    "Conjectures/LanglandsBridges/WeilOpenQuotientComparison.lean": "b5db844911dda6067be42133318b954e7679706375d23e7498ddecea00493e41"
+  },
+  "revision": "28143e3f7a4602b2307df873a8dc21cf12d4262f"
+}
