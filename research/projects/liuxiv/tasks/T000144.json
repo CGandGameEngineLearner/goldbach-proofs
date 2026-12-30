@@ -1,0 +1,23 @@
+{
+  "kind": "proposal",
+  "id": "T000144",
+  "source": "https://jihaoliu.org/abs/2612.0205v2/",
+  "location": "liuxiv 2612.0205v2，第 7–10 页设定 2.1（Weil 参数、容许性），第 15–16 页命题 2.5 Step 2，应用于第 391 页式 (25.11) 之前的转移参数。",
+  "module": "CommutingTwistReducibility",
+  "goal": "证明命题 2.5 Step 2 的有限维线性表示版本。给定目标半直积的任意有限维测试表示 T，源参数在分裂核上经 f 和 T 后完全可约，容许截面在 w₁^m 上经 T 后半单，则 T 复合转移参数在整个 Weil 群上完全可约。通过正规核、可交换的幂扭转和有限指数平均证明，无须输入 ReductivityTransferData。",
+  "dependencies": [
+    "T000043",
+    "T000114"
+  ],
+  "acceptance": "仅新增 lean/Conjectures/Liuxiv/CommutingTwistReducibility.lean，入口 import Conjectures.Liuxiv.CommutingTwistReducibility。使用 plan.statement 的两个直接项目导入与命名空间，不限制各 Type* 到同一宇宙。沿用 T000043 的 IsCompletelyReducibleOn（所有不变子空间均有不变补空间）和 T000114 的 Wprime、a1。\n1. restrict_normal 证明任意域上有限维表示从全群限制到任意正规子群仍完全可约。不可要求群或指数有限。历史 CliffordNormalRestriction 只给 Type 0 的 Representation.IsSemisimpleRepresentation，不能直接代入不同宇宙的 T000043 接口。将所需一般化纳入本次转移，不单列任务。\n2. twist_zpowers 证明同一半单算子可交换幂扭转保持完全可约。幂为任意整数并可随元素变化，N 不要求正规。不能假定共同特征基、给定补空间对扭转稳定或 T 的像有限。\n3. 用 kernelPart 和 kernelPart_apply 将同一 ρ 限制到 p.ker 并逐元素读左坐标。transfer_completely_reducible 必须对整个 Weil 群给出结论。复用 Wprime_finiteIndex、Wprime_p_eq_one、Wprime_a_mem_zpowers、a1_comm_f、T000043 的 completelyReducible_of_normal_charZero 或其等价已合入接口。不能假设 Wprime 正规，须处理有限指数正规核或给出等价论证。不得增设 ReductivityTransferData、目标的完全可约性、有限像或任何代数群闭包规则为前提。几何核截面的有限像 hfin 保持原题。\n4. 在锁定 Lean 和 Mathlib 下 lake build，严格 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true。仓外仅导入本模块核对五项签名、公理，并检验一个至少两条不同特征值的非标量扭转特例。只许标准 propext、Classical.choice、Quot.sound，不改历史、不用占位证明或新增公理。\n边界为给定测试表示的完全可约性。源代数群约化性如何蕴含 hs、测试表示对 Zariski 闭包约化性的判据以及几何输入仍需证明。本项不把任意表示的完全可约性定义成论文主定理。",
+  "plan": {
+    "paper_analysis": "全篇目标是定理 1.2 对同一自守表示在全部四条件良好位点同时匹配。第 391 页先由命题 2.4(1) 给源参数，经 2.5 得 (25.11)，改用有效分裂商后以定理 1.3 得到该表示。后一路还需按经典与例外群构造定理 25.6 的发生性，用命题 3.8 的 Levi 下降及 Eisenstein 族组装，保留有限模中心下的尖点性。T000002 已统一共同商，T000069 与 T000107 给出条件归约。T000114 已给 W′ 上的积公式，但把约化性闭包规则作为结构字段。T000138 和在审 T000147 的全局装配仍保留这类输入。本题给另一条可独立使用的线性推导。用 W′ 的正规核限制源表示，按 a₁ 的特征空间处理可变的整数次幂，再由 T000043 平均回全群。锁定 Mathlib 提供半单算子的特征空间张成定理与正规核有限指数，未给本题的可交换扭转及具体 Weil 转移。后续才需代数群判据和具体表示的正则性。",
+    "paper_estimate": "全篇 396 页。按约 200–220 个编号结果、各 1–4 份可独立核验的工作，每份约 250–600 行、8–40 人时，内部推导约 5–53 万行、1600–35200 人时。若几何 Langlands、代数群、Whittaker 积分和谱分解的基础均需补建，总量可能达 17–187 万行、5300–124000 人时。区间取决于上游库及外部定理需展开的范围。已合入的条件式不能按模块数折算完成率。本项估计 350–720 行、14–35 人时。两个项目直接导入合计含传递依赖 5 个，连同本文件 6 个。",
+    "statement": "import Conjectures.Liuxiv.FiniteIndexCompleteReducibility\nimport Conjectures.Liuxiv.ParameterTransferReductivity\nimport Mathlib.LinearAlgebra.Eigenspace.Semisimple\n\nnamespace Liuxiv.CommutingTwistReducibility\n\nopen FiniteIndexCompleteReducibility ParameterTransferReductivity\nopen FunctorialityFromReciprocity WeilGroupDegree LGroupHomomorphism SemidirectProduct\n\nvariable {K V D : Type*} [Field K] [AddCommGroup V] [Module K V]\n  [Group D]\n\ntheorem restrict_normal [FiniteDimensional K V] (σ : D →* Module.End K V)\n    (N : Subgroup D) [N.Normal] (hs : IsCompletelyReducibleOn σ ⊤) :\n    IsCompletelyReducibleOn σ N\n\ntheorem twist_zpowers [FiniteDimensional K V] [IsAlgClosed K]\n    {B : Type*} [Group B] (R : B →* Module.End K V) (t : B)\n    (σ τ : D →* Module.End K V) (N : Subgroup D)\n    (hs : IsCompletelyReducibleOn σ N) (ht : (R t).IsSemisimple)\n    (hc : ∀ x ∈ N, Commute (R t) (σ x))\n    (he : ∀ x ∈ N, ∃ b ∈ Subgroup.zpowers t, τ x = σ x * R b) :\n    IsCompletelyReducibleOn τ N\n\nvariable {Γ Δ G H : Type*} [Group Γ] [Group Δ] [Group G] [Group H]\n  (c : Γ →* Multiplicative ProfiniteInt) (p : weilSubgroup c →* Δ)\n  (φG : Δ →* MulAut G) (φH : Δ →* MulAut H)\n  (d : WeilCocycleData (φG.comp p) (φH.comp p))\n\ndef kernelPart (ρ : weilSubgroup c →* G ⋊[φG] Δ) (hρ : ∀ w, (ρ w).right = p w) :\n    p.ker →* G\n\ntheorem kernelPart_apply (ρ : weilSubgroup c →* G ⋊[φG] Δ) (hρ : ∀ w, (ρ w).right = p w)\n    (x : p.ker) : kernelPart c p φG ρ hρ x = (ρ x.val).left\n\ntheorem transfer_completely_reducible [FiniteDimensional K V] [CharZero K] [IsAlgClosed K]\n    (w₁ : weilSubgroup c) (hw₁ : degInt c w₁ = 1) (m : ℕ) (hm : 0 < m)\n    (hpm : p (w₁ ^ m) = 1) (hfin : Finite ((geomSubgroup c).map (alphaHom c p φG φH d)))\n    (ρ : weilSubgroup c →* G ⋊[φG] Δ) (hρ : ∀ w, (ρ w).right = p w)\n    (T : H ⋊[φH] Δ →* Module.End K V)\n    (hs : IsCompletelyReducibleOn\n      (((T.comp inl).comp d.f).comp (kernelPart c p φG ρ hρ)) ⊤)\n    (ht : (T (inl (a1 c p φG φH d w₁ m))).IsSemisimple) :\n    IsCompletelyReducibleOn (T.comp (transferParam p φG φH d ρ hρ)) ⊤\n\nend Liuxiv.CommutingTwistReducibility",
+    "lean_lines": 720,
+    "files": 1,
+    "modules": 6,
+    "compile_minutes": 25,
+    "replay_minutes": 25
+  }
+}
