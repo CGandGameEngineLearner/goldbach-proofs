@@ -8,10 +8,21 @@
       "toolchain": "leanprover/lean4:v4.36.0",
       "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "scope": "conditional",
-      "status": "audited interfaces, unresolved WeakS input",
+      "status": "audited interfaces; WeakS input registered but absent from the registered revision",
+      "environment_note": "toolchain and mathlib above are the verification environment recorded on 2026-11-28. They are not what the public tree at the revision below pins; see public_pin.",
+      "public_pin": {
+        "checked": "2026-12-12",
+        "source": "api.github.com/repos/subfish-zhou/conditional-goldbach-lean/git/trees/main",
+        "lean_toolchain": "leanprover/lean4:v4.35.0",
+        "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "goldbach_lean": "24490c2ab7787238f816d771c9176411dcbda503"
+      },
       "files": {
         "formalization/ConditionalGoldbach/Proofs/WeakS.lean": "7c468b55e07b8595bcd667866107cde83858595f4af3c87862584580e07187cd",
         "formalization/verification/independent-audit/final-comparison.json": "e184effac7368eda0ce2f47d25be08ab3603169931e72fe77a70d8074c777d00"
+      },
+      "absent_at_revision": {
+        "formalization/ConditionalGoldbach/Proofs/WeakS.lean": "The Proofs subtree was enumerated in full at this revision (248 .lean files, truncated:false) and has no WeakS.lean; the single-file contents endpoint returns 404. No public copy was found either: the repository has two forks and neither carries the file on a public branch (the only WeakS.lean on a public branch is a reviewer-side reconstruction, not the registered bytes), and a GitHub code search for goldbach_of_weakS returns zero results. The registered sha256 above is therefore not reproducible. final-comparison.json does match its registered sha256."
       },
       "verify": "cd conditional-goldbach-lean/formalization && python3 scripts/verify_project.py"
     },
