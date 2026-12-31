@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000264",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 34 页定理 4.3 证明的单因子过渡，惯性固定因子、正规化在 U 上有限 étale 及其分裂。",
+  "module": "OrbitEtaleCriterion",
+  "goal": "在 Dedekind 整环塔 A ⊂ B ⊂ S 上，证明上层任一素理想的惯性群固定整个因子轨道，当且仅当该底点上 B 的全部素理想分歧指数为一，并等价于逐点非分歧。将全体底点的条件提升为有限 étale，且在给定 S 上构造按同一陪集编号的等变整代数分裂。",
+  "dependencies": [],
+  "acceptance": "1. 不要求 H 正规，S/A 可以在其他方向分歧。禁止把 B/A 非分歧、正规或已分裂作为附加输入。保留原定的剩余扩张可分条件。\n2. 局部部分对指定 P 及其底点上所有 q 作两条双向判据。不能只取 P 在 B 中的收缩，也不能仅对 H 代表元验证。\n3. 全局部分在给定 S 上得到 S 代数同构。坐标必须按 G/H 编号，纯张量逐项取值，等变性对所有张量成立。另换未指定的 étale 覆盖或只在分式域分裂都不满足要求。\n4. 从绝对惯性到有限商、在实际曲线仿射开集构造该塔并验证有限平坦及剩余可分性、整模型粘合和超特殊子群对应仍需证明。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "论文要把整条开集上的因子送到正规化上的模型。单个代表元不动只控制一个稳定子。单独得到分式域上的分裂，也还不能识别整模型。这里从一个上层素理想的惯性出发，要求同时控制全部共轭点，并在给定整环 S 上验证同一编号的乘积公式，供后续限制标量直接使用。\n\n以 S 表示有限 Galois 分裂域上的正规化，H 是单因子的稳定子，B 是其固定环。用 Algebra.IsInvariant.orbit_eq_primesOver 把底点上的素理想写成共轭轨道。在上层及相对 H 的塔中应用 Ideal.card_inertia_eq_ramificationIdxIn、Ideal.ramificationIdx_tower，将每个陪集的固定条件化为中间层的分歧指数。用 Ideal.ramificationIdx_eq_one_iff 和有限平坦性得到 étale 判据。\n\n构造陪集求值映射。可在每个局部环利用有限 étale 的分离性质证明不同截面的剩余值不全相同，再用本研究台历史模块 Conjectures.Liuxiv.HenselEtaleInertia 的 HE.interpolate 推出局部满射，结合秩和局部化给出全局同构。反向使用 Algebra.Etale.of_etale_tensorProduct_of_faithfullyFlat。用 Algebra.TensorProduct.map 在纯张量上核对半线性作用后延拓。与 OrbitFieldSplitting 的域上求值相容，两个公告可以独立实现。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。本任务覆盖局部分歧、全局 étale 和指定分裂环上的整代数同构。建议按局部塔、各纤维、张量同构与下降分文件。",
+    "statement": "import Conjectures.Liuxiv.HenselEtaleInertia\nnoncomputable section\nnamespace Liuxiv.OrbitEtaleCriterion\nopen scoped TensorProduct\n\nvariable {A B S G : Type} [CommRing A] [CommRing B] [CommRing S]\n    [IsDedekindDomain A] [IsDedekindDomain B] [IsDedekindDomain S]\n    [Algebra A B] [Algebra A S] [Algebra B S] [IsScalarTower A B S]\n    [FaithfulSMul A B] [FaithfulSMul A S] [FaithfulSMul B S]\n    [Module.Finite A B] [Module.Finite A S] [Module.Finite B S]\n    [Module.Flat A B] [Module.Flat A S] [Module.Flat B S]\n    [Group G] [Finite G] [MulSemiringAction G S] (H : Subgroup G)\n\ndef trivialAt (P : Ideal S) : Prop :=\n  ∀ g ∈ P.inertia G, ∀ j : G ⧸ H, g • j = j\n\ntheorem criterion [IsGaloisGroup G A S] [IsGaloisGroup H B S]\n    (sepAS : ∀ (p : Ideal A) [p.IsPrime], Algebra.HasSeparableResidueFieldsAt A S p)\n    (sepBS : ∀ (q : Ideal B) [q.IsPrime], Algebra.HasSeparableResidueFieldsAt B S q)\n    (sepAB : ∀ (p : Ideal A) [p.IsPrime], Algebra.HasSeparableResidueFieldsAt A B p) :\n    (∀ (P : Ideal S) (_ : P.IsPrime),\n      (trivialAt H P ↔ ∀ (q : Ideal B) [q.IsPrime], q.under A = P.under A →\n        q.ramificationIdx A = 1) ∧\n      (trivialAt H P ↔ ∀ (q : Ideal B) [q.IsPrime], q.under A = P.under A →\n        Algebra.IsUnramifiedAt A q)) ∧\n    ((∀ P : Ideal S, P.IsPrime → trivialAt H P) ↔ Algebra.Etale A B) ∧\n    (Algebra.Etale A B ↔\n      ∃ e : (S ⊗[A] B) ≃ₐ[S] ((G ⧸ H) → S),\n        (∀ s b (g : G), e (s ⊗ₜ[A] b) (g : G ⧸ H) =\n          s * (g • algebraMap B S b)) ∧\n        ∀ (g : G) (f : S →ₐ[A] S), (∀ s, f s = g • s) →\n          ∀ (z : S ⊗[A] B) (j : G ⧸ H),\n            e (Algebra.TensorProduct.map f (AlgHom.id A B) z) (g • j) =\n              g • e z j)\n\nend Liuxiv.OrbitEtaleCriterion\nend\n",
+    "lean_lines": 5400,
+    "files": 17,
+    "modules": 18,
+    "compile_minutes": 39,
+    "replay_minutes": 38
+  }
+}
