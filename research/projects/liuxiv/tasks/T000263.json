@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000263",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 34 页定理 4.3 证明的单因子固定域与限制标量步骤，接第 5–6 页定理 2.1 的单因子分支。",
+  "module": "OrbitFieldSplitting",
+  "goal": "对任意 Galois 扩张中开稳定子的有限轨道，确定其有限可分固定域。用同一组嵌入实现轨道编号、张量积的等变分裂、惯性平凡判据和任意仿射 F 概形上相容点族的唯一下降。",
+  "dependencies": [],
+  "acceptance": "1. 只假设给定点的稳定子开。K/F 可以无限，稳定子不必正规，整个 I 不必传递。给出精确固定子群和可分次数等式。\n2. e、s 在选择惯性子群和坐标代数之前固定。必须证明纯张量求值及对任意张量的半线性等变公式。不得将等变性作为输入。\n3. 证明任意子群在轨道上平凡与固定每个嵌入的全部值等价。对任意交换 F 代数 B 证明整族相容当且仅当存在唯一 E 点诱导全族。覆盖单点轨道和非正规情形。\n4. 本项提供域和仿射点层面的下降。实际根子群的下降数据、扭曲形式和限制标量的群概形同构、赋值非分歧及整模型仍须证明。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "第 34 页用同一个稳定子确定扩域，又用该域的各个嵌入编号全部共轭因子。仅证明次数相同，不能把惯性作用或点族从一种编号送到另一种编号。把张量积同构和点的下降放进同一结论，可以逐坐标核对 Galois 作用方向及下降后再扩域的值。\n\n设 K 为分裂扩张或可分闭包。先由开子群闭性、InfiniteGalois.fixingSubgroup_fixedField 和 isOpen_iff_finite 识别固定域及其全部自同构稳定子。将 g • i 送到 g 在固定域上的限制。用 AlgHom.liftNormal_commutes 与正规性证明每个嵌入可由此得到，不要求固定域本身正规。\n\n在 K ⊗[F] E 上按各嵌入求值。可由有限可分扩张的本原元插值或 linearIndependent_algHom_toLinearMap 和维数证明同构，按纯张量验证 Algebra.TensorProduct.map 的作用。由基点的稳定子不变性和 IntermediateField.mem_fixedField_iff 对任意仿射坐标代数下降，再推回所有坐标。现有 FunctionFieldSplitting 处理作用核的正规固定域，OrbitInvariantTransport 处理线性截面，均未提供这里的非正规固定域张量同构与代数点下降。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。建议将轨道嵌入、有限可分张量分裂、半线性作用和仿射点下降组织为一份多文件 PR。",
+    "statement": "import Mathlib.FieldTheory.Galois.Infinite\nimport Mathlib.RingTheory.TensorProduct.Maps\nimport Mathlib.LinearAlgebra.LinearIndependent.Lemmas\n\nnoncomputable section\nnamespace Liuxiv.OrbitFieldSplitting\nopen scoped TensorProduct\nopen IntermediateField\n\nvariable {F K I : Type} [Field F] [Field K] [Algebra F K] [IsGalois F K]\n    [Finite I] [MulAction (K ≃ₐ[F] K) I] (i : I)\n\nabbrev stab := MulAction.stabilizer (K ≃ₐ[F] K) i\nabbrev fieldOf := fixedField (stab (F := F) (K := K) i)\nabbrev orb := MulAction.orbit (K ≃ₐ[F] K) i\n\ntheorem splitting (hop : IsOpen (stab (F := F) (K := K) i : Set (K ≃ₐ[F] K))) :\n    let E := fieldOf (F := F) (K := K) i\n    let O := orb (F := F) (K := K) i\n    FiniteDimensional F E ∧ Algebra.IsSeparable F E ∧\n    E.fixingSubgroup = stab (F := F) (K := K) i ∧\n    Module.finrank F E = Nat.card O ∧\n    ∃ (e : O ≃ (E →ₐ[F] K)) (s : (K ⊗[F] E) ≃ₐ[K] (O → K)),\n      (∀ g : K ≃ₐ[F] K, ∀ x : E, e ⟨g • i, ⟨g, rfl⟩⟩ x = g x.val) ∧\n      (∀ k x j, s (k ⊗ₜ[F] x) j = k * e j x) ∧\n      (∀ (g : K ≃ₐ[F] K) (z : K ⊗[F] E) (j l : O), g • j.val = l.val →\n        s (Algebra.TensorProduct.map g.toAlgHom (AlgHom.id F E) z) l = g (s z j)) ∧\n      (∀ H : Subgroup (K ≃ₐ[F] K),\n        (∀ g ∈ H, ∀ j : O, g • j.val = j.val) ↔\n        ∀ g ∈ H, ∀ φ : E →ₐ[F] K, ∀ x, g (φ x) = φ x) ∧\n      ∀ (B : Type) [CommRing B] [Algebra F B] (p : O → (B →ₐ[F] K)),\n        (∀ (g : K ≃ₐ[F] K) (j l : O), g • j.val = l.val →\n          ∀ x, p l x = g (p j x)) ↔\n        ∃! q : B →ₐ[F] E, ∀ j, p j = (e j).comp q\n\nend Liuxiv.OrbitFieldSplitting\nend\n",
+    "lean_lines": 3600,
+    "files": 12,
+    "modules": 12,
+    "compile_minutes": 33,
+    "replay_minutes": 34
+  }
+}
