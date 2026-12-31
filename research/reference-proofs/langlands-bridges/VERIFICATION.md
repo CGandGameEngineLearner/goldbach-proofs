@@ -1,6 +1,6 @@
 # Verification
 
-The [assembly](../../../lean/Conjectures/LanglandsBridges/Assembly) uses the existing `Conjectures` library. It adds no task registration and changes no community proof. The [source baseline](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/9ac329b2fae408012ba25c31554dc68c4b7368bb) supplies 103 indexed community modules and 15 additional Liuxiv dependencies for the separate Legacy branch. Both groups are checked against [imports.json](imports.json) with LF line endings. Source hashes here are not a platform trust grant.
+The [assembly](../../../lean/Conjectures/LanglandsBridges/Assembly) uses the existing `Conjectures` library. It adds no task registration and changes no community proof. The [source baseline](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/9ac329b2fae408012ba25c31554dc68c4b7368bb) supplies 103 initial community modules, 621 additional transitive geometry dependencies and 15 Liuxiv dependencies for the Legacy branch. All three groups are checked against [imports.json](imports.json) with LF line endings. Source hashes here are not a platform trust grant.
 
 ## Replay
 
@@ -12,7 +12,7 @@ lake exe cache get
 lake env python ../research/reference-proofs/langlands-bridges/verify.py --jobs 2
 ```
 
-The cache step can be omitted when the locked dependencies are already installed. The script copies 475 assembly modules and 118 upstream modules into an empty directory and compiles them in dependency order. It rejects failed compilations and unexpected axioms in the reported lists. The [replay driver](Replay.lean) checks the declarations over Mathlib, rejects new axioms and checks the seven entry points below. A separate downstream file imports the assembly. With Python 3.11+ and Leck 0.5.8 on PATH, add `--leck` to force a fresh project replay as in the [Linux workflow](../../../.github/workflows/langlands-assembly.yml). None of these steps writes to the platform's verified index.
+The cache step can be omitted when the locked dependencies are already installed. The script copies 475 assembly modules and 739 upstream modules into an empty directory and compiles them in dependency order. It rejects failed compilations and unexpected axioms in the reported lists. The [replay driver](Replay.lean) checks the declarations over Mathlib, rejects new axioms and checks the seven entry points below. Two downstream files test the imports. `Join` and `Rational` use a separate closure because two upstream proofs define incompatible global `siN` declarations. The main batch has 1,210 modules; the rational batch has 13, including 9 shared dependencies. The union covers all 1,214 sources. The rational batch additionally checks `V1Assembly.testsToQuotient`, `flagToSeries`, `satakeToLevel` and `rationalTestsToQuotient`. With Python 3.11+ and Leck 0.5.8 on PATH, add `--leck` to force a fresh project replay as in the [Linux workflow](../../../.github/workflows/langlands-assembly.yml). None of these steps writes to the platform's verified index.
 
 | Entry point | Scope |
 |---|---|

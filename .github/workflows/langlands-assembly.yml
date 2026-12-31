@@ -29,7 +29,8 @@ jobs:
           sparse-checkout: |
             lean/Conjectures/LanglandsBridges
             lean/Conjectures/Liuxiv
-            lean/Conjectures/EmberEdisonNumberTheory/NyllGeometry/Nyll/EtaleCohomology/Descent
+            lean/Conjectures/EmberEdisonNumberTheory/NyllGeometry
+            lean/Conjectures/EmberEdisonNumberTheory/SawinTotallyRealTowers
             research/reference-proofs/langlands-bridges
       - name: Install pinned Elan and Leck releases
         working-directory: ${{ runner.temp }}

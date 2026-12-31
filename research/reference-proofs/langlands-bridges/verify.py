@@ -23,7 +23,7 @@ ALLOWED = {"Classical.choice", "propext", "Quot.sound"}
 def sources(work):
     manifest = json.loads((ROOT / "imports.json").read_text(encoding="utf-8"))
     paths = []
-    for rel, digest in (manifest["files"] | manifest["legacy_files"]).items():
+    for rel, digest in (manifest["files"] | manifest["legacy_files"] | manifest["geometry_files"]).items():
         if not re.fullmatch(r"Conjectures/(?:\w+/)+\w+\.lean", rel):
             raise ValueError(f"Invalid source path: {rel}")
         raw = (LEAN / rel).read_bytes().replace(b"\r\n", b"\n")
@@ -59,9 +59,12 @@ def verify(work, jobs, leck=False):
         str(Path(p).resolve()) for p in env.get("LEAN_PATH", "").split(os.pathsep) if p
     ])
     order = TopologicalSorter()
+    graph = {}
     for name, path in modules.items():
-        imports = re.findall(r"(?m)^import\s+([\w.]+)", path.read_text(encoding="utf-8-sig"))
-        deps = [x for x in imports if x.split(".")[0] != "Mathlib"]
+        imports = re.findall(r"(?m)^\s*(?:(?:public|meta)\s+)*import\s+(?:all\s+)?([\w.]+)",
+                             path.read_text(encoding="utf-8-sig"))
+        deps = [x for x in imports if x.split(".")[0] not in {"Mathlib", "Lean", "Std", "Init"}]
+        graph[name] = deps
         if set(deps) - modules.keys():
             raise ValueError(f"Untracked import in {name}: {set(deps) - modules.keys()}")
         order.add(name, *deps)
@@ -92,18 +95,32 @@ def verify(work, jobs, leck=False):
             future.result()
             order.done(active.pop(future))
     print(f"Compiled {len(modules)} modules.", flush=True)
-    (work / "modules.txt").write_text("\n".join(sorted(modules)), encoding="utf-8")
-    subprocess.run(["lean", "--run", ROOT / "Replay.lean", "modules.txt"],
-                   cwd=work, env=env, check=True)
-    consumer = work / "Consumer.lean"
-    consumer.write_text("\n".join(f"import {n}" for n in sorted(modules) if n.startswith(PREFIX))
-                        + "\n#check DanusWeil.Places.fiberTransfer\n#check DanusWeil.Places.fiberV1\n"
-                          "#check DanusWeil.Places.fiberParameter\n", encoding="utf-8")
-    subprocess.run(["lean", "Consumer.lean"], cwd=work, env=env, check=True, stdout=subprocess.DEVNULL)
-    print("All assembly imports succeeded in a downstream file.", flush=True)
-    if leck:
-        from replay_leck import replay
-        replay(work, modules, env, jobs)
+    # Two upstream files declare different global siN constants. Check both
+    # routes in separate environments without dropping any source or dependency.
+    assembly = {n for n in modules if n.startswith(PREFIX)}
+    rational = {PREFIX + "Join", PREFIX + "Rational"}
+    covered = set()
+    for route, entries in [("main", assembly - rational), ("rational", rational)]:
+        batch = set()
+        pending = list(entries)
+        while pending:
+            n = pending.pop()
+            if n not in batch:
+                batch.add(n)
+                pending.extend(graph[n])
+        covered.update(batch)
+        (work / "modules.txt").write_text("\n".join(sorted(batch)), encoding="utf-8")
+        subprocess.run(["lean", "--run", ROOT / "Replay.lean", "modules.txt", route],
+                       cwd=work, env=env, check=True)
+        consumer = work / "Consumer.lean"
+        consumer.write_text("".join(f"import {n}\n" for n in sorted(entries)), encoding="utf-8")
+        subprocess.run(["lean", "Consumer.lean"], cwd=work, env=env, check=True)
+        print(f"Imported {len(entries)} assembly modules: {route}", flush=True)
+        if leck:
+            from replay_leck import replay
+            replay(work, {n: modules[n] for n in batch}, env, jobs)
+    if modules.keys() != covered:
+        raise ValueError(f"Unreplayed modules: {modules.keys() - covered}")
 
 
 if __name__ == "__main__":

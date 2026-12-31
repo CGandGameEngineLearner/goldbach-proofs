@@ -14,6 +14,8 @@ import Conjectures.LanglandsBridges.Assembly.FiberTransfer
 #check DanusWeil.Places.fiberV1
 ```
 
+**兼容性：** `Assembly.Join` 和 `Assembly.Rational` 所用的 `BridgeV1ChamberToGlobalQuotient` 与 `BridgeV1RestrictedProductCyclicAdmissibility` 声明了不同的全局 `siN`，请勿在同一文件中直接或间接混用这两个上游模块。两条路线分别回放和测试。
+
 在线提交前请按完整模块名查询[平台受信索引](https://www.goldbach.tech/verified-imports.json)。仓库构建和平台登记是两项不同的检查。旧 Liuxiv 工程中的独立补证位于 [Legacy](../../../lean/Conjectures/LanglandsBridges/Assembly/Legacy)，不作为上述三个入口的前提。几何、中心特征、游历和尖点分支也保留了各自的入口；它们不是一条已经闭合的主定理证明。
 
 ## 一般表示：同时保留指定处的 Hecke 关系
