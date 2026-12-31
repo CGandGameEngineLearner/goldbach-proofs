@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000285",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 30 页定理 4.3 的证明，全层环面群与固定点群的识别及范数商，第 31 页首的计数。",
+  "module": "TorusBundleFixedClasses",
+  "goal": "从带离散核的连续开满同态和有限群作用构造带平凡化的余循环数据群。模去有理点的基点变换后，证明所得商与类群的不动点群拓扑同构，识别主扇区为开子群，并将范数对应提升至商群的拓扑同构。",
+  "dependencies": [],
+  "acceptance": "1. P 必须恰由所列代表对组成，余循环取 a/g(a)。i 在第一坐标上是核的包含，必须用完整的 i.range 作商。不能假设每个固定类本来就有固定代表。\n2. e 与 d 须为拓扑群同构且满足代表公式。j 要给出开映射及开像，主扇区的判据必须双向成立。不得假设范数商有限或离散。\n3. ν 必须由原空间上的群范数和单位余循环代表实现，并通过 e 与 N∘q 一致。最终 d 对每个代表都须满足所列等式。\n4. 这是下降数据的群论和拓扑部分。实际扭子的分裂与有效下降、adelic 点的离散有理子群、与余特征格张量类群的识别、Tate–Nakayama 同构和范数像有限指数仍需证明。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "仅取不动点再除有理点会遗漏非主扇区。论文在全层群上计算范数商，随后还要使用主扇区的拓扑。三处计算必须基于同一个代表 a 和同一条商映射，才能检查改变基点、主扇区判据及范数方向是否相容。\n\nM 对应分裂域上的环面 adelic 点，q 的核对应有理点，C 对应模有理点的类群。对 q(a) 不动的 a，差 a/α(g)(a) 落在核中。把这些差与 a 组成 P 并逐项验证余循环律。投影到 a 给出 P 与不动点原像的同胚，逆映射的第二分量由连续差映射限制到子空间得到。q 限制到饱和原像仍为开映射，利用 QuotientGroup.quotientKerEquivOfSurjective 和 QuotientGroup.isOpenMap_coe 得到双向连续的 e。\n核离散且 G 有限，故余循环取 1 的子空间在 P 中开。用代表变换 i(r) 得主扇区的余边界判据及开映射。以 Finset.prod_equiv 重排范数乘积，把范数写成余循环为 1 的代表。再由 q 满射识别两个范数像，从 e 降到两边的商。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。下降数据群、饱和原像的拓扑、主扇区与两次取商可分文件核验，预计 55–110 人时。",
+    "statement": "import Mathlib.Topology.Algebra.ContinuousMonoidHom\nimport Mathlib.Topology.Algebra.Group.Quotient\nimport Mathlib.GroupTheory.QuotientGroup.Basic\nimport Mathlib.Algebra.BigOperators.Group.Finset.Basic\n\nnoncomputable section\nnamespace Liuxiv.TorusBundleFixedClasses\n\nvariable {G M C : Type} [Group G] [CommGroup M] [CommGroup C]\n    [TopologicalSpace M] [TopologicalSpace C] [IsTopologicalGroup M] [IsTopologicalGroup C]\n    (α : G →* MulAut M) (β : G →* MulAut C) (q : M →* C)\n\ndef fixed {X : Type} [CommGroup X] (γ : G →* MulAut X) : Subgroup X :=\n  ⨅ g : G, MonoidHom.eqLocus (γ g).toMonoidHom (MonoidHom.id X)\n\ntheorem bundles [Fintype G] [DiscreteTopology q.ker]\n    (hm : ∀ g, Continuous (α g)) (hc : Continuous q)\n    (ho : IsOpenMap q) (hs : Function.Surjective q)\n    (eqv : ∀ g m, q (α g m) = β g (q m)) :\n    ∃ (P : Subgroup (M × (G → q.ker))) (i : q.ker →* P),\n      (∀ a : M, ∀ c : G → q.ker, (a,c) ∈ P ↔ ∀ g, (c g).val = a / α g a) ∧\n      (∀ x : P, ∀ g h, (x.val.2 (g*h)).val =\n        (x.val.2 g).val * α g (x.val.2 h).val) ∧\n      (∀ r, (i r).val.1 = r.val) ∧\n      ∃ e : (P ⧸ i.range) ≃ₜ* (fixed β),\n        (∀ x : P, (e (QuotientGroup.mk' i.range x)).val = q x.val.1) ∧\n        (∃ j : fixed α →* fixed β, (∀ a, (j a).val = q a.val) ∧\n          IsOpenMap j ∧ IsOpen (j.range : Set (fixed β)) ∧\n          ∀ x : P, e (QuotientGroup.mk' i.range x) ∈ j.range ↔\n            ∃ r : q.ker, ∀ g, (x.val.2 g).val = r.val / α g r.val) ∧\n        ∃ (N : C →* fixed β) (ν : M →* (P ⧸ i.range)),\n          (∀ c, (N c).val = ∏ g : G, β g c) ∧ (∀ a, e (ν a) = N (q a)) ∧\n          (∀ a, ∃ x : P, x.val.1 = ∏ g : G, α g a ∧ x.val.2 = 1 ∧\n            ν a = QuotientGroup.mk' i.range x) ∧\n          ∃ d : ((P ⧸ i.range) ⧸ ν.range) ≃ₜ* ((fixed β) ⧸ N.range),\n            ∀ b, d (QuotientGroup.mk' ν.range b) = QuotientGroup.mk' N.range (e b)\n\nend Liuxiv.TorusBundleFixedClasses\n",
+    "lean_lines": 4900,
+    "files": 13,
+    "modules": 42,
+    "compile_minutes": 29,
+    "replay_minutes": 26
+  }
+}
