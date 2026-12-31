@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000283",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 31 页定理 4.3 的证明，扭子类的特征；第 34 页同一定理的主扇区投影与中心扭曲。",
+  "module": "DecompositionKernelInflation",
+  "goal": "在给定有限作用商及分解子群共轭并稠密的条件下，对每个中间子群证明连续局部平凡余循环唯一降到有限层，且上同调类映射单射、局部条件双向对应。对分解子群的固定域，直接证明指定位置的平凡化元在整个群上仍然有效。",
+  "dependencies": [],
+  "acceptance": "1. Above 检查 S 原像同所有共轭分解子群的交，Below 使用有限层的相应交。S 不要求正规，各 D v 不要求循环或非分歧。\n2. F 必须是 Mathlib H¹ 之间的整数线性单射。证明所有有限层余循环拉回后的局部条件等价，以及每个连续局部平凡代表的逐点唯一下降和有限像。仅有上同调类满射不够。\n3. fixedField 要保持任意给定的局部平凡化元，并在实际商映射下得零类。连续性只要求在输入的 Hausdorff 系数拓扑下成立，不得预设离散或有限像。\n4. 稠密性是本任务的明确输入。实际 Galois 群的 Chebotarev 定理、分解子群对应、对偶中心表示的构造及原群扭子集的计数仍须给出。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "论文先在基域上做有限层下降，再在分解子群的固定域上重复使用。若把后者另作假设，就会跳过分歧位点的关键论证。这里以任意子群 S 统一两次使用，在所有共轭交上检验局部条件，能同时核对余循环本身的有限像和类的消失。该步骤适用于一般交换中心，不能只处理置换环面。\n\n把有限作用商记为 q，S 的原像通过 q.subgroupComap S 映到 S。对每个共轭交验证像为相应的有限层交。由 IsLocallyConstant.isOpen_fiber 得核开，稠密共轭并与核相交后仍在核中稠密。核上作用平凡，局部条件给出稠密子集上余循环为零，以 isClosed_eq 推广到整个核。用余循环律沿各纤维下降，再核对拉回连续。\n使用 Mathlib 的 groupCohomology.H1π_comp_map_apply 验证代表公式。标准商模型下可借 H1InfRes_exact 及膨胀映射的 Mono 实例；对任意指定满射也可在 H1π 代表上用满性反射余边界。S 取 (D v).map q 时，每个有限层元素都有 D v 中的原像，故在该点给定的同一 a 平凡化整个原像。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。有限商与共轭交、连续下降、上同调映射及固定域消失可在一份 PR 中分文件证明，预计 50–100 人时。",
+    "statement": "import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality\nimport Mathlib.Topology.Algebra.Group.Basic\nimport Mathlib.Topology.LocallyConstant.Basic\n\nnoncomputable section\nnamespace Liuxiv.DecompositionKernelInflation\nopen groupCohomology\n\nvariable {Γ Δ V : Type} [Group Γ] [TopologicalSpace Γ] [IsTopologicalGroup Γ]\n    [Group Δ] (q : Γ →* Δ) (D : V → Subgroup Γ) (A : Rep.{0} ℤ Δ) (S : Subgroup Δ)\n\nabbrev upper := Rep.of (A.ρ.comp (q.comp (S.comap q).subtype))\nabbrev lower := Rep.of (A.ρ.comp S.subtype)\n\ndef Above (c : cocycles₁ (upper q A S)) : Prop :=\n  ∀ v r, ∃ a : A, ∀ g : S.comap q, r⁻¹ * g.val * r ∈ D v →\n    c.val g = A.ρ (q g.val) a - a\n\ndef Below (b : cocycles₁ (lower A S)) : Prop :=\n  ∀ v r, ∃ a : A, ∀ h : S, r⁻¹ * h.val * r ∈ (D v).map q →\n    b.val h = A.ρ h.val a - a\n\ntheorem descent [Finite Δ] [TopologicalSpace A] [T2Space A]\n    (sur : Function.Surjective q) (op : IsLocallyConstant q)\n    (den : Dense {g : Γ | ∃ (v : V) (r : Γ), r⁻¹ * g * r ∈ D v}) :\n    ∃ F : H1 (lower A S) →ₗ[ℤ] H1 (upper q A S), Function.Injective F ∧\n      (∀ b : cocycles₁ (lower A S), ∃ c : cocycles₁ (upper q A S),\n        (∀ g, c.val g = b.val (q.subgroupComap S g)) ∧ Continuous (c.val : S.comap q → A) ∧\n        F (H1π _ b) = H1π _ c ∧ (Above q D A S c ↔ Below q D A S b)) ∧\n      ∀ c : cocycles₁ (upper q A S), Continuous (c.val : S.comap q → A) →\n        Above q D A S c → Set.Finite (Set.range c.val) ∧\n          ∃! b : cocycles₁ (lower A S), Below q D A S b ∧\n            (∀ g, c.val g = b.val (q.subgroupComap S g)) ∧ F (H1π _ b) = H1π _ c\n\ntheorem fixedField [Finite Δ] [TopologicalSpace A] [T2Space A]\n    (sur : Function.Surjective q) (op : IsLocallyConstant q)\n    (den : Dense {g : Γ | ∃ (v : V) (r : Γ), r⁻¹ * g * r ∈ D v})\n    (v : V) (c : cocycles₁ (upper q A ((D v).map q)))\n    (hc : Continuous (c.val : ((D v).map q).comap q → A))\n    (loc : Above q D A ((D v).map q) c) :\n    ∀ a : A, (∀ g : ((D v).map q).comap q, g.val ∈ D v →\n      c.val g = A.ρ (q g.val) a - a) →\n      (∀ g, c.val g = A.ρ (q g.val) a - a) ∧ H1π _ c = 0\n\nend Liuxiv.DecompositionKernelInflation\n",
+    "lean_lines": 4600,
+    "files": 12,
+    "modules": 39,
+    "compile_minutes": 29,
+    "replay_minutes": 26
+  }
+}
