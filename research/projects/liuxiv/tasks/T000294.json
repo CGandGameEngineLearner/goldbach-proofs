@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000294",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 36–37 页定理 4.4 的证明，紧平均对代数子模的作用、压缩算子的交换性和关系子空间。",
+  "module": "CompactAverageInterpolation",
+  "goal": "从带权平均的标量积分公式出发，证明任意有限个向量上可同时用不含平均的一个算子替换任意算子词，推出代数子模不变性判据。对两个交换的算子代数及各自的幂等投影，证明球面压缩算子在总压缩代数中居中，并计算投影后的关系子空间。",
+  "dependencies": [],
+  "acceptance": "1. 平均生成元只给出同一测度、权与分离算子的标量积分公式，须处理任意代数对偶测试。不能以已知同时有限替换、有限维 V 或算子范数逼近为输入。\n2. 任意有限元组都须用同一个替代算子。显式给出两向量的成对张成结论与所有代数子模的不变性等价。允许任意长的有限乘积和线性组合。\n3. 只在 pMp 假设交换，不能假设 M 整体交换或球面作用忠实。对每个被 e 固定的向量证明所列子空间相等，保留所有算子次序。\n4. 仍须给出实际紧子群平均及无穷类型投影的标量积分、局部有限性、受限直积的算子分离与球面卷积模型。这里只建立上述接口下的压缩步骤，尚未得到全部五项等价。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "逐向量分别选替代算子无法比较先作用球面算子和后作用球面算子的结果。main 上的 Conjectures.LanglandsBridges.AutomorphicCyclicQuotientEquivalences 把两向量同时落在同一组分离算子所成的张成空间里作为输入。此处给出这一输入的积分证明，连同第 37 页随即使用的投影等式，避免把交换性本身作为假设。\n\nM 表示指定位点处的作用，D 表示其余操作。把有限个向量组成元组。若平均后的元组不在原算子轨道元组的张成中，用 Submodule.exists_dual_map_eq_bot_of_notMem 找线性泛函分离。把泛函按各坐标分解为有限和，使用 MeasureTheory.integral_finsetSum 与 averaged 的可积性得到矛盾。全程只在复数上积分。对算子词用 Algebra.adjoin_induction，乘积步骤先替换右侧，再对中间元组替换左侧。用交换性把不含平均的词整理为 a*b 的线性组合。\n压缩时对 e x 与 (e*b*e)x 同时选取替代，由 pMp 内交换、两侧作用交换及投影幂等推广到 eRe。用 Submodule.map_span 计算两边生成元，令 S 为球面极大理想在未压缩算子中的代表即可接上关系空间计算。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。元组分离、标量积分、生成代数归纳、压缩中心性及关系子空间可分文件提交，预计 55–115 人时。",
+    "statement": "import Mathlib.MeasureTheory.Integral.Bochner.Basic\nimport Mathlib.LinearAlgebra.Dual.Lemmas\nimport Mathlib.Algebra.Algebra.Subalgebra.Lattice\n\nnoncomputable section\nnamespace Liuxiv.CompactAverageInterpolation\nopen MeasureTheory\n\nvariable {V : Type} [AddCommGroup V] [Module ℂ V]\n    (M D : Subalgebra ℂ (Module.End ℂ V))\n\ndef averaged (T : Module.End ℂ V) : Prop :=\n  ∃ (K : Type) (_ : MeasurableSpace K) (μ : Measure K)\n    (w : K → ℂ) (a b : K → Module.End ℂ V),\n    (∀ t, a t ∈ M ∧ b t ∈ D) ∧\n    ∀ x : V, ∀ f : Module.Dual ℂ V,\n      Integrable (fun t => w t * f ((a t * b t) x)) μ ∧\n      f (T x) = ∫ t, w t * f ((a t * b t) x) ∂μ\n\ndef operators := Algebra.adjoin ℂ\n  ((M : Set (Module.End ℂ V)) ∪ (D : Set (Module.End ℂ V)) ∪ {T | averaged M D T})\n\ntheorem simultaneous (comm : ∀ a ∈ M, ∀ b ∈ D, Commute a b) :\n    (∀ (I : Type) [Fintype I] (x : I → V), ∀ r ∈ operators M D,\n      ∃ s ∈ Algebra.adjoin ℂ ((M : Set (Module.End ℂ V)) ∪ (D : Set (Module.End ℂ V))),\n        ∀ i, s (x i) = r (x i)) ∧\n    (∀ r ∈ operators M D, ∀ x y : V, (r x, r y) ∈\n      Submodule.span ℂ {z : V × V | ∃ a ∈ M, ∃ b ∈ D, z = ((a*b) x, (a*b) y)}) ∧\n    ∀ W : Submodule ℂ V,\n      (∀ r ∈ operators M D, ∀ x ∈ W, r x ∈ W) ↔\n      (∀ a ∈ M, ∀ x ∈ W, a x ∈ W) ∧ (∀ b ∈ D, ∀ x ∈ W, b x ∈ W)\n\ntheorem compression (comm : ∀ a ∈ M, ∀ b ∈ D, Commute a b)\n    (p q : Module.End ℂ V) (hp : p ∈ M) (hq : q ∈ D)\n    (ip : p*p = p) (iq : q*q = q)\n    (sph : ∀ a ∈ M, ∀ b ∈ M, Commute (p*a*p) (p*b*p)) :\n    let e := p*q\n    (∀ r ∈ operators M D, ∀ b ∈ M, Commute (e*r*e) (e*b*e)) ∧\n    ∀ v : V, e v = v → ∀ S : Set (Module.End ℂ V), S ⊆ M →\n      (Submodule.span ℂ {x | ∃ r ∈ operators M D, ∃ b ∈ S, x = r ((e*b*e) v)}).map e =\n      Submodule.span ℂ {x | ∃ b ∈ S, ∃ r ∈ operators M D, x = (e*b*e) ((e*r*e) v)}\n\nend Liuxiv.CompactAverageInterpolation\n",
+    "lean_lines": 5100,
+    "files": 14,
+    "modules": 45,
+    "compile_minutes": 32,
+    "replay_minutes": 28
+  }
+}
