@@ -1,0 +1,212 @@
+import Conjectures.TriangleLogSaving.Lp09.Scan
+
+namespace LP09
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private noncomputable def cuts2850 : List Cut := [
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x40000004000221800a204840400,(branchAt 293 (branchAt 160 (leaf [43913223681,316949498681,10870373443]) (leaf [136583063806,116616899107,49660324165])) (branchAt 433 (leaf [9231569917,8916914625,121880129401]) (leaf [31849207003,192218483381,21386588594,42393594069])))),
+  nil,
+  nil,
+  nil,
+  (0x10000000000000,(leaf [249489706174])),
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x100000700000650084040512aa0000,(branchAt 348 (branchAt 155 (branchAt 66 (leaf [27535322,89116955272]) (leaf [191114176052,19127705097,109831938113])) (branchAt 275 (leaf [12427679945,9483194144]) (leaf [14899835831,265120525815,185562240669]))) (branchAt 914 (branchAt 531 (leaf [14409226066,65845363571]) (leaf [26403947662,8105607941,16202117430])) (branchAt 1177 (leaf [108573387786,17158725527,8916979970]) (leaf [45013850006,9322763009,42252046150]))))),
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x8,(leaf [24944197708])),
+  nil,
+  nil,
+  nil,
+  nil]
+
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 16000 in
+private theorem band02850 : Verified 2850 2875 :=
+  of_run (data := cuts2850) (by decide +kernel) (by decide +kernel)
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private noncomputable def cuts2875 : List Cut := [
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x44008900800000014809002c250712,(branchAt 353 (branchAt 167 (branchAt 103 (leaf [117504305067,14692197992,200868919254]) (leaf [20593709149,13871760109,12666439667])) (branchAt 297 (leaf [79208027908,28662971864,54322568762]) (leaf [78122793353,218680095577,23358793575]))) (branchAt 1169 (branchAt 639 (leaf [33123136922,24613847235,40050197567]) (leaf [52189564505,114304911891,14318242882])) (branchAt 1415 (leaf [118174617190,132433601391,148090172842]) (leaf [11874275115,52818762804,34133172561]))))),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x10082000000000800034010104018908,(branchAt 548 (branchAt 270 (leaf [172953847168,34746521371,19298149984,16155308849]) (leaf [254457110912,11135045708,134733184024,13635566905])) (branchAt 661 (leaf [269987389315,45177920373,52679997311,54992141637]) (leaf [10731986192,19839235496,8759697332,8052197447])))),
+  nil,
+  nil,
+  nil,
+  nil]
+
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 16000 in
+private theorem band02875 : Verified 2875 2900 :=
+  of_run (data := cuts2875) (by decide +kernel) (by decide +kernel)
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private noncomputable def cuts2900 : List Cut := [
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x2001000000001001000000000000000,(leaf [250442964472,84924374325,17118111960,7473302768])),
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x100000000000000000200000,(leaf [142623218725,168606369322])),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x44280020000000001400610203080800,(branchAt 287 (branchAt 185 (leaf [10929870262,152428417591,41534806600,12468787604]) (leaf [108161153752,15120249888,20395925798,82671668866])) (branchAt 802 (leaf [17967019546,11077953919,174303380511,70862591500]) (leaf [11134408803,25340611657,37144538,15620788111])))),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil]
+
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 16000 in
+private theorem band02900 : Verified 2900 2925 :=
+  of_run (data := cuts2900) (by decide +kernel) (by decide +kernel)
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private noncomputable def cuts2925 : List Cut := [
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x200,(leaf [27555687105])),
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x80312101900114000510e8144eaa48,(branchAt 165 (branchAt 48 (branchAt 18 (leaf [9907696323,88897388938,304728853499,7532998323]) (branchAt 37 (leaf [18092796071,59286364458]) (leaf [52425408083,93511790801,355198382560]))) (branchAt 96 (branchAt 50 (leaf [24667928509,25038837175]) (leaf [70224028889,191082731623,49905671776])) (branchAt 130 (leaf [39899231884,148398247118]) (leaf [40474893585,97787194995,98966237554])))) (branchAt 616 (branchAt 409 (branchAt 342 (leaf [52157824400,19392036615]) (leaf [16536083685,230643221990,25916700875])) (branchAt 530 (leaf [32321145827,28058484025]) (leaf [125890687095,55989834242,37826419558]))) (branchAt 1539 (branchAt 866 (leaf [9643325356,15551274409]) (leaf [158751420736,64785320022,13195314427])) (branchAt 2649 (leaf [9495992755,350674954635]) (leaf [9042518441,8042090449,34963343580])))))),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0xc00002000,(leaf [98381126551,265438290382,20647671286]))]
+
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 16000 in
+private theorem band02925 : Verified 2925 2950 :=
+  of_run (data := cuts2925) (by decide +kernel) (by decide +kernel)
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private noncomputable def cuts2950 : List Cut := [
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x4000002001010080140003000800,(branchAt 679 (branchAt 110 (leaf [7067484159,45083034125]) (leaf [30797037,14098036414,9747685692])) (branchAt 1080 (leaf [13050324027,34900694120,19722827013]) (leaf [28829164102,35872724810,40267235825])))),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x85fd6079dc1c5bc7f251affffead3f5,(branchAt 409 (branchAt 171 (branchAt 80 (branchAt 53 (branchAt 39 (branchAt 29 (leaf [49808512800,36051950922]) (leaf [109313194243,11889340938,14748776200])) (branchAt 48 (leaf [20594149944,85436511275]) (leaf [8844652618,9284990710,20637657898]))) (branchAt 60 (leaf [31981694793,205002464319,9090109151,181664818530]) (branchAt 66 (leaf [20638133518,36690570760]) (leaf [10807844433,11172343990,49893208763])))) (branchAt 144 (branchAt 106 (leaf [10379394491,15620589671,8372654571,20197430909]) (branchAt 131 (leaf [15573643028,8901035954]) (leaf [45357380947,86377153839,116720701476]))) (branchAt 161 (branchAt 153 (leaf [9750268546,10637912664,98667688282]) (leaf [18829096266,129939440567,169418576924])) (leaf [50462556959,34513645295,86314136622,121974337907])))) (branchAt 316 (branchAt 289 (branchAt 268 (leaf [28294583155,76782607962,33806201453,9674780595]) (branchAt 285 (leaf [364777351656,16258894761]) (leaf [7599094372,73137164660,97884654307]))) (branchAt 311 (branchAt 297 (leaf [42126555410,26067415812]) (leaf [30172981210,19288208712,16608214229])) (branchAt 315 (leaf [7529668677]) (leaf [17948036197,42456946520,60387656277,67949406395])))) (branchAt 368 (branchAt 342 (leaf [18533620549,81007759811,172683352425,23299315719]) (branchAt 346 (leaf [21047068466,86159985494]) (leaf [8193573781,100051876080,181447193429]))) (branchAt 388 (branchAt 370 (leaf [14846415818,147043049440]) (leaf [11965097662,29757485760,9646555198])) (branchAt 402 (leaf [8901119360,50802199888]) (leaf [58501384,31106843447,162906668076])))))) (branchAt 836 (branchAt 582 (branchAt 539 (branchAt 441 (leaf [8939203363,30292252414,113669691016,8228072089]) (branchAt 532 (leaf [104373852401,37436311861]) (leaf [25454138604,344949968529,46407920]))) (branchAt 569 (branchAt 552 (leaf [22726449399,13704703315]) (leaf [11408598639,8624621584,13402949250])) (branchAt 575 (leaf [45772534038,7397879005]) (leaf [100517719637,25010686649,64334861930])))) (branchAt 635 (branchAt 598 (leaf [27275521972,92218799304,175014597926,160528079973]) (branchAt 616 (leaf [87811688252,108573428817]) (leaf [27846729,94326858232,31340215]))) (branchAt 774 (branchAt 665 (leaf [40172685877,40758030941]) (leaf [191152083317,7485622024,144060396107])) (branchAt 783 (leaf [18760151626,23887227765]) (leaf [27840371,25340983060,50214304]))))) (branchAt 1367 (branchAt 1041 (branchAt 876 (leaf [49509251511,84992856733,33126265236,47128703]) (branchAt 912 (leaf [29181742657,103367089237]) (leaf [7986024712,66464864857,128722207245]))) (branchAt 1145 (branchAt 1129 (leaf [58594291175,7019732461,7296629119,9284647482]) (leaf [9133903970])) (branchAt 1294 (leaf [11936886684,35061325392]) (leaf [78141622662,38804737198,24538858178])))) (branchAt 1846 (branchAt 1441 (branchAt 1382 (leaf [24978978104,44815745749]) (leaf [135010047351,250210250599,339907300734])) (branchAt 1557 (leaf [26272273759,18533805133]) (leaf [23246077207,18759774811,10505632393]))) (branchAt 2144 (branchAt 1886 (leaf [14994397816,19892758895]) (leaf [109123885684,105962607151,17092889417])) (branchAt 2397 (leaf [102744517340,9977380733]) (leaf [103159490726,21443387160,107960281018])))))))),
+  nil,
+  nil,
+  nil,
+  nil]
+
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 16000 in
+private theorem band02950 : Verified 2950 2975 :=
+  of_run (data := cuts2950) (by decide +kernel) (by decide +kernel)
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private noncomputable def cuts2975 : List Cut := [
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x80000000,(leaf [233984582601])),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x100004000014190000290004e4000c41,(branchAt 338 (branchAt 124 (branchAt 72 (leaf [144399986442,18165086188]) (leaf [102279181785,51412467830,8023294452])) (branchAt 302 (leaf [39827188394,28794883574]) (leaf [79101572802,45690260,48118685932]))) (branchAt 813 (branchAt 583 (leaf [293668555028,27526160]) (leaf [13988072990,126400680430,35689989705])) (branchAt 1026 (leaf [9967427997,30682172055,140143874340]) (leaf [7098786118,13601178281,16479490687]))))),
+  nil,
+  nil,
+  (0x20000000,(leaf [16913391341])),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil]
+
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 16000 in
+private theorem band02975 : Verified 2975 3000 :=
+  of_run (data := cuts2975) (by decide +kernel) (by decide +kernel)
+
+theorem Region019 : Verified 2850 3000 :=
+  (join (join band02850 (join band02875 band02900)) (join band02925 (join band02950 band02975)))
+
+end LP09
