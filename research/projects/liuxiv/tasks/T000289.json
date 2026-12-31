@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000289",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 32 页末至第 33 页首定理 4.3 的证明，精确限制到 D 的谱分解步骤。",
+  "module": "SpectralRestrictionLift",
+  "goal": "从投影标签的共轭类相等提升共轭元，在调整后的代表间得到唯一连续有限像中心余循环。对任意指定水平子空间，证明目标谱分量限制像恰好是所有允许分量的水平限制像与指定下层谱分量的交。",
+  "dependencies": [],
+  "acceptance": "1. 不得要求上层余循环的投影事先逐点相等。唯一性只对固定的提升共轭元 e 后的 z 成立。只对 a 投影要求有限像，不得要求 s 和 t 有限像。\n2. 证明实际子空间等式，保留每个下层向量的原值。指标可以无限，不能假定每个非目标项的限制各自为零。L 取全空间或给定水平，右侧先逐分量取交再求和。\n3. move 是环面特征作用的接口，不能额外假设给定标签分量的限制已满射。核验其使用只涉及连续有限像的扭曲及不改变 r 和保持 L 的性质。\n4. 实例化还需具体中心正合列与嵌入、环面特征对应及图映射函子性、谱投影保持水平、尖点函数延拓和下层直和分解。这些前提在本任务中不作已证结论。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "第 32 页的延拓只产生有正确限制值的向量，未指定它的上层标签。若分别选择不同提升而不控制各项的限制，可能无法复原原向量。将下层直和筛选、共轭提升与逐项修正放在一个子空间等式中，可以检验保留原限制值和原水平这两项要求。\n\n签名中 p 对应到导群对偶的投影，a 为中心投影，α、β、γ 表示三个作用。按 cls 找下层共轭元，用 sur 提到 e。用 orbit 及 Good 核对 change 后的连续性、余循环律和中心投影有限像。投影逐点相等后直接应用 main 的 Conjectures.LanglandsBridges.DanusCentralLabelCorrection 给出唯一 z。此定理要求投影已经逐点相等，不能直接作用于共轭类等式。\n令 U 为 (V s ⊓ L).map r，B 为所有异于目标的 W 分量的上确界。对每个好的 t，若标签匹配就用 move 把整项送入 U，余项由 project 送入 B。使用 Submodule.map_iSup 得全部限制像落在 U ⊔ B。由 iSupIndep W 得目标分量与 B 不交，再用 Submodule.mem_sup 消去 B。反向包含取 s 本身。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。共轭调整、跨模块余循环构造、逐项修正和无限指标的直和比较适合一份多文件提交，预计 40–80 人时。",
+    "statement": "import Conjectures.LanglandsBridges.DanusCentralLabelCorrection\n\nnoncomputable section\nnamespace Liuxiv.SpectralRestrictionLift\n\nvariable {Γ E D Q A : Type} [Group Γ] [Group E] [Group D] [CommGroup Q] [Group A]\n    [TopologicalSpace Γ] [TopologicalSpace E] [TopologicalSpace Q] [IsTopologicalGroup E]\n    (α : Γ →* MulAut E) (β : Γ →* MulAut Q) (γ : Γ →* MulAut D)\n    (j : Q →* E) (p : E →* D) (a : E →* A)\n\ndef Good (t : Γ → E) : Prop :=\n  Continuous t ∧ (∀ g h, t (g*h) = t g * α g (t h)) ∧ Set.Finite (Set.range (a ∘ t))\n\ndef change (e : E) (t : Γ → E) (g : Γ) := e * t g * (α g e)⁻¹\n\ndef Twist (z : Γ → Q) : Prop :=\n  Continuous z ∧ Set.Finite (Set.range z) ∧ ∀ g h, z (g*h) = z g * β g (z h)\n\ntheorem restriction {k M N Λ : Type} [Field k] [AddCommGroup M] [Module k M]\n    [AddCommGroup N] [Module k N]\n    (emb : Topology.IsEmbedding j) (ker : j.range = p.ker)\n    (central : ∀ q x, Commute (j q) x) (ej : ∀ g q, j (β g q) = α g (j q))\n    (ep : ∀ g x, p (α g x) = γ g (p x)) (sur : Function.Surjective p)\n    (finiteKer : Set.Finite ((a.comp j).ker : Set Q))\n    (orbit : ∀ e, Continuous (fun g => α g e) ∧ Set.Finite (Set.range (fun g => α g e)))\n    (s : Γ → E) (hs : Good α a s)\n    (label : (Γ → D) → Λ)\n    (cls : ∀ u v, label u = label v ↔ ∃ d : D, ∀ g, u g = d * v g * (γ g d)⁻¹)\n    (V : (Γ → E) → Submodule k M) (W : Λ → Submodule k N)\n    (L : Submodule k M) (r : M →ₗ[k] N)\n    (indep : iSupIndep W) (conj : ∀ e t, V (change α e t) = V t)\n    (project : ∀ t, Good α a t → (V t).map r ≤ W (label (p ∘ t)))\n    (move : ∀ z, Twist β z → ∃ T : M ≃ₗ[k] M,\n      (∀ x, r (T x) = r x) ∧ (∀ x ∈ L, T x ∈ L) ∧\n      ∀ t, Good α a t → ∀ x ∈ V t, T x ∈ V (fun g => j (z g) * t g)) :\n    (∀ t, Good α a t → label (p ∘ s) = label (p ∘ t) →\n      ∃ e : E, Good α a (change α e t) ∧\n        ∃! z : Γ → Q, Twist β z ∧ ∀ g, s g = j (z g) * change α e t g) ∧\n    (V s ⊓ L).map r = W (label (p ∘ s)) ⊓\n      (⨆ t : {t : Γ → E // Good α a t}, V t.val ⊓ L).map r\n\nend Liuxiv.SpectralRestrictionLift\n",
+    "lean_lines": 3600,
+    "files": 10,
+    "modules": 35,
+    "compile_minutes": 26,
+    "replay_minutes": 23
+  }
+}
