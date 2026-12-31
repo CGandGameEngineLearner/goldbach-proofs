@@ -1,0 +1,22 @@
+{
+  "kind": "proposal",
+  "id": "T000265",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 4 页定理 2.1 的惯性约定及第 34 页定理 4.3 证明中从因子不动到非分歧扩域的一步。",
+  "module": "AbsoluteInertiaRestriction",
+  "goal": "对任意有限正规子层精确计算绝对分解群与惯性群的限制像，证明同一有限层赋值的所有延拓在限制核下传递。将两项像等式转到任意给出该局部环的稳定整环，推出对任意因子集的惯性不动判据。",
+  "dependencies": [
+    "T000174"
+  ],
+  "acceptance": "1. restriction 要在给定 A 上证明两项像等式和整个 common 上的测试等价。另证两个延拓在 E 上相同时，可用逐点固定 E 的元素共轭。不得额外假设极限提升或把绝对群当有限群。\n2. integralModel 要给出 P 的素性以及在整个有限层 Galois 群中的等式，且任意因子集上的平凡性双向传递。局部分母只要求在指定中心可逆。\n3. 不能将函数域换成数域。main 上 Goldbach.FnsTwistsAtTwo.FiniteInertiaLift 的两个有限层定理使用 NumberField 假设。这里采用一般的 Mathlib 理想工具，不能把有限核条件直接套在绝对群上。\n4. 本项为 OrbitEtaleCriterion 提供有限层惯性输入。实际曲线正规化的有限性、模型和整子群的粘合仍另需落实。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "论文的输入好位点在绝对群上定义，而整环的分歧与图作用通过有限分裂域读取。限制像包含在有限层惯性群只给出一个方向。必须对同一个延拓证明提升满射，并把结果送到实际素理想。把分解群、惯性群和中心比较一起交付，可核对三处使用的是同一个赋值。\n\n复用 T000174 ValuationExtensionCenters 和它导入的 T000166 AbsoluteInertia。核对 v1 所需的 Above、inertia、common 和 center。先用 normalized_relation、denominator_integral、denominator_reduces 在各有限层重建 common_fraction 的分式，分母是以 F 为系数的 x 的多项式，因此两个元素都留在该有限层。利用 localization 和 center_injective 控制全部延拓。\n\n在有限正规层之间用 Ideal.map_stabilizer_of_surjective 和 Ideal.map_inertia_of_surjective。先验证公共整环及固定子环关系和作用相容，再用 Krull 拓扑下绝对群的紧性，对任意有限组条件取共同有限正规上层，给出单一提升。AlgEquiv.restrictNormalHom_surjective 只提升域自同构，仍需同步满足赋值和剩余条件。最后由 frac 清分母，换到任意局部化给出相同赋值环的稳定模型。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。有限层分式、理想作用、紧性提升和稳定模型比较可并行写成多个文件，按同一限制同态验收。",
+    "statement": "import Conjectures.Liuxiv.ValuationExtensionCenters\nimport Mathlib.RingTheory.Invariant.Basic\n\nnoncomputable section\nnamespace Liuxiv.AbsoluteInertiaRestriction\nopen Liuxiv.AbsoluteInertia Liuxiv.ValuationExtensionCenters\nopen Liuxiv.FunctionFieldWeilProjection\nopen scoped Pointwise\n\nvariable {k F : Type} [Field k] [Field F] [Algebra k F]\n    (v : GlobalFunctionFieldPlace k F) (A : Above v)\n    (E : IntermediateField F (SeparableClosure F)) [FiniteDimensional F E] [Normal F E]\n\nabbrev res : Absolute F →* (E ≃ₐ[F] E) :=\n  AlgEquiv.restrictNormalHom E\n\ndef fixesResidues (g : E ≃ₐ[F] E) : Prop :=\n  ∀ x : E, x.val ∈ A.val → (g x).val - x.val ∈ A.val.nonunits\n\ndef preservesRing (g : E ≃ₐ[F] E) : Prop :=\n  ∀ x : E, (g x).val ∈ A.val ↔ x.val ∈ A.val\n\ntheorem restriction (W : Above v) :\n    (∀ g : E ≃ₐ[F] E,\n      (g ∈ (A.val.decompositionSubgroup F).map (res E) ↔ preservesRing v A E g) ∧\n      (g ∈ (inertia A.val).map (res E) ↔ fixesResidues v A E g) ∧\n      (fixesResidues v A E g ↔\n        ∀ x : E, x.val ∈ common v → (g x).val - x.val ∈ A.val.nonunits)) ∧\n    ((∀ x : E, x.val ∈ A.val ↔ x.val ∈ W.val) ↔\n      ∃ σ : Absolute F, res E σ = 1 ∧ σ • A.val = W.val)\n\ntheorem integralModel (S : Type) [CommRing S] [MulSemiringAction (E ≃ₐ[F] E) S]\n    (f : S →+* E) (inj : Function.Injective f)\n    (equiv : ∀ (g : E ≃ₐ[F] E) x, f (g • x) = g (f x))\n    (int : ∀ s, (f s).val ∈ A.val)\n    (frac : ∀ x : E, x.val ∈ A.val → ∃ s t : S,\n      (f t).val ∉ A.val.nonunits ∧ x * f t = f s)\n    (P : Ideal S) (centerEq : ∀ s, s ∈ P ↔ (f s).val ∈ A.val.nonunits) :\n    P.IsPrime ∧\n    (A.val.decompositionSubgroup F).map (res E) =\n      MulAction.stabilizer (E ≃ₐ[F] E) P ∧\n    (inertia A.val).map (res E) = P.inertia (E ≃ₐ[F] E) ∧\n    ∀ (I : Type) [MulAction (E ≃ₐ[F] E) I],\n      (∀ σ ∈ inertia A.val, ∀ i : I, res E σ • i = i) ↔\n      ∀ g ∈ P.inertia (E ≃ₐ[F] E), ∀ i : I, g • i = i\n\nend Liuxiv.AbsoluteInertiaRestriction\nend\n",
+    "lean_lines": 4600,
+    "files": 15,
+    "modules": 31,
+    "compile_minutes": 37,
+    "replay_minutes": 37
+  }
+}
