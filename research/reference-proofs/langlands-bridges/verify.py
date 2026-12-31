@@ -15,13 +15,17 @@ from graphlib import TopologicalSorter
 
 ROOT = Path(__file__).resolve().parent
 LEAN = ROOT.parents[2] / "lean"
+ASSEMBLY = LEAN / "Conjectures" / "LanglandsBridges" / "Assembly"
+PREFIX = "Conjectures.LanglandsBridges.Assembly."
 ALLOWED = {"Classical.choice", "propext", "Quot.sound"}
 
 
 def sources(work):
     manifest = json.loads((ROOT / "imports.json").read_text(encoding="utf-8"))
     paths = []
-    for rel, digest in manifest["files"].items():
+    for rel, digest in (manifest["files"] | manifest["legacy_files"]).items():
+        if not re.fullmatch(r"Conjectures/(?:\w+/)+\w+\.lean", rel):
+            raise ValueError(f"Invalid source path: {rel}")
         raw = (LEAN / rel).read_bytes().replace(b"\r\n", b"\n")
         if hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError(f"Unexpected community source: {rel}")
@@ -29,20 +33,25 @@ def sources(work):
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(raw)
         paths.append(dst)
-    for src in ROOT.rglob("*.lean"):
-        if src.name == "Replay.lean":
-            continue
-        dst = work / src.relative_to(ROOT)
+    if not ASSEMBLY.is_dir():
+        raise ValueError(f"Missing assembly: {ASSEMBLY}")
+    for src in ASSEMBLY.rglob("*.lean"):
+        dst = work / src.relative_to(LEAN)
+        if dst.exists():
+            raise ValueError(f"Duplicate source: {dst}")
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)
         paths.append(dst)
     return {p.relative_to(work).with_suffix("").as_posix().replace("/", "."): p for p in paths}
 
 
-def verify(work, jobs):
+def verify(work, jobs, leck=False):
     version = subprocess.check_output(["lean", "--version"], text=True).strip()
-    if "version 4.36.0," not in version:
+    if "version 4.36.0," not in version or "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9" not in version:
         raise ValueError(version)
+    rev = subprocess.check_output(["git", "-C", ".lake/packages/mathlib", "rev-parse", "HEAD"], text=True).strip()
+    if rev != "fc4f59e577feb1a4956671bc04ac18aaaf8cd842":
+        raise ValueError(f"Unexpected Mathlib: {rev}")
     print(version, flush=True)
     modules = sources(work)
     env = dict(os.environ)
@@ -60,6 +69,7 @@ def verify(work, jobs):
 
     def compile_module(name):
         src = modules[name].relative_to(work)
+        local = name.removeprefix(PREFIX)
         proc = subprocess.run(["lean", "-o", src.with_suffix(".olean"), src], cwd=work,
                               env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         log = proc.stdout.decode("utf-8", errors="replace")
@@ -67,10 +77,10 @@ def verify(work, jobs):
         if (proc.returncode or "sorryAx" in log or "declaration uses 'sorry'" in log
                 or any(set(s.strip() for s in row.split(",")) - ALLOWED for row in rows)
                 or ("#print axioms" in modules[name].read_text(encoding="utf-8") and not rows)
-                or (name == "FiberTransfer" and len(rows) != 3)):
+                or (local == "FiberTransfer" and len(rows) != 3)):
             raise RuntimeError(f"{name}\n{log}")
         print(f"OK {name}", flush=True)
-        if name in {"Core.Assembly", "Core.FromTrace", "Core.Schur", "Core.Stage", "FiberTransfer"}:
+        if local in {"Core.Assembly", "Core.FromTrace", "Core.Schur", "Core.Stage", "FiberTransfer"}:
             print(log.strip(), flush=True)
 
     with ThreadPoolExecutor(jobs) as pool:
@@ -82,13 +92,24 @@ def verify(work, jobs):
             future.result()
             order.done(active.pop(future))
     print(f"Compiled {len(modules)} modules.", flush=True)
-    subprocess.run(["lean", "--run", ROOT / "Replay.lean", *sorted(modules)],
+    (work / "modules.txt").write_text("\n".join(sorted(modules)), encoding="utf-8")
+    subprocess.run(["lean", "--run", ROOT / "Replay.lean", "modules.txt"],
                    cwd=work, env=env, check=True)
+    consumer = work / "Consumer.lean"
+    consumer.write_text("\n".join(f"import {n}" for n in sorted(modules) if n.startswith(PREFIX))
+                        + "\n#check DanusWeil.Places.fiberTransfer\n#check DanusWeil.Places.fiberV1\n"
+                          "#check DanusWeil.Places.fiberParameter\n", encoding="utf-8")
+    subprocess.run(["lean", "Consumer.lean"], cwd=work, env=env, check=True, stdout=subprocess.DEVNULL)
+    print("All assembly imports succeeded in a downstream file.", flush=True)
+    if leck:
+        from replay_leck import replay
+        replay(work, modules, env, jobs)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=2)
+    parser.add_argument("--leck", action="store_true", help="Also replay all compiled modules with Leck")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="langlands-") as tmp:
-        verify(Path(tmp), args.jobs)
+        verify(Path(tmp), args.jobs, args.leck)

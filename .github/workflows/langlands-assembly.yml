@@ -1,0 +1,57 @@
+name: Langlands assembly
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'lean/Conjectures/LanglandsBridges/Assembly/**'
+      - 'research/reference-proofs/langlands-bridges/**'
+      - '.github/workflows/langlands-assembly.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: langlands-assembly-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    if: github.repository == 'CGandGameEngineLearner/goldbach-proofs'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LEAN_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lean/Conjectures/LanglandsBridges
+            lean/Conjectures/Liuxiv
+            lean/Conjectures/EmberEdisonNumberTheory/NyllGeometry/Nyll/EtaleCohomology/Descent
+            research/reference-proofs/langlands-bridges
+      - name: Install pinned Elan and Leck releases
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz -o elan.tar.gz
+          echo '797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  elan.tar.gz' | sha256sum -c -
+          tar xzf elan.tar.gz
+          ./elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          curl -fsSL --retry 3 https://github.com/Goldbach-Proofs/leck/releases/download/v0.5.8/leck-v0.5.8-x86_64-unknown-linux-gnu.tar.gz -o leck.tar.gz
+          echo '05ff22df1154c0ada293833fa62db1a14ed1a1dde88dac6289996fb8f9a8a246  leck.tar.gz' | sha256sum -c -
+          mkdir verifier
+          tar xzf leck.tar.gz -C verifier
+          dirname "$(find "$RUNNER_TEMP/verifier" -type f -name leck -print -quit)" >> "$GITHUB_PATH"
+      - name: Fetch locked Mathlib cache
+        working-directory: lean
+        run: |
+          df -h .
+          lean --version
+          lake exe cache get
+      - name: Compile, audit, import and replay
+        working-directory: lean
+        run: |
+          export LECK_WORKER="$(command -v leck-worker)"
+          lake env python3 ../research/reference-proofs/langlands-bridges/verify.py --jobs 3 --leck
