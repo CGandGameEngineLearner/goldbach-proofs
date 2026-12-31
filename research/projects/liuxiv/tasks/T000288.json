@@ -1,0 +1,22 @@
+{
+  "kind": "proposal",
+  "id": "T000288",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 32 页定理 4.3 的证明，环面函子性的两个推论中的整点检验，以及第 33 页自扭平均。",
+  "module": "AllSectorUnitTest",
+  "goal": "对全扇区上的光滑函数子空间，从单处核不变但整点不变性失败构造非平凡有限阶特征及非零扭曲固定向量。结合惯性与单位检验，推出整个给定开集上的两种固定空间相等，并证明自扭特征在全部指定水平上平凡。",
+  "dependencies": [
+    "T000059"
+  ],
+  "acceptance": "1. X 不假定传递，W 不假定有限维。对每个反例须产出同一个 χ 和 h，证明 h 在 W 及原向量的 K 平移张成内，乘 χ 后非零且 K 固定。不得预置特征分解或所需特征的存在。\n2. K v 是逐处整点群，β 的核条件只逐处使用。V 可以无限或为空。不得用所有位置乘积到模格环面群的单射替代逐处核条件。\n3. 保持原向量证明 Fix D 与 Fix L 双向等价；自扭的结论要对 L 中每个元素成立。z 仅记录惯性上的取值，不能要求全局环面余循环为同态。\n4. 实例化仍须给出真实扇区映射、模格商与逐处核条件，证明图映射的标签扭曲公式、固定向量蕴含非分歧及环面单位检验，并核实有限支撑乘积的稠密性。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "论文需要在做自扭平均前保留所有指定的水平。只找出一个局部特征并不能保证用于测试的向量仍在原标签空间的平移张成中。把有限商检验、标签的惯性消去和闭稳定子放在一起，可以检查辅助扭曲只用于反证，最终向量不变。已有 BridgeV2FullLevelCharacterObstruction 在复数值群函数上工作，此处 X 可有多个轨道，系数为任意代数闭特征零域。\n\n用左作用记号，若原空间用右平移则以逆元改写并同步调整 β。X 表示全扇区，b 记录到模格环面群 Q 的像，W 表示原标签分量。取 K 中 f 的开稳定子。其补集紧且在 β 下避开单位元，故可用 ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one 取 Q 中开正规子群，使 K 上的平移通过有限商。对有限商的像作傅里叶分解，直接复用 T000059 的 Liuxiv.AbelianCharacterDescent.finite_hom_units_of_finite、sum_char_eq_zero_of_ne_one 及其取根引理。可在整个有限商上投影，按像子群求和，以特征正交恢复 f。\n若每个非零投影在 K 上都平凡则与 bad 矛盾。选取非平凡项并核对逆特征。由 spherical、unram 及 j 单射推出环面余循环在惯性上为 1，再用 units 排除该项。最后由光滑性得稳定子开闭，借 Subgroup.topologicalClosure_minimal 合并所有位置。自扭情形直接在惯性上消去共轭，再对特征核取闭包。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。紧群水平、有限商投影、扭曲与原向量比较、全体位点及自扭限制可分文件交付，预计 55–110 人时。",
+    "statement": "import Conjectures.Liuxiv.AbelianCharacterDescent\nimport Mathlib.Topology.Algebra.ClopenNhdofOne\n\nnoncomputable section\nnamespace Liuxiv.AllSectorUnitTest\n\nvariable {E Q X k : Type} [Group E] [TopologicalSpace E] [IsTopologicalGroup E]\n    [CommGroup Q] [TopologicalSpace Q] [IsTopologicalGroup Q] [CompactSpace Q]\n    [T2Space Q] [ZeroDimensionalSpace Q] [MulAction E X] [Field k]\n    (β : E →* Q) (b : X → Q) (W : Submodule k (X → k))\n\ndef Fix (K : Subgroup E) (f : X → k) : Prop :=\n  ∀ g ∈ K, ∀ x, f (g • x) = f x\n\ndef Smooth (χ : Q →* kˣ) : Prop :=\n  IsOpen (χ.ker : Set Q) ∧ ∃ n : ℕ, 0 < n ∧ ∀ t, χ t ^ n = 1\n\ndef twist (χ : Q →* kˣ) (f : X → k) (x : X) := (χ (b x)).val * f x\n\ntheorem obstruction [IsAlgClosed k] [CharZero k]\n    (cont : Continuous β) (mult : ∀ g x, b (g • x) = β g * b x)\n    (stable : ∀ f ∈ W, ∀ g : E, (fun x => f (g • x)) ∈ W)\n    (sm : ∀ f ∈ W, ∃ J : Subgroup E, IsOpen (J : Set E) ∧ Fix J f)\n    (K : Subgroup E) (comp : IsCompact (K : Set E))\n    (f : X → k) (hf : f ∈ W) (ker : Fix (K ⊓ β.ker) f) (bad : ¬ Fix K f) :\n    ∃ (χ : Q →* kˣ) (h : X → k), Smooth χ ∧ (∃ g ∈ K, χ (β g) ≠ 1) ∧\n      h ∈ W ∧ h ∈ Submodule.span k (Set.range (fun g : K => fun x => f (g.val • x))) ∧\n      (∀ g ∈ K, ∀ x, h (g • x) = (χ (β g)).val⁻¹ * h x) ∧\n      twist b χ h ≠ 0 ∧ Fix K (twist b χ h)\n\ntheorem levels [IsAlgClosed k] [CharZero k] {V T H : Type} [Group T] [Group H]\n    (cont : Continuous β) (mult : ∀ g x, b (g • x) = β g * b x)\n    (stable : ∀ f ∈ W, ∀ g : E, (fun x => f (g • x)) ∈ W)\n    (sm : ∀ f ∈ W, ∃ J : Subgroup E, IsOpen (J : Set E) ∧ Fix J f)\n    (K : V → Subgroup E) (D L : Subgroup E) (sub : D ≤ L)\n    (comp : ∀ v, IsCompact (K v : Set E)) (localKer : ∀ v, K v ⊓ β.ker ≤ D)\n    (gen : L ≤ (⨆ v, K v).topologicalClosure)\n    (I : V → Type) (j : T →* H) (inj : Function.Injective j)\n    (σ : ∀ v, I v → H) (z : (Q →* kˣ) → ∀ v, I v → T)\n    (unram : ∀ v i, σ v i = 1)\n    (spherical : ∀ χ, Smooth χ → ∀ v, ∀ h ∈ W, twist b χ h ≠ 0 →\n      Fix (K v) (twist b χ h) → ∀ i, j (z χ v i) * σ v i = 1)\n    (units : ∀ χ, Smooth χ → ∀ v, (∀ i, z χ v i = 1) → ∀ g ∈ K v, χ (β g) = 1) :\n    (∀ f ∈ W, Fix D f ↔ Fix L f) ∧\n    ∀ χ, Smooth χ → (∀ v, ∃ a : H, ∀ i, j (z χ v i) * σ v i = a * σ v i * a⁻¹) →\n      ∀ g ∈ L, χ (β g) = 1\n\nend Liuxiv.AllSectorUnitTest\n",
+    "lean_lines": 4900,
+    "files": 13,
+    "modules": 42,
+    "compile_minutes": 30,
+    "replay_minutes": 26
+  }
+}
