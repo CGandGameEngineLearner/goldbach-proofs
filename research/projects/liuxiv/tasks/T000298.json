@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000298",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 39 页定理 4.5 的证明，检测与修正中的 Shapiro 分量和垂直限制。",
+  "module": "VerticalShapiro",
+  "goal": "对通过有限商作用的余诱导系数，以限制到子群原像后在单位元求值为同一比较映射。证明局部常值二余循环可解当且仅当单位分量可解，并在垂直群映满有限商时把下层一阶类的提升转成整个余诱导一余循环的逐点提升。",
+  "dependencies": [],
+  "acceptance": "1. 使用签名中的左等变函数和右平移作用。detect 对任意局部常值二余循环成立，不能额外假定输入已归一化。若中途归一化，须返回原输入的分裂方程。\n2. correct 的右侧只要求类相等，左侧要求所有 g 上严格相等。不得假定 φ 满射、单射或 S 正规。陪集指标可能被系数特征整除。\n3. 所有构造的分裂及一余循环都要局部常值。不能只调用无拓扑的抽象同构，或把 H² 消失、垂直 H¹ 满射本身作为附加输入。\n4. 仍需建立实际垂直限制映满有限驯商、简单分量识别及线特征的限制转移比较、Kummer 与 Brauer 消失。本项只证明余诱导到单位分量之间的精确过渡。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "二次障碍消失和垂直修正必须使用同一套陪集与作用方向。抽象上同调群同构尚未给出单位元求值公式，也不能单独保证所选原像局部常值。将两次使用放在一起，可以检查垂直映射只须映满有限商，且无须除以可能含 p 因子的陪集数。\n\n使用 Mathlib 的 Representation.coindV 与 Representation.coind。groupCohomology.coindIso 给出普通上同调的比较，可用来核对方向。这里直接在局部常值余链上实现。为 S 在 H 的左乘轨道 Sx 选代表，在单位轨道取 1，并经 π 选提升。将每一步 r(x)g 写成子群原像中的输运元乘下一代表。利用输运元的乘法公式构造一余循环逆向映射，并由二余循环恒等式将单位分量的分裂延至全部坐标。全程检查有限分片上的连续性。\n垂直比较可直接在 D 中选取同一批代表的提升，再以 φ 送到 G。对一余循环之差，先消去单位分量的余边界，再用各代表处的值重建余诱导空间中的修正向量。用此向量在 G 上减去余边界，使拉回逐点等于 a。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。有限陪集输运、局部常值控制、二次分裂重建及一阶垂直修正可分文件实现，预计 75–155 人时。",
+    "statement": "import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro\nimport Mathlib.Topology.LocallyConstant.Basic\nimport Mathlib.Topology.Algebra.Group.Basic\n\nnoncomputable section\nnamespace Liuxiv.VerticalShapiro\n\nvariable {k G H W : Type} [Field k] [Group G] [Group H] [TopologicalSpace G]\n    [AddCommGroup W] [Module k W]\n\ndef OneClass (π : G →* H) (ρ : Representation k H W) (a : G → W) : Prop :=\n  IsLocallyConstant a ∧ ∀ g h, a (g*h) = a g + ρ (π g) (a h)\n\ndef TwoClass (π : G →* H) (ρ : Representation k H W) (b : G → G → W) : Prop :=\n  IsLocallyConstant (Function.uncurry b) ∧\n    ∀ g h l, b g h + b (g*h) l = ρ (π g) (b h l) + b g (h*l)\n\ndef Split (π : G →* H) (ρ : Representation k H W) (b : G → G → W) : Prop :=\n  ∃ a : G → W, IsLocallyConstant a ∧ ∀ g h, a (g*h) = a g + ρ (π g) (a h) + b g h\n\nvariable [IsTopologicalGroup G] [Finite H] (π : G →* H) (S : Subgroup H)\n    (τ : Representation k S W)\n\ntheorem detect (sur : Function.Surjective π) (lc : IsLocallyConstant π)\n    (b : G → G → Representation.coindV S.subtype τ)\n    (hb : TwoClass π (Representation.coind S.subtype τ) b) :\n    let c := fun g h : S.comap π => (b g.val h.val).val 1\n    TwoClass (π.subgroupComap S) τ c ∧\n      (Split π (Representation.coind S.subtype τ) b ↔ Split (π.subgroupComap S) τ c)\n\ntheorem correct {D : Type} [Group D] [TopologicalSpace D] [IsTopologicalGroup D]\n    (φ : D →* G) (ct : Continuous φ) (sur : Function.Surjective (π.comp φ))\n    (lc : IsLocallyConstant π)\n    (a : D → Representation.coindV S.subtype τ)\n    (ha : OneClass (π.comp φ) (Representation.coind S.subtype τ) a) :\n    let u := fun h : S.comap (π.comp φ) => (a h.val).val 1\n    let r := fun h : S.comap (π.comp φ) => (⟨φ h.val, h.property⟩ : S.comap π)\n    OneClass ((π.comp φ).subgroupComap S) τ u ∧\n      ((∃ c, OneClass π (Representation.coind S.subtype τ) c ∧ ∀ g, c (φ g) = a g) ↔\n       (∃ v, OneClass (π.subgroupComap S) τ v ∧\n          ∃ w : W, ∀ h, v (r h) = u h + τ ((π.comp φ).subgroupComap S h) w - w))\n\nend Liuxiv.VerticalShapiro\n",
+    "lean_lines": 6900,
+    "files": 18,
+    "modules": 58,
+    "compile_minutes": 36,
+    "replay_minutes": 33
+  }
+}
