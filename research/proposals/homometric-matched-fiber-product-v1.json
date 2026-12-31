@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "0debe579ca911905f0b8432e50428f691519bc82",
+  "request_id": "roadmap-homometric-matched-fiber-product-v1",
+  "parent": {
+    "id": "L-goldbach-red-homometric-rough-power-modulus-obstruction",
+    "statement_sha256": "7333fddafb994efb9fd0b5bedb4d08e63cf87c9d3ae506f6292edf1866a5a77a"
+  },
+  "motivation": {
+    "zh": "由原题等密度、不同反射计数和一致同余纤维，抽出必要的差积整除限制，作为研究无界构造的独立有限输入，不声称母题成立或有充分拆法。",
+    "en": "Extract a necessary product-divisibility restriction from equal residue fibers and the distinct equal-cardinality sets required by the parent. It is a finite input to the unbounded construction problem, not a sufficient reduction or proof of the parent."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-homometric-matched-fiber-product",
+      "statement": "by\n  classical\n  exact ∀ (N : ℕ) (A B : Finset ℕ),\n    A.card = B.card → A ≠ B →\n    (∀ q a : ℕ, 1 ≤ q → q ^ 10 ≤ N → a < q →\n      (A.filter (fun n => n % q = a)).card =\n      (B.filter (fun n => n % q = a)).card) →\n    ∃ x ∈ A \\ B, ∀ q : ℕ, 1 ≤ q → q ^ 10 ≤ N →\n      (q : ℤ) ∣ ∏ y ∈ B \\ A, ((x : ℤ) - (y : ℤ))",
+      "plain_statement": {
+        "zh": "对任意自然数 N 及等势但不同的有限自然数集 A,B，若每个 1≤q、q^10≤N 和 a<q 的模 q 纤维大小相等，则存在同一个 x∈A\\B，使每个这样的 q 整除整数差积 ∏_{y∈B\\A}(x−y)。不要求同一个 y 匹配所有 q。",
+        "en": "For every natural N and distinct equal-cardinality finite sets A,B of naturals, if every residue fiber a<q has equal size for 1≤q with q^10≤N, then there is one x∈A\\B such that every such q divides the signed integer product ∏_{y∈B\\A}(x−y). The matching y may vary with q."
+      },
+      "brief": {
+        "zh": "严格比较同余纤维基数，得到各模数的匹配差值，再用整数 ModEq 与 dvd_prod_of_mem。父题原记录的 program 与 source 为空；本提案的 correlation 为建议分类，source 链接仅指向冻结父题，供维护者核定。",
+        "en": "Use strict comparison of fiber cardinalities, an individual matched difference for each modulus, Int.ModEq and dvd_prod_of_mem. The parent record has empty program/source fields; correlation is a proposed classification for this input and the URL points to the frozen parent as provenance, subject to curator review."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-red-homometric-rough-power-modulus-obstruction",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-homometric-matched-fiber-product"
+      ],
+      "output": "L-goldbach-red-homometric-rough-power-modulus-obstruction",
+      "explanation": {
+        "zh": "原题 c>0、N≥4 与反射对数差确保 A≠B，故此给任一候选集合的必要整除限制；不推出存在性、相同差值直方图或反射计数。",
+        "en": "The parent's c>0, N≥4 and distinct reflection counts imply A≠B; the input restricts any candidate pair by necessary divisibility. It does not imply existence, homometry or reflection counts."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "分工清单：① 已独立核验有限匹配纤维、差积整除与同一个 x 的模数族。② 待办：从 q^10≤N 汇集 lcm 整除（各模数的 y 可不同），比较非零差积大小与实际支撑。③ 待办：原题全有向差值直方图同一、质心与粗糙条件，在候选构造中同时满足。④ 待办：无界偶数 N 及反射零与正下界的构造或严格障碍；仍未完成。父题 program/source 为空，当前建议分类与冻结父题链接仅供维护者确认。",
+    "en": "Dependency checklist: (1) Verified auxiliary matched residue fibers, product divisibility and one common x across the modulus family. (2) Open: aggregate lcm divisibility under q^10≤N, comparing the nonzero product with actual support (matching y may vary). (3) Open: simultaneous directed difference histograms, centroids and roughness in the candidate construction. (4) Open: an unbounded even-N family with zero vs quantitative positive reflection, or a rigorous obstruction. Parent program/source fields are blank; proposed child classification and parent provenance URL are for curator review."
+  }
+}
