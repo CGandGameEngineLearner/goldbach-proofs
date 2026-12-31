@@ -20,7 +20,7 @@
         "en": "Let w be log on primes and zero elsewhere. Write R_b for ordered self-convolution on the full interval, with b real and b(0)=0. Let v≥0 have finite limit L. At k≥1 charge (w(k)−b(k))²/k, multiplied by v(k)(1+log k) only at nonprime indices. Prove equivalence of three statements. (i) There is δ>0 such that every b fixing all primes, with nonprime values in [−100000,0] and convergent total cost below δ, has R_b(n)>0 for every sufficiently large even n. (ii) There is a uniform c>0 such that every signed real b with convergent total cost has R_b(n)≥cn for every sufficiently large even n. Both cutoffs may depend on b. (iii) L>0 and R_w(n)≥cn for some c>0 on all sufficiently large even n."
       },
       "brief": {
-        "zh": "当误差可落在合数位置时，研究二阶稳定所需的额外对数代价。弱检验只允许对非素数加有界负权；强结论覆盖全部有限总代价的有符号实权。题面只要求等价关系，不假定定量哥德巴赫成立。",
+        "zh": "当误差可落在非素数位置时，研究二阶稳定所需的额外对数代价。弱检验只允许对非素数加有界负权；强结论覆盖全部有限总代价的有符号实权。题面只要求等价关系，不假定定量哥德巴赫成立。",
         "en": "Determine the extra logarithmic cost when nonprime sites may carry errors. The restricted test only allows bounded negative perturbations off the primes. The strong conclusion covers any finite-cost signed weights. No quantitative Goldbach lower bound is assumed."
       },
       "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/323d2ce28226773ae3223e0571bdcb441a1e281f/lean/Conjectures/Goldbach/CentralSieveUpper.lean",
