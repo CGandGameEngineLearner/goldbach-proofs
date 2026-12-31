@@ -1,0 +1,7 @@
+import Conjectures.Langlands.GeometricSatakeAndSixFunctors.StratifiedSixFunctors.Core
+import Conjectures.Langlands.GeometricSatakeAndSixFunctors.StratifiedSixFunctors.TorusModel
+import Conjectures.Langlands.GeometricSatakeAndSixFunctors.StratifiedSixFunctors.GLSatake
+import Conjectures.Langlands.GeometricSatakeAndSixFunctors.StratifiedSixFunctors.SpSatake
+import Conjectures.Langlands.GeometricSatakeAndSixFunctors.StratifiedSixFunctors.Regression
+
+/-! The complete standalone library including the concrete Satake tests. -/
