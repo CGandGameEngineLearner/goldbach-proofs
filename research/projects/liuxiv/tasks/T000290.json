@@ -1,0 +1,22 @@
+{
+  "kind": "proposal",
+  "id": "T000290",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 33 页定理 4.3 的证明，自扭群 X 的有限性及平均前的有限层化。",
+  "module": "CentralSelfTwistFiniteness",
+  "goal": "由中心自扭的共轭公式和有限核条件，构造所有余循环在作用核内的共同开正规核，证明其指数有限。再在同一个商上将每一类调整成群阶扭元取值，证明所有互不相同的自扭类形成有限集并给出阶数上界。",
+  "dependencies": [
+    "T000059"
+  ],
+  "acceptance": "1. X 只是无重复的类指标，不允许预设它有限。N 上只要求给定的作用平凡，不得假设 z 在 N 上已经平凡或 s(N) 连通。不得把 E 的 T₁ 条件加严为 Hausdorff。\n2. H 必须正是 N 内所有 z 的共同核，证明开性、有限指数及在整个 Γ 中正规。每个原始 z 都要给出局部常值和有限像，不得只对修正后的代表给出。\n3. 只要求每个类有一个调整元 b，扭元指数统一为 H.index。核验归一化的乘法方向，并在模余边界后给出所列界，允许 r=0。\n4. 实际对偶中心的分裂坐标、α 与 β 的有限作用、交换子正则性和环面特征到类的单射仍要实例化。此处直接在环面坐标上计数，不代替第 30 页范数商需要的群同调对偶。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "平均之前需要证明整个自扭群有限。逐个余循环的像有限并不能提供共同商，有限群上的环面值余循环也可能有无限多个代表。第一步用几何分支控制所有限制，第二步模去余边界再计数。放在同一项可检查两次有限性的来源，并确保后一步所用群阶确实统一。\n\nE 取代数群点的 Zariski 拓扑，k 取系数拓扑。N 为固定作用的开正规有限指数子群。在 N 上，j(z x g) 是 e 与 s(g) 的交换子，故其像落入 j((a∘j).ker)。在 s(N) 的子空间上使用 TopologicalSpace.NoetherianSpace.finite_irreducibleComponents；每个不可约分支的连续交换子像是有限 T₁ 空间中的预连通集，以 IsPreconnected.isDiscrete_iff_subsingleton 得常值。这等价于利用连通分支控制限制，不需要整个 E 的乘法在乘积 Zariski 拓扑下连续。\n于是 z 在 N 上只有有限多种限制，且均为有限像同态。用连续性和 Subgroup.finiteIndex_iInf 取这些核的交，依余循环律核对在 Γ 中正规。令 n 为所得共同指数，对商上一个余循环取全部值的乘积 P，有 β(g)P=z(g)⁻ⁿP。调用 T000059 的 Liuxiv.AbelianCharacterDescent.units_divisible_of_isAlgClosed 逐坐标取 bⁿ=P⁻¹。调整后的 b z(g) β(g)(b)⁻¹ 取 n 次单位根值。用 sep 和 card_rootsOfUnity 对有限商到 r 元组的函数计数。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。分支控制、共同开正规核、商上的余循环归一化及有限计数适合一份多文件 PR，预计 55–110 人时。",
+    "statement": "import Mathlib.Topology.Algebra.Group.Units\nimport Conjectures.Liuxiv.AbelianCharacterDescent\nimport Mathlib.Topology.NoetherianSpace\nimport Mathlib.Topology.Connected.TotallyDisconnected\nimport Mathlib.Topology.Algebra.Group.Basic\nimport Mathlib.GroupTheory.Index\nimport Mathlib.Topology.LocallyConstant.Basic\n\nnoncomputable section\nnamespace Liuxiv.CentralSelfTwistFiniteness\n\nvariable {Γ E A X k : Type} [Group Γ] [TopologicalSpace Γ] [IsTopologicalGroup Γ]\n    [Group E] [TopologicalSpace E] [T1Space E] [TopologicalSpace.NoetherianSpace E]\n    [CommGroup A] [Field k] [TopologicalSpace k] [T2Space k]\n    [IsAlgClosed k] [CharZero k] {r : ℕ}\n\ntheorem common (N : Subgroup Γ) [N.Normal] [N.FiniteIndex] (op : IsOpen (N : Set Γ))\n    (α : Γ →* MulAut E) (β : Γ →* MulAut (Fin r → kˣ))\n    (triv : ∀ g ∈ N, α g = 1 ∧ β g = 1)\n    (j : (Fin r → kˣ) →* E) (hj : Function.Injective j) (a : E →* A)\n    (finiteKer : Set.Finite ((a.comp j).ker : Set (Fin r → kˣ)))\n    (regular : ∀ e : E, Continuous (fun t : E => e * t * e⁻¹ * t⁻¹))\n    (s : Γ → E) (z : X → Γ → (Fin r → kˣ))\n    (cont : ∀ x, Continuous (z x))\n    (law : ∀ x g h, z x (g*h) = z x g * β g (z x h))\n    (self : ∀ x, ∃ e : E, ∀ g, j (z x g) * s g = e * s g * (α g e)⁻¹)\n    (sep : ∀ x y, (∃ b, ∀ g, z x g = b * z y g * (β g b)⁻¹) → x = y) :\n    ∃ H : Subgroup Γ, H.Normal ∧ H.FiniteIndex ∧ IsOpen (H : Set Γ) ∧\n      (∀ g, g ∈ H ↔ g ∈ N ∧ ∀ x, z x g = 1) ∧\n      (∀ x, IsLocallyConstant (z x) ∧ Set.Finite (Set.range (z x)) ∧\n        ∃ b : Fin r → kˣ, ∀ g, (b * z x g * (β g b)⁻¹) ^ H.index = 1) ∧\n      Finite X ∧ Nat.card X ≤ (H.index ^ r) ^ H.index\n\nend Liuxiv.CentralSelfTwistFiniteness\n",
+    "lean_lines": 4900,
+    "files": 14,
+    "modules": 44,
+    "compile_minutes": 31,
+    "replay_minutes": 27
+  }
+}
