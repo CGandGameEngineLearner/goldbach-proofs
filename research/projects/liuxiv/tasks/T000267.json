@@ -1,0 +1,22 @@
+{
+  "kind": "proposal",
+  "id": "T000267",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 7 页定理 2.1 证明中的规定水平与第 34 页定理 4.3 证明的限制标量及整子群乘积，归一化见第 4 页定理 2.1。",
+  "module": "AdelicFiberLevels",
+  "goal": "对位点间的任意有限纤维映射，从逐个底位点的拓扑群同构构造全局阿代尔受限直积的拓扑群同构，识别开集外取单位元的指定水平、坏位点任意联合水平及相应双陪集，并证明按对应紧开水平归一化的 Haar 测度相容。",
+  "dependencies": [
+    "T000061"
+  ],
+  "acceptance": "1. 允许非交换群，位点纤维大小可随底点变化。D 和 E 必须逐坐标等于给定 e 的公式。不能假设 f 单射、全局有统一编号或坏点参考子群对应。\n2. 必须同时识别 tailLevel 和每一个 productLevel，J 可以在不同坏位点之间施加联合条件。核对任意左子群 Γ 的双陪集等价，覆盖 S 为空的情况。\n3. 测度结论在签名中的第二可数 Hausdorff 条件下证明，对所有 Borel 集成立。归一化用相应的紧开乘积水平，不能假定非离散坏位点的单位元子群具有正测度。\n4. 实际局部拓扑群同构及其整点来源、左侧有理点的对应、尖点常数项与 excursion 分解仍须分别核对。本项提供同一拓扑群同构下的水平和测度运输。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "局部同构只有在好位点保证识别整子群。若全局重排时把坏位点也强制为整子群对应，就会加重前提。第 7 页还要求开集外取单位元，而该子群通常并不开。一次交付可核对同一个映射在指定水平、辅助紧开水平以及归一化测度上分别做了什么。\n\n复用 T000061 RestrictedProductLevelSplit 的 tailLevel 和 productLevel。设 V 为底曲线位点，W 为上方曲线位点，S 是有限补集，T 是其完整逆像。用有限纤维把底层有限例外集提上去，用有限集的像把上方例外集压下来。按 e 逐坐标构造 E 和逆映射，以 RestrictedProduct.continuous_dom、continuous_rng_of_principal_iff_forall 在各主滤子上检查双向连续。\n\n将同一公式限制到有限块得到 D。由 mem_productLevel 验证 E 在每个联合子群上的对应，再取底子群得到论文要求的水平。直接运送左右作用验证双陪集判据。用 isOpen_productLevel、isCompact_productLevel 和 MeasureTheory.Measure.haarMeasure_unique 比较归一化后的推前测度。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。任意有限纤维重排、主滤子连续性、联合水平及测度可按同一映射分文件实现。",
+    "statement": "import Conjectures.Liuxiv.RestrictedProductLevelSplit\n\nnoncomputable section\nnamespace Liuxiv.AdelicFiberLevels\nopen Liuxiv.RestrictedProductLevelSplit MeasureTheory\nopen scoped RestrictedProduct Classical\n\nvariable {V W : Type} {G : V → Type} {H : W → Type}\n    [∀ v, Group (G v)] [∀ w, Group (H w)]\n    [∀ v, TopologicalSpace (G v)] [∀ w, TopologicalSpace (H w)]\n    [∀ v, IsTopologicalGroup (G v)] [∀ w, IsTopologicalGroup (H w)]\n    (K : ∀ v, Subgroup (G v)) (L : ∀ w, Subgroup (H w))\n    [Fact (∀ v, IsOpen (K v : Set (G v)))] [Fact (∀ w, IsOpen (L w : Set (H w)))]\n    (f : W → V) (S : Finset V) (T : Finset W)\n\nabbrev Down := Πʳ v, [G v, K v]\nabbrev Up := Πʳ w, [H w, L w]\n\ndef normalized {X : Type} [Group X] [TopologicalSpace X] (U : Subgroup X) (m : @Measure X (borel X)) : Prop :=\n  letI : MeasurableSpace X := borel X\n  m.IsHaarMeasure ∧ m (U : Set X) = 1\n\ntheorem regroup (finite : ∀ v, Set.Finite {w | f w = v})\n    (above : ∀ w, w ∈ T ↔ f w ∈ S)\n    (compact : ∀ v, IsCompact (K v : Set (G v)))\n    (compact' : ∀ w, IsCompact (L w : Set (H w)))\n    (e : ∀ v, G v ≃ₜ* ((w : {w // f w = v}) → H w.val))\n    (good : ∀ v, v ∉ S → ∀ g, g ∈ K v ↔ ∀ w, e v g w ∈ L w.val) :\n    ∃ (E : Down K ≃ₜ* Up L)\n      (D : ((v : S) → G v.val) ≃ₜ* ((w : T) → H w.val)),\n      (∀ x w, E x w = e (f w) (x (f w)) ⟨w, rfl⟩) ∧\n      (∀ x (w : T), D x w = e (f w.val)\n        (x ⟨f w.val, (above w.val).mp w.property⟩) ⟨w.val, rfl⟩) ∧\n      (∀ x, x ∈ tailLevel K S ↔ E x ∈ tailLevel L T) ∧\n      (∀ J : Subgroup ((v : S) → G v.val), ∀ x,\n        x ∈ productLevel K S J ↔ E x ∈ productLevel L T (J.map D.toMonoidHom)) ∧\n      (∀ (Γ : Subgroup (Down K)) (x y : Down K),\n        (∃ γ ∈ Γ, ∃ k ∈ tailLevel K S, y = γ * x * k) ↔\n        ∃ δ ∈ Γ.map E.toMonoidHom, ∃ l ∈ tailLevel L T, E y = δ * E x * l) ∧\n      ∀ [SecondCountableTopology (Down K)] [SecondCountableTopology (Up L)]\n        [T2Space (Down K)] [T2Space (Up L)]\n        (J : Subgroup ((v : S) → G v.val)),\n        IsOpen (J : Set ((v : S) → G v.val)) →\n        IsCompact (J : Set ((v : S) → G v.val)) →\n        ∀ (μ : @Measure (Down K) (borel (Down K))) (ν : @Measure (Up L) (borel (Up L))),\n          normalized (productLevel K S J) μ →\n          normalized (productLevel L T (J.map D.toMonoidHom)) ν →\n          ∀ U : Set (Up L), MeasurableSet[borel (Up L)] U → μ (E ⁻¹' U) = ν U\n\nend Liuxiv.AdelicFiberLevels\nend\n",
+    "lean_lines": 3900,
+    "files": 12,
+    "modules": 13,
+    "compile_minutes": 36,
+    "replay_minutes": 35
+  }
+}
