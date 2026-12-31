@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000287",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 31–32 页定理 4.3 的证明，整中心扩张的置换格与有限中心商。",
+  "module": "PermutationCenterQuotient",
+  "goal": "从有限中心的特征模及其生成元构造等变置换格满射，证明相应坐标环满射。对一般特征群满射，证明商环面的坐标子代数是共作用不变环，给出任意截面对应的自由基和商映射的扭子同构。",
+  "dependencies": [],
+  "acceptance": "1. 每个选定生成元对应一个自由 G 轨道，等变性在整个自由交换群上成立。ρ 取值于加法自同态的复合幺半群，群作用保证每个算子可逆。\n2. quotient 的 f 允许任意所列满射，不要求分裂为群同态。对每个集合截面证明单项式构成指定基，并证明不变元素唯一来自核群代数。\n3. 张量同构必须满足全部纯张量的公式。不得假设基环是域、约化或有限中心阶数可逆。不能通过只比较几何点完成验收。\n4. 本项给出分裂坐标环计算。实际根数据与有限中心特征模的识别、整模型上的 étale 下降、非交换约化群商及其根子群和导群的识别仍需完成。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "第 31 页允许中心在剩余特征下不光滑。域值点上的单射无法单独给出闭嵌入，也不能检查商的扭子结构。把置换格构造与同一特征群满射上的共作用、自由基和张量积同构放在一份 PR 中，可以直接在任意基环上核对嵌入与商。已有 CentralIsogenyAmalgam 的抽象群商仍需这里的坐标环计算。\n\nC 在签名中代表有限中心的特征群。用 FreeAbelianGroup.lift 送 (g,i) 到 ρ(g)sᵢ，按 FreeAbelianGroup.map 核对左作用。利用单位元所在的生成元得满射，逐单项式推出 AddMonoidAlgebra.mapDomainRingHom 满射。对论文的反对角嵌入，将原环面限制减去第二因子的置换格满射，作为 quotient 中的 f。\n利用 AddMonoidAlgebra.mapDomain_injective 处理核的包含。δ 送单项式 [l] 到 [(l,f(l))]，j 则送到 [(l,0)]，比较支撑得不变环。沿截面 s 将 L 分解为各个 ker f 平移，按余类整理系数构造自由基。用 Algebra.TensorProduct.lift 给出正向比较，逆映射在 [(l,c)] 上取 [l−s(c)] ⊗ [s(c)]，由张量平衡验证。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。置换格、单项式支撑、分次自由基与张量比较可分文件提交，预计 60–125 人时。",
+    "statement": "import Mathlib.Algebra.Group.End\nimport Mathlib.GroupTheory.FreeAbelianGroup\nimport Mathlib.Algebra.MonoidAlgebra.MapDomain\nimport Mathlib.RingTheory.TensorProduct.Maps\nimport Mathlib.LinearAlgebra.Basis.Basic\n\nnoncomputable section\nnamespace Liuxiv.PermutationCenterQuotient\nopen scoped TensorProduct\n\nvariable {G C I L : Type} [Group G] [AddCommGroup C] [AddCommGroup L]\n\ntheorem cover [Finite G] [Finite C] [Finite I] (ρ : G →* AddMonoid.End C) (s : I → C)\n    (gen : AddSubgroup.closure (Set.range s) = ⊤) :\n    ∃ b : FreeAbelianGroup (G × I) →+ C, Function.Surjective b ∧\n      (∀ g i, b (FreeAbelianGroup.of (g,i)) = ρ g (s i)) ∧\n      (∀ g x, b (FreeAbelianGroup.map (fun t : G × I => (g*t.1,t.2)) x) = ρ g (b x)) ∧\n      ∀ (R : Type) [CommRing R], Function.Surjective (AddMonoidAlgebra.mapDomainRingHom R b)\n\ntheorem quotient [Finite C] (R : Type) [CommRing R] (f : L →+ C)\n    (hf : Function.Surjective f) :\n    let A := AddMonoidAlgebra R f.ker\n    let B := AddMonoidAlgebra R L\n    let ι : A →+* B := AddMonoidAlgebra.mapDomainRingHom R f.ker.subtype\n    let δ := AddMonoidAlgebra.mapDomainRingHom R ((AddMonoidHom.id L).prod f)\n    let j := AddMonoidAlgebra.mapDomainRingHom R ((AddMonoidHom.id L).prod (0 : L →+ C))\n    letI : Algebra A B := ι.toAlgebra\n    Function.Injective ι ∧ (∀ x : B, δ x = j x ↔ ∃! a : A, ι a = x) ∧\n    (∀ s : C → L, Function.RightInverse s f →\n      ∃ b : Module.Basis C A B, ∀ c, b c = AddMonoidAlgebra.single (s c) (1 : R)) ∧\n    ∃ e : (B ⊗[A] B) ≃+* AddMonoidAlgebra R (L × C),\n      ∀ x y : B, e (x ⊗ₜ[A] y) = j x * δ y\n\nend Liuxiv.PermutationCenterQuotient\n",
+    "lean_lines": 5700,
+    "files": 15,
+    "modules": 48,
+    "compile_minutes": 33,
+    "replay_minutes": 30
+  }
+}
