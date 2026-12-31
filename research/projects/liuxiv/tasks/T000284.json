@@ -1,0 +1,22 @@
+{
+  "kind": "proposal",
+  "id": "T000284",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 31 页定理 4.3 的证明，整点特征向全层环面群的延拓。",
+  "module": "SmoothLocalTorusExtension",
+  "goal": "由单处嵌入、另一处对有理点的分离与次数对格的分离，证明紧整点群在模格商上的闭嵌入。对任意给定邻域找出共同的开子群，使每个更细开水平上均能延拓指定光滑特征，得到格上平凡的全层光滑有限阶特征并确定延拓选择数。",
+  "dependencies": [
+    "T000126"
+  ],
+  "acceptance": "1. 不能预设 f 单射、选好的水平或所求全局特征。q 不要求满射，因为主扇区可能只是 B 的子群。证明实际的闭嵌入。\n2. W 为任意含单位元的开集。给出的 J 对每个更细开子群 N 同时有效。先证明商有限及延拓存在，再用延拓之间的比值验证计数公式。\n3. 在 B 上验证 η 的原值、开核、有限像和统一幂次，并证明核包含 N 在 π 下的原像，故包含整个格。不可强制其余所有位点非分歧。\n4. 应用仍需构造实际环面全层拓扑、紧零维模格商、次数和异处取值映射，并核实所列分离条件。与局部标签惯性的对应另证。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "抽象交换群上的特征延拓不能保证有限阶和光滑性。论文要先排除有理点和格造成的核，再在合适的有限水平上做延拓。将两次分离、拓扑嵌入及有限商延拓一起提交，才能检查最终特征在原位置严格给回指定值，同时允许其他位置出现分歧。\n\nU 对应指定位置的整点群，A 对应环面的 adelic 点，q 映入全层群 B，w 是另一位置取值，π 是模格商，G 为该商。对 f 的核先用 d 与 lat 消去格元素，再用 w 和 sep 消去有理点。以 Continuous.isClosedEmbedding 得闭嵌入，把 η 的开核写成开集的逆像，与 W 相交后用 ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one 缩小。\n对每个 N 将 f 复合到 G/N，验证核包含关系，直接复用 T000126 的 Liuxiv.LatticeCharacterExtension.factor_iff。将得到的特征沿商映射拉回 B。任取一个延拓，除以它把全部延拓识别为 G/(N ⊔ f.range) 的特征，调用 CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity。已有 DegreeLatticeCharacterExtension 以指定有限指数条件作代数延拓，本项需从紧性和拓扑分离选取水平。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。按双重分离、紧群开水平、有限商上的延拓及其选择空间、全层拉回组织多文件提交，预计 40–85 人时。",
+    "statement": "import Conjectures.Liuxiv.LatticeCharacterExtension\nimport Mathlib.Topology.Algebra.ClopenNhdofOne\nimport Mathlib.GroupTheory.FiniteAbelian.Duality\n\nnoncomputable section\nnamespace Liuxiv.SmoothLocalTorusExtension\n\nvariable {U A B C D G k : Type} [CommGroup U] [CommGroup A] [CommGroup B]\n    [CommGroup C] [CommGroup D] [CommGroup G] [Field k]\n    [TopologicalSpace U] [IsTopologicalGroup U] [CompactSpace U]\n    [TopologicalSpace B] [IsTopologicalGroup B]\n    [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]\n    [ZeroDimensionalSpace G]\n\ndef extensions (f : U →* G) (η : U →* kˣ) (N : Subgroup G) :=\n  {χ : (G ⧸ N) →* kˣ // ∀ u, χ (QuotientGroup.mk' N (f u)) = η u}\n\ntheorem extend [IsAlgClosed k] [CharZero k]\n    (i : U →* A) (q : A →* B) (w : A →* C) (d : B →* D) (π : B →* G)\n    (hi : Function.Injective i) (hw : ∀ u, w (i u) = 1)\n    (sep : ∀ a ∈ q.ker, w a = 1 → a = 1)\n    (deg : ∀ u, d (q (i u)) = 1) (lat : ∀ b ∈ π.ker, d b = 1 → b = 1)\n    (hq : Continuous (q.comp i)) (hp : Continuous π) (hs : Function.Surjective π)\n    (η : U →* kˣ) (smooth : IsOpen (η.ker : Set U)) (W : Set G)\n    (wo : IsOpen W) (w1 : 1 ∈ W) :\n    let f := π.comp (q.comp i)\n    Topology.IsClosedEmbedding f ∧\n    ∃ J : Subgroup G, IsOpen (J : Set G) ∧ (J : Set G) ⊆ W ∧ J.comap f ≤ η.ker ∧\n      ∀ N : Subgroup G, IsOpen (N : Set G) → N ≤ J →\n        Finite (G ⧸ N) ∧ Nonempty (extensions f η N) ∧\n        Nat.card (extensions f η N) = Nat.card (G ⧸ (N ⊔ f.range)) ∧\n        ∃ χ : B →* kˣ, (∀ u, χ (q (i u)) = η u) ∧ N.comap π ≤ χ.ker ∧\n          IsOpen (χ.ker : Set B) ∧ Set.Finite (Set.range χ) ∧\n          ∀ b, χ b ^ Nat.card (G ⧸ N) = 1\n\nend Liuxiv.SmoothLocalTorusExtension\n",
+    "lean_lines": 3900,
+    "files": 11,
+    "modules": 36,
+    "compile_minutes": 26,
+    "replay_minutes": 24
+  }
+}
