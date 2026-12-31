@@ -1,0 +1,20 @@
+-- Adapted for the Goldbach Delta source subset from constantterm/gln 9924a353b78b2920c20fdf585ae0e302d6206451.
+import AutomorphicForms.GeneralLinear.NumberFields.LFunctions.Conductor.Composition
+import AutomorphicForms.GeneralLinear.NumberFields.LFunctions.Conductor.LocalFactorsAgree
+import AutomorphicForms.GeneralLinear.NumberFields.LFunctions.Conductor.FunctionalEquationUniqueness
+import AutomorphicForms.GeneralLinear.NumberFields.LFunctions.Conductor.SwanIntegrand
+import AutomorphicForms.GeneralLinear.NumberFields.LFunctions.Conductor.WeilMeasureMass
+import AutomorphicForms.GeneralLinear.NumberFields.LFunctions.Conductor.MeasureAndSpectrum
+import AutomorphicForms.GeneralLinear.NumberFields.LFunctions.Conductor.AtomAtZero
+import AutomorphicForms.GeneralLinear.NumberFields.LFunctions.Conductor.DedekindZeta
+import AutomorphicForms.GeneralLinear.NumberFields.LFunctions.Conductor.ZerosGiveConductor
+import AutomorphicForms.GeneralLinear.NumberFields.LFunctions.Conductor.RationalField
+
+namespace GeneralLinearForms.EpsilonFactors₂
+open GeneralLinearForms.SatakeSystemBackground GeneralLinearForms.LanglandsGroupStatements GeneralLinearForms.Local
+
+theorem eqnApi : FunctionalEquationRules := s_eqn s_cancel
+
+theorem one : One := one_of s_cross (rationalConductorFormulaStep_holds eqnApi s_codim (s_mass s_codim) s_atom s_zeta s_xi)
+
+end GeneralLinearForms.EpsilonFactors₂

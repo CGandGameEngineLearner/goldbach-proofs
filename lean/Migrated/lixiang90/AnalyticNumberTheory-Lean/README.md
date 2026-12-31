@@ -1,8 +1,8 @@
 # AnalyticNumberTheory-Lean
 
-A structured, `sorry`-free Lean 4 + Mathlib (`v4.36.0`) library and interactive [Verso](https://github.com/leanprover/verso) online encyclopedia for Analytic Number Theory, grounded in 潘承洞、潘承彪《解析数论基础》 and organized purely by mathematical theme.
+A structured, `sorry`-free Lean 4 + Mathlib (`v4.36.0`) library for Analytic Number Theory, grounded in 潘承洞、潘承彪《解析数论基础》 and organized purely by mathematical theme.
 
-- **Online Encyclopedia**: https://lixiang90.github.io/AnalyticNumberTheory-Lean/
+- **Upstream online encyclopedia**: https://lixiang90.github.io/AnalyticNumberTheory-Lean/
 - **Repository**: https://github.com/lixiang90/AnalyticNumberTheory-Lean
 
 ## Structure
@@ -18,14 +18,10 @@ A structured, `sorry`-free Lean 4 + Mathlib (`v4.36.0`) library and interactive 
   8. `DivisorProblems/` — Dirichlet's hyperbola identity over semirings, average orders of arithmetic functions, ordinary and harmonic moments of every integral power of the divisor count via ordered factorizations, Jacobi's two-square theorem, the $O(x^{1/3})$ Gauss circle discrepancy for squared radius $x$, the truncated Voronoï cosine expansion with uniform error for real cutoffs, and van der Corput’s divisor error estimate $O(x^{27/82}(\log x)^2)$.
   9. `SieveMethods/` — Legendre's prime-counting formula, Buchstab's identity, Brun and Selberg sieves, exact Rosser remainders with the fundamental lemma at large sieve parameter, the Dickman and Buchstab functions, the Rosser upper and lower linear sieve with its explicit divisor-error budget and a uniform $O((\log\log y)^{-3/10})$ error in the sieve functions, Kuhn’s lower bound for primes whose nonzero even shift has at most three prime factors counted with multiplicity, the normalization and factorial convergence bounds of the sieve functions, analytic and arithmetic large sieves with local spacings and denominator-sensitive Farey weights, a uniform prime-pair bound with leading coefficient eight times the local sieve factor and a reciprocal-tail estimate, Brun–Titchmarsh estimates with coefficient two for every interval of length greater than the modulus, the implication from any fixed improvement of the Brun–Titchmarsh coefficient on a power range to a real zero-free interval of width $c/\log q$, a two-step contraction for the Rosser lower sieve, a prime-supported hybrid large sieve, hybrid mean values of Dirichlet polynomials and the Halász–Montgomery large-values inequality.
   10. `ModularAndPartitions/` — complex-weight Eisenstein lattice sums, their analytic continuation by Lipschitz summation and their modular transformations with the complex-weight cone sum with its Barnes double integral and all-weight Hankel contour and the weight-two correction, Dedekind sums & reciprocity, Dedekind $\eta$-function modular transformations, partition generating functions, modular inversion, the Hardy–Ramanujan saddle-point asymptotic and the exact Rademacher expansion with a truncation bound uniform in the partition index and cutoff. The library identifies the first relative correction to the Hardy–Ramanujan asymptotic and proves that the unit circle is a natural boundary for the partition generating function. The canonical logarithm of η transforms exactly under every integral modular substitution.
-- `Encyclopedia/` — Human-readable Verso online encyclopedia (`VersoManual`) with KaTeX math, live typechecked docstrings, cross-references, citations, and searchable index.
 
 ## Reading the formalization
 
-The encyclopedia introduces the ten themes in Chinese. For example, its Waring article derives
-the exact integral for the number of ordered representations by nonnegative powers, and its
-divisor article evaluates the hyperbola identity at a finite cutoff. Each displayed Lean
-declaration links the mathematical statement to the hypotheses used by the library.
+The upstream encyclopedia is available online. This copy contains only the Lean library.
 
 The library proves the Hardy–Ramanujan leading term by a saddle-point argument and the
 Bombieri–Vinogradov mean estimate by Vaughan's identity and the large sieve. Coverage
@@ -38,8 +34,5 @@ The encyclopedia gives the rational Huxley exponent on the strip from three quar
 
 ```bash
 lake exe cache get
-lake build AnalyticNumberTheory Encyclopedia
-lake run verso/versoMain EncyclopediaMain.lean
+lake build AnalyticNumberTheory
 ```
-
-The generated multi-page HTML encyclopedia is written to `_out/html-multi/`.

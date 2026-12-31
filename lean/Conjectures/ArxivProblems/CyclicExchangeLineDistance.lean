@@ -1,0 +1,861 @@
+import Mathlib.Analysis.Fourier.ZMod
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.GroupTheory.Perm.Sign
+
+section
+open Finset
+open scoped Classical
+noncomputable section
+namespace CyclicSupport
+
+abbrev Word (q n : ℕ) := Fin n → ZMod q
+
+variable {q n : ℕ} [NeZero q]
+
+def weight {X : Type} [Fintype X] (f : X → ℂ) : ℕ :=
+  ∑ x, if f x ≠ 0 then 1 else 0
+
+theorem weight_eq_card {X : Type} [Fintype X] (f : X → ℂ) :
+    weight f = #{x | f x ≠ 0} := by
+  simp only [weight, sum_boole, Nat.cast_id]
+
+def wave (a x : Word q n) : ℂ := ZMod.stdAddChar (∑ i, a i * x i)
+
+def synth (c : Word q n → ℂ) (x : Word q n) : ℂ := ∑ a, c a * wave a x
+
+def box (a : Word q n) : ℕ := ∏ i, (q - (a i).val)
+
+theorem one_variable (b : ZMod q → ℂ) (i : ZMod q)
+    (hi : b i ≠ 0) (ht : ∀ j, b j ≠ 0 → j.val ≤ i.val) :
+    q - i.val ≤ weight (fun u => ∑ j, b j * ZMod.stdAddChar (j * u)) := by
+  let P : Polynomial ℂ := ∑ j, Polynomial.monomial j.val (b j)
+  have hp : P ≠ 0 := by
+    have hc : Polynomial.lcoeff ℂ i.val P = b i := by
+      unfold P
+      rw [map_sum, sum_eq_single i]
+      · change (Polynomial.monomial i.val (b i)).coeff i.val = _
+        simp [Polynomial.coeff_monomial]
+      · intro j _ h
+        change (Polynomial.monomial j.val (b j)).coeff i.val = 0
+        have hij : j.val ≠ i.val := fun e => h (ZMod.val_injective q e)
+        simp [Polynomial.coeff_monomial, Ne.symm hij]
+      · simp
+    intro h
+    exact hi (by rw [← hc, h, map_zero])
+  have hd : P.natDegree ≤ i.val := by
+    apply Polynomial.natDegree_sum_le_of_forall_le
+    intro j _
+    by_cases h : b j = 0
+    · simp [h]
+    exact (Polynomial.natDegree_monomial_le (b j)).trans (ht j h)
+  have he (u : ZMod q) :
+      P.eval (ZMod.stdAddChar u) = ∑ j, b j * ZMod.stdAddChar (j * u) := by
+    unfold P
+    rw [Polynomial.eval_finsetSum]
+    refine sum_congr rfl fun j _ => ?_
+    rw [Polynomial.eval_monomial, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul,
+      ZMod.natCast_zmod_val]
+  let f (u : ZMod q) := ∑ j, b j * ZMod.stdAddChar (j * u)
+  let S := univ.filter fun u => ¬ f u ≠ 0
+  have hs : S.card ≤ i.val := by
+    rw [← card_image_of_injOn (f := ZMod.stdAddChar) ZMod.injective_stdAddChar.injOn]
+    refine (Polynomial.card_le_degree_of_subset_roots (p := P) ?_).trans hd
+    intro a ha
+    obtain ⟨u,hu,rfl⟩ := mem_image.mp ha
+    rw [Polynomial.mem_roots hp, Polynomial.IsRoot.def, he]
+    exact not_not.mp (mem_filter.mp hu).2
+  have h := card_filter_add_card_filter_not (s := univ) (fun u => f u ≠ 0)
+  rw [card_univ, ZMod.card] at h
+  change q - i.val ≤ weight f
+  rw [weight_eq_card]
+  change _ + S.card = q at h
+  omega
+
+def prepend (a : ZMod q) (b : Word q n) : Word q (n+1) := Fin.cons a b
+
+private theorem split_synth (c : Word q (n+1) → ℂ) (x : Word q n) (u : ZMod q) :
+    synth c (prepend u x) =
+      ∑ j, synth (fun b => c (prepend j b)) x * ZMod.stdAddChar (j * u) := by
+  unfold synth
+  rw [← Equiv.sum_comp (Fin.consEquiv fun _ : Fin (n+1) => ZMod q), Fintype.sum_prod_type]
+  refine sum_congr rfl ?_
+  intro j _
+  rw [sum_mul]
+  refine sum_congr rfl ?_
+  intro b _
+  change c (prepend j b) * wave (prepend j b) (prepend u x) = _
+  simp only [wave, prepend, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, AddChar.map_add_eq_mul]
+  ring
+
+theorem footprint (c : Word q n → ℂ) (hc : ∃ a, c a ≠ 0) :
+    ∃ a, c a ≠ 0 ∧ box a ≤ weight (synth c) := by
+  induction n with
+  | zero =>
+    obtain ⟨a,ha⟩ := hc
+    refine ⟨a, ha, ?_⟩
+    simp [box, weight, synth, wave]
+    split
+    · rename_i hz
+      exact (ha ((congrArg c (Subsingleton.elim _ _)).trans hz)).elim
+    · exact le_rfl
+  | succ n ih =>
+    let d (i : ZMod q) (b : Word q n) := c (prepend i b)
+    let I := univ.filter fun i => ∃ b, d i b ≠ 0
+    have hI : I.Nonempty := by
+      obtain ⟨a,ha⟩ := hc
+      refine ⟨a 0, mem_filter.mpr ⟨mem_univ _, Fin.tail a, ?_⟩⟩
+      simpa [d, prepend] using ha
+    obtain ⟨i,hi,hmax⟩ := exists_max_image I ZMod.val hI
+    obtain ⟨b,hb,hbox⟩ := ih (d i) (mem_filter.mp hi).2
+    refine ⟨prepend i b, hb, ?_⟩
+    have hb' : box (prepend i b) = (q - i.val) * box b := by
+      simp only [box, prepend, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
+    rw [hb']
+    refine (Nat.mul_le_mul_left _ hbox).trans ?_
+    unfold weight
+    rw [← Equiv.sum_comp (Fin.consEquiv fun _ : Fin (n+1) => ZMod q), Fintype.sum_prod_type,
+      sum_comm, mul_sum]
+    refine sum_le_sum ?_
+    intro x _
+    change _ ≤ weight (fun u => synth c (prepend u x))
+    by_cases hx : synth (d i) x ≠ 0
+    · rw [ite_eq_left hx, mul_one]
+      have he : (fun u => synth c (prepend u x)) =
+          (fun u => ∑ j, synth (d j) x * ZMod.stdAddChar (j * u)) :=
+        funext (split_synth c x)
+      rw [he]
+      apply one_variable (fun j => synth (d j) x) i hx
+      intro j hj
+      apply hmax j
+      refine mem_filter.mpr ⟨mem_univ _, ?_⟩
+      by_contra! hf
+      exact hj (by simp [synth, hf])
+    · rw [ite_eq_right hx, mul_zero]
+      exact Nat.zero_le _
+
+end CyclicSupport
+end
+end
+
+section
+open Finset
+open scoped Classical
+noncomputable section
+namespace CyclicSupport
+
+variable {q n : ℕ} [NeZero q]
+
+def readout (f : Word q n → ℂ) (a : Word q n) : ℂ :=
+  ∑ x, f x * wave a (-x)
+
+theorem wave_add (a x y : Word q n) : wave a (x+y) = wave a x * wave a y := by
+  simp only [wave, Pi.add_apply, mul_add, sum_add_distrib, AddChar.map_add_eq_mul]
+
+theorem wave_add_left (a b x : Word q n) : wave (a+b) x = wave a x * wave b x := by
+  simp only [wave, Pi.add_apply, add_mul, sum_add_distrib, AddChar.map_add_eq_mul]
+
+theorem char_ne_zero (x : ZMod q) : ZMod.stdAddChar x ≠ 0 := by
+  intro h
+  have hh := AddChar.map_add_eq_mul ZMod.stdAddChar x (-x)
+  simp [h] at hh
+
+private theorem wave_prod (s : Finset (Fin n)) (a x : Word q n) :
+    ZMod.stdAddChar (∑ i ∈ s, a i * x i) =
+      ∏ i ∈ s, ZMod.stdAddChar (a i * x i) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s h ih => rw [sum_insert h, prod_insert h, AddChar.map_add_eq_mul, ih]
+
+theorem orthogonal (x : Word q n) :
+    ∑ a, wave a x = if x = 0 then (q : ℂ)^n else 0 := by
+  simp only [wave, wave_prod]
+  rw [← Fintype.prod_sum (fun i : Fin n => fun j : ZMod q => ZMod.stdAddChar (j * x i))]
+  simp only [AddChar.sum_mulShift _ (ZMod.isPrimitive_stdAddChar q), ZMod.card]
+  by_cases hx : x = 0
+  · simp [hx]
+  · rw [ite_eq_right hx]
+    obtain ⟨i,hi⟩ : ∃ i, x i ≠ 0 := by
+      by_contra! h
+      exact hx (funext h)
+    exact prod_eq_zero (mem_univ i) (by simp [hi])
+
+theorem inversion (f : Word q n → ℂ) (x : Word q n) :
+    synth (readout f) x = f x * (q : ℂ)^n := by
+  simp only [synth, readout, sum_mul, mul_assoc, ← wave_add]
+  rw [sum_comm]
+  simp only [← mul_sum, orthogonal, neg_add_eq_zero, mul_ite, mul_zero]
+  simp
+
+theorem qpow_ne_zero : (q : ℂ)^n ≠ 0 := by
+  exact pow_ne_zero _ (Nat.cast_ne_zero.mpr (NeZero.ne q))
+
+theorem nonzero_readout {f : Word q n → ℂ} (h : ∃ x, f x ≠ 0) :
+    ∃ a, readout f a ≠ 0 := by
+  obtain ⟨x,hx⟩ := h
+  by_contra! hc
+  exact mul_ne_zero hx qpow_ne_zero ((inversion f x).symm.trans (by simp [synth, hc]))
+
+theorem fourier_bound (f : Word q n → ℂ) (hf : ∃ x, f x ≠ 0) :
+    ∃ a, readout f a ≠ 0 ∧ box a ≤ weight f := by
+  obtain ⟨a,ha,h⟩ := footprint (readout f) (nonzero_readout hf)
+  refine ⟨a,ha,?_⟩
+  have hq : (q : ℂ)^n ≠ 0 := qpow_ne_zero
+  simpa only [weight, inversion, ne_eq, mul_eq_zero, hq, or_false] using h
+
+theorem shift_sum (f : Word q n → ℂ) (c : ZMod q) (hc : ∀ x, f x ≠ 0 → ∑ i, x i = c)
+    (a : Word q n) (t : ZMod q) :
+    readout f (a + fun _ => t) = readout f a * ZMod.stdAddChar (t * (-c)) := by
+  unfold readout
+  rw [sum_mul]
+  refine sum_congr rfl ?_
+  intro x _
+  by_cases h : f x = 0
+  · simp [h]
+  rw [wave_add_left, mul_assoc]
+  have e : wave (fun _ => t) (-x) = ZMod.stdAddChar (t * (-c)) := by
+    simp only [wave, Pi.neg_apply, ← mul_sum, sum_neg_distrib, hc x h]
+  rw [e]
+
+end CyclicSupport
+end
+end
+
+section
+open Finset Equiv
+open scoped Classical
+noncomputable section
+namespace CyclicSupport
+
+variable {q n : ℕ} [NeZero q]
+
+def naturalWord (q n : ℕ) : Word q n := fun i => (i.val : ZMod q)
+
+omit [NeZero q] in
+theorem naturalWord_injective (hn : n ≤ q) : Function.Injective (naturalWord q n) := by
+  intro i j h
+  unfold naturalWord at h
+  have he := congrArg ZMod.val h
+  rw [ZMod.val_natCast_of_lt (i.isLt.trans_le hn),
+      ZMod.val_natCast_of_lt (j.isLt.trans_le hn)] at he
+  exact Fin.ext he
+
+def parity (p : Perm (Fin n)) : ℂ := ((Perm.sign p : ℤ) : ℂ)
+
+theorem parity_ne_zero (p : Perm (Fin n)) : parity p ≠ 0 := by
+  unfold parity
+  exact Int.cast_ne_zero.mpr (Units.ne_zero _)
+
+def alternating (b : Word q n) (y : Word q n) : ℂ :=
+  ∑ p : Perm (Fin n), if y = b ∘ p then parity p else 0
+
+omit [NeZero q] in
+theorem alternating_imp {b y : Word q n} (h : alternating b y ≠ 0) :
+    ∃ p : Perm (Fin n), y = b ∘ p := by
+  by_contra! h'
+  exact h (by simp [alternating,h'])
+
+omit [NeZero q] in
+theorem alternating_sum {b y : Word q n} (h : alternating b y ≠ 0) :
+    ∑ i, y i = ∑ i, b i := by
+  obtain ⟨p,rfl⟩ := alternating_imp h
+  exact Equiv.sum_comp p b
+
+omit [NeZero q] in
+theorem alternating_value {b : Word q n} (hb : Function.Injective b) (p : Perm (Fin n)) :
+    alternating b (b ∘ p) = parity p := by
+  unfold alternating
+  have hi : Function.Injective (fun r : Perm (Fin n) => b ∘ r) := by
+    intro u v h
+    exact Perm.ext (fun i => hb (congrFun h i))
+  simp only [show ∀ r : Perm (Fin n), (b ∘ p = b ∘ r) ↔ (p = r) from fun r => hi.eq_iff,
+    sum_ite_eq, mem_univ, ↓reduceIte]
+
+theorem alternating_weight {b : Word q n} (hb : Function.Injective b) :
+    weight (alternating b) = n.factorial := by
+  let e := fun p : Perm (Fin n) => b ∘ p
+  have hi : Function.Injective e := by
+    intro u v h
+    exact Perm.ext (fun i => hb (congrFun h i))
+  have he : ({y | alternating b y ≠ 0} : Finset _) = univ.image e := by
+    ext y
+    rw [mem_filter, and_iff_right (mem_univ y), mem_image]
+    constructor
+    · intro h
+      obtain ⟨p,rfl⟩ := alternating_imp h
+      exact ⟨p,mem_univ _,rfl⟩
+    · rintro ⟨p,_,rfl⟩
+      change alternating b (b ∘ p) ≠ 0
+      rw [alternating_value hb]
+      exact parity_ne_zero p
+  rw [weight_eq_card, he, card_image_of_injective _ hi, card_univ, Fintype.card_perm,
+      Fintype.card_fin]
+
+theorem alternating_readout (b a : Word q n) :
+    readout (alternating b) a = ∑ p : Perm (Fin n), parity p * wave a (-(b ∘ p)) := by
+  simp only [readout, alternating, sum_mul, ite_mul, zero_mul]
+  rw [sum_comm]
+  simp
+
+theorem repeated_vanish {a : Word q n} (b : Word q n) (ha : ¬ Function.Injective a) :
+    readout (alternating b) a = 0 := by
+  obtain ⟨i,j,hij,hne⟩ : ∃ i j, a i = a j ∧ i ≠ j := by
+    by_contra! h
+    exact ha (fun _ _ e => h _ _ e)
+  let s := Equiv.swap i j
+  have hs (k : Fin n) : a (s k) = a k := by
+    simp only [s, Equiv.swap_apply_def]
+    split_ifs <;> grind
+  let v := fun p : Perm (Fin n) => parity p * wave a (-(b ∘ p))
+  have hv (p : Perm (Fin n)) : v (p * s) = -v p := by
+    have he : wave a (-(b ∘ (p * s))) = wave a (-(b ∘ p)) := by
+      unfold wave
+      congr 1
+      conv => rhs; rw [← Equiv.sum_comp s (fun k => a k * (-(b ∘ p)) k)]
+      simp only [hs, Pi.neg_apply, Function.comp_apply, Perm.mul_apply]
+    have hp : parity (p * s) = -parity p := by
+      simp [parity, s, Perm.sign_mul, Perm.sign_swap hne]
+    simp only [v, he, hp, neg_mul]
+  have hsum := Equiv.sum_comp (Equiv.mulRight s) v
+  change ∑ p, v (p * s) = ∑ p, v p at hsum
+  simp only [hv, sum_neg_distrib] at hsum
+  rw [alternating_readout]
+  exact neg_eq_self.mp hsum
+
+theorem readout_translate (f : Word q n → ℂ) (a u : Word q n) :
+    readout (fun y => f (y + u)) a = readout f a * wave a u := by
+  unfold readout
+  rw [← Equiv.sum_comp (Equiv.addRight u) (fun y => f y * wave a (-y)), sum_mul]
+  apply sum_congr rfl
+  intro x _
+  change _ = f (x + u) * wave a (-(x + u)) * _
+  rw [mul_assoc, ← wave_add, show -(x + u) + u = -x by abel]
+
+theorem weight_translate (f : Word q n → ℂ) (u : Word q n) :
+    weight (fun y => f (y + u)) = weight f :=
+  Equiv.sum_comp (Equiv.addRight u) (fun y => if f y ≠ 0 then (1 : ℕ) else 0)
+
+end CyclicSupport
+end
+end
+
+section
+open Finset
+open scoped Classical
+noncomputable section
+namespace CyclicSupport
+
+theorem factorial_le_product {ι : Type} (s : Finset ι) (v : ι → ℕ)
+    (hp : ∀ i ∈ s, 0 < v i) (hi : Set.InjOn v ↑s) :
+    s.card.factorial ≤ ∏ i ∈ s, v i := by
+  induction s using strongInductionOn with
+  | _ s ih =>
+    rcases s.eq_empty_or_nonempty with h | h
+    · simp [h]
+    obtain ⟨i,his,hmax⟩ := s.exists_max_image v h
+    have hcard : s.card ≤ v i := by
+      rw [← card_range (v i)]
+      apply card_le_card_of_injOn (fun j => v j - 1)
+      · intro j hj
+        exact mem_range.mpr ((Nat.sub_lt (hp j hj) Nat.one_pos).trans_le (hmax j hj))
+      · intro j hj k hk he
+        have hj' := hp j hj
+        have hk' := hp k hk
+        apply hi hj hk
+        dsimp at he
+        omega
+    have hsub := erase_subset i s
+    have he := ih (s.erase i) (erase_ssubset his) (fun j hj => hp j (hsub hj))
+      (hi.mono (by exact_mod_cast hsub))
+    have hc : s.card = (s.erase i).card + 1 := by
+      rw [card_erase_of_mem his]
+      have := card_pos.mpr h
+      omega
+    calc
+      _ = (s.erase i).card.factorial * s.card := by
+        conv => lhs; rw [hc, Nat.factorial_succ, mul_comm]
+        rw [← hc]
+      _ ≤ _ := Nat.mul_le_mul he hcard
+      _ = _ := prod_erase_mul s v his
+
+variable {q n : ℕ} [NeZero q]
+
+private theorem digit_injective :
+    Function.Injective (fun t : ZMod q => q - t.val) := by
+  intro a b h
+  have ha := a.val_lt
+  have hb := b.val_lt
+  apply ZMod.val_injective q
+  dsimp at h
+  omega
+
+theorem box_factorial (a : Word q n) :
+    (univ.image a).card.factorial ≤ box a := by
+  let v := fun t : ZMod q => q - t.val
+  have hp : ∀ t, 1 ≤ v t := fun t => Nat.sub_pos_of_lt t.val_lt
+  refine (factorial_le_product (univ.image a) v (fun t _ => hp t) digit_injective.injOn).trans ?_
+  have hm : ∀ i ∈ (univ : Finset (Fin n)), a i ∈ univ.image a :=
+    fun i hi => mem_image_of_mem a hi
+  unfold box
+  rw [← prod_fiberwise_of_maps_to hm (fun i => q - (a i).val)]
+  apply prod_le_prod (by
+    intro t ht
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp ht
+    exact single_le_prod (fun j _ => hp (a j)) (mem_filter.mpr ⟨hi,rfl⟩))
+
+theorem product_factorial_le_box {κ : Type} [Fintype κ] [DecidableEq κ]
+    (a : Word q n) (g : Fin n → κ)
+    (hg : ∀ i j, g i = g j → a i = a j → i = j) :
+    ∏ j, (#{i | g i = j}).factorial ≤ box a := by
+  unfold box
+  rw [← prod_fiberwise univ g (fun i => q - (a i).val)]
+  apply prod_le_prod
+  intro j _
+  apply factorial_le_product _ _ (fun i _ => Nat.sub_pos_of_lt (a i).val_lt)
+  intro x hx y hy h
+  exact hg x y ((mem_filter.mp hx).2.trans (mem_filter.mp hy).2.symm) (digit_injective h)
+
+def occurrence (a : Word q n) (i : Fin n) : ℕ :=
+  #{j | j < i ∧ a j = a i}
+
+section
+omit [NeZero q]
+
+private theorem occurrence_lt (a : Word q n) {i j : Fin n} (h : i < j) (e : a i = a j) :
+    occurrence a i < occurrence a j := by
+  apply card_lt_card
+  refine ⟨fun k hk => ?_, fun hs => ?_⟩
+  · obtain ⟨hu,hki,hk⟩ := mem_filter.mp hk
+    exact mem_filter.mpr ⟨hu,hki.trans h,hk.trans e⟩
+  · exact lt_irrefl i (mem_filter.mp (hs (mem_filter.mpr ⟨mem_univ i,h,e⟩))).2.1
+
+theorem occurrence_unique (a : Word q n) (i j : Fin n)
+    (h : occurrence a i = occurrence a j) (e : a i = a j) : i = j := by
+  rcases lt_trichotomy i j with hl | rfl | hl
+  · exact False.elim ((occurrence_lt a hl e).ne h)
+  · rfl
+  · exact False.elim ((occurrence_lt a hl e.symm).ne h.symm)
+
+def multiplicity (a : Word q n) (t : ZMod q) : ℕ := #{i | a i = t}
+
+theorem occurrence_bound (a : Word q n) (i : Fin n) :
+    occurrence a i < multiplicity a (a i) := by
+  apply card_lt_card
+  refine ⟨fun k hk => mem_filter.mpr ⟨mem_univ k,(mem_filter.mp hk).2.2⟩, fun hs => ?_⟩
+  exact lt_irrefl i (mem_filter.mp (hs (mem_filter.mpr ⟨mem_univ i,rfl⟩))).2.1
+
+theorem occurrence_image (a : Word q n) (t : ZMod q) :
+    ({i | a i = t} : Finset _).image (occurrence a) = range (multiplicity a t) := by
+  apply eq_of_subset_of_card_le
+  · intro k hk
+    obtain ⟨i,hi,rfl⟩ := mem_image.mp hk
+    exact mem_range.mpr ((mem_filter.mp hi).2 ▸ occurrence_bound a i)
+  · rw [card_range, card_image_iff.mpr]
+    · exact le_rfl
+    · intro i hi j hj e
+      exact occurrence_unique a i j e ((mem_filter.mp hi).2.trans (mem_filter.mp hj).2.symm)
+
+end
+
+def height (a : Word q n) (k : ℕ) : ℕ := #{t | k < multiplicity a t}
+
+theorem layer_size (a : Word q n) (k : ℕ) :
+    #{i | occurrence a i = k} = height a k := by
+  have he : ({i | occurrence a i = k} : Finset _).image a = ({t | k < multiplicity a t} : Finset _) := by
+    ext t
+    rw [mem_image, mem_filter, and_iff_right (mem_univ t), ← mem_range, ← occurrence_image,
+      mem_image]
+    simp only [mem_filter, mem_univ, true_and, and_comm]
+  unfold height
+  rw [← he, card_image_iff.mpr]
+  intro i hi j hj e
+  exact occurrence_unique a i j ((mem_filter.mp hi).2.trans (mem_filter.mp hj).2.symm) e
+
+def cost (a : Word q n) : ℕ := ∏ k : Fin n, (height a k.val).factorial
+
+theorem cost_le_box (a : Word q n) : cost a ≤ box a := by
+  have h (i : Fin n) : occurrence a i < n := by
+    have hc : multiplicity a (a i) ≤ n := by
+      simpa [multiplicity] using card_filter_le (s := univ) (fun j => a j = a i)
+    exact (occurrence_bound a i).trans_le hc
+  let g (i : Fin n) : Fin n := ⟨occurrence a i, h i⟩
+  have he (k : Fin n) : #{i | g i = k} = height a k.val := by
+    rw [← layer_size]
+    simp only [g, Fin.ext_iff]
+  have hh := product_factorial_le_box a g
+    (fun i j hij => occurrence_unique a i j (congrArg Fin.val hij))
+  simpa only [he, cost] using hh
+
+theorem spectral_bound (f : Word q n → ℂ) (hf : ∃ x, f x ≠ 0) {d : ℕ}
+    (h : ∀ a, readout f a ≠ 0 → d ≤ cost a) : d ≤ weight f := by
+  obtain ⟨a,ha,hw⟩ := fourier_bound f hf
+  exact (h a ha).trans ((cost_le_box a).trans hw)
+
+end CyclicSupport
+end
+end
+
+section
+open Finset
+open scoped Classical
+noncomputable section
+namespace CyclicSupport
+
+variable {q n : ℕ} [NeZero q] {κ : Type} [Fintype κ] [DecidableEq κ]
+
+def width (g : Fin n → κ) (k : κ) : ℕ := #{i | g i = k}
+
+def positions (g : Fin n → κ) (k : κ) : Fin (width g k) ≃ {i // g i = k} :=
+  (Fintype.equivFinOfCardEq (Fintype.card_subtype (fun i => g i = k))).symm
+
+def place (g : Fin n → κ) : (Σ k, Fin (width g k)) ≃ Fin n :=
+  (Equiv.sigmaCongrRight (positions g)).trans (Equiv.sigmaFiberEquiv g)
+
+def splitWord (g : Fin n → κ) : Word q n ≃ ((k : κ) → Word q (width g k)) :=
+  ((place g).symm.arrowCongr (Equiv.refl (ZMod q))).trans
+    (Equiv.piCurry (fun k (_ : Fin (width g k)) => ZMod q))
+
+omit [NeZero q] [Fintype κ] in
+theorem split_apply (g : Fin n → κ) (a : Word q n) (k : κ) (j : Fin (width g k)) :
+    splitWord g a k j = a (place g ⟨k,j⟩) := rfl
+
+omit [NeZero q] in
+theorem split_sum (g : Fin n → κ) (a : Word q n) :
+    ∑ i, a i = ∑ k, ∑ j, splitWord g a k j := by
+  rw [← Equiv.sum_comp (place g) a, Fintype.sum_sigma]
+  rfl
+
+omit [Fintype κ] in
+private theorem char_sum (s : Finset κ) (u : κ → ZMod q) :
+    ZMod.stdAddChar (∑ k ∈ s, u k) = ∏ k ∈ s, ZMod.stdAddChar (u k) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s h ih => rw [sum_insert h, prod_insert h, AddChar.map_add_eq_mul, ih]
+
+theorem split_wave (g : Fin n → κ) (a y : Word q n) :
+    wave a (-y) = ∏ k, wave (splitWord g a k) (-(splitWord g y k)) := by
+  unfold wave
+  rw [split_sum g (fun i => a i * (-y) i), char_sum]
+  rfl
+
+def tensor (g : Fin n → κ) (f : (k : κ) → Word q (width g k) → ℂ) (y : Word q n) : ℂ :=
+  ∏ k, f k (splitWord g y k)
+
+theorem tensor_readout (g : Fin n → κ) (f : (k : κ) → Word q (width g k) → ℂ)
+    (a : Word q n) : readout (tensor g f) a = ∏ k, readout (f k) (splitWord g a k) := by
+  unfold readout
+  rw [Fintype.prod_sum]
+  apply Fintype.sum_equiv (splitWord g)
+  intro y
+  rw [tensor, split_wave g, prod_mul_distrib]
+
+theorem tensor_weight (g : Fin n → κ) (f : (k : κ) → Word q (width g k) → ℂ) :
+    weight (tensor g f) = ∏ k, weight (f k) := by
+  unfold weight
+  rw [Fintype.prod_sum]
+  apply Fintype.sum_equiv (splitWord g)
+  intro y
+  by_cases h : tensor g f y ≠ 0
+  · rw [ite_eq_left h]
+    symm
+    exact prod_eq_one (fun i hi => ite_eq_left ((prod_ne_zero_iff.mp h) i hi))
+  · obtain ⟨i,hi,he⟩ := prod_eq_zero_iff.mp (not_not.mp h)
+    rw [ite_eq_right h]
+    symm
+    exact prod_eq_zero hi (ite_eq_right (not_not.mpr he))
+
+omit [NeZero q] in
+theorem tensor_sum (g : Fin n → κ) (f : (k : κ) → Word q (width g k) → ℂ)
+    (s : κ → ZMod q) (hs : ∀ k y, f k y ≠ 0 → ∑ j, y j = s k)
+    {x : Word q n} (h : tensor g f x ≠ 0) : ∑ i, x i = ∑ k, s k := by
+  rw [split_sum g]
+  exact sum_congr rfl (fun k hk => hs _ _ (prod_ne_zero_iff.mp h k hk))
+
+def DistinctIn (g : Fin n → κ) (a : Word q n) : Prop :=
+  ∀ i j, g i = g j → a i = a j → i = j
+
+omit [NeZero q] [Fintype κ] in
+theorem split_distinct (g : Fin n → κ) (a : Word q n) :
+    DistinctIn g a ↔ ∀ k, Function.Injective (splitWord g a k) := by
+  constructor
+  · intro h k i j hij
+    have he : place g ⟨k,i⟩ = place g ⟨k,j⟩ :=
+      h _ _ ((positions g k i).property.trans (positions g k j).property.symm) hij
+    exact (positions g k).injective (Subtype.ext he)
+  · intro h i j h₁ h₂
+    let k := g i
+    let x : {z // g z = k} := ⟨i,rfl⟩
+    let y : {z // g z = k} := ⟨j,h₁.symm⟩
+    obtain ⟨u,hu⟩ := (positions g k).surjective x
+    obtain ⟨v,hv⟩ := (positions g k).surjective y
+    have eu : place g ⟨k,u⟩ = i := congrArg Subtype.val hu
+    have ev : place g ⟨k,v⟩ = j := congrArg Subtype.val hv
+    have he : u = v := h k (by rw [split_apply, split_apply, eu, ev, h₂])
+    subst v
+    exact eu.symm.trans ev
+
+def tiles (q : ℕ) [NeZero q] (g : Fin n → κ) : Word q n → ℂ :=
+  tensor g (fun k => alternating (naturalWord q (width g k)))
+
+theorem tiles_weight (g : Fin n → κ) (hg : ∀ k, width g k ≤ q) :
+    weight (tiles q g) = ∏ k, (width g k).factorial := by
+  unfold tiles
+  rw [tensor_weight]
+  exact prod_congr rfl (fun k _ => alternating_weight (naturalWord_injective (hg k)))
+
+theorem tiles_sum (q : ℕ) [NeZero q] (g : Fin n → κ) :
+    ∃ s, ∀ x, tiles q g x ≠ 0 → ∑ i, x i = s := by
+  refine ⟨∑ k, ∑ j, naturalWord q (width g k) j,?_⟩
+  exact fun _ h => tensor_sum g _ _ (fun _ _ => alternating_sum) h
+
+theorem tiles_spectrum (g : Fin n → κ) {a : Word q n} (ha : readout (tiles q g) a ≠ 0) :
+    DistinctIn g a := by
+  rw [tiles, tensor_readout] at ha
+  rw [split_distinct]
+  intro k
+  by_contra h
+  exact prod_ne_zero_iff.mp ha k (mem_univ _) (repeated_vanish _ h)
+
+end CyclicSupport
+end
+end
+
+section
+open Finset
+open scoped Classical
+noncomputable section
+namespace CyclicSupport
+
+variable {q n : ℕ} [NeZero q]
+
+def levels (a : Word q n) (i : Fin n) : Fin n :=
+  ⟨occurrence a i, by
+    have h : multiplicity a (a i) ≤ n := by
+      simpa [multiplicity] using card_filter_le (s := univ) (fun j => a j = a i)
+    exact (occurrence_bound a i).trans_le h⟩
+
+theorem width_levels (a : Word q n) (k : Fin n) : width (levels a) k = height a k.val := by
+  rw [← layer_size]
+  simp only [width, levels, Fin.ext_iff]
+
+def Stable (P : Word q n → Prop) : Prop :=
+  ∀ a, P a → ∀ b, DistinctIn (levels a) b → P b
+
+def Admissible (P : Word q n → Prop) (c : ZMod q) (f : Word q n → ℂ) : Prop :=
+  (∀ x, f x ≠ 0 → ∑ i, x i = c) ∧ (∀ a, readout f a ≠ 0 → P a)
+
+omit [NeZero q] in
+theorem translate_to_sum (hn : 0 < n) (c : ZMod q) {s : ZMod q}
+    {f : Word q n → ℂ} (hf : ∀ x, f x ≠ 0 → ∑ i, x i = s) :
+    ∃ u : Word q n, ∀ x, f (x + u) ≠ 0 → ∑ i, x i = c := by
+  let i : Fin n := ⟨0,hn⟩
+  let u : Word q n := fun j => if j = i then s - c else 0
+  have hu : ∑ j, u j = s - c := by simp [u]
+  refine ⟨u, fun x hx => ?_⟩
+  have he := hf _ hx
+  simp only [Pi.add_apply, sum_add_distrib, hu] at he
+  exact add_right_cancel (he.trans (add_sub_cancel _ _).symm)
+
+theorem witness_of_frequency (hn : 0 < n) (c : ZMod q) {P : Word q n → Prop}
+    (hs : Stable P) {a : Word q n} (ha : P a) :
+    ∃ f, Admissible P c f ∧ f ≠ 0 ∧ weight f = cost a := by
+  let g := levels a
+  have hg (k) : width g k ≤ q := by
+    rw [width_levels, height]
+    simpa only [card_univ, ZMod.card] using
+      card_filter_le (s := univ) (fun t => k.val < multiplicity a t)
+  obtain ⟨s,hst⟩ := tiles_sum q g
+  obtain ⟨u,hu⟩ := translate_to_sum hn c hst
+  let f := fun x => tiles q g (x + u)
+  have hw : weight f = cost a := by
+    rw [show weight f = weight (tiles q g) from weight_translate _ u, tiles_weight g hg]
+    exact prod_congr rfl (fun k _ => congrArg Nat.factorial (width_levels a k))
+  refine ⟨f,⟨hu,?_⟩,?_,hw⟩
+  · intro b hb
+    rw [show readout f b = _ from readout_translate (tiles q g) b u] at hb
+    exact hs a ha b (tiles_spectrum _ (left_ne_zero_of_mul hb))
+  · intro h
+    have hp : 0 < cost a := prod_pos (fun _ _ => Nat.factorial_pos _)
+    rw [← hw, h] at hp
+    simp [weight] at hp
+
+theorem spectrum_exact (hn : 0 < n) (c : ZMod q) {P : Word q n → Prop}
+    (hs : Stable P) {a : Word q n} (ha : P a) (hmin : ∀ b, P b → cost a ≤ cost b) :
+    IsLeast {d : ℕ | ∃ f, Admissible P c f ∧ f ≠ 0 ∧ weight f = d} (cost a) := by
+  refine ⟨witness_of_frequency hn c hs ha,?_⟩
+  rintro _ ⟨f,hf,hne,rfl⟩
+  have h : ∃ x, f x ≠ 0 := by
+    by_contra! hh
+    exact hne (funext hh)
+  exact spectral_bound f h (fun b hb => hmin _ (hf.2 b hb))
+
+private theorem monotone_sum_min {ι : Type} (s : Finset ι) (w : ℕ → ℕ)
+    (p : ι → ℕ) (hw : Monotone w) (hi : Set.InjOn p ↑s) :
+    ∑ j ∈ range s.card, w j ≤ ∑ i ∈ s, w (p i) := by
+  induction s using strongInductionOn with
+  | _ s ih =>
+    rcases s.eq_empty_or_nonempty with h | h
+    · simp [h]
+    obtain ⟨i,his,hmax⟩ := s.exists_max_image p h
+    have hcard : s.card ≤ p i + 1 := by
+      rw [← card_range (p i + 1)]
+      exact card_le_card_of_injOn p (fun j hj => mem_range.mpr (Nat.lt_succ_of_le (hmax j hj))) hi
+    have he := ih (s.erase i) (erase_ssubset his) (hi.mono (by exact_mod_cast erase_subset i s))
+    have hc : s.card = (s.erase i).card + 1 := by
+      rw [card_erase_of_mem his]
+      have := card_pos.mpr h
+      omega
+    conv => lhs; rw [hc, sum_range_succ]
+    exact (Nat.add_le_add he (hw (by omega : (s.erase i).card ≤ p i))).trans_eq
+      (sum_erase_add _ (fun j => w (p j)) his)
+
+def penalty (w : ℕ → ℕ) (a : Word q n) : ℕ := ∑ i, w (occurrence a i)
+
+theorem penalty_histogram (w : ℕ → ℕ) (a : Word q n) :
+    penalty w a = ∑ t : ZMod q, ∑ k ∈ range (multiplicity a t), w k := by
+  unfold penalty
+  rw [← sum_fiberwise univ a (fun i => w (occurrence a i))]
+  apply sum_congr rfl
+  intro t _
+  rw [← occurrence_image, sum_image]
+  intro i hi j hj he
+  exact occurrence_unique a i j he ((mem_filter.mp hi).2.trans (mem_filter.mp hj).2.symm)
+
+theorem penalty_le {a b : Word q n} (hd : DistinctIn (levels a) b)
+    {w : ℕ → ℕ} (hw : Monotone w) : penalty w b ≤ penalty w a := by
+  rw [penalty_histogram, penalty, ← sum_fiberwise univ b (fun i => w (occurrence a i))]
+  apply sum_le_sum
+  intro t _
+  apply monotone_sum_min {i | b i = t} w (occurrence a) hw
+  intro i hi j hj he
+  exact hd i j (Fin.ext he) ((mem_filter.mp hi).2.trans (mem_filter.mp hj).2.symm)
+
+theorem penalty_stable {w : ℕ → ℕ} (hw : Monotone w) (B : ℕ) :
+    Stable (fun a : Word q n => penalty w a ≤ B) :=
+  fun _ ha _ hd => (penalty_le hd hw).trans ha
+
+def collisions (a : Word q n) : ℕ := ∑ t, (multiplicity a t).choose 2
+
+theorem collisions_eq (a : Word q n) : collisions a = penalty id a := by
+  rw [penalty_histogram]
+  simp only [collisions, id_eq, sum_range_id, Nat.choose_two_right]
+
+theorem collision_stable (B : ℕ) : Stable (fun a : Word q n => collisions a ≤ B) := by
+  simp only [collisions_eq]
+  exact penalty_stable monotone_id B
+
+end CyclicSupport
+end
+end
+
+section
+open Finset
+open scoped Classical
+noncomputable section
+namespace CyclicSupport
+
+variable {q n : ℕ} [NeZero q]
+
+def transfer (i j : Fin n) (t : ZMod q) : Word q n := Pi.single i t - Pi.single j t
+
+def line (f : Word q n → ℂ) (i j : Fin n) (x : Word q n) : ℂ :=
+  ∑ t : ZMod q, f (x + transfer i j t)
+
+omit [NeZero q] in
+theorem transfer_sum (i j : Fin n) (t : ZMod q) : ∑ k, transfer i j t k = 0 := by
+  simp [transfer, Pi.single_apply, sum_sub_distrib]
+
+theorem transfer_wave (i j : Fin n) (a : Word q n) (t : ZMod q) :
+    wave a (transfer i j t) = ZMod.stdAddChar (t * (a i - a j)) := by
+  simp [wave, transfer, Pi.single_apply, mul_sub, mul_ite, sum_sub_distrib, mul_comm t, sub_mul]
+
+theorem readout_sum {ι : Type} (s : Finset ι) (F : ι → Word q n → ℂ) (a : Word q n) :
+    readout (fun x => ∑ i ∈ s, F i x) a = ∑ i ∈ s, readout (F i) a := by
+  simp only [readout, sum_mul]
+  rw [sum_comm]
+
+theorem line_readout (f : Word q n → ℂ) (i j : Fin n) (a : Word q n) :
+    readout (line f i j) a = if a i = a j then readout f a * q else 0 := by
+  have h := readout_sum univ (fun t x => f (x + transfer i j t)) a
+  unfold line
+  rw [h]
+  simp only [readout_translate, transfer_wave, ← mul_sum, AddChar.sum_mulShift _
+    (ZMod.isPrimitive_stdAddChar q), ZMod.card, sub_eq_zero]
+  split <;> simp
+
+def ZeroLines (f : Word q n → ℂ) : Prop := ∀ i j, i ≠ j → line f i j = 0
+
+theorem zero_lines_iff (f : Word q n → ℂ) :
+    ZeroLines f ↔ ∀ a, readout f a ≠ 0 → Function.Injective a := by
+  constructor
+  · intro h a ha i j he
+    by_contra hne
+    have hx := line_readout f i j a
+    rw [h i j hne, ite_eq_left he] at hx
+    exact mul_ne_zero ha (Nat.cast_ne_zero.mpr (NeZero.ne q)) (by
+      rw [← hx]
+      simp [readout])
+  · intro h i j hne
+    funext x
+    by_contra hx
+    obtain ⟨a,ha⟩ := nonzero_readout (f := line f i j) ⟨x,hx⟩
+    rw [line_readout] at ha
+    split at ha
+    · rename_i he
+      exact hne (h a (left_ne_zero_of_mul ha) he)
+    · exact ha rfl
+
+theorem zero_lines_trivial (hn : q < n) {f : Word q n → ℂ} (h : ZeroLines f) : f = 0 := by
+  funext x
+  by_contra hx
+  obtain ⟨a,ha⟩ := nonzero_readout (f := f) ⟨x,hx⟩
+  have hi := Fintype.card_le_of_injective a ((zero_lines_iff f).mp h a ha)
+  rw [ZMod.card, Fintype.card_fin] at hi
+  exact hn.not_ge hi
+
+theorem zero_lines_exact (hn : 0 < n) (hq : n ≤ q) (c : ZMod q) :
+    IsLeast {d : ℕ | ∃ f : Word q n → ℂ, (∀ x, f x ≠ 0 → ∑ i, x i = c) ∧
+      ZeroLines f ∧ f ≠ 0 ∧ weight f = d} n.factorial := by
+  constructor
+  · let b := naturalWord q n
+    have hb : Function.Injective b := naturalWord_injective hq
+    obtain ⟨u,hu⟩ := translate_to_sum (f := alternating b) hn c (fun _ => alternating_sum)
+    let f := fun x => alternating b (x + u)
+    have hw : weight f = n.factorial := (weight_translate _ u).trans (alternating_weight hb)
+    refine ⟨f,hu,(zero_lines_iff f).mpr ?_,?_,hw⟩
+    · intro a ha
+      by_contra hd
+      exact ha (by rw [show readout f a = _ from readout_translate (alternating b) a u,
+        repeated_vanish _ hd, zero_mul])
+    · intro h
+      rw [h] at hw
+      exact (Nat.factorial_ne_zero n) (by simpa [weight] using hw.symm)
+  · rintro _ ⟨f,_,hl,hne,rfl⟩
+    have h : ∃ x, f x ≠ 0 := by
+      by_contra! hh
+      exact hne (funext hh)
+    obtain ⟨a,ha,hw⟩ := fourier_bound f h
+    have hi := (zero_lines_iff f).mp hl a ha
+    have h' := box_factorial a
+    rw [card_image_of_injective _ hi, card_univ, Fintype.card_fin] at h'
+    exact h'.trans hw
+end CyclicSupport
+end
+end
+
+theorem Conjectures.ArxivProblems.CyclicExchangeLineDistance :
+  (by
+  classical
+  exact ∀ (q n : ℕ) [NeZero q], 0 < n →
+    let lines := fun (f : (Fin n → ZMod q) → ℂ) =>
+      ∀ i j : Fin n, i ≠ j → (fun x => ∑ t : ZMod q, f (x + ((Pi.single i t : Fin n → ZMod q) - (Pi.single j t : Fin n → ZMod q)))) = 0
+    (q < n → ∀ f, lines f → f = 0) ∧
+    (n ≤ q → ∀ c : ZMod q, IsLeast {d : ℕ | ∃ f : (Fin n → ZMod q) → ℂ,
+      (∀ x, f x ≠ 0 → ∑ i, x i = c) ∧ lines f ∧ f ≠ 0 ∧
+      (∑ x, if f x ≠ 0 then 1 else 0) = d} n.factorial)) := by
+  classical
+  intro q n _ hn lines
+  constructor
+  · intro h f hf
+    exact CyclicSupport.zero_lines_trivial h (f := f) hf
+  · intro h c
+    exact CyclicSupport.zero_lines_exact hn h c

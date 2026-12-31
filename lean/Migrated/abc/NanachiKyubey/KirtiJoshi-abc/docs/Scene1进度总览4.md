@@ -52,9 +52,9 @@
 | 已有最终消费者 | q-pilot、weighted regrouping、Haar/cost 与 `cor312_of_scene1_data` 可消费显式输入 | 无自由 producer laws 的最终 Corollary 3.12 |
 
 最近三项交付的主要源码入口：
-[lower fiber 唯一性](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityTranslationSingleton.lean)、
-[原平移几何稳定子](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityTranslationGeometricPoints.lean)、
-[实际极点惯性消费者](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityPoleInertia.lean)。
+[lower fiber 唯一性](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityTranslationSingleton.lean)、
+[原平移几何稳定子](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityTranslationGeometricPoints.lean)、
+[实际极点惯性消费者](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityPoleInertia.lean)。
 
 ## 四个最终验收闸门
 
@@ -152,7 +152,7 @@ completion、link、q-root、packet 和 degree 数据的全部字段等式。不
 **目标与来源。** `AdelicThetaLink`、`ThetaLiftLog`、`PacketCollationHull`、
 `VolumeTransfer` 已从 Core 抽出，归 Scene1 producer。来源为 Joshi III 的 adelic
 theta-link、additive theta pilot、general cohomology、theta construction、volume lemma，
-接口见 [ProducerContracts](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/ProducerContracts.lean)。
+接口见 [ProducerContracts](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/ProducerContracts.lean)。
 
 **现有支撑。** 边界拆分和条件性适配器已经完成；它们只消费显式命题。改变 owner、
 包装已有 law 或投影 seed 局部字段，都不等于证明四项 law。
@@ -352,7 +352,7 @@ paper measure、weight、procession 与 `thetaVolume`；在 G1 的同一符号�
 **目标与来源。** 同时消费 G1 的冻结目标、G2 的共同 producer、G3 的 paper carrier、
 G4 的 theta-volume identity，完成 Joshi III `cor:cor312` /
 `th:moccor-Mochizuki-form2` 的目标。参考边界还包括 IUT Statement 的 variant 区分；
-当前消费者见 [Corollary312](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/Corollary312.lean)。
+当前消费者见 [Corollary312](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/Corollary312.lean)。
 
 **现有支撑。** `cor312_of_scene1_data` 证明显式输入足以推出相应结论。它的条件性证明
 已存在，但完整实际输入及论文身份尚未产生。

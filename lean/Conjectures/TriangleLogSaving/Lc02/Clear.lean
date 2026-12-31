@@ -1,0 +1,16 @@
+import Conjectures.TriangleLogSaving.Lc02.Reach
+import Conjectures.TriangleLogSaving.Lc02.Bounds0
+import Conjectures.TriangleLogSaving.Lc02.Bounds1
+import Conjectures.TriangleLogSaving.Lc02.Bounds2
+import Conjectures.TriangleLogSaving.Lc02.Bounds3
+import Conjectures.TriangleLogSaving.Lc02.Bounds4
+import Conjectures.TriangleLogSaving.Lc02.Bounds5
+import Conjectures.TriangleLogSaving.Lc02.Bounds6
+import Conjectures.TriangleLogSaving.Lc02.Bounds7
+
+namespace LC02
+
+theorem clearFull : Clears 0 15015 :=
+  (mergeClear (mergeClear (mergeClear (mergeClear (mergeClear (mergeClear (fromBlock bounds0) (fromBlock bounds1)) (mergeClear (fromBlock bounds2) (mergeClear (fromBlock bounds3) (fromBlock bounds4)))) (mergeClear (mergeClear (fromBlock bounds5) (fromBlock bounds6)) (mergeClear (fromBlock bounds7) (mergeClear (fromBlock bounds8) (fromBlock bounds9))))) (mergeClear (mergeClear (mergeClear (fromBlock bounds10) (fromBlock bounds11)) (mergeClear (fromBlock bounds12) (mergeClear (fromBlock bounds13) (fromBlock bounds14)))) (mergeClear (mergeClear (fromBlock bounds15) (fromBlock bounds16)) (mergeClear (fromBlock bounds17) (mergeClear (fromBlock bounds18) (fromBlock bounds19)))))) (mergeClear (mergeClear (mergeClear (mergeClear (fromBlock bounds20) (fromBlock bounds21)) (mergeClear (fromBlock bounds22) (mergeClear (fromBlock bounds23) (fromBlock bounds24)))) (mergeClear (mergeClear (fromBlock bounds25) (fromBlock bounds26)) (mergeClear (fromBlock bounds27) (mergeClear (fromBlock bounds28) (fromBlock bounds29))))) (mergeClear (mergeClear (mergeClear (fromBlock bounds30) (fromBlock bounds31)) (mergeClear (fromBlock bounds32) (mergeClear (fromBlock bounds33) (fromBlock bounds34)))) (mergeClear (mergeClear (fromBlock bounds35) (fromBlock bounds36)) (mergeClear (fromBlock bounds37) (mergeClear (fromBlock bounds38) (fromBlock bounds39))))))) (mergeClear (mergeClear (mergeClear (mergeClear (mergeClear (fromBlock bounds40) (fromBlock bounds41)) (mergeClear (fromBlock bounds42) (mergeClear (fromBlock bounds43) (fromBlock bounds44)))) (mergeClear (mergeClear (fromBlock bounds45) (fromBlock bounds46)) (mergeClear (fromBlock bounds47) (mergeClear (fromBlock bounds48) (fromBlock bounds49))))) (mergeClear (mergeClear (mergeClear (fromBlock bounds50) (fromBlock bounds51)) (mergeClear (fromBlock bounds52) (mergeClear (fromBlock bounds53) (fromBlock bounds54)))) (mergeClear (mergeClear (fromBlock bounds55) (fromBlock bounds56)) (mergeClear (fromBlock bounds57) (mergeClear (fromBlock bounds58) (fromBlock bounds59)))))) (mergeClear (mergeClear (mergeClear (mergeClear (fromBlock bounds60) (fromBlock bounds61)) (mergeClear (fromBlock bounds62) (mergeClear (fromBlock bounds63) (fromBlock bounds64)))) (mergeClear (mergeClear (fromBlock bounds65) (fromBlock bounds66)) (mergeClear (fromBlock bounds67) (mergeClear (fromBlock bounds68) (fromBlock bounds69))))) (mergeClear (mergeClear (mergeClear (fromBlock bounds70) (fromBlock bounds71)) (mergeClear (fromBlock bounds72) (mergeClear (fromBlock bounds73) (fromBlock bounds74)))) (mergeClear (mergeClear (fromBlock bounds75) (fromBlock bounds76)) (mergeClear (fromBlock bounds77) (mergeClear (fromBlock bounds78) (fromBlock bounds79))))))))
+
+end LC02

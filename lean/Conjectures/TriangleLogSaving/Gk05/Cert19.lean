@@ -1,0 +1,814 @@
+import Mathlib
+import Conjectures.TriangleLogSaving.Gk05.CertChecker
+
+namespace Gk05
+open CertTree
+
+private def c_p24_i0_p15 : List CertTree := [L [0x216140008004]]
+private theorem th_p24_i0_p15 : checkPairCert (24) 0x8824 2 15 hUAList c_p24_i0_p15 = true := rfl
+private def c_p24_i0_p30 : List CertTree := [L [0xa3c0008004]]
+private theorem th_p24_i0_p30 : checkPairCert (24) 0x44008824 2 30 hUAList c_p24_i0_p30 = true := rfl
+private def c_p24_i0_p35 : List CertTree := [L [0x190f0b3c16140018004],L [0x2f1e1c780010004],L [0x2c3c223c0010004]]
+private theorem th_p24_i0_p35 : checkPairCert (24) 0x844008824 2 35 hUAList c_p24_i0_p35 = true := rfl
+private def c_p24_i0_p42 : List CertTree := [B [0x2054460800100040b3c16140010004] 35 (P [0x13a31d462a8c78100040008000ce51992a321e000c0020003] [(14,1),(47,1),(54,1)] [L [0x65050585f800200590505ba0b0bf0006004400200076b7ec8fc0010006,0x8282dd059dfb0bf000800cda1f8001],L [0x65050585f800200590505ba0b0bf0006004400200076b84c8fc0010006,0x8282dd059dfb0bf000800cda1f8001],L [0x65050585f800200590505ba0b0bf0006004400200076b7ec9080010006,0x8282dd059dfb0bf000800cda1f8001]]) (L [0x1]),B [0xb15190223043c080020004361e6c2c0010004] 5 (B [0x330a2a149c11002000800100018002] 35 (L [0x6b7e0004017b3c1647e00080088002000e1c8c0008004]) (L [0x33c1647e00080088001000e5e080008004])) (B [0x40a80008004] 35 (L [0x35bf000200bc000800733464e8c7518aa3114600140020003]) (L [0x1])),L [0x4cd1999e3316223c0020004],L [0x22a2c00080042f3c5e3c0010004]]
+private theorem th_p24_i0_p42 : checkPairCert (24) 0x40844008824 2 42 hUAList c_p24_i0_p42 = true := rfl
+private def c_p24_i0_p47 : List CertTree := [B [0xcd793af320446088010f021504001c0021d9e3b1e762c0018004] 5 (B [0x1602000200100018002] 42 (L [0x647e000401b31415f7e00080088002000e1ca80008004]) (L [0x0])) (B [0x3] 42 (L [0x191f8001006c0004003962a1d5400080020003]) (L [0x0])),L [0x58a87518e9e1d1e3a2c0028004]]
+private theorem th_p24_i0_p47 : checkPairCert (24) 0x840844008824 2 47 hUAList c_p24_i0_p47 = true := rfl
+private def c_p24_i0_p50 : List CertTree := [L [0x23a3473c0a3c0018004],B [0x1e040004002208f00020010d9913b21564460800200040b4616780010004,0x0] 5 (L [0x4e4299850004001000180020b0a00040020002]) (B [0x3] 42 (L [0x6004400200072f5458a88150eaa00080010001a0aa396400080020003,0x8182cf057dfacbf000800ed85f80010073030565f8002006703059e0acbf]) (L [0x0])),L [0xed51d9e3b16223c0020004],L [0xbd50e9e1d1e3a2c0020004],L [0x58a8b11901e201e402c0028004]]
+private theorem th_p24_i0_p50 : checkPairCert (24) 0x4840844008824 2 50 hUAList c_p24_i0_p50 = true := rfl
+private def c_p24_i0_p57 : List CertTree := [B [0x23042a0800100040b5416780010004] 5 (L [0x10478001000800092178585000400100018002]) (B [0x5ee400080040b5e00040020003] 50 (L [0x486482e504785a3000800100018002]) (L [0x3])),L [0x84c908f210b115e223c0028004],B [0xd9180010008000cd991b2f1d1e3a2c0020004] 42 (L [0x58a80008004277200040020003]) (L [0x0]),L [0x19b2335e66a8cd1901e201e402c0038004]]
+private theorem th_p24_i0_p57 : checkPairCert (24) 0x204840844008824 2 57 hUAList c_p24_i0_p57 = true := rfl
+private def c_p24_i0_p71 : List CertTree := [L [0x17152e1e05720a3c0020004],B [0x1b47278e3b1c8c10f02000a0010001ab0f0b3c16140018004] 57 (L [0xace522385aa000600100018002]) (B [0x3] 50 (B [0x20010b239782000400100019d820002001159905a3000400100018002,0x1032] 42 (L [0x72d90511f80020066d9059e0a23f000600440030007115416a80010004,0x678294fd11f800400a0b2fc00080416c82cf057dfa23f000800ed85f8001,0x3641]) (L [0x0])) (B [0x3] 42 (B [0x82a8bd5102a00060010001ab2a398e00080020003] 35 (L [0x64cb0511f80020058d6fda1fa5410006004400300071146168c0010004,0xd6fda1f800200a0c2fc00080396b7ed0fd9dfa541000800cda1f8001]) (L [0x72d90511f80020066d9059e0a23f000600440020007320458080010004,0x6c82cf0529fa23f0008014185f8001])) (L [0x0]))),L [0x141500010008000c9e39c823604460878100050008a0780008004],L [0x99c72c8e4f1cec11c82360446080038004411e402c0010004]]
+private theorem th_p24_i0_p71 : checkPairCert (24) 0x800204840844008824 2 71 hUAList c_p24_i0_p71 = true := rfl
+private def c_p24_i0_p72 : List CertTree := [B [0xe9094091c111821e0400180020585000200115d7ab8f0b7216780020004,0xec8] 71 (B [0x428e6d1c9e38ac7000c001046380010008a2080008004569000040020003,0x82426c7] 50 (B [0xbd916020004001045905b20b46000c0020002] 42 (L [0x72d7050df80020066d7059e0a1bf000600440040007115416a80010004,0x678294fd0df800400a0b2fc00080416b82cf057dfa1bf000800ed85f8001,0x111f800100acd7059e0a4bf437e0010028b5c1]) (L [0x0])) (B [0x410476080010004] 42 (B [0x5ea80008004115416a80010004] 35 (L [0x64c9050df80020058d4fda1fa4c10006004400400071146168c0010004,0x687e94fd260800400a0c2fc00080396a7ed0fd9dfa4c1000800cda1f8001,0x447e000402b353f687e0008028b53f]) (L [0x72d7050df80020066d7059e0a1bf000600440030007320458080010004,0x20159ae0b3c1497e86fc00200516b82cf0529fa1bf0008014185f8001,0x223f])) (L [0x0]))) (B [0x3] 50 (B [0x4d905920824213236642ac800300040006aec906405a3000600100018002,0x2f644ec80010004] 42 (L [0x72d7050df80020066d7059e0a1bf000600440030007115416a80010004,0x678292fd0df800400a2b2fc00080416b82cf057dfa1bf000800ed85f8001,0x35c1]) (L [0x0])) (B [0x3] 42 (B [0x2b213551daa2754001000208aa000200100019cc8000200100018002] 35 (L [0x4982000c0088006000f0b060a1323e617c870800280061146168c0010004,0x72d4fda1fb3bf49820010019b43f000200c9920a1bf000400b1a9fb43f,0x1a9fb43f0004014585f8001]) (L [0x437e0008019b5c1678286fc00180110008001cda417aa2c5464080020004,0x1ae0b3c1497e86fc0020051617e000401cb5c1])) (L [0x0]))),L [0x847207642502470472087810006000822bc00080045116a2140010004,0xa2a84478002],L [0x4d549a793478ab915642a8c0030004],L [0x2046403c0018004425e841480f0003000872088c100020008842c0008004,0x2147],L [0x76e49d913af27544e780028004],L [0xd9196392c6458bcb15160f2c1658140040004],L [0x671ccd197b92f645ea8bcf178f2f165e140048004]]
+private theorem th_p24_i0_p72 : checkPairCert (24) 0x1800204840844008824 2 72 hUAList c_p24_i0_p72 = true := rfl
+private def c_p24_i0_p81 : List CertTree := [L [0x41a25f449e890511da223457012b824a048e09081000b000816780008004,0x50047608d8119822c040014002300f0002001000185b20b5e16140018004,0x30476054c08c0018004],L [0x5654ac795878ac715642a8c0030004],L [0x13550f321e46000c002268f1e8e3cbc0018004]]
+private theorem th_p24_i0_p81 : checkPairCert (24) 0x201800204840844008824 2 81 hUAList c_p24_i0_p81 = true := rfl
+private def c_p24_i0_p86 : List CertTree := [L [0x15acc0095c128824a049008e410f02001a0011ad1b59e6b1e0b200020004,0x2b90554000800221563bac6d58ceb13d6],L [0x66d58ceb13d64a0490091c11c8232043c0800480045f3c22bc0010004,0x17e42fb95f4622a80020004],L [0x36ac6758b2b13d64a0490091c11c820014001140f280f501641440020004,0x209040e4817902a000800110ab1dd6],L [0x26d14d3c9a3c8e411c7237246a80038004],L [0x20aa2f645e1400180044190827904597d12f725e3c0030004]]
+private theorem th_p24_i0_p86 : checkPairCert (24) 0x4201800204840844008824 2 86 hUAList c_p24_i0_p86 = true := rfl
+private def c_p24_i0_p92 : List CertTree := [L [0x27b83b7056e08dc6004be088c10f0200140011ae8b58f0bac16780020004,0x5aa00020010e6e1b5c],L [0x36b867709ee288250049a092011c82230400280022b0f561641440018004,0x40e4815101e00060010001a15c],L [0x2ca2591cb07800400088370dae19dc42040010002252a2c72582c0018004,0x251e],L [0x47ac8f211d923aa47468e78be897b92f1e5e2c0050004]]
+private theorem th_p24_i0_p92 : checkPairCert (24) 0x104201800204840844008824 2 92 hUAList c_p24_i0_p92 = true := rfl
+private def c_p24_i0_p95 : List CertTree := [L [0xe8a9d0f3a0f05a20b200028004],L [0x816e42c780020008917c9ef8f5f15bed2094010006000816780008004,0x2d500010008857ce6f8002],B [0x8857ccef93df15bec0095c1240239043c0800480046ba2d63c0010004,0xa20800080040e901ce438f0003] 5 (B [0x50040004002105f5c0400080020002] 92 (L [0x1ca80008004360a00040020003]) (B [0x4a0a5814c8100030008477d582a38541040010002358b11ac00080020003,0x9a080008004] 35 (B [0xe64000400208af0e4600080020002] 42 (L [0x2f7e000801b28412f7e000801799412f7e00080088003000e1ca80008004,0x2bc1]) (L [0x0])) (B [0x5e080008004] 42 (B [0xd99000100081ca80008004] 47 (L [0x2f7e000801dabc12f7e000801b19412f7e00080088003000e1cbc0008004,0x2e41]) (L [0x2bc12f7e000801b19412f7e00080088002000e76080008004])) (L [0x0])))) (B [0x3] 11 (L [0x4eeb1b0b000400100018002]) (B [0x410400040020003] 35 (B [0x5c46588c751800300081cc800080040004657d291a3a3000600100018002,0x3] 42 (L [0x2bc12f7e000801b28412f7e00080178002000e1ca80008004]) (L [0x0])) (B [] 42 (B [0x5c54aca9355252a475464a8bd5162a23543aa80050004366400040020003,0x0] 47 (L [0x2e412f7e000801dabc12f7e000801b0002000e1cbc0008004]) (L [0x2bc12f7e000801b0001000e76080008004])) (L [0x0])))),L [0x17118eb91d543a780020004],L [0x2b39563c46a80018004],L [0x26d14d54583c0018004],L [0x94a8be897b92f3c5e3c0028004],L [0x1951329064e4c951923323c643c0038004]]
+private theorem th_p24_i0_p95 : checkPairCert (24) 0x904201800204840844008824 2 95 hUAList c_p24_i0_p95 = true := rfl
+private def c_p24_i0 : List (List CertTree) := [c_p24_i0_p15,c_p24_i0_p30,c_p24_i0_p35,c_p24_i0_p42,c_p24_i0_p47,c_p24_i0_p50,c_p24_i0_p57,c_p24_i0_p71,c_p24_i0_p72,c_p24_i0_p81,c_p24_i0_p86,c_p24_i0_p92,c_p24_i0_p95]
+private theorem th_p24_i0 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 2 [5,11,15,26,30,35,42,47,50,57,71,72,81,86,92,95] c_p24_i0 = true := by
+  unfold c_p24_i0
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p15 ?_
+  rw [checkHp0Cert_skip_shift (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p30 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p35 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p42 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p47 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p50 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p57 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p71 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p81 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p86 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p92 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i0_p95 ?_
+  rfl
+
+private def c_p24_i1_p15 : List CertTree := [L [0x23c2c0008004]]
+private theorem th_p24_i1_p15 : checkPairCert (24) 0x8820 5 15 hUAList c_p24_i1_p15 = true := rfl
+private def c_p24_i1_p26 : List CertTree := [L [0x163c0008004]]
+private theorem th_p24_i1_p26 : checkPairCert (24) 0x4008820 5 26 hUAList c_p24_i1_p26 = true := rfl
+private def c_p24_i1_p30 : List CertTree := []
+private theorem th_p24_i1_p30 : checkPairCert (24) 0x44008820 5 30 hUAList c_p24_i1_p30 = true := rfl
+private def c_p24_i1_p35 : List CertTree := []
+private theorem th_p24_i1_p35 : checkPairCert (24) 0x844008820 5 35 hUAList c_p24_i1_p35 = true := rfl
+private def c_p24_i1_p42 : List CertTree := [L [0x4e51870f000400107951605230a341400200040e3c1c680010004],B [0xb0291851e0a341400200041134223c0010004] 35 (L [0x6e7e00040178001000e40a8c9193a3154600100020003]) (L [0x1])]
+private theorem th_p24_i1_p42 : checkPairCert (24) 0x40844008820 5 42 hUAList c_p24_i1_p42 = true := rfl
+private def c_p24_i1_p47 : List CertTree := [L [0x94780008004],L [0x3360a66149c291851e0a2a1400300040b4616780010004],B [0x4ebccc291851e0a00100021d8b113c223c0018004] 42 (L [0xcefc00080360002001cc95162a205434a80020004363400040020003]) (L [0x0]),L [0x343c0008004],L [0x58a8b11901e201e402c0028004]]
+private theorem th_p24_i1_p47 : checkPairCert (24) 0x840844008820 5 47 hUAList c_p24_i1_p47 = true := rfl
+private def c_p24_i1_p50 : List CertTree := [L [0x9a780008004],L [0x9cb227646c14cc28f051a0a0018002208f0e461c780018004]]
+private theorem th_p24_i1_p50 : checkPairCert (24) 0x4840844008820 5 50 hUAList c_p24_i1_p50 = true := rfl
+private def c_p24_i1_p57 : List CertTree := [B [0x20011219072300040010c9c8f391a72761400200040e541c780010004,0x1639] 15 (B [0x1785000200100018002] 26 (L [0xe905a9faac10006001905c903936342a6800200040e3400040020003]) (L [0x1])) (L [0x0]),L [0xa0aa15462a780018004],B [0xb1c800100086c680008004] 50 (L [0x1b322f7200080020003]) (B [] 15 (L [0x8002]) (B [0x3] 42 (L [0x2f54000400213b9274600080020003]) (L [0x0]))),L [0x4cd911aa233c46680020004]]
+private theorem th_p24_i1_p57 : checkPairCert (24) 0x204840844008820 5 57 hUAList c_p24_i1_p57 = true := rfl
+private def c_p24_i1_p71 : List CertTree := [L [0x2b390e541c780018004398e6d1c823a1053b0a3c140030004],L [0x129ca52a4a46343c0020004],L [0x20b9235446780018004]]
+private theorem th_p24_i1_p71 : checkPairCert (24) 0x800204840844008820 5 71 hUAList c_p24_i1_p71 = true := rfl
+private def c_p24_i1_p72 : List CertTree := [B [0x3b0a4e1400180042090352046428854d0a00140022b8f57161ce40018004,0x576400040022505] 71 (L [0x2b48000200100018002]) (B [0x410a00040020003] 26 (L [0x1185000200100018002]) (B [] 30 (B [0x1785000200100018002] 35 (B [0x18002] 42 (L [0x1]) (L [0x0])) (B [] 42 (L [0x2c5400040021c9e000200100018002]) (L [0x0]))) (B [0x3] 35 (B [0x18002] 42 (L [0x1]) (L [0x0])) (B [] 42 (L [0x2c5400040021cc8000200100018002]) (L [0x0]))))),B [0x1a83950342ac80018004] 30 (B [0x18002] 35 (L [0x8aa3000200100018002]) (L [0xa0a80008004])) (B [0x3] 35 (L [0x8aa3000200100018002]) (L [0xa0a80008004])),L [0x11e643c680010004],L [0x213942640008002000341904f20ec28003000884680008004],L [0x4b19161a2c1e582c0020004]]
+private theorem th_p24_i1_p72 : checkPairCert (24) 0x1800204840844008820 5 72 hUAList c_p24_i1_p72 = true := rfl
+private def c_p24_i1_p81 : List CertTree := [B [0x4a0a00080022b5132a25f448288d514d0a9014d8280080008c0bc0008004,0xe5400040021cd1] 15 (B [0x39900010008000c8e3a08f00040010001301e000200100018002] 35 (L [0x109180010008000cb028723000400100018002]) (L [0x1])) (L [0x0]),B [0x360a0004002282a00020010e6899512fa2821400200041e5e3c680010004,0x0] 72 (L [0x142423d14764000c0020003]) (L [0x1]),L [0x26c1400080042c3c00040020003429084bd09196322c34582c0030004]]
+private theorem th_p24_i1_p81 : checkPairCert (24) 0x201800204840844008820 5 81 hUAList c_p24_i1_p81 = true := rfl
+private def c_p24_i1_p86 : List CertTree := [L [0x23540004002282f503ca0680018004],L [0x47a28f211d923aa474658e4b0f161a2c1e582c0050004]]
+private theorem th_p24_i1_p86 : checkPairCert (24) 0x4201800204840844008820 5 86 hUAList c_p24_i1_p86 = true := rfl
+private def c_p24_i1_p92 : List CertTree := [L [0x27204a80010004],L [0x600aae15442a805420a7614e42800b0008dca9b9185d10b9016780028004,0x66c145428002000816e4000800448b867709ee0f5c],B [0xe6e1b5c510a761400200040006d7440008004] 11 (L [0x72a000200100018002]) (B [0x500a00040020003] 72 (L [0x35c86b54af715d90739000a00100018002]) (L [0xe5400040020003])),L [0x1a3c00100021cdc36b84f715c2a885480a761400380041aa2343c0010004,0xbee57d50d48],L [0x2b2a563c46e40018004],B [0x1ddc33b8000800226aa4d3c58e40018004] 11 (L [0x50ab1cd641166c2c00200042c1600040020002]) (L [0x5944b07800200088571042800200089b580008004]),L [0x2fa25f20bdc97aa2f3c5e3c0030004],L [0x23c832a264e4c951923323c643c0038004]]
+private theorem th_p24_i1_p92 : checkPairCert (24) 0x104201800204840844008820 5 92 hUAList c_p24_i1_p92 = true := rfl
+private def c_p24_i1_p95 : List CertTree := [L [0x20011ba4370f000400107af8d5f15bed21544280050008dcbc0008004,0x89014cc280020008dce40008004600a841400100046ea200040022b85,0xdca838f0002],B [0x1202a385420a7214cc28005000822e40008004] 35 (B [0x410a000400208af000200100018002] 42 (L [0xea0a9355252a325458a88152e23000e0010d990001000822a80008004,0x2bc1327e000801b2841327e00080178002]) (L [0x0])) (B [] 42 (B [0xb8a941526aa4a5482a8c9517aa2c5440a80048004366400040020003] 47 (L [0x2e41327e000801dabc1327e000801b0002000e22bc0008004]) (L [0x2bc1327e000801b0001000e76140008004])) (L [0x0])),L [0x2e23207240a80018004],L [0x2c7258a8b0f00050008857ce6f9b5f33be901400280042c34583c0010004,0xb289648],L [0x4dac9aa8be897b92f345e3c0030004],L [0x255c4a72942cc97992a323c643c0038004]]
+private theorem th_p24_i1_p95 : checkPairCert (24) 0x904201800204840844008820 5 95 hUAList c_p24_i1_p95 = true := rfl
+private def c_p24_i1 : List (List CertTree) := [c_p24_i1_p15,c_p24_i1_p26,c_p24_i1_p30,c_p24_i1_p35,c_p24_i1_p42,c_p24_i1_p47,c_p24_i1_p50,c_p24_i1_p57,c_p24_i1_p71,c_p24_i1_p72,c_p24_i1_p81,c_p24_i1_p86,c_p24_i1_p92,c_p24_i1_p95]
+private theorem th_p24_i1 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 5 [11,15,26,30,35,42,47,50,57,71,72,81,86,92,95] c_p24_i1 = true := by
+  unfold c_p24_i1
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p15 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p26 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p30 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p35 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p42 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p47 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p50 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p57 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p71 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p81 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p86 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p92 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i1_p95 ?_
+  rfl
+
+private def c_p24_i2_p15 : List CertTree := []
+private theorem th_p24_i2_p15 : checkPairCert (24) 0x8800 11 15 hUAList c_p24_i2_p15 = true := rfl
+private def c_p24_i2_p26 : List CertTree := [L [0x223c0008004]]
+private theorem th_p24_i2_p26 : checkPairCert (24) 0x4008800 11 26 hUAList c_p24_i2_p26 = true := rfl
+private def c_p24_i2_p30 : List CertTree := [L [0x12f3c40780010004]]
+private theorem th_p24_i2_p30 : checkPairCert (24) 0x44008800 11 30 hUAList c_p24_i2_p30 = true := rfl
+private def c_p24_i2_p42 : List CertTree := [L [0x1333c343c0010004]]
+private theorem th_p24_i2_p42 : checkPairCert (24) 0x40844008800 11 42 hUAList c_p24_i2_p42 = true := rfl
+private def c_p24_i2_p47 : List CertTree := [L [0x4780008004],L [0x26aa053c0a680018004],L [0x8aa113c223c0018004]]
+private theorem th_p24_i2_p47 : checkPairCert (24) 0x840844008800 11 47 hUAList c_p24_i2_p47 = true := rfl
+private def c_p24_i2_p50 : List CertTree := [L [0x1417a82a053c0a3c0020004],L [0x1daa3b3c343c0018004]]
+private theorem th_p24_i2_p50 : checkPairCert (24) 0x4840844008800 11 50 hUAList c_p24_i2_p50 = true := rfl
+private def c_p24_i2_p57 : List CertTree := [B [0x60010c9c97b920723ae445c87394a166c2c9c5800900080a780008004,0xec580010008000d5d900010008822cb058f0b] 47 (L [0x575e9ae5355269a000800100018002]) (B [0x3] 26 (L [0x8002]) (B [] 42 (L [0xd3900020010cc58a8b000400115d52439000400100018002]) (L [0x0]))),L [0x1099211e1a5e343c0020004]]
+private theorem th_p24_i2_p57 : checkPairCert (24) 0x204840844008800 11 57 hUAList c_p24_i2_p57 = true := rfl
+private def c_p24_i2_p71 : List CertTree := [L [0x2e1e0e641ca80018004],L [0x8000d0a399c74116722cd85990b2c16001c0020003503c343c0010004,0xa0c86950002],L [0x269e1d643aa80018004],L [0x102a203c40680018004],L [0x2f725ec8bd5179e2f345e3c0030004]]
+private theorem th_p24_i2_p71 : checkPairCert (24) 0x800204840844008800 11 71 hUAList c_p24_i2_p71 = true := rfl
+private def c_p24_i2_p72 : List CertTree := [L [0x1a578132025404780020004],L [0x15952b1e15642abc0020004],L [0x33905f209e410481d908e2d085a08b3616582c00680041a5e343c0010004,0x2a1212a41dc8]]
+private theorem th_p24_i2_p72 : checkPairCert (24) 0x1800204840844008800 11 72 hUAList c_p24_i2_p72 = true := rfl
+private def c_p24_i2_p81 : List CertTree := [B [0x5f45405a50b47166c2c805800600082abc00080045f3cbe680010004] 72 (L [0x41900004002000233163d205590003000800097e42b51000400100018002]) (L [0x1]),B [0x3a6800080042fa2942d1c59b0b0008001075780010008ae780008004] 71 (L [0xeaa000200100012bc74da200080020003]) (L [0x1]),L [0x55a40f471e5e3c680020004],L [0xa69e275e4e680018004],L [0xa42f483c58680018004],L [0x8521097a11e328e643c0028004]]
+private theorem th_p24_i2_p81 : checkPairCert (24) 0x201800204840844008800 11 81 hUAList c_p24_i2_p81 = true := rfl
+private def c_p24_i2_p86 : List CertTree := [L [0x1de43bb9025404780020004],L [0xe8a80008004],L [0x359e0e721ca80018004],L [0x88558eeb19d65016902d0459b0b000e0010001af9e1aa2343c0018004,0x5f9034e46950003],L [0x17152e1e1d903ae40020004],L [0x1355269e2c9058e40020004],L [0x2fa25f20bdc97aa2f3c5e3c0030004],L [0x47a28f20c9c992a323c643c0030004]]
+private theorem th_p24_i2_p86 : checkPairCert (24) 0x4201800204840844008800 11 86 hUAList c_p24_i2_p86 = true := rfl
+private def c_p24_i2_p92 : List CertTree := [L [0x88f00020011ba437326e5edca9b8f08d1118e22e40040004],L [0x17d79048207240a80020004],L [0x50345f44be417b92f545e3c0030004],L [0x9b59368a6c8328e64e4c97992a323c643c0048004]]
+private theorem th_p24_i2_p92 : checkPairCert (24) 0x104201800204840844008800 11 92 hUAList c_p24_i2_p92 = true := rfl
+private def c_p24_i2_p95 : List CertTree := [L [0xe8783a887480e721ca80028004],L [0x15a8ab3256545920b1c962f2c3c58680040004],L [0xa17142b2851509064e4c97992a323c643c0048004]]
+private theorem th_p24_i2_p95 : checkPairCert (24) 0x904201800204840844008800 11 95 hUAList c_p24_i2_p95 = true := rfl
+private def c_p24_i2 : List (List CertTree) := [c_p24_i2_p15,c_p24_i2_p26,c_p24_i2_p30,c_p24_i2_p42,c_p24_i2_p47,c_p24_i2_p50,c_p24_i2_p57,c_p24_i2_p71,c_p24_i2_p72,c_p24_i2_p81,c_p24_i2_p86,c_p24_i2_p92,c_p24_i2_p95]
+private theorem th_p24_i2 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 11 [15,26,30,35,42,47,50,57,71,72,81,86,92,95] c_p24_i2 = true := by
+  unfold c_p24_i2
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p15 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p26 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p30 ?_
+  rw [checkHp0Cert_skip_shift (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p42 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p47 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p50 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p57 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p71 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p81 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p86 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p92 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i2_p95 ?_
+  rfl
+
+private def c_p24_i3_p26 : List CertTree := []
+private theorem th_p24_i3_p26 : checkPairCert (24) 0x4008000 15 26 hUAList c_p24_i3_p26 = true := rfl
+private def c_p24_i3_p30 : List CertTree := []
+private theorem th_p24_i3_p30 : checkPairCert (24) 0x44008000 15 30 hUAList c_p24_i3_p30 = true := rfl
+private def c_p24_i3_p35 : List CertTree := []
+private theorem th_p24_i3_p35 : checkPairCert (24) 0x844008000 15 35 hUAList c_p24_i3_p35 = true := rfl
+private def c_p24_i3_p42 : List CertTree := [L [0x133463c680010004]]
+private theorem th_p24_i3_p42 : checkPairCert (24) 0x40844008000 15 42 hUAList c_p24_i3_p42 = true := rfl
+private def c_p24_i3_p47 : List CertTree := [L [0x21c780008004],L [0x22a6800080042c5e643c001000415462a780010004]]
+private theorem th_p24_i3_p47 : checkPairCert (24) 0x840844008000 15 47 hUAList c_p24_i3_p47 = true := rfl
+private def c_p24_i3_p50 : List CertTree := [B [0x58c91c7a10f411e663cbc78e8f1a1e2a3c0048004] 30 (L [0x8002023c00040020002]) (L [0x2ae8c0008004]),B [0x1632331e5e3c0018004] 30 (L [0x4001089e000200100018002]) (L [0x2908c0008004]),L [0x99b22f1e583c0018004],L [0x272bc000800433645e3cb078003000840a80008004],L [0x1365e46a80010004]]
+private theorem th_p24_i3_p50 : checkPairCert (24) 0x4840844008000 15 50 hUAList c_p24_i3_p50 = true := rfl
+private def c_p24_i3_p57 : List CertTree := [L [0xa1321e5e3c680018004]]
+private theorem th_p24_i3_p57 : checkPairCert (24) 0x204840844008000 15 57 hUAList c_p24_i3_p57 = true := rfl
+private def c_p24_i3_p71 : List CertTree := [L [0x20aa80008004],L [0x581187320e541c780020004],L [0x545928a31d543a780020004],B [0xa0a941180020008823ce479b0f321e5e3c0028004] 57 (L [0x141ca1474264000c0020003]) (B [] 50 (L [0x19b200020010001a8323b8e00080020003]) (L [0x1])),L [0x96322c4658780018004]]
+private theorem th_p24_i3_p71 : checkPairCert (24) 0x800204840844008000 15 71 hUAList c_p24_i3_p71 = true := rfl
+private def c_p24_i3_p72 : List CertTree := [L [0x479500010008000d4590f2300040010001a8c751343cbc0018004]]
+private theorem th_p24_i3_p72 : checkPairCert (24) 0x1800204840844008000 15 72 hUAList c_p24_i3_p72 = true := rfl
+private def c_p24_i3_p81 : List CertTree := []
+private theorem th_p24_i3_p81 : checkPairCert (24) 0x201800204840844008000 15 81 hUAList c_p24_i3_p81 = true := rfl
+private def c_p24_i3_p86 : List CertTree := [B [0x50ac9a3d207a08f391e643cbc780070008c0c9817b02a60463ae40028004,0x0] 30 (L [0x40010e9e000200100018002]) (L [0x2c11c0008004]),B [0xbee57d180020008a03d347a40f411e643cbc7800600083cbc0008004] 72 (L [0x2fc8516400080020003]) (L [0x4e4780010008bec80008004]),B [0x208f0002001145928af514658a80020004] 30 (L [0x961e000200100018002]) (L [0x2a31c0008004]),B [0xcdc99af3354668c0020004] 30 (L [0x999e000200100018002]) (L [0x2951c0008004]),L [0xa3d147546d20d9c9b3236466c680038004]]
+private theorem th_p24_i3_p86 : checkPairCert (24) 0x4201800204840844008000 15 86 hUAList c_p24_i3_p86 = true := rfl
+private def c_p24_i3_p92 : List CertTree := [B [0x3d717c7ab0f471e5e3c0028004] 26 (B [0xc8288ed1000400100010739000200100018002] 35 (L [0x20009d63baaf000400100018002]) (B [0xe5400040020003] 71 (L [0x11c700020011d63b01a000400100018002]) (L [0x1]))) (B [0x20b800040020003] 30 (L [0x3478000800400060009d57871e000400100018002]) (B [0x3] 35 (L [0x522e3023000400100018002]) (B [0x3aaf0e5400080020003] 71 (L [0x6d31cda38d47158e001000200020e7200040020002758e00040020003,0x6a7e8f04ca08003000c9a3c0008004]) (L [0x1])))),B [0x5f1eac3d1c7978f00080011b97b72a6e3c2b1c0020004] 26 (L [0x5b8d288f201e000c0020ab9000200100018002]) (L [0x1]),L [0x246780008004605e471c0010004],B [] 86 (L [0x411e0004002000257aca2bd451a89a000800100011cd632ac00080020003]) (B [0x8e3c0008004] 26 (B [0x80018002] 30 (L [0x209e000200100018002575e76a8ecd161e000800100018002]) (B [] 35 (B [0x18002] 71 (L [0x671c00080040006af1d095211a000600100018002]) (L [0x1])) (L [0xabc72c5400080020003]))) (B [0x575e00040020003] 30 (L [0xc8f00010008000c001161e000200100018002]) (B [] 35 (B [0x18002] 71 (L [0x8a170ca428c74d8e951ce639b47338e0020002000242b800040020003,0x3341658200080031639000200115e38001]) (L [0x1])) (B [0x3] 71 (L [0x368e00080021639000200100018002578e0004002000242b800040020003,0x33416582000800326c7]) (L [0x1]))))),B [0x64780008004518ea2bc0010004] 35 (B [0x18002] 42 (L [0x141500010008000d347992a000400100018002]) (L [0x1])) (L [0x1325400040020003]),B [] 86 (L [0x36ac6c8c002000400069570eee245639ac001000200024a5400040020003,0x12a4251a]) (B [0x3] 26 (B [0xcd78001000800080018002] 30 (L [0x508e851d087999e000800100018002]) (B [] 35 (L [0x8002]) (B [0x3] 71 (L [0x14239daa3b34000c0020003]) (L [0x1])))) (B [0x505e00040020003] 30 (L [0x393c000400200030004851d087999e000600100018002]) (B [] 35 (L [0x8002]) (B [0x3] 71 (L [0x488e76a8001000441b87371363a547428e6d1c00300043bb800040020003,0xd9057e08002000c66e40008004]) (L [0x1]))))),B [0x4d546d1c0010004] 86 (L [0x1b1a0002001000180024dac9ae51ee23d1476400140020003]) (B [0x3] 26 (B [0x365e000400226b9363400080020002] 35 (L [0x9b23000200100018002]) (L [0x29b200008004])) (B [0x9b440008004] 35 (L [0x9b23000200100018002]) (B [] 72 (L [0x9b20e6e1caf000600100018002]) (L [0x1])))),L [0x4e639caf395472780020004],L [0x29159223a42f483c76a80028004]]
+private theorem th_p24_i3_p92 : checkPairCert (24) 0x104201800204840844008000 15 92 hUAList c_p24_i3_p92 = true := rfl
+private def c_p24_i3_p95 : List CertTree := [L [0x222a844f00020008eac9d57baa3119022e40028004],L [0xb4d61d723aa874f00040008d2c9a57b4a369343b200028004],L [0x50546cbc00200040006a170d9180020008a120d9900020008a0e40008004,0x4d8d00010008000d42b2851],L [0x536e1ca33934000c00226d14d907358e591caf395472780038004]]
+private theorem th_p24_i3_p95 : checkPairCert (24) 0x904201800204840844008000 15 95 hUAList c_p24_i3_p95 = true := rfl
+private def c_p24_i3 : List (List CertTree) := [c_p24_i3_p26,c_p24_i3_p30,c_p24_i3_p35,c_p24_i3_p42,c_p24_i3_p47,c_p24_i3_p50,c_p24_i3_p57,c_p24_i3_p71,c_p24_i3_p72,c_p24_i3_p81,c_p24_i3_p86,c_p24_i3_p92,c_p24_i3_p95]
+private theorem th_p24_i3 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 15 [26,30,35,42,47,50,57,71,72,81,86,92,95] c_p24_i3 = true := by
+  unfold c_p24_i3
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p26 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p30 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p35 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p42 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p47 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p50 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p57 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p71 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p81 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p86 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p92 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i3_p95 ?_
+  rfl
+
+private def c_p24_i4_p42 : List CertTree := [B [0x894a90551daa2f5440a875508aa4d349068d8d199a27343c680068004,0xb0d0001] 35 (L [0x8001d45185a33934000c002071a000200115d1a82a000400100018002,0x627e000402839416b7ec90400180477282c4fc00100156482b6fc001000e]) (L [0x1]),L [0x2a28c0008004],L [0x246780008004]]
+private theorem th_p24_i4_p42 : checkPairCert (24) 0x40844000000 26 42 hUAList c_p24_i4_p42 = true := rfl
+private def c_p24_i4_p47 : List CertTree := [L [0xa26934d241a42347268d8d199a2734466878d0e9a15341c680068004],L [0x2aebce5791af4d34906908d1b1a33344e6878d0e9a15341c680068004],L [0x5654ac8c0010004],L [0x504622a80010004]]
+private theorem th_p24_i4_p47 : checkPairCert (24) 0x840844000000 26 47 hUAList c_p24_i4_p47 = true := rfl
+private def c_p24_i4_p57 : List CertTree := [L [0x695e04a80010004],L [0x16a80008004],L [0x2b2a155e2a8c0018004],L [0xf2f1e543c8c0018004],L [0x485e46a80010004]]
+private theorem th_p24_i4_p57 : checkPairCert (24) 0x204840844000000 26 57 hUAList c_p24_i4_p57 = true := rfl
+private def c_p24_i4_p71 : List CertTree := [L [0x777204a80010004],L [0x208e231da4d301a48348468d8d199a27343c6854d000d00080ae40008004,0x2aa000200115e3a8c7],L [0x6e72dca80010004],L [0x1ca80008004],L [0xa447398e846904d1d9a363466680038004000646780008004],L [0x129525232f725e780020004]]
+private theorem th_p24_i4_p71 : checkPairCert (24) 0x800204840844000000 26 71 hUAList c_p24_i4_p71 = true := rfl
+private def c_p24_i4_p72 : List CertTree := [B [0x5634a26934d251a42346c689cd000d0008000dd63baaf05720a780020004,0x161a00020010ee417c820903b21acd2f9a] 35 (B [0x6946b88d0519ca31146001800223c80002001038d02a3000400100018002,0xf48] 42 (L [0xa00cd3609ebf000400551a09ebf00040038003000747540aa80010004,0x5b7e000402bb13f00020141d1fa3413d7e000c023ba3f6b82c4fd6dfa6bf]) (L [0x0])) (B [0x503400040020003] 42 (L [0x3990d2a971520aa1e5422a80030004479000040020a9a055400080020003,0x8ef6fdae0adbf3d7e0010019a6c13d7e000800a8004000e46a80008004,0xb6fc00080577b7e9b04f5f8003]) (L [0x0])),L [0xd2bda5188b9115422780028004],L [0x2e395c543cbc0018004],B [0x2c90a26940d211a3b346c689cd000b000846780008004575e46e40010004,0x356909b212a417c8] 42 (L [0x47540004002199a235400080020003]) (L [0x0])]
+private theorem th_p24_i4_p72 : checkPairCert (24) 0x1800204840844000000 26 72 hUAList c_p24_i4_p72 = true := rfl
+private def c_p24_i4_p81 : List CertTree := [B [0x5634000400200036ba28f44be890511da2be680030004] 35 (B [0x13aaf000200100018002] 42 (L [0xb8a8000800400063c8c78d072a000600100018002]) (L [0x0])) (L [0x72f0e5400080020003]),L [0x372f6e542b1c0018004],B [0x6ad44be8a39a000600108cf00010008c0bc0008004] 42 (L [0x282a00020010ccd11aa000400100018002]) (L [0x0]),B [0x8f440008004] 35 (B [0x241a000200100018002] 71 (L [0xaf1d35526a3000600100018002]) (L [0x3])) (L [0x2bc72c5400080020003]),L [0x282a338e66bc0018004],L [0x1cc7395e72a80018004]]
+private theorem th_p24_i4_p81 : checkPairCert (24) 0x201800204840844000000 26 81 hUAList c_p24_i4_p81 = true := rfl
+private def c_p24_i4_p86 : List CertTree := [L [0x3bc8775eeea9dd188d1118e22e40038004],L [0xeb91d5e3aa80018004],L [0x1728ae395c54b88c0020004],L [0x4da29abcee41dc73b7276a80030004]]
+private theorem th_p24_i4_p86 : checkPairCert (24) 0x4201800204840844000000 26 86 hUAList c_p24_i4_p86 = true := rfl
+private def c_p24_i4_p92 : List CertTree := [L [0x67370b2e301a5134a06908d1d9a36344e6800480046ba247580010004,0x35c86b7246a80018004],L [0x2faa5f465f58be897c82f725e780038004]]
+private theorem th_p24_i4_p92 : checkPairCert (24) 0x104201800204840844000000 26 92 hUAList c_p24_i4_p92 = true := rfl
+private def c_p24_i4_p95 : List CertTree := [L [0x1d17ba2a1da23b200020004],L [0x4dbe917ce6f965f27bed26944d179a001200108cf00010008dcbc0008004,0x1ba411b92354000c0022e5f],L [0x3b9076e40010004],L [0x41a2832105ca0af415482780030004]]
+private theorem th_p24_i4_p95 : checkPairCert (24) 0x904201800204840844000000 26 95 hUAList c_p24_i4_p95 = true := rfl
+private def c_p24_i4 : List (List CertTree) := [c_p24_i4_p42,c_p24_i4_p47,c_p24_i4_p57,c_p24_i4_p71,c_p24_i4_p72,c_p24_i4_p81,c_p24_i4_p86,c_p24_i4_p92,c_p24_i4_p95]
+private theorem th_p24_i4 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 26 [30,35,42,47,50,57,71,72,81,86,92,95] c_p24_i4 = true := by
+  unfold c_p24_i4
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i4_p42 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i4_p47 ?_
+  rw [checkHp0Cert_skip_shift (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i4_p57 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i4_p71 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i4_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i4_p81 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i4_p86 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i4_p92 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i4_p95 ?_
+  rfl
+
+private def c_p24_i5_p42 : List CertTree := [L [0x4c95199e2f3c58780020004]]
+private theorem th_p24_i5_p42 : checkPairCert (24) 0x40840000000 30 42 hUAList c_p24_i5_p42 = true := rfl
+private def c_p24_i5_p47 : List CertTree := [L [0x1275e40bd28f209e3b3c34780030004]]
+private theorem th_p24_i5_p47 : checkPairCert (24) 0x840840000000 30 47 hUAList c_p24_i5_p47 = true := rfl
+private def c_p24_i5_p50 : List CertTree := [L [0x1055000100086678000800400064e8c0008004]]
+private theorem th_p24_i5_p50 : checkPairCert (24) 0x4840840000000 30 50 hUAList c_p24_i5_p50 = true := rfl
+private def c_p24_i5_p57 : List CertTree := [L [0x275e4ea80010004]]
+private theorem th_p24_i5_p57 : checkPairCert (24) 0x204840840000000 30 57 hUAList c_p24_i5_p57 = true := rfl
+private def c_p24_i5_p71 : List CertTree := [L [0x4ea89d180020008731cca397c7503c9a780028004]]
+private theorem th_p24_i5_p71 : checkPairCert (24) 0x800204840840000000 30 71 hUAList c_p24_i5_p71 = true := rfl
+private def c_p24_i5_p72 : List CertTree := [L [0x695ed2a80010004],B [0x2772000400217c8503c9a791cf00040008aebc0008004] 71 (L [0x398e000400200025654a278c8f13aa000800100012bc7569000080020003]) (L [0x141907320ca4289e4a3c8478ecf199e2c3c00240020003])]
+private theorem th_p24_i5_p72 : checkPairCert (24) 0x1800204840840000000 30 72 hUAList c_p24_i5_p72 = true := rfl
+private def c_p24_i5_p81 : List CertTree := [L [0x56a28344e6899512fa2ae7940f269e483c8e78b0f000b0008c0bc0008004,0x13b2275400080020003]]
+private theorem th_p24_i5_p81 : checkPairCert (24) 0x201800204840840000000 30 81 hUAList c_p24_i5_p81 = true := rfl
+private def c_p24_i5_p86 : List CertTree := [L [0x7790eee5dd93baf77542b1c0030004],L [0x8d500010008d2e5a5934af2390471c0028004],L [0xc0bc0008004],L [0x28c7515e76c80018004]]
+private theorem th_p24_i5_p86 : checkPairCert (24) 0x4201800204840840000000 30 86 hUAList c_p24_i5_p86 = true := rfl
+private def c_p24_i5_p92 : List CertTree := [L [0x3ae40008004],L [0x9d5000100087370bee269e473c001000235d16b5e4f580018004],L [0xbee40008004],L [0x2baf3ba276a80018004]]
+private theorem th_p24_i5_p92 : checkPairCert (24) 0x104201800204840840000000 30 92 hUAList c_p24_i5_p92 = true := rfl
+private def c_p24_i5_p95 : List CertTree := [L [0x81c902a00040011d593aaf20a241200020004],L [0x6e540004002195f563c8e78ccf00040008dcbc0008004],L [0xd359a5934af695459200028004],L [0x1cc8396472bc0018004]]
+private theorem th_p24_i5_p95 : checkPairCert (24) 0x904201800204840840000000 30 95 hUAList c_p24_i5_p95 = true := rfl
+private def c_p24_i5 : List (List CertTree) := [c_p24_i5_p42,c_p24_i5_p47,c_p24_i5_p50,c_p24_i5_p57,c_p24_i5_p71,c_p24_i5_p72,c_p24_i5_p81,c_p24_i5_p86,c_p24_i5_p92,c_p24_i5_p95]
+private theorem th_p24_i5 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 30 [35,42,47,50,57,71,72,81,86,92,95] c_p24_i5 = true := by
+  unfold c_p24_i5
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i5_p42 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i5_p47 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i5_p50 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i5_p57 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i5_p71 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i5_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i5_p81 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i5_p86 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i5_p92 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i5_p95 ?_
+  rfl
+
+private def c_p24_i6_p42 : List CertTree := []
+private theorem th_p24_i6_p42 : checkPairCert (24) 0x40800000000 35 42 hUAList c_p24_i6_p42 = true := rfl
+private def c_p24_i6_p47 : List CertTree := [B [0x2c460004002242f415e72bccd7992f5646a28d0919b2327463c8c0058004,0x0] 42 (L [0x8001d355252a20543aa80020004154600040022e2a575e00080020003,0x647e000402bb8416b7ecd0400180507082c8fc001001a6682befc0010015]) (L [0x0]),L [0x9aa80008004]]
+private theorem th_p24_i6_p47 : checkPairCert (24) 0x840800000000 35 47 hUAList c_p24_i6_p47 = true := rfl
+private def c_p24_i6_p50 : List CertTree := [B [0x8ec8e591b321e64ac8d451a12333464e8c0048004] 47 (B [0x8b8c9217a0af205e22bc00280041a4600040022faf000200100018002,0x9ac8b118002] 42 (L [0x40075a20ae3f000400698e0ae3f00040054003000750541ca80010004,0x5f7e000402e323f0002015dba0b5bf6882c9058e0ae3f000c0141ba0afbf]) (L [0x0])) (B [0x348c0008004] 42 (L [0x5c549aa905517aa205422a80030004576400040020aa30e5400080020003,0x727ed70591fae3f000800758e0ae3f0004005400200074864588c0010004,0x647e000402bb93f6382b8fc0018050]) (L [0x0])),L [0x505ea0a80010004],L [0x40a80008004],L [0x9cb23646668c0018004]]
+private theorem th_p24_i6_p50 : checkPairCert (24) 0x4840800000000 35 50 hUAList c_p24_i6_p50 = true := rfl
+private def c_p24_i6_p57 : List CertTree := [L [0x2d2bc0008004],B [0x6c8c000800447725ee529180030008aebc0008004] 42 (L [0x8002]) (L [0x0]),B [0xd918001000858bc0008004] 42 (L [0x962a000200100018002]) (L [0x0])]
+private theorem th_p24_i6_p57 : checkPairCert (24) 0x204840800000000 35 57 hUAList c_p24_i6_p57 = true := rfl
+private def c_p24_i6_p71 : List CertTree := [L [0x777216c80010004],B [0x6046b88d451a6a34a46848c9d190231e46348c00780040e721cc80010004,0x484600040021b472f8e3b1dad1b4a3] 42 (P [0x82a80008004578e00040020aa30e5400080020003] [(44,1),(50,1),(51,1),(57,1),(80,1),(86,1)] [L [0x6b82c8fd1df800400649d051df8002002a0010003c13f6c82caf80018006,0x323f0002015dc9fa741477e000c028393f],L [0x0],L [0x6b82c8fd1df800400649d051df8002002a0010003c13f6c7acb080018006,0x323f0002015dc9fa741477e000c028393f],L [0x6b82c8fd1df800400649d051df8002002a0010003c1436c82caf80018006,0x323f0002015dc9fa741477e000c028393f],L [0x0],L [0x6b82c8fd1df800400649d051df8002002a0010003c13f6c82cb080018006,0x323f0002015dc9fa741477e000c028393f]]) (L [0x0]),B [0x4d46948cd9180030008acc80008004] 42 (L [0x8001d055242300040010e6399a30004001159c962a000400100018002,0x827ee4fc0010050827e000401cb641657e0008019c13f727ed7040018032]) (L [0x0]),L [0x64a80008004]]
+private theorem th_p24_i6_p71 : checkPairCert (24) 0x800204840800000000 35 71 hUAList c_p24_i6_p71 = true := rfl
+private def c_p24_i6_p72 : List CertTree := [B [0x8f20be410481190d68c0028004] 71 (B [0x278e3b1c6a38f2300140011d24000100080009d63ba39000400100018002,0x25470002001172420c8698e9b1d0a39b47] 42 (P [0x55180010008dca8000800474541ca80010004] [(44,1),(50,1),(51,1),(57,1),(80,1),(81,1),(86,1),(87,1)] [L [0x66d50519f800200649b0519f8002002a0018003c13e717ecafc0018006,0x201d191f800100aed905adfb54164829b0519f800600a0d9051df8002,0x23bf],L [0x0],L [0x0],L [0x66d50519f800200649b0519f8002002a0018003c142717ecafc0018006,0x201d191f800100aed905adfb54164829b0519f800600a0d9051df8002,0x23bf],L [0x0],L [0x66d50519f800200649b0519f8002002a0018003c1427186cafc0018006,0x201d191f800100aed905adfb54164829b0519f800600a0d9051df8002,0x23bf],L [0x66d50519f800200649b0519f8002002a0018003c13e717ecb0c0018006,0x201d191f800100aed905adfb54164829b0519f800600a0d9051df8002,0x23bf],L [0x0]]) (L [0x0])) (B [0xac8c00080041e9000040020003] 42 (B [0x372a69540008002072a000200100018002] 47 (B [0x395e6cbcc9780070008a12000080041a72348c0010004575e1cbc0010004,0x2c544ea800100044d909521457a0af] 50 (L [0x400754a0a33f00040069360a33f00040054004000750641cc80010004,0x4d828cfc0018050727ed70591fafbf5c7eaafd49fa341001000cd560a33f,0x171f800100bebefc000805c647e000402bb93f]) (L [0xa00cd4a0a33f00040069360a33f0004005400300075f463a8c0010004,0x5f7e000402e323f0002015dc9fa6c1467e000c028393f6b82c8fd7dfa93f])) (B [0xda426aa000400109e42e2a4a54348c0020004] 50 (B [0x8668c0008004419072c945180030008bf200008004156400040020002,0xaec8b150002] 57 (L [0x737ec9040010006]) (L [0x6b82c8fd71faabf000a00cd560a33f00040075360a33f000400540030007,0x5c7e000402fb23f0002015dc9fa6c1467e000c028393f])) (P [0x41543aa97d180030008a120000800415461ce40010004] [(44,1),(50,1),(51,1),(57,1),(81,1),(87,1)] [L [0x6b82c8fd19f800400669b0519f8002002a0010003c13d717cd5040018006,0x323f0002015dc9fa6c1467e000c028393f],L [0x6b82c8fd19f800400669b0519f8002002a0010003c1417184d4f40018006,0x323f0002015dc9fa6c1467e000c028393f],L [0x0],L [0x6b82c8fd19f800400669b0519f8002002a0010003c141717cd5040018006,0x323f0002015dc9fa6c1467e000c028393f],L [0x6b82c8fd19f800400669b0519f8002002a0010003c1417184d5040018006,0x323f0002015dc9fa6c1467e000c028393f],L [0x0]]))) (L [0x0])),L [0x17c856468e8c0018004],L [0x4ebc0008004],B [0x5f211d180020008aebc0008004] 71 (B [0x41909b1d2a3a147368e001400228a3000200100012b48566400080020003,0x0] 42 (L [0x400ce09fb8bf6a82000c0190006000e731c0008004565458a80010004,0x4014609fb8bf6c82d6fdaa0b2bf6482001c028413f000200e5b20b2bf,0x32bf0002015a09fb8bf]) (L [0x0])) (B [0x3] 42 (L [0x3690a0a9355252a414600180021cb200020010001162a000200100018002,0x827e000401cb5c1647e0008019c13f717ed50400180320008001c0019cc8,0x827ee2fc0010051]) (L [0x0])),B [0x8e8c0008004518e64bc0010004] 42 (L [0x129500010008000ce51992a000400100018002]) (L [0x0]),B [] 50 (L [0x0]) (L [0x0]),B [] 47 (L [0x0]) (L [0x0])]
+private theorem th_p24_i6_p72 : checkPairCert (24) 0x1800204840800000000 35 72 hUAList c_p24_i6_p72 = true := rfl
+private def c_p24_i6_p81 : List CertTree := [L [0x1de40ac715642abc0020004],L [0x8000d0689cd15746a08d351a4234746668c00400046064c0bc0010004,0x18238001],L [0x15a41b4736646cbc0020004]]
+private theorem th_p24_i6_p81 : checkPairCert (24) 0x201800204840800000000 35 81 hUAList c_p24_i6_p81 = true := rfl
+private def c_p24_i6_p86 : List CertTree := [L [0x7790eee40010004],L [0x10ab17d66046b88d451a6a339466c8c0040004],L [0x325e64a80010004],L [0x14846000400220c8417282bc0018004]]
+private theorem th_p24_i6_p86 : checkPairCert (24) 0x4201800204840800000000 35 86 hUAList c_p24_i6_p86 = true := rfl
+private def c_p24_i6_p92 : List CertTree := [L [0x60010e6e195c6e46d28d811afa35746a28c004000420a241200010004,0x411c81c902a],L [0x6b9058a8001000439b86d71811afa35146001400235d16b64d6bc0018004,0x0],L [0x34846000400220d1419082e40018004],L [0x50ac8f451e423b947648ea80030004]]
+private theorem th_p24_i6_p92 : checkPairCert (24) 0x104201800204840800000000 35 92 hUAList c_p24_i6_p92 = true := rfl
+private def c_p24_i6_p95 : List CertTree := [L [0x2c5400080022b5f48be8f7ce6f995f6946b88c00380046e64dcbc0010004,0x1639],B [0x5646a28d211a3a34246828ce51800a0008d6c8beb17d12f905ee40028004,0xc08d711aba3] 42 (L [0x5782a0fc00100360002001d41526aa4a54000c0020003]) (L [0x0])]
+private theorem th_p24_i6_p95 : checkPairCert (24) 0x904201800204840800000000 35 95 hUAList c_p24_i6_p95 = true := rfl
+private def c_p24_i6 : List (List CertTree) := [c_p24_i6_p42,c_p24_i6_p47,c_p24_i6_p50,c_p24_i6_p57,c_p24_i6_p71,c_p24_i6_p72,c_p24_i6_p81,c_p24_i6_p86,c_p24_i6_p92,c_p24_i6_p95]
+private theorem th_p24_i6 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 35 [42,47,50,57,71,72,81,86,92,95] c_p24_i6 = true := by
+  unfold c_p24_i6
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i6_p42 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i6_p47 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i6_p50 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i6_p57 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i6_p71 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i6_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i6_p81 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i6_p86 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i6_p92 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i6_p95 ?_
+  rfl
+
+private def c_p24_i7_p47 : List CertTree := []
+private theorem th_p24_i7_p47 : checkPairCert (24) 0x840000000000 42 47 hUAList c_p24_i7_p47 = true := rfl
+private def c_p24_i7_p50 : List CertTree := [B [0xd99282a47545ea80020004] 47 (L [0x395e66bc9d78f2f000e00115d90001000834a800080045f5e00040020003,0x340010003902a0002001145911af56549aa8b150005000876c9217a0af,0xccfc000805c6e82d6fda20800300aedd0599f8002003ad1058df8002]) (L [0x1])]
+private theorem th_p24_i7_p50 : checkPairCert (24) 0x4840000000000 42 50 hUAList c_p24_i7_p50 = true := rfl
+private def c_p24_i7_p57 : List CertTree := [L [0x1417276a80010004]]
+private theorem th_p24_i7_p57 : checkPairCert (24) 0x204840000000000 42 57 hUAList c_p24_i7_p57 = true := rfl
+private def c_p24_i7_p71 : List CertTree := [L [0x115722ac80010004],B [0x9aa929500020008ace40008004] 50 (L [0x817ef4fdca0800300720010003a432000200100019daa336400080020003,0x102fde9f800200a102fc00080417482d8fc001003b]) (L [0x1]),L [0x272c80008004]]
+private theorem th_p24_i7_p71 : checkPairCert (24) 0x800204840000000000 42 71 hUAList c_p24_i7_p71 = true := rfl
+private def c_p24_i7_p72 : List CertTree := [B [0xd7209d500020008d321364254823904121b9523aa2f5458a80048004] 71 (P [0x1e543aa86950007000864a80008004758ee921d1c8ab2000800100018002,0x368eb8a90551daa] [(51,1),(57,1),(80,1),(81,1),(86,1),(87,1)] [L [0x0],L [0x400cdaa0a6bf000400c80020007887ee4f9c5fb63f6b829afc0030006,0x139f800100e8d905adfb5410006015db20a73f],L [0x400cdaa0a6bf000400c80020007887ee509c5fb63f6b829afc0030006,0x139f800100e8d905adfb5410006015db20a73f],L [0x400cdaa0a6bf000400c80020007887ee4f9c61b63f6b829afc0030006,0x139f800100e8d905adfb5410006015db20a73f],L [0x400cdaa0a6bf000400c800200078886e509c5fb6436b7a9b0c0030006,0x139f800100e8d905adfb5410006015db20a73f],L [0x0]]) (B [0x2b2a000200107a4282a3254000c0020003] 47 (B [0xa2bd0579caf0006001069c8d2a155e000c0020003] 50 (L [0x7382e0fdba0b33f557ca5053608007000cbf20000800475642ac80010004,0x6b82ccfd8dfaabf000a00cd560a6bf000400754a0a6bf000400680030007,0x637e000402fb33f00020171c1fa9414d7e000c02bb83f]) (L [0x66a50535f8002003400100039dc83690bea875500040008af200008004,0x333f00020171c1fa9414d7e000c02bb83f6b82ccfd35f8004])) (B [0x1b485c5400080020003] 50 (P [0x2fc80002001075c8eaa1564000c0020003] [(51,1),(57,1),(59,1),(65,1),(81,1),(87,1)] [L [0x0],L [0x800cd560a6bf0004007400200078182f309ce0b8bd6b7e9b040030006,0x637e000402fb9bf55829afc0018057737ed7058dfa6bf],L [0x800cd560a6bf000400740020007817af2f9cdeb8c16b869af40030006,0x637e000402fb9bf55829afc0018057737ed7058dfa6bf],L [0x800cd560a6bf0004007400200078182f2f9ce0b8c16b7e9b040030006,0x637e000402fb9bf55829afc0018057737ed7058dfa6bf],L [0x800cd560a6bf0004007400200078182f309ce0b8c16b7e9b040030006,0x637e000402fb9bf55829afc0018057737ed7058dfa6bf],L [0x0]]) (L [0x1]))),B [0x1b484d5494a91d500040008aebc0008004] 71 (B [0x282a000200115e3ab485672000c0020003] 50 (L [0x82e705adf8002007702fde5fb8c1000600e40030007396466c80010004,0xd8fc0008056817ef2fc0010051817ef2fdc9fb8c10008014205f8001]) (L [0xa31105adf800200a11105ca0b5bf000600e40020007415476a80010004,0x6c7e000402b44417282e2fdadf8004])) (B [0x3] 50 (L [0x400ee05fbcbf7182000c01c8004000e000cedc9daa3364000c0020003,0x40bf797e0008028c0bf00020105ce0b5bf]) (L [0x1])),L [0x1396400040020003518e72bc0010004]]
+private theorem th_p24_i7_p72 : checkPairCert (24) 0x1800204840000000000 42 72 hUAList c_p24_i7_p72 = true := rfl
+private def c_p24_i7_p81 : List CertTree := [L [0x5f54b8a9355252a475476a8bd5162a00200010001bab21e903cbc0018004,0x16ba2af455a8a45141a27344da89951],L [0x2ad45228a0d15754a0a9355252a475476a80048004]]
+private theorem th_p24_i7_p81 : checkPairCert (24) 0x201800204840000000000 42 81 hUAList c_p24_i7_p81 = true := rfl
+private def c_p24_i7_p86 : List CertTree := [B [0xc0a800080043bac6d58ceb2e2a4d5494a80030004] 47 (L [0x400111b9000200100018002]) (B [0x3] 57 (L [0x8002237200040020002]) (L [0x1])),B [0x9aa92950002000872c80008004] 47 (L [0xa8af000200100018002]) (B [0x3] 72 (L [0x106400010008000d7e428d6000400100018002]) (L [0x1])),B [] 47 (L [0xa0b9000200100018002]) (B [0x3] 57 (L [0xa0b9000200100018002]) (L [0x2af1c0008004]))]
+private theorem th_p24_i7_p86 : checkPairCert (24) 0x4201800204840000000000 42 86 hUAList c_p24_i7_p86 = true := rfl
+private def c_p24_i7_p92 : List CertTree := [L [0x6e54d2a98152faa505464a8bd5000b0008ef209eb13d1278e4ee40028004,0x177644ebc00100044ab88370e6e1b5c],B [0x6b8e0004002000341b8c0a97d5282a4a5476a800300046ba2d6e40010004,0x0] 72 (L [0x23c800020011ae42bdc000400100018002]) (L [0x1]),L [0x2af591e8a3c847728ec80028004],L [0xa447485e00080022b51567290c80018004]]
+private theorem th_p24_i7_p92 : checkPairCert (24) 0x104201800204840000000000 42 92 hUAList c_p24_i7_p92 = true := rfl
+private def c_p24_i7_p95 : List CertTree := [L [0x12c9058e40010004],B [0x3b5400040022b5f4dbe917d1ef9cdf6954b8a800380046e72dcbc0010004,0xdcc80008004] 92 (L [0x375c6ba200080020003]) (B [0xdd440008004] 72 (L [0x254800020011ba42bdf000400100018002]) (L [0x1])),B [0x17152b2a4d5490a91d500050008d721adcb5b236ac6d440028004] 47 (L [0xb9055df800200760004003b02f575ea2bd417a52f415e00180020003]) (L [0x1]),L [0xb05641a282e40018004]]
+private theorem th_p24_i7_p95 : checkPairCert (24) 0x904201800204840000000000 42 95 hUAList c_p24_i7_p95 = true := rfl
+private def c_p24_i7 : List (List CertTree) := [c_p24_i7_p47,c_p24_i7_p50,c_p24_i7_p57,c_p24_i7_p71,c_p24_i7_p72,c_p24_i7_p81,c_p24_i7_p86,c_p24_i7_p92,c_p24_i7_p95]
+private theorem th_p24_i7 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 42 [47,50,57,71,72,81,86,92,95] c_p24_i7 = true := by
+  unfold c_p24_i7
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i7_p47 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i7_p50 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i7_p57 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i7_p71 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i7_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i7_p81 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i7_p86 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i7_p92 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p24_i7_p95 ?_
+  rfl
+
+private def c_p24_i8 : List (List CertTree) := []
+private theorem th_p24_i8 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 47 [50,57,71,72,81,86,92,95] c_p24_i8 = true := by
+  unfold c_p24_i8
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_shift (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rfl
+
+private def c_p24_i9 : List (List CertTree) := []
+private theorem th_p24_i9 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 50 [57,71,72,81,86,92,95] c_p24_i9 = true := by
+  unfold c_p24_i9
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rfl
+
+private def c_p24_i10 : List (List CertTree) := []
+private theorem th_p24_i10 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 57 [71,72,81,86,92,95] c_p24_i10 = true := rfl
+
+private def c_p24_i11 : List (List CertTree) := []
+private theorem th_p24_i11 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 71 [72,81,86,92,95] c_p24_i11 = true := rfl
+
+private def c_p24_i12 : List (List CertTree) := []
+private theorem th_p24_i12 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 72 [81,86,92,95] c_p24_i12 = true := rfl
+
+private def c_p24_i13 : List (List CertTree) := []
+private theorem th_p24_i13 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 81 [86,92,95] c_p24_i13 = true := rfl
+
+private def c_p24_i14 : List (List CertTree) := []
+private theorem th_p24_i14 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 86 [92,95] c_p24_i14 = true := rfl
+
+private def c_p24_i15 : List (List CertTree) := []
+private theorem th_p24_i15 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 92 [95] c_p24_i15 = true := rfl
+
+private def c_p24_i16 : List (List CertTree) := []
+private theorem th_p24_i16 : checkHp0Cert (24) 0x904201800204840844008824 hUAList 95 [] c_p24_i16 = true := rfl
+
+theorem verify_hs_p24 : ∃ c, checkForSCert (24) c = true := by
+  refine ⟨[c_p24_i0,c_p24_i1,c_p24_i2,c_p24_i3,c_p24_i4,c_p24_i5,c_p24_i6,c_p24_i7,c_p24_i8,c_p24_i9,c_p24_i10,c_p24_i11,c_p24_i12,c_p24_i13,c_p24_i14,c_p24_i15,c_p24_i16], ?_⟩
+  have hgxMask : Nat.land maskU (shiftMask maskUA (-(24))) = 0x904201800204840844008824 := rfl
+  have hA : (Nat.land 0x904201800204840844008824 maskA == 0) = false := rfl
+  have hgx : bitsOfFast 0x904201800204840844008824 = [2,5,11,15,26,30,35,42,47,50,57,71,72,81,86,92,95] := rfl
+  simp only [checkForSCert, hgxMask, hA, Bool.false_eq_true, ↓reduceIte, hgx]
+  refine checkForSCertLoop_cons th_p24_i0 ?_
+  refine checkForSCertLoop_cons th_p24_i1 ?_
+  refine checkForSCertLoop_cons th_p24_i2 ?_
+  refine checkForSCertLoop_cons th_p24_i3 ?_
+  refine checkForSCertLoop_cons th_p24_i4 ?_
+  refine checkForSCertLoop_cons th_p24_i5 ?_
+  refine checkForSCertLoop_cons th_p24_i6 ?_
+  refine checkForSCertLoop_cons th_p24_i7 ?_
+  refine checkForSCertLoop_cons th_p24_i8 ?_
+  refine checkForSCertLoop_cons th_p24_i9 ?_
+  refine checkForSCertLoop_cons th_p24_i10 ?_
+  refine checkForSCertLoop_cons th_p24_i11 ?_
+  refine checkForSCertLoop_cons th_p24_i12 ?_
+  refine checkForSCertLoop_cons th_p24_i13 ?_
+  refine checkForSCertLoop_cons th_p24_i14 ?_
+  refine checkForSCertLoop_cons th_p24_i15 ?_
+  refine checkForSCertLoop_cons th_p24_i16 ?_
+  rfl
+
+private def c_p33_i0_p24 : List CertTree := [L [0x12c3040609c10d0215040014002000336220a2c0010004]]
+private theorem th_p33_i0_p24 : checkPairCert (33) 0x1224804 2 24 hUAList c_p33_i0_p24 = true := rfl
+private def c_p33_i0_p26 : List CertTree := [L [0x58540008004]]
+private theorem th_p33_i0_p26 : checkPairCert (33) 0x5224804 2 26 hUAList c_p33_i0_p26 = true := rfl
+private def c_p33_i0_p32 : List CertTree := [L [0x22600008004]]
+private theorem th_p33_i0_p32 : checkPairCert (33) 0x105224804 2 32 hUAList c_p33_i0_p32 = true := rfl
+private def c_p33_i0_p39 : List CertTree := []
+private theorem th_p33_i0_p39 : checkPairCert (33) 0x8105224804 2 39 hUAList c_p33_i0_p39 = true := rfl
+private def c_p33_i0_p44 : List CertTree := [L [0x128c25154a220a680020004],L [0x104d07180e2a1c440020004],L [0x191a1d303a540018004]]
+private theorem th_p33_i0_p44 : checkPairCert (33) 0x108105224804 2 44 hUAList c_p33_i0_p44 = true := rfl
+private def c_p33_i0_p47 : List CertTree := [L [0x4d309a540010004],L [0x239a0b3016540018004],L [0x4e57962f1e5e3abcd811982270434080040004413482540010004]]
+private theorem th_p33_i0_p47 : checkPairCert (33) 0x908105224804 2 47 hUAList c_p33_i0_p47 = true := rfl
+private def c_p33_i0_p54 : List CertTree := [B [0x682d8cc117822c0434080028004483422b00010004] 14 (L [0x898000200100010e82111c00080020003]) (B [0x3] 24 (L [0x8898000200100018002]) (L [0x0])),L [0x8f2c1e1c3c2c0018004]]
+private theorem th_p33_i0_p54 : checkPairCert (33) 0x40908105224804 2 54 hUAList c_p33_i0_p54 = true := rfl
+private def c_p33_i0_p59 : List CertTree := [L [0x140a87270e401c600020004],L [0x114e000c0021cbb20763ced1c1210236046608681000800089a540008004,0x44c00010008000d35b268b],L [0xea71d303a540018004]]
+private theorem th_p33_i0_p59 : checkPairCert (33) 0x840908105224804 2 59 hUAList c_p33_i0_p59 = true := rfl
+private def c_p33_i0_p72 : List CertTree := [L [0x302f6040c0682db05ac0b3016540038004],L [0xacd958c2b0e15762abc5560aa015342a440048004],L [0x9ad935026984d2a9a4479d8f2f1e1c3c2c0048004]]
+private theorem th_p33_i0_p72 : checkPairCert (33) 0x1000840908105224804 2 72 hUAList c_p33_i0_p72 = true := rfl
+private def c_p33_i0_p74 : List CertTree := [L [0xbe697ca87360e4e1c600028004],B [0x8000ce650f4a51048e090811b023304340800400045c34b8540010004,0x4538001] 14 (L [0x6528456088e000600100010e8200020011407208e000400100018002]) (B [] 54 (L [0x60010001242f2704226000180040006000971b2e184894000c0020003,0x800edf20aec1477e000c0192ec1477e00080138004000e3a8140c1782,0xb6fc00080487c82d0fd760a3bf]) (L [0x113000040020003])),L [0xe980002001140d28151d6c3a9c0020004],L [0x406000080044d3440540010004],L [0x2c6c58bcb13961a2c3058540030004],L [0x1dc83b5e7660c9b1915321c642c0038004]]
+private theorem th_p33_i0_p74 : checkPairCert (33) 0x5000840908105224804 2 74 hUAList c_p33_i0_p74 = true := rfl
+private def c_p33_i0_p77 : List CertTree := [L [0xd69dacc35956b220aec0028004],B [0x1e9aae09441250247048408d811982150400240022f9a5f2a23200018004,0xe6680010008be9c0008004] 74 (B [0x10003] 11 (L [0x1a30340800100045f1600040020002]) (B [0x41280008004] 14 (L [0x580874c0e82000600117db2e0e111c000c0020002]) (L [0xbf280008004569aa134ee6964d1d9a35280030004]))) (L [0x45b089800040011226994d3b04000c0020003]),L [0x2b36564eac55588ab0e561634600038004],L [0x80c00010008a0d9413a81a207640540028004]]
+private theorem th_p33_i0_p77 : checkPairCert (33) 0x25000840908105224804 2 77 hUAList c_p33_i0_p77 = true := rfl
+private def c_p33_i0_p84 : List CertTree := [L [0x32a83d506aa2e025604a20928123824204660800500046934d2540010004,0x39a87608b0100030008000c38880010008000da6534bb6958d2600020004,0x1],B [0x390400080022bac00020010caa250247048408cc100050008ae2c0008004,0x1d82] 77 (L [0x1018000200100012bcd5034a054825103b000a00100018002]) (B [] 74 (L [0x8260000800400049b50b2a162f2c0400100022bca4d2a00080020003]) (B [0x80d0001000858080008004207600040020003] 14 (B [0x2ba7000200100018002] 24 (L [0x2098000200100019b02203000080020003]) (L [0x1])) (B [0x572a00040020003] 17 (L [0xaebcbcc1782202200100020003]) (B [] 24 (L [0xd979b022030000c0020003]) (L [0x1]))))),B [0x8408ec11c823304001000213ac0002001140c281527764e680020004] 14 (B [0x18002] 17 (L [0x1b36272200080020003]) (L [0x1])) (B [0x3] 17 (L [0x1b36272200080020003]) (L [0x1])),L [0x5226a43b48309044be5179a2f2a5e2c0040004]]
+private theorem th_p33_i0_p84 : checkPairCert (33) 0x1025000840908105224804 2 84 hUAList c_p33_i0_p84 = true := rfl
+private def c_p33_i0_p86 : List CertTree := [L [0x1d0c3a1505900aec0020004],L [0x1b93b71a6e3016d80020004],L [0x27ac41587ab08d66004a20908119821504003400235986b2a1d200018004,0x7360e4e0008002000369ac9158e6b1b56],L [0x5f2a34600010004],L [0x1d6c3a9c74c0003000890090811c823604660800280045c2a3b200010004,0x0],L [0x9a6934a96482c4e58600028004],L [0x60010001a45636ac8408ec11c823304001800225184a225f200018004,0x5ed8bd39795],L [0xca4193b326c64bcc93991a323064540040004]]
+private theorem th_p33_i0_p86 : checkPairCert (33) 0x5025000840908105224804 2 86 hUAList c_p33_i0_p86 = true := rfl
+private def c_p33_i0 : List (List CertTree) := [c_p33_i0_p24,c_p33_i0_p26,c_p33_i0_p32,c_p33_i0_p39,c_p33_i0_p44,c_p33_i0_p47,c_p33_i0_p54,c_p33_i0_p59,c_p33_i0_p72,c_p33_i0_p74,c_p33_i0_p77,c_p33_i0_p84,c_p33_i0_p86]
+private theorem th_p33_i0 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 2 [11,14,17,21,24,26,32,39,44,47,54,59,72,74,77,84,86] c_p33_i0 = true := by
+  unfold c_p33_i0
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p24 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p26 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p32 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p39 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p44 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p47 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p54 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p59 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p74 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p77 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p84 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i0_p86 ?_
+  rfl
+
+private def c_p33_i1_p24 : List CertTree := [B [0x78580010008466080580020008044400080043b3034600010004] 14 (L [0x8002021c00040020002]) (L [0x1]),B [0x462c0008004] 14 (B [] 21 (L [0x1]) (L [0x1391201600080020003])) (L [0x1])]
+private theorem th_p33_i1_p24 : checkPairCert (33) 0x1224800 11 24 hUAList c_p33_i1_p24 = true := rfl
+private def c_p33_i1_p26 : List CertTree := []
+private theorem th_p33_i1_p26 : checkPairCert (33) 0x5224800 11 26 hUAList c_p33_i1_p26 = true := rfl
+private def c_p33_i1_p32 : List CertTree := [L [0x4a3094540010004],L [0x13340462c7858003000822540008004],L [0x322a34600010004],L [0x2f303a540010004]]
+private theorem th_p33_i1_p32 : checkPairCert (33) 0x105224800 11 32 hUAList c_p33_i1_p32 = true := rfl
+private def c_p33_i1_p39 : List CertTree := [B [0x23a73b4e1c9d34580040008a2440008004] 14 (L [0x109000010008000814a810e000400100018002]) (L [0xa8a0022a00080020003]),L [0x2469cc85978b1e1600100020003424022540010004],B [0x642c0008004] 14 (B [0xea0000200100018002] 17 (L [0x363446608c5800300086c440008004]) (L [0x66688cc118b00060010cc700010008402c0008004])) (B [] 17 (L [0x2f3000040020e91000200100018002233000040021b1a231600080020003]) (L [0x1364000040020003])),L [0x240380008004332240540010004]]
+private theorem th_p33_i1_p39 : checkPairCert (33) 0x8105224800 11 39 hUAList c_p33_i1_p39 = true := rfl
+private def c_p33_i1_p47 : List CertTree := [L [0x210b39166c2ccc5938b1e162a2c0038004],L [0x722cd85998b27163c2c0028004],L [0x36164e2c0018004000684bce5799af235e3abc7858006000822540008004,0x192f],L [0x412a34600010004],L [0x1da7203040540018004]]
+private theorem th_p33_i1_p47 : checkPairCert (33) 0x908105224800 11 47 hUAList c_p33_i1_p47 = true := rfl
+private def c_p33_i1_p54 : List CertTree := [L [0x1817b0206030c0440020004],L [0x3396c46d9045990b1e1600140020003515ea2800010004],L [0x485e34600010004],L [0x212f423084440018004]]
+private theorem th_p33_i1_p54 : checkPairCert (33) 0x40908105224800 11 54 hUAList c_p33_i1_p54 = true := rfl
+private def c_p33_i1_p59 : List CertTree := [L [0x60011205a10b39166c2c8c58f0b000c0010001ab36564e22540018004,0xacbd58c08a0],L [0x4d2a34600010004],L [0x4a303ad80010004],L [0x476c8ebd1d3a398472a8e440030004]]
+private theorem th_p33_i1_p59 : checkPairCert (33) 0x840908105224800 11 59 hUAList c_p33_i1_p59 = true := rfl
+private def c_p33_i1_p72 : List CertTree := [B [0x12a417c847166c2c0020004155e2a800010004] 24 (B [0x1d98000200100018002] 54 (L [0x13b6000200117db2698000400100018002]) (L [0x1])) (L [0x0]),B [0x25482f90a02cd8580040008ae680008004] 14 (L [0x4001000123c8561ca239087208e3b1c7238cc70f0e001200100018002,0x8c58001000800095c8900b]) (B [0x471600040020eaf1d2200080020003] 21 (L [0x15cc13a01d2a000c0020003]) (L [0x23a800008004])),B [0xd85800100083cbc0008004] 24 (L [0x11e4000040021d8b000200100018002]) (L [0x0]),B [0x3616000400228af514046d80018004] 24 (L [0x40011d8b000200100018002]) (L [0x0]),B [0x34d404e680010004] 24 (L [0x400126b6000200100018002]) (L [0x0]),L [0x4c9b192f324064680020004],L [0x1416c8254cd7999a332266380030004]]
+private theorem th_p33_i1_p72 : checkPairCert (33) 0x1000840908105224800 11 72 hUAList c_p33_i1_p72 = true := rfl
+private def c_p33_i1_p74 : List CertTree := [L [0xe8bdd103a18742ae8440028004],L [0x2e365c2a34600018004],L [0x566cacbd593ab18562aac440030004],L [0x8e9d1d017b62f305e540028004]]
+private theorem th_p33_i1_p74 : checkPairCert (33) 0x5000840908105224800 11 74 hUAList c_p33_i1_p74 = true := rfl
+private def c_p33_i1_p77 : List CertTree := [L [0x1ddb3b98772a05200020004],L [0x745e0ad80010004],L [0x39d87360e4e1c800020004],L [0x2f951a9034600018004],B [0x200110a69dcd4116000c0020eb600020010da699cd5016902c0020004,0x3a9c0008004391600040020eaf] 14 (B [0x1d9000040022bcd511c942c00180041d3400040020002] 74 (B [0x3] 17 (L [0x15888001000846548c58ea0000600100018002]) (B [] 21 (L [0x4e00040038ea00002001158aa395322a46540020004271600040020003,0xb50541f8002]) (L [0x3]))) (L [0x170c2e112016000c0020003])) (L [0x2e181d2a00080020003]),L [0xacd9593ab18562aac440028004],L [0x128d17b62f305e540020004],L [0x8f211dda398326c64bcc939920323464540048004]]
+private theorem th_p33_i1_p77 : checkPairCert (33) 0x25000840908105224800 11 77 hUAList c_p33_i1_p77 = true := rfl
+private def c_p33_i1_p84 : List CertTree := [L [0x16b90d6d855d80030008d69dacd3598155e2a800028004],B [0x209a412000100043ba84f51705ab8b5016902c0030004605ec0440010004,0x108580010008c0d800080044116642c0010004] 14 (L [0xc0688ca918b000600100018002]) (L [0x156a80004002101a0002001181db0276030000c0020003]),B [0x3ba8842d045800300085e9c00080040006a335450289a2f905e600028004,0x516c5eec0010004] 21 (L [0x9795000200100018002]) (L [0x2a3280008004]),L [0x999100020010001a6c84d6c66bccd399a0333466380038004],L [0x4d87000100089521297a527369a6cecd901b1a36306c440048004]]
+private theorem th_p33_i1_p84 : checkPairCert (33) 0x1025000840908105224800 11 84 hUAList c_p33_i1_p84 = true := rfl
+private def c_p33_i1_p86 : List CertTree := [L [0x744ee861d0a874a0e901cec0030004],L [0x17d011bb236c469c0020004],L [0xa1354242818329464d8c939920323464540048004]]
+private theorem th_p33_i1_p86 : checkPairCert (33) 0x5025000840908105224800 11 86 hUAList c_p33_i1_p86 = true := rfl
+private def c_p33_i1 : List (List CertTree) := [c_p33_i1_p24,c_p33_i1_p26,c_p33_i1_p32,c_p33_i1_p39,c_p33_i1_p47,c_p33_i1_p54,c_p33_i1_p59,c_p33_i1_p72,c_p33_i1_p74,c_p33_i1_p77,c_p33_i1_p84,c_p33_i1_p86]
+private theorem th_p33_i1 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 11 [14,17,21,24,26,32,39,44,47,54,59,72,74,77,84,86] c_p33_i1 = true := by
+  unfold c_p33_i1
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i1_p24 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i1_p26 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i1_p32 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i1_p39 ?_
+  rw [checkHp0Cert_skip_shift (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i1_p47 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i1_p54 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i1_p59 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i1_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i1_p74 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i1_p77 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i1_p84 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i1_p86 ?_
+  rfl
+
+private def c_p33_i2_p24 : List CertTree := [L [0x246380008004]]
+private theorem th_p33_i2_p24 : checkPairCert (33) 0x1224000 14 24 hUAList c_p33_i2_p24 = true := rfl
+private def c_p33_i2_p26 : List CertTree := [L [0x8e540008004],L [0x58540008004]]
+private theorem th_p33_i2_p26 : checkPairCert (33) 0x5224000 14 26 hUAList c_p33_i2_p26 = true := rfl
+private def c_p33_i2_p32 : List CertTree := [L [0x269a4d309a540018004],L [0x94600008004],L [0x322a3a600010004]]
+private theorem th_p33_i2_p32 : checkPairCert (33) 0x105224000 14 32 hUAList c_p33_i2_p32 = true := rfl
+private def c_p33_i2_p39 : List CertTree := [L [0x51300a680010004],L [0x6c600008004],L [0x233446600010004]]
+private theorem th_p33_i2_p39 : checkPairCert (33) 0x8105224000 14 39 hUAList c_p33_i2_p39 = true := rfl
+private def c_p33_i2_p44 : List CertTree := [L [0x5630ac540010004],L [0x16600008004],L [0x7238d87198e271c3c380028004],L [0x6938d181a2a34440020004],L [0x3b4e76600010004]]
+private theorem th_p33_i2_p44 : checkPairCert (33) 0x108105224000 14 44 hUAList c_p33_i2_p44 = true := rfl
+private def c_p33_i2_p54 : List CertTree := [B [0x566c34d934700030008c0800008004] 24 (B [0x80c00010008000cb1b13ac1158946104c1d98000c00100018002] 39 (L [0x8e9c00080041e1c00040022898000200100018002]) (L [0x1])) (L [0x0]),L [0x1504e2a800010004],B [0x82380008004484090680010004] 17 (L [0x84440008004236c00040020e91000200100018002]) (L [0x9d8e271c00080020003]),B [0x84800008004] 24 (B [0x18002] 39 (L [0x7d82f9040010006333000040020003]) (L [0x1])) (L [0x0])]
+private theorem th_p33_i2_p54 : checkPairCert (33) 0x40908105224000 14 54 hUAList c_p33_i2_p54 = true := rfl
+private def c_p33_i2_p59 : List CertTree := [L [0x5a70b4016600018004],L [0xa05469b0d271a3034440028004],L [0x135b26a04d2a3a600020004],L [0x252c4a3040d80018004],L [0x8ed91d3a3a047308e540028004]]
+private theorem th_p33_i2_p59 : checkPairCert (33) 0x840908105224000 14 59 hUAList c_p33_i2_p59 = true := rfl
+private def c_p33_i2_p72 : List CertTree := [L [0x3a9a7530ea540018004],L [0x5758ae600010004],L [0x13bb27584e680018004],L [0x6cecd961b1a36306c440028004]]
+private theorem th_p33_i2_p72 : checkPairCert (33) 0x1000840908105224000 14 72 hUAList c_p33_i2_p72 = true := rfl
+private def c_p33_i2_p74 : List CertTree := [L [0xeed9dd3bb9a7730ee540028004],L [0x3a3674400aec0018004],L [0xb4e166000100046e3416d80010004],L [0xbe5469b0d271a3034440028004],B [0x200110a51cca3394ae39447280e411c001c0022e205c34b8540018004,0x361c00040020ea7] 17 (L [0x5622000400211ca236c00080020e91000200100018002]) (L [0x52251d8e271c000c0020003]),L [0x2b36564eac800018004],L [0x26b64d4e9a68b1d96202c3058540038004],L [0x23a0327664d8c93991a323064540038004]]
+private theorem th_p33_i2_p74 : checkPairCert (33) 0x5000840908105224000 14 74 hUAList c_p33_i2_p74 = true := rfl
+private def c_p33_i2_p77 : List CertTree := [L [0x1ddb3b98772a0b200020004],L [0x6b4e22d80010004],L [0x5f6c3a600010004569a8534ce6ab8e511c00140022f9a5f2a3b200018004,0x0],B [0x8438e470002000840d80008004511c90380010004] 17 (B [0x20010001ae1157226c448c700040008ac44cc8a50e471c00100020002,0x1027] 21 (L [0x4e0004003901a0002001140aa0953b2a58540020004271c00040020003,0xb5054df8002]) (L [0x3])) (L [0x1713ae18202a000c0020003]),L [0x16272c3000080020003503458540010004],L [0x9460c9b1927323464540028004]]
+private theorem th_p33_i2_p77 : checkPairCert (33) 0x25000840908105224000 14 77 hUAList c_p33_i2_p77 = true := rfl
+private def c_p33_i2_p84 : List CertTree := [B [0x62a800008004] 24 (B [0x11cc250e000400100018002] 26 (B [0x240e000200100018002] 44 (B [0x1b18000200100018002] 54 (L [0x1]) (L [0x34c15f7e830400180062794b8b00010004155800040020003])) (B [] 54 (L [0xd2fd7e0a0c10006001972413b64d1c000c0022818000200100018002]) (L [0x1]))) (B [0x3] 39 (B [0x1d8e000200100018002] 44 (B [0x1b0e000200100018002] 54 (L [0x1]) (L [0x34c15f7e830400180061a94d2b00010004155800040020003])) (B [] 54 (L [0xd2fd7e0a0c100060019a5d8d364d1c000c0022818000200100018002]) (L [0x1]))) (B [0x3] 44 (B [0x1b0e000200100018002] 54 (L [0x1]) (L [0x5f7e830400180065ca877506a534ac48584eb00030004155800040020003,0x34c1])) (B [] 54 (L [0x60019a65244a2794b8d8edb0d364d1c001c0022818000200100018002,0xd2fd7e0a0c1]) (L [0x1]))))) (B [0x3] 26 (B [0x1207238e000400100018002] 44 (L [0x40010aac000200100018002]) (L [0x2dcd80008004])) (B [0x3] 39 (B [0x11d39d8e000400100018002] 44 (L [0x40010aac000200100018002]) (L [0x2dcd80008004])) (B [0x471c00040020003] 44 (L [0x40010aac000200100018002]) (L [0x2dcd80008004])))),B [0x634440008004] 21 (B [0x17caab150004001000134ac000200100018002] 24 (B [0xd200002001128c2395000400100018002] 39 (L [0x40010d27000200100018002]) (L [0x2d2ec0008004])) (B [0x34800008004472a00040020003] 39 (L [0x40010d27000200100018002]) (L [0x2d2ec0008004]))) (B [0x3] 24 (B [0x69000010008ac611cc250e000600100018002] 39 (L [0x40010d27000200100018002]) (L [0x2d2ec0008004])) (B [] 74 (B [0x391c003800200036958acd9593ab20561c001400234ca000200100018002,0x26d432a859517252bca519491290a520ca3b946d28ce513ca] 59 (L [0xa0e70519f8002008ee705a20a33f0006008c0030007237634ec0010004,0x68829efd19f800400c0a0fc000805f7382d10565fa33f000801597df8001,0x39c1]) (L [0xbf050519f800200ad0505660a33f0006008c0020007501c8e380010004,0x8282b3053dfa33f0008018141f8001])) (B [0x561c00040020003] 32 (L [0x60400004002000300048e9d1c70d36000600100010d20000200100018002]) (B [] 39 (L [0x40010d27000200100018002]) (B [] 59 (L [0x327658ed207000c0008000da5623b6471c000c00234bb000200100018002,0x7382d10519f800300460010003a6d44aa8aeed45da13b417672ecd9d99bb,0x39c168829efd19f800400c0befc000805073828cfc0010047]) (L [0x1])))))),B [0xc0800008004] 21 (B [0x12b15000200100018002] 24 (L [0xa395000200100018002]) (L [0x1472a00040020003])) (B [0x3] 24 (B [0x2398000200100018002] 26 (B [0x18002] 44 (B [0x18002] 54 (L [0x1]) (L [0x373f6d7e9f0400180065c584eb00010004235800040020003])) (B [] 54 (L [0x37416d8200080032e36276c00080022118000200100018002]) (L [0x1]))) (B [0x3] 39 (B [0x18002] 44 (B [0x18002] 54 (L [0x1]) (L [0x373f6d7e9f040018006411c00040020003])) (B [] 54 (L [0x37416d8200080032154000200100018002]) (L [0x1]))) (B [0x3] 44 (B [0x18002] 54 (L [0x1]) (L [0xdcfdb5fa7c10006001972a1dd448584eb00020004235800040020003])) (B [] 54 (L [0xdd05b608002000c91289e52e363b6c00100022118000200100018002]) (L [0x1]))))) (B [] 74 (L [0x301a56a8ad2159b2b27000a00100018002]) (B [0x3] 26 (B [0x18002] 44 (L [0x91ac000200100018002]) (L [0x2c0d80008004])) (B [0x47a800040020003] 39 (B [0x18002] 44 (B [0x18002] 54 (L [0x1]) (L [0xdcfdb5fa7c1000600192961cac00040010001a08e235800080020003])) (B [] 54 (L [0xdd05b608002000c94d8e5b00020008000d81b2127000400100018002]) (L [0x1]))) (B [0x3] 44 (L [0x91ac000200100018002]) (L [0x2c0d80008004])))))),B [] 21 (B [0x80018002] 24 (B [0x128aa395000400100018002] 26 (B [0x481c00040020002] 72 (L [0x1]) (L [0x140d00010008000ccd0198e2734000c0020003])) (B [] 72 (L [0xb2400010008000d7242815000400100018002]) (L [0x1]))) (B [0x8e380008004274000040020003] 26 (L [0x8002273400040020002]) (L [0x2b9200008004]))) (B [0x3] 24 (B [0x2398000200100012e20000200100018002] 26 (B [0x481c00040020002] 72 (L [0x1]) (L [0x140d00010008000c00119ca273400080020003])) (B [] 72 (L [0x59200008004000600097242818000400100018002]) (L [0x1]))) (B [0x471c00040020003] 26 (B [0x481c00040020002] 72 (B [] 32 (L [0x3340000400200030004b8d8e4d13a0000600100018002]) (L [0x1])) (L [0xe4d000100089438cd600020008000971b19a02734000c0020003])) (B [] 72 (L [0x95200008004000472389d600020008000c0012e48000200100018002]) (B [] 32 (L [0x668000080040006000971b13a0000400100018002]) (L [0x1]))))),B [] 21 (L [0x80022c2a00040020002]) (B [0xaf340008004] 24 (B [0x23984a1c00080020002] 74 (L [0x1]) (L [0x1b3b2c3000080020003])) (B [] 74 (L [0x1627000200100012bca000200100018002]) (L [0x1]))),B [0xa2800008004] 21 (B [0x11915000200100018002] 24 (L [0x8002]) (B [] 74 (L [0x2395000200100018002]) (L [0x1]))) (B [0xa3340008004] 24 (B [0x18002] 26 (B [0x18002] 44 (B [0x18002] 54 (L [0x1]) (L [0x3e3f5f7ebd040018006425882b00010004325800040020003])) (B [] 54 (L [0x3e415f8200080032136416c00080021998000200100018002]) (L [0x1]))) (B [0x3] 39 (B [0x18002] 44 (B [0x18002] 54 (L [0x1]) (L [0x3e3f5f7ebd040018006501c00040020003])) (B [] 54 (L [0x3e415f82000800319a7000200100018002]) (L [0x1]))) (B [0x3] 44 (B [0x18002] 54 (L [0x1]) (L [0xf8fd7dfaf4100060019216212c415876b00020004325800040020003])) (B [] 54 (L [0xf9057e08002000c90d909b20b63b6c00100021998000200100018002]) (L [0x1]))))) (B [] 74 (L [0x289a47a88f211db23a7000a00100018002]) (B [0x3] 26 (B [0x18002] 44 (L [0x992c000200100018002]) (L [0x2a2d80008004])) (B [0x3] 39 (B [0x18002] 44 (B [0x18002] 54 (L [0x1]) (L [0xf8fd7dfaf41000600192961cac00040010001a80e325800080020003])) (B [] 54 (L [0xf9057e08002000c94d8e5b00020008000d45b19a7000400100018002]) (L [0x1]))) (B [0x3] 44 (L [0x992c000200100018002]) (L [0x2a2d80008004])))))),L [0x9991000200111c70001000866800008004],B [0x336406c440010004] 24 (B [0x18002] 26 (L [0x4d939b1a000400100018002]) (L [0x29b200008004])) (B [0x3] 26 (L [0x53539b1a000400100018002]) (L [0x29b200008004])),B [0x76800008004] 21 (L [0x9dac3b2a00080020002]) (L [0x291340008004])]
+private theorem th_p33_i2_p84 : checkPairCert (33) 0x1025000840908105224000 14 84 hUAList c_p33_i2_p84 = true := rfl
+private def c_p33_i2_p86 : List CertTree := [L [0x743023200010004],L [0x36ac65589eb11d620ac3d597c7000a0008353400080046b2a34600010004,0x35c81a6c349c00180040006d35922b1cd6],L [0x95512a6a5364a587720ed39da03b3076440048004]]
+private theorem th_p33_i2_p86 : checkPairCert (33) 0x5025000840908105224000 14 86 hUAList c_p33_i2_p86 = true := rfl
+private def c_p33_i2 : List (List CertTree) := [c_p33_i2_p24,c_p33_i2_p26,c_p33_i2_p32,c_p33_i2_p39,c_p33_i2_p44,c_p33_i2_p54,c_p33_i2_p59,c_p33_i2_p72,c_p33_i2_p74,c_p33_i2_p77,c_p33_i2_p84,c_p33_i2_p86]
+private theorem th_p33_i2 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 14 [17,21,24,26,32,39,44,47,54,59,72,74,77,84,86] c_p33_i2 = true := by
+  unfold c_p33_i2
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i2_p24 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i2_p26 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i2_p32 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i2_p39 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i2_p44 ?_
+  rw [checkHp0Cert_skip_shift (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i2_p54 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i2_p59 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i2_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i2_p74 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i2_p77 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i2_p84 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i2_p86 ?_
+  rfl
+
+private def c_p33_i3_p24 : List CertTree := []
+private theorem th_p33_i3_p24 : checkPairCert (33) 0x1220000 17 24 hUAList c_p33_i3_p24 = true := rfl
+private def c_p33_i3_p26 : List CertTree := [L [0x4a3004540010004]]
+private theorem th_p33_i3_p26 : checkPairCert (33) 0x5220000 17 26 hUAList c_p33_i3_p26 = true := rfl
+private def c_p33_i3_p32 : List CertTree := [L [0xa0600008004],L [0xa600008004],L [0x1798233446540018004]]
+private theorem th_p33_i3_p32 : checkPairCert (33) 0x105220000 17 32 hUAList c_p33_i3_p32 = true := rfl
+private def c_p33_i3_p39 : List CertTree := [L [0x216440008004504e8e9d0538ea74d228444cc88d1115221c440050004],L [0x25e9cb088002000846680008004]]
+private theorem th_p33_i3_p39 : checkPairCert (33) 0x8105220000 17 39 hUAList c_p33_i3_p39 = true := rfl
+private def c_p33_i3_p44 : List CertTree := [L [0x2e275c40b8600018004],L [0x281a0e401c600018004],L [0x1da73b4076600018004]]
+private theorem th_p33_i3_p44 : checkPairCert (33) 0x108105220000 17 44 hUAList c_p33_i3_p44 = true := rfl
+private def c_p33_i3_p47 : List CertTree := [L [0x5f3004540010004],L [0x2c5ea245288a41142227644e489b1133224e447888e9115221c440070004,0x0],L [0x235e8444ec89c9136226644b0893911e223a440050004],L [0xd271a3034540018004],L [0x80c0001000882680008004]]
+private theorem th_p33_i3_p47 : checkPairCert (33) 0x908105220000 17 47 hUAList c_p33_i3_p47 = true := rfl
+private def c_p33_i3_p54 : List CertTree := [L [0x9db63322000800200031e583c680010004],B [0x1d91332258440018004483440b00010004] 24 (L [0x8002203000040020002]) (L [0x0])]
+private theorem th_p33_i3_p54 : checkPairCert (33) 0x40908105220000 17 54 hUAList c_p33_i3_p54 = true := rfl
+private def c_p33_i3_p59 : List CertTree := [L [0xd69c0008004],L [0x5622a245208a39142227244d8899911a222a4400600040e5e1c9c0010004,0x9c880010008000c79dab91],L [0x3a9c0008004],B [0xbdda391422266440020004] 54 (L [0x135b26a7000400100018002]) (L [0x26af203000080020003]),L [0x4a3046d80010004],L [0x162f2c4e58600018004]]
+private theorem th_p33_i3_p59 : checkPairCert (33) 0x840908105220000 17 59 hUAList c_p33_i3_p59 = true := rfl
+private def c_p33_i3_p72 : List CertTree := [L [0x1d5002bb056c0ab00020004],L [0x6076c0bd8100d361a5834600030004],L [0xb8d87978f2c1e403c680028004],L [0x2bac5740ae600018004]]
+private theorem th_p33_i3_p72 : checkPairCert (33) 0x1000840908105220000 17 72 hUAList c_p33_i3_p72 = true := rfl
+private def c_p33_i3_p74 : List CertTree := [L [0x1dcc3b95056c0a9c0020004],L [0x5722ac45448a41142227244d88999115220034002371a0e6c1c9c0018004,0x239127220008002000323943d286a53011],L [0x1d6c3a9c0010004],B [0x813800100087329448a39142226c44cc880060008b8680008004] 24 (L [0x5d82acfc00100270008001d05600010008000971793912030000c0020003,0x1a9f80010090f0fd760ab3f00060105e1fb8c16a7eacfc002003b]) (L [0x0]),L [0x690451c8a11139226c44cc880060008589c0008004503458d80010004,0x0],L [0x26b64d345e600018004]]
+private theorem th_p33_i3_p74 : checkPairCert (33) 0x5000840908105220000 17 74 hUAList c_p33_i3_p74 = true := rfl
+private def c_p33_i3_p77 : List CertTree := [L [0x5bb0b6c169c0018004],B [0x5622a245288a391422266440048004207600040022f9a5f2a41200018004,0x17e5000100087734b26ab91] 24 (L [0x236c00040020003000491352088002000800088139018000400100018002]) (L [0x0]),L [0x2e205c3046d80018004],L [0x1410281a2f905e600020004]]
+private theorem th_p33_i3_p77 : checkPairCert (33) 0x25000840908105220000 17 77 hUAList c_p33_i3_p77 = true := rfl
+private def c_p33_i3_p84 : List CertTree := [L [0x5c22ac45448a51148228e4508899910012001075380010008d2b00008004,0x13b22000400200031d40000400234ca6976000800220d4],B [0x17dd800100088351288a41147228444ec8800600084eb00008004] 24 (B [0x2691000200100018002] 32 (L [0x2fb6274000080020003]) (L [0x1])) (B [0x3] 32 (L [0x2fb6274000080020003]) (L [0x1])),B [0x42228244ec89991001000115e517a7000400115ddaba057345f200020004,0x57580004002000351229445208a391] 24 (L [0x80022f3000040020002]) (L [0x2af340008004]),L [0x139947320e5d9ca7394072680030004]]
+private theorem th_p33_i3_p84 : checkPairCert (33) 0x1025000840908105220000 17 84 hUAList c_p33_i3_p84 = true := rfl
+private def c_p33_i3_p86 : List CertTree := [L [0x6e4edc600010004],L [0x36ac5f589eb11d620acc045448a1113322003000235986b2a3b200018004,0x6b4e3ad800100040006d35922b1cd6],L [0x5920b1b162f2c4058600028004],L [0x26ca3b9076d8ed79da73b4076600038004]]
+private theorem th_p33_i3_p86 : checkPairCert (33) 0x5025000840908105220000 17 86 hUAList c_p33_i3_p86 = true := rfl
+private def c_p33_i3 : List (List CertTree) := [c_p33_i3_p24,c_p33_i3_p26,c_p33_i3_p32,c_p33_i3_p39,c_p33_i3_p44,c_p33_i3_p47,c_p33_i3_p54,c_p33_i3_p59,c_p33_i3_p72,c_p33_i3_p74,c_p33_i3_p77,c_p33_i3_p84,c_p33_i3_p86]
+private theorem th_p33_i3 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 17 [21,24,26,32,39,44,47,54,59,72,74,77,84,86] c_p33_i3 = true := by
+  unfold c_p33_i3
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p24 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p26 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p32 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p39 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p44 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p47 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p54 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p59 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p74 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p77 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p84 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i3_p86 ?_
+  rfl
+
+private def c_p33_i4_p24 : List CertTree := []
+private theorem th_p33_i4_p24 : checkPairCert (33) 0x1200000 21 24 hUAList c_p33_i4_p24 = true := rfl
+private def c_p33_i4_p26 : List CertTree := []
+private theorem th_p33_i4_p26 : checkPairCert (33) 0x5200000 21 26 hUAList c_p33_i4_p26 = true := rfl
+private def c_p33_i4_p32 : List CertTree := [L [0x48341c600010004]]
+private theorem th_p33_i4_p32 : checkPairCert (33) 0x105200000 21 32 hUAList c_p33_i4_p32 = true := rfl
+private def c_p33_i4_p39 : List CertTree := []
+private theorem th_p33_i4_p39 : checkPairCert (33) 0x8105200000 21 39 hUAList c_p33_i4_p39 = true := rfl
+private def c_p33_i4_p44 : List CertTree := [L [0x23cb170aab15502a94551caa095392a465414a800a0008c0800008004],B [0x7254c8a9195000600102d0000100083cb140aa515472a82540028004] 24 (L [0xae6839387150b3000100020003]) (L [0x0]),L [0x1a4034600010004],L [0x9c95322a46540018004]]
+private theorem th_p33_i4_p44 : checkPairCert (33) 0x108105200000 21 44 hUAList c_p33_i4_p44 = true := rfl
+private def c_p33_i4_p47 : List CertTree := [L [0x200114579daf275e34bd34aa515412a001c0022ba057341c9c0018004,0x8895],B [0x1daf275e82540018004484090680010004] 24 (L [0x80021d3000040020002]) (L [0x0]),B [0x1daf275e82540018004474e8e800010004] 24 (B [0x1615000200100018002] 26 (L [0x4234000400211951e3400080020003]) (L [0x1])) (L [0x0])]
+private theorem th_p33_i4_p47 : checkPairCert (33) 0x908105200000 21 47 hUAList c_p33_i4_p47 = true := rfl
+private def c_p33_i4_p59 : List CertTree := [L [0x6058229c0010004],L [0xaeb15d00d2f1a4e34600028004],L [0x2030000400228af5158409c0018004],L [0x275e4eb00010004],L [0x42405e600010004]]
+private theorem th_p33_i4_p59 : checkPairCert (33) 0x840908105200000 21 59 hUAList c_p33_i4_p59 = true := rfl
+private def c_p33_i4_p72 : List CertTree := [L [0x18178f3b1e583c800020004],L [0x2bac275e4e680018004]]
+private theorem th_p33_i4_p72 : checkPairCert (33) 0x1000840908105200000 21 72 hUAList c_p33_i4_p72 = true := rfl
+private def c_p33_i4_p74 : List CertTree := [L [0x59800020011d5d85a700040011d57baac7540ea680020004],L [0x181d90272030000c002302f6058c0680018004],L [0x145628a051345e600020004]]
+private theorem th_p33_i4_p74 : checkPairCert (33) 0x5000840908105200000 21 74 hUAList c_p33_i4_p74 = true := rfl
+private def c_p33_i4_p77 : List CertTree := [B [0xf4d6b2abe5558a80040008ea800008004] 24 (B [0x23950002001000180020e3000040020002] 26 (L [0x40010727000200100018002]) (L [0x240600008004755e00040020003])) (L [0x0]),B [0x479a41357caab151e2a3a540030004695ed2800010004] 24 (B [0x2518000200100018002] 39 (L [0x40010d27000200100018002]) (L [0x2d2ec0008004])) (L [0x0]),B [0xac540008004] 24 (B [0x128aa395000400100018002] 26 (B [0x482a00040020002] 72 (B [0x3] 32 (L [0x28a000020010c8a93af000400100018002]) (B [] 47 (L [0x425e00040022095000200100018002]) (L [0x1]))) (L [0x57340004002162f2c2a00080020003])) (B [] 72 (L [0x15e6a0ca3294a321424214833905f20b241d95001400100018002]) (B [0x3] 32 (L [0x28a000020010c8a93af000400100018002]) (B [] 47 (L [0x425e00040022095000200100018002]) (L [0x1]))))) (L [0x0]),B [] 24 (B [0x4a2a8e5400100042c5e00040020002] 74 (L [0x1]) (L [0x2bbb5740ae68be417952c3000180020003])) (L [0x0])]
+private theorem th_p33_i4_p77 : checkPairCert (33) 0x25000840908105200000 21 77 hUAList c_p33_i4_p77 = true := rfl
+private def c_p33_i4_p84 : List CertTree := [L [0x15794ae9c00100040006af355dd99c8335e66800028004],L [0xa8ca394e00080020003519aa2ece641caf395872800030004]]
+private theorem th_p33_i4_p84 : checkPairCert (33) 0x1025000840908105200000 21 84 hUAList c_p33_i4_p84 = true := rfl
+private def c_p33_i4_p86 : List CertTree := [L [0x6e5edc9db900f4a1e763cb00030004],L [0xd2eda57b4ac694047280028004],L [0x5860000800460945920b1380030008c13581db02f6040c0680028004],L [0x28cd3b947720ed79dac3b4e76800038004],L [0x4aa89521290214d427684bd0962127423484600050004]]
+private theorem th_p33_i4_p86 : checkPairCert (33) 0x5025000840908105200000 21 86 hUAList c_p33_i4_p86 = true := rfl
+private def c_p33_i4 : List (List CertTree) := [c_p33_i4_p24,c_p33_i4_p26,c_p33_i4_p32,c_p33_i4_p39,c_p33_i4_p44,c_p33_i4_p47,c_p33_i4_p59,c_p33_i4_p72,c_p33_i4_p74,c_p33_i4_p77,c_p33_i4_p84,c_p33_i4_p86]
+private theorem th_p33_i4 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 21 [24,26,32,39,44,47,54,59,72,74,77,84,86] c_p33_i4 = true := by
+  unfold c_p33_i4
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i4_p24 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i4_p26 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i4_p32 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i4_p39 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i4_p44 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i4_p47 ?_
+  rw [checkHp0Cert_skip_shift (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i4_p59 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i4_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i4_p74 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i4_p77 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i4_p84 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i4_p86 ?_
+  rfl
+
+private def c_p33_i5_p26 : List CertTree := []
+private theorem th_p33_i5_p26 : checkPairCert (33) 0x5000000 24 26 hUAList c_p33_i5_p26 = true := rfl
+private def c_p33_i5_p32 : List CertTree := []
+private theorem th_p33_i5_p32 : checkPairCert (33) 0x105000000 24 32 hUAList c_p33_i5_p32 = true := rfl
+private def c_p33_i5_p39 : List CertTree := [L [0x142403c680010004]]
+private theorem th_p33_i5_p39 : checkPairCert (33) 0x8105000000 24 39 hUAList c_p33_i5_p39 = true := rfl
+private def c_p33_i5_p44 : List CertTree := [L [0x22a800008004],L [0xa3a747403c680018004]]
+private theorem th_p33_i5_p44 : checkPairCert (33) 0x108105000000 24 44 hUAList c_p33_i5_p44 = true := rfl
+private def c_p33_i5_p47 : List CertTree := [L [0x51d7a12f335e46bcb0c000500083c680008004]]
+private theorem th_p33_i5_p47 : checkPairCert (33) 0x908105000000 24 47 hUAList c_p33_i5_p47 = true := rfl
+private def c_p33_i5_p54 : List CertTree := [L [0x28ed909b19b641307660bcc1618000e0010001a8af51403c680018004],L [0x264d8ecc19982f3000100020003485e4eb00010004]]
+private theorem th_p33_i5_p54 : checkPairCert (33) 0x40908105000000 24 54 hUAList c_p33_i5_p54 = true := rfl
+private def c_p33_i5_p59 : List CertTree := [L [0x4bdda518203034600020004],B [0x3630000400217bb4a3000080020003155e2a800010004] 39 (L [0x8002]) (L [0x2beb00008004]),B [0xd8c000100085eec0008004] 39 (L [0x40010ea7000200100018002]) (L [0x2aeb00008004]),B [0x3630000400217bb00020010001ab36565eac800018004] 39 (L [0x8002]) (B [] 44 (L [0x846ed4560002000866b000080044130000400223bb000200100018002,0x637e0010020c3c17782c6fc00180337782c6fc00100320008001d0960001,0x1c9f8001008f0f05e1fbbc1]) (L [0x1])),B [0x6c600008004] 39 (L [0x91a7000200100018002]) (L [0x2a2b00008004]),B [0x336765e60001000400069ad80008004] 47 (L [0x19af00020010001a6af417600080020003]) (L [0x1]),B [] 39 (L [0x2649c0008004]) (L [0x284b00008004])]
+private theorem th_p33_i5_p59 : checkPairCert (33) 0x840908105000000 24 59 hUAList c_p33_i5_p59 = true := rfl
+private def c_p33_i5_p72 : List CertTree := []
+private theorem th_p33_i5_p72 : checkPairCert (33) 0x1000840908105000000 24 72 hUAList c_p33_i5_p72 = true := rfl
+private def c_p33_i5_p74 : List CertTree := [B [0x17ca56308e60001800420943d280010004] 26 (L [0x40010727000200100018002]) (B [0x755e00040020003] 39 (L [0x80020e4e00040020002]) (L [0x1])),B [0xbe52b184730000c0020003155e2a800010004] 26 (L [0x8002]) (B [0x3] 39 (L [0x8002]) (B [] 59 (L [0xd2ec000800400060009b9dafca000400100018002]) (L [0x1]))),B [0x11cc00010008c0bc0008004] 26 (L [0x4001241a000200100018002]) (B [0x3] 39 (B [0x1d98000200100018002] 59 (L [0x1]) (L [0xf905a1facc100060018001302c234e00080020003])) (B [] 59 (L [0x6001920c0001000800088db00010008000c001303b000200100018002,0xf8fda20acc1]) (L [0x1]))),B [0x11cc00010008b8bc0008004] 26 (L [0x4be4241a000400100018002]) (B [0x3] 32 (L [0x9d600010008000c0011798000200100018002]) (B [0x3] 44 (L [0x93ac000200100018002]) (L [0x2b8d80008004]))),B [0x11cc0001000858bc0008004] 26 (L [0x8002]) (B [0x3] 39 (L [0x80022c4e00040020002]) (L [0x2aeec0008004])),B [0xa2bc0008004] 26 (L [0x200080018002]) (B [0x3] 39 (B [0x18002] 59 (L [0x1]) (L [0x43bf8682eefda61343f000a001800128ac324e00080020003])) (B [] 59 (L [0x7782d2f9a210005000c64d800080040006000945da14a000400100018002,0x21e0c33f]) (L [0x1]))),B [0x666800008004] 26 (L [0x200080018002]) (B [0x3] 39 (B [0x18002] 59 (L [0x1]) (L [0xf0fdddfb4c100060018001212c334e00080020003])) (B [] 59 (L [0xf105de08002000c66d800080040006000941da0ca000400100018002]) (L [0x1])))]
+private theorem th_p33_i5_p74 : checkPairCert (33) 0x5000840908105000000 24 74 hUAList c_p33_i5_p74 = true := rfl
+private def c_p33_i5_p77 : List CertTree := [L [0x11176229c0010004],L [0x169763a9c0010004],B [0x20011466a14d3b9a6734b26ab184a308e60004000427904eec0010004,0x9135066994d00060010001afca] 32 (L [0xbdb17982740000c0020003]) (L [0x1])]
+private theorem th_p33_i5_p77 : checkPairCert (33) 0x25000840908105000000 24 77 hUAList c_p33_i5_p77 = true := rfl
+private def c_p33_i5_p84 : List CertTree := [L [0xabcd5794aeed5d39b4836586c800038004]]
+private theorem th_p33_i5_p84 : checkPairCert (33) 0x1025000840908105000000 24 84 hUAList c_p33_i5_p84 = true := rfl
+private def c_p33_i5_p86 : List CertTree := [L [0x2eb2869b00020008eaedd563aa71a9034bc0028004],B [0xd826b0272f945f200020004] 26 (B [0x3] 54 (L [0xeefdb1facc10006001971b2436476c66d800200042f6c00040020003]) (L [0x1])) (L [0x12f6c00040020003]),L [0x3358669c00100040006b92971b00020008000d72419cd335e66800020004,0x1]]
+private theorem th_p33_i5_p86 : checkPairCert (33) 0x5025000840908105000000 24 86 hUAList c_p33_i5_p86 = true := rfl
+private def c_p33_i5 : List (List CertTree) := [c_p33_i5_p26,c_p33_i5_p32,c_p33_i5_p39,c_p33_i5_p44,c_p33_i5_p47,c_p33_i5_p54,c_p33_i5_p59,c_p33_i5_p72,c_p33_i5_p74,c_p33_i5_p77,c_p33_i5_p84,c_p33_i5_p86]
+private theorem th_p33_i5 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 24 [26,32,39,44,47,54,59,72,74,77,84,86] c_p33_i5 = true := by
+  unfold c_p33_i5
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i5_p26 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i5_p32 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i5_p39 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i5_p44 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i5_p47 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i5_p54 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i5_p59 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i5_p72 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i5_p74 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i5_p77 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i5_p84 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i5_p86 ?_
+  rfl
+
+private def c_p33_i6_p84 : List CertTree := [L [0x2c12981b17ac0006001144d281a4a3482680020004604e5f200010004],L [0x4cd000010008b920cd600020008b8d971399cd339466bc0028004],L [0xab48395e00080022b365658729c0018004],L [0x5090000100089b210a52136425e849c0028004]]
+private theorem th_p33_i6_p84 : checkPairCert (33) 0x1025000840908104000000 26 84 hUAList c_p33_i6_p84 = true := rfl
+private def c_p33_i6_p86 : List CertTree := [L [0x744e3b200010004],L [0x37366e5edcb00018004],L [0x2fc85f6cbeb00018004],L [0x509a832906420b64158829c0030004]]
+private theorem th_p33_i6_p86 : checkPairCert (33) 0x5025000840908104000000 26 86 hUAList c_p33_i6_p86 = true := rfl
+private def c_p33_i6 : List (List CertTree) := [c_p33_i6_p84,c_p33_i6_p86]
+private theorem th_p33_i6 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 26 [32,39,44,47,54,59,72,74,77,84,86] c_p33_i6 = true := by
+  unfold c_p33_i6
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_shift (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i6_p84 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i6_p86 ?_
+  rfl
+
+private def c_p33_i7_p84 : List CertTree := [B [0x8ad5142a23d43ba86550bea3020514000200023bb61e763cbc0018004,0x255457408480cd00004] 39 (L [0x8002]) (B [0x3] 44 (L [0x8002]) (L [0x2ef200008004])),L [0x50a88f518102ba051409480ed0000800084ebc00080046e6c4eec0010004,0xa120334000080022b54],L [0x6994000400228546040ae8159028a04a408480cd00008000858d80008004,0x276800008004],L [0x2848000080045f760004002285447a8a281290000400086cbc0008004],B [0x285447a894800018004] 39 (L [0x8002]) (L [0x272bc00080045c6c00040020003])]
+private theorem th_p33_i7_p84 : checkPairCert (33) 0x1025000840908100000000 32 84 hUAList c_p33_i7_p84 = true := rfl
+private def c_p33_i7_p86 : List CertTree := [L [0x47200008004],L [0x48ac7358dab19562facc0815d028a04240668000580042c9058d80010004,0x162f00020010001b4d6],L [0xee69dc83b5e769c0020004]]
+private theorem th_p33_i7_p86 : checkPairCert (33) 0x5025000840908100000000 32 86 hUAList c_p33_i7_p86 = true := rfl
+private def c_p33_i7 : List (List CertTree) := [c_p33_i7_p84,c_p33_i7_p86]
+private theorem th_p33_i7 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 32 [39,44,47,54,59,72,74,77,84,86] c_p33_i7 = true := by
+  unfold c_p33_i7
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i7_p84 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i7_p86 ?_
+  rfl
+
+private def c_p33_i8_p84 : List CertTree := [L [0x4001142a20d45c4eae9d593a6a74a4e8e9c0040004000666bc0008004,0x4cdb00010008000da6534bb]]
+private theorem th_p33_i8_p84 : checkPairCert (33) 0x1025000840908000000000 39 84 hUAList c_p33_i8_p84 = true := rfl
+private def c_p33_i8_p86 : List CertTree := [L [0x6d35942b255641ac7758e6b1b56604ebe9c0048004339a66bc0010004,0x337666d80010004],L [0xb9290a6a136425e84b00028004]]
+private theorem th_p33_i8_p86 : checkPairCert (33) 0x5025000840908000000000 39 86 hUAList c_p33_i8_p86 = true := rfl
+private def c_p33_i8 : List (List CertTree) := [c_p33_i8_p84,c_p33_i8_p86]
+private theorem th_p33_i8 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 39 [44,47,54,59,72,74,77,84,86] c_p33_i8 = true := by
+  unfold c_p33_i8
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_shift (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i8_p84 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i8_p86 ?_
+  rfl
+
+private def c_p33_i9_p84 : List CertTree := [B [0xad511ea2e2c485800100020003339066bc0010004] 54 (B [0x252c000200100018002] 59 (L [0x3c416e7ebf040018006337600040020003]) (L [0x1])) (L [0x1337600040020003]),L [0xb5c836766cbc0018004],B [0x15aa0001000883200008004] 54 (B [0x18002] 59 (L [0x43417c7edb040018006417600040020003]) (L [0x1])) (L [0x1417600040020003]),B [] 54 (B [0x18002] 59 (L [0x3ebf7c7edd040018006427600040020003]) (L [0x1])) (L [0x1427600040020003])]
+private theorem th_p33_i9_p84 : checkPairCert (33) 0x1025000840900000000000 44 84 hUAList c_p33_i9_p84 = true := rfl
+private def c_p33_i9_p86 : List CertTree := [L [0xbe517c82f765ed80020004],L [0x8ed80008004]]
+private theorem th_p33_i9_p86 : checkPairCert (33) 0x5025000840900000000000 44 86 hUAList c_p33_i9_p86 = true := rfl
+private def c_p33_i9 : List (List CertTree) := [c_p33_i9_p84,c_p33_i9_p86]
+private theorem th_p33_i9 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 44 [47,54,59,72,74,77,84,86] c_p33_i9 = true := by
+  unfold c_p33_i9
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_shift (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i9_p84 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i9_p86 ?_
+  rfl
+
+private def c_p33_i10_p84 : List CertTree := [L [0x1425e00040022b54605e94bc0018004],B [0x56a894bc0010004] 54 (L [0x14da8bed945b23b6000800100018002]) (B [0x3] 59 (L [0x8002]) (L [0x2d7200008004])),L [0x15fa88f51817a8af4a5e84bc0030004]]
+private theorem th_p33_i10_p84 : checkPairCert (33) 0x1025000840800000000000 47 84 hUAList c_p33_i10_p84 = true := rfl
+private def c_p33_i10_p86 : List CertTree := [L [0x65200008004],L [0xb4d657ac9b5922b20d6605ea2bd0978008000877200008004],L [0x254d4a9094d80018004]]
+private theorem th_p33_i10_p86 : checkPairCert (33) 0x5025000840800000000000 47 86 hUAList c_p33_i10_p86 = true := rfl
+private def c_p33_i10 : List (List CertTree) := [c_p33_i10_p84,c_p33_i10_p86]
+private theorem th_p33_i10 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 47 [54,59,72,74,77,84,86] c_p33_i10 = true := by
+  unfold c_p33_i10
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  rw [checkHp0Cert_skip_A (by rfl) (by rfl)]
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i10_p84 ?_
+  refine checkHp0Cert_cons (by rfl) (by rfl) th_p33_i10_p86 ?_
+  rfl
+
+private def c_p33_i11 : List (List CertTree) := [[L [0x20010001a8544aa8915181b2e36566c9ad91db0008000885340008004,0xb4ca]],[L [0x399473200010004],L [0x169aca1592ab24565f6c8ed80030004429a85200010004]]]
+private theorem th_p33_i11 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 54 [59,72,74,77,84,86] c_p33_i11 = true := rfl
+
+private def c_p33_i12 : List (List CertTree) := [[L [0x2ef200008004],B [0xaeec0008004] 74 (L [0x737e000c0280004000ea32800080040006acec0008004699400040020003,0x10d060a0be3f737e00100303ebf0002017e0a0b9bf0004015a1a0c141]) (L [0x1])],[L [0xb4d65faca35942b26d64aacaeec0038004479a8f200010004]]]
+private theorem th_p33_i12 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 59 [72,74,77,84,86] c_p33_i12 = true := rfl
+
+private def c_p33_i13 : List (List CertTree) := [[],[]]
+private theorem th_p33_i13 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 72 [74,77,84,86] c_p33_i13 = true := rfl
+
+private def c_p33_i14 : List (List CertTree) := [[],[]]
+private theorem th_p33_i14 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 74 [77,84,86] c_p33_i14 = true := rfl
+
+private def c_p33_i15 : List (List CertTree) := [[],[]]
+private theorem th_p33_i15 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 77 [84,86] c_p33_i15 = true := rfl
+
+private def c_p33_i16 : List (List CertTree) := [[]]
+private theorem th_p33_i16 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 84 [86] c_p33_i16 = true := rfl
+
+private def c_p33_i17 : List (List CertTree) := []
+private theorem th_p33_i17 : checkHp0Cert (33) 0x5025000840908105224804 hUAList 86 [] c_p33_i17 = true := rfl
+
+theorem verify_hs_p33 : ∃ c, checkForSCert (33) c = true := by
+  refine ⟨[c_p33_i0,c_p33_i1,c_p33_i2,c_p33_i3,c_p33_i4,c_p33_i5,c_p33_i6,c_p33_i7,c_p33_i8,c_p33_i9,c_p33_i10,c_p33_i11,c_p33_i12,c_p33_i13,c_p33_i14,c_p33_i15,c_p33_i16,c_p33_i17], ?_⟩
+  have hgxMask : Nat.land maskU (shiftMask maskUA (-(33))) = 0x5025000840908105224804 := rfl
+  have hA : (Nat.land 0x5025000840908105224804 maskA == 0) = false := rfl
+  have hgx : bitsOfFast 0x5025000840908105224804 = [2,11,14,17,21,24,26,32,39,44,47,54,59,72,74,77,84,86] := rfl
+  simp only [checkForSCert, hgxMask, hA, Bool.false_eq_true, ↓reduceIte, hgx]
+  refine checkForSCertLoop_cons th_p33_i0 ?_
+  refine checkForSCertLoop_cons th_p33_i1 ?_
+  refine checkForSCertLoop_cons th_p33_i2 ?_
+  refine checkForSCertLoop_cons th_p33_i3 ?_
+  refine checkForSCertLoop_cons th_p33_i4 ?_
+  refine checkForSCertLoop_cons th_p33_i5 ?_
+  refine checkForSCertLoop_cons th_p33_i6 ?_
+  refine checkForSCertLoop_cons th_p33_i7 ?_
+  refine checkForSCertLoop_cons th_p33_i8 ?_
+  refine checkForSCertLoop_cons th_p33_i9 ?_
+  refine checkForSCertLoop_cons th_p33_i10 ?_
+  refine checkForSCertLoop_cons th_p33_i11 ?_
+  refine checkForSCertLoop_cons th_p33_i12 ?_
+  refine checkForSCertLoop_cons th_p33_i13 ?_
+  refine checkForSCertLoop_cons th_p33_i14 ?_
+  refine checkForSCertLoop_cons th_p33_i15 ?_
+  refine checkForSCertLoop_cons th_p33_i16 ?_
+  refine checkForSCertLoop_cons th_p33_i17 ?_
+  rfl
+
+private def c_p116_i0 : List (List CertTree) := []
+private theorem th_p116_i0 : checkHp0Cert (116) 0x1 hUAList 0 [] c_p116_i0 = true := rfl
+
+theorem verify_hs_p116 : ∃ c, checkForSCert (116) c = true := by
+  refine ⟨[c_p116_i0], ?_⟩
+  have hgxMask : Nat.land maskU (shiftMask maskUA (-(116))) = 0x1 := rfl
+  have hA : (Nat.land 0x1 maskA == 0) = false := rfl
+  have hgx : bitsOfFast 0x1 = [0] := rfl
+  simp only [checkForSCert, hgxMask, hA, Bool.false_eq_true, ↓reduceIte, hgx]
+  refine checkForSCertLoop_cons th_p116_i0 ?_
+  rfl
+
+end Gk05

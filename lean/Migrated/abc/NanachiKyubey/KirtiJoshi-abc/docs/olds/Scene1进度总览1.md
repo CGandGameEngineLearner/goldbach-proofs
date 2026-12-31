@@ -221,10 +221,10 @@ fixed tensor orbit 与跨来源 collation、concrete Voss carrier 与论文处�
 `LEAN_NUM_THREADS=14`、Lean worker `-j1`，不以导入 `Prologue/Obligations`、Scene2 或 Act2
 补齐当前缺失来源。最终验收完成后暂停，不开始 Scene2。
 
-[contracts]: ../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/ProducerContracts.lean
-[perfectoid]: ../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaCanonicalPerfectoidBridgeSource.lean
-[h1]: ../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaLocalH1LogSource.lean
-[hull]: ../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaLocalH1LogTensorHullBridge.lean
-[collation]: ../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaLocalH1LogOrdinaryCollationBridge.lean
-[integral]: ../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaTorsionPilotIntegralClasses.lean
-[tensor]: ../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaTorsionPilotIntegralTensor.lean
+[contracts]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/ProducerContracts.lean
+[perfectoid]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaCanonicalPerfectoidBridgeSource.lean
+[h1]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaLocalH1LogSource.lean
+[hull]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaLocalH1LogTensorHullBridge.lean
+[collation]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaLocalH1LogOrdinaryCollationBridge.lean
+[integral]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaTorsionPilotIntegralClasses.lean
+[tensor]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaTorsionPilotIntegralTensor.lean

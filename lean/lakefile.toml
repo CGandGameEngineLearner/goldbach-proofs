@@ -47,3 +47,33 @@ relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
 pp.unicode.fun = true
 maxHeartbeats = 4000000
+
+# Delta. Keep the platform mathlib, Lean and GRH configuration.
+
+[[lean_lib]]
+name = "DeltaGln_s3_L0"
+srcDir = "Migrated/constantterm/gln"
+roots = []
+globs = ["GaussianModel.Corollaries.+", "GaussianModel.FiniteCovers.+", "GaussianModel.FormsAsCovers.+", "GaussianModel.Foundations.+", "GaussianModel.LanglandsGroup.+", "GaussianModel.MaassForms.+", "GaussianModel.QuaternionForms.+", "GaussianModel.RankTwo.+", "GaussianModel.SteinbergRankThree.+"]
+leanOptions = [{name = "autoImplicit", value = false}, {name = "linter.all", value = false}]
+
+[[lean_lib]]
+name = "DeltaGln_s8_L0"
+srcDir = "Migrated/constantterm/gln"
+roots = []
+globs = ["AutomorphicForms.GeneralLinear.Background.+", "AutomorphicForms.GeneralLinear.EisensteinSums.+", "AutomorphicForms.GeneralLinear.EveryPlace.+", "AutomorphicForms.GeneralLinear.Proofs.+", "AutomorphicForms.GeneralLinear.SelbergClass.+"]
+leanOptions = [{name = "autoImplicit", value = false}, {name = "linter.unusedSectionVars", value = false}, {name = "maxSynthPendingDepth", value = 3}]
+
+[[lean_lib]]
+name = "DeltaGln_s7_L1"
+srcDir = "Migrated/constantterm/gln"
+roots = []
+globs = ["AutomorphicForms.GeneralLinear.Assembly.+", "AutomorphicForms.GeneralLinear.NumberFields.+"]
+leanOptions = [{name = "autoImplicit", value = false}, {name = "linter.all", value = false}, {name = "maxSynthPendingDepth", value = 3}]
+
+[[lean_lib]]
+name = "DeltaGln_s7_one"
+srcDir = "Migrated/constantterm/gln"
+roots = []
+globs = ["GaussianModel.Signature"]
+leanOptions = [{name = "autoImplicit", value = false}, {name = "linter.all", value = false}, {name = "maxSynthPendingDepth", value = 3}]

@@ -67,7 +67,7 @@ $T_\ell$ 必须来自冻结的规则，允许的最优代价须用下界控制�
 
 ## 三　主题一　继续形式化 Joshi ATS，交付正向和红队共用的对象
 
-工作目录是 `lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc`。从现有 `ArithmeticTeichmullerSpaces`、LANA 局部模块和实际论文继续开发。Prologue、Act1Scene1 的旧阶段顺序不作为排队条件。下面各组可以先在相同输入的局部版本上开发，再组合。原工程登记的 `build_adelicThetaLink`、`build_thetaLiftLog`、`build_packetCollationHull`、`build_volumeTransfer` 各有命名的构造债务。构造工作可以越过阶段，交付时仍须列明实际提供的字段或尚待供应的数学假设。[源码][ats] · [四个构造义务][obligations] · [实际生产者的类型][contracts]
+原工程已归档，复现时请使用下方固定版本的源码。从归档的 `ArithmeticTeichmullerSpaces`、LANA 局部模块和实际论文继续开发。Prologue、Act1Scene1 的旧阶段顺序不作为排队条件。下面各组可以先在相同输入的局部版本上开发，再组合。原工程登记的 `build_adelicThetaLink`、`build_thetaLiftLog`、`build_packetCollationHull`、`build_volumeTransfer` 各有命名的构造债务。构造工作可以越过阶段，交付时仍须列明实际提供的字段或尚待供应的数学假设。[源码][ats] · [四个构造义务][obligations] · [实际生产者的类型][contracts]
 
 全系列的覆盖顺序按用处排。ATS I 与算术全纯结构负责基点、untilt 和标记。II 负责 Θ 值，II½ 负责各处算术结构与乘积公式。III 的 §3–9 负责初始数据、允许映射、两种区域和体积。IV 负责从同一数据到高度、导子和根基的比较。每个模块可以交出原文的正面实现、原文命题的反例或显式前提下的修订版本。三种交付要给出各自原文位置及类型。已有符号反例的原式直接复用，修订式另起名字。[ATS I][ji] · [II][jii] · [II½][jhalf] · [III v4][jiii] · [IV][jiv] · [3.12 审计，固定版本][audit]
 
@@ -386,12 +386,12 @@ E02 的预算从 $d_B\rho^{-1}(1+V+L)\le d_B C_B e^L(1+V+L)$ 起算。取所述 
 [jhalf]: https://arxiv.org/abs/2305.10398
 [jiii]: https://arxiv.org/abs/2401.13508v4
 [jiv]: https://arxiv.org/abs/2403.10430
-[ats]: ../../lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc
-[obligations]: ../../lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/SORRY_LEDGER.md
-[contracts]: ../../lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/ProducerContracts.lean
-[residue]: ../../lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityShiftedDivisionResidueRationality.lean
-[logmodule]: ../../lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/LocalKummerNormalizedIntegralLog.lean
-[order]: ../../lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/LocalCompletionTensorHullOrderAudit.lean
+[ats]: https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc
+[obligations]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/SORRY_LEDGER.md
+[contracts]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/ProducerContracts.lean
+[residue]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityShiftedDivisionResidueRationality.lean
+[logmodule]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/LocalKummerNormalizedIntegralLog.lean
+[order]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/LocalCompletionTensorHullOrderAudit.lean
 [audit]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e85a55246077138b15dcc0454bedf95a8e1ae04e/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/thesis/Joshi-3.12-is-fail.tex
 [audit-jets]: https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e85a55246077138b15dcc0454bedf95a8e1ae04e/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/thesis/Joshi-3.12-is-fail.tex#L239-L248
 [jet]: https://www.movan.tech/goldbach/problems/joshi-abc/api/task?lemma=L-joshi-abc-local-theta-generation

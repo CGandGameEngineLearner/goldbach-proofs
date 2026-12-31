@@ -1,0 +1,24 @@
+{
+  "kind": "proposal",
+  "id": "T000169",
+  "source": "https://jihaoliu.org/abs/2612.0205v2/",
+  "location": "2612.0205v2，第 7、9 页设定 2.1(1),(7),(8)。全体闭位点的余有限条件与乘法群零次紧商的有限性准备。",
+  "module": "FunctionFieldDivisorFiniteness",
+  "goal": "在实际的全局函数域位点上证明每个次数界内的闭点有限、闭点无穷且次数无界。证明有限多点可以同时指定任意有符号的阶。推出有下界且次数有上界的除子只有有限多个。",
+  "dependencies": [
+    "T000157",
+    "T000154",
+    "T000158"
+  ],
+  "acceptance": "仅新增 lean/Conjectures/Liuxiv/FunctionFieldDivisorFiniteness.lean。入口 import Conjectures.Liuxiv.FunctionFieldDivisorFiniteness。按 plan.statement 的直接导入、命名空间和 16 项公开声明实现，section 自动抽象的参数按 #check @声明 核对。\n1. 对超越元 x 和 m>1 证明 x^m−x 非零。对任意闭点 v 证明实际剩余域中的 q^deg(v) 次幂恒等式，以及在 v 整的 x 满足 v(x^(q^deg(v))−x)<1。这里 q 为常数域基数。\n2. 用任一超越元控制正次数 n 的位点集。对所有 n，包括 0，证明次数等于 n 及次数不超过 n 的位点集均有限。涵盖无穷远点。\n3. 对单射的有限位点族和任意整数值，构造一个非零有理函数使对角伊代尔的实际除子在指定点取这些值。推出位点型别无限、剩余次数沿余有限滤子趋于无穷以及任意次数界以上存在位点。\n4. 对有效除子 D 证明单项贡献不超过总次数，每个系数和支集内各点次数都不超过总次数。证明次数有指定整数上界及次数为指定整数的有效除子集有限，推广到有任意固定除子作下界的情况。\n5. 单入口外部验证次数零无点、避开任意有限集仍有大次数点、同时指定 −2 和 3、零次有效除子唯一、带下界和绝对次数界的有限性及 𝔽₂(t) 的任意大次数点。\n使用锁定版本及外部单入口测试。编译和隔离可信回放均需通过。禁止修改历史文件、占位证明或新增公理。只允许 propext、Classical.choice、Quot.sound。这里的次数无界不声称每个正整数都能出现。零次除子类的有限性和伊代尔类的紧致性仍需代表元的构造。",
+  "plan": {
+    "paper_analysis": "v2 定理 1.2 要用同一目标自守表示同时匹配所有满足四项条件的良好位点。第 391 页用命题 2.4(1) 的源参数和命题 2.5 的转移获得 (25.11)，经有效分裂商和定理 1.3 构造目标表示。定理 1.3 又需定理 25.6 的出现性、命题 3.8 的 Levi 下降和 Eisenstein 组装。第 9 页对所有闭点使用带剩余次数的整数阶，并要求格的商紧。证明零次伊代尔类紧致时，需要先把固定次数范围的有效代表限制为有限个。此处用超越元的 Frobenius 差控制闭点，使用 T000158 的乘法弱逼近与 T000154 的常数判据证明无穷性。次数上界和系数下界必须同时保留。",
+    "paper_estimate": "v2 共 396 页、25 节、204 个编号条目。以主线 28143e3f 的 120 个项目模块共 36160 行、中位 277 行为参照。按条目类型及五部分的证明负担分别分档，对 2.1、1.2、1.3、25.6 单列。假设共享理论已具备，低、中、高三种情景分别约需 1430、4728、14611 个 PR，每份 180、270、400 行，约 26 万、128 万、584 万行。若曲线与局部域、约化群、表示、几何层论等七组公共理论还须补建，另计 4380、17250、67500 个 PR，合计约 105 万、593 万、3284 万行。按每份 5、15、48 人时约 2.9 万、33 万、394 万人时。分档及外部库复用率属规划假设，尤受几何 Satake 与自守理论缺口影响。依赖闭包需逐单实测。本项预计一个 Lean 文件、180–260 行、6–15 人时，包含编写、独立用例和核对。",
+    "statement": "import Conjectures.Liuxiv.FunctionFieldUnramifiedCharacter\nimport Conjectures.Liuxiv.PrincipalAdeleDiscreteness\nimport Conjectures.Liuxiv.FunctionFieldWeakApproximation\nnoncomputable section\nnamespace Liuxiv.FunctionFieldDivisorFiniteness\nopen Polynomial FunctionFieldIdeleDegree\nvariable {k F : Type*} [Field k] [Field F] [Algebra k F]\ntheorem frobenius_difference_ne_zero {x : F} (hx : Transcendental k x)\n    {m : ℕ} (hm : 1 < m) : x ^ m - x ≠ 0\nvariable [Algebra (RatFunc k) F] (h : IsGlobalFunctionField k F)\nvariable (v : GlobalFunctionFieldPlace k F)\ninclude h\ntheorem residue_pow (a : v.residueField) :\n    a ^ (Nat.card k ^ v.degree) = a\ntheorem frobenius_difference_small {x : F} (hx : x ∈ v.valSubring) :\n    v.valSubring.valuation (x ^ (Nat.card k ^ v.degree) - x) < 1\ntheorem finite_places_degree_of_transcendental {x : F} (hx : Transcendental k x)\n    (n : ℕ) (hn : 0 < n) :\n    {w : GlobalFunctionFieldPlace k F | w.degree = n}.Finite\ntheorem finite_places_degree (n : ℕ) :\n    {w : GlobalFunctionFieldPlace k F | w.degree = n}.Finite\ntheorem finite_places_le (n : ℕ) :\n    {w : GlobalFunctionFieldPlace k F | w.degree ≤ n}.Finite\nopen FunctionFieldWeakApproximation FunctionFieldIdeleTopology FunctionFieldIdeleDivisor\nopen PrincipalAdeleDiscreteness\ntheorem prescribe_order {ι : Type*} [Finite ι] (P : ι → GlobalFunctionFieldPlace k F)\n    (hp : Function.Injective P) (m : ι → ℤ) :\n    ∃ x : Fˣ, ∀ i, divisor h (diagonalUnitsEmbedding h x) (P i) = m i\ntheorem infinite_places : Infinite (GlobalFunctionFieldPlace k F)\ntheorem tendsto_degree :\n    Filter.Tendsto (fun w : GlobalFunctionFieldPlace k F => w.degree)\n      Filter.cofinite Filter.atTop\ntheorem unbounded_degree (n : ℕ) :\n    ∃ w : GlobalFunctionFieldPlace k F, n < w.degree\nvariable (D : GlobalFunctionFieldPlace k F →₀ ℤ)\nomit h [Algebra (RatFunc k) F] in\ntheorem single_bound (hD : 0 ≤ D) :\n    (v.degree : ℤ) * D v ≤ weighted D\ntheorem coeff_bound (hD : 0 ≤ D) : D v ≤ weighted D\nomit h [Algebra (RatFunc k) F] in\ntheorem degree_bound (hD : 0 ≤ D) (hv : v ∈ D.support) :\n    (v.degree : ℤ) ≤ weighted D\ntheorem finite_effective_le (N : ℤ) :\n    {E : GlobalFunctionFieldPlace k F →₀ ℤ | 0 ≤ E ∧ weighted E ≤ N}.Finite\ntheorem finite_effective_degree (N : ℤ) :\n    {E : GlobalFunctionFieldPlace k F →₀ ℤ | 0 ≤ E ∧ weighted E = N}.Finite\ntheorem finite_bounded_below (N : ℤ) :\n    {E : GlobalFunctionFieldPlace k F →₀ ℤ | D ≤ E ∧ weighted E ≤ N}.Finite\nend Liuxiv.FunctionFieldDivisorFiniteness\nend",
+    "lean_lines": 220,
+    "files": 1,
+    "modules": 14,
+    "compile_minutes": 39,
+    "replay_minutes": 36
+  }
+}

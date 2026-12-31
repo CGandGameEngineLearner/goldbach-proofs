@@ -1,0 +1,24 @@
+{
+  "kind": "proposal",
+  "id": "T000172",
+  "source": "https://jihaoliu.org/abs/2612.0205v2/",
+  "location": "v2 第 7 页设定 2.1(1)，第 9 页设定 2.1(7),(8)，乘法群的有理点商及其有限直积上的格。",
+  "module": "FunctionFieldIdeleClassLattice",
+  "goal": "证明任意整数次数的除子类只有有限多个，伊代尔类群的每个次数纤维紧。证明任意正次数类生成离散且商紧的循环子群，特别给出每个闭点的局部一致化元所定义的格。将格的构造推广到有限多个伊代尔类群的直积。",
+  "dependencies": [
+    "T000168",
+    "T000169",
+    "T000171"
+  ],
+  "acceptance": "仅新增 lean/Conjectures/Liuxiv/FunctionFieldIdeleClassLattice.lean，入口 import Conjectures.Liuxiv.FunctionFieldIdeleClassLattice。按 plan.statement 的命名空间、直接导入及 15 项公开声明实现，保留宇宙、量词及假设，按 #check @声明 核对 section 参数。\n1. principalDivisors 的载集精确为 Set.range (principalDivisor h)。对任意整数 N 给出同次数的有限代表集，证明次数为 N 的所有除子在实际主除子商中的像有限。包括负次数和空纤维。\n2. 使用全部位点的伊代尔群对实际主伊代尔取商以及 T000171 的 classDegree。证明整数次数连续，该商 Hausdorff，每个整数次数纤维紧，零次核在子空间拓扑下紧。不得假定类群有限、零次核紧、次数满射或存在一次闭点。\n3. 证明任一非零次数类的幂子群离散，对每个正次数类提供紧代表集并证明实际商空间紧。逐闭点应用于 Finsupp.single v 1 的 lift，给出格的存在性。对任意有限指标类型和每坐标一个正次数类的选择，证明各幂子群的直积离散且在伊代尔类群直积中商紧。\n范围限于乘法群及上述直积。一般非分裂中心、内形式和自守表示空间另证。",
+  "plan": {
+    "paper_analysis": "v2 第 9 页设定 2.1(8) 以离散且商紧的子群定义中心格。乘法群情形需要在实际有理点商上给出这样的格。用 T000169 的 unbounded_degree 选一个次数足够大的闭点，T000168 的 effective_translate 统一移动同次数除子，T000169 的 finite_bounded_below 给出有限代表。复用 T000150 的 lift、quotient_lift，T000142 的 integralUnits_compact，T000154 的 principalIdeles_closed 与 T000171 的 classDegree，从有限性推出次数纤维紧。最后用幂子群将整数次数约化到有限区间。已有抽象格判据未给出这些在实际有理点商上的无条件结论。",
+    "paper_estimate": "v2 共 396 页。首批抽取的 83 个已合入单文件模块共 24824 行，中位数 264 行，四分位距约为 173 至 384 行。按全篇约 200 个编号单元、每单元 1 至 4 项可审查成果、每项 250 至 600 行估算，内部推导约需 5 万至 48 万行。若按每项 8 至 40 人时，约需 1600 至 32000 人时。有限维线性代数多有现成库，群概形、几何 Langlands、Whittaker 特化、Eisenstein 族和留数表示需要的基础库很难事先计量。若另需内部推导两至三倍的基础工程，总规模约为 15 万至 192 万行。这是情景估算，无法据此推断完成比例。本项预计 9 至 18 人时，预留 280 行、1 个文件。项目依赖闭包含本项 21 个模块。计入依赖构建与环境准备，编译及可信回放各预留 28 分钟。",
+    "statement": "import Conjectures.Liuxiv.FunctionFieldRiemannInequality\nimport Conjectures.Liuxiv.FunctionFieldDivisorFiniteness\nimport Conjectures.Liuxiv.FunctionFieldIdeleClassDegree\n\nnoncomputable section\nnamespace Liuxiv.FunctionFieldIdeleClassLattice\n\nopen FunctionFieldIdeleTopology FunctionFieldIdeleDivisor FunctionFieldIdeleDegree\nopen FunctionFieldPoleGrowth FunctionFieldIdeleClassDegree FunctionFieldRiemannInequality\nopen FunctionFieldDivisorFiniteness PrincipalAdeleDiscreteness\n\nvariable {k F : Type*} [Field k] [Field F] [Algebra k F] [Algebra (RatFunc k) F]\nvariable (h : IsGlobalFunctionField k F)\n\ndef principalDivisors (h : IsGlobalFunctionField k F) : AddSubgroup (GlobalFunctionFieldPlace k F →₀ ℤ)\n\ntheorem finite_representatives (N : ℤ) :\n    ∃ S : Set (GlobalFunctionFieldPlace k F →₀ ℤ), S.Finite ∧\n      (∀ D ∈ S, weighted D = N) ∧\n      ∀ D : GlobalFunctionFieldPlace k F →₀ ℤ, weighted D = N →\n        ∃ x : Fˣ, D + principalDivisor h x ∈ S\n\ntheorem finite_divisor_classes (N : ℤ) :\n    (QuotientAddGroup.mk (s := principalDivisors h) ''\n      {D : GlobalFunctionFieldPlace k F →₀ ℤ | weighted D = N}).Finite\n\nabbrev IdeleClass := (FunctionFieldAdeleRing k F)ˣ ⧸ principalIdeles h\n\ntheorem continuous_classDegree :\n    Continuous (fun q : IdeleClass h => (classDegree h q).toAdd)\n\ntheorem class_hausdorff : T2Space (IdeleClass h)\n\ntheorem compact_fiber (N : ℤ) :\n    IsCompact {q : IdeleClass h | (classDegree h q).toAdd = N}\n\ntheorem compact_degree_zero : CompactSpace (classDegree h).ker\n\ntheorem classDegree_zpow (a : IdeleClass h) (n : ℤ) :\n    (classDegree h (a ^ n)).toAdd = n * (classDegree h a).toAdd\n\ntheorem discrete_powers (a : IdeleClass h) (ha : (classDegree h a).toAdd ≠ 0) :\n    DiscreteTopology (Subgroup.zpowers a)\n\ntheorem compact_strip (a : IdeleClass h) (ha : 0 < (classDegree h a).toAdd) :\n    ∃ C : Set (IdeleClass h), IsCompact C ∧\n      ∀ x : IdeleClass h, ∃ y ∈ C, x⁻¹ * y ∈ Subgroup.zpowers a\n\ntheorem compact_mod_powers (a : IdeleClass h) (ha : 0 < (classDegree h a).toAdd) :\n    CompactSpace (IdeleClass h ⧸ Subgroup.zpowers a)\n\ntheorem uniformizer_lattice (v : GlobalFunctionFieldPlace k F) :\n    let a : IdeleClass h := QuotientGroup.mk (lift h (Finsupp.single v 1))\n    (classDegree h a).toAdd = v.degree ∧ DiscreteTopology (Subgroup.zpowers a) ∧\n      CompactSpace (IdeleClass h ⧸ Subgroup.zpowers a)\n\ntheorem exists_lattice :\n    ∃ L : Subgroup (IdeleClass h), DiscreteTopology L ∧ CompactSpace (IdeleClass h ⧸ L)\n\ntheorem split_lattice {ι : Type*} [Finite ι] (a : ι → IdeleClass h)\n    (ha : ∀ i, 0 < (classDegree h (a i)).toAdd) :\n    let L := Subgroup.pi Set.univ (fun i => Subgroup.zpowers (a i))\n    DiscreteTopology L ∧ CompactSpace ((ι → IdeleClass h) ⧸ L)\n\nend Liuxiv.FunctionFieldIdeleClassLattice\nend",
+    "lean_lines": 280,
+    "files": 1,
+    "modules": 21,
+    "compile_minutes": 28,
+    "replay_minutes": 28
+  }
+}

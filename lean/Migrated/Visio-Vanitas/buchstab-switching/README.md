@@ -12,13 +12,13 @@
 
 v2 已在 Lean 中验完 18 个分块的全部 264 个舍入证书分片，并将有限区间与渐近区间的证明接入顶层定理。
 
-[K2 中文说明](k2/README.md) · [顶层定理](k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [论文 PDF](paper/k2/main.pdf) · [验收记录](k2/reproduction-reports/v2-2026-11-29.md)
+[K2 中文说明](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/Visio-Vanitas/buchstab-switching/k2/README.md) · [顶层定理](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/Visio-Vanitas/buchstab-switching/k2/BuchstabSwitchingK2/AllEvenOnePlusTwo.lean) · [论文 PDF](paper/k2/main.pdf) · [验收记录](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/Visio-Vanitas/buchstab-switching/k2/reproduction-reports/v2-2026-11-29.md)
 
 ## 各项目覆盖的区间
 
 | 项目 | 有限区间 | 渐近区间 |
 | --- | --- | --- |
-| [K2 · 1 + 2](k2/README.md) | 从 $4\times10^{18}$ 到 $10^{25000}$，通过 18 个精细分块和粗网格线性筛证明衔接 | 从 $10^{25000}$ 起，仅需 GRH |
+| [K2 · 1 + 2](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/Visio-Vanitas/buchstab-switching/k2/README.md) | 从 $4\times10^{18}$ 到 $10^{25000}$，通过 18 个精细分块和粗网格线性筛证明衔接 | 从 $10^{25000}$ 起，仅需 GRH |
 | [K3 · 1 + 3](k3/README.md) | 在 $[4\times10^{18},10^{600})$ 的 127 段上做 Buchstab–Richert 加权筛切换 | 从 $10^{600}$ 起，使用闭区间 $(H^*)$ 与 Selberg 平方筛 |
 | [K4 · 1 + 4](k4/README.md) | 在 $[4\times10^{18},10^{500})$ 的 58 段上使用 Brun 分块筛 | 从 $10^{500}$ 起，使用参数 $\varepsilon=1/80$ 的线性筛 |
 
@@ -32,7 +32,7 @@ K2 的 GRH 前提为 `DirichletLNonvanishingRightOfHalf`。[GRH 声明来源](ht
 
 ### K2
 
-从仓库根目录进入 K2 项目后，运行以下命令。
+K2 已归档。请在上方链接对应的历史提交中进入 buchstab-switching 目录，再运行以下命令。
 
 ```bash
 cd k2

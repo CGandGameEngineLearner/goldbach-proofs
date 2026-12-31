@@ -1,3 +1,5 @@
+[Archived Lean source / 已归档的 Lean 源码](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces)
+
 This project attempted to formalize the volume upper bound required by the LANA Project using Kirti Joshi's theory of Arithmetic Teichmüller Spaces, with the ultimate goal of completing a proof of the $abc$ conjecture. However, due to critical technical roadblocks, the project has now been suspended indefinitely.
 
 The project will not proceed further unless Kirti Joshi can provide a corrected log-volume (which is unlikely), or the cost of advanced LLMs at the level of GPT 6.2 Astra drops further (which, conversely, seems more probable).

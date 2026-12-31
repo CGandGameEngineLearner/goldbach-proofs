@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build library and encyclopedia
+      - name: Build library
         uses: leanprover/lean-action@v1
         with:
           build: "true"
@@ -22,7 +22,7 @@ jobs:
           lint: "false"
           use-mathlib-cache: "true"
           use-github-cache: "true"
-          build-args: "AnalyticNumberTheory Encyclopedia"
+          build-args: "AnalyticNumberTheory"
 
       - name: Verify zero sorry, admit, and custom axioms
         run: |
@@ -74,7 +74,7 @@ jobs:
               return "".join(out)
 
           errors = []
-          for root in ["AnalyticNumberTheory", "Encyclopedia", "AnalyticNumberTheory.lean", "Encyclopedia.lean"]:
+          for root in ["AnalyticNumberTheory", "AnalyticNumberTheory.lean"]:
               p = pathlib.Path(root)
               files = [p] if p.is_file() else sorted(p.rglob("*.lean"))
               for f in files:

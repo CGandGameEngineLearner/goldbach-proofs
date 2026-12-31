@@ -1,0 +1,73 @@
+import Conjectures.TriangleLogSaving.Lc06.Common1
+
+namespace LC06
+
+theorem q4391 : Nat.Prime 4391 := primeBy 4391 14 (factor q2 (factor q5 (factor q439 noFactors))) rfl
+theorem q4423 : Nat.Prime 4423 := primeBy 4423 3 (factor q2 (factor q3 (factor q11 (factor q67 noFactors)))) rfl
+theorem q4877 : Nat.Prime 4877 := primeBy 4877 2 (factor q2 (factor q2 (factor q23 (factor q53 noFactors)))) rfl
+theorem q4973 : Nat.Prime 4973 := primeBy 4973 2 (factor q2 (factor q2 (factor q11 (factor q113 noFactors)))) rfl
+theorem q5023 : Nat.Prime 5023 := primeBy 5023 3 (factor q2 (factor q3 (factor q3 (factor q3 (factor q3 (factor q31 noFactors)))))) rfl
+theorem q5209 : Nat.Prime 5209 := primeBy 5209 17 (factor q2 (factor q2 (factor q2 (factor q3 (factor q7 (factor q31 noFactors)))))) rfl
+theorem q5237 : Nat.Prime 5237 := primeBy 5237 3 (factor q2 (factor q2 (factor q7 (factor q11 (factor q17 noFactors))))) rfl
+theorem q5393 : Nat.Prime 5393 := primeBy 5393 3 (factor q2 (factor q2 (factor q2 (factor q2 (factor q337 noFactors))))) rfl
+theorem q5417 : Nat.Prime 5417 := primeBy 5417 3 (factor q2 (factor q2 (factor q2 (factor q677 noFactors)))) rfl
+theorem q6263 : Nat.Prime 6263 := primeBy 6263 5 (factor q2 (factor q31 (factor q101 noFactors))) rfl
+theorem q6481 : Nat.Prime 6481 := primeBy 6481 7 (factor q2 (factor q2 (factor q2 (factor q2 (factor q3 (factor q3 (factor q3 (factor q3 (factor q5 noFactors))))))))) rfl
+theorem q6563 : Nat.Prime 6563 := primeBy 6563 5 (factor q2 (factor q17 (factor q193 noFactors))) rfl
+theorem q6569 : Nat.Prime 6569 := primeBy 6569 3 (factor q2 (factor q2 (factor q2 (factor q821 noFactors)))) rfl
+theorem q6793 : Nat.Prime 6793 := primeBy 6793 10 (factor q2 (factor q2 (factor q2 (factor q3 (factor q283 noFactors))))) rfl
+theorem q7481 : Nat.Prime 7481 := primeBy 7481 6 (factor q2 (factor q2 (factor q2 (factor q5 (factor q11 (factor q17 noFactors)))))) rfl
+theorem q7867 : Nat.Prime 7867 := primeBy 7867 3 (factor q2 (factor q3 (factor q3 (factor q19 (factor q23 noFactors))))) rfl
+theorem q8053 : Nat.Prime 8053 := primeBy 8053 2 (factor q2 (factor q2 (factor q3 (factor q11 (factor q61 noFactors))))) rfl
+theorem q8161 : Nat.Prime 8161 := primeBy 8161 7 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q3 (factor q5 (factor q17 noFactors)))))))) rfl
+theorem q8539 : Nat.Prime 8539 := primeBy 8539 2 (factor q2 (factor q3 (factor q1423 noFactors))) rfl
+theorem q10321 : Nat.Prime 10321 := primeBy 10321 7 (factor q2 (factor q2 (factor q2 (factor q2 (factor q3 (factor q5 (factor q43 noFactors))))))) rfl
+theorem q10711 : Nat.Prime 10711 := primeBy 10711 3 (factor q2 (factor q3 (factor q3 (factor q5 (factor q7 (factor q17 noFactors)))))) rfl
+theorem q13001 : Nat.Prime 13001 := primeBy 13001 3 (factor q2 (factor q2 (factor q2 (factor q5 (factor q5 (factor q5 (factor q13 noFactors))))))) rfl
+theorem q13171 : Nat.Prime 13171 := primeBy 13171 11 (factor q2 (factor q3 (factor q5 (factor q439 noFactors)))) rfl
+theorem q14057 : Nat.Prime 14057 := primeBy 14057 3 (factor q2 (factor q2 (factor q2 (factor q7 (factor q251 noFactors))))) rfl
+theorem q14951 : Nat.Prime 14951 := primeBy 14951 19 (factor q2 (factor q5 (factor q5 (factor q13 (factor q23 noFactors))))) rfl
+theorem q15199 : Nat.Prime 15199 := primeBy 15199 6 (factor q2 (factor q3 (factor q17 (factor q149 noFactors)))) rfl
+theorem q15329 : Nat.Prime 15329 := primeBy 15329 3 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q479 noFactors)))))) rfl
+theorem q18233 : Nat.Prime 18233 := primeBy 18233 3 (factor q2 (factor q2 (factor q2 (factor q43 (factor q53 noFactors))))) rfl
+theorem q18679 : Nat.Prime 18679 := primeBy 18679 6 (factor q2 (factor q3 (factor q11 (factor q283 noFactors)))) rfl
+theorem q20563 : Nat.Prime 20563 := primeBy 20563 3 (factor q2 (factor q3 (factor q23 (factor q149 noFactors)))) rfl
+theorem q21341 : Nat.Prime 21341 := primeBy 21341 2 (factor q2 (factor q2 (factor q5 (factor q11 (factor q97 noFactors))))) rfl
+theorem q23633 : Nat.Prime 23633 := primeBy 23633 5 (factor q2 (factor q2 (factor q2 (factor q2 (factor q7 (factor q211 noFactors)))))) rfl
+theorem q23669 : Nat.Prime 23669 := primeBy 23669 2 (factor q2 (factor q2 (factor q61 (factor q97 noFactors)))) rfl
+theorem q24683 : Nat.Prime 24683 := primeBy 24683 2 (factor q2 (factor q7 (factor q41 (factor q43 noFactors)))) rfl
+theorem q24971 : Nat.Prime 24971 := primeBy 24971 2 (factor q2 (factor q5 (factor q11 (factor q227 noFactors)))) rfl
+theorem q26641 : Nat.Prime 26641 := primeBy 26641 7 (factor q2 (factor q2 (factor q2 (factor q2 (factor q3 (factor q3 (factor q5 (factor q37 noFactors)))))))) rfl
+theorem q29741 : Nat.Prime 29741 := primeBy 29741 2 (factor q2 (factor q2 (factor q5 (factor q1487 noFactors)))) rfl
+theorem q31649 : Nat.Prime 31649 := primeBy 31649 3 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q23 (factor q43 noFactors))))))) rfl
+theorem q33547 : Nat.Prime 33547 := primeBy 33547 2 (factor q2 (factor q3 (factor q5591 noFactors))) rfl
+theorem q33911 : Nat.Prime 33911 := primeBy 33911 11 (factor q2 (factor q5 (factor q3391 noFactors))) rfl
+theorem q35491 : Nat.Prime 35491 := primeBy 35491 7 (factor q2 (factor q3 (factor q5 (factor q7 (factor q13 (factor q13 noFactors)))))) rfl
+theorem q35899 : Nat.Prime 35899 := primeBy 35899 2 (factor q2 (factor q3 (factor q31 (factor q193 noFactors)))) rfl
+theorem q38273 : Nat.Prime 38273 := primeBy 38273 3 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q13 (factor q23 noFactors))))))))) rfl
+theorem q38453 : Nat.Prime 38453 := primeBy 38453 2 (factor q2 (factor q2 (factor (primeBy 9613 2 (factor q2 (factor q2 (factor q3 (factor q3 (factor q3 (factor q89 noFactors)))))) rfl) noFactors))) rfl
+theorem q39227 : Nat.Prime 39227 := primeBy 39227 2 (factor q2 (factor q11 (factor q1783 noFactors))) rfl
+theorem q39499 : Nat.Prime 39499 := primeBy 39499 2 (factor q2 (factor q3 (factor q29 (factor q227 noFactors)))) rfl
+theorem q42019 : Nat.Prime 42019 := primeBy 42019 2 (factor q2 (factor q3 (factor q47 (factor q149 noFactors)))) rfl
+theorem q42293 : Nat.Prime 42293 := primeBy 42293 2 (factor q2 (factor q2 (factor q97 (factor q109 noFactors)))) rfl
+theorem q46477 : Nat.Prime 46477 := primeBy 46477 2 (factor q2 (factor q2 (factor q3 (factor q3 (factor q1291 noFactors))))) rfl
+theorem q50329 : Nat.Prime 50329 := primeBy 50329 7 (factor q2 (factor q2 (factor q2 (factor q3 (factor q3 (factor q3 (factor q233 noFactors))))))) rfl
+theorem q57803 : Nat.Prime 57803 := primeBy 57803 2 (factor q2 (factor (primeBy 28901 3 (factor q2 (factor q2 (factor q5 (factor q5 (factor q17 (factor q17 noFactors)))))) rfl) noFactors)) rfl
+theorem q59611 : Nat.Prime 59611 := primeBy 59611 2 (factor q2 (factor q3 (factor q5 (factor q1987 noFactors)))) rfl
+theorem q69313 : Nat.Prime 69313 := primeBy 69313 10 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q3 (factor q19 (factor q19 noFactors))))))))) rfl
+theorem q70657 : Nat.Prime 70657 := primeBy 70657 7 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q2 (factor q3 (factor q23 noFactors)))))))))))) rfl
+theorem q72139 : Nat.Prime 72139 := primeBy 72139 2 (factor q2 (factor q3 (factor q11 (factor q1093 noFactors)))) rfl
+theorem q84653 : Nat.Prime 84653 := primeBy 84653 2 (factor q2 (factor q2 (factor (primeBy 21163 2 (factor q2 (factor q3 (factor q3527 noFactors))) rfl) noFactors))) rfl
+theorem q99289 : Nat.Prime 99289 := primeBy 99289 26 (factor q2 (factor q2 (factor q2 (factor q3 (factor q3 (factor q7 (factor q197 noFactors))))))) rfl
+theorem q100393 : Nat.Prime 100393 := primeBy 100393 5 (factor q2 (factor q2 (factor q2 (factor q3 (factor q47 (factor q89 noFactors)))))) rfl
+theorem q111847 : Nat.Prime 111847 := primeBy 111847 3 (factor q2 (factor q3 (factor q7 (factor q2663 noFactors)))) rfl
+theorem q128669 : Nat.Prime 128669 := primeBy 128669 2 (factor q2 (factor q2 (factor q19 (factor q1693 noFactors)))) rfl
+theorem q130643 : Nat.Prime 130643 := primeBy 130643 2 (factor q2 (factor q83 (factor q787 noFactors))) rfl
+theorem q156781 : Nat.Prime 156781 := primeBy 156781 2 (factor q2 (factor q2 (factor q3 (factor q3 (factor q5 (factor q13 (factor q67 noFactors))))))) rfl
+theorem q222679 : Nat.Prime 222679 := primeBy 222679 3 (factor q2 (factor q3 (factor q3 (factor q89 (factor q139 noFactors))))) rfl
+theorem q320053 : Nat.Prime 320053 := primeBy 320053 2 (factor q2 (factor q2 (factor q3 (factor q149 (factor q179 noFactors))))) rfl
+theorem q396259 : Nat.Prime 396259 := primeBy 396259 2 (factor q2 (factor q3 (factor q211 (factor q313 noFactors)))) rfl
+theorem q449681 : Nat.Prime 449681 := primeBy 449681 3 (factor q2 (factor q2 (factor q2 (factor q2 (factor q5 (factor q7 (factor q11 (factor q73 noFactors)))))))) rfl
+theorem q946697 : Nat.Prime 946697 := primeBy 946697 5 (factor q2 (factor q2 (factor q2 (factor q17 (factor q6961 noFactors))))) rfl
+
+end LC06

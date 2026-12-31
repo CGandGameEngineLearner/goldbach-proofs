@@ -19,10 +19,10 @@
 | Scene1 整体 | **未完成，G1–G4 关闭 0/4** |
 | 有明确来源指示的父义务 | **15 项均开放**。见[证明义务清单](具有明确参考来源指示的证明义务.md) |
 | iut 参考链适配 | **155/170（91.2%）**。规范 P7 的具体全局平均及有理 Legendre 族的 q-pilot 已验收。CanLift 已验收一次穿孔复一致化及带条件的不变多项式生成元。 [适配计划 §4.1](开发计划.Prove2Me适配.md#41-参考链审计) |
-| 最新 Scene1 数学单元 | 原二阶点平移仿射图的分式域沿原包含映射的像等于原无符号正规化域。 [分式域像等式](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityShiftedChartFractionField.lean#L156) |
+| 最新 Scene1 数学单元 | 原二阶点平移仿射图的分式域沿原包含映射的像等于原无符号正规化域。 [分式域像等式](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityShiftedChartFractionField.lean#L156) |
 | 几何路线的下一处缺口 | 在平移仿射图的同一剩余中心证明逆坐标公式的分母可逆，再用局部整闭性识别原无符号正规化的上层剩余域 |
-| 本地构建环境 | Lean `v4.33.1`，Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`。见[环境锁](../ArithmeticTeichmullerSpaces/migration/environment.lock.json) |
-| Prologue 边界 | R5。四项来源法律由 Scene1 生产者负责。见[生产者契约](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/ProducerContracts.lean) |
+| 本地构建环境 | Lean `v4.33.1`，Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`。见[环境锁](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/migration/environment.lock.json) |
+| Prologue 边界 | R5。四项来源法律由 Scene1 生产者负责。见[生产者契约](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/ProducerContracts.lean) |
 
 各项状态以对应定理实际量化的对象、条件及验收范围为准。
 
@@ -43,9 +43,9 @@
 | --- | --- | --- |
 | 局部算术与解析基础 | 🟢 | 同一种子给出 Tate 参数、q 根及有限处的完成域。局部倾斜、Fontaine θ、Witt 法律及标准有理半径完成上的 Frobenius 已建立。 [计划第 2 节](开发计划.V1Act1Scene1.md#2-已完成义务只列结果) |
 | Kummer 与对数 | 🟢 | 连续整系数和有理系数 H¹ 类、系数映射、普通对数群律和相应包络及体积公式已有证明。 [计划第 2.2 节](开发计划.V1Act1Scene1.md#22-实际-initialthetadata-的局部派生链) |
-| 原无穷远分歧与几何作用 | 🟢 | 原无符号上层素点的分歧指数为 1，原平移惯性平凡，带剩余域嵌入的几何点轨道阶为 $\ell$。 [分歧指数](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityTranslationUnramified.lean#L59) · [几何轨道](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityTranslationFreeGeometricOrbit.lean#L60) |
-| 原下层剩余域与仿射图 | 🟢 | 原下层剩余域与扭点系数域代数等价。两个剩余坐标均来自该域，仿射图在剩余中心的局部环整闭，其分式域经原包含的像等于原无符号正规化域。 [下层剩余域](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityTranslationBaseResidue.lean#L119) · [局部整闭性](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityShiftedAffineChart.lean#L192) · [分式域像等式](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityShiftedChartFractionField.lean#L156) |
-| Corollary 3.12 的条件消费者 | 🔵 | `cor312_of_scene1_data` 接收含体积、q 族、归一化和会计字段的 `Corollary312Scene1Data`。`CanonicalActualHull.corollary312` 接收 `InitialThetaData` 及相应的 `AnalyticInput` 等数据，得到实际包络与原始完成域 q 范数上的不等式。 [通用消费者](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/AdelicThetaLinkBridge.lean#L111) · [实际包络消费者](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaCanonicalActualHullData.lean#L258) |
+| 原无穷远分歧与几何作用 | 🟢 | 原无符号上层素点的分歧指数为 1，原平移惯性平凡，带剩余域嵌入的几何点轨道阶为 $\ell$。 [分歧指数](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityTranslationUnramified.lean#L59) · [几何轨道](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityTranslationFreeGeometricOrbit.lean#L60) |
+| 原下层剩余域与仿射图 | 🟢 | 原下层剩余域与扭点系数域代数等价。两个剩余坐标均来自该域，仿射图在剩余中心的局部环整闭，其分式域经原包含的像等于原无符号正规化域。 [下层剩余域](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityTranslationBaseResidue.lean#L119) · [局部整闭性](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityShiftedAffineChart.lean#L192) · [分式域像等式](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityShiftedChartFractionField.lean#L156) |
+| Corollary 3.12 的条件消费者 | 🔵 | `cor312_of_scene1_data` 接收含体积、q 族、归一化和会计字段的 `Corollary312Scene1Data`。`CanonicalActualHull.corollary312` 接收 `InitialThetaData` 及相应的 `AnalyticInput` 等数据，得到实际包络与原始完成域 q 范数上的不等式。 [通用消费者](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/AdelicThetaLinkBridge.lean#L111) · [实际包络消费者](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaCanonicalActualHullData.lean#L258) |
 
 ## 当前证明路线
 
@@ -104,13 +104,13 @@ flowchart TD
 
 #### 3. 四个 Scene1 生产者的来源法律（⚪）
 
-`AdelicThetaLink` 需要真实 period 和 q 归一化，`ThetaLiftLog` 需要实际 theta-value 的类及其 log-shell，`PacketCollationHull` 需要论文的来源支撑与跨标记拼接，`VolumeTransfer` 需要同一包络上的测度和体积传递。当前边界已指明四个消费者及各自的显式输入。开放工作是按第 2、6–14 项逐一把字段落实为有精确类型的数学命题与证明，并核对四个输出使用共同来源。体积字段应由测度比较构造，最终数值下界由第 15 项组合导出。 [生产者契约](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/ProducerContracts.lean)
+`AdelicThetaLink` 需要真实 period 和 q 归一化，`ThetaLiftLog` 需要实际 theta-value 的类及其 log-shell，`PacketCollationHull` 需要论文的来源支撑与跨标记拼接，`VolumeTransfer` 需要同一包络上的测度和体积传递。当前边界已指明四个消费者及各自的显式输入。开放工作是按第 2、6–14 项逐一把字段落实为有精确类型的数学命题与证明，并核对四个输出使用共同来源。体积字段应由测度比较构造，最终数值下界由第 15 项组合导出。 [生产者契约](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/ProducerContracts.lean)
 
 ### 共同 Initial Θ-data 与原无穷远边界
 
 #### 4. 实现 `InitialThetaGeometryProducer`（🟡）
 
-在目标几何接口 `AG/TG` 上，对每个 `InitialThetaGeometrySeed` 共同构造 `OrbicurveData` 与依赖该输出的 `LocalThetaData`。种子固定数域、椭圆曲线、代数闭包、坏处集、适用素数及 `HasCoreUniversally`。证明须在同一几何输出上实现赋值截面、分解群和局部覆盖图，并使 `toInitialThetaData` 能用种子的 Tate 族装配这些数据。 [生产者的量化与输出](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/ProducerContracts.lean)
+在目标几何接口 `AG/TG` 上，对每个 `InitialThetaGeometrySeed` 共同构造 `OrbicurveData` 与依赖该输出的 `LocalThetaData`。种子固定数域、椭圆曲线、代数闭包、坏处集、适用素数及 `HasCoreUniversally`。证明须在同一几何输出上实现赋值截面、分解群和局部覆盖图，并使 `toInitialThetaData` 能用种子的 Tate 族装配这些数据。 [生产者的量化与输出](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/ProducerContracts.lean)
 
 1. 在同一有限正规闭包素点上，设 $k$ 为扭点系数域，$A=k[x',y']$ 为平移除法点 $Q'$ 的仿射坐标环，$\mathfrak m$ 为它的剩余映射核。平移所用的非零二阶点 $T=(r,s)$ 满足 $[\ell]Q'=G+T$，其中 $G$ 是原泛点。记 $c=3r^2+2a_2r+a_4-a_1s$，$\Phi=\Phi_\ell(x')$、$\Psi=\Psi_\ell^2(x')$ 为配方模型的除法多项式取值。待在原共同分式域中组合二阶点平移公式与精确纤维方程，得到
 
@@ -118,7 +118,7 @@ flowchart TD
    x_G^{-1}=\frac{\Phi-r\Psi}{r(\Phi-r\Psi)+c\Psi}.
    $$
 
-   已证的剩余纤维方程给出 $\overline{\Phi-r\Psi}=0$。须将除法多项式在该纤维根处的非零引理特化为 $\overline{\Psi}\ne 0$，并用二阶点的非奇异性和 $2s+a_1r+a_3=0$ 得到 $c\ne 0$。系数域的剩余映射为单射，故目标分母的剩余值为 $\bar c\,\overline{\Psi}\ne 0$，使原基环 $k[x_G^{-1}]$ 进入 $A_{\mathfrak m}$。 [二阶点平移公式](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/TwoTorsionTranslationIntegral.lean#L23) · [实际剩余纤维方程](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityShiftedDivisionResidue.lean#L130) · [纤维根处分母非零引理](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutCompat/Torsion/Count.lean#L212)
+   已证的剩余纤维方程给出 $\overline{\Phi-r\Psi}=0$。须将除法多项式在该纤维根处的非零引理特化为 $\overline{\Psi}\ne 0$，并用二阶点的非奇异性和 $2s+a_1r+a_3=0$ 得到 $c\ne 0$。系数域的剩余映射为单射，故目标分母的剩余值为 $\bar c\,\overline{\Psi}\ne 0$，使原基环 $k[x_G^{-1}]$ 进入 $A_{\mathfrak m}$。 [二阶点平移公式](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/TwoTorsionTranslationIntegral.lean#L23) · [实际剩余纤维方程](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/InitialThetaInfinityShiftedDivisionResidue.lean#L130) · [纤维根处分母非零引理](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutCompat/Torsion/Count.lean#L212)
 2. 沿已证分式域身份，把原上层正规化的每个元素送入 $A_{\mathfrak m}$。所需证明使用这些元素对 $k[x_G^{-1}]$ 的整性与 $A_{\mathfrak m}$ 的整闭性。随后核对 $\mathfrak m A_{\mathfrak m}$ 在原上层正规化中的收缩就是选定的上层素点，沿该包含诱导剩余域映射。仿射图的常数剩余像使该映射的像恰为 $k$。还须核对它与原下层系数映射相容，得到原上下层相对剩余次数为 1。结合惯性平凡与纤维传递性，可再计算原算术素理想稳定子及上层素点纤维的基数。 [上层剩余域的开放边界](开发计划.V1Act1Scene1.md#2026-11-11原-shifted-chart-的共同分式域与-full-division-field)
 3. 把原无穷远正规化纤维与原射影曲线的无穷远点比较，构造与挠点商 $E[\ell]/M$ 的等价，并验证该等价下的 distinguished class。再实现到 `AG.Cusp` 的映射，证明该尖点与坏处的 theta 根模型相容。现有几何轨道定理量化的是带剩余域嵌入的点。 [原几何作用及边界](开发计划.V1Act1Scene1.md#2026-11-10原平移惯性平凡与原几何轨道阶-ℓ)
 4. 从原呈示在实际 `AG.Orbicurve` 中构造对象及覆盖，将种子的 core 条件和原呈示的拉回接到 `AG.IsCartesianSquare`，落实局部 $\Pi_v$ 与覆盖条件。最后让尖点、theta 根、赋值截面和局部分解群都属于同一 `orb/localData`。参考 `modelAG/modelTG` 中的构造仍需目标几何接口上的实现。 [来源义务二](具有明确参考来源指示的证明义务.md#二act1scene1共同真实-initial-θ-data-producer)
@@ -181,7 +181,7 @@ $$
 \qquad\bigl(\Theta\in\{\Theta_M,\Theta_J\}\bigr).
 $$
 
-Corollary 3.12 的字面左端为 $-\lvert\operatorname{logVol}(\Theta_M)\rvert/\ell^*$，右端为 $-\sum_{p,w}\log|q_w^{1/(2\ell)}|_{L'_w}$，求和取非空 $V_p^{\mathrm{oss}}$ 中的 $(p,w)$。当贡献项为收缩根时，字面右端的负对数与 Form 2 体积推导的右端符号相反。符号冲突沿用暂作笔误的记录，冻结目标前仍须对照字面式、前文采用的符号约定和体积推导。换算须在同一处集上落实每项的原始完成域范数、局部与全局次数、分歧与剩余次数、论文权重及 $2\ell$ 次根和 $p^*$ 对数归一化，再核对无穷处项和取绝对值的条件。 [Joshi 两个目标的来源](Prove2Me适配状态.md#2-joshi-论文直接列出而尚未拆分的证明义务) · [目标代码](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/Corollary312.lean) · [G1 的冻结要求](开发计划.V1Act1Scene1.md#g1目标符号和归一化)
+Corollary 3.12 的字面左端为 $-\lvert\operatorname{logVol}(\Theta_M)\rvert/\ell^*$，右端为 $-\sum_{p,w}\log|q_w^{1/(2\ell)}|_{L'_w}$，求和取非空 $V_p^{\mathrm{oss}}$ 中的 $(p,w)$。当贡献项为收缩根时，字面右端的负对数与 Form 2 体积推导的右端符号相反。符号冲突沿用暂作笔误的记录，冻结目标前仍须对照字面式、前文采用的符号约定和体积推导。换算须在同一处集上落实每项的原始完成域范数、局部与全局次数、分歧与剩余次数、论文权重及 $2\ell$ 次根和 $p^*$ 对数归一化，再核对无穷处项和取绝对值的条件。 [Joshi 两个目标的来源](Prove2Me适配状态.md#2-joshi-论文直接列出而尚未拆分的证明义务) · [目标代码](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/Corollary312.lean) · [G1 的冻结要求](开发计划.V1Act1Scene1.md#g1目标符号和归一化)
 
 用第 1–14 项构造 q 项、`thetaVolume` 和四项来源法律，并从实际测度给出下界，再实例化现有条件消费者。Scene1 的最终验收覆盖完整类型、导入图、公理和来源追踪。参考 `c2` 的比较入口是 `∀ X, P X → Corollary312Variant X`，其 P7 数据供应须覆盖全部适用点和素数，并在同一份数据上提供证书、局部估计及各项身份。现有具体主区域体积在规范 P7 数据族上已有严格反例。仍须从论文的 θ 区域和测度重建与之相容的比较和数据供应。 [参考变体与 P7 的适配义务](Prove2Me适配状态.md#joshi-的-312-与参考工程变体之间的适配) · [Scene2 参考链](开发计划.Prove2Me适配.md#41-参考链审计)
 
@@ -217,7 +217,7 @@ Corollary 3.12 的字面左端为 $-\lvert\operatorname{logVol}(\Theta_M)\rvert/
 
 在各交付提交的 Lean `v4.35.0-rc3` 环境中，原分歧指数一、下层剩余域及共同分式域的聚合与公理审查回执依次为 `ci-002988-4a4d0d32`、`ci-003010-d3b776a3`，`ci-003248-4934f3cd`、`ci-003266-95572bcb`，以及 `ci-004720-d1428d42`、`ci-004731-567d6213`。三个 `NormalizationInfinity` 公理审查分别覆盖 286、334、496 条输出，依赖仅含 `propext`、`Classical.choice`、`Quot.sound`。
 
-`d1d6a1a6` 将项目移至 Lean `v4.33.1` 与 Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`，并纳入 FormalSchemes 兼容补丁。`07609510` 更新依赖补丁流程并锁定 Tate 曲线库的兼容补丁。迁移后主库与导入审查、公理聚合、兼容声明审查回执分别为 `ci-006966-5dfcf86a`、`ci-006979-cc34b3c6`、`ci-006981-87320f57`。 [环境锁](../ArithmeticTeichmullerSpaces/migration/environment.lock.json) · [仓库构建约定](../AGENTS.md)
+`d1d6a1a6` 将项目移至 Lean `v4.33.1` 与 Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`，并纳入 FormalSchemes 兼容补丁。`07609510` 更新依赖补丁流程并锁定 Tate 曲线库的兼容补丁。迁移后主库与导入审查、公理聚合、兼容声明审查回执分别为 `ci-006966-5dfcf86a`、`ci-006979-cc34b3c6`、`ci-006981-87320f57`。 [环境锁](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/migration/environment.lock.json) · [仓库构建约定](../AGENTS.md)
 
 Prove2Me 私有平台已验收参考局部体积平均界、定理 1.10、推论 2.2 及 `statementII_of_cor312` 的条件性证明链。后续本地提交通过了实际 Tate 局部高度比较、Northcott 有限性、素数 2 处贡献和模域次数界的目标环境检查。 [平台适配计划与回执入口](开发计划.Prove2Me适配.md#41-参考链审计)
 
