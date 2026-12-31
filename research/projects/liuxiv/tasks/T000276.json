@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000276",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 25–27 页定理 4.2，特别是第 26 页 Galois 元组与第 27 页首的几何 Frobenius 幂次。",
+  "module": "WeilTupleLift",
+  "goal": "由代数闭常数域上独立的各腿参数证明每一腿与其余腿合成域线性无交，并将各嵌入域上的自同构同时提升到乘积泛点的一个自同构。对几何约定的 Weil 元组，给出原始限制、完美化元素上的作用、下层按扩大次数的读取以及全部提升之差的精确固定域条件。",
+  "dependencies": [],
+  "acceptance": "1. 不得假定各 K i 已线性无交或所求共同提升存在。任意有限指标含空集，K i 仅需签名所列条件，不能要求它们预先来自同一抽象域或增加代数闭性。\n2. 只在 liftTuple 增加各腿对 p 次根封闭的条件。n i 可以是负数，原始限制必须是正向幂作用在 γ i 的值上，读取时用逆幂。一个 ε 同时满足全部坐标、完美化及两层次数公式。\n3. 对任意 η 验证相同原始限制与 ε⁻¹η 逐点固定合成域等价，不得断言提升唯一。全部幂次请按几何 Frobenius 约定核对。\n4. 这里处理乘积泛点的域论。由实际曲线、共同常数和特化选择构造独立嵌入，证明相应的部分 Frobenius 与上同调作用兼容，仍需另证。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "上层的算子比较要求同一个提升在下层仍读出指定元组。单独逐腿选取提升不能保证在合成域上一致。只证明指数恒等式又没有实际的自同构可以作用。把域的独立性、共同延拓及两层读取放在一起，便于核对负次数、扩大常数域与原始限制的作用方向。\n\n复用 Conjectures.LanglandsBridges.BridgeDrinfeldGenericLegDescent 的 Tensor 和 ExtendCore。对每个 i 取其余腿的合成域 D，证明 x i 在 D 上超越。以 GD.tensorDomain、GD.transfer 和 GD.inj 处理 D 与 K i 在 Ω 中的乘法嵌入，再用 GD.extend_map 在固定其他腿时延拓单坐标自同构。逐腿合成。已有该目录 Extend 的 GD.extend 以同一个代数闭域的多份嵌入为输入，本项还要求分别给定的中间域、明确无交性和所有提升的差。\n\n令 q=p^e，常数扩张次数为 a。用 frobeniusEquiv 的整数幂将每个 γ i 调整成固定 k 的原始限制，应用 simultaneous。用逆幂消去修正，验证同一 ε 按下层的 a*n i 读取。完美化上的作用由 p 次幂单射推出。再对合成域用生成性证明提升之差的双向判据。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。腿的代数独立、张量嵌入、同时延拓、指数校正及提升纤维可分文件处理。",
+    "statement": "import Conjectures.LanglandsBridges.BridgeDrinfeldGenericLegDescent.ExtendCore\nimport Conjectures.LanglandsBridges.BridgeDrinfeldGenericLegDescent.Tensor\n\nnoncomputable section\nnamespace Liuxiv.WeilTupleLift\nopen IntermediateField\n\nvariable {k Ω I : Type} [Field k] [IsAlgClosed k] [Field Ω] [IsAlgClosed Ω]\n    [Algebra k Ω] [Fintype I] (x : I → Ω) (K : I → IntermediateField k Ω)\n\ntheorem simultaneous (ind : AlgebraicIndependent k x)\n    (gen : ∀ z : Ω, IsAlgebraic (adjoin k (Set.range x)) z)\n    (mem : ∀ i, x i ∈ K i)\n    (alg : ∀ i, ∀ z : K i, IsAlgebraic (adjoin k ({x i} : Set Ω)) z.val) :\n    (∀ i, (K i).LinearDisjoint ↥(⨆ j : {j // j ≠ i}, K j.val : IntermediateField k Ω)) ∧\n    ∀ f : ∀ i, K i ≃ₐ[k] K i, ∃ ε : Ω ≃ₐ[k] Ω,\n      ∀ i (z : K i), ε z.val = (f i z).val\n\nvariable (p : ℕ) [Fact p.Prime] [CharP Ω p] [PerfectRing Ω p]\n\ndef phi (m : ℤ) : Ω ≃+* Ω := (frobeniusEquiv Ω p) ^ m\n\ntheorem liftTuple (ind : AlgebraicIndependent k x)\n    (gen : ∀ z : Ω, IsAlgebraic (adjoin k (Set.range x)) z)\n    (mem : ∀ i, x i ∈ K i)\n    (alg : ∀ i, ∀ z : K i, IsAlgebraic (adjoin k ({x i} : Set Ω)) z.val)\n    (perfect : ∀ i (z : Ω), z ^ p ∈ K i → z ∈ K i)\n    (e a : ℕ) (he : 0 < e) (ha : 0 < a) (n : I → ℤ)\n    (γ : ∀ i, K i ≃+* K i)\n    (constants : ∀ i (c : k),\n      (γ i (algebraMap k (K i) c)).val =\n        phi p (-((e : ℤ) * a * n i)) (algebraMap k Ω c)) :\n    ∃ ε : Ω ≃ₐ[k] Ω,\n      (∀ i (z : K i), ε z.val = phi p ((e : ℤ) * a * n i) (γ i z).val) ∧\n      (∀ i (z : K i),\n        phi p (-((e : ℤ) * ((a : ℤ) * n i))) (ε z.val) = (γ i z).val) ∧\n      (∀ i (z : K i) (m : ℕ), γ i (z ^ (p ^ m)) = z ^ (p ^ m) →\n        ε z.val = phi p ((e : ℤ) * a * n i) z.val) ∧\n      ∀ η : Ω ≃ₐ[k] Ω,\n        (∀ i (z : K i), η z.val = phi p ((e : ℤ) * a * n i) (γ i z).val) ↔\n        ∀ z ∈ (⨆ i, K i : IntermediateField k Ω), (ε⁻¹ * η) z = z\n\nend Liuxiv.WeilTupleLift\nend\n",
+    "lean_lines": 5100,
+    "files": 16,
+    "modules": 18,
+    "compile_minutes": 39,
+    "replay_minutes": 37
+  }
+}
