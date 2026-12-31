@@ -9,6 +9,11 @@ import re
 import stat
 from pathlib import Path
 
+if __package__:
+    from .verified_imports import load_verified
+else:
+    from verified_imports import load_verified
+
 MODULE = re.compile(r"Conjectures(?:\.[A-Za-z_][A-Za-z0-9_]*)+")
 VERSION = "goldbach-ci-v2-cache-v1"
 
@@ -84,13 +89,7 @@ def inspect(repo, target, snapshot=None, lean_version="4.36.0", altcase=None, ve
     read = source_reader(repo, altcase)
     index, index_hash = None, None
     if verified is not None:
-        raw = verified.read_bytes()
-        index = json.loads(raw)
-        if not isinstance(index, dict) or any(
-                not isinstance(value, str) or not re.fullmatch("[0-9a-f]{64}", value)
-                for value in index.values()):
-            raise ValueError("Expected a JSON object mapping module names to lowercase SHA-256")
-        index_hash = hashlib.sha256(raw).hexdigest()
+        index, index_hash = load_verified(verified)
     rows, finished, order, keys = {}, set(), [], {}
     pending = [(target, False)]
     while pending:

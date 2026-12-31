@@ -190,8 +190,24 @@ theorem localUse : True := q
             symbols.analyze(self.repo, self.out)
         index = self.repo / "verified-imports.json"
         index.write_text('{"Conjectures.A": "bad"}', encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "SHA256"):
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
             symbols.analyze(self.repo, self.out, verified=index)
+
+    def test_verified_names_are_unique_and_case_sensitive(self):
+        path = self.repo.parent / "verified.json"
+        for digest in ("0" * 64, "1" * 64):
+            raw = '{"Conjectures.A":"%s","Conjectures.A":"%s"}' % ("0" * 64, digest)
+            path.write_text(raw, encoding="utf-8")
+            with self.subTest(digest=digest), self.assertRaisesRegex(ValueError, "Duplicate"):
+                symbols.read_verified(path, {})
+
+        expected = {"Conjectures.A": "0" * 64, "Conjectures.a": "1" * 64}
+        raw = json.dumps(expected, indent=2).encode()
+        path.write_bytes(raw)
+        stats = {}
+        self.assertEqual(symbols.read_verified(path, stats), expected)
+        self.assertEqual(stats["index_sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(stats["index_modules"], 2)
 
     def test_zero_hits_and_registry_conflicts(self):
         tasks = []

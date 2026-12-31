@@ -14,6 +14,11 @@ from collections import Counter, defaultdict, deque
 from functools import partial
 from pathlib import Path
 
+if __package__:
+    from .verified_imports import load_verified
+else:
+    from verified_imports import load_verified
+
 
 TOKEN = re.compile(r"(?:«[^»\n]+»|[\w'][\w']*)(?:\.(?:«[^»\n]+»|[\w'][\w']*))*")
 TRIVIA = re.compile(r"\s+|--[^\n]*")
@@ -206,13 +211,7 @@ def sources(repo, altcase, out, include_other):
 def verified_index(path, metadata):
     if path is None:
         return None
-    raw = path.read_bytes()
-    index = json.loads(raw)
-    if not isinstance(index, dict) or any(
-            not isinstance(value, str) or not re.fullmatch("[0-9a-f]{64}", value)
-            for value in index.values()):
-        raise ValueError("Expected a JSON object mapping module names to lowercase SHA-256")
-    metadata["index_sha256"] = hashlib.sha256(raw).hexdigest()
+    index, metadata["index_sha256"] = load_verified(path)
     return index
 
 

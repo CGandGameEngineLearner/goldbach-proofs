@@ -10,7 +10,7 @@
 python tools/lean_index/symbols.py --repo . --out scratch/symbols
 ```
 
-若已有本地保存的[公开受信模块索引](https://www.goldbach.tech/verified-imports.json)，可选用 `--verified`。文件内容应为模块名到 64 位小写十六进制 SHA-256 的 JSON 映射。
+若已有本地保存的[公开受信模块索引](https://www.goldbach.tech/verified-imports.json)，可选用 `--verified`。文件内容应为模块名到 64 位小写十六进制 SHA-256 的 JSON 映射。[索引读取工具](verified_imports.py) 区分大小写，拒绝 JSON 转义解码后重复的模块名，即使摘要相同。
 
 ```sh
 python tools/lean_index/symbols.py --repo . --out scratch/checked --verified scratch/verified-imports.json

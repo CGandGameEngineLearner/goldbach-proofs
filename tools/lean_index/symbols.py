@@ -18,6 +18,11 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
+if __package__:
+    from .verified_imports import load_verified
+else:
+    from verified_imports import load_verified
+
 
 def source_files(repo: Path, altcase: Path | None):
     # Windows Path equality folds case. Keep module identities as exact strings.
@@ -398,15 +403,8 @@ def registry(repo, stats):
 def read_verified(path, stats):
     if path is None:
         return None
-    raw = path.read_bytes()
-    index = json.loads(raw)
-    if not isinstance(index, dict) or any(
-        not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
-        for digest in index.values()
-    ):
-        raise ValueError("Expected verified imports as a module-to-SHA256 JSON object")
+    index, stats["index_sha256"] = load_verified(path)
     stats["index_modules"] = len(index)
-    stats["index_sha256"] = hashlib.sha256(raw).hexdigest()
     return index
 
 

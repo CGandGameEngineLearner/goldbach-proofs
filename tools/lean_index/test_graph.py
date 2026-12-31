@@ -16,6 +16,7 @@ from unittest.mock import patch
 
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 GRAPH = runpy.run_path(str(HERE / "02-graph.py"))
 BASE = "Conjectures.Demo.Base"
 LEFT = "Conjectures.Demo.Left"
@@ -257,6 +258,19 @@ class CliTests(unittest.TestCase):
         write(self.repo / source_path(BASE), f"import {ROOT}\n".encode())
         self.assertIn("cycle", self.graph(ok=False))
         self.assertIn("cycle", self.keys(ROOT, "--static-base", ok=False))
+
+    def test_conflicting_verified_imports_never_report_a_match(self):
+        # The last value alone matches BASE. Escaped spellings are the same JSON key.
+        self.index.write_text(
+            '{"Conjectures.Demo.Base":"%s","Conjectures.Demo.\\u0042ase":"%s"}'
+            % ("0" * 64, sha(SOURCES[BASE])), encoding="utf-8")
+        for script, args in (("02-graph", ("--out", self.out)), ("symbols", ("--out", self.out)),
+                             ("08-keys", (BASE, "--static-base"))):
+            with self.subTest(script=script):
+                error = self.cli(script, "--repo", self.repo, "--verified", self.index, *args, ok=False)
+                self.assertIn("Duplicate", error)
+                self.assertIn(BASE, error)
+        self.assertFalse(self.out.exists())
 
 
 if __name__ == "__main__":

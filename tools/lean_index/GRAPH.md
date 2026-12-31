@@ -20,6 +20,8 @@ python tools/lean_index/02-graph.py --repo . --out scratch/graph
 | `--altcase scratch/altcase` | 在大小写不敏感的磁盘上补齐同一提交中缺少的大小写变体。例子见 [SYMBOLS.md](SYMBOLS.md)。补充目录也要以 `lean/Conjectures` 开头，两个目录不能含完全同名模块 |
 | `--include-other` | 另统计主检出目录中其余公开 `.lean` 文件，读取 `lakefile.toml` 和 `lakefile.lean` 辅助识别包。结果仅用于同包内路径匹配，不会给社区图增加跨包边 |
 
+建图、缓存键和声明工具共用 [verified_imports.py](verified_imports.py) 读取受信索引。模块名区分大小写。JSON 转义解码后，若同一模块名出现多次，工具会报错并停止，即使摘要相同。源码中的重复导入仍按各工具原有规则处理。
+
 复现带受信索引和仓库其他包的统计时，可以运行以下命令。
 
 ```sh
