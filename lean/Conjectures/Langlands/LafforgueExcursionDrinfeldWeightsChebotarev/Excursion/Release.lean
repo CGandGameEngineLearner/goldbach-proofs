@@ -1,0 +1,6 @@
+
+import Conjectures.Langlands.LafforgueExcursionDrinfeldWeightsChebotarev.Excursion.NewtonTrace
+import Conjectures.Langlands.LafforgueExcursionDrinfeldWeightsChebotarev.Excursion.ShearCountermodel
+import Conjectures.Langlands.LafforgueExcursionDrinfeldWeightsChebotarev.Excursion.GL2Invariant
+
+/-! Finite-dimensional trace recovery, matrix coefficients and parameter reconstruction. -/
