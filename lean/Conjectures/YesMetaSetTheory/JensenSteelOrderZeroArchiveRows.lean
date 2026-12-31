@@ -1,0 +1,32 @@
+import Conjectures.YesMetaSetTheory.JensenSteelInternalOrdinalThickSequence
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.ComparisonSupport_SpecialPhalanxCopyLimitCone
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.ComparisonSupport_SpecialPhalanxCopyActualLimit
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.ComparisonSupport_CoverLeastWitnessPassiveLimitConePullback
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.ComparisonSupport_CoverLeastWitnessActualCofinalStrategyBranch
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.ComparisonSupport_CoverLeastWitnessTerminalCopyProduction
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.ComparisonSupport_CoverLeastWitnessTerminalLegsFromColimit
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.ComparisonSupport_CoverWeaselDefinability
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.ComparisonSupport_CoverWeaselCriticalDefinability
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.SetTheory_InnerModel_CoreModel_NoWoodin_CollapsingOrderZeroDiagonalArchiveObstruction
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.SetTheory_InnerModel_CoreModel_NoWoodin_CollapsingOrderZeroTotalRowArchiveLos
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.SetTheory_InnerModel_CoreModel_NoWoodin_CoverCriticalLowCrossingOriginalStage
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.SetTheory_InnerModel_CoreModel_NoWoodin_CoverLeastWitnessActualMergeComparisonWellFounded
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LocalCoreCollapseArchiveParameter
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LocalCoreCollapseFixedSourceCofinalOrdinal
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LocalCoreComparisonOldRootDefFromActualSeed
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LocalCoreCoverNumberingModestJensenHistory
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LongStrategyCopiedShellCofinalAttemptRun
+import Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows.Support.SetTheory_InnerModel_CoreModel_NoWoodin_StackTauRestrictedCandidateRegistrationFromCuts
+
+theorem Conjectures.YesMetaSetTheory.JensenSteelOrderZeroArchiveRows :
+  ∀ {M : YesMetaZFC.SetTheory.Structure} (Z : M.Models YesMetaZFC.SetTheory.ZF),
+  ∀ {μ X U Y A₀ A j row frow b : M.Domain}
+    (cert : YesMetaZFC.SetTheory.InnerModel.NoWoodin.Js_order_zero_selected_ultrapower_d Z μ U X Y)
+    (collapse : YesMetaZFC.SetTheory.Wc_iso_d cert.C cert.T Y cert.F)
+    (realizer : YesMetaZFC.SetTheory.InnerModel.NoWoodin.Js_order_zero_selected_realizer_d μ X cert.p cert.F Y j)
+    (archiveEdge : YesMetaZFC.SetTheory.InnerModel.Rd_entry_d A₀ A j) (rowMem : M.mem row A)
+    (hrowG : M.mem frow cert.G) (hb : YesMetaZFC.SetTheory.InnerModel.Rd_entry_d frow b cert.p)
+    (hrow : YesMetaZFC.SetTheory.InnerModel.Rd_entry_d b row cert.F),
+    ∃ B, M.mem B U ∧
+      ∀ ξ r, M.mem ξ B → YesMetaZFC.SetTheory.InnerModel.Rd_entry_d ξ r frow → M.mem r A₀ := by
+  exact @YesMetaZFC.SetTheory.InnerModel.NoWoodin.js_order_zero_row_mem_image_archive_large_set_l
