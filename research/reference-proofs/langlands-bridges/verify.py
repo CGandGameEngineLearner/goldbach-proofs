@@ -66,10 +66,11 @@ def verify(work, jobs):
         rows = re.findall(r"depends on axioms: \[([^\]]*)\]", log)
         if (proc.returncode or "sorryAx" in log or "declaration uses 'sorry'" in log
                 or any(set(s.strip() for s in row.split(",")) - ALLOWED for row in rows)
-                or (name.startswith("Core.") and not rows)):
+                or ("#print axioms" in modules[name].read_text(encoding="utf-8") and not rows)
+                or (name == "FiberTransfer" and len(rows) != 3)):
             raise RuntimeError(f"{name}\n{log}")
         print(f"OK {name}", flush=True)
-        if name in {"Core.Assembly", "Core.FromTrace", "Core.Schur"}:
+        if name in {"Core.Assembly", "Core.FromTrace", "Core.Schur", "Core.Stage", "FiberTransfer"}:
             print(log.strip(), flush=True)
 
     with ThreadPoolExecutor(jobs) as pool:

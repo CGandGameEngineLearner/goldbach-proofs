@@ -1,3 +1,4 @@
+import Core.Levi
 import Core.CuspBridge
 import Core.Excursion
 import ConstantTerm.RightSums
@@ -62,7 +63,7 @@ theorem Matches.fromExcursions
       ∑ i, d (g * RestrictedProduct.mulSingle K z.1.val (q z.1 z.2 i)))
     (hval : ∀ z, ∑ j, wt z j * (packet z j).value (w z j) =
       ev z.1.val z.2 (χ z.1.val (tt (ρ (zeta z.1).geometric))))
-    (hsep : ∀ p, SeparatesBoundary
+    (hsep : ∀ p, BoundaryCriterion
       (fun z : (Σ v : (goodFor k F R ρ), J v.val) =>
         rightSumOp (fun i => RestrictedProduct.mulSingle K z.1.val (q z.1 z.2 i)))
       (fun z => ev z.1.val z.2 (χ z.1.val (tt (ρ (zeta z.1).geometric))))
@@ -93,9 +94,13 @@ theorem Matches.fromExcursions
     RestrictedProduct.mulSingle K z.1.val (q z.1 z.2 i)
   obtain ⟨f,hf,hf0,hfix,he⟩ := LiuRepair.eigenFromTransport Γ M φ d c
     (fun z => m z.1 z.2) b' hne hgen hleft hright ho r legs packet w wt hop hval
-  have van := periodVanishAtLevel periods (fun z => rightSumOp (b' z)) c
-    (fun z => m z.1 z.2) b' (fun _ _ _ => rfl) f hf
-    (fun z => funext (he z)) M hfix hsep
+  have van (p : Par) (g : Adeles G K) : (periods p).term f g = 0 := by
+    have hmem : (periods p).term f ∈ levelBoundary (periods p) M :=
+      Submodule.subset_span ⟨f,hf,hfix,rfl⟩
+    have hv := (hsep p).eq_zero _ hmem (fun z =>
+      (periods p).term_eigen (rightSumOp (b' z)) (c z) (b' z) (fun _ _ => rfl)
+        f hf (funext (he z)))
+    exact congrFun hv g
   apply hm.fromVanishingPeriods k F hR G K L Γ periods J X a ev χ zeta n m b q hK
     hgood hbad hr cover hb hq σ hi hmul hc _ Ω ω poly height heval hht hinv htri
   exact fun _ => ⟨f,hf,hf0,van,fun y hy => hfix y ((hM y).mpr hy),fun z _ => he z⟩

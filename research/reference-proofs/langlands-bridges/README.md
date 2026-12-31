@@ -2,6 +2,18 @@
 
 这里记录[研究台](https://www.goldbach.tech/problems/langlands-bridges/?lang=zh)对[刘文 2612.0205v2](https://jihaoliu.org/abs/2612.0205v2/)定理 1.2、1.3 的部分形式化。给定源 Weil 参数和下述相容性条件，[assemble_transfer](Core/Assembly.lean) 构造连续目标参数，并给出一条在全部指定处同时实现它的充分条件。该条件仍需在论文的实际群和曲线上验证。两条论文定理均未在此无条件闭合。
 
+## 一般表示：同时保留指定处的 Hecke 关系
+
+[FiberTransfer](FiberTransfer.lean) 有三个入口。`fiberParameter` 从连续 Weil 参数和惯性条件给出下降、匹配以及一般和尖点两种实现判据；`fiberTransfer` 从给定源表示及其展开出发；`fiberV1` 复用已有源参数的路线。这些都是条件性结果。
+
+[FiberFamily](FiberFamily.lean) 先证明函数族取值生成有限模。收敛性允许逐项计算 Hecke 作用，展开给出的非消失性排除了共同的非零零化元。再用[社区的非零纤维定理](../../../lean/Conjectures/LanglandsBridges/BridgeV3NonzeroFiberAllHeckeRelations.lean)，在目标点取到**同一个**非零函数，保留全部给定的有限 Hecke 关系。这一步不需要公共分母，也不声称所得函数是某个指定解析延拓的值。
+
+应用到原论文还有三类缺口：
+
+- `fiberTransfer` 先取 `sourcePlaces ∩ R` 再定义 `U`。必须证明选取的水平和 `R` 不会丢掉论文要求的任何好处，并构造源展开、Levi 数据与 Jordan 相容性。
+- [FiberLocal](FiberLocal.lean) 仍假定约化、局部 Satake 数据、诱导级数可和及展开。这里证明的是给定这些输入后在 `U` 上的同时实现。
+- [CuspidalLocal](Core/CuspidalLocal.lean) 仍需真实几何数据与游历恒等式。一般表示的存在不推出有限模中心情形的尖点性。
+
 ## 从参数到表示
 
 1. [算术转移](TransferMatches.lean)处理惯性、Frobenius 的提升和赋值延拓。源参数及它在各处的匹配是输入。结论中的目标参数先于几何测试空间选定。
@@ -17,6 +29,8 @@
 这些补证可以独立复用。它们没有被当作顶层定理已消除的前提。还需要由源自守表示构造 Weil 参数，在具体群上建立局部 Satake 对应，构造非零几何数据，并对论文要求的群和有限可分扩域验证尖点性与约化界。
 
 ## English summary
+
+The [fiber route](FiberTransfer.lean) preserves all prescribed finite Hecke relations on a single nonzero function without a common denominator. It requires reduction, local Satake data, summability and expansion. One still has to construct the source and Levi inputs, show that intersecting with `R` loses no required good places, and supply the independent geometric inputs for cuspidality.
 
 Given a source Weil parameter and arithmetic compatibility, the main construction produces a continuous target parameter. A conditional criterion realizes it on one smooth admissible irreducible subquotient at every specified place. The realization requires geometric excursion identities, a nonzero functional, control of support and boundary periods, and local spherical data. The trace variant constructs the functional from a supplied nonzero trace. The source parameter, concrete Satake comparison and cuspidality in the required generality remain open inputs. This is partial progress toward Theorems 1.2 and 1.3.
 

@@ -55,7 +55,7 @@ def PeriodCriterion {B : Type} [Group B] (U : Set (Point F k))
       ∑ i, d (g * RestrictedProduct.mulSingle K z.1.val (q z.1 z.2 i)))
     (_hval : ∀ z, ∑ j, wt z j * (packet z j).value (w z j) =
       ev z.1.val z.2 (χ z.1.val (tt (ρ (zeta z.1).geometric))))
-    (_hsep : ∀ p, SeparatesBoundary
+    (_hsep : ∀ p, BoundaryCriterion
       (fun z : (Σ v : (goodFor k F R ρ), J v.val) =>
         rightSumOp (fun i => RestrictedProduct.mulSingle K z.1.val (q z.1 z.2 i)))
       (fun z => ev z.1.val z.2 (χ z.1.val (tt (ρ (zeta z.1).geometric))))

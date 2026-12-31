@@ -23,7 +23,9 @@ def main (args : List String) : IO Unit := do
   do
     let checked ← env.toKernelEnv.replay batch
     for n in [`DanusWeil.Places.assemble_transfer, `DanusWeil.Places.Matches.fromTrace,
-              `LiuStage.extendStage, `LiuRepair.scalar_on_irreducibles] do
+              `LiuStage.extendStage, `LiuRepair.scalar_on_irreducibles,
+              `DanusWeil.Places.fiberParameter, `DanusWeil.Places.fiberTransfer,
+              `DanusWeil.Places.fiberV1] do
       unless batch.contains n && (checked.find? n).isSome do
         throw <| IO.userError s!"Missing theorem {n}"
     IO.println s!"Kernel replay passed for {args.length} modules."
