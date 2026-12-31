@@ -1,0 +1,22 @@
+{
+  "kind": "proposal",
+  "id": "T000271",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 24–25 页定理 4.2 的全部上方位点及局部平凡化，第 34 页定理 4.3 的单因子扩域，约定见第 4 页定理 2.1。",
+  "module": "PlaceDoubleCosets",
+  "goal": "对可分闭包中的任意有限中间域，用底位点分解群与中间域固定子群的双陪集精确编号全部上方赋值。构造统一的可分闭包比较及绝对群嵌入，逐代表元给出分解群和惯性群的原像，证明上方几何 Frobenius 存在并计算其在底层模惯性的幂次。",
+  "dependencies": [
+    "T000173"
+  ],
+  "acceptance": "1. 禁止要求 E/F 正规、完全分裂、无分歧或保持常数域。使用现有 GlobalFunctionFieldPlace 和 Above。必须给出双陪集与全部上方位点的实际等价以及代表元的取值公式。\n2. e 和 ι 在选取 r 前一次固定。对每个 r 构造同一个 B，使赋值比较、分解群和惯性群两项充要条件同时成立。共轭方向是 r * ι σ * r⁻¹。\n3. 给出剩余域有限性及正相对次数 d，在 B 上得到几何 Frobenius。对任意两层的几何提升都证明与底层 d 次幂模惯性相等。不得用算术 Frobenius 或把 d 换成扩张总次数。\n4. 本项把 ShapiroTorsorSectors 的局部双陪集与实际位点对齐。实际局部域完备化、群概形整模型和扭子的几何分类仍需分别提供。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "局部 Shapiro 判据逐双陪集测试，规定水平则逐个上方位点给出。只证明两边有限或基数相同，不能保证同一编号同时保留局部稳定子、惯性和参数。把位点与 Frobenius 运输一次交付，可以核对 r 的左右方向和剩余域相对次数，尤其是非正规扩张与扩大常数域的情形。\n\n沿用 T000173 WeilPlaceConjugacy 及它导入的 AbsoluteInertia 和 ValuationOrbit。以 IsSepClosure.equiv 识别两个可分闭包，构造绝对群嵌入并证明像为逐点固定子群。用 DoubleCoset.eq 核对代表元，利用 exists_above 和 field_move 在两层上证明穷尽性及单射性。把上方位点表示为对共同常数子域 k 平凡的真赋值子环，允许 E 的完整常数域大于 k。\n\n对 r 以 r ∘ e 拉回赋值子环。用剩余域输运核对分解群和惯性群，复用同底层的 transport_residue 与 frob_coset。由剩余域线性无关元的提升控制有限次数。ValuationOrbit.exists_frob 需要已给出的全局函数域结构，须将其提升论证中仅需剩余域有限的部分落实到这里，不得把 k 假设成 E 的完整常数域。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。两层可分闭包、双陪集参数化、剩余域和几何提升共享同一扩张与代表元，可组织为多文件 PR。",
+    "statement": "import Conjectures.Liuxiv.WeilPlaceConjugacy\nimport Mathlib.GroupTheory.DoubleCoset\n\nnoncomputable section\nnamespace Liuxiv.PlaceDoubleCosets\nopen Liuxiv.AbsoluteInertia Liuxiv.FunctionFieldWeilProjection\n\nvariable {k F : Type} [Field k] [Field F] [Algebra k F]\n    (v : GlobalFunctionFieldPlace k F) (A : Above v)\n    (E : IntermediateField F (SeparableClosure F)) [FiniteDimensional F E]\n\nabbrev Fiber := {w : GlobalFunctionFieldPlace k E //\n  ∀ x : F, algebraMap F E x ∈ w.valSubring ↔ x ∈ v.valSubring}\n\nabbrev Index := DoubleCoset.Quotient\n  (A.val.decompositionSubgroup F : Set (Absolute F)) (E.fixingSubgroup : Set (Absolute F))\n\ndef cls (r : Absolute F) : Index v A E :=\n  DoubleCoset.mk (A.val.decompositionSubgroup F) E.fixingSubgroup r\n\ntheorem places (fin : Finite v.residueField) :\n    ∃ (e : SeparableClosure E ≃ₐ[E] SeparableClosure F)\n      (ι : Absolute E →* Absolute F) (w : Index v A E ≃ Fiber v E),\n      Function.Injective ι ∧ ι.range = E.fixingSubgroup ∧\n      (∀ σ x, ι σ (e x) = e (σ x)) ∧\n      Finite (Fiber v E) ∧\n      (∀ r x, x ∈ (w (cls v A E r)).val.valSubring ↔ r (x : E).val ∈ A.val) ∧\n      ∀ r : Absolute F,\n        let u := (w (cls v A E r)).val\n        ∃ (B : Above u) (d : ℕ),\n          (∀ x, x ∈ B.val ↔ r (e x) ∈ A.val) ∧\n          Finite u.residueField ∧ 0 < d ∧\n          Nat.card u.residueField = Nat.card v.residueField ^ d ∧\n          (∀ σ, σ ∈ B.val.decompositionSubgroup E ↔\n            r * ι σ * r⁻¹ ∈ A.val.decompositionSubgroup F) ∧\n          (∀ σ, σ ∈ inertia B.val ↔ r * ι σ * r⁻¹ ∈ inertia A.val) ∧\n          (∃ ψ, IsGeometricFrob u B ψ) ∧\n          ∀ φ ψ, IsGeometricFrob v A φ → IsGeometricFrob u B ψ →\n            r * ι ψ.val * r⁻¹ * (φ.val ^ d)⁻¹ ∈ inertia A.val\n\nend Liuxiv.PlaceDoubleCosets\nend\n",
+    "lean_lines": 5300,
+    "files": 17,
+    "modules": 36,
+    "compile_minutes": 39,
+    "replay_minutes": 37
+  }
+}
