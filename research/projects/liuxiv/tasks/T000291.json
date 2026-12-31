@@ -1,0 +1,23 @@
+{
+  "kind": "proposal",
+  "id": "T000291",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 32–33 页定理 4.3 的证明，精确限制到 D，特别是第 33 页自扭平均及其后的单射证明。",
+  "module": "SelfTwistRestriction",
+  "goal": "对任意扇区集合上的函数分量，从逐向量的模格紧支撑、单位纤维条件与标签直和推出限制在自扭不变量上单射。对每个自扭稳定的水平子空间构造不变量到完整限制像的线性同构，证明逆映射就是对任意提升作同一次平均。",
+  "dependencies": [
+    "T000059",
+    "T000063"
+  ],
+  "acceptance": "1. 格 L 在对 f 量化之后选择，不能预设所有向量共用一个格或预先给定能分离支撑的有限商。区分全自扭群和某个有限商上的特征集合。\n2. 不假定 p 是群同态，不要求 X 只有一个扇区。i 的像落在单位纤维，模格单位纤维上的函数值必须按 SupportData 回到原限制值。\n3. 先证明零核，再构造真实的线性同构。对每个稳定水平和每个提升都要验证逆映射公式，允许 U 为全空间。只证明不变量和限制像等维不够。\n4. 这里的下层是完整限制像。它与指定下层谱空间的相等仍需尖点延拓和谱分量修正。实际纤维描述、模格紧性、标签扭曲、自扭有限性和整点水平稳定性须另行实例化。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "由指定谱分量提升下层向量后，平均保持限制值，但逆映射是否依赖提升仍需证明。第 33 页用每个向量自己的格和支撑选择有限商。把分离支撑、谱分量上的单射和水平平均放在一起，就能核查从存在提升到唯一不变提升的全过程。这里 X 没有群结构，也没有假定存在全函数空间上的谱投影。\n\n若 r f=0，SupportData 保证模格后支撑的像避开单位元。取紧像的开补集，用 ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one 取得更小的开正规子群。紧群模此开子群有限。拉回该有限商的全部特征，核对开核及有限像。逐点应用 T000059 的 Liuxiv.AbelianCharacterDescent.finite_hom_units_of_finite 与 sum_char_eq_zero_of_ne_one 得扭曲总和为零。\n用 stab 和 move 将总和分成目标与其余标签两部分。目标部分由自扭不变性等于正整数倍 f，平凡特征保证倍数非零；用 iSupIndep 消去其他标签。复用 T000063 的 Liuxiv.OrbitProjectorIso.avgProjector 及 action_comp_avgProjector，将任意提升平均到 W，利用单位纤维保持限制和 U 的稳定性保持水平。由单射证明平均逆映射公式。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。可将有限商分离、有限特征求和、直和单射与逐水平平均逆分文件交付，预计 55–110 人时。",
+    "statement": "import Conjectures.Liuxiv.AbelianCharacterDescent\nimport Conjectures.Liuxiv.OrbitProjectorIso\nimport Mathlib.Topology.Algebra.ClopenNhdofOne\nimport Mathlib.Topology.Algebra.Group.Quotient\n\nnoncomputable section\nnamespace Liuxiv.SelfTwistRestriction\nopen Liuxiv.OrbitProjectorIso\n\nvariable {B X Y k Λ : Type} [CommGroup B] [TopologicalSpace B] [IsTopologicalGroup B]\n    [Field k] [CharZero k] [IsAlgClosed k] (p : X → B) (i : Y → X)\n    (V : Λ → Submodule k (X → k)) (s : Λ) (S : Subgroup (B →* kˣ))\n\ndef SupportData (f : X → k) : Prop :=\n  ∃ L : Subgroup B, CompactSpace (B ⧸ L) ∧ T2Space (B ⧸ L) ∧\n    ZeroDimensionalSpace (B ⧸ L) ∧\n    IsCompact ((fun x => QuotientGroup.mk' L (p x)) '' Function.support f) ∧\n    ∀ x, p x ∈ L → ∃ y, f x = f (i y)\n\ntheorem exactRestriction [Fintype S] [Invertible (Fintype.card S : k)]\n    (r : (X → k) →ₗ[k] (Y → k)) (res : ∀ f y, r f y = f (i y))\n    (fiber : ∀ y, p (i y) = 1) (supp : ∀ f ∈ V s, SupportData p i f)\n    (indep : iSupIndep V) (label : (B →* kˣ) → Λ)\n    (stab : ∀ χ : B →* kˣ, IsOpen (χ.ker : Set B) → Set.Finite (Set.range χ) →\n      (label χ = s ↔ χ ∈ S))\n    (move : ∀ χ : B →* kˣ, IsOpen (χ.ker : Set B) → Set.Finite (Set.range χ) →\n      ∀ f ∈ V s, (fun x => (χ (p x)).val * f x) ∈ V (label χ))\n    (T : S →* Module.End k (X → k))\n    (act : ∀ χ f x, T χ f x = (χ.val (p x)).val * f x)\n    (pres : ∀ χ, ∀ f ∈ V s, T χ f ∈ V s) :\n    let W := ⨅ χ : S, LinearMap.ker (T χ - 1)\n    (∀ f ∈ V s, f ∈ W → r f = 0 → f = 0) ∧\n    ∀ U : Submodule k (X → k), (∀ χ, ∀ f ∈ U, T χ f ∈ U) →\n      ∃ e : ((V s ⊓ U) ⊓ W : Submodule k (X → k)) ≃ₗ[k] ((V s ⊓ U).map r),\n        (∀ f, (e f).val = r f.val) ∧\n        ∀ f ∈ V s ⊓ U, ∀ y : (V s ⊓ U).map r, y.val = r f →\n          (e.symm y).val = avgProjector T f\n\nend Liuxiv.SelfTwistRestriction\n",
+    "lean_lines": 4900,
+    "files": 14,
+    "modules": 42,
+    "compile_minutes": 31,
+    "replay_minutes": 27
+  }
+}
