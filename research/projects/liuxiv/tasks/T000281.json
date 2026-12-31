@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000281",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 33 页定理 4.3 的证明，对偶中心正合列上的局部平凡核比较。",
+  "module": "DualCenterLocalKernel",
+  "goal": "对有限作用的交换群到置换环面的连续等变满射，证明每个子群的不动点满射和核值余循环的局部、整体平凡性反射。在分解群共轭并稠密时，证明置换环面局部平凡核消失，并构造每个中间项局部平凡类的核值局部平凡代表。",
+  "dependencies": [],
+  "acceptance": "1. permutation 对连续余循环成立，不要求余循环局部常值或有限像。只对指标作用要求局部常值，稠密性按所列共轭并使用。不得假设某个 D v 已经稠密。\n2. comparison 的第一、二项须覆盖任意子群。第二项应用于两个核值余循环之商时给出类映射单射，包含全群和各局部子群。\n3. 最后一项须给出一个全局 e 和同一个连续核值 a，在每个 D v 有核内平凡化。不得用不同的全局类分别满足各个局部条件。核值用 p(a g)=1 表达，须保留原拓扑的连续性。\n4. 此处是双射的余循环表述。实际对偶中心列及作用的识别、分解群稠密性的算术证明、对偶核和原扭子集的有限性及等势定理尚需提供。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "扭子类满射的计数需要对偶局部平凡类的双射。只在整体上消去投影仍不能保证提升的局部平凡性。把不动点提升、置换环面消失、代表的修正及单射放在同一份交付，能让审查者逐步检查两次使用正合性的位置。对偶环面的系数没有域自同构作用，不能以原群诱导环面的 Hilbert 90 代替。\n\n先对每个 i 看开稳定子。局部平凡性经共轭传递，故在稠密集合与此稳定子的交上第 i 坐标为 1。用 isClosed_eq 和连续性扩展到整个稳定子。按 MulAction.orbitEquivQuotientStabilizer 分轨道，将余循环视作半直积截面，复用 Conjectures.Liuxiv.ShapiroSectionTransport 对截面间共轭元的等价，把稳定子上的平凡化传回各轨道。\n不动点提升可直接在点上实现。令 n 为 H 在 E 上的像的阶，以 IsAlgClosed.exists_pow_nat_eq 对不动元的每个不同坐标值统一取 n 次根，所得元仍不动。任选其原像，取有限像上的轨道乘积（按群元素计重），得所求不动提升。用此消去平凡化元的投影。最后整体平凡化 p∘c，提升平凡化元 e 后修正 c，再逐个 D v 应用平凡性反射。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。轨道输运、稠密性、有限作用的范数、不动点及两次余循环修正可分文件实现，预计 60–120 人时。",
+    "statement": "import Conjectures.Liuxiv.ShapiroSectionTransport\n\nnoncomputable section\nnamespace Liuxiv.DualCenterLocalKernel\n\nvariable {Γ V I E k : Type} [Group Γ] [TopologicalSpace Γ] [IsTopologicalGroup Γ]\n    [Field k] [IsAlgClosed k] [TopologicalSpace k] [T2Space k] [IsTopologicalRing k]\n    [Finite I] [MulAction Γ I] [CommGroup E] [TopologicalSpace E] [IsTopologicalGroup E]\n    (D : V → Subgroup Γ) (α : Γ →* MulAut E) (p : E →* (I → kˣ))\n\ndef Cocy (c : Γ → E) : Prop :=\n  Continuous c ∧ ∀ g h, c (g*h) = c g * α g (c h)\n\ndef Triv (c : Γ → E) (H : Subgroup Γ) (e : E) : Prop :=\n  ∀ g ∈ H, c g * α g e = e\n\ndef Local (c : Γ → E) : Prop :=\n  Cocy α c ∧ ∀ v, ∃ e, Triv α c (D v) e\n\ntheorem permutation (hi : ∀ i : I, IsLocallyConstant (fun g : Γ => g • i))\n    (dense : Dense {g : Γ | ∃ (v : V) (r : Γ), r⁻¹ * g * r ∈ D v})\n    (c : Γ → I → kˣ) (hc : Continuous c)\n    (law : ∀ g h i, c (g*h) i = c g i * c h (g⁻¹ • i))\n    (loc : ∀ v, ∃ b : I → kˣ, ∀ g ∈ D v, ∀ i, c g i * b (g⁻¹ • i) = b i) :\n    ∃ b : I → kˣ, ∀ g i, c g i * b (g⁻¹ • i) = b i\n\ntheorem comparison (hi : ∀ i : I, IsLocallyConstant (fun g : Γ => g • i))\n    (dense : Dense {g : Γ | ∃ (v : V) (r : Γ), r⁻¹ * g * r ∈ D v})\n    (fin : Set.Finite (Set.range α)) (ha : ∀ e, Continuous (fun g => α g e))\n    (hp : Continuous p) (onto : Function.Surjective p)\n    (eqv : ∀ g e i, p (α g e) i = p e (g⁻¹ • i)) :\n    (∀ H : Subgroup Γ, ∀ b : I → kˣ, (∀ g ∈ H, ∀ i, b (g⁻¹ • i) = b i) →\n      ∃ e : E, p e = b ∧ ∀ g ∈ H, α g e = e) ∧\n    (∀ H : Subgroup Γ, ∀ c : Γ → E, (∀ g ∈ H, p (c g) = 1) →\n      (∃ e, Triv α c H e) → ∃ e, p e = 1 ∧ Triv α c H e) ∧\n    ∀ c : Γ → E, Local D α c →\n      ∃ (a : Γ → E) (e : E), Cocy α a ∧ (∀ g, p (a g) = 1) ∧\n        (∀ v, ∃ z, p z = 1 ∧ Triv α a (D v) z) ∧\n        (∀ g, a g = e⁻¹ * c g * α g e)\n\nend Liuxiv.DualCenterLocalKernel\n",
+    "lean_lines": 5500,
+    "files": 15,
+    "modules": 44,
+    "compile_minutes": 33,
+    "replay_minutes": 29
+  }
+}
