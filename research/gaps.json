@@ -27942,6 +27942,28 @@
       "route_source": "minor-truncation"
     },
     {
+      "id": "L-goldbach-no-fan-cover86",
+      "statement": "by\n  classical\n  exact\n    ∀ (X : Fin 100 → Fin 5 → Fin 10)\n      (E : Fin 5 → Fin 10 → Fin 5 → Equiv.Perm (Fin 10)),\n      (∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))) →\n      (∀ (t : Fin 100) (i j k : Fin 5), j ≠ i → k ≠ i →\n        E i (X t i) k ((E i (X t i) j).symm (X t j)) = X t k) →\n      let s := fun (i : Fin 5) (a : Fin 10) (k : Fin 5) =>\n        decide (Equiv.Perm.sign (E i a k) = 1)\n      let compatible := fun (i j : Fin 5) (a b : Fin 10) =>\n        ∀ k l, k ≠ i → k ≠ j → l ≠ i → l ≠ j →\n          (s i a k = s i a l ↔ s j b k = s j b l)\n      let lines := fun i : Fin 5 => Finset.univ.filter fun a : Fin 10 =>\n        ∃ (j : Fin 5) (U V : Finset (Fin 10)), i ≠ j ∧\n          (U.card = 3 ∧ V.card = 3 ∧ ∀ u ∈ U, ∀ v ∈ V, compatible i j u v) ∧ a ∈ U\n      let n := (Finset.univ.filter fun t : Fin 100 => ∃ i, X t i ∈ lines i).card\n      (¬ ∃ i j a, i ≠ j ∧\n        4 ≤ (Finset.univ.filter (fun b : Fin 10 => compatible i j a b)).card) →\n      86 ≤ n ∧ (n = 86 →\n        ∃ i j k l m : Fin 5,\n          (i ≠ j ∧ i ≠ k ∧ i ≠ l ∧ i ≠ m ∧ j ≠ k ∧ j ≠ l ∧ j ≠ m ∧\n            k ≠ l ∧ k ≠ m ∧ l ≠ m) ∧\n          (lines i).card = 6 ∧ (lines j).card = 6 ∧ (lines k).card = 6 ∧\n          (lines l).card = 3 ∧ (lines m).card = 3)",
+      "plain_statement": {
+        "zh": "设百行五列阵列使用十个符号，任意两个不同列的有序对投影均为双射。任取与各条线相符的置换族 E。假设每条线在每一其他方向至多有三个兼容伙伴。标出参加至少一个完全兼容三对三组的所有线。标出的线共覆盖至少 86 个不同行。若恰覆盖 86 行，五个方向中标出的线数排序为 3、3、6、6、6。",
+        "en": "Take a 100-row five-column array on ten symbols with every projection onto two distinct columns bijective. For any fitting permutation family E, suppose each line has at most three compatible partners in each other direction. Mark all lines in at least one complete compatible three-by-three block. Their union covers at least 86 distinct rows. At equality the sorted counts of marked lines by direction are 3, 3, 6, 6, 6."
+      },
+      "imports": [],
+      "program": "foundation",
+      "parallel": true,
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+      "track": "mols-ten-cross",
+      "role": "lemma",
+      "depends_on": [],
+      "brief": {
+        "zh": "线 (i,a) 为第 i 列取值 a 的行集。对线上的每一行及异于 i 的列 j,k，先用 E(i,a,j) 的逆再用 E(i,a,k) 将第 j 列取值送到第 k 列取值。两个不同方向的线兼容，当且仅当在其余三列上，两个置换奇偶序列具有相同的相等关系。一个组在两个方向各选三条线，九个交叉全部兼容。每行只计一次。无需假设母题失败，未断言下界可以达到。",
+        "en": "A line (i,a) consists of the rows with entry a in column i. On this line, for j,k distinct from i, applying the inverse of E(i,a,j) followed by E(i,a,k) takes entry j to entry k. Lines in distinct directions are compatible when the parity bits of their permutations have the same agreement pattern on the other three columns. A block uses three lines in each of two directions with all nine crossings compatible. Count each row once. No counterexample hypothesis is required. Attainability is left open."
+      },
+      "module": "Conjectures.Goldbach.NoFanCover86",
+      "file": "lean/Conjectures/Goldbach/NoFanCover86.lean",
+      "route_source": "mols-ten-cross"
+    },
+    {
       "id": "L-goldbach-cut-4a1bf10b303b2a5ecf1207fd",
       "statement": "∀ (x1 : ℝ), (0 : ℝ) < x1 → ∃ (x2 : ℕ), ∀ (x3 : ℕ), x2 ≤ x3 → ∑ x4 ∈ Finset.range ((2 : ℕ) ^ x3 + (1 : ℕ)) with (2 : ℕ) ^ x3 ≤ (3 : ℕ) * x4 ∧ (3 : ℕ) * x4 ≤ (2 : ℕ) * (2 : ℕ) ^ x3 ∧ x4 % (2 : ℕ) = (1 : ℕ), ((((2 : ℝ) * if Nat.Prime x4 then Real.log ↑x4 else (0 : ℝ)) + (2 : ℝ) * if Nat.Prime ((2 : ℕ) ^ x3 - x4) then Real.log ↑((2 : ℕ) ^ x3 - x4) else (0 : ℝ)) - (4 : ℝ)) ≤ ((2 / 3 : ℝ) + x1) * (2 : ℝ) ^ x3",
       "plain_statement": {
@@ -34256,6 +34278,19 @@
         "arc-budget"
       ],
       "route_source": "major-arc-model-assembly"
+    },
+    {
+      "id": "mols-ten-cross",
+      "title": {
+        "zh": "十阶正交阵列的偶交叉",
+        "en": "Even crossings in orthogonal arrays of order ten"
+      },
+      "description": {
+        "zh": "研究百行五列十符号阵列中兼容线的分布，为偶交叉归一化问题提供可独立核验的必要条件。",
+        "en": "Study the distribution of compatible lines in five-column arrays on ten symbols and give independently checkable necessary conditions for the even cross problem."
+      },
+      "feeds": [],
+      "route_source": "mols-ten-cross"
     },
     {
       "id": "ratios-conditional",
