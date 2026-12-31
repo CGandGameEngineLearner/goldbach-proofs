@@ -1,0 +1,22 @@
+{
+  "kind": "proposal",
+  "id": "T000261",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 4 页表 1、定理 2.1 及第 5–8 页证明中绝对单因子的群型、特征与图作用分支。",
+  "module": "CartanActionTable",
+  "goal": "分类任意非空连通可正定对称化的整 Cartan 矩阵及保持它的任意群作用。推出唯一的标准群型与扭曲标签、完整图自同构群的阶、同阶作用像在图自同构下的共轭性，并对每个素特征唯一选中表 1 的一行。",
+  "dependencies": [
+    "T000140"
+  ],
+  "acceptance": "1. finiteType 仅用整矩阵条件、连通性和有理正定对称化。不能假定分类、已知编号、图自同构阶或已知作用标签。Γ 可无限，计算 ρ.range。\n2. realizes 的矩阵等式保留长短根方向。检查 A₁、B₂ 与换号后的 C₂、D₃ 与 A₃ 的低秩归一。共轭元本身要保持 Cartan 矩阵，并同时作用于整个子群。D₄ 二阶像归入第 3 行，三阶和六阶像虽同在第 4 行，标签仍须不同。\n3. row 以表 1 自上而下从 1 编到 21。第 1–4 行为分裂经典、外 A、外 D、试性。第 5–9 行为 G₂ 和 F₄，第 10–14 行分开分裂及外 E₆，第 15–21 行为 E₇ 和 E₈。须对每个素特征证明存在且唯一。\n4. 这里只消去图和特征的分类前提。由实际根数据取得 finiteType 和保持作用、分辨常数与几何非常数作用、惯性及开集分支，以及在所有指定位点实现参数，仍须独立落实。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "表 1 的输入是绝对单因子上的实际作用。预填一个标签再按素数分情况，会遗漏最重要的识别问题。例如 D₄ 上任意一个二阶像应能通过同一次编号送到标准对换，而三阶和六阶像进入试性分支。把正定分类、有效像识别和表格选择一次交付，可以检查它们共用同一矩阵、同一编号约定和同一个有效像。允许将长证明按图形、线性代数和群作用分文件。\n\n复用 T000140 ClassicalLeviDiagrams.diagram、Node 和它导入的 T000101 QuasiSplitReciprocityReduction.SimpleQuasiSplitType。已核对其对 v1 的用途，A 的参数为秩加一，B 从二阶秩起，C 从三阶秩起，D 从四阶秩起。既有 deltaOrder_dvd_diagramAutOrder 只给数值整除，两个数与真实作用的关系须在此证明。只使用这些数学定义，不沿用旧任务的分支结论。\n\n可从正定二次型限制到小子图，排除环、多重分叉与不容许的边重。对路径及三臂树分别确定可能的臂长、边重和方向，构造与锁定 Mathlib 的 CartanMatrix 矩阵之间的编号，证明标准型互异。计算保持有向矩阵的全部置换，特别证明 D₄ 三条臂给出完整 S₃ 以及各阶子群的共轭性。最后据有效像阶数选标签，逐行核对素数范围。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。本任务包含有限型分类的实质证明，按一份大型多文件 PR 估算。各类子图共享二次型引理，建议限制各文件导入并分开核算编译和回放。",
+    "statement": "import Conjectures.Liuxiv.ClassicalLeviDiagrams\nimport Mathlib.Data.Rat.Defs\nimport Mathlib.Data.Nat.Prime.Basic\n\nnoncomputable section\nnamespace Liuxiv.CartanActionTable\nopen Liuxiv.ClassicalLeviDiagrams\nopen Liuxiv.QuasiSplitReciprocityReduction\nopen Equiv\n\ndef finiteType {I : Type} [Fintype I] (A : Matrix I I ℤ) : Prop :=\n  Nonempty I ∧ (∀ i, A i i = 2) ∧ (∀ i j, i ≠ j → A i j ≤ 0) ∧\n  (∀ i j, A i j = 0 ↔ A j i = 0) ∧\n  (∀ i j, Relation.ReflTransGen (fun u v => A u v ≠ 0) i j) ∧\n  ∃ d : I → ℚ, (∀ i, 0 < d i) ∧\n    (∀ i j, d i * A i j = d j * A j i) ∧\n    ∀ x : I → ℚ, x ≠ 0 → 0 < ∑ i, ∑ j, x i * d i * A i j * x j\n\ndef row (p k : ℕ) (t : Tag) : Prop :=\n  t.byTag (motive := fun _ => Prop)\n    (fun _ _ => k = 1) (fun _ _ => k = 2) (fun _ _ => k = 1)\n    (fun _ _ => k = 1) (fun _ _ => k = 1) (fun _ _ => k = 3)\n    (fun _ => k = 4)\n    ((3 ≤ p ∧ k = 5) ∨ (p = 2 ∧ k = 6))\n    ((5 ≤ p ∧ k = 7) ∨ (p = 3 ∧ k = 8) ∨ (p = 2 ∧ k = 9))\n    (fun outer => if outer then (3 ≤ p ∧ k = 13) ∨ (p = 2 ∧ k = 14)\n      else (5 ≤ p ∧ k = 10) ∨ (p = 3 ∧ k = 11) ∨ (p = 2 ∧ k = 12))\n    ((5 ≤ p ∧ k = 15) ∨ (p = 3 ∧ k = 16) ∨ (p = 2 ∧ k = 17))\n    ((7 ≤ p ∧ k = 18) ∨ (p = 5 ∧ k = 19) ∨ (p = 3 ∧ k = 20) ∨ (p = 2 ∧ k = 21))\n\nvariable {I Γ : Type} [Fintype I] [Group Γ] (A : Matrix I I ℤ) (ρ : Γ →* Perm I)\n\ndef preserves (u : Perm I) : Prop := ∀ i j, A (u i) (u j) = A i j\n\ndef realizes (t : Tag) : Prop :=\n  (∃ e : I ≃ Node t, ∀ i j, A i j = (diagram t).cm (e i) (e j)) ∧\n  Nat.card ρ.range = t.deltaOrder\n\ntheorem classify (h : finiteType A) (inv : ∀ g, preserves A (ρ g)) :\n    (∃! t : Tag, realizes A ρ t) ∧\n    ∀ t : Tag, realizes A ρ t →\n      Nat.card {u : Perm I // preserves A u} = t.diagramAutOrder ∧\n      (∀ p : ℕ, Nat.Prime p → ∃! k : ℕ, row p k t) ∧\n      ∀ H : Subgroup (Perm I), (∀ u ∈ H, preserves A u) →\n        Nat.card H = t.deltaOrder →\n        ∃ e : Perm I, preserves A e ∧ ∀ u : Perm I,\n          u ∈ ρ.range ↔ e * u * e⁻¹ ∈ H\n\nend Liuxiv.CartanActionTable\nend\n",
+    "lean_lines": 11500,
+    "files": 32,
+    "modules": 40,
+    "compile_minutes": 42,
+    "replay_minutes": 42
+  }
+}
