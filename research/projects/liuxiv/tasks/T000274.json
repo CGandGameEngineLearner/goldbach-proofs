@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000274",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 26–27 页定理 4.2 证明中紧支撑直像的截断极限与对应算子比较，亦用于第 29 页定理 4.3 证明 (4) 的乘积截断。",
+  "module": "TruncationComparison",
+  "goal": "给定同一空间的两套有向拟紧开穷尽和包含映射上的协变线性系统，证明双向余终并构造唯一的直接极限同构。给出两侧代表元相等的有限阶段判据，再从不同截断系之间的逐包含比较，构造并识别两侧可以改变截断界的极限算子。",
+  "dependencies": [],
+  "acceptance": "1. 允许任意非空有向预序，不能假设截断序列可数、两侧共用指标、存在严格递增的重编号、过渡映射单射或空间 Hausdorff。必须从穷尽和拟紧性证明双向余终。\n2. same 只在某个共同拟紧开上比较代表元，须证明它与经 e 后极限相等双向等价。不能直接假定由包含诱导的极限同构。\n3. u 与 v 不要求单调或增大。输入只有交叉包含时的两项逐向量条件，不得增添同侧相容性或已下降算子。须构造唯一一对极限算子并证明由同一个 e 交织。\n4. 本项处理上同调向量空间已经给定后的极限步骤。几何截断的开性与拟紧性、紧支撑基变换、实际 Hecke 与部分 Frobenius 对应在有限阶段的比较及腿上的层论仍须独立证明。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "在指定分支的几何空间已经识别后，上下两套截断的指标和界仍可能不同。仅有抽象极限同构，无法确认它是否把同一个 Hecke 对应或部分 Frobenius 的有限阶段代表送到对侧。这里让同一个 e 同时控制代表元的等价关系和算子的下降，避免把极限相容性作为额外前提。\n\n用 IsCompact.elim_directed_cover 为任意拟紧开子集找到任一侧足够大的截断。对两侧的包含映射分别构造 DirectedSystem，使用 Module.DirectLimit.lift、of_f 与 hom_ext 比较不同上界并验证双向复合。用 exists_of 和 exists_eq_of_of_eq 将极限相等性化为共同阶段上的相等，证明 same 的充要性。只需开集上的系统时，可先对集合取内部，得到签名中的集合索引系统。\n\n最后处理两侧改变界的 A、B。两项比较假设只跨系统使用。对同侧需比较的两个输入，先在另一侧选共同上界，再把输出送到更大的拟紧开。由此导出两侧各自下降所需的关系，验证唯一性及交织等式。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。余终界、极限同构、共同阶段判据和跨截断算子下降在同一套代表元接口下交付。",
+    "statement": "import Mathlib.Algebra.Colimit.Module\nimport Mathlib.Topology.Compactness.Compact\n\nnoncomputable section\nnamespace Liuxiv.TruncationComparison\nopen scoped Classical\nopen Module\n\nvariable {k X I J : Type} [Field k] [TopologicalSpace X] [Preorder I] [Preorder J]\n    [Nonempty I] [Nonempty J] [IsDirectedOrder I] [IsDirectedOrder J]\n    (F : Set X → Type) [∀ Z, AddCommGroup (F Z)] [∀ Z, Module k (F Z)]\n    (f : ∀ Z Z' : Set X, Z ⊆ Z' → F Z →ₗ[k] F Z')\n    (U : I →o Set X) (V : J →o Set X)\n\ndef exhaust : Prop :=\n  (∀ i, IsOpen (U i) ∧ IsCompact (U i)) ∧ (⋃ i, U i) = Set.univ\n\nabbrev arrows (i j : I) (h : i ≤ j) := f (U i) (U j) (U.monotone h)\n\nabbrev Limit := Module.DirectLimit (fun i => F (U i)) (arrows F f U)\n\nabbrev into (i : I) : F (U i) →ₗ[k] Limit F f U :=\n  Module.DirectLimit.of k I (fun i => F (U i)) (arrows F f U) i\n\ndef same (i : I) (j : J) (x : F (U i)) (y : F (V j)) : Prop :=\n  ∃ (Z : Set X) (_ : IsCompact Z) (_ : IsOpen Z) (a : U i ⊆ Z) (b : V j ⊆ Z),\n    f _ _ a x = f _ _ b y\n\ntheorem compareLimits (hu : exhaust U) (hv : exhaust V)\n    (idF : ∀ Z, f Z Z (Set.Subset.refl Z) = LinearMap.id)\n    (compF : ∀ A B C (h : A ⊆ B) (l : B ⊆ C),\n      (f B C l).comp (f A B h) = f A C (h.trans l)) :\n    (∀ i, ∃ j, U i ⊆ V j) ∧ (∀ j, ∃ i, V j ⊆ U i) ∧\n    ∃! e : Limit F f U ≃ₗ[k] Limit F f V,\n      (∀ i j x y, e (into F f U i x) = into F f V j y ↔ same F f U V i j x y) ∧\n      ∀ (u : I → I) (v : J → J)\n        (A : ∀ i, F (U i) →ₗ[k] F (U (u i)))\n        (B : ∀ j, F (V j) →ₗ[k] F (V (v j))),\n        (∀ i j (h : U i ⊆ V j) x,\n          same F f U V (u i) (v j) (A i x) (B j (f _ _ h x))) →\n        (∀ j i (h : V j ⊆ U i) y,\n          same F f U V (u i) (v j) (A i (f _ _ h y)) (B j y)) →\n        ∃! p : Module.End k (Limit F f U) × Module.End k (Limit F f V),\n          (∀ i x, p.1 (into F f U i x) = into F f U (u i) (A i x)) ∧\n          (∀ j y, p.2 (into F f V j y) = into F f V (v j) (B j y)) ∧\n          ∀ z, e (p.1 z) = p.2 (e z)\n\nend Liuxiv.TruncationComparison\nend\n",
+    "lean_lines": 3000,
+    "files": 10,
+    "modules": 10,
+    "compile_minutes": 32,
+    "replay_minutes": 31
+  }
+}
