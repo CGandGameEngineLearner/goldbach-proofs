@@ -6,7 +6,7 @@
     "en": "Let w be log on primes and zero elsewhere, R_b(n) the ordered convolution of b with itself and S(n) the product of 1+1/(p−2) over odd prime divisors of n. Fix any target set P containing arbitrarily large even integers along which S stays bounded. For each nonnegative sequence v with finite limit L prove the following equivalence. There is a δ>0 such that every real b satisfying b²=bw pointwise, with the series ∑_{k≥1} v(k)(w(k)−b(k))²/k convergent and less than δ, has R_b(n)>0 for all sufficiently large even n in P, with the cutoff allowed to depend on b, if and only if L>0 and there is some c>0 with R_w(n)≥cn for every sufficiently large even n in P."
   },
   "brief": {
-    "zh": "把所有大偶数上的定量正性与一次固定删除后的定性正性联系起来。目标集可取全部偶数或任意无穷的二次幂子集。要求同时判定 v 任意慢地趋于零时是否还能保持稳定。只要求等价关系，不预设真实卷积的线性下界。",
+    "zh": "把目标集 P 中所有充分大的偶数上的定量正性与一次固定删除后的定性正性联系起来。目标集可取全部偶数或任意无穷的二次幂子集。要求同时判定 v 任意慢地趋于零时是否还能保持稳定。只要求等价关系，不预设真实卷积的线性下界。",
     "en": "Compare quantitative positivity to eventual qualitative positivity under a single global deletion. The target family includes all evens and any infinite subset of powers of two. Cover arbitrarily slow decay of v. Only the equivalence is sought. No quantitative Goldbach bound is assumed."
   },
   "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cb68413daff40e2953a5aed94f42bcf4db470392/lean/Conjectures/Goldbach/CentralSieveUpper.lean",
