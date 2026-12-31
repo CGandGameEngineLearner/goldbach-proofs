@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "1a1a02c2d310b23a48fcd33ba610d069db7b2f44",
+  "request_id": "tm-shoot18-delayed-halt-v1",
+  "parent": {
+    "id": "L-goldbach-tm-goldbach18-behavior-challenge",
+    "statement_sha256": "cc7582eb931341ebb0646ff4eae47217e23c850d330dc96aa3d97f8628ad215c"
+  },
+  "motivation": {
+    "zh": "申请独立核验 Shoot18 在同一张表上的两类行为。数对规则覆盖空带轨迹以外的输入。空带定理还要求给出停机步数对应的反例上界。严格版要求在 H(n) 当场停机，Shoot18 在此处还会运行 21 步。修订版指定另一张表。提案人已完成本地 Lean 验证，申请由维护者评估独立立题的价值。",
+    "en": "Shoot18 supports two checks on one fixed table. Its pair rules cover inputs outside the blank run, and the blank-run theorem bounds a counterexample in terms of the halting time. The strict task requires an immediate halt at H(n), whereas Shoot18 runs for 21 more steps. The revised task fixes a different table. The proposer has a local Lean proof and requests independent review."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-tm-shoot18-delayed-halt",
+      "statement": "by\n  exact (\n    let Config := Fin 18 × (ℤ → Bool)\n    let Move := Bool × Bool × Fin 18\n    let Row := Option Move × Option Move\n    let M : Fin 18 → Row := fun i =>\n      match i.val with\n      | 0 => (some (true, false, 8), some (true, true, 0))\n      | 1 => (some (false, true, 3), some (true, false, 0))\n      | 2 => (some (false, false, 3), some (true, true, 5))\n      | 3 => (some (false, true, 4), some (true, false, 16))\n      | 4 => (none, some (true, true, 2))\n      | 5 => (some (false, true, 14), some (true, false, 6))\n      | 6 => (some (true, true, 13), some (false, true, 7))\n      | 7 => (some (false, false, 8), some (true, true, 7))\n      | 8 => (some (true, false, 3), some (false, false, 9))\n      | 9 => (some (false, false, 10), some (true, false, 9))\n      | 10 => (some (true, false, 11), some (true, false, 10))\n      | 11 => (some (false, true, 15), some (false, true, 12))\n      | 12 => (some (false, true, 0), some (true, true, 12))\n      | 13 => (some (false, false, 11), some (true, true, 13))\n      | 14 => (some (true, false, 14), some (false, false, 1))\n      | 15 => (none, some (false, true, 5))\n      | 16 => (some (true, false, 17), some (true, true, 4))\n      | 17 => (some (false, false, 6), some (true, false, 17))\n      | _ => (none, none)\n    let step := fun (c : Config) =>\n      let row := M c.1\n      ((if c.2 0 then row.2 else row.1)).map fun (bit, right, q) =>\n        let displacement : ℤ := if right then 1 else -1\n        (q, fun i =>\n          let j := i + displacement\n          if j = 0 then bit else c.2 j)\n    let initial : Config := (0, fun _ => false)\n    let run := fun (c : Config) (t : ℕ) =>\n      Nat.rec (motive := fun _ => Option Config) (some c)\n        (fun _ previous => previous.bind step) t\n    let reaches := fun (c d : Config) =>\n      ∃ t : ℕ, 0 < t ∧ run c t = some d\n    let C := fun (p q : ℕ) =>\n      ((14 : Fin 18), fun i : ℤ => decide ((0 ≤ i ∧ i ≤ (p : ℤ)) ∨\n        ((p : ℤ) + 2 ≤ i ∧ i ≤ (p : ℤ) + (q : ℤ) + 2)))\n    let H := fun (n : ℕ) =>\n      ((2 : Fin 18), fun i : ℤ => decide (i = -1 ∨ (1 ≤ i ∧ i ≤ (n : ℤ))))\n    let bad := fun n : ℕ =>\n      4 ≤ n ∧ Even n ∧ ∀ p q : ℕ, Nat.Prime p → Nat.Prime q → p + q ≠ n\n    run initial 70 = some (C 2 2) ∧\n    (∀ p q : ℕ, 2 ≤ p → 2 ≤ q →\n      (Nat.Prime p ∧ Nat.Prime q → reaches (C p q) (C (p+q) 2)) ∧\n      (¬ (Nat.Prime p ∧ Nat.Prime q) → reaches (C p q) (C (p-1) (q+1)))) ∧\n    (∀ q : ℕ, 2 ≤ q → run (C 1 q) 4 = some (H (q+1))) ∧\n    (∀ n : ℕ, step (H n) ≠ none ∧\n      ∃ c : Config, run (H n) 21 = some c ∧ c.1 = 4 ∧ c.2 0 = false ∧ step c = none) ∧\n    ((∃ (t : ℕ) (c : Config), run initial t = some c ∧ step c = none) ↔\n      ∃ n : ℕ, bad n) ∧\n    (∀ (t : ℕ) (c : Config), run initial t = some c → step c = none →\n      ∃ n : ℕ, bad n ∧ n ≤ 2*t+4)\n  )",
+      "plain_statement": {
+        "zh": "核验固定的 18 态二符号机 Shoot18。证明从空带运行 70 步到达 C(2,2)。对任意 p,q 均至少为 2 的输入，双素数时到达 C(p+q,2)，否则到达 C(p−1,q+1)。证明从 C(1,q) 经 4 步到达指定输出，再经 21 步停机。证明空带停机等价于强哥德巴赫猜想存在反例，且若第 t 步停机，则存在不超过 2t+4 的反例。",
+        "en": "Verify the fixed 18-state binary machine Shoot18. From blank it reaches C(2,2) at step 70. For p,q at least 2, it reaches C(p+q,2) for two primes and C(p−1,q+1) otherwise. C(1,q) reaches the output in 4 steps and halts 21 steps later. Prove that it halts from blank iff strong Goldbach has a counterexample, with a witness at most 2t+4 if it halts at step t."
+      },
+      "brief": {
+        "zh": "双向无限纸带以读头为原点。C(p,q) 处于状态 14，从原点起依次是 p+1 个 1、一格 0、q+1 个 1，其他位置为 0。H(n) 处于状态 2，仅在 −1 和 1 到 n 处写 1。短输入要求 q 至少为 2。请对每个自然数 n 核对 H(n) 仍有后继，且恰好再执行 21 条指令后在状态 4 读 0 停机。空带从状态 0 出发。反例是不能写成两个素数之和的至少为 4 的偶数，允许两素数相同。可先核对短输入，再验证整条数对轨迹。已有本地证明，待独立核验。",
+        "en": "Use head-relative coordinates. C(p,q) starts in state 14 on the first of two runs of p+1 and q+1 ones separated by one zero. In state 2, H(n) has ones only at −1 and 1 through n. All other cells are zero. Check the short rule for q at least 2. For every natural n, H(n) has a successor and halts after 21 moves in state 4 reading zero. Blank starts in state 0. A counterexample is an even number at least 4 with no prime pair sum, allowing repeats. A local proof awaits independent review."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/9250#discussioncomment-20865295",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "tm-halting"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-tm-shoot18-delayed-halt"
+      ],
+      "output": "L-goldbach-tm-goldbach18-behavior-challenge",
+      "explanation": {
+        "zh": "保留原预置数对语义，在指定输出之后增加固定的停机段。原题要求在该输出处立即停机，故本命题不能关闭原题。",
+        "en": "This preserves the original pair semantics and adds a fixed delay after the specified output. The original task requires immediate halting there and remains unresolved by this result."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "请评估该联合命题是否适合独立核验。已有原表和本地验证说明见 https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/9250#discussioncomment-20898789 。本提案保留旧题、既有验收记录和分值。",
+    "en": "Please assess the joint statement for separate verification. See the follow-up at https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/9250#discussioncomment-20898789 for the local verification report. This proposal leaves existing tasks, credits and scores unchanged."
+  }
+}
