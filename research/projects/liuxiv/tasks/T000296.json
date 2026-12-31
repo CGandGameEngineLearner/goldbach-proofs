@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000296",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 39 页定理 4.5 的证明，固定有限驯商与标准扩张 yᵉ=z。",
+  "module": "StandardTameSeries",
+  "goal": "给定常数环扩张的 d 元基，沿 z↦yᵉ 明确构造幂级数环的 ed 元基及其全部坐标。对整环上的 d 阶常数自同构和原始 e 次单位根，求出分式域扩张次数、Galois 性、惯性与 Frobenius 作用、共轭公式及所有自同构的唯一正规形。",
+  "dependencies": [],
+  "acceptance": "1. coordinates 适用于任意所列交换环，必须给出每一个系数的反向公式。仅证明有限生成或自由性不够。galois 在整环假设下还须验证分式域嵌入与原级数映射相容。\n2. t 与 F 在所有上层级数上按签名作用，F 固定变量。检查 F t F⁻¹=t^q，正规形按 t 的幂在左、F 的幂在右编号。必须证明双射，不能只证明两个生成元满足关系。\n3. 允许 e=1 或 d=1，不能附加 d 与剩余特征互素的条件。不得预设域次数、Galois 性或 Frobenius 提升的穷尽性。\n4. 本项给出统一的代数计算。实际 Witt 常数环上的基、Frobenius 和单位根的选取、垂直完备化后仍为域、各中间域垂直素点唯一及兼容性另证。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "后续垂直比较需要在特征零系数环和剩余域上识别同一个标准驯商。若只求域扩张次数，无法把惯性、常数 Frobenius 和后面的权空间编号对齐。统一在幂级数上给出坐标公式和显式生成元，两次实例化就可直接比较。已有跨研究台的 tame_coordinates 处理给定根的单项式表示，不能直接给出此处的环基及全部自同构。\n\n用 PowerSeries.map 作用于系数，再用 PowerSeries.expand 代入 yᵉ。将次数按 e 的余类拆开，由 PowerSeries.coeff_expand 与常数基的 repr 核对正反复合，证明线性并构造基。然后以 IsFractionRing.lift 延拓底环嵌入，使用 IsFractionRing.finrank_eq 得到次数。\n在上层环上用 rescale ζ 表示 y↦ζy，系数映射表示固定 y 的 Frobenius。用 PowerSeries.coeff_rescale、coeff_map 验证它们固定底环，延至分式域。先在常数上比较 F 指数，再在 y 上比较 t 指数，得到 ed 个不同自同构。用有限扩张的自同构数上界及 IsGalois.tfae 证明穷尽性和 Galois 性。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。按幂级数分次坐标、分式域扩张、生成元作用、阶数与 Galois 群计数拆分文件，预计 70–145 人时。",
+    "statement": "import Mathlib.RingTheory.PowerSeries.Expand\nimport Mathlib.RingTheory.PowerSeries.Inverse\nimport Mathlib.RingTheory.Algebraic.Integral\nimport Mathlib.FieldTheory.Galois.Basic\nimport Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots\n\nnoncomputable section\nnamespace Liuxiv.StandardTameSeries\nopen PowerSeries\n\nvariable {R S : Type} [CommRing R] [CommRing S] [Algebra R S] {e d : ℕ}\n\ndef base (he : e ≠ 0) : PowerSeries R →+* PowerSeries S :=\n  (expand e he).toRingHom.comp (PowerSeries.map (algebraMap R S))\n\ntheorem coordinates (he : e ≠ 0) (b : Module.Basis (Fin d) R S) :\n    letI : Algebra (PowerSeries R) (PowerSeries S) := (base (R := R) (S := S) he).toAlgebra\n    ∃ B : Module.Basis (Fin e × Fin d) (PowerSeries R) (PowerSeries S),\n      (∀ i j, B (i,j) = C (b j) * X ^ i.val) ∧\n      ∀ f i j n, coeff n (B.repr f (i,j)) = b.repr (coeff (e*n+i.val) f) j\n\ntheorem galois [IsDomain R] [IsDomain S] (he : e ≠ 0) (hd : d ≠ 0)\n    (b : Module.Basis (Fin d) R S) (σ : S ≃ₐ[R] S) (ord : orderOf σ = d)\n    (ζ : S) (prim : IsPrimitiveRoot ζ e) (q : ℕ) (act : σ ζ = ζ ^ q) :\n    let K := FractionRing (PowerSeries R)\n    let L := FractionRing (PowerSeries S)\n    let u := algebraMap (PowerSeries R) K\n    let v := algebraMap (PowerSeries S) L\n    ∃ ι : K →+* L, (∀ f, ι (u f) = v (base he f)) ∧\n      letI : Algebra K L := ι.toAlgebra\n      Module.finrank K L = e*d ∧ IsGalois K L ∧\n      ∃ t F : L ≃ₐ[K] L,\n        (∀ f, t (v f) = v (rescale ζ f) ∧ F (v f) = v (PowerSeries.map σ.toRingEquiv.toRingHom f)) ∧\n        orderOf t = e ∧ orderOf F = d ∧ F * t * F⁻¹ = t ^ q ∧\n        Function.Bijective (fun a : Fin e × Fin d => t ^ a.1.val * F ^ a.2.val)\n\nend Liuxiv.StandardTameSeries\n",
+    "lean_lines": 6400,
+    "files": 17,
+    "modules": 55,
+    "compile_minutes": 35,
+    "replay_minutes": 32
+  }
+}
