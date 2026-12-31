@@ -220,8 +220,8 @@ theorem odd_degree (b : A) (hb : ∀ x, ∃ n : ℤ, δ x = n • δ b) (hd : δ
 theorem cover_injective (b : A) (hb : ∀ x, ∃ n : ℤ, δ x = n • δ b) (hd : δ b ≠ 0) :
     Function.Injective (cover δ b) := by
   rintro ⟨e, x⟩ ⟨e', y⟩ h
-  cases e <;> cases e' <;> simp only [cover, Bool.false_eq_true, ↓reduceIte,
-    add_zero, add_left_inj] at h
+  cases e <;> cases e' <;>
+    simp only [cover, Bool.false_eq_true, ↓reduceIte, add_zero, add_left_inj] at h
   · exact Prod.ext rfl (induced_injective δ h)
   · exact (odd_degree δ b hb hd x y h).elim
   · exact (odd_degree δ b hb hd y x h.symm).elim
