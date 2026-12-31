@@ -1,0 +1,18 @@
+import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Construction
+import Conjectures.YesMetaSetTheory.JensenSteelComparedHullBoundedHitValues
+import Conjectures.YesMetaSetTheory.JensenSteelStackArchiveCriticalSet.Support.SetTheory_InnerModel_CoreModel_NoWoodin_CollapsingOrderZeroSourceSingletonRow
+import Conjectures.YesMetaSetTheory.JensenSteelStackArchiveCriticalSet.Support.SetTheory_InnerModel_CoreModel_NoWoodin_CoverComparedHullHitBoundCollapseTransport
+import Conjectures.YesMetaSetTheory.JensenSteelStackArchiveCriticalSet.Support.SetTheory_InnerModel_CoreModel_NoWoodin_CoverLeastWitnessLimitActualPrefixCoherence
+import Conjectures.YesMetaSetTheory.JensenSteelStackArchiveCriticalSet.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LocalCoreOldRootCofinalityStability
+import Conjectures.YesMetaSetTheory.JensenSteelStackArchiveCriticalSet.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LongStrategyCollapseOrdinalCofinalEnumeration
+import Conjectures.YesMetaSetTheory.JensenSteelStackArchiveCriticalSet.Support.SetTheory_InnerModel_CoreModel_NoWoodin_StackRobustArchiveCriticalSet
+import Conjectures.YesMetaSetTheory.JensenSteelStackArchiveCriticalSet.Support.SetTheory_InnerModel_CoreModel_NoWoodin_ThickCollapsingHullInternalEnumeration
+import Conjectures.YesMetaSetTheory.JensenSteelStackArchiveCriticalSet.Support.SetTheory_InnerModel_CoreModel_NoWoodin_ThickRobustTypicalDescriptionSourceRows
+
+theorem Conjectures.YesMetaSetTheory.JensenSteelStackArchiveCriticalSet :
+  ∀ {M : YesMetaZFC.SetTheory.Structure} (Z : M.Models YesMetaZFC.SetTheory.ZF) (stackRows : M.Domain),
+  ∃ critical : M.Domain, ∀ μ : M.Domain, M.mem μ critical ↔
+    ∃ row index extender : M.Domain, M.mem row stackRows ∧
+      YesMetaZFC.SetTheory.InnerModel.Rd_triple_d row index μ extender := by
+  intro M Z stackRows
+  exact YesMetaZFC.SetTheory.InnerModel.NoWoodin.js_stack_archive_critical_set_exists_l Z stackRows

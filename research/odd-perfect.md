@@ -36,14 +36,14 @@ The seeds are deficient integers. The repair must pay the old missing valuation 
 
 | 工具或工程 | 蓝队可直接使用或移植的步骤及其边界 |
 | --- | --- |
-| Adapter | GRH.lean 中 plattGRH_of_grh 把零点输入送入有限高度估计，可用于辅助进程素数界。SmallEvenInputBinaryGoldbach.lean 将有限偶数验证接到加法命题。使用这两个适配器时须先建立从相关进程或加法样本到 $q\mid\sigma(p^a)$ 的传递估计。 |
-| Visio-Vanitas/buchstab-switching | k2、k3 的 RobinOmegaBound、omegaUpperFn 和 ReciprocalPrimeSums 提供因子数与倒数素数和的尺度。k4 与 shared 的有限区间证书可作片段覆盖范例。普通整数上的尺度仍随 $n$ 增长；短阶上界题要求固定 $D$ 后常数与 $n$ 无关。 |
+| [Adapter（归档）](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/Adapter) | GRH.lean 中 plattGRH_of_grh 把零点输入送入有限高度估计，可用于辅助进程素数界。SmallEvenInputBinaryGoldbach.lean 将有限偶数验证接到加法命题。使用这两个适配器时须先建立从相关进程或加法样本到 $q\mid\sigma(p^a)$ 的传递估计。 |
+| Visio-Vanitas/buchstab-switching | [k2（归档）](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/Visio-Vanitas/buchstab-switching/k2)、k3 的 RobinOmegaBound、omegaUpperFn 和 ReciprocalPrimeSums 提供因子数与倒数素数和的尺度。k4 与 shared 的有限区间证书可作片段覆盖范例。普通整数上的尺度仍随 $n$ 增长；短阶上界题要求固定 $D$ 后常数与 $n$ 无关。 |
 | abc/.lean-packages 与 abc/LANA-Project | 固定版 Mathlib 的 Nat.perfect_iff_sum_divisors_eq_two_mul 和 Nat.Coprime.sum_divisors_mul 已在补全证明中实际调用。迁移快照的 PerfectNumbers.lean 处理偶完全数。LANA 的 TateCurvesTheta.Arithmetic.DivisorConvolution 提供整数因子和与反对角求和形式，Iut4Sec1.LocalField.Basic 提供离散赋值，FormalSchemes.LocalizationQuotient 提供局部化商。将几何对象用于短阶题须先逐素数证明与整数赋值的对应。 |
-| abc/NanachiKyubey/KirtiJoshi-abc | LocalKummerCyclotomicCharacter 的 character_val 描述局部圆分角色。尝试将 $p^{a+1}-1=(p-1)\sigma(p^a)$ 写成互素三元组时，须移除公因子、估计根基并核实所用高度界。已有局部角色或 Θ 体积计算本身只提供相应局部量。 |
-| calr3/ternary-goldbach | MinorArcs/LargeSievePrimes 与 LargeSieveProof 中的素数支撑大筛可估计进程权的均方。覆盖题还须排除单个奇完全数的因子支撑集中在均方例外集。Helfgott 的三素数表示可提供加法搜索输入，仍须额外证明所得素数进入同一 $\sigma$ 链。 |
+| [abc/NanachiKyubey/KirtiJoshi-abc（归档）](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces) | LocalKummerCyclotomicCharacter 的 character_val 描述局部圆分角色。尝试将 $p^{a+1}-1=(p-1)\sigma(p^a)$ 写成互素三元组时，须移除公因子、估计根基并核实所用高度界。已有局部角色或 Θ 体积计算本身只提供相应局部量。 |
+| [calr3/ternary-goldbach（归档）](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/calr3/ternary-goldbach) | MinorArcs/LargeSievePrimes 与 LargeSieveProof 中的素数支撑大筛可估计进程权的均方。覆盖题还须排除单个奇完全数的因子支撑集中在均方例外集。Helfgott 的三素数表示可提供加法搜索输入，仍须额外证明所得素数进入同一 $\sigma$ 链。 |
 | lixiang90/AnalyticNumberTheory-Lean | DivisorSums 的 sum_Icc_divisors_mul、sum_moebius_mul_sum_multiples 重排、反演有限整除计数。BrunTitchmarshFull 的 brun_titchmarsh_primeCounting 可控固定进程中的候选素数。覆盖题还需从全部进程候选中识别真正的目标素因子。 |
 | lsernau/grh-lean | 可读版 grh_show_term 的 Main.lean 导出的定理 LFunction_ne_zero_of_half_lt_re。可用于导出进程计数所需的零点界。紧凑版有独立源码与导入规则。把解析输入用于本题仍需一个对 $n$ 的因子支撑有效的显式公式与误差。 |
-| subfish-zhou/goldbach-lean | Mertens/Theorems 的 primeProduct_mertens_nat、primeProduct_mertens_isBigO 控制普通素数的欧拉乘积。可用 $\sigma(m)/m<\prod_{p\mid m}p/(p-1)$ 为补全的丰度上限设预算，或估计可能的目标素数。一个特定 $m$ 的素因子分布需要另证。 |
+| [subfish-zhou/goldbach-lean（归档）](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/subfish-zhou/goldbach-lean) | Mertens/Theorems 的 primeProduct_mertens_nat、primeProduct_mertens_isBigO 控制普通素数的欧拉乘积。可用 $\sigma(m)/m<\prod_{p\mid m}p/(p-1)$ 为补全的丰度上限设预算，或估计可能的目标素数。一个特定 $m$ 的素因子分布需要另证。 |
 
 工作区另有四个独立 Git 检出。以下固定上游提交便于复核，各自的工具链与显式前提跟随原工程。
 

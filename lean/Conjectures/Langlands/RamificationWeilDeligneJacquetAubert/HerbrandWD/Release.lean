@@ -1,0 +1,10 @@
+
+import Conjectures.Langlands.RamificationWeilDeligneJacquetAubert.HerbrandWD.HerbrandTower
+import Conjectures.Langlands.RamificationWeilDeligneJacquetAubert.HerbrandWD.TensorSwan
+import Conjectures.Langlands.RamificationWeilDeligneJacquetAubert.HerbrandWD.Cancellation
+import Conjectures.Langlands.RamificationWeilDeligneJacquetAubert.HerbrandWD.TensorWD
+import Conjectures.Langlands.RamificationWeilDeligneJacquetAubert.HerbrandWD.SpecialRep
+import Conjectures.Langlands.RamificationWeilDeligneJacquetAubert.HerbrandWD.Regression
+
+/-! Upper numbering, tensor conductors, and local factors of tensor chains. -/
+

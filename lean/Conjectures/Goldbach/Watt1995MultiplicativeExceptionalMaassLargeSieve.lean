@@ -1,7 +1,7 @@
-import Functoriality.SmallRank.Assembly.MainTheorems.SelbergRamanujan
-import Conjectures.Goldbach.Watt1995MultiplicativeExceptionalMaassLargeSieve.WattPascadi
+import Conjectures.Goldbach.Watt1995MultiplicativeExceptionalMaassLargeSieve.Pillar.Selberg
+-- SPDX-License-Identifier: Apache-2.0
 
-theorem Conjectures.Goldbach.Watt1995MultiplicativeExceptionalMaassLargeSieve :
+theorem Conjectures.Goldbach.Watt1995MultiplicativeExceptionalMaassLargeSieve : (
 letI := Classical.propDecidable;
 ∀ (ε : ℝ), 0 < ε →
   ∀ (B : ℕ → ℝ), (∀ j : ℕ, 0 < B j) →
@@ -56,5 +56,5 @@ letI := Classical.propDecidable;
            Real.sqrt (D ^ 2 * (N₁ * N₂) * R +
              ((1 + (C ^ 2) / (R ^ 2 * S *
                max (1 : ℝ) (((R * S) ^ 2) / ((N₁ * N₂) ^ ((3 : ℝ) / 2))))) ^ ((7 : ℝ) / 32)) *
-               C * S * (C + D * R) * (R * S + N₁ * N₂))) :=
-  WattLocal.watt1995_of_selberg Maass.selberg
+               C * S * (C + D * R) * (R * S + N₁ * N₂)))
+) := WattSum.Cusps.Apex.watt

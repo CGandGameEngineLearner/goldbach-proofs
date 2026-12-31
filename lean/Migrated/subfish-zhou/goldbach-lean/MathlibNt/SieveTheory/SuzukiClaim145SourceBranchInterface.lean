@@ -1,3 +1,0 @@
-import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiClaim145SourceBranchInterface
-
-/-! Compatibility import for the canonical module in its current library location. -/

@@ -139,12 +139,12 @@ c_\rho=\frac{\log |p|_{\mathbb Q_p}}{\log\rho}>0,
 
 ## 当前项目给出的具体证据
 
-已推送的 [positive pilot integral tensor](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaPositivePilotIntegralTensor.lean)
+已推送的 [positive pilot integral tensor](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaPositivePilotIntegralTensor.lean)
 在同一 supported completion 中，使用 `j=1,…,n`、`n=(ℓ−1)/2` 的实际 integral Kummer 像类。
 其 normalized ordinary log 的范数为 `r^(j²)`，其中 `r=‖qroot‖`。
 该模块证明了 tensor witness、hull 身份、紧致性、正有限 Haar 性，以及保留实际 local degree 的 log-volume 公式。
 
-已提交的 [volume normalization 比较单元](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaPositivePilotVolumeNormalization.lean)
+已提交的 [volume normalization 比较单元](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaPositivePilotVolumeNormalization.lean)
 进一步比较以下两个明确数值。记 `d=localDeg(s)`：
 
 \[
@@ -163,124 +163,124 @@ W=\prod_{j=1}^{n}r^{\frac1d\frac{j^2}{n^2}}.
 没有被识别为论文不同 untilt 的实际 volume。因此这一结果只排除把这里的 `V` 和 `W`
 直接等同的具体装配方式，不是 Corollary 3.12 的反例，也不证明它就是历史争论中的同一个缺口。
 
-当前 canonical actual hull 的[汇总模块](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaCanonicalActualHullSummary.lean)
+当前 canonical actual hull 的[汇总模块](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaCanonicalActualHullSummary.lean)
 已把 link、thetaVolume、qProduct 下界、volume normalization、transfer log bound 和条件性
 Corollary 3.12 消费者接到同一个显式 `AnalyticInput`。配套的
-[qProduct 归一化](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaCanonicalActualHullQProductNormalization.lean)、
-[qProduct 界](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaCanonicalActualHullQProductBounds.lean)
-和 [qLogSum 符号](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaCanonicalActualHullQLogSumSign.lean)
+[qProduct 归一化](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaCanonicalActualHullQProductNormalization.lean)、
+[qProduct 界](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaCanonicalActualHullQProductBounds.lean)
+和 [qLogSum 符号](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaCanonicalActualHullQLogSumSign.lean)
 模块证明 raw `qProduct = exp(-ℓ* qLogSum)`、`0 < qFactor < 1`、`0 < qProduct < 1`
 及 `qLogSum > 0`。这些定理的输入仍是给定的 actual hull 数据；它们没有证明该数据就是
 论文 theta locus，也没有生成缺失的 arithmetic-seed producer。
 
-后续的 [Witt ρ-norm](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittRhoNorm.lean)
+后续的 [Witt ρ-norm](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittRhoNorm.lean)
 在实际 bounded Witt localization 上给出了非阿基米德环范数；对每个 `0<ρ<1`，
 已有保范、稠密且单射的完备化嵌入，以及相应的 Witt 数位展开收敛。
-[全半径共同完备环](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittAllRadiusCompletion.lean)
+[全半径共同完备环](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittAllRadiusCompletion.lean)
 进一步在各半径完备环的乘积中取对角像的闭包，得到完备 Hausdorff 拓扑交换环、
 连续坐标半范数和分离性；同一来源的展开在全部半径同时收敛。
-[乘法性](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittMultiplicativeNorm.lean)
+[乘法性](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittMultiplicativeNorm.lean)
 现已证明原环和各固定半径完备环上的范数乘法等式，并将其传到共同环的每个坐标半范数。
-[半径比较](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittRadiusInterpolation.lean)
+[半径比较](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittRadiusInterpolation.lean)
 还证明了中间半径的半范数受两端最大值控制，并给出由夹逼半径子族判定收敛的定理。
 
-在此基础上，[有理半径拓扑](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittRationalRadiusTopology.lean)
+在此基础上，[有理半径拓扑](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittRationalRadiusTopology.lean)
 证明可数有理半径坐标判定原有拓扑，并得到可度量性；
-[标量连续性](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittPadicScalarContinuity.lean)
+[标量连续性](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittPadicScalarContinuity.lean)
 给出了连续 ℚₚ 嵌入和联合连续标量作用。
 共同环上已有实际连续 Frobenius 环自同构及连续逆映射，各半径级数收敛也已有证明。
 
-[全半径完备化比较](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittFrechetComparison.lean)
+[全半径完备化比较](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittFrechetComparison.lean)
 给出原有界 Witt 环按整族半径拓扑取 Hausdorff 完备化后，与上述共同环之间的典范一致等价和环同构，
 并证明该比较固定原环的嵌入、保持半径值，满足相应的连续环映射延拓与唯一性。
-[ℚₚ 代数比较](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittFrechetPadicComparison.lean)
+[ℚₚ 代数比较](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittFrechetPadicComparison.lean)
 进一步保持原有标量作用。
-[标定后的半范数族](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittNormalizedSeminorms.lean)
+[标定后的半范数族](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittNormalizedSeminorms.lean)
 对标准 ℚₚ 范数满足真正的标量齐次性，保持乘法性和非阿基米德性，并以 `WithSeminorms`
 证明它们定义原有拓扑。这为 Fréchet ℚₚ 代数所需的局部凸结构提供了具体支持。
 
-[Tate-log](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittTateLogarithm.lean)
+[Tate-log](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittTateLogarithm.lean)
 从实际 cyclotomic Tate tower 的坐标 `[ε(t)]−1` 出发，证明对数级数在每个半径收敛，
 从而定义共同环中的 `tateLog(t)`。
-[Frobenius 特征关系](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittTateFrobeniusEigen.lean)
+[Frobenius 特征关系](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittTateFrobeniusEigen.lean)
 进一步证明 `φ(tateLog(t)) = p · tateLog(t)`；
-[加性 Tate period](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittAdditiveTatePeriod.lean)
+[加性 Tate period](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittAdditiveTatePeriod.lean)
 证明 `tateLog(tu) = tateLog(t) + tateLog(u)`，并将这些同一数值打包成取值于实际 φ=p 子空间的加性群同态。
 这些关系由实际坐标、收敛和极限推导，并非作为调用者条件传入。
 
-[Tate-log 单射性](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittTateLogarithmInjective.lean)
-和[连续线性化](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittTateLogarithmLinear.lean)
+[Tate-log 单射性](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittTateLogarithmInjective.lean)
+和[连续线性化](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittTateLogarithmLinear.lean)
 现已进一步证明该映射单射、连续，并对典范嵌入 `ℤₚ → ℚₚ` 满足标量相容性；
 `tateLogEigenContinuousLinear_injective` 给出取值于实际 φ=p 子空间的单射连续半线性映射。
 将目标限制标量到 ℤₚ 后，这就是上述连续 ℤₚ 线性映射。
 
-[半径忠实性](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittRadiusFaithfulness.lean)
+[半径忠实性](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittRadiusFaithfulness.lean)
 进一步证明共同环到每个固定半径完备环的坐标映射都单射。因此原坐标函数 `Nρ`
 各自都是确定的乘法范数，已超出仅有整族坐标共同分离零点的结论。
 
-[θ 满射性](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittThetaSurjective.lean)
-和[商拓扑比较](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittThetaQuotientTopology.lean)
+[θ 满射性](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittThetaSurjective.lean)
+和[商拓扑比较](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittThetaQuotientTopology.lean)
 证明从共同环到原 untilt 的实际 Fontaine 求值连续、满射且为开映射，核是闭极大理想。
-[ℚₚ 代数商比较](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittThetaPadicQuotient.lean)
+[ℚₚ 代数商比较](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittThetaPadicQuotient.lean)
 进一步将商与原 untilt 识别为连续 ℚₚ 代数等价；该标量结构与原有几何嵌入相容，
 核非零并包含实际 Tate-log。
 
-[有理 Tate 来源](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittRationalTateSource.lean)
+[有理 Tate 来源](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittRationalTateSource.lean)
 使用实际 `ℚₚ ⊗[ℤₚ] Additive(Tate)`，证明其为一维 ℚₚ 空间。
-[有理 period 映射](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittRationalTatePeriod.lean)
+[有理 period 映射](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittRationalTatePeriod.lean)
 将它连续线性闭嵌入共同环的实际 φ=p 子空间，其像也在 θ 核中，并证明限制后的
 `eigenEvaluation` 与 `eigenPeriodMap` 复合为零。
 这里已经有真正的有理 Tate period 直线，而不只是整数 Tate 模的条件性接口。
 
-[主单位 period](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittPrincipalUnitPeriod.lean)
+[主单位 period](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittPrincipalUnitPeriod.lean)
 还将构造扩展到整个 tilt 主单位群 `1+𝔪_F`：实际 `log([u])` 级数在所有半径收敛，
 满足乘积转加法及 φ=p 关系，θ 求值等于原 untilt 中 `log(u♯)` 的收敛级数。
 这里 `♯` 是乘法映射，以上结论没有假定它可加。
-[主单位单射性](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittPrincipalUnitInjective.lean)
+[主单位单射性](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittPrincipalUnitInjective.lean)
 进一步证明 `periodLog(u)=0 ↔ u=1`，从而整个主单位 period 映射单射；它在 Tate 元素上
 与已有 Tate-log 相同。
 
-[主单位 period 核比较](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittPrincipalPeriodKernel.lean)
+[主单位 period 核比较](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittPrincipalPeriodKernel.lean)
 证明：对每个主单位 `u`，`θ(periodLog(u))=0` 当且仅当 `periodLog(u)` 属于实际有理 Tate period 直线。
-[实际 p 次除法](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittPrincipalPrimeDivision.lean)
+[实际 p 次除法](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittPrincipalPrimeDivision.lean)
 由 tilt 的逆 Frobenius 构造唯一的 p 幂根，period-log 将它送到相应的逆 p 幂标量倍。
-[主单位求值满射与正合性](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittPrincipalEvaluationSurjective.lean)
+[主单位求值满射与正合性](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittPrincipalEvaluationSurjective.lean)
 进一步证明主单位对数求值满射到原 untilt，其核恰好为实际有理 Tate 来源的像。
 这已给出乘法形式群来源上的正合序列；尚未证明每个 φ=p 元素都是主单位的 period-log。
 
-[完整 φ=p 求值满射](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenEvaluationSurjective.lean)
+[完整 φ=p 求值满射](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenEvaluationSurjective.lean)
 已独立证明整个实际 φ=p 子空间上的 θ 满射到原 untilt。
-[特征子空间拓扑](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenRadiusTopology.lean)
+[特征子空间拓扑](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenRadiusTopology.lean)
 证明该子空间完备，任一半径坐标都检测其原有拓扑并给出闭嵌入；
-[Banach 范数](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenBanach.lean)
+[Banach 范数](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenBanach.lean)
 在同一载体上给出标准 ℚₚ 范数空间结构，保持原一致结构。
-[有理 Tate 商](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittTateBanachQuotient.lean)
+[有理 Tate 商](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittTateBanachQuotient.lean)
 也因此是 Banach 空间，其到原 untilt 的求值连续线性且满射。
-[开映射与提升界](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenEvaluationOpen.lean)
+[开映射与提升界](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenEvaluationOpen.lean)
 还证明上述两个求值映射均为开商映射，并给出原 untilt 元素的 period 原像范数界。
 
-[对数作用于指数的互逆](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittLogExpInverse.lean)
-及[指数作用于对数的局部互逆](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittExponentialLocalInverse.lean)
+[对数作用于指数的互逆](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittLogExpInverse.lean)
+及[指数作用于对数的局部互逆](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittExponentialLocalInverse.lean)
 已在明确的小范数范围内证明 `log(exp(x))=x` 和相应的 `exp(log(1+y))=1+y`。
-[环带指数](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittAnnularExponential.lean)
+[环带指数](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittAnnularExponential.lean)
 进一步将构造组织到相容的半径范围，并证明特征元素的指数满足 Frobenius 幂关系。
 这些结果给出了恢复主单位 period 的具体局部方法。
 
-[整 Witt 像闭合](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittIntegralImageClosed.lean)
+[整 Witt 像闭合](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittIntegralImageClosed.lean)
 证明实际 `A_inf` 像在各半径完备环及共同环中闭合。
-[有界指数来源与 period 恢复](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittBoundedExponentialPeriod.lean)
+[有界指数来源与 period 恢复](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittBoundedExponentialPeriod.lean)
 则证明：在指定的小范数条件下，如果缩放后特征元素的环带指数具有同一个实际有界 Witt 代表，
 便能由 Frobenius 幂关系去除该代表的 p 分母，获得整 Witt 来源，并恢复原特征元素的主单位 period 表示。
 这里“具有同一个精确有界来源代表”仍是显式条件。来源稠密性只提供近似，
 整像闭合只控制来自整像的极限；两者都不能直接补出该存在性。
 
-[轨道乘积的 Frobenius 方程](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittNormalizedOrbitProductFiniteFrobenius.lean)
-和[完整特征核除法](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenKernelInfiniteDivision.lean)
+[轨道乘积的 Frobenius 方程](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittNormalizedOrbitProductFiniteFrobenius.lean)
+和[完整特征核除法](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenKernelInfiniteDivision.lean)
 提供了另一条直接处理完整核的路线。记实际 θ 主核的生成元为 ξ，
 `fₙ=(-1/p)·φⁿ(ξ)`，`P=∏ₙfₙ`。这里 P 是在原共同环中实际收敛的非零乘积，满足
 `φ(P)·f₀=P`、`θ(P)=0`；每个满足 `φ(x)=p·x` 且 `θ(x)=0` 的 x 都有唯一表示 `x=P·y`。
 
-[完整核比较](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenKernelTwistedComparison.lean)
+[完整核比较](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenKernelTwistedComparison.lean)
 进一步证明，乘以 P 给出连续 ℚₚ 线性等价
 
 \[
@@ -292,9 +292,9 @@ Corollary 3.12 消费者接到同一个显式 `AnalyticInput`。配套的
 这个结论处理的是整个特征 θ 核，保留原载体、标量和拓扑，并未把核替换为已知的主单位 period 像。
 但具体方程的解空间是否恰好由 Tate 来源生成，仍须证明。
 
-[轨道乘积的一次零点](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittOrbitProductSimpleThetaZero.lean)
+[轨道乘积的一次零点](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittOrbitProductSimpleThetaZero.lean)
 已证明 `P=ξQ` 中的唯一商 Q 满足 `θ(Q)≠0`，从而 `ξ²∤P`。
-[完整核上的商求值](../ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenKernelFirstOrder.lean)
+[完整核上的商求值](https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/e90c3c7a56609a0752346b6bfa533dd4141c6fa7/lean/Migrated/abc/NanachiKyubey/KirtiJoshi-abc/ArithmeticTeichmullerSpaces/ArithmeticTeichmullerSpaces/Act1Scene1/IutInitialThetaWittEigenKernelFirstOrder.lean)
 则构造连续线性映射 `x↦θ(x/P)`，并证明其核恰好为完整特征 θ 核中可被 ξ² 整除的元素。
 目前尚未证明该映射单射或其像的分类；一次零点结果本身不提供这些结论。
 
