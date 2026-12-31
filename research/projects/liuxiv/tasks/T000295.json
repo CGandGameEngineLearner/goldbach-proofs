@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000295",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 38–39 页定理 4.5 的证明，有限问题中从驯商到原目标群的连续提升 η。",
+  "module": "TameFiniteKernelLifting",
+  "goal": "设 T 有带截面的次数映射，其核的有限连续商阶数与 p 互素，次数群有稠密生成元和全部循环剩余映射。证明沿任意有限 p 群核的 profinite 满同态都存在连续提升，并可延拓已经给定的连续惯性提升。",
+  "dependencies": [],
+  "acceptance": "1. 第一结论不得预置任何惯性提升，第二结论必须精确保留给定的 h。两者都要求连续群同态且投影逐点相等。不得以集合截面或有限层分别可解代替。\n2. 允许非交换 p 群核、平凡核及 p=2。不要求次数生成元在有限商中的阶与 p 互素。有限层化后需证明回到原 profinite 目标时保持连续性和指定惯性限制。\n3. F 的两个条件表达完备循环次数群所需的有限商性质。T 的惯性条件仅对核内开正规子群提出，不得扩大为 T 的全部有限商。\n4. 本项解决 η 的存在。实际局部域驯商及次数数据、垂直限制、统一扩域与分支除子、H¹ 和 H² 修正及最后几何提升仍须核验。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "论文需要一个连续同态 η，后续才能取原截面与它的偏差。T000068 处理偏差及中心修正，并不构造这个初始同态。把有限商化、惯性提升、Frobenius 延拓和非交换核归纳合在一起，可以避免误把整个驯商都当作阶数与 p 互素的群。这里直接证明论文所用的提升结论，用有限群相对提升代替单独建设完整的连续谱序列。\n\n复用 Conjectures.LanglandsBridges.CommonWildArithmeticLiftOverWitt.ProfiniteGroups 中的 WL.avoid_finite 和 WL.finite_quotient。选 E 中与核交平凡的开正规 N，将问题降至 E/N → B/π(N)。证明 E 到 B 与 E/N 在 B/π(N) 上的纤维积是拓扑群同构，最后沿此同构恢复原目标。\n在有限层，若未指定惯性提升，先对惯性像的原像用 Subgroup.exists_right_complement'_of_coprime。若已指定则保留原提升。对非平凡 p 群核取其非平凡特征中心，先模中心归纳再过交换核。交换核一步取 U 为 f 与 f∘s∘d 的等值子群。它包含截面，惯性覆盖 T/U，且 U 与惯性的交正是惯性上 f 的核，所以指数与 p 互素。用生成元的任一提升及其阶所对应的剩余映射构造次数群提升，以 DenseRange.equalizer 验证；在 U 上与指定惯性提升相容，因为交上的像既是 p 群又有素于 p 的阶。以惯性包含为 φ 调用 WL.relative_lift_open。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。有限商纤维积、惯性补群、次数提升、交换核相对提升和非交换归纳可分文件实现，预计 75–155 人时。",
+    "statement": "import Conjectures.LanglandsBridges.CommonWildArithmeticLiftOverWitt.ProfiniteGroups\n\nnoncomputable section\nnamespace Liuxiv.TameFiniteKernelLifting\n\nvariable {T F : Type} [Group T] [Group F] [TopologicalSpace T] [TopologicalSpace F]\n    [IsTopologicalGroup T] [IsTopologicalGroup F] [CompactSpace T] [T2Space T]\n    [TotallyDisconnectedSpace T] [T2Space F] (p : ℕ) [Fact p.Prime]\n    (d : T →* F) (s : F →* T) (φ : F)\n\ntheorem lift (cd : Continuous d) (cs : Continuous s) (splitMap : ∀ x, d (s x) = x)\n    (gen : DenseRange (fun n : ℤ => φ ^ n))\n    (residues : ∀ n : ℕ+, ∃ r : F →* Multiplicative (ZMod n),\n      IsLocallyConstant r ∧ r φ = Multiplicative.ofAdd (1 : ZMod n))\n    (tame : ∀ U : Subgroup d.ker, U.Normal → IsOpen (U : Set d.ker) → p.Coprime U.index)\n    {E B : Type} [Group E] [Group B] [TopologicalSpace E] [TopologicalSpace B]\n    [IsTopologicalGroup E] [IsTopologicalGroup B] [T2Space E] [T2Space B]\n    [CompactSpace E] [TotallyDisconnectedSpace E]\n    (π : E →* B) (onto : Function.Surjective π) (cp : Continuous π)\n    (fin : Finite π.ker) (wild : IsPGroup p π.ker)\n    (f : T →* B) (cf : Continuous f) :\n    (∃ η : T →* E, Continuous η ∧ π.comp η = f) ∧\n    ∀ h : d.ker →* E, Continuous h → π.comp h = f.comp d.ker.subtype →\n      ∃ η : T →* E, Continuous η ∧ π.comp η = f ∧ η.comp d.ker.subtype = h\n\nend Liuxiv.TameFiniteKernelLifting\n",
+    "lean_lines": 6800,
+    "files": 18,
+    "modules": 60,
+    "compile_minutes": 36,
+    "replay_minutes": 33
+  }
+}
