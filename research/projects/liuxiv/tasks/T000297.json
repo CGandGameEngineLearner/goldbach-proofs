@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000297",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 39 页定理 4.5 的证明，检测与修正中绝对简单分量的惯性权、线特征和限制次数。",
+  "module": "TameWeightInduction",
+  "goal": "对具有给定惯性与 Frobenius 正规形的有限驯商，在分裂所需单位根的有限系数域上，从不可约性构造互异惯性权的轨道基和线特征。给出与 Mathlib 余诱导表示的显式等变同构，并确定平凡化子群、两个指数和素于 p 的限制次数。",
+  "dependencies": [],
+  "acceptance": "1. 允许 p 整除 d，不能额外要求 F 可对角化、整个群阶素于 p 或系数域代数闭。有限域只要求两个指定多项式分裂，允许重根。\n2. 证明基向量的完整公式与各权互异。必须从同一 v 取得 χ，给出余诱导同构的交织公式及 v 在单位元与 H 外的取值，不能只比较维数。\n3. 明确 J=⟨F^(fu)⟩ 在 H 上的指数为 eu 且在 χ 的核内。不得假定 J 正规或要求 f 素于 p。包括 e=1、f=1 和 u=1 的情形。\n4. 本项从一个分裂后的简单分量开始。原模扩标量后的半单性、实际固定域识别、连续 Shapiro 及限制和转移映射的检测仍需各自证明。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "只有权轨道和维数不能把二次上同调类送到指定子群。后续 Shapiro 取值需要同一个基向量、稳定子和特征，限制检测还要核对平凡化子群在稳定子中的指数。合为一次交付可防止把含 p 因子的轨道长 f 误计入应当素于 p 的次数 eu。\n\n在 t 的一个非零特征空间上考察首次返回的 F^f。使用 Module.End.hasEigenvalue_iff_isRoot 与分裂的消去多项式取得特征向量 v，无需 F 半单。由 FtF⁻¹=t^q 确定权的置换方向，用 Module.End.eigenvectors_linearIndependent' 得各个 F^i v 线性无关。其张成对两个生成元稳定，再以 Representation.irreducible_iff_isSimpleModule_asModule 或子表示格的简单性证明张满。\n以 H 表示文中的 D∗。从 H 在线上的作用构造 χ，利用有限域乘法群的阶核对 u。以正规形计算 H 与 J 的指数。用沿 v 的坐标泛函作用在 ρ(g)x 上，得到 Representation.coindV 中的函数，利用陪集代表证明双射并核对 Representation.coind 的右平移。有限指数下以此函数模型供 Shapiro 使用。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。惯性特征空间、轨道基、线特征、群指数及余诱导模型可按证明链分文件提交，预计 70–150 人时。",
+    "statement": "import Mathlib.RepresentationTheory.Irreducible\nimport Mathlib.RepresentationTheory.Coinduced\nimport Mathlib.LinearAlgebra.Eigenspace.Minpoly\nimport Mathlib.FieldTheory.Finite.Basic\nimport Mathlib.GroupTheory.Index\n\nnoncomputable section\nnamespace Liuxiv.TameWeightInduction\nopen Polynomial\n\nvariable {G L V : Type} [Group G] [Finite G] [Field L] [Finite L]\n    [AddCommGroup V] [Module L V] [FiniteDimensional L V] [Nontrivial V]\n\ntheorem classify (p e d q : ℕ) [Fact p.Prime] [CharP L p]\n    (he : 0 < e) (hd : 0 < d) (cop : p.Coprime e) (unit : q.Coprime e)\n    (t F : G) (ot : orderOf t = e) (oF : orderOf F = d)\n    (rel : F*t*F⁻¹ = t^q)\n    (normal : Function.Bijective (fun a : Fin e × Fin d => t^a.1.val * F^a.2.val))\n    (st : (X^e - 1 : L[X]).Splits) (sf : (X^d - 1 : L[X]).Splits)\n    (ρ : Representation L G V) (irr : Representation.IsIrreducible ρ) :\n    ∃ (f u : ℕ) (v : V) (weights : Fin f → Lˣ) (H J : Subgroup G),\n      0 < f ∧ f ∣ d ∧ 0 < u ∧ u ∣ d / f ∧ p.Coprime (e*u) ∧\n      H = Subgroup.closure {t, F^f} ∧ J = Subgroup.zpowers (F^(f*u)) ∧ J ≤ H ∧\n      H.index = f ∧ (J.subgroupOf H).index = e*u ∧\n      Function.Injective weights ∧\n      (∃ b : Module.Basis (Fin f) L V, ∀ i, b i = ρ (F^i.val) v ∧\n        ρ t (b i) = (weights i).val • b i) ∧\n      ∃ (hF : F^f ∈ H) (χ : H →* Lˣ) (τ : Representation L H L),\n        orderOf (χ ⟨F^f,hF⟩) = u ∧ J.subgroupOf H ≤ χ.ker ∧\n        (∀ h : H, ρ h.val v = (χ h).val • v) ∧\n        (∀ h x, τ h x = (χ h).val * x) ∧\n        ∃ E : V ≃ₗ[L] Representation.coindV H.subtype τ,\n          (∀ g x, E (ρ g x) = Representation.coind H.subtype τ g (E x)) ∧\n          (E v).val 1 = 1 ∧ (∀ g ∉ H, (E v).val g = 0)\n\nend Liuxiv.TameWeightInduction\n",
+    "lean_lines": 6600,
+    "files": 17,
+    "modules": 55,
+    "compile_minutes": 36,
+    "replay_minutes": 32
+  }
+}
