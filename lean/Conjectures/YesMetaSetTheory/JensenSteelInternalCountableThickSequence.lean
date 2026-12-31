@@ -1,0 +1,38 @@
+import Conjectures.YesMetaSetTheory.JensenSteelCollapseThickContinuity
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.CertifiedCandidateSupport_NativeOrigin
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.JensenNameSupport_DefinableProgram
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.JensenNameSupport_DefinableRelation
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.JensenNameSupport_DefinableInterpretation
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.JensenNameSupport_PredicateNameLanguage
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.JensenNameSupport_DefinableRange
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.JensenNameSupport_PredicateNameChart
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.JensenNameSupport_PredicateNameExtension
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.JensenNameSupport_PredicateNameRudimentary
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.JensenNameSupport_PredicateDefinable
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.JensenNameSupport_PredicateDefinability
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.JensenNameSupport_RelationRudimentary
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.SetTheory_InnerModel_CoreModel_NoWoodin_CollapsingOrderZeroTruncatedRowProvenance
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.SetTheory_InnerModel_CoreModel_NoWoodin_CoverCriticalBoundedLowComparisonCode
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.SetTheory_InnerModel_CoreModel_NoWoodin_CoverLeastWitnessActualMergeConeBranch
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LocalCoreCollapseAllowedInitialSegment
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LocalCoreCoverEarlyNumberingCode
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LocalCoreTerminalInternalSuccessorTransport
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LocalCoreTerminalJensenHistoryProduction
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LocalCoreThickInternalCofinalSequence
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.SetTheory_InnerModel_CoreModel_NoWoodin_LongStrategyCopiedShellAttemptSpace
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.SetTheory_InnerModel_CoreModel_NoWoodin_PhalanxFirstRootLateMeasureGeometry
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.SetTheory_InnerModel_CoreModel_NoWoodin_StackTauRestrictedCertifiedCandidateExtension
+import Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence.Support.SetTheory_InnerModel_CoreModel_NoWoodin_ThickRobustTypicalResidentLimitCode
+
+theorem Conjectures.YesMetaSetTheory.JensenSteelInternalCountableThickSequence :
+  ∀ {M : YesMetaZFC.SetTheory.Structure} (V : M.Models YesMetaZFC.SetTheory.ZFC),
+  let I := YesMetaZFC.SetTheory.InnerModel.kp_pair_l (YesMetaZFC.SetTheory.ZF.modelsKP (YesMetaZFC.SetTheory.ZFC.models_zf_l V))
+  ∀ {ω δ B ΓB : M.Domain}, M.IsOmega ω → M.TransitiveSet B →
+    ∀ (nB : Nonempty {x : M.Domain // M.mem x B}),
+    (∀ a b, M.mem a B → M.mem b B → ∃ q, M.mem q B ∧ YesMetaZFC.SetTheory.Pair_d M q a b) →
+    (YesMetaZFC.SetTheory.InnerModel.rt_model_l B nB).Models YesMetaZFC.SetTheory.ZF →
+    M.mem ω B → M.mem δ B → M.mem ΓB B →
+    YesMetaZFC.SetTheory.InnerModel.NoWoodin.Js_internal_cofinality_d B ω δ → YesMetaZFC.SetTheory.Ideal.Oc_acc_d ΓB δ →
+    ∃ s, M.mem s B ∧ M.IsCofinalOrdinalSequence I s ω δ ∧
+      ∀ i x, M.mem i ω → M.PairMember I i x s → M.mem x ΓB := by
+  exact @YesMetaZFC.SetTheory.InnerModel.NoWoodin.js_thick_internal_countable_sequence_of_graph_l
