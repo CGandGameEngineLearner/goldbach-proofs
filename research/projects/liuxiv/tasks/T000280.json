@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000280",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 33 页定理 4.3 的证明，从 E 到 M 的下降及有理点、局部点的提升。",
+  "module": "InducedKernelDescent",
+  "goal": "对任意 Galois 扩张的闭子群和任意有限连续置换集，证明诱导环面值的局部常值一余循环均为余边界。用于中心扩张时，提升任意指定的商扭子同构，且以核的不动点精确描述全部提升。",
+  "dependencies": [],
+  "acceptance": "1. H 可以是整个无限 Galois 群或任意闭子群。指标允许空集和多个轨道，不得预置忠实有限群模型、有限分裂层或余边界解。\n2. 作用为 g 在域上的作用与指标上 g⁻¹ 拉回的复合。必须证明 b=c(g)·g(b) 的方向。有限层化不能假设 N 在整个 Galois 群中正规。\n3. 结论需满足 p(e)=m，不能换成商群中另一个共轭元。对所有 z 证明提升判据和参数唯一性，不能声称 e 唯一。两个余循环都取 1 时必须适用于每个不动的 m。\n4. 本项给出中心核的同构提升及类映射单射所需的群论。具体代数群的点列正合性、诱导环面识别、局部到整体的比较以及扭子类满射仍需独立证明。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "第 33 页要把商扭子之间已经给出的同构提升到原扭子。仅知道有限群上的 Hilbert 90 还缺连续余循环的有限层化和内扭曲后的核作用。把它们和提升纤维放在一个任务里，可以用同一套公式检查指定同构的方向，取平凡余循环时也给出不动点满射。\n\n复用 Conjectures.Liuxiv.ShapiroInducedTorusH1 的有限群单轨道结论。先在 H 中取开正规子群 N，同时落在置换核和余循环取 1 的邻域中。用正规性和余循环律证明所有坐标值属于 L 的 N 不动域。N 在整个 Galois 群中闭，借 InfiniteGalois.fixingSubgroup_fixedField 验证 H/N 在此域上的作用忠实。再用 MulAction.orbitEquivQuotientStabilizer 逐轨道应用现成定理并拼回解。\n对给定 m 任选原像 e₀，把 y(g)α(g)(e₀)x(g)⁻¹e₀⁻¹ 沿 j 唯一读成核值 c(g)。用中心性验证余循环律，以 IsLocallyConstant.comp 等核对连续性。取 induced 给出的 b，令 e=j(b)e₀。比较任意两个提升得到唯一的核不动元。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。有限层化、轨道分解、提升障碍与纤维计算适合一份多文件 PR，预计 50–100 人时。",
+    "statement": "import Conjectures.Liuxiv.ShapiroInducedTorusH1\n\nnoncomputable section\nnamespace Liuxiv.InducedKernelDescent\n\nvariable {K L I : Type} [Field K] [Field L] [Algebra K L] [IsGalois K L]\n    (H : ClosedSubgroup (L ≃ₐ[K] L)) [Finite I] [MulAction H I]\n\ndef act (g : H) (b : I → Lˣ) (i : I) : Lˣ :=\n  Units.map g.val.toAlgHom.toMonoidHom (b (g⁻¹ • i))\n\ntheorem induced (hi : ∀ i : I, IsLocallyConstant (fun g : H => g • i))\n    (c : H → I → Lˣ) (hc : IsLocallyConstant c)\n    (law : ∀ g h, c (g * h) = c g * act H g (c h)) :\n    ∃ b : I → Lˣ, ∀ g, b = c g * act H g b\n\nvariable {E M : Type} [Group E] [Group M]\n    (α : H →* MulAut E) (β : H →* MulAut M) (j : (I → Lˣ) →* E) (p : E →* M)\n\ntheorem lift (hi : ∀ i : I, IsLocallyConstant (fun g : H => g • i))\n    (ha : ∀ e, IsLocallyConstant (fun g : H => α g e))\n    (inj : Function.Injective j) (sur : Function.Surjective p) (ker : p.ker = j.range)\n    (central : ∀ b e, j b * e = e * j b)\n    (ej : ∀ g b, α g (j b) = j (act H g b)) (ep : ∀ g e, p (α g e) = β g (p e))\n    (x y : H → E) (hx : IsLocallyConstant x) (hy : IsLocallyConstant y)\n    (cx : ∀ g h, x (g * h) = x g * α g (x h))\n    (cy : ∀ g h, y (g * h) = y g * α g (y h))\n    (m : M) (hm : ∀ g, m * p (x g) = p (y g) * β g m) :\n    ∃ e : E, p e = m ∧ (∀ g, e * x g = y g * α g e) ∧\n      ∀ z : E, (p z = m ∧ ∀ g, z * x g = y g * α g z) ↔\n        ∃! b : I → Lˣ, (∀ g, act H g b = b) ∧ z = j b * e\n\nend Liuxiv.InducedKernelDescent\n",
+    "lean_lines": 4700,
+    "files": 13,
+    "modules": 40,
+    "compile_minutes": 30,
+    "replay_minutes": 26
+  }
+}
