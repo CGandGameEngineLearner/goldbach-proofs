@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000292",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 28 页定理 4.3 的精确判据及第 34–35 页证明，取 m=1 时接第 7 页定理 2.1 的指定水平。",
+  "module": "SingleAdelicConjugator",
+  "goal": "从全层限制像的乘积生成描述、右平移及整水平等式出发，证明存在主扇区非零的整水平向量，当且仅当存在同一个整体元素 m 使每个因子有共轭水平固定的非零向量。反向对任意指定的因子向量，给出平移后的逐点乘积公式。",
+  "dependencies": [],
+  "acceptance": "1. 只要求 P 的像在主扇区非零，不得假设 P 单射或谱分量被主扇区截断保持。M 上右平移约定必须是 P(ρ(m)f)(g)=P(f)(g m)。\n2. 存在 m 在对所有 i 量化之前。禁止以独立的局部共轭元替代它。正向处理任意有限线性组合，不能假定限制本身就是纯乘积。\n3. 反向对每一组给定因子函数都证明 P(f)(d(x)m) 为其乘积，m=1 时保持拉回原值。允许空指标，此时乘积为 1。不得附加 α 的连续性，紧群作用可直接通过 conj 与 d 计算。\n4. 本项不代替实际限制像的满射与乘积分解、整水平等式、因子作用构造或尖点性和 Satake 相容性。它们在应用中必须独立落实。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "正向要从一个非零取值选出同一个 m，反向又要用它把所有因子的共轭水平一起移回原水平。分开立项容易把量词放到各个因子内部，或在反向只得到某个非零提升而丢失指定值。这里把两向、任意指定乘积及空因子情形放在同一个命题中。\n\nV 表示全扇区谱分量，P 是主扇区取值，d 是各因子乘积到 M 的映射。若 P f 在 m 非零，对 P(ρ(m)f) 沿 d 限制并把除第 i 个外的变量设为 1。用 Submodule.span_induction 证明每个切片属于 W i；其单位元处取值相同且非零。用 conj 和 incl 得切片的共轭水平不变性。\n反向由 image 选任意提升。让紧群 ∏ K i 经 t ↦ m d(t) m⁻¹ 作用。用 IsLocallyConstant.comp_continuous、IsLocallyConstant.range_finite 及有限轨道重排取平均，每个轨道元素沿 d 的限制仍是指定乘积。用 ρ(m⁻¹) 移回，应用 level。已有 DanusSmoothCompactAverage 针对复数表示，本项使用任意特征零域的有限轨道公式。DanusConjugatedLevelAction 可在具体中心扩张中给出共轭作用，实际因子分解须另接。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。函数切片、共轭水平、紧群有限轨道平均及反向指定提升适合分文件核对，预计 45–90 人时。",
+    "statement": "import Mathlib.RepresentationTheory.Basic\nimport Mathlib.Topology.LocallyConstant.Basic\nimport Mathlib.Topology.Algebra.Group.Basic\nimport Mathlib.Topology.Algebra.Group.Subgroup\nimport Mathlib.LinearAlgebra.Span.Basic\n\nnoncomputable section\nnamespace Liuxiv.SingleAdelicConjugator\n\nvariable {I M k V : Type} [Fintype I] [Group M] [TopologicalSpace M] [IsTopologicalGroup M]\n    [Field k] [CharZero k] [AddCommGroup V] [Module k V]\n    {D : I → Type} [∀ i, Group (D i)] [∀ i, TopologicalSpace (D i)]\n    [∀ i, IsTopologicalGroup (D i)]\n    (ρ : Representation k M V) (P : V →ₗ[k] (M → k))\n    (d : (∀ i, D i) →* M) (α : ∀ i, M →* MulAut (D i))\n    (K : ∀ i, Subgroup (D i)) (J : Subgroup M) (W : ∀ i, Submodule k (D i → k))\n\ndef products (W : ∀ i, Submodule k (D i → k)) : Submodule k ((∀ i, D i) → k) :=\n  Submodule.span k {f | ∃ u : ∀ i, D i → k, (∀ i, u i ∈ W i) ∧\n    ∀ x, f x = ∏ i, u i (x i)}\n\ndef admissible (m : M) (i : I) (u : D i → k) : Prop :=\n  u ∈ W i ∧ u ≠ 0 ∧ ∀ t ∈ K i, ∀ x, u (x * α i m t) = u x\n\ntheorem criterion (smooth : ∀ f, IsLocallyConstant (fun g => ρ g f))\n    (cov : ∀ m f g, P (ρ m f) g = P f (g*m))\n    (cd : Continuous d) (compact : ∀ i, IsCompact (K i : Set (D i)))\n    (conj : ∀ m x, d (fun i => α i m (x i)) = m * d x * m⁻¹)\n    (incl : ∀ x, (∀ i, x i ∈ K i) → d x ∈ J)\n    (level : ∀ f, (∀ x, (∀ i, x i ∈ K i) → ρ (d x) f = f) → ∀ g ∈ J, ρ g f = f)\n    (image : Set.range (fun f => fun x => P f (d x)) = (products W : Set ((∀ i, D i) → k))) :\n    ((∃ f, (∀ g ∈ J, ρ g f = f) ∧ P f ≠ 0) ↔\n      ∃ m : M, ∀ i, ∃ u, admissible α K W m i u) ∧\n    ∀ m : M, ∀ u : ∀ i, D i → k, (∀ i, admissible α K W m i (u i)) →\n      ∃ f, (∀ g ∈ J, ρ g f = f) ∧ P f ≠ 0 ∧\n        ∀ x : ∀ i, D i, P f (d x * m) = ∏ i, u i (x i)\n\nend Liuxiv.SingleAdelicConjugator\n",
+    "lean_lines": 4200,
+    "files": 12,
+    "modules": 40,
+    "compile_minutes": 28,
+    "replay_minutes": 25
+  }
+}
