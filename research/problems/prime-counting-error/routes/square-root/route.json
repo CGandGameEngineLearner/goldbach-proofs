@@ -1,0 +1,14 @@
+{
+  "id": "square-root",
+  "title": {
+    "zh": "平方根目标",
+    "en": "The square-root target"
+  },
+  "description": {
+    "zh": "在 RH 下研究 E(x)/√x 是否最终有界。每个充分大的 x 都要满足同一个常数界。",
+    "en": "Under RH, is E(x)/√x eventually bounded? One constant must work for every sufficiently large x."
+  },
+  "feeds": [
+    "log-saving"
+  ]
+}

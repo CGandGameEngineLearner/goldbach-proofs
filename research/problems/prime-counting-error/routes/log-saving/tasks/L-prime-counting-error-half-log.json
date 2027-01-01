@@ -1,0 +1,22 @@
+{
+  "id": "L-prime-counting-error-half-log",
+  "statement": "by\n  classical\n  exact let E : ℝ → ℝ := fun x => (Nat.primeCounting ⌊x⌋₊ : ℝ) - ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹; RiemannHypothesis → (Asymptotics.IsBigO Filter.atTop E (fun x : ℝ => Real.sqrt x * Real.sqrt (Real.log x)))",
+  "plain_statement": {
+    "zh": "对实数 x≥2，令 E(x)=π(x)−∫₂ˣ dt/log t，其中 π(x) 计数不超过 x 的素数，log 为自然对数。本题只假设黎曼 ζ 函数的黎曼猜想。本研究台将此题作为待证挑战开放。是否存在固定的正实数 C 和起点，使所有超过起点的实数 x 均满足 |E(x)|≤C√x √log x？这里的 √log x 表示自然对数的平方根，所求估计不允许剔除例外集。",
+    "en": "For real x≥2 let E(x)=π(x)−∫₂ˣ dt/log t, where π(x) counts primes up to x and log is natural. Assume RH for the Riemann zeta function alone. Proposed challenge, unproved on this desk. Are there a constant C>0 and a threshold beyond which |E(x)|≤C√x √log x for every real x? Here √log x means the square root of the natural logarithm. No exceptional set is allowed."
+  },
+  "brief": {
+    "zh": "本研究台将此题作为待证挑战开放。可先用余项比较把充分条件写成 |ψ(x)−x|=O(√x log x √log x)，检查 Goldston 与 Suriajaya 的零点和估计在哪一步使用额外相关性假设。只得到小量不足以给出这一速率，例如归一化的模型 1/log log x 下降得更慢，不能据此反驳真实误差。证明题面将解决小量目标，平方根目标仍需再省半个对数幂。若黎曼猜想成立且沿某列 x 趋于无穷时 |E(x)|/(√x √log x) 无界，本题和平方根目标将同时被否定。",
+    "en": "Unproved on this desk. The transfer remainder suggests aiming for |ψ(x)−x|=O(√x log x √log x). Locate where Goldston and Suriajaya use extra pair correlation to bound zero sums. Little-o alone gives no such rate, as the slower model 1/log log x shows. It gives no counterexample for primes. A proof implies little-o and leaves half a log power to save. RH and unbounded |E(x)|/(√x √log x) along a sequence tending to infinity would refute this and the square-root target."
+  },
+  "source": "https://arxiv.org/abs/2205.06503",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [
+    "Riemann hypothesis for the Riemann zeta function"
+  ],
+  "imports": [],
+  "depends_on": [],
+  "challenge_only": true
+}

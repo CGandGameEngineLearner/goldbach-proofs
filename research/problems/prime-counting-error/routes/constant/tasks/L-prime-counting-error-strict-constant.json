@@ -1,0 +1,22 @@
+{
+  "id": "L-prime-counting-error-strict-constant",
+  "statement": "by\n  classical\n  exact let E : ℝ → ℝ := fun x => (Nat.primeCounting ⌊x⌋₊ : ℝ) - ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹; RiemannHypothesis → (∃ δ : ℝ, 0 < δ ∧ (∀ᶠ x : ℝ in Filter.atTop, |E x| ≤ ((1 / (8 * Real.pi)) - δ) * Real.sqrt x * Real.log x))",
+  "plain_statement": {
+    "zh": "对实数 x≥2，令 E(x)=π(x)−∫₂ˣ dt/log t，其中 π(x) 计数不超过 x 的素数，log 为自然对数。本题只假设黎曼 ζ 函数的黎曼猜想。本研究台将此题作为待证挑战开放。是否存在与 x 无关的实数 δ>0，使所有充分大的实数 x 都满足 |E(x)|≤(1/(8π)−δ)√x log x？分母中的 π 是圆周率。允许起点依赖于 δ。",
+    "en": "For real x≥2 let E(x)=π(x)−∫₂ˣ dt/log t, where π(x) counts primes up to x and log is natural. Assume RH for the Riemann zeta function alone. Proposed challenge, unproved on this desk. Is there a fixed real δ>0 such that |E(x)|≤(1/(8π)−δ)√x log x for every sufficiently large real x? The π in the coefficient is the circle constant. The threshold may depend on δ."
+  },
+  "brief": {
+    "zh": "本研究台将此题作为待证挑战开放。先把 Lee 与 Nosal 的 ψ 界除以 √x log²x，得到的系数为 (1−log log x/log x)/(8π)，仍趋于经典常数。由此只能排除从这一数值上界直接读出固定节省的做法。可尝试在显式公式的零点和中寻找固定比例抵消，再用余项比较传回 E。证明题面即可严格改进基线，仍须另证小量。若在黎曼猜想成立时，|E(x)|/(√x log x) 的上极限至少为 1/(8π)，则本题和更强的速率目标均被否定。",
+    "en": "Unproved on this desk. Divide the Lee–Nosal ψ bound by √x log²x. Its coefficient (1−log log x/log x)/(8π) still tends to 1/(8π), so this upper bound alone gives no fixed saving. Try to recover a fixed share through cancellation in the explicit zero sum and transfer the gain to E via the remainder. A proof improves the baseline without implying little-o. RH together with limsup |E(x)|/(√x log x) ≥ 1/(8π) would refute this and all stronger targets."
+  },
+  "source": "https://doi.org/10.1016/j.jnt.2025.12.003",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [
+    "Riemann hypothesis for the Riemann zeta function"
+  ],
+  "imports": [],
+  "depends_on": [],
+  "challenge_only": true
+}

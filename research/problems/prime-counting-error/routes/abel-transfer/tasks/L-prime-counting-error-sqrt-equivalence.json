@@ -1,0 +1,19 @@
+{
+  "id": "L-prime-counting-error-sqrt-equivalence",
+  "statement": "by\n  classical\n  exact let E : ℝ → ℝ := fun x => (Nat.primeCounting ⌊x⌋₊ : ℝ) - ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹; let F : ℝ → ℝ := fun x => Chebyshev.psi x - x; Asymptotics.IsBigO Filter.atTop E Real.sqrt ↔ Asymptotics.IsBigO Filter.atTop F (fun x : ℝ => Real.sqrt x * Real.log x)",
+  "plain_statement": {
+    "zh": "对实数 x≥2，令 E(x)=π(x)−∫₂ˣ dt/log t，其中 π(x) 计数不超过 x 的素数，log 为自然对数。令 F(x)=ψ(x)−x，ψ(x) 对每个素数幂 pᵏ≤x 累加 log p，k≥1。证明当 x 趋于正无穷时，E(x)=O(√x) 与 F(x)=O(√x log x) 等价。每个界各有固定常数和起点，须覆盖起点以后的全部实数。两向均不假设黎曼猜想。",
+    "en": "For real x≥2 let E(x)=π(x)−∫₂ˣ dt/log t, where π(x) counts primes up to x and log is natural. Put F(x)=ψ(x)−x, where ψ adds log p for each prime power pᵏ≤x, k≥1. Prove that E(x)=O(√x) if and only if F(x)=O(√x log x) as x tends to infinity. Each bound has its own constant and must hold at every sufficiently large real x. Neither direction assumes RH."
+  },
+  "brief": {
+    "zh": "用 Mathlib 的两条分部求和公式。令 θ 对 p≤x 累加 log p，D(x)=θ(x)−x。先证 D(x)=E(x)log x−∫₂ˣ E(t)/t dt−2，积分为 O(√x)。反向用 E(x)=D(x)/log x+∫₂ˣ D(t)/(t log²t) dt+2/log 2，把尾积分控制在 O(√x)。两向都用 ψ−θ=O(√x)。请完整证明等价，从而允许在平方根目标中改估 F。等价本身没有给出任一边的无条件上界。",
+    "en": "Use both Mathlib partial summation formulas. With θ the log-weighted prime sum and D(x)=θ(x)−x, first obtain D(x)=E(x)log x−∫₂ˣ E(t)/t dt−2. The integral is O(√x). Conversely, use E(x)=D(x)/log x+∫₂ˣ D(t)/(t log²t) dt+2/log 2 and bound the tail by O(√x). Apply ψ−θ=O(√x) both ways. Prove both directions to reduce the square-root target to the estimate on F. This does not establish either bound unconditionally."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Chebyshev.lean#L646-L766",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

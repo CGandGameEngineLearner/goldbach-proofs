@@ -1,0 +1,21 @@
+{
+  "id": "L-prime-counting-error-psi-remainder",
+  "statement": "by\n  classical\n  exact let E : ℝ → ℝ := fun x => (Nat.primeCounting ⌊x⌋₊ : ℝ) - ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹; let F : ℝ → ℝ := fun x => Chebyshev.psi x - x; Asymptotics.IsBigO Filter.atTop F (fun x : ℝ => Real.sqrt x * (Real.log x) ^ 2) → Asymptotics.IsBigO Filter.atTop (fun x : ℝ => E x - F x / Real.log x) Real.sqrt",
+  "plain_statement": {
+    "zh": "对实数 x≥2，令 E(x)=π(x)−∫₂ˣ dt/log t，其中 π(x) 计数不超过 x 的素数，log 为自然对数。令 F(x)=ψ(x)−x，ψ(x) 对每个素数幂 pᵏ≤x 累加 log p，k≥1。证明如下蕴含。当 x 趋于正无穷，若 F(x)=O(√x log²x)，则 E(x)−F(x)/log x=O(√x)。两个界都要求对所有充分大的实数成立。无需假设黎曼猜想。",
+    "en": "For real x≥2 let E(x)=π(x)−∫₂ˣ dt/log t, where π(x) counts primes up to x and log is natural. Put F(x)=ψ(x)−x, where ψ adds log p for each prime power pᵏ≤x, k≥1. Without assuming RH, prove that F(x)=O(√x log²x) implies E(x)−F(x)/log x=O(√x) as x tends to infinity. Both bounds must hold at every sufficiently large real x."
+  },
+  "brief": {
+    "zh": "从 Mathlib 的分部求和恒等式出发。令 θ 对每个 p≤x 累加 log p，写 D(x)=θ(x)−x。先核对下端项，得到 E(x)=D(x)/log x+∫₂ˣ D(t)/(t log²t) dt+2/log 2。已有 ψ−θ=O(√x)。用题设把尾积分的被积函数控制为 O(1/√t)，并吸收固定初段。请证明整个条件命题，供经典首项及平方根等价使用。这个余项估计本身没有证明题设中的 F 界。",
+    "en": "Use the Mathlib partial summation formula with θ the log-weighted prime sum and D(x)=θ(x)−x. Check the lower endpoint in E(x)=D(x)/log x+∫₂ˣ D(t)/(t log²t) dt+2/log 2. Mathlib gives ψ−θ=O(√x). The hypothesis bounds the integrand by O(1/√t) on a tail. Absorb the fixed initial segment. Prove the full implication for the classical coefficient and the square-root equivalence. This leaves the bound on F as an input."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Chebyshev.lean#L646-L766",
+  "program": "foundation",
+  "role": "conditional",
+  "parallel": true,
+  "assumptions": [
+    "F(x) = O(√x log²x)"
+  ],
+  "imports": [],
+  "depends_on": []
+}
