@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "57c6776265010467def2df354bb2fd4a3a6c2dd5",
+  "request_id": "blue-log-power-rough-parity-1250",
+  "parent": {
+    "id": "L-goldbach-rough-fifth-liouville",
+    "statement_sha256": "d4a11bfa5a366a6ac93cb4b75955fc3c7aeccc510dd55eac774a22369521654c"
+  },
+  "motivation": {
+    "zh": "检验反射补数的两种奇偶性是否在对数幂筛限下仍各占正比例。",
+    "en": "Test whether both signs retain a positive share after sieving reflected complements to a power of log N."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-blue-log-power-rough-parity-1250",
+      "statement": "(by\n  classical\n  exact ∃ N₀ : ℕ, 16 ≤ N₀ ∧ ∀ N : ℕ, N₀ ≤ N → Even N →\n    let A := (Finset.range N).filter (fun p => Nat.Prime p ∧ N < 4*p ∧ 2*p ≤ N ∧\n      (Real.log (N : ℝ)) ^ ((1:ℝ)/1250) ≤ ((N-p).minFac : ℝ))\n    A.Nonempty ∧ ∀ b : Bool,\n      8809 * A.card ≤ 100000 * (A.filter (fun p =>\n        ArithmeticFunction.liouville (N-p) = (if b then 1 else -1))).card)",
+      "plain_statement": {
+        "zh": "对每个充分大的偶数 N，取 N/4 < p ≤ N/2 且 N−p 的最小素因子至少为 (log N)^(1/1250) 的素数 p。集合非空，补数的两种刘维尔符号各占至少 8.809%。",
+        "en": "For every sufficiently large even N, primes N/4 < p ≤ N/2 with least prime factor of N−p at least (log N)^(1/1250) form a nonempty set. Each Liouville sign of the complement occurs at least 8.809% of the time."
+      },
+      "brief": {
+        "zh": "由反射莫比乌斯小模数界出发，在筛后统一扣除非平方自由补数。此题要求完整比例界。",
+        "en": "Apply the reflected small-modulus Möbius estimate before removing nonsquarefree complements after sieving. Prove the full proportion bound."
+      },
+      "depends_on": [
+        "L-goldbach-blue-liouville-small-ap-power"
+      ],
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/57c6776265010467def2df354bb2fd4a3a6c2dd5/lean/Conjectures/Goldbach/BlueLiouvilleSmallApPower.lean#L144",
+      "program": "correlation",
+      "parallel": true,
+      "route": "rough-fifth-parity",
+      "assumptions": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-blue-log-power-rough-parity-1250"
+      ],
+      "output": "L-goldbach-rough-fifth-liouville",
+      "explanation": {
+        "zh": "只研究较低筛限下的独立目标。区间、筛限和比例均与五次方目标有别，不能据此推出父题。",
+        "en": "This explores a lower cutoff with a different interval and proportion. It does not imply the fifth-power target."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "只研究较低筛限下的独立目标。区间、筛限和比例均与五次方目标有别，不能据此推出父题。",
+    "en": "This explores a lower cutoff with a different interval and proportion. It does not imply the fifth-power target."
+  }
+}
