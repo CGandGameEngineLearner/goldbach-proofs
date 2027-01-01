@@ -50,28 +50,28 @@ private theorem finite_map (T : J → Module.End k D) (S : J → Module.End k V)
   rintro j _ ⟨y, hy, rfl⟩
   exact ⟨T j y, hT j y hy, hf j y⟩
 
-private def finiteSpace (T : J → Module.End k V) : Submodule k V where
-  carrier := {x | finitePart R T x}
-  zero_mem' := by
-    let _ := Module.compHom V (algebraMap R k)
-    refine ⟨⊥, Submodule.fg_bot, Submodule.zero_mem _, ?_⟩
+private def finiteSpace (T : J → Module.End k V) : Submodule k V := by
+  let _ := Module.compHom V (algebraMap R k)
+  refine Submodule.ofLinearComb {x | finitePart R T x} ?_ ?_
+  · refine ⟨0, ⊥, Submodule.fg_bot, Submodule.zero_mem _, ?_⟩
     intro j y hy
     rw [Submodule.mem_bot] at hy
     rw [hy, map_zero]
     exact Submodule.zero_mem _
-  add_mem' := by
-    let _ := Module.compHom V (algebraMap R k)
-    rintro x y ⟨L, hL, hx, hl⟩ ⟨N, hN, hy, hn⟩
-    refine ⟨L ⊔ N, hL.sup hN, Submodule.mem_sup.mpr ⟨x, hx, y, hy, rfl⟩, ?_⟩
+  · intro x hx y hy a b
+    -- The coefficients are in k, so first transport the R-submodules by scaling.
+    have scale (c : k) (w : V) (hw : finitePart R T w) : finitePart R T (c • w) := by
+      apply finite_map R T T (LinearMap.lsmul k V c) _ hw
+      intro j z
+      exact ((T j).map_smul c z).symm
+    -- The sum is a single finitely generated module stable under every operator.
+    obtain ⟨L, hL, hu, hl⟩ := scale a x hx
+    obtain ⟨N, hN, hv, hn⟩ := scale b y hy
+    refine ⟨L ⊔ N, hL.sup hN, Submodule.mem_sup.mpr ⟨_, hu, _, hv, rfl⟩, ?_⟩
     intro j z hz
-    obtain ⟨u, hu, v, hv, rfl⟩ := Submodule.mem_sup.mp hz
+    obtain ⟨u, hLu, v, hNv, rfl⟩ := Submodule.mem_sup.mp hz
     rw [map_add]
-    exact Submodule.mem_sup.mpr ⟨_, hl j u hu, _, hn j v hv, rfl⟩
-  smul_mem' := by
-    intro c x hx
-    apply finite_map R T T (LinearMap.lsmul k V c) _ hx
-    intro j y
-    exact ((T j).map_smul c y).symm
+    exact Submodule.mem_sup.mpr ⟨_, hl j u hLu, _, hn j v hNv, rfl⟩
 
 /- A scalar orbit coefficient is continuous without a topology on V. -/
 omit [Fintype I] [T2Space k] in
