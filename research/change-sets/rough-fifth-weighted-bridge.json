@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "79c565fb554c745c8116c7a1dd259e12262a9f55",
+  "request_id": "rough-fifth-weighted-bridge",
+  "parent": {
+    "id": "L-goldbach-rough-fifth-bridge",
+    "statement_sha256": "8e5bca764938e1c76f481f5039fa74981259855c37ff12953eac6e535c3948bb"
+  },
+  "motivation": {
+    "zh": "在原五次根筛支撑上用同一个混合矩表示任意实权下的素数补数质量。",
+    "en": "Represent weighted prime-complement mass by one mixed moment on the existing fifth-root support."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-rough-fifth-weighted-bridge",
+      "statement": "let C := fun N : ℕ => (Finset.range N).filter (fun p => Nat.Prime p ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5)\n  ∀ (N : ℕ) (w : ℕ → ℝ),\n    4 * ∑ p ∈ (C N).filter (fun p => Nat.Prime (N-p)), w p =\n      ∑ p ∈ C N, w p * ((3 - (ArithmeticFunction.cardFactors (N-p) : ℝ)) *\n        (1 - (ArithmeticFunction.liouville (N-p) : ℝ)))",
+      "plain_statement": {
+        "zh": "对每个自然数 N 和任意实权 w，在 RoughFifthBridge 的中央候选集 C 上，素数补数的权重和乘以 4，等于 ∑ₚ∈C w(p)(3−Ω(N−p))(1−λ(N−p))。Ω 按重数计，减法在实数中进行。",
+        "en": "For every natural N and any real weights w on the central candidates C of RoughFifthBridge, four times the sum of weights with prime complement equals ∑ₚ∈C w(p)(3−Ω(N−p))(1−λ(N−p)). Count factors with multiplicity and subtract in ℝ."
+      },
+      "brief": {
+        "zh": "同一候选集上可按余类、区间或带符号权重取和，避免单列三因子计数。取 w≡1 恢复四倍素数补数计数。此恒等式没有给出所需的正下界。",
+        "en": "Use the same support for residue classes, subintervals or signed weights without a separate triple-product count. Unit weights give four times the number of prime complements. Positivity of the mixed sum remains open."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/33cfdbff0165108c75052ae35eebb0c3383e5178#commitcomment-218196656",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-rough-fifth-weighted-bridge"
+      ],
+      "output": "L-goldbach-rough-fifth-bridge",
+      "explanation": {
+        "zh": "与原桥共用候选集，提供可局部化的另一恒等式。它不蕴含未解的解析估计。",
+        "en": "A localizable identity on the same support as the original bridge. It does not imply the outstanding analytic bounds."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "保留原桥及全部已冻结任务，补充任意实权版本。",
+    "en": "Keep all frozen statements and add a version for arbitrary real weights."
+  }
+}
