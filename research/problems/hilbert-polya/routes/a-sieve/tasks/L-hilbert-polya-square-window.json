@@ -1,0 +1,19 @@
+{
+  "id": "L-hilbert-polya-square-window",
+  "statement": "∀ p n : ℕ, p.Prime → p ≤ n → n < p^2 →\n    ((∀ q : ℕ, q.Prime → q < p → ¬ q ∣ n) ↔ n.Prime)",
+  "plain_statement": {
+    "zh": "设 p 为素数，n 是满足 p≤n<p² 的自然数。证明 n 是素数当且仅当所有小于 p 的素数都不整除 n。",
+    "en": "Let p be prime and n a natural number with p≤n<p². Show that n is prime if and only if no prime below p divides n."
+  },
+  "brief": {
+    "zh": "对合数考察最小素因子。核对 n=p 及被排除的端点 p²，说明筛词在哪个窗口可以直接读出素性。",
+    "en": "Use the least prime factor of a composite. Check n=p and the excluded endpoint p² to locate the window in which a sieve word detects primality."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Prime/Basic.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

@@ -1,0 +1,19 @@
+{
+  "id": "L-hilbert-polya-mixed-trace",
+  "statement": "∀ (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ), A.IsHermitian → B.IsHermitian →\n    A^2 = A → B^2 = B → ((A * B).trace = 0 ↔ A * B = 0)",
+  "plain_statement": {
+    "zh": "设 A、B 为同阶复 Hermitian 矩阵，且 A²=A、B²=B。证明 tr(AB)=0 当且仅当 AB=0。",
+    "en": "For complex Hermitian matrices A,B of the same size satisfying A²=A and B²=B, prove tr(AB)=0 if and only if AB=0."
+  },
+  "brief": {
+    "zh": "考察 AB 的 Hilbert–Schmidt 范数平方和迹的循环性。不能预设 A 与 B 交换。",
+    "en": "Compare the squared Hilbert–Schmidt norm of AB with its trace using cyclicity. Commutativity of A and B is not assumed."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Trace.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

@@ -1,0 +1,23 @@
+{
+  "id": "L-hilbert-polya-orbit-rank",
+  "statement": "∀ (q : ℕ) (f : ℝ → ℂ) (B : ℝ), 0 < q → f 0 = 1 →\n    (∀ t : ℝ, (∑ j : Fin (q+1), ‖f (t + Real.log ((q : ℝ) + j.val))‖^2) ≤ B) →\n    let A : Matrix (Fin (q+1)) (Fin (q+1)) ℂ := fun i j =>\n      f (Real.log (((q : ℝ) + j.val) / ((q : ℝ) + i.val)))\n    (q : ℝ) + 1 ≤ (A.rank : ℝ) * B",
+  "plain_statement": {
+    "zh": "设 q 为正整数，f 为实轴上的复值函数，f(0)=1。若对每个实数 t 都有 ∑_{j=0}^q|f(t+log(q+j))|²≤B，令 Aᵢⱼ=f(log((q+j)/(q+i)))，0≤i,j≤q。证明 q+1≤rank(A)B。",
+    "en": "For an integer q≥1 let f be complex valued on the real line with f(0)=1. Suppose ∑_{j=0}^q|f(t+log(q+j))|²≤B for every real t. For Aᵢⱼ=f(log((q+j)/(q+i))), 0≤i,j≤q, prove q+1≤rank(A)B."
+  },
+  "brief": {
+    "zh": "在 t=−log(q+i) 处读取第 i 行的能量。矩阵有 q+1 个对角元。此处能量上界是输入，应用到具体轨道时需另证。",
+    "en": "Read row i at t=−log(q+i). Keep all q+1 diagonal entries. The energy bound is a hypothesis to be established separately for each concrete orbit."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Trace.lean",
+  "program": "foundation",
+  "role": "conditional",
+  "parallel": true,
+  "assumptions": [
+    "Uniform translated sample energy bound B and f(0)=1"
+  ],
+  "imports": [],
+  "depends_on": [
+    "L-hilbert-polya-trace-rank"
+  ]
+}

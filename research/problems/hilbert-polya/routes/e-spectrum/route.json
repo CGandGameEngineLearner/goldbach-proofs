@@ -1,0 +1,12 @@
+{
+  "id": "e-spectrum",
+  "title": {
+    "zh": "E · 自伴谱与零点",
+    "en": "E · Self-adjoint spectra and zeros"
+  },
+  "description": {
+    "zh": "区分零点覆盖、配对谱和的存在性及其对 RH 的推论。完整目标还要求独立构造同一个算子，并排除多余谱。",
+    "en": "Separate coverage of zeros, existence of a paired spectral sum and consequences for RH. The full goal also requires an independent construction of a single operator and exclusion of extra spectrum."
+  },
+  "feeds": []
+}

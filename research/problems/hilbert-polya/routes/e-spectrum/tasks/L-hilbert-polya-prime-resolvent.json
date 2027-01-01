@@ -1,0 +1,20 @@
+{
+  "id": "L-hilbert-polya-prime-resolvent",
+  "statement": "∃ g : ℕ → ℝ, (∀ k, 0 < g k) ∧ Summable (fun k => 1 / (1 + (g k) ^ 2)) ∧\n    ∀ s : ℂ, 1 < s.re →\n      HasSum (fun k => (2 * (s - 1/2)) / ((s - 1/2)^2 + (g k : ℂ)^2))\n        (1 / s + 1 / (s - 1) + logDeriv Complex.Gammaℝ s -\n          LSeries (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ)) s)",
+  "plain_statement": {
+    "zh": "令 u=s−1/2，Γℝ(s)=π^(−s/2)Γ(s/2)，Λ 为冯·曼戈尔特函数，A(s)=1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s)。证明存在同一列正实数 gₖ 满足 ∑ₖ1/(1+gₖ²)<∞，且对每个 Re s>1 的复数 s 都有 ∑ₖ2u/(u²+gₖ²)=A(s)。",
+    "en": "Put u=s−1/2, Γℝ(s)=π^(−s/2)Γ(s/2) and A(s)=1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s), where Λ is the von Mangoldt function. Prove that there exists a single sequence of positive reals gₖ with ∑ₖ1/(1+gₖ²)<∞ for which ∑ₖ2u/(u²+gₖ²) sums to A(s) for every complex s with Re s>1."
+  },
+  "brief": {
+    "zh": "本台的全局挑战。频率允许重复，必须给出整个半平面上的等式。题面没有假定 RH。若要实现动力学目标，还须从素数数据独立给出算子，并核对定义域、自伴性和全谱重数。",
+    "en": "Global challenge for this desk. Frequencies may repeat. The identity must hold throughout the half-plane, with no RH assumption. The dynamical goal further calls for an operator derived independently from prime data, its domain, self-adjointness and full spectral multiplicities."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/Dirichlet.lean#L437-L442",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": [],
+  "challenge_only": true
+}

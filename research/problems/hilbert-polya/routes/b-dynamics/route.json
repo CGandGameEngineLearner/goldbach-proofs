@@ -1,0 +1,15 @@
+{
+  "id": "b-dynamics",
+  "title": {
+    "zh": "B · 非自治筛与能量",
+    "en": "B · Nonautonomous sieving and energy"
+  },
+  "description": {
+    "zh": "每步加入一个新素数。比较加入前后的能量，并从各子筛的幸存数恢复多重命中。",
+    "en": "Introduce one fresh prime per step. Compare the energy before and after each step and recover multiple hits from subsieve counts."
+  },
+  "feeds": [
+    "c-energy",
+    "d-traces"
+  ]
+}

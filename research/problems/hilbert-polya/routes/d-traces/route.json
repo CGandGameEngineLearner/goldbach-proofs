@@ -1,0 +1,14 @@
+{
+  "id": "d-traces",
+  "title": {
+    "zh": "D · 有限迹与素数幂",
+    "en": "D · Finite traces and prime powers"
+  },
+  "description": {
+    "zh": "检验有限 Euler 乘积需要的迹条件。独立核对完备化之后的对数导数及其符号。",
+    "en": "Test trace conditions for finite Euler products. Separately check the signs and factors in the completed logarithmic derivative."
+  },
+  "feeds": [
+    "e-spectrum"
+  ]
+}

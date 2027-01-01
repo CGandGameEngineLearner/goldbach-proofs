@@ -1,0 +1,14 @@
+{
+  "id": "a-sieve",
+  "title": {
+    "zh": "A · 筛词与剩余类",
+    "en": "A · Sieve words and residue classes"
+  },
+  "description": {
+    "zh": "从单个素数的禁余类出发，核对素性窗口和整轮二点计数。",
+    "en": "Count forbidden residues for one prime, locate a primality window and compute two-point counts over a full period."
+  },
+  "feeds": [
+    "b-dynamics"
+  ]
+}

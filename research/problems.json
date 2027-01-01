@@ -66576,5 +66576,638 @@
         "route_source": "square-root"
       }
     ]
+  },
+  "hilbert-polya": {
+    "title": {
+      "zh": "希尔伯特–波利亚猜想与素数动力学",
+      "en": "The Hilbert–Pólya conjecture and prime dynamics"
+    },
+    "question": {
+      "zh": "能否从逐层筛素数的动力学出发，构造一个自伴算子 H，使它的谱恰好由黎曼 ζ 函数全部非平凡零点 ρ 对应的 (ρ−1/2)/i 组成，且重数一致？",
+      "en": "Can a dynamical sieve give a self-adjoint operator H whose spectrum consists exactly of (ρ−1/2)/i for the nontrivial zeros ρ of the Riemann zeta function, with matching multiplicities?"
+    },
+    "formula": "u = s − 1/2,    ξ′(s)/ξ(s) = ∑ₖ 2u/(u² + gₖ²)    (Re s > 1, gₖ > 0)",
+    "summary": {
+      "zh": "每加入一个素数 p，整轮筛去的能量占比为 1/p。其负对数给出 log p。研究台从这个局部计算出发，分别检验筛词、非自治转移、采样矩阵、迹恒等式和自伴谱。首个全局挑战是把含素数幂权重的解析函数写成一列实频率的配对和。",
+      "en": "At a new prime p the sieve removes a fraction 1/p of the energy over a full period. Its negative logarithm gives log p. The five routes study sieve words, nonautonomous transfers, sampling matrices, trace identities and self-adjoint spectra. The first global challenge asks for a paired real-frequency expansion of a function defined using prime powers."
+    },
+    "background": {
+      "zh": "记 Γℝ(s)=π^(−s/2)Γ(s/2)，ξ(s)=s(s−1)Γℝ(s)ζ(s)/2。Λ 在素数幂 pᵐ 上取 log p，在其余正整数上取 0。在 Re s>1，目标等式左侧可由 1/s+1/(s−1)+Γℝ′/Γℝ−∑ₙΛ(n)n^(−s) 给出。右侧要求同一列正实数 gₖ，用重复项记录重数，并要求 ∑ₖ1/(1+gₖ²) 收敛。有限筛、有限矩阵与核正性各有独立的检验价值，尚缺从它们到无穷等式的推导。即使得到一列满足等式的频率，也须另外说明如何从算术数据独立构造固定算子、确定定义域，并证明全谱对应。",
+      "en": "Write Γℝ(s)=π^(−s/2)Γ(s/2) and ξ(s)=s(s−1)Γℝ(s)ζ(s)/2. The von Mangoldt function Λ equals log p on prime powers pᵐ and vanishes on other positive integers. For Re s>1 the left side can be computed as 1/s+1/(s−1)+Γℝ′/Γℝ−∑ₙΛ(n)n^(−s). The same positive sequence gₖ must work throughout this half-plane, with repetitions for multiplicities and ∑ₖ1/(1+gₖ²) finite. Finite sieves, matrix identities and kernel positivity give separate tests. The passage to the infinite identity remains to be proved. Existence of a sequence alone leaves the independent arithmetic construction of a fixed operator, its domain and full spectral correspondence to be supplied."
+    },
+    "materials": [
+      {
+        "url": "https://arxiv.org/abs/1311.3752",
+        "zh": "B-自由整数的动力学背景，有限素数筛另行定义",
+        "en": "Dynamics of B-free integers as background for the finite sieves"
+      },
+      {
+        "url": "https://arxiv.org/abs/math/9811068",
+        "zh": "Connes 的谱解释与迹公式，作为比较",
+        "en": "Connes on spectral interpretation and trace formulas for comparison"
+      },
+      {
+        "url": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/LinearPMap.lean#L227-L248",
+        "zh": "Mathlib 中带定义域的自伴算子",
+        "en": "Self-adjoint operators with a domain in Mathlib"
+      },
+      {
+        "url": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/Dirichlet.lean#L437-L442",
+        "zh": "冯·曼戈尔特级数和 ζ 的对数导数",
+        "en": "The von Mangoldt series and the logarithmic derivative of ζ"
+      },
+      {
+        "url": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/RiemannZeta.lean#L185-L186",
+        "zh": "Mathlib 对黎曼猜想的定义",
+        "en": "The definition of RH in Mathlib"
+      }
+    ],
+    "roadmap": [
+      {
+        "en": [
+          "A · Sieve words and residue classes",
+          "Count forbidden residues for one prime, locate a primality window and compute two-point counts over a full period."
+        ],
+        "zh": [
+          "A · 筛词与剩余类",
+          "从单个素数的禁余类出发，核对素性窗口和整轮二点计数。"
+        ],
+        "tasks": [
+          {
+            "id": "L-hilbert-polya-lift-count",
+            "zh": "设 p 为素数，M、x 为自然数，p 不整除 M。对任意有限自然数集 S，k 在 0 到 p−1 中变化时，x+Mk 的模 p 标准余数不在 S 中的次数为 p−|S∩[0,p)|。",
+            "en": "For a prime p and naturals M,x with p not dividing M, let S be a finite set of naturals. Exactly p−|S∩[0,p)| indices 0≤k<p have the least nonnegative residue of x+Mk outside S modulo p.",
+            "route_source": "a-sieve"
+          },
+          {
+            "id": "L-hilbert-polya-square-window",
+            "zh": "设 p 为素数，n 是满足 p≤n<p² 的自然数。证明 n 是素数当且仅当所有小于 p 的素数都不整除 n。",
+            "en": "Let p be prime and n a natural number with p≤n<p². Show that n is prime if and only if no prime below p divides n.",
+            "route_source": "a-sieve"
+          },
+          {
+            "id": "L-hilbert-polya-wheel-pairs",
+            "zh": "给定有限素数集 P 和自然数 h，令 M=∏ₚ∈P p。对 0≤x<M，要求 x 和 x+h 均不被 P 中任一素数整除。证明这样的 x 的个数是各 p 的局部因子之积，p 整除 h 时因子为 p−1，否则为 p−2。",
+            "en": "For a finite set P of primes and a natural shift h put M=∏ₚ∈P p. Count 0≤x<M such that neither x nor x+h is divisible by any p in P. Prove that the count is the product of p−1 for p dividing h and p−2 for the other primes in P.",
+            "route_source": "a-sieve"
+          }
+        ],
+        "route_source": "a-sieve"
+      },
+      {
+        "en": [
+          "B · Nonautonomous sieving and energy",
+          "Introduce one fresh prime per step. Compare the energy before and after each step and recover multiple hits from subsieve counts."
+        ],
+        "zh": [
+          "B · 非自治筛与能量",
+          "每步加入一个新素数。比较加入前后的能量，并从各子筛的幸存数恢复多重命中。"
+        ],
+        "tasks": [
+          {
+            "id": "L-hilbert-polya-defect-clock",
+            "zh": "设 p 为素数，M 是不被 p 整除的自然数。对有限自然数集 W 和复值函数 f，令 E=∑ₓ∈W|f(x)|²>0。令 E′ 对 x∈W、0≤k<p 且 p 不整除 x+Mk 的每个标号累加 |f(x)|²。证明 −log(1−E′/(pE))=log p。",
+            "en": "For a prime p not dividing a natural M, let E=∑ₓ∈W|f(x)|²>0 for a complex function on a finite set W of naturals. Sum |f(x)|² over labelled pairs x∈W, 0≤k<p with p not dividing x+Mk to obtain E′. Prove −log(1−E′/(pE))=log p.",
+            "route_source": "b-dynamics"
+          },
+          {
+            "id": "L-hilbert-polya-hit-inversion",
+            "zh": "给定有限自然数集 I、W 和 K⊆I，令 S(U) 为 W 中不被 U 内任何数整除的元素个数。证明在 I 中恰被 K 内各数整除、且不被 I∖K 内任何数整除的 x∈W 的个数等于 ∑_{J⊆K}(−1)^|J| S((I∖K)∪J)。",
+            "en": "For finite sets I,W of naturals and K⊆I let S(U) count x in W divisible by no member of U. Prove that the number of x in W whose divisors in I are exactly K is ∑_{J⊆K}(−1)^|J| S((I∖K)∪J).",
+            "route_source": "b-dynamics"
+          },
+          {
+            "id": "L-hilbert-polya-step-mass",
+            "zh": "给定有限自然数集 W、复值函数 f 和自然数 M。若素数 p 不整除 M，对每个 x∈W 把权重 |f(x)|² 复制到 p 个标号 k=0,…,p−1，去掉 p 整除 x+Mk 的项。证明剩余权重之和为 (p−1)∑ₓ∈W|f(x)|²。",
+            "en": "Let W be a finite set of naturals, f a complex function on the naturals and M a natural number. For a prime p not dividing M, copy each weight |f(x)|² for x in W to labels k=0,…,p−1. Delete terms with p dividing x+Mk. Prove that the surviving weight is (p−1)∑ₓ∈W|f(x)|².",
+            "route_source": "b-dynamics"
+          }
+        ],
+        "route_source": "b-dynamics"
+      },
+      {
+        "en": [
+          "C · Sampling rank and kernel positivity",
+          "Use the energy of orbit samples to bound rank from below and derive a positivity test for paired spectral representations."
+        ],
+        "zh": [
+          "C · 采样秩与核正性",
+          "用轨道样本的能量限制矩阵秩，再给出配对谱表示必须满足的正性检验。"
+        ],
+        "tasks": [
+          {
+            "id": "L-hilbert-polya-kernel-test",
+            "zh": "设 gₖ 为实数列。若对每个实数 u>1/2，级数 ∑ₖ2u/(u²+gₖ²) 的和为 F(u)，证明对所有有限点列 xᵢ>1/2 及实系数 cᵢ 都有 ∑ᵢⱼ cᵢcⱼ(F(xᵢ)+F(xⱼ))/(xᵢ+xⱼ)≥0。",
+            "en": "Let gₖ be real. Suppose ∑ₖ2u/(u²+gₖ²) sums to F(u) for each real u>1/2. For any finite list xᵢ>1/2 and any real coefficients cᵢ, prove ∑ᵢⱼ cᵢcⱼ(F(xᵢ)+F(xⱼ))/(xᵢ+xⱼ)≥0.",
+            "route_source": "c-energy"
+          },
+          {
+            "id": "L-hilbert-polya-orbit-rank",
+            "zh": "设 q 为正整数，f 为实轴上的复值函数，f(0)=1。若对每个实数 t 都有 ∑_{j=0}^q|f(t+log(q+j))|²≤B，令 Aᵢⱼ=f(log((q+j)/(q+i)))，0≤i,j≤q。证明 q+1≤rank(A)B。",
+            "en": "For an integer q≥1 let f be complex valued on the real line with f(0)=1. Suppose ∑_{j=0}^q|f(t+log(q+j))|²≤B for every real t. For Aᵢⱼ=f(log((q+j)/(q+i))), 0≤i,j≤q, prove q+1≤rank(A)B.",
+            "route_source": "c-energy"
+          },
+          {
+            "id": "L-hilbert-polya-trace-rank",
+            "zh": "证明对每个 n 阶复方阵 A 都有 |tr A|²≤rank(A)∑ᵢⱼ|Aᵢⱼ|²。",
+            "en": "Prove |tr A|²≤rank(A)∑ᵢⱼ|Aᵢⱼ|² for every complex n by n matrix A.",
+            "route_source": "c-energy"
+          }
+        ],
+        "route_source": "c-energy"
+      },
+      {
+        "en": [
+          "D · Finite traces and prime powers",
+          "Test trace conditions for finite Euler products. Separately check the signs and factors in the completed logarithmic derivative."
+        ],
+        "zh": [
+          "D · 有限迹与素数幂",
+          "检验有限 Euler 乘积需要的迹条件。独立核对完备化之后的对数导数及其符号。"
+        ],
+        "tasks": [
+          {
+            "id": "L-hilbert-polya-completed-derivative",
+            "zh": "设 Γℝ(s)=π^(−s/2)Γ(s/2)，Λ 为冯·曼戈尔特函数。对 Re s>1 的所有复数 s，证明 1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s) 是 z(z−1)Γℝ(z)ζ(z) 在 z=s 处的对数导数。",
+            "en": "Let Γℝ(s)=π^(−s/2)Γ(s/2) and Λ be the von Mangoldt function. For every complex s with Re s>1 prove that 1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s) is the logarithmic derivative of z(z−1)Γℝ(z)ζ(z) at z=s.",
+            "route_source": "d-traces"
+          },
+          {
+            "id": "L-hilbert-polya-finite-euler",
+            "zh": "设 Aᵢ 是 m 个 n 阶复 Hermitian 矩阵，均满足 tr(Aᵢ²)=tr(Aᵢ³)=1，且 i≠j 时 tr(AᵢAⱼ)=0。证明对任意复数 zᵢ 都有 det(I−∑ᵢ zᵢ Aᵢ)=∏ᵢ(1−zᵢ)。",
+            "en": "Let Aᵢ be m complex Hermitian matrices of size n with tr(Aᵢ²)=tr(Aᵢ³)=1 and tr(AᵢAⱼ)=0 for i≠j. Prove det(I−∑ᵢ zᵢ Aᵢ)=∏ᵢ(1−zᵢ) for arbitrary complex zᵢ.",
+            "route_source": "d-traces"
+          },
+          {
+            "id": "L-hilbert-polya-mixed-trace",
+            "zh": "设 A、B 为同阶复 Hermitian 矩阵，且 A²=A、B²=B。证明 tr(AB)=0 当且仅当 AB=0。",
+            "en": "For complex Hermitian matrices A,B of the same size satisfying A²=A and B²=B, prove tr(AB)=0 if and only if AB=0.",
+            "route_source": "d-traces"
+          },
+          {
+            "id": "L-hilbert-polya-moment-rigidity",
+            "zh": "对任意复 Hermitian 方阵 A，若 tr(A²)=tr(A³)=1，证明 A²=A 且 rank(A)=1。",
+            "en": "For a complex Hermitian matrix A satisfying tr(A²)=tr(A³)=1, prove A²=A and rank(A)=1.",
+            "route_source": "d-traces"
+          }
+        ],
+        "route_source": "d-traces"
+      },
+      {
+        "en": [
+          "E · Self-adjoint spectra and zeros",
+          "Separate coverage of zeros, existence of a paired spectral sum and consequences for RH. The full goal also requires an independent construction of a single operator and exclusion of extra spectrum."
+        ],
+        "zh": [
+          "E · 自伴谱与零点",
+          "区分零点覆盖、配对谱和的存在性及其对 RH 的推论。完整目标还要求独立构造同一个算子，并排除多余谱。"
+        ],
+        "tasks": [
+          {
+            "id": "L-hilbert-polya-prime-resolvent",
+            "zh": "令 u=s−1/2，Γℝ(s)=π^(−s/2)Γ(s/2)，Λ 为冯·曼戈尔特函数，A(s)=1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s)。证明存在同一列正实数 gₖ 满足 ∑ₖ1/(1+gₖ²)<∞，且对每个 Re s>1 的复数 s 都有 ∑ₖ2u/(u²+gₖ²)=A(s)。",
+            "en": "Put u=s−1/2, Γℝ(s)=π^(−s/2)Γ(s/2) and A(s)=1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s), where Λ is the von Mangoldt function. Prove that there exists a single sequence of positive reals gₖ with ∑ₖ1/(1+gₖ²)<∞ for which ∑ₖ2u/(u²+gₖ²) sums to A(s) for every complex s with Re s>1.",
+            "route_source": "e-spectrum"
+          },
+          {
+            "id": "L-hilbert-polya-real-eigenvalue",
+            "zh": "设 H 是复 Hilbert 空间上的自伴线性算子，定义域可为真子空间。若非零向量 v 在定义域内且 Hv=zv，证明 Im z=0。",
+            "en": "Let H be a self-adjoint linear operator on a complex Hilbert space, possibly defined on a proper subspace. For any nonzero v in its domain satisfying Hv=zv, prove Im z=0.",
+            "route_source": "e-spectrum"
+          },
+          {
+            "id": "L-hilbert-polya-resolvent-implies-rh",
+            "zh": "令 u=s−1/2，Γℝ(s)=π^(−s/2)Γ(s/2)，Λ 为冯·曼戈尔特函数，A(s)=1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s)。假设存在同一列正实数 gₖ 满足 ∑ₖ1/(1+gₖ²)<∞，且对每个 Re s>1 的复数 s 都有 ∑ₖ2u/(u²+gₖ²)=A(s)。证明黎曼猜想。",
+            "en": "Put u=s−1/2, Γℝ(s)=π^(−s/2)Γ(s/2) and A(s)=1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s), where Λ is the von Mangoldt function. Suppose there is a single sequence of positive reals gₖ with ∑ₖ1/(1+gₖ²)<∞ for which ∑ₖ2u/(u²+gₖ²) sums to A(s) for every complex s with Re s>1. Prove the Riemann hypothesis.",
+            "route_source": "e-spectrum"
+          },
+          {
+            "id": "L-hilbert-polya-zero-cover",
+            "zh": "给定复 Hilbert 空间上的自伴算子 H。若每个满足 ζ(s)=0、s≠1 且 s 不是负偶整数的复数 s，都有定义域内的非零向量 v 使 Hv=((s−1/2)/i)v，证明黎曼猜想。",
+            "en": "Let H be self-adjoint on a complex Hilbert space. Suppose each complex s with ζ(s)=0, s≠1 and s not a negative even integer admits a nonzero v in the domain satisfying Hv=((s−1/2)/i)v. Deduce the Riemann hypothesis.",
+            "route_source": "e-spectrum"
+          }
+        ],
+        "route_source": "e-spectrum"
+      }
+    ],
+    "gaps": [
+      {
+        "id": "L-hilbert-polya-lift-count",
+        "statement": "∀ (p M x : ℕ) (S : Finset ℕ), p.Prime → ¬ p ∣ M →\n    ((Finset.range p).filter (fun k => (x + M*k) % p ∉ S)).card =\n      p - (S ∩ Finset.range p).card",
+        "plain_statement": {
+          "zh": "设 p 为素数，M、x 为自然数，p 不整除 M。对任意有限自然数集 S，k 在 0 到 p−1 中变化时，x+Mk 的模 p 标准余数不在 S 中的次数为 p−|S∩[0,p)|。",
+          "en": "For a prime p and naturals M,x with p not dividing M, let S be a finite set of naturals. Exactly p−|S∩[0,p)| indices 0≤k<p have the least nonnegative residue of x+Mk outside S modulo p."
+        },
+        "brief": {
+          "zh": "固定旧筛中的一个位置 x，考察它的 p 个提升。只统计 S 中小于 p 的元素，检验 S 为空或含全部标准余数的边界。",
+          "en": "Follow the p lifts of one position x in the old sieve. Only elements of S below p count. Check the empty and full residue sets."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/Basic.lean",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.HilbertPolya.LiftCount",
+        "file": "lean/Conjectures/HilbertPolya/LiftCount.lean",
+        "track": "a-sieve",
+        "route_source": "a-sieve"
+      },
+      {
+        "id": "L-hilbert-polya-square-window",
+        "statement": "∀ p n : ℕ, p.Prime → p ≤ n → n < p^2 →\n    ((∀ q : ℕ, q.Prime → q < p → ¬ q ∣ n) ↔ n.Prime)",
+        "plain_statement": {
+          "zh": "设 p 为素数，n 是满足 p≤n<p² 的自然数。证明 n 是素数当且仅当所有小于 p 的素数都不整除 n。",
+          "en": "Let p be prime and n a natural number with p≤n<p². Show that n is prime if and only if no prime below p divides n."
+        },
+        "brief": {
+          "zh": "对合数考察最小素因子。核对 n=p 及被排除的端点 p²，说明筛词在哪个窗口可以直接读出素性。",
+          "en": "Use the least prime factor of a composite. Check n=p and the excluded endpoint p² to locate the window in which a sieve word detects primality."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Prime/Basic.lean",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.HilbertPolya.SquareWindow",
+        "file": "lean/Conjectures/HilbertPolya/SquareWindow.lean",
+        "track": "a-sieve",
+        "route_source": "a-sieve"
+      },
+      {
+        "id": "L-hilbert-polya-wheel-pairs",
+        "statement": "∀ (P : Finset ℕ) (h : ℕ), (∀ p ∈ P, p.Prime) →\n    ((Finset.range (∏ p ∈ P, p)).filter\n      (fun x => ∀ p ∈ P, ¬ p ∣ x ∧ ¬ p ∣ (x+h))).card =\n    ∏ p ∈ P, (if p ∣ h then p-1 else p-2)",
+        "plain_statement": {
+          "zh": "给定有限素数集 P 和自然数 h，令 M=∏ₚ∈P p。对 0≤x<M，要求 x 和 x+h 均不被 P 中任一素数整除。证明这样的 x 的个数是各 p 的局部因子之积，p 整除 h 时因子为 p−1，否则为 p−2。",
+          "en": "For a finite set P of primes and a natural shift h put M=∏ₚ∈P p. Count 0≤x<M such that neither x nor x+h is divisible by any p in P. Prove that the count is the product of p−1 for p dividing h and p−2 for the other primes in P."
+        },
+        "brief": {
+          "zh": "逐素数提升时，禁余类是 0 与 −h。两者可能重合。请覆盖空积、h=0 和 p=2。整轮计数只涉及有限筛。",
+          "en": "At each lift the forbidden residues 0 and −h may coincide. Include the empty product, h=0 and p=2. The count concerns a full finite period only."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/ChineseRemainder.lean",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [
+          "L-hilbert-polya-lift-count"
+        ],
+        "module": "Conjectures.HilbertPolya.WheelPairs",
+        "file": "lean/Conjectures/HilbertPolya/WheelPairs.lean",
+        "track": "a-sieve",
+        "route_source": "a-sieve"
+      },
+      {
+        "id": "L-hilbert-polya-defect-clock",
+        "statement": "∀ (p M : ℕ) (W : Finset ℕ) (f : ℕ → ℂ), p.Prime → ¬ p ∣ M →\n    0 < (∑ x ∈ W, ‖f x‖^2) →\n    -Real.log (1 - (∑ x ∈ W, ∑ k ∈ Finset.range p, if p ∣ x + M*k then (0 : ℝ) else ‖f x‖^2) /\n      ((p : ℝ) * ∑ x ∈ W, ‖f x‖^2)) = Real.log p",
+        "plain_statement": {
+          "zh": "设 p 为素数，M 是不被 p 整除的自然数。对有限自然数集 W 和复值函数 f，令 E=∑ₓ∈W|f(x)|²>0。令 E′ 对 x∈W、0≤k<p 且 p 不整除 x+Mk 的每个标号累加 |f(x)|²。证明 −log(1−E′/(pE))=log p。",
+          "en": "For a prime p not dividing a natural M, let E=∑ₓ∈W|f(x)|²>0 for a complex function on a finite set W of naturals. Sum |f(x)|² over labelled pairs x∈W, 0≤k<p with p not dividing x+Mk to obtain E′. Prove −log(1−E′/(pE))=log p."
+        },
+        "brief": {
+          "zh": "分母是筛除之前全部提升的总权重。先核实被删比例为正，再取自然对数。这一步给出一个素数的权重。",
+          "en": "The denominator counts the mass of all lifts before deletion. Establish positivity of the removed fraction before taking the natural logarithm. This recovers the weight of one prime."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [
+          "L-hilbert-polya-step-mass"
+        ],
+        "module": "Conjectures.HilbertPolya.DefectClock",
+        "file": "lean/Conjectures/HilbertPolya/DefectClock.lean",
+        "track": "b-dynamics",
+        "route_source": "b-dynamics"
+      },
+      {
+        "id": "L-hilbert-polya-hit-inversion",
+        "statement": "∀ (I W : Finset ℕ) (K : Finset ℕ), K ⊆ I →\n    (((W.filter (fun x => I.filter (fun p => p ∣ x) = K)).card : ℤ) =\n      ∑ J ∈ K.powerset, (-1 : ℤ)^J.card *\n        ((W.filter (fun x => ∀ p ∈ (I \\ K) ∪ J, ¬ p ∣ x)).card : ℤ))",
+        "plain_statement": {
+          "zh": "给定有限自然数集 I、W 和 K⊆I，令 S(U) 为 W 中不被 U 内任何数整除的元素个数。证明在 I 中恰被 K 内各数整除、且不被 I∖K 内任何数整除的 x∈W 的个数等于 ∑_{J⊆K}(−1)^|J| S((I∖K)∪J)。",
+          "en": "For finite sets I,W of naturals and K⊆I let S(U) count x in W divisible by no member of U. Prove that the number of x in W whose divisors in I are exactly K is ∑_{J⊆K}(−1)^|J| S((I∖K)∪J)."
+        },
+        "brief": {
+          "zh": "逐点比较容斥和与恰好命中 K 的指示函数。整除按自然数定义，I 可以含合数或 0，不要求独立性或互素性。",
+          "en": "Compare the inclusion–exclusion sum pointwise with the indicator of an exact hit set K. Use natural divisibility even for composites or 0 in I. No independence or coprimality is needed."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Ring/Finset.lean",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.HilbertPolya.HitInversion",
+        "file": "lean/Conjectures/HilbertPolya/HitInversion.lean",
+        "track": "b-dynamics",
+        "route_source": "b-dynamics"
+      },
+      {
+        "id": "L-hilbert-polya-step-mass",
+        "statement": "∀ (p M : ℕ) (W : Finset ℕ) (f : ℕ → ℂ), p.Prime → ¬ p ∣ M →\n    (∑ x ∈ W, ∑ k ∈ Finset.range p, if p ∣ x + M*k then (0 : ℝ) else ‖f x‖^2) =\n      ((p : ℝ)-1) * ∑ x ∈ W, ‖f x‖^2",
+        "plain_statement": {
+          "zh": "给定有限自然数集 W、复值函数 f 和自然数 M。若素数 p 不整除 M，对每个 x∈W 把权重 |f(x)|² 复制到 p 个标号 k=0,…,p−1，去掉 p 整除 x+Mk 的项。证明剩余权重之和为 (p−1)∑ₓ∈W|f(x)|²。",
+          "en": "Let W be a finite set of naturals, f a complex function on the naturals and M a natural number. For a prime p not dividing M, copy each weight |f(x)|² for x in W to labels k=0,…,p−1. Delete terms with p dividing x+Mk. Prove that the surviving weight is (p−1)∑ₓ∈W|f(x)|²."
+        },
+        "brief": {
+          "zh": "按 (x,k) 计数。不同标号即使产生同一个整数，也分别保留。用单禁余类计数处理每个 x。",
+          "en": "Count labelled pairs (x,k) separately even when their integer values agree. Apply the single forbidden residue count to each x."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/Basic.lean",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [
+          "L-hilbert-polya-lift-count"
+        ],
+        "module": "Conjectures.HilbertPolya.StepMass",
+        "file": "lean/Conjectures/HilbertPolya/StepMass.lean",
+        "track": "b-dynamics",
+        "route_source": "b-dynamics"
+      },
+      {
+        "id": "L-hilbert-polya-kernel-test",
+        "statement": "∀ (F : ℝ → ℝ) (g : ℕ → ℝ),\n    (∀ u : ℝ, 1/2 < u → HasSum (fun k => 2*u/(u^2+(g k)^2)) (F u)) →\n    ∀ (n : ℕ) (x c : Fin n → ℝ), (∀ i, 1/2 < x i) →\n      0 ≤ ∑ i, ∑ j, c i * c j * ((F (x i) + F (x j)) / (x i + x j))",
+        "plain_statement": {
+          "zh": "设 gₖ 为实数列。若对每个实数 u>1/2，级数 ∑ₖ2u/(u²+gₖ²) 的和为 F(u)，证明对所有有限点列 xᵢ>1/2 及实系数 cᵢ 都有 ∑ᵢⱼ cᵢcⱼ(F(xᵢ)+F(xⱼ))/(xᵢ+xⱼ)≥0。",
+          "en": "Let gₖ be real. Suppose ∑ₖ2u/(u²+gₖ²) sums to F(u) for each real u>1/2. For any finite list xᵢ>1/2 and any real coefficients cᵢ, prove ∑ᵢⱼ cᵢcⱼ(F(xᵢ)+F(xⱼ))/(xᵢ+xⱼ)≥0."
+        },
+        "brief": {
+          "zh": "先检查单个频率对应的二次型，再处理有限求和与级数的交换。取 u=s−1/2 可在实轴上检验候选谱和。这里只要求必要条件。",
+          "en": "Inspect the quadratic form for one frequency and then justify interchanging the series with finite sums. Setting u=s−1/2 gives a necessary test on the real axis for a proposed spectral sum."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/PosDef.lean",
+        "program": "foundation",
+        "role": "conditional",
+        "parallel": true,
+        "assumptions": [
+          "A single real sequence gives the stated expansion for every real u>1/2"
+        ],
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.HilbertPolya.KernelTest",
+        "file": "lean/Conjectures/HilbertPolya/KernelTest.lean",
+        "track": "c-energy",
+        "route_source": "c-energy"
+      },
+      {
+        "id": "L-hilbert-polya-orbit-rank",
+        "statement": "∀ (q : ℕ) (f : ℝ → ℂ) (B : ℝ), 0 < q → f 0 = 1 →\n    (∀ t : ℝ, (∑ j : Fin (q+1), ‖f (t + Real.log ((q : ℝ) + j.val))‖^2) ≤ B) →\n    let A : Matrix (Fin (q+1)) (Fin (q+1)) ℂ := fun i j =>\n      f (Real.log (((q : ℝ) + j.val) / ((q : ℝ) + i.val)))\n    (q : ℝ) + 1 ≤ (A.rank : ℝ) * B",
+        "plain_statement": {
+          "zh": "设 q 为正整数，f 为实轴上的复值函数，f(0)=1。若对每个实数 t 都有 ∑_{j=0}^q|f(t+log(q+j))|²≤B，令 Aᵢⱼ=f(log((q+j)/(q+i)))，0≤i,j≤q。证明 q+1≤rank(A)B。",
+          "en": "For an integer q≥1 let f be complex valued on the real line with f(0)=1. Suppose ∑_{j=0}^q|f(t+log(q+j))|²≤B for every real t. For Aᵢⱼ=f(log((q+j)/(q+i))), 0≤i,j≤q, prove q+1≤rank(A)B."
+        },
+        "brief": {
+          "zh": "在 t=−log(q+i) 处读取第 i 行的能量。矩阵有 q+1 个对角元。此处能量上界是输入，应用到具体轨道时需另证。",
+          "en": "Read row i at t=−log(q+i). Keep all q+1 diagonal entries. The energy bound is a hypothesis to be established separately for each concrete orbit."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Trace.lean",
+        "program": "foundation",
+        "role": "conditional",
+        "parallel": true,
+        "assumptions": [
+          "Uniform translated sample energy bound B and f(0)=1"
+        ],
+        "imports": [],
+        "depends_on": [
+          "L-hilbert-polya-trace-rank"
+        ],
+        "module": "Conjectures.HilbertPolya.OrbitRank",
+        "file": "lean/Conjectures/HilbertPolya/OrbitRank.lean",
+        "track": "c-energy",
+        "route_source": "c-energy"
+      },
+      {
+        "id": "L-hilbert-polya-trace-rank",
+        "statement": "∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ),\n    ‖A.trace‖^2 ≤ (A.rank : ℝ) * ∑ i, ∑ j, ‖A i j‖^2",
+        "plain_statement": {
+          "zh": "证明对每个 n 阶复方阵 A 都有 |tr A|²≤rank(A)∑ᵢⱼ|Aᵢⱼ|²。",
+          "en": "Prove |tr A|²≤rank(A)∑ᵢⱼ|Aᵢⱼ|² for every complex n by n matrix A."
+        },
+        "brief": {
+          "zh": "可将值域的正交投影与 A 作 Hilbert–Schmidt 内积。题面允许非正规矩阵与零秩。",
+          "en": "Consider the Hilbert–Schmidt inner product of A with the orthogonal projection onto its range. Include nonnormal matrices and rank zero."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Rank.lean",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.HilbertPolya.TraceRank",
+        "file": "lean/Conjectures/HilbertPolya/TraceRank.lean",
+        "track": "c-energy",
+        "route_source": "c-energy"
+      },
+      {
+        "id": "L-hilbert-polya-completed-derivative",
+        "statement": "∀ s : ℂ, 1 < s.re →\n    1 / s + 1 / (s - 1) + logDeriv Complex.Gammaℝ s -\n      LSeries (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ)) s =\n    logDeriv (fun z : ℂ => z * (z - 1) * completedRiemannZeta z) s",
+        "plain_statement": {
+          "zh": "设 Γℝ(s)=π^(−s/2)Γ(s/2)，Λ 为冯·曼戈尔特函数。对 Re s>1 的所有复数 s，证明 1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s) 是 z(z−1)Γℝ(z)ζ(z) 在 z=s 处的对数导数。",
+          "en": "Let Γℝ(s)=π^(−s/2)Γ(s/2) and Λ be the von Mangoldt function. For every complex s with Re s>1 prove that 1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s) is the logarithmic derivative of z(z−1)Γℝ(z)ζ(z) at z=s."
+        },
+        "brief": {
+          "zh": "核对 Λ 的 Dirichlet 级数等于 −ζ′/ζ，再验证各因子在此半平面可微且非零。乘上常数 1/2 不影响对数导数。",
+          "en": "Check that the Dirichlet series for Λ equals −ζ′/ζ and justify differentiability and nonvanishing of each factor on the half-plane. The constant factor 1/2 has no effect on a logarithmic derivative."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/Dirichlet.lean#L437-L442",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.HilbertPolya.CompletedDerivative",
+        "file": "lean/Conjectures/HilbertPolya/CompletedDerivative.lean",
+        "track": "d-traces",
+        "route_source": "d-traces"
+      },
+      {
+        "id": "L-hilbert-polya-finite-euler",
+        "statement": "∀ (m n : ℕ) (A : Fin m → Matrix (Fin n) (Fin n) ℂ),\n    (∀ i, (A i).IsHermitian ∧ ((A i)^2).trace = 1 ∧ ((A i)^3).trace = 1) →\n    (∀ i j, i ≠ j → (A i * A j).trace = 0) →\n    ∀ z : Fin m → ℂ, (1 - ∑ i, z i • A i).det = ∏ i, (1 - z i)",
+        "plain_statement": {
+          "zh": "设 Aᵢ 是 m 个 n 阶复 Hermitian 矩阵，均满足 tr(Aᵢ²)=tr(Aᵢ³)=1，且 i≠j 时 tr(AᵢAⱼ)=0。证明对任意复数 zᵢ 都有 det(I−∑ᵢ zᵢ Aᵢ)=∏ᵢ(1−zᵢ)。",
+          "en": "Let Aᵢ be m complex Hermitian matrices of size n with tr(Aᵢ²)=tr(Aᵢ³)=1 and tr(AᵢAⱼ)=0 for i≠j. Prove det(I−∑ᵢ zᵢ Aᵢ)=∏ᵢ(1−zᵢ) for arbitrary complex zᵢ."
+        },
+        "brief": {
+          "zh": "先核对秩一和两两正交，再考虑各值域的共同正交补。取 zᵢ=pᵢ^(−s) 得到有限个逆 Euler 因子。无穷维极限需要额外论证。",
+          "en": "Check rank one and pairwise orthogonality, then account for the common orthogonal complement. Setting zᵢ=pᵢ^(−s) gives finitely many reciprocal Euler factors. An infinite-dimensional limit requires a separate argument."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [
+          "L-hilbert-polya-moment-rigidity",
+          "L-hilbert-polya-mixed-trace"
+        ],
+        "module": "Conjectures.HilbertPolya.FiniteEuler",
+        "file": "lean/Conjectures/HilbertPolya/FiniteEuler.lean",
+        "track": "d-traces",
+        "route_source": "d-traces"
+      },
+      {
+        "id": "L-hilbert-polya-mixed-trace",
+        "statement": "∀ (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ), A.IsHermitian → B.IsHermitian →\n    A^2 = A → B^2 = B → ((A * B).trace = 0 ↔ A * B = 0)",
+        "plain_statement": {
+          "zh": "设 A、B 为同阶复 Hermitian 矩阵，且 A²=A、B²=B。证明 tr(AB)=0 当且仅当 AB=0。",
+          "en": "For complex Hermitian matrices A,B of the same size satisfying A²=A and B²=B, prove tr(AB)=0 if and only if AB=0."
+        },
+        "brief": {
+          "zh": "考察 AB 的 Hilbert–Schmidt 范数平方和迹的循环性。不能预设 A 与 B 交换。",
+          "en": "Compare the squared Hilbert–Schmidt norm of AB with its trace using cyclicity. Commutativity of A and B is not assumed."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Trace.lean",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.HilbertPolya.MixedTrace",
+        "file": "lean/Conjectures/HilbertPolya/MixedTrace.lean",
+        "track": "d-traces",
+        "route_source": "d-traces"
+      },
+      {
+        "id": "L-hilbert-polya-moment-rigidity",
+        "statement": "∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ), A.IsHermitian →\n    (A^2).trace = 1 → (A^3).trace = 1 → A^2 = A ∧ A.rank = 1",
+        "plain_statement": {
+          "zh": "对任意复 Hermitian 方阵 A，若 tr(A²)=tr(A³)=1，证明 A²=A 且 rank(A)=1。",
+          "en": "For a complex Hermitian matrix A satisfying tr(A²)=tr(A³)=1, prove A²=A and rank(A)=1."
+        },
+        "brief": {
+          "zh": "由平方迹控制每个实特征值的绝对值，再分析三次迹达到等号的条件。无需预设 A 半正定。",
+          "en": "Use the second moment to bound each real eigenvalue in absolute value. Examine equality in the third moment without assuming positive semidefiniteness."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/Spectrum.lean",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.HilbertPolya.MomentRigidity",
+        "file": "lean/Conjectures/HilbertPolya/MomentRigidity.lean",
+        "track": "d-traces",
+        "route_source": "d-traces"
+      },
+      {
+        "id": "L-hilbert-polya-prime-resolvent",
+        "statement": "∃ g : ℕ → ℝ, (∀ k, 0 < g k) ∧ Summable (fun k => 1 / (1 + (g k) ^ 2)) ∧\n    ∀ s : ℂ, 1 < s.re →\n      HasSum (fun k => (2 * (s - 1/2)) / ((s - 1/2)^2 + (g k : ℂ)^2))\n        (1 / s + 1 / (s - 1) + logDeriv Complex.Gammaℝ s -\n          LSeries (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ)) s)",
+        "plain_statement": {
+          "zh": "令 u=s−1/2，Γℝ(s)=π^(−s/2)Γ(s/2)，Λ 为冯·曼戈尔特函数，A(s)=1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s)。证明存在同一列正实数 gₖ 满足 ∑ₖ1/(1+gₖ²)<∞，且对每个 Re s>1 的复数 s 都有 ∑ₖ2u/(u²+gₖ²)=A(s)。",
+          "en": "Put u=s−1/2, Γℝ(s)=π^(−s/2)Γ(s/2) and A(s)=1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s), where Λ is the von Mangoldt function. Prove that there exists a single sequence of positive reals gₖ with ∑ₖ1/(1+gₖ²)<∞ for which ∑ₖ2u/(u²+gₖ²) sums to A(s) for every complex s with Re s>1."
+        },
+        "brief": {
+          "zh": "本台的全局挑战。频率允许重复，必须给出整个半平面上的等式。题面没有假定 RH。若要实现动力学目标，还须从素数数据独立给出算子，并核对定义域、自伴性和全谱重数。",
+          "en": "Global challenge for this desk. Frequencies may repeat. The identity must hold throughout the half-plane, with no RH assumption. The dynamical goal further calls for an operator derived independently from prime data, its domain, self-adjointness and full spectral multiplicities."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/Dirichlet.lean#L437-L442",
+        "program": "correlation",
+        "role": "target",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [],
+        "challenge_only": true,
+        "module": "Conjectures.HilbertPolya.PrimeResolvent",
+        "file": "lean/Conjectures/HilbertPolya/PrimeResolvent.lean",
+        "track": "e-spectrum",
+        "route_source": "e-spectrum"
+      },
+      {
+        "id": "L-hilbert-polya-real-eigenvalue",
+        "statement": "∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n    (H : E →ₗ.[ℂ] E), IsSelfAdjoint H →\n    ∀ (z : ℂ) (v : H.domain), (v : E) ≠ 0 → H v = z • (v : E) → z.im = 0",
+        "plain_statement": {
+          "zh": "设 H 是复 Hilbert 空间上的自伴线性算子，定义域可为真子空间。若非零向量 v 在定义域内且 Hv=zv，证明 Im z=0。",
+          "en": "Let H be a self-adjoint linear operator on a complex Hilbert space, possibly defined on a proper subspace. For any nonzero v in its domain satisfying Hv=zv, prove Im z=0."
+        },
+        "brief": {
+          "zh": "按 Mathlib 的 LinearPMap 处理定义域。只需处理一个本征对，不能假定 H 有界或拥有完备本征基。",
+          "en": "Use the domain of Mathlib’s LinearPMap. Work with a single eigenpair without assuming boundedness or a complete eigenbasis."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/LinearPMap.lean#L227-L248",
+        "program": "foundation",
+        "role": "lemma",
+        "parallel": true,
+        "assumptions": [],
+        "imports": [],
+        "depends_on": [],
+        "module": "Conjectures.HilbertPolya.RealEigenvalue",
+        "file": "lean/Conjectures/HilbertPolya/RealEigenvalue.lean",
+        "track": "e-spectrum",
+        "route_source": "e-spectrum"
+      },
+      {
+        "id": "L-hilbert-polya-resolvent-implies-rh",
+        "statement": "(∃ g : ℕ → ℝ, (∀ k, 0 < g k) ∧ Summable (fun k => 1 / (1 + (g k) ^ 2)) ∧\n    ∀ s : ℂ, 1 < s.re →\n      HasSum (fun k => (2 * (s - 1/2)) / ((s - 1/2)^2 + (g k : ℂ)^2))\n        (1 / s + 1 / (s - 1) + logDeriv Complex.Gammaℝ s -\n          LSeries (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ)) s)) →\n    RiemannHypothesis",
+        "plain_statement": {
+          "zh": "令 u=s−1/2，Γℝ(s)=π^(−s/2)Γ(s/2)，Λ 为冯·曼戈尔特函数，A(s)=1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s)。假设存在同一列正实数 gₖ 满足 ∑ₖ1/(1+gₖ²)<∞，且对每个 Re s>1 的复数 s 都有 ∑ₖ2u/(u²+gₖ²)=A(s)。证明黎曼猜想。",
+          "en": "Put u=s−1/2, Γℝ(s)=π^(−s/2)Γ(s/2) and A(s)=1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s), where Λ is the von Mangoldt function. Suppose there is a single sequence of positive reals gₖ with ∑ₖ1/(1+gₖ²)<∞ for which ∑ₖ2u/(u²+gₖ²) sums to A(s) for every complex s with Re s>1. Prove the Riemann hypothesis."
+        },
+        "brief": {
+          "zh": "由可和性在 Re s>1/2 的紧集上控制配对和 F。从 Re s>1 上的 ξ′=Fξ 出发，使用 ξ 在 0、1 处的解析延拓值。延拓等式并利用函数方程，避免在待证无零点的区域直接除以 ξ。",
+          "en": "Control the paired sum F on compact subsets of Re s>1/2. Start with ξ′=Fξ on Re s>1, using the analytic extension of ξ at 0 and 1. Continue the identity and use the functional equation without dividing by ξ where zeros have yet to be excluded."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/RiemannZeta.lean",
+        "program": "correlation",
+        "role": "conditional",
+        "parallel": true,
+        "assumptions": [
+          "Existence of the paired representation and summability bound specified in prime-resolvent"
+        ],
+        "imports": [],
+        "depends_on": [
+          "L-hilbert-polya-completed-derivative"
+        ],
+        "challenge_only": true,
+        "module": "Conjectures.HilbertPolya.ResolventImpliesRh",
+        "file": "lean/Conjectures/HilbertPolya/ResolventImpliesRh.lean",
+        "track": "e-spectrum",
+        "route_source": "e-spectrum"
+      },
+      {
+        "id": "L-hilbert-polya-zero-cover",
+        "statement": "∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n    (H : E →ₗ.[ℂ] E), IsSelfAdjoint H →\n    (∀ s : ℂ, riemannZeta s = 0 → (¬ ∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 →\n      ∃ v : H.domain, (v : E) ≠ 0 ∧ H v = ((s - 1 / 2) / Complex.I) • (v : E)) →\n    RiemannHypothesis",
+        "plain_statement": {
+          "zh": "给定复 Hilbert 空间上的自伴算子 H。若每个满足 ζ(s)=0、s≠1 且 s 不是负偶整数的复数 s，都有定义域内的非零向量 v 使 Hv=((s−1/2)/i)v，证明黎曼猜想。",
+          "en": "Let H be self-adjoint on a complex Hilbert space. Suppose each complex s with ζ(s)=0, s≠1 and s not a negative even integer admits a nonzero v in the domain satisfying Hv=((s−1/2)/i)v. Deduce the Riemann hypothesis."
+        },
+        "brief": {
+          "zh": "使用同一算子，对每个本征值取虚部。此推论假设零点已被覆盖，允许额外谱点，也没有要求重数相同。",
+          "en": "Take the imaginary part of each eigenvalue for the same operator. Coverage is assumed in this implication. It permits extra spectrum and does not require matching multiplicities."
+        },
+        "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/RiemannZeta.lean#L185-L186",
+        "program": "foundation",
+        "role": "conditional",
+        "parallel": true,
+        "assumptions": [
+          "One self-adjoint operator covers every nontrivial zero by the stated eigenvalue rule"
+        ],
+        "imports": [],
+        "depends_on": [
+          "L-hilbert-polya-real-eigenvalue"
+        ],
+        "module": "Conjectures.HilbertPolya.ZeroCover",
+        "file": "lean/Conjectures/HilbertPolya/ZeroCover.lean",
+        "track": "e-spectrum",
+        "route_source": "e-spectrum"
+      }
+    ]
   }
 }
