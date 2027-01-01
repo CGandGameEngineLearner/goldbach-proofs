@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Goldbach · Lean 定理和模块检索</title>
+<style>
+:root{--paper:#f7f7f3;--panel:#fff;--ink:#132f30;--muted:#526664;--line:#d6dfdc;--green:#006e62;--pale:#ddf2eb;--ochre:#8c561c;--gold:#ffeacc;--deep:#0c3433;--shadow:0 14px 38px #082d3220;--mono:ui-monospace,Consolas,monospace;--body:-apple-system,BlinkMacSystemFont,Inter,"Segoe UI","Microsoft YaHei",sans-serif;--serif:Georgia,"Songti SC","SimSun",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.58 var(--body);font-variant-numeric:tabular-nums}
+button,select,input,a{font:inherit;color:inherit}button,select{cursor:pointer}button,select,input{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 13px;min-height:40px}select{padding-right:12px}
+button:hover:not(:disabled),a:hover{color:var(--green);border-color:var(--green)}button:disabled{opacity:.45;cursor:auto}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #c8852c;outline-offset:2px}
+header{background:var(--deep);color:#f4f7f3}main,header>div,footer{max-width:1610px;padding:0 clamp(16px,4vw,68px);margin:auto}
+.brand{display:flex;align-items:center;justify-content:space-between;padding:22px 0 16px;border-bottom:1px solid #d9eade30}.brand b{font-weight:620;display:flex;align-items:center;gap:12px}.brand em{font:italic 23px var(--serif);color:#f1c17c}.stamp{color:#c2d8d1;font:12px var(--mono)}
+h1,h2,h3,p{margin:0}h1{font:600 clamp(25px,2.35vw,41px)/1.33 var(--serif);letter-spacing:.02em}header p{color:#c7dcda;margin-top:9px;max-width:50em}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:27px 0 32px}
+.nums{display:flex;gap:32px;flex-shrink:0}.nums strong{display:block;font:32px var(--serif);color:#fff}.nums span{font-size:12px;color:#c9dfdb}
+.nav{display:flex;gap:5px;padding:21px 0 16px;overflow:auto;align-items:center}.nav button{font-weight:600;white-space:nowrap;background:transparent;border-color:transparent}
+.nav button[aria-pressed=true],button.primary{background:var(--green);color:white;border-color:var(--green)}button.primary:hover:not(:disabled){background:#16534b;color:white}
+.nav .push{margin-left:auto}.mark{border-radius:20px;padding:4px 10px;background:var(--gold);color:var(--ochre);font-size:12px;white-space:nowrap}
+.plan{display:grid;grid-template-columns:1.23fr 1fr;gap:18px;margin:0 0 16px}.surface{background:var(--panel);border:1px solid var(--line);border-radius:11px}
+.callout{padding:21px 24px}.title{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}h2{font:600 22px var(--serif)}.title label{font-size:13px;color:var(--muted)}.title select{padding:4px 8px;min-height:31px;color:var(--ink);margin-left:6px}
+.muted,.explain,small,footer{color:var(--muted)}.explain{margin:8px 0 0;font-size:13px;line-height:1.8}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 13px;gap:12px}.numbers div+div{border-left:1px solid var(--line);padding-left:18px}
+.numbers b{display:block;color:var(--green);font:600 27px var(--serif);line-height:1.3}.numbers span{display:block;font-size:12px;color:var(--muted)}.bars{display:grid;gap:9px;margin-top:15px}.bar{display:grid;grid-template-columns:106px 1fr 46px;align-items:center;gap:12px;font-size:13px}.bar div{height:9px;border-radius:4px;background:#e8eeeb;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);border-radius:4px}.bar b{text-align:right}.bar:last-child i{background:#daa355}
+.section{padding:17px 20px;display:flex;align-items:center;gap:13px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.tools{display:flex;gap:10px;flex-wrap:wrap;width:100%}.search{flex:1;min-width:min(320px,100%);position:relative}.search input{width:100%;padding-left:38px}.search svg{position:absolute;left:12px;top:13px;color:var(--muted)}.tools select{max-width:245px}.section p{font-size:12.5px;color:var(--muted)}.section p b{color:var(--green)}#msg{margin-left:auto}
+.table-wrap{overflow:auto;max-height:69vh;min-height:180px}table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;white-space:nowrap;text-align:right}
+thead{position:sticky;top:0;z-index:1;background:#f0f4f1}td,th{padding:11px 14px;border-bottom:1px solid #e1e8e4}thead th{background:#f0f4f1;font-weight:500;color:#385550}
+tr>:first-child{width:46px;padding-right:3px}tr>:nth-child(2),th:nth-child(2){text-align:left;width:36%;min-width:275px;max-width:490px}
+td:nth-child(2){white-space:normal;word-break:break-word}td:nth-child(2) small{display:block;font-size:11.5px;color:var(--muted);max-width:28vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td a,td button.name{display:block;overflow-wrap:anywhere;color:var(--green);text-align:left;padding:0;border:0;font:600 13px/1.45 var(--mono);min-height:0;background:none}
+td button.name:hover{text-decoration:underline}th button{font-size:12.5px;background:transparent;padding:0;border:0;min-height:24px;color:inherit}tbody tr:hover{background:#f4f9f5}td input{accent-color:var(--green);width:16px;height:16px;min-height:0;cursor:pointer}
+td.number{font-weight:620;color:var(--green)}.warning{color:var(--ochre)}.status{font-size:11.5px;border-radius:4px;padding:4px 7px;background:var(--pale);color:var(--green)}.status.issue{background:var(--gold);color:var(--ochre)}
+.page,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.page{padding:12px 20px;justify-content:space-between}.actions button{min-height:32px;font-size:13px;padding:6px 12px}
+.empty{text-align:left;white-space:normal;padding:36px}.basket{margin-top:14px;position:sticky;bottom:10px;z-index:2;background:#e1f2ed;border:1px solid #add4c9;border-radius:10px;padding:12px 19px;display:flex;align-items:center;justify-content:space-between;gap:13px;box-shadow:0 5px 19px #102c3010}
+.basket span{font-size:13px}.basket b{color:var(--green)}.basket[hidden], [hidden]{display:none!important}.basket button{white-space:nowrap;border-color:#b4cfc6}.details{margin-top:16px;padding:15px 21px}.details summary{font-weight:600;cursor:pointer}
+.details ul{margin:12px 0 4px;padding-left:18px}.details li+li{margin-top:7px}footer{font-size:12px;padding-top:22px;padding-bottom:28px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+dialog{border:none;color:var(--ink);background:var(--panel);margin:0 0 0 auto;height:100dvh;width:min(605px,100%);padding:0;max-width:100%;max-height:100dvh;box-shadow:var(--shadow)}
+dialog::backdrop{background:#06292b66}body:has(dialog[open]){overflow:hidden}.dlg-head{padding:16px 23px;position:sticky;top:0;background:var(--panel);z-index:3;border-bottom:1px solid var(--line)}
+.dlg-head .actions{justify-content:space-between}#info{padding:20px 25px 50px}#info h2{font:600 21px/1.5 var(--mono);overflow-wrap:anywhere;margin-bottom:9px}#info p{overflow-wrap:anywhere}#info h3{font-size:15px;margin:24px 0 7px}
+#info .dl{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}#info .dl div{padding:12px 14px;border-bottom:1px solid var(--line)}#info .dl div:nth-child(odd){border-right:1px solid var(--line)}
+#info .dl b,#info .dl small{display:block}#info .dl b{font:14px var(--mono);color:var(--green);margin-top:4px}
+#info a{color:var(--green)}#info .actions{margin:16px 0}#info .item{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;text-align:left;overflow-wrap:anywhere;padding:9px 10px;margin-top:5px;font:12px/1.6 var(--mono)}
+#info .item span{display:block}#info .item small{flex-shrink:0}.note{padding:12px 15px;background:var(--pale);margin:12px 0;border-radius:7px;font-size:13px}.out{color:var(--green);font-size:13px;overflow-wrap:anywhere}
+@media(max-width:1000px){.hero{display:block}.nums{margin-top:17px}.plan{grid-template-columns:1fr}.tools select{flex:1}.basket{flex-wrap:wrap}.nav .push{display:none}.nav{padding-top:13px}.callout{padding:17px}.stamp{font-size:11px}}
+@media(max-width:640px){.hero{padding:19px 0 23px}.brand{font-size:12px;gap:6px}.brand em{display:none}.stamp{font-size:10px}.nums{justify-content:space-between;gap:9px}.nums strong{font-size:23px}.nums span{font-size:11px}.nav button{padding:7px 9px;font-size:13px}.numbers b{font-size:21px}.numbers div+div{padding-left:9px}.title h2{font-size:19px}.bar{font-size:12px;grid-template-columns:99px 1fr 32px}.section{padding:11px}.tools select,.tools button{font-size:12px;padding:6px 8px;max-width:100%;min-width:0}.search input{font-size:14px}.page{padding:11px}.actions{gap:7px}tr>:nth-child(2),th:nth-child(2){min-width:185px}td:nth-child(2) small{max-width:172px}.basket{position:static;margin-bottom:0;padding:12px}.basket span{font-size:12px}.table-wrap{max-height:55vh}#msg{margin-left:0}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="brand"><b><em>∑</em> GOLDBACH &nbsp; / &nbsp; 研究资料</b><span class="stamp">2026.12.26 &nbsp;·&nbsp; faa21f2</span></div>
+<div class="hero"><div><h1>Lean 定理与缓存检索</h1><p>查一条定理在哪里用过、需要哪些模块，再算这些文件一起下载有多大。</p></div>
+<div class="nums"><div><strong>147,257</strong><span>项目模块</span></div><div><strong>116,341</strong><span>同版本常规对象</span></div><div><strong>2,050</strong><span>精选定理与引理</span></div></div></div>
+</div></header>
+<main>
+<div id="loading" class="callout" role="status">正在解压本地索引。全部查询在浏览器中进行。</div>
+<noscript>需要启用 JavaScript。也可以用atlas.py 导出 CSV。</noscript>
+<div id="app" hidden>
+<nav class="nav" aria-label="检索范围">
+<button data-mode="seed">首选十项</button><button data-mode="all">全部模块</button><button data-mode="hot">精选定理</button><button data-mode="old">旧 CI 查找</button><button data-mode="plans">按预算配齐</button><button data-mode="chosen">我的选择</button>
+<span class="mark push">未取得线上文件 PV</span></nav>
+<div class="plan" id="overview"></div>
+<section class="surface">
+<div class="section"><div class="tools">
+<div class="search"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>
+<input type="search" id="q" placeholder="定理名、模块、题号、中文题意或模块 ID" aria-label="检索本地索引" autocomplete="off"></div>
+<select id="family" aria-label="项目目录"><option value="">全部目录</option></select>
+<select id="coverage" aria-label="对象状态"><option value="*">所有状态</option><option value="ready">闭包全部匹配</option><option value="known">主文件大小已知</option><option value="unknown">回放或版本缺口</option><option value="needed">哥猜题目需要</option></select>
+<button id="reset">重置条件</button>
+</div>
+<p id="live" aria-live="polite"></p><p id="msg"></p>
+</div>
+<div class="table-wrap" tabindex="0" aria-label="检索结果，可左右滚动"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+<div class="page"><div class="actions"><button id="prev">上一页</button><span id="pages"></span><button id="next">下一页</button></div><div class="actions"><button id="selectPage">选本页</button><button id="download">导出当前结果</button></div></div>
+</section>
+<div class="basket" id="basket" hidden><span id="summary"></span><div class="actions"><button id="clear">清空</button><button id="dlbundle" class="primary">导出去重依赖清单</button></div></div>
+<details class="details surface"><summary>数字的含义、来源和使用限制</summary><ul>
+<li>检索范围为仓库 lean/Conjectures。模块按文件去重。所需项目依赖不含 Mathlib 和工具链。完整闭包含起点本身。常规对象和回放对象分列。</li>
+<li>定理引用统计不同的外部源码文件。模块引用统计用过该文件内任一公开定理的外部文件。哥猜题数统计依赖这个模块的题目，不计题目文件自己。</li>
+<li>旧 CI 查找到 12 月 12 日为止，含同版本去重检查。线上 OSS 文件 PV 未取得。表中横线表示缺少证据，零表示观察到 0。</li>
+<li>首选十项要求 Goldbach 目录、源码和项目依赖都匹配、闭包不超过 8 MiB、模块引用文件不少于 40，并满足旧 CI 查找至少 3 次或哥猜题目至少 25 道。完整结果不代表题目当前状态。</li>
+<li>最大配齐数与保留十项求最大在 250 道有完整数据的题目中，先最大化完全覆盖前置依赖的题数，再最小化总字节。其他策略为对照。各预算独立。</li>
+<li>用 symbols.py 可复算 2,316,673 条公开声明、其中 666,318 条有候选引用的声明和调用行。此页只展示 2,050 条精选声明和各模块引用文件最多的定理。</li>
+</ul></details>
+</div>
+</main>
+<footer><span>仅在本地计算。主动点开公开源码时才访问 GitHub。</span><span>快照数据 · Lean 4.36.0 · 1 MiB = 1,048,576 字节</span></footer>
+<dialog id="detail"><div class="dlg-head"><div class="actions"><button id="back">返回上一项</button><b>模块详情</b><button id="close">关闭 ×</button></div></div><div id="info"></div></dialog>
+<script id="data" type="application/octet-stream">@@PAYLOAD@@</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'—':n.toLocaleString('zh-CN'), size=n=>n==null?'—':n>=1048576?(n/1048576).toFixed(2)+' MiB':n>=1024?(n/1024).toFixed(1)+' KiB':fmt(n)+' B';
+const short=s=>s.replace(/^Conjectures\./,''), gb=s=>short(s).replace(/^Goldbach\./,''), bytes=n=>n==null?'—':fmt(n)+' B';
+const graph=async()=>{
+ const data=$('#data'),str=atob(data.textContent.trim());data.remove();
+ const buf=new Uint8Array(str.length);for(let i=0;i<buf.length;i++)buf[i]=str.charCodeAt(i);
+ const stream=new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+ return await new Response(stream).json();
+};
+async function start(){
+ const d=await graph(), A=d.mods,T=d.tasks,U=d.hot,F=Object.fromEntries(d.fields.map((s,i)=>[s,i]));
+ const need=new Map(),reverse=new Map(),subset=new Map(),fam=new Set(),chosen=new Set();
+ const known=i=>A[i][F.known_oss]===A[i][F.deps]+1,strict=i=>!!A[i][F.clean]&&known(i);
+ for(const [t,i] of d.need){if(!need.has(t))need.set(t,[]);need.get(t).push(i);if(!reverse.has(i))reverse.set(i,[]);reverse.get(i).push(t)}
+ const name=i=>A[i][0], side=i=>name(i).split('.')[1], dep=i=>A[i].at(-1), all=Array.from({length:A.length-1},(_,j)=>j+1);
+ for(const i of all)fam.add(side(i));
+ for(const v of U){if(!subset.has(v[0]))subset.set(v[0],[]);subset.get(v[0]).push(v)}
+ for(const n of [...fam].sort())$('#family').add(new Option(n,n));
+ let mode='seed',pg=0,order=null,desc=true,matches=[],choice='最大配齐数',limit=32,current=0,history=[],pack=[];
+ const N=30, cols=[['module','模块'],['explicit_files','模块引用'],['gb_roots','哥猜题数'],['hist','旧 CI 次数'],['source_bytes','.lean'],['wire','OSS 常规'],['raw','.olean 主体'],['deps','依赖数'],['closure_wire','常规闭包'],['state','状态']];
+ const heading=()=>mode==='hot'?[[ 'symbol','定理或引理'],['files','定理引用'],['full','全名引用'],...cols.slice(2)]:cols;
+ const id=x=>Array.isArray(x)?x[0]:x;
+ function value(x,k){
+  const i=id(x);
+  if(k==='symbol')return x[1];if(k==='files')return x[3];if(k==='full')return x[5];
+  if(k==='state')return strict(i)?'全匹配':A[i][F.wire]==null?(A[i][F.replay]==null?'异版':'仅回放'):!A[i][F.clean]?'源码待核':'闭包缺项';
+  if(k==='closure_wire'&&!known(i))return null;
+  return A[i][F[k]];
+ }
+ const graphurl=(i,line)=>'https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/'+d.sha+'/lean/'+name(i).split('.').map(encodeURIComponent).join('/')+'.lean'+(line?'#L'+line:'');
+ const title=x=>mode==='hot'?x[1]:(mode==='seed'?gb(name(id(x))):short(name(id(x))));
+ function collect(ids){const set=new Set(ids);for(const i of set)for(const k of dep(i))set.add(k);return [...set]}
+ function summary(ids){
+  let wire=0,raw=0,nw=0,nr=0,dirty=0,hit=0,nh=0;const set=new Set(ids);
+  for(const i of ids){const m=A[i];if(m[F.wire]!=null){nw++;wire+=m[F.wire]}if(m[F.raw]!=null){nr++;raw+=m[F.raw]}if(!m[F.clean])dirty++;if(m[F.hist]!=null){nh++;hit+=m[F.hist]}}
+  let any=0,full=0,clean=0;
+  for(const [k,v] of need){if(v.some(i=>set.has(i)))any++;if(v.every(i=>set.has(i))){full++;if(strict(k))clean++}}
+  return {wire,raw,nw,nr,dirty,hit,nh,any,full,clean};
+ }
+ function updateSelection(){
+  $('#basket').hidden=!chosen.size;
+  if(!chosen.size){pack=[];return}
+  pack=collect(chosen);const s=summary(pack);
+  $('#summary').innerHTML='已选 <b>'+chosen.size+'</b> 个模块，闭包去重后 <b>'+fmt(pack.length)+'</b> 个 · '+(s.nw<pack.length?'已知常规对象小计 ':'常规传输 ')+
+    '<b>'+(s.nw?size(s.wire):'未知')+'</b>'+(s.nw<pack.length?'（缺 '+(pack.length-s.nw)+' 项）':'')+(s.dirty?' · '+s.dirty+' 项源码闭包待核':'')+
+    ' · 主文件 '+(s.nr===pack.length?size(s.raw):'已知 '+s.nr+'/'+pack.length)+' · 严格配齐 '+s.clean+'/250 题';
+ }
+ function bar(s,v,max){return '<div class="bar"><span>'+esc(s)+'</span><div><i style="width:'+100*v/max+'%"></i></div><b>'+v+'</b></div>'}
+ const numbers=(pairs)=>'<div class="numbers">'+pairs.map(([n,l])=>'<div><b>'+esc(n)+'</b><span>'+esc(l)+'</span></div>').join('')+'</div>';
+ function overview(){
+  const e=$('#overview');e.hidden=!['seed','plans'].includes(mode);
+  if(e.hidden)return;
+  if(mode==='seed'){
+   const s=summary(d.seed);
+   e.innerHTML='<article class="callout surface"><div class="title"><h2>先缓存这十项</h2><button id="choose" class="primary">选中这组</button></div>'+
+     numbers([[size(s.wire),'常规对象合计'],[size(s.raw),'解压后主文件'],[s.any+' / 253','至少用到一项的题目']])+
+     '<p class="explain">这组文件无须追加其他项目模块。共有 1,033 个外部文件引用其中的公开定理，11 道题能配齐全部项目依赖。</p></article>'+
+     '<article class="callout surface"><div class="title"><h2>同样是 32 MiB，优先什么？</h2><button id="seeplans">比较方案 →</button></div>'+
+     '<div class="bars">'+bar('配齐最多题目',51,60)+bar('保留十项再选',29,60)+bar('旧查找数优先',9,60)+'</div><p class="explain">横条表示在 250 道可比题中能配齐前置依赖的题数。</p></article>';
+   $('#seeplans').onclick=()=>nav('plans')
+  }else{
+    const options=d.profiles.filter(r=>r.cap===limit).sort((a,b)=>b.strict_full-a.strict_full||a.wire-b.wire);
+    const item=options.find(o=>o.profile===choice);
+    e.innerHTML='<article class="callout surface"><div class="title"><h2>按预算选一组</h2><label>传输预算<select id="budget">'+[32,128,512].map(n=>'<option value="'+n+'" '+(n===limit?'selected':'')+'>'+n+' MiB</option>').join('')+'</select></label></div>'+
+     '<div class="title" style="margin-top:14px"><select id="pick" aria-label="策略">'+options.map(o=>'<option '+(choice===o.profile?'selected':'')+'>'+esc(o.profile)+'</option>').join('')+'</select><button id="choose" class="primary">选中这组</button></div>'+
+     numbers([[item.count,'模块数'],[size(item.wire),'冷填充对象合计'],[item.strict_full+' / 250','全部配齐']])+'<p class="explain">'+item.strict_gb+' 道题至少需要一项。'+(item.raw_num===item.count?'全部主文件共 '+size(item.raw)+'。':'已核实 '+item.raw_num+' 个主文件的大小。')+'预算仅含常规对象。</p></article>'+
+     '<article class="callout surface"><div class="title"><h2>完全覆盖的题目数</h2></div><div class="bars">'+options.filter(o=>['最大配齐数','保留十项求最大','入口覆盖','旧查找数','全库静态引用'].includes(o.profile)).map(o=>bar(o.profile,o.strict_full,250)).join('')+'</div><p class="explain">完整依赖按多个题目共享的模块去重，题目自己的解答文件不计入覆盖要求。</p></article>';
+    $('#budget').onchange=e=>{limit=+e.target.value;overview();refresh()};
+    $('#pick').onchange=e=>{choice=e.target.value;overview();refresh()};
+  }
+  $('#choose').onclick=()=>{for(const x of base())chosen.add(id(x));updateSelection();draw()};
+ }
+ function base(){
+  if(mode==='seed')return d.seed;if(mode==='hot')return U;if(mode==='old')return all.filter(i=>A[i][F.hist]>0);
+  if(mode==='plans')return d.lists[choice+'_'+limit];if(mode==='chosen')return [...chosen];return all;
+ }
+ function refresh(){
+  const q=$('#q').value.trim().toLowerCase(),parts=q.split(/\s+/),f=$('#family').value,c=$('#coverage').value;
+  const rows=base();
+  matches=rows.filter(x=>{
+    const i=id(x),m=A[i];
+    if(f&&side(i)!==f)return false;
+    if(c==='ready'&&!strict(i)||c==='known'&&m[F.raw]==null||c==='unknown'&&m[F.wire]!=null||c==='needed'&&!m[F.gb_roots])return false;
+    if(!q||String(i)===q)return true;
+    const txt=(name(i)+' '+(T[i]?.[0]||'')+' '+(T[i]?.[2]||'')+' '+(mode==='hot'?x[1]:(m[F.top_name]||'')+' '+(subset.get(i)||[]).map(v=>v[1]).join(' '))).toLowerCase();
+    return parts.every(p=>txt.includes(p));
+  });
+  if(order)matches.sort((x,y)=>{
+   const a=value(x,order),b=value(y,order);
+   if(a==null||b==null)return (a==null)-(b==null);
+   const diff=typeof a==='string'?(a<b?-1:a>b?1:0):a-b;
+   return (desc?-diff:diff)||id(x)-id(y);
+  });
+  pg=0;draw();
+ }
+ function draw(){
+  const h=heading();
+  $('#head').innerHTML='<tr><th>选</th>'+h.map(([k,l])=>'<th '+(k===order?'aria-sort="'+(desc?'descending':'ascending')+'"':'')+'><button data-sort="'+k+'">'+esc(l)+(k===order?(desc?' ↓':' ↑'):'')+'</button></th>').join('')+'</tr>';
+  const pages=Math.max(1,Math.ceil(matches.length/N));pg=Math.min(pg,pages-1);$('#prev').disabled=pg===0;$('#next').disabled=pg+1>=pages;
+  $('#pages').textContent=(pg+1)+' / '+fmt(pages);$('#download').disabled=$('#selectPage').disabled=!matches.length;
+  $('#live').innerHTML='<b>'+fmt(matches.length)+'</b> '+(mode==='hot'?'条声明':'个模块')+'　点击名称查看依赖与出处，点击列名排序。';
+  $('#msg').textContent='— 表示未知。旧 CI 次数按模块计，非线上 PV。';
+  $('#body').innerHTML=matches.slice(pg*N,pg*N+N).map((x,n)=>{
+    const i=id(x),m=A[i],sub=mode==='hot'?short(name(i))+' · L'+x[2]:T[i]?.[0]||m[F.top_name]||'模块 '+i;
+    return '<tr><td><input type="checkbox" data-check="'+i+'" aria-label="选择 '+esc(name(i))+'" '+(chosen.has(i)?'checked':'')+'></td>'+
+       '<td><button class="name" data-row="'+(pg*N+n)+'">'+esc(title(x))+'</button><small title="'+esc(sub)+'">'+esc(sub)+'</small></td>'+
+       h.slice(1).map(([k])=>{const v=value(x,k);
+         if(k==='state')return '<td><span class="status '+(strict(i)?'':'issue')+'">'+esc(v)+'</span></td>';
+         const b=['source_bytes','wire','raw','closure_wire'].includes(k);
+         return '<td class="'+((k==='wire'||k==='files')?'number':v==null?'muted':'')+'" title="'+esc(b?bytes(v):fmt(v))+'">'+(b?size(v):fmt(v))+'</td>';
+       }).join('')+'</tr>';
+  }).join('')||'<tr><td class="empty" colspan="12">'+(mode==='chosen'?'先勾选模块，或到首选十项页一键选中整组。':'没有符合条件的记录。可切到全部模块，或用 symbols.py 检索完整声明和调用行。')+'</td></tr>';
+  $('.table-wrap').scrollTop=0;
+ }
+ function nav(n){
+   mode=n;order=mode==='old'?'hist':mode==='all'?'gb_roots':null;desc=true;
+   $('#q').value='';$('#family').value='';$('#coverage').value='*';
+   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+   overview();refresh()
+ }
+ const dialog=$('#detail');
+ function open(i,row,remember=true){
+   if(remember&&dialog.open)history.push(current);current=i;
+   const m=A[i],r=T[i],needers=reverse.get(i)||[],url=graphurl(i,row?.[2]||r?.[1]||m[F.top_line]);
+   const pos=x=>esc(x),line=r?.[1],alpha=value(i,'state');
+   const list=(arr,tasks)=>arr.map(j=>'<button class="item" data-go="'+j+'"><span>'+esc(tasks?T[j][0]:short(name(j)))+'</span><small>'+size(A[j][F.wire])+'</small></button>').join('');
+   const data=[['源码',bytes(m[F.source_bytes])],['常规对象',bytes(m[F.wire])],['主文件',bytes(m[F.raw])],['主文件依据',m[F.basis]||'—'],['仅回放对象',bytes(m[F.replay])],['旧 CI 大小记录',bytes(m[F.legacy_bytes])],['常规闭包，含本文件',bytes(value(i,'closure_wire'))],['依赖，直接 / 全部',fmt(m[F.parents])+' / '+fmt(m[F.deps])],['直接导入 / 传递下游',fmt(m[F.direct])+' / '+fmt(m[F.affected])],['旧 CI 查找 / 线上 PV',fmt(m[F.hist])+' / —'],['公开声明 / 引用文件',fmt(m[F.ndecl])+' / '+fmt(m[F.explicit_files])],['源码 / 主站索引',({match:'一致',mismatch:'不同',absent:'未列入'})[m[F.trust]]||'待核']];
+   $('#back').disabled=!history.length;
+   $('#info').innerHTML='<p class="muted">ID '+i+' · '+esc(alpha)+' · '+esc(m[F.fmt]||'无常规对象')+'</p><h2>'+pos(name(i))+'</h2>'+
+     (r?'<p class="muted">'+pos(r[0])+'</p><p class="note">'+pos(r[2]||'题意见登记文件')+'</p>':'')+
+     (row?'<p class="note">'+pos(row[1])+' · 第 '+row[2]+' 行 · '+row[3]+' 个引用文件，'+row[4]+' 个引用位置，其中 '+row[5]+' 个文件有完整名称。</p>':'')+
+     '<div class="actions"><button class="primary" id="add">'+(chosen.has(i)?'从选择移除':'加入选择')+'</button><button id="needs">仅加前置依赖</button><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">查看固定版本源码 ↗</a></div>'+
+     '<div class="dl">'+data.map(([x,y])=>'<div><small>'+pos(x)+'</small><b>'+pos(y)+'</b></div>').join('')+'</div>'+
+     (m[F.top_name]?'<h3>被引用文件最多的声明</h3><a class="out" href="'+esc(graphurl(i,m[F.top_line]))+'" target="_blank" rel="noopener noreferrer">'+pos(m[F.top_name])+' ↗</a><p class="muted">第 '+m[F.top_line]+' 行 · '+m[F.top_files]+' 个引用文件</p>':'')+
+     '<h3>直接项目依赖 · '+dep(i).length+'</h3>'+(list(dep(i),false)||'<p class="muted">没有其他 Conjectures 直接依赖。外部库未计入。</p>')+
+     '<h3>哪些哥猜题目需要它 · '+needers.length+'</h3>'+(list(needers,true)||'<p class="muted">本次题目清单中未发现使用它的其他哥猜入口。</p>');
+   $('#needs').disabled=!dep(i).length;
+   $('#needs').onclick=()=>{for(const j of dep(i))chosen.add(j);$('#needs').textContent='已加前置依赖';updateSelection();if(mode==='chosen')refresh();else draw()};
+   $('#add').onclick=()=>{if(chosen.has(i))chosen.delete(i);else chosen.add(i);$('#add').textContent=chosen.has(i)?'从选择移除':'加入选择';updateSelection();if(mode==='chosen')refresh();else draw()};
+   if(!dialog.open)dialog.showModal();dialog.scrollTop=0
+ }
+ function save(items,header,fn){
+   const quote=x=>{const t=String(x??'');return '"'+(/^\s*[=+@-]/.test(t)?"'":'')+t.replaceAll('"','""')+'"'};
+   const content=['\ufeff',header.map(quote).join(',')+'\r\n'];let block='';
+   items.forEach((row,k)=>{block+=row.map(quote).join(',')+'\r\n';if(k%2000===1999){content.push(block);block=''}});
+   content.push(block);
+   const url=URL.createObjectURL(new Blob(content,{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+   a.href=url;a.download=fn+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)
+ }
+ $('#download').onclick=()=>{
+   const h=heading();save(matches.map(x=>[id(x),name(id(x)),...h.map(([k])=>value(x,k)),T[id(x)]?.[0],graphurl(id(x),Array.isArray(x)?x[2]:T[id(x)]?.[1]||A[id(x)][F.top_line])]),['模块ID','所属模块',...h.map(([k,s])=>['wire','source_bytes','raw','closure_wire'].includes(k)?s+'_B':s),'所属模块题号','源码'],'Goldbach-'+mode)
+ };
+ $('#dlbundle').onclick=()=>save(pack.map(i=>[i,name(i),chosen.has(i)?'起点':'依赖',value(i,'source_bytes'),value(i,'wire'),value(i,'raw'),value(i,'replay'),value(i,'state'),value(i,'hist'),value(i,'gb_roots')]),['ID','模块','用途','源码_B','常规对象_B','主文件_B','仅回放_B','状态','旧CI次数','哥猜依赖题数'],'Goldbach-去重依赖');
+ $('#back').onclick=()=>{if(history.length)open(history.pop(),null,false)};
+ $('#close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{history=[];current=0});
+ $('#info').onclick=e=>{const b=e.target.closest('[data-go]');if(b)open(+b.dataset.go)};
+ $('#body').onclick=e=>{const b=e.target.closest('[data-row]');if(b){const x=matches[+b.dataset.row];open(id(x),Array.isArray(x)?x:null)}};
+ $('#body').onchange=e=>{const i=+e.target.dataset.check;if(!i)return;if(e.target.checked)chosen.add(i);else chosen.delete(i);updateSelection();if(mode==='chosen')refresh();else document.querySelectorAll('[data-check="'+i+'"]').forEach(b=>b.checked=chosen.has(i))};
+ $('#head').onclick=e=>{const k=e.target.dataset.sort;if(!k)return;desc=order===k?!desc:!['symbol','module','state'].includes(k);order=k;refresh()};
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>nav(b.dataset.mode));
+ let timer;$('#q').oninput=()=>{clearTimeout(timer);timer=setTimeout(refresh,155)};
+ $('#family').onchange=$('#coverage').onchange=refresh;$('#reset').onclick=()=>nav(mode);
+ $('#prev').onclick=()=>{pg--;draw()};$('#next').onclick=()=>{pg++;draw()};
+ $('#clear').onclick=()=>{chosen.clear();updateSelection();refresh()};$('#selectPage').onclick=()=>{for(const x of matches.slice(pg*N,pg*N+N))chosen.add(id(x));updateSelection();draw()};
+ nav('seed');$('#loading').hidden=true;$('#app').hidden=false;
+}
+start().catch(e=>{$('#loading').textContent='无法解压索引。请用较新的 Chrome、Edge、Firefox 或 Safari 打开，或用 atlas.py 导出 CSV。';console.error(e)});
+</script></body></html>
