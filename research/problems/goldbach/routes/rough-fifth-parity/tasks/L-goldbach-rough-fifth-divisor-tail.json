@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-rough-fifth-divisor-tail",
+  "statement": "by\n  classical\n  exact\n    let ok := fun N m : ℕ =>\n      1 < m ∧ N < 3*m ∧ 3*m < 2*N ∧ (N-m).Prime ∧ N < m.minFac ^ 5\n    let H := fun (Y : Finset ℕ) (d : ℕ) => (Y.filter (fun m => d ∣ m)).card\n    let A := fun (Y : Finset ℕ) (u : ℕ) =>\n      ∑ d ∈ (Finset.Icc 2 u).filter Nat.Prime, H Y d\n    let B := fun (Y : Finset ℕ) (u : ℕ) =>\n      ∑ d ∈ (Finset.Icc 2 u).filter (fun d => Squarefree d ∧ d.primeFactors.card = 2), H Y d\n    ∀ N z Q : ℕ, 2 ≤ z → z^5 ≤ N →\n      ∀ Y : Finset ℕ, (∀ m ∈ Y, ok N m) →\n        let U := 2*N / (3*z)\n        Q ≤ U → 2*N ≤ 3*Q*z^2 →\n          A Y U + B Y U ≤ A Y Q + B Y Q +\n            ∑ p ∈ (Finset.Icc 2 U).filter (fun p => p.Prime ∧ 3*Q*p < 2*N), H Y p",
+  "plain_statement": {
+    "zh": "对任意自然数 N,z 满足 2≤z 且 z⁵≤N，令 U=⌊2N/(3z)⌋。允许集为满足 m>1、N<3m<2N、N−m 为素数、minFac(m)⁵>N 的自然数的任意有限子集。H_d(Y) 数 Y 中 d 的倍数。A(u)、B(u) 分别把 H_d(Y) 对不超过 u 的素数、两个不同素数之积求和，每个模数计一次。对每个允许集 Y 和每个自然数 Q≤U 满足 2N≤3Qz²，证明 A(U)+B(U)≤A(Q)+B(Q)+Σ H_p(Y)，末和取素数 p≤U 且 3Qp<2N。",
+    "en": "For all natural N,z with 2≤z and z⁵≤N let U=⌊2N/(3z)⌋. An admissible set is any finite set of naturals m>1 with N<3m<2N, N−m prime and minFac(m)⁵>N. H_d(Y) counts multiples of d in Y. A(u) and B(u) sum H_d(Y) over primes and over products of two distinct primes up to u, respectively, counting each modulus once. For every admissible Y and natural Q≤U with 2N≤3Qz² prove A(U)+B(U)≤A(Q)+B(Q)+Σ H_p(Y), summing over primes p≤U with 3Qp<2N."
+  },
+  "brief": {
+    "zh": "固定 m，将两个层中所有超过 Q 的已计除数 d 一起映到 m/d。商大于 1 且小于 z²，必须为素数。证明同一行中无重复收费。",
+    "en": "For each m map the counted divisors d above Q in both layers to m/d. The quotient lies strictly between 1 and z² and must be prime. Prove injectivity across both layers of a row."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Prime/Defs.lean",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "assumptions": [],
+  "imports": [],
+  "role": "lemma"
+}

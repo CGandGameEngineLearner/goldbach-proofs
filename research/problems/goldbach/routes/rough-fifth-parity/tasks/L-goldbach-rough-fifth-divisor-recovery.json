@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-rough-fifth-divisor-recovery",
+  "statement": "by\n  classical\n  exact\n    let ok := fun N m : ℕ =>\n      1 < m ∧ N < 3*m ∧ 3*m < 2*N ∧ (N-m).Prime ∧ N < m.minFac ^ 5\n    let H := fun (Y : Finset ℕ) (d : ℕ) => (Y.filter (fun m => d ∣ m)).card\n    let A := fun (Y : Finset ℕ) (u : ℕ) =>\n      ∑ d ∈ (Finset.Icc 2 u).filter Nat.Prime, H Y d\n    let B := fun (Y : Finset ℕ) (u : ℕ) =>\n      ∑ d ∈ (Finset.Icc 2 u).filter (fun d => Squarefree d ∧ d.primeFactors.card = 2), H Y d\n    let P := fun Y : Finset ℕ => (Y.filter Nat.Prime).card\n    let D := fun (Y : Finset ℕ) (i : ℕ) =>\n      (Y.filter (fun m => ¬ Squarefree m ∧ m.primeFactors.card = i)).card\n    ∀ N z : ℕ, 2 ≤ z → z^5 ≤ N →\n      ∀ Y : Finset ℕ, (∀ m ∈ Y, ok N m) →\n        let U := 2*N / (3*z)\n        6*Y.card + B Y U = 3*A Y U + 6*P Y + 3*D Y 1 + D Y 2",
+  "plain_statement": {
+    "zh": "对任意自然数 N,z 满足 2≤z 且 z⁵≤N，令 U=⌊2N/(3z)⌋。允许集为满足 m>1、N<3m<2N、N−m 为素数、minFac(m)⁵>N 的自然数的任意有限子集。H_d(Y) 数 Y 中 d 的倍数。A(u)、B(u) 分别把 H_d(Y) 对不超过 u 的素数、两个不同素数之积求和，每个模数计一次。对每个允许集 Y，设 P 是其中的素数个数，Dᵢ 数非平方自由且恰有 i 个不同素因子的元素。证明 6|Y|+B(U)=3A(U)+6P+3D₁+D₂。",
+    "en": "For all natural N,z with 2≤z and z⁵≤N let U=⌊2N/(3z)⌋. An admissible set is any finite set of naturals m>1 with N<3m<2N, N−m prime and minFac(m)⁵>N. H_d(Y) counts multiples of d in Y. A(u) and B(u) sum H_d(Y) over primes and over products of two distinct primes up to u, respectively, counting each modulus once. For every admissible Y let P count its primes and Dᵢ count its nonsquarefree elements with exactly i distinct prime divisors. Prove 6|Y|+B(U)=3A(U)+6P+3D₁+D₂."
+  },
+  "brief": {
+    "zh": "交换两次有限求和。每个真因子均可见，m 本身不可见。用不同素因子组成的二元子集计数，单列平方自由半素数。保留重复素因子带来的精确修正。",
+    "en": "Interchange the finite sums. Every proper divisor is visible and m itself is not. Count two-element subsets of the prime support, separating squarefree semiprimes. Retain the exact correction for repeated factors."
+  },
+  "source": "https://dlmf.nist.gov/24.5.E1",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "assumptions": [],
+  "imports": [],
+  "role": "lemma"
+}
