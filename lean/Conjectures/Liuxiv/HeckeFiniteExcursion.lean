@@ -123,7 +123,13 @@ private theorem realized_unique (T : J → Module.End k D) (S : J → Module.End
   have heq : y = z := (h.2.1 _ ((h.2.2.1 _ hs).1 g)).unique ⟨hy, hys⟩ ⟨hz, hzs⟩
   rw [he, he', heq]
 
-theorem operator (T : J → Module.End k D) (S : J → Module.End k V)
+-- State the full list of parameters to retain the prescribed instances in their original order.
+theorem operator (R : Type) [CommRing R] {k : Type} [Field k] [Algebra R k]
+    {J I Γ : Type} [Group Γ] [TopologicalSpace Γ] [TopologicalSpace k]
+    [IsTopologicalRing k] [T2Space k] [Fintype I]
+    {U D V : Type} [AddCommGroup U] [Module k U]
+    [AddCommGroup D] [Module k D] [AddCommGroup V] [Module k V]
+    (T : J → Module.End k D) (S : J → Module.End k V)
     (sp : D →ₗ[k] V) (ρ : (I → Γ) →* Module.End k V)
     (a : U →ₗ[k] D) (b : D →ₗ[k] U) (h : valid R T S sp ρ a) :
     (∃! L : Submodule k D, ∀ x, x ∈ L ↔ finitePart R T x) ∧
