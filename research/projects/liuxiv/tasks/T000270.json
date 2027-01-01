@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000270",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 24–25 页定理 4.2，局部平凡扭子类、纯内形式与局部平凡化的对应。",
+  "module": "ShapiroTorsorSectors",
+  "goal": "从开有限指数子群和离散非交换系数群的诱导作用出发，建立连续余循环的提升、全局同构集合与局部同构集合的精确对应。按每个分解子群的全部双陪集给出公式，并证明在所有位点同时局部平凡的充要判据。",
+  "dependencies": [],
+  "acceptance": "1. 允许 Γ 无限、H 不正规、D 非交换。不能把 Γ 的作用简化为无扭曲的置换。对任意已有余循环证明连续性等价，不能只给一个连续提升。\n2. 对任意两个余循环给出全局及局部箭头集的双射。按公式实现在每个双陪集上的取值，保留 r⁻¹ 的作用和左右乘法方向。取 s=t 时须覆盖所有自同构元。\n3. kernelCriterion 中每个底位点要得到一个作用在整个诱导系数上的平凡化，上方可逐双陪集独立选择。不能要求平凡化跨位点统一，不能假定 P 开或传递。\n4. 本项是扭子侧的非交换 Galois 上同调步骤。实际光滑群扭子的余循环分类、分解子群双陪集与位点的对应、束栈和局部模型的几何下降仍需另证。与对偶群的 excursion 标签比较分属两个应用。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "定理 4.2 的函数空间包括所有局部平凡的扭子类。只比较平凡类，或只构造全局上同调类之间的双射，无法确认每个纯内形式的局部平凡化和自同构群。这里用同一求值映射同时核对连续性、同构元与局部核，允许不同上方位点使用不同平凡化。\n\n复用 main 历史成果 Conjectures.Liuxiv.ShapiroSectionTransport，取群投影为恒等，借 SemidirectProduct.mul_left 把非交换余循环写成截面，得到代数提升和全局同构元的双射。既有 ShapiroInducedTorusH1 使用有限群与域的单位群，不能代替这里的无限拓扑群和非交换系数。利用 QuotientGroup.discreteTopology_iff、continuous_mk 和 continuous_pi，在每个固定陪集上将任意余循环的坐标还原为单位陪集的限制与固定运输元，推出连续性的逆向结论。\n\n对局部子群 P 把 Γ/H 分成各 P 轨道。以 r 为双陪集代表，先用两个余循环把同构元拉回单位陪集，再按 r⁻¹ 的系数作用求值。沿轨道反向延拓，证明与分解方式无关。令第二个余循环恒为单位，得到每个底位点与其全部上方位点的局部平凡化判据。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。连续性、全局同构和非传递局部作用的逐轨道重建可在一份多文件 PR 中实现。",
+    "statement": "import Conjectures.Liuxiv.ShapiroSectionTransport\n\nnoncomputable section\nnamespace Liuxiv.ShapiroTorsorSectors\n\nvariable {Γ D : Type} [Group Γ] [TopologicalSpace Γ] [IsTopologicalGroup Γ]\n    [Group D] [TopologicalSpace D] [DiscreteTopology D]\n    (H : Subgroup Γ) [Finite (Γ ⧸ H)]\n    (α : Γ →* MulAut ((Γ ⧸ H) → D)) (β : H →* MulAut D)\n\ndef base : Γ ⧸ H := (1 : Γ)\n\ndef upper (s : Γ → (Γ ⧸ H) → D) : Prop :=\n  ∀ g h, s (g * h) = s g * α g (s h)\n\ndef lower (u : H → D) : Prop :=\n  ∀ g h, u (g * h) = u g * β g (u h)\n\ndef ev (s : Γ → (Γ ⧸ H) → D) (h : H) : D := s h.val (base H)\n\ndef arrows (s t : Γ → (Γ ⧸ H) → D) (P : Subgroup Γ) :=\n  {b : (Γ ⧸ H) → D // ∀ g ∈ P, b * s g = t g * α g b}\n\ndef localArrows (u v : H → D) (P : Subgroup Γ) (r : Γ) :=\n  {d : D // ∀ h : H, r * h.val * r⁻¹ ∈ P → d * u h = v h * β h d}\n\ndef transversal (P : Subgroup Γ) (R : Set Γ) : Prop :=\n  ∀ g : Γ, ∃! r : R, ∃ l ∈ P, ∃ h : H, g = l * r.val * h.val\n\ntheorem sectors (op : IsOpen (H : Set Γ))\n    (act : ∀ b, Continuous fun g => α g b)\n    (transport : ∀ g x (b c : (Γ ⧸ H) → D), b x = c x → α g b (g • x) = α g c (g • x))\n    (atBase : ∀ h : H, ∀ b, α h.val b (base H) = β h (b (base H))) :\n    (∀ s, upper H α s → lower H β (ev H s) ∧ (Continuous s ↔ Continuous (ev H s))) ∧\n    (∀ u, lower H β u → Continuous u → ∃ s, upper H α s ∧ Continuous s ∧ ev H s = u) ∧\n    ∀ s t, upper H α s → upper H α t →\n      (∃ e : arrows H α s t ⊤ ≃ localArrows H β (ev H s) (ev H t) ⊤ 1,\n        ∀ b, (e b).val = b.val (base H)) ∧\n      ∀ (P : Subgroup Γ) (R : Set Γ), transversal H P R →\n        ∃ e : arrows H α s t P ≃ ((r : R) → localArrows H β (ev H s) (ev H t) P r.val),\n          ∀ b r, (e b r).val =\n            α (r.val⁻¹) ((t r.val)⁻¹ * b.val * s r.val) (base H)\n\ntheorem kernelCriterion (op : IsOpen (H : Set Γ))\n    (act : ∀ b, Continuous fun g => α g b)\n    (transport : ∀ g x (b c : (Γ ⧸ H) → D), b x = c x → α g b (g • x) = α g c (g • x))\n    (atBase : ∀ h : H, ∀ b, α h.val b (base H) = β h (b (base H)))\n    (s : Γ → (Γ ⧸ H) → D) (hs : upper H α s) (cs : Continuous s)\n    (V : Type) (P : V → Subgroup Γ) (R : V → Set Γ) (tr : ∀ v, transversal H (P v) (R v)) :\n    (∀ v, ∃ b, ∀ g ∈ P v, b * s g = α g b) ↔\n      ∀ v, ∀ r ∈ R v, ∃ d, ∀ h : H, r * h.val * r⁻¹ ∈ P v →\n        d * ev H s h = β h d\n\nend Liuxiv.ShapiroTorsorSectors\nend\n",
+    "lean_lines": 4100,
+    "files": 13,
+    "modules": 14,
+    "compile_minutes": 36,
+    "replay_minutes": 35
+  }
+}

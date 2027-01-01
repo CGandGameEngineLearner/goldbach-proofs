@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000268",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 29 页定理 4.3 证明 (4) 的乘积规则、第 34 页该规则对单因子的应用及第 7 页定理 2.1 的非零张量。",
+  "module": "ExcursionProductSummands",
+  "goal": "对有限族向量空间，在各因子同时施加线性消失条件、全部指定广义特征条件与幂等水平投影。在总张量空间用单因子膨胀算子和乘积投影定义对应联合子空间，证明自然张量映射恰为两者间的线性同构，并给出非零性、空积与有限纯张量展开。",
+  "dependencies": [],
+  "acceptance": "1. 只假定指标 I 有限且各 P i 幂等。允许任意维、无限测试集、零因子与空指标。不得要求存在全局统一消去幂次或所有作用同时对角化。\n2. joint 中投影是乘积投影，不能直接改成各因子固定条件。e 在每个张量上的底层值必须等于子空间包含映射诱导的 PiTensorProduct.map。\n3. 证明非零充要条件、任一非零纯张量确实给出非零联合向量和每个联合向量的有限展开。空积时保留张量单位。\n4. 这里处理乘积规则的线性代数步骤。真实束空间和尖点函数的乘积、几何 excursion 在非活动因子上的恒等作用、投影标签确定整个参数、实际平均算子的张量公式仍需在应用中给出。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "论文先用单因子常数项判别尖点性，再通过单因子膨胀的 excursion 读出投影标签，最后还要取乘积水平不变量。只构造一个具有所需特征的向量不足以识别整个广义分量。让三类条件共用同一个自然嵌入，可同时核对反向包含、重数和空积，避免为每个形式上的张量操作单独立项。\n\n将 T i c 解释为常数项后再嵌入统一空间，或以全部标量线性测试检测其为零。D i x 是该因子的算子，χ i x 为指定数值，P i 为水平平均。用 PiTensorProduct.map_comp 与 map_tprod 先把乘积幂等投影的不动条件化为逐个单因子不动。用 Module.End.mem_maxGenEigenspace 展开幂次。\n\n可对除一个活动因子以外的所有因子取基，按 Basis.piTensorProduct 与 Basis.piTensorProduct_repr_tprod_apply 作有限支撑坐标展开。检验每个切片都在指定子空间，再逐因子限制。反向对有限多项按算子分别取幂次上界。历史 ExcursionJointFitting 处理有限维交换代数的分解，LanglandsBridges.DanusTensorGeneralizedScalar 处理一个乘积算子的幂零差，两者均未给出本项对任意多测试的自然同构。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。建议以单活动因子展开、任意族联合核、幂等投影、自然同构及非零性组织多文件。",
+    "statement": "import Mathlib.LinearAlgebra.PiTensorProduct.Basis\nimport Mathlib.LinearAlgebra.Eigenspace.Basic\n\nnoncomputable section\nnamespace Liuxiv.ExcursionProductSummands\nopen scoped Classical\nopen PiTensorProduct\n\nvariable {k I : Type} [Field k] [Fintype I]\n    {V : I → Type} [∀ i, AddCommGroup (V i)] [∀ i, Module k (V i)]\n    {C X : I → Type}\n    (T : ∀ i, C i → Module.End k (V i))\n    (D : ∀ i, X i → Module.End k (V i))\n    (χ : ∀ i, X i → k) (P : ∀ i, Module.End k (V i))\n\ndef single (i : I) (f : Module.End k (V i)) :\n    Module.End k (PiTensorProduct k V) :=\n  PiTensorProduct.map (Function.update (fun j => (1 : Module.End k (V j))) i f)\n\ndef factor (i : I) : Submodule k (V i) :=\n  (⨅ c, LinearMap.ker (T i c)) ⊓\n  (⨅ x, (D i x).maxGenEigenspace (χ i x)) ⊓\n  LinearMap.ker (P i - 1)\n\ndef joint : Submodule k (PiTensorProduct k V) :=\n  (⨅ i, ⨅ c, LinearMap.ker (single i (T i c))) ⊓\n  (⨅ i, ⨅ x, (single i (D i x)).maxGenEigenspace (χ i x)) ⊓\n  LinearMap.ker (PiTensorProduct.map P - 1)\n\ntheorem assemble (proj : ∀ i, P i * P i = P i) :\n    (∃ e : PiTensorProduct k (fun i => ↥(factor T D χ P i)) ≃ₗ[k] ↥(joint T D χ P),\n      ∀ z, (e z).val = PiTensorProduct.map (fun i => (factor T D χ P i).subtype) z) ∧\n    (joint T D χ P ≠ ⊥ ↔ ∀ i, factor T D χ P i ≠ ⊥) ∧\n    (∀ v : ∀ i, V i, (∀ i, v i ∈ factor T D χ P i) → (∀ i, v i ≠ 0) →\n      PiTensorProduct.tprod k v ∈ joint T D χ P ∧ PiTensorProduct.tprod k v ≠ 0) ∧\n    ∀ z ∈ joint T D χ P, ∃ n : ℕ, ∃ v : Fin n → ∀ i, V i,\n      ∃ a : Fin n → k, (∀ j i, v j i ∈ factor T D χ P i) ∧\n      z = ∑ j, a j • PiTensorProduct.tprod k (v j)\n\nend Liuxiv.ExcursionProductSummands\nend\n",
+    "lean_lines": 4500,
+    "files": 14,
+    "modules": 14,
+    "compile_minutes": 36,
+    "replay_minutes": 35
+  }
+}

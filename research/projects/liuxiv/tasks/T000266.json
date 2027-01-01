@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000266",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 34 页定理 4.3 证明中限制标量下整子群的乘积对应，接第 7 页定理 2.1 证明的指定水平。",
+  "module": "CompletedIntegralLevels",
+  "goal": "给定 Dedekind 整环的有限 étale 扩张，构造在任意非零素理想处完备基变换到所有上方完备整环乘积的代数同构。验证各阶截断坐标、反演任意底点非零元后的同构和单射性，证明任意仿射模型的整点条件恰好逐因子成立。",
+  "dependencies": [],
+  "acceptance": "1. e 必须是 B 代数同构，对任意 n 和任意满足条件的代表元 a 验证取值。所有上方素理想都要出现。不得假设 p 主、B 有全局自由基、扩张正规或 p 完全分裂。\n2. 对 p 内任意非零元素给出 d 及其与 e 的交换关系，并证明两侧整环嵌入反演环。不能预设局部乘积同构或整性等价。\n3. 对任意 B 代数 C 和给定的相容环同态 f 证明整延拓的充要条件。必须逐点恢复原 f，不能只证明整点集之间存在某个双射。\n4. 本项交付限制标量在仿射点上的整性步骤。识别实际曲线的赋值完备化、群概形的限制标量与下降、超特殊模型以及全部位点的受限直积仍需对接。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "论文的水平是整模型给出的实际子群。若只把局部域乘积分解和抽象群同构分别交给两个任务，就无法核对它们在整点上使用同一个映射。这里要求同一个 e 在所有截断层次上给出自然求值，再由它得到 d，最终用 d 检查仿射点的整延拓。一次交付可同时查验所有上方位点和水平。\n\n以有限 étale 性说明 pB 是全部上方素理想的无重乘积。复用 IsDedekindDomain.primesOver_finite 和 Ideal.quotientInfRingEquivPiQuotient 逐幂建立中国剩余同构并证明过渡映射相容。用 AdicCompletion.ofTensorProductEquivOfFiniteNoetherian 配合张量交换识别模完备化，利用 evalₐ 和 ext_evalₐ 核对乘法、B 代数结构与逐项求值。\n\n用 AdicCompletion.flat_of_isNoetherian 控制反演时的单射。沿有限乘积统一清分母，可用 IsLocalization.Away.surj，再以 Pi.evalRingHom 提取各分量。将逐点延拓按 e 的逆映射拼回。main 中 EmberEdisonNumberTheory 的 AlgebraicCurve.completionTensorEquiv 使用带主除子结构的函数域并给出域上分解，未给这里整环上的各阶等式。AffineModelGluing 处理补开与单个形式邻域的粘合，不能直接代替多个上方素点的分解。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。逐层中国剩余、完备张量的代数结构、有限乘积局部化和整点拼接可分文件实现。",
+    "statement": "import Mathlib.RingTheory.AdicCompletion.AsTensorProduct\nimport Mathlib.RingTheory.AdicCompletion.Algebra\nimport Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas\nimport Mathlib.RingTheory.Etale.Basic\nimport Mathlib.RingTheory.Localization.Away.Basic\n\nnoncomputable section\nnamespace Liuxiv.CompletedIntegralLevels\nopen scoped TensorProduct\n\nvariable {A B : Type} [CommRing A] [CommRing B] [IsDedekindDomain A]\n    [IsDedekindDomain B] [Algebra A B] [FaithfulSMul A B] [Module.Finite A B]\n    [Algebra.Etale A B] (p : Ideal A)\n\nabbrev Whole (B : Type) [CommRing B] [Algebra A B] :=\n  B ⊗[A] AdicCompletion p A\n\nabbrev Piece (q : p.primesOver B) := AdicCompletion q.val B\n\ndef extendsPoint {C R : Type} [CommRing C] [CommRing R] [Algebra B C] [Algebra B R]\n    (u : R) (f : C →+* Localization.Away u) : Prop :=\n  ∃ g : C →ₐ[B] R, ∀ x, f x = algebraMap R (Localization.Away u) (g x)\n\ntheorem localLevels (hp : p.IsPrime) (hne : p ≠ ⊥) :\n    ∃ e : Whole p B ≃ₐ[B] ((q : p.primesOver B) → Piece p q),\n      (∀ (q : p.primesOver B) (b : B) (r : AdicCompletion p A) (n : ℕ) (a : A),\n        AdicCompletion.evalₐ p n r = Ideal.Quotient.mk (p ^ n) a →\n        AdicCompletion.evalₐ q.val n (e (b ⊗ₜ[A] r) q) =\n          Ideal.Quotient.mk (q.val ^ n) (b * algebraMap A B a)) ∧\n      ∀ a ∈ p, a ≠ 0 →\n        let u := algebraMap B (Whole p B) (algebraMap A B a)\n        let t := fun q : p.primesOver B => algebraMap B (Piece p q) (algebraMap A B a)\n        ∃ d : Localization.Away u ≃+* ((q : p.primesOver B) → Localization.Away (t q)),\n          (∀ z q, d (algebraMap _ _ z) q =\n            algebraMap (Piece p q) (Localization.Away (t q)) (e z q)) ∧\n          (Function.Injective (algebraMap (Whole p B) (Localization.Away u))) ∧\n          (∀ q, Function.Injective (algebraMap (Piece p q) (Localization.Away (t q)))) ∧\n          ∀ (C : Type) [CommRing C] [Algebra B C] (f : C →+* Localization.Away u),\n            (∀ b : B, f (algebraMap B C b) =\n              algebraMap (Whole p B) _ (algebraMap B (Whole p B) b)) →\n            (extendsPoint (B := B) u f ↔ ∀ q, extendsPoint (B := B) (t q)\n              ((Pi.evalRingHom (fun j => Localization.Away (t j)) q).comp\n                (d.toRingHom.comp f)))\n\nend Liuxiv.CompletedIntegralLevels\nend\n",
+    "lean_lines": 4900,
+    "files": 16,
+    "modules": 16,
+    "compile_minutes": 38,
+    "replay_minutes": 36
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000277",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 25–26 页定理 4.2 的证明，常数扩张的分支编号和部分 Frobenius。",
+  "module": "ConstantSheetAlgebra",
+  "goal": "在任意上层常数域代数上构造唯一的共轭坐标分解，证明其随测试环变换自然，计算测试环 Frobenius 和常数域生成元的作用，并给出不变元素、不变理想的有效下降和层理想的逐分支判据。",
+  "dependencies": [],
+  "acceptance": "1. 覆盖任意 l 代数 S，包括有幂零元的环及 a=1。第零分支必须取给定的 l 结构。任意 l 代数同态都须满足 baseChange，不可附加平坦性。\n2. F 只对测试环取 q 次幂，D 只对常数因子取 q 次幂。须验证 F 在后一坐标读前一坐标的 q 次幂，D 方向相反，F 迭代 a 次在原坐标取 l 的基数次幂。F 不要求可逆。此处为环上拉回公式，不能据此调换 Weil 元组的几何 Frobenius 约定。\n3. 对所有理想证明 levels 和 D 不变理想的唯一下降，不限于根理想或主理想。元素下降也必须给出唯一性。\n4. 本项建立仿射测试环的坐标基础。曲线上主丛的粘合、修改与部分 Frobenius 在层及上同调上的比较仍需独立证明。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "第 26 页要求第 j 个分支读取第 j−1 个分支的拉回。只知道张量积分裂成若干份，仍无法判断置换方向，也无法核对第零分支与层条件。这里让同一坐标公式同时控制分支编号、基变换与下降。OrbitFieldSplitting 的域上分解和 ConstantFieldRotation 的抽象同构链都没有给出任意非约化测试环上的这些结论，两者也都不是本项的先决公告。\n\n设 q 为 k 的基数、a 为 l 对 k 的次数。用 FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow 枚举嵌入，以 Algebra.TensorProduct.lift 构造坐标映射。分离两个坐标可取 l 中共轭像不同的元素，差在测试环中仍为单位，故能复用 Conjectures.Liuxiv.HenselEtaleInertia 中的 HE.interpolate。单射可先在 l 上以维数证明，再扩标量到任意 S，或用有限自由模同秩满射的结论。纯张量决定唯一性和自然性。\n用 FiniteField.frobeniusAlgHom 和张量映射分别作用于两个因子。核对 finRotate_apply 和末位回绕，在有限直积中用各坐标幂等元分解理想，结合 Ideal.pi 证明轮换不变恰对应单个下层理想。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。坐标构造与双射、基变换、轮换幂次、理想分解及下降适合一份多文件提交，预计约 45–90 人时。",
+    "statement": "import Conjectures.Liuxiv.HenselEtaleInertia\n\nnoncomputable section\nnamespace Liuxiv.ConstantSheetAlgebra\nopen scoped TensorProduct\n\nvariable (k l S : Type) [Field k] [Field l] [Fintype k] [Fintype l] [Algebra k l]\n    [CommRing S] [Algebra k S] [Algebra l S] [IsScalarTower k l S]\n\ndef Coordinates (e : (S ⊗[k] l) ≃ₐ[S] (Fin (Module.finrank k l) → S)) : Prop :=\n  ∀ s : S, ∀ b : l, ∀ i, e (s ⊗ₜ[k] b) i =\n    s * algebraMap l S (b ^ (Fintype.card k ^ i.val))\n\ntheorem sheets (A : Type) [CommRing A] [Algebra k A] [Algebra l A] [IsScalarTower k l A] :\n    ∃! e, Coordinates k l A e\n\ntheorem rotation (e : (S ⊗[k] l) ≃ₐ[S] (Fin (Module.finrank k l) → S))\n    (he : Coordinates k l S e) :\n    ∃ (F : (S ⊗[k] l) →ₐ[k] (S ⊗[k] l)) (D : (S ⊗[k] l) ≃ₐ[S] (S ⊗[k] l)),\n      (∀ s : S, ∀ b : l, F (s ⊗ₜ[k] b) = (s ^ Fintype.card k) ⊗ₜ[k] b ∧\n        D (s ⊗ₜ[k] b) = s ⊗ₜ[k] (b ^ Fintype.card k)) ∧\n      (∀ z i, e (F z) (finRotate (Module.finrank k l) i) = (e z i) ^ Fintype.card k ∧\n        e (D z) i = e z (finRotate (Module.finrank k l) i) ∧\n        e (F^[Module.finrank k l] z) i = (e z i) ^ Fintype.card l) ∧\n      (∀ z, D z = z ↔ ∃! s : S, z = s ⊗ₜ[k] (1 : l)) ∧\n      (∀ J : Ideal (S ⊗[k] l), J.map D.toRingEquiv.toRingHom = J ↔\n        ∃! I : Ideal S, J = I.map (algebraMap S (S ⊗[k] l)))\n\ntheorem levels (e : (S ⊗[k] l) ≃ₐ[S] (Fin (Module.finrank k l) → S))\n    (he : Coordinates k l S e) (I : Ideal S) (z : S ⊗[k] l) :\n    z ∈ I.map (algebraMap S (S ⊗[k] l)) ↔ ∀ i, e z i ∈ I\n\ntheorem baseChange (T : Type) [CommRing T] [Algebra k T] [Algebra l T] [IsScalarTower k l T]\n    (f : S →ₐ[l] T)\n    (e : (S ⊗[k] l) ≃ₐ[S] (Fin (Module.finrank k l) → S))\n    (d : (T ⊗[k] l) ≃ₐ[T] (Fin (Module.finrank k l) → T))\n    (he : Coordinates k l S e) (hd : Coordinates k l T d) (z : S ⊗[k] l) :\n    ∀ i, d (Algebra.TensorProduct.map (f.restrictScalars k) (AlgHom.id k l) z) i = f (e z i)\n\nend Liuxiv.ConstantSheetAlgebra\n",
+    "lean_lines": 4200,
+    "files": 12,
+    "modules": 36,
+    "compile_minutes": 27,
+    "replay_minutes": 24
+  }
+}

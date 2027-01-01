@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000279",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 25–26 页定理 4.2 的证明，剩余除子上的同构条件与选定图像上的修改。",
+  "module": "CartierModificationGluing",
+  "goal": "在任意环的正则元处证明开补集、形式圆盘及穿孔圆盘给出的加法正合列，推出平坦坐标代数的配对粘合，并证明两个给定平坦仿射对象上的局部同构可唯一延拓当且仅当它们在穿孔圆盘上一致。",
+  "dependencies": [],
+  "acceptance": "1. t 只要求正则。不得增加 Noether、局部、整环、完备或 (t) 进分离假设。U 和 P 为任意满足所列局部化性质的模型。\n2. square 同时验证比较映射、差映射满射、相容对的存在唯一性。flatSquare 要证明开集限制单射及相容对的有效粘合。不得假设完备化在一般基环上平坦。\n3. glue 必须证明双向判据，包括逆映射的粘合和唯一性，且 A、B 可为非有限生成平坦代数。结论须限制回两份给定同构。\n4. 应用时在去掉选定图像的空间上以剩余除子的局部方程为 t。本项处理已给定仿射对象间的同构。群作用相容、主丛的仿射表示和跨开集的粘合、单位 Schubert 条件给出的圆盘延拓仍须验证。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "要把修改的支撑从逆像除子缩到选定图像，需要把补集上的同构沿剩余圆盘补回。基础环的交集公式本身不足以粘合坐标代数上的同构。将正合性、平坦扩标量和同构的逆映射放在一个任务里，审查时可沿同一张方图核对局部条件如何产生唯一全局映射。\n\n取 U=R[1/t]，C 为 (t) 进完备化，P=C[1/t]。用 IsLocalization.Away.map 得到比较映射。通过各阶商环约去正则元证明 t 在 C 中仍正则。用 AdicCompletion.surjective_evalₐ 和 AdicCompletion.pow_smul_top_eq_ker_eval 处理分母为 tⁿ 的分式，证明差映射满射和相容对唯一粘合。不能默认 R 到 C 单射。\n用 Module.Flat.iff_lTensor_exact 将正合列张量到平坦代数，明确有限直和与张量交换后的两个投影。对每个生成元 1 ⊗ a 用 flatSquare，按唯一性验证代数运算。经 Algebra.TensorProduct.map 把相容性扩展到整个穿孔圆盘上的扩标量映射，再对逆同构重复构造，核对两侧互逆。main 的 BridgeHeckeModificationFpqcStack 处理纤维范畴的下降，此处另需给出具体完备化方图的代数证明。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。按完备化中的消去、差映射与核、平坦正合性、同构粘合拆分文件，预计 65–130 人时。",
+    "statement": "import Mathlib.RingTheory.AdicCompletion.Completeness\nimport Mathlib.RingTheory.AdicCompletion.Algebra\nimport Mathlib.RingTheory.Localization.Away.Basic\nimport Mathlib.RingTheory.Flat.Basic\nimport Mathlib.RingTheory.TensorProduct.Maps\n\nnoncomputable section\nnamespace Liuxiv.CartierModificationGluing\nopen scoped TensorProduct\n\nvariable {R : Type} [CommRing R] (t : R)\n\nabbrev Hat := AdicCompletion (Ideal.span {t}) R\n\nvariable (U P : Type) [CommRing U] [CommRing P] [Algebra R U] [Algebra R P]\n    [Algebra (Hat t) P] [IsScalarTower R (Hat t) P]\n\ntheorem square [IsLocalization.Away t U] [IsLocalization.Away (algebraMap R (Hat t) t) P]\n    (ht : IsRegular t) :\n    (∃! f : U →ₐ[R] P, ∀ r : R, f (algebraMap R U r) = algebraMap R P r) ∧\n    ∀ f : U →ₐ[R] P,\n      (∀ z : P, ∃ u : U, ∃ c : Hat t, z = f u - algebraMap (Hat t) P c) ∧\n      ∀ u : U, ∀ c : Hat t, f u = algebraMap (Hat t) P c →\n        ∃! r : R, algebraMap R U r = u ∧ algebraMap R (Hat t) r = c\n\nvariable (A B : Type) [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]\n\ntheorem flatSquare [IsLocalization.Away t U] [IsLocalization.Away (algebraMap R (Hat t) t) P]\n    [Module.Flat R B] (ht : IsRegular t) (f : U →ₐ[R] P) :\n    Function.Injective (fun b : B => (1 : U) ⊗ₜ[R] b) ∧\n    ∀ u : U ⊗[R] B, ∀ c : Hat t ⊗[R] B,\n      Algebra.TensorProduct.map f (AlgHom.id R B) u =\n        Algebra.TensorProduct.map (IsScalarTower.toAlgHom R (Hat t) P) (AlgHom.id R B) c →\n      ∃! b : B, u = 1 ⊗ₜ[R] b ∧ c = 1 ⊗ₜ[R] b\n\ntheorem glue [IsLocalization.Away t U] [IsLocalization.Away (algebraMap R (Hat t) t) P]\n    [Module.Flat R A] [Module.Flat R B] (ht : IsRegular t) (f : U →ₐ[R] P)\n    (e : (U ⊗[R] A) ≃ₐ[U] (U ⊗[R] B))\n    (d : (Hat t ⊗[R] A) ≃ₐ[Hat t] (Hat t ⊗[R] B)) :\n    (∀ a : A, Algebra.TensorProduct.map f (AlgHom.id R B) (e (1 ⊗ₜ[R] a)) =\n      Algebra.TensorProduct.map (IsScalarTower.toAlgHom R (Hat t) P) (AlgHom.id R B)\n        (d (1 ⊗ₜ[R] a))) ↔\n    ∃! g : A ≃ₐ[R] B, ∀ a : A,\n      e (1 ⊗ₜ[R] a) = 1 ⊗ₜ[R] g a ∧ d (1 ⊗ₜ[R] a) = 1 ⊗ₜ[R] g a\n\nend Liuxiv.CartierModificationGluing\n",
+    "lean_lines": 6100,
+    "files": 16,
+    "modules": 52,
+    "compile_minutes": 35,
+    "replay_minutes": 31
+  }
+}

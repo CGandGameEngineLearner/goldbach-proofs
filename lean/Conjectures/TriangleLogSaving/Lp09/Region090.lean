@@ -1,0 +1,212 @@
+import Conjectures.TriangleLogSaving.Lp09.Scan
+
+namespace LP09
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private noncomputable def cuts13500 : List Cut := [
+  (0x100000000400000004000000,(leaf [31088211,10476855245,57455413508])),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x10000000000,(leaf [73121274636])),
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x100000000040040c2041804120048000,(branchAt 556 (branchAt 188 (leaf [46808433,64514694538,8388503738]) (leaf [154545050395,7104789098,41903393595,7019818098])) (branchAt 829 (leaf [7690091866,9250336100,89296322998]) (leaf [103194313439,8463661279,116331051258,8504917397])))),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x280000000000000,(leaf [50556647712,143512986214]))]
+
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 16000 in
+private theorem band13500 : Verified 13500 13525 :=
+  of_run (data := cuts13500) (by decide +kernel) (by decide +kernel)
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private noncomputable def cuts13525 : List Cut := [
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x800000000000000000000000,(leaf [18165224130])),
+  (0x1000400000000,(leaf [12147417918,49745587954])),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x202070312498589080549d9d2302080,(branchAt 605 (branchAt 286 (branchAt 96 (branchAt 83 (leaf [55020459923,16721469917]) (leaf [9043009367,63712684701,95808253531])) (branchAt 147 (leaf [43648686746,60726987316,51963125043]) (leaf [69157806913,32947120722,59692365411]))) (branchAt 346 (branchAt 300 (leaf [14044153203,9407471561,122694795021]) (leaf [7325363541,30587647109,23120057328])) (branchAt 440 (leaf [14616923295,31330328150,196588302304]) (leaf [7010451366,256123969766,8700134021])))) (branchAt 1087 (branchAt 834 (branchAt 675 (leaf [37256495337,273103843,22707804042,135818718400]) (leaf [13006154878,34645751335])) (branchAt 917 (leaf [63287411651,27036669650,146208912454]) (leaf [225019272170,13006699360,16844162123]))) (branchAt 1436 (branchAt 1120 (leaf [42692880182,216169725724,38681776432]) (leaf [23214609664,23827733912,11720058585])) (branchAt 1603 (leaf [12383625328,11288494453,163080135]) (leaf [11342622202,59324038795,125101078062])))))),
+  nil,
+  nil,
+  nil,
+  nil]
+
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 16000 in
+private theorem band13525 : Verified 13525 13550 :=
+  of_run (data := cuts13525) (by decide +kernel) (by decide +kernel)
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private noncomputable def cuts13550 : List Cut := [
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x2200000400010080,(branchAt 143 (leaf [115305689080,64692752]) (leaf [119992330873,68305292213,45092510027]))),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil]
+
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 16000 in
+private theorem band13550 : Verified 13550 13575 :=
+  of_run (data := cuts13550) (by decide +kernel) (by decide +kernel)
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private noncomputable def cuts13575 : List Cut := [
+  (0x20194400926511aa34d07fc93b81e6d,(branchAt 423 (branchAt 155 (branchAt 76 (branchAt 50 (leaf [49619248561,9023575098,25152237858,16343977664]) (branchAt 63 (leaf [187830165859,77421389972]) (leaf [15240136566,35454637532,40653926878]))) (branchAt 106 (leaf [14512854290,12295527956,10439638900]) (leaf [8684473055,161783766826,9341355281,10760111970]))) (branchAt 290 (branchAt 278 (leaf [188509535446,50091089115,72073361196,15620152401]) (leaf [7862848974,15617524228,11761002912,18042434559])) (branchAt 362 (leaf [43035578126,84276353,41251918945,53840833278]) (leaf [70092153292,73640015779,265410418644,10732045077])))) (branchAt 674 (branchAt 546 (branchAt 446 (leaf [26441799951,31820922924,83785442986,18659104787]) (leaf [19470542537,45640453314,31078752091,80856381612])) (branchAt 580 (leaf [98686737825,30955597311,31682500131,31424522726]) (leaf [26923264757,89371981719,55225248896,11628609944]))) (branchAt 1307 (branchAt 889 (leaf [55894998799,205286057383,25916684312,41223247211]) (leaf [8306336287,14154741271,17731017361,181356223829])) (branchAt 1890 (leaf [21515948619,21468720342,12506520105,25828657876]) (leaf [72583337172,175363996499,27520817489,42295982216])))))),
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x10000000000,(leaf [10596677029])),
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x4040000000000002401000000004,(branchAt 554 (leaf [9202926234,176323396179,16356883004]) (leaf [20320092936,94012306943,125248748486,9596147174]))),
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x10,(leaf [7397509947])),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x8020820a100803000206440a08842,(branchAt 387 (branchAt 314 (branchAt 150 (leaf [12666858451,30791386,72646254184,89255647581]) (leaf [125532263357,53369070054])) (branchAt 353 (leaf [65920698364,28577807113,70069727910,97223655482]) (leaf [11260595345,8869917676]))) (branchAt 799 (branchAt 613 (leaf [73357180414,12502983650,10543185650]) (leaf [52658263088,26271851579,72080344186])) (branchAt 1103 (leaf [42088657503,22110471767,91303246394]) (leaf [279895908758,66278965557,64500385]))))),
+  nil,
+  nil,
+  nil]
+
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 16000 in
+private theorem band13575 : Verified 13575 13600 :=
+  of_run (data := cuts13575) (by decide +kernel) (by decide +kernel)
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private noncomputable def cuts13600 : List Cut := [
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x4000000000000000000000000000000,(leaf [7869675993])),
+  (0x2000000000000000000000000000000,(leaf [48282430707])),
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x10000000000000000000000,(leaf [7098450059])),
+  nil,
+  nil,
+  nil,
+  (0x8000000000000110004000,(leaf [16155360352,82747230848,41965633520,131288629063])),
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x12435198265842d131265a23e7f8a630,(branchAt 401 (branchAt 131 (branchAt 89 (branchAt 60 (branchAt 29 (leaf [9596648473,54403836461]) (leaf [42315170755,286797665492,86320941547])) (branchAt 78 (leaf [15333880170,24979184006]) (leaf [17127379519,24988480891,13903207370]))) (branchAt 118 (branchAt 110 (leaf [32343140177,3698419314,118341021624]) (leaf [10411128964,14034689417,41616947864,203341442155])) (leaf [10524698340,20684959191,88868507047,238064649795]))) (branchAt 275 (branchAt 171 (leaf [280519197207,14371854302,22037707368,55870109863]) (branchAt 183 (leaf [15686273393,23960089468]) (leaf [8778823390,7020077624,35142559526]))) (branchAt 300 (branchAt 278 (leaf [26708911036,20165744261]) (leaf [27102419859,54237690743,9190673017])) (branchAt 354 (leaf [50799378228,69805563061]) (leaf [36115270420,31234280,13988087261]))))) (branchAt 794 (branchAt 611 (branchAt 539 (branchAt 445 (leaf [68588592198,135114456800]) (leaf [50273729736,98938529499,33331288458])) (branchAt 561 (leaf [33453306992,58941248]) (leaf [148511494230,308361990539,226947545900]))) (branchAt 660 (branchAt 640 (leaf [12851994060,162554236282]) (leaf [321488970464,11515610139,25262431820])) (branchAt 771 (leaf [20678634963,340964054820,66505633540]) (leaf [9231513681,21317581309,68487532571])))) (branchAt 1115 (branchAt 866 (leaf [92030500130,179050761412,67418034208,41522229606]) (branchAt 922 (leaf [8766174496,116315162350]) (leaf [134007005014,9228037848,58792271977]))) (branchAt 1597 (branchAt 1184 (leaf [13601095797,8372521870]) (leaf [9455227156,84955327489,211555282222])) (branchAt 1797 (leaf [27885317356,55159340030]) (leaf [63589965589,125579653036,8514012808]))))))),
+  nil,
+  nil,
+  nil,
+  nil]
+
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 16000 in
+private theorem band13600 : Verified 13600 13625 :=
+  of_run (data := cuts13600) (by decide +kernel) (by decide +kernel)
+
+set_option maxHeartbeats 5000000 in
+set_option maxRecDepth 12000 in
+private noncomputable def cuts13625 : List Cut := [
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x10080000000000000040400000000104,(branchAt 369 (leaf [37379720,244736505428,83954875166]) (leaf [11099800622,12295240563,16344230326]))),
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  nil,
+  (0x4000080000000000124000a08c0000,(branchAt 412 (branchAt 29 (leaf [81346955584,10307050342]) (leaf [8765682796,7108181513,15494598770])) (branchAt 811 (leaf [34708686504,9095930931]) (leaf [9908096089,67364773562,7576630049])))),
+  nil,
+  nil,
+  nil,
+  (0x40000000000000,(leaf [15101145763])),
+  nil,
+  nil,
+  nil,
+  nil]
+
+set_option maxHeartbeats 50000000 in
+set_option maxRecDepth 16000 in
+private theorem band13625 : Verified 13625 13650 :=
+  of_run (data := cuts13625) (by decide +kernel) (by decide +kernel)
+
+theorem Region090 : Verified 13500 13650 :=
+  (join (join band13500 (join band13525 band13550)) (join band13575 (join band13600 band13625)))
+
+end LP09

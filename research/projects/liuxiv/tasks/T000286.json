@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000286",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 30 页定理 4.3 的证明，非分歧位置的整点范数满射与单位检验。",
+  "module": "FiniteResidueTorusNorm",
+  "goal": "在有限剩余域的幂级数单位群上，把分裂环面坐标的整矩阵作用与系数 Frobenius 复合。证明指定次数的迭代公式和有限域上的范数像、不动点、范数核及余边界之间的正合性，并将每个不动元分解为单坐标范数的乘积。",
+  "dependencies": [],
+  "acceptance": "1. 不得假定矩阵是置换矩阵。允许负指数、零秩、d=1 和 p 整除 d。d 只须为给定周期，不要求最小。splitPower 对任意所列特征的域成立。\n2. 系数 Frobenius 固定幂级数变量，不是对整个级数取幂。这里使用有限域坐标上的算术 Frobenius，不能据此改变参数的几何 Frobenius 约定。\n3. 两条等价与单坐标范数的全部见证必须在有限域 l 上。不得仅返回代数闭包周期解。不可假定整点范数满射或额外使用除以 d 的运算。\n4. 本项处理等特征分裂坐标中的单位检验。实际非分歧整模型与这些坐标的识别、所用矩阵来自余特征格的验证、多个上方位点的范数比较及标签与整点特征的衔接仍待完成。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "论文的单位检验需要整点范数原像。已有结果在代数闭域上求出周期解，仍须确认给定矩阵确实产生所需迭代，并把所有系数降回指定的有限域。把迭代、下降和原像的差放在一项，审查者可以沿同一个扭曲作用检查原像属于哪一个整环。\n\n必须复用 main 上的 Conjectures.LanglandsBridges.BridgeV2UnramifiedTorusUnitNorm 和其中的 un_lang。先利用 Matrix.mul_apply 与整数幂的乘法法则，证明矩阵复合对应单项式同态合成。系数 Frobenius 与该同态交换，由 M^d=1 得到 splitPower。\n将 l 嵌入代数闭包。对幂级数逐系数用 PowerSeries.coeff_map 和 FiniteField.roots_X_pow_card_sub_X，在单位群上用 PowerSeries.isUnit_iff_constantCoeff，证明 d 次迭代不动点恰为 l 上的点。对代数闭包上的 step 应用已有范数定理，降回 l 并核对单坐标公式。对范数为 1 的 z，用 un_lang 逐坐标解 F^d(w)/w=z，取 y 为 w 的 d 项轨道乘积，则 F(y)/y=z，再由范数为 1 推出 F^d(y)=y 并下降。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。分文件处理扭曲矩阵迭代、有限域系数下降、范数及核的正合性，预计 45–95 人时。",
+    "statement": "import Conjectures.LanglandsBridges.BridgeV2UnramifiedTorusUnitNorm\n\nnoncomputable section\nnamespace Liuxiv.FiniteResidueTorusNorm\n\nvariable {l : Type} [Field l] (p : ℕ) [Fact p.Prime] [CharP l p] (m : ℕ)\n    {r : ℕ} (M : Matrix (Fin r) (Fin r) ℤ)\n\nabbrev Points (L : Type) [Field L] (s : ℕ) := Fin s → (PowerSeries L)ˣ\n\ndef step (x : Points l r) : Points l r :=\n  fun i => ∏ j, (Units.map (PowerSeries.map (iterateFrobenius l p m)).toMonoidHom\n    (x j)) ^ (M i j)\n\ndef norm (d : ℕ) (x : Points l r) : Points l r :=\n  ∏ j ∈ Finset.range d, (step p m M)^[j] x\n\ntheorem cyclic [Fintype l] (d : ℕ) (hm : 0 < m) (hd : 0 < d)\n    (size : Fintype.card l = p ^ (m*d)) (period : M ^ d = 1) :\n    (∀ x : Points l r, (step p m M)^[d] x = x) ∧\n    (∀ x : Points l r, step p m M x = x ↔ ∃ z : Points l r, norm p m M d z = x) ∧\n    (∀ z : Points l r, norm p m M d z = 1 ↔ ∃ y : Points l r, z = step p m M y / y) ∧\n    ∀ x : Points l r, step p m M x = x →\n      ∃ z : Points l r, norm p m M d z = x ∧\n        (∀ i, step p m M (norm p m M d (Pi.mulSingle i (z i))) =\n          norm p m M d (Pi.mulSingle i (z i))) ∧\n        x = ∏ i, norm p m M d (Pi.mulSingle i (z i))\n\ntheorem splitPower (d : ℕ) (hd : 0 < d) (period : M ^ d = 1)\n    (x : Points l r) (i : Fin r) :\n    (((step p m M)^[d] x) i).val =\n      PowerSeries.map (iterateFrobenius l p (m*d)) (x i).val\n\nend Liuxiv.FiniteResidueTorusNorm\n",
+    "lean_lines": 4300,
+    "files": 12,
+    "modules": 38,
+    "compile_minutes": 28,
+    "replay_minutes": 25
+  }
+}

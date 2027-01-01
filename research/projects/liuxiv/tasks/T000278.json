@@ -1,0 +1,20 @@
+{
+  "kind": "proposal",
+  "id": "T000278",
+  "source": "https://jihaoliu.org/abs/2612.0205v1/",
+  "location": "2612.0205v1，第 25–26 页定理 4.2 的证明，逐腿选择分支及形式圆盘比较。",
+  "module": "SelectedGraphCompletion",
+  "goal": "对有限 étale 覆盖及闭子概形上的给定截面，构造唯一的剩余部分。在每一阶加厚上分离选中与剩余两部分，证明选中部分由下层同阶加厚同构给出，并把两套同构提升至实际的理想进完备化。",
+  "dependencies": [],
+  "acceptance": "1. 输入只有有限 étale 代数和模 I 截面。允许非约化测试基底、空剩余部分及任意理想 I。不得预设覆盖已完全分裂、截面在 A 上延拓或存在全局参数。\n2. residual 必须同时给出互素、交等于 J 及唯一性。discs 对任意满足 Split 的 L 证明两套商环同构和两套完备化同构。包含 n=0 的零环情形。\n3. 每个商环同构以及完备化同构的每一阶投影都要满足所列代表元公式，选定分支在第一因子。禁止只证明同构类型非空、只验证域值点或假定各腿互不碰撞。\n4. 这里只处理逐腿仿射形式邻域。剩余位置的单位 Schubert 条件、修改的粘合、腿碰撞时系数层比较和下降仍须在几何任务中证明。\n按 plan.statement 中的命名空间、定义、量词和结论实现，允许辅助引理。以一份 PR 提交完整证明，可用研究台根目录下同名 Lean 文件，或用同名数学模块目录组织多文件并明确统一导入入口。旧文件不改。外部单入口核对公开声明类型和公理，禁占位或额外公理，须通过自建 CI 编译与逐模块可信回放。规模估算不限制证明行数。",
+  "plan": {
+    "paper_analysis": "逐腿修改时需要确认未选中的圆盘能与选中的圆盘分开，且选中圆盘沿给定覆盖映到下层圆盘。只分解几何纤维会丢掉幂零方向，只证明存在抽象环同构也无法确定修改条件的拉回。用同一个截面和同一对理想贯穿零阶邻域、所有加厚与完备化，能一次核对这两个用途。\n\n设 J=IB、K=ker s。对 (A/I) ⊗[A] B 使用 Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.RingTheory.EtaleSectionCore 的 Algebra.Etale.exists_idempotent_core。把给定截面的互补分支理想拉回 B，得到与 K 互素、交为 J 的 L。由互素理想乘积等于交证明唯一性。\n用 Algebra.FormallyEtale.comp_bijective 沿逐次平方零核把 s 提升到 A/Iⁿ。所得映射消去 Kⁿ，反向映射取自结构同态。比较两个 B 到 B/Kⁿ 的映射，逐阶用形式非分歧唯一性验证互逆。再用 Ideal.quotientMulEquivQuotientProd 分离 Kⁿ 与 Lⁿ。由代表元公式得到过渡兼容，用 AdicCompletion.liftRingHom 和 evalₐ 构造并验证完备化上的两组互逆。",
+    "paper_estimate": "v1 全文 2596 页、45 节，PDF 有 483 个编号定理锚点。以现有研究台约 6 万行的早期样本衡量，若每个锚点连同基础缺口平均需要约 3000 至 40000 行，全文约 145 万至 1932 万行。跨研究台复用会降低新增量，外部基础和未编号结论会抬高估算，不能由锚点数推定完成度。截面分离、无穷小提升、商环分解、两套逆极限同构可在同一份 PR 中分文件提交，预计 55–110 人时。",
+    "statement": "import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.RingTheory.EtaleSectionCore\nimport Mathlib.RingTheory.AdicCompletion.Algebra\n\nnoncomputable section\nnamespace Liuxiv.SelectedGraphCompletion\n\nvariable {A B : Type} [CommRing A] [CommRing B] [Algebra A B]\n    (I : Ideal A) (s : B →ₐ[A] (A ⧸ I))\n\ndef Split (L : Ideal B) : Prop :=\n  RingHom.ker s.toRingHom ⊔ L = ⊤ ∧\n  RingHom.ker s.toRingHom ⊓ L = I.map (algebraMap A B)\n\ntheorem residual [Module.Finite A B] [Algebra.Etale A B] (t : B →ₐ[A] (A ⧸ I)) :\n    ∃! L, Split I t L\n\ntheorem discs [Module.Finite A B] [Algebra.Etale A B] (L : Ideal B) (h : Split I s L) :\n    let K := RingHom.ker s.toRingHom\n    let J := I.map (algebraMap A B)\n    (∀ n : ℕ, ∃ e : (A ⧸ I ^ n) ≃+* (B ⧸ K ^ n),\n      ∀ a : A, e (Ideal.Quotient.mk _ a) = Ideal.Quotient.mk _ (algebraMap A B a)) ∧\n    (∀ n : ℕ, ∃ d : (B ⧸ J ^ n) ≃+* ((B ⧸ K ^ n) × (B ⧸ L ^ n)),\n      ∀ b : B, d (Ideal.Quotient.mk _ b) = (Ideal.Quotient.mk _ b, Ideal.Quotient.mk _ b)) ∧\n    (∃ E : AdicCompletion I A ≃+* AdicCompletion K B,\n      ∀ x n (a : A), AdicCompletion.evalₐ I n x = Ideal.Quotient.mk _ a →\n        AdicCompletion.evalₐ K n (E x) = Ideal.Quotient.mk _ (algebraMap A B a)) ∧\n    (∃ D : AdicCompletion J B ≃+* (AdicCompletion K B × AdicCompletion L B),\n      ∀ x n (b : B), AdicCompletion.evalₐ J n x = Ideal.Quotient.mk _ b →\n        AdicCompletion.evalₐ K n (D x).1 = Ideal.Quotient.mk _ b ∧\n        AdicCompletion.evalₐ L n (D x).2 = Ideal.Quotient.mk _ b)\n\nend Liuxiv.SelectedGraphCompletion\n",
+    "lean_lines": 5200,
+    "files": 15,
+    "modules": 48,
+    "compile_minutes": 32,
+    "replay_minutes": 28
+  }
+}
