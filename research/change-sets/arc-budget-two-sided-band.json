@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "ed0d67e46d291a6c1161ca2e16f571823e97024c",
+  "request_id": "arc-budget-two-sided-band-20261208",
+  "parent": {
+    "id": "L-goldbach-major-arc-asymptotic",
+    "statement_sha256": "96cfd3ff10b95be1425b35366970617dbfa6f1f0d1a3d9dbe0d30bd5910d79b1"
+  },
+  "motivation": {
+    "zh": "两个近似量各带一个绝对误差预算时，把两条夹逼相加即得主项带宽 M + N − (e + f) ≤ A + B ≤ M + N + (e + f)；再由合并预算严格小于合并主项得到 A + B > 0。命题只依赖 Mathlib，不含任何解析输入，它是弧预算路线里父题 L-goldbach-major-arc-asymptotic 与次弧节省 L-goldbach-arc-minor-saving 装配时所需的双边记账形式。",
+    "en": "Adding the two interval estimates for the two approximate quantities gives the band M + N - (e + f) <= A + B <= M + N + (e + f); the strict inequality e + f < M + N then gives A + B > 0. The statement depends on Mathlib alone and carries no analytic input. It is the two-sided bookkeeping form needed when the major arc asymptotic and the minor arc saving are assembled on the arc budget route."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-arc-budget-two-sided-band",
+      "statement": "∀ (M N A B e f : ℝ), |A - M| ≤ e → |B - N| ≤ f → 0 ≤ e → 0 ≤ f → e + f < M + N → M + N - (e + f) ≤ A + B ∧ A + B ≤ M + N + (e + f) ∧ 0 < A + B",
+      "plain_statement": {
+        "zh": "双边弧预算引理：若 |A − M| ≤ e、|B − N| ≤ f、e ≥ 0、f ≥ 0 且 e + f < M + N，则 M + N − (e + f) ≤ A + B ≤ M + N + (e + f)，并且 A + B > 0。",
+        "en": "Two-sided arc budget lemma: if |A - M| <= e, |B - N| <= f, e >= 0, f >= 0 and e + f < M + N, then M + N - (e + f) <= A + B <= M + N + (e + f), and A + B > 0."
+      },
+      "brief": {
+        "zh": "两个近似量各带一个绝对误差预算时，把两条夹逼相加即得主项带宽 M + N − (e + f) ≤ A + B ≤ M + N + (e + f)；再由合并预算严格小于合并主项得到 A + B > 0。命题只依赖 Mathlib，不含任何解析输入，它是弧预算路线里父题 L-goldbach-major-arc-asymptotic 与次弧节省 L-goldbach-arc-minor-saving 装配时所需的双边记账形式。",
+        "en": "Adding the two interval estimates for the two approximate quantities gives the band M + N - (e + f) <= A + B <= M + N + (e + f); the strict inequality e + f < M + N then gives A + B > 0. The statement depends on Mathlib alone and carries no analytic input. It is the two-sided bookkeeping form needed when the major arc asymptotic and the minor arc saving are assembled on the arc budget route."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/problems/goldbach/routes/arc-budget/route.json",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "arc-budget"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-arc-budget-two-sided-band"
+      ],
+      "output": "L-goldbach-major-arc-asymptotic",
+      "explanation": {
+        "zh": "两个近似量各带一个绝对误差预算时，把两条夹逼相加即得主项带宽 M + N − (e + f) ≤ A + B ≤ M + N + (e + f)；再由合并预算严格小于合并主项得到 A + B > 0。命题只依赖 Mathlib，不含任何解析输入，它是弧预算路线里父题 L-goldbach-major-arc-asymptotic 与次弧节省 L-goldbach-arc-minor-saving 装配时所需的双边记账形式。",
+        "en": "Adding the two interval estimates for the two approximate quantities gives the band M + N - (e + f) <= A + B <= M + N + (e + f); the strict inequality e + f < M + N then gives A + B > 0. The statement depends on Mathlib alone and carries no analytic input. It is the two-sided bookkeeping form needed when the major arc asymptotic and the minor arc saving are assembled on the arc budget route."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "两个近似量各带一个绝对误差预算时，把两条夹逼相加即得主项带宽 M + N − (e + f) ≤ A + B ≤ M + N + (e + f)；再由合并预算严格小于合并主项得到 A + B > 0。命题只依赖 Mathlib，不含任何解析输入，它是弧预算路线里父题 L-goldbach-major-arc-asymptotic 与次弧节省 L-goldbach-arc-minor-saving 装配时所需的双边记账形式。",
+    "en": "Adding the two interval estimates for the two approximate quantities gives the band M + N - (e + f) <= A + B <= M + N + (e + f); the strict inequality e + f < M + N then gives A + B > 0. The statement depends on Mathlib alone and carries no analytic input. It is the two-sided bookkeeping form needed when the major arc asymptotic and the minor arc saving are assembled on the arc budget route."
+  }
+}
