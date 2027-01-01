@@ -12,10 +12,8 @@ from threading import Barrier
 from unittest.mock import Mock, patch
 
 from github_app import GitHubApp, RateLimited
-from kernel_replay_cache import snapshot_generation
-from seed_verified_imports import export_records, seed
 from merge_proofs import (PreparedPR, PrivateProof, ProofSnapshot, REPO, TRUST_FILES, SkipMerge, drain, git_blob, main,
-                          merge, prune_snapshots, snapshot_for, sync_published_catalogue, verify_dependency)
+                          merge, prune_snapshots, snapshot_for, verify_dependency)
 
 
 class MergeProofTests(unittest.TestCase):
@@ -43,41 +41,6 @@ class MergeProofTests(unittest.TestCase):
         self.pr = {"state": "open", "draft": False, "mergeable": True, "merged": False, "changed_files": 1,
                    "head": {"sha": self.head},
                    "base": {"ref": "main", "sha": self.main, "repo": {"full_name": REPO.removeprefix("/repos/")}}}
-
-    @unittest.skipUnless(os.name == "posix", "uses the Jenkins snapshot filesystem")
-    def test_catalogue_preserves_generation_only_after_trusted_inputs_match(self):
-        from merge_proofs import APP_ID
-
-        store = self.base.parent
-        current = store / "current"
-        current.symlink_to(self.base)
-        (self.base / "lean").mkdir()
-        sources = {"research/gaps.json": b'{"gaps":[]}', "research/problems.json": b"{}"}
-        for name in TRUST_FILES:
-            (self.base / "lean" / name).write_bytes(b"locked")
-            sources["lean/" + name] = b"locked"
-        app = Mock()
-        app.request.side_effect = lambda method, path: (
-            {"merge_base_commit": {"sha": self.main}} if "/compare/" in path else
-            {"check_runs": [{"name": "Goldbach CI / catalogue release", "head_sha": self.main,
-                             "conclusion": "success", "app": {"id": APP_ID}}]})
-        health = json.dumps({"status": "ok", "catalogue_revision": self.main}).encode()
-        with patch("merge_proofs.urlopen", side_effect=lambda *a, **kw: io.BytesIO(health)), \
-             patch("merge_proofs.catalogue_sources", return_value=sources):
-            sources["lean/CheckLemma.lean"] = b"new checker"
-            with self.assertRaisesRegex(ValueError, "new Lean baseline"):
-                sync_published_catalogue(app, store)
-            self.assertEqual(current.resolve(), self.base)
-            sources["lean/CheckLemma.lean"] = b"locked"
-            with patch("merge_proofs.inherit_proof_generation", side_effect=OSError("cannot write marker")), \
-                 self.assertRaises(OSError):
-                sync_published_catalogue(app, store)
-            self.assertEqual(current.resolve(), self.base)
-            sync_published_catalogue(app, store)
-        self.assertNotEqual(current.resolve(), self.base)
-        self.assertEqual(snapshot_generation(current.resolve()), snapshot_generation(self.base))
-        self.assertEqual((current / "research/gaps.json").read_bytes(), sources["research/gaps.json"])
-        self.assertNotEqual((self.base / "research/gaps.json").read_bytes(), sources["research/gaps.json"])
 
     def test_merge_uses_verified_head_and_squash(self):
         app = Mock()
@@ -245,36 +208,6 @@ class MergeProofTests(unittest.TestCase):
                          [(1, "merged"), (2, "skipped"), (3, "retry"), (4, "merged")])
         self.assertEqual(db.execute("SELECT job_id FROM proof_sibling_queue ORDER BY job_id").fetchall(), [(1,), (4,)])
 
-    def test_seed_requires_all_blobs_from_one_accepted_verdict(self):
-        store = self.base.parent
-        current = store / "current"
-        current.symlink_to(self.base)
-        helper = self.file.removesuffix(".lean") + "/Aux.lean"
-        files = []
-        tree = {}
-        for path, content in [(self.file, self.proof), (helper, b"helper")]:
-            (self.base / path).parent.mkdir(parents=True, exist_ok=True)
-            (self.base / path).write_bytes(content)
-            files.append({"path": path, "bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()})
-            tree[path] = git_blob(content)
-        self.record["module"] = self.module
-        manifest = self.record["manifest"]
-        manifest["files"] = files
-        manifest["rests_on"].append({"module": self.module + ".Aux", "sha256": files[1]["sha256"]})
-        db = sqlite3.connect(store / "desk.sqlite3")
-        self.addCleanup(db.close)
-        db.execute("CREATE TABLE verdicts (body)")
-        with db:
-            db.execute("INSERT INTO verdicts VALUES (?)", (json.dumps(self.record),))
-        evidence = export_records(store)
-        for incomplete in [{self.file: tree[self.file]}, {**tree, helper: tree[self.file]}]:
-            with self.assertRaisesRegex(ValueError, "No matching"):
-                seed(store, evidence, incomplete, self.merged)
-            self.assertEqual(current.resolve(), self.base)
-        self.assertEqual(seed(store, evidence, tree, self.merged), 2)
-        self.assertEqual(json.loads((current / "verified-imports.json").read_bytes()),
-                         {item["module"]: item["sha256"] for item in manifest["rests_on"]})
-
     def test_index_only_repair_reuses_source_inode(self):
         store = self.base.parent
         (store / "current").symlink_to(self.base)
@@ -389,7 +322,6 @@ class MergeProofTests(unittest.TestCase):
             db.execute("INSERT INTO proof_merges VALUES (19, 'retry', NULL, 1, ?)", (time.time() + 3600,))
         app = self.enterContext(patch("merge_proofs.GitHubApp")).return_value
         app.app_request.return_value = {"permissions": {"contents": "write", "checks": "write"}}
-        self.enterContext(patch("merge_proofs.sync_published_catalogue"))
         # All 16 workers must reach the real shared client's GET transport together.
         client = GitHubApp("unused", parallel_reads=True)
         client.token, client.expires_at = "test-token", time.time() + 3600
@@ -407,9 +339,6 @@ class MergeProofTests(unittest.TestCase):
 
         self.enterContext(patch("merge_proofs.prepare_pr", side_effect=prepare))
         merge_one = self.enterContext(patch("merge_proofs.merge", return_value=(self.merged, self.file, self.proof)))
-        registrar = Mock()
-        self.enterContext(patch.dict(sys.modules, register_proof_imports=registrar))
-        registrar.pending_imports.return_value = False
         self.enterContext(patch.object(sys, "argv", self.publisher_args(store)))
         marker = store / "next"
         main()
@@ -417,16 +346,8 @@ class MergeProofTests(unittest.TestCase):
         self.assertTrue(marker.is_file())
         marker.unlink()
 
-        def late_delivery(_):
-            with db:
-                db.execute("UPDATE desk_outbox SET delivered=1 WHERE run=18")
-            return True
-
-        registrar.pending_imports.side_effect = late_delivery
-        main()
-        self.assertEqual(merge_one.call_count, 17)
-        self.assertTrue(marker.is_file())
-        marker.unlink()
+        with db:
+            db.execute("UPDATE desk_outbox SET delivered=1 WHERE run=18")
         main()
         self.assertEqual([call.args[1] for call in merge_one.call_args_list], list(range(1, 19)))
         self.assertFalse(marker.exists())

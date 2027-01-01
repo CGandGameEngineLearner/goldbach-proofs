@@ -89,8 +89,8 @@ class ReplayCacheTests(unittest.TestCase):
         self.assertEqual((store / (stable_key + ".receipt")).read_text(), first.stem)
 
         from merge_proofs import snapshot_for
-        with snapshot_for(self.root, new, "catalogue", catalogue_only=True) as staged:
-            (staged / "CATALOGUE_REVISION").write_text("catalogue")
+        with snapshot_for(self.root, new, "proof-only", proof_only=True) as staged:
+            (staged / "PROOF_MERGE_REVISION").write_text("proof")
         published = (self.root / "current").resolve()
         self.assertEqual(domains(published), before)
         fixed = self.root / "grh-fix"

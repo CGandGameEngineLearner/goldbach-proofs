@@ -22,9 +22,7 @@ CHECKS = {
     "grh-replay": "Goldbach CI / Jenkins GRH replay",
     "site": "Goldbach CI / site release",
     "site-pr": "Goldbach CI / website PR",
-    "catalogue-pr": "Goldbach CI / catalogue PR",
     "site-replay": "Goldbach CI / Jenkins site replay",
-    "catalogue": "Goldbach CI / catalogue release",
 }
 CONCLUSIONS = ("success", "failure", "neutral", "cancelled", "timed_out")
 

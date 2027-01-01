@@ -2,13 +2,6 @@
 
 import re
 
-CATALOGUE_PR = {
-    "deploy/publish_catalogue.py", "deploy/test_publish_catalogue.py",
-    "research/check-statement-scope.lean", "research/strong-goldbach.lean",
-    "research/ROADMAP.md", "research/build_catalogue.py",
-    "research/test_route_sources.py", "research/gaps.json",
-    "research/problems.json", ".github/workflows/catalogue.yml",
-}
 GRH_PATHS = {
     "lean/ResearchSupport/Defs/LiLiu.lean", "lean/ResearchSupport/LiLiuGRH.lean",
     "lean/ResearchSupport/GRH.lean", "lean/CheckLemma.lean", "lean/lean-toolchain",
@@ -65,17 +58,10 @@ def route(event, body, paths=(), *, grh_enabled=True):
             return ["grh"] if grh_enabled else []
         if ref != "refs/heads/main":
             return []
-        # Proof-only updates cannot change the catalogue or its frozen declarations.
-        # Keep checking empty or unavailable comparisons as well as mixed updates.
-        if paths and all(PROOF_PATH.fullmatch(path) for path in paths):
-            return []
-        jobs = ["catalogue"]
+        return []
     else:
         return []
 
-    if event == "pull_request" and (paths is None or any(
-            path in CATALOGUE_PR or path.startswith("research/problems/") for path in paths)):
-        jobs.append("catalogue")
     if paths is None or any(path.startswith("deploy/") or path == ".github/workflows/site-release.yml"
            for path in paths):
         jobs.append("site")
