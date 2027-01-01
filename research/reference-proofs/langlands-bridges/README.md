@@ -1,6 +1,23 @@
 # 函数域 Langlands 的条件性 Lean 组装
 
-这里记录[研究台](https://www.goldbach.tech/problems/langlands-bridges/?lang=zh)对[刘文 2612.0205v2](https://jihaoliu.org/abs/2612.0205v2/)定理 1.2、1.3 的部分形式化。给定源 Weil 参数和下述相容性条件，[assemble_transfer](../../../lean/Conjectures/LanglandsBridges/Assembly/Core/Assembly.lean) 构造连续目标参数，并给出一条在全部指定处同时实现它的充分条件。该条件仍需在论文的实际群和曲线上验证。两条论文定理均未在此无条件闭合。
+这里记录[研究台](https://www.goldbach.tech/problems/langlands-bridges/?lang=zh)对[刘济豪论文第四版](https://jihaoliu.org/abs/2612.0205v4/)定理 1.2、1.3 的部分形式化。给定源 Weil 参数和下述相容性条件，[assemble_transfer](../../../lean/Conjectures/LanglandsBridges/Assembly/Core/Assembly.lean) 构造连续目标参数，并给出一条在全部指定处同时实现它的充分条件。该条件仍需在论文的实际群和曲线上验证。两条论文定理均未在此无条件闭合。
+
+## 第四版的新增接口
+
+[新增模块清单](v4.txt)包含 72 个组装模块和两份兼容副本。旧模块保留原始版本标注。以下入口可分别导入，线上使用前请在[受信索引](https://www.goldbach.tech/verified-imports.json)核对完整模块名。
+
+```lean
+import Conjectures.LanglandsBridges.Assembly.SuTestLink
+import Conjectures.LanglandsBridges.Assembly.ThetaWordLink
+
+#check LiuSuLink.inertSpherical
+#check LiuCuspLink.thetaWordLink
+```
+
+- `SpBlocks` 从约化性、正交型和有限中心化子等输入取得标准表示的块重数及自对偶性。命题 6.6 的两种情形仍需实际提升与非消失。
+- `WhittakerWords` 和 `ThetaWordLink` 连接局部测试、乘积矩和共同特征函数。实际的 Weil 表示及全局展开仍需构造。
+- `SuTestLink` 把惰性处 Iwasawa 分解、球面和与 Whittaker 检测联用，仍需定理 9.9 的整体提升和水平选择。
+- 为避免上游 SL 与 SU 中的同名声明，`Assembly.Compat` 保留 [lucifer-st 的分解](https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/205edc870ce7) 和 [congge114 的球面和](https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/fe35bc50a4e1) 的证明，仅适配名称与导入。原始社区文件不变。使用 `SuTestLink` 时请勿同时导入原版 `V4SuInertIntegralIwasawaDescent` 或 `V4SuInertPrincipalSphericalSums`。
 
 ## 导入与复用
 

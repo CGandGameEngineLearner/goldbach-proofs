@@ -95,12 +95,15 @@ def verify(work, jobs, leck=False):
             future.result()
             order.done(active.pop(future))
     print(f"Compiled {len(modules)} modules.", flush=True)
-    # Two upstream files declare different global siN constants. Check both
-    # routes in separate environments without dropping any source or dependency.
+    # Rebuild shared dependencies once, then test each import group independently.
     assembly = {n for n in modules if n.startswith(PREFIX)}
     rational = {PREFIX + "Join", PREFIX + "Rational"}
+    v4 = set((ROOT / "v4.txt").read_text(encoding="utf-8").splitlines())
+    if not v4 or not v4 <= assembly or v4 & rational:
+        raise ValueError("Invalid v4 group")
     covered = set()
-    for route, entries in [("main", assembly - rational), ("rational", rational)]:
+    routes = [("main", assembly - rational - v4), ("rational", rational), ("v4", v4)]
+    for route, entries in routes:
         batch = set()
         pending = list(entries)
         while pending:

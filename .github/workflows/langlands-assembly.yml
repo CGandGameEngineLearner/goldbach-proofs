@@ -31,6 +31,7 @@ jobs:
             lean/Conjectures/Liuxiv
             lean/Conjectures/EmberEdisonNumberTheory/NyllGeometry
             lean/Conjectures/EmberEdisonNumberTheory/SawinTotallyRealTowers
+            lean/Conjectures/EmberEdisonNumberTheory/WeilConjectures
             research/reference-proofs/langlands-bridges
       - name: Install pinned Elan and Leck releases
         working-directory: ${{ runner.temp }}

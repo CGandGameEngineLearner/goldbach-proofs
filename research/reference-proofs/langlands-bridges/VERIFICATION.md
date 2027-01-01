@@ -1,6 +1,6 @@
 # Verification
 
-The [assembly](../../../lean/Conjectures/LanglandsBridges/Assembly) uses the existing `Conjectures` library. It adds no task registration and changes no community proof. The [source baseline](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/9ac329b2fae408012ba25c31554dc68c4b7368bb) supplies 103 initial community modules, 621 additional transitive geometry dependencies and 15 Liuxiv dependencies for the Legacy branch. All three groups are checked against [imports.json](imports.json) with LF line endings. Source hashes here are not a platform trust grant.
+The [assembly](../../../lean/Conjectures/LanglandsBridges/Assembly) adds no task registrations and leaves the upstream proofs unchanged. [imports.json](imports.json) pins the LF-normalized hashes of 855 dependencies at [the proof repository revision](https://github.com/CGandGameEngineLearner/goldbach-proofs/tree/ca34ef8cb7837c3bcdd847beb1168204c6bb3359). Online import requires separate trusted registration.
 
 ## Replay
 
@@ -12,7 +12,7 @@ lake exe cache get
 lake env python ../research/reference-proofs/langlands-bridges/verify.py --jobs 2
 ```
 
-The cache step can be omitted when the locked dependencies are already installed. The script copies 475 assembly modules and 739 upstream modules into an empty directory and compiles them in dependency order. It rejects failed compilations and unexpected axioms in the reported lists. The [replay driver](Replay.lean) checks the declarations over Mathlib, rejects new axioms and checks the seven entry points below. Two downstream files test the imports. `Join` and `Rational` use a separate closure because two upstream proofs define incompatible global `siN` declarations. The main batch has 1,210 modules; the rational batch has 13, including 9 shared dependencies. The union covers all 1,214 sources. The rational batch additionally checks `V1Assembly.testsToQuotient`, `flagToSeries`, `satakeToLevel` and `rationalTestsToQuotient`. With Python 3.11+ and Leck 0.5.8 on PATH, add `--leck` to force a fresh project replay as in the [Linux workflow](../../../.github/workflows/langlands-assembly.yml). None of these steps writes to the platform's verified index.
+The cache step can be omitted when the locked dependencies are already installed. The script compiles 549 assembly files and 855 upstream modules in dependency order. It tests three import groups separately and replays their closures over Mathlib. The original main group contains 473 entries. The two rational entries use a separate environment because two upstream proofs define incompatible global `siN` declarations. The [74 additional entries](v4.txt) use a third environment. Their closure includes two namespace adaptations with attribution in the source headers. The driver checks `LiuSuLink.inertSpherical` and `LiuCuspLink.thetaWordLink` in that group. All 1,404 sources must be covered. The rational batch additionally checks `V1Assembly.testsToQuotient`, `flagToSeries`, `satakeToLevel` and `rationalTestsToQuotient`. With Python 3.11+ and Leck 0.5.8 on PATH, add `--leck` to force a fresh project replay as in the [Linux workflow](../../../.github/workflows/langlands-assembly.yml). None of these steps writes to the platform's verified index.
 
 | Entry point | Scope |
 |---|---|
