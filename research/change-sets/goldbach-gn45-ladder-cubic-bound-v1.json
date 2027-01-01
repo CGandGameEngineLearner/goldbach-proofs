@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "c92ed47b16f2dfced2e5ce614a81b8a337162df7",
+  "request_id": "goldbach-gn45-ladder-cubic-bound-v1",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "研究台的 L-goldbach-gn45-colored-ladder-free-energy 对每个不小于 65536 的偶数比较两类铺法。其严格增益要求中心素数对数为正。这里单独研究不依赖素数分布的递推下界。",
+    "en": "The live task L-goldbach-gn45-colored-ladder-free-energy compares tiling counts at every even integer at least 65536. Strict gain requires a positive central prime-pair count. This proposal isolates the recurrence from prime distribution."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-gn45-ladder-cubic-bound",
+      "statement": "∀ (a : ℕ) (H Z : ℕ → ℕ), Z 0 = 1 → Z 1 = a → (∀ i : ℕ, Z (i+2) = a * Z (i+1) + H ((i+2)/2) * Z i) → ∀ k : ℕ, 1 ≤ k → 27 * 16^k * a^(2*k) * (∏ j ∈ Finset.Icc 1 k, H j)^2 ≤ 128 * Z (2*k)^3",
+      "plain_statement": {
+        "zh": "彩色梯形板的三次下界。对任意非负整数 a 和序列 H、Z（下标和值均为非负整数），设 Z(0)=1，Z(1)=a，且对每个 i≥0 有 Z(i+2)=a Z(i+1)+H(⌊(i+2)/2⌋) Z(i)。证明对每个整数 k≥1，27·16^k·a^(2k)·(∏_{j=1}^k H(j))² ≤ 128·Z(2k)³。允许零权重。",
+        "en": "Cubic lower bound for a colored ladder. Let a be a nonnegative integer and let H and Z be sequences of nonnegative integers indexed from zero. Suppose Z(0)=1, Z(1)=a and Z(i+2)=a Z(i+1)+H(⌊(i+2)/2⌋) Z(i) for every i≥0. Prove 27·16^k·a^(2k)·(∏_{j=1}^k H(j))² ≤ 128·Z(2k)³ for every integer k≥1. Weights may vanish."
+      },
+      "brief": {
+        "zh": "研究 GN45 中相邻两步共用一个权重的递推。H(0) 不受约束。该下界只处理铺法计数，GN45 仍需比较中心和偏移处的素数对数。",
+        "en": "Study the GN45 recurrence in which two consecutive steps share a weight. H(0) is unrestricted. This bound addresses the tiling count only. GN45 still requires comparing central and shifted prime-pair counts."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-gn45-colored-ladder-free-energy",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "representations"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-gn45-ladder-cubic-bound"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "该下界可用于 GN45 的充分条件。要推出仓库父题，仍需全称算术估计、计数与正权和的衔接，以及小偶数范围的处理。",
+        "en": "The bound can be used in a sufficient condition for GN45. The catalogue endpoint still needs a uniform arithmetic estimate, a connection to positivity of the weighted sum and the small even cases."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "研究台原题给出递推。另一项背景是 OpenAI 的 Synthetic arithmetic cohomology I 定理 13.17 中的森林行列式公式。所提不等式无需该手稿作形式前提，也未被归于该文。",
+    "en": "The recurrence comes from the linked task. The forest determinant in Theorem 13.17 of OpenAI, Synthetic arithmetic cohomology I, is additional motivation. The proposed inequality is neither a cited result of that manuscript nor conditional on it."
+  }
+}

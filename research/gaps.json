@@ -29766,6 +29766,116 @@
       "route_source": "representations"
     },
     {
+      "id": "L-goldbach-gn45-ladder-cubic-bound",
+      "statement": "∀ (a : ℕ) (H Z : ℕ → ℕ), Z 0 = 1 → Z 1 = a → (∀ i : ℕ, Z (i+2) = a * Z (i+1) + H ((i+2)/2) * Z i) → ∀ k : ℕ, 1 ≤ k → 27 * 16^k * a^(2*k) * (∏ j ∈ Finset.Icc 1 k, H j)^2 ≤ 128 * Z (2*k)^3",
+      "plain_statement": {
+        "zh": "彩色梯形板的三次下界。对任意非负整数 a 和序列 H、Z（下标和值均为非负整数），设 Z(0)=1，Z(1)=a，且对每个 i≥0 有 Z(i+2)=a Z(i+1)+H(⌊(i+2)/2⌋) Z(i)。证明对每个整数 k≥1，27·16^k·a^(2k)·(∏_{j=1}^k H(j))² ≤ 128·Z(2k)³。允许零权重。",
+        "en": "Cubic lower bound for a colored ladder. Let a be a nonnegative integer and let H and Z be sequences of nonnegative integers indexed from zero. Suppose Z(0)=1, Z(1)=a and Z(i+2)=a Z(i+1)+H(⌊(i+2)/2⌋) Z(i) for every i≥0. Prove 27·16^k·a^(2k)·(∏_{j=1}^k H(j))² ≤ 128·Z(2k)³ for every integer k≥1. Weights may vanish."
+      },
+      "brief": {
+        "zh": "研究 GN45 中相邻两步共用一个权重的递推。H(0) 不受约束。该下界只处理铺法计数，GN45 仍需比较中心和偏移处的素数对数。",
+        "en": "Study the GN45 recurrence in which two consecutive steps share a weight. H(0) is unrestricted. This bound addresses the tiling count only. GN45 still requires comparing central and shifted prime-pair counts."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-gn45-colored-ladder-free-energy",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "track": "representations",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.Gn45LadderCubicBound",
+      "file": "lean/Conjectures/Goldbach/Gn45LadderCubicBound.lean",
+      "route_source": "representations"
+    },
+    {
+      "id": "L-goldbach-gn45-ladder-mean-square-transfer",
+      "statement": "by\n  classical\n  exact\n    ∀ (s : ℕ → ℝ) (a : ℝ), 0 < a → 1/2 ≤ s 2 →\n      (∀ m : ℕ, 0 < m → Even m → s m = s 2 * (if 3 ∣ m then 2 else 1) *\n        ∏ p ∈ m.primeFactors.filter (fun p => 5 ≤ p), (1 + 1 / ((p:ℝ)-2))) →\n      (∃ B : ℝ, 0 < B ∧ ∀ x : ℕ, 2 ≤ x →\n        ∑ m ∈ Finset.Ioc x (2*x),\n          ((∑ i ∈ Finset.Ico 1 m, ArithmeticFunction.vonMangoldt i *\n            ArithmeticFunction.vonMangoldt (m-i)) - (m:ℝ)*s m)^2 ≤ B * (x:ℝ)^(2+a)) →\n      ∃ C : ℝ, 0 < C ∧ ∀ X : ℕ, 1 ≤ X →\n        (((Finset.range (X+1)).filter (fun n => 65536 ≤ n ∧ Even n ∧ ¬ (\n          let P := (Finset.Ico 3 n).filter Nat.Prime\n          let k := Nat.log 2 n + 1\n          let R := fun m : ℕ => (P.filter (fun p => m-p ∈ P)).card\n          let H := fun j : ℕ => R (n+6*j) * R (n-6*j)\n          ∀ Z : ℕ → ℕ, Z 0 = 1 → Z 1 = R n →\n            (∀ i : ℕ, Z (i+2) = R n * Z (i+1) + H ((i+2)/2) * Z i) →\n            2^k * (∏ j ∈ Finset.Icc 1 k, H j) < Z (2*k)))).card : ℝ) ≤ C * (X:ℝ)^a",
+      "plain_statement": {
+        "zh": "彩色梯形板的均方转移。令 A(m)=∑_{1≤i<m} Λ(i)Λ(m−i)。任取实数 a>0 和实序列 s，满足 s(2)≥1/2，且在每个正偶数 m 上，s(m)=s(2)·(若 3∣m 则为 2，否则为 1)·∏_{p∣m,p≥5}(1+1/(p−2))，乘积遍历不同素因子。若存在 B>0，使每个整数 x≥2 都满足 ∑_{x<m≤2x}(A(m)−m s(m))²≤B x^(2+a)，证明存在 C>0，使每个整数 X≥1 对应的 [65536,X] 内 GN45 彩色梯形板失败偶数至多有 C X^a 个。",
+        "en": "Mean-square transfer for the colored ladder. Write A(m)=∑_{1≤i<m} Λ(i)Λ(m−i). Let a>0 and let s be a real sequence with s(2)≥1/2. For every positive even m assume s(m)=s(2)·(2 if 3∣m, 1 otherwise)·∏_{p∣m,p≥5}(1+1/(p−2)), over distinct primes. If some B>0 gives ∑_{x<m≤2x}(A(m)−m s(m))²≤B x^(2+a) for every integer x≥2, prove that some C>0 bounds the number of even GN45 colored-ladder failures in [65536,X] by C X^a for every integer X≥1."
+      },
+      "brief": {
+        "zh": "均方和包括奇数。对偶数 n，P 为 [3,n) 内的素数集，k 是 n 的二进制位数。R(m) 为 P 中和等于 m 的有序素数对数，H(j)=R(n+6j)R(n−6j)。若存在自然数序列 Z，满足 Z(0)=1、Z(1)=R(n)，且每个 i≥0 都有 Z(i+2)=R(n)Z(i+1)+H(⌊(i+2)/2⌋)Z(i)，而 Z(2k)≤2^k∏_{j=1}^k H(j)，则计为一个失败偶数。来源论文仅为均方估计背景，本题不要求证明其均方前提。",
+        "en": "The mean square includes odd m. For even n take the primes P in [3,n) and the bit length k of n. Let R(m) count ordered pairs from P summing to m and set H(j)=R(n+6j)R(n−6j). Count n as a failure if a natural-valued sequence Z has Z(0)=1, Z(1)=R(n), Z(i+2)=R(n)Z(i+1)+H(⌊(i+2)/2⌋)Z(i) for all i≥0 and Z(2k)≤2^k∏_{j=1}^k H(j). The linked paper motivates the mean-square hypothesis. This task does not ask for that estimate."
+      },
+      "source": "https://github.com/czynb666/goldbach-19-8",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "track": "representations",
+      "role": "conditional",
+      "module": "Conjectures.Goldbach.Gn45LadderMeanSquareTransfer",
+      "file": "lean/Conjectures/Goldbach/Gn45LadderMeanSquareTransfer.lean",
+      "route_source": "representations"
+    },
+    {
+      "id": "L-goldbach-gn45-ladder-prime-count",
+      "statement": "by\n  classical\n  exact\n    ∀ X : ℕ, Even X →\n      ((Finset.Ico 3 (X/2)).filter Nat.Prime).card ≤\n      8 * (((Finset.range X).filter (fun n => 65536 ≤ n ∧ Even n ∧ (\n        let P := (Finset.Ico 3 n).filter Nat.Prime\n        let k := Nat.log 2 n + 1\n        let R := fun m : ℕ => (P.filter (fun p => m-p ∈ P)).card\n        let H := fun j : ℕ => R (n+6*j) * R (n-6*j)\n        ∀ Z : ℕ → ℕ, Z 0 = 1 → Z 1 = R n →\n          (∀ i : ℕ, Z (i+2) = R n * Z (i+1) + H ((i+2)/2) * Z i) →\n          2^k * (∏ j ∈ Finset.Icc 1 k, H j) < Z (2*k)))).card +\n        65536 + 12 * (Nat.log 2 X + 1)^2)",
+      "plain_statement": {
+        "zh": "彩色梯形板成功偶数的计数下界。令 G(X) 为 [65536,X) 内满足 GN45 严格增益的偶数个数，Q(X) 为 [3,X/2) 内的素数个数。对每个非负偶数 X，证明 Q(X)≤8·(G(X)+65536+12·(⌊log₂ X⌋+1)²)，其中整数对数按 Lean 的 Nat.log 2 X 计算，在 X=0 时为 0。",
+        "en": "A lower bound on the number of successful colored-ladder centers. Let G(X) count even n in [65536,X) with GN45 strict gain and let Q(X) count primes in [3,X/2). Prove Q(X)≤8·(G(X)+65536+12·(⌊log₂ X⌋+1)²) for every nonnegative even X, with the integer logarithm at zero defined as 0."
+      },
+      "brief": {
+        "zh": "成功的含义如下。令 P 是 [3,n) 内的素数集，R(t) 是 P 中和为 t 的有序素数对数，k=⌊log₂ n⌋+1，H(j)=R(n+6j)R(n−6j)。若非负整数序列 Z 满足 Z(0)=1、Z(1)=R(n) 和每个 i≥0 处的 Z(i+2)=R(n)Z(i+1)+H(⌊(i+2)/2⌋)Z(i)，则要求 2^k∏_{j=1}^k H(j)<Z(2k)。",
+        "en": "For success, take the primes P in [3,n), let R(t) count ordered pairs from P with sum t, k=⌊log₂ n⌋+1 and H(j)=R(n+6j)R(n−6j). Every sequence Z of nonnegative integers with Z(0)=1, Z(1)=R(n) and Z(i+2)=R(n)Z(i+1)+H(⌊(i+2)/2⌋)Z(i) for all i≥0 must satisfy 2^k∏_{j=1}^k H(j)<Z(2k)."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-gn45-colored-ladder-free-energy",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "track": "representations",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.Gn45LadderPrimeCount",
+      "file": "lean/Conjectures/Goldbach/Gn45LadderPrimeCount.lean",
+      "route_source": "representations"
+    },
+    {
+      "id": "L-goldbach-gn45-ladder-singular-product",
+      "statement": "by\n  classical\n  exact\n    ∀ n : ℕ, 65536 ≤ n → Even n →\n      let k := Nat.log 2 n + 1\n      let S := fun m : ℕ =>\n        ∏ p ∈ m.primeFactors.filter (fun p => 5 ≤ p), (1 + 1 / ((p:ℝ)-2))\n      (∏ j ∈ Finset.Icc 1 k, S (n+6*j) * S (n-6*j)) ≤ (3/2:ℝ)^k",
+      "plain_statement": {
+        "zh": "彩色梯形板窗口内的奇异级数因子。对每个偶数 n≥65536，令 k=⌊log₂ n⌋+1，S(m)=∏_{p∣m, p≥5}(1+1/(p−2))，乘积遍历不同素因子。证明 ∏_{j=1}^k S(n+6j)S(n−6j) ≤ (3/2)^k。",
+        "en": "Singular-series factors in a colored-ladder window. For every even n≥65536 let k=⌊log₂ n⌋+1 and S(m)=∏_{p∣m, p≥5}(1+1/(p−2)), over distinct prime divisors. Prove ∏_{j=1}^k S(n+6j)S(n−6j) ≤ (3/2)^k."
+      },
+      "brief": {
+        "zh": "各项具有相同的奇偶性和模 3 剩余类。S 只保留二元哥德巴赫奇异级数中随至少为 5 的素因子变化的有限乘积。该上界只约束主项，未假设实际素数对数具有某种渐近公式。",
+        "en": "All shifts preserve parity and the residue modulo 3. The finite product S retains only the factors of the binary Goldbach singular series that vary with prime divisors at least 5. The bound concerns this part of the main term and assumes no asymptotic for actual prime-pair counts."
+      },
+      "source": "https://github.com/czynb666/goldbach-19-8/blob/main/paper/src/exceptional.tex",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "track": "representations",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.Gn45LadderSingularProduct",
+      "file": "lean/Conjectures/Goldbach/Gn45LadderSingularProduct.lean",
+      "route_source": "representations"
+    },
+    {
+      "id": "L-goldbach-gn45-nearby-prime-sum",
+      "statement": "∀ m : ℕ, 131072 ≤ m → Even m →\n      (let P := (Finset.Ico 3 m).filter Nat.Prime\n       0 < (P.filter (fun p => m-p ∈ P)).card) →\n    ∃ n : ℕ, 65536 ≤ n ∧ Even n ∧ n % 6 = m % 6 ∧\n      ((n - m) + (m - n))^2 < 90 * (Nat.log 2 m + 2)^3 ∧\n      (let P := (Finset.Ico 3 n).filter Nat.Prime\n       let k := Nat.log 2 n + 1\n       let R := fun m : ℕ => (P.filter (fun p => m-p ∈ P)).card\n       let H := fun j : ℕ => R (n+6*j) * R (n-6*j)\n       ∀ Z : ℕ → ℕ, Z 0 = 1 → Z 1 = R n →\n         (∀ i : ℕ, Z (i+2) = R n * Z (i+1) + H ((i+2)/2) * Z i) →\n         2^k * (∏ j ∈ Finset.Icc 1 k, H j) < Z (2*k))",
+      "plain_statement": {
+        "zh": "素数和附近的彩色梯形板。设 m≥131072 为偶数，且已知 m 可写成两个奇素数之和（允许相同）。证明存在满足 GN45 严格增益的偶数 n≥65536，使 n≡m (mod 6) 且 |n−m|²<90(⌊log₂ m⌋+2)³。允许 n=m。",
+        "en": "A colored ladder near a prime sum. For every even m≥131072 expressible as the sum of two possibly equal odd primes, prove there is an even n≥65536 satisfying the GN45 strict gain with n≡m (mod 6) and |n−m|²<90(⌊log₂ m⌋+2)³. Equality n=m is allowed."
+      },
+      "brief": {
+        "zh": "取 [3,n) 内素数集 P，以 R(t) 计 P 中和为 t 的有序素数对。令 k=⌊log₂ n⌋+1，H(j)=R(n+6j)R(n−6j)。对任意非负整数序列 Z，若 Z(0)=1、Z(1)=R(n)，且每个 i≥0 都有 Z(i+2)=R(n)Z(i+1)+H(⌊(i+2)/2⌋)Z(i)，则要求 2^k∏_{j=1}^k H(j)<Z(2k)。",
+        "en": "Take the primes P in [3,n) and let R(t) count ordered pairs from P with sum t. Put k=⌊log₂ n⌋+1, H(j)=R(n+6j)R(n−6j). For every sequence Z of nonnegative integers satisfying Z(0)=1, Z(1)=R(n) and Z(i+2)=R(n)Z(i+1)+H(⌊(i+2)/2⌋)Z(i) for all i≥0, require 2^k∏_{j=1}^k H(j)<Z(2k)."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-gn45-colored-ladder-free-energy",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "imports": [],
+      "track": "representations",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.Gn45NearbyPrimeSum",
+      "file": "lean/Conjectures/Goldbach/Gn45NearbyPrimeSum.lean",
+      "route_source": "representations"
+    },
+    {
       "id": "L-goldbach-grimmelt-log-endpoint",
       "statement": "∀ A : ℝ, 0 < A → ∃ B C : ℝ, 0 < B ∧ 0 < C ∧ ∃ X₀ : ℕ, ∀ X H : ℕ, X₀ ≤ X → H ≤ X → (X:ℝ)^((7:ℝ)/120) * (Real.log (X:ℝ))^B ≤ (H:ℝ) → ((((Finset.Icc (X-H) X).filter (fun n => 4 ≤ n ∧ Even n ∧ ∀ p ∈ Finset.range (n+1), ¬ (Nat.Prime p ∧ Nat.Prime (n-p)))).card):ℝ) ≤ C*(H:ℝ)/(Real.log (X:ℝ))^A",
       "plain_statement": {

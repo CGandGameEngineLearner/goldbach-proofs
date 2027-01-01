@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "c92ed47b16f2dfced2e5ce614a81b8a337162df7",
+  "request_id": "goldbach-gn45-nearby-prime-sum-v1",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "研究台 L-goldbach-gn45-colored-ladder-free-energy 在每个合格偶数处要求严格增益。这里考察任一足够大的奇素数之和附近能否找到满足原题要求的同余中心。",
+    "en": "The live task L-goldbach-gn45-colored-ladder-free-energy requires strict gain at every eligible even integer. This question seeks a congruent center with the same gain near each sufficiently large sum of two odd primes."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-gn45-nearby-prime-sum",
+      "statement": "∀ m : ℕ, 131072 ≤ m → Even m →\n      (let P := (Finset.Ico 3 m).filter Nat.Prime\n       0 < (P.filter (fun p => m-p ∈ P)).card) →\n    ∃ n : ℕ, 65536 ≤ n ∧ Even n ∧ n % 6 = m % 6 ∧\n      ((n - m) + (m - n))^2 < 90 * (Nat.log 2 m + 2)^3 ∧\n      (let P := (Finset.Ico 3 n).filter Nat.Prime\n       let k := Nat.log 2 n + 1\n       let R := fun m : ℕ => (P.filter (fun p => m-p ∈ P)).card\n       let H := fun j : ℕ => R (n+6*j) * R (n-6*j)\n       ∀ Z : ℕ → ℕ, Z 0 = 1 → Z 1 = R n →\n         (∀ i : ℕ, Z (i+2) = R n * Z (i+1) + H ((i+2)/2) * Z i) →\n         2^k * (∏ j ∈ Finset.Icc 1 k, H j) < Z (2*k))",
+      "plain_statement": {
+        "zh": "素数和附近的彩色梯形板。设 m≥131072 为偶数，且已知 m 可写成两个奇素数之和（允许相同）。证明存在满足 GN45 严格增益的偶数 n≥65536，使 n≡m (mod 6) 且 |n−m|²<90(⌊log₂ m⌋+2)³。允许 n=m。",
+        "en": "A colored ladder near a prime sum. For every even m≥131072 expressible as the sum of two possibly equal odd primes, prove there is an even n≥65536 satisfying the GN45 strict gain with n≡m (mod 6) and |n−m|²<90(⌊log₂ m⌋+2)³. Equality n=m is allowed."
+      },
+      "brief": {
+        "zh": "取 [3,n) 内素数集 P，以 R(t) 计 P 中和为 t 的有序素数对。令 k=⌊log₂ n⌋+1，H(j)=R(n+6j)R(n−6j)。对任意非负整数序列 Z，若 Z(0)=1、Z(1)=R(n)，且每个 i≥0 都有 Z(i+2)=R(n)Z(i+1)+H(⌊(i+2)/2⌋)Z(i)，则要求 2^k∏_{j=1}^k H(j)<Z(2k)。",
+        "en": "Take the primes P in [3,n) and let R(t) count ordered pairs from P with sum t. Put k=⌊log₂ n⌋+1, H(j)=R(n+6j)R(n−6j). For every sequence Z of nonnegative integers satisfying Z(0)=1, Z(1)=R(n) and Z(i+2)=R(n)Z(i+1)+H(⌊(i+2)/2⌋)Z(i) for all i≥0, require 2^k∏_{j=1}^k H(j)<Z(2k)."
+      },
+      "source": "https://www.goldbach.tech/?lemma=L-goldbach-gn45-colored-ladder-free-energy",
+      "program": "correlation",
+      "parallel": true,
+      "depends_on": [],
+      "assumptions": [],
+      "route": "representations"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-gn45-nearby-prime-sum"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "起点 m 已有素数分拆，所得 n 可以不同于 m。局部存在性无法保证所有偶数都能分拆，故不能推出父题。",
+        "en": "The starting m already has a prime representation and the resulting n may differ from m. Local existence leaves the parent question of universal representability open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "步长、素数集合及递推沿用研究台原题。位移上界按起点 m 计算，铺法、素数集合和板宽按所得中心 n 计算。无需假设哥德巴赫猜想。",
+    "en": "The step, prime set and recurrence follow the linked task. The displacement bound uses the starting m. The tiling count, prime set and width use the resulting center n. The Goldbach conjecture is not assumed."
+  }
+}

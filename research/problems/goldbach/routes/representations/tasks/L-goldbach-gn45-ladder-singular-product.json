@@ -1,0 +1,21 @@
+{
+  "id": "L-goldbach-gn45-ladder-singular-product",
+  "statement": "by\n  classical\n  exact\n    ∀ n : ℕ, 65536 ≤ n → Even n →\n      let k := Nat.log 2 n + 1\n      let S := fun m : ℕ =>\n        ∏ p ∈ m.primeFactors.filter (fun p => 5 ≤ p), (1 + 1 / ((p:ℝ)-2))\n      (∏ j ∈ Finset.Icc 1 k, S (n+6*j) * S (n-6*j)) ≤ (3/2:ℝ)^k",
+  "plain_statement": {
+    "zh": "彩色梯形板窗口内的奇异级数因子。对每个偶数 n≥65536，令 k=⌊log₂ n⌋+1，S(m)=∏_{p∣m, p≥5}(1+1/(p−2))，乘积遍历不同素因子。证明 ∏_{j=1}^k S(n+6j)S(n−6j) ≤ (3/2)^k。",
+    "en": "Singular-series factors in a colored-ladder window. For every even n≥65536 let k=⌊log₂ n⌋+1 and S(m)=∏_{p∣m, p≥5}(1+1/(p−2)), over distinct prime divisors. Prove ∏_{j=1}^k S(n+6j)S(n−6j) ≤ (3/2)^k."
+  },
+  "brief": {
+    "zh": "各项具有相同的奇偶性和模 3 剩余类。S 只保留二元哥德巴赫奇异级数中随至少为 5 的素因子变化的有限乘积。该上界只约束主项，未假设实际素数对数具有某种渐近公式。",
+    "en": "All shifts preserve parity and the residue modulo 3. The finite product S retains only the factors of the binary Goldbach singular series that vary with prime divisors at least 5. The bound concerns this part of the main term and assumes no asymptotic for actual prime-pair counts."
+  },
+  "source": "https://github.com/czynb666/goldbach-19-8/blob/main/paper/src/exceptional.tex",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "track": "representations",
+  "role": "lemma",
+  "module": "Conjectures.Goldbach.Gn45LadderSingularProduct",
+  "file": "lean/Conjectures/Goldbach/Gn45LadderSingularProduct.lean"
+}
