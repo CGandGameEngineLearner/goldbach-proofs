@@ -1,0 +1,22 @@
+{
+  "id": "L-prime-counting-error-sqrt",
+  "statement": "by\n  classical\n  exact let E : ℝ → ℝ := fun x => (Nat.primeCounting ⌊x⌋₊ : ℝ) - ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹; RiemannHypothesis → (Asymptotics.IsBigO Filter.atTop E Real.sqrt)",
+  "plain_statement": {
+    "zh": "对实数 x≥2，令 E(x)=π(x)−∫₂ˣ dt/log t，其中 π(x) 计数不超过 x 的素数，log 为自然对数。本题只假设黎曼 ζ 函数的黎曼猜想。本研究台将此题作为待证挑战开放。是否存在固定的正实数 C 和起点，使所有超过起点的实数 x 均满足 |E(x)|≤C√x？只需存在一个与 x 无关的 C>0，并不指定它的数值。要求逐点控制，不允许剔除例外集。",
+    "en": "For real x≥2 let E(x)=π(x)−∫₂ˣ dt/log t, where π(x) counts primes up to x and log is natural. Assume RH for the Riemann zeta function alone. Proposed challenge, unproved on this desk. Does a fixed constant C>0 exist such that |E(x)|≤C√x for every real x beyond some threshold? The constant need not be one. The bound is pointwise and permits no exceptional set."
+  },
+  "brief": {
+    "zh": "本研究台将此题作为待证挑战开放。先用平方根等价转向 |ψ(x)−x|=O(√x log x)。可对照 Goldston 与 Suriajaya 的零点和方法，检查如何在普通黎曼猜想下替代额外的对相关假设。对有限个零点逐项取绝对值只能得到三角不等式，未利用抵消。证明题面可完成平方根目标并推出半对数幂界。若黎曼猜想成立且沿某列 x 趋于无穷时 |E(x)|/√x 无界，即可否定此目标。有限区间中的单次超越或去掉例外集后的估计都不能定论。",
+    "en": "Unproved on this desk. Use the square-root equivalence to seek |ψ(x)−x|=O(√x log x). Examine how to replace the extra pair correlation in the zero sums of Goldston and Suriajaya under RH alone. Termwise absolute values only give a triangle bound and use no cancellation. A proof settles the target and implies the half-log bound. RH and unbounded |E(x)|/√x along a sequence tending to infinity would refute it. A finite spike or an estimate off an exceptional set is inconclusive."
+  },
+  "source": "https://arxiv.org/abs/2205.06503",
+  "program": "correlation",
+  "role": "target",
+  "parallel": true,
+  "assumptions": [
+    "Riemann hypothesis for the Riemann zeta function"
+  ],
+  "imports": [],
+  "depends_on": [],
+  "challenge_only": true
+}

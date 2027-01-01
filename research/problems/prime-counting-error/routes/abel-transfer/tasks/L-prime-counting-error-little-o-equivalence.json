@@ -1,0 +1,19 @@
+{
+  "id": "L-prime-counting-error-little-o-equivalence",
+  "statement": "by\n  classical\n  exact let E : ℝ → ℝ := fun x => (Nat.primeCounting ⌊x⌋₊ : ℝ) - ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹; let F : ℝ → ℝ := fun x => Chebyshev.psi x - x; Asymptotics.IsLittleO Filter.atTop E (fun x : ℝ => Real.sqrt x * Real.log x) ↔ Asymptotics.IsLittleO Filter.atTop F (fun x : ℝ => Real.sqrt x * (Real.log x) ^ 2)",
+  "plain_statement": {
+    "zh": "对实数 x≥2，令 E(x)=π(x)−∫₂ˣ dt/log t，其中 π(x) 计数不超过 x 的素数，log 为自然对数。令 F(x)=ψ(x)−x，ψ(x) 对每个素数幂 pᵏ≤x 累加 log p，k≥1。证明两个极限等价。其一是 E(x)/(√x log x) 趋于零，其二是 F(x)/(√x log²x) 趋于零。两者都沿全部实数 x 趋于正无穷取极限。两向均不假设黎曼猜想。",
+    "en": "For real x≥2 let E(x)=π(x)−∫₂ˣ dt/log t, where π(x) counts primes up to x and log is natural. Put F(x)=ψ(x)−x, where ψ adds log p for each prime power pᵏ≤x, k≥1. Prove that E(x)/(√x log x) tends to zero if and only if F(x)/(√x log²x) tends to zero as x tends to infinity through all real values. Neither direction assumes RH."
+  },
+  "brief": {
+    "zh": "先用 Mathlib 的分部求和公式，令 θ 对 p≤x 累加 log p。若 E 为题设小量，先取较弱的大 O 界，得到 ∫₂ˣ E(t)/t dt=O(√x log x)。除以 √x log²x 后此项趋零，主项保留原小量。反向从 F 的小量出发，得到 E(x)−F(x)/log x=O(√x)。两向都可用 ψ−θ=O(√x)。请证明完整等价，用它把消去首项的问题移到加权计数。仅有两个大 O 界不能推出所求极限。",
+    "en": "Start from Mathlib partial summation with θ the log-weighted prime sum. The big-O bound implied by the first limit gives ∫₂ˣ E(t)/t dt=O(√x log x), negligible on division by √x log²x. Keep the little-o bound on the main term. The second limit in turn gives E(x)−F(x)/log x=O(√x). Use ψ−θ=O(√x) both ways. Prove the equivalence to transfer the vanishing coefficient to weighted counts. Big-O estimates alone give no such limits."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Chebyshev.lean#L646-L766",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

@@ -1,0 +1,25 @@
+{
+  "id": "L-prime-counting-error-baseline",
+  "statement": "by\n  classical\n  exact let E : ℝ → ℝ := fun x => (Nat.primeCounting ⌊x⌋₊ : ℝ) - ∫ t in (2 : ℝ)..x, (Real.log t)⁻¹; RiemannHypothesis → (∀ ε : ℝ, 0 < ε → ∀ᶠ x : ℝ in Filter.atTop, |E x| ≤ ((1 / (8 * Real.pi)) + ε) * Real.sqrt x * Real.log x)",
+  "plain_statement": {
+    "zh": "对实数 x≥2，令 E(x)=π(x)−∫₂ˣ dt/log t，其中 π(x) 计数不超过 x 的素数，log 为自然对数。本题只假设黎曼 ζ 函数的黎曼猜想。证明对任意 ε>0，都存在一个可依赖于 ε 的起点，此后每个实数 x 均满足 |E(x)|≤(1/(8π)+ε)√x log x。分母中的 π 是圆周率。这里不要求给出显式起点。",
+    "en": "For real x≥2 let E(x)=π(x)−∫₂ˣ dt/log t, where π(x) counts primes up to x and log is natural. Assume RH for the Riemann zeta function alone. Show that for each ε>0 there is a threshold, possibly depending on ε, beyond which |E(x)|≤(1/(8π)+ε)√x log x for all real x. The π in the coefficient is the circle constant. No explicit threshold is required."
+  },
+  "brief": {
+    "zh": "这是 Schoenfeld 经典条件界的渐近形式。先将普通黎曼猜想转成 ζ 在实部大于一半且避开极点时无零点，接上社区已验证的 ψ 界，核对素数幂求和与常数。再用同台余项比较题中的条件命题，除以 √x log x 后误差为 O(1/log x)，最终小于任给 ε。请在保留普通黎曼猜想前提的情况下证明基线，用于衡量固定改进。已有的 π 拼接题另假设全体狄利克雷 L 函数的零点条件，不能直接拿来代替这一步。",
+    "en": "This asymptotic baseline follows from Schoenfeld. First deduce nonvanishing of ζ to the right of the critical line away from its pole. Use the verified community ψ bound, checking the prime-power sum and coefficient. The comparison task gives a remainder of size O(√x), which after division by √x log x is O(1/log x), eventually below ε. Prove the RH baseline against which fixed improvements are measured. The existing π assembly assumes a zero condition for all Dirichlet L-functions."
+  },
+  "source": "https://doi.org/10.1090/s0025-5718-1976-0457374-x",
+  "program": "foundation",
+  "role": "conditional",
+  "parallel": true,
+  "assumptions": [
+    "Riemann hypothesis for the Riemann zeta function"
+  ],
+  "imports": [
+    "Conjectures.Goldbach.RhSchoenfeldPsi"
+  ],
+  "depends_on": [
+    "L-prime-counting-error-psi-remainder"
+  ]
+}
