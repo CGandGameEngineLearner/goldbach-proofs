@@ -33489,6 +33489,32 @@
       "file": "lean/Conjectures/Goldbach/WideSignedUnconditional.lean",
       "module": "Conjectures.Goldbach.WideSignedUnconditional",
       "route_source": "wide-arc-signed-remainder"
+    },
+    {
+      "id": "L-goldbach-common-prime-square-bilateral",
+      "statement": "by\n    classical\n    exact\n      let reduced := fun q : ℕ => (Finset.range q).filter (fun a => Nat.Coprime a q)\n      let apPrimes := fun d a X : ℕ =>\n        ((Finset.range (X+1)).filter (fun n => Nat.mod n d=Nat.mod a d)).filter Nat.Prime\n      let good := fun (A : Finset ℕ) (T q a c : ℕ) =>\n        ((apPrimes q a (2*T) \\ apPrimes q a T) ×ˢ\n          (apPrimes q c (3*T) \\ apPrimes q c (2*T))).filter\n            (fun b : ℕ × ℕ => ∀ n∈A, ∃ p r : ℕ,\n              p.Prime ∧ r.Prime ∧ p+r+2*(b.1^2+b.2^2)=n)\n      let li := fun y : ℝ => intervalIntegral (fun t : ℝ => (Real.log t)⁻¹) 2 y MeasureTheory.volume\n      let M := fun T q : ℕ =>\n        ((li (2*T:ℕ)-li T)/(q.totient:ℝ)) *\n        ((li (3*T:ℕ)-li (2*T:ℕ))/(q.totient:ℝ))\n      let resonance := fun q a H : ℕ =>\n        (((Finset.Icc 1 H) ×ˢ (Finset.Icc 1 H)).filter\n          (fun p : ℕ × ℕ => p.2 < p.1 ∧ Nat.Coprime p.1 p.2)).biUnion\n            (fun p => (Finset.range q).filter (fun b => Nat.Coprime b q ∧\n              Nat.ModEq (q / Nat.gcd q 2) (a*p.1) (b*p.2)))\n      ∀ k R : ℕ, ∃ B : ℝ, 0≤B ∧ ∃ C : ℝ, 0<C ∧ ∃ T₀ : ℕ,\n        ∀ T ≥ T₀, ∀ A : Finset ℕ,\n          (A.card:ℝ)≤(Real.log (3*(T:ℝ)))^k →\n          (∀ n∈A,(10*T)^2≤n ∧ n≤2*(10*T)^2 ∧ n%2=0) →\n          let L := Real.log (3*(T:ℝ))\n          let Q := ⌊Real.sqrt (3*(T:ℝ))/L^B⌋₊\n          ∃ exception : Finset ℕ, exception ⊆ Finset.Icc 1 Q ∧\n            (exception.card:ℝ)≤C*(Q:ℝ)/L^R ∧\n            ∀ q∈Finset.Icc 1 Q, q∉exception →\n              ∃ badR badC : Finset ℕ, badR ⊆ reduced q ∧ badC ⊆ reduced q ∧\n                (badR.card:ℝ)≤(q.totient:ℝ)/L^R ∧ (badC.card:ℝ)≤(q.totient:ℝ)/L^R ∧\n                (∀ a∈reduced q, ∀ H : ℕ, (resonance q a H).card≤H^2) ∧\n                ∀ a∈reduced q, ∀ c∈reduced q, (a∉badR ∨ c∉badC) →\n                  |((good A T q a c).card:ℝ)-M T q|≤9/L^R*M T q ∧\n                  ∀ H : ℕ, c∉resonance q a H →\n                    0<H → L^(R+2)≤(H:ℝ) → L^(R+3)≤(q:ℝ) → q≤T →\n                    |(((good A T q a c).image (fun b => b.1^2+b.2^2)).card:ℝ)-M T q|≤139/L^R*M T q",
+      "plain_statement": {
+        "zh": "给定非负整数 k,R，存在 B≥0、C>0 和 T₀。对每个整数 T≥T₀，令 L=log(3T)，Q=⌊√(3T)/L^B⌋。对于 [100T²,200T²] 中任意至多 L^k 个偶数的有限集合 A，设 G(q,a,c) 计数有序素数对 T<r≤2T、2T<s≤3T、r≡a、s≡c (mod q)，且对每个 n∈A 存在素数 p_n,u_n 满足 n=p_n+u_n+2(r²+s²)。记 li(y)=∫₂ʸ dt/log t，M(q)=[li(2T)−li(T)][li(3T)−li(2T)]/φ(q)²。证明除至多 CQ/L^R 个模数 q∈[1,Q] 外，存在两组各不超过 φ(q)/L^R 个的坏互素剩余类 U,V，使每对互素剩余类 (a,c)（0≤a,c<q）只要 a∉U 或 c∉V，就有 |G(q,a,c)−M(q)|≤9M(q)/L^R。进一步，对任意固定的互素剩余类 a 及任意整数 H≥0，满足存在互素整数 1≤v<u≤H 且 ua≡vc (mod q/gcd(q,2)) 的互素类 c 至多 H² 个。若 H>0、H≥L^(R+2)、L^(R+3)≤q≤T，并且 c 不属于上述共振类，则实际不同的 r²+s² 值的个数与 M(q) 的误差至多 139M(q)/L^R。该命题无 GRH 前提。",
+        "en": "For every nonnegative integer k,R, there exist B≥0, C>0 and T₀. For integer T≥T₀ put L=log(3T), Q=floor(sqrt(3T)/L^B), and let A be any finite set of at most L^k even integers in [100T²,200T²]. Let G(q,a,c) count ordered prime pairs T<r≤2T, 2T<s≤3T with r≡a and s≡c modulo q such that for every n∈A there are primes p_n,u_n with n=p_n+u_n+2(r²+s²). Put li(y)=integral from 2 to y of 1/log t and M(q)=[li(2T)−li(T)][li(3T)−li(2T)]/φ(q)². Prove that except for at most CQ/L^R moduli q in [1,Q], there are sets U,V of reduced residue representatives each of size at most φ(q)/L^R, so that |G(q,a,c)−M(q)|≤9M(q)/L^R holds for all reduced representatives a,c with a∉U or c∉V. For each fixed reduced representative a and every nonnegative integer H, at most H² reduced classes c are resonant: there exist coprime 1≤v<u≤H with ua≡vc mod q/gcd(q,2). For positive H≥L^(R+2) and L^(R+3)≤q≤T, if c is nonresonant and the same a∉U or c∉V condition holds, the count of distinct values r²+s² differs from M(q) by at most 139M(q)/L^R. No GRH hypothesis."
+      },
+      "brief": {
+        "zh": "与无限制的 Goldbach 例外集界及 Bombieri–Vinogradov 的单素数分布不同，要求同一双素数平方移位适用于整组目标。模数例外之外，失败的剩余类对须包含于两个稀疏集合的直积；不同移位的计数须明确排除低斜率共振。结论不保证原偶数直接有两个素数表示。",
+        "en": "Unlike the unrestricted Goldbach exceptional-set bound and single-prime Bombieri–Vinogradov, require one pair of prime-square shifts for the whole target family. Outside the exceptional moduli, failed class pairs must lie in the product of two sparse sets. Distinct shift counting explicitly excludes short-slope resonances. This does not establish binary Goldbach for the original targets."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Conjectures/EmberEdisonNumberTheory/LixiangGoldbachExceptionalSet.lean",
+      "track": "exceptions",
+      "program": "correlation",
+      "role": "lemma",
+      "parallel": true,
+      "imports": [
+        "Conjectures.EmberEdisonNumberTheory.LixiangGoldbachExceptionalSet",
+        "Conjectures.EmberEdisonNumberTheory.LixiangBombieriVinogradov"
+      ],
+      "depends_on": [],
+      "assumptions": [],
+      "module": "Conjectures.Goldbach.CommonPrimeSquareBilateral",
+      "file": "lean/Conjectures/Goldbach/CommonPrimeSquareBilateral.lean",
+      "route_source": "exceptions"
     }
   ],
   "tracks": [
