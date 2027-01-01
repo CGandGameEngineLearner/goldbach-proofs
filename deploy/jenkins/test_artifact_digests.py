@@ -38,17 +38,16 @@ class ArtifactDigestsTests(unittest.TestCase):
         self.assertEqual(key, hashlib.sha256(expected).hexdigest())
         self.assertEqual(json.loads((self.project / ad.MANIFEST_REF).read_bytes())["modules_manifest_sha256"], key)
 
-    def test_catalogue_and_proof_publications_share_the_manifest_and_keys(self):
+    def test_proof_publications_share_the_manifest_and_keys(self):
         old = self.project.parent
         key = ad.publish_manifest(self.project, self.cache)
         expected = ad.module_digests(self.project, self.names)
         with patch.object(ad, "file_digest", side_effect=AssertionError("unexpected .olean read")):
-            for kind in ("proof_only", "catalogue_only"):
-                with snapshot_for(self.root, old, kind, **{kind: True}):
-                    pass
-                old = (self.root / "current").resolve()
-                self.assertTrue((old / "lean" / ad.MANIFEST_REF).samefile(self.project / ad.MANIFEST_REF))
-                self.assertEqual(ad.module_digests(old / "lean", self.names, self.cache), expected)
+            with snapshot_for(self.root, old, "proof_only", proof_only=True):
+                pass
+            old = (self.root / "current").resolve()
+            self.assertTrue((old / "lean" / ad.MANIFEST_REF).samefile(self.project / ad.MANIFEST_REF))
+            self.assertEqual(ad.module_digests(old / "lean", self.names, self.cache), expected)
             self.assertEqual(ad.publish_manifest(old / "lean", self.cache, reuse_hardlinks=True), key)
         # An independently restored base gets the same content ID after indexing on this filesystem.
         restored = self.root / "restored"

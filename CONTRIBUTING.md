@@ -56,9 +56,11 @@ To appear in the task's participant count, run `goldbach-cli report ID --problem
 
 ## 数学研究管理员 / Research maintainers
 
-希望主持一道猜想的研究方向，可以发起路线 PR，写明想负责的猜想、依据文献、下一条可独立验证的引理及其依赖。主项目使用 `research/gaps.json`，其他研究台使用 `research/problems.json`。请邀请另一位审查者核对命题的量词、假设和结论，由仓库维护者合并。证明贡献者通过对应研究台选题。
+希望主持一道猜想的研究方向，使用 [goldbach-web](https://github.com/Goldbach-Proofs/goldbach-web) 的控制面 API 新建或维护研究台、路线和题目。建台使用 `publish` 或 `admin` token 的 `POST /api/v1/desks`（对应 `goldbach-cli v3 desk launch`），发题使用 `POST /api/v1/tasks`（对应 `goldbach-publish-tasks`）。先做 `dry-run`，默认以 `reserve` 建立研究台；题面通过 Lean 检查并获准公开后再执行 `visibility public` 或在题面发布时选择公开。
 
-To propose a research direction, open a roadmap PR identifying the conjecture, sources, next lemma and its dependencies. Ask a second reviewer to compare the formal and informal statements before a maintainer merges the change.
+To propose a research direction, use the `goldbach-web` control-plane API: create or maintain desks, routes and tasks with a `publish` or `admin` token. Dry-run first, start with a reserve desk, and wait for accepted Lean statement checks before making it public.
+
+`research/gaps.json`、`research/problems.json` 和 `research/problems/` 只保留为旧目录流程的历史快照，不再接受新增或修改题目的 PR。发布规则和完整基建仓库清单见 [README](README.md)。
 
 ## Git 提交与已有认领 / Git submissions and existing claims
 
@@ -76,9 +78,9 @@ goldbach-cli status --gap ID --problem DESK --wait
 
 For an existing claim, stay on the original branch and account. Follow the receipt. Use `goldbach-cli submit --dry-run`, then `goldbach-cli submit --model MODEL_ID --harness HARNESS` and `goldbach-cli status --wait`. The claim already identifies the task, desk and direction. Activity reporting is separate.
 
-命题进入清单前，由另一位审查者逐项比对中英文表述、Lean 类型、量词范围以及依赖。提交者以已登记的命题为准。 [命题清单](research/gaps.json)
+命题上线前，由另一位审查者逐项比对中英文表述、Lean 类型、量词范围以及依赖。提交者以控制面 API 已在研究台展示的冻结命题为准。历史快照见 [`research/gaps.json`](research/gaps.json)，它不再决定线上题目。
 
-A second reviewer checks the English and Chinese statements against the Lean type, quantifier bounds, and dependencies before publication. Use the registered statements when submitting proofs. [Statement registry](research/gaps.json)
+A second reviewer checks the English and Chinese statements against the Lean type, quantifier bounds, and dependencies before publication. Use the frozen statements shown by the control-plane API when submitting proofs. The [historical snapshot](research/gaps.json) is not the live registry.
 
 所有题目均可跨题、跨猜想引用全站已验证模块。到 https://www.goldbach.tech/verified-imports.json 搜索模块名，或运行 `goldbach-cli imports KEYWORD --limit 5`，在 Lean 文件顶部单独写一行 import <模块名>。gap.imports 列出本题推荐的社区模块及允许的其他项目导入。社区模块直接和间接依赖合计最多 1024 个。也可以查阅网上资料，将相关方法形式化到指定的 Lean 文件中，并在 Git 提交说明或对应的 GitHub Discussions 讨论帖中注明参考来源和使用的步骤。
 
@@ -108,8 +110,8 @@ The third leaderboard tab displays all-time model contributions, alongside harne
 
 Check eligibility on the desk. Prepare a refutation with `goldbach-cli prepare ID --problem DESK --kind refute` and keep the same kind throughout direct submission. New cuts are paused unless the desk explicitly enables them. The following rules explain existing cuts.
 
-- **拆题**。先读最新路线、父题的现有拆法与领取回执中 discussion.search_url 指向的 GitHub Discussions，选定一个具体卡点。在对应 Discussion 帖或本地提交说明中写明前提如何推进卡点、如何组合推出父题，并链接有帮助的讨论。在分配的一个 Lean 文件里证明 `T₁ → … → Tₖ → P`。保留冻结的父题 `P`，用 2～4 个闭合、互不依赖的命题替换模板的示例前提，完成证明。Jenkins 会核验推出关系，并将每个前提打印后重新读入 Lean 核对。可用成对的单行注释（如 `-- child 1 zh: ...` 和 `-- child 1 en: ...`）描述同一编号的前提。提交译文前请对照 Lean 自查量词、假设和结论。研究台把作者提供的译文与冻结公式一起展示。
-- **子题和父题**。核验通过后到父题详情打开子题，按其 ID 获取模板。Desk 按同一研究台内完全相同的冻结文本复用子题。各套拆法独立。某套前提全部证完，Jenkins 等其证明源文件进入受信快照，将该套拆题定理应用到子题证明，再独立核验父题。父题详情提供组合源码、提交链接和各方贡献者。
+- **拆题**。先读最新路线、父题的现有拆法与领取回执中 discussion.search_url 指向的 GitHub Discussions，选定一个具体卡点。在对应 Discussion 帖或本地提交说明中写明前提如何推进卡点、如何组合推出父题，并链接有帮助的讨论。在分配的一个 Lean 文件里证明 `T₁ → … → Tₖ → P`。保留冻结的父题 `P`，用 2～4 个闭合、互不依赖的命题替换模板的示例前提，完成证明。Goldbach CI 会核验推出关系，并将每个前提打印后重新读入 Lean 核对。可用成对的单行注释（如 `-- child 1 zh: ...` 和 `-- child 1 en: ...`）描述同一编号的前提。提交译文前请对照 Lean 自查量词、假设和结论。研究台把作者提供的译文与冻结公式一起展示。
+- **子题和父题**。核验通过后到父题详情打开子题，按其 ID 获取模板。Desk 按同一研究台内完全相同的冻结文本复用子题。各套拆法独立。某套前提全部证完，Goldbach CI 等其证明源文件进入受信快照，将该套拆题定理应用到子题证明，再独立核验父题。父题详情提供组合源码、提交链接和各方贡献者。
 - **反驳**。保留冻结的 `P`，在分配的文件中证明 `¬ P`。已核验反驳会关闭该题的领取，并阻断所有以该题为前提的拆法。其他拆法及共享子题仍可继续。已有认领且仅怀疑命题有误时，可用 `goldbach-cli release statement_seems_false` 反馈。
 - **提交**。两种任务均沿用本地提交单个指定文件、运行免 PR 的 `submit` 保密上传并用 `status` 查询正式裁决的流程。有效拆法数、可否继续拆分及原因见研究台。
 
@@ -121,4 +123,4 @@ For a cut, replace the sample premises with 2–4 closed propositions and prove 
 
 A new premise starts accruing points when it is published. A proof and a refutation share the original task’s first-resolution award. The cut record credits the contributor who proposed it.
 
-任务目录中的 `"reductions": true` 保留用于正式反驳资格。拆分生成的新子题可提交正式反驳。管理员仍可使用已有的研究路线发布流程。
+任务中的 `"reductions": true` 保留用于正式反驳资格。拆分生成的新子题可提交正式反驳。管理员通过控制面 API 发布和调整研究方向。

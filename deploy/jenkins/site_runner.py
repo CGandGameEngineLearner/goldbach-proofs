@@ -1,4 +1,4 @@
-"""Run a fixed-repository website, catalogue, GRH or proof check per Unix socket request."""
+"""Run a fixed-repository website, GRH or proof check per Unix socket request."""
 
 import json
 import logging
@@ -332,7 +332,7 @@ class Handler(socketserver.StreamRequestHandler):
             pr_number, head = int(proof[1]), proof[2].decode()
             run_with_keepalive(self.wfile, bool(proof[3]), lambda: check_proof(pr_number, head))
             return
-        request = re.fullmatch(rb"(catalogue |grh )?([a-f0-9]{40})\n", line)
+        request = re.fullmatch(rb"(grh )?([a-f0-9]{40})\n", line)
         if request is None:
             self.wfile.write(b"2\n")
             return
@@ -352,8 +352,6 @@ class Handler(socketserver.StreamRequestHandler):
                 ], check=True, timeout=600)
                 if request[1] == b"grh ":
                     command = [ROOT / "controller/run-grh-revision.sh", stage / "source.tar"]
-                elif request[1]:
-                    command = [ROOT / "controller/run-catalogue-revision.sh", stage / "source.tar"]
                 else:
                     command = [ROOT / "replay-site.sh", stage]
                 if request[1] == b"grh ":

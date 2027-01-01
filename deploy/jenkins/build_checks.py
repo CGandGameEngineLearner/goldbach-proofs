@@ -1,4 +1,4 @@
-"""Translate completed advisory, website, catalogue, GRH and formal proof results into durable GitHub checks."""
+"""Translate completed advisory, website, GRH and formal proof results into durable GitHub checks."""
 
 import argparse
 import re
@@ -30,7 +30,7 @@ def refusal_summary(reason):
 def enqueue_build_checks(jobs, outbox, *, staging=False, first_job_id=1):
     rows = jobs.execute("""SELECT j.kind,j.sha,j.pr,d.jenkins_job,d.build_number,d.result
                           FROM ci_jobs j JOIN jenkins_dispatches d ON d.job_id=j.id
-                          WHERE j.id>=? AND j.kind IN ('advisory','site','catalogue','grh')
+                          WHERE j.id>=? AND j.kind IN ('advisory','site','grh')
                             AND d.result IS NOT NULL""", (first_job_id,))
     for kind, sha, pr, job, number, result in rows:
         if result not in CONCLUSIONS:

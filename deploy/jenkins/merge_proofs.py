@@ -18,7 +18,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import urlopen
 
 from desk_verdict import report_published, signed_request
 from event_jobs import intake_time
@@ -34,9 +33,6 @@ from verdict_manifest import GRH_MODULE, GRH_SRC, MODULE, PROOF_MODULE, cut_goal
 CONTENTS_WRITE = {"contents": "write", "pull_requests": "read", "checks": "write"}
 TRUST_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml", "CheckLemma.lean")
 BATCH = 16
-CATALOGUES = ("research/gaps.json", "research/problems.json")
-CATALOGUE_MIRROR = ".catalogue.git"
-DESK_HEALTH = "https://www.movan.tech/goldbach/health"
 ROOT = Path("/opt/goldbach-ci")
 GENERATED_MODULE = re.compile(r"Conjectures\.Cuts\.(Task|Cut|Refute)[0-9a-f]{24}")
 
@@ -488,18 +484,16 @@ def merge(app, number, head, record, base, *, dry_run=False, view=None, prepared
 
 
 @contextmanager
-def snapshot_for(store, base, revision, *, proof_only=False, catalogue_only=False):
+def snapshot_for(store, base, revision, *, proof_only=False):
     with tempfile.TemporaryDirectory(prefix="stage-", dir=store) as folder:
         snapshot = Path(folder) / "base"
         subprocess.run(["cp", "-al", base, snapshot], check=True, timeout=90)
         yield snapshot
         target = store / f"{revision}-{Path(folder).name}"
-        if proof_only or catalogue_only:
+        if proof_only:
             try:
                 inherit_proof_generation(base, snapshot, target)
             except OSError as exc:
-                if catalogue_only:
-                    raise  # Retry on the next poll with the old catalogue still active.
                 logging.warning("New snapshot will start with a cold kernel cache: %s", exc)
         link = Path(folder) / "current"
         link.symlink_to(target)
@@ -577,69 +571,6 @@ class ProofSnapshot:
             marker = snapshot / "PROOF_MERGE_REVISION"
             marker.unlink(missing_ok=True)
             marker.write_text(self.revision + "\n", encoding="ascii")
-
-
-def catalogue_sources(store, revision):
-    """Read the pinned Lean inputs and catalogue files of a revision from a blobless git mirror.
-
-    The repository archive carries the Migrated snapshot and costs about a gigabyte per
-    revision, which regularly exceeds the time limit on the relay. A blobless mirror fetches
-    the commit and then only the blobs this check reads.
-    """
-    mirror = store / CATALOGUE_MIRROR
-    if not (mirror / "HEAD").exists():
-        subprocess.run(["git", "init", "--quiet", "--bare", str(mirror)], check=True, timeout=60)
-        for key, value in (("remote.origin.url", ProofGit.url),
-                           ("remote.origin.promisor", "true"),
-                           ("remote.origin.partialclonefilter", "blob:none")):
-            subprocess.run(["git", "-C", str(mirror), "config", key, value], check=True, timeout=60)
-    if subprocess.run(["git", "-C", str(mirror), "cat-file", "-e", f"{revision}^{{commit}}"],
-                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30).returncode != 0:
-        subprocess.run(["git", "-C", str(mirror), "fetch", "--quiet", "--no-tags", "--depth=1",
-                        "--filter=blob:none", "origin", revision], check=True, timeout=600)
-    subprocess.run(["git", "-C", str(mirror), "update-ref", "refs/catalogue/last", revision],
-                   check=True, timeout=30)
-    sources = {}
-    for path in ["lean/" + name for name in TRUST_FILES] + list(CATALOGUES):
-        result = subprocess.run(["git", "-C", str(mirror), "cat-file", "blob", f"{revision}:{path}"],
-                                check=True, capture_output=True, timeout=600)
-        sources[path] = result.stdout
-    return sources
-
-
-def sync_published_catalogue(app, store):
-    with urlopen(DESK_HEALTH, timeout=10) as response:
-        health = json.loads(response.read(4096))
-    revision = health["catalogue_revision"]
-    if health["status"] != "ok" or not SHA.fullmatch(revision or ""):
-        raise ValueError("The task desk did not report a healthy catalogue revision")
-    base = (store / "current").resolve(strict=True)
-    marker = base / "CATALOGUE_REVISION"
-    if marker.is_file() and marker.read_text().strip() == revision:
-        return
-    comparison = app.request("GET", f"{REPO}/compare/{revision}...main?per_page=1")
-    if comparison["merge_base_commit"]["sha"] != revision:
-        raise ValueError("The published catalogue is outside main history")
-    checks = app.request("GET", f"{REPO}/commits/{revision}/check-runs?check_name=Goldbach+CI+%2F+catalogue+release")
-    if not any(check["name"] == "Goldbach CI / catalogue release"
-               and check["head_sha"] == revision and check["conclusion"] == "success"
-               and check["app"]["id"] == APP_ID for check in checks["check_runs"]):
-        raise ValueError("The published catalogue has no successful release check for its exact commit")
-    sources = catalogue_sources(store, revision)
-    with snapshot_for(store, base, revision, catalogue_only=True) as snapshot:
-        for name in TRUST_FILES:
-            if sources["lean/" + name] != (base / "lean" / name).read_bytes():
-                raise ValueError(f"The published catalogue requires a new Lean baseline: {name}")
-        for name in CATALOGUES:
-            document = sources[name][:20 * 1024 * 1024]
-            json.loads(document)
-            destination = snapshot / name
-            destination.unlink()
-            destination.write_bytes(document)
-        marker = snapshot / "CATALOGUE_REVISION"
-        marker.unlink(missing_ok=True)
-        marker.write_text(revision + "\n", encoding="ascii")
-    logging.info("Published Jenkins catalogue from %s", revision)
 
 
 def eligible(db, first_job_id, limit=BATCH):
@@ -889,11 +820,6 @@ def run_batch(args):
     desk_secret = Path(desk_secret_file).read_bytes().strip() if desk_secret_file else None
     with closing(sqlite3.connect(args.database.resolve().as_uri() + "?mode=rw", uri=True, timeout=15)) as db:
         store = args.store.resolve(strict=True)
-        if not args.dry_run:
-            try:
-                sync_published_catalogue(app, store)
-            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
-                logging.warning("Catalogue sync deferred: %s", error)
         try:
             drain(
                 db, app, store, args.first_job_id, dry_run=args.dry_run,
@@ -902,21 +828,8 @@ def run_batch(args):
         finally:
             if not args.dry_run:
                 prune_snapshots(store)
-        if not args.dry_run:
-            from register_proof_imports import open_import_pr, pending_imports
-            try:
-                if pending_imports((store / "current").resolve(strict=True)):
-                    if installation["permissions"].get("pull_requests") != "write":
-                        logging.warning("Automatic import registration requires GitHub App Pull requests write")
-                    else:
-                        registrar = GitHubApp(args.private_key, permissions={
-                            "contents": "write", "pull_requests": "write"
-                        }, request_interval=0.35)
-                        open_import_pr(registrar, store, ROOT, REPO, revision_tree, git_blob)
-            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
-                logging.warning("Automatic import registration deferred: %s", error)
-            if args.schedule_dir:
-                return bool(eligible(db, args.first_job_id, limit=1))
+        if not args.dry_run and args.schedule_dir:
+            return bool(eligible(db, args.first_job_id, limit=1))
 
 
 def main():

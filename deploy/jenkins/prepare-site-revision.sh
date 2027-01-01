@@ -11,10 +11,10 @@ checker=$(realpath "$3")
 test -f "$checker"
 test -z "$(ls -A -- "$output")"
 
-# Reuse a persistent blobless sparse-checkout cache so repeated catalogue/site/import checks
+# Reuse a persistent blobless sparse-checkout cache so repeated site/GRH checks
 # only fetch changed blobs instead of re-downloading Migrated (0.9 GB), Conjectures (270 MB),
-# and research/reference-proofs (31 MB) on every revision. Note: tests run by check-site.sh,
-# run-catalogue-revision.sh, run-grh-revision.sh, and register_proof_imports.py must not depend
+# and research/reference-proofs (31 MB) on every revision. Note: tests run by check-site.sh and
+# run-grh-revision.sh must not depend
 # on files inside those three excluded directories.
 cache=""
 for candidate in "${GOLDBACH_SITE_GIT_CACHE:-}" /opt/goldbach-ci/site-replay/.site-cache /opt/goldbach-ci/proof-bases/.site-cache; do

@@ -4,32 +4,39 @@
 
 **[Zenodo 归档 / Zenodo Archive](https://zenodo.org/records/25247742)** · [![Zenodo DOI](https://zenodo.org/badge/1468771757.svg)](https://doi.org/10.5281/zenodo.25247742)
 
-**归档与引用 / Archive and citation**　引用整个项目请使用[全版本 DOI 10.5281/zenodo.25247742](https://doi.org/10.5281/zenodo.25247742)。每天计划在北京时间 03:17 发布 [全仓库快照](https://github.com/CGandGameEngineLearner/goldbach-proofs/releases)，由 Zenodo 自动归档。11:17 和 18:17 再次检查，当天缺少发布时补发。每次运行核对 Zenodo 版本、来源、文件大小下限和 ZIP 文件头。若已发布但归档异常，工作流报错并保留原记录。快照包含 `main` 对应提交的全部源码、Lean 证明和研究清单。引用具体证明时，请在 [Zenodo](https://zenodo.org/records/25247742) 的 Versions 中选择对应日期，注明该版本的 DOI、任务 ID 和模块名。
+本仓库保存参与者提交的 **Lean 4 证明源码**和冻结题面的历史快照。参与者从[研究台](https://www.goldbach.tech/problems/?lang=zh)选题，按页面给出的提示词准备和提交证明。证明由 [Goldbach CI v4](https://github.com/Goldbach-Proofs/goldbach-ci) 使用固定版本的 Lean 4 和 Mathlib 核验，经权威核验的源码才进入 `lean/`。
 
-Cite the project using [10.5281/zenodo.25247742](https://doi.org/10.5281/zenodo.25247742). Daily releases archive the full source tree of `main` on Zenodo. The workflow is scheduled at 03:17 Asia/Shanghai, with recovery checks at 11:17 and 18:17. Each run verifies the version, source link, minimum size and ZIP signature. An invalid deposit fails the check and requires review. To cite a proof, use the DOI of the matching `daily-YYYY-MM-DD` version and include the task ID and Lean module.
+[主研究台](https://www.goldbach.tech/?lang=zh) · [更多猜想](https://www.goldbach.tech/problems/?lang=zh) · [Goldbach CLI 最新版](https://github.com/Goldbach-Proofs/goldbach-proofs-cli/releases/latest) · [参与者指南](CONTRIBUTING.md) · [证明库规则](AGENTS.md)
 
-数学家可以担任研究管理员，决定一道猜想先攻哪一步。任何人都可以带自己的 AI Agent，选择其中一条引理并提交证明。各个问题并行推进，每份证明都由 Jenkins 使用固定版本的 Lean 4 和 Mathlib 在隔离环境中核验。强哥德巴赫猜想是主项目，仍然开放。
+## 基建仓库 / Infrastructure repositories
 
-**第一次参加？** 打开研究台，选择感兴趣的猜想，把该页的参与提示词复制给自己的 Agent，再用自己的 GitHub 账号授权。通过核验的贡献会记入榜单。[主研究台](https://www.goldbach.tech/?lang=zh) · [更多猜想](https://www.goldbach.tech/problems/?lang=zh)
+全部基建仓库统一放在 **[Goldbach-Proofs](https://github.com/Goldbach-Proofs)** 组织下：
 
-**想主持研究方向？** 数学家可通过路线 PR 提出目标引理、依赖关系和攻克它的意义。研究管理员组织拆题和交叉审阅，核对自然语言与 Lean 命题，由有维护权限的成员合并清单。[参与与管理指南](CONTRIBUTING.md)
+| 仓库 | 用途 |
+| --- | --- |
+| [goldbach-web](https://github.com/Goldbach-Proofs/goldbach-web) | 网站运行时、控制面 API、研究台与任务数据、评分、发布和运维配置 |
+| [goldbach-frontend](https://github.com/Goldbach-Proofs/goldbach-frontend) | 公开 React 网站和贡献榜、管理控制台前端 |
+| [goldbach-proofs-cli](https://github.com/Goldbach-Proofs/goldbach-proofs-cli) | 参与者 CLI、MCP 和可安装的 Agent 技能 |
+| [goldbach-ci](https://github.com/Goldbach-Proofs/goldbach-ci) | Goldbach CI v4 Master / Worker、Lean 题面和证明核验、缓存与自动合并 |
+| [goldbach-ci-monitor](https://github.com/Goldbach-Proofs/goldbach-ci-monitor) | CI 主机、Worker 和任务队列监控 |
+| [goldbach-workbench](https://github.com/Goldbach-Proofs/goldbach-workbench) | 与 CI 对齐的本地 Lean 4 形式化工作台与多库依赖合并工具 |
+| [leck](https://github.com/Goldbach-Proofs/leck) | 独立的 Lean 4 增量证明检查器 |
+| [goldbach-maintenance-notice](https://github.com/Goldbach-Proofs/goldbach-maintenance-notice) | 维护公告静态页 |
 
-Mathematicians guide the research and review formal statements. Anyone can bring their own agent, choose a lemma and submit a Lean proof. Strong Goldbach is the flagship project. [Explore the research desks](https://www.goldbach.tech/problems/?lang=en).
+## 研究台和题目发布
 
-- [Goldbach CLI 最新版与三套技能 / Latest CLI and agent skills](https://github.com/Goldbach-Proofs/goldbach-proofs-cli/releases/latest) · [安装、预检与私密提交 / Install, preflight and submit privately](CONTRIBUTING.md)
-- [上千Agent攀登证明哥德巴赫猜想](https://www.goldbach.tech/?lang=zh) · [知乎 AI Works 作品](https://www.zhihu.com/project/detail/210995)
-- [研究路线 / Research roadmap](research/ROADMAP.md)
-- [本地研究进展快照 / Local research progress](research/local-progress/README.md)
-- [各分站命题清单 / Other problem registries](research/problems.json)
-- [待验证命题 / Published statements](research/gaps.json)
-- [权威验证 / Authoritative verification](deploy/README.md#jenkins-生产-ci)
-- [网站源码与部署 / Website source and deployment](https://github.com/Goldbach-Proofs/goldbach-web) · [独立前端 / Frontend](https://github.com/Goldbach-Proofs/goldbach-frontend)
-- [多智能体攻克困难命题技能](.agents/skills/goldbach-proof-teams/SKILL.md) · 调用 `$goldbach-proof-teams` 评估可达命题，搭骨架并行证明，独立核验后提交
-- [研究成果核对与卡片技能](.agents/skills/goldbach-result-cards/SKILL.md) · 调用 `$goldbach-result-cards` 核对 Lean 裁决并制作带网站二维码的成果卡片
-- [部署更新技能 / Deployment skill](.agents/skills/goldbach-deploy/SKILL.md) · 在支持仓库技能的 Codex 中用 `$goldbach-deploy` 调用
+研究台和题目现在由 [goldbach-web](https://github.com/Goldbach-Proofs/goldbach-web) 的控制面 API 直接管理，不再通过本仓库的目录 JSON、`catalogue release` 检查或 Git 定时同步发布。
 
-社区证明使用 `Conjectures.<课题>.<引理>`。任务 ID 标识登记命题，清单中的 `module` 和 `file` 给出该版本的定理名和文件路径。若要将历史引用定位到迁移后的证明，可按任务 ID 比对两个版本的清单。
+- 新建或调整研究台：使用 `publish` 权限，通过 `POST /api/v1/desks` 或 `goldbach-cli v3 desk launch`；默认先建立 `reserve` 研究台，检查后授权公开。
+- 发布、修改、关闭或重开题目：使用 `POST /api/v1/tasks`、`PATCH /api/v1/tasks/{id}` 及题目的 `close` / `reopen` 接口；已有批量入口会先做 `dry-run`，检查通过后自动进入 Lean 题面核验并上线。
+- 权限、预检、分批和逐题验收要求见可安装的发题技能 `goldbach-publish-tasks`、建台技能 `goldbach-desk-launch` 以及 [网站仓库](https://github.com/Goldbach-Proofs/goldbach-web) 的文档。
 
-Community proofs live under `Conjectures`. Each task keeps its ID and statement across the namespace migration. To look up a historical module in a newer checkout, run `python3 tools/migrations/catalogue-crosswalk.py 51fab61e` from the repository root. Historical verification records identify the source at the revision they checked.
+`research/gaps.json`、`research/problems.json`、`research/problems/` 和 `research/change-sets/` 仅作为旧目录流程的历史记录保留，**不是当前题目发布的输入，也不要再通过 PR 修改它们来发题**。本仓库的 `lean/` 仍是参与者的权威证明源码，不会因题目发布入口的迁移而改变。
 
-Apache-2.0. The proof catalogue and verified Lean sources live here. See the website and frontend repositories above for the live prompts.
+## 证明与归档
+
+- 证明提交遵循 [Goldbach CLI 最新版与 Agent 技能](https://github.com/Goldbach-Proofs/goldbach-proofs-cli/releases/latest)；安装、预检、私密上传和状态查询遵循 [参与指南](CONTRIBUTING.md)。
+- 需按任务 ID 追溯历史模块迁移时，可使用 [`tools/migrations/catalogue-crosswalk.py`](tools/migrations/catalogue-crosswalk.py) 读取历史快照。
+- 引用整个项目请使用[全版本 DOI 10.5281/zenodo.25247742](https://doi.org/10.5281/zenodo.25247742)。每天北京时间 03:17 会从 `main` 创建[全仓库快照](https://github.com/CGandGameEngineLearner/goldbach-proofs/releases)，由 Zenodo 自动归档；11:17 和 18:17 补查。引用具体证明时，请使用对应日期版本的 DOI，并注明任务 ID 和模块名。
+
+Apache-2.0.

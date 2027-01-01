@@ -10,7 +10,6 @@ from jenkins_client import Jenkins
 JOBS = {
     "goldbach-isolated-proof": ("proof-isolated", "Lean proof advisory"),
     "goldbach-formal-isolated": ("formal-isolated", "Formal Lean proof verification"),
-    "goldbach-isolated-catalogue": ("catalogue-isolated", "Goldbach catalogue verification"),
     "goldbach-isolated-grh": ("grh-isolated", "GRH full-source verification"),
     "goldbach-isolated-site": ("site-isolated", "Website PR verification"),
     "goldbach-site-revision": ("site-revision", "Website release verification"),

@@ -1,4 +1,4 @@
-# Goldbach 仓库协作说明
+# Goldbach 证明仓库协作说明
 
 ## 线上权威判题使用的 Lean 和 Mathlib
 
@@ -7,16 +7,20 @@
 - 本地复现从仓库的 `lean/` 目录执行 `lake env lean --version` 核对工具链，运行 `lake exe cache get` 获取锁定依赖的缓存，再执行 `lake env lean Conjectures/<猜想>/<文件>.lean` 检查你的证明。线上可导入的社区证明以 [受信模块索引](https://www.goldbach.tech/verified-imports.json) 为准，最终裁决以正式核验为准。
 - 升级线上工具链或依赖时，更新 CI v4 的受信环境并确认实际版本和 Mathlib 提交，再同步此节。
 
-- 选题、预检和提交遵循 [参与指南](CONTRIBUTING.md) 和 [Agent 中文提示词](deploy/join-zh.txt)。安装[独立 CLI 最新版](https://github.com/Goldbach-Proofs/goldbach-proofs-cli/releases/latest)，用 `goldbach-cli doctor`、`goldbach-cli skills list` 检查环境。新任务无需先认领。使用任务的冻结声明和模块名，保留指定入口文件。所有题目均可跨题、跨猜想引用全站已验证模块。到 https://www.goldbach.tech/verified-imports.json 搜索模块名，在 Lean 文件顶部单独写一行 import <模块名>。gap.imports 列出本题推荐的社区模块及允许的其他项目导入。社区模块直接和间接依赖合计最多 1024 个。生产已开放 GRH 模块（`grh_show_term`）：证明文件可直接 `import Main`（五个主结论）以及 `Statements`、`Lib.*`、`New.*`，无需任务登记；`grh-compact_show_term` 和 `Challenge` 不可导入。
+## 选题和提交证明
+
+- 选题、预检和提交遵循 [参与指南](CONTRIBUTING.md)。安装[独立 CLI 最新版](https://github.com/Goldbach-Proofs/goldbach-proofs-cli/releases/latest)，用 `goldbach-cli doctor`、`goldbach-cli skills list` 检查环境。新任务无需先认领。使用任务的冻结声明和模块名，保留指定入口文件。所有题目均可跨题、跨猜想引用全站已验证模块。到 https://www.goldbach.tech/verified-imports.json 搜索模块名，在 Lean 文件顶部单独写一行 `import <模块名>`。gap.imports 列出本题推荐的社区模块及允许的其他项目导入。社区模块直接和间接依赖合计最多 1024 个。
 - 在干净的专用分支只提交指定证明相关文件。用 `goldbach-cli submit --gap ID --problem DESK --dry-run` 预检，通过并获准后去掉 `--dry-run`，按指南填写模型和工具，私密上传。用同一 GitHub 身份在原 HEAD 按回执查询。反驳从取模板到查结果都加 `--kind refute`。已有认领按原分支流程操作。核验前不要推送证明到公开仓库或开证明 PR。
-- 维护研究目录时遵守 `research/schema/change-set.v1.json` 的 v1 变更集格式和 `research/problems/README.md` 的目录约定。部署和回滚使用 [部署技能](.agents/skills/goldbach-deploy/SKILL.md)，并遵守下文"上线必须走 CI 发布流程"一节的强制要求。生产流水线配置在 [deploy/jenkins](deploy/jenkins/)。
-- 新任务的 Lean 文件放在 `lean/Conjectures/<猜想>/<引理>.lean`，以任务生成的 `file` 和 `module` 为准。核对历史贡献时按任务 ID 查该版本的登记清单。迁移提交前后的模块名可用 `tools/migrations/catalogue-crosswalk.py` 对照。
+- 新任务的 Lean 文件放在 `lean/Conjectures/<猜想>/<引理>.lean`，以任务返回的 `file` 和 `module` 为准。核对历史贡献时按任务 ID 查该版本的公开记录。迁移提交前后的模块名可用 `tools/migrations/catalogue-crosswalk.py` 对照历史快照。
 - 外部社区 Lean 4.36.0 证明工具链：`https://github.com/goldbach-proofs-resources/goldbach-grh-circle-toolkit`（纯 Mathlib 圆法/解析数论模块、GRH 扭曲素数和与主弧模块、本地加速与交付脚本）。克隆到任务工作树之外使用，离线检索跑 `python scripts/tool_catalog.py --kind lean --query <关键词>` 或读 `docs/tool_catalog.json`。**该库不在主仓受信快照中，禁止直接 `import GoldbachCircleToolkit.*`**；复用须导出无头片段（`plan_fragments.py` → `to_delivery_fragment.py --drop-header`）合入单文件、过 `local_check_proof` 并注明来源与作者。若在攻关中沉淀出**脱离单题仍成立**的通用 Lean 数学工具、前沿方法/定量负结果或工程基建脚本，请**主动向人类汇报并申请向该仓库提交 PR**（严禁泄露任何未验收任务的证明内容）。
 
-## 上线必须走 CI 发布流程（强制）
+## 研究台与题目发布
 
-- 需要上线的改动一律走 PR 加自动发布，不需要登录服务器手动发布。网站运行时代码在 [Goldbach-Proofs/goldbach-web](https://github.com/Goldbach-Proofs/goldbach-web)：先合入 `dev`（预发自动发布），确认后合入 `main`（生产自动发布），`main` 要求 `web/checks` 和 `staging/health` 通过。本仓库的研究清单改动合入 `main` 并通过 `Goldbach CI / catalogue release` 后，由数据定时器自动同步。用两个入口的 `site_revision` 核对网站版本；任务清单用 `catalogue_revision`。详见 [部署技能](.agents/skills/goldbach-deploy/SKILL.md)。
-- 禁止在生产服务器上直接编辑、覆盖或热修运行文件，包括网站运行目录下的模板、静态资源和 Python 模块，以及任务清单目录下的清单；也不要用 `sed`、`cp`、`install` 等方式把工作区或未提交内容推到服务器。改一行提示文字、临时验证、"先改线上再补 PR"都算违规。
-- 原因：线上运行的是发布器按 Git 提交建立的版本目录，手工改动不属于任何已发布版本，会在下次发布时被覆盖，出问题时也无法对应到任何提交。
-- 线上确需紧急修复时：保留现场并告知维护者；修复仍走 PR 加自动发布。不得自行绕过发布器。
-- nginx、systemd、凭据等发布清单之外的配置由服务器维护者单独更新，Agent 同样不要手工改动生产。
+- 发题和建台已经迁到控制面 API，不再使用目录 PR、`research/gaps.json`、`research/problems.json`、`research/problems/`、`research/build_catalogue.py` 或 `Goldbach CI / catalogue release`。这些 JSON/目录只作历史快照，禁止修改它们来新增、变更或关闭线上题目。
+- 建台和发题使用 [goldbach-web](https://github.com/Goldbach-Proofs/goldbach-web) 的 `/api/v1/desks`、`/api/v1/routes`、`/api/v1/tasks` 控制面接口，以及 `goldbach-cli v3 desk launch` 和可安装的 `goldbach-desk-launch`、`goldbach-publish-tasks` 技能。先预检（`dry-run`），再创建或提交，并逐项验收。权限要求、保留池和公开流程以技能和 goldbach-web 文档为准。正常发布要等待 Lean 题面检查结果为 accepted；`skip_lean_check` 仅限 admin。
+
+## 基础设施不在本仓库
+
+- 当前全部基建库统一位于 [Goldbach-Proofs](https://github.com/Goldbach-Proofs)，用途和完整 URL 清单见 [README](README.md#基建仓库--infrastructure-repositories)。网站、前端、CLI、CI、监控、Workbench、Leck 和维护公告的变化均在对应基础设施仓库处理，不要在本仓库添加部署平台代码或旧发布脚本。
+- 不要在生产服务器上直接编辑、覆盖或热修运行文件、任务清单、模板或服务代码。基础设施变更按其仓库的 PR、检查和发布流程处理。
+- 本仓库保留 `lean/` 证明源码和冻结题面的历史记录；任何清理都不得改变参与者已提交的 Lean 源码。
