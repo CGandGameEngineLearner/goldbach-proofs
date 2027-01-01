@@ -1,0 +1,24 @@
+{
+  "id": "L-hilbert-polya-resolvent-implies-rh",
+  "statement": "(∃ g : ℕ → ℝ, (∀ k, 0 < g k) ∧ Summable (fun k => 1 / (1 + (g k) ^ 2)) ∧\n    ∀ s : ℂ, 1 < s.re →\n      HasSum (fun k => (2 * (s - 1/2)) / ((s - 1/2)^2 + (g k : ℂ)^2))\n        (1 / s + 1 / (s - 1) + logDeriv Complex.Gammaℝ s -\n          LSeries (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ)) s)) →\n    RiemannHypothesis",
+  "plain_statement": {
+    "zh": "令 u=s−1/2，Γℝ(s)=π^(−s/2)Γ(s/2)，Λ 为冯·曼戈尔特函数，A(s)=1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s)。假设存在同一列正实数 gₖ 满足 ∑ₖ1/(1+gₖ²)<∞，且对每个 Re s>1 的复数 s 都有 ∑ₖ2u/(u²+gₖ²)=A(s)。证明黎曼猜想。",
+    "en": "Put u=s−1/2, Γℝ(s)=π^(−s/2)Γ(s/2) and A(s)=1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s), where Λ is the von Mangoldt function. Suppose there is a single sequence of positive reals gₖ with ∑ₖ1/(1+gₖ²)<∞ for which ∑ₖ2u/(u²+gₖ²) sums to A(s) for every complex s with Re s>1. Prove the Riemann hypothesis."
+  },
+  "brief": {
+    "zh": "由可和性在 Re s>1/2 的紧集上控制配对和 F。从 Re s>1 上的 ξ′=Fξ 出发，使用 ξ 在 0、1 处的解析延拓值。延拓等式并利用函数方程，避免在待证无零点的区域直接除以 ξ。",
+    "en": "Control the paired sum F on compact subsets of Re s>1/2. Start with ξ′=Fξ on Re s>1, using the analytic extension of ξ at 0 and 1. Continue the identity and use the functional equation without dividing by ξ where zeros have yet to be excluded."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/RiemannZeta.lean",
+  "program": "correlation",
+  "role": "conditional",
+  "parallel": true,
+  "assumptions": [
+    "Existence of the paired representation and summability bound specified in prime-resolvent"
+  ],
+  "imports": [],
+  "depends_on": [
+    "L-hilbert-polya-completed-derivative"
+  ],
+  "challenge_only": true
+}

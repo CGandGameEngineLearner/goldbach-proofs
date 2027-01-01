@@ -1,0 +1,21 @@
+{
+  "id": "L-hilbert-polya-wheel-pairs",
+  "statement": "∀ (P : Finset ℕ) (h : ℕ), (∀ p ∈ P, p.Prime) →\n    ((Finset.range (∏ p ∈ P, p)).filter\n      (fun x => ∀ p ∈ P, ¬ p ∣ x ∧ ¬ p ∣ (x+h))).card =\n    ∏ p ∈ P, (if p ∣ h then p-1 else p-2)",
+  "plain_statement": {
+    "zh": "给定有限素数集 P 和自然数 h，令 M=∏ₚ∈P p。对 0≤x<M，要求 x 和 x+h 均不被 P 中任一素数整除。证明这样的 x 的个数是各 p 的局部因子之积，p 整除 h 时因子为 p−1，否则为 p−2。",
+    "en": "For a finite set P of primes and a natural shift h put M=∏ₚ∈P p. Count 0≤x<M such that neither x nor x+h is divisible by any p in P. Prove that the count is the product of p−1 for p dividing h and p−2 for the other primes in P."
+  },
+  "brief": {
+    "zh": "逐素数提升时，禁余类是 0 与 −h。两者可能重合。请覆盖空积、h=0 和 p=2。整轮计数只涉及有限筛。",
+    "en": "At each lift the forbidden residues 0 and −h may coincide. Include the empty product, h=0 and p=2. The count concerns a full finite period only."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/ChineseRemainder.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": [
+    "L-hilbert-polya-lift-count"
+  ]
+}

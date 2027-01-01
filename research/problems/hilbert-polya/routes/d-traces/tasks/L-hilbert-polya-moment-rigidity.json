@@ -1,0 +1,19 @@
+{
+  "id": "L-hilbert-polya-moment-rigidity",
+  "statement": "∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ), A.IsHermitian →\n    (A^2).trace = 1 → (A^3).trace = 1 → A^2 = A ∧ A.rank = 1",
+  "plain_statement": {
+    "zh": "对任意复 Hermitian 方阵 A，若 tr(A²)=tr(A³)=1，证明 A²=A 且 rank(A)=1。",
+    "en": "For a complex Hermitian matrix A satisfying tr(A²)=tr(A³)=1, prove A²=A and rank(A)=1."
+  },
+  "brief": {
+    "zh": "由平方迹控制每个实特征值的绝对值，再分析三次迹达到等号的条件。无需预设 A 半正定。",
+    "en": "Use the second moment to bound each real eigenvalue in absolute value. Examine equality in the third moment without assuming positive semidefiniteness."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/Spectrum.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

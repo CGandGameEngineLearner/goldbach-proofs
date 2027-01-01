@@ -1,0 +1,19 @@
+{
+  "id": "L-hilbert-polya-completed-derivative",
+  "statement": "∀ s : ℂ, 1 < s.re →\n    1 / s + 1 / (s - 1) + logDeriv Complex.Gammaℝ s -\n      LSeries (fun n : ℕ => (ArithmeticFunction.vonMangoldt n : ℂ)) s =\n    logDeriv (fun z : ℂ => z * (z - 1) * completedRiemannZeta z) s",
+  "plain_statement": {
+    "zh": "设 Γℝ(s)=π^(−s/2)Γ(s/2)，Λ 为冯·曼戈尔特函数。对 Re s>1 的所有复数 s，证明 1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s) 是 z(z−1)Γℝ(z)ζ(z) 在 z=s 处的对数导数。",
+    "en": "Let Γℝ(s)=π^(−s/2)Γ(s/2) and Λ be the von Mangoldt function. For every complex s with Re s>1 prove that 1/s+1/(s−1)+Γℝ′(s)/Γℝ(s)−∑ₙ₌₁^∞ Λ(n)n^(−s) is the logarithmic derivative of z(z−1)Γℝ(z)ζ(z) at z=s."
+  },
+  "brief": {
+    "zh": "核对 Λ 的 Dirichlet 级数等于 −ζ′/ζ，再验证各因子在此半平面可微且非零。乘上常数 1/2 不影响对数导数。",
+    "en": "Check that the Dirichlet series for Λ equals −ζ′/ζ and justify differentiability and nonvanishing of each factor on the half-plane. The constant factor 1/2 has no effect on a logarithmic derivative."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/Dirichlet.lean#L437-L442",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

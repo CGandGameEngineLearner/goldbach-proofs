@@ -1,0 +1,14 @@
+{
+  "id": "c-energy",
+  "title": {
+    "zh": "C · 采样秩与核正性",
+    "en": "C · Sampling rank and kernel positivity"
+  },
+  "description": {
+    "zh": "用轨道样本的能量限制矩阵秩，再给出配对谱表示必须满足的正性检验。",
+    "en": "Use the energy of orbit samples to bound rank from below and derive a positivity test for paired spectral representations."
+  },
+  "feeds": [
+    "e-spectrum"
+  ]
+}

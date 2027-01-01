@@ -1,0 +1,19 @@
+{
+  "id": "L-hilbert-polya-trace-rank",
+  "statement": "∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ),\n    ‖A.trace‖^2 ≤ (A.rank : ℝ) * ∑ i, ∑ j, ‖A i j‖^2",
+  "plain_statement": {
+    "zh": "证明对每个 n 阶复方阵 A 都有 |tr A|²≤rank(A)∑ᵢⱼ|Aᵢⱼ|²。",
+    "en": "Prove |tr A|²≤rank(A)∑ᵢⱼ|Aᵢⱼ|² for every complex n by n matrix A."
+  },
+  "brief": {
+    "zh": "可将值域的正交投影与 A 作 Hilbert–Schmidt 内积。题面允许非正规矩阵与零秩。",
+    "en": "Consider the Hilbert–Schmidt inner product of A with the orthogonal projection onto its range. Include nonnormal matrices and rank zero."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Rank.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

@@ -1,0 +1,19 @@
+{
+  "id": "L-hilbert-polya-hit-inversion",
+  "statement": "∀ (I W : Finset ℕ) (K : Finset ℕ), K ⊆ I →\n    (((W.filter (fun x => I.filter (fun p => p ∣ x) = K)).card : ℤ) =\n      ∑ J ∈ K.powerset, (-1 : ℤ)^J.card *\n        ((W.filter (fun x => ∀ p ∈ (I \\ K) ∪ J, ¬ p ∣ x)).card : ℤ))",
+  "plain_statement": {
+    "zh": "给定有限自然数集 I、W 和 K⊆I，令 S(U) 为 W 中不被 U 内任何数整除的元素个数。证明在 I 中恰被 K 内各数整除、且不被 I∖K 内任何数整除的 x∈W 的个数等于 ∑_{J⊆K}(−1)^|J| S((I∖K)∪J)。",
+    "en": "For finite sets I,W of naturals and K⊆I let S(U) count x in W divisible by no member of U. Prove that the number of x in W whose divisors in I are exactly K is ∑_{J⊆K}(−1)^|J| S((I∖K)∪J)."
+  },
+  "brief": {
+    "zh": "逐点比较容斥和与恰好命中 K 的指示函数。整除按自然数定义，I 可以含合数或 0，不要求独立性或互素性。",
+    "en": "Compare the inclusion–exclusion sum pointwise with the indicator of an exact hit set K. Use natural divisibility even for composites or 0 in I. No independence or coprimality is needed."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Ring/Finset.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

@@ -1,0 +1,19 @@
+{
+  "id": "L-hilbert-polya-real-eigenvalue",
+  "statement": "∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n    (H : E →ₗ.[ℂ] E), IsSelfAdjoint H →\n    ∀ (z : ℂ) (v : H.domain), (v : E) ≠ 0 → H v = z • (v : E) → z.im = 0",
+  "plain_statement": {
+    "zh": "设 H 是复 Hilbert 空间上的自伴线性算子，定义域可为真子空间。若非零向量 v 在定义域内且 Hv=zv，证明 Im z=0。",
+    "en": "Let H be a self-adjoint linear operator on a complex Hilbert space, possibly defined on a proper subspace. For any nonzero v in its domain satisfying Hv=zv, prove Im z=0."
+  },
+  "brief": {
+    "zh": "按 Mathlib 的 LinearPMap 处理定义域。只需处理一个本征对，不能假定 H 有界或拥有完备本征基。",
+    "en": "Use the domain of Mathlib’s LinearPMap. Work with a single eigenpair without assuming boundedness or a complete eigenbasis."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/LinearPMap.lean#L227-L248",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

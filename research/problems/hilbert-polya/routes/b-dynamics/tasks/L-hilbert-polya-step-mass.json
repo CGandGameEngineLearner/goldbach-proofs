@@ -1,0 +1,21 @@
+{
+  "id": "L-hilbert-polya-step-mass",
+  "statement": "∀ (p M : ℕ) (W : Finset ℕ) (f : ℕ → ℂ), p.Prime → ¬ p ∣ M →\n    (∑ x ∈ W, ∑ k ∈ Finset.range p, if p ∣ x + M*k then (0 : ℝ) else ‖f x‖^2) =\n      ((p : ℝ)-1) * ∑ x ∈ W, ‖f x‖^2",
+  "plain_statement": {
+    "zh": "给定有限自然数集 W、复值函数 f 和自然数 M。若素数 p 不整除 M，对每个 x∈W 把权重 |f(x)|² 复制到 p 个标号 k=0,…,p−1，去掉 p 整除 x+Mk 的项。证明剩余权重之和为 (p−1)∑ₓ∈W|f(x)|²。",
+    "en": "Let W be a finite set of naturals, f a complex function on the naturals and M a natural number. For a prime p not dividing M, copy each weight |f(x)|² for x in W to labels k=0,…,p−1. Delete terms with p dividing x+Mk. Prove that the surviving weight is (p−1)∑ₓ∈W|f(x)|²."
+  },
+  "brief": {
+    "zh": "按 (x,k) 计数。不同标号即使产生同一个整数，也分别保留。用单禁余类计数处理每个 x。",
+    "en": "Count labelled pairs (x,k) separately even when their integer values agree. Apply the single forbidden residue count to each x."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/Basic.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": [
+    "L-hilbert-polya-lift-count"
+  ]
+}

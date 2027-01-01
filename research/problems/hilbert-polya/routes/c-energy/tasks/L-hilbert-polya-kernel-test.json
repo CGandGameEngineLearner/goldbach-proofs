@@ -1,0 +1,21 @@
+{
+  "id": "L-hilbert-polya-kernel-test",
+  "statement": "∀ (F : ℝ → ℝ) (g : ℕ → ℝ),\n    (∀ u : ℝ, 1/2 < u → HasSum (fun k => 2*u/(u^2+(g k)^2)) (F u)) →\n    ∀ (n : ℕ) (x c : Fin n → ℝ), (∀ i, 1/2 < x i) →\n      0 ≤ ∑ i, ∑ j, c i * c j * ((F (x i) + F (x j)) / (x i + x j))",
+  "plain_statement": {
+    "zh": "设 gₖ 为实数列。若对每个实数 u>1/2，级数 ∑ₖ2u/(u²+gₖ²) 的和为 F(u)，证明对所有有限点列 xᵢ>1/2 及实系数 cᵢ 都有 ∑ᵢⱼ cᵢcⱼ(F(xᵢ)+F(xⱼ))/(xᵢ+xⱼ)≥0。",
+    "en": "Let gₖ be real. Suppose ∑ₖ2u/(u²+gₖ²) sums to F(u) for each real u>1/2. For any finite list xᵢ>1/2 and any real coefficients cᵢ, prove ∑ᵢⱼ cᵢcⱼ(F(xᵢ)+F(xⱼ))/(xᵢ+xⱼ)≥0."
+  },
+  "brief": {
+    "zh": "先检查单个频率对应的二次型，再处理有限求和与级数的交换。取 u=s−1/2 可在实轴上检验候选谱和。这里只要求必要条件。",
+    "en": "Inspect the quadratic form for one frequency and then justify interchanging the series with finite sums. Setting u=s−1/2 gives a necessary test on the real axis for a proposed spectral sum."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/PosDef.lean",
+  "program": "foundation",
+  "role": "conditional",
+  "parallel": true,
+  "assumptions": [
+    "A single real sequence gives the stated expansion for every real u>1/2"
+  ],
+  "imports": [],
+  "depends_on": []
+}

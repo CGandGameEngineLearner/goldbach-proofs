@@ -1,0 +1,21 @@
+{
+  "id": "L-hilbert-polya-defect-clock",
+  "statement": "∀ (p M : ℕ) (W : Finset ℕ) (f : ℕ → ℂ), p.Prime → ¬ p ∣ M →\n    0 < (∑ x ∈ W, ‖f x‖^2) →\n    -Real.log (1 - (∑ x ∈ W, ∑ k ∈ Finset.range p, if p ∣ x + M*k then (0 : ℝ) else ‖f x‖^2) /\n      ((p : ℝ) * ∑ x ∈ W, ‖f x‖^2)) = Real.log p",
+  "plain_statement": {
+    "zh": "设 p 为素数，M 是不被 p 整除的自然数。对有限自然数集 W 和复值函数 f，令 E=∑ₓ∈W|f(x)|²>0。令 E′ 对 x∈W、0≤k<p 且 p 不整除 x+Mk 的每个标号累加 |f(x)|²。证明 −log(1−E′/(pE))=log p。",
+    "en": "For a prime p not dividing a natural M, let E=∑ₓ∈W|f(x)|²>0 for a complex function on a finite set W of naturals. Sum |f(x)|² over labelled pairs x∈W, 0≤k<p with p not dividing x+Mk to obtain E′. Prove −log(1−E′/(pE))=log p."
+  },
+  "brief": {
+    "zh": "分母是筛除之前全部提升的总权重。先核实被删比例为正，再取自然对数。这一步给出一个素数的权重。",
+    "en": "The denominator counts the mass of all lifts before deletion. Establish positivity of the removed fraction before taking the natural logarithm. This recovers the weight of one prime."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": [
+    "L-hilbert-polya-step-mass"
+  ]
+}

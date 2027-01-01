@@ -1,0 +1,23 @@
+{
+  "id": "L-hilbert-polya-zero-cover",
+  "statement": "∀ (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n    (H : E →ₗ.[ℂ] E), IsSelfAdjoint H →\n    (∀ s : ℂ, riemannZeta s = 0 → (¬ ∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 →\n      ∃ v : H.domain, (v : E) ≠ 0 ∧ H v = ((s - 1 / 2) / Complex.I) • (v : E)) →\n    RiemannHypothesis",
+  "plain_statement": {
+    "zh": "给定复 Hilbert 空间上的自伴算子 H。若每个满足 ζ(s)=0、s≠1 且 s 不是负偶整数的复数 s，都有定义域内的非零向量 v 使 Hv=((s−1/2)/i)v，证明黎曼猜想。",
+    "en": "Let H be self-adjoint on a complex Hilbert space. Suppose each complex s with ζ(s)=0, s≠1 and s not a negative even integer admits a nonzero v in the domain satisfying Hv=((s−1/2)/i)v. Deduce the Riemann hypothesis."
+  },
+  "brief": {
+    "zh": "使用同一算子，对每个本征值取虚部。此推论假设零点已被覆盖，允许额外谱点，也没有要求重数相同。",
+    "en": "Take the imaginary part of each eigenvalue for the same operator. Coverage is assumed in this implication. It permits extra spectrum and does not require matching multiplicities."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/RiemannZeta.lean#L185-L186",
+  "program": "foundation",
+  "role": "conditional",
+  "parallel": true,
+  "assumptions": [
+    "One self-adjoint operator covers every nontrivial zero by the stated eigenvalue rule"
+  ],
+  "imports": [],
+  "depends_on": [
+    "L-hilbert-polya-real-eigenvalue"
+  ]
+}

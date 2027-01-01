@@ -1,0 +1,19 @@
+{
+  "id": "L-hilbert-polya-lift-count",
+  "statement": "∀ (p M x : ℕ) (S : Finset ℕ), p.Prime → ¬ p ∣ M →\n    ((Finset.range p).filter (fun k => (x + M*k) % p ∉ S)).card =\n      p - (S ∩ Finset.range p).card",
+  "plain_statement": {
+    "zh": "设 p 为素数，M、x 为自然数，p 不整除 M。对任意有限自然数集 S，k 在 0 到 p−1 中变化时，x+Mk 的模 p 标准余数不在 S 中的次数为 p−|S∩[0,p)|。",
+    "en": "For a prime p and naturals M,x with p not dividing M, let S be a finite set of naturals. Exactly p−|S∩[0,p)| indices 0≤k<p have the least nonnegative residue of x+Mk outside S modulo p."
+  },
+  "brief": {
+    "zh": "固定旧筛中的一个位置 x，考察它的 p 个提升。只统计 S 中小于 p 的元素，检验 S 为空或含全部标准余数的边界。",
+    "en": "Follow the p lifts of one position x in the old sieve. Only elements of S below p count. Check the empty and full residue sets."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/Basic.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": []
+}

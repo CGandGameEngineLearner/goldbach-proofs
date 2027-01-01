@@ -1,0 +1,22 @@
+{
+  "id": "L-hilbert-polya-finite-euler",
+  "statement": "∀ (m n : ℕ) (A : Fin m → Matrix (Fin n) (Fin n) ℂ),\n    (∀ i, (A i).IsHermitian ∧ ((A i)^2).trace = 1 ∧ ((A i)^3).trace = 1) →\n    (∀ i j, i ≠ j → (A i * A j).trace = 0) →\n    ∀ z : Fin m → ℂ, (1 - ∑ i, z i • A i).det = ∏ i, (1 - z i)",
+  "plain_statement": {
+    "zh": "设 Aᵢ 是 m 个 n 阶复 Hermitian 矩阵，均满足 tr(Aᵢ²)=tr(Aᵢ³)=1，且 i≠j 时 tr(AᵢAⱼ)=0。证明对任意复数 zᵢ 都有 det(I−∑ᵢ zᵢ Aᵢ)=∏ᵢ(1−zᵢ)。",
+    "en": "Let Aᵢ be m complex Hermitian matrices of size n with tr(Aᵢ²)=tr(Aᵢ³)=1 and tr(AᵢAⱼ)=0 for i≠j. Prove det(I−∑ᵢ zᵢ Aᵢ)=∏ᵢ(1−zᵢ) for arbitrary complex zᵢ."
+  },
+  "brief": {
+    "zh": "先核对秩一和两两正交，再考虑各值域的共同正交补。取 zᵢ=pᵢ^(−s) 得到有限个逆 Euler 因子。无穷维极限需要额外论证。",
+    "en": "Check rank one and pairwise orthogonality, then account for the common orthogonal complement. Setting zᵢ=pᵢ^(−s) gives finitely many reciprocal Euler factors. An infinite-dimensional limit requires a separate argument."
+  },
+  "source": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean",
+  "program": "foundation",
+  "role": "lemma",
+  "parallel": true,
+  "assumptions": [],
+  "imports": [],
+  "depends_on": [
+    "L-hilbert-polya-moment-rigidity",
+    "L-hilbert-polya-mixed-trace"
+  ]
+}
