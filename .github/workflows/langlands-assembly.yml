@@ -19,7 +19,11 @@ jobs:
   replay:
     if: github.repository == 'CGandGameEngineLearner/goldbach-proofs'
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [previous, liu]
     env:
       LEAN_NUM_THREADS: '1'
     steps:
@@ -28,6 +32,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             lean/Conjectures/LanglandsBridges
+            lean/Conjectures/GeneralizedRamanujan
+            lean/Conjectures/Langlands/IwahoriHeckeCasselmanShalika/RootTits
             lean/Conjectures/Liuxiv
             lean/Conjectures/EmberEdisonNumberTheory/NyllGeometry
             lean/Conjectures/EmberEdisonNumberTheory/SawinTotallyRealTowers
@@ -56,4 +62,4 @@ jobs:
         working-directory: lean
         run: |
           export LECK_WORKER="$(command -v leck-worker)"
-          lake env python3 ../research/reference-proofs/langlands-bridges/verify.py --jobs 3 --leck
+          lake env python3 ../research/reference-proofs/langlands-bridges/verify.py --jobs 3 --leck --part "${{ matrix.part }}"

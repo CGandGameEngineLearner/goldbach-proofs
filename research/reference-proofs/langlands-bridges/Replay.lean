@@ -30,6 +30,10 @@ def main (files : List String) : IO Unit := do
     let names := if route == "rational" then
         [`V1Assembly.testsToQuotient, `V1Assembly.flagToSeries, `V1Assembly.satakeToLevel,
          `V1Assembly.rationalTestsToQuotient]
+      else if route == "liu-v4" then
+        [`LiuGlobalTransfer.bothOnDeskInputs, `LiuGlobalTransfer.bothByDegreeAndLevi,
+         `LiuGlobalTransfer.torusFullV4, `LiuGlobalTransfer.recoveredInner]
+      else if route == "liu-links" then [`LiuLocal.separate]
       else if route == "v4" then [`LiuSuLink.inertSpherical, `LiuCuspLink.thetaWordLink]
       else [`DanusWeil.Places.assemble_transfer, `DanusWeil.Places.Matches.fromTrace,
               `LiuStage.extendStage, `LiuRepair.scalar_on_irreducibles,

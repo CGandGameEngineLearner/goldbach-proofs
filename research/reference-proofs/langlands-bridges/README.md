@@ -2,6 +2,21 @@
 
 这里记录[研究台](https://www.goldbach.tech/problems/langlands-bridges/?lang=zh)对[刘济豪论文第四版](https://jihaoliu.org/abs/2612.0205v4/)定理 1.2、1.3 的部分形式化。给定源 Weil 参数和下述相容性条件，[assemble_transfer](../../../lean/Conjectures/LanglandsBridges/Assembly/Core/Assembly.lean) 构造连续目标参数，并给出一条在全部指定处同时实现它的充分条件。该条件仍需在论文的实际群和曲线上验证。两条论文定理均未在此无条件闭合。
 
+## 两条主定理的组装入口
+
+[SharpBoth](../../../lean/Conjectures/LanglandsBridges/Assembly/LiuV4/SharpBoth.lean) 给出了两条条件性归约。`bothOnDeskInputs` 使用分裂约化群的矩阵实现、非分歧整模型的坐标等价、有限魏尔迹实现和有根情形的同时自守实现。`bothByDegreeAndLevi` 用中心次数格、迹反扭曲及 Levi 归纳替换其中的两个输入。两条路线均已接入社区的抛物子群分类，不再单独假设该分类。`torusFullV4` 覆盖定理 1.3 的环面情形。
+
+```lean
+import Conjectures.LanglandsBridges.Assembly.LiuV4.SharpBoth
+import Conjectures.LanglandsBridges.Assembly.LiuV4.TorusFullV4
+
+#check LiuGlobalTransfer.bothOnDeskInputs
+#check LiuGlobalTransfer.bothByDegreeAndLevi
+#check LiuGlobalTransfer.torusFullV4
+```
+
+[主组清单](liu-v4.txt)与[辅助组清单](liu-links.txt)分组验证。兼容模块保留社区原证明的声明名时，请避免与原版重复导入。提交前请查[官方索引](https://www.goldbach.tech/verified-imports.json)确认所需模块已登记。复现方法见 [VERIFICATION.md](VERIFICATION.md)。
+
 ## 第四版的新增接口
 
 [新增模块清单](v4.txt)包含 72 个组装模块和两份兼容副本。旧模块保留原始版本标注。以下入口可分别导入，线上使用前请在[受信索引](https://www.goldbach.tech/verified-imports.json)核对完整模块名。

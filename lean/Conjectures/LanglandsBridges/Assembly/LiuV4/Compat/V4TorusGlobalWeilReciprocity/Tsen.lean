@@ -1,0 +1,17 @@
+-- Adapted from the community proof Conjectures.LanglandsBridges.V4TorusGlobalWeilReciprocity.Tsen in this repository.
+-- Source revision 8fa8704ccaa999656a23ab15358d4ac9da0cd956, original Git blob 4d6e3a3ea1ebacf448aaf0be6943a440e73a89f6.
+-- The original bundled declarations are reused through their canonical module imports.
+-- Reuse existing upstream modules in the joint build. Original proof checked separately.
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.Mathlib.Algebra.MvPolynomial.Basic
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.Mathlib.RingTheory.MvPolynomial.Homogeneous
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.Mathlib.Algebra.Central.Matrix
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.Mathlib.Algebra.Central.TensorProduct
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.Mathlib.FieldTheory.Galois.Infinite
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.Mathlib.RingTheory.MatrixAlgebra
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.Algebra.Central.ReducedNorm
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.FieldTheory.Cr
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.Mathlib.RingTheory.MvPolynomial.Localization
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.Mathlib.LinearAlgebra.TensorProduct.Basis
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.Mathlib.RingTheory.Nullstellensatz
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.FieldTheory.Tsen
+import Conjectures.EmberEdisonNumberTheory.WeilConjectures.WeilConjectures.FieldTheory.Galois.CrossedProduct
