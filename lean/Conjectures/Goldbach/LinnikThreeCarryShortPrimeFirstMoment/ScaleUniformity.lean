@@ -1,0 +1,179 @@
+import Mathlib
+import Conjectures.Goldbach.LinnikThreeUnconditional.Basic01
+import Conjectures.Goldbach.LinnikThreeCarryShortPrimeFirstMoment.Reduction
+
+/-!
+# Scale parametrisation of the three-power first moment
+
+The verified three-power chain of
+`Conjectures.Goldbach.LinnikThreeUnconditional` proves
+`R124.Paper.Quantitative N (cutoff N)`, where
+`cutoff N = floor (logb 2 (N / (16 * logb 2 N)))`.  The frozen target of
+`L-goldbach-linnik-three-carry-short-prime-first-moment` needs the same statement
+at the much smaller exponent scale `Nat.log 2 N / 4`.
+
+This module shows that the entire assembly is scale uniform.  Every structural
+ingredient of the chain is already stated for an arbitrary exponent bound `L`:
+
+* `R124.Paper.v2_nonneg`, `real_raw`, `score_square`, `quantitative_of_raw`,
+  `many_distinct` and `card_cube` take `L` as a parameter;
+* the analytic side `Q`, `z`, `T`, `density`, `signed_abs`, `signed_integral`,
+  `Q_le`, `Q_cont`, `density_cont`, `layer_integral`, `tailMass` and `RowBounds`
+  are all parametric in `L`;
+* `deleteCost` does not depend on `L` at all.
+
+Only the five analytic estimates are stated with `cutoff N`: the two moment
+comparisons `M₂`, `M₃`, the tail mass bound `U`, the sieve upper bound
+`PairUpper` and the side moment `SideMoment`.  This module defines their scale
+parametrised counterparts and proves that they alone give
+`Quantitative N (L N)` for an arbitrary scale function `L`.
+
+Specialising to `Lscale N = Nat.log 2 N / 4` and combining with
+`target_of_first_moment` of the `Reduction` module yields the frozen target.
+
+Consequently the gap of the task is exactly: prove the five estimates
+`M₂'`, `M₃'`, `U'`, `PairUpper'`, `SideMoment'` at the scale `Nat.log 2 N / 4`.
+No reorganisation of the 164000 line chain is required, only a re-run of those
+five estimates at the smaller exponent range.
+-/
+
+namespace Conjectures.Goldbach.LinnikThreeCarryShortPrimeFirstMoment
+
+open Finset Filter Topology MeasureTheory
+open scoped ArithmeticFunction.vonMangoldt
+open R124.Paper
+
+noncomputable section
+
+/-- The exponent scale of the frozen statement. -/
+def Lscale (N : ℕ) : ℕ := Nat.log 2 N / 4
+
+/-- The tail mass of the residual kernel at the scale `L N`. -/
+def U' (w : ℕ → ℝ) (L : ℕ → ℕ) (N : ℕ) (a : ℝ) : ℝ :=
+  tailMass (density N (L N) w (residual N)) (fun x => ‖Q (L N) x‖) a
+
+/-- The second moment comparison at the scale `L N`. -/
+def M₂' (w : ℕ → ℝ) (L : ℕ → ℕ) (N : ℕ) : ℝ :=
+  V₂ N (L N) w mang - V₂ N (L N) w (residual N)
+
+/-- The third moment comparison at the scale `L N`. -/
+def M₃' (w : ℕ → ℝ) (L : ℕ → ℕ) (N : ℕ) : ℝ :=
+  V₃ N (L N) w mang - V₃ N (L N) w (residual N)
+
+/-- The sieve upper bound at the scale `L N`. -/
+def PairUpper' (L : ℕ → ℕ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∀ᶠ N in EvenLarge, ∀ t ∈ cube (L N),
+    sieveScore N t ≤ (3.414 + ε) * side N t + ε
+
+/-- The side moment at the scale `L N`. -/
+def SideMoment' (L : ℕ → ℕ) : Prop :=
+  Upper (fun N => avg3 (L N) (fun t => side N t ^ 2)) 10
+
+/-! ## The residual bound is scale uniform -/
+
+theorem residual_abs' {w : ℕ → ℝ} {L : ℕ → ℕ}
+    (rows : RowBounds (U' w L) 0 R124.bands) :
+    Upper (fun N => |signed N (L N) w (residual N)|)
+      (196960748238200 / 200000000000000) := by
+  have mass := layer_integral (fun N => density_cont N (L N) w (residual N))
+    (fun N => (Q_cont (L N)).norm) (fun _ _ => by unfold density; positivity)
+    (fun _ _ => norm_nonneg _) (fun N x => (Q_le (L N) x).trans (by norm_num)) rows
+  intro ε he
+  filter_upwards [mass ε he] with N h
+  exact (signed_abs N (L N) w (residual N)).trans h
+
+/-! ## The signed lower bound is scale uniform -/
+
+theorem signed_lower' {w : ℕ → ℝ} {L : ℕ → ℕ}
+    (m₂ : Upper (M₂' w L) (1 + 0.00934))
+    (m₃ : Upper (fun N => -M₃' w L N) (-(1 - 0.00934)))
+    (rows : RowBounds (U' w L) 0 R124.bands) :
+    ∀ᶠ N in EvenLarge, (547:ℝ) / 100000 ≤ signed N (L N) w mang := by
+  filter_upwards [m₂ 0.000001 (by norm_num), m₃ 0.000001 (by norm_num),
+    residual_abs' rows 0.000001 (by norm_num)] with N h₂ h₃ ha
+  have a := (abs_le.mp ha).1
+  unfold M₂' at h₂
+  unfold M₃' at h₃
+  unfold signed at a
+  unfold signed
+  linarith only [h₂, h₃, a]
+
+/-! ## The first moment is scale uniform -/
+
+theorem real_first' {w : ℕ → ℝ} {L : ℕ → ℕ} (hw : ValidWeight w)
+    (m₂ : Upper (M₂' w L) (1 + 0.00934))
+    (m₃ : Upper (fun N => -M₃' w L N) (-(1 - 0.00934)))
+    (rows : RowBounds (U' w L) 0 R124.bands) :
+    ∀ᶠ N in EvenLarge, (521:ℝ) / 100000 ≤ avg3 (L N) (raw N w) := by
+  filter_upwards [signed_lower' m₂ m₃ rows] with N h
+  have v : 0 ≤ V₂ N (L N) w mang := v2_nonneg N (L N) hw
+  change (521:ℝ) / 100000 ≤ V₃ N (L N) w mang
+  unfold signed at h
+  linarith only [h, v]
+
+/-! ## The second moment is scale uniform -/
+
+theorem real_second' {w : ℕ → ℝ} {L : ℕ → ℕ} (hw : ValidWeight w)
+    (p : PairUpper' L) (s : SideMoment' L) (hpos : ∀ᶠ N in EvenLarge, 0 < L N) :
+    ∀ᶠ N in EvenLarge, avg3 (L N) (fun t => score N w t ^ 2) ≤ 800000000 := by
+  filter_upwards [p 0.01 (by norm_num), s 0.01 (by norm_num), hpos] with N hp hs hl
+  have lp' : (0:ℝ) < (L N:ℝ) ^ 3 := by positivity
+  unfold avg3 at *
+  rw [div_le_iff₀ lp'] at hs ⊢
+  have bound := sum_le_sum (s := cube (L N)) (fun t ht => score_square hw N t (hp t ht))
+  rw [← mul_sum, sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul, card_cube,
+    Nat.cast_pow] at bound
+  linarith only [bound, hs, lp']
+
+/-! ## Assembly at an arbitrary scale -/
+
+/-- The five analytic estimates at the scale `L` give `Quantitative N (L N)`. -/
+theorem quantitative_of_scale {w : ℕ → ℝ} {L : ℕ → ℕ} (hw : ValidWeight w)
+    (hbig : ∀ᶠ N in EvenLarge, 10 ^ 20 ≤ L N)
+    (m₂ : Upper (M₂' w L) (1 + 0.00934))
+    (m₃ : Upper (fun N => -M₃' w L N) (-(1 - 0.00934)))
+    (rows : RowBounds (U' w L) 0 R124.bands)
+    (p : PairUpper' L) (s : SideMoment' L) :
+    ∀ᶠ N in EvenLarge, Quantitative N (L N) := by
+  have hcost : ∀ᶠ N in EvenLarge, deleteCost N ≤ 1 / 100000 :=
+    (deleteCost_tendsto.eventually (ge_mem_nhds (by norm_num : (0:ℝ) < 1 / 100000))).filter_mono
+      inf_le_left
+  have hn : ∀ᶠ N in EvenLarge, 2 ≤ N := (eventually_ge_atTop 2).filter_mono inf_le_left
+  have hpos : ∀ᶠ N in EvenLarge, 0 < L N := by
+    filter_upwards [hbig] with N h
+    omega
+  filter_upwards [hn, hbig, hcost, real_first' hw m₂ m₃ rows, real_second' hw p s hpos]
+    with N hN hl hc h1 h2
+  exact quantitative_of_raw hw hN hl hc h1 h2
+
+/-! ## Specialisation to the scale of the frozen statement -/
+
+theorem log_ge_eventually (k : ℕ) : ∀ᶠ N : ℕ in atTop, k ≤ Nat.log 2 N := by
+  filter_upwards [eventually_ge_atTop (2 ^ k)] with N hN
+  exact Nat.le_log_of_pow_le (by norm_num) hN
+
+theorem hbig_scale : ∀ᶠ N : ℕ in atTop, 10 ^ 20 ≤ Lscale N := by
+  filter_upwards [log_ge_eventually (4 * 10 ^ 20)] with N hN
+  unfold Lscale
+  omega
+
+/-- The frozen target follows from the five analytic estimates at the exponent
+scale `Nat.log 2 N / 4`. -/
+theorem target_of_scale_estimates {w : ℕ → ℝ} (hw : ValidWeight w)
+    (m₂ : Upper (M₂' w Lscale) (1 + 0.00934))
+    (m₃ : Upper (fun N => -M₃' w Lscale N) (-(1 - 0.00934)))
+    (rows : RowBounds (U' w Lscale) 0 R124.bands)
+    (p : PairUpper' Lscale)
+    (s : SideMoment' Lscale) :
+    Target := by
+  have hbig : ∀ᶠ N in EvenLarge, 10 ^ 20 ≤ Lscale N := hbig_scale.filter_mono inf_le_left
+  have hQ := quantitative_of_scale hw hbig m₂ m₃ rows p s
+  have hA := eventually_inf_principal.1 hQ
+  have hB : ∀ᶠ N : ℕ in atTop, Even N → Quantitative N (Nat.log 2 N / 4) := by
+    filter_upwards [hA] with N hN he
+    exact hN (Nat.even_iff.mp he)
+  exact target_of_first_moment hB
+
+end
+
+end Conjectures.Goldbach.LinnikThreeCarryShortPrimeFirstMoment
