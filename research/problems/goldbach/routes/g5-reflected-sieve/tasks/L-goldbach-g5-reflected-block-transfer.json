@@ -1,0 +1,22 @@
+{
+  "id": "L-goldbach-g5-reflected-block-transfer",
+  "module": "Conjectures.Goldbach.G5ReflectedBlockTransfer",
+  "file": "lean/Conjectures/Goldbach/G5ReflectedBlockTransfer.lean",
+  "statement": "by\n  classical\n  exact\n    ∀ c C : ℝ, 0 < c → c ≤ 1 → 0 ≤ C → ∃ d : ℕ,\n    ∀ (N u h : ℕ) (S : Finset ℕ) (w : ℕ → ℝ) (X : ℝ)\n      (b : ℕ → Fin h) (g : ℕ → ℝ),\n    Even N → 2 ≤ u → 0 < h → 0 ≤ X →\n    (∀ n ∈ S, n ≤ N ∧ 0 ≤ w n) →\n    let P := (Finset.Ico 2 u).filter Nat.Prime\n    let B := fun j : Fin h => P.filter (fun p => b p = j)\n    (∀ p ∈ P, 0 ≤ g p ∧ g p ≤ 1-c) →\n    (∀ j : Fin h, (∑ p ∈ B j, g p) ≤ C) →\n    let F := fun n : ℕ => (n+2)*(N-n+2)\n    let U := ∑ n ∈ S.filter (fun n => ∀ p ∈ P, ¬ p ∣ F n), w n\n    let V := ∏ p ∈ P, (1-g p)\n    let r := fun j : Fin h => 2*(d+j.val)\n    let size := fun (D : Finset ℕ) (j : Fin h) => (D ∩ B j).card\n    let low := fun D : Finset ℕ => ∀ j : Fin h, size D j ≤ r j\n    let edge := fun D : Finset ℕ => ∃ j : Fin h, size D j = r j + 1 ∧\n      ∀ i : Fin h, i ≠ j → size D i ≤ r i\n    let err := fun D : Finset ℕ =>\n      |(∑ n ∈ S.filter (fun n => ∀ p ∈ D, p ∣ F n), w n) - X * ∏ p ∈ D, g p|\n    X/2 * V - (∑ D ∈ P.powerset.filter (fun D => low D ∨ edge D), err D) ≤ U ∧\n      U ≤ 2*X*V + ∑ D ∈ P.powerset.filter low, err D",
+  "plain_statement": {
+    "zh": "给定单个局部密度的上限 1−c 和每块密度和的上限 C，选取只依赖 c,C 的起始深度。对每个偶数 N，在同一有限带权集合上估计 n+2 与 N−n+2 同时避开小素数的质量。上下界分别保留允许子集上的交集误差，每个子集只计一次。第 j 块的截断阶为 2(d+j)，其中 d 是所选深度。下界比上界多计恰有一块超出截断阶一次的交集误差。",
+    "en": "Choose a starting depth using only the density gap c and the block mass cap C. For each even N, bound the weighted mass of rows where n+2 and N−n+2 both avoid the small primes. Charge each admitted intersection error once, with separate supports for the lower and upper bounds."
+  },
+  "brief": {
+    "zh": "把小于 u 的素数按 b 分块。一个素数即使同时整除两端也只算一次命中。第 j 块允许至多 2(d+j) 个标记，下界另允许恰有一块多一个标记。将各块选集映到它们的并集，用该并集对应的实际交集质量与 X 乘模型密度之差的绝对值计误差。要点是先选 d，再对块数、窗口、权和分块一致成立。对固定偶数，可将权限制在两个加数都是素数且满足平衡条件的行。这里没有假设这些行数量充足，也没有假设不同素数的命中独立。使用时还需要对真实余项给出估计。",
+    "en": "Group primes below u by b. Count one hit even when p divides both shifts. Block j allows 2(d+j) marks. Only the lower error allows one extra mark in one block. Charge each union of marks its actual weighted discrepancy. Choose d before the number of blocks, the window, weights and partition. Weights may select balanced prime pairs. No independence or abundance is assumed. Arithmetic error estimates are still needed."
+  },
+  "source": "https://github.com/HuaHuaOfficial/math/blob/e2abf1c1e4f13de468466cc1ef6f72c9c9fb8c9c/lean/ReciprocalSums/Sieve/RootUniversalSieve.lean#L54",
+  "program": "foundation",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "track": "g5-reflected-sieve",
+  "role": "lemma",
+  "imports": []
+}
