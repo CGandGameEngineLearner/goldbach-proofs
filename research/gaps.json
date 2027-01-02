@@ -30786,6 +30786,29 @@
       "route_source": "rough-fifth-parity"
     },
     {
+      "id": "L-goldbach-rough-fifth-weighted-bridge",
+      "statement": "let C := fun N : ℕ => (Finset.range N).filter (fun p => Nat.Prime p ∧ N < 3*p ∧ 3*p < 2*N ∧ 1 < N-p ∧ N < (N-p).minFac^5)\n  ∀ (N : ℕ) (w : ℕ → ℝ),\n    4 * ∑ p ∈ (C N).filter (fun p => Nat.Prime (N-p)), w p =\n      ∑ p ∈ C N, w p * ((3 - (ArithmeticFunction.cardFactors (N-p) : ℝ)) *\n        (1 - (ArithmeticFunction.liouville (N-p) : ℝ)))",
+      "plain_statement": {
+        "zh": "对每个自然数 N 和任意实权 w，在 RoughFifthBridge 的中央候选集 C 上，素数补数的权重和乘以 4，等于 ∑ₚ∈C w(p)(3−Ω(N−p))(1−λ(N−p))。Ω 按重数计，减法在实数中进行。",
+        "en": "For every natural N and any real weights w on the central candidates C of RoughFifthBridge, four times the sum of weights with prime complement equals ∑ₚ∈C w(p)(3−Ω(N−p))(1−λ(N−p)). Count factors with multiplicity and subtract in ℝ."
+      },
+      "brief": {
+        "zh": "同一候选集上可按余类、区间或带符号权重取和，避免单列三因子计数。取 w≡1 恢复四倍素数补数计数。此恒等式没有给出所需的正下界。",
+        "en": "Use the same support for residue classes, subintervals or signed weights without a separate triple-product count. Unit weights give four times the number of prime complements. Positivity of the mixed sum remains open."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/33cfdbff0165108c75052ae35eebb0c3383e5178#commitcomment-218196656",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "imports": [],
+      "track": "rough-fifth-parity",
+      "role": "lemma",
+      "module": "Conjectures.Goldbach.RoughFifthWeightedBridge",
+      "file": "lean/Conjectures/Goldbach/RoughFifthWeightedBridge.lean",
+      "route_source": "rough-fifth-parity"
+    },
+    {
       "id": "L-goldbach-rough-joint-gross-seven-floor-3949",
       "statement": "by\n  classical\n  exact\n    let C : ℝ := ∏' p : ℕ, if p.Prime ∧ 2 < p then 1-1/((p:ℝ)-1)^2 else 1\n    let Y := fun N : ℕ =>\n      2*C*(∏ p ∈ N.primeFactors.filter (fun p => 2 < p), ((p:ℝ)-1)/((p:ℝ)-2))*N/(Real.log N)^2\n    let I := fun N : ℕ => (Finset.Ico 2 N).filter (fun n => (N-n).Prime)\n    let X := fun n : ℕ => n.primeFactorsList.map (fun p => Real.log (p:ℝ) / Real.log (n:ℝ))\n    let b := fun n : ℕ => max (((X n).foldr\n      (fun x (F : ℝ → ℝ) (t : ℝ) => F (t+x) - F (t-x)) (fun t : ℝ => (max t 0)^2)) 0) 0\n    ∀ ε : ℝ, 0 < ε → ∃ M : ℕ, ∀ N : ℕ, M ≤ N → Even N →\n      (3.949-ε)*Y N ≤ ∑ n ∈ I N, if (X n).length ≤ 7 then b n else 0",
       "plain_statement": {
