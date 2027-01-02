@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "a54aaa4da54225aa156d0d48af60e9f3dec55899",
+  "request_id": "goldbach-arc-bounds-20261215",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "固定研究台原有的对数平方截断。分别确定主弧的最佳统一下界，和经核验反驳的双侧近似中仍可成立的上侧比较。",
+    "en": "At the existing log-squared cutoff, isolate the optimal uniform major-arc slope and the surviving upper comparison from the refuted two-sided approximation."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-arc-major-sharp-slope",
+      "statement": "by\n  classical\n  exact let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0\n    let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\n    let S := fun (n : ℕ) (w : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (w k:ℂ)*E ((k:ℝ)*t))\n    let Q := fun n : ℕ => (Nat.log 2 (n+2))^2\n    let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}\n    let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t)\n    let major := fun n : ℕ => intervalIntegral (fun t => (arcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume\n    let C₀ : ℝ := ∏' p : ℕ, if Nat.Prime p ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    IsLUB {c : ℝ | ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n → c * (n : ℝ) ≤ (major n).re} (2 * C₀)",
+      "plain_statement": {
+        "zh": "固定对数平方截断的主弧实部，对所有充分大偶数成立的统一线性下界系数的上确界恰为两倍孪生素数常数。",
+        "en": "For the fixed log-squared cutoff, the supremum of eventual uniform lower slopes for the real major-arc contribution on even targets is twice the twin-prime constant."
+      },
+      "brief": {
+        "zh": "沿用 ArcMajorFloor 的素数对数权、分母上限和弧宽。证明每个严格小于 2C₀ 的系数最终适用，并排除每个更大的系数。原题只要求某个正下界。本题可用于确定逐点次弧估计所需的余量，仍需独立的次弧控制和有效的有限段衔接。",
+        "en": "Keep the prime weights, denominator limit and widths of ArcMajorFloor. Establish every slope strictly below 2C₀ and rule out every larger one. The known result gives some positive slope. This sharpens the admissible signed minor-arc loss but supplies neither that estimate nor a finite cutoff."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/lean/Conjectures/Goldbach/ArcMajorFloor.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-arc-major-floor"
+      ],
+      "route": "arc-budget"
+    },
+    {
+      "id": "L-goldbach-major-arc-one-sided-upper",
+      "statement": "by\n  classical\n  exact let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0\n    let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\n    let S := fun (n : ℕ) (w : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (w k:ℂ)*E ((k:ℝ)*t))\n    let Q := fun n : ℕ => (Nat.log 2 (n+2))^2\n    let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}\n    let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t)\n    let major := fun n : ℕ => intervalIntegral (fun t => (arcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume\n    let C₀ : ℝ := ∏' p : ℕ, if Nat.Prime p ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let SS := fun n : ℕ => 2 * C₀ * ∏ p ∈ n.primeFactors.filter (fun p => 2 < p), ((p : ℝ) - 1) / ((p : ℝ) - 2)\n    ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → Even n → (major n).re - SS n * (n : ℝ) ≤ ε * (n : ℝ)",
+      "plain_statement": {
+        "zh": "对任意正 ε，所有充分大偶数 n 的固定对数平方截断主弧实部至多为 𝔖(n)n + εn。",
+        "en": "For every positive ε and all sufficiently large even n, the real major-arc contribution at the fixed log-squared cutoff is at most 𝔖(n)n + εn."
+      },
+      "brief": {
+        "zh": "保留 L-goldbach-major-arc-asymptotic 的全部定义，只去掉误差外的绝对值。已通过的反驳展示截断造成的低估，允许这种低估正是单侧版本的区别。结合独立的真素数卷积下界 R(n) ≥ 𝔖(n)n − o(n)，可用 L-goldbach-minor-saving-iff-major-upper 推出次弧目标。该下界仍缺。",
+        "en": "Keep all definitions of L-goldbach-major-arc-asymptotic. Removing just the absolute values allows the deficit exhibited by its verified refutation. With a separate lower estimate R(n) ≥ 𝔖(n)n − o(n), this gives the comparison in L-goldbach-minor-saving-iff-major-upper. That lower estimate is still missing."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/commit/3108e8f153f76c99f398526758c3f33c0c5980d8",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-arc-major-floor"
+      ],
+      "route": "arc-budget"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-arc-major-sharp-slope"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "最优斜率可用于比较高高项的固定单侧损失。若两个移频损失之和严格低于 2C₀，则结合已证的低段误差界可获得尾段正性。仍需逐点损失界及同一阈值的有限覆盖。",
+        "en": "The optimal slope bounds the allowable high-high loss. With the known low-term estimates, a combined signed loss strictly below 2C₀ gives eventual positivity. Pointwise control of that loss and a matching finite verification are still needed."
+      }
+    },
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-major-arc-one-sided-upper"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "与独立的真素数卷积下界合用，单侧主弧比较可经 L-goldbach-minor-saving-iff-major-upper 接回次弧路线。不能从这个主弧上界推出真素数对计数下界。",
+        "en": "Together with an independent lower estimate for the prime-only convolution, this upper comparison feeds L-goldbach-minor-saving-iff-major-upper. It does not itself bound the number of prime pairs from below."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "两个输入互不依赖。均沿用 ArcMajorFloor 的弧、素数对数权和积分。无需 GRH 或 Ratios。不得以任一结论宣称取得全偶数表示或解决已被反驳的双侧误差命题。",
+    "en": "These independent inputs keep the arcs, prime weights and integral of ArcMajorFloor. They assume neither GRH nor a Ratios estimate. Neither closes the all-even target or validates the refuted two-sided error bound."
+  }
+}
