@@ -5,15 +5,14 @@ import Conjectures.Goldbach.LinnikThreeCarryShortPrimeFirstMoment.Reduction
 /-!
 # Scale parametrisation of the three-power first moment
 
-The verified three-power chain of
-`Conjectures.Goldbach.LinnikThreeUnconditional` proves
-`R124.Paper.Quantitative N (cutoff N)`, where
-`cutoff N = floor (logb 2 (N / (16 * logb 2 N)))`.  The frozen target of
-`L-goldbach-linnik-three-carry-short-prime-first-moment` needs the same statement
-at the much smaller exponent scale `Nat.log 2 N / 4`.
+The frozen target of
+`L-goldbach-linnik-three-carry-short-prime-first-moment` needs the three-power
+first moment at the exponent scale `Nat.log 2 N / 4`, whereas the chain
+`Conjectures.Goldbach.LinnikThreeUnconditional` is written at the scale
+`R124.Paper.cutoff N = floor (logb 2 (N / (16 * logb 2 N)))`.
 
-This module shows that the entire assembly is scale uniform.  Every structural
-ingredient of the chain is already stated for an arbitrary exponent bound `L`:
+This module proves that the assembly of the chain is scale uniform.  Every
+structural ingredient is already stated for an arbitrary exponent bound `L`:
 
 * `R124.Paper.v2_nonneg`, `real_raw`, `score_square`, `quantitative_of_raw`,
   `many_distinct` and `card_cube` take `L` as a parameter;
@@ -22,31 +21,44 @@ ingredient of the chain is already stated for an arbitrary exponent bound `L`:
   are all parametric in `L`;
 * `deleteCost` does not depend on `L` at all.
 
-Only the five analytic estimates are stated with `cutoff N`: the two moment
+Only five analytic estimates are stated with `cutoff N`: the two moment
 comparisons `M₂`, `M₃`, the tail mass bound `U`, the sieve upper bound
 `PairUpper` and the side moment `SideMoment`.  This module defines their scale
 parametrised counterparts and proves that they alone give
-`Quantitative N (L N)` for an arbitrary scale function `L`.
-
-Specialising to `Lscale N = Nat.log 2 N / 4` and combining with
-`target_of_first_moment` of the `Reduction` module yields the frozen target.
-
-Consequently the gap of the task is exactly: prove the five estimates
-`M₂'`, `M₃'`, `U'`, `PairUpper'`, `SideMoment'` at the scale `Nat.log 2 N / 4`.
-No reorganisation of the 164000 line chain is required, only a re-run of those
-five estimates at the smaller exponent range.
+`Quantitative N (L N)` for an arbitrary scale function `L`.  Specialising to
+`Lscale N = Nat.log 2 N / 4` and combining with `target_of_first_moment` of the
+`Reduction` module yields the frozen target.
 
 The reduction of `M₂'`, `M₃'` to a finite model is scale uniform as well, see
-`two_main_terms'` below.  The remaining analytic work is concentrated in the
-`R124.Paper.Tower` analysis, where the structure `Ready` carries the field
-`len : Real.log N <= cutoff N`.  That field is used in `Ready.period` to bound
-`bill (pool N xi) / cutoff N` by `price * xi`, and it fails at the scale
-`Nat.log 2 N / 4`, where `Real.log N / (Nat.log 2 N / 4)` tends to `4 * log 2`,
-about 2.77.  Re-running the tower analysis at the smaller scale therefore
-requires retuning the error constants of that analysis, not merely replacing
-`cutoff N` by a parameter.
--/
+`two_main_terms'` below, because `R124.Paper.Local.corr3_lower` is stated for an
+arbitrary exponent bound.
 
+## What this does not prove
+
+The five estimates are not proved in the repository, not even at the scale
+`cutoff N`.  What the repository proves unconditionally is
+`R124.Paper.three_powers`, that is `Existence`: for every sufficiently large
+even `N` there is a single three-power shift `h` with `N = p + q + h` for two
+distinct primes `p`, `q`.  The quantitative statement `R124.Paper.Claim`, which
+is `Quantitative N (cutoff N)` for all sufficiently large even `N`, is derived
+only from the hypotheses `Arithmetic Subtable.large`, `PairUpper` and
+`SideMoment`; none of the three is instantiated.  The row table
+`Rough.Cube.full_table` covers the 47 rows selected by `Subtable.small`, while
+the 144 rows selected by `Subtable.large` are not verified.
+
+The remaining obstacle inside the tower analysis is the field
+`Ready.len : Real.log N <= cutoff N`.  It is used once, in `Ready.period`, in
+order to turn `bill (pool N xi) / cutoff N` into `price * xi`.  At the scale
+`Lscale` the same role is played by `log_le_eight_mul_Lscale` below, with the
+constant 8 instead of 1, and `R124.Paper.Tower.choose` absorbs the enlarged
+constant because it selects `xi = (eps / 2) / C` with `C := toll + fare + 1`.
+
+Consequently the gap of the task is the analytic input of the circle method at
+the small scale: the sieve upper bound, the side moment, the major arc
+comparison and the 144 large rows.  The present module removes the scale
+mismatch from the assembly, and the module `Obstruction` packages the result
+into the single statement `target_of_estimates_at`.
+-/
 namespace Conjectures.Goldbach.LinnikThreeCarryShortPrimeFirstMoment
 
 open Finset Filter Topology MeasureTheory
