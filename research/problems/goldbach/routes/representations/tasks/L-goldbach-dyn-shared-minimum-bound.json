@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-dyn-shared-minimum-bound",
+  "statement": "∀ (n : ℕ) (A : Finset ℕ), 4 ≤ n → (∀ p ∈ A, Nat.Prime p ∧ 2 * p < n) → let D := fun p : ℕ => (((A.erase p).image (fun q => Nat.gcd (n - p) (n - q))).filter (fun g => 1 < g)).image Nat.minFac; let classKey := fun p : ℕ => if h : (D p).Nonempty then (D p).min' h else n + p + 1; let C := (A.image classKey).card; let Z := (A.filter (fun p => D p = ∅)).card; let H := (A.filter (fun p => Nat.Prime (n - p))).card; let I := ((A.filter (fun p => ¬ Nat.Prime (n - p))).image (fun p => Nat.minFac (n - p))).card; H ≤ Z ∧ C ≤ H + I ∧ (∀ w : ℕ → ℝ, (∀ p ∈ A, 0 ≤ w p ∧ w p ≤ 1) → (∀ r : ℕ, Nat.Prime r → (∑ p ∈ A.filter (fun p => r ∣ (n - p)), w p) ≤ 1) → (∑ p ∈ A, w p) ≤ (C : ℝ))",
+  "plain_statement": {
+    "zh": "对 n ≥ 4 和满足 2p < n 的有限素数集 A，按补数 n−p 与其他补数共享的最小素因子分组。无共享素因子的 Z 个成员各自独立。记总组数为 C，素数补数个数为 H，合数补数的不同最小素因子数为 I。证明 H ≤ Z、C ≤ H + I，且任一满足逐素数容量限制的权重总和至多为 C。",
+    "en": "Let n ≥ 4 and A be a finite set of primes p with 2p < n. Group complements n−p by the smallest prime factor shared with another complement. Give each of the Z unshared members its own group. Let C count groups, H prime complements and I distinct least factors of composite complements. Prove H ≤ Z, C ≤ H + I and a total weight bound of C under the prime capacities below."
+  },
+  "brief": {
+    "zh": "对每个 p，取它与其他成员的补数之间所有大于 1 的最大公因数，各取最小素因子，所得集合为 D(p)。非空时用最小值分组，否则用 n+p+1 单列。权重为 [0,1] 内实数。对每个素数 r，补数被 r 整除的成员总权重至多为 1，重数不计。全体合数补数参与计算 I。",
+    "en": "D(p) collects the least prime factors of all nontrivial gcds between n−p and other complements. Use its minimum if nonempty and the unique key n+p+1 otherwise. Weights lie in [0,1]. For each prime r, candidates with r dividing their complement have total weight at most one, regardless of multiplicity. Compute I over all composite complements."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c92ed47b16f2dfced2e5ce614a81b8a337162df7/research/problems/goldbach/routes/representations/tasks/L-goldbach-dyn-ultrashort-restricted-hit.json",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "role": "lemma"
+}

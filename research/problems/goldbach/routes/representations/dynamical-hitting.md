@@ -33,6 +33,16 @@ For even endpoints in [X,2X], H counts first primes p in [⌊√X⌋,2⌊√X⌋
 - `L-goldbach-dyn-robust-arrivals` — 探索猜想：删去一批大素数步长后仍有正比例命中 / Conjecture: positive coverage survives adversarial long-step deletions
 - `L-goldbach-dyn-exception-energy` — 用局部预测的均方误差约束漏点数 / Charge each missed endpoint to local prediction error
 
+## 补数的共享因子与平移筛 / Shared factors and translated sieves
+
+以下三条引理分别考察有限计数、记录能否区分两个端点，以及平移分布能否确定原位命中。三题均可独立审阅。它们与超短窗目标 `L-goldbach-dyn-ultrashort-restricted-hit` 的联系是探索性的。
+
+- `L-goldbach-dyn-shared-minimum-bound` — 对候选素数 p 和补数 n−p，按与其他补数共享的最小素因子分组。无共享因子的成员各占一组。设 C 为组数，Z 为无共享因子的成员数，I 为合数补数的不同最小素因子数。目标是 C ≤ H + I 与 H ≤ Z，并比较 C 和逐素因子限制总权重的选法。条件 2p < n 在 X ≥ 64 的平方根带上成立。
+- `L-goldbach-dyn-gcd-profile-obstruction` — 固定候选集 {17,19,31}，询问是否有无穷多对相距 42 的偶数，每对的全部非对角最大公因数记录与合数补数的最小素因子集合都相同，而 H 分别为 1 和 0。这里的 H 只统计这个固定集合。
+- `L-goldbach-dyn-sieve-shift-histogram` — 对平移区间中的两端分别作互素检验，比较所有平移的频数分布与指定平移的取值。在 X = 144 的例子中，只在原位把通过检验的成员解释为素数表示。
+
+For each even n in the target window take all primes in the prescribed square-root band. The first task suggests comparing the sum of C with the sum of I on that window. Establishing a strict excess on every sufficiently large admissible window remains open. The other two tasks test what information is lost when one retains only a labelled gcd profile with a set of least factors, or a histogram over translations. Neither asserts that an admissible window is missed.
+
 ## 短窗覆盖 / Local coverage
 
 把平方根素数步长的覆盖定位到每个长度约 X^(3/4) 的子窗。两矩合用可在每窗得到正比例富终点；漏点密度趋零仍需下尾估计。

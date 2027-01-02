@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-dyn-sieve-shift-histogram",
+  "statement": "let S := fun (W : Finset ℕ) (a b n t : ℕ) => (W.filter (fun u => Nat.Coprime (u + t) a ∧ Nat.Coprime (Int.natAbs ((n : ℤ) - ((u + t : ℕ) : ℤ))) b)).card; (∀ (W : Finset ℕ) (a b n d : ℕ), 0 < a → 0 < b → a ∣ d → (∀ t : ℕ, S W a b (n + d) (t + d) = S W a b n t) ∧ (∀ L j : ℕ, 0 < L → a ∣ L → b ∣ L → ((Finset.range L).filter (fun t => S W a b n t = j)).card = ((Finset.range L).filter (fun t => S W a b (n + d) t = j)).card)) ∧ S (Finset.Icc 12 24) 6 30030 220 0 = 1 ∧ S (Finset.Icc 12 24) 6 30030 226 0 = 0",
+  "plain_statement": {
+    "zh": "给定有限自然数集 W、正整数 a,b 和自然数 n,t，S(n,t) 计数 W 中使 u+t 与 a 互素且 |n−u−t| 与 b 互素的 u。对 a 的任意非负倍数 d，证明 S(n+d,t+d)=S(n,t)，两端点在每个正公倍数周期上的频数分布相同。另证 W=[12,24]、a=6、b=30030 时，S(220,0)=1 且 S(226,0)=0。",
+    "en": "For finite W in the naturals, positive a,b and natural n,t, let S(n,t) count u in W with u+t coprime to a and |n−u−t| coprime to b. For every nonnegative multiple d of a, prove S(n+d,t+d)=S(n,t) and equal histograms over every positive common period of a and b. For W=[12,24], a=6 and b=30030, also prove S(220,0)=1 and S(226,0)=0."
+  },
+  "brief": {
+    "zh": "每个正公倍数 L 和每个自然数 j 都要比较 0 ≤ t < L 内取值为 j 的平移数。补数差在整数中计算后取绝对值。具体实例取 X=144，对应原位的平方根带。任意平移处只统计互素条件。",
+    "en": "For every positive common multiple L and every natural j compare the number of shifts 0 ≤ t < L with count j. Take the absolute difference in the integers. The example uses the square-root band for X=144 at the origin. Arbitrary shifts count only the two coprimality tests."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/c92ed47b16f2dfced2e5ce614a81b8a337162df7/research/problems/goldbach/routes/representations/tasks/L-goldbach-dyn-ultrashort-restricted-hit.json",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "role": "lemma"
+}
