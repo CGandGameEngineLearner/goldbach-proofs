@@ -1,0 +1,412 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "aeb1e50542d150c9b1c97b0ad0523d21ba5db990",
+  "request_id": "mols-ten-cross-lemmas-20261228",
+  "parent": {
+    "id": "L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+    "statement_sha256": "69fb87a3b241d3ed3e3fe5819215af7ada30edf755d7d9d515a022ceee5d305f"
+  },
+  "motivation": {
+    "zh": "本提案保留原有 20 项的编号，便于逐条核对。建议先核验第 5 项的六文件证明包。第 1 项另有加强版，申请以加强版替代原结论。其余各项可独立审阅。",
+    "en": "The original 20 item numbers are retained for review. Item 5 has a six-file proof package ready for verification. Please consider the stronger replacement for item 1, then review the other items individually."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-mols-ten-counterexample-group-order",
+      "statement": "by\n  classical\n  let R := Fin 100\n  let I := Fin 5\n  let S := Fin 10\n  let Table := R → I → S\n  let Valid (X : Table) : Prop :=\n    ∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))\n  let relabel (X : Table) (σ : Equiv.Perm I) (π : I → Equiv.Perm S) : Table :=\n    fun t i => π i (X t (σ i))\n  let Normal (Y : Table) (b c : Equiv.Perm S) : Prop :=\n    Equiv.Perm.sign b = 1 ∧ Equiv.Perm.sign c = 1 ∧\n    (∀ t, Y t 0 = 0 → Y t 2 = Y t 1 ∧ Y t 3 = Y t 1 ∧ Y t 4 = Y t 1) ∧\n    (∀ t, Y t 1 = 0 → Y t 2 = Y t 0 ∧ Y t 3 = b (Y t 0) ∧ Y t 4 = c (Y t 0))\n  let Free (b : Equiv.Perm S) : Prop := ∀ x, b (b x) = x → b x = x\n  let Good (X : Table) : Prop :=\n    ∃ (σ : Equiv.Perm I) (π : I → Equiv.Perm S) (b c : Equiv.Perm S),\n      Normal (relabel X σ π) b c ∧ (Free b ∨ Free c ∨ Free (b.symm.trans c))\n  let Symmetry (X : Table) :=\n    {g : Equiv.Perm R × Equiv.Perm I // ∃ p : I → Equiv.Perm S, ∀ t i, X (g.1 t) (g.2 i) = p i (X t i)}\n  exact\n    ∀ X : Table, Valid X → ¬ Good X →\n        Nat.card (Symmetry X) = 1 ∨ Nat.card (Symmetry X) = 2",
+      "plain_statement": {
+        "zh": "对任两列投影均为双射的十符号百行五列阵列，若不能实现母题要求的偶交叉归一化及无二循环条件，则完整自同构群的阶为 1 或 2。",
+        "en": "For a 100-row five-column array on ten symbols with every two-column projection bijective, failure of the even cross and 2-cycle condition in the parent forces the full automorphism group to have order 1 or 2."
+      },
+      "brief": {
+        "zh": "允许每列单独重标。自同构按行置换、列置换组成的有序对去重，计入恒等元。群阶被 3 或 5 整除时都可推出母题所求的交叉。",
+        "en": "Count each pair of row and column permutations once if some symbol relabelling in each column realizes it. Include the identity. In particular, divisibility of the order by 3 or by 5 guarantees the desired cross."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561#discussioncomment-20782615",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-four-fixed-symbol-normal-form",
+      "statement": "by\n  classical\n  exact\n    ∀ X : Fin 100 → Fin 5 → Fin 10,\n    (∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))) →\n    (1 < Nat.card {q : Equiv.Perm (Fin 100) × Equiv.Perm (Fin 5) //\n      ∃ p : Fin 5 → Equiv.Perm (Fin 10), ∀ t i, X (q.1 t) (q.2 i) = p i (X t i)}) →\n    (¬ ∃ (σ : Equiv.Perm (Fin 5)) (π : Fin 5 → Equiv.Perm (Fin 10))\n      (b c : Equiv.Perm (Fin 10)),\n      let Y := fun (t : Fin 100) (i : Fin 5) => π i (X t (σ i))\n      Equiv.Perm.sign b = 1 ∧ Equiv.Perm.sign c = 1 ∧\n      (∀ t, Y t 0 = 0 → Y t 2 = Y t 1 ∧ Y t 3 = Y t 1 ∧ Y t 4 = Y t 1) ∧\n      (∀ t, Y t 1 = 0 → Y t 2 = Y t 0 ∧ Y t 3 = b (Y t 0) ∧ Y t 4 = c (Y t 0)) ∧\n      let free := fun p : Equiv.Perm (Fin 10) => ∀ i, p (p i) = i → p i = i\n      free b ∨ free c ∨ free (b.symm.trans c)) →\n    (∃ (e : Fin 5 → Equiv.Perm (Fin 10)) (g : Equiv.Perm (Fin 10)) (i j k l d : Fin 5),\n      let Z := fun (t : Fin 100) (h : Fin 5) => e h (X t h)\n      (i ≠ j ∧ i ≠ k ∧ i ≠ l ∧ i ≠ d ∧ j ≠ k ∧ j ≠ l ∧ j ≠ d ∧\n        k ≠ l ∧ k ≠ d ∧ l ≠ d) ∧\n      (Finset.univ.filter (fun x : Fin 10 => g x = x)).card = 4 ∧\n      g ^ 2 = 1 ∧\n      ∀ t, ∃ u, Z u i = Z t j ∧ Z u j = Z t i ∧\n        Z u k = Z t l ∧ Z u l = Z t k ∧ Z u d = g (Z t d))",
+      "plain_statement": {
+        "zh": "设十符号的 100 行五列阵列任两列投影均为双射，具有非平凡自同构，且无法按原题实现至少一个相对置换无二循环的偶交叉归一化。则存在逐列符号重标及五个不同列的排序，使得按此顺序读出的每行 (x,y,u,v,z) 都有对应行 (y,x,v,u,g(z))，其中同一个符号置换 g 的平方为恒等且恰有四个不动点。",
+        "en": "Take a 100-row, five-column array on ten symbols with every two-column projection bijective. Assume its full automorphism group is nontrivial and it admits no even cross normalization with at least one of the three relative permutations free of 2-cycles. Then some fixed ordering of the five distinct columns and some fixed symbol relabelling in each column give a corresponding row (y,x,v,u,g(z)) for each row (x,y,u,v,z), where the same permutation g squares to the identity and fixes exactly four symbols."
+      },
+      "brief": {
+        "zh": "自同构按行置换与列置换组成的对计数，允许每列独立重标。结论指定一种可实现的对称性，余列恰有三对符号互换。它没有断言存在反例，也没有排除平凡自同构群。",
+        "en": "Count automorphisms as pairs of row and column permutations that preserve the array up to independent symbol relabellings. The conclusion requires a symmetry with exactly three symbol transpositions in the remaining column. It does not assert existence of a counterexample or rule out trivial symmetry."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-eight-fixed-symbol-cross",
+      "statement": "by\n  classical\n  exact\n    ∀ X : Fin 100 → Fin 5 → Fin 10,\n    (∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))) →\n    (∃ (e : Fin 5 → Equiv.Perm (Fin 10)) (g : Equiv.Perm (Fin 10)) (i j k l d : Fin 5),\n      let Z := fun (t : Fin 100) (h : Fin 5) => e h (X t h)\n      (i ≠ j ∧ i ≠ k ∧ i ≠ l ∧ i ≠ d ∧ j ≠ k ∧ j ≠ l ∧ j ≠ d ∧\n        k ≠ l ∧ k ≠ d ∧ l ≠ d) ∧\n      (Finset.univ.filter (fun x : Fin 10 => g x = x)).card = 8 ∧\n      ∀ t, ∃ u, Z u i = Z t j ∧ Z u j = Z t i ∧\n        Z u k = Z t l ∧ Z u l = Z t k ∧ Z u d = g (Z t d)) →\n    ∃ (σ : Equiv.Perm (Fin 5)) (π : Fin 5 → Equiv.Perm (Fin 10))\n      (b c : Equiv.Perm (Fin 10)),\n      let Y := fun (t : Fin 100) (i : Fin 5) => π i (X t (σ i))\n      Equiv.Perm.sign b = 1 ∧ Equiv.Perm.sign c = 1 ∧\n      (∀ t, Y t 0 = 0 → Y t 2 = Y t 1 ∧ Y t 3 = Y t 1 ∧ Y t 4 = Y t 1) ∧\n      (∀ t, Y t 1 = 0 → Y t 2 = Y t 0 ∧ Y t 3 = b (Y t 0) ∧ Y t 4 = c (Y t 0)) ∧\n      let free := fun p : Equiv.Perm (Fin 10) => ∀ i, p (p i) = i → p i = i\n      free b ∨ free c ∨ free (b.symm.trans c)",
+      "plain_statement": {
+        "zh": "设十符号的 100 行五列阵列任两列投影均为双射。若存在逐列符号重标及五个不同列 i,j,k,l,d，使得按此顺序读出的每行 (x,y,u,v,z) 都有对应行 (y,x,v,u,g(z))，其中同一个符号置换 g 恰有八个不动点，则可另选列顺序与逐列重标，实现原题的偶交叉归一化，使 b、c、c∘b⁻¹ 至少一个不含二循环。",
+        "en": "Take a 100-row, five-column array on ten symbols with every two-column projection bijective. Suppose that after a single choice of symbol relabelling in each column and a fixed ordering of the five distinct columns, each row (x,y,u,v,z) has a corresponding row (y,x,v,u,g(z)) for one permutation g fixing exactly eight symbols. Then some possibly different column order and symbol relabellings give the even cross normalization of the parent problem with at least one of b, c and c∘b⁻¹ free of 2-cycles."
+      },
+      "brief": {
+        "zh": "此结论排除反例中的一类对称性，无需假设完整自同构群恰有两个元素。八个不动点指第五列的符号。它不处理四个固定符号的情形，也不排除平凡自同构群。",
+        "en": "This excludes one type of symmetry in a counterexample without assuming that its full automorphism group has order two. The eight fixed points are symbols of the remaining column. This lemma does not address four fixed symbols or rule out trivial symmetry."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-three-column-symmetry-orders",
+      "statement": "by\n  classical\n  let R := Fin 100\n  let I := Fin 5\n  let S := Fin 10\n  let Table := R → I → S\n  let Valid (X : Table) : Prop :=\n    ∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))\n  let Autotopies (X : Table) (i j k : I) :=\n    {a : Equiv.Perm S × Equiv.Perm S × Equiv.Perm S // ∃ u : Equiv.Perm R, ∀ t,\n      X (u t) i = a.1 (X t i) ∧ X (u t) j = a.2.1 (X t j) ∧ X (u t) k = a.2.2 (X t k)}\n  let Paratopies (X : Table) (i j k : I) :=\n    {u : Equiv.Perm R × Equiv.Perm (Fin 3) // ∃ a : Fin 3 → Equiv.Perm S, ∀ t z,\n      X (u.1 t) (![i,j,k] (u.2 z)) = a z (X t (![i,j,k] z))}\n  exact\n    ∀ X : Table, Valid X → ∀ i j k : I, i ≠ j → i ≠ k → j ≠ k →\n        let m := Nat.card (Autotopies X i j k)\n        let n := Nat.card (Paratopies X i j k)\n        (m ∣ 4 ∧ n ∣ 24) ∨ (m = 3 ∧ n ∣ 18)",
+      "plain_statement": {
+        "zh": "任取合法五列阵列的三个不同列，记该投影的自同位群阶为 m，主同位群阶为 n。则 m 整除 4 且 n 整除 24，或者 m 等于 3 且 n 整除 18。",
+        "en": "For any three distinct columns of a valid five-column array, let m and n be the orders of the autotopism and paratopism groups of the projection. Either m divides 4 and n divides 24, or m equals 3 and n divides 18."
+      },
+      "brief": {
+        "zh": "允许三个角色分别重标，主同位还可交换角色。只需原阵列任两列投影为双射。投影上的对称未必能延伸到五列。",
+        "en": "The three roles allow separate symbol relabellings. Paratopisms may also permute roles. Only pairwise bijectivity of the original array is assumed. A projection symmetry need not extend to five columns."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561#discussioncomment-20782615",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-no-fan-cover86",
+      "statement": "by\n  classical\n  exact\n    ∀ (X : Fin 100 → Fin 5 → Fin 10)\n      (E : Fin 5 → Fin 10 → Fin 5 → Equiv.Perm (Fin 10)),\n      (∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))) →\n      (∀ (t : Fin 100) (i j k : Fin 5), j ≠ i → k ≠ i →\n        E i (X t i) k ((E i (X t i) j).symm (X t j)) = X t k) →\n      let s := fun (i : Fin 5) (a : Fin 10) (k : Fin 5) =>\n        decide (Equiv.Perm.sign (E i a k) = 1)\n      let compatible := fun (i j : Fin 5) (a b : Fin 10) =>\n        ∀ k l, k ≠ i → k ≠ j → l ≠ i → l ≠ j →\n          (s i a k = s i a l ↔ s j b k = s j b l)\n      let lines := fun i : Fin 5 => Finset.univ.filter fun a : Fin 10 =>\n        ∃ (j : Fin 5) (U V : Finset (Fin 10)), i ≠ j ∧\n          (U.card = 3 ∧ V.card = 3 ∧ ∀ u ∈ U, ∀ v ∈ V, compatible i j u v) ∧ a ∈ U\n      let n := (Finset.univ.filter fun t : Fin 100 => ∃ i, X t i ∈ lines i).card\n      (¬ ∃ i j a, i ≠ j ∧\n        4 ≤ (Finset.univ.filter (fun b : Fin 10 => compatible i j a b)).card) →\n      86 ≤ n ∧ (n = 86 →\n        ∃ i j k l m : Fin 5,\n          (i ≠ j ∧ i ≠ k ∧ i ≠ l ∧ i ≠ m ∧ j ≠ k ∧ j ≠ l ∧ j ≠ m ∧\n            k ≠ l ∧ k ≠ m ∧ l ≠ m) ∧\n          (lines i).card = 6 ∧ (lines j).card = 6 ∧ (lines k).card = 6 ∧\n          (lines l).card = 3 ∧ (lines m).card = 3)",
+      "plain_statement": {
+        "zh": "设合法阵列的置换族 E 与各条线相符。若每条线在任一其他方向至多有三个兼容伙伴，取所有完全兼容三对三组中出现过的线，它们至少覆盖 86 个不同行。恰为 86 行时，五方向参与的线数排序为 3、3、6、6、6。",
+        "en": "For a valid array with a fitting family E, assume each line has at most three compatible partners in each other direction. The lines in all complete compatible three-by-three blocks cover at least 86 distinct rows. At equality the sorted counts of participating lines by direction are 3, 3, 6, 6, 6."
+      },
+      "brief": {
+        "zh": "兼容指两条线在其余三列上的置换奇偶位具有相同的相等关系。按整条线的并集计数。无需假设母题失败，亦未断言取等可达。",
+        "en": "Compatibility means equal patterns of agreement of permutation parities on the other three columns. Count the union of entire lines. No failure of the parent is assumed and no equality example is asserted."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-weighted-normal-form-count",
+      "statement": "by\n  classical\n  let R := Fin 100\n  let I := Fin 5\n  let S := Fin 10\n  let Table := R → I → S\n  let Valid (X : Table) : Prop :=\n    ∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))\n  let relabel (X : Table) (σ : Equiv.Perm I) (π : I → Equiv.Perm S) : Table :=\n    fun t i => π i (X t (σ i))\n  let Normal (Y : Table) (b c : Equiv.Perm S) : Prop :=\n    Equiv.Perm.sign b = 1 ∧ Equiv.Perm.sign c = 1 ∧\n    (∀ t, Y t 0 = 0 → Y t 2 = Y t 1 ∧ Y t 3 = Y t 1 ∧ Y t 4 = Y t 1) ∧\n    (∀ t, Y t 1 = 0 → Y t 2 = Y t 0 ∧ Y t 3 = b (Y t 0) ∧ Y t 4 = c (Y t 0))\n  let Free (b : Equiv.Perm S) : Prop := ∀ x, b (b x) = x → b x = x\n  let Good (X : Table) : Prop :=\n    ∃ (σ : Equiv.Perm I) (π : I → Equiv.Perm S) (b c : Equiv.Perm S),\n      Normal (relabel X σ π) b c ∧ (Free b ∨ Free c ∨ Free (b.symm.trans c))\n  let Symmetry (X : Table) :=\n    {g : Equiv.Perm R × Equiv.Perm I // ∃ p : I → Equiv.Perm S, ∀ t i, X (g.1 t) (g.2 i) = p i (X t i)}\n  let forms (X : Table) :=\n    let shape (p : Equiv.Perm S) := p.cycleType = {2, 2, 5} ∨ p.cycleType = {2, 3, 4}\n    {F : Set (I → S) // ∃ (σ : Equiv.Perm I) (π : I → Equiv.Perm S) (b c : Equiv.Perm S),\n      Set.range (relabel X σ π) = F ∧ Normal (relabel X σ π) b c ∧\n      shape b ∧ shape c ∧ shape (b.symm.trans c)}\n  let Fits (X : Table) (E : I → S → I → Equiv.Perm S) : Prop :=\n    ∀ (t : R) (i j k : I), j ≠ i → k ≠ i →\n      E i (X t i) k ((E i (X t i) j).symm (X t j)) = X t k\n  let count (E : I → S → I → Equiv.Perm S) : ℕ :=\n    let bit (i : I) (a : S) (k : I) := decide (Equiv.Perm.sign (E i a k) = 1)\n    let compatible (i j : I) (a b : S) := ∀ k l, k ≠ i → k ≠ j → l ≠ i → l ≠ j →\n      (bit i a k = bit i a l ↔ bit j b k = bit j b l)\n    let number (i j : I) := ∑ a : S, ∑ b : S,\n      @ite ℕ (compatible i j a b) (Classical.propDecidable _) 1 0\n    number 0 1 + number 0 2 + number 0 3 + number 0 4 + number 1 2 +\n      number 1 3 + number 1 4 + number 2 3 + number 2 4 + number 3 4\n  exact\n    ∀ X : Table, Valid X → ¬ Good X →\n      47900160 ≤ Nat.card (forms X) * Nat.card (Symmetry X) ∧\n      ∀ E, Fits X E → 12 * count E * 362880 ≤ Nat.card (forms X) * Nat.card (Symmetry X)",
+      "plain_statement": {
+        "zh": "对母题反例，记 N 为满足题面循环型限制的不同带标号偶归一化行集数，G 为完整自同构群。则 N 乘群阶至少为 47,900,160。对任一相符置换族，若兼容交叉数为 c，同一乘积还至少为 12 × c × 9!。",
+        "en": "For a counterexample let N count distinct labelled even normalized row sets satisfying the cycle restrictions and G be the full automorphism group. Then N times the order of G is at least 47,900,160. For any fitting family with c compatible crossings the product is also at least 12 × c × 9!."
+      },
+      "brief": {
+        "zh": "三个相对置换的非平凡循环长度各自为 (2,2,5) 或 (2,3,4)。兼容交叉按无序方向对和两条线计数。改变行的枚举顺序不增加 N。",
+        "en": "The nontrivial cycle lengths of each relative permutation must be (2,2,5) or (2,3,4). Count crossings by unordered direction pair and the two lines. Reordering the rows leaves N unchanged."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561#discussioncomment-20755027",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-faithful-column-action",
+      "statement": "by\n  classical\n  let R := Fin 100\n  let I := Fin 5\n  let S := Fin 10\n  let Table := R → I → S\n  let Valid (X : Table) : Prop :=\n    ∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))\n  let relabel (X : Table) (σ : Equiv.Perm I) (π : I → Equiv.Perm S) : Table :=\n    fun t i => π i (X t (σ i))\n  let Normal (Y : Table) (b c : Equiv.Perm S) : Prop :=\n    Equiv.Perm.sign b = 1 ∧ Equiv.Perm.sign c = 1 ∧\n    (∀ t, Y t 0 = 0 → Y t 2 = Y t 1 ∧ Y t 3 = Y t 1 ∧ Y t 4 = Y t 1) ∧\n    (∀ t, Y t 1 = 0 → Y t 2 = Y t 0 ∧ Y t 3 = b (Y t 0) ∧ Y t 4 = c (Y t 0))\n  let Free (b : Equiv.Perm S) : Prop := ∀ x, b (b x) = x → b x = x\n  let Good (X : Table) : Prop :=\n    ∃ (σ : Equiv.Perm I) (π : I → Equiv.Perm S) (b c : Equiv.Perm S),\n      Normal (relabel X σ π) b c ∧ (Free b ∨ Free c ∨ Free (b.symm.trans c))\n  exact\n    ∀ X : Table, Valid X → ¬ Good X → ∀ r : Equiv.Perm R,\n        (∃ p : I → Equiv.Perm S, ∀ t i, X (r t) i = p i (X t i)) → r = 1",
+      "plain_statement": {
+        "zh": "在母题反例中，若一个行置换的效果能由各列分别重标符号实现，且不交换列，则该行置换是恒等置换。",
+        "en": "In a counterexample, a row permutation realized by separate symbol relabellings with every column kept in place is the identity."
+      },
+      "brief": {
+        "zh": "这给出自同构群在五列上的作用核。特别地，若群阶为 2，非恒等元必须移动至少一列。",
+        "en": "The action on the five columns has trivial kernel. In particular, if the group has order two, its nonidentity element must move at least one column."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561#discussioncomment-20782615",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-rectangle-support-20",
+      "statement": "by\n  classical\n  let Row := Fin 100\n  let Col := Fin 5\n  let Sym := Fin 10\n  let Array5 := Row → Col → Sym\n  let Maps := Col → Sym → Col → Equiv.Perm Sym\n  let Valid (X : Array5) : Prop :=\n    ∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))\n  let Fits (X : Array5) (E : Maps) : Prop :=\n    ∀ (t : Row) (i j k : Col), j ≠ i → k ≠ i →\n      E i (X t i) k ((E i (X t i) j).symm (X t j)) = X t k\n  let Good (X : Array5) : Prop :=\n    ∃ (σ : Equiv.Perm Col) (π : Col → Equiv.Perm Sym) (b c : Equiv.Perm Sym),\n      let Y := fun (t : Row) (i : Col) => π i (X t (σ i))\n      let free := fun p : Equiv.Perm Sym => ∀ x, p (p x) = x → p x = x\n      (Equiv.Perm.sign b = 1 ∧ Equiv.Perm.sign c = 1 ∧\n        (∀ t, Y t 0 = 0 → Y t 2 = Y t 1 ∧ Y t 3 = Y t 1 ∧ Y t 4 = Y t 1) ∧\n        (∀ t, Y t 1 = 0 → Y t 2 = Y t 0 ∧ Y t 3 = b (Y t 0) ∧ Y t 4 = c (Y t 0))) ∧\n      (free b ∨ free c ∨ free (b.symm.trans c))\n  let evenBit (E : Maps) (i : Col) (a : Sym) (k : Col) : Bool :=\n    decide (Equiv.Perm.sign (E i a k) = 1)\n  let Compatible (E : Maps) (i j : Col) (a b : Sym) : Prop :=\n    ∀ k l, k ≠ i → k ≠ j → l ≠ i → l ≠ j →\n      (evenBit E i a k = evenBit E i a l ↔ evenBit E j b k = evenBit E j b l)\n  let pairCol (r s : Fin 4) : Col :=\n    if r.val < 2 ∧ s.val < 2 then 0 else\n    if 2 ≤ r.val ∧ 2 ≤ s.val then 1 else\n    if Nat.mod r.val 2 = Nat.mod s.val 2 then 2 else 3\n  let InRectangle (X : Array5) (i j : Col) (a b : Sym) (t : Row) : Prop :=\n    i < j ∧ ∃ (σ : Equiv.Perm Col) (P : Fin 4 → Row),\n      σ 0 = i ∧ σ 1 = j ∧ Function.Injective P ∧\n      (∀ r s, r ≠ s → X (P r) (σ (pairCol r s)) = X (P s) (σ (pairCol r s))) ∧\n      X (P 0) i = a ∧ X (P 2) j = b ∧ t ∈ Finset.univ.image P\n  let side (X : Array5) (i j : Col) (a b : Sym) : Finset Row :=\n    Finset.univ.filter fun t => X t i = a ∧ X t j ≠ b ∧\n      (InRectangle X i j a b t ∨ InRectangle X j i b a t)\n  let across (X : Array5) (i j : Col) (a : Sym) (B : Finset Sym) : Finset Row :=\n    (B.biUnion fun b => side X i j a b) ∪ (B.biUnion fun b => side X j i b a)\n  exact\n    ∀ (X : Array5) (E : Maps), Valid X → Fits X E → ¬ Good X →\n      ∀ (i j : Col) (A B : Finset Sym),\n        i ≠ j → A.card = 3 → B.card = 3 →\n        (∀ a ∈ A, ∀ b ∈ B, Compatible E i j a b) →\n        20 ≤ (A.biUnion fun a => across X i j a B).card",
+      "plain_statement": {
+        "zh": "设有母题反例及相符的置换族。在两个不同方向中分别选 3 条和 3 条不同的线，若全部 9 个交叉兼容，则它们的矩形支撑并集至少有 20 个不同行。",
+        "en": "In a counterexample with a fitting family, choose 3 distinct lines in one direction and three in another. If all 9 crossings are compatible, the union of their rectangle supports contains at least 20 distinct rows."
+      },
+      "brief": {
+        "zh": "只取参加题面四行矩形且位于相应两条线上的行，排除当前交点，跨交叉去重。允许额外伙伴。现有证明用到 17 行结论。",
+        "en": "Count rows on the two lines that participate in the specified four-row rectangles. Exclude the current intersection and count distinct rows across crossings. Further partners are allowed. The local proof uses the 17-row result."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-rectangle-support-17",
+      "statement": "by\n  classical\n  let Row := Fin 100\n  let Col := Fin 5\n  let Sym := Fin 10\n  let Array5 := Row → Col → Sym\n  let Maps := Col → Sym → Col → Equiv.Perm Sym\n  let Valid (X : Array5) : Prop :=\n    ∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))\n  let Fits (X : Array5) (E : Maps) : Prop :=\n    ∀ (t : Row) (i j k : Col), j ≠ i → k ≠ i →\n      E i (X t i) k ((E i (X t i) j).symm (X t j)) = X t k\n  let Good (X : Array5) : Prop :=\n    ∃ (σ : Equiv.Perm Col) (π : Col → Equiv.Perm Sym) (b c : Equiv.Perm Sym),\n      let Y := fun (t : Row) (i : Col) => π i (X t (σ i))\n      let free := fun p : Equiv.Perm Sym => ∀ x, p (p x) = x → p x = x\n      (Equiv.Perm.sign b = 1 ∧ Equiv.Perm.sign c = 1 ∧\n        (∀ t, Y t 0 = 0 → Y t 2 = Y t 1 ∧ Y t 3 = Y t 1 ∧ Y t 4 = Y t 1) ∧\n        (∀ t, Y t 1 = 0 → Y t 2 = Y t 0 ∧ Y t 3 = b (Y t 0) ∧ Y t 4 = c (Y t 0))) ∧\n      (free b ∨ free c ∨ free (b.symm.trans c))\n  let evenBit (E : Maps) (i : Col) (a : Sym) (k : Col) : Bool :=\n    decide (Equiv.Perm.sign (E i a k) = 1)\n  let Compatible (E : Maps) (i j : Col) (a b : Sym) : Prop :=\n    ∀ k l, k ≠ i → k ≠ j → l ≠ i → l ≠ j →\n      (evenBit E i a k = evenBit E i a l ↔ evenBit E j b k = evenBit E j b l)\n  let pairCol (r s : Fin 4) : Col :=\n    if r.val < 2 ∧ s.val < 2 then 0 else\n    if 2 ≤ r.val ∧ 2 ≤ s.val then 1 else\n    if Nat.mod r.val 2 = Nat.mod s.val 2 then 2 else 3\n  let InRectangle (X : Array5) (i j : Col) (a b : Sym) (t : Row) : Prop :=\n    i < j ∧ ∃ (σ : Equiv.Perm Col) (P : Fin 4 → Row),\n      σ 0 = i ∧ σ 1 = j ∧ Function.Injective P ∧\n      (∀ r s, r ≠ s → X (P r) (σ (pairCol r s)) = X (P s) (σ (pairCol r s))) ∧\n      X (P 0) i = a ∧ X (P 2) j = b ∧ t ∈ Finset.univ.image P\n  let side (X : Array5) (i j : Col) (a b : Sym) : Finset Row :=\n    Finset.univ.filter fun t => X t i = a ∧ X t j ≠ b ∧\n      (InRectangle X i j a b t ∨ InRectangle X j i b a t)\n  let across (X : Array5) (i j : Col) (a : Sym) (B : Finset Sym) : Finset Row :=\n    (B.biUnion fun b => side X i j a b) ∪ (B.biUnion fun b => side X j i b a)\n  exact\n    ∀ (X : Array5) (E : Maps), Valid X → Fits X E → ¬ Good X →\n      ∀ (i j : Col) (a a' : Sym) (B : Finset Sym),\n        i ≠ j → a ≠ a' → B.card = 3 →\n        (∀ b ∈ B, Compatible E i j a b) → (∀ b ∈ B, Compatible E i j a' b) →\n        17 ≤ (across X i j a B ∪ across X i j a' B).card",
+      "plain_statement": {
+        "zh": "设有母题反例及相符的置换族。在两个不同方向中分别选 2 条和 3 条不同的线，若全部 6 个交叉兼容，则它们的矩形支撑并集至少有 17 个不同行。",
+        "en": "In a counterexample with a fitting family, choose 2 distinct lines in one direction and three in another. If all 6 crossings are compatible, the union of their rectangle supports contains at least 17 distinct rows."
+      },
+      "brief": {
+        "zh": "只取参加题面四行矩形且位于相应两条线上的行，排除当前交点，跨交叉去重。允许额外伙伴。只需两条平行线共享三个伙伴。",
+        "en": "Count rows on the two lines that participate in the specified four-row rectangles. Exclude the current intersection and count distinct rows across crossings. Further partners are allowed. Two parallel lines with three common partners suffice."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-five-block-support-overlap",
+      "statement": "by\n  classical\n  let Row := Fin 100\n  let Col := Fin 5\n  let Sym := Fin 10\n  let Array5 := Row → Col → Sym\n  let Maps := Col → Sym → Col → Equiv.Perm Sym\n  let Valid (X : Array5) : Prop :=\n    ∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))\n  let Fits (X : Array5) (E : Maps) : Prop :=\n    ∀ (t : Row) (i j k : Col), j ≠ i → k ≠ i →\n      E i (X t i) k ((E i (X t i) j).symm (X t j)) = X t k\n  let Good (X : Array5) : Prop :=\n    ∃ (σ : Equiv.Perm Col) (π : Col → Equiv.Perm Sym) (b c : Equiv.Perm Sym),\n      let Y := fun (t : Row) (i : Col) => π i (X t (σ i))\n      let free := fun p : Equiv.Perm Sym => ∀ x, p (p x) = x → p x = x\n      (Equiv.Perm.sign b = 1 ∧ Equiv.Perm.sign c = 1 ∧\n        (∀ t, Y t 0 = 0 → Y t 2 = Y t 1 ∧ Y t 3 = Y t 1 ∧ Y t 4 = Y t 1) ∧\n        (∀ t, Y t 1 = 0 → Y t 2 = Y t 0 ∧ Y t 3 = b (Y t 0) ∧ Y t 4 = c (Y t 0))) ∧\n      (free b ∨ free c ∨ free (b.symm.trans c))\n  let evenBit (E : Maps) (i : Col) (a : Sym) (k : Col) : Bool :=\n    decide (Equiv.Perm.sign (E i a k) = 1)\n  let Compatible (E : Maps) (i j : Col) (a b : Sym) : Prop :=\n    ∀ k l, k ≠ i → k ≠ j → l ≠ i → l ≠ j →\n      (evenBit E i a k = evenBit E i a l ↔ evenBit E j b k = evenBit E j b l)\n  let pairCol (r s : Fin 4) : Col :=\n    if r.val < 2 ∧ s.val < 2 then 0 else\n    if 2 ≤ r.val ∧ 2 ≤ s.val then 1 else\n    if Nat.mod r.val 2 = Nat.mod s.val 2 then 2 else 3\n  let InRectangle (X : Array5) (i j : Col) (a b : Sym) (t : Row) : Prop :=\n    i < j ∧ ∃ (σ : Equiv.Perm Col) (P : Fin 4 → Row),\n      σ 0 = i ∧ σ 1 = j ∧ Function.Injective P ∧\n      (∀ r s, r ≠ s → X (P r) (σ (pairCol r s)) = X (P s) (σ (pairCol r s))) ∧\n      X (P 0) i = a ∧ X (P 2) j = b ∧ t ∈ Finset.univ.image P\n  let side (X : Array5) (i j : Col) (a b : Sym) : Finset Row :=\n    Finset.univ.filter fun t => X t i = a ∧ X t j ≠ b ∧\n      (InRectangle X i j a b t ∨ InRectangle X j i b a t)\n  let across (X : Array5) (i j : Col) (a : Sym) (B : Finset Sym) : Finset Row :=\n    (B.biUnion fun b => side X i j a b) ∪ (B.biUnion fun b => side X j i b a)\n  let block (E : Maps) (i j : Col) (A B : Finset Sym) : Prop :=\n    A.card = 3 ∧ B.card = 3 ∧ ∀ a ∈ A, ∀ b ∈ B, Compatible E i j a b\n  let labels (E : Maps) (i : Col) := Finset.univ.filter fun a : Sym =>\n    ∃ (j : Col) (A B : Finset Sym), i ≠ j ∧ block E i j A B ∧ a ∈ A\n  let field (X : Array5) (E : Maps) :=\n    Finset.univ.filter fun t : Row => ∃ i, X t i ∈ labels E i\n  let ind (H : Finset Row) (t : Row) : ℕ := if t ∈ H then 1 else 0\n  let twice (A B C D F : Finset Row) := Finset.univ.filter fun t : Row =>\n    2 ≤ ind A t + ind B t + ind C t + ind D t + ind F t\n  exact\n    ∀ (X : Array5) (E : Maps), Valid X → Fits X E → ¬ Good X →\n      ∀ (i j k l m : Col) (P Q : Col → Finset Sym),\n        (i ≠ j ∧ i ≠ k ∧ i ≠ l ∧ i ≠ m ∧ j ≠ k ∧ j ≠ l ∧ j ≠ m ∧\n          k ≠ l ∧ k ≠ m ∧ l ≠ m) →\n        (block E i j (P i) (Q j) ∧ block E j k (P j) (Q k) ∧\n          block E k l (P k) (Q l) ∧ block E l m (P l) (Q m) ∧\n          block E m i (P m) (Q i)) →\n        let R := fun u v => (P u).biUnion fun a => across X u v a (Q v)\n        let shared := twice (R i j) (R j k) (R k l) (R l m) (R m i)\n        100 ≤ (field X E).card + 4 * shared.card ∧\n          ((field X E).card = 86 → 4 ≤ shared.card)",
+      "plain_statement": {
+        "zh": "对有相符置换族的母题反例，沿五个互异方向组成的环在每条边选一个完全兼容三对三组。令 H 为所有完全兼容三对三组的参与线覆盖的行，D 为至少出现在所选五组中两组矩形支撑的行。则 |H| + 4|D| ≥ 100，故 |H| = 86 时 |D| ≥ 4。",
+        "en": "In a counterexample with a fitting family, choose a complete compatible three-by-three block on each edge of a cycle through all five directions. Let H be the rows covered by lines in any complete three-by-three block and D the rows in at least two of the five selected rectangle supports. Then |H| + 4|D| ≥ 100. If |H| = 86 then |D| ≥ 4."
+      },
+      "brief": {
+        "zh": "相邻两组在同一方向上选的线可不同。每行在 D 中至多计一次。未断言存在这样的环或达到取等情形。",
+        "en": "Adjacent blocks may select different lines in their common direction. Count each row of D once. Existence of such a cycle and attainability of equality are left open."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-cover86-uncovered-profile",
+      "statement": "by\n  classical\n  exact\n    ∀ (X : Fin 100 → Fin 5 → Fin 10)\n      (E : Fin 5 → Fin 10 → Fin 5 → Equiv.Perm (Fin 10)),\n      (∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))) →\n      (∀ (t : Fin 100) (i j k : Fin 5), j ≠ i → k ≠ i →\n        E i (X t i) k ((E i (X t i) j).symm (X t j)) = X t k) →\n      let s := fun (i : Fin 5) (a : Fin 10) (k : Fin 5) =>\n        decide (Equiv.Perm.sign (E i a k) = 1)\n      let compatible := fun (i j : Fin 5) (a b : Fin 10) =>\n        ∀ k l, k ≠ i → k ≠ j → l ≠ i → l ≠ j →\n          (s i a k = s i a l ↔ s j b k = s j b l)\n      let lines := fun i : Fin 5 => Finset.univ.filter fun a : Fin 10 =>\n        ∃ (j : Fin 5) (U V : Finset (Fin 10)), i ≠ j ∧\n          (U.card = 3 ∧ V.card = 3 ∧ ∀ u ∈ U, ∀ v ∈ V, compatible i j u v) ∧ a ∈ U\n      let field := Finset.univ.filter fun t : Fin 100 => ∃ i, X t i ∈ lines i\n      let profile := fun (A : Fin 5 → Finset (Fin 10)) (F : Finset (Fin 100)) =>\n        let gap := Finset.univ \\ F\n        let strand := fun (u : Fin 5) (a : Fin 10) =>\n          Finset.univ.filter fun t : Fin 100 => X t u = a\n        let width := fun u a => (gap.filter fun t => X t u = a).card\n        let split := fun u =>\n          let U := Finset.univ \\ A u\n          (∀ a ∈ U, width u a = 3 ∨ width u a = 4) ∧\n          (U.filter fun a => width u a = 3).card = 2 ∧\n          (U.filter fun a => width u a = 4).card = 2\n        let quota := fun u v => ∀ b ∉ A v,\n          ((strand v b).filter fun t =>\n            X t u ∉ A u ∧ width u (X t u) = 3 ∧ t ∉ gap).card + 2 ≤ 2 * width v b\n        let flag := fun t u => if X t u ∈ A u then (1 : ℕ) else 0\n        ∃ i j k l m : Fin 5,\n          let h := fun t => flag t i + flag t j + flag t k\n          let q := fun t => flag t l + flag t m\n          let pair := fun u v => ∀ a ∈ A u,\n            ((strand u a).filter fun t => h t = 1).card = 2 ∧\n            ((strand u a).filter fun t => X t v ∈ A v ∧ h t = 2).card = 1\n          let degree := fun u a => ((strand u a).filter fun t => h t = 3).card\n          let law := fun u => ∀ a ∉ A u,\n            (width u a = 1 ∧ degree u a = 0) ∨\n            (width u a = 2 ∧ degree u a = 2) ∨\n            (width u a = 3 ∧ degree u a = 4)\n          (i ≠ j ∧ i ≠ k ∧ i ≠ l ∧ i ≠ m ∧ j ≠ k ∧ j ≠ l ∧ j ≠ m ∧\n            k ≠ l ∧ k ≠ m ∧ l ≠ m) ∧\n          (A i).card = 6 ∧ (A j).card = 6 ∧ (A k).card = 6 ∧\n          (A l).card = 3 ∧ (A m).card = 3 ∧\n          (∀ t, (h t = 0 ∧ q t = 0) ∨ (h t = 1 ∧ q t = 2) ∨ h t = 2 ∨\n            (h t = 3 ∧ q t = 0)) ∧\n          pair l m ∧ pair m l ∧ split i ∧ split j ∧ split k ∧\n          law l ∧ law m ∧ quota l m ∧ quota m l\n      (¬ ∃ i j a, i ≠ j ∧\n        4 ≤ (Finset.univ.filter (fun b : Fin 10 => compatible i j a b)).card) →\n      field.card = 86 → profile lines field",
+      "plain_statement": {
+        "zh": "任取合法十符号百行五列阵列及相符的线置换族。假设每条线在任一其他方向上至多有三个兼容伙伴。把参加任一完全兼容三对三组的线标出。若标出线合计恰覆盖 86 行，可将五个方向排列为三个各标 6 条线的方向和两个各标 3 条线的方向。在每个 6 线方向，四条未标线各自含有的漏行数排序为 3、3、4、4。在每个 3 线方向，任一未标线的漏行数 w 与同时落在三个 6 线方向标出线上的行数 d 满足 (w,d) 为 (1,0)、(2,2) 或 (3,4)。",
+        "en": "Take a valid 100-row five-column array on ten symbols with a fitting family of permutations. Assume each line has at most three compatible partners in each other direction. Mark every line participating in any complete compatible three-by-three block. If the marked lines cover exactly 86 distinct rows, three directions have six marked lines each and two have three each. In every six-line direction the four unmarked lines contain 3, 3, 4, 4 uncovered rows in some order. For any unmarked line in a three-line direction, let w count its uncovered rows and d its rows lying on marked lines in all three six-line directions. Then (w,d) is (1,0), (2,2) or (3,4)."
+      },
+      "brief": {
+        "zh": "一行在两类方向中分别落在 h、q 条标出线上。必有 (h,q) 为 (0,0)、(1,2)、(3,0)，或 h=2。对任一 3 线方向中的每条标出线，恰两行满足 h=1，恰一行满足 h=2 且在另一个 3 线方向的标出线上。对任一 3 线方向中的每条未标线，设 M 为它的已覆盖行中，在另一个 3 线方向落在 w=3 的未标线上的行数，则 M+2≤2w。两个方向均适用。无需假设原题失败，未断言 86 行可达。",
+        "en": "Let h and q count the marked lines through a row in the six-line and three-line directions respectively. Either (h,q) is (0,0), (1,2) or (3,0), or h=2. On any marked line in either three-line direction, exactly two rows have h=1 and exactly one has h=2 and lies on a marked line in the other three-line direction. For each unmarked line in either three-line direction, count its covered rows lying on an unmarked line with w=3 in the other three-line direction. This count M satisfies M+2≤2w for the original line. No counterexample hypothesis is needed. The statement does not assert that 86 is attainable."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-boundary-completion-capacity",
+      "statement": "by\n  classical\n  let I := Fin 5\n  let S := Fin 10\n  let Grid := S → S → I → S\n  let OA (A : Grid) : Prop :=\n    (∀ x y, A x y 0 = x) ∧ (∀ x y, A x y 1 = y) ∧\n    ∀ k l : I, k ≠ l → Function.Bijective (fun p : S × S => (A p.1 p.2 k, A p.1 p.2 l))\n  let Matches (F : Set (I → S)) (a r s v : S) (B : Finset S) (L A : Grid) : Prop :=\n    OA A ∧ (∀ x y, x = a ∨ y ∈ B → A x y ∈ F) ∧\n    ∀ p : ↥(({a,r,s} : Set S)ᶜ ×ˢ (insert v (B : Set S))ᶜ),\n      A p.val.1 p.val.2 = L p.val.1 p.val.2\n  let seen (A : Grid) (B : Finset S) (r s : S) (i : I) :=\n    (B.image fun y => A r y i) ∪ (B.image fun y => A s y i)\n  let test (A : Grid) (B : Finset S) (r s : S) : Prop :=\n    (∃ i : I, i ≠ 0 ∧ i ≠ 1 ∧ (seen A B r s i).card = 6) ∧\n    ∀ M : I → Finset S,\n      (∀ j, j ≠ 0 → (M j).card = 4) →\n      (∀ j, j ≠ 0 → j ≠ 1 → Disjoint (seen A B r s j) (M j)) →\n      ∃ x y : S, x ≠ r ∧ x ≠ s ∧ y ∈ B ∧\n        ∀ j, j ≠ 0 → j ≠ 1 → A x y j ∉ M j\n  exact\n    ∀ (F : Set (I → S)) (a r s v : S) (B : Finset S) (L A D : Grid),\n      (∀ k l : I, k ≠ l → Set.InjOn (fun x : I → S => (x k, x l)) F) →\n      B.card = 3 → r ≠ a → s ≠ a → r ≠ s → v ∉ B →\n      Matches F a r s v B L A → Matches F a r s v B L D →\n      (∀ E : Grid, Matches F a r s v B L E → A ≠ D → A ≠ E → D = E) ∧\n      (test A B r s → A = D)",
+      "plain_statement": {
+        "zh": "以头两列作格坐标。固定一行 a 和三列 B 的 37 格，由任两列投影单射的行集 F 约束。另取不同的 r、s 异于 a，取 v 不在 B 中。在去掉行 a、r、s 和列 B、v 后的 42 格给定赋值。合法补全至多两种，若一种补全通过题面的边界检验，则至多一种。",
+        "en": "Use the first two coordinates as grid indices. Require the 37 cells of row a and three columns B to belong to a row set F with injective pair projections. Choose distinct r,s away from a and v outside B. Prescribe the 42 cells with x ∉ {a,r,s} and y ∉ B ∪ {v}. At most two completions exist. If one passes the stated boundary test it is unique."
+      },
+      "brief": {
+        "zh": "在 r、s 两行和 B 三列的六格里，某一输出要有六个不同值。对每个输出选避开其六格已见值的四元集，任此选择均需有两行之外的同一 B 内格在三个输出上同时避开所选集合。",
+        "en": "Some output must take six distinct values in the two by three subgrid. For every choice of four symbols per output avoiding the observed values in that output, some single cell in B outside the two rows must simultaneously avoid the three chosen sets."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561#discussioncomment-20616596",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-compatible-cross-count",
+      "statement": "by\n  classical\n  let R := Fin 100\n  let I := Fin 5\n  let S := Fin 10\n  let Table := R → I → S\n  let Valid (X : Table) : Prop :=\n    ∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))\n  let Fits (X : Table) (E : I → S → I → Equiv.Perm S) : Prop :=\n    ∀ (t : R) (i j k : I), j ≠ i → k ≠ i →\n      E i (X t i) k ((E i (X t i) j).symm (X t j)) = X t k\n  let count (E : I → S → I → Equiv.Perm S) : ℕ :=\n    let bit (i : I) (a : S) (k : I) := decide (Equiv.Perm.sign (E i a k) = 1)\n    let compatible (i j : I) (a b : S) := ∀ k l, k ≠ i → k ≠ j → l ≠ i → l ≠ j →\n      (bit i a k = bit i a l ↔ bit j b k = bit j b l)\n    let number (i j : I) := ∑ a : S, ∑ b : S,\n      @ite ℕ (compatible i j a b) (Classical.propDecidable _) 1 0\n    number 0 1 + number 0 2 + number 0 3 + number 0 4 + number 1 2 +\n      number 1 3 + number 1 4 + number 2 3 + number 2 4 + number 3 4\n  exact\n    ∀ (X : Table) (E : I → S → I → Equiv.Perm S), Valid X → Fits X E →\n      Odd (count E) ∧ 11 ≤ count E",
+      "plain_statement": {
+        "zh": "对合法阵列的任一相符置换族，逐对无序方向统计兼容的线对，所得总数为奇数且至少为 11。",
+        "en": "For any fitting permutation family on a valid array, the total number of compatible pairs of lines over unordered pairs of directions is odd and at least eleven."
+      },
+      "brief": {
+        "zh": "两条线在其余三列的奇偶位相等关系一致时兼容。同一行可来自多个方向对。请与已有奇偶性及交叉计数工作核对。",
+        "en": "Two lines are compatible when their parity bits have identical agreement patterns on the remaining three columns. Several direction pairs may give the same row. Please check prior work on parity and cross counts."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-order-three-cross-blocks",
+      "statement": "by\n  classical\n  let R := Fin 100\n  let I := Fin 5\n  let S := Fin 10\n  let Table := R → I → S\n  let Valid (X : Table) : Prop :=\n    ∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))\n  let Rotation (Y : Table) (r : Equiv.Perm R) (i j k l d : I) (p q : Equiv.Perm S) : Prop :=\n    Valid Y ∧\n    (d ≠ i ∧ d ≠ j ∧ d ≠ k ∧ d ≠ l ∧ i ≠ j ∧ i ≠ k ∧ i ≠ l ∧\n      j ≠ k ∧ j ≠ l ∧ k ≠ l) ∧\n    r ^ 3 = 1 ∧ p ^ 3 = 1 ∧ q ^ 3 = 1 ∧\n    (∀ t, Y (r t) i = p (Y t i)) ∧ (∀ t, Y (r t) j = q (Y t j)) ∧\n    (∀ t, Y (r t) l = Y t k) ∧ (∀ t, Y (r t) d = Y t l) ∧\n    (∀ t, Y (r t) k = Y t d)\n  let Blocks (f n : ℕ) : Prop :=\n    ∀ (Y : Table) (r : Equiv.Perm R) (i j k l d : I) (p q : Equiv.Perm S),\n      Rotation Y r i j k l d p q →\n      (Finset.univ.filter (fun x : S => p x = x)).card = 1 →\n      (Finset.univ.filter (fun x : S => q x = x)).card = f →\n      let M := Finset.univ.filter fun t => p (Y t i) ≠ Y t i ∧ q (Y t j) ≠ Y t j\n      let e := fun t => (Y t k, Y t l)\n      let tile := fun t => ({t, r t, r (r t)} : Finset R).image e\n      let C := M.image tile\n      (M.image e).card = n * 3 ∧ C.card = n ∧ (∀ b ∈ C, b.card = 3) ∧\n      (↑C : Set (Finset (S × S))).PairwiseDisjoint id ∧ C.biUnion id = M.image e ∧\n      ∀ t ∈ M, tile t = {(Y t k, Y t l), (Y t l, Y t d), (Y t d, Y t k)}\n  exact\n    Blocks 4 18 ∧ Blocks 1 27",
+      "plain_statement": {
+        "zh": "设合法阵列有三次复原的行置换，轮转三列，并在其余两列分别按三次复原的置换作用。若两置换的固定符号数为 (1,4) 或 (1,1)，取这两列符号均被移动的行，将轮转列中指定两列的值作为有向边。相应的 54 或 81 条边恰分为 18 或 27 组，每组是三条不同边构成的闭游走。",
+        "en": "Suppose a row permutation rotating three columns acts by symbol permutations on the two remaining columns, with the cubes of all three permutations equal to the identity. When the symbol fixed-point counts are (1,4) or (1,1), take rows where both symbols move and label them by two specified rotating coordinates. The resulting 54 or 81 directed edges partition into 18 or 27 closed walks of three distinct edges."
+      },
+      "brief": {
+        "zh": "分组由行轨道给出。可有自环，三个顶点无需互异。该分解本身没有排除三阶对称。",
+        "en": "Row orbits give the blocks. Loops are allowed and three distinct vertices are not required. The partition alone does not rule out order-three symmetry."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561#discussioncomment-20752000",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-fixed-35-row-obstruction",
+      "statement": "let baseRows : List (Fin 5 → Fin 10) := [\n  ![0, 0, 0, 0, 0],  ![0, 1, 1, 1, 1],  ![0, 2, 2, 2, 2],\n  ![0, 3, 3, 3, 3],  ![0, 4, 4, 4, 4],  ![0, 5, 5, 5, 5],\n  ![0, 6, 6, 6, 6],  ![0, 7, 7, 7, 7],  ![0, 8, 8, 8, 8],\n  ![0, 9, 9, 9, 9],  ![1, 0, 1, 2, 3],  ![2, 0, 2, 3, 1],\n  ![3, 0, 3, 4, 2],  ![4, 0, 4, 1, 5],  ![5, 0, 5, 6, 8],\n  ![6, 0, 6, 7, 9],  ![7, 0, 7, 5, 4],  ![8, 0, 8, 9, 7],\n  ![9, 0, 9, 8, 6],  ![1, 1, 2, 5, 0],  ![3, 3, 2, 6, 4],\n  ![8, 8, 2, 7, 5],  ![6, 4, 2, 8, 3],  ![7, 6, 2, 9, 8],\n  ![9, 5, 2, 1, 9],  ![5, 7, 2, 0, 6],  ![4, 9, 2, 4, 7],\n  ![6, 2, 0, 5, 6],  ![2, 5, 8, 4, 6],  ![3, 4, 1, 9, 6],\n  ![4, 1, 7, 3, 6],  ![7, 8, 5, 1, 6],  ![1, 3, 4, 7, 6],\n  ![8, 9, 3, 2, 6]]\nlet chosen : Fin 5 → Fin 10 := ![7, 1, 6, 4, 5]\nlet alternatives : List (Fin 5 → Fin 10) := [\n  ![9, 1, 6, 4, 8],  ![9, 1, 6, 4, 5],  ![9, 1, 6, 4, 3],\n  ![9, 1, 5, 4, 3],  ![9, 1, 0, 4, 8],  ![9, 1, 0, 4, 5],\n  ![9, 1, 0, 4, 3],  ![8, 1, 9, 4, 8],  ![8, 1, 9, 4, 3],\n  ![8, 1, 6, 4, 8],  ![8, 1, 6, 4, 3],  ![8, 1, 5, 4, 9],\n  ![8, 1, 5, 4, 3],  ![8, 1, 0, 4, 9],  ![8, 1, 0, 4, 8],\n  ![8, 1, 0, 4, 3],  ![7, 1, 9, 4, 5],  ![7, 1, 9, 4, 3],\n  ![7, 1, 6, 4, 3],  ![7, 1, 0, 4, 9],  ![7, 1, 0, 4, 5],\n  ![7, 1, 0, 4, 3],  ![6, 1, 9, 4, 8],  ![6, 1, 9, 4, 5],\n  ![5, 1, 9, 4, 5],  ![5, 1, 9, 4, 3],  ![5, 1, 6, 4, 5],\n  ![5, 1, 6, 4, 3],  ![5, 1, 0, 4, 9],  ![5, 1, 0, 4, 5],\n  ![5, 1, 0, 4, 3]]\nlet cannotExtend := fun L : List (Fin 5 → Fin 10) =>\n  ∀ X : Fin 100 → Fin 5 → Fin 10,\n    (∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))) →\n    ¬ (∀ u ∈ L, ∃ t, X t = u)\ncannotExtend (baseRows ++ [chosen]) ∧\n  (cannotExtend baseRows ↔ ∀ u ∈ alternatives, cannotExtend (baseRows ++ [u]))",
+      "plain_statement": {
+        "zh": "取题面列出的 34 行 B 和 w = (7,1,6,4,5)。任何合法阵列都不能同时包含 B 和 w。B 本身不可补全，当且仅当逐个加入题面其余 31 个候选行后都不可补全。",
+        "en": "For the 34 rows B listed in the statement and w = (7,1,6,4,5), no valid array contains both B and w. The set B is nonextendible if and only if adjoining each of the other 31 listed rows gives a nonextendible set."
+      },
+      "brief": {
+        "zh": "行可在任意位置。排除结论使用完整的 B 和指定行 w。对 B 本身，本项给出其余 31 个分支的等价归约。",
+        "en": "The rows may occur in any order. The exclusion uses the entire set B together with the specified row w. For B alone, this item gives an equivalence with the other 31 nonextension tests."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-fifteen-sufficient-row-sets",
+      "statement": "let decode := fun (v : ℕ) (i : Fin 5) => (⟨Nat.mod (v / (10 ^ (4 - i.val))) 10, Nat.mod_lt _ (by decide)⟩ : Fin 10)\n∀ X : Fin 100 → Fin 5 → Fin 10,\n(∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))) →\nlet has := fun (n : ℕ) (rows : Fin n → ℕ) => ∀ z, ∃ t, X t = decode (rows z)\n(has 15 ![1111, 2222, 3333, 4444, 5555, 7777, 8888, 9999, 90986, 68146, 24726, 41306, 83076, 75836, 57216] ∨\n has 15 ![6666, 10123, 20235, 30347, 40418, 50562, 60674, 70759, 90981, 59146, 74286, 25706, 62356, 38016, 43576] ∨\n has 16 ![1111, 6666, 20231, 30345, 40418, 50562, 60679, 70754, 80897, 90986, 23140, 56158, 49175, 77189, 85102, 34137] ∨\n has 15 ![4444, 10123, 20234, 40416, 50561, 60678, 70759, 80892, 90987, 27142, 53940, 42647, 66841, 98049, 85246] ∨\n has 16 ![1111, 2222, 3333, 5555, 6666, 7777, 8888, 9999, 20235, 30347, 62140, 89541, 96742, 17849, 28946, 41043] ∨\n has 16 ![0, 2222, 3333, 4444, 5555, 6666, 7777, 8888, 9999, 10123, 83159, 52175, 68146, 75198, 27162, 99137] ∨\n has 16 ![2222, 3333, 4444, 5555, 6666, 7777, 8888, 9999, 10123, 80897, 89150, 58175, 25164, 34189, 66138, 43102] ∨\n has 17 ![1111, 2222, 3333, 4444, 5555, 6666, 7777, 8888, 9999, 30348, 80896, 98149, 89240, 43642, 52741, 71543, 26947] ∨\n has 15 ![1111, 20234, 30345, 40451, 50512, 60678, 70769, 80896, 90987, 53140, 49162, 98179, 75104, 84185, 66157] ∨\n has 16 ![2222, 3333, 4444, 5555, 6666, 7777, 8888, 9999, 10125, 90984, 82138, 93179, 58140, 46157, 29103, 77196] ∨\n has 16 ![1111, 7777, 20238, 30345, 40417, 50569, 60671, 70754, 80892, 90986, 57140, 38196, 49158, 62164, 75139, 84105] ∨\n has 15 ![4444, 10123, 20231, 40419, 50567, 60675, 70756, 80892, 90984, 58145, 19740, 96243, 82049, 47546, 73941] ∨\n has 16 ![1111, 9999, 20235, 30341, 40418, 50562, 60679, 70756, 80897, 90984, 89152, 54178, 96105, 42136, 23147, 75180] ∨\n has 16 ![1111, 2222, 3333, 4444, 5555, 6666, 7777, 8888, 9999, 10123, 92159, 33198, 59174, 85146, 24165, 76130] ∨\n has 15 ![3333, 10125, 30348, 40419, 50561, 60673, 70752, 80897, 90984, 64138, 75930, 51637, 18431, 99735, 32034]) →\n∃ (σ : Equiv.Perm (Fin 5)) (π : Fin 5 → Equiv.Perm (Fin 10))\n  (b c : Equiv.Perm (Fin 10)),\n  let Y := fun (t : Fin 100) (i : Fin 5) => π i (X t (σ i))\n  Equiv.Perm.sign b = 1 ∧ Equiv.Perm.sign c = 1 ∧\n  (∀ t, Y t 0 = 0 → Y t 2 = Y t 1 ∧ Y t 3 = Y t 1 ∧ Y t 4 = Y t 1) ∧\n  (∀ t, Y t 1 = 0 → Y t 2 = Y t 0 ∧ Y t 3 = b (Y t 0) ∧ Y t 4 = c (Y t 0)) ∧\n  let free := fun p : Equiv.Perm (Fin 10) => ∀ i, p (p i) = i → p i = i\n  free b ∨ free c ∨ free (b.symm.trans c)",
+      "plain_statement": {
+        "zh": "在合法阵列中，若包含题面所列任意一组的全部行，就能实现母题要求的偶交叉归一化及无二循环条件。六组各 15 行，八组各 16 行，一组 17 行。",
+        "en": "If a valid array contains every row of any one listed set, it has the even cross with the required 2-cycle condition. Six sets have 15 rows each, eight have 16 and one has 17."
+      },
+      "brief": {
+        "zh": "每个编码按十进制五位数从左向右解码，左端补零。行序任意。未断言样本可补全、行数最小或同类边界都满足条件。",
+        "en": "Read a code as five decimal digits from left to right, padding with leading zeros. Row order is arbitrary. Feasibility, minimality and coverage of whole boundary classes are left open."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561#discussioncomment-20616596",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-even-cross-ten-origins",
+      "statement": "by\n  classical\n  let R := Fin 100\n  let I := Fin 5\n  let S := Fin 10\n  let Table := R → I → S\n  let Valid (X : Table) : Prop :=\n    ∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))\n  let relabel (X : Table) (σ : Equiv.Perm I) (π : I → Equiv.Perm S) : Table :=\n    fun t i => π i (X t (σ i))\n  let Normal (Y : Table) (b c : Equiv.Perm S) : Prop :=\n    Equiv.Perm.sign b = 1 ∧ Equiv.Perm.sign c = 1 ∧\n    (∀ t, Y t 0 = 0 → Y t 2 = Y t 1 ∧ Y t 3 = Y t 1 ∧ Y t 4 = Y t 1) ∧\n    (∀ t, Y t 1 = 0 → Y t 2 = Y t 0 ∧ Y t 3 = b (Y t 0) ∧ Y t 4 = c (Y t 0))\n  exact\n    ∀ X : Table, Valid X →\n        ∃ (i : I) (t : S → R), Function.Injective t ∧ ∀ a, X (t a) i = a ∧\n          ∃ (σ : Equiv.Perm I) (π : I → Equiv.Perm S) (b c : Equiv.Perm S), σ 0 = i ∧\n            relabel X σ π (t a) 0 = 0 ∧ relabel X σ π (t a) 1 = 0 ∧\n            Normal (relabel X σ π) b c",
+      "plain_statement": {
+        "zh": "对每个合法阵列，可以固定原阵列的某一列作为第一列。该列每个符号都能各选一个不同的行，经选列和重标后作为偶交叉的原点。",
+        "en": "One column of any valid array can serve as the common first column. Each of its ten symbols admits a distinct witness row that becomes the origin of an even cross after ordering columns and relabelling symbols."
+      },
+      "brief": {
+        "zh": "此项复核 Relestic 的观察。第二列和重标可随符号改变，未保证无二循环。请保留原归属，已有等价题时直接引用。",
+        "en": "This formalizes an observation by Relestic. The second column and relabellings may vary with the symbol. No 2-cycle condition is asserted. Please preserve attribution and reuse any equivalent registered task."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-adjacent-integer-moment",
+      "statement": "by\n  classical\n  let I := Fin 5\n  let S := Fin 10\n  let Grid := S → S → I → S\n  let OA (A : Grid) : Prop :=\n    (∀ x y, A x y 0 = x) ∧ (∀ x y, A x y 1 = y) ∧\n    ∀ k l : I, k ≠ l → Function.Bijective (fun p : S × S => (A p.1 p.2 k, A p.1 p.2 l))\n  let total (w : I → S → ℤ) (i : I) : ℤ := ∑ a, w i a\n  let value (A : Grid) (w : I → S → ℤ) (p : S × S) := ∑ i, w i (A p.1 p.2 i)\n  let cost (k t : ℤ) := (t-k)*(t-k-1)\n  let limit (w : I → S → ℤ) (k : ℤ) :=\n    10 * (∑ i, ∑ a, (w i a)^2) +\n      (∑ i, ∑ j ∈ Finset.univ.erase i, total w i * total w j) -\n      (2*k+1)*(10*∑ i, total w i) + 100*(k*(k+1))\n  exact\n    ∀ A : Grid, OA A → ∀ (w : I → S → ℤ) (k : ℤ),\n      (∑ p, cost k (value A w p)) = limit w k ∧\n      ∀ P : Finset (S × S), (∑ p ∈ P, cost k (value A w p)) ≤ limit w k",
+      "plain_statement": {
+        "zh": "合法阵列按前两坐标排成网格。对每列每符号任赋整数权重。记每格五项权重之和为 t。对任意整数 k，(t−k)(t−k−1) 的全表和等于题面给出的权重表达式，任意格子子集上的和至多为该值。",
+        "en": "Index a valid array by the first two columns. Give each column-symbol pair an arbitrary integer weight and let t be the sum of the five weights at a cell. For any integer k the sum of (t−k)(t−k−1) over the grid equals the displayed expression in the weights. Every subset sum is at most this value."
+      },
+      "brief": {
+        "zh": "表达式只用各列权重和及各权重平方。交叉项对有序不同列对求和。可用于检验部分赋值。",
+        "en": "The expression uses column totals and squares of individual weights. Cross terms range over ordered pairs of distinct columns. It can test partial assignments."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561#discussioncomment-20616596",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-order-three-edge-partition",
+      "statement": "∀ (T S : Type) [DecidableEq T] [DecidableEq S] (M : Finset T)\n  (r : Equiv.Perm T) (e : T → S × S), r ^ 3 = 1 → Function.Injective e →\n  (∀ t ∈ M, r t ∈ M) → (∀ t ∈ M, r t ≠ t) →\n  (∀ t, (e (r t)).2 = (e t).1) →\n  let tile (t : T) := ({t, r t, r (r t)} : Finset T).image e\n  let C := M.image tile\n  M.card = C.card * 3 ∧\n  (∀ b ∈ C, b.card = 3 ∧ ∃ x y z : S, b = {(x, y), (y, z), (z, x)}) ∧\n  (↑C : Set (Finset (S × S))).PairwiseDisjoint id ∧ C.biUnion id = M.image e",
+      "plain_statement": {
+        "zh": "设置换 r 的三次方是恒等，有限集在 r 下不变且其中没有不动点。若全域有向边标记 e 单射且 e(rt) 的终点是 e(t) 的起点，则该集合的边标记按轨道分解为互不相交的三边闭游走，有限集 M 的元素数等于组数的三倍。",
+        "en": "Let r cube to the identity and preserve a finite set without fixing any member. Assume a globally injective directed edge labelling with the end of e(rt) equal to the start of e(t). The edge labels on the set split into disjoint three-edge closed walks by orbit, with three elements of the set per block."
+      },
+      "brief": {
+        "zh": "这是已公开的通用工具。三条边不同，允许顶点重复。请优先复用已有等价工具。",
+        "en": "This is a previously published general tool. The edges are distinct and vertices may repeat. Please prefer an equivalent existing tool if available."
+      },
+      "source": "https://github.com/XFDG/goldbach-proofs/blob/6a1073c32763c8fea01162eb112d633941ef805a/lean/Conjectures/Goldbach/OrderThreeEdgePartition.lean",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    },
+    {
+      "id": "L-goldbach-mols-ten-six-coordinate-avoiding-rows",
+      "statement": "by\n  classical\n  let R := Fin 100\n  let I := Fin 5\n  let S := Fin 10\n  let Table := R → I → S\n  let Valid (X : Table) : Prop :=\n    ∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))\n  exact\n    ∀ X : Table, Valid X → ∀ (p : R) (k : I) (a : S), a ≠ X p k →\n      ((Finset.univ.filter fun t => X t k = a).filter fun t => ∀ i, X t i ≠ X p i).card = 6",
+      "plain_statement": {
+        "zh": "指定合法阵列的行 p、列 k 和一个不同于 p 在第 k 列取值的符号 a。在第 k 列为 a 的十行中，恰有六行在全部五列都与 p 的对应符号不同。",
+        "en": "Fix a row p and a column k in a valid array and a symbol a different from the entry of p at k. Of the ten rows with symbol a at k, exactly six differ from p in all five coordinates."
+      },
+      "brief": {
+        "zh": "用指定行及同一条线上七个避开它的行即可检测局部矛盾。讨论帖中的八行样本是这一计数的应用。",
+        "en": "A row and seven rows on a common line avoiding all its coordinates give a local obstruction. The eight-row example in the discussion illustrates this count."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/10561#discussioncomment-20616596",
+      "program": "foundation",
+      "route": "default",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": []
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-mols-ten-counterexample-group-order",
+        "L-goldbach-mols-ten-four-fixed-symbol-normal-form",
+        "L-goldbach-mols-ten-eight-fixed-symbol-cross",
+        "L-goldbach-mols-ten-three-column-symmetry-orders",
+        "L-goldbach-no-fan-cover86",
+        "L-goldbach-mols-ten-weighted-normal-form-count",
+        "L-goldbach-mols-ten-faithful-column-action",
+        "L-goldbach-mols-ten-rectangle-support-20",
+        "L-goldbach-mols-ten-rectangle-support-17",
+        "L-goldbach-mols-ten-five-block-support-overlap",
+        "L-goldbach-mols-ten-cover86-uncovered-profile",
+        "L-goldbach-mols-ten-boundary-completion-capacity",
+        "L-goldbach-mols-ten-compatible-cross-count",
+        "L-goldbach-mols-ten-order-three-cross-blocks",
+        "L-goldbach-mols-ten-fixed-35-row-obstruction",
+        "L-goldbach-mols-ten-fifteen-sufficient-row-sets",
+        "L-goldbach-mols-ten-even-cross-ten-origins",
+        "L-goldbach-mols-ten-adjacent-integer-moment",
+        "L-goldbach-order-three-edge-partition",
+        "L-goldbach-mols-ten-six-coordinate-avoiding-rows"
+      ],
+      "output": "L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+      "explanation": {
+        "zh": "这些引理给出反例的必要条件、合格交叉的充分条件及计数和补全检验。原第 1 项将群阶限制为 1 或 2。另行申请的加强版进一步排除阶为 2 的情形。仍需排除自同构群平凡的反例。",
+        "en": "These lemmas give necessary conditions on counterexamples, sufficient conditions for a good cross, and counting and completion tests. Item 1 bounds the group order to one or two. A separate proposal strengthens the conclusion to order one. Counterexamples with trivial symmetry still have to be ruled out."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "母题在 Goldbach 主研究台的动态路线 default 下。本变更集保留原提案编号。两份单题目录申请使用静态路线 mols-ten-cross。第 5 项仅按 #15451 登记。第 1 项如采用 #15710 的加强版，请勿另行登记旧版。已有等价题时请沿用原题号及署名。",
+    "en": "The parent uses the dynamic default route on the Goldbach desk. The two catalogue proposals use the static mols-ten-cross route. Register item 5 only through #15451. If the stronger statement in #15710 is adopted, omit the original item 1. Reuse existing IDs and attribution for equivalent tasks."
+  }
+}
