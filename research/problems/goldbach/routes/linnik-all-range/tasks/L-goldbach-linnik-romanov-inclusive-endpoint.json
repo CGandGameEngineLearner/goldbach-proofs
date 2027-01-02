@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-linnik-romanov-inclusive-endpoint",
+  "statement": "by\n  classical\n  exact\n    let H := fun i j : ℕ => Nat.dist (2^i) (2^j)\n    let r := fun i j : ℕ => if 2^(max i j) % 3 = 1 then 2 else 1\n    let b := fun N : ℕ => ⌊(N : ℝ) ^ (0.18474 : ℝ)⌋₊\n    let Z := fun N : ℕ => Nat.sqrt ⌊(N : ℝ) ^ (0.0923 : ℝ)⌋₊\n    let T := fun N : ℕ => ⌊(N : ℝ) ^ (0.4538 : ℝ)⌋₊\n    let P := fun N : ℕ =>\n      (Finset.Icc 1 ⌊Real.exp (Real.log N / (1000 * Real.log (Real.log N)))⌋₊).filter Nat.Prime\n    let D := fun N : ℕ => ∏ p ∈ P N, p\n    let ρ := fun h d : ℕ => if d.Coprime (3*h) then 1 / (d.totient : ℝ) else 0\n    let E := fun N h a : ℕ =>\n      ((Finset.Icc 1 (N-h)).filter (fun k => k % 3 = a)).filter (fun k =>\n        ∃ p n : ℕ, p.Prime ∧ b N ≤ p ∧ (1 < n ∧ p < n.minFac) ∧ p*n = k+h)\n    let A := fun N h : ℕ =>\n      (∑ q ∈ (Finset.Icc 1 (Z N)).filter (fun q => q.Coprime (D N)),\n        ArithmeticFunction.vonMangoldt q * ρ h q) +\n      ∑ p ∈ (Finset.Ioc (Z N) (T N)).filter (fun p => p.Prime ∧ p.Coprime h),\n        Real.log p * ρ h p\n    let F := fun N h a : ℕ =>\n      (∑ k ∈ (E N h a).filter (fun k => k.Coprime (D N)),\n        (Real.log k - ∑ p ∈ k.divisors.filter (fun p => T N < p ∧ p.Prime), Real.log p)) -\n      A N h * ((∏ p ∈ P N, (1 - ρ h p)) * ((E N h a).card : ℝ))\n    ∃ X : ℕ, ∀ N ≥ X,\n      let L := Nat.log 2 N\n      |∑ i ∈ Finset.Icc 1 L, ∑ j ∈ (Finset.Icc 1 L).erase i, F N (H i j) (r i j)| *\n        Real.log N ^ 10 ≤ 16 * (N : ℝ) * (L : ℝ)^2",
+  "plain_statement": {
+    "zh": "令 L=⌊log₂N⌋。对每对不同的有序指数 i,j∈[1,L]，以 h=|2^i−2^j| 和余类 −2^max(i,j) 模 3 选取 k，使 k+h 为最小素因子只出现一次的粗糙合数。筛去有小素因子的 k 后，从 log k 减去所有超过 ⌊N^0.4538⌋ 的素因子对数之和，允许素因子等于 k。证明按给定局部密度中心化后，总和的绝对值最终至多为 16NL²/(log N)^10。",
+    "en": "For each ordered pair of distinct exponents up to L=⌊log₂N⌋, use the prescribed residue and shift h to select k with k+h a rough composite whose least prime occurs once. After presieving k, subtract from log k the logs of all distinct prime divisors above ⌊N^0.4538⌋, including k itself. Bound the absolute centered total by 16NL²/(log N)^10 for all large N."
+  },
+  "brief": {
+    "zh": "每行先取 1≤k≤N−h，要求 k+h=pn，其中 p 是不小于 ⌊N^0.18474⌋ 的素数，n>1 的最小素因子大于 p。记这些点为 E，再将 k 限制为与小素数乘积 D 互素。中心项使用筛前的 |E| 乘以局部存活率。小除数用冯·曼戈尔特权，中段只取与 h 互素的素数。分别估计这两段，控制剩下的素数幂误差。允许素因子等于 k 正好扣掉目标素数的 log k，所以这个上界说明包含自项的替换会丢失主项。",
+    "en": "Write k+h=pn with p prime, p≥⌊N^0.18474⌋, n>1 and every prime factor of n larger than p. Apply the small-prime wheel D to k. Use the size of the set before that sieve, multiplied by the local survival factor, in the centering term. Separate small prime powers from intermediate primes coprime to h. Allowing a prime divisor equal to k removes exactly log k on primes above the cutoff."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/981556094496300c640eb487e5ca04d346ddf4a7/research/problems/goldbach/routes/linnik-all-range/tasks/L-goldbach-linnik-romanov-majority-mod-three.json",
+  "program": "exceptions",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "imports": []
+}

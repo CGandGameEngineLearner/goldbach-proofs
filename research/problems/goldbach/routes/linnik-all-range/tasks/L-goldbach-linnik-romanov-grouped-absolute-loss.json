@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-linnik-romanov-grouped-absolute-loss",
+  "statement": "by\n  classical\n  exact\n    let H := fun i j : ℕ => Nat.dist (2^i) (2^j)\n    let r := fun i j : ℕ => if 2^(max i j) % 3 = 1 then 2 else 1\n    let b := fun N : ℕ => ⌊(N : ℝ) ^ (0.18474 : ℝ)⌋₊\n    let c := fun q n : ℕ =>\n      ∑ d ∈ (q.gcd n).divisors, (d : ℤ) * ArithmeticFunction.moebius (q / d)\n    let S := fun N h : ℕ =>\n      ∑ q ∈ Finset.Icc 1 ⌊(N : ℝ) ^ (0.0923 : ℝ)⌋₊,\n        ((ArithmeticFunction.moebius q : ℝ) / (q.totient : ℝ))^2 * (c q (3*h) : ℝ)\n    let f := fun N u : ℕ =>\n      if u ≠ 0 ∧ ∀ p ∈ u.primeFactors, b N ≤ p ∧ p * b N ≤ N then (1 : ℝ) else 0\n    let G := fun N h a k : ℕ =>\n      if k ∈ (Finset.Icc 1 (N-h)).filter (fun t => t % 3 = a)\n      then (ArithmeticFunction.vonMangoldt k - S N h) * f N (k+h) else 0\n    ∃ X : ℕ, ∀ N ≥ X,\n      let L := Nat.log 2 N\n      (0.04 : ℝ) * N * (L : ℝ)^2 ≤ Real.log N *\n        ∑ k ∈ Finset.Icc 1 N,\n          |∑ i ∈ Finset.Icc 1 L, ∑ j ∈ (Finset.Icc 1 L).erase i, G N (H i j) (r i j) k|",
+  "plain_statement": {
+    "zh": "令 L=⌊log₂N⌋。固定 k，把满足余类和区间条件的所有有序二幂差 h 的贡献加成 G(k)。每项为 Λ(k) 减去在 3h 处的截断奇异级数，再乘以 k+h 的素因子窗口指示函数。证明对充分大的 N，先合并位移再逐点取绝对值仍有 log N·∑_{1≤k≤N}|G(k)|≥0.04NL²。此处 Λ 为冯·曼戈尔特函数，绝对值在位移求和之后、对 k 求和之前。",
+    "en": "Let L=⌊log₂N⌋. At each k sum over all admissible ordered differences h of powers of two. Subtract the truncated singular series at 3h from Λ(k) and multiply by the prime factor window at k+h. For this grouped sum G(k), prove log N times the sum of |G(k)| over 1≤k≤N is at least 0.04NL² for all large N."
+  },
+  "brief": {
+    "zh": "设 b=⌊N^0.18474⌋，要求 k+h 的每个素因子 p 满足 b≤p 且 pb≤N。奇异级数截到 ⌊N^0.0923⌋。取 i=2(a+1)、j=2c+1，其中 0≤a,c<⌊L/3⌋。这些位移都不被 5 整除。在满足窗口和余类条件的 5 的倍数 k 中去掉 5 的幂，便有 Λ(k)=0。此时各行贡献同号或为零。只统计这个子族就能超过 0.0328 的误差预算。该结论允许不同 k 之间继续发生带符号相消。",
+    "en": "Put b=⌊N^0.18474⌋ and require b≤p and pb≤N for each prime factor p of k+h. Truncate the singular series at ⌊N^0.0923⌋. Take i=2(a+1) and j=2c+1 with 0≤a,c<⌊L/3⌋. These shifts avoid multiples of 5. Count eligible multiples of 5 other than powers of 5. At these k, Λ(k)=0 and all terms have the same weak sign. The lower bound exceeds the error allowance 0.0328. Cancellation between different k remains possible."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/981556094496300c640eb487e5ca04d346ddf4a7/research/problems/goldbach/routes/linnik-all-range/tasks/L-goldbach-linnik-romanov-majority-mod-three.json",
+  "program": "exceptions",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "imports": []
+}

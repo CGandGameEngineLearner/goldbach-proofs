@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-linnik-romanov-mod-three-2403",
+  "statement": "by\n  classical\n  exact\n    let W := fun m : ℕ => ∃ p a : ℕ, p.Prime ∧ m = p + 2^(a+1)\n    ∃ T : ℕ, ∀ N ≥ T, Even N → 3 ∣ N →\n      let U := (Finset.Ioo 0 N).filter (fun m => Odd m ∧ 3 ∣ m)\n      2403 * U.card < 10000 * (U.filter W).card",
+  "plain_statement": {
+    "zh": "对所有充分大的 6 的倍数 N，考察区间 0<m<N 内能被 3 整除的奇数。证明其中严格超过 24.03% 的数可写成素数 p 与一个二的正整数次幂之和。若 U 是这些奇数的集合，W 是所有可表示数的集合，目标为 2403|U|<10000|U∩W|。每个 m 只计一次，允许同一个数有多个表示。起算点须对所有这些 N 统一。",
+    "en": "For every sufficiently large multiple N of 6, let U consist of the odd multiples of 3 strictly between 0 and N. Let W consist of the integers representable as a prime plus a positive power of two. Prove 2403|U|<10000|U∩W|, so more than 24.03% of U is represented. Count each integer once regardless of how many representations it has."
+  },
+  "brief": {
+    "zh": "设 t(m) 是 m 的表示次数。分别在全体 U 和其中模 7 余数为 1、2、4 的子集上计算 t 与 t(t−1) 的和，四项都按全体 U 的大小归一化。对同奇偶指数的碰撞保留较小素数的模 3 余类，并在上界筛中扣除可识别的合数。利用整数不等式 2kt≤t(t−1)+k(k+1)·1_{t>0}，在子集内取 k=15 并乘 19/12，其余点取 k=19。两处的支撑系数均为 380。合并各项后可得到不同整数的计数下界。严格过半仍需更强的估计。",
+    "en": "Sum t and t(t−1) for the representation count t on U and again on the subset with residues 1, 2, 4 modulo 7. Normalize all four sums by the size of U. Retain the smaller prime residue modulo 3 for equal exponent parities and subtract a contribution from composites. Apply 2kt≤t(t−1)+k(k+1)·1_{t>0} with k=15 and weight 19/12 on the subset and k=19 elsewhere. Both support coefficients are 380. A strict majority remains open."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/981556094496300c640eb487e5ca04d346ddf4a7/research/problems/goldbach/routes/linnik-all-range/tasks/L-goldbach-linnik-romanov-majority-mod-three.json",
+  "program": "exceptions",
+  "parallel": true,
+  "assumptions": [],
+  "depends_on": [],
+  "track": "linnik-all-range",
+  "role": "lemma",
+  "imports": []
+}
