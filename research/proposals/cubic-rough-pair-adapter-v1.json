@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "0debe579ca911905f0b8432e50428f691519bc82",
+  "request_id": "roadmap-cubic-rough-pair-adapter-v1",
+  "parent": {
+    "id": "L-goldbach-rough-dominant-prime-minor-peak",
+    "statement_sha256": "500e31dd87fa95a52abb654406f3c1ada6b3e8957a7663bc0a643a2254f352b4"
+  },
+  "motivation": {
+    "zh": "为原有固定偶数主导三因子与双因子权的次弧积分提供无损有限代数接口；不声称推出原题，也不申请自动拆题。",
+    "en": "Provide a lossless finite algebraic interface for the dominant rank-three/rank-two minor-arc integral. This is an input proposal, not a sufficient reduction or a cut claim."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-cubic-rough-pair-weighted-adapter",
+      "statement": "by\n  classical\n  exact ∀ (ι : Type) (s : Finset ι) (r b : ι → ℕ) (R S : ℕ) (w : ι → ℝ),\n    2 < R → 2 < S →\n    (∀ i ∈ s, R ≤ r i ∧ r i < 2 * R) →\n    (∀ i ∈ s, S ≤ b i ∧ b i < 2 * S) →\n    let c := s.filter fun i => 2 * R < (r i).minFac ^ 3 ∧ 2 * S < (b i).minFac ^ 3\n    let P := ∑ i ∈ s.filter (fun i => (r i).Prime ∧ (b i).Prime), w i\n    (P = (1 / 4 : ℝ) * ∑ i ∈ c, w i *\n      (1 - (ArithmeticFunction.liouville (r i) : ℝ)) *\n      (1 - (ArithmeticFunction.liouville (b i) : ℝ))) ∧\n    (P = (∑ i ∈ c, w i) -\n      (∑ i ∈ c.filter (fun i => (r i).IsSemiprime), w i) -\n      (∑ i ∈ c.filter (fun i => (b i).IsSemiprime), w i) +\n      (∑ i ∈ c.filter (fun i => (r i).IsSemiprime ∧ (b i).IsSemiprime), w i))",
+      "plain_statement": {
+        "zh": "任意有限指标集 s、自然数映射 r,b、R,S>2 及任意实权 w；所有 s 中指标满足 R≤r<2R、S≤b<2S。把 s 以两侧最小素因子的严格立方阈值筛得 c。s 上两侧均为素数的权和等于 c 上两侧 Liouville 投影乘积的四分之一；也等于 c 总权减两种半素数边际、加双半素数交集。",
+        "en": "For any finite index set s with natural-valued maps r,b, R,S>2, arbitrary real weights w and both stated dyadic interval conditions on s, let c be its two strict cubic minimum-factor cuts. The weight of prime-prime pairs in s equals both the quarter-weighted product of the two Liouville projectors on c and the total weight on c minus the two semiprime marginals plus their intersection."
+      },
+      "brief": {
+        "zh": "用最小素因子的幂与计重质因子数证明筛后只剩素数或半素数；使用 Mathlib 的 Liouville 和 IsSemiprime（含平方）定义。保留原权和重叠，不把此恒等式当作次弧抵消界。",
+        "en": "Use the minimum-factor power and factor multiplicity to classify the carrier as prime or semiprime. Use Mathlib's Liouville and IsSemiprime predicates (including squares). Retain original weights and overlap; the identity is not a minor-arc cancellation estimate."
+      },
+      "source": "https://www.goldbach.tech/api/v1/tasks/L-goldbach-rough-composite-deficit-two-three",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-cubic-rough-pair-weighted-adapter"
+      ],
+      "output": "L-goldbach-rough-dominant-prime-minor-peak",
+      "explanation": {
+        "zh": "已独立验证有限投影与重叠恒等式的辅助定理；仍需把原平方自由、粗糙、主导因子与权重掩码精确展开并处理合法小区块，再用真实次弧积分核进行换和与带号误差估计。原题尚未证毕。",
+        "en": "The auxiliary finite projector and overlap identities have been independently kernel-checked. The exact frozen squarefree, roughness, dominant-factor and weight masks still need expansion, small-cell accounting, the true integrated minor-arc kernel and a signed error estimate. The parent is not proved."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "分工清单：① 已核验：有限立方粗糙载体、Liouville 投影、双半素数重叠。② 待办：原因子分解与有序/平方自由掩码；从 [3·2^j,3·2^(j+1)) 覆盖≥3，另计因子2或 R≤2，小区块不许丢弃。③ 待办：精确次弧核 ∫_minor e((pqr+ab−N)t)dt；不能把整圆 pqr+ab=N 当次弧。④ 待办：原带号积分下界 −0.012Y；剩余真实估计未完成。",
+    "en": "Dependency checklist: (1) Verified auxiliary finite cubic-rough carrier, Liouville projector and double-semiprime overlap. (2) Open: exact factor expansion and ordered/squarefree masks; cover cofactors≥3 by [3·2^j,3·2^(j+1)), accounting separately for 2 or R≤2 cells. (3) Open: actual integrated minor-arc kernel ∫_minor e((pqr+ab−N)t)dt; the full-circle frequency equation is not the minor arc. (4) Open: the frozen signed integral lower bound −0.012Y. No parent or score claim."
+  }
+}
