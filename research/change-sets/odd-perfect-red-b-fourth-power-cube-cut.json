@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "problem": "odd-perfect",
+  "base_revision": "69ac2ad15dabb8c3292754b9143da131f82faec6",
+  "request_id": "odd-perfect-red-b-fourth-power-cube-cut",
+  "parent": {
+    "id": "L-odd-perfect-red-b-fourth-power-outside-budget",
+    "statement_sha256": "860145e3ca3b360ba28a15186a6f54752f0b79ba4e8df0714b7ba6aeebea584f"
+  },
+  "motivation": {
+    "zh": "已证的十五次幂估计覆盖 t²≤u³ 的全部四次截断预算。将待证范围收束到 t²>u³。",
+    "en": "The proved fifteenth-power estimate gives the fourth-power budget whenever t²≤u³. Restrict the open work to t²>u³."
+  },
+  "tasks": [
+    {
+      "id": "L-odd-perfect-red-b-fourth-power-cube-residual",
+      "statement": "by\n  classical\n  exact\n    ∀ n a b c : ℕ, Odd n → n.Perfect →\n      a ∈ n.primeFactors → b ∈ n.primeFactors → c ∈ n.primeFactors →\n      a < b → b < c →\n      (∀ p ∈ n.primeFactors, p ≠ b → p ≠ c → p ≤ a) →\n      n.factorization a = 2 → n.factorization b = 2 → n.factorization c = 1 →\n      let t := n / (a^2*b^2*c)\n      let u := ∏ q ∈ t.primeFactors, q^(min 4 (t.factorization q))\n      t^2 > u^3 → c^5 < 2^7*a^2*b^2*u^7",
+      "plain_statement": {
+        "zh": "红队 B · 四次截断预算的立方余支",
+        "en": "Red B · Strict cube residual for the fourth-power budget"
+      },
+      "brief": {
+        "zh": "对所有自然数 n、a、b、c，设 n 是奇完全数，a<b<c 是 n 的三个最大素因子，在 n 中的指数依次为 2、2、1。令 t=n/(a²b²c)（自然数商），u=∏_{q∣t，q 为素数} q^min(4,v_q(t))。若 t²>u³，证明 c⁵<2⁷a²b²u⁷。",
+        "en": "For all natural numbers n, a, b and c, let n be odd perfect and let a<b<c be its three largest prime factors, with valuations in n of 2, 2 and 1 respectively. Set t=n/(a²b²c) using natural number division and u=∏_{q∣t, q prime} q^min(4,v_q(t)). If t²>u³, prove c⁵<2⁷a²b²u⁷."
+      },
+      "source": "https://www.goldbach.tech/problems/odd-perfect/?lemma=L-odd-perfect-red-b-fourth-power-outside-budget",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-odd-perfect-red-b-euler-top-three-product"
+      ],
+      "route": "red-escape"
+    },
+    {
+      "id": "L-odd-perfect-red-b-fourth-power-cube-recovery",
+      "statement": "(by\n  classical\n  exact\n    ∀ n a b c : ℕ, Odd n → n.Perfect →\n      a ∈ n.primeFactors → b ∈ n.primeFactors → c ∈ n.primeFactors →\n      a < b → b < c →\n      (∀ p ∈ n.primeFactors, p ≠ b → p ≠ c → p ≤ a) →\n      n.factorization a = 2 → n.factorization b = 2 → n.factorization c = 1 →\n      let t := n / (a^2*b^2*c)\n      let u := ∏ q ∈ t.primeFactors, q^(min 4 (t.factorization q))\n      t^2 > u^3 → c^5 < 2^7*a^2*b^2*u^7) → (by\n  classical\n  exact\n    ∀ n a b c : ℕ, Odd n → n.Perfect →\n      a ∈ n.primeFactors → b ∈ n.primeFactors → c ∈ n.primeFactors →\n      a < b → b < c →\n      (∀ p ∈ n.primeFactors, p ≠ b → p ≠ c → p ≤ a) →\n      n.factorization a = 2 → n.factorization b = 2 → n.factorization c = 1 →\n      let t := n / (a^2*b^2*c)\n      let u := ∏ q ∈ t.primeFactors, q^(min 4 (t.factorization q))\n      c^5 < 2^7*a^2*b^2*u^7)",
+      "plain_statement": {
+        "zh": "红队 B · 从立方余支接回四次截断预算",
+        "en": "Red B · Recover the fourth-power budget from the cube residual"
+      },
+      "brief": {
+        "zh": "以整条严格余支为前提。对所有自然数 n、a、b、c，设 n 是奇完全数，a<b<c 是 n 的三个最大素因子，在 n 中的指数依次为 2、2、1。令 t=n/(a²b²c)（自然数商），u=∏_{q∣t，q 为素数} q^min(4,v_q(t))。若 t²>u³，应用前提。若 t²≤u³，用 c¹⁵<2²¹(ab)⁶t¹⁴ 推出同一结论。由此对所有满足上述条件的 n、a、b、c 证明 c⁵<2⁷a²b²u⁷。",
+        "en": "Assume the full strict-residual proposition. For all natural numbers n, a, b and c, let n be odd perfect and let a<b<c be its three largest prime factors, with valuations in n of 2, 2 and 1 respectively. Set t=n/(a²b²c) using natural number division and u=∏_{q∣t, q prime} q^min(4,v_q(t)). For t²>u³ apply the premise. For t²≤u³ use c¹⁵<2²¹(ab)⁶t¹⁴ to derive the same bound. Thus c⁵<2⁷a²b²u⁷ for all n, a, b and c satisfying the stated hypotheses."
+      },
+      "source": "https://www.goldbach.tech/problems/odd-perfect/?lemma=L-odd-perfect-red-b-fourth-power-outside-budget",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-odd-perfect-red-b-euler-top-three-product"
+      ],
+      "route": "red-escape"
+    }
+  ],
+  "links": [
+    {
+      "kind": "sufficient_reduction",
+      "inputs": [
+        "L-odd-perfect-red-b-fourth-power-cube-residual"
+      ],
+      "output": "L-odd-perfect-red-b-fourth-power-outside-budget",
+      "bridge": "L-odd-perfect-red-b-fourth-power-cube-recovery",
+      "explanation": {
+        "zh": "按 t²≤u³ 分情况。成立时用十五次幂估计，余下用严格余支，合得冻结父题。",
+        "en": "Split on t²≤u³. Use the fifteenth-power estimate in that case and the strict residual otherwise to recover the frozen parent."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "沿用奇完全数红队路线。等号归入已证一支，严格余支保留任意多个高赋值素因子。",
+    "en": "Use the existing odd-perfect red route. Equality belongs to the proved case. The strict residual allows any number of outside primes with high valuations."
+  }
+}
