@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "3ce03507647e459ff8633ba8894f8f26c2fc2321",
+  "request_id": "agf-parallelogram-forced-count-v1",
+  "parent": {
+    "id": "L-goldbach-agf-gring-parallelogram-even-uniqueness-bridge",
+    "statement_sha256": "afb6231ae3df9ac184f61aa7afd4e1cfda4ddb624dc1c67288ca12c4c2ace206"
+  },
+  "motivation": {
+    "zh": "父题的反向涉及同一个和的多种素数表示。讨论 #11045 已指出这些表示会限制单点扰动。这里改问一个可独立检验的定量问题。仅用严格大于目标的和，至少能确定多少个不同的偶数点？",
+    "en": "Issue #11045 notes that different prime representations of the same sum constrain a perturbation in the converse direction. How many distinct even arguments can be determined using only sums strictly above the target?"
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-agf-parallelogram-forced-count",
+      "statement": "by\n  classical\n  exact ∀ n : ℕ, 1024 ≤ n →\n    let witness := fun m : ℕ =>\n      ∃ p q a b : ℕ, p ≤ n ∧ a ≤ n ∧ p.Prime ∧ q.Prime ∧ a.Prime ∧ b.Prime ∧\n        q ≤ p ∧ b ≤ a ∧ p+q = a+b ∧ p-q = 2*m ∧ a-b < 2*m\n    let forced := fun m : ℕ =>\n      ∀ f : ℕ → ℤ,\n        (∀ r : ℕ, r.Prime → f r = (r : ℤ)^2) →\n        (∀ j : ℕ, j < m → f (2*j) = (2 * (j : ℤ))^2) →\n        (∀ x y : ℕ, x.Prime → y.Prime → y ≤ x → 2*m < x+y →\n          f (x+y) + f (x-y) = 2 * f x + 2 * f y) →\n        f (2*m) = (2 * (m : ℤ))^2\n    let T := (Finset.range (n+1)).filter fun m =>\n      2 ≤ m ∧ 2*m ≤ n ∧ witness m ∧ forced m\n    Nat.primeCounting n ≤ 4 * T.card ∧ n ≤ 4 * (Nat.log 2 n + 1) * T.card",
+      "plain_statement": {
+        "zh": "对每个自然数 n≥1024，记 T 为满足下列条件的不同自然数下标 m 的集合。要求 2≤m、2m≤n，存在素数 q≤p≤n、b≤a≤n 使 p+q=a+b 且 a−b<p−q=2m。同时要求对每个 f:ℕ→ℤ，若 f 在所有素数和所有更小的非负偶数上取平方值，且对一切素数 y≤x 且 x+y>2m 有 f(x+y)+f(x−y)=2f(x)+2f(y)，则 f(2m)=(2m)²。证明 π(n)≤4|T| 且 n≤4(⌊log₂ n⌋+1)|T|，其中 π(n) 计数不超过 n 的素数。",
+        "en": "For each natural n ≥ 1024 let T be the set of distinct indices m ≥ 2 with 2m ≤ n satisfying both conditions. There are primes q ≤ p ≤ n and b ≤ a ≤ n with p+q = a+b and a−b < p−q = 2m. Also, every f:ℕ→ℤ agreeing with the square on primes and on all smaller nonnegative evens, and satisfying f(x+y)+f(x−y) = 2f(x)+2f(y) for all primes y ≤ x with x+y > 2m, must satisfy f(2m) = (2m)². Prove π(n) ≤ 4|T| and n ≤ 4(⌊log₂ n⌋+1)|T|, where π(n) counts primes up to and including n."
+      },
+      "brief": {
+        "zh": "区分见证的个数和不同目标点的个数。四个见证素数受 n 限制，函数方程中的素数对没有该上界。只需 Mathlib，可使用 Chebyshev.pi_ge_of_four_le。",
+        "en": "Count distinct targets, allowing several witnesses for the same target. The bound n applies to the four witness primes only. The functional equation ranges over all eligible prime pairs. Mathlib provides Chebyshev.pi_ge_of_four_le."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/issues/11045",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "algebraic-goldbach-rings"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-agf-parallelogram-forced-count"
+      ],
+      "output": "L-goldbach-agf-gring-parallelogram-even-uniqueness-bridge",
+      "explanation": {
+        "zh": "这给出不使用目标本身分拆的强制性下界。没有断言被计数的目标中存在无分拆者，也没有推出父题的反向。",
+        "en": "The bound quantifies rigidity without using a split of the target itself. It says nothing about whether any counted target lacks a prime split and leaves the parent converse open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "下一步考察若某个目标没有素数分拆，能否找到一个同样没有分拆、且只用更大的和无法确定其平方值的目标。两个目标可以不同。",
+    "en": "If some target lacks a prime split, must some possibly different target lack a split and also fail to be forced by sums above it? This remains open."
+  }
+}
