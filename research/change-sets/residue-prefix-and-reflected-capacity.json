@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "16d2fe759f12f14899604bfefa1191c8449717fb",
+  "request_id": "residue-prefix-and-reflected-capacity",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "确定只靠剩余类内的素数统计能否推出逐点配对。右侧始终用真实素性，左侧允许任意满足统计约束的零一标记。",
+    "en": "Test the strength of prime counts by residue class for pointwise pairing. The reflected side uses genuine primes. The other side can use any binary marks satisfying the stated data."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-residue-prefix-sieve-obstruction",
+      "statement": "by\n  classical\n  exact\n    let data := fun (N d : ℕ) (x : ℕ → ℕ) =>\n      (∀ n, x n ≤ 1 ∧ (N < n → x n = 0)) ∧\n        ∀ a < d,\n          let L := if a ≤ N then (N - a) / d + 1 else 0\n          let P := fun k => Nat.count (fun i => (a + d * i).Prime) k\n          let X := fun k => ∑ i ∈ Finset.range k, x (a + d * i)\n          X L = P L ∧ ∀ D : ℕ,\n            (∀ k ≤ L, L * P k ≤ P L * k + D ∧ P L * k ≤ L * P k + D) →\n            ∀ k ≤ L, L * X k ≤ P L * k + D ∧ P L * k ≤ L * X k + D\n    (∀ d : ℕ, 0 < d → ∃ M : ℕ, ∀ N ≥ M,\n      ¬ (∀ x : ℕ → ℕ, data N d x → ∃ p q : ℕ, x p = 1 ∧ q.Prime ∧ p + q = N)) ∧\n    ∀ H Y : ℕ, ∃ N > Y, Even N ∧ H < N ∧ ∃ x : ℕ → ℕ,\n      data N H.factorial x ∧\n      (∀ n ≤ H, x n = if n.Prime then 1 else 0) ∧\n      (∀ n > H, ∀ q, 2 ≤ q → q ≤ H → q ∣ n → x n = 0) ∧\n      ∀ n, (N - n).Prime → x n = 0",
+      "plain_statement": {
+        "zh": "在 0 到 N 上取零一序列，区间外取零。对模 d 的每个余数，按递增顺序列出该类的 L 项。前 k 项中素数有 P(k) 个，标记有 X(k) 个。要求 X(L)=P(L)，且 |L X(k)−k P(L)| 的最大值不超过 |L P(k)−k P(L)| 的最大值，范围为 0≤k≤L。证明对每个固定正模数 d 和所有充分大的 N，都有这样的序列使每个标记 n 对应的 N−n 不是素数。再证明对任意自然数 H、Y，存在偶数 N>max(H,Y)，在模 H! 下可同时满足上述条件、在 0 至 H 严格按素性标记，并排除所有大于 H 且有 2 至 H 之间因子的数。",
+        "en": "For any fixed d>0 and every sufficiently large N, mark a subset of [0,N] so that N−n is never prime for marked n. In each residue class modulo d, list its L entries in increasing order. Write P(k) and X(k) for the counts of primes and marks in the first k entries. Require X(L)=P(L) and max |L X(k)−k P(L)| ≤ max |L P(k)−k P(L)| over 0≤k≤L in each class. Also prove that for any natural H,Y there is an even N>max(H,Y) with these properties for d=H!, with exactly the primes marked through H and no mark above H divisible by any integer from 2 through H."
+      },
+      "brief": {
+        "zh": "已验证的固定候选素数表引理给出任意大的遗漏，链接只提供这一背景。这里须在表外补齐每类的真实素数总数并守住全部统一误差界。可先用素数定理证明每个固定类中素数比例趋零，再在反射值非素的位置追赶线性目标，把真实初始段接回。没有素数的余数类要单独处理。请证明两组量词，单个偶数的例子不足以完成任务。该结果检验逐点正性路线中从单侧统计推断配对的一步。允许标记合数，结论仅限制此类推断。真正的素数卷积是否恒正仍待证明。",
+        "en": "The linked finite prime table lemma gives arbitrarily large misses. Here one must also fill the exact class totals within every valid uniform error bound. Use the prime number theorem for sparsity in each fixed class, then track a linear count in available slots and restore the initial table. Treat empty classes separately. Prove both quantifier regimes. One example does not suffice. This tests the inference from one-sided data to pointwise positivity. Composite marks are allowed, so the true prime convolution still needs a separate argument."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/44061f422f1e0b1473e321f57528e5b2cf7ba053/lean/Conjectures/Goldbach/FiniteFixedPrimeTableCrtObstruction.lean",
+      "program": "correlation",
+      "depends_on": [],
+      "parallel": true,
+      "assumptions": [],
+      "route": "representations"
+    },
+    {
+      "id": "L-goldbach-reflected-prefix-interval-test",
+      "statement": "by\n  classical\n  exact ∀ (N a d L : ℕ) (lo hi : ℕ → ℕ), Monotone hi → hi 0 = 0 →\n    let c := fun i => if (N - (a + d * i)).Prime then 0 else (1 : ℕ)\n    let C := fun k => ∑ i ∈ Finset.range k, c i\n    let hit := fun (f : ℕ → ℕ) i => if (N - (a + d * i)).Prime then f i else 0\n    let B := fun (f : ℕ → ℕ) k => ∑ i ∈ Finset.range k, hit f i\n    let ok := fun f : ℕ → ℕ =>\n      (∀ i < L, f i ≤ 1) ∧\n      ∀ k ≤ L, lo k ≤ ∑ i ∈ Finset.range k, f i ∧\n        (∑ i ∈ Finset.range k, f i) ≤ hi k\n    (∀ f, ok f → ∀ i j, i ≤ j → j ≤ L →\n      lo j + C i + B f i ≤ hi i + C j + B f j) ∧\n    ((∃ f, ok f) → ∃ g, ok g ∧ ∀ f, ok f → ∀ k ≤ L,\n      B g k ≤ B f k ∧\n      (∑ i ∈ Finset.range k, f i) + B g k ≤ (∑ i ∈ Finset.range k, g i) + B f k) ∧\n    ((∃ f, ok f ∧ ∀ i < L, (N - (a + d * i)).Prime → f i = 0) ↔\n      (∀ i j, i ≤ j → j ≤ L → lo j + C i ≤ hi i + C j))",
+      "plain_statement": {
+        "zh": "任取自然数 N、a、d、L，依次考察位置 a+dt，0≤t<L。若自然数差 N−(a+dt) 是素数，该位置记为命中位置，负差按零处理。前 k 项中非命中位置数记为 C(k)，在命中位置上的标记数记为 B(k)。每项可标零或一。对 0≤k≤L，前 k 项的标记总数须在给定的自然数下界 l(k) 与上界 u(k) 之间，含端点，u 单调不减且 u(0)=0。证明任意合规标记和任意 0≤i≤j≤L 都满足 l(j)+C(i)+B(i)≤u(i)+C(j)+B(j)。若有合规标记，证明存在同一方案，在每个前缀同时使标记的命中位置数最少、标记的非命中位置数最多。最后证明存在完全没有命中的合规标记，当且仅当对所有上述区间都有 l(j)+C(i)≤u(i)+C(j)。",
+        "en": "For natural N,a,d,L, a slot t<L is a hit slot if N−(a+dt) is prime, with subtraction truncated at zero. Use binary marks. In the first k slots, let C(k) count non-hit slots and B(k) count marked hit slots. The total marks must lie in [l(k),u(k)] for 0≤k≤L, with natural bounds, u nondecreasing and u(0)=0. Show that every feasible marking satisfies l(j)+C(i)+B(i)≤u(i)+C(j)+B(j) for 0≤i≤j≤L. If feasible, one marking minimizes marked hits and maximizes marked non-hits at every cutoff simultaneously. A feasible marking with no hits exists if and only if l(j)+C(i)≤u(i)+C(j) on every such interval."
+      },
+      "brief": {
+        "zh": "已有的对称误差带引理判定固定总量下的可行性。这里允许不同的上下界，固定真实的反射素性，还须在零命中不可能时求出同一组同时最优的标记。先按区间累加非命中容量，再分别取所有合规标记在各截止点的最小总数。在命中位置只补足该最小值，在非命中位置尽量补至上界，每步至多补一。证明两类计数的比较在递推中同时成立。请给出区间界、同时最优性和双向判据，覆盖空序列及零步长。要推出逐点正性，仍需证明真实素数满足给定界且存在严格容量缺口。",
+        "en": "The linked symmetric corridor lemma tests feasibility with fixed endpoints. Here the bounds may be asymmetric. Find one optimizer even when hits are unavoidable. First sum capacity on an interval. Take the minimum feasible total at each cutoff. On a hit slot mark only to meet this minimum. Else mark whenever the ceiling permits. Prove both comparisons together by induction. Give the interval bound, simultaneous optimum and equivalence, including empty input and zero step. Pointwise positivity still requires valid bounds on primes and an interval with a strict deficit."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/44061f422f1e0b1473e321f57528e5b2cf7ba053/lean/Conjectures/Goldbach/Hpz51vCorridor.lean",
+      "program": "correlation",
+      "depends_on": [],
+      "parallel": true,
+      "assumptions": [],
+      "route": "representations"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-residue-prefix-sieve-obstruction",
+        "L-goldbach-reflected-prefix-interval-test"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "区间判据量化每段的强制命中数。固定模数构造展示一组允许零命中的约束。两者仅检验一种推理，不能推出或反驳真实素数卷积的正性。",
+        "en": "The interval test bounds forced hits. The fixed-modulus construction exhibits constraints permitting no hits. These test a method and leave positivity of the actual prime convolution undecided."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "在表示数路线中区分固定模数的单侧信息与反射配对所需的联合信息。两个引理无相互依赖。",
+    "en": "Separate one-sided information at fixed moduli from the joint information needed for reflected pairs. The two lemmas are independent."
+  }
+}
