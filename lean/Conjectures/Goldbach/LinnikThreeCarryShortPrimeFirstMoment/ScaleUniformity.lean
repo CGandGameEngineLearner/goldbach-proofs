@@ -35,6 +35,16 @@ Consequently the gap of the task is exactly: prove the five estimates
 `M₂'`, `M₃'`, `U'`, `PairUpper'`, `SideMoment'` at the scale `Nat.log 2 N / 4`.
 No reorganisation of the 164000 line chain is required, only a re-run of those
 five estimates at the smaller exponent range.
+
+The reduction of `M₂'`, `M₃'` to a finite model is scale uniform as well, see
+`two_main_terms'` below.  The remaining analytic work is concentrated in the
+`R124.Paper.Tower` analysis, where the structure `Ready` carries the field
+`len : Real.log N <= cutoff N`.  That field is used in `Ready.period` to bound
+`bill (pool N xi) / cutoff N` by `price * xi`, and it fails at the scale
+`Nat.log 2 N / 4`, where `Real.log N / (Nat.log 2 N / 4)` tends to `4 * log 2`,
+about 2.77.  Re-running the tower analysis at the smaller scale therefore
+requires retuning the error constants of that analysis, not merely replacing
+`cutoff N` by a parameter.
 -/
 
 namespace Conjectures.Goldbach.LinnikThreeCarryShortPrimeFirstMoment
@@ -145,6 +155,37 @@ theorem quantitative_of_scale {w : ℕ → ℝ} {L : ℕ → ℕ} (hw : ValidWei
   filter_upwards [hn, hbig, hcost, real_first' hw m₂ m₃ rows, real_second' hw p s hpos]
     with N hN hl hc h1 h2
   exact quantitative_of_raw hw hN hl hc h1 h2
+
+/-! ## The finite model comparison is scale uniform
+
+The two moment comparisons `M₂`, `M₃` are reduced in the chain to a finite model
+`f : ZMod q -> R` through `R124.Paper.Local.Comparison` and
+`R124.Paper.Local.two_main_terms`.  The only scale dependent ingredient of that
+reduction is the hypothesis `0 < cutoff N` used to feed `corr3_lower`, which is
+itself stated for an arbitrary exponent bound.  Hence the reduction is scale
+uniform as well.
+-/
+
+/-- The finite model comparison at the scale `L`. -/
+def Comparison' (w : ℕ → ℝ) (L : ℕ → ℕ) (q : ℕ) [NeZero q] (f : ZMod q → ℝ) (ε : ℝ) : Prop :=
+  (∑ x, f x = q) ∧ (∑ x, f x ^ 2 ≤ (1.00934 + ε) * q) ∧
+    ∀ᶠ N in EvenLarge, M₂' w L N ≤ R124.Paper.Local.corr f N + ε ∧
+      R124.Paper.Local.corr3 f N (L N) ≤ M₃' w L N + ε
+
+/-- The two moment comparisons at the scale `L` follow from the finite model
+comparison at the scale `L`. -/
+theorem two_main_terms' {w : ℕ → ℝ} {L : ℕ → ℕ}
+    (hpos : ∀ᶠ N in EvenLarge, 0 < L N)
+    (models : ∀ ε : ℝ, 0 < ε →
+      ∃ q : ℕ, ∃ _ : NeZero q, ∃ f : ZMod q → ℝ, Comparison' w L q f ε) :
+    Upper (M₂' w L) (1 + 0.00934) ∧ Upper (fun N => -M₃' w L N) (-(1 - 0.00934)) := by
+  constructor <;> intro ε he <;> obtain ⟨q, hq, f, m, e, approach⟩ := models (ε / 2) (by positivity)
+  · filter_upwards [approach] with N h
+    have upper := (R124.Paper.Local.correlation (N : ZMod q) m e).2
+    linarith only [h.1, upper]
+  · filter_upwards [approach, hpos] with N h hl
+    have lower := R124.Paper.Local.corr3_lower N (by omega : 0 < L N) m e
+    linarith only [h.2, lower]
 
 /-! ## Specialisation to the scale of the frozen statement -/
 
