@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-rough-fifth-large-prime-row-defect",
+  "statement": "∀ N Q : ℕ, 4 ≤ N → Even N → N ≤ Q^2 →\n  ∀ Y : Finset ℕ, (∀ m ∈ Y, 1 < m ∧ N < 3*m ∧ 3*m < 2*N ∧\n    (N-m).Prime ∧ N < m.minFac^5) →\n    let P := (Finset.Icc 2 N).filter Nat.Prime\n    let Z := P.filter (fun q => Q < q)\n    let F := fun q : ℕ => Y.filter (fun m => q ∣ m)\n    let A := fun q j : ℕ => ((F q).filter (fun m =>\n      ArithmeticFunction.cardFactors m = j)).card\n    let loss : ℤ := ∑ q ∈ Z, (((F q).card : ℤ) -\n      |∑ m ∈ F q, (-1 : ℤ) ^ ArithmeticFunction.cardFactors m|)\n    let D := (Y.filter (fun m => ¬ Squarefree m)).card\n    let B := (P.product (P.product P)).filter (fun t =>\n      let u := t.1\n      let v := t.2.1\n      let w := t.2.2\n      let a := u*v\n      u < v ∧ v < w ∧ Q < w ∧ w^5 < N^3 ∧\n      N < u^5 ∧ u^4 ≤ N ∧ a^2 ≤ N ∧ a.Coprime N ∧ a*w ∈ Y)\n    (loss = 2 * (∑ q ∈ Z.filter (fun q => q^5 < N^3),\n      (min (A q 2) (A q 3) : ℤ))) ∧\n    loss ≤ 2 * ((D : ℤ) + (B.card : ℤ))",
+  "plain_statement": {
+    "zh": "设 N≥4 为偶数，Q 为自然数且 Q²≥N。取任意有限集 Y，元素 m>1 满足 N<3m<2N、N−m 为素数、minFac(m)⁵>N。对 Q<q≤N 的素数，令 F_q 为 Y 中 q 的倍数，A_j(q) 数 F_q 中 Ω(m)=j 的元素，Ω 计重数。令 L 为各行 |F_q|−|Σ_{m∈F_q}(−1)^Ω(m)| 的和。证明 L 等于在其中 q⁵<N³ 的行上 2 min(A₂(q),A₃(q)) 的和，且 L≤2(D+|B|)。D 数 Y 中非平方自由的元素。B 为素数三元组 u<v<w≤N，满足 Q<w、w⁵<N³、u⁵>N、u⁴≤N、(uv)²≤N、gcd(uv,N)=1、uvw∈Y。",
+    "en": "For even N≥4, natural Q with Q²≥N and any finite set Y of m>1 with N<3m<2N, N−m prime and minFac(m)⁵>N, group the multiples of each prime Q<q≤N in F_q. Let A_j(q) count members with Ω(m)=j, with multiplicity. Sum |F_q|−|Σ_{m∈F_q}(−1)^Ω(m)| over these rows to obtain L. Prove that L equals the sum of 2 min(A₂(q),A₃(q)) over the rows with q⁵<N³ and that L≤2(D+|B|). Here D counts nonsquarefree members of Y. B consists of prime triples u<v<w≤N with Q<w, w⁵<N³, u⁵>N, u⁴≤N, (uv)²≤N, gcd(uv,N)=1 and uvw∈Y."
+  },
+  "brief": {
+    "zh": "先排除与素数补数共行的第二项，再按商的素因子个数分类。将可配三因子按重复素因子及有序三元组分开，核对大素因子的唯一性。",
+    "en": "A prime complement occupies its row alone. Classify other hits by the factor count of the quotient. Charge matchable triples to the square error or to a sorted triple, using uniqueness of the large prime."
+  },
+  "source": "https://github.com/xiaowang52421/parity-tensors/blob/bc8a2c7939f7873c4ead09d7f6710e16af8421e1/notes/reference-tensors.md",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "assumptions": [],
+  "imports": [],
+  "role": "lemma"
+}
