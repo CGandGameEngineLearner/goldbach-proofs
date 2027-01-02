@@ -1,0 +1,11 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.AutomorphicForms.FiniteMultiplicity.MultiplicitySpaceAction
+import Functoriality.SmallRank.AutomorphicForms.FiniteMultiplicity.BoundedConductor
+import Functoriality.SmallRank.AutomorphicForms.FiniteMultiplicity.Smoothing
+import Functoriality.SmallRank.PadicGroups.DivisionAlgebraUnits.Norm
+namespace SimpleTraceFormula
+
+theorem finb (_ : AdelicGroupProperties) (hs : DivisionIdeleGroupProperties) (hd : DivisionAlgebraUnitsProperties) (ho : BoundedConductorFiniteness.FourierOperatorIdentity) : FiniteMultiplicityAwayFromS :=
+  BoundedConductorFiniteness.finb_of_boundedConductor hs (BoundedConductorFiniteness.boundedConductor_of_ramifiedPlaceOperatorsExist (BoundedConductorFiniteness.ramifiedCompletionProperties_holds hs hd) (smo_of_divisionIdeleGroupProperties_of_div hs hd) (BoundedConductorFiniteness.ramifiedPlaceOperatorsExist_of_fourierOperatorIdentity hs hd (BoundedConductorFiniteness.ramifiedCompletionProperties_holds hs hd) ho))
+
+end SimpleTraceFormula

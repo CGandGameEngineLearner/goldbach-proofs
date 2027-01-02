@@ -1,0 +1,12 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.Assembly.BaseChangeAndInduction.ConverseTheorem
+import Functoriality.SmallRank.Assembly.BaseChangeAndInduction.ConverseForInduction
+import Functoriality.SmallRank.AutomorphicForms.QuadraticInduction.Main
+import Functoriality.SmallRank.AutomorphicForms.QuadraticBaseChange.Main
+import Functoriality.SmallRank.LFunctions.TateThesis.ComplexPrincipalSeries
+namespace BaseChangeAndInduction.Main
+open RankinSelbergTheory.Main
+theorem ai2 : AI2 := BaseChangeAndInduction.ai2 converseTheorem_holds tate_thesis_unitary_hecke gammaComparisonOverExtensions_holds glob AutomorphicTensorProduct.places wOps uniW sha part ent localFactorsHaveNoPoles_holds fe
+theorem bc2 : BC2 := BaseChangeAndInduction.bc2 converseTheorem_holds psc tate_thesis_unitary_hecke ai2 multiplicativityGL2GL2 gammaComparisonOverExtensions_holds p1 wOps glob exponentBounds_holds isobaricStrongMultiplicityOne_holds₂ uniW AutomorphicTensorProduct.places fe ent part sha localFactorsHaveNoPoles_holds
+theorem maassBC : MaassBC := BaseChangeAndInduction.maassBC bc2 arch2' locN p1 glob exponentBounds_holds wOps AutomorphicTensorProduct.places AutomorphicTensorProduct.splitF
+end BaseChangeAndInduction.Main

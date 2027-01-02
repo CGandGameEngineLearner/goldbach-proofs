@@ -1,0 +1,7 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.TraceFormula.EigenspaceSeparation.PrincipalSeries
+import Functoriality.SmallRank.HeckeAlgebras.Projectors.ActionOnIrreducibles
+import Functoriality.SmallRank.TraceFormula.UnitaryDescent.DoubleCosetTraces
+namespace UnitaryBaseChange
+theorem finite_ascent : SimpleTraceFormula.SupercuspidalCoefficients → SimpleTraceFormula.IwahoriDoubleCosetTrace → SimpleTraceFormula.WeylConeCharacterIndependence → FiniteLevelAscent := finite_ascent_of_projector proj UnitaryDescentAscent.iwahoriTraceNonvanishing_holds
+end UnitaryBaseChange

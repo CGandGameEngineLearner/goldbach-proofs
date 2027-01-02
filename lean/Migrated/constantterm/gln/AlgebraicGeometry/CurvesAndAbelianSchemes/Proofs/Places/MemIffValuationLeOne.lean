@@ -1,0 +1,46 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import AlgebraicGeometry.CurvesAndAbelianSchemes.Definitions.AlgebraicCurve.DivisorClassGroup
+import AlgebraicGeometry.CurvesAndAbelianSchemes.Proofs.OpenCommand
+namespace FermatProofs.S_AlgebraicCurve_Place_mem_iff_adicValuation_le_one
+
+open IsDedekindDomain WithZero IsLocalRing
+
+noncomputable section
+
+namespace AlgebraicCurve
+p2m_export "AlgebraicCurve" "Place"
+p2m_open "AlgebraicCurve"
+
+namespace Place
+p2m_export "AlgebraicCurve.Place" "ext heightOneSpectrum adicValuation toValuationSubring"
+p2m_open "AlgebraicCurve.Place"
+
+variable {K F : Type*} [Field K] [Field F] [Algebra K F] (v : Place K F)
+
+private theorem _root_.AlgebraicCurve.Place.adicValuation_valuationSubring_gln0324 :
+    v.adicValuation.valuationSubring = v.toValuationSubring := by
+  ext x
+  rw [Valuation.mem_valuationSubring_iff]
+  constructor
+  · intro hx
+    obtain ⟨a, rfl⟩ := IsDiscreteValuationRing.exists_lift_of_le_one hx
+    exact a.2
+  · intro hx
+    exact v.heightOneSpectrum.valuation_le_one (⟨x, hx⟩ : v.toValuationSubring)
+
+p2m_export "AlgebraicCurve.Place" "adicValuation_valuationSubring_gln0324"
+private theorem rowMain {f : F} :
+    f ∈ v.toValuationSubring ↔ v.adicValuation f ≤ 1 := by
+  rw [← v.adicValuation_valuationSubring_gln0324]
+  exact Valuation.mem_valuationSubring_iff _ _
+
+end Place
+
+end AlgebraicCurve
+
+end
+
+open _root_.AlgebraicCurve _root_.FermatProofs.S_AlgebraicCurve_Place_mem_iff_adicValuation_le_one.AlgebraicCurve in
+theorem solution {K F : Type*} [Field K] [Field F] [Algebra K F] (v : Place K F) {f : F} :
+    f ∈ v.toValuationSubring ↔ v.adicValuation f ≤ 1 :=
+  AlgebraicCurve.Place.rowMain v

@@ -1,0 +1,6 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.PadicGroups.IntertwiningOperators.PolynomialFamilies
+namespace SymplecticTransfer
+theorem t5Inv : SymplecticTransfer.IntertwinerInversionObligation := PolynomialSectionFamilies.t5Inv
+theorem gindikinKarpelevich_of_rankOne : SymplecticTransfer.GindikinKarpelevichOfRankOne := PolynomialSectionFamilies.gindikinKarpelevichOfRankOne_holds
+end SymplecticTransfer

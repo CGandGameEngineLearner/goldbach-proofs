@@ -77,3 +77,26 @@ srcDir = "Migrated/constantterm/gln"
 roots = []
 globs = ["GaussianModel.Signature"]
 leanOptions = [{name = "autoImplicit", value = false}, {name = "linter.all", value = false}, {name = "maxSynthPendingDepth", value = 3}]
+
+# The gln source subset for the Watt 1995 proof.
+
+[[lean_lib]]
+name = "WattGlnCompatibility"
+srcDir = "Migrated/constantterm/gln"
+roots = []
+globs = ["ForMathlib.Compatibility.+"]
+leanOptions = [{name = "autoImplicit", value = false}, {name = "maxHeartbeats", value = 4000000}, {name = "maxRecDepth", value = 2000}, {name = "synthInstance.maxHeartbeats", value = 400000}, {name = "linter.all", value = false}]
+
+[[lean_lib]]
+name = "WattGlnCurves"
+srcDir = "Migrated/constantterm/gln"
+roots = []
+globs = ["AlgebraicGeometry.CurvesAndAbelianSchemes.+"]
+leanOptions = [{name = "autoImplicit", value = false}, {name = "backward.isDefEq.respectTransparency.types", value = false}, {name = "maxHeartbeats", value = 4000000}, {name = "maxRecDepth", value = 2000}, {name = "synthInstance.maxHeartbeats", value = 400000}, {name = "linter.all", value = false}]
+
+[[lean_lib]]
+name = "WattGlnSmallRank"
+srcDir = "Migrated/constantterm/gln"
+roots = []
+globs = ["Functoriality.SmallRank.+"]
+leanOptions = [{name = "maxHeartbeats", value = 4000000}, {name = "maxRecDepth", value = 2000}, {name = "synthInstance.maxHeartbeats", value = 400000}, {name = "linter.all", value = false}]

@@ -1,0 +1,8 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.LFunctions.GammaStability.LargeConductor
+import Functoriality.SmallRank.LFunctions.GammaStability.UnramifiedPrincipalSeries
+import Functoriality.SmallRank.LFunctions.GammaFactors.Main
+import Functoriality.SmallRank.PadicGroups.TameDivisionAlgebra.Main
+namespace BaseChangeAndInduction
+theorem stab : UniformPairGammaStability := uniformPairGammaStability_of_levelBounded st1 divLoc
+end BaseChangeAndInduction

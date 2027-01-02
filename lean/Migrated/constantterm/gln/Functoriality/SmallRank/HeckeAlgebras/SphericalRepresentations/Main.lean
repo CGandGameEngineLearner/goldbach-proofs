@@ -1,0 +1,3 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.HeckeAlgebras.SphericalRepresentations.CasselmanShalika
+import Functoriality.SmallRank.HeckeAlgebras.SphericalRepresentations.SatakeParameters

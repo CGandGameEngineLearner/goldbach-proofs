@@ -1,0 +1,33 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.Assembly.SymplecticTransfer.GeneratingFamily
+import Functoriality.SmallRank.Statements.SymplecticTransfer.ReducedHypotheses
+import Functoriality.SmallRank.AutomorphicForms.CuspFormSeparation.GammaFactorOnLine
+import Functoriality.SmallRank.AutomorphicForms.CuspFormSeparation.Main
+import Functoriality.SmallRank.AutomorphicForms.ThetaSeries.Main
+import Functoriality.SmallRank.AutomorphicForms.GenuineSections.Main
+import Functoriality.SmallRank.LFunctions.ZetaIntegralNonvanishing.Main
+import Functoriality.SmallRank.LFunctions.Unfolding.Main
+import Functoriality.SmallRank.AutomorphicForms.GlobalIntertwiningOperator.Main
+import Functoriality.SmallRank.LFunctions.Unfolding.FunctionalEquation
+import Functoriality.SmallRank.AutomorphicForms.GlobalIntertwiningOperator.GodementConvergence
+import Functoriality.SmallRank.PadicGroups.MetaplecticCover.Main
+import Functoriality.SmallRank.PadicGroups.Exponents.Main
+import Functoriality.SmallRank.PadicGroups.GenericIrreducibility.Main
+import Functoriality.SmallRank.PadicGroups.IntertwiningOperators.RankOne
+import Functoriality.SmallRank.PadicGroups.IntertwiningOperators.Factorisation
+import Functoriality.SmallRank.PadicGroups.IntertwiningOperators.GindikinKarpelevich
+import Functoriality.SmallRank.PadicGroups.GeometricLemma.Main
+import Functoriality.SmallRank.GaloisRepresentations.ImprimitiveImage.Arithmetic
+import Functoriality.SmallRank.Algebra.Ultrapatching.Ultralimits
+import Functoriality.SmallRank.GaloisRepresentations.ImprimitiveImage.PoitouTateCriterion
+import Functoriality.SmallRank.AutomorphicForms.TemperedForms.LocalData
+namespace FunFinal
+open SymplecticTransfer
+theorem prop32 : SymplecticTransfer.GammaProportionalityTier :=
+  gammaProportionalityTier_of tSec tMat localZetaObligation_holds t24 tCount tDense whittakerBounded_holds localL1Norm_holds tLine parameterDensityObligation_holds tCov globalSectionObligation_holds tConvR tNonvan unfoldingObligation_holds tII
+    t32 tEq
+theorem theoremA4 : SymplecticTransfer.TheoremA4 :=
+  theoremA4_of (theoremA3_of theoremA prop32) tSec tMat t5Base t5ExpGL t5ExpG generic_irreducibility_induced t5Rank1 t5Fact
+    whittakerOfRankOneFactorization_holds t5Inv gindikinKarpelevich_of_rankOne
+theorem inGeo : SymplecticTransfer.InGeo := tGeo
+end FunFinal

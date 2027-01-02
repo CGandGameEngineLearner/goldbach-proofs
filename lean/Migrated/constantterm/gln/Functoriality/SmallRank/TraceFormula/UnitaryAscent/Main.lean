@@ -1,0 +1,9 @@
+-- Adapted for the Goldbach Watt proof from constantterm/gln 2e2c0bfdd88ec0fd0bc137d3b503558aeb2d7474.
+import Functoriality.SmallRank.TraceFormula.UnitaryAscent.Lemmas
+import Functoriality.SmallRank.TraceFormula.UnitaryDescent.LevelsAndSemigroups
+import Functoriality.SmallRank.TraceFormula.UnitaryDescent.UnitaryTrace
+import Functoriality.SmallRank.TraceFormula.UnitaryDescent.FixedVectors
+import Functoriality.SmallRank.TraceFormula.UnitaryDescent.SmallLevels
+namespace UnitaryBaseChange
+theorem abstract_ascent : AbstractAscent := Up.abstract_ascent_of UnitaryDescentAscent.gi UnitaryDescentAscent.gt (UnitaryDescentAscent.fixedVectors_first_clauses UnitaryDescentAscent.gi) UnitaryDescentAscent.smallLevelFixedVectors_holds Up.inertCongruenceLevelEigenspace_holds
+end UnitaryBaseChange
