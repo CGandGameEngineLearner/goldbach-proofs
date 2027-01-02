@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-mols-ten-counterexample-rigidity",
+  "statement": "by\n  classical\n  let R := Fin 100\n  let I := Fin 5\n  let S := Fin 10\n  let Table := R → I → S\n  let Valid (X : Table) : Prop :=\n    ∀ i j, i ≠ j → Function.Bijective (fun t => (X t i, X t j))\n  let relabel (X : Table) (σ : Equiv.Perm I) (π : I → Equiv.Perm S) : Table :=\n    fun t i => π i (X t (σ i))\n  let Normal (Y : Table) (b c : Equiv.Perm S) : Prop :=\n    Equiv.Perm.sign b = 1 ∧ Equiv.Perm.sign c = 1 ∧\n    (∀ t, Y t 0 = 0 → Y t 2 = Y t 1 ∧ Y t 3 = Y t 1 ∧ Y t 4 = Y t 1) ∧\n    (∀ t, Y t 1 = 0 → Y t 2 = Y t 0 ∧ Y t 3 = b (Y t 0) ∧ Y t 4 = c (Y t 0))\n  let Free (b : Equiv.Perm S) : Prop := ∀ x, b (b x) = x → b x = x\n  let Good (X : Table) : Prop :=\n    ∃ (σ : Equiv.Perm I) (π : I → Equiv.Perm S) (b c : Equiv.Perm S),\n      Normal (relabel X σ π) b c ∧ (Free b ∨ Free c ∨ Free (b.symm.trans c))\n  let Symmetry (X : Table) :=\n    {g : Equiv.Perm R × Equiv.Perm I // ∃ p : I → Equiv.Perm S, ∀ t i, X (g.1 t) (g.2 i) = p i (X t i)}\n  exact\n    ∀ X : Table, Valid X → ¬ Good X →\n        Nat.card (Symmetry X) = 1",
+  "plain_statement": {
+    "zh": "设 X 是百行五列的十符号阵列，任意两列的投影都是双射。设不存在以下正规化。重排列并在各列独立重标符号后得到 Y，存在两个偶置换 b、c，使得第 0 列为 0 的每一行中第 2、3、4 列都等于第 1 列，第 1 列为 0 的每一行中第 2、3、4 列依次为第 0 列的值及其经 b、c 的像，且 b、c、先施行 b 的逆再施行 c 所得的置换中至少一个没有二循环。那么，使 X 在某组逐列符号置换下保持不变的行置换与列置换对恰有一个，即恒等对。",
+    "en": "Let X have 100 rows and five columns on ten symbols, with every two-column projection bijective. Suppose there is no normalization of the following kind. Permute the columns and independently relabel their symbols to obtain Y. For some even permutations b and c, in every row with column 0 equal to zero, columns 2, 3 and 4 all equal column 1. In every row with column 1 equal to zero, columns 2, 3 and 4 read x, b(x) and c(x), where x is the entry in column 0. At least one of b, c and the composition of c after the inverse of b has no 2-cycle. Then exactly one pair of row and column permutations preserves X up to independent symbol permutations in its columns, namely the identity pair."
+  },
+  "brief": {
+    "zh": "列号从 0 开始。只计数满足条件的行列置换对，符号置换仅为存在性见证。等价地，任一带非平凡对称性的有效阵列都有所求正规化。群阶为一的情形仍留给母题。",
+    "en": "Columns are numbered from zero. Count row and column permutation pairs only. Symbol permutations are existential witnesses. Equivalently, every valid array with a nonidentity symmetry admits the required normalization. The trivial-group case remains open for the parent."
+  },
+  "imports": [],
+  "program": "foundation",
+  "parallel": true,
+  "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-mols-ten-cross-avoiding-shared-transpositions",
+  "track": "mols-ten-cross",
+  "role": "lemma",
+  "depends_on": []
+}
