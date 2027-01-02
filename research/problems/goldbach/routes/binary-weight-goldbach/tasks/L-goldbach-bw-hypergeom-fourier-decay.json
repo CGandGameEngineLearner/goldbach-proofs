@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-bw-hypergeom-fourier-decay",
+  "statement": "by\n  classical\n  exact ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ b : ℕ, 2 ≤ b → ∃ C_b C_b' : ℝ, 0 < C_b ∧ 0 < C_b' ∧\n    let e : ℝ → ℂ := fun x => Complex.exp (((2 * Real.pi * x : ℝ) : ℂ) * Complex.I)\n    ∀ (n t : ℕ) (u : ℕ → ℤ), 1 ≤ n → t ≤ n →\n      (∀ j ∈ Finset.Icc 1 n, 1 ≤ (u j).natAbs ∧ (u j).natAbs ≤ b - 1) →\n      let a : ℕ → ℤ := fun j => u j * (b : ℤ) ^ j\n      let W : ℝ → ℂ := fun α => ((n : ℂ)⁻¹) * ∑ j ∈ Finset.Icc 1 n, e ((a j : ℝ) * α)\n      let Phi : ℝ → ℂ := fun α => ((Nat.choose n t : ℂ)⁻¹) *\n        ∑ A ∈ (Finset.Icc 1 n).powersetCard t, e (((∑ j ∈ A, a j : ℤ) : ℝ) * α)\n      let r : ℕ := min t (n - t)\n      (∀ α : ℝ, ‖Phi α‖ ≤ C * Real.exp (-c * (r : ℝ) * (1 - ‖W α‖))) ∧\n      (4 ≤ r → ∀ α : ℝ, ‖Phi α‖ ≤ C * (‖W α‖ ^ 4 + ((n : ℝ) ^ 2)⁻¹) * Real.exp (-c * (r : ℝ) * (1 - ‖W α‖))) ∧\n      (∀ v : ℝ, 0 < v → v < 1 / 2 →\n        MeasureTheory.volume.real {α : ℝ | α ∈ Set.Icc (0 : ℝ) 1 ∧ 1 - v < ‖W α‖} ≤\n          C_b * (b : ℝ) ^ (-(n : ℤ)) * Real.exp (C_b' * (n : ℝ) * v * Real.log (2 / v)))",
+  "plain_statement": {
+    "zh": "无放回取样特征函数 Φ_t 的四次权衰减界（r ≥ 4 时含 |W|⁴ + n⁻² 前因子）与大线性指数和水平集 {α ∈ [0,1] : |W(α)| > 1 − v} 的测度上界。",
+    "en": "Quartic-factor decay for the sampling-without-replacement characteristic function Φ_t (with |W|⁴ + n⁻² for r ≥ 4) and measure bound for the large-exponential-sum level set {α ∈ [0,1] : |W(α)| > 1 − v}."
+  },
+  "brief": {
+    "zh": "无条件基础引理（对应手稿引理 5）。在圆周半径 ρ = t/(n−t) 与 ρ = t/(nw + √(nt)) 上提取 ∏(1 + z_j z) 的 t 次系数并作几何平均放缩得到四次权；大值集用邻位递推 m_{j+1} 唯一性给出 b⁻ⁿ exp(C_b nv log(2/v))。",
+    "en": "Unconditional lemma (manuscript Lemma 5). Extract the t-th coefficient of ∏(1 + z_j z) on two radii and combine via AM-GM for the quartic factor; bound the level set via adjacent-digit recurrence uniqueness."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#bw-hypergeom",
+  "program": "foundation",
+  "depends_on": [],
+  "role": "lemma",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}

@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-pc-single-step-spectral-gap",
+  "statement": "by\n  classical\n  exact (∀ (b dstep K : ℕ), (100 ≤ b ∧ dstep = 1 ∧ K = 1) ∨\n    (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1) ∨\n    (4001 ≤ b ∧ Odd b ∧ dstep = 2 ∧ 2 ≤ K ∧ K ≤ b / 50) →\n    ∃ c_b : ℝ, 0 < c_b ∧ ∀ (ℓ r₀ : ℕ) (p : ℝ),\n      ((dstep = 1 ∧ K = 1 → ℓ ≤ 1) ∧\n       (101 ≤ b ∧ Odd b ∧ dstep = 2 ∧ K = 1 → ℓ = 0) ∧\n       (4001 ≤ b ∧ dstep = 2 ∧ 2 ≤ K → ℓ + K ≤ b / 50)) →\n      r₀ ≤ K → 0 < p → p ≤ 3 / 4 →\n      let m_r : ℕ → ℕ := fun r => b - dstep * (ℓ + r)\n      let m₀ : ℕ := m_r 0\n      let prob : ℕ → ℝ := fun r => if r = r₀ then 1 - p else p / (K : ℝ)\n      let Ω := Finset.range m₀ ×ˢ Finset.range m₀\n      let μ : ℕ × ℕ → ℝ := fun z => ∑ r ∈ Finset.range (K + 1),\n        if z.1 < m_r r ∧ z.2 < m_r r then prob r / ((m_r r : ℝ) ^ 2) else 0\n      let K_op : (ℕ × ℕ → ℝ) → (ℕ × ℕ → ℝ) := fun G z =>\n        if μ z = 0 then 0 else (μ z)⁻¹ * ∑ r ∈ Finset.range (K + 1),\n          if z.1 < m_r r ∧ z.2 < m_r r then (prob r / ((m_r r : ℝ) ^ 2)) * G (m_r r - 1 - z.1, m_r r - 1 - z.2) else 0\n      ∀ G : ℕ × ℕ → ℝ,\n        (∀ z ∈ Ω, ∑ w ∈ Ω.filter (fun w => (w.1 : ℤ) - (w.2 : ℤ) = (z.1 : ℤ) - (z.2 : ℤ) ∧\n          Nat.mod w.1 dstep = Nat.mod z.1 dstep), μ w * G w = 0) →\n        ∑ z ∈ Ω, μ z * (K_op G z) ^ 2 ≤ Real.exp (-2 * c_b * p) * ∑ z ∈ Ω, μ z * (G z) ^ 2) ∧\n  (∀ ζ : ℝ, 0 < ζ → ζ < 1 / 4 → ∃ C c_ζ : ℝ, 0 < C ∧ 0 < c_ζ ∧\n    ∀ (b K ℓ r₀ : ℕ) (p : ℝ), 4001 ≤ b → Odd b → b / 100 ≤ K → K ≤ b / 50 →\n      ℓ + K ≤ b / 50 → r₀ ≤ K → 0 < p → p ≤ 3 / 4 →\n      let m_r : ℕ → ℕ := fun r => b - 2 * (ℓ + r)\n      let m₀ : ℕ := m_r 0\n      let prob : ℕ → ℝ := fun r => if r = r₀ then 1 - p else p / (K : ℝ)\n      let Ω := Finset.range m₀ ×ˢ Finset.range m₀\n      let μ : ℕ × ℕ → ℝ := fun z => ∑ r ∈ Finset.range (K + 1),\n        if z.1 < m_r r ∧ z.2 < m_r r then prob r / ((m_r r : ℝ) ^ 2) else 0\n      let chain : ℕ × ℕ → Finset (ℕ × ℕ) := fun z =>\n        Ω.filter (fun w => (w.1 : ℤ) - (w.2 : ℤ) = (z.1 : ℤ) - (z.2 : ℤ) ∧ Nat.mod w.1 2 = Nat.mod z.1 2)\n      let shortChain : ℕ × ℕ → Prop := fun z => ((chain z).card : ℝ) - 1 < ζ * (K : ℝ)\n      let K_op : (ℕ × ℕ → ℝ) → (ℕ × ℕ → ℝ) := fun G z =>\n        if μ z = 0 then 0 else (μ z)⁻¹ * ∑ r ∈ Finset.range (K + 1),\n          if z.1 < m_r r ∧ z.2 < m_r r then (prob r / ((m_r r : ℝ) ^ 2)) * G (m_r r - 1 - z.1, m_r r - 1 - z.2) else 0\n      (∑ z ∈ Ω.filter shortChain, μ z ≤ C * ζ ^ 2) ∧\n      (∀ G : ℕ × ℕ → ℝ,\n        (∀ z ∈ Ω, ∑ w ∈ chain z, μ w * G w = 0) →\n        (∀ z ∈ Ω, shortChain z → G z = 0) →\n        ∑ z ∈ Ω, μ z * (K_op G z) ^ 2 ≤ Real.exp (-2 * c_ζ * p) * ∑ z ∈ Ω, μ z * (G z) ^ 2))",
+  "plain_statement": {
+    "zh": "单步数位反射条件期望算子 K 在 Π^⊥ 上的谱隙上界 exp(−c_b p)，以及多值情形（b ≥ 4001）略去总测度至多 O(ζ²) 的短标签链后，对一切圆心 r₀ 一致成立与进制 b 无关的谱隙 exp(−c_ζ p)。",
+    "en": "Single-step reflection conditional expectation spectral gap ‖K(I − Π)‖ ≤ exp(−c_b p), and for multi-value bases b ≥ 4001, uniform base- and center-independent spectral gap exp(−c_ζ p) after omitting short chains of total measure ≤ C ζ²."
+  },
+  "brief": {
+    "zh": "无条件谱隙引理（对应手稿引理 14）。利用反射链上的 Dirichlet 能量展开与块均值路径比较建立与 b 无关的均匀谱隙，再以中心边单射匹配和末端质量下界从 r⁰ 任意圆心导出 exp(−c_ζ p)。",
+    "en": "Unconditional spectral-gap lemma (manuscript Lemma 14). Combine uniform-law block Poincaré inequalities with injective center-edge matching to obtain b- and center-uniform decay."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-spectral-gap",
+  "program": "foundation",
+  "depends_on": [],
+  "role": "lemma",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}

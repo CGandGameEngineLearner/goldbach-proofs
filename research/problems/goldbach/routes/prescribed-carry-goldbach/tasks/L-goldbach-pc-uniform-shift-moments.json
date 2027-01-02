@@ -1,0 +1,19 @@
+{
+  "id": "L-goldbach-pc-uniform-shift-moments",
+  "statement": "by\n  classical\n  exact let S_sing : ℤ → ℝ := fun N =>\n    if N = 0 then 0\n    else ∏ p ∈ N.natAbs.primeFactors.filter (fun p => 2 < p), (p : ℝ) / ((p : ℝ) - 1)\n  (∀ (b e K : ℕ) (A υ : ℝ), 100 ≤ b → (e = 1 ∨ e = 2) → 1 ≤ K → 0 < A → 0 < υ → υ ≤ 1 →\n    ∃ C : ℝ, 0 < C ∧ ∀ (h : ℕ) (S : Finset (Fin h)) (T₀ : ℤ) (U : Fin h → Finset ℤ),\n      1 ≤ h → υ * (h : ℝ) ≤ (S.card : ℝ) →\n      (∀ j ∈ S, (U j).Nonempty ∧ ∀ u ∈ U j, u ≠ 0 ∧ u.natAbs ≤ K) →\n      (∀ j ∈ S, ∀ u ∈ U j, (T₀ + (e : ℤ) * u * (b : ℤ) ^ (j : ℕ)).natAbs ≤ 2 * b ^ h) →\n      ((S.card : ℝ)⁻¹) * ∑ j ∈ S, (((U j).card : ℝ)⁻¹) * ∑ u ∈ U j,\n        S_sing (T₀ + (e : ℤ) * u * (b : ℤ) ^ (j : ℕ)) ^ A ≤ C) ∧\n  (∀ (A υ : ℝ), 0 < A → 0 < υ → υ ≤ 1 →\n    ∃ C : ℝ, 0 < C ∧ ∀ (b K h : ℕ) (S : Finset (Fin h)) (T₀ : ℤ) (U : Fin h → Finset ℤ),\n      4001 ≤ b → Nat.Prime b → b / 100 ≤ K → K ≤ b / 50 → 1 ≤ h → υ * (h : ℝ) ≤ (S.card : ℝ) →\n      (∀ j ∈ S, (K : ℝ) / 2 ≤ ((U j).card : ℝ) ∧ ∀ u ∈ U j, u ≠ 0 ∧ u.natAbs ≤ K) →\n      (∀ j ∈ S, ∀ u ∈ U j, (T₀ + (2 : ℤ) * u * (b : ℤ) ^ (j : ℕ)).natAbs ≤ 2 * b ^ h) →\n      ((S.card : ℝ)⁻¹) * ∑ j ∈ S, (((U j).card : ℝ)⁻¹) * ∑ u ∈ U j,\n        S_sing (T₀ + (2 : ℤ) * u * (b : ℤ) ^ (j : ℕ)) ^ A ≤ C)",
+  "plain_statement": {
+    "zh": "单数位非零偏移奇异因子 S(T₀ + e u b^j) 的高阶矩界，以及大素数进制 b ≥ 4001（b/100 ≤ K ≤ b/50，|U_j| ≥ K/2）下隐常数完全不依赖进制 b 的一致 Romanoff 型矩估计。",
+    "en": "High-moment bounds for the shift singular factor S(T₀ + e u b^j), including the base-uniform Romanoff-type estimate for primes b ≥ 4001 (b/100 ≤ K ≤ b/50, |U_j| ≥ K/2) with constant independent of b."
+  },
+  "brief": {
+    "zh": "无条件基础引理（对应手稿引理 13）。d ≤ K 直接得 O(1/d)，d > K 取 1/d 与 ord_r b 的几何平均并结合 B_R = ∏_{m≤2R}(b^m − 1) 素因子分解给出与 b 无关的一阶与高阶矩。",
+    "en": "Unconditional lemma (manuscript Lemma 13). Split d ≤ K vs d > K and take the geometric mean with ord_r b to obtain b-independent moment bounds."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/main/research/notes/binary-weight-and-prescribed-carry-goldbach.md#pc-romanoff",
+  "program": "foundation",
+  "depends_on": [],
+  "role": "lemma",
+  "parallel": true,
+  "reductions": true,
+  "imports": []
+}
