@@ -1,0 +1,28 @@
+{
+  "id": "L-goldbach-near-pair-stride-stability",
+  "statement": "(∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let w := fun k : ℕ => if k.Prime then Real.log (k:ℝ) else 0\n    let S := fun n : ℕ =>\n      ∏ p ∈ n.primeFactors.filter (fun p => 2 < p), (1 + 1/((p:ℝ)-2))\n    let R := fun (K : ℕ) (b : ℕ → ℝ) (n : ℕ) =>\n      ∑ p ∈ @Finset.filter ℕ (fun p => K*(p-(n-p)+(n-p-p)) ≤ n)\n        (fun _ => Classical.propDecidable _) (Finset.range (n+1)), b p * b (n-p)\n    let E := fun (K : ℕ) (b : ℕ → ℝ) (n : ℕ) =>\n      ∑ k ∈ Finset.range (n+1), if k.Prime then (w k-b k)^2/(k:ℝ)\n        else (65536*(K:ℝ)) * ((1+Real.log k) * ((w k-b k)^2/(k:ℝ)))\n    let bad := fun K n : ℕ => 4 ≤ n ∧ Even n ∧\n      ∃ b : ℕ → ℝ, b 0 = 0 ∧ R K b n + 3*(n:ℝ)*E K b n ≤ (n:ℝ)*S n/(21*K)\n    ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, 64 ≤ X₀ ∧\n      ∀ X d J K M : ℕ, X₀ ≤ X → 1 ≤ d → 1 ≤ J → 1 ≤ K → 1 ≤ M → M ≤ K →\n        d*J ≤ X → K*d*J ≤ M*X →\n        (∑ i ∈ @Finset.filter ℕ (fun i => bad K (X-d*i)) (fun _ => Classical.propDecidable _)\n          (Finset.range (J+1)), (S (X-d*i))^2) ≤\n          C*K*Real.sqrt J*(Real.log X)^5*Real.sqrt M",
+  "plain_statement": {
+    "zh": "假设狄利克雷 GRH。令 w 在素数上取自然对数，在其余位置取零，S(n)=∏_{奇素数 p|n}(1+1/(p−2))。对实权 b，记 R_K(b,n) 为 p+q=n 且 K|p−q|≤n 的所有非负整数有序对上的 b(p)b(q) 之和。令 E_K(b,n) 为 1≤k≤n 上 (w(k)−b(k))²/k 之和，非素数项额外乘 65536K(1+log k)。若偶数 n≥4 存在某个 b 使 b(0)=0 且 R_K(b,n)+3nE_K(b,n)≤nS(n)/(21K)，则称该目标为例外。求证存在 C>0 和 X₀≥64，对所有整数 X≥X₀、d,J,K≥1、1≤M≤K，若 dJ≤X 且 KdJ≤MX，则在 n=X−di（0≤i≤J）中所有例外目标的 S(n)² 之和不超过 CK√J(log X)⁵√M。允许每个目标分别选 b，常数对步长、带宽与跨度参数统一。",
+    "en": "Assume Dirichlet GRH. Let w be log on primes and zero elsewhere and S(n) the product of 1+1/(p−2) over odd prime divisors of n. For real weights b let R_K(b,n) sum b(p)b(q) over ordered pairs of nonnegative integers p+q=n with K|p−q|≤n. Sum (w(k)−b(k))²/k for 1≤k≤n to form E_K(b,n), multiplying nonprime terms by 65536K(1+log k). An even n≥4 is exceptional if some b with b(0)=0 gives R_K(b,n)+3nE_K(b,n)≤nS(n)/(21K). Prove there exist C>0 and X₀≥64 such that for all integers X≥X₀, d,J,K≥1 and 1≤M≤K with dJ≤X and KdJ≤MX, the sum of S(n)² over exceptional n=X−di for 0≤i≤J is at most CK√J(log X)⁵√M. The perturbation can depend on n. All constants are uniform in stride, bandwidth and span."
+  },
+  "brief": {
+    "zh": "K=1 覆盖全区间有符号稳定性在任意步长上的推广。K 增长时仅计近等加数。M=K 适用所有跨度，若 KdJ≤X 则可取 M=1。要求同时控制按局部因子平方加权的例外数，不能指定某个偶数必然达标。",
+    "en": "K=1 gives signed stability over any stride. Growing K restricts the summands to a shrinking diagonal band. M=K covers the full range, and M=1 suffices if KdJ≤X. Bound the exceptions with squared local factors. A prescribed center may remain exceptional."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/573a244ab464dbe37073098b1f37b3a3d48dd003/lean/Conjectures/Goldbach/ShortWindowPowerExceptions.lean",
+  "track": "frontier-grh-and-zero-chains",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.FrontierGrhMediumZones",
+    "Conjectures.Goldbach.CentralSieveUpper"
+  ],
+  "depends_on": [
+    "L-goldbach-frontier-grh-medium-zones",
+    "L-goldbach-central-sieve-upper"
+  ],
+  "assumptions": [
+    "GRH"
+  ]
+}
