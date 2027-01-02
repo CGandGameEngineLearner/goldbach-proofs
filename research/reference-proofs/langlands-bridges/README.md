@@ -2,6 +2,17 @@
 
 这里记录[研究台](https://www.goldbach.tech/problems/langlands-bridges/?lang=zh)对[刘济豪论文第四版](https://jihaoliu.org/abs/2612.0205v4/)定理 1.2、1.3 的部分形式化。给定源 Weil 参数和下述相容性条件，[assemble_transfer](../../../lean/Conjectures/LanglandsBridges/Assembly/Core/Assembly.lean) 构造连续目标参数，并给出一条在全部指定处同时实现它的充分条件。该条件仍需在论文的实际群和曲线上验证。两条论文定理均未在此无条件闭合。
 
+## 核验、合并与导入
+
+杭州自建 CI 负责组装库的 Lean 编译、依赖审计、内核回放和下游导入检查。仓库已于 2027 年 1 月 2 日手动禁用 [Langlands assembly 工作流](https://github.com/CGandGameEngineLearner/goldbach-proofs/actions/workflows/langlands-assembly.yml)。在此设置下，提交 PR 不会触发 GitHub 的 `previous` 和 `liu` 两组重复回放。工作流文件仍在仓库中，其他独立检查照常执行。
+
+1. 提交者固定待合并的提交和登记清单。使用短命令时，最后一条提交消息的末行必须包含控制器生成的清单摘要标记。
+2. 仓库主在当前提交上通过 **Review changes** 提交内容仅为 `/approve` 的评审。自己发起的 PR 选 **Comment**，他人发起的 PR 选 **Approve**。普通讨论区留言不算授权。提交或清单有变动时，更新标记并重新评审、核验。
+3. 杭州控制器核对审批、核验结果和主分支上的相关源码，执行合并并签发回执。维护者核对合并提交和源码摘要，用签名回执预演登记，确认导出和依赖范围后正式登记。
+4. 等待[官方索引](https://www.goldbach.tech/verified-imports.json)同步。按完整模块名比对源码 SHA-256，再用参与者 CLI 和下游 Lean 文件检查导入。只看到 PR 合并时，还不能确定线上可以导入。
+
+[第 17325 号 PR](https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/17325) 按上述杭州核验结果完成登记，新增 406 个导出模块，复用 452 个依赖。见[复现与验收记录](VERIFICATION.md)。
+
 ## 两条主定理的组装入口
 
 [SharpBoth](../../../lean/Conjectures/LanglandsBridges/Assembly/LiuV4/SharpBoth.lean) 给出了两条条件性归约。`bothOnDeskInputs` 使用分裂约化群的矩阵实现、非分歧整模型的坐标等价、有限魏尔迹实现和有根情形的同时自守实现。`bothByDegreeAndLevi` 用中心次数格、迹反扭曲及 Levi 归纳替换其中的两个输入。两条路线均已接入社区的抛物子群分类，不再单独假设该分类。`torusFullV4` 覆盖定理 1.3 的环面情形。
