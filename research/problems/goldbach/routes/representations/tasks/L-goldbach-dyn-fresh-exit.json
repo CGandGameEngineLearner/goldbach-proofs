@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-dyn-fresh-exit",
+  "statement": "let V := fun v : ℕ => (Finset.range (v+1)).filter (fun p => Nat.Prime p ∧ p^2 ≤ v ∧ ¬ p ∣ v); let E := fun v : ℕ => ((V v).filter (fun p => Nat.minFac (v-p) ∉ V v)).card; ∀ (n a H b : ℕ) (F : Finset ℕ), 16 ≤ n → Even n → 0 < H → 0 < b → F ⊆ (Finset.Ico (n-n.sqrt) n).filter (fun q => Nat.Prime q ∧ q%3 = a) → (∀ q ∈ F, ¬ Nat.Prime (n-q) ∧ n-q+12*H ≤ n.sqrt) → let A := fun i : ℕ => (F.filter (fun q => Nat.Prime (n-q+12*i))).card; let G := (Finset.range H).filter (fun i => b ≤ A i); (∀ i ∈ G, 0 < i ∧ b ≤ A i ∧ A i ≤ E (n+12*i)) ∧ (∑ q ∈ F, ((Finset.range H).filter (fun i => Nat.Prime (n-q+12*i))).card) ≤ (H-1)*(b-1) + G.card*(F.card-(b-1))",
+  "plain_statement": {
+    "zh": "原先失配的大素数在正向平移中贡献的出界数。取偶数 n≥16、自然数 a、正整数 H,b。令 F 为 [n−⌊√n⌋,n) 中模 3 余 a 的素数的任意子集，每个 q∈F 都满足 n−q 非素且 n−q+12H≤⌊√n⌋。对 0≤i<H，令 A(i) 数 F 中使 n−q+12i 为素数的 q，G 为 A(i)≥b 的下标集。每个 i∈G 满足 0<i 且 b≤A(i)≤E(n+12i)。逐个 q 累计的成功次数至多为 (H−1)(b−1)+|G| max(0,|F|−(b−1))。",
+    "en": "Fresh XG12 exits from initially unpaired primes. For even n≥16, natural a and positive H,b, take any subset F of primes q in [n−⌊√n⌋,n) with q mod 3 equal to a, n−q nonprime and n−q+12H≤⌊√n⌋. For 0≤i<H let A(i) count q in F with n−q+12i prime. Let G consist of indices with A(i)≥b. Every i in G satisfies 0<i and b≤A(i)≤E(n+12i). The sum over q in F of the number of successful indices is at most (H−1)(b−1)+|G| max(0,|F|−(b−1))."
+  },
+  "brief": {
+    "zh": "E(v) 是 XG12 的出界数，即在不整除 v 且 p²≤v 的素数集合内，数满足 v−p 的最小素因子落在集合外的 p。只统计固定 F 提供的配对，同一个 q 可在不同位置重复计数。自然数减法截断到零。若总次数超过 (H−1)(b−1)，不等式便强制出现正向达标位置。求总次数的解析下界是另一个问题。",
+    "en": "E(v) is the XG12 count of primes p with p²≤v and p not dividing v whose complement has least prime factor outside that same set. Only pairs from the fixed F count towards A. The same q may contribute at several indices. Natural subtraction truncates at zero. A total above (H−1)(b−1) forces a positive qualifying shift. An analytic lower bound for that total is a separate problem."
+  },
+  "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-explorep-g-escape-density",
+  "program": "correlation",
+  "parallel": true,
+  "depends_on": [],
+  "imports": [],
+  "role": "lemma"
+}

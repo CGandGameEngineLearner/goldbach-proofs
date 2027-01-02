@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "1a1a02c2d310b23a48fcd33ba610d069db7b2f44",
+  "request_id": "dyn-xg12-nearby-v1",
+  "parent": {
+    "id": "L-goldbach-explorep-g-escape-density",
+    "statement_sha256": "1de8a57b32c179ad76f9e42db60ab70d6614d29384c709141a4145192b0ea201"
+  },
+  "motivation": {
+    "zh": "研究 XG12 中大素数的供给和小端配对在同一模 12 类内如何变化。",
+    "en": "Study large-prime supply and small-prime pairing along a single residue class modulo 12 in XG12."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-dyn-nearby-exit",
+      "statement": "let V := fun v : ℕ => (Finset.range (v+1)).filter (fun p => Nat.Prime p ∧ p^2 ≤ v ∧ ¬ p ∣ v); let E := fun v : ℕ => ((V v).filter (fun p => Nat.minFac (v-p) ∉ V v)).card; let T := fun v : ℕ => ((Finset.Ico (v-v.sqrt) v).filter (fun q => Nat.Prime q ∧ q%3 ≠ v%3)).card; ∀ n h k D : ℕ, Even n → 0 < h → 16+h+k*h ≤ n → h^2+k*h ≤ n → n+k*h < 2^k → (∀ t b : ℕ, t+h ≤ (n+k*h).sqrt → b < 12 → b%2 ≠ 0 → b%3 ≠ 0 → h ≤ D * ((Finset.Ioc t (t+h)).filter (fun p => Nat.Prime p ∧ p%12 = b)).card) → ∃ m : ℕ, n ≤ m+k*h ∧ m ≤ n+k*h ∧ m%12 = n%12 ∧ E n ≤ E m ∧ T n ≤ 6*D*E m ∧ T m ≤ 6*D*E m",
+      "plain_statement": {
+        "zh": "同余邻域内的 XG12 出界数与两处候选数的比较。设 n 为偶数，h、k、D 为自然数且 h>0，16+h+kh 和 h²+kh 均不超过 n，n+kh<2ᵏ。若在 (0,⌊√(n+kh)⌋] 内每个整数起点、长 h 的左开右闭区间中，模 12 余 1、5、7、11 的素数个数分别乘 D 后均至少为 h，则存在 m≡n (mod 12)，|m−n|≤kh，满足 E(m)≥E(n) 且 max(T(n),T(m))≤6D E(m)。",
+        "en": "Compare XG12 exits with two candidate counts. Let n be even and h,k,D be naturals with h>0, 16+h+kh≤n, h²+kh≤n and n+kh<2ᵏ. In every interval (t,t+h] with integral t≥0 and t+h≤⌊√(n+kh)⌋, suppose D times the prime count in each reduced class modulo 12 is at least h. Some m≡n (mod 12) with |m−n|≤kh then satisfies E(m)≥E(n) and max(T(n),T(m))≤6D E(m)."
+      },
+      "brief": {
+        "zh": "V(v) 由不整除 v 且 p²≤v 的素数 p 组成。E(v) 数其中 v−p 的最小素因子不在 V(v) 的 p。T(v) 数 [v−⌊√v⌋,v) 中与 v 模 3 不同余的素数 q。m 可在任一侧或等于 n。小端素数计数是显式假设。若 T(n)=0，不保证 E(m)>0。逐点密度下界仍待证明。",
+        "en": "V(v) contains primes p with p²≤v and p not dividing v. E(v) counts p in V(v) for which the least prime factor of v−p lies outside V(v). T(v) counts primes q in [v−⌊√v⌋,v) with q≢v modulo 3. The point m may lie on either side or equal n. The small-prime count is an explicit hypothesis. When T(n)=0 positivity is not guaranteed. The pointwise density bound remains open."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-explorep-g-escape-density",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "representations"
+    },
+    {
+      "id": "L-goldbach-dyn-fresh-exit",
+      "statement": "let V := fun v : ℕ => (Finset.range (v+1)).filter (fun p => Nat.Prime p ∧ p^2 ≤ v ∧ ¬ p ∣ v); let E := fun v : ℕ => ((V v).filter (fun p => Nat.minFac (v-p) ∉ V v)).card; ∀ (n a H b : ℕ) (F : Finset ℕ), 16 ≤ n → Even n → 0 < H → 0 < b → F ⊆ (Finset.Ico (n-n.sqrt) n).filter (fun q => Nat.Prime q ∧ q%3 = a) → (∀ q ∈ F, ¬ Nat.Prime (n-q) ∧ n-q+12*H ≤ n.sqrt) → let A := fun i : ℕ => (F.filter (fun q => Nat.Prime (n-q+12*i))).card; let G := (Finset.range H).filter (fun i => b ≤ A i); (∀ i ∈ G, 0 < i ∧ b ≤ A i ∧ A i ≤ E (n+12*i)) ∧ (∑ q ∈ F, ((Finset.range H).filter (fun i => Nat.Prime (n-q+12*i))).card) ≤ (H-1)*(b-1) + G.card*(F.card-(b-1))",
+      "plain_statement": {
+        "zh": "原先失配的大素数在正向平移中贡献的出界数。取偶数 n≥16、自然数 a、正整数 H,b。令 F 为 [n−⌊√n⌋,n) 中模 3 余 a 的素数的任意子集，每个 q∈F 都满足 n−q 非素且 n−q+12H≤⌊√n⌋。对 0≤i<H，令 A(i) 数 F 中使 n−q+12i 为素数的 q，G 为 A(i)≥b 的下标集。每个 i∈G 满足 0<i 且 b≤A(i)≤E(n+12i)。逐个 q 累计的成功次数至多为 (H−1)(b−1)+|G| max(0,|F|−(b−1))。",
+        "en": "Fresh XG12 exits from initially unpaired primes. For even n≥16, natural a and positive H,b, take any subset F of primes q in [n−⌊√n⌋,n) with q mod 3 equal to a, n−q nonprime and n−q+12H≤⌊√n⌋. For 0≤i<H let A(i) count q in F with n−q+12i prime. Let G consist of indices with A(i)≥b. Every i in G satisfies 0<i and b≤A(i)≤E(n+12i). The sum over q in F of the number of successful indices is at most (H−1)(b−1)+|G| max(0,|F|−(b−1))."
+      },
+      "brief": {
+        "zh": "E(v) 是 XG12 的出界数，即在不整除 v 且 p²≤v 的素数集合内，数满足 v−p 的最小素因子落在集合外的 p。只统计固定 F 提供的配对，同一个 q 可在不同位置重复计数。自然数减法截断到零。若总次数超过 (H−1)(b−1)，不等式便强制出现正向达标位置。求总次数的解析下界是另一个问题。",
+        "en": "E(v) is the XG12 count of primes p with p²≤v and p not dividing v whose complement has least prime factor outside that same set. Only pairs from the fixed F count towards A. The same q may contribute at several indices. Natural subtraction truncates at zero. A total above (H−1)(b−1) forces a positive qualifying shift. An analytic lower bound for that total is a separate problem."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-explorep-g-escape-density",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "representations"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-dyn-nearby-exit"
+      ],
+      "output": "L-goldbach-explorep-g-escape-density",
+      "explanation": {
+        "zh": "在一个同余邻域内同时控制起点与终点候选数。仍缺每个指定偶数上的供给及配对下界。",
+        "en": "Compare candidate counts at both ends of a shift in one residue class. Pointwise supply and pairing bounds at every prescribed even integer are still missing."
+      }
+    },
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-dyn-fresh-exit"
+      ],
+      "output": "L-goldbach-explorep-g-escape-density",
+      "explanation": {
+        "zh": "将原来失配的大素数在平移后的可用次数转成达标位置数的约束。正向位置上的命中不推出起点命中。",
+        "en": "Turn total uses of initially unpaired primes into a constraint on the number of qualifying shifts. Such hits do not imply a hit at the starting point."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "两条独立有限命题。第一条显式假设小素数短区间计数，第二条只假设集合与参数条件。两者均不以 XG12 为前提。",
+    "en": "Two independent finite statements. The first assumes prime counts in short intervals at the small end. The second uses only conditions on the set and parameters. Neither assumes XG12."
+  }
+}
