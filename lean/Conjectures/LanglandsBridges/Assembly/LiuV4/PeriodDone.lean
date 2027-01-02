@@ -1,0 +1,8 @@
+import Conjectures.LanglandsBridges.Assembly.LiuV4.CuspQuotientCover
+import Conjectures.LanglandsBridges.V4NilpotentQuotientCuspPeriods
+namespace LiuGlobalTransfer.Parabolic
+set_option maxHeartbeats 16000000
+theorem periodDone : QuotientTask :=
+  Conjectures.LanglandsBridges.V4NilpotentQuotientCuspPeriods
+#print axioms periodDone
+end LiuGlobalTransfer.Parabolic

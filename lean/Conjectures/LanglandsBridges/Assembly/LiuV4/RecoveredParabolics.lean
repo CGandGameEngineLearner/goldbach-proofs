@@ -1,0 +1,9 @@
+import Conjectures.LanglandsBridges.Assembly.LiuV4.BigPairs
+import Conjectures.LanglandsBridges.Assembly.LiuV4.Compat.V4InnerRationalParabolicCocharacters
+namespace LiuGlobalTransfer
+set_option maxHeartbeats 30000000
+set_option maxRecDepth 24000
+theorem recoveredInner : Parabolic.InnerParabolicTask :=
+  Conjectures.LanglandsBridges.V4InnerRationalParabolicCocharacters
+#print axioms recoveredInner
+end LiuGlobalTransfer

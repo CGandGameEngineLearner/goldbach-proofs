@@ -1,0 +1,14 @@
+Conjectures.LanglandsBridges.Assembly.BoundaryAtActualPlaces
+Conjectures.LanglandsBridges.Assembly.BoundaryCharacter
+Conjectures.LanglandsBridges.Assembly.BoundaryFromChebotarev
+Conjectures.LanglandsBridges.Assembly.BoundaryFromCovers
+Conjectures.LanglandsBridges.Assembly.BoundaryPlaces
+Conjectures.LanglandsBridges.Assembly.CuspFactors
+Conjectures.LanglandsBridges.Assembly.DetectionCoordinates
+Conjectures.LanglandsBridges.Assembly.FiniteTraceFactors
+Conjectures.LanglandsBridges.Assembly.FunInducedLink
+Conjectures.LanglandsBridges.Assembly.LocalSeparation
+Conjectures.LanglandsBridges.Assembly.SatakeCriterion
+Conjectures.LanglandsBridges.Assembly.SlAdelicGeneric
+Conjectures.LanglandsBridges.Assembly.SlArithmeticLift
+Conjectures.LanglandsBridges.Assembly.SlPlaces
