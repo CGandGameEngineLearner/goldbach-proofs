@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "769acb7b07ed9f593a3616910cb6a90a93b13238",
+  "request_id": "goldbach-major-arc-retained-mass-20261229",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "固定截断可能损失正比例的完整奇异级数。希望在同一积分定义下，按偶数的奇平方自由因子给出正确的主项与统一相对下界。",
+    "en": "The fixed cutoff can lose a positive fraction of the full singular series. Seek the correct main term from the odd squarefree divisors of the target, with a uniform relative floor on the same arcs."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-major-arc-retained-mass",
+      "statement": "by\n  classical\n  exact let w := fun k : ℕ => if Nat.Prime k then Real.log (k:ℝ) else 0\n    let E := fun x : ℝ => Complex.exp (((2*Real.pi*x:ℝ):ℂ)*Complex.I)\n    let S := fun (n : ℕ) (w : ℕ → ℝ) (t : ℝ) => Finset.sum (Finset.range (n+1)) (fun k => (w k:ℂ)*E ((k:ℝ)*t))\n    let Q := fun n : ℕ => (Nat.log 2 (n+2))^2\n    let arcs := fun n : ℕ => {t : ℝ | ∃ q a : ℕ, 1≤q ∧ q≤Q n ∧ a≤q ∧ Nat.Coprime a q ∧ |t-(a:ℝ)/(q:ℝ)| ≤ (Q n:ℝ)/((q:ℝ)*(n:ℝ))}\n    let f := fun (n : ℕ) (t : ℝ) => (S n w t)^2*E (-(n:ℝ)*t)\n    let major := fun n : ℕ => intervalIntegral (fun t => (arcs n).indicator (f n) t) (0:ℝ) 1 MeasureTheory.volume\n    let C₀ : ℝ := ∏' p : ℕ, if Nat.Prime p ∧ 2 < p then 1 - 1 / ((p : ℝ) - 1) ^ 2 else 1\n    let SS := fun n : ℕ => 2 * C₀ * ∏ p ∈ n.primeFactors.filter (fun p => 2 < p), ((p : ℝ) - 1) / ((p : ℝ) - 2)\n    let F := fun n : ℕ => (n.primeFactors.filter (fun p => 2 < p)).powerset\n    let wD := fun s : Finset ℕ => ∏ p ∈ s, 1 / ((p : ℝ) - 1)\n    let kept := fun n : ℕ => 1 - (∑ s ∈ F n, if (Q n : ℝ) < ((∏ p ∈ s, p : ℕ) : ℝ) then wD s else 0) / (∑ s ∈ F n, wD s)\n    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → Even n →\n      |(major n).re / (n : ℝ) - SS n * kept n| ≤ ε * SS n ∧\n      (1/2 - ε) * SS n * (n : ℝ) ≤ (major n).re",
+      "plain_statement": {
+        "zh": "固定 Q=⌊log₂(n+2)⌋²。给 n 的每个奇平方自由因子 d 赋权 1/φ(d)，把 d≤Q 的权重占比记为 K(n)。对任意 ε>0 和所有充分大的偶数 n，主弧实部除以 n 与 𝔖(n)K(n) 之差的绝对值至多为 ε𝔖(n)，且主弧实部至少为 (1/2−ε)n𝔖(n)。",
+        "en": "Fix Q=⌊log₂(n+2)⌋². Weight each odd squarefree divisor d of n by 1/φ(d) and let K(n) be the fraction of weight on d≤Q. For every ε>0 and all sufficiently large even n, the real major-arc contribution divided by n differs from 𝔖(n)K(n) by at most ε𝔖(n) in absolute value, and the contribution is at least (1/2−ε)n𝔖(n)."
+      },
+      "brief": {
+        "zh": "沿用 ArcMajorFloor 的素数权、弧宽和积分。保留平方自由因子 1。#8240 指出原双侧近似在素数连乘数上失效。本题要求决定保留下来的比例并证明统一相对下界，从而可按目标偶数的质因子设定次弧负贡献的容许量。逐点次弧估计和相接的有限验证仍缺。",
+        "en": "Use the prime weights, widths and integral of ArcMajorFloor. Include the divisor 1. PR #8240 refutes the original two-sided approximation on primorials. Identify the retained proportion and a uniform relative floor to set the admissible minor-arc loss according to the prime factors of each target. Pointwise minor-arc control and matching finite verification remain open."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/pull/8240",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-arc-major-floor"
+      ],
+      "route": "arc-budget"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-major-arc-retained-mass"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "主弧相对下界给出随 n 变化的负贡献预算。若次弧实部对每个充分大的偶数均高于该预算的负值并保留固定正余量，则加权素数对计数为正。该次弧估计仍待证明。",
+        "en": "The relative floor gives a variable budget for negative contributions. Pointwise control of the signed minor arc with a positive margin relative to that budget would yield a positive weighted prime-pair count. That estimate remains open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "只用 ArcMajorFloor 的固定主弧。该项与 #11328 的线性最佳常数及单侧比较互不依赖。无 GRH 或 Ratios 假设。核验前不公开证明。",
+    "en": "Use the fixed arcs of ArcMajorFloor. This task is independent of the absolute slope and one-sided comparison in #11328. It assumes neither GRH nor a Ratios conjecture. The proof stays private pending verification."
+  }
+}
