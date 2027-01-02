@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "04bd4e0520bb1e3cd072d2aa42c105ffa189548e",
+  "request_id": "goldbach-central-short-stride-mass-20261229",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "考察每个偶数附近同一同余类中的素数对总量能否在步长变化时依然有统一下界。固定步长下的平滑估计未必对增长步长一致。这里用对数四次方量级的候选项，要求两个素数都位于中间区间。",
+    "en": "Seek a uniform lower bound for the mass of prime pairs at nearby targets in a prescribed residue class. The stride may grow with the target. Both primes are required to be central, with only a fourth power of the logarithm in the number of candidate targets at the threshold."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-central-short-stride-mass",
+      "statement": "(∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let w := fun k : ℕ => if k.Prime then Real.log (k:ℝ) else 0\n    let ok := fun n d h p r : ℕ =>\n      n ≤ 4*p ∧ 4*p ≤ 3*n ∧ n ≤ 4*r ∧ 4*r ≤ 3*n ∧\n      p+r < n+h ∧ n < p+r+h ∧ Nat.ModEq d (p+r) n\n    let R := fun n d h : ℕ =>\n      ∑ p ∈ Finset.range (n+1), ∑ r ∈ Finset.range (n+1),\n        @ite ℝ (ok n d h p r) (Classical.propDecidable _) (w p * w r) 0\n    ∃ C : ℝ, 1 ≤ C ∧ ∀ n d h : ℕ,\n      2 ≤ n → Even n → 1 ≤ d → d ≤ n → 1 ≤ h → 16*h ≤ n →\n      C * d * (Real.log n)^4 ≤ h →\n      (n:ℝ) * h ≤ 12 * d * R n d h",
+      "plain_statement": {
+        "zh": "在狄利克雷 GRH 下，存在常数 C≥1，使每个偶数 n≥2 与所有满足 1≤d≤n、1≤h≤n/16、h≥Cd(log n)⁴ 的整数参数均有以下结论。取 n/4≤p,r≤3n/4 的有序素数对，要求 |p+r−n|<h 且 p+r≡n (mod d)。这些素数对的 log p·log r 之和至少为 nh/(12d)。",
+        "en": "Under Dirichlet GRH there is a constant C≥1 such that for every even n≥2 and all integers 1≤d≤n and 1≤h≤n/16 with h≥Cd(log n)⁴, the sum of log p times log r over ordered prime pairs n/4≤p,r≤3n/4 with |p+r−n|<h and p+r≡n (mod d) is at least nh/(12d)."
+      },
+      "brief": {
+        "zh": "比较平滑与单点的差距。步长可随目标变化，候选只需对数四次方量级。内点、所有剩余类和所有合数步长都要处理。若能把同类正下界推进到 h=d，同余条件便只允许 p+r=n。此端点仍未解决。",
+        "en": "Quantify the gap from smoothing to an individual target. The stride may vary with n, including composite strides. In the admissible range only a fourth power of a logarithm in the number of candidate targets is needed. At h=d a positive bound would force p+r=n. That endpoint is open."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/04bd4e0520bb1e3cd072d2aa42c105ffa189548e/lean/Conjectures/Goldbach/FrontierSqrtModulusArcBand.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [
+        "GRH"
+      ],
+      "depends_on": [
+        "L-goldbach-frontier-grh-medium-zones"
+      ],
+      "route": "frontier-grh-and-zero-chains"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-central-short-stride-mass"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "在严格窗口 |p+r−n|<h 内，若 h≤d，同余条件就会强制 p+r=n。本题只处理 h≥Cd(log n)⁴，并不包含这一单点范围。还需控制从短窗口到单点的损失，并衔接有限范围。",
+        "en": "The strict window |p+r−n|<h and the congruence would force p+r=n when h≤d. This task only treats h≥Cd(log n)⁴. A pointwise de-smoothing input and finite coverage are still needed."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "显式保留 Dirichlet GRH 前提。请核对所有正步长、中央区间的闭端点、窗口的两个开端点、真素数对数权、同余条件及常数 C 的量词。独立于原有嵌套弧带登记。",
+    "en": "The Dirichlet GRH premise is explicit. Please check all positive strides, the closed central interval, the strict window, prime-only logarithmic weights, the congruence and the quantifier on C. The task is independent of the nested-arc request."
+  }
+}

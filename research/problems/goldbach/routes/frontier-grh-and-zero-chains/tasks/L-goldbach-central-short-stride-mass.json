@@ -1,0 +1,26 @@
+{
+  "id": "L-goldbach-central-short-stride-mass",
+  "statement": "(∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (s : ℂ),\n      0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2) →\n    let w := fun k : ℕ => if k.Prime then Real.log (k:ℝ) else 0\n    let ok := fun n d h p r : ℕ =>\n      n ≤ 4*p ∧ 4*p ≤ 3*n ∧ n ≤ 4*r ∧ 4*r ≤ 3*n ∧\n      p+r < n+h ∧ n < p+r+h ∧ Nat.ModEq d (p+r) n\n    let R := fun n d h : ℕ =>\n      ∑ p ∈ Finset.range (n+1), ∑ r ∈ Finset.range (n+1),\n        @ite ℝ (ok n d h p r) (Classical.propDecidable _) (w p * w r) 0\n    ∃ C : ℝ, 1 ≤ C ∧ ∀ n d h : ℕ,\n      2 ≤ n → Even n → 1 ≤ d → d ≤ n → 1 ≤ h → 16*h ≤ n →\n      C * d * (Real.log n)^4 ≤ h →\n      (n:ℝ) * h ≤ 12 * d * R n d h",
+  "plain_statement": {
+    "zh": "在狄利克雷 GRH 下，存在常数 C≥1，使每个偶数 n≥2 与所有满足 1≤d≤n、1≤h≤n/16、h≥Cd(log n)⁴ 的整数参数均有以下结论。取 n/4≤p,r≤3n/4 的有序素数对，要求 |p+r−n|<h 且 p+r≡n (mod d)。这些素数对的 log p·log r 之和至少为 nh/(12d)。",
+    "en": "Under Dirichlet GRH there is a constant C≥1 such that for every even n≥2 and all integers 1≤d≤n and 1≤h≤n/16 with h≥Cd(log n)⁴, the sum of log p times log r over ordered prime pairs n/4≤p,r≤3n/4 with |p+r−n|<h and p+r≡n (mod d) is at least nh/(12d)."
+  },
+  "brief": {
+    "zh": "比较平滑与单点的差距。步长可随目标变化，候选只需对数四次方量级。内点、所有剩余类和所有合数步长都要处理。若能把同类正下界推进到 h=d，同余条件便只允许 p+r=n。此端点仍未解决。",
+    "en": "Quantify the gap from smoothing to an individual target. The stride may vary with n, including composite strides. In the admissible range only a fourth power of a logarithm in the number of candidate targets is needed. At h=d a positive bound would force p+r=n. That endpoint is open."
+  },
+  "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/04bd4e0520bb1e3cd072d2aa42c105ffa189548e/lean/Conjectures/Goldbach/FrontierSqrtModulusArcBand.lean",
+  "track": "frontier-grh-and-zero-chains",
+  "program": "correlation",
+  "role": "lemma",
+  "parallel": true,
+  "imports": [
+    "Conjectures.Goldbach.FrontierGrhMediumZones"
+  ],
+  "depends_on": [
+    "L-goldbach-frontier-grh-medium-zones"
+  ],
+  "assumptions": [
+    "GRH"
+  ]
+}
