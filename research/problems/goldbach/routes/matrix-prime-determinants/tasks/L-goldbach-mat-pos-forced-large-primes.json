@@ -1,0 +1,20 @@
+{
+  "id": "L-goldbach-mat-pos-forced-large-primes",
+  "plain_statement": {
+    "zh": "固定整数 a ≥ 5、b,c ≥ 3。给定任意整数 B，存在任意大的 d ≥ 5，满足 ad−bc ≥ 8，且 [[a,b],[c,d]] 至少有一种正整数矩阵的正素行列式拆分，每一种这样的拆分的两个行列式都大于 B。",
+    "en": "Fix integers a ≥ 5 and b,c ≥ 3. For every integer B there are arbitrarily large d ≥ 5 with ad−bc ≥ 8 for which [[a,b],[c,d]] admits a split into entrywise positive integer matrices with positive prime determinants, and both determinants exceed B in every such split."
+  },
+  "brief": {
+    "zh": "同时要求存在拆分及对所有拆分的下界，以排除无解时的空真情形。",
+    "en": "Existence is part of the conclusion, so the universal lower bound cannot hold vacuously."
+  },
+  "statement": "by\n  classical\n  exact\n    let good := fun X : Matrix (Fin 2) (Fin 2) ℤ =>\n      (∀ i j : Fin 2, 1 ≤ X i j) ∧ 0 < X.det ∧ X.det.natAbs.Prime\n    let split := fun A : Matrix (Fin 2) (Fin 2) ℤ =>\n      ∃ X Y : Matrix (Fin 2) (Fin 2) ℤ, good X ∧ good Y ∧ X + Y = A\n    let interior := fun a b c d : ℤ =>\n      5 ≤ a ∧ 3 ≤ b ∧ 3 ≤ c ∧ 5 ≤ d ∧ 8 ≤ a*d-b*c\n    ∀ a b c : ℤ, 5 ≤ a → 3 ≤ b → 3 ≤ c →\n      ∀ B N : ℤ, ∃ d : ℤ, N < d ∧ interior a b c d ∧ split !![a,b;c,d] ∧\n        ∀ X Y : Matrix (Fin 2) (Fin 2) ℤ,\n          good X → good Y → X + Y = !![a,b;c,d] → B < X.det ∧ B < Y.det",
+  "depends_on": [
+    "L-goldbach-mat-pos-cofinal-progressions"
+  ],
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-agf-mat-pos-two-by-two-interior-prime-det-conjecture",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "role": "lemma"
+}

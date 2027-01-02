@@ -1,0 +1,18 @@
+{
+  "id": "L-goldbach-mat-pos-cofinal-progressions",
+  "plain_statement": {
+    "zh": "固定整数 a ≥ 5、b,c ≥ 3。对每个正模数 m 和整数 r，有任意大的 d ≡ r (mod m)，使 d ≥ 5、ad−bc ≥ 8，且 [[a,b],[c,d]] 可拆为两个各项为正整数、行列式为正素数的矩阵之和。",
+    "en": "Fix integers a ≥ 5 and b,c ≥ 3. For every positive modulus m and integer r there are arbitrarily large d ≡ r (mod m) with d ≥ 5 and ad−bc ≥ 8 such that [[a,b],[c,d]] splits into two entrywise positive integer matrices with positive prime determinants."
+  },
+  "brief": {
+    "zh": "检验是否有整个剩余类被排除。右下角可随给定的下界变化。",
+    "en": "Test whether a whole residue class can be excluded. The bottom-right entry may depend on the requested lower bound."
+  },
+  "statement": "by\n  classical\n  exact\n    let good := fun X : Matrix (Fin 2) (Fin 2) ℤ =>\n      (∀ i j : Fin 2, 1 ≤ X i j) ∧ 0 < X.det ∧ X.det.natAbs.Prime\n    let split := fun A : Matrix (Fin 2) (Fin 2) ℤ =>\n      ∃ X Y : Matrix (Fin 2) (Fin 2) ℤ, good X ∧ good Y ∧ X + Y = A\n    let interior := fun a b c d : ℤ =>\n      5 ≤ a ∧ 3 ≤ b ∧ 3 ≤ c ∧ 5 ≤ d ∧ 8 ≤ a*d-b*c\n    ∀ a b c : ℤ, 5 ≤ a → 3 ≤ b → 3 ≤ c →\n      ∀ m r B : ℤ, 0 < m →\n        ∃ d : ℤ, B < d ∧ d ≡ r [ZMOD m] ∧ interior a b c d ∧ split !![a,b;c,d]",
+  "depends_on": [],
+  "source": "https://www.goldbach.tech/?lemma=L-goldbach-agf-mat-pos-two-by-two-interior-prime-det-conjecture",
+  "program": "correlation",
+  "parallel": true,
+  "assumptions": [],
+  "role": "lemma"
+}
