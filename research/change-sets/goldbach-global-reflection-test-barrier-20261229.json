@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "440a6ef55de46992c060b2be30d1c2b3d9ecd4f5",
+  "request_id": "goldbach-global-reflection-test-barrier-20261229",
+  "parent": {
+    "id": "L-goldbach-frontier-antispike-shift-transfer",
+    "statement_sha256": "866aaa0c2bf24cf706dafb5bcc373a84dd2221b3fb0a59a6d9a06d99a56ea287"
+  },
+  "motivation": {
+    "zh": "单个目标上的反射扰动已知。进一步要求所有测试共用一个权重，并在同一显式无界序列上保持缺失，以检验多尺度恢复是否仍有障碍。",
+    "en": "Single-target reflection models are known. Require one weight at all test scales, with misses on an explicit unbounded sequence and discrepancy relative to each individual test."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-global-reflection-test-barrier",
+      "statement": "let w := fun k : ℕ => if k.Prime then Real.log (k:ℝ) else 0\n  ∀ (ι : Type) (S : ι → Finset ℕ) (a : ι → ℕ → ℂ) (L : ι → ℝ),\n    (∀ j, 0 < L j) →\n    (∀ F : Finset ι, 4 * (∑ j ∈ F, Real.exp (-L j)) < 1) →\n    ∃ (T : ℕ → ℕ) (b : ℕ → ℝ),\n      T 0 = 8 ∧ (∀ j, T (j+1) = 4 * (T j).factorial) ∧\n      (∀ j, 4 ∣ T j ∧ 8+j ≤ T j) ∧\n      (∀ k, b k = 0 ∨ b k = w k ∨ b k = 2*w k) ∧\n      (∀ k, b k ≠ w k → ∃ t r : ℕ, k.Prime ∧ r.Prime ∧ k+r=T t) ∧\n      (∀ j p r : ℕ, p+r=T j → b p*b r=0) ∧\n      ∀ j, ‖∑ k ∈ S j, ((b k - w k:ℝ):ℂ) * a j k‖^2 ≤\n        8 * L j * ∑ k ∈ S j, ‖(w k:ℂ) * a j k‖^2",
+      "plain_statement": {
+        "zh": "设 w 为真素数对数权。对预先指定的复值线性测试族，测试 j 支于有限集 Sⱼ，且每个有限子族 F 满足 4∑_{j∈F}exp(−Lⱼ)<1，Lⱼ>0。求同一组 b∈{0,w,2w}，仅在参与 T₀=8、Tⱼ₊₁=4(Tⱼ!) 的素数对处改变权重，使所有 Tⱼ 的加权表示数为零，并使每项测试的改变量模方至多为 8Lⱼ∑_{k∈Sⱼ}|w(k)aⱼ(k)|²。",
+        "en": "Let w be the prime-log weight. For any preassigned family of complex linear tests on finite sets Sⱼ with Lⱼ>0 and 4∑_{j∈F} exp(−Lⱼ)<1 on every finite subfamily F, find one b taking 0, w or 2w at each input. Change weights only at primes in representations of T₀=8, Tⱼ₊₁=4(Tⱼ!). Require zero weighted representations for every Tⱼ and squared test errors at most 8Lⱼ∑_{k∈Sⱼ}|w(k)aⱼ(k)|²."
+      },
+      "brief": {
+        "zh": "区分单个目标的配对扰动与所有尺度共用的权重。测试可同时包括区间、剩余类和特征加权短和，误差按测试自身的平方和计。考察这些一阶估计是否足以恢复单点。只讨论加权模型，不声称存在真实的哥德巴赫反例。",
+        "en": "Test the limits of passing from first-order estimates to pointwise positivity. Unlike a construction at one target, demand one sequence over all scales and infinitely many prescribed misses, with a separate quadratic budget for each test. This is a weighted obstruction only. It gives no counterexample for the actual primes."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/04bd4e0520bb1e3cd072d2aa42c105ffa189548e/lean/Conjectures/Goldbach/AlpogeRoutePairedCharacterDiscrepancyBarrier.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "frontier-moment-antispike"
+    }
+  ],
+  "links": [
+    {
+      "kind": "exploration",
+      "inputs": [
+        "L-goldbach-global-reflection-test-barrier"
+      ],
+      "output": "L-goldbach-frontier-antispike-shift-transfer",
+      "explanation": {
+        "zh": "用于检验一阶测试能否排除负尖峰。这是权重模型，不推出或否定真实素数的父题。",
+        "en": "Test the limits of first-order input for excluding negative spikes. The conclusion for reweighted primes neither proves nor refutes the parent for the actual primes."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "测试族应先指定，再选同一组权重。请核对全体有限子族的预算条件、改动限于参与配对的素数以及目标序列的递推。只依赖 Mathlib。",
+    "en": "The test family precedes the choice of the common weight. Please verify the budget on every finite subfamily, the restriction of changes to primes in target pairs and the recursion. The proof uses Mathlib only."
+  }
+}
