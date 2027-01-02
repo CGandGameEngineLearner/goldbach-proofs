@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "3ce03507647e459ff8633ba8894f8f26c2fc2321",
+  "request_id": "gn46-stride-double-hit-iff-v1",
+  "parent": {
+    "id": "L-goldbach-gn46-adversarial-stride-inclusion",
+    "statement_sha256": "e7fb81da53a139dec82f1b2b8f4e5ea73dcee8e919b48cfe5915a4d388972a60"
+  },
+  "motivation": {
+    "zh": "GN46 对满足带误差递推的全部有理数列提出峰值计数下界。把这一全称量词消去，可以把递推部分与尚待证明的素数相关性估计分开。",
+    "en": "GN46 requires a lower bound on the number of peaks for every rational sequence allowed by a noisy recurrence. Eliminating the sequence isolates the prime correlation estimate that remains to be proved."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-gn46-stride-double-hit-iff",
+      "statement": "(by\n  classical\n  exact\n    ∀ n : ℕ, 65536 ≤ n → Even n →\n      let P := (Finset.Ico 3 n).filter Nat.Prime\n      let k := Nat.log 2 n + 1\n      let h := fun i : ℕ => (if i ∈ P then 1 else 0 : ℕ) +\n        (if n-i ∈ P then 1 else 0 : ℕ)\n      ∀ d : ℕ, 1 ≤ d → d ≤ k → ∀ u : ℕ → ℚ,\n        (∀ i < 6*d, u i = 0) →\n        (∀ i < n, let y := u i/2 + (h i:ℚ) - 1; max 0 (y-1/8) ≤ u (i+6*d) ∧ u (i+6*d) ≤ max 0 (y+1/8)) →\n        n ≤ k^4 * ((Finset.range n).filter (fun i => (5:ℚ)/4 < u (i+6*d))).card) ↔\n  (∀ n : ℕ, 65536 ≤ n → Even n → ∀ d : ℕ,\n    1 ≤ d → d ≤ Nat.log 2 n + 1 →\n    let P := (Finset.Ico 3 n).filter Nat.Prime\n    let s := 6*d\n    let C := (Finset.range n).filter (fun i =>\n      s ≤ i ∧ (i-s ∈ P ∧ n-(i-s) ∈ P) ∧ i ∈ P ∧ n-i ∈ P)\n    n ≤ (Nat.log 2 n + 1)^4 * C.card)",
+      "plain_statement": {
+        "zh": "取偶数 n≥65536，令 k=⌊log₂ n⌋+1、1≤d≤k、s=6d，P 为 [3,n) 内的素数，h(i)=[i∈P]+[n−i∈P]。允许的 u:ℕ→ℚ 在 i<s 时为零，对 i<n 令 y=u(i)/2+h(i)−1，要求 max(0,y−1/8)≤u(i+s)≤max(0,y+1/8)。证明以下两个全称断言等价。其一，对所有这样的 n、d、u，满足 u(i+s)>5/4 的 0≤i<n 的个数乘以 k⁴ 至少为 n。其二，对所有这样的 n、d，满足 h(i−s)=h(i)=2 的 s≤i<n 的个数乘以 k⁴ 至少为 n。",
+        "en": "For even n ≥ 65536 set k = ⌊log₂ n⌋+1, take 1 ≤ d ≤ k and put s = 6d. Let P be the primes in [3,n) and h(i) = [i∈P]+[n−i∈P]. Admissible u:ℕ→ℚ vanish for i < s and for each i < n satisfy max(0,y−1/8) ≤ u(i+s) ≤ max(0,y+1/8) with y = u(i)/2+h(i)−1. Prove the equivalence of two universal statements. For all such n,d,u the number of indices 0 ≤ i < n with u(i+s) > 5/4, times k⁴, is at least n. Equivalently, for all such n,d the number of indices s ≤ i < n with h(i−s) = h(i) = 2, times k⁴, is at least n."
+      },
+      "brief": {
+        "zh": "先把 h 看成任意取值于 {0,1,2} 的输入，s 为任意正步长。两次相邻命中的下标集合包含在每条允许数列的峰值下标集合中，且有一条允许数列使两集合相等。阈值处的等号不计入峰值。",
+        "en": "For arbitrary h taking values in {0,1,2} and positive stride s, the consecutive full-hit set is contained in every admissible peak set and equality is attainable. The threshold is strict, so equality at 5/4 is excluded."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-gn46-adversarial-stride-inclusion",
+      "program": "GoldbachToolLab",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "representations"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-gn46-stride-double-hit-iff"
+      ],
+      "output": "L-goldbach-gn46-adversarial-stride-inclusion",
+      "explanation": {
+        "zh": "该等价式把 GN46 转为关于 i−s、n−(i−s)、i、n−i 的计数。按下标计数，四个素数可以有重复。对全部合法 n 和 d 的统一下界仍待证明。",
+        "en": "This rewrites GN46 as a count involving i−s, n−(i−s), i and n−i. Count indices and allow repeated primes. The uniform lower bound for all admissible n and d remains open."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "后续可集中研究在 [3,n) 中同时满足 p、p+s、q、q+s 为素数且 p+q=n−s 的有序对 (p,q) 的数量，保留原题全部步长和有限起点。",
+    "en": "The next target is a lower bound on ordered pairs (p,q) with p+q = n−s and p, p+s, q, q+s all prime in [3,n), retaining the full stride range and the original finite cutoff."
+  }
+}
