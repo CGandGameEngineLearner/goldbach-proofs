@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "0debe579ca911905f0b8432e50428f691519bc82",
+  "request_id": "roadmap-two-strip-shift-budget-v1",
+  "parent": {
+    "id": "L-goldbach-rough-shift-search",
+    "statement_sha256": "43d2e847df5b2719ed821d8d7fd52a910b574994e36dd5f3f576a8fb7e0c3279"
+  },
+  "motivation": {
+    "zh": "把实际粗糙合数集合在平移窗口中的重叠量分成两区块必要条件，给构造或反例搜索提供精确预算；不是存在性证明或自动拆题。",
+    "en": "Use a localized finite necessary budget for two strips of actual rough composite reflected-prime sets. This informs construction or obstruction searches, not a proof of existence or a cut claim."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-two-strip-shift-budget-necessary",
+      "statement": "by\n  classical\n  exact ∀ (ι : Type) (s₁ s₂ U : Finset ι) (f₁ f₂ : ι → ℝ)\n    (N m Y b₁ b₂ d₁ d₂ E : ℝ),\n    0 ≤ N → 0 < m → 0 ≤ b₁ + b₂ →\n    s₁ ⊆ U → s₂ ⊆ U →\n    0 < d₁ → 0 < d₂ →\n    (s₁.card : ℝ) ≤ d₁ → (s₂.card : ℝ) ≤ d₂ →\n    (∀ i ∈ U, 0 ≤ f₁ i) → (∀ i ∈ U, 0 ≤ f₂ i) →\n    (∑ i ∈ s₁, f₁ i = m * b₁) →\n    (∑ i ∈ s₂, f₂ i = m * b₂) →\n    (E + m * (b₁ + b₂) = ∑ i ∈ U, (f₁ i + f₂ i)^2) →\n    10 * N ≤ m * Y →\n    N * E ≤ 10 * (m * Y)^2 →\n    N * (b₁^2 / d₁ + b₂^2 / d₂) - Y * (b₁ + b₂) / 10 ≤ 10 * Y^2",
+      "plain_statement": {
+        "zh": "任意有限 U 及子集 s₁,s₂，实负载 f₁,f₂ 在 U 上非负。N≥0、m>0、b₁+b₂≥0，两容量 d_i>0 且至少对应子集大小；子集负载质量为 m b_i，并满足能量恒等式 E+m(b₁+b₂)=Σ_U(f₁+f₂)²。若 10N≤mY 且 NE≤10(mY)²，则 N(b₁²/d₁+b₂²/d₂)−Y(b₁+b₂)/10≤10Y²。子集无需不交。",
+        "en": "For arbitrary finite U and subsets s₁,s₂, real loads f₁,f₂ nonnegative on U, N≥0, m>0, b₁+b₂≥0, and positive capacities d_i at least the respective cardinalities, assume masses m b_i on the subsets and E+m(b₁+b₂)=Σ_U(f₁+f₂)². If 10N≤mY and NE≤10(mY)² then N(b₁²/d₁+b₂²/d₂)−Y(b₁+b₂)/10≤10Y². The subsets need not be disjoint."
+      },
+      "brief": {
+        "zh": "对两个子集分别用 Cauchy–Schwarz，正容量承接分母，正交叉项允许加总，再消元 m。原题的粗合数分块及位移负载恒等式仍需精确形式化接回。",
+        "en": "Apply Cauchy–Schwarz on each subset, divide by positive capacities, sum using nonnegative cross terms, and eliminate m. The exact parent partition and shift-load identity still need formal instantiation."
+      },
+      "source": "https://www.goldbach.tech/?lang=zh&lemma=L-goldbach-rough-sifted-prime-reflection-with-uniform-subtraction",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [],
+      "route": "rough-fifth-parity"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-two-strip-shift-budget-necessary"
+      ],
+      "output": "L-goldbach-rough-shift-search",
+      "explanation": {
+        "zh": "这是任一成功位移见证的必要门槛，不能据此推出存在性。已有 RoughShiftOverlapEnergy 可复用；仍需把具体 B 分块及支持容量、真实带号/交叠预算接回。",
+        "en": "This is a necessary gate for any successful shift witness, not an existence theorem. Reuse RoughShiftOverlapEnergy; the concrete B partition, support capacities, and actual overlap budget remain to be connected."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "分工清单：① 已核验：两区块有限 Cauchy–Schwarz 预算门槛。② 已有公开引理 L-goldbach-rough-shift-overlap-energy；待复用并形式化按和归组的负载平方恒等式。③ 待办：选择整数 2≤c≤N−2，将 B 分为 [2,c] 与 [c+1,N−1]，用原 A 的 100a≤N 证明正容量 d₁=c−1+⌊N/100⌋、d₂=N−c−1+⌊N/100⌋。④ 待办：控制真实反射粗糙合数质量与重叠，构造满足原量词的 A 或严格反驳。",
+    "en": "Dependency checklist: (1) Verified auxiliary two-strip finite Cauchy–Schwarz budget. (2) Reuse the published L-goldbach-rough-shift-overlap-energy, with formal grouping into squared loads still open. (3) Open: take integer 2≤c≤N−2, partition B in [2,c] and [c+1,N−1], derive positive capacities d₁=c−1+⌊N/100⌋ and d₂=N−c−1+⌊N/100⌋ using original 100a≤N. (4) Open: control actual reflected rough composite masses/overlap and construct A under the frozen quantifiers or rigorously refute. No parent or score claim."
+  }
+}
