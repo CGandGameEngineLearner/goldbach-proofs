@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "problem": "goldbach",
+  "base_revision": "cb68413daff40e2953a5aed94f42bcf4db470392",
+  "request_id": "goldbach-weighted-deletion-stability-20261229",
+  "parent": {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "statement_sha256": "e14f2af0ceebde21345816fb72044035c2eff2be922b02234078a77003be19b1"
+  },
+  "motivation": {
+    "zh": "对单个全局素数子集，考察廉价删除能否制造无界例外集。将此稳定性与真实权重的逐点线性下界联系，并区分正极限和任意慢趋零的价格因子。目标族可非常稀疏。",
+    "en": "Ask if a single inexpensive deletion can produce unbounded exceptions. Relate stability to a pointwise linear lower bound for the original weights, distinguishing positive limiting multipliers from arbitrarily slow decay to zero, also on sparse target sets."
+  },
+  "tasks": [
+    {
+      "id": "L-goldbach-weighted-deletion-stability",
+      "statement": "let w := fun k : ℕ => if k.Prime then Real.log (k:ℝ) else 0\n    let R := fun (b : ℕ → ℝ) (n : ℕ) =>\n      ∑ k ∈ Finset.range (n+1), b k * b (n-k)\n    let D := fun (v b : ℕ → ℝ) (k : ℕ) => v k * ((w k - b k)^2/(k:ℝ))\n    let S := fun m : ℕ => ∏ p ∈ m.primeFactors.filter (fun p => 2 < p), (1 + 1/((p:ℝ)-2))\n    ∀ P : ℕ → Prop,\n      (∃ B : ℝ, 0 < B ∧ ∀ X : ℕ, ∃ n ≥ X, Even n ∧ P n ∧ S n ≤ B) →\n    ∀ (v : ℕ → ℝ) (L : ℝ), (∀ k, 0 ≤ v k) →\n      Filter.Tendsto v Filter.atTop (nhds L) →\n      ((∃ δ : ℝ, 0 < δ ∧ ∀ b : ℕ → ℝ, (∀ k, (b k)^2 = b k * w k) →\n          Summable (D v b) → (∑' k, D v b k) < δ →\n          ∃ X : ℕ, ∀ n ≥ X, Even n → P n → 0 < R b n) ↔\n        0 < L ∧ ∃ c : ℝ, 0 < c ∧ ∃ X : ℕ, ∀ n ≥ X, Even n → P n → c*n ≤ R w n)",
+      "plain_statement": {
+        "zh": "令 w 为真素数对数权，R_b(n)=∑_{k=0}^n b(k)b(n−k)，S(n)=∏_{奇素数 p|n}(1+1/(p−2))。指定任意目标集 P，其中有趋于无穷的偶数子列使 S 一致有界。取任何非负数列 v，有有限极限 L。证明以下两条等价。其一，存在 δ>0，使每个逐点满足 b²=bw 的实权重 b，只要 ∑_{k≥1} v(k)(w(k)−b(k))²/k 收敛且小于 δ，就有 R_b(n)>0 对 P 中所有充分大的偶数成立，起点可依赖 b。其二，L>0，且存在 c>0，使 P 中每个充分大的偶数均满足 R_w(n)≥cn。",
+        "en": "Let w be log on primes and zero elsewhere, R_b(n) the ordered convolution of b with itself and S(n) the product of 1+1/(p−2) over odd prime divisors of n. Fix any target set P containing arbitrarily large even integers along which S stays bounded. For each nonnegative sequence v with finite limit L prove the following equivalence. There is a δ>0 such that every real b satisfying b²=bw pointwise, with the series ∑_{k≥1} v(k)(w(k)−b(k))²/k convergent and less than δ, has R_b(n)>0 for all sufficiently large even n in P, with the cutoff allowed to depend on b, if and only if L>0 and there is some c>0 with R_w(n)≥cn for every sufficiently large even n in P."
+      },
+      "brief": {
+        "zh": "把目标集 P 中所有充分大的偶数上的定量正性与一次固定删除后的定性正性联系起来。目标集可取全部偶数或任意无穷的二次幂子集。要求同时判定 v 任意慢地趋于零时是否还能保持稳定。只要求等价关系，不预设真实卷积的线性下界。",
+        "en": "Compare quantitative positivity to eventual qualitative positivity under a single global deletion. The target family includes all evens and any infinite subset of powers of two. Cover arbitrarily slow decay of v. Only the equivalence is sought. No quantitative Goldbach bound is assumed."
+      },
+      "source": "https://github.com/CGandGameEngineLearner/goldbach-proofs/blob/cb68413daff40e2953a5aed94f42bcf4db470392/lean/Conjectures/Goldbach/CentralSieveUpper.lean",
+      "program": "correlation",
+      "parallel": true,
+      "assumptions": [],
+      "depends_on": [
+        "L-goldbach-central-sieve-upper"
+      ],
+      "route": "frontier-moment-antispike"
+    }
+  ],
+  "links": [
+    {
+      "kind": "input",
+      "inputs": [
+        "L-goldbach-weighted-deletion-stability"
+      ],
+      "output": "L-goldbach-binary-pointwise-positivity",
+      "explanation": {
+        "zh": "目标集取全部偶数，v 恒为 1 时，若另证删除稳定性，就能得到每个充分大偶数的加权线性下界。二次幂给出所需局部因子有界子列。尚待证明稳定性本身并处理有限范围。",
+        "en": "Take all even targets and v identically one. A separate stability estimate would give a linear lower bound at each sufficiently large even integer. Powers of two supply a bounded local factor subsequence. Stability and the finite range remain to be proved."
+      }
+    }
+  ],
+  "route_note": {
+    "zh": "请核对 b 先于最终起点选取、可和条件、“存在一个统一的正预算”的量词、极限为零的分支及目标族中有界局部因子子列。本项无 GRH 前提，涉及全区间有序卷积，与 #15887 的短等差窗口正比例性质不同。",
+    "en": "Review that b precedes the eventual cutoff, the series must converge, the threshold is positive, the zero-limit branch is included and a bounded local factor subsequence suffices. No GRH premise. This concerns the full ordered convolution, unlike short-window proportions in #15887."
+  }
+}
