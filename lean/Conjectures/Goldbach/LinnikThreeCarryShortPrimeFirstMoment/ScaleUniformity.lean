@@ -187,6 +187,7 @@ theorem two_main_terms' {w : ℕ → ℝ} {L : ℕ → ℕ}
     have lower := R124.Paper.Local.corr3_lower N (by omega : 0 < L N) m e
     linarith only [h.2, lower]
 
+
 /-! ## Specialisation to the scale of the frozen statement -/
 
 theorem log_ge_eventually (k : ℕ) : ∀ᶠ N : ℕ in atTop, k ≤ Nat.log 2 N := by
@@ -214,6 +215,56 @@ theorem target_of_scale_estimates {w : ℕ → ℝ} (hw : ValidWeight w)
     filter_upwards [hA] with N hN he
     exact hN (Nat.even_iff.mp he)
   exact target_of_first_moment hB
+
+/-! ## The replacement for the field `len` of `Ready`
+
+The tower analysis uses `Ready.len : Real.log N <= cutoff N` exactly once, in
+`Ready.period`, in order to turn `bill (pool N xi) / cutoff N` into `price * xi`.
+At the scale `Lscale` the same role is played by the inequality below, with the
+constant 8 instead of 1.
+
+The enlarged constant is harmless: `R124.Paper.Tower.choose` selects
+`xi = (eps / 2) / C` with `C := toll + fare + 1`, so any fixed enlargement of
+`fare` is absorbed by the adaptive choice of `xi`, and the conclusion
+`overall N xi <= eps` is unchanged.
+-/
+
+theorem log_le_eight_mul_Lscale : ∀ᶠ N : ℕ in atTop,
+    Real.log (N : ℝ) ≤ 8 * (Lscale N : ℝ) := by
+  have hm : ∀ᶠ N : ℕ in atTop, 8 ≤ Nat.log 2 N := log_ge_eventually 8
+  filter_upwards [hm] with N hN
+  unfold Lscale
+  have hfloor : Real.logb 2 (N : ℝ) ≤ (Nat.log 2 N : ℝ) + 1 := by
+    have h1 : (Nat.log 2 N : ℝ) = (⌊Real.logb 2 (N : ℝ)⌋₊ : ℝ) := by
+      exact_mod_cast (Real.natFloor_logb_natCast 2 N).symm
+    rw [h1]
+    have h2 := Nat.lt_floor_add_one (Real.logb 2 (N : ℝ))
+    linarith
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlog21 : Real.log 2 ≤ 1 := by
+    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ) < 2)]
+  have hN1 : 1 ≤ N := by
+    by_contra h0
+    have hz : N = 0 := by omega
+    rw [hz] at hN
+    simp at hN
+  have hlogbnn : 0 ≤ Real.logb 2 (N : ℝ) :=
+    Real.logb_nonneg (by norm_num) (by exact_mod_cast hN1)
+  have hlogb : Real.logb 2 (N : ℝ) * Real.log 2 = Real.log (N : ℝ) := by
+    rw [Real.logb]
+    exact div_mul_cancel₀ (Real.log (N : ℝ)) hlog2.ne'
+  have hlogN : Real.log (N : ℝ) ≤ (Nat.log 2 N : ℝ) + 1 := by
+    have hmul : Real.logb 2 (N : ℝ) * Real.log 2 ≤ ((Nat.log 2 N : ℝ) + 1) * 1 := by
+      have a : Real.logb 2 (N : ℝ) * Real.log 2 ≤ Real.logb 2 (N : ℝ) * 1 :=
+        mul_le_mul_of_nonneg_left hlog21 hlogbnn
+      have b : Real.logb 2 (N : ℝ) * 1 ≤ ((Nat.log 2 N : ℝ) + 1) * 1 := by linarith
+      linarith
+    linarith
+  have hdivN : Nat.log 2 N + 1 ≤ 8 * (Nat.log 2 N / 4) := by omega
+  have hdiv : (Nat.log 2 N : ℝ) + 1 ≤ 8 * ((Nat.log 2 N / 4 : ℕ) : ℝ) := by
+    exact_mod_cast hdivN
+  linarith
+
 
 end
 
