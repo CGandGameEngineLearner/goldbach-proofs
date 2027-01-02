@@ -8,6 +8,7 @@ on:
       - 'research/**'
       - '!research/projects/**'
       - '!lean/Conjectures/Liuxiv/**'
+      - '!lean/Conjectures/YuziyiProgram/**'
       - '.github/workflows/legacy-namespace.yml'
   push:
     branches: [main]
@@ -16,6 +17,7 @@ on:
       - 'research/**'
       - '!research/projects/**'
       - '!lean/Conjectures/Liuxiv/**'
+      - '!lean/Conjectures/YuziyiProgram/**'
       - '.github/workflows/legacy-namespace.yml'
 
 permissions:
